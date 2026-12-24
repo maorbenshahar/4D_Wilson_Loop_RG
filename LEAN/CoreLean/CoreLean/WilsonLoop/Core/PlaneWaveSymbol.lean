@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.Average
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.StarDotProduct
 
-@[expose] public section
-
 /-!
 # The symbol of a polarisation at one plane wave
 
@@ -95,6 +93,8 @@ linear algebra which read such polarisations at the plane wave of `p`:
 * Supplement `S-sec:symbols` ("Cosets", "Symbols"), `S-sec:k-step-total`
   (`S-eq:symbol-plane-wave`), `S-prop:one-loop-window` (Step 1).
 -/
+
+@[expose] public section
 
 open Finset Matrix Filter
 open scoped Topology

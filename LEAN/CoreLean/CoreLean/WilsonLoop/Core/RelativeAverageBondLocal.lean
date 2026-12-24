@@ -1,8 +1,10 @@
-import CoreLean.LevelsBridge
-import CoreLean.PairConcrete
-import CoreLean.RelativeAverageAnalytic
-import CoreLean.RelativeAverageRef
-import CoreLean.WilsonLoop.Core.BondLocalMapComp
+module
+
+public import CoreLean.LevelsBridge
+public import CoreLean.PairConcrete
+public import CoreLean.RelativeAverageAnalytic
+public import CoreLean.RelativeAverageRef
+public import CoreLean.WilsonLoop.Core.BondLocalMapComp
 
 /-!
 # The relative average of one step at `1` is bond-local
@@ -53,6 +55,8 @@ analytic at `0` (`isStencilOf_bseqStencil`, through `BondLocalMapStencil.IsStenc
 * Core (`BALABAN_CORE.tex`) `prop:relative-average`(i), (viii), `eq:relative-average`.
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-lem:top-taylor` (i).
 -/
+
+@[expose] public section
 
 open AddAction
 

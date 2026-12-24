@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Lattice.ConfigCastMove
-import CoreLean.WilsonLoop.Core.CriticalOrbitGauge
-import CoreLean.WilsonLoop.Core.FullSeqConstraints
-import CoreLean.WilsonLoop.Core.StepBlockData
-import CoreLean.WilsonLoop.Core.StepLocalisationSolution
+module
+
+public import CoreLean.WilsonLoop.Lattice.ConfigCastMove
+public import CoreLean.WilsonLoop.Core.CriticalOrbitGauge
+public import CoreLean.WilsonLoop.Core.FullSeqConstraints
+public import CoreLean.WilsonLoop.Core.StepBlockData
+public import CoreLean.WilsonLoop.Core.StepLocalisationSolution
 
 /-!
 # The real identification of the localisation field
@@ -17,6 +19,8 @@ import CoreLean.WilsonLoop.Core.StepLocalisationSolution
 * Core `prop:action-fluctuation`, `thm:background-field`(iii), `eq:moved-minimiser`.
 * [WL] `sec:localisation-expansion` (a′).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.FullSeqAverageOne
-import CoreLean.WilsonLoop.Core.LevelOperatorsCast
-import CoreLean.WilsonLoop.Core.UnitForm
+module
+
+public import CoreLean.WilsonLoop.Core.FullSeqAverageOne
+public import CoreLean.WilsonLoop.Core.LevelOperatorsCast
+public import CoreLean.WilsonLoop.Core.UnitForm
 
 /-!
 # The embedding of the forms of the unit lattice on a full sequence
@@ -27,6 +29,8 @@ the sizes (`LieSpace.castForm1L2`) followed by the isometry of the bonds (`lbond
 * Core `def:unit-form` ("a function `B` on `𝖻(𝒪)` [is] regarded as the function on the bonds of
   the layers"), `def:landau-operators`(ii).
 -/
+
+@[expose] public section
 
 noncomputable section
 

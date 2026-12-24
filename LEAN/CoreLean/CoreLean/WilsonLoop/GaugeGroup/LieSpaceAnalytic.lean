@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Determinant
-import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Determinant
+public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 
 /-!
 # Analytic families of compressions to `𝔤`
@@ -19,6 +21,8 @@ complex linear maps the compressions and their determinants are real analytic.
 
 * Core `eq:jacobian`, `lem:haar-density`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

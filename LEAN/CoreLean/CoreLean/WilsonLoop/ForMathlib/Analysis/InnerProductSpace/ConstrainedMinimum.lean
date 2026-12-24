@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Positive
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.RingInverseSmulConj
 
-@[expose] public section
-
 /-!
 # The covariance of an average and the minimum under a linear constraint
 
@@ -60,6 +58,8 @@ them amenable to calculus (`analyticAt_inverse`).
   `S-prop:exact-decomposition` and its proof ("`⟪z, S⁻¹ z⟫ = min {⟪A, Δ_F A⟫ | Q A = z}`"),
   `S-eq:two-brackets`.
 -/
+
+@[expose] public section
 
 open Function
 open scoped InnerProductSpace RealInnerProductSpace Ring

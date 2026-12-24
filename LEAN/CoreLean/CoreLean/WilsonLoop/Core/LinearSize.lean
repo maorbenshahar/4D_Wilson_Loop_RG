@@ -3,8 +3,6 @@ module
 public import CoreLean.ContractedCoarse
 public import CoreLean.WilsonLoop.Core.Localisation
 
-@[expose] public section
-
 /-!
 # Connected components and the linear size of a union of cubes
 
@@ -56,6 +54,8 @@ components, as in the Core.
 * `CoreLean.Contracted.Grid.d_congr_grid`: the linear size of a grid depends only on the side of its
   cubes and their number per direction.
 -/
+
+@[expose] public section
 
 open Finset
 

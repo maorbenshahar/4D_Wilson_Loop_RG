@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.LevelSums
-import CoreLean.WilsonLoop.Core.MomentumScales
+module
+
+public import CoreLean.WilsonLoop.Core.LevelSums
+public import CoreLean.WilsonLoop.Core.MomentumScales
 
 /-!
 # The forms of the levels on the field of a plane wave, read at its aliases
@@ -49,6 +51,8 @@ which converge at the aliases give forms which converge, uniformly on the amplit
 * Supplement `S-prop:one-loop-window` (Step 2), `S-lem:level-sums` (`S-eq:level-form-symbol`),
   `S-lem:infinite-volume`.
 -/
+
+@[expose] public section
 
 open Filter Finset Matrix CoreLean.MomentumSymbols CoreLean.MomentumMinimal
 open scoped Topology Matrix.Norms.L2Operator

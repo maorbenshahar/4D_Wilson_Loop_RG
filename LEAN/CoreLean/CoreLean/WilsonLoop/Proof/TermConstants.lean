@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.KernelSymbol
+module
+
+public import CoreLean.WilsonLoop.Core.KernelSymbol
 
 /-!
 # The constants of the terms — [WL] Appendix A, stage 4
@@ -55,6 +57,8 @@ among them the constant `E^c_0` of its bounds `E^c_j = E^c_0 ĝ_j^{κ₀ - 4}` (
 * Core `thm:collected-step`, `eq:collected-constant`, `prop:polarisation`(i), `sec:labels`,
   `sec:constants`.
 -/
+
+@[expose] public section
 
 open Filter Set
 open scoped Topology

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.EffectiveAction
 public import CoreLean.WilsonLoop.Core.CubeUnion
 
-@[expose] public section
-
 /-!
 # The collection of the terms of the operation — the depth `D_j`, `X^{(D_j)}`, collected domains
 
@@ -58,6 +56,8 @@ no term of the `𝐑`-part `𝐑_n` of a density (`def:density`(iii)).
   places them among the boundary terms of the scale `m_j`, are not formalised (ledger #113,
   gate #97).
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.Density
 
-@[expose] public section
-
 /-!
 # Building terms of a density — from the components of the state, and by changing the integrand
 
@@ -31,6 +29,8 @@ components of the state.
   `CoreTerm.isPositive_mulIntegrand`: multiplying by `1`, by two factors in turn, and by a
   nonnegative factor.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

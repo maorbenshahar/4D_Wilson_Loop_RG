@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochLogDet
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Complexification
 
-@[expose] public section
-
 /-!
 # The traces of the real Bloch blocks as sums of complex fibre traces
 
@@ -61,6 +59,8 @@ of each quantity of this section, restricted to `X_𝒪`, is `Σ_{p' ∈ 𝒪 �
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets", "Symbols").
 -/
+
+@[expose] public section
 
 open Filter Topology Finset
 

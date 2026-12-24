@@ -1,7 +1,9 @@
-import CoreLean.RetainedAxialSmallness
-import CoreLean.WilsonLoop.Core.MeanTransportBridge
-import CoreLean.WilsonLoop.Core.RetainedTransportRule
-import CoreLean.WilsonLoop.Lattice.GFieldConfig
+module
+
+public import CoreLean.RetainedAxialSmallness
+public import CoreLean.WilsonLoop.Core.MeanTransportBridge
+public import CoreLean.WilsonLoop.Core.RetainedTransportRule
+public import CoreLean.WilsonLoop.Lattice.GFieldConfig
 
 /-!
 # `lem:axial-smallness` for the transport rules: the bonds in one block
@@ -58,6 +60,8 @@ upstream's two rules `RetainedGauge.blockTransport`.
 * Core, `lem:axial-smallness` (the case "Bonds in one block" of its proof), `def:transports`,
   `def:block-paths`(i).
 -/
+
+@[expose] public section
 
 open Matrix
 

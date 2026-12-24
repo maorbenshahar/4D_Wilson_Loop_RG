@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.LevelOperators
 public import CoreLean.WilsonLoop.Core.MultiscaleBridge
 
-@[expose] public section
-
 /-!
 # The operators of the levels at the trivial configuration
 
@@ -28,6 +26,8 @@ the compression of `L² Q(1)` (`levelStep_inBall_one`), the straight average
 * Supplement `S-eq:linear-setting`, `S-sec:symbols`; Core `prop:momentum-space`(i),
   `def:differences`(i), (v).
 -/
+
+@[expose] public section
 
 namespace CoreLean.WilsonLoop
 

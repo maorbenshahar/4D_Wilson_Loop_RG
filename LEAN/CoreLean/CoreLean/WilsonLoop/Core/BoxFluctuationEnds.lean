@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.BoxFluctuation
+module
+
+public import CoreLean.WilsonLoop.Core.BoxFluctuation
 
 /-!
 # The ends of the bonds of `T^r_0` and `𝐁₀`, and `χ'` under the gauge of `u₀`
@@ -33,6 +35,8 @@ around the torus.
 * Core, `def:box-fluctuation`(i), (iii), (iv) and the remark after it, `prop:box-background`(iv),
   `lem:reduced-regions`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset
 

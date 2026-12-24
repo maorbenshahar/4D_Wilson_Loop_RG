@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.CubeLayers
-import CoreLean.WilsonLoop.Core.SiteNeighbourhood
+module
+
+public import CoreLean.WilsonLoop.Core.CubeLayers
+public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 
 /-!
 # The enlargement `X^{∼k}` of a set of sites — `def:localisation`(ii)
@@ -26,6 +28,8 @@ not recorded as unions of cubes of the grid in which they are enlarged.
 
 * Core, `def:localisation`(ii).
 -/
+
+@[expose] public section
 
 open Finset
 

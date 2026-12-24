@@ -1,4 +1,6 @@
-import Mathlib.Analysis.InnerProductSpace.Adjoint
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-!
 # The kernel of `T` on the kernel of `Q`, from the normal equations
@@ -15,6 +17,8 @@ the range of `Q^*`.
 * `LinearMap.apply_eq_zero_of_adjoint_comp_self_apply_mem_orthogonal`: `Qx = 0` and
   `T^*T x ∈ (ker Q)ᗮ` give `Tx = 0`.
 -/
+
+@[expose] public section
 
 namespace LinearMap
 

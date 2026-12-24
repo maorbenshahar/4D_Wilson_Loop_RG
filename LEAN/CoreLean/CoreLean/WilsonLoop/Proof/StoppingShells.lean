@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.InvSMul
-import CoreLean.WilsonLoop.Proof.MatchedLabelComparison
-import CoreLean.WilsonLoop.Proof.StoppingTerms
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.InvSMul
+public import CoreLean.WilsonLoop.Proof.MatchedLabelComparison
+public import CoreLean.WilsonLoop.Proof.StoppingTerms
 
 /-!
 # The stopping-scale shells of two runs
@@ -26,6 +28,8 @@ We use `StoppingTerms.eq_numerator_div` and `inv_add_smul_add_sub_inv_smul` as i
 [WL] `eq:removal`. The estimate uses the new denominator and a bound on the original
 quotient, as in `StoppingTerms.norm_le`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Real
 open scoped NNReal ENNReal

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.StageGaugeAction
 public import CoreLean.WilsonLoop.Core.TermResample
 
-@[expose] public section
-
 /-!
 # The decomposition of a term: `lem:r-decomposition`
 
@@ -77,6 +75,8 @@ groups `𝒢_i`, is `Label.IsSmallOld.stageGaugeAverage_mem_Icc`,
 * Core, `lem:r-decomposition` and its proof, `def:r-operation`(i), (ii), `lem:stage-invariance`,
   `lem:r-integrals`, `eq:r-integrals`, `def:density`(iv).
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset
 

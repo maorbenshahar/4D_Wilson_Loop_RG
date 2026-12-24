@@ -1,5 +1,7 @@
-import CoreLean.BlockHolonomiesII
-import CoreLean.MultiscaleAverages
+module
+
+public import CoreLean.BlockHolonomiesII
+public import CoreLean.MultiscaleAverages
 
 /-!
 # Families of sites closed under blocks
@@ -28,6 +30,8 @@ from `l + 1` to `l`, so it depends only on the sets at levels `0` through `J` in
 
 * Core, `def:lattices`, `def:bonds`, `def:average`, `def:operators`.
 -/
+
+@[expose] public section
 
 namespace CoreLean.MultiscaleAverages
 

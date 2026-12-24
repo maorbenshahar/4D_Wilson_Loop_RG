@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.EvaluationPairs
-import CoreLean.WilsonLoop.Core.MovedPairConfig
-import CoreLean.WilsonLoop.Core.SpacingRatio
+module
+
+public import CoreLean.WilsonLoop.Core.EvaluationPairs
+public import CoreLean.WilsonLoop.Core.MovedPairConfig
+public import CoreLean.WilsonLoop.Core.SpacingRatio
 
 /-!
 # The explicit conditions of the moved trivial pairs
@@ -46,6 +48,8 @@ pair satisfies (E1)–(E4) at the scale `j` for all bounds which dominate `10ρ`
   `cor:moved-plaquette`, `lem:current-expansion`(i), `eq:background-bounds`,
   `def:local-divergence-form`.
 -/
+
+@[expose] public section
 
 open Finset Complex
 

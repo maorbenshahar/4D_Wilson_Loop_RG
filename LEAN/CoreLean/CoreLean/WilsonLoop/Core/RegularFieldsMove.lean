@@ -1,8 +1,10 @@
-import CoreLean.CurrentRemainder
-import CoreLean.WilsonLoop.Core.BondsInEmpty
-import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
-import CoreLean.WilsonLoop.Core.SequenceTruncate
-import CoreLean.WilsonLoop.Lattice.ComplexTransport
+module
+
+public import CoreLean.CurrentRemainder
+public import CoreLean.WilsonLoop.Core.BondsInEmpty
+public import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
+public import CoreLean.WilsonLoop.Core.SequenceTruncate
+public import CoreLean.WilsonLoop.Lattice.ComplexTransport
 
 /-!
 # The regular fields under a small move — `lem:current-expansion`, `eq:background-bounds`
@@ -40,6 +42,8 @@ fields of a torus are stable under such moves, `𝔘(α) ∋ U ↦ e^{ia₀A}U �
 * Core `cor:moved-plaquette`, `lem:current-expansion`(i),
   `eq:current-remainder`, `eq:background-bounds`, `def:regular-fields`, `thm:background-field`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

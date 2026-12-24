@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.CovariantDerivativeVertices
-import CoreLean.WilsonLoop.Core.HessianBondStencil
-import CoreLean.WilsonLoop.Core.StencilBlochVertices
-import CoreLean.WilsonLoop.Core.TowerFibres
+module
+
+public import CoreLean.WilsonLoop.Core.CovariantDerivativeVertices
+public import CoreLean.WilsonLoop.Core.HessianBondStencil
+public import CoreLean.WilsonLoop.Core.StencilBlochVertices
+public import CoreLean.WilsonLoop.Core.TowerFibres
 
 /-!
 # The vertices of the stencils of the levels at the Bloch waves of the chain
@@ -29,6 +31,8 @@ level `j`.
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`.
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped LinearMap.ModuleTopology

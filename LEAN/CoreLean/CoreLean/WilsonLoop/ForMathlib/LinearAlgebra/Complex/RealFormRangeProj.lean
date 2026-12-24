@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSesq
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSesq
 
 /-!
 # The orthogonal projection onto the range of a map between complexifications
@@ -29,6 +31,8 @@ onto the transverse fields.
   fixes the range of `T`, and it is onto that range.
 * `RealForm.isUnit_adjoint_comp_self_iff`: `T^* T` is invertible exactly when `T` is injective.
 -/
+
+@[expose] public section
 
 noncomputable section
 

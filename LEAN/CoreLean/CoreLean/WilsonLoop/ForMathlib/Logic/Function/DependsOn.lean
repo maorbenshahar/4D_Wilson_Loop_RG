@@ -5,8 +5,6 @@ public import Mathlib.Data.Finset.Piecewise
 public import Mathlib.Data.Finset.Update
 public import Mathlib.Logic.Function.DependsOn
 
-@[expose] public section
-
 /-!
 # Functions which depend on some of the variables: updates and piecewise points
 
@@ -30,6 +28,8 @@ They serve the expansion in parameters of the Balaban Core (`lem:parameter-expan
 
 A Mathlib candidate, for `Mathlib/Logic/Function/DependsOn.lean`.
 -/
+
+@[expose] public section
 
 open Function Set
 

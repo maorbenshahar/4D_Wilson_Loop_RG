@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.ExpFieldChart
-import CoreLean.WilsonLoop.Core.StepFunctional
-import CoreLean.WilsonLoop.Core.UnitFormAnalytic
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.QuadraticFormFamily
+module
+
+public import CoreLean.WilsonLoop.Core.ExpFieldChart
+public import CoreLean.WilsonLoop.Core.StepFunctional
+public import CoreLean.WilsonLoop.Core.UnitFormAnalytic
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.QuadraticFormFamily
 
 /-!
 # The form of the unit lattice is continuous in the configuration
@@ -27,6 +29,8 @@ continuous at every vector is jointly continuous (`QuadraticForm.continuousAt_un
 
 * Core `thm:unit-lattice`(iii), `def:unit-form`, `lem:logarithm`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

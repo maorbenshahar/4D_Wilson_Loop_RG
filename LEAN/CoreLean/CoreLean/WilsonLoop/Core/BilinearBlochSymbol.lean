@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.TaylorFibreSymbol
-import CoreLean.WilsonLoop.Core.TaylorSymbolEquation
+module
+
+public import CoreLean.WilsonLoop.Core.TaylorFibreSymbol
+public import CoreLean.WilsonLoop.Core.TaylorSymbolEquation
 
 /-!
 # The calculus of the bilinear symbols at the Bloch waves
@@ -40,6 +42,8 @@ The second derivative of a map which commutes with the translations near `0` com
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-lem:top-taylor` (i).
 -/
+
+@[expose] public section
 
 open Filter Function Representation AddAction
 open scoped Topology

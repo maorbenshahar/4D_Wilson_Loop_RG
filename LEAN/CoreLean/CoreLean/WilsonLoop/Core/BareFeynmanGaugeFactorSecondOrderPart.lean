@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorQuadratic
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorSecondOrder
-import CoreLean.WilsonLoop.Core.CovariantDivergenceHessianConstantField
-import CoreLean.WilsonLoop.Core.HessianSymbolQuadraticPart
-import CoreLean.WilsonLoop.Core.VertexSymbolsSecondOrderPart
+module
+
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorQuadratic
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorSecondOrder
+public import CoreLean.WilsonLoop.Core.CovariantDivergenceHessianConstantField
+public import CoreLean.WilsonLoop.Core.HessianSymbolQuadraticPart
+public import CoreLean.WilsonLoop.Core.VertexSymbolsSecondOrderPart
 
 /-!
 # The part of second order of the factor family at zero external momentum
@@ -47,6 +49,8 @@ By the Leibniz rules of the parts of second order
 
 * Supplement `S-prop:bare-polarisation`, Steps 2 and 3.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Real Topology

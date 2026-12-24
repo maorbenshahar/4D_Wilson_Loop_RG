@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.CurrentDerivative
 public import CoreLean.WilsonLoop.Core.CurrentTermDeterminant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
 
-@[expose] public section
-
 /-!
 # The split of the term of the current through the determinant of the step
 
@@ -107,6 +105,8 @@ With these, the symbol of the term of the current is `currentStepSymbol`
 * Supplement `S-prop:current-terms` (steps (b)–(c) of its proof),
   `S-eq:current-term-determinant`, `S-eq:current-leg`.
 -/
+
+@[expose] public section
 
 open Filter Finset
 open scoped Topology Matrix.Norms.L2Operator

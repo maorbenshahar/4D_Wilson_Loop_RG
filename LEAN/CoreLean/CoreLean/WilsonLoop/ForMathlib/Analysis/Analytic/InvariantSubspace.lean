@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DrazinInverse
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DrazinInverse
 
 /-!
 # Analytic families of linear maps on invariant subspaces
@@ -45,6 +47,8 @@ A Mathlib candidate, next to `ForMathlib/Analysis/Analytic/LinearMap.lean`.  The
 finite-dimensional over `𝕜`, so that the subspaces have continuous projections
 (`Submodule.projectionOnto`).
 -/
+
+@[expose] public section
 
 open Filter LinearMap
 open scoped Topology Ring

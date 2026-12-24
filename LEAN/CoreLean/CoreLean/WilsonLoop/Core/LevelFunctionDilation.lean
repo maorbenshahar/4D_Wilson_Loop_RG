@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.MinimiserSetting
 public import CoreLean.WilsonLoop.Core.StepFunctionalDilation
 
-@[expose] public section
-
 /-!
 # The functional of a level in the two readings of the torus
 
@@ -40,6 +38,8 @@ step `j + 1` ([WL], the proof of `lem:infinite-volume`: the change of units).
   `lem:infinite-volume` (the change of units).
 * Core, `def:polarisation`, `eq:moved-minimiser`, `thm:minimiser`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

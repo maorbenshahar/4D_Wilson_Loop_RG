@@ -1,5 +1,7 @@
-import Mathlib.LinearAlgebra.Complex.Module
-import Mathlib.LinearAlgebra.BilinearForm.Properties
+module
+
+public import Mathlib.LinearAlgebra.Complex.Module
+public import Mathlib.LinearAlgebra.BilinearForm.Properties
 
 /-!
 # The real part of a complex bilinear form
@@ -10,6 +12,8 @@ when `β` is (`LinearMap.BilinForm.IsSymm.re`).
 
 A Mathlib candidate, for `Mathlib/LinearAlgebra/BilinearForm/Properties.lean`.
 -/
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.AverageCovariance
 public import CoreLean.WilsonLoop.Core.CubeTest
 
-@[expose] public section
-
 /-!
 # The gauge covariance of the variational problem and of the plaquette test
 
@@ -68,6 +66,8 @@ problem of a cube.
 * Core, `lem:average`(iii), `lem:problem-covariance`, `def:cube-minimiser`, and the proof of
   `thm:step-identity` (the gauge fixing: the invariance of `χ_n(Ω_n)`).
 -/
+
+@[expose] public section
 
 open scoped ENNReal
 

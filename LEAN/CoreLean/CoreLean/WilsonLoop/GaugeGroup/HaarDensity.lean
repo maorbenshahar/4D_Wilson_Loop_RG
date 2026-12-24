@@ -4,8 +4,6 @@ public import CoreLean.RetainedHaarFormula
 public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 public import CoreLean.WilsonLoop.Proof.Haar
 
-@[expose] public section
-
 /-!
 # The density of the Haar measure in exponential coordinates — Haar measure, exponential chart
 
@@ -81,6 +79,8 @@ exponential charts of compact groups (`RetainedUnit.lem_haar_density`,
 
 * Core, `def:group`, `lem:logarithm`(i), `lem:haar-density`, `eq:haar-density`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Metric Set Filter Topology
 

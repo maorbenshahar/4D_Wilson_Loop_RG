@@ -1,4 +1,6 @@
-import Mathlib.Topology.Order.LeftRightNhds
+module
+
+public import Mathlib.Topology.Order.LeftRightNhds
 
 /-!
 # Properties eventually true on the right of a point
@@ -14,6 +16,8 @@ stated.  Combining such conditions is then `Filter.Eventually.and`.
 * `eventually_nhdsGT_forall_le`: `p` holds on `(a, y]` for all `y > a` near `a` iff it holds at all
   such `y`; the analogue of `Filter.eventually_forall_ge_atTop`.
 -/
+
+@[expose] public section
 
 open Set Filter
 

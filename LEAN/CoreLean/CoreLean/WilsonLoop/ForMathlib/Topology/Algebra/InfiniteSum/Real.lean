@@ -3,8 +3,6 @@ module
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import Mathlib.Algebra.Order.Group.Indicator
 
-@[expose] public section
-
 /-!
 # Summability over a finite cover
 
@@ -13,6 +11,8 @@ cover of its domain is summable. The sets need not be disjoint (compare `summabl
 
 A Mathlib candidate, for `Mathlib/Topology/Algebra/InfiniteSum/Real.lean`.
 -/
+
+@[expose] public section
 
 open Finset
 

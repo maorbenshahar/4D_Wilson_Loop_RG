@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
 
-@[expose] public section
-
 /-!
 # Symmetric operators are determined by the orthogonality of their eigenspaces
 
@@ -49,6 +47,8 @@ A Mathlib candidate, for `Mathlib/Analysis/InnerProductSpace/Spectrum.lean`.
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:square-root-walks`,
   `lem:logarithm-walks`: the square root and the logarithm of the spectral decomposition.
 -/
+
+@[expose] public section
 
 open Module.End
 

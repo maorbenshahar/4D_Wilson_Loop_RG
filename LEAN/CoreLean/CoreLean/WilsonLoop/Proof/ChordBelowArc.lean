@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Proof.Lift
 public import CoreLean.WilsonLoop.Proof.TorusDist
 
-@[expose] public section
-
 /-!
 # The distance on the torus is at most the distance along the loop
 
@@ -33,6 +31,8 @@ after one turn it returns to its initial point translated by a period of the tor
 * `CoreLean.WilsonLoop.Loop.torusDist_point_le_half`: two points of a loop are at periodic
   distance at most `P(C) / 2`, which gives [WL] `lem:arcs-around-set`(iii).
 -/
+
+@[expose] public section
 
 noncomputable section
 

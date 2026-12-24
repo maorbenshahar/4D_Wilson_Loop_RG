@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.CriticalFieldsClosed
 public import CoreLean.WilsonLoop.Core.Minimiser
 public import CoreLean.WilsonLoop.ForMathlib.Topology.ClosedGraph
 
-@[expose] public section
-
 /-!
 # The minimiser is continuous in the data — `thm:background-field`(iii)
 
@@ -54,6 +52,8 @@ consequence from the uniqueness of `thm:minimiser`(ii), by the closed-graph argu
   `thm:minimiser`(ii), `lem:axial-representative`, `lem:admissible-explicit`(iii),
   `def:minimal`(i), `def:axial-gauge`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

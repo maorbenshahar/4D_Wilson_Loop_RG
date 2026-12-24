@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.CovariantFamily
-import CoreLean.WilsonLoop.Core.VertexCalculusAdd
-import CoreLean.WilsonLoop.Core.VertexInverse
-import CoreLean.WilsonLoop.Core.VertexSymbols
+module
+
+public import CoreLean.WilsonLoop.Core.CovariantFamily
+public import CoreLean.WilsonLoop.Core.VertexCalculusAdd
+public import CoreLean.WilsonLoop.Core.VertexInverse
+public import CoreLean.WilsonLoop.Core.VertexSymbols
 
 /-!
 # Vertex families: the calculus of the symbols of the vertices
@@ -55,6 +57,8 @@ families with explicit symbols timed out.
 * Supplement `S-prop:bare-polarisation` (Step 2), `S-eq:vertex-symbols`, `S-sec:symbols`
   ("Symbols").
 -/
+
+@[expose] public section
 
 open Representation
 

@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.ChainTorusSides
-import CoreLean.WilsonLoop.Core.CoarsePlaneWave
-import CoreLean.WilsonLoop.Core.OmittedMomenta
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochRestrict
-import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
+module
+
+public import CoreLean.WilsonLoop.Core.ChainTorusSides
+public import CoreLean.WilsonLoop.Core.CoarsePlaneWave
+public import CoreLean.WilsonLoop.Core.OmittedMomenta
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochRestrict
+public import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
 
 /-!
 # The fibres of a finer lattice above the multiples of a coarse quasi-momentum
@@ -43,6 +45,8 @@ there, they do not contribute to the limits of the means
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-prop:one-loop-window` (Step 2), `S-lem:infinite-volume`
   (proof).
 -/
+
+@[expose] public section
 
 open Filter Finset
 open scoped Topology

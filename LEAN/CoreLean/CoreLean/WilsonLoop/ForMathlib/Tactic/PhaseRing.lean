@@ -1,6 +1,8 @@
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ExpIMul
+module
+
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ExpIMul
 
 /-!
 # `phase_ring`: identities of trigonometric polynomials through the phases
@@ -24,6 +26,8 @@ so that every phase is a power of the phase of a half; then `field_simp` clears 
 The phases must have the form `exp (I * x)`, with the factor `I` on the left, as in the lattice
 symbols of this library; the half of a real number `x` must appear as `↑x / 2` after `push_cast`.
 -/
+
+@[expose] public section
 
 /-- Decides an identity of trigonometric polynomials of real numbers and their halves, through the
 phases `exp (I * x)`: cosines and sines become phases, the phases of sums become products, the

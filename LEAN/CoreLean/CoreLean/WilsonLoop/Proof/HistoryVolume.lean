@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.Label
+module
+
+public import CoreLean.WilsonLoop.Core.Label
 
 /-!
 # The history of a component of a label: history volume, attached weight, birth scale
@@ -74,6 +76,8 @@ least `L⁴ M⁴` times it).
 * Supplement `S-def:matched-terms`(iii).
 * Core `def:label`.
 -/
+
+@[expose] public section
 
 open Finset
 

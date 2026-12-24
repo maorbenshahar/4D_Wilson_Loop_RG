@@ -10,8 +10,6 @@ public import CoreLean.WilsonLoop.Core.SeqDomBridge
 public import CoreLean.WilsonLoop.Core.SequenceTruncate
 public import CoreLean.WilsonLoop.Core.VariationalCovariance
 
-@[expose] public section
-
 /-!
 # The distances of the centres of the cells, and of the blocks of a coarse bond
 
@@ -49,6 +47,8 @@ their blocks of order `n` in the cube `□̃⁹` of the walks.
 * Core, `def:lattices`, `def:grids`, `def:average`, `def:block-paths`, the proof of
   `lem:pair-terms`(i).
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

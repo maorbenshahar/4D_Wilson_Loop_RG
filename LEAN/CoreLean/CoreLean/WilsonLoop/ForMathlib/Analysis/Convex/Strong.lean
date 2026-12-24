@@ -1,7 +1,10 @@
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Convex.Strong
-import Mathlib.Analysis.InnerProductSpace.LinearMap
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Convex.Strong
+public import Mathlib.Analysis.InnerProductSpace.LinearMap
+public import Mathlib.Analysis.Calculus.Deriv.Comp
 
 /-!
 # Strongly monotone derivatives and the minimum at a critical point
@@ -28,6 +31,8 @@ completeness or uniqueness of the derivative within the convex set.
 
 Core `prop:free-data`, “The second derivative” and “The contraction”.
 -/
+
+@[expose] public section
 
 open Set
 open scoped RealInnerProductSpace

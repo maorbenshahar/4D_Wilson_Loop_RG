@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.SmulSection
-import CoreLean.WilsonLoop.Lattice.GaugeHaar
-import CoreLean.WilsonLoop.Lattice.Glue
-import CoreLean.WilsonLoop.Lattice.RootedForest
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.SmulSection
+public import CoreLean.WilsonLoop.Lattice.GaugeHaar
+public import CoreLean.WilsonLoop.Lattice.Glue
+public import CoreLean.WilsonLoop.Lattice.RootedForest
 
 /-!
 # The slice of a rooted forest of bonds and the Haar measure
@@ -52,6 +54,8 @@ field `W` off `B`; it does not depend on `W` (`RootedForest.transform_glue_congr
 
 * Core, `lem:box-slice`, `def:box-background`(ii) and the remark after it, `def:box-weight`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.MomentumFibre
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
 
-@[expose] public section
-
 /-!
 # The symbol of the minimal form
 
@@ -36,6 +34,8 @@ matrix whose form is `½ Σ_{μν} σ_{μν}(p) |∂¹_μ c_ν - ∂¹_ν c_μ|�
 * Core `prop:momentum-space`(iv), `eq:minimal-form`.
 * Supplement `S-sec:k-step-total`, `S-eq:coarse-action-bounds`.
 -/
+
+@[expose] public section
 
 open Matrix CoreLean.MomentumSymbols
 

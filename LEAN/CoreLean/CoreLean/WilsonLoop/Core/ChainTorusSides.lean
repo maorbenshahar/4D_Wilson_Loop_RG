@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.InfiniteVolume
 public import CoreLean.WilsonLoop.Core.TorusChain
 
-@[expose] public section
-
 /-!
 # The tori of the chain through the momenta of one torus
 
@@ -35,6 +33,8 @@ chain.
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-lem:infinite-volume`, `S-prop:top-level`,
   `S-prop:one-loop-window` (Step 2); [WL] Section 4.1 (the chain `𝔗_∞`).
 -/
+
+@[expose] public section
 
 open Set Filter Topology EuclideanSpace
 open scoped Real

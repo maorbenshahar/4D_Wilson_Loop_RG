@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.FibreSymbolLandau
-import CoreLean.WilsonLoop.Core.LandauKernelConditionsBloch
-import CoreLean.WilsonLoop.Core.LandauSystemOne
-import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
-import CoreLean.WilsonLoop.Core.TowerFeynmanSymbol
+module
+
+public import CoreLean.WilsonLoop.Core.FibreSymbolLandau
+public import CoreLean.WilsonLoop.Core.LandauKernelConditionsBloch
+public import CoreLean.WilsonLoop.Core.LandauSystemOne
+public import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
+public import CoreLean.WilsonLoop.Core.TowerFeynmanSymbol
 
 /-!
 # The symbol of `Δ_𝖺(1)` of a level
@@ -32,6 +34,8 @@ operators at every momentum (`isLandauGaugeSetting_levelSymbols`).
 * Supplement `S-sec:symbols` ("The operators", "Symbols", "Cosets").
 * Core `def:operators`, `thm:propagators`(i).
 -/
+
+@[expose] public section
 
 open Filter
 

@@ -21,8 +21,6 @@ public import CoreLean.WilsonLoop.Core.VertexFamily
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochComponent
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
 
-@[expose] public section
-
 /-!
 # The window identity and the symbols of its parts
 
@@ -116,6 +114,8 @@ symbols of the parts at the plane wave of `q` (`planeWaveSymbol`) are then the s
 * Supplement `S-sec:symbols` ("Cosets", "Symbols"), `S-prop:one-loop-window` (Steps 1, 2),
   `S-prop:top-level`, `S-prop:current-terms`, `S-lem:infinite-volume`.
 -/
+
+@[expose] public section
 
 open Filter Finset
 open scoped Topology Matrix.Norms.L2Operator

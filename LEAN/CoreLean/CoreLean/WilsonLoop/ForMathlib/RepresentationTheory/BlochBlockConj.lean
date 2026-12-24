@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
 
 /-!
 # The blocks of `Q Δ⁻¹ R`
@@ -27,6 +29,8 @@ an average (`IsKerIntertwining.blochBlockMap_averageCovariance`, in
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets"), `S-eq:two-brackets`.
 -/
+
+@[expose] public section
 
 open LinearMap
 

@@ -5,8 +5,6 @@ public import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
 
-@[expose] public section
-
 /-!
 # Gaussian integrals with a complex form
 
@@ -108,6 +106,8 @@ the complex Gaussian "measure" `ν_Q` of the Core (`Continuum Limit Drafts/BALAB
 
 * Core, `lem:complex-gaussian`, `def:fluctuation-activities`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Complex
 

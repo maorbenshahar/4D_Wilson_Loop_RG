@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.VertexSymbolsContDiff
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.FiniteDimension
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
+module
+
+public import CoreLean.WilsonLoop.Core.VertexSymbolsContDiff
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.FiniteDimension
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # Continuous symbols of families and of their vertices
@@ -37,6 +39,8 @@ which the symbols are formed, also for symbols on a space whose norm is a scoped
 `𝔤^c` with the `L²` operator norm of the matrices; the norm enters only in the bounds
 `isBigO_f₀`, …, through `Continuous.isBigO_toContinuousLinearMap_one`.
 -/
+
+@[expose] public section
 
 open Asymptotics Filter Set
 open scoped LinearMap.ModuleTopology

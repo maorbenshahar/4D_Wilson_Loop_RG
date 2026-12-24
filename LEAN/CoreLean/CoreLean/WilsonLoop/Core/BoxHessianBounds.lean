@@ -1,8 +1,10 @@
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Pointwise bounds for the Hessian of the box exponent
@@ -27,6 +29,8 @@ The pure gauge bracket `Q₀` controls the energy by `lem:free-hessian`.
 * Core `prop:box-denominator`, “The exponent”, `lem:free-hessian` and
   `lem:axial-poincare`.
 -/
+
+@[expose] public section
 
 namespace CoreLean.WilsonLoop
 

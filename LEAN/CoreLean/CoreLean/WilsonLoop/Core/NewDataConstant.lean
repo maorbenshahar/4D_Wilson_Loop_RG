@@ -3,8 +3,6 @@ module
 public import CoreLean.OldTestsArith
 public import CoreLean.WilsonLoop.Core.OldTestsHolds
 
-@[expose] public section
-
 /-!
 # The constant `ε' = 2L²(1 + κ_s)ε̂` of `lem:old-tests`
 
@@ -55,6 +53,8 @@ above and below.  This file gives the arithmetic of `ε̂ ↦ ε'`: it is multip
 * Core (`BALABAN_CORE.tex`): `lem:old-tests`(ii) and its proof, `def:step-setting`(iii),
   `thm:fluctuation-coordinates`, the proof of `prop:boundary-change`(i).
 -/
+
+@[expose] public section
 
 noncomputable section
 

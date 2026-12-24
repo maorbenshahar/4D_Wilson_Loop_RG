@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.MinimalOrbit
 
-@[expose] public section
-
 /-!
 # The collar of the minimal sequences — critical fields of the problem of a cube
 
@@ -60,6 +58,8 @@ collar, is `CoreLean.WilsonLoop.DomainSeq.supportCollar_of_distGE`
 * Core, `def:support`, `def:minimal-sequence` and the remark after it, `def:cube-minimiser`(ii),
   `def:minimal`(i), `lem:critical`(ii), `thm:minimiser`(ii).
 -/
+
+@[expose] public section
 
 open Finset
 

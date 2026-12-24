@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.LoopWordIrrep
 public import CoreLean.WilsonLoop.Core.LoopWordTransportC
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.StronglyMeasurable.ContinuousOn
 
-@[expose] public section
-
 /-!
 # The words of the loops of an ensemble at the configurations of the localisation expansion
 
@@ -71,6 +69,8 @@ This file defines these transports along the arcs, and proves the two analyticit
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), Section `sec:localisation-expansion`,
   `lem:tensor-size`, `lem:tensor-members`, `lem:new-insertions`, `prop:old-regions`(iii).
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory Set Topology
 

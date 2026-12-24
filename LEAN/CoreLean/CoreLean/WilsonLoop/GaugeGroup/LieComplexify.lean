@@ -1,5 +1,7 @@
-import CoreLean.Projection
-import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+module
+
+public import CoreLean.Projection
+public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 
 /-!
 # The complexification of a real linear map of `𝔤`
@@ -32,6 +34,8 @@ otherwise alike on every component, commute with it; on `𝔤` it is `φ` (`comp
 
 * Core `def:group`(i)–(iii), `lem:norms`(iv).
 -/
+
+@[expose] public section
 
 open Matrix Complex
 

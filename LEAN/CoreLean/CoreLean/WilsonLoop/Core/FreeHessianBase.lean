@@ -1,11 +1,13 @@
-import CoreLean.LP3e
-import CoreLean.RetainedSupportComplete
-import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
-import CoreLean.WilsonLoop.Core.FreeDataLog
-import CoreLean.WilsonLoop.Core.RetainedSupportTrivial
-import CoreLean.WilsonLoop.Core.SupportedGaugeBridge
-import CoreLean.WilsonLoop.Core.SupportedMinimalOrbit
-import CoreLean.WilsonLoop.Core.TreatedBoxRegion
+module
+
+public import CoreLean.LP3e
+public import CoreLean.RetainedSupportComplete
+public import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
+public import CoreLean.WilsonLoop.Core.FreeDataLog
+public import CoreLean.WilsonLoop.Core.RetainedSupportTrivial
+public import CoreLean.WilsonLoop.Core.SupportedGaugeBridge
+public import CoreLean.WilsonLoop.Core.SupportedMinimalOrbit
+public import CoreLean.WilsonLoop.Core.TreatedBoxRegion
 
 /-!
 # The base of the free Hessian on a support
@@ -29,6 +31,8 @@ elsewhere and the form is zero on all other bonds.
 Core, `lem:free-hessian`, `thm:support`, `thm:background-field`(ii)–(iii),
 `eq:background-bounds`, `lem:covariance`(ii).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

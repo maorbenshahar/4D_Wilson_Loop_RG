@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.ActivityTerm
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpSubOne
+module
+
+public import CoreLean.WilsonLoop.Core.ActivityTerm
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpSubOne
 
 /-!
 # The integrand of an activity: `lem:activity-term`, step D
@@ -40,6 +42,8 @@ threshold on `Y₀(𝐃)`, by a Gaussian exponential with a small exponent.  Wit
 * Core, `lem:activity-term` (the proof, step D), `eq:activity-term-general`, `eq:mayer-term`,
   `eq:data-potential-bounds`, `eq:domain-sum`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset
 

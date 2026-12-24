@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormInner
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Complexification
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormInner
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Complexification
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
 
 /-!
 # Complex extensions of maps commuting with the translations
@@ -41,6 +43,8 @@ intertwining such representations intertwines them in the other direction
 * `Representation.IsIntertwiningMap.extendHom_adjoint_translationL2`: so does the extension of
   `fᵀ`.
 -/
+
+@[expose] public section
 
 namespace RealForm
 

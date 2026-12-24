@@ -1,12 +1,14 @@
-import CoreLean.SFAnalyticTorus
-import CoreLean.WilsonLoop.Core.CriticalPathLinear
-import CoreLean.WilsonLoop.Core.CurrentTaylor
-import CoreLean.WilsonLoop.Core.LandauConstraintMap
-import CoreLean.WilsonLoop.Core.SequenceAveragesNearOne
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
-import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
-import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
-import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
+module
+
+public import CoreLean.SFAnalyticTorus
+public import CoreLean.WilsonLoop.Core.CriticalPathLinear
+public import CoreLean.WilsonLoop.Core.CurrentTaylor
+public import CoreLean.WilsonLoop.Core.LandauConstraintMap
+public import CoreLean.WilsonLoop.Core.SequenceAveragesNearOne
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
+public import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
+public import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
+public import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
 
 /-!
 # The criticality of the Landau system as a map of the fine fields
@@ -66,6 +68,8 @@ kernel among them is that of its compression.
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-lem:level-lift`(ii), `S-lem:alias-summability`(i),
   `S-lem:top-taylor` (i).
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

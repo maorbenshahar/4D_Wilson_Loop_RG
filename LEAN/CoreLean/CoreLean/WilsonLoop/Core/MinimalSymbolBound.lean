@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.MinimalSymbolTaylor
 public import CoreLean.WilsonLoop.Core.MomentumScales
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.HilbertSchmidt
 
-@[expose] public section
-
 /-!
 # The periodicity and the size of the symbol of the minimal form
 
@@ -16,7 +14,7 @@ the momentum, and it is of the order `|p|²`, uniformly in the scale `k` and in 
 (step (c) of the proof of `S-prop:current-terms`).
 
 The periodicity comes from that of upstream's symbols: the term of `φ_μ` at the alias
-`p + 2πm` (`phiSummand`) is `2πn`-periodic in `m` (`n = 2r + 1`, `uk_shift_nsmul`,
+`p + 2πm` (`phiTerm`) is `2πn`-periodic in `m` (`n = 2r + 1`, `uk_shift_nsmul`,
 `vs_add_two_pi_mul`, `Del_shift_nsmul`), so the sum over the aliases `m ∈ box r`, a set of
 representatives of `(ℤ/n)⁴`, does not see a shift of `p` by `2πl` (`sum_box_add_of_periodic`).
 The weights `σ_{μν}(p)` are then bounded by `γ'_1` on all of `ℝ⁴`, not only on `[-π, π]⁴ \ {0}`
@@ -39,6 +37,8 @@ The weights `σ_{μν}(p)` are then bounded by `γ'_1` on all of `ℝ⁴`, not o
 * Supplement `S-prop:current-terms` (step (c) of its proof), `S-eq:current-leg`.
 * Core `prop:momentum-space`(iv), `eq:minimal-form`.
 -/
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -95,13 +95,13 @@ theorem phiTerm_add_nsmul (r : ℕ) (μ : Fin 4) (p : Fin 4 → ℝ) (m k : Fin 
       vs (2 * r + 1) (shift p m μ) := by
     simpa [shift, Pi.smul_apply, smul_eq_mul, Int.cast_mul, Int.cast_natCast] using
       vs_add_two_pi_mul (n := 2 * r + 1) (shift p m μ) (k μ)
-  simp only [phiSummand, shift_add, uk_shift_nsmul hodd, Del_shift_nsmul, hv]
+  simp only [phiTerm, shift_add, uk_shift_nsmul hodd, Del_shift_nsmul, hv]
 
 /-- **`φ_μ` is `2π`-periodic**: `φ_μ(p + 2πl) = φ_μ(p)`. -/
 @[simp]
 theorem phi_shift (r : ℕ) (μ : Fin 4) (p : Fin 4 → ℝ) (l : Fin 4 → ℤ) :
     phi r μ (shift p l) = phi r μ p := by
-  simp only [phi_eq_sum_phiTerm, phiSummand, ← shift_add]
+  simp only [phi_eq_sum_phiTerm, phiTerm, ← shift_add]
   simp_rw [add_comm l]
   exact sum_box_add_of_periodic r (F := (phiTerm r μ · p)) (phiTerm_add_nsmul r μ p) l
 

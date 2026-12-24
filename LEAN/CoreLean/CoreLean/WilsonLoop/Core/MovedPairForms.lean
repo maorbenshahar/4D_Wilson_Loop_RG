@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.MovedPairConfig
+module
+
+public import CoreLean.WilsonLoop.Core.MovedPairConfig
 
 /-!
 # The forms of the second entry of a moved pair — `prop:space-stability`(i)
@@ -30,6 +32,8 @@ states the algebra, with the values in `𝔤^c`; the bounds of the forms are in
 * Core `prop:space-stability`(i), `eq:moved-pair`, `def:local-divergence-form`,
   `lem:current-expansion`.
 -/
+
+@[expose] public section
 
 open Complex
 

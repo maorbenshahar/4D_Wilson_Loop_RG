@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.DivergenceForm
+module
+
+public import CoreLean.WilsonLoop.Core.DivergenceForm
 
 /-!
 # The sizes of a field and of a shift — `eq:shift-domain`
@@ -35,6 +37,8 @@ numbers of a shift are therefore the size (`SecondEntryForms.IsOfSizeOn`) of the
 * Core `def:evaluation-pairs`(iii), (iv), `def:pair-space`(i), (ii), `prop:space-stability`,
   `eq:shift-domain`, `def:local-divergence-form`.
 -/
+
+@[expose] public section
 
 open Finset
 

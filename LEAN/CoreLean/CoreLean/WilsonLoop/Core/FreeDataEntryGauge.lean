@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.FreeDataRegion
+module
+
+public import CoreLean.WilsonLoop.Core.FreeDataRegion
 
 /-!
 # The entry gauge for the critical orbit with free data
@@ -26,6 +28,8 @@ Only the estimate needs agreement outside the box and plaquette bounds.
 
 * Core, `lem:box-gauges`(ii), `prop:free-data` (the critical orbit).
 -/
+
+@[expose] public section
 
 namespace CoreLean.WilsonLoop
 

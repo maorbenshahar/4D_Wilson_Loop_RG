@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.LandauTrivialField
+module
+
+public import CoreLean.WilsonLoop.Core.LandauTrivialField
 
 /-!
 # The image of a Landau family under maps of the rows and of the forms
@@ -30,6 +32,8 @@ the transport of the bonds and `E = λ⁻¹ ·` the transport of the forms).
 
 * Core, `thm:background-field`(ii), `thm:critical`(ii).
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

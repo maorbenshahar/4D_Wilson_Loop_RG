@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.SupportedTheorems
 public import CoreLean.RetainedSupportCriticalCovariance
 public import Mathlib.GroupTheory.GroupAction.Blocks
 
-@[expose] public section
-
 /-!
 # Gauge covariance of the critical fields on a support — `lem:problem-covariance`
 
@@ -85,6 +83,8 @@ adds the orbits of `𝒢_𝐁`.
   paragraph on `lem:problem-covariance`), `eq:current-covariance`,
   `prop:relative-average-order`(v).
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

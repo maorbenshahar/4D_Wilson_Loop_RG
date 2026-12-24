@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.ActivityIntegrand
-import CoreLean.WilsonLoop.Core.ConditionedTermHolomorphic
-import CoreLean.WilsonLoop.Core.MeanActivityTerm
+module
+
+public import CoreLean.WilsonLoop.Core.ActivityIntegrand
+public import CoreLean.WilsonLoop.Core.ConditionedTermHolomorphic
+public import CoreLean.WilsonLoop.Core.MeanActivityTerm
 
 /-!
 # The constants of `lem:activity-term` and `lem:data-mean`(iii)
@@ -48,6 +50,8 @@ the constants of both lemmas.
 
 * Core, `lem:activity-term`, `eq:activity-term-general`, `lem:data-mean`(iii), `def:data-mean`.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory ContinuousLinearMap Module Finset
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Lattice.ConfigCast
 public import CoreLean.WilsonLoop.Lattice.GField
 
-@[expose] public section
-
 /-!
 # Gauge fields along an equality of sizes
 
@@ -36,6 +34,8 @@ The transport along equalities of sizes is a topic of its own, separate from the
 `Lattice/GField.lean` also put the size `n` before the group `G`, while the transport takes them
 in the order `G`, `n`, `n'`.)
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

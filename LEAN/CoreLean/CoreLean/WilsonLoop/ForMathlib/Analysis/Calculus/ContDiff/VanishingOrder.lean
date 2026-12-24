@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Calculus.ContDiff.Defs
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+module
+
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 
 /-!
 # Functions vanishing to higher order at a point
@@ -38,6 +40,8 @@ conversely the derivatives of order `0`, `1` and `2` of a function which is `O(�
   to `DN`, `N`, `D²N_r`, `DN_r`, and `N_r`, each of which vanishes at `0`, gives
   `|DN(q)| ≤ M_N |q|`, `|N(q)| ≤ M_N |q|²`, and `|D^t N_r(q)| ≤ M_N |q|^{3-t}` for `t = 0, 1, 2`".
 -/
+
+@[expose] public section
 
 open Set Metric Filter Asymptotics
 open scoped Topology

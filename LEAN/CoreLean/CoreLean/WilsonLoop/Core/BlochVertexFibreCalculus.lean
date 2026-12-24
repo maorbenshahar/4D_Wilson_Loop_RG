@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.BlochVertexSymbolsOn
+module
+
+public import CoreLean.WilsonLoop.Core.BlochVertexSymbolsOn
 
 /-!
 # The fibre symbols of the vertices of composites, inverses and transposes
@@ -30,6 +32,8 @@ the cross terms `DΠ(0)[a](DJ(0)b)` of the second derivative of the criticality 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`,
   `S-prop:bare-polarisation`.
 -/
+
+@[expose] public section
 
 open Filter Function Representation AddAction
 

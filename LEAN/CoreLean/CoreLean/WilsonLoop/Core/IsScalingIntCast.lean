@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.BlockLineAverage
+module
+
+public import CoreLean.WilsonLoop.Core.BlockLineAverage
 
 /-!
 # Maps which scale the offsets, on the integer points
@@ -18,6 +20,8 @@ decimated bond-local maps (`hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimat
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 namespace CoreLean.WilsonLoop
 

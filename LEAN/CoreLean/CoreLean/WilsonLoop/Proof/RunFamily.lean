@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.WLRegime
-import CoreLean.WilsonLoop.Proof.ConditionalWord
-import CoreLean.WilsonLoop.Proof.HistoryRegularRun
-import CoreLean.WilsonLoop.Proof.TermConstants
+module
+
+public import CoreLean.WilsonLoop.Core.WLRegime
+public import CoreLean.WilsonLoop.Proof.ConditionalWord
+public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
+public import CoreLean.WilsonLoop.Proof.TermConstants
 
 /-!
 # The run data of the construction of [WL] on its tube settings
@@ -51,6 +53,8 @@ the conditions under which they are the run data of the construction of [WL]
 * Core `thm:minimiser`, `thm:inductive`, `prop:free-data`, `prop:box-general`, `def:cascade`,
   `thm:collected-step`, `def:other-terms`.
 -/
+
+@[expose] public section
 
 open Filter
 

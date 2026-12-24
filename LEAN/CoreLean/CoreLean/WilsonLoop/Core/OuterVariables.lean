@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.Density
 public import CoreLean.WilsonLoop.Core.StepSetting
 
-@[expose] public section
-
 /-!
 # The outer variables of the steps, as fields of a term
 
@@ -65,6 +63,8 @@ and the fine sites are coarse-grained to the centres of the cells of `T^{(j)}`. 
   `prop:preparatory`, `def:other-terms`(ii) (the fields of the scale `i` on the bonds of
   `T^{(i-1)}`), `def:density`(iv), `def:r-operation`(i), `lem:stage-invariance`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

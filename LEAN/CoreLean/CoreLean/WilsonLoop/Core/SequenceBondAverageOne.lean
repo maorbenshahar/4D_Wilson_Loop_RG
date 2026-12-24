@@ -1,5 +1,7 @@
-import CoreLean.RelativeAverageTrivial
-import CoreLean.WilsonLoop.Core.SequenceBlockOperatorOne
+module
+
+public import CoreLean.RelativeAverageTrivial
+public import CoreLean.WilsonLoop.Core.SequenceBlockOperatorOne
 
 /-!
 # The average `Q(1)` of `1`-forms of a sequence at the trivial configuration
@@ -24,6 +26,8 @@ That `Q(1)` is onto is `CoreLean.SequenceAverages.surjective_Qseq_one`
 
 * Core `def:operators`(i), `eq:composite-linear-part`, `prop:relative-average`(v).
 -/
+
+@[expose] public section
 
 noncomputable section
 

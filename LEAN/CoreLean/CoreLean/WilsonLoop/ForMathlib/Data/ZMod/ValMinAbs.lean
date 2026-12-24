@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Data.ZMod.ValMinAbs
 
-@[expose] public section
-
 /-!
 # The signed representative in `ZMod`: steps towards `0` and sums
 
@@ -33,6 +31,8 @@ of the representatives supported on small points is a sum over `ℤ^ι`, indepen
 
 These are candidates for `Mathlib/Data/ZMod/ValMinAbs.lean`, next to `ZMod.valMinAbs_spec`.
 -/
+
+@[expose] public section
 
 namespace ZMod
 

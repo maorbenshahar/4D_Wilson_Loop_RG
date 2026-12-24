@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Irreducible
 
-@[expose] public section
-
 /-!
 # Transport of a representation along a linear equivalence
 
@@ -38,6 +36,8 @@ through the ring isomorphism `LinearEquiv.conjRingEquiv` of the endomorphism rin
 `PeterWeyl` (`LEAN/Libraries/PeterWeyl`, not a dependency of `CoreLean`) has the same construction
 for linear isometry equivalences, `transportRep`.
 -/
+
+@[expose] public section
 
 namespace Representation
 

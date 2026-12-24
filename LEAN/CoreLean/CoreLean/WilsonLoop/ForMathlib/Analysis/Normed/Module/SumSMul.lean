@@ -1,5 +1,7 @@
-import Mathlib.Algebra.Module.BigOperators
-import Mathlib.Analysis.Normed.Module.Basic
+module
+
+public import Mathlib.Algebra.Module.BigOperators
+public import Mathlib.Analysis.Normed.Module.Basic
 
 /-!
 # Weighted sums in a normed space
@@ -9,6 +11,8 @@ import Mathlib.Analysis.Normed.Module.Basic
 * `Finset.norm_sum_smul_sub_smul_le`: a sum with nonnegative weights `p` is as close to `(∑ p) • a`
   as its terms are to `a`.
 -/
+
+@[expose] public section
 
 /-- A sum `∑ p_i • f_i` with nonnegative weights is within `(∑ p_i) δ` of `(∑ p_i) • a`, if every
 `f_i` is within `δ` of `a`. -/

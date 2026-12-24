@@ -1,7 +1,9 @@
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Group.Pi.Lemmas
-import Mathlib.Order.Interval.Set.Defs
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Group.Pi.Lemmas
+public import Mathlib.Order.Interval.Set.Defs
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Integer boxes are connected by unit steps
@@ -13,6 +15,8 @@ constant on the box: two points of the box are joined by a path of unit steps in
 
 A Mathlib candidate, near `Mathlib/Order/Interval/Set/Pi.lean`.
 -/
+
+@[expose] public section
 
 open Set
 

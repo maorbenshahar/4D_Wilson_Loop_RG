@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.FibreSymbolSeqComp
-import CoreLean.WilsonLoop.Core.LevelSpreadSymbol
-import CoreLean.WilsonLoop.Core.OneLoopCosets
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
+module
+
+public import CoreLean.WilsonLoop.Core.FibreSymbolSeqComp
+public import CoreLean.WilsonLoop.Core.LevelSpreadSymbol
+public import CoreLean.WilsonLoop.Core.OneLoopCosets
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
 
 /-!
 # The symbol of the averages of the levels at `U = 1`
@@ -41,6 +43,8 @@ unique (`HasFibreSymbol.unique`), so every such symbol is onto
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:linear-setting`.
 * Core `prop:momentum-space`(i).
 -/
+
+@[expose] public section
 
 open Filter Representation AddAction
 

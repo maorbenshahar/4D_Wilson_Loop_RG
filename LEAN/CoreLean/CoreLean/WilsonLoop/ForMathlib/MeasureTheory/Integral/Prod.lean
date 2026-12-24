@@ -2,8 +2,6 @@ module
 
 public import Mathlib.MeasureTheory.Integral.Prod
 
-@[expose] public section
-
 /-!
 # Set integrals of a function of two variables
 
@@ -29,6 +27,8 @@ public import Mathlib.MeasureTheory.Integral.Prod
   take a finite sum out of the iterated integral over the sections of `s`.
 * `MeasureTheory.lintegral_lintegral_indicator_ofReal`: Tonelli for a function integrable on `s`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

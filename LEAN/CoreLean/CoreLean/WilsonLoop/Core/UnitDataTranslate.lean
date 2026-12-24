@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.BlochNormalisationTranslation
+module
+
+public import CoreLean.WilsonLoop.Core.BlochNormalisationTranslation
 
 /-!
 # Data of the unit form related by a translation
@@ -35,6 +37,8 @@ On the torus, the data at the lift of a translation of `T^{(n+1)}` are the trans
 * Supplement `S-sec:symbols` ("Cosets"), `S-prop:one-loop-window` (Step 2).
 * Core `def:unit-form`, `def:unit-average`, `lem:permuted-grid-maps`.
 -/
+
+@[expose] public section
 
 open Representation
 

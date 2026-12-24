@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.MomentumMinimalAPI
 public import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SumSq
 
-@[expose] public section
-
 /-!
 # The minimiser at the trivial background, and the summability of its curvatures at the aliases
 
@@ -53,6 +51,8 @@ curvatures at the aliases are summable against `|p + l|^α` (`S-eq:alias-summabi
 * Supplement `S-lem:alias-summability` (`S-eq:minimiser-curvature`, `S-eq:alias-summability`).
 * Core `def:symbols`, `prop:momentum-space`(ii), (iii), `eq:phi-symbol`.
 -/
+
+@[expose] public section
 
 open Finset CoreLean.MomentumSymbols CoreLean.MomentumMinimal
 

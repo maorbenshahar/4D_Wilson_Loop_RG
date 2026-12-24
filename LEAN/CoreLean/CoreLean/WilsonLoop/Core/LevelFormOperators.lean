@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.BareMapFamilyLinear
-import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
-import CoreLean.WilsonLoop.Core.ReFormL2OperatorLinear
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
-import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
+module
+
+public import CoreLean.WilsonLoop.Core.BareMapFamilyLinear
+public import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
+public import CoreLean.WilsonLoop.Core.ReFormL2OperatorLinear
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
+public import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
 
 /-!
 # The operators of the forms of a step at the fine configurations
@@ -47,6 +49,8 @@ second term (`levelReFormOperatorAt_unitFormCurrent_one`).
 
 * Core `def:unit-form`(ii), `eq:unit-form`, `eq:unit-gauge-fixing`; Supplement `S-sec:symbols`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

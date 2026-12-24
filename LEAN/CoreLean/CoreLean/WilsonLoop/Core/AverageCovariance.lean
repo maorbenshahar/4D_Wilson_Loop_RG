@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.FieldAverageDomain
 
-@[expose] public section
-
 /-!
 # The gauge covariance of the average
 
@@ -47,6 +45,8 @@ variational problem (`lem:problem-covariance`) are `Core/VariationalCovariance.l
 
 * Core, `def:average`, `lem:average`(iii).
 -/
+
+@[expose] public section
 
 open Matrix
 
@@ -121,7 +121,7 @@ theorem inBall_conj {g : GLN} (hg : (g : Mat) ∈ unitaryGroup (Fin N) ℂ)
   rw [e, CStarRing.norm_mem_unitary_mul _ hg, CStarRing.norm_mul_mem_unitary _ hg']
 
 /-- The logarithm is covariant under conjugation: `log (g W g⁻¹) = Ad_g log W`
-(`CoreLean.LogM_conj`). -/
+(`CoreLean.LogM_Ad`). -/
 theorem logU_conj (g W : GLN) : logU (g * W * g⁻¹) = Ad g (logU W) := by
   unfold logU
   rw [Units.val_mul, Units.val_mul, ← CoreLean.LogM_Ad]

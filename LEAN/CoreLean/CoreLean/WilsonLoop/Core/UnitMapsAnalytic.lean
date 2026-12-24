@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.UnitAverageTrivial
-import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
-import CoreLean.WilsonLoop.Core.UnitCovariance
-import CoreLean.WilsonLoop.Core.UnitGaugeFixing
+module
+
+public import CoreLean.WilsonLoop.Core.UnitAverageTrivial
+public import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
+public import CoreLean.WilsonLoop.Core.UnitCovariance
+public import CoreLean.WilsonLoop.Core.UnitGaugeFixing
 
 /-!
 # The maps of the unit lattice and the gauge-fixing form are analytic in the configuration
@@ -51,6 +53,8 @@ configurations through `1`, real analytic along real families
   `eq:unit-gauge-fixing`, `lem:unit-average-bond`(i).
 * Supplement, `S-prop:current-terms`(d).
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

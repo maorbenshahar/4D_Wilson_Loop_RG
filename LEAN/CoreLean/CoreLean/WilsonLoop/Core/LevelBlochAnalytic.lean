@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.LevelBlochClosedForm
 public import CoreLean.WilsonLoop.Core.LevelOperatorsAnalytic
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochAnalytic
 
-@[expose] public section
-
 /-!
 # The functionals of the levels on the Bloch cosets are analytic at `U(B)`
 
@@ -36,6 +34,8 @@ with `D_𝒪` injective at `B = 0`.
 * Supplement `S-sec:symbols` ("Cosets"), `S-eq:two-brackets`, `S-prop:one-loop-window` (Step 1).
 * Core `thm:background-field`(ii), `eq:moved-minimiser`.
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Topology Matrix.Norms.L2Operator

@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.PairMeanTransports
 public import CoreLean.WilsonLoop.Core.StepFieldMeasurability
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Prod
 
-@[expose] public section
-
 /-!
 # The identity of the step — `thm:step-identity`, `eq:step-identity`
 
@@ -125,6 +123,8 @@ steps of the Core's proof are in `Core/StepIdentityProof.lean`
   `def:step-setting`, `thm:fluctuation-coordinates`, `lem:old-tests`, `thm:minimiser`,
   `def:density`(iv).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.RLabelComponents
+module
+
+public import CoreLean.WilsonLoop.Core.RLabelComponents
 
 /-!
 # The variables of the field `V_n` of the new label of the operation `𝐑`
@@ -33,6 +35,8 @@ the new term (`Core/RIntegratedLaw.lean`).
 * Core, `def:density`(iv), `def:r-operation`, the text after `lem:r-integrals`,
   `thm:r-operation`(v).
 -/
+
+@[expose] public section
 
 open Finset
 

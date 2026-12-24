@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.OneLoopAffinePart
+module
+
+public import CoreLean.WilsonLoop.Core.OneLoopAffinePart
 
 /-!
 # Lattice bubbles whose numerator carries a factor `s(ℓ) - s(ℓ + ξ)`
@@ -36,6 +38,8 @@ propagator", which carries no logarithm).
 * Supplement `S-lem:infrared` (last assertion), `S-eq:chart-change`, `S-lem:angular-coefficient`
   (step "Expansion").
 -/
+
+@[expose] public section
 
 open Filter Asymptotics MeasureTheory EuclideanSpace CoreLean.MomentumSymbols
 open scoped Topology Real

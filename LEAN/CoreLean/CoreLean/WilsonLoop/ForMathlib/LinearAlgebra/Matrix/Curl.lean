@@ -8,8 +8,6 @@ public import Mathlib.Tactic.Ring
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Annihilates
 
-@[expose] public section
-
 /-!
 # The curl matrix of a vector and the factorisation of the forms transverse to it
 
@@ -40,6 +38,8 @@ factor `½` is that of the indexing by all pairs, `Σ_{μ<ν} = ½ Σ_{μν}` on
 * `Matrix.Annihilates.half_smul_conjTranspose_curlMatrix_mul_curlFactor_mul_curlMatrix`: if `r`
   annihilates `v` on both sides and `vᴴ v ≠ 0`, then `½ d̂ᴴ (curlFactor r a v) d̂ = r`.
 -/
+
+@[expose] public section
 
 namespace Matrix
 

@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.LevelSplitBounds
-import CoreLean.WilsonLoop.Core.LevelSplitVertexFamilies
-import CoreLean.WilsonLoop.Core.TopIntegralBound
+module
+
+public import CoreLean.WilsonLoop.Core.LevelSplitBounds
+public import CoreLean.WilsonLoop.Core.LevelSplitVertexFamilies
+public import CoreLean.WilsonLoop.Core.TopIntegralBound
 
 /-!
 # The symbol of the integrand of the split of the top level
@@ -46,6 +48,8 @@ of the transverse form `Δ̃_j(1)`.
 * Supplement `S-prop:top-level` (a)–(e), `S-eq:top-split`, `S-eq:top-vertices`,
   `S-lem:top-taylor`, `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Matrix.Norms.L2Operator

@@ -1,10 +1,12 @@
-import CoreLean.RetainedBackgroundMovedDataRegular
-import CoreLean.WilsonLoop.Core.AveragesRegularData
-import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
-import CoreLean.WilsonLoop.Core.BondDeviationNorm
-import CoreLean.WilsonLoop.Core.MinimiserLocality
-import CoreLean.WilsonLoop.Core.SupportBridge
-import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
+module
+
+public import CoreLean.RetainedBackgroundMovedDataRegular
+public import CoreLean.WilsonLoop.Core.AveragesRegularData
+public import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
+public import CoreLean.WilsonLoop.Core.BondDeviationNorm
+public import CoreLean.WilsonLoop.Core.MinimiserLocality
+public import CoreLean.WilsonLoop.Core.SupportBridge
+public import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
 
 /-!
 # Data near regular data on a support are regular — `thm:background-field`(iii)
@@ -71,6 +73,8 @@ data on the bonds of the layers with both ends in the support only
 * Core `thm:background-field`(iii), `thm:support`, `def:regular-data`, `def:support`,
   `lem:logarithm`(ii), `lem:average`(ii).
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal Matrix.Norms.L2Operator

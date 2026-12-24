@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.CurrentLinearPart
-import CoreLean.WilsonLoop.Core.LandauConfigLine
-import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.CurrentLinearPart
+public import CoreLean.WilsonLoop.Core.LandauConfigLine
+public import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
 
 /-!
 # The pairs of the complex lines in the domain of `thm:unit-lattice`(iii)
@@ -53,6 +55,8 @@ configuration, on the old sequence of the step of the level, with the constants 
 * Core `def:regular-pairs`, `lem:current-expansion`, `eq:current-remainder`,
   `thm:unit-lattice`(iii).
 -/
+
+@[expose] public section
 
 open Filter Metric
 open scoped Topology Matrix.Norms.L2Operator

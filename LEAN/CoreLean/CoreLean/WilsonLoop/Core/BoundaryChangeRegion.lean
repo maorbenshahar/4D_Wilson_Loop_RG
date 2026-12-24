@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoundaryChangeProp
 
-@[expose] public section
-
 /-!
 # The change of variables per region `Λ_{n+1}` — `def:step-operation`, `prop:boundary-change`(iii)
 
@@ -92,6 +90,8 @@ are indexed by the `Λ` which some failing bonds give.
   `eq:boundary-change-identity`, `def:step-regions`(vi), `lem:region-cascade`(iii), (iv), the proof
   of `lem:step-term` ("The change of variables").
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

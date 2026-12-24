@@ -1,5 +1,7 @@
-import Mathlib.RepresentationTheory.Invariants
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic
+module
+
+public import Mathlib.RepresentationTheory.Invariants
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic
 
 /-!
 # The kernel of the averaging map of a finite group
@@ -40,6 +42,8 @@ averaging maps, hence map the kernels into each other
 Mathlib candidates, next to `Representation.isProj_averageMap` in
 `Mathlib/RepresentationTheory/Invariants.lean`.
 -/
+
+@[expose] public section
 
 namespace Representation
 

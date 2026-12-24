@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.FeynmanGaugeAffinePart
-import CoreLean.WilsonLoop.Core.InfraredLemma
-import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
-import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.Curl
+module
+
+public import CoreLean.WilsonLoop.Core.FeynmanGaugeAffinePart
+public import CoreLean.WilsonLoop.Core.InfraredLemma
+public import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.Curl
 
 /-!
 # The bare polarisation from the bubbles of the Feynman gauge
@@ -84,6 +86,8 @@ divides by `|v(ξ)|² ≥ (4/π²) |ξ|²` (`Matrix.l2_opNorm_curlFactor_sub_smu
   `S-lem:angular-coefficient` (`S-eq:angular-coefficient`), `S-lem:naive-continuum`,
   `S-eq:feynman-functional`, `S-eq:bubble`.
 -/
+
+@[expose] public section
 
 open Filter Set Asymptotics Matrix CoreLean.MomentumSymbols
 open scoped Topology Matrix.Norms.L2Operator

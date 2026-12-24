@@ -1,9 +1,11 @@
-import CoreLean.WilsonLoop.Core.VertexChainRule
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MapInverse
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Adjoint
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Complexification
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormConj
+module
+
+public import CoreLean.WilsonLoop.Core.VertexChainRule
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MapInverse
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Adjoint
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Complexification
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormConj
 
 /-!
 # The derivatives of families of maps at the complex fields
@@ -47,6 +49,8 @@ isotypic components of `ψ`, `ψ'` they shift the quasi-momenta by `ψ`, `ψ + �
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-eq:vertex-symbols`, `S-sec:symbols` ("Symbols"),
   `S-prop:bare-polarisation` (Step 2).
 -/
+
+@[expose] public section
 
 open Finset Representation
 

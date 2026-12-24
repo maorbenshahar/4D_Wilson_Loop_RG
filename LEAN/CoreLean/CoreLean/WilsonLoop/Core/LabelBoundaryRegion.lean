@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.EnlargeSites
-import CoreLean.WilsonLoop.Core.StepRegionDistance
+module
+
+public import CoreLean.WilsonLoop.Core.EnlargeSites
+public import CoreLean.WilsonLoop.Core.StepRegionDistance
 
 /-!
 # The region of the boundary field of a step — `def:boundary-field`(i), `prop:boundary-change`(i)
@@ -60,6 +62,8 @@ complement is far from `Ω_{n+1}`.  The rest is `Z_n`, at eight cubes, and the c
 * Core, `def:step-regions` and the remark after it, `def:boundary-field`(i),
   `lem:boundary-covariance`, `prop:boundary-change`.
 -/
+
+@[expose] public section
 
 open Finset
 

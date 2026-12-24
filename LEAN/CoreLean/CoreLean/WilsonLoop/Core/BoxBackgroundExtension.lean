@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BoxBackground
-import CoreLean.WilsonLoop.Core.BoxTests
-import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
+module
+
+public import CoreLean.WilsonLoop.Core.BoxBackground
+public import CoreLean.WilsonLoop.Core.BoxTests
+public import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
 
 /-!
 # The background of the box at the fields of the operation
@@ -37,6 +39,8 @@ Core, `def:box-background`(i), `prop:box-background`(i), `eq:old-component`,
 `def:minimal-sequence`, `def:regular-fields`, `prop:regular-averages`(ii) and
 `lem:reduced-regions`(ii).
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal

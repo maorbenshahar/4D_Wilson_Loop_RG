@@ -1,11 +1,13 @@
-import CoreLean.WilsonLoop.Core.CosetOperators
-import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
-import CoreLean.WilsonLoop.Core.LevelLinearSetting
-import CoreLean.WilsonLoop.Core.TowerFibres
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.AverageCovariance
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.AverageCovariance
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockConj
+module
+
+public import CoreLean.WilsonLoop.Core.CosetOperators
+public import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
+public import CoreLean.WilsonLoop.Core.LevelLinearSetting
+public import CoreLean.WilsonLoop.Core.TowerFibres
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.AverageCovariance
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.AverageCovariance
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockConj
 
 /-!
 # The operators of the cosets of the levels of the chain
@@ -65,6 +67,8 @@ the levels are coset sums of `log det` of analytic families (`Core/LevelFibreInt
 * Supplement `S-sec:symbols` ("Cosets"), `S-eq:two-brackets`, `S-eq:linear-setting`,
   `S-prop:top-level`, `S-prop:one-loop-window` (Step 1).
 -/
+
+@[expose] public section
 
 open Filter LinearMap Representation
 open scoped RealInnerProductSpace Ring Topology Matrix.Norms.L2Operator

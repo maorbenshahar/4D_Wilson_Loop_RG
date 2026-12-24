@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.RGConstruction
 public import CoreLean.WilsonLoop.Proof.InverseSquare
 
-@[expose] public section
-
 /-!
 # The level threshold `q_♯`
 
@@ -28,6 +26,8 @@ each argument and, for every `c`, equal to `0` for all sufficiently small `ḡ`.
 * `CoreLean.WilsonLoop.le_of_levelThreshold_le`: [WL] `eq:level-threshold-consequence`,
   `ḡ⁻² + b q - C_W ≥ γ_♯(c)⁻²` for `q ≥ q_♯(c, ḡ)`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

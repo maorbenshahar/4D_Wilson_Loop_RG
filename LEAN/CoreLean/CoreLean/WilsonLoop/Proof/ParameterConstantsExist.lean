@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.ZPowAsymptotics
-import CoreLean.WilsonLoop.Proof.ConstructionSystem
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.ZPowAsymptotics
+public import CoreLean.WilsonLoop.Proof.ConstructionSystem
 
 /-!
 # The constants of the construction exist — [WL] `app:constants`, `eq:gamma-conditions`
@@ -83,6 +85,8 @@ gives tube settings with histories for every cutoff and order on sufficiently la
   `eq:flow-gamma`, `eq:tube-class-constants`, `prop:coefficients`, `app:constants`, and the proof
   of `thm:main` (`γ_♯`).
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.DensityExpansion
-import CoreLean.WilsonLoop.Core.LabelShift
-import CoreLean.WilsonLoop.Core.LinearSizeBounds
+module
+
+public import CoreLean.WilsonLoop.Core.DensityExpansion
+public import CoreLean.WilsonLoop.Core.LabelShift
+public import CoreLean.WilsonLoop.Core.LinearSizeBounds
 
 /-!
 # The component of the region of large fields at a site — `def:density`(iv)
@@ -56,6 +58,8 @@ For a label of the order `n`:
 
 * Core, `def:density`(iv), `def:localisation`(i), `def:step-regions`.
 -/
+
+@[expose] public section
 
 open Finset
 

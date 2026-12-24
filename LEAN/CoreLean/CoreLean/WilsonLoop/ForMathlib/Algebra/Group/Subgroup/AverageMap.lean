@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.Average
-import Mathlib.Algebra.BigOperators.GroupWithZero.Action
-import Mathlib.Algebra.Group.Subgroup.Map
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.Average
+public import Mathlib.Algebra.BigOperators.GroupWithZero.Action
+public import Mathlib.Algebra.Group.Subgroup.Map
 
 /-!
 # The average over a finite subgroup along an isomorphism of groups
@@ -16,6 +18,8 @@ the transported plane wave (Supplement `S-sec:symbols`, "Cosets").
 * `AddSubgroup.average_comp_of_map_sub`: `S'.average (f ∘ φ) y = S.average f (φ y)`.
 * `AddSubgroup.average_smul`: the average is homogeneous.
 -/
+
+@[expose] public section
 
 noncomputable section
 

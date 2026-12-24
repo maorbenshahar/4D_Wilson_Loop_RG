@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.FineLiftCritical
 public import CoreLean.WilsonLoop.Core.LevelLiftOrbit
 public import CoreLean.WilsonLoop.Core.PolarisationComp
 
-@[expose] public section
-
 /-!
 # The polarisations of the functions of the gauge fields, read on the levels
 
@@ -88,6 +86,8 @@ transform of `U_{j+1}(e^{iB'_{j+1}(B)})`), and the plane waves also on:
   `def:background-field`, `prop:fixed-points`, `prop:linearising`, `def:second-operators`,
   `prop:polarisation`(iii), `def:polarisation`.
 -/
+
+@[expose] public section
 
 open Filter LinearMap
 open scoped Topology Matrix.Norms.L2Operator

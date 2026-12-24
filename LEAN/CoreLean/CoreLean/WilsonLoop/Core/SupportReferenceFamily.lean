@@ -1,12 +1,14 @@
-import CoreLean.WilsonLoop.Core.BackgroundFieldContinuity
-import CoreLean.WilsonLoop.Core.CubeTestLocality
-import CoreLean.WilsonLoop.Core.EvaluationReference
-import CoreLean.WilsonLoop.Core.FluctuationCoordinates
-import CoreLean.WilsonLoop.Core.MeanTransportTests
-import CoreLean.WilsonLoop.Core.MinimiserLocality
-import CoreLean.WilsonLoop.Core.MinimiserSetting
-import CoreLean.WilsonLoop.Core.StepCoordinateSetting
-import CoreLean.WilsonLoop.Core.StepUnitFormBridge
+module
+
+public import CoreLean.WilsonLoop.Core.BackgroundFieldContinuity
+public import CoreLean.WilsonLoop.Core.CubeTestLocality
+public import CoreLean.WilsonLoop.Core.EvaluationReference
+public import CoreLean.WilsonLoop.Core.FluctuationCoordinates
+public import CoreLean.WilsonLoop.Core.MeanTransportTests
+public import CoreLean.WilsonLoop.Core.MinimiserLocality
+public import CoreLean.WilsonLoop.Core.MinimiserSetting
+public import CoreLean.WilsonLoop.Core.StepCoordinateSetting
+public import CoreLean.WilsonLoop.Core.StepUnitFormBridge
 
 /-!
 # The reference fields of the coordinates from the minimisers on a support
@@ -65,6 +67,8 @@ continuous.
   `thm:background-field`(iii), `eq:evaluation-field`, `lem:average-domain`(i),
   `prop:regular-averages`(ii).
 -/
+
+@[expose] public section
 
 noncomputable section
 

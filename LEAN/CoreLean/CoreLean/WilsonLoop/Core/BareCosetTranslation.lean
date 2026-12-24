@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BareCosetFunctional
-import CoreLean.WilsonLoop.Core.CosetOperatorTranslation
-import CoreLean.WilsonLoop.Core.PlaneWaveLift
+module
+
+public import CoreLean.WilsonLoop.Core.BareCosetFunctional
+public import CoreLean.WilsonLoop.Core.CosetOperatorTranslation
+public import CoreLean.WilsonLoop.Core.PlaneWaveLift
 
 /-!
 # The bare functional on the cosets is invariant under all the translations
@@ -27,6 +29,8 @@ the blocks is invariant under such a conjugation (`sumBlochLevelFunctional_of_is
 
 * Supplement `S-prop:one-loop-window` (Step 2), `S-prop:bare-polarisation`, `S-sec:symbols`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

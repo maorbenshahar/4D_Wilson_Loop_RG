@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
 
 /-!
 # The derivatives of an equivariant map
@@ -27,6 +29,8 @@ same as the family of the underlying linear maps equivariant under the conjugati
 * `Representation.IsEquivariantNear.fderiv_apply`,
   `Representation.IsEquivariantNear.fderiv_fderiv_apply`: the derivatives are equivariant.
 -/
+
+@[expose] public section
 
 open scoped Topology
 

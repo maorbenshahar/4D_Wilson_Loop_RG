@@ -1,11 +1,13 @@
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorContDiff
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorInner
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorOuter
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorSecondOrderPart
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeIntegrand
-import CoreLean.WilsonLoop.Core.FeynmanGaugeIntegrand
-import CoreLean.WilsonLoop.Core.QuadraticInfraredSplittingTaylor
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.VanishingOrder
+module
+
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorContDiff
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorInner
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorOuter
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorSecondOrderPart
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeIntegrand
+public import CoreLean.WilsonLoop.Core.FeynmanGaugeIntegrand
+public import CoreLean.WilsonLoop.Core.QuadraticInfraredSplittingTaylor
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.VanishingOrder
 
 /-!
 # The integrand of the factor `1 + S_D 𝒲` and the splitting of Step 3
@@ -70,6 +72,8 @@ source:
 
 * Supplement `S-prop:bare-polarisation`, Steps 2 and 3.
 -/
+
+@[expose] public section
 
 open Filter Asymptotics CoreLean.MomentumSymbols
 open scoped Topology Real ContDiff Matrix.Norms.L2Operator

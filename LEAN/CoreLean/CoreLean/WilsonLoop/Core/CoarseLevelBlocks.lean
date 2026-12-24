@@ -1,9 +1,11 @@
-import CoreLean.WilsonLoop.Core.BlochNormalisation
-import CoreLean.WilsonLoop.Core.CosetLevelFunctional
-import CoreLean.WilsonLoop.Core.LevelCosetOperators
-import CoreLean.WilsonLoop.Core.LevelStepTranslation
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochRestrictBlock
+module
+
+public import CoreLean.WilsonLoop.Core.BlochNormalisation
+public import CoreLean.WilsonLoop.Core.CosetLevelFunctional
+public import CoreLean.WilsonLoop.Core.LevelCosetOperators
+public import CoreLean.WilsonLoop.Core.LevelStepTranslation
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochRestrictBlock
 
 /-!
 # The terms of the levels on a coarse pair, as sums over the fine pairs above it
@@ -54,6 +56,8 @@ restrictions to the fine pairs above it.
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets"), `S-eq:two-brackets`,
   `S-prop:one-loop-window` (Step 2).
 -/
+
+@[expose] public section
 
 open Finset LinearMap Representation
 open scoped Ring

@@ -5,8 +5,6 @@ public import CoreLean.DivergenceConversion
 public import CoreLean.LatticePaths
 public import CoreLean.WilsonLoop.Core.Pairs
 
-@[expose] public section
-
 /-!
 # Locality on a set of sites — configurations which agree on the bonds of a set
 
@@ -32,6 +30,8 @@ of `X` (`def:local-divergence-form`, `def:pair-space`).  This file collects thes
 * `CoreLean.WilsonLoop.boxHull_pair`: the box hull of two points is their order interval;
   `CoreLean.LatticePaths.inBox_iff_mem_Icc` relates upstream's boxes to order intervals.
 -/
+
+@[expose] public section
 
 open Finset Matrix
 

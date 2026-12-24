@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.UnitAverageNearTrivial
-import CoreLean.WilsonLoop.Lattice.ConfigMove
+module
+
+public import CoreLean.WilsonLoop.Core.UnitAverageNearTrivial
+public import CoreLean.WilsonLoop.Lattice.ConfigMove
 
 /-!
 # The hypothesis of `lem:unit-average-bond` holds near a configuration which satisfies it
@@ -25,6 +27,8 @@ neighbourhood of the values of `V₀`, with every larger radius.
 
 * Core `lem:unit-average-bond`, `lem:chart`(iv).
 -/
+
+@[expose] public section
 
 open Filter NormedSpace
 open scoped Topology Matrix.Norms.L2Operator
@@ -59,7 +63,7 @@ theorem IsNearTrivialWith.eventually_ofForm {V₀ : Config N (L * m)} {ρ ρ' : 
     · rw [hW]
       dsimp only
       rw [Config.ofForm_toForm, h.gauge_eq b.1 b.2 hb.1 hb.2, expU_val]
-    · rw [norm_I_smul']
+    · rw [CoreLean.norm_I_smul]
       exact ((Form1.norm_apply_le_supNormOn A₀ hb).trans h.blockNorm_le).trans_lt hρ
   have hcont : ∀ σ w, ContinuousAt (fun X ↦ W X σ w) (Config.toForm V₀) := fun σ w ↦ by
     have hv := (Config.analyticAt_ofForm_apply_toForm V₀ σ w).continuousAt

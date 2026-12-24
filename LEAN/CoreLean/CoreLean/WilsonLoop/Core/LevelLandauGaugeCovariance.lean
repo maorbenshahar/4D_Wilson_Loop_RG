@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.GaugeWard
-import CoreLean.WilsonLoop.Core.InvariantGaugeTransform
-import CoreLean.WilsonLoop.Core.LevelCurrentCovariance
-import CoreLean.WilsonLoop.Core.LevelLandauConfigMeans
-import CoreLean.WilsonLoop.Core.LevelLandauGaugeOrbit
+module
+
+public import CoreLean.WilsonLoop.Core.GaugeWard
+public import CoreLean.WilsonLoop.Core.InvariantGaugeTransform
+public import CoreLean.WilsonLoop.Core.LevelCurrentCovariance
+public import CoreLean.WilsonLoop.Core.LevelLandauConfigMeans
+public import CoreLean.WilsonLoop.Core.LevelLandauGaugeOrbit
 
 /-!
 # The terms of the current at the levels along the gauge transformations of the level
@@ -51,6 +53,8 @@ reading of `a` on `T^{(i)}`.
   `S-sec:symbols` ("Cosets").
 * Core `lem:problem-covariance`, `thm:minimiser`(ii), `thm:background-field`, `lem:ward`(ii).
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

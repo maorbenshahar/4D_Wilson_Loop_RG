@@ -1,8 +1,10 @@
-import CoreLean.SFAnalyticG
-import CoreLean.SFAnalyticGp
-import CoreLean.WilsonLoop.Core.CompressedInverseAnalytic
-import CoreLean.WilsonLoop.Core.LandauOperatorsTendsto
-import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
+module
+
+public import CoreLean.SFAnalyticG
+public import CoreLean.SFAnalyticGp
+public import CoreLean.WilsonLoop.Core.CompressedInverseAnalytic
+public import CoreLean.WilsonLoop.Core.LandauOperatorsTendsto
+public import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
 
 /-!
 # The operators of Core `def:landau-operators` are analytic in the pair
@@ -51,6 +53,8 @@ is an input.
 * Core `def:operators`, `def:landau-operators`, `thm:landau-operators`.
 * Supplement `S-prop:current-terms` (a), (c).
 -/
+
+@[expose] public section
 
 open Filter Topology
 open scoped Matrix.Norms.L2Operator

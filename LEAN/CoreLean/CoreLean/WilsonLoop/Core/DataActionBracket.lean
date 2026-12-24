@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
-import CoreLean.WilsonLoop.Core.DirichletTorus
+module
+
+public import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
+public import CoreLean.WilsonLoop.Core.DirichletTorus
 
 /-!
 # The quadratic term of the least action in the layer data
@@ -21,6 +23,8 @@ form can be used along the complex line in `lem:free-hessian`.
 Core, `lem:data-action`(iii), `eq:data-expansion`, `eq:constraint-forms`,
 `def:landau-operators`(iv), `lem:free-hessian`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.GaugeGroup.LieL2
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TranslationL2Congr
 
-@[expose] public section
-
 /-!
 # The gauge transformations of the `𝔤`-valued `ℓ²` functions
 
@@ -33,6 +31,8 @@ space `LieSpace.L2 hG ι` (`adL2`).  It commutes with the orthogonal projection 
 
 * Core `lem:covariance`, `lem:norms`(iii).
 -/
+
+@[expose] public section
 
 open Matrix
 

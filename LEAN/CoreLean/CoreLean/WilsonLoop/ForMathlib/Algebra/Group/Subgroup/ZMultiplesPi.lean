@@ -1,6 +1,8 @@
-import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
-import Mathlib.Algebra.Order.Ring.Abs
-import Mathlib.Data.Int.Cast.Lemmas
+module
+
+public import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+public import Mathlib.Algebra.Order.Ring.Abs
+public import Mathlib.Data.Int.Cast.Lemmas
 
 /-!
 # A cyclic subgroup of `ι → R` misses a neighbour of every point
@@ -16,6 +18,8 @@ come within one step of every label, which makes the momenta of the pairs of lab
 A Mathlib candidate, next to `AddSubgroup.zmultiples` in
 `Mathlib/Algebra/Group/Subgroup/ZPowers/Basic.lean`.
 -/
+
+@[expose] public section
 
 namespace Pi
 

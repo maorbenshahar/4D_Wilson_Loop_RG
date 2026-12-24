@@ -1,5 +1,7 @@
-import CoreLean.ULPG
-import CoreLean.WilsonLoop.Core.SummationNumbers
+module
+
+public import CoreLean.ULPG
+public import CoreLean.WilsonLoop.Core.SummationNumbers
 
 /-!
 # The test of Schur for the bonds of one layer
@@ -23,6 +25,8 @@ Core passes from the entries of an operator to its norm `‖·‖₂` in the pro
 
 * Core, `lem:summation`, `lem:unit-localised-positivity`, `lem:unit-second-entry`(ii).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

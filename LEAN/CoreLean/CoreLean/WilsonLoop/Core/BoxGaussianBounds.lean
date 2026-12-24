@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.LastTestsConditions
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.PolynomialBounds
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+module
+
+public import CoreLean.WilsonLoop.Core.LastTestsConditions
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.PolynomialBounds
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
 # The cut-off radius and the Gaussian constant of the box integral
@@ -26,6 +28,8 @@ includes the unit allowance for `|log (𝒥/𝒢)|`.
 
 * Core `def:admissible`, `prop:box-denominator`, `eq:box-denominator`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

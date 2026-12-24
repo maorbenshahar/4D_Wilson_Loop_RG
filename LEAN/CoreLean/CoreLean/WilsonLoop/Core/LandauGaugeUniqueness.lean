@@ -1,11 +1,13 @@
-import CoreLean.WilsonLoop.Core.CurvaturePairing
-import CoreLean.WilsonLoop.Core.FineMinimiser
-import CoreLean.WilsonLoop.Core.LandauGaugeComponents
-import CoreLean.WilsonLoop.Core.LinearAverageOne
-import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
-import CoreLean.WilsonLoop.Core.SequenceOperatorsAtOne
-import CoreLean.WilsonLoop.Core.SeqDomBridge
-import CoreLean.WilsonLoop.Core.SequenceTruncate
+module
+
+public import CoreLean.WilsonLoop.Core.CurvaturePairing
+public import CoreLean.WilsonLoop.Core.FineMinimiser
+public import CoreLean.WilsonLoop.Core.LandauGaugeComponents
+public import CoreLean.WilsonLoop.Core.LinearAverageOne
+public import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
+public import CoreLean.WilsonLoop.Core.SequenceOperatorsAtOne
+public import CoreLean.WilsonLoop.Core.SeqDomBridge
+public import CoreLean.WilsonLoop.Core.SequenceTruncate
 
 /-!
 # The linearised Landau gauge fixes the critical fields of the average at the trivial configuration
@@ -40,6 +42,8 @@ these three conditions have no common solution but `0` once `G'(1)` exists
 * Supplement `S-lem:level-lift`(ii), `S-lem:alias-summability`(i).
 * Core `thm:background-field`(ii), `def:operators`(ii)–(iv), `prop:relative-average-order`(v).
 -/
+
+@[expose] public section
 
 open Finset LinearMap
 open scoped InnerProductSpace
@@ -91,7 +95,7 @@ theorem bondGradient_eq_zero_of_inLandauGauge_oneC (hp : p ≤ S.k)
   set A : Form1 N (SequenceAverages.N0 T) := fun μ x ↦
     LieSpace.val (bondGradient (LieSpace hG) ω (μ, x.cast h.symm)) with hAdef
   have hlog : (fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ ↦ LogM (W : Matrix (Fin N) (Fin N) ℂ)) 1 = 0 :=
-    by simpa using AxialReference.LogM_one
+    by simpa using CoreLean.LogM_one
   have hA : SequenceOperators.piF1 hG Set.univ A = A := by
     funext μ x
     simp [SequenceOperators.piF1, SequenceOperators.bondsOf, A,

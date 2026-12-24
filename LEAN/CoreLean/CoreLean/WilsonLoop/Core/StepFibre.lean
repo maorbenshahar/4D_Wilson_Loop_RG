@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.StepInnerIntegral
 
-@[expose] public section
-
 /-!
 # The objects of a step on the fibres of the step identity
 
@@ -77,6 +75,8 @@ The objects of the setting read `V^{out}_n` off `𝖻(Ω_{n+1})` only (the congr
   `prop:boundary-change`, `lem:step-term` and its proof, `def:step-weights`(iii),
   `def:inner-integral`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

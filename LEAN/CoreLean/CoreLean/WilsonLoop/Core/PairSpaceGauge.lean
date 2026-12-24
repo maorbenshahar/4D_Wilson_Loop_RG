@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.PairSpace
-import CoreLean.WilsonLoop.Sanity.Gauge
+module
+
+public import CoreLean.WilsonLoop.Core.PairSpace
+public import CoreLean.WilsonLoop.Sanity.Gauge
 
 /-!
 # Gauge covariance of the conditions of the space of pairs
@@ -62,6 +64,8 @@ covariance of each ingredient of the conditions (i)–(iii), and of the conditio
 * Core `def:pair-space` and the remark after it, `def:local-divergence-form`, `eq:holder`,
   `lem:covariance`, `lem:norms`(ii), (iii).
 -/
+
+@[expose] public section
 
 open Finset Matrix
 

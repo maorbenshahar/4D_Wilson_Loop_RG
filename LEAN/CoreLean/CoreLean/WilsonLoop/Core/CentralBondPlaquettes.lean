@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.DeviationTest
-import CoreLean.WilsonLoop.Core.GaugeFixingAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.DeviationTest
+public import CoreLean.WilsonLoop.Core.GaugeFixingAnalytic
 
 /-!
 # The plaquettes of two close fields, and the central bonds of a plaquette
@@ -26,6 +28,8 @@ Two facts used for the plaquettes of `V_n` near a tested cube (Core, the proof o
 
 * Core, the proof of `lem:old-tests`(i), `eq:old-tests-data`; `def:step-setting`(ii), `def:group`.
 -/
+
+@[expose] public section
 
 open Finset
 

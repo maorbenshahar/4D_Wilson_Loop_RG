@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.LevelBlockOperators
-import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
-import CoreLean.WilsonLoop.Core.LevelStarGammaAnalytic
-import CoreLean.WilsonLoop.Core.LevelStepTranslation
+module
+
+public import CoreLean.WilsonLoop.Core.LevelBlockOperators
+public import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
+public import CoreLean.WilsonLoop.Core.LevelStarGammaAnalytic
+public import CoreLean.WilsonLoop.Core.LevelStepTranslation
 
 /-!
 # The one-loop integrand of the normalisations of the levels on the cosets
@@ -58,6 +60,8 @@ over the fibres of the terms of the current `𝒥^{(j)}_𝒪 = log Z^{(j)}_𝒪 
   `S-prop:one-loop-window` (Steps 1, 2).
 * [WL] `lem:zero-coupling-family`, `eq:gaussian-normalisation`; Core `def:unit-form`.
 -/
+
+@[expose] public section
 
 open Filter Finset LinearMap Representation
 open scoped Topology

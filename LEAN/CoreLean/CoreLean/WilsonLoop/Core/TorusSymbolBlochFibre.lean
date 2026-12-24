@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.TorusCharacters
-import CoreLean.WilsonLoop.Core.TorusSymbol
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
+module
+
+public import CoreLean.WilsonLoop.Core.TorusCharacters
+public import CoreLean.WilsonLoop.Core.TorusSymbol
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # The symbols of the fibres of composites, for every reading of the symbols
@@ -47,6 +49,8 @@ functions of both momenta.
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-prop:bare-polarisation`.
 -/
+
+@[expose] public section
 
 open Filter Function Representation
 

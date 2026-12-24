@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.StepForm
 public import CoreLean.WilsonLoop.GaugeGroup.LieL2Pairing
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 
-@[expose] public section
-
 /-!
 # The determinant of a step with an independent current
 
@@ -98,6 +96,8 @@ and proves that the restriction of `log Z` to a coset is that of the normalisati
   `S-eq:current-term-determinant`.
 * Core `def:unit-average`(iii), `def:unit-form`(iii), `def:unit-walks`(iii).
 -/
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 open Representation

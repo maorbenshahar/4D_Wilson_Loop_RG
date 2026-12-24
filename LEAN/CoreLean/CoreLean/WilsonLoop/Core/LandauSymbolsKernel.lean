@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.LandauSystemOneKernel
-import CoreLean.WilsonLoop.Core.MomentumDist
+module
+
+public import CoreLean.WilsonLoop.Core.LandauSystemOneKernel
+public import CoreLean.WilsonLoop.Core.MomentumDist
 
 /-!
 # The symbols of the Landau system at `U = 1` have no common kernel off the periods
@@ -45,6 +47,8 @@ fixed by the operators (`HasFibreSymbol.unique`), `e₂ = (1 - q^*(qq^*)⁻¹q) 
   `S-eq:covariance-of-average`.
 * Core `prop:fixed-points`, `def:landau-gauge`.
 -/
+
+@[expose] public section
 
 open Filter Representation AddAction
 

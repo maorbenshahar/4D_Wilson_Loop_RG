@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
 
 /-!
 # The complex extension of a real multiple
@@ -13,6 +15,8 @@ This belongs in `RealFormMap.lean`, next to `RealForm.extendHom`.  It is in a fi
 because that file is upstream of most of the folder, so that an edit to it rebuilds every slot;
 it is to be moved there with the next batched move.
 -/
+
+@[expose] public section
 
 namespace RealForm
 

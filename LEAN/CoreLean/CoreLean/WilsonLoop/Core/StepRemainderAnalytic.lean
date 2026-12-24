@@ -1,12 +1,14 @@
-import CoreLean.WilsonLoop.Core.ChainRegularLevel
-import CoreLean.WilsonLoop.Core.FluctuationJacobianAnalytic
-import CoreLean.WilsonLoop.Core.GaugeFixingAnalytic
-import CoreLean.WilsonLoop.Core.LieFormAnalytic
-import CoreLean.WilsonLoop.Core.StepFluctIntegrable
-import CoreLean.WilsonLoop.Core.TorusBackgroundAnalytic
-import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
-import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormAnalytic
-import CoreLean.WilsonLoop.Lattice.ActionAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.ChainRegularLevel
+public import CoreLean.WilsonLoop.Core.FluctuationJacobianAnalytic
+public import CoreLean.WilsonLoop.Core.GaugeFixingAnalytic
+public import CoreLean.WilsonLoop.Core.LieFormAnalytic
+public import CoreLean.WilsonLoop.Core.StepFluctIntegrable
+public import CoreLean.WilsonLoop.Core.TorusBackgroundAnalytic
+public import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
+public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormAnalytic
+public import CoreLean.WilsonLoop.Lattice.ActionAnalytic
 
 /-!
 # The remainder of the fluctuation is jointly analytic in the data and the fluctuation
@@ -81,6 +83,8 @@ remainder is analytic wherever its parts are).
   `thm:fluctuation-coordinates`, `eq:gauge-fixing-function`, `lem:group-mean`, `eq:jacobian`,
   `lem:jacobian-factor`, `thm:unit-lattice`(iii).
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

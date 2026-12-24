@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.JetBounds
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.VanishingOrder
-import Mathlib.Analysis.Calculus.ContDiff.Operations
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.JetBounds
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.VanishingOrder
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-!
 # Jet bounds of derivatives, inverses, reparametrisations and functions vanishing at a point
@@ -39,6 +41,8 @@ and the bilinear maps of `JetBounds.lean`:
 * Supplement `S-prop:bare-polarisation`, Steps 2 and 3: the degrees of the symbols, and "a
   derivative in `ξ` costs at most one factor `a⁻¹`".
 -/
+
+@[expose] public section
 
 open Filter Asymptotics Set Metric
 open scoped Topology

@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.ComponentLocality
-import CoreLean.WilsonLoop.Core.RIntegratedBound
+module
+
+public import CoreLean.WilsonLoop.Core.ComponentLocality
+public import CoreLean.WilsonLoop.Core.RIntegratedBound
 
 /-!
 # The histories of a part of `𝐑`, the first class integrated out
@@ -30,6 +32,8 @@ All are in the namespace `DensityTerm.ComponentForm.ROperationData`.
 * Core, `def:history`(iii), `def:density`(iv), `lem:r-integrals` and the text after it,
   `thm:r-operation`(i), (v).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

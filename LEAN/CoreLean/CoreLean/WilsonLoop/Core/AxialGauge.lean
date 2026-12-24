@@ -4,8 +4,6 @@ public import CoreLean.AxialGauge
 public import CoreLean.WilsonLoop.Core.AverageCovariance
 public import CoreLean.WilsonLoop.Core.MinimalOrbit
 
-@[expose] public section
-
 /-!
 # The axial gauge of a sequence of domains — transport rules, `def:axial-gauge`
 
@@ -112,6 +110,8 @@ gauge.  This file formalises these statements.
 
 * Core, `def:transports`, `def:axial-gauge`, `lem:axial-representative`, `eq:axial-transformation`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

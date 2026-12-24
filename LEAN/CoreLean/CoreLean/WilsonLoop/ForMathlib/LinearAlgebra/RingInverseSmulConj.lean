@@ -1,7 +1,9 @@
-import Mathlib.Algebra.Algebra.Basic
-import Mathlib.Algebra.GroupWithZero.Units.Lemmas
-import Mathlib.Algebra.Module.Equiv.Basic
-import Mathlib.Tactic.FieldSimp
+module
+
+public import Mathlib.Algebra.Algebra.Basic
+public import Mathlib.Algebra.GroupWithZero.Units.Lemmas
+public import Mathlib.Algebra.Module.Equiv.Basic
+public import Mathlib.Tactic.FieldSimp
 
 /-!
 # `Ring.inverse` of scalar multiples and of conjugates
@@ -22,6 +24,8 @@ equivalence (`LinearEquiv.ringInverse_conj`, from `map_ringInverse` for the ring
   nonzero scalars, and `LinearMap.smul_comp_comp_ringInverse_comp_comp_smul`: nor when `G` is
   multiplied by a nonzero scalar.
 -/
+
+@[expose] public section
 
 /-- **`Ring.inverse` is homogeneous of degree `-1`**: in an algebra over a field, the inverse of
 `c • x` for `c ≠ 0` is `c⁻¹` times that of `x`, both sides being `0` when `x` is not a unit. -/

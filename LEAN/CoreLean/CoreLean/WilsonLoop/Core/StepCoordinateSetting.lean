@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.AveragePlaquettes
 public import CoreLean.WilsonLoop.Core.UnitAverageBondBridge
 public import CoreLean.WilsonLoop.Core.StepPoint
 
-@[expose] public section
-
 /-!
 # The coordinates of a step: `prop:unit-linearising`(iv)
 
@@ -111,6 +109,8 @@ with small plaquettes in the two blocks of the bond, and the case of a step.
   `lem:axial-box`, `def:step-setting`, `thm:minimiser`(i), `prop:regular-averages`(ii),
   `lem:layer-bonds`(i).
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.BondStencilVertices
-import CoreLean.WilsonLoop.Core.VertexFamilyIntegrand
+module
+
+public import CoreLean.WilsonLoop.Core.BondStencilVertices
+public import CoreLean.WilsonLoop.Core.VertexFamilyIntegrand
 
 /-!
 # Constants and inverses in the calculus of the vertex families
@@ -33,6 +35,8 @@ regularisations on the cosets and inverses.
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-prop:top-level` (a).
 -/
+
+@[expose] public section
 
 open Filter Representation
 

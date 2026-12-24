@@ -1,5 +1,7 @@
-import CoreLean.PairConcrete
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.FiniteDimensionalTendsto
+module
+
+public import CoreLean.PairConcrete
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.FiniteDimensionalTendsto
 
 /-!
 # The compressed inverses converge with their operators
@@ -36,6 +38,8 @@ the renormalisation group, `l = 𝓝 t₀` and the statements are continuity at 
 
 * Core `def:operators`, `def:landau-operators`; Supplement `S-prop:current-terms`(a).
 -/
+
+@[expose] public section
 
 open Filter Topology
 

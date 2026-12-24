@@ -1,4 +1,6 @@
-import CoreLean.RetainedLandauDivergenceInverse
+module
+
+public import CoreLean.RetainedLandauDivergenceInverse
 
 /-!
 # The norm of the background field — `eq:background-bounds`
@@ -34,6 +36,8 @@ weighted bounds `a(x)|A(x)|`, `a(x)²|∇A(x)|`, `a(x)³|D^*DA(x)|` and `a(x)³|
 
 * Core, `thm:background-field`(ii), `eq:background-bounds`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

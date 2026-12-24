@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.LevelLiftDerivative
 public import CoreLean.WilsonLoop.Core.LevelMinimiserData
 public import CoreLean.WilsonLoop.Core.LinearAverageOne
 
-@[expose] public section
-
 /-!
 # The derivative of the fine lift: the constraint and the criticality
 
@@ -51,6 +49,8 @@ properties of `D B'_0(0)` which characterise it up to a gradient
 * Supplement `S-lem:level-lift`(ii), `S-lem:alias-summability`(i).
 * Core `def:minimal`, `thm:minimiser`(i),(ii), `lem:current-expansion`, `thm:background-field`.
 -/
+
+@[expose] public section
 
 open Filter Finset LinearMap
 open scoped Topology Matrix.Norms.L2Operator

@@ -1,4 +1,6 @@
-import Mathlib.Topology.Instances.Matrix
+module
+
+public import Mathlib.Topology.Instances.Matrix
 
 /-!
 # Continuity on a set of matrix-vector products
@@ -9,6 +11,8 @@ with `continuous_fst.matrix_mulVec continuous_snd` instead makes Lean unify the 
 with, for instance, the topology of the `L²` operator norm (`Matrix.Norms.L2Operator`), which is
 defeq to the product topology only through a replaced uniformity, a costly check.
 -/
+
+@[expose] public section
 
 open Matrix
 

@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.VertexSymbolsContDiff
-import CoreLean.WilsonLoop.Core.VertexSymbolsVanishingBounds
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.JetBoundsDeriv
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.FiniteDimension
+module
+
+public import CoreLean.WilsonLoop.Core.VertexSymbolsContDiff
+public import CoreLean.WilsonLoop.Core.VertexSymbolsVanishingBounds
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.JetBoundsDeriv
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.FiniteDimension
 
 /-!
 # Jet bounds of the symbols of a family and of its vertices in the external momentum
@@ -48,6 +50,8 @@ momenta with `p' ≠ 0` and `p = O(p')` (`VertexSymbols.IsContDiff.hasJetBounds`
 
 * Supplement `S-prop:bare-polarisation` (Steps 2 and 3), `S-eq:vertex-symbols`.
 -/
+
+@[expose] public section
 
 open Asymptotics Filter Set
 open scoped Topology

@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 public import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
 public import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
 
-@[expose] public section
-
 /-!
 # The normalisations of the levels on the Bloch cosets are analytic at `U(B)`
 
@@ -49,6 +47,8 @@ at `U = 1`, where it is automatic.
 * [WL] `lem:zero-coupling-family`, `eq:gaussian-normalisation`.
 * Core `def:unit-form`, `thm:unit-lattice`(iii), `lem:unit-average-bond`(i).
 -/
+
+@[expose] public section
 
 open Filter Finset Representation
 open scoped Topology RealInnerProductSpace Matrix.Norms.L2Operator

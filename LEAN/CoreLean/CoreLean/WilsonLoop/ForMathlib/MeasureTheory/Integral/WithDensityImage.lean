@@ -1,4 +1,6 @@
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+module
+
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
 # Change of variables on an image from an identity of measures
@@ -27,6 +29,8 @@ Mathlib candidates, for `Mathlib/MeasureTheory/Integral/Bochner/ContinuousLinear
 `integral_withDensity_eq_integral_toReal_smul₀`; the first one for
 `Mathlib/MeasureTheory/Measure/AEMeasurable.lean`.
 -/
+
+@[expose] public section
 
 open Set
 

@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.BoundaryChange
-import CoreLean.WilsonLoop.GaugeGroup.PsiDeriv
+module
+
+public import CoreLean.WilsonLoop.Core.BoundaryChange
+public import CoreLean.WilsonLoop.GaugeGroup.PsiDeriv
 
 /-!
 # The derivative of the map of a bond — `lem:change-terms`(i), `prop:boundary-change`(ii)
@@ -43,6 +45,8 @@ derivative is within `C ‖H(b)‖/ϑ` of the identity, with an absolute constan
 * Core, `lem:change-terms`(i) and its proof, `prop:boundary-change`(ii) and its proof,
   `def:boundary-field`(iv), `lem:product`, `eq:product-lipschitz`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

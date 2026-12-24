@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.BoxPoincare
-import CoreLean.WilsonLoop.Core.FreeData
+module
+
+public import CoreLean.WilsonLoop.Core.BoxPoincare
+public import CoreLean.WilsonLoop.Core.FreeData
 
 /-!
 # The Poincaré inequality for the entry bonds of a free-data region
@@ -19,6 +21,8 @@ the general inequality independently of these definitions.
 
 Core, `lem:box-gauges`(iii), `prop:free-data`.
 -/
+
+@[expose] public section
 
 open Finset
 

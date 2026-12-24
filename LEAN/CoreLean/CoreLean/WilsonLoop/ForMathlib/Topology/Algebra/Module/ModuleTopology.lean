@@ -1,7 +1,9 @@
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
-import Mathlib.RingTheory.Finiteness.Projective
-import Mathlib.Topology.Algebra.Module.ModuleTopology
+module
+
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
+public import Mathlib.RingTheory.Finiteness.Projective
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # The module topology on the linear maps
@@ -36,6 +38,8 @@ proofs, for the auxiliary spaces of maps.
   `LinearMap.ModuleTopology.t2Space` (scoped instance): so are the linear maps between
   finite-dimensional spaces.
 -/
+
+@[expose] public section
 
 namespace LinearMap
 

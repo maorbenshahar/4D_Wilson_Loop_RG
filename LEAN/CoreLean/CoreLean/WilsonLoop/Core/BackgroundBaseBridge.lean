@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
-import CoreLean.WilsonLoop.Core.MinimalBackgroundBase
-import CoreLean.WilsonLoop.Core.RegularFieldsMove
-import CoreLean.WilsonLoop.Core.ZeroCoupling
-import CoreLean.WilsonLoop.Lattice.ComplexTransport
+module
+
+public import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
+public import CoreLean.WilsonLoop.Core.MinimalBackgroundBase
+public import CoreLean.WilsonLoop.Core.RegularFieldsMove
+public import CoreLean.WilsonLoop.Core.ZeroCoupling
+public import CoreLean.WilsonLoop.Lattice.ComplexTransport
 
 /-!
 # The bases of upstream's background field for two sets of numbers, and the moved minimiser
@@ -49,6 +51,8 @@ torus problem is upstream's, and `2L ≤ RL^e`.
 
 * Core `thm:minimiser`(i), (ii), `thm:background-field`, `def:regular-data`, `def:minimal`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

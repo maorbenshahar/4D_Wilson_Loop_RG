@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
 
 /-!
 # The Bloch fibres of a linear family of operators at the Bloch waves
@@ -13,6 +15,8 @@ Bloch waves are read through it (Supplement `S-sec:symbols`, "Symbols").
 
 * `Representation.blochFibreWaveₗ c c' cz χ' χ`: `T ↦ (u ↦ T̂[u_χ](χ'))`.
 -/
+
+@[expose] public section
 
 namespace Representation
 

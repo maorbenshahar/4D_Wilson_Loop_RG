@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.Pi
 
-@[expose] public section
-
 /-!
 # The locality of the field of the localisation expansion — [WL] `sec:localisation-expansion`(b)
 
@@ -119,6 +117,8 @@ expansion.
 * Core (`BALABAN_CORE.tex`), `def:localisation`(i), `def:parameter-operators`(iii),
   `prop:parameter-field`(iii), (iv).
 -/
+
+@[expose] public section
 
 open Finset Metric
 

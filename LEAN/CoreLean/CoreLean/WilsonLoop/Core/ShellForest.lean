@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.CubeLayers
-import CoreLean.WilsonLoop.Core.GaugeTree
-import CoreLean.WilsonLoop.ForMathlib.Combinatorics.EdgeTree
-import CoreLean.WilsonLoop.Lattice.ShellTree
+module
+
+public import CoreLean.WilsonLoop.Core.CubeLayers
+public import CoreLean.WilsonLoop.Core.GaugeTree
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.EdgeTree
+public import CoreLean.WilsonLoop.Lattice.ShellTree
 
 /-!
 # The tree of a pair of boxes is a tree
@@ -59,6 +61,8 @@ to the upper face and back down to `x`.  It is
 
 * Core, `def:box-fluctuation`(ii), (iii) and the remark after the definition.
 -/
+
+@[expose] public section
 
 open Finset
 

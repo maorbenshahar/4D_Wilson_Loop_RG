@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.Core.LocalRegularTerms
 public import CoreLean.WilsonLoop.Core.SmallDomainAgreement
 public import CoreLean.WilsonLoop.Core.ZoneChartMinimiser
 
-@[expose] public section
-
 /-!
 # Families of regular terms which give the functional of a level
 
@@ -107,6 +105,8 @@ absorbed by the gauge invariance of the terms (`def:regular-terms`(ii),
   `thm:background-field`(iii), `prop:near-derivatives`, `prop:polarisation`, `def:block-size`,
   `lem:pair-terms`(iii), `lem:polarisation-covering`, `eq:small-domain-agreement`.
 -/
+
+@[expose] public section
 
 open Set Filter
 open scoped Matrix.Norms.L2Operator Topology

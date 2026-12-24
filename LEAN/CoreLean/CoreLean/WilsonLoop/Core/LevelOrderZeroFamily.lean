@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.LevelFamilyChain
 
-@[expose] public section
-
 /-!
 # The family of order zero of a level — `lem:zero-coupling-family`
 
@@ -69,6 +67,8 @@ configuration of upstream's chart at the trivial pair.
 * Core `def:regular-terms`, `thm:minimiser`(ii), `thm:small-field-step`, `lem:pair-terms`(ii),
   (iii), `thm:background-field`(iii), `def:block-size`.
 -/
+
+@[expose] public section
 
 open Set Filter
 open scoped Matrix.Norms.L2Operator Topology

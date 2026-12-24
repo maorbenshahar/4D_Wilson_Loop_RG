@@ -5,8 +5,6 @@ public import Mathlib.Topology.Algebra.Group.Basic
 public import CoreLean.Lattice
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
 
-@[expose] public section
-
 /-!
 # Gauge transformations of the lattice — gauge group, group action, `Config.gauge`
 
@@ -77,6 +75,8 @@ on `Fin 4 → Site n → K`.  Matter fields should get their own type synonym in
 The gauge transformations are all the functions on the lattice; their group is the product
 `K ^ Site n`, with the product topology and the product σ-algebra.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

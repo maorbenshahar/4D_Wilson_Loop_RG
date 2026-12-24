@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.RIntegratedIntegral
-import CoreLean.WilsonLoop.Core.ROperationDensity
+module
+
+public import CoreLean.WilsonLoop.Core.RIntegratedIntegral
+public import CoreLean.WilsonLoop.Core.ROperationDensity
 
 /-!
 # The part of `𝐑` with the first class integrated out has the complex measure of the part
@@ -27,6 +29,8 @@ hold for the second.
 * Core, `def:r-operation`, `lem:box-slice`, `lem:r-term`, `eq:r-term`, `lem:r-integrals`,
   `lem:stage-coordinates`(iii), `eq:stage-jacobian`, `thm:r-operation`(i), (v).
 -/
+
+@[expose] public section
 
 open Asymptotics Finset MeasureTheory
 

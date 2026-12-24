@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.Scales
+module
+
+public import CoreLean.WilsonLoop.Core.Scales
 
 /-!
 # The units of the plaquettes decrease with the scale
@@ -11,6 +13,8 @@ scale `j` is one in the units of every scale `i ≤ j`.
 
 * `CoreLean.WilsonLoop.Scales.antitone_spacing_div_sq`: the units `(a₀/a_j)²` decrease.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

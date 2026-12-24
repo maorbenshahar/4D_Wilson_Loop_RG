@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.SupportFieldCast
 public import CoreLean.WilsonLoop.Core.TorusChain
 public import CoreLean.WilsonLoop.Core.Variational
 
-@[expose] public section
-
 /-!
 # Two readings of the same lattices: `Scales.IsDilation`
 
@@ -63,6 +61,8 @@ upstream's sequences `CoreLean.Lattices.SeqDom`, whose torus is a torus of side 
 * Core, `def:lattices`, `def:sequence`, `def:regular-data`, `def:regular-fields`.
 * [WL], the proof of `lem:infinite-volume` (the change of units).
 -/
+
+@[expose] public section
 
 open Finset
 

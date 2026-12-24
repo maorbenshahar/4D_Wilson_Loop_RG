@@ -1,6 +1,8 @@
-import CoreLean.ActionTorus
-import CoreLean.WilsonLoop.Core.BondCurvatureStokes
-import CoreLean.WilsonLoop.Proof.PlaquetteTest
+module
+
+public import CoreLean.ActionTorus
+public import CoreLean.WilsonLoop.Core.BondCurvatureStokes
+public import CoreLean.WilsonLoop.Proof.PlaquetteTest
 
 /-!
 # The curvature energy on a set of plaquettes
@@ -25,6 +27,8 @@ of upstream's `RetainedUnit.circG` of the curried form.
 
 Core, `lem:axial-poincare`, `lem:box-gauges`(iii), `eq:pairing`.
 -/
+
+@[expose] public section
 
 open Finset
 

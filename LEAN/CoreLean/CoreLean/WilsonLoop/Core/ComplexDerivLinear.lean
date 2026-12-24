@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.ComplexDerivCalculus
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMapSMul
+module
+
+public import CoreLean.WilsonLoop.Core.ComplexDerivCalculus
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMapSMul
 
 /-!
 # The derivatives at the complex fields of linear combinations of families
@@ -23,6 +25,8 @@ combinations of composites and inverses of which the operators of a step are bui
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-eq:vertex-symbols`, `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.MultiscaleBridge
 public import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
 
-@[expose] public section
-
 /-!
 # The averages `M^j` along analytic families
 
@@ -46,6 +44,8 @@ configuration (`MultiscaleAverages.analyticAt_Mpow_inBall_apply`); the real stat
   `prop:relative-average-order`(i).
 * Supplement `S-lem:level-lift`(i).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

@@ -10,8 +10,6 @@ public import CoreLean.WilsonLoop.Core.RLabel
 public import CoreLean.WilsonLoop.Core.StepRegions
 public import CoreLean.WilsonLoop.Core.VariationalCovariance
 
-@[expose] public section
-
 /-!
 # Data with a history
 
@@ -127,6 +125,8 @@ data `V` of the label have a history is defined by induction on the formation:
 * **The group.**  The statements do not assume the group connected; the Core's group is compact
   and connected (`sec:group`).
 -/
+
+@[expose] public section
 
 open Finset
 

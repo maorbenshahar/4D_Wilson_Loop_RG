@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.LoopWordDeriv
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.StronglyMeasurable.Pi
 public import CoreLean.WilsonLoop.Lattice.ComplexTransport
 
-@[expose] public section
-
 /-!
 # The words of the loops at the complexified transports, and their integrals
 
@@ -61,6 +59,8 @@ cut-offs restricting the fields to a bounded set, so do the lemmas with constant
 * [WL] `lem:tensor-size`, `lem:tensor-members`, `prop:old-regions`(iii), and the analyticity part
   of the proof of `lem:new-insertions`.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory Set Topology
 

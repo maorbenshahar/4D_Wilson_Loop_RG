@@ -4,8 +4,6 @@ public import CoreLean.RetainedPairSpace
 public import CoreLean.WilsonLoop.Core.RetainedSupportTrivial
 public import CoreLean.WilsonLoop.Core.RetainedTildeNeg
 
-@[expose] public section
-
 /-!
 # The derived configurations are defined — charts, and the trivial configuration
 
@@ -72,6 +70,8 @@ configurations with the same data is `lem:derived-real-part`.
   `lem:critical-membership`, `def:minimal-sequence`, `eq:layer-condition`, `def:block-size`,
   `thm:minimiser`.
 -/
+
+@[expose] public section
 
 open Set
 

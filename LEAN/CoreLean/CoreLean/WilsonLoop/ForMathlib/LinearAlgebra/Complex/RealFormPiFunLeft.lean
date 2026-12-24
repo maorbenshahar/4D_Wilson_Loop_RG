@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPi
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCompress
-import Mathlib.Analysis.Normed.Lp.PiLp
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPi
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCompress
+public import Mathlib.Analysis.Normed.Lp.PiLp
 
 /-!
 # Complex extensions of the restrictions and of the extensions by zero of functions
@@ -31,6 +33,8 @@ extension (`RealForm.pi_extendHom_piCompress`).
   extension of a relabelling of the `ℓᵖ` functions is the relabelling, and that of a relabelled
   operator is the relabelled extension.
 -/
+
+@[expose] public section
 
 open scoped ENNReal
 

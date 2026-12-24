@@ -3,8 +3,6 @@ module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsIn
 
-@[expose] public section
-
 /-!
 # Families of components, and the graph of a family of sets
 
@@ -63,6 +61,8 @@ A Mathlib candidate, for `Mathlib/Combinatorics/SimpleGraph/Connectivity/`.
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `def:polymers`, `lem:fluctuation-identity`,
   `eq:marked-polymer-sum`, `eq:fluctuation-polymers`.
 -/
+
+@[expose] public section
 
 open Finset
 

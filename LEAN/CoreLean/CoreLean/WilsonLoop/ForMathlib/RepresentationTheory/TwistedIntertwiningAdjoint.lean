@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationTranslation
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TwistedIntertwining
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationTranslation
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TwistedIntertwining
 
 /-!
 # The adjoints of twisted intertwining maps
@@ -25,6 +27,8 @@ map which shifts the quasi-momenta by `p` shifts them by `-p` (Supplement `S-sec
 * `Representation.IsTwistedIntertwiningMap.realFormAdjoint_translation`: the same for the complex
   translations of the fields.
 -/
+
+@[expose] public section
 
 open scoped ComplexConjugate
 

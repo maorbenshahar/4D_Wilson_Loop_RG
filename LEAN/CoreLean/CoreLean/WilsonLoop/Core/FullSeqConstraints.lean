@@ -1,5 +1,7 @@
-import CoreLean.RAF8
-import CoreLean.WilsonLoop.Core.StepLocalisationRows
+module
+
+public import CoreLean.RAF8
+public import CoreLean.WilsonLoop.Core.StepLocalisationRows
 
 /-!
 # The real constraint rows on a full sequence
@@ -13,6 +15,8 @@ import CoreLean.WilsonLoop.Core.StepLocalisationRows
 
 * Core `prop:action-fluctuation`, `eq:parameter-step-field`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differen
 public import Mathlib.Analysis.Calculus.Deriv.Linear
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 
-@[expose] public section
-
 /-!
 # Taylor's formula with the remainder in integral form, for maps between normed spaces
 
@@ -68,6 +66,8 @@ within `[0, 1]`. A Mathlib candidate, for `Mathlib/Analysis/Calculus/Taylor.lean
 
 * BALABAN_CORE.tex, lem:remainder-local, proof of (iii).
 -/
+
+@[expose] public section
 
 open Set intervalIntegral
 

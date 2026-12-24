@@ -1,10 +1,12 @@
-import CoreLean.WilsonLoop.Core.FormPullback
-import CoreLean.WilsonLoop.Core.HessianLatticeSymmStabilizer
-import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
-import CoreLean.WilsonLoop.Core.LevelOperators
-import CoreLean.WilsonLoop.Core.PlaneWaveSymbolSymmetry
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLpCongr
+module
+
+public import CoreLean.WilsonLoop.Core.FormPullback
+public import CoreLean.WilsonLoop.Core.HessianLatticeSymmStabilizer
+public import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
+public import CoreLean.WilsonLoop.Core.LevelOperators
+public import CoreLean.WilsonLoop.Core.PlaneWaveSymbolSymmetry
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLpCongr
 
 /-!
 # The covariance of `D` and `𝐇` under the symmetries of the lattice
@@ -48,6 +50,8 @@ The pull-backs along `h⁻¹` carry `T_s` to `T_{R s}` (`sitePullbackL2_inv_site
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `def:grid-maps`(iii), `lem:norms`(iii),
   `lem:permuted-grid-maps`, `def:hessian`, `def:differences`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

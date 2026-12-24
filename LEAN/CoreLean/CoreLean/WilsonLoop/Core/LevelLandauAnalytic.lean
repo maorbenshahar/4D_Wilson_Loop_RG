@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.LandauOperatorsAnalytic
-import CoreLean.WilsonLoop.Core.LevelLandauInvertible
-import CoreLean.WilsonLoop.Core.StepOperators
-import CoreLean.WilsonLoop.Core.UnitFormAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.LandauOperatorsAnalytic
+public import CoreLean.WilsonLoop.Core.LevelLandauInvertible
+public import CoreLean.WilsonLoop.Core.StepOperators
+public import CoreLean.WilsonLoop.Core.UnitFormAnalytic
 
 /-!
 # The operators of the pairs of the levels are analytic in the configuration near `1`
@@ -49,6 +51,8 @@ with values in `G^c` (`ZeroCouplingSetting.analyticAt_stepH1_levelUnitData`).
 * Supplement `S-prop:current-terms` (c), (d), `S-eq:g-one-inverse`.
 * Core `def:operators`, `def:landau-operators`, `thm:landau-operators`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

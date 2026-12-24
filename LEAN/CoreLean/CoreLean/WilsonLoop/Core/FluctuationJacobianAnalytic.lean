@@ -1,10 +1,12 @@
-import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
-import CoreLean.WilsonLoop.Core.CentralFactorAnalytic
-import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
-import CoreLean.WilsonLoop.Core.LieFormAnalytic
-import CoreLean.WilsonLoop.Core.TorusMovedField
-import CoreLean.WilsonLoop.Core.UnitMapsAnalytic
-import CoreLean.WilsonLoop.GaugeGroup.HaarDensityAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
+public import CoreLean.WilsonLoop.Core.CentralFactorAnalytic
+public import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
+public import CoreLean.WilsonLoop.Core.LieFormAnalytic
+public import CoreLean.WilsonLoop.Core.TorusMovedField
+public import CoreLean.WilsonLoop.Core.UnitMapsAnalytic
+public import CoreLean.WilsonLoop.GaugeGroup.HaarDensityAnalytic
 
 /-!
 # The Jacobian of the coordinates of the fluctuation is analytic
@@ -53,6 +55,8 @@ is read through it (`ZeroCouplingSetting.eventually_analyticAt_log_stepJacobianR
 * Core `eq:jacobian`, `thm:fluctuation-coordinates`(iii), `lem:jacobian-factor`,
   `lem:unit-average-bond`(i), `prop:unit-linearising`(ii), `lem:haar-density`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

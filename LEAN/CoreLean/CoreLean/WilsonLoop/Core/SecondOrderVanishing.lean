@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SignedPerm
 
-@[expose] public section
-
 /-!
 # Second-order vanishing of the symbols which annihilate the pure gauge fields
 
@@ -74,6 +72,8 @@ at `p = 0` if it is `C²` and covariant under the signed permutations of the axe
   (`v_ν(p) = e^{ip_ν} - 1`).  Upstream's `MomentumFibre.d1sym p μ` is `v_μ(p)` for `ι = Fin 4`
   (`CoreLean.WilsonLoop.pureGaugeAmplitude_apply_eq_d1sym`, in `Core/SymbolBridges.lean`).
 -/
+
+@[expose] public section
 
 open Set Metric Filter Complex
 open scoped Topology

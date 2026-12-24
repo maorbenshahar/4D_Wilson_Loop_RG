@@ -3,8 +3,6 @@ module
 public import Mathlib.Topology.Algebra.Group.Units
 public import Mathlib.Topology.Algebra.Star.Unitary
 
-@[expose] public section
-
 /-!
 # The unitary elements among the units of a topological star monoid
 
@@ -20,6 +18,8 @@ public import Mathlib.Topology.Algebra.Star.Unitary
 
 Mathlib candidates, for `Mathlib/Topology/Algebra/Star/Unitary.lean`.
 -/
+
+@[expose] public section
 
 namespace Unitary
 

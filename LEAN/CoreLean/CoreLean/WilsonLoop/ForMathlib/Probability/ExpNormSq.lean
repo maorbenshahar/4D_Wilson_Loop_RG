@@ -1,6 +1,8 @@
-import Mathlib.Probability.Distributions.Gaussian.Multivariate
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormSqForm
-import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
+module
+
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormSqForm
+public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
 
 /-!
 # Integrability of `e^{c‖x‖²}`
@@ -19,6 +21,8 @@ the functions which dominate the Gaussian integrals of the Balaban Core
   standard Gaussian measure, `c < 1/2`.  (Mathlib has Fernique's theorem, in which `c` is not
   explicit.)
 -/
+
+@[expose] public section
 
 open MeasureTheory InnerProductSpace
 

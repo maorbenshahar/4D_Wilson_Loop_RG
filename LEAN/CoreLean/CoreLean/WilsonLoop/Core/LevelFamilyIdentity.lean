@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.ChainRegularPairs
-import CoreLean.WilsonLoop.Core.LocalFamilyChain
-import CoreLean.WilsonLoop.Core.StepFunctional
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Complex.LogOfExp
+module
+
+public import CoreLean.WilsonLoop.Core.ChainRegularPairs
+public import CoreLean.WilsonLoop.Core.LocalFamilyChain
+public import CoreLean.WilsonLoop.Core.StepFunctional
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Complex.LogOfExp
 
 /-!
 # Families of terms which give the parts of a step on a set of configurations
@@ -46,6 +48,8 @@ the identities near `B = 0` which the moments read (`HasNormalisationFamilyChain
 * [WL] `eq:zero-coupling-family`, `eq:beta-split`, `lem:infinite-volume`(ii).
 * Core `eq:step-torus-identity`, `thm:small-field-step`, `def:regular-terms`, `def:old-terms`.
 -/
+
+@[expose] public section
 
 open Set Filter
 open scoped Matrix.Norms.L2Operator Topology

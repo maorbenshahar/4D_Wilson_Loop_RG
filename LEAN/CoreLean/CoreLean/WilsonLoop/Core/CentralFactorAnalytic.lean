@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.RealUnitAverage
-import CoreLean.WilsonLoop.GaugeGroup.LieSpaceAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.RealUnitAverage
+public import CoreLean.WilsonLoop.GaugeGroup.LieSpaceAnalytic
 
 /-!
 # The factor of the central bonds is real analytic
@@ -18,6 +20,8 @@ being analytic away from `0`.
 
 * Core `eq:step-constant`, `lem:unit-average-bond`(i).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.TorusSymbolComap
-import CoreLean.WilsonLoop.Core.VertexCalculus
+module
+
+public import CoreLean.WilsonLoop.Core.TorusSymbolComap
+public import CoreLean.WilsonLoop.Core.VertexCalculus
 
 /-!
 # Covariant families: the data of the calculus of the symbols outside the vertices
@@ -48,6 +50,8 @@ families eventually along `l` too, so they apply to the fields of the structure.
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-prop:bare-polarisation` (Step 2), `S-sec:symbols`
   ("Symbols"), `S-eq:vertex-symbols`.
 -/
+
+@[expose] public section
 
 open Filter Representation AddAction
 

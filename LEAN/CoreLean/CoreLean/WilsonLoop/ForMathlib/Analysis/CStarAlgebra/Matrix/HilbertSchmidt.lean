@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 
-@[expose] public section
-
 /-!
 # The `L²` operator norm of a matrix, its entries and its Frobenius norm
 
@@ -29,6 +27,8 @@ Mathlib has the converse bound of an entry by the Frobenius norm
 (`Matrix.norm_apply_le_frobenius_norm`), but not these.  Mathlib candidates, for
 `Mathlib/Analysis/CStarAlgebra/Matrix.lean`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator InnerProductSpace
 

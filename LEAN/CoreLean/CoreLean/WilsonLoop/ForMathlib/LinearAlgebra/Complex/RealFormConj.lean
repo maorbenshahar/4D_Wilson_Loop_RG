@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSesq
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSesq
 
 /-!
 # The conjugation of a real form
@@ -26,6 +28,8 @@ derivatives at the complex fields of the transposes of a family of maps
 * `RealForm.conjₛₗ_equiv`, `RealForm.conjₛₗ_incl`, `RealForm.conjₛₗ_conjₛₗ`,
   `RealForm.pi_conjₛₗ_apply`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

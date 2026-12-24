@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
-import CoreLean.WilsonLoop.Core.MomentumDist
+module
+
+public import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
+public import CoreLean.WilsonLoop.Core.MomentumDist
 
 /-!
 # The inner and the outer region of the pairs of momenta
@@ -31,6 +33,8 @@ singular points are all comparable to `|ℓ|`, "`a' ≥ a/2`".
 
 * Supplement `S-prop:bare-polarisation` (Step 3).
 -/
+
+@[expose] public section
 
 open Asymptotics Filter Set
 open scoped Real Topology

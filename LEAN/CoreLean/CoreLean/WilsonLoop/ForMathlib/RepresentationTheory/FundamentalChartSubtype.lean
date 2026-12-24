@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
 
 /-!
 # Fundamental charts of invariant subsets and changes of cell
@@ -28,6 +30,8 @@ identification of two lattices of equal sizes.
 * `AddAction.FundamentalChart.ext`: charts are equal when their identifications are.
 * `AddAction.FundamentalChart.map_prodSnd`: the chart of the bonds commutes with `map`.
 -/
+
+@[expose] public section
 
 namespace AddAction.FundamentalChart
 

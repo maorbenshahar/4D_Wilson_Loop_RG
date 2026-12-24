@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.ComplexGaussianHolomorphic
-import CoreLean.WilsonLoop.Core.ConditionedTermBound
+module
+
+public import CoreLean.WilsonLoop.Core.ComplexGaussianHolomorphic
+public import CoreLean.WilsonLoop.Core.ConditionedTermBound
 
 /-!
 # The conditioned integral is holomorphic: `lem:activity-term`
@@ -44,6 +46,8 @@ dominates it locally uniformly.
 * Core, `lem:activity-term`, `lem:data-mean`(iii), `def:fluctuation-activities`(iii),(iv),
   `eq:conditioned-term`.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory ContinuousLinearMap Topology
 

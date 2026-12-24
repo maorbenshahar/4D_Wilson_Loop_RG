@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.Density
 
-@[expose] public section
-
 /-!
 # Data with a history are regular in the layers — `prop:history-regular`(i)
 
@@ -55,6 +53,8 @@ support `W⁺`.
 * Core, `prop:history-regular`(i), `def:history`, `def:regular-data`, `lem:step-term` (the
   proof, "The identity of the step"), `lem:old-tests`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

@@ -1,9 +1,11 @@
-import CoreLean.WilsonLoop.Core.LevelCosetCovariance
-import CoreLean.WilsonLoop.Core.OneLoopSymbol
-import CoreLean.WilsonLoop.Core.TowerGradientSymbol
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
+module
+
+public import CoreLean.WilsonLoop.Core.LevelCosetCovariance
+public import CoreLean.WilsonLoop.Core.OneLoopSymbol
+public import CoreLean.WilsonLoop.Core.TowerGradientSymbol
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # The symbol of the propagator of the cosets at `U = 1`
@@ -40,6 +42,8 @@ is periodic and continuous off `p' ≡ 0` (`continuous_levelGaugeSymbol`,
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets", "Symbols"),
   `S-prop:top-level`.
 -/
+
+@[expose] public section
 
 open Filter Representation AddAction
 

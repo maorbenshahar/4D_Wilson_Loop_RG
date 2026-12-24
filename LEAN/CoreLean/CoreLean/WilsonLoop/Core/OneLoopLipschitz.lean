@@ -5,8 +5,6 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Integral
 public import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMoments
 
-@[expose] public section
-
 /-!
 # The one-loop Lipschitz bound
 
@@ -61,6 +59,8 @@ For `h : IsOneLoopIntegrand a b M f`, `a, b ≥ 0`:
 * Balaban supplement, `lem:one-loop-lipschitz`, `eq:lipschitz-hypotheses`,
   `lem:infinite-volume` and `prop:one-loop-window`.
 -/
+
+@[expose] public section
 
 open Set Metric MeasureTheory EuclideanSpace Module
 open scoped Real

@@ -8,8 +8,6 @@ public import CoreLean.WilsonLoop.GaugeGroup.AdExp
 public import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
 public import CoreLean.WilsonLoop.Lattice.ComplexTransport
 
-@[expose] public section
-
 /-!
 # The linear part of the averages at the trivial field
 
@@ -68,6 +66,8 @@ at a time); its users (`S-lem:level-lift`(iii), (iv)) only need that it is one.
   `eq:average-of-product-order`, `prop:momentum-space`(i), `lem:logarithm`.
 * Supplement `S-lem:level-lift`(iii).
 -/
+
+@[expose] public section
 
 open Filter Finset
 open scoped Topology Matrix.Norms.L2Operator

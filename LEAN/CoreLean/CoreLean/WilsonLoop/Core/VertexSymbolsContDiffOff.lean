@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.VertexSymbols
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.WeakAt
+module
+
+public import CoreLean.WilsonLoop.Core.VertexSymbols
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.WeakAt
 
 /-!
 # Symbols of families smooth off a singular set of momenta
@@ -38,6 +40,8 @@ in `τ.comp σ` the symbol `τ.s₁'` is read at `(p' + p, p)`, whose internal l
 `p'`.  The smoothness is that of every linear form at the point (`WeaklyContDiffAt`), which asks
 for no norm on the cells.
 -/
+
+@[expose] public section
 
 open scoped ContDiff
 

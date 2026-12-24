@@ -1,8 +1,10 @@
-import CoreLean.AverageHoloLogRel
-import CoreLean.CubeCovOne2
-import CoreLean.WalkAverageCharts
-import CoreLean.RemainderLink
-import CoreLean.WilsonLoop.Core.MultiscaleBridge
+module
+
+public import CoreLean.AverageHoloLogRel
+public import CoreLean.CubeCovOne2
+public import CoreLean.WalkAverageCharts
+public import CoreLean.RemainderLink
+public import CoreLean.WilsonLoop.Core.MultiscaleBridge
 
 /-!
 # The averages of a sequence near the trivial configuration
@@ -61,6 +63,8 @@ it fails for `m_𝕋 = 1`; at the trivial configuration every level is trivial, 
 * Core `def:operators`(i), `prop:relative-average`(i), `lem:average-domain`(ii),
   `def:landau-operators`(iii) and the remark after it.
 -/
+
+@[expose] public section
 
 open Filter Topology
 open scoped Matrix.Norms.L2Operator

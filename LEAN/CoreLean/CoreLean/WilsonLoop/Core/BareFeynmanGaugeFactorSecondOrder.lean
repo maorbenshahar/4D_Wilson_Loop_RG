@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorContDiff
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorZeroMomentum
-import CoreLean.WilsonLoop.Core.HessianDefectVertexFamily
+module
+
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorContDiff
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorZeroMomentum
+public import CoreLean.WilsonLoop.Core.HessianDefectVertexFamily
 
 /-!
 # The factor family to the second order at zero external momentum
@@ -39,6 +41,8 @@ of the vertex of second order minus the bubble of the vertices of first order
 
 * Supplement `S-prop:bare-polarisation` (Step 2), `S-eq:hessian-defect`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Real Topology

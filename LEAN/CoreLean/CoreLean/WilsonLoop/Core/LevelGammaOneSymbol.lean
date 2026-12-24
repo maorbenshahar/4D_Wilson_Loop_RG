@@ -1,10 +1,12 @@
-import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
-import CoreLean.WilsonLoop.Core.FibreSymbolSubtype
-import CoreLean.WilsonLoop.Core.LevelBlockFormSymbol
-import CoreLean.WilsonLoop.Core.LevelBondProjSymbol
-import CoreLean.WilsonLoop.Core.LevelFormOperators
-import CoreLean.WilsonLoop.Core.LevelGaugeFormSymbol
-import CoreLean.WilsonLoop.Core.UnitBondGammaTranslation
+module
+
+public import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
+public import CoreLean.WilsonLoop.Core.FibreSymbolSubtype
+public import CoreLean.WilsonLoop.Core.LevelBlockFormSymbol
+public import CoreLean.WilsonLoop.Core.LevelBondProjSymbol
+public import CoreLean.WilsonLoop.Core.LevelFormOperators
+public import CoreLean.WilsonLoop.Core.LevelGaugeFormSymbol
+public import CoreLean.WilsonLoop.Core.UnitBondGammaTranslation
 
 /-!
 # The symbol of the form `Γ(1)` of a step
@@ -49,6 +51,8 @@ symbol on all the bonds (`HasFibreSymbol.piCompress`), continuous and periodic w
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-lem:coercive-step`.
 * Core (`BALABAN_CORE.tex`) `def:unit-form`, `def:unit-walks`(iii).
 -/
+
+@[expose] public section
 
 open Filter Representation AddAction
 

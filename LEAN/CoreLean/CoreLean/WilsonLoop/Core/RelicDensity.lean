@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.BoxDensityBound
-import CoreLean.WilsonLoop.Core.History
+module
+
+public import CoreLean.WilsonLoop.Core.BoxDensityBound
+public import CoreLean.WilsonLoop.Core.History
 
 /-!
 # The density of the new field near a relic region
@@ -46,6 +48,8 @@ density and connects it with that clause.
 * Core, `def:r-operation`, `def:box-weight`(i), (ii), `lem:r-term`, `eq:r-term`, `eq:box-density`,
   `thm:r-operation`(v), `def:history`(iii)(c).
 -/
+
+@[expose] public section
 
 open scoped NNReal
 

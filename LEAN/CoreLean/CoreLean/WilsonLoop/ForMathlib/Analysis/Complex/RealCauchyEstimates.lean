@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealDeriv
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.SymmBilinear
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.NormingFamily
 
-@[expose] public section
-
 /-!
 # Cauchy estimates at a real point, from holomorphic extensions of the tests
 
@@ -66,6 +64,8 @@ norm, on the discs `τ ↦ τ B`.
 * Supplement `S-lem:top-taylor`(i), (ii), proofs: "Cauchy's estimate on the circle
   `|τ| = ρ₀ / ‖b‖` bounds the kernels of their coefficients".
 -/
+
+@[expose] public section
 
 open Metric Filter
 open scoped Topology ComplexConjugate

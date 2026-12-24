@@ -1,4 +1,6 @@
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+module
+
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
 # Integrals of operators: compositions and eigenvectors
@@ -23,6 +25,8 @@ Mathlib candidates, for `Mathlib/MeasureTheory/Integral/Bochner/ContinuousLinear
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:square-root-walks`,
   `lem:logarithm-walks`: the integrals of the resolvents, evaluated on the eigenvectors.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

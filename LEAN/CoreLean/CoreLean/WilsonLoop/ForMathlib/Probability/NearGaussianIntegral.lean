@@ -1,7 +1,9 @@
-import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
-import Mathlib.Probability.Moments.SubGaussian
-import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexInvFormBound
-import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormExp
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
+public import Mathlib.Probability.Moments.SubGaussian
+public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexInvFormBound
+public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormExp
 
 /-!
 # Nearly Gaussian integrals with a cut-off
@@ -40,6 +42,8 @@ Optimising the exponential parameter here gives quadratic decay in the threshold
   `eq:box-denominator`. The passage from coordinates to the bond norm and the
   smallness conditions on the couplings belong to the application.
 -/
+
+@[expose] public section
 
 open MeasureTheory Real Module
 open scoped NNReal RealInnerProductSpace

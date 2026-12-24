@@ -1,4 +1,6 @@
-import CoreLean.BlockHolonomies
+module
+
+public import CoreLean.BlockHolonomies
 
 /-!
 # Normalised Hilbert–Schmidt distance on a gauge group
@@ -27,6 +29,8 @@ No metric instance is installed on the carrier.
 * Core, `lem:norms`(i)–(ii), `lem:box-gauges`(ii).
 -/
 
+@[expose] public section
+
 namespace CoreLean.GaugeGroup
 
 variable {N : ℕ} {G : GaugeGroup N}
@@ -49,7 +53,7 @@ theorem hsDist_eq_hs_sub (a b : G.carrier) :
 
 @[simp]
 theorem hsDist_self (a : G.carrier) : hsDist a a = 0 := by
-  rw [hsDist_eq_hs_sub, sub_self, RegularAverages.hs_zero']
+  rw [hsDist_eq_hs_sub, sub_self, CoreLean.SupportCont.hs_zero]
 
 theorem hsDist_nonneg (a b : G.carrier) : 0 ≤ hsDist a b := hs_nonneg _
 

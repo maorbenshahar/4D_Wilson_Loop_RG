@@ -1,7 +1,9 @@
-import CoreLean.AverageHoloLogRel
-import CoreLean.WilsonLoop.Core.FieldAverageLinear
-import CoreLean.WilsonLoop.Core.PolarisationSymmetry
-import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
+module
+
+public import CoreLean.AverageHoloLogRel
+public import CoreLean.WilsonLoop.Core.FieldAverageLinear
+public import CoreLean.WilsonLoop.Core.PolarisationSymmetry
+public import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
 
 /-!
 # The logarithm of a configuration
@@ -30,6 +32,8 @@ configurations of the Supplement (`S-sec:symbols`, the coordinates `e^{iηA}U` o
 
 * Core `lem:logarithm`; Supplement `S-sec:symbols`, `S-lem:level-lift`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

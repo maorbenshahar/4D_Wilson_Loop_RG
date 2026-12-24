@@ -1,4 +1,6 @@
-import Mathlib.Analysis.InnerProductSpace.Positive
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
 # The identities of the linear setting of the gauge fixing
@@ -35,6 +37,8 @@ of the kernels:
 
 * Supplement `S-eq:linear-setting`, `S-eq:covariance-of-average` (`BALABAN_SUPPLEMENT.tex`).
 -/
+
+@[expose] public section
 
 open LinearMap Function
 

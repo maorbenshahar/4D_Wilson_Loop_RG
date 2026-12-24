@@ -1,9 +1,11 @@
-import CoreLean.WilsonLoop.Core.LayerRowsTranslation
-import CoreLean.WilsonLoop.Core.LevelOperators
-import CoreLean.WilsonLoop.Core.TranslationCovariance
-import CoreLean.WilsonLoop.Core.UnitBondGamma
-import CoreLean.WilsonLoop.Core.UnitChartLatticeSymm
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TranslationPiCompress
+module
+
+public import CoreLean.WilsonLoop.Core.LayerRowsTranslation
+public import CoreLean.WilsonLoop.Core.LevelOperators
+public import CoreLean.WilsonLoop.Core.TranslationCovariance
+public import CoreLean.WilsonLoop.Core.UnitBondGamma
+public import CoreLean.WilsonLoop.Core.UnitChartLatticeSymm
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TranslationPiCompress
 
 /-!
 # The operator `Γ_β` on all the bonds commutes with the translations
@@ -54,6 +56,8 @@ commutes with them too (`UnitFormData.starGammaOf_commute_starRep`,
 * Core (`BALABAN_CORE.tex`) `def:unit-walks`(iii), `def:grid-maps`(iii) (the transports of the
   forms), `lem:permuted-grid-maps`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

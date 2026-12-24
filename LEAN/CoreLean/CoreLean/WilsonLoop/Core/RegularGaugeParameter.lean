@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
-import CoreLean.WilsonLoop.Core.SequenceTranslation
-import CoreLean.WilsonLoop.Core.StepOperators
+module
+
+public import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
+public import CoreLean.WilsonLoop.Core.SequenceTranslation
+public import CoreLean.WilsonLoop.Core.StepOperators
 
 /-!
 # The regular gauge parameter `(D^*D + Σ)⁻¹ D^*`
@@ -48,6 +50,8 @@ formalisation; the source works on the coset spaces directly.
   `S-eq:hessian-defect`, `S-eq:hessian-difference`, `S-sec:symbols` ("Cosets").
 * Core `def:landau-operators`, `def:operators`.
 -/
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 open scoped ComplexOrder

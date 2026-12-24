@@ -1,7 +1,9 @@
-import CoreLean.RelativeAverageTransfer
-import CoreLean.WilsonLoop.Core.BondLocalMapComp
-import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
-import CoreLean.WilsonLoop.ForMathlib.Logic.Function.DependsOn
+module
+
+public import CoreLean.RelativeAverageTransfer
+public import CoreLean.WilsonLoop.Core.BondLocalMapComp
+public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
+public import CoreLean.WilsonLoop.ForMathlib.Logic.Function.DependsOn
 
 /-!
 # Bond-local maps given by one formula on every torus
@@ -48,6 +50,8 @@ It reads the matrix entries in cell charts on a reference torus.
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols").
 * Core (`BALABAN_CORE.tex`) `prop:relative-average`(viii).
 -/
+
+@[expose] public section
 
 open AddAction
 

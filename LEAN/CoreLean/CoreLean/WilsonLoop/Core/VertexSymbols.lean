@@ -1,4 +1,6 @@
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # The symbols of a family of maps and of its vertices
@@ -45,6 +47,8 @@ unfolding of a large composite to check.
   (Step 2).
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace CoreLean.WilsonLoop
@@ -84,7 +88,7 @@ variable {E D V' D' W' D'' U' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCom
 section AddCommGroup
 
 /-- The four symbols as a tuple, the injection along which the group structure is transported. -/
-private def toProd (s : VertexSymbols E D V' D' W') :
+def toProd (s : VertexSymbols E D V' D' W') :
     (EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')) ×
       (EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E → (D → V') →ₗ[ℂ] (D' → W')) ×
       (EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E → (D → V') →ₗ[ℂ] (D' → W')) ×
@@ -92,7 +96,8 @@ private def toProd (s : VertexSymbols E D V' D' W') :
         (D → V') →ₗ[ℂ] (D' → W')) :=
   (s.f₀, s.s₁, s.s₁', s.s₂)
 
-private theorem toProd_injective : Injective (toProd : VertexSymbols E D V' D' W' → _) := by
+/-- `toProd` is injective. -/
+theorem toProd_injective : Injective (toProd : VertexSymbols E D V' D' W' → _) := by
   rintro ⟨⟩ ⟨⟩ h
   simp_all [toProd]
 

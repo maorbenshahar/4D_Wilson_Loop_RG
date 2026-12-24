@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.StarGammaFactor
+module
+
+public import CoreLean.WilsonLoop.Core.StarGammaFactor
 
 /-!
 # The operator of the real part of a form is real linear in the form
@@ -29,6 +31,8 @@ combinations and transposes (`IsBlochVertexFamilyAlong.add`, `IsBlochVertexFamil
 
 * Core `def:unit-form`(ii), `eq:unit-form`; Supplement `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace RealInnerProductSpace
 

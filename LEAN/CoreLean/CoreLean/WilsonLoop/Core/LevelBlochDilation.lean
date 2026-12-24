@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.BlochNormalisationDilation
-import CoreLean.WilsonLoop.Core.CoarsePlaneWave
-import CoreLean.WilsonLoop.Core.LevelBlochTranslations
-import CoreLean.WilsonLoop.Core.LevelFunctionalIsometry
-import CoreLean.WilsonLoop.Core.LevelOperatorsDilation
+module
+
+public import CoreLean.WilsonLoop.Core.BlochNormalisationDilation
+public import CoreLean.WilsonLoop.Core.CoarsePlaneWave
+public import CoreLean.WilsonLoop.Core.LevelBlochTranslations
+public import CoreLean.WilsonLoop.Core.LevelFunctionalIsometry
+public import CoreLean.WilsonLoop.Core.LevelOperatorsDilation
 
 /-!
 # The terms of the current of the levels under the change of chain
@@ -55,6 +57,8 @@ So the terms of the current of the two readings agree exactly.
   `S-def:level-functionals`, `S-eq:current-term`.
 * [WL], the proof of `lem:infinite-volume` (the change of units).
 -/
+
+@[expose] public section
 
 noncomputable section
 

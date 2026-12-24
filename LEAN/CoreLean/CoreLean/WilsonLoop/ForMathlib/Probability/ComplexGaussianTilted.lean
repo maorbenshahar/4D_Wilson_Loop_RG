@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianProd
 
-@[expose] public section
-
 /-!
 # The complex Gaussian integral tilted by a linear functional
 
@@ -56,6 +54,8 @@ Core's `lem:complex-gaussian`.
 * Core, `eq:complex-gaussian`, `eq:conditioned-term`, `lem:gaussian-conditioning`,
   `lem:data-mean`(ii), `lem:fluctuation-identity`(iii).
 -/
+
+@[expose] public section
 
 open MeasureTheory Complex ContinuousLinearMap
 

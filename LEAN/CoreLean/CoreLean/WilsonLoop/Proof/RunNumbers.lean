@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.BoxBackground
-import CoreLean.WilsonLoop.Core.StepConstants
-import CoreLean.WilsonLoop.Core.TreatedBoxRegion
-import CoreLean.WilsonLoop.Proof.HistoryDensity
+module
+
+public import CoreLean.WilsonLoop.Core.BoxBackground
+public import CoreLean.WilsonLoop.Core.StepConstants
+public import CoreLean.WilsonLoop.Core.TreatedBoxRegion
+public import CoreLean.WilsonLoop.Proof.HistoryDensity
 
 /-!
 # The numbers of the operation of the run: `s = c₉ M^{-10}`, `M₀`, `β = 3/80`
@@ -82,6 +84,8 @@ This file names these numbers and the predicate which pins them in run data.
   `def:cascade`, `def:box-weight`, `lem:r-integrals`, `sec:constants`.
 * [WL] `app:constants` (stage 0), `def:construction`.
 -/
+
+@[expose] public section
 
 open scoped ENNReal
 

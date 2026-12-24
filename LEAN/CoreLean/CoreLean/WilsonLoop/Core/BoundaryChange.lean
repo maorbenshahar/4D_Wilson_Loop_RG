@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.StepTests
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.TracePower
 public import CoreLean.WilsonLoop.GaugeGroup.LieProduct
 
-@[expose] public section
-
 /-!
 # The change of variables near the boundary of the new region — `def:boundary-field`(iv)
 
@@ -108,6 +106,8 @@ tests of the fluctuation and the region, and, for the tests of the deviation,
 * Core, `def:boundary-field`(iv), `eq:boundary-change`, `prop:boundary-change` and its proof,
   `def:step-regions`(v), (vi), `lem:region-cascade`(iv), `lem:product`.
 -/
+
+@[expose] public section
 
 open Finset
 

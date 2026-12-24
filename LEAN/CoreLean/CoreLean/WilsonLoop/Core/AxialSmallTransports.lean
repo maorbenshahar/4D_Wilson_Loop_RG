@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.AxialAveragesCompare
-import CoreLean.WilsonLoop.Core.SmallerSupport
-import CoreLean.WilsonLoop.Core.StepGaugeFixing
+module
+
+public import CoreLean.WilsonLoop.Core.AxialAveragesCompare
+public import CoreLean.WilsonLoop.Core.SmallerSupport
+public import CoreLean.WilsonLoop.Core.StepGaugeFixing
 
 /-!
 # The bonds of a field with small transports and small plaquettes
@@ -28,6 +30,8 @@ file has the statement for small transports, for one field and for two fields.
 * Core, `lem:axial-smallness`, `cor:axial-straight`, `def:transports`, `lem:average`(iii), and the
   proof of `lem:old-tests`(ii), "The function `B`".
 -/
+
+@[expose] public section
 
 open Finset
 

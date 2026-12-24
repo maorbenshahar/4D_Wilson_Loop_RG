@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.GaussianTotal
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.DotProduct
 
-@[expose] public section
-
 /-!
 # The one-loop total: the forms of the window and their estimates
 
@@ -74,6 +72,8 @@ the one-loop total (`exists_gaussianTotal_symbol_sub_oneLoop_le`).
   (`S-eq:bare-polarisation`), `S-prop:current-total`, `S-prop:current-terms`, `S-lem:level-sums`,
   `S-lem:alias-summability`, `S-lem:infinite-volume`.
 -/
+
+@[expose] public section
 
 open Filter Matrix CoreLean.MomentumSymbols CoreLean.MomentumMinimal
 open scoped Topology Matrix.Norms.L2Operator

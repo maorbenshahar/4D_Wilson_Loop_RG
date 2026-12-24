@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Proof.ReflectionPositivity
 public import CoreLean.WilsonLoop.Proof.ConjugateRep
 
-@[expose] public section
-
 /-!
 # Reflection positivity for Wilson loops on the lattice
 
@@ -27,6 +25,8 @@ cutoff, before the division by the normalisations).
 * `CoreLean.WilsonLoop.Reflection.expect_sum_observable_mul_conj_pullback`: the matrix
   `(𝔼[W_{𝒟_a} · Θ W_{𝒟_b}])` is positive semidefinite.
 -/
+
+@[expose] public section
 
 open scoped ComplexConjugate
 

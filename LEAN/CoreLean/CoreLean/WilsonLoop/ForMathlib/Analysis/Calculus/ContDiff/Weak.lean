@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.WeakAt
-import Mathlib.Topology.Algebra.Module.ModuleTopology
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.WeakAt
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # Weakly smooth maps
@@ -42,6 +44,8 @@ normed spaces are those of `WeaklyContDiffAt`.
 * `WeaklyContDiff.continuous`, `weaklyContDiff_zero_iff_continuous`: into a finite-dimensional
   space with its module topology, a weakly `C^n` map is continuous, and weakly `C^0` is continuous.
 -/
+
+@[expose] public section
 
 open scoped ContDiff
 

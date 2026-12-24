@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.Base
 public import CoreLean.WilsonLoop.Proof.TubeCubes
 
-@[expose] public section
-
 /-!
 # The depth of the `R`-operation
 
@@ -53,6 +51,8 @@ The exponent `ν = ν_L` of `N'_k` is a parameter of the definitions; the lemmas
 `pow_depthZero_succ_le`, the bound `pow_depth_le` uses the condition `b' ĝ² ≤ 1 / L` in the
 place of the fifth condition of [WL] `eq:gamma-conditions`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.FibreSymbol
-import CoreLean.WilsonLoop.Core.SignedPermLabels
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
+module
+
+public import CoreLean.WilsonLoop.Core.FibreSymbol
+public import CoreLean.WilsonLoop.Core.SignedPermLabels
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # Uniqueness of the fibre symbols
@@ -76,6 +78,8 @@ points, read at the pairs of labels away from them.
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open Filter Representation AddAction Topology
 open scoped Real

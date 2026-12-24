@@ -2,8 +2,6 @@ module
 
 public import CoreLean.SequenceAverages
 
-@[expose] public section
-
 /-!
 # The side of a torus in the units of a level
 
@@ -25,6 +23,8 @@ Upstream proves the same identity twice, as `RetainedSmallField.nn_mul_sp` and
 
 * Core `def:lattices`.
 -/
+
+@[expose] public section
 
 namespace CoreLean.Lattices.SeqDom
 

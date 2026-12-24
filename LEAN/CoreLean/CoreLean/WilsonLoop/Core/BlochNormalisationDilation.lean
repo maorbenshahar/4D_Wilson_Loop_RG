@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.BlochNormalisation
-import CoreLean.WilsonLoop.Core.GaussianNormalisationDilation
+module
+
+public import CoreLean.WilsonLoop.Core.BlochNormalisation
+public import CoreLean.WilsonLoop.Core.GaussianNormalisationDilation
 
 /-!
 # The normalisation of a step on the Bloch cosets under a change of units
@@ -32,6 +34,8 @@ of `lem:infinite-volume`, block by block.
 * Supplement `S-prop:one-loop-window` (Step 1), `S-sec:symbols` ("Cosets").
 * [WL] `eq:gaussian-normalisation`, the proof of `lem:infinite-volume` (the change of units).
 -/
+
+@[expose] public section
 
 noncomputable section
 

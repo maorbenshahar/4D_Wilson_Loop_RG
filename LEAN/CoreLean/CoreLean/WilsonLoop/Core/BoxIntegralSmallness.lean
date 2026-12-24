@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.LastTestsConditions
+module
+
+public import CoreLean.WilsonLoop.Core.LastTestsConditions
 
 /-!
 # The error in the real box integral — Core §14
@@ -22,6 +24,8 @@ with logarithmic exponent `3p₀`. The argument works for every real `p₀`.
 * Core `def:admissible`, `lem:last-tests-conditions`, `prop:box-denominator`
   (“The exponent” and “The integral”).
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

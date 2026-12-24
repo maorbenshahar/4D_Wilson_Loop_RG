@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.ActivityTerm
-import CoreLean.WilsonLoop.Core.ComplexGaussianBound
-import CoreLean.WilsonLoop.Core.StdGaussianExp
+module
+
+public import CoreLean.WilsonLoop.Core.ActivityTerm
+public import CoreLean.WilsonLoop.Core.ComplexGaussianBound
+public import CoreLean.WilsonLoop.Core.StdGaussianExp
 
 /-!
 # The bound of the conditioned integral: `lem:activity-term`, step E
@@ -49,6 +51,8 @@ on `S₀`, and not on all the bonds, and `ϱ` small with `α` and `η`.  This fi
 
 * Core, `lem:activity-term` (the proof, step E), `lem:data-mean`(iii), `lem:complex-gaussian`(ii).
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory ContinuousLinearMap Module
 

@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.LandauOperatorRealForm
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationBlockFormInverse
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationTranslation
+module
+
+public import CoreLean.WilsonLoop.Core.LandauOperatorRealForm
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationBlockFormInverse
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationTranslation
 
 /-!
 # The Landau operators of intertwining maps
@@ -29,6 +31,8 @@ the operators of the fibres (Supplement `S-sec:symbols`, "Symbols").
 * Core (`BALABAN_CORE.tex`) `def:operators`; Supplement (`BALABAN_SUPPLEMENT.tex`)
   `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open RealForm
 

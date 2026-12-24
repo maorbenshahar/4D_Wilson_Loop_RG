@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.Analysis.InnerProductSpace.Adjoint
+module
+
+public import Mathlib.Analysis.Calculus.ContDiff.Basic
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-!
 # The adjoint of the operators of real Hilbert spaces as a real linear equivalence
@@ -25,6 +27,8 @@ adjoints, the adjoint of the isometry being its inverse (`LinearIsometryEquiv.ad
 * `LinearIsometryEquiv.adjoint_smul_comp`: `(r • (e ∘ X))ᵀ = r • (Xᵀ ∘ e⁻¹)`.
 * `LinearMap.smul_adjoint_comp_comp_smul_symm_comp`: `(r • (Xᵀ ∘ e))(s • (e⁻¹ ∘ X)) = r s XᵀX`.
 -/
+
+@[expose] public section
 
 namespace ContinuousLinearMap
 

@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.CentralJacobian
 public import CoreLean.WilsonLoop.Core.FluctuationChart
 public import CoreLean.WilsonLoop.GaugeGroup.HaarDensityGroupLaw
 
-@[expose] public section
-
 /-!
 # The Jacobian of the coordinates of the fluctuation
 
@@ -55,6 +53,8 @@ theorem are in `Core/FluctuationCoordinates.lean`.
 * Core, `lem:haar-density`, `thm:fluctuation-coordinates`(iii) and its proof,
   `eq:fluctuation-jacobian`, `eq:jacobian`, `eq:central-jacobian`, `eq:central-change`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 

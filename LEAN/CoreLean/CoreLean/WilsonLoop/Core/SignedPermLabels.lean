@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.SignedPerm
+module
+
+public import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.SignedPerm
 
 /-!
 # Signed permutations of the labels of the momenta of a torus
@@ -20,6 +22,8 @@ Every momentum of the torus is the momentum of a label modulo `2π ℤ^ι`
 * `torusMomentum_piLinearEquiv_sub_mem_cubicLattice`: `p_{Rq} - R p_q ∈ 2π ℤ^ι`.
 * `exists_sub_torusMomentum_mem_cubicLattice`: a momentum of the torus is `p_q` modulo `2π ℤ^ι`.
 -/
+
+@[expose] public section
 
 open EuclideanSpace
 open scoped Real

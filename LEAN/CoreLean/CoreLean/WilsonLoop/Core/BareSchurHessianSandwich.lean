@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeVertices
+module
+
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeVertices
 
 /-!
 # The vertices of the Schur Hessian between the differences
@@ -44,6 +46,8 @@ specialised.
 
 * Supplement `S-prop:bare-polarisation` (Step 2).
 -/
+
+@[expose] public section
 
 open CoreLean.MomentumSymbols
 

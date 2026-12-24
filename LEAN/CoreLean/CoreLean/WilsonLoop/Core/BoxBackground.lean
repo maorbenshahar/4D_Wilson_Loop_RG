@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniqueSection
 public import CoreLean.WilsonLoop.ForMathlib.Topology.SemicontinuousIte
 public import CoreLean.WilsonLoop.Proof.LatticeSymmetry
 
-@[expose] public section
-
 /-!
 # The background of the box
 
@@ -121,6 +119,8 @@ the box, the closed graph of the box problem with its Borel observables, proves
 * Core, `sec:box`, `def:box-background`, `prop:box-general`, `prop:box-background`,
   `lem:axial-poincare`, `lem:box-gauges`, `lem:cube-gauge`, `prop:free-data`.
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.TopVertexBounds
-import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
+module
+
+public import CoreLean.WilsonLoop.Core.TopVertexBounds
+public import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
 
 /-!
 # Uniform integrability of the majorant in the top-level split
@@ -19,6 +21,8 @@ is `d(p)` in both cases. The two shifted lines can therefore coincide.
 
 Supplement `S-eq:top-integral`, `S-prop:top-level` (e), `S-lem:infinite-volume`.
 -/
+
+@[expose] public section
 
 open Asymptotics EuclideanSpace Filter Function Set
 open scoped Real

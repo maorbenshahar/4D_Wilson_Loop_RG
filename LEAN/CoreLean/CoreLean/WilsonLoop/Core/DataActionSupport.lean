@@ -1,10 +1,12 @@
-import CoreLean.BlockFormWideTorusPositivity
-import CoreLean.PropagatorsCorWideAverages
-import CoreLean.RetainedLandauOperatorsMovedPlaquettes
-import CoreLean.RetainedSupportComplete
-import CoreLean.WilsonLoop.Core.BlocksPatches
-import CoreLean.WilsonLoop.Core.DataActionFixedChart
-import CoreLean.WilsonLoop.GaugeGroup.Connected
+module
+
+public import CoreLean.BlockFormWideTorusPositivity
+public import CoreLean.PropagatorsCorWideAverages
+public import CoreLean.RetainedLandauOperatorsMovedPlaquettes
+public import CoreLean.RetainedSupportComplete
+public import CoreLean.WilsonLoop.Core.BlocksPatches
+public import CoreLean.WilsonLoop.Core.DataActionFixedChart
+public import CoreLean.WilsonLoop.GaugeGroup.Connected
 
 /-!
 # The expansion of the least action on the supports of the variational problem
@@ -44,6 +46,8 @@ A sequence of domains needs an odd ratio `L`. For an even `L` the statements are
 Core, `lem:data-action`(iii), `thm:critical`, `thm:support`, `thm:landau-operators`,
 `lem:constraint-remainder`, `lem:plaquette-fields`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,4 +1,6 @@
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+module
+
+public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
 # The change of variables `y ↦ R • y ∘ e` in a finite power of a normed space
@@ -14,6 +16,8 @@ Haar measure of `F`, is `R ^ (#ι * dim F)` times the integral over the function
 
 * `MeasureTheory.setIntegral_eq_smul_setIntegral_smul_comp_equiv`.
 -/
+
+@[expose] public section
 
 open Module
 

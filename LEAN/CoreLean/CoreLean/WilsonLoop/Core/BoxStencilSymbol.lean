@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.FibreSymbol
+module
+
+public import CoreLean.WilsonLoop.Core.FibreSymbol
 
 /-!
 # The symbols of stencils on boxes
@@ -54,6 +56,8 @@ kernel is the constants (`ker_boxGradientSymbol_of_mem`).
 
 * Supplement `S-sec:symbols` ("Symbols"), `S-prop:top-level`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

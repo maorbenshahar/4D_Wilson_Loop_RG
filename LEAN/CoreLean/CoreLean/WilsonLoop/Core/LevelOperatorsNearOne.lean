@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Lattice.SitePeriodic
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochInvariants
 public import Mathlib.RingTheory.PicardGroup
 
-@[expose] public section
-
 /-!
 # The operators of the levels at and near the trivial configuration
 
@@ -46,6 +44,8 @@ passes to the configurations near `1`.
 * Supplement `S-sec:symbols` ("Cosets").
 * Core `def:differences`, `prop:relative-average`(v), `prop:momentum-space`(i).
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

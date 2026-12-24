@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.GaussianNormalisationLatticeSymm
 public import CoreLean.WilsonLoop.Core.ScaleSite
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
 
-@[expose] public section
-
 /-!
 # The translations of the block lattice on the coordinates of a step
 
@@ -73,6 +71,8 @@ are invariant is the case `d' = d` of their covariance between data related by a
 * Supplement `S-sec:symbols` ("Cosets"), `S-prop:one-loop-window` (Step 1).
 * Core `def:unit-average`, `def:unit-form`(iii), `lem:average`(iv), `def:grid-maps`(iii).
 -/
+
+@[expose] public section
 
 open Finset Function
 

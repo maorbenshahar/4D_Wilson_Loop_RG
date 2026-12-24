@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
-import CoreLean.WilsonLoop.Core.TowerFibres
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationTranslation
+module
+
+public import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
+public import CoreLean.WilsonLoop.Core.TowerFibres
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationTranslation
 
 /-!
 # The fibres of the transposes of the operators of the levels
@@ -21,6 +23,8 @@ handled generically (`IsVertexFamilyAlong.adjoint`).
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets", "Symbols").
 -/
+
+@[expose] public section
 
 open Filter Representation AddAction
 

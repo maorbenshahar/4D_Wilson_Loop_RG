@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
-import CoreLean.WilsonLoop.Core.ChainTorusSides
-import CoreLean.WilsonLoop.Core.FibreSymbolUnique
-import CoreLean.WilsonLoop.Core.OneLoopIntegrandSum
+module
+
+public import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
+public import CoreLean.WilsonLoop.Core.ChainTorusSides
+public import CoreLean.WilsonLoop.Core.FibreSymbolUnique
+public import CoreLean.WilsonLoop.Core.OneLoopIntegrandSum
 
 /-!
 # One-loop fibre symbols and identities on the tori of a chain
@@ -31,6 +33,8 @@ in the external variable alone would give neither joint continuity nor periodici
 Supplement `S-sec:symbols`, `S-lem:one-loop-lipschitz`, `S-lem:infinite-volume`,
 `S-prop:current-terms` (d)–(e).
 -/
+
+@[expose] public section
 
 open Filter Function Matrix
 open scoped Topology Real Matrix.Norms.L2Operator

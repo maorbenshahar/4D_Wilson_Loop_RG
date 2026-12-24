@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeBounds
+module
+
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeBounds
 
 /-!
 # Operator-norm bounds of the symbols at `U = 1`
@@ -23,6 +25,8 @@ The fields `𝔤^c` carry the `L²` operator norm of the matrices (`Matrix.Norms
 functions on the cells the sup norm, and the symbols the operator norm.  `Π_D` is not an
 orthogonal projection for these norms; it is bounded, `f s⁻¹ f^* = O(d d⁻² d)`.
 -/
+
+@[expose] public section
 
 open Asymptotics Filter CoreLean.MomentumSymbols
 open scoped Matrix.Norms.L2Operator Real

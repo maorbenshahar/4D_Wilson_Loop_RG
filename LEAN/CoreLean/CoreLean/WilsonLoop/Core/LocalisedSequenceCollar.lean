@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.DeterminingSet
-import CoreLean.WilsonLoop.Core.LocalisedSequence
-import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
-import CoreLean.WilsonLoop.Core.SmallerSupport
-import CoreLean.WilsonLoop.Core.StepRegionDistance
+module
+
+public import CoreLean.WilsonLoop.Core.DeterminingSet
+public import CoreLean.WilsonLoop.Core.LocalisedSequence
+public import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
+public import CoreLean.WilsonLoop.Core.SmallerSupport
+public import CoreLean.WilsonLoop.Core.StepRegionDistance
 
 /-!
 # The collar of a localised sequence
@@ -31,6 +33,8 @@ depend on the fields:
 * Core, `lem:localised-background` and its proof, `def:localised-sequence`,
   `def:minimal-sequence` and the remark after it, `def:distance`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

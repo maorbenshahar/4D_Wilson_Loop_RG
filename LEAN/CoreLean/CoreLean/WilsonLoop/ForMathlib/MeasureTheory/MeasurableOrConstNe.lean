@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
 
 /-!
 # Where the measurable form of a map is not its constant
@@ -15,6 +17,8 @@ is not `b`, neither is `f`, with no measurability of `f`.
 The lemma belongs to `ForMathlib/MeasureTheory/MeasurableOrConst.lean`; it is here to spare the many
 dependents of that file a rebuild.
 -/
+
+@[expose] public section
 
 variable {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
 

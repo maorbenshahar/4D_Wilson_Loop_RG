@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
-import CoreLean.WilsonLoop.Core.StepTestsPass
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.PiSMul
-import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
-import CoreLean.WilsonLoop.Lattice.GlueIntegral
+module
+
+public import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
+public import CoreLean.WilsonLoop.Core.StepTestsPass
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.PiSMul
+public import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
+public import CoreLean.WilsonLoop.Lattice.GlueIntegral
 
 /-!
 # The change of variables of a step — `thm:step-identity`, `thm:fluctuation-coordinates`(iii)
@@ -50,6 +52,8 @@ the reference field (`lem:old-tests`(ii)), and the constants are `e^{E₀} z^{(n
 * Core, `thm:step-identity` and its proof, `eq:step-constant`, `eq:step-field`,
   `thm:fluctuation-coordinates`, `eq:jacobian`, `lem:old-tests`(ii), `lem:logarithm`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

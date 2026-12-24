@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.HessianCovariantDerivativeConstantField
+module
+
+public import CoreLean.WilsonLoop.Core.HessianCovariantDerivativeConstantField
 
 /-!
 # `Dᵀ 𝐇 = 0` at the flat constant fields, and its symbols at zero external momentum
@@ -31,6 +33,8 @@ adjoint of the symbols of the vertices is needed.
 * Supplement `S-prop:bare-polarisation` (Steps 2 and 3), `S-eq:hessian-defect`,
   `S-eq:vertex-symbols`.
 -/
+
+@[expose] public section
 
 open AddAction Representation
 open scoped Real

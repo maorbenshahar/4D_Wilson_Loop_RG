@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.LinearSize
 public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
 
-@[expose] public section
-
 /-!
 # Sets of cubes connected through their walls
 
@@ -39,6 +37,8 @@ of a coarser grid, which needs the nearest-neighbour adjacency of this file.
 
 * Balaban Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `def:localisation`(i).
 -/
+
+@[expose] public section
 
 open Finset
 

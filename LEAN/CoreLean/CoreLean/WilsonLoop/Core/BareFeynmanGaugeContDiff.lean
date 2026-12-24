@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.FeynmanGaugeFamilyVertices
-import CoreLean.WilsonLoop.Core.VertexSymbolsContDiff
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ContDiffOfReal
+module
+
+public import CoreLean.WilsonLoop.Core.FeynmanGaugeFamilyVertices
+public import CoreLean.WilsonLoop.Core.VertexSymbolsContDiff
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ContDiffOfReal
 
 /-!
 # The symbols of the Feynman gauge and ghost families are smooth
@@ -31,6 +33,8 @@ cells `𝔤^c`; on these finite-dimensional cells it gives the continuity for th
 (`VertexSymbols.IsContDiff.isContinuous`) and the smoothness for any norm
 (`weaklyContDiff_iff_contDiff`).
 -/
+
+@[expose] public section
 
 open CoreLean.MomentumSymbols
 open scoped ContDiff

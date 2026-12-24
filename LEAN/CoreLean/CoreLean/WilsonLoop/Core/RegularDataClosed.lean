@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.AveragesRegularData
-import CoreLean.WilsonLoop.Core.StraightAverages
+module
+
+public import CoreLean.WilsonLoop.Core.AveragesRegularData
+public import CoreLean.WilsonLoop.Core.StraightAverages
 
 /-!
 # The regular data form a closed set, and the data which are averages of a field
@@ -30,6 +32,8 @@ a closed set, for every constant.
 * Core, `def:regular-data`, `def:support`(ii), `def:average`, `def:cube-minimiser` and the remark
   after it, `sec:free-data`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

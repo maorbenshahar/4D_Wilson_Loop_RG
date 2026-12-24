@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.Collection
+module
+
+public import CoreLean.WilsonLoop.Core.Collection
 
 /-!
 # The collected family of a family of `𝐑`-terms, and the second family of a step
@@ -72,6 +74,8 @@ equally among the points of the polymer in the same way.
 * Core, `def:collection`, `lem:collected-terms`, `eq:collected-terms`, `thm:collected-step`,
   `eq:collected-step`, `lem:contracted-geometry`.
 -/
+
+@[expose] public section
 
 open Finset
 

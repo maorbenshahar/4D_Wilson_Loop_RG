@@ -5,8 +5,6 @@ public import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
 public import Mathlib.Topology.MetricSpace.ProperSpace
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.QuadraticFormFamily
 
-@[expose] public section
-
 /-!
 # Quadratic forms on finite-dimensional normed spaces: continuity, coercivity, inverse form
 
@@ -38,6 +36,8 @@ bilinear forms (`CoreLean.WalkLocal`, `RetainedFluctuationPropagatorGaussian.lea
 A Mathlib candidate, for `Mathlib/Analysis/Normed/Module/FiniteDimension.lean` or a new file on
 quadratic forms on normed spaces.
 -/
+
+@[expose] public section
 
 open Metric Filter Matrix
 open scoped Topology

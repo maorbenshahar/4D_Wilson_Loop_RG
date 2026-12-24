@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.GaussianNormalisationDilation
-import CoreLean.WilsonLoop.Core.MeanTransportDilation
-import CoreLean.WilsonLoop.Core.TorusOldActionBound
+module
+
+public import CoreLean.WilsonLoop.Core.GaussianNormalisationDilation
+public import CoreLean.WilsonLoop.Core.MeanTransportDilation
+public import CoreLean.WilsonLoop.Core.TorusOldActionBound
 
 /-!
 # The step functional of a torus under a change of units
@@ -62,6 +64,8 @@ transport is a substitution (`UnitFluctData.integral_cast`).
   `def:fluctuation-remainder`, `eq:fluctuation-weight`, `def:unit-form`, `thm:minimiser`.
 * [WL] `eq:beta-definition`, the proof of `lem:infinite-volume` (the change of units).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
 open scoped Matrix.Norms.L2Operator

@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
-import Mathlib.Analysis.Asymptotics.Lemmas
+module
+
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+public import Mathlib.Analysis.Asymptotics.Lemmas
 
 /-!
 # Bounds on the iterated derivatives of a family of maps along a filter
@@ -40,6 +42,8 @@ traces.
 * Supplement `S-prop:bare-polarisation`, Step 3: "a derivative in `ξ` costs at most one factor
   `a⁻¹`".
 -/
+
+@[expose] public section
 
 open Filter Asymptotics Set
 open scoped Topology

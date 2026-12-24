@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.BoxStencilSymbol
-import CoreLean.WilsonLoop.Core.TowerFibresAdjoint
+module
+
+public import CoreLean.WilsonLoop.Core.BoxStencilSymbol
+public import CoreLean.WilsonLoop.Core.TowerFibresAdjoint
 
 /-!
 # The symbol of the coarse gauge action at `U = 1`
@@ -38,6 +40,8 @@ the cosets off `ℤp`.
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-prop:top-level`;
   Core `def:differences`.
 -/
+
+@[expose] public section
 
 open Filter Representation AddAction
 

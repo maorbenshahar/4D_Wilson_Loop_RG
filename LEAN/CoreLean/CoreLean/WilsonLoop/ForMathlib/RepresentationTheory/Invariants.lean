@@ -1,4 +1,6 @@
-import Mathlib.RepresentationTheory.Invariants
+module
+
+public import Mathlib.RepresentationTheory.Invariants
 
 /-!
 # Intertwining maps preserve the invariant vectors
@@ -15,6 +17,8 @@ by `σ`: `σ g (f v) = f (ρ g v) = f v`.
 A Mathlib candidate, for `Mathlib/RepresentationTheory/Invariants.lean`, next to
 `Representation.mem_linHom_invariants_iff_isIntertwining`.
 -/
+
+@[expose] public section
 
 namespace Representation
 

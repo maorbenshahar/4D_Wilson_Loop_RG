@@ -10,8 +10,6 @@ public import CoreLean.WilsonLoop.Core.StepBackground
 public import CoreLean.WilsonLoop.Core.StepSetting
 public import CoreLean.WilsonLoop.Core.UnitForm
 
-@[expose] public section
-
 /-!
 # The data of the form of the unit lattice of a step
 
@@ -75,6 +73,8 @@ identification of the average `V^{(n)} = M^n(U_{n+1})` of the data with the fiel
 * Core, `def:step-setting`, `def:coordinate-setting`(i), `def:unit-form`, `thm:propagators`,
   `eq:evaluation-field`.
 -/
+
+@[expose] public section
 
 open Finset
 

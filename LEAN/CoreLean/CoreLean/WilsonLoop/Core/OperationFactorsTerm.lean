@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.OuterVariables
 public import CoreLean.WilsonLoop.Core.TermConstruction
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
 
-@[expose] public section
-
 /-!
 # The factors of the operation on the fields of a term, and the terms `τ_{t,𝒳}`
 
@@ -89,6 +87,8 @@ terms `τ_{t,𝒳}` (`CoreTerm.rDecompositionTerm`).
   `eq:stage-factors`, `lem:r-decomposition` and its proof, `lem:r-integrals`,
   `lem:stage-coordinates`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

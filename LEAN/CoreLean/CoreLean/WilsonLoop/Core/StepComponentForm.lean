@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.DensityStep
-import CoreLean.WilsonLoop.Core.StepComponents
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdLeftComm
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiRegroup
+module
+
+public import CoreLean.WilsonLoop.Core.DensityStep
+public import CoreLean.WilsonLoop.Core.StepComponents
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdLeftComm
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiRegroup
 
 /-!
 # The component form of the new terms of a step — `def:density`(iv), `lem:step-term`
@@ -68,6 +70,8 @@ the bonds of `X` reads `V_n` in `X` only (`lem:average`(ii)).
 
 * Core, `def:density`(iv), `lem:step-term`, `def:step-operation`, `lem:average`(ii).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

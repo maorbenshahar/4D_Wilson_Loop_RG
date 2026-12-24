@@ -2,8 +2,6 @@ module
 
 public import CoreLean.SmallFieldBlocks
 
-@[expose] public section
-
 /-!
 # The sites outside the determining set — `def:sequence`
 
@@ -35,6 +33,8 @@ contains a site: a block of scale `j ≥ 1` has `L^{4j} ≥ 2` sites, one of whi
 
 * Core, `def:sequence`, `eq:cells`.
 -/
+
+@[expose] public section
 
 namespace CoreLean.Blocks
 

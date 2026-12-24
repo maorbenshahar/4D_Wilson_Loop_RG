@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.ComplexDerivCalculus
-import CoreLean.WilsonLoop.Core.TorusSymbolBlochFibre
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
+module
+
+public import CoreLean.WilsonLoop.Core.ComplexDerivCalculus
+public import CoreLean.WilsonLoop.Core.TorusSymbolBlochFibre
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
 
 /-!
 # The calculus of the vertices of families of maps
@@ -67,6 +69,8 @@ with the singular points of the one-loop integrands, which move with the shifts.
 
 * Supplement `S-eq:vertex-symbols`, `S-sec:symbols` ("Symbols"), `S-prop:bare-polarisation`.
 -/
+
+@[expose] public section
 
 open Filter Finset Function Representation
 open scoped Topology Real
@@ -463,8 +467,8 @@ theorem IsTorusSymbolAlong.blochFibre_inverse₂ {S₁ S₁' S₂ T : Finset ℤ
     (hg₀.mono fun j hj ↦ hT (by simp_all)) (hs₁.mono fun j hj ↦ hT (by simp_all))
     (hs₁'.mono fun j hj ↦ hT (by simp_all)) (hs₂.mono fun j hj ↦ hT (by simp_all)) hg₀ hs₁ hs₁'
     (fun _ _ ↦ .torusSymbolRegularSet fun j hj ↦ hT (by aesop))
-    (.torusSymbolRegularSet fun j hj ↦ hT (by simp_all))
-    (.torusSymbolRegularSet fun j hj ↦ hT (by simp_all))
+    (.torusSymbolRegularSet fun j hj ↦ hT (Finset.mem_union_right _ hj))
+    (.torusSymbolRegularSet fun j hj ↦ hT (Finset.mem_union_left _ (Finset.mem_union_right _ hj)))
 
 end InverseSymbols
 

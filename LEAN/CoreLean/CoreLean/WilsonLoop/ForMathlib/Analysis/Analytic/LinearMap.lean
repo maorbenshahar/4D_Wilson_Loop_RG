@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.OpenConditio
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
 
-@[expose] public section
-
 /-!
 # Analytic families of linear maps in finite dimension
 
@@ -57,6 +55,8 @@ complex case of `analyticAt_toContinuousLinearMap_iff` and of the inverse as
 `CoreLean.SFAnalytic.eclm_analyticAt` and inside `CoreLean.SFAnalytic.cinv_analyticAt`; these
 statements generalise them to any complete field.
 -/
+
+@[expose] public section
 
 open LinearMap
 open scoped InnerProductSpace Ring

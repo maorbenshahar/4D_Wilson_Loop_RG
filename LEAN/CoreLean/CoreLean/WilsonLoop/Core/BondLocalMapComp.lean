@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BlockLineAverage
-import CoreLean.WilsonLoop.Core.BondLocalMap
-import CoreLean.WilsonLoop.Core.IsScalingIntCast
+module
+
+public import CoreLean.WilsonLoop.Core.BlockLineAverage
+public import CoreLean.WilsonLoop.Core.BondLocalMap
+public import CoreLean.WilsonLoop.Core.IsScalingIntCast
 
 /-!
 # Composites of decimated bond-local maps
@@ -53,6 +55,8 @@ stencil have its bilinear symbol (`BondLocalMapStencil.hasBlochSymbol₂Along_of
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-lem:top-taylor` (i).
 -/
+
+@[expose] public section
 
 open AddAction Filter Function
 

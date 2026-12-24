@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.BilinearBlochSymbol
-import CoreLean.WilsonLoop.Core.StencilBlochVertices
+module
+
+public import CoreLean.WilsonLoop.Core.BilinearBlochSymbol
+public import CoreLean.WilsonLoop.Core.StencilBlochVertices
 
 /-!
 # Bond-local maps and the bilinear symbols of their second derivatives
@@ -61,6 +63,8 @@ in `p`, the same on all the large tori (`bondMapSymbol₂`,
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-lem:top-taylor` (i),
   `S-eq:vertex-symbols`.
 -/
+
+@[expose] public section
 
 open AddAction Filter Function Representation
 open scoped Topology LinearMap.ModuleTopology

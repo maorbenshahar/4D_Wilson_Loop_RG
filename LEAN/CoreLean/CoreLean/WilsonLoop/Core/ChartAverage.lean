@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.AliasField
-import CoreLean.WilsonLoop.Core.LevelLiftDerivative
+module
+
+public import CoreLean.WilsonLoop.Core.AliasField
+public import CoreLean.WilsonLoop.Core.LevelLiftDerivative
 
 /-!
 # The averages read in the exponential charts at `1`
@@ -40,6 +42,8 @@ through `Scales.exists_piExtend_comp_planeWaveField_eq`.
 * Supplement `S-lem:level-lift`(iii), `S-lem:level-sums`, `S-lem:alias-summability`.
 * Core `prop:relative-average-order`(i), `lem:average`(iii), `lem:logarithm`.
 -/
+
+@[expose] public section
 
 open LinearMap
 

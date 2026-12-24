@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.StepTestsPass
+module
+
+public import CoreLean.WilsonLoop.Core.StepTestsPass
 
 /-!
 # Region weights and regularity in the identity of the step — `thm:step-identity`
@@ -31,6 +33,8 @@ at order zero supply regularity only where the tests of its region pass.
 
 Core, `thm:step-identity`, `eq:step-identity`, `def:step-weights`, `lem:old-tests`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

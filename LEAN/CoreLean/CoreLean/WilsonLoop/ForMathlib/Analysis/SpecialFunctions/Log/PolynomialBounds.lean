@@ -1,4 +1,6 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Gaussian tails with polynomial prefactors
@@ -17,6 +19,8 @@ coefficient of the polynomial prefactor. The threshold is uniform in the scale.
 
 Core `prop:box-denominator`, “The integral” and “The extension”.
 -/
+
+@[expose] public section
 
 open Filter
 

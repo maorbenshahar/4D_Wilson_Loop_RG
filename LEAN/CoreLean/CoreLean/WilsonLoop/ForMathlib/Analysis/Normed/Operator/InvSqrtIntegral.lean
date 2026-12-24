@@ -1,6 +1,8 @@
-import CoreLean.SquareRootIntegral
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InverseOn
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+module
+
+public import CoreLean.SquareRootIntegral
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InverseOn
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
 # The inverse square root as an integral of resolvents
@@ -50,6 +52,8 @@ The statements are over `𝕜 = ℝ` or `ℂ` (`RCLike`), with the real structur
 compatibly (`IsScalarTower ℝ 𝕜 E`) for the integrals; for `𝕜 = ℂ` it is the one of
 `NormedSpace.complexToReal`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Real
 open Function (fixedPoints)

@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.CosetLogDetSymmetry
-import CoreLean.WilsonLoop.Core.FeynmanGaugePolarisation
-import CoreLean.WilsonLoop.Core.PlaneWaveSymbolSymmetry
+module
+
+public import CoreLean.WilsonLoop.Core.CosetLogDetSymmetry
+public import CoreLean.WilsonLoop.Core.FeynmanGaugePolarisation
+public import CoreLean.WilsonLoop.Core.PlaneWaveSymbolSymmetry
 
 /-!
 # The Feynman gauge functional on the cosets of a torus
@@ -45,6 +47,8 @@ on the tori of large side it is the sum `Π^K(p_q)` of `S-lem:infinite-volume`
 * Supplement `S-eq:feynman-functional`, `S-eq:one-determinant`, `S-prop:bare-polarisation`
   (Steps 1–2), `S-sec:symbols` ("Cosets", "Symbols"), `S-lem:infinite-volume`.
 -/
+
+@[expose] public section
 
 open Filter Finset Representation CoreLean.MomentumSymbols
 open scoped Matrix.Norms.L2Operator

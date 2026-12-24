@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Basic
 public import CoreLean.WilsonLoop.Sanity.Gauge
 
-@[expose] public section
-
 /-!
 # The Ward identity of the functionals invariant under the gauge transformations
 
@@ -56,6 +54,8 @@ is invariant under the gauge transformations which commute with the translations
 * Supplement `S-prop:bare-polarisation` (Step 4), `S-sec:symbols` ("Cosets").
 * Core `lem:ward`(ii), `prop:polarisation`(iii).
 -/
+
+@[expose] public section
 
 open Filter Finset
 open scoped Topology Matrix.Norms.L2Operator

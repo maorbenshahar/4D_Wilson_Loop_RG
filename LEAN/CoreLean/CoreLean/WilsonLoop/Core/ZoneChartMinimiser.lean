@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.Core.SeqDomComparison
 public import CoreLean.WilsonLoop.Core.ZeroCouplingStep
 public import CoreLean.WilsonLoop.Core.ZoneChartOrbit
 
-@[expose] public section
-
 /-!
 # The minimiser of a level is a gauge transform of upstream's chart — `thm:background-field`(iii)
 
@@ -52,6 +50,8 @@ upstream's `e^{iB}` read through `zoneField` (`layerRows_zoneTorusBond`).
 * Core `thm:background-field`(iii), `thm:minimiser`(ii), `prop:comparison`(i),
   `def:polarisation`.
 -/
+
+@[expose] public section
 
 open Set Filter
 open scoped Topology Matrix.Norms.L2Operator

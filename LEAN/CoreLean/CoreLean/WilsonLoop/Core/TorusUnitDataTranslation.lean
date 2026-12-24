@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.SequenceTranslationTransport
-import CoreLean.WilsonLoop.Core.StepOperatorsTransport
-import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
+module
+
+public import CoreLean.WilsonLoop.Core.SequenceTranslationTransport
+public import CoreLean.WilsonLoop.Core.StepOperatorsTransport
+public import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
 
 /-!
 # The operators of a step of the torus commute with the translations of the fine lattice
@@ -46,6 +48,8 @@ current fixed by the translation, they commute with it: this is the commutation 
 * Core `def:landau-operators`, `def:grid-maps`(iii), the proof of `thm:unit-lattice`(iv)(b).
 * Supplement `S-sec:symbols` ("Cosets"), `S-eq:g-one-inverse`, `S-prop:current-terms`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

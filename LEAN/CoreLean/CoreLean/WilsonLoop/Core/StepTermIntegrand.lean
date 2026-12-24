@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.StepFibreFactors
 public import CoreLean.WilsonLoop.Core.TermStepIdentity
 
-@[expose] public section
-
 /-!
 # The term of a region as the operation of the step on the inner integral — `lem:step-term`
 
@@ -70,6 +68,8 @@ a term (`Core/TermStepIdentity.lean`).
   `lem:gaussian-splitting`, `thm:unit-lattice`(i), `lem:old-tests`(i), (iii),
   `prop:boundary-change`(iii), `def:history`(ii), `def:density`(iv) and the remark after it.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

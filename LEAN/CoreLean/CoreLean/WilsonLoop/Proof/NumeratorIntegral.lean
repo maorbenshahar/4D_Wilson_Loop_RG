@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.CarriedRIntegrals
-import CoreLean.WilsonLoop.Core.ROperationTestBound
-import CoreLean.WilsonLoop.Proof.HistoryRegularRun
+module
+
+public import CoreLean.WilsonLoop.Core.CarriedRIntegrals
+public import CoreLean.WilsonLoop.Core.ROperationTestBound
+public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 
 /-!
 # The integral of the numerator along a flow — [WL] `eq:numerator-integral`
@@ -103,6 +105,8 @@ included (`stepData_factorHyp_historyDensity`).
   `eq:carried-step`, `def:construction`, `thm:densities`.
 * Core `lem:step-term`, `eq:step-term`, `lem:r-integrals`, `thm:inductive`.
 -/
+
+@[expose] public section
 
 open Asymptotics MeasureTheory
 

@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.GaugeGroup.LieComplexification
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormConj
+module
+
+public import CoreLean.WilsonLoop.GaugeGroup.LieComplexification
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormConj
 
 /-!
 # The conjugation of `𝔤^c` along `𝔤` is the adjoint
@@ -18,6 +20,8 @@ the symbols of the vertices (`HasBlochVertexSymbolsAlong.adjoint`) are, for fiel
 
 * Core, `def:group`(i).
 -/
+
+@[expose] public section
 
 open Matrix
 

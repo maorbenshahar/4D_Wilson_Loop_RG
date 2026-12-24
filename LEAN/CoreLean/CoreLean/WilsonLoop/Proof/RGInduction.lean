@@ -1,31 +1,33 @@
-import CoreLean.WilsonLoop.Core.DensityStep
-import CoreLean.WilsonLoop.Core.OneLoopWindow
-import CoreLean.WilsonLoop.Core.StepBeta
-import CoreLean.WilsonLoop.Core.StepFluctIntegrable
-import CoreLean.WilsonLoop.Proof.Reduction
-import CoreLean.WilsonLoop.Proof.FlowData
-import CoreLean.WilsonLoop.Proof.LocalisationRun
-import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
-import CoreLean.WilsonLoop.Proof.ReferenceGas
-import CoreLean.WilsonLoop.Proof.StepFactor
-import CoreLean.WilsonLoop.Proof.FlatHolonomy
-import CoreLean.WilsonLoop.Proof.SoftShells
-import CoreLean.WilsonLoop.Proof.StoppingShells
-import CoreLean.WilsonLoop.Proof.TwoRunTerms
-import CoreLean.WilsonLoop.Core.ROperationMean
-import CoreLean.WilsonLoop.Proof.ConstructionSystem
-import CoreLean.WilsonLoop.Proof.ConditionalWord
-import CoreLean.WilsonLoop.Proof.NumeratorIntegral
-import CoreLean.WilsonLoop.Proof.WLConstruction
-import CoreLean.WilsonLoop.Core.EvaluationPairs
-import CoreLean.WilsonLoop.Core.EvaluationRoots
-import CoreLean.WilsonLoop.Core.ZoneRootConditions
-import CoreLean.WilsonLoop.Core.SpacePairsNear
-import CoreLean.WilsonLoop.Core.DeepMembership
-import CoreLean.WilsonLoop.Core.ExplicitConditions
-import CoreLean.WilsonLoop.Core.MinimiserPairs
-import CoreLean.WilsonLoop.Core.SpaceStabilityII
-import CoreLean.WilsonLoop.Proof.TermPolarisation
+module
+
+public import CoreLean.WilsonLoop.Core.DensityStep
+public import CoreLean.WilsonLoop.Core.OneLoopWindow
+public import CoreLean.WilsonLoop.Core.StepBeta
+public import CoreLean.WilsonLoop.Core.StepFluctIntegrable
+public import CoreLean.WilsonLoop.Proof.Reduction
+public import CoreLean.WilsonLoop.Proof.FlowData
+public import CoreLean.WilsonLoop.Proof.LocalisationRun
+public import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
+public import CoreLean.WilsonLoop.Proof.ReferenceGas
+public import CoreLean.WilsonLoop.Proof.StepFactor
+public import CoreLean.WilsonLoop.Proof.FlatHolonomy
+public import CoreLean.WilsonLoop.Proof.SoftShells
+public import CoreLean.WilsonLoop.Proof.StoppingShells
+public import CoreLean.WilsonLoop.Proof.TwoRunTerms
+public import CoreLean.WilsonLoop.Core.ROperationMean
+public import CoreLean.WilsonLoop.Proof.ConstructionSystem
+public import CoreLean.WilsonLoop.Proof.ConditionalWord
+public import CoreLean.WilsonLoop.Proof.NumeratorIntegral
+public import CoreLean.WilsonLoop.Proof.WLConstruction
+public import CoreLean.WilsonLoop.Core.EvaluationPairs
+public import CoreLean.WilsonLoop.Core.EvaluationRoots
+public import CoreLean.WilsonLoop.Core.ZoneRootConditions
+public import CoreLean.WilsonLoop.Core.SpacePairsNear
+public import CoreLean.WilsonLoop.Core.DeepMembership
+public import CoreLean.WilsonLoop.Core.ExplicitConditions
+public import CoreLean.WilsonLoop.Core.MinimiserPairs
+public import CoreLean.WilsonLoop.Core.SpaceStabilityII
+public import CoreLean.WilsonLoop.Proof.TermPolarisation
 
 /-!
 # The RG induction of [WL]: the construction with its labelled terms at the stopping step
@@ -87,6 +89,8 @@ statements of [WL] which remain inside it are, in the order of the target proof 
 Each becomes a separate theorem once the objects it speaks of are defined; the proof of the
 statement records the proved infrastructure built for them.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

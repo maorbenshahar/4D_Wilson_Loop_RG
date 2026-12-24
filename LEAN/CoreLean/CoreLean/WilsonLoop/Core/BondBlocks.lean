@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.RegularDataBridge
-import CoreLean.WilsonLoop.Core.SequenceTruncate
-import CoreLean.WilsonLoop.Core.SitesWithBlocksIn
-import CoreLean.WilsonLoop.Lattice.Form1SupNorm
+module
+
+public import CoreLean.WilsonLoop.Core.RegularDataBridge
+public import CoreLean.WilsonLoop.Core.SequenceTruncate
+public import CoreLean.WilsonLoop.Core.SitesWithBlocksIn
+public import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 
 /-!
 # Blocks of a domain sequence and cells of the grid
@@ -35,6 +37,8 @@ The block of a level point is defined by a distance on the torus. We use
 
 * Core, `def:lattices`, `def:grids`, `def:bonds`, `prop:relative-average-order`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

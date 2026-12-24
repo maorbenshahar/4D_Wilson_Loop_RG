@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.VariationalCovariance
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Averaging
 public import CoreLean.WilsonLoop.Lattice.Glue
 
-@[expose] public section
-
 /-!
 # The gauge fixing of a step
 
@@ -57,6 +55,8 @@ the average of the field, which is invariant because `u` is `id` at the points o
 * Balaban Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `thm:step-identity` (proof, the
   paragraph on the gauge fixing), `lem:gauge-fixing`, `lem:average`(iii), `def:density`(iv).
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset
 

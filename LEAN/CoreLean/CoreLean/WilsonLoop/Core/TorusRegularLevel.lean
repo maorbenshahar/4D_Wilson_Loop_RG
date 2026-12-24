@@ -1,9 +1,11 @@
-import CoreLean.WilsonLoop.Core.BondsInEmpty
-import CoreLean.WilsonLoop.Core.JacobianFactor
-import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
-import CoreLean.WilsonLoop.Core.StepCoordinateSetting
-import CoreLean.WilsonLoop.Core.TorusOldActionBound
-import CoreLean.WilsonLoop.Core.UnitLattice
+module
+
+public import CoreLean.WilsonLoop.Core.BondsInEmpty
+public import CoreLean.WilsonLoop.Core.JacobianFactor
+public import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
+public import CoreLean.WilsonLoop.Core.StepCoordinateSetting
+public import CoreLean.WilsonLoop.Core.TorusOldActionBound
+public import CoreLean.WilsonLoop.Core.UnitLattice
 
 /-!
 # The regular configurations of a level of a torus
@@ -78,6 +80,8 @@ torus and the level:
   (ii), `prop:unit-linearising`(iv), `lem:jacobian-factor`(ii), (iv), `thm:small-field-step`(iii),
   `lem:restriction`.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory Finset
 open scoped InnerProductSpace Matrix.Norms.L2Operator

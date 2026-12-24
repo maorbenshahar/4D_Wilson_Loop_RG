@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.EffectiveActionBound
-import CoreLean.WilsonLoop.Core.TermFibre
+module
+
+public import CoreLean.WilsonLoop.Core.EffectiveActionBound
+public import CoreLean.WilsonLoop.Core.TermFibre
 
 /-!
 # The function `Φ` of a term of a density is bounded
@@ -35,6 +37,8 @@ is bounded above (`TermAction.exists_re_relicPart_le`, `def:other-terms`(iii)).
 * Core, `lem:step-term` and its proof, `def:density`, `def:regular-terms`, `def:derived-terms`,
   `def:other-terms`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.EvaluationPairs
-import CoreLean.WilsonLoop.Core.MinimiserPairs
-import CoreLean.WilsonLoop.Core.CubeSystemSeqDom
-import CoreLean.WilsonLoop.Core.SeqDomBridge
+module
+
+public import CoreLean.WilsonLoop.Core.EvaluationPairs
+public import CoreLean.WilsonLoop.Core.MinimiserPairs
+public import CoreLean.WilsonLoop.Core.CubeSystemSeqDom
+public import CoreLean.WilsonLoop.Core.SeqDomBridge
 
 /-!
 # The roots of the minimisers over the trivial gauge field — the first form of the roots of `𝔈°`
@@ -83,6 +85,8 @@ restrict to roots on the subsets at the lower scales, and builds from them the r
   `prop:deep-membership`, `eq:weighted-data`, `lem:minimiser-function`(ii), `thm:background-field`,
   `def:minimal-sequence`.
 -/
+
+@[expose] public section
 
 open Set
 

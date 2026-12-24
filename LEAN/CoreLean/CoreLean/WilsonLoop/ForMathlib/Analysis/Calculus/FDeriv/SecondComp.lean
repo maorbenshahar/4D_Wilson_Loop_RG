@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 
-@[expose] public section
-
 /-!
 # Second derivatives of compositions and applications
 
@@ -34,6 +32,8 @@ Supplement `S-prop:current-terms`(c): `⟨j₁, Θ₁ B⟩ + ½ 𝓕_{jj}[j₁, 
   `contDiffAt_vertex_add_loop_add_drift`, `fderiv_fderiv_comp_prodMk_eq_of_apply_zero`: their sum
   is of class `C²` at `0`, with the second derivative of `B ↦ H(B, g B)`.
 -/
+
+@[expose] public section
 
 open Filter ContinuousLinearMap
 open scoped Topology

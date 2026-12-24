@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
 public import CoreLean.RelativeAverageAnalytic
 public import CoreLean.WilsonLoop.Lattice.ConfigMove
 
-@[expose] public section
-
 /-!
 # The analyticity of the block average and of the left side of `eq:unit-average`
 
@@ -49,6 +47,8 @@ kept: their hypotheses on the families are weaker.  For a fixed configuration th
 
 * Core, `lem:average-domain`(ii), `lem:unit-average-bond`(i)–(iii).
 -/
+
+@[expose] public section
 
 open Matrix Metric
 

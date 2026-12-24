@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.CutoffIntegral
-import CoreLean.WilsonLoop.Core.FluctuationJacobian
-import CoreLean.WilsonLoop.Core.UnitCovariance
+module
+
+public import CoreLean.WilsonLoop.Core.CutoffIntegral
+public import CoreLean.WilsonLoop.Core.FluctuationJacobian
+public import CoreLean.WilsonLoop.Core.UnitCovariance
 
 /-!
 # The fluctuation integral of a step in the data of its unit lattice
@@ -55,6 +57,8 @@ unification from expanding the coordinates and Jacobians when comparing two bund
   `eq:fluctuation-weight`, `eq:jacobian`, `def:unit-form`.
 * Core `def:fluctuation-data`, `eq:data-integral`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

@@ -1,14 +1,16 @@
-import CoreLean.WilsonLoop.Core.BareFamilyCovariance
-import CoreLean.WilsonLoop.Core.BlochNormalisationTranslation
-import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
-import CoreLean.WilsonLoop.Core.LevelBlockFormSymbol
-import CoreLean.WilsonLoop.Core.LevelBlockFormVertices
-import CoreLean.WilsonLoop.Core.LevelFormOperatorsAnalytic
-import CoreLean.WilsonLoop.Core.LevelGaugeFormSymbol
-import CoreLean.WilsonLoop.Core.StencilBlochVertices
-import CoreLean.WilsonLoop.Core.TowerChartAffine
-import CoreLean.WilsonLoop.Core.TranslatedDataOperators
-import CoreLean.WilsonLoop.Core.UnitDataTranslate
+module
+
+public import CoreLean.WilsonLoop.Core.BareFamilyCovariance
+public import CoreLean.WilsonLoop.Core.BlochNormalisationTranslation
+public import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
+public import CoreLean.WilsonLoop.Core.LevelBlockFormSymbol
+public import CoreLean.WilsonLoop.Core.LevelBlockFormVertices
+public import CoreLean.WilsonLoop.Core.LevelFormOperatorsAnalytic
+public import CoreLean.WilsonLoop.Core.LevelGaugeFormSymbol
+public import CoreLean.WilsonLoop.Core.StencilBlochVertices
+public import CoreLean.WilsonLoop.Core.TowerChartAffine
+public import CoreLean.WilsonLoop.Core.TranslatedDataOperators
+public import CoreLean.WilsonLoop.Core.UnitDataTranslate
 
 /-!
 # The operators of the forms of a step are Bloch vertex families
@@ -86,6 +88,8 @@ bonds):
 * Core `def:unit-form`, `eq:unit-form`, `eq:unit-gauge-fixing`, `thm:unit-lattice`,
   `lem:group-mean`.
 -/
+
+@[expose] public section
 
 open Filter Representation
 

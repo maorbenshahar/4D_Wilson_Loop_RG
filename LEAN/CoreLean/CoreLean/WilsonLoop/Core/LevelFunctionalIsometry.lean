@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.OneLoopCosets
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockIsometry
 
-@[expose] public section
-
 /-!
 # The functionals of the levels are invariant under linear isometries
 
@@ -39,6 +37,8 @@ under the gauge transformations which commute with `T_p` in Step 4 of `S-prop:ba
 * Supplement `S-def:level-functionals`, `S-sec:symbols` ("Cosets"), `S-prop:bare-polarisation`
   (Step 4).
 -/
+
+@[expose] public section
 
 open Function LinearMap Module Submodule Representation
 open scoped RealInnerProductSpace

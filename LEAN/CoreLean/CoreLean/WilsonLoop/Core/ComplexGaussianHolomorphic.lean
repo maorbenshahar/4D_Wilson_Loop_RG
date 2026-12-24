@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.GaussianConditioning
+module
+
+public import CoreLean.WilsonLoop.Core.GaussianConditioning
 
 /-!
 # The tilted complex Gaussian integral of a holomorphic family
@@ -29,6 +31,8 @@ and the marked factors.
 
 * Core, `lem:activity-term`, `eq:conditioned-term`, `lem:complex-gaussian`.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Complex ContinuousLinearMap Topology
 

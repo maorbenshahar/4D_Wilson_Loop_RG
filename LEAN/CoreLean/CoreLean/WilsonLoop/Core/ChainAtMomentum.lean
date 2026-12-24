@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.ChainTorusSides
-import CoreLean.WilsonLoop.Core.InfiniteVolumeAtMomentum
+module
+
+public import CoreLean.WilsonLoop.Core.ChainTorusSides
+public import CoreLean.WilsonLoop.Core.InfiniteVolumeAtMomentum
 
 /-!
 # Coset sums read at a momentum along the chain
@@ -32,6 +34,8 @@ to the chain (`Scales.tendsto_cellNum_torusChain_torusSides`).
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols`, `S-lem:infinite-volume`,
   `S-prop:top-level`, `S-prop:one-loop-window` (Step 2).
 -/
+
+@[expose] public section
 
 open Filter Topology
 

@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.LevelGaugeVertexFamilies
-import CoreLean.WilsonLoop.Core.StencilBlochBounds
-import CoreLean.WilsonLoop.Core.TopGaugeSymbol
+module
+
+public import CoreLean.WilsonLoop.Core.LevelGaugeVertexFamilies
+public import CoreLean.WilsonLoop.Core.StencilBlochBounds
+public import CoreLean.WilsonLoop.Core.TopGaugeSymbol
 
 /-!
 # Bounds on the coarse gauge action along the chain
@@ -19,6 +21,8 @@ The only variable coefficient of the unit stencil is the transport at the forwar
 (`covariantDerivativeCoeff`), so its derivatives contain no difference of fields.
 In fine-lattice units each vertex carries the same factor of inverse spacing.
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Matrix.Norms.L2Operator Real LinearMap.ModuleTopology

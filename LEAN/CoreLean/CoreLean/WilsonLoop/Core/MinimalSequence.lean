@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.Sequence
 
-@[expose] public section
-
 /-!
 # Layer bonds and minimal sequences
 
@@ -97,6 +95,8 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
   `aL ≤ RL^e` for `a ≤ R`, `e ≥ 1` (the conditions `2L ≤ RM`, `4L ≤ RM`), and `2L ≤ L²`.
 
 -/
+
+@[expose] public section
 
 open Finset
 

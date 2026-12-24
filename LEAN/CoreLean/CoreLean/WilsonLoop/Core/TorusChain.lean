@@ -3,8 +3,6 @@ module
 public import Mathlib.Order.Filter.AtTopBot.Basic
 public import CoreLean.WilsonLoop.Core.MinimalSequence
 
-@[expose] public section
-
 /-!
 # The torus chain `𝔗_∞` and the tori which admit a step
 
@@ -46,6 +44,8 @@ does not change limits along it; the shift makes `e ≤ m_𝕋` and `1 ≤ m_�
 
 * [WL] Section 4.1 (`sec:flow-coefficients`), `eq:beta-definition`.
 -/
+
+@[expose] public section
 
 open Filter
 

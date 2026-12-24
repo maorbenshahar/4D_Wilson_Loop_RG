@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.PairConcreteBridge
 public import CoreLean.WilsonLoop.Core.SequenceMeanTransports
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixing
 
-@[expose] public section
-
 /-!
 # The form of the unit lattice at a pair
 
@@ -98,6 +96,8 @@ step, the background pair and `𝖺 = 1` (`Core/UnitCovariance.lean`).
 * Core, `def:operators`, `eq:constraint-forms`, `def:landau-operators`, `def:unit-average`,
   `def:unit-form`, `eq:unit-form`, `def:unit-walks`(iii).
 -/
+
+@[expose] public section
 
 open Matrix LinearMap
 

@@ -1,7 +1,9 @@
-import CoreLean.DA4
-import CoreLean.RelativeAverageAnalytic
-import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
-import CoreLean.WilsonLoop.Lattice.ConfigFamily
+module
+
+public import CoreLean.DA4
+public import CoreLean.RelativeAverageAnalytic
+public import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
+public import CoreLean.WilsonLoop.Lattice.ConfigFamily
 
 /-!
 # The Wilson action is real analytic along analytic families of configurations
@@ -26,6 +28,8 @@ remainder of the fluctuation, `eq:fluctuation-weight`.
 
 * Core, the remark after `thm:background-field`, `eq:fluctuation-weight`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

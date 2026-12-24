@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.BoxStageInvariance
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Conj
 
-@[expose] public section
-
 /-!
 # The groups of the stages: their normalisation, and the invariance of `θ̄_j` and `P_X`
 
@@ -68,6 +66,8 @@ and `𝒢_j` which the proof needs.  The bounds which make the factors of the op
   `eq:operation-factors`, `eq:preparatory-gauge`, `lem:gauge-fixing`, `def:box-fluctuation`(v),
   `def:treated-components`(v).
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset
 

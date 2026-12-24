@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.CosetFeynmanGauge
-import CoreLean.WilsonLoop.Core.TranslationCovariance
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry
+module
+
+public import CoreLean.WilsonLoop.Core.CosetFeynmanGauge
+public import CoreLean.WilsonLoop.Core.TranslationCovariance
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry
 
 /-!
 # The operators of the levels and of the cosets are covariant under all the translations
@@ -26,6 +28,8 @@ from them (`cosetGhostOperator`, `cosetFeynmanOperator`, `cosetFeynmanGaugeOpera
 
 * Core `def:differences`, `def:hessian`; Supplement `S-sec:symbols` ("Cosets", "Symbols").
 -/
+
+@[expose] public section
 
 open Function LinearMap Representation
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.StepOuterFactors
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
 
-@[expose] public section
-
 /-!
 # The term of a region as an integral over the outer variable — `lem:step-term`
 
@@ -87,6 +85,8 @@ Two conditions on the inner variable are dropped on the way (ledger #804):
 * Core, `def:step-operation`, the proof of `lem:step-term` ("The change of variables"),
   `prop:boundary-change`, `def:inner-integral`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

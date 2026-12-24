@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.BoxTests
 public import CoreLean.WilsonLoop.Core.ROperationLift
 
-@[expose] public section
-
 /-!
 # The histories of the terms of `𝐑ϱ` — `def:history`(iii), `def:density`(iv)
 
@@ -68,6 +66,8 @@ there.  This file proves for the new terms the two clauses of `def:density`(iv) 
 * Core, `def:history`(iii), `def:density`(iv), `lem:box-tests`, `thm:r-operation`(i), the new
   label after `lem:r-integrals`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

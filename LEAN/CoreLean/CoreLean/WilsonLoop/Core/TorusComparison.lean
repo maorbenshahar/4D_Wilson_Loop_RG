@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
-import CoreLean.WilsonLoop.Core.SeqDomComparison
-import CoreLean.WilsonLoop.Core.TorusProblemBridge
-import CoreLean.WilsonLoop.Core.RegularFieldsAntitone
+module
+
+public import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
+public import CoreLean.WilsonLoop.Core.SeqDomComparison
+public import CoreLean.WilsonLoop.Core.TorusProblemBridge
+public import CoreLean.WilsonLoop.Core.RegularFieldsAntitone
 
 /-!
 # A critical configuration is minimal for its averages — `prop:comparison`(i) on the torus
@@ -62,6 +64,8 @@ configuration `U_p(V)` itself (`restrict_stepBackgroundField_torus_fieldAverage_
 * Core `prop:comparison`(i), `thm:minimiser`(i), (ii), `def:minimal`, `def:regular-fields`,
   `def:regular-data`, `prop:regular-averages`(ii).
 -/
+
+@[expose] public section
 
 open Set
 

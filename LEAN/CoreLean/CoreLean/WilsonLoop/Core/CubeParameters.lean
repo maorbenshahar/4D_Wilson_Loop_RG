@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.CubeGridTorus
 public import CoreLean.WilsonLoop.Core.WallConnectedSets
 public import CoreLean.WilsonLoop.Core.WalkParameters
 
-@[expose] public section
-
 /-!
 # The parameters of the cubes meeting `X⁺(ω)` — `eq:parameter-walks` for `π_{n+1}`
 
@@ -53,6 +51,8 @@ distance is at most that of the enlarged cubes.
 * Core, `lem:parameter-walks`, `eq:parameter-walks`, `def:parameter-operators`,
   `eq:parameter-operator`, `lem:walk-expansion-parameters` and the remark after it.
 -/
+
+@[expose] public section
 
 open Finset
 

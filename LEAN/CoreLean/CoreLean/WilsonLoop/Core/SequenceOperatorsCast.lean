@@ -3,8 +3,6 @@ module
 public import CoreLean.PairConcrete
 public import CoreLean.WilsonLoop.Lattice.ConfigCast
 
-@[expose] public section
-
 /-!
 # Upstream's operators along an equality of sizes — the averages under a change of units
 
@@ -51,6 +49,8 @@ upstream's operators along such equalities.
   `def:operators`(i), `def:differences`, `def:hessian`, `def:dirichlet-domain`(i).
 * [WL] proof of `lem:infinite-volume` (the change of units).
 -/
+
+@[expose] public section
 
 noncomputable section
 

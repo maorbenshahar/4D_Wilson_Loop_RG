@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Telescoping
 public import CoreLean.WilsonLoop.Proof.ElementaryLoops
 public import CoreLean.WilsonLoop.Proof.StepFactor
 
-@[expose] public section
-
 /-!
 # The recovery of the step factor from the words — [WL] `eq:recover-step`
 
@@ -104,6 +102,8 @@ whose word ratios factorise with them (`FlowData.hasRecoveredStepFactorsAt_rgCon
 * [WL] `eq:exact-factorisation`, `thm:flat-part`, `prop:r-flat-part`, `def:step-factor`,
   `eq:step-factor`, `lem:coefficients`, `eq:recover-step` and the paragraph before it.
 -/
+
+@[expose] public section
 
 noncomputable section
 

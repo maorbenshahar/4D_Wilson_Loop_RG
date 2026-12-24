@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCompress
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.FundamentalChartSubtype
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCompress
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.FundamentalChartSubtype
 
 /-!
 # The Bloch fibres of the compressions to invariant subsets
@@ -35,6 +37,8 @@ such as the bonds which are not central, on the symbols of the operators on all 
 * `Representation.blochFibre_map`: the fibre in charts transported along equivalences of the sets
   (`AddAction.FundamentalChart.map`) is the fibre of the operator read back along them.
 -/
+
+@[expose] public section
 
 open AddAction Function
 

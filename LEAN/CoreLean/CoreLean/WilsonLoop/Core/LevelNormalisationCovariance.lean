@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.LevelBlockOperators
-import CoreLean.WilsonLoop.Core.LevelCosetCovariance
-import CoreLean.WilsonLoop.Core.UnitDataTranslate
+module
+
+public import CoreLean.WilsonLoop.Core.LevelBlockOperators
+public import CoreLean.WilsonLoop.Core.LevelCosetCovariance
+public import CoreLean.WilsonLoop.Core.UnitDataTranslate
 
 /-!
 # The operators of the normalisation of a step are covariant
@@ -38,6 +40,8 @@ are covariant near `0` (`eventually_isCovariantNear_levelCentralOperator`,
   (Step 2).
 * [WL] `eq:gaussian-normalisation`; Core `def:unit-form`, `lem:permuted-grid-maps`.
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Topology

@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.FluctCoordRadius
 public import CoreLean.WilsonLoop.Core.MinimiserSetting
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.Jacobian
 
-@[expose] public section
-
 /-!
 # The change of variables near the boundary — `prop:boundary-change`, `eq:boundary-change-identity`
 
@@ -91,6 +89,8 @@ The existence of the numbers,
 * Core, `prop:boundary-change` and its proof, `eq:boundary-change-identity`, `thm:step-identity`,
   `def:boundary-field`, `lem:old-tests`, `lem:localised-background`, `lem:region-cascade`(iv).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

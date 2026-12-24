@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.BackgroundField
 
-@[expose] public section
-
 /-!
 # The Landau-gauge background field at the trivial base — `thm:background-field`(ii)
 
@@ -66,6 +64,8 @@ trivial base `V₀ = 1`, `U₀ = 1`, which is a base for every constant (`isBack
   `thm:minimiser`(ii), `def:axial-gauge`.
 * Supplement, `S-sec:symbols`, `S-lem:top-taylor`, `S-lem:level-lift`(i).
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

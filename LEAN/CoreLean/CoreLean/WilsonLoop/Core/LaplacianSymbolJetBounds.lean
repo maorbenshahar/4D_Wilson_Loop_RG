@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.JetBoundsDeriv
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ContDiffOfReal
+module
+
+public import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.JetBoundsDeriv
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ContDiffOfReal
 
 /-!
 # Jet bounds of the symbol of the lattice Laplacian
@@ -19,6 +21,8 @@ symbol at `0` of `Dᵀ D` and of `h_⊥` on the outer region.
 
 * Supplement `S-prop:bare-polarisation` (Steps 2 and 3).
 -/
+
+@[expose] public section
 
 open Asymptotics Filter CoreLean.MomentumSymbols
 open scoped Topology

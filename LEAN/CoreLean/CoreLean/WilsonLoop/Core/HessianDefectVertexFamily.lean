@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.CurrentBracketVertices
-import CoreLean.WilsonLoop.Core.HessianCovariantDerivativeConstantField
-import CoreLean.WilsonLoop.Core.HessianDefectSymbols
-import CoreLean.WilsonLoop.Core.TorusSymbolUnique
+module
+
+public import CoreLean.WilsonLoop.Core.CurrentBracketVertices
+public import CoreLean.WilsonLoop.Core.HessianCovariantDerivativeConstantField
+public import CoreLean.WilsonLoop.Core.HessianDefectSymbols
+public import CoreLean.WilsonLoop.Core.TorusSymbolUnique
 
 /-!
 # The vertex families of `𝐇 D = ½ ⁅J, ·⁆ (D + 2ι)`
@@ -33,6 +35,8 @@ are trigonometric polynomials, and a symbol of a family continuous everywhere is
   `S-sec:symbols` ("Symbols").
 * Core `def:current`, `lem:current-expansion`(i).
 -/
+
+@[expose] public section
 
 open Filter Representation CoreLean.MomentumSymbols
 open scoped Topology Matrix.Norms.L2Operator

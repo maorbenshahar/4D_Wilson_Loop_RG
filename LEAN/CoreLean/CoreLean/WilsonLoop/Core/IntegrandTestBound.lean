@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.CarriedFactor
-import CoreLean.WilsonLoop.Core.StepTermBound
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Asymptotics.MulBounded
-import CoreLean.WilsonLoop.Lattice.ActionBound
+module
+
+public import CoreLean.WilsonLoop.Core.CarriedFactor
+public import CoreLean.WilsonLoop.Core.StepTermBound
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Asymptotics.MulBounded
+public import CoreLean.WilsonLoop.Lattice.ActionBound
 
 /-!
 # The integrand of a term is dominated by its tests — `Φ` along the construction
@@ -62,6 +64,8 @@ second factor, so that no cube is tested twice.
 * Core `lem:step-term`, `thm:step-density`, `def:step-weights`(i), `def:r-operation`,
   `lem:box-tests`, `prop:boundary-change`(i), `lem:change-terms`(i).
 -/
+
+@[expose] public section
 
 open Asymptotics Filter Finset MeasureTheory
 

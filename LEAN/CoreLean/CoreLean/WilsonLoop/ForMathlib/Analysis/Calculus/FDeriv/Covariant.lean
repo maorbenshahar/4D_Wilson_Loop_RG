@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ContinuousLinearEquiv
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.LinHom
 
-@[expose] public section
-
 /-!
 # The derivatives of a covariant family of operators
 
@@ -39,6 +37,8 @@ second order terms of a covariant family, as used for the one-loop integrands of
 * `Representation.IsCovariantNear.adjoint`: the transposes of a covariant family are covariant,
   for unitary representations.
 -/
+
+@[expose] public section
 
 open scoped Topology
 

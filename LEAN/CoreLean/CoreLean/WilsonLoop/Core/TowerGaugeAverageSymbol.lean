@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.FibreSymbolSeqComp
-import CoreLean.WilsonLoop.Core.LevelLinearSetting
-import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
-import CoreLean.WilsonLoop.Core.TowerFibres
+module
+
+public import CoreLean.WilsonLoop.Core.FibreSymbolSeqComp
+public import CoreLean.WilsonLoop.Core.LevelLinearSetting
+public import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
+public import CoreLean.WilsonLoop.Core.TowerFibres
 
 /-!
 # The coarse gauge average at `U = 1` is a decimated stencil, and its symbol
@@ -39,6 +41,8 @@ continuous periodic symbol (`exists_hasFibreSymbol_chainLevelGaugeAverage_one`),
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-eq:linear-setting`, `S-sec:symbols` ("Symbols").
 * Core `eq:block-average`, `prop:momentum-space`(i).
 -/
+
+@[expose] public section
 
 open Filter
 

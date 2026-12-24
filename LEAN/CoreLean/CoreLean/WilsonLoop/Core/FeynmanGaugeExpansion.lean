@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.FeynmanGaugeVectorBubble
+module
+
+public import CoreLean.WilsonLoop.Core.FeynmanGaugeVectorBubble
 
 /-!
 # The expansion of the polarisation of the Feynman gauge functional
@@ -52,6 +54,8 @@ part vanishes.  This file has the pieces.
   `S-eq:vertex-symbols`, `S-lem:naive-continuum`, `S-lem:infrared`, the remark after
   `S-lem:angular-coefficient`.
 -/
+
+@[expose] public section
 
 open Filter Asymptotics Matrix
 open scoped Topology Real Matrix.Norms.L2Operator ContDiff

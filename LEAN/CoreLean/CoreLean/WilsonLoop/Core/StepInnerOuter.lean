@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoundaryChangeRegion
 
-@[expose] public section
-
 /-!
 # The inner and outer bonds of a step
 
@@ -65,6 +63,8 @@ every other union, which is not a region of the cascade
   (`Core/Grid.lean`, `Core/Localisation.lean`, `Core/CubeProblem.lean`, `Core/StepRegions.lean`);
   they are here to spare the many dependents of those files a rebuild.
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.BackgroundField
-import CoreLean.WilsonLoop.Core.LayerBondBridge
-import CoreLean.WilsonLoop.Core.MinimalOrbitRegular
-import CoreLean.WilsonLoop.Core.RegularDataBridge
-import CoreLean.WilsonLoop.Core.TorusProblemBridge
+module
+
+public import CoreLean.WilsonLoop.Core.BackgroundField
+public import CoreLean.WilsonLoop.Core.LayerBondBridge
+public import CoreLean.WilsonLoop.Core.MinimalOrbitRegular
+public import CoreLean.WilsonLoop.Core.RegularDataBridge
+public import CoreLean.WilsonLoop.Core.TorusProblemBridge
 
 /-!
 # A minimal configuration of the torus is upstream's regular, minimal and critical base
@@ -30,6 +32,8 @@ of the background field (`Core/BackgroundBaseBridge.lean`).
 
 * Core `thm:minimiser`(i), (ii), `thm:background-field`, `def:regular-data`, `def:minimal`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

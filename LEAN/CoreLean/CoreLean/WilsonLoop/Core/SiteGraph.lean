@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.Filling
 public import CoreLean.WilsonLoop.Core.SiteSets
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
 
-@[expose] public section
-
 /-!
 # The neighbour graph of the sites; sets which a gap cannot split
 
@@ -48,6 +46,8 @@ point in common, so a preconnected set of sites is a connected union of closed c
 use the topology of the torus.  The name avoids a clash with `Cubes.Linked`, the chains of cubes
 sharing a wall.
 -/
+
+@[expose] public section
 
 open Finset
 

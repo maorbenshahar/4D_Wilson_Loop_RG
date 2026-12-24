@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.MinimalOrbitGauge
-import CoreLean.WilsonLoop.Core.MinimalOrbitRegular
-import CoreLean.WilsonLoop.Core.PairSpaceGauge
-import CoreLean.WilsonLoop.Core.SequenceSupport
-import CoreLean.WilsonLoop.Core.StraightPlaquettes
+module
+
+public import CoreLean.WilsonLoop.Core.MinimalOrbitGauge
+public import CoreLean.WilsonLoop.Core.MinimalOrbitRegular
+public import CoreLean.WilsonLoop.Core.PairSpaceGauge
+public import CoreLean.WilsonLoop.Core.SequenceSupport
+public import CoreLean.WilsonLoop.Core.StraightPlaquettes
 
 /-!
 # The minimiser with free data at a field with small plaquettes
@@ -52,6 +54,8 @@ the two properties of it which the proof of `prop:box-general`(i) reads from `th
 * Core `prop:box-general`(i) and its proof, `sec:free-data`, `thm:minimiser`(i),
   `lem:problem-covariance`, `def:minimal-sequence`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
-@[expose] public section
-
 /-!
 # The norm in the coordinates of an orthonormal basis
 
@@ -18,6 +16,8 @@ integrals in coordinates (`ProbabilityTheory.differentiableAt_complexGaussianInt
   b.toBasis.equivFun x = ‖x‖²`.
 * `EuclideanSpace.sum_pow_four_le`: `Σ_i x_i⁴ ≤ ‖x‖⁴` in `EuclideanSpace ℝ ι`.
 -/
+
+@[expose] public section
 
 namespace OrthonormalBasis
 

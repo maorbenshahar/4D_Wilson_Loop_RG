@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.LinearSize
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Round
 
-@[expose] public section
-
 /-!
 # The linear size under the contraction of `l` layers — `lem:contracted-geometry`(iii)
 
@@ -67,6 +65,8 @@ The statements hold for `l = 0` as well; the Core states them for `1 ≤ l`.
 
 * Core, `lem:contracted-geometry`(iii) and its proof; `lem:cube-count`.
 -/
+
+@[expose] public section
 
 open Set Real MeasureTheory
 

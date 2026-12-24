@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.AveragesRegularData
-import CoreLean.WilsonLoop.Core.CubeCollar
-import CoreLean.WilsonLoop.Core.FieldAverageLocality
-import CoreLean.WilsonLoop.Core.LocalisedSequence
-import CoreLean.WilsonLoop.Core.OldTestsCubes
+module
+
+public import CoreLean.WilsonLoop.Core.AveragesRegularData
+public import CoreLean.WilsonLoop.Core.CubeCollar
+public import CoreLean.WilsonLoop.Core.FieldAverageLocality
+public import CoreLean.WilsonLoop.Core.LocalisedSequence
+public import CoreLean.WilsonLoop.Core.OldTestsCubes
 
 /-!
 # `lem:old-tests`(i): the two configurations on a neighbourhood of a cube, and the top layer
@@ -49,6 +51,8 @@ be small; they are, since `U'` is regular.
 * Core, `lem:old-tests` and its proof of (i); `lem:two-minimisers`(i), `def:minimal-sequence` and
   the remark after it, `def:support`, `def:cube-minimiser`(ii).
 -/
+
+@[expose] public section
 
 open Filter (atBot atTop eventually_ge_atTop)
 

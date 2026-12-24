@@ -1,9 +1,11 @@
-import CoreLean.WilsonLoop.Core.HessianNearOne
-import CoreLean.WilsonLoop.Core.LevelGaugeAverage
-import CoreLean.WilsonLoop.Core.LevelOperatorsNearOne
-import CoreLean.WilsonLoop.Core.SequenceAverageGradientOne
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Invariants
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
+module
+
+public import CoreLean.WilsonLoop.Core.HessianNearOne
+public import CoreLean.WilsonLoop.Core.LevelGaugeAverage
+public import CoreLean.WilsonLoop.Core.LevelOperatorsNearOne
+public import CoreLean.WilsonLoop.Core.SequenceAverageGradientOne
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Invariants
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
 
 /-!
 # The constant fields and the operators of the levels at the trivial configuration
@@ -47,6 +49,8 @@ at `U = 1` do to them:
 * Supplement `S-sec:symbols` ("Cosets"), `S-eq:linear-setting`.
 * Core `eq:block-average`, `prop:relative-average`(v), `def:operators`.
 -/
+
+@[expose] public section
 
 open LinearMap
 open scoped RealInnerProductSpace

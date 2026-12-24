@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Order.Field
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Order.Field
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # Logarithms of negative powers at zero, and logarithms against powers at infinity
@@ -17,6 +19,8 @@ comparison of the logarithm in a base `b` with a positive power for large `x`.
 
 Mathlib candidate, for `Mathlib/Analysis/SpecialFunctions/Pow/Asymptotics.lean`.
 -/
+
+@[expose] public section
 
 open Filter Asymptotics
 open scoped Topology

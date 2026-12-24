@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.WalkFamilyIntegral
-import CoreLean.WalkProductII
+module
+
+public import CoreLean.WilsonLoop.Core.WalkFamilyIntegral
+public import CoreLean.WalkProductII
 
 /-!
 # Products and series of families of walk terms — `lem:walk-expansion-product`
@@ -50,6 +52,8 @@ all parameters, so that the terms stay continuous in the parameter.
 * Core, `def:walk-expansion`, `lem:walk-expansion-product`, the proofs of `lem:square-root-walks`
   and `lem:logarithm-walks`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

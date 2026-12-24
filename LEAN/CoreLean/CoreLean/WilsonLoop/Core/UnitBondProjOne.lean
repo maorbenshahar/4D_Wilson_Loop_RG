@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.LieCCompression
-import CoreLean.WilsonLoop.Core.UnitBondGamma
-import CoreLean.WilsonLoop.Core.UnitProjOne
+module
+
+public import CoreLean.WilsonLoop.Core.LieCCompression
+public import CoreLean.WilsonLoop.Core.UnitBondGamma
+public import CoreLean.WilsonLoop.Core.UnitProjOne
 
 /-!
 # The projection `C(1)` on all the bonds is one local formula
@@ -33,6 +35,8 @@ bond and on whether it is central.  It reads the box `[-L/2, 3L/2]⁴` only
 * Core (`BALABAN_CORE.tex`) `def:unit-average`(iii), `def:unit-walks`(iii); Supplement
   (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 noncomputable section
 

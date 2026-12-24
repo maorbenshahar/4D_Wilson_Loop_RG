@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.StepTermSum
 public import CoreLean.WilsonLoop.Core.TestFactorisation
 
-@[expose] public section
-
 /-!
 # The tests of `Ω^{∼2}_{n+1}` pass where the step's integrand does not vanish — `lem:old-tests`(i)
 
@@ -75,6 +73,8 @@ collects them.
   functions"), `lem:old-tests`(i), (iii), `def:step-regions`(i), (iii), (v), `eq:new-omega`,
   `eq:new-s`, `def:step-weights`, `def:history`(ii)(c).
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -4,8 +4,6 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.LinearAlgebra.Matrix.SesquilinearForm
 
-@[expose] public section
-
 /-!
 # The matrix of a complex-valued real bilinear form in a basis
 
@@ -35,6 +33,8 @@ The bridges to Mathlib's matrices of bilinear maps and of linear maps:
 * `Module.Basis.complexFormOfMatrixL_apply_apply_eq_toLinearMap₂`: the form of a matrix is
   `Matrix.toLinearMap₂ b b M`.
 -/
+
+@[expose] public section
 
 open Complex
 

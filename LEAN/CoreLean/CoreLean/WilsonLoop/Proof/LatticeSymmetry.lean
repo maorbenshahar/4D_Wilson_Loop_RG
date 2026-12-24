@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Lattice.GFieldCast
 public import CoreLean.WilsonLoop.Proof.Observable
 public import Mathlib.Algebra.Group.Action.Pointwise.Finset
 
-@[expose] public section
-
 /-!
 # The symmetries of the lattice
 
@@ -51,6 +49,8 @@ the paths, and on the gauge fields by `(hU)(b) = U(hb)` ([WL], before
 * `CoreLean.WilsonLoop.LatticeSymm.scale_mul`, `scale_site_scaleSite`: `scale` is a homomorphism
   compatible with the inclusion `scaleSite` of the lattices; `LatticeSymm.cast_pullback`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

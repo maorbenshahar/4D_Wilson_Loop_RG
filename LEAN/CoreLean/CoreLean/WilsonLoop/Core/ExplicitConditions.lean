@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.LayerPairSpace
-import CoreLean.WilsonLoop.Core.PairSpaceGauge
+module
+
+public import CoreLean.WilsonLoop.Core.LayerPairSpace
+public import CoreLean.WilsonLoop.Core.PairSpaceGauge
 
 /-!
 # The explicit conditions of the pairs of the constructions
@@ -70,6 +72,8 @@ transformations with values in `G` applied to the pair, its gauge field and the 
 * Core `def:evaluation-pairs`, `eq:layer-factor-plus`, `def:pair-space-layers`,
   `eq:layer-factor`, `def:local-divergence-form`, `lem:covariance`.
 -/
+
+@[expose] public section
 
 open Finset Matrix
 

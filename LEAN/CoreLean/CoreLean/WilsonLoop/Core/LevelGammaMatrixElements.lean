@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.LandauLinePairDomain
-import CoreLean.WilsonLoop.Core.LevelBlockOperators
-import CoreLean.WilsonLoop.Core.UnitFormAnalytic
-import CoreLean.WilsonLoop.Core.UnitLatticePairBound
+module
+
+public import CoreLean.WilsonLoop.Core.LandauLinePairDomain
+public import CoreLean.WilsonLoop.Core.LevelBlockOperators
+public import CoreLean.WilsonLoop.Core.UnitFormAnalytic
+public import CoreLean.WilsonLoop.Core.UnitLatticePairBound
 
 /-!
 # The matrix elements of `Γ` of the levels as real parts of upstream's matrix `GamV`
@@ -57,6 +59,8 @@ levels of the tori of the chain, the three facts the method needs about the form
 * Core `thm:unit-lattice`(ii), (iii), `def:unit-form`(iii), `def:unit-walks`(iii),
   `def:regular-pairs`.
 -/
+
+@[expose] public section
 
 open Filter Metric
 open scoped Topology RealInnerProductSpace Matrix.Norms.L2Operator

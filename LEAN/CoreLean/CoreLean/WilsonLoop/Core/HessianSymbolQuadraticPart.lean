@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.HessianDefectSymbols
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.WeakSecond
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import CoreLean.WilsonLoop.Core.HessianDefectSymbols
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.WeakSecond
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # The part of second order of the symbol of the Hessian at `0`
@@ -27,6 +29,8 @@ quadratic form `k(ξ) = ½ D² 𝐇₀(0)(ξ, ξ)`.
 
 * Supplement `S-prop:bare-polarisation`, Steps 2 and 3.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

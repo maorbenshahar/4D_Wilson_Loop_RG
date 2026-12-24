@@ -1,10 +1,12 @@
-import CoreLean.WilsonLoop.Core.BareCosetConfigSymmetry
-import CoreLean.WilsonLoop.Core.BareFibreIntegrand
-import CoreLean.WilsonLoop.Core.FormPullbackL2
-import CoreLean.WilsonLoop.Core.HessianLatticeSymmStabilizer
-import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
-import CoreLean.WilsonLoop.Core.PlaneWaveSymbolSymmetry
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockAddEquiv
+module
+
+public import CoreLean.WilsonLoop.Core.BareCosetConfigSymmetry
+public import CoreLean.WilsonLoop.Core.BareFibreIntegrand
+public import CoreLean.WilsonLoop.Core.FormPullbackL2
+public import CoreLean.WilsonLoop.Core.HessianLatticeSymmStabilizer
+public import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
+public import CoreLean.WilsonLoop.Core.PlaneWaveSymbolSymmetry
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockAddEquiv
 
 /-!
 # The coset sums of `log det` under the symmetries of the lattice
@@ -43,6 +45,8 @@ ghost operators of the cosets this is `cosetFeynmanGaugeOperator_fieldEquiv` and
 * Supplement (`BALABAN_SUPPLEMENT.tex`), `S-sec:symbols` ("Cosets"), the remark after
   `S-lem:angular-coefficient`; Core `def:grid-maps`(iii), `prop:polarisation`(ii).
 -/
+
+@[expose] public section
 
 open Representation
 

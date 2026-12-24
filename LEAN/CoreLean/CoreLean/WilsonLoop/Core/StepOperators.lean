@@ -5,8 +5,6 @@ public import CoreLean.SequenceSymmetry
 public import CoreLean.WilsonLoop.Core.HessianDifferenceForm
 public import CoreLean.WilsonLoop.Core.CompressedDrazin
 
-@[expose] public section
-
 /-!
 # The operators of a step with an independent current
 
@@ -139,6 +137,8 @@ pair `(U, j)` (`Data.deltaPiAt_eq_DeltaPi`), and upstream's forms `betaPi`, `bet
   `S-eq:gauge-invariant-hessian`, `S-eq:hessian-defect`, `S-eq:hessian-difference`.
 * Core `def:landau-operators`, `def:operators`(iv), `thm:landau-operators`(iv).
 -/
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 

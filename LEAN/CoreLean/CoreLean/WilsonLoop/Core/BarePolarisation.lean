@@ -8,8 +8,6 @@ public import CoreLean.WilsonLoop.Core.WindowIdentity
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Curl
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.Annihilates
 
-@[expose] public section
-
 /-!
 # The bare polarisation
 
@@ -82,6 +80,8 @@ sides of which `ξ` is a momentum (`torusSides`, `S-lem:infinite-volume`).
   `S-prop:bare-from-top`, `S-sec:symbols`, `S-lem:infinite-volume`,
   `S-def:level-functionals`.
 -/
+
+@[expose] public section
 
 open Filter Finset Matrix CoreLean.MomentumSymbols CoreLean.MomentumMinimal
 open scoped Topology Matrix.Norms.L2Operator

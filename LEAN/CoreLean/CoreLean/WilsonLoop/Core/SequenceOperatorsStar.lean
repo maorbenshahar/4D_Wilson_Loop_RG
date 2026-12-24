@@ -1,10 +1,12 @@
-import CoreLean.SequenceSymmetry
-import CoreLean.RelativeAverageRef
-import CoreLean.WilsonLoop.Core.CompressedInverseCoercive
-import CoreLean.WilsonLoop.Core.DifferencesOneMap
-import CoreLean.WilsonLoop.Core.LevelOperatorsNearOne
-import CoreLean.WilsonLoop.Core.WeightedPairingStar
-import CoreLean.WilsonLoop.Proof.BlockAverage
+module
+
+public import CoreLean.SequenceSymmetry
+public import CoreLean.RelativeAverageRef
+public import CoreLean.WilsonLoop.Core.CompressedInverseCoercive
+public import CoreLean.WilsonLoop.Core.DifferencesOneMap
+public import CoreLean.WilsonLoop.Core.LevelOperatorsNearOne
+public import CoreLean.WilsonLoop.Core.WeightedPairingStar
+public import CoreLean.WilsonLoop.Proof.BlockAverage
 
 /-!
 # The operators of a sequence at the trivial configuration
@@ -40,6 +42,8 @@ nonempty (`SeqDom.detSet_nonempty`).
 
 * Core `def:operators`, `thm:landau-operators`(i); Supplement `S-sec:symbols` ("Cosets").
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 

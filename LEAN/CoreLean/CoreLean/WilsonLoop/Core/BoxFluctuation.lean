@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.Core.StageTests
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.BorelGraph
 public import CoreLean.WilsonLoop.Lattice.ShellTree
 
-@[expose] public section
-
 /-!
 # The fluctuation field of the box
 
@@ -121,6 +119,8 @@ off `Λ_X`, the class of `u₀`.
 * Core, `def:box-fluctuation`(i)–(iv) and the remark after it, `def:box-background`,
   `prop:box-background`(iv), `def:reduced-regions`, `def:successive-sequences`, `def:logarithm`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset
 

@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.BlochVertexFamily
-import CoreLean.WilsonLoop.Core.BlochVertexSymbolsOn
-import CoreLean.WilsonLoop.Core.ComplexDerivLinear
-import CoreLean.WilsonLoop.Core.VertexFamilySMul
+module
+
+public import CoreLean.WilsonLoop.Core.BlochVertexFamily
+public import CoreLean.WilsonLoop.Core.BlochVertexSymbolsOn
+public import CoreLean.WilsonLoop.Core.ComplexDerivLinear
+public import CoreLean.WilsonLoop.Core.VertexFamilySMul
 
 /-!
 # Real linear combinations of Bloch vertex families
@@ -35,6 +37,8 @@ these are the rules of the Bloch vertex families for real linear combinations.
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`.
 -/
 
+@[expose] public section
+
 open Filter Representation AddAction
 
 noncomputable section
@@ -53,7 +57,7 @@ variable {Dz Z' D V' D' W' : Type*} [AddCommGroup Z'] [Module ℂ Z'] [AddCommGr
 section Module
 
 /-- The five symbols as a tuple, the injection along which the group structure is transported. -/
-private def toProd (s : BlochVertexSymbols Dz Z' D V' D' W') :
+def toProd (s : BlochVertexSymbols Dz Z' D V' D' W') :
     (EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')) ×
       (EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
         (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')) ×
@@ -64,7 +68,8 @@ private def toProd (s : BlochVertexSymbols Dz Z' D V' D' W') :
         (Dz → Z') →ₗ[ℂ] (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')) :=
   (s.f₀, s.g₁, s.g₁', s.g₁₀, s.g₂)
 
-private theorem toProd_injective :
+/-- `toProd` is injective. -/
+theorem toProd_injective :
     Function.Injective (toProd : BlochVertexSymbols Dz Z' D V' D' W' → _) := by
   rintro ⟨⟩ ⟨⟩ h
   simp_all [toProd]

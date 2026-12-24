@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamilies
 
-@[expose] public section
-
 /-!
 # Connected sets in a union of separated sets
 
@@ -31,6 +29,8 @@ A Mathlib candidate, for `Mathlib/Combinatorics/SimpleGraph/Connectivity/`.
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:fluctuation-identity`(iii) and its proof
   (the linked classes), `def:localisation`(iii) (the components of a union of cubes).
 -/
+
+@[expose] public section
 
 open Finset
 

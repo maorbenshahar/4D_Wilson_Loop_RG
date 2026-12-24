@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.LevelCovarianceVertexFamilies
+module
+
+public import CoreLean.WilsonLoop.Core.LevelCovarianceVertexFamilies
 
 /-!
 # The families of the split of the top level are vertex families
@@ -42,6 +44,8 @@ The symbols at `0` are those of the operators at `U = 1`: `1` for `A₂(1)`, who
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-prop:top-level` (a)–(d), `S-eq:top-split`,
   `S-eq:top-vertices`, `S-lem:top-taylor`, `S-sec:symbols` ("Cosets", "Symbols").
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Topology

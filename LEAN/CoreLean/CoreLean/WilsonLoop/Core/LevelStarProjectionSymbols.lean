@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.FibreSymbolSubtype
-import CoreLean.WilsonLoop.Core.LevelFormOperatorsAnalytic
-import CoreLean.WilsonLoop.Core.LevelStarProjectionStencil
-import CoreLean.WilsonLoop.Core.StencilBlochVertices
+module
+
+public import CoreLean.WilsonLoop.Core.FibreSymbolSubtype
+public import CoreLean.WilsonLoop.Core.LevelFormOperatorsAnalytic
+public import CoreLean.WilsonLoop.Core.LevelStarProjectionStencil
+public import CoreLean.WilsonLoop.Core.StencilBlochVertices
 
 /-!
 # The symbols of the bare star projection
@@ -24,6 +26,8 @@ gives symbols along the whole chain.
 Core `def:unit-average`(iii), `lem:unit-average-bond`, `thm:unit-lattice`(iii) and
 Supplement `S-sec:symbols`, `S-eq:vertex-symbols`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Matrix.Norms.L2Operator LinearMap.ModuleTopology

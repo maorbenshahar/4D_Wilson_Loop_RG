@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorChannelBounds
 public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeVertices
 public import CoreLean.WilsonLoop.Core.TorusSymbolUnique
 
-@[expose] public section
-
 /-!
 # The integrand of the bare functional through the Feynman gauge determinant
 
@@ -88,6 +86,8 @@ From them, `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand
 * Supplement `S-prop:bare-polarisation` (Steps 1–3), `S-eq:one-determinant`,
   `S-eq:feynman-functional`, `S-sec:symbols` ("Cosets", "Symbols"), `S-lem:infinite-volume`.
 -/
+
+@[expose] public section
 
 open Filter Finset Function Representation CoreLean.MomentumSymbols
 open scoped Topology Real Matrix.Norms.L2Operator LinearMap.ModuleTopology

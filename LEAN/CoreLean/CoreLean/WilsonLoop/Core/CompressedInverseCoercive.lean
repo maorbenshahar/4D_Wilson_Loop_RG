@@ -1,6 +1,8 @@
-import CoreLean.CompressedInverse
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import Mathlib.LinearAlgebra.BilinearForm.Basic
+module
+
+public import CoreLean.CompressedInverse
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.LinearAlgebra.BilinearForm.Basic
 
 /-!
 # Invertibility of compressed kernels from a definiteness on the range of the projection
@@ -32,6 +34,8 @@ the positivity of `T` for the Hilbert structure `(x, y) ↦ ⟨x̄, y⟩`.
 
 * Core `def:operators`, `thm:landau-operators`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

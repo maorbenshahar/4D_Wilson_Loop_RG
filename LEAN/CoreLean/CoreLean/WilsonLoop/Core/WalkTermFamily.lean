@@ -3,8 +3,6 @@ module
 public import CoreLean.WalkFamilySum
 public import CoreLean.WalkLemmaStatements
 
-@[expose] public section
-
 /-!
 # Families of walk terms as data — `def:walk-expansion`, `lem:real-walk-families`,
 `lem:second-entry`
@@ -71,6 +69,8 @@ version of a family are definitions here, with the properties the Core proves of
 * Core, `def:parameter-operators`, `def:walk-expansion`, `lem:walk-expansion-parameters`,
   `lem:real-walk-families`, `lem:walk-locality`, `lem:second-entry`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

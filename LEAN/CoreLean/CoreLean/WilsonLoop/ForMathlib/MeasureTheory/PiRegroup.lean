@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
 
 /-!
 # Regrouping a finite product of measures along a map of the index sets
@@ -40,6 +42,8 @@ would only add trivial factors, and in the application the product is over the m
 `Finset` of a larger type.  With `p := fun _ ↦ True` nothing is lost, and a map into `Subtype p`
 would give the fibres `{i // f i = k}` as equations in the subtype, which are less convenient.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

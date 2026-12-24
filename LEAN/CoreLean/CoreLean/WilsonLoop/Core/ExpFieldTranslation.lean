@@ -1,6 +1,8 @@
-import CoreLean.AverageLocality
-import CoreLean.WilsonLoop.Core.FieldAverageLinear
-import CoreLean.WilsonLoop.Core.PolarisationSymmetry
+module
+
+public import CoreLean.AverageLocality
+public import CoreLean.WilsonLoop.Core.FieldAverageLinear
+public import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 
 /-!
 # The exponential chart at `1` and the translations
@@ -19,6 +21,8 @@ logarithm commute with these actions: `e^{i θ_t A} = θ_t e^{iA}`.
 * `expField_fieldEquiv_translation`: `e^{i θ_t A} = θ_t e^{iA}`.
 * `logField_pullback_translation_inv`: `(1/i) log θ_t V = θ_t (1/i) log V`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.StepFunctional
+module
+
+public import CoreLean.WilsonLoop.Core.StepFunctional
 
 /-!
 # The moments of the first family of a step — `eq:polarisation-coefficient`
@@ -51,6 +53,8 @@ are in `Core/StepBeta.lean`.
   `prop:construction-admissible`.
 * Core `thm:small-field-step`, `def:polarisation`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.BareVertexFamily
-import CoreLean.WilsonLoop.Core.BondStencilVertices
-import CoreLean.WilsonLoop.Core.LaplacianFibreSymbol
-import CoreLean.WilsonLoop.GaugeGroup.AdExp
+module
+
+public import CoreLean.WilsonLoop.Core.BareVertexFamily
+public import CoreLean.WilsonLoop.Core.BondStencilVertices
+public import CoreLean.WilsonLoop.Core.LaplacianFibreSymbol
+public import CoreLean.WilsonLoop.GaugeGroup.AdExp
 
 /-!
 # The covariant derivative along `b ↦ e^{ib}` on the bare torus
@@ -75,6 +77,8 @@ the phases `e^{±ip_μ/2}`, `e^{±ip'_μ/2}`.
 * Supplement `S-eq:vertex-symbols`, `S-lem:naive-continuum` and its proof ("Trigonometric
   polynomials"), `S-sec:symbols`; Core `def:differences`, `def:group`(i).
 -/
+
+@[expose] public section
 
 open Filter Function Representation CoreLean.MomentumSymbols
 open scoped Topology Real
@@ -396,7 +400,8 @@ theorem bondStencilVertexSymbol_covariantDerivativeCoeff (p' p : EuclideanSpace 
   simp only [covariantDerivativeCoeff, complexVertex_const, LinearMap.zero_apply, smul_zero,
     zero_add]
   rw [Finset.sum_eq_single μ (fun ρ _ h ↦ by simp [h]) (by simp), ite_eq_left rfl,
-    complexVertex_apply_eval _ _ ((LieSpace.contDiffAt_adExp 0).differentiableAt one_ne_zero),
+    complexVertex_apply_eval _ _
+      ((LieSpace.contDiffAt_adExp (n := 1) (0 : LieSpace hG)).differentiableAt one_ne_zero),
     extendHom_fderiv_adExp_zero]
   by_cases h : μ = ν
   · subst h
@@ -517,8 +522,8 @@ theorem bondStencilVertexSymbol_adjointCovariantDerivativeCoeff (p' p : Euclidea
         wt (u (μ, ())) = wt ρ • -extendAd hG X (u (ρ, ())) := by
     rw [Finset.sum_eq_single ρ (fun μ _ h ↦ by simp [Ne.symm h]) (by simp), ite_eq_left rfl,
       complexVertex_apply_eval (F := fun β ↦ LieSpace.adExp hG (-β)) _ _
-        (((LieSpace.contDiffAt_adExp _).comp _ contDiff_neg.contDiffAt).differentiableAt
-          one_ne_zero),
+        (((LieSpace.contDiffAt_adExp (hG := hG) (n := 1) _).comp _
+          contDiff_neg.contDiffAt).differentiableAt one_ne_zero),
       extendHom_fderiv_adExp_neg_zero]
     rfl
   simp only [h]

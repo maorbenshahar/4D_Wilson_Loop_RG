@@ -1,8 +1,11 @@
-import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
-import CoreLean.WilsonLoop.Core.OneLoopSymbol
-import CoreLean.WilsonLoop.Core.StencilSymbol
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiMap
+module
+
+public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+public import CoreLean.WilsonLoop.Core.OneLoopSymbol
+public import CoreLean.WilsonLoop.Core.StencilSymbol
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiMap
+public import Mathlib.Analysis.Calculus.ContDiff.WithLp
 
 /-!
 # The vertices of bond-local stencils
@@ -77,6 +80,8 @@ trigonometric polynomials in `(p', p)` with no singular points, the same on ever
 * Supplement `S-eq:vertex-symbols`, `S-lem:naive-continuum` and its proof ("Trigonometric
   polynomials"), `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open AddAction Filter Function Representation
 open scoped Topology Real ENNReal

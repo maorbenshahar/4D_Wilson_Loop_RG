@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BlochVertexCalculus
-import CoreLean.WilsonLoop.Core.TaylorFibreSymbol
-import CoreLean.WilsonLoop.Core.VertexSymbolOnAdjoint
+module
+
+public import CoreLean.WilsonLoop.Core.BlochVertexCalculus
+public import CoreLean.WilsonLoop.Core.TaylorFibreSymbol
+public import CoreLean.WilsonLoop.Core.VertexSymbolOnAdjoint
 
 /-!
 # The vertices at the Bloch waves of the transposes of families
@@ -43,6 +45,8 @@ vertices (`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong`).
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`.
 -/
+
+@[expose] public section
 
 open Filter Function Representation AddAction
 

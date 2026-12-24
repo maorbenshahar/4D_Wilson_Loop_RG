@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
 
 /-!
 # The derivatives of the inverses of a family of continuous linear maps
@@ -32,6 +34,8 @@ The inverses of a covariant family are covariant (`Representation.IsCovariantNea
 * Supplement `S-prop:bare-polarisation`, Step 2: the vertices of the inverses
   `S_D = (Dᵀ D)⁻²`, `h_⊥⁻¹` of the factor of the Feynman gauge determinant.
 -/
+
+@[expose] public section
 
 open Filter ContinuousLinearMap
 open scoped Topology

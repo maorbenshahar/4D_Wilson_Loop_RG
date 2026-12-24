@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.AverageLatticeSymm
 public import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
 public import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
 
-@[expose] public section
-
 /-!
 # The minimiser of the torus sequence under the symmetries of the lattice
 
@@ -54,6 +52,8 @@ lattice as `ĝ = (S.cells p).liftSymm g`, and data `V'` with `V'_p = gV_p`:
   `lem:average`(iv), `lem:problem-covariance`, `def:regular-fields`, `def:regular-data`,
   `def:grid-maps`(iii); [WL] `lem:lattice-invariance`.
 -/
+
+@[expose] public section
 
 open Finset hiding restrict
 

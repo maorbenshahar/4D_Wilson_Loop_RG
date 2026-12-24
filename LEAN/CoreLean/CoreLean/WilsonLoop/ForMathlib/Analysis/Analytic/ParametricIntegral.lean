@@ -1,6 +1,8 @@
-import Mathlib.Analysis.Analytic.ChangeOrigin
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+module
+
+public import Mathlib.Analysis.Analytic.ChangeOrigin
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Real analyticity of parametric integrals
@@ -38,6 +40,8 @@ The proof has two steps.
 * `analyticAt_integral_smul_of_isCompact`: **a jointly analytic function integrated against a weight
   supported in a compact set is analytic in the parameter.**
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Metric Set Function
 open scoped NNReal ENNReal Topology

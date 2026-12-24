@@ -1,10 +1,12 @@
-import CoreLean.AxialStraight
-import CoreLean.WilsonLoop.Core.ActivitySumGeometry
-import CoreLean.WilsonLoop.Core.AxialSmallnessBetween
-import CoreLean.WilsonLoop.Core.BondDeviationNorm
-import CoreLean.WilsonLoop.Core.GridParentCentre
-import CoreLean.WilsonLoop.Core.MeanTransport
-import CoreLean.WilsonLoop.Core.StraightPlaquettes
+module
+
+public import CoreLean.AxialStraight
+public import CoreLean.WilsonLoop.Core.ActivitySumGeometry
+public import CoreLean.WilsonLoop.Core.AxialSmallnessBetween
+public import CoreLean.WilsonLoop.Core.BondDeviationNorm
+public import CoreLean.WilsonLoop.Core.GridParentCentre
+public import CoreLean.WilsonLoop.Core.MeanTransport
+public import CoreLean.WilsonLoop.Core.StraightPlaquettes
 
 /-!
 # The averages inside two blocks of a field in the axial gauge — `cor:axial-straight`
@@ -101,6 +103,8 @@ has `‖M^i(U)(b) - 1‖ ≤ C_ax α₀`, and a bond from `B¹(ỹ)` to `B¹(ỹ
 * Core `cor:axial-straight`, `lem:axial-smallness`, `prop:regular-averages`(ii),
   `lem:chain-transport`(iii), `def:axial-gauge`, `def:transports`, `lem:norms`(ii).
 -/
+
+@[expose] public section
 
 open Finset
 

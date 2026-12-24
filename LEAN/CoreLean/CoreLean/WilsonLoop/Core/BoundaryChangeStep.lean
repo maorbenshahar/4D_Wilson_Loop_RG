@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.LocalDeviationTest
 public import CoreLean.WilsonLoop.Core.OldTests
 public import CoreLean.WilsonLoop.Core.StepUnitData
 
-@[expose] public section
-
 /-!
 # The data of a step of the change of variables near the boundary — `prop:boundary-change`
 
@@ -71,6 +69,8 @@ statement of the proposition are in `Core/BoundaryChangeProp.lean`.
 * Core, `prop:boundary-change`, `eq:boundary-change-identity`, `def:boundary-field`,
   `def:step-setting`, `lem:old-tests`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

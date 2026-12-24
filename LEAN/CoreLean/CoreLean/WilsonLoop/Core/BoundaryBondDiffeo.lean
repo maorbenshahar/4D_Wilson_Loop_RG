@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BoundaryBondDerivative
-import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.DiffeomorphOn
+module
+
+public import CoreLean.WilsonLoop.Core.BoundaryBondDerivative
+public import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.DiffeomorphOn
 
 /-!
 # The map of a bond is a diffeomorphism — `prop:boundary-change`(ii)
@@ -49,6 +51,8 @@ The product over the bonds is `exists_isDiffeomorphOn_boundaryChange`
 
 * Core, `prop:boundary-change`(ii) and its proof, `def:boundary-field`(iv), `lem:product`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

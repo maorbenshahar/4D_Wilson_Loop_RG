@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
-import CoreLean.WilsonLoop.Core.TorusSymbolInverse
-import CoreLean.WilsonLoop.Core.VertexCalculus
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationBlockFormInverse
+module
+
+public import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
+public import CoreLean.WilsonLoop.Core.TorusSymbolInverse
+public import CoreLean.WilsonLoop.Core.VertexCalculus
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationBlockFormInverse
 
 /-!
 # The fibre symbols of the covariance of an average and of its inverse
@@ -26,6 +28,8 @@ The covariance needs `Δ_m` invertible: at a non-invertible `Δ_m` the inverse `
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:two-brackets`.
 * Core (`BALABAN_CORE.tex`) `eq:unit-form`.
 -/
+
+@[expose] public section
 
 open Filter Representation AddAction
 

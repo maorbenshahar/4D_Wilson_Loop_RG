@@ -1,9 +1,11 @@
-import CoreLean.OldTestsArith
-import CoreLean.WilsonLoop.Core.AxialStraightAverages
-import CoreLean.WilsonLoop.Core.MinimiserSetting
-import CoreLean.WilsonLoop.Core.OldTestsNewData
-import CoreLean.WilsonLoop.Core.OldTestsReference
-import CoreLean.WilsonLoop.Core.StepCascade
+module
+
+public import CoreLean.OldTestsArith
+public import CoreLean.WilsonLoop.Core.AxialStraightAverages
+public import CoreLean.WilsonLoop.Core.MinimiserSetting
+public import CoreLean.WilsonLoop.Core.OldTestsNewData
+public import CoreLean.WilsonLoop.Core.OldTestsReference
+public import CoreLean.WilsonLoop.Core.StepCascade
 
 /-!
 # What the tests of a step give at a tested cube
@@ -54,6 +56,8 @@ They are the fields of one structure, `HistoryTests.TestedCube`.
 * Core, `lem:old-tests` and its proof of (i); `prop:regular-averages`(ii), `def:axial-gauge`,
   `def:cube-minimiser`(ii), `def:step-regions`(i), (iii).
 -/
+
+@[expose] public section
 
 open Filter (atBot atTop eventually_ge_atTop)
 

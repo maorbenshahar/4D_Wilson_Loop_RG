@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.StepTermIntegrable
 
-@[expose] public section
-
 /-!
 # `eq:step-term`: the step of a term is the sum of the new terms — `lem:step-term`
 
@@ -53,6 +51,8 @@ integrals.
 * Core, `lem:step-term` and its proof ("The change of variables", "The Gaussian weight"),
   `eq:step-term`, `def:step-operation`, `prop:boundary-change`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

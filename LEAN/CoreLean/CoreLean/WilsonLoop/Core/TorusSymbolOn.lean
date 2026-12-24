@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.TorusStep
+module
+
+public import CoreLean.WilsonLoop.Core.TorusStep
 
 /-!
 # Symbols on the momenta, with a regular set and a set of pairs of labels
@@ -40,6 +42,8 @@ two readings are abbreviations of `IsTorusSymbolOn` (`Core/TorusSymbol.lean`,
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-lem:infinite-volume`.
 -/
+
+@[expose] public section
 
 open Filter Function
 open scoped Real

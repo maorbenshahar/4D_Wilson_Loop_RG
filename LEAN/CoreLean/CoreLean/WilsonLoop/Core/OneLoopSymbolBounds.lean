@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.OneLoopSymbol
-import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.HilbertSchmidt
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.FiniteDimension
+module
+
+public import CoreLean.WilsonLoop.Core.OneLoopSymbol
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.HilbertSchmidt
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.FiniteDimension
 
 /-!
 # Bounds of the one-loop integrand from bounds of the propagator and the vertices
@@ -27,6 +29,8 @@ bound of the bare polarisation. All norms on the matrices of a fixed size are eq
 both estimates follow from the same bound on the entries. Only the finitely many basis
 amplitudes in the trace formula need to be controlled simultaneously.
 -/
+
+@[expose] public section
 
 open Asymptotics Filter Module
 open scoped Matrix.Norms.L2Operator

@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
-import CoreLean.WilsonLoop.Core.ZeroCouplingStep
+module
+
+public import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
+public import CoreLean.WilsonLoop.Core.ZeroCouplingStep
 
 /-!
 # The data and the regularity of the moved minimisers of the levels
@@ -24,6 +26,8 @@ it lies in `𝔘(α)` for every `α > 0`, for `B` near `0`.
 
 * Core `def:minimal`, `def:polarisation`, `def:step-setting`, `thm:minimiser`(i).
 -/
+
+@[expose] public section
 
 open Filter Finset
 open scoped Topology

@@ -2,8 +2,6 @@ module
 
 public import Mathlib.MeasureTheory.Measure.WithDensity
 
-@[expose] public section
-
 /-!
 # The image of a measure with a density which factors through the map
 
@@ -15,6 +13,8 @@ measure `μ` with the density `f ∘ g` is the image of `μ` with the density `f
 * `MeasureTheory.Measure.map_withDensity_comp`: `(μ.withDensity (f ∘ g)).map g =
   (μ.map g).withDensity f`.
 -/
+
+@[expose] public section
 
 open scoped ENNReal
 

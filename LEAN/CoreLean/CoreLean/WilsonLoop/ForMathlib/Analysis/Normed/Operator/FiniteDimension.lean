@@ -1,7 +1,9 @@
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.Normed.Operator.Asymptotics
-import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
-import Mathlib.LinearAlgebra.Trace
+module
+
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.Normed.Operator.Asymptotics
+public import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
+public import Mathlib.LinearAlgebra.Trace
 
 /-!
 # Linear maps between finite-dimensional normed spaces, asymptotically
@@ -32,6 +34,8 @@ Mathlib candidates, for `Mathlib/Topology/Algebra/Module/FiniteDimension.lean`,
 `Mathlib/Analysis/Asymptotics/Lemmas.lean`.
 -/
 
+@[expose] public section
+
 open Asymptotics Filter Set
 
 /-- **A continuous function is bounded on a set mapped into a compact set**: if `g` maps `s` into
@@ -40,7 +44,7 @@ theorem Continuous.isBigO_one_of_mapsTo {α X F : Type*} [TopologicalSpace X]
     [SeminormedAddCommGroup F] {f : X → F} (hf : Continuous f) {g : α → X} {s : Set α}
     {K : Set X} (hK : IsCompact K) (hg : MapsTo g s K) :
     (fun y ↦ f (g y)) =O[𝓟 s] fun _ ↦ (1 : ℝ) :=
-  (hf.continuousOn.isBigO_principal hK one_ne_zero).comp_tendsto
+  (hf.continuousOn.isBigO_principal hK (by norm_num)).comp_tendsto
     (tendsto_principal_principal.2 hg)
 
 /-- **A continuous function of a bounded function is bounded**: on a proper space, if `g = O(1)`
@@ -50,7 +54,7 @@ theorem Continuous.isBigO_one_comp {α X F : Type*} [SeminormedAddCommGroup X] [
     (hg : g =O[l] fun _ ↦ (1 : ℝ)) : (fun y ↦ f (g y)) =O[l] fun _ ↦ (1 : ℝ) := by
   obtain ⟨c, hc⟩ := hg.bound
   refine (hf.continuousOn.isBigO_principal (isCompact_closedBall (0 : X) c)
-    one_ne_zero).comp_tendsto (tendsto_principal.2 (hc.mono fun y hy ↦ ?_))
+    (by norm_num)).comp_tendsto (tendsto_principal.2 (hc.mono fun y hy ↦ ?_))
   simpa using hy
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E F G : Type*}

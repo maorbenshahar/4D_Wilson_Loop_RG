@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeBounds
-import CoreLean.WilsonLoop.Core.LatticeBubble
+module
+
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeBounds
+public import CoreLean.WilsonLoop.Core.LatticeBubble
 
 /-!
 # The one-loop integrand with a scalar propagator: a tadpole and a lattice bubble
@@ -57,6 +59,8 @@ bubble (`S-eq:bubble-integral`) of the fibre traces
 * Supplement `S-lem:angular-coefficient` (step "Expansion"), `S-eq:bubble`,
   `S-eq:bubble-integral`, `S-lem:infrared`, `S-lem:infinite-volume`.
 -/
+
+@[expose] public section
 
 open Filter Finset Function MeasureTheory Module CoreLean.MomentumSymbols
 open scoped Real Topology LinearMap.ModuleTopology

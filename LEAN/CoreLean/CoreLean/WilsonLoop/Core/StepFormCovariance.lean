@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.StepOperatorsTransport
 public import CoreLean.WilsonLoop.Core.UnitFormCovariance
 
-@[expose] public section
-
 /-!
 # Gauge covariance of the form of a step with an independent current
 
@@ -27,6 +25,8 @@ at the pair and `j` (`Core/StepOperatorsTransport.lean`, along the transport
 * Supplement `S-prop:current-terms`(b), `S-eq:step-form`, `S-eq:g-one-inverse`.
 * Core `thm:unit-lattice`(iv) and its proof, `thm:propagators`(iii).
 -/
+
+@[expose] public section
 
 noncomputable section
 

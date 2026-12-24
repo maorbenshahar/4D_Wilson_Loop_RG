@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormCoercive
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochAdjoint
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormCoercive
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochAdjoint
 
 /-!
 # The Bloch fibres of coercive operators are coercive
@@ -33,6 +35,8 @@ from the coercivity of a form on the torus to that of its symbol.
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-lem:coercive-step`.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace ComplexConjugate RealInnerProductSpace
 

@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.CoordinateSetting
-import CoreLean.WilsonLoop.Core.StepBackground
+module
+
+public import CoreLean.WilsonLoop.Core.CoordinateSetting
+public import CoreLean.WilsonLoop.Core.StepBackground
 
 /-!
 # The reference field of the coordinates from a minimiser
@@ -38,6 +40,8 @@ family (`MinimiserConstants.exists_isReferenceFamily_evaluationReference`,
 
 * Core, `thm:fluctuation-coordinates`, `lem:stage-coordinates`(i), `eq:evaluation-field`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

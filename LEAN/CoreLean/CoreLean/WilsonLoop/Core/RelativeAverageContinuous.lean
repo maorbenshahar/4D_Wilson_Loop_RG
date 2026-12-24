@@ -4,8 +4,6 @@ public import CoreLean.SFAnalytic
 public import CoreLean.WilsonLoop.Lattice.ConfigMove
 public import CoreLean.WilsonLoop.Core.RegularStepNearOne
 
-@[expose] public section
-
 /-!
 # The linear part of the relative average is continuous in the configuration
 
@@ -30,6 +28,8 @@ the levels at a configuration regular at its step (`MultiscaleAverages.continuou
 
 * Core `prop:relative-average`, `lem:chart`(iv).
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

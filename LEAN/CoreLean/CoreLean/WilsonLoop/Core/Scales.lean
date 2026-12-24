@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.SiteSets
 
-@[expose] public section
-
 /-!
 # The scales of a run and the grids of the steps
 
@@ -61,6 +59,8 @@ the lattices `T^{(j)}` (as the grid `π^1_j` of the cells) for `j ≤ k`.
 * The condition `M_c ≤ M₂` of `def:parameters` concerns the constant `M_c` of the analytic part
   (`eq:layer-condition`) and is not recorded here.
 -/
+
+@[expose] public section
 
 open Finset
 

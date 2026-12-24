@@ -1,6 +1,8 @@
-import CoreLean.P3V2b
-import CoreLean.WilsonLoop.Core.StepWalksUpstream
-import CoreLean.WilsonLoop.Core.WalkTermFamilyProduct
+module
+
+public import CoreLean.P3V2b
+public import CoreLean.WilsonLoop.Core.StepWalksUpstream
+public import CoreLean.WilsonLoop.Core.WalkTermFamilyProduct
 
 /-!
 # The walk families of a step at every radius, and the compression of the resolvent terms
@@ -26,6 +28,8 @@ This file has what turns such families into those of `StepWalks.lean`.
   `eq:unit-inverse-constants`, `lem:unit-inverse-walks`(iv), `lem:unit-second-entry`,
   `thm:unit-lattice`(v).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

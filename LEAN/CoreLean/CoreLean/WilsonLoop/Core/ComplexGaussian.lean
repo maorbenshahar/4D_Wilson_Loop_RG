@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHa
 public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
 public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianHolomorphic
 
-@[expose] public section
-
 /-!
 # Gaussian measures with a complex form: `lem:complex-gaussian`
 
@@ -74,6 +72,8 @@ coordinates (`CoreLean/WilsonLoop/ForMathlib/Probability/GaussianHolomorphic.lea
 
 * Core, `lem:complex-gaussian`(i),(iii), `eq:complex-gaussian`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Complex Matrix CoreLean.ComplexGauss
 

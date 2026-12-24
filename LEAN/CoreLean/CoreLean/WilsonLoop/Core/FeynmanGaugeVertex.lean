@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.FeynmanGhostBubble
-import CoreLean.WilsonLoop.Core.HessianVertexBlock
-import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
-import CoreLean.WilsonLoop.ForMathlib.Tactic.PhaseRing
+module
+
+public import CoreLean.WilsonLoop.Core.FeynmanGhostBubble
+public import CoreLean.WilsonLoop.Core.HessianVertexBlock
+public import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
+public import CoreLean.WilsonLoop.ForMathlib.Tactic.PhaseRing
 
 /-!
 # The vertex of first order of the Feynman gauge family
@@ -71,6 +73,8 @@ checked numerically against a transcription of the Lean definitions, at random m
 * Supplement `S-eq:vertex-symbols`, `S-eq:chart-change`, `S-lem:naive-continuum`.
 * Core `def:hessian`, `def:differences`.
 -/
+
+@[expose] public section
 
 open Matrix Representation EuclideanSpace CoreLean.MomentumSymbols
 open scoped Real

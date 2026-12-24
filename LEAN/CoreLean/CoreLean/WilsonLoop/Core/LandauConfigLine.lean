@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BackgroundFieldPairDomain
-import CoreLean.WilsonLoop.Core.ChainPairSetting
-import CoreLean.WilsonLoop.Core.LevelLandauConfig
+module
+
+public import CoreLean.WilsonLoop.Core.BackgroundFieldPairDomain
+public import CoreLean.WilsonLoop.Core.ChainPairSetting
+public import CoreLean.WilsonLoop.Core.LevelLandauConfig
 
 /-!
 # The configuration in the Landau gauge along the complex lines
@@ -40,6 +42,8 @@ into the polydisc.
 * Supplement `S-lem:top-taylor`(i), and the paragraph before it.
 * Core `thm:background-field`(ii), `eq:background-bounds`, `lem:real-points`(ii).
 -/
+
+@[expose] public section
 
 open Filter Metric
 open scoped Topology Matrix.Norms.L2Operator

@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BoxWeightLocality
-import CoreLean.WilsonLoop.Core.LabelComponents
-import CoreLean.WilsonLoop.Core.ROperationOrder
+module
+
+public import CoreLean.WilsonLoop.Core.BoxWeightLocality
+public import CoreLean.WilsonLoop.Core.LabelComponents
+public import CoreLean.WilsonLoop.Core.ROperationOrder
 
 /-!
 # The components and the bonds of the new label of the operation `𝐑`
@@ -47,6 +49,8 @@ scales); in the new label of a component of the first class it is a Haar distrib
 * Core, `def:density`(iv), `def:label`, `def:r-operation`, the text after `lem:r-integrals`,
   `thm:r-operation`(v), `lem:reduced-regions`(ii).
 -/
+
+@[expose] public section
 
 open Finset
 

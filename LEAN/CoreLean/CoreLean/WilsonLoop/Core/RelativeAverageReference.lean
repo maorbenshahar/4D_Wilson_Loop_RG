@@ -1,7 +1,9 @@
-import CoreLean.RelativeAverageUniform
-import CoreLean.RetainedCriticalRegularAverages
-import CoreLean.SFAnalytic
-import CoreLean.WilsonLoop.Core.UnitAverageTrivial
+module
+
+public import CoreLean.RelativeAverageUniform
+public import CoreLean.RetainedCriticalRegularAverages
+public import CoreLean.SFAnalytic
+public import CoreLean.WilsonLoop.Core.UnitAverageTrivial
 
 /-!
 # The linear part of the relative average is a function of the box data
@@ -28,6 +30,8 @@ Along complex families of configurations through `1` the linear part is holomorp
 
 * Core `prop:relative-average`(i), (viii), `eq:linear-part`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

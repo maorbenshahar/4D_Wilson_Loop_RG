@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.BoundaryChangeRegion
+module
+
+public import CoreLean.WilsonLoop.Core.BoundaryChangeRegion
 
 /-!
 # The index of the new terms of a step — `def:step-operation`, `eq:step-term`
@@ -32,6 +34,8 @@ cascade (`CubeSystem.cascadeRegions`, `Core/BoundaryChangeRegion.lean`).
 
 * Core, `def:step-operation` and the remark after it, `def:step-regions`(vi), `eq:step-term`.
 -/
+
+@[expose] public section
 
 open Finset
 

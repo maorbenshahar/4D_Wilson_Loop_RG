@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.StepLocalisationField
-import CoreLean.SmallPlaquettes
+module
+
+public import CoreLean.WilsonLoop.Core.StepLocalisationField
+public import CoreLean.SmallPlaquettes
 
 /-!
 # The localisation field at order zero
@@ -22,6 +24,8 @@ uses the supremum bound. The spacing is one and each adjoint transport is isomet
 * [WL] `sec:localisation-expansion` (a)–(c).
 * Core `def:step-setting`, `eq:step-field`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

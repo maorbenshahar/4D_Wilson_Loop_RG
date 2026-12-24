@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.List
 public import CoreLean.WilsonLoop.Proof.FlowData
 public import CoreLean.WilsonLoop.Proof.ReferenceGas
 
-@[expose] public section
-
 /-!
 # The step factor and the normalisation
 
@@ -97,6 +95,8 @@ factors of `def:step-factor` is the normalisation `Coefficients.kappa` with the 
   `def:normalisation`, `eq:normalisation-product`, `prop:normalisation-structure`,
   `eq:mass-and-corner`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

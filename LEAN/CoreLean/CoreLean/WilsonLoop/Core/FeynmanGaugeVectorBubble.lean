@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.FeynmanGaugeVertex
-import CoreLean.WilsonLoop.Core.LatticeBubbleLaplacianFactor
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CellOperatorTrace
+module
+
+public import CoreLean.WilsonLoop.Core.FeynmanGaugeVertex
+public import CoreLean.WilsonLoop.Core.LatticeBubbleLaplacianFactor
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CellOperatorTrace
 
 /-!
 # The vector bubble of the Feynman gauge functional
@@ -59,6 +61,8 @@ random momenta (`~/git/YM/worklog/numerics/vector-vertex/`, `vcc-check3.py`).
 * Supplement `S-lem:angular-coefficient` (step "Expansion"), `S-eq:chart-change`,
   `S-eq:vertex-symbols`, `S-lem:naive-continuum`, `S-eq:bubble`, `S-lem:infrared`.
 -/
+
+@[expose] public section
 
 open Filter Asymptotics Matrix MeasureTheory Representation EuclideanSpace CoreLean.MomentumSymbols
 open scoped Topology Real Matrix.Norms.L2Operator

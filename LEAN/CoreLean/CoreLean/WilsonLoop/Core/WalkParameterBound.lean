@@ -4,8 +4,6 @@ public import CoreLean.ParameterWalks
 public import CoreLean.SummationMeasure
 public import CoreLean.WilsonLoop.Core.WalkParameterCubes
 
-@[expose] public section
-
 /-!
 # The bound of the parameter of a walk — `lem:parameter-walks`, `eq:parameter-walks`
 
@@ -52,6 +50,8 @@ immediate.
 
 * Core, `lem:parameter-walks`, `eq:parameter-walks`, `def:parameter-operators`(i).
 -/
+
+@[expose] public section
 
 noncomputable section
 

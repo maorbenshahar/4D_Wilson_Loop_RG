@@ -1,7 +1,9 @@
-import CoreLean.SequenceSymmetry
-import CoreLean.WilsonLoop.Lattice.TrivialGradient
-import CoreLean.WilsonLoop.Core.LandauOperatorsStar
-import CoreLean.WilsonLoop.Core.WeightedPairingStar
+module
+
+public import CoreLean.SequenceSymmetry
+public import CoreLean.WilsonLoop.Lattice.TrivialGradient
+public import CoreLean.WilsonLoop.Core.LandauOperatorsStar
+public import CoreLean.WilsonLoop.Core.WeightedPairingStar
 
 /-!
 # The form of `Δ_𝖺(1)` of a sequence on `(A^*, A)`
@@ -30,6 +32,8 @@ positive"); the second is that the three operators have no common kernel on the 
 * Core `def:operators`(iv), `thm:landau-operators`(iv).
 * Supplement `S-prop:current-terms`(c), `S-lem:coercive-step`.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 

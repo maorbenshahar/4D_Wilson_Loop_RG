@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.FluctuationJacobianScaled
-import CoreLean.WilsonLoop.Core.FluctuationLogCoordinate
-import CoreLean.WilsonLoop.Core.StageCoordinates
+module
+
+public import CoreLean.WilsonLoop.Core.FluctuationJacobianScaled
+public import CoreLean.WilsonLoop.Core.FluctuationLogCoordinate
+public import CoreLean.WilsonLoop.Core.StageCoordinates
 
 /-!
 # The change of variables of a stage of the operation `𝐑`
@@ -55,6 +57,8 @@ Part (iii) follows from it.
 * Core, `lem:stage-coordinates`, `eq:preparatory-field`, `eq:stage-jacobian`,
   `def:preparatory-tests`, `thm:fluctuation-coordinates`, `lem:central-bond`, `lem:logarithm`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

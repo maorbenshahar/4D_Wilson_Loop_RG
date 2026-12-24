@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.LevelFunctionDilation
-import CoreLean.WilsonLoop.Core.StepMoment
+module
+
+public import CoreLean.WilsonLoop.Core.LevelFunctionDilation
+public import CoreLean.WilsonLoop.Core.StepMoment
 
 /-!
 # The functional and the moments of a step on the tori of a later step
@@ -39,6 +41,8 @@ every `m`, with no hypothesis `AdmitsStep`.
 * Core `thm:small-field-step`, `def:old-terms`, `def:reference-coefficient`,
   `cor:infinite-volume-coefficient`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

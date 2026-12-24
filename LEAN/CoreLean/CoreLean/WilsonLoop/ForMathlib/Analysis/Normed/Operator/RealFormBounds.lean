@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.FiniteDimension
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSesq
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.FiniteDimension
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSesq
 
 /-!
 # Operator bounds for compositions and adjoints on real forms
@@ -11,6 +13,8 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSesq
   continuous maps. This allows the cell norm to differ from the Hilbert norm in
   Supplement `S-prop:top-level` (d).
 -/
+
+@[expose] public section
 
 noncomputable section
 

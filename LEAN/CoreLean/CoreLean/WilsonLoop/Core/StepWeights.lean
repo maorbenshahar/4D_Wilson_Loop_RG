@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 public import CoreLean.WilsonLoop.GaugeGroup.Trace
 public import CoreLean.WilsonLoop.Proof.Haar
 
-@[expose] public section
-
 /-!
 # The gauge fixing in the blocks, and the weights of a step
 
@@ -81,6 +79,8 @@ numbers make the constant and the factor of the central bonds of a step (`def:st
 
 * Core, `def:gauge-fixing`, `lem:gauge-fixing`, `def:step-weights`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset
 open scoped Matrix.Norms.L2Operator

@@ -4,8 +4,6 @@ public import CoreLean.RetainedMinimalOrbitCover
 public import CoreLean.RetainedPairGeometry
 public import CoreLean.WilsonLoop.Core.DivergenceForm
 
-@[expose] public section
-
 /-!
 # Upstream's boxes of pairs of sites and the Hölder bounds on a set
 
@@ -33,6 +31,8 @@ fine sites of `X` bound upstream's restricted Hölder numbers (`holderNormOn`) o
 
 * Core `def:local-divergence-form`, `eq:holder`.
 -/
+
+@[expose] public section
 
 open Finset
 

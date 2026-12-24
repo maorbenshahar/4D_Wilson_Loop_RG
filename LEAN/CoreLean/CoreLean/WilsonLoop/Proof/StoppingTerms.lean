@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.TermExpansion
-import CoreLean.WilsonLoop.Proof.StoppingEstimates
-import CoreLean.WilsonLoop.Proof.HistoryVolume
+module
+
+public import CoreLean.WilsonLoop.Core.TermExpansion
+public import CoreLean.WilsonLoop.Proof.StoppingEstimates
+public import CoreLean.WilsonLoop.Proof.HistoryVolume
 
 /-!
 # The labelled terms at the stopping step: the identity, the term bound, the large-field weight
@@ -96,6 +98,8 @@ labelled terms, and the latter follows from it.
   `sec:uniform-bound`: `eq:attached-weight`, `lem:term-bound`, `thm:uniform-bound`;
   `sec:nonvanishing`: `lem:flat-holonomy`, `eq:trivial-term-from-below`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

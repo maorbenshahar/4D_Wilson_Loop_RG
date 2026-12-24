@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.FieldAverageLocality
 public import CoreLean.WilsonLoop.Core.MinimalOrbit
 public import CoreLean.WilsonLoop.Core.VariationalCovariance
 
-@[expose] public section
-
 /-!
 # What the constraints `𝔙_W(V)` read of the data, and their invariance under `𝒢_𝐁`
 
@@ -55,6 +53,8 @@ need not fix the background.
 * Core, `def:regular-fields`(ii), `def:support`(ii), `lem:average`(ii), the proof of
   `lem:problem-covariance`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

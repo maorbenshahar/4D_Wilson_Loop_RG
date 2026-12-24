@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.HessianBondStencil
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Mul
+module
+
+public import CoreLean.WilsonLoop.Core.HessianBondStencil
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
 # The derivative of the quadratic form of the Hessian on a plaquette at `U = 1`
@@ -64,6 +66,8 @@ plaquette, is in `HessianPlaquetteVertex.lean` (`plaqHessFormDeriv_single`).
 * Core `def:hessian`, `eq:hessian-form`.
 * Supplement `S-lem:naive-continuum`.
 -/
+
+@[expose] public section
 
 open Filter Function
 open scoped Topology Matrix.Norms.L2Operator RealInnerProductSpace

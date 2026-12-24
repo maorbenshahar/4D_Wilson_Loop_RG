@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.FullSeqLayerEmbed
-import CoreLean.WilsonLoop.Core.LandauOperatorPositive
-import CoreLean.WilsonLoop.Core.LandauSystemOne
-import CoreLean.WilsonLoop.Core.LevelBlockOperatorOne
-import CoreLean.WilsonLoop.Core.LevelUnitLattice
+module
+
+public import CoreLean.WilsonLoop.Core.FullSeqLayerEmbed
+public import CoreLean.WilsonLoop.Core.LandauOperatorPositive
+public import CoreLean.WilsonLoop.Core.LandauSystemOne
+public import CoreLean.WilsonLoop.Core.LevelBlockOperatorOne
+public import CoreLean.WilsonLoop.Core.LevelUnitLattice
 
 /-!
 # The operators of a level at `U = 1` in the operators of the chain
@@ -58,6 +60,8 @@ old sequence, in the absolute units of the chain (`a₀ = L^{-k}`), are `a₀⁻
 * Core `def:operators`, `def:landau-operators`(ii), (iv), `def:unit-form`, `eq:unit-form`;
   Supplement `S-sec:symbols` ("The operators", "Symbols"), `S-eq:hessian-difference`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

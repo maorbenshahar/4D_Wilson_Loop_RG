@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Lattice.GlueIntegral
-import CoreLean.WilsonLoop.Lattice.ResampleProd
+module
+
+public import CoreLean.WilsonLoop.Lattice.GlueIntegral
+public import CoreLean.WilsonLoop.Lattice.ResampleProd
 
 /-!
 # Disjoint resamplings with laws which have densities
@@ -20,6 +22,8 @@ file proves it for a finite family of disjoint sets of bonds `B i` and laws `κ 
 
 * Core, `lem:box-slice`, `lem:r-term`, `eq:r-term`, `eq:box-density`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
 

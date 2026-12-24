@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Line
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
-import CoreLean.WilsonLoop.GaugeGroup.InvariantForms
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Line
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
+public import CoreLean.WilsonLoop.GaugeGroup.InvariantForms
 
 /-!
 # The adjoint action along the exponential chart
@@ -34,6 +36,8 @@ twice.
 
 * Core `def:differences`, `def:group`(i), `lem:lie-algebra`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator
@@ -145,8 +149,8 @@ theorem fderiv_adExp_zero_apply (X Y : LieSpace hG) : fderiv ℝ (adExp hG) 0 X 
   have hl : HasDerivAt (fun s : ℝ ↦ s • X) X 0 := by
     simpa using (hasDerivAt_id (0 : ℝ)).smul_const X
   have h := ((ContinuousLinearMap.apply ℝ (LieSpace hG) Y).hasFDerivAt.comp (0 : LieSpace hG)
-    ((contDiffAt_adExp (n := 1) 0).differentiableAt one_ne_zero).hasFDerivAt).comp_hasDerivAt_of_eq
-      (0 : ℝ) hl (zero_smul ℝ X).symm
+    ((contDiffAt_adExp (n := 1) (0 : LieSpace hG)).differentiableAt one_ne_zero).hasFDerivAt)
+      |>.comp_hasDerivAt_of_eq (0 : ℝ) hl (zero_smul ℝ X).symm
   exact h.unique (by simpa [Function.comp_def] using hasDerivAt_adExp_smul_apply X Y 0)
 
 /-- **The second derivative of `β ↦ Ad(e^{iβ})` at `0` on the diagonal** is

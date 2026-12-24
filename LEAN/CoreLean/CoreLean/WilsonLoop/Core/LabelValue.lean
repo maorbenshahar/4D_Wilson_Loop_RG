@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.CarriedFactor
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PointDensity
+module
+
+public import CoreLean.WilsonLoop.Core.CarriedFactor
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PointDensity
 
 /-!
 # The trivial label and the value of a labelled part of a density at a block field
@@ -51,6 +53,8 @@ these notions for the densities of the Core.
   `eq:recover-step`; Supplement `S-prop:flat-values`.
 * Core `def:label`, `def:step-regions`, the new label after `lem:r-integrals`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory Filter Topology
 

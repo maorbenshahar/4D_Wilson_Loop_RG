@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.CurrentDerivative
-import CoreLean.WilsonLoop.Core.FieldAverageLinear
-import CoreLean.WilsonLoop.Core.HessianStencil
-import CoreLean.WilsonLoop.Core.LevelOperators
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondOdd
+module
+
+public import CoreLean.WilsonLoop.Core.CurrentDerivative
+public import CoreLean.WilsonLoop.Core.FieldAverageLinear
+public import CoreLean.WilsonLoop.Core.HessianStencil
+public import CoreLean.WilsonLoop.Core.LevelOperators
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondOdd
 
 /-!
 # The Taylor coefficients of the current at the trivial configuration
@@ -51,6 +53,8 @@ that `J₂` vanishes there; it discards the term of `J₂` only after the fibre 
 * Core `def:current`, `eq:current`, `lem:current-expansion`(i), `lem:norms`(iii).
 * Supplement `S-prop:bare-polarisation` (Step 2).
 -/
+
+@[expose] public section
 
 open Complex
 open scoped Matrix.Norms.L2Operator

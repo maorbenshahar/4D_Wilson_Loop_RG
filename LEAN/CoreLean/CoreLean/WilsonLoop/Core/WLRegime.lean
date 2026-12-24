@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.ZeroCoupling
+module
+
+public import CoreLean.WilsonLoop.Core.ZeroCoupling
 
 /-!
 # The settings of the construction of [WL]: the order of choice of their numbers
@@ -58,6 +60,8 @@ setting: in every set of it there are settings whose `R₂` exceeds `M`
   `cor:propagators`, `lem:base-setting`, `lem:critical-regular`, `thm:minimiser`,
   `thm:background-field`, `eq:data-action-numbers`, `sec:constants`.
 -/
+
+@[expose] public section
 
 open Filter
 

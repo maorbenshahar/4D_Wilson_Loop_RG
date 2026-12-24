@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.DensityStep
+module
+
+public import CoreLean.WilsonLoop.Core.DensityStep
 
 /-!
 # The integrand of a new term is monotone and linear in `Φ` — `lem:step-term`, `eq:carried-step`
@@ -36,6 +38,8 @@ bounded factor is bounded by the new term of the term times the bound of the fac
 
 * Core, `lem:step-term`, `def:step-operation`; [WL] `prop:step-identity`, `eq:carried-step`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

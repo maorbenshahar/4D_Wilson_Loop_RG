@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.Filling
 public import CoreLean.WilsonLoop.Core.RegularFields
 public import CoreLean.WilsonLoop.Lattice.RootedForest
 
-@[expose] public section
-
 /-!
 # The tree of `lem:axial-poincare` of a set of sites, and the gauge of a box
 
@@ -52,6 +50,8 @@ plaquettes in the box is close to `1` on the bonds of the box (Core, `lem:box-ga
 
 * Core, `lem:axial-poincare`, `lem:cube-gauge`, `lem:box-gauges`, `def:box-background`.
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -1,9 +1,11 @@
-import CoreLean.PropagatorsCorCovariance
-import CoreLean.RetainedCriticalSupportedCharts
-import CoreLean.RetainedVariationalSupportedGeometry
-import CoreLean.WilsonLoop.Core.FreeHessianBase
-import CoreLean.WilsonLoop.Lattice.CurrentLie
-import CoreLean.ZoneCone
+module
+
+public import CoreLean.PropagatorsCorCovariance
+public import CoreLean.RetainedCriticalSupportedCharts
+public import CoreLean.RetainedVariationalSupportedGeometry
+public import CoreLean.WilsonLoop.Core.FreeHessianBase
+public import CoreLean.WilsonLoop.Lattice.CurrentLie
+public import CoreLean.ZoneCone
 
 /-!
 # Wide regularity along the line of the free Hessian
@@ -26,6 +28,8 @@ regularity. The wide class can be taken at any block size, in particular `M₁`.
 Core, `def:support`(i), `def:regular-pairs`(ii)–(iv), `eq:regular-complex`,
 `lem:free-hessian` (the base and the comparison).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

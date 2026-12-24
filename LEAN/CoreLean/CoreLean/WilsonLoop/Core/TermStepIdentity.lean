@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.TermFibre
 public import CoreLean.WilsonLoop.Core.StepReferenceFamily
 public import CoreLean.WilsonLoop.Core.StepTermExchange
 
-@[expose] public section
-
 /-!
 # The identity of the step for a term of a density
 
@@ -102,6 +100,8 @@ at the fibre.
   the step", "The change of variables"), `thm:step-identity`, `prop:history-regular`(i),
   `prop:boundary-change`, `thm:fluctuation-coordinates`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

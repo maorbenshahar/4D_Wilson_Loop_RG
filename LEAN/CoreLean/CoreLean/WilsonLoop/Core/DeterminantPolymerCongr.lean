@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
 public import CoreLean.WilsonLoop.Lattice.PlaqIn
 
-@[expose] public section
-
 /-!
 # The determinant terms read the quadruple near the polymer only — `lem:pair-terms`(ii)
 
@@ -35,6 +33,8 @@ the walks with a nonvanishing parameter (`WalkTermFamily.logTrace_congr`).
 * Core `lem:pair-terms`(ii), `lem:determinant-polymers`, `eq:determinant-term`,
   `lem:second-entry`(i), the remark after `lem:walk-expansion-parameters`.
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.GaussianNormalisationCovariance
 public import CoreLean.WilsonLoop.Core.PairOperatorsCovariance
 
-@[expose] public section
-
 /-!
 # The mean transports are gauge invariant
 
@@ -44,6 +42,8 @@ form (`unitForm_gauge`) asks the condition at the pair only.
 * Core `def:average`, `lem:average`(iii), `def:group-mean`, `lem:group-mean`, `def:unit-form`,
   `thm:unit-lattice`(iv).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

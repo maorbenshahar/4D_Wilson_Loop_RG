@@ -6,8 +6,6 @@ public import Mathlib.LinearAlgebra.Isomorphisms
 public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
-@[expose] public section
-
 /-!
 # Block-triangular determinants, descent along a surjection, and Sylvester's identity
 
@@ -46,6 +44,8 @@ next bump.  The determinant lemmas are Mathlib candidates for
 `Mathlib/LinearAlgebra/Matrix/Block.lean`, and `det_eq_det_mul_det_of_surjective` for
 `Mathlib/LinearAlgebra/Determinant.lean`, next to `LinearMap.det_eq_det_mul_det`.
 -/
+
+@[expose] public section
 
 open Module
 

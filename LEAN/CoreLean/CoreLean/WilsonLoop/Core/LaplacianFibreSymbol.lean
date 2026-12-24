@@ -1,8 +1,10 @@
-import CoreLean.MomentumPhi
-import CoreLean.WilsonLoop.Core.GaugeParameterBridge
-import CoreLean.WilsonLoop.Core.HessianStencil
-import CoreLean.WilsonLoop.Core.StencilSymbol
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.StencilAdjoint
+module
+
+public import CoreLean.MomentumPhi
+public import CoreLean.WilsonLoop.Core.GaugeParameterBridge
+public import CoreLean.WilsonLoop.Core.HessianStencil
+public import CoreLean.WilsonLoop.Core.StencilSymbol
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.StencilAdjoint
 
 /-!
 # The symbols of the lattice Laplacians at `U = 1`
@@ -50,6 +52,8 @@ symbols of these stencils are matrices (`scalarStencilSymbol`): `f_μ = e^{ip_μ
 * Supplement `S-eq:feynman-functional`, `S-sec:symbols` ("Symbols"); Core `def:differences`,
   `def:hessian`.
 -/
+
+@[expose] public section
 
 open Filter Representation AddAction CoreLean.MomentumSymbols
 open scoped Matrix InnerProductSpace

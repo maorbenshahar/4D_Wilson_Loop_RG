@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.StepFormCovariance
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockIsometry
 public import CoreLean.WilsonLoop.GaugeGroup.AdFixedVectors
 
-@[expose] public section
-
 /-!
 # The determinant of a step with an independent current is gauge invariant
 
@@ -49,6 +47,8 @@ so its gradient `Θ_𝒪` at `0` vanishes for a simple group
 * Supplement `S-prop:current-terms` (steps (b), (c)).
 * Core `thm:unit-lattice`(iv).
 -/
+
+@[expose] public section
 
 open Representation
 

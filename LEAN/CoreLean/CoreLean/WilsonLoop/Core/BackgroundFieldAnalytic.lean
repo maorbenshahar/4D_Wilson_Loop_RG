@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.StepDataBridge
 public import CoreLean.WilsonLoop.Core.TrivialBackgroundField
 public import CoreLean.WilsonLoop.Core.ZeroCoupling
 
-@[expose] public section
-
 /-!
 # The background field of a step is analytic in the data `e^{iB}` — `thm:background-field`(iii)
 
@@ -68,6 +66,8 @@ in `B` at `0`.
 * Core, `thm:background-field`(iii), `eq:moved-minimiser`, `thm:minimiser`, `def:minimal`,
   `def:axial-gauge`, `def:step-setting`, `lem:action`(i), `def:polarisation`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

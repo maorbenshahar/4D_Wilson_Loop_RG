@@ -3,8 +3,6 @@ module
 public import Mathlib.MeasureTheory.Integral.Marginal
 public import Mathlib.MeasureTheory.Integral.Prod
 
-@[expose] public section
-
 /-!
 # Peeling one coordinate off an integral over the functions on a finite set
 
@@ -30,6 +28,8 @@ product.
 
 Mathlib candidates, next to `Mathlib/MeasureTheory/Integral/Marginal.lean`.
 -/
+
+@[expose] public section
 
 open Function
 

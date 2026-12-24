@@ -1,6 +1,8 @@
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Real.Sqrt
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
+module
+
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Real.Sqrt
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 
 /-!
 # Estimates from single-coordinate bounds on a finite product
@@ -27,6 +29,8 @@ constants included in the bounds.
 * The mean value inequality in `Mathlib.Analysis.Calculus.MeanValue`.
 * Cauchy's estimate `norm_fderiv_le_of_forall_mem_ball_norm_le`.
 -/
+
+@[expose] public section
 
 open Metric
 

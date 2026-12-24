@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.BondLocalMapOffsets
-import CoreLean.WilsonLoop.Core.LevelBlockOperators
-import CoreLean.WilsonLoop.Core.LocalFormulaSymbol
-import CoreLean.WilsonLoop.Core.UnitBondProjOne
+module
+
+public import CoreLean.WilsonLoop.Core.BondLocalMapOffsets
+public import CoreLean.WilsonLoop.Core.LevelBlockOperators
+public import CoreLean.WilsonLoop.Core.LocalFormulaSymbol
+public import CoreLean.WilsonLoop.Core.UnitBondProjOne
 
 /-!
 # The projection `C(1)` of a level in the charts of the bonds
@@ -27,6 +29,8 @@ has integer coordinates which do not depend on the torus (`centralFrame_levelBon
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols").
 * Core (`BALABAN_CORE.tex`) `def:unit-average`(iii), `def:unit-walks`(iii).
 -/
+
+@[expose] public section
 
 open AddAction Filter
 

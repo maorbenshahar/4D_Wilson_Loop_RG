@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeContDiff
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeVertices
-import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
-import CoreLean.WilsonLoop.Core.OneLoopSymbolContDiff
+module
+
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeContDiff
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeVertices
+public import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
+public import CoreLean.WilsonLoop.Core.OneLoopSymbolContDiff
 
 /-!
 # The symbols of the factor of the Feynman gauge determinant are smooth off `2πℤ⁴`
@@ -29,6 +31,8 @@ smooth at the pairs `(p', p)` with `p', p' ± p ∉ 2πℤ⁴`.
 
 * Supplement `S-prop:bare-polarisation` (Steps 2 and 3), `S-lem:naive-continuum`.
 -/
+
+@[expose] public section
 
 open CoreLean.MomentumSymbols EuclideanSpace
 open scoped ContDiff Real

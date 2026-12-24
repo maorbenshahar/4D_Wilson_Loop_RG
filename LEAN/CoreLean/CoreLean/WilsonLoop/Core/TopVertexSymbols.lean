@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.TopVertexBounds
-import CoreLean.WilsonLoop.Core.TorusSymbolBounds
-import CoreLean.WilsonLoop.Core.VertexFamilyIntegrand
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.FiniteDimension
+module
+
+public import CoreLean.WilsonLoop.Core.TopVertexBounds
+public import CoreLean.WilsonLoop.Core.TorusSymbolBounds
+public import CoreLean.WilsonLoop.Core.VertexFamilyIntegrand
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.FiniteDimension
 
 /-!
 # From finite-volume vertex bounds to the top-level symbol
@@ -28,6 +30,8 @@ momenta of order two. No common threshold in the amplitude or in the level is ne
 Supplement `S-lem:top-taylor` (iii), `S-prop:top-level` (b)–(e), `S-eq:top-vertices`,
 `S-eq:top-integral`.
 -/
+
+@[expose] public section
 
 open Filter Function Representation
 open scoped Matrix.Norms.L2Operator Real

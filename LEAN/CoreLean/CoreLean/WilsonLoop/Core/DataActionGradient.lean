@@ -1,10 +1,12 @@
-import CoreLean.AA2a
-import CoreLean.BGA2
-import CoreLean.RetainedSupportComplete
-import CoreLean.RetainedUnitCurrent
-import CoreLean.WilsonLoop.Core.DataAction
-import CoreLean.WilsonLoop.Core.SummationNumbers
-import CoreLean.WilsonLoop.GaugeGroup.Connected
+module
+
+public import CoreLean.AA2a
+public import CoreLean.BGA2
+public import CoreLean.RetainedSupportComplete
+public import CoreLean.RetainedUnitCurrent
+public import CoreLean.WilsonLoop.Core.DataAction
+public import CoreLean.WilsonLoop.Core.SummationNumbers
+public import CoreLean.WilsonLoop.GaugeGroup.Connected
 
 /-!
 # Single-bond derivatives of the least action on a support
@@ -40,6 +42,8 @@ configurations. It does not refute the bound for the minimal configurations of t
 Core, `lem:current-expansion`, `thm:background-field`, `lem:support-moved-minimiser`,
 `eq:layer-condition`, `lem:summation`, `lem:data-action`, `prop:free-data`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

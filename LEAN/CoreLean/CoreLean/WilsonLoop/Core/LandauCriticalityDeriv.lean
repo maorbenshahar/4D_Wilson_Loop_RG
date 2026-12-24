@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.ComplexFDerivApply
-import CoreLean.WilsonLoop.Core.LandauCriticalityMap
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.StarProjection
+module
+
+public import CoreLean.WilsonLoop.Core.ComplexFDerivApply
+public import CoreLean.WilsonLoop.Core.LandauCriticalityMap
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.StarProjection
 
 /-!
 # The second derivative of the criticality map
@@ -33,6 +35,8 @@ maps, and `Q(0)`, `G` and `Π(0)` commute with the translations of the top latti
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-lem:top-taylor` (i), `S-sec:symbols`.
 * Core `def:minimal`(i), `lem:current-expansion`.
 -/
+
+@[expose] public section
 
 open Filter
 open ContinuousLinearMap (adjoint)

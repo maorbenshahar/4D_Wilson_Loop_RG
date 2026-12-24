@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Mul
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Mul
 
 /-!
 # Derivatives of curves of units, and of products with a factor vanishing at the point
@@ -20,6 +22,8 @@ Mathlib candidates, for `Mathlib/Analysis/Calculus/Deriv/Mul.lean`.
 * `HasDerivAt.val_units_inv`: the derivative of `t ↦ (g t)⁻¹`.
 * `ContinuousAt.hasDerivAt_mul_of_eq_zero`: `(g f)'(x) = g(x) f'(x)` where `f(x) = 0`.
 -/
+
+@[expose] public section
 
 variable {𝕜 A : Type*} [NontriviallyNormedField 𝕜] [NormedRing A] [NormedAlgebra 𝕜 A]
 

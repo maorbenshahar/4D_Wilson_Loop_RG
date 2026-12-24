@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.MovedPairForms
-import CoreLean.WilsonLoop.Core.SpaceStabilityBridge
-import CoreLean.WilsonLoop.GaugeGroup.Connected
+module
+
+public import CoreLean.WilsonLoop.Core.MovedPairForms
+public import CoreLean.WilsonLoop.Core.SpaceStabilityBridge
+public import CoreLean.WilsonLoop.GaugeGroup.Connected
 
 /-!
 # The spaces of pairs are stable under the moves — `prop:space-stability`(i)
@@ -57,6 +59,8 @@ This file states it for our pairs (`IsPairSpaceRep`), split along the two entrie
 * Core `prop:space-stability`(i), `def:pair-space`, `eq:shift-domain`, `eq:moved-pair`,
   `lem:current-expansion`, `def:local-divergence-form`.
 -/
+
+@[expose] public section
 
 open Finset
 

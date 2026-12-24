@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.StepIdentity
 
-@[expose] public section
-
 /-!
 # The objects of the step identity are Borel in the data of the label as well
 
@@ -49,6 +47,8 @@ fluctuation, on the sets where they are meaningful.
 * Core, `thm:step-identity` and its proof, `thm:fluctuation-coordinates`(iii), `eq:jacobian`,
   `eq:step-constant`, `def:step-weights`(iii), `lem:step-term`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 

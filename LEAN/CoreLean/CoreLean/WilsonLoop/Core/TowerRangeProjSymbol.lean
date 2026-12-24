@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.TowerPropagatorSymbol
-import CoreLean.WilsonLoop.Core.VertexCalculus
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormRangeProj
+module
+
+public import CoreLean.WilsonLoop.Core.TowerPropagatorSymbol
+public import CoreLean.WilsonLoop.Core.VertexCalculus
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormRangeProj
 
 /-!
 # The symbol of the projection of the cosets onto the gauge directions at `U = 1`
@@ -34,6 +36,8 @@ is the orthogonal projection of `S-prop:top-level` (a) onto the transverse field
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets", "Symbols"),
   `S-prop:top-level`.
 -/
+
+@[expose] public section
 
 open Filter Representation AddAction
 

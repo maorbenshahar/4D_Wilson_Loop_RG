@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.TorusSymbol
+module
+
+public import CoreLean.WilsonLoop.Core.TorusSymbol
 
 /-!
 # Symbols along a reindexing of the tori
@@ -14,6 +16,8 @@ reindexed family is one of the family when the range of `f` is in `l`.
 * `IsTorusSymbolAlong.comap`, `IsTorusSymbolAlong.of_comap`: symbols along a filter and along its
   pullbacks.
 -/
+
+@[expose] public section
 
 open Filter
 

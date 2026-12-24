@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.UnitCovarianceBridge
 public import CoreLean.WilsonLoop.Core.UnitFormBridge
 public import CoreLean.WilsonLoop.Core.UnitFormDataCast
 
-@[expose] public section
-
 /-!
 # The data of the form of a step are upstream's data of the step
 
@@ -77,6 +75,8 @@ of the data (`CoordSetting.IsUnitFormSetting`).
 * Core, `def:step-setting`, `def:coordinate-setting`, `def:unit-form`, `eq:unit-form`,
   `eq:unit-gauge-fixing`, `eq:layers`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.LandauOperatorsTendsto
-import CoreLean.WilsonLoop.Core.PairConcreteBridge
-import CoreLean.WilsonLoop.Core.SequenceOperatorsOneLie
+module
+
+public import CoreLean.WilsonLoop.Core.LandauOperatorsTendsto
+public import CoreLean.WilsonLoop.Core.PairConcreteBridge
+public import CoreLean.WilsonLoop.Core.SequenceOperatorsOneLie
 
 /-!
 # `(Q G_1 Q^*)⁻¹` at the current `0` is an inverse of composites of compressions
@@ -30,6 +32,8 @@ inverses of symbols (Supplement `S-sec:symbols`, "Symbols").
 
 * Core `def:landau-operators`(iv), `def:unit-form`; Supplement `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeContDiff
-import CoreLean.WilsonLoop.Core.MomentumMonomial
-import CoreLean.WilsonLoop.Core.OneLoopSymbolBounds
-import CoreLean.WilsonLoop.Core.VertexSymbolsContinuous
+module
+
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeContDiff
+public import CoreLean.WilsonLoop.Core.MomentumMonomial
+public import CoreLean.WilsonLoop.Core.OneLoopSymbolBounds
+public import CoreLean.WilsonLoop.Core.VertexSymbolsContinuous
 
 /-!
 # The bounds of the bubbles of the Feynman gauge and ghost families
@@ -34,6 +36,8 @@ are stated for any normed fields `V'`; at the use site `𝔤^c` carries the `L²
 matrices (`Matrix.Norms.L2Operator`), and the integrands, matrices of size `4`, the `L²` operator
 norm.
 -/
+
+@[expose] public section
 
 open Asymptotics Filter Set CoreLean.MomentumSymbols
 open scoped Real LinearMap.ModuleTopology

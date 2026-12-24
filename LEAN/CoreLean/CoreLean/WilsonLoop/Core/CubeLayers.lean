@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.CubeUnion
 public import CoreLean.WilsonLoop.Core.Filling
 public import CoreLean.WilsonLoop.Core.MinimalSequence
 
-@[expose] public section
-
 /-!
 # Boxes, layers and inner parts of unions of cubes
 
@@ -44,6 +42,8 @@ fields uses (`def:treated-components`, `def:reduced-regions`, `lem:reduced-regio
 * `CoreLean.WilsonLoop.DistGE.compl_unionSites_shrink_inner`: removing the cubes which
   touch the outside costs one side of distance from the complement.
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.AngularCoefficient
-import CoreLean.WilsonLoop.Core.LatticeBubble
+module
+
+public import CoreLean.WilsonLoop.Core.AngularCoefficient
+public import CoreLean.WilsonLoop.Core.LatticeBubble
 
 /-!
 # The infrared lemma: the logarithm of a lattice bubble
@@ -51,6 +53,8 @@ not stated here.
 * Supplement `S-lem:infrared` and its proof: `S-eq:bubble-integral`, `S-eq:infrared-expansion`,
   `S-eq:annulus-split`, `S-eq:f-two`, `S-eq:second-difference-identity`.
 -/
+
+@[expose] public section
 
 open Filter Set Metric Asymptotics MeasureTheory EuclideanSpace CoreLean.MomentumSymbols
 open scoped Topology Real

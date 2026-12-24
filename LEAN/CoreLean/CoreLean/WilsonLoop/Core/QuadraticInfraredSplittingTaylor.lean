@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.QuadraticInfraredSplitting
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral
+module
+
+public import CoreLean.WilsonLoop.Core.QuadraticInfraredSplitting
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral
 
 /-!
 # A splitting of the outer region from the Taylor expansion in the external momentum
@@ -43,6 +45,8 @@ integrand alone, without the auxiliary `θ₁`, `𝒩_U` and `J`.
 
 * Supplement `S-prop:bare-polarisation`, Steps 2 and 3.
 -/
+
+@[expose] public section
 
 open Filter Set Metric Asymptotics MeasureTheory
 open scoped Topology Real

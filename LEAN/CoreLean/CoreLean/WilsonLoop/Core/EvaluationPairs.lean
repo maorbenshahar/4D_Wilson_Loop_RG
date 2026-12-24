@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.ExplicitConditions
-import CoreLean.WilsonLoop.Core.MovedPairs
-import CoreLean.WilsonLoop.Core.SiteSets
+module
+
+public import CoreLean.WilsonLoop.Core.ExplicitConditions
+public import CoreLean.WilsonLoop.Core.MovedPairs
+public import CoreLean.WilsonLoop.Core.SiteSets
 
 /-!
 # The pairs of the constructions with fixed radii — the sets `𝔈°_m(X̂; ρ̄)`
@@ -97,6 +99,8 @@ general sequence of domains `Ω` of the label and a family `D` of admissible dom
   `prop:deep-membership`, `lem:deep-restriction`, `def:derived-terms`, `prop:space-stability`,
   `eq:moved-pair`, `eq:shift-domain`, `thm:background-field`.
 -/
+
+@[expose] public section
 
 open Finset
 

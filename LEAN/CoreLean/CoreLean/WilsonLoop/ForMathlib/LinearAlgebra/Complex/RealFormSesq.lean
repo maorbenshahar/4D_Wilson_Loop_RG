@@ -1,7 +1,9 @@
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPi
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.SesquilinearForm.PiSum
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPi
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.SesquilinearForm.PiSum
 
 /-!
 # The sesquilinear extension of a real bilinear form along a real form
@@ -59,6 +61,8 @@ adjoint of the extension of a real map is the extension of its adjoint
   the inner product of `PiLp 2` is the sum over the points of the extended inner product
   (`LinearMap.piSum`).
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace ComplexConjugate
 

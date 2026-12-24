@@ -1,9 +1,11 @@
-import CoreLean.WilsonLoop.Core.AverageDomain
-import CoreLean.WilsonLoop.Core.MinimalSequence
-import CoreLean.WilsonLoop.Core.PlaquetteBound
-import CoreLean.WilsonLoop.Core.RegionBounds
-import CoreLean.WilsonLoop.Core.RegionCells
-import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
+module
+
+public import CoreLean.WilsonLoop.Core.AverageDomain
+public import CoreLean.WilsonLoop.Core.MinimalSequence
+public import CoreLean.WilsonLoop.Core.PlaquetteBound
+public import CoreLean.WilsonLoop.Core.RegionBounds
+public import CoreLean.WilsonLoop.Core.RegionCells
+public import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
 
 /-!
 # The region of a bond in integer coordinates
@@ -64,6 +66,8 @@ not only contained in it.
 
 * Core, `def:lattices`, `def:bonds`, `prop:regular-averages`, `prop:relative-average-order`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,5 +1,7 @@
-import CoreLean.PairConcrete
-import CoreLean.WilsonLoop.Core.CompressedDrazinAnalytic
+module
+
+public import CoreLean.PairConcrete
+public import CoreLean.WilsonLoop.Core.CompressedDrazinAnalytic
 
 /-!
 # The compressed inverses of analytic families are analytic
@@ -47,6 +49,8 @@ operators; they follow from the calculus of `AnalyticAtMapsTo` over `ℝ` with `
 
 * Core `def:operators`, `def:landau-operators`; Supplement `S-prop:current-terms`(c).
 -/
+
+@[expose] public section
 
 open Filter LinearMap
 open scoped Topology

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.MinimiserCollar
 public import CoreLean.WilsonLoop.Core.NewDataConstant
 
-@[expose] public section
-
 /-!
 # The setting of `thm:minimiser` for the tests of a history
 
@@ -71,6 +69,8 @@ The Core's `M_c ≥ L R₂ M₁` is stronger than `M_c ≥ R₂ M₁`, which is 
 * Core, `thm:minimiser`, `def:cube-minimiser`, `eq:layer-condition`, `def:parameters`,
   `lem:old-tests`, `thm:step-identity`.
 -/
+
+@[expose] public section
 
 open Finset
 

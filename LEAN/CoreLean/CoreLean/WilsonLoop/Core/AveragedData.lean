@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.CarriedFactor
-import CoreLean.WilsonLoop.Core.RIntegratedBound
+module
+
+public import CoreLean.WilsonLoop.Core.CarriedFactor
+public import CoreLean.WilsonLoop.Core.RIntegratedBound
 
 /-!
 # The data of a term are averages off the domains of its label
@@ -34,6 +36,8 @@ put the averages of the stages on such bonds only, so they do not change these d
 * Core, `def:step-regions`, `def:successive-sequences`(ii), `def:density`(iv), `lem:step-term`,
   `thm:r-operation`(i).
 -/
+
+@[expose] public section
 
 open Finset
 

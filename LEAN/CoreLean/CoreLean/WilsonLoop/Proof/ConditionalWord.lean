@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.TrivialTerm
-import CoreLean.WilsonLoop.Proof.HistoryDensity
-import CoreLean.WilsonLoop.Proof.Observable
-import CoreLean.WilsonLoop.Proof.RecoveredStepFactor
+module
+
+public import CoreLean.WilsonLoop.Core.TrivialTerm
+public import CoreLean.WilsonLoop.Proof.HistoryDensity
+public import CoreLean.WilsonLoop.Proof.Observable
+public import CoreLean.WilsonLoop.Proof.RecoveredStepFactor
 
 /-!
 # The conditional words of the run and the recovered step factors — [WL] `eq:recover-step`
@@ -82,6 +84,8 @@ for the run of a tube on the tori of the chain `𝔗_∞` and pins the ratios an
   `eq:flat-value-ratio`, `def:construction`, `sec:flow-coefficients`, `def:dressed-loop`.
 * Supplement `S-prop:flat-values`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

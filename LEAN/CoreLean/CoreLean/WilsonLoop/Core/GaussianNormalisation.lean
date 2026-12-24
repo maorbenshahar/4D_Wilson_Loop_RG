@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.Core.UnitLattice
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Constrained
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
 
-@[expose] public section
-
 /-!
 # The Gaussian normalisation `Z^{(k)}(U)` of a step
 
@@ -90,6 +88,8 @@ this identity, then specialises to the torus.
   `prop:unit-linearising`(iv), `def:unit-form`, `thm:unit-lattice`(i),
   `thm:small-field-step`(iii).
 -/
+
+@[expose] public section
 
 open MeasureTheory Function
 

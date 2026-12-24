@@ -4,8 +4,6 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Normed.Group.Bounded
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 
-@[expose] public section
-
 /-!
 # Smooth steps
 
@@ -27,6 +25,8 @@ from `0` at `0` to `1` at `1`, in the variable `(t - a) / (b - a)`.
   `Real.exists_abs_deriv_smoothStep_le`: its derivative is continuous, vanishes outside `[a, b]`
   and is bounded.
 -/
+
+@[expose] public section
 
 namespace Real
 

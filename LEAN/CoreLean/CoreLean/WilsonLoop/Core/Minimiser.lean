@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.CriticalMinimality
 public import CoreLean.WilsonLoop.Core.CriticalRegular
 public import CoreLean.WilsonLoop.Core.CubeCollar
 
-@[expose] public section
-
 /-!
 # The minimal orbit — `thm:minimiser` and `thm:support` of the Core
 
@@ -128,6 +126,8 @@ statements with upstream's supported critical fields, and the problem of a cube.
 * Core, `thm:minimiser` and the remark after it, `thm:support`, `def:support`, `lem:critical`,
   `def:minimal-sequence` and the remark after it, `def:cube-minimiser`(ii), `eq:layer-condition`.
 -/
+
+@[expose] public section
 
 open scoped ENNReal
 

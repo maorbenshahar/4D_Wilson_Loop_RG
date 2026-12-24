@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.WalkTermFamily
+module
+
+public import CoreLean.WilsonLoop.Core.WalkTermFamily
 
 /-!
 # Dependence of walk terms on the second entry
@@ -19,6 +21,8 @@ comparison for configurations agreeing only on the bonds of the walk.
 
 Core, `def:configurations`, `def:walk-expansion`, `eq:same-second-entry`, `lem:second-entry`(i).
 -/
+
+@[expose] public section
 
 namespace CoreLean.WalkFamilies
 

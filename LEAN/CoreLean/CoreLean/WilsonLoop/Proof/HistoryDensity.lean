@@ -1,12 +1,14 @@
-import CoreLean.WilsonLoop.Core.AveragedData
-import CoreLean.WilsonLoop.Core.CarriedFactor
-import CoreLean.WilsonLoop.Core.ComponentLocality
-import CoreLean.WilsonLoop.Core.RIntegratedComplexIntegral
-import CoreLean.WilsonLoop.Core.RIntegratedHistory
-import CoreLean.WilsonLoop.Core.ROperationForm
-import CoreLean.WilsonLoop.Core.StageChangeOfVariables
-import CoreLean.WilsonLoop.Core.StepComponentForm
-import CoreLean.WilsonLoop.Proof.ConstructionSystem
+module
+
+public import CoreLean.WilsonLoop.Core.AveragedData
+public import CoreLean.WilsonLoop.Core.CarriedFactor
+public import CoreLean.WilsonLoop.Core.ComponentLocality
+public import CoreLean.WilsonLoop.Core.RIntegratedComplexIntegral
+public import CoreLean.WilsonLoop.Core.RIntegratedHistory
+public import CoreLean.WilsonLoop.Core.ROperationForm
+public import CoreLean.WilsonLoop.Core.StageChangeOfVariables
+public import CoreLean.WilsonLoop.Core.StepComponentForm
+public import CoreLean.WilsonLoop.Proof.ConstructionSystem
 
 /-!
 # The densities of a history, the numerator and its carried loops — [WL] `def:construction`
@@ -130,6 +132,8 @@ identity `N_{n+1} = 𝐑 F T N_n` (`complexIntegral_numeratorDensity_succ`); tha
   `eq:joint-operation`, `lem:r-integrals`.
 * Supplement, `S-prop:ensemble-operation`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

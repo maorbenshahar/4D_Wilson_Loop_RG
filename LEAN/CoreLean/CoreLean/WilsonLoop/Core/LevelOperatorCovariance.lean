@@ -1,9 +1,11 @@
-import CoreLean.WilsonLoop.Core.AverageTranslation
-import CoreLean.WilsonLoop.Core.CosetOperatorTranslation
-import CoreLean.WilsonLoop.Core.LevelFunctionalIsometry
-import CoreLean.WilsonLoop.Core.LevelOperatorsGauge
-import CoreLean.WilsonLoop.Core.MultiscaleBridge
-import CoreLean.WilsonLoop.Core.SequenceAveragesCovariance
+module
+
+public import CoreLean.WilsonLoop.Core.AverageTranslation
+public import CoreLean.WilsonLoop.Core.CosetOperatorTranslation
+public import CoreLean.WilsonLoop.Core.LevelFunctionalIsometry
+public import CoreLean.WilsonLoop.Core.LevelOperatorsGauge
+public import CoreLean.WilsonLoop.Core.MultiscaleBridge
+public import CoreLean.WilsonLoop.Core.SequenceAveragesCovariance
 
 /-!
 # The operators of the levels at transformed configurations are conjugate
@@ -52,6 +54,8 @@ and `bareLevelFunctional_gauge` are at the level `0`.
   `S-prop:bare-polarisation` (Step 4), `S-prop:one-loop-window` (Step 2).
 * Core `lem:average`(iii), (iv), `prop:relative-average`(ii), `lem:covariance`(ii).
 -/
+
+@[expose] public section
 
 open LinearMap Representation
 open CoreLean.MultiscaleAverages CoreLean.StraightExtension CoreLean.RelativeAverage

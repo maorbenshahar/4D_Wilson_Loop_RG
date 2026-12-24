@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.RDecomposition
 public import CoreLean.WilsonLoop.Core.ROperation
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Sum
 
-@[expose] public section
-
 /-!
 # The operation `𝐑ϱ` on a density
 
@@ -86,6 +84,8 @@ choice (`Label.rLabel`, the text after `lem:r-integrals`).
 * Core, `def:r-operation`, `lem:r-decomposition`, `lem:r-integrals`, `eq:r-integrals`, the new
   label after `lem:r-integrals`, `thm:r-operation`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

@@ -4,8 +4,6 @@ public import CoreLean.FluctuationIdentityAlg
 public import CoreLean.WilsonLoop.Core.FluctuationGeometry
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MayerExpansion
 
-@[expose] public section
-
 /-!
 # The Mayer expansion of a fluctuation integral — `def:fluctuation-activities`(i),(ii)
 
@@ -71,6 +69,8 @@ function of the field on `S₀(Z₀)`, and that the fluctuation integral is `�
 * Core, `def:fluctuation-data`, `def:fluctuation-activities`(i),(ii), `eq:mayer-term`,
   `eq:mayer-resummed`, `lem:fluctuation-identity` (the step "the integrand" of its proof).
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Finset
 

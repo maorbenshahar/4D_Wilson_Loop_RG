@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.AverageOrderMoved
-import CoreLean.WilsonLoop.Core.LandauLinePairDomain
-import CoreLean.WilsonLoop.Core.LevelBlockOperators
-import CoreLean.WilsonLoop.Core.UnitAverageNearOne
-import CoreLean.WilsonLoop.Lattice.ConfigCastMove
+module
+
+public import CoreLean.WilsonLoop.Core.AverageOrderMoved
+public import CoreLean.WilsonLoop.Core.LandauLinePairDomain
+public import CoreLean.WilsonLoop.Core.LevelBlockOperators
+public import CoreLean.WilsonLoop.Core.UnitAverageNearOne
+public import CoreLean.WilsonLoop.Lattice.ConfigCastMove
 
 /-!
 # The maps `L q_c` of the levels along the complex lines, uniformly in the step
@@ -36,6 +38,8 @@ and `WilsonLoop.analyticAt_smul_unitQc_unitConfig_and_norm_le` applies.
 * Supplement `S-lem:top-taylor`(ii) and its proof.
 * Core `prop:relative-average-order`(i), (vi), `lem:unit-average-bond`(i).
 -/
+
+@[expose] public section
 
 open Filter Metric
 open scoped Topology Matrix.Norms.L2Operator

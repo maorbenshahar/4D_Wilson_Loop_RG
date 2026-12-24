@@ -1,7 +1,9 @@
-import CoreLean.RetainedCriticalSupportedSliceReference
-import CoreLean.RetainedNestedDirichlet
-import CoreLean.RetainedSupportedBackgroundFixedChart
-import CoreLean.PotentialOrders
+module
+
+public import CoreLean.RetainedCriticalSupportedSliceReference
+public import CoreLean.RetainedNestedDirichlet
+public import CoreLean.RetainedSupportedBackgroundFixedChart
+public import CoreLean.PotentialOrders
 
 /-!
 # The first fixed-point equation of a critical configuration from the second
@@ -38,6 +40,8 @@ no hypothesis on the values of the curve is needed.
 Core, `eq:fixed-point-maps`, `prop:fixed-points`, `lem:functional`, `prop:potential`,
 `thm:critical`(i).
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.UnitLocalFieldProof
 public import CoreLean.WilsonLoop.Core.BlockClosedAverages
 
-@[expose] public section
-
 /-!
 # The averages of a configuration small on a cube take the first branch
 
@@ -38,6 +36,8 @@ The sites whose blocks lie in the cube form the block-closed family
 * Core, `def:average`, `lem:average`(ii), `lem:average-domain`, `lem:unit-local-field`,
   `def:walk-cubes`(iv), `prop:regular-averages`, `prop:relative-average-order`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

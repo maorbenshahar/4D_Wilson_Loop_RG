@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Proof.ParameterConstantsExist
-import CoreLean.WilsonLoop.Proof.StepNumbers
+module
+
+public import CoreLean.WilsonLoop.Proof.ParameterConstantsExist
+public import CoreLean.WilsonLoop.Proof.StepNumbers
 
 /-!
 # Run data with the Core's numbers of the steps exist — [WL] `prop:construction-admissible`
@@ -46,6 +48,8 @@ data of every tube setting formed with the Core's numbers satisfy the hypotheses
 * Core, `def:density`, `thm:minimiser`, `lem:old-tests`, `thm:step-identity`,
   `prop:boundary-change`, `thm:fluctuation-coordinates`.
 -/
+
+@[expose] public section
 
 open Filter
 

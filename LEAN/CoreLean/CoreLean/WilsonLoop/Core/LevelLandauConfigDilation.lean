@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.LandauCriticalFieldDilation
-import CoreLean.WilsonLoop.Core.LevelLandauConfig
-import CoreLean.WilsonLoop.Core.TorusSequenceDilation
+module
+
+public import CoreLean.WilsonLoop.Core.LandauCriticalFieldDilation
+public import CoreLean.WilsonLoop.Core.LevelLandauConfig
+public import CoreLean.WilsonLoop.Core.TorusSequenceDilation
 
 /-!
 # The configuration in the Landau gauge in the two readings of the torus
@@ -41,6 +43,8 @@ of the bonds (`DomainSeq.layerRows_comp_bondCastEquiv`), and the chosen family i
 * [WL], the proof of `lem:infinite-volume` (the change of units); Supplement
   `S-prop:one-loop-window` (Step 2).
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

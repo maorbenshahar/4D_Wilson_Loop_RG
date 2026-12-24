@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.CubeTestLocality
 public import CoreLean.WilsonLoop.Core.ReducedRegions
 public import CoreLean.WilsonLoop.Core.ShortBox
 
-@[expose] public section
-
 /-!
 # The tests of the new region in a small and old component — the geometry of `lem:box-tests`
 
@@ -99,6 +97,8 @@ set off which `def:history`(iii)(b) asks the new data to be the old ones.
 * Core, `lem:box-tests` and its proof, `lem:reduced-regions`(i), (ii), `def:treated-components`,
   the new label after `lem:r-integrals`, `def:history`(iii)(b), `def:density`.
 -/
+
+@[expose] public section
 
 open Finset
 

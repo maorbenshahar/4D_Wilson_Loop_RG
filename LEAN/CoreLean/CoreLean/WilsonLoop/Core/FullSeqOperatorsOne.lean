@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.FullSeqAverageOne
-import CoreLean.WilsonLoop.Core.LevelOperatorsSpacing
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Adjoint
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AverageInverseSq
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.RingInverseSmulConj
+module
+
+public import CoreLean.WilsonLoop.Core.FullSeqAverageOne
+public import CoreLean.WilsonLoop.Core.LevelOperatorsSpacing
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Adjoint
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AverageInverseSq
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.RingInverseSmulConj
 
 /-!
 # The operators of a full sequence at `U = 1` in terms of the operators of the levels
@@ -56,6 +58,8 @@ the operators of the levels at `U = 1` (`D`, `𝐇`, `P̃`, `Q̃`), of their adj
 * Core `def:operators`(i)–(iv), `def:differences`, `def:hessian`, `def:landau-operators`(ii);
   Supplement `S-sec:symbols` ("The operators", "Symbols").
 -/
+
+@[expose] public section
 
 noncomputable section
 

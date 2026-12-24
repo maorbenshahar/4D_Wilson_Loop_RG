@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.ConstraintLocality
 public import CoreLean.WilsonLoop.Core.DataBonds
 public import CoreLean.WilsonLoop.Core.FreeData
 
-@[expose] public section
-
 /-!
 # The minimiser on a union of cells reads the data in it only
 
@@ -66,6 +64,8 @@ collar, is `CoreLean.RetainedVariational.retained_support_axial_congr`
 * Core, `def:regular-data`, `def:regular-fields`(ii), `def:support`, `def:axial-gauge`,
   `thm:minimiser`, `lem:average`(ii), `def:cube-minimiser`, `sec:free-data`; ledger #120.
 -/
+
+@[expose] public section
 
 open Finset
 

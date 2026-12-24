@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.LevelFormOperators
-import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
+module
+
+public import CoreLean.WilsonLoop.Core.LevelFormOperators
+public import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
 
 /-!
 # The maps and forms of translated data
@@ -45,6 +47,8 @@ translate of the data by `ψ_{j+1} g` (`ZeroCouplingSetting.isTranslate_levelUni
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets").
 * Core `def:unit-walks`(iii), `def:unit-average`(iii), `lem:permuted-grid-maps`.
 -/
+
+@[expose] public section
 
 open Function Representation
 

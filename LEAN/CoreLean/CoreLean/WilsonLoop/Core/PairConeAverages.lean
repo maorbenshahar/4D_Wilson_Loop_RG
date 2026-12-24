@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.PairConcreteCongr
 public import CoreLean.WilsonLoop.Core.StepMeanTransports
 
-@[expose] public section
-
 /-!
 # The operators of the Core's pairs are upstream's: the averages agree on the cones
 
@@ -73,6 +71,8 @@ there the operators of the Core's pair are upstream's.
   `prop:regular-averages`(ii), `lem:layer-bonds`, `def:operators`, `def:landau-operators`,
   `def:unit-form`, `def:step-setting`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

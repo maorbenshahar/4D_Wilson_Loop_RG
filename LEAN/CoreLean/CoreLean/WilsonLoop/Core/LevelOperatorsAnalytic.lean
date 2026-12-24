@@ -13,8 +13,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
 public import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
 public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
-@[expose] public section
-
 /-!
 # The operators and the functionals of the levels are analytic in the configuration
 
@@ -56,6 +54,8 @@ continuous real linear function of the complex operator.
 * Supplement `S-sec:symbols`, `S-eq:two-brackets`, `S-prop:one-loop-window` (Step 1).
 * Core `def:hessian`, `lem:average-domain`(ii), `prop:relative-average`(i).
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Matrix.Norms.L2Operator RealInnerProductSpace Ring Topology

@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.MinimalSequence
 public import CoreLean.WilsonLoop.Lattice
 public import CoreLean.WilsonLoop.Lattice.ConfigCast
 
-@[expose] public section
-
 /-!
 # The cubes of the grid `π_j` of the points of the lattice `T^{(j)}`
 
@@ -43,6 +41,8 @@ map `Δ` of the fine bonds is `(C.pi j hj).cubeOf`.
   step from order zero" (the cube `Δ_b` of the initial site of a bond).
 * Core (`BALABAN_CORE.tex`), `def:lattices`(iii), `def:localisation`(iv).
 -/
+
+@[expose] public section
 
 namespace CoreLean.WilsonLoop
 

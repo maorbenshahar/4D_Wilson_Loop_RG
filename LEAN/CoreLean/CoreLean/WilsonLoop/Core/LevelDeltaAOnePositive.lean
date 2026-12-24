@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.ConstantFieldsOne
-import CoreLean.WilsonLoop.Core.LandauGaugeOne
-import CoreLean.WilsonLoop.Core.LandauOperatorPositive
-import CoreLean.WilsonLoop.Core.LevelOperatorsChainOne
+module
+
+public import CoreLean.WilsonLoop.Core.ConstantFieldsOne
+public import CoreLean.WilsonLoop.Core.LandauGaugeOne
+public import CoreLean.WilsonLoop.Core.LandauOperatorPositive
+public import CoreLean.WilsonLoop.Core.LevelOperatorsChainOne
 
 /-!
 # The operators of a level at `U = 1` are positive definite on every torus
@@ -50,6 +52,8 @@ operators of `Core/LandauOperatorPositive.lean` for `D = D̄_0(1)`, `D̄ = D̄_j
 * Core `def:operators`, `thm:propagators`(i).
 * Supplement `S-eq:linear-setting`, `S-eq:covariance-of-average`, `S-sec:symbols` ("Cosets").
 -/
+
+@[expose] public section
 
 open LinearMap
 open scoped RealInnerProductSpace

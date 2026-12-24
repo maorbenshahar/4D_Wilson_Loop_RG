@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.BlochVertexSymbolsOn
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MapInverse
+module
+
+public import CoreLean.WilsonLoop.Core.BlochVertexSymbolsOn
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MapInverse
 
 /-!
 # The vertices of the orthogonal projection onto the kernel of a family
@@ -26,6 +28,8 @@ composites, the inverses and the differences (`HasBlochVertexSymbolsOn.adjoint`,
 
 * Supplement `S-sec:symbols`, `S-eq:vertex-symbols`.
 -/
+
+@[expose] public section
 
 open Filter Function Representation AddAction
 

@@ -1,6 +1,9 @@
-import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.Deriv.Slope
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 
 /-!
 # Derivatives of functions with values in a closed submodule
@@ -22,6 +25,8 @@ the subspace lie in the kernel of `Λ`.
 * `fderiv_fderiv_apply_mem_of_forall_add_smul_add_smul_mem`: `D²f(x)[u, v] ∈ K` if
   `f(x + tu + sv) ∈ K` for all `t`, `s`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

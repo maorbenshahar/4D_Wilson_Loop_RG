@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Splitting
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
 
-@[expose] public section
-
 /-!
 # The Gaussian weight of a step: the inner field, its mean and the outer form
 
@@ -80,6 +78,8 @@ the form of the unit lattice, where `C^in` is the covariance `C^{(n)}(Λ)` of `d
   symmetric matrix on `ι ⊕ κ` in orthonormal coordinates; the bridge from the coordinate-free
   statements here (`ForMathlib/LinearAlgebra/QuadraticForm/SchurComplement.lean`) is owed.
 -/
+
+@[expose] public section
 
 open MeasureTheory QuadraticMap Function
 

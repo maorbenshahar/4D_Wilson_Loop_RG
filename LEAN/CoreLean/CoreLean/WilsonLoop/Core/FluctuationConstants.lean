@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.ActivitySumBounds
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
-@[expose] public section
-
 /-!
 # The numbers of the fluctuation integral — `C_H`, `C₁₁`, `eq:step-activity-constant`
 
@@ -54,6 +52,8 @@ cubes for every large `M` (the Core's `M ≥ M'(κ)`).
   `eq:activity-sum-constant`, `eq:activity-conditions`, `lem:activity-term`, `lem:activity-sum`,
   `thm:polymer-logarithm`.
 -/
+
+@[expose] public section
 
 open Filter
 

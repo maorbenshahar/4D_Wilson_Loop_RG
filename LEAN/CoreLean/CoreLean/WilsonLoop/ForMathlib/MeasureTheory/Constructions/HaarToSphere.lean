@@ -8,8 +8,6 @@ public import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 public import Mathlib.Analysis.Normed.Group.BallSphere
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
-@[expose] public section
-
 /-!
 # Polar coordinates for an additive Haar measure, and integrals over spherical shells
 
@@ -80,6 +78,8 @@ sides vanish.  The homogeneity hypotheses are asked only for the radii of the sh
   homogeneous function `f₂(·, ξ)` of degree `-4` over the open annulus `2|ξ| < |ℓ| < π/2`,
   `ln(π / (4|ξ|)) ∫_{S³} f₂(ω, ξ) dσ(ω)`.
 -/
+
+@[expose] public section
 
 open Set Metric MeasureTheory Measure Real
 open scoped Pointwise

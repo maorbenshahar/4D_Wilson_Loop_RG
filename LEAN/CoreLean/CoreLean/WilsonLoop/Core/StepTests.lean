@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.History
 public import CoreLean.WilsonLoop.Core.StepCascade
 public import CoreLean.WilsonLoop.Core.StepWeights
 
-@[expose] public section
-
 /-!
 # The tests of the fluctuation field and the weights of a step
 
@@ -98,6 +96,8 @@ outside the new region.
 * Core, `def:step-regions`(v), (vi), `def:step-weights`, `def:step-operation` and the text after
   it, `def:inner-integral`, `prop:boundary-change`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.ComplexDerivCalculus
-import CoreLean.WilsonLoop.Core.TorusSymbolBlochFibre
+module
+
+public import CoreLean.WilsonLoop.Core.ComplexDerivCalculus
+public import CoreLean.WilsonLoop.Core.TorusSymbolBlochFibre
 
 /-!
 # The symbols of the fibres of the vertices of composites and inverses, for every reading
@@ -38,6 +40,8 @@ hypothesis of these rules at the Bloch waves.
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`,
   `S-prop:bare-polarisation`.
 -/
+
+@[expose] public section
 
 open Filter Function Representation AddAction
 

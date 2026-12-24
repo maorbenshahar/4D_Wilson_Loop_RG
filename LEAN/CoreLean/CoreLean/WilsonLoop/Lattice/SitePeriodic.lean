@@ -1,4 +1,6 @@
-import CoreLean.Lattice
+module
+
+public import CoreLean.Lattice
 
 /-!
 # Translations of the periodic lattice
@@ -18,6 +20,8 @@ translations, hence constant if it is invariant, and
 * `CoreLean.Site.ofNat`, `Site.ofNat_add_single`, `Site.ofNat_add_nsmul_single`,
   `Site.ofNat_val`: the reduction of `ℕ⁴` to the torus.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

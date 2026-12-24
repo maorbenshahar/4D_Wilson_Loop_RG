@@ -1,6 +1,8 @@
-import Mathlib.Algebra.GroupWithZero.Defs
-import Mathlib.Topology.Algebra.Monoid.Defs
-import Mathlib.Topology.Order.OrderClosed
+module
+
+public import Mathlib.Algebra.GroupWithZero.Defs
+public import Mathlib.Topology.Algebra.Monoid.Defs
+public import Mathlib.Topology.Order.OrderClosed
 
 /-!
 # Multiplication near zero
@@ -8,6 +10,8 @@ import Mathlib.Topology.Order.OrderClosed
 * `eventually_const_mul_le_nhds_zero` bounds a constant multiple of a variable near zero by
   any positive constant, without a sign condition on the multiplier.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

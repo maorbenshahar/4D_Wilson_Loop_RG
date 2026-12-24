@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.BlochNormalisationDilation
-import CoreLean.WilsonLoop.Core.BlochNormalisationGauge
-import CoreLean.WilsonLoop.Core.BlochNormalisationTranslation
-import CoreLean.WilsonLoop.Core.LevelBlochTranslations
-import CoreLean.WilsonLoop.Core.LevelOperatorCovariance
+module
+
+public import CoreLean.WilsonLoop.Core.BlochNormalisationDilation
+public import CoreLean.WilsonLoop.Core.BlochNormalisationGauge
+public import CoreLean.WilsonLoop.Core.BlochNormalisationTranslation
+public import CoreLean.WilsonLoop.Core.LevelBlochTranslations
+public import CoreLean.WilsonLoop.Core.LevelOperatorCovariance
 
 /-!
 # The terms of the current of the chain at translated and gauge transformed configurations
@@ -60,6 +62,8 @@ of the levels read means, `Core/LevelLandauConfigMeans.lean`).
   `S-prop:one-loop-window` (Step 2).
 * Core `def:lattices`, `lem:average`(iii), (iv), `thm:background-field`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

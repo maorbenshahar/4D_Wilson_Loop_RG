@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Complexification
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSesq
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Complexification
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSesq
 
 /-!
 # The complexification of a real inner product space as a complex inner product space
@@ -58,6 +60,8 @@ products on the tensor products `E ⊗[𝕜] F` of inner product spaces over the
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"): the fibres of the operators
   at `U = 1` act on the complexified fields of a cell, with their inner product.
 -/
+
+@[expose] public section
 
 open scoped ComplexConjugate InnerProductSpace
 

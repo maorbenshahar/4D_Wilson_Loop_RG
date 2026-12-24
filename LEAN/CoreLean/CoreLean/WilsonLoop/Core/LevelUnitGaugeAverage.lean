@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.LevelUnitLattice
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
 public import CoreLean.WilsonLoop.Core.WindowIdentity
 
-@[expose] public section
-
 /-!
 # The coarse gauge average of a level on its unit lattice
 
@@ -56,6 +54,8 @@ which the Gram form of the gauge fixing is computed
 * Supplement `S-eq:linear-setting`, `S-prop:current-terms` (step (b)).
 * Core `eq:block-average`, `def:unit-form`, `eq:unit-gauge-fixing`, `prop:relative-average`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

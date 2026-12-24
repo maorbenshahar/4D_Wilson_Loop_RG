@@ -1,5 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Radical
-import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Radical
+public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
 # Gaussian integrals with a linear term or a quadratic perturbation of low rank
@@ -45,6 +48,8 @@ integral is explicit, `∫ e^{-Q/2 + ℓ} dx = e^{½⟨ℓ, Q⁻¹ℓ⟩} ∫ e^
 
 * Core, `lem:activity-term` (the proof, step E).
 -/
+
+@[expose] public section
 
 open MeasureTheory Module
 

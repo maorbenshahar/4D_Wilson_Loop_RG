@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.FullSeqBlockFormOne
-import CoreLean.WilsonLoop.Core.LevelLandauInvertible
+module
+
+public import CoreLean.WilsonLoop.Core.FullSeqBlockFormOne
+public import CoreLean.WilsonLoop.Core.LevelLandauInvertible
 
 /-!
 # The block operator of a level at `U = 1` in terms of the operators of the levels
@@ -26,6 +28,8 @@ bonds of the layer `T^{(j)}`, is `(Q̃ (Δ_𝖺)_ℝ⁻¹ Q̃ᵀ)⁻¹ - a_j^{-2
 * Core `def:landau-operators`(iv), `def:unit-form`, `eq:unit-form`; Supplement `S-sec:symbols`
   ("Symbols").
 -/
+
+@[expose] public section
 
 noncomputable section
 

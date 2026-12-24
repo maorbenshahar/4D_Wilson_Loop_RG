@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
-import CoreLean.WilsonLoop.Proof.ParameterConstantsExist
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
+public import CoreLean.WilsonLoop.Proof.ParameterConstantsExist
 
 /-!
 # Smallness along the tubes for small `γ` — [WL] `app:constants`, stage 6
@@ -55,6 +57,8 @@ constants, where `.and` combines bounds and `.eventually_forall` uses all settin
 * Core, `def:admissible`, `lem:cascade-factor`, `lem:old-tests`, `prop:boundary-change`,
   `eq:join-room`, `lem:kept-pieces`.
 -/
+
+@[expose] public section
 
 open Filter
 

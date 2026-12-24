@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.LevelGaugeAverage
-import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
-import CoreLean.WilsonLoop.Core.UnitAverageTrivial
+module
+
+public import CoreLean.WilsonLoop.Core.LevelGaugeAverage
+public import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
+public import CoreLean.WilsonLoop.Core.UnitAverageTrivial
 
 /-!
 # The composite of the coarse gauge averages
@@ -31,6 +33,8 @@ vanishes exactly on the `𝔤`-valued `0`-forms which `Q'_j(1)` annihilates
 * Supplement `S-eq:linear-setting`, `S-sec:symbols` ("The operators").
 * Core `eq:block-average`, `def:relative-average-order`.
 -/
+
+@[expose] public section
 
 open LinearMap
 open CoreLean.MultiscaleAverages CoreLean.RelativeAverage

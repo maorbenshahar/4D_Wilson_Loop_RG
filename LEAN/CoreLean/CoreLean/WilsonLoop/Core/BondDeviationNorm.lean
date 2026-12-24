@@ -1,5 +1,7 @@
-import CoreLean.LatticeKappa
-import CoreLean.WilsonLoop.Core.LocalDeviationTest
+module
+
+public import CoreLean.LatticeKappa
+public import CoreLean.WilsonLoop.Core.LocalDeviationTest
 
 /-!
 # The deviation at a bond as the norm of a difference
@@ -27,6 +29,8 @@ of those files a rebuild.
 
 * Core `eq:deviation-test`, `lem:norms`(ii), `lem:average`(i).
 -/
+
+@[expose] public section
 
 open scoped ENNReal Matrix.Norms.L2Operator
 

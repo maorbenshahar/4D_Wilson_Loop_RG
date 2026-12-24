@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPi
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
 
-@[expose] public section
-
 /-!
 # Complexifications of real representations
 
@@ -40,6 +38,8 @@ Bloch blocks are sums of complex fibre traces (`Representation.fibreTrace`,
   the translations of the complex functions is the translation of the real `ℓ²` functions, so it
   is unitary.
 -/
+
+@[expose] public section
 
 namespace RealForm
 

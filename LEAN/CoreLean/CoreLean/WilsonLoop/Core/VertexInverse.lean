@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.VertexCalculus
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MapInverse
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
+module
+
+public import CoreLean.WilsonLoop.Core.VertexCalculus
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MapInverse
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 
 /-!
 # The vertices of the inverses of families of maps
@@ -42,6 +44,8 @@ so the singular sets do not grow.
 * Supplement `S-prop:bare-polarisation` (Step 2), `S-eq:vertex-symbols`, `S-sec:symbols`
   ("Symbols").
 -/
+
+@[expose] public section
 
 open Filter Finset Function Representation
 open scoped Topology

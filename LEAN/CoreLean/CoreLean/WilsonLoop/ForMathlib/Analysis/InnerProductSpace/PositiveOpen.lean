@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compress
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.OpenConditions
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
 
-@[expose] public section
-
 /-!
 # Positivity of a form on a subspace is an open condition
 
@@ -40,6 +38,8 @@ open conditions of `OpenConditions.lean`).
 * `LinearMap.eventually_inner_apply_pos_of_tendsto`: **positivity transversally to the range is
   an open condition**.
 -/
+
+@[expose] public section
 
 open Filter Topology LinearMap
 open scoped RealInnerProductSpace

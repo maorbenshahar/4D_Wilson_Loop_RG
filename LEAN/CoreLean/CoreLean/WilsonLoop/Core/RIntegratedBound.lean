@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BoxDensityBound
-import CoreLean.WilsonLoop.Core.RIntegratedCoreTerm
-import CoreLean.WilsonLoop.Core.ROperationTestBound
+module
+
+public import CoreLean.WilsonLoop.Core.BoxDensityBound
+public import CoreLean.WilsonLoop.Core.RIntegratedCoreTerm
+public import CoreLean.WilsonLoop.Core.ROperationTestBound
 
 /-!
 # The operation with the first class integrated out keeps the domination by the tests
@@ -30,6 +32,8 @@ the old integrand and the factors `Π^Θ_X` do not vanish, the new field is such
 * Core, `def:r-operation`, `lem:r-term`, `eq:box-density`, `lem:box-tests`, `thm:r-operation`(v),
   `def:density`(iv).
 -/
+
+@[expose] public section
 
 open Asymptotics Finset MeasureTheory
 

@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.Density
 public import CoreLean.WilsonLoop.Core.StepWeights
 public import CoreLean.WilsonLoop.Core.SuccessiveSequences
 
-@[expose] public section
-
 /-!
 # The data of the operation, the bonds of the stages and the successive data
 
@@ -76,6 +74,8 @@ defines the numbers which the stages read, the sets of bonds and points of a sta
 * Core, `sec:treated-regions`, `def:successive-sequences`, `sec:preparatory`,
   `def:preparatory-tests`, `lem:stage-invariance`, `lem:average`(iii), `lem:r-decomposition`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset
 

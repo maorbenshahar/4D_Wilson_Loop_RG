@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.TorusLatticesPatches
 public import CoreLean.WilsonLoop.Core.Sequence
 public import CoreLean.WilsonLoop.Lattice.ConfigCast
 
-@[expose] public section
-
 /-!
 # Sequences of domains on the torus — `DomainSeq.toSeqDom`, closed unions of fine cells
 
@@ -98,6 +96,8 @@ The lemmas this file needs in upstream's namespaces are in `Core/TorusLatticesPa
 
 * Core, `def:lattices`, `def:grids`, `def:sequence`, `eq:separation`.
 -/
+
+@[expose] public section
 
 open Set
 

@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.DensityStepConstruction
+module
+
+public import CoreLean.WilsonLoop.Core.DensityStepConstruction
 
 /-!
 # The step of a density with a further factor on its terms — [WL] `prop:step-identity`
@@ -51,6 +53,8 @@ invariant.
 * [WL] `prop:step-identity`, `eq:carried-loop`, `eq:carried-step`, `eq:numerator-integral`.
 * Core, `lem:step-term`, `eq:step-term`, `thm:step-identity`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

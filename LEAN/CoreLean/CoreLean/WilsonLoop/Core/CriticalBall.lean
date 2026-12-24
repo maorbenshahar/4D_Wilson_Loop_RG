@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.GaugeGroup.Connected
-import CoreLean.RetainedNearbyCriticalUniform
+module
+
+public import CoreLean.WilsonLoop.GaugeGroup.Connected
+public import CoreLean.RetainedNearbyCriticalUniform
 
 /-!
 # The analytic solution on a uniform ball about a critical field
@@ -25,6 +27,8 @@ exponent above any prescribed lower bound before prescribing the regularity.
 
 * Core `thm:critical`, `lem:nearby-critical`, `eq:coordinates-constant`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator Topology
 open Filter

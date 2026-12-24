@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiDiracOn
-import CoreLean.WilsonLoop.Proof.Haar
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiDiracOn
+public import CoreLean.WilsonLoop.Proof.Haar
 
 /-!
 # The Haar measure of the gauge transformations of a set of points
@@ -24,6 +26,8 @@ the product of the Haar measures over `A` and the extension by `1` off `A` (`Sca
 the gauge fixing of a step, Core `thm:step-identity`).  This is the same measure
 (`GaugeTransform.map_extend_pi_haar`).
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

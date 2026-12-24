@@ -1,11 +1,13 @@
-import CoreLean.WilsonLoop.Core.ExpFieldChart
-import CoreLean.WilsonLoop.Core.LevelBlockOperators
-import CoreLean.WilsonLoop.Core.LevelFormBlochFamilies
-import CoreLean.WilsonLoop.Core.LevelLogTaylorSymbols
-import CoreLean.WilsonLoop.Core.LevelStarProjectionSymbols
-import CoreLean.WilsonLoop.Core.StarGammaFactor
-import CoreLean.WilsonLoop.Core.UnitCentralMapStencil
-import CoreLean.WilsonLoop.GaugeGroup.LieComplexificationConj
+module
+
+public import CoreLean.WilsonLoop.Core.ExpFieldChart
+public import CoreLean.WilsonLoop.Core.LevelBlockOperators
+public import CoreLean.WilsonLoop.Core.LevelFormBlochFamilies
+public import CoreLean.WilsonLoop.Core.LevelLogTaylorSymbols
+public import CoreLean.WilsonLoop.Core.LevelStarProjectionSymbols
+public import CoreLean.WilsonLoop.Core.StarGammaFactor
+public import CoreLean.WilsonLoop.Core.UnitCentralMapStencil
+public import CoreLean.WilsonLoop.GaugeGroup.LieComplexificationConj
 
 /-!
 # The vertices of the operators of the normalisation of a step
@@ -78,6 +80,8 @@ Bloch waves of the top lattice.
 * [WL] `eq:gaussian-normalisation`; Core `lem:unit-average-bond`, `def:unit-form`,
   `thm:unit-lattice`.
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Topology Matrix.Norms.L2Operator

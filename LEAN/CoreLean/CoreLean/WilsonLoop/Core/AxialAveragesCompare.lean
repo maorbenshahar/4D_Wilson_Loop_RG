@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.AxialStraightData
+module
+
+public import CoreLean.WilsonLoop.Core.AxialStraightData
 
 /-!
 # The averages of two fields in the axial gauge with close averages of a higher order
@@ -26,6 +28,8 @@ the two fields.
 * Core, `cor:axial-straight`, `lem:chain-transport`(iii), `lem:old-tests` and its proofs of (i),
   "The lower layers", and of (ii), "The function `B`".
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -9,8 +9,6 @@ public import CoreLean.WilsonLoop.Proof.PlaquetteTest
 public import CoreLean.WilsonLoop.Core.MinimalSequence
 public import Mathlib.Algebra.Group.Action.Pointwise.Finset
 
-@[expose] public section
-
 /-!
 # Gauge fields on a support and the regular fields
 
@@ -100,6 +98,8 @@ transformations.
   and connected (`sec:group`).  `gauge_mem_regularFields` holds for every gauge group, compact or
   not.
 -/
+
+@[expose] public section
 
 open Finset
 

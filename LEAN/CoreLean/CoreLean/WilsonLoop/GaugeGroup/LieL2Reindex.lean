@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.GaugeGroup.LieL2
-import Mathlib.Analysis.InnerProductSpace.Adjoint
+module
+
+public import CoreLean.WilsonLoop.GaugeGroup.LieL2
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-!
 # Pull-backs and extensions by zero of the `𝔤`-valued `ℓ²` functions
@@ -22,6 +24,8 @@ bonds is the map from the fields on `T` to the `1`-forms, and its transpose is t
 * `CoreLean.GaugeGroup.LieSpace.adjoint_extendL2`: the transpose of the extension by zero along an
   injective map is the pull-back.
 -/
+
+@[expose] public section
 
 open scoped RealInnerProductSpace
 

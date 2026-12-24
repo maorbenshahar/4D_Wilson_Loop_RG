@@ -1,7 +1,9 @@
-import CoreLean.ComponentWeight
-import CoreLean.RetainedKernelInverseLayer
-import CoreLean.RetainedLandauOperatorsStatement
-import CoreLean.WilsonLoop.Core.SummationNumbers
+module
+
+public import CoreLean.ComponentWeight
+public import CoreLean.RetainedKernelInverseLayer
+public import CoreLean.RetainedLandauOperatorsStatement
+public import CoreLean.WilsonLoop.Core.SummationNumbers
 
 /-!
 # The layer inverse in the free Hessian
@@ -24,6 +26,8 @@ is measured in operator norm, so only the conversion on input costs `√N`.
 Core, `lem:free-hessian` (the comparison), `eq:block-form-inverse`,
 `eq:summation`, `lem:norms`(i).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 
@@ -85,7 +89,7 @@ private theorem norm_layer_inverse_term_le
         Real.exp (-(δ * dB S (layerInitialCenter c.val) (layerInitialCenter p.val))) *
           hs X * hs Y := by
   by_cases hx : X = 0
-  · simp [hx, ntr, RegularAverages.hs_zero']
+  · simp [hx, ntr, CoreLean.SupportCont.hs_zero]
   have hac := hc hx
   have hy : a⁻¹ • Y ∈ G.lieC := by
     rw [← Complex.coe_smul]

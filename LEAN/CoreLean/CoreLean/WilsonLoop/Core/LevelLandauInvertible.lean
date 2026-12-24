@@ -1,10 +1,12 @@
-import CoreLean.WilsonLoop.Core.CurrentContinuity
-import CoreLean.WilsonLoop.Core.LandauOperatorsTendsto
-import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
-import CoreLean.WilsonLoop.Core.LevelCurrents
-import CoreLean.WilsonLoop.Core.SequenceOperatorsAtOne
-import CoreLean.WilsonLoop.Lattice.ConfigCastMove
-import CoreLean.WilsonLoop.Lattice.ConfigTopology
+module
+
+public import CoreLean.WilsonLoop.Core.CurrentContinuity
+public import CoreLean.WilsonLoop.Core.LandauOperatorsTendsto
+public import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
+public import CoreLean.WilsonLoop.Core.LevelCurrents
+public import CoreLean.WilsonLoop.Core.SequenceOperatorsAtOne
+public import CoreLean.WilsonLoop.Lattice.ConfigCastMove
+public import CoreLean.WilsonLoop.Lattice.ConfigTopology
 
 /-!
 # The inverses of the steps of the levels near the trivial configuration
@@ -45,6 +47,8 @@ The open steps are the general statements of `Core/SequenceOperatorsAtOne.lean`.
 * Supplement `S-prop:current-terms` (a), (c).
 * Core `def:operators`, `def:landau-operators`, `thm:landau-operators`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

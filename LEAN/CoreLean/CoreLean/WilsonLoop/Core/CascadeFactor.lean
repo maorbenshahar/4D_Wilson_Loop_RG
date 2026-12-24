@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.LastTestsConditions
-import CoreLean.WilsonLoop.Core.SmallOldComponents
+module
+
+public import CoreLean.WilsonLoop.Core.LastTestsConditions
+public import CoreLean.WilsonLoop.Core.SmallOldComponents
 
 /-!
 # The factors of the cascade — `lem:cascade-factor`(ii)
@@ -48,6 +50,8 @@ Part (i) of the lemma, the comparisons within one family, is in `Core/Admissible
 * Core, `def:admissible`, `def:treated-components`, `lem:cascade-factor`,
   `eq:cascade-factor-bounds`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

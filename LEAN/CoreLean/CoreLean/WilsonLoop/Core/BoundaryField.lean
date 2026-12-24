@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.Core.LocalisedSequence
 public import CoreLean.WilsonLoop.Core.StepBackground
 public import CoreLean.WilsonLoop.Core.StepRegions
 
-@[expose] public section
-
 /-!
 # The boundary field of a step — `def:boundary-field`(i)–(iii), `eq:covariant-boundary-field`
 
@@ -118,6 +116,8 @@ formed by a step and to the formation of a label.
   `def:boundary-field`(i)–(iii), `eq:boundary-field`, `eq:covariant-boundary-field`,
   `lem:boundary-covariance`, `def:other-terms`(ii).
 -/
+
+@[expose] public section
 
 open Finset
 

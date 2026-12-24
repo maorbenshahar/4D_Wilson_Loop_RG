@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
-import CoreLean.WilsonLoop.Core.TopCoarseBounds
-import CoreLean.WilsonLoop.Core.TowerChart
+module
+
+public import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
+public import CoreLean.WilsonLoop.Core.TopCoarseBounds
+public import CoreLean.WilsonLoop.Core.TowerChart
 
 /-!
 # Bounds for the three determinants of the top level
@@ -26,6 +28,8 @@ splitting completes the transverse form by the identity.
 Supplement `S-prop:top-level` (a)–(e), `S-eq:top-split`, `S-eq:top-vertices`,
 `S-eq:top-integral`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Matrix.Norms.L2Operator

@@ -4,8 +4,6 @@ public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Analysis.Normed.Module.ContinuousInverse
 public import Mathlib.Analysis.Normed.Ring.Units
 
-@[expose] public section
-
 /-!
 # Inclusions of kernels in the limit
 
@@ -35,6 +33,8 @@ on `ker Q x`.
 * `ContinuousLinearMap.ker_le_ker_of_hasDerivAt_of_hasRightInverse`,
   `ContinuousLinearMap.ker_le_ker_of_hasDerivAt`: the derivative forms.
 -/
+
+@[expose] public section
 
 open Filter Topology
 

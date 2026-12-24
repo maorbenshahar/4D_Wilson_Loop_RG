@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
-import CoreLean.WilsonLoop.Core.TorusSymbol
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.ZMultiplesPi
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Weak
+module
+
+public import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
+public import CoreLean.WilsonLoop.Core.TorusSymbol
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.ZMultiplesPi
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Weak
 
 /-!
 # A symbol of a family on the tori is unique off its singular points
@@ -40,6 +42,8 @@ symbols can stand for any other.
 
 * Supplement `S-sec:symbols` ("Symbols"), `S-lem:infinite-volume`.
 -/
+
+@[expose] public section
 
 open Filter Function Topology
 open scoped Real

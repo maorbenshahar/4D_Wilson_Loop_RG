@@ -2,8 +2,6 @@ module
 
 public import Mathlib.MeasureTheory.Group.Integral
 
-@[expose] public section
-
 /-!
 # Conjugation preserves a left and right invariant measure
 
@@ -27,6 +25,8 @@ gauge transformations of one stage by the group of a later stage (Balaban Core,
 `lem:r-decomposition`, proof; `Label.integral_stageGaugeConj`).  The names avoid `conj`, which in
 Mathlib's `MeasureTheory.integral_conj` is the complex conjugation.
 -/
+
+@[expose] public section
 
 namespace MeasureTheory
 

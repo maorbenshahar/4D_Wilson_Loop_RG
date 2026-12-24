@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeContDiff
-import CoreLean.WilsonLoop.Core.FibreSymbolUnique
-import CoreLean.WilsonLoop.Core.VertexSymbolsZeroMomentum
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MemSubmodule
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiApply
+module
+
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeContDiff
+public import CoreLean.WilsonLoop.Core.FibreSymbolUnique
+public import CoreLean.WilsonLoop.Core.VertexSymbolsZeroMomentum
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MemSubmodule
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiApply
 
 /-!
 # Bond-local stencils at constant fields
@@ -70,6 +72,8 @@ constant configurations, where `J(U) = 0`, gives the symbols of `𝐇 D` at zero
 * Supplement `S-prop:bare-polarisation` (Step 2), `S-eq:vertex-symbols`, `S-sec:symbols`
   ("Symbols").
 -/
+
+@[expose] public section
 
 open AddAction Filter Function Representation
 open scoped Topology Real ContDiff

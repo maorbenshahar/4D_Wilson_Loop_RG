@@ -8,8 +8,6 @@ public import CoreLean.WilsonLoop.Core.DeterminingSet
 public import CoreLean.WilsonLoop.Core.HessianContinuous
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Order.SSupImage
 
-@[expose] public section
-
 /-!
 # The parts of the block norms: seminorms continuous in the configuration — `def:block-bounds`
 
@@ -42,6 +40,8 @@ on the block `Δ(y)` times the spacing `a₀a_y`.
 
 * Core, `def:block-bounds`, `def:divergence-kinds`, `eq:local-holder-norm`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

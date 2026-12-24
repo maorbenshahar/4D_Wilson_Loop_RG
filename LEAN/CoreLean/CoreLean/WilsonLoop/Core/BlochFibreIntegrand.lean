@@ -8,8 +8,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.SymmBilinear
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochOneLoop
 
-@[expose] public section
-
 /-!
 # The one-loop integrand of a coset sum of `log det`
 
@@ -97,6 +95,8 @@ at the plane wave of a label `q` of momentum `p`, on every torus `(ℤ/K)^4`:
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets", "Symbols"),
   `S-lem:infinite-volume`, `S-prop:bare-polarisation`, `S-prop:top-level`.
 -/
+
+@[expose] public section
 
 open Filter Finset Matrix Module Representation
 open scoped Topology Matrix.Norms.L2Operator

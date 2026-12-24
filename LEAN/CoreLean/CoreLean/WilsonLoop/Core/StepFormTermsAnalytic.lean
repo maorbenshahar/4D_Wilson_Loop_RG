@@ -1,13 +1,15 @@
-import CoreLean.WilsonLoop.Core.CompressedDrazinAnalytic
-import CoreLean.WilsonLoop.Core.CompressedInverseAnalytic
-import CoreLean.WilsonLoop.Core.LandauOperatorsAnalytic
-import CoreLean.WilsonLoop.Core.LevelBlockFormCosets
-import CoreLean.WilsonLoop.Core.LevelCurrents
-import CoreLean.WilsonLoop.Core.LevelLandauAnalytic
-import CoreLean.WilsonLoop.Core.LevelLandauInvertible
-import CoreLean.WilsonLoop.Core.LevelStepTranslation
-import CoreLean.WilsonLoop.Core.StepOperatorsWithAnalytic
-import CoreLean.WilsonLoop.Core.UnitMapsAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.CompressedDrazinAnalytic
+public import CoreLean.WilsonLoop.Core.CompressedInverseAnalytic
+public import CoreLean.WilsonLoop.Core.LandauOperatorsAnalytic
+public import CoreLean.WilsonLoop.Core.LevelBlockFormCosets
+public import CoreLean.WilsonLoop.Core.LevelCurrents
+public import CoreLean.WilsonLoop.Core.LevelLandauAnalytic
+public import CoreLean.WilsonLoop.Core.LevelLandauInvertible
+public import CoreLean.WilsonLoop.Core.LevelStepTranslation
+public import CoreLean.WilsonLoop.Core.StepOperatorsWithAnalytic
+public import CoreLean.WilsonLoop.Core.UnitMapsAnalytic
 
 /-!
 # The three terms of the form of the step are real analytic on the Bloch cosets
@@ -96,6 +98,8 @@ family (`eventually_analyticAt_chainLandauConfig_comp`, `eventually_isGField_lev
   (c), `S-eq:step-form`.
 * Core `def:landau-operators`(iv), `def:unit-form`.
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Topology Matrix.Norms.L2Operator

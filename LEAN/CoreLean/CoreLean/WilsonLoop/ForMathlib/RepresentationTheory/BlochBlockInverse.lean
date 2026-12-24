@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
 
-@[expose] public section
-
 /-!
 # Inverses and range projections on the Bloch blocks
 
@@ -32,6 +30,8 @@ replaced by an operator analytic there with the same blocks off the coset `ℤp`
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets").
 -/
+
+@[expose] public section
 
 open Filter Function LinearMap
 open scoped InnerProductSpace Topology

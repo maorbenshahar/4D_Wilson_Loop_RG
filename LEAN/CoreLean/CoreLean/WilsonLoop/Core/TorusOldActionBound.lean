@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.CutoffIntegralBound
-import CoreLean.WilsonLoop.Core.StepFunctional
-import CoreLean.WilsonLoop.Core.TrivialBackgroundField
+module
+
+public import CoreLean.WilsonLoop.Core.CutoffIntegralBound
+public import CoreLean.WilsonLoop.Core.StepFunctional
+public import CoreLean.WilsonLoop.Core.TrivialBackgroundField
 
 /-!
 # The old action of a torus at the minimal configurations of its averages
@@ -73,6 +75,8 @@ the fluctuations of the step `j → j + 1`.
   `prop:space-stability`(ii), `lem:restriction`.
 * [WL] `eq:gaussian-normalisation`, `lem:zero-coupling-family`.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Matrix.Norms.L2Operator

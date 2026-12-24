@@ -2,8 +2,6 @@ module
 
 public import CoreLean.UnitLatticeIVLandau
 
-@[expose] public section
-
 /-!
 # The Hessian under the isometries, at configurations in the stabiliser of `𝔤^c`
 
@@ -59,6 +57,8 @@ preserve `𝔤^c` for the transport to preserve the forms with values in `𝔤^c
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `def:hessian`, `eq:action-expansion`,
   `def:grid-maps`(iii), the proof of `lem:permuted-grid-maps`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

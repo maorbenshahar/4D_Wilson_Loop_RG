@@ -1,7 +1,9 @@
-import CoreLean.UnitInverseIV10
-import CoreLean.WilsonLoop.Core.LayerSchur
-import CoreLean.WilsonLoop.Core.StepWalks
-import CoreLean.WilsonLoop.Core.WalkTermFamilyProduct
+module
+
+public import CoreLean.UnitInverseIV10
+public import CoreLean.WilsonLoop.Core.LayerSchur
+public import CoreLean.WilsonLoop.Core.StepWalks
+public import CoreLean.WilsonLoop.Core.WalkTermFamilyProduct
 
 /-!
 # The norm `‖·‖₂` of an operator expanded by a family of walk terms from data to data
@@ -28,6 +30,8 @@ norm on `LBond T → M_N(ℂ)` which upstream states with `lem:unit-second-entry
 * Core, `def:walk-expansion`, `lem:unit-form-walks`(ii), `lem:unit-second-entry`(ii),
   `lem:summation`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

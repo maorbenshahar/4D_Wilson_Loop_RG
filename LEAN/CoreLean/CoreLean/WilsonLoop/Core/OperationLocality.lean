@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.OperationFactors
 public import CoreLean.WilsonLoop.Core.StageLocality
 
-@[expose] public section
-
 /-!
 # The factor of the box and the products of a component read the bonds `B_X` only
 
@@ -64,6 +62,8 @@ the box of `Y` (`def:r-operation`(i), `def:box-fluctuation`), and with it the pr
 * Core, `def:box-fluctuation`(i)–(v), `def:r-operation`(i), `def:regular-data`, `thm:minimiser`,
   `lem:average`(ii), `lem:r-decomposition`.
 -/
+
+@[expose] public section
 
 open Finset
 

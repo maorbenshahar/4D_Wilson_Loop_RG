@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Proof.LatticeInvariance
 public import CoreLean.WilsonLoop.Proof.ProductMeasure
 
-@[expose] public section
-
 /-!
 # Reflection positivity of the lattice theory
 
@@ -42,6 +40,8 @@ halves of the torus which they bound.  A site `x` is located by its *level*, the
 * The proof of the positivity is `MeasureTheory.integral_mul_conj_comp_eq`, applied to the
   function `F exp (-β B)` on the product of the copies of the group over the positive bonds.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.LandauLogCoordinates
+module
+
+public import CoreLean.WilsonLoop.Core.LandauLogCoordinates
 
 /-!
 # The Taylor symbols of the logarithmic coordinates of the levels
@@ -31,6 +33,8 @@ through the derivatives of the averages at the trivial background
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-lem:top-taylor` (i), `S-prop:top-level` (d),
   `S-sec:symbols`; Core `lem:average`, `prop:relative-average`(iii).
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Topology

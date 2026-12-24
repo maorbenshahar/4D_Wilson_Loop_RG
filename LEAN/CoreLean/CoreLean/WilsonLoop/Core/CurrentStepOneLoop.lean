@@ -1,10 +1,12 @@
-import CoreLean.WilsonLoop.Core.ChainTorusSides
-import CoreLean.WilsonLoop.Core.CurrentTermSplit
-import CoreLean.WilsonLoop.Core.CurrentWard
-import CoreLean.WilsonLoop.Core.GaugeParameterSymbol
-import CoreLean.WilsonLoop.Core.HessianDifference
-import CoreLean.WilsonLoop.Core.HessianDifferenceOne
-import CoreLean.WilsonLoop.Core.PolarisationSplitSum
+module
+
+public import CoreLean.WilsonLoop.Core.ChainTorusSides
+public import CoreLean.WilsonLoop.Core.CurrentTermSplit
+public import CoreLean.WilsonLoop.Core.CurrentWard
+public import CoreLean.WilsonLoop.Core.GaugeParameterSymbol
+public import CoreLean.WilsonLoop.Core.HessianDifference
+public import CoreLean.WilsonLoop.Core.HessianDifferenceOne
+public import CoreLean.WilsonLoop.Core.PolarisationSplitSum
 
 /-!
 # The vertex and the loop of the term of the current as one-loop integrals
@@ -66,6 +68,8 @@ to the integrals by `S-lem:infinite-volume`, with the bounds of `S-lem:one-loop-
   `S-eq:current-polarisation-split`, `S-eq:theta-trace`, `S-lem:one-loop-lipschitz`,
   `S-lem:infinite-volume`, `S-lem:coercive-step`, `S-sec:symbols` ("Symbols", "Bloch norms").
 -/
+
+@[expose] public section
 
 open Filter Matrix Function CoreLean.MomentumSymbols
 open scoped Topology Real Matrix.Norms.L2Operator

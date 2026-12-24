@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.OneLoopTadpoleBubble
-import CoreLean.WilsonLoop.Core.VertexSymbolsContDiffOff
-import CoreLean.WilsonLoop.Core.VertexSymbolsZeroMomentum
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.WeakZero
+module
+
+public import CoreLean.WilsonLoop.Core.OneLoopTadpoleBubble
+public import CoreLean.WilsonLoop.Core.VertexSymbolsContDiffOff
+public import CoreLean.WilsonLoop.Core.VertexSymbolsZeroMomentum
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.WeakZero
 
 /-!
 # Symbols which vanish to the second order at zero external momentum
@@ -43,6 +45,8 @@ the one-loop integrand.
 
 * Supplement `S-prop:bare-polarisation` (Step 2), `S-eq:vertex-symbols`, `S-eq:hessian-defect`.
 -/
+
+@[expose] public section
 
 open Filter Module
 open scoped Topology

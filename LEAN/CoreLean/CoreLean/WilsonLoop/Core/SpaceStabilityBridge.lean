@@ -1,9 +1,11 @@
-import CoreLean.SS4g
-import CoreLean.WilsonLoop.Core.MinimiserPairs
-import CoreLean.WilsonLoop.Core.MovedPairForms
-import CoreLean.WilsonLoop.Core.PairQuadAdmissible
-import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
-import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
+module
+
+public import CoreLean.SS4g
+public import CoreLean.WilsonLoop.Core.MinimiserPairs
+public import CoreLean.WilsonLoop.Core.MovedPairForms
+public import CoreLean.WilsonLoop.Core.PairQuadAdmissible
+public import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
+public import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
 
 /-!
 # Our pairs as upstream's pairs, for the estimates of `prop:space-stability`(i)
@@ -47,6 +49,8 @@ lattice.
 * Core `prop:space-stability`(i), `def:pair-space`, `def:local-divergence-form`, `eq:holder`,
   `lem:current-expansion`.
 -/
+
+@[expose] public section
 
 open Set Complex
 

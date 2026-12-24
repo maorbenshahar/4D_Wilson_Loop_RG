@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.OuterVariables
-import CoreLean.WilsonLoop.Core.StageGaugeGroups
+module
+
+public import CoreLean.WilsonLoop.Core.OuterVariables
+public import CoreLean.WilsonLoop.Core.StageGaugeGroups
 
 /-!
 # The groups of the stages on the outer variables, and joint invariance
@@ -46,6 +48,8 @@ its values only (`χ^{(j)}_cpl`), and these do not change under the adjoint acti
 * Core, `lem:stage-invariance` and its proof, `lem:r-decomposition` and its proof,
   `lem:preparatory-geometry`, `def:preparatory-tests`(iv), `def:r-operation`(i).
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset
 

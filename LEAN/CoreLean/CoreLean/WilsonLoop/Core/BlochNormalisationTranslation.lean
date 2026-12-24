@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.BlochNormalisation
-import CoreLean.WilsonLoop.Core.TorusStepFormTranslation
-import CoreLean.WilsonLoop.Core.UnitChartLatticeSymm
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussianIsometry
+module
+
+public import CoreLean.WilsonLoop.Core.BlochNormalisation
+public import CoreLean.WilsonLoop.Core.TorusStepFormTranslation
+public import CoreLean.WilsonLoop.Core.UnitChartLatticeSymm
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussianIsometry
 
 /-!
 # The restrictions of `log Z` to the Bloch blocks are invariant under the translations
@@ -46,6 +48,8 @@ translations of the fine lattice with no condition at the moved configuration,
 * Supplement `S-sec:symbols` ("Cosets"), `S-prop:one-loop-window` (Step 2).
 * Core `def:unit-form`, `def:unit-average`, `def:grid-maps`(iii), `lem:permuted-grid-maps`.
 -/
+
+@[expose] public section
 
 open Representation
 

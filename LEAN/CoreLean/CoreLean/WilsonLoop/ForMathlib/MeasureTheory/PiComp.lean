@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
 
 /-!
 # Finite products of measures: parts of the variables, and products of pairs
@@ -34,6 +36,8 @@ does not depend on the index it is `MeasurableEquiv.piSumSplit`
 (`MeasurableEquiv.piSplit_eq_piSumSplit`).  `MeasurableEquiv.piProd` is the measurable form of
 `Equiv.arrowProdEquivProdArrow`, whose families may depend on the index.
 -/
+
+@[expose] public section
 
 open Function Set
 

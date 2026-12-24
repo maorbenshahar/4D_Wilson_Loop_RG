@@ -3,8 +3,6 @@ module
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
 
-@[expose] public section
-
 /-!
 # The volume of `PiLp 2 E` is the product of the volumes of the factors
 
@@ -32,6 +30,8 @@ orthonormal bases of the factors: in these coordinates both sides are the Lebesg
 
 A Mathlib candidate, for `Mathlib/MeasureTheory/Measure/Haar/InnerProductSpace.lean`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Module WithLp
 

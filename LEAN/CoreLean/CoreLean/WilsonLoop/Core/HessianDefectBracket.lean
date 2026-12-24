@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.GaugeParameterBridge
-import CoreLean.WilsonLoop.GaugeGroup.Killing
-import CoreLean.WilsonLoop.GaugeGroup.LieL2Reindex
+module
+
+public import CoreLean.WilsonLoop.Core.GaugeParameterBridge
+public import CoreLean.WilsonLoop.GaugeGroup.Killing
+public import CoreLean.WilsonLoop.GaugeGroup.LieL2Reindex
 
 /-!
 # The operator `𝒩_U(j)` as a bracket with the current
@@ -35,6 +37,8 @@ off the Taylor coefficients of the current at `U = 1`.
 * Supplement `S-eq:hessian-defect`, `S-prop:bare-polarisation` (Step 2, "`𝐇 D = 𝒩_U(J)`").
 * Core `eq:gauge-defect`, `def:current`.
 -/
+
+@[expose] public section
 
 open LinearMap
 open scoped RealInnerProductSpace

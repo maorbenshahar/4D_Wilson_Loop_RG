@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.VertexSymbolsSecondOrder
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.WeakSecond
+module
+
+public import CoreLean.WilsonLoop.Core.VertexSymbolsSecondOrder
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.WeakSecond
 
 /-!
 # The parts of second order of vertex symbols at zero external momentum
@@ -43,6 +45,8 @@ order*, under the composites with families smooth at the internal momentum: the 
 
 * Supplement `S-prop:bare-polarisation` (Steps 2 and 3), `S-eq:vertex-symbols`.
 -/
+
+@[expose] public section
 
 open Filter Module
 open scoped Topology

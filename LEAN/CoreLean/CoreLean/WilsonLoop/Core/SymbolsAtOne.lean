@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.CovariantDerivativeVertices
+module
+
+public import CoreLean.WilsonLoop.Core.CovariantDerivativeVertices
 
 /-!
 # The fibre symbols of `𝐇`, `D Dᵀ`, `Dᵀ D` and of the Laplacians at `U = 1`
@@ -54,6 +56,8 @@ component").
 * Core `def:differences`(i), (v), `def:hessian`, `lem:covariance`(iii); Supplement
   `S-sec:symbols` ("Symbols"), `S-eq:feynman-functional`.
 -/
+
+@[expose] public section
 
 open Filter Representation AddAction CoreLean.MomentumSymbols
 

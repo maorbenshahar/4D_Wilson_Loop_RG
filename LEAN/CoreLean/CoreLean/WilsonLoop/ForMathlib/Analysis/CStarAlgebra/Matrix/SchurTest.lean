@@ -1,4 +1,6 @@
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # The test of Schur for the `L²` operator norm of a matrix
@@ -31,6 +33,8 @@ forms of the same argument for its kernels (`CoreLean.Schur.schur`, `SFBounds.sc
 `SFProjComp`'s `schur_L2`); this is the form for Mathlib's matrices, a Mathlib candidate for
 `Mathlib/Analysis/CStarAlgebra/Matrix.lean`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

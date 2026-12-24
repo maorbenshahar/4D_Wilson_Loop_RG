@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BondStencilConstantField
-import CoreLean.WilsonLoop.Core.HessianDifference
-import CoreLean.WilsonLoop.Core.VertexSymbolsZeroMomentum
+module
+
+public import CoreLean.WilsonLoop.Core.BondStencilConstantField
+public import CoreLean.WilsonLoop.Core.HessianDifference
+public import CoreLean.WilsonLoop.Core.VertexSymbolsZeroMomentum
 
 /-!
 # `𝐇 D = 0` at the flat constant fields, and its symbols at zero external momentum
@@ -35,6 +37,8 @@ to second order (`vanishesAtZeroMomentum_bareLevelHessianSymbols_comp`),
 
 * Supplement `S-prop:bare-polarisation` (Step 2), `S-eq:hessian-defect`, `S-eq:vertex-symbols`.
 -/
+
+@[expose] public section
 
 open AddAction Representation
 open scoped Real

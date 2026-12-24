@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.Normed.Group.Constructions
 public import Mathlib.Data.Finset.Piecewise
 
-@[expose] public section
-
 /-!
 # The sup norm of a finite product: monotonicity and piecewise functions
 
@@ -25,6 +23,8 @@ norms; in particular a function which is `f` on `T` and `0` elsewhere has norm a
 Mathlib candidates, for `Mathlib/Analysis/Normed/Group/Constructions.lean`, next to
 `pi_norm_le_iff_of_nonneg`.
 -/
+
+@[expose] public section
 
 variable {ι : Type*} [Fintype ι] {E F : ι → Type*} [∀ i, SeminormedAddGroup (E i)]
   [∀ i, SeminormedAddGroup (F i)]

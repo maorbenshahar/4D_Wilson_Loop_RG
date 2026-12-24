@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.BlockAverageLocality
 
-@[expose] public section
-
 /-!
 # The loops of every bond lie strictly inside the ball
 
@@ -46,6 +44,8 @@ downstream.
 * Core, `def:average`, `lem:average-domain`(i), the remark after `def:grid-maps`,
   `lem:permuted-grid-maps`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

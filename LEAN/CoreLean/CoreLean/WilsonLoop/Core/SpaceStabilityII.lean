@@ -1,5 +1,7 @@
-import CoreLean.SS6p
-import CoreLean.WilsonLoop.Core.SpaceStability
+module
+
+public import CoreLean.SS6p
+public import CoreLean.WilsonLoop.Core.SpaceStability
 
 /-!
 # The moves keep the pairs in the spaces — `prop:space-stability`(ii)
@@ -64,6 +66,8 @@ bases for the deviations of the moved configuration (`CorePairSetting.derived_of
 * Core `prop:space-stability`(ii), `def:pair-space`(iv), `eq:pair-space-derived`,
   `def:derived-minimiser`, `lem:support-moved-minimiser`, `thm:background-field`.
 -/
+
+@[expose] public section
 
 open Set
 

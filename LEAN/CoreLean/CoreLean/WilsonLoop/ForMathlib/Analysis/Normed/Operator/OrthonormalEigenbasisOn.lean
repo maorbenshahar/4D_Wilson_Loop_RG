@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SymmetricEigenspaces
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SymmetricEigenspaces
 
 /-!
 # Orthonormal eigenbases on a real part of a space
@@ -47,6 +49,8 @@ everything else is derived from the eigenbasis.
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:square-root-walks`,
   `lem:logarithm-walks`: "by the spectral decomposition".
 -/
+
+@[expose] public section
 
 open Set
 

@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.BlochVertexAdjoint
-import CoreLean.WilsonLoop.Core.BlochVertexComap
+module
+
+public import CoreLean.WilsonLoop.Core.BlochVertexAdjoint
+public import CoreLean.WilsonLoop.Core.BlochVertexComap
 
 /-!
 # Bloch vertex families: the calculus of the symbols of the vertices at the Bloch waves
@@ -60,6 +62,8 @@ repeat those of its factors.
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`.
 -/
+
+@[expose] public section
 
 open Filter Representation AddAction
 

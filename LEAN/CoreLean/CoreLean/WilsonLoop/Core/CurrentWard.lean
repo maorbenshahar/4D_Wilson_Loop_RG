@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.CoarsePlaneWave
-import CoreLean.WilsonLoop.Core.CurrentSplit
-import CoreLean.WilsonLoop.Core.LevelLandauConfigAd
-import CoreLean.WilsonLoop.Core.LevelLandauGaugeCovariance
+module
+
+public import CoreLean.WilsonLoop.Core.CoarsePlaneWave
+public import CoreLean.WilsonLoop.Core.CurrentSplit
+public import CoreLean.WilsonLoop.Core.LevelLandauConfigAd
+public import CoreLean.WilsonLoop.Core.LevelLandauGaugeCovariance
 
 /-!
 # Gauge invariance of the second order of the current determinant
@@ -29,6 +31,8 @@ It can be proved independently of the trace formula for `Θ₁`.
 
 * Supplement `S-sec:symbols`, `S-eq:current-term-determinant`, `S-prop:current-terms` (b)–(e).
 -/
+
+@[expose] public section
 
 open Filter Finset Matrix CoreLean.MomentumSymbols
 open scoped Topology

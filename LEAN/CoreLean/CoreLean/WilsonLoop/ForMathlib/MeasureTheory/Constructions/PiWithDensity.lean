@@ -1,5 +1,7 @@
-import Mathlib.MeasureTheory.Integral.Marginal
-import Mathlib.MeasureTheory.Measure.WithDensity
+module
+
+public import Mathlib.MeasureTheory.Integral.Marginal
+public import Mathlib.MeasureTheory.Measure.WithDensity
 
 /-!
 # Densities with respect to a finite product of measures
@@ -23,6 +25,8 @@ measure `μ` on one space and, for the second, one density (`lintegral_pi_prod`,
 and the library `GaussianBlockSpin` has them for measures on `ℝ`
 (`GaussianBlockSpin/ProductDensities.lean`).
 -/
+
+@[expose] public section
 
 open scoped ENNReal
 

@@ -1,9 +1,11 @@
-import CoreLean.WilsonLoop.Core.OneLoopSymbol
-import CoreLean.WilsonLoop.Core.TorusSymbolLinear
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equivariant
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormBilin
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreWave
+module
+
+public import CoreLean.WilsonLoop.Core.OneLoopSymbol
+public import CoreLean.WilsonLoop.Core.TorusSymbolLinear
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equivariant
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormBilin
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreWave
 
 /-!
 # The chain rule for the symbols of the vertices
@@ -75,6 +77,8 @@ finite-dimensional space (`IsTorusSymbolAlong.linearMap_apply`,
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`,
   `S-lem:top-taylor`.
 -/
+
+@[expose] public section
 
 open Filter Function Representation AddAction
 open scoped Topology

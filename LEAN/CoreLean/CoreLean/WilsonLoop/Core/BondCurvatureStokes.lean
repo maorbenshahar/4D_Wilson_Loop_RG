@@ -1,5 +1,7 @@
-import CoreLean.RetainedUnitForm
-import CoreLean.WilsonLoop.Core.BondCurvature
+module
+
+public import CoreLean.RetainedUnitForm
+public import CoreLean.WilsonLoop.Core.BondCurvature
 
 /-!
 # Stokes' theorem on rectangles of the lattice
@@ -29,6 +31,8 @@ four-dimensional specialization comes from the definition of `RetainedUnit.circG
 
 * Core `lem:averaged-plaquettes`.
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.CarriedFactor
-import CoreLean.WilsonLoop.Core.OuterVariables
-import CoreLean.WilsonLoop.Core.StepComponentForm
+module
+
+public import CoreLean.WilsonLoop.Core.CarriedFactor
+public import CoreLean.WilsonLoop.Core.OuterVariables
+public import CoreLean.WilsonLoop.Core.StepComponentForm
 
 /-!
 # The state of a term is local component by component
@@ -55,6 +57,8 @@ text after `lem:r-integrals`), whatever the fields integrated over are.
 * Core, `def:density`(iv), `lem:step-term`, `def:step-operation`, `def:preparatory-tests` and the
   remark after it, `lem:r-integrals` and the text after it.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

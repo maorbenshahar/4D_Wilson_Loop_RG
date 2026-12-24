@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.SiteSets
+module
+
+public import CoreLean.WilsonLoop.Core.SiteSets
 
 /-!
 # The centres of the cubes of a grid and of their parents
@@ -27,6 +29,8 @@ those files a rebuild.
 
 * Core `def:grids` and the remark after it, `def:lattices`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

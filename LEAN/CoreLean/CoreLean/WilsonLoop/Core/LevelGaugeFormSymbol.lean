@@ -1,9 +1,11 @@
-import CoreLean.WilsonLoop.Core.BondLocalMapOffsets
-import CoreLean.WilsonLoop.Core.LevelFormOperators
-import CoreLean.WilsonLoop.Core.LocalFormulaSymbol
-import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
-import CoreLean.WilsonLoop.Core.UnitTransportTransfer
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AdjointIsometry
+module
+
+public import CoreLean.WilsonLoop.Core.BondLocalMapOffsets
+public import CoreLean.WilsonLoop.Core.LevelFormOperators
+public import CoreLean.WilsonLoop.Core.LocalFormulaSymbol
+public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
+public import CoreLean.WilsonLoop.Core.UnitTransportTransfer
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AdjointIsometry
 
 /-!
 # The symbol of the gauge-fixing term of the form of a level at `U = 1`
@@ -58,6 +60,8 @@ decimated stencil (`exists_hasFibreSymbol_of_apply_eq_formula`).
 * Core `def:unit-form`(i), `eq:unit-gauge-fixing`; Supplement (`BALABAN_SUPPLEMENT.tex`)
   `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open Filter AddAction Representation
 

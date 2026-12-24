@@ -1,6 +1,8 @@
-import Mathlib.MeasureTheory.Covering.VitaliFamily
-import Mathlib.MeasureTheory.Integral.Bochner.FundThmCalculus
-import Mathlib.MeasureTheory.VectorMeasure.WithDensity
+module
+
+public import Mathlib.MeasureTheory.Covering.VitaliFamily
+public import Mathlib.MeasureTheory.Integral.Bochner.FundThmCalculus
+public import Mathlib.MeasureTheory.VectorMeasure.WithDensity
 
 /-!
 # The density of a set function at a point
@@ -45,6 +47,8 @@ the density at `x` is then also the limit along the family.
 Mathlib candidate, for `Mathlib/MeasureTheory/Integral/Bochner/FundThmCalculus.lean` or a file of
 its own next to `Mathlib/MeasureTheory/Covering/Differentiation.lean`.
 -/
+
+@[expose] public section
 
 open Filter Topology Asymptotics
 

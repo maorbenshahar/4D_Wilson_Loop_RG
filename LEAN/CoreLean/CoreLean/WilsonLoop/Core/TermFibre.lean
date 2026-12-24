@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.TermExponent
 public import CoreLean.WilsonLoop.Core.TermResample
 public import CoreLean.WilsonLoop.Core.TermConstruction
 
-@[expose] public section
-
 /-!
 # The integrand of a term of a density as a function of the block field
 
@@ -96,6 +94,8 @@ builds the objects of that paragraph and proves the Fubini identity.
 * Core, `lem:step-term` and its proof ("The integrand as a function of `V_n`", "The identity of
   the step"), `def:density`(iv), `def:history`, `thm:step-identity`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.UnitCovariance
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ReQuadForm
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCompress
-import CoreLean.WilsonLoop.GaugeGroup.LieL2
+module
+
+public import CoreLean.WilsonLoop.Core.UnitCovariance
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ReQuadForm
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCompress
+public import CoreLean.WilsonLoop.GaugeGroup.LieL2
 
 /-!
 # The functions on a set of bonds as forms, through their extensions by zero
@@ -27,6 +29,8 @@ for `T' ⊆ T` the form of a function on `T'` is that of its extension by zero t
 
 * Core (`BALABAN_CORE.tex`) `def:unit-form`(iii).
 -/
+
+@[expose] public section
 
 open Function
 

@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.Label
 
-@[expose] public section
-
 /-!
 # The labels without large-field regions
 
@@ -43,6 +41,8 @@ former `DensityTerm.NoLargeFields` of `Core/DensityExpansion.lean`, which had no
 * [WL], `sec:localisation-expansion`, `sec:identity`.
 * Core (`BALABAN_CORE.tex`), `def:label`.
 -/
+
+@[expose] public section
 
 open Finset
 

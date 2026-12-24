@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.CurrentLocality
-import CoreLean.WilsonLoop.Core.FieldSize
-import CoreLean.WilsonLoop.Core.PairSpace
+module
+
+public import CoreLean.WilsonLoop.Core.CurrentLocality
+public import CoreLean.WilsonLoop.Core.FieldSize
+public import CoreLean.WilsonLoop.Core.PairSpace
 
 /-!
 # The moved pairs and the pairs with a free field
@@ -69,6 +71,8 @@ moved pairs (the proofs of Core `prop:polarisation`(i) and of `prop:near-derivat
   `def:formal-current`, `def:evaluation-pairs`(i), (iii), (iv), `def:local-divergence-form`,
   `eq:current-covariance`.
 -/
+
+@[expose] public section
 
 open Finset Complex
 

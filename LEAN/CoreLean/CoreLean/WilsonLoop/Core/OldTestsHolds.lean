@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.MinimiserTests
-import CoreLean.WilsonLoop.Core.OldTestsParts
-import CoreLean.WilsonLoop.Core.SmallerSupport
+module
+
+public import CoreLean.WilsonLoop.Core.MinimiserTests
+public import CoreLean.WilsonLoop.Core.OldTestsParts
+public import CoreLean.WilsonLoop.Core.SmallerSupport
 
 /-!
 # The conclusion of `lem:old-tests` and its numbers
@@ -67,6 +69,8 @@ sections use them.
 * Core, `lem:old-tests` and its proof, `def:step-regions`, `eq:a-star`,
   `lem:localised-background`, `thm:minimiser`, `prop:boundary-change`.
 -/
+
+@[expose] public section
 
 open Finset
 

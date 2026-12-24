@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorContDiff
-import CoreLean.WilsonLoop.Core.HessianDefectSymbols
-import CoreLean.WilsonLoop.Core.VertexSymbolsWard
+module
+
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorContDiff
+public import CoreLean.WilsonLoop.Core.HessianDefectSymbols
+public import CoreLean.WilsonLoop.Core.VertexSymbolsWard
 
 /-!
 # The Ward identity of the symbols of `D`, `Dᵀ` and `(Dᵀ D)⁻¹` on the bare lattice
@@ -45,6 +47,8 @@ gauge covariance at a constant background.
 
 * Supplement `S-prop:bare-polarisation` (Step 3), `S-eq:vertex-symbols`; Core `lem:covariance`.
 -/
+
+@[expose] public section
 
 open Filter CoreLean.MomentumSymbols EuclideanSpace
 open scoped Topology Real
@@ -100,7 +104,8 @@ theorem fderiv_adField_expChart_zero_apply {D : Type*} [Finite D] (X : LieSpace 
       ((ContinuousLinearMap.apply ℝ (LieSpace hG) (B d)).comp (fderiv ℝ (LieSpace.adExp hG) 0))
       0 :=
     (ContinuousLinearMap.apply ℝ (LieSpace hG) (B d)).hasFDerivAt.comp (0 : LieSpace hG)
-      ((LieSpace.contDiffAt_adExp (n := 1) 0).differentiableAt one_ne_zero).hasFDerivAt
+      ((LieSpace.contDiffAt_adExp (n := 1) (0 : LieSpace hG)).differentiableAt
+        one_ne_zero).hasFDerivAt
   have h : HasFDerivAt (fun β : LieSpace hG ↦ adField hG D (LieSpace.expChart β) B)
       (ContinuousLinearMap.pi fun d ↦ (ContinuousLinearMap.apply ℝ (LieSpace hG) (B d)).comp
         (fderiv ℝ (LieSpace.adExp hG) 0)) 0 := hasFDerivAt_pi.2 hd

@@ -1,6 +1,8 @@
-import CoreLean.NearDerivBase
-import CoreLean.WilsonLoop.Core.BackgroundField
-import CoreLean.WilsonLoop.Core.MovedPairs
+module
+
+public import CoreLean.NearDerivBase
+public import CoreLean.WilsonLoop.Core.BackgroundField
+public import CoreLean.WilsonLoop.Core.MovedPairs
 
 /-!
 # The pairs of the minimisers are gauge transforms of moved pairs
@@ -46,6 +48,8 @@ such configurations are read:
 * Core `def:evaluation-pairs`(i), `thm:background-field`(iii), `eq:moved-minimiser`,
   `eq:current-covariance`, `prop:near-derivatives`(v), `prop:polarisation`(i), `eq:moved-pair`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

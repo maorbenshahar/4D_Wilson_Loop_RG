@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.ChainAtMomentum
-import CoreLean.WilsonLoop.Core.CurrentStepOneLoop
-import CoreLean.WilsonLoop.Core.LevelNormalisationFibreIntegrand
-import CoreLean.WilsonLoop.Core.MinimalSymbolContinuous
-import CoreLean.WilsonLoop.Core.PolarisationSplitSymbol
+module
+
+public import CoreLean.WilsonLoop.Core.ChainAtMomentum
+public import CoreLean.WilsonLoop.Core.CurrentStepOneLoop
+public import CoreLean.WilsonLoop.Core.LevelNormalisationFibreIntegrand
+public import CoreLean.WilsonLoop.Core.MinimalSymbolContinuous
+public import CoreLean.WilsonLoop.Core.PolarisationSplitSymbol
 
 /-!
 # The limit of the coset sums of the terms of the current
@@ -60,6 +62,8 @@ at individual characters is unnecessary.
 * Supplement `S-sec:symbols` ("Symbols"), `S-lem:infinite-volume`, `S-eq:current-term`,
   `S-prop:current-terms`, `S-prop:one-loop-window` (Step 2).
 -/
+
+@[expose] public section
 
 open Filter Finset
 open scoped Topology Matrix.Norms.L2Operator

@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.Core.SymbolForm
 public import CoreLean.WilsonLoop.Core.MinimalSequence
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Round
 
-@[expose] public section
-
 /-!
 # The minimiser at the trivial background, its lifts to the levels, and the sums over the levels
 
@@ -76,6 +74,8 @@ to the levels, bounds the curvature of each level, and proves `S-lem:level-sums`
   `S-eq:alias-summability`), `S-lem:level-sums` (`S-eq:level-sums`, `S-eq:plaquette-average`).
 * Core `def:symbols`, `prop:momentum-space`, `eq:average-symbols`.
 -/
+
+@[expose] public section
 
 open Finset Matrix CoreLean.MomentumSymbols CoreLean.MomentumMinimal
 

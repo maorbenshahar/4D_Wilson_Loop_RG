@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.ExactDecompositionProof
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GaugeFixingDeterminant
 
-@[expose] public section
-
 /-!
 # The one-loop factor from a gauge-fixed parametrisation of the constraint
 
@@ -50,6 +48,8 @@ Jacobian `det(Cᵀ C)` of the parametrisation and the Faddeev–Popov determinan
 * Supplement `S-prop:current-terms` (step (b)), `S-eq:linear-setting`, `S-eq:one-loop-factor`.
 * Core `def:unit-average`(iii), `def:unit-form`, `eq:unit-gauge-fixing`.
 -/
+
+@[expose] public section
 
 open Function LinearMap Module Submodule
 open scoped RealInnerProductSpace

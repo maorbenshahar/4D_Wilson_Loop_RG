@@ -1,6 +1,8 @@
-import CoreLean.Hessian
-import CoreLean.RelativeAverageG
-import CoreLean.WilsonLoop.Core.HessianContinuous
+module
+
+public import CoreLean.Hessian
+public import CoreLean.RelativeAverageG
+public import CoreLean.WilsonLoop.Core.HessianContinuous
 
 /-!
 # The holonomies, the curvature, `D^*_U` and the current depend continuously on the configuration
@@ -39,6 +41,8 @@ left as it is because `Core/RegularFields.lean` has several hundred downstream m
 
 * Core, `def:current`, `eq:current`, `def:differences`(ii), `eq:backward-difference`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

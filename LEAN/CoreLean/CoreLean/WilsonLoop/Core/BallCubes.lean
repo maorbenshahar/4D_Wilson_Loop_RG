@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.LinearSizeCard
 public import CoreLean.WilsonLoop.Core.WallConnectedSets
 
-@[expose] public section
-
 /-!
 # The cubes of a grid which meet a small ball — `lem:pair-terms`, the sets `X_c`
 
@@ -49,6 +47,8 @@ polymer for every `ρ` (the ball is connected), of at most `2⁴` cubes and with
 
 * Core, `lem:pair-terms` (the first step of its proof), `def:grids`, `def:localisation`(i), (iii).
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.LevelBlochClosedForm
-import CoreLean.WilsonLoop.Core.LevelBlochNormalisationAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.LevelBlochClosedForm
+public import CoreLean.WilsonLoop.Core.LevelBlochNormalisationAnalytic
 
 /-!
 # The terms of the current on the Bloch cosets are analytic at `U(B)`
@@ -28,6 +30,8 @@ and at every level of the chain, through the change of chain.
 * Supplement `S-eq:current-term`, `S-eq:two-brackets`, `S-prop:one-loop-window` (Step 1),
   `S-sec:symbols` ("Cosets"), `S-lem:level-lift`(iv).
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

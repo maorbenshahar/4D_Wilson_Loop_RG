@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.ExactDecompositionProof
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveOpen
 
-@[expose] public section
-
 /-!
 # The functional of a level in closed form
 
@@ -63,6 +61,8 @@ the level on `(ran D̄)^⊥`.  Our proof of `S-prop:exact-decomposition` itself
   `S-prop:exact-decomposition` and its proof (`S-eq:feynman-determinant`, `S-eq:two-brackets`,
   `S-eq:schur-level`).
 -/
+
+@[expose] public section
 
 open Function LinearMap Module Submodule
 open scoped RealInnerProductSpace Ring

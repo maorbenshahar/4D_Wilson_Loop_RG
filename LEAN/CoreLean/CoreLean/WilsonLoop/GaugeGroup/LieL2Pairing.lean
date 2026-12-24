@@ -3,8 +3,6 @@ module
 public import CoreLean.ConcretePairing
 public import CoreLean.WilsonLoop.GaugeGroup.LieL2
 
-@[expose] public section
-
 /-!
 # The pairing of the `𝔤`-valued `1`-forms at a spacing
 
@@ -31,6 +29,8 @@ for the `ℓ²` scalar product is `a⁴` times the gradient for the pairing.
 
 * Core `eq:pairing`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

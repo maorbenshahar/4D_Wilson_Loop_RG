@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Proof.Depth
 public import CoreLean.WilsonLoop.Proof.Parameters
 
-@[expose] public section
-
 /-!
 # The constants of the construction
 
@@ -88,6 +86,8 @@ and every such `ḡ` without further hypotheses.
 * For the constants of a tube class, the hypotheses of the lemmas on the histories of a tube in
   `CoreLean.WilsonLoop.Tube.IsHistory` are the fields `bUpp_mul_sq_le` and `pstar_div_le`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

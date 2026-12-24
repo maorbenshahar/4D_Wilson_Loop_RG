@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
 public import CoreLean.WilsonLoop.Core.TorusStencil
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
 
-@[expose] public section
-
 /-!
 # Fibre symbols of families of operators on tori
 
@@ -52,6 +50,8 @@ continuous function of the momentum (`continuous_kernelSymbol`), periodic modulo
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open Filter Representation AddAction
 open scoped Real

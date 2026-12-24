@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.SmallOldComponents
 
-@[expose] public section
-
 /-!
 # The reduced regions and the box of a small and old component
 
@@ -60,6 +58,8 @@ cubes of `π_{j+1}` in `Z''_{j+1}` which touch no cube of `π_{j+1}` outside `Z'
   meaning, and every statement about them assumes `IsSmallOld`.
 * The separation (iii) needs the standing assumption `L ≥ 28` of `sec:r-operation`.
 -/
+
+@[expose] public section
 
 open Finset
 

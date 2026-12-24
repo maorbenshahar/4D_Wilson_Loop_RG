@@ -1,11 +1,13 @@
-import Mathlib.Analysis.Asymptotics.Lemmas
-import Mathlib.Analysis.Calculus.ContDiff.WithLp
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Asymptotics.AffinePart
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ContDiffOfReal
+module
+
+public import Mathlib.Analysis.Asymptotics.Lemmas
+public import Mathlib.Analysis.Calculus.ContDiff.WithLp
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Asymptotics.AffinePart
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ContDiffOfReal
 
 /-!
 # The change to the midpoint phases
@@ -49,6 +51,8 @@ conjugating a function `f = O(g)` by `D(ξ)` changes it by `O(|ξ| g)`
 * Supplement `S-eq:vertex-symbols`, `S-eq:bubble`, `S-lem:angular-coefficient` (step
   "Expansion").
 -/
+
+@[expose] public section
 
 open Filter Asymptotics Matrix
 open scoped Matrix.Norms.L2Operator Topology

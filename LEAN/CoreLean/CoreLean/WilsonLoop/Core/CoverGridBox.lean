@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.PairSpace
 public import CoreLean.WilsonLoop.Core.SeqDomBridge
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Round
 
-@[expose] public section
-
 /-!
 # Boxes of the covering space as upstream's grid boxes
 
@@ -44,6 +42,8 @@ box over the cells of its fine sites.
 
 * Core, `def:pair-space`(i).
 -/
+
+@[expose] public section
 
 noncomputable section
 

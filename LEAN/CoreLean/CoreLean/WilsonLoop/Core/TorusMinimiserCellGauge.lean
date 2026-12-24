@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.FieldAverageLinear
-import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
-import CoreLean.WilsonLoop.Core.ZeroCoupling
+module
+
+public import CoreLean.WilsonLoop.Core.FieldAverageLinear
+public import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
+public import CoreLean.WilsonLoop.Core.ZeroCoupling
 
 /-!
 # The minimiser of the torus under the gauge transformations constant on the cells
@@ -31,6 +33,8 @@ uniqueness of `thm:minimiser`(ii), `lem:axial-representative`; Supplement `S-pro
   `def:polarisation`.
 * Supplement `S-prop:current-total` ("The lift").
 -/
+
+@[expose] public section
 
 open Finset
 

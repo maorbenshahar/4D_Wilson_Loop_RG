@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.AveragesRegularData
-import CoreLean.WilsonLoop.Core.CellsOn
-import CoreLean.WilsonLoop.Core.FreeData
+module
+
+public import CoreLean.WilsonLoop.Core.AveragesRegularData
+public import CoreLean.WilsonLoop.Core.CellsOn
+public import CoreLean.WilsonLoop.Core.FreeData
 
 /-!
 # The plaquettes of a straight extension
@@ -29,6 +31,8 @@ proves it.
 * Core, `def:cube-minimiser` and the remark after it, `def:regular-data`, `prop:free-data`,
   `prop:box-general`.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -130,7 +134,7 @@ theorem plaqDev_gridExt_le {V : GField G g.num} {E : Finset g.Idx} {ε : ℝ} (h
     (hx : ∀ y ∈ plaqCorners x μ ν, g.cubeOf y ∈ E) :
     (plaqDev (gridExt g V) (x, μ, ν) : ℝ) ≤ ε := by
   rcases plaq_gridExt g V x μ ν with h | ⟨hc, h⟩
-  · simpa only [coe_plaqDev, h, Units.val_one, sub_self, RegularAverages.hs_zero'] using hε
+  · simpa only [coe_plaqDev, h, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero] using hε
   · have := plaqDev_le_of_forall_mem_plaquettesIn hε hV (x := g.cubeOf x) (μ := μ) (ν := ν)
       (hc ▸ image_subset_iff.2 hx)
     simpa only [coe_plaqDev, h] using this

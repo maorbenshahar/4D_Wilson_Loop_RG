@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.StepBoxTests
-import CoreLean.WilsonLoop.Core.HistoryFactor
-import CoreLean.WilsonLoop.Core.ROperationMean
-import CoreLean.WilsonLoop.Core.StepTermMonotone
-import CoreLean.WilsonLoop.Core.TermQuotient
+module
+
+public import CoreLean.WilsonLoop.Core.StepBoxTests
+public import CoreLean.WilsonLoop.Core.HistoryFactor
+public import CoreLean.WilsonLoop.Core.ROperationMean
+public import CoreLean.WilsonLoop.Core.StepTermMonotone
+public import CoreLean.WilsonLoop.Core.TermQuotient
 
 /-!
 # The factor which the step and the `𝐑`-operation carry — [WL] `eq:carried-step`
@@ -89,6 +91,8 @@ It also chooses the step data of the construction for a density, when there are 
 * Core `lem:step-term`, `thm:step-density`, `def:r-operation`; Supplement
   `S-prop:ensemble-operation`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

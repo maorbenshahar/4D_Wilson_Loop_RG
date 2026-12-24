@@ -1,9 +1,11 @@
-import CoreLean.PairConcrete
-import CoreLean.WilsonLoop.Core.SequenceAveragesNearOne
-import CoreLean.WilsonLoop.Core.LandauOperatorsStar
-import CoreLean.WilsonLoop.Core.SequenceBondAverageOnto
-import CoreLean.WilsonLoop.Core.SequenceLandauKernelOne
-import CoreLean.WilsonLoop.Proof.BlockAverage
+module
+
+public import CoreLean.PairConcrete
+public import CoreLean.WilsonLoop.Core.SequenceAveragesNearOne
+public import CoreLean.WilsonLoop.Core.LandauOperatorsStar
+public import CoreLean.WilsonLoop.Core.SequenceBondAverageOnto
+public import CoreLean.WilsonLoop.Core.SequenceLandauKernelOne
+public import CoreLean.WilsonLoop.Proof.BlockAverage
 
 /-!
 # The operators of a sequence at the trivial configuration
@@ -55,6 +57,8 @@ of `Q'^*𝖺Q'`.  The theorem names write upstream's operators in lower camel ca
   `thm:landau-operators`.
 * Supplement `S-prop:current-terms` (c), `S-lem:coercive-step`.
 -/
+
+@[expose] public section
 
 open Filter Topology
 open scoped Matrix.Norms.L2Operator ComplexOrder

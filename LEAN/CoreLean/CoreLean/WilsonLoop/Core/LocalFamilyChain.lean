@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
+module
+
+public import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
 
 /-!
 # Families of terms along the chain of tori, with a condition on each torus
@@ -38,6 +40,8 @@ and what does not depend on `Φ`: consequences of the condition, and other const
 * [WL] `lem:infinite-volume`(ii), `lem:zero-coupling-family`.
 * Core `def:regular-terms`, `eq:small-domain-agreement`.
 -/
+
+@[expose] public section
 
 open Set Filter
 open scoped Matrix.Norms.L2Operator Topology

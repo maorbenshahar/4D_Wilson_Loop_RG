@@ -1,5 +1,7 @@
-import CoreLean.CurrentRemainder
-import CoreLean.WilsonLoop.Core.RegularFields
+module
+
+public import CoreLean.CurrentRemainder
+public import CoreLean.WilsonLoop.Core.RegularFields
 
 /-!
 # The current of a moved configuration — locality and the remainder `𝐅(𝐔, 𝐀)`
@@ -45,6 +47,8 @@ bounds (`eq:current-remainder`).
 * Core `def:current`, `lem:current-expansion`, `eq:current-expansion`, `eq:current-remainder`,
   `def:support`(i).
 -/
+
+@[expose] public section
 
 open Finset
 

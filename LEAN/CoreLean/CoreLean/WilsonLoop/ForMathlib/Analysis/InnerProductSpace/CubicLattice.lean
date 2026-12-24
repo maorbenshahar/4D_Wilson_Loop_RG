@@ -10,8 +10,6 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.FundamentalDoma
 public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexCohomology
 public import Mathlib.Algebra.Order.Ring.Cone
 
-@[expose] public section
-
 /-!
 # The cubic lattice `2a ℤ^ι` of a Euclidean space — its cube, the distance to it
 
@@ -75,6 +73,8 @@ singularities of the symbols.
   from `q` to `2π ℤ⁴`) and the proof of `lem:one-loop-lipschitz` ("on `[-π, π]⁴`, `d(q) = |q|`";
   "by periodicity ...").
 -/
+
+@[expose] public section
 
 open Set Metric MeasureTheory Module
 open scoped Pointwise

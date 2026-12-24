@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.BlochLevelZero
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
 
-@[expose] public section
-
 /-!
 # The Feynman and ghost operators of the cosets
 
@@ -61,6 +59,8 @@ At `U = 1` both operators are positive definite: the `0`-forms in the kernel of 
 * Supplement `S-sec:symbols` ("Cosets"), `S-eq:two-brackets`, `S-def:level-functionals`,
   `S-prop:bare-polarisation`.
 -/
+
+@[expose] public section
 
 open Function LinearMap Representation Submodule
 open scoped RealInnerProductSpace Topology Matrix.Norms.L2Operator

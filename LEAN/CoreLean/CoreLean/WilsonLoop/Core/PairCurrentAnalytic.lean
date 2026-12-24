@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.Pairs
-import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.Pairs
+public import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
 
 /-!
 # The pairs of configurations with their current are analytic
@@ -23,6 +25,8 @@ manifold `(G^c)^𝖻 × (𝔤^c)^𝖻` of the pairs.  The moved pairs of the exp
 
 * Core `def:current`, `def:pair-families`, the remark after `def:current`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

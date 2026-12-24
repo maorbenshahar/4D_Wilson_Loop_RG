@@ -1,5 +1,7 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Group.Units.Equiv
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Group.Units.Equiv
 
 /-!
 # Products and sums of translates on a finite group
@@ -18,6 +20,8 @@ group need not be commutative and the family of shifts need not be injective.
 
 * Core `lem:averaged-plaquettes` uses the family of shifts in a square on a torus.
 -/
+
+@[expose] public section
 
 namespace Finset
 

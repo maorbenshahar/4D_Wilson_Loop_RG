@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.LandauKernelConditions
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
+module
+
+public import CoreLean.WilsonLoop.Core.LandauKernelConditions
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
 
 /-!
 # The conditions on the kernels of a setting pass to complex extensions
@@ -17,6 +19,8 @@ real map acts on `a + ib` as on `a` and on `b`.
 
 * Core `thm:propagators`(i); Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open LinearMap
 

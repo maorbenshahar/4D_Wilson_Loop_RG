@@ -1,7 +1,10 @@
-import CoreLean.ParamOneCritical
-import CoreLean.RemSmallRows
-import CoreLean.WilsonLoop.Core.CriticalBall
-import CoreLean.WilsonLoop.Core.StepLocalisationAnalytic
+module
+
+public import CoreLean.ParamOneCritical
+public import CoreLean.RemSmallRows
+public import CoreLean.WilsonLoop.Core.CriticalBall
+public import CoreLean.WilsonLoop.Core.StepLocalisationAnalytic
+public import CoreLean.RetainedDivergenceOperators
 
 /-!
 # The localisation field at parameters one
@@ -21,6 +24,8 @@ Continue along each complex line using the two uniform analytic radii.
 * Core `thm:critical`(iii), `lem:remainder-local`, `eq:parameter-step-field`.
 * [WL] `sec:localisation-expansion` (a′).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 open Filter Topology
@@ -67,11 +72,11 @@ private theorem AtBackground.eventually_solution_one (hD : D.AtBackground W h)
       retainedCriticalSolution A.d (fun c ↦ rows B c.val) := by
   have hJ : (Φ).J = current (aC D.T) hG (Φ).U := by
     rw [hD.quad]
-    exact retained_value_only_current _ _
+    exact WalkLocal.retained_divergence_value_only_current _ _
   have hsrc : retainedTripleSource (Φ).U D.v.2 = current (aC D.T) hG (Φ).U := by
     change landauDivergenceCurrent (Φ).U (Φ).K (Φ).ψ (Φ).p = _
     rw [hD.quad]
-    exact retained_value_only_current _ _
+    exact WalkLocal.retained_divergence_value_only_current _ _
   obtain ⟨hγ, h3, h5⟩ := D.radii_pos hκ
   have hc : 0 < D.c₁₂ := hD.radius.symm ▸ W.c₁₂_pos
   have hRd : 0 < retainedLinearisingRadius D.T.L A.d.c₄ A.d.κ A.d.κ' A.d.B :=

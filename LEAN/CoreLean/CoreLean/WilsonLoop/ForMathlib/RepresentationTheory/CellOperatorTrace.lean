@@ -1,5 +1,7 @@
-import Mathlib.LinearAlgebra.Trace
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochKernel
+module
+
+public import Mathlib.LinearAlgebra.Trace
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochKernel
 
 /-!
 # The trace of a cell operator, and cell operators of a matrix and an operator
@@ -22,6 +24,8 @@ algebra.
 * `Representation.cellOperator_smul_comp_fst`, `Representation.trace_cellOperator_smul_fst`: the
   same on the cells with components `ι × Unit`, with matrices on the components.
 -/
+
+@[expose] public section
 
 namespace Representation
 

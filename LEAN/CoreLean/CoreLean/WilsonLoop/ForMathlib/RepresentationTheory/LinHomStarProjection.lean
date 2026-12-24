@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.LinHom
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.LinHom
 
 /-!
 # The projections onto the kernels of conjugate maps
@@ -24,6 +26,8 @@ makes the projection `Π(x)` onto the kernel of a covariant family `x ↦ A(x)` 
 
 A Mathlib candidate, next to `Representation.linHom` and `Submodule.starProjection_map_apply`.
 -/
+
+@[expose] public section
 
 namespace Representation
 

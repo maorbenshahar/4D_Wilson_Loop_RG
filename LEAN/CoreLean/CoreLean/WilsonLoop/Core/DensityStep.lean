@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.StepTermIdentity
-import CoreLean.WilsonLoop.Core.StepTermIndex
+module
+
+public import CoreLean.WilsonLoop.Core.StepTermIdentity
+public import CoreLean.WilsonLoop.Core.StepTermIndex
 
 /-!
 # The step on a density, `T ϱ_n` — `thm:step-density`, `lem:step-term`, `eq:step-term`
@@ -85,6 +87,8 @@ characterising properties: its measure is the image of the measure of `ϱ_n` und
   `def:step-operation`, `thm:inductive`(i).
 * [WL] `thm:densities`, `def:construction`, `eq:history-factor`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.CubeTestLocality
 public import CoreLean.WilsonLoop.Core.RComponent
 public import CoreLean.WilsonLoop.Lattice.ResampleDensity
 
-@[expose] public section
-
 /-!
 # The operations `𝐑_X` of different components commute
 
@@ -62,6 +60,8 @@ being small, old and distinct.
 * Core, `def:soft-test`, `def:cube-minimiser`(ii), `lem:box-tests`, `def:box-weight`,
   `def:r-operation`, `eq:r-component` and the remark after it.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
 

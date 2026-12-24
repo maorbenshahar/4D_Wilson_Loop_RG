@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.Polarisation
 
-@[expose] public section
-
 /-!
 # The polarisation is linear
 
@@ -23,6 +21,8 @@ polarisations are the sums of the polarisations of the terms.
 
 * Core `def:polarisation`; Supplement `S-prop:one-loop-window`.
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.StepInnerIntegral
 public import CoreLean.WilsonLoop.Lattice.ComplexTransport
 
-@[expose] public section
-
 /-!
 # The block field `e^{iB'}V^{(n)}` of a step and its minimal configuration
 
@@ -61,6 +59,8 @@ field `V^{(n)} = M^n(U_{n+1})` (`S.evaluationField`, `Core/BoundaryChangeStep.le
 * Core, `def:step-setting`, `eq:evaluation-field`, `prop:action-fluctuation`, `eq:step-field`.
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), `sec:localisation-expansion`.
 -/
+
+@[expose] public section
 
 open Finset
 

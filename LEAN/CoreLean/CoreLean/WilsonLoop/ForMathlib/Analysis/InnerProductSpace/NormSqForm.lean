@@ -1,5 +1,7 @@
-import Mathlib.Analysis.InnerProductSpace.LinearMap
-import Mathlib.LinearAlgebra.QuadraticForm.Basic
+module
+
+public import Mathlib.Analysis.InnerProductSpace.LinearMap
+public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 /-!
 # The quadratic form `‖x‖²` of a real inner product space
@@ -12,6 +14,8 @@ inner product space `V`.  It is positive definite and its polar form is the inne
 * `InnerProductSpace.posDef_toQuadraticMap_innerₗ`,
   `InnerProductSpace.associated_toQuadraticMap_innerₗ`.
 -/
+
+@[expose] public section
 
 namespace InnerProductSpace
 

@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.GaugeGroup.Connected
 public import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
 
-@[expose] public section
-
 /-!
 # The Hessian difference with an independent current
 
@@ -80,6 +78,8 @@ defines `T` and `K(U, j)` for every `j`, linear in `j`, and proves that at `j = 
   `S-eq:g-one-inverse`; `S-lem:gauge-parameter` for the name of `φ`.
 * Core `def:hessian`, `def:current`, `eq:gauge-defect`, `thm:landau-operators`(iv).
 -/
+
+@[expose] public section
 
 open LinearMap
 open scoped RealInnerProductSpace

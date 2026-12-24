@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.LandauGaugeOne
-import CoreLean.WilsonLoop.Core.TowerCurvatureSymbol
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AdjointKernel
+module
+
+public import CoreLean.WilsonLoop.Core.LandauGaugeOne
+public import CoreLean.WilsonLoop.Core.TowerCurvatureSymbol
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AdjointKernel
 
 /-!
 # The Landau system at `U = 1` has no kernel
@@ -42,6 +44,8 @@ replaces it.  Together they make the symbol invertible at every momentum
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-lem:level-lift`(ii), `S-lem:top-taylor`(i),
   `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open Filter Representation AddAction
 

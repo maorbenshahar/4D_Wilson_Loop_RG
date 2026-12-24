@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.HaarToS
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 
-@[expose] public section
-
 /-!
 # The homogeneous bubble integrand — Taylor coefficient, second difference, homogeneity
 
@@ -85,6 +83,8 @@ the bounds on the lattice numerator, the calculus `DC(m)` of second differences 
 * Balaban supplement (`BALABAN_SUPPLEMENT.tex`), `lem:infrared` and its proof: `eq:f-two`,
   `eq:second-difference-identity`, the homogeneity and the polar coordinates on the annulus.
 -/
+
+@[expose] public section
 
 open Set Metric Filter MeasureTheory Measure Module Real
 open scoped RealInnerProductSpace Topology

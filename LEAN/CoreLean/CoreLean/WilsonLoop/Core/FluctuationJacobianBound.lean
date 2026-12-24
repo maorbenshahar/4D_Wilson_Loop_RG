@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.FluctuationJacobianMeasurability
 public import CoreLean.WilsonLoop.Core.JacobianFactor
 
-@[expose] public section
-
 /-!
 # The Jacobian of the coordinates at zero, and bounds uniform in the reference field
 
@@ -53,6 +51,8 @@ coordinates are the reference field, because `D̃` vanishes to the second order
   `lem:haar-density`, `prop:unit-linearising`(ii), `thm:step-identity`, the proof of
   `lem:step-term`.
 -/
+
+@[expose] public section
 
 open Module
 

@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.TransverseDeterminant
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.TransverseDeterminant
 
 /-!
 # The Schur complement regularised by an operator
@@ -48,6 +50,8 @@ representative `S-eq:top-split` of the functional of the top level at `U = 1`
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets"), `S-prop:top-level` (a),
   `S-eq:top-split`.
 -/
+
+@[expose] public section
 
 open Function Module Submodule
 open scoped InnerProductSpace Ring

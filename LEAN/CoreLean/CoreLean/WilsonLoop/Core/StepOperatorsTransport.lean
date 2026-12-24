@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.PairOperatorsTransport
 public import CoreLean.WilsonLoop.Core.StepForm
 
-@[expose] public section
-
 /-!
 # The operators of the step with an independent current along a transport
 
@@ -57,6 +55,8 @@ the gauge action, `Data.AveragesCovariant.transport`, and the symmetries of the 
 * Supplement `S-prop:current-terms` (step (b)), `S-eq:g-one-inverse`; Core
   `def:landau-operators`, the proof of `thm:unit-lattice`(iv).
 -/
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 

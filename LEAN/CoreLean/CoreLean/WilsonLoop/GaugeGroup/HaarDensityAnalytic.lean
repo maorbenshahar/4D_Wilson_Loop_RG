@@ -1,7 +1,9 @@
-import CoreLean.RetainedHaarHolo
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Constructions
-import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
-import CoreLean.WilsonLoop.GaugeGroup.LieSpaceAnalytic
+module
+
+public import CoreLean.RetainedHaarHolo
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Constructions
+public import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
+public import CoreLean.WilsonLoop.GaugeGroup.LieSpaceAnalytic
 
 /-!
 # The density of the Haar measure is real analytic on the ball of the chart
@@ -23,6 +25,8 @@ The density `σ` of the Haar measure in exponential coordinates (Core,
 
 * Core `lem:haar-density`, `eq:haar-density`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

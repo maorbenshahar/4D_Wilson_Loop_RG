@@ -15,8 +15,6 @@ public import CoreLean.WilsonLoop.Core.WalkFamilyDataNorm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InvSqrtIntegral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.LogIntegral
 
-@[expose] public section
-
 /-!
 # The existence of the walk families of a step — `lem:unit-form-walks`, `lem:unit-second-entry`,
 `lem:square-root-walks`, `lem:logarithm-walks`, `thm:unit-lattice`(v)
@@ -85,6 +83,8 @@ which they give, are in `Core/StepWalksUpstream.lean`.
   `eq:unit-inverse-constants`, `lem:unit-inverse-walks`, `lem:unit-second-entry`,
   `lem:square-root-walks`, `lem:logarithm-walks`, `thm:unit-lattice`(v).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

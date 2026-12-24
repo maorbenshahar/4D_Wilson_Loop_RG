@@ -9,8 +9,6 @@ public import CoreLean.WilsonLoop.Core.StepRegionDistance
 public import CoreLean.WilsonLoop.Core.StepUnitFormBridge
 public import CoreLean.WilsonLoop.Lattice.GlueCast
 
-@[expose] public section
-
 /-!
 # The field of the step identity — `eq:step-field`
 
@@ -98,6 +96,8 @@ This file defines these variables and the field, for a region `Ω_{n+1}` of the 
 * Core, `thm:step-identity` and its proof, `def:step-setting`, `def:step-regions`,
   `thm:fluctuation-coordinates`, `lem:old-tests`, `def:density`(iv).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

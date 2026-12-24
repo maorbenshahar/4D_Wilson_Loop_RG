@@ -1,5 +1,7 @@
-import CoreLean.RetainedSupportOrbit
-import CoreLean.WilsonLoop.GaugeGroup.Connected
+module
+
+public import CoreLean.RetainedSupportOrbit
+public import CoreLean.WilsonLoop.GaugeGroup.Connected
 
 /-!
 # The minimisers on a support at two cutoffs
@@ -19,6 +21,8 @@ compares the minimisers at two cutoffs.
 
 Core, `def:minimal`, `def:support`, `thm:minimiser`(i).
 -/
+
+@[expose] public section
 
 noncomputable section
 

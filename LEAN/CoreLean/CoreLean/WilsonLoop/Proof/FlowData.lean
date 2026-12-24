@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Proof.ConstructionConstants
 public import CoreLean.WilsonLoop.Proof.CouplingFlow
 public import CoreLean.WilsonLoop.Proof.CouplingWindow
 
-@[expose] public section
-
 /-!
 # The coupling flow of the construction
 
@@ -61,6 +59,8 @@ The decrease per step at zero coupling is pinned: `A = 2 c₁ ln L` (the field `
 flow does not use its value.  The constants of `ConstructionConstants`, which the lemmas of
 [WL] Section 3 use, keep `A` as a free number with `A > 0`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

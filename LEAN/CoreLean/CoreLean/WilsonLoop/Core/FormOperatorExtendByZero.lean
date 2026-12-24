@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.FluctuationGaussian
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCompress
+module
+
+public import CoreLean.WilsonLoop.Core.FluctuationGaussian
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCompress
 
 /-!
 # The operator of the restriction of a form to the functions on a subset
@@ -30,6 +32,8 @@ star bonds on the operator on all the bonds, whose symbols are those of local op
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"): the operators on all the
   bonds whose symbols are read.
 -/
+
+@[expose] public section
 
 open Function
 

@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.StageCascade
 public import CoreLean.WilsonLoop.Core.DataGauge
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
 
-@[expose] public section
-
 /-!
 # The tests, the gauge fixing and the coordinates of a stage
 
@@ -123,6 +121,8 @@ With `V^{(m)}` the data of the `m`-th sequence and `V^{(m+1)}` those formed from
   `lem:stage-invariance`, `def:r-operation`(i), `def:gauge-fixing`, `lem:gauge-fixing`,
   `def:step-regions`(iii), `lem:r-decomposition`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset
 

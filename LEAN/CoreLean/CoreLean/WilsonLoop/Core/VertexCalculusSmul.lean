@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.VertexCalculusAdd
+module
+
+public import CoreLean.WilsonLoop.Core.VertexCalculusAdd
 
 /-!
 # The vertices of scalar multiples of families of maps
@@ -20,6 +22,8 @@ this makes the symbols of the vertices linear in the family.
 
 * Supplement `S-eq:vertex-symbols`, `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open Filter Finset Representation
 

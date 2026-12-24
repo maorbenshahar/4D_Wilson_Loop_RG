@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.StepInnerOuterIntegral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MeasurableParam
 public import Mathlib.MeasureTheory.Order.Group.Lattice
 
-@[expose] public section
-
 /-!
 # The change of variables of a step is Borel in its data
 
@@ -54,6 +52,8 @@ of a parameter into the data and the field `V_n`, in the setting of `thm:minimis
 * Core, `prop:boundary-change`, `def:boundary-field`, `def:step-operation`, `lem:step-term`,
   `thm:minimiser`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

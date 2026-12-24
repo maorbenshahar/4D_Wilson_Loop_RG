@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.RegularFieldsAntitone
 public import CoreLean.WilsonLoop.Core.StepUnitData
 public import CoreLean.WilsonLoop.Core.TorusProblemBridge
 
-@[expose] public section
-
 /-!
 # `thm:landau-operators` at the fields of `𝔘(α)` of a sequence of domains
 
@@ -52,6 +50,8 @@ of `D`. From the sequence regarded with the block size `L^{m₁}` back to the se
   `lem:plaquette-fields`, the proof of `thm:unit-lattice` ("The background", "The kernel of the
   form").
 -/
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

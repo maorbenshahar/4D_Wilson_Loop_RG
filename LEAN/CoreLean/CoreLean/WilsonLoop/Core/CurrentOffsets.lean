@@ -1,7 +1,9 @@
-import CoreLean.Hessian
-import CoreLean.LatticePaths
-import CoreLean.WilsonLoop.Core.BondLocalMapOffsets
-import CoreLean.WilsonLoop.Core.PlaquetteBonds
+module
+
+public import CoreLean.Hessian
+public import CoreLean.LatticePaths
+public import CoreLean.WilsonLoop.Core.BondLocalMapOffsets
+public import CoreLean.WilsonLoop.Core.PlaquetteBonds
 
 /-!
 # The current as one formula of the values at integer offsets
@@ -32,6 +34,8 @@ one stencil for all the tori (`BondLocalMapStencil.isStencilOf_ofTorus`).
 
 * Core (`BALABAN_CORE.tex`) `def:current`, `eq:current`, `lem:current-plaquettes`.
 -/
+
+@[expose] public section
 
 open Finset
 

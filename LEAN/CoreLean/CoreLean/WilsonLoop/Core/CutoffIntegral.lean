@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.FluctuationIntegral
-import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+module
+
+public import CoreLean.WilsonLoop.Core.FluctuationIntegral
+public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 
 /-!
 # The fluctuation integral with the cut-off of a step and one potential
@@ -40,6 +42,8 @@ positivity.  The measurability, the bounds and the analyticity are in
 * Core `thm:small-field-step`, `eq:step-torus-identity`, `eq:localised-action`,
   `def:fluctuation-data`, `eq:data-integral`.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Matrix.Norms.L2Operator

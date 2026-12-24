@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.FreeData
-import CoreLean.WilsonLoop.Core.GaugeTree
-import CoreLean.WilsonLoop.Core.ReducedRegions
+module
+
+public import CoreLean.WilsonLoop.Core.FreeData
+public import CoreLean.WilsonLoop.Core.GaugeTree
+public import CoreLean.WilsonLoop.Core.ReducedRegions
 
 /-!
 # The box of a small and old component is a region of `prop:free-data`
@@ -40,6 +42,8 @@ wrap around the torus, with at most `100 M` points on a side.
 * Core, `def:treated-components`, `def:reduced-regions`, `lem:reduced-regions`, `prop:free-data`,
   `def:box-background`, `prop:box-general`.
 -/
+
+@[expose] public section
 
 open Finset
 

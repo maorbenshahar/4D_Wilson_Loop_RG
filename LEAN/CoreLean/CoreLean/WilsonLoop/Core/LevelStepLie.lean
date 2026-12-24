@@ -10,8 +10,6 @@ public import CoreLean.WilsonLoop.Core.ScalesCellCentres
 public import CoreLean.WilsonLoop.Core.SignedPermPairTransport
 public import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
 
-@[expose] public section
-
 /-!
 # The steps of the levels preserve the `𝔤`-valued forms
 
@@ -60,6 +58,8 @@ at the configuration `U(B)` in the Landau gauge for `B` near `0`, whose averages
   `lem:average`(i).
 * Supplement `S-sec:symbols` ("The operators").
 -/
+
+@[expose] public section
 
 open Filter Finset
 open scoped Matrix.Norms.L2Operator Topology

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.StepBoundaryChange
 public import CoreLean.WilsonLoop.Core.StepJacobianBound
 
-@[expose] public section
-
 /-!
 # The terms of the step summed over the regions `Λ_{n+1}` — `lem:step-term`, `def:step-operation`
 
@@ -102,6 +100,8 @@ The sum over `Λ` is taken out of the integrals over `W` and `V^{out}_n` in
   variables"), `thm:step-identity` and its proof ("the grouping by the new region"),
   `prop:boundary-change`, `eq:boundary-change-identity`, `def:step-regions`(i), (vi).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

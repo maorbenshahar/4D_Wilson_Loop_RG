@@ -1,10 +1,12 @@
-import CoreLean.WilsonLoop.Core.ComplexGaussian
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormSqForm
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.DetSymmetric
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.PosDef
-import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianTilted
-import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexInvFormBound
-import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormExp
+module
+
+public import CoreLean.WilsonLoop.Core.ComplexGaussian
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormSqForm
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.DetSymmetric
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.PosDef
+public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianTilted
+public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexInvFormBound
+public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormExp
 
 /-!
 # The bound of a complex Gaussian integral without coordinates
@@ -59,6 +61,8 @@ The middle factor is the Core's `|det Q|^{1/2} det(Re Q - K)^{-1/2}`, for every 
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:complex-gaussian`(ii),
   `eq:complex-gaussian-bound`, `lem:activity-term` (the proof, step E), `lem:data-mean`(iii).
 -/
+
+@[expose] public section
 
 open MeasureTheory Complex ContinuousLinearMap Module
 

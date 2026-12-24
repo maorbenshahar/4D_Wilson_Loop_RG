@@ -11,8 +11,6 @@ public import CoreLean.WilsonLoop.Core.RegularStepNearOne
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveOpen
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.OpenConditions
 
-@[expose] public section
-
 /-!
 # The hypotheses of the exact decomposition on the cosets at `U(B)`
 
@@ -70,6 +68,8 @@ conditions are the source's claims, stated as named theorems; they hold at `U = 
   `S-cor:one-step`, `S-eq:current-term`, `S-prop:one-loop-window` (Step 1).
 * Core `prop:relative-average`, `lem:average-domain`.
 -/
+
+@[expose] public section
 
 open Filter Finset Representation
 open scoped Topology RealInnerProductSpace

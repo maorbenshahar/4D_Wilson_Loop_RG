@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.StepWalks
 public import CoreLean.WilsonLoop.Core.WalkParametersHolomorphy
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceCompression
 
-@[expose] public section
-
 /-!
 # The determinant terms of a step — `lem:determinant-polymers`, `eq:determinant-term`
 
@@ -109,6 +107,8 @@ terms `determinantTerm` of `Core/DeterminantPolymers.lean` of these functions.
   `lem:logarithm-walks`, `def:parameter-operators`, `eq:parameter-operator`,
   `lem:walk-expansion-parameters` and the remark after it.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator
 

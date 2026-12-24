@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.BlochVertexFibres
-import CoreLean.WilsonLoop.Core.ComplexDerivLinear
-import CoreLean.WilsonLoop.Core.VertexCalculus
-import CoreLean.WilsonLoop.Core.VertexSymbolOn
-import CoreLean.WilsonLoop.Core.VertexSymbolOnAdjoint
+module
+
+public import CoreLean.WilsonLoop.Core.BlochVertexFibres
+public import CoreLean.WilsonLoop.Core.ComplexDerivLinear
+public import CoreLean.WilsonLoop.Core.VertexCalculus
+public import CoreLean.WilsonLoop.Core.VertexSymbolOn
+public import CoreLean.WilsonLoop.Core.VertexSymbolOnAdjoint
 
 /-!
 # The symbols of the vertices at the Bloch waves, on a reading which depends on the singular shifts
@@ -46,6 +48,8 @@ shrink as `S` grows, and a symbol read on `R(T)` may be read at the momenta shif
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`,
   `S-prop:bare-polarisation`.
 -/
+
+@[expose] public section
 
 open Filter Function Representation AddAction
 

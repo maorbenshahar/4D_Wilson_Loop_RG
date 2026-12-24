@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSesq
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSesq
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # The adjoint of the complexifications is continuous
@@ -23,6 +25,8 @@ Gram family `x ↦ t(x)^* t(x)` of a continuous family `t` (`Continuous.linearMa
   `hadj`) and `ZeroCouplingSetting.continuous_hessianSymbol` (`TowerCurvatureSymbol`) prove
   instances of `Continuous.realFormAdjoint_comp_self` by hand; rewire them to it.
 -/
+
+@[expose] public section
 
 namespace RealForm
 

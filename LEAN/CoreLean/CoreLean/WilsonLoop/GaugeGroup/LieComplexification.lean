@@ -4,8 +4,6 @@ public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm
 
-@[expose] public section
-
 /-!
 # `𝔤^c = 𝔤 ⊕ i𝔤` as real vector spaces, and `dim_ℂ 𝔤^c = dim_ℝ 𝔤`
 
@@ -33,6 +31,8 @@ real vector space, `𝔤 × 𝔤`, and its complex dimension is the real dimensi
 
 * Core, `def:group`(i).
 -/
+
+@[expose] public section
 
 open Module
 

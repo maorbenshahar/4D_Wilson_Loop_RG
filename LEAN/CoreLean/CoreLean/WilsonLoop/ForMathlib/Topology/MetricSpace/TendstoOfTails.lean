@@ -1,4 +1,6 @@
-import Mathlib.Topology.MetricSpace.Basic
+module
+
+public import Mathlib.Topology.MetricSpace.Basic
 
 /-!
 # The limit of a sequence from bounds on its tails
@@ -12,6 +14,8 @@ completeness is needed: the points `b_m` are given.
 
 * `Filter.exists_tendsto_of_forall_exists_dist_le`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

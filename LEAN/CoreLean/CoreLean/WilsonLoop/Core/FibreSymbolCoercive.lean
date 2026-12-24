@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.FibreSymbolUnique
-import CoreLean.WilsonLoop.Core.TorusFibreSymbol
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochCoercive
+module
+
+public import CoreLean.WilsonLoop.Core.FibreSymbolUnique
+public import CoreLean.WilsonLoop.Core.TorusFibreSymbol
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochCoercive
 
 /-!
 # Symbols continuous on the whole torus, and the symbols of coercive operators
@@ -41,6 +43,8 @@ inverses is then the inverse symbol (`HasFibreSymbol.ringInverse`, and for verte
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-lem:coercive-step`,
   the proof of `S-prop:one-loop-window`.
 -/
+
+@[expose] public section
 
 open Filter Representation AddAction
 open scoped Real RealInnerProductSpace

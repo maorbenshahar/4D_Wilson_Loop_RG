@@ -1,6 +1,8 @@
-import CoreLean.GridHol
-import CoreLean.WilsonLoop.Core.TowerChart
-import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
+module
+
+public import CoreLean.GridHol
+public import CoreLean.WilsonLoop.Core.TowerChart
+public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
 
 /-!
 # Reading a bounded box on a reference torus
@@ -11,6 +13,8 @@ every reference torus larger than the stated bound.
 
 Supplement `S-sec:symbols` ("Cosets", "Symbols"), Core `def:grids`.
 -/
+
+@[expose] public section
 
 namespace CoreLean.WilsonLoop
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.CompressedInverse
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DrazinInverse
 
-@[expose] public section
-
 /-!
 # The compressed Drazin inverse: inverses taken block by block
 
@@ -59,6 +57,8 @@ other blocks (`cdrazin_apply_eq_of_eqOn`).
 * Supplement `S-sec:symbols` ("Symbols").
 * Core `def:operators` (the compressed inverses of the concrete layer, `CONCRETE_LAYER.md`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

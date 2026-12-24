@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.LayerBondBridge
 public import CoreLean.WilsonLoop.Core.SequenceSupport
 public import CoreLean.WilsonLoop.Core.SupportedConfigBridge
 
-@[expose] public section
-
 /-!
 # The problem on a support as upstream's supported problem — collars, data fibres, minimality
 
@@ -68,6 +66,8 @@ a support are stated.  This file identifies the two, completing the bridge of
 * Core, `def:support` and the remark after it, `def:regular-fields`(ii), `def:minimal`,
   `lem:average-domain`(i), `lem:average`(ii).
 -/
+
+@[expose] public section
 
 open Set
 

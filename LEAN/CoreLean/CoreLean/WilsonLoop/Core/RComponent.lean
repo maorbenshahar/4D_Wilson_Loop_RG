@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.BoxWeightLocality
 public import CoreLean.WilsonLoop.Core.TermResample
 
-@[expose] public section
-
 /-!
 # The operation `𝐑_X` of one component on a term
 
@@ -64,6 +62,8 @@ component, in complex form.
 * Core, `def:soft-test`, `def:box-weight`, `lem:r-normalisation`, `def:r-operation`,
   `eq:r-component` and the remark after it, `lem:r-integrals`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
 

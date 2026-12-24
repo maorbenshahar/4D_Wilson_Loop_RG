@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.LevelAverage
 public import CoreLean.WilsonLoop.Core.LevelLift
 public import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
 
-@[expose] public section
-
 /-!
 # The minimiser at the trivial background in position space, and the fields of the levels
 
@@ -59,6 +57,8 @@ up to a gradient).
 * Supplement `S-lem:alias-summability`(ii), `S-lem:level-sums`, `S-lem:level-lift`(iii).
 * Core `def:symbols`, `prop:momentum-space`(i), `eq:average-symbols`.
 -/
+
+@[expose] public section
 
 open Finset CoreLean.MomentumSymbols CoreLean.MomentumMinimal
 

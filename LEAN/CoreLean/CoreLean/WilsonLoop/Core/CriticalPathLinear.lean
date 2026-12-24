@@ -9,8 +9,6 @@ public import CoreLean.WilsonLoop.Core.CurrentDerivative
 public import CoreLean.WilsonLoop.Core.SequenceBondAverageOnto
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.KernelLimit
 
-@[expose] public section
-
 /-!
 # The linearised Euler–Lagrange equation of a path of critical fields through `1`
 
@@ -45,6 +43,8 @@ orthogonality passes to the derivative (`ContinuousLinearMap.ker_le_ker_of_hasDe
 * Core `def:minimal`(i), `thm:minimiser`(ii), `lem:current-expansion`, `sec:variational`.
 * Supplement `S-lem:level-lift`(ii), `S-lem:alias-summability`(i).
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

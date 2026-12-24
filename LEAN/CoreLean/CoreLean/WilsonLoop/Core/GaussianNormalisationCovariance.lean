@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.GaussianNormalisation
 
-@[expose] public section
-
 /-!
 # The gauge invariance of the Gaussian normalisation `Z^{(k)}(U)`
 
@@ -50,6 +48,8 @@ So `Z` is invariant (`LinearMap.constrainedGaussianIntegral_eq_of_equiv`).  On t
   `lem:average`(iii), `eq:current-covariance`, `lem:norms`(iii), `def:polarisation` (the remark
   after it: "the terms and the minimiser are covariant under constant gauge transformations").
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

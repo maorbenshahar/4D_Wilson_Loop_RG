@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.IntegrandTestBound
+module
+
+public import CoreLean.WilsonLoop.Core.IntegrandTestBound
 
 /-!
 # The operation `𝐑` keeps the domination by the tests — the quantitative form of `lem:box-tests`
@@ -32,6 +34,8 @@ bounded" along the construction (`def:density`(iv) at the next order).
 
 * Core `def:r-operation`(ii), (iii), `eq:r-component`, `lem:box-tests`, `def:density`(iv).
 -/
+
+@[expose] public section
 
 open Asymptotics Finset
 

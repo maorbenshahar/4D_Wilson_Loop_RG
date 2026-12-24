@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochRestrict
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochRestrict
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
 
 /-!
 # The coarse blocks of an operator which commutes with the fine translations
@@ -29,6 +31,8 @@ fine blocks above `j` have the same coarse block on `j`
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets"), `S-prop:one-loop-window`
   (Step 2).
 -/
+
+@[expose] public section
 
 open Finset
 

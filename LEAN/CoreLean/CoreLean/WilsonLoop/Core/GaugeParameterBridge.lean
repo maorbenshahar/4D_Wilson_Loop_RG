@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.HessianDifference
 public import CoreLean.WilsonLoop.Core.StepOperators
 public import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
 
-@[expose] public section
-
 /-!
 # The gauge parameter of the step is the pseudo-inverse of `D` on the `𝔤`-valued forms
 
@@ -52,6 +50,8 @@ there the compressions are the restrictions.
 * Supplement `S-eq:hessian-difference`, `S-sec:symbols` ("The operators", "Symbols").
 * Core `def:differences`, `lem:covariance`(i), `eq:pairing`.
 -/
+
+@[expose] public section
 
 open LinearMap
 open scoped RealInnerProductSpace

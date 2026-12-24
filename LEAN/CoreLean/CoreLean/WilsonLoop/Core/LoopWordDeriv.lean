@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Multilinea
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ParametricIntegral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.FiniteDimensional
 
-@[expose] public section
-
 /-!
 # Holomorphy of the words of the loops and of their integrals in parameters
 
@@ -60,6 +58,8 @@ The transports at the complexified configurations `e^{iB¹}⋯e^{iBᵐ}V` of [WL
 `CoreLean.WilsonLoop.UnitaryRep.transportC` (`Lattice/ComplexTransport.lean`), and these
 statements are read at them in `Core/LoopWordTransportC.lean`.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory Set Topology
 

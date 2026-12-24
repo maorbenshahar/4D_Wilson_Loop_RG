@@ -4,8 +4,6 @@ public import CoreLean.DetSetup
 public import CoreLean.WalkExpansionParameters
 public import CoreLean.WalkProductDist
 
-@[expose] public section
-
 /-!
 # The cubes of `π_n` which carry the parameters of a walk — `def:parameter-operators`,
 `lem:walk-expansion-parameters`(ii)
@@ -44,6 +42,8 @@ the cells of the lattice cover the torus (`Lattices.cells_cover`).
 * Core, `def:parameter-operators`(i),(iii), `eq:parameter-operator`,
   `lem:walk-expansion-parameters`(ii),(iii).
 -/
+
+@[expose] public section
 
 noncomputable section
 

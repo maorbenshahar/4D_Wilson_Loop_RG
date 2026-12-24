@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.VertexFamilyAdjoint
-import CoreLean.WilsonLoop.Core.VertexSymbolOn
+module
+
+public import CoreLean.WilsonLoop.Core.VertexFamilyAdjoint
+public import CoreLean.WilsonLoop.Core.VertexSymbolOn
 
 /-!
 # The symbols of the fibres of the vertices of transposes, for every reading
@@ -28,6 +30,8 @@ These are the vertex fields of the adjoint rules of `HasBlochVertexSymbolsAlong`
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`.
 -/
+
+@[expose] public section
 
 open Filter Function Representation AddAction
 

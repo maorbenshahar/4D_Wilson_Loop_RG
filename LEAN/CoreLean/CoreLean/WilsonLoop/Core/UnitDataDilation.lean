@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
 public import CoreLean.WilsonLoop.Core.UnitFormDataCast
 public import CoreLean.WilsonLoop.Core.UnitFormWith
 
-@[expose] public section
-
 /-!
 # The form of the unit lattice under a change of units
 
@@ -68,6 +66,8 @@ lattice only.  So the Gaussian normalisation `Z` of [WL] `eq:gaussian-normalisat
 * Core, `def:unit-form`, `eq:unit-form`, `def:landau-operators`(ii)–(iv), `def:current`.
 * [WL] `eq:gaussian-normalisation`, the proof of `lem:infinite-volume` (the change of units).
 -/
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 

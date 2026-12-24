@@ -1,9 +1,12 @@
-import CoreLean.RetainedVariationalSupportedKernel
-import CoreLean.RetainedVariationalSupportedInverse
-import CoreLean.WilsonLoop.Core.AverageRowContinuity
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.KernelLimit
-import CoreLean.WilsonLoop.Core.CurrentContinuity
-import CoreLean.WilsonLoop.Core.NormsContinuous
+module
+
+public import CoreLean.RetainedVariationalSupportedKernel
+public import CoreLean.RetainedVariationalSupportedInverse
+public import CoreLean.WilsonLoop.Core.AverageRowContinuity
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.KernelLimit
+public import CoreLean.WilsonLoop.Core.CurrentContinuity
+public import CoreLean.WilsonLoop.Core.NormsContinuous
+public import Mathlib.Analysis.LocallyConvex.HahnBanach
 
 /-!
 # The supported critical fields form a closed set among the small fields
@@ -42,6 +45,8 @@ and so does `J_W(U)` (`continuous_supportCurrent`).  At a limit `U` of critical 
 
 * Core, `def:minimal`(i), `def:support`(iii), `prop:constraint-chart`(iii), (v), `def:operators`(i).
 -/
+
+@[expose] public section
 
 open Filter Topology
 
@@ -97,7 +102,7 @@ theorem plaqBoundHS (h : SupportedChartPlaquettes S W U α) (hα : 0 ≤ α) {j 
   intro μ ν x hx
   by_cases he : μ = ν
   · subst ν
-    rw [plaq_self, Units.val_one, sub_self, RegularAverages.hs_zero']
+    rw [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
     exact mul_nonneg hα (sq_nonneg _)
   exact h j hj μ ν x he (by
     simpa only [PlaqIn, Set.mem_inter_iff, Set.mem_preimage, S.mem_toDomSeq_Ω] using hx)
@@ -114,7 +119,7 @@ theorem plaqBoundHS_Xc (h : SupportedChartPlaquettes S W U α) (hα : 0 ≤ α)
   intro μ ν x hx
   by_cases he : μ = ν
   · subst ν
-    rw [plaq_self, Units.val_one, sub_self, RegularAverages.hs_zero']
+    rw [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
     exact mul_nonneg hα (sq_nonneg _)
   have hΩ {y : Fine[S]} (hy : y ∈ (Xc S c.scale (initialFine S c) c.val.2.2 : Set Fine[S])) :
       y ∈ S.ef ⁻¹' S.Ω (c.scale - 1) ∩ Xc S c.scale (initialFine S c) c.val.2.2 :=

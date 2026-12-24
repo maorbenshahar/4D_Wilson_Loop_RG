@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Measurable
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
 
-@[expose] public section
-
 /-!
 # Holomorphy of parametric integrals
 
@@ -44,6 +42,8 @@ on the parameter as well, through the potentials and the mean, and its density g
 * `analyticOnNhd_integral_of_dominated`: it is analytic there
   (`DifferentiableOn.analyticOnNhd_of_finiteDimensional`).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Metric Set Topology
 

@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.GaugeGroup.Trace
-import CoreLean.WilsonLoop.Lattice.WeightedAction
+module
+
+public import CoreLean.WilsonLoop.GaugeGroup.Trace
+public import CoreLean.WilsonLoop.Lattice.WeightedAction
 
 /-!
 # The action of a gauge field is bounded
@@ -25,6 +27,8 @@ the step").
 
 * Core, `def:action`, `eq:action`, `lem:action`; the proof of `lem:step-term`.
 -/
+
+@[expose] public section
 
 open Finset Matrix
 

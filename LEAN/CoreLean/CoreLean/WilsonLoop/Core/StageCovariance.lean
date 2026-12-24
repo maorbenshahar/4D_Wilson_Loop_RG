@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BoundaryDataCovariance
-import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
-import CoreLean.WilsonLoop.Core.StageLocality
+module
+
+public import CoreLean.WilsonLoop.Core.BoundaryDataCovariance
+public import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
+public import CoreLean.WilsonLoop.Core.StageLocality
 
 /-!
 # The covariance of the localised data of the stages under the groups `𝒢_j`
@@ -73,6 +75,8 @@ index `j + 1` of the localised sequence for `h + l ≤ j` (`stageBlockGauge_eq_o
   `def:localised-sequence`, `def:successive-sequences`(iii), `def:regular-data`,
   `def:axial-gauge`.
 -/
+
+@[expose] public section
 
 open Finset
 

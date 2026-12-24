@@ -1,9 +1,11 @@
-import CoreLean.WilsonLoop.Core.LevelCentralMatrixElements
-import CoreLean.WilsonLoop.Core.LevelGammaMatrixElements
-import CoreLean.WilsonLoop.Core.LevelStarGammaAnalytic
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimatesMatrix
-import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.Submatrix
-import CoreLean.WilsonLoop.GaugeGroup.LieL2MatrixElements
+module
+
+public import CoreLean.WilsonLoop.Core.LevelCentralMatrixElements
+public import CoreLean.WilsonLoop.Core.LevelGammaMatrixElements
+public import CoreLean.WilsonLoop.Core.LevelStarGammaAnalytic
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimatesMatrix
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.Submatrix
+public import CoreLean.WilsonLoop.GaugeGroup.LieL2MatrixElements
 
 /-!
 # The derivatives of the operators of the levels at `B = 0`, uniformly in the torus and the step
@@ -74,6 +76,8 @@ the method of Supplement `S-lem:top-taylor`(ii):
   `lem:unit-average-bond`(i), `lem:current-expansion`, `def:unit-form`,
   `prop:relative-average-order`(vi).
 -/
+
+@[expose] public section
 
 open Filter Metric
 open scoped Topology RealInnerProductSpace Matrix.Norms.L2Operator

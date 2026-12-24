@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.AxialSmallTransports
-import CoreLean.WilsonLoop.Core.OldTestsLowerLayers
+module
+
+public import CoreLean.WilsonLoop.Core.AxialSmallTransports
+public import CoreLean.WilsonLoop.Core.OldTestsLowerLayers
 
 /-!
 # The minimal configuration of the new sequence of a step on `Ω^∼_{n+1}` — `lem:old-tests`(ii)
@@ -26,6 +28,8 @@ In the setting of `thm:minimiser` for the tests (`HistoryTests.MinimiserSetting`
 * Core, `lem:old-tests`(ii) and its proof, `def:step-regions`, `def:step-setting`(iii),
   `thm:minimiser`(i), (ii), `lem:average`(ii).
 -/
+
+@[expose] public section
 
 open Finset Filter
 

@@ -2,8 +2,6 @@ module
 
 public import CoreLean.Lattice
 
-@[expose] public section
-
 /-!
 # The tree of a pair of boxes
 
@@ -61,6 +59,8 @@ torus these are the Core's conditions.
 
 * Core, `def:box-fluctuation`(ii) and the remark after it, `lem:axial-poincare`.
 -/
+
+@[expose] public section
 
 open Finset
 

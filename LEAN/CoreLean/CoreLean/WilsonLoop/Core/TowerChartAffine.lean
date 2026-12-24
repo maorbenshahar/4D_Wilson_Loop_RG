@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.BondLocalMapComp
-import CoreLean.WilsonLoop.Core.TowerFibres
+module
+
+public import CoreLean.WilsonLoop.Core.BondLocalMapComp
+public import CoreLean.WilsonLoop.Core.TowerFibres
 
 /-!
 # The charts of the tower are affine over the charts of the levels
@@ -34,6 +36,8 @@ bond-local maps are read off on the tower
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-lem:top-taylor` (i).
 -/
+
+@[expose] public section
 
 open AddAction
 

@@ -1,11 +1,13 @@
-import CoreLean.WilsonLoop.Core.BackgroundBaseBridge
-import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
-import CoreLean.WilsonLoop.Core.CellCentreDistance
-import CoreLean.WilsonLoop.Core.Minimiser
-import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
-import CoreLean.WilsonLoop.Core.RegularFieldsMove
-import CoreLean.WilsonLoop.Core.StepFunctional
-import CoreLean.WilsonLoop.Core.ZeroCoupling
+module
+
+public import CoreLean.WilsonLoop.Core.BackgroundBaseBridge
+public import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
+public import CoreLean.WilsonLoop.Core.CellCentreDistance
+public import CoreLean.WilsonLoop.Core.Minimiser
+public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
+public import CoreLean.WilsonLoop.Core.RegularFieldsMove
+public import CoreLean.WilsonLoop.Core.StepFunctional
+public import CoreLean.WilsonLoop.Core.ZeroCoupling
 
 /-!
 # The minimal configuration of moved data — `thm:background-field`(ii), (iii)
@@ -57,6 +59,8 @@ minimal configurations of the same data lie in one orbit of the gauge transforma
 * Core `thm:background-field`(ii), (iii), `eq:moved-minimiser`, `eq:background-bounds`,
   `thm:minimiser`(i), (ii), `def:norms`, `cor:minimiser-regular`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

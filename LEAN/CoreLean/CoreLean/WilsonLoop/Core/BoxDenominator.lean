@@ -1,13 +1,15 @@
-import CoreLean.WilsonLoop.Core.AveragedPlaquettes
-import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
-import CoreLean.WilsonLoop.Core.BoxHessianBounds
-import CoreLean.WilsonLoop.Core.BoxPoincareCrossing
-import CoreLean.WilsonLoop.Core.BoxSlice
-import CoreLean.WilsonLoop.Core.LastTestsConditions
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.PolydiscBounds
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
-import CoreLean.WilsonLoop.ForMathlib.Probability.NearGaussianIntegral
-import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
+module
+
+public import CoreLean.WilsonLoop.Core.AveragedPlaquettes
+public import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
+public import CoreLean.WilsonLoop.Core.BoxHessianBounds
+public import CoreLean.WilsonLoop.Core.BoxPoincareCrossing
+public import CoreLean.WilsonLoop.Core.BoxSlice
+public import CoreLean.WilsonLoop.Core.LastTestsConditions
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.PolydiscBounds
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
+public import CoreLean.WilsonLoop.ForMathlib.Probability.NearGaussianIntegral
+public import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 
 /-!
 # The denominator of the operation: `prop:box-denominator` and the density of the box
@@ -82,6 +84,8 @@ the positivity of `𝒩^r_X` and the bound of `I` (`box_denominator`, owed).
   `def:box-weight`, `prop:box-background`, `lem:last-tests-conditions`, `lem:haar-density`,
   `def:admissible`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 
@@ -244,7 +248,8 @@ theorem boxWeightAction_smul {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} 
     by_cases hp : plaqCorners p.1 p.2.1 p.2.2 ⊆ (C.pi n ℓ.ord_le).unionSites X
     · rw [CubeTestParams.plaqDev_freeMinimiser_smul H.toMinimiserUniquenessHyp u V hp]
     · obtain ⟨c, hc, hcX⟩ := not_subset.1 hp
-      rw [boxActionWeight_eq_zero_of_dinf_le hc hcX (by rw [Blocks.dinf_self]; positivity),
+      rw [boxActionWeight_eq_zero_of_dinf_le hc hcX
+          (by simp only [Blocks.dinf_self, Nat.cast_zero]; positivity),
         zero_mul, zero_mul]
   simp only [boxWeightAction_eq, key]
 

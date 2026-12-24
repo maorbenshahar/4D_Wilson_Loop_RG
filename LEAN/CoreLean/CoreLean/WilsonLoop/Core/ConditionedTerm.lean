@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.GaussianConditioning
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ExtendByZero
 
-@[expose] public section
-
 /-!
 # The conditioned term of a fluctuation integral — `def:fluctuation-activities`(iii),(iv),
 `eq:conditioned-term`
@@ -81,6 +79,8 @@ the real versions of walk families (`Core/StepWalks.lean`), are one instance, an
 * Core, `def:fluctuation-activities`(iii),(iv), `eq:conditioned-term`, `def:data-mean`(ii),
   `lem:data-mean`(ii), `lem:complex-gaussian`, `lem:gaussian-conditioning`.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory ContinuousLinearMap
 

@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.InfraredLemma
-import CoreLean.WilsonLoop.Core.OneLoopTadpoleBubble
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Asymptotics.AffinePart
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.NormAsymptotics
+module
+
+public import CoreLean.WilsonLoop.Core.InfraredLemma
+public import CoreLean.WilsonLoop.Core.OneLoopTadpoleBubble
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Asymptotics.AffinePart
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.NormAsymptotics
 
 /-!
 # The affine parts of the one-loop integrals
@@ -38,6 +40,8 @@ increments `I(ξ) - I(0)` of the lattice bubbles, and an affine part `a₀ + a�
 * Supplement `S-lem:infrared` (and its last assertion), `S-eq:bubble`, the remark after
   `S-lem:angular-coefficient`.
 -/
+
+@[expose] public section
 
 open Filter Asymptotics MeasureTheory EuclideanSpace CoreLean.MomentumSymbols
 open scoped Topology Real

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.BoundaryDataCovariance
 public import CoreLean.WilsonLoop.Core.LabelBoundaryField
 
-@[expose] public section
-
 /-!
 # The gauge covariance of the boundary field of a step — `lem:boundary-covariance`(i)
 
@@ -42,6 +40,8 @@ The general sequence-of-domains part of the argument is in `Core/BoundaryDataCov
 * Core, `def:boundary-field`, `eq:covariant-boundary-field`, `lem:boundary-covariance`(i),
   `lem:problem-covariance`, `thm:minimiser`, `lem:chain-transport`(iii), `lem:average`(iii).
 -/
+
+@[expose] public section
 
 open Finset
 

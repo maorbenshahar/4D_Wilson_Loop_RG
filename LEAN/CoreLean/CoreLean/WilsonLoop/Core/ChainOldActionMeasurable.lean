@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.ChainRegularLevel
-import CoreLean.WilsonLoop.Core.TorusOldActionMeasurable
-import CoreLean.WilsonLoop.Core.UnitRealFormContinuity
+module
+
+public import CoreLean.WilsonLoop.Core.ChainRegularLevel
+public import CoreLean.WilsonLoop.Core.TorusOldActionMeasurable
+public import CoreLean.WilsonLoop.Core.UnitRealFormContinuity
 
 /-!
 # The data of the regular configurations of the chain form a chain for the measurability
@@ -41,6 +43,8 @@ configurations form one, in the regime, for small regular constants and threshol
 * Core `thm:small-field-step`(iii), `thm:unit-lattice`(iii), `prop:comparison`(i),
   `thm:minimiser`(ii), `lem:restriction`, `def:pair-space`, `def:regular-terms`.
 -/
+
+@[expose] public section
 
 open Filter Set
 

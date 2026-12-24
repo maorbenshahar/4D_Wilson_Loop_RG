@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.StepFormTermsAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.StepFormTermsAnalytic
 
 /-!
 # The operator of the step on the Bloch cosets is real analytic near `(U, j) = (1, 0)`
@@ -48,6 +50,8 @@ built from global inverses.
 * Supplement (`BALABAN_SUPPLEMENT.tex`), `S-sec:symbols` ("Cosets"), `S-prop:current-terms`(c).
 * Core `def:landau-operators`(iv), `def:unit-form`.
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Topology

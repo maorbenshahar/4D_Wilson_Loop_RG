@@ -1,6 +1,8 @@
-import Mathlib.Analysis.Calculus.FDeriv.Comp
-import Mathlib.Analysis.Calculus.FDeriv.Congr
-import Mathlib.Analysis.Calculus.FDeriv.Linear
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Comp
+public import Mathlib.Analysis.Calculus.FDeriv.Congr
+public import Mathlib.Analysis.Calculus.FDeriv.Linear
 
 /-!
 # The derivatives of two functions which factor through each other
@@ -18,6 +20,8 @@ and `T'`.
 * `fderiv_eq_comp_of_eventuallyEq_comp`: `Df(x) = Df'(T x) ∘ T`.
 * `fderiv_eq_comp_of_factors`: the case of global factorisations at `0`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

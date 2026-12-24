@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.CurrentTermSplit
-import CoreLean.WilsonLoop.Core.OneLoopFibreSymbol
+module
+
+public import CoreLean.WilsonLoop.Core.CurrentTermSplit
+public import CoreLean.WilsonLoop.Core.OneLoopFibreSymbol
 
 /-!
 # Fibre sums of split polarisations
@@ -18,6 +20,8 @@ The normalisation is fixed by conjugation. The two vertices can be different.
 
 Supplement `S-eq:current-polarisation-split`, `S-sec:symbols`, `S-prop:current-terms` (c)–(d).
 -/
+
+@[expose] public section
 
 open Filter Matrix
 open scoped Matrix.Norms.L2Operator

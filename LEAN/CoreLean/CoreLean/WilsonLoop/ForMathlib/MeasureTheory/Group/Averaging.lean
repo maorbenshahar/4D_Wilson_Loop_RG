@@ -4,8 +4,6 @@ public import Mathlib.MeasureTheory.Group.Action
 public import Mathlib.MeasureTheory.Integral.Prod
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
 
-@[expose] public section
-
 /-!
 # Averaging a weight along the orbits of a measure-preserving family
 
@@ -48,6 +46,8 @@ A Mathlib candidate, for `Mathlib/MeasureTheory/Group/Action.lean` or next to
 * Balaban Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `thm:step-identity` (proof),
   `lem:gauge-fixing`, `lem:r-decomposition` (proof).
 -/
+
+@[expose] public section
 
 namespace MeasureTheory
 

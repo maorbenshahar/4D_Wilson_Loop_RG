@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.BareFibreIntegrand
-import CoreLean.WilsonLoop.Core.BondStencilVertices
-import CoreLean.WilsonLoop.Core.RelativeAverageReference
-import CoreLean.WilsonLoop.Core.StepStencil
+module
+
+public import CoreLean.WilsonLoop.Core.BareFibreIntegrand
+public import CoreLean.WilsonLoop.Core.BondStencilVertices
+public import CoreLean.WilsonLoop.Core.RelativeAverageReference
+public import CoreLean.WilsonLoop.Core.StepStencil
 
 /-!
 # The bare step is a decimated bond-local stencil
@@ -42,6 +44,8 @@ the stencil at the decimated offsets
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`.
 * Core `prop:relative-average`(i), (viii), `eq:linear-part`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Matrix.Norms.L2Operator

@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AverageInverseSq
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormBlockFormInverse
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AverageInverseSq
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormBlockFormInverse
 
 /-!
 # The average of the squared inverse on complexifications, `Q Δ⁻² Q^*`
@@ -28,6 +30,8 @@ its properties follow.
 * Core (`BALABAN_CORE.tex`) `def:operators`(iii); Supplement (`BALABAN_SUPPLEMENT.tex`)
   `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 noncomputable section
 

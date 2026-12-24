@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.RealUnitAverage
 public import CoreLean.WilsonLoop.Core.StepUnitData
 public import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
 
-@[expose] public section
-
 /-!
 # The averages `M^j` and the maps `L q_c` are holomorphic in the configuration
 
@@ -56,6 +54,8 @@ a regular field they follow from the regularity
 
 * Core, `def:average`, `lem:average-domain`(ii), `def:unit-form`, `lem:unit-average-bond`(i).
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.FibreSymbolUnique
-import CoreLean.WilsonLoop.Core.TorusSymbol
+module
+
+public import CoreLean.WilsonLoop.Core.FibreSymbolUnique
+public import CoreLean.WilsonLoop.Core.TorusSymbol
 
 /-!
 # Symbols at every pair of labels of the tori
@@ -44,6 +46,8 @@ either label, and, for the internal label, conversely (`HasFibreSymbol.isTorusFi
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`.
 -/
+
+@[expose] public section
 
 open Filter Function Representation AddAction
 open scoped Real

@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.ExpFieldTranslation
-import CoreLean.WilsonLoop.Core.LevelLandauLift
-import CoreLean.WilsonLoop.Core.LevelLiftOrbit
-import CoreLean.WilsonLoop.Core.LevelMinimiserData
+module
+
+public import CoreLean.WilsonLoop.Core.ExpFieldTranslation
+public import CoreLean.WilsonLoop.Core.LevelLandauLift
+public import CoreLean.WilsonLoop.Core.LevelLiftOrbit
+public import CoreLean.WilsonLoop.Core.LevelMinimiserData
 
 /-!
 # The configuration in the Landau gauge is a gauge transform of that of each level
@@ -50,6 +52,8 @@ minimiser of the level.
 * Supplement `S-lem:level-lift`(i), `S-lem:top-taylor`(i).
 * Core `lem:minimal-sums`(ii), `prop:comparison`(i), `thm:minimiser`(ii), `lem:average`(iv).
 -/
+
+@[expose] public section
 
 open Filter Set
 open scoped Topology Matrix.Norms.L2Operator

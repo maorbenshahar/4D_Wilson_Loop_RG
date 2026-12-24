@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.InfiniteVolume
 public import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
 public import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
 
-@[expose] public section
-
 /-!
 # The infinite-volume limit of the coset sums read at a momentum
 
@@ -40,6 +38,8 @@ vanish, so that they converge at every `ξ`, to their `limUnder`.
 
 * Supplement `S-sec:symbols` ("Symbols"), `S-lem:infinite-volume`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

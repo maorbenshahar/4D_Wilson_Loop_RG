@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInner
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInner
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
 
 /-!
 # The Killing form on a complexification, and the mean of `Tr (ad x)²`
@@ -30,6 +32,8 @@ terms being then those of the given basis.
 
 * Supplement `S-lem:angular-coefficient` (step "Traces"); [WL] `eq:killing-constant`.
 -/
+
+@[expose] public section
 
 open Module
 

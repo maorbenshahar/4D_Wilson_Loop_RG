@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.UnitAverageEstimates
-import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.UnitAverageEstimates
+public import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
 
 /-!
 # The averages near `1`, and the maps `L q_c` there
@@ -33,6 +35,8 @@ depend on `n`" (`MultiscaleAverages.exists_norm_Mpow_inBall_moveC_one_sub_one_le
 * Core `prop:relative-average-order`(i), (vi), `lem:unit-average-bond`(i), `def:unit-average`,
   `lem:average-domain`(ii), `lem:logarithm`.
 -/
+
+@[expose] public section
 
 open Filter Metric
 open scoped Topology Matrix.Norms.L2Operator

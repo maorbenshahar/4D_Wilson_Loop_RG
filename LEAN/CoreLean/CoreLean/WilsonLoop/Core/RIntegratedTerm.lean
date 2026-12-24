@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.RIntegratedMeasure
-import CoreLean.WilsonLoop.Core.RTerm
-import CoreLean.WilsonLoop.Core.TermQuotient
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.Bounds
+module
+
+public import CoreLean.WilsonLoop.Core.RIntegratedMeasure
+public import CoreLean.WilsonLoop.Core.RTerm
+public import CoreLean.WilsonLoop.Core.TermQuotient
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.Bounds
 
 /-!
 # The part of `𝐑` on a term, the first class integrated out
@@ -60,6 +62,8 @@ Let `D` be the integrals over the old fields of the components, for a component 
 * Core, `def:r-operation`, `lem:box-slice`, `lem:r-term`, `eq:r-term`, `thm:r-operation`(i), (v),
   `def:density`(iv).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

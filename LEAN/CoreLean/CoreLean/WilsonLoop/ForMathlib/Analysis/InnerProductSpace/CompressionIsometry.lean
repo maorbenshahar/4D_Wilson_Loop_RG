@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjComp
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Intertwine
 
-@[expose] public section
-
 /-!
 # Compressions transported by a linear isometry
 
@@ -26,6 +24,8 @@ carries the range of a map `D` to the range of `D'`, it carries `(1 - Π_D) A (1
 * `LinearMap.adjoint_comp_eq_of_comp_eq`: if `D' ∘ e_F = e ∘ D` for linear isometries `e`, `e_F`,
   then `D'ᵀ ∘ e = e_F ∘ Dᵀ`.
 -/
+
+@[expose] public section
 
 open Function Module Submodule
 

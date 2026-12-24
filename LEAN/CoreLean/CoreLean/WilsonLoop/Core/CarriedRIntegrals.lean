@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.DensityComplexIntegral
+module
+
+public import CoreLean.WilsonLoop.Core.DensityComplexIntegral
 
 /-!
 # The hypotheses of `lem:r-integrals` with a carried factor
@@ -27,6 +29,8 @@ for the term with the factor.  The step `T` carries a bounded factor to a bounde
 * [WL] `sec:two-integrals`, `prop:step-identity`, `eq:carried-step`, `def:dressed-loop`.
 * Core `lem:r-integrals`, `lem:stage-invariance`(ii).
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Lattice
+module
+
+public import CoreLean.WilsonLoop.Lattice
 
 /-!
 # The ends of a bond
@@ -11,6 +13,8 @@ two points per side the bonds `(μ, x)` and `(μ, x + e_μ)` have the same ends.
 * `CoreLean.WilsonLoop.bond_eq_of_ends_eq`: on a lattice with at least three points per side, a
   positive bond is determined by the set of its ends.
 -/
+
+@[expose] public section
 
 namespace CoreLean.WilsonLoop
 

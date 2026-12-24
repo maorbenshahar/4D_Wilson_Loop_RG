@@ -1,4 +1,6 @@
-import Mathlib.Data.Finset.Image
+module
+
+public import Mathlib.Data.Finset.Image
 
 /-!
 # Membership in the image of a finite set under an equivalence
@@ -7,6 +9,8 @@ import Mathlib.Data.Finset.Image
 exactly when `e.symm b ∈ s` (`Equiv.mem_finsetCongr`).  Mathlib candidate for
 `Mathlib/Data/Finset/Image.lean`, next to `Equiv.finsetCongr_apply`.
 -/
+
+@[expose] public section
 
 namespace Equiv
 

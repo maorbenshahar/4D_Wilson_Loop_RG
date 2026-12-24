@@ -1,4 +1,6 @@
-import Mathlib.Analysis.Complex.Exponential
+module
+
+public import Mathlib.Analysis.Complex.Exponential
 
 /-!
 # A relative bound for differences of real exponentials
@@ -8,6 +10,8 @@ import Mathlib.Analysis.Complex.Exponential
 `CoreLean.norm_exp_sub_exp_le` uses a common bound on the norms of the exponents in a
 normed algebra, which can be large even when both real weights are small.
 -/
+
+@[expose] public section
 
 namespace Real
 

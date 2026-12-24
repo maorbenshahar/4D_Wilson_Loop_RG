@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.LevelStepTranslation
-import CoreLean.WilsonLoop.Core.RegularGaugeParameterCosets
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochInvariants
+module
+
+public import CoreLean.WilsonLoop.Core.LevelStepTranslation
+public import CoreLean.WilsonLoop.Core.RegularGaugeParameterCosets
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochInvariants
 
 /-!
 # On the Bloch cosets, the first term of the form of a level does not see the regularisation
@@ -43,6 +45,8 @@ translates of `v` vanishes (`Representation.sum_ker_apply_eq_zero_of_mem_blochBl
 
 * Supplement `S-sec:symbols` ("Cosets"), `S-prop:current-terms`(b), (c), `S-eq:g-one-inverse`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

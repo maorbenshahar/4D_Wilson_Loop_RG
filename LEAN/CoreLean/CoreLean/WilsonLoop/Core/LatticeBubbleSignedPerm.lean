@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.FeynmanVertexSymbols
-import CoreLean.WilsonLoop.Core.OneLoopTadpoleBubble
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.SignedPerm
+module
+
+public import CoreLean.WilsonLoop.Core.FeynmanVertexSymbols
+public import CoreLean.WilsonLoop.Core.OneLoopTadpoleBubble
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.SignedPerm
 
 /-!
 # The lattice symmetries of the one-loop integrals
@@ -37,6 +39,8 @@ remark after `S-lem:angular-coefficient`), for the bubbles `I_v` and `I_gh` of
 * Supplement `S-eq:vertex-symbols`, `S-eq:bubble-integral`, the proof of
   `S-lem:second-order-vanishing`, the remark after `S-lem:angular-coefficient`.
 -/
+
+@[expose] public section
 
 open Set MeasureTheory Matrix EuclideanSpace CoreLean.MomentumSymbols
 open scoped Real Matrix.Norms.L2Operator

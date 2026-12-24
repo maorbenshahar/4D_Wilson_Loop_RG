@@ -1,4 +1,6 @@
-import Mathlib.LinearAlgebra.Trace
+module
+
+public import Mathlib.LinearAlgebra.Trace
 
 /-!
 # Operators on one component of a product, and their trace
@@ -16,6 +18,8 @@ one-loop bubbles (`oneLoopBubbleNumerator`) are of this form when the fibre has 
   `(single i ∘ T ∘ proj i) (single i ∘ S ∘ proj i) = single i ∘ T S ∘ proj i`.
 * `LinearMap.trace_single_comp_comp_proj`: `Tr (single i ∘ T ∘ proj i) = Tr T`.
 -/
+
+@[expose] public section
 
 namespace LinearMap
 

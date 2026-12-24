@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.BondLocalMapOffsets
-import CoreLean.WilsonLoop.Core.LieCCompression
-import CoreLean.WilsonLoop.Core.UnitAverageTransfer
-import CoreLean.WilsonLoop.Core.UnitGaugeFixing
+module
+
+public import CoreLean.WilsonLoop.Core.BondLocalMapOffsets
+public import CoreLean.WilsonLoop.Core.LieCCompression
+public import CoreLean.WilsonLoop.Core.UnitAverageTransfer
+public import CoreLean.WilsonLoop.Core.UnitGaugeFixing
 
 /-!
 # The linear parts of the transports are one function for all positions and all tori
@@ -35,6 +37,8 @@ of `y` and `y'`, `B̃(y, x)` is the value at `y'` of the form transported to the
 
 * Core (`BALABAN_CORE.tex`) `def:group-mean`, `def:unit-form`(i), `prop:relative-average`(viii).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

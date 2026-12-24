@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.LevelRegularTerms
 public import CoreLean.WilsonLoop.Core.ZeroCouplingLimit
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Real
 
-@[expose] public section
-
 /-!
 # The polarisations of the levels at small momenta
 
@@ -55,6 +53,8 @@ From them, by the expansion of the symbols to the second order (`Core/KernelSymb
 * Supplement `S-lem:zero-order-family`, the proof of `S-prop:gaussian-total` ("The symbols").
 * [WL] `lem:zero-coupling-family`.
 -/
+
+@[expose] public section
 
 open Filter Matrix
 open scoped Topology Matrix.Norms.L2Operator

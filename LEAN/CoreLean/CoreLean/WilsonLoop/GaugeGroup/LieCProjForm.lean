@@ -1,7 +1,9 @@
-import CoreLean.RelativeAverageG
-import CoreLean.WilsonLoop.GaugeGroup.LieComplexify
-import CoreLean.WilsonLoop.GaugeGroup.LieL2
-import CoreLean.WilsonLoop.Lattice.ConfigHol
+module
+
+public import CoreLean.RelativeAverageG
+public import CoreLean.WilsonLoop.GaugeGroup.LieComplexify
+public import CoreLean.WilsonLoop.GaugeGroup.LieL2
+public import CoreLean.WilsonLoop.Lattice.ConfigHol
 
 /-!
 # The projection onto `𝔤^c` on the forms
@@ -25,6 +27,8 @@ and the orthogonal projection onto `𝔤 ⊆ 𝔤^c` factors through it on the f
 
 * Core `def:current`, `def:differences`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.BoxStencilSymbol
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.CommutingClosed
+module
+
+public import CoreLean.WilsonLoop.Core.BoxStencilSymbol
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.CommutingClosed
 
 /-!
 # The twisted differences of a cell and the Poincaré lemma off the periods
@@ -47,6 +49,8 @@ being gradients.
 
 * Supplement `S-sec:symbols` ("Symbols", "Cosets"); Core `def:differences`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

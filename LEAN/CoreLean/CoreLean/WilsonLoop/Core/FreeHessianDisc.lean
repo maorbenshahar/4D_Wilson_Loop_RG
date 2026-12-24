@@ -1,9 +1,11 @@
-import CoreLean.RetainedCubePairOperatorLocality
-import CoreLean.RetainedLandauGaugeApriori
-import CoreLean.RetainedLandauOperatorsLayerWide
-import CoreLean.RetainedUnitLatticeLandauKernels
-import CoreLean.WilsonLoop.Core.FreeHessianKernel
-import CoreLean.WilsonLoop.Core.FreeHessianPair
+module
+
+public import CoreLean.RetainedCubePairOperatorLocality
+public import CoreLean.RetainedLandauGaugeApriori
+public import CoreLean.RetainedLandauOperatorsLayerWide
+public import CoreLean.RetainedUnitLatticeLandauKernels
+public import CoreLean.WilsonLoop.Core.FreeHessianKernel
+public import CoreLean.WilsonLoop.Core.FreeHessianPair
 
 /-!
 # The holomorphic disc in the comparison of the free Hessian
@@ -33,6 +35,8 @@ the untruncated configuration on the line.
 Core, `lem:free-hessian` (the comparison), `thm:landau-operators`(i), (iii),
 `eq:regular-complex`, `eq:block-form-inverse`, `eq:summation`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

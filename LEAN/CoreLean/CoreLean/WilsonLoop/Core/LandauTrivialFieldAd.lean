@@ -1,6 +1,8 @@
-import CoreLean.CubeCovW
-import CoreLean.RetainedVariationalAveraging
-import CoreLean.WilsonLoop.Core.LandauFamilyMap
+module
+
+public import CoreLean.CubeCovW
+public import CoreLean.RetainedVariationalAveraging
+public import CoreLean.WilsonLoop.Core.LandauFamilyMap
 
 /-!
 # The Landau-gauge background field commutes with the constant gauge transformations
@@ -56,6 +58,8 @@ do near `0`.
   `lem:problem-covariance`, `lem:average`(iii).
 * Supplement, `S-prop:current-total` ("The lift").
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

@@ -3,8 +3,6 @@ module
 public import Mathlib.MeasureTheory.Function.Jacobian
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.DiffeomorphOn
 
-@[expose] public section
-
 /-!
 # The change of variables under a diffeomorphism of open sets
 
@@ -27,6 +25,8 @@ space.  A Mathlib candidate, for `Mathlib/MeasureTheory/Function/Jacobian.lean`.
 * `IsDiffeomorphOn.integral_smul_eq_setIntegral`: the same with weights `w` on `t` and `w'` on `s`
   which correspond under `f`, `w ∘ f = w'` where `g ∘ f ≠ 0` on `s`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 

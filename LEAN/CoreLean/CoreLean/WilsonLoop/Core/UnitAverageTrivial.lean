@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.UnitAverageBridge
 public import CoreLean.RelativeAverageStraight
 public import CoreLean.AxialRegular
 
-@[expose] public section
-
 /-!
 # The linear part of `eq:unit-average` at the trivial field: `q_c = L⁻⁴`
 
@@ -46,6 +44,8 @@ line term is `L⁻⁴ · L · Z`; so `L q_c Z = L⁻³ Z`.
 * Core, `def:block-paths`, `def:average`, `def:unit-average`, the remark before
   `lem:unit-average-bond`, `prop:relative-average`(v).
 -/
+
+@[expose] public section
 
 open Matrix
 

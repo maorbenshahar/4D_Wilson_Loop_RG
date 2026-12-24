@@ -1,6 +1,8 @@
-import CoreLean.PolarisationDef
-import CoreLean.WilsonLoop.Core.HolomorphicOnPairs
-import CoreLean.WilsonLoop.Core.LocalFamilyChain
+module
+
+public import CoreLean.PolarisationDef
+public import CoreLean.WilsonLoop.Core.HolomorphicOnPairs
+public import CoreLean.WilsonLoop.Core.LocalFamilyChain
 
 /-!
 # Sums of families of regular terms
@@ -32,6 +34,8 @@ the chain of tori give the sums of the functions of the unit fields which the fa
 * Core `def:regular-terms`, `eq:regular-covariance`, `eq:small-domain-agreement`,
   `eq:step-family`; [WL] `eq:beta-split`, `lem:infinite-volume`(ii).
 -/
+
+@[expose] public section
 
 open Set Filter
 open scoped Matrix.Norms.L2Operator Topology
@@ -102,8 +106,9 @@ def LocalRegularTerms.add (T : LocalRegularTerms Q j α₀ α₁ E₀ κ)
     exact norm_add_le_of_le (T.bound X hX z hz q hq) (T'.bound X hX z hz q hq)
   grid_covariant t ht X hX hs z hz q hq hq' := congrArg₂ (· + ·)
     (T.grid_covariant t ht X hX hs z hz q hq hq') (T'.grid_covariant t ht X hX hs z hz q hq hq')
-  perm_covariant p X hX z hz q hq h₁ h₂ hq' := congrArg₂ (· + ·)
-    (T.perm_covariant p X hX z hz q hq h₁ h₂ hq') (T'.perm_covariant p X hX z hz q hq h₁ h₂ hq')
+  perm_covariant p hp X hX z hz q hq h₁ h₂ hq' := congrArg₂ (· + ·)
+    (T.perm_covariant p hp X hX z hz q hq h₁ h₂ hq')
+    (T'.perm_covariant p hp X hX z hz q hq h₁ h₂ hq')
   interior_local X hX z hz q hq q' hq' h h' := congrArg₂ (· + ·)
     (T.interior_local X hX z hz q hq q' hq' h h') (T'.interior_local X hX z hz q hq q' hq' h h')
 

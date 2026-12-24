@@ -12,8 +12,6 @@ public import CoreLean.WilsonLoop.Core.HessianStencil
 public import CoreLean.WilsonLoop.Core.LevelOperatorsOne
 public import CoreLean.WilsonLoop.Core.StepStencil
 
-@[expose] public section
-
 /-!
 # The fibres of the operators of the levels do not depend on the torus
 
@@ -85,6 +83,8 @@ coordinates (`exists_hasLimitKernel_towerBondChart_funLeft_up_comp_stencilOp`).
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets", "Symbols"),
   `S-lem:infinite-volume`, `S-prop:top-level`.
 -/
+
+@[expose] public section
 
 open Filter Representation AddAction
 

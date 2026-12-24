@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.BareCosetFunctional
-import CoreLean.WilsonLoop.Core.FormPullbackL2
-import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.AverageMap
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockAddEquiv
+module
+
+public import CoreLean.WilsonLoop.Core.BareCosetFunctional
+public import CoreLean.WilsonLoop.Core.FormPullbackL2
+public import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.AverageMap
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockAddEquiv
 
 /-!
 # The configurations of the cosets under the symmetries of the lattice
@@ -28,6 +30,8 @@ Core, the proof of `prop:polarisation`(ii)).
 * Supplement (`BALABAN_SUPPLEMENT.tex`), `S-sec:symbols` ("Cosets"), the remark after
   `S-lem:angular-coefficient`; Core `def:grid-maps`(iii), `prop:polarisation`(ii).
 -/
+
+@[expose] public section
 
 noncomputable section
 

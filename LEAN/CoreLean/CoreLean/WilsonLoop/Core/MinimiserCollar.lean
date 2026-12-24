@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.AxialMinimiser
+module
+
+public import CoreLean.WilsonLoop.Core.AxialMinimiser
 
 /-!
 # The minimiser hypotheses from a collar
@@ -18,6 +20,8 @@ restrict the collar to distance `a₀`, one lattice spacing.
 * Core, `thm:minimiser`, `prop:constraint-chart`(iii), (v), the remark after `def:support`
   and the proof of `lem:support`.
 -/
+
+@[expose] public section
 
 namespace CoreLean.WilsonLoop.DomainSeq
 

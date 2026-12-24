@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.Minimiser
 public import CoreLean.WilsonLoop.Core.StepBonds
 public import CoreLean.WilsonLoop.Core.StepTests
 
-@[expose] public section
-
 /-!
 # The old test functions on the new region — `lem:old-tests`
 
@@ -118,6 +116,8 @@ conjunction `OldTestsConstants.Holds`, the numbers of the lemma
   `def:regular-data`, `def:support`, `def:parameters`, `thm:step-identity`,
   `prop:boundary-change`.
 -/
+
+@[expose] public section
 
 open Filter (atBot eventually_le_atBot)
 

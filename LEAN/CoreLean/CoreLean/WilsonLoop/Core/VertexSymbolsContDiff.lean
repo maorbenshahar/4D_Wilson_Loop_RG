@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.VertexSymbolsContDiffOff
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Weak
+module
+
+public import CoreLean.WilsonLoop.Core.VertexSymbolsContDiffOff
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Weak
 
 /-!
 # Smooth symbols of families and of their vertices
@@ -35,6 +37,8 @@ finite-dimensional spaces is the smoothness for any norm (`weaklyContDiff_iff_co
 the continuity for the module topology (`VertexSymbols.IsContDiff.isContinuous`), and the closure
 under composites asks for finite-dimensional cells, as `VertexSymbols.IsContinuous.comp` does.
 -/
+
+@[expose] public section
 
 open scoped ContDiff
 

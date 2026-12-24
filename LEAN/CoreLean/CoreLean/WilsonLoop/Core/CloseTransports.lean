@@ -1,8 +1,10 @@
-import CoreLean.RetainedCloseTransports
-import CoreLean.RetainedDataExtension
-import CoreLean.WilsonLoop.Core.AxialSmallness
-import CoreLean.WilsonLoop.GaugeGroup.ExpUnitary
-import CoreLean.WilsonLoop.Proof.PlaquetteTest
+module
+
+public import CoreLean.RetainedCloseTransports
+public import CoreLean.RetainedDataExtension
+public import CoreLean.WilsonLoop.Core.AxialSmallness
+public import CoreLean.WilsonLoop.GaugeGroup.ExpUnitary
+public import CoreLean.WilsonLoop.Proof.PlaquetteTest
 
 /-!
 # The transports of close fields — `lem:close-transports`, for the transport rules
@@ -53,6 +55,8 @@ rule take it as a hypothesis on the rule: for `lem:old-tests`(i) this is
 
 * Core, `lem:close-transports`, `lem:moved-transports`(ii), (iii), `def:transports`.
 -/
+
+@[expose] public section
 
 open Matrix
 

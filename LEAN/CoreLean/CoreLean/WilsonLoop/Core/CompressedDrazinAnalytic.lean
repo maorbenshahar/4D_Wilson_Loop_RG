@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.CompressedDrazin
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.InvariantSubspace
+module
+
+public import CoreLean.WilsonLoop.Core.CompressedDrazin
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.InvariantSubspace
 
 /-!
 # Compressed Drazin inverses of analytic families on invariant blocks
@@ -25,6 +27,8 @@ calculus of `AnalyticAtMapsTo` (`ForMathlib/Analysis/Analytic/InvariantSubspace.
 
 * Supplement `S-sec:symbols` ("Symbols", "Cosets"), `S-prop:current-terms`(c).
 -/
+
+@[expose] public section
 
 open LinearMap
 

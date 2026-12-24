@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Positive
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
 
-@[expose] public section
-
 /-!
 # Analytic families on the Bloch blocks
 
@@ -46,6 +44,8 @@ configuration.
 * Supplement (`BALABAN_SUPPLEMENT.tex`), `S-sec:symbols` ("Cosets"), `S-prop:one-loop-window`
   (Step 1).
 -/
+
+@[expose] public section
 
 open Filter LinearMap MeasureTheory Real
 open scoped RealInnerProductSpace Topology

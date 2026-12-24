@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.TreatedBoxRegion
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
-import CoreLean.WilsonLoop.Lattice.RootedForestSlice
+module
+
+public import CoreLean.WilsonLoop.Core.TreatedBoxRegion
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
+public import CoreLean.WilsonLoop.Lattice.RootedForestSlice
 
 /-!
 # The slice of the box and the Haar measure
@@ -53,6 +55,8 @@ the box is then shorter than the torus.
 * Core, `lem:box-slice`, `def:box-weight`, `def:box-background`(ii) and the remark after it,
   `lem:r-term`, `eq:box-density`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

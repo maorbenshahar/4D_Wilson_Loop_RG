@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.StepLocalisationGrid
-import CoreLean.WilsonLoop.Core.StepWalksUpstream
-import CoreLean.RetainedBlockSize
+module
+
+public import CoreLean.WilsonLoop.Core.StepLocalisationGrid
+public import CoreLean.WilsonLoop.Core.StepWalksUpstream
+public import CoreLean.RetainedBlockSize
 
 /-!
 # Block sizes for the localisation field
@@ -28,6 +30,8 @@ The lower bound `R₁` in the block-size data also makes `M/L` large enough to u
   `prop:parameter-field`, `lem:background-admissible`.
 * [WL] `sec:localisation-expansion`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

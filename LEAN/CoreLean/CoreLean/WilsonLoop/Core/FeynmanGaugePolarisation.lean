@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BarePolarisation
-import CoreLean.WilsonLoop.Core.FeynmanGaugeExpansion
-import CoreLean.WilsonLoop.Core.FeynmanGaugeFactorSplitting
+module
+
+public import CoreLean.WilsonLoop.Core.BarePolarisation
+public import CoreLean.WilsonLoop.Core.FeynmanGaugeExpansion
+public import CoreLean.WilsonLoop.Core.FeynmanGaugeFactorSplitting
 
 /-!
 # The polarisation of the Feynman gauge functional and of the factor `1 + S_D 𝒲`
@@ -50,6 +52,8 @@ The reduction of `Ψ_0` to the bubbles of `B_F` (`bareSymbol_sub_feynmanBubbles_
 * Supplement `S-prop:bare-polarisation` (Steps 1–3), `S-eq:one-determinant`,
   `S-eq:feynman-functional`, `S-lem:angular-coefficient`, `S-lem:infinite-volume`.
 -/
+
+@[expose] public section
 
 open Filter Set Asymptotics CoreLean.MomentumSymbols
 open scoped Topology Real Matrix.Norms.L2Operator

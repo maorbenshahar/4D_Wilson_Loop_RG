@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.ShellForest
+module
+
+public import CoreLean.WilsonLoop.Core.ShellForest
 
 /-!
 # Bonds in the entry gauge of a box
@@ -33,6 +35,8 @@ the period; the others need no bound on the sides. The costs along a line are su
 
 Core, `lem:box-gauges`(ii), (iii).
 -/
+
+@[expose] public section
 
 namespace CoreLean.WilsonLoop
 

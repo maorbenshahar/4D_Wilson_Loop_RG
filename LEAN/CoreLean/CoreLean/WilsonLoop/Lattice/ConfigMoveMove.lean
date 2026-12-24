@@ -1,4 +1,6 @@
-import CoreLean.AverageHolo
+module
+
+public import CoreLean.AverageHolo
 
 /-!
 # Two moves of a configuration are one move
@@ -25,6 +27,8 @@ The factor `5/4` allows two applications, for the product of three exponentials:
 
 * Core, `lem:product`, `eq:product`, `eq:product-lipschitz`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

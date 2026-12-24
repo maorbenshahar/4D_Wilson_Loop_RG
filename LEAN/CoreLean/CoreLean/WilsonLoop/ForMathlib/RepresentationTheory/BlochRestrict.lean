@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlock
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlock
 
 /-!
 # The Bloch decomposition along a homomorphism of translation groups
@@ -57,6 +59,8 @@ fine pairs above the coarse pairs `𝒪 ≠ ℤ(ψ₀ ∘ φ)` are pairs `𝒪' 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets"), `S-prop:one-loop-window`
   (Step 2).
 -/
+
+@[expose] public section
 
 open Finset MonoidAlgebra
 

@@ -4,8 +4,6 @@ public import CoreLean.ZoneFull
 public import CoreLean.WilsonLoop.Core.DeterminingSetBridge
 public import CoreLean.WilsonLoop.Core.FullSeqLayers
 
-@[expose] public section
-
 /-!
 # The determining set of the torus sequence
 
@@ -41,6 +39,8 @@ This file reads `FixesDetermining` and `𝒢_𝐁` on each of them as "`= 1` at 
 
 * Core `eq:layers`, `def:regular-fields`, `lem:problem-covariance`, `def:regular-terms`(iv).
 -/
+
+@[expose] public section
 
 open Set
 

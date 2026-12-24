@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.LieForm
 public import CoreLean.WilsonLoop.Core.RealUnitAverage
 public import CoreLean.WilsonLoop.Lattice.Glue
 
-@[expose] public section
-
 /-!
 # The coordinates of the fluctuation
 
@@ -97,6 +95,8 @@ file defines the coordinates and proves parts (i) and (ii) of the theorem; the J
 * Core, `def:group`, `def:unit-average`, `def:coordinate-setting`, `prop:unit-linearising`,
   `thm:fluctuation-coordinates`, `eq:fluctuation-coordinates`.
 -/
+
+@[expose] public section
 
 open Function MeasureTheory Filter Topology
 

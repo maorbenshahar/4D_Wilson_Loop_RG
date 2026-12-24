@@ -3,8 +3,6 @@ module
 public import Mathlib.RingTheory.Idempotents
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.DirectSum.LinearMap
 
-@[expose] public section
-
 /-!
 # Complete orthogonal idempotents: sums over fibres, and the decomposition of a module
 
@@ -38,6 +36,8 @@ They carry the decomposition of the fields on a torus into Bloch cosets (Supplem
 `S-sec:symbols`, "Cosets"; `ForMathlib/RepresentationTheory/Isotypic.lean`,
 `ForMathlib/RepresentationTheory/Bloch.lean`).
 -/
+
+@[expose] public section
 
 open Finset
 

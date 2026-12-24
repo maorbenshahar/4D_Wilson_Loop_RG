@@ -1,8 +1,10 @@
-import CoreLean.RetainedInteriorStraddling
-import CoreLean.RetainedRegularTerms
-import CoreLean.RetainedUnitForm
-import CoreLean.SequenceOperators
-import CoreLean.WilsonLoop.Core.SequenceTruncate
+module
+
+public import CoreLean.RetainedInteriorStraddling
+public import CoreLean.RetainedRegularTerms
+public import CoreLean.RetainedUnitForm
+public import CoreLean.SequenceOperators
+public import CoreLean.WilsonLoop.Core.SequenceTruncate
 
 /-!
 # The layers of the full sequence of an order `p`
@@ -46,6 +48,8 @@ sets and the averages of such a sequence on the lattice `T^{(p)}`:
 
 * Core `def:sequence`, `eq:layers`, `def:operators`(i), `thm:small-field-step`, `def:step-setting`.
 -/
+
+@[expose] public section
 
 open Set
 

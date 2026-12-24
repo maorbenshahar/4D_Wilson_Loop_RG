@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimatesDiagonal
-import CoreLean.WilsonLoop.GaugeGroup.LieL2
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimatesDiagonal
+public import CoreLean.WilsonLoop.GaugeGroup.LieL2
 
 /-!
 # Holomorphic extensions of the matrix elements of diagonal compressions
@@ -30,6 +32,8 @@ of Cauchy's estimates for the operators (`HasBoundedHolomorphicMatrixElements`).
   bounded, and Cauchy's estimate bounds their coefficients.
 * Core `def:group`(ii) (the scalar product `Re tr X^* Y` of `𝔤`), `lem:unit-average-bond`(i).
 -/
+
+@[expose] public section
 
 open Metric Filter Matrix
 open scoped Topology Matrix.Norms.L2Operator

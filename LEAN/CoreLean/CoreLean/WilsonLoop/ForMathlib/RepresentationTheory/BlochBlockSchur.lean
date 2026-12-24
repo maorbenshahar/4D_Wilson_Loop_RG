@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.RegularisedSchur
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.RegularisedSchur
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
 
 /-!
 # Regularised Schur complements on the Bloch blocks
@@ -26,6 +28,8 @@ range of the block of `D` (`IsKerIntertwining.blochBlockMap_regularisedSchurComp
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets"), `S-prop:top-level` (a).
 -/
+
+@[expose] public section
 
 open Function LinearMap
 

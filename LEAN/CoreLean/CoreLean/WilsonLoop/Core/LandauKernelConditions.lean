@@ -1,6 +1,8 @@
-import Mathlib.Algebra.Module.Equiv.Basic
-import Mathlib.Algebra.Module.Submodule.Map
-import Mathlib.Algebra.Module.Submodule.Range
+module
+
+public import Mathlib.Algebra.Module.Equiv.Basic
+public import Mathlib.Algebra.Module.Submodule.Map
+public import Mathlib.Algebra.Module.Submodule.Range
 
 /-!
 # The conditions on the kernels of a setting of the Landau operators
@@ -45,6 +47,8 @@ subspaces.
 
 * Core `thm:propagators`(i); Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets").
 -/
+
+@[expose] public section
 
 open LinearMap Set
 

@@ -1,7 +1,9 @@
-import Mathlib.LinearAlgebra.Dual.Basis
-import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-import Mathlib.Topology.Algebra.Module.FiniteDimension
-import Mathlib.Topology.Instances.Matrix
+module
+
+public import Mathlib.LinearAlgebra.Dual.Basis
+public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Topology.Instances.Matrix
 
 /-!
 # Pointwise convergence of linear maps in finite dimension
@@ -39,6 +41,8 @@ A Mathlib candidate, next to `Mathlib/Topology/Algebra/Module/FiniteDimension.le
 normed special case of `LinearMap.tendsto_comp_apply` was in
 `ForMathlib/Analysis/Normed/Module/OpenConditions.lean`; this statement replaces it.
 -/
+
+@[expose] public section
 
 open Filter Topology Module
 

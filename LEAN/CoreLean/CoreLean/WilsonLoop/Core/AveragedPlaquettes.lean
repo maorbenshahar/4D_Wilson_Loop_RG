@@ -1,11 +1,13 @@
-import CoreLean.ActionTorus
-import CoreLean.WilsonLoop.Core.BlockLineAverage
-import CoreLean.WilsonLoop.Core.BondCurvatureStokes
-import CoreLean.WilsonLoop.Core.CellCentreDistance
-import CoreLean.WilsonLoop.Core.Circulation
-import CoreLean.WilsonLoop.Core.CurrentLinearPart
-import CoreLean.WilsonLoop.Core.LevelAverage
-import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.SumTranslate
+module
+
+public import CoreLean.ActionTorus
+public import CoreLean.WilsonLoop.Core.BlockLineAverage
+public import CoreLean.WilsonLoop.Core.BondCurvatureStokes
+public import CoreLean.WilsonLoop.Core.CellCentreDistance
+public import CoreLean.WilsonLoop.Core.Circulation
+public import CoreLean.WilsonLoop.Core.CurrentLinearPart
+public import CoreLean.WilsonLoop.Core.LevelAverage
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.SumTranslate
 
 /-!
 # The plaquettes of an averaged field
@@ -55,6 +57,8 @@ at the trivial configuration and the adjoint identity `pair2_D1`.
 
 * Core `eq:straight-average`, `prop:momentum-space`(i), `lem:averaged-plaquettes`, `eq:pairing`.
 -/
+
+@[expose] public section
 
 open Finset
 

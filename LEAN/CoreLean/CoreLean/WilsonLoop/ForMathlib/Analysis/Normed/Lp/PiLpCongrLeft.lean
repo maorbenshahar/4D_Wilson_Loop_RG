@@ -1,4 +1,6 @@
-import Mathlib.Analysis.Normed.Lp.PiLp
+module
+
+public import Mathlib.Analysis.Normed.Lp.PiLp
 
 /-!
 # The values of the reindexing of `PiLp`
@@ -12,6 +14,8 @@ Mathlib states its values through `Equiv.piCongrLeft'`; these are the plain form
 * `LinearIsometryEquiv.ofLp_piLpCongrLeft_apply`,
   `LinearIsometryEquiv.ofLp_piLpCongrLeft_symm_apply`.
 -/
+
+@[expose] public section
 
 namespace LinearIsometryEquiv
 

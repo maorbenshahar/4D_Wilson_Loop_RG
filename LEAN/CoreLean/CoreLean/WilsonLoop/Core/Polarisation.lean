@@ -13,8 +13,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.PiCongr
 public import CoreLean.WilsonLoop.GaugeGroup.InvariantForms
 
-@[expose] public section
-
 /-!
 # The polarisation of a function of the unit fields, and its coefficient
 
@@ -121,6 +119,8 @@ polarisation and the coefficient of an arbitrary function `F` of the unit fields
 * Core, `def:polarisation`, `eq:polarisation`, `eq:coefficient`, `prop:polarisation`.
 * [WL] `eq:polarisation-coefficient`, `lem:invariant-forms`, `lem:zero-coupling-family`.
 -/
+
+@[expose] public section
 
 open Filter Module
 open scoped Topology

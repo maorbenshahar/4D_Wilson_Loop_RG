@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Lattice
 
-@[expose] public section
-
 /-!
 # The inclusion of a lattice in a finer one
 
@@ -18,6 +16,8 @@ the coordinates (`CoreLean.WilsonLoop.scaleSite_intCast`).
 * `CoreLean.WilsonLoop.scaleSite_injective`: the inclusion is injective.
 * `CoreLean.WilsonLoop.scaleSite_intCast`: the image of the residue of `z ∈ ℤ⁴` is that of `r z`.
 -/
+
+@[expose] public section
 
 namespace CoreLean.WilsonLoop
 

@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.FluctuationFamilyChain
+module
+
+public import CoreLean.WilsonLoop.Core.FluctuationFamilyChain
 
 /-!
 # The coefficients `β_{k+1}` of the first family — `eq:beta-definition`
@@ -74,6 +76,8 @@ cut-offs of the construction and the conditions on a small step are in `Core/Ste
   `eq:beta-definition`, `eq:polarisation-coefficient`, `eq:beta-split`, `lem:infinite-volume`.
 * Core `thm:small-field-step`, `def:polarisation`, `cor:infinite-volume-coefficient`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

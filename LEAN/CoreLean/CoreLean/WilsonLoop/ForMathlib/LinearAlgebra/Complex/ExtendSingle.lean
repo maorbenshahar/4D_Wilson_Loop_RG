@@ -5,8 +5,6 @@ public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPi
 
-@[expose] public section
-
 /-!
 # Real linear maps of fields at the complex fields `w ⊗ X`
 
@@ -40,6 +38,8 @@ The plane waves `B = e_ν e^{ip·y} T_a` at which the one-loop integrands of Sup
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open Finset
 

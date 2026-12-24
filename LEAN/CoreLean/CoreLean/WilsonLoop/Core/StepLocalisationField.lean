@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.LayerCubes
 public import CoreLean.WilsonLoop.Core.LocalisationLocality
 public import CoreLean.WilsonLoop.Core.StepBlockField
 
-@[expose] public section
-
 /-!
 # The field of the localisation expansion at the step `n`
 
@@ -93,6 +91,8 @@ and the expansion of the words of the empty family at the step derived from it i
   `lem:minimiser-walks`, `lem:second-operator-walks`, `prop:parameter-field`, `lem:step-field`,
   `lem:background-admissible`, `prop:action-fluctuation`, `thm:background-field`.
 -/
+
+@[expose] public section
 
 open Finset
 

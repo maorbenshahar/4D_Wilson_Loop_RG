@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.ChainOldActionAnalytic
-import CoreLean.WilsonLoop.Core.StepRemainderAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.ChainOldActionAnalytic
+public import CoreLean.WilsonLoop.Core.StepRemainderAnalytic
 
 /-!
 # The fluctuation part of the step functional is analytic at `B = 0`
@@ -61,6 +63,8 @@ as `X` is jointly analytic at the points `(0, A)` of the compact set
   `eq:localised-action`, `eq:fluctuation-weight`, `def:fluctuation-remainder`,
   `thm:unit-lattice`(iii).
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory ProbabilityTheory Function
 open scoped Topology Matrix.Norms.L2Operator

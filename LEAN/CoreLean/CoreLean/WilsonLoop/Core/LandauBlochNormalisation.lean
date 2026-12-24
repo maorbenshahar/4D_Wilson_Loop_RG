@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.Core.RealRegimeGauge
 public import CoreLean.WilsonLoop.Core.ScalesCellCentres
 public import CoreLean.WilsonLoop.Core.ZeroCouplingStep
 
-@[expose] public section
-
 /-!
 # The normalisations at the configuration in the Landau gauge, on the Bloch cosets
 
@@ -73,6 +71,8 @@ fields `B` near `0`:
   ("Cosets"), `S-lem:top-taylor`(i), `S-lem:level-lift`(i).
 * Core `thm:background-field`, `eq:moved-minimiser`, `thm:small-field-step`, `thm:unit-lattice`(iv).
 -/
+
+@[expose] public section
 
 open Filter Finset
 open scoped Topology

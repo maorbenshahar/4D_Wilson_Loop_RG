@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.SupportedConfigBridge
 public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 public import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 
-@[expose] public section
-
 /-!
 # Upstream's representatives of the space of pairs as ours
 
@@ -80,6 +78,8 @@ their values in `𝔤` once `e^{20 L M B_r α₀} - 1 ≤ r_G`.
 * Core, `def:pair-space`, `eq:pair-space-real`, `def:regular-pairs`(ii), `lem:logarithm`(ii),
   `def:local-divergence-form`.
 -/
+
+@[expose] public section
 
 open Set Complex
 
@@ -576,7 +576,8 @@ theorem _root_.CoreLean.RetainedSmallField.PairSpaceRep.isPairSpaceConfigRep
         sup1On D.toSeqDom (C.toTorus X) (formValue D.toSeqDom (C.toTorus X) A') :=
       le_supOn (P := fun q : Fin 4 × Site (SequenceAverages.N0 D.toSeqDom) =>
           q.2 ∈ bondsOf (fineSet D.toSeqDom (C.toTorus X)) q.1)
-        (f := fun q => ‖formValue D.toSeqDom (C.toTorus X) A' q.1 q.2‖) (a := (b.1, b.2.cast D.size_eq_N0)) hmem
+        (f := fun q => ‖formValue D.toSeqDom (C.toTorus X) A' q.1 q.2‖)
+        (a := (b.1, b.2.cast D.size_eq_N0)) hmem
     have hform := hrep.form_sup
     rw [D.sp_toSeqDom] at hform
     rw [Form1.cast_apply_eq]

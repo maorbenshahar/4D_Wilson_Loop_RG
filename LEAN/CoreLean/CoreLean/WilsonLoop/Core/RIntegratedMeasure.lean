@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.RelicDensity
-import CoreLean.WilsonLoop.Core.RIntegratedFields
+module
+
+public import CoreLean.WilsonLoop.Core.RelicDensity
+public import CoreLean.WilsonLoop.Core.RIntegratedFields
 
 /-!
 # The measure of the fields of a term of `𝐑ϱ`
@@ -39,6 +41,8 @@ Let `D` be the integrals over the old fields of the components, for a component 
 * Core, `def:r-operation`, `def:box-weight`(ii), `lem:r-term`, `eq:r-term`, `eq:box-density`,
   `thm:r-operation`(v), `def:density`(iv), `def:history`(iii)(c).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

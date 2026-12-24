@@ -1,7 +1,9 @@
-import CoreLean.RelativeAverageRef
-import CoreLean.RetainedUnitBondTrivial
-import CoreLean.WilsonLoop.Core.LevelGaugeAverage
-import CoreLean.WilsonLoop.Core.SequenceBondAverageOne
+module
+
+public import CoreLean.RelativeAverageRef
+public import CoreLean.RetainedUnitBondTrivial
+public import CoreLean.WilsonLoop.Core.LevelGaugeAverage
+public import CoreLean.WilsonLoop.Core.SequenceBondAverageOne
 
 /-!
 # The averages of a gradient plus a constant at the trivial configuration
@@ -24,6 +26,8 @@ logarithm with `log 1 = 0`.
 
 * Core `prop:relative-average`(iv), (v), `eq:composite-linear-part`, `def:operators`(i).
 -/
+
+@[expose] public section
 
 noncomputable section
 

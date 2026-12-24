@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.ConeAveragesInBall
-import CoreLean.WilsonLoop.Core.MovedAverageLoops
-import CoreLean.WilsonLoop.Core.SitesWithBlocksIn
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpSubOne
+module
+
+public import CoreLean.WilsonLoop.Core.ConeAveragesInBall
+public import CoreLean.WilsonLoop.Core.MovedAverageLoops
+public import CoreLean.WilsonLoop.Core.SitesWithBlocksIn
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpSubOne
 
 /-!
 # Averages of moved fields on families closed under blocks
@@ -34,6 +36,8 @@ bond separately. Closure enters only when passing to agreement by `agreeCone_inB
 * Core, `def:lattices`, `def:bonds`, `def:average`, `lem:average-domain`(ii),
   `prop:relative-average-order`(i), `lem:unit-local-field`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

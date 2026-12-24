@@ -5,8 +5,6 @@ public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import CoreLean.WilsonLoop.Lattice.ConfigCast
 public import CoreLean.WilsonLoop.Lattice.GField
 
-@[expose] public section
-
 /-!
 # Analytic and continuous families of configurations and of gauge fields
 
@@ -42,6 +40,8 @@ The matrices carry the operator norm, as in the other analyticity statements of 
 (`Config.analyticAt_comp_of_forall_analyticAt`); analyticity and continuity do not depend on the
 choice of the norm, the space being of finite dimension.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Piecewise
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Marginal
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Constructions
 
-@[expose] public section
-
 /-!
 # The coefficients of the expansion in parameters — Core `lem:parameter-expansion`
 
@@ -65,6 +63,8 @@ the forms on the open polydisc follow by `AnalyticOnNhd.mono` and `unitBox_subse
 * Balaban Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:parameter-expansion`,
   `eq:parameter-expansion`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Metric Function Filter Topology
 open scoped Interval

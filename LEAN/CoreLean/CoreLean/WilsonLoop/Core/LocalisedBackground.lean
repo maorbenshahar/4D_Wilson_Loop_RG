@@ -1,9 +1,11 @@
-import CoreLean.WilsonLoop.Core.BoundaryChangeStep
-import CoreLean.WilsonLoop.Core.NewDataConstant
-import CoreLean.WilsonLoop.Core.MinimiserSetting
-import CoreLean.WilsonLoop.Core.SmallerSupport
-import CoreLean.WilsonLoop.Core.StepInnerOuter
-import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.BoundaryChangeStep
+public import CoreLean.WilsonLoop.Core.NewDataConstant
+public import CoreLean.WilsonLoop.Core.MinimiserSetting
+public import CoreLean.WilsonLoop.Core.SmallerSupport
+public import CoreLean.WilsonLoop.Core.StepInnerOuter
+public import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
 
 /-!
 # The background on the localised support at a step — `lem:localised-background` for the boundary
@@ -88,6 +90,8 @@ and derives from the first the identity `e^{i 𝐇^{(n)}(b)} V^{(n)}_𝖸(b) = V
   `eq:covariant-boundary-field`, `lem:boundary-covariance`(ii), `prop:boundary-change` and its
   proof, `lem:logarithm`(ii), (iii).
 -/
+
+@[expose] public section
 
 open Finset
 

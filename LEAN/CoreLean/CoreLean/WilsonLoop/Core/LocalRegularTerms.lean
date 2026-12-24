@@ -2,8 +2,6 @@ module
 
 public import CoreLean.RegularTermsMono
 
-@[expose] public section
-
 /-!
 # The clauses of a family of regular terms one term at a time, and the covariance of the sum
 
@@ -53,6 +51,8 @@ pair spaces: it gives the invariance of the sum at all the minimal configuration
 * Core `def:regular-terms`, `lem:pair-terms`; [WL] `lem:zero-coupling-family`; Supplement
   `S-lem:zero-order-family`.
 -/
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -138,7 +138,8 @@ structure LocalRegularTerms (Q : PairSetting hG S) (j : ℕ) (α₀ α₁ E₀ �
       E _ (translatePair S t q) (z + S.ef t) = E X q z
   /-- (vi) Covariance of the terms under the permutations of the coordinates (all signs positive),
   at the real pairs. -/
-  perm_covariant : ∀ P : SignedPerm, (∀ μ, P.neg μ = false) → ∀ X, IsLocDomain S j X → ∀ z ∈ S.TL j ∩ X,
+  perm_covariant : ∀ P : SignedPerm, (∀ μ, P.neg μ = false) → ∀ X, IsLocDomain S j X →
+    ∀ z ∈ S.TL j ∩ X,
     ∀ q ∈ pairSpace₂ Q j X α₀ α₁, (∀ b, q.1 b ∈ G.carrier) → (∀ b, q.2 b ∈ G.lie) →
       permutePair S P q ∈ pairSpace₂ Q j _ α₀ α₁ →
       E _ (permutePair S P q) (P.applyT z) = E X q z
@@ -182,8 +183,8 @@ def mono {α₀' α₁' E₀' : ℝ} (T : LocalRegularTerms Q j α₀ α₁ E₀
     (mul_le_mul_of_nonneg_right hE (Real.exp_pos _).le)
   grid_covariant t ht X hX hs z hz q hq hq' :=
     T.grid_covariant t ht X hX hs z hz q (pairSpace_mono h₀ h₁ hq) (pairSpace_mono h₀ h₁ hq')
-  perm_covariant p X hX z hz q hq h h' hq' :=
-    T.perm_covariant p X hX z hz q (pairSpace_mono h₀ h₁ hq) h h' (pairSpace_mono h₀ h₁ hq')
+  perm_covariant p hp X hX z hz q hq h h' hq' :=
+    T.perm_covariant p hp X hX z hz q (pairSpace_mono h₀ h₁ hq) h h' (pairSpace_mono h₀ h₁ hq')
   interior_local X hX z hz q hq q' hq' :=
     T.interior_local X hX z hz q (pairSpace_mono h₀ h₁ hq) q' (pairSpace_mono h₀ h₁ hq')
 

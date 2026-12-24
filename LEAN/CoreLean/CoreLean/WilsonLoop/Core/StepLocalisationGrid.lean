@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.LocalisationGrid
+module
+
+public import CoreLean.WilsonLoop.Core.LocalisationGrid
 
 /-!
 # The full old sequence of a step without large fields
@@ -20,6 +22,8 @@ the walk block size `L^w` on the resulting full sequence to construct `localisat
 * Core `def:step-setting`, `def:parameter-operators`, `lem:background-admissible`.
 * [WL] `sec:localisation-expansion`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

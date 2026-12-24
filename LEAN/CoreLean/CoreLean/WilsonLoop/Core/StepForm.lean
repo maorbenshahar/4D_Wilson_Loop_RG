@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.StepOperators
 public import CoreLean.WilsonLoop.Core.UnitFormWith
 
-@[expose] public section
-
 /-!
 # The form of a step with an independent current
 
@@ -77,6 +75,8 @@ is `unitFormOf` at `G₁(U, j)` and `j` for `j = J(U)` and `j = 0`.
 * Supplement `S-prop:current-terms` (steps (a), (b)), `S-eq:step-form`, `S-eq:g-one-inverse`.
 * Core `def:unit-form`, `eq:unit-form`, `def:landau-operators`(iv).
 -/
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 

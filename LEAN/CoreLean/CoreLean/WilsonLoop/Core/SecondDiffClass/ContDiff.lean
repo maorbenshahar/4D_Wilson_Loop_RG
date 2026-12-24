@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.SecondDiffClass
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.VanishingOrder
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
+module
+
+public import CoreLean.WilsonLoop.Core.SecondDiffClass
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.VanishingOrder
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
 
 /-!
 # The classes `DC(m)` from bounds on derivatives
@@ -35,6 +37,8 @@ has `2` (`Convex.norm_secondCentralDiff_le_of_lipschitzOnWith`).
 * Balaban supplement (`BALABAN_SUPPLEMENT.tex`), proof of `lem:infrared`: "Bounds on N",
   "A calculus of second differences".
 -/
+
+@[expose] public section
 
 open Metric
 

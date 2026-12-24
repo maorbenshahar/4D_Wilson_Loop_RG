@@ -1,7 +1,9 @@
-import CoreLean.Lattice
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.FiniteDimensionalTendsto
-import CoreLean.WilsonLoop.Lattice.ConfigFamily
-import CoreLean.WilsonLoop.Lattice.GFieldConfig
+module
+
+public import CoreLean.Lattice
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.FiniteDimensionalTendsto
+public import CoreLean.WilsonLoop.Lattice.ConfigFamily
+public import CoreLean.WilsonLoop.Lattice.GFieldConfig
 
 /-!
 # The topology of the configurations
@@ -20,6 +22,8 @@ do, as matrices.
 * `GField.exists_tendsto_of_eventually_isGField` lifts a convergent family of configurations
   eventually in `G` to a convergent family of gauge fields.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

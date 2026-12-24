@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormAverageInverseSq
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormBlockFormInverse
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationTranslation
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormAverageInverseSq
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormBlockFormInverse
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationTranslation
 
 /-!
 # The covariance of an average of intertwining maps of complexifications, and its inverse
@@ -28,6 +30,8 @@ an operator `Δ` of `V` and a map `Q : V → V'` intertwine them, so do the cova
 * Core (`BALABAN_CORE.tex`) `eq:unit-form`; Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols`
   ("Symbols").
 -/
+
+@[expose] public section
 
 open RealForm
 

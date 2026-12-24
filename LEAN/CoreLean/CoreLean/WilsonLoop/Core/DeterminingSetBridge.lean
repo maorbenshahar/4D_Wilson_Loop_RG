@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.LayerBondBridge
 public import CoreLean.WilsonLoop.Core.MinimalOrbit
 public import CoreLean.WilsonLoop.Core.SupportedGaugeBridge
 
-@[expose] public section
-
 /-!
 # The determining set and `𝒢_𝐁` in upstream's terms — `FixesDetermining`
 
@@ -51,6 +49,8 @@ in particular for a reblocked sequence (`CoreLean.WilsonLoop.DomainSeq.detGauges
 
 * Core, `def:regular-fields`, `eq:layers`, `thm:minimiser`(ii), `thm:support`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

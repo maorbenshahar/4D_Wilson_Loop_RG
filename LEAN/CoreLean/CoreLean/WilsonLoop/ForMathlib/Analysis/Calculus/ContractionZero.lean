@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
-import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
-import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Topology.MetricSpace.Contracting
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
+public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
+public import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Topology.MetricSpace.Contracting
 
 /-!
 # Zeros by contractive chord iteration
@@ -36,6 +38,8 @@ hypothesis follows pointwise from `AnalyticAt.differentiableAt`.
 Core `prop:free-data`, “The second derivative” and “The contraction”, after
 `eq:free-remainder` and `eq:free-data-room`.
 -/
+
+@[expose] public section
 
 open Filter Function Metric Set
 open scoped NNReal Topology

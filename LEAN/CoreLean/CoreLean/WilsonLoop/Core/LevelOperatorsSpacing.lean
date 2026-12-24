@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.GaugeParameterBridge
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RestrictScalars
+module
+
+public import CoreLean.WilsonLoop.Core.GaugeParameterBridge
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RestrictScalars
 
 /-!
 # The operators of the `𝔤`-valued forms at a spacing
@@ -27,6 +29,8 @@ configuration with values in `G`.
 * Core `def:differences`, `def:hessian`, `eq:pairing`; Supplement `S-sec:symbols` ("The
   operators"), `S-eq:linear-setting`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

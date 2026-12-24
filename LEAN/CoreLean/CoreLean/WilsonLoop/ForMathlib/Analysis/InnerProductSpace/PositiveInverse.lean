@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 
 /-!
 # The inverse and the determinants of a positive operator
@@ -40,6 +42,8 @@ A Mathlib candidate, for `Mathlib/Analysis/InnerProductSpace/Positive.lean` (the
 * Supplement `S-prop:exact-decomposition` (`BALABAN_SUPPLEMENT.tex`), the proof: the block
   determinant of `S⁻¹` for `Z = ran D̄ ⊕ (ran D̄)^⊥`.
 -/
+
+@[expose] public section
 
 open Function Module Submodule
 open scoped InnerProductSpace RealInnerProductSpace Ring ComplexOrder

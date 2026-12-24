@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.SesquilinearForm.PiSum
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.SesquilinearForm.PiSum
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
 
 /-!
 # The Bloch fibres of adjoint operators
@@ -28,6 +30,8 @@ the conjugate transposes of the symbols.
 * `Representation.IsIntertwiningMap.isAdjointPair_blochFibre`: the fibres of adjoint operators
   which commute with the translations are adjoint.
 -/
+
+@[expose] public section
 
 open AddAction
 

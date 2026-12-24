@@ -1,8 +1,11 @@
-import CoreLean.WilsonLoop.Core.MomentumDist
-import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
-import CoreLean.WilsonLoop.Core.SecondDiffClass
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CubicLattice
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import CoreLean.WilsonLoop.Core.MomentumDist
+public import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
+public import CoreLean.WilsonLoop.Core.SecondDiffClass
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CubicLattice
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Calculus.ContDiff.WithLp
 
 /-!
 # The symbol of the lattice Laplacian in the calculus of second differences
@@ -43,6 +46,8 @@ propagator.
 * Balaban supplement, Section "The Polarisation of the Bare Lattice" (`s(ℓ)`), and the proof of
   `lem:infrared`, "A calculus of second differences".
 -/
+
+@[expose] public section
 
 open Set EuclideanSpace
 open scoped Real

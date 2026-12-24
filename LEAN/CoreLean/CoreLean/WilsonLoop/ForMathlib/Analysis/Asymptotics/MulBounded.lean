@@ -1,6 +1,8 @@
-import Mathlib.Analysis.Asymptotics.Basic
-import Mathlib.Analysis.Normed.Ring.Basic
-import Mathlib.Order.Filter.IsBounded
+module
+
+public import Mathlib.Analysis.Asymptotics.Basic
+public import Mathlib.Analysis.Normed.Ring.Basic
+public import Mathlib.Order.Filter.IsBounded
 
 /-!
 # A dominated function times a bounded function
@@ -15,6 +17,8 @@ functions) and `Filter.IsBoundedUnder.isBigO_one`, through which this goes with 
 
 * `Asymptotics.IsBigO.mul_isBoundedUnder`, `Asymptotics.IsBigO.mul_of_norm_le`.
 -/
+
+@[expose] public section
 
 namespace Asymptotics
 

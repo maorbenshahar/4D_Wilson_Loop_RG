@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.AxialMinimiser
-import CoreLean.WilsonLoop.Core.MeanChainsRegular
-import CoreLean.WilsonLoop.Core.MeanTransport
+module
+
+public import CoreLean.WilsonLoop.Core.AxialMinimiser
+public import CoreLean.WilsonLoop.Core.MeanChainsRegular
+public import CoreLean.WilsonLoop.Core.MeanTransport
 
 /-!
 # The axial gauge of the mean transports is a closed condition on small fields
@@ -41,6 +43,8 @@ smallness beyond the Core's `a ≤ c₂` is asked.
 * Core, `def:axial-gauge`, `def:transports`, `def:group-mean`, `lem:average-domain`(i),
   `prop:regular-averages`(ii), `lem:axial-smallness`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

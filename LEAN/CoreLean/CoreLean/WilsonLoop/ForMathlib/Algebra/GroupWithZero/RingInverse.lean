@@ -1,4 +1,6 @@
-import Mathlib.Algebra.GroupWithZero.Commute
+module
+
+public import Mathlib.Algebra.GroupWithZero.Commute
 
 /-!
 # `Ring.inverse` commutes with what commutes with its argument
@@ -11,6 +13,8 @@ the inverses of two commuting elements, but not this one-sided form.
 
 * `Commute.ringInverse_right`, `Commute.ringInverse_left`.
 -/
+
+@[expose] public section
 
 variable {M₀ : Type*} [MonoidWithZero M₀] {a b : M₀}
 

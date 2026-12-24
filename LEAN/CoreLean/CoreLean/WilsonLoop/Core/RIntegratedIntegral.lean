@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.RIntegratedBound
+module
+
+public import CoreLean.WilsonLoop.Core.RIntegratedBound
 
 /-!
 # The integrals against a term of `𝐑ϱ`
@@ -26,6 +28,8 @@ in the integrand, against the reference measure `rRefMeasure`.
 
 * Core, `lem:r-term`, `eq:r-term`, `lem:box-slice`, `thm:r-operation`(v), `def:history`(iii)(c).
 -/
+
+@[expose] public section
 
 open Asymptotics Finset MeasureTheory
 

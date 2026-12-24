@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.OperationFactorsTerm
-import CoreLean.WilsonLoop.Core.RLabelComponents
-import CoreLean.WilsonLoop.Core.TermFibre
+module
+
+public import CoreLean.WilsonLoop.Core.OperationFactorsTerm
+public import CoreLean.WilsonLoop.Core.RLabelComponents
+public import CoreLean.WilsonLoop.Core.TermFibre
 
 /-!
 # The integral over the old fields of a small and old component
@@ -70,6 +72,8 @@ owed: that the terms of the construction have such integrals.
 * Core, `lem:stage-coordinates`, `eq:stage-jacobian`, `def:r-operation`, `thm:r-operation`(v),
   `def:density`(iv), `lem:old-tests`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.Density
-import CoreLean.WilsonLoop.Core.EnlargeSites
-import CoreLean.WilsonLoop.Core.LabelBoundaryRegion
-import CoreLean.WilsonLoop.Core.SupportEnlarge
+module
+
+public import CoreLean.WilsonLoop.Core.Density
+public import CoreLean.WilsonLoop.Core.EnlargeSites
+public import CoreLean.WilsonLoop.Core.LabelBoundaryRegion
+public import CoreLean.WilsonLoop.Core.SupportEnlarge
 
 /-!
 # The support of a step — `lem:step-term`, `thm:step-identity`
@@ -50,6 +52,8 @@ of them.
   `def:support`, `def:density`(i), `def:label`, `prop:boundary-change`, `lem:old-tests`,
   `eq:layer-condition`, `eq:block-size`.
 -/
+
+@[expose] public section
 
 open Finset
 

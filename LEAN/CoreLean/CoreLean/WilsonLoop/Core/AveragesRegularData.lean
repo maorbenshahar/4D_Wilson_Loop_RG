@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.AveragePlaquettes
+module
+
+public import CoreLean.WilsonLoop.Core.AveragePlaquettes
 
 /-!
 # The averages of a field with small plaquettes are regular data — `lem:two-minimisers`(i)
@@ -62,6 +64,8 @@ most `α (a₀/a_{j-1})² = L² α (a₀/a_j)²`, and `prop:regular-averages`(ii
 * Core `lem:two-minimisers`(i), `def:regular-data`, `def:support`, `def:regular-fields`(i),
   `prop:regular-averages`(ii), `eq:separation`.
 -/
+
+@[expose] public section
 
 open Finset
 

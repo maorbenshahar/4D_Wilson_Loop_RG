@@ -4,8 +4,6 @@ public import Mathlib.Analysis.InnerProductSpace.Orthogonal
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.FiniteDimensionalTendsto
 
-@[expose] public section
-
 /-!
 # Open conditions on families of linear maps in finite dimension
 
@@ -33,6 +31,8 @@ finite-dimensional topological vector spaces, is in
   `LinearMap.eventually_injOn_orthogonal_ker_of_tendsto`: the open conditions along a pointwise
   converging family.
 -/
+
+@[expose] public section
 
 open Filter Topology Module
 

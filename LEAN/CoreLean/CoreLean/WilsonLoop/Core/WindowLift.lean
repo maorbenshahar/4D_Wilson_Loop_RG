@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BareCosetTranslation
-import CoreLean.WilsonLoop.Core.LevelLandauLiftOrbit
-import CoreLean.WilsonLoop.Core.WindowLevelLift
+module
+
+public import CoreLean.WilsonLoop.Core.BareCosetTranslation
+public import CoreLean.WilsonLoop.Core.LevelLandauLiftOrbit
+public import CoreLean.WilsonLoop.Core.WindowLevelLift
 
 /-!
 # The lifts: the terms of the window read on their levels
@@ -42,6 +44,8 @@ the levels are read on their symbols (`isLevelFunction_windowBareLevelFunctional
 * Supplement `S-prop:one-loop-window` (Step 2), `S-lem:level-lift`(i)–(iv),
   `S-prop:current-total` ("The lift"), `S-prop:bare-from-top` ("The lift").
 -/
+
+@[expose] public section
 
 open Filter Finset Matrix
 open scoped Topology

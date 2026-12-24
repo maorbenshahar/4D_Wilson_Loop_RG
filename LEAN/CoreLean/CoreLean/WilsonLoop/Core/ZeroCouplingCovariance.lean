@@ -11,8 +11,6 @@ public import CoreLean.WilsonLoop.Core.StepMeanTransports
 public import CoreLean.WilsonLoop.Core.ZeroCoupling
 public import CoreLean.WilsonLoop.Core.ZeroCouplingStep
 
-@[expose] public section
-
 /-!
 # The symmetries of the functionals `B ↦ log Z^{(j)}(U_{j+1}(e^{iB}))` of the levels
 
@@ -113,6 +111,8 @@ case (`levelFunction_comp_translateBond`).
   `lem:axial-representative`, `thm:minimiser`(ii), `thm:unit-lattice`(iv);
   [WL] `lem:zero-coupling-family`, `eq:gaussian-normalisation`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

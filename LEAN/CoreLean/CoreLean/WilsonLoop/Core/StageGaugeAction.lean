@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.OperationFactorsTerm
 public import CoreLean.WilsonLoop.Core.StageOuterVariables
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Averaging
 
-@[expose] public section
-
 /-!
 # The groups of the stages on the fields of a term, and the averaging of the gauge fixings
 
@@ -89,6 +87,8 @@ component (`CoreTerm.integral_operationGaugeProduct_smul_eq`).
 * Core, `lem:r-decomposition` and its proof, `lem:stage-invariance`(ii), (iii),
   `def:r-operation`(i), `eq:operation-factors`, `lem:gauge-fixing`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset Function
 

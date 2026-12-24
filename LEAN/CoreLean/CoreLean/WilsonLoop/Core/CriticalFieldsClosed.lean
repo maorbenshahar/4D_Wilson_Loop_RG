@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.CriticalFields
-import CoreLean.WilsonLoop.Core.MinimiserExistence
+module
+
+public import CoreLean.WilsonLoop.Core.CriticalFields
+public import CoreLean.WilsonLoop.Core.MinimiserExistence
 
 /-!
 # The critical fields form a closed set — `def:minimal`(i)
@@ -42,6 +44,8 @@ fields `Uₙ`, every real form `A` with `Q(U) A = 0` is the limit of forms `Aₙ
 
 * Core, `def:minimal`(i), `def:support`(iii), `prop:constraint-chart`(iii), (v).
 -/
+
+@[expose] public section
 
 noncomputable section
 

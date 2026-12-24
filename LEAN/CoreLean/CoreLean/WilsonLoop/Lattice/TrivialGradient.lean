@@ -2,8 +2,6 @@ module
 
 public import CoreLean.Differences
 
-@[expose] public section
-
 /-!
 # The curvature of a gradient vanishes at the trivial configuration
 
@@ -23,6 +21,8 @@ gradients are then orthogonal to `D^* D A`.
 
 * Core `lem:covariance`(i), (iii), `def:differences`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

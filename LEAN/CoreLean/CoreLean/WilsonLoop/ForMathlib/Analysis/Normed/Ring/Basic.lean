@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.Normed.Ring.Basic
 public import Mathlib.Tactic.NoncommRing
 
-@[expose] public section
-
 /-!
 # Products in a normed ring: differences and deviations from `1`
 
@@ -45,6 +43,8 @@ A Mathlib candidate, for `Mathlib/Analysis/Normed/Ring/Basic.lean`.
 
 * [WL] `Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`, `eq:product-deviation`.
 -/
+
+@[expose] public section
 
 namespace List
 

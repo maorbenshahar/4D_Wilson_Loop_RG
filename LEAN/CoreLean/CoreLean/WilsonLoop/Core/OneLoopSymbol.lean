@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BlochFibreIntegrandFibres
-import CoreLean.WilsonLoop.Core.FibreSymbol
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
+module
+
+public import CoreLean.WilsonLoop.Core.BlochFibreIntegrandFibres
+public import CoreLean.WilsonLoop.Core.FibreSymbol
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
 
 /-!
 # The symbol of the one-loop integrand from the symbols of the propagator and the vertices
@@ -70,6 +72,8 @@ may in addition be singular at `p' ≡ p` (an internal line at `p' - p`, `blochF
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`,
   `S-prop:bare-polarisation` (Step 2).
 -/
+
+@[expose] public section
 
 open EuclideanSpace Filter Finset Function Module Representation
 open scoped Topology Real

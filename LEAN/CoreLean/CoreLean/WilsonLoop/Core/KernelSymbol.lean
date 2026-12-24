@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.Polarisation
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.HilbertSchmidt
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
-@[expose] public section
-
 /-!
 # The symbols of decaying kernels at small momenta
 
@@ -52,6 +50,8 @@ up to `(1 + |p|_1 + |p|_1²/2) ε + C|p|_1³ Σ_v |v|_∞³ e^{-δ|v|_∞} / 6`.
 * Supplement, the proof of `S-prop:gaussian-total`, "The symbols".
 * Core `prop:polarisation`(iv), `eq:polarisation-moments`.
 -/
+
+@[expose] public section
 
 open Complex Finset Matrix
 open scoped Matrix.Norms.L2Operator

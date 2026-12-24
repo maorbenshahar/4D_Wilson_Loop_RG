@@ -11,8 +11,6 @@ public import CoreLean.Lattice
 public import CoreLean.Algebra
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.FiniteDimensionalTendsto
 
-@[expose] public section
-
 /-!
 # The lattice theory, loops, and loop ensembles
 
@@ -60,6 +58,8 @@ beyond them.
   the intended map.  The action and the measure require `NeZero n`, and the main statement uses
   `n = 2 * L ^ k` with `L ≠ 0` only.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

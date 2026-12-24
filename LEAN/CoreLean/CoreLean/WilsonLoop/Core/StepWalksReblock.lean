@@ -1,6 +1,8 @@
-import CoreLean.RetainedUnitReblockTransfer
-import CoreLean.WilsonLoop.Core.StepWalksUpstream
-import CoreLean.WilsonLoop.Core.WalkTermFamilyProduct
+module
+
+public import CoreLean.RetainedUnitReblockTransfer
+public import CoreLean.WilsonLoop.Core.StepWalksUpstream
+public import CoreLean.WilsonLoop.Core.WalkTermFamilyProduct
 
 /-!
 # The walk families of a step at a smaller block size of its sequence
@@ -33,6 +35,8 @@ factor `L²`.
 * Core, `def:step-setting`, `def:unit-form`, `def:unit-walks`(iii), `def:parameter-operators`(i),
   `lem:unit-inverse-walks`(iv), `lem:unit-second-entry`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

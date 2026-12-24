@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.LieFormExtendByZero
-import CoreLean.WilsonLoop.Core.UnitDataTranslation
-import CoreLean.WilsonLoop.GaugeGroup.LieL2Reindex
+module
+
+public import CoreLean.WilsonLoop.Core.LieFormExtendByZero
+public import CoreLean.WilsonLoop.Core.UnitDataTranslation
+public import CoreLean.WilsonLoop.GaugeGroup.LieL2Reindex
 
 /-!
 # The form `Γ = C^* Δ C` as a composite of operators of `ℓ²` spaces
@@ -54,6 +56,8 @@ apply to `Γ` (Supplement `S-sec:symbols`, "Symbols").
 * Core `def:unit-average`(iii), `def:unit-form`(iii), `def:unit-walks`(iii); Supplement
   `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace RealInnerProductSpace
 

@@ -1,9 +1,11 @@
-import CoreLean.WilsonLoop.Core.FullSeqLayers
-import CoreLean.WilsonLoop.Core.LevelAverageComposite
-import CoreLean.WilsonLoop.Core.LevelGaugeAverageComposite
-import CoreLean.WilsonLoop.Core.SequenceOperatorsOneLie
-import CoreLean.WilsonLoop.GaugeGroup.LieL2Pairing
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLpCongrLeft
+module
+
+public import CoreLean.WilsonLoop.Core.FullSeqLayers
+public import CoreLean.WilsonLoop.Core.LevelAverageComposite
+public import CoreLean.WilsonLoop.Core.LevelGaugeAverageComposite
+public import CoreLean.WilsonLoop.Core.SequenceOperatorsOneLie
+public import CoreLean.WilsonLoop.GaugeGroup.LieL2Pairing
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLpCongrLeft
 
 /-!
 # The averages of a full sequence at `U = 1` are the composites of the steps of the levels
@@ -44,6 +46,8 @@ its adjoint.
   `def:landau-operators`(ii);
   Supplement `S-sec:symbols` ("The operators").
 -/
+
+@[expose] public section
 
 noncomputable section
 

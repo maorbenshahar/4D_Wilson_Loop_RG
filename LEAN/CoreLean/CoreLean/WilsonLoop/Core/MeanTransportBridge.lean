@@ -4,8 +4,6 @@ public import CoreLean.RetainedStepMinimiser
 public import CoreLean.WilsonLoop.Core.MeanTransport
 public import CoreLean.WilsonLoop.Core.RegularDataBridge
 
-@[expose] public section
-
 /-!
 # The axial gauge of the mean transports in upstream's terms — `def:axial-gauge`, rule `m`
 
@@ -88,6 +86,8 @@ fields for which the Core's averages and mean transports are defined along the c
   of `def:step-setting`.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace CoreLean
@@ -114,7 +114,8 @@ theorem RetainedGauge.inAxialGauge_iff_transportFromParent {S : Lattices.SeqDom}
         transportFromParent S t U j x = transportFromParent S t U₀ j x := by
   refine ⟨fun h p j hj x hx ↦ h p j hj _ (parent_mem_determining_block S p hj x hx) _,
     fun h p j hj z hz x ↦ ?_⟩
-  have e := h p j hj _ (RetainedVariational.child_mem_block S p hj z hz x)
+  have e := h p j hj _
+    (CoreLean.RetainedAxialRepresentative.child_in_determining_block S p hj z hz x)
   unfold transportFromParent at e
   rwa [parent_of_child S (hj.trans_le p.property.1) z _ (offP_inM _ _),
     parentCoordinate_child S (hj.trans_le p.property.1) z x] at e

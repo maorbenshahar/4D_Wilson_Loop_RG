@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.GaugeParameterBridge
 public import CoreLean.SFTUReal
 
-@[expose] public section
-
 /-!
 # `h` and `K(U, j)` of the step on the `𝔤`-valued forms
 
@@ -57,6 +55,8 @@ have the same compression to the `𝔤^c`-valued forms as soon as their pairings
   `S-sec:symbols` ("The operators").
 * Core `def:hessian`, `def:group`(i), `eq:pairing`.
 -/
+
+@[expose] public section
 
 open LinearMap
 open scoped RealInnerProductSpace

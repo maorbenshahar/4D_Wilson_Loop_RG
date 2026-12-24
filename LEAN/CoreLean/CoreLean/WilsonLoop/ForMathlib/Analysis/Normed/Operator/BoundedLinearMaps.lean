@@ -1,4 +1,6 @@
-import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
+module
+
+public import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
 
 /-!
 # Differences of a continuous bilinear map, asymptotically
@@ -10,6 +12,8 @@ If `f₀` approximates `f` up to `O(a)` and `g₀` approximates `g` up to `O(b)`
 `O(|x|²)` of factors of order `|x|` give a second-order approximation with error `O(|x|³)`.  A
 Mathlib candidate, for `Mathlib/Analysis/Normed/Operator/BoundedLinearMaps.lean`.
 -/
+
+@[expose] public section
 
 open Asymptotics
 

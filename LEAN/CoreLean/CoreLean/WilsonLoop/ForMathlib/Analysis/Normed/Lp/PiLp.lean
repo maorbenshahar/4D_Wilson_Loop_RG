@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Analysis.Normed.Lp.PiLp
 
-@[expose] public section
-
 /-!
 # `PiLp` is spanned by the single vectors; its norm is monotone in the coordinates
 
@@ -14,6 +12,8 @@ so two additive maps out of `PiLp p β` which agree on the single vectors agree
 monotone in the norms of the coordinates (`PiLp.norm_le_norm_of_forall_norm_apply_le`).  Mathlib
 candidates, for `Mathlib/Analysis/Normed/Lp/PiLp.lean`.
 -/
+
+@[expose] public section
 
 namespace PiLp
 

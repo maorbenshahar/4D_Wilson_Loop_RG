@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.MinimiserSetting
+module
+
+public import CoreLean.WilsonLoop.Core.MinimiserSetting
 
 /-!
 # The trivial field passes every test of a step
@@ -27,6 +29,8 @@ vanish at `V = 1` and the soft test functions are `1` there.
 
 * [WL] `sec:reference-gas`; Core `def:cube-minimiser`, `def:step-regions`, `def:density`.
 -/
+
+@[expose] public section
 
 open Finset
 

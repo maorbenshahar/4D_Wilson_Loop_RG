@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.DerivedCondition
 public import CoreLean.WilsonLoop.Core.DivergenceForm
 
-@[expose] public section
-
 /-!
 # The space of pairs of a scale
 
@@ -92,6 +90,8 @@ and a second entry `𝐉` of a small size in divergence form (`def:local-diverge
 `CoverBox.isClassCube_cube_iff_liftCube` (`Blocks.DomSeq.LiftCube`), `regWide_iff_hasGaugeOn`
 (`Blocks.DomSeq.RegWide`) and `PairOn.eqOnBondsIn_toConfig_expMul` (`expMul`).
 -/
+
+@[expose] public section
 
 open Finset Matrix Complex
 

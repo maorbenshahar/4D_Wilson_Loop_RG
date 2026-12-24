@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.FluctuationCoordinates
 
-@[expose] public section
-
 /-!
 # The locality of the maps of the unit lattice in the configuration and in the form
 
@@ -55,6 +53,8 @@ reference field `V^{(n)}_W`, a function of the field `W` and of `V^{out}_n`.
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), `sec:localisation-expansion`, "The step from order
   zero": `B'(b)` reads the fluctuation at `b`, or on the two blocks of `c` at `b = b_0(c)`.
 -/
+
+@[expose] public section
 
 open Matrix
 

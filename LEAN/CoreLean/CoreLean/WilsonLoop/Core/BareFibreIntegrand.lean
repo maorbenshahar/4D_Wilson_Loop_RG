@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.CosetFeynmanGauge
 public import CoreLean.WilsonLoop.Core.FieldComplexification
 public import CoreLean.WilsonLoop.Core.InfiniteVolumeAtMomentum
 
-@[expose] public section
-
 /-!
 # The one-loop integrand of the bare functional
 
@@ -84,6 +82,8 @@ the loop on the `0`-forms.
 * Supplement `S-prop:bare-polarisation` (Steps 1–3), `S-sec:symbols` ("Cosets", "Symbols"),
   `S-eq:two-brackets`, `S-lem:infinite-volume`.
 -/
+
+@[expose] public section
 
 open Filter Finset Function Representation CoreLean.MomentumSymbols
 open scoped Topology Matrix.Norms.L2Operator

@@ -1,11 +1,13 @@
-import CoreLean.P3B9
-import CoreLean.RetainedUnitCircCompare
-import CoreLean.WilsonLoop.Core.MultiscaleBridge
-import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
-import CoreLean.WilsonLoop.GaugeGroup.SpecialUnitary
-import CoreLean.WilsonLoop.GaugeGroup.Logarithm
-import CoreLean.WilsonLoop.Lattice.ConfigHol
-import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
+module
+
+public import CoreLean.P3B9
+public import CoreLean.RetainedUnitCircCompare
+public import CoreLean.WilsonLoop.Core.MultiscaleBridge
+public import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
+public import CoreLean.WilsonLoop.GaugeGroup.SpecialUnitary
+public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
+public import CoreLean.WilsonLoop.Lattice.ConfigHol
+public import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
 
 /-!
 # The averages of `e^{iX}U` at every bond, and the Core's averages of `e^{iX}` near `1`
@@ -47,6 +49,8 @@ ones taken here, and its bond `baseOf c0 j j` runs over all of `T^{(j)}` as `c0`
 
 * Core `prop:relative-average-order`(i), (vi), `def:average`, `lem:average-domain`.
 -/
+
+@[expose] public section
 
 open Matrix NormedSpace
 
@@ -195,7 +199,7 @@ theorem exists_Mpow_LogM_moveC_one_eq_expU {h : ℕ} (hh : 1 ≤ h) :
   refine ⟨c, hc, Ko, hKo, fun {m k} hm j hj X t htc hX μ y ↦ ?_⟩
   obtain ⟨A', hA', hn⟩ := hdev hm j hj 1 X (α := 0) (t := t)
     (fun _ _ ↦ (GaugeGroup.specialUnitary N).carrier.one_mem) le_rfl hc.le htc
-    (fun ν κ x ↦ by simp [WilsonLoop.plaq_one, RegularAverages.hs_zero']) hX μ y
+    (fun ν κ x ↦ by simp [WilsonLoop.plaq_one, CoreLean.SupportCont.hs_zero]) hX μ y
   rw [Mpow_one (by rw [Units.val_one, LogM_one]), Pi.one_apply, Pi.one_apply, mul_one] at hA'
   exact ⟨A', hA', hn⟩
 

@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.LieForm
+module
+
+public import CoreLean.WilsonLoop.Core.LieForm
 
 /-!
 # Analyticity of the extension by zero and of the restriction of functions with values in `𝔤`
@@ -18,6 +20,8 @@ of finite-dimensional spaces, hence real analytic: along real analytic families 
 
 * Core `eq:fluctuation-coordinates`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

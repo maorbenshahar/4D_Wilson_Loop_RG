@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.AxialTransport
 public import CoreLean.WilsonLoop.Core.DeviationTest
 public import CoreLean.WilsonLoop.Core.StepRegions
 
-@[expose] public section
-
 /-!
 # The region of small fields of a step as a function of the fluctuation field
 
@@ -69,6 +67,8 @@ Core ("let `Ω_{n+1}` and `𝖱` be given"), the objects depend on the label onl
 * Core, `def:step-regions`(vi), `lem:region-cascade`, `def:boundary-field`(iv), the text after
   `def:step-operation`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

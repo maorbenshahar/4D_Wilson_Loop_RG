@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.LevelFunctionDilation
 public import CoreLean.WilsonLoop.Core.LevelRegularTerms
 public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.TendstoOfTails
 
-@[expose] public section
-
 /-!
 # The coefficients at zero coupling in infinite volume
 
@@ -101,6 +99,8 @@ proof of Supplement `S-prop:gaussian-total` uses it, and derives from it that th
   `lem:polarisation-covering`.
 * Supplement `S-lem:zero-order-family`, the proof of `S-prop:gaussian-total` ("The symbols").
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

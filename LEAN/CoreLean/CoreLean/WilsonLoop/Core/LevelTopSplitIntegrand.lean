@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
-import CoreLean.WilsonLoop.Core.LevelTopSplit
+module
+
+public import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
+public import CoreLean.WilsonLoop.Core.LevelTopSplit
 
 /-!
 # The one-loop integrand of the split of the functional of a level
@@ -50,6 +52,8 @@ bounds are the sorried
 * Supplement `S-prop:top-level` (a), `S-eq:top-split`, `S-eq:two-brackets`, `S-sec:symbols`
   ("Cosets", "Symbols").
 -/
+
+@[expose] public section
 
 open Filter Finset LinearMap Representation
 open scoped Topology Matrix.Norms.L2Operator

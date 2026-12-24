@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.CosetLevelFunctional
 public import CoreLean.WilsonLoop.Lattice.TrivialGradient
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
 
-@[expose] public section
-
 /-!
 # The Feynman gauge operator of the cosets and the factor on the `0`-forms
 
@@ -59,6 +57,8 @@ these blocks off `ℤp`:
 * Supplement `S-prop:bare-polarisation` (Step 1), `S-eq:one-determinant`,
   `S-eq:feynman-determinant`, `S-sec:symbols` ("Cosets").
 -/
+
+@[expose] public section
 
 open Function LinearMap Representation Submodule
 open scoped RealInnerProductSpace Matrix.Norms.L2Operator

@@ -1,4 +1,6 @@
-import Mathlib.Analysis.Calculus.FDeriv.Mul
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Mul
 
 /-!
 # Derivatives of inverses of units, and of products with a factor vanishing at the point
@@ -24,6 +26,8 @@ of the first are `AnalyticAt.ringInverse`, `AnalyticAt.val_units_inv`; the forms
 * `HasFDerivAt.ringInverse`, `HasFDerivAt.val_units_inv`: the derivative of the inverses.
 * `ContinuousAt.hasFDerivAt_mul_of_eq_zero`: `D(g f)(x) = g(x) Df(x)` where `f(x) = 0`.
 -/
+
+@[expose] public section
 
 open Filter Topology Asymptotics
 

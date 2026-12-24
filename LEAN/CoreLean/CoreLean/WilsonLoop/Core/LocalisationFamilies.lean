@@ -1,5 +1,7 @@
-import CoreLean.ParamFinalJ
-import CoreLean.WilsonLoop.Core.LocalisationWalkConstants
+module
+
+public import CoreLean.ParamFinalJ
+public import CoreLean.WilsonLoop.Core.LocalisationWalkConstants
 
 /-!
 # The families of the localisation field
@@ -21,6 +23,8 @@ parameters one in the proof of Core `lem:remainder-local`.
 * Core `def:parameter-operators`, `prop:parameter-field`, `lem:remainder-local`.
 * [WL] `sec:localisation-expansion`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 
@@ -105,7 +109,7 @@ theorem exists_localisationWalks_at [CompactSpace G.carrier] [ConnectedSpace G.c
   have hsep : 27 * ((20 + 2 * (200 * R₀.L)) * T.L) ≤ T.R := by
     rw [show T.L = R₀.L from hSL]
     exact hS.walkBlock_le_walkR hw (retained_base_cells hw)
-  obtain ⟨bH, b₀, bT, hH, h₀, hT, hpf⟩ := hf γ hγ hγ' T hSL rfl hM hR hme heM h10 he hm₀
+  obtain ⟨bH, b₀, bT, hH, h₀, hT, hpf⟩ := hf.2 γ hγ hγ' T hSL rfl hM hR hme heM h10 he hm₀
     he₀ hmw h21 hnn hRM hsep (50 * R₀.L) hRX (by omega) hD
   obtain ⟨Q, hgeo, hQ⟩ := hest.geometry
   have hΩ : T.Ω (n + 1) = ∅ := ite_eq_right (Nat.not_succ_le_self n)

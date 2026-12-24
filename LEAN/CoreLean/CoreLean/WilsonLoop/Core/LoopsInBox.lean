@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.BondLoops
 public import CoreLean.WilsonLoop.Lattice.ConfigHol
 public import CoreLean.WilsonLoop.Proof.BlockAverage
 
-@[expose] public section
-
 /-!
 # The loops of a bond read the box only, and lie in a ball near a small field
 
@@ -43,6 +41,8 @@ upstream's `RelativeAverage.core_good`: the Core's average needs the ball of rad
 * Core, `def:average`, `def:block-paths`, `lem:average-domain`, `lem:block-holonomies`,
   `prop:relative-average`.
 -/
+
+@[expose] public section
 
 open Matrix NormedSpace
 

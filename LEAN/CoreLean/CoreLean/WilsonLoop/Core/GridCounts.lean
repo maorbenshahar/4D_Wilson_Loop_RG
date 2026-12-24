@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.SiteSets
+module
+
+public import CoreLean.WilsonLoop.Core.SiteSets
 
 /-!
 # Counting the cubes and the lattice points of a union of cubes
@@ -19,6 +21,8 @@ file records these counts for the grids of cubes `CoreLean.WilsonLoop.CubeGrid`.
   contributes `(G.side / c.side)⁴` points of the finer lattice; `CubeGrid.IsUnion.card_pointsIn`:
   equality for a union of cubes of the coarse grid.
 -/
+
+@[expose] public section
 
 open Finset
 

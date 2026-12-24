@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.LandauKernelConditions
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.AverageMap
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Invariants
+module
+
+public import CoreLean.WilsonLoop.Core.LandauKernelConditions
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.AverageMap
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Invariants
 
 /-!
 # The conditions on the kernels of a setting pass to invariants, isotypic components and fibres
@@ -34,6 +36,8 @@ of the tori to their symbols at `p = 0`.
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols", "Cosets").
 * Core `thm:propagators`(i).
 -/
+
+@[expose] public section
 
 open LinearMap Set AddAction
 

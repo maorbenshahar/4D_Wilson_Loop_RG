@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.FullSeqLayerEmbed
-import CoreLean.WilsonLoop.Core.StarGammaFactor
+module
+
+public import CoreLean.WilsonLoop.Core.FullSeqLayerEmbed
+public import CoreLean.WilsonLoop.Core.StarGammaFactor
 
 /-!
 # The real part of the pairing of the layers on a full sequence
@@ -31,6 +33,8 @@ compression `proj ∘ T ∘ val` of `T` to the `𝔤`-valued functions, with the
 
 * Core `def:unit-form`, `eq:unit-form`, `def:landau-operators`(ii).
 -/
+
+@[expose] public section
 
 noncomputable section
 

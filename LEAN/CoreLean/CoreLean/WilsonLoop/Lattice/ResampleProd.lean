@@ -3,8 +3,6 @@ module
 public import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 public import CoreLean.WilsonLoop.Lattice.ResampleComm
 
-@[expose] public section
-
 /-!
 # The resampling of a gauge field on a family of disjoint sets of bonds
 
@@ -51,6 +49,8 @@ of indices with dependent value types.
 
 * Core, `def:r-operation`(iv) and the remark after it, `lem:r-term`, `eq:r-term`.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Finset
 

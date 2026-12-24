@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.WalkPairFunction
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InverseOn
 public import CoreLean.ConcretePairing
 
-@[expose] public section
-
 /-!
 # The walk families of a step — `def:unit-walks`, `lem:unit-form-walks`,
 `lem:unit-second-entry`, `lem:square-root-walks`, `lem:logarithm-walks`, `thm:unit-lattice`(v)
@@ -145,6 +143,8 @@ quadruples have the same types.  The arguments which name the step (`IsStepCoord
   `lem:square-root-walks`, `lem:logarithm-walks`, `lem:second-entry`, `thm:unit-lattice`(v),
   `def:fluctuation-activities`, `lem:determinant-polymers`, `def:component-weight`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

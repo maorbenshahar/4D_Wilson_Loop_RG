@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.JetBounds
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.JetBounds
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # Jet bounds of families of matrices
@@ -8,6 +10,8 @@ A family of complex matrices, with the `L²` operator norm (`Matrix.Norms.L2Oper
 bounds of its entries (`IsBigOJet.matrix_of_apply`): a matrix is the sum of its entries times the
 matrix units, and the entries enter through continuous real-linear maps.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Matrix.Norms.L2Operator

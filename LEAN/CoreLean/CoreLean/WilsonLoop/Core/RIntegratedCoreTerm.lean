@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.RIntegratedLaw
-import CoreLean.WilsonLoop.Core.RIntegratedTerm
-import CoreLean.WilsonLoop.Core.ROperationLift
-import CoreLean.WilsonLoop.Core.StepBoxTests
+module
+
+public import CoreLean.WilsonLoop.Core.RIntegratedLaw
+public import CoreLean.WilsonLoop.Core.RIntegratedTerm
+public import CoreLean.WilsonLoop.Core.ROperationLift
+public import CoreLean.WilsonLoop.Core.StepBoxTests
 
 /-!
 # The state and the histories of a part of `𝐑`, the first class integrated out
@@ -56,6 +58,8 @@ Let `D` be the integrals over the old fields of the components, for a component 
 * Core, `def:r-operation`, the text after `lem:r-integrals`, `thm:r-operation`(i),
   `def:history`(iii), `def:density`(i), (iv).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

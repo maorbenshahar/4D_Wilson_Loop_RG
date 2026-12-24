@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.MinimalOrbit
+module
+
+public import CoreLean.WilsonLoop.Core.MinimalOrbit
 
 /-!
 # The minimal configurations of regular data are regular
@@ -24,6 +26,8 @@ constant `ε ≤ a^v_1` form one orbit of the gauge group `𝒢_𝐁`, and that 
 
 * Core `thm:minimiser`(i), `def:regular-data`, `def:minimal`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

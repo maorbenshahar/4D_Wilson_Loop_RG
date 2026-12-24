@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.TermExpansion
+module
+
+public import CoreLean.WilsonLoop.Core.TermExpansion
 
 /-!
 # The quotient of a function by the integrand of a term
@@ -27,6 +29,8 @@ by the operation `𝐑` with the first class integrated out
 
 * [WL] `prop:step-identity`, `eq:carried-step`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

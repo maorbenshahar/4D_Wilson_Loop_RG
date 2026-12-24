@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.BareFamilyCovariance
-import CoreLean.WilsonLoop.Core.LevelCurrentCovariance
-import CoreLean.WilsonLoop.Core.LevelLandauConfig
-import CoreLean.WilsonLoop.Core.LevelTopSplit
+module
+
+public import CoreLean.WilsonLoop.Core.BareFamilyCovariance
+public import CoreLean.WilsonLoop.Core.LevelCurrentCovariance
+public import CoreLean.WilsonLoop.Core.LevelLandauConfig
+public import CoreLean.WilsonLoop.Core.LevelTopSplit
 
 /-!
 # The operators of the cosets of the levels of the chain are covariant under the translations
@@ -58,6 +60,8 @@ configuration commute with the translations.
   `S-eq:top-split`, `S-lem:top-taylor` (i).
 * Core `lem:average`(iv).
 -/
+
+@[expose] public section
 
 open Filter LinearMap Representation
 open scoped Topology

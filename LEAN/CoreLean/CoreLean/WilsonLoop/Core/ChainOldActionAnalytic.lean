@@ -1,9 +1,11 @@
-import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
-import CoreLean.WilsonLoop.Core.TorusBackgroundAnalytic
-import CoreLean.WilsonLoop.Core.StepRemainderAnalytic
-import CoreLean.WilsonLoop.Core.TorusOldActionAnalytic
-import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
-import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
+module
+
+public import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
+public import CoreLean.WilsonLoop.Core.TorusBackgroundAnalytic
+public import CoreLean.WilsonLoop.Core.StepRemainderAnalytic
+public import CoreLean.WilsonLoop.Core.TorusOldActionAnalytic
+public import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
 
 /-!
 # The regular configurations of the chain form a chain for the analyticity of the old action
@@ -95,6 +97,8 @@ derived from the same general statements on a torus (`Core/StepRemainderAnalytic
   `lem:average-domain`(ii),
   `eq:fluctuation-weight`, `eq:gaussian-normalisation`.
 -/
+
+@[expose] public section
 
 universe u
 

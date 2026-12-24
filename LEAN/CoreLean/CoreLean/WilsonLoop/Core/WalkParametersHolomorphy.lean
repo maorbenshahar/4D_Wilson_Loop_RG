@@ -4,8 +4,6 @@ public import CoreLean.AnalyticSeries
 public import CoreLean.AverageHoloLogRel
 public import CoreLean.WilsonLoop.Core.WalkParameters
 
-@[expose] public section
-
 /-!
 # The holomorphy and the covariance of an operator with parameters —
 `lem:walk-expansion-parameters`(ii),(iii)
@@ -96,6 +94,8 @@ pair.
 
 * Core, `def:walk-expansion`, `lem:walk-expansion-parameters`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.AverageHolo
 public import CoreLean.WilsonLoop.Lattice.ConfigCast
 
-@[expose] public section
-
 /-!
 # Transports along an equality of sizes: the forms as a continuous linear equivalence, the moves
 
@@ -24,6 +22,8 @@ of the transport with upstream's moves `AverageHolo.moveC U B = e^{iB} U`.
 * `CoreLean.AverageHolo.moveC_cast`: the transport of a moved configuration is the moved
   transport.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

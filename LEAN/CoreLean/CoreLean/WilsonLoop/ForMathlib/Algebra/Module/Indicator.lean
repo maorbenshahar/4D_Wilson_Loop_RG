@@ -1,4 +1,6 @@
-import Mathlib.Algebra.Module.Basic
+module
+
+public import Mathlib.Algebra.Module.Basic
 
 /-!
 # The indicator of a multiple of a function
@@ -9,6 +11,8 @@ multiplication of functions of `Set.indicator_const_smul` (which is stated with 
 functions.  With `Set.indicator_add'`, `Set.indicator_sub'` and `Set.indicator_neg'` it turns a
 linear combination of indicators on the same set into the indicator of the combination.
 -/
+
+@[expose] public section
 
 namespace Set
 

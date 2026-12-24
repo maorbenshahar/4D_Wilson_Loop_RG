@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.History
-import CoreLean.WilsonLoop.Core.MeanTransportTests
-import CoreLean.WilsonLoop.Core.Minimiser
-import CoreLean.WilsonLoop.Core.RetainedTransportRule
+module
+
+public import CoreLean.WilsonLoop.Core.History
+public import CoreLean.WilsonLoop.Core.MeanTransportTests
+public import CoreLean.WilsonLoop.Core.Minimiser
+public import CoreLean.WilsonLoop.Core.RetainedTransportRule
 
 /-!
 # Tests of a history at the numbers of `thm:minimiser`
@@ -33,6 +35,8 @@ cube system with the numbers `K` and `M_c`" quantify over it: `lem:old-tests` an
 
 * Core, `thm:minimiser`, `def:cube-minimiser`(ii), `eq:layer-condition`, `lem:old-tests`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

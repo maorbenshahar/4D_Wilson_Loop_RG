@@ -3,8 +3,6 @@ module
 public import CoreLean.ClusterGrid
 public import CoreLean.WilsonLoop.Core.ConditionedActivities
 
-@[expose] public section
-
 /-!
 # The bound of a term of an activity — `lem:activity-term`
 
@@ -90,6 +88,8 @@ The steps D–E of the proof, which give the property for every small `c_A` and 
 * Core, `lem:activity-term`, `eq:activity-conditions`, `eq:activity-term`,
   `eq:activity-term-general`, `def:fluctuation-activities`, `eq:domain-sum`.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory ContinuousLinearMap Finset
 

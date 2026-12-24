@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormSqForm
-import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormSqForm
+public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
 
 /-!
 # Bounds of the inverse of a complex form
@@ -43,6 +45,8 @@ step E) the bound of a conditioned Gaussian integral has the exponent
 
 * Core, `lem:activity-term` (the proof, step E), `lem:data-mean`(iii), `lem:complex-gaussian`.
 -/
+
+@[expose] public section
 
 open Complex ProbabilityTheory
 

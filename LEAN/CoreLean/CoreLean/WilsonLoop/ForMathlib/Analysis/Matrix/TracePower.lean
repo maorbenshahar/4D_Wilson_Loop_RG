@@ -7,8 +7,6 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.HilbertSchmidt
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.MeanInequalities
 
-@[expose] public section
-
 /-!
 # The trace of an even power of a Hermitian matrix and the operator norm
 
@@ -56,6 +54,8 @@ value of an eigenvalue is also the `C⋆`-algebraic `IsSelfAdjoint.spectralRadiu
 direct route through the spectral theorem gives the eigenvalues of
 `Matrix.IsHermitian.eigenvalues` themselves.
 -/
+
+@[expose] public section
 
 open Finset
 

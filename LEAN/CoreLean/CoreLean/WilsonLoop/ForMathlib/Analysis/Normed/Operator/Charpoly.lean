@@ -7,8 +7,6 @@ public import Mathlib.LinearAlgebra.Charpoly.BaseChange
 public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
-@[expose] public section
-
 /-!
 # The roots of the characteristic polynomial of a bounded linear map
 
@@ -59,6 +57,8 @@ satisfies `T (u z) = u (μ z)`; the bound `|μ| ≤ K` then follows from the ope
   eigenvalues being of a modulus of at most the norm", and `|tr log (I + E_c)| ≤ d/3` for
   `‖E_c‖ ≤ 1/4`.
 -/
+
+@[expose] public section
 
 open Polynomial Module
 

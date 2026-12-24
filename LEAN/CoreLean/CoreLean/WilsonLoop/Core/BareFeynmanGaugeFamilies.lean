@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.CovariantDerivativeVertices
-import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
-import CoreLean.WilsonLoop.Core.StencilSymbol
-import CoreLean.WilsonLoop.Core.SymbolsAtOne
+module
+
+public import CoreLean.WilsonLoop.Core.CovariantDerivativeVertices
+public import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
+public import CoreLean.WilsonLoop.Core.StencilSymbol
+public import CoreLean.WilsonLoop.Core.SymbolsAtOne
 
 /-!
 # The families of the bare functional through the Feynman gauge determinant
@@ -41,6 +43,8 @@ their vertices are in `Core/BareFeynmanGaugeVertices.lean`.
 * Supplement `S-prop:bare-polarisation` (Steps 1–2), `S-eq:one-determinant`,
   `S-eq:feynman-functional`, `S-sec:symbols` ("Cosets", "Symbols").
 -/
+
+@[expose] public section
 
 open Filter Finset Function Representation CoreLean.MomentumSymbols
 

@@ -1,6 +1,8 @@
-import Mathlib.Analysis.InnerProductSpace.NormDet
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockIsometry
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
+module
+
+public import Mathlib.Analysis.InnerProductSpace.NormDet
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockIsometry
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
 
 /-!
 # The Gaussian integrals and determinants of blocks of operators transported by isometries
@@ -32,6 +34,8 @@ the symmetries which commute with `T_p` (Supplement `S-sec:symbols`, "Cosets";
 * Supplement `S-sec:symbols` ("Cosets"), `S-prop:current-total`, `S-prop:one-loop-window`
   (Step 1).
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped InnerProductSpace RealInnerProductSpace

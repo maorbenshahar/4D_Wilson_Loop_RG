@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.StepField
 public import CoreLean.WilsonLoop.Core.SupportReferenceFamily
 
-@[expose] public section
-
 /-!
 # The case of a step of `thm:fluctuation-coordinates`
 
@@ -49,6 +47,8 @@ reference field `stepReference` is `V^{(n)}_W` on `𝖻(Ω_{n+1})` completed by 
 * Core, `thm:fluctuation-coordinates` (the case of a step), `def:step-setting`,
   `prop:unit-linearising`(iv), `thm:background-field`(iii), `thm:minimiser`(i).
 -/
+
+@[expose] public section
 
 noncomputable section
 

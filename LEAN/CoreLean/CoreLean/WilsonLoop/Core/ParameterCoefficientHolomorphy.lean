@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.ParameterCoefficient
 
-@[expose] public section
-
 /-!
 # The coefficients of the expansion in parameters in an outer holomorphic variable
 
@@ -22,6 +20,8 @@ parameters `λ` for this reason (Core, `lem:activity-sum`).
 
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:parameter-expansion`, `lem:activity-sum`.
 -/
+
+@[expose] public section
 
 namespace CoreLean.ParamExp
 

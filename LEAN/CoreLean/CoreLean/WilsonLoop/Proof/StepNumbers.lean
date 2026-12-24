@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.FluctCoordRadius
-import CoreLean.WilsonLoop.Core.StepConstants
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Order.Mul
-import CoreLean.WilsonLoop.Proof.HistoryDensity
-import CoreLean.WilsonLoop.Proof.TubeSmallness
+module
+
+public import CoreLean.WilsonLoop.Core.FluctCoordRadius
+public import CoreLean.WilsonLoop.Core.StepConstants
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Order.Mul
+public import CoreLean.WilsonLoop.Proof.HistoryDensity
+public import CoreLean.WilsonLoop.Proof.TubeSmallness
 
 /-!
 # The numbers of the steps for small `γ` — [WL] `prop:construction-admissible`, `app:constants`
@@ -48,6 +50,8 @@ meet are then upper bounds on `δ̄_n` by constants, `R_{n+1} ≥ 50`, and upper
 * Core, `lem:old-tests`, `thm:step-identity`, `prop:boundary-change`,
   `thm:fluctuation-coordinates`, `lem:cascade-factor`.
 -/
+
+@[expose] public section
 
 open Filter
 

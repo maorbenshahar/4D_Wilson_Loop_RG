@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.AxialTree
 public import CoreLean.WilsonLoop.Core.LatticeTransport
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
 
-@[expose] public section
-
 /-!
 # The gauge tree `G_r` of a box and the gauge which it fixes
 
@@ -46,6 +44,8 @@ is the pull-back along `r` of the tree and the root bond of the box `r(Λ_X)`
 
 * Core, `def:box-background`, `lem:axial-poincare`, `def:axial-gauge`.
 -/
+
+@[expose] public section
 
 open Finset
 

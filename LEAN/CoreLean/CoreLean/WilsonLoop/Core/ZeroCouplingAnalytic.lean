@@ -8,8 +8,6 @@ public import CoreLean.WilsonLoop.Core.ZeroCouplingStep
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
 public import CoreLean.WilsonLoop.Lattice.ConfigTopology
 
-@[expose] public section
-
 /-!
 # The functionals `B ↦ log Z^{(j)}(U_{j+1}(e^{iB}))` of the levels are analytic at `B = 0`
 
@@ -86,6 +84,8 @@ logarithm is analytic.
   `thm:unit-lattice`(iii), `lem:unit-average-bond`(i), `thm:landau-operators`(i),
   `lem:unit-form-trivial`.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory
 open scoped Topology Matrix.Norms.L2Operator

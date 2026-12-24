@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.LandauFamilyMap
 public import CoreLean.WilsonLoop.Core.PrincipalConstraintTranslation
 
-@[expose] public section
-
 /-!
 # The Landau-gauge background field commutes with the translations
 
@@ -42,6 +40,8 @@ critical field of the translated data; by the uniqueness of the Landau critical 
 * Core, `thm:background-field`(ii), `thm:critical`(ii), `thm:landau-gauge`.
 * Supplement, `S-lem:top-taylor`(i), `S-sec:symbols`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

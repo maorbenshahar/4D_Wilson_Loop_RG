@@ -4,8 +4,6 @@ public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 
-@[expose] public section
-
 /-!
 # The Taylor polynomials of `x ↦ e^{ix}`, and the chord `‖e^{ix} - 1‖`
 
@@ -34,6 +32,8 @@ The remainder `R_n(x) = e^{ix} - Σ_{k<n} (ix)^k / k!` has `R_{n+1}' = i R_n`, `
 `R_n(-x) = conj R_n(x)`; the bound follows by induction on `n`, by the mean value inequality
 against `x^{n+1}/(n+1)!` on `[0, x]` (`image_norm_le_of_norm_deriv_right_le_deriv_boundary'`).
 -/
+
+@[expose] public section
 
 open Complex Finset
 

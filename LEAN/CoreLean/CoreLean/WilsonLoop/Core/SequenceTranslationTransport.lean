@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.HessianTranslation
-import CoreLean.WilsonLoop.Core.SequenceTranslation
-import CoreLean.WilsonLoop.Core.SignedPermPairTransport
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
+module
+
+public import CoreLean.WilsonLoop.Core.HessianTranslation
+public import CoreLean.WilsonLoop.Core.SequenceTranslation
+public import CoreLean.WilsonLoop.Core.SignedPermPairTransport
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
 
 /-!
 # The translations of a sequence transport its pairs at every configuration
@@ -44,6 +46,8 @@ with the translations which fix the configuration and the current.
   `def:landau-operators`, `def:grid-maps`(iii), the proof of `thm:unit-lattice`(iv).
 * Supplement, `S-sec:symbols`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

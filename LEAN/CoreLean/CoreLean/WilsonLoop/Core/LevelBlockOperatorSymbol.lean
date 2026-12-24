@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.FibreSymbolBlockFormInverse
-import CoreLean.WilsonLoop.Core.LevelDeltaAOneSymbol
+module
+
+public import CoreLean.WilsonLoop.Core.FibreSymbolBlockFormInverse
+public import CoreLean.WilsonLoop.Core.LevelDeltaAOneSymbol
 
 /-!
 # The symbol of the block operator of a level at `U = 1`
@@ -26,6 +28,8 @@ of `T^{(n+1)}` have a continuous periodic symbol (`exists_hasFibreSymbol_levelBl
 * Supplement `S-sec:symbols` ("The operators", "Symbols"), `S-lem:coercive-step`.
 * Core `def:operators`, `eq:unit-form`, `thm:propagators`, `thm:landau-operators`(iii).
 -/
+
+@[expose] public section
 
 open Filter
 

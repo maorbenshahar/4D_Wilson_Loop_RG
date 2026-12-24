@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.LandauLift
-import CoreLean.WilsonLoop.Core.ChartAverage
+module
+
+public import CoreLean.WilsonLoop.Core.LandauLift
+public import CoreLean.WilsonLoop.Core.ChartAverage
 
 /-!
 # The lifts in the Landau gauge to the levels
@@ -35,6 +37,8 @@ the translations of `T^{(k)}` (`S-lem:top-taylor`(i)).
 
 * Supplement `S-lem:level-lift`(i)–(iii), `S-lem:top-taylor`(i).
 -/
+
+@[expose] public section
 
 open Filter LinearMap
 open scoped Topology

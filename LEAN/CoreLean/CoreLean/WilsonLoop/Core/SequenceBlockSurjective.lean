@@ -1,8 +1,10 @@
-import CoreLean.RetainedUnitForm
-import CoreLean.SFOpBridge
-import CoreLean.WalkFactor
-import CoreLean.WilsonLoop.Core.SequenceAveragesNearOne
-import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
+module
+
+public import CoreLean.RetainedUnitForm
+public import CoreLean.SFOpBridge
+public import CoreLean.WalkFactor
+public import CoreLean.WilsonLoop.Core.SequenceAveragesNearOne
+public import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
 
 /-!
 # `Q'(1)` of a sequence is onto
@@ -30,6 +32,8 @@ We work in upstream's fine model of the sequence (`SeqDom.toDomSeq`, `SFOpBridge
 
 * Core `def:operators`(ii)–(iii), `eq:cells`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

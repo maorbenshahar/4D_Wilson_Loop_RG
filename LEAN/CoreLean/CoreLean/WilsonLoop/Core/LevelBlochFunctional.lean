@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.BlochNormalisation
 public import CoreLean.WilsonLoop.Core.LevelOperators
 
-@[expose] public section
-
 /-!
 # The functionals of the levels of the chain on the Bloch cosets
 
@@ -54,6 +52,8 @@ factors (`blochCurrentTerm_eq_sub_log_oneLoopFactor`).
 * Supplement `S-prop:one-loop-window` (Step 1), `S-sec:symbols`, `S-def:level-functionals`,
   `S-eq:current-term`, `S-eq:window-identity`.
 -/
+
+@[expose] public section
 
 open Finset
 

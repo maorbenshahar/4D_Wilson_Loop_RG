@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.AdmissibleSystem
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.ZPowAsymptotics
-import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
+module
+
+public import CoreLean.WilsonLoop.Core.AdmissibleSystem
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.ZPowAsymptotics
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
 
 /-!
 # Small couplings and the background of the box — Core §14
@@ -40,6 +42,8 @@ hold for every real `p₀`, without the restriction `0 ≤ p₀` used for the ot
 Core, `def:admissible`(iii)–(iv), `prop:box-background`, `eq:box-smallness`,
 `lem:last-tests-conditions`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Analysis.Calculus.LineDeriv.Basic
 
-@[expose] public section
-
 /-!
 # Line derivatives: affine lines and Lipschitz bounds along a line
 
@@ -27,6 +25,8 @@ derivatives.
   `x` in the direction `v`, from `‖f (x + t v) - f x‖ ≤ K ‖t‖` near `t = 0`.
 * `HasFDerivAt.norm_apply_le_of_eventually_norm_sub_le`: the same for `Df(x) v`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

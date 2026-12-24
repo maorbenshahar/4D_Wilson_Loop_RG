@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.AverageDomain
-import CoreLean.WilsonLoop.Core.AxialSmallness
-import CoreLean.WilsonLoop.Core.FieldAverageDomain
-import CoreLean.WilsonLoop.Core.MultiscaleBridge
-import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
+module
+
+public import CoreLean.WilsonLoop.Core.AverageDomain
+public import CoreLean.WilsonLoop.Core.AxialSmallness
+public import CoreLean.WilsonLoop.Core.FieldAverageDomain
+public import CoreLean.WilsonLoop.Core.MultiscaleBridge
+public import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
 
 /-!
 # `lem:axial-smallness` for the transport rules: the two blocks of a bond
@@ -62,6 +64,8 @@ which needs neither (iii) nor the second block, is in `Core/AxialSmallness.lean`
 
 * Core, `lem:axial-smallness`, `def:transports`, `def:average`, `def:block-paths`.
 -/
+
+@[expose] public section
 
 open Matrix
 

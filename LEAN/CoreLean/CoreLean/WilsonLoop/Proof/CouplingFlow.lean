@@ -6,8 +6,6 @@ public import Mathlib.Topology.Order.IntermediateValue
 public import Mathlib.Topology.Algebra.Order.Field
 public import CoreLean.WilsonLoop.Proof.Tube
 
-@[expose] public section
-
 /-!
 # The proof of the coupling flow
 
@@ -66,6 +64,8 @@ This file proves that these three give the flow, by the intermediate value theor
   solution the extended flow is a history, on which the extension is not active.  So
   `bareInvSq` is the number `g₀(K, ḡ)⁻²` of [WL], the smallest solution for the projected flow.
 -/
+
+@[expose] public section
 
 noncomputable section
 

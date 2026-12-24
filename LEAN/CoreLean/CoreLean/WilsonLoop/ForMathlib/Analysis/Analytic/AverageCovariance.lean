@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AverageInverseSq
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AverageInverseSq
 
 /-!
 # The covariance of an average of analytic families is analytic
@@ -20,6 +22,8 @@ The spaces are real: over `ℂ` the adjoint of a holomorphic family is antiholom
 * Core (`BALABAN_CORE.tex`) `thm:propagators`(ii); Supplement (`BALABAN_SUPPLEMENT.tex`)
   `S-eq:two-brackets`.
 -/
+
+@[expose] public section
 
 variable {E V W : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]

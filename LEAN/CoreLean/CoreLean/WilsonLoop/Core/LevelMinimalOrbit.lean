@@ -8,8 +8,6 @@ public import CoreLean.WilsonLoop.Core.TorusIsometryCells
 public import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
 public import CoreLean.WilsonLoop.Core.ZoneFullOrbit
 
-@[expose] public section
-
 /-!
 # The minimal configurations of a level and the covariance of the sum
 
@@ -65,6 +63,8 @@ up to a constant at the minimal configurations (`IsNormalisationFamily`).
 * [WL] `lem:zero-coupling-family`, `eq:zero-coupling-family`; Supplement
   `S-lem:zero-order-family`, the property (iv) (proved there differently).
 -/
+
+@[expose] public section
 
 open Set Filter
 open scoped Matrix.Norms.L2Operator Topology

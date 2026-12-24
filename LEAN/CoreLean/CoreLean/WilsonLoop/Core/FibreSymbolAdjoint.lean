@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.FibreSymbolUnique
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSesq
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochAdjoint
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TwistedIntertwiningAdjoint
+module
+
+public import CoreLean.WilsonLoop.Core.FibreSymbolUnique
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSesq
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochAdjoint
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TwistedIntertwiningAdjoint
 
 /-!
 # The fibre symbol of the transpose of an operator
@@ -49,6 +51,8 @@ and Schur complements are taken fibrewise".
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open Filter Representation AddAction
 open scoped ComplexConjugate

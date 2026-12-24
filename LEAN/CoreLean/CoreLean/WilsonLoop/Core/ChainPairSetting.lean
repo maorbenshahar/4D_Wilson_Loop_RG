@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.PairSettingNumbers
 public import CoreLean.WilsonLoop.Core.RegularDataBridge
 public import CoreLean.WilsonLoop.Core.ZeroCoupling
 
-@[expose] public section
-
 /-!
 # Pair settings and charts on the tori of the chain
 
@@ -65,6 +63,8 @@ carries the pair setting of the numbers, with a chart at the trivial pair.
 * Core `prop:polarisation`, `def:polarisation`, `thm:background-field`(iii),
   `def:minimal-sequence`, `def:block-size`, `def:pair-space`.
 -/
+
+@[expose] public section
 
 open Set Filter
 

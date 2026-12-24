@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.FibreSymbol
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.StencilFibre
 
-@[expose] public section
-
 /-!
 # The symbols of stencils on the tori
 
@@ -52,6 +50,8 @@ than over the terms of the stencil (`kernelSymbol_stencilKernel`).
 
 * Supplement `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open AddAction Representation
 open scoped Matrix

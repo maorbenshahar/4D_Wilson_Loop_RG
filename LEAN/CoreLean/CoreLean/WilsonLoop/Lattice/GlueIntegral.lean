@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Marginal
-import CoreLean.WilsonLoop.Lattice.GFieldCast
-import CoreLean.WilsonLoop.Lattice.Glue
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Marginal
+public import CoreLean.WilsonLoop.Lattice.GFieldCast
+public import CoreLean.WilsonLoop.Lattice.Glue
 
 /-!
 # Fubini for the integral over the values on a set of bonds
@@ -37,6 +39,8 @@ sizes `cellNum n` and `L · cellNum (n + 1)` are equal only propositionally.
 
 * Balaban Core, `thm:step-identity` (proof, "The change of variables").
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

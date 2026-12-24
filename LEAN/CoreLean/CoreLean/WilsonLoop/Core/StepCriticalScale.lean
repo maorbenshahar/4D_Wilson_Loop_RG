@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.StepLocalisationAnalytic
-import CoreLean.WilsonLoop.Core.CriticalBall
-import CoreLean.WilsonLoop.Core.TorusComparison
-import CoreLean.WilsonLoop.Core.StepUnitData
+module
+
+public import CoreLean.WilsonLoop.Core.StepLocalisationAnalytic
+public import CoreLean.WilsonLoop.Core.CriticalBall
+public import CoreLean.WilsonLoop.Core.TorusComparison
+public import CoreLean.WilsonLoop.Core.StepUnitData
 
 /-!
 # The critical ball at the old sequence of a step
@@ -26,6 +28,8 @@ of the moved field can then be prescribed to be `K.a₀v`.
 
 * Core `def:block-size`, `lem:nearby-critical`, `prop:comparison`, `prop:action-fluctuation`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

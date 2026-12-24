@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.HessianVertexBlock
-import CoreLean.WilsonLoop.Core.SymbolsAtOneBounds
-import CoreLean.WilsonLoop.Core.VertexSymbolsVanishingBounds
+module
+
+public import CoreLean.WilsonLoop.Core.HessianVertexBlock
+public import CoreLean.WilsonLoop.Core.SymbolsAtOneBounds
+public import CoreLean.WilsonLoop.Core.VertexSymbolsVanishingBounds
 
 /-!
 # The vanishing at zero momenta of the symbols of the Feynman gauge
@@ -31,6 +33,8 @@ the vertex of `𝐇` at `p' = p = 0` vanishes (`levelHessianVertexMatrix_zero`),
 
 * Supplement `S-prop:bare-polarisation` (Step 2).
 -/
+
+@[expose] public section
 
 open Asymptotics Filter Set
 open scoped Real Topology LinearMap.ModuleTopology Matrix.Norms.L2Operator

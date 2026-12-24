@@ -1,5 +1,7 @@
-import CoreLean.Psi
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Basic
+module
+
+public import CoreLean.Psi
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Basic
 
 /-!
 # The derivatives of `Ψ` — `eq:product-lipschitz`
@@ -25,6 +27,8 @@ definitionally `fun w ↦ psi w.1 w.2`, the form of upstream's `CoreLean.analyti
 
 * Core, `lem:product`, `eq:product-lipschitz`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

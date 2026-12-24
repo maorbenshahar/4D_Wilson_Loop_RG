@@ -1,7 +1,9 @@
-import CoreLean.RetainedBackgroundFieldStatement
-import CoreLean.RetainedInteriorStraddling
-import CoreLean.SFConstraintBound
-import CoreLean.WilsonLoop.Core.SeqDomDilation
+module
+
+public import CoreLean.RetainedBackgroundFieldStatement
+public import CoreLean.RetainedInteriorStraddling
+public import CoreLean.SFConstraintBound
+public import CoreLean.WilsonLoop.Core.SeqDomDilation
 
 /-!
 # The constraint of the data under a dilation — `𝔟` is of degree `-1`
@@ -39,6 +41,8 @@ the spacing `a_c` is multiplied by `λ`, so the constraint is of degree `-1`:
 * Core, `def:constraint-field`, `thm:background-field`.
 * [WL], the proof of `lem:infinite-volume` (the change of units).
 -/
+
+@[expose] public section
 
 noncomputable section
 

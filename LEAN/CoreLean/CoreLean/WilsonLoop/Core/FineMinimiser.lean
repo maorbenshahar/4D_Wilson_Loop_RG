@@ -4,8 +4,6 @@ public import CoreLean.SFOneLayerTorus
 public import CoreLean.WilsonLoop.Core.AliasField
 public import CoreLean.WilsonLoop.Core.BondCurvature
 
-@[expose] public section
-
 /-!
 # The minimiser at the trivial background on the whole fine lattice
 
@@ -62,6 +60,8 @@ two minimisers differ by a gradient (`Core/BondCurvature.lean`).
 * Core `prop:momentum-space`(i), (iv), `eq:average-symbols`, `eq:minimal-form`,
   `thm:landau-operators`(iv).
 -/
+
+@[expose] public section
 
 open Finset CoreLean.MomentumSymbols
 

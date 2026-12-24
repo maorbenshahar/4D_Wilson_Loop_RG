@@ -1,4 +1,6 @@
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # The forms of a matrix are bounded by its `L²` operator norm
@@ -21,6 +23,8 @@ matrix are bounded by `‖A‖ ‖x‖₂ ‖y‖₂`: the inequality of Cauchy�
 Mathlib candidates, for `Mathlib/Analysis/CStarAlgebra/Matrix.lean` next to
 `Matrix.l2_opNorm_mulVec` (and `Mathlib/Analysis/InnerProductSpace/PiL2.lean` for the first two).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

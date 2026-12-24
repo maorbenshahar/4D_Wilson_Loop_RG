@@ -8,8 +8,6 @@ public import CoreLean.WilsonLoop.Core.MultiscaleBridge
 public import CoreLean.WilsonLoop.Core.UnitForm
 public import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
 
-@[expose] public section
-
 /-!
 # The transports read by the operators of a pair of a regular field are means
 
@@ -73,6 +71,8 @@ domain `𝒪_c` of the average (`lem:average-domain`(i), with `c₂ ≤ α_M`).
   `lem:group-mean`, `lem:moved-transports`(iii), `lem:block-holonomies`, `lem:layer-bonds`,
   `prop:regular-averages`(ii).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.LinearSize
 public import CoreLean.WilsonLoop.Core.PairFamilies
 public import CoreLean.WilsonLoop.Core.SiteSets
 
-@[expose] public section
-
 /-!
 # The terms of an effective action: regular terms, `𝐑`-terms, boundary terms and relic terms
 
@@ -104,6 +102,8 @@ families.  The Core calls a rotation `g`; it is `r` here, the letter `π` being 
   (`IsBoundaryShape.boundary_local`).  So one boundary field of the background serves all the
   domains of a density, as in the Core (`h_i = 𝐇^{(i-1)}(U)`).
 -/
+
+@[expose] public section
 
 open Finset
 

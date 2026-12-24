@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.MinimalSequence
 
-@[expose] public section
-
 /-!
 # The depth of the domains of a minimal sequence — the remark after `def:minimal-sequence`
 
@@ -51,6 +49,8 @@ and its closed form, which gives the bound `2 (27 + L) M_c a_{m-1}` of the remar
 
 * Core, `def:minimal-sequence` and the remark after it; the proof of `prop:near-derivatives`.
 -/
+
+@[expose] public section
 
 open Finset
 

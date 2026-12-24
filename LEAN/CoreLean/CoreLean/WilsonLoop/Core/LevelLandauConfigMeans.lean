@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.LevelBlochFunctional
-import CoreLean.WilsonLoop.Core.LevelLandauConfig
-import CoreLean.WilsonLoop.Core.LevelOperatorCovariance
-import CoreLean.WilsonLoop.Core.LevelOperatorsAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.LevelBlochFunctional
+public import CoreLean.WilsonLoop.Core.LevelLandauConfig
+public import CoreLean.WilsonLoop.Core.LevelOperatorCovariance
+public import CoreLean.WilsonLoop.Core.LevelOperatorsAnalytic
 
 /-!
 # The steps of the levels read means at the configuration in the Landau gauge near `0`
@@ -39,6 +41,8 @@ steps read means at `U_{j+1}(B)` for `B` near `0`.
   `thm:background-field`(ii).
 * Supplement, `S-prop:current-total` ("The lift"), the paragraph before `S-lem:top-taylor`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

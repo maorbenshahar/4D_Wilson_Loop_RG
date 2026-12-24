@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.ActivitySumFactors
 public import CoreLean.WilsonLoop.Core.DataMean
 public import CoreLean.WilsonLoop.Core.FluctuationPolymers
 
-@[expose] public section
-
 /-!
 # The terms of the activities with a mean — `lem:data-mean`(ii), (iii)
 
@@ -87,6 +85,8 @@ and for every small `c_A` and every `C_A ≥ 2` the property holds), is proved t
   `eq:activity-term`, `eq:activity-term-general`, `lem:activity-sum`, `prop:mean-integral`,
   `lem:fluctuation-identity`, `eq:fluctuation-polymers`.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Finset
 

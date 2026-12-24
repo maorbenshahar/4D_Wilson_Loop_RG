@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.ParametricIntegral
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.QuadraticFormFamily
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
-import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.ParametricIntegral
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.QuadraticFormFamily
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
+public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
 
 /-!
 # Integrals against the Gaussian measures of an analytic family of forms
@@ -23,6 +25,8 @@ positive (`analyticAt_integral_exp_neg_div_two`).
 * `analyticAt_integral_smul_gaussianOfForm`: **the integral of a compactly supported weight times
   a jointly analytic function against `μ_{Q_t}` is analytic in `t`.**
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Set Function ProbabilityTheory
 

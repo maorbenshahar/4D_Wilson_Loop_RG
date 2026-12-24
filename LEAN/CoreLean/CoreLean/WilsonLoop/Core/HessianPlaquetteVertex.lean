@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.HessianPlaquetteDeriv
+module
+
+public import CoreLean.WilsonLoop.Core.HessianPlaquetteDeriv
 
 /-!
 # The vertex of first order of the level Hessian at `U = 1`
@@ -61,6 +63,8 @@ The coefficients `c_{klm}` were also checked numerically against the Lean defini
 * Core `def:hessian`, `eq:hessian-form`.
 * Supplement `S-eq:vertex-symbols`, `S-lem:naive-continuum`.
 -/
+
+@[expose] public section
 
 open Representation
 

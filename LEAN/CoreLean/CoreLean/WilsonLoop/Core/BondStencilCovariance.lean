@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.BondStencilVertices
-import CoreLean.WilsonLoop.Core.LevelOperators
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
+module
+
+public import CoreLean.WilsonLoop.Core.BondStencilVertices
+public import CoreLean.WilsonLoop.Core.LevelOperators
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
 
 /-!
 # Translation covariance of a decimated bond-local stencil
@@ -9,6 +11,8 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
 The input and the configuration translate through the two homomorphisms of
 the stencil (Supplement `S-sec:symbols`, "Cosets", `S-eq:vertex-symbols`).
 -/
+
+@[expose] public section
 
 open Representation
 

@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.LocalisedBackgroundStep
-import CoreLean.WilsonLoop.Core.MinimiserLocality
-import CoreLean.WilsonLoop.Core.NewDataConstant
-import CoreLean.WilsonLoop.Core.OldTestsParts
-import CoreLean.WilsonLoop.Core.SmallerSupportExistence
+module
+
+public import CoreLean.WilsonLoop.Core.LocalisedBackgroundStep
+public import CoreLean.WilsonLoop.Core.MinimiserLocality
+public import CoreLean.WilsonLoop.Core.NewDataConstant
+public import CoreLean.WilsonLoop.Core.OldTestsParts
+public import CoreLean.WilsonLoop.Core.SmallerSupportExistence
 
 /-!
 # `lem:old-tests`(iii): the reference fields of the cubes in the new region
@@ -59,6 +61,8 @@ order `n + 1`".  This file carries that proof out, from the lemma
   `def:minimal-sequence` and the remark after it, `def:localised-sequence`,
   `def:cube-minimiser`, `def:step-regions`(iii).
 -/
+
+@[expose] public section
 
 open Filter (atBot atTop eventually_ge_atTop)
 

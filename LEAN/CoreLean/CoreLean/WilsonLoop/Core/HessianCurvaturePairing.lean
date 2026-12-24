@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.CurrentLinearPart
-import CoreLean.WilsonLoop.Core.HessianNearOne
-import CoreLean.WilsonLoop.Core.ValFormL2
+module
+
+public import CoreLean.WilsonLoop.Core.CurrentLinearPart
+public import CoreLean.WilsonLoop.Core.HessianNearOne
+public import CoreLean.WilsonLoop.Core.ValFormL2
 
 /-!
 # The Hessian at the trivial configuration is the pairing of the curvatures
@@ -21,6 +23,8 @@ the pairing `⟨∂A, ∂A'⟩` of their curvatures (`curvaturePairing`), the po
 
 * Core `lem:hessian`(ii), `eq:hessian-form`, `lem:covariance`(i), `prop:momentum-space`(iv).
 -/
+
+@[expose] public section
 
 noncomputable section
 

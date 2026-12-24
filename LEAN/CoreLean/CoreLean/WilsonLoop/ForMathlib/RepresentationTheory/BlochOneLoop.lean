@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Determinant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Line
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
 
-@[expose] public section
-
 /-!
 # The one-loop form of a fibre
 
@@ -57,6 +55,8 @@ blocks of these pairs.
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets", "Symbols"),
   `S-prop:top-level` (e).
 -/
+
+@[expose] public section
 
 open Filter Topology Finset
 

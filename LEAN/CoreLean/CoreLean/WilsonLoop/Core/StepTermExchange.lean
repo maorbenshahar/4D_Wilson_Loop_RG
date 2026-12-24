@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.StepIdentityProof
 
-@[expose] public section
-
 /-!
 # The sum over the regions `Λ_{n+1}` outside the integrals over `V^{out}_n` and `W` — `eq:step-term`
 
@@ -58,6 +56,8 @@ without comment; the exchange needs each summand to be integrable on the domain
   variables"), `eq:step-term`, the remark after `def:step-operation`, `thm:step-identity`,
   `lem:jacobian-factor`(ii),(iv).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

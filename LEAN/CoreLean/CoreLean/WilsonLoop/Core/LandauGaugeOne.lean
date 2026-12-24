@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.GaugeParameterBridge
-import CoreLean.WilsonLoop.Core.LandauSystemOne
-import CoreLean.WilsonLoop.Core.LevelGaugeAverageComposite
-import CoreLean.WilsonLoop.Core.RegularStepNearOne
-import CoreLean.WilsonLoop.Core.SequenceLandauGaugeOne
+module
+
+public import CoreLean.WilsonLoop.Core.GaugeParameterBridge
+public import CoreLean.WilsonLoop.Core.LandauSystemOne
+public import CoreLean.WilsonLoop.Core.LevelGaugeAverageComposite
+public import CoreLean.WilsonLoop.Core.RegularStepNearOne
+public import CoreLean.WilsonLoop.Core.SequenceLandauGaugeOne
 
 /-!
 # The linearised Landau gauge of the chain at `U = 1`
@@ -37,6 +39,8 @@ single layer of the torus sequence (`DomainSeq.Qpseq_torus_eq_zero`).  The proje
 * Core `def:landau-gauge`, `def:operators`(iii), `def:relative-average-order`.
 * Supplement `S-eq:linear-setting`, `S-lem:top-taylor`(i).
 -/
+
+@[expose] public section
 
 open Filter
 
@@ -167,7 +171,7 @@ theorem chainLandauGaugeOne_eq_zero_of_inLandauGauge {n m : ℕ}
     rw [Qpcomp_congr_Mpow (inN' := fun _ ↦ True)
       (log' := fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ ↦ LogM (W : Matrix (Fin N) (Fin N) ℂ)) _
       fun _ _ ↦ by
-        rw [Mpow_one Average.logU_one, Mpow_one (by simpa using AxialReference.LogM_one (N := N))]]
+        rw [Mpow_one Average.logU_one, Mpow_one (by simpa using CoreLean.LogM_one (N := N))]]
       at hl
     exact hl
   -- `⟨ΔDᵀX, λ⟩ = ⟨DᵀX, DᵀDλ⟩`, read on upstream's forms at the spacing `1`

@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.FaceSpread
-import CoreLean.WilsonLoop.Core.LevelAverage
-import CoreLean.WilsonLoop.Core.LevelOperatorsOne
-import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
+module
+
+public import CoreLean.WilsonLoop.Core.FaceSpread
+public import CoreLean.WilsonLoop.Core.LevelAverage
+public import CoreLean.WilsonLoop.Core.LevelOperatorsOne
+public import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
 
 /-!
 # The composite of the steps at `U = 1` is the average `Q_j`
@@ -37,6 +39,8 @@ normalised by `L²` (`levelStep`), is `L^{2j} Q_j` on the `𝔤`-valued `ℓ²` 
 * Core `def:operators`(i), `eq:composite-linear-part`, `prop:momentum-space`(i),
   `prop:relative-average`(v).
 -/
+
+@[expose] public section
 
 noncomputable section
 

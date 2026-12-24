@@ -9,8 +9,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Action.ProdSnd
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
 
-@[expose] public section
-
 /-!
 # The operators of the levels as real maps of `𝔤`-valued forms
 
@@ -106,6 +104,8 @@ machinery of `Core/OneLoopCosets.lean` (`blochLevelFunctional`, `blochCurrentTer
 * Core `def:hessian`, `def:differences`, `prop:relative-average`, `def:relative-average-order`,
   `eq:composite-linear-part`.
 -/
+
+@[expose] public section
 
 open LinearMap
 open CoreLean.MultiscaleAverages CoreLean.SequenceOperators CoreLean.StraightExtension

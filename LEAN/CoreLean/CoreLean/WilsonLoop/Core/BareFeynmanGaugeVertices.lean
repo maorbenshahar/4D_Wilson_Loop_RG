@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.BareSchurHessianVertices
+module
+
+public import CoreLean.WilsonLoop.Core.BareSchurHessianVertices
 
 /-!
 # The vertices of the families of the bare functional through the Feynman gauge determinant
@@ -44,6 +46,8 @@ Hessian family from its form as a composite (`isVertexFamily_bareSchurHessianFam
 * Supplement `S-prop:bare-polarisation` (Step 2), `S-eq:vertex-symbols`,
   `S-lem:naive-continuum`, `S-sec:symbols` ("Cosets", "Symbols").
 -/
+
+@[expose] public section
 
 open Filter Function Representation CoreLean.MomentumSymbols
 open scoped LinearMap.ModuleTopology

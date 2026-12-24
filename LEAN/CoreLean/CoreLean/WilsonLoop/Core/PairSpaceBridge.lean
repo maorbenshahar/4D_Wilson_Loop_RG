@@ -4,8 +4,6 @@ public import CoreLean.WideClassCover
 public import CoreLean.WilsonLoop.Core.LayerPairSpace
 public import CoreLean.WilsonLoop.Core.SequenceNorms
 
-@[expose] public section
-
 /-!
 # The spaces of pairs and upstream's cubes of the classes — bridges
 
@@ -70,6 +68,8 @@ real part is given `RegWide`, which `regWide_iff_hasGaugeOn` states in our terms
 * Upstream's gauge transformation is a map to `GL_N` with values in `G` on the cube; ours takes its
   values in `G` everywhere.  They are related by continuing upstream's by `1` off the cube.
 -/
+
+@[expose] public section
 
 open Finset Matrix Complex
 

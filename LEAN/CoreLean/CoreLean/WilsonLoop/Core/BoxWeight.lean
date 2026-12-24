@@ -10,8 +10,6 @@ public import CoreLean.WilsonLoop.Lattice.Resample
 public import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
 public import Mathlib.Probability.Kernel.WithDensity
 
-@[expose] public section
-
 /-!
 # The weight of the box and the operation `𝐑'_X` on a measure
 
@@ -118,6 +116,8 @@ had the mean `ν_X = (1/384) ∑_r ν^r_X`).  So every object here is at a fixed
   `lem:r-normalisation`, `def:box-background`, `def:soft-test`, `def:r-operation`,
   `eq:joint-operation`.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Finset
 

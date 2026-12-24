@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compress
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 public import CoreLean.WilsonLoop.Core.LinearGaugeIdentities
 
-@[expose] public section
-
 /-!
 # The exact decomposition of the one-loop factor into the functionals of the levels
 
@@ -90,6 +88,8 @@ The exact decomposition itself (`S-prop:exact-decomposition`,
   `S-prop:exact-decomposition` (`S-eq:feynman-determinant`), `S-cor:one-step`,
   `S-lem:full-space-form` (`S-eq:level-functional-full`).
 -/
+
+@[expose] public section
 
 open Function LinearMap Module Submodule
 open scoped RealInnerProductSpace

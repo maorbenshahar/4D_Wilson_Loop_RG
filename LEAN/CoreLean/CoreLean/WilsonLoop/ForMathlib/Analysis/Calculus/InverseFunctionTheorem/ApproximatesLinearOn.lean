@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
-import Mathlib.Analysis.Calculus.MeanValue
+module
+
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
+public import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # Maps which approximate a linear map: from a bound of the derivative, and near the identity
@@ -21,6 +23,8 @@ containing the closed ball of radius `(1 - c) ε` about its image
 * `ApproximatesLinearOn.injOn_id`, `ApproximatesLinearOn.surjOn_closedBall_id`: a map which
   approximates the identity with a constant `c < 1` is injective, and onto a ball.
 -/
+
+@[expose] public section
 
 open Set Metric
 

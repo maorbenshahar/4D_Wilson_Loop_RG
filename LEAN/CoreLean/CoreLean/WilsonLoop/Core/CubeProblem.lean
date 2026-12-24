@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.MinimiserExistence
 public import CoreLean.WilsonLoop.Core.CubeUnion
 
-@[expose] public section
-
 /-!
 # The straight extension and the variational problem of a cube
 
@@ -71,6 +69,8 @@ itself: the straight extension of a gauge field of `T^{(j)}` to the fine lattice
 * The minimiser `U_{j,□}(V_j)` and `f_□` itself (which need `thm:minimiser`, the axial gauge, and a
   measurable choice).
 -/
+
+@[expose] public section
 
 open Finset
 

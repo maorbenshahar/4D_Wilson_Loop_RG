@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
 
 /-!
 # Multiples of covariant families
@@ -13,6 +15,8 @@ This belongs in `Covariant.lean`, next to `Representation.IsCovariantNear.add`. 
 its own because that file is upstream of most of the folder, so that an edit to it rebuilds every
 slot; it is to be moved there with the next batched move.
 -/
+
+@[expose] public section
 
 open scoped Topology
 

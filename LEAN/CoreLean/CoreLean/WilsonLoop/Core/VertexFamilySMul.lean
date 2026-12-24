@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.VertexCalculusSmul
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CovariantSMul
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMapSMul
-import CoreLean.WilsonLoop.Core.VertexFamily
+module
+
+public import CoreLean.WilsonLoop.Core.VertexCalculusSmul
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CovariantSMul
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMapSMul
+public import CoreLean.WilsonLoop.Core.VertexFamily
 
 /-!
 # Real multiples of covariant families and of vertex families
@@ -35,6 +37,8 @@ are not rebuilt; it is to be moved there with the next batched move.
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`.
 -/
+
+@[expose] public section
 
 open Filter Finset Representation
 
@@ -95,7 +99,7 @@ variable (z : ℂ) (s : VertexSymbols E D V' D' W')
 
 /-- The four symbols as a tuple, additively: the injection along which the complex vector space
 structure is transported. -/
-private def toProdAddMonoidHom : VertexSymbols E D V' D' W' →+
+def toProdAddMonoidHom : VertexSymbols E D V' D' W' →+
     (EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')) ×
       (EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E → (D → V') →ₗ[ℂ] (D' → W')) ×
       (EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E → (D → V') →ₗ[ℂ] (D' → W')) ×
@@ -105,7 +109,8 @@ private def toProdAddMonoidHom : VertexSymbols E D V' D' W' →+
   map_zero' := rfl
   map_add' _ _ := rfl
 
-private theorem toProdAddMonoidHom_injective :
+/-- `toProdAddMonoidHom` is injective. -/
+theorem toProdAddMonoidHom_injective :
     Function.Injective (toProdAddMonoidHom : VertexSymbols E D V' D' W' →+ _) := by
   rintro ⟨⟩ ⟨⟩ h
   simp_all [toProdAddMonoidHom]

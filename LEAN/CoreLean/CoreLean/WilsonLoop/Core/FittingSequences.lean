@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.SequenceSupport
 
-@[expose] public section
-
 /-!
 # Sequences of domains fitting a block size, and properties of all their supports
 
@@ -53,6 +51,8 @@ proof combine several lemmas, each of which chooses its own numbers: it takes th
 * Core, `thm:minimiser` and the first remark after it, `def:support`, `thm:support`, the remark
   before `thm:walks`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.LevelFormOperators
-import CoreLean.WilsonLoop.Core.LevelStarGammaAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.LevelFormOperators
+public import CoreLean.WilsonLoop.Core.LevelStarGammaAnalytic
 
 /-!
 # Real analyticity of the bare operators of the unit lattice
@@ -31,6 +33,8 @@ on any bond set by extending by zero and compressing to Lie algebra values.
   `eq:unit-form`, `thm:unit-lattice`(iii).
 * Supplement `S-sec:symbols`, `S-prop:current-terms`(c).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

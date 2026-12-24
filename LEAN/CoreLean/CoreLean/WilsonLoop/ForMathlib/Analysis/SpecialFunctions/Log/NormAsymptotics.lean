@@ -1,4 +1,6 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # The logarithm of the norm near `0`
@@ -17,6 +19,8 @@ terms.
 * `Real.isBigO_log_norm_smul_nhds_zero`, `Real.isBigO_log_one_div_norm_smul_nhds_zero`:
   `f = O(‖x‖^{k+1})` implies `log ‖x‖ • f(x) = O(‖x‖^k)` and `log (1/‖x‖) • f(x) = O(‖x‖^k)`.
 -/
+
+@[expose] public section
 
 open Filter Asymptotics
 open scoped Topology

@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.SumSMul
-import CoreLean.WilsonLoop.GaugeGroup.ExpUnitary
-import CoreLean.WilsonLoop.GaugeGroup.LogarithmLipschitz
-import CoreLean.WilsonLoop.Proof.BlockAverage
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.SumSMul
+public import CoreLean.WilsonLoop.GaugeGroup.ExpUnitary
+public import CoreLean.WilsonLoop.GaugeGroup.LogarithmLipschitz
+public import CoreLean.WilsonLoop.Proof.BlockAverage
 
 /-!
 # The equation of the central bond
@@ -46,6 +48,8 @@ and `‖e^{i(1-q)A} - e^{iA}‖ = ‖e^{iqA} - 1‖ ≥ (2/π) q ‖A‖`.
 * Core (`BALABAN_CORE.tex`), `lem:central-bond`, `eq:central-equation`, `lem:logarithm`,
   `lem:product`.
 -/
+
+@[expose] public section
 
 open Matrix NormedSpace
 

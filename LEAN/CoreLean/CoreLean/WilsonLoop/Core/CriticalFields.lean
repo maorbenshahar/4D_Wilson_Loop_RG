@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.SupportedCriticalClosed
 public import CoreLean.WilsonLoop.Core.SupportedFibreBridge
 public import CoreLean.WilsonLoop.GaugeGroup.Connected
 
-@[expose] public section
-
 /-!
 # Critical fields on a support — the constraint operator `Q(U)`, minimal fields are critical
 
@@ -82,6 +80,8 @@ upstream's `CoreLean.RetainedVariational.retained_critical_supported`.
 * Core, `def:operators`, `def:minimal`, `def:support`, `lem:critical`, `prop:block-form`,
   `prop:constraint-chart`(iii), (v), the remark after `def:support`.
 -/
+
+@[expose] public section
 
 open Set
 

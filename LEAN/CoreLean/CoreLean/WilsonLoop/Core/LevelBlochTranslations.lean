@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.AverageDomain
 public import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 public import CoreLean.WilsonLoop.Core.LevelBlochFunctional
 
-@[expose] public section
-
 /-!
 # The translations of the top lattice on the levels of the chain
 
@@ -80,6 +78,8 @@ upstream's tower of lattices (`towerTranslationHom`, from the centres of the cel
   `S-eq:window-identity`), `S-def:level-functionals`, `S-eq:current-term`.
 * Core `lem:average`(iv), `def:lattices`.
 -/
+
+@[expose] public section
 
 open Filter Finset
 open scoped Topology

@@ -6,8 +6,6 @@ public import Mathlib.Topology.Order.IntermediateValue
 public import Mathlib.Topology.Instances.Matrix
 public import Mathlib.Topology.Instances.Real.Lemmas
 
-@[expose] public section
-
 /-!
 # The sign of a determinant along a homotopy of invertible maps
 
@@ -32,6 +30,8 @@ Upstream's `CoreLean.RetainedUnit.det_one_sub_pos` is the case of a map `T` of `
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), the proof of `thm:fluctuation-coordinates`(iii):
   "`det(I + t E_c) ≠ 0` for `t ∈ [0, 1]`", "likewise `det(I - t q⁻¹ K) ≠ 0`".
 -/
+
+@[expose] public section
 
 namespace LinearMap
 

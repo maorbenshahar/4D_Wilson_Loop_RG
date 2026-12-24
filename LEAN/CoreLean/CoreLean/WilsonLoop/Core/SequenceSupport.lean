@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.MinimalSequence
 
-@[expose] public section
-
 /-!
 # Supports of sequences of domains — `def:support`
 
@@ -51,6 +49,8 @@ support of its minimal sequences (the remark after `def:minimal-sequence`).
   site `y` of `Ω`.  (A point `z` at a distance of at most `D` from the cell of `y` lies in the cell
   of the site obtained by rounding `z - y` towards `0` in each coordinate.)
 -/
+
+@[expose] public section
 
 open Finset
 

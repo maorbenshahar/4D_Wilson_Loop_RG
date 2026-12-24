@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.Core.WallGraph
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsInCount
 public import CoreLean.WilsonLoop.ForMathlib.Order.Partition.Finpartition
 
-@[expose] public section
-
 /-!
 # The five geometric inequalities for the linear size — `lem:contracted-geometry`
 
@@ -69,6 +67,8 @@ together with `lem:cube-count`, and counts the components of unions of cubes.
 * Core, `lem:contracted-geometry`(i)–(v), `lem:cube-count`, `def:localisation`(i)–(iii), the
   proofs of `lem:activity-sum` ("The linear size of `Z`") and of `lem:marked-activity`.
 -/
+
+@[expose] public section
 
 open Finset
 

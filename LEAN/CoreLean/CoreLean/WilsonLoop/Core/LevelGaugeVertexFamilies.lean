@@ -1,12 +1,14 @@
-import CoreLean.WilsonLoop.Core.LandauLogCoordinates
-import CoreLean.WilsonLoop.Core.LevelCosetCovariance
-import CoreLean.WilsonLoop.Core.LevelLogTaylorSymbols
-import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
-import CoreLean.WilsonLoop.Core.TowerPropagatorSymbol
-import CoreLean.WilsonLoop.Core.TowerStencilVertices
-import CoreLean.WilsonLoop.Core.VertexFamilyAdjoint
-import CoreLean.WilsonLoop.Core.VertexChainRule
-import CoreLean.WilsonLoop.Core.VertexFamilyConst
+module
+
+public import CoreLean.WilsonLoop.Core.LandauLogCoordinates
+public import CoreLean.WilsonLoop.Core.LevelCosetCovariance
+public import CoreLean.WilsonLoop.Core.LevelLogTaylorSymbols
+public import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
+public import CoreLean.WilsonLoop.Core.TowerPropagatorSymbol
+public import CoreLean.WilsonLoop.Core.TowerStencilVertices
+public import CoreLean.WilsonLoop.Core.VertexFamilyAdjoint
+public import CoreLean.WilsonLoop.Core.VertexChainRule
+public import CoreLean.WilsonLoop.Core.VertexFamilyConst
 
 /-!
 # The coarse gauge action of a level along the chain is a vertex family
@@ -57,6 +59,8 @@ split of the top level.
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-prop:top-level` (b)–(d), `S-eq:top-vertices`,
   `S-lem:top-taylor`, `S-sec:symbols` ("Cosets", "Symbols").
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Topology

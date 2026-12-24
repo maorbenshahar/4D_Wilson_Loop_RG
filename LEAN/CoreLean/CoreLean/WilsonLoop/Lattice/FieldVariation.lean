@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.GaugeGroup
 public import CoreLean.WilsonLoop.Lattice.Glue
 
-@[expose] public section
-
 /-!
 # Variations of a gauge field on a set of bonds and their critical points
 
@@ -30,6 +28,8 @@ every `B` (Core, `prop:free-data`(i), `def:group`(i)).
 
 * Core, `def:group`(i), `prop:free-data`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

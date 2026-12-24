@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.LabelShift
-import CoreLean.WilsonLoop.Proof.HistoryVolume
+module
+
+public import CoreLean.WilsonLoop.Core.LabelShift
+public import CoreLean.WilsonLoop.Proof.HistoryVolume
 
 /-!
 # Birth scales and young labels at the shared scales of two runs
@@ -32,6 +34,8 @@ history of the corresponding part of the region of run B.
   `thm:lf-comparison` and the proof of `thm:cauchy` in `sec:cauchy-proof`.
 * Supplement `S-def:matched-terms`, `S-lem:matched-terms`.
 -/
+
+@[expose] public section
 
 open Finset
 

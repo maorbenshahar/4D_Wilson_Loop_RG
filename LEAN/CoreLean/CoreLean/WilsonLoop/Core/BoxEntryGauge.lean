@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BoxEntry
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Group.StepSum
-import CoreLean.WilsonLoop.GaugeGroup.HSDist
+module
+
+public import CoreLean.WilsonLoop.Core.BoxEntry
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Group.StepSum
+public import CoreLean.WilsonLoop.GaugeGroup.HSDist
 
 /-!
 # Matching two gauge fields on the entry bonds of a box
@@ -33,6 +35,8 @@ the upper face in direction `0`. There we step in direction `1` and use the tran
 
 * Core, `lem:box-gauges`(ii) and the critical orbit in the proof of `prop:free-data`.
 -/
+
+@[expose] public section
 
 namespace CoreLean.WilsonLoop
 

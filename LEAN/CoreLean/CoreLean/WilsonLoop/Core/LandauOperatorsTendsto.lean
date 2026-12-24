@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.CompressedInverseTendsto
-import CoreLean.WilsonLoop.Core.HessianContinuous
-import CoreLean.WilsonLoop.Core.LevelOperatorsNearOne
-import CoreLean.WilsonLoop.Core.StepOperators
+module
+
+public import CoreLean.WilsonLoop.Core.CompressedInverseTendsto
+public import CoreLean.WilsonLoop.Core.HessianContinuous
+public import CoreLean.WilsonLoop.Core.LevelOperatorsNearOne
+public import CoreLean.WilsonLoop.Core.StepOperators
 
 /-!
 # The operators of Core `def:landau-operators` converge with the pair
@@ -63,6 +65,8 @@ does for definitions: `tendsto_deltaPi_apply` is about `DeltaPi`, `tendsto_dA_ap
 * Core `def:operators`, `def:landau-operators`, `thm:landau-operators`.
 * Supplement `S-prop:current-terms` (a), (c).
 -/
+
+@[expose] public section
 
 open Filter Topology
 

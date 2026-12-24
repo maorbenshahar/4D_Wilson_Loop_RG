@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.LevelBlockOperators
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockFinrank
 
-@[expose] public section
-
 /-!
 # The dimensions of the blocks of the cosets `ℤp` of the levels
 
@@ -35,6 +33,8 @@ the level, and `|X| / |T^{(n+1)}|` is at most `4 L^{4(n + 1)}`, since the side o
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-prop:one-loop-window` (Step 2).
 -/
+
+@[expose] public section
 
 open Finset Module Representation
 

@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.OneLoopWindow
-import CoreLean.WilsonLoop.Core.RTerm
-import CoreLean.WilsonLoop.Core.StepBeta
-import CoreLean.WilsonLoop.Proof.RunFamily
-import CoreLean.WilsonLoop.Statement
+module
+
+public import CoreLean.WilsonLoop.Core.OneLoopWindow
+public import CoreLean.WilsonLoop.Core.RTerm
+public import CoreLean.WilsonLoop.Core.StepBeta
+public import CoreLean.WilsonLoop.Proof.RunFamily
+public import CoreLean.WilsonLoop.Statement
 
 /-!
 # The construction of [WL], characterised by its defining identities — `def:construction`
@@ -121,6 +123,8 @@ The run data of the tubes (`ParameterConstants.RunFamily`) and the conditions on
 * Core `thm:collected-step`, `prop:polarisation`, `thm:minimiser`, `thm:inductive`,
   `def:other-terms`.
 -/
+
+@[expose] public section
 
 open scoped Topology
 

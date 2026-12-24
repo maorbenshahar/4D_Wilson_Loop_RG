@@ -1,9 +1,11 @@
-import CoreLean.BGT1
-import CoreLean.RetainedLandauBox
-import CoreLean.WilsonLoop.Core.ChainRegularLevel
-import CoreLean.WilsonLoop.Core.LevelRegularFamily
-import CoreLean.WilsonLoop.Core.MinimalBackgroundBase
-import CoreLean.WilsonLoop.Core.TorusMovedBackground
+module
+
+public import CoreLean.BGT1
+public import CoreLean.RetainedLandauBox
+public import CoreLean.WilsonLoop.Core.ChainRegularLevel
+public import CoreLean.WilsonLoop.Core.LevelRegularFamily
+public import CoreLean.WilsonLoop.Core.MinimalBackgroundBase
+public import CoreLean.WilsonLoop.Core.TorusMovedBackground
 
 /-!
 # The pairs of the regular minimal configurations of a level — `lem:critical-membership`
@@ -34,6 +36,8 @@ on the gauges of `def:pair-space`(i) on the boxes of the covering space is suppl
 * Core `def:pair-space`, `lem:critical-membership`, `prop:landau-variants`, `lem:background-terms`,
   `def:regular-fields`, `def:minimal`.
 -/
+
+@[expose] public section
 
 open Set Filter
 open scoped Matrix.Norms.L2Operator Topology

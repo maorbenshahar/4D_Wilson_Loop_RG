@@ -5,8 +5,6 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Summable
 public import Mathlib.Order.Filter.AtTopBot.Finset
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Order
 
-@[expose] public section
-
 /-!
 # Hard-core gases — partition functions and the condition of Kotecký and Preiss
 
@@ -69,6 +67,8 @@ it is then the limit of the partition functions of the finite sub-gases
 * [FV] S. Friedli, Y. Velenik, *Statistical Mechanics of Lattice Systems*, Chapter 5.
 * Core, `eq:kotecky-preiss`.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology
 

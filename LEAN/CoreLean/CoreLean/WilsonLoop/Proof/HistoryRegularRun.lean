@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Proof.CascadeSmallness
-import CoreLean.WilsonLoop.Proof.RunDataExist
-import CoreLean.WilsonLoop.Proof.RunNumbers
+module
+
+public import CoreLean.WilsonLoop.Proof.CascadeSmallness
+public import CoreLean.WilsonLoop.Proof.RunDataExist
+public import CoreLean.WilsonLoop.Proof.RunNumbers
 
 /-!
 # Data with a history are regular along the run of a tube — `prop:history-regular`
@@ -100,6 +102,8 @@ and proves that the runs of the construction have the hypotheses for all small `
   `eq:relic-data-room`, `prop:box-background`, `prop:box-general`, `lem:old-tests`,
   `def:history`(iii)(c), `lem:two-minimisers`, `eq:a-star`, `lem:localised-background`.
 -/
+
+@[expose] public section
 
 open scoped ENNReal Topology
 

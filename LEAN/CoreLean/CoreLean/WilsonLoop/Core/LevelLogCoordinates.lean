@@ -1,15 +1,17 @@
-import CoreLean.SFVecBridge
-import CoreLean.WilsonLoop.Core.BareFibreIntegrand
-import CoreLean.WilsonLoop.Core.ConfigLog
-import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
-import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
-import CoreLean.WilsonLoop.Core.LevelCosetCovariance
-import CoreLean.WilsonLoop.Core.LevelCosetOperators
-import CoreLean.WilsonLoop.Core.LevelLinearSetting
-import CoreLean.WilsonLoop.Core.LevelOperatorsSpacing
-import CoreLean.WilsonLoop.Core.TowerChart
-import CoreLean.WilsonLoop.Core.VertexCalculusSmul
-import CoreLean.WilsonLoop.Core.VertexChainRule
+module
+
+public import CoreLean.SFVecBridge
+public import CoreLean.WilsonLoop.Core.BareFibreIntegrand
+public import CoreLean.WilsonLoop.Core.ConfigLog
+public import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
+public import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
+public import CoreLean.WilsonLoop.Core.LevelCosetCovariance
+public import CoreLean.WilsonLoop.Core.LevelCosetOperators
+public import CoreLean.WilsonLoop.Core.LevelLinearSetting
+public import CoreLean.WilsonLoop.Core.LevelOperatorsSpacing
+public import CoreLean.WilsonLoop.Core.TowerChart
+public import CoreLean.WilsonLoop.Core.VertexCalculusSmul
+public import CoreLean.WilsonLoop.Core.VertexChainRule
 
 /-!
 # The logarithmic coordinates of the averaged configurations of the levels
@@ -61,6 +63,8 @@ the Bloch waves of the top lattice have symbols, by the chain rule
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-prop:top-level` (d), `S-lem:top-taylor` (i),
   `S-sec:symbols`; Core `lem:average`, `def:differences`, `lem:logarithm`.
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Topology Matrix.Norms.L2Operator LinearMap.ModuleTopology

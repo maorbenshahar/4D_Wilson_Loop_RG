@@ -1,9 +1,11 @@
-import CoreLean.LevelsBridge
-import CoreLean.RelativeAverageOrder
-import CoreLean.WilsonLoop.Core.ArcIndex
-import CoreLean.WilsonLoop.Core.CellsOn
-import CoreLean.WilsonLoop.Core.MultiscaleBridge
-import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
+module
+
+public import CoreLean.LevelsBridge
+public import CoreLean.RelativeAverageOrder
+public import CoreLean.WilsonLoop.Core.ArcIndex
+public import CoreLean.WilsonLoop.Core.CellsOn
+public import CoreLean.WilsonLoop.Core.MultiscaleBridge
+public import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
 
 /-!
 # Regions of bonds and plaquettes at intermediate lattice orders
@@ -47,6 +49,8 @@ The natural home of `Scales.Lz_blockRadius` is `MultiscaleBridge.lean`.
 * Core, `def:lattices`, `eq:block`, `def:bonds`, `prop:regular-averages`(ii),
   `cor:axial-straight`, `lem:central-bond`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

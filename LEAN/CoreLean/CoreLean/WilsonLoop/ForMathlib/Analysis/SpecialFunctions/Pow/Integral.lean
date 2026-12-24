@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Integral
 
-@[expose] public section
-
 /-!
 # Local integrability of `‖x‖^{-s}`
 
@@ -19,6 +17,8 @@ locally integrable for `s < dim E`.  This is the case `f x = ‖x‖^{-s}` of Ma
 * `MeasureTheory.LocallyIntegrable.comp_add_right`: local integrability is invariant under the
   translations, for a right-invariant measure.
 -/
+
+@[expose] public section
 
 open Module
 

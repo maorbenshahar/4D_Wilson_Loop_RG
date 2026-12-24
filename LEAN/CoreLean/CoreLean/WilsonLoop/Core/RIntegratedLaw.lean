@@ -1,10 +1,12 @@
-import CoreLean.WilsonLoop.Core.BoxResampling
-import CoreLean.WilsonLoop.Core.RIntegratedFields
-import CoreLean.WilsonLoop.Core.RLabelVariables
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiWithDensity
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdProdProdComm
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityMap
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiComp
+module
+
+public import CoreLean.WilsonLoop.Core.BoxResampling
+public import CoreLean.WilsonLoop.Core.RIntegratedFields
+public import CoreLean.WilsonLoop.Core.RLabelVariables
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiWithDensity
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdProdProdComm
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityMap
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiComp
 
 /-!
 # The law of the old fields over the fields of the new term
@@ -49,6 +51,8 @@ integrals and of the new field on the boxes (`measurePreserving_restrict_lawArgs
 * Core, `def:r-operation`, `lem:r-integrals`, `lem:stage-coordinates`(iii), `eq:stage-jacobian`,
   `thm:r-operation`(v), `def:density`(iv).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

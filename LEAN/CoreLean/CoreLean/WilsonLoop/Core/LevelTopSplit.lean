@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.LevelCosetOperators
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockSchur
+module
+
+public import CoreLean.WilsonLoop.Core.LevelCosetOperators
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockSchur
 
 /-!
 # The split of the functional of a level on a fixed transverse space
@@ -61,6 +63,8 @@ the defects of the coset `ℤp` being regularised by the real Bloch projection `
 * Supplement `S-prop:top-level` (a), `S-eq:top-split`, `S-eq:two-brackets`, `S-sec:symbols`
   ("Cosets").
 -/
+
+@[expose] public section
 
 open Filter LinearMap Representation
 open scoped RealInnerProductSpace Ring Topology Matrix.Norms.L2Operator

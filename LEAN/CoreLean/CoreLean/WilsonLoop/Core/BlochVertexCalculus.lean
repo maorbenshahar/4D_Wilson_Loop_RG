@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.BlochVertexSymbolsOn
+module
+
+public import CoreLean.WilsonLoop.Core.BlochVertexSymbolsOn
 
 /-!
 # The vertices at the Bloch waves of composites and inverses of families
@@ -35,6 +37,8 @@ These are the rules on every reading of the singular shifts (`HasBlochVertexSymb
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`,
   `S-prop:bare-polarisation`.
 -/
+
+@[expose] public section
 
 open Filter Function Representation AddAction
 open scoped Topology

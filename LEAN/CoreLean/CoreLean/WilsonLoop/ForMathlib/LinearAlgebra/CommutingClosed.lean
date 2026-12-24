@@ -1,4 +1,6 @@
-import Mathlib.Algebra.Module.Equiv.Basic
+module
+
+public import Mathlib.Algebra.Module.Equiv.Basic
 
 /-!
 # Closed families of commuting operators: a Poincaré lemma
@@ -17,6 +19,8 @@ family has no cohomology in degree one.  On the lattice, with the twisted differ
 * `Module.End.exists_forall_apply_eq_of_isUnit`: if `D μ₀` is invertible, families closed with
   respect to `μ₀` are exact.
 -/
+
+@[expose] public section
 
 namespace Module.End
 

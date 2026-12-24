@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.CurrentWindowLimit
-import CoreLean.WilsonLoop.Core.LevelCovarianceVertexFamilies
-import CoreLean.WilsonLoop.Core.LevelNormalisationVertexFamilies
+module
+
+public import CoreLean.WilsonLoop.Core.CurrentWindowLimit
+public import CoreLean.WilsonLoop.Core.LevelCovarianceVertexFamilies
+public import CoreLean.WilsonLoop.Core.LevelNormalisationVertexFamilies
 
 /-!
 # The symbol of the integrand of the terms of the current along the chain
@@ -42,6 +44,8 @@ formula (`IsVertexFamilyAlong.isTorusSymbolAlong_blochFibreIntegrand_ringInverse
 * Supplement `S-sec:symbols` ("Cosets", "Symbols"), `S-eq:two-brackets`, `S-eq:current-term`,
   `S-prop:one-loop-window` (Step 2), `S-prop:current-terms`.
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Matrix.Norms.L2Operator

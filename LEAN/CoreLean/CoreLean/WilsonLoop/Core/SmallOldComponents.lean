@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.CubeLayers
 public import CoreLean.WilsonLoop.Core.RLabel
 
-@[expose] public section
-
 /-!
 # The data of the operation and the small and old components
 
@@ -89,6 +87,8 @@ If `h < 1` or there is no such `N₀`, no component is small and old.
   the analytic data of the operation (`δ'_j`, `β`, `M₀`, `a_⋆`) are to extend it where they are
   first used.
 -/
+
+@[expose] public section
 
 open Finset
 

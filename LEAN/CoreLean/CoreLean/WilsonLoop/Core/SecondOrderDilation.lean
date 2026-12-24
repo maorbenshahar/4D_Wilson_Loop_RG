@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.PairOperatorsDilation
 public import CoreLean.WilsonLoop.Core.PairConcreteBridge
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
 
-@[expose] public section
-
 /-!
 # The operators of the second order under a dilation — covariance of `𝖢^{(2)}`, `Δ^{(2)}`, `G_1`
 
@@ -59,6 +57,8 @@ bonds with `LinearEquiv.conj (h.lbondFunEquiv _)`, the maps between the two with
 * [WL] proof of `lem:infinite-volume` (the change of units); survey
   `dilation-covariance-2026-12-12`, plan item 3.
 -/
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 

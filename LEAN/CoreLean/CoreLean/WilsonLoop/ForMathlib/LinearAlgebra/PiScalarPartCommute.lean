@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiScalarPart
-import Mathlib.LinearAlgebra.FreeModule.Basic
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiScalarPart
+public import Mathlib.LinearAlgebra.FreeModule.Basic
 
 /-!
 # Linear maps of vector-valued functions which commute with the maps of the values
@@ -21,6 +23,8 @@ the adjoint action of a simple group.
 * `LinearMap.eq_piScalarPart_smul_of_forall_comp`: `D(v X) = (A v) X` with `A = piScalarPart D`.
 * `LinearMap.eq_piExtend_piScalarPart_of_forall_comp`: `D = piExtend E (piScalarPart D)`.
 -/
+
+@[expose] public section
 
 open Module
 

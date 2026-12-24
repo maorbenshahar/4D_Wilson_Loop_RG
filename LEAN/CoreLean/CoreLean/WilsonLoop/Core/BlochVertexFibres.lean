@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.TorusFibreSymbol
-import CoreLean.WilsonLoop.Core.VertexChainRule
+module
+
+public import CoreLean.WilsonLoop.Core.TorusFibreSymbol
+public import CoreLean.WilsonLoop.Core.VertexChainRule
 
 /-!
 # The fibres of the vertices at the Bloch waves at every pair of labels
@@ -47,6 +49,8 @@ the vertices (`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`) applies t
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`,
   `S-lem:top-taylor` (i).
 -/
+
+@[expose] public section
 
 open Filter Function Representation AddAction
 

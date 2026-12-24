@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
 public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
 
-@[expose] public section
-
 /-!
 # The analytic implicit function theorem, and fixed points depending on parameters
 
@@ -44,6 +42,8 @@ The fixed points are given as a function `f`, with `Function.IsFixedPt (fun z â†
 rather than constructed: in applications the fixed point is usually defined first, by a
 contraction argument on a set which need not be all of `Z`, with its own API.
 -/
+
+@[expose] public section
 
 open Filter Function Set
 

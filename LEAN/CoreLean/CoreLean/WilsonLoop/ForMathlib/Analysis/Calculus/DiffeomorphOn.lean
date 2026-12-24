@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.InverseFunctionTh
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
 public import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
 
-@[expose] public section
-
 /-!
 # Diffeomorphisms between open sets of normed spaces
 
@@ -52,6 +50,8 @@ A Mathlib candidate.
 * `IsDiffeomorphOn.piMap`: a finite family of diffeomorphisms `f i` of `s i` onto `t i` gives the
   diffeomorphism `Pi.map f` of the box `Set.univ.pi s` onto `Set.univ.pi t`.
 -/
+
+@[expose] public section
 
 open Set Filter Topology
 

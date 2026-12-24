@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.SiteNeighbourhood
-import CoreLean.WilsonLoop.Core.StepRegions
-import CoreLean.WilsonLoop.Lattice.RootedForest
+module
+
+public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
+public import CoreLean.WilsonLoop.Core.StepRegions
+public import CoreLean.WilsonLoop.Lattice.RootedForest
 
 /-!
 # The distances of the regions of a step — the remark after `def:step-regions`
@@ -47,6 +49,8 @@ them use: the distance of a neighbourhood of a set (`siteNbhd`), the ends of the
 
 * Core, `def:step-regions`, the remark after it.
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.VertexNumerator
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLp
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ChordDefect
+module
+
+public import CoreLean.WilsonLoop.Core.VertexNumerator
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLp
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ChordDefect
 
 /-!
 # The vertex symbols of the Feynman gauge and the numerators of its bubbles
@@ -82,6 +84,8 @@ on the operators of the source (implementation notes).
 * Supplement `S-eq:vertex-symbols`, `S-lem:naive-continuum`, `S-eq:bubble`,
   `S-lem:angular-coefficient` (steps "Continuum vertices" and "Traces"), `S-lem:infrared`.
 -/
+
+@[expose] public section
 
 open Filter Asymptotics Matrix
 open scoped Topology Matrix.Norms.L2Operator

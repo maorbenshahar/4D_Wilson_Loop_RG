@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.StraightAverages
+module
+
+public import CoreLean.WilsonLoop.Core.StraightAverages
 
 /-!
 # Cell grids on intermediate lattices
@@ -23,6 +25,8 @@ in `Scales.lean`.
 
 * Core, `def:lattices`(iii)–(iv), `eq:spacings`, `eq:block`.
 -/
+
+@[expose] public section
 
 namespace CoreLean.WilsonLoop
 

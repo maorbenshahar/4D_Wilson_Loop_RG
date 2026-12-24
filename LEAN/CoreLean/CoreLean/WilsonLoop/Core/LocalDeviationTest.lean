@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.DeviationTest
 public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 public import CoreLean.WilsonLoop.Proof.PlaquetteTest
 
-@[expose] public section
-
 /-!
 # The local test of the deviation — `def:boundary-field`(v), `eq:local-deviation-test`
 
@@ -55,6 +53,8 @@ product `softProduct` with the softness `κ_s`, as `χ'_n` in `HistoryTests.zeta
 * Core, `def:boundary-field`(v), `eq:local-deviation-test`, `eq:deviation-test`,
   `def:soft-test`, `prop:boundary-change`(iii).
 -/
+
+@[expose] public section
 
 open scoped ENNReal
 

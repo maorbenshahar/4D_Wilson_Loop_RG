@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Proof.LevelThreshold
 public import CoreLean.WilsonLoop.Proof.StoppingIndex
 
-@[expose] public section
-
 /-!
 # The parameters of the construction which enter the statement
 
@@ -28,6 +26,8 @@ running couplings and step coefficients.
   the form `γ_♯(c)⁻² ≤ ḡ⁻² + b j_q - C_W` ([WL] `eq:stopping-coupling`,
   `eq:level-threshold-consequence`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

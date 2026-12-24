@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeContDiff
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorChannelBounds
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeVanishing
-import CoreLean.WilsonLoop.Core.MomentumMonomialInner
+module
+
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeContDiff
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorChannelBounds
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeVanishing
+public import CoreLean.WilsonLoop.Core.MomentumMonomialInner
 
 /-!
 # The integrand of the factor of the Feynman gauge determinant on the inner region
@@ -35,6 +37,8 @@ region (`isBigO_pow_mul_momentumMonomial_innerRegularPairs`) gives the bound
 
 * Supplement `S-prop:bare-polarisation` (Steps 2 and 3).
 -/
+
+@[expose] public section
 
 open Asymptotics Filter Set
 open scoped Real Topology LinearMap.ModuleTopology Matrix.Norms.L2Operator

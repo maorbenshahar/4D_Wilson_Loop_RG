@@ -1,4 +1,6 @@
-import Mathlib.Analysis.Normed.Lp.WithLp
+module
+
+public import Mathlib.Analysis.Normed.Lp.WithLp
 
 /-!
 # The maps of `WithLp` as conjugates
@@ -12,6 +14,8 @@ candidate, for `Mathlib/Analysis/Normed/Lp/WithLp.lean`.
 
 * `WithLp.linearEquiv_symm_conj`: `(linearEquiv p K V).symm.conj f = f.withLpMap p`.
 -/
+
+@[expose] public section
 
 open scoped ENNReal
 

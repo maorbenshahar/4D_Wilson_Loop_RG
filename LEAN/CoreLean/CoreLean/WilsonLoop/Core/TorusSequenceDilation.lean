@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.SeqDomDilation
 public import CoreLean.WilsonLoop.Core.SequenceTruncate
 public import CoreLean.WilsonLoop.Core.TorusChain
 
-@[expose] public section
-
 /-!
 # The torus sequences of two readings of a torus are dilations of each other
 
@@ -40,6 +38,8 @@ the dilation.
 * [WL] Section 4.1, the proof of `lem:infinite-volume` (the change of units).
 * Core `thm:small-field-step` (the torus setting), `def:unit-form` (the old sequence).
 -/
+
+@[expose] public section
 
 noncomputable section
 

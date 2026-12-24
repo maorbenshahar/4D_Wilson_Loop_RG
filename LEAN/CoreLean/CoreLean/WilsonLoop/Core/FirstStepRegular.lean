@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
-import CoreLean.WilsonLoop.Core.SupportFieldCast
-import CoreLean.WilsonLoop.Core.TermStepIdentity
+module
+
+public import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
+public import CoreLean.WilsonLoop.Core.SupportFieldCast
+public import CoreLean.WilsonLoop.Core.TermStepIdentity
 
 /-!
 # The data of the first step are regular where its tests pass — `lem:old-tests`(i) at `n = 0`
@@ -27,6 +29,8 @@ plaquettes `p` in `□^∼`, so that all the plaquettes of `Ω₁^∼` are at mo
 * Core, `lem:old-tests`(i), `lem:step-term` (the proof, "The identity of the step"),
   `prop:history-regular`, `eq:initial-test`, `def:regular-data`.
 -/
+
+@[expose] public section
 
 open Finset
 

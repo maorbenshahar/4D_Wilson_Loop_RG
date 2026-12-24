@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.FluctuationCoordinates
-import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.FluctuationCoordinates
+public import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
 
 /-!
 # The radius of the coordinates of the fluctuation
@@ -25,6 +27,8 @@ and of the logarithm.
 
 * Core, `thm:fluctuation-coordinates`, `lem:unit-average-bond`, `lem:logarithm`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

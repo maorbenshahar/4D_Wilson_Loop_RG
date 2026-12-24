@@ -1,5 +1,7 @@
-import CoreLean.BlockHolonomiesII
-import CoreLean.WilsonLoop.Core.RegularFields
+module
+
+public import CoreLean.BlockHolonomiesII
+public import CoreLean.WilsonLoop.Core.RegularFields
 
 /-!
 # Hilbert–Schmidt plaquette bounds on a finite set of sites
@@ -19,6 +21,8 @@ Only the passage from positive plaquettes to all pairs uses nonnegativity.
 
 * Core, `def:bonds`, `def:regular-fields`(i), `def:support`(i), `prop:regular-averages`.
 -/
+
+@[expose] public section
 
 namespace CoreLean.WilsonLoop
 

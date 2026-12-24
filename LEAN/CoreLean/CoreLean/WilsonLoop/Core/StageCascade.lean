@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.StageData
 
-@[expose] public section
-
 /-!
 # The localised configurations of the stages and the cascade of test functions
 
@@ -83,6 +81,8 @@ the room which the removal of the previous one consumes.  This file defines thes
 * Core, `def:successive-sequences`(iii), `def:localised-sequence`, `def:cascade`, `eq:cascade`,
   `def:soft-test`, `thm:minimiser`, `def:axial-gauge`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset
 

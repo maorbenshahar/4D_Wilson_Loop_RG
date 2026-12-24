@@ -1,9 +1,11 @@
-import CoreLean.WilsonLoop.Core.LevelBlockFormSymbol
-import CoreLean.WilsonLoop.Core.PairConeAverages
-import CoreLean.WilsonLoop.Core.PairDirichletAverages
-import CoreLean.WilsonLoop.Core.StepHessianBridge
-import CoreLean.WilsonLoop.Core.UnitFormLieLayer
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConjAdjoint
+module
+
+public import CoreLean.WilsonLoop.Core.LevelBlockFormSymbol
+public import CoreLean.WilsonLoop.Core.PairConeAverages
+public import CoreLean.WilsonLoop.Core.PairDirichletAverages
+public import CoreLean.WilsonLoop.Core.StepHessianBridge
+public import CoreLean.WilsonLoop.Core.UnitFormLieLayer
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConjAdjoint
 
 /-!
 # The layer covariance in the block term of the unit form
@@ -32,6 +34,8 @@ Core `def:landau-operators`(iv), `def:unit-form`, `eq:unit-form`, Supplement `S-
 The neighbourhood of the trivial configuration may depend on the torus. Only the germ
 on each torus enters the vertices of Supplement `S-eq:vertex-symbols`.
 -/
+
+@[expose] public section
 
 open Filter Topology
 open scoped RealInnerProductSpace

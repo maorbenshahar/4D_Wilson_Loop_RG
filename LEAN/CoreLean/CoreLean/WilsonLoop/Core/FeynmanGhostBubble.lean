@@ -1,13 +1,15 @@
-import CoreLean.WilsonLoop.Core.FeynmanGaugeFamilyVertices
-import CoreLean.WilsonLoop.Core.FeynmanVertexSymbols
-import CoreLean.WilsonLoop.Core.MidpointPhase
-import CoreLean.WilsonLoop.Core.OneLoopTadpoleBubble
-import CoreLean.WilsonLoop.Core.SymbolsAtOne
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.KillingRealForm
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.RelativeTrace
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ExpSubExp
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TracePi
-import CoreLean.WilsonLoop.GaugeGroup.Killing
+module
+
+public import CoreLean.WilsonLoop.Core.FeynmanGaugeFamilyVertices
+public import CoreLean.WilsonLoop.Core.FeynmanVertexSymbols
+public import CoreLean.WilsonLoop.Core.MidpointPhase
+public import CoreLean.WilsonLoop.Core.OneLoopTadpoleBubble
+public import CoreLean.WilsonLoop.Core.SymbolsAtOne
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.KillingRealForm
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.RelativeTrace
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ExpSubExp
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TracePi
+public import CoreLean.WilsonLoop.GaugeGroup.Killing
 
 /-!
 # The ghost bubble of the Feynman gauge functional
@@ -52,6 +54,8 @@ between the two, the matrix `M` of the implementation notes of `Core/BarePolaris
 * Supplement `S-lem:angular-coefficient` (steps "Expansion", "Traces"), `S-eq:bubble`,
   `S-eq:vertex-symbols`, `S-lem:naive-continuum`.
 -/
+
+@[expose] public section
 
 open Module Matrix MeasureTheory
 open scoped Real Matrix.Norms.L2Operator

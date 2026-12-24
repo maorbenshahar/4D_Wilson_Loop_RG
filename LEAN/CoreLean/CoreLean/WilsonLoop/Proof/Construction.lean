@@ -10,8 +10,6 @@ public import CoreLean.WilsonLoop.Proof.StepFactor
 public import CoreLean.WilsonLoop.Proof.FlatHolonomy
 public import CoreLean.WilsonLoop.Proof.RGInduction
 
-@[expose] public section
-
 /-!
 # The RG construction of [WL] and its results
 
@@ -247,6 +245,8 @@ The tree splits into the following sub-trees.
 * **(N) The nonvanishing** ([WL] §12: `prop:nonvanishing`, from `thm:stopping-identity`,
   `eq:remainder-bound` and `lem:flat-holonomy`), on (U).
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.AxialMinimiser
 public import CoreLean.WilsonLoop.Core.Label
 
-@[expose] public section
-
 /-!
 # The background of a label at data
 
@@ -54,6 +52,8 @@ axial minimiser under the hypotheses of `thm:minimiser`.
 
 * Core, `def:density`(i), `thm:minimiser`, `lem:axial-representative`, `thm:support`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

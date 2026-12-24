@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.TorusSymbolUnique
-import CoreLean.WilsonLoop.Core.TorusCharacters
+module
+
+public import CoreLean.WilsonLoop.Core.TorusSymbolUnique
+public import CoreLean.WilsonLoop.Core.TorusCharacters
 
 /-!
 # Bounds on torus symbols away from exceptional external momenta
@@ -23,6 +25,8 @@ exception there too. This needs no assumption on the parity of the sides.
 
 Supplement `S-lem:top-taylor` (iii), `S-prop:top-level` (c)–(e), `S-lem:infinite-volume`.
 -/
+
+@[expose] public section
 
 open Filter Function Set
 open scoped Real

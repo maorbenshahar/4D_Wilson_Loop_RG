@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.GaugeGroup.Representation
 public import CoreLean.WilsonLoop.Lattice.AxialGauge
 public import CoreLean.WilsonLoop.Proof.LogBound
 
-@[expose] public section
-
 /-!
 # The holonomy of a nearly flat field — [WL] `lem:flat-holonomy`
 
@@ -64,6 +62,8 @@ Finally `‖π(e^{iX}) - 1‖ ≤ c_π ‖X‖` (`eq:representation-constant`).
 * [WL] `Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`, `lem:flat-holonomy`,
   `eq:axial-bond`, `eq:product-deviation`, `eq:log-bound`, `eq:representation-constant`.
 -/
+
+@[expose] public section
 
 open Complex
 

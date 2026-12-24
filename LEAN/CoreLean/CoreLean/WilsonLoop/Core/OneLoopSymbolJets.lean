@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.OneLoopTadpoleBubble
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.JetBoundsMatrix
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.FiniteDimension
+module
+
+public import CoreLean.WilsonLoop.Core.OneLoopTadpoleBubble
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.JetBoundsMatrix
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.FiniteDimension
 
 /-!
 # Bounds on the derivatives of the one-loop integrand from those of its vertices
@@ -25,6 +27,8 @@ The matrices carry the `L²` operator norm (`Matrix.Norms.L2Operator`), as in
 `Core/OneLoopSymbolBounds.lean`; the vertices carry the operator norm of
 `LinearMap.toContinuousLinearMap`.  The derivatives are real (`iteratedFDeriv ℝ`) in the momentum.
 -/
+
+@[expose] public section
 
 open Asymptotics Filter Module
 open scoped Matrix.Norms.L2Operator

@@ -5,8 +5,6 @@ public import Mathlib.Analysis.Complex.TaylorSeries
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 
-@[expose] public section
-
 /-!
 # Taylor remainders on an open complex ball
 
@@ -48,6 +46,8 @@ that a complex differentiable map of several variables is analytic (see
 
 * BALABAN_CORE.tex, lem:remainder-local, proof of (iii).
 -/
+
+@[expose] public section
 
 open Metric Set
 

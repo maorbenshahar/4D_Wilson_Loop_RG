@@ -5,8 +5,7 @@ public import CoreLean.NearDataTrans
 public import CoreLean.WilsonLoop.Core.AverageTranslation
 public import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
 public import CoreLean.WilsonLoop.Core.LayerBondTransport
-
-@[expose] public section
+public import Mathlib.RepresentationTheory.Basic
 
 /-!
 # The operators of a sequence commute with its translations
@@ -72,6 +71,8 @@ This is the covariance which Supplement `S-lem:top-taylor`(i) and `S-sec:symbols
   `def:minimal`(i), `def:grid-maps`(iii).
 * Supplement, `S-lem:top-taylor`(i), `S-sec:symbols`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

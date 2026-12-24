@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
 
 /-!
 # The complex bilinear extension of a real bilinear map on real forms
@@ -21,6 +23,8 @@ kind; with values in a third real form `E'` of `V'` one extends `incl ∘ f`.
   `RealForm.eq_extendLinear₂_of_incl_incl`: the extension is unique.
 * `RealForm.extendLinear₂_incl`: `f̃ (incl a) = (f a)~`.
 -/
+
+@[expose] public section
 
 namespace RealForm
 

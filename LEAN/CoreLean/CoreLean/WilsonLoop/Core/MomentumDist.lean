@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Integral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CubicLattice
 
-@[expose] public section
-
 /-!
 # The distance of a momentum to the lattice `2π ℤ^d` of the periods
 
@@ -56,6 +54,8 @@ distance `d(q)` from `q` to `2π ℤ^d`: a singular factor of degree `s` has nor
   "by periodicity the integral of `d(q + p)^{-s}` over a set on which `d(q + p) < ϱ` is at most
   the same".
 -/
+
+@[expose] public section
 
 open Set Metric MeasureTheory EuclideanSpace
 open scoped Real

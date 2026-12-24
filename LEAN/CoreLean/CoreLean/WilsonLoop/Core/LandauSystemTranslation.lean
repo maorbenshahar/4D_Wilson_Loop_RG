@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.LandauCriticalityMap
-import CoreLean.WilsonLoop.Core.TowerChart
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equivariant
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.LinHomStarProjection
+module
+
+public import CoreLean.WilsonLoop.Core.LandauCriticalityMap
+public import CoreLean.WilsonLoop.Core.TowerChart
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equivariant
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.LinHomStarProjection
 
 /-!
 # The maps of the Landau system commute with the translations of the top lattice
@@ -58,6 +60,8 @@ downstream of this file; both are the centres of the cells of `T^{(n+1)}` read o
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-lem:top-taylor` (i), `S-sec:symbols` ("Cosets").
 * Core `lem:average`(iv), `def:operators`, `def:relative-average-order`, `eq:current`.
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Topology

@@ -5,8 +5,6 @@ public import CoreLean.MomentumFibre
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.SumSq
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ChordDefect
 
-@[expose] public section
-
 /-!
 # Elementary bounds of upstream's momentum-space symbols
 
@@ -52,6 +50,8 @@ here.  `|p|² > 0` for `p ≠ 0` is `Fintype.sum_sq_pos_iff` (ForMathlib), of wh
 * Core `def:symbols`, `prop:momentum-space`(i)–(iii), `eq:phi-symbol`.
 * Supplement `S-lem:alias-summability`, `S-eq:plaquette-average`.
 -/
+
+@[expose] public section
 
 open Finset
 

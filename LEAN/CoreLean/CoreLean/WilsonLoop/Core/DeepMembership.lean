@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.EvaluationRoots
-import CoreLean.WilsonLoop.Core.MovedPairConfig
-import CoreLean.WilsonLoop.Core.MovedPairForms
-import CoreLean.WilsonLoop.Core.PairQuadAdmissible
+module
+
+public import CoreLean.WilsonLoop.Core.EvaluationRoots
+public import CoreLean.WilsonLoop.Core.MovedPairConfig
+public import CoreLean.WilsonLoop.Core.MovedPairForms
+public import CoreLean.WilsonLoop.Core.PairQuadAdmissible
 
 /-!
 # Pairs with fixed radii on a domain of a finer scale — `prop:deep-membership`
@@ -47,6 +49,8 @@ radii `ρ⁺` at the scale `m` give those with the radii `θρ` at the scale `j`
 * Core `prop:deep-membership`, `lem:deep-restriction`, `eq:deep-restriction`,
   `def:evaluation-pairs`, `def:pair-space-layers`, `def:local-divergence-form`.
 -/
+
+@[expose] public section
 
 open Finset Complex
 

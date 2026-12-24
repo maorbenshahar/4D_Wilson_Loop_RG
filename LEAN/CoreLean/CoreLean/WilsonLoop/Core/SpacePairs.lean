@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.DeepMembership
-import CoreLean.WilsonLoop.Core.SpacingRatio
-import CoreLean.WilsonLoop.Core.ZoneRootConditions
+module
+
+public import CoreLean.WilsonLoop.Core.DeepMembership
+public import CoreLean.WilsonLoop.Core.SpacingRatio
+public import CoreLean.WilsonLoop.Core.ZoneRootConditions
 
 /-!
 # The pairs of the minimisers of the boxes — `lem:space-pairs`
@@ -46,6 +48,8 @@ one layer `X̂`, of the index `m`, with the factor `θ c_{m,m} = θ ≥ ½`.
 * Core `lem:space-pairs`, `def:pair-space`, `def:pair-space-layers`, `def:evaluation-pairs`,
   the sets `𝔈°` before `prop:deep-membership`, `eq:layer-factor`.
 -/
+
+@[expose] public section
 
 open Finset
 

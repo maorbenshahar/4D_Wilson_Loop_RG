@@ -1,6 +1,8 @@
-import CoreLean.LevelsBridge
-import CoreLean.WilsonLoop.Core.StepStencil
-import CoreLean.WilsonLoop.GaugeGroup.LieL2Transpose
+module
+
+public import CoreLean.LevelsBridge
+public import CoreLean.WilsonLoop.Core.StepStencil
+public import CoreLean.WilsonLoop.GaugeGroup.LieL2Transpose
 
 /-!
 # The transpose of the face spread is a decimated stencil
@@ -47,6 +49,8 @@ symbols).
 * Core `prop:relative-average`(v), `prop:momentum-space`(i),(iv); Supplement
   `S-eq:linear-setting`, `S-sec:symbols`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

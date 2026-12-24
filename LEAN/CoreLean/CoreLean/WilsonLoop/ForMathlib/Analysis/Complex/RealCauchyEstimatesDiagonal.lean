@@ -1,5 +1,7 @@
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimates
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimates
 
 /-!
 # Holomorphic extensions of the matrix elements of diagonal operators
@@ -23,6 +25,8 @@ index set, bounded by `M ‖u‖ ‖w‖`.
 * Supplement `S-lem:top-taylor`(ii), proof: the operators at the complex pairs are holomorphic and
   bounded, and Cauchy's estimate bounds their coefficients.
 -/
+
+@[expose] public section
 
 open Metric Filter
 open scoped Topology InnerProductSpace

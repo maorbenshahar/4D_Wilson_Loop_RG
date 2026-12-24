@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.CurrentTermSplit
-import CoreLean.WilsonLoop.Core.FibreSymbolUnique
-import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
-import CoreLean.WilsonLoop.Core.TorusSymbol
+module
+
+public import CoreLean.WilsonLoop.Core.CurrentTermSplit
+public import CoreLean.WilsonLoop.Core.FibreSymbolUnique
+public import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
+public import CoreLean.WilsonLoop.Core.TorusSymbol
 
 /-!
 # Singularities of a split polarisation
@@ -21,6 +23,8 @@ on its derivative and no separation of the internal singularities are required.
 
 Supplement `S-eq:current-polarisation-split`, `S-sec:symbols`, `S-lem:infinite-volume`.
 -/
+
+@[expose] public section
 
 open Filter Function
 open scoped Matrix.Norms.L2Operator

@@ -1,8 +1,10 @@
-import Mathlib.Analysis.LocallyConvex.HahnBanach
-import Mathlib.Analysis.LocallyConvex.WithSeminorms
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Topology.Algebra.Module.Basic
+module
+
+public import Mathlib.Analysis.LocallyConvex.HahnBanach
+public import Mathlib.Analysis.LocallyConvex.WithSeminorms
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.Topology.Algebra.Module.Basic
 
 /-!
 # Bounds on Bochner integrals: seminorms, closed subspaces, series
@@ -49,6 +51,8 @@ Mathlib candidates: the first in `Mathlib/Analysis/LocallyConvex/WithSeminorms.l
 `Mathlib/MeasureTheory/Integral/Bochner/ContinuousLinearMap.lean`, the others in
 `Mathlib/MeasureTheory/Integral/DominatedConvergence.lean`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Filter Topology
 open scoped ENNReal

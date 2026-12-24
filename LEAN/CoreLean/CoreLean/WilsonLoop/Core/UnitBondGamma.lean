@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.FormOperatorExtendByZero
-import CoreLean.WilsonLoop.Core.StarGammaFactor
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.WithLp
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiFunLeft
+module
+
+public import CoreLean.WilsonLoop.Core.FormOperatorExtendByZero
+public import CoreLean.WilsonLoop.Core.StarGammaFactor
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.WithLp
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiFunLeft
 
 /-!
 # The operator `Γ = C^* β C` on all the bonds
@@ -62,6 +64,8 @@ of `M_Δ`, itself a combination of the operators of the terms of `eq:unit-form`
 * Core (`BALABAN_CORE.tex`) `def:unit-walks`(iii), `def:unit-form`(ii)–(iii), `eq:unit-form`.
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open Function
 

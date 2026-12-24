@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.CentralBondClose
-import CoreLean.WilsonLoop.Core.FluctCoordRadius
+module
+
+public import CoreLean.WilsonLoop.Core.CentralBondClose
+public import CoreLean.WilsonLoop.Core.FluctCoordRadius
 
 /-!
 # The coordinates of a field near the reference field off the central bonds
@@ -30,6 +32,8 @@ fields have the same averages on `𝖼'` (`exists_norm_mul_inv_sub_one_le_of_coa
 * Core, `thm:fluctuation-coordinates`(ii), `lem:central-bond`, `lem:stage-coordinates`(ii),
   `eq:preparatory-field`, `lem:logarithm`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

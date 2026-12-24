@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.MeanTransport
+module
+
+public import CoreLean.WilsonLoop.Core.MeanTransport
 
 /-!
 # Upstream's two rules of transport as rules of this library — `def:transports`
@@ -47,6 +49,8 @@ transports of `ofRetained t` through upstream's of `t`.
 
 * Core, `def:transports`, `def:group-mean`, `def:block-paths`(i).
 -/
+
+@[expose] public section
 
 noncomputable section
 

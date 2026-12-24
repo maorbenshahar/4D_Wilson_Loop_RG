@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.FieldAverageLinear
-import CoreLean.WilsonLoop.GaugeGroup.LogChartContinuity
-import CoreLean.WilsonLoop.Lattice.ConfigFamily
+module
+
+public import CoreLean.WilsonLoop.Core.FieldAverageLinear
+public import CoreLean.WilsonLoop.GaugeGroup.LogChartContinuity
+public import CoreLean.WilsonLoop.Lattice.ConfigFamily
 
 /-!
 # The exponential chart of the gauge fields is a local chart at every gauge field
@@ -28,6 +30,8 @@ the topology of the gauge fields.
 
 * Core `lem:logarithm`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

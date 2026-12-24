@@ -1,11 +1,13 @@
-import CoreLean.WilsonLoop.Core.LandauKernelConditionsRealForm
-import CoreLean.WilsonLoop.Core.LandauOperatorPositive
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormAverageInverseSq
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPosDef
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.RingInverseSmulConj
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
+module
+
+public import CoreLean.WilsonLoop.Core.LandauKernelConditionsRealForm
+public import CoreLean.WilsonLoop.Core.LandauOperatorPositive
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormAverageInverseSq
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPosDef
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.RingInverseSmulConj
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # The Landau operators of complexifications
@@ -53,6 +55,8 @@ and relates them to the abstract operators in two ways:
 
 * Core `def:operators`, `thm:propagators`(i); Supplement `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open LinearMap
 open scoped ComplexOrder InnerProductSpace

@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
 
-@[expose] public section
-
 /-!
 # The complex linear extension of a real linear map between real forms
 
@@ -27,6 +25,8 @@ lattices of the tower), and their extensions to the `𝔤^c`-valued fields are o
 * `RealForm.extendHom_comp`, `RealForm.extendHom_id`: it is functorial.
 * `RealForm.extendHom_injective`, `RealForm.extend_injective`: it preserves injectivity.
 -/
+
+@[expose] public section
 
 namespace RealForm
 

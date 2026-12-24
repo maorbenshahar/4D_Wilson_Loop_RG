@@ -8,8 +8,6 @@ public import CoreLean.WilsonLoop.GaugeGroup.AdSchur
 public import CoreLean.WilsonLoop.GaugeGroup.ComplexSimple
 public import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
 
-@[expose] public section
-
 /-!
 # Upstream's polarisation of regular terms, read on the fields of a torus
 
@@ -58,6 +56,8 @@ This file is the dictionary between the two.
 
 * Core `def:polarisation`, `prop:polarisation`, `def:regular-terms`.
 -/
+
+@[expose] public section
 
 open Set Filter
 open scoped Topology Matrix.Norms.L2Operator

@@ -11,8 +11,6 @@ public import CoreLean.WilsonLoop.Core.SignedPermSequenceAverages
 public import CoreLean.WilsonLoop.Core.TorusSequenceIsoData
 public import CoreLean.WilsonLoop.Core.UnitMapsLatticeSymm
 
-@[expose] public section
-
 /-!
 # The data of the torus at a transformed configuration
 
@@ -82,6 +80,8 @@ pair under them:
   `def:landau-operators`(ii), `eq:pairing`, `thm:unit-lattice`(iv)(b), the proof of
   `prop:polarisation`(ii).
 -/
+
+@[expose] public section
 
 open Finset
 

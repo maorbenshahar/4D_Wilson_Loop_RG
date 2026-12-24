@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.StepInnerOuterIntegral
 
-@[expose] public section
-
 /-!
 # The Gaussian weight of a step as a split Gaussian — `lem:gaussian-splitting` at a step
 
@@ -83,6 +81,8 @@ In the namespace `HistoryTests.BoundaryChangeStep`, for a step `S` and a union `
   `lem:inner-mean`, `def:step-weights`(iii), the proof of `lem:step-term` ("The Gaussian weight"),
   `prop:boundary-change`(iii).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

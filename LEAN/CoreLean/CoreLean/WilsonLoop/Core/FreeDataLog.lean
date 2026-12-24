@@ -1,12 +1,14 @@
-import CoreLean.RetainedBackgroundFieldStatement
-import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
-import CoreLean.WilsonLoop.Core.FreeDataRegion
-import CoreLean.WilsonLoop.Core.FreeMinimiserRegular
-import CoreLean.WilsonLoop.Core.LayerForest
-import CoreLean.WilsonLoop.Core.MinimiserLocality
-import CoreLean.WilsonLoop.Core.SupportBridge
-import CoreLean.WilsonLoop.GaugeGroup.ExpUnitary
-import Mathlib.Analysis.Real.Pi.Bounds
+module
+
+public import CoreLean.RetainedBackgroundFieldStatement
+public import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
+public import CoreLean.WilsonLoop.Core.FreeDataRegion
+public import CoreLean.WilsonLoop.Core.FreeMinimiserRegular
+public import CoreLean.WilsonLoop.Core.LayerForest
+public import CoreLean.WilsonLoop.Core.MinimiserLocality
+public import CoreLean.WilsonLoop.Core.SupportBridge
+public import CoreLean.WilsonLoop.GaugeGroup.ExpUnitary
+public import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Logarithms of the free data in the tree gauge
@@ -29,6 +31,8 @@ rows of this support. The logarithm is extended by zero to every other row.
 Core, `prop:free-data`, `lem:free-hessian` (the base), `lem:box-gauges`(i),
 `def:support`(ii), `lem:logarithm`(ii)–(iii).
 -/
+
+@[expose] public section
 
 open Finset
 open scoped Matrix.Norms.L2Operator

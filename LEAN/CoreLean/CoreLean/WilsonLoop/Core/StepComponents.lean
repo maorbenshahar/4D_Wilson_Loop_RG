@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.LabelComponents
-import CoreLean.WilsonLoop.Core.StepOuterFactors
+module
+
+public import CoreLean.WilsonLoop.Core.LabelComponents
+public import CoreLean.WilsonLoop.Core.StepOuterFactors
 
 /-!
 # The components of the region of large fields after a step — `def:density`(iv), `lem:step-term`
@@ -49,6 +51,8 @@ the library imports; it is kept here with its user.
 * Core, `def:density`(iv), `def:step-regions`, `def:step-operation`, `lem:step-term`,
   `lem:average`(ii).
 -/
+
+@[expose] public section
 
 open Finset
 

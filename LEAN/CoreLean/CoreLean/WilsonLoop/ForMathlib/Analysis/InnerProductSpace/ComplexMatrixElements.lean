@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.DotProduct
-import Mathlib.Analysis.Analytic.Constructions
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.DotProduct
+public import Mathlib.Analysis.Analytic.Constructions
 
 /-!
 # The matrix elements of a real operator as the real parts of a complex bilinear form
@@ -28,6 +30,8 @@ entries of `A` are holomorphic, those of `K` only their real parts.
 Mathlib candidates: the first for `Mathlib/Analysis/InnerProductSpace/PiL2.lean`, the second and
 third next to `Matrix.l2_opNorm_mulVec`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator RealInnerProductSpace
 

@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.WalkParametersHolomorphy
-import CoreLean.WilsonLoop.Core.WalkPairFunction
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ParametricIntegral
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.Bounds
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Lebesgue.Add
+module
+
+public import CoreLean.WilsonLoop.Core.WalkParametersHolomorphy
+public import CoreLean.WilsonLoop.Core.WalkPairFunction
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ParametricIntegral
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.Bounds
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Lebesgue.Add
 
 /-!
 # Multiples and integrals of families of walk terms — `lem:square-root-walks`
@@ -53,6 +55,8 @@ multiple of the family (`ParamWalkTermFamily.smul`).
 
 * Core, `def:walk-expansion`, `lem:square-root-walks`, `lem:logarithm-walks`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.BoxCurvatureSymbol
-import CoreLean.WilsonLoop.Core.FibreSymbolUnique
-import CoreLean.WilsonLoop.Core.HessianCurvaturePairing
-import CoreLean.WilsonLoop.Core.TowerGradientSymbol
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
+module
+
+public import CoreLean.WilsonLoop.Core.BoxCurvatureSymbol
+public import CoreLean.WilsonLoop.Core.FibreSymbolUnique
+public import CoreLean.WilsonLoop.Core.HessianCurvaturePairing
+public import CoreLean.WilsonLoop.Core.TowerGradientSymbol
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
 
 /-!
 # The curvature at `U = 1` and the symbol of the Hessian `𝐇(1) = ½ ∂ᵀ∂`
@@ -52,6 +54,8 @@ lemma `ker_boxCurvatureSymbol_eq_range_boxGradientSymbol`): `ker h(p) = ran d(p)
 * Core `lem:hessian`(ii), `eq:hessian-form`, `def:differences`; Supplement `S-sec:symbols`
   ("Symbols", "Cosets").
 -/
+
+@[expose] public section
 
 open Filter Representation AddAction
 

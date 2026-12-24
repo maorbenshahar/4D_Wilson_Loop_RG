@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.LevelBlockOperators
-import CoreLean.WilsonLoop.Core.LevelUnitLattice
-import CoreLean.WilsonLoop.Core.SmallPlaquettesNhds
-import CoreLean.WilsonLoop.Core.StarGammaFactor
-import CoreLean.WilsonLoop.Core.StepFormTermsAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.LevelBlockOperators
+public import CoreLean.WilsonLoop.Core.LevelUnitLattice
+public import CoreLean.WilsonLoop.Core.SmallPlaquettesNhds
+public import CoreLean.WilsonLoop.Core.StarGammaFactor
+public import CoreLean.WilsonLoop.Core.StepFormTermsAnalytic
 
 /-!
 # Analyticity of the star form along configurations through the trivial field
@@ -36,6 +38,8 @@ vary analytically through the projection of the unit lattice.
   `def:unit-form`(ii), `eq:unit-form`, `thm:unit-lattice`(iii), `def:unit-walks`(iii).
 * Supplement `S-prop:current-terms`(c), `S-lem:top-taylor`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.LevelNormalisationFibreIntegrand
-import CoreLean.WilsonLoop.Core.LevelOperatorsDilation
-import CoreLean.WilsonLoop.Core.LevelUnitLattice
-import CoreLean.WilsonLoop.Core.TowerChart
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.FundamentalChartSubtype
+module
+
+public import CoreLean.WilsonLoop.Core.LevelNormalisationFibreIntegrand
+public import CoreLean.WilsonLoop.Core.LevelOperatorsDilation
+public import CoreLean.WilsonLoop.Core.LevelUnitLattice
+public import CoreLean.WilsonLoop.Core.TowerChart
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.FundamentalChartSubtype
 
 /-!
 # The cells of the top lattice as fundamental domains of the coordinates of a step
@@ -74,6 +76,8 @@ The actions on the bonds and on the star bonds are instances in the scope `Level
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets", "Symbols"),
   `S-prop:one-loop-window` (Step 2).
 -/
+
+@[expose] public section
 
 open AddAction Finset
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 public import CoreLean.WilsonLoop.GaugeGroup.LieProduct
 
-@[expose] public section
-
 /-!
 # The group law in exponential coordinates and the density of the Haar measure
 
@@ -47,6 +45,8 @@ through the identification `LieSpace.equivLieSub` of `LieSpace hG` with upstream
 
 * Core, `lem:haar-density`, the proof of `thm:fluctuation-coordinates`(iii).
 -/
+
+@[expose] public section
 
 open MeasureTheory Metric Set Filter Topology
 

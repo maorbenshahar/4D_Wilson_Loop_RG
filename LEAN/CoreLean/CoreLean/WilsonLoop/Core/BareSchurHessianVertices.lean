@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.FeynmanGaugeFamilyVertices
-import CoreLean.WilsonLoop.Core.VertexFamilyConst
+module
+
+public import CoreLean.WilsonLoop.Core.FeynmanGaugeFamilyVertices
+public import CoreLean.WilsonLoop.Core.VertexFamilyConst
 
 /-!
 # The vertices of the Schur Hessian family of the bare functional
@@ -60,6 +62,8 @@ of the named symbols are rewritten by their `simps` lemmas, never unfolded by `d
 * Supplement `S-prop:bare-polarisation` (Steps 1–2), `S-eq:one-determinant`,
   `S-eq:vertex-symbols`, `S-sec:symbols` ("Cosets", "Symbols").
 -/
+
+@[expose] public section
 
 open Filter Function Representation CoreLean.MomentumSymbols
 open scoped LinearMap.ModuleTopology

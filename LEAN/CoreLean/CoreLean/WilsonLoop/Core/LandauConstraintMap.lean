@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.LandauLift
-import CoreLean.WilsonLoop.Core.LandauSystemOne
+module
+
+public import CoreLean.WilsonLoop.Core.LandauLift
+public import CoreLean.WilsonLoop.Core.LandauSystemOne
 
 /-!
 # The constraint of the Landau system as a map of the fields of the fine lattice
@@ -46,6 +48,8 @@ order), and at the lift `Φ(B)` of a field `B` of the top lattice it is `L^{n+1}
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-lem:top-taylor` (i), `S-lem:level-lift`(ii).
 * Core `thm:background-field`(ii), `prop:relative-average-order`(i), `eq:constraint-field`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

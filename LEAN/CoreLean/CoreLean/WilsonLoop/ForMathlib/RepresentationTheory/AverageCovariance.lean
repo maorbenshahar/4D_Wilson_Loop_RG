@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AverageInverseSq
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockConj
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AverageInverseSq
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockConj
 
 /-!
 # The covariance of an average of intertwining maps, and its Bloch blocks
@@ -26,6 +28,8 @@ blocks are the operators of the blocks of `T` and `Q`.
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets"), `S-eq:two-brackets`.
 * Core (`BALABAN_CORE.tex`) `eq:unit-form`, `def:operators`(iii).
 -/
+
+@[expose] public section
 
 namespace Representation
 

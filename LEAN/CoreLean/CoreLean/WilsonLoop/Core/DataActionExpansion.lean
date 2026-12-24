@@ -1,10 +1,12 @@
-import CoreLean.P3B2
-import CoreLean.RetainedCriticalSliceDerivative
-import CoreLean.ZoneOrbit
-import CoreLean.WilsonLoop.Core.DataActionBracket
-import CoreLean.WilsonLoop.Core.DataActionGradient
-import CoreLean.WilsonLoop.Core.FirstFixedPoint
-import CoreLean.WilsonLoop.Core.RetainedSupportTrivial
+module
+
+public import CoreLean.P3B2
+public import CoreLean.RetainedCriticalSliceDerivative
+public import CoreLean.ZoneOrbit
+public import CoreLean.WilsonLoop.Core.DataActionBracket
+public import CoreLean.WilsonLoop.Core.DataActionGradient
+public import CoreLean.WilsonLoop.Core.FirstFixedPoint
+public import CoreLean.WilsonLoop.Core.RetainedSupportTrivial
 
 /-!
 # The expansion of the least action in the layer data
@@ -39,6 +41,8 @@ upstream's `PotentialOrders.Order`, a norm estimate in a neighbourhood of zero.
 Core, `lem:data-action`(iii), `eq:data-expansion`, `thm:landau-operators`(iv),
 `lem:functional`, `prop:potential`, `prop:fixed-points`, `lem:free-hessian`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

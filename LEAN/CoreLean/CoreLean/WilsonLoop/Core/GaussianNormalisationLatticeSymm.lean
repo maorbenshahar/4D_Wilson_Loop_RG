@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.UnitFormTermsTransport
 
-@[expose] public section
-
 /-!
 # `Z^{(n)}` and the symmetries of `T^{(n+1)}`
 
@@ -80,6 +78,8 @@ in `Core/UnitMapsLatticeSymm.lean`, and the average of the torus data at `ĥU`
   `lem:average-domain`(i), `def:grid-maps`(iii) and the remark after it, `lem:permuted-grid-maps`,
   `lem:norms`(iii), the proof of `prop:polarisation`(ii).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

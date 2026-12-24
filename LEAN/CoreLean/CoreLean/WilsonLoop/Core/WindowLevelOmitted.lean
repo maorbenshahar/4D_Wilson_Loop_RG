@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.CoarseLevelBlocks
-import CoreLean.WilsonLoop.Core.LevelBlochDilation
-import CoreLean.WilsonLoop.Core.LevelCurrentFibreSymbol
-import CoreLean.WilsonLoop.Core.PlaneWaveFibreSumAbove
-import CoreLean.WilsonLoop.Core.WindowLevelLift
+module
+
+public import CoreLean.WilsonLoop.Core.CoarseLevelBlocks
+public import CoreLean.WilsonLoop.Core.LevelBlochDilation
+public import CoreLean.WilsonLoop.Core.LevelCurrentFibreSymbol
+public import CoreLean.WilsonLoop.Core.PlaneWaveFibreSumAbove
+public import CoreLean.WilsonLoop.Core.WindowLevelLift
 
 /-!
 # The omitted points of the levels and the convergence at the aliases
@@ -69,6 +71,8 @@ This file proves, for each of the two parts:
 
 * Supplement `S-prop:one-loop-window` (Step 2), `S-lem:infinite-volume`.
 -/
+
+@[expose] public section
 
 open Filter Finset Matrix
 open scoped Topology

@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.LandauFamilyMap
-import CoreLean.WilsonLoop.Core.LandauGaugeComponents
-import CoreLean.WilsonLoop.Core.PrincipalConstraintDilation
-import CoreLean.WilsonLoop.Core.SecondOrderDilation
-import CoreLean.WilsonLoop.Lattice.ConfigCastMove
+module
+
+public import CoreLean.WilsonLoop.Core.LandauFamilyMap
+public import CoreLean.WilsonLoop.Core.LandauGaugeComponents
+public import CoreLean.WilsonLoop.Core.PrincipalConstraintDilation
+public import CoreLean.WilsonLoop.Core.SecondOrderDilation
+public import CoreLean.WilsonLoop.Lattice.ConfigCastMove
 
 /-!
 # The Landau critical fields under a dilation — `𝓗` is of degree `-1`
@@ -55,6 +57,8 @@ the dilated one near `0`: `𝓗'(𝔟_{Y ∘ λ⁻¹}) = λ⁻¹ 𝓗(𝔟_Y)` a
   `def:relative-average-order`, `def:operators`.
 * [WL], the proof of `lem:infinite-volume` (the change of units).
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

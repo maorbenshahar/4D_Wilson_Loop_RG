@@ -1,8 +1,11 @@
-import Mathlib.Algebra.Module.LinearMap.End
-import Mathlib.Algebra.Order.Group.Finset
-import Mathlib.LinearAlgebra.Pi
-import Mathlib.Order.Preorder.Finite
-import Mathlib.RingTheory.Nilpotent.Basic
+module
+
+public import Mathlib.Algebra.Module.LinearMap.End
+public import Mathlib.Algebra.Order.Group.Finset
+public import Mathlib.LinearAlgebra.Pi
+public import Mathlib.Order.Preorder.Finite
+public import Mathlib.RingTheory.Nilpotent.Basic
+public import Mathlib.Data.Fintype.Order
 
 /-!
 # Unitriangular maps of functions on a graded index set
@@ -25,6 +28,8 @@ identity plus a strictly lower triangular map, hence invertible, and `Q` is onto
   bounded grading is nilpotent.
 * `LinearMap.surjective_of_unitriangular`: a linear map with a unitriangular lift is onto.
 -/
+
+@[expose] public section
 
 namespace Module.End
 

@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.PairAction
 public import CoreLean.WilsonLoop.Core.PairSpaceGauge
 public import CoreLean.WilsonLoop.Core.SupportedConfigBridge
 
-@[expose] public section
-
 /-!
 # The quadruple of a pair — `lem:space-admissible`, `lem:pair-terms`(ii)
 
@@ -63,6 +61,8 @@ the forms (`lem:pair-terms`(ii), "the function of the pair").
 * Core `def:pair-space`, the remark after it, `def:local-divergence-form`,
   `lem:space-admissible`, `lem:pair-terms`, `lem:unit-second-entry`, `def:unit-walks`.
 -/
+
+@[expose] public section
 
 open Finset
 

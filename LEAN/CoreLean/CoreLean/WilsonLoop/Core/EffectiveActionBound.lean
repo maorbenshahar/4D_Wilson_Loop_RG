@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.EffectiveAction
-import CoreLean.WilsonLoop.Lattice.ActionBound
+module
+
+public import CoreLean.WilsonLoop.Core.EffectiveAction
+public import CoreLean.WilsonLoop.Lattice.ActionBound
 
 /-!
 # Bounds of the effective action of a term
@@ -46,6 +48,8 @@ classes), but only the existence of a bound at each domain is used.
 * Core, `eq:density`, `def:density`(ii)–(v), `def:regular-terms`, `def:derived-terms`,
   `def:other-terms`, the proof of `lem:step-term`.
 -/
+
+@[expose] public section
 
 open Finset
 

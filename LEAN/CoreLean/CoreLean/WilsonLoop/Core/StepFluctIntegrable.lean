@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
-import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
-import CoreLean.WilsonLoop.Core.StepCoordinateSetting
+module
+
+public import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
+public import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
+public import CoreLean.WilsonLoop.Core.StepCoordinateSetting
 
 /-!
 # The fluctuation integral of a step on a torus converges
@@ -75,6 +77,8 @@ to the existence of a chain of configurations for the old action (`IsOldActionCh
   `eq:fluctuation-weight`, `lem:jacobian-factor`(ii), (iv), `prop:unit-linearising`(iv),
   `lem:minimal-sums`(ii), `def:pair-space`(iv), `prop:space-stability`(ii), `lem:restriction`.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Topology Matrix.Norms.L2Operator

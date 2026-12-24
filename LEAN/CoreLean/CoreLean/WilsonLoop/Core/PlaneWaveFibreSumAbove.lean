@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochRestrict
-import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
+module
+
+public import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochRestrict
+public import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
 
 /-!
 # Symbols as sums over the fibres above the cosets of a coarser lattice
@@ -35,6 +37,8 @@ of another reading of the same lattice, transported along an equality of the siz
 
 * Supplement `S-sec:symbols` ("Symbols"), `S-prop:one-loop-window` (Step 2).
 -/
+
+@[expose] public section
 
 open Filter Finset
 open scoped Topology

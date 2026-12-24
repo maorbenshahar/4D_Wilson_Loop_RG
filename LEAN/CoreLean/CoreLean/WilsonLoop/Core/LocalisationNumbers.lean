@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.Core.StepLocalisationOrbit
 public import CoreLean.WilsonLoop.Core.StepLocalisationZero
 public import CoreLean.WilsonLoop.Core.SummationNumbers
 
-@[expose] public section
-
 /-!
 # The numbers of the localisation expansion and the existence of its field
 
@@ -77,6 +75,8 @@ setting of the localisation expansion.
   `lem:old-tests`, `prop:parameter-field`, `lem:step-field`, `prop:action-fluctuation`,
   `thm:background-field`, `thm:fluctuation-coordinates`.
 -/
+
+@[expose] public section
 
 open Finset
 

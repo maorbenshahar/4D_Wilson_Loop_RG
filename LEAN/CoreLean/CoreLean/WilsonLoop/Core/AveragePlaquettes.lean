@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.AverageDomain
 
-@[expose] public section
-
 /-!
 # The plaquettes of the averages of a regular field, and the domain of the averages read
 
@@ -80,6 +78,8 @@ of a cube this is the hypothesis `hO` of `CoreLean.WilsonLoop.cubeTest_eq_of_isM
   `CoreLean.WilsonLoop.DomainSeq.bondCells_subset_Ω_pred`).  For the minimal sequences of a
   cube, `R = 27` and the Core's `M_c ≥ L`.
 -/
+
+@[expose] public section
 
 open Matrix
 

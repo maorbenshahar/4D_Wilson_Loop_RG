@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.VertexSymbolsContDiffOff
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.LineDeriv.Basic
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+module
+
+public import CoreLean.WilsonLoop.Core.VertexSymbolsContDiffOff
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.LineDeriv.Basic
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # The Ward identity of the vertex symbols
@@ -65,6 +67,8 @@ symbols of `D` and `Dᵀ` to those of `(Dᵀ D)⁻¹` and of the products of Ste
 
 * Supplement `S-prop:bare-polarisation` (Step 3), `S-eq:vertex-symbols`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

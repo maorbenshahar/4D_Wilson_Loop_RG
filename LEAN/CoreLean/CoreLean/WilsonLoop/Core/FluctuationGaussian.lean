@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.Units.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties
 
-@[expose] public section
-
 /-!
 # Fluctuation fields, the covariance of a form, and its Gaussian measure
 
@@ -80,6 +78,8 @@ finite-dimensional real inner product space `F` (the Core's case is `F = 𝔤`,
 
 * Core, `def:group`(ii), `def:unit-form`(iii), `thm:unit-lattice`(ii) (the kernels).
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory
 open scoped InnerProductSpace RealInnerProductSpace

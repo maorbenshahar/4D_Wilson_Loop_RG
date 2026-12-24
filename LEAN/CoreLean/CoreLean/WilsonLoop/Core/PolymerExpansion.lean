@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Component
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
 
-@[expose] public section
-
 /-!
 # Polymers on a grid of cubes and the logarithm of a polymer sum
 
@@ -86,6 +84,8 @@ as in `Cubes.IsConn`; two polymers are compatible if they are not `≁`.  The tr
 * Core, `def:polymers`, `eq:polymer-sum`, `eq:polymer-logarithm`, `lem:cluster-bounds`,
   `thm:polymer-logarithm`, `def:localisation`(iii), `lem:cube-count`.
 -/
+
+@[expose] public section
 
 open Finset
 

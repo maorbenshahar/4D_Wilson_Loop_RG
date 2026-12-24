@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.StepWeights
-import CoreLean.WilsonLoop.Core.TorusBackground
-import CoreLean.WilsonLoop.Core.UnitFluctIntegral
+module
+
+public import CoreLean.WilsonLoop.Core.StepWeights
+public import CoreLean.WilsonLoop.Core.TorusBackground
+public import CoreLean.WilsonLoop.Core.UnitFluctIntegral
 
 /-!
 # The fluctuation integral of a step on a torus
@@ -77,6 +79,8 @@ logarithm.  The old action of the earlier steps is in `Core/StepFunctional.lean`
   `eq:fluctuation-weight`, `thm:small-field-step`, `thm:fluctuation-integral`,
   `eq:data-integral`.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Topology Matrix.Norms.L2Operator

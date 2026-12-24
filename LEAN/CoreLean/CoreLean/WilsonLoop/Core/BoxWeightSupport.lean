@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.BoxBackground
-import CoreLean.WilsonLoop.Core.DeviationTest
+module
+
+public import CoreLean.WilsonLoop.Core.BoxBackground
+public import CoreLean.WilsonLoop.Core.DeviationTest
 
 /-!
 # The support of the weight of a box
@@ -34,6 +36,8 @@ logarithms and the configuration of `eq:box-weight` are defined and none of its 
 
 * Core, `def:box-weight`(i), `eq:box-weight`, `def:box-background`(iii), `def:history`(iii)(c).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

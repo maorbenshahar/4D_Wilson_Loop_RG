@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BoxTests
-import CoreLean.WilsonLoop.Core.DensityStep
-import CoreLean.WilsonLoop.Core.StepComponents
+module
+
+public import CoreLean.WilsonLoop.Core.BoxTests
+public import CoreLean.WilsonLoop.Core.DensityStep
+public import CoreLean.WilsonLoop.Core.StepComponents
 
 /-!
 # The tests of `lem:box-tests` which the new terms of a step carry
@@ -56,6 +58,8 @@ domination of the integrand by them, is `CoreTerm.StepFactorHyp.isBigO_integrand
 * Core `lem:box-tests`, `def:step-weights`(i), `eq:soft-term`, `def:step-regions`(i),
   `def:treated-components`, `eq:old-component`, `eq:new-omega`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

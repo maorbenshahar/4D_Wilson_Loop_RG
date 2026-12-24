@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.ConeAveragesCongr
 public import CoreLean.WilsonLoop.Core.PairConcreteBridge
 
-@[expose] public section
-
 /-!
 # The operators of a pair depend on the averages only on the cones of the layers
 
@@ -67,6 +65,8 @@ cones on which `M` takes the first branch of `eq:average` the two agree
 * Core, `def:average`, `def:operators`, `def:relative-average-order`, `def:landau-operators`,
   `eq:fluctuation-propagator`, `eq:second-operators`, `eq:unit-form`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

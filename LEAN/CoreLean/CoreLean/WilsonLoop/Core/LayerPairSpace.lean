@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.PairSpace
 
-@[expose] public section
-
 /-!
 # The space of pairs of several scales
 
@@ -79,6 +77,8 @@ base (`lem:base-setting`, `lem:plaquette-fields`).  Upstream's `Transports.DivSi
 `def:regular-pairs`(v) (Hölder bounds over all the pairs of the torus); see the module docstring
 there.
 -/
+
+@[expose] public section
 
 open Finset Matrix Complex
 

@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compress
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
 
-@[expose] public section
-
 /-!
 # The Schur determinant formula along a surjection — Gaussian integrals in stages
 
@@ -59,6 +57,8 @@ minimiser `a (q x)` is `x - ι (schurShift x)`.
 * Supplement `S-prop:exact-decomposition` (`BALABAN_SUPPLEMENT.tex`), the determinants of the
   constrained Gaussian integrals in its proof.
 -/
+
+@[expose] public section
 
 open Function Module Submodule
 open scoped InnerProductSpace RealInnerProductSpace ComplexConjugate

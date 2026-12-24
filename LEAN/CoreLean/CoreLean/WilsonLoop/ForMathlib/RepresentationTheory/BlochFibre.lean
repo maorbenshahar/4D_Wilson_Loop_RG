@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.GroupTheory.GroupAction.Quotient
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TwistedIntertwining
 
-@[expose] public section
-
 /-!
 # The Bloch fibres of an operator which commutes with the translations
 
@@ -71,6 +69,8 @@ projections, and Schur complements are taken fibrewise".
 * `Representation.trace_isotypicProj_comp_eq_trace_blochFibre`: `tr(Q_χ T) = tr (Q_χ T)^(χ)`;
   `Representation.IsIntertwiningMap.trace_isotypicProj_comp`: `tr(Q_χ T) = tr T̂(χ)`.
 -/
+
+@[expose] public section
 
 open Module
 

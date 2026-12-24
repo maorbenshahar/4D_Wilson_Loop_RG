@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.BareSchurHessianSandwich
+module
+
+public import CoreLean.WilsonLoop.Core.BareSchurHessianSandwich
 
 /-!
 # The two channels of the vertex of second order of `S_D 𝒲`
@@ -46,6 +48,8 @@ in `bareFeynmanGaugeFactorSymbols_s₂_eq`.
 
 * Supplement `S-prop:bare-polarisation` (Step 2).
 -/
+
+@[expose] public section
 
 noncomputable section
 

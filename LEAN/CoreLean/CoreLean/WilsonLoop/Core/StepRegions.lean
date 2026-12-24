@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.CubeUnion
 public import CoreLean.WilsonLoop.Core.Label
 public import CoreLean.WilsonLoop.Core.StepSetting
 
-@[expose] public section
-
 /-!
 # The regions of a step
 
@@ -106,6 +104,8 @@ of the failing bonds, which is the field `fail` of a `StepChoice`; the set forme
   `lem:region-cascade`(ii)–(iv), (vi) about the dependence of `Λ_{n+1}` on the field are in
   `Core/StepCascade.lean`.
 -/
+
+@[expose] public section
 
 open Finset
 

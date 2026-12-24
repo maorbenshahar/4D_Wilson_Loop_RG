@@ -1,5 +1,7 @@
-import CoreLean.RealWalkFamiliesII
-import CoreLean.WilsonLoop.Core.BlockSeminorm
+module
+
+public import CoreLean.RealWalkFamiliesII
+public import CoreLean.WilsonLoop.Core.BlockSeminorm
 
 /-!
 # The real version of a family of walk terms
@@ -20,6 +22,8 @@ the block seminorms and the linear gauge action of the output kind.
 
 Core, `lem:real-walk-families`(ii), `def:fluctuation-activities`(iii).
 -/
+
+@[expose] public section
 
 noncomputable section
 

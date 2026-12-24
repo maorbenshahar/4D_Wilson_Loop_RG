@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.VertexSymbols
+module
+
+public import CoreLean.WilsonLoop.Core.VertexSymbols
 
 /-!
 # Symbols which vanish at zero external momentum
@@ -31,6 +33,8 @@ configurations enters the symbols of the factor `S_D 𝒲` of the Feynman gauge 
 
 * Supplement `S-prop:bare-polarisation` (Step 2), `S-eq:vertex-symbols`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

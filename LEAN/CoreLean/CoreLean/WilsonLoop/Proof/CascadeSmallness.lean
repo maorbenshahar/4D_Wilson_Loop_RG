@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.CascadeFactor
-import CoreLean.WilsonLoop.Proof.TubeSmallness
+module
+
+public import CoreLean.WilsonLoop.Core.CascadeFactor
+public import CoreLean.WilsonLoop.Proof.TubeSmallness
 
 /-!
 # The factors of the cascade along the tubes for small `γ` — Core `lem:cascade-factor`
@@ -42,6 +44,8 @@ read the depth, the cube sizes `R_n` and the factor of the cascade.
   `prop:history-regular`, `eq:join-room`, `eq:box-smallness`, `eq:relic-data-room`.
 * [WL] `def:depth`, `lem:depth`, `lem:tube-cubes`.
 -/
+
+@[expose] public section
 
 open Filter
 

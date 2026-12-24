@@ -1,9 +1,11 @@
-import CoreLean.RetainedDataExtension
-import CoreLean.WilsonLoop.Core.BlockAverageNearOne
-import CoreLean.WilsonLoop.Core.CentralBondAverage
-import CoreLean.WilsonLoop.Core.StepCascade
-import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
-import CoreLean.WilsonLoop.Lattice.BondEnds
+module
+
+public import CoreLean.RetainedDataExtension
+public import CoreLean.WilsonLoop.Core.BlockAverageNearOne
+public import CoreLean.WilsonLoop.Core.CentralBondAverage
+public import CoreLean.WilsonLoop.Core.StepCascade
+public import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
+public import CoreLean.WilsonLoop.Lattice.BondEnds
 
 /-!
 # The averages of close fields, and the central bond
@@ -51,6 +53,8 @@ other than the central bond `b_0`, then they are within `C δ` of each other on 
 * Core (`BALABAN_CORE.tex`), `def:average`, `prop:relative-average-order`(vi), `lem:central-bond`,
   `lem:old-tests` (`eq:old-tests-central`).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

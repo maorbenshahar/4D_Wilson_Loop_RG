@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.MinimiserLocality
 public import CoreLean.WilsonLoop.Core.TreatedBoxRegion
 public import CoreLean.WilsonLoop.Lattice.ResampleComm
 
-@[expose] public section
-
 /-!
 # The measures `ν^r_X`, `ν̄^r_X` of the box read the field in `X` only
 
@@ -73,6 +71,8 @@ only (`CubeTestParams.IsFreeLocal.boxBackground_congr`), and so do `w^r_X`, `ν^
 * Core, `sec:free-data`, `def:box-background`, `def:box-weight`(ii), `def:r-operation` and the
   remark after it; ledger #716 (the locality of `ν_X`), #120 (the axial gauge).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
 

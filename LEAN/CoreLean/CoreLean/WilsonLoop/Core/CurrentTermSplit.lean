@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.MinimalSymbolBound
 public import CoreLean.WilsonLoop.Core.OneLoopTotal
 public import CoreLean.WilsonLoop.Core.SecondOrderVanishingMatrix
 
-@[expose] public section
-
 /-!
 # The bounds of the symbol of a term of the current from a split
 
@@ -70,6 +68,8 @@ constant of the split.  The source's leg, the symbol `Δ̂_{k+1}` of the minimal
   `S-eq:current-polarisation-split`, `S-lem:second-order-vanishing`(b),
   `S-lem:one-loop-lipschitz`.
 -/
+
+@[expose] public section
 
 open Filter Matrix CoreLean.MomentumSymbols
 open scoped Topology

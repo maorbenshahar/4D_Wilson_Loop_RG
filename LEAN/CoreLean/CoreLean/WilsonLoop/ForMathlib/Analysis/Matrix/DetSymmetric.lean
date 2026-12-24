@@ -1,6 +1,8 @@
-import Mathlib.Analysis.Matrix.PosDef
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.StarDotProduct
+module
+
+public import Mathlib.Analysis.Matrix.PosDef
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.StarDotProduct
 
 /-!
 # The determinant of a complex symmetric matrix against a real positive definite one
@@ -16,6 +18,8 @@ If `A` is a complex symmetric matrix and `R` a real positive definite one with
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:activity-term` (the proof, step E: the
   bound of `|det Q|^{1/2} det(Q₁ - α')^{-1/2}`), through `Core/ComplexGaussianBound.lean`.
 -/
+
+@[expose] public section
 
 open Matrix Complex
 

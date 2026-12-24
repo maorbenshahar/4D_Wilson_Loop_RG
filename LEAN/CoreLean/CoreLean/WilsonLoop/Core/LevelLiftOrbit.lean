@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.LevelLiftDerivative
 public import CoreLean.WilsonLoop.Core.TorusComparison
 
-@[expose] public section
-
 /-!
 # The moved minimiser of the chain is a gauge transform of the minimiser of each level
 
@@ -43,6 +41,8 @@ minimal configuration is `U_{j+1}(e^{iB'})`.
   `prop:regular-averages`(ii), `def:sequence`.
 * Supplement `S-lem:level-lift`(i).
 -/
+
+@[expose] public section
 
 open Filter Set
 open scoped Topology Matrix.Norms.L2Operator

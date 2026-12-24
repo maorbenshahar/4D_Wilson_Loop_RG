@@ -3,8 +3,6 @@ module
 public import Mathlib.LinearAlgebra.Dimension.Localization
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
 
-@[expose] public section
-
 /-!
 # The complexification of a real vector space
 
@@ -47,6 +45,8 @@ finite-dimensional together.
   product, not at the transparency of instances, so that `rw`, `simp` and the unification of
   instances do not identify them.
 -/
+
+@[expose] public section
 
 open Module
 

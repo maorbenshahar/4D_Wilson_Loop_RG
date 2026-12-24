@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.InnerProductSpace.NormDet
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
 
-@[expose] public section
-
 /-!
 # Determinants of adjoints, and the Gram operators `T T^*` and `T^* T`
 
@@ -40,6 +38,8 @@ congruence `Φ^* A Φ` by an isomorphism multiplies the determinant by that of t
 
 A Mathlib candidate, for `Mathlib/Analysis/InnerProductSpace/NormDet.lean`.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace RealInnerProductSpace ComplexConjugate
 

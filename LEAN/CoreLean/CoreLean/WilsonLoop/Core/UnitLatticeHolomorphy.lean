@@ -5,8 +5,6 @@ public import CoreLean.UnitLatticeIIIPos
 public import CoreLean.WilsonLoop.Core.UnitLatticeConditions
 public import CoreLean.WilsonLoop.GaugeGroup.Connected
 
-@[expose] public section
-
 /-!
 # The holomorphy of the matrix of the unit lattice of a step, in upstream's terms
 
@@ -57,6 +55,8 @@ This file states upstream's theorem in the form of `exists_GamR_decay_of_isStepA
 
 * Core, `thm:unit-lattice`(iii), `def:regular-pairs`, `def:unit-form`, `def:step-setting`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

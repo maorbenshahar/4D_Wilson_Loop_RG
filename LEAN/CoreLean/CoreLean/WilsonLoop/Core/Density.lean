@@ -13,8 +13,6 @@ public import CoreLean.WilsonLoop.Core.Minimiser
 public import CoreLean.WilsonLoop.Core.LabelBoundaryField
 public import CoreLean.WilsonLoop.Core.TermState
 
-@[expose] public section
-
 /-!
 # Densities of the order `n` — terms with their data, the density predicate
 
@@ -161,6 +159,8 @@ statement about a measure.  The density `ϱ₀` of the order `0` is in
   (`CubeSystem.IsMarkedCube`).  No sorried theorem takes `IsDensity` as a
   hypothesis while these remain.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset
 

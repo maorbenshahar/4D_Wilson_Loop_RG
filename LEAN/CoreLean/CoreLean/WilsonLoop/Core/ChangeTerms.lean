@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiMap
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Determinant
 
-@[expose] public section
-
 /-!
 # The terms of the change of variables — `lem:change-terms`(i)–(iii) at a real boundary field
 
@@ -81,6 +79,8 @@ Jacobian of a step to the outer variable.
 * Core, `lem:change-terms` and its proof, `def:boundary-field`(iv), `prop:boundary-change`(ii),
   `lem:product`, `lem:component-weight`(ii), `eq:weight-change`, `eq:change-terms`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

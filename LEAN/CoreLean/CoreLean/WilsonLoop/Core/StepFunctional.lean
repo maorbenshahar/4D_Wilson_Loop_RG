@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.TorusFluctIntegral
-import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.TorusFluctIntegral
+public import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
 
 /-!
 # The step functional on a torus — the logarithm of the fluctuation integral of a step
@@ -97,6 +99,8 @@ old action, by recursion on the steps, and the step functionals on the tori of t
   `eq:fluctuation-weight`, `thm:small-field-step`, `thm:fluctuation-integral`,
   `eq:data-integral`.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Topology Matrix.Norms.L2Operator

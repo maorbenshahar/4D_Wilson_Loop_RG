@@ -1,10 +1,12 @@
-import CoreLean.WilsonLoop.Core.FibreSymbolCoercive
-import CoreLean.WilsonLoop.Core.LevelGammaOneSymbol
-import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
-import CoreLean.WilsonLoop.Core.LevelNormalisationVertices
-import CoreLean.WilsonLoop.Core.TorusSymbolUnique
-import CoreLean.WilsonLoop.Core.VertexFamilyIntegrand
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochCoercive
+module
+
+public import CoreLean.WilsonLoop.Core.FibreSymbolCoercive
+public import CoreLean.WilsonLoop.Core.LevelGammaOneSymbol
+public import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
+public import CoreLean.WilsonLoop.Core.LevelNormalisationVertices
+public import CoreLean.WilsonLoop.Core.TorusSymbolUnique
+public import CoreLean.WilsonLoop.Core.VertexFamilyIntegrand
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochCoercive
 
 /-!
 # The map of the central bonds and the form `Γ` of a step are vertex families
@@ -63,6 +65,8 @@ along the chain, by the trace formula
   `S-lem:coercive-step`, `S-prop:current-terms`, `S-eq:two-brackets`.
 * [WL] `eq:gaussian-normalisation`; Core `def:unit-form`, `thm:unit-lattice`.
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Real Topology

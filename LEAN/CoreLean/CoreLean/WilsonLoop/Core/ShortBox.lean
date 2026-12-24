@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.CubeLayers
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
 
-@[expose] public section
-
 /-!
 # Inner parts of the enlargements of a short box
 
@@ -53,6 +51,8 @@ by it.
 
 * Core, `def:localisation`(ii), the proof of `lem:box-tests`.
 -/
+
+@[expose] public section
 
 open Finset
 

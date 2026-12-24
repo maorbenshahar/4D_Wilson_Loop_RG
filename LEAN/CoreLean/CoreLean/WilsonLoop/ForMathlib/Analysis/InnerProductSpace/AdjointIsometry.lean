@@ -1,4 +1,6 @@
-import Mathlib.Analysis.InnerProductSpace.Adjoint
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-!
 # Gram operators and isometries
@@ -12,6 +14,8 @@ not see a linear isometry `e` composed on the target: `(e A)ᴴ (e A) = Aᴴ A`,
 * `LinearIsometry.adjoint_comp_self_comp`: `(e A)ᴴ (e A) = Aᴴ A` for a linear isometry `e`.
 * `LinearIsometryEquiv.adjoint_comp_self_comp`: the same for a linear isometric equivalence.
 -/
+
+@[expose] public section
 
 variable {𝕜 E F F' : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
   [FiniteDimensional 𝕜 E] [NormedAddCommGroup F] [InnerProductSpace 𝕜 F] [FiniteDimensional 𝕜 F]

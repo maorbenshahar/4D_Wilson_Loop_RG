@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.FluctCoordRadius
-import CoreLean.WilsonLoop.Core.FluctuationJacobianMeasurability
-import CoreLean.WilsonLoop.Core.TorusOldActionBound
+module
+
+public import CoreLean.WilsonLoop.Core.FluctCoordRadius
+public import CoreLean.WilsonLoop.Core.FluctuationJacobianMeasurability
+public import CoreLean.WilsonLoop.Core.TorusOldActionBound
 
 /-!
 # The objects of a step on the torus are Borel along Borel families
@@ -36,6 +38,8 @@ parameters `A` of the set `g ‖A(b)‖ ≤ t`.
 * Core `thm:small-field-step`(iii), `eq:step-torus-identity`, `eq:fluctuation-weight`,
   `thm:fluctuation-coordinates`(iii), `thm:minimiser`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 

@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.GaugeGroup.LieL2
+module
+
+public import CoreLean.WilsonLoop.GaugeGroup.LieL2
 
 /-!
 # The transposes of the compressions
@@ -20,6 +22,8 @@ the `𝔤`-valued functions (`LieSpace.compressL2`) are adjoint.  The maps need 
 
 * Core `def:group`(ii) (the scalar product of `𝔤`); Supplement `S-eq:linear-setting`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.InfiniteVolume
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SignedPerm
+module
+
+public import CoreLean.WilsonLoop.Core.InfiniteVolume
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SignedPerm
 
 /-!
 # Covariance of the infinite-volume integrals from the tori
@@ -40,6 +42,8 @@ asked along `torusSides {p}` only, the filter of the limit `tendsto_finiteVolume
   `S-lem:second-order-vanishing` and the remark after `S-lem:angular-coefficient` (the covariance
   of the symbols under the signed permutations `R`).
 -/
+
+@[expose] public section
 
 open Set Filter Topology Metric EuclideanSpace Function
 open scoped Real

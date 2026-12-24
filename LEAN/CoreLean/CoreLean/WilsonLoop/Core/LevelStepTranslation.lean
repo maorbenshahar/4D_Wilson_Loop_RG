@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.LevelBlochTranslations
-import CoreLean.WilsonLoop.Core.LevelCurrents
-import CoreLean.WilsonLoop.Core.TorusStepFormTranslation
-import CoreLean.WilsonLoop.Core.BlochNormalisationTranslation
-import CoreLean.WilsonLoop.Core.UnitBondGammaTranslation
+module
+
+public import CoreLean.WilsonLoop.Core.LevelBlochTranslations
+public import CoreLean.WilsonLoop.Core.LevelCurrents
+public import CoreLean.WilsonLoop.Core.TorusStepFormTranslation
+public import CoreLean.WilsonLoop.Core.BlochNormalisationTranslation
+public import CoreLean.WilsonLoop.Core.UnitBondGammaTranslation
 
 /-!
 # The operators of the steps of the chain commute with the translations of the top lattice
@@ -53,6 +55,8 @@ of the step on the Bloch blocks (`eventually_analyticAt_levelStepGamma_chainLand
 * Supplement `S-sec:symbols` ("Cosets"), `S-eq:g-one-inverse`, `S-eq:step-form`.
 * Core `def:landau-operators`, `def:grid-maps`(iii).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

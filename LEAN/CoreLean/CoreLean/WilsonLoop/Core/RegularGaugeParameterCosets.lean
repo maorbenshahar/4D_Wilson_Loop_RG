@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.RegularGaugeParameter
-import CoreLean.WilsonLoop.Core.StepOperatorsTransport
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.AverageMap
+module
+
+public import CoreLean.WilsonLoop.Core.RegularGaugeParameter
+public import CoreLean.WilsonLoop.Core.StepOperatorsTransport
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.AverageMap
 
 /-!
 # Off the invariant vectors, the regular gauge parameter gives the operators of the step
@@ -53,6 +55,8 @@ translations (`lbEquiv`, `bpEquiv`), which are not known to compose.
 
 * Supplement `S-sec:symbols` ("Cosets"), `S-prop:current-terms`(b), `S-eq:g-one-inverse`.
 -/
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 

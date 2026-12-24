@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.CentralBondClose
-import CoreLean.WilsonLoop.Core.CentralBondPlaquettes
-import CoreLean.WilsonLoop.Core.CubeSupportParent
-import CoreLean.WilsonLoop.Core.OldTestsTestedCube
+module
+
+public import CoreLean.WilsonLoop.Core.CentralBondClose
+public import CoreLean.WilsonLoop.Core.CentralBondPlaquettes
+public import CoreLean.WilsonLoop.Core.CubeSupportParent
+public import CoreLean.WilsonLoop.Core.OldTestsTestedCube
 
 /-!
 # `lem:old-tests`(i): the central bonds and the plaquettes of `V_n` near a tested cube
@@ -52,6 +54,8 @@ statement.  Let `□''` be a tested cube (`HistoryTests.TestedCube`), `V_{n+1} =
 * Core, `lem:old-tests` and its proof of (i), `eq:old-tests-central`, `eq:old-tests-data`;
   `lem:central-bond`, `def:step-setting`(ii), `def:cube-minimiser`(ii).
 -/
+
+@[expose] public section
 
 open Filter (atBot atTop eventually_ge_atTop)
 

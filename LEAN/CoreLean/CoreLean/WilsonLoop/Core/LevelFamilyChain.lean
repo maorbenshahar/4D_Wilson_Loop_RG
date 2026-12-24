@@ -1,18 +1,20 @@
-import CoreLean.ZoneFull
-import CoreLean.WilsonLoop.Core.ActivityTermConstants
-import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
-import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
-import CoreLean.WilsonLoop.Core.FluctuationIntegralTheorem
-import CoreLean.WilsonLoop.Core.JacobianDomainTerms
-import CoreLean.WilsonLoop.Core.JacobianLevelPassage
-import CoreLean.WilsonLoop.Core.LevelCubeSystem
-import CoreLean.WilsonLoop.Core.LevelFamilyIdentity
-import CoreLean.WilsonLoop.Core.LogNormalisation
-import CoreLean.WilsonLoop.Core.PairQuadAdmissible
-import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
-import CoreLean.WilsonLoop.Core.RegularTermsAdd
-import CoreLean.WilsonLoop.Core.StepMomentDilation
-import CoreLean.WilsonLoop.Core.WalkFamilySecondEntry
+module
+
+public import CoreLean.ZoneFull
+public import CoreLean.WilsonLoop.Core.ActivityTermConstants
+public import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
+public import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
+public import CoreLean.WilsonLoop.Core.FluctuationIntegralTheorem
+public import CoreLean.WilsonLoop.Core.JacobianDomainTerms
+public import CoreLean.WilsonLoop.Core.JacobianLevelPassage
+public import CoreLean.WilsonLoop.Core.LevelCubeSystem
+public import CoreLean.WilsonLoop.Core.LevelFamilyIdentity
+public import CoreLean.WilsonLoop.Core.LogNormalisation
+public import CoreLean.WilsonLoop.Core.PairQuadAdmissible
+public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
+public import CoreLean.WilsonLoop.Core.RegularTermsAdd
+public import CoreLean.WilsonLoop.Core.StepMomentDilation
+public import CoreLean.WilsonLoop.Core.WalkFamilySecondEntry
 
 /-!
 # The families of the levels along the chain — `lem:infinite-volume`(ii)
@@ -127,6 +129,8 @@ levels on the tori of the step `n + 1` are those of their own chains
   `prop:localised-action`, `thm:fluctuation-integral`, `prop:activity-locality`,
   `thm:small-field-step`, `def:reference-coefficient`, `eq:small-domain-agreement`.
 -/
+
+@[expose] public section
 
 open Set Filter
 open scoped Matrix.Norms.L2Operator Topology

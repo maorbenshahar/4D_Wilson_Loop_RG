@@ -4,8 +4,6 @@ public import Mathlib.Analysis.Normed.Lp.PiLp
 public import Mathlib.GroupTheory.Perm.Basic
 public import Mathlib.GroupTheory.SemidirectProduct
 
-@[expose] public section
-
 /-!
 # Signed permutations of the coordinates — hyperoctahedral group, reflections, `L^p` isometries
 
@@ -53,6 +51,8 @@ has no hyperoctahedral group (its `RegularWreathProduct` is a different group).
 * Balaban supplement, `lem:second-order-vanishing`: the covariance of the symbols under the
   signed permutations `R` of the momenta, with `ρ(R, 0)` the signed permutation matrix of `R`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

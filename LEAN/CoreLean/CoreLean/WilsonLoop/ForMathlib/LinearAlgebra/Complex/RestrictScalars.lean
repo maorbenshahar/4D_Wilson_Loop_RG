@@ -1,4 +1,6 @@
-import Mathlib.LinearAlgebra.Complex.Module
+module
+
+public import Mathlib.LinearAlgebra.Complex.Module
 
 /-!
 # The restriction to `ℝ` of a real multiple of a complex linear map
@@ -8,6 +10,8 @@ import Mathlib.LinearAlgebra.Complex.Module
 * `LinearMap.restrictScalars_ofReal_smul`:
   `((r : ℂ) • T).restrictScalars ℝ = r • T.restrictScalars ℝ`.
 -/
+
+@[expose] public section
 
 /-- **The restriction to `ℝ` of a real multiple** is the real multiple of the restriction. -/
 theorem LinearMap.restrictScalars_ofReal_smul {M M' : Type*} [AddCommGroup M] [Module ℂ M]

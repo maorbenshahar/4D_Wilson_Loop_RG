@@ -10,8 +10,6 @@ public import CoreLean.WilsonLoop.Core.SmallOldComponents
 public import CoreLean.WilsonLoop.Core.SupportedMinimalOrbit
 public import CoreLean.WilsonLoop.Lattice.FieldVariation
 
-@[expose] public section
-
 /-!
 # The minimiser with free data
 
@@ -97,6 +95,8 @@ orbit of the gauge transformations of the points of `T^{(n)}` in `Λ`, and they 
 * Core, `sec:free-data`, `prop:free-data`, `def:cube-minimiser`, `def:minimal-sequence`,
   `thm:minimiser`, `thm:support`, `def:axial-gauge`, `lem:data-action`, `lem:cube-gauge`.
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.LandauTrivialFieldTranslation
 public import CoreLean.WilsonLoop.Core.LayerRowsTranslation
 public import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
 
-@[expose] public section
-
 /-!
 # The configuration in the Landau gauge on the tori of the chain
 
@@ -57,6 +55,8 @@ normalisations.
   `S-lem:level-lift`(i).
 * Core `thm:background-field`, `eq:moved-minimiser`, `thm:minimiser`(ii), `def:unit-form`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

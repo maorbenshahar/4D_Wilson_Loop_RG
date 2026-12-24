@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.FreeDataRegion
 public import CoreLean.WilsonLoop.Core.FreeMinimiserContinuity
 public import CoreLean.WilsonLoop.Core.MinimiserSetting
 
-@[expose] public section
-
 /-!
 # The background and the measures of the box of a small and old component
 
@@ -46,6 +44,8 @@ smallness `s = c₉ M^{-10}`.
 * Core, `def:treated-components`, `def:reduced-regions`, `prop:free-data`, `def:box-background`
   and the remark after it, `def:box-weight`, `lem:r-normalisation`.
 -/
+
+@[expose] public section
 
 open Finset
 

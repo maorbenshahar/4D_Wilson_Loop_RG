@@ -1,5 +1,7 @@
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Projection
+module
+
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Projection
 
 /-!
 # Maps of functions commuting with the pointwise linear maps preserve the subspaces
@@ -17,6 +19,8 @@ averages, stencils) are seen to preserve the functions with values in a subspace
 * `Submodule.mapsTo_univ_pi_of_comp_comm`: a map commuting with the pointwise linear maps
   preserves the functions with values in a subspace.
 -/
+
+@[expose] public section
 
 namespace Submodule
 

@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.GaugeGroup.Logarithm
+module
+
+public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 
 /-!
 # The logarithm on the ball of radius `r_G`
@@ -21,6 +23,8 @@ import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 
 * Core (`BALABAN_CORE.tex`), `lem:logarithm`.
 -/
+
+@[expose] public section
 
 open Matrix Metric
 

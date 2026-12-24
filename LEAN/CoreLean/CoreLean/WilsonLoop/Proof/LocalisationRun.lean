@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.MovedPairAnalytic
-import CoreLean.WilsonLoop.Proof.HistoryDensity
-import CoreLean.WilsonLoop.Proof.TubeSmallness
+module
+
+public import CoreLean.WilsonLoop.Core.MovedPairAnalytic
+public import CoreLean.WilsonLoop.Proof.HistoryDensity
+public import CoreLean.WilsonLoop.Proof.TubeSmallness
 
 /-!
 # The two localisation radii on the support of the step
@@ -26,6 +28,8 @@ support of the tests is `|B'| ≤ b_k = 2c₀ r_y ϑ_k`. We use the estimate of
 * [WL] `def:tube-parameters`, `sec:localisation-expansion`, `lem:word-expansion`, `app:constants`.
 * Core `thm:step-identity`, `prop:action-fluctuation`, `eq:coordinates-constant`.
 -/
+
+@[expose] public section
 
 open Filter Finset PiTensorProduct
 open scoped Topology TensorProduct Matrix.Norms.L2Operator

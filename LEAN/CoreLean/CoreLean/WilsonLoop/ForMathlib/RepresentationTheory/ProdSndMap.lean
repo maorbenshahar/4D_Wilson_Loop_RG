@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
 
 /-!
 # Maps acting on each slice of the functions on a product
@@ -24,6 +26,8 @@ Bloch waves of `X` on each slice (`Representation.blochWave_prodSnd_apply`).
   composition.
 * `Representation.blochFibre_prodSndMap`: its Bloch fibres are the slice maps of those of `T`.
 -/
+
+@[expose] public section
 
 namespace LinearMap
 

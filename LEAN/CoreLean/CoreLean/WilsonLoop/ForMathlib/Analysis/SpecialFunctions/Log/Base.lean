@@ -1,4 +1,6 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Base
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-!
 # An exponent bounded by the logarithm of its power
@@ -12,6 +14,8 @@ A bound `b ^ m ≤ c * y ^ v` on a power of `b > 1` is a bound on the exponent `
 
 Mathlib candidate, for `Mathlib/Analysis/SpecialFunctions/Log/Base.lean`.
 -/
+
+@[expose] public section
 
 namespace Real
 

@@ -1,13 +1,15 @@
-import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
-import CoreLean.WilsonLoop.Core.LevelAverageComposite
-import CoreLean.WilsonLoop.Core.LevelLinearSetting
-import CoreLean.WilsonLoop.Core.TowerAverageSymbol
-import CoreLean.WilsonLoop.Core.TowerGaugeAverageSymbol
-import CoreLean.WilsonLoop.Core.TowerGradientSymbol
-import CoreLean.WilsonLoop.Core.TowerPropagatorSymbol
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSchur
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
+module
+
+public import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
+public import CoreLean.WilsonLoop.Core.LevelAverageComposite
+public import CoreLean.WilsonLoop.Core.LevelLinearSetting
+public import CoreLean.WilsonLoop.Core.TowerAverageSymbol
+public import CoreLean.WilsonLoop.Core.TowerGaugeAverageSymbol
+public import CoreLean.WilsonLoop.Core.TowerGradientSymbol
+public import CoreLean.WilsonLoop.Core.TowerPropagatorSymbol
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSchur
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
 
 /-!
 # The Landau system of the lift at `U = 1` and its symbols
@@ -82,6 +84,8 @@ The normal equations of the system, and the symbol of their Gram operator, are i
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-lem:top-taylor` (i), `S-sec:symbols` ("Symbols").
 * Core `def:operators`, `prop:fixed-points`, `prop:linearising`, `def:landau-gauge`.
 -/
+
+@[expose] public section
 
 open Filter Representation AddAction
 

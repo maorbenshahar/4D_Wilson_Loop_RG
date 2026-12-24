@@ -8,8 +8,6 @@ public import CoreLean.WilsonLoop.Core.PairBoxHull
 public import CoreLean.WilsonLoop.Core.PairQuad
 public import CoreLean.WilsonLoop.Core.StepWalksExistence
 
-@[expose] public section
-
 /-!
 # The admissibility of the quadruple of a pair — `lem:space-admissible`
 
@@ -73,6 +71,8 @@ it for our pairs and connects the two.
 * Core `lem:space-admissible`, `def:pair-space`, `def:local-divergence-form`,
   `def:localisation`, `lem:unit-second-entry`, `lem:vertex-walks`, `def:unit-walks`.
 -/
+
+@[expose] public section
 
 open Finset Complex
 

@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.MeanActivityTerm
 
-@[expose] public section
-
 /-!
 # The fluctuation integral with a mean — `prop:mean-integral`(i), (ii), (v)
 
@@ -72,6 +70,8 @@ the same at the higher rate `5/4 κ`.
   `eq:mean-integral-logarithm`, `lem:data-mean`, `eq:data-mean-integral`, `lem:activity-sum`,
   `eq:activity-sum-constant`, `thm:polymer-logarithm`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset
 

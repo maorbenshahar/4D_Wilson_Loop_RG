@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.FibreSymbolUnique
-import CoreLean.WilsonLoop.Core.OneLoopCosets
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationTranslation
+module
+
+public import CoreLean.WilsonLoop.Core.FibreSymbolUnique
+public import CoreLean.WilsonLoop.Core.OneLoopCosets
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationTranslation
 
 /-!
 # The symbol of a composite of steps
@@ -25,6 +27,8 @@ wherever the symbols of the steps are.
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:linear-setting`.
 -/
+
+@[expose] public section
 
 open Filter Representation AddAction
 open scoped LinearMap.ModuleTopology

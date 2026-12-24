@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.TowerRangeProjSymbol
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.RingInverseSmulConj
-import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.RealFormBounds
+module
+
+public import CoreLean.WilsonLoop.Core.TowerRangeProjSymbol
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.RingInverseSmulConj
+public import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.RealFormBounds
 
 /-!
 # The one-site gauge action and the coarse ghost
@@ -19,6 +21,8 @@ The inverse Laplacian thus carries a factor `a²`. In the projection onto gauge 
 both the spacing and the two powers of momentum cancel (Supplement `S-prop:top-level` (d),
 `S-eq:coarse-projection-term`).
 -/
+
+@[expose] public section
 
 open CoreLean.MomentumSymbols
 open scoped Real Matrix.Norms.L2Operator

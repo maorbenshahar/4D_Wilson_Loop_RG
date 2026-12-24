@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.OperationFactorsTerm
-import CoreLean.WilsonLoop.Core.RTerm
-import CoreLean.WilsonLoop.Core.StepBoxTests
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConstNe
-import CoreLean.WilsonLoop.Lattice.ActionBound
+module
+
+public import CoreLean.WilsonLoop.Core.OperationFactorsTerm
+public import CoreLean.WilsonLoop.Core.RTerm
+public import CoreLean.WilsonLoop.Core.StepBoxTests
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConstNe
+public import CoreLean.WilsonLoop.Lattice.ActionBound
 
 /-!
 # The bound of the density of a box, and the fields at which it holds
@@ -48,6 +50,8 @@ terms of the construction (`Core/AveragedData.lean`).
 * Core, `prop:box-denominator`, `lem:r-term`, `eq:box-density`, `def:box-background`(i),
   `lem:box-tests`, `eq:operation-factors`, `eq:old-component`.
 -/
+
+@[expose] public section
 
 open Finset
 

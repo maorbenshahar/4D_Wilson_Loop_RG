@@ -1,9 +1,11 @@
-import CoreLean.SequenceOperators
-import CoreLean.WilsonLoop.Core.CompressedInverseConj
-import CoreLean.WilsonLoop.Core.CompressedInverseRetract
-import CoreLean.WilsonLoop.Core.FieldComplexification
-import CoreLean.WilsonLoop.GaugeGroup.PreservesLie
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSchur
+module
+
+public import CoreLean.SequenceOperators
+public import CoreLean.WilsonLoop.Core.CompressedInverseConj
+public import CoreLean.WilsonLoop.Core.CompressedInverseRetract
+public import CoreLean.WilsonLoop.Core.FieldComplexification
+public import CoreLean.WilsonLoop.GaugeGroup.PreservesLie
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSchur
 
 /-!
 # The compressions to the `𝔤^c`-valued functions, and the compressed inverses
@@ -78,6 +80,8 @@ real operators and of their inverses, whose symbols are composites and inverses 
 
 * Core `def:operators`, `def:landau-operators`; Supplement `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open CoreLean.CompressedInverse CoreLean.SequenceOperators
 

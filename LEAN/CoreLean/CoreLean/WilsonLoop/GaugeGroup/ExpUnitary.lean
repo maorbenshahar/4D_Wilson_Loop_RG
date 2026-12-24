@@ -1,7 +1,10 @@
-import CoreLean.CentralBond
-import CoreLean.CloseTransports
-import CoreLean.MovedTransportsII
-import CoreLean.WilsonLoop.GaugeGroup
+module
+
+public import CoreLean.CentralBond
+public import CoreLean.CloseTransports
+public import CoreLean.MovedTransportsII
+public import CoreLean.WilsonLoop.GaugeGroup
+public import Mathlib.Analysis.CStarAlgebra.Exponential
 
 /-!
 # The exponentials `e^{iX}` of self-adjoint matrices
@@ -26,6 +29,8 @@ C⋆-algebra (`CoreLean.CentralBond.norm_exp_sub_exp_le`).
 
 * Core (`BALABAN_CORE.tex`), `lem:logarithm`, `lem:product`.
 -/
+
+@[expose] public section
 
 open Matrix NormedSpace
 
@@ -94,10 +99,10 @@ theorem isSelfAdjoint_psi {X Y : Mat} (hX : IsSelfAdjoint X) (hY : IsSelfAdjoint
     rw [hexp]
     exact Submonoid.mul_mem _ (isU_expU_I_smul hX) (isU_expU_I_smul hY)
   have hlog : LogM (exp (Complex.I • psi X Y)) = Complex.I • psi X Y :=
-    LogM_exp (by rw [norm_I_smul']; linarith [Real.log_two_gt_d9])
+    LogM_exp (by rw [CoreLean.norm_I_smul]; linarith [Real.log_two_gt_d9])
   have h := conjTranspose_neg_I_smul_LogM hW
-    (norm_exp_sub_one_lt_one (by rw [norm_I_smul']; linarith [Real.log_two_gt_d9]))
-    (by rwa [hlog, norm_I_smul'])
+    (norm_exp_sub_one_lt_one (by rw [CoreLean.norm_I_smul]; linarith [Real.log_two_gt_d9]))
+    (by rwa [hlog, CoreLean.norm_I_smul])
   rwa [hlog, smul_smul, Complex.I_mul_I, neg_one_smul, neg_neg] at h
 
 /-- **`e^{iZ}` against `e^{iX} e^{iY}`** for self-adjoint matrices with `‖X‖, ‖Y‖ ≤ 1/64`:

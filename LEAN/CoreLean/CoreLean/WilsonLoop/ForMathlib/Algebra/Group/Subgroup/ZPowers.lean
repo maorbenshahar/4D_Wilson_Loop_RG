@@ -1,4 +1,6 @@
-import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+module
+
+public import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 /-!
 # Multiplying by a power of the generator of a cyclic subgroup
@@ -12,6 +14,8 @@ the symbols of the one-loop integrands are read (`CoreLean.WilsonLoop.IsTorusRea
 A Mathlib candidate, next to `Subgroup.zpowers` in
 `Mathlib/Algebra/Group/Subgroup/ZPowers/Basic.lean`.
 -/
+
+@[expose] public section
 
 namespace Subgroup
 

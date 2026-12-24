@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.LevelLiftField
 public import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
 public import CoreLean.WilsonLoop.GaugeGroup.LogChartCovariance
 
-@[expose] public section
-
 /-!
 # The derivatives of the lifts of the fields to the levels
 
@@ -82,6 +80,8 @@ statement for the lifts `B'_{j+1}(B) = (1/i) log M^{j+1}(U_{n+1}(e^{iB}))` of
 * Core `thm:background-field`, `eq:moved-minimiser`, `lem:average`(iii), `lem:logarithm`,
   `prop:relative-average-order`(i), the remark after `def:polarisation`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

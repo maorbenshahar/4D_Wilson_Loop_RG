@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.UnitAverageTrivial
 public import CoreLean.HolomorphicEstimates
 public import CoreLean.UnitAverageQ
 
-@[expose] public section
-
 /-!
 # The linear part of `eq:unit-average` near the trivial field: `q_c = L⁻⁴ (I + E_c) Ad_{u(z_c)}`
 
@@ -60,6 +58,8 @@ trivial field (`unitQc_one`, `Core/UnitAverageTrivial.lean`) this gives
 * Core, `lem:holomorphic-estimates`(i), `lem:unit-average-bond`(i) and its proof, the remark
   before `lem:unit-average-bond`.
 -/
+
+@[expose] public section
 
 open Matrix Metric
 

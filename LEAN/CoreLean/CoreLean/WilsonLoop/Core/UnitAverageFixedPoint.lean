@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.ImplicitFunction
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
 
-@[expose] public section
-
 /-!
 # The fixed point `D̃` of `lem:unit-average-bond`(iii)
 
@@ -71,6 +69,8 @@ order, and its reality (part (iv)).  The estimates of `q_c` and `C̃` it rests o
 
 * Core, `lem:unit-average-bond`(iii), (iv), `prop:unit-linearising`.
 -/
+
+@[expose] public section
 
 open Matrix Metric
 

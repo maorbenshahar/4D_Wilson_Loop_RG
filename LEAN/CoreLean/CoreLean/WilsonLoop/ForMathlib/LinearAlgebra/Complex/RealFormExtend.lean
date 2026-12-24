@@ -4,8 +4,6 @@ public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm
 public import CoreLean.WilsonLoop.ForMathlib.RingTheory.TensorProduct.IsBaseChangeHom
 
-@[expose] public section
-
 /-!
 # The complex linear extension of a real linear map along a real form
 
@@ -45,6 +43,8 @@ self-adjoint elements of a complex star module the extension is `LinearMap.exten
 * `RealForm.extend_eq_conj_baseChange`: `S̃` is `ℂ ⊗ S` read through `tensorEquiv`.
 * `RealForm.trace_extend`: `Tr_ℂ S̃ = Tr_ℝ S`.
 -/
+
+@[expose] public section
 
 open Module TensorProduct
 

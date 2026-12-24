@@ -1,9 +1,11 @@
-import CoreLean.LatticeKappa
-import CoreLean.RelativeAverageCov
-import CoreLean.WilsonLoop.Core.MeanBaseChange
-import CoreLean.WilsonLoop.GaugeGroup.Adjoint
-import CoreLean.WilsonLoop.GaugeGroup.GroupMean
-import CoreLean.WilsonLoop.Lattice.ConfigTopology
+module
+
+public import CoreLean.LatticeKappa
+public import CoreLean.RelativeAverageCov
+public import CoreLean.WilsonLoop.Core.MeanBaseChange
+public import CoreLean.WilsonLoop.GaugeGroup.Adjoint
+public import CoreLean.WilsonLoop.GaugeGroup.GroupMean
+public import CoreLean.WilsonLoop.Lattice.ConfigTopology
 
 /-!
 # Invariant gauge transformations between invariant configurations — the mean over a group
@@ -47,6 +49,8 @@ A gauge transformation between two configurations near `1` moves little along ev
   and is covariant), `lem:problem-covariance`.
 * Supplement, `S-prop:current-total` ("The lift").
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Topology Matrix.Norms.L2Operator

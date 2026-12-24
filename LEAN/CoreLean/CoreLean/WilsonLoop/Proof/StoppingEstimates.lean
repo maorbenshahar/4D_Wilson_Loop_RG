@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Proof.Reduction
 public import Mathlib.Analysis.Complex.Exponential
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
 
-@[expose] public section
-
 /-!
 # The estimates at the stopping step, and the uniform bound and the nonvanishing
 
@@ -84,6 +82,8 @@ From these, [WL] proves the uniform bound `thm:uniform-bound`
   `lem:term-bound`, `thm:uniform-bound`; `sec:nonvanishing`: `prop:nonvanishing`,
   `lem:flat-holonomy`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

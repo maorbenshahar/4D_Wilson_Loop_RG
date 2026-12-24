@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.AxialAveragesCompare
-import CoreLean.WilsonLoop.Core.OldTestsNeighbourhood
-import CoreLean.WilsonLoop.Core.SpacingRatio
+module
+
+public import CoreLean.WilsonLoop.Core.AxialAveragesCompare
+public import CoreLean.WilsonLoop.Core.OldTestsNeighbourhood
+public import CoreLean.WilsonLoop.Core.SpacingRatio
 
 /-!
 # `lem:old-tests`(i): the averages of the two configurations on the lower layers
@@ -41,6 +43,8 @@ and `V^{(n)}_{□'}`, which deviate by at most `K₀ ϑ_n` at the bonds in `□'
 * Core, `lem:old-tests` and its proof of (i); `cor:axial-straight`, `def:axial-gauge`,
   `def:cube-minimiser`(ii).
 -/
+
+@[expose] public section
 
 open Filter (atBot atTop eventually_ge_atTop)
 

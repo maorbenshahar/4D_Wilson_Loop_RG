@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
-import Mathlib.Analysis.RCLike.Basic
+module
+
+public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+public import Mathlib.Analysis.RCLike.Basic
 
 /-!
 # Weakly smooth maps at a point
@@ -29,6 +31,8 @@ enters.  The global statements of `WeaklyContDiff` are derived from the pointwis
   form, in the coordinates of a basis, the step of all the statements on finite-dimensional
   spaces here and in `WeaklyContDiff`, `WeaklyHasZeroFDerivAt`.
 -/
+
+@[expose] public section
 
 open scoped ContDiff
 

@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.LandauConstraintMap
-import CoreLean.WilsonLoop.Core.RelativeAverageBondLocal
+module
+
+public import CoreLean.WilsonLoop.Core.LandauConstraintMap
+public import CoreLean.WilsonLoop.Core.RelativeAverageBondLocal
 
 /-!
 # The constraint map is a decimated bond-local map
@@ -26,6 +28,8 @@ is the form in which the bilinear symbol of `D²F₁(0)` is read off
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-lem:top-taylor` (i).
 * Core (`BALABAN_CORE.tex`) `prop:relative-average`(i), (viii), `thm:background-field`(ii).
 -/
+
+@[expose] public section
 
 open AddAction
 

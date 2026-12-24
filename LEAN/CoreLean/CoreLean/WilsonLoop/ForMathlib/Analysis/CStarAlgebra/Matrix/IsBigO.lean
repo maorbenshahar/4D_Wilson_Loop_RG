@@ -1,6 +1,8 @@
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.Normed.Operator.Asymptotics
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.Normed.Operator.Asymptotics
 
 /-!
 # Asymptotic bounds of families of matrices in the `L²` operator norm
@@ -15,6 +17,8 @@ finite-dimensional space, on which all the norms are equivalent.
   `(fun x ↦ f x i j) =O[l] g` for all `i`, `j`.
 * `Matrix.l2OpNorm_isBigO_of_forall_isBigO_apply`: the implication from the entries.
 -/
+
+@[expose] public section
 
 open Asymptotics
 open scoped Matrix.Norms.L2Operator

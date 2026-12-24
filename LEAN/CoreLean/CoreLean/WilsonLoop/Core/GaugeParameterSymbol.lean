@@ -1,10 +1,12 @@
-import CoreLean.WilsonLoop.Core.GaugeParameterOne
-import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
-import CoreLean.WilsonLoop.Core.MinimalSymbolBound
-import CoreLean.WilsonLoop.Core.MomentumPeriodicShift
-import CoreLean.WilsonLoop.Core.SymbolForm
-import CoreLean.WilsonLoop.Core.TorusCharacters
-import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
+module
+
+public import CoreLean.WilsonLoop.Core.GaugeParameterOne
+public import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
+public import CoreLean.WilsonLoop.Core.MinimalSymbolBound
+public import CoreLean.WilsonLoop.Core.MomentumPeriodicShift
+public import CoreLean.WilsonLoop.Core.SymbolForm
+public import CoreLean.WilsonLoop.Core.TorusCharacters
+public import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
 
 /-!
 # The singular gauge parameter on fine plane waves
@@ -30,6 +32,8 @@ each fine Fourier mode. In particular we never invert a Gram operator on the con
 Core `def:differences`, `def:symbols`, Supplement `S-sec:symbols` (Bloch norms),
 `S-eq:hessian-difference`, `S-prop:current-terms` (d).
 -/
+
+@[expose] public section
 
 open scoped Real
 

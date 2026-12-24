@@ -1,19 +1,21 @@
-import CoreLean.WilsonLoop.Core.BareFibreIntegrand
-import CoreLean.WilsonLoop.Core.BondLocalMap
-import CoreLean.WilsonLoop.Core.ConfigLog
-import CoreLean.WilsonLoop.Core.HessianCurvaturePairing
-import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
-import CoreLean.WilsonLoop.Core.LandauMap
-import CoreLean.WilsonLoop.Core.LandauGaugeOne
-import CoreLean.WilsonLoop.Core.LandauLift
-import CoreLean.WilsonLoop.Core.LandauSymbolsKernel
-import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
-import CoreLean.WilsonLoop.Core.LevelCosetCovariance
-import CoreLean.WilsonLoop.Core.LevelLogCoordinates
-import CoreLean.WilsonLoop.Core.TaylorFibreSymbol
-import CoreLean.WilsonLoop.Core.TaylorSymbolEquation
-import CoreLean.WilsonLoop.Core.TowerChart
-import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.BareFibreIntegrand
+public import CoreLean.WilsonLoop.Core.BondLocalMap
+public import CoreLean.WilsonLoop.Core.ConfigLog
+public import CoreLean.WilsonLoop.Core.HessianCurvaturePairing
+public import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
+public import CoreLean.WilsonLoop.Core.LandauMap
+public import CoreLean.WilsonLoop.Core.LandauGaugeOne
+public import CoreLean.WilsonLoop.Core.LandauLift
+public import CoreLean.WilsonLoop.Core.LandauSymbolsKernel
+public import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
+public import CoreLean.WilsonLoop.Core.LevelCosetCovariance
+public import CoreLean.WilsonLoop.Core.LevelLogCoordinates
+public import CoreLean.WilsonLoop.Core.TaylorFibreSymbol
+public import CoreLean.WilsonLoop.Core.TaylorSymbolEquation
+public import CoreLean.WilsonLoop.Core.TowerChart
+public import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
 
 /-!
 # The logarithmic coordinates of the configuration in the Landau gauge
@@ -79,6 +81,8 @@ waves of the top lattice have symbols (`hasVertexSymbolsAlong_chainConfigFamily`
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols`, `S-lem:top-taylor`; Core `lem:logarithm`.
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Topology Matrix.Norms.L2Operator LinearMap.ModuleTopology

@@ -3,8 +3,6 @@ module
 public import CoreLean.SequenceOperators
 public import CoreLean.WilsonLoop.Core.AverageTranslation
 
-@[expose] public section
-
 /-!
 # The differences and the Hessian commute with the translations, at every configuration
 
@@ -40,6 +38,8 @@ All in the namespace `CoreLean.WilsonLoop`.
 
 * Core `def:differences`, `def:hessian`, `eq:hessian-form`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

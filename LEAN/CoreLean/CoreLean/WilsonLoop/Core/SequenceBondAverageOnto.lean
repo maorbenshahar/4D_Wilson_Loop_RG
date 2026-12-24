@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.FaceSpread
-import CoreLean.WilsonLoop.Core.SequenceBondAverageOne
-import CoreLean.WilsonLoop.Core.SequenceLayerSlopes
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiUnitriangular
+module
+
+public import CoreLean.WilsonLoop.Core.FaceSpread
+public import CoreLean.WilsonLoop.Core.SequenceBondAverageOne
+public import CoreLean.WilsonLoop.Core.SequenceLayerSlopes
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiUnitriangular
 
 /-!
 # The average `Q(1)` of a sequence is onto
@@ -60,6 +62,8 @@ domains, with any number of layers.  `Q(1)` commutes with the real projection on
   plaquettes); the ontoness is used for the invertibility of `QG(1)Q^*` in
   `thm:landau-operators`(iv) and Supplement `S-prop:current-terms`(c).
 -/
+
+@[expose] public section
 
 noncomputable section
 

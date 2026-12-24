@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.FibreSymbolUnique
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreSubtype
+module
+
+public import CoreLean.WilsonLoop.Core.FibreSymbolUnique
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreSubtype
 
 /-!
 # Fibre symbols of the compressions to invariant subsets
@@ -32,6 +34,8 @@ symbols in the transported charts are those of the operators read back along the
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open Filter Representation AddAction Function
 

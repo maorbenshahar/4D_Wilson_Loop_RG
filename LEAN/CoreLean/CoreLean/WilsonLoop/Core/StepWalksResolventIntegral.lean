@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.StepWalksUpstream
-import CoreLean.WilsonLoop.Core.WalkFamilyIntegral
-import CoreLean.WilsonLoop.Core.BlockSeminormKinds
+module
+
+public import CoreLean.WilsonLoop.Core.StepWalksUpstream
+public import CoreLean.WilsonLoop.Core.WalkFamilyIntegral
+public import CoreLean.WilsonLoop.Core.BlockSeminormKinds
 
 /-!
 # Integrals of the families of the resolvents of a step
@@ -43,6 +45,8 @@ case `c = 0`.
 
 * Core, `lem:unit-second-entry`(iii), `lem:square-root-walks`, `lem:logarithm-walks`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 open MeasureTheory Set

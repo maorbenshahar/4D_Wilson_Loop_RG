@@ -1,4 +1,6 @@
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
+
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Summing the steps along a line
@@ -15,6 +17,8 @@ A rank with values in `ℕ`, which decreases as long as the function does not va
 the line leaves the support. The sum has a fixed length, so `g` has to be nonnegative also
 beyond the support.
 -/
+
+@[expose] public section
 
 namespace Finset
 

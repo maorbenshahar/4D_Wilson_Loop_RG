@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.AngularCoefficient
-import CoreLean.WilsonLoop.Core.LatticeBubble
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.BoundedLinearMaps
+module
+
+public import CoreLean.WilsonLoop.Core.AngularCoefficient
+public import CoreLean.WilsonLoop.Core.LatticeBubble
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.BoundedLinearMaps
 
 /-!
 # The numerator of the bubble of a vertex
@@ -38,6 +40,8 @@ is odd, and zero at `0`.  Their `N₂` is the product of the linear parts of the
 
 * Supplement `S-eq:bubble`, `S-lem:infrared`.
 -/
+
+@[expose] public section
 
 open Filter Asymptotics Matrix
 open scoped Topology Matrix.Norms.L2Operator

@@ -1,5 +1,7 @@
-import Mathlib.Data.Matrix.Mul
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SignedPerm
+module
+
+public import Mathlib.Data.Matrix.Mul
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SignedPerm
 
 /-!
 # Signed permutations acting on families in a module
@@ -24,6 +26,8 @@ lattice `ℤ^ι` on the labels `ι → ZMod K` of the momenta of a torus, on the
 * `SignedPerm.dotProduct_piLinearEquiv`: `(R x) ⬝ᵥ (R y) = x ⬝ᵥ y` over a commutative ring.
 * `SignedPerm.ofLp_linearIsometryEquiv`: the action on `PiLp` is this action on the families.
 -/
+
+@[expose] public section
 
 namespace SignedPerm
 

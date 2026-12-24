@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
 public import CoreLean.WilsonLoop.GaugeGroup.Trace
 public import CoreLean.WilsonLoop.Proof.Expectation
 
-@[expose] public section
-
 /-!
 # The Wilson loop observables are bounded and continuous
 
@@ -22,6 +20,8 @@ expectation at every cutoff and every coupling.
   by one and continuous.
 * `CoreLean.WilsonLoop.Ensemble.norm_expect_observable_le_one`: `|𝔼[W_𝒞]| ≤ 1`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

@@ -1,4 +1,6 @@
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # The `L²` operator norm of a submatrix
@@ -18,6 +20,8 @@ rows of the identity at `f` and `g`, which are partial isometries, `P Pᴴ = 1`.
 Mathlib candidates, for `Mathlib/Analysis/CStarAlgebra/Matrix.lean`; Mathlib has the case of a
 permutation (`Matrix.permMatrix_l2_opNorm_le`) only.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

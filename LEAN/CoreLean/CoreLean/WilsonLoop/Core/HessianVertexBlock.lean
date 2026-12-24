@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.HessianPlaquetteVertex
-import CoreLean.WilsonLoop.ForMathlib.Tactic.PhaseRing
-import Mathlib.Algebra.Order.BigOperators.Group.LocallyFinite
-import Mathlib.Order.Interval.Finset.Fin
+module
+
+public import CoreLean.WilsonLoop.Core.HessianPlaquetteVertex
+public import CoreLean.WilsonLoop.ForMathlib.Tactic.PhaseRing
+public import Mathlib.Algebra.Order.BigOperators.Group.LocallyFinite
+public import Mathlib.Order.Interval.Finset.Fin
 
 /-!
 # The vertex of first order of the level Hessian, plane by plane
@@ -51,6 +53,8 @@ algebra system from a transcription of the stencil, before the closed form was p
 * Supplement `S-eq:vertex-symbols`, `S-lem:naive-continuum`.
 * Core `def:hessian`.
 -/
+
+@[expose] public section
 
 open Matrix
 

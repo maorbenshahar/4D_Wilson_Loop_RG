@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.OldTestsNewMinimiser
+module
+
+public import CoreLean.WilsonLoop.Core.OldTestsNewMinimiser
 
 /-!
 # `lem:old-tests`(ii): the averages of the new minimal configuration near a cube
@@ -38,6 +40,8 @@ transports of their averages of the order `n` are `1` for `U'`, and `1` or those
 * Core, `lem:old-tests`(ii) and its proof; `cor:axial-straight`, `lem:axial-smallness`,
   `thm:minimiser`.
 -/
+
+@[expose] public section
 
 open Filter (atBot atTop eventually_ge_atTop)
 

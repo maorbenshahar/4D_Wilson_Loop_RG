@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.TorusSymbolComap
-import CoreLean.WilsonLoop.Core.VertexChainRule
+module
+
+public import CoreLean.WilsonLoop.Core.TorusSymbolComap
+public import CoreLean.WilsonLoop.Core.VertexChainRule
 
 /-!
 # Symbols of the vertices along a reindexing of the tori, and the germs at `0`
@@ -28,6 +30,8 @@ eventually along `l` (`HasBlochVertexSymbolsAlong.congr_of_eventuallyEq`).
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`.
 -/
+
+@[expose] public section
 
 open Filter AddAction
 open scoped Topology

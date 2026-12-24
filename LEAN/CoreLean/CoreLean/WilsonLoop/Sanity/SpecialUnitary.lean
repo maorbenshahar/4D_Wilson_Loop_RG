@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.GaugeGroup.SpecialUnitary
 public import CoreLean.WilsonLoop.MainTheorem
 
-@[expose] public section
-
 /-!
 # Sanity check: the main theorem applies to `SU(N)`
 
@@ -23,6 +21,8 @@ bare coupling is that of the one-loop coefficient `c = 11 N² / (24 π²)`
 * `CoreLean.WilsonLoop.exists_boundAndLimit_specialUnitary`: the same for some RG construction.
 * `CoreLean.WilsonLoop.existentialBoundAndLimit_specialUnitary`: its construction-free form.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

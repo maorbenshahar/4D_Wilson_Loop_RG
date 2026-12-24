@@ -9,8 +9,6 @@ public import CoreLean.WilsonLoop.Core.LevelOperators
 public import CoreLean.WilsonLoop.Core.SequenceMeanTransports
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiLpBlockSum
 
-@[expose] public section
-
 /-!
 # The coarse gauge averages of the levels
 
@@ -64,6 +62,8 @@ holomorphic and covariant (`GoodAt`, `LoopsGood`) and the average is upstream's 
   (i)), `S-cor:one-step`.
 * Core `prop:relative-average`(iv), `eq:block-average`, `def:relative-average-order`.
 -/
+
+@[expose] public section
 
 open LinearMap
 open CoreLean.MultiscaleAverages CoreLean.SequenceOperators CoreLean.RelativeAverage

@@ -1,4 +1,6 @@
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+module
+
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
 # Comparing two weighted integrals
@@ -7,6 +9,8 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 `L¹` from that of changing the observable on the intersection of the supports.
 This is the step for the conditional words in [WL] `sec:cauchy-proof`.
 -/
+
+@[expose] public section
 
 namespace MeasureTheory
 

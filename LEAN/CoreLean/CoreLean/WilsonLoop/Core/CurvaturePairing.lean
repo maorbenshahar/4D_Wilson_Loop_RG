@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.IsMinOn
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiScalarPart
 public import Mathlib.Analysis.InnerProductSpace.Trace
 
-@[expose] public section
-
 /-!
 # The pairing `⟨∂A, ∂A'⟩` of the fields on the bonds of the torus
 
@@ -41,6 +39,8 @@ components of the values in an orthonormal basis of `E` one at a time
 
 * Core `prop:momentum-space`(iv), Supplement `S-lem:alias-summability`.
 -/
+
+@[expose] public section
 
 open Finset LinearMap
 open scoped InnerProductSpace

@@ -1,12 +1,14 @@
-import CoreLean.RelativeAverageAnalytic
-import CoreLean.WilsonLoop.Core.MeanDomain
-import CoreLean.WilsonLoop.Core.MeanTransport
-import CoreLean.WilsonLoop.Core.StepWeights
-import CoreLean.WilsonLoop.GaugeGroup.LieSpace
-import CoreLean.WilsonLoop.Lattice.ComplexTransport
-import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
-import CoreLean.WilsonLoop.Lattice.ConfigFamily
-import CoreLean.WilsonLoop.Lattice.ConfigHol
+module
+
+public import CoreLean.RelativeAverageAnalytic
+public import CoreLean.WilsonLoop.Core.MeanDomain
+public import CoreLean.WilsonLoop.Core.MeanTransport
+public import CoreLean.WilsonLoop.Core.StepWeights
+public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+public import CoreLean.WilsonLoop.Lattice.ComplexTransport
+public import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
+public import CoreLean.WilsonLoop.Lattice.ConfigFamily
+public import CoreLean.WilsonLoop.Lattice.ConfigHol
 
 /-!
 # The gauge-fixing function is analytic on the domain of the mean
@@ -46,6 +48,8 @@ A gauge field near `1` lies in the domain of the mean: its plaquettes are small
 
 * Core, `eq:gauge-fixing-function`, `def:group-mean`, `lem:group-mean`, `def:transports`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

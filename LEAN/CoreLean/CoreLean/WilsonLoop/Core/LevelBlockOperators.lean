@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.UnitAverageNearOne
 public import CoreLean.WilsonLoop.Core.UnitCentralMapAnalytic
 public import CoreLean.WilsonLoop.Core.UnitProjOne
 
-@[expose] public section
-
 /-!
 # The operators of the levels as families in the field of the top level
 
@@ -67,6 +65,8 @@ The dimensions of the blocks of the cosets `ℤp` are counted in `Core.LevelBloc
 * [WL] `lem:zero-coupling-family`, `eq:gaussian-normalisation`.
 * Core `def:unit-form`, `thm:unit-lattice`, `lem:unit-average-bond`.
 -/
+
+@[expose] public section
 
 open Filter Finset Module Representation
 open scoped Topology RealInnerProductSpace

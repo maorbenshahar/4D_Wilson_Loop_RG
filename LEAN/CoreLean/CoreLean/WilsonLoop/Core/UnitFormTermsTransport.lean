@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
-import CoreLean.WilsonLoop.Core.UnitDataDilation
+module
+
+public import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
+public import CoreLean.WilsonLoop.Core.UnitDataDilation
 
 /-!
 # The terms of the form of the torus data under the transports of the pairs
@@ -36,6 +38,8 @@ every configuration (`unitGaugeForm_pullback`, `unitGaugeForm_pullback_translati
 * Core `def:unit-form`, `eq:unit-form`, `lem:permuted-grid-maps`, `lem:average`(iv),
   `def:grid-maps`(iii).
 -/
+
+@[expose] public section
 
 open Finset
 

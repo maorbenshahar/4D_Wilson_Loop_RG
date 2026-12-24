@@ -1,4 +1,6 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Inverse square roots and the logarithm of an inverse square
@@ -15,6 +17,8 @@ between the couplings.
 * `Real.log_zpow_le_log_zpow_of_nonpos`: `log y ^ n ≤ log x ^ n` for `0 < x ≤ y` and `n ≤ 0`.
 * `Real.inv_sqrt_le_mul_inv_sqrt`: `(√y)⁻¹ ≤ c (√z)⁻¹` if `z ≤ c² y`.
 -/
+
+@[expose] public section
 
 namespace Real
 

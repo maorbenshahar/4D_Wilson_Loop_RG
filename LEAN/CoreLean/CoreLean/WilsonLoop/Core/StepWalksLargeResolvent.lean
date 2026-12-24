@@ -1,10 +1,12 @@
-import CoreLean.WilsonLoop.Core.StepWalksResolventIntegral
-import CoreLean.WilsonLoop.Core.WalkTermFamilyProduct
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Ring.CornerInverse
-import CoreLean.BlockInverseInst
-import CoreLean.LocalUnitsProof
-import CoreLean.ParametrixIII
-import CoreLean.UnitInverseIV10
+module
+
+public import CoreLean.WilsonLoop.Core.StepWalksResolventIntegral
+public import CoreLean.WilsonLoop.Core.WalkTermFamilyProduct
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Ring.CornerInverse
+public import CoreLean.BlockInverseInst
+public import CoreLean.LocalUnitsProof
+public import CoreLean.ParametrixIII
+public import CoreLean.UnitInverseIV10
 
 /-!
 # The family of the identity, and the resolvents of a step for large `x`
@@ -38,6 +40,8 @@ with the family of the identity `(h̄²_□)` on the functions on `S`:
 * Core, `def:walk-expansion`, `lem:block-walks`, `lem:walk-expansion-product`,
   `lem:unit-form-walks`, `lem:unit-second-entry`, `lem:square-root-walks`, `lem:logarithm-walks`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 open Set

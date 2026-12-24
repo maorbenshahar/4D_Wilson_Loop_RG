@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Sanity.Square
 public import CoreLean.WilsonLoop.Proof.Corners
 
-@[expose] public section
-
 /-!
 # The segments of a loop whose corners lie in a coarse lattice
 
@@ -23,6 +21,8 @@ loop to `ℤ⁴` (`CoreLean.WilsonLoop.Loop.liftSite`).
 * `CoreLean.WilsonLoop.Loop.shortestSegment_pos`: `s(C) ≥ 1`.
 * `CoreLean.WilsonLoop.Loop.le_shortestSegment`: `s(C) ≥ a`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

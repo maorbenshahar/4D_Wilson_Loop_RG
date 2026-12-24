@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.StepCoordinatePointDefs
 public import CoreLean.WilsonLoop.Core.StepIdentity
 public import CoreLean.WilsonLoop.Core.StepSeqLayers
 
-@[expose] public section
-
 /-!
 # The step identity and the change of variables at the boundary
 
@@ -99,6 +97,8 @@ variables `Ψ_{n+1}`.  This file makes that composition.
 * Core, `thm:step-identity`, `prop:boundary-change`, `lem:step-term` and its proof,
   `thm:fluctuation-coordinates`(i), `def:step-operation`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

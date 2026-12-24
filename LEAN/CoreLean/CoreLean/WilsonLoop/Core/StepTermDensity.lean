@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.StepTermIntegrand
 public import CoreLean.WilsonLoop.Core.LabelCutoff
 public import CoreLean.WilsonLoop.Core.TermConstruction
 
-@[expose] public section
-
 /-!
 # The new term `T^{(n+1)}` of a region of the step — `lem:step-term`
 
@@ -83,6 +81,8 @@ step, its formation, and the data and background of the new sequence.
 * Core, `lem:step-term` and its proof, `def:step-operation`, `eq:step-operation`,
   `prop:boundary-change`, `def:history`(ii), `def:density`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
 # The defect of the chord: `x² - ‖e^{ix} - 1‖²`
@@ -33,6 +35,8 @@ and its central second difference, and bounds the chord below on `|x| ≤ 4π/3`
   `cos(ℓ ± ξ) = cos ℓ cos ξ ∓ sin ℓ sin ξ`, `|x - sin x| ≤ 2|x|³`, and `|2 - 2cos y - y²| ≤ 5y⁴`
   one obtains ... `r_s(ℓ + ξ) ∈ DC(4)`", and "`s(p) ≥ (36/25π²)|p|²` when all `|p_μ| ≤ 5π/4`".
 -/
+
+@[expose] public section
 
 open Complex
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.AdEquivariant
 public import CoreLean.WilsonLoop.Core.PolarisationFourier
 
-@[expose] public section
-
 /-!
 # The polarisation of a composite
 
@@ -39,6 +37,8 @@ proves the two steps for functions between normed spaces.
 
 * Supplement `S-lem:level-lift`(iv).
 -/
+
+@[expose] public section
 
 namespace CoreLean.WilsonLoop
 

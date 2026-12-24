@@ -1,10 +1,12 @@
-import CoreLean.WilsonLoop.Core.FibreSymbolBlockFormInverse
-import CoreLean.WilsonLoop.Core.LevelCosetCovariance
-import CoreLean.WilsonLoop.Core.TorusSymbolInverse
-import CoreLean.WilsonLoop.Core.TowerAverageSymbol
-import CoreLean.WilsonLoop.Core.TowerFeynmanSymbol
-import CoreLean.WilsonLoop.Core.TowerRangeProjSymbol
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSchur
+module
+
+public import CoreLean.WilsonLoop.Core.FibreSymbolBlockFormInverse
+public import CoreLean.WilsonLoop.Core.LevelCosetCovariance
+public import CoreLean.WilsonLoop.Core.TorusSymbolInverse
+public import CoreLean.WilsonLoop.Core.TowerAverageSymbol
+public import CoreLean.WilsonLoop.Core.TowerFeynmanSymbol
+public import CoreLean.WilsonLoop.Core.TowerRangeProjSymbol
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSchur
 
 /-!
 # The symbol of the transverse form of the split at `U = 1`
@@ -74,6 +76,8 @@ character `ψ_q`.
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-prop:top-level` (a), (c), `S-sec:symbols` ("Cosets",
   "Symbols").
 -/
+
+@[expose] public section
 
 open Filter Function Representation
 open scoped LinearMap.ModuleTopology

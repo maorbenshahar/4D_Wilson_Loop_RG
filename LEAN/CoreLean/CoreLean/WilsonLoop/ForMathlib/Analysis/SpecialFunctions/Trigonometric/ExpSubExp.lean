@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Complex.Trigonometric
-import Mathlib.Tactic.LinearCombination
+module
+
+public import Mathlib.Analysis.Complex.Trigonometric
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # The difference of two exponentials as a sine
@@ -16,6 +18,8 @@ one-loop bubbles become sines in their midpoint phases.
 
 * `Complex.exp_mul_I_sub_exp_mul_I`: `e^{ix} - e^{iy} = 2i e^{i(x + y)/2} sin((x - y)/2)`.
 -/
+
+@[expose] public section
 
 namespace Complex
 

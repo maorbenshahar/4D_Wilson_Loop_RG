@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeContDiff
-import CoreLean.WilsonLoop.Core.HessianDefectBracket
-import CoreLean.WilsonLoop.Core.VertexSymbolsSecondOrder
+module
+
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeContDiff
+public import CoreLean.WilsonLoop.Core.HessianDefectBracket
+public import CoreLean.WilsonLoop.Core.VertexSymbolsSecondOrder
 
 /-!
 # The symbols of `𝐇 D` as a bracket with the current
@@ -55,6 +57,8 @@ That these are the symbols of `𝐇 D` is
 * Supplement `S-prop:bare-polarisation` (Step 2), `S-eq:hessian-defect`, `S-eq:vertex-symbols`.
 * Core `def:current`, `lem:current-expansion`(i).
 -/
+
+@[expose] public section
 
 open Filter CoreLean.MomentumSymbols
 open scoped Topology

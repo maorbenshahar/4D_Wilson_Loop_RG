@@ -1,5 +1,7 @@
-import CoreLean.UnitLatticeStatements
-import CoreLean.WilsonLoop.Core.IsBlockClosed
+module
+
+public import CoreLean.UnitLatticeStatements
+public import CoreLean.WilsonLoop.Core.IsBlockClosed
 
 /-!
 # The sites whose blocks lie in a set
@@ -29,6 +31,8 @@ The two radii in the triangle inequality add up to the radius of the coarser blo
 
 * Core, `def:lattices`, `def:bonds`, `lem:unit-local-field`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

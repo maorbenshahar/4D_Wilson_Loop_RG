@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.UnitAverageFixedPoint
 public import CoreLean.UnitLinearising
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
 
-@[expose] public section
-
 /-!
 # A setting of the coordinates and the linearising transformation on the unit lattice
 
@@ -88,6 +86,8 @@ existence, uniqueness and locality of `D̃` and the properties of the linearisin
   `prop:unit-linearising`.
 * Upstream's abstract arithmetic: `CoreLean.UnitLinearising.surjective_bounds`.
 -/
+
+@[expose] public section
 
 open Matrix
 

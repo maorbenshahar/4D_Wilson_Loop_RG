@@ -1,5 +1,7 @@
-import Mathlib.Algebra.Group.EvenFunction
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
+module
+
+public import Mathlib.Algebra.Group.EvenFunction
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
 
 /-!
 # The second derivative of an odd function at `0`
@@ -17,6 +19,8 @@ that of `-(f ∘ ℓ)` is `-D²f(0)[ℓ u, ℓ v]`.  No symmetry of the second d
 * `fderiv_fderiv_apply_eq_zero_of_odd_comp`: `D²f(0)[ℓ u, ℓ v] = 0` for `f` odd along `ℓ`.
 * `Function.Odd.fderiv_fderiv_zero_eq_zero`: `D²f(0) = 0` for `f` odd.
 -/
+
+@[expose] public section
 
 open ContinuousLinearMap
 

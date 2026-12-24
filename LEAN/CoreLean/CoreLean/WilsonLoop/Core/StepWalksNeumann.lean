@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.StepWalksLargeResolvent
-import CoreLean.WilsonLoop.Core.SummationNumbers
+module
+
+public import CoreLean.WilsonLoop.Core.StepWalksLargeResolvent
+public import CoreLean.WilsonLoop.Core.SummationNumbers
 
 /-!
 # The Neumann series of the resolvents of a step for large `x` — `lem:logarithm-walks`
@@ -45,6 +47,8 @@ constants `(C_U, 0, δ_U)` and the family `(Γ'_κ)` of `Γ^J = Γ_S(𝐔, 𝐉)
 * Core, `lem:walk-expansion-product`, `lem:unit-form-walks`(i), `lem:unit-second-entry`(ii),
   `lem:square-root-walks`, `lem:logarithm-walks`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 open Set

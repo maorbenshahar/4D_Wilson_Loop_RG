@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.CoordinateSetting
 public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiCongr
 
-@[expose] public section
-
 /-!
 # Functions on sets of bonds with values in `𝔤`
 
@@ -51,6 +49,8 @@ relates them to the forms of the lattice (`Form1`), on which the averages, `Q̃`
 * Core, `def:coordinate-setting`, `def:unit-average`(iii), `thm:fluctuation-coordinates`,
   `eq:jacobian`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

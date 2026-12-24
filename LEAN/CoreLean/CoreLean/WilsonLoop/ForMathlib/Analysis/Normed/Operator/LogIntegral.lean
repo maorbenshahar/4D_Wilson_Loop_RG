@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InverseOn
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.NonIntegrable
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InverseOn
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.NonIntegrable
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
 # The logarithm as an integral of resolvents
@@ -51,6 +53,8 @@ eigenvalues: `A` has an eigenbasis `vᵢ` of `W ∩ Fix R` orthonormal for `re B
 `IsOrthonormalEigenbasisOn.apply_apply_eq_of_apply_eq_smul`), and its exponential is `γ^{-1}A`
 there, both agreeing on the eigenbasis (`IsOrthonormalEigenbasisOn.eqOn_of_forall_apply_eq`).
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Filter Topology
 open Function (fixedPoints)

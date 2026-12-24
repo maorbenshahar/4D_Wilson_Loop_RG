@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Averaging
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityMap
-import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.SmulAverage
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Averaging
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityMap
+public import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.SmulAverage
 
 /-!
 # Averaging the image of an invariant measure in a slice of a group action
@@ -26,6 +28,8 @@ transformations of a set of points, and is invariant under this subgroup only
 (`RootedForest.smulAverage_piDiracOn_haarOn`, Balaban Core `lem:box-slice`).  Mathlib candidate,
 with `Measure.smulAverage`.
 -/
+
+@[expose] public section
 
 open scoped ENNReal
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.StepInnerIntegral
 public import CoreLean.WilsonLoop.Core.UnitLattice
 
-@[expose] public section
-
 /-!
 # The integral over the inner fluctuation of a step — `lem:step-term`, "The Gaussian weight"
 
@@ -71,6 +69,8 @@ which it needs at a step whose background lies in `𝔘(α)` on the torus.
   `def:inner-integral`, `eq:inner-integral`, `def:step-operation`, `eq:step-operation`,
   `thm:unit-lattice`(i), `def:step-setting`, `prop:history-regular`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

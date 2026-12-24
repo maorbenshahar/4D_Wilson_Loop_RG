@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
+module
+
+public import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
 
 /-!
 # Families of operators along a map into the configurations
@@ -33,6 +35,8 @@ an operator to the one-loop integrand of its coset sum.
 
 * Supplement `S-sec:symbols` ("Cosets", "Symbols"), `S-eq:two-brackets`.
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Topology

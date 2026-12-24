@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.BlockAverageContinuousAt
 public import CoreLean.WilsonLoop.Core.FormPullbackEquiv
 public import CoreLean.WilsonLoop.Core.UnitAverage
 
-@[expose] public section
-
 /-!
 # The left side of `eq:unit-average` and the symmetries of the lattice
 
@@ -44,6 +42,8 @@ the configuration `W = e^{iB} V` satisfies `Config.AvgLoopsRevIn`
 * Core `def:unit-average`(i), `lem:average`(i), (iv), `def:grid-maps`(iii),
   `lem:permuted-grid-maps`.
 -/
+
+@[expose] public section
 
 open Filter
 

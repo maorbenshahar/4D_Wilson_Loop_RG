@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.SequenceBlockSurjective
+module
+
+public import CoreLean.WilsonLoop.Core.SequenceBlockSurjective
 
 /-!
 # The block operator `Q'G'²Q'^*` of a sequence at the trivial configuration
@@ -25,6 +27,8 @@ forces `μ = 0` for `μ` with values in `𝔤^c`
 
 * Core `def:operators`(ii)–(iii), `eq:cells`.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 

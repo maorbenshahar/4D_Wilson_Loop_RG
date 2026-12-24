@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPosDef
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPosDef
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # The covariance of an average and its inverse, on complexifications
@@ -38,6 +40,8 @@ of the momentum: "inverses, projections, and Schur complements are taken fibrewi
 * Core (`BALABAN_CORE.tex`) `eq:unit-form`; Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols`
   ("Symbols"), `S-eq:two-brackets`.
 -/
+
+@[expose] public section
 
 open Function
 

@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.Core.UnitAverageBondBridge
 public import CoreLean.WilsonLoop.Core.UnitAverageCovariance
 public import CoreLean.WilsonLoop.Core.UnitForm
 
-@[expose] public section
-
 /-!
 # Our form of the unit lattice and upstream's, term by term
 
@@ -102,6 +100,8 @@ background of a step) both hold, and the statements are repeated in that form.
 * Core, `def:landau-operators`(iv), `def:unit-average`, `def:coordinate-setting`,
   `def:unit-form`, `eq:unit-form`, `eq:unit-gauge-fixing`.
 -/
+
+@[expose] public section
 
 open Matrix
 

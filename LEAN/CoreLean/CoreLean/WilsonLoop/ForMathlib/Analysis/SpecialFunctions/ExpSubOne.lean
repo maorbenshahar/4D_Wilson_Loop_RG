@@ -1,4 +1,6 @@
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+module
+
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-!
 # The exponential minus one
@@ -16,6 +18,8 @@ import Mathlib.Analysis.Convex.SpecificFunctions.Basic
   a Mayer factor of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `lem:activity-term`, the
   proof, step D).
 -/
+
+@[expose] public section
 
 namespace Real
 

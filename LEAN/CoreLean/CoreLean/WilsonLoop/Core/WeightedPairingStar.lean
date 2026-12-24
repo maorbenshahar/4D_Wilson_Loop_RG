@@ -1,5 +1,7 @@
-import CoreLean.ConcretePairing
-import Mathlib.LinearAlgebra.Matrix.PosDef
+module
+
+public import CoreLean.ConcretePairing
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
 # The weighted trace pairings are positive on `(f̄, f)`
@@ -36,6 +38,8 @@ the trivial configuration uses.
 
 * Core `eq:pairing`, `def:operators`(iii).
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder

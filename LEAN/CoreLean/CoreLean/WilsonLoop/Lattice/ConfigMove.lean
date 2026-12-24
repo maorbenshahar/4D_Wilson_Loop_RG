@@ -1,8 +1,10 @@
-import CoreLean.AverageHolo
-import CoreLean.ChartLog
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.UnitsNearOne
-import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
-import CoreLean.WilsonLoop.Lattice.ConfigFamily
+module
+
+public import CoreLean.AverageHolo
+public import CoreLean.ChartLog
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.UnitsNearOne
+public import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
+public import CoreLean.WilsonLoop.Lattice.ConfigFamily
 
 /-!
 # The moves `e^{iB}U` of configurations and the logarithmic chart
@@ -33,6 +35,8 @@ analyticity of the moves along analytic families and the chart.
 
 * Core `lem:logarithm`(i), `lem:average-domain`(ii).
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

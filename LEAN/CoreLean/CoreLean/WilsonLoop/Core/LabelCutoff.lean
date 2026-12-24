@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.EffectiveAction
+module
+
+public import CoreLean.WilsonLoop.Core.EffectiveAction
 
 /-!
 # The cut-off function of a label — Core `def:density`(i)
@@ -34,6 +36,8 @@ which replaces one cut-off function (`TermAction.updateCutoff`).
   `Λ_j`, so that the coupling function on a set is formed from the label on that set (as the proof
   of [WL] `lem:infinite-volume` uses).  Nothing in the Core asks for more regularity of `φ_j`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

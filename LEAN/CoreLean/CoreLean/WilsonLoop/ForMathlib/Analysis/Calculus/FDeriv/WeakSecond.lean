@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.VanishingOrder
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.WeakZero
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.VanishingOrder
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.WeakZero
 
 /-!
 # The second derivative of a map at a point, weakly
@@ -45,6 +47,8 @@ derivative `0` (`Asymptotics.IsBigO.fderiv_fderiv_eq_zero`).
 * `ContDiffAt.weaklyHasSecondFDerivAt`, `WeaklyHasSecondFDerivAt.fderiv_fderiv_apply_eq`: into a
   finite-dimensional normed space, `T` is the second derivative.
 -/
+
+@[expose] public section
 
 open Filter Asymptotics
 open scoped Topology

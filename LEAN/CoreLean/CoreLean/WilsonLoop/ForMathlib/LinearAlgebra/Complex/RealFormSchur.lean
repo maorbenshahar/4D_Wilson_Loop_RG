@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormRangeProj
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormRangeProj
 
 /-!
 # Positive definite operators and Schur complements on complexifications
@@ -69,6 +71,8 @@ this file from the `LinearMap` versions through `LinearEquiv.conj e.toWithInner`
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-prop:top-level` (a), (c), `S-sec:symbols`.
 -/
+
+@[expose] public section
 
 open Function
 

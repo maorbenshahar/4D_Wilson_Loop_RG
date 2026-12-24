@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BlockFormInverseCompression
-import CoreLean.WilsonLoop.Core.FullSeqOperatorsOne
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
+module
+
+public import CoreLean.WilsonLoop.Core.BlockFormInverseCompression
+public import CoreLean.WilsonLoop.Core.FullSeqOperatorsOne
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
 
 /-!
 # The block form of a full sequence at `U = 1` in terms of the operators of the levels
@@ -31,6 +33,8 @@ weights `𝖺 a_c^{-2}` of the constraint are the constant `𝖺 a_p^{-2}`, so t
 * Core `def:landau-operators`(ii), (iv), `def:unit-form`, `eq:unit-form`; Supplement
   `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 noncomputable section
 

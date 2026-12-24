@@ -5,8 +5,6 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Order.Partition.Finpartition
 public import CoreLean.WilsonLoop.ForMathlib.Logic.Relation
 
-@[expose] public section
-
 /-!
 # The connected components of a finite set of vertices
 
@@ -52,6 +50,8 @@ would add a translation to every one of them.
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `def:localisation`(iii) (the connected
   components of a union of cubes), `def:polymers`, `lem:fluctuation-identity`.
 -/
+
+@[expose] public section
 
 open Finset
 

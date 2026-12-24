@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Asymptotics.Defs
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Mathlib.Analysis.Asymptotics.Defs
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Asymptotics of real powers: the product rule
@@ -14,6 +16,8 @@ powers of one function be added along any filter.
 
 Mathlib candidate, for `Mathlib/Analysis/SpecialFunctions/Pow/Asymptotics.lean`.
 -/
+
+@[expose] public section
 
 open Asymptotics Filter
 

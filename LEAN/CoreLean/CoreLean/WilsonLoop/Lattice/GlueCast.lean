@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Lattice.GFieldCast
-import CoreLean.WilsonLoop.Lattice.Glue
+module
+
+public import CoreLean.WilsonLoop.Lattice.GFieldCast
+public import CoreLean.WilsonLoop.Lattice.Glue
 
 /-!
 # Gluing gauge fields along an equality of lattice sizes
@@ -7,6 +9,8 @@ import CoreLean.WilsonLoop.Lattice.Glue
 * `GField.cast_glue_mem_extensions` gives agreement with the original field off the selected bonds.
 * `GField.cast_glue_of_mem` evaluates the transported field on a selected bond.
 -/
+
+@[expose] public section
 
 namespace CoreLean.WilsonLoop.GField
 

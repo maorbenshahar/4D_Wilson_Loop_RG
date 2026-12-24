@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.RegularFields
 public import CoreLean.WilsonLoop.Core.SeqDomBridge
 public import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
 
-@[expose] public section
-
 /-!
 # Fields on a support as upstream's supported configurations
 
@@ -81,6 +79,8 @@ This file identifies the two.
 
 * Core, `def:support`(i), (iii), `def:regular-fields`(i), `lem:action`(ii).
 -/
+
+@[expose] public section
 
 open Set
 

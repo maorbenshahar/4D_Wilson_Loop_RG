@@ -1,9 +1,11 @@
-import CoreLean.WilsonLoop.Core.CovariantFamily
-import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
-import CoreLean.WilsonLoop.Core.VertexFamily
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Adjoint
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.LinHom
+module
+
+public import CoreLean.WilsonLoop.Core.CovariantFamily
+public import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
+public import CoreLean.WilsonLoop.Core.VertexFamily
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Adjoint
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.LinHom
 
 /-!
 # The adjoint rule of the vertex families
@@ -57,6 +59,8 @@ internal momentum (`IsTorusSymbolAlong.shift`) and the transposes of covariant f
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`,
   `S-prop:top-level` (d).
 -/
+
+@[expose] public section
 
 open Filter Function Representation AddAction
 open scoped ComplexConjugate InnerProductSpace

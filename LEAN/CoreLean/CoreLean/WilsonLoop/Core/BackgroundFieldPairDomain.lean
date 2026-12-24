@@ -1,7 +1,9 @@
-import CoreLean.RetainedBackgroundHolomorphicIdentity
-import CoreLean.RetainedStepFamily
-import CoreLean.UnitLatticeStatements
-import CoreLean.WilsonLoop.Core.BackgroundField
+module
+
+public import CoreLean.RetainedBackgroundHolomorphicIdentity
+public import CoreLean.RetainedStepFamily
+public import CoreLean.UnitLatticeStatements
+public import CoreLean.WilsonLoop.Core.BackgroundField
 
 /-!
 # The background field in the domain of `thm:unit-lattice`(iii)
@@ -38,6 +40,8 @@ step are holomorphic and bounded.  This file compares the norm of `eq:background
   `def:regular-pairs`, `lem:real-points`(ii).
 * Supplement `S-lem:top-taylor`(ii).
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

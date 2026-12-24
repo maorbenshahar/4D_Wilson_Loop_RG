@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLpCongr
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLpCongr
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
 
 /-!
 # Weighted permutations which commute with the translations on `ℓ²`
@@ -17,6 +19,8 @@ instances used for the restrictions of `log Z` to the Bloch cosets.
 
 * `Representation.isIntertwiningMap_translationL2_piLpCongr`.
 -/
+
+@[expose] public section
 
 namespace Representation
 

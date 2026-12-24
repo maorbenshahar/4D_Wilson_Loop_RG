@@ -9,8 +9,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ComplexM
 public import CoreLean.WilsonLoop.Lattice.ConfigFamily
 public import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
 
-@[expose] public section
-
 /-!
 # The form of the unit lattice of a step is analytic in the pair: `thm:unit-lattice`(iii)
 
@@ -72,6 +70,8 @@ analytic in `p`.  It is read from upstream's holomorphy of the entries of its ma
 * Core, `thm:unit-lattice`(iii), `def:unit-form`, `def:unit-walks`(iii), `def:regular-fields`,
   `lem:logarithm`.
 -/
+
+@[expose] public section
 
 open Filter Finset
 open scoped Topology Matrix.Norms.L2Operator RealInnerProductSpace

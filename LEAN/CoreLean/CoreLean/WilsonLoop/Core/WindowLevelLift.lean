@@ -1,18 +1,20 @@
-import CoreLean.WilsonLoop.Core.AliasForm
-import CoreLean.WilsonLoop.Core.BarePolarisation
-import CoreLean.WilsonLoop.Core.CoarseCosetFunctional
-import CoreLean.WilsonLoop.Core.CoarsePlaneWave
-import CoreLean.WilsonLoop.Core.CurrentWindowLimit
-import CoreLean.WilsonLoop.Core.LevelBlochCurrentAnalytic
-import CoreLean.WilsonLoop.Core.LevelBlochDilation
-import CoreLean.WilsonLoop.Core.LevelCurrentCovariance
-import CoreLean.WilsonLoop.Core.LevelLandauConfigAd
-import CoreLean.WilsonLoop.Core.LevelLandauConfigDilation
-import CoreLean.WilsonLoop.Core.LevelLandauConfigMeans
-import CoreLean.WilsonLoop.Core.LevelLandauGaugeCovariance
-import CoreLean.WilsonLoop.Core.OmittedFibres
-import CoreLean.WilsonLoop.Core.PlaneWaveLift
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochRestrict
+module
+
+public import CoreLean.WilsonLoop.Core.AliasForm
+public import CoreLean.WilsonLoop.Core.BarePolarisation
+public import CoreLean.WilsonLoop.Core.CoarseCosetFunctional
+public import CoreLean.WilsonLoop.Core.CoarsePlaneWave
+public import CoreLean.WilsonLoop.Core.CurrentWindowLimit
+public import CoreLean.WilsonLoop.Core.LevelBlochCurrentAnalytic
+public import CoreLean.WilsonLoop.Core.LevelBlochDilation
+public import CoreLean.WilsonLoop.Core.LevelCurrentCovariance
+public import CoreLean.WilsonLoop.Core.LevelLandauConfigAd
+public import CoreLean.WilsonLoop.Core.LevelLandauConfigDilation
+public import CoreLean.WilsonLoop.Core.LevelLandauConfigMeans
+public import CoreLean.WilsonLoop.Core.LevelLandauGaugeCovariance
+public import CoreLean.WilsonLoop.Core.OmittedFibres
+public import CoreLean.WilsonLoop.Core.PlaneWaveLift
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochRestrict
 
 /-!
 # The terms of the current and the bare part of the window identity, read on their levels
@@ -76,6 +78,8 @@ The argument is split, for each of the two parts, into the steps of the source:
 
 * Supplement `S-prop:one-loop-window` (Step 2), `S-lem:level-lift`(iv), `S-lem:infinite-volume`.
 -/
+
+@[expose] public section
 
 open Filter Finset Matrix
 open scoped Topology

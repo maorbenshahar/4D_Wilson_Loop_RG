@@ -1,9 +1,11 @@
-import CoreLean.WilsonLoop.Core.LevelMinimiserData
-import CoreLean.WilsonLoop.Core.RegularFieldsMove
-import CoreLean.WilsonLoop.Core.TorusMovedData
-import CoreLean.WilsonLoop.Core.TorusMovedField
-import CoreLean.WilsonLoop.Core.TorusRegularLevel
-import CoreLean.WilsonLoop.GaugeGroup.Connected
+module
+
+public import CoreLean.WilsonLoop.Core.LevelMinimiserData
+public import CoreLean.WilsonLoop.Core.RegularFieldsMove
+public import CoreLean.WilsonLoop.Core.TorusMovedData
+public import CoreLean.WilsonLoop.Core.TorusMovedField
+public import CoreLean.WilsonLoop.Core.TorusRegularLevel
+public import CoreLean.WilsonLoop.GaugeGroup.Connected
 
 /-!
 # The regular configurations of the levels of the tori of the chain
@@ -57,6 +59,8 @@ the fluctuations keep the configurations regular and that the minimal configurat
   `thm:background-field`(iii), `lem:support-moved-minimiser`, `lem:critical-membership`,
   `lem:restriction`, `prop:comparison`(i), `prop:space-stability`(ii).
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

@@ -1,6 +1,9 @@
-import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.FiniteDimension
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+module
+
+public import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.FiniteDimension
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public meta import Mathlib.Tactic.Positivity.Core
 
 /-!
 # Monomials in the distances to the singular points
@@ -47,6 +50,8 @@ factors are counted with `Asymptotics.IsBigO` by adding exponents.
 
 * Supplement `S-prop:bare-polarisation` (Step 2), `S-lem:infinite-volume`, "Bloch norms".
 -/
+
+@[expose] public section
 
 open Asymptotics Filter Set
 open scoped Real
@@ -347,7 +352,7 @@ open Lean Meta Qq CoreLean.WilsonLoop
 /-- The `positivity` extension for `momentumMonomial K e x`: a product of powers of distances, it
 is nonnegative (`momentumMonomial_nonneg`). -/
 @[positivity momentumMonomial _ _ _]
-def evalMomentumMonomial : PositivityExt where eval {u α} _zα pα? e :=
+meta def evalMomentumMonomial : PositivityExt where eval {u α} _zα pα? e :=
   match pα? with | none => pure .none | some _ => do
   match u, α, e with
   | 0, ~q(ℝ), ~q(@momentumMonomial $ι $instι $K $ex $x) =>

@@ -1,6 +1,8 @@
-import Mathlib.Analysis.InnerProductSpace.Positive
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormInner
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSchur
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormInner
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSchur
 
 /-!
 # Positive definite operators of a complexification as operators of an inner product space
@@ -25,6 +27,8 @@ with `Re b(A v, v) ≥ 0` (`RealForm.isPositive_conj_iff`).
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"); Core `thm:propagators`(i):
   the symbols of the operators of the levels are positive definite.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder ComplexConjugate InnerProductSpace
 

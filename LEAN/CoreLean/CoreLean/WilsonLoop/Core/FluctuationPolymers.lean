@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.ActivityVanishing
 public import CoreLean.WilsonLoop.Core.BackgroundOperators
 
-@[expose] public section
-
 /-!
 # The polymer representation of the fluctuation integral — `lem:fluctuation-identity`(iv)
 
@@ -76,6 +74,8 @@ the unions `Z` becomes the polymer sum (`Cubes.sum_prod_components_eq_polymerSum
   `eq:marked-polymer-sum`, `def:fluctuation-activities`(v), `lem:parameter-expansion`,
   `thm:polymer-logarithm` (`eq:polymer-sum`).
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Finset
 

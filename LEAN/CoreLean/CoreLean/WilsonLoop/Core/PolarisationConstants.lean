@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.TorusMoment
-import CoreLean.WilsonLoop.Core.StepFunctional
+module
+
+public import CoreLean.WilsonLoop.Core.TorusMoment
+public import CoreLean.WilsonLoop.Core.StepFunctional
 
 /-!
 # The constants `C₉`, `δ₄` of Core `prop:polarisation`(i)
@@ -71,6 +73,8 @@ coefficient from it.
   `thm:collected-step`, `eq:collected-coefficient`.
 * [WL] `prop:coefficients` and its proof.
 -/
+
+@[expose] public section
 
 noncomputable section
 

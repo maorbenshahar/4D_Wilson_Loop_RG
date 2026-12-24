@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
-import CoreLean.WilsonLoop.Core.SymbolForm
+module
+
+public import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
+public import CoreLean.WilsonLoop.Core.SymbolForm
 
 /-!
 # The symbols at a plane wave read on a level
@@ -32,6 +34,8 @@ and to the bare part of the window.
 * Supplement `S-lem:level-lift`(iv), `S-prop:current-total` ("The lift"), `S-prop:bare-from-top`
   ("The lift"), `S-prop:one-loop-window` (Step 2), `S-eq:level-form-symbol`.
 -/
+
+@[expose] public section
 
 open Filter Matrix LinearMap
 open scoped Topology

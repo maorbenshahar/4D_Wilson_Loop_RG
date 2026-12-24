@@ -1,10 +1,12 @@
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorBounds
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorContDiff
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeVanishing
-import CoreLean.WilsonLoop.Core.LaplacianSymbolJetBounds
-import CoreLean.WilsonLoop.Core.MomentumRegions
-import CoreLean.WilsonLoop.Core.OneLoopSymbolJets
-import CoreLean.WilsonLoop.Core.VertexSymbolsJetBounds
+module
+
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorBounds
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorContDiff
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeVanishing
+public import CoreLean.WilsonLoop.Core.LaplacianSymbolJetBounds
+public import CoreLean.WilsonLoop.Core.MomentumRegions
+public import CoreLean.WilsonLoop.Core.OneLoopSymbolJets
+public import CoreLean.WilsonLoop.Core.VertexSymbolsJetBounds
 
 /-!
 # The integrand of the factor of the Feynman gauge determinant on the outer region
@@ -74,6 +76,8 @@ The sums and differences of the symbols go through `hasJetBounds_cells_add`,
 
 * Supplement `S-prop:bare-polarisation` (Steps 2 and 3).
 -/
+
+@[expose] public section
 
 open Asymptotics Filter Set EuclideanSpace CoreLean.MomentumSymbols
 open scoped Real Topology Matrix.Norms.L2Operator

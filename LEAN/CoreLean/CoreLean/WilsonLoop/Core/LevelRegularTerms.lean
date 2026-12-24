@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.Core.SeqDomLevelSide
 public import CoreLean.WilsonLoop.Core.ZeroCoupling
 public import CoreLean.WilsonLoop.Core.LevelOrderZeroFamily
 
-@[expose] public section
-
 /-!
 # The functionals of the levels are given by regular terms
 
@@ -91,6 +89,8 @@ derived here, as two separate theorems, from the families of order zero
   `prop:polarisation`, `lem:polarisation-covering`, `eq:small-domain-agreement`,
   `cor:infinite-volume-coefficient`.
 -/
+
+@[expose] public section
 
 open Set
 

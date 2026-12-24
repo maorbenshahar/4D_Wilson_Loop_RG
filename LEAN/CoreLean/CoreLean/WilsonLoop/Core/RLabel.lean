@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.Label
 public import CoreLean.WilsonLoop.Core.SiteGraph
 
-@[expose] public section
-
 /-!
 # The new label of the operation on small regions of large fields
 
@@ -76,6 +74,8 @@ With `𝒵` the union of the components of `𝒳`, the new label has
   analytic objects of the operation (`thm:r-operation`(i), (v)); a label records its sets and its
   relic regions only.
 -/
+
+@[expose] public section
 
 open Finset
 

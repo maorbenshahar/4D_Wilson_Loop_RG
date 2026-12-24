@@ -1,11 +1,13 @@
-import CoreLean.WilsonLoop.Core.AverageOrderMoved
-import CoreLean.WilsonLoop.Core.DeviationTest
-import CoreLean.WilsonLoop.Core.FieldAverageLocality
-import CoreLean.WilsonLoop.Core.LocalDeviationTest
-import CoreLean.WilsonLoop.Core.MovedAverageLevels
-import CoreLean.WilsonLoop.Core.RegularFieldsMove
-import CoreLean.WilsonLoop.Lattice.ConfigMoveMove
-import CoreLean.WilsonLoop.Lattice.Form1RestrictOnValues
+module
+
+public import CoreLean.WilsonLoop.Core.AverageOrderMoved
+public import CoreLean.WilsonLoop.Core.DeviationTest
+public import CoreLean.WilsonLoop.Core.FieldAverageLocality
+public import CoreLean.WilsonLoop.Core.LocalDeviationTest
+public import CoreLean.WilsonLoop.Core.MovedAverageLevels
+public import CoreLean.WilsonLoop.Core.RegularFieldsMove
+public import CoreLean.WilsonLoop.Lattice.ConfigMoveMove
+public import CoreLean.WilsonLoop.Lattice.Form1RestrictOnValues
 
 /-!
 # The average of a moved field at a bond — `prop:relative-average-order`(vi)
@@ -49,6 +51,8 @@ form of the Core: the hypotheses read the field and the form on the blocks `B^n(
 * Core, `prop:relative-average-order`(vi), `eq:average-of-product-order`, `def:average`,
   `lem:average-domain`, `lem:product`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

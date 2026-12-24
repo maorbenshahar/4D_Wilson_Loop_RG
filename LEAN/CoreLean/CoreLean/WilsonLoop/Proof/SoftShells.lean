@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.ROperationParams
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.PosPart
-import CoreLean.WilsonLoop.Proof.SoftTestFunction
+module
+
+public import CoreLean.WilsonLoop.Core.ROperationParams
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.PosPart
+public import CoreLean.WilsonLoop.Proof.SoftTestFunction
 
 /-!
 # Shells of the soft test functions of two runs
@@ -41,6 +43,8 @@ the strict sharp tests of just one run.
 * [WL] `sec:shells`, `eq:three-piece`, `lem:soft-shells`, `eq:soft-shell-bound`.
 * Core `def:cascade`, `eq:cascade`.
 -/
+
+@[expose] public section
 
 open scoped ENNReal NNReal
 

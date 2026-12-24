@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.TorusSymbolOn
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.ZPowers
 
-@[expose] public section
-
 /-!
 # Symbols on the momenta of functions on the tori
 
@@ -57,6 +55,8 @@ of the tori: `IsTorusSymbolAlong.eventually_torusMean_eq` (`Core/BlochFibreInteg
 
 * Supplement `S-sec:symbols` ("Symbols"), `S-lem:infinite-volume`.
 -/
+
+@[expose] public section
 
 open Filter Function
 open scoped Real

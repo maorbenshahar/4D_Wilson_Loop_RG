@@ -1,4 +1,6 @@
-import Mathlib.MeasureTheory.Measure.Prod
+module
+
+public import Mathlib.MeasureTheory.Measure.Prod
 
 /-!
 # Exchanging the first two factors of a triple product of measures
@@ -20,6 +22,8 @@ after `MeasurableEquiv.prodAssoc`, and the statement for `Mathlib/MeasureTheory/
 after `MeasureTheory.measurePreserving_prodAssoc`.  Both are composed of Mathlib's exchange
 (`MeasurableEquiv.prodComm`) and reassociation (`MeasurableEquiv.prodAssoc`) of a product.
 -/
+
+@[expose] public section
 
 variable {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ]
 

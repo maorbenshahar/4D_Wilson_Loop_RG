@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.LevelSums
-import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
-import CoreLean.WilsonLoop.Core.ScalesCellCentres
-import CoreLean.WilsonLoop.Core.TorusCharacters
+module
+
+public import CoreLean.WilsonLoop.Core.LevelSums
+public import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
+public import CoreLean.WilsonLoop.Core.ScalesCellCentres
+public import CoreLean.WilsonLoop.Core.TorusCharacters
 
 /-!
 # Plane waves along a coarser lattice
@@ -55,6 +57,8 @@ the symbols at them (`planeWaveSymbol_comp_kerAverage`).
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-prop:one-loop-window` (Step 2), `S-sec:symbols`
   ("Cosets").
 -/
+
+@[expose] public section
 
 open Finset Matrix EuclideanSpace
 open scoped Real

@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.FormPullback
 public import CoreLean.WilsonLoop.Core.SequenceTranslation
 public import CoreLean.WilsonLoop.Core.TorusSequenceIsoData
 
-@[expose] public section
-
 /-!
 # The translations of the torus sequence on the rows of the layers
 
@@ -39,6 +37,8 @@ field `B` of `T^{(p)}` are those of `B` moved along the translation of the bonds
 * Core `thm:unit-lattice`(iv)(b), `def:sequence`.
 * Supplement `S-lem:top-taylor`(i), `S-sec:symbols`.
 -/
+
+@[expose] public section
 
 open Set
 

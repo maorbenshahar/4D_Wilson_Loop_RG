@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.LevelOperators
 public import CoreLean.WilsonLoop.GaugeGroup.LieL2Ad
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry
 
-@[expose] public section
-
 /-!
 # The operators of the levels are gauge covariant
 
@@ -36,6 +34,8 @@ These hold at every configuration `U` with values in `GL(N, ℂ)`, not only at t
 * Supplement `S-prop:bare-polarisation` (Step 4), `S-eq:gauge-invariant-hessian`.
 * Core `lem:covariance`(ii), `def:hessian`.
 -/
+
+@[expose] public section
 
 open LinearMap
 open CoreLean.SequenceOperators

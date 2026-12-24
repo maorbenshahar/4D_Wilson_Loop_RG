@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
-import CoreLean.WilsonLoop.Core.UnitDataTranslation
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
+module
+
+public import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
+public import CoreLean.WilsonLoop.Core.UnitDataTranslation
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
 
 /-!
 # The map of the central bonds is analytic in the configuration
@@ -25,6 +27,8 @@ through `1` (`analyticAt_unitCentralMap`).
 
 * Core (`BALABAN_CORE.tex`) `lem:unit-average-bond`, `def:unit-average`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

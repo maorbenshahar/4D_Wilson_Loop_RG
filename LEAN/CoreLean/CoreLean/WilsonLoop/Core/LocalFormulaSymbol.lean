@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BondLocalMapOffsets
-import CoreLean.WilsonLoop.Core.FibreSymbolUnique
-import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
+module
+
+public import CoreLean.WilsonLoop.Core.BondLocalMapOffsets
+public import CoreLean.WilsonLoop.Core.FibreSymbolUnique
+public import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
 
 /-!
 # Operators given by one local formula have a fibre symbol
@@ -27,6 +29,8 @@ and its fibres in affine integer charts have a continuous periodic symbol
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open AddAction Filter
 

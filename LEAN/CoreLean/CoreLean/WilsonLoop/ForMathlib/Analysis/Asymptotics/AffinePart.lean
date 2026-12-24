@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Calculus.ContDiff.RCLike
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
+module
+
+public import Mathlib.Analysis.Calculus.ContDiff.RCLike
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
 
 /-!
 # The affine part of a function at a point
@@ -39,6 +41,8 @@ allows functions which are not defined, or not regular, at `x₀` itself.  The r
 by `‖x - x₀‖²`, so that a vanishing affine part means `f = O(‖x - x₀‖²)`.  This is the language of
 the remark after `S-lem:angular-coefficient` of the Balaban supplement.
 -/
+
+@[expose] public section
 
 open Filter Set
 open scoped Topology

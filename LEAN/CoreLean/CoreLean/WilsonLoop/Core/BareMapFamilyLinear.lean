@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.BareFibreIntegrand
+module
+
+public import CoreLean.WilsonLoop.Core.BareFibreIntegrand
 
 /-!
 # The families of the bare torus are linear in the map
@@ -24,6 +26,8 @@ their own so that the many modules downstream of that file are not rebuilt.
 
 * Supplement `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 noncomputable section
 

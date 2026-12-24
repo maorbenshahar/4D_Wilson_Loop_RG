@@ -1,4 +1,6 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # The square is at most the exponential
@@ -7,6 +9,8 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 * `Real.sq_le_exp`: `x² ≤ e^x` for `x ≥ 0`.
 -/
+
+@[expose] public section
 
 namespace Real
 

@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Data.Set.Piecewise
 public import CoreLean.WilsonLoop.ForMathlib.Logic.Function.DependsOn
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
-@[expose] public section
-
 /-!
 # The data as a function on the bonds of all the scales, and the functions which read some of them
 
@@ -70,6 +68,8 @@ Core are of this kind: the measure of the box of a component reads the field in 
 
 * Core, `def:regular-data`, `lem:stage-invariance`, `lem:r-decomposition`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

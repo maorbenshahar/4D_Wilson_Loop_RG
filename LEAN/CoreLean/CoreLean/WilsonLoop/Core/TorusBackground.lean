@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.TorusComparison
-import CoreLean.WilsonLoop.Core.ZeroCoupling
+module
+
+public import CoreLean.WilsonLoop.Core.TorusComparison
+public import CoreLean.WilsonLoop.Core.ZeroCoupling
 
 /-!
 # The minimal configurations of a torus
@@ -24,6 +26,8 @@ torus sequence `𝕋 = Ω_1 = ⋯ = Ω_p`, and the minimal configurations of its
 
 * Core `def:step-setting`, `thm:minimiser`, `prop:comparison`, `def:polarisation`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

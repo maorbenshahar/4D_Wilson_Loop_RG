@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.CarriedStep
-import CoreLean.WilsonLoop.Core.ROperationMean
+module
+
+public import CoreLean.WilsonLoop.Core.CarriedStep
+public import CoreLean.WilsonLoop.Core.ROperationMean
 
 /-!
 # The component forms of the terms of `𝐑ϱ` — `def:density`(iv), `thm:r-operation`(i), (v)
@@ -24,6 +26,8 @@ operation `𝐑` keeps such forms of a term, and derives the forms of the terms 
 
 * Core, `def:density`(iv), `def:r-operation`(iv), `thm:r-operation`(i), (v).
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.StepGammaAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.StepGammaAnalytic
 
 /-!
 # The form of the step at the current `0` on the Bloch cosets near `U = 1`
@@ -52,6 +54,8 @@ the constants lie in the kernel of `D`, so that `Π_D(U(B))` has no limit at `B 
 * Supplement `S-sec:symbols` ("Cosets"), `S-prop:current-terms` (steps (b), (c)).
 * Core `def:landau-operators`(iv), `def:unit-form`.
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Topology RealInnerProductSpace

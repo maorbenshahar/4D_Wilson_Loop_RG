@@ -1,9 +1,11 @@
-import CoreLean.WilsonLoop.Core.FibreSymbolSubtype
-import CoreLean.WilsonLoop.Core.FullSeqReFormOperator
-import CoreLean.WilsonLoop.Core.LevelBlockOperatorSymbol
-import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
-import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
-import CoreLean.WilsonLoop.Core.LevelFormOperators
+module
+
+public import CoreLean.WilsonLoop.Core.FibreSymbolSubtype
+public import CoreLean.WilsonLoop.Core.FullSeqReFormOperator
+public import CoreLean.WilsonLoop.Core.LevelBlockOperatorSymbol
+public import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
+public import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
+public import CoreLean.WilsonLoop.Core.LevelFormOperators
 
 /-!
 # The symbol of the first term of the form of a level at `U = 1`
@@ -40,6 +42,8 @@ fibres of `M_block(1)` are `L^{2j}` times those of `B̃` (`hasFibreSymbol_map_if
 * Core `def:unit-form`, `eq:unit-form`; Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols`
   ("Symbols").
 -/
+
+@[expose] public section
 
 open Filter AddAction
 

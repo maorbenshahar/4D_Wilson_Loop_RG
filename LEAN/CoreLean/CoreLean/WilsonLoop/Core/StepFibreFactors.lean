@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.StepTestsPass
 public import CoreLean.WilsonLoop.Core.StepFieldLocality
 public import CoreLean.WilsonLoop.Core.StepFibre
 
-@[expose] public section
-
 /-!
 # The factors of the integrand of a step at a fibre — `lem:step-term`, "The Gaussian weight"
 
@@ -63,6 +61,8 @@ term of a region is `Core/StepTermIntegrand.lean`.
   `def:inner-integral`, `eq:inner-exponent`, `thm:unit-lattice`(i), `lem:old-tests`(i), (iii),
   `prop:boundary-change`(iii).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

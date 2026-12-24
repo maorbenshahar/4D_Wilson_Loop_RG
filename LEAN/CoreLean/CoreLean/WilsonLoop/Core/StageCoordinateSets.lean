@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.StageCovariance
-import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
-import CoreLean.WilsonLoop.Core.SupportReferenceFamily
+module
+
+public import CoreLean.WilsonLoop.Core.StageCovariance
+public import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
+public import CoreLean.WilsonLoop.Core.SupportReferenceFamily
 
 /-!
 # The sets of the coordinates of a stage of the operation `𝐑`
@@ -37,6 +39,8 @@ do not meet `Ω_{j+1}`.  A stage is thus a part of a step of the order `j` of th
 * Core, `lem:stage-coordinates`(i), `def:preparatory-tests`, `def:successive-sequences`,
   `lem:preparatory-geometry`(iv), `def:coordinate-setting`, `thm:support`.
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.LinearSize
 public import CoreLean.WilsonLoop.Core.ParameterCoefficient
 
-@[expose] public section
-
 /-!
 # A sum over the bonds as a sum over polymers — `lem:determinant-polymers`, `eq:determinant-term`
 
@@ -65,6 +63,8 @@ are in `Core/DeterminantPolymerTerms.lean`.
 * Core, `lem:determinant-polymers`, `eq:determinant-term`, `eq:determinant-term-bound`,
   `lem:parameter-expansion`, `eq:parameter-expansion`.
 -/
+
+@[expose] public section
 
 open Finset Metric Function
 

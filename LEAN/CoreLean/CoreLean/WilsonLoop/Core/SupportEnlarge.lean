@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.SequenceSupport
-import CoreLean.WilsonLoop.Core.SiteNeighbourhood
+module
+
+public import CoreLean.WilsonLoop.Core.SequenceSupport
+public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 
 /-!
 # Supports from enlarged unions of coarse cubes — `def:support`, `def:label`
@@ -32,6 +34,8 @@ grid whose side is a multiple of `M₁`, and every number of layers of a total w
 * Core, `def:support`, `thm:support`, `def:label`, `def:density`(i), `def:localisation`(ii) (the
   sets `X^{∼k}`).
 -/
+
+@[expose] public section
 
 namespace CoreLean.WilsonLoop.DomainSeq.Support
 

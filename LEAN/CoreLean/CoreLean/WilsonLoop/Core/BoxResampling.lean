@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.RTerm
-import CoreLean.WilsonLoop.Lattice.ResamplePi
+module
+
+public import CoreLean.WilsonLoop.Core.RTerm
+public import CoreLean.WilsonLoop.Lattice.ResamplePi
 
 /-!
 # The resampling of the boxes with the densities `w^r_X/𝒩^r_X`
@@ -27,6 +29,8 @@ the bonds of the boxes, times the product of the densities (`eq:box-density`).
 
 * Core, `def:box-weight`, `lem:box-slice`, `lem:r-term`, `eq:r-term`, `eq:box-density`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
 

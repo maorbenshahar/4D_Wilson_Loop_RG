@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.RegularFields
-import CoreLean.WilsonLoop.Core.SequenceTruncate
+module
+
+public import CoreLean.WilsonLoop.Core.RegularFields
+public import CoreLean.WilsonLoop.Core.SequenceTruncate
 
 /-!
 # The regular fields are antitone in the domains
@@ -19,6 +21,8 @@ This is the regularity part of Core `prop:comparison`(i).
 
 * Core `def:regular-fields`(i), `def:support`(i), `prop:comparison`(i).
 -/
+
+@[expose] public section
 
 namespace CoreLean.WilsonLoop
 

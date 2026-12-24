@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjComp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurDeterminant
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.SchurComplement
 
-@[expose] public section
-
 /-!
 # The Schur complement of a compression, and the determinant of a form completed on a range
 
@@ -88,6 +86,8 @@ coset-minimum determinant formula `LinearMap.IsPositive.det_eq_det_compress_mul_
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-prop:bare-polarisation` (Step 1),
   `S-eq:one-determinant`, `S-eq:feynman-determinant`.
 -/
+
+@[expose] public section
 
 open Function Module Submodule
 open scoped InnerProductSpace

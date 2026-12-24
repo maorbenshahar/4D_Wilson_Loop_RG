@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.AxialStraightAverages
-import CoreLean.WilsonLoop.Core.MinimiserLocality
-import CoreLean.WilsonLoop.Core.SmallerSupport
+module
+
+public import CoreLean.WilsonLoop.Core.AxialStraightAverages
+public import CoreLean.WilsonLoop.Core.MinimiserLocality
+public import CoreLean.WilsonLoop.Core.SmallerSupport
 
 /-!
 # The averages of a field with given data in the axial gauge — `cor:axial-straight`
@@ -29,6 +31,8 @@ sequence of domains, with `j = n + 1` in `Ω_{n+1}` and `j = n` in `Ω_n \ Ω_{n
 * Core, `cor:axial-straight`, `lem:chain-transport`(iii), `lem:localised-background`,
   `def:axial-gauge`, `def:regular-fields`, `def:support`.
 -/
+
+@[expose] public section
 
 open Finset
 

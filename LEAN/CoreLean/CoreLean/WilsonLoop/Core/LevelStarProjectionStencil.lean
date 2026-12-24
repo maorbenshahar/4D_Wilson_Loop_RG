@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.BlockOffsetDecomposition
-import CoreLean.WilsonLoop.Core.LevelBondProjSymbol
-import CoreLean.WilsonLoop.Core.LevelConfigAgreement
-import CoreLean.WilsonLoop.Core.ReferenceBondStencil
-import CoreLean.WilsonLoop.Core.UnitProjectionTransfer
+module
+
+public import CoreLean.WilsonLoop.Core.BlockOffsetDecomposition
+public import CoreLean.WilsonLoop.Core.LevelBondProjSymbol
+public import CoreLean.WilsonLoop.Core.LevelConfigAgreement
+public import CoreLean.WilsonLoop.Core.ReferenceBondStencil
+public import CoreLean.WilsonLoop.Core.UnitProjectionTransfer
 
 /-!
 # The star projection as a stencil on one reference torus
@@ -26,6 +28,8 @@ of `GridMaps.Mpow_agree`. Only the reference torus must contain these boxes with
 Core `def:unit-average`(iii), `lem:unit-average-bond`, `def:unit-form` and Supplement
 `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

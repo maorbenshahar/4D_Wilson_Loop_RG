@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.StepBackground
 public import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
 public import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
 
-@[expose] public section
-
 /-!
 # The minimiser is the same field in two readings of the lattices
 
@@ -63,6 +61,8 @@ the step "the minimiser is the same field in both readings" of the dilation cova
   `def:axial-gauge`, `thm:minimiser`(i), (ii), `def:support`, `def:step-setting`(iii).
 * [WL], the proof of `lem:infinite-volume` (the change of units).
 -/
+
+@[expose] public section
 
 open Finset
 

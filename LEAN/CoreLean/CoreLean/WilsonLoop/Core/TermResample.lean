@@ -8,8 +8,6 @@ public import CoreLean.WilsonLoop.Lattice.ResampleComm
 public import Mathlib.Probability.Kernel.Composition.WithDensity
 public import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 
-@[expose] public section
-
 /-!
 # The operation `𝐑'_X` on the terms of an expansion
 
@@ -85,6 +83,8 @@ positive) and the shape of the expansion, and its image measure is the resamplin
   No integrability is assumed: the integrals are equal as Bochner integrals, both `0` when not
   integrable.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Set
 

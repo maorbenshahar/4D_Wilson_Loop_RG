@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.History
 public import CoreLean.WilsonLoop.Core.LabelBoundaryRegion
 public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 
-@[expose] public section
-
 /-!
 # The boundary fields of a label and of a formation — `def:boundary-field`, `def:other-terms`(ii)
 
@@ -88,6 +86,8 @@ in `Core/LabelBoundaryCovariance.lean`.
 * Core, `def:boundary-field`, `eq:covariant-boundary-field`, `lem:boundary-covariance`,
   `def:other-terms`(ii), `def:history`.
 -/
+
+@[expose] public section
 
 open Finset
 

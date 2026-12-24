@@ -1,11 +1,13 @@
-import CoreLean.NearActionAnalytic
-import CoreLean.NearDataPoint
-import CoreLean.RAF14
-import CoreLean.RetainedFluctuationCoordinates
-import CoreLean.RetainedSupportMovedMinimiser
-import CoreLean.WilsonLoop.Core.BackgroundField
-import CoreLean.WilsonLoop.Core.LandauLinePairDomain
-import CoreLean.WilsonLoop.Lattice.WeightedAction
+module
+
+public import CoreLean.NearActionAnalytic
+public import CoreLean.NearDataPoint
+public import CoreLean.RAF14
+public import CoreLean.RetainedFluctuationCoordinates
+public import CoreLean.RetainedSupportMovedMinimiser
+public import CoreLean.WilsonLoop.Core.BackgroundField
+public import CoreLean.WilsonLoop.Core.LandauLinePairDomain
+public import CoreLean.WilsonLoop.Lattice.WeightedAction
 
 /-!
 # Least action on a support as a function of the data
@@ -32,6 +34,8 @@ The adjoint average in the Core's pairing acts on the current here (`gradAction`
 
 Core, `lem:action`, `eq:action-expansion`, `lem:support-moved-minimiser`, `lem:data-action`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

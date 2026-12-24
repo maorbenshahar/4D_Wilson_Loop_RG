@@ -1,6 +1,8 @@
-import CoreLean.RelativeAverageTransfer
-import CoreLean.WilsonLoop.Core.UnitAverage
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Factor
+module
+
+public import CoreLean.RelativeAverageTransfer
+public import CoreLean.WilsonLoop.Core.UnitAverage
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Factor
 
 /-!
 # The average and `q_c` are one function for all positions and all tori
@@ -49,6 +51,8 @@ The derivative is transferred by the restriction to the box read on the other to
 * Core (`BALABAN_CORE.tex`) `lem:average`(ii), `prop:relative-average`(viii),
   `def:unit-average`, `lem:unit-average-bond`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

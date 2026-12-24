@@ -1,5 +1,7 @@
-import Mathlib.Analysis.InnerProductSpace.Basic
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Stencil
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Stencil
 
 /-!
 # Summation by parts for stencils
@@ -18,6 +20,8 @@ difference `λ ↦ λ(· + e_μ) - λ` is the backward difference `A ↦ Σ_μ (
 * `sum_inner_stencilOp_apply`: summation by parts for a stencil with adjoint coefficients.
 * `sum_inner_scalarStencilOp_apply`: the same for real scalar coefficients.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped InnerProductSpace

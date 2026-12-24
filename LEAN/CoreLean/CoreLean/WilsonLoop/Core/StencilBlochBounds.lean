@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.StencilBlochVertices
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.FiniteDimension
+module
+
+public import CoreLean.WilsonLoop.Core.StencilBlochVertices
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.FiniteDimension
 
 /-!
 # Uniform bounds for the derivatives of a fixed stencil
@@ -16,6 +18,8 @@ bond-local stencil on a one-site cell. The first and second derivatives of any s
 are bounded in terms of the cell amplitudes, uniformly in both momenta. The phases in
 the readings of the field and in the slots of the coefficients have modulus one.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -82,7 +86,7 @@ theorem exists_norm_stencilBlochSymbol_le :
     refine le_trans ?_ (mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_right (le_max_right _ _) (norm_nonneg u)) (norm_nonneg u'))
     refine le_trans (b := ‖U‖ * (Fintype.card Dz * ‖u‖) * (Fintype.card Dz * ‖u'‖) *
-      Fintype.card Dc) ?_ (by right; ring)
+      Fintype.card Dc) ?_ (le_of_eq (by ring))
     gcongr
     · exact (U.le_opNorm _).trans (mul_le_mul_of_nonneg_left (hS _ _) (norm_nonneg _))
     · exact hS _ _

@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.FluctuationCoordinates
-import CoreLean.WilsonLoop.Core.StepMoveField
-import CoreLean.WilsonLoop.Core.TorusRegularLevel
-import CoreLean.WilsonLoop.Lattice.ComplexTransport
+module
+
+public import CoreLean.WilsonLoop.Core.FluctuationCoordinates
+public import CoreLean.WilsonLoop.Core.StepMoveField
+public import CoreLean.WilsonLoop.Core.TorusRegularLevel
+public import CoreLean.WilsonLoop.Lattice.ComplexTransport
 
 /-!
 # The field of a fluctuation is a small move of the reference field — `thm:fluctuation-coordinates`
@@ -32,6 +34,8 @@ is `M^n U`, so that the field `e^{iB'(gA)} V^{(n)}` of a fluctuation (`torusMove
 * Core `eq:fluctuation-coordinates`, `thm:fluctuation-coordinates`(i), `prop:unit-linearising`,
   `def:step-setting`(iii).
 -/
+
+@[expose] public section
 
 open Finset
 open scoped Matrix.Norms.L2Operator

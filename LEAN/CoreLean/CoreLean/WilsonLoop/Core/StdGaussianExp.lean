@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.GaussianConditioning
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormSqForm
-import CoreLean.WilsonLoop.ForMathlib.Probability.ExpNormSq
-import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormExp
+module
+
+public import CoreLean.WilsonLoop.Core.GaussianConditioning
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormSqForm
+public import CoreLean.WilsonLoop.ForMathlib.Probability.ExpNormSq
+public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormExp
 
 /-!
 # The standard Gaussian integral of the exponential of a form of low rank
@@ -29,6 +31,8 @@ positive definite form (`ForMathlib/Probability/GaussianFormExp.lean`).
 
 * Core, `lem:activity-term` (the proof, step E), `lem:data-mean`(iii).
 -/
+
+@[expose] public section
 
 open MeasureTheory Module InnerProductSpace
 

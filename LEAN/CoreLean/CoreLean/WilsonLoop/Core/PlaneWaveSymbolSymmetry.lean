@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.BasePhaseSignedPerm
-import CoreLean.WilsonLoop.Core.LatticeSymmLinearPart
-import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
-import CoreLean.WilsonLoop.Core.SignedPermLabels
+module
+
+public import CoreLean.WilsonLoop.Core.BasePhaseSignedPerm
+public import CoreLean.WilsonLoop.Core.LatticeSymmLinearPart
+public import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
+public import CoreLean.WilsonLoop.Core.SignedPermLabels
 
 /-!
 # The symbols at the plane waves along the symmetries of the lattice
@@ -32,6 +34,8 @@ after `S-lem:angular-coefficient`; Core `prop:polarisation`(ii) for the coeffici
 * `LatticeSymm.planeWaveSymbol_eq_of_comp_fieldEquiv`: the covariance of the symbols of a family
   with `F_{Rq} ∘ h = F_q`.
 -/
+
+@[expose] public section
 
 open Filter Matrix
 open scoped Topology

@@ -8,8 +8,6 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.RelativeTrace
 
-@[expose] public section
-
 /-!
 # Invariant inner products on real Lie algebras: the Killing form and the constant `κ`
 
@@ -73,6 +71,8 @@ an `Ad`-invariant inner product.  Then:
 
 * [WL] `lem:invariant-forms`, `eq:killing-constant`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

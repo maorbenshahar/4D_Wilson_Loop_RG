@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.FluctuationJacobian
 public import CoreLean.WilsonLoop.Core.UnitQcLieContinuity
 
-@[expose] public section
-
 /-!
 # The Jacobian of the coordinates of the fluctuation is continuous in the reference field
 
@@ -50,6 +48,8 @@ coordinates and `‖B̃‖_∞ ≤ a_8`.
 * Core, `thm:fluctuation-coordinates`(iii), `eq:jacobian`, `eq:central-change`,
   `lem:haar-density`.
 -/
+
+@[expose] public section
 
 open Function MeasureTheory Topology Set
 
@@ -167,7 +167,7 @@ theorem measurable_glue_fluctCoord_comp (hr : G.IsLogRadius r) (hL : Odd L) (hm 
     (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L) (hV : Measurable V)
     (hB : Measurable B) (hVB : ∀ x, (V x, B x) ∈ fluctChartDomain hG r S a₈) :
     Measurable fun x ↦ GField.glue S.fine (fluctCoord hG r L S (V x) (B x)) (V x) :=
-  (continuousOn_glue_fluctCoord hr hL hm ha₈').domRestrict.measurable.comp
+  (continuousOn_glue_fluctCoord (hG := hG) (S := S) hr hL hm ha₈').domRestrict.measurable.comp
     ((hV.prodMk hB).subtype_mk (h := hVB))
 
 /-- **`𝒥(V, B̃)` is Borel along a Borel family of points of the domain of the coordinates**

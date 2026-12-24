@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
 public import CoreLean.WilsonLoop.Core.StepIdentity
 
-@[expose] public section
-
 /-!
 # The factor `𝒥 / 𝒥|_{A=0}` of the step identity is positive and bounded uniformly
 
@@ -35,6 +33,8 @@ reference field.
 
 * Core, `thm:step-identity`, `lem:jacobian-factor`(ii),(iv), `eq:jacobian`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

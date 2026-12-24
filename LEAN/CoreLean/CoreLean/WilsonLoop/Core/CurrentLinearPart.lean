@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.CurvaturePairing
 public import CoreLean.WilsonLoop.Core.FieldAverageLinear
 public import CoreLean.WilsonLoop.GaugeGroup.LieDifferential
 
-@[expose] public section
-
 /-!
 # The linear part of the current at the trivial configuration
 
@@ -40,6 +38,8 @@ Paired with a form of `𝔤`, `D^*D` at `1` is the pairing `⟨∂A, ∂A'⟩` o
 
 * Core `lem:current-expansion`(i), `eq:current-remainder`, `lem:covariance`(i), `def:current`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator
@@ -135,8 +135,9 @@ theorem norm_current_expMul_oneC_sub_le (ha : a ≠ 0) {A : Form1 N n}
     (x : Site n) :
     ‖current a hG (expMul a A oneC) μ x - dStarD a oneC A μ x‖ ≤
       512 * N * (6 * ‖a‖⁻¹ * ‖A‖ ^ 2 + ‖A‖ ^ 3) := by
-  refine (norm_current_expMul_oneC_sub_le_of_le a hG ha hA (fun μ x ↦ norm_apply_le A μ x)
-    (fun ν μ y ↦ norm_Dfw_oneC_le a A ν μ y) hsmall μ x).trans_eq ?_
+  refine (norm_current_expMul_oneC_sub_le_of_le a hG ha hA
+    (fun μ x ↦ CoreLean.Form1.norm_apply_le A μ x) (fun ν μ y ↦ norm_Dfw_oneC_le a A ν μ y) hsmall μ
+    x).trans_eq ?_
   have ha' : ‖a‖ ≠ 0 := norm_ne_zero_iff.2 ha
   field_simp
   ring

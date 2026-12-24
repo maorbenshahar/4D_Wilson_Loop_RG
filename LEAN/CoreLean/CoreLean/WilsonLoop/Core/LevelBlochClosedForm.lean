@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.LevelFunctionalClosedForm
 public import CoreLean.WilsonLoop.Core.LevelLinearSetting
 
-@[expose] public section
-
 /-!
 # The functionals of the levels of the chain on the Bloch cosets in closed form
 
@@ -38,6 +36,8 @@ operators of the levels at `U(B)` and of the inverses and determinants of invert
 * Supplement `S-sec:symbols` ("Cosets"), `S-eq:linear-setting`, `S-def:level-functionals`,
   `S-eq:two-brackets`, `S-prop:one-loop-window` (Step 1).
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Topology

@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.TorusOldActionBound
-import CoreLean.WilsonLoop.Lattice.ActionAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.TorusOldActionBound
+public import CoreLean.WilsonLoop.Lattice.ActionAnalytic
 
 /-!
 # The old action of a torus is analytic along chains of data
@@ -62,6 +64,8 @@ at `p₀` for every family `U` analytic at `p₀` with `U(p₀)` in the set.
   `def:old-terms`, `eq:localised-action`, `eq:step-torus-identity`, `thm:background-field`(iii),
   `thm:fluctuation-coordinates`, `lem:average-domain`(ii).
 -/
+
+@[expose] public section
 
 universe u
 

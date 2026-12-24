@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.ConfigFamily
-import CoreLean.WilsonLoop.Core.FieldComplexification
-import CoreLean.WilsonLoop.Core.LevelCosetOperators
+module
+
+public import CoreLean.WilsonLoop.Core.ConfigFamily
+public import CoreLean.WilsonLoop.Core.FieldComplexification
+public import CoreLean.WilsonLoop.Core.LevelCosetOperators
 
 /-!
 # The one-loop integrand of the functionals of the levels
@@ -62,6 +64,8 @@ integrands of the two families
 * Supplement `S-sec:symbols` ("Cosets", "Symbols"), `S-eq:two-brackets`, `S-prop:top-level`,
   `S-prop:one-loop-window` (Step 1), `S-lem:infinite-volume`.
 -/
+
+@[expose] public section
 
 open Filter Finset LinearMap Representation
 open scoped Topology Matrix.Norms.L2Operator

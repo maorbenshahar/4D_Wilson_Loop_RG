@@ -1,10 +1,12 @@
-import CoreLean.SF2
-import CoreLean.SF4
-import CoreLean.WilsonLoop.Core.StepLocalisationRows
-import CoreLean.WilsonLoop.Core.StepLocalisationField
-import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
-import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
-import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
+module
+
+public import CoreLean.SF2
+public import CoreLean.SF4
+public import CoreLean.WilsonLoop.Core.StepLocalisationRows
+public import CoreLean.WilsonLoop.Core.StepLocalisationField
+public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
+public import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
 
 /-!
 # The field with parameters on the full old sequence of a step
@@ -35,6 +37,8 @@ Hölder constant. Changing units multiplies the field by `a_n` and its differenc
 * Core `prop:parameter-field`(iii)–(v), `lem:step-field`(i), (ii), `eq:parameter-step-field`.
 * [WL] `sec:localisation-expansion`, `eq:localised-h-bound`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 
@@ -306,7 +310,7 @@ private theorem vanishes (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε)
   obtain ⟨q, -, hq, y, hy, he⟩ := space_ne_zero_mem (D.solution _ s B) h
   apply hx
   rw [← D.mem_region, ← he]
-  exact (hq (enl_mono' q (by norm_num : 4 ≤ 9) hy)).resolve_left (by simp)
+  exact (hq (WalkFamilies.enl_mono q (by norm_num : 4 ≤ 9) hy)).resolve_left (by simp)
 
 include hradius in
 private theorem agree (hs : ‖s‖ < Real.exp κ) (ht : ‖t‖ < Real.exp κ)

@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.GaugeGroup.LieL2
 public import CoreLean.WilsonLoop.ForMathlib.Data.Fintype.BigOperators
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Blocks
 
-@[expose] public section
-
 /-!
 # The straight averages are onto: the face spread
 
@@ -67,6 +65,8 @@ stays on the bonds between the blocks of its bonds.
 
 * Core `prop:relative-average`(v), `prop:momentum-space`(i), (iv), `def:block-paths`.
 -/
+
+@[expose] public section
 
 open Matrix
 

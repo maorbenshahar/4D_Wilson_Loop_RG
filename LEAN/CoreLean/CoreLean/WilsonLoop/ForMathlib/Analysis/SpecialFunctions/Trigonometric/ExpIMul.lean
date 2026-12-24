@@ -1,4 +1,6 @@
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
 # Cosine and sine through the phases `exp (I * z)`
@@ -18,6 +20,8 @@ They turn a trigonometric identity into an identity of Laurent polynomials in th
 * `Complex.exp_I_mul_ofReal_eq_sq`: `e^{ix} = (e^{ix/2})²`, which brings the phases of the
   momenta and of the half momenta to the same variables.
 -/
+
+@[expose] public section
 
 namespace Complex
 

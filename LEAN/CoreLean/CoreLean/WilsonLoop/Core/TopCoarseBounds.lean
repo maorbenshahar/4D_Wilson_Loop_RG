@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.CoarseVertexBounds
-import CoreLean.WilsonLoop.Core.LevelSplitVertexFamilies
+module
+
+public import CoreLean.WilsonLoop.Core.CoarseVertexBounds
+public import CoreLean.WilsonLoop.Core.LevelSplitVertexFamilies
 
 /-!
 # The top Laplacian and projection along the chain
@@ -15,6 +17,8 @@ Supplement `S-prop:top-level` (d). In the ghost, the two derivative factors canc
 the square of the spacing in the propagator. In the projection the same cancellation
 takes place inside the second vertex (`S-eq:coarse-projection-term`).
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Matrix.Norms.L2Operator Real LinearMap.ModuleTopology

@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.StageCoordinateSets
-import CoreLean.WilsonLoop.Core.StageInvariance
+module
+
+public import CoreLean.WilsonLoop.Core.StageCoordinateSets
+public import CoreLean.WilsonLoop.Core.StageInvariance
 
 /-!
 # The coordinates of a stage of the operation `𝐑`
@@ -71,6 +73,8 @@ of the old fields over it is `lem:stage-coordinates`(iii), one stage at a time.
 * Core, `lem:stage-coordinates`, `eq:preparatory-field`, `eq:stage-factors`,
   `def:preparatory-tests`, `def:successive-sequences`, `thm:fluctuation-coordinates`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

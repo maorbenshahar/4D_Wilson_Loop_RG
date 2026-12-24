@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamilies
 
-@[expose] public section
-
 /-!
 # The families of components which meet a set
 
@@ -39,6 +37,8 @@ A Mathlib candidate, with `SimpleGraph.sum_componentsMeet`.
 
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), `lem:word-expansion` (the sets `𝔜`).
 -/
+
+@[expose] public section
 
 open Finset
 

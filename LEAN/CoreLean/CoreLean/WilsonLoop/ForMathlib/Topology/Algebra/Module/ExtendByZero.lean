@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCompress
 public import Mathlib.Algebra.Module.Equiv.Basic
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic
 
-@[expose] public section
-
 /-!
 # Precomposition and extension by zero of functions, as continuous linear maps
 
@@ -29,6 +27,8 @@ assumption; this file bundles them as continuous linear maps.
 * `ContinuousLinearMap.funLeft_comp_extendByZero`: for injective `f`, restricting the extension
   along `f` gives back the function.
 -/
+
+@[expose] public section
 
 namespace ContinuousLinearMap
 

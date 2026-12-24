@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Exp
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.InvSqrt
-import CoreLean.WilsonLoop.Core.Scales
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Exp
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.InvSqrt
+public import CoreLean.WilsonLoop.Core.Scales
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # Systems of parameters and admissible systems — `def:parameters`, `def:admissible`
@@ -99,6 +101,8 @@ shows that the system of a tube is admissible (`Proof/ConstructionSystem.lean`).
 * Core, `def:parameters`, `def:admissible` and the remark after it.
 * [WL] `def:tube-parameters`, `lem:tube-thresholds`, `prop:construction-admissible`.
 -/
+
+@[expose] public section
 
 open Filter
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.LatticeTransport
 public import CoreLean.WilsonLoop.Core.Polarisation
 
-@[expose] public section
-
 /-!
 # The symmetries of the lattice on the unit fields, and the polarisation
 
@@ -57,6 +55,8 @@ satisfy `Π(hb, hb') = Π(b, b')` (Core `prop:polarisation`(ii)), with the exten
 
 * Core, `prop:polarisation`(ii) and its proof, `def:grid-maps`(iii).
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

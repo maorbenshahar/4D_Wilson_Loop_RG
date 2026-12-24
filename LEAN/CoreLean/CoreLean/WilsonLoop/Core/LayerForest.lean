@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.GridCounts
-import CoreLean.WilsonLoop.Core.GridSymmetry
-import CoreLean.WilsonLoop.Core.ShellForest
-import CoreLean.WilsonLoop.Core.ShortBox
-import CoreLean.WilsonLoop.Core.VariationalCovariance
+module
+
+public import CoreLean.WilsonLoop.Core.GridCounts
+public import CoreLean.WilsonLoop.Core.GridSymmetry
+public import CoreLean.WilsonLoop.Core.ShellForest
+public import CoreLean.WilsonLoop.Core.ShortBox
+public import CoreLean.WilsonLoop.Core.VariationalCovariance
 
 /-!
 # The tree of the layers of nested boxes, and the gauge which it fixes
@@ -59,6 +61,8 @@ parents in the whole tree may differ from those in the individual layers.
 
 * Core, `def:box-fluctuation`(ii)–(iv) and the remark after it.
 -/
+
+@[expose] public section
 
 open Finset
 

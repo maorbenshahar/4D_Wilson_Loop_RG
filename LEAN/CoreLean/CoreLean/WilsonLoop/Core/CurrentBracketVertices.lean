@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BondStencilVertices
-import CoreLean.WilsonLoop.Core.CurrentTaylor
-import CoreLean.WilsonLoop.Core.HessianDefectSymbols
+module
+
+public import CoreLean.WilsonLoop.Core.BondStencilVertices
+public import CoreLean.WilsonLoop.Core.CurrentTaylor
+public import CoreLean.WilsonLoop.Core.HessianDefectSymbols
 
 /-!
 # The vertices of the bracket with the current
@@ -58,6 +60,8 @@ rebuild small.  TODO: move them there.
 * Supplement `S-prop:bare-polarisation` (Step 2), `S-eq:hessian-defect`, `S-eq:vertex-symbols`.
 * Core `def:current`, `lem:current-expansion`(i).
 -/
+
+@[expose] public section
 
 open Filter Representation CoreLean.MomentumSymbols
 open scoped Topology Matrix.Norms.L2Operator

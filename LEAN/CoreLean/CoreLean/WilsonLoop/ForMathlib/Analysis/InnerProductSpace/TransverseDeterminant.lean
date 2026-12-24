@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
 
 /-!
 # Determinants on a fixed transverse space
@@ -57,6 +59,8 @@ identity `S-eq:top-split` between the second bracket of `S-eq:two-brackets` and 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-prop:top-level` (a), `S-eq:top-split`,
   `S-eq:two-brackets`.
 -/
+
+@[expose] public section
 
 open Function Module Submodule
 open scoped InnerProductSpace Ring

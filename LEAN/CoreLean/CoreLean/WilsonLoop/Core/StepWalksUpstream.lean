@@ -1,10 +1,12 @@
-import CoreLean.USE0
-import CoreLean.WilsonLoop.Core.StepWalks
-import CoreLean.BlockExtensionFinal
-import CoreLean.MW4c0
-import CoreLean.SBW64
-import CoreLean.US1
-import CoreLean.P3V0
+module
+
+public import CoreLean.USE0
+public import CoreLean.WilsonLoop.Core.StepWalks
+public import CoreLean.BlockExtensionFinal
+public import CoreLean.MW4c0
+public import CoreLean.SBW64
+public import CoreLean.US1
+public import CoreLean.P3V0
 
 /-!
 # The numbers and the steps of the walk families, and upstream's hypotheses
@@ -63,6 +65,8 @@ family given at numbers chosen by upstream serves all numbers below them.
 * Core, `def:step-setting`, `def:parameter-operators`(i), `def:unit-walks`, `lem:block-extension`,
   `thm:walks`, `lem:unit-form-walks`, `lem:unit-second-entry`, `thm:unit-lattice`(v).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

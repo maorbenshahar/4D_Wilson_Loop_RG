@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
-import CoreLean.WilsonLoop.Core.NewDataConstant
-import CoreLean.WilsonLoop.Core.OldTestsParts
-import CoreLean.WilsonLoop.Core.StepSeqLayers
+module
+
+public import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
+public import CoreLean.WilsonLoop.Core.NewDataConstant
+public import CoreLean.WilsonLoop.Core.OldTestsParts
+public import CoreLean.WilsonLoop.Core.StepSeqLayers
 
 /-!
 # `lem:old-tests`(ii), first assertion: the data of the new sequence are regular
@@ -53,6 +55,8 @@ of `□''` the plaquette of `V_{n+1}` is at most `2 (1 + κ_s) ε_{n+1} ≤ 2 L�
 * Core, `lem:old-tests` and its proof of (ii), "The data", and the first paragraph of its proof of
   (i); `prop:regular-averages`(ii), `def:regular-data`, `def:step-regions`(i).
 -/
+
+@[expose] public section
 
 open Filter (atBot atTop eventually_ge_atTop)
 

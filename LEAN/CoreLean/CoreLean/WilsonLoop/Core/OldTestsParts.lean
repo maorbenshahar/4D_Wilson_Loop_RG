@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.OldTests
+module
+
+public import CoreLean.WilsonLoop.Core.OldTests
 
 /-!
 # The parts of `lem:old-tests`
@@ -46,6 +48,8 @@ structures.
 
 * Core, `lem:old-tests` and its proofs of (i) and of (ii), (iii).
 -/
+
+@[expose] public section
 
 open Finset
 

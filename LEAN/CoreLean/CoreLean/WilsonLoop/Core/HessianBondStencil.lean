@@ -1,8 +1,10 @@
-import CoreLean.CubicGradient
-import CoreLean.WilsonLoop.Core.CovariantDerivativeVertices
-import CoreLean.WilsonLoop.Core.LevelOperators
-import CoreLean.WilsonLoop.Core.PlaquetteBonds
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Re
+module
+
+public import CoreLean.CubicGradient
+public import CoreLean.WilsonLoop.Core.CovariantDerivativeVertices
+public import CoreLean.WilsonLoop.Core.LevelOperators
+public import CoreLean.WilsonLoop.Core.PlaquetteBonds
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Re
 
 /-!
 # The level Hessian is a bond-local stencil
@@ -61,6 +63,8 @@ trigonometric polynomials in the momenta (`hasVertexSymbols_bareLevelHessianFami
 * Supplement `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`, `S-lem:naive-continuum`.
 -/
 
+@[expose] public section
+
 open Filter Function Representation
 open scoped Topology Matrix.Norms.L2Operator RealInnerProductSpace
 
@@ -111,25 +115,28 @@ theorem plaqExp_smul (u : Fin 4 → GLN) (c : ℂ) (α : Fin 4 → Mat) :
   fin_cases k <;> simp [plaqExp, Ad_smul, Ad_neg]
 
 /-- The summand of the quadratic form of the Hessian at one plaquette, as a function. -/
-private def plaqHessFormAux (u : Fin 4 → GLN) (α α' : Fin 4 → Mat) : ℂ :=
+def plaqHessFormAux (u : Fin 4 → GLN) (α α' : Fin 4 → Mat) : ℂ :=
   ntr (plaqD1 u α' * plaqD1 u α) +
     (ntr ((2 : ℂ)⁻¹ • (plaqD1 u α * plaqD1 u α' + plaqD1 u α' * plaqD1 u α) *
       (reW (plaqHol u) - 1)) +
     Complex.I * ntr (commPBil (plaqExp u α) (plaqExp u α') * imW (plaqHol u)))
 
-private theorem plaqHessFormAux_add_right (u : Fin 4 → GLN) (α α' α'' : Fin 4 → Mat) :
+/-- `plaqHessFormAux` is additive in the second form. -/
+theorem plaqHessFormAux_add_right (u : Fin 4 → GLN) (α α' α'' : Fin 4 → Mat) :
     plaqHessFormAux u α (α' + α'') = plaqHessFormAux u α α' + plaqHessFormAux u α α'' := by
   simp only [plaqHessFormAux, plaqD1_add, plaqExp_add, commPBil_add_right, add_mul, mul_add,
     smul_add, ntr_add']
   ring
 
-private theorem plaqHessFormAux_smul_right (u : Fin 4 → GLN) (c : ℂ) (α α' : Fin 4 → Mat) :
+/-- `plaqHessFormAux` is homogeneous in the second form. -/
+theorem plaqHessFormAux_smul_right (u : Fin 4 → GLN) (c : ℂ) (α α' : Fin 4 → Mat) :
     plaqHessFormAux u α (c • α') = c * plaqHessFormAux u α α' := by
   simp only [plaqHessFormAux, plaqD1_smul, plaqExp_smul, commPBil_smul_right, Matrix.smul_mul,
     Matrix.mul_smul, ← smul_add, smul_comm (2 : ℂ)⁻¹ c, ntr_smul]
   ring
 
-private theorem plaqHessFormAux_comm (u : Fin 4 → GLN) (α α' : Fin 4 → Mat) :
+/-- `plaqHessFormAux` is symmetric in the two forms. -/
+theorem plaqHessFormAux_comm (u : Fin 4 → GLN) (α α' : Fin 4 → Mat) :
     plaqHessFormAux u α α' = plaqHessFormAux u α' α := by
   simp only [plaqHessFormAux, commPBil_comm (plaqExp u α), add_comm (plaqD1 u α * plaqD1 u α')]
   rw [ntr_mul_comm (plaqD1 u α')]

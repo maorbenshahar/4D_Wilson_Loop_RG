@@ -4,8 +4,6 @@ public import CoreLean.MomentumTorus
 public import CoreLean.WilsonLoop.Core.BarePolarisationBubbles
 public import CoreLean.WilsonLoop.Core.WindowLimit
 
-@[expose] public section
-
 /-!
 # The one-loop window: the reduction to the estimates of the symbols
 
@@ -83,6 +81,8 @@ proves the window from (a), (b), (c) by the arithmetic of Steps 3–4 (`S-eq:win
   `S-prop:one-loop-window` (`S-eq:window-identity`, `S-eq:window-estimate`).
 * Core `def:symbols`, `prop:momentum-space`(iv), `eq:minimal-form`.
 -/
+
+@[expose] public section
 
 open Filter Matrix CoreLean.MomentumSymbols CoreLean.MomentumMinimal
 open scoped Topology

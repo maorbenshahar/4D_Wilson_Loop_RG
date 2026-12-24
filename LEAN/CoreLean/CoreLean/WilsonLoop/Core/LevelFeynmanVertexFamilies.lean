@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.LevelGaugeVertexFamilies
-import CoreLean.WilsonLoop.Core.TowerFeynmanSymbol
-import CoreLean.WilsonLoop.Core.TowerRangeProjSymbol
-import CoreLean.WilsonLoop.Core.TowerStencilVertices
+module
+
+public import CoreLean.WilsonLoop.Core.LevelGaugeVertexFamilies
+public import CoreLean.WilsonLoop.Core.TowerFeynmanSymbol
+public import CoreLean.WilsonLoop.Core.TowerRangeProjSymbol
+public import CoreLean.WilsonLoop.Core.TowerStencilVertices
 
 /-!
 # The projection and the Feynman operator of the cosets are vertex families
@@ -54,6 +56,8 @@ families of `D̄_0`, `D̄_0ᵀ`, `Π̃` and of the Hessian `𝐇(U(B))` of the f
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-eq:two-brackets`, `S-prop:top-level` (a), (d),
   `S-eq:top-vertices`, `S-lem:top-taylor`, `S-sec:symbols` ("The operators", "Cosets", "Symbols").
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Topology Ring

@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.LandauTrivialFieldAd
-import CoreLean.WilsonLoop.Core.LevelLandauConfig
-import CoreLean.WilsonLoop.Core.Polarisation
+module
+
+public import CoreLean.WilsonLoop.Core.LandauTrivialFieldAd
+public import CoreLean.WilsonLoop.Core.LevelLandauConfig
+public import CoreLean.WilsonLoop.Core.Polarisation
 
 /-!
 # The configuration in the Landau gauge of a level under the constant gauge transformations
@@ -31,6 +33,8 @@ constant transformation `w` itself on the fine lattice.
   `lem:problem-covariance`.
 * Supplement, `S-prop:current-total` ("The lift"), `S-sec:symbols`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

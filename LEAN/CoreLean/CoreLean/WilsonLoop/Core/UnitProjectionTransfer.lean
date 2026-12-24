@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.UnitBondProjOne
+module
+
+public import CoreLean.WilsonLoop.Core.UnitBondProjOne
 
 /-!
 # Transfer of the unit projection between tori
@@ -17,6 +19,8 @@ Elsewhere the projection is the identity.
 
 Core `def:unit-average`, `lem:unit-average-bond`, `prop:relative-average`(viii).
 -/
+
+@[expose] public section
 
 noncomputable section
 

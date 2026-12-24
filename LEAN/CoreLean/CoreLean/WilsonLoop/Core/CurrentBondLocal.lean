@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.CurrentOffsets
-import CoreLean.WilsonLoop.Core.LandauCriticalityMap
-import CoreLean.WilsonLoop.Core.TowerChartAffine
+module
+
+public import CoreLean.WilsonLoop.Core.CurrentOffsets
+public import CoreLean.WilsonLoop.Core.LandauCriticalityMap
+public import CoreLean.WilsonLoop.Core.TowerChartAffine
 
 /-!
 # The current is a bond-local map
@@ -33,6 +35,8 @@ bilinear symbol of the second derivative at `0` of the current `J` of the critic
 * Core (`BALABAN_CORE.tex`) `def:current`, `eq:current`, `lem:current-plaquettes`,
   `lem:current-expansion`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Matrix.Norms.L2Operator

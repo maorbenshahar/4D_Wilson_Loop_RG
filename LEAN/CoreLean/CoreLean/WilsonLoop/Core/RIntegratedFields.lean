@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.ComponentIntegral
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiWithDensity
+module
+
+public import CoreLean.WilsonLoop.Core.ComponentIntegral
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiWithDensity
 
 /-!
 # The fields of a term of `𝐑ϱ`
@@ -53,6 +55,8 @@ integrals over the old fields.
 * Core, `def:r-operation`, the text after `lem:r-integrals`, `lem:r-term`, `thm:r-operation`(i),
   (v), `def:density`(iv), `lem:stage-coordinates`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

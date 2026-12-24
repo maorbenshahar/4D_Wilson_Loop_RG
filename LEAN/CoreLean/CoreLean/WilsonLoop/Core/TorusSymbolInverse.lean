@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.TorusSymbol
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
+module
+
+public import CoreLean.WilsonLoop.Core.TorusSymbol
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
 
 /-!
 # The symbol of the inverse of a family of operators on the tori
@@ -30,6 +32,8 @@ fibre of the inverse is the inverse of the fibre
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open Filter Function Representation
 

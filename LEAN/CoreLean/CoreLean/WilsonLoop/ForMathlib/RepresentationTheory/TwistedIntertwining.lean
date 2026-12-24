@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic
 
-@[expose] public section
-
 /-!
 # Twisted intertwining maps: the maps which shift the isotypic components by a character
 
@@ -58,6 +56,8 @@ The twist is on the left, `σ(h) (f v) = ψ(h) f(ρ(h) v)`, so that no inverse o
 the definition makes sense over a semiring; Mathlib's `Representation.IsIntertwiningMap` is the
 case `ψ = 0`, with the two sides exchanged.  Mathlib candidate.
 -/
+
+@[expose] public section
 
 namespace Representation
 

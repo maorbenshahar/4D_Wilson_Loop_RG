@@ -1,4 +1,6 @@
-import CoreLean.SummationBound
+module
+
+public import CoreLean.SummationBound
 
 /-!
 # The numbers `c₁` and `r₁` of the summation lemma — `lem:summation`
@@ -20,6 +22,8 @@ the statements which choose thresholds before the sequence is given use them as 
 * `Summation.ContSeq.r1_anti_of_mul_le`: `r₁(α, δ)` decreases in `αδ` (upstream's `r1_anti`
   states it in `δ` for the sequences of a `SeqDom`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

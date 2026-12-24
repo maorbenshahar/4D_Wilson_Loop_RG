@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.Locality
 
-@[expose] public section
-
 /-!
 # Second entries on a domain — local Hölder norms and the divergence form on a set of sites
 
@@ -60,6 +58,8 @@ latter notion on an arbitrary set `X` of fine sites, with its local Hölder semi
 * The scale enters through `s = a_j / a₀ = L^j` (in fine units) and the bound `c = γ / a_j²` of the
   seminorm, as in upstream's `CoreLean.Transports.HolderAt`.
 -/
+
+@[expose] public section
 
 open Finset Matrix
 

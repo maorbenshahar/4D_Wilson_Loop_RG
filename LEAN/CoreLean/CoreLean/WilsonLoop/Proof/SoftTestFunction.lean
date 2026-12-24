@@ -7,8 +7,6 @@ public import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
 public import Mathlib.Topology.Instances.ENNReal.Lemmas
 public import Mathlib.Topology.MetricSpace.Lipschitz
 
-@[expose] public section
-
 /-!
 # Soft test functions
 
@@ -83,6 +81,8 @@ the two decompositions, and proves [WL] `lem:soft-decomposition`.
 * [WL] states (ii) as an implication.  The converse holds as well, and
   `softTerm_ne_zero_iff` is the equivalence.
 -/
+
+@[expose] public section
 
 open scoped ENNReal NNReal
 

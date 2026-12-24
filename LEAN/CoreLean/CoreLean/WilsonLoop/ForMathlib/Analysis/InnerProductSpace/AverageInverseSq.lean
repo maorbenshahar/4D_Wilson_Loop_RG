@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.RingInverseSmulConj
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.RingInverseSmulConj
 
 /-!
 # The average of the squared inverse of an operator, `Q T⁻² Q^*`
@@ -34,6 +36,8 @@ properties are those of `LinearMap.averageCovariance`.  For `T` symmetric `T²` 
 
 * Core (`BALABAN_CORE.tex`) `def:operators`(iii), `thm:propagators`(i), (vii).
 -/
+
+@[expose] public section
 
 open Function
 open scoped Ring

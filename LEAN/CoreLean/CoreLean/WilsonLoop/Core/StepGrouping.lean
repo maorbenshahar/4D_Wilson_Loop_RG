@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.StepTests
+module
+
+public import CoreLean.WilsonLoop.Core.StepTests
 
 /-!
 # The factors of a region in the grouping of a step — `eq:new-omega`
@@ -29,6 +31,8 @@ in `Ω_{n+1}` are the same for all the pairs of a region, and the others form th
 * Core, `thm:step-identity` (proof, "The grouping by the new region"), `def:step-regions`,
   `eq:new-omega`, `def:step-weights`(i), (ii), `def:soft-test`.
 -/
+
+@[expose] public section
 
 open Finset
 

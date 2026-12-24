@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.InitialDensity
 
-@[expose] public section
-
 /-!
 # Densities indexed by histories, local densities, and the count of the boundary terms
 
@@ -62,6 +60,8 @@ from `def:density`:
   marked cube (Core, the end of `def:other-terms`(iii)); the sum runs over the pairs `(j, X)`, so a
   domain which carries a boundary term and a relic term is counted once.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset
 

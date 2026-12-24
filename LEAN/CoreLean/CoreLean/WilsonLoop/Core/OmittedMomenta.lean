@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.TorusStep
+module
+
+public import CoreLean.WilsonLoop.Core.TorusStep
 
 /-!
 # Finitely many omitted momenta do not change the limits of the means
@@ -38,6 +40,8 @@ momenta agree with the integrand of the torus there (`IsTorusSymbolOf`).
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-lem:infinite-volume` (proof),
   `S-prop:one-loop-window` (Step 2).
 -/
+
+@[expose] public section
 
 open Filter Finset EuclideanSpace
 open scoped Topology Real

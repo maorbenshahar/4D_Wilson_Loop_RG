@@ -1,5 +1,7 @@
-import Mathlib.RingTheory.Idempotents
-import Mathlib.Tactic.Abel
+module
+
+public import Mathlib.RingTheory.Idempotents
+public import Mathlib.Tactic.Abel
 
 /-!
 # Inverses in a corner of a ring, and their perturbation
@@ -33,6 +35,8 @@ inverse `Y` of `A` is perturbed to an inverse of `A + Γ` by
 * `IsCornerInverse.mul_sub_one_eq_sub_one_of_mul_eq`: there `R(J - 1) = J - 1`, so that for
   `Y = x^{-1}R` the inverse is `x^{-1}R + x^{-1}(J - 1)`.
 -/
+
+@[expose] public section
 
 variable {α : Type*} [Ring α] {R A Y Y' Γ J : α}
 

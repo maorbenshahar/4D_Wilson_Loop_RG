@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Lattice.GField
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
 
-@[expose] public section
-
 /-!
 # Parallel transport of configurations — continuity in a parameter, paths near the identity
 
@@ -36,6 +34,8 @@ The bound is our `List.norm_prod_sub_one_le_pow`
 of `M_N(ℂ)` is the operator norm (`Matrix.Norms.L2Operator`).  `GField.continuous_hol`
 (`Lattice/GField.lean`) is the continuity of the transport for gauge fields with values in `G`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

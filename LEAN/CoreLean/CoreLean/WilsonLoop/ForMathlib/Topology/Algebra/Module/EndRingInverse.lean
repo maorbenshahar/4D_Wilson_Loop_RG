@@ -1,8 +1,10 @@
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.Topology.Algebra.Module.FiniteDimension
-import Mathlib.Topology.Algebra.Module.ModuleTopology
-import Mathlib.Topology.Instances.Matrix
+module
+
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
+public import Mathlib.Topology.Instances.Matrix
 
 /-!
 # The inverse of the endomorphisms of a finite-dimensional space is continuous
@@ -27,6 +29,8 @@ of the operators of a lattice on the functions on a cell, carry only their modul
 * `ContinuousLinearMap.coe_ringInverse`, `LinearMap.toContinuousLinearMap_ringInverse`: in finite
   dimension the inverse of a continuous endomorphism is its inverse as an endomorphism.
 -/
+
+@[expose] public section
 
 namespace Module.End
 

@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.UnitDataTranslation
-import CoreLean.WilsonLoop.GaugeGroup.LieL2
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TranslationL2Congr
+module
+
+public import CoreLean.WilsonLoop.Core.UnitDataTranslation
+public import CoreLean.WilsonLoop.GaugeGroup.LieL2
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TranslationL2Congr
 
 /-!
 # The chart and the operators of `log Z` between data related by a symmetry of the lattice
@@ -58,6 +60,8 @@ with no real setting.  That `Γ_β` commutes with them is proved on all the bond
 * Core `def:unit-average`, `def:grid-maps`(iii), `lem:permuted-grid-maps`, `def:unit-form`(iii).
 * Supplement `S-sec:symbols` ("Cosets").
 -/
+
+@[expose] public section
 
 noncomputable section
 

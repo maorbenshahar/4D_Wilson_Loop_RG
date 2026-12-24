@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.AdmissibleSystem
 public import CoreLean.WilsonLoop.Proof.Tube
 
-@[expose] public section
-
 /-!
 # The couplings and the thresholds of two scales of a tube
 
@@ -41,6 +39,8 @@ of a history are ([WL] `eq:tube-two-six`).
   `CoreLean.WilsonLoop.Tube.one_add_rpow_le`: the three inequalities of
   [WL] `eq:tube-two-eight`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

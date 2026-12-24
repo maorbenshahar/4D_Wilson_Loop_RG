@@ -9,8 +9,6 @@ public import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
 public import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
 public import CoreLean.WilsonLoop.Core.ZeroCouplingLimit
 
-@[expose] public section
-
 /-!
 # The total of the Gaussian factors
 
@@ -87,6 +85,8 @@ Supplement `S-prop:gaussian-total`: on a torus of the chain `𝔗_∞`, the symb
 * [WL] `lem:zero-coupling-family`, `lem:infinite-volume`(iii).
 * Core `prop:polarisation`, `lem:action-coefficient`, `lem:minimal-sums`.
 -/
+
+@[expose] public section
 
 open Filter Matrix CoreLean.MomentumSymbols CoreLean.MomentumMinimal
 open scoped Topology Matrix.Norms.L2Operator

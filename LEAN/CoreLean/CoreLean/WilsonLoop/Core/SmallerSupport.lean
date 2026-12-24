@@ -1,14 +1,16 @@
-import CoreLean.WilsonLoop.Core.BoundaryField
-import CoreLean.WilsonLoop.Core.ConstraintLocality
-import CoreLean.WilsonLoop.Core.FieldAverageLocality
-import CoreLean.WilsonLoop.Core.LocalDeviationTest
-import CoreLean.WilsonLoop.Core.MeanTransport
-import CoreLean.WilsonLoop.Core.Minimiser
-import CoreLean.WilsonLoop.Core.RegularFieldsMove
-import CoreLean.WilsonLoop.Core.SequenceSiteDistance
-import CoreLean.WilsonLoop.Core.SiteNeighbourhood
-import CoreLean.WilsonLoop.Core.StepBackground
-import CoreLean.WilsonLoop.Lattice.RootedForest
+module
+
+public import CoreLean.WilsonLoop.Core.BoundaryField
+public import CoreLean.WilsonLoop.Core.ConstraintLocality
+public import CoreLean.WilsonLoop.Core.FieldAverageLocality
+public import CoreLean.WilsonLoop.Core.LocalDeviationTest
+public import CoreLean.WilsonLoop.Core.MeanTransport
+public import CoreLean.WilsonLoop.Core.Minimiser
+public import CoreLean.WilsonLoop.Core.RegularFieldsMove
+public import CoreLean.WilsonLoop.Core.SequenceSiteDistance
+public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
+public import CoreLean.WilsonLoop.Core.StepBackground
+public import CoreLean.WilsonLoop.Lattice.RootedForest
 
 /-!
 # The new background on a smaller support — `lem:localised-background`
@@ -90,6 +92,8 @@ The numbers of the lemma exist for every block size `M_c` beyond a bound
   `prop:comparison`, `lem:two-minimisers`, `lem:gauged-bound`, `prop:relative-average-order`(vi),
   `def:distance`, `def:support`, `def:axial-gauge`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator ENNReal
 

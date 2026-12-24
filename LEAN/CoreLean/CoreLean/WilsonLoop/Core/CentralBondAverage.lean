@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.BlockAverageLocality
-import CoreLean.WilsonLoop.Core.CentralBondEquation
-import CoreLean.WilsonLoop.Core.UnitAverageBondBridge
-import CoreLean.WilsonLoop.Lattice.Form1SupNorm
+module
+
+public import CoreLean.WilsonLoop.Core.BlockAverageLocality
+public import CoreLean.WilsonLoop.Core.CentralBondEquation
+public import CoreLean.WilsonLoop.Core.UnitAverageBondBridge
+public import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 
 /-!
 # The central bond is determined by the average
@@ -48,6 +50,8 @@ central bond (`GaugeGroup.IsLogRadius.exists_norm_sub_one_le_of_meanLog`,
 * Core (`BALABAN_CORE.tex`), `lem:central-bond`, `def:block-paths`, `def:average`,
   `def:step-setting`(ii).
 -/
+
+@[expose] public section
 
 open Matrix
 

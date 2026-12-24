@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.MinimalOrbit
-import CoreLean.WilsonLoop.Core.VariationalCovariance
+module
+
+public import CoreLean.WilsonLoop.Core.MinimalOrbit
+public import CoreLean.WilsonLoop.Core.VariationalCovariance
 
 /-!
 # The minimal configurations of gauge transformed data
@@ -20,6 +22,8 @@ data.  Their regularity is in `Core/MinimalOrbitRegular.lean`.
 
 * Core `thm:minimiser`(i), (ii), `lem:problem-covariance`, `def:minimal`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

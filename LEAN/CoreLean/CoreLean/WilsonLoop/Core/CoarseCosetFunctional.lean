@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.CosetLevelFunctional
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochRestrict
-import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
+module
+
+public import CoreLean.WilsonLoop.Core.CosetLevelFunctional
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochRestrict
+public import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
 
 /-!
 # The functional of the level `0` on coarse cosets, as a sum over the fine cosets
@@ -39,6 +41,8 @@ those of the Feynman and ghost operators of the cosets (`det_blochBlockMap_ne_ze
 
 * Supplement `S-sec:symbols` ("Cosets"), `S-eq:two-brackets`, `S-prop:one-loop-window` (Step 2).
 -/
+
+@[expose] public section
 
 open Finset Function LinearMap Representation
 

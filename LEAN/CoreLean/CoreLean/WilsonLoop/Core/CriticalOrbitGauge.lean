@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.DeterminingSetBridge
-import CoreLean.WilsonLoop.Core.TorusComparison
+module
+
+public import CoreLean.WilsonLoop.Core.DeterminingSetBridge
+public import CoreLean.WilsonLoop.Core.TorusComparison
 
 /-!
 # Identifying a critical configuration up to gauge
@@ -13,6 +15,8 @@ import CoreLean.WilsonLoop.Core.TorusComparison
 
 * Core `thm:minimiser`(ii), `thm:background-field`(iii), `eq:moved-minimiser`.
 -/
+
+@[expose] public section
 
 namespace CoreLean.WilsonLoop
 

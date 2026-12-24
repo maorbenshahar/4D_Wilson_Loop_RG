@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Proof.StoppingIndex
 public import CoreLean.WilsonLoop.Proof.Tube
 
-@[expose] public section
-
 /-!
 # The cube sizes of two scales
 
@@ -33,6 +31,8 @@ In terms of the number `a` of steps between the scale `n` and the unit scale and
 * `CoreLean.WilsonLoop.StoppingData.cubeSize_add_le`,
   `CoreLean.WilsonLoop.StoppingData.cubeSize_add_le_succ_mul_rpow`: the two inequalities.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.GaugeGroup.AdaptedChart
 public import CoreLean.WilsonLoop.Core.UnitAverageContinuity
 public import CoreLean.WilsonLoop.Core.RealNearTrivial
 
-@[expose] public section
-
 /-!
 # The coordinates of the fluctuation are a chart adapted to the averages
 
@@ -88,6 +86,8 @@ averages on `𝖼'` completed by the fixed field (`glueAverage`), `Ψ = fluctCoo
   `def:unit-average`(i), (ii), `lem:average-domain`(ii), `lem:unit-average-bond`(i), (iv),
   `eq:central-jacobian`, `eq:central-change`.
 -/
+
+@[expose] public section
 
 open Function MeasureTheory Filter Topology Set
 

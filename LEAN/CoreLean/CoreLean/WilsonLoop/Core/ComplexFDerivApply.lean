@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.TaylorSymbolEquation
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
+module
+
+public import CoreLean.WilsonLoop.Core.TaylorSymbolEquation
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
 
 /-!
 # The calculus of the complex second derivative
@@ -32,6 +34,8 @@ Landau system, `J(0) = 0` being the current of the trivial configuration (Supple
 * `complexFDeriv₂_clm_apply_of_apply_eq_zero`: `(A J)~₂ = Ã(0) J̃₂ + (DA[·]DJ[·] + its flip)~`
   where `J(0) = 0`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.LevelOperators
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.LinHom
 
-@[expose] public section
-
 /-!
 # Families of maps of the configurations covariant under the translations
 
@@ -47,6 +45,8 @@ the levels and of the cosets are covariant (`Core/CosetOperatorTranslation.lean`
 
 * Supplement `S-sec:symbols` ("Cosets", "Symbols").
 -/
+
+@[expose] public section
 
 open Function LinearMap Representation
 open scoped Topology

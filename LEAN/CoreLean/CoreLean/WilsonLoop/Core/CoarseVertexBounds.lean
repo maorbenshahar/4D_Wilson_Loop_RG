@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.TopGaugeVertices
-import CoreLean.WilsonLoop.Core.TopFibreBounds
+module
+
+public import CoreLean.WilsonLoop.Core.TopGaugeVertices
+public import CoreLean.WilsonLoop.Core.TopFibreBounds
 
 /-!
 # The two coarse determinants of the top level
@@ -17,6 +19,8 @@ projections annihilate the constant parts of the two outer factors. Thus the onl
 vertices left are the two paths through the shifted propagator in
 `S-eq:coarse-projection-term` (Supplement `S-prop:top-level` (d)).
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Matrix.Norms.L2Operator Real LinearMap.ModuleTopology

@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.DensityStep
-import CoreLean.WilsonLoop.Core.FirstStepRegular
-import CoreLean.WilsonLoop.Core.StepSupport
+module
+
+public import CoreLean.WilsonLoop.Core.DensityStep
+public import CoreLean.WilsonLoop.Core.FirstStepRegular
+public import CoreLean.WilsonLoop.Core.StepSupport
 
 /-!
 # The step data of the construction — `lem:step-term`, `prop:history-regular`
@@ -29,6 +31,8 @@ the step give regularity of `V₀` by `lem:old-tests`(i).
   at the orders `n ≥ 1`, `lem:old-tests`(i) at the order `0`) discharged; the gauge invariance of
   `Φ` on the fibres is assumed.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

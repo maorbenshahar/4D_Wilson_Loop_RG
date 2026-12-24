@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.RComponentComm
 
-@[expose] public section
-
 /-!
 # The product `Π_{X ∈ 𝒳} 𝐑_X` of the operations of the components, and `lem:r-integrals`
 
@@ -66,6 +64,8 @@ which the single `𝐑_X` lives, and connects them.
 * Core, `def:r-operation`(iii), (iv), `eq:r-component` and the remark after it,
   `lem:r-normalisation`, `lem:r-integrals`, `eq:r-integrals`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
 

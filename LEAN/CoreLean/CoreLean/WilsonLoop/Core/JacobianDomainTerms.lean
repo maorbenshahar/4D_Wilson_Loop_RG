@@ -9,8 +9,6 @@ public import CoreLean.WilsonLoop.Core.DomainTerms
 public import CoreLean.WilsonLoop.Core.PairSpaceChart
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Field.Slack
 
-@[expose] public section
-
 /-!
 # The Jacobian terms on upstream's pairs of a domain — `lem:pair-terms` for `𝖹`
 
@@ -70,6 +68,8 @@ representatives of ours (`exists_isPairSpaceConfigRep_of_mem_pairSpace`).
   `def:pair-space`, `eq:space-admissible`, `def:regular-terms`(i)–(iii), (vii), sec:terms;
   Supplement `S-lem:zero-order-family`.
 -/
+
+@[expose] public section
 
 open Set Complex
 

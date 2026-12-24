@@ -9,8 +9,6 @@ public import CoreLean.WilsonLoop.Lattice.GFieldConfig
 public import Mathlib.MeasureTheory.Measure.Complex
 public import Mathlib.MeasureTheory.VectorMeasure.WithDensity
 
-@[expose] public section
-
 /-!
 # The average of a gauge field and the renormalisation transformation
 
@@ -100,6 +98,8 @@ of `lem:logarithm`(ii) (`CoreLean.GaugeGroup.IsLogRadius`); such a number exists
 * Only one step is formalised.  The iterate requires the identification of the lattices with
   `L ^ (k + 1) * n` and `L * (L ^ k * n)` sites per side.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

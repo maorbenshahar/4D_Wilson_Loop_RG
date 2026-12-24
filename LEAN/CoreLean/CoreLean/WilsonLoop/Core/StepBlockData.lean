@@ -1,5 +1,7 @@
-import CoreLean.RAF5
-import CoreLean.WilsonLoop.Core.StepCriticalScale
+module
+
+public import CoreLean.RAF5
+public import CoreLean.WilsonLoop.Core.StepCriticalScale
 
 /-!
 # The real block data of a step without large fields
@@ -16,6 +18,8 @@ import CoreLean.WilsonLoop.Core.StepCriticalScale
 
 * Core `prop:action-fluctuation`, `eq:coordinates-constant`, `thm:minimiser`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

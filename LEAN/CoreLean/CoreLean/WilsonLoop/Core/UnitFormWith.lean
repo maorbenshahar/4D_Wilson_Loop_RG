@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.UnitForm
 
-@[expose] public section
-
 /-!
 # The form of the unit lattice for given operators and a given current
 
@@ -46,6 +44,8 @@ of its three terms to itself preserves it (`unitFormWith_apply_map`).  The chang
 * Core `def:unit-form`, `eq:unit-form`, `def:landau-operators`(ii)–(iv).
 * Supplement `S-prop:current-terms`(b), `S-eq:step-form`.
 -/
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 

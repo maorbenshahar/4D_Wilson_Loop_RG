@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BoundaryChangeProp
-import CoreLean.WilsonLoop.Core.LocalisedBackgroundStep
-import CoreLean.WilsonLoop.Core.StepInnerOuter
+module
+
+public import CoreLean.WilsonLoop.Core.BoundaryChangeProp
+public import CoreLean.WilsonLoop.Core.LocalisedBackgroundStep
+public import CoreLean.WilsonLoop.Core.StepInnerOuter
 
 /-!
 # The numbers of the change of variables near the boundary — `prop:boundary-change`
@@ -40,6 +42,8 @@ the background of `Core/LocalisedBackground.lean` (`lem:localised-background`,
 * Core, `prop:boundary-change` and its proof, `def:boundary-field`, `lem:localised-background`,
   `lem:old-tests`(iii), `lem:logarithm`.
 -/
+
+@[expose] public section
 
 open Finset
 

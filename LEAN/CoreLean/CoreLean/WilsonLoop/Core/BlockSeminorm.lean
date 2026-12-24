@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.WalkTermFamily
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.LocallyConvex.FiniteDimensional
 
-@[expose] public section
-
 /-!
 # Continuous block seminorms and linear gauge actions — `def:block-bounds`
 
@@ -72,6 +70,8 @@ terms use, each as its own predicate, so that every statement takes only what it
 
 * Core, `def:block-bounds`, `lem:walk-expansion-parameters`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

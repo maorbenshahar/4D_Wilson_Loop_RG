@@ -4,8 +4,6 @@ public import Mathlib.Data.List.GetD
 public import CoreLean.WilsonLoop.Proof.Corners
 public import CoreLean.WilsonLoop.Proof.Segments
 
-@[expose] public section
-
 /-!
 # The lift of a loop to `ℤ⁴`
 
@@ -32,6 +30,8 @@ geometry is read on its lift `CoreLean.WilsonLoop.Loop.liftSite` to `ℤ⁴`
   length.
 * `CoreLean.WilsonLoop.Loop.IsSegment.sub_lt`: a segment has fewer than `n` bonds.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,7 +1,9 @@
-import CoreLean.RetainedDivergenceFixedFieldNorm
-import CoreLean.RetainedStepBackground
-import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
-import CoreLean.WilsonLoop.Core.TrivialBackgroundField
+module
+
+public import CoreLean.RetainedDivergenceFixedFieldNorm
+public import CoreLean.RetainedStepBackground
+public import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
+public import CoreLean.WilsonLoop.Core.TrivialBackgroundField
 
 /-!
 # The background field at a regular base — `thm:background-field`(i)–(iv)
@@ -97,6 +99,8 @@ definite object.
   `eq:background-derivative`,
   `thm:critical`(i), (ii), `thm:minimiser`(i), (ii), `def:axial-gauge`, `lem:axial-representative`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

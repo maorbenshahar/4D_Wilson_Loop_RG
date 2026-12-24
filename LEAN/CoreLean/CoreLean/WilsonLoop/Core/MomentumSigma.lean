@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
-@[expose] public section
-
 /-!
 # The symbols `σ_{μν}` at small momenta
 
@@ -65,6 +63,8 @@ those proofs could use the lemmas here.
 * Core `prop:momentum-space`(iii), (iv), `eq:minimal-form`, `lem:action-coefficient`(iii).
 * Supplement `S-prop:gaussian-total`, "The symbols".
 -/
+
+@[expose] public section
 
 open Finset
 

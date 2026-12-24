@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.BubbleIntegrand
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMomentsBilinear
 public import CoreLean.WilsonLoop.GaugeGroup.Killing
 
-@[expose] public section
-
 /-!
 # The angular averages of the bubble integrand and the coefficient of the logarithm
 
@@ -87,6 +85,8 @@ normalisation `slopeConstant = 11 casimir/(24π²) = 2c`.
   "Traces", "Angular averages", "Sum"; `eq:convective-average`, `eq:angular-coefficient`;
   `lem:infrared`, `eq:infrared-expansion`.
 -/
+
+@[expose] public section
 
 open Set Metric Filter MeasureTheory Measure Module Real
 open scoped RealInnerProductSpace

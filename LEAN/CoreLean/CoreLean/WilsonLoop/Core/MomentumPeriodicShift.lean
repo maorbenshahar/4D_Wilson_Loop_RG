@@ -1,5 +1,7 @@
-import CoreLean.MomentumPhi
-import CoreLean.WilsonLoop.Core.FibreSymbolUnique
+module
+
+public import CoreLean.MomentumPhi
+public import CoreLean.WilsonLoop.Core.FibreSymbolUnique
 
 /-!
 # Periodicity of symbols in lattice angles
@@ -18,6 +20,8 @@ momentum.
 
 Core `def:symbols`, Supplement `S-sec:symbols`.
 -/
+
+@[expose] public section
 
 open CoreLean.MomentumSymbols
 open scoped Real

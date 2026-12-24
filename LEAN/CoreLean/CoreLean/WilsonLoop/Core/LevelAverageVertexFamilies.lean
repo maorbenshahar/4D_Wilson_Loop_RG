@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.LevelGaugeVertexFamilies
-import CoreLean.WilsonLoop.Core.StencilBlochVertices
-import CoreLean.WilsonLoop.Core.StepBondStencil
-import CoreLean.WilsonLoop.Core.TowerAverageSymbol
+module
+
+public import CoreLean.WilsonLoop.Core.LevelGaugeVertexFamilies
+public import CoreLean.WilsonLoop.Core.StencilBlochVertices
+public import CoreLean.WilsonLoop.Core.StepBondStencil
+public import CoreLean.WilsonLoop.Core.TowerAverageSymbol
 
 /-!
 # The averages of the levels along the chain are vertex families
@@ -54,6 +56,8 @@ bond-local stencil, `isDecimatedBondLocalStencil_bareMapFamily_levelStepAt`).  W
   `S-prop:top-level` (b), `S-eq:top-vertices`, `S-lem:top-taylor`.
 * Core `prop:relative-average`(i), `eq:composite-linear-part`.
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Topology Matrix.Norms.L2Operator

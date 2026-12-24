@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpSub
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.Weighted
-import CoreLean.WilsonLoop.Proof.SoftShells
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpSub
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.Weighted
+public import CoreLean.WilsonLoop.Proof.SoftShells
 
 /-!
 # Integrating the comparison on a matched label
@@ -24,6 +26,8 @@ on the larger region `min(fᴬ, fᴮ) < (1 + 2κ)t` in [WL] restricts to this on
 The factor `D` in `eq:lf-comparison` can depend on the label. The comparison of the
 words is needed only on the intersection, even if the two supports differ.
 -/
+
+@[expose] public section
 
 open MeasureTheory Real
 

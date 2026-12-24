@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.FreeData
-import CoreLean.WilsonLoop.Core.OldTestsPlaquettes
-import CoreLean.WilsonLoop.Core.StraightPlaquettes
+module
+
+public import CoreLean.WilsonLoop.Core.FreeData
+public import CoreLean.WilsonLoop.Core.OldTestsPlaquettes
+public import CoreLean.WilsonLoop.Core.StraightPlaquettes
 
 /-!
 # `lem:old-tests`(i): the two minimal configurations of a cube are regular
@@ -36,6 +38,8 @@ are regular, and by `thm:minimiser`(i) (`eq:old-tests-regular`)
 * Core, `lem:old-tests` and its proof of (i), `eq:old-tests-regular`; `thm:minimiser`(i),
   `def:cube-minimiser`(ii) and the remark after it, `def:regular-data`.
 -/
+
+@[expose] public section
 
 open Filter (atBot atTop eventually_ge_atTop)
 

@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.PSeries
 public import CoreLean.WilsonLoop.Proof.Reduction
 public import Mathlib.Analysis.SpecificLimits.Basic
 
-@[expose] public section
-
 /-!
 # The physical quotient: the comparison of two cutoffs from the bounds on two runs
 
@@ -92,6 +90,8 @@ and `eq:constant-swap` turn these into `|W_{K+1} - W_K| ≤ C' a_K`, and the seq
 * Supplement: `S-def:close-densities`, `S-eq:comparison-scales`, `S-lem:young-constants`,
   `S-eq:loop-numbers`, `S-prop:dressed-loops-two-runs`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

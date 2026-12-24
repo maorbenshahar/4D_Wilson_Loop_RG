@@ -1,9 +1,11 @@
-import Mathlib.Algebra.CharP.Invertible
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
-import Mathlib.LinearAlgebra.QuadraticForm.Radical
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
+module
+
+public import Mathlib.Algebra.CharP.Invertible
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+public import Mathlib.LinearAlgebra.QuadraticForm.Radical
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
 
 /-!
 # The radical and the rank of a quadratic form, and perturbations of low rank
@@ -24,6 +26,8 @@ radical (`QuadraticMap.radical`), so that "rank at most `r`" is `dim E ≤ r + d
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:activity-term` (the proof, step E), through
   `ForMathlib/Probability/GaussianFormExp.lean`.
 -/
+
+@[expose] public section
 
 open Module
 

@@ -1,10 +1,12 @@
-import CoreLean.LevelsBridge
-import CoreLean.RAF7
-import CoreLean.RelativeAverageRef
-import CoreLean.RemainderAnalytic
-import CoreLean.RetainedVariationalTangent
-import CoreLean.WilsonLoop.Core.LandauTrivialField
-import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
+module
+
+public import CoreLean.LevelsBridge
+public import CoreLean.RAF7
+public import CoreLean.RelativeAverageRef
+public import CoreLean.RemainderAnalytic
+public import CoreLean.RetainedVariationalTangent
+public import CoreLean.WilsonLoop.Core.LandauTrivialField
+public import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
 
 /-!
 # The linearisation of the Landau critical field at the trivial base
@@ -42,6 +44,8 @@ which the rows vanish, the constraint is `𝔟_Y(c) = a_c^{-1} Y(c)` for small `
 * Supplement `S-lem:level-lift`(ii), (iii).
 * Core `thm:background-field`(ii), `prop:relative-average-order`(i), `eq:constraint-field`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

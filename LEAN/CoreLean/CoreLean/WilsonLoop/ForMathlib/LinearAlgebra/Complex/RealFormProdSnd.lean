@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSchur
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ProdSndMap
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSchur
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ProdSndMap
 
 /-!
 # Positive definite maps of complexifications acting on each slice
@@ -26,6 +28,8 @@ injective symbol of the gradient (`RealForm.isPosDef_adjoint_comp_self`).
 * `RealForm.adjoint_prodSndMap`, `RealForm.IsPosDef.prodSndMap`: the adjoint of a map acting on
   each slice acts on each slice, and it is positive definite when the map of one slice is.
 -/
+
+@[expose] public section
 
 open Function
 

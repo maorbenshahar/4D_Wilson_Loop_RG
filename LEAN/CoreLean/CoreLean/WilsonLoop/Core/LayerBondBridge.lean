@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.GridCentresTorus
 public import CoreLean.WilsonLoop.Core.SeqDomBridge
 public import CoreLean.WilsonLoop.Core.TorusLatticesPatches
 
-@[expose] public section
-
 /-!
 # The bonds of the layers and the data on them — `layerBonds ≃ LBond`, `Data.toLayer`
 
@@ -71,6 +69,8 @@ The fine configurations of upstream are `(U.cast D.size_eq_N0).toConfig`
 
 * Core, `def:sequence` and the remark after it, `def:regular-fields`(ii), `def:average`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

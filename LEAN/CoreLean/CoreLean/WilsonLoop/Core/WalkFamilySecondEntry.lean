@@ -1,9 +1,13 @@
-import CoreLean.LASELocal
-import CoreLean.P3V2b
-import CoreLean.SecondEntry23
-import CoreLean.WilsonLoop.Core.StepWalksUpstream
-import CoreLean.WilsonLoop.Core.WalkTermFamilyReal
-import CoreLean.WilsonLoop.Lattice.PlaqIn
+module
+
+public import CoreLean.LASELocal
+public import CoreLean.P3V2b
+public import CoreLean.SecondEntry23
+public import CoreLean.WilsonLoop.Core.StepWalksUpstream
+public import CoreLean.WilsonLoop.Core.WalkTermFamilyReal
+public import CoreLean.WilsonLoop.Lattice.PlaqIn
+public import CoreLean.SecondEntry20
+public import CoreLean.SecondEntry22
 
 /-!
 # The second entry of a walk family
@@ -35,6 +39,8 @@ the whole torus. These conditions are separate from admissibility on the region 
 Core, `def:configurations`, `eq:same-second-entry`, `lem:second-entry`, `lem:real-walk-families`,
 `lem:unit-inverse-walks`, `lem:unit-second-entry`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

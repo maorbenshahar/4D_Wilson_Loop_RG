@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.CriticalFieldsClosed
-import CoreLean.WilsonLoop.Core.FreeData
-import CoreLean.WilsonLoop.Core.RegularDataClosed
-import CoreLean.WilsonLoop.ForMathlib.Topology.ClosedGraph
+module
+
+public import CoreLean.WilsonLoop.Core.CriticalFieldsClosed
+public import CoreLean.WilsonLoop.Core.FreeData
+public import CoreLean.WilsonLoop.Core.RegularDataClosed
+public import CoreLean.WilsonLoop.ForMathlib.Topology.ClosedGraph
 
 /-!
 # The continuity of the minimiser up to gauge, and the minimiser with free data
@@ -57,6 +59,8 @@ the critical fields of `𝔘_W(B₃ a^v_1)` form a closed set (`isClosed_regular
 * Core, `thm:minimiser`, `thm:support`, `def:minimal`(i), `def:support`(iii),
   `prop:constraint-chart`(iii), (v), `sec:free-data`, `def:cube-minimiser`, `lem:step-term`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.VertexChainRule
+module
+
+public import CoreLean.WilsonLoop.Core.VertexChainRule
 
 /-!
 # The Taylor symbols of a composite and of the solution of an equation
@@ -49,6 +51,8 @@ cell,
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-lem:top-taylor` (i), `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open Filter Function Representation AddAction
 open scoped Topology

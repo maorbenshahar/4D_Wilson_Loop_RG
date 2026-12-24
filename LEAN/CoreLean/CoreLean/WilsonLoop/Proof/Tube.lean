@@ -3,8 +3,6 @@ module
 public import CoreLean.CascadeFactor
 public import CoreLean.WilsonLoop.Proof.InverseSquare
 
-@[expose] public section
-
 /-!
 # The tube of a target
 
@@ -63,6 +61,8 @@ The couplings of a history are `g_j = x_j^{-1/2}`, written `(√x_j)⁻¹`.  The
 `x_n ≤ (1 + β₀ / 3) x_m`, and `g_n ≤ (1 + β₀) (n - m)^{1/2} g_m` from
 `x_m ≤ (1 + β₀) (n - m) x_n`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

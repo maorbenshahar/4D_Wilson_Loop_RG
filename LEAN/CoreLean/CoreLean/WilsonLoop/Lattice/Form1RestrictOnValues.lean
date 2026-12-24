@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Lattice.Form1SupNorm
+module
+
+public import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 
 /-!
 # The values of the restriction of a form to the bonds of a set
@@ -20,6 +22,8 @@ most of the library is downstream of that file.
 
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `def:norms`(i).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

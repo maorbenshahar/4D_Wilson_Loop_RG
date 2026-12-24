@@ -1,4 +1,6 @@
-import Mathlib.LinearAlgebra.SesquilinearForm.Basic
+module
+
+public import Mathlib.LinearAlgebra.SesquilinearForm.Basic
 
 /-!
 # The sum of a sesquilinear form over the points of a finite set
@@ -12,6 +14,8 @@ the inner product of a real inner product space it is the inner product of `PiLp
 
 * `LinearMap.piSum X b`: the form `(f, g) ↦ Σ_x b(f x, g x)` on the functions `X → V`.
 -/
+
+@[expose] public section
 
 namespace LinearMap
 

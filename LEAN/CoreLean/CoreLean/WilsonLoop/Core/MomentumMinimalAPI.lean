@@ -3,8 +3,6 @@ module
 public import CoreLean.MomentumMinimal
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
 
-@[expose] public section
-
 /-!
 # Upstream's fibre energy through the wedge norms
 
@@ -36,6 +34,8 @@ Upstream candidates, for `CoreLean/MomentumMinimal.lean`, where `Fq`, `VF`, `lag
 read in `Core/SFOneLayerFibreAPI.lean`.  Upstream's files are not edited here (`MomentumMinimal`
 has about 1,900 modules downstream).
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.BoundaryChangeExistence
-import CoreLean.WilsonLoop.Core.OldTestsExistence
-import CoreLean.WilsonLoop.Core.StepReferenceFamily
-import CoreLean.WilsonLoop.Core.WLRegime
+module
+
+public import CoreLean.WilsonLoop.Core.BoundaryChangeExistence
+public import CoreLean.WilsonLoop.Core.OldTestsExistence
+public import CoreLean.WilsonLoop.Core.StepReferenceFamily
+public import CoreLean.WilsonLoop.Core.WLRegime
 
 /-!
 # The numbers of a step of the Core — `lem:old-tests`, `prop:boundary-change`
@@ -41,6 +43,8 @@ with a lower rate `δ₂` (`IsOldTestsConstants.exists_isBoundaryChangeConstants
   `thm:fluctuation-coordinates`.
 * [WL] `app:constants`, stage 2.
 -/
+
+@[expose] public section
 
 open Filter
 

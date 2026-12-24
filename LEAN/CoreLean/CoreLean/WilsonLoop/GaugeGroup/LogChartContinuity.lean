@@ -1,5 +1,7 @@
-import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
-import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
+public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 
 /-!
 # The logarithm chart of the gauge group is continuous near `1`
@@ -22,6 +24,8 @@ continuous at every `W` with `‖W - 1‖ < 2` in the operator norm, from the co
 
 * Core `lem:logarithm`.
 -/
+
+@[expose] public section
 
 open Filter Metric
 open scoped Topology Matrix.Norms.L2Operator

@@ -1,9 +1,11 @@
-import CoreLean.WilsonLoop.Core.CurrentLinearPart
-import CoreLean.WilsonLoop.Core.HessianPlaquetteDeriv
-import CoreLean.WilsonLoop.GaugeGroup.LieCProjForm
-import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
-import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
-import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
+module
+
+public import CoreLean.WilsonLoop.Core.CurrentLinearPart
+public import CoreLean.WilsonLoop.Core.HessianPlaquetteDeriv
+public import CoreLean.WilsonLoop.GaugeGroup.LieCProjForm
+public import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
+public import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
+public import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
 
 /-!
 # The derivative of the current at the trivial configuration is the Hessian
@@ -52,6 +54,8 @@ through `1` whose values are differentiable (`Config.hasFDerivAt_current_of_eq_o
 * Core `def:current`, `eq:current`, `def:hessian`, `lem:current-expansion`(i).
 * Supplement `S-prop:current-terms`(c) ("`j₁ = 𝐇(1)A₁`, since `∂J(1)[A₁] = 𝐇(1)A₁`").
 -/
+
+@[expose] public section
 
 open Filter Complex
 open scoped Topology Matrix.Norms.L2Operator

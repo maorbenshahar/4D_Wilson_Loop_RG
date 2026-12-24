@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 public import CoreLean.WilsonLoop.GaugeGroup.Polish
 public import HaarChartDensity.ChangeOfVariables
 
-@[expose] public section
-
 /-!
 # The Haar measure in coordinates adapted to a map — change of variables, exponential charts
 
@@ -86,6 +84,8 @@ formula `eq:jacobian` nor `eq:central-change` of the Core, and on the lattice it
 * Core, `lem:haar-density`, `thm:fluctuation-coordinates`(iii) and its proof,
   `eq:fluctuation-jacobian`, `eq:jacobian`, `eq:central-change`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Metric Set Filter Topology Function
 

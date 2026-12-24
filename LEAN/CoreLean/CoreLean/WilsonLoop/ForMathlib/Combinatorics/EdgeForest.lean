@@ -1,6 +1,8 @@
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Data.Set.Card.Arithmetic
-import Mathlib.Order.Lattice.Nat
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Data.Set.Card.Arithmetic
+public import Mathlib.Order.Lattice.Nat
 
 /-!
 # Rooted forests of edges of a multigraph
@@ -59,6 +61,8 @@ joined by one link to a tree of lower rank or to a vertex outside all of them
 * The structure carries its parent function, which is explicit for the trees in use and on which
   `transport` recurses.
 -/
+
+@[expose] public section
 
 variable {V β V' β' : Type*}
 

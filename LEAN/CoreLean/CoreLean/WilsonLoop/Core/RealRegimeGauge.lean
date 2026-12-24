@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.UnitAverageCovariance
 public import CoreLean.WilsonLoop.Core.UnitFormCovariance
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
 
-@[expose] public section
-
 /-!
 # The real regime of the data of a step is gauge invariant
 
@@ -50,6 +48,8 @@ configuration `U(B)` in the Landau gauge, of which the minimiser is a gauge tran
 * [WL] `eq:gaussian-normalisation`, `lem:zero-coupling-family`.
 * Supplement `S-prop:one-loop-window` (Step 1).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

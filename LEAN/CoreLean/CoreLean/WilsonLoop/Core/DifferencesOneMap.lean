@@ -1,4 +1,6 @@
-import CoreLean.RetainedUnitForm
+module
+
+public import CoreLean.RetainedUnitForm
 
 /-!
 # The differences and the Hessian at `U = 1` have real coefficients
@@ -25,6 +27,8 @@ preserve the `𝔤`-valued forms (`WilsonLoop.hessLin_one_apply_mem`,
 
 * Core `def:differences`, `def:hessian`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

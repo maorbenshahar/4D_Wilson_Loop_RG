@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.MinimiserSetting
 public import CoreLean.WilsonLoop.Core.OperationFactors
 public import CoreLean.WilsonLoop.Core.StageCovariance
 
-@[expose] public section
-
 /-!
 # The invariance under the gauge fixings of the stages
 
@@ -102,6 +100,8 @@ of the stages, and states (i) and (iii).
   `lem:axial-representative`, `lem:preparatory-geometry`, `lem:r-decomposition`, `lem:average`,
   `thm:minimiser`, `thm:support`, `def:r-operation`(i).
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset
 

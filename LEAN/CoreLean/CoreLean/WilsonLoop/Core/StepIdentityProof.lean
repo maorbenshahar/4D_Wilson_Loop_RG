@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.StepChangeOfVariables
-import CoreLean.WilsonLoop.Core.StepGaugeFixing
-import CoreLean.WilsonLoop.Core.StepGrouping
-import CoreLean.WilsonLoop.Core.StepRegionWeight
-import CoreLean.WilsonLoop.Lattice.GlueIntegral
+module
+
+public import CoreLean.WilsonLoop.Core.StepChangeOfVariables
+public import CoreLean.WilsonLoop.Core.StepGaugeFixing
+public import CoreLean.WilsonLoop.Core.StepGrouping
+public import CoreLean.WilsonLoop.Core.StepRegionWeight
+public import CoreLean.WilsonLoop.Lattice.GlueIntegral
 
 /-!
 # The proof of the identity of the step — `thm:step-identity`, `eq:step-identity`
@@ -68,6 +70,8 @@ The three weights and the regularity hypotheses are defined in `Core/StepRegionW
   `def:soft-test`, `lem:gauge-fixing`, `lem:average`(iii), `lem:old-tests`,
   `thm:fluctuation-coordinates`(iii).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

@@ -1,6 +1,8 @@
-import CoreLean.BlockHolonomiesII
-import CoreLean.LevelsBridge
-import CoreLean.RelativeAverageKernelsCount
+module
+
+public import CoreLean.BlockHolonomiesII
+public import CoreLean.LevelsBridge
+public import CoreLean.RelativeAverageKernelsCount
 
 /-!
 # Bounds of a field and of a form on the region of a bond
@@ -30,6 +32,8 @@ small.  Upstream reads them in integer coordinates, on the points `x ∈ ℤ⁴`
 
 * Core, `def:bonds`, `prop:regular-averages`, `prop:relative-average-order`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

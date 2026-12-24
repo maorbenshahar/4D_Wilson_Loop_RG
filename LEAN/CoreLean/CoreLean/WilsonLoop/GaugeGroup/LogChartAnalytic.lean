@@ -3,8 +3,6 @@ module
 public import CoreLean.ChartLog
 public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 
-@[expose] public section
-
 /-!
 # The logarithm `(1/i) log` of the gauge group is analytic near `1`
 
@@ -33,6 +31,8 @@ series `LogM` is holomorphic on `‖W - 1‖ < 1` (`analyticOnNhd_LogM`).
 
 * Core `lem:logarithm`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

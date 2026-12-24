@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.LocalisationAdmissible
-import CoreLean.WilsonLoop.Core.StepDataBridge
+module
+
+public import CoreLean.WilsonLoop.Core.LocalisationAdmissible
+public import CoreLean.WilsonLoop.Core.StepDataBridge
 
 /-!
 # The analytic chart on the background of a step
@@ -29,6 +31,8 @@ continues to use `M`, by `Label.NoLargeFields.localisationGrid_eq`.
   `prop:parameter-field`.
 * [WL] `sec:localisation-expansion`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

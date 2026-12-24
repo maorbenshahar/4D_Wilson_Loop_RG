@@ -1,8 +1,10 @@
-import CoreLean.LevelsBridge
-import CoreLean.RetainedLandauGaugeStatement
-import CoreLean.SFDirichletOps
-import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.RingInverse
-import CoreLean.WilsonLoop.GaugeGroup.LieComplexify
+module
+
+public import CoreLean.LevelsBridge
+public import CoreLean.RetainedLandauGaugeStatement
+public import CoreLean.SFDirichletOps
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.RingInverse
+public import CoreLean.WilsonLoop.GaugeGroup.LieComplexify
 
 /-!
 # The operators of the Landau gauge at the trivial configuration act on the components alike
@@ -49,6 +51,8 @@ of Supplement `S-lem:level-lift`(ii), with no simplicity of `G`.
 * Core `def:operators`, `def:dirichlet-domain`(i), `thm:background-field`(ii).
 * Supplement `S-lem:level-lift`(ii).
 -/
+
+@[expose] public section
 
 open Matrix
 

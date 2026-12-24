@@ -1,9 +1,11 @@
-import CoreLean.AxialPoincare
-import CoreLean.AxialRegular
-import CoreLean.WilsonLoop.Core.AxialTree
-import CoreLean.WilsonLoop.Core.BoxEntry
-import CoreLean.WilsonLoop.Core.Circulation
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Group.StepSum
+module
+
+public import CoreLean.AxialPoincare
+public import CoreLean.AxialRegular
+public import CoreLean.WilsonLoop.Core.AxialTree
+public import CoreLean.WilsonLoop.Core.BoxEntry
+public import CoreLean.WilsonLoop.Core.Circulation
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Group.StepSum
 
 /-!
 # Poincaré inequalities on a box of the torus
@@ -34,6 +36,8 @@ when the form vanishes on the joining bond. See `axial_poincare_box_of_crossing`
 `Core/BoxPoincareCrossing.lean`.
 Core, `lem:box-gauges`(iii), `prop:free-data`.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped RealInnerProductSpace

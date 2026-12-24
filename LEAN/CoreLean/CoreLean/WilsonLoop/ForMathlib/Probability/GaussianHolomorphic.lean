@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ParametricIntegral
-import CoreLean.WilsonLoop.ForMathlib.Probability.ExpNormSq
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ParametricIntegral
+public import CoreLean.WilsonLoop.ForMathlib.Probability.ExpNormSq
 
 /-!
 # Gaussian integrals of holomorphic families
@@ -18,6 +20,8 @@ on the parameter as well.
 
 * `DifferentiableOn.integral_cexp_neg_half_sub_smul`: the integral is holomorphic.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter Topology
 

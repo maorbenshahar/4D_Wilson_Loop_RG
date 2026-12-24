@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.LevelAverageVertexFamilies
-import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
-import CoreLean.WilsonLoop.Core.LevelFeynmanVertexFamilies
-import CoreLean.WilsonLoop.Core.LevelSplitFormSymbol
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochComponent
+module
+
+public import CoreLean.WilsonLoop.Core.LevelAverageVertexFamilies
+public import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
+public import CoreLean.WilsonLoop.Core.LevelFeynmanVertexFamilies
+public import CoreLean.WilsonLoop.Core.LevelSplitFormSymbol
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochComponent
 
 /-!
 # The covariance and the ghost operator of the cosets of a level are vertex families
@@ -40,6 +42,8 @@ of `S̃_j(1)`, positive definite there too (`exists_isTorusSymbolAlong_cosetLeve
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-eq:two-brackets`, `S-prop:top-level` (b)–(d),
   `S-eq:top-vertices`, `S-lem:top-taylor`, `S-sec:symbols` ("Cosets", "Symbols").
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Topology Matrix.Norms.L2Operator

@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFamilies
-import CoreLean.WilsonLoop.Core.HessianBondStencil
-import CoreLean.WilsonLoop.Core.VertexCalculusAdd
+module
+
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFamilies
+public import CoreLean.WilsonLoop.Core.HessianBondStencil
+public import CoreLean.WilsonLoop.Core.VertexCalculusAdd
 
 /-!
 # The vertices of the Feynman gauge family
@@ -33,6 +35,8 @@ the vertices of `D` and `Dᵀ` (`IsVertexFamilyAlong.comp`); `Q₀` has no verti
 * Supplement `S-prop:bare-polarisation`, `S-eq:vertex-symbols`, `S-lem:naive-continuum`,
   `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open Filter Function Representation CoreLean.MomentumSymbols
 open scoped Topology

@@ -1,7 +1,9 @@
-import CoreLean.SFGeometry
-import CoreLean.SFShellDecay
-import CoreLean.WilsonLoop.Core.LinfDist
-import CoreLean.WilsonLoop.Core.SeqDomBridge
+module
+
+public import CoreLean.SFGeometry
+public import CoreLean.SFShellDecay
+public import CoreLean.WilsonLoop.Core.LinfDist
+public import CoreLean.WilsonLoop.Core.SeqDomBridge
 
 /-!
 # The weighted distance of a sequence of domains between fine sites — `def:distance`
@@ -30,6 +32,8 @@ file reads it at the fine sites of our sequences of domains.
 
 * Core, `def:distance`, `lem:distance`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

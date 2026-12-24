@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.InfiniteVolume
-import CoreLean.WilsonLoop.Core.OneLoopLipschitz
+module
+
+public import CoreLean.WilsonLoop.Core.InfiniteVolume
+public import CoreLean.WilsonLoop.Core.OneLoopLipschitz
 
 /-!
 # Sums of one-loop integrands and products with regular factors
@@ -56,6 +58,8 @@ For `h : IsOneLoopIntegrandSum D M f`:
 * Balaban supplement, `lem:one-loop-lipschitz`, `lem:infinite-volume`, `prop:current-terms`
   (step (d) of its proof).
 -/
+
+@[expose] public section
 
 open Set MeasureTheory EuclideanSpace Function
 open scoped Real

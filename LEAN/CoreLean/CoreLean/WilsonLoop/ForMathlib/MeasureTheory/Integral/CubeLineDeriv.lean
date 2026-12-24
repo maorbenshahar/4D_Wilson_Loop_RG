@@ -1,9 +1,11 @@
-import Mathlib.Analysis.Calculus.Deriv.Shift
-import Mathlib.Analysis.Calculus.LineDeriv.Basic
-import Mathlib.MeasureTheory.Constructions.Pi
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.MeasureTheory.Integral.Prod
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CubicLattice
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Shift
+public import Mathlib.Analysis.Calculus.LineDeriv.Basic
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.MeasureTheory.Integral.Prod
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CubicLattice
 
 /-!
 # The integral of a partial derivative of a periodic function off a small cube
@@ -32,6 +34,8 @@ calculus on the lines parallel to `e_μ`.
 
 * Supplement `S-prop:bare-polarisation`, Step 3 (the boundary term on the sphere `a = 2|ξ|`).
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 

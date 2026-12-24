@@ -1,5 +1,7 @@
-import CoreLean.Algebra
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiMapsTo
+module
+
+public import CoreLean.Algebra
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiMapsTo
 
 /-!
 # The maps which preserve the `𝔤`- and the `𝔤^c`-valued functions
@@ -34,6 +36,8 @@ properties and gives their closure properties.
 
 * Core `def:group`(i), `lem:lie-algebra`.
 -/
+
+@[expose] public section
 
 namespace CoreLean.GaugeGroup
 

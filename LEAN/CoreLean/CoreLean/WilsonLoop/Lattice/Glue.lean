@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Proof.Haar
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
 
-@[expose] public section
-
 /-!
 # Restricting and gluing gauge fields along a set of bonds
 
@@ -62,6 +60,8 @@ of the terms of a density, which act as the identity on the block field near the
 * `GField.measurePreserving_splitEquiv`: the product `dU` of the Haar measures is the product of
   the products over `B` and over its complement.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

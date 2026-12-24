@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Complex.Basic
+module
+
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Analysis.Complex.Basic
 
 /-!
 # The inclusion `ℝ → ℂ` is smooth
@@ -7,6 +9,8 @@ import Mathlib.Analysis.Complex.Basic
 `Complex.contDiff_ofReal`, tagged `fun_prop`, so that `fun_prop` proves the smoothness over `ℝ`
 of trigonometric polynomials such as `p ↦ exp(i ⟨p, v⟩)`.
 -/
+
+@[expose] public section
 
 open scoped ContDiff
 

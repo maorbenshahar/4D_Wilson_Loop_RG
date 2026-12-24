@@ -4,8 +4,6 @@ public import CoreLean.BlockPaths
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.RangeMul
 public import CoreLean.WilsonLoop.Core.Polarisation
 
-@[expose] public section
-
 /-!
 # The straight average of the `1`-forms over the blocks, and the block mean of the `0`-forms
 
@@ -50,6 +48,8 @@ the line.
 * Core `prop:relative-average`(iv), (v), `eq:straight-average`, `eq:block-average`,
   `def:relative-average-order`, `prop:momentum-space`(i).
 -/
+
+@[expose] public section
 
 open Finset
 

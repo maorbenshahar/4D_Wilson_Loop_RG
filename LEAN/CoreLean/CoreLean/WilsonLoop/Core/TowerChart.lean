@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
 public import CoreLean.WilsonLoop.Core.TorusStencil
 
-@[expose] public section
-
 /-!
 # The cells of the levels as fundamental domains of the top lattice
 
@@ -52,6 +50,8 @@ Core `def:grids`), on the indices of the cubes, from the arcs of `ℤ / s m ℤ`
 
 * Core `def:grids`, `def:lattices`; Supplement `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open AddAction
 

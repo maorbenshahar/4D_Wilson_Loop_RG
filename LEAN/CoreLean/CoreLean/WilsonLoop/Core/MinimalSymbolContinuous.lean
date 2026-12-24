@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.GaugeParameterSymbol
+module
+
+public import CoreLean.WilsonLoop.Core.GaugeParameterSymbol
 
 /-!
 # Continuity of the minimal form in momentum
@@ -19,6 +21,8 @@ the quadratic bound on the matrix itself, since the formula for `σ` uses totali
 Core `def:symbols`, `prop:momentum-space` (i)–(iv), `eq:phi-symbol`, `eq:minimal-form`,
 Supplement `S-eq:current-leg`, `S-sec:symbols`.
 -/
+
+@[expose] public section
 
 open Filter Matrix
 open scoped Real Topology Matrix.Norms.L2Operator

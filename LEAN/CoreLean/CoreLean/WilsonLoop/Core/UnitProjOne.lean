@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.UnitAverageTransfer
-import CoreLean.WilsonLoop.Core.UnitAverageTrivial
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.RingInverseSmulConj
+module
+
+public import CoreLean.WilsonLoop.Core.UnitAverageTransfer
+public import CoreLean.WilsonLoop.Core.UnitAverageTrivial
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.RingInverseSmulConj
 
 /-!
 # The projection `C` of the unit average at the trivial field
@@ -37,6 +39,8 @@ translations of the block lattice, whose Bloch fibres are its symbol (Supplement
   before it, `prop:relative-average`(viii); Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols`
   ("Symbols").
 -/
+
+@[expose] public section
 
 noncomputable section
 

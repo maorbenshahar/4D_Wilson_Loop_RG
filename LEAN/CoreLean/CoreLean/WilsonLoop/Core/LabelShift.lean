@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.Label
-import CoreLean.WilsonLoop.Lattice
+module
+
+public import CoreLean.WilsonLoop.Core.Label
+public import CoreLean.WilsonLoop.Lattice
 
 /-!
 # Shifted cube systems, the blocking map, and labels which agree at the shared scales
@@ -53,6 +55,8 @@ This file states these relations for the cube systems and the labels of the Core
 * [WL] `sec:two-runs`, `lem:shared-parameters`, `lem:matched-decomposition`.
 * Supplement `S-def:matched-terms`, `S-lem:matched-terms`.
 -/
+
+@[expose] public section
 
 open Finset
 

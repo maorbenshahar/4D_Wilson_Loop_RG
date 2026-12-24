@@ -1,4 +1,6 @@
-import Mathlib.Analysis.MeanInequalities
+module
+
+public import Mathlib.Analysis.MeanInequalities
 
 /-!
 # Hölder's inequality against a constant
@@ -13,6 +15,8 @@ Hermitian matrix (`Matrix.IsHermitian.abs_fderiv_re_trace_pow_rpow_apply_le`).
 
 * `Real.sum_rpow_sub_one_le`: `Σ x_i^{p-1} ≤ (card s)^{1/p} (Σ x_i^p)^{(p-1)/p}`.
 -/
+
+@[expose] public section
 
 open Finset
 

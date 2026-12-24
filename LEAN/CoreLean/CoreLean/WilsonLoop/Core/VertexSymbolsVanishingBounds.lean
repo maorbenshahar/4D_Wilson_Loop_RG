@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.VertexSymbolsContinuous
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.VanishingOrder
+module
+
+public import CoreLean.WilsonLoop.Core.VertexSymbolsContinuous
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.VanishingOrder
 
 /-!
 # Vertices which vanish at zero momenta
@@ -36,6 +38,8 @@ one-loop integrand on the inner region `|ℓ| ≲ |ξ|` (Step 3).
 
 * Supplement `S-prop:bare-polarisation` (Steps 2 and 3).
 -/
+
+@[expose] public section
 
 open Asymptotics Filter
 open scoped Topology

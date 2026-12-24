@@ -3,8 +3,6 @@ module
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
-@[expose] public section
-
 /-!
 # Finite products of a measure with Dirac masses on some coordinates
 
@@ -52,6 +50,8 @@ In lattice gauge theory it is the Haar measure of the gauge fields on a set of b
 the identity on a tree, and that of the gauge transformations of a set of points, which equal `1`
 off it (Core `def:box-weight`(ii), (iii)).
 -/
+
+@[expose] public section
 
 open Set Function
 

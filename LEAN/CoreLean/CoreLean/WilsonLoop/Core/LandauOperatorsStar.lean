@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.SequenceBondAverageOne
+module
+
+public import CoreLean.WilsonLoop.Core.SequenceBondAverageOne
 
 /-!
 # The operators of the Landau gauge at `U = 1` commute with the conjugate transpose
@@ -24,6 +26,8 @@ constraint operator `Q^*𝖺Q`, and `Δ_𝖺(1)`.
 
 * Core `def:differences`, `def:operators`, `thm:landau-operators`(iv).
 -/
+
+@[expose] public section
 
 noncomputable section
 

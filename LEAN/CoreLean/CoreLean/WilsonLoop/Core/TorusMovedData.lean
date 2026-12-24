@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.TorusMovedBackground
-import CoreLean.WilsonLoop.Core.TorusRegularLevel
+module
+
+public import CoreLean.WilsonLoop.Core.TorusMovedBackground
+public import CoreLean.WilsonLoop.Core.TorusRegularLevel
 
 /-!
 # The minimal configuration of the averages on the torus
@@ -21,6 +23,8 @@ this applies to the minimal configurations of the moved data `e^{iB}W`.
 
 * Core `def:minimal`, `thm:minimiser`(i).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.OneLoopSymbol
-import CoreLean.WilsonLoop.Core.VertexSymbolsContDiffOff
+module
+
+public import CoreLean.WilsonLoop.Core.OneLoopSymbol
+public import CoreLean.WilsonLoop.Core.VertexSymbolsContDiffOff
 
 /-!
 # The one-loop integrand is smooth where its internal lines are regular
@@ -24,6 +26,8 @@ propagators.
 
 * Supplement `S-sec:symbols` ("Symbols"), `S-prop:bare-polarisation` (Steps 2 and 3).
 -/
+
+@[expose] public section
 
 open scoped ContDiff
 

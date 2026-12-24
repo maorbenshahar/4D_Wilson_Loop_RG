@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.GridCentresTorus
-import CoreLean.WilsonLoop.Core.LayerBondBridge
-import CoreLean.WilsonLoop.Core.StepLocalisationChart
-import CoreLean.WilsonLoop.Core.WallGraph
+module
+
+public import CoreLean.WilsonLoop.Core.GridCentresTorus
+public import CoreLean.WilsonLoop.Core.LayerBondBridge
+public import CoreLean.WilsonLoop.Core.StepLocalisationChart
+public import CoreLean.WilsonLoop.Core.WallGraph
 
 /-!
 # The grid of the old sequence
@@ -25,6 +27,8 @@ an intermediate reblocking.
 * Core `def:grids`, `def:sequence`, `eq:layers`, `def:step-setting`, `def:parameter-operators`.
 * [WL] `sec:localisation-expansion`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.DensityStep
-import CoreLean.WilsonLoop.Core.LabelValue
-import CoreLean.WilsonLoop.Core.StepTermBound
-import CoreLean.WilsonLoop.Core.TorusMinimiserCellGauge
-import CoreLean.WilsonLoop.Core.TrivialFieldTests
+module
+
+public import CoreLean.WilsonLoop.Core.DensityStep
+public import CoreLean.WilsonLoop.Core.LabelValue
+public import CoreLean.WilsonLoop.Core.StepTermBound
+public import CoreLean.WilsonLoop.Core.TorusMinimiserCellGauge
+public import CoreLean.WilsonLoop.Core.TrivialFieldTests
 
 /-!
 # The step of the trivial term at the trivial field
@@ -47,6 +49,8 @@ the order `0` the value is `1`.
 * [WL] `sec:reference-gas`, `eq:flat-value-ratio`; Core `lem:step-term`, `def:step-operation`,
   `def:step-regions`, `def:step-weights`, `thm:step-identity`, `eq:evaluation-field`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory Filter Topology
 

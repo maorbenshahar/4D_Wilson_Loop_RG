@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.StepTermDensity
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Lebesgue.Add
 
-@[expose] public section
-
 /-!
 # The integrand of a new term is integrable — `lem:step-term`
 
@@ -69,6 +67,8 @@ over the regions of the integrals of the norms of the new integrands by `∫ ‖
   `thm:inductive`(i) and its proof ("The positivity of the terms"), `def:density`(iv),
   `def:step-operation`, `prop:boundary-change`(ii).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

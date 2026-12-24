@@ -1,6 +1,8 @@
-import CoreLean.SS3
-import CoreLean.WilsonLoop.Core.BondsInEmpty
-import CoreLean.WilsonLoop.Core.MovedPairs
+module
+
+public import CoreLean.SS3
+public import CoreLean.WilsonLoop.Core.BondsInEmpty
+public import CoreLean.WilsonLoop.Core.MovedPairs
 
 /-!
 # The configuration of a moved pair — `prop:space-stability`(i), the first entry
@@ -52,6 +54,8 @@ one plaquette.
 * Core `prop:space-stability`(i), `def:pair-space`, `eq:shift-domain`, `eq:moved-pair`,
   `lem:product`, `eq:difference-of-differences`, `cor:moved-plaquette`.
 -/
+
+@[expose] public section
 
 open Finset Complex
 

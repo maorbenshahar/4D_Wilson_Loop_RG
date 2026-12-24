@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.LevelOperatorBounds
 public import CoreLean.WilsonLoop.Core.WindowIdentity
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockNorm
 
-@[expose] public section
-
 /-!
 # The term of the cosets `ℤp` of the window identity
 
@@ -66,6 +64,8 @@ bounds of `S-lem:top-taylor` there (`LevelOperatorBounds`), and on the dimension
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-prop:one-loop-window` (Step 2), `S-sec:symbols`
   ("Cosets"), `S-lem:top-taylor`, `S-lem:coercive-step`.
 -/
+
+@[expose] public section
 
 open Filter Finset Matrix Representation
 open scoped Topology RealInnerProductSpace

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.MomentumDist
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Real
 
-@[expose] public section
-
 /-!
 # The integrands of the infinite-volume limit
 
@@ -61,6 +59,8 @@ integrands and its API; the limit itself is in `Core/InfiniteVolume.lean`.
 * Balaban supplement, `lem:infinite-volume`, and "Bloch norms" (a singular factor of degree `s`
   has fibre norm at most `C d(q)^{-s}`).
 -/
+
+@[expose] public section
 
 open Set Metric MeasureTheory Filter Topology EuclideanSpace Function
 open scoped Real

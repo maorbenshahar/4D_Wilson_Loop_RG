@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.TorusUnitDataTranslation
+module
+
+public import CoreLean.WilsonLoop.Core.TorusUnitDataTranslation
 
 /-!
 # The form of a step of the torus is invariant under the translations which fix its data
@@ -37,6 +39,8 @@ the background".
 * Supplement `S-sec:symbols` ("Cosets"), `S-prop:current-terms`(b), `S-eq:step-form`.
 * Core `def:unit-form`, `def:grid-maps`(iii), `lem:permuted-grid-maps`.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped Matrix.Norms.L2Operator

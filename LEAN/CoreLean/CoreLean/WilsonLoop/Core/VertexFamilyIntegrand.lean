@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.VertexFamily
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
+module
+
+public import CoreLean.WilsonLoop.Core.VertexFamily
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
 
 /-!
 # The one-loop integrand of a vertex family
@@ -29,6 +31,8 @@ split of the top level `S-eq:top-split` are of this form.
 
 * Supplement `S-sec:symbols` ("Symbols"), `S-prop:top-level` (e).
 -/
+
+@[expose] public section
 
 open Filter Representation
 

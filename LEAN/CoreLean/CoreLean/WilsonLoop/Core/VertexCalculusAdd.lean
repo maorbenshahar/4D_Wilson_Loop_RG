@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.VertexCalculus
+module
+
+public import CoreLean.WilsonLoop.Core.VertexCalculus
 
 /-!
 # The vertices of sums of families of maps
@@ -21,6 +23,8 @@ the calculus of the vertices of the polynomials in the families.
 
 * Supplement `S-eq:vertex-symbols`, `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open Filter Finset Representation
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.EdgeForest
 public import CoreLean.WilsonLoop.Lattice.GaugeTransform
 
-@[expose] public section
-
 /-!
 # Rooted forests of bonds and the gauges which they fix
 
@@ -60,6 +58,8 @@ the forest from the roots (`RootedForest.transform`).
   `x` or away from it, so that the pull-back along a symmetry of the lattice, which reverses the
   bonds of the directions whose sign it changes, is again a forest.
 -/
+
+@[expose] public section
 
 noncomputable section
 

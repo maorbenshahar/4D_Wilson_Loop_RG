@@ -9,8 +9,6 @@ public import CoreLean.WilsonLoop.Core.UnitForm
 public import CoreLean.WilsonLoop.Core.UnitGaugeFormSymm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
 
-@[expose] public section
-
 /-!
 # The maps of the unit lattice under the symmetries of the block lattice
 
@@ -65,6 +63,8 @@ All four are proved.
 * Core, `def:unit-average`(i)–(ii), `def:unit-form`(i), `eq:unit-gauge-fixing`, `def:group-mean`,
   `def:grid-maps`(iii) and the remark after it, `lem:permuted-grid-maps`, `lem:average`(iv).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator Topology
 

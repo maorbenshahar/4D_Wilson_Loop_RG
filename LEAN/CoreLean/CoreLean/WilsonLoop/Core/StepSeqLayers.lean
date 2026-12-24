@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.History
-import CoreLean.WilsonLoop.Core.ScalesDilation
+module
+
+public import CoreLean.WilsonLoop.Core.History
+public import CoreLean.WilsonLoop.Core.ScalesDilation
 
 /-!
 # The layers of the sequence of a step
@@ -37,6 +39,8 @@ sequence.  These lemmas are the three-way split of the regularity of the data of
 * Core, `def:step-setting`, `def:regular-data`, `def:history`(ii)(a); the proofs of
   `thm:step-identity` and of `lem:old-tests`(ii), "The data".
 -/
+
+@[expose] public section
 
 open Finset
 

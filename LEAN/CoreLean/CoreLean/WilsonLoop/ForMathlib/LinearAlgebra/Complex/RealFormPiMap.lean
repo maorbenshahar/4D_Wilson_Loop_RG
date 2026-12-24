@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPi
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPi
 
 /-!
 # Complex extensions of maps between real forms of function spaces
@@ -23,6 +25,8 @@ with values in `ℓᵖ` and the operator of the `ℓᵖ` functions it reads have
 * `RealForm.ofLinearEquiv_extendHom`, `RealForm.piLp_extendHom`: extensions through a linear
   equivalence.
 -/
+
+@[expose] public section
 
 open scoped ENNReal
 

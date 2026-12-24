@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
-import CoreLean.WilsonLoop.Core.CellCentreDistance
-import CoreLean.WilsonLoop.Core.EvaluationRoots
-import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
-import CoreLean.WilsonLoop.Core.TrivialMoveConditions
+module
+
+public import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
+public import CoreLean.WilsonLoop.Core.CellCentreDistance
+public import CoreLean.WilsonLoop.Core.EvaluationRoots
+public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
+public import CoreLean.WilsonLoop.Core.TrivialMoveConditions
 
 /-!
 # The roots of the first form satisfy the explicit conditions
@@ -63,6 +65,8 @@ radii, and it is a pair of the sets `𝔈°` built on the roots of the first for
   `thm:background-field`(ii), `eq:background-bounds`, `def:norms`, `eq:layer-factor-plus`,
   `lem:space-pairs`, `prop:near-derivatives`, `lem:layer-representative`.
 -/
+
+@[expose] public section
 
 open Set
 

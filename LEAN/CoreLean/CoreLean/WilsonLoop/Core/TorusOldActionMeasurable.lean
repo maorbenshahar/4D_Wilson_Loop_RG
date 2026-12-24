@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.TorusStepMeasurable
+module
+
+public import CoreLean.WilsonLoop.Core.TorusStepMeasurable
 
 /-!
 # The old action of a torus is Borel along chains of data
@@ -55,6 +57,8 @@ jointly Borel functions against the Gaussian measures of a Borel family of forms
   `def:old-terms`, `def:regular-terms`, `thm:fluctuation-integral`.
 * [WL] `eq:gaussian-normalisation`.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Set
 

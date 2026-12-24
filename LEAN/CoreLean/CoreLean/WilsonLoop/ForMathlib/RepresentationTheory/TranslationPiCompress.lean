@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCompress
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCompress
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
 
 /-!
 # The translations and the compressions to invariant subsets
@@ -28,6 +30,8 @@ operators on all the bonds do.
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets").
 -/
+
+@[expose] public section
 
 open Function
 

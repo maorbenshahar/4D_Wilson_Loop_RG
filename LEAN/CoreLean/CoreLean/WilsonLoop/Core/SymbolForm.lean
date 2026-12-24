@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.MinimalSymbol
 public import CoreLean.WilsonLoop.Core.MomentumMinimalAPI
 public import CoreLean.WilsonLoop.Core.Polarisation
 
-@[expose] public section
-
 /-!
 # The forms of the levels, read on their symbols
 
@@ -59,6 +57,8 @@ the transform of the curvature of the field, which is where the sum over the lev
 * Supplement `S-lem:level-sums` (`S-eq:level-symbols`, `S-eq:level-form-symbol`,
   `S-eq:level-curvature-bound`), `S-lem:alias-summability`(ii) (Lagrange's identity).
 -/
+
+@[expose] public section
 
 open Matrix CoreLean.MomentumSymbols CoreLean.MomentumMinimal
 open scoped Matrix.Norms.L2Operator

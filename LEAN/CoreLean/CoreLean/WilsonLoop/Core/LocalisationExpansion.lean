@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.ParameterCoefficient
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamiliesMeeting
 
-@[expose] public section
-
 /-!
 # The expansion in localisation parameters over families of active components
 
@@ -62,6 +60,8 @@ families of active components.
 * Balaban Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:parameter-expansion`,
   `def:localisation`(i).
 -/
+
+@[expose] public section
 
 open Function Finset Metric
 

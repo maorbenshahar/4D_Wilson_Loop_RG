@@ -1,5 +1,7 @@
-import Mathlib.Topology.Algebra.Module.ModuleTopology
-import CoreLean.WilsonLoop.Core.TorusSymbol
+module
+
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
+public import CoreLean.WilsonLoop.Core.TorusSymbol
 
 /-!
 # Linear symbols evaluated at symbols
@@ -21,6 +23,8 @@ coordinates needs no topology on `P`.
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 noncomputable section
 

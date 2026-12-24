@@ -1,5 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.HilbertSchmidt
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Curl
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.HilbertSchmidt
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Curl
+public import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # The `L²` operator norm of the curl matrix and of the factor of a form of the curl
@@ -23,6 +26,8 @@ bounds `R_0 = Ψ̃_0 - c ln(1/|ξ|²)`, since `|v(ξ)|² ≥ (4/π²) |ξ|²`.
 The constants are not optimal (`‖d̂ᴴ d̂‖ = 2 |v|²`, `d̂ᴴ d̂` being `2 |v|²` times a projection);
 they come from the entrywise bound `Matrix.l2_opNorm_le_of_apply_eq_ite_sum_sub`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

@@ -1,4 +1,6 @@
-import Mathlib.Analysis.Normed.Group.InfiniteSum
+module
+
+public import Mathlib.Analysis.Normed.Group.InfiniteSum
 
 /-!
 # The difference of two series matched by an injection
@@ -12,6 +14,8 @@ pairs and the unmatched terms.
 
 Mathlib candidates, for `Mathlib/Analysis/Normed/Group/InfiniteSum.lean`.
 -/
+
+@[expose] public section
 
 open Set
 

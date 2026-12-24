@@ -8,8 +8,6 @@ public import CoreLean.WilsonLoop.Core.WindowCosetTerm
 public import CoreLean.WilsonLoop.Core.WindowLevelOmitted
 public import CoreLean.WilsonLoop.Core.WindowLift
 
-@[expose] public section
-
 /-!
 # The limit of the window identity along the chain
 
@@ -74,6 +72,8 @@ of the source.
   `S-prop:current-total`, `S-prop:bare-polarisation`, `S-prop:bare-from-top`,
   `S-lem:level-lift`(iv), `S-lem:infinite-volume`.
 -/
+
+@[expose] public section
 
 open Filter Finset Matrix
 open scoped Topology Matrix.Norms.L2Operator

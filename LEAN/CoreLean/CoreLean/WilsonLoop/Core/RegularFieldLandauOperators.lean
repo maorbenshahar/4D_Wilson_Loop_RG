@@ -8,8 +8,6 @@ public import CoreLean.WilsonLoop.Core.BlocksPatches
 public import CoreLean.WilsonLoop.Core.LandauOperatorsReal
 public import CoreLean.WilsonLoop.Lattice.CurrentLie
 
-@[expose] public section
-
 /-!
 # `thm:landau-operators` and its realness at the regular fields of a sequence
 
@@ -70,6 +68,8 @@ and `WalkLocal.retainedLandauRealAt_retainedBaseReblock_iff`.
 * Balaban Core (`Continuum Limit Drafts/BALABAN_CORE.tex`): `thm:landau-operators`,
   `lem:plaquette-fields`, the proof of `thm:unit-lattice` ("The background").
 -/
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

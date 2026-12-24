@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.AxialMinimiser
 public import CoreLean.WilsonLoop.Core.VariationalCovariance
 
-@[expose] public section
-
 /-!
 # What the axial minimiser reads, and its gauge covariance
 
@@ -46,6 +44,8 @@ of `𝐔` only where the problem reads them.
 * Core, `def:regular-fields`(ii), `def:minimal`, `lem:problem-covariance`, `thm:minimiser`,
   `def:axial-gauge`, `lem:axial-representative`, the proof of `lem:boundary-covariance`(i).
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -4,8 +4,6 @@ public import Mathlib.Analysis.Normed.Module.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Module
 
-@[expose] public section
-
 /-!
 # The difference of two quotients
 
@@ -23,6 +21,8 @@ expresses the change of the quotient in terms of the original quotient and the n
 Mathlib candidates, for `Mathlib/Analysis/Normed/Module/Basic.lean` (the identities, for
 `Mathlib/Algebra/Module/Basic.lean`).
 -/
+
+@[expose] public section
 
 section Identity
 

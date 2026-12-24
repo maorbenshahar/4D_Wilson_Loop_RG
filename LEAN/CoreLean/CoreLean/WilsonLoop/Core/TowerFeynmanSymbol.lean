@@ -1,9 +1,11 @@
-import CoreLean.WilsonLoop.Core.CosetFeynmanGauge
-import CoreLean.WilsonLoop.Core.FibreSymbolUnique
-import CoreLean.WilsonLoop.Core.HessianNearOne
-import CoreLean.WilsonLoop.Core.LaplacianFibreSymbol
-import CoreLean.WilsonLoop.Core.TowerPropagatorSymbol
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormProdSnd
+module
+
+public import CoreLean.WilsonLoop.Core.CosetFeynmanGauge
+public import CoreLean.WilsonLoop.Core.FibreSymbolUnique
+public import CoreLean.WilsonLoop.Core.HessianNearOne
+public import CoreLean.WilsonLoop.Core.LaplacianFibreSymbol
+public import CoreLean.WilsonLoop.Core.TowerPropagatorSymbol
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormProdSnd
 
 /-!
 # The symbol of the Feynman operator of the cosets at `U = 1`
@@ -53,6 +55,8 @@ of the divergence at `p ≢ 0` vanishes.
   "Symbols").
 * Core `def:hessian`, `lem:current-expansion`(ii).
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped LinearMap.ModuleTopology

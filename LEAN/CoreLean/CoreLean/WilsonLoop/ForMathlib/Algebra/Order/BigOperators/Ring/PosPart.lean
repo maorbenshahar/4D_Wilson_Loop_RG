@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Algebra.Module.Defs
-import Mathlib.Algebra.Order.Group.PosPart
-import Mathlib.Tactic.Abel
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Module.Defs
+public import Mathlib.Algebra.Order.Group.PosPart
+public import Mathlib.Tactic.Abel
 
 /-!
 # Positive parts of differences of weights
@@ -22,6 +24,8 @@ The absolute estimate is `Finset.abs_prod_sub_prod_le`. The real versions in
 also bound the absolute difference. Taking the positive part in [WL] `lem:soft-shells`
 allows us to keep the support of just one product.
 -/
+
+@[expose] public section
 
 /-- [WL] `eq:three-piece` for modules over linearly ordered rings, in particular real and
 complex normed spaces with real scalars. The coefficients need no sign or size restrictions. -/

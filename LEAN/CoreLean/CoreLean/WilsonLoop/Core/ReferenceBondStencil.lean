@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.BondStencilVertices
+module
+
+public import CoreLean.WilsonLoop.Core.BondStencilVertices
 
 /-!
 # A bond-local stencil from an operator on a reference torus
@@ -25,6 +27,8 @@ columns without repetition. The proof expands the input in single-site fields th
 
 Supplement `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`, `S-lem:naive-continuum`.
 -/
+
+@[expose] public section
 
 open AddAction
 

@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.SequenceLandauFormOne
-import CoreLean.WilsonLoop.Core.SequenceBlockOperatorOne
-import CoreLean.WilsonLoop.Core.SequenceLayerSlopes
-import CoreLean.WilsonLoop.Lattice.ClosedForms
+module
+
+public import CoreLean.WilsonLoop.Core.SequenceLandauFormOne
+public import CoreLean.WilsonLoop.Core.SequenceBlockOperatorOne
+public import CoreLean.WilsonLoop.Core.SequenceLayerSlopes
+public import CoreLean.WilsonLoop.Lattice.ClosedForms
 
 /-!
 # The common kernel of the terms of `Δ_𝖺(1)` of a sequence
@@ -31,6 +33,8 @@ potential is constant on `𝐁`; and `R(1)` fixes `Δ'_𝖺(1)μ` for the compre
 * Core `def:operators`(iv), `thm:landau-operators`(iv).
 * Supplement `S-prop:current-terms`(c), `S-lem:coercive-step`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

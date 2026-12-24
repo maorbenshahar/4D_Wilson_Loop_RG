@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
 
-@[expose] public section
-
 /-!
 # Positive definite operators: positive eigenvalues and determinant
 
@@ -25,6 +23,8 @@ forms give positive invertible operators.
 A Mathlib candidate, for `Mathlib/Analysis/InnerProductSpace/Positive.lean`, next to
 `LinearMap.IsPositive.nonneg_eigenvalues`.
 -/
+
+@[expose] public section
 
 open Module
 open scoped RealInnerProductSpace

@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoundaryBondDiffeo
 
-@[expose] public section
-
 /-!
 # The domains of the change of variables near the boundary — `prop:boundary-change`(ii)
 
@@ -54,6 +52,8 @@ their elementary properties.
 
 * Core, `prop:boundary-change`(ii) and its proof, `def:boundary-field`(iv), `lem:product`.
 -/
+
+@[expose] public section
 
 open Set
 

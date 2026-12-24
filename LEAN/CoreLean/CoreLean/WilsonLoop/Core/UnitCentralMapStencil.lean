@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.BareFibreIntegrand
-import CoreLean.WilsonLoop.Core.BondStencilVertices
-import CoreLean.WilsonLoop.Core.UnitAverageTransfer
-import CoreLean.WilsonLoop.Core.UnitCentralMapAnalytic
-import CoreLean.WilsonLoop.Sanity.Gauge
+module
+
+public import CoreLean.WilsonLoop.Core.BareFibreIntegrand
+public import CoreLean.WilsonLoop.Core.BondStencilVertices
+public import CoreLean.WilsonLoop.Core.UnitAverageTransfer
+public import CoreLean.WilsonLoop.Core.UnitCentralMapAnalytic
+public import CoreLean.WilsonLoop.Sanity.Gauge
 
 /-!
 # The map of the central bonds is a decimated bond-local stencil
@@ -42,6 +44,8 @@ itself and the field `z` at the points `L φ(y)` (`isDecimatedBondLocalStencil_u
 * Core (`BALABAN_CORE.tex`) `def:unit-average`, `lem:unit-average-bond`,
   `prop:relative-average`(viii).
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Matrix.Norms.L2Operator

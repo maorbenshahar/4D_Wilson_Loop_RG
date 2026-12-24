@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.SequenceOperatorsAtOne
-import CoreLean.WilsonLoop.Core.SequenceTruncate
-import CoreLean.WilsonLoop.Core.TorusDeterminingSet
-import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
+module
+
+public import CoreLean.WilsonLoop.Core.SequenceOperatorsAtOne
+public import CoreLean.WilsonLoop.Core.SequenceTruncate
+public import CoreLean.WilsonLoop.Core.TorusDeterminingSet
+public import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
 
 /-!
 # The linearised Landau gauge at the trivial configuration is orthogonality to `Δ(ker Q')`
@@ -34,6 +36,8 @@ annihilates (`DomainSeq.Qpseq_torus_eq_zero`).
 
 * Core `def:operators`(iii), `def:landau-gauge`, `def:sequence`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -86,7 +90,7 @@ theorem InLandauGauge.pairForm0_Ds1L_D0L_eq_zero
         (Ds1L (PairConcrete.aC S) 1 (D0L (PairConcrete.aC S) 1 m)) = 0 := by
   have hR := hA
   rw [InLandauGauge, Set.preimage_univ, SFBounds.RsD_univ] at hR
-  exact pairForm0_Ds1L_D0L_eq_zero_of_Rs_eq_zero S hG (by simpa using AxialReference.LogM_one)
+  exact pairForm0_Ds1L_D0L_eq_zero_of_Rs_eq_zero S hG (by simpa using CoreLean.LogM_one)
     one_pos hR hm hQm
 
 /-- **A form in the Landau gauge of `1` has `D^*(1)A` orthogonal to `Δ(1)(ker Q'(1))` at the

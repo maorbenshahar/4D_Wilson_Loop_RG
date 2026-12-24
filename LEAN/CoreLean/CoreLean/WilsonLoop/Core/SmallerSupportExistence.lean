@@ -1,10 +1,12 @@
-import CoreLean.MovedTransports
-import CoreLean.WilsonLoop.Core.AxialStraightData
-import CoreLean.WilsonLoop.Core.MinimiserSetting
-import CoreLean.WilsonLoop.Core.MovedAverageDeviation
-import CoreLean.WilsonLoop.Core.RegularDataPerturbation
-import CoreLean.WilsonLoop.Core.SmallerSupport
-import CoreLean.WilsonLoop.Core.StepRegionDistance
+module
+
+public import CoreLean.MovedTransports
+public import CoreLean.WilsonLoop.Core.AxialStraightData
+public import CoreLean.WilsonLoop.Core.MinimiserSetting
+public import CoreLean.WilsonLoop.Core.MovedAverageDeviation
+public import CoreLean.WilsonLoop.Core.RegularDataPerturbation
+public import CoreLean.WilsonLoop.Core.SmallerSupport
+public import CoreLean.WilsonLoop.Core.StepRegionDistance
 
 /-!
 # The numbers of the new background on a smaller support — `lem:localised-background`
@@ -43,6 +45,8 @@ every block size `M_c` beyond a bound.
 * Core, `lem:localised-background`, `prop:comparison`, `lem:two-minimisers`, `cor:axial-straight`,
   `lem:gauged-bound`, `prop:relative-average-order`(vi), `thm:minimiser`(i).
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.SecondCentralDiff
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.MulAction
 public import Mathlib.Analysis.InnerProductSpace.LinearMap
 
-@[expose] public section
-
 /-!
 # The calculus of second differences `DC(m)`
 
@@ -63,6 +61,8 @@ explicit and not optimised: `4 C₁ C₂` for products and `3 C² / c³` for rec
 * Balaban supplement (`BALABAN_SUPPLEMENT.tex`), proof of `lem:infrared`: "Bounds on N",
   "A calculus of second differences", `eq:product-difference`.
 -/
+
+@[expose] public section
 
 open Metric fwdDiff
 open scoped RealInnerProductSpace

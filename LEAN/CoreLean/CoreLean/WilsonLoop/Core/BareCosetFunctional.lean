@@ -8,8 +8,6 @@ public import CoreLean.WilsonLoop.Core.LevelFunctionalIsometry
 public import CoreLean.WilsonLoop.Core.LevelOperatorsGauge
 public import CoreLean.WilsonLoop.Core.OneLoopCosets
 
-@[expose] public section
-
 /-!
 # The bare functional on the cosets, and its transversality
 
@@ -68,6 +66,8 @@ differentiation is the Ward identity `polarisation_bondGradient_eq_zero_of_gauge
 * Supplement `S-prop:bare-polarisation` (Step 4), `S-prop:one-loop-window` (Step 2),
   `S-def:level-functionals`, `S-sec:symbols`.
 -/
+
+@[expose] public section
 
 open Filter Finset Matrix CoreLean.MomentumSymbols
 open scoped Topology Matrix.Norms.L2Operator

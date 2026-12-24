@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.DensityExpansion
 public import CoreLean.WilsonLoop.Core.LinearSize
 
-@[expose] public section
-
 /-!
 # The product of the measures of a term over the components of its region of large fields
 
@@ -52,6 +50,8 @@ two terms ("the same measures on the same fields"), so the component measures ar
 * The relic terms, by which the Core's `τ_X` may depend on the background, are factors of the
   integrand (`Core/DensityExpansion.lean`), so the `τ_X` here are free of the background.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset
 

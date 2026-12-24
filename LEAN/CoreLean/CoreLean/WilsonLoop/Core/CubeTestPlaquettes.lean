@@ -1,9 +1,11 @@
-import CoreLean.WilsonLoop.Core.AveragePlaquettes
-import CoreLean.WilsonLoop.Core.CellCentreDistance
-import CoreLean.WilsonLoop.Core.CubeSystemSides
-import CoreLean.WilsonLoop.Core.CubeTest
-import CoreLean.WilsonLoop.Core.LocalisedSequenceCollar
-import CoreLean.WilsonLoop.Core.StepInnerOuter
+module
+
+public import CoreLean.WilsonLoop.Core.AveragePlaquettes
+public import CoreLean.WilsonLoop.Core.CellCentreDistance
+public import CoreLean.WilsonLoop.Core.CubeSystemSides
+public import CoreLean.WilsonLoop.Core.CubeTest
+public import CoreLean.WilsonLoop.Core.LocalisedSequenceCollar
+public import CoreLean.WilsonLoop.Core.StepInnerOuter
 
 /-!
 # The plaquettes of a field at a cube with a small plaquette test
@@ -71,6 +73,8 @@ whose blocks lie in `□''^∼` are therefore at most `2 (1 + κ_s) ε_{n+1}`"),
 * Core, `prop:regular-averages`(ii), `def:cube-minimiser`(ii), `eq:plaquette-test`,
   `def:minimal-sequence` and the remark after it, the proof of `lem:old-tests`(i), first paragraph.
 -/
+
+@[expose] public section
 
 open Finset
 

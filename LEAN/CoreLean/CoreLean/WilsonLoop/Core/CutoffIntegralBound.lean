@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.BoundaryChangeDomain
-import CoreLean.WilsonLoop.Core.CutoffIntegral
-import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormAnalytic
-import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormMeasurable
+module
+
+public import CoreLean.WilsonLoop.Core.BoundaryChangeDomain
+public import CoreLean.WilsonLoop.Core.CutoffIntegral
+public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormAnalytic
+public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormMeasurable
 
 /-!
 # Measurability, bounds and analyticity of the fluctuation integral with a cut-off
@@ -29,6 +31,8 @@ hold for every finite set of bonds, every form and every exponent.
 
 * Core `thm:small-field-step`(i), (iii), `thm:fluctuation-integral`, `eq:step-torus-identity`.
 -/
+
+@[expose] public section
 
 open Filter Function MeasureTheory ProbabilityTheory
 open scoped Matrix.Norms.L2Operator

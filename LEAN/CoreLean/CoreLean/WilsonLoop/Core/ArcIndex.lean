@@ -3,8 +3,6 @@ module
 public import CoreLean.LatticePaths
 public import CoreLean.WilsonLoop.Core.Grid
 
-@[expose] public section
-
 /-!
 # The index of the arc of an integer, and the lift of the sites near a point
 
@@ -43,6 +41,8 @@ arithmetic of the two directions:
 
 * Core, `def:pair-space`(i), `def:grids`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

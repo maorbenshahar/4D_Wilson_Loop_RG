@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.BoxDenominator
 public import CoreLean.WilsonLoop.Core.ROperationOrder
 
-@[expose] public section
-
 /-!
 # The operation on a term: `lem:r-term`, `eq:r-term`
 
@@ -66,6 +64,8 @@ and the test functions are read at the new field.
 * Core, `def:r-operation`(iii), (iv), `eq:r-component`, `lem:r-term`, `eq:r-term`,
   `eq:box-density`, `prop:box-denominator`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
 

@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.ChangeTerms
-import CoreLean.WilsonLoop.Core.StepJacobianBound
-import CoreLean.WilsonLoop.Core.StepTermIntegrable
-import CoreLean.WilsonLoop.Core.StepTermMonotone
+module
+
+public import CoreLean.WilsonLoop.Core.ChangeTerms
+public import CoreLean.WilsonLoop.Core.StepJacobianBound
+public import CoreLean.WilsonLoop.Core.StepTermIntegrable
+public import CoreLean.WilsonLoop.Core.StepTermMonotone
 
 /-!
 # The integrand of a new term is bounded by its test function and the weight `ζ`
@@ -43,6 +45,8 @@ data and the fixed field of the setting, so that it serves all fibres of a term.
   `lem:change-terms`(i), `eq:change-jacobian`, `lem:jacobian-factor`(ii),(iv),
   `def:step-weights`(i).
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

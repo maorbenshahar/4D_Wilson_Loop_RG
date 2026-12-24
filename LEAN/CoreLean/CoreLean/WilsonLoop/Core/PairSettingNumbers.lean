@@ -2,8 +2,6 @@ module
 
 public import CoreLean.P3S1
 
-@[expose] public section
-
 /-!
 # Pair settings from numbers that do not depend on the torus
 
@@ -68,6 +66,8 @@ constants `P` (`PairSettingNumbers`) determine `m_c` and a threshold, and every 
 * Core `def:minimal-sequence`, `eq:layer-condition`, `eq:layer-condition-operators`,
   `eq:layer-condition-walks`, `def:block-size`, `def:pair-space`, `def:derived-minimiser`.
 -/
+
+@[expose] public section
 
 open Filter
 

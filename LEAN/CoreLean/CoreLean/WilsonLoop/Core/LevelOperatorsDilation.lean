@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.LevelOperators
-import CoreLean.WilsonLoop.Core.LevelOperatorsCast
+module
+
+public import CoreLean.WilsonLoop.Core.LevelOperators
+public import CoreLean.WilsonLoop.Core.LevelOperatorsCast
 
 /-!
 # The operators of the levels under a change of units
@@ -35,6 +37,8 @@ of the relative averages by `MultiscaleAverages.Qstep_cast`, and the covariant d
 * Supplement `S-eq:linear-setting`, `S-sec:symbols` ("The operators").
 * [WL], the proof of `lem:infinite-volume` (the change of units).
 -/
+
+@[expose] public section
 
 noncomputable section
 

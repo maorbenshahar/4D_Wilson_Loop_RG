@@ -1,7 +1,9 @@
-import CoreLean.AverageHoloLogRel
-import CoreLean.RelativeAverageAnalytic
-import CoreLean.RetainedComplexCurrentAnalytic
-import CoreLean.RetainedCriticalCurrentRowBox
+module
+
+public import CoreLean.AverageHoloLogRel
+public import CoreLean.RelativeAverageAnalytic
+public import CoreLean.RetainedComplexCurrentAnalytic
+public import CoreLean.RetainedCriticalCurrentRowBox
 
 /-!
 # The averages of a row depend continuously on a configuration with small plaquettes in the row
@@ -36,6 +38,8 @@ whose plaquettes are small inside the support only.
 
 * Core, `def:operators`(i), `eq:composite-linear-part`, `def:average`, `lem:average-domain`(ii).
 -/
+
+@[expose] public section
 
 open Filter Topology
 

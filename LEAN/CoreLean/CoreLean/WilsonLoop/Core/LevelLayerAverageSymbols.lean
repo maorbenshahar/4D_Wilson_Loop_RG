@@ -1,15 +1,17 @@
-import CoreLean.GridQLayer
-import CoreLean.WilsonLoop.Core.BlochVertexFamily
-import CoreLean.WilsonLoop.Core.BlockOffsetDecomposition
-import CoreLean.WilsonLoop.Core.BondStencilCovariance
-import CoreLean.WilsonLoop.Core.ExpFieldChart
-import CoreLean.WilsonLoop.Core.FieldComplexification
-import CoreLean.WilsonLoop.Core.LevelConfigAgreement
-import CoreLean.WilsonLoop.Core.LevelLandauAnalytic
-import CoreLean.WilsonLoop.Core.LevelLayerCovariance
-import CoreLean.WilsonLoop.Core.ReferenceBondStencil
-import CoreLean.WilsonLoop.Core.StencilBlochVertices
-import CoreLean.WilsonLoop.Core.TowerAverageSymbol
+module
+
+public import CoreLean.GridQLayer
+public import CoreLean.WilsonLoop.Core.BlochVertexFamily
+public import CoreLean.WilsonLoop.Core.BlockOffsetDecomposition
+public import CoreLean.WilsonLoop.Core.BondStencilCovariance
+public import CoreLean.WilsonLoop.Core.ExpFieldChart
+public import CoreLean.WilsonLoop.Core.FieldComplexification
+public import CoreLean.WilsonLoop.Core.LevelConfigAgreement
+public import CoreLean.WilsonLoop.Core.LevelLandauAnalytic
+public import CoreLean.WilsonLoop.Core.LevelLayerCovariance
+public import CoreLean.WilsonLoop.Core.ReferenceBondStencil
+public import CoreLean.WilsonLoop.Core.StencilBlochVertices
+public import CoreLean.WilsonLoop.Core.TowerAverageSymbol
 
 /-!
 # Bloch symbols of the average of the old sequence
@@ -34,6 +36,8 @@ At zero the composite symbol in the units of the levels carries the factor
 Core `def:operators`(i), `eq:composite-linear-part`, `prop:relative-average-order`(i),
 `def:unit-form`. Supplement `S-sec:symbols`, `S-eq:vertex-symbols`.
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Matrix.Norms.L2Operator LinearMap.ModuleTopology

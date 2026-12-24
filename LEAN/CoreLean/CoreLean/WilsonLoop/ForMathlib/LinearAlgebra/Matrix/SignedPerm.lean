@@ -1,7 +1,9 @@
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.LinearAlgebra.Matrix.Permutation
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SignedPerm
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SignedPerm
 
 /-!
 # Signed permutation matrices
@@ -37,6 +39,8 @@ hyperoctahedral group of the symmetries of the cube.
 * Balaban supplement, `lem:second-order-vanishing`: `ρ(R, 0)` is the signed permutation matrix of
   `R`; the remark after `lem:angular-coefficient`: `Ψ_F(Rξ) = R Ψ_F(ξ) R⁻¹`.
 -/
+
+@[expose] public section
 
 open Matrix
 

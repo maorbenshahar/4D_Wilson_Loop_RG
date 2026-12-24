@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.SequenceSupport
 
-@[expose] public section
-
 /-!
 # The localised sequences of a sequence of domains — `def:localised-sequence`
 
@@ -55,6 +53,8 @@ which are intersected").
 * Core, `def:minimal-sequence`, `def:localised-sequence` and the remark after it,
   `def:support`, `def:boundary-field`(i).
 -/
+
+@[expose] public section
 
 open Finset
 

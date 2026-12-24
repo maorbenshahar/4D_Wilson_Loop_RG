@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimates
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ComplexMatrixElements
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimates
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ComplexMatrixElements
 
 /-!
 # Holomorphic extensions of matrix elements from bounded holomorphic matrices
@@ -25,6 +27,8 @@ bounded on `ℓ²` on a disc, then the bilinear forms `x_u ⬝ᵥ A(z) y_w` in t
 * Supplement `S-lem:top-taylor`(ii), proof: the operators at the complex pairs are holomorphic
   with bounds, and "the test of Schur ... gives `‖X^{[n]}‖ ≤ Cβ_n`".
 -/
+
+@[expose] public section
 
 open Metric Filter
 open scoped Topology InnerProductSpace Matrix Matrix.Norms.L2Operator

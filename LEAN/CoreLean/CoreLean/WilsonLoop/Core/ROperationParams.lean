@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.SmallOldComponents
+module
+
+public import CoreLean.WilsonLoop.Core.SmallOldComponents
 
 /-!
 # The data of the operation on small regions of large fields
@@ -25,6 +27,8 @@ number `M₀` of the operation, and the constants of the densities (`DensityCons
 
 * Core, `sec:treated-regions`, `eq:a-star`, `def:cascade`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

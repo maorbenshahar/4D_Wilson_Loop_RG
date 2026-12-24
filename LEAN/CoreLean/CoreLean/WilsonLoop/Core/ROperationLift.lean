@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.ROperationDensity
 public import CoreLean.WilsonLoop.Core.ROperationOrder
 public import CoreLean.WilsonLoop.Core.TermConstruction
 
-@[expose] public section
-
 /-!
 # The terms of `𝐑ϱ` with their new labels, data and backgrounds — `thm:r-operation`(i)
 
@@ -96,6 +94,8 @@ the operation (`def:history`(iii)).
 * Core, `def:r-operation`, `lem:r-integrals` and the text after it (the new label, data and
   background), `thm:r-operation`(i), `def:history`(iii), `def:density`(i), (iv).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

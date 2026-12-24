@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.Core.UnitForm
 public import CoreLean.WilsonLoop.Core.UnitFormDataCast
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Re
 
-@[expose] public section
-
 /-!
 # The covariance of the unit lattice: `Γ_S`, `C^{(n)}(Λ)` and `μ_{C^{(n)}(Λ)}`
 
@@ -79,6 +77,8 @@ form (`Core/FluctuationGaussian.lean`).
 * Core, `def:unit-average`(iii), `def:unit-form`(iii), `def:unit-walks`(iii), the remark after
   `def:unit-walks`.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory LinearMap
 

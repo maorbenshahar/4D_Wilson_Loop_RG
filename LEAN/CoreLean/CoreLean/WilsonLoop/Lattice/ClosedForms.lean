@@ -1,6 +1,8 @@
-import CoreLean.CochainPoincare
-import CoreLean.WilsonLoop.Lattice.TrivialGradient
-import CoreLean.WilsonLoop.Lattice.SitePeriodic
+module
+
+public import CoreLean.CochainPoincare
+public import CoreLean.WilsonLoop.Lattice.TrivialGradient
+public import CoreLean.WilsonLoop.Lattice.SitePeriodic
 
 /-!
 # Closed `1`-forms on the torus are a gradient plus a constant
@@ -29,6 +31,8 @@ from the origin (upstream's `Cochain.kap`, on `ℕ⁴`) is a periodic potential.
 
 * Core `def:differences`, `lem:covariance`(iii); Supplement `S-sec:symbols`.
 -/
+
+@[expose] public section
 
 open Finset
 

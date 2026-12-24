@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Complexification
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TwistedIntertwining
 
-@[expose] public section
-
 /-!
 # The extensions of covariant maps at the complex fields `w ⊗ X`
 
@@ -38,6 +36,8 @@ real representation `ρ` is carried to the conjugation by its complexification `
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.AveragePlaquettes
 public import CoreLean.WilsonLoop.Core.MeanTransportBridge
 
-@[expose] public section
-
 /-!
 # The mean chains of a field with small plaquettes — `def:axial-gauge`, rule `m`
 
@@ -57,6 +55,8 @@ of the proof of `lem:axial-smallness`).
   `cor:axial-straight`, `def:regular-fields`(i), `prop:regular-averages`(ii),
   `lem:average-domain`(i), `lem:block-holonomies`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,4 +1,6 @@
-import Mathlib.Analysis.Normed.Lp.PiLp
+module
+
+public import Mathlib.Analysis.Normed.Lp.PiLp
 
 /-!
 # Weighted permutations of `ℓ^p` functions
@@ -23,6 +25,8 @@ For an equivalence `e : ι ≃ ι'` of finite index types and linear isometries 
   `LinearIsometryEquiv.piLpCongr_refl`: with no permutation it is `piLpCongrRight`, with no
   weights `piLpCongrLeft`.
 -/
+
+@[expose] public section
 
 open WithLp
 

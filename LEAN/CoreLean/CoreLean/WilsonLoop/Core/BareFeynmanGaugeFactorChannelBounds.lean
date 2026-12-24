@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorBounds
+module
+
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorBounds
 
 /-!
 # The vertex of second order of the factor of the Feynman gauge determinant, by channels
@@ -28,6 +30,8 @@ the bounds are composed, and the products of the channels are matched with `conv
 
 * Supplement `S-prop:bare-polarisation` (Step 2).
 -/
+
+@[expose] public section
 
 open Asymptotics Filter Set CoreLean.MomentumSymbols
 open scoped Real LinearMap.ModuleTopology Matrix.Norms.L2Operator

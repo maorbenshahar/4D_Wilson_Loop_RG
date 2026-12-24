@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DrazinInverse
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
 
-@[expose] public section
-
 /-!
 # The Moore–Penrose pseudo-inverse of a linear map
 
@@ -44,6 +42,8 @@ The definition composes the orthogonal projection onto the range with the invers
 linear equivalence `LinearMap.kerComplementEquivRange` of `(ker T)ᗮ` with the range.  The
 adjoint enters only in the normal equations, where both spaces are finite-dimensional.
 -/
+
+@[expose] public section
 
 open Submodule
 open scoped InnerProductSpace

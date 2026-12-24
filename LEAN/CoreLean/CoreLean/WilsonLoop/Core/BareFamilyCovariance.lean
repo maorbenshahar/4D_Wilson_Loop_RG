@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.ConfigFamily
 public import CoreLean.WilsonLoop.Core.CosetOperatorTranslation
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
 
-@[expose] public section
-
 /-!
 # The families of the bare torus are covariant under all the translations
 
@@ -56,6 +54,8 @@ functions on the bonds (`AddAction.prodSnd`) and on the sites (`complexBondTrans
 
 * Supplement `S-sec:symbols` ("Cosets", "Symbols").
 -/
+
+@[expose] public section
 
 open Representation
 

@@ -1,4 +1,6 @@
-import Mathlib.Analysis.SpecialFunctions.Complex.Log
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Complex.Log
 
 /-!
 # The real logarithm of a function known through an exponential
@@ -13,6 +15,8 @@ sign of `I` nor its continuity is assumed: `I` does not vanish, as the exponenti
 
 * `ContinuousAt.eventually_ofReal_log_eq_add`
 -/
+
+@[expose] public section
 
 open Filter Topology
 

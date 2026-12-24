@@ -1,4 +1,6 @@
-import CoreLean.Lattice
+module
+
+public import CoreLean.Lattice
 
 /-!
 # The bonds of a plaquette
@@ -26,6 +28,8 @@ holonomy `U(∂p) = u₀ u₁ u₂⁻¹ u₃⁻¹` is a function of the four val
 
 * Core (`BALABAN_CORE.tex`) `def:configurations`, `def:action`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

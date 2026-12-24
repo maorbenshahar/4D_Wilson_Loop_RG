@@ -1,8 +1,10 @@
-import CoreLean.CriticalSequence
-import CoreLean.RetainedUnitForm
-import CoreLean.WilsonLoop.Core.LieCCompression
-import CoreLean.WilsonLoop.Core.DifferencesOneMap
-import CoreLean.WilsonLoop.Core.SequenceBondAverageOne
+module
+
+public import CoreLean.CriticalSequence
+public import CoreLean.RetainedUnitForm
+public import CoreLean.WilsonLoop.Core.LieCCompression
+public import CoreLean.WilsonLoop.Core.DifferencesOneMap
+public import CoreLean.WilsonLoop.Core.SequenceBondAverageOne
 
 /-!
 # The operators of a sequence at the trivial configuration preserve the `𝔤`-valued functions
@@ -45,6 +47,8 @@ under which the compressed inverses are the inverses of the real compressions
 
 * Core `def:operators`, `def:differences`, `def:hessian`, `def:landau-operators`(ii).
 -/
+
+@[expose] public section
 
 noncomputable section
 

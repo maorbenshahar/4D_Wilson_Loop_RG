@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry
-import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Image
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlock
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry
+public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Image
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlock
 
 /-!
 # The real Bloch blocks along an isomorphism of the groups
@@ -54,6 +56,8 @@ fails for the isometries which depend on a configuration fixed only by `ker Ïˆâ‚
 * Supplement (`BALABAN_SUPPLEMENT.tex`), `S-sec:symbols` ("Cosets"); the invariance of `B_F` under
   the lattice symmetries (the remark after `S-lem:angular-coefficient`).
 -/
+
+@[expose] public section
 
 open Finset
 

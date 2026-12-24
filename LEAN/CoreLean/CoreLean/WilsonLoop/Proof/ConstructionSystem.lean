@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Proof.ConstructionConstants
-import CoreLean.WilsonLoop.Proof.TubeThresholds
+module
+
+public import CoreLean.WilsonLoop.Proof.ConstructionConstants
+public import CoreLean.WilsonLoop.Proof.TubeThresholds
 
 /-!
 # The system of parameters of a tube — [WL] `def:tube-parameters`, `prop:construction-admissible`
@@ -74,6 +76,8 @@ of the couplings are at most `b^* + C_W`; its depth is the depth of [WL] `def:de
   `def:construction`, `prop:construction-admissible`.
 * Core, `def:parameters`, `def:admissible`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

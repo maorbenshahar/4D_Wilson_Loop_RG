@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.LevelFamilyChain
-import CoreLean.WilsonLoop.Core.StepFunctionalAnalytic
-import CoreLean.WilsonLoop.Core.StepMomentDilation
-import CoreLean.WilsonLoop.Core.ZeroCouplingLimit
+module
+
+public import CoreLean.WilsonLoop.Core.LevelFamilyChain
+public import CoreLean.WilsonLoop.Core.StepFunctionalAnalytic
+public import CoreLean.WilsonLoop.Core.StepMomentDilation
+public import CoreLean.WilsonLoop.Core.ZeroCouplingLimit
 
 /-!
 # The family of the fluctuation integral along the chain — `lem:infinite-volume`(ii)
@@ -57,6 +59,8 @@ derived from it; the recursion on the steps is in `Core/StepBeta.lean`.
   `prop:localised-action`, `def:reference-coefficient`, `lem:polarisation-covering`,
   `cor:infinite-volume-coefficient`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

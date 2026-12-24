@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Orthonorma
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Exponential
 public import Mathlib.Combinatorics.Derangements.Basic
 
-@[expose] public section
-
 /-!
 # Inverses, inverse square roots and logarithms of an operator on a part of a space
 
@@ -77,6 +75,8 @@ range of an orthogonal `R` with `K`.
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `thm:unit-lattice`(v),
   `lem:unit-second-entry`(iii), `lem:square-root-walks`, `lem:logarithm-walks`.
 -/
+
+@[expose] public section
 
 namespace ContinuousLinearMap
 

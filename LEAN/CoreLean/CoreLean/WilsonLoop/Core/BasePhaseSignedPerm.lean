@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.MidpointPhase
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CubicLattice
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.SignedPerm
+module
+
+public import CoreLean.WilsonLoop.Core.MidpointPhase
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CubicLattice
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.SignedPerm
 
 /-!
 # The signed permutations in the base phases
@@ -24,6 +26,8 @@ that at `R ξ` (`basePhaseSignedPerm_mulVec_cexp_sub_one`).
 * Supplement, proof of `S-lem:second-order-vanishing` (the representation `ρ(R, ξ)`), and the
   remark after `S-lem:angular-coefficient`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Real Matrix.Norms.L2Operator

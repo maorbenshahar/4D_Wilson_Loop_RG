@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.MinimalBackgroundBase
 public import CoreLean.WilsonLoop.Core.TorusProblemBridge
 public import CoreLean.WilsonLoop.Core.StepUnitFormSetting
 
-@[expose] public section
-
 /-!
 # Our setting of a step as upstream's step — upstream's data of a step, the coordinate setting
 
@@ -119,6 +117,8 @@ at that setting (`CoordSetting.IsStepAt.unitForm_stepData_eq_unitForm`,
   `prop:unit-linearising`(iv), `thm:minimiser`(i), `def:regular-fields`, `def:minimal`,
   `lem:average-domain`(i), `prop:regular-averages`(ii), `def:unit-form`, `eq:unit-form`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

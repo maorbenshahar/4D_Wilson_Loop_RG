@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorChannels
-import CoreLean.WilsonLoop.Core.MomentumMonomial
-import CoreLean.WilsonLoop.Core.SymbolsAtOneBounds
-import CoreLean.WilsonLoop.Core.VertexSymbolsJetBounds
+module
+
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorChannels
+public import CoreLean.WilsonLoop.Core.MomentumMonomial
+public import CoreLean.WilsonLoop.Core.SymbolsAtOneBounds
+public import CoreLean.WilsonLoop.Core.VertexSymbolsJetBounds
 
 /-!
 # The singularities of the integrand of the factor of the Feynman gauge determinant
@@ -81,6 +83,8 @@ The vertex symbols carry the additive groups of the submodule `𝔤^c`, and thei
 
 * Supplement `S-prop:bare-polarisation` (Step 2).
 -/
+
+@[expose] public section
 
 open Asymptotics Filter Set CoreLean.MomentumSymbols
 open scoped Real LinearMap.ModuleTopology Matrix.Norms.L2Operator

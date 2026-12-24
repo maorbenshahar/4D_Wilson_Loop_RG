@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.PolarisationConstants
-import CoreLean.WilsonLoop.Proof.TermConstants
+module
+
+public import CoreLean.WilsonLoop.Core.PolarisationConstants
+public import CoreLean.WilsonLoop.Proof.TermConstants
 
 /-!
 # The constants `C₉`, `δ₄` of the terms are those of Core `prop:polarisation`(i)
@@ -50,6 +52,8 @@ second family and the bound of its coefficient.
   `eq:collected-coefficient`.
 * [WL] `app:constants`, stage 4; `prop:coefficients` and its proof.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -6,8 +6,6 @@ public import CoreLean.RelativeAverageLinear
 public import CoreLean.WilsonLoop.Lattice.PlaqIn
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Ring.Parity
 
-@[expose] public section
-
 /-!
 # The domain of the average for fields with small plaquettes
 
@@ -58,6 +56,8 @@ constants uniform in the scale, in `CoreLean.WilsonLoop.Core.AveragePlaquettes`.
   `T^{(j)}` and, for every `i < j`, the plaquettes of `M^i(U)` with corners (as centres) in `W`
   are at most `α_i` with `√N · 4L² α_i ≤ r_G`, then `U ∈ fineAvgDomainOn W j`.
 -/
+
+@[expose] public section
 
 open Matrix
 

@@ -1,7 +1,9 @@
-import CoreLean.SFCovariance
-import CoreLean.WilsonLoop.ForMathlib.Data.Int.Box
-import CoreLean.WilsonLoop.Core.Locality
-import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
+module
+
+public import CoreLean.SFCovariance
+public import CoreLean.WilsonLoop.ForMathlib.Data.Int.Box
+public import CoreLean.WilsonLoop.Core.Locality
+public import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
 
 /-!
 # The block means of the trivial configuration: slopes and constancy
@@ -34,6 +36,8 @@ level `j < k`:
 
 * Core `eq:block-average`, `def:relative-average-order`, `def:operators`(i).
 -/
+
+@[expose] public section
 
 noncomputable section
 

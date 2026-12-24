@@ -1,6 +1,8 @@
-import CoreLean.CoverFibre
-import CoreLean.CoverPair
-import CoreLean.DT1
+module
+
+public import CoreLean.CoverFibre
+public import CoreLean.CoverPair
+public import CoreLean.DT1
 
 /-!
 # Families of terms which agree on the small domains — `eq:small-domain-agreement`
@@ -20,6 +22,8 @@ the steps on two tori of the chain `𝔗_∞` do.
 * Core `lem:polarisation-covering`, `eq:small-domain-agreement`, `cor:infinite-volume-coefficient`.
 * [WL] `lem:infinite-volume`(ii).
 -/
+
+@[expose] public section
 
 open Set
 

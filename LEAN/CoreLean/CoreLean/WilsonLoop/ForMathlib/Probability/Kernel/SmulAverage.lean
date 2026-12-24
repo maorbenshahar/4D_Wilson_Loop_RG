@@ -3,8 +3,6 @@ module
 public import Mathlib.Probability.Kernel.Composition.Lemmas
 public import Mathlib.MeasureTheory.Integral.Prod
 
-@[expose] public section
-
 /-!
 # Averaging a measure or a kernel over an action
 
@@ -39,6 +37,8 @@ gauge transformations of a set of points (the measure `ν̄_X` of the Balaban Co
 `def:box-weight`(iii)).  Mathlib candidate: the definitions and the lemmas here use only
 `MeasurableSMul₂`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 

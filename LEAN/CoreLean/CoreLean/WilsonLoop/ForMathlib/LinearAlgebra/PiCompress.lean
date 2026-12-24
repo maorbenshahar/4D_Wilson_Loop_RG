@@ -1,4 +1,6 @@
-import Mathlib.LinearAlgebra.Pi
+module
+
+public import Mathlib.LinearAlgebra.Pi
 
 /-!
 # Compressions of linear maps between spaces of functions
@@ -25,6 +27,8 @@ zero compose along injective maps (`Function.ExtendByZero.linearMap_comp`).
 * `LinearMap.piCompress_apply_single`: the matrix entries of the compression.
 * `Function.ExtendByZero.linearMap_comp`: the extensions by zero along injective maps compose.
 -/
+
+@[expose] public section
 
 open Function
 

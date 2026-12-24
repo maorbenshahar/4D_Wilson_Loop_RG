@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
 
 /-!
 # Derivatives of functions into a product, entry by entry
@@ -8,6 +10,8 @@ The derivatives of a function `Φ : E → Π i, F i` are computed entry by entry
 and the entry `i` of `D²Φ(x)[u, v]` is the second derivative of `y ↦ Φ y i`
 (`fderiv_fderiv_apply_apply`).
 -/
+
+@[expose] public section
 
 open ContinuousLinearMap
 

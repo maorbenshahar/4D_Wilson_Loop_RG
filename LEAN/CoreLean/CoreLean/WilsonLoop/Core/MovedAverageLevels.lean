@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BlockClosedAverages
-import CoreLean.WilsonLoop.Core.BondBlocks
-import CoreLean.WilsonLoop.Core.BondRegion
+module
+
+public import CoreLean.WilsonLoop.Core.BlockClosedAverages
+public import CoreLean.WilsonLoop.Core.BondBlocks
+public import CoreLean.WilsonLoop.Core.BondRegion
 
 /-!
 # The averages of moved fields at a bond of the lattices of a run
@@ -44,6 +46,8 @@ of fine sites to be the two cells of the bond, using the geometry in `BondBlocks
 * Core, `prop:relative-average-order`, `lem:average-domain`, `def:average`,
   `prop:regular-averages`.
 -/
+
+@[expose] public section
 
 open Matrix NormedSpace
 

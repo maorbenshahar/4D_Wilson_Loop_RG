@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Basic.Rel
 public import Mathlib.MeasureTheory.Constructions.Polish.Basic
 
-@[expose] public section
-
 /-!
 # The Borel graph theorem
 
@@ -40,6 +38,8 @@ In the project the theorem gives the measurability of a unique minimiser,
 `SetRel.measurable_of_mem_fiberArgmin`, and of the minimiser in the axial gauge of the Balaban
 Core (`CoreLean.WilsonLoop.measurable_axialMinimiser`).
 -/
+
+@[expose] public section
 
 open Set
 

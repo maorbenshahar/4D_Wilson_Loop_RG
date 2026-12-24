@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.UnitLatticeHolomorphy
-import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.DotProduct
-import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.SchurTest
+module
+
+public import CoreLean.WilsonLoop.Core.UnitLatticeHolomorphy
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.DotProduct
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.SchurTest
 
 /-!
 # The bounds of the matrix of the unit lattice at the complex pairs, uniform in the torus
@@ -46,6 +48,8 @@ Cauchy estimates of Supplement `S-lem:top-taylor`(ii), for the form `Γ` of the 
 * Core, `thm:unit-lattice`(ii), (iii), `def:regular-pairs`, `def:unit-form`.
 * Supplement (`BALABAN_SUPPLEMENT.tex`), `S-lem:top-taylor`(ii).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

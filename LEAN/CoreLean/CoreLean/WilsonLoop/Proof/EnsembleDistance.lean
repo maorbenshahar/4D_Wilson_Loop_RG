@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Proof.RefineLift
 
-@[expose] public section
-
 /-!
 # The distance between two loops read on a finer lattice
 
@@ -26,6 +24,8 @@ would be a common site of the two loops.
 * `CoreLean.WilsonLoop.Ensemble.le_dist_refine`: the same for two loops of an ensemble.
 * `CoreLean.WilsonLoop.Ensemble.refine`: an ensemble read on a finer lattice.
 -/
+
+@[expose] public section
 
 noncomputable section
 

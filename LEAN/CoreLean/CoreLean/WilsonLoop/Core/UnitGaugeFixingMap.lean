@@ -12,8 +12,6 @@ public import CoreLean.WilsonLoop.Core.UnitGaugeFixing
 public import CoreLean.WilsonLoop.Core.UnitTransportGauge
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SumNormSub
 
-@[expose] public section
-
 /-!
 # The gauge-fixing map of the unit lattice: `𝐆^{(2)}(B) = |A B|²`
 
@@ -108,6 +106,8 @@ axial slice of the source, the `ω` which vanish at the centres, it is `a⁻² �
   its proof, `def:block-paths`.
 * Supplement `S-prop:current-terms` (step (b)).
 -/
+
+@[expose] public section
 
 open Finset
 open scoped RealInnerProductSpace Matrix.Norms.L2Operator

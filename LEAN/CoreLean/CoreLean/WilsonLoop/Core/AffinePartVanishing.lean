@@ -1,7 +1,9 @@
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import CoreLean.WilsonLoop.Core.SecondOrderVanishing
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Asymptotics.AffinePart
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.SignedPerm
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+public import CoreLean.WilsonLoop.Core.SecondOrderVanishing
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Asymptotics.AffinePart
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.SignedPerm
 
 /-!
 # The affine part of a transverse covariant symbol vanishes
@@ -45,6 +47,8 @@ operators on `ℂ⁴` (`Matrix.toEuclideanCLM`), with the reflections as signed 
 * Supplement `S-lem:second-order-vanishing`(a) and its proof, the remark after
   `S-lem:angular-coefficient`.
 -/
+
+@[expose] public section
 
 open Filter Asymptotics Complex Matrix
 open scoped Topology Matrix.Norms.L2Operator

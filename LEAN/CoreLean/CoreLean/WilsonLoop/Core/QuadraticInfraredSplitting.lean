@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.InfiniteVolume
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.CubeLineDeriv
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.HaarToSphere
+module
+
+public import CoreLean.WilsonLoop.Core.InfiniteVolume
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.CubeLineDeriv
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.HaarToSphere
 
 /-!
 # Integrals over the Brillouin zone which are `O(|ξ|²)`: the inner and the outer region
@@ -62,6 +64,8 @@ conjugate plane wave acts first (`K = {-1, 0, 1}`).
 
 * Supplement `S-prop:bare-polarisation`, Step 3.
 -/
+
+@[expose] public section
 
 open Filter Set Metric Asymptotics MeasureTheory EuclideanSpace
 open scoped Topology Real

@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.FullSeqLayers
+module
+
+public import CoreLean.WilsonLoop.Core.FullSeqLayers
 
 /-!
 # The constraint field of a step on the full sequence
@@ -24,6 +26,8 @@ operator norm costs at most `√N` (Core `lem:norms`), independently of the sequ
 * [WL] `sec:localisation-expansion` (b), (c).
 * Core `eq:layers`, `lem:norms`, `prop:parameter-field`, `lem:step-field`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

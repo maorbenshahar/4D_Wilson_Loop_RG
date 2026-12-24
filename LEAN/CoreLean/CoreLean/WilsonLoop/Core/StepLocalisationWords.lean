@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.StepWordExpansion
 
-@[expose] public section
-
 /-!
 # The expansion of the words at the step `n`
 
@@ -54,6 +52,8 @@ of the localisation expansion and of `thm:step-identity`.
 * Core (`BALABAN_CORE.tex`): `prop:action-fluctuation`, `thm:background-field`,
   `thm:fluctuation-coordinates`, the proof of `lem:step-term`.
 -/
+
+@[expose] public section
 
 open Finset PiTensorProduct
 

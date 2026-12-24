@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.CosetOperators
+module
+
+public import CoreLean.WilsonLoop.Core.CosetOperators
 
 /-!
 # The functional of the level `0` on a coset through the operators of the cosets
@@ -31,6 +33,8 @@ This holds for the blocks of any group of translations which fixes the configura
 
 * Supplement `S-sec:symbols` ("Cosets"), `S-eq:two-brackets`, `S-def:level-functionals`.
 -/
+
+@[expose] public section
 
 open Function LinearMap Representation Submodule
 open scoped RealInnerProductSpace

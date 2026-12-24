@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.TopVertexSymbols
+module
+
+public import CoreLean.WilsonLoop.Core.TopVertexSymbols
 
 /-!
 # Reading bounds for exact symbols on the tori
@@ -15,6 +17,8 @@ The converse to passing the estimates of `S-eq:top-vertices` to the symbols is d
 On a coset outside the multiples of the external label every shifted momentum is regular
 and the fibres agree exactly with their symbols on sufficiently large tori.
 -/
+
+@[expose] public section
 
 open Filter Representation
 

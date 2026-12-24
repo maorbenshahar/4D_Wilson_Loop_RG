@@ -1,7 +1,9 @@
-import CoreLean.NearDerivVI
-import CoreLean.WilsonLoop.Core.PairCurrentAnalytic
-import CoreLean.WilsonLoop.Core.PairFamilies
-import CoreLean.WilsonLoop.Core.SpacePairs
+module
+
+public import CoreLean.NearDerivVI
+public import CoreLean.WilsonLoop.Core.PairCurrentAnalytic
+public import CoreLean.WilsonLoop.Core.PairFamilies
+public import CoreLean.WilsonLoop.Core.SpacePairs
 
 /-!
 # The pairs of `W^Z_m(B'')` near a domain are roots of the first form — `lem:space-pairs`
@@ -65,6 +67,8 @@ the order `m` being at least `a_m⁻¹`.  So `Σ_{B''}(y) ≤ ϱ⋆` (`eq:weight
 * Core `lem:space-pairs`, `eq:space-pairs-weighted`, `prop:near-derivatives`(iv),
   `eq:weighted-data`, `def:minimal-sequence`, `def:distance`.
 -/
+
+@[expose] public section
 
 open Set
 

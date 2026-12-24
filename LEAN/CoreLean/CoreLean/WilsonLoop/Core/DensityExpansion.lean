@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.MinimalSequence
 public import CoreLean.WilsonLoop.Core.TermExpansion
 public import CoreLean.WilsonLoop.Lattice.Glue
 
-@[expose] public section
-
 /-!
 # The terms of a density of the order `n`: labels and the local form of their measures
 
@@ -77,6 +75,8 @@ is a tension in the Core, recorded below.
   type; they are properties of a term, to be stated with the operations.
 * **Countably many terms**: see `Core/TermExpansion.lean` (ledger #82).
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

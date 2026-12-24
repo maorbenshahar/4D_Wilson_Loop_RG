@@ -1,4 +1,6 @@
-import Mathlib.Topology.Algebra.Order.Field
+module
+
+public import Mathlib.Topology.Algebra.Order.Field
 
 /-!
 # Negative integer powers at zero from the right
@@ -10,6 +12,8 @@ import Mathlib.Topology.Algebra.Order.Field
 
 Mathlib candidate, for `Mathlib/Topology/Algebra/Order/Field.lean`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

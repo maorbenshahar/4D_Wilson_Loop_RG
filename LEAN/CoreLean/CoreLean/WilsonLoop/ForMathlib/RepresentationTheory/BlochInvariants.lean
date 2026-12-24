@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
 
-@[expose] public section
-
 /-!
 # The invariant vectors and the Bloch blocks
 
@@ -30,6 +28,8 @@ uses this when it observes that the constants, of momentum `0`, do not meet the 
   `Representation.IsUnitary.isUnit_adjoint_comp_add_realBlochProj`: `Dᵀ M D + P₀` is invertible
   for `M` positive definite and `ker D` invariant, `P₀` the real Bloch projection of `ℤψ₀`.
 -/
+
+@[expose] public section
 
 open Finset MonoidAlgebra
 open scoped RealInnerProductSpace

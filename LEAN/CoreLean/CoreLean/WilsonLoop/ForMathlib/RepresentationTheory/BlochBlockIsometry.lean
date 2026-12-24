@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockAddEquiv
 
-@[expose] public section
-
 /-!
 # The real Bloch blocks of maps transported by isometries
 
@@ -32,6 +30,8 @@ them is a linear isometry of the blocks.
 
 * Supplement `S-sec:symbols` ("Cosets"), `S-prop:bare-polarisation` (Step 4).
 -/
+
+@[expose] public section
 
 noncomputable section
 

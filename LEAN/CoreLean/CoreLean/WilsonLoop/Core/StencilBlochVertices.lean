@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.BlochVertexFibres
-import CoreLean.WilsonLoop.Core.BondStencilVertices
-import CoreLean.WilsonLoop.Core.FibreSymbol
-import CoreLean.WilsonLoop.Core.VertexChainRule
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
+module
+
+public import CoreLean.WilsonLoop.Core.BlochVertexFibres
+public import CoreLean.WilsonLoop.Core.BondStencilVertices
+public import CoreLean.WilsonLoop.Core.FibreSymbol
+public import CoreLean.WilsonLoop.Core.VertexChainRule
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # The vertices of bond-local stencils at the Bloch waves of a coarser lattice
@@ -79,6 +81,8 @@ the slots (`IsDecimatedBondLocalStencil.complexDerivMap_apply`,
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`.
 -/
+
+@[expose] public section
 
 open Filter Function Representation
 open scoped Topology LinearMap.ModuleTopology

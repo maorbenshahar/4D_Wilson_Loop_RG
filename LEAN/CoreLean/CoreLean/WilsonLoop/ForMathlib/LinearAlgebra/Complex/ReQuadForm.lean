@@ -1,7 +1,9 @@
-import Mathlib.LinearAlgebra.BilinearForm.Properties
-import Mathlib.LinearAlgebra.Complex.Module
-import Mathlib.LinearAlgebra.QuadraticForm.Basic
-import Mathlib.Tactic.LinearCombination
+module
+
+public import Mathlib.LinearAlgebra.BilinearForm.Properties
+public import Mathlib.LinearAlgebra.Complex.Module
+public import Mathlib.LinearAlgebra.QuadraticForm.Basic
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # The real quadratic form of a complex bilinear form along a real linear map
@@ -25,6 +27,8 @@ maps `ι`.
   symmetrisation of `β`; `LinearMap.BilinForm.associated_reQuadForm_of_isSymm`: for a symmetric
   `β`, `Re β(ι x, ι y)`.
 -/
+
+@[expose] public section
 
 namespace LinearMap.BilinForm
 

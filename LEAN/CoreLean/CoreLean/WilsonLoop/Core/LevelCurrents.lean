@@ -8,8 +8,6 @@ public import CoreLean.WilsonLoop.Core.LevelBlockOperators
 public import CoreLean.WilsonLoop.Core.MeanTransportsOne
 public import CoreLean.WilsonLoop.Core.WindowIdentity
 
-@[expose] public section
-
 /-!
 # The currents of the levels of the chain and their invariant subspace
 
@@ -51,6 +49,8 @@ the step commute with `T_p`, `𝓕_𝒪` is a determinant on the coset `𝒪`, a
 
 * Supplement `S-prop:current-terms` (steps (b), (c)), `S-sec:symbols` ("Cosets").
 -/
+
+@[expose] public section
 
 open Filter Finset
 open scoped Topology

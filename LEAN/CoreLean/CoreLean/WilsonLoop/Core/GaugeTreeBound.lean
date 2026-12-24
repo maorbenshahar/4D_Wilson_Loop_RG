@@ -1,6 +1,8 @@
-import CoreLean.BlockHolonomies
-import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
-import CoreLean.WilsonLoop.Core.GaugeTree
+module
+
+public import CoreLean.BlockHolonomies
+public import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
+public import CoreLean.WilsonLoop.Core.GaugeTree
 
 /-!
 # A field in the gauge of the tree `G_r` of a box is close to `1`
@@ -35,6 +37,8 @@ coordinates of `r`".  This file proves `lem:box-gauges`(i) for the tree `G_r` of
 
 * Core, `lem:box-gauges`(i), `lem:axial-poincare`, `def:box-background`(ii), `prop:box-general`(i).
 -/
+
+@[expose] public section
 
 open Finset
 

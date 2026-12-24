@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Proof.Construction
 
-@[expose] public section
-
 /-!
 # Theorem 1.5 of [WL] (Uniform Bound and Limit)
 
@@ -87,6 +85,8 @@ which fails at settings of every set of the coarser `ZeroCouplingSetting.regime`
 over `regime`.  The filter has settings (`ZeroCouplingSetting.wlRegime_neBot`), which gives
 `exists_boundAndLimit`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,7 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.OpenConditions
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Mul
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Adjoint
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.OpenConditions
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Mul
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 
 /-!
 # The derivative of the orthogonal projections onto the kernels of a family of maps
@@ -34,6 +37,8 @@ A Mathlib candidate, for `Mathlib/Analysis/InnerProductSpace/Calculus.lean`, wit
 derivatives of the constructions of inner product spaces.  The field of the derivative is `ℝ`:
 over `ℂ` the adjoint is conjugate-linear, and the projections are only real differentiable.
 -/
+
+@[expose] public section
 
 open Filter ContinuousLinearMap
 open scoped Topology

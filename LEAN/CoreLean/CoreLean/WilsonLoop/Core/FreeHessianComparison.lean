@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.FreeHessianDisc
-import CoreLean.WilsonLoop.Core.LayerRowsTranslation
-import CoreLean.WilsonLoop.Core.ReblockInvariance
-import Mathlib.Analysis.Complex.Liouville
+module
+
+public import CoreLean.WilsonLoop.Core.FreeHessianDisc
+public import CoreLean.WilsonLoop.Core.LayerRowsTranslation
+public import CoreLean.WilsonLoop.Core.ReblockInvariance
+public import Mathlib.Analysis.Complex.Liouville
 
 /-!
 # Schwarz's lemma for the free Hessian
@@ -24,6 +26,8 @@ sequence. Restriction to layer bonds can only decrease the squared norm.
 Core, `lem:free-hessian` (the comparison), `eq:free-hessian-smallness`,
 `eq:data-expansion`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 
@@ -91,7 +95,7 @@ theorem DomainSeq.sum_sq_hs_layerRows_le {j : ℕ} (hj : j ≤ S.k)
     apply Finset.sum_eq_zero
     intro b _
     have hscale : (D.layerBondEquiv ⟨k, b⟩).scale ≠ j := fun h ↦ hne (Fin.ext h)
-    rw [DomainSeq.layerRows_apply_of_scale_ne δ hscale, RegularAverages.hs_zero']
+    rw [DomainSeq.layerRows_apply_of_scale_ne δ hscale, CoreLean.SupportCont.hs_zero]
     norm_num
   · simp
 

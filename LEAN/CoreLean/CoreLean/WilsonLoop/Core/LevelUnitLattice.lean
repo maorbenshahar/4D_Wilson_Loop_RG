@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.LevelBlochFunctional
 public import CoreLean.WilsonLoop.Core.LevelOperatorsCast
 public import CoreLean.WilsonLoop.Core.ZeroCoupling
 
-@[expose] public section
-
 /-!
 # The unit lattice of a level of the chain is the lattice `T^{(j)}` of the tower
 
@@ -45,6 +43,8 @@ level (Supplement `S-prop:current-terms`(b)).
 * Supplement `S-prop:current-terms` (step (b)), `S-sec:symbols` ("The operators").
 * Core `def:unit-form`, `def:differences`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.RegularFields
+module
+
+public import CoreLean.WilsonLoop.Core.RegularFields
 
 /-!
 # The plaquette bound holds near the fields where it holds strictly
@@ -27,6 +29,8 @@ and so along every family of gauge fields tending to `1`, such as the configurat
 
 * Core `def:regular-fields`(i), `eq:plaquette-regular`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

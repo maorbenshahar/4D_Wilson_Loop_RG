@@ -10,8 +10,6 @@ public import CoreLean.WilsonLoop.Core.LevelUnitGaugeAverage
 public import CoreLean.WilsonLoop.Core.LevelUnitLattice
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
 
-@[expose] public section
-
 /-!
 # The term of the current as a determinant, at the levels of the chain
 
@@ -67,6 +65,8 @@ upstream's current of the configuration, `levelUnitData_U_mem_complexified`, `le
 * Supplement `S-prop:current-terms` (step (b)), `S-eq:current-term-determinant`,
   `S-lem:top-representation`, `S-cor:one-step`, `S-sec:symbols` ("Cosets").
 -/
+
+@[expose] public section
 
 open Filter Finset
 open scoped Topology

@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.CurrentLocality
 public import CoreLean.WilsonLoop.Core.LocalisationNumbers
 public import CoreLean.WilsonLoop.Core.WordExpansionStep
 
-@[expose] public section
-
 /-!
 # The expansion of the word of a family with insertions at the step
 
@@ -103,6 +101,8 @@ the configuration of integration).
 * The Core (`BALABAN_CORE.tex`): `def:current`, `eq:current-covariance`, `thm:background-field`,
   `prop:action-fluctuation`.
 -/
+
+@[expose] public section
 
 open Finset Metric PiTensorProduct SimpleGraph
 

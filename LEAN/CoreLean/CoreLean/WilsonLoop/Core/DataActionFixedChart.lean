@@ -1,6 +1,8 @@
-import CoreLean.RetainedConstraintRemainder
-import CoreLean.WilsonLoop.Core.DataActionExpansion
-import CoreLean.WilsonLoop.Core.FirstFixedPoint
+module
+
+public import CoreLean.RetainedConstraintRemainder
+public import CoreLean.WilsonLoop.Core.DataActionExpansion
+public import CoreLean.WilsonLoop.Core.FirstFixedPoint
 
 /-!
 # The slice of a data line from a chart with the fixed-point equations
@@ -19,6 +21,8 @@ configurations, and the path of `(D', F')` serves for `(D, F)`.
 Core, `lem:data-action`(iii), `thm:critical`, `lem:functional`, `prop:potential`,
 `thm:support`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

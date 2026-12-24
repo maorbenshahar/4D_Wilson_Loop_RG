@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoxFluctuationEnds
 
-@[expose] public section
-
 /-!
 # The last test of the box and the factors of the operation
 
@@ -89,6 +87,8 @@ functions of the stages and of the box.  This file defines the last test of the 
   `eq:preparatory-gauge`, `def:box-background`, `def:localised-sequence`, `eq:stage-factors`,
   `lem:r-decomposition`, `eq:a-star`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset
 

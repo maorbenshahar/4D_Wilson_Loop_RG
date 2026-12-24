@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.Combinatorics.EdgeForest
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.EdgeForest
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
 /-!
 # Finite trees of labelled edges
@@ -32,6 +34,8 @@ between its incidence relation and the end map used by the forest.
 The trees of the shells and their images in the fine lattice in the remark after the Core's
 `def:box-fluctuation`.
 -/
+
+@[expose] public section
 
 variable {V β V' β' : Type*}
 

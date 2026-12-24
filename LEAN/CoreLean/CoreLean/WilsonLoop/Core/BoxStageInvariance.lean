@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.OperationLocality
-import CoreLean.WilsonLoop.Core.StageInvariance
+module
+
+public import CoreLean.WilsonLoop.Core.OperationLocality
+public import CoreLean.WilsonLoop.Core.StageInvariance
 
 /-!
 # The factor of the box is invariant under the groups of the stages
@@ -55,6 +57,8 @@ neither are `χ'` and `χ_{h,1/2}`.
   `def:reduced-regions`, `lem:reduced-regions`(iii), `def:successive-sequences`,
   `lem:preparatory-geometry`(iii), (iv).
 -/
+
+@[expose] public section
 
 open Finset
 

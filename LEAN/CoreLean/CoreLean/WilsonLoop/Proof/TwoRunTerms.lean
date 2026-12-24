@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Proof.StoppingTerms
-import CoreLean.WilsonLoop.Proof.SharedScales
-import CoreLean.WilsonLoop.Proof.PhysicalQuotient
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.InfiniteSum
+module
+
+public import CoreLean.WilsonLoop.Proof.StoppingTerms
+public import CoreLean.WilsonLoop.Proof.SharedScales
+public import CoreLean.WilsonLoop.Proof.PhysicalQuotient
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.InfiniteSum
 
 /-!
 # The labelled terms of two runs: the matched decomposition and the physical quotient
@@ -75,6 +77,8 @@ quotient (`TwoRunTerms.toPhysicalQuotient`), from which `thm:cauchy` is proved
   relative to `Z_A + Z_B` in the proof of `thm:cauchy`. Each one-run estimate still uses
   the trivial mass of that run.
 -/
+
+@[expose] public section
 
 noncomputable section
 

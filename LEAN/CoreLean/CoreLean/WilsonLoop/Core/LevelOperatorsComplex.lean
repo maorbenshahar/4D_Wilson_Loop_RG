@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.FieldComplexification
 public import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 
-@[expose] public section
-
 /-!
 # The operators of the levels at `U = 1` on the complex fields
 
@@ -39,6 +37,8 @@ translations of the coarse lattice, and its Bloch fibre at quasi-momentum `q` is
 * `ZeroCouplingSetting.isIntertwiningMap_extendHom_chainLevelGaugeAction_one`,
   `…GaugeInvariantHessian_one`: so do their complex linear extensions, on the complex fields.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

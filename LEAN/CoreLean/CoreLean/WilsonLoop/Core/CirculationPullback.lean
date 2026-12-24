@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.BondCurvatureStokes
-import CoreLean.WilsonLoop.Core.Circulation
-import CoreLean.WilsonLoop.Core.PolarisationSymmetry
-import CoreLean.WilsonLoop.Proof.LatticeInvariance
+module
+
+public import CoreLean.WilsonLoop.Core.BondCurvatureStokes
+public import CoreLean.WilsonLoop.Core.Circulation
+public import CoreLean.WilsonLoop.Core.PolarisationSymmetry
+public import CoreLean.WilsonLoop.Proof.LatticeInvariance
 
 /-!
 # Circulations under a lattice symmetry
@@ -22,6 +24,8 @@ On plaquettes the two signs multiply and `squareBase` gives the new base point.
 Core, `def:grid-maps`(iii), `prop:polarisation`(ii), `lem:axial-poincare`.
 [WL], `lem:lattice-invariance`.
 -/
+
+@[expose] public section
 
 open Finset
 

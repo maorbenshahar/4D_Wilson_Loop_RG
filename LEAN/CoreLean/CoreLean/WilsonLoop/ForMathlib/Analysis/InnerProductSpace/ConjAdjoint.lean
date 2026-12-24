@@ -1,4 +1,6 @@
-import Mathlib.Analysis.InnerProductSpace.Adjoint
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-!
 # Transport of a covariance by a linear isometry
@@ -7,6 +9,8 @@ The identity `e (Q F Q†) e⁻¹ = (e Q) F (e Q)†` transports a covariance wi
 the space of the intermediate operator `F`. It follows from the adjoint of a composite
 and applies to the change of coordinates of the layer in Core `eq:unit-form`.
 -/
+
+@[expose] public section
 
 /-- Conjugating `Q F Q†` by an isometric equivalence amounts to postcomposing `Q`.
 No symmetry of `F` is needed (cf. Core `def:landau-operators`(iv)). -/

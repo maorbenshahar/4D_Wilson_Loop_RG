@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.CubeSystemSeqDom
 public import CoreLean.WilsonLoop.Core.RetainedDerivedCharts
 
-@[expose] public section
-
 /-!
 # The condition on the derived configurations — (iv) of `def:pair-space`
 
@@ -73,6 +71,8 @@ for the spaces of pairs of `Core/PairSpace.lean`.
   `lem:support-moved-minimiser`, `def:minimal-sequence`, `eq:layer-condition`, `def:block-size`,
   `lem:critical-membership`, `lem:restriction`.
 -/
+
+@[expose] public section
 
 open Set
 

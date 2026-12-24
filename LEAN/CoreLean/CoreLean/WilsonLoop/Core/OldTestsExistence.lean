@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.OldTestsNewAverages
-import CoreLean.WilsonLoop.Core.OldTestsPlaquettes
-import CoreLean.WilsonLoop.Core.OldTestsTransports
+module
+
+public import CoreLean.WilsonLoop.Core.OldTestsNewAverages
+public import CoreLean.WilsonLoop.Core.OldTestsPlaquettes
+public import CoreLean.WilsonLoop.Core.OldTestsTransports
 
 /-!
 # `lem:old-tests`: the numbers exist
@@ -62,6 +64,8 @@ the choice of `c₈` in its proof (`MinimiserConstants.IsC₈Choice`): `10 B₃ 
 * Core, `lem:old-tests` with its proofs of (i) and of (ii), (iii), and the choice of `c₈` in them;
   `lem:localised-background`, `eq:a-star`.
 -/
+
+@[expose] public section
 
 open Filter
 

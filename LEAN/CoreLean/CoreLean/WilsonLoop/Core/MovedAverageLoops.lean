@@ -1,8 +1,10 @@
-import CoreLean.RetainedAdmissiblePairLevels
-import CoreLean.RetainedUnitCircCompare
-import CoreLean.WilsonLoop.Core.LoopsInBox
-import CoreLean.WilsonLoop.Core.RegionBounds
-import CoreLean.WilsonLoop.Core.RegionBoxBonds
+module
+
+public import CoreLean.RetainedAdmissiblePairLevels
+public import CoreLean.RetainedUnitCircCompare
+public import CoreLean.WilsonLoop.Core.LoopsInBox
+public import CoreLean.WilsonLoop.Core.RegionBounds
+public import CoreLean.WilsonLoop.Core.RegionBoxBonds
 
 /-!
 # The loops of the averages of a small move of a gauge field
@@ -36,6 +38,8 @@ do not enter.  The hypotheses are read on upstream's region of the bond (`PlaqLe
 
 * Core, `lem:average-domain`, `prop:regular-averages`, `prop:relative-average-order`.
 -/
+
+@[expose] public section
 
 open Matrix NormedSpace
 

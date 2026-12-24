@@ -1,7 +1,9 @@
-import Mathlib.Analysis.Analytic.Constructions
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.LinearAlgebra.Matrix.BilinearForm
-import Mathlib.LinearAlgebra.QuadraticForm.Basic
+module
+
+public import Mathlib.Analysis.Analytic.Constructions
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.LinearAlgebra.Matrix.BilinearForm
+public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 /-!
 # Families of quadratic forms analytic in a parameter
@@ -18,6 +20,8 @@ polar form, whose entries are combinations of values of `Q_t`.
   a basis are analytic at `t₀` when the values `Q_t(y)` are.
 * `QuadraticForm.analyticAt_uncurry_of_forall`: the joint analyticity at a point.
 -/
+
+@[expose] public section
 
 namespace QuadraticMap
 

@@ -1,7 +1,9 @@
-import Mathlib.Algebra.CharP.Invertible
-import Mathlib.Topology.Algebra.Module.FiniteDimension
-import Mathlib.Topology.Instances.Real.Lemmas
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
+module
+
+public import Mathlib.Algebra.CharP.Invertible
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Topology.Instances.Real.Lemmas
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
 
 /-!
 # Families of quadratic forms continuous in a parameter
@@ -20,6 +22,8 @@ and `M_x` the matrix of the polar form, whose entries are `Q_x` at sums of basis
 * `QuadraticForm.continuousAt_uncurry_of_forall`: the joint continuity at a point.
 * `QuadraticForm.continuousOn_uncurry_of_forall`: its form on a set of parameters, all vectors.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

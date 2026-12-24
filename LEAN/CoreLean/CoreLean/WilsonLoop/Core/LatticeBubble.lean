@@ -1,8 +1,10 @@
-import CoreLean.WilsonLoop.Core.BubbleIntegrand
-import CoreLean.WilsonLoop.Core.InfiniteVolume
-import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
-import CoreLean.WilsonLoop.Core.SecondDiffClass.ContDiff
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Integral
+module
+
+public import CoreLean.WilsonLoop.Core.BubbleIntegrand
+public import CoreLean.WilsonLoop.Core.InfiniteVolume
+public import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
+public import CoreLean.WilsonLoop.Core.SecondDiffClass.ContDiff
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Integral
 
 /-!
 # Lattice bubbles and their numerators
@@ -50,6 +52,8 @@ inner product space (`IsLatticeBubbleNumerator`).  The source works with the nor
 * Supplement `S-lem:infrared` (`S-eq:bubble-integral`) and its proof ("Bounds on N", the parity,
   the inner ball).
 -/
+
+@[expose] public section
 
 open Filter Set Metric Asymptotics MeasureTheory EuclideanSpace CoreLean.MomentumSymbols
 open scoped Topology Real

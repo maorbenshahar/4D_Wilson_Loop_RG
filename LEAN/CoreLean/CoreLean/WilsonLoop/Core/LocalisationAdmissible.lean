@@ -1,7 +1,9 @@
-import CoreLean.BGA4
-import CoreLean.BGA7
-import CoreLean.RetainedUnitLatticeStageC
-import CoreLean.WilsonLoop.Core.LocalisationFamilies
+module
+
+public import CoreLean.BGA4
+public import CoreLean.BGA7
+public import CoreLean.RetainedUnitLatticeStageC
+public import CoreLean.WilsonLoop.Core.LocalisationFamilies
 
 /-!
 # Admissibility of the background for the parameter field
@@ -29,6 +31,8 @@ decreases with `κ₁`.
 * Core `lem:background-admissible`, `eq:background-admissible`, `prop:parameter-field`.
 * [WL] `sec:localisation-expansion`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator Topology
 open Filter

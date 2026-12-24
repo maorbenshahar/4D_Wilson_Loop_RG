@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.FaceStencil
-import CoreLean.WilsonLoop.Core.LevelLinearSetting
-import CoreLean.WilsonLoop.Core.TowerFibresAdjoint
+module
+
+public import CoreLean.WilsonLoop.Core.FaceStencil
+public import CoreLean.WilsonLoop.Core.LevelLinearSetting
+public import CoreLean.WilsonLoop.Core.TowerFibresAdjoint
 
 /-!
 # The spread of a level and its symbol
@@ -41,6 +43,8 @@ inverse of the symbol of the step.
   "Symbols").
 * Core `prop:relative-average`(v), `prop:momentum-space`(i),(iv).
 -/
+
+@[expose] public section
 
 open Filter Representation AddAction
 

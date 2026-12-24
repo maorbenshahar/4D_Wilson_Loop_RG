@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.Core.FieldComplexification
 public import CoreLean.WilsonLoop.Core.TorusStencil
 public import CoreLean.WilsonLoop.GaugeGroup.PreservesLie
 
-@[expose] public section
-
 /-!
 # The differences and the Hessian at `U = 1` are stencils
 
@@ -43,6 +41,8 @@ and of the coarse gauge actions `D̄_j(1)` in Supplement `S-sec:symbols`, "Symbo
 
 * Core `def:differences`, `def:hessian`; Supplement `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 noncomputable section
 

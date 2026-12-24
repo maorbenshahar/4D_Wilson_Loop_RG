@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.OneLoopTadpoleBubble
+module
+
+public import CoreLean.WilsonLoop.Core.OneLoopTadpoleBubble
 
 /-!
 # The integrand of the Feynman gauge functional `B_F`
@@ -29,6 +31,8 @@ factor `½ log det(1 + S_D 𝒲)` (`bareFeynmanGaugeIntegrandSymbol_eq_add`,
 * Supplement `S-eq:feynman-functional`, `S-prop:bare-polarisation` (Step 2),
   `S-lem:infinite-volume`.
 -/
+
+@[expose] public section
 
 open CoreLean.MomentumSymbols
 open scoped Matrix.Norms.L2Operator

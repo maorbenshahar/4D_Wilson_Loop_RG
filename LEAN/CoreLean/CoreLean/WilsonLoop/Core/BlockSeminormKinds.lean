@@ -9,8 +9,6 @@ public import CoreLean.WilsonLoop.Core.BlockSeminorm
 public import CoreLean.WilsonLoop.Core.DeterminingSet
 public import CoreLean.WilsonLoop.Core.StepData
 
-@[expose] public section
-
 /-!
 # The block norms of the sources, the fields and the data — `def:block-bounds`
 
@@ -58,6 +56,8 @@ properties of `Core/BlockSeminorm.lean` which the statements on operators with p
 
 * Core, `def:block-bounds`, `def:divergence-kinds`, `lem:walk-expansion-parameters`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

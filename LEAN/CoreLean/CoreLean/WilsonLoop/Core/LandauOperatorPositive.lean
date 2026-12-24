@@ -1,9 +1,11 @@
-import CoreLean.WilsonLoop.Core.ExactDecomposition
-import CoreLean.WilsonLoop.Core.LandauKernelConditions
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AverageInverseSq
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
+module
+
+public import CoreLean.WilsonLoop.Core.ExactDecomposition
+public import CoreLean.WilsonLoop.Core.LandauKernelConditions
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AverageInverseSq
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
 
 /-!
 # The operators of the Landau gauge are positive definite
@@ -69,6 +71,8 @@ written once for both.  Positive definiteness is `0 < ⟪x, A x⟫` in the order
 * Core `def:operators`, `thm:propagators`(i); Supplement `S-sec:symbols` ("The operators",
   "Cosets"), `S-eq:linear-setting`, `S-eq:covariance-of-average`.
 -/
+
+@[expose] public section
 
 open LinearMap RCLike
 open scoped ComplexOrder

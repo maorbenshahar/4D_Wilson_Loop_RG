@@ -1,5 +1,8 @@
-import Mathlib.Topology.ContinuousOn
-import Mathlib.Topology.UniformSpace.Compact
+module
+
+public import Mathlib.Topology.ContinuousOn
+public import Mathlib.Topology.UniformSpace.Compact
+public import Mathlib.Topology.Compactness.Compact
 
 /-!
 # Continuity on a set from a closed graph
@@ -31,6 +34,8 @@ images under `φ`; where these are the singletons `{f x}`, upper hemicontinuity 
 last step of Berge's maximum theorem, is the general form of the two statements.  They are proved
 here directly from the preimages of closed sets.
 -/
+
+@[expose] public section
 
 variable {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
   [CompactSpace Y]

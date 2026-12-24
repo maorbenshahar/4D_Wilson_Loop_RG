@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.LevelLandauAnalytic
-import CoreLean.WilsonLoop.Core.StepForm
-import CoreLean.WilsonLoop.Core.RegularGaugeParameter
-import CoreLean.WilsonLoop.Core.UnitMapsAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.LevelLandauAnalytic
+public import CoreLean.WilsonLoop.Core.StepForm
+public import CoreLean.WilsonLoop.Core.RegularGaugeParameter
+public import CoreLean.WilsonLoop.Core.UnitMapsAnalytic
 
 /-!
 # The operators of a step with the regular gauge parameter are analytic near `(1, 0)`
@@ -49,6 +51,8 @@ are the compressed inverses near `(1, 0)`, which are analytic.
 * Supplement `S-prop:current-terms`, `S-eq:g-one-inverse`, `S-sec:symbols`.
 * Core `def:landau-operators`, `thm:landau-operators`(i).
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

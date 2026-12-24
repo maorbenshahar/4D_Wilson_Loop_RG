@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.Density
 
-@[expose] public section
-
 /-!
 # The density `ϱ₀` of the order `0` — the first density of the Core
 
@@ -26,6 +24,8 @@ that it is a density of the order `0` (`Core/Density.lean`, `def:density`).
   choice of numbers and spaces (Core, the proof of `thm:inductive`).
 * `CoreLean.WilsonLoop.Density.initialWeight_smul`: the weight of `ϱ₀` is gauge invariant.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

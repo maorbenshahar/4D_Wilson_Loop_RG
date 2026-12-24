@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.Core.StepWordExpansion
 public import CoreLean.WilsonLoop.GaugeGroup.Connected
 public import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
 
-@[expose] public section
-
 /-!
 # The moved pairs are analytic in the parameters
 
@@ -84,6 +82,8 @@ membership of the moved pairs in its domain.
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `def:current`, `lem:current-expansion`,
   `def:pair-families`, `def:evaluation-pairs`, `lem:logarithm`(ii).
 -/
+
+@[expose] public section
 
 open Set Metric
 

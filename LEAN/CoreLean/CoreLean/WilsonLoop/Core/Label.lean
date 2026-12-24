@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.Filling
 public import CoreLean.WilsonLoop.Core.GridCounts
 public import CoreLean.WilsonLoop.Core.Sequence
 
-@[expose] public section
-
 /-!
 # Labels
 
@@ -75,6 +73,8 @@ and `Λ_j` "localisation domains `Ω_j, Λ_j ∈ 𝐃_j`", which are connected; 
 unions of cubes, and the new domain `Ω_{n+1}` of a step (`def:step-regions`(iv)) need not be
 connected.  We follow the Core.
 -/
+
+@[expose] public section
 
 open Finset
 

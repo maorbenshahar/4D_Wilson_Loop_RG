@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.BondDeviationNorm
-import CoreLean.WilsonLoop.Core.CubeSystemSides
-import CoreLean.WilsonLoop.Core.LocalisedBackground
-import CoreLean.WilsonLoop.Core.LocalisedSequenceCollar
+module
+
+public import CoreLean.WilsonLoop.Core.BondDeviationNorm
+public import CoreLean.WilsonLoop.Core.CubeSystemSides
+public import CoreLean.WilsonLoop.Core.LocalisedBackground
+public import CoreLean.WilsonLoop.Core.LocalisedSequenceCollar
 
 /-!
 # `lem:localised-background` at the steps
@@ -59,6 +61,8 @@ the bound `‖V^{(n)}(b) V^{(n)}_𝖸(b)⁻¹ - 1‖ ≤ C₀ ε̂ e^{-δ M₂ R
 * Core, `lem:localised-background`, `prop:boundary-change` and the proof of its part (i),
   `def:boundary-field`, `def:step-regions` and the remark after it, `def:parameters`.
 -/
+
+@[expose] public section
 
 open Finset
 

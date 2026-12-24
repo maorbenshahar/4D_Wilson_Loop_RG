@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.CollectedFamily
-import CoreLean.WilsonLoop.Core.KernelSymbol
-import CoreLean.WilsonLoop.Core.PolarisationSum
+module
+
+public import CoreLean.WilsonLoop.Core.CollectedFamily
+public import CoreLean.WilsonLoop.Core.KernelSymbol
+public import CoreLean.WilsonLoop.Core.PolarisationSum
 
 /-!
 # The coefficient `β(𝐄)` of a family of regular terms on the torus
@@ -56,6 +58,8 @@ coefficients `β(𝐄^{(k+1)}_{c,m})` (`eq:beta-definition`), and bounds it by
   `thm:collected-step`(i).
 * [WL] `eq:beta-definition`, `eq:beta-split`, `prop:coefficients` and its proof.
 -/
+
+@[expose] public section
 
 open Finset
 

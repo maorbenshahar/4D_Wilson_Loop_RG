@@ -1,6 +1,8 @@
-import CoreLean.CochainPair
-import CoreLean.WilsonLoop.Core.BoxPoincare
-import CoreLean.WilsonLoop.Core.CirculationPullback
+module
+
+public import CoreLean.CochainPair
+public import CoreLean.WilsonLoop.Core.BoxPoincare
+public import CoreLean.WilsonLoop.Core.CirculationPullback
 
 /-!
 # The axial Poincaré inequality including crossing bonds
@@ -26,6 +28,8 @@ for the crossing bonds and the ordinary axial estimate in the interior.
 Core, `lem:axial-poincare` (second assertion), `lem:box-gauges`(iii),
 `def:box-background`(ii), `prop:box-denominator`.
 -/
+
+@[expose] public section
 
 open Finset
 

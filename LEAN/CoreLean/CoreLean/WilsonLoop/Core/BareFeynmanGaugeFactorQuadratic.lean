@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BareSymbolsWard
-import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
-import CoreLean.WilsonLoop.Core.QuadraticInfraredSplittingTaylor
+module
+
+public import CoreLean.WilsonLoop.Core.BareSymbolsWard
+public import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
+public import CoreLean.WilsonLoop.Core.QuadraticInfraredSplittingTaylor
 
 /-!
 # The quadratic part of the factor family at zero external momentum is a total derivative
@@ -54,6 +56,8 @@ times `⁅X₀, ·⁆` (`bareQuadraticVertexSymbols_f₀`).  The scalar is `2π`
 
 * Supplement `S-prop:bare-polarisation`, Step 3; `S-eq:hessian-defect`.
 -/
+
+@[expose] public section
 
 open Filter Module CoreLean.MomentumSymbols EuclideanSpace
 open scoped Real Topology Matrix.Norms.L2Operator

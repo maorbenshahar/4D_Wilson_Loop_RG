@@ -3,8 +3,6 @@ module
 public import CoreLean.Differences
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Units
 
-@[expose] public section
-
 /-!
 # Real analyticity along real families from holomorphy in the configuration
 
@@ -65,6 +63,8 @@ the values of a real analytic family gives the real analyticity of `F` along the
 
 * Core, `lem:average-domain`(ii), `lem:unit-average-bond`(i); [WL] `lem:zero-coupling-family`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

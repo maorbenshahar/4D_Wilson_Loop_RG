@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
-import CoreLean.WilsonLoop.Core.Scales
+module
+
+public import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
+public import CoreLean.WilsonLoop.Core.Scales
 
 /-!
 # The sides of the grids of a scale
@@ -26,6 +28,8 @@ them, for the margins of the steps: `L` cubes of `𝗌_j` fit in the side of a c
 * Core, `def:parameters`, `def:minimal-sequence` and the remark after it, the proof of
   `prop:boundary-change`(i).
 -/
+
+@[expose] public section
 
 namespace CoreLean
 

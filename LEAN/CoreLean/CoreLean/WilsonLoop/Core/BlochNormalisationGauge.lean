@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.CurrentDeterminantGauge
-import CoreLean.WilsonLoop.Core.RealRegimeGauge
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussianIsometry
+module
+
+public import CoreLean.WilsonLoop.Core.CurrentDeterminantGauge
+public import CoreLean.WilsonLoop.Core.RealRegimeGauge
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussianIsometry
 
 /-!
 # The restrictions of `log Z` to the Bloch blocks are gauge invariant
@@ -39,6 +41,8 @@ with the translations `T_p`:
   `S-prop:one-loop-window` (Step 1).
 * Core `lem:average`(iii), `thm:unit-lattice`(iv).
 -/
+
+@[expose] public section
 
 open Representation
 

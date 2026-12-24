@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.CubeTest
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
 public import CoreLean.WilsonLoop.GaugeGroup.Polish
 
-@[expose] public section
-
 /-!
 # The minimiser in the axial gauge, as a measurable function of the data
 
@@ -93,6 +91,8 @@ function of the data.
   `thm:support`, `def:axial-gauge`, `lem:axial-representative`, `def:cube-minimiser`(ii),
   `def:density`(i).
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

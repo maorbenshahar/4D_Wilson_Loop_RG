@@ -1,13 +1,15 @@
-import CoreLean.WilsonLoop.Core.BlochVertexFibreCalculus
-import CoreLean.WilsonLoop.Core.BlochVertexProjection
-import CoreLean.WilsonLoop.Core.LandauCriticalityDeriv
-import CoreLean.WilsonLoop.Core.CurrentBondLocal
-import CoreLean.WilsonLoop.Core.LandauConstraintBondLocal
-import CoreLean.WilsonLoop.Core.LandauGaugeOne
-import CoreLean.WilsonLoop.Core.LandauSystemTranslation
-import CoreLean.WilsonLoop.Core.TowerChartAffine
-import CoreLean.WilsonLoop.Core.IsScalingIntCast
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiMap
+module
+
+public import CoreLean.WilsonLoop.Core.BlochVertexFibreCalculus
+public import CoreLean.WilsonLoop.Core.BlochVertexProjection
+public import CoreLean.WilsonLoop.Core.LandauCriticalityDeriv
+public import CoreLean.WilsonLoop.Core.CurrentBondLocal
+public import CoreLean.WilsonLoop.Core.LandauConstraintBondLocal
+public import CoreLean.WilsonLoop.Core.LandauGaugeOne
+public import CoreLean.WilsonLoop.Core.LandauSystemTranslation
+public import CoreLean.WilsonLoop.Core.TowerChartAffine
+public import CoreLean.WilsonLoop.Core.IsScalingIntCast
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiMap
 
 /-!
 # The Landau system as one analytic map of the fine fields
@@ -75,6 +77,8 @@ that of the term `Π(0)D²J(0)` of `D²F₂(0)`
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-lem:top-taylor` (i), `S-sec:symbols`.
 * Core `thm:background-field`(ii), `def:landau-gauge`, `def:minimal`(i), `eq:constraint-field`.
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Topology

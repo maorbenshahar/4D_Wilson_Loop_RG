@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Complexification
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSesq
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Complexification
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSesq
 
 /-!
 # Coercive operators on a complexification
@@ -25,6 +27,8 @@ with an inverse of norm at most `c⁻¹` for the norm of `b`.  This is the inequ
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-lem:coercive-step`.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace ComplexConjugate RealInnerProductSpace
 

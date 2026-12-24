@@ -1,14 +1,16 @@
-import CoreLean.WilsonLoop.Core.AliasField
-import CoreLean.WilsonLoop.Core.CoarsePlaneWave
-import CoreLean.WilsonLoop.Core.ConfigLog
-import CoreLean.WilsonLoop.Core.LandauFieldLinear
-import CoreLean.WilsonLoop.Core.LandauGaugeUniqueness
-import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
-import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
-import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
-import CoreLean.WilsonLoop.Core.LevelLiftPolarisation
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiScalarPartCommute
-import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.AliasField
+public import CoreLean.WilsonLoop.Core.CoarsePlaneWave
+public import CoreLean.WilsonLoop.Core.ConfigLog
+public import CoreLean.WilsonLoop.Core.LandauFieldLinear
+public import CoreLean.WilsonLoop.Core.LandauGaugeUniqueness
+public import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
+public import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
+public import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
+public import CoreLean.WilsonLoop.Core.LevelLiftPolarisation
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiScalarPartCommute
+public import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
 
 /-!
 # The lift in the Landau gauge to the fine lattice
@@ -65,6 +67,8 @@ is `a₀𝓗_k(B)` and `e^{iB_0(B)} = U(B)`
   `S-prop:one-loop-window` (Step 2), `S-prop:bare-from-top` ("The lift").
 * Core `thm:background-field`(ii), `eq:moved-minimiser`.
 -/
+
+@[expose] public section
 
 open Filter Finset
 open scoped Topology Matrix.Norms.L2Operator

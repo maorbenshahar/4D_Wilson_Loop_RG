@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.FluctuationJacobian
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.PiSMul
+module
+
+public import CoreLean.WilsonLoop.Core.FluctuationJacobian
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.PiSMul
 
 /-!
 # The change of variables of the coordinates of the fluctuation, scaled by the coupling
@@ -18,6 +20,8 @@ Jacobian has the factor `g ^ (dim 𝔤 #𝖻'^*)`.  This file states this form o
 
 * Core, `thm:fluctuation-coordinates`(iii), `eq:fluctuation-jacobian`, `eq:stage-jacobian`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

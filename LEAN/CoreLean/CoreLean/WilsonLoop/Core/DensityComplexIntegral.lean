@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.CarriedFactor
+module
+
+public import CoreLean.WilsonLoop.Core.CarriedFactor
 
 /-!
 # The complex integral of a density under the operations — [WL] `sec:two-integrals`
@@ -34,6 +36,8 @@ with finitely many terms, have finitely many terms.
 * [WL] `sec:two-integrals`, `eq:numerator-integral`; Core `lem:step-term`, `eq:step-term`,
   `lem:r-integrals`, `def:r-operation`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

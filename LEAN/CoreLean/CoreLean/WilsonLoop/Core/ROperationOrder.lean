@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.ROperation
 public import CoreLean.WilsonLoop.Lattice.ResampleProd
 
-@[expose] public section
-
 /-!
 # The parts of `Π_{X ∈ 𝒳} 𝐑_X` do not depend on the order of the components
 
@@ -65,6 +63,8 @@ does.
 * Core, `def:r-operation`(iii), (iv), `eq:r-component` and the remark after it, the new label after
   `lem:r-integrals`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
 

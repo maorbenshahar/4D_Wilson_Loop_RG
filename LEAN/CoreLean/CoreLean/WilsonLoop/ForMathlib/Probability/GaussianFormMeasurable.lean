@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
 
 /-!
 # Integrals against the Gaussian measures of a family of forms
@@ -24,6 +26,8 @@ steps, whose forms `Γ = C^* Δ^{(n)} C` depend on the background of the step.
   `Measurable.integral_gaussianOfForm`: the integral against the Gaussian measures of a measurable
   family of forms is measurable in the parameter.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

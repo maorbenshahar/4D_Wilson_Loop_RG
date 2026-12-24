@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.TorusSymbolInverse
-import CoreLean.WilsonLoop.Core.VertexChainRule
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
+module
+
+public import CoreLean.WilsonLoop.Core.TorusSymbolInverse
+public import CoreLean.WilsonLoop.Core.VertexChainRule
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # The symbols of the coefficients of first order of a map of the fields from a fibre equation
@@ -48,6 +50,8 @@ values on the cell of the coefficients of first order
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-lem:top-taylor` (i), `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open Filter Function Representation AddAction
 open scoped Real

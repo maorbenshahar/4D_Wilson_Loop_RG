@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
-import CoreLean.WilsonLoop.Core.ExpFieldChart
-import CoreLean.WilsonLoop.Core.LevelLayerAverageSymbols
-import CoreLean.WilsonLoop.Core.LevelLayerCovariance
+module
+
+public import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
+public import CoreLean.WilsonLoop.Core.ExpFieldChart
+public import CoreLean.WilsonLoop.Core.LevelLayerAverageSymbols
+public import CoreLean.WilsonLoop.Core.LevelLayerCovariance
 
 /-!
 # Bloch vertices of the inverse on the bonds of the layers
@@ -22,6 +24,8 @@ Core `def:landau-operators`(iv), `eq:unit-form`, Supplement `S-sec:symbols`, `S-
 factors are constant along the chain. For the inverse rule the symbol at zero is
 obtained directly from the block term at the trivial configuration.
 -/
+
+@[expose] public section
 
 open Filter Representation
 open scoped Topology

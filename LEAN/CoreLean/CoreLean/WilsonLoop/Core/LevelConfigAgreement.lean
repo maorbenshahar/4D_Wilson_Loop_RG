@@ -1,6 +1,8 @@
-import CoreLean.GridHol
-import CoreLean.WilsonLoop.Core.LevelBlochTranslations
-import CoreLean.WilsonLoop.Core.LevelFormOperators
+module
+
+public import CoreLean.GridHol
+public import CoreLean.WilsonLoop.Core.LevelBlochTranslations
+public import CoreLean.WilsonLoop.Core.LevelFormOperators
 
 /-!
 # Agreement of the averaged configurations on two tori
@@ -20,6 +22,8 @@ on the lattices of the unit forms. The cells may be on different tori of the cha
 
 Core `lem:average`(ii), `def:unit-form` and Supplement `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 noncomputable section
 

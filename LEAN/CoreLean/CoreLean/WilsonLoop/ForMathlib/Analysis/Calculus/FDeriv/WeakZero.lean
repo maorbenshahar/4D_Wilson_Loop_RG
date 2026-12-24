@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Calculus.FDeriv.Mul
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.WeakAt
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Mul
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.WeakAt
 
 /-!
 # Maps with a vanishing derivative at a point, weakly
@@ -45,6 +47,8 @@ topology put on them clash with the instances through which they are formed; it 
 `WeaklyContDiffAt`, whose hypotheses it is used with.  For a normed target the bridge is
 `weaklyHasZeroFDerivAt_iff_hasFDerivAt`.
 -/
+
+@[expose] public section
 
 open scoped Topology
 

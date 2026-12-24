@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
 
-@[expose] public section
-
 /-!
 # The Bloch fibre of an operator through its kernel
 
@@ -39,6 +37,8 @@ in the quasi-momentum (Supplement `S-sec:symbols`, "Symbols").
   in the kernel.
 * `Representation.cellOperator_comp`: cell operators compose as their kernels.
 -/
+
+@[expose] public section
 
 open AddAction
 

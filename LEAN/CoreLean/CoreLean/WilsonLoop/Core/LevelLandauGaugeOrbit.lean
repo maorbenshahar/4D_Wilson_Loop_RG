@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.ExpFieldChart
-import CoreLean.WilsonLoop.Core.LevelLandauConfig
-import CoreLean.WilsonLoop.Core.TorusMinimiserCellGauge
+module
+
+public import CoreLean.WilsonLoop.Core.ExpFieldChart
+public import CoreLean.WilsonLoop.Core.LevelLandauConfig
+public import CoreLean.WilsonLoop.Core.TorusMinimiserCellGauge
 
 /-!
 # The configuration of a level in the Landau gauge along the gauge transformations of the level
@@ -37,6 +39,8 @@ translations which fix `B'` and `g`, and `U^L_{j+1}(B)` tends to `1` with `B`.
   `thm:background-field`(ii).
 * Supplement `S-prop:current-total` ("The lift").
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

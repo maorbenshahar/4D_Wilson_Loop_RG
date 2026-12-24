@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.MomentumMonomial
-import CoreLean.WilsonLoop.Core.MomentumRegions
+module
+
+public import CoreLean.WilsonLoop.Core.MomentumMonomial
+public import CoreLean.WilsonLoop.Core.MomentumRegions
 
 /-!
 # Monomials in the distances to the singular points on the inner region
@@ -32,6 +34,8 @@ The inner regular pairs `innerRegularPairs K c` (the pairs `(ℓ, ξ)` with `ξ 
 
 * Supplement `S-prop:bare-polarisation`, Steps 2 and 3.
 -/
+
+@[expose] public section
 
 open Asymptotics Filter Set
 open scoped Real Topology

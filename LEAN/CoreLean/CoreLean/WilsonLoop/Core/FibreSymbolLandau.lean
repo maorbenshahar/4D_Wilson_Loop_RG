@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
-import CoreLean.WilsonLoop.Core.FibreSymbolBlockFormInverse
-import CoreLean.WilsonLoop.Core.FibreSymbolCoercive
-import CoreLean.WilsonLoop.Core.LandauOperatorIntertwining
+module
+
+public import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
+public import CoreLean.WilsonLoop.Core.FibreSymbolBlockFormInverse
+public import CoreLean.WilsonLoop.Core.FibreSymbolCoercive
+public import CoreLean.WilsonLoop.Core.LandauOperatorIntertwining
 
 /-!
 # The fibre symbols of the Landau operators
@@ -39,6 +41,8 @@ symbols satisfy them at every momentum (`HasFibreSymbol.isLinearGaugeIdentities`
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:linear-setting`.
 * Core `def:operators`.
 -/
+
+@[expose] public section
 
 open Filter Representation AddAction
 

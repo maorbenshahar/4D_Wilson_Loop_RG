@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.BareFamilyCovariance
-import CoreLean.WilsonLoop.Core.VertexFamily
+module
+
+public import CoreLean.WilsonLoop.Core.BareFamilyCovariance
+public import CoreLean.WilsonLoop.Core.VertexFamily
 
 /-!
 # The vertex families of the bare torus
@@ -25,6 +27,8 @@ so that the rules of `IsVertexFamily` compose the families without unifying the 
 
 * Supplement `S-prop:bare-polarisation` (Step 2), `S-sec:symbols` ("Cosets", "Symbols").
 -/
+
+@[expose] public section
 
 open Representation
 

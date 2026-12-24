@@ -1,10 +1,12 @@
-import CoreLean.WilsonLoop.Core.AffinePartVanishing
-import CoreLean.WilsonLoop.Core.BasePhaseSignedPerm
-import CoreLean.WilsonLoop.Core.FeynmanGaugeCosetFunctional
-import CoreLean.WilsonLoop.Core.InfiniteVolumeCovariance
-import CoreLean.WilsonLoop.Core.LatticeBubbleSignedPerm
-import CoreLean.WilsonLoop.Core.PlaneWaveSymbolSymmetry
-import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.ContinuousOn
+module
+
+public import CoreLean.WilsonLoop.Core.AffinePartVanishing
+public import CoreLean.WilsonLoop.Core.BasePhaseSignedPerm
+public import CoreLean.WilsonLoop.Core.FeynmanGaugeCosetFunctional
+public import CoreLean.WilsonLoop.Core.InfiniteVolumeCovariance
+public import CoreLean.WilsonLoop.Core.LatticeBubbleSignedPerm
+public import CoreLean.WilsonLoop.Core.PlaneWaveSymbolSymmetry
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.ContinuousOn
 
 /-!
 # The affine part of the polarisation of the Feynman gauge functional vanishes
@@ -57,6 +59,8 @@ signed permutation matrix `P_R`: `ρ(R, ξ) v(ξ) = v(R ξ)`.
 * Supplement `S-lem:second-order-vanishing`(a) and its proof, `S-lem:angular-coefficient` and
   the remark after it, `S-prop:bare-polarisation` (Steps 2–4).
 -/
+
+@[expose] public section
 
 open Filter Set Asymptotics Matrix CoreLean.MomentumSymbols
 open scoped Topology Real Matrix.Norms.L2Operator

@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.CloseTransports
-import CoreLean.WilsonLoop.Core.OldTestsTestedCube
+module
+
+public import CoreLean.WilsonLoop.Core.CloseTransports
+public import CoreLean.WilsonLoop.Core.OldTestsTestedCube
 
 /-!
 # `lem:old-tests`(i), the transports, for the rules `ax` and `m`
@@ -34,6 +36,8 @@ are close to `1` for a rule whose transports of close fields are close
 * Core, `lem:old-tests`(i), `eq:old-tests-transports`, `lem:close-transports`,
   `lem:moved-transports`(ii), (iii).
 -/
+
+@[expose] public section
 
 open Filter
 

@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.Core.ROperationLift
+module
+
+public import CoreLean.WilsonLoop.Core.ROperationLift
 
 /-!
 # The operation `𝐑ϱ` averaged over the orientations — `def:r-operation`, `eq:joint-operation`
@@ -67,6 +69,8 @@ of a term, with the integrand multiplied by the uniform weight `384^{-#component
 * Core, `def:box-weight`(iii), `def:r-operation`, `eq:joint-operation`, `lem:r-integrals` and its
   proof, `thm:r-operation`(i); Supplement, `S-prop:ensemble-operation`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 

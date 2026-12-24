@@ -1,8 +1,10 @@
-import CoreLean.RetainedAdmissibleTransformation
-import CoreLean.RetainedInteriorStraddling
-import CoreLean.WilsonLoop.Core.SequenceAverageGradientOne
-import CoreLean.WilsonLoop.Core.SequenceBlockMeanOne
-import CoreLean.WilsonLoop.Lattice.SitePeriodic
+module
+
+public import CoreLean.RetainedAdmissibleTransformation
+public import CoreLean.RetainedInteriorStraddling
+public import CoreLean.WilsonLoop.Core.SequenceAverageGradientOne
+public import CoreLean.WilsonLoop.Core.SequenceBlockMeanOne
+public import CoreLean.WilsonLoop.Lattice.SitePeriodic
 
 /-!
 # Block averages with constant slopes along the layer bonds
@@ -53,6 +55,8 @@ block `B(y)` of `T^{(j)}` lies inside `Ω_{j+1}` or outside it, as its centre `y
 * Supplement `S-prop:current-terms`(c): the definiteness of `Δ_𝖺(1)` used there; the argument
   along the layers is ours.
 -/
+
+@[expose] public section
 
 noncomputable section
 

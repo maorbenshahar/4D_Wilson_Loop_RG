@@ -1,7 +1,9 @@
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeVertices
-import CoreLean.WilsonLoop.Core.HessianCovariantDerivativeConstantField
-import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
-import CoreLean.WilsonLoop.Core.OneLoopSymbol
+module
+
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeVertices
+public import CoreLean.WilsonLoop.Core.HessianCovariantDerivativeConstantField
+public import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
+public import CoreLean.WilsonLoop.Core.OneLoopSymbol
 
 /-!
 # The factor family at zero external momentum
@@ -31,6 +33,8 @@ onto the coclosed `1`-forms.
 
 * Supplement `S-prop:bare-polarisation` (Step 2), `S-eq:hessian-defect`.
 -/
+
+@[expose] public section
 
 open scoped Real
 

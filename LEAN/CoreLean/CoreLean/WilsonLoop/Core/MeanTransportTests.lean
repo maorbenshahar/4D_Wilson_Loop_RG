@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.AxialTransport
 public import CoreLean.WilsonLoop.Core.History
 public import CoreLean.WilsonLoop.Core.MeanTransport
 
-@[expose] public section
-
 /-!
 # Tests of a history with the mean transports
 
@@ -36,6 +34,8 @@ This file names that condition.  `lem:old-tests` and what comes before it allow 
 * Core, `def:transports`, `thm:minimiser` (proof), `thm:background-field`(iii),
   `thm:step-identity`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

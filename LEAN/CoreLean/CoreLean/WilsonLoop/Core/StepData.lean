@@ -5,8 +5,6 @@ public import CoreLean.DataKindBlockNorm
 public import CoreLean.UnitWalksStatement
 public import CoreLean.ConcretePairing
 
-@[expose] public section
-
 /-!
 # The data on the layers: values in `𝔤` and `𝔤^c`, the adjoint, the norm `‖·‖₂` —
 `def:unit-walks`(iii), `def:block-bounds`, `lem:real-walk-families`
@@ -48,6 +46,8 @@ normalised trace of `def:group`(ii).
 * Core, `def:group`, `def:block-bounds`, `def:unit-walks`, `lem:real-walk-families`,
   `lem:unit-second-entry`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator
 

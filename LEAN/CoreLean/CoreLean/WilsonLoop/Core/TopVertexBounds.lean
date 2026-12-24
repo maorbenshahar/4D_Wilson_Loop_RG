@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.OneLoopSymbolBounds
-import CoreLean.WilsonLoop.Core.VertexSymbols
+module
+
+public import CoreLean.WilsonLoop.Core.OneLoopSymbolBounds
+public import CoreLean.WilsonLoop.Core.VertexSymbols
 
 /-!
 # Bounds on the vertices and trace of the top level
@@ -26,6 +28,8 @@ cell, including the constant block on the longitudinal fields in the split.
 
 Supplement `S-prop:top-level` (c)–(e), `S-eq:top-vertices`, `S-eq:top-integral`.
 -/
+
+@[expose] public section
 
 open Module
 open scoped Matrix.Norms.L2Operator

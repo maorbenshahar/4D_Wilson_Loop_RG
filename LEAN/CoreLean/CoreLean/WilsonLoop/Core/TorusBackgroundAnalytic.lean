@@ -1,6 +1,8 @@
-import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
-import CoreLean.WilsonLoop.Core.BackgroundFieldContinuity
-import CoreLean.WilsonLoop.Core.TorusMovedBackground
+module
+
+public import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
+public import CoreLean.WilsonLoop.Core.BackgroundFieldContinuity
+public import CoreLean.WilsonLoop.Core.TorusMovedBackground
 
 /-!
 # The minimal configuration of the torus is analytic in its data — `thm:background-field`(iii)
@@ -52,6 +54,8 @@ polydisc.  The moved minimisers of the fluctuation integral of a step, `U_n(A)` 
 * Core `thm:background-field`(iii), `eq:moved-minimiser`, `thm:minimiser`(ii), `def:axial-gauge`,
   `lem:axial-representative`, `lem:group-mean`, `lem:logarithm`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix.Norms.L2Operator

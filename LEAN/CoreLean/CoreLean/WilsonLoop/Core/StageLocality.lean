@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.DataLocality
 public import CoreLean.WilsonLoop.Core.GridParentCentre
 public import CoreLean.WilsonLoop.Core.StageTests
 
-@[expose] public section
-
 /-!
 # The groups of a stage move the data near their component only, and its functions read it there
 
@@ -95,6 +93,8 @@ The separation of `X` and `Y` is only that distinct components are disjoint
   `def:cascade`, `eq:stage-factors`, `def:r-operation`, `lem:stage-invariance`, `lem:average`(ii),
   `lem:r-decomposition`.
 -/
+
+@[expose] public section
 
 open Finset
 

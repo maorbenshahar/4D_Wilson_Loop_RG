@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ExtendSingle
 
-@[expose] public section
-
 /-!
 # The one-loop integrand of a covariant family through the Bloch fibres
 
@@ -54,6 +52,8 @@ integrand to functions of the momenta `p'` and `p' + p`.
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols").
 -/
+
+@[expose] public section
 
 open Filter Finset Matrix Module Representation
 open scoped Topology

@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.LayerBondTransport
 public import CoreLean.WilsonLoop.Core.MultiscaleBridge
 public import CoreLean.WilsonLoop.Core.PairOperatorsTransport
 
-@[expose] public section
-
 /-!
 # The isometries of a sequence transport the inputs of the operators of a pair
 
@@ -55,6 +53,8 @@ compressions, `D`, the gauge defects, the compressed Hessian and the constraint 
 * Core, `def:grid-maps`(iii), `lem:permuted-grid-maps`, `def:landau-operators`, the proof of
   `thm:unit-lattice`(iv)(b).
 -/
+
+@[expose] public section
 
 noncomputable section
 

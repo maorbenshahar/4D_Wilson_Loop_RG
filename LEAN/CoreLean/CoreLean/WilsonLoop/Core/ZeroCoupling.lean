@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.Minimiser
 public import CoreLean.WilsonLoop.Core.Polarisation
 public import CoreLean.WilsonLoop.Core.TorusChain
 
-@[expose] public section
-
 /-!
 # The coefficients `b_{k+1}` at zero coupling
 
@@ -133,6 +131,8 @@ constant gauge transformations and the lattice symmetries of `T^{(j+1)}`,
 * Core, `eq:moved-minimiser`, `thm:background-field`, `def:polarisation`,
   `cor:infinite-volume-coefficient`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

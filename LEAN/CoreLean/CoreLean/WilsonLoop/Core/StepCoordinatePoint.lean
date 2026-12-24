@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.StepFibre
 public import CoreLean.WilsonLoop.Core.StepMoveField
 public import CoreLean.WilsonLoop.Core.StepReferenceFamily
 
-@[expose] public section
-
 /-!
 # The coordinate setting of a step at `a_8`: congruences and constructors
 
@@ -60,6 +58,8 @@ settings in which the Core works.
 * Core, `thm:fluctuation-coordinates` (the case of a step), `eq:coordinates-constant`,
   `def:step-setting`, `thm:step-identity`, `prop:boundary-change`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,4 +1,6 @@
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdLeftComm
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdLeftComm
 
 /-!
 # Exchanging the middle factors of a product of two pairs of measures
@@ -20,6 +22,8 @@ the measurable form of `Equiv.prodProdProdComm`, and the statement for
 `Mathlib/MeasureTheory/Measure/Prod.lean`, whose proof composes the reassociation
 `MeasurableEquiv.prodAssoc` and the exchange `MeasurableEquiv.prodLeftComm`.
 -/
+
+@[expose] public section
 
 variable {α β γ δ : Type*} [MeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ]
   [MeasurableSpace δ]

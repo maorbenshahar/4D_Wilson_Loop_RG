@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.PolarisationFourier
 public import CoreLean.WilsonLoop.Lattice.SitePeriodic
 public import Mathlib.Algebra.Group.ForwardDiff
 
-@[expose] public section
-
 /-!
 # The curvature of the fields on the bonds of the torus, and the closed fields
 
@@ -67,6 +65,8 @@ too, by the same proof, once the transform is set up on `(ℤ/n)^d`.
   parameter"), `S-lem:level-sums` ("Gradients and transversality").
 * Core `prop:momentum-space`.
 -/
+
+@[expose] public section
 
 open Finset
 

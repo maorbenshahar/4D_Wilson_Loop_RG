@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.OneLoopCosets
 public import CoreLean.WilsonLoop.Core.UnitBondGammaTranslation
 public import CoreLean.WilsonLoop.Core.UnitChartLatticeSymm
 
-@[expose] public section
-
 /-!
 # The normalisation of a step on the Bloch cosets
 
@@ -75,6 +73,8 @@ Bloch blocks `X_𝒪` of the pairs `{𝒪, -𝒪}`
 * Supplement `S-sec:symbols` ("Cosets"), `S-prop:one-loop-window` (Step 1, `S-eq:window-identity`).
 * [WL] `eq:gaussian-normalisation`, `lem:zero-coupling-family` (proof).
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory Representation
 

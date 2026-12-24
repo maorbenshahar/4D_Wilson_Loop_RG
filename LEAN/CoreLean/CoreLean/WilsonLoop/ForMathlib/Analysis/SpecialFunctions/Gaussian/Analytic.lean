@@ -8,8 +8,6 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.PosDef
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
-@[expose] public section
-
 /-!
 # The Gaussian integral in coordinates, and its analytic dependence on the form
 
@@ -50,6 +48,8 @@ A Mathlib candidate, for `Mathlib/Analysis/SpecialFunctions/Gaussian/`.
 * [WL] `lem:zero-coupling-family`: `B ↦ log Z^{(k)}(U_{k+1}(e^{iB}))` is analytic, the Gaussian
   integral `∫ e^{-⟨A, Γ A⟩/2} dA` of `Z^{(k)}` depending analytically on the form `Γ`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Real Module Matrix Filter
 open scoped Topology

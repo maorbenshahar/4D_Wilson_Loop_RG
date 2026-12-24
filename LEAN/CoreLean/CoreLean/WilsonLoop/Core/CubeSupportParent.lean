@@ -1,5 +1,7 @@
-import CoreLean.WilsonLoop.Core.CollectedFamily
-import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
+module
+
+public import CoreLean.WilsonLoop.Core.CollectedFamily
+public import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
 
 /-!
 # The enlargements of a cube lie in those of the cube which contains it
@@ -24,6 +26,8 @@ of `𝗆_i` (Core, the proof of `lem:old-tests`(i), "The cubes": "`□^{∼4} �
 
 * Core, the proof of `lem:old-tests`(i), "The cubes"; `def:parameters`, `def:localisation`.
 -/
+
+@[expose] public section
 
 open Finset
 
