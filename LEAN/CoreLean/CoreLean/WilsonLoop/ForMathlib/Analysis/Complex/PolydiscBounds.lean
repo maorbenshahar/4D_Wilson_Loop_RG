@@ -24,22 +24,20 @@ constants included in the bounds.
 
 ## References
 
+* Core, `prop:box-denominator`, where the bounds of the coordinates are those of the bonds.
 * The mean value inequality in `Mathlib.Analysis.Calculus.MeanValue`.
 * Cauchy's estimate `norm_fderiv_le_of_forall_mem_ball_norm_le`.
 -/
 
 open Metric
 
-variable {ι : Type*} [Fintype ι] [DecidableEq ι] {E : ι → Type*} {F : Type*}
-  [∀ i, NormedAddCommGroup (E i)] [NormedAddCommGroup F] {C : ℝ}
-
-section
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [∀ i, NormedSpace 𝕜 (E i)] [NormedSpace 𝕜 F]
+variable {ι : Type*} [Fintype ι] [DecidableEq ι] {E : ι → Type*} {F : Type*} {C : ℝ}
 
 namespace ContinuousLinearMap
 
-variable {L : (∀ i, E i) →L[𝕜] F}
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [∀ i, SeminormedAddCommGroup (E i)]
+  [SeminormedAddCommGroup F] [∀ i, NormedSpace 𝕜 (E i)] [NormedSpace 𝕜 F]
+  {L : (∀ i, E i) →L[𝕜] F}
 
 /-- Sum bounds for the images of the individual coordinates of a vector. -/
 theorem norm_apply_le_sum_of_single {v : ∀ i, E i} {u : ι → ℝ}
@@ -77,9 +75,12 @@ theorem opNorm_le_mul_card_of_single (hC : 0 ≤ C)
 
 end ContinuousLinearMap
 
+variable [∀ i, NormedAddCommGroup (E i)] [NormedAddCommGroup F]
+
 namespace Convex
 
-variable [IsRCLikeNormedField 𝕜] [∀ i, NormedSpace ℝ (E i)]
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [IsRCLikeNormedField 𝕜]
+  [∀ i, NormedSpace 𝕜 (E i)] [NormedSpace 𝕜 F] [∀ i, NormedSpace ℝ (E i)]
   {s : Set (∀ i, E i)} {f : (∀ i, E i) → F} {u v : ∀ i, E i}
 
 /-- The mean value inequality from coordinate bounds on the derivative within
@@ -103,8 +104,6 @@ theorem norm_image_sub_le_of_norm_fderiv_single_le (hs : Convex ℝ s)
     (fun y hy ↦ ContinuousLinearMap.opNorm_le_mul_card_of_single hC (h y hy)) hu hv
 
 end Convex
-
-end
 
 /-- Cauchy's estimate for the second derivative at the centre of a polydisc
 from bounds on the first derivative in each coordinate. Compare
