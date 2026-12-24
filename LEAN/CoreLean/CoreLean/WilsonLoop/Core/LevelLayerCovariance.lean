@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ExpFieldChart
 public import CoreLean.WilsonLoop.Core.LevelBlockFormSymbol
 public import CoreLean.WilsonLoop.Core.PairConeAverages
 public import CoreLean.WilsonLoop.Core.PairDirichletAverages
+public import CoreLean.WilsonLoop.Core.RealLandauPair
 public import CoreLean.WilsonLoop.Core.StepHessianBridge
 public import CoreLean.WilsonLoop.Core.UnitFormLieLayer
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConjAdjoint
@@ -37,7 +38,8 @@ Core `def:landau-operators`(iv), `def:unit-form`, `eq:unit-form`, Supplement `S-
 * `Lattices.SeqDom.IsFull.compressL2_blockOperator`,
   `ZeroCouplingSetting.levelReFormOperatorAt_unitFormBlock_eq_adjoint_inverse`: the operator of the
   block term is the transpose of the inverse of the rescaled covariance minus the identity.
-* `ZeroCouplingSetting.eventually_retainedLandauRealAt_levelUnitData`: in the regime the pair of
+* `ZeroCouplingSetting.eventually_isRealLandauPair_levelUnitData`,
+  `ZeroCouplingSetting.eventually_retainedLandauRealAt_levelUnitData`: in the regime the pair of
   the block term is real near the trivial configuration on each torus.  The current varies with
   the field.  `ZeroCouplingSetting.eventually_retainedLandauRealAt_levelUnitDataAt_expField`: the
   same along the exponential chart.
@@ -269,9 +271,21 @@ variable [CompactSpace G.carrier] {L : ℕ}
 
 local notation "h𝔤" => G.lieInput_of_compactSpace
 
-/-- The reality needed for the first term of Core `eq:unit-form`, on each torus near
-the trivial field. The block size threshold is uniform by `thm:landau-operators`(iv).
-Regularity with any fixed positive constant holds near the trivial field. -/
+/-- **In the regime the pairs of the levels are real pairs of the Landau gauge near the trivial
+field**, on each torus (Core `thm:landau-operators`(iv); `PairConcrete.Data.IsRealLandauPair`).  The
+bound of the block size is uniform
+(`DomainSeq.exists_eventually_isRealLandauPair_stepData_nhds_one`). -/
+theorem eventually_isRealLandauPair_levelUnitData [ConnectedSpace G.carrier] :
+    ∀ᶠ P in regime G L, ∀ n m j : ℕ, ∀ hj : j ≤ n,
+      ∀ᶠ U : GField G (P.chainScales n m).size in 𝓝 1,
+        (P.levelUnitData n m j hj U.toConfig).pair.IsRealLandauPair h𝔤 := by
+  obtain ⟨M, -, H⟩ := DomainSeq.exists_eventually_isRealLandauPair_stepData_nhds_one h𝔤 L
+  filter_upwards [eventually_le_pow_e G L M] with P hP n m j hj
+  exact H rfl (P.levelTorus n m j hj) hP (by have := P.twentySeven_le_R; omega) P.isLogRadius
+    (Nat.succ_le_succ hj)
+
+/-- The reality needed for the first term of Core `eq:unit-form`, on each torus near the trivial
+field (`eventually_isRealLandauPair_levelUnitData`). -/
 theorem eventually_retainedLandauRealAt_levelUnitData [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n m j : ℕ, ∀ hj : j ≤ n,
       ∀ᶠ U : GField G (P.chainScales n m).size in 𝓝 1,
@@ -279,32 +293,8 @@ theorem eventually_retainedLandauRealAt_levelUnitData [ConnectedSpace G.carrier]
           RetainedLandauRealAt (S := P.levelSeq n m j hj) h𝔤 Set.univ
             (P.levelUnitData n m j hj U.toConfig).pair.U
             (P.levelUnitData n m j hj U.toConfig).pair.J := by
-  obtain ⟨a, ha, M, hM, H⟩ :=
-    RetainedUnit.exists_retainedLandauRealAt_oldSeq_of_regularField h𝔤 L
-  filter_upwards [eventually_le_pow_e G L M] with P hP n m j hj
-  let D := P.levelTorus n m j hj
-  let α := min a (regAvgSmallConst G P.r (P.chainScales n m).L)
-  have hα : 0 < α := lt_min ha
-    (regAvgSmallConst_pos G P.isLogRadius.pos (P.chainScales n m).L_pos)
-  have hreg : ∀ᶠ U : GField G (P.chainScales n m).size in 𝓝 1,
-      SupportField.restrict Finset.univ U ∈ regularFields D Finset.univ h𝔤 α :=
-    SupportField.continuous_restrict.continuousAt.eventually
-      (eventually_mem_regularFields_of_lt (one_mem_regularFields le_rfl) hα)
-  have hΩ : D.Ω (j + 2) = ∅ := DomainSeq.torus_Ω_of_lt (Nat.lt_succ_self _)
-  have hstep := D.isStepSequence_toSeqDom (Nat.succ_le_succ hj) hΩ hP P.twentySeven_le_R
-  have hRM := (P.chainScales n m).two_mul_L_le_mul_pow (R := P.R)
-    (by have := P.twentySeven_le_R; omega) (hM.trans hP)
-  filter_upwards [hreg] with U hU
-  have hr := H D.toSeqDom rfl hstep _ hα.le (min_le_left _ _)
-    ((restrict_univ_mem_regularFields_iff h𝔤 hα.le U).1 hU)
-  refine ⟨D.stepData_pair_agreesWithHolomorphic_of_mem_regularFields P.isLogRadius hRM h𝔤 hα.le
-    (min_le_right _ _) hU (Nat.succ_le_succ hj) _, ?_⟩
-  rw [levelUnitData_pair]
-  change RetainedLandauRealAt (S := P.levelSeq n m j hj) h𝔤 Set.univ
-    (U.toConfig.cast D.size_eq_N0) (Form1.cast (D.size_eq_N0_oldSeq j)
-      (current ((P.chainScales n m).spacing 0 : ℂ) h𝔤 U.toConfig))
-  rw [D.cast_current_spacing_zero]
-  exact hr
+  filter_upwards [eventually_isRealLandauPair_levelUnitData] with P h n m j hj
+  exact (h n m j hj).mono fun _ hU ↦ ⟨hU.agreesWithHolomorphic, hU.retainedLandauRealAt⟩
 
 /-- `eventually_retainedLandauRealAt_levelUnitData` along the exponential chart: in the regime, at
 the pair `(exp(iz), J(exp(iz)))` for `z` near `0` (Core `thm:landau-operators`(iv)). -/
