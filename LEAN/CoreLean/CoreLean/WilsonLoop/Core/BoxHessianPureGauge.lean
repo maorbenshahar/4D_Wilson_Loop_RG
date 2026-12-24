@@ -132,8 +132,8 @@ end CubeSystem.IsFreeDataRegion
 `M₀` of `thm:landau-operators`, a block size `L^m` and a setback `R₁` of the inner domain, the
 numbers `K` of `thm:minimiser`, and `M_c = L^{eMc}` large. Here `X` is a small and old component,
 `δ` a real variation of the field on the bonds `Λ_X ∖ G_r` (`Label.mem_boxFreeBonds`), extended by
-zero, and `𝖰₀` the bracket of `eq:data-expansion` for the minimal sequence of `X` of the order `n`
-at the pure gauge pair `(1^u, 0)`, `u` arbitrary. The joining bond of `G_r` is essential:
+zero, and `𝖰₀` the bracket at the pure gauge pair `(1^u, 0)`, `u` arbitrary
+(`CubeTestParams.freeBracket`). The joining bond of `G_r` is essential:
 `CubeSystem.IsFreeDataRegion.free_hessian_pure_gauge_inner`, for the variations which vanish on all
 the entry bonds, is not the case of the box. -/
 theorem MinimiserConstants.exists_eventually_box_hessian_pure_gauge {L : ℕ} (hL : 28 ≤ L)
@@ -143,15 +143,14 @@ theorem MinimiserConstants.exists_eventually_box_hessian_pure_gauge {L : ℕ} (h
       ∀ C : CubeSystem, C.L = L → ∀ heMc : eMc ≤ C.mT, eMc ≤ C.eM₂ →
       ∀ (n : ℕ) (ℓ : Label C n) (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx),
       ℓ.IsSmallOld P.toOperationParams X →
-      let D := (K.cubeTestParams hr hG C eMc heMc).freeSeq n ℓ.ord_le
-        ((C.pi n ℓ.ord_le).unionSites X)
-      ∀ u : Site (SequenceAverages.N0 D.toSeqDom) → (Matrix (Fin N) (Fin N) ℂ)ˣ,
+      ∀ u : Site (SequenceAverages.N0 ((K.cubeTestParams hr hG C eMc heMc).freeSeq n ℓ.ord_le
+        ((C.pi n ℓ.ord_le).unionSites X)).toSeqDom) → (Matrix (Fin N) (Fin N) ℂ)ˣ,
       (∀ x, u x ∈ G.carrier) →
       ∀ (R : SignedPerm (Fin 4)) (δ : Fin 4 × Site (C.cellNum n) → LieSpace hG),
       (∀ b, δ b ≠ 0 → b ∈ ℓ.treatedBoxBonds P X ∧ b ∉ ℓ.boxGaugeTreeAt P X R) →
       (4 * (1600 * (C.M : ℝ)) ^ 5)⁻¹ * ∑ b, ‖δ b‖ ^ 2 ≤
-        (D.dataActionBracket hG (retainedSupportInner D.toSeqDom m R₁
-          (C.toScales.toTorus ((C.pi n ℓ.ord_le).unionSites X))) (oneC.gauge u) 0 n δ).re := by
+        ((K.cubeTestParams hr hG C eMc heMc).freeBracket n ℓ.ord_le
+          ((C.pi n ℓ.ord_le).unionSites X) m R₁ (oneC.gauge u) 0 δ).re := by
   by_cases hodd : Odd L
   swap
   · exact ⟨0, fun _ _ _ _ _ ↦ .of_forall fun _ C hC ↦ absurd (hC ▸ C.odd_L) hodd⟩
@@ -162,7 +161,7 @@ theorem MinimiserConstants.exists_eventually_box_hessian_pure_gauge {L : ℕ} (h
   filter_upwards [K.eventually_le_blockSize K.M₁, K.eventually_le_blockSize (2 * L),
     K.eventually_le_blockSize ((27 + 5 * R₁ + 1) * L ^ m), K.eventually_le_blockSize (R₀ * L ^ m),
     K.eventually_le_blockSize ⌈ϱb⌉₊]
-  rintro eMc hM₁ hRM hcol hR₀ hϱ C rfl heMc hM₂ n ℓ P X hX D u hu R δ hδ
+  rintro eMc hM₁ hRM hcol hR₀ hϱ C rfl heMc hM₂ n ℓ P X hX u hu R δ hδ
   have hpos : 0 < C.L ^ m := pow_pos C.L_pos m
   refine hX.isFreeDataRegion.tree_hessian_pure_gauge_inner (K.cubeTestParams hr hG C eMc heMc) hL
     hT hM₂ K.M₁_pos hM₁ (hRM.trans (Nat.le_mul_of_pos_left _ (by norm_num))) hX.one_le hm hM
