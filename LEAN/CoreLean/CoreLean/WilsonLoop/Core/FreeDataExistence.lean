@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.DataActionGradient
 public import CoreLean.WilsonLoop.Core.DataActionSupport
 public import CoreLean.WilsonLoop.Core.FreeDataAction
 public import CoreLean.WilsonLoop.Core.FreeDataEntryGauge
+public import CoreLean.WilsonLoop.Core.FreeDataGradient
 public import CoreLean.WilsonLoop.Core.FreeHessian
 
 /-!
@@ -72,6 +73,11 @@ theorem exists_isFreeDataConstants_isCriticalClosedConstants {r : ℝ} [Connecte
   -- The least action near V is a holomorphic function of the variation, with the gradient of
   -- lem:data-action(ii) and the second derivative of lem:free-hessian ("The function").
   have _ := @SupportNumbers.exists_isFreeDataAction
+  -- On the fields of the box it is holomorphic, real and coercive ("The gradient", "The second
+  -- derivative"), so its critical points form a holomorphic family of minima ("The contraction").
+  have _ := @CubeTestParams.IsFreeDataAction.isCoerciveHolomorphic
+  have _ := @RealForm.IsCoerciveHolomorphic.exists_differentiableOn_partialDual_eq_zero.{0, 0, 0}
+  have _ := @RealForm.IsCoerciveHolomorphic.exists_isMinOn_of_partialDual_eq_zero.{0, 0, 0}
   -- lem:data-action(i),(ii) with its own numbers, and (iii) on the top layer of any support.
   have _ := @RetainedVariational.RetainedVariationalProblemOnSupportAt.exists_dataAction
   have _ := @RetainedVariational.dataAction_top_layer

@@ -158,6 +158,7 @@ public import CoreLean.WilsonLoop.Core.BondRegion
 public import CoreLean.WilsonLoop.Core.BondStencilConstantField
 public import CoreLean.WilsonLoop.Core.BondStencilCovariance
 public import CoreLean.WilsonLoop.Core.BondStencilVertices
+public import CoreLean.WilsonLoop.Core.BondVariation
 public import CoreLean.WilsonLoop.Core.BondsIn
 public import CoreLean.WilsonLoop.Core.BondsInEmpty
 public import CoreLean.WilsonLoop.Core.BoundaryBondDerivative
@@ -518,6 +519,7 @@ public import CoreLean.WilsonLoop.Core.FreeData
 public import CoreLean.WilsonLoop.Core.FreeDataAction
 public import CoreLean.WilsonLoop.Core.FreeDataEntryGauge
 public import CoreLean.WilsonLoop.Core.FreeDataExistence
+public import CoreLean.WilsonLoop.Core.FreeDataGradient
 public import CoreLean.WilsonLoop.Core.FreeDataHessian
 public import CoreLean.WilsonLoop.Core.FreeDataLog
 public import CoreLean.WilsonLoop.Core.FreeDataPoincare
