@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.Core.FreeDataEntryGauge
 public import CoreLean.WilsonLoop.Core.FreeDataGradient
 public import CoreLean.WilsonLoop.Core.FreeDataPropertyAt
 public import CoreLean.WilsonLoop.Core.FreeHessian
+public import CoreLean.WilsonLoop.Core.SupportNumbersHessian
 
 /-!
 # Existence of the free-data constants
@@ -72,6 +73,8 @@ theorem exists_isFreeDataConstants_isCriticalClosedConstants {r : ℝ} [Connecte
   have _ := @MinimiserConstants.eventually_exists_isFreeHessianNumbers
   -- The numbers of thm:support and lem:data-action, with the thresholds on K which they give.
   have _ := @RetainedVariational.exists_supportNumbers
+  -- The same numbers serve lem:free-hessian.
+  have _ := @SupportNumbers.exists_forall_isHessianComparisonNumbers
   -- The least action near V is a holomorphic function of the variation, with the gradient of
   -- lem:data-action(ii) and the second derivative of lem:free-hessian ("The function").
   have _ := @SupportNumbers.exists_isFreeDataAction

@@ -1370,6 +1370,7 @@ public import CoreLean.WilsonLoop.Core.SupportFieldCast
 public import CoreLean.WilsonLoop.Core.SupportFieldRestrict
 public import CoreLean.WilsonLoop.Core.SupportInner
 public import CoreLean.WilsonLoop.Core.SupportNumbers
+public import CoreLean.WilsonLoop.Core.SupportNumbersHessian
 public import CoreLean.WilsonLoop.Core.SupportReach
 public import CoreLean.WilsonLoop.Core.SupportReferenceFamily
 public import CoreLean.WilsonLoop.Core.SupportedConfigBridge
