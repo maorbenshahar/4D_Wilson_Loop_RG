@@ -46,8 +46,9 @@ and relates them to the abstract operators in two ways:
   the transported maps form a setting of the Landau operators.
 * `RealForm.extend_constraintLaplacian`, `RealForm.extend_landauProjection`,
   `RealForm.extend_landauOperator`: the extensions of the real operators.
-* `ContinuousOn.realFormLandauOperator`, `Continuous.realFormLandauOperator`: `Δ_𝖺` depends
-  continuously on the maps where the inverses are taken at units.
+* `ContinuousOn.realFormLandauProjection`, `ContinuousOn.realFormLandauOperator`,
+  `Continuous.realFormLandauOperator`: `R` and `Δ_𝖺` depend continuously on the maps where the
+  inverses are taken at units.
 
 ## References
 
@@ -307,6 +308,26 @@ variable {eX : RealForm EX VX} {eY : RealForm EY VY} {eYb : RealForm EYb VYb}
   {eZ : RealForm EZ VZ} {T : Type*} [TopologicalSpace T] {h : T → Module.End ℂ VX}
   {D : T → VY →ₗ[ℂ] VX} {Q : T → VX →ₗ[ℂ] VZ} {P : T → VY →ₗ[ℂ] VYb}
 
+/-- **`R` depends continuously on the maps** on a set where `Δ'_𝖺` and `P G'² P^*` are invertible,
+in the module topologies of the spaces of linear maps. -/
+theorem _root_.ContinuousOn.realFormLandauProjection {s : Set T} (hD : ContinuousOn D s)
+    (hP : ContinuousOn P s) {a : ℝ}
+    (hΔ : ∀ t ∈ s, IsUnit (eY.constraintLaplacian eX eYb (D t) (P t) a))
+    (hM : ∀ t ∈ s, IsUnit
+      (eY.averageInverseSq eYb (eY.constraintLaplacian eX eYb (D t) (P t) a) (P t))) :
+    ContinuousOn (fun t ↦ eY.landauProjection eX eYb (D t) (P t) a) s := by
+  have := eX.finiteDimensional_complex
+  have := eY.finiteDimensional_complex
+  have := eYb.finiteDimensional_complex
+  have hDa := (continuous_adjoint eY eX).comp_continuousOn hD
+  have hPa := (continuous_adjoint eY eYb).comp_continuousOn hP
+  have hΔc : ContinuousOn (fun t ↦ eY.constraintLaplacian eX eYb (D t) (P t) a) s :=
+    (hDa.linearMap_comp hD).add ((hPa.linearMap_comp hP).const_smul (a : ℂ))
+  have hG := hΔc.moduleEnd_ringInverse hΔ
+  have hMinv := (hΔc.realFormAverageInverseSq hP hΔ).moduleEnd_ringInverse hM
+  exact continuousOn_const.sub (hG.linearMap_comp
+    (hPa.linearMap_comp (hMinv.linearMap_comp (hP.linearMap_comp hG))))
+
 /-- **`Δ_𝖺` depends continuously on the maps** on a set where `Δ'_𝖺` and `P G'² P^*` are
 invertible, in the module topologies of the spaces of linear maps: the adjoint is continuous
 (`RealForm.continuous_adjoint`), and so is `Ring.inverse` at the units
@@ -321,18 +342,11 @@ theorem _root_.ContinuousOn.realFormLandauOperator {s : Set T} (hh : ContinuousO
     ContinuousOn (fun t ↦ eX.landauOperator eY eYb eZ (h t) (D t) (Q t) (P t) a b) s := by
   have := eX.finiteDimensional_complex
   have := eY.finiteDimensional_complex
-  have := eYb.finiteDimensional_complex
   have := eZ.finiteDimensional_complex
   have hDa := (continuous_adjoint eY eX).comp_continuousOn hD
-  have hPa := (continuous_adjoint eY eYb).comp_continuousOn hP
   have hQa := (continuous_adjoint eX eZ).comp_continuousOn hQ
-  have hΔc : ContinuousOn (fun t ↦ eY.constraintLaplacian eX eYb (D t) (P t) a) s :=
-    (hDa.linearMap_comp hD).add ((hPa.linearMap_comp hP).const_smul (a : ℂ))
-  have hG := hΔc.moduleEnd_ringInverse hΔ
-  have hMinv := (hΔc.realFormAverageInverseSq hP hΔ).moduleEnd_ringInverse hM
-  exact (hh.add (hD.linearMap_comp ((continuousOn_const.sub (hG.linearMap_comp
-    (hPa.linearMap_comp (hMinv.linearMap_comp (hP.linearMap_comp hG))))).linearMap_comp
-      hDa))).add ((hQa.linearMap_comp hQ).const_smul (b : ℂ))
+  exact (hh.add (hD.linearMap_comp ((hD.realFormLandauProjection hP hΔ hM).linearMap_comp
+    hDa))).add ((hQa.linearMap_comp hQ).const_smul (b : ℂ))
 
 /-- **`Δ_𝖺` depends continuously on the maps** where `Δ'_𝖺` and `P G'² P^*` are invertible
 everywhere (`ContinuousOn.realFormLandauOperator`). -/
