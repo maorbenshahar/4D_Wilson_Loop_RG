@@ -29,6 +29,11 @@ The last bound for the parts of a sum of squares does not need the pseudo-invers
   `‖T T⁺ y‖ ≤ ‖y‖`.
 * `LinearMap.norm_apply_le_of_inner_apply_self_eq`: the energy estimate.
 * `LinearMap.ringInverse_adjoint_comp_self`: `(T^* T)⁻¹ = T⁺ (T⁺)^*` for an injective `T`.
+* `ContinuousLinearMap.comp_pinv_comp_self`, `ContinuousLinearMap.pinv_comp_comp_pinv`,
+  `ContinuousLinearMap.adjoint_pinv_comp_adjoint`, `ContinuousLinearMap.adjoint_pinv_comp_self`: the
+  identities of Moore and Penrose, `T T⁺ T = T`, `T⁺ T T⁺ = T⁺`, `(T T⁺)^* = T T⁺`,
+  `(T⁺ T)^* = T⁺ T`.
+* `ContinuousLinearMap.pinv_smul`: `(c T)⁺ = c⁻¹ T⁺`.
 * `ContinuousLinearMap.pinv_sub_pinv`: the exact difference of the pseudo-inverses of two injective
   maps, `S⁺ - T⁺ = -S⁺ (S - T) T⁺ + S⁺ (S⁺)^* (S - T)^* (1 - T T⁺)`.
 * `ContinuousLinearMap.norm_pinv_le`, `ContinuousLinearMap.norm_ringInverse_adjoint_comp_self_le`:
@@ -144,6 +149,29 @@ theorem pinv_comp_of_injective (hT : Function.Injective T) : T.pinv ∘L T = .id
   ContinuousLinearMap.ext
     (LinearMap.congr_fun (LinearMap.pinv_comp_of_injective (T : E →ₗ[𝕜] F) hT))
 
+/-- `T T⁺ T = T`. -/
+theorem comp_pinv_comp_self (T : E →L[𝕜] F) : T ∘L T.pinv ∘L T = T := ext fun x ↦
+  (LinearMap.apply_pinv_apply (T : E →ₗ[𝕜] F) (T x)).trans
+    (Submodule.starProjection_eq_self_iff.2 (LinearMap.mem_range_self (T : E →ₗ[𝕜] F) x))
+
+/-- `T⁺ T T⁺ = T⁺`. -/
+theorem pinv_comp_comp_pinv (T : E →L[𝕜] F) : T.pinv ∘L T ∘L T.pinv = T.pinv := ext fun y ↦
+  (LinearMap.pinv_apply_apply (T : E →ₗ[𝕜] F) (T.pinv y)).trans
+    (Submodule.starProjection_eq_self_iff.2 (LinearMap.pinv_apply_mem _ y))
+
+/-- `(c T)⁺ = c⁻¹ T⁺`. -/
+theorem pinv_smul (c : 𝕜) (T : E →L[𝕜] F) : (c • T).pinv = c⁻¹ • T.pinv := by
+  refine coe_injective ?_
+  rw [toLinearMap_smul, coe_pinv, coe_pinv, toLinearMap_smul,
+    LinearMap.pinv_eq_drazinInverse_comp_adjoint, LinearMap.pinv_eq_drazinInverse_comp_adjoint]
+  simp only [map_smulₛₗ, LinearMap.smul_comp, LinearMap.comp_smul, smul_smul,
+    Module.End.drazinInverse_smul]
+  rcases eq_or_ne c 0 with rfl | hc
+  · simp
+  · have hc' : (starRingEnd 𝕜) c ≠ 0 := (map_ne_zero _).2 hc
+    congr 1
+    field_simp
+
 /-- **`‖T T⁺‖ ≤ 1`.** -/
 theorem norm_comp_pinv_le (T : E →L[𝕜] F) : ‖T ∘L T.pinv‖ ≤ 1 :=
   opNorm_le_bound _ zero_le_one fun y ↦ by
@@ -189,7 +217,7 @@ theorem pinv_eq_ringInverse_comp_adjoint (hT : Function.Injective T) :
 theorem norm_adjoint_pinv_le (hc : 0 < c) (hT : ∀ x, c * ‖x‖ ≤ ‖T x‖) : ‖adjoint T.pinv‖ ≤ c⁻¹ :=
   (LinearIsometryEquiv.norm_map _ _).trans_le (norm_pinv_le hc hT)
 
-/-! ### Identities of the projection `T T⁺` -/
+/-! ### Identities of the projections `T T⁺` and `T⁺ T` -/
 
 /-- `(T⁺)^* T^* = T T⁺`. -/
 theorem adjoint_pinv_comp_adjoint (T : E →L[𝕜] F) :
@@ -197,25 +225,30 @@ theorem adjoint_pinv_comp_adjoint (T : E →L[𝕜] F) :
   rw [← adjoint_comp, comp_pinv]
   exact isSelfAdjoint_starProjection T.range
 
+omit [CompleteSpace F] in
+/-- `(T⁺ T)^* = T⁺ T`: the orthogonal projection onto `(ker T)ᗮ`. -/
+theorem adjoint_pinv_comp_self (T : E →L[𝕜] F) : adjoint (T.pinv ∘L T) = T.pinv ∘L T := by
+  have h : T.pinv ∘L T = (LinearMap.ker (T : E →ₗ[𝕜] F))ᗮ.starProjection :=
+    ext (LinearMap.pinv_apply_apply (T : E →ₗ[𝕜] F))
+  rw [h]
+  exact isSelfAdjoint_starProjection _
+
 /-- `1 - T T⁺` is self-adjoint. -/
 theorem adjoint_id_sub_comp_pinv (T : E →L[𝕜] F) :
     adjoint (.id 𝕜 F - T ∘L T.pinv) = .id 𝕜 F - T ∘L T.pinv := by
   rw [map_sub, adjoint_id, adjoint_comp, adjoint_pinv_comp_adjoint]
 
-/-- `T T⁺ (T⁺)^* = (T⁺)^*` for an injective `T`. -/
-theorem comp_pinv_comp_adjoint_pinv (hT : Function.Injective T) :
+/-- `T T⁺ (T⁺)^* = (T⁺)^*`. -/
+theorem comp_pinv_comp_adjoint_pinv (T : E →L[𝕜] F) :
     T ∘L T.pinv ∘L adjoint T.pinv = adjoint T.pinv := by
-  rw [← comp_assoc, ← adjoint_pinv_comp_adjoint, comp_assoc, ← adjoint_comp,
-    pinv_comp_of_injective hT, adjoint_id, comp_id]
+  rw [← comp_assoc, ← adjoint_pinv_comp_adjoint, comp_assoc, ← adjoint_comp, ← adjoint_comp,
+    comp_assoc, pinv_comp_comp_pinv]
 
 /-- `T^* (1 - T T⁺) = 0`: the normal equations. -/
 theorem adjoint_comp_id_sub_comp_pinv (T : E →L[𝕜] F) :
     adjoint T ∘L (.id 𝕜 F - T ∘L T.pinv) = 0 := by
-  rw [← adjoint_id_sub_comp_pinv, ← adjoint_comp, sub_comp, id_comp, comp_assoc]
-  have hT : T ∘L T.pinv ∘L T = T := ext fun x ↦
-    (LinearMap.apply_pinv_apply (T : E →ₗ[𝕜] F) (T x)).trans
-      (Submodule.starProjection_eq_self_iff.2 (LinearMap.mem_range_self (T : E →ₗ[𝕜] F) x))
-  rw [hT, sub_self, map_zero]
+  rw [← adjoint_id_sub_comp_pinv, ← adjoint_comp, sub_comp, id_comp, comp_assoc,
+    comp_pinv_comp_self, sub_self, map_zero]
 
 /-- `‖A^* (1 - T T⁺)‖ ≤ ‖A‖`. -/
 theorem norm_adjoint_comp_id_sub_comp_pinv_le (T A : E →L[𝕜] F) :

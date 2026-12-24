@@ -39,8 +39,8 @@ noncomputable section
 namespace ContinuousLinearMap
 
 variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  [CompleteSpace E] [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
-  [CompleteSpace F] (S : E →L[ℝ] E) (T : E →L[ℝ] F)
+  [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] (S : E →L[ℝ] E)
+  (T : E →L[ℝ] F)
 
 /-- **The regularised pseudo-inverse** `(T^*T + S)⁻¹ T^*`. -/
 def regPinv : F →L[ℝ] E := Ring.inverse (adjoint T ∘L T + S) ∘L adjoint T
@@ -59,20 +59,6 @@ theorem toContinuousLinearMap_ringInverse_comp_adjoint (S : Module.End ℝ E) (T
   exact congrArg (· ∘L LinearMap.toContinuousLinearMap T.adjoint)
     (LinearMap.toContinuousLinearMap_ringInverse _)
 
-omit [CompleteSpace E] [CompleteSpace F] in
-/-- `(c T)⁺ = c⁻¹ T⁺`. -/
-theorem pinv_smul (c : ℝ) : (c • T).pinv = c⁻¹ • T.pinv := by
-  refine ContinuousLinearMap.coe_injective ?_
-  rw [toLinearMap_smul, coe_pinv, coe_pinv, toLinearMap_smul,
-    LinearMap.pinv_eq_drazinInverse_comp_adjoint, LinearMap.pinv_eq_drazinInverse_comp_adjoint]
-  simp only [map_smulₛₗ, LinearMap.smul_comp, LinearMap.comp_smul, smul_smul,
-    Module.End.drazinInverse_smul, conj_trivial]
-  rcases eq_or_ne c 0 with rfl | hc
-  · simp
-  · congr 1
-    field_simp
-
-omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] in
 /-- The rescaling of the regularised pseudo-inverse:
 `(c²(T^*T + S))⁻¹ (c T)^* = c⁻¹ (T^*T + S)⁻¹ T^*`. -/
 theorem regPinv_smul {c : ℝ} (hc : c ≠ 0) : regPinv (c ^ 2 • S) (c • T) = c⁻¹ • regPinv S T := by
@@ -86,35 +72,6 @@ theorem regPinv_smul {c : ℝ} (hc : c ≠ 0) : regPinv (c ^ 2 • S) (c • T) 
   field_simp
 
 variable {S T}
-
-omit [CompleteSpace F] in
-/-- `(T⁺T)^* = T⁺T`: it is the projection onto the complement of the kernel. -/
-theorem adjoint_pinv_comp_self : adjoint (T.pinv ∘L T) = T.pinv ∘L T := by
-  have h : T.pinv ∘L T = ((LinearMap.ker (T : E →ₗ[ℝ] F))ᗮ).starProjection :=
-    ContinuousLinearMap.ext fun x ↦ LinearMap.pinv_apply_apply (T : E →ₗ[ℝ] F) x
-  rw [h, ← star_eq_adjoint]
-  exact (isStarProjection_starProjection (U := (LinearMap.ker (T : E →ₗ[ℝ] F))ᗮ)).isSelfAdjoint
-
-omit [CompleteSpace F] in
-/-- `T T⁺ T = T`. -/
-theorem comp_pinv_comp_self : T ∘L T.pinv ∘L T = T := by
-  ext x
-  refine (LinearMap.apply_pinv_apply (T : E →ₗ[ℝ] F) (T x)).trans ?_
-  exact Submodule.starProjection_eq_self_iff.2 (LinearMap.mem_range_self _ x)
-
-omit [CompleteSpace E] [CompleteSpace F] in
-/-- `T⁺ T T⁺ = T⁺`. -/
-theorem pinv_comp_comp_pinv : T.pinv ∘L T ∘L T.pinv = T.pinv := ContinuousLinearMap.ext fun y ↦
-  (LinearMap.pinv_apply_apply (T : E →ₗ[ℝ] F) (T.pinv y)).trans
-    (Submodule.starProjection_eq_self_iff.2 (LinearMap.pinv_apply_mem _ y))
-
-/-- `T T⁺ (T⁺)^* = (T⁺)^*`, for every `T`. -/
-theorem comp_pinv_comp_adjoint_pinv' : T ∘L T.pinv ∘L adjoint T.pinv = adjoint T.pinv := by
-  have h : adjoint (T ∘L T.pinv) = T ∘L T.pinv := by
-    rw [comp_pinv, ← star_eq_adjoint]
-    exact isStarProjection_starProjection.isSelfAdjoint
-  have h' := congrArg adjoint (pinv_comp_comp_pinv (T := T))
-  rwa [adjoint_comp, h, comp_assoc] at h'
 
 variable (hS : adjoint S = S) (hTS : T ∘L S = 0)
 
@@ -210,7 +167,7 @@ theorem hasFDerivAt_comp_regPinv {V : Type*} [NormedAddCommGroup V] [NormedSpace
     HasFDerivAt (fun s ↦ B s ∘L regPinv S (B s)) (compPinvDeriv T ∘L B') t := by
   obtain ⟨F', hF, hF'⟩ := hasFDerivAt_regPinv hS hTS hu hB ht
   refine (hB.clm_comp hF).congr_fderiv (ext fun v ↦ ?_)
-  have h := comp_pinv_comp_adjoint_pinv' (T := T)
+  have h := comp_pinv_comp_adjoint_pinv T
   subst ht
   have h' : B t ∘L F' v = -(B t ∘L (B t).pinv ∘L B' v ∘L (B t).pinv) +
       adjoint (B t).pinv ∘L adjoint (B' v) ∘L (.id ℝ F - B t ∘L (B t).pinv) := by

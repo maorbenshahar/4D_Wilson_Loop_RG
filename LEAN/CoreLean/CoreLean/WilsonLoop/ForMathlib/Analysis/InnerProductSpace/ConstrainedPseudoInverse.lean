@@ -104,7 +104,7 @@ theorem minimiser_eq_pinv_comp_adjoint_pinv (hT : Function.Injective T)
   have h : T.pinv ∘L adjoint T.pinv ∘L adjoint Q ∘L (T.dualConstraint Q).pinv ∘L
       adjoint (T.dualConstraint Q).pinv = T.pinv ∘L adjoint (T.dualConstraint Q).pinv := by
     rw [← comp_assoc (adjoint T.pinv), ← adjoint_comp]
-    exact congrArg (T.pinv ∘L ·) (comp_pinv_comp_adjoint_pinv hS)
+    exact congrArg (T.pinv ∘L ·) (comp_pinv_comp_adjoint_pinv _)
   rw [blockFormInverse_adjoint_comp_self hT hS, ← coe_ringInverse, ringInverse_adjoint_comp_self hT,
     adjoint_toLinearMap, ← h]
   rfl
