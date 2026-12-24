@@ -614,6 +614,7 @@ import CoreLean.WilsonLoop.Core.LevelLandauConfig
 import CoreLean.WilsonLoop.Core.LevelLandauConfigAd
 import CoreLean.WilsonLoop.Core.LevelLandauConfigDilation
 import CoreLean.WilsonLoop.Core.LevelLandauConfigMeans
+import CoreLean.WilsonLoop.Core.LevelLandauFactors
 import CoreLean.WilsonLoop.Core.LevelLandauGaugeCovariance
 import CoreLean.WilsonLoop.Core.LevelLandauGaugeOrbit
 import CoreLean.WilsonLoop.Core.LevelLandauInvertible
@@ -1225,6 +1226,7 @@ import CoreLean.WilsonLoop.Core.TrivialMoveConditions
 import CoreLean.WilsonLoop.Core.TrivialTerm
 import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
 import CoreLean.WilsonLoop.Core.UniformLandau
+import CoreLean.WilsonLoop.Core.UniformLandauGauge
 import CoreLean.WilsonLoop.Core.UnitAverage
 import CoreLean.WilsonLoop.Core.UnitAverageBondBridge
 import CoreLean.WilsonLoop.Core.UnitAverageBridge

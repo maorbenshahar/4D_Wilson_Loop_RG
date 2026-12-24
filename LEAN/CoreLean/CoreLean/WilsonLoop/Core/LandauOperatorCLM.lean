@@ -215,15 +215,23 @@ theorem _root_.RealForm.cellL_averageCovariance (T : Module.End ℂ (D₂ → V)
   rw [RealForm.averageCovariance, averageCovarianceL, e.adjoint_cellL, ← e.cellL_ringInverse,
     ← e.cellL_comp, ← e.cellL_comp]
 
+theorem _root_.RealForm.cellL_landauProjection (D : (D₁ → V) →ₗ[ℂ] (D₂ → V))
+    (P : (D₁ → V) →ₗ[ℂ] (D₃ → V)) (a : ℝ) :
+    e.cellL e ((cell D₁).landauProjection (cell D₂) (cell D₃) D P a) =
+      landauProjectionL (e.cellL e D) (e.cellL e P) a := by
+  rw [RealForm.landauProjection, landauProjectionL, ← e.cellL_constraintLaplacian,
+    ← e.cellL_averageInverseSq, ← e.cellL_ringInverse, ← e.cellL_ringInverse, e.adjoint_cellL,
+    ← e.cellL_id]
+  simp only [← e.cellL_comp, ← map_sub]
+
 theorem _root_.RealForm.cellL_landauOperator (h : Module.End ℂ (D₂ → V))
     (D : (D₁ → V) →ₗ[ℂ] (D₂ → V)) (Q : (D₂ → V) →ₗ[ℂ] (D₄ → V)) (P : (D₁ → V) →ₗ[ℂ] (D₃ → V))
     (a b : ℝ) :
     e.cellL e ((cell D₂).landauOperator (cell D₁) (cell D₃) (cell D₄) h D Q P a b) =
       landauOperatorL (e.cellL e h) (e.cellL e D) (e.cellL e Q) (e.cellL e P) a b := by
-  rw [RealForm.landauOperator, RealForm.landauProjection, landauOperatorL, landauProjectionL,
-    ← e.cellL_constraintLaplacian, ← e.cellL_averageInverseSq, ← e.cellL_ringInverse,
-    ← e.cellL_ringInverse, e.adjoint_cellL, e.adjoint_cellL, e.adjoint_cellL, ← e.cellL_id]
-  simp only [← e.cellL_comp, ← map_smul, ← map_add, ← map_sub]
+  rw [RealForm.landauOperator, landauOperatorL, ← e.cellL_landauProjection, e.adjoint_cellL,
+    e.adjoint_cellL]
+  simp only [← e.cellL_comp, ← map_smul, ← map_add]
   rfl
 
 end Cell
@@ -294,18 +302,25 @@ theorem phaseTwist_minimiserL :
   rw [phaseTwist_comp (φ' := φ₂), phaseTwist_comp (φ' := φ₄), phaseTwist_adjoint,
     phaseTwist_ringInverse, phaseTwist_ringInverse, phaseTwist_averageCovarianceL (φ₂ := φ₂)]
 
+/-- **The change of the phases respects `R`.** -/
+theorem phaseTwist_landauProjectionL (a : ℝ) :
+    phaseTwist φ₁ φ₁ (fun p ↦ landauProjectionL (D p) (B p) a) =
+      fun p ↦ landauProjectionL (phaseTwist φ₂ φ₁ D p) (phaseTwist φ₃ φ₁ B p) a := by
+  simp only [landauProjectionL]
+  rw [phaseTwist_sub, phaseTwist_id, phaseTwist_comp (φ' := φ₁), phaseTwist_comp (φ' := φ₃),
+    phaseTwist_comp (φ' := φ₃), phaseTwist_comp (φ' := φ₁), phaseTwist_adjoint,
+    phaseTwist_ringInverse, phaseTwist_ringInverse, phaseTwist_averageInverseSqL (φ₁ := φ₁),
+    phaseTwist_constraintLaplacianL (φ₂ := φ₂) (φ₃ := φ₃)]
+
 /-- **The change of the phases respects `Δ_𝖺`.** -/
 theorem phaseTwist_landauOperatorL (a b : ℝ) :
     phaseTwist φ₂ φ₂ (fun p ↦ landauOperatorL (h p) (D p) (Q p) (B p) a b) =
       fun p ↦ landauOperatorL (phaseTwist φ₂ φ₂ h p) (phaseTwist φ₂ φ₁ D p)
         (phaseTwist φ₄ φ₂ Q p) (phaseTwist φ₃ φ₁ B p) a b := by
-  simp only [landauOperatorL, landauProjectionL]
+  simp only [landauOperatorL]
   rw [phaseTwist_add, phaseTwist_add, phaseTwist_const_smul, phaseTwist_comp (φ' := φ₄),
     phaseTwist_adjoint, phaseTwist_comp (φ' := φ₁), phaseTwist_comp (φ' := φ₁),
-    phaseTwist_adjoint, phaseTwist_sub, phaseTwist_id, phaseTwist_comp (φ' := φ₁),
-    phaseTwist_comp (φ' := φ₃), phaseTwist_comp (φ' := φ₃), phaseTwist_comp (φ' := φ₁),
-    phaseTwist_adjoint, phaseTwist_ringInverse, phaseTwist_ringInverse,
-    phaseTwist_averageInverseSqL (φ₁ := φ₁), phaseTwist_constraintLaplacianL (φ₂ := φ₂) (φ₃ := φ₃)]
+    phaseTwist_adjoint, phaseTwist_landauProjectionL (φ₂ := φ₂) (φ₃ := φ₃)]
 
 end Twist
 
