@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.StepChangeMeasurability
-public import CoreLean.WilsonLoop.Core.StepTermIntegrand
+public import CoreLean.WilsonLoop.Core.StepInnerHistory
 public import CoreLean.WilsonLoop.Core.LabelCutoff
 public import CoreLean.WilsonLoop.Core.TermConstruction
 
@@ -68,10 +67,15 @@ step, its formation, and the data and background of the new sequence.
   (`CoreTerm.rOperationCoreTerm`); the Core's new term adds the outer variable and the boundary
   field `𝐇^{(n)}` to the label's fluctuation and boundary data (ledger).
 * **The history set** is the set of the fields at which `W ∈ 𝒲` (the factor `𝟏_reg` of the Core's
-  `𝐓_{n+1}`), on which the integrand is carried.  It does not ask the clauses `def:history`(ii)(b),
-  (c), so `IsDensityTerm.hasHistory_of_mem` fails for it; the set planned in `Core/Density.lean`
-  (the fields whose fibre of good inner fields has positive measure) is owed.  No clause of
-  `IsDensityTerm` is claimed for the new term.
+  `𝐓_{n+1}`) and the inner fields `A^in` at which `V_n(A^in + A^out)` satisfies `def:history`(ii)(b)
+  and (c) have positive measure (`StepIdentitySetting.historyInnerFields`).  It is a Borel set, as
+  `def:density`(iv) asks, of fields whose data have a history
+  (`hasHistory_of_mem_stepTermHistory`, `Core/StepTermHistory.lean`), and the integrand is carried
+  on it (`HasHistorySupport.newStepTerm`).  The set of all the fields whose data have a history is a
+  projection along `V_n` and need not be Borel.  The clause of `def:density`(iv) that almost every
+  field at which `χ_{n+1}(Ω_{n+1})` does not vanish has a history (`IsDensityTerm.ae_history`) is
+  not claimed: the tests of the step are factors of the integrand here and factors of the measures
+  `τ_X` in the Core (ledger).
 * **Comparing with the old term.**  As for `CoreTerm.rOperationCoreTerm`, compare the components
   of the new term with those of `τ_t` through the `simp` lemmas `data_stepTerm`, ..., never by
   `rfl`.
@@ -332,26 +336,60 @@ def stepTermBase (y : t.stepTermField c f T Ω R Λ) : t.Field :=
 theorem measurable_stepTermBase : Measurable (t.stepTermBase c f T Ω R Λ) :=
   f.measurable_fibrePoint.comp (measurable_stepTermFibre.prodMk measurable_const)
 
-/-- The fields of the new term at which `W ∈ 𝒲` (the factor `𝟏_reg` of `𝐓_{n+1}`): its history
-set. -/
-def stepTermHistory : Set (t.stepTermField c f T Ω R Λ) :=
+/-- **The fields of the new term at which `W ∈ 𝒲`** (the factor `𝟏_reg` of `𝐓_{n+1}`). -/
+def stepTermRegular : Set (t.stepTermField c f T Ω R Λ) :=
   {y | stepTermW y ∈ c.historyTests.stepRegularSet t.label T.hLR Ω (T.W Ω).sites
     (f.fibreData (stepTermFibre y)) T.ε (stepTermOutField y)}
 
-variable {t c f T Ω R Λ} in
-/-- **Membership in the history set of a step gives regular data on its support**.
-This is the factor `𝟏_reg` in `eq:step-term`, used at the first step of `prop:history-regular`. -/
-theorem isRegularData_of_mem_stepTermHistory {y : t.stepTermField c f T Ω R Λ}
-    (hy : y ∈ t.stepTermHistory c f T Ω R Λ) :
-    IsRegularData c.hr (t.label.stepSeq T.hLR Ω) (T.W Ω).sites
-      (t.stepTermData c f T Ω R Λ y) (c.historyTests.newDataConstant T.ε) :=
-  hy
-
-/-- The history set of the new term is a Borel set (`measurableSet_stepRegularSet_comp`). -/
-theorem measurableSet_stepTermHistory : MeasurableSet (t.stepTermHistory c f T Ω R Λ) :=
+/-- The set of the fields at which `W ∈ 𝒲` is a Borel set (`measurableSet_stepRegularSet_comp`). -/
+theorem measurableSet_stepTermRegular : MeasurableSet (t.stepTermRegular c f T Ω R Λ) :=
   c.historyTests.measurableSet_stepRegularSet_comp (T.W Ω).sites T.ε
     (f.measurable_fibreData.comp measurable_stepTermFibre) measurable_stepTermW
     measurable_stepTermOutField
+
+/-! ### The history set -/
+
+/-- **The history set of the new term** (Core, `def:density`(iv), `def:history`(ii), the proof of
+`lem:step-term`, "The history"): the fields `(φ, V^{out}_n, W, A'^{out})` at which `W ∈ 𝒲` and the
+inner fields `A^in` which give the data a history have positive measure
+(`StepIdentitySetting.historyInnerFields` at the setting of the fibre of `φ`): those at which the
+field `V_n(A^in + A^out)` of the step (b) gives with `φ` a field of the history set of the old term
+and `χ_n(Ω_n) ≠ 0`, and (c) passes the tests of the step. -/
+def stepTermHistory : Set (t.stepTermField c f T Ω R Λ) :=
+  {y | y ∈ t.stepTermRegular c f T Ω R Λ ∧
+    volume ((T.componentFibre hT f (stepTermFibre y)).historyInnerFields (.ofCascade Ω R Λ) Λ
+      {V | f.fibrePoint (stepTermFibre y) (GField.restrict t.haarBonds V) ∈ t.history}
+      (stepTermW y) (stepTermVout y) (stepTermAout y)) ≠ 0}
+
+variable {t c f T hT Ω R Λ} in
+/-- At a field of the history set of the new term, `W ∈ 𝒲`. -/
+theorem stepTermHistory_subset_stepTermRegular :
+    t.stepTermHistory c f T hT Ω R Λ ⊆ t.stepTermRegular c f T Ω R Λ :=
+  fun _ hy ↦ hy.1
+
+variable {t c f T hT Ω R Λ} in
+/-- **Membership in the history set of a step gives regular data on its support**.
+This is the factor `𝟏_reg` in `eq:step-term`, used at the first step of `prop:history-regular`. -/
+theorem isRegularData_of_mem_stepTermHistory {y : t.stepTermField c f T Ω R Λ}
+    (hy : y ∈ t.stepTermHistory c f T hT Ω R Λ) :
+    IsRegularData c.hr (t.label.stepSeq T.hLR Ω) (T.W Ω).sites
+      (t.stepTermData c f T Ω R Λ y) (c.historyTests.newDataConstant T.ε) :=
+  hy.1
+
+/-- **The history set of the new term is a Borel set** (Core, `def:density`(iv);
+`StepIdentitySetting.measurableSet_volume_historyInnerFields_ne_zero`, with the history set of the
+old term Borel). -/
+theorem measurableSet_stepTermHistory : MeasurableSet (t.stepTermHistory c f T hT Ω R Λ) := by
+  have hP : MeasurableSet {p : t.stepTermField c f T Ω R Λ × GField G (C.cellNum n) |
+      p.2 ∈ {V | f.fibrePoint (stepTermFibre p.1) (GField.restrict t.haarBonds V) ∈ t.history}} :=
+    (f.measurable_fibrePoint.comp ((measurable_stepTermFibre.comp measurable_fst).prodMk
+      ((GField.measurable_restrict _).comp measurable_snd))) t.measurableSet_history
+  exact StepIdentitySetting.measurableSet_volume_historyInnerFields_ne_zero
+    (σ := .ofCascade Ω R Λ) (V := fun y ↦ f.fibreData (stepTermFibre y))
+    (F := fun y ↦ f.rest (stepTermFibre y)) hT
+    (f.measurable_fibreData.comp measurable_stepTermFibre)
+    (f.measurable_rest.comp measurable_stepTermFibre) measurable_stepTermW measurable_stepTermVout
+    measurable_stepTermAout hP
 
 /-! ### The measurability of the integrand -/
 
@@ -362,12 +400,12 @@ abbrev stepTermFibreField (y : t.stepTermField c f T Ω R Λ) : GField G (C.cell
   c.historyTests.stepField t.label T.hLR Ω (T.W Ω).sites (f.fibreData (stepTermFibre y)) T.g 0
     (stepTermW y) (stepTermOutField y)
 
-/-- **The fields of the new term at which its integrand can be nonzero**: those of the history set
-(`W ∈ 𝒲`) at which the plaquette tests of `Ω^{∼2}_{n+1}` do not vanish at the reference field of
-the fibre (so that the hypotheses of `prop:boundary-change` hold at the step of the fibre) and
-`A'^{out} ∈ 𝒜'_out`. -/
+/-- **The fields of the new term at which its integrand can be nonzero**: those with `W ∈ 𝒲`
+(`stepTermRegular`) at which the plaquette tests of `Ω^{∼2}_{n+1}` do not vanish at the reference
+field of the fibre (so that the hypotheses of `prop:boundary-change` hold at the step of the fibre)
+and `A'^{out} ∈ 𝒜'_out`. -/
 def stepTermSupport : Set (t.stepTermField c f T Ω R Λ) :=
-  t.stepTermHistory c f T Ω R Λ ∩
+  t.stepTermRegular c f T Ω R Λ ∩
     {y | c.historyTests.plaquetteTestProduct n hk (t.label.stepTestRegion Ω)
         (t.stepTermFibreField c f T Ω R Λ y) ≠ 0 ∧
       stepTermAout y ∈ ((T.componentFibre hT f (stepTermFibre y)).fibreStep (.ofCascade Ω R Λ)
@@ -381,7 +419,7 @@ variable {t c f T hT Ω R t' Λ} in
 theorem stepTermIntegrand_eq_zero_of_notMem {y : t.stepTermField c f T Ω R Λ}
     (hy : y ∉ t.stepTermSupport c f T hT Ω R Λ) :
     t.stepTermIntegrand c f T hT Ω R t' Λ y = 0 := by
-  by_cases hw : y ∈ t.stepTermHistory c f T Ω R Λ
+  by_cases hw : y ∈ t.stepTermRegular c f T Ω R Λ
   swap
   · exact StepIdentitySetting.stepTermIntegrand_of_notMem_regularSet hw
   by_cases hP : c.historyTests.plaquetteTestProduct n hk (t.label.stepTestRegion Ω)
@@ -389,12 +427,12 @@ theorem stepTermIntegrand_eq_zero_of_notMem {y : t.stepTermField c f T Ω R Λ}
   · exact StepIdentitySetting.stepTermIntegrand_eq_zero_of_plaquetteTestProduct_eq_zero hP
   exact StepIdentitySetting.stepTermIntegrand_of_notMem_outerPreDomain fun hA ↦ hy ⟨hw, hP, hA⟩
 
-/-- **The support of the new term is a Borel set**: the history set is
-(`measurableSet_stepTermHistory`), and on it the reference field of the fibre is Borel
+/-- **The support of the new term is a Borel set**: the set `W ∈ 𝒲` is
+(`measurableSet_stepTermRegular`), and on it the reference field of the fibre is Borel
 (`measurable_stepField_comp`), hence so are the plaquette tests and `𝒜'_out`
 (`measurableSet_outerPreDomain_comp`). -/
 theorem measurableSet_stepTermSupport : MeasurableSet (t.stepTermSupport c f T hT Ω R Λ) := by
-  set Q := t.stepTermHistory c f T Ω R Λ
+  set Q := t.stepTermRegular c f T Ω R Λ
   have hwt : ∀ y : Q, stepTermW y.1 ∈ c.historyTests.stepRegularSet t.label T.hLR Ω (T.W Ω).sites
       (f.fibreData (stepTermFibre y.1)) T.ε (stepTermOutField y.1) := fun y ↦ y.2
   have hfam : ∀ y : Q, c.historyTests.IsStepReferenceFamily t.label T.hLR Ω (T.W Ω).sites
@@ -425,7 +463,7 @@ theorem measurableSet_stepTermSupport : MeasurableSet (t.stepTermSupport c f T h
     ext y
     exact ⟨fun h ↦ ⟨⟨y, h.1⟩, ⟨h.2.1, h.2.2⟩, rfl⟩, fun ⟨z, hz, e⟩ ↦ e ▸ ⟨z.2, hz.1, hz.2⟩⟩
   rw [e]
-  exact (measurableSet_stepTermHistory t c f T Ω R Λ).subtype_image (hP.inter hA)
+  exact (measurableSet_stepTermRegular t c f T Ω R Λ).subtype_image (hP.inter hA)
 
 variable {t c f T hT Ω R t' Λ} in
 /-- **The factors of the integrand over `A` of the old term, on the domain and extended by `0`, are
@@ -625,13 +663,13 @@ def stepTermOfIntegrand (F : t.stepTermField c f T Ω R Λ → ℂ) (hF : Measur
     (t.measurable_pending.comp (t.measurable_stepTermBase c f T Ω R Λ))
     ((Label.Formation.measurable_boundaryFields _).comp
       ((Label.measurable_backgroundField _ _ _).comp (t.measurable_stepTermData c f T Ω R Λ)))
-    (t.formation.step hk (.ofCascade Ω R Λ) T.hLR) (t.stepTermHistory c f T Ω R Λ)
-    (t.measurableSet_stepTermHistory c f T Ω R Λ)
+    (t.formation.step hk (.ofCascade Ω R Λ) T.hLR) (t.stepTermHistory c f T hT Ω R Λ)
+    (t.measurableSet_stepTermHistory c f T hT Ω R Λ)
 
 /-- **The new term with equal integrands is the same term.** -/
 theorem stepTermOfIntegrand_congr {F F' : t.stepTermField c f T Ω R Λ → ℂ} (hF : Measurable F)
     (hF' : Measurable F') (h : F = F') :
-    t.stepTermOfIntegrand c f T Ω R Λ F hF = t.stepTermOfIntegrand c f T Ω R Λ F' hF' := by
+    t.stepTermOfIntegrand c f T hT Ω R Λ F hF = t.stepTermOfIntegrand c f T hT Ω R Λ F' hF' := by
   subst h
   rfl
 
@@ -655,23 +693,20 @@ of the region and a union `Λ_{n+1}`, given that its integrand is Borel
 * the action of `τ_t` with the cut-off function `φ_{n+1}` of the new label (`Label.cutoff`, the
   function which the factor `F_{n+1}` of `thm:step-density` reads), and the fluctuation fields and
   the pending variables of `τ_t` at the fibre point `fibrePoint φ 1` (`stepTermBase`);
-* the history set of the fields at which `W ∈ 𝒲` (`stepTermHistory`).
+* the history set of the fields at which `W ∈ 𝒲` and the inner fields with a history have positive
+  measure (`stepTermHistory`).
 
-Two components are not yet those of the Core, and both are owed (ledger):
+One component is not yet that of the Core, and is owed (ledger): the action (but for `φ_{n+1}`), the
+fluctuation fields and the pending variables are the old term's values at the base point
+`stepTermBase`; the Core's new term adds the outer variable to the fluctuation fields of the label
+and carries the boundary field `𝐇^{(n)}`.
 
-* the action (but for `φ_{n+1}`), the fluctuation fields and the pending variables are the old
-  term's values at the base point `stepTermBase`; the Core's new term adds the outer variable to
-  the fluctuation fields of the label and carries the boundary field `𝐇^{(n)}`;
-* the history set `{W ∈ 𝒲}` does not ask the clauses `def:history`(ii)(b),(c) (a field `V_n` whose
-  old data have a history with `χ_n ≠ 0`, and the tests (i),(iii) of `Ω^{∼2}_{n+1}` passing at
-  it), so `IsDensityTerm.hasHistory_of_mem` fails for it.  The set planned in `Core/Density.lean`
-  (the fields whose fibre of good inner fields has positive measure, Core l.15036) is still to be
-  adopted.
-
-So no clause of `IsDensityTerm` is claimed for the new term; eq:step-term does not read them
+Of the clauses of `IsDensityTerm` on the history, the new term has `hasHistory_of_mem`
+(`hasHistory_of_mem_stepTermHistory`) and carries its integrand on the history set
+(`HasHistorySupport.newStepTerm`); `eq:step-term` does not read them
 (`HasHistorySupport.complexIntegral_eq_sum_complexIntegral_stepTerm`). -/
 def stepTerm (hm : Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ)) : CoreTerm C G (n + 1) :=
-  t.stepTermOfIntegrand c f T Ω R Λ (t.stepTermIntegrand c f T hT Ω R t' Λ) hm
+  t.stepTermOfIntegrand c f T hT Ω R Λ (t.stepTermIntegrand c f T hT Ω R t' Λ) hm
 
 variable (hm : Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ))
 
@@ -729,15 +764,8 @@ theorem formation_stepTerm :
 
 @[simp]
 theorem history_stepTerm :
-    (t.stepTerm c f T hT Ω R t' Λ hm).history = t.stepTermHistory c f T Ω R Λ :=
+    (t.stepTerm c f T hT Ω R t' Λ hm).history = t.stepTermHistory c f T hT Ω R Λ :=
   rfl
-
-/-- A field of the new term is in its history set iff `W ∈ 𝒲` at the fibre. -/
-theorem mem_history_stepTerm {y : t.stepTermField c f T Ω R Λ} :
-    (y : (t.stepTerm c f T hT Ω R t' Λ hm).Field) ∈ (t.stepTerm c f T hT Ω R t' Λ hm).history ↔
-      stepTermW y ∈ c.historyTests.stepRegularSet t.label T.hLR Ω (T.W Ω).sites
-        (f.fibreData (stepTermFibre y)) T.ε (stepTermOutField y) :=
-  Iff.rfl
 
 variable (y : (t.stepTerm c f T hT Ω R t' Λ hm).Field)
 

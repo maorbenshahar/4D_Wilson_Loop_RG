@@ -178,14 +178,14 @@ variable [NeZero N] (t : CoreTerm C G n) (c : DensityConstants C G) (f : t.Compo
   (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk)
   {Ω : t.label.newRegions hk} {R : Finset (C.s (n + 1) hk).Idx} {Λ : Finset (C.r (n + 1) hk).Idx}
   (hΛ : (Label.StepChoice.ofCascade Ω R Λ).newΛ ⊆ Λ)
-  (F : t.stepTermField c f T Ω R Λ → ℂ) (hF : Measurable F)
+  (hT : T.HasReferenceFamilies) (F : t.stepTermField c f T Ω R Λ → ℂ) (hF : Measurable F)
 
-variable {t c f T hΛ F hF} in
+variable {t c f T hΛ hT F hF} in
 /-- **Two fields of the new term of a step which agree at a bond lie over fields of the old term
 which agree there**: a component of `Z_n` which the bond meets lies in a component of `Z_{n+1}`. -/
 theorem agreeAt_stepTermBase {x y : t.stepTermField c f T Ω R Λ} {j : ℕ} {hj : j ≤ C.k}
     {b : Fin 4 × Site (C.cellNum j)}
-    (h : (t.stepTermComponentForm c f T hΛ F hF).AgreeAt x y hj b) :
+    (h : (t.stepTermComponentForm c f T hΛ hT F hF).AgreeAt x y hj b) :
     f.AgreeAt (t.stepTermBase c f T Ω R Λ x) (t.stepTermBase c f T Ω R Λ y) hj b := by
   intro Y hbY
   have hX := t.stepVarComponent_inl_mem_largeComponents c T Ω R Λ Y
@@ -199,7 +199,7 @@ are the old ones, and so are the outer variables; on the layer `n` the datum is 
 `V^{out}_n ∪ rest φ`, whose value at a bond with no end in `Ω_{n+1}` is a variable of the component
 which the bond meets, or is read by the old form from the fields of a component of `Z_n`. -/
 theorem componentLocal_stepTermComponentForm (hf : f.ComponentLocal) :
-    (t.stepTermComponentForm c f T hΛ F hF).ComponentLocal := by
+    (t.stepTermComponentForm c f T hΛ hT F hF).ComponentLocal := by
   refine ⟨fun x y j hj b hb h ↦ ?_, fun x y j hj b h ↦ ?_⟩
   · change t.stepTermData c f T Ω R Λ x j b.1 b.2 = t.stepTermData c f T Ω R Λ y j b.1 b.2
     replace hb : b ∉ C.bondsMeeting j _ ((t.label.step (.ofCascade Ω R Λ) T.hLR).Ω (j + 1)) :=
@@ -236,7 +236,7 @@ variable [NeZero N] {ϱ : Density C G n} {c : DensityConstants C G} {hk : n < C.
 `thm:step-density`) if that of the term of `ϱ_n` is, in the form of the step data. -/
 theorem componentLocal_stepComponentForm (σ : ϱ.StepData c hk) (p : (ϱ.step σ).Index)
     (h : (σ.componentForm p.1).ComponentLocal) : (stepComponentForm σ p).ComponentLocal :=
-  CoreTerm.componentLocal_stepTermComponentForm _ _ _ _ _ _ _ h
+  CoreTerm.componentLocal_stepTermComponentForm _ _ _ _ _ _ _ _ h
 
 /-- **The component form of a term of `F T ϱ`** (Core, `def:density`(iv), `thm:step-density`,
 `eq:history-factor`), for optional step data: that of the term of `T ϱ` (`stepComponentForm`) with
