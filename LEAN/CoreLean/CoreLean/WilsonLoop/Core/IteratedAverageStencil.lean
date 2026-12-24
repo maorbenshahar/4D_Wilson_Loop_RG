@@ -50,6 +50,7 @@ theorem isScaling_upN (hj : j ≤ k) : IsScaling (((2 * h + 1) ^ j : ℕ) : ℤ)
   fun z v ↦ upN_ofs h m k j hj z v
 
 /-- `upN` sends the origin to the origin. -/
+@[simp]
 theorem upN_zero (hj : j ≤ k) : upN h m k j 0 = 0 := by
   rw [upN_eq_upTo]
   exact map_zero (RetainedUnit.upToHom h m k j hj)

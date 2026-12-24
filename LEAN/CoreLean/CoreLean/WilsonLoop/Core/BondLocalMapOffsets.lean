@@ -120,12 +120,13 @@ attribute [local instance] AddAction.prodSnd in
 if the value of `F(X)` at the bond `(μ, y)` of the torus `(ℤ/n')^4` is `G_μ` of the values
 `X(κ, ι(y) + w)` of the field of `(ℤ/n)^4` at the integer offsets `w`, `G_μ` reading the offsets in
 `[-R, R]^4` only, `ι` scaling the offsets by `k` and fixing the origin, and the map `F_s` of the
-torus of side `s = 2R + 1` is given at the origin by the same formula, then `F` has the stencil of
-`F_s` (`ofTorus`), decimated by `k`: the signed representatives of the offsets in the box on
-`(ℤ/s)^4` are the offsets themselves (`piValMinAbs_intCast_of_abs_le`). -/
+fields of the torus of side `s = 2R + 1`, with values on any torus `(ℤ/s')^4`, is given at the
+origin by the same formula, then `F` has the stencil of `F_s` (`ofTorus`), decimated by `k`: the
+signed representatives of the offsets in the box on `(ℤ/s)^4` are the offsets themselves
+(`piValMinAbs_intCast_of_abs_le`). -/
 theorem isStencilOf_ofTorus {R : ℕ} {G : Fin 4 → (Fin 4 × (Fin 4 → ℤ) → E) → W}
     (hG : ∀ μ, DependsOn (G μ) (offsetBox (Fin 4) R))
-    {Fs : (Fin 4 × Site (2 * R + 1) → E) → PiLp 2 (fun _ : Fin 4 × Site (2 * R + 1) ↦ W)}
+    {s' : ℕ} {Fs : (Fin 4 × Site (2 * R + 1) → E) → PiLp 2 (fun _ : Fin 4 × Site s' ↦ W)}
     (hFs : ∀ X μ, (Fs X).ofLp (μ, 0) =
       G μ fun b ↦ X (b.1, fun i ↦ (b.2 i : ZMod (2 * R + 1))))
     {k : ℤ} {n n' : ℕ} {ι : Site n' → Site n} (hι : IsScaling k ι) (hι₀ : ι 0 = 0)
@@ -143,7 +144,7 @@ theorem isStencilOf_ofTorus {R : ℕ} {G : Fin 4 → (Fin 4 × (Fin 4 → ℤ) �
 undecimated: the case `k = 1`, `ι = id` of `isStencilOf_ofTorus`. -/
 theorem isStencilOf_one_ofTorus {R : ℕ} {G : Fin 4 → (Fin 4 × (Fin 4 → ℤ) → E) → W}
     (hG : ∀ μ, DependsOn (G μ) (offsetBox (Fin 4) R))
-    {Fs : (Fin 4 × Site (2 * R + 1) → E) → PiLp 2 (fun _ : Fin 4 × Site (2 * R + 1) ↦ W)}
+    {s' : ℕ} {Fs : (Fin 4 × Site (2 * R + 1) → E) → PiLp 2 (fun _ : Fin 4 × Site s' ↦ W)}
     (hFs : ∀ X μ, (Fs X).ofLp (μ, 0) =
       G μ fun b ↦ X (b.1, fun i ↦ (b.2 i : ZMod (2 * R + 1))))
     {n : ℕ} {F : (Fin 4 × Site n → E) → PiLp 2 (fun _ : Fin 4 × Site n ↦ W)}
