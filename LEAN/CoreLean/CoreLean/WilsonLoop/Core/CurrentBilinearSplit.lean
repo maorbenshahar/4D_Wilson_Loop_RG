@@ -95,7 +95,7 @@ theorem eventually_polarisation_eq_windowCurrentBilinear (hsimple : G.IsSimple) 
   let g := P.windowLevelCurrent n m j hj q
   have hg : ContDiffAt ℝ 2 g 0 :=
     ((C.orthogonalProjectionOnto.analyticAt _).comp (hJ n m j hj q)).contDiffAt
-  have hu : P.windowConfig n m q 0 = 1 := by simpa [windowConfig] using (hU n m).1
+  have hu : P.windowConfig n m q 0 = 1 := by simp [windowConfig]
   have hg0 : g 0 = 0 := by simp [g, windowLevelCurrent, hu]
   let H := fun O (p : P.WindowCurrentFields n m j hj q) ↦
     P.levelCurrentLogDet n m j hj (P.levelTranslationHom n m j) (planeWave q) O

@@ -125,7 +125,7 @@ theorem eventually_polarisation_levelCurrentLogDet_bondGradient [ConnectedSpace 
     (planeWave q) O U d
   let H := fun p : P.WindowCurrentFields n m j hj q ↦ F (P.windowConfig n m q p.1) p.2
   have hH : ContDiffAt ℝ 2 H 0 := (hF n m j hj q O hO).contDiffAt
-  have hU0 : P.windowConfig n m q 0 = 1 := by simpa [windowConfig] using (hU n m).1
+  have hU0 : P.windowConfig n m q 0 = 1 := by simp [windowConfig]
   have h0 (d : C) : fderiv ℝ H 0 (0, d) = 0 := by
     have he : (fun d ↦ H (0, d)) = F 1 := by funext d; simp only [H, hU0]
     have hd : DifferentiableAt ℝ H (0, 0) := hH.differentiableAt (by norm_num)
