@@ -533,9 +533,9 @@ structure DomainSeq.MinimiserHyp : Prop extends D.MinimiserUniquenessHyp hr W hG
   "`RM₁ ≥ 4L`"); a hypothesis of `lem:critical` and of `prop:constraint-chart`(iii). -/
   four_mul_L_le : 4 * S.L ≤ R * S.L ^ e
   /-- The collar: `W` contains every site within the `ℓ^∞`-distance `2 a₁ = 2L a₀` of `Ω₁`, the
-  hypothesis on `W` of `prop:constraint-chart`(v).  A support of `def:support` contains the sites
-  within `R₂ M₁ a₁` (`Support.mem_of_dinf_le_two_mul`). -/
-  mem_of_dinf_le_two_mul : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W
+  hypothesis on `W` of `prop:constraint-chart`(v).  A support of `def:support` with `R₂ M₁ ≥ 2`
+  has it (`Support.hasCollar`). -/
+  mem_of_dinf_le_two_mul : D.HasCollar W
   /-- `B₃ a^v_1 ≤ criticalMarginConst G L`, so that the critical fields of `𝔘_W(B₃ a^v_1)` form a
   closed set (`isClosed_regularCriticalFields`); for the condition `B₃ a^v_1 ≤ c_b` of
   `thm:minimiser`. -/

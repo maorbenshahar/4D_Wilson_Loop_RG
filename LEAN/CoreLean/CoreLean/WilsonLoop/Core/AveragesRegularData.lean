@@ -16,7 +16,7 @@ The datum which `def:regular-data` reads at a bond of a plaquette of the data of
 (`dataPlaqField_averages`).  One corner `q` of the plaquette lies in `Ω_j`, and the blocks `B^j` of
 its corners lie in the cells of `T^{(j)}` which touch the cell of `q`.  These cells lie in
 `Ω_{j-1}` by `eq:separation` (`DomainSeq.mem_Ω_of_touch`) and in `W` by the remark after
-`def:support` (`DomainSeq.mem_of_touch_of_mem_of_dinf_le`), so the plaquettes of `U` in them are at
+`def:support` (`DomainSeq.HasCollar.mem_of_touch`), so the plaquettes of `U` in them are at
 most `α (a₀/a_{j-1})² = L² α (a₀/a_j)²`, and `prop:regular-averages`(ii)
 (`plaqDev_fieldAverage_le_two_mul_of_cells`) gives the bound `2 L² α`.
 
@@ -26,7 +26,7 @@ most `α (a₀/a_{j-1})² = L² α (a₀/a_j)²`, and `prop:regular-averages`(ii
   the averages of a field `U` are `M^j(U)`.
 * `CoreLean.WilsonLoop.DomainSeq.exists_centre_eq_of_mem_plaqCornerSites`: a corner of a plaquette
   of `T^{(j)}`, read on the fine lattice, is the centre of a corner of the plaquette.
-* `CoreLean.WilsonLoop.DomainSeq.mem_of_touch_of_mem_of_dinf_le`: a set which contains the
+* `CoreLean.WilsonLoop.DomainSeq.HasCollar.mem_of_touch`: a set which contains the
   `2 a₁`-neighbourhood of `Ω₁` contains the cells of `T^{(i+1)}` which touch a cell of `Ω_{i+1}`.
 * `CoreLean.WilsonLoop.isRegularData_averages`: **`lem:two-minimisers`(i)**, for a field of the
   torus and one sequence of domains.
@@ -40,10 +40,9 @@ most `α (a₀/a_{j-1})² = L² α (a₀/a_j)²`, and `prop:regular-averages`(ii
   only through this bound, which gives the bound on `W ∩ Ω_j`; `isRegularData_averages` asks for
   the latter and involves one sequence.  The form of the Core is
   `isRegularData_averages_extend_of_mem_regularFields`.
-* **The set `W`.**  `isRegularData_averages` takes any set `W` which contains the fine sites within
-  the distance `2 a₁` of `Ω₁`, as `DomainSeq.containsLayerBlocks_of_mem_of_dinf_le` does; a support
-  of `def:support` with `R₂ M₁ ≥ 2` is one (`DomainSeq.Support.mem_of_dinf_le_two_mul`), and so is
-  the torus.
+* **The set `W`.**  `isRegularData_averages` takes any set `W` with the collar of the width `2 a₁`
+  about `Ω₁` (`DomainSeq.HasCollar`), as `DomainSeq.HasCollar.containsLayerBlocks` does; a support
+  of `def:support` with `R₂ M₁ ≥ 2` has it (`DomainSeq.Support.hasCollar`), and so has the torus.
 * The case of a torus sequence, where `Ω_j = 𝕋` and the constant is `2α`, is
   `CoreLean.WilsonLoop.DomainSeq.isRegularData_torus_ofLayer_fieldAverage`
   (`Core/TorusComparison.lean`).
@@ -55,7 +54,7 @@ most `α (a₀/a_{j-1})² = L² α (a₀/a_j)²`, and `prop:regular-averages`(ii
   shorter than the bridge.
 * **The place of the lemmas.**  `dataPlaqField_averages` belongs next to `dataPlaqField`
   (`Core/Variational.lean`), and `DomainSeq.exists_centre_eq_of_mem_plaqCornerSites` and
-  `DomainSeq.mem_of_touch_of_mem_of_dinf_le` next to `DomainSeq.plaqCornerSites` and
+  `DomainSeq.HasCollar.mem_of_touch` next to `DomainSeq.plaqCornerSites` and
   `DomainSeq.mem_Ω_of_touch` (`Core/MinimalSequence.lean`); they are here to spare the many
   dependents of those files a rebuild.
 
@@ -117,9 +116,9 @@ open Blocks in
 with `RM ≥ 2L`): if the cell of `T^{(i+1)}` of a fine site `x` touches a cell `q` whose centre lies
 in `Ω_{i+1}`, then `x ∈ W`.  For `i = 0` the site lies within `(L - 1)/2 + L ≤ 2L` of the centre of
 `q`, a site of `Ω₁`; for `i ≥ 1` it lies in `Ω_i ⊆ Ω₁` (`mem_Ω_of_touch`).  The companion of
-`bondCells_subset_of_mem_of_dinf_le` for the cells around a corner of a plaquette of the data. -/
-theorem mem_of_touch_of_mem_of_dinf_le (hRM : 2 * S.L ≤ R * S.L ^ e) {W : Finset (Site S.size)}
-    (hW : ∀ x y, y ∈ D.Ω 1 → dinf x y ≤ 2 * S.L → x ∈ W) {i : ℕ} (hi : i + 1 ≤ S.k)
+`HasCollar.bondCells_subset` for the cells around a corner of a plaquette of the data. -/
+theorem HasCollar.mem_of_touch {D : DomainSeq S e he R} {W : Finset (Site S.size)}
+    (hW : D.HasCollar W) (hRM : 2 * S.L ≤ R * S.L ^ e) {i : ℕ} (hi : i + 1 ≤ S.k)
     {q : Site (S.cellNum (i + 1))} (hq : (S.cells (i + 1) hi).centre q ∈ D.Ω (i + 1))
     {x : Site S.size} (hx : Cubes.Touch ((S.cells (i + 1) hi).cubeOf x) q) : x ∈ W := by
   rcases Nat.eq_zero_or_pos i with rfl | hi0
@@ -138,14 +137,14 @@ variable [NeZero N]
 
 /-- **The averages of a field with small plaquettes are regular data** (Core,
 `lem:two-minimisers`(i), for one sequence of domains; see the implementation notes): let `D` be a
-sequence of domains with `2L ≤ RM`, `W` a set which contains the fine sites within the distance
-`2 a₁` of `Ω₁` (a support of `def:support` with `R₂ M₁ ≥ 2`), and `U` a gauge field of the torus
+sequence of domains with `2L ≤ RM`, `W` a set with the collar of the width `2 a₁` about `Ω₁` (a
+support of `def:support` with `R₂ M₁ ≥ 2`), and `U` a gauge field of the torus
 with `|U(∂p) - 1| ≤ α (a₀/a_j)²` for the plaquettes `p` with corners in `W ∩ Ω_j`, for all `j ≤ k`,
 where `0 ≤ α` and `L² α ≤ c₂` (`regAvgSmallConst`).  Then the data `V_j = M^j(U)` of the averages
 of `U` are regular on `W` with the constant `2 L² α`. -/
 theorem isRegularData_averages (hr : G.IsLogRadius r) (D : DomainSeq S e he R)
     (hRM : 2 * S.L ≤ R * S.L ^ e) {W : Finset (Site S.size)}
-    (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W) {U : GField G S.size} {α : ℝ}
+    (hW : D.HasCollar W) {U : GField G S.size} {α : ℝ}
     (hα : 0 ≤ α) (hc : (S.L : ℝ) ^ 2 * α ≤ regAvgSmallConst G r S.L)
     (hU : ∀ j ≤ S.k, ∀ x ν ρ, plaqCorners x ν ρ ⊆ W ∩ D.Ω j →
       (plaqDev U (x, ν, ρ) : ℝ) ≤ α * (S.spacing 0 / S.spacing j) ^ 2) :
@@ -177,7 +176,7 @@ theorem isRegularData_averages (hr : G.IsLogRadius r) (D : DomainSeq S e he R)
         DomainSeq.touch_of_mem_plaqCornerSites hlt.ne hx hz⟩
     have hXW : X ⊆ W ∩ D.Ω i := fun x hx ↦ by
       rw [hX, mem_filter] at hx
-      exact mem_inter.2 ⟨D.mem_of_touch_of_mem_of_dinf_le hRM hW hj hzΩ hx.2,
+      exact mem_inter.2 ⟨hW.mem_of_touch hRM hj hzΩ hx.2,
         D.mem_Ω_of_touch hRM hj hzΩ hx.2⟩
     refine plaqDev_fieldAverage_le_two_mul_of_cells S hr hj hXU le_rfl (by positivity) hc
       (fun x ν' ρ hx ↦ ?_) _ hpX
@@ -195,7 +194,7 @@ contains the fine sites within the distance `2 a₁` of `Ω'₁`; let `D` be a s
 theorem isRegularData_averages_extend_of_mem_regularFields (hr : G.IsLogRadius r)
     {e' : ℕ} {he' : e' ≤ S.mT} {R' : ℕ} (D' : DomainSeq S e' he' R')
     (hRM : 2 * S.L ≤ R' * S.L ^ e') {W' : Finset (Site S.size)}
-    (hW' : ∀ x y, y ∈ D'.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W') (D : DomainSeq S e he R)
+    (hW' : D'.HasCollar W') (D : DomainSeq S e he R)
     (hΩ : ∀ j, D'.Ω j ⊆ D.Ω j) {W : Finset (Site S.size)} (hWW' : W' ⊆ W) (hG : G.LieInput)
     {α : ℝ} (hα : 0 ≤ α) (hc : (S.L : ℝ) ^ 2 * α ≤ regAvgSmallConst G r S.L)
     {U : SupportField G W} (hU : U ∈ regularFields D W hG α) (B : GField G S.size) :

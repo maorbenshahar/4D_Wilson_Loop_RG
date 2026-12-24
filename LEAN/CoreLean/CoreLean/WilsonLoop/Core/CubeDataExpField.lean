@@ -63,7 +63,7 @@ theorem Data.EqOnLayers.axialMinimiser_eq (h : V.EqOnLayers D W V')
     (hG : G.LieInput) (𝔱 : TransportRule G S) (a₀v a₁v : ℝ) :
     axialMinimiser hr D W hG 𝔱 a₀v a₁v V = axialMinimiser hr D W hG 𝔱 a₀v a₁v V' :=
   h.axialMinimiser_eq_of_containsLayerBlocks (h.isRegularData_iff hRM hW)
-    (D.containsLayerBlocks_of_mem_of_dinf_le hRM hW)
+    (DomainSeq.HasCollar.containsLayerBlocks (D := D) hW hRM)
     fun x hx ↦ hW x x hx (by rw [Blocks.dinf_self]; exact Nat.zero_le _)
 
 end Data

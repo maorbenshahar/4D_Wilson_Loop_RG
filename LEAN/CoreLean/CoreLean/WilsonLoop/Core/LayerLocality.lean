@@ -25,7 +25,7 @@ not matter.
 ## Main statements
 
 * `CoreLean.WilsonLoop.DomainSeq.containsPlaquetteBlocks_of_isUnion`,
-  `CoreLean.WilsonLoop.DomainSeq.containsPlaquetteBlocks_of_mem_of_dinf_le`: a union of cells of
+  `CoreLean.WilsonLoop.DomainSeq.HasCollar.containsPlaquetteBlocks`: a union of cells of
   `T^{(n)}` with `Ω_{n+1} = ∅` does, and so does a set which contains the neighbourhood of `Ω₁` of
   the width `2 a₁`.
 * `CoreLean.WilsonLoop.Data.EqOnLayers.eqOnBondsIn_dataPlaqField_of_containsPlaquetteBlocks`: data
@@ -94,12 +94,12 @@ theorem containsPlaquetteBlocks_of_isUnion {n : ℕ} (hn : n ≤ S.k) (hW : (S.c
 
 /-- **A set which contains the `2 a₁`-neighbourhood of `Ω₁` contains the blocks of the data
 plaquettes** (Core, the remark after `def:support`), for a sequence with `2L ≤ RM`
-(`DomainSeq.mem_of_touch_of_mem_of_dinf_le`). -/
-theorem containsPlaquetteBlocks_of_mem_of_dinf_le (hRM : 2 * S.L ≤ R * S.L ^ e)
-    (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W) : D.ContainsPlaquetteBlocks W :=
+(`DomainSeq.HasCollar.mem_of_touch`). -/
+theorem HasCollar.containsPlaquetteBlocks (hW : D.HasCollar W) (hRM : 2 * S.L ≤ R * S.L ^ e) :
+    D.ContainsPlaquetteBlocks W :=
   fun _ hi _ _ hq ht₁ ht₂ _ _ _ hx ↦ (Scales.mem_bondCells.1 hx).elim
-    (fun hx' ↦ D.mem_of_touch_of_mem_of_dinf_le hRM hW hi hq (hx' ▸ ht₁))
-    fun hx' ↦ D.mem_of_touch_of_mem_of_dinf_le hRM hW hi hq (hx' ▸ ht₂)
+    (fun hx' ↦ hW.mem_of_touch hRM hi hq (hx' ▸ ht₁))
+    fun hx' ↦ hW.mem_of_touch hRM hi hq (hx' ▸ ht₂)
 
 end DomainSeq
 

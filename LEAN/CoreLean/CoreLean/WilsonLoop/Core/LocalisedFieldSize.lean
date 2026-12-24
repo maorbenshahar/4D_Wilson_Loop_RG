@@ -161,7 +161,7 @@ is at most `51 e^{4δ} C (β₁ + e^{-δd/2} β₂)`, for every gauge field `V'`
 the bonds of `Y`. -/
 theorem comparisonFieldSize_le (h : IsComparisonMove hr hG D Y V a₀ δ C C' B H hH w)
     (hRM : 3 * S.L ≤ R * S.L ^ e) (hδ : 0 < δ) (hC : 0 ≤ C)
-    (hY : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ Y)
+    (hY : D.HasCollar Y)
     (hV : ∀ b ∈ bondsIn Y, V b.1 b.2 = V' b.1 b.2) {x : Site S.size} {β₁ d β₂ : ℝ}
     (hβ₁ : 0 ≤ β₁) (hβ₂ : 0 ≤ β₂)
     (hx : D.RowSplitLE B β₁ d β₂ (SmallFieldBlocks.bc D.toDomSeq x)) :
@@ -211,7 +211,7 @@ with `d'(y, S) ≥ d` (`DomainSeq.RowDistGE`, `S` the bonds on which `B` does no
 `‖B‖_∞ ≤ β`. -/
 theorem comparisonFieldSize_le_of_rowDistGE (h : IsComparisonMove hr hG D Y V a₀ δ C C' B H hH w)
     (hRM : 3 * S.L ≤ R * S.L ^ e) (hδ : 0 < δ) (hC : 0 ≤ C)
-    (hY : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ Y)
+    (hY : D.HasCollar Y)
     (hV : ∀ b ∈ bondsIn Y, V b.1 b.2 = V' b.1 b.2) {x : Site S.size} {d β : ℝ}
     (hx : D.RowDistGE B d (SmallFieldBlocks.bc D.toDomSeq x))
     (hβ : ∀ j b, ‖LieSpace.val (B j b)‖ ≤ β) :
@@ -231,7 +231,7 @@ set `S` of the bonds with an end within the distance `c` of the complement of `Y
 for every gauge field `V'` which agrees with `V` on the bonds of `Y`. -/
 theorem localisedFieldSize_le (h : IsComparisonMove hr hG D Y V a₀ δ C C' B H hH w)
     (hRM : 3 * S.L ≤ R * S.L ^ e) (hδ : 0 < δ) (hC : 0 ≤ C)
-    (hY : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ Y)
+    (hY : D.HasCollar Y)
     (hV : ∀ b ∈ bondsIn Y, V b.1 b.2 = V' b.1 b.2) {β : ℝ}
     (hβ : ∀ j b, ‖LieSpace.val (B j b)‖ ≤ β) {c n : ℕ}
     (hB : ∀ j (hj : j ≤ S.k), ∀ b ∈ D.layerBonds j hj, B j b ≠ 0 → b ∈ D.collarBonds Y c j hj)

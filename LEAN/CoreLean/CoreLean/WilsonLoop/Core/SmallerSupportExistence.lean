@@ -249,16 +249,16 @@ theorem isComparisonSetting [NeZero R] (hK : K.IsMinimalOrbit hr hG)
       (axialMinimiser hr D W.sites hG 𝔱 K.a₀v K.a₁v V) Q (2 * ((S.L : ℝ) ^ 2 * (K.B₃ * ε))) where
   two_mul_L_le := hX.fits.two_mul_L_le
   Ω_subset := hX.Ω_subset
-  mem_of_dinf_le _ _ hy hxy := W.mem_of_dinf_le_two_mul hX.fits.two_le_R₂_mul hy hxy
-  subset := hX.Y_subset.trans inter_subset_left
+  hasCollar := W.hasCollar hX.fits.two_le_R₂_mul
+  W_subset := hX.Y_subset.trans inter_subset_left
   isCritical := (hK.minimiserHyp hX.fits W).isCritical_axialMinimiser_of_le 𝔱 hX.ε_nonneg
     hX.ε_le_a₁v hX.isRegularData h₁
-  nonneg := by
+  ε_nonneg := by
     have := mul_nonneg K.B₃_nonneg hX.ε_nonneg
     positivity
-  le_εMax := h₃
+  ε_le_εMax := h₃
   isRegularData := isRegularData_averages_extend_of_mem_regularFields hr D' hX.fits'.two_mul_L_le
-    (fun _ _ hy hxy ↦ Y.mem_of_dinf_le_two_mul hX.fits'.two_le_R₂_mul hy hxy) D hX.Ω_subset
+    (Y.hasCollar hX.fits'.two_le_R₂_mul) D hX.Ω_subset
     (hX.Y_subset.trans inter_subset_left) hG (mul_nonneg K.B₃_nonneg hX.ε_nonneg) h₂
     ((hK.minimiserHyp hX.fits W).axialMinimiser_mem_regularFields 𝔱 hX.ε_nonneg hX.ε_le_a₁v
       hX.isRegularData) 1
@@ -286,8 +286,7 @@ theorem axialMinimiser_mixedData_eq [NeZero R] (hK : K.IsMinimalOrbit hr hG)
         (TransportRule.mean S hr hG) K.a₀v K.a₁v V).spacingMove hH w) := by
   have hMW := hK.minimiserHyp hX.fits W
   have hMY := hK.minimiserHyp hX.fits' Y
-  have hYc : ∀ x y, y ∈ D'.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ Y.sites :=
-    fun _ _ hy hxy ↦ Y.mem_of_dinf_le_two_mul hX.fits'.two_le_R₂_mul hy hxy
+  have hYc : D'.HasCollar Y.sites := Y.hasCollar hX.fits'.two_le_R₂_mul
   -- `U_{n+1}` is in the axial gauge of `{Ω'_i}`
   have hext : ∀ b ∈ bondsIn W.sites, (axialMinimiser hr D W.sites hG (TransportRule.mean S hr hG)
       K.a₀v K.a₁v V).extend 1 b.1 b.2 = stepBackgroundField hr D W.sites hG
@@ -467,7 +466,7 @@ theorem IsMinimalOrbit.exists_isRegularData_mixedData [ConnectedSpace G.carrier]
   have hV₀ : IsRegularData hr D' Y.sites (Data.averages hr (stepBackgroundField hr D W.sites hG
       (TransportRule.mean S hr hG) K.a₀v K.a₁v V)) (2 * ((S.L : ℝ) ^ 2 * (K.B₃ * ε))) :=
     isRegularData_averages_extend_of_mem_regularFields hr D' hX.fits'.two_mul_L_le
-      (fun _ _ hy hxy ↦ Y.mem_of_dinf_le_two_mul hX.fits'.two_le_R₂_mul hy hxy) D hX.Ω_subset
+      (Y.hasCollar hX.fits'.two_le_R₂_mul) D hX.Ω_subset
       (hX.Y_subset.trans inter_subset_left) hG hBε h₁ hreg V.background
   have hR₂ : 5 < K.R₂ := by
     have := K.twentyOne_mul_le_R₂
@@ -572,8 +571,7 @@ theorem IsMinimalOrbit.exists_localisedComparison_of_hasRestrictionComparison
   obtain ⟨H, hH, w, hmove⟩ := hcomp D' hX.fits' heM₁ Y hϱ
     (hX.isComparisonSetting hK (TransportRule.mean S hr hG) h₂ (by linarith) (by linarith))
     fun j b ↦ (hBn j b).trans (by linarith)
-  have hYc : ∀ x y, y ∈ D'.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ Y.sites :=
-    fun _ _ hy hxy ↦ Y.mem_of_dinf_le_two_mul hX.fits'.two_le_R₂_mul hy hxy
+  have hYc : D'.HasCollar Y.sites := Y.hasCollar hX.fits'.two_le_R₂_mul
   have hRM : 3 * S.L ≤ 27 * S.L ^ eMc := le_trans (by omega) hX.fits'.four_mul_L_le
   have hext : ∀ b ∈ bondsIn Y.sites, (axialMinimiser hr D W.sites hG (TransportRule.mean S hr hG)
       K.a₀v K.a₁v V).extend 1 b.1 b.2 = stepBackgroundField hr D W.sites hG

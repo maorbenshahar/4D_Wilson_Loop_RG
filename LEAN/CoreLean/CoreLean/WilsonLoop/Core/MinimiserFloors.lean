@@ -62,12 +62,14 @@ open scoped Classical in
 /-- **The floors of `prop:comparison`** for `G`, `r_G`, `L`: numbers `m₁`, `R₂` at which the
 proposition holds (`HasRestrictionComparison`), if there are any, and `0` otherwise.  A choice, used
 through `hasRestrictionComparison_of_minimiserFloors_le` only. -/
+@[irreducible]
 def comparisonFloors : ℕ × ℕ :=
   if h : ∃ p : ℕ × ℕ, ∀ (hG : G.LieInput) (hr : G.IsLogRadius r),
     HasRestrictionComparison hG hr L p.1 p.2 then h.choose else 0
 
 /-- **The lower bounds of the exponent `eM₁` of `M₁ = L^{eM₁}` and of `R₂`** in `thm:minimiser`: the
 maximum of the floors of the results which use the theorem, at present `comparisonFloors`. -/
+@[irreducible]
 def minimiserFloors : ℕ × ℕ :=
   comparisonFloors G r L
 

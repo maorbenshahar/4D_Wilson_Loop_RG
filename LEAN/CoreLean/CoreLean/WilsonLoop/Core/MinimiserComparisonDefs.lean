@@ -42,11 +42,15 @@ proof.
   proposition on the two sequences, their supports, the critical field and its averages.
 * `CoreLean.WilsonLoop.IsRestrictionComparison hG hr D W V Q ε`: the conclusions of the proposition
   for the restriction to `W` of the field `V`.
+* `CoreLean.WilsonLoop.ComparisonConstants.Compares` (`Q.Compares hG hr D' W`): the conclusions
+  in every setting of the proposition with the second sequence `D'` and the set `W`.
 * `CoreLean.WilsonLoop.HasRestrictionComparison hG hr L m₁ R₂`: the proposition holds at the block
   size `M₁ = L^{m₁}` and the width `R₂`.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.IsComparisonSetting.of_constants`, `….reblock`: the setting at other
+  numbers with the same `a₀` and a larger `ε_max`, and for the reblocked second sequence.
 * `CoreLean.WilsonLoop.HasRestrictionComparison.mono`: the proposition at larger numbers.
 * `CoreLean.WilsonLoop.HasRestrictionComparison.of_not_odd`: the proposition for an even `L`, for
   which there are no sequences.
@@ -300,17 +304,54 @@ structure IsComparisonSetting (hr : G.IsLogRadius r) [NeZero R] (D : DomainSeq S
   /-- `Ω'_j ⊆ Ω_j` for all `j`. -/
   Ω_subset : ∀ j, D'.Ω j ⊆ D.Ω j
   /-- The set `W₁` contains the sites within the distance `2 a₁` of `Ω₁`. -/
-  mem_of_dinf_le : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W₁
+  hasCollar : D.HasCollar W₁
   /-- `W ⊆ W₁`. -/
-  subset : W ⊆ W₁
+  W_subset : W ⊆ W₁
   /-- The field is critical for the first sequence, in the class `𝔘_{W₁}(a₀)`. -/
   isCritical : IsCritical hr D W₁ hG Q.a₀ V₁ U
   /-- The constant of the regularity is nonnegative. -/
-  nonneg : 0 ≤ ε
+  ε_nonneg : 0 ≤ ε
   /-- The constant of the regularity is at most `ε_max`. -/
-  le_εMax : ε ≤ Q.εMax
+  ε_le_εMax : ε ≤ Q.εMax
   /-- The averages of the field are regular data on `W` for the second sequence. -/
   isRegularData : IsRegularData hr D' W (Data.averages hr (U.extend 1)) ε
+
+namespace IsComparisonSetting
+
+variable {hG} {hr : G.IsLogRadius r} [NeZero R] {W₁ : Finset (Site S.size)} {e' : ℕ}
+  {he' : e' ≤ S.mT} {R' : ℕ} {D' : DomainSeq S e' he' R'} {W : Finset (Site S.size)}
+  {V₁ : Data G S} {U : SupportField G W₁} {Q Q' : ComparisonConstants} {ε : ℝ}
+
+omit [NeZero N] in
+/-- **The setting reads the numbers `a₀` and `ε_max` only**: it holds at the numbers `Q'` with the
+same cutoff `a₀` and a larger threshold `ε_max`. -/
+theorem of_constants (h : IsComparisonSetting hG hr D W₁ D' W V₁ U Q ε) (ha₀ : Q'.a₀ = Q.a₀)
+    (hε : Q.εMax ≤ Q'.εMax) : IsComparisonSetting hG hr D W₁ D' W V₁ U Q' ε where
+  two_mul_L_le := h.two_mul_L_le
+  Ω_subset := h.Ω_subset
+  hasCollar := h.hasCollar
+  W_subset := h.W_subset
+  isCritical := ha₀ ▸ h.isCritical
+  ε_nonneg := h.ε_nonneg
+  ε_le_εMax := h.ε_le_εMax.trans hε
+  isRegularData := h.isRegularData
+
+omit [NeZero N] in
+/-- **The setting does not read the block size of the second sequence** (the first remark after
+`thm:minimiser`): it holds for the reblocked sequence (`DomainSeq.reblock`), which has the same
+domains. -/
+theorem reblock (h : IsComparisonSetting hG hr D W₁ D' W V₁ U Q ε) {m : ℕ} (hm : m ≤ e') :
+    IsComparisonSetting hG hr D W₁ (D'.reblock m hm) W V₁ U Q ε where
+  two_mul_L_le := h.two_mul_L_le
+  Ω_subset := h.Ω_subset
+  hasCollar := h.hasCollar
+  W_subset := h.W_subset
+  isCritical := h.isCritical
+  ε_nonneg := h.ε_nonneg
+  ε_le_εMax := h.ε_le_εMax
+  isRegularData := h.isRegularData
+
+end IsComparisonSetting
 
 /-- **The conclusions of the comparison of two minimisers** (Core, `prop:comparison`(i)–(iii),
 `lem:two-moves-comparison`), at the numbers `Q`, for a sequence `D` with the support `W` and the
@@ -346,6 +387,19 @@ theorem IsRestrictionComparison.of_reblock {hr : G.IsLogRadius r} [NeZero R] {m 
     IsSupportedComparisonOn.of_retainedBaseReblock (S := D.toSeqDom) (hm := hm)
       (hC := WalkLocal.retained_base_cells hm) h⟩
 
+/-- **The conclusions of `prop:comparison` in all its settings** (Core, `prop:comparison`), at the
+numbers `Q`, for a sequence `D'` and a set `W`: for every sequence `D`, set `W₁`, data `V₁`, field
+`U` on `W₁` and constant `ε` in the setting of the proposition (`IsComparisonSetting`), the field
+`U`, continued by `1` off `W₁`, has the conclusions of the proposition on `W`
+(`IsRestrictionComparison`). -/
+def ComparisonConstants.Compares (Q : ComparisonConstants) (hr : G.IsLogRadius r) {e' : ℕ}
+    {he' : e' ≤ S.mT} {R' : ℕ} [NeZero R'] (D' : DomainSeq S e' he' R')
+    (W : Finset (Site S.size)) : Prop :=
+  ∀ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R] ⦃D : DomainSeq S e he R⦄
+    ⦃W₁ : Finset (Site S.size)⦄ ⦃V₁ : Data G S⦄ ⦃U : SupportField G W₁⦄ ⦃ε : ℝ⦄,
+    IsComparisonSetting hG hr D W₁ D' W V₁ U Q ε →
+    IsRestrictionComparison hG hr D' W (U.extend 1) Q ε
+
 /-- **`prop:comparison` holds at the block size `M₁ = L^{m₁}` and the width `R₂`** (Core,
 `prop:comparison`, with `lem:two-moves-comparison`): there are numbers `Q` such that on every
 support `W` for `M₁` and `R₂` of every sequence `D'` which fits them (`HoldsOnSupportsAt`), with
@@ -362,10 +416,7 @@ lie in `W`, except those of the bonds of the order `0`.  The property is inherit
 def HasRestrictionComparison (hr : G.IsLogRadius r) (L m₁ R₂ : ℕ) : Prop :=
   ∃ Q : ComparisonConstants, Q.a₀ ≤ regAvgSmallConst G r L ∧ Q.εMax ≤ avgDomainConst N r L ∧
     HoldsOnSupportsAt L m₁ R₂ fun {S e' _ R' _} D' W ↦ Q.ϱ ≤ ((R' * S.L ^ e' : ℕ) : ℝ) →
-      ∀ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R] ⦃D : DomainSeq S e he R⦄
-        ⦃W₁ : Finset (Site S.size)⦄ ⦃V₁ : Data G S⦄ ⦃U : SupportField G W₁⦄ ⦃ε : ℝ⦄,
-        IsComparisonSetting hG hr D W₁ D' W V₁ U Q ε →
-        IsRestrictionComparison hG hr D' W (U.extend 1) Q ε
+      Q.Compares hG hr D' W
 
 variable {hG} in
 /-- **`prop:comparison` for larger numbers** (the first remark after `thm:minimiser`;

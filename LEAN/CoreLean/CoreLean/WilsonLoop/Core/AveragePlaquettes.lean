@@ -643,19 +643,19 @@ theorem DomainSeq.mem_layerAvgDomain_of_plaqDev_le {S : Scales} {e : ℕ} {he : 
 
 /-- **A field with small plaquettes on a support lies in the domain of the averages of all the
 layers** (Core, the remark after `def:support`): `DomainSeq.mem_layerAvgDomain_of_plaqDev_le` for a
-set `W` which contains the sites within the distance `2 a₁` of `Ω₁`.  The averages at all bonds of
-the layers take the first branch, also at those which are not in `W`: the blocks of a bond of a
-layer of an order `≥ 1` lie in `W` (`DomainSeq.bondCells_subset_of_mem_of_dinf_le`). -/
+set `W` with the collar of the width `2 a₁` about `Ω₁` (`DomainSeq.HasCollar`).  The averages at
+all bonds of the layers take the first branch, also at those which are not in `W`: the blocks of a
+bond of a layer of an order `≥ 1` lie in `W` (`DomainSeq.HasCollar.bondCells_subset`). -/
 theorem DomainSeq.mem_layerAvgDomain_univ_of_plaqDev_le {S : Scales} {e : ℕ} {he : e ≤ S.mT}
     {R : ℕ} (D : DomainSeq S e he R) (hr : G.IsLogRadius r) (hRM : 2 * S.L ≤ R * S.L ^ e)
     {W : Finset (Site S.size)}
-    (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W) {V : GField G S.size} {a : ℝ}
+    (hW : D.HasCollar W) {V : GField G S.size} {a : ℝ}
     (ha : 0 ≤ a) (hc : a ≤ regAvgSmallConst G r S.L)
     (hV : ∀ j ≤ S.k, ∀ x ν ρ, plaqCorners x ν ρ ⊆ W ∩ D.Ω j →
       (plaqDev V (x, ν, ρ) : ℝ) ≤ a * (S.spacing 0 / S.spacing j) ^ 2) :
     V ∈ layerAvgDomain hr D Finset.univ :=
   D.mem_layerAvgDomain_of_plaqDev_le hr hRM (fun _ hi hi₁ _ hb _ _ ↦
-    D.bondCells_subset_of_mem_of_dinf_le hRM hW hi hi₁ le_rfl
+    hW.bondCells_subset hRM hi hi₁ le_rfl
       (Scales.mem_bondsMeeting.2 (D.mem_layerBonds.1 hb).1)) ha hc hV
 
 /-- **The regular fields lie in the domain of the averages read by the constraints** (Core, the

@@ -260,6 +260,7 @@ section RowDistGE
 
 variable {X : Type*} [Zero X] {B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → X}
 
+/-- `d'(y, S) ≥ d` gives `d'(y, S) ≥ d'` for `d' ≤ d`. -/
 theorem RowDistGE.mono {d d' : ℝ} {y : Site S.size} (h : D.RowDistGE B d y) (hd : d' ≤ d) :
     D.RowDistGE B d' y :=
   fun j hj b hb hB ↦ hd.trans (h j hj b hb hB)
@@ -283,6 +284,7 @@ theorem CollarDistGE.rowDistGE {d : ℝ} {y : Site S.size} (h : D.CollarDistGE Y
 
 end RowDistGE
 
+/-- `d'(y, S) ≥ d` gives `d'(y, S) ≥ d'` for `d' ≤ d`. -/
 theorem CollarDistGE.mono {d d' : ℝ} {y : Site S.size} (h : D.CollarDistGE Y r d y)
     (hd : d' ≤ d) : D.CollarDistGE Y r d' y :=
   fun j hj b hb z hz ↦ hd.trans (h j hj b hb z hz)
@@ -487,6 +489,7 @@ section ComparisonFieldSize
 
 variable {G : GaugeGroup N} {S : Scales} (U : GField G S.size) (H : Form1 N S.size)
 
+/-- The left side of `eq:comparison` is nonnegative for `a ≥ 0`. -/
 theorem comparisonFieldSize_nonneg {a : ℝ} (ha : 0 ≤ a) (x : Site S.size) :
     0 ≤ comparisonFieldSize U H a x := by
   rw [comparisonFieldSize]

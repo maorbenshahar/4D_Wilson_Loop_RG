@@ -165,8 +165,8 @@ theorem exists_isRegularData_expMul (hr : G.IsLogRadius r) (hG : G.LieInput) (L 
       exact hB j hj b hb h₁ h₂
     · simp only [B', hcond, ↓reduceIte, map_zero, norm_zero]
       exact hε
-  rw [heq.isRegularData_iff hRM fun x y hy hxy ↦ W.mem_of_dinf_le_two_mul
-    (le_trans (by omega) (Nat.le_mul_of_pos_right R₂ (pow_pos S.L_pos eM₁))) hy hxy]
+  rw [heq.isRegularData_iff hRM
+    (W.hasCollar (le_trans (by omega) (Nat.le_mul_of_pos_right R₂ (pow_pos S.L_pos eM₁))))]
   rw [W.isRegularData_iff hr heM₁1 hRM hε₂, ← D.ef_preimage_toTorus]
   rw [W.isRegularData_iff hr heM₁1 hRM hε₁, ← D.ef_preimage_toTorus] at hV₀
   have hBn : ‖D.lieRows hG B'‖ ≤ ε₁ := (pi_norm_le_iff_of_nonneg hε).2 fun c ↦ by
@@ -340,8 +340,9 @@ theorem exists_isRegularData_of_deviationOnLayersLe (hr : G.IsLogRadius r) (hG :
   intro S hS e he R _ D hRM eM₁ heM₁ R₂ W heM₁1 hR₂ V₀ V ε₁ hε hεc hV₀ hV
   -- the exponent `B = (1/i) log(V V₀⁻¹)`
   obtain ⟨B, heq, hB⟩ := hV.exists_eqOnLayers_expMul hr hG hε (hεc.trans (min_le_right _ _))
-  rw [heq.isRegularData_iff hRM fun x y hy hxy ↦ W.mem_of_dinf_le_two_mul
-    (le_trans (by omega) (Nat.le_mul_of_pos_right R₂ (pow_pos S.L_pos eM₁))) hy hxy, mul_assoc]
+  rw [heq.isRegularData_iff hRM
+    (W.hasCollar (le_trans (by omega) (Nat.le_mul_of_pos_right R₂ (pow_pos S.L_pos eM₁)))),
+    mul_assoc]
   refine h hS D hRM W heM₁1 hR₂ (by positivity) ?_ (hV₀.mono (by linarith)) B
     fun j _ b _ _ _ ↦ (hB j b).trans (by nlinarith [Real.pi_le_four])
   have := hεc.trans (min_le_left _ _)

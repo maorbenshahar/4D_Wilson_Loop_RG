@@ -60,7 +60,7 @@ torus).  If two data agree at the bonds of the layers with both ends in `W` (`Da
 their data on the plaquettes of the layers with the corners in `W` agree.
 
 It is `eqOnBondsIn_dataPlaqField_of_containsPlaquetteBlocks` (`Core/LayerLocality.lean`) for such a
-set (`DomainSeq.containsPlaquetteBlocks_of_mem_of_dinf_le`). -/
+set (`DomainSeq.HasCollar.containsPlaquetteBlocks`). -/
 theorem eqOnBondsIn_dataPlaqField (h : V.EqOnLayers D W V') (hRM : 2 * S.L ≤ R * S.L ^ e)
     (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W) {j : ℕ} (hj : j ≤ S.k)
     {p : Site (S.cellNum j) × Fin 4 × Fin 4} (hp : p ∈ D.layerPlaquettes j hj)
@@ -68,7 +68,7 @@ theorem eqOnBondsIn_dataPlaqField (h : V.EqOnLayers D W V') (hRM : 2 * S.L ≤ R
     EqOnBondsIn (plaqCorners p.1 p.2.1 p.2.2) (dataPlaqField hr D V j hj)
       (dataPlaqField hr D V' j hj) :=
   h.eqOnBondsIn_dataPlaqField_of_containsPlaquetteBlocks hRM
-    (DomainSeq.containsPlaquetteBlocks_of_mem_of_dinf_le hRM hW) hj hp hpW
+    (DomainSeq.HasCollar.containsPlaquetteBlocks (D := D) hW hRM) hj hp hpW
 
 /-- **The regularity on a support reads the data on the bonds of the layers with both ends in it
 only** (Core, `def:regular-data`, `def:support`(ii), the remark after `def:support`), for a set `W`

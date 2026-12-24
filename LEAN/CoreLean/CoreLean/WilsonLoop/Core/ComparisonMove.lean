@@ -95,6 +95,9 @@ def DomainSeq.RowSplitLE {hG : G.LieInput} (D : DomainSeq S e he R)
 
 omit [NeZero N] in
 variable {D} in
+/-- **`d'(y, S) ≥ d` splits the bonds** (`DomainSeq.RowSplitLE` with `β₁ = 0`): a bond of the
+layers has `B(c') = 0`, or lies at the weighted distance `d(y, c'_-) ≥ d`, and `‖B(c')‖ ≤ β`
+there. -/
 theorem DomainSeq.RowDistGE.rowSplitLE {hG : G.LieInput}
     {B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG} {d β : ℝ} {y : Site S.size}
     (h : D.RowDistGE B d y) (hβ : ∀ j b, ‖LieSpace.val (B j b)‖ ≤ β) :
@@ -266,7 +269,7 @@ theorem IsRestrictionComparison.exists_isComparisonMove {hG : G.LieInput}
     {W : Finset (Site S.size)} {V : GField G S.size} {Q : ComparisonConstants} {ε : ℝ}
     (h : IsRestrictionComparison hG hr D W V Q ε)
     (hRM : 2 * S.L ≤ R * S.L ^ e)
-    (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W)
+    (hW : D.HasCollar W)
     (hc : Q.a₀ ≤ regAvgSmallConst G r S.L)
     (hr1 : D.toSeqDom.toContSeq.r1 (1 / 2) Q.δ₂ ≤ ((R * S.L ^ e : ℕ) : ℝ))
     {B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG}
@@ -278,7 +281,7 @@ theorem IsRestrictionComparison.exists_isComparisonMove {hG : G.LieInput}
   have hB₆ := Q.B₆_nonneg
   have hcoll : SupportCollar D.toSeqDom (Site.cast D.size_eq_N0 '' (W : Set (Site S.size))) :=
     DomainSeq.supportCollar_iff.2 hW
-  have hΩW : D.Ω 1 ⊆ W := fun y hy ↦ hW y y hy (by simp)
+  have hΩW : D.Ω 1 ⊆ W := hW.Ω_one_subset
   have hBt : D.lieRows hG B ∈ rowPolydisc G _ Q.ρ := mem_rowPolydisc.2
     ⟨DomainSeq.lieRows_mem_lie B, D.norm_lieRows_le Q.ρ_pos.le hB⟩
   have hBC := rowPolydisc_subset_rowPolydiscC hBt
@@ -385,8 +388,7 @@ theorem HasRestrictionComparison.exists_isComparisonMove {hG : G.LieInput} {L m�
   by_cases hL : Odd L ∧ 3 ≤ L
   swap
   · -- there are no sequences of such a scale factor
-    exact ⟨Q, 0, le_rfl, fun S _ _ _ _ _ hD' ↦
-      absurd ⟨hD'.odd_L, hD'.L_eq ▸ S.three_le_L⟩ hL⟩
+    exact ⟨Q, 0, le_rfl, .of_not_odd_and_three_le hL⟩
   set T := SeqDom.torus L hL.1 hL.2 with hT
   have hc1 : 0 ≤ T.toContSeq.c1 (1 / 2) Q.δ₂ := c1_nonneg _ _
   have hB₆ := Q.B₆_nonneg
@@ -400,8 +402,8 @@ theorem HasRestrictionComparison.exists_isComparisonMove {hG : G.LieInput} {L m�
   have hRM' : 2 * S.L ≤ R' * S.L ^ e' :=
     (hR₂.trans (Nat.le_mul_of_pos_right _ hpow)).trans hD'.R₂_mul_pow_le
   exact (h D' hD' heM₁ W ((le_max_left _ _).trans hϱ)
-    ⟨hX.1, hX.2, hX.3, hX.4, hX.5, hX.6, hX.7, hX.8⟩).exists_isComparisonMove hRM'
-    (fun x y hy hxy ↦ W.mem_of_dinf_le_two_mul hM hy hxy) hac ((le_max_right _ _).trans hϱ) hB
+    (hX.of_constants rfl le_rfl)).exists_isComparisonMove hRM'
+    (W.hasCollar hM) hac ((le_max_right _ _).trans hϱ) hB
 
 end WilsonLoop
 

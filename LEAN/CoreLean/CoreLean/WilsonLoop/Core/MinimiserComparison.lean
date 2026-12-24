@@ -83,26 +83,28 @@ theorem isSupportedComparisonOn_retainedSupportMovedForm {S : SeqDom} {hG : G.Li
     fun hB ↦ hB.2.trans_lt hr
   have hR : ∀ {B : LBond S → Mat}, B ∈ rowPolydisc G (LBond S) Q.ρ →
       B ∈ rowPolydiscC G (LBond S) Q.ρ := fun hB ↦ rowPolydisc_subset_rowPolydiscC hB
+  choose hA hlieC hu _ hLandau _ hAxial hdata hreal _ using
+    fun B (hB : B ∈ rowPolydiscC G (LBond S) Q.ρ) ↦ hmove B (hlt hB) hB.1
+  choose hlie hcarrier hadm hmin using
+    fun B (hB : B ∈ rowPolydisc G (LBond S) Q.ρ) ↦ hreal B (hR hB) hB.1
   refine
     { map_zero := h0
       gauge_zero := hw0
-      analyticOnNhd := fun B hB ↦ (hmove B (hlt hB) hB.1).1
-      analyticOnNhd_gauge := fun x B hB ↦ ((hmove B (hlt hB) hB.1).2.2.1 x).1
-      inLandauGauge := fun B hB ↦ (hmove B (hlt hB) hB.1).2.2.2.2.1
+      analyticOnNhd := hA
+      analyticOnNhd_gauge := fun x B hB ↦ (hu B hB x).1
+      inLandauGauge := hLandau
       isWide := hΩ
-      mem_lieC := fun B hB ↦ (hmove B (hlt hB) hB.1).2.1
-      gauge_mem_complexified := fun B hB x ↦ ((hmove B (hlt hB) hB.1).2.2.1 x).2
-      inAxialGauge := fun B hB ↦ (hmove B (hlt hB) hB.1).2.2.2.2.2.2.1
-      layerData_eq := fun B hB ↦ (hmove B (hlt hB) hB.1).2.2.2.2.2.2.2.1
+      mem_lieC := hlieC
+      gauge_mem_complexified := fun B hB x ↦ (hu B hB x).2
+      inAxialGauge := hAxial
+      layerData_eq := hdata
       size_le := fun B hB x ↦ ?_
       sub_size_le := fun B₁ hB₁ B₂ hB₂ x ↦ ?_
       exists_relative_move := fun B₁ hB₁ B₂ hB₂ ↦ ?_
-      mem_lie := fun B hB ↦ ((hmove B (hlt (hR hB)) (hR hB).1).2.2.2.2.2.2.2.2.1 hB.1).1
-      gauge_mem_carrier := fun B hB ↦
-        ((hmove B (hlt (hR hB)) (hR hB).1).2.2.2.2.2.2.2.2.1 hB.1).2.1
-      admissible := fun B hB ↦ ((hmove B (hlt (hR hB)) (hR hB).1).2.2.2.2.2.2.2.2.1 hB.1).2.2.1
-      minimalField := fun B hB ↦
-        ((hmove B (hlt (hR hB)) (hR hB).1).2.2.2.2.2.2.2.2.1 hB.1).2.2.2
+      mem_lie := hlie
+      gauge_mem_carrier := hcarrier
+      admissible := hadm
+      minimalField := hmin
       regularData := fun B hB ↦ (horb B hB.2 hB.1).1
       minimalOrbit := fun B hB ↦ (horb B hB.2 hB.1).2 }
   · have h := ((hcomp B hB.1 hB.2).2.2.1 (blockPoint x) x rfl).1
@@ -190,11 +192,7 @@ private theorem exists_isRestrictionComparison_of_eq [ConnectedSpace G.carrier]
       Q.εMax ≤ avgDomainConst N r L ∧
       ∀ ⦃S : Scales⦄ ⦃m₁' : m₁ ≤ S.mT⦄ ⦃R' : ℕ⦄ [NeZero R'] ⦃D' : DomainSeq S m₁ m₁' R'⦄
         ⦃heM₁ : m₁ ≤ S.mT + S.k⦄ (W : D'.Support m₁ heM₁ (R₂ + 1)), D'.FitsBlock L m₁ (R₂ + 1) →
-        Q.ϱ ≤ ((R' * S.L ^ m₁ : ℕ) : ℝ) →
-      ∀ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R] ⦃D : DomainSeq S e he R⦄
-        ⦃W₁ : Finset (Site S.size)⦄ ⦃V₁ : Data G S⦄ ⦃U : SupportField G W₁⦄ ⦃ε : ℝ⦄,
-        IsComparisonSetting hG hr D W₁ D' W.sites V₁ U Q ε →
-        IsRestrictionComparison hG hr D' W.sites (U.extend 1) Q ε := by
+        Q.ϱ ≤ ((R' * S.L ^ m₁ : ℕ) : ℝ) → Q.Compares hG hr D' W.sites := by
   obtain ⟨m₁, R₁, R₂, aV0, εMax, ε', B₃, ρ, δ, B₆, ϱ, Ctm, -, hm₂, hR₁, hR₂, haV0, haMax, hεMax,
     hε', hB₃, hρ, hδ, hB₆, hCtm, hup⟩ := retained_minimiser_comparison_and_two_moves
       (SeqDom.torus L hodd hL) hG G.isClosed_mats G.isConnected_carrier 0 (le_refl (1 : ℝ))
@@ -217,14 +215,14 @@ private theorem exists_isRestrictionComparison_of_eq [ConnectedSpace G.carrier]
     (by omega : 2 ≤ R₂ + 1).trans (Nat.le_mul_of_pos_right _ (pow_pos S.L_pos _))
   have hdom : U.extend 1 ∈ layerAvgDomain hr D' univ :=
     D'.mem_layerAvgDomain_univ_of_plaqDev_le hr hRM'
-      (fun _ _ hy hxy ↦ W.mem_of_dinf_le_two_mul hM hy hxy) haV0.le haMax
+      (W.hasCollar hM) haV0.le haMax
       fun j hj x ν ρ hx ↦ plaqDev_extend_le_of_mem_regularFields D hG haV0.le hU 1 hj
-        (hx.trans (inter_subset_inter h.subset (h.Ω_subset j)))
+        (hx.trans (inter_subset_inter h.W_subset (h.Ω_subset j)))
   have hdata : RetainedGauge.layerData D'.toSeqDom ((U.extend 1).toConfig.cast D'.size_eq_N0) =
       (Data.averages hr (U.extend 1)).toLayer D' :=
     (congrArg _ (GField.toConfig_cast _ _)).symm.trans (D'.layerData_eq_toLayer_averages hr hdom)
   have hreg := (W.isRegularData_iff hr (by omega) hRM'
-    (h.le_εMax.trans (min_le_right _ _))).1 h.isRegularData
+    (h.ε_le_εMax.trans (min_le_right _ _))).1 h.isRegularData
   have hval : supportedConfigValue D'.toSeqDom
       (Site.cast D.size_eq_N0 '' (W₁ : Set (Site S.size)))
       (U.toSupported D.toSeqDom D.size_eq_N0) = (U.extend 1).toConfig.cast D'.size_eq_N0 :=
@@ -240,17 +238,17 @@ private theorem exists_isRestrictionComparison_of_eq [ConnectedSpace G.carrier]
   have key := hup D.toSeqDom D'.toSeqDom rfl rfl rfl rfl rfl ((Nat.le_succ _).trans hRR')
     hD'.ten_mul_lt hϱ (Site.cast D.size_eq_N0 '' (W₁ : Set (Site S.size))) (S.toTorus W.sites)
     (W.retainedSupportWideCollar (Nat.lt_succ_self R₂))
-    (DomainSeq.supportCollar_iff.2 h.mem_of_dinf_le) h.two_mul_L_le hgrid
+    (DomainSeq.supportCollar_iff.2 h.hasCollar) h.two_mul_L_le hgrid
     (U.toSupported D.toSeqDom D.size_eq_N0)
     ((supportedRegularField_toSupported_iff hG _ U haV0.le).2 hU) h.isCritical.2
-  replace key := key (fun j x hx ↦ ?_) (fun x hx ↦ ?_) ε h.nonneg
-    (h.le_εMax.trans (min_le_left _ _)) ?_
+  replace key := key (fun j x hx ↦ ?_) (fun x hx ↦ ?_) ε h.ε_nonneg
+    (h.ε_le_εMax.trans (min_le_left _ _)) ?_
   · obtain ⟨Ω, Z, U₀, hΩ, F, F₀, -, -, hcomp, htwo, ⟨r', hr', hmove⟩, horb⟩ := key
     exact isRestrictionComparison_of_retainedSupportComparisonAt hG hr hRM'
-      (W.supportCollar hM) hdom hval haMax h.nonneg hr' rfl hcomp htwo hmove horb
+      (W.supportCollar hM) hdom hval haMax h.ε_nonneg hr' rfl hcomp htwo hmove horb
   · exact Scales.toTorus_mono (h.Ω_subset j) hx
   · replace hx := (D'.ef_preimage_toTorus W.sites).subset hx
-    exact Set.image_mono (Finset.coe_subset.2 h.subset) hx
+    exact Set.image_mono (Finset.coe_subset.2 h.W_subset) hx
   · rw [D'.ef_preimage_toTorus]
     rw [← hdata] at hreg
     exact (congrArg (fun U' ↦ SupportedRegularData D'.toSeqDom _
@@ -264,8 +262,7 @@ theorem exists_hasRestrictionComparison [ConnectedSpace G.carrier] (hr : G.IsLog
   obtain ⟨m₁, R₂, Q, -, ha₀, hε, h⟩ := exists_isRestrictionComparison_of_eq hG hr hodd hL
   refine ⟨m₁, R₂ + 1, Q, ha₀, hε, fun S e' he' R' _ D' hD' heM₁ W hϱ e he R _ D W₁ V₁ U ε hX ↦ ?_⟩
   exact .of_reblock hG (hm := hD'.eM₁_le) (h (W.reblock hD'.eM₁_le) hD'.reblock
-    (by rwa [DomainSeq.reblock_mul_pow S hD'.eM₁_le])
-    ⟨hX.1, hX.2, hX.3, hX.4, hX.5, hX.6, hX.7, hX.8⟩)
+    (by rwa [DomainSeq.reblock_mul_pow S hD'.eM₁_le]) (hX.reblock hD'.eM₁_le))
 
 /-- **`prop:comparison` holds above the floors** (Core, `prop:comparison`, for the numbers `M₁`,
 `R₂` of `thm:minimiser`): for a compact connected group and `L > 1`.  The Core's `L` is odd; there

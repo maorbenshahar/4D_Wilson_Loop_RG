@@ -35,7 +35,7 @@ those of continuity up to gauge, on any set `W` containing the `2 a₁` collar o
 `4L ≤ RM` implies `2L ≤ RM`, `W` contains the blocks of the layer bonds it reads. It also
 contains every bond with an end in `Ω₁`. -/
 theorem MinimiserHyp.of_collar (hRM : 4 * S.L ≤ R * S.L ^ e)
-    (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W)
+    (hW : D.HasCollar W)
     (hO : MinimalOrbit hr D W hG a₀v a₁v B₃) (ha₁ : 0 ≤ a₁v) (ha₀ : 0 ≤ a₀v)
     (hc : a₀v ≤ regAvgSmallConst G r S.L) (hB : B₃ * a₁v ≤ criticalMarginConst G S.L) :
     D.MinimiserHyp hr W hG a₀v a₁v B₃ := by
@@ -43,7 +43,7 @@ theorem MinimiserHyp.of_collar (hRM : 4 * S.L ≤ R * S.L ^ e)
   have hL : 1 ≤ 2 * S.L := Nat.mul_pos (by decide) S.L_pos
   exact
     { two_mul_L_le := hRM₂
-      containsLayerBlocks := containsLayerBlocks_of_mem_of_dinf_le hRM₂ hW
+      containsLayerBlocks := hW.containsLayerBlocks hRM₂
       containsΩOneBonds := containsΩOneBonds_of_mem_of_dinf_le fun x y hy hxy ↦
         hW x y hy (hxy.trans hL)
       minimalOrbit := hO

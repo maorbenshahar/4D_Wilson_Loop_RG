@@ -103,7 +103,7 @@ theorem IsMinimalOrbit.minimiserHyp (h : K.IsMinimalOrbit hr hG) {S : Scales} {e
     {heM₁ : K.eM₁ ≤ S.mT + S.k} (W : D.Support K.eM₁ heM₁ K.R₂) :
     D.MinimiserHyp hr W.sites hG K.a₀v K.a₁v K.B₃ :=
   DomainSeq.MinimiserHyp.of_collar hK.four_mul_L_le
-    (fun _ _ ↦ W.mem_of_dinf_le_two_mul hK.two_le_R₂_mul) (h.minimalOrbit hK W)
+    (W.hasCollar hK.two_le_R₂_mul) (h.minimalOrbit hK W)
     K.a₁v_pos.le K.a₀v_pos.le hK.a₀v_le_regAvgSmallConst
     (hK.L_eq ▸ K.B₃_mul_a₁v_le_criticalMarginConst)
 
