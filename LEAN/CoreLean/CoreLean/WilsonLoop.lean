@@ -564,6 +564,7 @@ public import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
 public import CoreLean.WilsonLoop.Core.FibreSymbolBlockFormInverse
 public import CoreLean.WilsonLoop.Core.FibreSymbolCellBound
 public import CoreLean.WilsonLoop.Core.FibreSymbolCoercive
+public import CoreLean.WilsonLoop.Core.FibreSymbolConstrainedMinimiser
 public import CoreLean.WilsonLoop.Core.FibreSymbolGramInverse
 public import CoreLean.WilsonLoop.Core.FibreSymbolLandau
 public import CoreLean.WilsonLoop.Core.FibreSymbolSeqComp
@@ -2042,6 +2043,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConjAdjo
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedCovarianceBound
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedInverseDeriv
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimiserConj
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimiserNorm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedPseudoInverse
@@ -2400,6 +2402,7 @@ public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CharacterConvo
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Complexification
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationBlockFormInverse
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationConj
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationConstrainedMinimiser
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationTranslation
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ConstrainedMinimiser
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ContinuousLinearEquiv
