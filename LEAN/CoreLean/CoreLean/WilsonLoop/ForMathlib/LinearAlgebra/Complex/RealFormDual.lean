@@ -108,9 +108,6 @@ theorem inner_inclₗᵢ_conjₗᵢ (a : E) (x : e.WithInner) :
 
 variable [FiniteDimensional ℝ E]
 
-instance : CompleteSpace e.WithInner :=
-  FiniteDimensional.completeSpace ℂ _
-
 /-- **The vector which represents a complex linear form by the bilinear extension of the inner
 product of `E`**: the Riesz vector followed by the conjugation, so it is complex linear in the form,
 and an isometry. -/

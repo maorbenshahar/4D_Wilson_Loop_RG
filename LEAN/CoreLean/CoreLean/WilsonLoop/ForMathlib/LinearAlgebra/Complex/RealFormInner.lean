@@ -164,6 +164,9 @@ instance [FiniteDimensional ℝ E] : FiniteDimensional ℂ e.WithInner :=
   have := e.finiteDimensional_complex
   e.toWithInner.finiteDimensional
 
+instance [FiniteDimensional ℝ E] : CompleteSpace e.WithInner :=
+  FiniteDimensional.completeSpace ℂ _
+
 variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ E']
 
 /-- **`RealForm.adjoint` is the adjoint of the complex inner product spaces**: transported to

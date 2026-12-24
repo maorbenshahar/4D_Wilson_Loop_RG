@@ -38,6 +38,16 @@ The family of zeros is that of `ChordIteration.exists_differentiableOn_eq_zero_o
 to the gradient, the vector which represents the derivative by the complex bilinear extension of
 the inner product (`RealForm.dualVector`); the minimum is that of
 `Convex.isMinOn_of_gradient_eq_zero`.
+
+The critical points are found by the chord iteration and not by the analytic implicit function
+theorem (`AnalyticAt.exists_analyticAt_eventually_apply_eq` in
+`ForMathlib/Analysis/Analytic/ImplicitFunction.lean`). That theorem is local: it gives the critical
+points for the parameters near a given one, on a neighbourhood of unspecified size, while Core
+`prop:free-data` needs one radius `a`, explicit in `ρ`, `Γ` and `κ`, on which the critical point
+exists for every admissible parameter and is the only one, and the bound `2 κ⁻¹ ‖∂Φ(0, y)‖`. The
+iteration gives all of these at once. The implicit function theorem could supply only the
+holomorphy, and only at interior points of the set of the parameters.
+
 The parameter is not restricted to an open set: the family is differentiable within the closed set
 of the admissible parameters, as in Core `prop:free-data`(iii), where they form a closed polydisc.
 
