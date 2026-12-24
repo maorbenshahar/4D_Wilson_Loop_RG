@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Core.FreeDataAction
 public import CoreLean.WilsonLoop.Core.FreeDataCriticalPoint
 public import CoreLean.WilsonLoop.Core.FreeDataEntryGauge
 public import CoreLean.WilsonLoop.Core.FreeDataGradient
+public import CoreLean.WilsonLoop.Core.FreeDataPropertyAt
 public import CoreLean.WilsonLoop.Core.FreeHessian
 
 /-!
@@ -82,6 +83,9 @@ theorem exists_isFreeDataConstants_isCriticalClosedConstants {r : ℝ} [Connecte
   -- The critical points in exponential coordinates, and the closed set which they form.
   have _ := @CubeTestParams.IsFreeDataAction.isCriticalOn_expField_iff
   have _ := @CubeTestParams.isClosed_criticalSmallSet
+  -- The conclusions at one outer field, for numbers related by inequalities: each small extension
+  -- is a gauge transform of a field of the ball, whose only minimum is the critical field.
+  have _ := @CubeTestParams.IsFreeDataAction.freeDataProperty
   -- lem:data-action(i),(ii) with its own numbers, and (iii) on the top layer of any support.
   have _ := @RetainedVariational.RetainedVariationalProblemOnSupportAt.exists_dataAction
   have _ := @RetainedVariational.dataAction_top_layer

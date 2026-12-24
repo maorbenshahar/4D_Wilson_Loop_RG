@@ -518,13 +518,16 @@ public import CoreLean.WilsonLoop.Core.FormPullbackEquiv
 public import CoreLean.WilsonLoop.Core.FormPullbackL2
 public import CoreLean.WilsonLoop.Core.FreeData
 public import CoreLean.WilsonLoop.Core.FreeDataAction
+public import CoreLean.WilsonLoop.Core.FreeDataBoxField
 public import CoreLean.WilsonLoop.Core.FreeDataCriticalPoint
 public import CoreLean.WilsonLoop.Core.FreeDataEntryGauge
 public import CoreLean.WilsonLoop.Core.FreeDataExistence
 public import CoreLean.WilsonLoop.Core.FreeDataGradient
 public import CoreLean.WilsonLoop.Core.FreeDataHessian
 public import CoreLean.WilsonLoop.Core.FreeDataLog
+public import CoreLean.WilsonLoop.Core.FreeDataOrbit
 public import CoreLean.WilsonLoop.Core.FreeDataPoincare
+public import CoreLean.WilsonLoop.Core.FreeDataPropertyAt
 public import CoreLean.WilsonLoop.Core.FreeDataRegion
 public import CoreLean.WilsonLoop.Core.FreeHessian
 public import CoreLean.WilsonLoop.Core.FreeHessianBase
