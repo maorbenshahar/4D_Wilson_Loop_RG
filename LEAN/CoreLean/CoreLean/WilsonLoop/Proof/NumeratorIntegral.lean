@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.CarriedRIntegrals
 import CoreLean.WilsonLoop.Core.FluctuationCoordinateGauge
+import CoreLean.WilsonLoop.Core.LabelGaugeCut
 import CoreLean.WilsonLoop.Core.LabelGaugeGroup
 import CoreLean.WilsonLoop.Core.ROperationTestBound
 import CoreLean.WilsonLoop.Proof.HistoryRegularRun
@@ -313,6 +314,15 @@ theorem isStepGaugeInvariant_componentForm_historyDensity (hR : S.IsRunData 𝔇
   -- are, under `V^ref ↦ (V^ref)^u`, `B̃ ↦ Ad_u B̃`, which preserves the Lebesgue measure.
   have _ := @fluctCoord_gauge
   have _ := @fluctJacobian_gauge
+  -- In an operation `𝐑`, a transformation of the new label is cut off a neighbourhood of the first
+  -- class, for the state of the new term, which has data outside it only, and off the boxes `Λ_X`,
+  -- for its integrand: so it belongs to the group of the old label, and it is constant on the cells
+  -- in the slabs of the treated components.
+  have _ := @Label.RChoice.mulIndicator_compl_firstNbhd_mem_gaugeGroup
+  have _ := @Label.RChoice.disjoint_firstNbhd_siteNbhd
+  have _ := @Label.RChoice.notMem_firstNbhd_of_notMem_Ω
+  have _ := @Label.RChoice.mulIndicator_compl_treatedBox_mem_gaugeGroup
+  have _ := @Label.Separated.gaugeGroup_rLabel_apply_centre
   sorry
 
 /-! #### The hypotheses of `lem:step-term` for the step data of the run -/
