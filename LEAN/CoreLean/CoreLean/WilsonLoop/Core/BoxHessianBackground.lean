@@ -16,8 +16,6 @@ and bounds `𝖰` from above by the test of Schur.
 * `MinimiserConstants.exists_box_hessian_of_plaqSmallOn`: at every field with small plaquettes in a
   small and old component, `|𝖰(δ)| ≤ C ‖δ‖₂²`, and `Re 𝖰(δ) ≥ 3 (16 ℓ⁵)⁻¹ ‖δ‖₂²` for the variations
   `δ` on the bonds `Λ_X ∖ G_r`.
-* `MinimiserConstants.eventually_exists_box_hessian_of_plaqSmallOn`: the lower bound on some inner
-  domain.
 
 ## Implementation notes
 
@@ -143,30 +141,5 @@ theorem MinimiserConstants.exists_box_hessian_of_plaqSmallOn [ConnectedSpace G.c
     (hpure C hCL heMc hM₂ n ℓ P X hX w hw R δ hδ))
   field_simp
   ring
-
-/-- **The lower bound for the Hessian of the box at a field with small plaquettes** (Core
-`prop:box-denominator`, the exponent), on some inner domain, with a block size `L^m` and a setback
-`R₁` which depend on the numbers `K` of `thm:minimiser`: by `exists_box_hessian_of_plaqSmallOn` and
-`eventually_exists_isHessianComparisonNumbers`. -/
-theorem MinimiserConstants.eventually_exists_box_hessian_of_plaqSmallOn [ConnectedSpace G.carrier]
-    {L : ℕ} (hL : 28 ≤ L) {r₀ : ℝ} (hr : G.IsLogRadius r₀) (hG : G.LieInput) :
-    ∀ᶠ K in orbitRegime L hr hG, ∃ (m R₁ : ℕ) (κ : ℝ), 0 < κ ∧ ∀ᶠ eMc in Filter.atTop,
-      ∀ C : CubeSystem, C.L = L → ∀ heMc : eMc ≤ C.mT, eMc ≤ C.eM₂ →
-      ∀ (𝔱 : TransportRule G C.toScales) (n : ℕ) (ℓ : Label C n) (P : ROperationParams)
-        (X : Finset (C.pi n ℓ.ord_le).Idx), ℓ.IsSmallOld P.toOperationParams X →
-      ∀ (V : GField G (C.cellNum n)) (ε : ℝ),
-      C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) ε V →
-      (C.M : ℝ) ^ 6 * C.R n * ε ≤ κ →
-      ∀ (R : SignedPerm (Fin 4)) (δ : Fin 4 × Site (C.cellNum n) → LieSpace hG),
-      (∀ b, δ b ≠ 0 → b ∈ ℓ.treatedBoxBonds P X ∧ b ∉ ℓ.boxGaugeTreeAt P X R) →
-      3 * (16 * (1600 * (C.M : ℝ)) ^ 5)⁻¹ * ∑ b, ‖δ b‖ ^ 2 ≤
-        ((K.cubeTestParams hr hG C eMc heMc).freeHessian 𝔱 n ℓ.ord_le
-          ((C.pi n ℓ.ord_le).unionSites X) m R₁ V δ).re := by
-  obtain ⟨M₀, _, _, H⟩ := exists_box_hessian_of_plaqSmallOn hL hr hG
-  filter_upwards [eventually_exists_isHessianComparisonNumbers hL hr hG M₀]
-    with K ⟨m, R₁, c, hm, hM, hc⟩
-  obtain ⟨κ, hκ, H⟩ := H m R₁ hm hM K c (hc.mono fun _ h ↦ h.1)
-  exact ⟨m, R₁, κ, hκ, H.mono fun _ H C hCL heMc hM₂ 𝔱 n ℓ P X hX V ε hV hVκ ↦
-    (H C hCL heMc hM₂ 𝔱 n ℓ P X hX V ε hV hVκ).2⟩
 
 end CoreLean.WilsonLoop

@@ -11,8 +11,7 @@ The minimisers of the cubes and of the free data take the data `M^i(Q^{s*}_n V)`
 `T^{(n)}` (`cubeData`).  If a form `A` with values in `𝔤` vanishes at the bonds of `T^{(n)}` with
 no end in the last domain `Ω_n`, the data of the moved field `e^{iA} V` are the moved data
 `e^{iA} V₀` of `thm:background-field`, with `V₀` the data of `V` and `A` on the layer `n`
-(`Data.expMul`), at the bonds of the layers.  The minimiser for the field `e^{iA} V` is then the
-one of that theorem.
+(`Data.expMul`), at the bonds of the layers, and the minimiser reads its data there only.
 
 ## Main statements
 
@@ -20,8 +19,6 @@ one of that theorem.
   the layers with the moved data.
 * `CoreLean.WilsonLoop.Data.EqOnLayers.axialMinimiser_eq`: data which agree on the layers in a set
   containing the collar of `Ω₁` have the same minimiser in the axial gauge.
-* `CoreLean.WilsonLoop.CubeTestParams.freeMinimiser_expField`: the minimiser with free data at
-  `e^{iA} V` is the minimiser for the moved data.
 
 ## Implementation notes
 
@@ -99,22 +96,5 @@ theorem DomainSeq.eqOnLayers_cubeData_expField {e : ℕ} {he : e ≤ C.mT} {R : 
           CubeGrid.mem_pointsIn.2 (mem_compl.2 fun h ↦ h₂ (hsub h))⟩)
     · rw [Data.expMul_apply, Pi.single_eq_same, cubeData_self, cubeData_self, expField_apply]
     · exact absurd hb (D.notMem_layerBonds_of_lt hD hj hnj b)
-
-/-- **The minimiser with free data at a field moved in the top layer** (Core,
-`prop:box-denominator`, "The exponent", `sec:free-data`): for a form `A` which vanishes at the
-bonds of `T^{(n)}` with no end in the last domain of the minimal sequence of `Z`, the minimiser
-`U_{n,Z}(e^{iA} V)` is the minimiser for the moved data `e^{iA} V₀` of `thm:background-field`, `V₀`
-the data of `V`. -/
-theorem CubeTestParams.freeMinimiser_expField (P : CubeTestParams C G)
-    (𝔱 : TransportRule G C.toScales) {Z : Finset (Site C.size)}
-    (hRM : 2 * C.L ≤ 27 * C.L ^ P.eMc)
-    (hZ : ∀ x y, y ∈ (P.freeSeq n hn Z).Ω 1 → Blocks.dinf x y ≤ 2 * C.L → x ∈ Z)
-    (hA : ∀ b ∉ C.bondsMeeting n hn ((P.freeSeq n hn Z).Ω n), A b = 0)
-    (V : GField G (C.cellNum n)) :
-    P.freeMinimiser 𝔱 n hn Z (expField hG V A) =
-      axialMinimiser P.hr (P.freeSeq n hn Z) Z P.hG 𝔱 P.a₀v P.a₁v
-        ((cubeData C P.hr n hn V).expMul hG (Pi.single n A)) :=
-  ((P.freeSeq n hn Z).eqOnLayers_cubeData_expField P.hr (P.freeSeq_Ω_succ n hn Z) hA V
-    Z).axialMinimiser_eq hRM hZ P.hr P.hG 𝔱 P.a₀v P.a₁v
 
 end CoreLean.WilsonLoop

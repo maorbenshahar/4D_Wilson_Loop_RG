@@ -10,8 +10,6 @@ public import CoreLean.WilsonLoop.Core.DataActionPlaquettes
 
 * `CoreLean.WilsonLoop.Label.ofReal_boxWeightAction_eq_plaquetteActionOn`: the action in the
   exponential of `eq:box-weight` is the complex action on `X` with the weight `ζ_X`.
-* `CoreLean.WilsonLoop.Label.boxWeightAction_eq_freeAction_sub`: it is the least action of
-  `prop:free-data` less the action with the weight `1 - ζ_X`.
 * `CoreLean.WilsonLoop.Label.ofReal_boxWeightAction_sub`: the splitting `F = Φ - Φ_{1-ζ}` of the
   difference of two values, in any representatives of the two minimisers up to gauge on `X`.
 
@@ -54,16 +52,6 @@ theorem ofReal_boxWeightAction_eq_plaquetteActionOn (V : GField G (C.cellNum n))
   · obtain ⟨c, hc, hcX⟩ := not_subset.mp hp
     exact boxActionWeight_eq_zero_of_dinf_le hc hcX
       (by simp only [Blocks.dinf_self, Nat.cast_zero]; positivity)
-
-/-- The real splitting of `prop:box-denominator` before the change of gauge: the action of the
-weight is the least action of `prop:free-data` on `X` less the action with the weight `1 - ζ_X`. -/
-theorem boxWeightAction_eq_freeAction_sub (V : GField G (C.cellNum n)) :
-    ℓ.boxWeightAction X 𝔫 V = 𝔫.cubeTest.freeAction 𝔫.𝔱 n ℓ.ord_le W V -
-      (plaquetteActionOn W (1 - ℓ.boxActionWeight X) ((U V).extend 1).toConfig).re := by
-  have h := ℓ.ofReal_boxWeightAction_eq_plaquetteActionOn X 𝔫 V
-  rw [plaquetteActionOn_eq_sub] at h
-  simpa only [CubeTestParams.freeAction, Complex.ofReal_re, Complex.sub_re,
-    re_plaquetteActionOn_one] using congrArg Complex.re h
 
 /-- **`F = Φ - Φ_{1-ζ}`** (Core `prop:box-denominator`, “The exponent”), for the fields `V₀` and
 `V`, in the Core the background and the field of the chart.  The hypotheses identify the two

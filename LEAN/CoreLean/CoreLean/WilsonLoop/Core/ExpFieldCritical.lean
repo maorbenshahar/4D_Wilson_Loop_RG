@@ -2,7 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.FieldAverageLinear
 public import CoreLean.WilsonLoop.Lattice.FieldVariation
-public import Mathlib.Analysis.Calculus.LineDeriv.Basic
 
 /-!
 # Critical points in the exponential chart of the gauge fields
@@ -17,9 +16,6 @@ of the field is expanded in exponential coordinates about a critical background.
 * `CoreLean.GaugeGroup.LieSpace.expChart_smul`: `e^{itX}` is the one-parameter subgroup of `X`.
 * `CoreLean.WilsonLoop.expField_smul_eq_vary`: `e^{itA} V` is the variation of `V` on `T`.
 * `CoreLean.WilsonLoop.GField.isCriticalOn_iff_expField`: the critical points in the chart.
-* `CoreLean.WilsonLoop.GField.IsCriticalOn.hasFDerivAt_comp_expField`: the derivative at zero of
-  `x ↦ F(e^{iφ(x)} V)`, where it exists, vanishes, for a linear map `φ` into the forms which vanish
-  off `T`.
 
 ## Implementation notes
 
@@ -87,21 +83,6 @@ theorem isCriticalOn_iff_expField : IsCriticalOn T F V ↔
     congr 2
     funext b
     exact Subtype.ext (by simp only [Subtype.val_injective.extend_apply]; rfl)
-
-/-- **No linear term at a critical point** (Core, `prop:free-data`(i)): where it is differentiable,
-the function `x ↦ F(e^{iφ(x)} V)` has the derivative `0` at `x = 0`, for a critical point `V` of `F`
-for the variations on `T` and a linear parametrisation `φ` of forms which vanish off `T`.  The
-differentiability is a hypothesis: criticality gives the derivatives along lines only
-(`isCriticalOn_iff_expField`). -/
-theorem IsCriticalOn.hasFDerivAt_comp_expField {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] (h : IsCriticalOn T F V) (φ : E →ₗ[ℝ] Fin 4 × Site m → LieSpace hG)
-    (hφ : ∀ x, ∀ b ∉ T, φ x b = 0)
-    (hd : DifferentiableAt ℝ (fun x ↦ F (expField hG V (φ x))) 0) :
-    HasFDerivAt (fun x ↦ F (expField hG V (φ x))) (0 : E →L[ℝ] ℝ) 0 := by
-  convert hd.hasFDerivAt
-  ext v
-  refine HasLineDerivAt.unique ?_ (hd.hasFDerivAt.hasLineDerivAt v)
-  simpa [HasLineDerivAt] using (isCriticalOn_iff_expField hG).1 h (φ v) (hφ v)
 
 end GField
 

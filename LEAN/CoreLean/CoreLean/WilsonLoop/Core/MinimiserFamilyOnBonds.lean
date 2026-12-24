@@ -27,10 +27,6 @@ with a weight are holomorphic and the bound of `lem:data-action`(ii) is one for 
   their derivative is that of `φ` along the rows.
 * `CoreLean.WilsonLoop.DomainSeq.analyticOnNhd_plaquetteActionOn_familyOn`: the weighted actions of
   `e^{ia₀φ(A)} U` are holomorphic on `‖A‖_∞ ≤ r`.
-* `CoreLean.WilsonLoop.DomainSeq.dataAction_lieCRows`: the function `Φ` of `eq:data-action` is the
-  increment of the action with the weight `1`.
-* `CoreLean.WilsonLoop.DomainSeq.norm_fderiv_plaquetteActionOn_familyOn_single_le`: its derivative
-  in the direction of one bond.
 * `CoreLean.WilsonLoop.DomainSeq.derivativeBounds_familyOn_single`: the decay of the derivative of
   the fluctuation away from the bond.
 
@@ -143,8 +139,6 @@ theorem derivativeBounds_familyOn_single
     (fun _ hc ↦ lieCRows_single_of_ne hj b hb w hc)
   rwa [norm_lieCRows_single hj b hb] at this
 
-variable {Z : Finset (Site S.size)} {U : Config N S.size}
-
 variable (φ) in
 /-- The configuration moved by the family, read on the two fine lattices. -/
 theorem expMul_lieCRows (U : Config N S.size) (A : ↥s → G.lieCSubmodule hG) :
@@ -153,47 +147,6 @@ theorem expMul_lieCRows (U : Config N S.size) (A : ↥s → G.lieCSubmodule hG) 
   have ha : aC D.toSeqDom = (S.spacing 0 : ℂ) := congrArg _ (a0_toSeqDom D)
   rw [expMul_cast, familyOn, Form1.cast_cast, ha]
   rfl
-
-/-- **`Φ` is the increment of the action on the support** (Core `eq:data-action`), read on the fine
-lattice of the scales. -/
-theorem dataAction_lieCRows (A : ↥s → G.lieCSubmodule hG) :
-    dataAction (Site.cast D.size_eq_N0 '' (Z : Set (Site S.size))) (U.cast D.size_eq_N0) φ
-        (D.lieCRows hG j s A) =
-      plaquetteActionOn Z 1 (expMul (S.spacing 0) (D.familyOn hG j s φ A) U) -
-        plaquetteActionOn Z 1 U := by
-  have hW : Site.cast D.size_eq_N0 '' (Z : Set (Site S.size)) =
-      (Z.map (Site.castEquiv D.size_eq_N0).toEmbedding : Finset _) := by
-    rw [Finset.coe_map]
-    rfl
-  rw [hW, dataAction_eq_plaquetteActionOn_sub, expMul_lieCRows]
-  exact congrArg₂ _ (plaquetteActionOn_cast D.size_eq_N0 Z 1 _)
-    (plaquetteActionOn_cast D.size_eq_N0 Z 1 _)
-
-/-- **The derivative of the least action in the direction of one bond** (Core
-`lem:data-action`(ii)): `|DΦ(A)[w]| ≤ C (α + ‖A‖_∞) ‖w‖` for `w` at one bond of a layer above the
-layer zero. -/
-theorem norm_fderiv_plaquetteActionOn_familyOn_single_le
-    {V : LBond D.toSeqDom → (Matrix (Fin N) (Fin N) ℂ)ˣ} {a α C : ℝ}
-    (h : IsDataAction hG (Site.cast D.size_eq_N0 '' (Z : Set (Site S.size)))
-      (U.cast D.size_eq_N0) V a α r C φ) (hC : 0 ≤ C) (hj : j ≤ S.k) (hj₀ : 0 < j)
-    (hA : ‖A‖ ≤ r) (b : ↥s) (hb : b.1 ∈ D.layerBonds j hj) (w : G.lieCSubmodule hG) :
-    ‖fderiv ℂ (fun A ↦ plaquetteActionOn Z 1 (expMul (S.spacing 0) (D.familyOn hG j s φ A) U)) A
-      (Pi.single b w)‖ ≤ C * (α + ‖A‖) * ‖w‖ := by
-  have hrow := lieCRows_mem_rowPolydiscC (D := D) hA
-  have hd := ((h.analytic _ hrow).differentiableAt.hasFDerivAt.comp A
-    (D.lieCRows hG j s).hasFDerivAt).add_const (plaquetteActionOn Z 1 U)
-  have he : (fun A ↦ plaquetteActionOn Z 1 (expMul (S.spacing 0) (D.familyOn hG j s φ A) U)) =
-      fun A ↦ dataAction (Site.cast D.size_eq_N0 '' (Z : Set (Site S.size)))
-        (U.cast D.size_eq_N0) φ (D.lieCRows hG j s A) + plaquetteActionOn Z 1 U := by
-    funext A
-    rw [dataAction_lieCRows, sub_add_cancel]
-  rw [he]
-  refine (congrArg (fun L ↦ ‖L (Pi.single b w)‖) hd.fderiv).trans_le <|
-    (h.gradient _ hrow (D.toLBond hj b.1 hb) hj₀ _ (lieCRows_mem_lieC _)
-      fun _ hc ↦ lieCRows_single_of_ne hj b hb w hc).trans ?_
-  rw [lieCRows_toLBond, Pi.single_eq_same]
-  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
-    (add_le_add_right (norm_lieCRows_le (D := D) A) α) hC) (norm_nonneg w)
 
 end DomainSeq
 

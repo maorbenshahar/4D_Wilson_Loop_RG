@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.RetainedLandauOperatorsFinal
-public import CoreLean.WilsonLoop.Core.BoxPoincareCrossing
+public import CoreLean.WilsonLoop.Core.BoxFreeBonds
 public import CoreLean.WilsonLoop.Core.BoxWeight
 public import CoreLean.WilsonLoop.Core.FreeDataHessian
 public import CoreLean.WilsonLoop.Core.MinimiserRegime
@@ -86,14 +86,10 @@ theorem tree_hessian_pure_gauge {ΩD : Set (Tor (ellT C.L C.mT))}
   obtain ⟨δ', hδ, hle⟩ :=
     h.exists_curvatureEnergy_le_dataActionBracket P hL hMc hM₁ hRM h1 hw hT hu hs
   have hz (b) : δ' b = 0 ↔ δ b = 0 := by rw [← norm_eq_zero, hδ, norm_eq_zero]
-  obtain ⟨x₀, v, hv, hvM, hbox⟩ := h.exists_pointsIn_eq_box_le
   have hM : 0 < C.M := pow_pos C.L_pos _
-  have hp := axial_poincare_box_of_crossing (B := δ') (x₀ := x₀) (ℓ := 1600 * C.M) r hv
-    (fun i ↦ (hvM i).trans (by omega))
-    (fun b hb ↦ hbox ▸ (Scales.mem_bondsMeeting.mp (hs b (mt (hz b).mpr hb))).imp
-      CubeGrid.mem_pointsIn.mpr CubeGrid.mem_pointsIn.mpr)
-    (fun b hb ↦ (hz b).mpr (ht b (hbox ▸ hb)))
-  simp only [hδ, Nat.cast_mul, Nat.cast_ofNat] at hp
+  have hp := h.axial_poincare_box_of_crossing r (B := δ') (fun b hb ↦ hs b (mt (hz b).mpr hb))
+    fun b hb ↦ (hz b).mpr (ht b hb)
+  simp only [hδ] at hp
   rw [inv_mul_le_iff₀ (by positivity)]
   exact hp.trans (mul_le_mul_of_nonneg_left (((curvatureEnergyOn_mono δ'
     (filter_subset _ _)).trans_eq (curvatureEnergyOn_univ δ')).trans hle) (by positivity))
