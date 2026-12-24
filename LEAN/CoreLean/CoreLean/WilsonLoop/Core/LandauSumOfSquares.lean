@@ -23,6 +23,7 @@ the gradient are of the order `L^j`, and their derivatives are bounded uniformly
 
 ## Main statements
 
+* `landauProjectionL_square`: `D R D^* = (R D^*)^* R D^*`.
 * `landauOperatorL_eq_adjoint_comp_self`: `Δ_𝖺 = T^* T`.
 * `averageCovarianceL_adjoint_comp_self`, `minimiserL_adjoint_comp_self`: `Q Δ⁻¹ Q^*` and the
   minimiser of a square in terms of pseudo-inverses.
@@ -86,6 +87,25 @@ theorem averageInverseSqL_constraintLaplacianL_one :
     adjoint_comp, adjoint_adjoint, adjoint_adjoint]
   simp only [comp_assoc]
 
+omit hi in
+/-- **The gauge-fixing term is a square**, `D R D^* = (R D^*)^* R D^*`, where `Δ'_𝖺` and `P G'² P^*`
+are invertible: `R` is a symmetric projection. -/
+theorem landauProjectionL_square {a : ℝ} (hu : IsUnit (constraintLaplacianL D P a))
+    (hP : IsUnit (averageInverseSqL (constraintLaplacianL D P a) P)) :
+    D ∘L landauProjectionL D P a ∘L adjoint D =
+      adjoint (landauProjectionL D P a ∘L adjoint D) ∘L landauProjectionL D P a ∘L adjoint D := by
+  have hs : Function.Surjective (P : Y →ₗ[𝕜] Yb) := fun z ↦
+    ⟨_, congrFun (congrArg DFunLike.coe (Ring.mul_inverse_cancel _ hP)) z⟩
+  have hR := isSymmetricProjection_landauProjection (D := (D : Y →ₗ[𝕜] X)) (a := a)
+    (by rw [← coe_constraintLaplacianL]; exact hu.map (toLinearMapRingHom (R₁ := 𝕜) (M₁ := Y))) hs
+  rw [← coe_landauProjectionL] at hR
+  have hRR : landauProjectionL D P a ∘L landauProjectionL D P a = landauProjectionL D P a :=
+    coe_injective hR.isIdempotentElem.eq
+  have hRa : adjoint (landauProjectionL D P a) = landauProjectionL D P a :=
+    ((eq_adjoint_iff _ _).2 fun x y ↦ hR.isSymmetric x y).symm
+  rw [adjoint_comp, adjoint_adjoint, hRa, comp_assoc, ← comp_assoc (landauProjectionL D P a)
+    (landauProjectionL D P a), hRR]
+
 /-- **`R D^* = landauDivergence`.** -/
 theorem landauProjectionL_comp_adjoint (hS : Function.Injective (gaugeConstraint D P)) :
     landauProjectionL D P 1 ∘L adjoint D = landauDivergence D P := by
@@ -114,25 +134,15 @@ theorem landauOperatorL_eq_adjoint_comp_self (hS : Function.Injective (gaugeCons
     (C : X →L[𝕜] W) (Q : X →L[𝕜] Z) :
     landauOperatorL (adjoint C ∘L C) D Q P 1 1 =
       adjoint (landauMap C D Q P) ∘L landauMap C D Q P := by
-  have hu : IsUnit (constraintLaplacian (D : Y →ₗ[𝕜] X) (P : Y →ₗ[𝕜] Yb) 1) := by
-    refine isUnit_constraintLaplacian one_pos fun y h₁ h₂ ↦ hi ?_
-    rw [map_zero, prodL2_apply]
-    exact congrArg (WithLp.toLp 2) (Prod.ext h₁ h₂)
-  have hP : Function.Surjective (P : Y →ₗ[𝕜] Yb) := by
-    refine (LinearMap.injective_adjoint_iff (S := (P : Y →ₗ[𝕜] Yb))).1 fun y z hyz ↦ hS ?_
-    exact congrArg ((D.prodL2 P).pinv ∘L adjoint (D.prodL2 P).pinv) hyz
-  have hR := isSymmetricProjection_landauProjection hu hP
-  rw [← coe_landauProjectionL] at hR
-  have hRR : landauProjectionL D P 1 ∘L landauProjectionL D P 1 = landauProjectionL D P 1 :=
-    coe_injective hR.isIdempotentElem.eq
-  have hRa : adjoint (landauProjectionL D P 1) = landauProjectionL D P 1 :=
-    ((eq_adjoint_iff _ _).2 fun x y ↦ hR.isSymmetric x y).symm
-  have h : D ∘L landauProjectionL D P 1 ∘L adjoint D =
-      adjoint (landauDivergence D P) ∘L landauDivergence D P := by
-    rw [← landauProjectionL_comp_adjoint hi hS, adjoint_comp, adjoint_adjoint, hRa, comp_assoc,
-      ← comp_assoc (landauProjectionL D P 1) (landauProjectionL D P 1), hRR]
-  rw [landauOperatorL, h, landauMap, adjoint_prodL2_comp_prodL2, adjoint_prodL2_comp_prodL2,
-    RCLike.ofReal_one, one_smul, add_assoc]
+  have hu : IsUnit (constraintLaplacianL D P 1) := by
+    rw [constraintLaplacianL_one]
+    exact isUnit_adjoint_comp_self hi
+  have hP : IsUnit (averageInverseSqL (constraintLaplacianL D P 1) P) := by
+    rw [averageInverseSqL_constraintLaplacianL_one hi]
+    exact isUnit_adjoint_comp_self hS
+  rw [landauOperatorL, landauProjectionL_square hu hP, landauProjectionL_comp_adjoint hi hS,
+    landauMap, adjoint_prodL2_comp_prodL2, adjoint_prodL2_comp_prodL2, RCLike.ofReal_one, one_smul,
+    add_assoc]
 
 omit hi [FiniteDimensional 𝕜 Y] [FiniteDimensional 𝕜 Yb] [CompleteSpace Y] [CompleteSpace Yb]
   [FiniteDimensional 𝕜 Z] in
@@ -195,7 +205,8 @@ variable (hκ : 0 < κ) (hS : ∀ z, κ * ‖z‖ ≤ ‖WilsonLoop.gaugeConstra
 include hκ hS
 
 /-- **The derivative of `R D^*` is bounded by those of `D` and `P`**, although `D` itself is not
-bounded uniformly in the units of a level. -/
+bounded uniformly in the units of a level.  The bounds of a one-loop integrand for `R D^*` along the
+background are in `IsOneLoopGaugeData.landauProjection_comp_adjoint_sub_jet`. -/
 theorem _root_.HasFDerivBound.landauDivergence :
     HasFDerivBound (fun t ↦ WilsonLoop.landauDivergence (D t) (P t))
       (landauDivergenceConst c κ p KD KP) x := by
