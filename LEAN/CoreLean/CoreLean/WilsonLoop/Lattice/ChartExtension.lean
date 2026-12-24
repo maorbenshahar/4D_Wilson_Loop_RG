@@ -109,15 +109,16 @@ satisfy `F(B) = F'(B')` whenever `e^{iB} V = e^{iB'} V'` with `‖B‖, ‖B'‖
 The field `V' V⁻¹ = e^{iR}` is near `1` with `R` in `𝔤`; both `Y ↦ F'(Y)` and
 `Y ↦ F(Ψ(Y, R))`, with `e^{iΨ(Y, R)} = e^{iY} e^{iR}`, are holomorphic on `‖Y‖ < 2ρ` and equal to
 `J(e^{iY} V')` for `Y` with values in `𝔤`, hence equal (`lem:real-points`(i)). -/
-theorem exists_isChartExtension_apply_eq [CompleteSpace E] (hGc : IsClosed G.mats) :
-    ∃ c > (0 : ℝ), ∀ {J : (ι → G.carrier) → E} {V V' : ι → G.carrier} {r ρ : ℝ}
+theorem exists_isChartExtension_apply_eq (hGc : IsClosed G.mats) :
+    ∃ c > (0 : ℝ), ∀ {ι E : Type*} [Fintype ι] [NormedAddCommGroup E] [NormedSpace ℂ E]
+      [CompleteSpace E] {J : (ι → G.carrier) → E} {V V' : ι → G.carrier} {r ρ : ℝ}
       {F F' : (ι → G.lieCSubmodule hG) → E}, IsChartExtension J V r F →
       IsChartExtension J V' r F' → ρ ≤ c → 8 * ρ < r → ∀ {B B' : ι → G.lieCSubmodule hG},
       ‖B‖ < ρ → ‖B'‖ < ρ → (∀ i, expU (Complex.I • (B i).1) * (V i : (Matrix (Fin N) (Fin N) ℂ)ˣ) =
         expU (Complex.I • (B' i).1) * V' i) → F B = F' B' := by
   obtain ⟨c, hc, hc64, hR⟩ := derived_R G hGc
   refine ⟨c, hc, ?_⟩
-  intro J V V' r ρ F F' hF hF' hρc hρr B B' hB hB' hBB'
+  intro ι E _ _ _ _ J V V' r ρ F F' hF hF' hρc hρr B B' hB hB' hBB'
   have hρ : 0 < ρ := (norm_nonneg _).trans_lt hB
   have hρ64 : ρ ≤ 1 / 64 := hρc.trans hc64
   have hlog := log_two_gt_eighth
@@ -182,15 +183,16 @@ continued to those of a configuration with values in `G^c`): there is `c > 0`, d
 only, such that for a set `S` of fields, with an extension `F V` of `J` on the ball of radius `r` in
 the chart at every `V ∈ S`, and `ρ ≤ c`, `8ρ < r`, a function `J'` on the configurations has
 `J'(e^{iB} V) = F V B` for all `V ∈ S` and `‖B‖ < ρ`. -/
-theorem exists_common_chartExtension [CompleteSpace E] (hGc : IsClosed G.mats) :
-    ∃ c > (0 : ℝ), ∀ {J : (ι → G.carrier) → E} {S : Set (ι → G.carrier)} {r ρ : ℝ}
+theorem exists_common_chartExtension (hGc : IsClosed G.mats) :
+    ∃ c > (0 : ℝ), ∀ {ι E : Type*} [Fintype ι] [NormedAddCommGroup E] [NormedSpace ℂ E]
+      [CompleteSpace E] {J : (ι → G.carrier) → E} {S : Set (ι → G.carrier)} {r ρ : ℝ}
       {F : (ι → G.carrier) → (ι → G.lieCSubmodule hG) → E},
       (∀ V ∈ S, IsChartExtension J V r (F V)) → ρ ≤ c → 8 * ρ < r →
       ∃ J' : (ι → (Matrix (Fin N) (Fin N) ℂ)ˣ) → E, ∀ V ∈ S, ∀ B : ι → G.lieCSubmodule hG,
         ‖B‖ < ρ → J' (fun i ↦ expU (Complex.I • (B i).1) * V i) = F V B := by
   classical
-  obtain ⟨c, hc, H⟩ := exists_isChartExtension_apply_eq (hG := hG) (ι := ι) (E := E) hGc
-  refine ⟨c, hc, fun {J S r ρ F} hF hρc hρr ↦ ?_⟩
+  obtain ⟨c, hc, H⟩ := exists_isChartExtension_apply_eq (hG := hG) hGc
+  refine ⟨c, hc, fun {ι E _ _ _ _ J S r ρ F} hF hρc hρr ↦ ?_⟩
   let p (W : ι → (Matrix (Fin N) (Fin N) ℂ)ˣ)
       (x : (ι → G.carrier) × (ι → G.lieCSubmodule hG)) : Prop :=
     x.1 ∈ S ∧ ‖x.2‖ < ρ ∧ W = fun i ↦ expU (Complex.I • (x.2 i).1) * x.1 i
