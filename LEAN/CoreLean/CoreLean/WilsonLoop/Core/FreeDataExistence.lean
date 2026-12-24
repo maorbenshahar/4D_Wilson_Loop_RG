@@ -2,10 +2,9 @@ module
 
 public import CoreLean.WilsonLoop.Core.DataActionGradient
 public import CoreLean.WilsonLoop.Core.DataActionSupport
+public import CoreLean.WilsonLoop.Core.FreeDataAction
 public import CoreLean.WilsonLoop.Core.FreeDataEntryGauge
 public import CoreLean.WilsonLoop.Core.FreeHessian
-public import CoreLean.WilsonLoop.Core.StraightRows
-public import CoreLean.WilsonLoop.Core.SupportedMinimalOrbit
 
 /-!
 # Existence of the free-data constants
@@ -68,17 +67,14 @@ theorem exists_isFreeDataConstants_isCriticalClosedConstants {r : ℝ} [Connecte
   have _ := @Scales.hsDist_smul_le_of_eq_on_entryBonds
   -- The lower bound for the second derivative (lem:free-hessian, with lem:box-gauges(iii)).
   have _ := @MinimiserConstants.eventually_exists_isFreeHessianNumbers
-  -- lem:data-action(i),(ii) at the minimal sequence of Z (proof of prop:free-data)
-  have _ := @RetainedVariational.RetainedVariationalProblemOnSupportAt.exists_dataAction
-  -- The variation of the field is a variation of the data on the layers, to which it applies.
-  have _ := @retainedBackgroundMovedData_straightRows
-  -- The numbers of thm:support and lem:data-action, and the thresholds on K which they give.
+  -- The numbers of thm:support and lem:data-action, with the thresholds on K which they give.
   have _ := @RetainedVariational.exists_supportNumbers
-  have _ := @SupportNumbers.thresholds
-  -- The top-layer expansion of lem:data-action(iii) gives the bracket in lem:free-hessian.
+  -- The least action near V is a holomorphic function of the variation, with the gradient of
+  -- lem:data-action(ii) and the second derivative of lem:free-hessian ("The function").
+  have _ := @SupportNumbers.exists_isFreeDataAction
+  -- lem:data-action(i),(ii) with its own numbers, and (iii) on the top layer of any support.
+  have _ := @RetainedVariational.RetainedVariationalProblemOnSupportAt.exists_dataAction
   have _ := @RetainedVariational.dataAction_top_layer
-  -- Its cutoff `a^v_0` is at least that of `K`, with the same minimisers.
-  have _ := @RetainedVariational.RetainedSupportedMinimalOrbitAt.supportedMinimalField_iff
   sorry
 
 /-- **`prop:free-data`** (Core, the minimiser with free data): for the numbers `K` of
