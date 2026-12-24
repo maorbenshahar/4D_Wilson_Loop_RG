@@ -1308,6 +1308,7 @@ import CoreLean.WilsonLoop.Core.VertexSymbolsContDiff
 import CoreLean.WilsonLoop.Core.VertexSymbolsContDiffOff
 import CoreLean.WilsonLoop.Core.VertexSymbolsContinuous
 import CoreLean.WilsonLoop.Core.VertexSymbolsJetBounds
+import CoreLean.WilsonLoop.Core.VertexSymbolsOneLoopBounds
 import CoreLean.WilsonLoop.Core.VertexSymbolsSecondOrder
 import CoreLean.WilsonLoop.Core.VertexSymbolsSecondOrderPart
 import CoreLean.WilsonLoop.Core.VertexSymbolsVanishingBounds
