@@ -204,6 +204,7 @@ public import CoreLean.WilsonLoop.Core.BoxEntry
 public import CoreLean.WilsonLoop.Core.BoxEntryGauge
 public import CoreLean.WilsonLoop.Core.BoxExpansion
 public import CoreLean.WilsonLoop.Core.BoxExpansionExists
+public import CoreLean.WilsonLoop.Core.BoxExpansionFamily
 public import CoreLean.WilsonLoop.Core.BoxExpansionNumbers
 public import CoreLean.WilsonLoop.Core.BoxExponentBounds
 public import CoreLean.WilsonLoop.Core.BoxExponentFamily
