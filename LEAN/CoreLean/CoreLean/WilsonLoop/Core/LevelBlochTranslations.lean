@@ -1,4 +1,3 @@
-import CoreLean.GridHol
 import CoreLean.WilsonLoop.Core.AverageDomain
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 import CoreLean.WilsonLoop.Core.LevelBlochFunctional
@@ -41,7 +40,7 @@ upstream's tower of lattices (`towerTranslationHom`, from the centres of the cel
 * `ZeroCouplingSetting.towerTranslationHom_succ`: `ψ_{j+1} = φ_j` (`levelTranslationHom`).
 * `ZeroCouplingSetting.towerTranslationHom_injective`: `ψ_j` is injective.
 * `ZeroCouplingSetting.up_towerTranslationHom`, `up_cast_levelTranslationHom`: `L ψ_{j+1} = ψ_j`
-  and `ψ_j = L φ_j`; `upN_towerTranslationHom`: `L^j ψ_j = ψ_0`.
+  and `ψ_j = L φ_j`.
 * `ZeroCouplingSetting.towerTranslationHom_intCast`: `ψ_j` multiplies the integer coordinates by
   `L^{n+1-j}`.
 * `ZeroCouplingSetting.towerTranslationHom_zero`: on the fine lattice, `ψ_0 a` is the centre of
@@ -164,18 +163,6 @@ theorem up_towerTranslationHom {n m j : ℕ} (hj : j ≤ n)
   rw [P.towerTranslationHom_apply (Nat.succ_le_succ hj),
     P.towerTranslationHom_apply (Nat.le_succ_of_le hj)]
   exact Scales.up_cast_cellCentreHom_succ _ (Nat.succ_le_succ hj) _ a
-
-/-- **`L^j ψ_j = ψ_0`** (Supplement `S-sec:symbols`, "Cosets"): the fine site below a cell centre of
-the level `j` is the centre of the same cell on the fine lattice (`up_towerTranslationHom`). -/
-theorem upN_towerTranslationHom {n m j : ℕ} (hj : j ≤ n + 1)
-    (a : Site ((P.chainScales n m).cellNum (n + 1))) :
-    GridMaps.upN (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k j
-      (P.towerTranslationHom n m j a) = P.towerTranslationHom n m 0 a := by
-  induction j with
-  | zero => rfl
-  | succ j ih =>
-    rw [GridMaps.upN, P.up_towerTranslationHom (Nat.le_of_succ_le_succ hj),
-      ih (Nat.le_of_succ_le hj)]
 
 /-- **The translations of `T^{(n+1)}` on the level `j` of the tower in integer coordinates**:
 `ψ_j` multiplies the integer coordinates by `L^{n+1-j}` (`Scales.cellCentreHom_apply`,
