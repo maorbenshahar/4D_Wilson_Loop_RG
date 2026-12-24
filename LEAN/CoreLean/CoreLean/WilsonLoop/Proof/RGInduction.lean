@@ -197,7 +197,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   --   of `W_K(𝒞)` (side `2 L^{m_T + K}`, which `TubeSetting.fits` constrains), the history
   --   `x = rg.invSq K ḡ` (a flow by `IsWLConstruction.invSq_succ`), `W = W_𝒞` transported to
   --   that torus, `κ = ∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)`, and the hypotheses of the run (`IsRunData`,
-  --   `HasRegularHistories`, `HasTermHistories`, `HasRIntegralsSteps`);
+  --   `HasRegularHistories`, `HasRIntegralsSteps`);
   -- * the terms `T` of `exists_stoppingTerms` pinned to `stoppingTermsOfRun` of that run (they are
   --   existential now; the predicate of `ExistsWLConstruction` sees `rg` only, not `𝔇`, `β^c`);
   -- * the form of the loop on `ℓ₀`: the leading words of `sec:coarse-loop`, `E_const`, `Q`
