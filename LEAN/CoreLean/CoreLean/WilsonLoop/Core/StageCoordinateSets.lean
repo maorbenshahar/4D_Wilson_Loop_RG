@@ -87,13 +87,6 @@ namespace IsSmallOld
 variable (hX : ℓ.IsSmallOld P X)
 include hX
 
-/-- `D_j` is a union of cubes of `π_{j+1}`. -/
-theorem isUnion_stageDomain {j : ℕ} (hj : j < n) :
-    (C.pi (j + 1) (hj.trans_le ℓ.ord_le)).IsUnion (ℓ.stageDomain P X j) :=
-  ((CubeGrid.isUnion_unionSites X).of_dvd (C.pi_side_dvd_pi_of_le hj ℓ.ord_le)).inter
-    ((hX.isUnion_reducedΩ (hj.trans_le ℓ.ord_le)).sdiff
-      (ℓ.toDomainSeq.isUnion (j + 1) (hj.trans_le ℓ.ord_le)))
-
 /-- **The central bonds of the bonds of `𝖼(D_j)` are bonds of `𝖻(D_j)`** (Core, the proof of
 `lem:stage-coordinates`(i)): `D_j` and `Ω_{j+1}` are unions of cells of `T^{(j+1)}`. -/
 theorem centralBondAt_mem_stageFineBonds {j : ℕ} {hj : j < n}
@@ -186,7 +179,7 @@ theorem stageDomain_subset_minimalDomain (hL : 28 ≤ C.L) {eMc M₁ : ℕ} (hM�
     ℓ.stageDomain P X j ⊆
       minimalDomain C.toScales eMc M₁ ((C.pi n ℓ.ord_le).unionSites X) (j + 1) :=
   (hX.stageDomain_subset_oldNbhd j).trans
-    (hX.oldNbhd_subset_minimalDomain le_rfl hL hM₁ heMc hhj hj le_rfl)
+    (hX.oldNbhd_subset_minimalDomain (by norm_num) hL hM₁ heMc hhj hj le_rfl)
 
 /-- **The stage `m` is a part of a step of the order `j = h + m` of the `(m+1)`-th sequence
 localised to `X`** (Core, `lem:stage-coordinates`(i) and its proof), the sequence of
