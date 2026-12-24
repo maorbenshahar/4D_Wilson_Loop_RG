@@ -996,6 +996,7 @@ import CoreLean.WilsonLoop.Core.StepCoordinateSetting
 import CoreLean.WilsonLoop.Core.StepCriticalScale
 import CoreLean.WilsonLoop.Core.StepData
 import CoreLean.WilsonLoop.Core.StepDataBridge
+import CoreLean.WilsonLoop.Core.StepDataLocality
 import CoreLean.WilsonLoop.Core.StepDataMeasurability
 import CoreLean.WilsonLoop.Core.StepFibre
 import CoreLean.WilsonLoop.Core.StepFibreFactors
