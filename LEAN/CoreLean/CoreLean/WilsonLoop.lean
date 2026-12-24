@@ -996,6 +996,7 @@ public import CoreLean.WilsonLoop.Core.OneLoopCosets
 public import CoreLean.WilsonLoop.Core.OneLoopFibreShift
 public import CoreLean.WilsonLoop.Core.OneLoopFibreSymbol
 public import CoreLean.WilsonLoop.Core.OneLoopIntegrandSum
+public import CoreLean.WilsonLoop.Core.OneLoopJet
 public import CoreLean.WilsonLoop.Core.OneLoopLipschitz
 public import CoreLean.WilsonLoop.Core.OneLoopPseudoInverse
 public import CoreLean.WilsonLoop.Core.OneLoopSymbol
@@ -1698,6 +1699,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.JetBound
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.JetBoundsDeriv
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.JetBoundsMatrix
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Line
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.MixedJet
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.VanishingOrder
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Weak
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.WeakAt
@@ -1729,6 +1731,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MemSubmodu
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MemSubmoduleReal
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Mul
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MultilinearApply
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.OperatorProducts
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiApply
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiMap
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
