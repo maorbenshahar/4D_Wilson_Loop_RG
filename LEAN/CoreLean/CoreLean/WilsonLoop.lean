@@ -1642,6 +1642,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.Jacobian
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.StronglyMeasurable.ContinuousOn
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.StronglyMeasurable.Pi
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Averaging
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Conj
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.FundamentalDomain
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Prod
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.SmulSection

@@ -16,7 +16,8 @@ the operation integrable (`Label.stageGaugeFixingBound`,
 ## Main statements
 
 * `CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_stageGaugeAverage`: `θ̄_i` is invariant
-  under every `𝒢_j` (`lem:r-decomposition`, first assertion), from `lem:stage-invariance`(iii).
+  under every `𝒢_j` (`lem:r-decomposition`, first assertion), from `lem:stage-invariance`(iii);
+  `.isStageInvariant_stageGaugeAverage_self`: under its own group, without hypotheses.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_boxFluctuationFactor`,
   `.isStageInvariant_boxFactor`: `χ' χ_{h,1/2}` and `φ_Λ` are invariant
   (`lem:stage-invariance`(iii)), by locality (`Core/BoxStageInvariance.lean`).
@@ -77,10 +78,25 @@ variable [CompactSpace G.carrier] {P : ROperationParams} {X : Finset (C.pi n ℓ
 
 /-! ### The invariance of `θ̄_j` -/
 
+/-- **`θ̄_j` is invariant under its own group `𝒢_j`** (Core, `lem:r-decomposition`, proof: "by the
+invariance of the Haar measure of `𝒢_i`"), as a function of the data of the label, with no
+hypothesis on the minimisers: `θ̄_j(W^v) = ∫ (𝗀_j ψ_j)(W^{uv}) du = θ̄_j(W)` for `W = V^{(m)}`. -/
+theorem isStageInvariant_stageGaugeAverage_self (m : ℕ) (hm : P.oldOrder n + m < n)
+    (A : Form1 N (C.cellNum (P.oldOrder n + m))) :
+    ℓ.IsStageInvariant P.toOperationParams X (P.oldOrder n + m) hm fun V ↦
+      hX.stageGaugeAverage hL 𝔫 m hm (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m) A :=
+  fun v V ↦ by
+    simp only [stageGaugeAverage, stageData_stageGaugeTransform,
+      stageGaugeTransform_stageGaugeTransform]
+    exact integral_mul_right_eq_self (fun u ↦ hX.stageWeight hL 𝔫 m hm
+      (ℓ.stageGaugeTransform P.toOperationParams X _ hm u
+        (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m)) A) v
+
 /-- **`θ̄_i` is invariant under every group `𝒢_j`, `j < n`** (Core, `lem:r-decomposition`, the first
 assertion): `ũ` of `𝒢_j` has the same value at the points of `T^{(i)}` of a block of a point of
 `T^{(i+1)}`, for `i < j` since it is constant on the blocks of `T^{(j)}`, for `i > j` since it is
-`1` there, and for `i = j` outside `W_j^{∼5}`, where it is `1` (`stageGaugeAverage_gauge`). -/
+`1` there, and for `i = j` outside `W_j^{∼5}`, where it is `1` (`stageGaugeAverage_gauge`).  The
+case `i = j` needs no hypothesis on the minimisers (`isStageInvariant_stageGaugeAverage_self`). -/
 theorem isStageInvariant_stageGaugeAverage [NeZero N] {l : ℕ} {B₃ : ℝ}
     (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserUniquenessHyp 𝔫.cubeTest.hr
       ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
