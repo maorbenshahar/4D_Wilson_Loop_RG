@@ -383,9 +383,9 @@ def freeCriticalSet (V : GField G (C.cellNum n)) : Set (GField G (C.cellNum n)) 
 `Z` are at most `s` and at which `V ↦ A_Z(U_{n,Z}(V))` is critical for the variations of the field
 on `𝖻_Λ`.  The critical small extensions of an outer field are its extensions in this set
 (`freeCriticalSet_eq_inter`).  That it is closed for the Core's `s = c₉ M^{-10}`
-(`MinimiserConstants.IsCriticalClosedConstants`) is owed
-(`exists_isFreeDataConstants_isCriticalClosedConstants` in `FreeDataExistence`); it makes the
-background of the box Borel (`CubeTestParams.measurable_boxBackground_of_isClosed`). -/
+(`MinimiserConstants.IsCriticalClosedConstants`) is proved with the
+proposition (`exists_isFreeDataConstants_isCriticalClosedConstants` in `FreeDataExistence`); it
+makes the background of the box Borel (`CubeTestParams.measurable_boxBackground_of_isClosed`). -/
 def criticalSmallSet : Set (GField G (C.cellNum n)) :=
   {W | C.PlaqSmallOn n hn Z s W ∧
     GField.IsCriticalOn (C.bondsMeeting n hn Λ) (P.freeAction 𝔱 n hn Z) W}

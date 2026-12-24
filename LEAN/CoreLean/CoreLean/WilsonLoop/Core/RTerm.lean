@@ -40,7 +40,7 @@ and the test functions are read at the new field.
   explicit exponential form of the densities of `ν̄^r_X` and of `ν^r_X`, where `𝒩^r_X ≠ 0`.
 * `box_density` (`lem:r-term`, `eq:box-density`): the same in the regime of `prop:box-denominator`,
   with `𝒩^r_X > 0` and the bound of `I^r_X` (`Label.BoxDensityProperty`), at the numbers of the
-  proposition; `exists_box_density`: there are such numbers, by the owed `box_denominator`.
+  proposition; `exists_box_density`: there are such numbers, by `box_denominator`.
 
 ## Implementation notes
 
@@ -57,7 +57,7 @@ and the test functions are read at the new field.
   `Label.IsSmallOld.boxMeasureAt_eq_withDensity_boxExpDensity`): the density of both is
   `Label.boxDensity` (`lem:box-slice`, `Core/BoxSlice.lean`), and the function `I^r_X` of the
   exponent is defined by `eq:box-denominator` (`Label.boxRemainder`, `Core/BoxDenominator.lean`).
-  What is owed is `prop:box-denominator` (`box_denominator`): `𝒩^r_X > 0` and the bound of `I^r_X`;
+  `𝒩^r_X > 0` and the bound of `I^r_X` are `prop:box-denominator` (`box_denominator`);
   `box_density` is the statement with them.
 
 ## References
@@ -494,8 +494,8 @@ theorem box_density {hr : G.IsLogRadius r} {hG : G.LieInput} {L : ℕ}
 /-- **`lem:r-term`, `eq:box-density`, at given numbers `c₉`, `B₈` of `prop:free-data`** (Core): for
 the numbers `K` of `thm:minimiser` beyond some thresholds (`MinimiserConstants.orbitRegime`), every
 large block size `M_c`, and all numbers `c₉`, `B₈` of `prop:free-data` at which the critical small
-fields form a closed set, there are numbers `Cd`, `Mmin`, `ρmin` of `prop:box-denominator` (owed:
-`box_denominator`), and in the regime of that proposition the laws of the box have the density
+fields form a closed set, there are numbers `Cd`, `Mmin`, `ρmin` of `prop:box-denominator`
+(`box_denominator`), and in the regime of that proposition the laws of the box have the density
 `eq:box-density`, with `𝒩^r_X > 0` and `|I^r_X| ≤ Cd M⁵` (`box_density`).  The numbers `c₉`, `B₈`
 are given and not asserted to exist, so that the statement applies to numbers of a run which are
 already chosen. -/
@@ -513,9 +513,9 @@ theorem exists_box_density_of_isFreeDataConstants (hr : G.IsLogRadius r) (hG : G
 /-- **`lem:r-term`, `eq:box-density`, with the numbers of `prop:free-data` and
 `prop:box-denominator`** (Core): for the numbers `K` of `thm:minimiser` beyond some thresholds
 (`MinimiserConstants.orbitRegime`) and every large block size `M_c`, there are numbers `c₉`, `B₈` of
-`prop:free-data` at which the critical small fields form a closed set (owed:
-`exists_isFreeDataConstants_isCriticalClosedConstants`) and numbers `Cd`, `Mmin`, `ρmin` of
-`prop:box-denominator` for them (owed: `box_denominator`), and in the regime of that proposition the
+`prop:free-data` at which the critical small fields form a closed set
+(`exists_isFreeDataConstants_isCriticalClosedConstants`) and numbers `Cd`, `Mmin`, `ρmin` of
+`prop:box-denominator` for them (`box_denominator`), and in the regime of that proposition the
 laws of the box have the density `eq:box-density`, with `𝒩^r_X > 0` and `|I^r_X| ≤ Cd M⁵`
 (`exists_box_density_of_isFreeDataConstants`). -/
 theorem exists_box_density (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :

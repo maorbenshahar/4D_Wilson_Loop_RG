@@ -90,8 +90,8 @@ the box, the closed graph of the box problem with its Borel observables, proves
   need not be one orbit, and the junk value avoids an arbitrary choice.  So `V^r_Λ` is Borel as soon
   as the critical small fields form a closed set (`measurable_boxBackground_of_isClosed`, through
   the closed graph `boxCriticalGraph` over the compact space of fields), with no selection
-  theorem.  That closedness holds for the Core's `s` by `lem:data-action`(i) and is owed
-  (`exists_isFreeDataConstants_isCriticalClosedConstants`, ledger #669).  The quantities which
+  theorem.  That closedness holds for the Core's `s` by `lem:data-action`(i)
+  (`exists_isFreeDataConstants_isCriticalClosedConstants`).  The quantities which
   the operation integrates are read off the minimisers of the closed graph `boxGraph`
   (`boxObservable`), which are Borel without a choice (`SetRel.measurable_fiberArgminSupOrTop`),
   as for the plaquette tests (`cubeTest`).  The identification of these observables with their
@@ -312,7 +312,7 @@ theorem measurableSet_hasBoxBackground_of_isClosed
 
 variable (P 𝔱 n hn Z Λ s h) in
 /-- **`V^r_Λ` is a Borel function of the field** if the critical small fields form a closed set
-(`criticalSmallSet`; owed for the Core's `s`,
+(`criticalSmallSet`; for the Core's `s` this is
 `exists_isFreeDataConstants_isCriticalClosedConstants`): the graph `boxCriticalGraph` is then
 closed over the compact space of fields, so that the set where `V^r_Λ` is unique is Borel and
 `V^r_Λ` is Borel on it (`measurable_of_existsUnique_of_isClosed`), with no selection theorem. -/
