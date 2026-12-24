@@ -1703,6 +1703,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyLinearTests
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ContDiffOfReal
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CriticalPointFamily
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ParametricIntegral
@@ -1895,6 +1896,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormBlock
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormCell
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormCoercive
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormConj
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormDual
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormInner
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
