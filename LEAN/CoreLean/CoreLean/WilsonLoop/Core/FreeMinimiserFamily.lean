@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BackgroundBaseBridge
-public import CoreLean.WilsonLoop.Core.CubeDataExpField
+public import CoreLean.WilsonLoop.Core.FreeDataAction
 public import CoreLean.WilsonLoop.Core.FreeHessianBase
 public import CoreLean.WilsonLoop.Core.SupportedMinimiserFamily
 public import CoreLean.WilsonLoop.Lattice.ConfigCastMove
@@ -10,14 +10,16 @@ public import CoreLean.WilsonLoop.Lattice.ConfigCastMove
 # The minimisers with free data as a holomorphic family
 
 Core `prop:box-denominator`, "The exponent", reads the minimiser `U_{n,X}` with free data in the
-chart `V ↦ e^{iA} V` of the data at the order `n`, through the fluctuation of
+chart `B ↦ e^{iB} V` of the data at the order `n`, through the fluctuation of
 `lem:support-moved-minimiser`.  This file supplies the family for the minimal sequence of a union
-`Z` of cubes and an arbitrary field `A` at the order `n`, before the choice of a box.
+`Z` of cubes and an arbitrary field `B` on the bonds of `T^{(n)}`, before the choice of a box.  The
+rows of `B` on the layers are `DomainSeq.straightRows`; those on the lower layers belong to the
+bonds near the boundary of `Z`.
 
 ## Main statements
 
-* `CubeTestParams.exists_freeMinimiser_expField_gauge`: at the rows of `A` the family
-  is the free minimiser of the data `e^{iA} V`, up to gauge on the bonds of `Z`.
+* `CubeTestParams.exists_freeMinimiser_gauge_of_expU`: at the rows of `B` the family is the free
+  minimiser of the data `e^{iB} V`, up to gauge on the bonds of `Z`.
 * `MinimiserConstants.freeSeq_supportGrid`: the grid hypotheses of `thm:support` hold for the
   minimal sequence of `Z`.
 * `MinimiserConstants.IsMinimalOrbit.exists_freeMinimiser_family`: the family exists at every small
@@ -49,19 +51,6 @@ variable {N : ℕ} {G : GaugeGroup N} {hG : G.LieInput}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-/-- Data which agree at the bonds of the layers with both ends in `W` have the same rows on the
-retained bonds of the support (Core `def:regular-fields`(ii), `def:support`(ii)). -/
-theorem Data.EqOnLayers.toLayer_eq {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
-    {D : DomainSeq S e he R} {W : Finset (Site S.size)} {V V' : Data G S}
-    (h : V.EqOnLayers D W V') {c : LBond D.toSeqDom}
-    (hc : c ∈ retainedLayerBonds D.toSeqDom (D.toSeqDom.ef '' (D.toSeqDom.ef ⁻¹' S.toTorus W))) :
-    V.toLayer D c = V'.toLayer D c := by
-  obtain ⟨⟨j, b, hj⟩, rfl⟩ := D.layerBondEquiv.surjective c
-  rw [D.ef_preimage_toTorus, DomainSeq.layerBondEquiv_apply,
-    DomainSeq.toLBond_mem_retainedLayerBonds_iff] at hc
-  rw [DomainSeq.layerBondEquiv_apply, Data.toLayer_toLBond, Data.toLayer_toLBond]
-  exact congrArg _ (h.layer j _ b hj hc.1 hc.2)
-
 variable [NeZero N] [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r}
 
 omit [NeZero N] [CompactSpace G.carrier] in
@@ -85,11 +74,12 @@ theorem SupportField.exists_eqOnBondsIn_gauge {n : ℕ} [NeZero n] {S' : Lattice
 
 /-- **The minimiser with free data in the chart** (Core `prop:box-denominator`, "The exponent";
 `thm:minimiser`(i), `lem:support-moved-minimiser`): a family of minimisers on `Z` at the free
-minimiser of `V` gives, at the rows of a field `A` on the bonds of the last layer, the free
-minimiser of the data `e^{iA} V` up to a gauge transformation on the bonds of `Z`. -/
-theorem CubeTestParams.exists_freeMinimiser_expField_gauge
+minimiser of `V` gives, at the rows of a field `B` with values in `𝔤` on the bonds of `T^{(n)}`, the
+free minimiser of the data `V' = e^{iB} V` up to a gauge transformation on the bonds of `Z`. -/
+theorem CubeTestParams.exists_freeMinimiser_gauge_of_expU
     {C : CubeSystem} (P : CubeTestParams C G) {𝔱 : TransportRule G C.toScales} {n : ℕ}
-    {hn : n ≤ C.k} {Z : Finset (Site C.size)} {V : GField G (C.cellNum n)} {B₃ r' c c' δ₂ β : ℝ}
+    {hn : n ≤ C.k} {Z : Finset (Site C.size)} {V V' : GField G (C.cellNum n)}
+    {B₃ r' c c' δ₂ β : ℝ}
     {φ : (LBond (P.freeSeq n hn Z).toSeqDom → Mat) →
       Form1 N (SequenceAverages.N0 (P.freeSeq n hn Z).toSeqDom)}
     (H : (P.freeSeq n hn Z).MinimiserHyp P.hr Z P.hG P.a₀v P.a₁v B₃)
@@ -98,25 +88,22 @@ theorem CubeTestParams.exists_freeMinimiser_expField_gauge
       ((cubeData C P.hr n hn V).toLayer (P.freeSeq n hn Z))
       (((P.freeMinimiser 𝔱 n hn Z V).extend 1).toConfig.cast (P.freeSeq n hn Z).size_eq_N0)
       r' c c' δ₂ β φ)
-    {A : Fin 4 × Site (C.cellNum n) → GaugeGroup.LieSpace P.hG}
-    (hA : ∀ b ∉ C.bondsMeeting n hn ((P.freeSeq n hn Z).Ω n), A b = 0)
-    (hr' : ‖(P.freeSeq n hn Z).layerRows P.hG n A‖ ≤ r')
-    (hd : P.IsFreeDefined 𝔱 n hn Z (expField P.hG V A)) :
+    {B : Fin 4 × Site (C.cellNum n) → Mat} (hB : B ∈ rowPolydisc G _ r')
+    (hV' : ∀ b, (V' b.1 b.2 : Matˣ) = expU (Complex.I • B b) * V b.1 b.2)
+    (hd : P.IsFreeDefined 𝔱 n hn Z V') :
     ∃ u : Site C.size → Matˣ, (∀ x, u x ∈ G.carrier) ∧
       EqOnBondsIn Z
         (expMul (C.spacing 0) (Form1.cast (P.freeSeq n hn Z).size_eq_N0.symm
-            (φ ((P.freeSeq n hn Z).layerRows P.hG n A)))
+            (φ ((P.freeSeq n hn Z).straightRows n hn B)))
           ((P.freeMinimiser 𝔱 n hn Z V).extend 1).toConfig)
-        (((P.freeMinimiser 𝔱 n hn Z (expField P.hG V A)).extend 1).toConfig.gauge u) := by
-  obtain ⟨w₀, hw₀, hm⟩ := h.minimal ((P.freeSeq n hn Z).layerRows P.hG n A)
-    ⟨DomainSeq.lieRows_mem_lie _, hr'⟩
+        (((P.freeMinimiser 𝔱 n hn Z V').extend 1).toConfig.gauge u) := by
+  obtain ⟨w₀, hw₀, hm⟩ := h.minimal _ (DomainSeq.straightRows_mem_rowPolydisc hB)
   have hreg := (CubeTestParams.isFreeDefined_iff_isRegularData H.toMinimiserUniquenessHyp).1 hd
-  have heq := (P.freeSeq n hn Z).eqOnLayers_cubeData_expField P.hr (P.freeSeq_Ω_succ n hn Z) hA V Z
-  rw [← (P.freeSeq n hn Z).ef_preimage_toTorus] at hm
+  rw [retainedBackgroundMovedData_straightRows P.hr (P.freeSeq_Ω_succ n hn Z) hV',
+    ← (P.freeSeq n hn Z).ef_preimage_toTorus] at hm
   obtain ⟨w, hw, -, he⟩ := H.minimalOrbit.exists_supported_minimiser_gauge H.two_mul_L_le
     H.supportCollar H.a₀v_nonneg H.a₀v_le H.a₁v_nonneg le_rfl hreg
-    (CubeTestParams.freeMinimiser_spec hd).1 hw₀
-    (fun c hc ↦ (heq.toLayer_eq hc).symm) hm
+    (CubeTestParams.freeMinimiser_spec hd).1 hw₀ (fun _ _ ↦ rfl) hm
   obtain ⟨u, hu, he'⟩ := SupportField.exists_eqOnBondsIn_gauge _ hw he
   refine ⟨u, hu, ?_⟩
   have ha : aC (P.freeSeq n hn Z).toSeqDom = (C.spacing 0 : ℂ) := by
@@ -160,9 +147,9 @@ theorem MinimiserConstants.freeSeq_supportGrid {L m R₂ : ℕ} (hL : 4 ≤ L)
 `prop:box-denominator`, "The exponent"; `lem:data-action`(i)–(ii)).  There are numbers, chosen
 before the sequence, such that at regular data `V` with `ε ≤ ε_s` on a union `Z` of cubes there is a
 holomorphic family `φ` of the minimisers on `Z`, based at the free minimiser of `V`, with the
-estimates of `lem:data-action`.  For a field `A` with `‖A‖_∞ ≤ r_s` which vanishes off the bonds
-meeting the last domain, the free minimiser of `e^{iA} V` is defined and is `e^{ia₀φ(A)}` times
-that of `V` up to gauge on the bonds of `Z`. -/
+estimates of `lem:data-action`.  For a field `B` with values in `𝔤` on the bonds of `T^{(n)}` with
+`‖B‖_∞ ≤ r_s`, the free minimiser of `V' = e^{iB} V` is defined and is `e^{ia₀φ(B̂)}` times that of
+`V` up to gauge on the bonds of `Z`, `B̂` the rows of `B` on the layers. -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_freeMinimiser_family [ConnectedSpace G.carrier]
     {L m R₁ R₂ : ℕ} {ρ c C' a₀ a₁ B₃ β : ℝ} (hL : 28 ≤ L)
     {K : MinimiserConstants G r L} (hk : K.IsMinimalOrbit hr hG)
@@ -183,25 +170,20 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_freeMinimiser_family [Connected
     let U₀ := ((P.freeMinimiser 𝔱 n hn Z V).extend 1).toConfig.cast D.size_eq_N0
     ∃ φ, IsDataAction (S := T) hG W U₀ V₀ a₀ (B₃ * ε) rs CG φ ∧
       IsSupportedMinimiserFamily T hG W K.a₀v V₀ U₀ rs B₆ B₆' δ₂ β φ ∧
-      ∀ A : Fin 4 × Site (C.cellNum n) → GaugeGroup.LieSpace hG,
-        (∀ b ∉ C.bondsMeeting n hn (D.Ω n), A b = 0) →
-        (∀ b, ‖GaugeGroup.LieSpace.val (A b)‖ ≤ rs) →
-        P.IsFreeDefined 𝔱 n hn Z (expField hG V A) ∧
+      ∀ B ∈ rowPolydisc G (Fin 4 × Site (C.cellNum n)) rs, ∀ V' : GField G (C.cellNum n),
+        (∀ b, (V' b.1 b.2 : Matˣ) = expU (Complex.I • B b) * V b.1 b.2) →
+        P.IsFreeDefined 𝔱 n hn Z V' ∧
         ∃ u : Site C.size → Matˣ, (∀ x, u x ∈ G.carrier) ∧
           EqOnBondsIn Z
-            (expMul (C.spacing 0) (Form1.cast D.size_eq_N0.symm (φ (D.layerRows hG n A)))
+            (expMul (C.spacing 0) (Form1.cast D.size_eq_N0.symm (φ (D.straightRows n hn B)))
               ((P.freeMinimiser 𝔱 n hn Z V).extend 1).toConfig)
-            (((P.freeMinimiser 𝔱 n hn Z (expField hG V A)).extend 1).toConfig.gauge u) := by
+            (((P.freeMinimiser 𝔱 n hn Z V').extend 1).toConfig.gauge u) := by
   obtain ⟨εs, rs, B₆, B₆', δ₂, CG, ϱ, _, hεs, hrs, hB₆, hB₆', hδ₂, hCG, H⟩ :=
     hbg.exists_minimiserFamily (by omega) hR₂ hB₃ ha₁ K.a₀v_pos ha
-  obtain ⟨c₀, C₀, hc₀, hC₀, Hreg⟩ := exists_isRegularData_expMul hr hG L
-  -- The radius of the data which keeps the moved data regular with the constant of `K`.
-  let ε₂ := min c₀ (K.a₁v / C₀)
-  have hε₂ : 0 < ε₂ := lt_min hc₀ (div_pos K.a₁v_pos (by linarith))
-  have hcut : C₀ * ε₂ ≤ K.a₁v := (le_div_iff₀' (by linarith)).1 (min_le_right _ _)
-  refine ⟨min εs (min ε₂ (avgDomainConst N r L)), min rs ε₂, B₆, B₆', δ₂, CG, ϱ,
-    lt_min hεs (lt_min hε₂ (avgDomainConst_pos hr.pos (by omega))), lt_min hrs hε₂,
-    hB₆, hB₆', hδ₂, hCG, ?_⟩
+  have ha₁v := K.a₁v_pos
+  refine ⟨min εs (min (K.a₁v / 2) (avgDomainConst N r L)), min rs (K.a₁v / 8), B₆, B₆', δ₂, CG, ϱ,
+    lt_min hεs (lt_min (by positivity) (avgDomainConst_pos hr.pos (by omega))),
+    lt_min hrs (by positivity), hB₆, hB₆', hδ₂, hCG, ?_⟩
   intro eMc hMc hϱ C hCL heMc hM₂ 𝔱 n hn Z hZ V ε hε hεs' hV P D T W V₀ U₀
   obtain ⟨hm, hM, hw, hW⟩ :=
     MinimiserConstants.freeSeq_supportGrid (K := K) (hr := hr) (hG := hG) (by omega) hmK hR
@@ -211,12 +193,15 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_freeMinimiser_family [Connected
     (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ C.L_pos)).trans hMc
   have hH := hk.minimiserHyp_freeSeq (C := C) rfl heMc hk' hM₂ hn hZ
   have hreg := P.isRegularData_cubeData_freeSeq hV hε (hZ.of_dvd (C.cells_side_dvd_pi hn))
-  have hdef : P.IsFreeDefined 𝔱 n hn Z V :=
+  have hε₂ : ε ≤ K.a₁v / 2 := hεs'.trans ((min_le_right _ _).trans (min_le_left _ _))
+  -- the minimiser is defined at a field with plaquettes at most `a₁`
+  have hdef {V' : GField G (C.cellNum n)} (h : C.PlaqSmallOn n hn Z K.a₁v V') :
+      P.IsFreeDefined 𝔱 n hn Z V' :=
     (CubeTestParams.isFreeDefined_iff_isRegularData hH.toMinimiserUniquenessHyp).2
-      (hreg.mono (hεs'.trans ((min_le_right _ _).trans (min_le_left _ _)) |>.trans
-        ((le_mul_of_one_le_left hε₂.le (by linarith)).trans hcut)))
+      (P.isRegularData_cubeData_freeSeq h ha₁v.le (hZ.of_dvd (C.cells_side_dvd_pi hn)))
+  have hdV := hdef (hV.mono (hε₂.trans (by linarith)))
   have hmin := (supportedMinimalField_toSupported_iff hr hH.two_mul_L_le hH.supportCollar hG
-    K.a₀v_pos.le K.a₀v_le_regAvgSmallConst).2 (CubeTestParams.freeMinimiser_spec hdef).1
+    K.a₀v_pos.le K.a₀v_le_regAvgSmallConst).2 (CubeTestParams.freeMinimiser_spec hdV).1
   let Y := P.freeSeqSupport (eM₁ := K.eM₁)
     (heM₁ := by have := K.eM₁_le_of_mul_le hk'; omega) K.R₂_pos (pow_pos C.L_pos _) hk' hM₂ hZ
   have heM₁ : 1 ≤ K.eM₁ := by have := K.two_le_eM₁; omega
@@ -237,23 +222,9 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_freeMinimiser_family [Connected
       ((P.freeMinimiser 𝔱 n hn Z V).toSupported T D.size_eq_N0) = U₀ :=
     SupportField.supportedConfigValue_toSupported ..
   rw [hU] at hda hf
-  refine ⟨_, hda.mono (min_le_left _ _), hf.mono (min_le_left _ _), fun A hA hAr ↦ ?_⟩
-  have hAs (j) (b : Fin 4 × Site (C.cellNum j)) : ‖GaugeGroup.LieSpace.val
-      (Pi.single (M := fun i ↦ Fin 4 × Site (C.cellNum i) → GaugeGroup.LieSpace hG) n A j b)‖ ≤
-        min rs ε₂ := by
-    obtain rfl | hj := eq_or_ne j n
-    · rw [Pi.single_eq_same]
-      exact hAr b
-    · rw [Pi.single_eq_of_ne hj, Pi.zero_apply, map_zero, norm_zero]
-      exact (lt_min hrs hε₂).le
-  have hdA : P.IsFreeDefined 𝔱 n hn Z (expField hG V A) := by
-    refine (CubeTestParams.isFreeDefined_iff_isRegularData hH.toMinimiserUniquenessHyp).2 ?_
-    refine ((D.eqOnLayers_cubeData_expField hr (P.freeSeq_Ω_succ n hn Z) hA V Z).isRegularData_iff
-      hH.two_mul_L_le hH.hasCollar).2 ?_
-    refine (Hreg rfl D hH.two_mul_L_le Y heM₁ (by omega) hε₂.le (min_le_left _ _)
-      (hreg.mono (hεs'.trans ((min_le_right _ _).trans (min_le_left _ _)))) _ ?_).mono hcut
-    exact fun j _ b _ _ _ ↦ (hAs j b).trans (min_le_right _ _)
-  exact ⟨hdA, P.exists_freeMinimiser_expField_gauge hH (hf.mono (min_le_left _ _)) hA
-    (D.norm_lieRows_le (lt_min hrs hε₂).le hAs) hdA⟩
+  have hf' := hf.mono (min_le_left rs (K.a₁v / 8))
+  refine ⟨_, hda.mono (min_le_left _ _), hf', fun B hB V' hV' ↦ ?_⟩
+  have hdV' := hdef ((hV.of_expU hB hV').mono (by linarith [min_le_right rs (K.a₁v / 8)]))
+  exact ⟨hdV', P.exists_freeMinimiser_gauge_of_expU hH hf' hB hV' hdV'⟩
 
 end CoreLean.WilsonLoop

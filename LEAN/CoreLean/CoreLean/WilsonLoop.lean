@@ -189,7 +189,6 @@ public import CoreLean.WilsonLoop.Core.BoxBackground
 public import CoreLean.WilsonLoop.Core.BoxBackgroundCovariance
 public import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
 public import CoreLean.WilsonLoop.Core.BoxBackgroundFamily
-public import CoreLean.WilsonLoop.Core.BoxBoundaryGradient
 public import CoreLean.WilsonLoop.Core.BoxChartCritical
 public import CoreLean.WilsonLoop.Core.BoxChartData
 public import CoreLean.WilsonLoop.Core.BoxChartDefined
@@ -217,7 +216,6 @@ public import CoreLean.WilsonLoop.Core.BoxGradientLower
 public import CoreLean.WilsonLoop.Core.BoxHessianBackground
 public import CoreLean.WilsonLoop.Core.BoxHessianPureGauge
 public import CoreLean.WilsonLoop.Core.BoxIntegralSmallness
-public import CoreLean.WilsonLoop.Core.BoxMinimiserFamily
 public import CoreLean.WilsonLoop.Core.BoxNormaliserChart
 public import CoreLean.WilsonLoop.Core.BoxPoincare
 public import CoreLean.WilsonLoop.Core.BoxPoincareCrossing
@@ -352,7 +350,6 @@ public import CoreLean.WilsonLoop.Core.CriticalRegular
 public import CoreLean.WilsonLoop.Core.CubeBoxCard
 public import CoreLean.WilsonLoop.Core.CubeCollar
 public import CoreLean.WilsonLoop.Core.CubeCountDilation
-public import CoreLean.WilsonLoop.Core.CubeDataExpField
 public import CoreLean.WilsonLoop.Core.CubeGridTorus
 public import CoreLean.WilsonLoop.Core.CubeLayers
 public import CoreLean.WilsonLoop.Core.CubeParameters
@@ -553,6 +550,7 @@ public import CoreLean.WilsonLoop.Core.FreeHessianUpper
 public import CoreLean.WilsonLoop.Core.FreeMinimiserContinuity
 public import CoreLean.WilsonLoop.Core.FreeMinimiserFamily
 public import CoreLean.WilsonLoop.Core.FreeMinimiserRegular
+public import CoreLean.WilsonLoop.Core.FreeWeightedAction
 public import CoreLean.WilsonLoop.Core.FullSeqAverageOne
 public import CoreLean.WilsonLoop.Core.FullSeqBlockFormOne
 public import CoreLean.WilsonLoop.Core.FullSeqConstraints
@@ -722,7 +720,6 @@ public import CoreLean.WilsonLoop.Core.LayerForest
 public import CoreLean.WilsonLoop.Core.LayerLocality
 public import CoreLean.WilsonLoop.Core.LayerPairSpace
 public import CoreLean.WilsonLoop.Core.LayerPotentials
-public import CoreLean.WilsonLoop.Core.LayerRowsComplex
 public import CoreLean.WilsonLoop.Core.LayerRowsTranslation
 public import CoreLean.WilsonLoop.Core.LayerSchur
 public import CoreLean.WilsonLoop.Core.LevelAverage

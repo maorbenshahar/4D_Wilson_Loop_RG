@@ -21,6 +21,7 @@ rows `B̂` which are `B` at the bonds between two cells and `0` inside a cell. T
 
 * `DomainSeq.norm_straightRows_le`: `‖B̂‖ ≤ ‖B‖` for the supremum norms.
 * `retainedBackgroundMovedData_straightRows`: the data of `e^{iB}V` are those of `V` moved by `B̂`.
+* `DomainSeq.straightRows_eq_zero_of_ne`: a field on one bond of the layer `n` has one row.
 * `DomainSeq.straightRows_val_eq_layerRows`: for `B` with values in `𝔤` on the bonds which meet
   `Ω_n`, the rows are those of `B` on the layer `n` (`DomainSeq.layerRows`).
 
@@ -159,6 +160,33 @@ theorem straightRows_eq_zero_of_scale_lt (hB : ∀ b ∉ S.bondsMeeting n hn (D.
 /-- The scales of the bonds of the layers of a sequence with `Ω_{n+1} = ∅` are at most `n`. -/
 theorem scale_le_of_Ω_succ (hΩ : D.Ω (n + 1) = ∅) (c : LBond D.toSeqDom) : c.scale ≤ n :=
   (D.mem_layerBonds.1 (D.mem_layerBonds_lbondSite c)).1.elim (le_of_mem_Ω hΩ) (le_of_mem_Ω hΩ)
+
+/-- **A field on one bond of the layer `n` has one row**, for a sequence which ends at the order
+`n`. -/
+theorem straightRows_eq_zero_of_ne (hΩ : D.Ω (n + 1) = ∅) {b : Fin 4 × Site (S.cellNum n)}
+    (hb : b ∈ D.layerBonds n hn) (hB : ∀ b' ≠ b, B b' = 0) (hc : c ≠ D.toLBond hn b hb) :
+    D.straightRows n hn B c = 0 := by
+  rcases (D.scale_le_of_Ω_succ hΩ c).lt_or_eq with hd | hd
+  · exact straightRows_eq_zero_of_scale_lt (fun b' hb' ↦ hB b' fun e ↦
+      hb' (e ▸ Scales.mem_bondsMeeting.2 (D.mem_layerBonds.1 hb).1)) hd
+  · obtain ⟨⟨j, b', hb'⟩, rfl⟩ := D.layerBondEquiv.surjective c
+    obtain rfl : j.val = n := hd
+    refine (straightRows_toLBond B hb').trans (hB b' ?_)
+    rintro rfl
+    exact hc rfl
+
+/-- The norm of the rows of a field on one bond of the layer `n`. -/
+theorem norm_straightRows_of_forall_ne {b : Fin 4 × Site (S.cellNum n)}
+    (hb : b ∈ D.layerBonds n hn) (hB : ∀ b' ≠ b, B b' = 0) :
+    ‖D.straightRows n hn B‖ = ‖B b‖ := by
+  refine le_antisymm ((D.norm_straightRows_le n hn B).trans
+    ((pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun b' ↦ ?_)) ?_
+  · obtain rfl | h := eq_or_ne b' b
+    · exact le_rfl
+    · rw [hB b' h, norm_zero]
+      exact norm_nonneg _
+  · rw [← straightRows_toLBond B hb]
+    exact norm_le_pi_norm _ _
 
 /-- **The rows of a field of `𝔤` on the bonds which meet `Ω_n`** are its rows on the layer `n`
 (`layerRows`). -/

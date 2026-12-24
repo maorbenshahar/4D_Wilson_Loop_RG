@@ -149,19 +149,11 @@ theorem _root_.CoreLean.RetainedVariational.IsDataAction.norm_fderiv_comp_straig
       C * (α + ‖B‖) * ‖X b‖ := by
   let ℓ := D.straightRows (N := N) n hn
   have hℓ : ℓ B ∈ rowPolydiscC G _ r := straightRows_mem_rowPolydiscC hG hB
-  have hzero (d : LBond D.toSeqDom) (hdb : d ≠ D.toLBond hn b hb) : ℓ X d = 0 := by
-    rcases (D.scale_le_of_Ω_succ hΩ d).lt_or_eq with hd | hd
-    · exact straightRows_eq_zero_of_scale_lt (fun b' hb' ↦ hXb b' fun e ↦
-        hb' (e ▸ Scales.mem_bondsMeeting.2 (D.mem_layerBonds.1 hb).1)) hd
-    · obtain ⟨⟨j, b', hb'⟩, rfl⟩ := D.layerBondEquiv.surjective d
-      obtain rfl : j.val = n := hd
-      refine (straightRows_toLBond X hb').trans (hXb b' ?_)
-      rintro rfl
-      exact hdb rfl
   have hval : ℓ X (D.toLBond hn b hb) = X b := straightRows_toLBond X hb
   rw [fderiv_comp B (h.analytic _ hℓ).differentiableAt ℓ.differentiableAt, ℓ.fderiv]
   refine (h.gradient _ hℓ (D.toLBond hn b hb) h1 _
-    (straightRows_mem (Submodule.zero_mem (G.lieCSubmodule hG)) hX) hzero).trans ?_
+    (straightRows_mem (Submodule.zero_mem (G.lieCSubmodule hG)) hX)
+    fun d hd ↦ straightRows_eq_zero_of_ne hΩ hb hXb hd).trans ?_
   rw [hval]
   gcongr
   exact D.norm_straightRows_le n hn B
