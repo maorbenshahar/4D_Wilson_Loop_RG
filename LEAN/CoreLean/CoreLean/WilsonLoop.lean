@@ -1062,6 +1062,7 @@ import CoreLean.WilsonLoop.Core.SpaceStabilityBridge
 import CoreLean.WilsonLoop.Core.SpaceStabilityII
 import CoreLean.WilsonLoop.Core.SpacingRatio
 import CoreLean.WilsonLoop.Core.StageCascade
+import CoreLean.WilsonLoop.Core.StageCellGauge
 import CoreLean.WilsonLoop.Core.StageChangeOfVariables
 import CoreLean.WilsonLoop.Core.StageCoordinateSets
 import CoreLean.WilsonLoop.Core.StageCoordinates
