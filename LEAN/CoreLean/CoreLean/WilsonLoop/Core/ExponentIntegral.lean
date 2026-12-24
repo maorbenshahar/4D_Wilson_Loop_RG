@@ -20,12 +20,18 @@ nearly Gaussian, with the form `H₂ = D²F(0)`.
 
 * `CoreLean.WilsonLoop.secondOrderForm`: `Re D²F(0)[δ, δ]` as a quadratic form on real fields.
 * `CoreLean.WilsonLoop.complexSecondOrderForm`: `D²F(0)[δ, δ']` as a complex form on real fields.
+* `CoreLean.WilsonLoop.IsExponentCutoff`: an exponent with the scales of the integral.
+* `CoreLean.WilsonLoop.exponentCutoff`, `CoreLean.WilsonLoop.exponentError`: the cut-offs and the
+  error `E` of the Gaussian approximation, in the rescaled variable.
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.IsExponentSplitting.norm_neg_div_add_complexSecondOrderForm_le`: the linear
   and the cubic term of `η_E`; `IsExponentSplitting.abs_neg_re_div_add_secondOrderForm_le` is its
   real part.
+* `CoreLean.WilsonLoop.IsExponentCutoff.exponentCutoff_mul_cexp_mul_prod_haarDensity`,
+  `IsExponentCutoff.norm_exponentError_le`: the integrand is the cut-off times
+  `e^{-D²F(0)[x, x]/2 + E(x)}` with `|E| ≤ 1/4`, also for complex exponents.
 * `CoreLean.WilsonLoop.IsExponentSplitting.integral_pos_and_abs_log_le`: the integral is positive,
   and its logarithm is at most `½ d D (log 2π + max{|log κ''|, |log C_H|}) + 1`.
 
@@ -177,21 +183,161 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {hG : G.LieInput}
   {ι : Type*} [Fintype ι] [DecidableEq ι] {Φ Ψ : (ι → G.lieCSubmodule hG) → ℂ}
   {r α C_G C κ : ℝ}
 
-omit [CompactSpace G.carrier] in
-/-- The real part of `F` at the real fields `gx` is measurable on a set on which `gx` stays in the
-polydisc. -/
-private theorem IsExponentSplitting.measurable_indicator_re
-    (h : IsExponentSplitting Φ Ψ r α C_G C κ) {g : ℝ} {T : Set (ι → LieSpace hG)}
-    (hT : MeasurableSet T) (hTr : ∀ x ∈ T, ∀ b, ‖LieSpace.val (g • x b)‖ ≤ r) :
-    Measurable (T.indicator fun x ↦ (Φ (fun b ↦ LieSpace.toLieC hG (g • x b)) -
-      Ψ fun b ↦ LieSpace.toLieC hG (g • x b)).re) := by
+/-- **The scales of the integral of the box** (Core `prop:box-denominator`, "The integral"): an
+exponent `F = Φ - Ψ` with small gradient, the cut-offs of softness `κs` and radius `c` (the Core's
+`M₀ ε_n`), the coupling `g`, and a bound `η` of the Haar densities on their support, such that the
+three terms of `η_E` add up to at most `1/4`. -/
+structure IsExponentCutoff (hG : G.LieInput) (Φ Ψ : (ι → G.lieCSubmodule hG) → ℂ)
+    (r α C_G C κ κs g c η : ℝ) : Prop extends IsExponentSplitting Φ Ψ r α C_G C κ where
+  right_le : C * κ ≤ C_G
+  size_add_radius_le : α + r ≤ 1
+  softness_pos : 0 < κs
+  softness_le_one : κs ≤ 1
+  coupling_pos : 0 < g
+  cutoff_pos : 0 < c
+  cutoff_le_radius : 4 * c ≤ r
+  cutoff_lt_log_two : 2 * c < Real.log 2
+  /-- The Haar term of `η_E`. -/
+  abs_sum_log_haarDensity_le : ∀ X : ι → LieSpace hG, (∀ b, ‖LieSpace.val (X b)‖ ≤ 2 * c) →
+    |∑ b, Real.log (haarDensity hG (X b) / haarDensityZero hG)| ≤ η
+  error_le : 2 * C * α * κ * Fintype.card ι * (c / g) / g +
+    32 * C_G * Fintype.card ι * c ^ 3 / (g ^ 2 * r ^ 2) + η ≤ 1 / 4
+
+omit [CompactSpace G.carrier] [DecidableEq ι] in
+/-- The product of the cut-offs of `eq:box-weight` in the rescaled variable `x = B/g`. -/
+def exponentCutoff (κs g c : ℝ) (x : ι → LieSpace hG) : ℝ :=
+  ∏ b, softChiReal κs (‖LieSpace.val (g • x b)‖ / c)
+
+omit [DecidableEq ι] in
+/-- **The error `E` of the exponent** (Core `prop:box-denominator`, "The integral"): on the support
+of the cut-offs, `-F(gx)/g² + ∑_b log(σ(g x_b)/σ₀) = -H₂(x, x)/2 + E(x)`; elsewhere `0`. -/
+def exponentError (F : (ι → G.lieCSubmodule hG) → ℂ) (g c : ℝ) :
+    (ι → LieSpace hG) → ℂ :=
+  {x : ι → LieSpace hG | ∀ b, ‖LieSpace.val (g • x b)‖ ≤ 2 * c}.indicator fun x ↦
+    -F (fun b ↦ LieSpace.toLieC hG (g • x b)) / (g : ℂ) ^ 2 +
+      complexSecondOrderForm F (LieSpace.toLieC hG) x x / 2 +
+        (∑ b, Real.log (haarDensity hG (g • x b) / haarDensityZero hG) : ℝ)
+
+section Cutoff
+
+omit [CompactSpace G.carrier] [DecidableEq ι]
+
+omit [Fintype ι] in
+theorem continuous_val_smul_apply (g : ℝ) (b : ι) :
+    Continuous fun x : ι → LieSpace hG ↦ LieSpace.val (g • x b) :=
+  LieSpace.continuous_val.comp ((continuous_apply b).const_smul g)
+
+theorem measurable_exponentCutoff (κs g c : ℝ) :
+    Measurable (exponentCutoff (hG := hG) (ι := ι) κs g c) :=
+  Finset.measurable_prod _ fun b _ ↦ (continuous_softChiReal κs).measurable.comp
+    ((continuous_val_smul_apply g b).norm.measurable.div_const c)
+
+theorem exponentCutoff_mem_Icc (κs g c : ℝ) (x : ι → LieSpace hG) :
+    exponentCutoff κs g c x ∈ Set.Icc (0 : ℝ) 1 :=
+  ⟨Finset.prod_nonneg fun _ _ ↦ softChiReal_nonneg _ _,
+    Finset.prod_le_one₀ (fun _ _ ↦ softChiReal_nonneg _ _) fun _ _ ↦ softChiReal_le_one _ _⟩
+
+/-- The plateau of the cut-offs. -/
+theorem exponentCutoff_eq_one {κs g c : ℝ} (hκs : 0 < κs) (hg : 0 < g) (hc : 0 < c)
+    {x : ι → LieSpace hG} (hx : ∀ b, ‖LieSpace.val (x b)‖ ≤ c / g) :
+    exponentCutoff κs g c x = 1 := by
+  refine Finset.prod_eq_one fun b _ ↦ softChiReal_eq_one hκs ?_
+  rw [map_smul, norm_smul, Real.norm_of_nonneg hg.le, div_le_one hc]
+  exact (le_div_iff₀' hg).1 (hx b)
+
+omit [Fintype ι] in
+theorem measurableSet_forall_norm_val_smul_le [Finite ι] (g a : ℝ) :
+    MeasurableSet {x : ι → LieSpace hG | ∀ b, ‖LieSpace.val (g • x b)‖ ≤ a} := by
+  simp only [Set.ofPred_forall]
+  exact MeasurableSet.iInter fun b ↦
+    measurableSet_le (continuous_val_smul_apply g b).norm.measurable measurable_const
+
+end Cutoff
+
+namespace IsExponentCutoff
+
+variable {κs g c η : ℝ} (h : IsExponentCutoff hG Φ Ψ r α C_G C κ κs g c η)
+include h
+
+/-- The support of the cut-offs. -/
+theorem norm_val_smul_le {x : ι → LieSpace hG} (hx : exponentCutoff κs g c x ≠ 0) (b : ι) :
+    ‖LieSpace.val (g • x b)‖ ≤ 2 * c :=
+  (norm_lt_of_prod_softChiReal_ne_zero (B := fun b ↦ LieSpace.val (g • x b)) h.softness_pos
+    h.cutoff_pos hx b).le.trans
+      (mul_le_mul_of_nonneg_right (by linarith [h.softness_le_one]) h.cutoff_pos.le)
+
+/-- **`E` is measurable**: `F` is continuous on the support of the cut-offs. -/
+theorem measurable_exponentError : Measurable (exponentError (fun B ↦ Φ B - Ψ B) g c) := by
+  have hT := measurableSet_forall_norm_val_smul_le (hG := hG) (ι := ι) g (2 * c)
+  set T := {x : ι → LieSpace hG | ∀ b, ‖LieSpace.val (g • x b)‖ ≤ 2 * c}
   have hj : Continuous fun (x : ι → LieSpace hG) b ↦ LieSpace.toLieC hG (g • x b) :=
     continuous_pi fun b ↦ (LieSpace.toLieC hG).continuous.comp ((continuous_apply b).const_smul g)
-  have hF := h.analyticOnNhd_sub.continuousOn.comp hj.continuousOn (s := T) fun x hx ↦
-    mem_closedBall_zero_iff.2 ((pi_norm_le_iff_of_nonneg h.radius_pos.le).2 (hTr x hx))
-  classical
-  rw [← Set.piecewise_eq_indicator]
-  exact (Complex.continuous_re.comp_continuousOn hF).measurable_piecewise continuousOn_const hT
+  have hF : Measurable (T.indicator fun x ↦ Φ (fun b ↦ LieSpace.toLieC hG (g • x b)) -
+      Ψ fun b ↦ LieSpace.toLieC hG (g • x b)) := by
+    have hF := h.analyticOnNhd_sub.continuousOn.comp hj.continuousOn (s := T) fun x hx ↦
+      mem_closedBall_zero_iff.2 ((pi_norm_le_iff_of_nonneg h.radius_pos.le).2 fun b ↦
+        (hx b).trans (by linarith [h.cutoff_pos, h.cutoff_le_radius]))
+    classical
+    rw [← Set.piecewise_eq_indicator]
+    exact ContinuousOn.measurable_piecewise hF continuousOn_const hT
+  have hw : Measurable fun x : ι → LieSpace hG ↦
+      ((∑ b, Real.log (haarDensity hG (g • x b) / haarDensityZero hG) : ℝ) : ℂ) :=
+    Complex.measurable_ofReal.comp <| Finset.measurable_sum _ fun b _ ↦ Real.measurable_log.comp
+      (((measurable_haarDensity hG).comp
+        ((continuous_apply b).const_smul g).measurable).div_const _)
+  have hQ : Continuous fun x : ι → LieSpace hG ↦
+      complexSecondOrderForm (fun B ↦ Φ B - Ψ B) (LieSpace.toLieC hG) x x :=
+    (complexSecondOrderForm (fun B ↦ Φ B - Ψ B) (LieSpace.toLieC hG)).continuous.clm_apply
+      continuous_id
+  have hm := (((hF.neg.div_const ((g : ℂ) ^ 2)).add
+    (hQ.measurable.div_const 2)).add hw).indicator hT
+  refine (congrArg Measurable (Set.indicator_congr fun x hx ↦ ?_)).mpr hm
+  simp only [Pi.add_apply, Pi.neg_apply, Set.indicator_of_mem (show x ∈ T from hx)]
+
+/-- **`|E| ≤ η_E ≤ 1/4`** (Core `prop:box-denominator`, "The integral"). -/
+theorem norm_exponentError_le (x : ι → LieSpace hG) :
+    ‖exponentError (fun B ↦ Φ B - Ψ B) g c x‖ ≤ 1 / 4 := by
+  have hg := h.coupling_pos
+  have hc := h.cutoff_pos
+  by_cases hx : ∀ b, ‖LieSpace.val (g • x b)‖ ≤ 2 * c
+  swap
+  · rw [exponentError, Set.indicator_of_notMem hx, norm_zero]
+    norm_num
+  rw [exponentError, Set.indicator_of_mem hx]
+  have h₁ := h.norm_neg_div_add_complexSecondOrderForm_le h.right_le h.size_add_radius_le
+    (LieSpace.toLieC hG) hg (ρ := c / g) (by positivity)
+    (by rw [mul_div_cancel₀ _ hg.ne']; exact h.cutoff_le_radius) (x := x) fun b ↦ by
+      have := hx b
+      rw [map_smul, norm_smul, Real.norm_of_nonneg hg.le] at this
+      rw [← mul_div_assoc, le_div_iff₀' hg]
+      exact this
+  rw [mul_div_cancel₀ _ hg.ne'] at h₁
+  refine (norm_add_le_of_le h₁ ?_).trans h.error_le
+  rw [Complex.norm_real]
+  exact h.abs_sum_log_haarDensity_le (g • x) hx
+
+/-- **The integrand is nearly Gaussian** (Core `prop:box-denominator`, "The integral"): the cut-offs
+times `e^{-F(gx)/g²}` and the Haar densities are the cut-offs times `e^{-H₂(x, x)/2 + E(x)}`. -/
+theorem exponentCutoff_mul_cexp_mul_prod_haarDensity (x : ι → LieSpace hG) :
+    (exponentCutoff κs g c x : ℂ) * Complex.exp (-(Φ (fun b ↦ LieSpace.toLieC hG (g • x b)) -
+          Ψ fun b ↦ LieSpace.toLieC hG (g • x b)) / (g : ℂ) ^ 2) *
+        (∏ b, haarDensity hG (g • x b) / haarDensityZero hG : ℝ) =
+      exponentCutoff κs g c x * Complex.exp
+        (-complexSecondOrderForm (fun B ↦ Φ B - Ψ B) (LieSpace.toLieC hG) x x / 2 +
+          exponentError (fun B ↦ Φ B - Ψ B) g c x) := by
+  by_cases hx : exponentCutoff κs g c x = 0
+  · rw [hx, Complex.ofReal_zero, zero_mul, zero_mul, zero_mul]
+  have hxT := h.norm_val_smul_le hx
+  have hpos (b : ι) : 0 < haarDensity hG (g • x b) / haarDensityZero hG :=
+    div_pos (haarDensity_pos ((mem_chartBall hG).2 ((hxT b).trans_lt h.cutoff_lt_log_two)))
+      (haarDensityZero_pos hG)
+  rw [exponentError, Set.indicator_of_mem hxT, mul_assoc,
+    ← Real.exp_log (Finset.prod_pos fun b _ ↦ hpos b), Real.log_prod fun b _ ↦ (hpos b).ne',
+    Complex.ofReal_exp, ← Complex.exp_add]
+  congr 2
+  ring
+
+end IsExponentCutoff
 
 /-- **The integral of the box** (Core `prop:box-denominator`, "The integral").  Let
 `F = Φ - Φ_{1-ζ}` be real at real fields, `f` its values there, and let `H₂ = Re D²F(0)` satisfy
@@ -223,80 +369,47 @@ theorem IsExponentSplitting.integral_pos_and_abs_log_le
     0 < J ∧ |Real.log J| ≤ 1 / 2 * (finrank ℝ (LieSpace hG) : ℝ) * Fintype.card ι *
       (Real.log (2 * Real.pi) + max |Real.log κ₂| |Real.log C_H|) + 1 := by
   let Q := secondOrderForm (fun B ↦ Φ B - Ψ B) (LieSpace.toLieC hG)
-  have hQ : Measurable Q := (QuadraticMap.continuous_of_finiteDimensional Q).measurable
-  let k (x : ι → LieSpace hG) : ℝ := ∏ b, softChiReal κs (‖LieSpace.val (g • x b)‖ / c)
-  let e (x : ι → LieSpace hG) : ℝ := -(f (g • x)) / g ^ 2 + Q x / 2 +
-    ∑ b, Real.log (haarDensity hG (g • x b) / haarDensityZero hG)
-  -- The support of the cut-offs, a closed set on which the exponent is continuous.
-  let T : Set (ι → LieSpace hG) := {x | ∀ b, ‖LieSpace.val (g • x b)‖ ≤ 2 * c}
-  have hv (b : ι) : Continuous fun x : ι → LieSpace hG ↦ LieSpace.val (g • x b) :=
-    LieSpace.continuous_val.comp ((continuous_apply b).const_smul g)
-  have hT : MeasurableSet T := by
-    simp only [T, Set.ofPred_forall]
-    exact MeasurableSet.iInter fun b ↦ measurableSet_le (hv b).norm.measurable measurable_const
-  have hkT (x) (hx : k x ≠ 0) : x ∈ T := fun b ↦
-    (norm_lt_of_prod_softChiReal_ne_zero (B := fun b ↦ LieSpace.val (g • x b)) hκs hc hx b).le.trans
-      (mul_le_mul_of_nonneg_right (by linarith) hc.le)
-  have hk : Measurable k := Finset.measurable_prod _ fun b _ ↦
-    (continuous_softChiReal κs).measurable.comp ((hv b).norm.measurable.div_const c)
-  have hfT (x) (hx : x ∈ T) : (Φ (fun b ↦ LieSpace.toLieC hG (g • x b)) -
-      Ψ fun b ↦ LieSpace.toLieC hG (g • x b)).re = f (g • x) := by
-    rw [← Complex.ofReal_re (f (g • x)), hf (g • x) fun b ↦ (hx b).trans (by linarith)]
-    rfl
-  have he : Measurable (T.indicator e) := by
-    have hw : Measurable fun x : ι → LieSpace hG ↦
-        ∑ b, Real.log (haarDensity hG (g • x b) / haarDensityZero hG) :=
-      Finset.measurable_sum _ fun b _ ↦ Real.measurable_log.comp
-        (((measurable_haarDensity hG).comp ((continuous_apply b).const_smul g).measurable).div_const
-          _)
-    have hu' := h.measurable_indicator_re hT fun x hx b ↦ (hx b).trans (by linarith)
-    have hm := (((hu'.neg.div_const (g ^ 2)).add (hQ.div_const 2)).add hw).indicator hT
-    refine (congrArg Measurable (Set.indicator_congr fun x hx ↦ ?_)).mpr hm
-    simp only [e, Pi.add_apply, Pi.neg_apply, Set.indicator_of_mem hx, hfT x hx]
-  have heT (x) (hx : k x ≠ 0) : |T.indicator e x| ≤ 1 / 4 := by
-    have hxT := hkT x hx
-    rw [Set.indicator_of_mem hxT]
-    have h₁ := h.abs_neg_re_div_add_secondOrderForm_le hC hr (LieSpace.toLieC hG) hg
-      (ρ := c / g) (by positivity) (by rwa [mul_div_cancel₀ _ hg.ne']) (x := x) fun b ↦ by
-        have := hxT b
-        rw [map_smul, norm_smul, Real.norm_of_nonneg hg.le] at this
-        rw [← mul_div_assoc, le_div_iff₀' hg]
-        exact this
-    rw [mul_div_cancel₀ _ hg.ne'] at h₁
-    rw [hfT x hxT] at h₁
-    exact (abs_add_le _ _).trans ((add_le_add h₁ (hσ (g • x) hxT)).trans hη)
+  have H : IsExponentCutoff hG Φ Ψ r α C_G C κ κs g c η :=
+    { h with
+      right_le := hC
+      size_add_radius_le := hr
+      softness_pos := hκs
+      softness_le_one := hκs'
+      coupling_pos := hg
+      cutoff_pos := hc
+      cutoff_le_radius := hcr
+      cutoff_lt_log_two := hlog
+      abs_sum_log_haarDensity_le := hσ
+      error_le := hη }
+  let e (x : ι → LieSpace hG) : ℝ := (exponentError (fun B ↦ Φ B - Ψ B) g c x).re
+  have hJ' : J = ∫ x, exponentCutoff κs g c x * Real.exp (-Q x / 2 + e x) := by
+    refine hJ.trans (integral_congr_ae (.of_forall fun x ↦ ?_))
+    by_cases hx : exponentCutoff κs g c x = 0
+    · change exponentCutoff κs g c x * _ * _ = exponentCutoff κs g c x * _
+      rw [hx, zero_mul, zero_mul, zero_mul]
+    have he := congrArg (‖·‖) (H.exponentCutoff_mul_cexp_mul_prod_haarDensity x)
+    simp only [norm_mul, Complex.norm_real, Complex.norm_exp] at he
+    have hF : (f (g • x) : ℂ) = Φ (fun b ↦ LieSpace.toLieC hG (g • x b)) -
+        Ψ fun b ↦ LieSpace.toLieC hG (g • x b) :=
+      hf (g • x) fun b ↦ (H.norm_val_smul_le hx b).trans (by linarith)
+    rw [← hF, ← Complex.ofReal_neg, ← Complex.ofReal_pow, ← Complex.ofReal_div, Complex.ofReal_re,
+      Complex.add_re, Complex.div_ofNat_re, Complex.neg_re,
+      Real.norm_of_nonneg (exponentCutoff_mem_Icc _ _ _ x).1, Real.norm_of_nonneg
+        (Finset.prod_nonneg fun b _ ↦
+          div_nonneg (haarDensity_nonneg hG _) (haarDensityZero_pos hG).le)] at he
+    exact he
   let A : Set (ι → LieSpace hG) := {x | ∀ b, ‖LieSpace.val (x b)‖ ≤ c / g}
   have hA : MeasurableSet A := by
-    simp only [A, Set.ofPred_forall]
-    exact MeasurableSet.iInter fun b ↦ measurableSet_le
-      (LieSpace.continuous_val.comp (continuous_apply b)).norm.measurable measurable_const
-  have hJ' : J = ∫ x, k x * Real.exp (-Q x / 2 + T.indicator e x) := by
-    refine hJ.trans (integral_congr_ae (.of_forall fun x ↦ ?_))
-    by_cases hx : k x = 0
-    · change k x * _ * _ = k x * _
-      rw [hx, zero_mul, zero_mul, zero_mul]
-    · have hxT := hkT x hx
-      have hpos (b : ι) : 0 < haarDensity hG (g • x b) / haarDensityZero hG :=
-        div_pos (haarDensity_pos ((mem_chartBall hG).2 ((hxT b).trans_lt hlog)))
-          (haarDensityZero_pos hG)
-      change k x * _ * _ = k x * _
-      rw [Set.indicator_of_mem hxT, mul_assoc, ← Real.exp_log (Finset.prod_pos fun b _ ↦ hpos b),
-        Real.log_prod fun b _ ↦ (hpos b).ne', ← Real.exp_add]
-      congr 2
-      simp only [e]
-      ring
+    simpa only [one_smul] using measurableSet_forall_norm_val_smul_le (hG := hG) (ι := ι) 1 (c / g)
   rw [hJ']
   refine ProbabilityTheory.integral_cutoff_mul_exp_neg_half_add_pi_pos_and_abs_log_le_add_one hκ₂ hl
-    hu hk he hA (fun x ↦ ⟨?_, ?_⟩) (fun x hx ↦ ?_) heT
+    hu (measurable_exponentCutoff κs g c) (Complex.measurable_re.comp H.measurable_exponentError)
+    hA (exponentCutoff_mem_Icc κs g c) (fun x hx ↦ exponentCutoff_eq_one hκs hg hc hx)
+    (fun x _ ↦ (Complex.abs_re_le_norm _).trans (H.norm_exponentError_le x))
     ((LieSpace.measureReal_compl_forall_norm_val_le_gaussianOfForm_le hκ₂ hl
       (by positivity)).trans htail) (by norm_num) ?_
-  · exact Finset.prod_nonneg fun b _ ↦ softChiReal_nonneg _ _
-  · exact Finset.prod_le_one₀ (fun b _ ↦ softChiReal_nonneg _ _) fun b _ ↦ softChiReal_le_one _ _
-  · refine Finset.prod_eq_one fun b _ ↦ softChiReal_eq_one hκs ?_
-    rw [map_smul, norm_smul, Real.norm_of_nonneg hg.le, div_le_one hc]
-    exact (le_div_iff₀' hg).1 (hx b)
-  · have : Real.log (1 - 1 / 2) = -Real.log 2 := by rw [← Real.log_inv]; norm_num
-    linarith [Real.log_two_lt_d9]
+  have : Real.log (1 - 1 / 2) = -Real.log 2 := by rw [← Real.log_inv]; norm_num
+  linarith [Real.log_two_lt_d9]
 
 end Integral
 
