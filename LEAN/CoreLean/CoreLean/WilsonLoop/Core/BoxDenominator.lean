@@ -1,17 +1,8 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BoxChartData
-public import CoreLean.WilsonLoop.Core.BoxChartDefined
-public import CoreLean.WilsonLoop.Core.BoxExponentBounds
-public import CoreLean.WilsonLoop.Core.BoxFreeBonds
-public import CoreLean.WilsonLoop.Core.BoxGaussianBounds
-public import CoreLean.WilsonLoop.Core.BoxHessianBounds
-public import CoreLean.WilsonLoop.Core.BoxIntegralSmallness
-public import CoreLean.WilsonLoop.Core.BoxSlice
 public import CoreLean.WilsonLoop.Core.BoxDenominatorIntegral
-public import CoreLean.WilsonLoop.Core.BoxDenominatorRegime
-public import CoreLean.WilsonLoop.Core.BoxWeightSplitting
-public import CoreLean.WilsonLoop.Core.ExponentIntegral
+public import CoreLean.WilsonLoop.Core.BoxExpansionExists
+public import CoreLean.WilsonLoop.Core.BoxSlice
 public import CoreLean.WilsonLoop.GaugeGroup.HaarDensityLog
 
 /-!
@@ -43,7 +34,8 @@ the positivity of `𝒩^r_X` and the bound of `I` (`box_denominator`, reduced to
   `eq:box-density`, where `𝒩^r_X ≠ 0`; the measures are in `Core/RTerm.lean`.
 * `CoreLean.WilsonLoop.MinimiserConstants.isBoxDenominatorConstants_of_boxChartIntegral`
   reduces the proposition to positivity and a logarithmic bound on the rescaled integral.
-* `CoreLean.WilsonLoop.box_chart_integral` is the remaining integral estimate (sorried).
+* `CoreLean.WilsonLoop.box_chart_integral`: the estimate of the integral, from the expansion of the
+  exponent (`MinimiserConstants.eventually_exists_box_expansion`, sorried).
 * `CoreLean.WilsonLoop.box_denominator`: `prop:box-denominator`, the positivity of `𝒩^r_X` and the
   bound of `I^r_X`, by the preceding reduction.
 
@@ -219,90 +211,74 @@ theorem isBoxDenominatorConstants_of_boxChartIntegral
     (h.ref_le.trans ((min_le_right _ _).trans (min_le_left _ _))) n ℓ.ord_le
   rw [← hP] at hρ
   exact (h.boxDenominatorProperty_iff hbg (hcover.coversLogBall.mono hρ) _).mpr
-    (hbound S ĝ 𝔫 n ℓ P X V hSM hP { h with ref_le := h.ref_le.trans (min_le_left _ _) } R)
+    (hbound S ĝ 𝔫 n ℓ P X V hSM hP (h.mono (min_le_left _ _)) R)
 
 end MinimiserConstants
 
 /-- **The integral of Core `prop:box-denominator`**. The rescaled integral `𝒥₀`, before
-“The exponent”, is positive and satisfies `|log 𝒥₀| ≤ Cd M⁵`.
+“The exponent”, is positive and satisfies `|log 𝒥₀| ≤ Cd M⁵`, for the numbers `K` of `thm:minimiser`
+beyond some thresholds and `M_c` large in terms of `K`.
 
 This is the Core's reformulation `I = -log 𝒥`, equivalent to the real conclusion of the
 proposition by `Label.DenominatorHyp.boxDenominatorProperty_iff`. In either direction,
 after fixing `M`, `M₀` and the admissibility constants, decrease the coupling bound to
 ensure the background exists and the chart covers the cut-offs. This leaves `Cd`,
-`Mmin` and `ρmin` unchanged.
-
-`sorry`: expand the action about `V^r_Λ`. The bounds of the linear term, of the second
-derivative of the boundary term and of the cubic remainder are those of `IsExponentSplitting`.
-The integral of an exponent with these properties is estimated in
-`IsExponentSplitting.integral_pos_and_abs_log_le`. It remains to identify `D²Φ(0)` with the bracket
-of `eq:data-expansion`, which is coercive by `lem:free-hessian` and `lem:axial-poincare`, and to
-choose the numbers in the regime. -/
+`Mmin` and `ρmin` unchanged. -/
 theorem box_chart_integral {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
-    (hG : G.LieInput) {L : ℕ} (K : MinimiserConstants G r L) (hK : K.IsMinimalOrbit hr hG)
-    (eMc : ℕ) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) {c₉ B₈ : ℝ}
-    (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈) :
-    ∃ (Cd : ℝ) (Mmin : ℕ) (ρmin : ℕ → ℝ),
-      K.HoldsInDenominatorRegime hr hG eMc Mmin ρmin fun S 𝔫 _ ℓ P X V R ↦
-        0 < ℓ.boxChartIntegral P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG V ∧
-          |Real.log (ℓ.boxChartIntegral P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG V)| ≤
-            Cd * (S.M : ℝ) ^ 5 := by
-  -- Expand at the background V^r_Λ.
-  have _ := @Label.DenominatorHyp.hasBoxBackground
-  -- “The variable”: apply free data to the extension in box_background (i).
-  have _ := @Label.DenominatorHyp.freeDataProperty_of_isBoxSmall
-  -- Take s = c₉ M⁻¹⁰.  The cut-off lies in the chart, where the Haar density is positive.
-  have _ := @AdmissibleConstants.exists_box_plaquette_bound
-  have _ := @AdmissibleConstants.exists_box_chart_radius
-  have _ := @Label.boxChartIntegral_eq_integral
-  -- The rescaled cut-off imposes ‖B̂‖∞ ≤ 2ρ₀ in the matrix operator norm.
-  have _ := @norm_le_of_prod_softChiReal_smul_ne_zero.{0, 0}
-  -- “The exponent”: split on X, then use the chart representatives up to gauge.
-  have _ := @Label.boxWeightAction_eq_freeAction_sub
-  -- F = Φ - Φ_{1-ζ} in the chart, with Φ the increment of the least action.  Φ_{1-ζ} is
-  -- holomorphic, with the factor exp(-3 δ₂ M R_n) in the derivative in the direction of one bond.
-  have _ := @MinimiserConstants.IsMinimalOrbit.exists_isBoxBoundaryAction
-  -- The derivative of Φ in the direction of one bond is bounded by lem:data-action(ii).
-  have _ := @DomainSeq.norm_fderiv_plaquetteActionOn_familyOn_single_le
-  -- DΦ(0) = 0 by prop:box-background(iii), so Φ and Φ_{1-ζ} satisfy the hypotheses of the
-  -- expansion.
-  have _ := @Label.IsBoxBoundaryAction.isExponentSplitting
-  -- Hence |F(B)| ≤ 2 C_G D r, |DF(0)[δ]| ≤ C α e^{-3δ₂MR_n} √D ‖δ‖₂,
-  -- |D²Φ_{1-ζ}(0)[δ, δ]| ≤ C (α + r) e^{-3δ₂MR_n} D r⁻¹ ‖δ‖₂² and |R₃(B)| ≤ 4 C_G D r (‖B‖/r)³.
-  have _ := @IsExponentSplitting.norm_sub_le_two_mul.{0, 0}
-  have _ := @IsExponentSplitting.fderiv_fderiv_sub_zero.{0, 0}
-  have _ := @IsExponentSplitting.norm_fderiv_fderiv_right_le.{0, 0}
-  -- The minimiser in the chart is that of thm:background-field for the data e^{iB} V₀, with B on
-  -- bonds which have both ends in the last domain.
-  have _ := @Label.freeMinimiser_boxChartField
-  have _ := @Label.eqOnLayers_cubeData_boxChartField
-  -- Subtract the comparison and boundary errors from the crossing-bond Poincaré bound.
-  have _ := @mul_sq_le_sub_of_poincare
-  -- Add the boundary error to the Schur bound to obtain C_H = C_K + 2.
-  have _ := @sub_le_mul_sq_of_abs_le
-  -- For the linear term of η_E, take C = 1 and δ = 3 δ₂ M to get exp(-3 δ₂ M R_n) ≤ ε_n.
-  have _ := @AdmissibleConstants.exists_box_background_conditions
-  -- The number of the free bonds is at most 5ℓ⁴, ℓ = 1600 M.
-  have _ := @Label.IsSmallOld.card_boxFreeBonds_le
-  -- 𝖰(δ) ≥ 3 (16ℓ⁵)⁻¹ ‖δ‖₂² at the base U^r_0, for δ = 0 on G_r with its joining bond; the step by
-  -- lem:axial-poincare for the variations on the free bonds.
-  have _ := @MinimiserConstants.eventually_exists_box_hessian
-  have _ := @Label.IsSmallOld.sum_norm_sq_boxFreeBonds_le.{0}
-  -- “The integral” in `prop:box-denominator` compares J with G and bounds the tail and log G.
-  have _ := @ProbabilityTheory.integrable_cutoff_mul_exp_neg_half_add.{0}
-  -- 𝒥 > 0 and |log 𝒥| ≤ ½ d D (log 2π + max{|log κ''|, |log C_H|}) + 1 from the splitting, the
-  -- two bounds of H₂, η_E ≤ 1/4 and the mass 1/2 of the tail.
-  have _ := @IsExponentSplitting.integral_pos_and_abs_log_le.{0}
-  -- The Haar term of η_E: |Σ_b log (σ(g B̂(b))/σ₀)| ≤ C D (M₀ ε_n)² on the support of the cut-off.
-  have _ := @exists_abs_sum_log_haarDensity_div_le.{0}
-  -- The choice of γ₀ which makes η_E, the sum of the linear, cubic and Haar errors, small.
-  have _ := @AdmissibleConstants.exists_box_integral_error_le
-  -- The choice of Mmin, ρmin and γ₀ which makes the mass of the tail,
-  -- 2 d D exp(-κ'' ρ₀²/(2 N d)), at most 1/2 (or any other tolerance).
-  have _ := @exists_box_gaussian_tail_le
-  -- The choice of Mmin which bounds the right-hand side by Cd M⁵.
-  have _ := @exists_box_gaussian_log_cost_le
-  sorry
+    (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
+    ∀ᶠ K in MinimiserConstants.orbitRegime L hr hG, ∀ᶠ eMc in Filter.atTop, ∀ c₉ B₈ : ℝ,
+      K.IsFreeDataConstants hr hG eMc c₉ B₈ → ∃ (Cd : ℝ) (Mmin : ℕ) (ρmin : ℕ → ℝ),
+        K.HoldsInDenominatorRegime hr hG eMc Mmin ρmin fun S 𝔫 _ ℓ P X V R ↦
+          0 < ℓ.boxChartIntegral P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG V ∧
+            |Real.log (ℓ.boxChartIntegral P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG V)| ≤
+              Cd * (S.M : ℝ) ^ 5 := by
+  filter_upwards [MinimiserConstants.eventually_exists_box_expansion hr hG hL,
+    MinimiserConstants.eventually_isMinimalOrbit] with K hE hK
+  filter_upwards [hE, K.eventually_le_blockSize (K.R₂ * K.M₁)] with eMc hE hMc c₉ B₈ hc
+  obtain ⟨E, hE⟩ := hE c₉ B₈ hc
+  obtain ⟨c₁₀, C₁₄, hb⟩ := box_general hr hG K hK eMc hMc hc
+  obtain ⟨Cσ, hCσ, rσ, hrσ, hσ⟩ := exists_abs_sum_log_haarDensity_div_le hG
+  obtain ⟨Mmin, ρmin, hMmin, hnum⟩ := E.exists_integralConditions (NeZero.pos N)
+    (Module.finrank ℝ (GaugeGroup.LieSpace hG)) hCσ.le hrσ
+  have hB₈ : 0 < B₈ := one_pos.trans_le hc.one_le
+  refine ⟨1, Mmin, ρmin, fun M hM M₀ hM₀ a ha ↦ ?_⟩
+  have hM' : 0 < (M : ℝ) := by exact_mod_cast hMmin.trans_le hM
+  obtain ⟨γ₁, hγ₁, h₁⟩ := hE M M.zero_le M₀ hM₀ a (ha.imp_right fun h ↦
+    ⟨h.1, (mul_pos hM₀ a.A₀_pos).le⟩)
+  obtain ⟨γ₂, hγ₂, h₂⟩ := hnum M hM M₀ hM₀ a ha
+  obtain ⟨γ₃, hγ₃, h₃⟩ := a.exists_box_plaquette_bound M hB₈.le hM₀
+    (mul_pos hc.pos (pow_pos (inv_pos.2 hM') 10))
+  let γ₄ := min (a.boxCouplingBound L M c₁₀) (a.boxCouplingBound L M (c₉ / (5 * B₈)))
+  have hγ₄ : 0 < γ₄ := lt_min (a.boxCouplingBound_pos _ _ _) (a.boxCouplingBound_pos _ _ _)
+  refine ⟨min (min γ₁ γ₂) (min γ₃ γ₄), lt_min (lt_min hγ₁ hγ₂) (lt_min hγ₃ hγ₄), ?_⟩
+  intro S ĝ 𝔫 n ℓ P X V hSM hP h R
+  obtain ⟨⟨hg₁, hg₂⟩, hg₃, hg₄⟩ := le_min_iff.1 h.ref_le |>.imp le_min_iff.1 le_min_iff.1
+  obtain ⟨hg₅, hg₆⟩ := le_min_iff.1 hg₄
+  obtain ⟨Φ, Ψ, hΦ⟩ := h₁ S ĝ 𝔫 n ℓ P X V hSM hP
+    (h.mono ((min_le_left _ _).trans (min_le_left _ _))) R
+  have hD := hSM ▸ h.isSmallOld.card_boxFreeBonds_le R
+  have hn := h₂ h.isAdmissible hSM h.κs_le hg₂ n ℓ.ord_le _ hD
+  have hp := h₃ h.isAdmissible hSM h.κs_le hg₃ n ℓ.ord_le
+  have hSL : S.L = L := h.minimiserSetting.L_eq
+  subst hSL hSM hP
+  have hs := h.isAdmissible.box_smallness hb.pos hg₅ ℓ.ord_le
+  obtain ⟨Ve, he, hVe⟩ := (h.box_background_of_isBoxSmall hb hs).1
+  have hf := h.freeDataProperty_of_isBoxSmall hc (h.isAdmissible.box_smallness
+    (div_pos hc.pos (by positivity)) hg₆ ℓ.ord_le) he hVe
+  have hε := S.ε_pos n ℓ.ord_le
+  have hM₁ : 1 ≤ 1600 * (S.M : ℝ) := by
+    have : (1 : ℝ) ≤ S.M := by exact_mod_cast hMmin.trans_le hM
+    linarith
+  have hbound := hΦ.boxChartIntegral_pos_and_abs_log_le
+    (h.hasBoxBackground_of_isBoxSmall hb hs R) hf
+    (c := P.M₀ * S.ε n) (by rw [h.ε_eq, ENNReal.toReal_ofReal hε.le]) h.g_eq.symm
+    (mul_pos hM₀ hε) (h.isAdmissible.coupling_pos ℓ.ord_le) (h.κs_eq ▸ S.κs_pos)
+    (h.κs_eq ▸ h.κs_le.trans (by norm_num)) (by rw [h.κs_eq]; exact hp)
+    ((mul_le_of_le_one_right E.C₀_nonneg (Real.exp_le_one_iff.2 (neg_nonpos.2
+      (mul_nonneg (mul_nonneg zero_le_three E.δ₂_pos.le) (by positivity))))).trans E.C₀_le)
+    hn.size_add_radius_le (by positivity) hn.four_mul_cutoff_le hn.two_mul_cutoff_lt
+    (fun B hB ↦ (hσ hn.cutoff_le B hB).trans_eq (by rw [Fintype.card_coe])) hn.error_le hn.tail_le
+  exact ⟨hbound.1, hbound.2.trans (by rw [one_mul]; exact hn.cost_le)⟩
 
 /-- **`prop:box-denominator`** (Core, the denominator): the positivity of `𝒩^r_X` and the bound
 `‖I‖ ≤ C₁₄ M⁵` of the function `I` of `eq:box-denominator` (`Label.log_boxNormaliser_eq`).  Let `K`
@@ -321,10 +297,11 @@ theorem box_denominator {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRadius
         K.IsBoxDenominatorConstants hr hG eMc c₉ Cd Mmin ρmin := by
   -- The remainder in `eq:box-denominator` depends only on the outer field.
   have _ := @Label.DenominatorHyp.boxRemainder_glue
-  filter_upwards [MinimiserConstants.eventually_isMinimalOrbit] with K hK
-  filter_upwards [K.eventually_le_blockSize (K.R₂ * K.M₁)] with eMc hMc c₉ B₈ hc
+  filter_upwards [box_chart_integral hr hG hL, MinimiserConstants.eventually_isMinimalOrbit]
+    with K hJ hK
+  filter_upwards [hJ, K.eventually_le_blockSize (K.R₂ * K.M₁)] with eMc hJ hMc c₉ B₈ hc
   obtain ⟨c₁₀, C₁₄, hb⟩ := box_general hr hG K hK eMc hMc hc
-  obtain ⟨Cd, Mmin, ρmin, hJ⟩ := box_chart_integral hr hG K hK eMc hMc hc
+  obtain ⟨Cd, Mmin, ρmin, hJ⟩ := hJ c₉ B₈ hc
   exact ⟨Cd, Mmin, ρmin, MinimiserConstants.isBoxDenominatorConstants_of_boxChartIntegral hb hJ⟩
 
 end WilsonLoop

@@ -25,8 +25,8 @@ constants are chosen, and what `prop:box-background` and `lem:free-hessian` give
 * `MinimiserConstants.eventually_exists_box_hessian`: the lower bound of the second derivative at
   the background `V^r_Λ`, `Re 𝖰(δ) ≥ 3 (16 ℓ⁵)⁻¹ ‖δ‖₂²` with `ℓ = 1600 M`, in the regime of the
   proposition.
-* `Label.DenominatorHyp.boxBackgroundProperty_of_isBoxSmall` is the conclusion of
-  `prop:box-background`(i) at the fields of the proposition.
+* `Label.DenominatorHyp.box_background_of_isBoxSmall` is `prop:box-background`(i) at the fields of
+  the proposition, `Label.DenominatorHyp.boxBackgroundProperty_of_isBoxSmall` its part on `V^r_Λ`.
 * `CoreLean.WilsonLoop.Label.DenominatorHyp.hasBoxBackground_of_isBoxSmall` and
   `CoreLean.WilsonLoop.Label.DenominatorHyp.boxRemainder_glue_of_isBoxSmall` give the existence
   of `V^r_Λ` and dependence of `I^r_X` on the outer field alone under the size conditions of
@@ -72,15 +72,22 @@ variable [NeZero N] {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L}
 
 include h hb
 
+omit hb in
+/-- The hypotheses of `prop:box-denominator` for a larger bound of the reference couplings. -/
+theorem mono {γ₁ : ℝ} (hγ : γ₀ ≤ γ₁) : ℓ.DenominatorHyp K hr hG eMc a γ₁ S ĝ 𝔫 P X V :=
+  { h with ref_le := h.ref_le.trans hγ }
+
 /-- The size conditions of `prop:box-background` at the order of `prop:box-denominator`,
 by Core `lem:last-tests-conditions` with the positive `c₁₀` of `prop:box-general`. -/
 theorem isBoxSmall (hγ : γ₀ ≤ a.boxCouplingBound S.L S.M c₁₀) : S.IsBoxSmall c₁₀ n :=
   h.isAdmissible.box_smallness hb.pos (h.ref_le.trans hγ) ℓ.ord_le
 
-/-- **The conclusion of `prop:box-background`(i) at the fields of `prop:box-denominator`** (Core),
-for the numbers `𝔫` and every isometry `r`, given `R_n ≥ 7` and `eq:box-smallness` at the order in
-question. -/
-theorem boxBackgroundProperty_of_isBoxSmall (hsmall : S.IsBoxSmall c₁₀ n) :
+/-- **`prop:box-background`(i) at the fields of `prop:box-denominator`** (Core), for the numbers `𝔫`
+and every isometry `r`, given `R_n ≥ 7` and `eq:box-smallness` at the order in question: the
+extension `V^e` of the outer field, with plaquettes at most `5 ε_n`, and the bounds of `V^r_Λ`. -/
+theorem box_background_of_isBoxSmall (hsmall : S.IsBoxSmall c₁₀ n) :
+    (∃ Ve ∈ GField.extensions (ℓ.treatedBoxBonds P X) V,
+      S.PlaqSmallOn n ℓ.ord_le ((S.pi n ℓ.ord_le).unionSites X) (5 * S.ε n) Ve) ∧
     𝔫.cubeTest.BoxBackgroundProperty 𝔫.𝔱 n ℓ.ord_le ((S.pi n ℓ.ord_le).unionSites X)
       (ℓ.treatedBox P.toOperationParams X) (c₉ * (S.M : ℝ)⁻¹ ^ 10) V
       (5 * B₈ * (S.M : ℝ) ^ 6 * S.ε n) (C₁₄ * (S.M : ℝ) ^ 7 * S.ε n)
@@ -92,10 +99,21 @@ theorem boxBackgroundProperty_of_isBoxSmall (hsmall : S.IsBoxSmall c₁₀ n) :
   rw [boxTestFactorAt, h.κs_eq, h.ε_eq, ENNReal.toReal_ofReal hε.le, hS.cubeTest_eq] at h1
   rw [h.κs_eq, h.ε_eq, hS.cubeTest_eq] at h2
   rw [hS.cubeTest_eq]
-  exact (box_background hr hG K eMc (hS.L_eq ▸ hS.R₂_mul_M₁_le) hb
+  obtain ⟨⟨Ve, he, hVe, -⟩, H⟩ := box_background hr hG K eMc (hS.L_eq ▸ hS.R₂_mul_M₁_le) hb
     S.toCubeSystem hS.L_eq hS.eMc_le_mT hS.eMc_le_eM₂ 𝔫.𝔱 n ℓ P.toOperationParams X h.isSmallOld
     S.κs S.κs_pos h.κs_le hsmall.seven_le_R (S.ε n) hε hsmall.pow_sixteen_mul_ε_le
-    hsmall.pow_five_mul_R_mul_ε_le V h1 h2).2
+    hsmall.pow_five_mul_R_mul_ε_le V h1 h2
+  exact ⟨⟨Ve, he, hVe⟩, H⟩
+
+/-- **The conclusion of `prop:box-background`(i) at the fields of `prop:box-denominator`** (Core),
+for the numbers `𝔫` and every isometry `r`, given `R_n ≥ 7` and `eq:box-smallness` at the order in
+question. -/
+theorem boxBackgroundProperty_of_isBoxSmall (hsmall : S.IsBoxSmall c₁₀ n) :
+    𝔫.cubeTest.BoxBackgroundProperty 𝔫.𝔱 n ℓ.ord_le ((S.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X) (c₉ * (S.M : ℝ)⁻¹ ^ 10) V
+      (5 * B₈ * (S.M : ℝ) ^ 6 * S.ε n) (C₁₄ * (S.M : ℝ) ^ 7 * S.ε n)
+      (5 * K.B₃ * B₈ * (S.M : ℝ) ^ 6 * S.ε n) :=
+  (h.box_background_of_isBoxSmall hb hsmall).2
 
 /-- **`V^r_Λ` exists at the fields of `prop:box-denominator`** (Core, `prop:box-background`(i)), for
 every isometry `r`, given `R_n ≥ 7` and `eq:box-smallness` at the order in question. -/
