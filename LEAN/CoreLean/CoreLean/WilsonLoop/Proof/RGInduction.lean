@@ -29,6 +29,9 @@ public import CoreLean.WilsonLoop.Core.MinimiserPairs
 public import CoreLean.WilsonLoop.Core.SpaceStabilityII
 public import CoreLean.WilsonLoop.Proof.TermPolarisation
 public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
+public import CoreLean.WilsonLoop.Core.FluctuationFactor
+public import CoreLean.WilsonLoop.Core.GaugeFixingWeight
+public import CoreLean.WilsonLoop.Core.LargeFieldFactors
 
 /-!
 # The RG induction of [WL]: the construction with its labelled terms at the stopping step
@@ -421,6 +424,19 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @PairOn.move_ofCurrent_J
   have _ := @RetainedVariational.IsBackgroundFieldOn.ofCurrent_J
   have _ := @ofCurrent_zoneE_J
+  -- the large-field factors of Core §14.6, from which `lem:step-component-factor` and
+  -- `prop:large-field-factors` bound the factors of the components after a step: the factor of a
+  -- large fluctuation (`lem:fluctuation-factor`), the action above a coarse plaquette
+  -- (`lem:coarse-plaquette-action`), two fields with the same average on a coarse bond
+  -- (`lem:block-bond-comparison`), and the weight of the gauge fixing (`lem:gauge-fixing-weight`)
+  have _ := @GaugeGroup.LieSpace.integral_prod_indicator_mul_exp_neg_le.{0}
+  have _ := @Scales.half_sq_plaqDev_fieldAverage_sub_le_sum_sq
+  have _ := @exists_norm_mul_inv_sub_one_le_of_stepAverage_eq
+  have _ := @TransportRule.lintegral_mul_gaugeFixingWeight_mul_axialCutoff
+  have _ := @exists_isHaarDensityRadius
+  have _ := @gaugeNormalisation_ge
+  have _ := @gaugeNormalisation_le
+  have _ := @gaugeBallVolume_div_gaugeNormalisation_le
   sorry
 
 end WilsonLoop
