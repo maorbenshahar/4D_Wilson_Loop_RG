@@ -150,6 +150,7 @@ import CoreLean.WilsonLoop.Core.BoundaryField
 import CoreLean.WilsonLoop.Core.BoundaryGeometry
 import CoreLean.WilsonLoop.Core.BoxBackground
 import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
+import CoreLean.WilsonLoop.Core.BoxBoundaryGradient
 import CoreLean.WilsonLoop.Core.BoxChartCritical
 import CoreLean.WilsonLoop.Core.BoxChartData
 import CoreLean.WilsonLoop.Core.BoxChartDefined

@@ -135,6 +135,15 @@ end Family
 
 variable {Z : Finset (Site S.size)} {U : Config N S.size}
 
+variable (φ) in
+/-- The configuration moved by the family, read on the two fine lattices. -/
+theorem expMul_lieCRows (U : Config N S.size) (A : ↥s → G.lieCSubmodule hG) :
+    expMul (aC D.toSeqDom) (φ (D.lieCRows hG j s A)) (U.cast D.size_eq_N0) =
+      (expMul (S.spacing 0) (D.familyOn hG j s φ A) U).cast D.size_eq_N0 := by
+  have ha : aC D.toSeqDom = (S.spacing 0 : ℂ) := congrArg _ (a0_toSeqDom D)
+  rw [expMul_cast, familyOn, Form1.cast_cast, ha]
+  rfl
+
 /-- **`Φ` is the increment of the action on the support** (Core `eq:data-action`), read on the fine
 lattice of the scales. -/
 theorem dataAction_lieCRows (A : ↥s → G.lieCSubmodule hG) :
@@ -146,12 +155,7 @@ theorem dataAction_lieCRows (A : ↥s → G.lieCSubmodule hG) :
       (Z.map (Site.castEquiv D.size_eq_N0).toEmbedding : Finset _) := by
     rw [Finset.coe_map]
     rfl
-  have ha : aC D.toSeqDom = (S.spacing 0 : ℂ) := congrArg _ (a0_toSeqDom D)
-  have hE : expMul (aC D.toSeqDom) (φ (D.lieCRows hG j s A)) (U.cast D.size_eq_N0) =
-      (expMul (S.spacing 0) (D.familyOn hG j s φ A) U).cast D.size_eq_N0 := by
-    rw [expMul_cast, familyOn, Form1.cast_cast, ha]
-    rfl
-  rw [hW, dataAction_eq_plaquetteActionOn_sub, hE]
+  rw [hW, dataAction_eq_plaquetteActionOn_sub, expMul_lieCRows]
   exact congrArg₂ _ (plaquetteActionOn_cast D.size_eq_N0 Z 1 _)
     (plaquetteActionOn_cast D.size_eq_N0 Z 1 _)
 

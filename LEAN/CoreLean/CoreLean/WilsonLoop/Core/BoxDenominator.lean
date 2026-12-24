@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.AveragedPlaquettes
 import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
+import CoreLean.WilsonLoop.Core.BoxBoundaryGradient
 import CoreLean.WilsonLoop.Core.BoxChartData
 import CoreLean.WilsonLoop.Core.BoxChartDefined
 import CoreLean.WilsonLoop.Core.BoxFreeBonds
@@ -9,7 +10,6 @@ import CoreLean.WilsonLoop.Core.BoxIntegralSmallness
 import CoreLean.WilsonLoop.Core.BoxMinimiserFamily
 import CoreLean.WilsonLoop.Core.BoxSlice
 import CoreLean.WilsonLoop.Core.BoxDenominatorIntegral
-import CoreLean.WilsonLoop.Core.BoxWeightDistance
 import CoreLean.WilsonLoop.Core.BoxWeightSplitting
 import CoreLean.WilsonLoop.Core.FreeHessianComparison
 import CoreLean.WilsonLoop.Core.LastTestsConditions
@@ -403,8 +403,6 @@ theorem box_chart_integral {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRad
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_boxMinimiser_family
   -- Both terms continue analytically in B.
   have _ := @Label.analyticOnNhd_boxExponent
-  -- The boundary correction is supported at least 7 M R_n a_n from the free bonds.
-  have _ := @Label.IsSmallOld.le_dinf_of_mem_boxFreeBonds
   -- The unweighted action has no linear term there, by prop:box-background(iii).
   have _ := @Label.hasFDerivAt_freeAction_boxChartField
   have _ := @Label.hasDerivAt_freeAction_boxChartField
@@ -443,11 +441,11 @@ theorem box_chart_integral {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRad
   have _ := @ProbabilityTheory.measureReal_exists_lt_abs_inner_gaussianOfForm_le.{0, 0}
   have _ := @ProbabilityTheory.integral_exp_neg_half_mem_Icc.{0}
   have _ := @ProbabilityTheory.abs_log_integral_exp_neg_half_sub_le.{0}
-  -- The bound of DΦ in the direction of one bond of 𝖡, by lem:data-action(ii), and the decay of the
-  -- derivative of the minimiser away from this bond, for DΦ_{1−ζ}.
-  have _ := @Label.IsSmallOld.mem_layerBonds_of_mem_boxFreeBonds
+  -- The bound of DΦ in the direction of one bond of 𝖡, by lem:data-action(ii), and that of
+  -- DΦ_{1−ζ}, with the factor exp(-3 δ₂ M R_n), as the weight 1 - ζ_X is at least 7 M R_n a_n from
+  -- the free bonds.  The base is regular with B₃ ε by freeMinimiser_mem_regularFields.
   have _ := @DomainSeq.norm_fderiv_plaquetteActionOn_familyOn_single_le
-  have _ := @DomainSeq.derivativeBounds_familyOn_single
+  have _ := @Label.IsSmallOld.norm_fderiv_boxBoundaryAction_le
   -- The Haar term of η_E: |Σ_b log (σ(g B̂(b))/σ₀)| ≤ C D (M₀ ε_n)² on the support of the cut-off.
   have _ := @exists_abs_sum_log_haarDensity_div_le.{0}
   -- The choice of γ₀ which makes η_E, the sum of the linear, cubic and Haar errors, small.
