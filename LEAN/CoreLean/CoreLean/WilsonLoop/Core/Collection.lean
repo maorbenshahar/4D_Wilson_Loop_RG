@@ -172,6 +172,47 @@ theorem linSizeRel_contractTo_succ_le {i : ℕ} (hji : j ≤ i) (hi : i + 1 ≤ 
 
 end CubeSystem
 
+/-! ### Upstream's names, indexed by the depth -/
+
+namespace CubeSystem
+
+variable (C : CubeSystem)
+
+/-- **`X^{(D)}`, indexed by the depth `D`**: upstream's name for `contractTo`, `X^{(D)}` from the
+grid `π_j` to the grid `π_{j+D}`, by recursion on `D` (`contractIter_eq_contractTo`). -/
+def contractIter (j : ℕ) : (D : ℕ) → (h : j + D ≤ C.k) → Finset (C.pi j (by omega)).Idx →
+    Finset (C.pi (j + D) h).Idx
+  | 0, _, X => X
+  | D + 1, h, X =>
+    CubeGrid.meet (C.pi (j + D) (by omega)) (C.pi (j + D + 1) h) (contractIter j D (by omega) X)
+
+variable {C} {j : ℕ}
+
+/-- `X^{(D)}` indexed by the depth is `contractTo` to the scale `j + D`. -/
+theorem contractIter_eq_contractTo {D : ℕ} (h : j + D ≤ C.k)
+    (X : Finset (C.pi j (by omega)).Idx) :
+    C.contractIter j D h X = C.contractTo (by omega) (Nat.le_add_right j D) h X := by
+  induction D with
+  | zero => exact (contractTo_self (hj := by omega) h X).symm
+  | succ D ih =>
+    rw [contractTo_succ (Nat.le_add_right j D) h, ← ih]
+    rfl
+
+/-- `X^{(D)}` of a connected union is connected: upstream's name for `IsConn.contractTo`. -/
+theorem IsConn.contractIter {D : ℕ} (h : j + D ≤ C.k) {X : Finset (C.pi j (by omega)).Idx}
+    (hX : Cubes.IsConn X) : Cubes.IsConn (C.contractIter j D h X) := by
+  rw [contractIter_eq_contractTo]
+  exact IsConn.contractTo (Nat.le_add_right j D) h hX
+
+/-- `X ⊆ X^{(D)}` as sets of sites: upstream's name for `unionSites_subset_contractTo`. -/
+theorem unionSites_subset_contractIter {D : ℕ} (h : j + D ≤ C.k)
+    (X : Finset (C.pi j (by omega)).Idx) :
+    (C.pi j (by omega)).unionSites X ⊆ (C.pi (j + D) h).unionSites (C.contractIter j D h X) := by
+  rw [contractIter_eq_contractTo]
+  exact unionSites_subset_contractTo (Nat.le_add_right j D) h X
+
+end CubeSystem
+
 /-! ### The depth -/
 
 /-- **The radii of the collection** (Core, `def:collection`): radii `ρ₀ = (ρ_{0,i})`,

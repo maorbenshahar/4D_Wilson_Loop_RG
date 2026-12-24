@@ -290,19 +290,19 @@ theorem IsLayerPairRep.deepRestrict
   have ht0 : 0 ≤ t := div_nonneg (C.spacing_pos j).le (C.spacing_pos m).le
   have ht1 : t ≤ 1 := (div_le_one (C.spacing_pos m)).2 (C.spacing_monotone hjm.le)
   rw [← ht'] at h₀ h₁
-  have hc0 : 0 ≤ layerFactorPlus β R.θ m m :=
-    layerFactorPlus_nonneg hβ₀ hβ₁ R.θ_pos.le R.θ_lt_one.le m m
-  have hc1 : layerFactorPlus β R.θ m m ≤ 1 :=
+  have hc0 : 0 ≤ layerFactorPlus R.θ β m m :=
+    layerFactorPlus_nonneg R.θ_pos.le R.θ_lt_one.le hβ₀ hβ₁ m m
+  have hc1 : layerFactorPlus R.θ β m m ≤ 1 :=
     (layerFactorPlus_le_layerFactor hβ₀ hβ₁ R.θ_lt_one.le m m).trans (by simp)
   -- the bounds at the scale `m` and at the scale `j`
-  have e₀ : t * (layerFactorPlus β R.θ m m * R.ρ₀ m) ≤ R.θ * layerFactor β j j * R.ρ₀ j := by
+  have e₀ : t * (layerFactorPlus R.θ β m m * R.ρ₀ m) ≤ R.θ * layerFactor β j j * R.ρ₀ j := by
     rw [layerFactor_self, mul_one]
     exact (mul_le_mul_of_nonneg_left (mul_le_of_le_one_left (R.ρ₀_pos m).le hc1) ht0).trans h₀
-  have e₁ : t * (layerFactorPlus β R.θ m m * R.ρ₁ m) ≤ R.θ * layerFactor β j j * R.ρ₁ j := by
+  have e₁ : t * (layerFactorPlus R.θ β m m * R.ρ₁ m) ≤ R.θ * layerFactor β j j * R.ρ₁ j := by
     rw [layerFactor_self, mul_one]
     exact (mul_le_mul_of_nonneg_left (mul_le_of_le_one_left (R.ρ₁_pos m).le hc1) ht0).trans h₁
-  have hρ₀ : 0 ≤ layerFactorPlus β R.θ m m * R.ρ₀ m := mul_nonneg hc0 (R.ρ₀_pos m).le
-  have hρ₁ : 0 ≤ layerFactorPlus β R.θ m m * R.ρ₁ m := mul_nonneg hc0 (R.ρ₁_pos m).le
+  have hρ₀ : 0 ≤ layerFactorPlus R.θ β m m * R.ρ₀ m := mul_nonneg hc0 (R.ρ₀_pos m).le
+  have hρ₁ : 0 ≤ layerFactorPlus R.θ β m m * R.ρ₁ m := mul_nonneg hc0 (R.ρ₁_pos m).le
   -- the layers: only the top one, which is `X` at both scales
   have hlay : ∀ n ≤ j, ∀ x, x ∈ layerOf Ω j X n → n = j ∧ x ∈ layerOf Ω m X m := by
     intro n hn x hx
@@ -339,7 +339,7 @@ theorem IsLayerPairRep.deepRestrict
     · have hs := (h.size m le_rfl).of_scale_le hjm.le
         (div_nonneg hρ₀ (zero_le_one.trans R.one_le_CJ)) hβd
       refine (hs.mono subset_rfl (by rw [hXj.layerOf_self, hX.layerOf_self])).mono_const ?_
-      change t ^ 2 * (layerFactorPlus β R.θ m m * R.ρ₀ m / R.CJ) ≤
+      change t ^ 2 * (layerFactorPlus R.θ β m m * R.ρ₀ m / R.CJ) ≤
         R.θ * layerFactor β n n * R.ρ₀ n / R.CJ
       rw [mul_div_assoc']
       refine div_le_div_of_nonneg_right ?_ (zero_le_one.trans R.one_le_CJ)
@@ -412,7 +412,7 @@ theorem IsLayerPairRep.deepRestrict
     change C.spacing n * ‖A' b.1 b.2‖ ≤ R.θ * layerFactor β n n * R.ρ₁ n
     calc C.spacing n * ‖A' b.1 b.2‖ = t * (C.spacing m * ‖A' b.1 b.2‖) := by
           rw [ht]; field_simp; rw [mul_div_cancel_right₀ _ (C.spacing_pos m).ne']
-      _ ≤ t * (layerFactorPlus β R.θ m m * R.ρ₁ m) :=
+      _ ≤ t * (layerFactorPlus R.θ β m m * R.ρ₁ m) :=
           mul_le_mul_of_nonneg_left (h.form_le m le_rfl b hb hx') ht0
       _ ≤ _ := e₁
   · obtain ⟨rfl, hx'⟩ := hlay n hn x hx
@@ -423,7 +423,7 @@ theorem IsLayerPairRep.deepRestrict
     rw [e, mul_assoc]
     have := deep_aux hρ₁ ht0 ht1 zero_le_one e₁
     simp only [mul_one] at this
-    calc t ^ 2 * (C.spacing m ^ 2 * ‖_‖) ≤ t ^ 2 * (layerFactorPlus β R.θ m m * R.ρ₁ m) :=
+    calc t ^ 2 * (C.spacing m ^ 2 * ‖_‖) ≤ t ^ 2 * (layerFactorPlus R.θ β m m * R.ρ₁ m) :=
           mul_le_mul_of_nonneg_left hg (sq_nonneg _)
       _ ≤ _ := by linarith
 

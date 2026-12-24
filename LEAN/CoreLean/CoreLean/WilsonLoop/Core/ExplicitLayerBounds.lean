@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ExplicitConditions
 public import CoreLean.WilsonLoop.Core.LayerPairSpace
 public import CoreLean.WilsonLoop.Core.PairSpaceGauge
 
@@ -27,7 +28,8 @@ transformations with values in `G` applied to the pair, its gauge field and the 
 
 * `CoreLean.WilsonLoop.layerMargin β θ`: the number `ϰ = min{βθ/2, (1 - θ)(1 - β)}` of
   `eq:layer-factor-plus`.
-* `CoreLean.WilsonLoop.layerFactorPlus β θ j i`: the factor `c⁺_{j,i} = θ c_{j,i} + ϰ 2^{-(j-i)}`.
+  The factor `c⁺_{j,i} = θ c_{j,i} + ϰ 2^{-(j-i)}` is upstream's `layerFactorPlus θ β j i`
+  (`Core/ExplicitConditions.lean`), read through `layerFactorPlus_eq`.
 * `CoreLean.WilsonLoop.LayerBounds.explicit ρ₀ ρ₁ C_J d ϑ`: the bounds of (E1)–(E4) with the
   factors `d` and the number `ϑ`.
 * `CoreLean.WilsonLoop.EvaluationRadii`: the radii `ρ₀`, `ρ₁`, `ρ₂`, the number `C_J ≥ 1` and the
@@ -98,10 +100,11 @@ open LatticePaths
 def layerMargin (β θ : ℝ) : ℝ := min (β * θ / 2) ((1 - θ) * (1 - β))
 
 /-- **The factors `c⁺_{j,i}` of the explicit conditions with the radii `ρ⁺`** (Core
-`eq:layer-factor-plus`): `c⁺_{j,i} = θ c_{j,i} + ϰ 2^{-(j-i)}`, with the factors `c_{j,i}` of
-`eq:layer-factor` (`layerFactor`). -/
-def layerFactorPlus (β θ : ℝ) (j i : ℕ) : ℝ :=
-  θ * layerFactor β j i + layerMargin β θ * (2⁻¹ : ℝ) ^ (j - i)
+`eq:layer-factor-plus`): upstream's `layerFactorPlus θ β j i = θ c_{j,i} + ϰ 2^{-(j-i)}`, with the
+factors `c_{j,i}` of `eq:layer-factor` (`layerFactor`) and the margin `ϰ = layerMargin β θ`. -/
+theorem layerFactorPlus_eq (θ β : ℝ) (j i : ℕ) :
+    layerFactorPlus θ β j i = θ * layerFactor β j i + layerMargin β θ * (2⁻¹ : ℝ) ^ (j - i) :=
+  rfl
 
 variable {β θ : ℝ}
 
@@ -123,23 +126,23 @@ theorem one_sub_le_layerFactor (hβ : 0 ≤ β) (j i : ℕ) : 1 - β ≤ layerFa
 
 /-- `c⁺_{j,j} = θ + ϰ` on the layer of the scale itself. -/
 @[simp]
-theorem layerFactorPlus_self (β θ : ℝ) (j : ℕ) : layerFactorPlus β θ j j = θ + layerMargin β θ := by
-  simp [layerFactorPlus]
+theorem layerFactorPlus_self (θ β : ℝ) (j : ℕ) : layerFactorPlus θ β j j = θ + layerMargin β θ := by
+  simp [layerFactorPlus_eq]
 
 /-- **`θ c_{j,i} < c⁺_{j,i}`** (Core `eq:layer-factor-plus`), for `β, θ ∈ (0, 1)`. -/
 theorem mul_layerFactor_lt_layerFactorPlus (hβ₀ : 0 < β) (hβ₁ : β < 1) (hθ₀ : 0 < θ)
-    (hθ₁ : θ < 1) (j i : ℕ) : θ * layerFactor β j i < layerFactorPlus β θ j i :=
+    (hθ₁ : θ < 1) (j i : ℕ) : θ * layerFactor β j i < layerFactorPlus θ β j i :=
   lt_add_of_pos_right _ (mul_pos (layerMargin_pos hβ₀ hβ₁ hθ₀ hθ₁) (by positivity))
 
 /-- `θ c_{j,i} ≤ c⁺_{j,i}` for `β, θ ∈ [0, 1]`. -/
 theorem mul_layerFactor_le_layerFactorPlus (hβ₀ : 0 ≤ β) (hβ₁ : β ≤ 1) (hθ₀ : 0 ≤ θ)
-    (hθ₁ : θ ≤ 1) (j i : ℕ) : θ * layerFactor β j i ≤ layerFactorPlus β θ j i :=
+    (hθ₁ : θ ≤ 1) (j i : ℕ) : θ * layerFactor β j i ≤ layerFactorPlus θ β j i :=
   le_add_of_nonneg_right (mul_nonneg (layerMargin_nonneg hβ₀ hβ₁ hθ₀ hθ₁) (by positivity))
 
 /-- **`c⁺_{j,i} ≤ c_{j,i}`** (Core `eq:layer-factor-plus`), for `β ∈ [0, 1]` and `θ ≤ 1`: the
 margin `ϰ 2^{-(j-i)} ≤ (1 - θ)(1 - β)` is at most `(1 - θ) c_{j,i}`. -/
 theorem layerFactorPlus_le_layerFactor (hβ₀ : 0 ≤ β) (hβ₁ : β ≤ 1) (hθ₁ : θ ≤ 1) (j i : ℕ) :
-    layerFactorPlus β θ j i ≤ layerFactor β j i := by
+    layerFactorPlus θ β j i ≤ layerFactor β j i := by
   have hp : (2⁻¹ : ℝ) ^ (j - i) ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
   have hp₀ : (0 : ℝ) ≤ 2⁻¹ ^ (j - i) := by positivity
   have hc := one_sub_le_layerFactor hβ₀ j i
@@ -148,22 +151,16 @@ theorem layerFactorPlus_le_layerFactor (hβ₀ : 0 ≤ β) (hβ₁ : β ≤ 1) (
     · exact (mul_le_of_le_one_right h hp).trans (min_le_right _ _)
     · exact (mul_nonpos_of_nonpos_of_nonneg h hp₀).trans
         (mul_nonneg (sub_nonneg.2 hθ₁) (sub_nonneg.2 hβ₁))
-  unfold layerFactorPlus
+  rw [layerFactorPlus_eq]
   nlinarith [mul_le_mul_of_nonneg_left hc (sub_nonneg.2 hθ₁)]
 
 /-- **`(1 - β)/2 ≤ c⁺_{j,i}`** for `β ∈ [0, 1]` and `θ ∈ [1/2, 1]`: `c⁺_{j,i} ≥ θ c_{j,i}` and
 `c_{j,i} ≥ 1 - β`. -/
 theorem half_mul_one_sub_le_layerFactorPlus (hβ₀ : 0 ≤ β) (hβ₁ : β ≤ 1) (hθ₀ : 1 / 2 ≤ θ)
-    (hθ₁ : θ ≤ 1) (j i : ℕ) : (1 - β) / 2 ≤ layerFactorPlus β θ j i := by
+    (hθ₁ : θ ≤ 1) (j i : ℕ) : (1 - β) / 2 ≤ layerFactorPlus θ β j i := by
   have hc := one_sub_le_layerFactor hβ₀ j i
   have h := mul_layerFactor_le_layerFactorPlus hβ₀ hβ₁ (by linarith) hθ₁ j i
   nlinarith
-
-/-- `c⁺_{j,i} ≥ 0` for `β ∈ [0, 1]` and `θ ∈ [0, 1]`. -/
-theorem layerFactorPlus_nonneg (hβ₀ : 0 ≤ β) (hβ₁ : β ≤ 1) (hθ₀ : 0 ≤ θ) (hθ₁ : θ ≤ 1)
-    (j i : ℕ) : 0 ≤ layerFactorPlus β θ j i :=
-  add_nonneg (mul_nonneg hθ₀ (layerFactor_nonneg hβ₁ j i))
-    (mul_nonneg (layerMargin_nonneg hβ₀ hβ₁ hθ₀ hθ₁) (by positivity))
 
 /-! ### The bounds of the explicit conditions -/
 
@@ -268,7 +265,7 @@ def scaledBounds (β : ℝ) (j : ℕ) : LayerBounds := R.scaledBy β j R.θ
 /-- **The bounds of the explicit conditions with the radii `ρ⁺`** (Core `def:evaluation-pairs`):
 the factors `c⁺_{j,i}` of `eq:layer-factor-plus` and the number `ϑ = 1`. -/
 def plusBounds (β : ℝ) (j : ℕ) : LayerBounds :=
-  LayerBounds.explicit R.ρ₀ R.ρ₁ R.CJ (layerFactorPlus β R.θ j) 1
+  LayerBounds.explicit R.ρ₀ R.ρ₁ R.CJ (layerFactorPlus R.θ β j) 1
 
 variable {R} {β : ℝ} {j : ℕ}
 
@@ -294,14 +291,14 @@ theorem scaledBy_leUpTo_ofRadii (hβ₁ : β ≤ 1) {ϑ : ℝ} (hϑ₀ : 0 ≤ �
 theorem plusBounds_leUpTo_ofRadii (hβ₀ : 0 ≤ β) (hβ₁ : β ≤ 1) :
     (R.plusBounds β j).LeUpTo j (LayerBounds.ofRadii β j R.ρ₀ R.ρ₁) :=
   LayerBounds.explicit_leUpTo_ofRadii (fun i _ ↦ (R.ρ₀_pos i).le) (fun i _ ↦ (R.ρ₁_pos i).le)
-    R.one_le_CJ (fun i _ ↦ layerFactorPlus_nonneg hβ₀ hβ₁ R.θ_pos.le R.θ_lt_one.le j i)
+    R.one_le_CJ (fun i _ ↦ layerFactorPlus_nonneg R.θ_pos.le R.θ_lt_one.le hβ₀ hβ₁ j i)
     (fun i _ ↦ layerFactorPlus_le_layerFactor hβ₀ hβ₁ R.θ_lt_one.le j i) le_rfl
 
 /-- The bounds with the radii `ρ⁺` are nonnegative, for `β ∈ [0, 1]`. -/
 theorem nonnegUpTo_plusBounds (hβ₀ : 0 ≤ β) (hβ₁ : β ≤ 1) : (R.plusBounds β j).NonnegUpTo j :=
   LayerBounds.nonnegUpTo_explicit (fun i _ ↦ (R.ρ₀_pos i).le) (fun i _ ↦ (R.ρ₁_pos i).le)
     (zero_le_one.trans R.one_le_CJ)
-    (fun i _ ↦ layerFactorPlus_nonneg hβ₀ hβ₁ R.θ_pos.le R.θ_lt_one.le j i) zero_le_one
+    (fun i _ ↦ layerFactorPlus_nonneg R.θ_pos.le R.θ_lt_one.le hβ₀ hβ₁ j i) zero_le_one
 
 /-- The bounds with the radii `ϑρ` are nonnegative, for `β ≤ 1` and `ϑ ≥ 0`. -/
 theorem nonnegUpTo_scaledBy (hβ₁ : β ≤ 1) {ϑ : ℝ} (hϑ₀ : 0 ≤ ϑ) :
@@ -337,7 +334,7 @@ theorem plusBounds_leUpTo_of_le (h : R ≤ R') (hβ₀ : 0 ≤ β) (hβ₁ : β 
   rw [plusBounds, plusBounds, ← hCJ, ← hθ]
   exact LayerBounds.leUpTo_explicit_of_le (fun i _ ↦ (R.ρ₀_pos i).le) (fun i _ ↦ h₀ i)
     (fun i _ ↦ h₁ i) (zero_lt_one.trans_le R.one_le_CJ) le_rfl
-    (fun i _ ↦ layerFactorPlus_nonneg hβ₀ hβ₁ R.θ_pos.le R.θ_lt_one.le j i) zero_le_one
+    (fun i _ ↦ layerFactorPlus_nonneg R.θ_pos.le R.θ_lt_one.le hβ₀ hβ₁ j i) zero_le_one
 
 /-- **The bounds with the radii `θρ` grow with the radii**, for `β ≤ 1`. -/
 theorem scaledBounds_leUpTo_of_le (h : R ≤ R') (hβ₁ : β ≤ 1) :
@@ -385,8 +382,8 @@ theorem IsLayerPairRep.mem_layerPairSpace_of_plusBounds [NeZero N] {P : PairSpac
     (h : IsLayerPairRep C G P.βd P.Br Ω j (R.plusBounds P.β j) q U A' F) :
     q ∈ layerPairSpace P Ω j X R.ρ₀ R.ρ₁ :=
   h.mem_layerPairSpace_of_explicit (fun i _ ↦ (R.ρ₀_pos i).le) (fun i _ ↦ (R.ρ₁_pos i).le)
-    R.one_le_CJ (fun i _ ↦ layerFactorPlus_nonneg P.β_pos.le P.β_lt_one.le R.θ_pos.le
-      R.θ_lt_one.le j i)
+    R.one_le_CJ (fun i _ ↦ layerFactorPlus_nonneg R.θ_pos.le R.θ_lt_one.le P.β_pos.le
+      P.β_lt_one.le j i)
     (fun i _ ↦ layerFactorPlus_le_layerFactor P.β_pos.le P.β_lt_one.le R.θ_lt_one.le j i) le_rfl
 
 /-- **A pair satisfying the explicit conditions with the radii `ϑρ`, `ϑ ∈ [0, 1]`, lies in the

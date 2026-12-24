@@ -210,9 +210,9 @@ theorem hasExplicitConditions_plusBounds_trivial_move {P : PairSpaceParams N C G
   have hCJ := R.one_le_CJ
   obtain ⟨hR₀, hR₁⟩ := hR i hi
   have hβ := P.β_lt_one
-  have hc₀ : (1 - P.β) / 2 * R.ρ₀ i ≤ layerFactorPlus P.β R.θ m i * R.ρ₀ i :=
+  have hc₀ : (1 - P.β) / 2 * R.ρ₀ i ≤ layerFactorPlus R.θ P.β m i * R.ρ₀ i :=
     mul_le_mul_of_nonneg_right hc h₀.le
-  have hc₁ : (1 - P.β) / 2 * R.ρ₁ i ≤ layerFactorPlus P.β R.θ m i * R.ρ₁ i :=
+  have hc₁ : (1 - P.β) / 2 * R.ρ₁ i ≤ layerFactorPlus R.θ P.β m i * R.ρ₁ i :=
     mul_le_mul_of_nonneg_right hc h₁.le
   have hCJρ : ρ ≤ R.CJ * ρ := le_mul_of_one_le_left hρ₀ hCJ
   refine ⟨by simp only [EvaluationRadii.plusBounds, LayerBounds.explicit]; linarith,
