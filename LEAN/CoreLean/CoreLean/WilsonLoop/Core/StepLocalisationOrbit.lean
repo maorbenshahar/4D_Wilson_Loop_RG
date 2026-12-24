@@ -120,7 +120,7 @@ theorem realisesBlockField_of_criticalBall {r : ℝ}
     {S : H.BoundaryChangeStep K.eM₁ K.R₂ σ} {κ ε₁ c ε a a₈ : ℝ}
     {P : RetainedSmallField.BlockSizeData} (h : S.IsLocalisationSetting K hr hG eMc P c κ ε₁)
     (hn : 1 ≤ n) (hε : 4 * (K.B₃ * ε₁) ≤ K.a₁v)
-    (ha : 16 * Real.sqrt N * a₈ ≤ K.a₁v) (hl : a₈ ≤ Real.log 2) (ha' : a₈ ≤ a)
+    (ha : 16 * a₈ ≤ K.a₁v) (hl : a₈ ≤ Real.log 2) (ha' : a₈ ≤ a)
     {D : StepLocalisationChart S hG κ} (hd : D.AtBackground W h.noLargeFields)
     (A : CriticalBall D.T hG (WalkFamilies.Quad.move (S := D.T) D.U D.v).U K.a₀v a)
     (heq : ∀ B : Form1 N (C.cellNum n), (∀ μ x, B μ x ∈ G.lie) → ‖B‖ < min ε a₈ →

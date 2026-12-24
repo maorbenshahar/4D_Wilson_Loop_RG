@@ -97,7 +97,7 @@ theorem blockField_eq_move (hB : ∀ μ x, B μ x ∈ G.lie) :
 /-- The block data are regular on the real ball of Core `eq:coordinates-constant`.
 With the normalised Hilbert–Schmidt norm the move costs at most `8 ‖B‖`. -/
 theorem isRegularData_blockData (hn : 1 ≤ n) (hε : 4 * (K.B₃ * ε₁) ≤ K.a₁v)
-    (ha : 16 * Real.sqrt N * a₈ ≤ K.a₁v) (hl : a₈ ≤ Real.log 2)
+    (ha : 16 * a₈ ≤ K.a₁v) (hl : a₈ ≤ Real.log 2)
     (hB : ∀ μ x, B μ x ∈ G.lie) (hb : ‖B‖ < a₈) :
     IsRegularData hr ℓ.toDomainSeq Finset.univ (S.blockData B hB) K.a₁v := by
   have hreg := (h.old_averages hn).2
@@ -127,8 +127,6 @@ theorem isRegularData_blockData (hn : 1 ≤ n) (hε : 4 * (K.B₃ * ε₁) ≤ K
       · exact (norm_le_pi_norm _ _).trans (norm_le_pi_norm _ _)
       · simp)
     (hb.le.trans (hl.trans (by linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)])))
-  have hN : 1 ≤ Real.sqrt N := Real.one_le_sqrt.mpr (by exact_mod_cast NeZero.pos N)
-  have hb' := hb.le.trans (le_mul_of_one_le_left ((norm_nonneg _).trans hb.le) hN)
   refine le_trans ?_ (show 2 * (K.B₃ * ε₁) + 8 * ‖B‖ ≤ K.a₁v by linarith)
   refine le_trans ?_ (add_le_add hreg hδ)
   exact le_of_eq_of_le (congrArg hs (by abel)) (hs_add_le _ _)
