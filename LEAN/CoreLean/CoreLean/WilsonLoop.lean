@@ -1631,6 +1631,7 @@ public import CoreLean.WilsonLoop.Core.ThirdLinkBase
 public import CoreLean.WilsonLoop.Core.ThirdLinkIdentity
 public import CoreLean.WilsonLoop.Core.TopAverageLog
 public import CoreLean.WilsonLoop.Core.TopCoarseBounds
+public import CoreLean.WilsonLoop.Core.TopCurrentBounds
 public import CoreLean.WilsonLoop.Core.TopExpansionVertices
 public import CoreLean.WilsonLoop.Core.TopFibreBounds
 public import CoreLean.WilsonLoop.Core.TopFormAssembly
@@ -1994,6 +1995,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.PolydiscBounds
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimates
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimatesDiagonal
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimatesMatrix
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimatesPi
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealDeriv
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SecondOrderExpansion
