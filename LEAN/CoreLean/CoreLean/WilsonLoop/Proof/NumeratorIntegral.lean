@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ComponentGaugeAction
+public import CoreLean.WilsonLoop.Core.DensityGaugeAction
 public import CoreLean.WilsonLoop.Core.DensityIntegrable
 public import CoreLean.WilsonLoop.Core.FluctuationCoordinateGauge
 public import CoreLean.WilsonLoop.Core.GaugeActionAE
@@ -381,7 +382,7 @@ gauge-invariant `W`, are invariant, for each transformation at almost every fiel
 covariant objects.  Here it is an induction on `n`:
 
 * the term of `ϱ₀` has the property (`Density.isRunInvariant_initialTerm`);
-* the operation `𝐑` keeps it (`lem:r-term`);
+* the operation `𝐑` keeps it (`lem:r-term`; `Density.exists_isRunInvariant_rCoreMeanForm`);
 * the step `F T` keeps it: this is the invariance in the proof of `lem:step-term`, and belongs to
   the section "The Step on a Term" of the Core, which is formalised upstream (ledger #888).
 
@@ -438,6 +439,8 @@ theorem exists_isRunInvariant_historyForm (hR : S.IsRunData 𝔇) (hop : S.IsOpe
   -- The same holds for the integrand times the carried factor.
   have _ := @DensityTerm.ComponentForm.GaugeAction.IsAEInvariant.integrand_rCoreTerm
   have _ := @DensityTerm.ComponentForm.GaugeAction.IsAEInvariant.integrand_mul_rCarried
+  -- In all: the operation keeps the property.
+  have _ := @Density.exists_isRunInvariant_rCoreMeanForm
   sorry
 
 /-- **`Φ` is invariant on the fibres under the gauge transformations of the step** (Core, the proof
