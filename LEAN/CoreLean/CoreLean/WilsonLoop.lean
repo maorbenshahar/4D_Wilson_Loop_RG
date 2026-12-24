@@ -318,6 +318,7 @@ public import CoreLean.WilsonLoop.Core.ComplexAxialMinimiser
 public import CoreLean.WilsonLoop.Core.ComplexData
 public import CoreLean.WilsonLoop.Core.ComplexDerivCalculus
 public import CoreLean.WilsonLoop.Core.ComplexDerivLinear
+public import CoreLean.WilsonLoop.Core.ComplexDerivLinearFamily
 public import CoreLean.WilsonLoop.Core.ComplexExponentIntegral
 public import CoreLean.WilsonLoop.Core.ComplexFDerivApply
 public import CoreLean.WilsonLoop.Core.ComplexGaussian
@@ -1589,6 +1590,8 @@ public import CoreLean.WilsonLoop.Core.TestsAtMinimiserConstants
 public import CoreLean.WilsonLoop.Core.TopAverageLog
 public import CoreLean.WilsonLoop.Core.TopCoarseBounds
 public import CoreLean.WilsonLoop.Core.TopCurrentBounds
+public import CoreLean.WilsonLoop.Core.TopCurrentForm
+public import CoreLean.WilsonLoop.Core.TopCurrentVertices
 public import CoreLean.WilsonLoop.Core.TopExpansionVertices
 public import CoreLean.WilsonLoop.Core.TopFibreBounds
 public import CoreLean.WilsonLoop.Core.TopFormAssembly

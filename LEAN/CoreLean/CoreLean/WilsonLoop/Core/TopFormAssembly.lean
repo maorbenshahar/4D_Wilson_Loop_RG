@@ -17,9 +17,9 @@ transverse form of the top level from two assumptions on the four terms of `S-eq
   `L^{-2j}` times those of the sum of the terms, `j = n + 1`;
 * (`h₁`, …, `h₄`) each term satisfies `S-eq:top-vertices`.
 
-They are stated as theorems, still open, in `Core/TopTermBounds.lean`.  The change from the units of
-the top lattice, in which the terms are written, to those of the chain, in which the form is, is
-made here once: it multiplies the vertices by `L^{-2(n+1)}`.
+They are the theorems of `Core/TopTermBounds.lean`.  The change from the units of the top lattice,
+in which the terms are written, to those of the chain, in which the form is, is made here once: it
+multiplies the vertices by `L^{-2(n+1)}`.
 
 ## Main definitions
 
@@ -210,7 +210,7 @@ not depend on the level,
 * `h₁`, `h₂`, `h₃`, `h₄`: the analytic, the current, the quadratic and the mixed term satisfy
   `S-eq:top-vertices`.
 
-The hypotheses are the open statements of `Core/TopTermBounds.lean`. -/
+The hypotheses are the statements of `Core/TopTermBounds.lean`. -/
 theorem eventually_hasTopFibreVertexBoundsAlong_levelSplitFormFamily_of_terms
     [ConnectedSpace G.carrier]
     (hexp : ∀ᶠ P : ZeroCouplingSetting G L in ZeroCouplingSetting.regime G L, ∀ n : ℕ,
