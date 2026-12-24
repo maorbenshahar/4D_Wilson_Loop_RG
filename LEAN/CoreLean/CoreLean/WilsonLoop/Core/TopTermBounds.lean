@@ -1,12 +1,11 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BlochHessianDifference
-public import CoreLean.WilsonLoop.Core.GaugeParameterMultiplier
 public import CoreLean.WilsonLoop.Core.LandauLineOperators
 public import CoreLean.WilsonLoop.Core.LevelLinearSetting
 public import CoreLean.WilsonLoop.Core.TopCurrentBounds
 public import CoreLean.WilsonLoop.Core.TopCurrentVertices
 public import CoreLean.WilsonLoop.Core.TopExpansionVertices
+public import CoreLean.WilsonLoop.Core.TopQuadraticVertices
 
 /-!
 # The expansion of the form of the top level and the bounds of its four terms
@@ -14,8 +13,9 @@ public import CoreLean.WilsonLoop.Core.TopExpansionVertices
 The two estimates from which `Core/TopFormAssembly.lean` proves the bounds `S-eq:top-vertices` for
 the vertices of the transverse form of the top level, as separate statements: the expansion of the
 form into its four terms, and the bounds of the terms.  The bound of the current term is proved in
-`Core/TopCurrentVertices.lean`.  **The bounds of the analytic, the quadratic and the mixed term are
-open**: each is a theorem without its proof.
+`Core/TopCurrentVertices.lean`, that of the quadratic term in `Core/TopQuadraticVertices.lean`.
+**The bounds of the analytic and of the mixed term are open**: each is a theorem without its
+proof.
 
 ## Main statements
 
@@ -134,15 +134,17 @@ theorem eventually_hasTopFibreVertexBoundsAlong_cosetLevelQuadraticTerm
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
         (fun m q ↦ P.levelTransverseTermFamily n m q (n + 1)
           (P.cosetLevelQuadraticTerm n m (AddMonoidHom.id _) (planeWave q) · (n + 1))) C := by
-  -- Bound the two shifted quadratic terms by duality on ker Q and Cauchy–Schwarz for C_G.
-  have _ := @LinearMap.IsPositive.isGreatest_inner_constrainedCovariance.{0, 0, 0}
-  have _ := @LinearMap.IsPositive.constrainedCovariance.{0, 0, 0}
-  -- the gauge parameters of the Bloch fields `Y` on the internal lines
-  have _ := @sum_norm_sq_extendHom_bondGradient_gaugeParameter_le.{0}
-  have _ := @sqrt_sum_norm_sq_extendHom_gaugeParameter_le.{0}
-  -- `⟨Hz, Δ'_π Y⟩` is one pairing `T(j, λ_Y, Hz)` of `S-eq:hessian-difference`.
-  have _ := @symm_hessianDifferenceForm_of_apply_eq_zero.{0, 0, 0}
-  sorry
+  obtain ⟨a, ha₀, ha⟩ := (LieSpace.realForm G.lieInput_of_compactSpace).exists_norm_toWithInner_le
+  obtain ⟨b, hb₀, hb⟩ := (LieSpace.realForm G.lieInput_of_compactSpace).exists_norm_le_toWithInner
+  let ι := LinearMap.toContinuousLinearMap (LieSpace.realForm G.lieInput_of_compactSpace).incl
+  obtain ⟨C, hC₀, hC⟩ := exists_eventually_norm_levelLandauMinimiser_one_le (G := G) (L := L)
+  obtain ⟨C₁, _, hC₁⟩ :=
+    exists_eventually_sq_norm_le_inner_levelLandauPrecision_one (G := G) (L := L)
+  obtain ⟨J₁, hJ₁, h₁⟩ := exists_eventually_norm_fderiv_levelUnitCurrent_le (G := G) (L := L)
+  filter_upwards [hC, hC₁, h₁, eventually_isEquivariantNear_levelUnitCurrent] with P hC hC₁ h₁ hτ
+  exact ⟨_, fun n ↦ P.hasTopFibreVertexBoundsAlong_cosetLevelQuadraticTerm n ha₀ hb₀ (norm_nonneg ι)
+    hC₀ hJ₁ ha hb ι.le_opNorm (fun m ↦ hC n m _ le_rfl) (fun m ↦ hC₁ n m _ le_rfl) (h₁ n)
+    fun m ↦ hτ n m _⟩
 
 /-- **The mixed term** `-P_T (Hᵀ K(U, J(U)) H - H₁ᵀ K(1, J(U)) H₁) P_T` satisfies
 `S-eq:top-vertices` (Supplement `S-prop:top-level` (c), "First order in `J` and in `U`"): its first

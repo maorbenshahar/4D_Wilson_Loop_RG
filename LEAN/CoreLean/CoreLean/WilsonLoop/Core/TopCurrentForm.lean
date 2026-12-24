@@ -77,22 +77,41 @@ abbrev topCurrentForm :
     (P.cosetLevelGaugeParameter n m (AddMonoidHom.id _) (planeWave q₀) 1 (n + 1))
       (P.topTransverseMinimiser q₀)
 
-/-- **The compression of the current term to the transverse fields is linear in the current.** -/
-theorem cosetLevelTransverseCompression_cosetLevelCurrentTerm
-    (U : Config N (P.chainScales n m).size) :
+/-- The compression of a negative. -/
+theorem cosetLevelTransverseCompression_neg
+    (A : Module.End ℝ (LieSpace.L2 lie (Fin 4 × Site (P.levelSize n m (n + 1))))) :
+    P.cosetLevelTransverseCompression n m (AddMonoidHom.id _) (planeWave q₀) (n + 1) (-A) =
+      -P.cosetLevelTransverseCompression n m (AddMonoidHom.id _) (planeWave q₀) (n + 1) A := by
+  rw [cosetLevelTransverseCompression, LinearMap.neg_comp, LinearMap.comp_neg]
+  rfl
+
+/-- **The compression to the transverse fields of an operator between two minimisers**:
+`P_T H₁ᵀ A H₁ P_T = (H₁ P_T)ᵀ A (H₁ P_T)`, since `P_T` is symmetric. -/
+theorem cosetLevelTransverseCompression_adjoint_levelLandauMinimiser
+    (A : Module.End ℝ (LieSpace.L2 lie (Fin 4 × Site (P.levelSize n m 0)))) :
     P.cosetLevelTransverseCompression n m (AddMonoidHom.id _) (planeWave q₀) (n + 1)
-        (P.cosetLevelCurrentTerm n m (AddMonoidHom.id _) (planeWave q₀) U (n + 1)) =
-      -P.topCurrentForm q₀ (P.levelUnitCurrent n m U (n + 1)) := by
+        ((P.levelLandauMinimiser n m 1 (n + 1)).adjoint ∘ₗ A ∘ₗ
+          P.levelLandauMinimiser n m 1 (n + 1)) =
+      (P.topTransverseMinimiser q₀).adjoint ∘ₗ A ∘ₗ P.topTransverseMinimiser q₀ := by
   have hs : (1 - P.cosetLevelRangeProj n m (AddMonoidHom.id _) (planeWave q₀) 1 (n + 1) :
       Module.End ℝ (LieSpace.L2 lie (Fin 4 × Site (P.levelSize n m (n + 1))))).adjoint =
         1 - P.cosetLevelRangeProj n m (AddMonoidHom.id _) (planeWave q₀) 1 (n + 1) := by
     rw [one_sub_cosetLevelRangeProj]
     exact (LinearMap.isPositive_one.regularisedSchurComplement
       ((P.isUnitary_levelSiteRep n m _ _).isPositive_realBlochProj _)).adjoint_eq
-  rw [topCurrentForm, hessianDifferenceOn_apply, topTransverseMinimiser, LinearMap.adjoint_comp,
-    hs, cosetLevelTransverseCompression, cosetLevelCurrentTerm, cosetLevelHessianDifference,
-    P.towerConfig_one, LinearMap.neg_comp, LinearMap.comp_neg]
+  rw [topTransverseMinimiser, LinearMap.adjoint_comp, hs, cosetLevelTransverseCompression]
   simp only [LinearMap.comp_assoc]
+
+/-- **The compression of the current term to the transverse fields is linear in the current.** -/
+theorem cosetLevelTransverseCompression_cosetLevelCurrentTerm
+    (U : Config N (P.chainScales n m).size) :
+    P.cosetLevelTransverseCompression n m (AddMonoidHom.id _) (planeWave q₀) (n + 1)
+        (P.cosetLevelCurrentTerm n m (AddMonoidHom.id _) (planeWave q₀) U (n + 1)) =
+      -P.topCurrentForm q₀ (P.levelUnitCurrent n m U (n + 1)) := by
+  rw [topCurrentForm, hessianDifferenceOn_apply, cosetLevelCurrentTerm,
+    cosetLevelTransverseCompression_neg,
+    cosetLevelTransverseCompression_adjoint_levelLandauMinimiser,
+    cosetLevelHessianDifference, P.towerConfig_one]
 
 /-- The form of the current term commutes with the translations of the top lattice. -/
 theorem isIntertwiningMap_topCurrentForm :
