@@ -423,10 +423,11 @@ theorem ZeroCouplingSetting.eventually_exists_fitsStepConstants (G : GaugeGroup 
 `def:construction`, `prop:construction-admissible`, `thm:densities`, `app:constants`; Core
 `thm:inductive` with `thm:minimiser`, `lem:old-tests`, `thm:step-identity`, `prop:boundary-change`,
 `prop:history-regular`, `prop:box-general`, `eq:a-star`, `thm:collected-step`). For a block size
-`M_c` and the numbers of `thm:minimiser` of `P`, choose `a_∘ > 0` before the numbers of
-`lem:old-tests`. This one threshold works for `lem:localised-background` and bounds the
-constant `a_⋆` of the operation (`MinimiserConstants.IsHistoryThreshold`). Choose the following
-after it and before `γ`:
+`M_c` and the numbers of `thm:minimiser` of `P` for which there are numbers of
+`prop:history-regular` (`ZeroCouplingSetting.exists_eventually_hasHistoryRegularConstants`, with
+`M_c` beyond its function), choose `a_∘ > 0` before the numbers of `lem:old-tests`. This one
+threshold works for `lem:localised-background` and bounds the constant `a_⋆` of the operation
+(`MinimiserConstants.IsHistoryThreshold`). Choose the following after it and before `γ`:
 
 * numbers `Q` of the results of the Core on a step for `P` and `M_c`, including `Q.O` of
   `lem:old-tests`;
@@ -462,8 +463,8 @@ The construction of [WL] is asked for all small `γ`, with the constants of the 
 has a tube setting with a history (`ParameterConstants.exists_tubeSetting_isHistory`), so the
 conditions of the steps are not empty. -/
 theorem PreCouplingConstants.eventually_exists_isWLRun {G : GaugeGroup N} [NeZero N]
-    [CompactSpace G.carrier] [ConnectedSpace G.carrier] {L : ℕ} (P : ZeroCouplingSetting G L)
-    (eMc : ℕ) :
+    [CompactSpace G.carrier] {L : ℕ} (P : ZeroCouplingSetting G L) {eMc : ℕ}
+    (hH : P.K.HasHistoryRegularConstants P.isLogRadius G.lieInput_of_compactSpace eMc) :
     ∃ aCirc > 0, ∀ Q, P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q →
       P.K.IsHistoryThreshold P.isLogRadius G.lieInput_of_compactSpace eMc aCirc ∧
         ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q →
@@ -478,7 +479,7 @@ theorem PreCouplingConstants.eventually_exists_isWLRun {G : GaugeGroup N} [NeZer
                       (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) aStar ∧
                     (𝔇.runData S).s = b.smallness ((L ^ C.m : ℕ) : ℝ) := by
   have hL := P.twentyEight_le_L
-  obtain ⟨aCirc, haCirc, h⟩ := eventually_hasRegularHistories P.isMinimalOrbit eMc
+  obtain ⟨aCirc, haCirc, h⟩ := eventually_hasRegularHistories hH
   refine ⟨aCirc, haCirc, fun Q hQ ↦ ?_⟩
   obtain ⟨ht, hreg⟩ := h Q hQ
   refine ⟨ht, fun C hC b aStar ha ha' ↦ ?_⟩
