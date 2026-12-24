@@ -106,17 +106,14 @@ which a bond `b` of `T^{(j)}` meets,
 It is **an assumption** on the terms of a density, as `StateLocal` is, which the Core takes tacitly.
 It holds for the term of `ϱ₀` (`Density.componentLocal_initialTerm`); a step keeps it
 (`Density.componentLocal_stepComponentForm`), and so does the term of `𝐑` with the first class
-integrated out (`ROperationData.componentLocal_rCoreForm`, `Core/RIntegratedHistory.lean`).  The
-present `CoreTerm.rOperationCoreTerm` is not shown to keep it.
+integrated out (`ROperationData.componentLocal_rCoreForm`, `Core/RIntegratedHistory.lean`).
 
 **It is a debt**: along the run of a history nothing supplies it, since the component forms of the
 step data are asked to be `StateLocal` only (`Density.StepData.IsConstruction.stateLocal`), and the
 terms of the run are shown to have forms with that property only
 (`exists_stateLocal_componentForm_historyDensity`, `Proof/HistoryDensity.lean`).  The way to remove
-it, once the operation is defined through `ROperationData.rCoreTerm`: a field `componentLocal` of
-`Density.StepData.IsConstruction` next to `stateLocal`; the statement along the run with
-`∃ f, f.StateLocal ∧ f.ComponentLocal`, which supplies the field; and for `𝐑` the statement
-`CoreTerm.RKeepsStateLocal` with both properties. -/
+it: a field `componentLocal` of `Density.StepData.IsConstruction` next to `stateLocal`, which
+`RunData.exists_componentLocal_next` supplies along the run. -/
 structure ComponentLocal : Prop where
   /-- The datum of the layer `j < n` at a bond off `Ω_{j+1}` reads the fields of the component which
   the bond meets only. -/
