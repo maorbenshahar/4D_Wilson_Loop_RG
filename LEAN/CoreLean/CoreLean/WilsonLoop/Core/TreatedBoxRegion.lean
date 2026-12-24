@@ -36,7 +36,7 @@ smallness `s = c₉ M^{-10}`.
 
 * The closedness of the critical small fields is a hypothesis of
   `Label.IsSmallOld.isBoxWeightMeasurable`, `MinimiserConstants.IsCriticalClosedConstants`, which
-  the owed `exists_isFreeDataConstants_isCriticalClosedConstants` supplies together with the numbers
+  `exists_isFreeDataConstants_isCriticalClosedConstants` supplies together with the numbers
   of `prop:free-data`.
 
 ## References
@@ -145,8 +145,8 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : C
 smallness** (Core, `def:box-weight`, implicit; ledger #669): in the setting of `thm:minimiser`
 for the numbers `𝔫` of the stages (`HistoryTests.MinimiserSetting`), for a small and old component
 `X` and `0 ≤ s ≤ c₉ M^{-10}`, with `c₉` a number at which the
-critical small fields form a closed set (`MinimiserConstants.IsCriticalClosedConstants`, owed
-with the numbers of `prop:free-data` by `exists_isFreeDataConstants_isCriticalClosedConstants`),
+critical small fields form a closed set (`MinimiserConstants.IsCriticalClosedConstants`; such a
+number exists by `exists_isFreeDataConstants_isCriticalClosedConstants`),
 the hypotheses `IsBoxWeightMeasurable` hold at every isometry `r`: `U_{n,X}` is continuous where
 it is defined (`HistoryTests.MinimiserSetting.isFreeMinimiserContinuous`), and `V^r_Λ` is Borel
 (`CubeTestParams.measurable_boxBackground_of_isClosed`), `(X, Λ_X)` being a region of

@@ -235,8 +235,8 @@ exactly one (`CubeTestParams.boxBackground`).  It and its domain are Borel as so
 `s`-small fields form a closed set (`CubeTestParams.measurable_boxBackground_of_isClosed`,
 `CubeTestParams.measurableSet_hasBoxBackground_of_isClosed`), which holds for the Core's
 `s = c₉ M^{-10}` by the analyticity of the least action near the fields with regular data
-(`lem:data-action`(i)) and is owed (`exists_isFreeDataConstants_isCriticalClosedConstants`,
-ledger #669; `IsBoxWeightMeasurable.of_isClosed`).  At the box of a small and old component the
+(`lem:data-action`(i), `exists_isFreeDataConstants_isCriticalClosedConstants`;
+`IsBoxWeightMeasurable.of_isClosed`).  At the box of a small and old component the
 hypotheses hold for every `r`: `IsSmallOld.isBoxWeightMeasurable` (`Core/TreatedBoxRegion.lean`)
 derives them from `IsSmallOld` (which gives `1 ≤ n` and `XZ` shorter than the torus), numbers
 `𝔫` in a `HistoryTests.MinimiserSetting` (which makes `𝔫.cubeTest` the
