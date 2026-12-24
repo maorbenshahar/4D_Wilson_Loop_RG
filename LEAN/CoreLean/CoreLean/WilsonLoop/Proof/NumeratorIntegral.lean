@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.FluctuationCoordinateGauge
 import CoreLean.WilsonLoop.Core.LabelGaugeGroup
 import CoreLean.WilsonLoop.Core.ROperationTestBound
 import CoreLean.WilsonLoop.Proof.HistoryRegularRun
+import CoreLean.WilsonLoop.Proof.RunLabels
 
 /-!
 # The integral of the numerator along a flow — [WL] `eq:numerator-integral`
@@ -390,6 +391,8 @@ theorem isStepGaugeInvariant_carriedLoop_of_pos (hR : S.IsRunData 𝔇)
         (S.measurable_carriedLoop 𝔇 β x W hW n hn.le i)).IsStepGaugeInvariant 𝔇.c hn := by
   -- Planned route: that of `isStepGaugeInvariant_componentForm_historyDensity`, for the group of
   -- the label, which is constant on the blocks where a separated label determines the background.
+  -- The labels of the run are separated.
+  have _ := fun i ↦ (S.isSpaced_label_historyDensity 𝔇 β x n hn.le i).separated
   have _ := @Label.blockConst_mem_gaugeGroup
   have _ := @Label.gaugeGroup_apply_centre_of_Ω
   sorry
@@ -504,7 +507,13 @@ theorem isStagesGaugeInvariant_step_numeratorDensity_of_isActive (hR : S.IsRunDa
   -- The transformations of the stages belong to the group of the label, under which the terms of
   -- the run are to be shown invariant, and this group fixes the data on the bonds of the relic
   -- regions.
-  have _ := @Label.IsSmallOld.stageBlockGauge_mem_gaugeGroup
+  intro σ _ p
+  have hp : ((((S.numeratorDensity 𝔇 β x W hW n hn.le).step
+      (σ.mulIntegrand _ (S.measurable_carriedLoop 𝔇 β x W hW n hn.le))).term p).label).IsSpaced :=
+    Density.isSpaced_label_step (S.isSpaced_label_numeratorDensity 𝔇 β x W hW n hn.le) _ p
+  have _ := fun X (hX : Label.IsSmallOld _ (𝔇.op (n + 1)).toOperationParams X) (j : ℕ)
+      (hj : j < n + 1) ↦
+    hX.stageBlockGauge_mem_gaugeGroup_of_isolatedRelics (G := G) (hj := hj) hp.isolatedRelics
   have _ := @Label.gauge_apply_of_mem_bondsMeeting_relic
   sorry
 
