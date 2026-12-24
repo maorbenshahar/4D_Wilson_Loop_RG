@@ -23,9 +23,9 @@ component (`CoreTerm.integral_operationGaugeProduct_smul_eq`).
 
 * `CoreLean.WilsonLoop.CoreTerm.StageGaugeAction`: `lem:stage-invariance`(ii) for a term: a jointly
   measurable family of maps of the fields, indexed by the group `𝒢_j`, which preserve the measure,
-  the density and the block field, and move by `ũ` the data of the label (on the bonds `𝖣` where the
-  term has them, `Label.termDataBonds`), the outer variables (by the adjoint action) and the pending
-  variables.
+  the density (at almost every field) and the block field, and move by `ũ` the data of the label
+  (on the bonds `𝖣` where the term has them, `Label.termDataBonds`), the outer variables (by the
+  adjoint action) and the pending variables.
 * `CoreTerm.StageGaugeAction.mulIntegrand`: the same maps for the term with a further factor of the
   density which they preserve.
 * `CoreTerm.IsStageGaugeInvariant`, `CoreTerm.IsStagesGaugeInvariant`: such a family exists, for one
@@ -214,6 +214,14 @@ def operationPartialAverageCofactor (k : ℕ) (R : SignedPerm (Fin 4)) (s : ℝ)
   hX.operationProduct hL 𝔫
     (fun m hm ↦ if m = k then fun _ _ ↦ 1 else hX.stagePartialAverageWeight hL 𝔫 k m hm) R s V A
 
+theorem measurable_operationPartialAverageCofactor (k : ℕ) {R : SignedPerm (Fin 4)} {s : ℝ}
+    (H : ℓ.IsBoxMeasurable P X 𝔫 R s) :
+    Measurable fun p : Data G C.toScales × ((j : ℕ) → Form1 N (C.cellNum j)) ↦
+      hX.operationPartialAverageCofactor hL 𝔫 k R s p.1 p.2 :=
+  hX.measurable_operationProduct hL 𝔫 (fun m hm ↦ by
+    split_ifs
+    exacts [measurable_const, hX.measurable_stagePartialAverageWeight hL 𝔫 k m hm]) H
+
 /-- **`H_k = q_k · 𝗀_{h+k} ψ_{h+k}`.** -/
 theorem operationPartialAverageProduct_eq_mul {k : ℕ} (hk : k < P.depth) (R : SignedPerm (Fin 4))
     (s : ℝ) (V : Data G C.toScales) (A : (j : ℕ) → Form1 N (C.cellNum j)) :
@@ -383,9 +391,12 @@ scale `i ≥ 1` with no end in `Ω_i`, where the data of the run are averages; o
 asks for more than (ii) (see the implementation notes).
 
 The structure holds the first clause of (ii), the invariance of the measure and of `F`, together
-with the facts of transport which the Core takes from the definition of `𝒢_j`.  The second clause of
-(ii), on the effective action at the background, is not needed by `lem:r-decomposition` and is not
-included.
+with the facts of transport which the Core takes from the definition of `𝒢_j`.  **The invariance of
+`F` is asked at almost every field**, for each `u`.  This is the meaning of (ii): it speaks of the
+density of the measure of the term with respect to the Haar measures of its fields, a class of
+functions up to null sets.  The maps themselves, and what they do to the other fields of the term,
+are asked at every field.  The second clause of (ii), on the effective action at the background, is
+not needed by `lem:r-decomposition` and is not included.
 
 It asks no group laws: a jointly measurable family of maps, each preserving the measure, is what
 the averaging of the proof of `lem:r-decomposition` uses (`integral_stageWeight_smul_eq`), so the
@@ -401,7 +412,10 @@ structure StageGaugeAction (P : OperationParams) (X : Finset (C.pi n t.label.ord
   act : (t.label.stageGaugeSites P X j hj → G.carrier) → t.Field → t.Field
   measurable_act : Measurable (uncurry act)
   measurePreserving_act : ∀ u, MeasurePreserving (act u) t.measure t.measure
-  integrand_act : ∀ u x, t.integrand (act u x) = t.integrand x
+  /-- The density is invariant under each map, at almost every field: the density of the measure of
+  the term with respect to the Haar measures of its fields is a class of functions up to null
+  sets, so that this is what (ii) says. -/
+  integrand_act : ∀ u, ∀ᵐ x ∂t.measure, t.integrand (act u x) = t.integrand x
   toBlock_act : ∀ u x, t.toBlock (act u x) = t.toBlock x
   /-- The maps transform the data by `ũ` on the bonds `𝖣` where the term has them (Core,
   `lem:stage-invariance`(ii), there on the layers of the label). -/
@@ -441,7 +455,7 @@ namespace StageGaugeAction
 variable {t} {P : OperationParams} {X : Finset (C.pi n t.label.ord_le).Idx} {j : ℕ} {hj : j < n}
   (a : t.StageGaugeAction P X j hj)
 
-attribute [simp] integrand_act toBlock_act outerVariables_act pending_act
+attribute [simp] toBlock_act outerVariables_act pending_act
 
 /-- **A function of the data on `𝖣`, the outer variables and the pending variables which is
 invariant under the joint action of `𝒢_j` is invariant under the maps of the fields.** -/
@@ -473,33 +487,36 @@ theorem labelFunction_act {g : Data G C.toScales → ((i : ℕ) → Form1 N (C.c
     t.labelFunction g (a.act u x) = t.labelFunction g x :=
   t.labelFunction_apply_eq_of_comp (a.apply_act hg hgD u) x
 
-/-- **The density times a function of the block field is invariant under the maps of the
-fields.** -/
+/-- **The density times a function of the block field is invariant under the maps of the fields**,
+at almost every field. -/
 theorem integrand_smul_toBlock_act {E : Type*} [AddCommGroup E] [Module ℂ E]
-    (f : GField G (C.cellNum n) → E) (u) (x : t.Field) :
-    t.integrand (a.act u x) • f (t.toBlock (a.act u x)) = t.integrand x • f (t.toBlock x) := by
-  simp
+    (f : GField G (C.cellNum n) → E) (u) :
+    ∀ᵐ x ∂t.measure,
+      t.integrand (a.act u x) • f (t.toBlock (a.act u x)) = t.integrand x • f (t.toBlock x) :=
+  (a.integrand_act u).mono fun x hx ↦ by rw [hx, a.toBlock_act]
 
 /-- **The density times a factor which a map of `𝒢_j` preserves where the density does not vanish is
-invariant under the map.** -/
-theorem integrand_mul_act {g : t.Field → ℂ} {u} {x : t.Field}
-    (hga : t.integrand x ≠ 0 → g (a.act u x) = g x) :
-    t.integrand (a.act u x) * g (a.act u x) = t.integrand x * g x := by
-  rw [a.integrand_act]
-  exact mul_eq_mul_left_iff.2 (or_iff_not_imp_right.2 hga)
+invariant under the map**, at almost every field. -/
+theorem integrand_mul_act {g : t.Field → ℂ} {u}
+    (hga : ∀ᵐ x ∂t.measure, t.integrand x ≠ 0 → g (a.act u x) = g x) :
+    ∀ᵐ x ∂t.measure, t.integrand (a.act u x) * g (a.act u x) = t.integrand x * g x := by
+  filter_upwards [a.integrand_act u, hga] with x hx hg
+  rw [hx]
+  exact mul_eq_mul_left_iff.2 (or_iff_not_imp_right.2 hg)
 
 /-- **The maps of the fields of a term with a further factor of its density** (Core,
 `lem:stage-invariance`(ii); for the carried loop [WL] `def:dressed-loop`(iii)): the maps of `𝒢_j` of
 a term are maps of `𝒢_j` of the term with its density `F` multiplied by a Borel `g`, if they
-preserve `g` where `F` does not vanish.  The factor changes only the density: the measure, the block
-field, the data, the outer variables and the pending variables are those of the term. -/
+preserve `g` at almost every field where `F` does not vanish.  The factor changes only the density:
+the measure, the block field, the data, the outer variables and the pending variables are those of
+the term. -/
 def mulIntegrand {g : t.Field → ℂ} (hg : Measurable g)
-    (hga : ∀ u x, t.integrand x ≠ 0 → g (a.act u x) = g x) :
+    (hga : ∀ u, ∀ᵐ x ∂t.measure, t.integrand x ≠ 0 → g (a.act u x) = g x) :
     (t.mulIntegrand g hg).StageGaugeAction P X j hj where
   act := a.act
   measurable_act := a.measurable_act
   measurePreserving_act := a.measurePreserving_act
-  integrand_act u x := a.integrand_mul_act (hga u x)
+  integrand_act u := a.integrand_mul_act (hga u)
   toBlock_act := a.toBlock_act
   data_act := a.data_act
   outerVariables_act := a.outerVariables_act
@@ -513,27 +530,25 @@ variable [CompactSpace G.carrier] {E : Type*} [NormedAddCommGroup E] [NormedSpac
 function** (Core, the proof of `lem:r-decomposition`: "the integral of `f F Q 𝗀_j ψ_j` equals that
 of `f F Q (𝗀_j ψ_j)(V^u)` for every `u ∈ 𝒢_j`, and the average over `u` gives, by Fubini's
 theorem …"), for every weight `w` of the data on `𝖣` and the outer variables and every function `Φ`
-of the fields invariant under the maps
-(`MeasureTheory.integral_smul_eq_integral_integral_comp_smul`).
+of the fields invariant under each map at almost every field
+(`MeasureTheory.integral_smul_eq_integral_integral_comp_smul`, `MeasureTheory.ae_ae_comp_eq_comm`).
 The average is that of the weight at the data and the outer variables transformed together. -/
 theorem integral_smul_eq_integral_average_smul
     (w : Data G C.toScales → ((i : ℕ) → Form1 N (C.cellNum i)) → ℝ)
     (hwD : t.label.ReadsTermData w) {Φ : t.Field → E}
-    (hΦ : ∀ u x, Φ (a.act u x) = Φ x)
+    (hΦm : AEStronglyMeasurable Φ t.measure) (hΦ : ∀ u, ∀ᵐ x ∂t.measure, Φ (a.act u x) = Φ x)
     (hwΦ : Integrable (fun x ↦ w (t.data x) (t.outerVariables x) • Φ x) t.measure) :
     ∫ x, w (t.data x) (t.outerVariables x) • Φ x ∂t.measure =
       ∫ x, (∫ u, w (t.label.stageGaugeTransform P X j hj u (t.data x))
           (t.label.stageOuterTransform P X j hj u (t.outerVariables x))
         ∂(Measure.pi fun _ ↦ haar G)) • Φ x ∂t.measure := by
-  rw [integral_smul_eq_integral_integral_comp_smul (ν := Measure.pi fun _ ↦ haar G)
-    (T := a.act) (w := fun x ↦ w (t.data x) (t.outerVariables x)) a.measurable_act
-    (.of_forall fun u ↦ (a.measurePreserving_act u).map_eq)
-    (.of_forall fun x ↦ .of_forall fun u ↦ hΦ u x) hwΦ]
-  congr! 3 with x
-  refine integral_congr_ae (.of_forall fun u ↦ ?_)
-  beta_reduce
-  rw [a.outerVariables_act]
-  exact hwD _ (a.data_act u x)
+  have hmap : ∀ᵐ u ∂(Measure.pi fun _ : t.label.stageGaugeSites P X j hj ↦ haar G),
+      t.measure.map (a.act u) = t.measure :=
+    .of_forall fun u ↦ (a.measurePreserving_act u).map_eq
+  rw [integral_smul_eq_integral_integral_comp_smul (T := a.act)
+    (w := fun x ↦ w (t.data x) (t.outerVariables x)) a.measurable_act hmap
+    ((ae_ae_comp_eq_comm a.measurable_act hmap hΦm).1 (.of_forall hΦ)) hwΦ]
+  simp only [outerVariables_act, hwD _ (a.data_act _ _)]
 
 /-- **One stage of the replacement** (Core, the proof of `lem:r-decomposition`:
 `∫ f F Q 𝗀_j ψ_j = ∫ f F Q θ̄_j`): under the integral of an integrable function `Φ` of the fields
@@ -548,7 +563,7 @@ theorem integral_stageWeight_smul_eq {P : ROperationParams}
     {X : Finset (C.pi n t.label.ord_le).Idx} (hX : t.label.IsSmallOld P.toOperationParams X)
     (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) {m : ℕ} {hm : P.oldOrder n + m < n}
     (a : t.StageGaugeAction P.toOperationParams X (P.oldOrder n + m) hm) {Φ : t.Field → E}
-    (hΦ : ∀ u x, Φ (a.act u x) = Φ x)
+    (hΦm : AEStronglyMeasurable Φ t.measure) (hΦ : ∀ u, ∀ᵐ x ∂t.measure, Φ (a.act u x) = Φ x)
     (hwΦ : Integrable (fun x ↦ hX.stageWeight hL 𝔫 m hm
       (t.label.stageData P.toOperationParams X 𝔫.cubeTest.hr (t.data x) m)
       (t.outerVariables x (P.oldOrder n + m)) • Φ x) t.measure) :
@@ -562,7 +577,7 @@ theorem integral_stageWeight_smul_eq {P : ROperationParams}
     (fun V A ↦ hX.stageWeight hL 𝔫 m hm
       (t.label.stageData P.toOperationParams X 𝔫.cubeTest.hr V m) (A (P.oldOrder n + m)))
     (.of_dataBonds fun A ↦ hX.dependsOnBonds_comp_stageData subset_rfl
-      (hX.dependsOnBonds_stageWeight hL 𝔫 m hm (A (P.oldOrder n + m))) m) hΦ hwΦ]
+      (hX.dependsOnBonds_stageWeight hL 𝔫 m hm (A (P.oldOrder n + m))) m) hΦm hΦ hwΦ]
   simp only [Label.stageData_stageGaugeTransform, Label.IsSmallOld.stageGaugeAverage,
     (hX.dependsOnNorms_stageWeight hL 𝔫 m hm _).eq (Label.norm_stageOuterTransform_apply _ _ _)]
 
@@ -579,7 +594,8 @@ variable {t} {g : t.Field → ℂ} (hg : Measurable g)
 `F` does not vanish (`StageGaugeAction.mulIntegrand`). -/
 theorem isStageGaugeInvariant_mulIntegrand {P : OperationParams}
     {X : Finset (C.pi n t.label.ord_le).Idx} {j : ℕ} {hj : j < n}
-    (h : ∃ a : t.StageGaugeAction P X j hj, ∀ u x, t.integrand x ≠ 0 → g (a.act u x) = g x) :
+    (h : ∃ a : t.StageGaugeAction P X j hj, ∀ u, ∀ᵐ x ∂t.measure,
+      t.integrand x ≠ 0 → g (a.act u x) = g x) :
     (t.mulIntegrand g hg).IsStageGaugeInvariant P X j hj :=
   have ⟨a, ha⟩ := h
   ⟨a.mulIntegrand hg ha⟩
@@ -593,7 +609,7 @@ old component there are maps of the term which preserve the factor where `F` doe
 `IsStagesGaugeInvariant` of the term is not enough, as it does not say what its maps do to `g`. -/
 theorem isStagesGaugeInvariant_mulIntegrand
     (h : ∀ X, t.label.IsSmallOld P.toOperationParams X → ∀ m (hm : P.oldOrder n + m < n),
-      ∃ a : t.StageGaugeAction P.toOperationParams X (P.oldOrder n + m) hm, ∀ u x,
+      ∃ a : t.StageGaugeAction P.toOperationParams X (P.oldOrder n + m) hm, ∀ u, ∀ᵐ x ∂t.measure,
         t.integrand x ≠ 0 → g (a.act u x) = g x) :
     (t.mulIntegrand g hg).IsStagesGaugeInvariant P :=
   fun X hX m hm ↦ isStageGaugeInvariant_mulIntegrand hg (h X hX m hm)
@@ -614,8 +630,8 @@ theorem IsStagesGaugeInvariant.mulIntegrand_of_eq_comp (h : t.IsStagesGaugeInvar
     (t.mulIntegrand g hg).IsStagesGaugeInvariant P :=
   isStagesGaugeInvariant_mulIntegrand hg fun X hX m hm ↦
     have ⟨a⟩ := h X hX m hm
-    ⟨a, fun u x hx ↦ by
-      rw [hgγ x hx, hgγ _ ((a.integrand_act u x).trans_ne hx), a.apply_act (hγ X hX m hm) hγD]⟩
+    ⟨a, fun u ↦ (a.integrand_act u).mono fun x hax hx ↦ by
+      rw [hgγ x hx, hgγ _ (hax.trans_ne hx), a.apply_act (hγ X hX m hm) hγD]⟩
 
 end MulIntegrand
 
@@ -645,7 +661,8 @@ is invariant under `𝒢_{h+k}` (`StageGaugeAction.integral_stageWeight_smul_eq`
 theorem integral_operationPartialAverageProduct_succ_smul [NeZero N] [ConnectedSpace G.carrier]
     {B₃ : ℝ} (H : hX.RDecompositionSetting hL 𝔫 R s B₃) {k : ℕ} (hk : k < P.depth)
     (a : t.StageGaugeAction P.toOperationParams X (P.oldOrder n + k)
-      (hX.isActive.oldOrder_add_lt hk)) {Φ : t.Field → E} (hΦ : ∀ u x, Φ (a.act u x) = Φ x)
+      (hX.isActive.oldOrder_add_lt hk)) {Φ : t.Field → E}
+    (hΦ : ∀ u, ∀ᵐ x ∂t.measure, Φ (a.act u x) = Φ x)
     (hΦi : Integrable Φ t.measure) :
     ∫ x, hX.operationPartialAverageProduct hL 𝔫 k R s (t.data x) (t.outerVariables x) • Φ x
         ∂t.measure =
@@ -666,10 +683,12 @@ theorem integral_operationPartialAverageProduct_succ_smul [NeZero N] [ConnectedS
   have hint := t.integrable_operationPartialAverageProduct_smul hX hL 𝔫 H.isBoxMeasurable k hΦi
   simp_rw [hsplit] at hint ⊢
   simp_rw [hsplit']
-  refine a.integral_stageWeight_smul_eq hX hL 𝔫 (fun u x ↦ ?_) hint
+  refine a.integral_stageWeight_smul_eq hX hL 𝔫 ?_ (fun u ↦ (hΦ u).mono fun x hx ↦ ?_) hint
+  · exact ((hX.measurable_operationPartialAverageCofactor hL 𝔫 k H.isBoxMeasurable).comp
+      (t.measurable_data.prodMk t.measurable_outerVariables)).aestronglyMeasurable.smul hΦi.1
   rw [a.apply_act (hX.isStageJointInvariant_operationPartialAverageCofactor hL 𝔫
     H.toStageInvarianceSetting _ R s)
-      (.of_dataBonds (hX.dependsOnBonds_operationPartialAverageCofactor hL 𝔫 k R s)), hΦ]
+      (.of_dataBonds (hX.dependsOnBonds_operationPartialAverageCofactor hL 𝔫 k R s)), hx]
 
 /-- **The replacement in one component** (Core, the proof of `lem:r-decomposition`: "applying this
 to `j = h, …, n - 1` in turn … we obtain `∫ f F Π^Θ_X = ∫ f F P_X`, and the same with a further
@@ -680,7 +699,7 @@ theorem integral_operationGaugeProduct_smul_eq [NeZero N] [ConnectedSpace G.carr
     {B₃ : ℝ} (H : hX.RDecompositionSetting hL 𝔫 R s B₃)
     (a : ∀ m (hm : P.oldOrder n + m < n), t.StageGaugeAction P.toOperationParams X
       (P.oldOrder n + m) hm) {Φ : t.Field → E}
-    (hΦ : ∀ m hm u x, Φ ((a m hm).act u x) = Φ x) (hΦi : Integrable Φ t.measure) :
+    (hΦ : ∀ m hm u, ∀ᵐ x ∂t.measure, Φ ((a m hm).act u x) = Φ x) (hΦi : Integrable Φ t.measure) :
     ∫ x, hX.operationGaugeProduct hL 𝔫 R s (t.data x) (t.outerVariables x) • Φ x ∂t.measure =
       ∫ x, hX.operationAverageProduct hL 𝔫 R s (t.data x) (t.outerVariables x) • Φ x
         ∂t.measure := by

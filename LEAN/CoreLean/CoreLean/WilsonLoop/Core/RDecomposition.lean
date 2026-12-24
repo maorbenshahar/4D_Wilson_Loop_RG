@@ -215,7 +215,7 @@ theorem integral_operationGaugeFactor_smul_eq [NeZero N] [ConnectedSpace G.carri
     (H : hX.RDecompositionSetting hL 𝔫 R s B₃)
     (a : ∀ m (hm : P.oldOrder n + m < n), t.StageGaugeAction P.toOperationParams X
       (P.oldOrder n + m) hm)
-    (hΦ : ∀ m hm u x, Φ ((a m hm).act u x) = Φ x) (hΦi : Integrable Φ t.measure) :
+    (hΦ : ∀ m hm u, ∀ᵐ x ∂t.measure, Φ ((a m hm).act u x) = Φ x) (hΦi : Integrable Φ t.measure) :
     ∫ x, t.operationGaugeFactor P hL 𝔫 X R s x • Φ x ∂t.measure =
       ∫ x, t.operationAverageFactor P hL 𝔫 X R s x • Φ x ∂t.measure := by
   simp only [t.operationGaugeFactor_eq P hL 𝔫 hX H.isBoxMeasurable,
@@ -269,7 +269,7 @@ theorem integral_prod_operationGaugeFactor_add_one_sub_smul [NeZero N]
     [ConnectedSpace G.carrier] {B₃ : ℝ} (hset : t.label.IsRDecompositionSetting P hL 𝔫 r s B₃)
     (a : ∀ X (_ : t.label.IsSmallOld P.toOperationParams X) m (hm : P.oldOrder n + m < n),
       t.StageGaugeAction P.toOperationParams X (P.oldOrder n + m) hm)
-    {Φ : t.Field → E} (hΦ : ∀ X hX m hm u x, Φ ((a X hX m hm).act u x) = Φ x)
+    {Φ : t.Field → E} (hΦ : ∀ X hX m hm u, ∀ᵐ x ∂t.measure, Φ ((a X hX m hm).act u x) = Φ x)
     (hΦi : Integrable Φ t.measure) {S : Finset (Finset (C.pi n t.label.ord_le).Idx)}
     (hS : S ⊆ t.smallOldComponents P) :
     ∫ x, (∏ X ∈ S, (t.operationGaugeFactor P hL 𝔫 X (r X) s x +
@@ -287,9 +287,10 @@ theorem integral_prod_operationGaugeFactor_add_one_sub_smul [NeZero N]
     have hΨi : Integrable Ψ t.measure :=
       t.integrable_prod_operationGaugeFactor_add_one_sub_smul P hL 𝔫 r s S hΦi
     -- `Ψ` is invariant under the groups of `X`: the factors of `S ∌ X` and `Φ` are
-    have hΨ_act : ∀ m hm u x, Ψ ((a X hX m hm).act u x) = Ψ x := fun m hm u x ↦ by
+    have hΨ_act : ∀ m hm u, ∀ᵐ x ∂t.measure, Ψ ((a X hX m hm).act u x) = Ψ x := fun m hm u ↦ by
       have hne : ∀ Y ∈ S, X ≠ Y := fun Y hY hXY ↦ hXS (hXY ▸ hY)
-      simp only [hΨ, hΦ]
+      filter_upwards [hΦ X hX m hm u] with x hx
+      simp only [hΨ, hx]
       congr 1
       refine prod_congr rfl fun Y hY ↦ ?_
       rw [(a X hX m hm).operationGaugeFactor_act_of_ne hL 𝔫 hX (hne Y hY),

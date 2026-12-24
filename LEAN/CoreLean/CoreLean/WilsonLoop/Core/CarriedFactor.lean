@@ -112,9 +112,9 @@ theorem IsStepGaugeInvariant.mulIntegrand (hf : f.IsStepGaugeInvariant c hk)
     (hWu : ∀ᵐ φ ∂f.componentMeasure, t.label.IsStepGaugeInvariant hk (f.rest φ)
       fun V ↦ W (f.fibrePoint φ (GField.restrict t.haarBonds V))) :
     (f.mulIntegrand W hW).IsStepGaugeInvariant c hk := by
-  filter_upwards [hf, hWu] with φ hΦ hWφ
-  simp only [funext (f.fibreReducedIntegrand_mulIntegrand W hW c φ)]
-  exact hΦ.comp₂ hWφ (· * ·)
+  refine (hf.and hWu).mono fun φ hφ ↦ ?_
+  have h := hφ.1.comp₂ hφ.2 (· * ·)
+  rwa [← funext (f.fibreReducedIntegrand_mulIntegrand W hW c φ)] at h
 
 end DensityTerm.ComponentForm
 
