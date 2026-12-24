@@ -12,9 +12,9 @@ import CoreLean.WilsonLoop.Core.LocalisationWalkConstants
 
 ## Main statements
 
-`exists_localisationWalks` chooses the walk exponent above any prescribed cutoff and
-then fixes the numbers of the field. The expansions identify the operators at
-parameters one in the proof of Core `lem:remainder-local`.
+* `exists_localisationWalkConstants_supplies` gives a cutoff for the walk exponent such that at
+  every exponent `w` above it there are numbers of the field. The expansions identify the
+  operators at parameters one in the proof of Core `lem:remainder-local`.
 
 ## References
 
@@ -76,8 +76,8 @@ def LocalisationWalkConstants.Supplies (W : LocalisationWalkConstants L) (hG : G
 `def:parameter-operators`, `prop:parameter-field`). Choose the walk block size above
 the cutoffs for the propagator, the walks and the background before choosing the
 numbers of the minimiser or any step. -/
-theorem exists_localisationWalks_at [CompactSpace G.carrier] [ConnectedSpace G.carrier]
-    (hG : G.LieInput) (R₀ : SeqDom) (hL : 28 ≤ R₀.L) :
+theorem exists_localisationWalkConstants_supplies [CompactSpace G.carrier]
+    [ConnectedSpace G.carrier] (hG : G.LieInput) (R₀ : SeqDom) (hL : 28 ≤ R₀.L) :
     ∃ w₀ : ℕ, ∀ w, w₀ ≤ w →
     ∃ W : LocalisationWalkConstants R₀.L, W.w = w ∧ W.Supplies hG := by
   obtain ⟨P, -⟩ := retained_propagator_corollary_at_reference R₀ G G.isClosed_mats hG
@@ -140,14 +140,5 @@ theorem exists_localisationWalks_at [CompactSpace G.carrier] [ConnectedSpace G.c
   obtain ⟨-, -, -, -, -, hexpT, hidT⟩ := hT
   obtain ⟨Inv, -, -, hi, hi'⟩ := hexp₀ _ hg
   exact ⟨hexpH _ hg, hidH _ hg, ⟨Inv, hi, hi'⟩, hexpT _ hg, hidT _ hg⟩
-
-/-- Choose the walk exponent above a prescribed lower bound (Core
-`prop:parameter-field`). -/
-theorem exists_localisationWalks [CompactSpace G.carrier] [ConnectedSpace G.carrier]
-    (hG : G.LieInput) (R₀ : SeqDom) (hL : 28 ≤ R₀.L) (w₀ : ℕ) :
-    ∃ W : LocalisationWalkConstants R₀.L, w₀ ≤ W.w ∧ W.Supplies hG := by
-  obtain ⟨m, hm⟩ := exists_localisationWalks_at hG R₀ hL
-  obtain ⟨W, hw, hW⟩ := hm (max m w₀) (le_max_left _ _)
-  exact ⟨W, (le_max_right _ _).trans hw.ge, hW⟩
 
 end CoreLean.WilsonLoop
