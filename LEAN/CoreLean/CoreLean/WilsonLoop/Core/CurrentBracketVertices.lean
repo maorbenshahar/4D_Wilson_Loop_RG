@@ -88,6 +88,16 @@ theorem complexVertex_congr_fderiv (h : fderiv ℝ A 0 = fderiv ℝ B 0) (X : E)
     complexVertex e e' A X w = complexVertex e e' B X w := by
   rw [complexVertex, complexVertex, h]
 
+/-- **The vertex of first order depends only on the germ of the family at `0`.** -/
+theorem complexVertex_congr (h : A =ᶠ[𝓝 0] B) (X : E) (w : β → ℂ) :
+    complexVertex e e' A X w = complexVertex e e' B X w :=
+  complexVertex_congr_fderiv e e' h.fderiv_eq X w
+
+/-- **The vertex of second order depends only on the germ of the family at `0`.** -/
+theorem complexVertex₂_congr (h : A =ᶠ[𝓝 0] B) (X : E) (w w' : β → ℂ) :
+    complexVertex₂ e e' A X w w' = complexVertex₂ e e' B X w w' := by
+  rw [complexVertex₂, complexVertex₂, h.fderiv.fderiv_eq]
+
 /-- **The vertex of second order vanishes if the second derivative at `0` does on the fields of
 one direction** `X 𝟙_b`, `X 𝟙_{b'}`. -/
 theorem complexVertex₂_eq_zero_of_fderiv_fderiv_single {X : E}

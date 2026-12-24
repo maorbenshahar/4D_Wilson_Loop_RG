@@ -1640,6 +1640,7 @@ public import CoreLean.WilsonLoop.Core.TopIntegralBound
 public import CoreLean.WilsonLoop.Core.TopLogField
 public import CoreLean.WilsonLoop.Core.TopMixedDerivative
 public import CoreLean.WilsonLoop.Core.TopMixedForm
+public import CoreLean.WilsonLoop.Core.TopMixedVertices
 public import CoreLean.WilsonLoop.Core.TopPerturbationForm
 public import CoreLean.WilsonLoop.Core.TopQuadraticForm
 public import CoreLean.WilsonLoop.Core.TopQuadraticVertices
