@@ -1000,6 +1000,8 @@ public import CoreLean.WilsonLoop.Core.OneLoopJet
 public import CoreLean.WilsonLoop.Core.OneLoopJetGauge
 public import CoreLean.WilsonLoop.Core.OneLoopJetLandau
 public import CoreLean.WilsonLoop.Core.OneLoopLipschitz
+public import CoreLean.WilsonLoop.Core.OneLoopMixedJet
+public import CoreLean.WilsonLoop.Core.OneLoopMixedJetZero
 public import CoreLean.WilsonLoop.Core.OneLoopPseudoInverse
 public import CoreLean.WilsonLoop.Core.OneLoopSymbol
 public import CoreLean.WilsonLoop.Core.OneLoopSymbolBounds
