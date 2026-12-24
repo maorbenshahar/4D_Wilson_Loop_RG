@@ -46,6 +46,8 @@ the exponent of `V^r_Λ`, which is the only element of the critical orbit equal 
   from the conclusion of `prop:free-data` at an extension which equals `1` on `G_r`.
 * `CoreLean.WilsonLoop.CubeTestParams.IsBoxBackgroundFamily.apply_zero`,
   `IsBoxBackgroundFamily.norm_le_mul_norm`: `B_r(0) = 0`, and `‖B_r(B')‖ ≤ (2β/ε₁) ‖B'‖`.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsFreeDataConstants.freeDataProperty_vary`:
+  `prop:free-data` at the outer fields `e^{iB'} V`, `B'` real and small.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsFreeDataConstants.exists_isBoxBackgroundFamily`: the
   family for a pair of regions of `prop:free-data`.
 
@@ -390,6 +392,38 @@ end CubeTestParams
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
 
+/-- **The conclusion of `prop:free-data` at the real outer fields near `V`** (Core,
+`prop:free-data`; used in `prop:box-denominator`, "The extension"): let `W` extend `V`, with
+plaquettes in `Z` at most `ε₁`.  A real move `e^{iB'}`, `‖B'‖_∞ ≤ ε₁`, of the field on the outer
+bonds costs at most `4 ε₁` on a plaquette, so that the proposition holds at `e^{iB'} V` with the
+extension `e^{iB'} W`, whose plaquettes are at most `5 ε₁`. -/
+theorem MinimiserConstants.IsFreeDataConstants.freeDataProperty_vary {r : ℝ} {L : ℕ}
+    {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {c₉ B₈ : ℝ}
+    (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈) {C : CubeSystem} (hL : C.L = L)
+    (heMc : eMc ≤ C.mT) (hM₂ : eMc ≤ C.eM₂) (𝔱 : TransportRule G C.toScales) {n : ℕ} (hn : n ≤ C.k)
+    (hn₁ : 1 ≤ n) {Z Λ : Finset (Site C.size)} (hR : C.IsFreeDataRegion n hn Z Λ)
+    {V W : GField G (C.cellNum n)} {ε₁ : ℝ}
+    (hW : W ∈ GField.extensions (C.bondsMeeting n hn Λ) V) (hWp : C.PlaqSmallOn n hn Z ε₁ W)
+    (h16 : B₈ * (C.M : ℝ) ^ 16 * (5 * ε₁) ≤ c₉) (h5 : (C.M : ℝ) ^ 5 * C.R n * (5 * ε₁) ≤ c₉)
+    {B' : C.outerBonds n hn Z Λ → G.lie} (hB' : ∀ c, ‖(B' c : Matrix (Fin N) (Fin N) ℂ)‖ ≤ ε₁) :
+    (K.cubeTestParams hr hG C eMc heMc).FreeDataProperty 𝔱 n hn Z Λ (GField.vary _ B' 1 V)
+      (GField.vary _ B' 1 W) (5 * ε₁) (c₉ * (C.M : ℝ)⁻¹ ^ 10) B₈ := by
+  have hε₁ := hR.plaqSmallOn_nonneg hWp
+  refine hc.property C hL heMc hM₂ 𝔱 n hn hn₁ Z Λ hR _ _ _ (fun b hb ↦ ?_) ?_ h16 h5
+  · by_cases hb' : b ∈ C.outerBonds n hn Z Λ
+    · rw [GField.vary_of_mem _ _ _ hb', GField.vary_of_mem _ _ _ hb', hW b hb]
+    · rw [GField.vary_of_notMem _ _ _ hb', GField.vary_of_notMem _ _ _ hb', hW b hb]
+  · rw [show 5 * ε₁ = ε₁ + 4 * ε₁ by ring]
+    refine hWp.of_expU (B := fun b ↦ GaugeGroup.extendLieC hG (C.outerBonds n hn Z Λ)
+      (fun c ↦ ⟨B' c, GaugeGroup.lie_subset_lieC (B' c).2⟩) b)
+      ⟨extendLieC_mem_lie fun c ↦ (B' c).2, ?_⟩ fun b ↦ ?_
+    · exact (GaugeGroup.norm_extendLieC_le _).trans ((pi_norm_le_iff_of_nonneg hε₁).2 hB')
+    · by_cases hb : b ∈ C.outerBonds n hn Z Λ
+      · rw [GField.vary_of_mem _ _ _ hb, GaugeGroup.extendLieC_apply_of_mem _ hb]
+        simp
+      · rw [GField.vary_of_notMem _ _ _ hb, GaugeGroup.extendLieC_apply_of_notMem _ hb]
+        simp
+
 /-- **The background `V^r_Λ` is a holomorphic function of the outer field** (Core,
 `prop:free-data`(iii) with `def:box-background`(iii); the step of `prop:box-denominator`, "The
 extension", for the background).  Let `c₉`, `B₈` be the numbers of `prop:free-data`, `Z ⊃ Λ` a pair
@@ -438,22 +472,8 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_isBoxBackgroundFamily {r :
     hℓ100 hbox (le_trans (by
       calc 512 * (8 * ((100 * C.M : ℕ) : ℝ) + 1) * (B₈ * (C.M : ℝ) ^ 6 * ε₁)
           ≤ 512 * (801 * C.M) * (B₈ * (C.M : ℝ) ^ 6 * ε₁) := by gcongr
-        _ = 512 * 801 * (B₈ * (C.M : ℝ) ^ 7 * ε₁) := by ring) h7) fun B' hB' ↦ by
-    refine (key (GField.vary _ B' 1 V) (GField.vary _ B' 1 W) (ε₁ + 4 * ε₁) (by linarith)
-      ?_ ?_).orbit
-    · intro b hb
-      by_cases hb' : b ∈ C.outerBonds n hn Z Λ
-      · rw [GField.vary_of_mem _ _ _ hb', GField.vary_of_mem _ _ _ hb', hWe b hb]
-      · rw [GField.vary_of_notMem _ _ _ hb', GField.vary_of_notMem _ _ _ hb', hWe b hb]
-    · refine hWp.of_expU (B := fun b ↦ GaugeGroup.extendLieC hG (C.outerBonds n hn Z Λ)
-        (fun c ↦ ⟨B' c, GaugeGroup.lie_subset_lieC (B' c).2⟩) b)
-        ⟨extendLieC_mem_lie fun c ↦ (B' c).2, ?_⟩ fun b ↦ ?_
-      · exact (GaugeGroup.norm_extendLieC_le _).trans ((pi_norm_le_iff_of_nonneg hε₁).2 hB')
-      · by_cases hb : b ∈ C.outerBonds n hn Z Λ
-        · rw [GField.vary_of_mem _ _ _ hb, GaugeGroup.extendLieC_apply_of_mem _ hb]
-          simp
-        · rw [GField.vary_of_notMem _ _ _ hb, GaugeGroup.extendLieC_apply_of_notMem _ hb]
-          simp
+        _ = 512 * 801 * (B₈ * (C.M : ℝ) ^ 7 * ε₁) := by ring) h7) fun B' hB' ↦
+    (hc.freeDataProperty_vary hL heMc hM₂ 𝔱 hn hn₁ hR hWe hWp h16 h5 hB').orbit
   refine ⟨Br, hBr.mono ?_⟩
   calc 2 * (8 * ((100 * C.M : ℕ) : ℝ) + 1) * (B₈ * (C.M : ℝ) ^ 6 * ε₁)
       ≤ 2 * (801 * C.M) * (B₈ * (C.M : ℝ) ^ 6 * ε₁) := by gcongr

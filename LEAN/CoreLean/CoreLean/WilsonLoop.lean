@@ -1032,6 +1032,7 @@ public import CoreLean.WilsonLoop.Core.PairOperatorsTransport
 public import CoreLean.WilsonLoop.Core.PairPotentials
 public import CoreLean.WilsonLoop.Core.PairQuad
 public import CoreLean.WilsonLoop.Core.PairQuadAdmissible
+public import CoreLean.WilsonLoop.Core.PairRadiusSmallness
 public import CoreLean.WilsonLoop.Core.PairSettingNumbers
 public import CoreLean.WilsonLoop.Core.PairSpace
 public import CoreLean.WilsonLoop.Core.PairSpaceBridge
