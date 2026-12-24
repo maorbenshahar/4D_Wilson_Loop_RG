@@ -153,6 +153,7 @@ import CoreLean.WilsonLoop.Core.BoxCurvatureSymbol
 import CoreLean.WilsonLoop.Core.BoxDenominator
 import CoreLean.WilsonLoop.Core.BoxDensityBound
 import CoreLean.WilsonLoop.Core.BoxEntryGauge
+import CoreLean.WilsonLoop.Core.BoxFieldLocality
 import CoreLean.WilsonLoop.Core.BoxFluctuation
 import CoreLean.WilsonLoop.Core.BoxFluctuationEnds
 import CoreLean.WilsonLoop.Core.BoxGaussianBounds
@@ -203,6 +204,7 @@ import CoreLean.WilsonLoop.Core.ComplexGaussian
 import CoreLean.WilsonLoop.Core.ComplexGaussianBound
 import CoreLean.WilsonLoop.Core.ComplexGaussianHolomorphic
 import CoreLean.WilsonLoop.Core.ComponentForm
+import CoreLean.WilsonLoop.Core.ComponentGaugeAction
 import CoreLean.WilsonLoop.Core.ComponentIntegral
 import CoreLean.WilsonLoop.Core.ComponentLocality
 import CoreLean.WilsonLoop.Core.ComponentWeightAlgebra
@@ -527,6 +529,7 @@ import CoreLean.WilsonLoop.Core.LayerBondBridge
 import CoreLean.WilsonLoop.Core.LayerBondTransport
 import CoreLean.WilsonLoop.Core.LayerCubes
 import CoreLean.WilsonLoop.Core.LayerForest
+import CoreLean.WilsonLoop.Core.LayerLocality
 import CoreLean.WilsonLoop.Core.LayerPairSpace
 import CoreLean.WilsonLoop.Core.LayerRowsTranslation
 import CoreLean.WilsonLoop.Core.LevelAverage
@@ -763,6 +766,7 @@ import CoreLean.WilsonLoop.Core.OneLoopSymbolJets
 import CoreLean.WilsonLoop.Core.OneLoopTadpoleBubble
 import CoreLean.WilsonLoop.Core.OneLoopTotal
 import CoreLean.WilsonLoop.Core.OneLoopWindow
+import CoreLean.WilsonLoop.Core.OperationFactorLocality
 import CoreLean.WilsonLoop.Core.OperationFactors
 import CoreLean.WilsonLoop.Core.OperationFactorsTerm
 import CoreLean.WilsonLoop.Core.OperationLocality

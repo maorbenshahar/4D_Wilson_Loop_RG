@@ -1,6 +1,8 @@
 import CoreLean.WilsonLoop.Core.CarriedRIntegrals
 import CoreLean.WilsonLoop.Core.DensityIntegrable
 import CoreLean.WilsonLoop.Core.FluctuationCoordinateGauge
+import CoreLean.WilsonLoop.Core.ComponentGaugeAction
+import CoreLean.WilsonLoop.Core.DensityIntegrable
 import CoreLean.WilsonLoop.Core.LabelGaugeGroup
 import CoreLean.WilsonLoop.Core.ROperationTestBound
 import CoreLean.WilsonLoop.Core.StepTermGauge
@@ -346,6 +348,18 @@ theorem isStepGaugeInvariant_componentForm_historyDensity (hR : S.IsRunData 𝔇
   -- invariant under the transformations of `𝒢(ℓ)` which are constant on the blocks of the new
   -- layer, if the integrand of the old term is.
   have _ := @HistoryTests.StepIdentitySetting.stepTermIntegrand_gauge.{0}
+  -- does not grow in a step by the second.  The induction starts at the term of `ϱ₀`, whose
+  -- fields have an action; in the integrals over the old fields one substitutes by the maps of the
+  -- action, which are Borel and preserve the measure; and an integrand invariant under the action
+  -- gives the invariance on the fibres.
+  have _ := @Label.blockConst_mem_gaugeGroup
+  have _ := @Label.gaugeGroup_step_le
+  have _ := @DensityTerm.ComponentForm.GaugeAction.ofOrdZero
+  have _ := @Density.isInvariant_initialTerm
+  have _ := @Density.stateCovariant_initialTerm
+  have _ := @DensityTerm.ComponentForm.GaugeAction.measurable_fieldAct
+  have _ := @DensityTerm.ComponentForm.GaugeAction.measurePreserving_fieldAct
+  have _ := @DensityTerm.ComponentForm.GaugeAction.IsInvariant.isStepGaugeInvariant
   sorry
 
 /-! #### The hypotheses of `lem:step-term` for the step data of the run -/
@@ -428,6 +442,8 @@ theorem isStepGaugeInvariant_carriedLoop_of_pos (hR : S.IsRunData 𝔇)
   have _ := fun i ↦ (S.isSpaced_label_historyDensity 𝔇 β x n hn.le i).separated
   have _ := @Label.blockConst_mem_gaugeGroup
   have _ := @Label.gaugeGroup_apply_centre_of_Ω
+  have _ := @Label.gaugeGroup_apply_centre_of_Ω
+  have _ := @DensityTerm.ComponentForm.GaugeAction.IsInvariant.mulIntegrand
   sorry
 
 /-- **`W` times `Φ` is invariant on the fibres under the gauge transformations of the first step**
@@ -531,10 +547,11 @@ theorem isStagesGaugeInvariant_step_numeratorDensity_of_isActive (hR : S.IsRunDa
   -- The terms of `T N_n` are those of `T ϱ^h_n` with the factor `⟨W⟩`
   -- (`Density.step_mulIntegrand`), so the statement follows from the first theorem below once maps
   -- of the terms of `T ϱ^h_n` are constructed which preserve `⟨W⟩`, which needs the component form
-  -- to be pinned; and with `hrun` from the second, if `⟨W⟩` is a function of the data and the outer
-  -- variables invariant under the joint action. Neither is stated as a step: `hrun` says nothing
-  -- about what its maps do to `⟨W⟩`, and `⟨W⟩` reads the variable `A'^out` of the new step, which
-  -- the state of the new term does not record (ledger #920).
+  -- to be pinned; and with `hrun` from the second, if `⟨W⟩` is a function of the data on the bonds
+  -- `Label.termDataBonds` and the outer variables, invariant under the joint action. Neither is
+  -- stated as a step: `hrun` says nothing about what its maps do to `⟨W⟩`, and `⟨W⟩` reads the
+  -- variable `A'^out` of the new step, which the state of the new term does not record (ledger
+  -- #920).
   have _ := @CoreTerm.isStagesGaugeInvariant_mulIntegrand
   have _ := @CoreTerm.IsStagesGaugeInvariant.mulIntegrand_of_eq_comp
   -- The transformations of the stages belong to the group of the label, under which the terms of
@@ -547,6 +564,7 @@ theorem isStagesGaugeInvariant_step_numeratorDensity_of_isActive (hR : S.IsRunDa
   have _ := fun X (hX : Label.IsSmallOld _ (𝔇.op (n + 1)).toOperationParams X) (j : ℕ)
       (hj : j < n + 1) ↦
     hX.stageBlockGauge_mem_gaugeGroup_of_isolatedRelics (G := G) (hj := hj) hp.isolatedRelics
+  have _ := @Label.IsSmallOld.stageBlockGauge_mem_gaugeGroup
   have _ := @Label.gauge_apply_of_mem_bondsMeeting_relic
   sorry
 

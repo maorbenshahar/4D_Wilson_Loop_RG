@@ -127,7 +127,9 @@ variable {t} {P : ROperationParams} (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
   (a : t.StageGaugeAction P.toOperationParams X j hj)
 
 /-- **A product of the operation on the fields is invariant under the maps of `𝒢_j` if it is
-invariant under the joint action of `𝒢_j` on the data and the outer variables.** -/
+invariant under the joint action of `𝒢_j` on the data and the outer variables**, and its functions
+of the stages read the data on `𝖣_Y` only: the product then reads the data where the maps transform
+them (`Label.IsSmallOld.dependsOnBonds_operationProduct`). -/
 theorem operationFactor_act
     (F : (Y : Finset (C.pi n t.label.ord_le).Idx) → t.label.IsSmallOld P.toOperationParams Y →
       (m : ℕ) → P.oldOrder n + m < n → Data G C.toScales →
@@ -136,11 +138,14 @@ theorem operationFactor_act
     (hF : ∀ hY : t.label.IsSmallOld P.toOperationParams Y,
       t.label.IsStageJointInvariant P.toOperationParams X j hj
         (hY.operationProduct hL 𝔫 (F Y hY) R s))
+    (hFD : ∀ (hY : t.label.IsSmallOld P.toOperationParams Y) m hm A,
+      Data.DependsOnBonds (fun W ↦ F Y hY m hm W A) (t.label.dataBonds Y))
     (u) (x : t.Field) :
     t.operationFactor P hL 𝔫 F Y R s (a.act u x) = t.operationFactor P hL 𝔫 F Y R s x := by
   by_cases hY : t.label.IsSmallOld P.toOperationParams Y
   · simp only [t.operationFactor_of_isSmallOld P hL 𝔫 F hY]
-    exact a.labelFunction_act (hF hY) u x
+    exact a.labelFunction_act (hF hY)
+      (.of_dataBonds (hY.dependsOnBonds_operationProduct hL 𝔫 (hFD hY) R s)) u x
   · simp only [t.operationFactor_of_not_isSmallOld P hL 𝔫 F hY, Pi.zero_apply]
 
 /-- **`Π^Θ_Y` of a small and old component `Y ≠ X` is invariant under the maps of the groups
@@ -152,7 +157,8 @@ theorem operationGaugeFactor_act_of_ne (hX : t.label.IsSmallOld P.toOperationPar
     (R : SignedPerm (Fin 4)) (s : ℝ) (u) (x : t.Field) :
     t.operationGaugeFactor P hL 𝔫 Y R s (a.act u x) = t.operationGaugeFactor P hL 𝔫 Y R s x :=
   a.operationFactor_act hL 𝔫 (fun _ hY ↦ hY.stageWeight hL 𝔫)
-    (fun hY ↦ hX.isStageJointInvariant_operationGaugeProduct_of_ne hL 𝔫 hY hXY R s) u x
+    (fun hY ↦ hX.isStageJointInvariant_operationGaugeProduct_of_ne hL 𝔫 hY hXY R s)
+    (fun hY ↦ hY.dependsOnBonds_stageWeight hL 𝔫) u x
 
 /-- **`P_Y` of a small and old component `Y ≠ X` is invariant under the maps of the groups
 `𝒢_j` of `X`, for every `j < n`** (Core, the proof of `lem:r-decomposition`;
@@ -162,7 +168,8 @@ theorem operationAverageFactor_act_of_ne (hX : t.label.IsSmallOld P.toOperationP
     (R : SignedPerm (Fin 4)) (s : ℝ) (u) (x : t.Field) :
     t.operationAverageFactor P hL 𝔫 Y R s (a.act u x) = t.operationAverageFactor P hL 𝔫 Y R s x :=
   a.operationFactor_act hL 𝔫 (fun _ hY ↦ hY.stageGaugeAverage hL 𝔫)
-    (fun hY ↦ hX.isStageJointInvariant_operationAverageProduct_of_ne hL 𝔫 hY hXY R s) u x
+    (fun hY ↦ hX.isStageJointInvariant_operationAverageProduct_of_ne hL 𝔫 hY hXY R s)
+    (fun hY ↦ hY.dependsOnBonds_stageGaugeAverage hL 𝔫) u x
 
 end StageGaugeAction
 
