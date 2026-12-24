@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BoxFactorCovariance
 import CoreLean.WilsonLoop.Core.ComponentGaugeAction
 import CoreLean.WilsonLoop.Core.DensityIntegrable
 import CoreLean.WilsonLoop.Core.FluctuationCoordinateGauge
@@ -441,6 +442,10 @@ theorem isStepGaugeInvariant_componentForm_historyDensity (hR : S.IsRunData 𝔇
   have _ := @Label.RChoice.notMem_firstNbhd_of_notMem_Ω
   have _ := @Label.RChoice.mulIndicator_compl_treatedBox_mem_gaugeGroup
   have _ := @Label.Separated.gaugeGroup_rLabel_apply_centre
+  -- The factors of the operation `𝐑` in the terms of the run: the averaged density of the boxes and
+  -- the factors `φ_Λ` are invariant.
+  have _ := @Label.rBoxDensity_gauge
+  have _ := @Label.IsSmallOld.boxFactor_gauge_of_minimiserSetting
   sorry
 
 /-! #### The hypotheses of `lem:step-term` for the step data of the run -/
