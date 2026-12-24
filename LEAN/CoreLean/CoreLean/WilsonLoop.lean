@@ -504,6 +504,7 @@ import CoreLean.WilsonLoop.Core.LandauKernelConditions
 import CoreLean.WilsonLoop.Core.LandauKernelConditionsBloch
 import CoreLean.WilsonLoop.Core.LandauKernelConditionsRealForm
 import CoreLean.WilsonLoop.Core.LandauLift
+import CoreLean.WilsonLoop.Core.LandauLiftKernel
 import CoreLean.WilsonLoop.Core.LandauLiftMinimiser
 import CoreLean.WilsonLoop.Core.LandauLinePairDomain
 import CoreLean.WilsonLoop.Core.LandauLogCoordinates

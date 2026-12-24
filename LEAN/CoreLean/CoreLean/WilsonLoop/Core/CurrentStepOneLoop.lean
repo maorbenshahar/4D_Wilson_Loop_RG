@@ -4,8 +4,7 @@ import CoreLean.WilsonLoop.Core.CurrentWard
 import CoreLean.WilsonLoop.Core.GaugeParameterSymbol
 import CoreLean.WilsonLoop.Core.HessianDifference
 import CoreLean.WilsonLoop.Core.HessianDifferenceOne
-import CoreLean.WilsonLoop.Core.LandauLiftMinimiser
-import CoreLean.WilsonLoop.Core.LevelDist
+import CoreLean.WilsonLoop.Core.LandauLiftKernel
 import CoreLean.WilsonLoop.Core.PolarisationSplitSum
 
 /-!
@@ -132,10 +131,12 @@ theorem exists_oneLoopFibreSymbol_vertex_add_loop [ConnectedSpace G.carrier]
   have _ := @sum_norm_gaugeParameterSymbol_sq_le
   have _ := @momentumPeriodic_gaugeParameterSymbol
   have _ := @continuousAt_gaugeParameterSymbol
-  -- (d) The direction `A₁` of the derivatives in the background is the minimiser `H(1)B`, whose
-  -- kernel is summed over the top lattice.
-  have _ := @eventually_dirichletHpi_layerRows_eq
-  have _ := @Scales.sum_one_add_levelDist_mul_exp_le
+  -- (d) The direction `A₁` of the derivatives in the background and its curvature: bounded, with
+  -- the weight of the first derivative in the momentum.
+  have _ := @exists_eventually_norm_fderiv_landauLift_le
+  have _ := @exists_eventually_norm_bondCurvature_fderiv_landauLift_le
+  have _ := @exists_eventually_sum_norm_fderiv_landauLift_single_le
+  have _ := @exists_eventually_sum_norm_bondCurvature_fderiv_landauLift_single_le
   -- Trace products on Bloch fibres and multiplication by regular factors.
   have _ := @Representation.fibreTrace_eq_trace_blochFibre.{0, 0, 0, 0, 0}
   have _ := @HasFibreSymbol.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
