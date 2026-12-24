@@ -21,8 +21,8 @@ deduces the estimates of the linear term, of the second derivative and of the cu
 
 In the namespace `CoreLean.WilsonLoop.IsExponentSplitting`, with `F = Φ - Ψ`:
 
-* `norm_sub_le`: `|F(B)| ≤ (C_G + C κ) (α + r) D ‖B‖_∞`, in the Core `2 C_G D r`
-  (`norm_sub_le_two_mul`).
+* `norm_sub_le`: `|F(B)| ≤ (C_G + C κ) (α + r) D ‖B‖_∞`, in the Core `2 C_G D r`, which follows for
+  `C κ ≤ C_G` and `α + r ≤ 1`.
 * `norm_fderiv_sub_zero_le`: `|DF(0)[δ]| ≤ C α κ D^{1/2} ‖δ‖₂`.
 * `norm_fderiv_fderiv_right_le`: `|D²Ψ(0)[δ, δ]| ≤ C (α + r) κ D r⁻¹ ‖δ‖₂²`.
 * `norm_remainder_le`: the cubic remainder is at most `2 (C_G + C κ) (α + r) D r (‖B‖_∞ / r)³`, in
@@ -185,14 +185,6 @@ private theorem gradient_le (hC : C * κ ≤ C_G) (hr : α + r ≤ 1) :
   have := mul_nonneg h.right_nonneg h.factor_nonneg
   have := h.left_nonneg
   exact (mul_le_of_le_one_right (by positivity) hr).trans (by linarith)
-
-/-- **`|F(B)| ≤ 2 C_G D r`** (Core `prop:box-denominator`, "The exponent"), when `C κ ≤ C_G` and
-`α + r ≤ 1`, which hold for small couplings. -/
-theorem norm_sub_le_two_mul (hC : C * κ ≤ C_G) (hr : α + r ≤ 1) (hB : ‖B‖ ≤ r) :
-    ‖Φ B - Ψ B‖ ≤ 2 * C_G * Fintype.card ι * r := by
-  have := h.left_nonneg
-  exact (h.norm_sub_le hB).trans (mul_le_mul (mul_le_mul_of_nonneg_right (h.gradient_le hC hr)
-    (Nat.cast_nonneg _)) hB (norm_nonneg _) (by positivity))
 
 /-- **`|R₃(B)| ≤ 4 C_G D r (‖B‖_∞ / r)³`** (Core `prop:box-denominator`, "The exponent"), when
 `C κ ≤ C_G` and `α + r ≤ 1`, which hold for small couplings. -/

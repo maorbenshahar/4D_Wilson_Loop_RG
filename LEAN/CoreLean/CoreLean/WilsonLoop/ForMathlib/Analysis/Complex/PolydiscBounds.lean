@@ -87,16 +87,6 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [IsRCLikeNormedField 𝕜
   [∀ i, NormedSpace 𝕜 (E i)] [NormedSpace 𝕜 F] [∀ i, NormedSpace ℝ (E i)]
   {s : Set (∀ i, E i)} {f : (∀ i, E i) → F} {u v : ∀ i, E i}
 
-/-- The mean value inequality from coordinate bounds on the derivative within
-a convex set. -/
-theorem norm_image_sub_le_of_norm_fderivWithin_single_le (hs : Convex ℝ s)
-    (hf : DifferentiableOn 𝕜 f s) (hC : 0 ≤ C)
-    (h : ∀ y ∈ s, ∀ i (w : E i), ‖fderivWithin 𝕜 f s y (Pi.single i w)‖ ≤ C * ‖w‖)
-    (hu : u ∈ s) (hv : v ∈ s) :
-    ‖f v - f u‖ ≤ C * Fintype.card ι * ‖v - u‖ :=
-  hs.norm_image_sub_le_of_norm_fderivWithin_le hf
-    (fun y hy ↦ ContinuousLinearMap.opNorm_le_mul_card_of_single hC (h y hy)) hu hv
-
 /-- The mean value inequality from coordinate bounds on the derivative at
 each point of a convex set. -/
 theorem norm_image_sub_le_of_norm_fderiv_single_le (hs : Convex ℝ s)

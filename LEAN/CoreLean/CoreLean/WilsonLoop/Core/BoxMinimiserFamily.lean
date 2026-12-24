@@ -21,18 +21,16 @@ bonds `𝖡` of the box, is `Φ(B) - Φ_{1-ζ}(B)`, and both terms are holomorph
 
 * `CoreLean.WilsonLoop.Label.IsSmallOld.mem_layerBonds_of_mem_boxFreeBonds`: the free bonds are
   bonds of the top layer of the minimal sequence of `X`.
-* `CoreLean.WilsonLoop.Label.analyticOnNhd_boxExponent`: `F` is holomorphic along a family of the
-  minimisers.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_boxMinimiser_family`: at a
   background with small plaquettes there is a family of the minimisers for which `F` is the
   increment of the weighted action at every real `B` in the polydisc.
 
 ## Implementation notes
 
-The estimates of `DΦ` and of the fluctuation in the direction of one bond are
-`DomainSeq.norm_fderiv_plaquetteActionOn_familyOn_single_le` and
-`DomainSeq.derivativeBounds_familyOn_single`, which apply to the family of the last theorem.  Its
-hypotheses on `K` are those of `MinimiserConstants.IsMinimalOrbit.exists_freeMinimiser_family`.
+The holomorphy of the two actions along the family of the last theorem is
+`DomainSeq.analyticOnNhd_plaquetteActionOn_familyOn`, and the estimate of the fluctuation in the
+direction of one bond is `DomainSeq.derivativeBounds_familyOn_single`.  The hypotheses on `K` are
+those of `MinimiserConstants.IsMinimalOrbit.exists_freeMinimiser_family`.
 
 ## References
 
@@ -79,18 +77,6 @@ def boxExponent (U : Config N C.size) (H : Form1 N C.size) : ℂ :=
   (plaquetteActionOn W 1 (expMul (C.spacing 0) H U) - plaquetteActionOn W 1 U) -
     (plaquetteActionOn W (1 - ℓ.boxActionWeight X) (expMul (C.spacing 0) H U) -
       plaquetteActionOn W (1 - ℓ.boxActionWeight X) U)
-
-omit [CompactSpace G.carrier] in
-/-- **The exponent of the box is holomorphic along a holomorphic family of forms** (Core
-`prop:box-denominator`, "The exponent"), in particular along a family of the minimisers
-(`IsSupportedMinimiserFamily.analytic`). -/
-theorem analyticOnNhd_boxExponent {e : ℕ} {he : e ≤ C.mT} {R₀ : ℕ} [NeZero R₀]
-    {D : DomainSeq C.toScales e he R₀} {j : ℕ} {s : Finset (Fin 4 × Site (C.cellNum j))}
-    {φ : (LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ) → Form1 N (SequenceAverages.N0 D.toSeqDom)}
-    {r : ℝ} (h : AnalyticOnNhd ℂ φ (rowPolydiscC G (LBond D.toSeqDom) r)) (U : Config N C.size) :
-    AnalyticOnNhd ℂ (fun A ↦ ℓ.boxExponent X U (D.familyOn hG j s φ A)) (Metric.closedBall 0 r) :=
-  ((DomainSeq.analyticOnNhd_plaquetteActionOn_familyOn h _ _ _ U).sub analyticOnNhd_const).sub
-    ((DomainSeq.analyticOnNhd_plaquetteActionOn_familyOn h _ _ _ U).sub analyticOnNhd_const)
 
 end Label
 

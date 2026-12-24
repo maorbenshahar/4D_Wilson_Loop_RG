@@ -18,8 +18,6 @@ by `e^{iB}` on the free bonds `Λ_X ∖ G_r`.  The background is a critical poin
 * `CoreLean.WilsonLoop.Label.isCriticalOn_boxBackgroundAt`: the background is a critical point.
 * `CoreLean.WilsonLoop.Label.hasDerivAt_freeAction_boxChartField`: the least action has the
   derivative zero at `V^r_Λ` along every line of the chart.
-* `CoreLean.WilsonLoop.Label.hasFDerivAt_freeAction_boxChartField`: where it is differentiable in
-  the chart, its Fréchet derivative vanishes at zero.
 
 ## Implementation notes
 
@@ -99,28 +97,5 @@ theorem hasDerivAt_freeAction_boxChartField
     rw [boxChartField_eq_expField hV]
     exact congrArg _ ((Function.ExtendByZero.linearMap ℝ _ Subtype.val).map_smul t B)
   simpa only [he] using h
-
-/-- **`DΦ(0) = 0` in the chart of the box** (Core, `prop:box-denominator`, "The exponent", from
-`prop:box-background`(iii)): where it is differentiable, the least action
-`B ↦ A_X(U_{n,X}(e^{iB} V^r_Λ))` has the derivative `0` at `B = 0`.  In the Core the
-differentiability comes from the holomorphy of `lem:data-action`(i).  The derivatives along lines
-exist without it (`hasDerivAt_freeAction_boxChartField`). -/
-theorem hasFDerivAt_freeAction_boxChartField
-    (hV : 𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-      (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) V)
-    (hd : DifferentiableAt ℝ (fun B : ↥(ℓ.boxFreeBonds P X R) → GaugeGroup.LieSpace hG ↦
-      𝔫.cubeTest.freeAction 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-        (ℓ.boxChartField P X 𝔫 R s hG V B)) 0) :
-    HasFDerivAt (fun B : ↥(ℓ.boxFreeBonds P X R) → GaugeGroup.LieSpace hG ↦
-      𝔫.cubeTest.freeAction 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-        (ℓ.boxChartField P X 𝔫 R s hG V B))
-      (0 : (↥(ℓ.boxFreeBonds P X R) → GaugeGroup.LieSpace hG) →L[ℝ] ℝ) 0 := by
-  have he (B : ↥(ℓ.boxFreeBonds P X R) → GaugeGroup.LieSpace hG) :
-      ℓ.boxChartField P X 𝔫 R s hG V B = expField hG (ℓ.boxBackgroundAt P X 𝔫 R s V)
-        (Function.ExtendByZero.linearMap ℝ (GaugeGroup.LieSpace hG) Subtype.val B) :=
-    boxChartField_eq_expField hV B
-  simp only [he] at hd ⊢
-  exact (isCriticalOn_boxBackgroundAt hV).hasFDerivAt_comp_expField _
-    (fun B _ hb ↦ extend_boxFreeBonds_eq_zero B hb) hd
 
 end CoreLean.WilsonLoop.Label

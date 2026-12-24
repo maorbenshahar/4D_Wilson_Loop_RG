@@ -86,13 +86,6 @@ theorem MinimiserConstants.eventually_exists_box_expansion {r : ℝ} [ConnectedS
               (E.A * (S.M : ℝ) ^ 6 * S.ε n) E.C_G E.C₀
               (Real.exp (-(3 * E.δ₂ * (S.M * S.R n)))) (8 * (1600 * (S.M : ℝ)) ^ 5)⁻¹ E.C_H
               Φ Ψ := by
-  -- The step by lem:axial-poincare for the variations on the free bonds, in `lem:free-hessian`
-  -- for a pure gauge.
-  have _ := @Label.IsSmallOld.sum_norm_sq_boxFreeBonds_le.{0}
-  -- Variants of the estimates which the proof does not need.
-  have _ := @IsExponentSplitting.norm_sub_le_two_mul.{0, 0}
-  have _ := @norm_le_of_prod_softChiReal_smul_ne_zero.{0, 0}
-  have _ := @ProbabilityTheory.integrable_cutoff_mul_exp_neg_half_add.{0}
   -- The numbers: `M₀`, then the support `s`, then `K` and `c`, then `M_c`.
   obtain ⟨M₀, CQ, hCQ, Hq⟩ := exists_box_hessian (hr := hr) (hG := hG) hL
   obtain ⟨s, hsM, Hs⟩ := SupportNumbers.exists_forall_isHessianComparisonNumbers hL hr hG M₀

@@ -3,7 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.BoxDenominatorDefs
 public import CoreLean.WilsonLoop.Core.BoxPoincareCrossing
 public import CoreLean.WilsonLoop.Core.FreeDataRegion
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.ExtendByZero
 
 /-!
 # The variations of the box on its free bonds
@@ -24,17 +23,12 @@ The second assertion of `lem:axial-poincare` then bounds it by its circulations.
   second assertion of `lem:axial-poincare` for this box, with `ℓ = 1600 M`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.card_boxFreeBonds_le`: there are at most `5 ℓ⁴` free
   bonds.
-* `CoreLean.WilsonLoop.Label.IsSmallOld.sum_norm_sq_boxFreeBonds_le`:
-  `‖δ‖₂² ≤ 4 ℓ⁵ ‖dδ‖₂²` for the variations on the free bonds.
 
 ## Implementation notes
 
-* A variation on the free bonds is a function on their subtype, as in `Label.boxChartIntegral`.
-  Its continuation by zero is `Function.extend Subtype.val δ 0`; on `PiLp` it is Mathlib's
-  isometry `LinearIsometry.piLpExtendByZero`.
-* The gauge of this box is the tree `G_r`, not the gauge of `lem:box-gauges`(iii), in which the
-  bonds entering the box vanish (`Scales.entry_poincare_of_pointsIn_eq_box`): the crossing bonds
-  other than the joining bond are free here.
+The gauge of this box is the tree `G_r`, not the gauge of `lem:box-gauges`(iii), in which the
+bonds entering the box vanish (`Scales.entry_poincare_of_pointsIn_eq_box`): the crossing bonds
+other than the joining bond are free here.
 
 ## References
 
@@ -125,23 +119,6 @@ theorem card_boxFreeBonds_le (hX : ℓ.IsSmallOld P.toOperationParams X)
   refine (card_le_card sdiff_subset).trans (hX.isFreeDataRegion.card_bondsMeeting_le.trans ?_)
   rw [mul_pow, mul_pow]
   omega
-
-/-- **`‖δ‖₂² ≤ 4 ℓ⁵ ‖dδ‖₂²`** (Core, `prop:box-denominator`, "The exponent", with `ℓ = 1600 M`;
-the second assertion of `lem:axial-poincare`) for a variation `δ` on the free bonds of the box,
-continued by zero.  The sum on the right is over the plaquettes with a corner in the box, at the
-others `dδ` vanishes. -/
-theorem sum_norm_sq_boxFreeBonds_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [FiniteDimensional ℝ E] (hX : ℓ.IsSmallOld P.toOperationParams X) (R : SignedPerm (Fin 4))
-    (δ : ↥(ℓ.boxFreeBonds P X R) → E) :
-    ∑ b, ‖δ b‖ ^ 2 ≤ 4 * (1600 * C.M : ℝ) ^ 5 *
-      curvatureEnergyOn (Function.extend Subtype.val δ 0) {p ∈ plaquettesIn univ |
-        ¬Disjoint (plaqCorners p.1 p.2.1 p.2.2) (ℓ.treatedBoxPoints P X)} := by
-  have hδ (b) (hb : b ∉ ℓ.boxFreeBonds P X R) : Function.extend Subtype.val δ 0 b = 0 :=
-    Function.extend_val_apply' hb
-  rw [← Subtype.val_injective.sum_norm_pow_extend_zero δ two_ne_zero]
-  exact hX.isFreeDataRegion.axial_poincare_box_of_crossing (LatticeSymm.ofSignedPerm R)
-    (fun b hb ↦ (mem_boxFreeBonds.1 (not_imp_comm.1 (hδ b) hb)).1)
-    fun b hb ↦ hδ b fun hb' ↦ (mem_boxFreeBonds.1 hb').2 hb
 
 end Label.IsSmallOld
 
