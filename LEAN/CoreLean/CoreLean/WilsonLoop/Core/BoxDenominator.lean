@@ -35,7 +35,7 @@ the positivity of `𝒩^r_X` and the bound of `I` (`box_denominator`, reduced to
 * `CoreLean.WilsonLoop.MinimiserConstants.isBoxDenominatorConstants_of_boxChartIntegral`
   reduces the proposition to positivity and a logarithmic bound on the rescaled integral.
 * `CoreLean.WilsonLoop.box_chart_integral`: the estimate of the integral, from the expansion of the
-  exponent (`MinimiserConstants.eventually_exists_box_expansion`, sorried).
+  exponent (`MinimiserConstants.eventually_exists_box_expansion`).
 * `CoreLean.WilsonLoop.box_denominator`: `prop:box-denominator`, the positivity of `𝒩^r_X` and the
   bound of `I^r_X`, by the preceding reduction.
 

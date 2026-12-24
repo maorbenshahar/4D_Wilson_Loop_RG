@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BoxDenominatorDefs
 public import CoreLean.WilsonLoop.Core.BoxPoincareCrossing
 public import CoreLean.WilsonLoop.Core.FreeDataRegion
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.ExtendByZero
 
 /-!
 # The variations of the box on its free bonds
@@ -137,11 +138,7 @@ theorem sum_norm_sq_boxFreeBonds_le {E : Type*} [NormedAddCommGroup E] [InnerPro
         ¬Disjoint (plaqCorners p.1 p.2.1 p.2.2) (ℓ.treatedBoxPoints P X)} := by
   have hδ (b) (hb : b ∉ ℓ.boxFreeBonds P X R) : Function.extend Subtype.val δ 0 b = 0 :=
     Function.extend_val_apply' hb
-  have hsum : ∑ b, ‖δ b‖ ^ 2 = ∑ b, ‖Function.extend Subtype.val δ 0 b‖ ^ 2 :=
-    Fintype.sum_of_injective _ Subtype.val_injective _ _
-      (fun b hb ↦ by rw [hδ b fun h ↦ hb ⟨⟨b, h⟩, rfl⟩, norm_zero, zero_pow two_ne_zero])
-      fun b ↦ by rw [Subtype.val_injective.extend_apply]
-  rw [hsum]
+  rw [← Subtype.val_injective.sum_norm_pow_extend_zero δ two_ne_zero]
   exact hX.isFreeDataRegion.axial_poincare_box_of_crossing (LatticeSymm.ofSignedPerm R)
     (fun b hb ↦ (mem_boxFreeBonds.1 (not_imp_comm.1 (hδ b) hb)).1)
     fun b hb ↦ hδ b fun hb' ↦ (mem_boxFreeBonds.1 hb').2 hb
