@@ -149,18 +149,29 @@ theorem _root_.CoreLean.WilsonLoop.VertexSymbols.hasOneLoopDegree_const
   first_order' _ _ _ := by simpa using .zero h.nonneg
   second_order _ _ _ _ := ⟨_, _, .zero h.nonneg, .zero h.nonneg, fun _ _ ↦ by simp⟩
 
+/-- The symbol at `0` as a one-loop symbol at `q` and at `q + p`: its degree is not negative, or it
+vanishes. -/
+private theorem internal_shifted (hs : s.HasOneLoopDegree e e' w κ M) (hw : 0 ≤ w ∨ s.f₀ = 0) :
+    IsOneLoopTorusSymbol w M (fun q _ ↦ e.cellL e' (s.f₀ q)) ∧
+      IsOneLoopTorusSymbol w M fun q p ↦ e.cellL e' (s.f₀ (q + p)) := by
+  rcases hw with hw | hw
+  · exact ⟨hs.zero_order.internal hw, hs.zero_order.shifted hw⟩
+  · simpa only [hw, Pi.zero_apply, map_zero] using
+      ⟨IsOneLoopTorusSymbol.zero hs.nonneg, .zero hs.nonneg⟩
+
 variable [FiniteDimensional ℝ F']
 
 /-- **The bounds of a composite** (Supplement `S-prop:current-terms`(d), the count of the degrees):
-the degrees at `0` add, and the cost `κ` of an insertion is the same. -/
-theorem comp {τ : VertexSymbols E D' V' D'' V''} {σ : VertexSymbols E D V D' V'}
-    (hτ : τ.HasOneLoopDegree e' e'' w κ M) (hσ : σ.HasOneLoopDegree e e' w' κ M') (hw : 0 ≤ w)
-    (hw' : 0 ≤ w') : (τ.comp σ).HasOneLoopDegree e e'' (w + w') κ (6 * M * M') := by
+the degrees at `0` add, and the cost `κ` of an insertion is the same.  The degree of a family whose
+symbol vanishes at `0` may be negative. -/
+theorem comp_of_nonneg_or_eq_zero {τ : VertexSymbols E D' V' D'' V''}
+    {σ : VertexSymbols E D V D' V'}
+    (hτ : τ.HasOneLoopDegree e' e'' w κ M) (hσ : σ.HasOneLoopDegree e e' w' κ M')
+    (hw : 0 ≤ w ∨ τ.f₀ = 0) (hw' : 0 ≤ w' ∨ σ.f₀ = 0) :
+    (τ.comp σ).HasOneLoopDegree e e'' (w + w') κ (6 * M * M') := by
   have hM : 0 ≤ M * M' := mul_nonneg hτ.nonneg hσ.nonneg
-  have hτ₀ := hτ.zero_order.internal hw
-  have hτ₀' := hτ.zero_order.shifted hw
-  have hσ₀ := hσ.zero_order.internal hw'
-  have hσ₀' := hσ.zero_order.shifted hw'
+  obtain ⟨hτ₀, hτ₀'⟩ := hτ.internal_shifted hw
+  obtain ⟨hσ₀, hσ₀'⟩ := hσ.internal_shifted hw'
   refine ⟨?_, fun ν X hX ↦ ?_, fun μ X hX ↦ ?_, fun μ ν X hX ↦ ?_⟩
   · simp only [comp_f₀, RealForm.cellL_comp e e' e'']
     exact (hτ.zero_order.comp hσ.zero_order).mono (by linarith)
@@ -184,6 +195,13 @@ theorem comp {τ : VertexSymbols E D' V' D'' V''} {σ : VertexSymbols E D V D' V
     simp only [comp_s₂, map_add, RealForm.cellL_comp e e' e'', hab, hab', sub_add_cancel,
       ContinuousLinearMap.add_comp, ContinuousLinearMap.comp_add]
     abel
+
+/-- **The bounds of a composite** of families with degrees which are not negative
+(`comp_of_nonneg_or_eq_zero`). -/
+theorem comp {τ : VertexSymbols E D' V' D'' V''} {σ : VertexSymbols E D V D' V'}
+    (hτ : τ.HasOneLoopDegree e' e'' w κ M) (hσ : σ.HasOneLoopDegree e e' w' κ M') (hw : 0 ≤ w)
+    (hw' : 0 ≤ w') : (τ.comp σ).HasOneLoopDegree e e'' (w + w') κ (6 * M * M') :=
+  hτ.comp_of_nonneg_or_eq_zero hσ (.inl hw) (.inl hw')
 
 /-- **The bounds of an inverse** (Supplement `S-prop:current-terms`(d); `S-prop:bare-polarisation`,
 Step 2): if the inverse at `0` is a singular factor of the degree `v`, an insertion in the inverse

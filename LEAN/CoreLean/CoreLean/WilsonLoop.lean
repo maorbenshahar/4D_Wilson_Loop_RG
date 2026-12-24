@@ -991,11 +991,13 @@ public import CoreLean.WilsonLoop.Core.OldTestsTransports
 public import CoreLean.WilsonLoop.Core.OmittedFibres
 public import CoreLean.WilsonLoop.Core.OmittedMomenta
 public import CoreLean.WilsonLoop.Core.OneLoopAffinePart
+public import CoreLean.WilsonLoop.Core.OneLoopCoerciveIntegrand
 public import CoreLean.WilsonLoop.Core.OneLoopCosets
 public import CoreLean.WilsonLoop.Core.OneLoopFibreShift
 public import CoreLean.WilsonLoop.Core.OneLoopFibreSymbol
 public import CoreLean.WilsonLoop.Core.OneLoopIntegrandSum
 public import CoreLean.WilsonLoop.Core.OneLoopLipschitz
+public import CoreLean.WilsonLoop.Core.OneLoopPseudoInverse
 public import CoreLean.WilsonLoop.Core.OneLoopSymbol
 public import CoreLean.WilsonLoop.Core.OneLoopSymbolBounds
 public import CoreLean.WilsonLoop.Core.OneLoopSymbolContDiff
@@ -1005,6 +1007,8 @@ public import CoreLean.WilsonLoop.Core.OneLoopTadpoleBubble
 public import CoreLean.WilsonLoop.Core.OneLoopTorusSymbol
 public import CoreLean.WilsonLoop.Core.OneLoopTotal
 public import CoreLean.WilsonLoop.Core.OneLoopVertexFamily
+public import CoreLean.WilsonLoop.Core.OneLoopVertexFamilyCoercive
+public import CoreLean.WilsonLoop.Core.OneLoopVertexFamilyInverse
 public import CoreLean.WilsonLoop.Core.OneLoopWindow
 public import CoreLean.WilsonLoop.Core.OperationFactorLocality
 public import CoreLean.WilsonLoop.Core.OperationFactors
@@ -1729,6 +1733,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiApply
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiMap
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PseudoInverse
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.RingInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondOdd
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.StarProjection

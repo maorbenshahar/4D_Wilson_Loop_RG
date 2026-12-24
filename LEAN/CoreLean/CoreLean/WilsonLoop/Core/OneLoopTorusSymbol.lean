@@ -256,6 +256,18 @@ namespace IsOneLoopTorusSymbol
 
 variable {D M D' M' : ℝ} {f g : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → F}
 
+/-- The zero function, of any degree and with any constant `M ≥ 0`. -/
+theorem _root_.CoreLean.WilsonLoop.isSingularFactor_zero {a : ℝ} (hM : 0 ≤ M) :
+    IsSingularFactor a M fun _ : EuclideanSpace ℝ ι ↦ (0 : F) where
+  periodic _ _ _ := rfl
+  differentiableAt _ _ := differentiableAt_const _
+  norm_le q hq := by
+    rw [norm_zero]
+    positivity
+  norm_fderiv_le q hq := by
+    rw [fderiv_fun_const, Pi.zero_apply, norm_zero]
+    positivity
+
 /-- The zero function, with any constant `M ≥ 0`. -/
 theorem zero (hM : 0 ≤ M) :
     IsOneLoopTorusSymbol D M fun _ _ : EuclideanSpace ℝ ι ↦ (0 : F) where
