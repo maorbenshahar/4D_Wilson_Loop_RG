@@ -19,8 +19,8 @@ and `Matrix.norm_star_dotProduct_mulVec_le` (`Matrix/DotProduct.lean`).
   `Σ_j ‖A_{ij}‖ ≤ R`, `Σ_i ‖A_{ij}‖ ≤ C` give `‖A‖ ≤ √(R C)`.
 * `Matrix.l2_opNorm_le_of_sum_norm_apply_le`: with row and column sums at most the same
   `R ≥ 0`, `‖A‖ ≤ R`.
-* `Matrix.norm_sum_sum_le_of_sum_le`: a bilinear sum whose terms are bounded by such a kernel is at
-  most `C ‖x‖₂ ‖y‖₂`.
+* `Matrix.norm_sum_sum_le_sqrt_mul_of_sum_le`, `Matrix.norm_sum_sum_le_of_sum_le`: a bilinear sum
+  whose terms are bounded by such a kernel is at most `√(R C) ‖x‖₂ ‖y‖₂`, `C ‖x‖₂ ‖y‖₂`.
 
 ## Implementation notes
 
@@ -90,15 +90,16 @@ theorem l2_opNorm_le_of_sum_norm_apply_le (A : Matrix m n 𝕜) {R : ℝ} (hR : 
     (hrow : ∀ i, ∑ j, ‖A i j‖ ≤ R) (hcol : ∀ j, ∑ i, ‖A i j‖ ≤ R) : ‖A‖ ≤ R :=
   (l2_opNorm_le_sqrt_mul_of_sum_norm_apply_le A hrow hcol).trans_eq (Real.sqrt_mul_self hR)
 
-/-- **The test of Schur for a bilinear form**: if `‖t i j‖ ≤ K i j x_i y_j` with `K ≥ 0` and the row
-and column sums of `K` at most `C`, then `‖∑ i, ∑ j, t i j‖ ≤ C ‖x‖₂ ‖y‖₂`. -/
-theorem norm_sum_sum_le_of_sum_le {ι κ E : Type*} [Fintype ι] [Fintype κ]
-    [SeminormedAddCommGroup E] (t : ι → κ → E) (K : Matrix ι κ ℝ) (x : ι → ℝ) (y : κ → ℝ) {C : ℝ}
-    (hC : 0 ≤ C) (hK : ∀ i j, 0 ≤ K i j) (ht : ∀ i j, ‖t i j‖ ≤ K i j * x i * y j)
-    (hrow : ∀ i, ∑ j, K i j ≤ C) (hcol : ∀ j, ∑ i, K i j ≤ C) :
-    ‖∑ i, ∑ j, t i j‖ ≤ C * (√(∑ i, x i ^ 2) * √(∑ j, y j ^ 2)) := by
+/-- **The test of Schur for a bilinear form**: if `‖t i j‖ ≤ K i j x_i y_j` with `K ≥ 0`, the row
+sums of `K` at most `R` and its column sums at most `C`, then
+`‖∑ i, ∑ j, t i j‖ ≤ √(R C) ‖x‖₂ ‖y‖₂`. -/
+theorem norm_sum_sum_le_sqrt_mul_of_sum_le {ι κ E : Type*} [Fintype ι] [Fintype κ]
+    [SeminormedAddCommGroup E] (t : ι → κ → E) (K : Matrix ι κ ℝ) (x : ι → ℝ) (y : κ → ℝ) {R C : ℝ}
+    (hK : ∀ i j, 0 ≤ K i j) (ht : ∀ i j, ‖t i j‖ ≤ K i j * x i * y j)
+    (hrow : ∀ i, ∑ j, K i j ≤ R) (hcol : ∀ j, ∑ i, K i j ≤ C) :
+    ‖∑ i, ∑ j, t i j‖ ≤ √(R * C) * (√(∑ i, x i ^ 2) * √(∑ j, y j ^ 2)) := by
   classical
-  have hn : ‖K‖ ≤ C := Matrix.l2_opNorm_le_of_sum_norm_apply_le K hC
+  have hn : ‖K‖ ≤ √(R * C) := Matrix.l2_opNorm_le_sqrt_mul_of_sum_norm_apply_le K
     (by simpa only [Real.norm_of_nonneg (hK _ _)] using hrow)
     (by simpa only [Real.norm_of_nonneg (hK _ _)] using hcol)
   have hy := (Matrix.l2_opNorm_mulVec K (WithLp.toLp 2 y)).trans
@@ -115,5 +116,15 @@ theorem norm_sum_sum_le_of_sum_le {ι κ E : Type*} [Fintype ι] [Fintype κ]
     _ ≤ _ := h.trans_eq (by
         simp only [EuclideanSpace.norm_eq, Real.norm_eq_abs, sq_abs]
         ring)
+
+/-- **The test of Schur for a bilinear form with equal row and column bounds**
+(`Matrix.norm_sum_sum_le_sqrt_mul_of_sum_le`). -/
+theorem norm_sum_sum_le_of_sum_le {ι κ E : Type*} [Fintype ι] [Fintype κ]
+    [SeminormedAddCommGroup E] (t : ι → κ → E) (K : Matrix ι κ ℝ) (x : ι → ℝ) (y : κ → ℝ) {C : ℝ}
+    (hC : 0 ≤ C) (hK : ∀ i j, 0 ≤ K i j) (ht : ∀ i j, ‖t i j‖ ≤ K i j * x i * y j)
+    (hrow : ∀ i, ∑ j, K i j ≤ C) (hcol : ∀ j, ∑ i, K i j ≤ C) :
+    ‖∑ i, ∑ j, t i j‖ ≤ C * (√(∑ i, x i ^ 2) * √(∑ j, y j ^ 2)) := by
+  simpa only [Real.sqrt_mul_self hC] using
+    norm_sum_sum_le_sqrt_mul_of_sum_le t K x y hK ht hrow hcol
 
 end Matrix
