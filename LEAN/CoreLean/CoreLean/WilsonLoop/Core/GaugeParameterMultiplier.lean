@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ChainGaugeParameter
 public import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
 public import CoreLean.WilsonLoop.Core.LevelBlochTranslations
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreNorm
 
 /-!
 # The multiplier bounds of the gauge parameter
@@ -19,7 +20,10 @@ At the coarse momentum `p'` the sum is the symbol `s(p') ≥ (4/π²) d(p')²` o
 * `sum_norm_sub_one_sq_mul_sum_norm_sq_le`: the Poincaré inequality of the Bloch fields.
 * `ZeroCouplingSetting.sum_norm_sq_extendHom_bondGradient_gaugeParameter_le`,
   `ZeroCouplingSetting.sqrt_sum_norm_sq_extendHom_gaugeParameter_le`: the two bounds in the
-  operators of the chain at `U = 1`.
+  operators of the chain at `U = 1`;
+  `ZeroCouplingSetting.norm_toWithInner_levelUnitGaugeAction_gaugeParameter_le`,
+  `ZeroCouplingSetting.norm_toWithInner_gaugeParameter_le`: the same in the norms of the
+  complexifications of the `ℓ²` fields.
 
 ## Implementation notes
 
@@ -198,6 +202,47 @@ theorem sqrt_sum_norm_sq_extendHom_gaugeParameter_le
         push_cast
         field_simp
         ring
+
+open scoped Matrix.Norms.L2Operator in
+/-- `sum_norm_sq_extendHom_bondGradient_gaugeParameter_le` in the norm of the complexification of
+the `ℓ²` fields: `‖Dφ_Y‖ ≤ ‖Y‖`, in the units of the top lattice. -/
+theorem norm_toWithInner_levelUnitGaugeAction_gaugeParameter_le
+    {q₀ q : Site ((P.chainScales n m).cellNum (n + 1))} (hq : q ∉ AddSubgroup.zmultiples q₀)
+    {Y : Fin 4 × Site (P.levelSize n m 0) → 𝔤ᶜ}
+    (hY : Y ∈ (translation ℂ 𝔤ᶜ (Site ((P.chainScales n m).cellNum (n + 1)))
+      (Fin 4 × Site (P.levelSize n m 0))).isotypic (planeWave q)) :
+    ‖(cellForm (Fin 4 × Site (P.levelSize n m 0))).toWithInner
+      ((cellForm (Site (P.levelSize n m 0))).extendHom (cellForm (Fin 4 × Site (P.levelSize n m 0)))
+        (P.levelUnitGaugeAction n m 1 (n + 1))
+        ((cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
+          (cellForm (Site (P.levelSize n m 0)))
+          (P.cosetLevelGaugeParameter n m (AddMonoidHom.id _) (planeWave q₀) 1 (n + 1)) Y))‖ ≤
+        ‖(cellForm (Fin 4 × Site (P.levelSize n m 0))).toWithInner Y‖ := by
+  have h := P.sum_norm_sq_extendHom_bondGradient_gaugeParameter_le hq (n + 1)
+    (LieSpace.realForm lie).toWithInner.toLinearMap hY
+  rw [RealForm.extendHom_comp (e' := cellForm (Site (P.levelSize n m 0))),
+    LinearMap.comp_apply] at h
+  rw [RealForm.norm_toWithInner_piLp, RealForm.norm_toWithInner_piLp, PiLp.norm_eq_of_L2,
+    PiLp.norm_eq_of_L2]
+  exact Real.sqrt_le_sqrt h
+
+open scoped Matrix.Norms.L2Operator in
+/-- `sqrt_sum_norm_sq_extendHom_gaugeParameter_le` in the norm of the complexification of the `ℓ²`
+fields: `‖φ_Y‖ ≤ (π/2) d(p')⁻¹ ‖Y‖`, in the units of the top lattice. -/
+theorem norm_toWithInner_gaugeParameter_le
+    {q₀ q : Site ((P.chainScales n m).cellNum (n + 1))} (hq : q ∉ AddSubgroup.zmultiples q₀)
+    {Y : Fin 4 × Site (P.levelSize n m 0) → 𝔤ᶜ}
+    (hY : Y ∈ (translation ℂ 𝔤ᶜ (Site ((P.chainScales n m).cellNum (n + 1)))
+      (Fin 4 × Site (P.levelSize n m 0))).isotypic (planeWave q)) :
+    ‖(cellForm (Site (P.levelSize n m 0))).toWithInner
+      ((cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom (cellForm (Site (P.levelSize n m 0)))
+        (P.cosetLevelGaugeParameter n m (AddMonoidHom.id _) (planeWave q₀) 1 (n + 1)) Y)‖ ≤
+      Real.pi / 2 * (momentumDist (torusMomentum q))⁻¹ *
+        ‖(cellForm (Fin 4 × Site (P.levelSize n m 0))).toWithInner Y‖ := by
+  rw [RealForm.norm_toWithInner_piLp, RealForm.norm_toWithInner_piLp, PiLp.norm_eq_of_L2,
+    PiLp.norm_eq_of_L2]
+  exact P.sqrt_sum_norm_sq_extendHom_gaugeParameter_le hq
+    (LieSpace.realForm lie).toWithInner.toLinearMap hY
 
 end ZeroCouplingSetting
 

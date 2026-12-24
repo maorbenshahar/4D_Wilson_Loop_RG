@@ -116,15 +116,9 @@ theorem isIntertwiningMap_cosetLevelGaugeParameter_one (j : ℕ) :
     (P.levelBondRep n m (AddMonoidHom.id _) 0).IsIntertwiningMap
       (P.levelSiteRep n m (AddMonoidHom.id _) 0)
       (P.cosetLevelGaugeParameter n m (AddMonoidHom.id _) (planeWave q₀) 1 j) := by
-  have hA : (P.levelSiteRep n m (AddMonoidHom.id _) 0).IsIntertwiningMap
-      (P.levelSiteRep n m (AddMonoidHom.id _) 0)
-      (P.chainCosetGhostOperator n m (AddMonoidHom.id _) (planeWave q₀) 1) :=
-    isIntertwiningMap_cosetGhostOperator _ _ fun y ↦ by
-      rw [P.towerConfig_one]
-      rfl
-  exact (hA.ringInverse.comp ((P.isIntertwiningMap_chainLevelGaugeAction_one
-    (AddMonoidHom.id _) (Nat.zero_le _)).adjoint isUnitary_siteTranslationRep
-      isUnitary_bondTranslationRep)).smul _
+  exact ((P.isIntertwiningMap_chainCosetGhostOperator_one _).ringInverse.comp
+    ((P.isIntertwiningMap_chainLevelGaugeAction_one (AddMonoidHom.id _) (Nat.zero_le _)).adjoint
+      isUnitary_siteTranslationRep isUnitary_bondTranslationRep)).smul _
 
 end Minimiser
 

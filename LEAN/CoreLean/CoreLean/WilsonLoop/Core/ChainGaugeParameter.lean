@@ -280,6 +280,34 @@ theorem bondDivergence_bondGradient_extend_ringInverse_chainCosetGhostOperator_o
       P.chainLevelGaugeAction_one (Nat.zero_le _), pow_zero, Complex.ofReal_one]
   rw [hD, RealForm.extend_add, LinearMap.add_apply, h₀, add_zero]
 
+/-- The ghost operator of the cosets at `U = 1` commutes with the translations of the top
+lattice. -/
+theorem isIntertwiningMap_chainCosetGhostOperator_one
+    (ψ₀ : AddChar (Site ((P.chainScales n m).cellNum (n + 1))) ℂ) :
+    (P.levelSiteRep n m (AddMonoidHom.id _) 0).IsIntertwiningMap
+      (P.levelSiteRep n m (AddMonoidHom.id _) 0)
+      (P.chainCosetGhostOperator n m (AddMonoidHom.id _) ψ₀ 1) :=
+  isIntertwiningMap_cosetGhostOperator _ _ fun y ↦ by
+    rw [P.towerConfig_one]
+    rfl
+
+/-- The inverse of the ghost operator of the cosets at `U = 1` maps the functions which transform
+by a character of the top lattice to functions of the same kind. -/
+theorem extend_ringInverse_chainCosetGhostOperator_one_mem_isotypic
+    (ψ₀ : AddChar (Site ((P.chainScales n m).cellNum (n + 1))) ℂ)
+    {χ : AddChar (Site ((P.chainScales n m).cellNum (n + 1))) ℂ}
+    {v : Site (P.levelSize n m 0) → 𝔤ᶜ}
+    (hv : v ∈ (translation ℂ 𝔤ᶜ (Site ((P.chainScales n m).cellNum (n + 1)))
+      (Site (P.levelSize n m 0))).isotypic χ) :
+    (cellForm (Site (P.levelSize n m 0))).extend
+        (P.chainCosetGhostOperator n m (AddMonoidHom.id _) ψ₀ 1)⁻¹ʳ v ∈
+      (translation ℂ 𝔤ᶜ (Site ((P.chainScales n m).cellNum (n + 1)))
+        (Site (P.levelSize n m 0))).isotypic χ :=
+  have hs := isComplexification_siteTranslationRep
+    ((P.towerTranslationHom n m 0).comp (AddMonoidHom.id _)) lie
+  mapsTo_isotypic (hs.isIntertwiningMap_extend
+    (P.isIntertwiningMap_chainCosetGhostOperator_one ψ₀).ringInverse) χ hv
+
 /-- The gauge parameter `(DᵀD + P₀)⁻¹ Dᵀ Y` of a field `Y` which transforms by a character of the
 top lattice transforms by the same character. -/
 theorem extend_ringInverse_bondDivergence_mem_isotypic
@@ -292,16 +320,8 @@ theorem extend_ringInverse_bondDivergence_mem_isotypic
         (P.chainCosetGhostOperator n m (AddMonoidHom.id _) ψ₀ 1)⁻¹ʳ (bondDivergence 𝔤ᶜ Y) ∈
       (translation ℂ 𝔤ᶜ (Site ((P.chainScales n m).cellNum (n + 1)))
         (Site (P.levelSize n m 0))).isotypic χ := by
-  have hs := isComplexification_siteTranslationRep
-    ((P.towerTranslationHom n m 0).comp (AddMonoidHom.id _)) lie
-  have hA : (P.levelSiteRep n m (AddMonoidHom.id _) 0).IsIntertwiningMap
-      (P.levelSiteRep n m (AddMonoidHom.id _) 0)
-      (P.chainCosetGhostOperator n m (AddMonoidHom.id _) ψ₀ 1) :=
-    isIntertwiningMap_cosetGhostOperator _ _ fun y ↦ by
-      rw [P.towerConfig_one]
-      rfl
   rw [← P.extendHom_adjoint_chainLevelGaugeAction_one_apply]
-  exact mapsTo_isotypic (hs.isIntertwiningMap_extend hA.ringInverse) χ
+  exact P.extend_ringInverse_chainCosetGhostOperator_one_mem_isotypic ψ₀
     (mapsTo_isotypic (P.isIntertwiningMap_translation_complexAdjointChainLevelGaugeAction_one
       (Nat.zero_le _)) χ hY)
 
