@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.BoundaryDataCovariance
 import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
+import CoreLean.WilsonLoop.Core.RegularDataLayers
 import CoreLean.WilsonLoop.Core.StageLocality
 
 /-!
@@ -172,6 +173,32 @@ theorem stageBlockGauge_eq_one_of_mem_Ω {j : ℕ} {hj : j < n}
     (fun _ hy ↦ mem_compl.2 (mem_sdiff.1 (mem_inter.1 (mem_inter.1 hy).1).2).2) u
     (fun h ↦ mem_compl.1 h hx)
 
+/-- **`W_j^{∼k}` lies in the domains `Ω_{i+1}(Y)`, `i ≤ j`, of the minimal sequence of every set
+`Y ⊇ W_j^{∼(k+1)}`** (Core, `lem:preparatory-geometry`(iv) and the remark after
+`def:minimal-sequence`), for `j < n`, `M₁ ≤ M_c` and `M ≥ L² M_c`: `W_j^{∼k}` lies at the distance
+`M R_{j+1} a_{j+1}` from the complement of `W_j^{∼(k+1)}`, at least `2 (27 + L) M_c a_i`. -/
+theorem oldNbhd_subset_minimalDomain_of_subset {k : ℕ} (hL : 28 ≤ C.L) {eMc M₁ : ℕ}
+    (hM₁ : M₁ ≤ C.L ^ eMc) (heMc : eMc + 2 ≤ C.eM) {i j : ℕ} (hjn : j < n) (hij : i ≤ j)
+    {Y : Finset (Site C.size)} (hY : ℓ.oldNbhd X j (k + 1) ⊆ Y) :
+    ℓ.oldNbhd X j k ⊆ minimalDomain C.toScales eMc M₁ Y (i + 1) := by
+  have hk : j + 1 ≤ C.k := hjn.trans_le ℓ.ord_le
+  refine subset_minimalDomain_of_distGE_two_mul hM₁ (by have := C.eM_le_mT; omega) ?_
+  refine ((distGE_oldNbhd hjn k 1).symm).mono ?_ (compl_subset_compl.2 hY) Subset.rfl
+  have hL28 : 27 + C.L ≤ C.L ^ 2 := by nlinarith
+  have hM : (27 + C.L) * C.L ^ eMc ≤ C.M :=
+    calc (27 + C.L) * C.L ^ eMc ≤ C.L ^ 2 * C.L ^ eMc := Nat.mul_le_mul_right _ hL28
+      _ = C.L ^ (eMc + 2) := by ring
+      _ ≤ C.M := Nat.pow_le_pow_right C.L_pos heMc
+  have hR : 2 * C.L ^ (i + 1 - 1) ≤ C.R (j + 1) * C.L ^ (j + 1) :=
+    calc 2 * C.L ^ (i + 1 - 1) ≤ C.L * C.L ^ j :=
+          Nat.mul_le_mul (by omega) (Nat.pow_le_pow_right C.L_pos (by omega))
+      _ = C.L ^ (j + 1) := by ring
+      _ ≤ _ := Nat.le_mul_of_pos_left _ (pow_pos C.L_pos _)
+  calc 2 * (27 + C.L) * C.L ^ eMc * C.L ^ (i + 1 - 1)
+      = (27 + C.L) * C.L ^ eMc * (2 * C.L ^ (i + 1 - 1)) := by ring
+    _ ≤ C.M * (C.R (j + 1) * C.L ^ (j + 1)) := by gcongr
+    _ = 1 * (C.M * C.R (j + 1) * C.L ^ (j + 1)) := by ring
+
 namespace IsSmallOld
 
 variable (hX : ℓ.IsSmallOld P X)
@@ -179,31 +206,15 @@ include hX
 
 /-- **`W_j^{∼k}`, `k ≤ 8`, lies in the domains `Ω_{i+1}(X)`, `i ≤ j`, of the minimal sequence of
 `X`** (Core, `lem:preparatory-geometry`(iv) and the remark after `def:minimal-sequence`), for
-`h ≤ j < n`, `M₁ ≤ M_c` and `M ≥ L² M_c`: `W_j^{∼k}` lies at the distance `2 M R_{j+1} a_{j+1}` from
-the complement of `W_j^{∼(k+2)} ⊂ X`, at least `2 (27 + L) M_c a_i`.  For `k = 8` it is
-`D_j ⊂ Ω_{j+1}(X)` (`stageDomain_subset_oldNbhd`). -/
+`h ≤ j < n`, `M₁ ≤ M_c` and `M ≥ L² M_c` (`oldNbhd_subset_minimalDomain_of_subset`).  For `k = 8` it
+is `D_j ⊂ Ω_{j+1}(X)` (`stageDomain_subset_oldNbhd`). -/
 theorem oldNbhd_subset_minimalDomain {k : ℕ} (hk8 : k ≤ 8) (hL : 28 ≤ C.L) {eMc M₁ : ℕ}
     (hM₁ : M₁ ≤ C.L ^ eMc) (heMc : eMc + 2 ≤ C.eM) {i j : ℕ} (hhj : P.oldOrder n ≤ j)
     (hjn : j < n) (hij : i ≤ j) :
     ℓ.oldNbhd X j k ⊆
-      minimalDomain C.toScales eMc M₁ ((C.pi n ℓ.ord_le).unionSites X) (i + 1) := by
-  have hk : j + 1 ≤ C.k := hjn.trans_le ℓ.ord_le
-  refine subset_minimalDomain_of_distGE_two_mul hM₁
-    (by have := C.eM_le_mT; omega) ?_
-  refine ((distGE_oldNbhd hjn k 2).symm).mono ?_
-    (compl_subset_compl.2 (hX.oldNbhd_subset_unionSites hhj hjn (by omega))) Subset.rfl
-  have hL28 : 27 + C.L ≤ C.L ^ 2 := by nlinarith
-  have hM : (27 + C.L) * C.L ^ eMc ≤ C.M :=
-    calc (27 + C.L) * C.L ^ eMc ≤ C.L ^ 2 * C.L ^ eMc := Nat.mul_le_mul_right _ hL28
-      _ = C.L ^ (eMc + 2) := by ring
-      _ ≤ C.M := Nat.pow_le_pow_right C.L_pos heMc
-  have hR : C.L ^ (i + 1 - 1) ≤ C.R (j + 1) * C.L ^ (j + 1) :=
-    (Nat.pow_le_pow_right C.L_pos (by omega)).trans
-      (Nat.le_mul_of_pos_left _ (pow_pos C.L_pos _))
-  calc 2 * (27 + C.L) * C.L ^ eMc * C.L ^ (i + 1 - 1)
-      = 2 * ((27 + C.L) * C.L ^ eMc) * C.L ^ (i + 1 - 1) := by ring
-    _ ≤ 2 * C.M * (C.R (j + 1) * C.L ^ (j + 1)) := by gcongr
-    _ = 2 * (C.M * C.R (j + 1) * C.L ^ (j + 1)) := by ring
+      minimalDomain C.toScales eMc M₁ ((C.pi n ℓ.ord_le).unionSites X) (i + 1) :=
+  oldNbhd_subset_minimalDomain_of_subset hL hM₁ heMc hjn hij
+    (hX.oldNbhd_subset_unionSites hhj hjn (by omega))
 
 /-- **`ũ` is `1` at both ends of a bond of `T^{(i)}`, `i ≤ j`, with an end outside `Ω_{i+1}(X)`**
 (Core, the proof of `lem:stage-invariance`(i)): `ũ` is `1` off `W_j^{∼5}`, the bonds of `T^{(i)}`
@@ -415,10 +426,9 @@ theorem eqOnProblem_stageLocalData_stageGaugeTransform (l : ℕ) {j : ℕ} {hj :
 /-- **On the bonds of the plaquettes of the layers of the localised sequence, the data of the
 plaquettes of the data of `U^{(l)}_{n,X}` at `W^{ũ}` are those at `W` transformed by `ũ`** (Core,
 `def:regular-data`, the proof of `lem:stage-invariance`(i)), for every `j < n` and every `l`, if
-`2L ≤ 27 M_c`.  At a bond which meets the domain of the layer the datum is the data
-(`stageLocalData_stageGaugeTransform_apply`); at the others it is the average `M` of the data of the
-layer below on the blocks of the bond, which lie in that layer (`DomainSeq.bondCells_subset_sdiff`),
-where the data agree in the same way. -/
+`2L ≤ 27 M_c`: they read the data on the bonds of the layers only
+(`Data.EqOnLayers.eqOnBondsIn_dataPlaqField`), where the data agree
+(`stageLocalData_stageGaugeTransform_apply`). -/
 theorem eqOnBondsIn_dataPlaqField_stageLocalData_stageGaugeTransform
     (hRM : 2 * C.L ≤ 27 * C.L ^ 𝔫.cubeTest.eMc) (l : ℕ) {j : ℕ} {hj : j < n}
     (u : ℓ.stageGaugeSites P.toOperationParams X j hj → G.carrier) (W : Data G C.toScales)
@@ -429,38 +439,12 @@ theorem eqOnBondsIn_dataPlaqField_stageLocalData_stageGaugeTransform
         (hX.stageLocalData hL 𝔫 l (ℓ.stageGaugeTransform P.toOperationParams X j hj u W)) i hi)
       (dataPlaqField 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 l)
         ((hX.stageLocalData hL 𝔫 l W).gauge (ℓ.stageBlockGauge P.toOperationParams X j hj u))
-        i hi) := by
-  set D := hX.stageLocalSeq hL 𝔫 l
-  obtain ⟨hlt, ⟨x, hxp, hxΩ⟩, hcorner⟩ := D.mem_layerPlaquettes.1 hp
-  intro b hb
-  obtain ⟨hb₁, hb₂⟩ := mem_bondsIn.1 hb
-  have hc₁ := DomainSeq.centre_mem_plaqCornerSites_of_mem hi hb₁
-  have hc₂ := DomainSeq.centre_mem_plaqCornerSites_of_mem hi hb₂
-  by_cases hm : (C.cells i hi).centre b.2 ∈ D.Ω i ∨
-      (C.cells i hi).centre (b.2 + unit _ b.1) ∈ D.Ω i
-  · rw [dataPlaqField_apply_of_mem _ _ _ hi hm, dataPlaqField_apply_of_mem _ _ _ hi hm]
-    exact hX.stageLocalData_stageGaugeTransform_apply hL 𝔫 u W hi (Scales.mem_bondsMeeting.2 hm)
-      (hcorner _ hc₁) (hcorner _ hc₂)
-  obtain _ | i := i
-  · exact absurd (Or.inl (by rw [D.Ω_zero]; exact mem_univ _)) hm
-  -- the corner of the plaquette in `Ω_{i+1}`, which both ends of the bond touch
-  obtain ⟨q, rfl⟩ : ∃ q, (C.cells (i + 1) hi).centre q = x := by
-    simp only [DomainSeq.plaqCornerSites, mem_insert, mem_singleton] at hxp
-    rcases hxp with h | h | h | h <;> exact ⟨_, h.symm⟩
-  have hne : p.2.1 ≠ p.2.2 := hlt.ne
-  have hq₁ := DomainSeq.touch_of_mem_plaqCornerSites hne hc₁ hxp
-  have hq₂ := DomainSeq.touch_of_mem_plaqCornerSites hne hc₂ hxp
-  rw [not_or] at hm
-  have hcells := D.bondCells_subset_sdiff hRM hi hm.1 hm.2 hxΩ hq₁ hq₂
-  refine dataPlaqField_succ_apply_congr_of_notMem 𝔫.cubeTest.hr D hi (W := C.bondCells hi b)
-    (CubeGrid.isUnion_unionSites _) (not_or.2 hm) ?_ ?_ fun c hc ↦ ?_
-  · exact Scales.mem_bondCells.2 (Or.inl (CubeGrid.cubeOf_centre _))
-  · exact Scales.mem_bondCells.2 (Or.inr (CubeGrid.cubeOf_centre _))
-  obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hc
-  have e₁ := mem_sdiff.1 (hcells (CubeGrid.mem_pointsIn.1 h₁))
-  have e₂ := mem_sdiff.1 (hcells (CubeGrid.mem_pointsIn.1 h₂))
-  exact congrArg Subtype.val (hX.stageLocalData_stageGaugeTransform_apply hL 𝔫 u W (by omega)
-    (Scales.mem_bondsMeeting.2 (Or.inl e₁.1)) e₁.2 e₂.2)
+        i hi) :=
+  Data.EqOnLayers.eqOnBondsIn_dataPlaqField (W := univ)
+    ⟨fun _ hi' _ hb _ _ ↦
+      let ⟨hm, h₁, h₂⟩ := (DomainSeq.mem_layerBonds _).1 hb
+      hX.stageLocalData_stageGaugeTransform_apply hL 𝔫 u W hi' (Scales.mem_bondsMeeting.2 hm) h₁ h₂⟩
+    hRM (fun _ _ _ _ ↦ mem_univ _) hi hp (subset_univ _)
 
 /-- **The regularity of the data of `U^{(l)}_{n,X}` is invariant under `𝒢_j`** (Core, the proof of
 `lem:stage-invariance`(iii): "the regularity tests are invariant"), on the support `X` and with

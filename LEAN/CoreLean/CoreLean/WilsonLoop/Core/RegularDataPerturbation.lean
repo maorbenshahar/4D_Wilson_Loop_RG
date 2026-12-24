@@ -2,7 +2,7 @@ import CoreLean.RetainedBackgroundMovedDataRegular
 import CoreLean.WilsonLoop.Core.AveragesRegularData
 import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
 import CoreLean.WilsonLoop.Core.BondDeviationNorm
-import CoreLean.WilsonLoop.Core.MinimiserLocality
+import CoreLean.WilsonLoop.Core.RegularDataLayers
 import CoreLean.WilsonLoop.Core.SupportBridge
 import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
 
@@ -22,8 +22,8 @@ the layers with both ends in the support, are regular with the constant `C ε₁
 
 The second form rests on the locality of the regularity: on a support, the regularity reads the
 data on the bonds of the layers with both ends in the support only
-(`Data.EqOnLayers.isRegularData_iff`), as the constraints `𝔙_W(V)` do
-(`DomainSeq.ContainsLayerBlocks.fieldsWithData_congr`).
+(`Data.EqOnLayers.isRegularData_iff`, in `Core/RegularDataLayers.lean`), as the constraints
+`𝔙_W(V)` do (`DomainSeq.ContainsLayerBlocks.fieldsWithData_congr`).
 
 ## Main definitions
 
@@ -32,8 +32,6 @@ data on the bonds of the layers with both ends in the support only
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Data.EqOnLayers.isRegularData_iff`: data which agree at the bonds of the
-  layers with both ends in a support are regular on it with the same constants.
 * `CoreLean.WilsonLoop.DomainSeq.Support.isWide`: the closed union of the cells of a support for
   `R₂ > 5` is upstream's wide domain.
 * `CoreLean.WilsonLoop.exists_isRegularData_expMul`: **`thm:background-field`(iii), the
@@ -48,21 +46,17 @@ data on the bonds of the layers with both ends in the support only
 
 ## Implementation notes
 
-* **The sets.**  The locality is stated for every set which contains the fine sites within the
-  distance `2 a₁` of `Ω₁`, as `DomainSeq.containsLayerBlocks_of_mem_of_dinf_le`.  The two theorems
-  are stated for the supports `DomainSeq.Support` with `M₁ ≥ L` and `R₂ > 5`: upstream's theorem
-  asks for its wide domains `SeqDom.IsWide` (the points within `5 a₁` of `Ω₁`), and the bridge to
-  upstream's regular data (`DomainSeq.Support.isRegularData_iff`) for a union of cells of
-  `T^{(1)}`.  The torus is such a support (`DomainSeq.Support.univ`).
+* **The sets.**  The two theorems are stated for the supports `DomainSeq.Support` with `M₁ ≥ L` and
+  `R₂ > 5`: upstream's theorem asks for its wide domains `SeqDom.IsWide` (the points within `5 a₁`
+  of `Ω₁`), and the bridge to upstream's regular data (`DomainSeq.Support.isRegularData_iff`) for a
+  union of cells of `T^{(1)}`.  The torus is such a support (`DomainSeq.Support.univ`).
 * **`DomainSeq.Support.isWide`** is upstream's
   `CoreLean.RetainedSmallField.isWide_of_wideCollar` (`CoreLean/LP5k.lean`) for our supports,
   restated with its short argument to avoid importing `LP5k`, a file of the chain of
   `lem:layer-pair` which the modules of the variational problem do not import.
-* **The place of the lemmas.**  `Data.EqOnLayers.isRegularData_iff` belongs next to
-  `isRegularData_congr_on` (`Core/MinimiserLocality.lean`), and `Data.DeviationOnLayersLe` with its
-  lemmas next to `Data.EqOnLayers` (`Core/ConstraintLocality.lean`) and `bondDeviation`
-  (`Core/DeviationTest.lean`); they are here to spare the many dependents of those files a
-  rebuild.
+* **The place of the lemmas.**  `Data.DeviationOnLayersLe` with its lemmas belongs next to
+  `Data.EqOnLayers` (`Core/ConstraintLocality.lean`) and `bondDeviation`
+  (`Core/DeviationTest.lean`); they are here to spare the many dependents of those files a rebuild.
 * **The constants.**  The thresholds and constants depend on `G`, `r_G` and `L` only.  The Core
   has `‖B‖_∞ ≤ C_d ε₁` with `C_d ≤ 1`; upstream's statement and these take `‖B‖_∞ ≤ ε₁`.
 
@@ -87,59 +81,6 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Sc
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-! ### The regularity reads the data on the bonds of the layers in the support -/
-
-/-- **The regularity on a support reads the data on the bonds of the layers with both ends in it
-only** (Core, `def:regular-data`, `def:support`(ii), the remark after `def:support`, with
-`lem:average`(ii)): let `D` be a sequence of domains with `2L ≤ RM` and `W` a set which contains
-the fine sites within the distance `2 a₁` of `Ω₁` (a support of `def:support` with `R₂ M₁ ≥ 2`).
-Data which agree at the bonds of the layers with both ends in `W` (`Data.EqOnLayers`) are regular
-on `W` with the same constants.
-
-A bond with an end in `Ω_j` of a plaquette of the data of `Γ_j` is a bond of `Γ_j`.  At a bond `c`
-of the plaquette with no end in `Ω_j` the datum is the average of `V_{j-1}` on the blocks
-`B^j(c₋) ∪ B^j(c₊)`, which lie in `Ω_{j-1} \ Ω_j` (`DomainSeq.bondCells_subset_sdiff`) and in `W`
-(`DomainSeq.mem_of_touch_of_mem_of_dinf_le`): the bonds of `T^{(j-1)}` in them are bonds of
-`Γ_{j-1}` with both ends in `W`.  Upstream's counterpart is
-`CoreLean.RetainedVariational.retained_support_data_plaquette_eq`
-(`CoreLean/RetainedSupportDataLocality.lean`). -/
-theorem Data.EqOnLayers.isRegularData_iff {hr : G.IsLogRadius r} {D : DomainSeq S e he R}
-    {W : Finset (Site S.size)} {V V' : Data G S} (h : V.EqOnLayers D W V')
-    (hRM : 2 * S.L ≤ R * S.L ^ e)
-    (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W) {ε₁ : ℝ} :
-    IsRegularData hr D W V ε₁ ↔ IsRegularData hr D W V' ε₁ := by
-  refine isRegularData_congr_on fun j hj p hp hpW b hb ↦ ?_
-  obtain ⟨y, μ, ν⟩ := p
-  obtain ⟨hlt, ⟨z, hz, hzΩ⟩, hno⟩ := D.mem_layerPlaquettes.1 hp
-  obtain ⟨hb₁, hb₂⟩ := mem_bondsIn.1 hb
-  have hc₁ := DomainSeq.centre_mem_plaqCornerSites_of_mem hj hb₁
-  have hc₂ := DomainSeq.centre_mem_plaqCornerSites_of_mem hj hb₂
-  by_cases hbΩ : (S.cells j hj).centre b.2 ∈ D.Ω j ∨
-      (S.cells j hj).centre (b.2 + unit _ b.1) ∈ D.Ω j
-  · rw [dataPlaqField_apply_of_mem hr D V hj hbΩ, dataPlaqField_apply_of_mem hr D V' hj hbΩ]
-    exact h.layer j hj b (D.mem_layerBonds.2 ⟨hbΩ, hno _ hc₁, hno _ hc₂⟩) (hpW hc₁) (hpW hc₂)
-  · cases j with
-    | zero => exact absurd (Or.inl (by rw [D.Ω_zero]; exact mem_univ _)) hbΩ
-    | succ i =>
-      obtain ⟨q, -, rfl⟩ := DomainSeq.exists_centre_eq_of_mem_plaqCornerSites hz
-      have ht₁ : Cubes.Touch b.2 q := DomainSeq.touch_of_mem_plaqCornerSites hlt.ne hc₁ hz
-      have ht₂ : Cubes.Touch (b.2 + unit _ b.1) q :=
-        DomainSeq.touch_of_mem_plaqCornerSites hlt.ne hc₂ hz
-      have hsub := D.bondCells_subset_sdiff hRM hj (not_or.1 hbΩ).1 (not_or.1 hbΩ).2 hzΩ ht₁ ht₂
-      have hsubW : S.bondCells hj b ⊆ W := fun x hx ↦ by
-        rcases Scales.mem_bondCells.1 hx with hx' | hx'
-        · exact D.mem_of_touch_of_mem_of_dinf_le hRM hW hj hzΩ (hx' ▸ ht₁)
-        · exact D.mem_of_touch_of_mem_of_dinf_le hRM hW hj hzΩ (hx' ▸ ht₂)
-      refine dataPlaqField_succ_apply_congr_of_notMem hr D hj (S.isUnion_bondCells hj b) hbΩ
-        (S.centre_mem_bondCells_left hj b) (S.centre_mem_bondCells_right hj b)
-        (eqOnBondsIn_toConfig_iff.2 fun c hc ↦ ?_)
-      obtain ⟨hc₁', hc₂'⟩ := mem_bondsIn.1 hc
-      rw [CubeGrid.mem_pointsIn] at hc₁' hc₂'
-      have h₁ := mem_sdiff.1 (hsub hc₁')
-      have h₂ := mem_sdiff.1 (hsub hc₂')
-      exact h.layer i (by omega) c (D.mem_layerBonds.2 ⟨Or.inl h₁.1, h₁.2, h₂.2⟩) (hsubW hc₁')
-        (hsubW hc₂')
 
 /-! ### The supports are upstream's wide domains -/
 

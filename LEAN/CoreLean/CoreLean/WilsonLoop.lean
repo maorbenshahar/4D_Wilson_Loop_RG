@@ -878,6 +878,7 @@ import CoreLean.WilsonLoop.Core.RegionBoxBonds
 import CoreLean.WilsonLoop.Core.RegionCells
 import CoreLean.WilsonLoop.Core.RegularDataBridge
 import CoreLean.WilsonLoop.Core.RegularDataClosed
+import CoreLean.WilsonLoop.Core.RegularDataLayers
 import CoreLean.WilsonLoop.Core.RegularDataPerturbation
 import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
 import CoreLean.WilsonLoop.Core.RegularFields
