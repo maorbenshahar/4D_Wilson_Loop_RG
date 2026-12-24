@@ -574,6 +574,7 @@ import CoreLean.WilsonLoop.Core.LandauKernelConditions
 import CoreLean.WilsonLoop.Core.LandauKernelConditionsBloch
 import CoreLean.WilsonLoop.Core.LandauKernelConditionsRealForm
 import CoreLean.WilsonLoop.Core.LandauLift
+import CoreLean.WilsonLoop.Core.LandauLiftMinimiser
 import CoreLean.WilsonLoop.Core.LandauLinePairDomain
 import CoreLean.WilsonLoop.Core.LandauLogCoordinates
 import CoreLean.WilsonLoop.Core.LandauMap
@@ -643,6 +644,7 @@ import CoreLean.WilsonLoop.Core.LevelCurrentFibreSymbol
 import CoreLean.WilsonLoop.Core.LevelCurrents
 import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
 import CoreLean.WilsonLoop.Core.LevelDeltaAOneSymbol
+import CoreLean.WilsonLoop.Core.LevelDist
 import CoreLean.WilsonLoop.Core.LevelFamilyChain
 import CoreLean.WilsonLoop.Core.LevelFamilyIdentity
 import CoreLean.WilsonLoop.Core.LevelFeynmanVertexFamilies

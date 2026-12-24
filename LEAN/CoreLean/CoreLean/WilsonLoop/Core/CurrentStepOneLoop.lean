@@ -7,6 +7,8 @@ import CoreLean.WilsonLoop.Core.FineBlochFamilies
 import CoreLean.WilsonLoop.Core.GaugeParameterSymbol
 import CoreLean.WilsonLoop.Core.HessianDifference
 import CoreLean.WilsonLoop.Core.HessianDifferenceOne
+import CoreLean.WilsonLoop.Core.LandauLiftMinimiser
+import CoreLean.WilsonLoop.Core.LevelDist
 import CoreLean.WilsonLoop.Core.LevelLandauFactors
 import CoreLean.WilsonLoop.Core.OneLoopFibreShift
 import CoreLean.WilsonLoop.Core.PolarisationSplitSum
@@ -123,6 +125,10 @@ theorem exists_oneLoopFibreSymbol_windowVertexTrace [ConnectedSpace G.carrier]
   have _ := @continuousAt_gaugeParameterSymbol
   -- The regular factors of the Landau gauge with one constant, used at the levels `j ≤ n + 1`.
   have _ := @exists_eventually_isLevelLandauFactors
+  -- (d) The direction `A₁` of the derivatives in the background is the minimiser `H(1)B`, whose
+  -- kernel is summed over the top lattice.
+  have _ := @eventually_dirichletHpi_layerRows_eq
+  have _ := @Scales.sum_one_add_levelDist_mul_exp_le
   -- Trace products on Bloch fibres.
   have _ := @Representation.fibreTrace_eq_trace_blochFibre.{0, 0, 0, 0, 0}
   sorry
