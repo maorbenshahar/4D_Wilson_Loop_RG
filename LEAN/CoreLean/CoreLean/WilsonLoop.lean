@@ -1063,6 +1063,7 @@ import CoreLean.WilsonLoop.Core.StepWalksLargeResolvent
 import CoreLean.WilsonLoop.Core.StepWalksNeumann
 import CoreLean.WilsonLoop.Core.StepWalksResolventIntegral
 import CoreLean.WilsonLoop.Core.StepWalksUpstream
+import CoreLean.WilsonLoop.Core.StepWeightCovariance
 import CoreLean.WilsonLoop.Core.StepWeights
 import CoreLean.WilsonLoop.Core.StepWordExpansion
 import CoreLean.WilsonLoop.Core.StraightAverages
