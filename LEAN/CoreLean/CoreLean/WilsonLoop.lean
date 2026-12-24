@@ -2023,6 +2023,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compress
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Congruence
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConjAdjoint
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedCovarianceBound
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedInverseDeriv
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimiserNorm
@@ -2204,6 +2205,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormCoerc
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormConj
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormConjMap
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormDual
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormEnergy
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormInner
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
@@ -2362,6 +2364,7 @@ public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockSchu
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochCoercive
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochComponent
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreEnergy
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreNorm
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreSubtype
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreWave
