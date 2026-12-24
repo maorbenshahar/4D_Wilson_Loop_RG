@@ -1,11 +1,10 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
-public import CoreLean.WilsonLoop.Core.BondStencilCovariance
+public import CoreLean.WilsonLoop.Core.BareMapFamilyLinear
 public import CoreLean.WilsonLoop.Core.ChainReferenceStencil
 public import CoreLean.WilsonLoop.Core.ExpFieldChart
-public import CoreLean.WilsonLoop.Core.FibreSymbolCoercive
 public import CoreLean.WilsonLoop.Core.FieldComplexification
+public import CoreLean.WilsonLoop.Core.FineBondBlochFamily
 public import CoreLean.WilsonLoop.Core.GridSiteAverage
 public import CoreLean.WilsonLoop.Core.LandauSystemOne
 public import CoreLean.WilsonLoop.Core.LevelConfigAgreement
@@ -25,8 +24,9 @@ public import CoreLean.WilsonLoop.Core.LevelOperatorsChainOne
 * `ZeroCouplingSetting.isDecimatedBondLocalStencil_bareLevelSiteAverage`: `Q'` in the fine field
   is a stencil with the coefficients of a single reference torus (`GridMaps.Qpcomp_agree`,
   `Core/ChainReferenceStencil.lean`).
-* `ZeroCouplingSetting.exists_isBlochVertexFamilyAlong_bareLevelSiteAverage` gives the symbols of
-  `Q'` in the fine field.
+* `ZeroCouplingSetting.exists_isBlochVertexFamilyAlong_smul_bareLevelSiteAverage`: `L^{2j} Q'` is a
+  Bloch vertex family in the fine field, with a given symbol of the composite of the coarse gauge
+  averages at `0`.
 
 ## References
 
@@ -78,6 +78,13 @@ theorem levelSiteAverageAt_one (n m j : ℕ) (hj : j ≤ n) :
   rw [LinearMap.comp_smul]
   refine congrArg (_ • ·) (LinearMap.ext fun f ↦ ?_)
   exact ((P.isFull_levelSeq n m j hj).bptL2 h𝔤).apply_symm_apply _
+
+/-- `L^{2j} Q'(1)` is the composite of the coarse gauge averages (`levelSiteAverageAt_one`). -/
+theorem smul_levelSiteAverageAt_one (n m j : ℕ) (hj : j ≤ n) :
+    (L : ℝ) ^ (2 * j) • P.levelSiteAverageAt n m j hj 1 =
+      seqComp (P.chainLevelGaugeAverage n m 1) j := by
+  rw [levelSiteAverageAt_one,
+    smul_inv_smul₀ (pow_ne_zero _ (Nat.cast_ne_zero.2 P.odd_L.pos.ne'))]
 
 /-- The bare site average is analytic at zero on each torus (Core `eq:block-average`). -/
 theorem analyticAt_bareLevelSiteAverage (n m j : ℕ) (hj : j ≤ n) :
@@ -148,11 +155,18 @@ theorem isDecimatedBondLocalStencil_bareLevelSiteAverage (hj : j ≤ n)
   have := natAbs_blockOffset_le P.odd_L.pow (d i)
   omega
 
-/-- The vertex symbols of the site average in the fine field (Core `def:operators`(i),
-Supplement `S-eq:vertex-symbols`). The value at zero is the composite symbol of the
-level gauge averages with the scalar `L^(-2j)`. -/
-theorem exists_isBlochVertexFamilyAlong_bareLevelSiteAverage (n j : ℕ) (hj : j ≤ n) :
-    ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
+/-- **The Bloch vertex family of `L^{2j} Q'`**, the average in the units of the levels (Core
+`def:operators`(i), Supplement `S-eq:vertex-symbols`), for a given continuous periodic symbol `g` of
+the composite of the coarse gauge averages, which is the symbol at `0`. -/
+theorem exists_isBlochVertexFamilyAlong_smul_bareLevelSiteAverage (hj : j ≤ n)
+    {g : EuclideanSpace ℝ (Fin 4) → ((Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
+      ((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)}
+    (hg : HasFibreSymbol atTop (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
+      (fun m ↦ P.towerChart n m j (hj.trans n.le_succ))
+      (fun m ↦ (cellForm (Site (P.levelSize n m 0))).extendHom
+        (cellForm (Site (P.levelSize n m j))) (seqComp (P.chainLevelGaugeAverage n m 1) j)) g)
+    (hc : Continuous g) (hp : MomentumPeriodic g) :
+    ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ, s.f₀ = g ∧
       IsBlochVertexFamilyAlong atTop (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
         (fun m ↦ P.towerChart n m j (hj.trans n.le_succ))
         (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
@@ -161,34 +175,17 @@ theorem exists_isBlochVertexFamilyAlong_bareLevelSiteAverage (n j : ℕ) (hj : j
         (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦ 𝔤ᵣ)
         (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelSiteRep n m (.id _) 0)
         (fun m ↦ P.levelSiteRep n m (.id _) j)
-        (fun m _ ↦ bareMapFamily h𝔤 (P.levelSiteAverageAt n m j hj)) s := by
+        (fun m _ ↦ bareMapFamily h𝔤 ((L : ℝ) ^ (2 * j) • P.levelSiteAverageAt n m j hj)) s := by
   have : NeZero L := ⟨P.odd_L.pos.ne'⟩
-  let R := radL ((L - 1) / 2) j (L ^ (n + 1 - j))
-  have hK := P.tendsto_chainScales_cellNum n (n + 1)
-  obtain ⟨m', hc⟩ := (hK.eventually_gt_atTop (2 * (R + L ^ (n + 1)))).exists
-  have hS (m : ℕ) := P.isDecimatedBondLocalStencil_bareLevelSiteAverage (m := m)
-    (m' := m') hj hc
-  obtain ⟨q, hq, hcont, hper⟩ :=
-    P.exists_hasFibreSymbol_seqComp_chainLevelGaugeAverage_one n j (hj.trans n.le_succ)
-  let r := ((L : ℝ) ^ (2 * j))⁻¹
-  refine ⟨{ f₀ := fun p ↦ (r : ℂ) • q p, g₁ := _, g₁' := _, g₁₀ := _, g₂ := _ }, {
-    isComplexification_left := fun m ↦ isComplexification_siteTranslationRep
-      (P.towerTranslationHom n m 0) _
-    isComplexification_right := fun m ↦ isComplexification_siteTranslationRep
-      (P.towerTranslationHom n m j) _
-    isComplexification_field := fun _ ↦ RealForm.isComplexification_translation _ _ _
-    isCovariantNear := .of_forall fun m _ ↦
-      (hS m).isCovariantNear (.id _) (P.towerTranslationHom n m 0) 0
-    contDiffAt := .of_forall fun m _ ↦ (P.analyticAt_bareLevelSiteAverage n m j hj).contDiffAt
-    symbol_zero := ?_
-    hasBlochVertexSymbols := P.hasStencilBlochVertexSymbolsAlong_of_reference
-      (fun m ↦ bareMapFamily h𝔤 (P.levelSiteAverageAt n m j hj)) (.of_forall hS)
-      (P.analyticAt_bareLevelSiteAverage n m' j hj).contDiffAt _ _ }⟩
-  simp only [bareMapFamily_zero, LinearMap.coe_toContinuousLinearMap]
-  have ht := (hq.smul (r : ℂ)).isTorusSymbolAlong_of_continuousOn
-    (fun ℓ hℓ p ↦ congrArg ((r : ℂ) • ·) (hper ℓ hℓ p)) {0}
-    (hcont.const_smul (r : ℂ)).continuousOn
-  refine ht.congr (fun m _ _ ↦ ?_) fun _ _ ↦ rfl
-  rw [levelSiteAverageAt_one, map_smul, ← Complex.coe_smul]
+  obtain ⟨m', hm'⟩ := ((P.tendsto_chainScales_cellNum n (n + 1)).eventually_gt_atTop
+    (2 * (radL ((L - 1) / 2) j (L ^ (n + 1 - j)) + L ^ (n + 1)))).exists
+  refine P.exists_isBlochVertexFamilyAlong_bareMapFamily_of_reference (m' := m')
+    (.of_forall fun m ↦ ?_) (fun m ↦ ?_) ?_ hc hp
+  · simp only [bareMapFamily_smul]
+    exact (P.isDecimatedBondLocalStencil_bareLevelSiteAverage hj hm').const_smul_reference _ _
+      ((L : ℝ) ^ (2 * j)) (fun _ _ ↦ rfl) fun _ _ ↦ rfl
+  · rw [bareMapFamily_smul]
+    exact (P.analyticAt_bareLevelSiteAverage n m j hj).contDiffAt.const_smul ((L : ℝ) ^ (2 * j))
+  · simpa only [Pi.smul_apply, smul_levelSiteAverageAt_one] using hg
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting

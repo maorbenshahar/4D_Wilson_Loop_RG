@@ -3,7 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.FineBondBlochFamily
 public import CoreLean.WilsonLoop.Core.LevelLandauVertices
 public import CoreLean.WilsonLoop.Core.LevelLayerCovariance
-public import CoreLean.WilsonLoop.Core.LieCCompression
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.RestrictScalars
 
 /-!
@@ -67,7 +66,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 local notation "h𝔤" => G.lieInput_of_compactSpace
 local notation "𝔤ᶜ" => G.lieCSubmodule h𝔤
 /-- The currying `Fin 4 × Site n → M_N(ℂ) ≃ Form1 N n` of the `1`-forms. -/
-local notation "curryF" n => LinearEquiv.curry ℂ (Matrix (Fin N) (Fin N) ℂ) (Fin 4) (Site n)
+local notation "curryF " n:max => LinearEquiv.curry ℂ (Matrix (Fin N) (Fin N) ℂ) (Fin 4) (Site n)
 local notation "cellForm " D => RealForm.piLp (fun _ : D ↦ LieSpace.realForm h𝔤) 2
 
 /-- **A term of the operator `G_1⁻¹ = Δ_𝖺 - Δ'_π - Δ^{(2)}_π`** (Core `def:landau-operators`(iv)):
@@ -206,6 +205,9 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelDeltaPi
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1),
       P.HasFineBondBlochFamily n fun m ↦
         bareMapFamily h𝔤 (P.levelG1InverseTermAt (fun S ↦ DeltaPi S h𝔤) n m j j.is_le) := by
+  -- Planned use: they give the family of `𝒫 = 1 - DG'RD^*`, and `Δ'_π` is formed from `𝒫` and `𝐇`.
+  have _ := @exists_isBlochVertexFamilyAlong_bareLevelGp
+  have _ := @exists_isBlochVertexFamilyAlong_bareLevelRs
   sorry
 
 /-- **The vertices of the second correction `Δ^{(2)}_π` by the current** (Core
@@ -217,6 +219,9 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelDelta2pi
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1),
       P.HasFineBondBlochFamily n fun m ↦
         bareMapFamily h𝔤 (P.levelG1InverseTermAt (fun S ↦ Delta2pi S h𝔤) n m j j.is_le) := by
+  -- Planned use: they give the family of `𝒫 = 1 - DG'RD^*` in `Δ^{(2)}_π = 𝒫^T Δ^{(2)} 𝒫`.
+  have _ := @exists_isBlochVertexFamilyAlong_bareLevelGp
+  have _ := @exists_isBlochVertexFamilyAlong_bareLevelRs
   sorry
 
 /-- **The vertices of `G_1⁻¹ = Δ_𝖺 - Δ'_π - Δ^{(2)}_π`** (Core `def:landau-operators`(iv),

@@ -96,4 +96,19 @@ theorem isDecimatedBondLocalStencil_of_reference [Fintype D] [NeZero K] {n₀ n 
   simp only [hg]
   rfl
 
+/-- **A real multiple of a family with a reference stencil** has the stencil of the multiple of the
+reference family. -/
+theorem IsDecimatedBondLocalStencil.const_smul_reference [Fintype D] [NeZero K] {n₀ n n' : ℕ}
+    {Y Y' : Type*} [AddAction (Site n₀) Y] [AddAction (Site n') Y']
+    {e : FundamentalChart (Site n₀) D Y} {e' : FundamentalChart (Site n') D' Y'}
+    {ι₀ : Site n' → Site n₀} {ι : Site n' → Site n} {v : Site K → Fin 4 → ℤ}
+    {κ : J → Fin 4} {w : J → Fin 4 → ℤ}
+    {B B' : (Fin 4 × Site n → E) → PiLp 2 (fun _ : Y ↦ V) →L[ℝ] PiLp 2 (fun _ : Y' ↦ W)}
+    (h : IsDecimatedBondLocalStencil e e' ι₀ ι v κ w (referenceStencilCoeff c c' A) B)
+    {A' : (J → E) → PiLp 2 (fun _ : X ↦ V) →L[ℝ] PiLp 2 (fun _ : X' ↦ W)} (r : ℝ)
+    (hA : ∀ b f, A' b f = r • A b f) (hB : ∀ b f, B' b f = r • B b f) :
+    IsDecimatedBondLocalStencil e e' ι₀ ι v κ w (referenceStencilCoeff c c' A') B' :=
+  fun b f y d' ↦ by
+    simp only [hB, PiLp.smul_apply, h b f y d', Finset.smul_sum, referenceStencilCoeff_apply, hA]
+
 end CoreLean.WilsonLoop
