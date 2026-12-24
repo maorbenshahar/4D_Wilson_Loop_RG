@@ -28,8 +28,7 @@ public import CoreLean.WilsonLoop.Core.MinimiserRegime
   and `thm:support`.
 * `MinimiserConstants.IsMinimalOrbit.exists_free_hessian` is Core `lem:free-hessian`:
   `Re 𝖰(δ) ≥ (8 ℓ⁴)⁻¹ ‖δ‖₂²` for `ℓ = 100 M`, with the numbers of the comparison.
-* `MinimiserConstants.eventually_exists_isHessianComparisonNumbers`: so these numbers exist for the
-  numbers of `thm:minimiser` beyond some thresholds.
+  Such numbers exist by `SupportNumbers.exists_forall_isHessianComparisonNumbers`.
 
 ## Implementation notes
 
@@ -341,37 +340,5 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_free_hessian [ConnectedSpace G.
   rw [hsplit, mul_assoc] at hpure
   have := le_re_of_norm_sub_le hdiff hpure
   linarith
-
-/-- **The numbers of the comparison and of Core `lem:free-hessian` exist** for the numbers of
-`thm:minimiser` beyond some thresholds and every large block size `M_c`: the numbers of
-`thm:landau-operators` (`retained_landau_operators`) and of `thm:support` (`retained_support`) are
-chosen first, and give the thresholds. The inner domain is taken at the block size `L^m` and the
-setback `R₁` of `thm:support`; `L^m` can be asked to be beyond any number `M₀`, for other uses of
-the inner domain. -/
-theorem MinimiserConstants.eventually_exists_isHessianComparisonNumbers [ConnectedSpace G.carrier]
-    {L : ℕ} (hL : 28 ≤ L) (hr : G.IsLogRadius r) (hG : G.LieInput) (M₀ : ℕ) :
-    ∀ᶠ K in orbitRegime L hr hG, ∃ (m R₁ : ℕ) (c : FreeHessianNumbers), 1 ≤ m ∧ M₀ ≤ L ^ m ∧
-      ∀ᶠ eMc in Filter.atTop, K.IsHessianComparisonNumbers hr hG eMc m R₁ c ∧
-        K.IsFreeHessianNumbers hr hG eMc m R₁ c := by
-  by_cases hodd : Odd L
-  swap
-  · refine .of_forall fun K ↦ ⟨M₀ + 1, 0, default, by omega,
-      ((Nat.le_succ _).trans_lt (Nat.lt_pow_self (by omega))).le, .of_forall fun eMc ↦
-        ⟨⟨fun C hC ↦ ?_⟩, ⟨fun C hC ↦ ?_⟩⟩⟩ <;> exact absurd (hC ▸ C.odd_L) hodd
-  let S := SeqDom.torus L hodd (by omega)
-  obtain ⟨M₀', R₀, -, hR₀, ϱb, hT⟩ := retained_landau_operators S G G.isClosed_mats hG
-    G.isConnected_carrier one_pos one_pos one_pos one_pos one_pos
-  obtain ⟨m, R₁, R₂, _, _, _, a₀, _, _, hm, hm₂, -, -, hR, ha₀, -, hB₃, -, hbg⟩ :=
-    retained_support S hG G.isClosed_mats G.isConnected_carrier one_half_pos one_half_lt_one
-      (max M₀ M₀')
-  have hR' : 27 + 5 * R₁ ≤ R₂ * L := by
-    have h := Nat.mul_le_mul_right (20 + 5 * R₁) hL
-    exact le_trans (by change L * _ + 6 ≤ R₂ at hR; omega) (Nat.le_mul_of_pos_right _ (by omega))
-  have hmL : max M₀ M₀' ≤ L ^ m := hm.trans (Nat.lt_pow_self (by omega)).le
-  filter_upwards [eventually_isMinimalOrbit, eventually_holds ⟨m, R₂, fun _ _ ↦ a₀, fun _ _ ↦ ha₀⟩]
-    with K hK hT'
-  obtain ⟨c, h⟩ := hK.exists_free_hessian hL hR₀ hT hbg (one_pos.trans_le hB₃) hm₂
-    ((le_max_right _ _).trans hmL) hR' hT'.e₀_le hT'.R₀_le hT'.a₀v_le
-  exact ⟨m, R₁, c, one_le_two.trans hm₂, (le_max_left _ _).trans hmL, h⟩
 
 end CoreLean.WilsonLoop
