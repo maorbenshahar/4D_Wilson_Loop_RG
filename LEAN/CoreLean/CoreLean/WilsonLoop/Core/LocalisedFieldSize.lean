@@ -58,15 +58,6 @@ variable {N : ℕ} {G : GaugeGroup N} {S : Scales}
 
 /-! ### The left side of `eq:comparison` -/
 
-/-- The neighbours of a site lie within the `ℓ^∞`-distance `1`. -/
-private theorem dinf_self_add_unit {n : ℕ} [NeZero n] (y : Site n) (μ : Fin 4) :
-    Blocks.dinf y (y + unit n μ) ≤ 1 :=
-  (Blocks.dinf_comm _ _).trans_le (dinf_add_unit y μ)
-
-private theorem dinf_self_sub_unit {n : ℕ} [NeZero n] (y : Site n) (μ : Fin 4) :
-    Blocks.dinf y (y - unit n μ) ≤ 1 :=
-  (Blocks.dinf_comm _ _).trans_le (dinf_sub_unit y μ)
-
 /-- **The left side of `eq:comparison` reads the background near the point only**: two gauge
 fields which agree on the bonds in a set `X` give the same `comparisonFieldSize` at the points whose
 neighbours within the `ℓ^∞`-distance `2` lie in `X`. -/

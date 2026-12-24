@@ -164,6 +164,14 @@ theorem Config.hol_congr {U U' : Config N n} {X : Finset (Site n)} (h : EqOnBond
     {γ : List (Bond n)} (hγ : ∀ b ∈ γ, b.site ∈ X ∧ b.plus ∈ X) : U.hol γ = U'.hol γ :=
   StraightExtension.hol_congr_of γ fun b hb ↦ Config.val_congr h (hγ b hb).1 (hγ b hb).2
 
+/-- The neighbour `y + e_μ` of a site lies within the `ℓ^∞`-distance `1`. -/
+theorem dinf_self_add_unit (y : Site n) (μ : Fin 4) : Blocks.dinf y (y + unit n μ) ≤ 1 :=
+  (Blocks.dinf_comm _ _).trans_le (dinf_add_unit y μ)
+
+/-- The neighbour `y - e_μ` of a site lies within the `ℓ^∞`-distance `1`. -/
+theorem dinf_self_sub_unit (y : Site n) (μ : Fin 4) : Blocks.dinf y (y - unit n μ) ≤ 1 :=
+  (Blocks.dinf_comm _ _).trans_le (dinf_sub_unit y μ)
+
 /-! ### Plaquettes and differences on a set -/
 
 /-- `D^*_U K` at an interior bond of `X` reads `U` on the bonds of `X` only: the values of `U` on
@@ -208,10 +216,6 @@ theorem Ds2_D1_congr (a : ℂ) {U U' : Config N n} {X : Finset (Site n)}
     (hU : EqOnBondsIn X U U') (A : Form1 N n) (μ : Fin 4) {x : Site n}
     (hx : ∀ y, Blocks.dinf x y ≤ 2 → y ∈ X) :
     Ds2 a U (D1 a U A) μ x = Ds2 a U' (D1 a U' A) μ x := by
-  have h₁ (y : Site n) (κ : Fin 4) : Blocks.dinf y (y + unit n κ) ≤ 1 :=
-    (Blocks.dinf_comm _ _).trans_le (dinf_add_unit y κ)
-  have h₂ (y : Site n) (κ : Fin 4) : Blocks.dinf y (y - unit n κ) ≤ 1 :=
-    (Blocks.dinf_comm _ _).trans_le (dinf_sub_unit y κ)
   have hx₀ : x ∈ X := hx x (by simp)
   have hF (y : Site n) (κ : Fin 4) (hy : y ∈ X) (hκ : y + unit _ κ ∈ X) (hμ : y + unit _ μ ∈ X) :
       D1 a U A κ μ y = D1 a U' A κ μ y := by
@@ -219,12 +223,14 @@ theorem Ds2_D1_congr (a : ℂ) {U U' : Config N n} {X : Finset (Site n)}
   simp only [Ds2]
   refine Finset.sum_congr rfl fun κ _ ↦ ?_
   split_ifs with hκ
-  · have hk := hx _ ((h₂ x κ).trans one_le_two)
+  · have hk := hx _ ((dinf_self_sub_unit x κ).trans one_le_two)
     simp only [Dbw, Config.val, Bool.false_eq_true, ↓reduceIte]
     rw [hU (κ, x - unit _ κ) (mem_bondsIn.2 ⟨hk, by rwa [sub_add_cancel]⟩),
       hF _ κ hk (by rwa [sub_add_cancel])
-        (hx _ ((Blocks.dinf_triangle _ _ _).trans (add_le_add (h₂ x κ) (h₁ _ μ)))),
-      hF _ κ hx₀ (hx _ ((h₁ x κ).trans one_le_two)) (hx _ ((h₁ x μ).trans one_le_two))]
+        (hx _ ((Blocks.dinf_triangle _ _ _).trans
+          (add_le_add (dinf_self_sub_unit x κ) (dinf_self_add_unit _ μ)))),
+      hF _ κ hx₀ (hx _ ((dinf_self_add_unit x κ).trans one_le_two))
+        (hx _ ((dinf_self_add_unit x μ).trans one_le_two))]
   · rfl
 
 /-! ### Bonds of the covering space -/
