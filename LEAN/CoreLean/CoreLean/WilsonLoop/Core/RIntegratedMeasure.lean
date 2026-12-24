@@ -63,18 +63,16 @@ variable {t : DensityTerm C G n} {f : t.ComponentForm} (P : ROperationParams)
 variable (f) in
 /-- **The fields of a component `Y` of the new label on the slice `V_n = 1` on `G_r`** (Core,
 `lem:box-slice`): those whose new field `V_n` equals `1` on the bonds of the set `G_r` of the box of
-`Y`. -/
+`Y` (`GField.slice`). -/
 def sliceSet : Set (f.RField P ρ Y) :=
-  {φ | ∀ b : ρ.fieldBonds P Y, b.1 ∈ t.label.boxGaugeTreeAt P Y (r Y) → φ.2 b = 1}
+  Prod.snd ⁻¹' GField.slice (ρ.fieldBonds P Y) (t.label.boxGaugeTreeAt P Y (r Y))
 
-theorem measurableSet_sliceSet : MeasurableSet (f.sliceSet P ρ r Y) := by
-  simp only [sliceSet, Set.ofPred_forall]
-  exact .iInter fun b ↦ .iInter fun _ ↦
-    ((measurable_pi_apply b).comp measurable_snd) (measurableSet_singleton 1)
+theorem measurableSet_sliceSet : MeasurableSet (f.sliceSet P ρ r Y) :=
+  measurable_snd GField.measurableSet_slice
 
 /-- **Almost every field of a component `Y` is on the slice**, for the reference measure. -/
 theorem ae_mem_sliceSet : ∀ᵐ φ ∂f.refMeasure P ρ r Y, φ ∈ f.sliceSet P ρ r Y :=
-  Measure.quasiMeasurePreserving_snd.ae (Measure.ae_piDiracOn _ 1 (haar G))
+  Measure.quasiMeasurePreserving_snd.ae (GField.ae_mem_slice (haar G))
 
 end DensityTerm.ComponentForm
 

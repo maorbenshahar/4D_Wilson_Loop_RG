@@ -1891,6 +1891,7 @@ import CoreLean.WilsonLoop.Lattice.RootedForest
 import CoreLean.WilsonLoop.Lattice.RootedForestSlice
 import CoreLean.WilsonLoop.Lattice.ShellTree
 import CoreLean.WilsonLoop.Lattice.SitePeriodic
+import CoreLean.WilsonLoop.Lattice.Slice
 import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
 import CoreLean.WilsonLoop.Lattice.TrivialGradient
 import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
