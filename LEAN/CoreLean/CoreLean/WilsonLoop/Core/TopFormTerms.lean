@@ -266,7 +266,7 @@ theorem inner_levelLandauCorrection_self {U : Config N (P.chainScales n m).size}
   exact inner_hessianDifferenceOperator_hessianDefect_self lie hU _ _ J A
 
 /-- `𝖺_j` in the units of the level `j` and in those of the chain. -/
-private theorem pow_sq_mul_aseq_div (P : ZeroCouplingSetting G L) (j : ℕ) :
+theorem pow_sq_mul_aseq_div (P : ZeroCouplingSetting G L) (j : ℕ) :
     ((L : ℝ) ^ j) ^ 2 * (aseq 1 L j / (L : ℝ) ^ (2 * j)) = aseq 1 L j := by
   rw [← pow_mul, mul_comm j 2, mul_div_cancel₀ _ (P.L_pow_pos _).ne']
 

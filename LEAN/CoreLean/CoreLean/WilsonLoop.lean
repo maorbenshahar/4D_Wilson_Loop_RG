@@ -631,6 +631,7 @@ public import CoreLean.WilsonLoop.Core.FullSeqAverageOne
 public import CoreLean.WilsonLoop.Core.FullSeqBlockFormOne
 public import CoreLean.WilsonLoop.Core.FullSeqConstraints
 public import CoreLean.WilsonLoop.Core.FullSeqInverseForms
+public import CoreLean.WilsonLoop.Core.FullSeqLandauForm
 public import CoreLean.WilsonLoop.Core.FullSeqLayerEmbed
 public import CoreLean.WilsonLoop.Core.FullSeqLayers
 public import CoreLean.WilsonLoop.Core.FullSeqOperators
@@ -894,6 +895,7 @@ public import CoreLean.WilsonLoop.Core.LevelLandauConfigDilation
 public import CoreLean.WilsonLoop.Core.LevelLandauConfigMeans
 public import CoreLean.WilsonLoop.Core.LevelLandauExpansion
 public import CoreLean.WilsonLoop.Core.LevelLandauFactors
+public import CoreLean.WilsonLoop.Core.LevelLandauForm
 public import CoreLean.WilsonLoop.Core.LevelLandauGaugeCovariance
 public import CoreLean.WilsonLoop.Core.LevelLandauGaugeOrbit
 public import CoreLean.WilsonLoop.Core.LevelLandauInvertible
