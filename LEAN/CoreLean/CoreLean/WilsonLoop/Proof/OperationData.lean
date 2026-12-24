@@ -16,7 +16,7 @@ new terms needs.
   boxes of the operations are bounded along every history (`prop:box-denominator`).
 * `ParameterConstants.TubeSetting.exists_isConstruction_rOperationData_historyDensity`: the terms of
   `F_{n+1} T ϱ^h_n` have integrals over the old fields with the properties of the construction
-  (`sorry`, with a warning: the component forms have to be pinned);
+  (`sorry`, a debt), for the component forms which the run carries;
   `ParameterConstants.TubeSetting.hasROperationData_historyDensity`: so the step
   `RunData.next` drops no term of the densities of a history.
 
@@ -60,11 +60,14 @@ theorem nonempty_field_historyDensity :
 /-- **The terms of `F_{n+1} T ϱ^h_n` have integrals over the old fields of their small and old
 components** (Core, `thm:r-operation`(i), (v), `lem:stage-coordinates`): data of the operation of
 the order `n + 1` for the component form of the term, with the properties of the construction
-(`ROperationData.IsConstruction`): a change of variables in the coordinates of the stages, over the
-field `V_{n+1}` on the slab, of bounded mass, which does not vanish where the test function of the
-new label does not.  The hypotheses are those of the theorem: the constants of the construction
-(`IsRunData`, `HasRegularHistories`), its sizes and choices (`IsOperationNumbers`), and the numbers
-of the steps up to the order `n`, which make `T ϱ^h_n` the fresh density of the construction.
+(`ROperationData.IsConstruction`): a change of variables over the field `V_{n+1}` on the slab, of
+bounded mass, which does not vanish where the test function of the new label does not.  The Core
+takes the coordinates of the stages; the predicate does not ask for them
+(`Core/ComponentIntegral.lean`, implementation notes).
+
+The hypotheses are those of the theorem: the constants of the construction (`IsRunData`,
+`HasRegularHistories`), its sizes and choices (`IsOperationNumbers`), and the numbers of the steps
+up to the order `n`, which make `T ϱ^h_n` the fresh density of the construction.
 
 The small tori are excluded by the theorem's own conditions, `20 M a_k < ℓ_𝕋` and
 `516 M R_i a_i ≤ ℓ_𝕋`, which are fields of `IsOperationNumbers`; the tori which admit the step `k`
@@ -79,7 +82,9 @@ variable of an earlier step, the outer variable `A'^out` among them, to the comp
 meets, with its own measure.  So the change of variables of a component concerns the fields of this
 component alone.
 
-`sorry`.  Tentative: the clause `mass_ne_zero` of `IsConstruction` is not stated in the Core
+`sorry`, a debt: the Core proves the change of variables for the terms of the construction, by
+`lem:stage-coordinates`.
+Tentative: the clause `mass_ne_zero` of `IsConstruction` is not stated in the Core
 (`Core/ComponentIntegral.lean`, implementation notes). -/
 theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData 𝔇)
     (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)

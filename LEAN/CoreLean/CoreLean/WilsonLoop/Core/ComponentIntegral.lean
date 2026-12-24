@@ -43,6 +43,11 @@ owed: that the terms of the construction have such integrals.
   off its box, not only on the slab: the reference field of a stage is formed with the minimiser on
   the support `X`, whose data on the layer `n` contain the old Haar field near `X`.  That the
   integral reads the field off the box, and near `X` only, is built into the type of `W`.
+* **The coordinates are not pinned.**  The Core takes the integrals in the coordinates of the
+  stages.  `ROperationData.IsConstruction` characterises them by their properties and does not ask
+  for these coordinates: other coordinates with the same properties qualify, among them, it appears,
+  the old fields of `X` themselves.  The integrals of `𝐑ϱ` do not depend on the choice
+  (`Density.sameComplexIntegrals_term_rCoreMean`, `lem:r-integrals`).
 * **The carrier `S`.**  The coordinates exist only where the tests of the stages do not vanish
   (`lem:stage-coordinates`(ii)), so the change of variables holds on a set `S` which contains the
   fields at which `Π^Θ_X` and the integrand of the term do not vanish.  The integrand is part of the
@@ -217,7 +222,9 @@ variable {t : CoreTerm C G n} {f : t.ComponentForm} {P : ROperationParams}
 `lem:stage-coordinates`, `thm:r-operation`(v)), for every small and old component `X`: the integral
 is a change of variables on a set which carries the integrand of the term times `Π^Θ_X`; the old
 fields which it gives lie over the field `V_n` on the slab; its masses are bounded; and it does not
-vanish where the test function of a new label in which `X` is of the first class does not.  Here `𝔫`
+vanish where the test function of a new label in which `X` is of the first class does not.  These
+properties do not pin the coordinates, which in the Core are those of the stages (implementation
+notes).  Here `𝔫`
 are the numbers of the stages of the operation at the order `n` (the tests, thresholds and
 couplings which `Π^Θ_X` and the test functions read), and `s` is the number of the critical sets
 with which the backgrounds `V^r_Λ` of the boxes in `Π^Θ_X` are formed (`def:box-background`(iii),

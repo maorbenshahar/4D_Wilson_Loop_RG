@@ -707,7 +707,8 @@ construction as `FlowData.isWLConstruction_rgConstructionOfSteps`: a `FlowData` 
 are `β_{k+1} + β^c_{k+1}` ([WL] `prop:coefficients` for them: continuity on the histories and
 `|β_{k+1} + β^c_{k+1} - b_{k+1}| ≤ δ'`), run data of the construction
 (`PreCouplingConstants.eventually_exists_isWLRun`, for every small `γ` and the constants chosen
-before it by `ZeroCouplingSetting.eventually_exists_fitsStepConstants`), and step coefficients with
+before it by `ZeroCouplingSetting.eventually_exists_fitsStepConstants`, which have to satisfy
+`0 < p₀` and `Mmin b ≤ L ^ m` as well), and step coefficients with
 which the ratios of the words of the runs factorise ([WL] `thm:flat-part`, `prop:r-flat-part`,
 `lem:coefficients`). -/
 theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.carrier]

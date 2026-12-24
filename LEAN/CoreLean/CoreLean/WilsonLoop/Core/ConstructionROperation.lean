@@ -8,11 +8,12 @@ import CoreLean.WilsonLoop.Core.RIntegratedMean
 # The operation `𝐑` with the integrals of the construction — `thm:r-operation`(i), (v)
 
 The operation `𝐑ϱ` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:r-operation`,
-`thm:r-operation`) integrates the old fields of the components of the first class out, in the
-coordinates of the stages (`lem:stage-coordinates`).  `Density.rCoreMean` (`Core/RIntegratedMean`)
-forms it from given integrals.  This file chooses them, among those of the construction
-(`ROperationData.IsConstruction`), as the step data of the construction are chosen
-(`Density.constructionStepData`), so that the operation can be iterated along a run.
+`thm:r-operation`) integrates the old fields of the components of the first class out; the Core
+takes these integrals in the coordinates of the stages (`lem:stage-coordinates`).
+`Density.rCoreMean` (`Core/RIntegratedMean`) forms the operation from given integrals.  This file
+chooses them, among those with the properties of the construction (`ROperationData.IsConstruction`),
+as the step data of the construction are chosen (`Density.constructionStepData`), so that the
+operation can be iterated along a run.
 
 ## Main definitions
 
@@ -34,6 +35,9 @@ forms it from given integrals.  This file chooses them, among those of the const
 
 ## Implementation notes
 
+* **The coordinates are not pinned.**  The integrals are characterised by their properties
+  (`ROperationData.IsConstruction`), not by the coordinates of the stages, and the integrals of
+  `𝐑ϱ` do not depend on the choice (`lem:r-integrals`).
 * **No integrals.**  The terms of `ϱ` which have no integrals of the construction are dropped, as
   the step without step data is the density without terms (`Density.stepOpt`).  By
   `thm:r-operation`(i) every term of a fresh density of the construction has them, so for these

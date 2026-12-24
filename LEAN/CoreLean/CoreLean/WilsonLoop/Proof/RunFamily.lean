@@ -466,6 +466,10 @@ may depend on the tube setting (`RunNumbers`), there are run data of the tubes s
 The data with a history are therefore regular in the layers on every tube setting
 (`RunFamily.IsWLRun.hasRegularHistories`, `TubeSetting.HasRegularHistories.historyRegular`).
 
+The proof that the construction exists (`ZeroCouplingSetting.ExistsWLConstruction`) has to supply
+the two hypotheses `0 < p₀` and `Mmin b ≤ L ^ m`: [WL] `app:constants` has `p₀ > 37/2`, and `b`
+does not depend on `m`, which can be chosen after it.
+
 Every number which enters the densities is thus an argument or a parameter of the tube
 (`TubeSetting.IsRunData`), and a user gives it the value of the sources.
 
