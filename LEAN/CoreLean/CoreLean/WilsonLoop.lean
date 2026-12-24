@@ -319,6 +319,7 @@ public import CoreLean.WilsonLoop.Core.ComplexData
 public import CoreLean.WilsonLoop.Core.ComplexDerivCalculus
 public import CoreLean.WilsonLoop.Core.ComplexDerivLinear
 public import CoreLean.WilsonLoop.Core.ComplexDerivLinearFamily
+public import CoreLean.WilsonLoop.Core.ComplexDerivQuadratic
 public import CoreLean.WilsonLoop.Core.ComplexExponentIntegral
 public import CoreLean.WilsonLoop.Core.ComplexFDerivApply
 public import CoreLean.WilsonLoop.Core.ComplexGaussian
@@ -667,6 +668,7 @@ public import CoreLean.WilsonLoop.Core.HessianCovariantDerivativeConstantField
 public import CoreLean.WilsonLoop.Core.HessianCurvaturePairing
 public import CoreLean.WilsonLoop.Core.HessianDefectAnalytic
 public import CoreLean.WilsonLoop.Core.HessianDefectBracket
+public import CoreLean.WilsonLoop.Core.HessianDefectL2
 public import CoreLean.WilsonLoop.Core.HessianDefectSymbols
 public import CoreLean.WilsonLoop.Core.HessianDefectVertexFamily
 public import CoreLean.WilsonLoop.Core.HessianDifference
@@ -759,6 +761,7 @@ public import CoreLean.WilsonLoop.Core.LandauFieldLinear
 public import CoreLean.WilsonLoop.Core.LandauGaugeComponents
 public import CoreLean.WilsonLoop.Core.LandauGaugeCorrection
 public import CoreLean.WilsonLoop.Core.LandauGaugeOne
+public import CoreLean.WilsonLoop.Core.LandauGaugeParameterBound
 public import CoreLean.WilsonLoop.Core.LandauGaugeUniqueness
 public import CoreLean.WilsonLoop.Core.LandauKernelConditions
 public import CoreLean.WilsonLoop.Core.LandauKernelConditionsBloch
@@ -1602,6 +1605,7 @@ public import CoreLean.WilsonLoop.Core.TopGaugeSymbol
 public import CoreLean.WilsonLoop.Core.TopGaugeVertices
 public import CoreLean.WilsonLoop.Core.TopIntegralBound
 public import CoreLean.WilsonLoop.Core.TopLogField
+public import CoreLean.WilsonLoop.Core.TopPerturbationForm
 public import CoreLean.WilsonLoop.Core.TopTaylorLine
 public import CoreLean.WilsonLoop.Core.TopTermBounds
 public import CoreLean.WilsonLoop.Core.TopTransverseMinimiser
