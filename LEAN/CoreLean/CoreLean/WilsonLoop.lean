@@ -1303,6 +1303,7 @@ import CoreLean.WilsonLoop.Core.WalkTermFamilyProduct
 import CoreLean.WilsonLoop.Core.WalkTermFamilyReal
 import CoreLean.WilsonLoop.Core.WallConnectedSets
 import CoreLean.WilsonLoop.Core.WallGraph
+import CoreLean.WilsonLoop.Core.WeightedActionGradient
 import CoreLean.WilsonLoop.Core.WeightedPairingStar
 import CoreLean.WilsonLoop.Core.WindowCosetTerm
 import CoreLean.WilsonLoop.Core.WindowIdentity
