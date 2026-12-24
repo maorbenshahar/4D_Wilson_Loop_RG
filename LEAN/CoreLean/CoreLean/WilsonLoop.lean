@@ -895,6 +895,7 @@ public import CoreLean.WilsonLoop.Core.LevelLandauConfig
 public import CoreLean.WilsonLoop.Core.LevelLandauConfigAd
 public import CoreLean.WilsonLoop.Core.LevelLandauConfigDilation
 public import CoreLean.WilsonLoop.Core.LevelLandauConfigMeans
+public import CoreLean.WilsonLoop.Core.LevelLandauCovariance
 public import CoreLean.WilsonLoop.Core.LevelLandauExpansion
 public import CoreLean.WilsonLoop.Core.LevelLandauFactors
 public import CoreLean.WilsonLoop.Core.LevelLandauForm
