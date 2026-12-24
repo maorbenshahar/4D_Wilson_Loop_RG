@@ -1,0 +1,181 @@
+module
+
+public import CoreLean.WilsonLoop.Core.FieldAverageLinear
+public import CoreLean.WilsonLoop.Core.FreeDataAction
+public import CoreLean.WilsonLoop.Core.PolarisationDictionary
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ExtendByZero
+
+/-!
+# The least action near a field, for the variations on a set of bonds
+
+Core `prop:box-denominator`, "The exponent", uses the function `Φ` of `prop:free-data`
+(`CubeTestParams.IsFreeDataAction`) for the variations `B` on the free bonds of the box, continued
+by zero.  This file composes `Φ` with the extension by zero from a set `s` of bonds which meet the
+box, and restates its properties for the fields `s → 𝔤^c`.
+
+## Main definitions
+
+* `CoreLean.GaugeGroup.extendLieC`: the extension by zero of a field `s → 𝔤^c`, as a field of
+  matrices.
+
+## Main statements
+
+In the namespace `CoreLean.WilsonLoop.CubeTestParams.IsFreeDataAction`, for `Φ ∘ extendLieC`:
+
+* `analyticOnNhd_comp_extendLieC`, `comp_extendLieC_zero`: it is holomorphic, and zero at `0`.
+* `norm_fderiv_comp_extendLieC_single_le`: the derivative in the direction of one bond.
+* `comp_extendLieC_toLieC`: at a real `B` it is the increment of the least action.
+* `fderiv_fderiv_comp_extendLieC_toLieC`: its second derivative at `0` is the bracket `𝖰` of
+  `lem:free-hessian`.
+
+## References
+
+* Core, `prop:free-data` ("The function"), `prop:box-denominator` ("The exponent"),
+  `lem:data-action`, `lem:free-hessian`.
+-/
+
+@[expose] public section
+
+open Finset
+open scoped Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean
+
+variable {N : ℕ} {G : GaugeGroup N}
+
+namespace GaugeGroup
+
+section Extend
+
+variable {ι : Type*} (hG : G.LieInput) (s : Finset ι)
+
+/-- **The extension by zero of a field `s → 𝔤^c`**, as a field of matrices on all bonds (Core
+`prop:box-denominator`, "The exponent"), a continuous complex linear map. -/
+def extendLieC : (↥s → G.lieCSubmodule hG) →L[ℂ] (ι → Matrix (Fin N) (Fin N) ℂ) :=
+  (ContinuousLinearMap.piMap fun _ : ι ↦ (G.lieCSubmodule hG).subtypeL).comp
+    (ContinuousLinearMap.extendByZero ℂ (G.lieCSubmodule hG) Subtype.val)
+
+variable {hG s}
+
+theorem extendLieC_apply (A : ↥s → G.lieCSubmodule hG) (i : ι) :
+    extendLieC hG s A i = (Function.extend Subtype.val A 0 i : G.lieCSubmodule hG) :=
+  rfl
+
+theorem extendLieC_apply_of_mem (A : ↥s → G.lieCSubmodule hG) {i : ι} (hi : i ∈ s) :
+    extendLieC hG s A i = A ⟨i, hi⟩ := by
+  rw [extendLieC_apply, Function.extend_val_apply hi]
+
+theorem extendLieC_apply_of_notMem (A : ↥s → G.lieCSubmodule hG) {i : ι} (hi : i ∉ s) :
+    extendLieC hG s A i = 0 := by
+  rw [extendLieC_apply, Function.extend_val_apply' hi]
+  rfl
+
+theorem extendLieC_mem_lieC (A : ↥s → G.lieCSubmodule hG) (i : ι) :
+    extendLieC hG s A i ∈ G.lieC :=
+  Subtype.prop _
+
+/-- On the fields with values in `𝔤` it is the extension by zero of these. -/
+theorem extendLieC_toLieC (B : ↥s → LieSpace hG) (i : ι) :
+    extendLieC hG s (fun b ↦ LieSpace.toLieC hG (B b)) i =
+      LieSpace.val (Function.extend Subtype.val B 0 i) := by
+  by_cases hi : i ∈ s
+  · rw [extendLieC_apply_of_mem _ hi, Function.extend_val_apply hi]
+    rfl
+  · rw [extendLieC_apply_of_notMem _ hi, Function.extend_val_apply' hi, Pi.zero_apply, map_zero]
+
+theorem norm_extendLieC_le [Fintype ι] (A : ↥s → G.lieCSubmodule hG) :
+    ‖extendLieC hG s A‖ ≤ ‖A‖ := by
+  refine (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun i ↦ ?_
+  by_cases hi : i ∈ s
+  · rw [extendLieC_apply_of_mem _ hi]
+    exact norm_le_pi_norm A ⟨i, hi⟩
+  · rw [extendLieC_apply_of_notMem _ hi, norm_zero]
+    exact norm_nonneg _
+
+theorem extendLieC_mem_rowPolydiscC [Fintype ι] {A : ↥s → G.lieCSubmodule hG} {r : ℝ}
+    (hA : ‖A‖ ≤ r) : extendLieC hG s A ∈ RetainedVariational.rowPolydiscC G ι r :=
+  ⟨extendLieC_mem_lieC A, (norm_extendLieC_le A).trans hA⟩
+
+end Extend
+
+end GaugeGroup
+
+namespace WilsonLoop
+
+open GaugeGroup
+
+variable [NeZero N] [CompactSpace G.carrier] {C : CubeSystem} {P : CubeTestParams C G}
+  {𝔱 : TransportRule G C.toScales} {n : ℕ} {hn : n ≤ C.k} {Z Λ : Finset (Site C.size)} {m R₁ : ℕ}
+  {V : GField G (C.cellNum n)} {α r Cg : ℝ}
+  {Φ : (Fin 4 × Site (C.cellNum n) → Matrix (Fin N) (Fin N) ℂ) → ℂ}
+
+namespace CubeTestParams.IsFreeDataAction
+
+variable (h : P.IsFreeDataAction 𝔱 n hn Z Λ m R₁ V α r Cg Φ)
+  {s : Finset (Fin 4 × Site (C.cellNum n))}
+include h
+
+theorem comp_extendLieC_zero : Φ (extendLieC P.hG s 0) = 0 := by
+  rw [map_zero, h.zero]
+
+/-- `Φ` is holomorphic on the closed polydisc of the fields on `s`. -/
+theorem analyticOnNhd_comp_extendLieC :
+    AnalyticOnNhd ℂ (fun A ↦ Φ (extendLieC P.hG s A)) (Metric.closedBall 0 r) := fun A hA ↦
+  (h.analytic _ (extendLieC_mem_rowPolydiscC (mem_closedBall_zero_iff.1 hA))).comp
+    ((extendLieC P.hG s).analyticAt A)
+
+/-- **The derivative of `Φ` in the direction of one bond of `s`** (Core `lem:data-action`(ii)). -/
+theorem norm_fderiv_comp_extendLieC_single_le (hs : s ⊆ C.bondsMeeting n hn Λ) (hC : 0 ≤ Cg)
+    {A : ↥s → G.lieCSubmodule P.hG} (hA : ‖A‖ ≤ r) (b : ↥s) (w : G.lieCSubmodule P.hG) :
+    ‖fderiv ℂ (fun A ↦ Φ (extendLieC P.hG s A)) A (Pi.single b w)‖ ≤
+      Cg * (α + ‖A‖) * ‖w‖ := by
+  have hA' := extendLieC_mem_rowPolydiscC (s := s) hA
+  have hd := (h.analytic _ hA').differentiableAt.hasFDerivAt.comp A
+    (extendLieC P.hG s).hasFDerivAt
+  rw [show fderiv ℂ (fun A ↦ Φ (extendLieC P.hG s A)) A = _ from hd.fderiv,
+    ContinuousLinearMap.comp_apply]
+  refine (h.gradient _ hA' b (hs b.2) _ (extendLieC_mem_lieC _) fun b' hb' ↦ ?_).trans ?_
+  · by_cases hb : b' ∈ s
+    · rw [extendLieC_apply_of_mem _ hb, Pi.single_eq_of_ne fun h ↦ hb' (congrArg Subtype.val h)]
+      rfl
+    · exact extendLieC_apply_of_notMem _ hb
+  · rw [extendLieC_apply_of_mem _ b.2, Pi.single_eq_same]
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
+      (add_le_add_right (norm_extendLieC_le A) α) hC) (norm_nonneg w)
+
+/-- **At a real `B` on `s` the function `Φ` is the increment of the least action** (Core
+`prop:free-data`, "The function"). -/
+theorem comp_extendLieC_toLieC {B : ↥s → LieSpace P.hG} (hr : 0 ≤ r)
+    (hB : ∀ b, ‖LieSpace.val (B b)‖ ≤ r) :
+    Φ (extendLieC P.hG s fun b ↦ LieSpace.toLieC P.hG (B b)) =
+      ((P.freeAction 𝔱 n hn Z (expField P.hG V (Function.extend Subtype.val B 0)) -
+        P.freeAction 𝔱 n hn Z V : ℝ) : ℂ) := by
+  have hmem : extendLieC P.hG s (fun b ↦ LieSpace.toLieC P.hG (B b)) ∈
+      RetainedVariational.rowPolydisc G _ r :=
+    ⟨fun b ↦ by
+      rw [extendLieC_toLieC]
+      exact LieSpace.val_mem _, (norm_extendLieC_le _).trans ((pi_norm_le_iff_of_nonneg hr).2 hB)⟩
+  exact (h.real _ hmem _ fun b ↦ by
+    rw [extendLieC_toLieC, expField_apply, Subgroup.coe_mul, LieSpace.coe_expChart]).2
+
+/-- **The second derivative of `Φ` at `0` on the real fields on `s`** is the bracket `𝖰` of
+`lem:free-hessian` at the extension by zero (Core `eq:data-expansion`). -/
+theorem fderiv_fderiv_comp_extendLieC_toLieC (hr : 0 ≤ r) (hs : s ⊆ C.bondsMeeting n hn Λ)
+    (δ : ↥s → LieSpace P.hG) :
+    fderiv ℂ (fderiv ℂ fun A ↦ Φ (extendLieC P.hG s A)) 0
+        (fun b ↦ LieSpace.toLieC P.hG (δ b)) (fun b ↦ LieSpace.toLieC P.hG (δ b)) =
+      P.freeHessian 𝔱 n hn Z m R₁ V (Function.extend Subtype.val δ 0) := by
+  have h₀ : AnalyticAt ℂ Φ (extendLieC P.hG s 0) :=
+    h.analytic _ (extendLieC_mem_rowPolydiscC (norm_zero.trans_le hr))
+  rw [ContinuousLinearMap.fderiv_fderiv_comp_right_apply _ h₀.contDiffAt, map_zero,
+    funext (extendLieC_toLieC δ)]
+  exact h.hessian (Function.extend Subtype.val δ 0) fun b hb ↦
+    Function.extend_val_apply' fun h' ↦ hb (hs h')
+
+end CubeTestParams.IsFreeDataAction
+
+end WilsonLoop
+
+end CoreLean
