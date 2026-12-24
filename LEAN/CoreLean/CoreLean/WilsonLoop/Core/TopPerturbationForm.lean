@@ -249,30 +249,6 @@ theorem norm_sesqExtend_topPerturbation_le {C s : ℝ} (hs : 0 ≤ s)
       (P.sq_norm_levelLandauParameter_one_le le_rfl) Y
     refine (sq_le_sq₀ (norm_nonneg _) (by positivity)).1 (h.trans_eq ?_)
     rw [mul_pow, Real.sq_sqrt hE₀]
-  have hφY := P.sqrt_sum_norm_sq_extendHom_gaugeParameter_le hp
-    (LieSpace.realForm lie).toWithInner.toLinearMap hY
-  have hDφY := P.sum_norm_sq_extendHom_bondGradient_gaugeParameter_le hp (n + 1)
-    (LieSpace.realForm lie).toWithInner.toLinearMap hY
-  rw [RealForm.extendHom_comp (e' := cellForm (Site (P.levelSize n m 0))),
-    LinearMap.comp_apply] at hDφY
-  have hφY' : ‖(cellForm (Site (P.levelSize n m 0))).toWithInner
-      ((cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom (cellForm (Site (P.levelSize n m 0)))
-        (P.cosetLevelGaugeParameter n m (AddMonoidHom.id _) (planeWave q₀) 1 (n + 1)) Y)‖ ≤
-      Real.pi / 2 * (momentumDist (torusMomentum p))⁻¹ *
-        ‖(cellForm (Fin 4 × Site (P.levelSize n m 0))).toWithInner Y‖ := by
-    rw [RealForm.norm_toWithInner_piLp, RealForm.norm_toWithInner_piLp, PiLp.norm_eq_of_L2,
-      PiLp.norm_eq_of_L2]
-    exact hφY
-  have hDφY' : ‖(cellForm (Fin 4 × Site (P.levelSize n m 0))).toWithInner
-      ((cellForm (Site (P.levelSize n m 0))).extendHom (cellForm (Fin 4 × Site (P.levelSize n m 0)))
-        (P.levelUnitGaugeAction n m 1 (n + 1))
-        ((cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
-          (cellForm (Site (P.levelSize n m 0)))
-          (P.cosetLevelGaugeParameter n m (AddMonoidHom.id _) (planeWave q₀) 1 (n + 1)) Y))‖ ≤
-        ‖(cellForm (Fin 4 × Site (P.levelSize n m 0))).toWithInner Y‖ := by
-    rw [RealForm.norm_toWithInner_piLp, RealForm.norm_toWithInner_piLp, PiLp.norm_eq_of_L2,
-      PiLp.norm_eq_of_L2]
-    exact Real.sqrt_le_sqrt hDφY
   have h := norm_sesqExtend_sub_hessianDifferenceOn_id_le lie hU
     (P.levelUnitGaugeAction n m 1 (n + 1))
     (P.cosetLevelGaugeParameter n m (AddMonoidHom.id _) (planeWave q₀) 1 (n + 1))
@@ -283,7 +259,9 @@ theorem norm_sesqExtend_topPerturbation_le {C s : ℝ} (hs : 0 ≤ s)
   rw [mul_assoc _ s, mul_assoc _ (s * _), mul_assoc _ (s * _ * _)]
   refine mul_le_mul_of_nonneg_left ?_ (by positivity)
   exact source_le hs (norm_nonneg _) (norm_nonneg _) (norm_nonneg _) (norm_nonneg _)
-    (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) hd hu hφ hDφ hY₂ hφY' hDφY' hlY
+    (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) hd hu hφ hDφ hY₂
+    (P.norm_toWithInner_gaugeParameter_le hp hY)
+    (P.norm_toWithInner_levelUnitGaugeAction_gaugeParameter_le hp hY) hlY
 
 end ZeroCouplingSetting
 

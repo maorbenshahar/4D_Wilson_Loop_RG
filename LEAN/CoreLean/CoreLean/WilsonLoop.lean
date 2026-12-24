@@ -336,6 +336,7 @@ public import CoreLean.WilsonLoop.Core.ComplexDerivCalculus
 public import CoreLean.WilsonLoop.Core.ComplexDerivFamily
 public import CoreLean.WilsonLoop.Core.ComplexDerivLinear
 public import CoreLean.WilsonLoop.Core.ComplexDerivLinearFamily
+public import CoreLean.WilsonLoop.Core.ComplexDerivNormalInverse
 public import CoreLean.WilsonLoop.Core.ComplexDerivQuadratic
 public import CoreLean.WilsonLoop.Core.ComplexExponentIntegral
 public import CoreLean.WilsonLoop.Core.ComplexFDerivApply
@@ -2044,6 +2045,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.InverseL
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormSqForm
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormalEquationBound
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PhaseSum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PhaseTwist
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PhaseTwistColumn
