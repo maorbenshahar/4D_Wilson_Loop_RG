@@ -137,17 +137,33 @@ theorem fderiv_phaseSum_apply [Fintype D'] (v : P) : fderiv ℝ (phaseSum θ K) 
   obtain ⟨F, h, hF⟩ := hasFDerivAt_phaseSum θ K p
   rw [h.fderiv, hF]
 
+omit [Fintype D] in
+/-- The entries of a sum of phases are bounded by the sums of the norms of the coefficients. -/
+theorem norm_sum_exp_smul_le (d' : D') (d : D) :
+    ‖∑ r, Complex.exp (Complex.I * θ r d' d p) • K r d' d‖ ≤ ∑ r, ‖K r d' d‖ := by
+  refine (norm_sum_le _ _).trans_eq (Finset.sum_congr rfl fun r _ ↦ ?_)
+  rw [norm_smul, mul_comm Complex.I, Complex.norm_exp_ofReal_mul_I, one_mul]
+
+omit [Fintype D] [Fintype R] in
+/-- The coefficients of the derivative of a sum of phases (`fderiv_phaseSum_apply`) are bounded by
+the size `ρ` of the functionals of the entries which do not vanish. -/
+theorem norm_I_mul_smul_le {ρ : ℝ} (hθ : ∀ r d' d, K r d' d ≠ 0 → ‖θ r d' d‖ ≤ ρ)
+    (r : R) (d' : D') (d : D) (v : P) :
+    ‖(Complex.I * θ r d' d v) • K r d' d‖ ≤ ρ * ‖v‖ * ‖K r d' d‖ := by
+  rw [norm_smul, norm_mul, Complex.norm_I, one_mul, Complex.norm_real]
+  by_cases hK : K r d' d = 0
+  · simp [hK]
+  · gcongr
+    exact ((θ r d' d).le_opNorm v).trans (by gcongr; exact hθ r d' d hK)
+
 variable [Fintype D'] {A B : ℝ}
 
 /-- **The bound of a sum of phases** by the test of Schur. -/
 theorem norm_phaseSum_le (hA0 : 0 ≤ A) (hA : ∀ d', ∑ d, ∑ r, ‖K r d' d‖ ≤ A)
-    (hB : ∀ d, ∑ d', ∑ r, ‖K r d' d‖ ≤ B) : ‖phaseSum θ K p‖ ≤ √(A * B) := by
-  have h (d' : D') (d : D) :
-      ‖∑ r, Complex.exp (Complex.I * θ r d' d p) • K r d' d‖ ≤ ∑ r, ‖K r d' d‖ := by
-    refine (norm_sum_le _ _).trans_eq (Finset.sum_congr rfl fun r _ ↦ ?_)
-    rw [norm_smul, mul_comm Complex.I, Complex.norm_exp_ofReal_mul_I, one_mul]
-  exact PiLp.norm_blockL_le hA0 (fun d' ↦ (sum_le_sum fun d _ ↦ h d' d).trans (hA d'))
-    fun d ↦ (sum_le_sum fun d' _ ↦ h d' d).trans (hB d)
+    (hB : ∀ d, ∑ d', ∑ r, ‖K r d' d‖ ≤ B) : ‖phaseSum θ K p‖ ≤ √(A * B) :=
+  PiLp.norm_blockL_le hA0
+    (fun d' ↦ (sum_le_sum fun d _ ↦ norm_sum_exp_smul_le d' d).trans (hA d'))
+    fun d ↦ (sum_le_sum fun d' _ ↦ norm_sum_exp_smul_le d' d).trans (hB d)
 
 /-- **The bound of the derivative of a sum of phases**: `ρ √(AB) ‖v‖`, if the functionals of the
 entries which do not vanish have norms at most `ρ`. -/
@@ -155,13 +171,7 @@ theorem norm_fderiv_phaseSum_apply_le {ρ : ℝ} (hρ : 0 ≤ ρ)
     (hθ : ∀ r d' d, K r d' d ≠ 0 → ‖θ r d' d‖ ≤ ρ) (hA0 : 0 ≤ A)
     (hA : ∀ d', ∑ d, ∑ r, ‖K r d' d‖ ≤ A) (hB : ∀ d, ∑ d', ∑ r, ‖K r d' d‖ ≤ B) (v : P) :
     ‖fderiv ℝ (phaseSum θ K) p v‖ ≤ ρ * √(A * B) * ‖v‖ := by
-  have h (r : R) (d' : D') (d : D) :
-      ‖(Complex.I * θ r d' d v) • K r d' d‖ ≤ ρ * ‖v‖ * ‖K r d' d‖ := by
-    rw [norm_smul, norm_mul, Complex.norm_I, one_mul, Complex.norm_real]
-    by_cases hK : K r d' d = 0
-    · simp [hK]
-    · gcongr
-      exact ((θ r d' d).le_opNorm v).trans (by gcongr; exact hθ r d' d hK)
+  have h (r : R) (d' : D') (d : D) := norm_I_mul_smul_le hθ r d' d v
   have hc : 0 ≤ ρ * ‖v‖ := by positivity
   rw [fderiv_phaseSum_apply]
   refine (norm_phaseSum_le (A := ρ * ‖v‖ * A) (B := ρ * ‖v‖ * B) (by positivity)

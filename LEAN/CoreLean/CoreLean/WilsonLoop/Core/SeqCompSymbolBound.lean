@@ -1,7 +1,7 @@
 import CoreLean.WilsonLoop.Core.FibreSymbolSeqComp
 import CoreLean.WilsonLoop.Core.FibreSymbolUnique
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CompCLM
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PhaseTwist
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CompSeq
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiLpColumn
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormCell
 
 /-!
@@ -50,41 +50,65 @@ theorem norm_cellL_seqComp_le : ∀ {j : ℕ}, (∀ i < j, ‖e.cellL e (σ i p)
       ((mul_le_of_le_one_left (norm_nonneg _) (h j j.lt_succ_self)).trans
         (norm_cellL_seqComp_le fun i hi ↦ h i (hi.trans j.lt_succ_self)))
 
+/-- On the periodic parts of the fields the composite of the steps is a composite. -/
+theorem phaseTwist_cellL_seqComp_succ (j : ℕ) :
+    (phaseTwist (x (j + 1)) (x 0) fun p ↦ e.cellL e (seqComp (fun i ↦ σ i p) (j + 1))) =
+      fun p ↦ phaseTwist (x (j + 1)) (x j) (fun p ↦ e.cellL e (σ j p)) p ∘L
+        phaseTwist (x j) (x 0) (fun p ↦ e.cellL e (seqComp (fun i ↦ σ i p) j)) p := by
+  rw [← phaseTwist_comp]
+  simp only [seqComp_succ, RealForm.cellL_comp (e' := e)]
+
+theorem phaseTwist_cellL_seqComp_zero :
+    (phaseTwist (x 0) (x 0) fun p ↦ e.cellL e (seqComp (fun i ↦ σ i p) 0)) =
+      fun _ ↦ .id ℂ _ := by
+  refine funext fun p ↦ ContinuousLinearMap.ext fun f ↦ ?_
+  rw [phaseTwist_apply, seqComp_zero, RealForm.cellL_id]
+  exact LinearIsometryEquiv.symm_apply_apply _ _
+
 /-- **The derivative of a composite of contractions on the periodic parts of the fields** is at most
 the sum of the bounds of the derivatives. -/
-theorem differentiableAt_and_norm_fderiv_phaseTwist_seqComp_le (u : Q) :
-    ∀ {j : ℕ}, (∀ i < j, ‖e.cellL e (σ i p)‖ ≤ 1) →
-      (∀ i < j, DifferentiableAt ℝ
-        (phaseTwist (x (i + 1)) (x i) fun p ↦ e.cellL e (σ i p)) p) →
-      (∀ i < j, ‖fderiv ℝ (phaseTwist (x (i + 1)) (x i) fun p ↦ e.cellL e (σ i p)) p u‖ ≤ b i) →
-      DifferentiableAt ℝ
-        (phaseTwist (x j) (x 0) fun p ↦ e.cellL e (seqComp (fun i ↦ σ i p) j)) p ∧
-      ‖fderiv ℝ (phaseTwist (x j) (x 0) fun p ↦ e.cellL e (seqComp (fun i ↦ σ i p) j)) p u‖ ≤
-        ∑ i ∈ range j, b i
-  | 0, _, _, _ => by
-    have h : (phaseTwist (x 0) (x 0) fun p ↦ e.cellL e (seqComp (fun i ↦ σ i p) 0)) =
-        fun _ ↦ .id ℂ _ := by
-      refine funext fun p ↦ ContinuousLinearMap.ext fun f ↦ ?_
-      rw [phaseTwist_apply, seqComp_zero, RealForm.cellL_id]
-      exact LinearIsometryEquiv.symm_apply_apply _ _
-    rw [h]
-    simp
-  | j + 1, h1, h2, h3 => by
-    obtain ⟨hd, hb⟩ := differentiableAt_and_norm_fderiv_phaseTwist_seqComp_le u
-      (fun i hi ↦ h1 i (hi.trans j.lt_succ_self)) (fun i hi ↦ h2 i (hi.trans j.lt_succ_self))
-      fun i hi ↦ h3 i (hi.trans j.lt_succ_self)
-    have h : (phaseTwist (x (j + 1)) (x 0) fun p ↦ e.cellL e (seqComp (fun i ↦ σ i p) (j + 1))) =
-        fun p ↦ phaseTwist (x (j + 1)) (x j) (fun p ↦ e.cellL e (σ j p)) p ∘L
-          phaseTwist (x j) (x 0) (fun p ↦ e.cellL e (seqComp (fun i ↦ σ i p) j)) p := by
-      rw [← phaseTwist_comp]
-      simp only [seqComp_succ, RealForm.cellL_comp (e' := e)]
-    rw [h]
-    refine ⟨(h2 j j.lt_succ_self).clm_comp_restrictScalars hd,
-      (norm_fderiv_clm_comp_restrictScalars_apply_le (h2 j j.lt_succ_self) hd u).trans ?_⟩
-    rw [sum_range_succ, norm_phaseTwist, norm_phaseTwist]
-    exact add_le_add ((mul_le_of_le_one_left (norm_nonneg _) (h1 j j.lt_succ_self)).trans hb)
-      ((mul_le_of_le_one_right (norm_nonneg _) (norm_cellL_seqComp_le e fun i hi ↦
-        h1 i (hi.trans j.lt_succ_self))).trans (h3 j j.lt_succ_self))
+theorem differentiableAt_and_norm_fderiv_phaseTwist_seqComp_le (u : Q) {j : ℕ}
+    (h1 : ∀ i < j, ‖e.cellL e (σ i p)‖ ≤ 1)
+    (h2 : ∀ i < j, DifferentiableAt ℝ
+      (phaseTwist (x (i + 1)) (x i) fun p ↦ e.cellL e (σ i p)) p)
+    (h3 : ∀ i < j,
+      ‖fderiv ℝ (phaseTwist (x (i + 1)) (x i) fun p ↦ e.cellL e (σ i p)) p u‖ ≤ b i) :
+    DifferentiableAt ℝ
+      (phaseTwist (x j) (x 0) fun p ↦ e.cellL e (seqComp (fun i ↦ σ i p) j)) p ∧
+    ‖fderiv ℝ (phaseTwist (x j) (x 0) fun p ↦ e.cellL e (seqComp (fun i ↦ σ i p) j)) p u‖ ≤
+      ∑ i ∈ range j, b i := by
+  have h := differentiableAt_and_norm_fderiv_seq_comp_le (𝕜 := ℝ) (𝕜' := ℂ) (r := 1) (b := b)
+    (C := fun i ↦ PiLp 2 fun _ : D i ↦ e.WithInner)
+    (T := fun j ↦ phaseTwist (x j) (x 0) fun p ↦ e.cellL e (seqComp (fun i ↦ σ i p) j))
+    (τ := fun i ↦ phaseTwist (x (i + 1)) (x i) fun p ↦ e.cellL e (σ i p)) (p := p) (j := j)
+    (phaseTwist_cellL_seqComp_zero e) (phaseTwist_cellL_seqComp_succ e) u
+    (fun i hi ↦ (norm_phaseTwist).trans_le (h1 i hi)) h2 fun i hi ↦ by simpa using h3 i hi
+  exact ⟨h.1, by simpa using h.2.2⟩
+
+/-- **The bounds of a composite of steps in the `ℓ¹` norms of the cells**, on the periodic parts of
+the fields: if the steps are bounded by `r` and their derivatives by `r b_i`, the composite of `j`
+steps is bounded by `r^j` and its derivative by `r^j Σ_{i<j} b_i`. -/
+theorem norm_columnL_phaseTwist_seqComp_le {r : ℝ} (u : Q) {j : ℕ}
+    (h1 : ∀ i < j, ‖PiLp.columnL
+      (phaseTwist (x (i + 1)) (x i) (fun p ↦ e.cellL e (σ i p)) p)‖ ≤ r)
+    (h2 : ∀ i < j, DifferentiableAt ℝ
+      (phaseTwist (x (i + 1)) (x i) fun p ↦ e.cellL e (σ i p)) p)
+    (h3 : ∀ i < j, ‖PiLp.columnL
+      (fderiv ℝ (phaseTwist (x (i + 1)) (x i) fun p ↦ e.cellL e (σ i p)) p u)‖ ≤ r * b i) :
+    let S := phaseTwist (x j) (x 0) fun p ↦ e.cellL e (seqComp (fun i ↦ σ i p) j)
+    DifferentiableAt ℝ S p ∧ ‖PiLp.columnL (S p)‖ ≤ r ^ j ∧
+      ‖PiLp.columnL (fderiv ℝ S p u)‖ ≤ r ^ j * ∑ i ∈ range j, b i := by
+  have h := differentiableAt_and_norm_fderiv_seq_comp_le (𝕜 := ℝ) (𝕜' := ℂ) (r := r) (b := b)
+    (C := fun i ↦ PiLp 1 fun _ : D i ↦ e.WithInner)
+    (T := fun j p ↦ PiLp.columnL
+      (phaseTwist (x j) (x 0) (fun p ↦ e.cellL e (seqComp (fun i ↦ σ i p) j)) p))
+    (τ := fun i p ↦ PiLp.columnL
+      (phaseTwist (x (i + 1)) (x i) (fun p ↦ e.cellL e (σ i p)) p)) (p := p) (j := j)
+    (by simp only [phaseTwist_cellL_seqComp_zero e, PiLp.columnL_id])
+    (fun i ↦ by simp only [phaseTwist_cellL_seqComp_succ e i, PiLp.columnL_comp]) u
+    h1 (fun i hi ↦ differentiableAt_columnL_iff.2 (h2 i hi))
+    fun i hi ↦ by rw [fderiv_columnL_apply]; exact h3 i hi
+  exact ⟨differentiableAt_columnL_iff.1 h.1, h.2.1, by rw [← fderiv_columnL_apply]; exact h.2.2⟩
 
 end Bound
 

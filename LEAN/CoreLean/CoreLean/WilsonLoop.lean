@@ -568,6 +568,7 @@ import CoreLean.WilsonLoop.Core.LayerPairSpace
 import CoreLean.WilsonLoop.Core.LayerRowsTranslation
 import CoreLean.WilsonLoop.Core.LayerSchur
 import CoreLean.WilsonLoop.Core.LevelAverage
+import CoreLean.WilsonLoop.Core.LevelAverageColumn
 import CoreLean.WilsonLoop.Core.LevelAverageComposite
 import CoreLean.WilsonLoop.Core.LevelAverageVertexFamilies
 import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
@@ -958,6 +959,7 @@ import CoreLean.WilsonLoop.Core.SecondDiffClass.ContDiff
 import CoreLean.WilsonLoop.Core.SecondOrderDilation
 import CoreLean.WilsonLoop.Core.SecondOrderVanishing
 import CoreLean.WilsonLoop.Core.SecondOrderVanishingMatrix
+import CoreLean.WilsonLoop.Core.SeqCompFrom
 import CoreLean.WilsonLoop.Core.SeqCompSymbolBound
 import CoreLean.WilsonLoop.Core.SeqDomBridge
 import CoreLean.WilsonLoop.Core.SeqDomComparison
@@ -1441,6 +1443,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.BorderedInverse
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Bound
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CompCLM
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CompSeq
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.ConstrainedPseudoInverse
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CovariantSMul
@@ -1508,8 +1511,10 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormSqForm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PhaseSum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PhaseTwist
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PhaseTwistColumn
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiL2
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiLpBlockSum
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiLpColumn
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveInverse
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveOpen
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProdL2
