@@ -1958,6 +1958,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.BorelSp
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.HaarToSphere
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiWithDensity
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.FiberArgmin
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.AEInvariantOfIntegral
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.Jacobian
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.StronglyMeasurable.ContinuousOn
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.StronglyMeasurable.Pi
