@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.TreatedBoxRegion
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConstNe
 import CoreLean.WilsonLoop.Lattice.RootedForestSlice
 
 /-!
@@ -420,10 +420,8 @@ theorem rBoxDensity_le [NeZero N] {k : ℝ} (hk : 0 ≤ k) {V : GField G (C.cell
   refine prod_le_prod₀ (fun X _ ↦ ?_) fun X hX ↦ ?_
   · exact measurableOrConst_mem (f := ℓ.boxDensity P X 𝔫 (r X) s) (s := Set.Ici 0)
       (fun V ↦ boxDensity_nonneg V) Set.self_mem_Ici V
-  · by_cases hm : Measurable (ℓ.boxDensity P X 𝔫 (r X) s)
-    · rw [measurableOrConst_of_measurable hm]
-      exact h X hX
-    · rwa [measurableOrConst_of_not_measurable hm]
+  · rcases measurableOrConst_apply_eq_or (ℓ.boxDensity P X 𝔫 (r X) s) 0 V with e | e <;> rw [e]
+    exacts [h X hX, hk]
 
 end Label
 
