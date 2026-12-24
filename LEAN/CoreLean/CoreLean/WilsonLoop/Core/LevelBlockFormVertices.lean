@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ExpFieldChart
+public import CoreLean.WilsonLoop.Core.LevelFormOperatorsAnalytic
 public import CoreLean.WilsonLoop.Core.LevelGreenVertices
 public import CoreLean.WilsonLoop.Core.LevelLayerAverageSymbols
 public import CoreLean.WilsonLoop.Core.LevelLayerCovariance
@@ -66,12 +66,8 @@ theorem eventually_bareLayerProduct_eq_and_adjoint_inverse [ConnectedSpace G.car
       P.bareLayerProduct n m j hj z = bareMapFamily h𝔤 (P.levelLayerCovarianceAt n m j hj) z ∧
         ContinuousLinearMap.adjoint (P.bareLayerProduct n m j hj z).inverse + -1 =
           bareMapFamily h𝔤 (P.levelReFormOperatorAt (unitFormBlock h𝔤) n m j hj) z := by
-  filter_upwards [eventually_retainedLandauRealAt_levelUnitData] with P h n m j hj
-  have ht := ((GField.continuous_cast (P.chainScales n m).size_eq_nn.symm).comp
-    (continuous_expField h𝔤 1)).tendsto' 0 1 (by rw [Function.comp_apply, expField_zero,
-      GField.cast_one])
-  filter_upwards [ht.eventually (h n m j hj)] with z hz
-  rw [Function.comp_apply, GField.toConfig_cast] at hz
+  filter_upwards [eventually_retainedLandauRealAt_levelUnitDataAt_expField] with P h n m j hj
+  filter_upwards [h n m j hj] with z hz
   let V := (expField h𝔤 1 z).toConfig
   have ha := P.levelLayerCovarianceAt_eq_product n m j hj (V := V) hz.1 hz.2
   rw [P.chainScales_spacing_eq n m 0 j] at ha
@@ -156,7 +152,7 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelG1 [ConnectedSpace G
       P.HasFineBondBlochFamily n fun m ↦
         bareMapFamily h𝔤 (P.levelG1At n m j j.is_le) := by
   filter_upwards [eventually_exists_isBlochVertexFamilyAlong_bareLevelG1Inverse,
-    eventually_retainedLandauRealAt_levelUnitData] with P hA hR n j
+    eventually_retainedLandauRealAt_levelUnitDataAt_expField] with P hA hR n j
   obtain ⟨g, hc, hp, hg⟩ :=
     P.exists_hasFibreSymbol_ringInverse_levelG1InverseAt_one n j j.is_le
   refine ((hA n j).inverse (fun m ↦ ?_) hc hp ?_).congr (.of_forall fun m ↦ ?_)
@@ -165,14 +161,9 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelG1 [ConnectedSpace G
       (Module.End.toContinuousLinearMap _)).isInvertible
   · simpa only [bareMapFamily_zero, ← ContinuousLinearMap.ringInverse_eq_inverse,
       ContinuousLinearMap.coe_ringInverse, LinearMap.coe_toContinuousLinearMap] using hg
-  have ht := ((GField.continuous_cast (P.chainScales n m).size_eq_nn.symm).comp
-    (continuous_expField h𝔤 1)).tendsto' 0 1 (by rw [Function.comp_apply, expField_zero,
-      GField.cast_one])
   have hk := P.eventually_landauInvertible_levelUnitData_of_tendsto n m j j.is_le
-    ((GField.continuous_toConfig.tendsto' 1 1 GField.toConfig_one).comp ht)
-  filter_upwards [ht.eventually (hR n m j j.is_le), hk] with z hz hK
-  rw [Function.comp_apply, GField.toConfig_cast] at hz
-  rw [Function.comp_apply, Function.comp_apply, GField.toConfig_cast] at hK
+    ((P.analyticFamilyAt_expField_cast n m).tendsto (P.expField_cast_zero n m))
+  filter_upwards [hR n m j j.is_le, hk] with z hz hK
   rw [bareMapFamily, bareMapFamily, P.levelG1At_eq_ringInverse n m j j.is_le hz.1 hz.2 hK,
     LinearMap.toContinuousLinearMap_ringInverse, ContinuousLinearMap.ringInverse_eq_inverse]
 

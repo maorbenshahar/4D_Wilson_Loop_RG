@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.FineBondBlochFamily
+public import CoreLean.WilsonLoop.Core.LevelDeltaPiVertices
 public import CoreLean.WilsonLoop.Core.LevelLandauVertices
 public import CoreLean.WilsonLoop.Core.LevelLayerCovariance
 public import CoreLean.WilsonLoop.Core.LevelSecondOrderVertices
@@ -24,6 +25,8 @@ difference of the hessians `𝐇` and `h`.
 ## Main statements
 
 * `ZeroCouplingSetting.levelG1InverseAt_eq_sub`: `G_1⁻¹` is the difference of the three terms.
+* `ZeroCouplingSetting.levelG1InverseTermAt_eq_compressForm1L2`: a term is the real compression of
+  its operator, the projection to the domain dropping out on the torus.
 * `ZeroCouplingSetting.levelG1InverseTermAt_dA`: the term `Δ_𝖺` is the operator `Δ_𝖺(V)` of the old
   sequence.
 * `ZeroCouplingSetting.levelG1InverseTermAt_dA_one`,
@@ -35,9 +38,10 @@ difference of the hessians `𝐇` and `h`.
   trivial field has a continuous periodic fibre symbol.
 * `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelDA`: **the vertices of
   `Δ_𝖺`**.
-* `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelDeltaPi`,
-  `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelDelta2pi`: the vertices
-  of the two corrections by the current.  **Sorried.**
+* `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelDeltaPi`: **the
+  vertices of the first correction by the current**, from `Core/LevelDeltaPiVertices.lean`.
+* `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelDelta2pi`: the vertices
+  of the second correction by the current.  **Sorried.**
 * `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelG1Inverse`: the vertices
   of `G_1⁻¹`, from the three.
 
@@ -80,6 +84,16 @@ def levelG1InverseTermAt (T : ∀ S : Lattices.SeqDom, PairConcrete.Data S N →
   let S := P.levelSeq n m j hj
   let d : PairConcrete.Data S N := (P.levelUnitDataAt n m j hj V).pair
   LieSpace.compressForm1L2 h𝔤 ((piF1 h𝔤 d.ΩD ∘ₗ T S d).restrictScalars ℝ)
+
+/-- On the torus the projection to the domain does not change the real compression of a term. -/
+theorem levelG1InverseTermAt_eq_compressForm1L2 (T : ∀ S : Lattices.SeqDom, PairConcrete.Data S N →
+    Module.End ℂ (Form1 N (SequenceAverages.N0 S))) (n m j : ℕ) (hj : j ≤ n)
+    (V : Config N (P.levelSize n m 0)) :
+    P.levelG1InverseTermAt T n m j hj V =
+      LieSpace.compressForm1L2 h𝔤 ((T (P.levelSeq n m j hj)
+        (P.levelUnitDataAt n m j hj V).pair).restrictScalars ℝ) :=
+  LinearMap.ext fun f ↦ LieSpace.projForm1L2_piF1_univ h𝔤 (T (P.levelSeq n m j hj)
+    (P.levelUnitDataAt n m j hj V).pair (LieSpace.valForm1L2 h𝔤 _ f))
 
 /-- **`G_1⁻¹ = Δ_𝖺 - Δ'_π - Δ^{(2)}_π`** (Core `def:landau-operators`(iv)) on the real compressions,
 at the varying current `J(V)`. -/
@@ -199,17 +213,18 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelDA
       congrArg LinearMap.toContinuousLinearMap (P.levelG1InverseTermAt_dA n m j j.is_le _).symm
 
 /-- **The vertices of the first correction `Δ'_π` by the current** (Core `def:landau-operators`(i),
-`eq:gauge-defect`; Supplement `S-prop:current-terms`(d), "Regular factors"). **Sorried.** Polarise
-the gauge defect with `λ = G'RD^*` and contract with the varying current. -/
+`eq:gauge-defect`; Supplement `S-prop:current-terms`(d), "Regular factors"): at the current of the
+same configuration `Δ'_π = Δ(V) - 𝒫^T Δ(V) 𝒫` (Core `thm:landau-operators`(iv)), and the Hessian and
+`𝒫` are Bloch vertex families (`eventually_hasFineBondBlochFamily_bareLevelDeltaPi`). -/
 theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelDeltaPi
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1),
       P.HasFineBondBlochFamily n fun m ↦
         bareMapFamily h𝔤 (P.levelG1InverseTermAt (fun S ↦ DeltaPi S h𝔤) n m j j.is_le) := by
-  -- Planned use: they give the family of `𝒫 = 1 - DG'RD^*`, and `Δ'_π` is formed from `𝒫` and `𝐇`.
-  have _ := @exists_isBlochVertexFamilyAlong_bareLevelGp
-  have _ := @exists_isBlochVertexFamilyAlong_bareLevelRs
-  sorry
+  filter_upwards [eventually_hasFineBondBlochFamily_bareLevelDeltaPi] with P h n j
+  exact (h n j j.is_le).congr <| .of_forall fun m ↦ .of_forall fun _ ↦
+    congrArg LinearMap.toContinuousLinearMap
+      (P.levelG1InverseTermAt_eq_compressForm1L2 (fun S ↦ DeltaPi S h𝔤) n m j j.is_le _).symm
 
 /-- **The vertices of the second correction `Δ^{(2)}_π` by the current** (Core
 `def:landau-operators`(ii)–(iii); Supplement `S-prop:current-terms`(d), "Regular factors").
