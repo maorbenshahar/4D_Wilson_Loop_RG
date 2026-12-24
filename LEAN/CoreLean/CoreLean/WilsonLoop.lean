@@ -295,6 +295,7 @@ public import CoreLean.WilsonLoop.Core.ComplexGaussianCutoff
 public import CoreLean.WilsonLoop.Core.ComplexGaussianHolomorphic
 public import CoreLean.WilsonLoop.Core.ComplexSecondOrderForm
 public import CoreLean.WilsonLoop.Core.ComponentFactor
+public import CoreLean.WilsonLoop.Core.ComponentField
 public import CoreLean.WilsonLoop.Core.ComponentForm
 public import CoreLean.WilsonLoop.Core.ComponentGaugeAction
 public import CoreLean.WilsonLoop.Core.ComponentIntegral
@@ -1007,6 +1008,7 @@ public import CoreLean.WilsonLoop.Core.OneLoopSymbolSplit
 public import CoreLean.WilsonLoop.Core.OneLoopTadpoleBubble
 public import CoreLean.WilsonLoop.Core.OneLoopTorusSymbol
 public import CoreLean.WilsonLoop.Core.OneLoopTotal
+public import CoreLean.WilsonLoop.Core.OneLoopVertexFamily
 public import CoreLean.WilsonLoop.Core.OneLoopWindow
 public import CoreLean.WilsonLoop.Core.OperationFactorLocality
 public import CoreLean.WilsonLoop.Core.OperationFactors
@@ -1580,6 +1582,7 @@ public import CoreLean.WilsonLoop.Core.VertexCosetFields
 public import CoreLean.WilsonLoop.Core.VertexFamily
 public import CoreLean.WilsonLoop.Core.VertexFamilyAdjoint
 public import CoreLean.WilsonLoop.Core.VertexFamilyConst
+public import CoreLean.WilsonLoop.Core.VertexFamilyGerm
 public import CoreLean.WilsonLoop.Core.VertexFamilyIntegrand
 public import CoreLean.WilsonLoop.Core.VertexFamilySMul
 public import CoreLean.WilsonLoop.Core.VertexInverse
