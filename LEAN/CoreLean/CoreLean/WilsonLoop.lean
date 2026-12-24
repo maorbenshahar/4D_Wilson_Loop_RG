@@ -367,6 +367,7 @@ import CoreLean.WilsonLoop.Core.FibreMinimiser
 import CoreLean.WilsonLoop.Core.FibreSymbol
 import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
 import CoreLean.WilsonLoop.Core.FibreSymbolBlockFormInverse
+import CoreLean.WilsonLoop.Core.FibreSymbolCellBound
 import CoreLean.WilsonLoop.Core.FibreSymbolCoercive
 import CoreLean.WilsonLoop.Core.FibreSymbolGramInverse
 import CoreLean.WilsonLoop.Core.FibreSymbolLandau
@@ -664,6 +665,7 @@ import CoreLean.WilsonLoop.Core.LevelStepTranslation
 import CoreLean.WilsonLoop.Core.LevelSums
 import CoreLean.WilsonLoop.Core.LevelTopSplit
 import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
+import CoreLean.WilsonLoop.Core.LevelUniformLandau
 import CoreLean.WilsonLoop.Core.LevelUnitGaugeAverage
 import CoreLean.WilsonLoop.Core.LevelUnitLattice
 import CoreLean.WilsonLoop.Core.LevelUnitSymbols
