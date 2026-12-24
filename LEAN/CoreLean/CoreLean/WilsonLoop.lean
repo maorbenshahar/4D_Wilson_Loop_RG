@@ -905,6 +905,7 @@ public import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
 public import CoreLean.WilsonLoop.Core.LevelFineReading
 public import CoreLean.WilsonLoop.Core.LevelFluctuationStep
 public import CoreLean.WilsonLoop.Core.LevelFormBlochFamilies
+public import CoreLean.WilsonLoop.Core.LevelFormInverseMatrixElements
 public import CoreLean.WilsonLoop.Core.LevelFormLandauOperator
 public import CoreLean.WilsonLoop.Core.LevelFormOperators
 public import CoreLean.WilsonLoop.Core.LevelFormOperatorsAnalytic
