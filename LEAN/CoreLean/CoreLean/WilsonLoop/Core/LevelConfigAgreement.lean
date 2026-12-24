@@ -7,7 +7,6 @@ import CoreLean.WilsonLoop.Core.LevelFormOperators
 
 ## Main statements
 
-* `ZeroCouplingSetting.upN_towerTranslationHom` identifies the fine site below a cell centre.
 * `ZeroCouplingSetting.levelUnitDataAt_config_agree` gives the same finite range on every
   torus for the dependence of the averaged configuration on the fine configuration.
 
@@ -29,17 +28,6 @@ open GridMaps LatticePaths
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
   (P : ZeroCouplingSetting G L) {n m m' j : ℕ}
-
-/-- The fine site below a cell centre of level `j` is the centre of the same cell on the
-fine lattice (Supplement `S-sec:symbols`, "Cosets"). -/
-theorem upN_towerTranslationHom (hj : j ≤ n + 1)
-    (a : Site ((P.chainScales n m).cellNum (n + 1))) :
-    upN (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k j
-      (P.towerTranslationHom n m j a) = P.towerTranslationHom n m 0 a := by
-  induction j with
-  | zero => rfl
-  | succ j ih =>
-    rw [upN, P.up_towerTranslationHom (Nat.le_of_succ_le_succ hj), ih (Nat.le_of_succ_le hj)]
 
 /-- **Locality of the averaged configurations across tori** (Core `lem:average`(ii),
 `def:unit-form`). Agreement on the fine box of radius `radL h j R` below two cell centres
