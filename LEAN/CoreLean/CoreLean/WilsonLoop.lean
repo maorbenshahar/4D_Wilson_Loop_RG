@@ -380,6 +380,7 @@ public import CoreLean.WilsonLoop.Core.CosetLevelFunctional
 public import CoreLean.WilsonLoop.Core.CosetLogDetSymmetry
 public import CoreLean.WilsonLoop.Core.CosetOperatorTranslation
 public import CoreLean.WilsonLoop.Core.CosetOperators
+public import CoreLean.WilsonLoop.Core.CovariantDerivativeDeriv
 public import CoreLean.WilsonLoop.Core.CovariantDerivativeVertices
 public import CoreLean.WilsonLoop.Core.CovariantDivergenceHessianConstantField
 public import CoreLean.WilsonLoop.Core.CovariantFamily
