@@ -7,8 +7,13 @@ import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
 Supplement `S-lem:top-taylor`(ii): along a complex line `A(τ) = 𝓗_k(τB)` of the background the pair
 `(U(τ), J(τ))`, `U(τ) = e^{ia₀A(τ)}`, is regular on the wide class of the gauge field `1` with the
 constants `(0, α₁, γ)`, so that Core `thm:landau-operators` gives the operators of the pair, their
-holomorphy in the pair and their kernel bounds, uniformly in `τ`.  This file proves it for the lines
-on the tori of the chain (`ZeroCouplingSetting.IsLandauLine`).
+holomorphy in the pair and their kernel bounds, uniformly in `τ`.  This file proves this part of
+`S-lem:top-taylor`(ii) for the lines on the tori of the chain (`ZeroCouplingSetting.IsLandauLine`):
+the operators `G`, `H` and `(QGQ^*)⁻¹` of `thm:landau-operators`.
+
+**The rest of `S-lem:top-taylor`(ii) is open**: the operators `Q`, `Q'`, `G'`, `(Q'G'²Q'^*)⁻¹` and
+`R` at the pair (Core `lem:average-kernels`, `thm:propagators`(iv), (vi), (vii)), the holomorphy of
+the operators in `τ`, and the bounds `‖X^{[n]}‖ ≤ C β_n` of their coefficients.
 
 ## Main statements
 
@@ -24,6 +29,10 @@ on the tori of the chain (`ZeroCouplingSetting.IsLandauLine`).
 sequence of domains `D` over the scales of the torus with the block size and the separation of the
 setting; the fine lattice is the same.  The torus sequences of all the orders `j ≤ n + 1`
 (`DomainSeq.torus`) are among them, the order `n + 1` of the top level included.
+
+*The disc.*  The field `B` is arbitrary and the condition is `|τ|‖B‖_∞ < ρ`.  This is
+the source's disc `|τ| ≤ ρ₀/‖b‖`, as `‖B‖_∞ ≤ 2‖b‖` for its plane wave.  The line `A(τ)` is given on
+a disc of any radius `r`, and `τ` lies in it.
 
 *The current.*  The source takes `J = J(τ)`.  Upstream's theorem has an arbitrary current, and the
 expansions in the current at a fixed configuration use this.
@@ -88,73 +97,87 @@ theorem IsLandauLine.vectorBlockSpacing_pow_mul_norm_current_le (h : P.IsLandauL
 
 end Line
 
-/-- **`thm:landau-operators` along the complex lines of the background** (Supplement
-`S-lem:top-taylor`(ii); Core `thm:landau-operators`(i), (iii)): there are the constants `K` of
-`thm:landau-operators` and `a > 0`, depending on `L` and `G` only, and for a disc of radius `ρ₀` and
-a constant `B₆` a radius `0 < ρ ≤ ρ₀`, such that in the regime, for every complex line `A(τ)`
-through a field `‖B‖_∞ ≤ 1` on every torus of the chain, every sequence of domains `D` of the torus,
-every `|τ| < ρ` and every current `J` with values in `𝔤^c` and `a(x)³ ‖J(x)‖ ≤ γ ≤ a`, the
-conclusion of `thm:landau-operators` holds at the pair `(e^{ia₀A(τ)}, J)` about the gauge field `1`:
-the operators exist, are holomorphic in the pair, and have the kernel bounds with the constants
-`K`. -/
+/-- The radius `ρ` of `|τ|‖B‖_∞ < ρ` on which a line is small enough (`exists_radius_landauLine` at
+the field `B/‖B‖_∞`). -/
+private theorem exists_radius_landauLine_mul (N : ℕ) [NeZero N] {B₆ a : ℝ} (hB₆ : 0 ≤ B₆)
+    (ha : 0 < a) :
+    ∃ ρ > (0 : ℝ), ∀ (τ : ℂ) (b : ℝ), 0 ≤ b → ‖τ‖ * b < ρ →
+      B₆ * ‖τ‖ * b ≤ 1 / (48 * Real.sqrt N) ∧
+        B₆ * ‖τ‖ * b + 512 * N * (2 * (B₆ * ‖τ‖ * b) ^ 2 + (B₆ * ‖τ‖ * b) ^ 3) < a := by
+  obtain ⟨ρ, hρ, -, h⟩ := exists_radius_landauLine N one_pos hB₆ ha
+  refine ⟨ρ, hρ, fun τ b hb hτ ↦ ?_⟩
+  have hn : ‖((‖τ‖ * b : ℝ) : ℂ)‖ = ‖τ‖ * b := by
+    rw [Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+  have := h ((‖τ‖ * b : ℝ) : ℂ) (by rwa [mem_ball_zero_iff, hn]) 1 zero_le_one le_rfl
+  rwa [hn, mul_one, ← mul_assoc] at this
+
+/-- **`thm:landau-operators` along the complex lines of the background** (the part of Supplement
+`S-lem:top-taylor`(ii) on `G`, `H` and `(QGQ^*)⁻¹`, without the holomorphy in `τ` and the bounds of
+the coefficients; Core `thm:landau-operators`(i), (iii)): there are the constants `K` of
+`thm:landau-operators` and `a > 0`, depending on `L` and `G` only, and for a constant `B₆` a radius
+`ρ > 0`, such that in the regime, for every complex line `A(τ)` through any field `B` on every torus
+of the chain, every sequence of domains `D` of the torus, every `τ` in the disc of the line with
+`|τ|‖B‖_∞ < ρ` and every current `J` with values in `𝔤^c` and `a(x)³ ‖J(x)‖ ≤ γ ≤ a`, the conclusion
+of `thm:landau-operators` holds at the pair `(e^{ia₀A(τ)}, J)` about the gauge field `1`: the
+operators exist, are holomorphic in the pair, and have the kernel bounds with the constants `K`. -/
 theorem exists_retainedLandauOperatorsAt_isLandauLine [ConnectedSpace G.carrier] :
-    ∃ K : LandauOperatorsConstants, ∃ a > (0 : ℝ), ∀ {ρ₀ B₆ : ℝ}, 0 < ρ₀ → 0 ≤ B₆ →
-      ∃ ρ > (0 : ℝ), ρ ≤ ρ₀ ∧ ∀ᶠ P in regime G L, ∀ (n m : ℕ)
+    ∃ K : LandauOperatorsConstants, ∃ a > (0 : ℝ), ∀ {B₆ : ℝ}, 0 ≤ B₆ →
+      ∃ ρ > (0 : ℝ), ∀ᶠ P in regime G L, ∀ (n m : ℕ)
         {B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
           LieSpace G.lieInput_of_compactSpace}
-        {A : ℂ → Form1 N (SequenceAverages.N0 (P.levelSeqDom n m n le_rfl))}, ‖B‖ ≤ 1 →
-        P.IsLandauLine n m B ρ₀ B₆ A →
+        {A : ℂ → Form1 N (SequenceAverages.N0 (P.levelSeqDom n m n le_rfl))} {r : ℝ},
+        P.IsLandauLine n m B r B₆ A →
         ∀ (D : DomainSeq (P.chainScales n m) P.e Scales.le_mT_torusChain P.R),
-        ∀ τ ∈ ball (0 : ℂ) ρ, ∀ (J : Form1 N (SequenceAverages.N0 D.toSeqDom)) {γ : ℝ},
+        ∀ τ ∈ ball (0 : ℂ) r, ‖τ‖ * ‖B‖ < ρ →
+        ∀ (J : Form1 N (SequenceAverages.N0 D.toSeqDom)) {γ : ℝ},
           0 ≤ γ → γ ≤ a → (∀ μ x, J μ x ∈ G.lieC) →
           (∀ μ x, vectorBlockSpacing D.toSeqDom x ^ 3 * ‖J μ x‖ ≤ γ) →
           RetainedLandauOperatorsAt (S := D.toSeqDom) G.lieInput_of_compactSpace Set.univ oneC
             (PairConcrete.aC D.toSeqDom • A τ) J γ K.δ K.B K.Bβ K.Bmix := by
   obtain ⟨K, a, ha, Mc, -, H⟩ := exists_retainedLandauOperatorsAt_of_regularField (G := G) h𝔤 L
-  refine ⟨K, a / 2, half_pos ha, fun {ρ₀ B₆} hρ₀ hB₆ ↦ ?_⟩
-  obtain ⟨ρ, hρ, hρρ₀, hsmall⟩ := exists_radius_landauLine N hρ₀ hB₆ (half_pos ha)
-  refine ⟨ρ, hρ, hρρ₀, ?_⟩
+  refine ⟨K, a / 2, half_pos ha, fun {B₆} hB₆ ↦ ?_⟩
+  obtain ⟨ρ, hρ, hsmall⟩ := exists_radius_landauLine_mul N hB₆ (half_pos ha)
+  refine ⟨ρ, hρ, ?_⟩
   filter_upwards [eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩]
-    with P hP n m B A hB hA D τ hτ J γ hγ hγa hJl hJ
-  have hτ₀ := ball_subset_ball hρρ₀ hτ
+    with P hP n m B A r hA D τ hτ hτB J γ hγ hγa hJl hJ
   have hε₀ : 0 ≤ B₆ * ‖τ‖ * ‖B‖ := by positivity
-  have hε := (hsmall τ hτ ‖B‖ (norm_nonneg _) hB).2
+  have hε := (hsmall τ ‖B‖ (norm_nonneg _) hτB).2
   have hr : 0 ≤ 512 * (N : ℝ) * (2 * (B₆ * ‖τ‖ * ‖B‖) ^ 2 + (B₆ * ‖τ‖ * ‖B‖) ^ 3) := by positivity
   exact H D.toSeqDom rfl hP oneC le_rfl ha.le (RetainedGauge.regular_oneC D.toSeqDom h𝔤 0 le_rfl)
-    _ J hε₀ hγ (by linarith) (hA.regCovFieldOn D hτ₀)
-    (fun μ x ↦ (G.lieCSubmodule h𝔤).smul_mem _ ((mem_lieForms h𝔤).1 (hA.mem_lieForms τ hτ₀) μ x))
+    _ J hε₀ hγ (by linarith) (hA.regCovFieldOn D hτ)
+    (fun μ x ↦ (G.lieCSubmodule h𝔤).smul_mem _ ((mem_lieForms h𝔤).1 (hA.mem_lieForms τ hτ) μ x))
     hJl hJ
 
-/-- **`thm:landau-operators` at the pairs `(U(τ), J(τ))` of the background** (Supplement
-`S-lem:top-taylor`(ii)): the case of `exists_retainedLandauOperatorsAt_isLandauLine` where `J(τ)` is
-the current of `U(τ) = e^{ia₀A(τ)}`.  The radius depends on `ρ₀`, `B₆`, `L` and `G` only. -/
+/-- **`thm:landau-operators` at the pairs `(U(τ), J(τ))` of the background** (the part of Supplement
+`S-lem:top-taylor`(ii) on `G`, `H` and `(QGQ^*)⁻¹`, without the holomorphy in `τ` and the bounds of
+the coefficients): the case of `exists_retainedLandauOperatorsAt_isLandauLine` where `J(τ)` is the
+current of `U(τ) = e^{ia₀A(τ)}`.  The field `B` is arbitrary, and `τ`
+is restricted by `|τ|‖B‖_∞ < ρ`, with a radius which depends on `B₆`, `L` and `G` only. -/
 theorem exists_retainedLandauOperatorsAt_isLandauLine_current [ConnectedSpace G.carrier] :
-    ∃ K : LandauOperatorsConstants, ∃ a > (0 : ℝ), ∀ {ρ₀ B₆ : ℝ}, 0 < ρ₀ → 0 ≤ B₆ →
-      ∃ ρ > (0 : ℝ), ρ ≤ ρ₀ ∧ ∀ᶠ P in regime G L, ∀ (n m : ℕ)
+    ∃ K : LandauOperatorsConstants, ∃ a > (0 : ℝ), ∀ {B₆ : ℝ}, 0 ≤ B₆ →
+      ∃ ρ > (0 : ℝ), ∀ᶠ P in regime G L, ∀ (n m : ℕ)
         {B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
           LieSpace G.lieInput_of_compactSpace}
-        {A : ℂ → Form1 N (SequenceAverages.N0 (P.levelSeqDom n m n le_rfl))}, ‖B‖ ≤ 1 →
-        P.IsLandauLine n m B ρ₀ B₆ A →
+        {A : ℂ → Form1 N (SequenceAverages.N0 (P.levelSeqDom n m n le_rfl))} {r : ℝ},
+        P.IsLandauLine n m B r B₆ A →
         ∀ (D : DomainSeq (P.chainScales n m) P.e Scales.le_mT_torusChain P.R),
-        ∀ τ ∈ ball (0 : ℂ) ρ,
+        ∀ τ ∈ ball (0 : ℂ) r, ‖τ‖ * ‖B‖ < ρ →
           RetainedLandauOperatorsAt (S := D.toSeqDom) G.lieInput_of_compactSpace Set.univ oneC
             (PairConcrete.aC D.toSeqDom • A τ)
             (current (PairConcrete.aC D.toSeqDom) G.lieInput_of_compactSpace
               (AverageHolo.moveC oneC (PairConcrete.aC D.toSeqDom • A τ)))
             a K.δ K.B K.Bβ K.Bmix := by
   obtain ⟨K, a, ha, H⟩ := exists_retainedLandauOperatorsAt_isLandauLine (G := G) (L := L)
-  refine ⟨K, a, ha, fun {ρ₀ B₆} hρ₀ hB₆ ↦ ?_⟩
-  obtain ⟨ρ₁, hρ₁, hρ₁₀, H⟩ := H hρ₀ hB₆
-  obtain ⟨ρ, hρ, hρρ₁, hsmall⟩ := exists_radius_landauLine N hρ₁ hB₆ ha
-  refine ⟨ρ, hρ, hρρ₁.trans hρ₁₀, ?_⟩
-  filter_upwards [H] with P H n m B A hB hA D τ hτ
-  have hτ₁ := ball_subset_ball hρρ₁ hτ
-  have hτ₀ := ball_subset_ball hρ₁₀ hτ₁
-  obtain ⟨hε, hεa⟩ := hsmall τ hτ ‖B‖ (norm_nonneg _) hB
-  have hAl := (mem_lieForms h𝔤).1 (hA.mem_lieForms τ hτ₀)
-  exact H n m hB hA D τ hτ₁ _ ha.le le_rfl
+  refine ⟨K, a, ha, fun {B₆} hB₆ ↦ ?_⟩
+  obtain ⟨ρ₁, hρ₁, H⟩ := H hB₆
+  obtain ⟨ρ₂, hρ₂, hsmall⟩ := exists_radius_landauLine_mul N hB₆ ha
+  refine ⟨min ρ₁ ρ₂, lt_min hρ₁ hρ₂, ?_⟩
+  filter_upwards [H] with P H n m B A r hA D τ hτ hτB
+  obtain ⟨hε, hεa⟩ := hsmall τ ‖B‖ (norm_nonneg _) (hτB.trans_le (min_le_right _ _))
+  have hAl := (mem_lieForms h𝔤).1 (hA.mem_lieForms τ hτ)
+  exact H n m hA D τ hτ (hτB.trans_le (min_le_left _ _)) _ ha.le le_rfl
     (current_mem_lieC _ h𝔤 (AverageHolo.moveC_mem_complexified h𝔤
       (fun _ _ ↦ G.complexified.one_mem) fun ν y ↦ (G.lieCSubmodule h𝔤).smul_mem _ (hAl ν y)))
-    fun μ x ↦ (hA.vectorBlockSpacing_pow_mul_norm_current_le D hτ₀ hε μ x).trans hεa.le
+    fun μ x ↦ (hA.vectorBlockSpacing_pow_mul_norm_current_le D hτ hε μ x).trans hεa.le
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting
