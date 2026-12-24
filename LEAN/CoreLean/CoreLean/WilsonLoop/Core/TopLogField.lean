@@ -180,9 +180,12 @@ theorem eventually_norm_chainLevelLogField_top_le [ConnectedSpace G.carrier] :
       (mul_le_mul_of_nonneg_left (norm_le_pi_norm z i) (by positivity))
   have h1 : 2 * (√N * (C * ‖X‖)) ≤ 8 * √N * C * ‖X‖ := by
     linarith only [show 0 ≤ √N * C * ‖X‖ by positivity]
-  refine ⟨norm_le_of_cellSymbol (hs.symbol₁ ν X) hk (by positivity) ?_ hp,
-    norm_le_of_cellSymbol (hs.symbol₁' μ X) hk (by positivity) ?_ hp,
-    norm_le_of_cellSymbol (hs.symbol₂ μ ν X) hk (by positivity) ?_ hp⟩
+  refine ⟨IsTorusSymbolAlong.norm_le_of_eventually_norm_le (hs.symbol₁ ν X) hk
+      (by positivity) ?_ hp,
+    IsTorusSymbolAlong.norm_le_of_eventually_norm_le (hs.symbol₁' μ X) hk
+      (by positivity) ?_ hp,
+    IsTorusSymbolAlong.norm_le_of_eventually_norm_le (hs.symbol₂ μ ν X) hk
+      (by positivity) ?_ hp⟩
   · exact .of_forall fun m q _ ↦ ((hb n m q).norm_complexFieldDeriv_le (he m)
       (by positivity) (ν := ν) (Or.inl rfl) X).trans h1
   · exact .of_forall fun m q _ ↦ ((hb n m q).norm_complexFieldDeriv_le (he m)
