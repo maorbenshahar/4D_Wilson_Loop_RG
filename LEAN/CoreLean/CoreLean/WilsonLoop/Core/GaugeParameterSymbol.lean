@@ -43,7 +43,10 @@ namespace WilsonLoop
 
 /-- The multiplier of the gauge parameter (Supplement `S-sec:symbols`). Here `p` is the fine
 lattice angle, the physical momentum times the spacing. The multiplier is zero at every
-period `p ∈ 2πℤ⁴`, where `Del0` vanishes. -/
+period `p ∈ 2πℤ⁴`, where `Del0` vanishes.
+
+On the cells of the top lattice of a chain, at the momenta of that lattice, the symbol of the same
+operator is the matrix `ZeroCouplingSetting.fineGaugeParameterSymbol`. -/
 def gaugeParameterSymbol (a : ℂ) (p : EuclideanSpace ℝ (Fin 4)) (μ : Fin 4) : ℂ :=
   (a / Del0 p.ofLp) * star (d1sym p.ofLp μ)
 

@@ -110,7 +110,12 @@ abbrev IsBondSiteFamily (n : ℕ) (A : ∀ m, (Fin 4 × Site (P.levelSize n m 0)
 
 /-- **The symbol of the gauge parameter `φ = D⁺` of the fine lattice at `U = 1`** (Supplement
 `S-sec:symbols`, "The operators"), on the cells of the top lattice:
-`(σ(p)^* σ(p))⁻¹ σ(p)^*` for the symbol `σ` of the gradient (`levelGaugeSymbol`), at `p ≢ 0`. -/
+`(σ(p)^* σ(p))⁻¹ σ(p)^*` for the symbol `σ` of the gradient (`levelGaugeSymbol`), at `p ≢ 0`.
+
+On the plane waves of the fine lattice itself `φ` is the scalar multiplier `gaugeParameterSymbol` at
+the fine lattice angles (`PairConcrete.Data.gaugeParameter_planeWave_of_U_eq_one`).  Here `p` is a
+momentum of the top lattice, and the symbol acts on the values on a cell, on which the fine waves
+over `p` are mixed. -/
 def fineGaugeParameterSymbol (n : ℕ) :
     EuclideanSpace ℝ (Fin 4) → (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ) →ₗ[ℂ]
       ((Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ) :=

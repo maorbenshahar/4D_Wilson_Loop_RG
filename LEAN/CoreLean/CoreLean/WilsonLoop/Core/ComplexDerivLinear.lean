@@ -15,9 +15,11 @@ combinations of composites and inverses of which the operators of a step are bui
 ## Main statements
 
 * `complexDerivMap_add`, `complexDerivMap_neg`, `complexDerivMap_sub`,
-  `complexDerivMap_const_smul`, `complexDerivMap_add_const`: the first derivatives.
+  `complexDerivMap_const_smul`, `complexDerivMap_add_const`, `complexDerivMap_const`: the first
+  derivatives.
 * `complexDeriv₂Map_add`, `complexDeriv₂Map_neg`, `complexDeriv₂Map_sub`,
-  `complexDeriv₂Map_const_smul`, `complexDeriv₂Map_add_const`: the second derivatives.
+  `complexDeriv₂Map_const_smul`, `complexDeriv₂Map_add_const`, `complexDeriv₂Map_const`: the second
+  derivatives.
 
 ## References
 
@@ -77,6 +79,12 @@ theorem complexDerivMap_add_const (C : V →L[ℝ] W) :
     complexDerivMap ez e e' (fun z ↦ F z + C) = complexDerivMap ez e e' F := by
   simp only [complexDerivMap, fderiv_add_const]
 
+/-- **A family constant in the field has no vertices.** -/
+@[simp]
+theorem complexDerivMap_const (C : V →L[ℝ] W) :
+    complexDerivMap ez e e' (fun _ : Z ↦ C) = 0 :=
+  ez.ext_incl fun z ↦ by simp
+
 /-- **The second derivative of a sum at the complex fields** is the sum of the second
 derivatives (`fderiv_fderiv_add`). -/
 theorem complexDeriv₂Map_add (hF : ContDiffAt ℝ 2 F 0) (hG : ContDiffAt ℝ 2 G 0) :
@@ -123,6 +131,12 @@ theorem complexDeriv₂Map_add_const (C : V →L[ℝ] W) :
     complexDeriv₂Map ez e e' (fun z ↦ F z + C) = complexDeriv₂Map ez e e' F := by
   have h : fderiv ℝ (fun z ↦ F z + C) = fderiv ℝ F := funext fun _ ↦ fderiv_add_const C
   simp only [complexDeriv₂Map, h]
+
+/-- **A family constant in the field has no vertices of second order.** -/
+@[simp]
+theorem complexDeriv₂Map_const (C : V →L[ℝ] W) :
+    complexDeriv₂Map ez e e' (fun _ : Z ↦ C) = 0 :=
+  ez.ext_incl fun z ↦ ez.ext_incl fun z' ↦ by simp
 
 end Deriv
 

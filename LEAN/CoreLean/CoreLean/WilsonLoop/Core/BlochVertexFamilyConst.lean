@@ -6,12 +6,12 @@ import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
 Supplement `S-sec:symbols` ("Symbols"): the operators of the levels are composites of families in
 the fields with fixed operators, such as the gauge parameter `φ` and the lift `H` at `U = 1`.  A
 family constant in the fields `z`, commuting with the translations and with the fibre symbol `c₀`,
-is a Bloch vertex family with the symbols `BlochVertexSymbols.const c₀`: its vertices vanish.  The
+is a Bloch vertex family with the symbols `BlochVertexSymbols.const c₀`: its vertices vanish
+(`complexDerivMap_const`, `complexDeriv₂Map_const` in `Core/ComplexDerivLinear.lean`).  The
 rules on the one-point cell are in `Core/VertexFamilyConst.lean`.
 
 ## Main statements
 
-* `complexDerivMap_const`, `complexDeriv₂Map_const`: a constant family has no vertices.
 * `IsBlochVertexFamilyAlong.zero`, `IsBlochVertexFamilyAlong.const`.
 
 ## References
@@ -26,27 +26,6 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 attribute [local instance] AddAction.prodSnd
-
-section Deriv
-
-variable {V W Z V₁ W₁ Vz : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedAddCommGroup W]
-  [NormedSpace ℝ W] [NormedAddCommGroup Z] [NormedSpace ℝ Z] [AddCommGroup V₁] [Module ℂ V₁]
-  [AddCommGroup W₁] [Module ℂ W₁] [AddCommGroup Vz] [Module ℂ Vz]
-  (ez : RealForm Z Vz) (e : RealForm V V₁) (e' : RealForm W W₁)
-
-/-- **A family constant in the field has no vertices.** -/
-@[simp]
-theorem complexDerivMap_const (C : V →L[ℝ] W) :
-    complexDerivMap ez e e' (fun _ : Z ↦ C) = 0 :=
-  ez.ext_incl fun z ↦ by simp
-
-/-- **A family constant in the field has no vertices of second order.** -/
-@[simp]
-theorem complexDeriv₂Map_const (C : V →L[ℝ] W) :
-    complexDeriv₂Map ez e e' (fun _ : Z ↦ C) = 0 :=
-  ez.ext_incl fun z ↦ ez.ext_incl fun z' ↦ by simp
-
-end Deriv
 
 variable {D D' Dz V' W' Z' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W']
   [Module ℂ W'] [AddCommGroup Z'] [Module ℂ Z'] [TopologicalSpace ((D → V') →ₗ[ℂ] (D' → W'))]
