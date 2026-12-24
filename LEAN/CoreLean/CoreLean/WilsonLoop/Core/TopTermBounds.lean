@@ -3,10 +3,10 @@ module
 public import CoreLean.WilsonLoop.Core.BlochHessianDifference
 public import CoreLean.WilsonLoop.Core.ConstrainedInverseVertices
 public import CoreLean.WilsonLoop.Core.GaugeParameterMultiplier
-public import CoreLean.WilsonLoop.Core.LandauGaugeCorrection
 public import CoreLean.WilsonLoop.Core.LandauLineOperators
 public import CoreLean.WilsonLoop.Core.LandauOperatorBlocks
 public import CoreLean.WilsonLoop.Core.LevelFormLandauOperator
+public import CoreLean.WilsonLoop.Core.LevelLandauExpansion
 public import CoreLean.WilsonLoop.Core.TopFormAssembly
 public import CoreLean.WilsonLoop.Core.VertexCosetFields
 
@@ -74,7 +74,11 @@ the vertices of the difference with the constant `0`.
 It contains three steps of the source: the representation of the form as a constrained minimum of
 `G⁻¹ - K'`, `K' = K - Δ'_π` (`S-lem:top-representation`); the expansion of the minimum to the second
 order in `K'`, with `Hᵀ Δ'_π H = 0`; and the change from the units of the top lattice to those of
-the chain. -/
+the chain.  The second step is proved on the whole torus, for the operator
+`cosetLevelLandauOperator` of the minimum (`fderiv_blockFormInverse_cosetLevelLandauOperator`,
+`fderiv_fderiv_blockFormInverse_cosetLevelLandauOperator`).  What is left is that on the cosets
+`𝒪 ≠ ℤp` this operator is that of the level, to which the first step applies
+(`IsLinearGaugeSetting.levelForm_eq_blockFormInverse_sub`), and the units. -/
 theorem eventually_hasTopFibreVertexBoundsAlong_levelSplitFormFamily_sub_terms
     [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in ZeroCouplingSetting.regime G L, ∀ n : ℕ,
@@ -85,13 +89,10 @@ theorem eventually_hasTopFibreVertexBoundsAlong_levelSplitFormFamily_sub_terms
   -- Apply S-eq:top-expansion on the coset with precision G⁻¹ and perturbation K - Δ'π.
   have _ := @complexVertex_blockFormInverse_sub.{0, 0, 0, 0, 0, 0}
   have _ := @complexVertex₂_blockFormInverse_sub.{0, 0, 0, 0, 0, 0}
-  -- The same for the sum of the four terms as one family, with K - Δ'π at U = 1 in the last.
-  have _ := @LinearMap.fderiv_blockFormInverse_sub.{0, 0, 0}
-  have _ := @LinearMap.fderiv_fderiv_blockFormInverse_sub.{0, 0, 0}
-  -- Hᵀ Δ'π H = 0, as the form of G⁻¹ vanishes on the residual gauge directions and λ_H = 0.
-  have _ := @sub_hessianDifferenceOperator_landauGaugeParameter_apply.{0, 0, 0}
-  have _ := @landauGaugeParameter_comp_constrainedMinimiser.{0, 0, 0, 0}
-  have _ := @adjoint_comp_hessianDifferenceOperator_comp_eq_zero.{0, 0, 0}
+  -- The same for the sum of the four terms, on the whole torus and in the units of a level.
+  have _ := @fderiv_blockFormInverse_cosetLevelLandauOperator.{0, 0}
+  have _ := @fderiv_fderiv_blockFormInverse_cosetLevelLandauOperator.{0, 0}
+  have _ := @eventually_isRegularStep_Mpow_chainLandauConfig
   -- The form of the coset is a constrained minimum (S-lem:top-representation).
   have _ := @IsLinearGaugeSetting.levelForm_eq_blockFormInverse_sub.{0, 0, 0, 0}
   have _ := @IsLinearGaugeSetting.schurComplement_ringInverse_feynmanAverageCovariance.{0, 0, 0, 0}
