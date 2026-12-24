@@ -13,6 +13,8 @@ fixed real vector, as in `LinearMap.extendSingle`.
 
 * `LinearMap.norm_extendSingle_le` bounds a linear extension by two real tests.
 * `LinearMap.norm_extendSingle₂_le` uses four real tests for a bilinear extension.
+* `LinearMap.norm_extendSingle_le_mul`, `LinearMap.norm_extendSingle₂_le_mul`: a bound of the real
+  map bounds its extension at the complex fields `w ⊗ X`, `‖w‖_∞ ≤ 1`.
 
 ## References
 
@@ -61,5 +63,37 @@ theorem norm_extendSingle₂_le {L : (β → E) →ₗ[ℝ] (β → E) →ₗ[�
   intro r hr
   rw [e]
   exact norm_extendSingle_le (h r hr)
+
+section Bound
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+omit [DecidableEq β] in
+private theorem norm_apply_smul_le {r : ℂ → ℝ} (hr : r ∈ ({Complex.re, Complex.im} : Set (ℂ → ℝ)))
+    {w : β → ℂ} (hw : ∀ b, ‖w b‖ ≤ 1) (X : E) : ‖fun b ↦ r (w b) • X‖ ≤ ‖X‖ := by
+  refine (pi_norm_le_iff_of_nonneg (norm_nonneg X)).2 fun b ↦ ?_
+  rw [norm_smul, Real.norm_eq_abs]
+  refine mul_le_of_le_one_left (norm_nonneg X) (le_trans ?_ (hw b))
+  rcases hr with rfl | rfl
+  exacts [Complex.abs_re_le_norm _, Complex.abs_im_le_norm _]
+
+/-- **The extension of a bounded real linear map** at the complex field `w ⊗ X`, `‖w‖_∞ ≤ 1`. -/
+theorem norm_extendSingle_le_mul {L : (β → E) →ₗ[ℝ] M} (hC : 0 ≤ C) (hL : ∀ B, ‖L B‖ ≤ C * ‖B‖)
+    (X : E) (hw : ∀ b, ‖w b‖ ≤ 1) : ‖L.extendSingle X w‖ ≤ 2 * C * ‖X‖ := by
+  rw [mul_assoc]
+  exact norm_extendSingle_le fun r hr ↦
+    (hL _).trans (mul_le_mul_of_nonneg_left (norm_apply_smul_le hr hw X) hC)
+
+/-- **The extension of a bounded real bilinear map** at the complex fields `w ⊗ X`, `u ⊗ X`,
+`‖w‖_∞, ‖u‖_∞ ≤ 1`. -/
+theorem norm_extendSingle₂_le_mul {L : (β → E) →ₗ[ℝ] (β → E) →ₗ[ℝ] M} (hC : 0 ≤ C)
+    (hL : ∀ B B', ‖L B B'‖ ≤ C * ‖B‖ * ‖B'‖) (X : E) (hw : ∀ b, ‖w b‖ ≤ 1)
+    (hu : ∀ b, ‖u b‖ ≤ 1) : ‖L.extendSingle₂ X w u‖ ≤ 4 * C * ‖X‖ ^ 2 := by
+  rw [show 4 * C * ‖X‖ ^ 2 = 4 * (C * ‖X‖ * ‖X‖) by ring]
+  exact norm_extendSingle₂_le fun r hr s hs ↦ (hL _ _).trans
+    (mul_le_mul (mul_le_mul_of_nonneg_left (norm_apply_smul_le hr hw X) hC)
+      (norm_apply_smul_le hs hu X) (norm_nonneg _) (by positivity))
+
+end Bound
 
 end LinearMap
