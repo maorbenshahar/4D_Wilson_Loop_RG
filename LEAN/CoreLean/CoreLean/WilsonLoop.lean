@@ -2,6 +2,7 @@
 -- `lake build CoreLean.WilsonLoop` builds every module of the tree.
 import CoreLean.WilsonLoop.Axioms
 import CoreLean.WilsonLoop.Cluster.ClusterGas
+import CoreLean.WilsonLoop.Cluster.EdgeTreeCount
 import CoreLean.WilsonLoop.Cluster.Expansion
 import CoreLean.WilsonLoop.Cluster.HardCoreGas
 import CoreLean.WilsonLoop.Cluster.LimitGas
