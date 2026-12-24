@@ -103,7 +103,8 @@ rates and a threshold `c(K, eMc) > 0` for `HistoryTests.BoundaryChangeStep.IsLoc
 `LocalisationNumbers.Holds` asserts that the field exists for these numbers. -/
 structure LocalisationNumbers (G : GaugeGroup N) [CompactSpace G.carrier] [NeZero N] (r : ℝ)
     (L : ℕ) where
-  /-- Rates for the localisation field in Core `def:block-size`. -/
+  /-- Rates for the localisation field in Core `def:block-size`, as in
+  `LocalisationWalkConstants.rates`. -/
   rates : RetainedSmallField.BlockSizeRates
   /-- The radius coefficient of Core `prop:parameter-field`, divided by `√N` in
   `forMatrices` for the projection onto `𝔤^c`. -/

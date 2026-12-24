@@ -22,10 +22,6 @@ it is enough to keep the fluctuation, which is holomorphic in `B`.
 
 * `CoreLean.RetainedVariational.RetainedSupportMovedMinimiserAt.isSupportedMinimiserFamily`: the
   chart of `lem:support-moved-minimiser` is such a family.
-* `CoreLean.RetainedVariational.RetainedSupportCoreTheoremAt.minimalOrbitAt_reblock`: the minimal
-  orbit of `thm:support`, on the sequence with the blocks of this theorem.
-* `CoreLean.RetainedVariational.RetainedSupportedMinimalOrbitAt.regular_of_minimal`: the minimal
-  configurations of such an orbit satisfy its bound.
 * `CoreLean.RetainedVariational.RetainedVariationalProblemOnSupportAt.exists_cutoff_radius`: for
   data regular with a small radius, a smaller cutoff has the same minimal configurations and the
   same families of minimisers.
@@ -33,14 +29,12 @@ it is enough to keep the fluctuation, which is holomorphic in `B`.
   the chart of `lem:data-action` at a minimal configuration for any smaller cutoff `a`, with its
   minimisers for `a`.
 
-Changes of the parameters of a family and of the estimates of `lem:data-action`:
+Changes of the parameters of a family:
 
 * `CoreLean.RetainedVariational.IsSupportedMinimiserFamily.of_regular`: a smaller cutoff.
-* `CoreLean.RetainedVariational.IsSupportedMinimiserFamily.mono`,
-  `CoreLean.RetainedVariational.IsDataAction.mono`: a smaller polydisc.
-* `CoreLean.RetainedVariational.IsSupportedMinimiserFamily.of_retainedBaseReblock`,
-  `CoreLean.RetainedVariational.IsDataAction.of_retainedBaseReblock`: from a reblocked sequence to
-  the sequence.
+* `CoreLean.RetainedVariational.IsSupportedMinimiserFamily.mono`: a smaller polydisc.
+* `CoreLean.RetainedVariational.IsSupportedMinimiserFamily.of_retainedBaseReblock`: from a reblocked
+  sequence to the sequence.
 
 ## Implementation notes
 
@@ -75,15 +69,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Fine[" S "]" => Site (SequenceAverages.N0 S)
 local notation "Cfg[" S "]" => Config N (SequenceAverages.N0 S)
 local notation "Forms[" S "]" => Form1 N (SequenceAverages.N0 S)
-
-/-- The restriction of `lem:data-action`(i)–(ii) to a smaller polydisc. -/
-theorem IsDataAction.mono {W : Set Fine[S]} {U : Cfg[S]} {V : LBond S → Matˣ} {a α r r' C : ℝ}
-    {φ : (LBond S → Mat) → Forms[S]} (h : IsDataAction hG W U V a α r C φ) (hr : r' ≤ r) :
-    IsDataAction hG W U V a α r' C φ where
-  zero := h.zero
-  analytic := h.analytic.mono (rowPolydiscC_mono hr)
-  real B hB := h.real B (rowPolydisc_mono hr hB)
-  gradient B hB := h.gradient B (rowPolydiscC_mono hr hB)
 
 variable (S hG) in
 /-- **A holomorphic family of the minimisers on a support** (Core `lem:support-moved-minimiser`,
@@ -200,47 +185,7 @@ theorem IsSupportedMinimiserFamily.of_retainedBaseReblock {m : ℕ} {hm : m ≤ 
   derivative := h.derivative
   minimal := h.minimal
 
-omit [NeZero N] in
-/-- The chart of `lem:data-action` on a reblocked sequence is one on the sequence. -/
-theorem IsDataAction.of_retainedBaseReblock {m : ℕ} {hm : m ≤ S.mM} {hc : RetainedBaseCells S m}
-    {W : Set Fine[S]} {U : Cfg[S]} {V : LBond S → Matˣ} {a α r C : ℝ}
-    {φ : (LBond S → Mat) → Forms[S]}
-    (h : IsDataAction (S := retainedBaseReblock S m hm hc) hG W U V a α r C φ) :
-    IsDataAction hG W U V a α r C φ where
-  zero := h.zero
-  analytic := h.analytic
-  real := h.real
-  gradient := h.gradient
-
 variable [CompactSpace G.carrier] [ConnectedSpace G.carrier]
-
-/-- The minimal configurations of a supported orbit satisfy its bound (Core `thm:minimiser`(ii)). -/
-theorem RetainedSupportedMinimalOrbitAt.regular_of_minimal {W : Set Fine[S]} {V : LBond S → Matˣ}
-    {a α : ℝ} (h : RetainedSupportedMinimalOrbitAt hG S W V a α) {X : SupportedConfig S W N}
-    (hX : SupportedMinimalField S hG W a V X) : SupportedRegularField S hG W X α := by
-  have hc : SupportedCriticalField S hG W X := by
-    obtain ⟨_, _, _, _, hc⟩ := h
-    exact hc X hX
-  exact h.regular_of_critical G.carrier_le_complexified X hX.1 hX.2.1 hc
-
-omit [CompactSpace G.carrier] [ConnectedSpace G.carrier] in
-/-- **The minimal orbit on a support** (Core `thm:support`, `thm:minimiser`(i)–(ii)), on the
-sequence with the blocks of the support theorem. -/
-theorem RetainedSupportCoreTheoremAt.minimalOrbitAt_reblock
-    {m₁ R₁ R₂ : ℕ} {ρ cBox BBox aV0 aV1 B₃ : ℝ}
-    (h : RetainedSupportCoreTheoremAt hG L m₁ R₁ R₂ ρ cBox BBox aV0 aV1 B₃)
-    (hSL : S.L = L) (hm : m₁ ≤ S.mM) (hM : S.L * R₂ * S.L ^ m₁ ≤ S.L ^ S.mM)
-    (hw : 10 * S.L ^ S.mM < S.L ^ S.mT) {W : Set (Tor (ellT S.L S.mT))}
-    (hW : RetainedSupportWideCollar S m₁ R₂ W) :
-    let T := retainedBaseReblock S m₁ hm (retained_base_cells hm)
-    ∀ {V : LBond T → Matˣ} {ε : ℝ}, (∀ c, V c ∈ G.carrier) → 0 ≤ ε → ε ≤ aV1 →
-      SupportedRegularData T (T.ef ⁻¹' W) V ε →
-      RetainedSupportedMinimalOrbitAt hG T (T.ef ⁻¹' W) V aV0 (B₃ * ε) := by
-  intro T V ε hV hε hε' hreg
-  have hwalk : 10 * T.L ^ T.mM < T.L ^ T.mT :=
-    (Nat.mul_le_mul_left 10 (Nat.pow_le_pow_right S.Lpos hm)).trans_lt hw
-  exact (h.minimalOrbit T hSL rfl (retained_background_reblocked_separation S hm hM) hwalk W hW V hV
-    ε hε hε' hreg).orbit hG T W
 
 /-- **The minimisers for a smaller cutoff** (Core `thm:minimiser`(i)–(ii), `thm:support`).  For
 `0 < a ≤ a^v_0` there is a radius, chosen before the sequence, such that for data regular with this

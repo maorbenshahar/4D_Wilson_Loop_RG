@@ -596,21 +596,17 @@ theorem eventually_le_pow_e (Mc : ℕ) : ∀ᶠ P in regime G L, Mc ≤ L ^ P.e 
 
 variable (G) in
 /-- **There are settings beyond given thresholds**, for a compact connected group and an odd
-`L ≥ 49`: with `eM₁ ≥ e₀`, `R₂ ≥ R₀` and `a^v_0 ≤ ā₀(eM₁, R₂)`, for floors `e₀`, `R₀` and a
-positive ceiling `ā₀` which may depend on the log radius, and then with `2 B₃ a^v_1 ≤ α` and
-`M_c ≤ L^e`.  The numbers of `thm:minimiser` are those of `exists_isMinimalOrbit` for these
-thresholds, with `a^v_1` made small (`IsMinimalOrbit.mono`), a large block size and a large
-separation. -/
+`L ≥ 49`: with `eM₁`, `R₂`, `a^v_0` beyond thresholds which may depend on the log radius
+(`MinimiserThresholds`), and then with `2 B₃ a^v_1 ≤ α` and `M_c ≤ L^e`.  The numbers of
+`thm:minimiser` are those of `exists_isMinimalOrbit` for these thresholds, with `a^v_1` made small
+(`IsMinimalOrbit.mono`), a large block size and a large separation. -/
 theorem exists_minimiserThresholds_regime [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L)
-    (e₀ R₀ : ℝ → ℕ) {ā₀ : ℝ → ℕ → ℕ → ℝ} (hā₀ : ∀ r e R, 0 < ā₀ r e R) {α : ℝ} (hα : 0 < α)
-    (Mc : ℕ) :
+    (T : ℝ → MinimiserThresholds) {α : ℝ} (hα : 0 < α) (Mc : ℕ) :
     ∃ P : ZeroCouplingSetting G L,
-      (e₀ P.r ≤ P.K.eM₁ ∧ R₀ P.r ≤ P.K.R₂ ∧ P.K.a₀v ≤ ā₀ P.r P.K.eM₁ P.K.R₂) ∧
-        2 * P.K.B₃ * P.K.a₁v ≤ α ∧ Mc ≤ L ^ P.e := by
+      (T P.r).Holds P.K ∧ 2 * P.K.B₃ * P.K.a₁v ≤ α ∧ Mc ≤ L ^ P.e := by
   have h3 : 3 ≤ L := by omega
   obtain ⟨r, hr⟩ := G.exists_isLogRadius
-  obtain ⟨K, he, hR, ha₀, hK⟩ := exists_isMinimalOrbit hr G.lieInput_of_compactSpace h3 (e₀ r)
-    (R₀ r) (ā₀ r) (hā₀ r)
+  obtain ⟨K, hT, hK⟩ := exists_isMinimalOrbit hr G.lieInput_of_compactSpace h3 (T r)
   have hB : 0 < K.B₃ := K.B₃_pos
   set a := min K.a₁v (α / (2 * K.B₃))
   have ha : a ≤ K.a₁v := min_le_left _ _
@@ -624,7 +620,7 @@ theorem exists_minimiserThresholds_regime [ConnectedSpace G.carrier] (hL : Odd L
   have hpow : Mc ≤ L ^ (K.eM₁ + Mc) :=
     (Nat.lt_pow_self (by omega)).le.trans (Nat.pow_le_pow_right (by omega) (by omega))
   refine ⟨⟨hL, h49, r, hr, K', hK.mono le_rfl le_rfl rfl ha le_rfl, K.eM₁ + Mc, 27 + K.R₂,
-    by omega, Nat.le_add_right _ _, ?_⟩, ⟨he, hR, ha₀⟩, ?_, hpow⟩
+    by omega, Nat.le_add_right _ _, ?_⟩, ⟨hT.e₀_le, hT.R₀_le, hT.a₀v_le⟩, ?_, hpow⟩
   · exact Nat.mul_le_mul (Nat.le_add_left _ _) (Nat.pow_le_pow_right (by omega)
       (Nat.le_add_right _ _))
   · calc 2 * K.B₃ * a ≤ 2 * K.B₃ * (α / (2 * K.B₃)) :=
@@ -637,7 +633,7 @@ variable (G) in
 theorem regime_neBot [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L) :
     (regime G L).NeBot :=
   (hasBasis_regime G L).neBot_iff.2 fun {i} hi ↦
-    let ⟨P, _, hP⟩ := exists_minimiserThresholds_regime G hL h49 0 0 (fun _ _ _ ↦ one_pos) hi i.2
+    let ⟨P, _, hP⟩ := exists_minimiserThresholds_regime G hL h49 default hi i.2
     ⟨P, hP⟩
 
 /-- **`U_{j+1}(e^{i0}) = 1` at every level of the tori of the chain**

@@ -6,6 +6,7 @@ public import CoreLean.RetainedSupportComplete
 public import CoreLean.RetainedUnitCurrent
 public import CoreLean.WilsonLoop.Core.DataAction
 public import CoreLean.WilsonLoop.Core.SummationNumbers
+public import CoreLean.WilsonLoop.Core.SupportedMinimalOrbit
 public import CoreLean.WilsonLoop.GaugeGroup.Connected
 
 /-!
@@ -19,6 +20,8 @@ public import CoreLean.WilsonLoop.GaugeGroup.Connected
   `RetainedBackgroundDerivativeBounds.norm_pair1_le_sum_cells` give the current and
   pairing estimates with the full decay rate of `eq:background-derivative`.
 * `RetainedSupportMovedMinimiserAt.norm_fderiv_dataAction_le` is `lem:data-action`(ii).
+* `IsDataAction.mono` and `IsDataAction.of_retainedBaseReblock` are the changes of the parameters: a
+  smaller polydisc, and from a reblocked sequence to the sequence.
 * `RetainedVariationalProblemOnSupportAt.exists_dataAction` gives (i) and (ii) together
   with the numbers fixed before the sequence.
 
@@ -409,6 +412,28 @@ structure IsDataAction (hG : G.LieInput) (W : Set Fine) (U : Cfg) (V : LBond S �
     ∀ δ : Rows, (∀ d, δ d ∈ G.lieC) → (∀ d ≠ c, δ d = 0) →
       ‖fderiv ℂ (dataAction W U φ) B δ‖ ≤ C * (α + ‖B‖) * ‖δ c‖
 
+omit [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier] in
+/-- The restriction of `lem:data-action`(i)–(ii) to a smaller polydisc. -/
+theorem IsDataAction.mono {W : Set Fine} {U : Cfg} {V : LBond S → Matˣ} {a α r r' C : ℝ}
+    {φ : Rows → Forms} (h : IsDataAction hG W U V a α r C φ) (hr : r' ≤ r) :
+    IsDataAction hG W U V a α r' C φ where
+  zero := h.zero
+  analytic := h.analytic.mono (rowPolydiscC_mono hr)
+  real B hB := h.real B (rowPolydisc_mono hr hB)
+  gradient B hB := h.gradient B (rowPolydiscC_mono hr hB)
+
+omit [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier] in
+/-- The chart of `lem:data-action` on a reblocked sequence is one on the sequence. -/
+theorem IsDataAction.of_retainedBaseReblock {m : ℕ} {hm : m ≤ S.mM} {hc : RetainedBaseCells S m}
+    {W : Set Fine} {U : Cfg} {V : LBond S → Matˣ} {a α r C : ℝ}
+    {φ : (LBond S → Mat) → Forms}
+    (h : IsDataAction (S := retainedBaseReblock S m hm hc) hG W U V a α r C φ) :
+    IsDataAction hG W U V a α r C φ where
+  zero := h.zero
+  analytic := h.analytic
+  real := h.real
+  gradient := h.gradient
+
 /-- Core `lem:data-action`(i)–(ii) from the supported chart on a single sequence. -/
 theorem RetainedSupportMovedMinimiserAt.isDataAction
     {r a C δ₂ β b b' Cd ε B₆ : ℝ}
@@ -519,15 +544,10 @@ theorem RetainedVariationalProblemOnSupportAt.exists_dataAction_of_closedChart
   have hRM : 4 * T.L ≤ T.R * T.L ^ T.mM :=
     ((show 4 * S.L ≤ R₂ by rwa [hSL]).trans hTR).trans
       (Nat.le_mul_of_pos_right _ (pow_pos T.Lpos _))
-  have hwalk : 10 * T.L ^ T.mM < T.L ^ T.mT :=
-    (Nat.mul_le_mul_left 10 (Nat.pow_le_pow_right S.Lpos hm)).trans_lt hw
   have hev : ε ≤ aV1 :=
     (le_mul_of_one_le_left hε (by linarith : 1 ≤ Cd')).trans (hec.trans hac')
-  have ho := (h.core.minimalOrbit T hSL rfl hTR hwalk W hW V₀ hV ε hε hev hReg).orbit hG T W
-  have hcrit : SupportedCriticalField T hG Wf U₀ := by
-    obtain ⟨_, _, _, _, hc⟩ := ho
-    exact hc U₀ hMin
-  have hbase := ho.regular_of_critical G.carrier_le_complexified U₀ hMin.1 hMin.2.1 hcrit
+  have hbase :=
+    (h.core.minimalOrbitAt_reblock hSL hm hM hw hW hV hε hev hReg).regular_of_minimal hMin
   have hsum : summationR1 T.L (1 / 2) δ₂ ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ) := by
     unfold T
     rw [retainedBaseReblock_R_mul_pow_mM, retainedBaseReblock_L]
