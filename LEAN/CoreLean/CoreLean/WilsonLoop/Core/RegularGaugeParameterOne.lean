@@ -53,7 +53,7 @@ variable [NeZero N] {S : Lattices.SeqDom} {G : GaugeGroup N} (hG : G.LieInput) {
 /-- **The regular gauge parameter is the gauge parameter at `U = 1`** (Supplement
 `S-prop:current-terms`(d)), on the torus: that `D^* A` has sum `0` over all the sites
 (`sumConst_Ds1L_one`), where `Σ` vanishes, needs the operators on the whole torus,
-`d.ΩD = Set.univ`. -/
+`d.ΩD = Set.univ`.  On the `𝔤`-valued forms this is `WilsonLoop.regularGaugeParameter_one`. -/
 theorem gaugeParameterReg_eq_gaugeParameter_of_U_eq_one (hU : d.U = 1) (hΩ : d.ΩD = Set.univ) :
     d.gaugeParameterReg hG = d.gaugeParameter hG := by
   refine LinearMap.ext fun A ↦ gaugeParameterReg_apply_eq_gaugeParameter_apply
