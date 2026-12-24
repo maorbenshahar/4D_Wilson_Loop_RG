@@ -167,7 +167,8 @@ theorem isUnit_regularLaplacian_one {a : ℝ} (ha : a ≠ 0) :
   rw [(smul_eq_zero.1 h₃).resolve_left (Nat.cast_ne_zero.2 Fintype.card_ne_zero), map_zero]
 
 /-- **At `U = 1` the regular gauge parameter is the gauge parameter** `D(1)⁺` (Supplement
-`S-sec:symbols`, "Cosets"): the regulariser vanishes on the range of `D(1)⁺`. -/
+`S-sec:symbols`, "Cosets"): the regulariser vanishes on the range of `D(1)⁺`.  On the complex forms
+this is `PairConcrete.Data.gaugeParameterReg_eq_gaugeParameter_of_U_eq_one`. -/
 theorem regularGaugeParameter_one {a : ℝ} (ha : a ≠ 0) :
     regularGaugeParameter hG a (1 : Config N n) = gaugeParameter hG 1 := by
   refine LinearMap.toContinuousLinearMap.injective ?_
