@@ -13,6 +13,8 @@ public import Mathlib.Analysis.Complex.Liouville
 
 * `IsFreeHessianDisc.sub_le` compares the ends of the line, including the
   case in which the sum of the regularity constants vanishes.
+* `norm_dataActionForm_le`: the bracket is at most its inverse pairing and `∑ |b(c)|²`, also for
+  complex rows `b`.
 * `exists_freeHessianComparison` gives the comparison on the layer of the
   variation with the constant `8 √N B₁ c₁(1/2, δ₁)`.
 
@@ -102,6 +104,22 @@ theorem DomainSeq.sum_sq_hs_layerRows_le {j : ℕ} (hj : j ≤ S.k)
     norm_num
   · simp
 
+/-- The rows of a variation of the layer `j` have the spacing `a_j` (Core `lem:data-action`(iii),
+`𝔟 = a_j⁻¹ δ`). -/
+theorem DomainSeq.ac_eq_spacing_of_layerRows_ne_zero {j : ℕ}
+    {δ : Fin 4 × Site (S.cellNum j) → LieSpace hG} {c : LBond D.toSeqDom}
+    (hc : D.layerRows hG j δ c ≠ 0) : c.ac = S.spacing j := by
+  have hsj : c.scale = j := by
+    by_contra hne
+    exact hc (DomainSeq.layerRows_apply_of_scale_ne δ hne)
+  exact (congrArg (sp S.L S.k) hsj).trans (S.sp_eq_spacing j)
+
+/-- The rows of a real variation have values in `𝔤ᶜ` (Core `lem:data-action`(iii)). -/
+theorem DomainSeq.layerRows_mem_lieC {j : ℕ} (δ : Fin 4 × Site (S.cellNum j) → LieSpace hG)
+    (c : LBond D.toSeqDom) : D.layerRows hG j δ c ∈ G.lieC := by
+  rw [DomainSeq.layerRows_apply]
+  exact G.lie_subset_lieC (D.lieRows_mem_lie _ c)
+
 /-- A union of cells of side `L^m a₀` is a Dirichlet grid domain for
 the smaller block size (Core `def:support`, `thm:landau-operators`). -/
 private theorem gridDirichlet_of_cells {m : ℕ} (hm : m ≤ e)
@@ -123,6 +141,28 @@ private theorem gridDirichlet_of_cells {m : ℕ} (hm : m ≤ e)
 variable [NeZero N]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+
+/-- **The bracket is at most its inverse pairing and `∑ |b(c)|²`** (Core `eq:data-expansion`,
+`𝖺 = 1`; `prop:box-denominator`, the bound `C_H`), for the constraint `a⁻¹ b` with rows of one
+spacing `a`. The rows may be complex. -/
+theorem norm_dataActionForm_le {T : SeqDom} (hG : G.LieInput) (ΩD : Set (Tor (ellT T.L T.mT)))
+    (U : Config N (SequenceAverages.N0 T)) (J : Form1 N (SequenceAverages.N0 T)) {a : ℝ}
+    (ha : 0 < a) {b : LBond T → Mat} (hscale : ∀ c, b c ≠ 0 → c.ac = a) :
+    ‖dataActionForm hG ΩD U J (a⁻¹ • b)‖ ≤
+      ‖pairLB T N (a⁻¹ • b) (retainedLayerInverseL hG ΩD U (dirichletG1 hG ΩD U J) (a⁻¹ • b))‖ +
+        ∑ c, hs (b c) ^ 2 := by
+  rw [dataActionForm_eq_sub_sum]
+  refine (norm_sub_le _ _).trans (add_le_add le_rfl ((norm_sum_le _ _).trans ?_))
+  refine Finset.sum_le_sum fun c _ ↦ ?_
+  by_cases hc : b c = 0
+  · simp [hc, ntr, CoreLean.SupportCont.hs_zero]
+  have he : hs ((a⁻¹ • b) c) = a⁻¹ * hs (b c) := by
+    rw [Pi.smul_apply, ← Complex.coe_smul, RegularAverages.hs_smul, Complex.norm_real,
+      Real.norm_of_nonneg (by positivity)]
+  rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg c.ac_pos.le, hscale c hc]
+  refine (mul_le_mul_of_nonneg_left (norm_ntr_mul_le _ _) (by positivity)).trans_eq ?_
+  rw [he]
+  field_simp
 
 /-- Reblocking leaves the whole line of inverse pairings unchanged
 (Core `thm:landau-operators`, `lem:free-hessian`). -/
@@ -181,18 +221,10 @@ theorem exists_freeHessianComparison [CompactSpace G.carrier]
   have hRM : T.R * T.L ^ T.mM = R * S.L ^ e := by
     change R * S.L ^ (e - m) * S.L ^ m = _
     rw [mul_assoc, ← pow_add, Nat.sub_add_cancel hme]
-  have hb (c) : D.layerRows hG j δ c ∈ G.lieC := by
-    rw [DomainSeq.layerRows_apply]
-    exact G.lie_subset_lieC (D.lieRows_mem_lie _ c)
-  have hscale (c) (hc : D.layerRows hG j δ c ≠ 0) : c.ac = S.spacing j := by
-    have hsj : c.scale = j := by
-      by_contra hne
-      exact hc (DomainSeq.layerRows_apply_of_scale_ne δ hne)
-    exact (congrArg (sp S.L S.k) hsj).trans (S.sp_eq_spacing j)
   have h := H T rfl hm hM hsep (by rw [hRM]; exact hϱ) htor
     (by rw [hRM]; exact hsum) ΩD hw
     (gridDirichlet_of_cells D hme ΩD hg) _ Ue α β w A (hbase.reblock hme) hreg hβ _
-    (S.spacing_pos j) (D.layerRows hG j δ) hb hscale
+    (S.spacing_pos j) _ (D.layerRows_mem_lieC δ) fun _ ↦ D.ac_eq_spacing_of_layerRows_ne_zero
   rw [freeHessianPairing_retainedBaseReblock (T := D.toSeqDom) hme hG] at h
   refine ⟨h.analyticAt, fun z hz ↦ (h.norm_le z hz).trans ?_⟩
   have := summationC1_nonneg S.L (1 / 2) δ₁

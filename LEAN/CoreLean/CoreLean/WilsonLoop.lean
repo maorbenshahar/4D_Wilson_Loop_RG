@@ -543,6 +543,7 @@ public import CoreLean.WilsonLoop.Core.FreeHessianDisc
 public import CoreLean.WilsonLoop.Core.FreeHessianGauge
 public import CoreLean.WilsonLoop.Core.FreeHessianKernel
 public import CoreLean.WilsonLoop.Core.FreeHessianPair
+public import CoreLean.WilsonLoop.Core.FreeHessianUpper
 public import CoreLean.WilsonLoop.Core.FreeMinimiserContinuity
 public import CoreLean.WilsonLoop.Core.FreeMinimiserFamily
 public import CoreLean.WilsonLoop.Core.FreeMinimiserRegular
