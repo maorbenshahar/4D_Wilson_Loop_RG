@@ -3,7 +3,7 @@ import CoreLean.WilsonLoop.Core.DensityIntegrable
 import CoreLean.WilsonLoop.Core.FluctuationCoordinateGauge
 import CoreLean.WilsonLoop.Core.LabelGaugeGroup
 import CoreLean.WilsonLoop.Core.ROperationTestBound
-import CoreLean.WilsonLoop.Core.StepDataLocality
+import CoreLean.WilsonLoop.Core.StepGaugeAction
 import CoreLean.WilsonLoop.Core.StepTermGauge
 import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 import CoreLean.WilsonLoop.Proof.OperationData
@@ -433,9 +433,13 @@ theorem isStepGaugeInvariant_componentForm_historyDensity (hR : S.IsRunData 𝔇
   -- invariant under the transformations of `𝒢(ℓ)` which are constant on the blocks of the new
   -- layer, if the integrand of the old term is.
   have _ := @HistoryTests.StepIdentitySetting.stepTermIntegrand_gauge.{0}
-  -- The data of the old term transform on the bonds `𝖣` of its label only, where the new term
-  -- reads them.
-  have _ := @HistoryTests.StepIdentitySetting.stepTermIntegrand_withData_congr.{0}
+  -- So a step carries the action to the new term: the transformations of the new label act on the
+  -- fields of its components, its state transforms with them, and its integrand is invariant.  The
+  -- data of the old term transform on the bonds `𝖣` of its label only, where the new term reads
+  -- them (`HistoryTests.StepIdentitySetting.stepTermIntegrand_withData_congr`).
+  have _ := @CoreTerm.newStepTermGaugeAction
+  have _ := @CoreTerm.stateCovariant_newStepTermGaugeAction
+  have _ := @CoreTerm.isInvariant_integrand_newStepTerm
   have _ := @DensityTerm.ComponentForm.GaugeAction.ofOrdZero
   have _ := @Density.isInvariant_initialTerm
   have _ := @Density.stateCovariant_initialTerm

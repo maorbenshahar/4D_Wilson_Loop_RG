@@ -1013,6 +1013,7 @@ import CoreLean.WilsonLoop.Core.StepFunctionalAnalytic
 import CoreLean.WilsonLoop.Core.StepFunctionalDilation
 import CoreLean.WilsonLoop.Core.StepGammaAnalytic
 import CoreLean.WilsonLoop.Core.StepGammaCosets
+import CoreLean.WilsonLoop.Core.StepGaugeAction
 import CoreLean.WilsonLoop.Core.StepGaugeCovariance
 import CoreLean.WilsonLoop.Core.StepGaugeFixing
 import CoreLean.WilsonLoop.Core.StepGaussian
