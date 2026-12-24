@@ -286,38 +286,43 @@ theorem differentiableOn_chartIncrement_comp {F : Type*} [NormedAddCommGroup F] 
         differentiableAt_snd)).differentiableWithinAt
 
 /-- **The splitting of the exponent about a moved base point** (Core `prop:box-denominator`, "The
-exponent" and "The extension"): let `Φ` and `Ψ` be holomorphic on the polydisc of radius `r`, with
-derivatives of size `α + ‖X‖` in the direction of the fields on one bond of `s`, that of `Ψ` with
-the factor `κ`.  About an exponent `A` with `‖A‖ ≤ a` at which the derivative of the increment of
-`Φ` vanishes, the increments form an `IsExponentSplitting` on the polydisc of radius `ρ`, with the
-size `α + a`. -/
-theorem isExponentSplitting_chartIncrement [DecidableEq ι] {Ψ : (ι → Mat) → ℂ} {α C_G C₀ κ : ℝ}
-    (hΦ : AnalyticOnNhd ℂ Φ (rowPolydiscC G ι r)) (hΨ : AnalyticOnNhd ℂ Ψ (rowPolydiscC G ι r))
+exponent" and "The extension"): let `Φ` and `Ψ` be holomorphic on the polydiscs of radius `r` and
+`r'`, with derivatives of size `α + ‖X‖` and `α' + ‖X‖` in the direction of the fields on one bond
+of `s`, that of `Ψ` with the factor `κ`.  About an exponent `A` with `‖A‖ ≤ a` at which the
+derivative of the increment of `Φ` vanishes, the increments form an `IsExponentSplitting` on the
+polydisc of radius `ρ`, with the size `max α α' + a`. -/
+theorem isExponentSplitting_chartIncrement [DecidableEq ι] {Ψ : (ι → Mat) → ℂ}
+    {r' α α' C_G C₀ κ : ℝ}
+    (hΦ : AnalyticOnNhd ℂ Φ (rowPolydiscC G ι r)) (hΨ : AnalyticOnNhd ℂ Ψ (rowPolydiscC G ι r'))
     (hA : A ∈ rowPolydiscC G ι a) (ha : a ≤ 1 / 32) (hρ₀ : 0 < ρ) (hρ : ρ < 1 / 32)
-    (hr : 9 * ρ + a ≤ r) (hα : 0 ≤ α) (hC_G : 0 ≤ C_G) (hC₀ : 0 ≤ C₀) (hκ : 0 ≤ κ)
+    (hr : 9 * ρ + a ≤ r) (hr' : 9 * ρ + a ≤ r') (hα : 0 ≤ α) (hC_G : 0 ≤ C_G)
+    (hC₀ : 0 ≤ C₀) (hκ : 0 ≤ κ)
     (hdΦ : ∀ X ∈ rowPolydiscC G ι r, ∀ b ∈ s, ∀ Y : ι → Mat, (∀ b', Y b' ∈ G.lieC) →
       (∀ b' ≠ b, Y b' = 0) → ‖fderiv ℂ Φ X Y‖ ≤ C_G * (α + ‖X‖) * ‖Y b‖)
-    (hdΨ : ∀ X ∈ rowPolydiscC G ι r, ∀ b ∈ s, ∀ Y : ι → Mat, (∀ b', Y b' ∈ G.lieC) →
-      (∀ b' ≠ b, Y b' = 0) → ‖fderiv ℂ Ψ X Y‖ ≤ C₀ * (α + ‖X‖) * κ * ‖Y b‖)
+    (hdΨ : ∀ X ∈ rowPolydiscC G ι r', ∀ b ∈ s, ∀ Y : ι → Mat, (∀ b', Y b' ∈ G.lieC) →
+      (∀ b' ≠ b, Y b' = 0) → ‖fderiv ℂ Ψ X Y‖ ≤ C₀ * (α' + ‖X‖) * κ * ‖Y b‖)
     (h₀ : fderiv ℂ (chartIncrement hG s Φ A) 0 = 0) :
-    WilsonLoop.IsExponentSplitting (chartIncrement hG s Φ A) (chartIncrement hG s Ψ A) ρ (α + a)
-      (81 * C_G) (81 * C₀) κ where
+    WilsonLoop.IsExponentSplitting (chartIncrement hG s Φ A) (chartIncrement hG s Ψ A) ρ
+      (max α α' + a) (81 * C_G) (81 * C₀) κ where
   radius_pos := hρ₀
-  size_nonneg := add_nonneg hα ((norm_nonneg A).trans hA.2)
+  size_nonneg := add_nonneg (hα.trans (le_max_left _ _)) ((norm_nonneg A).trans hA.2)
   left_nonneg := by positivity
   right_nonneg := by positivity
   factor_nonneg := hκ
   analytic_left _ hB := analyticAt_chartIncrement_right hΦ hA ha hρ.le hr
     (mem_closedBall_zero_iff.1 hB)
-  analytic_right _ hB := analyticAt_chartIncrement_right hΨ hA ha hρ.le hr
+  analytic_right _ hB := analyticAt_chartIncrement_right hΨ hA ha hρ.le hr'
     (mem_closedBall_zero_iff.1 hB)
   apply_zero_left := chartIncrement_zero (hA.2.trans ha)
   apply_zero_right := chartIncrement_zero (hA.2.trans ha)
-  norm_fderiv_left_le _ hB b w := norm_fderiv_chartIncrement_single_le hΦ hA ha hρ.le hr hB hC_G hα
-    b hρ (fun X hX ↦ hdΦ X hX b b.2) w
-  norm_fderiv_right_le _ hB b w := (norm_fderiv_chartIncrement_single_le hΨ hA ha hρ.le hr hB
-    (mul_nonneg hC₀ hκ) hα b hρ (fun X hX Y hY hYb ↦ (hdΨ X hX b b.2 Y hY hYb).trans_eq (by ring))
-      w).trans_eq (by ring)
+  norm_fderiv_left_le _ hB b w := norm_fderiv_chartIncrement_single_le hΦ hA ha hρ.le hr hB hC_G
+    (hα.trans (le_max_left α α')) b hρ (fun X hX Y hY hYb ↦ (hdΦ X hX b b.2 Y hY hYb).trans
+      (by gcongr; exact le_max_left _ _)) w
+  norm_fderiv_right_le _ hB b w := (norm_fderiv_chartIncrement_single_le hΨ hA ha hρ.le hr' hB
+    (mul_nonneg hC₀ hκ) (hα.trans (le_max_left α α')) b hρ (fun X hX Y hY hYb ↦ by
+      rw [mul_right_comm C₀ κ]
+      exact (hdΨ X hX b b.2 Y hY hYb).trans (by gcongr; exact le_max_right _ _)) w).trans_eq
+        (by ring)
   fderiv_left_zero := h₀
 
 end GaugeGroup
