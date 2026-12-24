@@ -485,6 +485,7 @@ public import CoreLean.WilsonLoop.Core.FluctuationConstants
 public import CoreLean.WilsonLoop.Core.FluctuationCoordinateGauge
 public import CoreLean.WilsonLoop.Core.FluctuationCoordinates
 public import CoreLean.WilsonLoop.Core.FluctuationDomain
+public import CoreLean.WilsonLoop.Core.FluctuationFactor
 public import CoreLean.WilsonLoop.Core.FluctuationFamilyChain
 public import CoreLean.WilsonLoop.Core.FluctuationGaussian
 public import CoreLean.WilsonLoop.Core.FluctuationGeometry
@@ -2128,6 +2129,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.LieScalar
 public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 public import CoreLean.WilsonLoop.GaugeGroup.LieSpaceAnalytic
 public import CoreLean.WilsonLoop.GaugeGroup.LieSpaceGaussian
+public import CoreLean.WilsonLoop.GaugeGroup.LieSpaceOpNorm
 public import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
 public import CoreLean.WilsonLoop.GaugeGroup.LinkIntegrals
 public import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
