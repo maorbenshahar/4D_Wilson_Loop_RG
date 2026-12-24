@@ -6,8 +6,8 @@ public import CoreLean.WilsonLoop.Core.BoxChartData
 public import CoreLean.WilsonLoop.Core.BoxChartDefined
 public import CoreLean.WilsonLoop.Core.BoxFreeBonds
 public import CoreLean.WilsonLoop.Core.BoxGaussianBounds
+public import CoreLean.WilsonLoop.Core.BoxHessianBackground
 public import CoreLean.WilsonLoop.Core.BoxHessianBounds
-public import CoreLean.WilsonLoop.Core.BoxHessianPureGauge
 public import CoreLean.WilsonLoop.Core.BoxIntegralSmallness
 public import CoreLean.WilsonLoop.Core.BoxMinimiserFamily
 public import CoreLean.WilsonLoop.Core.BoxSlice
@@ -59,6 +59,11 @@ the positivity of `𝒩^r_X` and the bound of `I` (`box_denominator`, reduced to
 * `CoreLean.WilsonLoop.box_chart_integral` is the remaining integral estimate (sorried).
 * `CoreLean.WilsonLoop.box_denominator`: `prop:box-denominator`, the positivity of `𝒩^r_X` and the
   bound of `I^r_X`, by the preceding reduction.
+* `MinimiserConstants.eventually_exists_box_hessian`: the lower bound of the second derivative at
+  the background `V^r_Λ`, `Re 𝖰(δ) ≥ 3 (16 ℓ⁵)⁻¹ ‖δ‖₂²` with `ℓ = 1600 M`, in the regime of the
+  proposition.
+* `Label.DenominatorHyp.boxBackgroundProperty_of_isBoxSmall` is the conclusion of
+  `prop:box-background`(i) at the fields of the proposition.
 * `CoreLean.WilsonLoop.Label.DenominatorHyp.hasBoxBackground_of_isBoxSmall` and
   `CoreLean.WilsonLoop.Label.DenominatorHyp.boxRemainder_glue_of_isBoxSmall` give the existence
   of `V^r_Λ` and dependence of `I^r_X` on the outer field alone under the size conditions of
@@ -223,13 +228,14 @@ by Core `lem:last-tests-conditions` with the positive `c₁₀` of `prop:box-gen
 theorem isBoxSmall (hγ : γ₀ ≤ a.boxCouplingBound S.L S.M c₁₀) : S.IsBoxSmall c₁₀ n :=
   h.isAdmissible.box_smallness hb.pos (h.ref_le.trans hγ) ℓ.ord_le
 
-/-- **`V^r_Λ` exists at the fields of `prop:box-denominator`** (Core, `prop:box-background`(i)), for
-every isometry `r`, given `R_n ≥ 7` and `eq:box-smallness` at the order in question. -/
-theorem hasBoxBackground_of_isBoxSmall (hsmall : S.IsBoxSmall c₁₀ n)
-    (R : SignedPerm (Fin 4)) :
-    𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le ((S.pi n ℓ.ord_le).unionSites X)
-      (ℓ.treatedBox P.toOperationParams X) (c₉ * (S.M : ℝ)⁻¹ ^ 10) (LatticeSymm.ofSignedPerm R)
-      V := by
+/-- **The conclusion of `prop:box-background`(i) at the fields of `prop:box-denominator`** (Core),
+for the numbers `𝔫` and every isometry `r`, given `R_n ≥ 7` and `eq:box-smallness` at the order in
+question. -/
+theorem boxBackgroundProperty_of_isBoxSmall (hsmall : S.IsBoxSmall c₁₀ n) :
+    𝔫.cubeTest.BoxBackgroundProperty 𝔫.𝔱 n ℓ.ord_le ((S.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X) (c₉ * (S.M : ℝ)⁻¹ ^ 10) V
+      (5 * B₈ * (S.M : ℝ) ^ 6 * S.ε n) (C₁₄ * (S.M : ℝ) ^ 7 * S.ε n)
+      (5 * K.B₃ * B₈ * (S.M : ℝ) ^ 6 * S.ε n) := by
   have hS := h.minimiserSetting
   have hε := S.ε_pos n ℓ.ord_le
   have h1 := h.boxTestFactorAt_ne_zero
@@ -240,8 +246,17 @@ theorem hasBoxBackground_of_isBoxSmall (hsmall : S.IsBoxSmall c₁₀ n)
   exact (box_background hr hG K eMc (hS.L_eq ▸ hS.R₂_mul_M₁_le) hb
     S.toCubeSystem hS.L_eq hS.eMc_le_mT hS.eMc_le_eM₂ 𝔫.𝔱 n ℓ P.toOperationParams X h.isSmallOld
     S.κs S.κs_pos h.κs_le hsmall.seven_le_R (S.ε n) hε hsmall.pow_sixteen_mul_ε_le
-    hsmall.pow_five_mul_R_mul_ε_le V h1 h2).2.hasBoxBackground_of_isFreeDataRegion
-      h.isSmallOld.isFreeDataRegion _
+    hsmall.pow_five_mul_R_mul_ε_le V h1 h2).2
+
+/-- **`V^r_Λ` exists at the fields of `prop:box-denominator`** (Core, `prop:box-background`(i)), for
+every isometry `r`, given `R_n ≥ 7` and `eq:box-smallness` at the order in question. -/
+theorem hasBoxBackground_of_isBoxSmall (hsmall : S.IsBoxSmall c₁₀ n)
+    (R : SignedPerm (Fin 4)) :
+    𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le ((S.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X) (c₉ * (S.M : ℝ)⁻¹ ^ 10) (LatticeSymm.ofSignedPerm R)
+      V :=
+  (h.boxBackgroundProperty_of_isBoxSmall hb hsmall).hasBoxBackground_of_isFreeDataRegion
+    h.isSmallOld.isFreeDataRegion _
 
 /-- **`I^r_X` is a function of the outer field at the fields of `prop:box-denominator`** (Core),
 given the size conditions of `prop:box-background` at this order. -/
@@ -371,6 +386,48 @@ theorem isBoxDenominatorConstants_of_boxChartIntegral
   exact (h.boxDenominatorProperty_iff hbg (hcover.coversLogBall.mono hρ) _).mpr
     (hbound S ĝ 𝔫 n ℓ P X V hSM hP { h with ref_le := h.ref_le.trans (min_le_left _ _) } R)
 
+/-- **The Hessian of the box at the background `V^r_Λ`** (Core `prop:box-denominator`, the exponent:
+`𝖰(δ) ≥ 𝖰₀(δ) - (16 ℓ⁵)⁻¹ ‖δ‖₂²` and `𝖰₀(δ) ≥ (4 ℓ⁵)⁻¹ ‖δ‖₂²`, `ℓ = 1600 M`), in the regime of the
+proposition. Here `𝖰` is the bracket of `eq:data-expansion` at `U^r_0 = U_{n,X}(V^r_Λ)`
+(`CubeTestParams.freeHessian`), and `δ` a real variation on the bonds `Λ_X ∖ G_r`, extended by zero.
+The plaquettes of `V^r_Λ` in `X` are at most `5 B₈ M⁶ ε_n` (`prop:box-background`(i)), so that
+`eventually_exists_box_hessian_of_plaqSmallOn` asks for `M^{12} R_n ε_n` small, as the Core does; it
+is small for small reference couplings (`lem:last-tests-conditions`). There is no lower bound of `M`
+or of `M₀ A₀`. The inner domain is taken at the block size `L^m` and the setback `R₁` of
+`thm:support`, chosen after `K` and before `M_c`. -/
+theorem eventually_exists_box_hessian [ConnectedSpace G.carrier] (hL : 28 ≤ L) :
+    ∀ᶠ K in orbitRegime L hr hG, ∃ m R₁ : ℕ, ∀ᶠ eMc in Filter.atTop, ∀ c₉ B₈ : ℝ,
+      K.IsFreeDataConstants hr hG eMc c₉ B₈ →
+      K.HoldsInDenominatorRegime hr hG eMc 0 0 fun S 𝔫 n ℓ P X V R ↦
+        ∀ δ : Fin 4 × Site (S.cellNum n) → GaugeGroup.LieSpace hG,
+        (∀ b, δ b ≠ 0 → b ∈ ℓ.boxFreeBonds P X R) →
+        3 * (16 * (1600 * (S.M : ℝ)) ^ 5)⁻¹ * ∑ b, ‖δ b‖ ^ 2 ≤
+          (𝔫.cubeTest.freeHessian 𝔫.𝔱 n ℓ.ord_le ((S.pi n ℓ.ord_le).unionSites X) m R₁
+            (ℓ.boxBackgroundAt P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) V) δ).re := by
+  filter_upwards [eventually_isMinimalOrbit, eventually_exists_box_hessian_of_plaqSmallOn hL hr hG]
+    with K hK hH
+  obtain ⟨m, R₁, κ, hκ, hH⟩ := hH
+  refine ⟨m, R₁, ?_⟩
+  filter_upwards [hH, K.eventually_le_blockSize (K.R₂ * K.M₁)] with eMc hH hMc
+  intro c₉ B₈ hc M _ M₀ _ a _
+  obtain ⟨c₁₀, C₁₄, hb⟩ := box_general hr hG K hK eMc hMc hc
+  have hB₈ : 0 < B₈ := zero_lt_one.trans_le hc.one_le
+  refine ⟨min (a.boxCouplingBound L M c₁₀) (a.boxCouplingBound L M (κ / (5 * B₈ * (M : ℝ) ^ 7))),
+    lt_min (a.boxCouplingBound_pos L M _) (a.boxCouplingBound_pos L M _), ?_⟩
+  intro S ĝ 𝔫 n ℓ P X V hSM _ hV R δ hδ
+  have hS := hV.minimiserSetting
+  have hSL : S.L = L := hS.L_eq
+  subst hSM hSL
+  have hM : 0 < (S.M : ℝ) := by exact_mod_cast (pow_pos S.L_pos _ : 0 < S.M)
+  have hs := (hV.isAdmissible.box_smallness (div_pos hκ (by positivity))
+    (hV.ref_le.trans (min_le_right _ _)) ℓ.ord_le).pow_five_mul_R_mul_ε_le
+  rw [le_div_iff₀ (by positivity)] at hs
+  have hp := (hV.boxBackgroundProperty_of_isBoxSmall hb
+    (hV.isBoxSmall hb (min_le_left _ _))).plaqSmallOn R.perm fun μ ↦ decide (R.sign μ = 1)
+  rw [hS.cubeTest_eq]
+  exact hH S.toCubeSystem rfl hS.eMc_le_mT hS.eMc_le_eM₂ 𝔫.𝔱 n ℓ P X hV.isSmallOld _ _ hp
+    (le_trans (le_of_eq (by ring)) hs) R δ fun b hb ↦ Label.mem_boxFreeBonds.1 (hδ b hb)
+
 end MinimiserConstants
 
 /-- **The integral of Core `prop:box-denominator`**. The rescaled integral `𝒥₀`, before
@@ -436,8 +493,8 @@ theorem box_chart_integral {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRad
   have _ := @sub_le_mul_sq_of_abs_le
   -- Take M = 2 C_G D r⋆ for the cubic remainder R₃ on the half ball.
   have _ := @AnalyticOnNhd.norm_taylor_remainder_two_le_of_ball.{0, 0}
-  -- 𝖰₀(δ) ≥ (4ℓ⁵)⁻¹ ‖δ‖₂² at a pure gauge, for δ = 0 on G_r with its joining bond.
-  have _ := @MinimiserConstants.exists_eventually_box_hessian_pure_gauge
+  -- 𝖰(δ) ≥ 3 (16ℓ⁵)⁻¹ ‖δ‖₂² at the base U^r_0, for δ = 0 on G_r with its joining bond.
+  have _ := @MinimiserConstants.eventually_exists_box_hessian
   -- For the linear term of η_E, take C = 1 and δ = 3 δ₂ M to get exp(-3 δ₂ M R_n) ≤ ε_n.
   have _ := @AdmissibleConstants.exists_box_background_conditions
   -- The number of the free bonds is at most 5ℓ⁴, ℓ = 1600 M.
