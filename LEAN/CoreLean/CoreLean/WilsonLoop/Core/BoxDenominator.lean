@@ -1,15 +1,14 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
-public import CoreLean.WilsonLoop.Core.BoxBoundaryGradient
 public import CoreLean.WilsonLoop.Core.BoxChartData
 public import CoreLean.WilsonLoop.Core.BoxChartDefined
+public import CoreLean.WilsonLoop.Core.BoxExponentBounds
 public import CoreLean.WilsonLoop.Core.BoxFreeBonds
 public import CoreLean.WilsonLoop.Core.BoxGaussianBounds
 public import CoreLean.WilsonLoop.Core.BoxHessianBackground
 public import CoreLean.WilsonLoop.Core.BoxHessianBounds
 public import CoreLean.WilsonLoop.Core.BoxIntegralSmallness
-public import CoreLean.WilsonLoop.Core.BoxMinimiserFamily
 public import CoreLean.WilsonLoop.Core.BoxSlice
 public import CoreLean.WilsonLoop.Core.DataActionGradient
 public import CoreLean.WilsonLoop.Core.BoxDenominatorIntegral
@@ -17,8 +16,6 @@ public import CoreLean.WilsonLoop.Core.BoxWeightSplitting
 public import CoreLean.WilsonLoop.Core.FreeHessianComparison
 public import CoreLean.WilsonLoop.Core.LastTestsConditions
 public import CoreLean.WilsonLoop.Core.MinimiserRegime
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.PolydiscBounds
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
 public import CoreLean.WilsonLoop.ForMathlib.Probability.NearGaussianIntegralPi
 public import CoreLean.WilsonLoop.GaugeGroup.HaarDensityLog
 public import CoreLean.WilsonLoop.GaugeGroup.LieSpaceGaussian
@@ -440,10 +437,11 @@ after fixing `M`, `M₀` and the admissibility constants, decrease the coupling 
 ensure the background exists and the chart covers the cut-offs. This leaves `Cd`,
 `Mmin` and `ρmin` unchanged.
 
-`sorry`: expand the action about `V^r_Λ`. The linear term is exponentially small by
-`prop:box-background`(iii) and locality. The quadratic term is coercive by
-`lem:free-hessian` and `lem:axial-poincare`. Control the higher orders and the Haar
-density on the cut-off, then estimate the Gaussian tail beyond `M₀ ε_n/g_n`. -/
+`sorry`: expand the action about `V^r_Λ`. The bounds of the linear term, of the second
+derivative of the boundary term and of the cubic remainder are those of `IsExponentSplitting`.
+It remains to identify `D²Φ(0)` with the bracket of `eq:data-expansion`, which is coercive by
+`lem:free-hessian` and `lem:axial-poincare`, and to put these bounds, that of the Haar density
+and that of the Gaussian tail beyond `M₀ ε_n/g_n` into the estimate of the integral. -/
 theorem box_chart_integral {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
     (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
     ∀ᶠ K in MinimiserConstants.orbitRegime L hr hG, ∀ᶠ eMc in Filter.atTop, ∀ c₉ B₈ : ℝ,
@@ -464,35 +462,29 @@ theorem box_chart_integral {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRad
   have _ := @norm_le_of_prod_softChiReal_smul_ne_zero.{0, 0}
   -- “The exponent”: split on X, then use the chart representatives up to gauge.
   have _ := @Label.boxWeightAction_eq_freeAction_sub
-  have _ := @MinimiserConstants.IsMinimalOrbit.exists_boxMinimiser_family
-  -- The fluctuation φ(B) vanishes at B = 0 and has values in 𝔤^c, and its derivative in B is that
-  -- of 𝓗(𝔟_B) along the rows.
-  have _ := @DomainSeq.familyOn_zero
-  have _ := @DomainSeq.familyOn_mem_lieC
-  have _ := @DomainSeq.fderiv_familyOn
-  -- Both terms continue analytically in B.
-  have _ := @Label.analyticOnNhd_boxExponent
-  -- The unweighted action has no linear term there, by prop:box-background(iii).
-  have _ := @Label.hasFDerivAt_freeAction_boxChartField
-  have _ := @Label.hasDerivAt_freeAction_boxChartField
+  -- F = Φ - Φ_{1-ζ} in the chart, with Φ the increment of the least action.  Φ_{1-ζ} is
+  -- holomorphic, with the factor exp(-3 δ₂ M R_n) in the derivative in the direction of one bond.
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_isBoxBoundaryAction
+  -- The derivative of Φ in the direction of one bond is bounded by lem:data-action(ii).
+  have _ := @DomainSeq.norm_fderiv_plaquetteActionOn_familyOn_single_le
+  -- DΦ(0) = 0 by prop:box-background(iii), so Φ and Φ_{1-ζ} satisfy the hypotheses of the
+  -- expansion.
+  have _ := @Label.IsBoxBoundaryAction.isExponentSplitting
+  -- Hence |F(B)| ≤ 2 C_G D r, |DF(0)[δ]| ≤ C α e^{-3δ₂MR_n} √D ‖δ‖₂,
+  -- |D²Φ_{1-ζ}(0)[δ, δ]| ≤ C (α + r) e^{-3δ₂MR_n} D r⁻¹ ‖δ‖₂² and |R₃(B)| ≤ 4 C_G D r (‖B‖/r)³.
+  have _ := @IsExponentSplitting.norm_sub_le_two_mul.{0, 0}
+  have _ := @IsExponentSplitting.norm_fderiv_sub_zero_le.{0, 0}
+  have _ := @IsExponentSplitting.fderiv_fderiv_sub_zero.{0, 0}
+  have _ := @IsExponentSplitting.norm_fderiv_fderiv_right_le.{0, 0}
+  have _ := @IsExponentSplitting.norm_remainder_le_four_mul.{0, 0}
   -- The minimiser in the chart is that of thm:background-field for the data e^{iB} V₀, with B on
   -- bonds which have both ends in the last domain.
   have _ := @Label.freeMinimiser_boxChartField
   have _ := @Label.eqOnLayers_cubeData_boxChartField
-  -- “The exponent” in `prop:box-denominator`. Integrate DF along [0, B] for |F(B)| ≤ 2 C_G D r⋆.
-  have _ := @Convex.norm_image_sub_le_of_norm_fderiv_single_le.{0, 0, 0, 0}
-  -- The same estimate with derivatives within a convex part of the chart.
-  have _ := @Convex.norm_image_sub_le_of_norm_fderivWithin_single_le.{0, 0, 0, 0}
-  -- Sum the single-bond bounds on DF(0) with loss √D in the ℓ² norm.
-  have _ := @ContinuousLinearMap.norm_apply_le_mul_sqrt_card_of_single.{0, 0, 0, 0}
-  -- Bound the boundary Hessian D²Φ_{1-ζ}(0) by Cauchy's estimate on the polydisc.
-  have _ := @AnalyticOnNhd.norm_fderiv_fderiv_le_of_single.{0, 0, 0}
   -- Subtract the comparison and boundary errors from the crossing-bond Poincaré bound.
   have _ := @mul_sq_le_sub_of_poincare
   -- Add the boundary error to the Schur bound to obtain C_H = C_K + 2.
   have _ := @sub_le_mul_sq_of_abs_le
-  -- Take M = 2 C_G D r⋆ for the cubic remainder R₃ on the half ball.
-  have _ := @AnalyticOnNhd.norm_taylor_remainder_two_le_of_ball.{0, 0}
   -- 𝖰(δ) ≥ 3 (16ℓ⁵)⁻¹ ‖δ‖₂² at the base U^r_0, for δ = 0 on G_r with its joining bond.
   have _ := @MinimiserConstants.eventually_exists_box_hessian
   -- For the linear term of η_E, take C = 1 and δ = 3 δ₂ M to get exp(-3 δ₂ M R_n) ≤ ε_n.
@@ -512,11 +504,6 @@ theorem box_chart_integral {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRad
   have _ := @ProbabilityTheory.measureReal_exists_lt_abs_inner_gaussianOfForm_le.{0, 0}
   have _ := @ProbabilityTheory.integral_exp_neg_half_mem_Icc.{0}
   have _ := @ProbabilityTheory.abs_log_integral_exp_neg_half_sub_le.{0}
-  -- The bound of DΦ in the direction of one bond of 𝖡, by lem:data-action(ii), and that of
-  -- DΦ_{1−ζ}, with the factor exp(-3 δ₂ M R_n), as the weight 1 - ζ_X is at least 7 M R_n a_n from
-  -- the free bonds.  The base is regular with B₃ ε by freeMinimiser_mem_regularFields.
-  have _ := @DomainSeq.norm_fderiv_plaquetteActionOn_familyOn_single_le
-  have _ := @Label.IsSmallOld.norm_fderiv_boxBoundaryAction_le
   -- The Haar term of η_E: |Σ_b log (σ(g B̂(b))/σ₀)| ≤ C D (M₀ ε_n)² on the support of the cut-off.
   have _ := @exists_abs_sum_log_haarDensity_div_le.{0}
   -- The choice of γ₀ which makes η_E, the sum of the linear, cubic and Haar errors, small.

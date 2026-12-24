@@ -18,7 +18,8 @@ public import CoreLean.WilsonLoop.Lattice.WeightedAction
 
 * `plaquetteActionOn_eq_plaquetteAction`: for weights which vanish off `W` it is the weighted
   action of the lattice.  `re_plaquetteActionOn_one`: for the weight `1` its real part at a real
-  field is the action `A_W` of the support.
+  field is the action `A_W` of the support, and it is real there
+  (`ofReal_action_eq_plaquetteActionOn`).
 * `plaquetteActionOn_eq_sub`: the action with the weight `ζ` is that with the weight `1` less that
   with the weight `1 - ζ`, all on the same support.
 * `plaquetteActionOn_eq_of_eqOnBondsIn_gauge`: it is gauge invariant and reads the bonds of `W`
@@ -87,6 +88,14 @@ theorem re_plaquetteActionOn_one {G : GaugeGroup N} (U : SupportField G W) :
     (plaquetteActionOn W 1 (U.extend 1).toConfig).re = U.action := by
   simp only [plaquetteActionOn, Pi.one_apply, Complex.ofReal_one, one_mul, Complex.re_sum,
     SupportField.action]
+
+/-- The action of a real field on the support is the action with the weight `1`, which is real
+there (Core `lem:action`(i)). -/
+theorem ofReal_action_eq_plaquetteActionOn {G : GaugeGroup N} (U : SupportField G W) :
+    (U.action : ℂ) = plaquetteActionOn W 1 (U.extend 1).toConfig := by
+  refine Complex.ext (re_plaquetteActionOn_one U).symm ?_
+  rw [plaquetteActionOn_eq_plaquetteAction_ite, Complex.ofReal_im,
+    im_plaquetteAction_eq_zero _ (GField.isGaugeField_toConfig _)]
 
 /-- **The splitting by a weight**: `A_{W,ζ} = A_W - A_{W,1-ζ}` for complex configurations
 (Core, `prop:box-denominator`, “The exponent”). -/

@@ -100,8 +100,8 @@ variable [NeZero N] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
 exponent").  There are numbers, chosen before the torus, such that at a background `V^r_Λ` with
 plaquettes at most `ε ≤ ε_s` on `X` there is a holomorphic family `φ` of the minimisers on `X`, with
 the estimates of `lem:data-action`.  For every real `B` on the free bonds with `‖B‖_∞ ≤ r_s` the
-minimiser of `e^{iB} V^r_Λ` is defined and the increment of the weighted action is
-`Φ(B) - Φ_{1-ζ}(B)` along the family. -/
+minimiser of `e^{iB} V^r_Λ` is defined, its action is the action along the family, and the increment
+of the weighted action is `Φ(B) - Φ_{1-ζ}(B)`. -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_boxMinimiser_family [ConnectedSpace G.carrier]
     {L m R₁ R₂ : ℕ} {ρ c C' a₀ a₁ B₃ β : ℝ} (hL : 28 ≤ L)
     {K : MinimiserConstants G r L} (hk : K.IsMinimalOrbit hr hG)
@@ -129,6 +129,9 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_boxMinimiser_family [ConnectedS
       IsSupportedMinimiserFamily D.toSeqDom hG W K.a₀v V₀ (U.cast D.size_eq_N0) rs B₆ B₆' δ₂ β φ ∧
       ∀ B : ↥(ℓ.boxFreeBonds P X R) → LieSpace hG, (∀ b, ‖LieSpace.val (B b)‖ ≤ rs) →
         𝔫.cubeTest.IsFreeDefined 𝔫.𝔱 n ℓ.ord_le Z (ℓ.boxChartField P X 𝔫 R s hG V B) ∧
+        (𝔫.cubeTest.freeAction 𝔫.𝔱 n ℓ.ord_le Z (ℓ.boxChartField P X 𝔫 R s hG V B) : ℂ) =
+          plaquetteActionOn Z 1 (expMul (C.spacing 0) (D.familyOn hG n (ℓ.boxFreeBonds P X R) φ
+            fun b ↦ LieSpace.toLieC hG (B b)) U) ∧
         ((ℓ.boxWeightAction X 𝔫 (ℓ.boxChartField P X 𝔫 R s hG V B) -
             ℓ.boxWeightAction X 𝔫 (ℓ.boxBackgroundAt P X 𝔫 R s V) : ℝ) : ℂ) =
           ℓ.boxExponent X U (D.familyOn hG n (ℓ.boxFreeBonds P X R) φ
@@ -150,9 +153,10 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_boxMinimiser_family [ConnectedS
   obtain ⟨hd, u, -, hu⟩ := hreal (Function.extend Subtype.val B 0) (fun b hb ↦
     Label.extend_boxFreeBonds_eq_zero_of_notMem_bondsMeeting_Ω hS hX B hb) hbd
   rw [← Label.boxChartField_eq_expField hV] at hd hu
-  refine ⟨hd, Label.ofReal_boxWeightAction_sub ℓ X 𝔫 (u₀ := 1) (u := u) ?_ ?_⟩
+  rw [← DomainSeq.lieCRows_toLieC] at hu
+  refine ⟨hd, ?_, Label.ofReal_boxWeightAction_sub ℓ X 𝔫 (u₀ := 1) (u := u) ?_ hu⟩
+  · rw [CubeTestParams.freeAction, ofReal_action_eq_plaquetteActionOn]
+    exact (plaquetteActionOn_eq_of_eqOnBondsIn_gauge hu).symm
   · rw [Config.gauge_one]
-  · rw [DomainSeq.familyOn, DomainSeq.lieCRows_toLieC]
-    exact hu
 
 end CoreLean.WilsonLoop

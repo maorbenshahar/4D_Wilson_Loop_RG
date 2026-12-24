@@ -201,6 +201,7 @@ public import CoreLean.WilsonLoop.Core.BoxDensityCovariance
 public import CoreLean.WilsonLoop.Core.BoxDensityThreshold
 public import CoreLean.WilsonLoop.Core.BoxEntry
 public import CoreLean.WilsonLoop.Core.BoxEntryGauge
+public import CoreLean.WilsonLoop.Core.BoxExponentBounds
 public import CoreLean.WilsonLoop.Core.BoxFactorCovariance
 public import CoreLean.WilsonLoop.Core.BoxFieldLocality
 public import CoreLean.WilsonLoop.Core.BoxFluctuation
