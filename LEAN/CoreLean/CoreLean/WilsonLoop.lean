@@ -393,6 +393,7 @@ public import CoreLean.WilsonLoop.Core.DensityAxialBackground
 public import CoreLean.WilsonLoop.Core.DensityComplexIntegral
 public import CoreLean.WilsonLoop.Core.DensityExpansion
 public import CoreLean.WilsonLoop.Core.DensityExponentBound
+public import CoreLean.WilsonLoop.Core.DensityGaugeAction
 public import CoreLean.WilsonLoop.Core.DensityIntegrable
 public import CoreLean.WilsonLoop.Core.DensityStep
 public import CoreLean.WilsonLoop.Core.DensityStepConstruction
