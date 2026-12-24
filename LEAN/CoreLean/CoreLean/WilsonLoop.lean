@@ -1845,6 +1845,7 @@ public import CoreLean.WilsonLoop.Core.VertexFamilyGerm
 public import CoreLean.WilsonLoop.Core.VertexFamilyIntegrand
 public import CoreLean.WilsonLoop.Core.VertexFamilySMul
 public import CoreLean.WilsonLoop.Core.VertexInverse
+public import CoreLean.WilsonLoop.Core.VertexNormBounds
 public import CoreLean.WilsonLoop.Core.VertexNumerator
 public import CoreLean.WilsonLoop.Core.VertexSymbolOn
 public import CoreLean.WilsonLoop.Core.VertexSymbolOnAdjoint

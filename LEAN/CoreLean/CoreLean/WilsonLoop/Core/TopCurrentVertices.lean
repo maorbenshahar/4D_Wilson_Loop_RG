@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ComplexDerivLinear
 public import CoreLean.WilsonLoop.Core.TopCurrentForm
 public import CoreLean.WilsonLoop.Core.TopVertexBounds
 public import CoreLean.WilsonLoop.Core.TopVertexSymbols
+public import CoreLean.WilsonLoop.Core.VertexNormBounds
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.ExtendSingle
 
 /-!
@@ -40,12 +41,6 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 open _root_.CoreLean.GaugeGroup
-
-/-- The values of a plane wave of a unit amplitude are at most `1`. -/
-theorem norm_planeWaveField_single_le {K : ℕ} [NeZero K] (q : Site K) (ν : Fin 4)
-    (b : Fin 4 × Site K) : ‖planeWaveField q (Pi.single ν 1) b‖ ≤ 1 := by
-  rw [planeWaveField, norm_mul, AddChar.norm_apply, mul_one, Pi.single_apply]
-  split_ifs <;> simp
 
 namespace ZeroCouplingSetting
 
@@ -208,15 +203,12 @@ theorem hasTopFibreVertexBoundsAlong_cosetLevelCurrentTerm (ha₀ : 0 ≤ a) (hb
     rw [← mul_assoc]
     exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
       (le_add_of_nonneg_right (by positivity)) hK₀) (norm_nonneg X)
-  have hstar {K : ℕ} [NeZero K] (q : Site K) (μ : Fin 4) (b : Fin 4 × Site K) :
-      ‖star (planeWaveField q (Pi.single μ 1)) b‖ ≤ 1 := by
-    rw [Pi.star_apply, norm_star]
-    exact norm_planeWaveField_single_le q μ b
   refine ⟨fun ν X ↦ .of_forall fun m q _ q' hq' ↦ ?_, fun μ X ↦ .of_forall fun m q _ q' hq' ↦ ?_,
     fun μ ν X ↦ .of_forall fun m q _ q' hq' ↦ ?_⟩
   · exact h1 m hq' (AddSubgroup.mem_zmultiples q) X (norm_planeWaveField_single_le q ν)
       (planeWaveField_mem_isotypic q _)
-  · refine h1 m hq' (neg_mem (AddSubgroup.mem_zmultiples q)) X (hstar q μ) ?_
+  · refine h1 m hq' (neg_mem (AddSubgroup.mem_zmultiples q)) X
+      (norm_star_planeWaveField_single_le q μ) ?_
     rw [planeWave_neg]
     exact star_planeWaveField_mem_isotypic q _
   · rw [levelTransverseTermFamily_cosetLevelCurrentTerm, complexVertex₂_comp_complexFieldDeriv
@@ -228,7 +220,7 @@ theorem hasTopFibreVertexBoundsAlong_cosetLevelCurrentTerm (ha₀ : 0 ≤ a) (hb
       neg_zero, zero_add, LinearMap.neg_apply, blochFibre_neg, map_neg, norm_neg]
     have hj := complexFieldDeriv₂_planeWaveField_mem_isotypic_zero (hζ m) (hτ m) q μ ν X
     have hn := P.norm_complexFieldDeriv₂_levelUnitCurrent_le hc₀ hJ₂ hc (h₂ m) X
-      (hstar q μ) (norm_planeWaveField_single_le q ν)
+      (norm_star_planeWaveField_single_le q μ) (norm_planeWaveField_single_le q ν)
     have h := key (zero_mem _) hq' hj hn
     with_reducible refine h.trans ?_
     rw [← mul_assoc]
