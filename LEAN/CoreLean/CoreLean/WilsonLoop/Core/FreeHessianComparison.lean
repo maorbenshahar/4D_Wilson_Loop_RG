@@ -66,19 +66,16 @@ theorem IsFreeHessianDisc.sub_le {f : ℂ → ℂ} {σ a₂ M : ℝ}
     (fun z hz ↦ h.norm_le z (hball z hz))).trans_eq (by field_simp)
 
 /-- The error allowed in the comparison by the second inequality of
-`eq:free-hessian-smallness`. It also puts `1` in the disc, as `16 K ℓ⁴ ≥ 1`
-for `K = C_K` (`B₁ ≥ 1`, `c₁ ≥ 1`) and `ℓ = 100 M`. -/
-theorem IsFreeHessianDisc.sub_le_of_small {f : ℂ → ℂ} {σ a₂ K d ℓ : ℝ}
-    (h : IsFreeHessianDisc f σ a₂ (K * d)) (ha : 0 < a₂) (hσ : 0 ≤ σ)
-    (hK : 1 ≤ 16 * K * ℓ ^ 4) (hd : 0 ≤ d) (hsmall : 16 * K * σ * ℓ ^ 4 ≤ a₂) :
-    ‖f 1 - f 0‖ ≤ (8 * ℓ ^ 4)⁻¹ * d := by
-  have hℓ : 0 < ℓ ^ 4 := by
-    refine lt_of_le_of_ne (by positivity) fun h ↦ ?_
-    rw [← h] at hK
-    norm_num at hK
+`eq:free-hessian-smallness`, in which `s = ℓ⁴`, `ℓ = 100 M`. In the proof of
+`prop:box-denominator` the error is `(16 ℓ⁵)⁻¹`, `ℓ = 1600 M`, so that `s = 2 ℓ⁵`.
+The smallness also puts `1` in the disc, as `16 K s ≥ 1` for `K = C_K` (`B₁ ≥ 1`, `c₁ ≥ 1`). -/
+theorem IsFreeHessianDisc.sub_le_of_small {f : ℂ → ℂ} {σ a₂ K d s : ℝ}
+    (h : IsFreeHessianDisc f σ a₂ (K * d)) (ha : 0 < a₂) (hσ : 0 ≤ σ) (hs : 0 < s)
+    (hK : 1 ≤ 16 * K * s) (hd : 0 ≤ d) (hsmall : 16 * K * σ * s ≤ a₂) :
+    ‖f 1 - f 0‖ ≤ (8 * s)⁻¹ * d := by
   have h₁ : σ ≤ a₂ := (le_mul_of_one_le_left hσ hK).trans (le_trans (le_of_eq (by ring)) hsmall)
   refine (h.sub_le ha hσ h₁).trans ?_
-  rw [div_le_iff₀ ha, mul_assoc _ d a₂, le_inv_mul_iff₀ (by positivity : 0 < 8 * ℓ ^ 4)]
+  rw [div_le_iff₀ ha, mul_assoc _ d a₂, le_inv_mul_iff₀ (by positivity : 0 < 8 * s)]
   exact le_trans (le_of_eq (by ring)) (mul_le_mul_of_nonneg_left hsmall hd)
 
 variable {N : ℕ} {G : GaugeGroup N} {hG : G.LieInput}
