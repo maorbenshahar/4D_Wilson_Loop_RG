@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.LandauLineOperators
 import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
 import CoreLean.WilsonLoop.Core.TopCoarseBounds
 import CoreLean.WilsonLoop.Core.TowerChart
@@ -76,6 +77,9 @@ theorem eventually_hasTopFibreProductBoundAlong_levelSplitFormFamily [ConnectedS
       HasTopFibreProductBoundAlong atTop (fun m ↦ P.towerBondChart n m (n + 1) le_rfl)
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
         (fun m q ↦ P.levelSplitFormFamily n m q (n + 1)) R := by
+  -- The vertices of `(QGQ^*)⁻¹` and `H`: Cauchy's estimate on the complex lines of the background
+  -- (`S-lem:top-taylor` (ii)).
+  have _ := @exists_retainedLandauOperatorsAt_isLandauLine_current
   sorry
 
 /-- **The finite-volume bounds for the three determinants** (`S-prop:top-level` (b)–(d)).
