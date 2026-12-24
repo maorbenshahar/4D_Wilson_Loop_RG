@@ -3,6 +3,7 @@ module
 public import Mathlib.MeasureTheory.Group.Action
 public import Mathlib.MeasureTheory.Integral.Prod
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdAE
 
 /-!
 # Averaging a weight along the orbits of a measure-preserving family
@@ -24,6 +25,8 @@ averaging replaces the gauge fixings `𝗀_j ψ_j` of the stages by their averag
 
 * `MeasureTheory.measurePreserving_uncurry_of_ae_map_eq`: the map `(k, x) ↦ T k x` sends
   `ν × μ` to `μ`.
+* `MeasureTheory.ae_ae_comp_eq_comm`: `F (T k x) = F x` for almost every `k` and then almost every
+  `x`, or in the other order, are the same for an almost everywhere strongly measurable `F`.
 * `MeasureTheory.integral_smul_eq_integral_integral_comp_smul`:
   `∫ w • F dμ = ∫ (∫ w (T k x) dν(k)) • F dμ` for a measurable family of maps preserving `μ`.
 * `MeasureTheory.integral_eq_integral_smul_of_integral_comp_eq_one`: `∫ F dμ = ∫ w • F dμ` if the
@@ -67,6 +70,19 @@ theorem measurePreserving_uncurry_of_ae_map_eq [SFinite μ] [IsProbabilityMeasur
     {T : K → X → X} (hT : Measurable (uncurry T)) (hTμ : ∀ᵐ k ∂ν, map (T k) μ = μ) :
     MeasurePreserving (uncurry T) (ν.prod μ) μ :=
   measurePreserving_snd.comp ((MeasurePreserving.id ν).skew_product hT hTμ)
+
+/-- **The two forms of the invariance of a function almost everywhere agree**: for a measurable
+family of maps `T k` of which almost each preserves `μ`, an almost everywhere strongly measurable
+`F` is invariant under almost every map at almost every point if and only if at almost every point
+it is invariant under almost every map. -/
+theorem ae_ae_comp_eq_comm [SFinite μ] [IsProbabilityMeasure ν] {Y : Type*}
+    [TopologicalSpace Y] [TopologicalSpace.MetrizableSpace Y] {T : K → X → X}
+    (hT : Measurable (uncurry T)) (hTμ : ∀ᵐ k ∂ν, map (T k) μ = μ) {F : X → Y}
+    (hF : AEStronglyMeasurable F μ) :
+    (∀ᵐ k ∂ν, ∀ᵐ x ∂μ, F (T k x) = F x) ↔ ∀ᵐ x ∂μ, ∀ᵐ k ∂ν, F (T k x) = F x :=
+  AEStronglyMeasurable.ae_ae_eq_comm (f := fun k x ↦ F (T k x)) (g := fun _ x ↦ F x)
+    (hF.comp_measurePreserving (measurePreserving_uncurry_of_ae_map_eq hT hTμ))
+    hF.comp_snd
 
 /-- **A weight may be replaced by its average along the orbits.**  Let `ν` be a probability
 measure on `K` and `T k : X → X` a measurable family of maps of which almost each preserves `μ`.

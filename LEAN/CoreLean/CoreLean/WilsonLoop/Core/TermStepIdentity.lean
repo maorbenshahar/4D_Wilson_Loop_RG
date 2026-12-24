@@ -72,11 +72,11 @@ at the fibre.
   theorem.  The Core proves it (the proof of `lem:step-term`, from `lem:problem-covariance`,
   `lem:axial-representative`, `lem:action`(ii) and `lem:boundary-covariance`(i)) for the function
   `Φ` formed with the axial minimal configuration and the set of the fields whose data have a
-  history.  A term (`CoreTerm`) carries an arbitrary minimal background and a Borel history set
-  (`IsDensityTerm`), so the invariance need not hold for every term: removing from the history set
-  a `τ`-null set of fields which is not gauge invariant changes `Φ` there only.  It holds when the
-  background is the axial one and the history set is invariant, which `IsDensityTerm` does not
-  ask (ledger, `ours/assumed`).
+  history.  A term (`CoreTerm`) carries an arbitrary minimal background (`IsDensityTerm`), so the
+  invariance need not hold for every term.  It holds when the background is the axial one, which
+  `IsDensityTerm` does not ask (ledger, `ours/assumed`).  The history set is free up to a `τ`-null
+  set, which does no harm: the invariance is asked at almost every field
+  (`Label.IsStepGaugeInvariant`), as the Core means it.
 * **`prop:history-regular`(i)** is the named property `HistoryNumbers.HistoryRegular`
   (`Core/HistoryRegular.lean`); its hypotheses are not formalised.  The proposition is stated for
   the orders `m ≥ 1`.  At `n = 0` the data `V₀` need not be regular on `W⁺ = 𝕋`; there the Core
@@ -234,9 +234,9 @@ points of `T^{(n+1)}` and outside the blocks of the points off `Z'^{∼5}_n`
 
 A named property (ledger, `ours/assumed`): the Core proves it for the axial background and the
 set of the fields whose data have a history (`lem:problem-covariance`, `lem:axial-representative`,
-`lem:action`(ii), `lem:boundary-covariance`(i)); a term may carry another minimal background and
-a history set which differs from that set by a null set which is not gauge invariant, at whose
-fields the invariance need not hold (see the module docstring). -/
+`lem:action`(ii), `lem:boundary-covariance`(i)); a term may carry another minimal background (see
+the module docstring).  The invariance is asked at almost every field of a fibre, so that it does
+not see a null set by which the history set of the term differs from that set. -/
 def IsStepGaugeInvariant (hk : n < C.k) : Prop :=
   ∀ᵐ φ ∂f.componentMeasure, t.label.IsStepGaugeInvariant hk (f.rest φ) (f.fibreReducedIntegrand c φ)
 

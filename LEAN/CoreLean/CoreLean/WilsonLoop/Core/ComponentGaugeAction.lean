@@ -237,7 +237,7 @@ further factor in the integrand ([WL], the proof of `prop:step-identity`: "We sh
 `𝒲_k(V_k^u) = 𝒲_k(V_k)` for these `u`") it is applied to `IsInvariant.mulIntegrand`. -/
 theorem IsInvariant.isStepGaugeInvariant [NeZero N] (h : a.IsInvariant t.integrand)
     (c : DensityConstants C G) (hk : n < C.k) : f.IsStepGaugeInvariant c hk := by
-  refine .of_forall fun φ u hu V hV ↦ ?_
+  refine .of_forall fun φ ↦ .of_isGaugeInvariantOn fun u hu V hV ↦ ?_
   have hu' : ∀ z ∉ C.offCentrePoints n hk (t.label.gaugePoints hk ∅), u z = 1 :=
     fun z hz ↦ GaugeTransform.mem_trivialOff.1 hu z (by simpa using hz)
   let w : t.label.gaugeGroup G :=

@@ -258,8 +258,9 @@ theorem IsStepGaugeInvariant.mul_labelTest_smul {E : Type*} [SMul ℝ E]
     (hΦu : ℓ.IsStepGaugeInvariant hk F Φ) (f : GField G (C.cellNum (n + 1)) → ℝ) :
     ℓ.IsStepGaugeInvariant hk F fun Vn ↦
       (f (stepAverage C.toScales H.cubeTest.hr n hk Vn) * H.labelTest ℓ Vn) • Φ Vn :=
-  ((isGaugeInvariantOn_comp_stepAverage H.cubeTest.hr C.toScales hk f _ _).comp₂
-    (.of_forall fun u V ↦ H.labelTest_gauge ℓ V u) (· * ·)).comp₂ hΦu (· • ·)
+  ((of_isGaugeInvariantOn
+    (isGaugeInvariantOn_comp_stepAverage H.cubeTest.hr C.toScales hk f _ _)).comp₂
+      (.of_forall fun u V ↦ H.labelTest_gauge ℓ V u) (· * ·)).comp₂ hΦu (· • ·)
 
 end Label
 
@@ -361,9 +362,9 @@ theorem integral_eq_integral_sum_stepPairWeight_smul {Ψ : GField G (C.cellNum n
   -- The gauge fixing on the points `𝖯¹` of a fixed `𝖯`.
   have hfix (P) := H.𝔱.integral_eq_integral_gaugeFixingWeight_smul_of_pos T.g hε
     (ℓ.gaugePoints hk P) (ℓ.containsBondsAt_haarBonds_offCentrePoints P) T.F
-    (Φ := fun V ↦ s P (M V) • Ψ V) (fun u W hW ↦ Label.IsStepGaugeInvariant.gauge_extendOne
-      (.comp₂ (isGaugeInvariantOn_comp_stepAverage H.cubeTest.hr C.toScales hk (s P) _ _) hΨu
-        (· • ·)) P u hW) (hints P)
+    (Φ := fun V ↦ s P (M V) • Ψ V) (Label.IsStepGaugeInvariant.comp₂
+      (.of_isGaugeInvariantOn (isGaugeInvariantOn_comp_stepAverage H.cubeTest.hr C.toScales hk
+        (s P) _ _)) hΨu (· • ·) P) (hints P)
   have hintw (P) : Integrable (fun Vj : ℓ.haarBonds → G.carrier ↦
       H.𝔱.gaugeFixingWeight n hk T.g (H.ε n).toReal (ℓ.gaugePoints hk P)
         (GField.glue ℓ.haarBonds Vj T.F) •
