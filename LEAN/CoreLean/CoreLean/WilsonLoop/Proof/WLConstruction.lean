@@ -708,9 +708,18 @@ theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.car
   -- The constants are chosen before `γ`, and the run data exist for every small `γ`.
   have _ := @ZeroCouplingSetting.eventually_exists_fitsStepConstants
   have _ := @PreCouplingConstants.eventually_exists_toParameterConstants
-  -- The numbers of the box exist beyond a function `f` of the numbers of `thm:minimiser` of `P`,
-  -- and the block size `M_c` of the first of these results is chosen beyond this `f`.
-  have _ := @ZeroCouplingSetting.exists_eventually_nonempty_boxConstants
+  -- The numbers of the box and those of `prop:history-regular` exist beyond one function of the
+  -- numbers of `thm:minimiser` of `P`, and the block size `M_c` of the first of these results is
+  -- chosen beyond it.
+  have := hsimple.neZero
+  have _ : ∃ f : (Σ r, MinimiserConstants G r L) → ℕ, ∀ᶠ P in ZeroCouplingSetting.wlRegime G L,
+      ∀ eMc ≥ f ⟨P.r, P.K⟩,
+        Nonempty (P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc) ∧
+          P.K.HasHistoryRegularConstants P.isLogRadius G.lieInput_of_compactSpace eMc := by
+    obtain ⟨f₁, h₁⟩ := ZeroCouplingSetting.exists_eventually_nonempty_boxConstants G L
+    obtain ⟨f₂, h₂⟩ := ZeroCouplingSetting.exists_eventually_hasHistoryRegularConstants G L
+    exact ⟨f₁ ⊔ f₂, (h₁.and h₂).mono fun P h eMc he ↦
+      ⟨h.1 eMc (le_sup_left.trans he), h.2 eMc (le_sup_right.trans he)⟩⟩
   have _ := @PreCouplingConstants.eventually_exists_isWLRun
   -- At the pinned smallness `s = c₉ M^{-10}` of the run data of the construction, the box measures
   -- are Borel: the clause `isBoxWeightMeasurable` of the hypotheses of `lem:r-integrals`
