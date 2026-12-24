@@ -31,7 +31,8 @@ symbols satisfy them at every momentum (`HasFibreSymbol.isLinearGaugeIdentities`
 
 ## Main statements
 
-* `HasFibreSymbol.realFormConstraintLaplacian`, `HasFibreSymbol.realFormLandauOperator`.
+* `HasFibreSymbol.realFormConstraintLaplacian`, `HasFibreSymbol.realFormLandauProjection`,
+  `HasFibreSymbol.realFormLandauOperator`.
 * `HasFibreSymbol.isLinearGaugeIdentities`: the identities of a setting pass to the symbols.
 
 ## References
@@ -81,6 +82,39 @@ theorem HasFibreSymbol.realFormConstraintLaplacian (hD : HasFibreSymbol l cY cX 
   (hD.comp (hD.realFormAdjoint e₀ e₀ hDi) hDi).add
     ((hP.comp (hP.realFormAdjoint e₀ e₀ hPi) hPi).smul _)
 
+/-- **The symbol of `R = 1 - G' P^* (P G'² P^*)⁻¹ P G'` is `R` of the symbols** (Supplement
+`S-sec:symbols`, "Symbols": "inverses, projections ... are taken fibrewise"), if `Δ'_𝖺` and
+`P G'² P^*` are eventually invertible on the tori. -/
+theorem HasFibreSymbol.realFormLandauProjection (hD : HasFibreSymbol l cY cX D sD)
+    (hP : HasFibreSymbol l cY cYb P sP)
+    (hDi : ∀ᶠ m in l, (translation ℂ V₀ (Fin d → ZMod (K m)) (Y m)).IsIntertwiningMap
+      (translation ℂ V₀ (Fin d → ZMod (K m)) (X m)) (D m))
+    (hPi : ∀ᶠ m in l, (translation ℂ V₀ (Fin d → ZMod (K m)) (Y m)).IsIntertwiningMap
+      (translation ℂ V₀ (Fin d → ZMod (K m)) (Yb m)) (P m))
+    {a : ℝ}
+    (hΔ : ∀ᶠ m in l, IsUnit ((ℓ²[Y m]).constraintLaplacian (ℓ²[X m]) (ℓ²[Yb m]) (D m) (P m) a))
+    (hM : ∀ᶠ m in l, IsUnit ((ℓ²[Y m]).averageInverseSq (ℓ²[Yb m])
+      ((ℓ²[Y m]).constraintLaplacian (ℓ²[X m]) (ℓ²[Yb m]) (D m) (P m) a) (P m))) :
+    HasFibreSymbol l cY cY
+      (fun m ↦ (ℓ²[Y m]).landauProjection (ℓ²[X m]) (ℓ²[Yb m]) (D m) (P m) a)
+      fun p ↦ (ℓ²[DY]).landauProjection (ℓ²[DX]) (ℓ²[DYb]) (sD p) (sP p) a := by
+  -- `P^*`, `Δ'_𝖺` and `G' = Δ'_𝖺⁻¹`
+  have hPai := hPi.mono fun _ h ↦ h.realFormAdjoint_translation e₀ e₀
+  have hPa := hP.realFormAdjoint e₀ e₀ hPi
+  have hΔi := (hDi.and hPi).mono fun _ h ↦ h.1.realFormConstraintLaplacian_translation e₀ h.2 a
+  have hΔs := hD.realFormConstraintLaplacian e₀ hP hDi hPi a
+  have hG := hΔs.ringInverse hΔi hΔ
+  have hGi := hΔi.mono fun _ h ↦ h.ringInverse
+  -- `M = P G' G' P^*` and its inverse
+  have hMi := (hΔi.and hPi).mono fun _ h ↦
+    h.1.realFormAverageInverseSq_translation e₀ e₀ h.2
+  have hMinv := (hΔs.realFormAverageInverseSq e₀ e₀ hP hΔi hPi hΔ).ringInverse hMi hM
+  -- `R = 1 - G' P^* M⁻¹ P G'`
+  have hPGi := hGi.and hPi |>.mono fun _ h ↦ h.2.comp h.1
+  have hMPGi := (hMi.and hPGi).mono fun _ h ↦ h.1.ringInverse.comp h.2
+  exact (HasFibreSymbol.id l cY).sub ((((hG.comp hP hGi).comp hMinv hPGi).comp hPa
+    hMPGi).comp hG ((hPai.and hMPGi).mono fun _ h ↦ h.1.comp h.2))
+
 variable {h : ∀ m, Module.End ℂ (X m → V₀)} {Q : ∀ m, (X m → V₀) →ₗ[ℂ] (Z m → V₀)}
   {sh : EuclideanSpace ℝ (Fin d) → Module.End ℂ (DX → V₀)}
   {sQ : EuclideanSpace ℝ (Fin d) → (DX → V₀) →ₗ[ℂ] (DZ → V₀)}
@@ -111,27 +145,11 @@ theorem HasFibreSymbol.realFormLandauOperator (hh : HasFibreSymbol l cX cX h sh)
         a b)
       fun p ↦ (ℓ²[DX]).landauOperator (ℓ²[DY]) (ℓ²[DYb]) (ℓ²[DZ]) (sh p) (sD p) (sQ p) (sP p)
         a b := by
-  -- the adjoints, `Δ'_𝖺` and `G' = Δ'_𝖺⁻¹`
   have hDai := hDi.mono fun _ h ↦ h.realFormAdjoint_translation e₀ e₀
-  have hPai := hPi.mono fun _ h ↦ h.realFormAdjoint_translation e₀ e₀
   have hDa := hD.realFormAdjoint e₀ e₀ hDi
-  have hPa := hP.realFormAdjoint e₀ e₀ hPi
   have hQa := hQ.realFormAdjoint e₀ e₀ hQi
-  have hΔi := (hDi.and hPi).mono fun _ h ↦ h.1.realFormConstraintLaplacian_translation e₀ h.2 a
-  have hΔs := hD.realFormConstraintLaplacian e₀ hP hDi hPi a
-  have hG := hΔs.ringInverse hΔi hΔ
-  have hGi := hΔi.mono fun _ h ↦ h.ringInverse
-  -- `M = P G' G' P^*` and its inverse
-  have hMi := (hΔi.and hPi).mono fun _ h ↦
-    h.1.realFormAverageInverseSq_translation e₀ e₀ h.2
-  have hMinv := (hΔs.realFormAverageInverseSq e₀ e₀ hP hΔi hPi hΔ).ringInverse hMi hM
-  -- `R = 1 - G' P^* M⁻¹ P G'`
-  have hPGi := hGi.and hPi |>.mono fun _ h ↦ h.2.comp h.1
-  have hMPGi := (hMi.and hPGi).mono fun _ h ↦ h.1.ringInverse.comp h.2
-  have hR := (HasFibreSymbol.id l cY).sub ((((hG.comp hP hGi).comp hMinv hPGi).comp hPa
-    hMPGi).comp hG ((hPai.and hMPGi).mono fun _ h ↦ h.1.comp h.2))
+  have hR := hD.realFormLandauProjection e₀ hP hDi hPi hΔ hM
   have hRi := (hDi.and hPi).mono fun _ h ↦ h.1.realFormLandauProjection_translation e₀ h.2 a
-  -- `Δ_𝖺 = h + D R D^* + b Q^*Q`
   exact (hh.add ((hDa.comp hR hDai).comp hD ((hRi.and hDai).mono fun _ h ↦ h.1.comp h.2))).add
     ((hQ.comp hQa hQi).smul _)
 

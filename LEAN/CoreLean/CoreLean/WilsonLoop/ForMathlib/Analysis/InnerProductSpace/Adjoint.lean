@@ -2,13 +2,13 @@ import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-!
-# The adjoint of the operators of real Hilbert spaces as a real linear equivalence
+# The adjoint of the operators of Hilbert spaces as a real linear equivalence
 
-Over `ℝ` the conjugation is trivial, so the adjoint `ContinuousLinearMap.adjoint`, a conjugate
-linear isometric equivalence, is a real continuous linear equivalence
-(`ContinuousLinearMap.realAdjoint`).  Read this way, the chain rule applies to it: the derivative
-of `x ↦ A(x)^*` is the adjoint of the derivative of `A`
-(`ContinuousLinearEquiv.comp_fderiv`).
+The adjoint `ContinuousLinearMap.adjoint` of the operators of Hilbert spaces over `𝕜 = ℝ` or `ℂ`, a
+conjugate linear isometric equivalence, is a real continuous linear equivalence
+(`ContinuousLinearMap.realAdjoint`), as the conjugation is trivial on the real numbers.  Read this
+way, the chain rule applies to it: the derivative of `x ↦ A(x)^*`, `x` real, is the adjoint of the
+derivative of `A` (`ContinuousLinearEquiv.comp_fderiv`).
 
 The adjoints of scaled composites with a linear isometry are the scaled composites of the
 adjoints, the adjoint of the isometry being its inverse (`LinearIsometryEquiv.adjoint_smul_comp`,
@@ -16,55 +16,60 @@ adjoints, the adjoint of the isometry being its inverse (`LinearIsometryEquiv.ad
 
 ## Main definitions
 
-* `ContinuousLinearMap.realAdjoint`: the adjoint `(V →L[ℝ] W) ≃L[ℝ] (W →L[ℝ] V)`.
+* `ContinuousLinearMap.realAdjoint`: the adjoint `(V →L[𝕜] W) ≃L[ℝ] (W →L[𝕜] V)`.
 
 ## Main statements
 
 * `ContDiffAt.adjoint`, `ContDiff.adjoint`, …: the adjoint of a `C^n` family of operators is
   `C^n`.
+* `ContinuousLinearMap.fderiv_adjoint_apply`: the derivative of the adjoint is the adjoint of the
+  derivative.
 * `LinearIsometryEquiv.adjoint_smul_comp`: `(r • (e ∘ X))ᵀ = r • (Xᵀ ∘ e⁻¹)`.
 * `LinearMap.smul_adjoint_comp_comp_smul_symm_comp`: `(r • (Xᵀ ∘ e))(s • (e⁻¹ ∘ X)) = r s XᵀX`.
 -/
 
 namespace ContinuousLinearMap
 
-variable {V W : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
-  [NormedAddCommGroup W] [InnerProductSpace ℝ W] [CompleteSpace W]
+variable {𝕜 V W : Type*} [RCLike 𝕜] [NormedAddCommGroup V] [InnerProductSpace 𝕜 V]
+  [CompleteSpace V] [NormedSpace ℝ V] [IsScalarTower ℝ 𝕜 V] [NormedAddCommGroup W]
+  [InnerProductSpace 𝕜 W] [CompleteSpace W] [NormedSpace ℝ W] [IsScalarTower ℝ 𝕜 W]
 
-/-- **The adjoint of the operators of real Hilbert spaces** as a real continuous linear
-equivalence (`ContinuousLinearMap.adjoint`, whose conjugation is trivial over `ℝ`). -/
-noncomputable def realAdjoint : (V →L[ℝ] W) ≃L[ℝ] (W →L[ℝ] V) where
+/-- **The adjoint of the operators of Hilbert spaces** over `𝕜 = ℝ` or `ℂ` as a real continuous
+linear equivalence (`ContinuousLinearMap.adjoint`, whose conjugation is trivial on `ℝ`). -/
+noncomputable def realAdjoint : (V →L[𝕜] W) ≃L[ℝ] (W →L[𝕜] V) where
   toFun := adjoint
   invFun := adjoint
   map_add' := map_add _
-  map_smul' r T := by simp
+  map_smul' r T := by
+    rw [← algebraMap_smul 𝕜 r T, map_smulₛₗ, RCLike.algebraMap_eq_ofReal, RCLike.conj_ofReal,
+      ← RCLike.algebraMap_eq_ofReal, algebraMap_smul, RingHom.id_apply]
   left_inv := adjoint_adjoint
   right_inv := adjoint_adjoint
   continuous_toFun := adjoint.continuous
   continuous_invFun := adjoint.continuous
 
 @[simp]
-theorem realAdjoint_apply (T : V →L[ℝ] W) : realAdjoint T = adjoint T :=
+theorem realAdjoint_apply (T : V →L[𝕜] W) : realAdjoint T = adjoint T :=
   rfl
 
 @[simp]
-theorem realAdjoint_symm_apply (T : W →L[ℝ] V) : realAdjoint.symm T = adjoint T :=
+theorem realAdjoint_symm_apply (T : W →L[𝕜] V) : realAdjoint.symm T = adjoint T :=
   rfl
 
 section ContDiff
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {A : E → V →L[ℝ] W} {s : Set E}
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {A : E → V →L[𝕜] W} {s : Set E}
   {x : E} {n : WithTop ℕ∞}
 
 /-- **The adjoint of a `C^n` family of operators is `C^n`** (`ContinuousLinearMap.realAdjoint`). -/
 theorem _root_.ContDiffWithinAt.adjoint (hA : ContDiffWithinAt ℝ n A s x) :
     ContDiffWithinAt ℝ n (fun y ↦ adjoint (A y)) s x :=
-  (realAdjoint (V := V) (W := W)).comp_contDiffWithinAt_iff.2 hA
+  (realAdjoint (𝕜 := 𝕜) (V := V) (W := W)).comp_contDiffWithinAt_iff.2 hA
 
 /-- **The adjoint of a `C^n` family of operators is `C^n`** (`ContinuousLinearMap.realAdjoint`). -/
 theorem _root_.ContDiffAt.adjoint (hA : ContDiffAt ℝ n A x) :
     ContDiffAt ℝ n (fun y ↦ adjoint (A y)) x :=
-  (realAdjoint (V := V) (W := W)).comp_contDiffAt_iff.2 hA
+  (realAdjoint (𝕜 := 𝕜) (V := V) (W := W)).comp_contDiffAt_iff.2 hA
 
 /-- **The adjoint of a `C^n` family of operators is `C^n`** (`ContinuousLinearMap.realAdjoint`). -/
 theorem _root_.ContDiffOn.adjoint (hA : ContDiffOn ℝ n A s) :
@@ -73,7 +78,17 @@ theorem _root_.ContDiffOn.adjoint (hA : ContDiffOn ℝ n A s) :
 
 /-- **The adjoint of a `C^n` family of operators is `C^n`** (`ContinuousLinearMap.realAdjoint`). -/
 theorem _root_.ContDiff.adjoint (hA : ContDiff ℝ n A) : ContDiff ℝ n (fun y ↦ adjoint (A y)) :=
-  (realAdjoint (V := V) (W := W)).comp_contDiff_iff.2 hA
+  (realAdjoint (𝕜 := 𝕜) (V := V) (W := W)).comp_contDiff_iff.2 hA
+
+/-- The adjoint of a differentiable family of operators is differentiable. -/
+theorem _root_.DifferentiableAt.adjoint (hA : DifferentiableAt ℝ A x) :
+    DifferentiableAt ℝ (fun y ↦ ContinuousLinearMap.adjoint (A y)) x :=
+  (realAdjoint (𝕜 := 𝕜) (V := V) (W := W)).comp_differentiableAt_iff.2 hA
+
+/-- **The derivative of the adjoint is the adjoint of the derivative**, for a real parameter. -/
+theorem fderiv_adjoint_apply (A : E → V →L[𝕜] W) (x v : E) :
+    fderiv ℝ (fun y ↦ adjoint (A y)) x v = adjoint (fderiv ℝ A x v) :=
+  congr($((realAdjoint (𝕜 := 𝕜) (V := V) (W := W)).comp_fderiv (f := A) (x := x)) v)
 
 end ContDiff
 

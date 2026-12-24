@@ -20,6 +20,11 @@ configuration `1` is the configuration `1` of the fine lattice of the chain read
   Hessian `h(1)` of the chain (`levelHessian_levelSeq_one`, `gaugeInvariantHessian_one`);
 * its spacings `a_i` are the spacings of the chain (`a0_levelSeq`, `sp_levelSeq`).
 
+The steps, the averages and the operators are treated on every old sequence of the order `j` on the
+torus which is full of the order `j` (`compressL2_DeltaA_oldSeq_one`). Besides the old sequences of
+the levels `j ≤ n` these are the torus sequences `chainSeq` of all the orders `j ≤ n + 1`, the order
+`n + 1` of the top level included.
+
 This writes the operators `Δ'_𝖺(1)`, `R(1)`, `Δ_𝖺(1)` of Core `def:operators` on the old sequence
 of the level `j`, and the block operator `(Q G_1 Q^*)⁻¹ - 𝖺` of Core `eq:unit-form`, in the
 operators of the chain at `U = 1`: `levelDeltaPOne`, `levelROne`, `levelDeltaAOne`,
@@ -37,6 +42,8 @@ old sequence, in the absolute units of the chain (`a₀ = L^{-k}`), are `a₀⁻
   units of the levels, with `Q̃ = Q̃_{j-1}(1) ⋯ Q̃_0(1)` and `P̃ = P̃_{j-1}(1) ⋯ P̃_0(1)`; the
   first three are the abstract operators `constraintLaplacian`, `landauProjection` and
   `landauOperator` of these maps (`Core/LandauOperatorPositive.lean`).
+* `ZeroCouplingSetting.chainSeq`: the torus sequence of the order `j`, `levelSeq` for `j ≤ n`
+  (`ZeroCouplingSetting.levelSeq_eq_chainSeq`).
 
 ## Main statements
 
@@ -45,7 +52,8 @@ old sequence, in the absolute units of the chain (`a₀ = L^{-k}`), are `a₀⁻
   `a0_levelSeq`, `sp_levelSeq`: the identifications of the old sequence of a level with the chain.
 * `ZeroCouplingSetting.compressL2_DeltaP_levelSeq_one`, `compressL2_Rs_levelSeq_one`,
   `compressL2_DeltaA_levelSeq_one`: `Δ'_𝖺(1)`, `R(1)` and `Δ_𝖺(1)` of the level are
-  `a₀⁻² levelDeltaPOne`, `levelROne` and `a₀⁻² levelDeltaAOne`.
+  `a₀⁻² levelDeltaPOne`, `levelROne` and `a₀⁻² levelDeltaAOne`; `compressL2_DeltaP_oldSeq_one`,
+  `compressL2_Rs_oldSeq_one`, `compressL2_DeltaA_oldSeq_one`: the same on every full old sequence.
 * `ZeroCouplingSetting.projL2_levelUnitData_embed_valForm1L2`: the embedding of the unit lattice
   of the level into the layer `T^{(j)}` is `a_j⁻¹` times `levelUnitForm1L2` read on the bonds.
 * `ZeroCouplingSetting.chainScales_spacing_sq`: `a_i² = L^{2i} a₀²`, the change of units;
@@ -86,20 +94,64 @@ variable (P : ZeroCouplingSetting G L)
 theorem towerConfig_one (n m : ℕ) : P.towerConfig n m 1 = 1 :=
   Config.cast_one _
 
+/-- **The torus sequence of the order `j`** on the torus `𝕋_m` of the chain for the step `n + 1`:
+the old sequence of the order `j` of the sequence `𝕋 = Ω_1 = ⋯ = Ω_{n+1}`. For `j ≤ n` it is the
+old sequence of the level `j` (`levelSeq_eq_chainSeq`); the order `n + 1` is that of the top level,
+where it is the torus sequence `chainTorus` itself, as for every `j > n + 1`. -/
+abbrev chainSeq (n m j : ℕ) : SeqDom :=
+  RetainedUnit.oldSeq (P.chainTorus n m).toSeqDom j
+
+/-- The torus sequence of the order `j ≤ n + 1` is full of the order `j`. -/
+theorem isFull_chainSeq {n j : ℕ} (hj : j ≤ n + 1) (m : ℕ) : (P.chainSeq n m j).IsFull j :=
+  DomainSeq.isFull_oldSeq_torus _ hj
+
+/-- **The old sequence of the level `j ≤ n` is the torus sequence of the order `j`**: both have the
+domains `Ω_i = 𝕋` for `i ≤ j` and `∅` after. The equality is not definitional. -/
+theorem levelSeq_eq_chainSeq (n m j : ℕ) (hj : j ≤ n) :
+    P.levelSeq n m j hj = P.chainSeq n m j := by
+  unfold levelSeq chainSeq RetainedUnit.oldSeq
+  congr 1
+  funext i
+  exact ite_congr rfl (fun hi ↦ congrArg (P.chainScales n m).toTorus
+    ((ite_eq_left (hi.trans j.le_succ)).trans
+      (ite_eq_left (hi.trans (hj.trans n.le_succ))).symm)) fun _ ↦ rfl
+
+section OldSeq
+
+variable {n m j : ℕ} (D : DomainSeq (P.chainScales n m) P.e Scales.le_mT_torusChain P.R)
+
+/-- **The steps of the levels of an old sequence on the torus of the chain at `1` are those of the
+chain** (`chainLevelStep`): the sequence has the scales of the chain. -/
+theorem levelStep_oldSeq_one :
+    levelStep hG (hS (RetainedUnit.oldSeq D.toSeqDom j)) (RetainedUnit.oldSeq D.toSeqDom j).mT
+      (RetainedUnit.oldSeq D.toSeqDom j).k (Average.InBall P.r) Average.logU 1 =
+      P.chainLevelStep n m 1 :=
+  congrArg (levelStep hG _ _ _ _ _) (P.towerConfig_one n m).symm
+
+/-- **The coarse gauge averages of the levels of an old sequence on the torus of the chain at `1`
+are those of the chain** (`chainLevelGaugeAverage`). -/
+theorem levelGaugeAverage_oldSeq_one :
+    levelGaugeAverage hG (hS (RetainedUnit.oldSeq D.toSeqDom j))
+      (RetainedUnit.oldSeq D.toSeqDom j).mT (RetainedUnit.oldSeq D.toSeqDom j).k
+      (Average.InBall P.r) Average.logU 1 = P.chainLevelGaugeAverage n m 1 :=
+  congrArg (levelGaugeAverage hG _ _ _ _ _) (P.towerConfig_one n m).symm
+
+end OldSeq
+
 /-- **The steps of the levels of the old sequence of the level `j` at `1` are those of the chain**
-(`chainLevelStep`): the sequence has the scales of the chain. -/
+(`levelStep_oldSeq_one`). -/
 theorem levelStep_levelSeq_one (n m j : ℕ) (hj : j ≤ n) :
     levelStep hG (hS (P.levelSeq n m j hj)) (P.levelSeq n m j hj).mT (P.levelSeq n m j hj).k
       (Average.InBall P.r) Average.logU 1 = P.chainLevelStep n m 1 :=
-  congrArg (levelStep hG _ _ _ _ _) (P.towerConfig_one n m).symm
+  P.levelStep_oldSeq_one (P.levelTorus n m j hj)
 
 /-- **The coarse gauge averages of the levels of the old sequence of the level `j` at `1` are those
-of the chain** (`chainLevelGaugeAverage`). -/
+of the chain** (`levelGaugeAverage_oldSeq_one`). -/
 theorem levelGaugeAverage_levelSeq_one (n m j : ℕ) (hj : j ≤ n) :
     levelGaugeAverage hG (hS (P.levelSeq n m j hj)) (P.levelSeq n m j hj).mT
       (P.levelSeq n m j hj).k (Average.InBall P.r) Average.logU 1 =
       P.chainLevelGaugeAverage n m 1 :=
-  congrArg (levelGaugeAverage hG _ _ _ _ _) (P.towerConfig_one n m).symm
+  P.levelGaugeAverage_oldSeq_one (P.levelTorus n m j hj)
 
 /-- **The covariant derivative `D_1` at the spacing `1` of the fine lattice of the old sequence of
 a level at `1` is the coarse gauge action `D̄_0(1)` of the chain** (`levelGaugeAction_zero`). -/
@@ -206,44 +258,88 @@ def levelBlockOperatorOne (n m j : ℕ) :
   LinearMap.blockFormInverse (P.levelDeltaAOne n m j) (seqComp (P.chainLevelStep n m 1) j) -
     ((L : ℝ) ^ (2 * j))⁻¹ • LinearMap.id
 
+section OldSeq
+
+variable {n m j : ℕ} (D : DomainSeq (P.chainScales n m) P.e Scales.le_mT_torusChain P.R)
+  (h : (RetainedUnit.oldSeq D.toSeqDom j).IsFull j)
+
+include h
+
+/-- **`Δ'_𝖺(1)` of a full old sequence of the order `j` on the torus of the chain is `a₀⁻²` times
+`levelDeltaPOne`** (Core `def:operators`(ii);
+`Lattices.SeqDom.IsFull.compressL2_DeltaP_eq` at `U = 1`). -/
+theorem compressL2_DeltaP_oldSeq_one :
+    compressL2 hG ((DeltaP (RetainedUnit.oldSeq D.toSeqDom j) (Average.InBall P.r) Average.logU 1
+      1).restrictScalars ℝ) =
+      ((P.chainScales n m).spacing 0 ^ 2)⁻¹ • P.levelDeltaPOne n m j := by
+  rw [h.compressL2_DeltaP_eq hG LatticeKappa.isGField_one
+      (hasTransportsIn_one Average.logU_one), h.siteAverageL2_one hG Average.logU_one,
+    show covariantDerivative hG 1 (1 : Config N (SequenceAverages.N0
+      (RetainedUnit.oldSeq D.toSeqDom j))) = _ from
+        P.covariantDerivative_levelSeq_one n m 0 n.zero_le,
+    levelGaugeAverage_oldSeq_one,
+    show a0 (RetainedUnit.oldSeq D.toSeqDom j) = _ from D.a0_toSeqDom]
+  rfl
+
+/-- **`R(1)` of a full old sequence of the order `j` on the torus of the chain is `levelROne`**
+(Core `def:operators`(iii); `Lattices.SeqDom.IsFull.compressL2_Rs_eq` at `U = 1`). -/
+theorem compressL2_Rs_oldSeq_one :
+    compressL2 hG ((Rs (RetainedUnit.oldSeq D.toSeqDom j) hG (Average.InBall P.r) Average.logU 1 1
+      Set.univ).restrictScalars ℝ) = P.levelROne n m j := by
+  rw [h.compressL2_Rs_eq hG LatticeKappa.isGField_one
+      (hasTransportsIn_one Average.logU_one), h.siteAverageL2_one hG Average.logU_one,
+    show covariantDerivative hG 1 (1 : Config N (SequenceAverages.N0
+      (RetainedUnit.oldSeq D.toSeqDom j))) = _ from
+        P.covariantDerivative_levelSeq_one n m 0 n.zero_le,
+    levelGaugeAverage_oldSeq_one]
+  rfl
+
+/-- **`Δ_𝖺(1)` of a full old sequence of the order `j` on the torus of the chain is `a₀⁻²` times
+`levelDeltaAOne`** (Core `def:operators`(iv);
+`Lattices.SeqDom.IsFull.compressL2_DeltaA_eq` at `U = 1`), the `1`-forms read through the
+currying. -/
+theorem compressL2_DeltaA_oldSeq_one :
+    compressL2 hG (((curryF (SequenceAverages.N0 (RetainedUnit.oldSeq D.toSeqDom j))).symm.conj
+      (DeltaA (RetainedUnit.oldSeq D.toSeqDom j) hG (Average.InBall P.r) Average.logU 1 1 Set.univ
+        (aC_ne _))).restrictScalars ℝ) =
+      ((P.chainScales n m).spacing 0 ^ 2)⁻¹ • P.levelDeltaAOne n m j := by
+  rw [h.compressL2_DeltaA_eq hG LatticeKappa.isGField_one
+      (hasTransportsIn_one Average.logU_one) (preservesLie_Qseq_one hG _ Average.logU_one),
+    h.siteAverageL2_one hG Average.logU_one, h.bondAverageL2_one hG Average.logU_one,
+    show covariantDerivative hG 1 (1 : Config N (SequenceAverages.N0
+      (RetainedUnit.oldSeq D.toSeqDom j))) = _ from
+        P.covariantDerivative_levelSeq_one n m 0 n.zero_le,
+    show levelHessian hG (1 : Config N (SequenceAverages.N0 (RetainedUnit.oldSeq D.toSeqDom j))) = _
+      from P.levelHessian_levelSeq_one n m 0 n.zero_le,
+    levelStep_oldSeq_one, levelGaugeAverage_oldSeq_one,
+    show a0 (RetainedUnit.oldSeq D.toSeqDom j) = _ from D.a0_toSeqDom, one_div]
+  rfl
+
+end OldSeq
+
 /-- **`Δ'_𝖺(1)` of the old sequence of the level `j` is `a₀⁻²` times `levelDeltaPOne`** (Core
-`def:operators`(ii); `Lattices.SeqDom.IsFull.compressL2_DeltaP_eq` at `U = 1`). -/
+`def:operators`(ii); `compressL2_DeltaP_oldSeq_one`). -/
 theorem compressL2_DeltaP_levelSeq_one (n m j : ℕ) (hj : j ≤ n) :
     compressL2 hG ((DeltaP (P.levelSeq n m j hj) (Average.InBall P.r) Average.logU 1
       1).restrictScalars ℝ) =
-      ((P.chainScales n m).spacing 0 ^ 2)⁻¹ • P.levelDeltaPOne n m j := by
-  rw [(P.isFull_levelSeq n m j hj).compressL2_DeltaP_eq hG LatticeKappa.isGField_one
-      (hasTransportsIn_one Average.logU_one),
-    (P.isFull_levelSeq n m j hj).siteAverageL2_one hG Average.logU_one,
-    covariantDerivative_levelSeq_one, levelGaugeAverage_levelSeq_one, a0_levelSeq]
-  rfl
+      ((P.chainScales n m).spacing 0 ^ 2)⁻¹ • P.levelDeltaPOne n m j :=
+  P.compressL2_DeltaP_oldSeq_one _ (P.isFull_levelSeq n m j hj)
 
 /-- **`R(1)` of the old sequence of the level `j` is `levelROne`** (Core `def:operators`(iii);
-`Lattices.SeqDom.IsFull.compressL2_Rs_eq` at `U = 1`). -/
+`compressL2_Rs_oldSeq_one`). -/
 theorem compressL2_Rs_levelSeq_one (n m j : ℕ) (hj : j ≤ n) :
     compressL2 hG ((Rs (P.levelSeq n m j hj) hG (Average.InBall P.r) Average.logU 1 1
-      Set.univ).restrictScalars ℝ) = P.levelROne n m j := by
-  rw [(P.isFull_levelSeq n m j hj).compressL2_Rs_eq hG LatticeKappa.isGField_one
-      (hasTransportsIn_one Average.logU_one),
-    (P.isFull_levelSeq n m j hj).siteAverageL2_one hG Average.logU_one,
-    covariantDerivative_levelSeq_one, levelGaugeAverage_levelSeq_one]
-  rfl
+      Set.univ).restrictScalars ℝ) = P.levelROne n m j :=
+  P.compressL2_Rs_oldSeq_one _ (P.isFull_levelSeq n m j hj)
 
 /-- **`Δ_𝖺(1)` of the old sequence of the level `j` is `a₀⁻²` times `levelDeltaAOne`** (Core
-`def:operators`(iv); `Lattices.SeqDom.IsFull.compressL2_DeltaA_eq` at `U = 1`), the `1`-forms read
-through the currying. -/
+`def:operators`(iv); `compressL2_DeltaA_oldSeq_one`), the `1`-forms read through the currying. -/
 theorem compressL2_DeltaA_levelSeq_one (n m j : ℕ) (hj : j ≤ n) :
     compressL2 hG (((curryF (SequenceAverages.N0 (P.levelSeq n m j hj))).symm.conj
       (DeltaA (P.levelSeq n m j hj) hG (Average.InBall P.r) Average.logU 1 1 Set.univ
         (aC_ne _))).restrictScalars ℝ) =
-      ((P.chainScales n m).spacing 0 ^ 2)⁻¹ • P.levelDeltaAOne n m j := by
-  rw [(P.isFull_levelSeq n m j hj).compressL2_DeltaA_eq hG LatticeKappa.isGField_one
-      (hasTransportsIn_one Average.logU_one) (preservesLie_Qseq_one hG _ Average.logU_one),
-    (P.isFull_levelSeq n m j hj).siteAverageL2_one hG Average.logU_one,
-    (P.isFull_levelSeq n m j hj).bondAverageL2_one hG Average.logU_one,
-    covariantDerivative_levelSeq_one, levelHessian_levelSeq_one, levelStep_levelSeq_one,
-    levelGaugeAverage_levelSeq_one, a0_levelSeq, one_div]
-  rfl
+      ((P.chainScales n m).spacing 0 ^ 2)⁻¹ • P.levelDeltaAOne n m j :=
+  P.compressL2_DeltaA_oldSeq_one _ (P.isFull_levelSeq n m j hj)
 
 /-- **The block operator `(Q G_1 Q^*)⁻¹ - 𝖺` of the level `j` at `U = 1` is `a₀⁻²` times
 `levelBlockOperatorOne`** (Core `eq:unit-form`), read on the bonds of the layer `T^{(j)}`

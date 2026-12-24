@@ -117,12 +117,15 @@ import CoreLean.WilsonLoop.Core.BlockAverageLocality
 import CoreLean.WilsonLoop.Core.BlockAverageNearOne
 import CoreLean.WilsonLoop.Core.BlockClosedAverages
 import CoreLean.WilsonLoop.Core.BlockFormInverseCompression
+import CoreLean.WilsonLoop.Core.BlockInverseForm
+import CoreLean.WilsonLoop.Core.BlockInverseKernelOne
 import CoreLean.WilsonLoop.Core.BlockLineAverage
 import CoreLean.WilsonLoop.Core.BlockMeanTransports
 import CoreLean.WilsonLoop.Core.BlockNormParts
 import CoreLean.WilsonLoop.Core.BlockOffsetDecomposition
 import CoreLean.WilsonLoop.Core.BlockSeminorm
 import CoreLean.WilsonLoop.Core.BlockSeminormKinds
+import CoreLean.WilsonLoop.Core.BlockStepSymbol
 import CoreLean.WilsonLoop.Core.BlocksPatches
 import CoreLean.WilsonLoop.Core.BondBlocks
 import CoreLean.WilsonLoop.Core.BondCurvature
@@ -159,6 +162,7 @@ import CoreLean.WilsonLoop.Core.BoxEntryGauge
 import CoreLean.WilsonLoop.Core.BoxFluctuation
 import CoreLean.WilsonLoop.Core.BoxFluctuationEnds
 import CoreLean.WilsonLoop.Core.BoxGaussianBounds
+import CoreLean.WilsonLoop.Core.BoxGradientLower
 import CoreLean.WilsonLoop.Core.BoxHessianBounds
 import CoreLean.WilsonLoop.Core.BoxIntegralSmallness
 import CoreLean.WilsonLoop.Core.BoxPoincare
@@ -167,6 +171,8 @@ import CoreLean.WilsonLoop.Core.BoxResampling
 import CoreLean.WilsonLoop.Core.BoxSlice
 import CoreLean.WilsonLoop.Core.BoxStageInvariance
 import CoreLean.WilsonLoop.Core.BoxStencilSymbol
+import CoreLean.WilsonLoop.Core.BoxStencilTwist
+import CoreLean.WilsonLoop.Core.BoxSymbolBounds
 import CoreLean.WilsonLoop.Core.BoxTests
 import CoreLean.WilsonLoop.Core.BoxWeight
 import CoreLean.WilsonLoop.Core.BoxWeightLocality
@@ -352,6 +358,7 @@ import CoreLean.WilsonLoop.Core.FibreMinimiser
 import CoreLean.WilsonLoop.Core.FibreSymbol
 import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
 import CoreLean.WilsonLoop.Core.FibreSymbolBlockFormInverse
+import CoreLean.WilsonLoop.Core.FibreSymbolCellBound
 import CoreLean.WilsonLoop.Core.FibreSymbolCoercive
 import CoreLean.WilsonLoop.Core.FibreSymbolLandau
 import CoreLean.WilsonLoop.Core.FibreSymbolSeqComp
@@ -408,6 +415,7 @@ import CoreLean.WilsonLoop.Core.FreeMinimiserRegular
 import CoreLean.WilsonLoop.Core.FullSeqAverageOne
 import CoreLean.WilsonLoop.Core.FullSeqBlockFormOne
 import CoreLean.WilsonLoop.Core.FullSeqConstraints
+import CoreLean.WilsonLoop.Core.FullSeqInverseForms
 import CoreLean.WilsonLoop.Core.FullSeqLayerEmbed
 import CoreLean.WilsonLoop.Core.FullSeqLayers
 import CoreLean.WilsonLoop.Core.FullSeqOperators
@@ -512,6 +520,7 @@ import CoreLean.WilsonLoop.Core.LandauLift
 import CoreLean.WilsonLoop.Core.LandauLinePairDomain
 import CoreLean.WilsonLoop.Core.LandauLogCoordinates
 import CoreLean.WilsonLoop.Core.LandauMap
+import CoreLean.WilsonLoop.Core.LandauOperatorCLM
 import CoreLean.WilsonLoop.Core.LandauOperatorIntertwining
 import CoreLean.WilsonLoop.Core.LandauOperatorPositive
 import CoreLean.WilsonLoop.Core.LandauOperatorRealForm
@@ -519,6 +528,7 @@ import CoreLean.WilsonLoop.Core.LandauOperatorsAnalytic
 import CoreLean.WilsonLoop.Core.LandauOperatorsReal
 import CoreLean.WilsonLoop.Core.LandauOperatorsStar
 import CoreLean.WilsonLoop.Core.LandauOperatorsTendsto
+import CoreLean.WilsonLoop.Core.LandauSumOfSquares
 import CoreLean.WilsonLoop.Core.LandauSymbolsKernel
 import CoreLean.WilsonLoop.Core.LandauSystemOne
 import CoreLean.WilsonLoop.Core.LandauSystemOneKernel
@@ -588,6 +598,7 @@ import CoreLean.WilsonLoop.Core.LevelGammaOneSymbol
 import CoreLean.WilsonLoop.Core.LevelGaugeAverage
 import CoreLean.WilsonLoop.Core.LevelGaugeAverageComposite
 import CoreLean.WilsonLoop.Core.LevelGaugeFormSymbol
+import CoreLean.WilsonLoop.Core.LevelGaugeParameterSymbol
 import CoreLean.WilsonLoop.Core.LevelGaugeVertexFamilies
 import CoreLean.WilsonLoop.Core.LevelGreenVertices
 import CoreLean.WilsonLoop.Core.LevelLandauAnalytic
@@ -595,11 +606,14 @@ import CoreLean.WilsonLoop.Core.LevelLandauConfig
 import CoreLean.WilsonLoop.Core.LevelLandauConfigAd
 import CoreLean.WilsonLoop.Core.LevelLandauConfigDilation
 import CoreLean.WilsonLoop.Core.LevelLandauConfigMeans
+import CoreLean.WilsonLoop.Core.LevelLandauFactors
 import CoreLean.WilsonLoop.Core.LevelLandauGaugeCovariance
 import CoreLean.WilsonLoop.Core.LevelLandauGaugeOrbit
 import CoreLean.WilsonLoop.Core.LevelLandauInvertible
 import CoreLean.WilsonLoop.Core.LevelLandauLift
 import CoreLean.WilsonLoop.Core.LevelLandauLiftOrbit
+import CoreLean.WilsonLoop.Core.LevelLandauSymbols
+import CoreLean.WilsonLoop.Core.LevelLaplacianLowerOne
 import CoreLean.WilsonLoop.Core.LevelLayerAverageSymbols
 import CoreLean.WilsonLoop.Core.LevelLayerCovariance
 import CoreLean.WilsonLoop.Core.LevelLift
@@ -610,6 +624,7 @@ import CoreLean.WilsonLoop.Core.LevelLiftPolarisation
 import CoreLean.WilsonLoop.Core.LevelLinearSetting
 import CoreLean.WilsonLoop.Core.LevelLogCoordinates
 import CoreLean.WilsonLoop.Core.LevelLogTaylorSymbols
+import CoreLean.WilsonLoop.Core.LevelLowerBoundsOne
 import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
 import CoreLean.WilsonLoop.Core.LevelMinimiserData
 import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
@@ -646,8 +661,10 @@ import CoreLean.WilsonLoop.Core.LevelStepTranslation
 import CoreLean.WilsonLoop.Core.LevelSums
 import CoreLean.WilsonLoop.Core.LevelTopSplit
 import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
+import CoreLean.WilsonLoop.Core.LevelUniformLandau
 import CoreLean.WilsonLoop.Core.LevelUnitGaugeAverage
 import CoreLean.WilsonLoop.Core.LevelUnitLattice
+import CoreLean.WilsonLoop.Core.LevelUnitSymbols
 import CoreLean.WilsonLoop.Core.LieCCompression
 import CoreLean.WilsonLoop.Core.LieForm
 import CoreLean.WilsonLoop.Core.LieFormAnalytic
@@ -783,7 +800,9 @@ import CoreLean.WilsonLoop.Core.OneLoopSymbol
 import CoreLean.WilsonLoop.Core.OneLoopSymbolBounds
 import CoreLean.WilsonLoop.Core.OneLoopSymbolContDiff
 import CoreLean.WilsonLoop.Core.OneLoopSymbolJets
+import CoreLean.WilsonLoop.Core.OneLoopSymbolSplit
 import CoreLean.WilsonLoop.Core.OneLoopTadpoleBubble
+import CoreLean.WilsonLoop.Core.OneLoopTorusSymbol
 import CoreLean.WilsonLoop.Core.OneLoopTotal
 import CoreLean.WilsonLoop.Core.OneLoopWindow
 import CoreLean.WilsonLoop.Core.OperationFactors
@@ -875,6 +894,7 @@ import CoreLean.WilsonLoop.Core.ReFormL2OperatorLinear
 import CoreLean.WilsonLoop.Core.RealNearTrivial
 import CoreLean.WilsonLoop.Core.RealRegimeGauge
 import CoreLean.WilsonLoop.Core.RealUnitAverage
+import CoreLean.WilsonLoop.Core.ReblockBlockInverse
 import CoreLean.WilsonLoop.Core.ReblockInvariance
 import CoreLean.WilsonLoop.Core.ReducedRegions
 import CoreLean.WilsonLoop.Core.ReferenceBondStencil
@@ -917,6 +937,7 @@ import CoreLean.WilsonLoop.Core.SecondDiffClass.ContDiff
 import CoreLean.WilsonLoop.Core.SecondOrderDilation
 import CoreLean.WilsonLoop.Core.SecondOrderVanishing
 import CoreLean.WilsonLoop.Core.SecondOrderVanishingMatrix
+import CoreLean.WilsonLoop.Core.SeqCompSymbolBound
 import CoreLean.WilsonLoop.Core.SeqDomBridge
 import CoreLean.WilsonLoop.Core.SeqDomComparison
 import CoreLean.WilsonLoop.Core.SeqDomDilation
@@ -956,6 +977,7 @@ import CoreLean.WilsonLoop.Core.SignedPermPairTransport
 import CoreLean.WilsonLoop.Core.SignedPermRelativeAverage
 import CoreLean.WilsonLoop.Core.SignedPermSequenceAverages
 import CoreLean.WilsonLoop.Core.SingleMark
+import CoreLean.WilsonLoop.Core.SingularFactorTwist
 import CoreLean.WilsonLoop.Core.SiteGraph
 import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 import CoreLean.WilsonLoop.Core.SiteSets
@@ -1181,6 +1203,7 @@ import CoreLean.WilsonLoop.Core.TowerGradientSymbol
 import CoreLean.WilsonLoop.Core.TowerPropagatorSymbol
 import CoreLean.WilsonLoop.Core.TowerRangeProjSymbol
 import CoreLean.WilsonLoop.Core.TowerStencilVertices
+import CoreLean.WilsonLoop.Core.TowerStepSymbol
 import CoreLean.WilsonLoop.Core.TranslatedDataOperators
 import CoreLean.WilsonLoop.Core.TranslationCovariance
 import CoreLean.WilsonLoop.Core.TreatedBoxRegion
@@ -1189,6 +1212,8 @@ import CoreLean.WilsonLoop.Core.TrivialFieldTests
 import CoreLean.WilsonLoop.Core.TrivialMoveConditions
 import CoreLean.WilsonLoop.Core.TrivialTerm
 import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
+import CoreLean.WilsonLoop.Core.UniformLandau
+import CoreLean.WilsonLoop.Core.UniformLandauGauge
 import CoreLean.WilsonLoop.Core.UnitAverage
 import CoreLean.WilsonLoop.Core.UnitAverageBondBridge
 import CoreLean.WilsonLoop.Core.UnitAverageBridge
@@ -1272,6 +1297,7 @@ import CoreLean.WilsonLoop.Core.VertexSymbolsContDiff
 import CoreLean.WilsonLoop.Core.VertexSymbolsContDiffOff
 import CoreLean.WilsonLoop.Core.VertexSymbolsContinuous
 import CoreLean.WilsonLoop.Core.VertexSymbolsJetBounds
+import CoreLean.WilsonLoop.Core.VertexSymbolsOneLoopBounds
 import CoreLean.WilsonLoop.Core.VertexSymbolsSecondOrder
 import CoreLean.WilsonLoop.Core.VertexSymbolsSecondOrderPart
 import CoreLean.WilsonLoop.Core.VertexSymbolsVanishingBounds
@@ -1387,6 +1413,9 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Slope
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.DiffeomorphOn
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Add
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Bound
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CompCLM
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.ConstrainedPseudoInverse
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CovariantSMul
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Curry
@@ -1403,6 +1432,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MultilinearApply
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiApply
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiMap
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PseudoInverse
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondOdd
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.StarProjection
@@ -1439,18 +1469,25 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConjAdjoint
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedPseudoInverse
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CubicLattice
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GaugeFixingDeterminant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.InverseLowerBound
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormSqForm
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PhaseSum
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PhaseTwist
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiL2
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiLpBlockSum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveInverse
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveOpen
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProdL2
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverseBound
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverseIsometry
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.RegularisedSchur
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.RelativeTrace
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
@@ -1583,6 +1620,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormAverageInverseSq
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormBilin
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormBlockFormInverse
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormCell
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormCoercive
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormConj
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
