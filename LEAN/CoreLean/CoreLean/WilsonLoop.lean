@@ -641,6 +641,7 @@ public import CoreLean.WilsonLoop.Core.GaugeFixingWeight
 public import CoreLean.WilsonLoop.Core.GaugeInvariantHessianOne
 public import CoreLean.WilsonLoop.Core.GaugeNumbers
 public import CoreLean.WilsonLoop.Core.GaugeParameterBridge
+public import CoreLean.WilsonLoop.Core.GaugeParameterDeriv
 public import CoreLean.WilsonLoop.Core.GaugeParameterMultiplier
 public import CoreLean.WilsonLoop.Core.GaugeParameterOne
 public import CoreLean.WilsonLoop.Core.GaugeParameterSymbol

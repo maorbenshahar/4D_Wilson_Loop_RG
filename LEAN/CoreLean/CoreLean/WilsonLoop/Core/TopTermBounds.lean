@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ComplexDerivFamily
+public import CoreLean.WilsonLoop.Core.GaugeParameterDeriv
 public import CoreLean.WilsonLoop.Core.LandauLineOperators
 public import CoreLean.WilsonLoop.Core.LevelLinearSetting
 public import CoreLean.WilsonLoop.Core.TopCurrentBounds
@@ -166,6 +167,9 @@ theorem eventually_hasTopFibreVertexBoundsAlong_cosetLevelMixedTerm [ConnectedSp
   have _ := @complexDerivFamily_add.{0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @complexDerivFamily_sub.{0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @complexDerivFamily_const_smul.{0, 0, 0, 0, 0, 0, 0, 0}
+  -- the derivative of the gauge parameter on the fields `H x`, at the momentum `p + q`
+  have _ := @norm_complexDerivMap_cosetLevelGaugeParameter_le.{0, 0}
+  have _ := @norm_levelUnitGaugeAction_complexDerivMap_cosetLevelGaugeParameter_le.{0, 0}
   -- The vertices of `H`, from the same operators on the complex lines (`S-lem:top-taylor` (ii)).
   have _ := @exists_retainedLandauOperatorsAt_isLandauLine_current
   sorry
