@@ -185,9 +185,9 @@ theorem newStepTerm_mulIntegrand_eq_withIntegrand (hT : T.HasReferenceFamilies)
       (t.newStepTerm c f T hT Ω R t' Λ).withIntegrand (t.newStepIntegrandMul c f T hT Ω R t' Λ W)
         (t.measurable_newStepIntegrandMul c f T hT Ω R t' Λ W) := by
   set u := (t.mulIntegrand W hW).newStepTerm c (f.mulIntegrand W hW) T hT Ω R t' Λ
-  have e : u = t.stepTermOfIntegrand c f T Ω R Λ u.integrand u.measurable_integrand := rfl
+  have e : u = t.stepTermOfIntegrand c f T hT Ω R Λ u.integrand u.measurable_integrand := rfl
   rw [e]
-  exact t.stepTermOfIntegrand_congr c f T Ω R Λ _ _
+  exact t.stepTermOfIntegrand_congr c f T hT Ω R Λ _ _
     (funext (t.integrand_newStepTerm_mulIntegrand c f T hT Ω R t' Λ W hW))
 
 variable {t c f T} in

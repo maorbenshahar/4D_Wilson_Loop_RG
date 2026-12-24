@@ -73,9 +73,10 @@ characterising properties: its measure is the image of the measure of `ϱ_n` und
 * **What is still owed** (the same as for `stepTerm`, ledger): the new terms carry the action, the
   fluctuation fields and the pending variables of the old term at the base point of the fibre,
   not the action `𝒩` of `eq:step-exponent` with the local form of `𝐓_{n+1}` (the weights of the
-  components, `𝔑`, `𝔚`, `𝗃_b` and the factors `𝗓_c` of `lem:jacobian-factor`), and their history
-  set does not ask `def:history`(ii)(b),(c).  So no clause of `IsDensity` is claimed for
-  `T ϱ_n` here; the measure is the Core's.
+  components, `𝔑`, `𝔚`, `𝗃_b` and the factors `𝗓_c` of `lem:jacobian-factor`).  So no clause of
+  `IsDensity` is claimed for `T ϱ_n` here; the measure is the Core's.  That the data of its terms
+  have a history at the points of their history sets, and that these carry the integrands, is in
+  `Core/StepTermHistory.lean`.
 * **The couplings.**  `DensityCouplings` holds the couplings, the coefficients and the families of
   regular terms of all the scales, so the couplings of `T ϱ_n` are those of `ϱ_n`; that its
   families at the scale `n + 1` are `𝐄^{(n+1)}`, `𝐄^{(n+1)}_c` (`thm:step-density`(ii)) is a
@@ -188,7 +189,7 @@ open scoped Classical in
 of a density under the hypotheses of `prop:boundary-change` the integrand is Borel
 (`measurable_stepTermIntegrand`), and the new term is `stepTerm` (`newStepTerm_eq_stepTerm`). -/
 def newStepTerm : CoreTerm C G (n + 1) :=
-  t.stepTermOfIntegrand c f T Ω R Λ
+  t.stepTermOfIntegrand c f T hT Ω R Λ
     (if Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ) then
       t.stepTermIntegrand c f T hT Ω R t' Λ else 0)
     (by split_ifs with h; exacts [h, measurable_const])
@@ -197,7 +198,7 @@ variable {t c f T hT Ω R t' Λ} in
 /-- **The new term is `stepTerm` when the integrand of the latter is Borel.** -/
 theorem newStepTerm_eq_stepTerm (hm : Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ)) :
     t.newStepTerm c f T hT Ω R t' Λ = t.stepTerm c f T hT Ω R t' Λ hm :=
-  t.stepTermOfIntegrand_congr c f T Ω R Λ _ _ (ite_eq_left hm)
+  t.stepTermOfIntegrand_congr c f T hT Ω R Λ _ _ (ite_eq_left hm)
 
 open scoped Classical in
 /-- The integrand of the new term: `stepTermIntegrand` where it is Borel, `0` otherwise. -/
@@ -306,7 +307,7 @@ theorem formation_newStepTerm :
 
 @[simp]
 theorem history_newStepTerm :
-    (t.newStepTerm c f T hT Ω R t' Λ).history = t.stepTermHistory c f T Ω R Λ :=
+    (t.newStepTerm c f T hT Ω R t' Λ).history = t.stepTermHistory c f T hT Ω R Λ :=
   rfl
 
 /-- The data of the new term are those of the new sequence at the fibre; with the action, the
