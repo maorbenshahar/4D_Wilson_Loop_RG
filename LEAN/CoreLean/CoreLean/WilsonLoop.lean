@@ -369,7 +369,6 @@ public import CoreLean.WilsonLoop.Core.ConstituentPot
 public import CoreLean.WilsonLoop.Core.ConstituentPotHolo
 public import CoreLean.WilsonLoop.Core.ConstituentPotTransform
 public import CoreLean.WilsonLoop.Core.ConstituentPotentials
-public import CoreLean.WilsonLoop.Core.ConstrainedInverseVertices
 public import CoreLean.WilsonLoop.Core.ConstraintJacobian
 public import CoreLean.WilsonLoop.Core.ConstraintLocality
 public import CoreLean.WilsonLoop.Core.ConstructionROperation
