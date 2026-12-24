@@ -146,7 +146,8 @@ theorem freeDataProperty (h : P.IsFreeDataAction 𝔱 n hn Z Λ m R₁ V α r Cg
         (hB' : ∀ c, ‖(B' c : Matrix (Fin N) (Fin N) ℂ)‖ ≤ ε) : ‖B'‖ ≤ ε :=
       (pi_norm_le_iff_of_nonneg hε₀).2 hB'
     refine ⟨fun B' c ↦ if hc : c.1 ∈ C.freeBonds n hn Λ then (f B').ofInner ⟨c.1, hc⟩ else 0,
-      differentiableOn_pi.2 fun c ↦ ?_, fun B' _ c hc ↦ dite_eq_right fun h' ↦ (Finset.mem_sdiff.1 h').2 hc,
+      differentiableOn_pi.2 fun c ↦ ?_,
+      fun B' _ c hc ↦ dite_eq_right fun h' ↦ (Finset.mem_sdiff.1 h').2 hc,
       fun B' hB' c ↦ ?_, fun B' hB' ↦ ?_⟩
     · by_cases hc : c.1 ∈ C.freeBonds n hn Λ
       · simp only [hc, ↓reduceDIte]
