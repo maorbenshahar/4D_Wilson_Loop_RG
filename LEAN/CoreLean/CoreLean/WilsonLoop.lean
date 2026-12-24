@@ -1601,6 +1601,7 @@ public import CoreLean.WilsonLoop.Core.TopIntegralBound
 public import CoreLean.WilsonLoop.Core.TopLogField
 public import CoreLean.WilsonLoop.Core.TopTaylorLine
 public import CoreLean.WilsonLoop.Core.TopTermBounds
+public import CoreLean.WilsonLoop.Core.TopTransverseMinimiser
 public import CoreLean.WilsonLoop.Core.TopVertexBounds
 public import CoreLean.WilsonLoop.Core.TopVertexBoundsSum
 public import CoreLean.WilsonLoop.Core.TopVertexSymbols
@@ -1664,6 +1665,7 @@ public import CoreLean.WilsonLoop.Core.TowerStepSymbol
 public import CoreLean.WilsonLoop.Core.TowerTranslationFine
 public import CoreLean.WilsonLoop.Core.TranslatedDataOperators
 public import CoreLean.WilsonLoop.Core.TranslationCovariance
+public import CoreLean.WilsonLoop.Core.TransverseBlochField
 public import CoreLean.WilsonLoop.Core.TreatedBoxRegion
 public import CoreLean.WilsonLoop.Core.TreatedCoupling
 public import CoreLean.WilsonLoop.Core.TreatedLabelLocality
