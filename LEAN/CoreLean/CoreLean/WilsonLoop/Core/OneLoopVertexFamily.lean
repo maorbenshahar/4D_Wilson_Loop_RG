@@ -192,41 +192,81 @@ theorem congr (hA : IsOneLoopVertexFamily l c c' e₀ e₀' ρ σ A w κ M)
     (h : ∀ a q b, A a q b = B a q b) : IsOneLoopVertexFamily l c c' e₀ e₀' ρ σ B w κ M :=
   (funext fun a ↦ funext fun q ↦ funext (h a q) : A = B) ▸ hA
 
+/-- A family which vanishes at `0` has the symbol `0` there, and then the degree at `0` and the
+cost of an insertion may be exchanged. -/
+private theorem exists_symbol_zero (hA : IsOneLoopVertexFamily l c c' e₀ e₀' ρ σ A w κ M)
+    (h0 : ∀ a q, A a q 0 = 0) (h₁ : w + κ ≤ w' + κ') (h₂ : w + 2 * κ ≤ w' + 2 * κ') :
+    ∃ s : VertexSymbols E D V₀ D' V₀',
+      IsVertexFamilyAlong l c c' (fun a ↦ RealForm.piLp (fun _ : Y a ↦ e₀) 2)
+        (fun a ↦ RealForm.piLp (fun _ : Y' a ↦ e₀') 2) ρ σ A s ∧
+      s.HasOneLoopDegree e₀ e₀' w' κ' M ∧ s.f₀ = 0 := by
+  obtain ⟨s, hs, hsb⟩ := hA
+  refine ⟨s.withSymbolZero 0, hs.withSymbolZero ((IsTorusSymbolAlong.const _ 0).congr
+    (fun _ _ _ ↦ by rw [h0, ContinuousLinearMap.toLinearMap_zero, map_zero, blochFibre_zero])
+    fun _ _ ↦ rfl), ⟨?_, fun ν X hX ↦ ?_, fun μ X hX ↦ ?_, fun μ ν X hX ↦ ?_⟩, rfl⟩
+  · have h : (fun q ↦ e₀.cellL e₀' ((s.withSymbolZero 0).f₀ q)) = fun _ ↦ 0 :=
+      funext fun _ ↦ map_zero _
+    rw [h]
+    exact isSingularFactor_zero hsb.nonneg
+  · exact (hsb.first_order ν X hX).mono_degree h₁
+  · exact (hsb.first_order' μ X hX).mono_degree h₁
+  · obtain ⟨a, b, ha, hb, hab⟩ := hsb.second_order μ ν X hX
+    exact ⟨a, b, ha.mono_degree h₂, hb.mono_degree h₂, hab⟩
+
+/-- **The degrees of a family which vanishes at `0`**: only those of its vertices matter, `w + κ`
+for one insertion and `w + 2κ` for two.  The degree at `0` may be negative. -/
+theorem mono_of_apply_zero (hA : IsOneLoopVertexFamily l c c' e₀ e₀' ρ σ A w κ M)
+    (h0 : ∀ a q, A a q 0 = 0) (h₁ : w + κ ≤ w' + κ') (h₂ : w + 2 * κ ≤ w' + 2 * κ') :
+    IsOneLoopVertexFamily l c c' e₀ e₀' ρ σ A w' κ' M :=
+  (hA.exists_symbol_zero h0 h₁ h₂).imp fun _ h ↦ ⟨h.1, h.2.1⟩
+
 /-- **A family which vanishes at `0`** has the symbol `0` there, so the degree of its vertices of
 first order may be counted as the cost of an insertion. -/
 theorem of_apply_zero (hA : IsOneLoopVertexFamily l c c' e₀ e₀' ρ σ A w κ M)
     (h0 : ∀ a q, A a q 0 = 0) (hw : 0 ≤ w) :
-    IsOneLoopVertexFamily l c c' e₀ e₀' ρ σ A 0 (w + κ) M := by
-  obtain ⟨s, hs, hsb⟩ := hA
-  refine ⟨s.withSymbolZero 0, hs.withSymbolZero ((IsTorusSymbolAlong.const _ 0).congr
-    (fun _ _ _ ↦ by rw [h0, ContinuousLinearMap.toLinearMap_zero, map_zero, blochFibre_zero])
-    fun _ _ ↦ rfl), ?_, fun ν X hX ↦ ?_, fun μ X hX ↦ ?_, fun μ ν X hX ↦ ?_⟩
-  · have h : (fun q ↦ e₀.cellL e₀' ((s.withSymbolZero 0).f₀ q)) = fun _ ↦ 0 :=
-      funext fun _ ↦ map_zero _
-    rw [h]
-    exact (isSingularFactor_const _).mono (by simpa using hsb.nonneg)
-  · exact (hsb.first_order ν X hX).mono_degree (by linarith)
-  · exact (hsb.first_order' μ X hX).mono_degree (by linarith)
-  · obtain ⟨a, b, ha, hb, hab⟩ := hsb.second_order μ ν X hX
-    exact ⟨a, b, ha.mono_degree (by linarith), hb.mono_degree (by linarith), hab⟩
+    IsOneLoopVertexFamily l c c' e₀ e₀' ρ σ A 0 (w + κ) M :=
+  hA.mono_of_apply_zero h0 (by linarith) (by linarith)
 
 variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ E₀']
 
-/-- **The bounds of a composite**: the degrees at `0` add. -/
-theorem comp {Γ : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) →
+/-- **The bounds of a composite**: the degrees at `0` add.  The degree of a factor which vanishes at
+`0` may be negative. -/
+theorem comp_of_nonneg_or_apply_zero {Γ : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) →
       PiLp 2 (fun _ : Y' a ↦ E₀') →L[ℝ] PiLp 2 fun _ : Y'' a ↦ E₀''}
     (hΓ : IsOneLoopVertexFamily l c' c'' e₀' e₀'' σ τ Γ w κ M)
-    (hA : IsOneLoopVertexFamily l c c' e₀ e₀' ρ σ A w' κ M') (hw : 0 ≤ w) (hw' : 0 ≤ w')
-    {v : ℝ} (hv : w + w' = v) :
+    (hA : IsOneLoopVertexFamily l c c' e₀ e₀' ρ σ A w' κ M') (hw : 0 ≤ w ∨ ∀ a q, Γ a q 0 = 0)
+    (hw' : 0 ≤ w' ∨ ∀ a q, A a q 0 = 0) {v : ℝ} (hv : w + w' = v) :
     IsOneLoopVertexFamily l c c'' e₀ e₀'' ρ τ (fun a q b ↦ Γ a q b ∘L A a q b) v κ
       (6 * M * M') := by
   have := e₀.finiteDimensional_complex
   have := e₀'.finiteDimensional_complex
   have := e₀''.finiteDimensional_complex
   subst hv
-  obtain ⟨_, ht, htb⟩ := hΓ
-  obtain ⟨_, hs, hsb⟩ := hA
-  exact ⟨_, ht.comp hs, htb.comp hsb hw hw'⟩
+  obtain ⟨_, ht, htb, h⟩ : ∃ t : VertexSymbols E D' V₀' D'' V₀'', IsVertexFamilyAlong l c' c''
+      (fun a ↦ RealForm.piLp (fun _ : Y' a ↦ e₀') 2)
+      (fun a ↦ RealForm.piLp (fun _ : Y'' a ↦ e₀'') 2) σ τ Γ t ∧
+      t.HasOneLoopDegree e₀' e₀'' w κ M ∧ (0 ≤ w ∨ t.f₀ = 0) := by
+    rcases hw with hw | hw
+    · exact hΓ.imp fun _ h ↦ ⟨h.1, h.2, .inl hw⟩
+    · exact (hΓ.exists_symbol_zero hw le_rfl le_rfl).imp fun _ h ↦ ⟨h.1, h.2.1, .inr h.2.2⟩
+  obtain ⟨_, hs, hsb, h'⟩ : ∃ s : VertexSymbols E D V₀ D' V₀', IsVertexFamilyAlong l c c'
+      (fun a ↦ RealForm.piLp (fun _ : Y a ↦ e₀) 2) (fun a ↦ RealForm.piLp (fun _ : Y' a ↦ e₀') 2)
+      ρ σ A s ∧ s.HasOneLoopDegree e₀ e₀' w' κ M' ∧ (0 ≤ w' ∨ s.f₀ = 0) := by
+    rcases hw' with hw | hw
+    · exact hA.imp fun _ h ↦ ⟨h.1, h.2, .inl hw⟩
+    · exact (hA.exists_symbol_zero hw le_rfl le_rfl).imp fun _ h ↦ ⟨h.1, h.2.1, .inr h.2.2⟩
+  exact ⟨_, ht.comp hs, htb.comp_of_nonneg_or_eq_zero hsb h h'⟩
+
+/-- **The bounds of a composite** of families with degrees which are not negative
+(`comp_of_nonneg_or_apply_zero`). -/
+theorem comp {Γ : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) →
+      PiLp 2 (fun _ : Y' a ↦ E₀') →L[ℝ] PiLp 2 fun _ : Y'' a ↦ E₀''}
+    (hΓ : IsOneLoopVertexFamily l c' c'' e₀' e₀'' σ τ Γ w κ M)
+    (hA : IsOneLoopVertexFamily l c c' e₀ e₀' ρ σ A w' κ M') (hw : 0 ≤ w) (hw' : 0 ≤ w')
+    {v : ℝ} (hv : w + w' = v) :
+    IsOneLoopVertexFamily l c c'' e₀ e₀'' ρ τ (fun a q b ↦ Γ a q b ∘L A a q b) v κ
+      (6 * M * M') :=
+  hΓ.comp_of_nonneg_or_apply_zero hA (.inl hw) (.inl hw') hv
 
 /-- **The transposes have the same bounds.** -/
 theorem adjoint (hA : IsOneLoopVertexFamily l c c' e₀ e₀' ρ σ A w κ M) :
