@@ -1315,6 +1315,7 @@ public import CoreLean.WilsonLoop.Core.StepSupport
 public import CoreLean.WilsonLoop.Core.StepTermBound
 public import CoreLean.WilsonLoop.Core.StepTermDensity
 public import CoreLean.WilsonLoop.Core.StepTermExchange
+public import CoreLean.WilsonLoop.Core.StepTermHistory
 public import CoreLean.WilsonLoop.Core.StepTermIdentity
 public import CoreLean.WilsonLoop.Core.StepTermIndex
 public import CoreLean.WilsonLoop.Core.StepTermIntegrable
