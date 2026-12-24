@@ -1,13 +1,12 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ComplexDerivFamily
-public import CoreLean.WilsonLoop.Core.GaugeParameterDeriv
-public import CoreLean.WilsonLoop.Core.LandauLineOperators
 public import CoreLean.WilsonLoop.Core.LevelLinearSetting
+public import CoreLean.WilsonLoop.Core.LevelMinimiserMatrixElements
 public import CoreLean.WilsonLoop.Core.TopAnalyticVertices
 public import CoreLean.WilsonLoop.Core.TopCurrentBounds
 public import CoreLean.WilsonLoop.Core.TopCurrentVertices
 public import CoreLean.WilsonLoop.Core.TopExpansionVertices
+public import CoreLean.WilsonLoop.Core.TopMixedVertices
 public import CoreLean.WilsonLoop.Core.TopQuadraticVertices
 
 /-!
@@ -15,10 +14,9 @@ public import CoreLean.WilsonLoop.Core.TopQuadraticVertices
 
 The two estimates from which `Core/TopFormAssembly.lean` proves the bounds `S-eq:top-vertices` for
 the vertices of the transverse form of the top level, as separate statements: the expansion of the
-form into its four terms, and the bounds of the terms.  Those of the analytic, of the current and of
-the quadratic term are proved in `Core/TopAnalyticVertices.lean`, `Core/TopCurrentVertices.lean` and
-`Core/TopQuadraticVertices.lean`.  **The bound of the mixed term is open**: a theorem without its
-proof.
+form into its four terms, and the bounds of the terms, whose vertices are in
+`Core/TopAnalyticVertices.lean`, `Core/TopCurrentVertices.lean`, `Core/TopQuadraticVertices.lean`
+and `Core/TopMixedVertices.lean`.
 
 ## Main statements
 
@@ -155,28 +153,27 @@ theorem eventually_hasTopFibreVertexBoundsAlong_cosetLevelQuadraticTerm
 
 /-- **The mixed term** `-P_T (Hᵀ K(U, J(U)) H - H₁ᵀ K(1, J(U)) H₁) P_T` satisfies
 `S-eq:top-vertices` (Supplement `S-prop:top-level` (c), "First order in `J` and in `U`"): its first
-vertices vanish, and in the second the other derivative falls on `H`, on `D`, on the gauge parameter
-or on the transports of the defect, at the internal lines `q' ± q`. -/
+vertices vanish, and in the second the other derivative falls on `H`, on `D` or on the gauge
+parameter, at the internal lines `q' ± q`.  The defect of the Hessian is a bracket with the current
+followed by `D` (`hessianDefect_eq`), so that its transports need no derivative of their own. -/
 theorem eventually_hasTopFibreVertexBoundsAlong_cosetLevelMixedTerm [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ C : ℝ, ∀ n : ℕ,
       HasTopFibreVertexBoundsAlong atTop (fun m ↦ P.towerBondChart n m (n + 1) le_rfl)
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
         (fun m q ↦ P.levelTransverseTermFamily n m q (n + 1)
           (P.cosetLevelMixedTerm n m (AddMonoidHom.id _) (planeWave q) · (n + 1))) C := by
-  -- The term is `-(S(B) - S(0)) J(U(B))`, `S(B)` being `Hᵀ K(U(B), ·) H` and linear in the current:
-  have _ := @complexVertex_sub_apply_of_eq_zero.{0, 0, 0, 0, 0, 0, 0}
-  have _ := @complexVertex₂_sub_apply_of_eq_zero.{0, 0, 0, 0, 0, 0, 0, 0, 0}
-  -- the derivative of `S`, a sum of composites and of their transposes
-  have _ := @complexDerivFamily_comp_comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @complexDerivFamily_adjoint.{0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @complexDerivFamily_add.{0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @complexDerivFamily_sub.{0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @complexDerivFamily_const_smul.{0, 0, 0, 0, 0, 0, 0, 0}
-  -- the derivative of the gauge parameter on the fields `H x`, at the momentum `p + q`
-  have _ := @norm_complexDerivMap_cosetLevelGaugeParameter_le.{0, 0}
-  have _ := @norm_levelUnitGaugeAction_complexDerivMap_cosetLevelGaugeParameter_le.{0, 0}
-  -- The vertices of `H`, from the same operators on the complex lines (`S-lem:top-taylor` (ii)).
-  have _ := @exists_retainedLandauOperatorsAt_isLandauLine_current
-  sorry
+  obtain ⟨a, ha₀, ha⟩ := (LieSpace.realForm G.lieInput_of_compactSpace).exists_norm_toWithInner_le
+  obtain ⟨b, hb₀, hb⟩ := (LieSpace.realForm G.lieInput_of_compactSpace).exists_norm_le_toWithInner
+  let ι := LinearMap.toContinuousLinearMap (LieSpace.realForm G.lieInput_of_compactSpace).incl
+  obtain ⟨C, _, hC⟩ := exists_eventually_norm_levelLandauMinimiser_one_le (G := G) (L := L)
+  obtain ⟨D₁, _, hD⟩ := exists_eventually_norm_fderiv_levelUnitGaugeAction_le (G := G) (L := L)
+  obtain ⟨H₁, _, hH⟩ := exists_eventually_norm_fderiv_levelLandauMinimiser_le (G := G) (L := L)
+  obtain ⟨J₁, hJ₁, h₁⟩ := exists_eventually_norm_fderiv_levelUnitCurrent_le (G := G) (L := L)
+  filter_upwards [hC, hD, hH, h₁, eventually_chainLandauConfig_translation,
+    eventually_isEquivariantNear_levelUnitCurrent] with P hC hD hH h₁ hτ hJ
+  exact ⟨_, fun n ↦ P.hasTopFibreVertexBoundsAlong_cosetLevelMixedTerm n ha₀ hb₀ (norm_nonneg ι)
+    (le_max_right C 1) hJ₁ ha hb ι.le_opNorm (fun m x ↦ (hC n m _ le_rfl x).trans
+      (mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _)))
+    (fun m ↦ (hD n m).2) (fun m ↦ hH n m _ le_rfl) (h₁ n) (hτ n) fun m ↦ hJ n m _⟩
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting
