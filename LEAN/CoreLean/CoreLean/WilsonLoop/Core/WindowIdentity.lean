@@ -42,7 +42,6 @@ symbols of the parts at the plane wave of `q` (`planeWaveSymbol`) are then the s
 
 ## Main definitions
 
-* `ZeroCouplingSetting.windowConfig P n m q B`: `U(B)` at the average of `B` over `T_p`.
 * `windowCosetTerm`, `windowTopFunctional`, `windowBareFunctional`, `windowCurrentTerm`,
   `windowCurrent`: the parts `Σ_j log Z^{(j)}_{ℤp}`, `F_k`, `-F_0`, `𝒥^{(j)}` and `𝒥_k` of the
   window identity, as functions of the fields of `T^{(k)}`.
@@ -133,16 +132,6 @@ namespace ZeroCouplingSetting
 variable (P : ZeroCouplingSetting G L)
 
 /-! ### The parts of the window identity -/
-
-/-- **`U(B)` read on the fields of the cosets of `p`** (Supplement `S-prop:one-loop-window`,
-Step 1; `S-sec:symbols`, "Cosets"): the configuration in the Landau gauge of the top level
-(`chainLandauConfig`) at the average of `B` over the translations `T_p` of `T^{(n+1)}` which fix the
-plane wave of `q` (`planeWaveAverage`).  It is invariant under `T_p`, and it is `U(B)` at the
-fields invariant under `T_p`. -/
-abbrev windowConfig (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1)))
-    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
-    Config N (P.chainScales n m).size :=
-  P.chainLandauConfig n m (planeWaveAverage _ q B)
 
 /-- **The term of the cosets `ℤp` of the window identity** (Supplement `S-eq:window-identity`,
 `Π^{(m)}_{ℤp}`): `Σ_{j ≤ n} log Z^{(j)}_{ℤp}(U(B))`, the restrictions of the normalisations of the

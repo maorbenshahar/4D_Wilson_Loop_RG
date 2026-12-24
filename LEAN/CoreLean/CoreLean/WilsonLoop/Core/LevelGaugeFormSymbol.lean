@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BondLocalMapOffsets
+public import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
 public import CoreLean.WilsonLoop.Core.LevelFormOperators
 public import CoreLean.WilsonLoop.Core.LocalFormulaSymbol
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
