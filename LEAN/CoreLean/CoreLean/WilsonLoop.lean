@@ -450,6 +450,7 @@ import CoreLean.WilsonLoop.Core.FreeHessianDisc
 import CoreLean.WilsonLoop.Core.FreeHessianKernel
 import CoreLean.WilsonLoop.Core.FreeHessianPair
 import CoreLean.WilsonLoop.Core.FreeMinimiserContinuity
+import CoreLean.WilsonLoop.Core.FreeMinimiserFamily
 import CoreLean.WilsonLoop.Core.FreeMinimiserRegular
 import CoreLean.WilsonLoop.Core.FullSeqAverageOne
 import CoreLean.WilsonLoop.Core.FullSeqBlockFormOne
