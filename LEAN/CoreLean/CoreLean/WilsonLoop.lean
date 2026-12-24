@@ -113,6 +113,7 @@ public import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
 public import CoreLean.WilsonLoop.Core.BlochFibreIntegrandFibres
 public import CoreLean.WilsonLoop.Core.BlochHessianDefect
 public import CoreLean.WilsonLoop.Core.BlochHessianDifference
+public import CoreLean.WilsonLoop.Core.BlochHessianDifferenceSup
 public import CoreLean.WilsonLoop.Core.BlochLevelZero
 public import CoreLean.WilsonLoop.Core.BlochNormalisation
 public import CoreLean.WilsonLoop.Core.BlochNormalisationDilation
@@ -696,8 +697,10 @@ public import CoreLean.WilsonLoop.Core.HessianDefectSymbols
 public import CoreLean.WilsonLoop.Core.HessianDefectVertexFamily
 public import CoreLean.WilsonLoop.Core.HessianDifference
 public import CoreLean.WilsonLoop.Core.HessianDifferenceForm
+public import CoreLean.WilsonLoop.Core.HessianDifferenceOn
 public import CoreLean.WilsonLoop.Core.HessianDifferenceOne
 public import CoreLean.WilsonLoop.Core.HessianDifferenceOperator
+public import CoreLean.WilsonLoop.Core.HessianDifferenceTranslation
 public import CoreLean.WilsonLoop.Core.HessianLatticeSymmStabilizer
 public import CoreLean.WilsonLoop.Core.HessianNearOne
 public import CoreLean.WilsonLoop.Core.HessianPlaquetteDeriv
