@@ -27,9 +27,9 @@ of the new terms.
 
 * `CoreLean.WilsonLoop.Label.IsBoxRemainderExtension.abs_boxRemainder_le`: at the averages of the
   gauge fields of the set, the extension bounds `I` itself.
-* `CoreLean.WilsonLoop.box_remainder_extension` (`sorry`): the extension exists.
-* `CoreLean.WilsonLoop.box_denominator_extension`: `prop:box-denominator` with its last clause: the
-  bound of `box_denominator` and the extension hold with the same numbers.
+
+The extension exists: `box_remainder_extension` and `box_denominator_extension` in
+`Core/BoxDenominatorExtension.lean`.
 
 ## Implementation notes
 
@@ -39,13 +39,14 @@ of the new terms.
 * **The real points.**  The value at a gauge field `U` is `I` at the averages `M^n(U)`.  `U` is a
   field on the whole torus which agrees with `𝐔` on the bonds of `X`.  The choice outside of `X`
   does not matter (`Label.IsSmallOld.boxRemainder_fieldAverage_congr`).
-* **One number `C₁₄`.**  The bound of the extension is `½ d D (log 2π + max{|log κ''/2|, log 2C_H})`
-  plus an absolute constant, for the numbers `κ''`, `C_H` of the proof, thus at most `C M⁴ log M`.
-  As for the real bound it is absorbed in `M⁵` for `M` large.
-* **No tests.**  The proposition takes `V_n` as in `prop:box-background`, that is, with the tests not
-  zero.  The averages of a pair satisfy no test; their plaquettes are of the size `α_{0,n}`, not
-  `ε_n`.  The proof has to use `prop:box-general` with `O(α_{0,n} + α_{1,n})` in the place of `ε`,
-  where the Core has `max{5 ε_n, C α_{1,n}}`.
+* **One number `C₁₄`.**  The bound of the extension is
+  `½ d D (log 2π + max{|log κ''/2|, |log(C_H + 1)|})` plus an absolute constant, for the numbers
+  `κ''`, `C_H` of the proof, thus at most `C M⁴ log M`.  As for the real bound it is absorbed in
+  `M⁵` for `M` large.
+* **No tests.**  The proposition takes `V_n` as in `prop:box-background`, that is, with the tests
+  not zero.  The averages of a pair satisfy no test; their plaquettes are of the size `α_{0,n}`, not
+  `ε_n`.  The proof uses `prop:free-data` with `O(α_{0,n} + α_{1,n})` in the place of `ε`, where
+  the Core has `max{5 ε_n, C α_{1,n}}`.
 
 ## References
 
@@ -189,34 +190,5 @@ theorem IsBoxDenominatorConstants.mono (h : K.IsBoxDenominatorConstants hr hG eM
       ⟨H.boxNormaliser_ne_zero, H.abs_boxRemainder_le.trans (by gcongr)⟩⟩
 
 end MinimiserConstants
-
-/-- **The holomorphic extension of `I`** (Core, `prop:box-denominator`, the last clause and "The
-extension"), for the numbers `K`, `M_c`, `c₉`, `B₈` of `box_denominator`: there are numbers of the
-extension (`MinimiserConstants.IsBoxExtensionConstants`). -/
-theorem box_remainder_extension {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
-    (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
-    ∀ᶠ K in MinimiserConstants.orbitRegime L hr hG, ∀ᶠ eMc in Filter.atTop, ∀ c₉ B₈ : ℝ,
-      K.IsFreeDataConstants hr hG eMc c₉ B₈ → ∃ (Cd : ℝ) (Mmin : ℕ) (ρmin : ℕ → ℝ),
-        K.IsBoxExtensionConstants hr hG eMc c₉ Cd Mmin ρmin := by
-  sorry
-
-/-- **`prop:box-denominator` with its last clause** (Core): `𝒩^r_X > 0`, the bound
-`‖I‖ ≤ C₁₄ M⁵`, and the holomorphic extension of `I` to `𝔘^c_n(X; α_{0,n}, α_{1,n})` with the same
-bound and with `|Im I| ≤ π/3`, for the same numbers `C₁₄`, `Mmin`, `ρmin`.  Both parts hold for all
-larger numbers, so that the maximum of those of `box_denominator` and of `box_remainder_extension`
-serves. -/
-theorem box_denominator_extension {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
-    (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
-    ∀ᶠ K in MinimiserConstants.orbitRegime L hr hG, ∀ᶠ eMc in Filter.atTop, ∀ c₉ B₈ : ℝ,
-      K.IsFreeDataConstants hr hG eMc c₉ B₈ → ∃ (Cd : ℝ) (Mmin : ℕ) (ρmin : ℕ → ℝ),
-        K.IsBoxDenominatorConstants hr hG eMc c₉ Cd Mmin ρmin ∧
-        K.IsBoxExtensionConstants hr hG eMc c₉ Cd Mmin ρmin := by
-  filter_upwards [box_denominator hr hG hL, box_remainder_extension hr hG hL] with K h₁ h₂
-  filter_upwards [h₁, h₂] with eMc h₁ h₂ c₉ B₈ hc
-  obtain ⟨C₁, M₁, ρ₁, h₁⟩ := h₁ c₉ B₈ hc
-  obtain ⟨C₂, M₂, ρ₂, h₂⟩ := h₂ c₉ B₈ hc
-  exact ⟨max C₁ C₂, max M₁ M₂, ρ₁ ⊔ ρ₂,
-    h₁.mono (le_max_left _ _) (le_max_left _ _) le_sup_left,
-    h₂.mono (le_max_right _ _) (le_max_right _ _) le_sup_right⟩
 
 end CoreLean.WilsonLoop

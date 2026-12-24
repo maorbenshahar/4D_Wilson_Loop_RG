@@ -59,6 +59,11 @@ structure IsSmallPhaseForm {ι V : Type*} [Fintype ι] [NormedAddCommGroup V] [N
   re_le : ∀ x, (Q x x).re ≤ C * ∑ b, ‖x b‖ ^ 2
   abs_im_le : ∀ x, |(Q x x).im| ≤ τ * (Q x x).re
 
+theorem IsSmallPhaseForm.mono_right {ι V : Type*} [Fintype ι] [NormedAddCommGroup V]
+    [NormedSpace ℝ V] {Q : (ι → V) →L[ℝ] (ι → V) →L[ℝ] ℂ} {κ C C' τ : ℝ}
+    (h : IsSmallPhaseForm Q κ C τ) (hC : C ≤ C') : IsSmallPhaseForm Q κ C' τ :=
+  { h with re_le := fun x ↦ (h.re_le x).trans (by gcongr) }
+
 theorem IsSmallPhaseForm.isRePosDef {ι V : Type*} [Fintype ι] [NormedAddCommGroup V]
     [NormedSpace ℝ V] {Q : (ι → V) →L[ℝ] (ι → V) →L[ℝ] ℂ} {κ C τ : ℝ}
     (h : IsSmallPhaseForm Q κ C τ) (hκ : 0 < κ) : Q.IsRePosDef := fun x hx ↦ by
