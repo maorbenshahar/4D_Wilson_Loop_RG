@@ -186,6 +186,7 @@ import CoreLean.WilsonLoop.Core.CentralBondPlaquettes
 import CoreLean.WilsonLoop.Core.CentralFactorAnalytic
 import CoreLean.WilsonLoop.Core.CentralJacobian
 import CoreLean.WilsonLoop.Core.ChainAtMomentum
+import CoreLean.WilsonLoop.Core.ChainAverageStencil
 import CoreLean.WilsonLoop.Core.ChainOldActionAnalytic
 import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
 import CoreLean.WilsonLoop.Core.ChainPairSetting
@@ -495,8 +496,8 @@ import CoreLean.WilsonLoop.Core.LandauConfigLine
 import CoreLean.WilsonLoop.Core.LandauConstraintBondLocal
 import CoreLean.WilsonLoop.Core.LandauConstraintMap
 import CoreLean.WilsonLoop.Core.LandauCriticalFieldDilation
-import CoreLean.WilsonLoop.Core.LandauCriticalityDeriv
 import CoreLean.WilsonLoop.Core.LandauCriticalityMap
+import CoreLean.WilsonLoop.Core.LandauCriticalityVertices
 import CoreLean.WilsonLoop.Core.LandauFamilyMap
 import CoreLean.WilsonLoop.Core.LandauFieldLinear
 import CoreLean.WilsonLoop.Core.LandauGaugeComponents
