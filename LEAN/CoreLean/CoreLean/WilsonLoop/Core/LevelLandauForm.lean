@@ -1,8 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ChainSeqOperatorsOne
-public import CoreLean.WilsonLoop.Core.FullSeqInverseForms
-public import CoreLean.WilsonLoop.Core.FullSeqLandauForm
+public import CoreLean.WilsonLoop.Core.FullSeqMinimiser
 public import CoreLean.WilsonLoop.Core.LevelLandauExpansion
 
 /-!
@@ -25,6 +24,10 @@ read on the bonds of `T^{(j)}`.
   full sequence at spacing `1` is `L^{-2j} G⁻¹`.
 * `ZeroCouplingSetting.compressL2_landauLayerInverse_eq_levelLandauPrecision`: the identity at a
   real pair of the Landau gauge where the steps preserve `𝔤`.
+* `ZeroCouplingSetting.landauMinimiser_valL2_eq_levelLandauMinimiser`: there `H_π` is `L^{2j}` times
+  the minimiser `H` of the level.
+* `ZeroCouplingSetting.eventually_isRealLandauPair_and_bondAverageL2_eq_nhds_one`: the hypotheses of
+  the two identities hold at the gauge fields near `1`.
 * `ZeroCouplingSetting.eventually_compressL2_landauLayerInverse_eq_levelLandauPrecision`: **the
   identity at the gauge fields near `1`**, in the regime.
 
@@ -135,6 +138,48 @@ theorem compressL2_landauLayerInverse_eq_levelLandauPrecision [ConnectedSpace G.
   rw [inv_chainScales_spacing_sq, mul_smul, ← D.a0_toSeqDom]
   exact congrArg (fun T ↦ (h.lbondL2 h𝔤).symm.toLinearEquiv.conj ((a0 D.toSeqDom ^ 2)⁻¹ • T)) e
 
+/-- **The minimiser `H_π` of a full sequence of the order `j` is `L^{2j}` times the minimiser `H` of
+the level** on the real fields (Core `def:landau-operators`(iii); Supplement `S-eq:pbg-propagators`,
+`S-prop:top-level`(c)), read on the bonds of `T^{(j)}`, at a real pair of the Landau gauge where the
+steps of the levels preserve `𝔤`. -/
+theorem landauMinimiser_valL2_eq_levelLandauMinimiser [ConnectedSpace G.carrier]
+    (hd : (P.chainLandauPair D U).IsRealLandauPair h𝔤)
+    (hQ : h.bondAverageL2 h𝔤 (Average.InBall P.r) Average.logU (U.cast D.size_eq_N0) =
+      seqComp (P.chainLevelStep n m U) j) (w : LieSpace.L2 h𝔤 (LBond D.toSeqDom)) :
+    landauMinimiser D.toSeqDom h𝔤 (U.cast D.size_eq_N0) (valL2 h𝔤 _ w) =
+      valForm1L2 h𝔤 _ ((L : ℝ) ^ (2 * j) • P.levelLandauMinimiser n m U j (h.lbondL2 h𝔤 w)) := by
+  have e : (h.landauPrecision h𝔤 (P.chainLandauPair D U)).constrainedMinimiser
+      (h.bondAverageL2 h𝔤 (Average.InBall P.r) Average.logU (U.cast D.size_eq_N0)) =
+        P.levelLandauMinimiser n m U j :=
+    (congrArg₂ LinearMap.constrainedMinimiser
+      (landauPrecision_eq_smul_levelLandauPrecision h hd hQ) hQ).trans
+        (constrainedMinimiser_smul (inv_ne_zero (P.L_pow_pos _).ne') _ _)
+  exact (h.dirichletHpi_valL2 hd w).trans (congrArg (fun T : _ →ₗ[ℝ] _ ↦
+    valForm1L2 h𝔤 _ ((L : ℝ) ^ (2 * j) • T (h.lbondL2 h𝔤 w))) e)
+
+variable (G L) in
+/-- **The gauge fields near `1` are in the domain of the two identities**: in the regime, on every
+torus of the chain and every full sequence of domains of an order `j`, for the gauge fields `U` in a
+neighbourhood of `1`, the pair `(U, J(U))` is a real pair of the Landau gauge, and the averages of
+the sequence are the composites of the steps of the levels. -/
+theorem eventually_isRealLandauPair_and_bondAverageL2_eq_nhds_one [ConnectedSpace G.carrier] :
+    ∀ᶠ P in regime G L, ∀ (n m : ℕ)
+      (D : DomainSeq (P.chainScales n m) P.e Scales.le_mT_torusChain P.R) {j : ℕ}
+      (h : D.toSeqDom.IsFull j), ∀ᶠ U : GField G (P.chainScales n m).size in 𝓝 1,
+        (P.chainLandauPair D U.toConfig).IsRealLandauPair h𝔤 ∧
+          h.bondAverageL2 h𝔤 (Average.InBall P.r) Average.logU
+            (U.toConfig.cast D.size_eq_N0) = seqComp (P.chainLevelStep n m U.toConfig) j := by
+  obtain ⟨M, -, H⟩ := DomainSeq.exists_eventually_isRealLandauPair_nhds_one (G := G) h𝔤 L
+  filter_upwards [eventually_le_pow_e G L M] with P hP n m D j h
+  have ht : Tendsto (fun U : GField G (P.chainScales n m).size ↦ U.toConfig.cast D.size_eq_N0)
+      (𝓝 1) (𝓝 1) :=
+    ((Config.continuous_cast _).comp GField.continuous_toConfig).tendsto' _ _ (by
+      rw [Function.comp_apply, GField.toConfig_one, Config.cast_one])
+  filter_upwards [H rfl D hP (by have := P.twentySeven_le_R; omega) P.isLogRadius,
+    ht.eventually (eventually_Qstep_Mpow_mem_lie_nhds_one h𝔤 P.isLogRadius
+      fun _ hi ↦ (P.chainScales n m).four_mul_blockRadius_add_four_le_nn hi)] with U hU hQ
+  exact ⟨hU, h.bondAverageL2_eq_seqComp h𝔤 fun i hi ↦ hQ hU.isGField i (hi.trans_le h.le_k)⟩
+
 variable (G L) in
 /-- **`((Q G_π Q^*)⁻¹)_ℝ = a_j⁻² (Q̃ G Q̃ᵀ)⁻¹` at the gauge fields near `1`** (Core
 `thm:landau-operators`(iv), Supplement `S-prop:top-level`(b)): in the regime, on every torus of the
@@ -150,17 +195,9 @@ theorem eventually_compressL2_landauLayerInverse_eq_levelLandauPrecision
           (h.lbondL2 h𝔤).symm.toLinearEquiv.conj (((P.chainScales n m).spacing j ^ 2)⁻¹ •
             (P.levelLandauPrecision n m U.toConfig j).blockFormInverse
               (seqComp (P.chainLevelStep n m U.toConfig) j)) := by
-  obtain ⟨M, -, H⟩ := DomainSeq.exists_eventually_isRealLandauPair_nhds_one (G := G) h𝔤 L
-  filter_upwards [eventually_le_pow_e G L M] with P hP n m D j h
-  have ht : Tendsto (fun U : GField G (P.chainScales n m).size ↦ U.toConfig.cast D.size_eq_N0)
-      (𝓝 1) (𝓝 1) :=
-    ((Config.continuous_cast _).comp GField.continuous_toConfig).tendsto' _ _ (by
-      rw [Function.comp_apply, GField.toConfig_one, Config.cast_one])
-  filter_upwards [H rfl D hP (by have := P.twentySeven_le_R; omega) P.isLogRadius,
-    ht.eventually (eventually_Qstep_Mpow_mem_lie_nhds_one h𝔤 P.isLogRadius
-      fun _ hi ↦ (P.chainScales n m).four_mul_blockRadius_add_four_le_nn hi)] with U hU hQ
-  exact compressL2_landauLayerInverse_eq_levelLandauPrecision h hU
-    (h.bondAverageL2_eq_seqComp h𝔤 fun i hi ↦ hQ hU.isGField i (hi.trans_le h.le_k))
+  filter_upwards [eventually_isRealLandauPair_and_bondAverageL2_eq_nhds_one G L] with P H n m D j h
+  filter_upwards [H n m D h] with U hU
+  exact compressL2_landauLayerInverse_eq_levelLandauPrecision h hU.1 hU.2
 
 end WilsonLoop.ZeroCouplingSetting
 
