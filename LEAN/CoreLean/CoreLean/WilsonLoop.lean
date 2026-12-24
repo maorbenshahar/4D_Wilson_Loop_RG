@@ -1584,6 +1584,7 @@ public import CoreLean.WilsonLoop.Core.TestFactorisation
 public import CoreLean.WilsonLoop.Core.TestsAtMinimiserConstants
 public import CoreLean.WilsonLoop.Core.TopAverageLog
 public import CoreLean.WilsonLoop.Core.TopCoarseBounds
+public import CoreLean.WilsonLoop.Core.TopExpansionVertices
 public import CoreLean.WilsonLoop.Core.TopFibreBounds
 public import CoreLean.WilsonLoop.Core.TopFormAssembly
 public import CoreLean.WilsonLoop.Core.TopFormComparison
