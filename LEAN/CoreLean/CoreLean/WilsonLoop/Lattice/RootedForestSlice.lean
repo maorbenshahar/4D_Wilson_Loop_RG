@@ -1,21 +1,21 @@
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.SmulSection
 import CoreLean.WilsonLoop.Lattice.GaugeHaar
-import CoreLean.WilsonLoop.Lattice.Glue
 import CoreLean.WilsonLoop.Lattice.RootedForest
+import CoreLean.WilsonLoop.Lattice.Slice
 
 /-!
 # The slice of a rooted forest of bonds and the Haar measure
 
 Let `T` be a forest of bonds which spans a set `A` of sites and is rooted outside `A`
 (`RootedForest A T`), and `B` a finite set of bonds which contains the bonds with an end in `A`.
-The fields on `B` which equal `1` on `T` form a slice of the action of the gauge transformations of
-the points of `A`: `(v, u) ↦ u • v` is a bijection of the pairs of a field of the slice and a
-transformation onto the fields on `B`.  This file proves that it carries the product of the Haar
-measures to the Haar measure, and that a measure with a density `f` on the slice, averaged over the
-transformations, has the density `v ↦ f (u_v • v)`, where `u_v` is the transformation which puts
-`v` into the slice (`RootedForest.transform`).  For the tree `G_r` of the box of a small and old
-component this is `lem:box-slice` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`);
-`Core/BoxSlice.lean`.
+The fields on `B` which equal `1` on `T` (`GField.slice B T`, `Lattice/Slice.lean`) form a slice of
+the action of the gauge transformations of the points of `A`: `(v, u) ↦ u • v` is a bijection of the
+pairs of a field of the slice and a transformation onto the fields on `B`.  This file proves that it
+carries the product of the Haar measures to the Haar measure, and that a measure with a density `f`
+on the slice, averaged over the transformations, has the density `v ↦ f (u_v • v)`, where `u_v` is
+the transformation which puts `v` into the slice (`RootedForest.transform`).  For the tree `G_r` of
+the box of a small and old component this is `lem:box-slice` of the Core
+(`Continuum Limit Drafts/BALABAN_CORE.tex`); `Core/BoxSlice.lean`.
 
 ## The proof
 
@@ -74,8 +74,7 @@ variable {N m : ℕ} {G : GaugeGroup N} {A : Set (Site m)} {T : Set (Fin 4 × Si
 
 include F in
 /-- The bonds of the forest lie in every set of bonds which contains the bonds at `A`. -/
-theorem mem_of_containsBondsAt (hB : GField.ContainsBondsAt B A) {b : Fin 4 × Site m}
-    (hb : b ∈ T) : b ∈ B := by
+theorem subset_of_containsBondsAt (hB : GField.ContainsBondsAt B A) : T ⊆ B := fun b hb ↦ by
   obtain ⟨x, hx, hxA⟩ := F.exists_mem_ends_of_mem hb
   refine GField.containsBondsAt_iff.1 hB b ?_
   rcases Sym2.mem_iff.1 hx with rfl | rfl
@@ -87,14 +86,13 @@ theorem transform_glue_congr (hB : GField.ContainsBondsAt B A) {v v' : B → G.c
     {W W' : GField G m} (h : ∀ b : B, ↑b ∈ T → v b = v' b) :
     F.transform (GField.glue B v W) = F.transform (GField.glue B v' W') :=
   F.transform_congr fun b hb ↦ by
-    have hbB := F.mem_of_containsBondsAt hB hb
+    have hbB : b ∈ B := F.subset_of_containsBondsAt hB hb
     rw [GField.glue_of_mem hbB, GField.glue_of_mem hbB]
     exact h ⟨b, hbB⟩ hb
 
-/-- The gauge transform of `v` by the transformation of the forest lies in the slice: it equals
-`1` on the bonds of the forest. -/
-theorem transform_glue_smul_apply_eq_one (v : B → G.carrier) (W : GField G m) {b : B}
-    (hb : ↑b ∈ T) : (F.transform (GField.glue B v W) • v) b = 1 := by
+/-- **The gauge transform of `v` by the transformation of the forest lies in the slice.** -/
+theorem transform_glue_smul_mem_slice (v : B → G.carrier) (W : GField G m) :
+    F.transform (GField.glue B v W) • v ∈ GField.slice B T := fun b hb ↦ by
   rw [← GField.restrict_smul_glue _ v W, GField.restrict_apply]
   exact F.smul_transform_apply_eq_one _ hb
 
@@ -102,30 +100,28 @@ theorem transform_glue_smul_apply_eq_one (v : B → G.carrier) (W : GField G m) 
 the slice.** -/
 theorem eq_transform_glue (hB : GField.ContainsBondsAt B A) {v : B → G.carrier} (W : GField G m)
     {u : GaugeTransform G.carrier m} (hu : u ∈ GaugeTransform.trivialOff A)
-    (h : ∀ b : B, ↑b ∈ T → (u • v) b = 1) : u = F.transform (GField.glue B v W) :=
-  F.eq_transform _ hu fun b hb ↦ by
-    have hbB := F.mem_of_containsBondsAt hB hb
-    have := h ⟨b, hbB⟩ hb
-    rwa [← GField.restrict_smul_glue u v W, GField.restrict_apply] at this
+    (h : u • v ∈ GField.slice B T) : u = F.transform (GField.glue B v W) :=
+  F.eq_transform _ hu <| (GField.restrict_mem_slice_iff (F.subset_of_containsBondsAt hB)).1 <| by
+    rwa [GField.restrict_smul_glue]
 
 include F in
 /-- **The slice of the forest** (Core, `lem:box-slice`, the bijection): `(v, u) ↦ u • v` maps the
-pairs of a field `v` on `B` which equals `1` on the forest and of a gauge transformation `u` of the
-points of `A` bijectively onto the fields on `B`. -/
+pairs of a field `v` of the slice, which equals `1` on the forest, and of a gauge transformation `u`
+of the points of `A` bijectively onto the fields on `B`. -/
 theorem bijOn_smul (hB : GField.ContainsBondsAt B A) :
     Set.BijOn (fun p : (B → G.carrier) × GaugeTransform G.carrier m ↦ p.2 • p.1)
-      ({v | ∀ b : B, ↑b ∈ T → v b = 1} ×ˢ ↑(GaugeTransform.trivialOff (K := G.carrier) A))
+      (GField.slice B T ×ˢ ↑(GaugeTransform.trivialOff (K := G.carrier) A))
       Set.univ := by
   refine ⟨fun _ _ ↦ trivial, ?_, fun v _ ↦ ?_⟩
-  · have key : ∀ v (u : GaugeTransform G.carrier m), (∀ b : B, ↑b ∈ T → v b = 1) →
+  · have key : ∀ v (u : GaugeTransform G.carrier m), v ∈ GField.slice B T →
         u ∈ GaugeTransform.trivialOff A → u⁻¹ = F.transform (GField.glue B (u • v) 1) :=
       fun v u hv hu ↦ F.eq_transform_glue hB 1 (inv_mem hu) (by simpa only [inv_smul_smul] using hv)
     rintro ⟨v, u⟩ ⟨hv, hu⟩ ⟨v', u'⟩ ⟨hv', hu'⟩ (h : u • v = u' • v')
     obtain rfl : u = u' := inv_injective ((key v u hv hu).trans (h ▸ (key v' u' hv' hu').symm))
     rw [smul_left_cancel u h]
   · exact ⟨(F.transform (GField.glue B v 1) • v, (F.transform (GField.glue B v 1))⁻¹),
-      ⟨fun b hb ↦ F.transform_glue_smul_apply_eq_one v 1 hb,
-        inv_mem (F.transform_mem_trivialOff _)⟩, inv_smul_smul _ v⟩
+      ⟨F.transform_glue_smul_mem_slice v 1, inv_mem (F.transform_mem_trivialOff _)⟩,
+      inv_smul_smul _ v⟩
 
 /-- The transformation of the forest is a Borel function of the field on `B`. -/
 theorem measurable_transform_glue (W : GField G m) :
@@ -179,7 +175,7 @@ theorem map_transform_smul_pi_haar (hB : GField.ContainsBondsAt B A) (W : GField
   congr 1
   funext v b
   by_cases hb : b ∈ S
-  · rw [F.transform_glue_smul_apply_eq_one v W hb, Function.comp_apply,
+  · rw [GField.mem_slice.1 (F.transform_glue_smul_mem_slice v W) b hb, Function.comp_apply,
       Function.extend_apply' _ _ _ fun ⟨j, hj⟩ ↦ j.2 (hj ▸ hb)]
   · rw [Function.comp_apply, show b = ((⟨b, hb⟩ : {b // b ∉ S}) : B) from rfl,
       Subtype.val_injective.extend_apply, GaugeTransform.smul_bonds_apply, ← huv v]
