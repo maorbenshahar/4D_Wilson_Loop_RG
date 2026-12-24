@@ -32,11 +32,11 @@ from the symbols of the factors of `Γ̃`, and the internal lines are at the fib
 
 ## Implementation notes
 
-The loop is defined with the gauge parameter `φ`, and `Γ̃` is built with the regular `φ̃`; at the
-characters off `ℤψ_q` the traces do not see the difference.  At `U = 1` the family with `φ` would be
-analytic in the current as well, `φ` being a fixed map there.  The regular `φ̃` is used because `φ`
-jumps in the configuration `U`, on the constant modes: so the insertions of the current are those
-of the family in `(U, c)`, and of the configurations `U ≠ 1`.
+The loop is defined with the gauge parameter `φ`, and `Γ̃` is built with the regular `φ̃`.  At
+`U = 1` the two are equal on the torus, so that `Γ̃^{(j)}(1, c) = Γ^{(j)}(1, c)`
+(`levelRegularGamma_eq_levelStepGamma`).  The regular `φ̃` is used because `φ` jumps in the
+configuration `U`, on the constant modes: so the insertions of the current are those of the family
+in `(U, c)`, and of the configurations `U ≠ 1`.
 
 ## References
 
@@ -149,7 +149,7 @@ theorem analyticAt_windowLoopFamily (j m : ℕ) : AnalyticAt ℝ (P.windowLoopFa
 /-- At the field `0` the family is `Γ^{(j)}(1, 0)`. -/
 theorem windowLoopFamily_zero (j m : ℕ) : P.windowLoopFamily j m 0 =
     LinearMap.toContinuousLinearMap (P.levelStepGamma j m j le_rfl 1 0) := by
-  rw [windowLoopFamily, map_zero, levelRegularGamma_zero]
+  rw [windowLoopFamily, map_zero, levelRegularGamma_eq_levelStepGamma]
 
 /-- The family at a translated field, on a translated field of the star bonds. -/
 private theorem windowLoopFamily_translation_apply (j m : ℕ)

@@ -1,16 +1,15 @@
-import CoreLean.WilsonLoop.Core.GaugeInvariantHessianOne
-import CoreLean.WilsonLoop.Core.LevelInsertion
-import CoreLean.WilsonLoop.Core.StepFormTermsAnalytic
+import CoreLean.WilsonLoop.Core.RegularGaugeParameterOne
+import CoreLean.WilsonLoop.Core.StepOperatorsWithAnalytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.InnerApply
 
 /-!
 # The derivatives of the step operator of a level in the current
 
-On the block of a coset `𝒪 ≠ ℤp`, along the currents `c` invariant under `T_p`, the step operator
-`Γ^{(j)}(1, c)` (Supplement `S-prop:current-terms`(b)) agrees near `c = 0` with the operator
-`Γ̃^{(j)}(1, c)` built with the regular gauge parameter `φ̃`, whose two derivatives are the
-insertions of `Core/LevelInsertion.lean`.
+The step operator `Γ^{(j)}(1, c)` (Supplement `S-prop:current-terms`(b)) is analytic in the current
+`c` near `0`, on all the star bonds, and its two derivatives at `0` are the insertions of
+`Core/LevelInsertion.lean`.  They are computed for the operator `Γ̃^{(j)}(1, c)` built with the
+regular gauge parameter `φ̃`, which is the same (`levelRegularGamma_eq_levelStepGamma`).
 
 ## Main statements
 
@@ -19,21 +18,22 @@ insertions of `Core/LevelInsertion.lean`.
   `ZeroCouplingSetting.fderiv_levelRegularGamma`,
   `ZeroCouplingSetting.fderiv_fderiv_levelRegularGamma`: `Γ̃^{(j)}(1, c)` is analytic, and its two
   derivatives are the insertions.
-* `ZeroCouplingSetting.levelRegularGamma_zero`: `Γ̃^{(j)}(1, 0) = Γ^{(j)}(1, 0)`.
-* `ZeroCouplingSetting.eventually_inner_levelStepGamma_one_eq`: `Γ^{(j)}(1, c)` and `Γ̃^{(j)}(1, c)`
-  agree on the blocks `𝒪 ≠ ℤp`.
-* `ZeroCouplingSetting.eventually_fderiv_inner_levelStepGamma_one`: the first and the second
-  derivative of the matrix elements of `Γ^{(j)}(1, c)` on a block, at `c = 0`.
+* `ZeroCouplingSetting.analyticAt_levelStepGamma_one`,
+  `ZeroCouplingSetting.fderiv_levelStepGamma_one`,
+  `ZeroCouplingSetting.fderiv_fderiv_levelStepGamma_one`: the same for `Γ^{(j)}(1, c)`.
+* `ZeroCouplingSetting.fderiv_inner_levelStepGamma_one`,
+  `ZeroCouplingSetting.fderiv_fderiv_inner_levelStepGamma_one`: its matrix elements.
 
 ## Implementation notes
 
 The insertions are defined on all fields, so that their products with the inverse of
 `Γ^{(j)}(1, 0)` need no projection to the blocks.
 
-At `U = 1`, a fixed configuration, `Γ^{(j)}(1, c)` is itself analytic in `c` near `0` on all fields,
-but off the blocks `𝒪 ≠ ℤp` its insertions are those with `φ`.  The gauge parameter `φ` jumps in the
-configuration `U`, on the constant modes, so that the family in `(U, c)` is regular only on the
-blocks `𝒪 ≠ ℤp`.  The insertions are those with `φ̃`, which serve this family and `U ≠ 1` too.
+At `U = 1` the gauge parameters `φ` and `φ̃` are equal on the torus, so that the insertions are
+those of `Γ^{(j)}(1, c)` on all fields, not only on the blocks `𝒪 ≠ ℤp`.  They are written with `φ̃`
+because `φ` jumps in the configuration `U`, on the constant modes: with `φ` the family in `(U, c)`
+is regular only on the blocks `𝒪 ≠ ℤp`, and the insertions with `φ̃` serve this family and `U ≠ 1`
+too.
 
 ## References
 
@@ -81,6 +81,40 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
 variable [FiniteDimensional ℝ X]
 
+omit [FiniteDimensional ℝ X] in
+/-- The form of the step at the current `κ c`, with its argument in terms of
+`levelCurrentForm ∘ₗ κ`, as in the general statements on the derivatives in the current. -/
+private theorem levelRegularForm_comp (c : X) : P.levelRegularForm n m j hj (κ c) =
+    unitFormWith (P.levelUnitData n m j hj 1)
+      (PairConcrete.blockOperatorOf G.lieInput_of_compactSpace (P.levelUnitData n m j hj 1).S
+        (P.levelUnitData n m j hj 1).pair
+        ((P.levelUnitData n m j hj 1).pair.stepG1With G.lieInput_of_compactSpace
+          ((P.levelUnitData n m j hj 1).pair.gaugeParameterReg G.lieInput_of_compactSpace)
+          ((P.levelCurrentForm n m j hj ∘ₗ (κ : X →ₗ[ℝ] P.LevelCurrents n m j hj)) c)))
+      ((P.levelUnitData n m j hj 1).pair.stepH1 G.lieInput_of_compactSpace
+        (P.levelUnitData n m j hj 1).J)
+      ((P.levelCurrentForm n m j hj ∘ₗ (κ : X →ₗ[ℝ] P.LevelCurrents n m j hj)) c) :=
+  rfl
+
+omit [FiniteDimensional ℝ X] in
+/-- The part linear in the current, as in `levelRegularForm_comp`. -/
+private theorem levelVertexForm_comp (c : X) : P.levelVertexForm n m j hj (κ c) =
+    stepVertexForm G.lieInput_of_compactSpace (P.levelUnitData n m j hj 1)
+      ((P.levelUnitData n m j hj 1).pair.gaugeParameterReg G.lieInput_of_compactSpace)
+      ((P.levelUnitData n m j hj 1).pair.stepH1 G.lieInput_of_compactSpace
+        (P.levelUnitData n m j hj 1).J)
+      ((P.levelCurrentForm n m j hj ∘ₗ (κ : X →ₗ[ℝ] P.LevelCurrents n m j hj)) c) :=
+  rfl
+
+omit [FiniteDimensional ℝ X] in
+/-- The two insertions of the current, as in `levelRegularForm_comp`. -/
+private theorem levelVertexForm₂_comp (c c' : X) : P.levelVertexForm₂ n m j hj (κ c) (κ c') =
+    stepVertexForm₂ G.lieInput_of_compactSpace (P.levelUnitData n m j hj 1)
+      ((P.levelUnitData n m j hj 1).pair.gaugeParameterReg G.lieInput_of_compactSpace)
+      ((P.levelCurrentForm n m j hj ∘ₗ (κ : X →ₗ[ℝ] P.LevelCurrents n m j hj)) c)
+      ((P.levelCurrentForm n m j hj ∘ₗ (κ : X →ₗ[ℝ] P.LevelCurrents n m j hj)) c') :=
+  rfl
+
 private theorem analyticAt_levelRegularForm
     (B B' : Form1 N ((P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1))) :
     AnalyticAt ℝ (fun c ↦ P.levelRegularForm n m j hj (κ c) B B') 0 := by
@@ -90,9 +124,7 @@ private theorem analyticAt_levelRegularForm
     (regInvertible_one hj).isUnit_stepG1InvWith
     (regInvertible_one hj).isUnit_qseq_stepG1With_qseqStar
     (P.levelCurrentForm n m j hj ∘ₗ (κ : X →ₗ[ℝ] P.LevelCurrents n m j hj)) B B'
-  simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe] at h
-  simp only [levelRegularForm]
-  with_reducible exact h
+  simpa only [levelRegularForm_comp] using h
 
 /-- The first derivative in the current of the matrix elements of the step operator. -/
 private theorem fderiv_levelRegularForm (u : X)
@@ -105,9 +137,7 @@ private theorem fderiv_levelRegularForm (u : X)
     (regInvertible_one hj).isUnit_stepG1InvWith
     (regInvertible_one hj).isUnit_qseq_stepG1With_qseqStar
     (P.levelCurrentForm n m j hj ∘ₗ (κ : X →ₗ[ℝ] P.LevelCurrents n m j hj)) B B' u
-  simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe] at h
-  simp only [levelRegularForm, levelVertexForm]
-  with_reducible exact h
+  simpa only [levelRegularForm_comp, levelVertexForm_comp] using h
 
 private theorem fderiv_fderiv_levelRegularForm (u v : X)
     (B B' : Form1 N ((P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1))) :
@@ -120,9 +150,7 @@ private theorem fderiv_fderiv_levelRegularForm (u v : X)
     (regInvertible_one hj).isUnit_stepG1InvWith
     (regInvertible_one hj).isUnit_qseq_stepG1With_qseqStar
     (P.levelCurrentForm n m j hj ∘ₗ (κ : X →ₗ[ℝ] P.LevelCurrents n m j hj)) B B' u v
-  simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe] at h
-  simp only [levelRegularForm, levelVertexForm₂]
-  with_reducible exact h
+  simpa only [levelRegularForm_comp, levelVertexForm₂_comp] using h
 
 omit [FiniteDimensional ℝ X] in
 /-- The derivatives of the real part of an analytic function. -/
@@ -168,152 +196,47 @@ theorem fderiv_fderiv_levelRegularGamma (c c' : X) :
   rw [(fderiv_re (analyticAt_levelRegularForm hj κ _ _) c c').2, fderiv_fderiv_levelRegularForm,
     Complex.sub_re, Complex.neg_re, neg_add']
 
-/-! ### The step operator on the blocks of the cosets -/
+/-! ### The derivatives of the step operator -/
 
-omit [CompactSpace G.carrier] in
-/-- Where the first terms built with two gauge parameters agree, so do the forms of the step. -/
-private theorem stepUnitForm_apply_eq_of_block {hG : G.LieInput} {L m : ℕ} [NeZero (L * m)]
-    {d : UnitFormData N L m}
-    {φ : Form1 N (SequenceAverages.N0 d.S) →ₗ[ℂ] Form0 N (SequenceAverages.N0 d.S)}
-    {c : Form1 N (SequenceAverages.N0 d.S)} {B B' : Form1 N (L * m)}
-    (h : unitFormBlockWith d (PairConcrete.blockOperatorOf hG d.S d.pair
-        (d.pair.stepG1With hG φ c)) B B' =
-      unitFormBlockWith d (PairConcrete.blockOperatorOf hG d.S d.pair (d.pair.stepG1 hG c)) B B')
-    (h' : unitFormBlockWith d (PairConcrete.blockOperatorOf hG d.S d.pair
-        (d.pair.stepG1With hG φ c)) B' B =
-      unitFormBlockWith d (PairConcrete.blockOperatorOf hG d.S d.pair (d.pair.stepG1 hG c)) B' B) :
-    stepUnitForm hG d c B B' = unitFormWith d (PairConcrete.blockOperatorOf hG d.S d.pair
-      (d.pair.stepG1With hG φ c)) (d.pair.stepH1 hG d.J) c B B' := by
-  simp only [stepUnitForm, unitFormWith_apply, unitFormSumWith, LinearMap.add_apply,
-    LinearMap.sub_apply, h, h']
+/-- **`Γ^{(j)}(1, c)` is analytic in the current at `0`**, on all the star bonds and along any
+linear family of currents (Supplement `S-prop:current-terms`(b)). -/
+theorem analyticAt_levelStepGamma_one :
+    AnalyticAt ℝ (fun c ↦ LinearMap.toContinuousLinearMap
+      (P.levelStepGamma n m j hj 1 (κ c))) 0 := by
+  simpa only [levelRegularGamma_eq_levelStepGamma] using analyticAt_levelRegularGamma hj κ
 
-/-- The matrix elements of `Γ^{(j)}(1, c)`. -/
-private theorem inner_levelStepGamma_one (c : P.LevelCurrents n m j hj)
-    (x y : PiLp 2 fun _ : (P.levelSets n m j hj).starBonds ↦ LieSpace G.lieInput_of_compactSpace) :
-    ⟪P.levelStepGamma n m j hj 1 c x, y⟫ =
-      (stepUnitForm G.lieInput_of_compactSpace (P.levelUnitData n m j hj 1)
-        (P.levelCurrentForm n m j hj c)
-        ((P.levelUnitData n m j hj 1).proj (lieForm G.lieInput_of_compactSpace _ x.ofLp))
-        ((P.levelUnitData n m j hj 1).proj (lieForm G.lieInput_of_compactSpace _ y.ofLp))).re := by
-  have h := UnitFormData.inner_starGammaOf_toLp (d := P.levelUnitData n m j hj 1)
-    (isSymm_stepUnitForm G.lieInput_of_compactSpace (P.levelUnitData n m j hj 1)
-      (P.levelCurrentForm n m j hj c)) x.ofLp y.ofLp
-  exact h
+/-- **The derivative of `Γ^{(j)}(1, c)` in the current is the insertion of the current**
+(Supplement `S-prop:current-terms`(d), `S-eq:theta-trace`). -/
+theorem fderiv_levelStepGamma_one (c : X) :
+    fderiv ℝ (fun c ↦ LinearMap.toContinuousLinearMap (P.levelStepGamma n m j hj 1 (κ c))) 0 c =
+      LinearMap.toContinuousLinearMap (P.levelInsertion n m j hj (κ c)) := by
+  simpa only [levelRegularGamma_eq_levelStepGamma] using fderiv_levelRegularGamma hj κ c
 
-/-- At the current `0` the form built with the regular gauge parameter is that of the step. -/
-private theorem levelRegularForm_zero : P.levelRegularForm n m j hj 0 =
-    stepUnitForm G.lieInput_of_compactSpace (P.levelUnitData n m j hj 1)
-      (P.levelCurrentForm n m j hj 0) := by
-  have h₀ : P.levelCurrentForm n m j hj 0 =
-        (0 : Form1 N (SequenceAverages.N0 (P.levelUnitData n m j hj 1).S)) := map_zero _
-  have h₁ := PairConcrete.Data.stepG1With_zero_eq_stepG1_of_U_eq_one G.lieInput_of_compactSpace
-    (P.levelUnitData n m j hj 1).pair (P.levelUnitData_one_U n m j hj)
-    ((P.levelUnitData n m j hj 1).pair.gaugeParameterReg G.lieInput_of_compactSpace)
-  rw [levelRegularForm, h₀]
-  exact congrArg (fun T ↦ unitFormWith (P.levelUnitData n m j hj 1)
-    (PairConcrete.blockOperatorOf G.lieInput_of_compactSpace (P.levelUnitData n m j hj 1).S
-      (P.levelUnitData n m j hj 1).pair T) _ 0) h₁
+/-- **The second derivative of `Γ^{(j)}(1, c)` in the current** is minus the sum of the two orders
+of the two insertions (Supplement `S-prop:current-terms`(d), `S-eq:theta-trace`). -/
+theorem fderiv_fderiv_levelStepGamma_one (c c' : X) :
+    fderiv ℝ (fderiv ℝ fun c ↦ LinearMap.toContinuousLinearMap
+        (P.levelStepGamma n m j hj 1 (κ c))) 0 c c' =
+      LinearMap.toContinuousLinearMap (-(P.levelInsertion₂ n m j hj (κ c) (κ c') +
+        P.levelInsertion₂ n m j hj (κ c') (κ c))) := by
+  simpa only [levelRegularGamma_eq_levelStepGamma] using fderiv_fderiv_levelRegularGamma hj κ c c'
 
-/-- **At the current `0` the regular operator is that of the step**,
-`Γ̃^{(j)}(1, 0) = Γ^{(j)}(1, 0)`, on all the star bonds (Supplement
-`S-prop:current-terms`(b)): there no operator contains the gauge parameter
-(`stepG1With_zero_eq_stepG1_of_U_eq_one`). -/
-theorem levelRegularGamma_zero :
-    P.levelRegularGamma n m j hj 0 = P.levelStepGamma n m j hj 1 0 :=
-  LinearMap.ext fun x ↦ ext_inner_right ℝ fun y ↦ by
-    rw [inner_levelStepGamma_one, levelRegularGamma, inner_levelStarFormOperator,
-      levelRegularForm_zero]
+/-- The derivative in the current of the matrix elements of the step operator at `U = 1`
+(`fderiv_levelStepGamma_one`). -/
+theorem fderiv_inner_levelStepGamma_one (c : X) :
+    fderiv ℝ (fun c ↦ ⟪P.levelStepGamma n m j hj 1 (κ c) x, y⟫) 0 c =
+      ⟪P.levelInsertion n m j hj (κ c) x, y⟫ := by
+  have h := fderiv_inner_clm_apply (analyticAt_levelStepGamma_one hj κ).differentiableAt x y c
+  rwa [fderiv_levelStepGamma_one] at h
 
-/-- The first terms of the form of the step built with `φ` and `φ̃` agree at two fields. -/
-private def BlockTermsAgree (P : ZeroCouplingSetting G L) (n m j : ℕ) (hj : j ≤ n)
-    (U : Config N (P.chainScales n m).size) (c : P.LevelCurrents n m j hj)
-    (x y : PiLp 2 fun _ : (P.levelSets n m j hj).starBonds ↦ LieSpace G.lieInput_of_compactSpace) :
-    Prop :=
-  unitFormBlockWith (P.levelUnitData n m j hj U)
-      (PairConcrete.blockOperatorOf G.lieInput_of_compactSpace (P.levelUnitData n m j hj U).S
-        (P.levelUnitData n m j hj U).pair
-        ((P.levelUnitData n m j hj U).pair.stepG1With G.lieInput_of_compactSpace
-          ((P.levelUnitData n m j hj U).pair.gaugeParameterReg G.lieInput_of_compactSpace)
-          (LieSpace.valForm1L2 G.lieInput_of_compactSpace
-            (SequenceAverages.N0 (P.levelUnitData n m j hj U).S) c)))
-      ((P.levelUnitData n m j hj U).proj (lieForm G.lieInput_of_compactSpace _ x.ofLp))
-      ((P.levelUnitData n m j hj U).proj (lieForm G.lieInput_of_compactSpace _ y.ofLp)) =
-    unitFormBlockWith (P.levelUnitData n m j hj U)
-      (PairConcrete.blockOperatorOf G.lieInput_of_compactSpace (P.levelUnitData n m j hj U).S
-        (P.levelUnitData n m j hj U).pair
-        ((P.levelUnitData n m j hj U).pair.stepG1 G.lieInput_of_compactSpace
-          (LieSpace.valForm1L2 G.lieInput_of_compactSpace
-            (SequenceAverages.N0 (P.levelUnitData n m j hj U).S) c)))
-      ((P.levelUnitData n m j hj U).proj (lieForm G.lieInput_of_compactSpace _ x.ofLp))
-      ((P.levelUnitData n m j hj U).proj (lieForm G.lieInput_of_compactSpace _ y.ofLp))
-
-private theorem BlockTermsAgree.inner_eq {c : P.LevelCurrents n m j hj}
-    {x y : PiLp 2 fun _ : (P.levelSets n m j hj).starBonds ↦ LieSpace G.lieInput_of_compactSpace}
-    (h : BlockTermsAgree P n m j hj 1 c x y) (h' : BlockTermsAgree P n m j hj 1 c y x) :
-    ⟪P.levelStepGamma n m j hj 1 c x, y⟫ = ⟪P.levelRegularGamma n m j hj c x, y⟫ := by
-  -- the current read at the lattice of the data, as in `BlockTermsAgree`
-  have hc : P.levelCurrentForm n m j hj c = LieSpace.valForm1L2 G.lieInput_of_compactSpace
-      (SequenceAverages.N0 (P.levelUnitData n m j hj 1).S) c := rfl
-  rw [inner_levelStepGamma_one, levelRegularGamma, inner_levelStarFormOperator, levelRegularForm,
-    hc]
-  exact congrArg Complex.re (stepUnitForm_apply_eq_of_block h h')
-
-/-- **On the block of a coset `𝒪 ≠ ℤp`, near the current `0`, the matrix elements of
-`Γ^{(j)}(1, c)` are those of `Γ̃^{(j)}(1, c)`** (Supplement `S-sec:symbols`, "Cosets"), along the
-currents invariant under `T_p`. -/
-theorem eventually_inner_levelStepGamma_one_eq [ConnectedSpace G.carrier] :
-    ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L, ∀ n m j : ℕ, ∀ (hj : j ≤ n)
-      (q : Site ((P.chainScales n m).cellNum (n + 1))), ∀ O ∈ (planeWave q).nonzeroBlochPairs,
-      ∀ v ∈ (P.levelStarRep n m j hj (P.levelTranslationHom n m j)).blochBlock (planeWave q) O,
-      ∀ w ∈ (P.levelStarRep n m j hj (P.levelTranslationHom n m j)).blochBlock (planeWave q) O,
-        ∀ᶠ c : P.invariantLevelCurrents n m j hj q in 𝓝 0,
-          ⟪P.levelStepGamma n m j hj 1 c v, w⟫ = ⟪P.levelRegularGamma n m j hj c v, w⟫ := by
-  filter_upwards [eventually_isCosetEventuallyEq_stepBlockFormReg_stepBlockForm G L,
-    eventually_analyticAt_chainLandauConfig] with P hE h1 n m j hj q O hO v hv w hw
-  have h₀ := hE n m (F := P.invariantLevelCurrents n m j hj q) 0
-    (AddMonoidHom.id _) (planeWave q) (fun _ y _ ↦ by simp) O hO j hj
-    (P.invariantLevelCurrents n m j hj q).subtypeL
-    (fun c y hy μ z ↦ P.mem_invariantLevelCurrents.1 c.property y hy μ z)
-  rw [AddMonoidHom.comp_id] at h₀
-  have h (v) (hv : v ∈ (P.levelStarRep n m j hj (P.levelTranslationHom n m j)).blochBlock
-      (planeWave q) O) (w) (hw : w ∈ (P.levelStarRep n m j hj
-        (P.levelTranslationHom n m j)).blochBlock (planeWave q) O) :
-      ∀ᶠ c : P.invariantLevelCurrents n m j hj q in 𝓝 0, BlockTermsAgree P n m j hj 1 c v w := by
-    filter_upwards [h₀ v hv w hw] with c hc
-    have h' : BlockTermsAgree P n m j hj (P.chainLandauConfig n m
-      ((0 : P.invariantLevelCurrents n m j hj q →L[ℝ]
-        (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
-          LieSpace G.lieInput_of_compactSpace)) c))
-      ((P.invariantLevelCurrents n m j hj q).subtypeL c) v w := by
-      unfold BlockTermsAgree
-      with_reducible convert hc using 1
-    rwa [_root_.zero_apply, (h1 n m).1, Submodule.subtypeL_apply] at h'
-  filter_upwards [h v hv w hw, h w hw v hv] with c h₁ h₂ using h₁.inner_eq hj h₂
-
-/-- **The two derivatives of the step operator in the current**, at `U = 1` and the current `0`, on
-the block of a coset `𝒪 ≠ ℤp` (Supplement `S-prop:current-terms`(c), (d)): the insertion of the
-current, and minus the sum of the two orders of the two insertions. -/
-theorem eventually_fderiv_inner_levelStepGamma_one [ConnectedSpace G.carrier] :
-    ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L, ∀ n m j : ℕ, ∀ (hj : j ≤ n)
-      (q : Site ((P.chainScales n m).cellNum (n + 1))), ∀ O ∈ (planeWave q).nonzeroBlochPairs,
-      ∀ v ∈ (P.levelStarRep n m j hj (P.levelTranslationHom n m j)).blochBlock (planeWave q) O,
-      ∀ w ∈ (P.levelStarRep n m j hj (P.levelTranslationHom n m j)).blochBlock (planeWave q) O,
-      ∀ c c' : P.invariantLevelCurrents n m j hj q,
-        fderiv ℝ (fun c : P.invariantLevelCurrents n m j hj q ↦
-            ⟪P.levelStepGamma n m j hj 1 c v, w⟫) 0 c = ⟪P.levelInsertion n m j hj c v, w⟫ ∧
-          fderiv ℝ (fderiv ℝ fun c : P.invariantLevelCurrents n m j hj q ↦
-            ⟪P.levelStepGamma n m j hj 1 c v, w⟫) 0 c c' =
-              ⟪(-(P.levelInsertion₂ n m j hj c c' + P.levelInsertion₂ n m j hj c' c)) v, w⟫ := by
-  filter_upwards [eventually_inner_levelStepGamma_one_eq] with P h n m j hj q O hO v hv w hw c c'
-  have he := h n m j hj q O hO v hv w hw
-  have ha := analyticAt_levelRegularGamma hj (P.invariantLevelCurrents n m j hj q).subtypeL
-  have h₁ := fderiv_inner_clm_apply ha.differentiableAt v w c
-  have h₂ := fderiv_fderiv_inner_clm_apply ha.contDiffAt v w c c'
-  rw [fderiv_levelRegularGamma] at h₁
-  rw [fderiv_fderiv_levelRegularGamma] at h₂
-  simp only [Submodule.subtypeL_apply, LinearMap.coe_toContinuousLinearMap'] at h₁ h₂
-  rw [EventuallyEq.fderiv_eq he, (EventuallyEq.fderiv he).fderiv_eq]
-  exact ⟨h₁, h₂⟩
+/-- The second derivative in the current of the matrix elements of the step operator at `U = 1`
+(`fderiv_fderiv_levelStepGamma_one`). -/
+theorem fderiv_fderiv_inner_levelStepGamma_one (c c' : X) :
+    fderiv ℝ (fderiv ℝ fun c ↦ ⟪P.levelStepGamma n m j hj 1 (κ c) x, y⟫) 0 c c' =
+      ⟪(-(P.levelInsertion₂ n m j hj (κ c) (κ c') +
+        P.levelInsertion₂ n m j hj (κ c') (κ c))) x, y⟫ := by
+  have h := fderiv_fderiv_inner_clm_apply (analyticAt_levelStepGamma_one hj κ).contDiffAt x y c c'
+  rwa [fderiv_fderiv_levelStepGamma_one] at h
 
 end ZeroCouplingSetting
 

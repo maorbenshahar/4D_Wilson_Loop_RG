@@ -1,4 +1,5 @@
-import CoreLean.WilsonLoop.Core.LevelInsertionDeriv
+import CoreLean.WilsonLoop.Core.GaugeInvariantHessianOne
+import CoreLean.WilsonLoop.Core.LevelInsertion
 import CoreLean.WilsonLoop.Core.LieCCompression
 import CoreLean.WilsonLoop.Core.RegularGaugeParameter
 
@@ -46,7 +47,9 @@ namespace PairConcrete.Data
 variable [NeZero N] {S : Lattices.SeqDom} {G : GaugeGroup N} (hG : G.LieInput) {d : Data S N}
 
 /-- **The regular gauge parameter is the gauge parameter at `U = 1`** (Supplement
-`S-prop:current-terms`(d)), on the torus. -/
+`S-prop:current-terms`(d)), on the torus: that `D^* A` has sum `0` over all the sites
+(`sumConst_Ds1L_one`), where `Σ` vanishes, needs the operators on the whole torus,
+`d.ΩD = Set.univ`. -/
 theorem gaugeParameterReg_eq_gaugeParameter_of_U_eq_one (hU : d.U = 1) (hΩ : d.ΩD = Set.univ) :
     d.gaugeParameterReg hG = d.gaugeParameter hG := by
   refine LinearMap.ext fun A ↦ gaugeParameterReg_apply_eq_gaugeParameter_apply

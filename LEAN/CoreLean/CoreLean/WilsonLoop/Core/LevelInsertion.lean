@@ -34,12 +34,12 @@ in the second.
 
 ## Implementation notes
 
-The operators are built with the regular gauge parameter `φ̃` (`gaugeParameterReg`), which agrees
-with `φ` on the Bloch cosets `𝒪 ≠ ℤp`.  At the fixed configuration `U = 1` the operator with `φ`
-would be analytic in the current as well: `φ` is a fixed map there, the inverse of `G₁(1, c)` is
-affine in `c`, and `G₁(1, 0)` does not contain the gauge parameter.  But `φ` jumps in `U` on the
-constant modes.  With `φ̃` the same insertions serve the family in `(U, c)`, and the configurations
-`U ≠ 1`.
+The operators are built with the regular gauge parameter `φ̃` (`gaugeParameterReg`).  At the fixed
+configuration `U = 1` it is the gauge parameter `φ` on the torus
+(`gaugeParameterReg_eq_gaugeParameter_of_U_eq_one`), so that `Γ̃^{(j)}(1, c) = Γ^{(j)}(1, c)`
+(`levelRegularGamma_eq_levelStepGamma`).  But `φ` jumps in `U` on the constant modes, and at
+`U ≠ 1` the two agree on the Bloch cosets `𝒪 ≠ ℤp` only.  With `φ̃` the same insertions serve the
+family in `(U, c)`, and the configurations `U ≠ 1`.
 
 ## References
 
@@ -113,8 +113,7 @@ def levelStarFormOperator
 
 /-- **`Γ̃^{(j)}(1, c)`**, the operator `Cᵀ Δ̃(1, c) C` on the star bonds of the form of the step
 built with the regular gauge parameter (Supplement `S-prop:current-terms`(b), `S-sec:symbols`,
-"Cosets").  It agrees with `Γ^{(j)}(1, c)` on the blocks of the cosets `𝒪 ≠ ℤp`
-(`eventually_inner_levelStepGamma_one_eq`), and is analytic in the current on all fields. -/
+"Cosets").  It is `Γ^{(j)}(1, c)` (`levelRegularGamma_eq_levelStepGamma`). -/
 def levelRegularGamma (c : P.LevelCurrents n m j hj) :
     Module.End ℝ (PiLp 2 fun _ : (P.levelSets n m j hj).starBonds ↦
       LieSpace G.lieInput_of_compactSpace) :=

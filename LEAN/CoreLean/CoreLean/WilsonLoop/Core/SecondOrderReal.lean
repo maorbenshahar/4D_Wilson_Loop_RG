@@ -6,7 +6,7 @@ import CoreLean.WilsonLoop.Core.SequenceAveragesNearOne
 /-!
 # The second-order part of the averages at `U = 1` preserves `𝔤`
 
-The bilinear maps `𝖢^{(2)}` of the averages of a sequence (Core `def:landau-operators`(ii)) at the
+The bilinear maps `𝖢^{(2)}` of the averages of a sequence (Core `def:landau-operators`(iii)) at the
 trivial configuration map the `1`-forms with values in `𝔤` to functions with values in `𝔤`.
 Upstream has this for its holomorphic averages with the reality of the nonlinear average along the
 real lines (`WalkLocal.retained_landau_C2_mem_lie_of_real_rays`,
@@ -21,7 +21,7 @@ the domain a ball and the logarithm `Average.logU`, are the holomorphic ones, al
 
 ## References
 
-Core `def:average`, `def:relative-average-order`, `def:landau-operators`(ii).
+Core `def:average`, `def:relative-average-order`, `def:landau-operators`(iii).
 -/
 
 open Filter Topology
@@ -37,7 +37,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 
 omit [NeZero N] in
 /-- **`𝖢^{(2)}(1)` is upstream's holomorphic one** (Core `def:average`,
-`def:landau-operators`(ii)): both means keep the trivial configuration. -/
+`def:landau-operators`(iii)): both means keep the trivial configuration. -/
 theorem C2_one_eq (S : SeqDom) {r : ℝ} :
     C2 S (Average.InBall r) Average.logU (1 : Config N (SequenceAverages.N0 S)) =
       C2 S (fun _ ↦ True) (fun W ↦ LogM (W : Matrix (Fin N) (Fin N) ℂ)) 1 := by
@@ -51,7 +51,7 @@ theorem C2_one_eq (S : SeqDom) {r : ℝ} :
   simp only [C2, LinearMap.mk₂_apply, h]
 
 /-- **The second-order part of the averages at the trivial configuration preserves `𝔤`** (Core
-`def:landau-operators`(ii)): on a sequence whose lattices hold the boxes of the averages. -/
+`def:landau-operators`(iii)): on a sequence whose lattices hold the boxes of the averages. -/
 theorem C2_one_mem_lie (hG : G.LieInput) (hGc : IsClosed G.mats) (S : SeqDom)
     (hn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
     {r : ℝ} {A B : Form1 N (SequenceAverages.N0 S)} (hA : ∀ i x, A i x ∈ G.lie)

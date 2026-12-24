@@ -34,7 +34,7 @@ operators between the insertions sit at the internal characters `χ + ψ_p` in o
 reindexed here.
 
 The regularisation of the gauge parameter plays no role in the result: the insertions use `φ̃`,
-which has the same values on the blocks `𝒪 ≠ ℤp` (`Core/LevelInsertionDeriv.lean`).
+which is `φ` at `U = 1` (`gaugeParameterReg_eq_gaugeParameter_of_U_eq_one`).
 
 ## References
 
@@ -158,21 +158,22 @@ theorem eventually_fderiv_blochPairFamily_windowStepGamma [ConnectedSpace G.carr
             ((-(P.levelInsertion₂ n m j hj c c' + P.levelInsertion₂ n m j hj c' c)) ∘ₗ
               (P.levelStarRep n m j hj (P.levelTranslationHom n m j)).realBlochProj
                 (planeWave q) O) := by
-  filter_upwards [eventually_windowConfig_zero,
-    eventually_fderiv_inner_levelStepGamma_one, eventually_isKerIntertwining_windowStepGamma,
-    eventually_analyticAt_windowStepGamma] with P hU hd hk hA n m j hj q O hO c c'
+  filter_upwards [eventually_windowConfig_zero, eventually_isKerIntertwining_windowStepGamma,
+    eventually_analyticAt_windowStepGamma] with P hU hk hA n m j hj q O hO c c'
   have hu := hU n m q
   have hρ := P.isUnitary_levelStarRep n m j hj
   constructor
   · refine fderiv_blochPairFamily_eq hρ (hA n m j hj q O hO) (hk n m j hj q)
       (currentLine P n m j hj q) (isKerIntertwining_levelInsertion hj c) fun v hv w hw ↦ ?_
     simp only [windowStepGamma_currentLine hj hu]
-    exact (hd n m j hj q O hO v hv w hw c c).1
+    simpa only [Submodule.subtypeL_apply] using
+      fderiv_inner_levelStepGamma_one hj (P.invariantLevelCurrents n m j hj q).subtypeL v w c
   · refine fderiv_fderiv_blochPairFamily_eq hρ (hA n m j hj q O hO) (hk n m j hj q)
       (currentLine P n m j hj q) ?_ fun v hv w hw ↦ ?_
     · exact isKerIntertwining_neg_add_levelInsertion₂ hj c c'
     simp only [windowStepGamma_currentLine hj hu]
-    exact (hd n m j hj q O hO v hv w hw c c').2
+    simpa only [Submodule.subtypeL_apply] using fderiv_fderiv_inner_levelStepGamma_one hj
+      (P.invariantLevelCurrents n m j hj q).subtypeL v w c c'
 
 /-- **The loop of the current as a finite sum of ordered traces** (Supplement `S-eq:theta-trace`,
 `S-prop:current-terms`(d)): at a character off `ℤψ_q`, for `U = 1`, the second derivative in the
