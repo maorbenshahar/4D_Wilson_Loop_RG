@@ -614,6 +614,7 @@ import CoreLean.WilsonLoop.Core.LevelLandauGaugeOrbit
 import CoreLean.WilsonLoop.Core.LevelLandauInvertible
 import CoreLean.WilsonLoop.Core.LevelLandauLift
 import CoreLean.WilsonLoop.Core.LevelLandauLiftOrbit
+import CoreLean.WilsonLoop.Core.LevelLaplacianLowerOne
 import CoreLean.WilsonLoop.Core.LevelLayerAverageSymbols
 import CoreLean.WilsonLoop.Core.LevelLayerCovariance
 import CoreLean.WilsonLoop.Core.LevelLift
