@@ -240,32 +240,33 @@ theorem couplings_empty (n : ℕ) (D : DensityCouplings N C) :
 
 variable [CompactSpace G.carrier] [NeZero N] {n : ℕ} (ϱ : Density C G n)
   (c : DensityConstants C G) (hk : n < C.k) (O : OldTestsConstants) (Km : ℝ≥0∞) (δ : ℕ → ℝ)
+  (form : ∀ i, (ϱ.term i).ComponentForm)
 
 open Classical in
 /-- **The step data of the construction chosen for a density** (Core, `lem:step-term`; [WL]
 `def:construction`): step data with the numbers `O` of `lem:old-tests` and the factor `K_m` of the
-second threshold, the coupling `g_n`, the supports `Label.stepSupport` and `ε̂ = max {ε_n, δ̄_n}`
-(`StepData.IsConstruction`), if there are any (`StepData.exists_isConstruction` gives them under
-the Core's hypotheses), and none otherwise.  The measure of the step does not depend on the choice
-(`StepData.Hyp.toMeasure_step`). -/
+second threshold, the coupling `g_n`, the supports `Label.stepSupport`, `ε̂ = max {ε_n, δ̄_n}` and
+the given component forms (`StepData.IsConstruction`), if there are any
+(`StepData.exists_isConstruction` gives them under the Core's hypotheses), and none otherwise.  The
+measure of the step does not depend on the choice (`StepData.Hyp.toMeasure_step`). -/
 def constructionStepData : Option (ϱ.StepData c hk) :=
-  if h : ∃ σ : ϱ.StepData c hk, σ.O = O ∧ σ.Km = Km ∧ σ.IsConstruction δ then some h.choose
+  if h : ∃ σ : ϱ.StepData c hk, σ.O = O ∧ σ.Km = Km ∧ σ.IsConstruction δ form then some h.choose
   else none
 
-variable {ϱ c hk O Km δ} in
+variable {ϱ c hk O Km δ form} in
 /-- **The chosen step data are of the construction, with the given `O` and `K_m`**, whenever there
 are any. -/
 theorem constructionStepData_eq_some
-    (h : ∃ σ : ϱ.StepData c hk, σ.O = O ∧ σ.Km = Km ∧ σ.IsConstruction δ) :
-    ∃ σ : ϱ.StepData c hk, (σ.O = O ∧ σ.Km = Km ∧ σ.IsConstruction δ) ∧
-      ϱ.constructionStepData c hk O Km δ = some σ :=
+    (h : ∃ σ : ϱ.StepData c hk, σ.O = O ∧ σ.Km = Km ∧ σ.IsConstruction δ form) :
+    ∃ σ : ϱ.StepData c hk, (σ.O = O ∧ σ.Km = Km ∧ σ.IsConstruction δ form) ∧
+      ϱ.constructionStepData c hk O Km δ form = some σ :=
   ⟨h.choose, h.choose_spec, by simp [constructionStepData, h]⟩
 
-variable {ϱ c hk O Km δ} in
+variable {ϱ c hk O Km δ form} in
 /-- **The chosen step data are of the construction, with the given `O` and `K_m`.** -/
 theorem isConstruction_of_mem_constructionStepData {σ : ϱ.StepData c hk}
-    (h : σ ∈ ϱ.constructionStepData c hk O Km δ) :
-    σ.O = O ∧ σ.Km = Km ∧ σ.IsConstruction δ := by
+    (h : σ ∈ ϱ.constructionStepData c hk O Km δ form) :
+    σ.O = O ∧ σ.Km = Km ∧ σ.IsConstruction δ form := by
   unfold constructionStepData at h
   split_ifs at h with h'
   · exact Option.mem_some_iff.1 h ▸ h'.choose_spec

@@ -22,7 +22,8 @@ text after `lem:r-integrals`), whatever the fields integrated over are.
   which a bond meets.
 * `DensityTerm.ComponentForm.ComponentLocal`: the data on the layers below `n` and the outer
   variables at a bond read the fields of the components which the bond meets only.
-* `Density.stepOptComponentForm`: the component form of a term of `F T ϱ`.
+* `Density.initialForm`, `Density.stepOptComponentForm`: the component forms of the term of `ϱ₀` and
+  of a term of `F T ϱ`.
 
 ## Main statements
 
@@ -30,9 +31,8 @@ text after `lem:r-integrals`), whatever the fields integrated over are.
 * `DensityTerm.ComponentForm.ComponentLocal.mulIntegrand`,
   `CoreTerm.componentLocal_stepTermComponentForm`, `Density.componentLocal_stepComponentForm`: a
   factor of the integrand and a step keep the property.
-* `Density.stateLocal_stepOptComponentForm`, `Density.componentLocal_stepOptComponentForm`,
-  `Density.exists_componentLocal_mulFactor_stepOpt`: the forms of the terms of `F T ϱ` are local on
-  the fibres and component by component.
+* `Density.stateLocal_stepOptComponentForm`, `Density.componentLocal_stepOptComponentForm`: the
+  forms of the terms of `F T ϱ` are local on the fibres and component by component.
 
 ## Implementation notes
 
@@ -108,12 +108,8 @@ It holds for the term of `ϱ₀` (`Density.componentLocal_initialTerm`); a step 
 (`Density.componentLocal_stepComponentForm`), and so does the term of `𝐑` with the first class
 integrated out (`ROperationData.componentLocal_rCoreForm`, `Core/RIntegratedHistory.lean`).
 
-**It is a debt**: along the run of a history nothing supplies it, since the component forms of the
-step data are asked to be `StateLocal` only (`Density.StepData.IsConstruction.stateLocal`), and the
-terms of the run are shown to have forms with that property only
-(`exists_stateLocal_componentForm_historyDensity`, `Proof/HistoryDensity.lean`).  The way to remove
-it: a field `componentLocal` of `Density.StepData.IsConstruction` next to `stateLocal`, which
-`RunData.exists_componentLocal_next` supplies along the run. -/
+Along the run of a history it is a theorem about the component forms which the run carries
+(`ParameterConstants.TubeSetting.componentLocal_historyForm`, `Proof/HistoryDensity.lean`). -/
 structure ComponentLocal : Prop where
   /-- The datum of the layer `j < n` at a bond off `Ω_{j+1}` reads the fields of the component which
   the bond meets only. -/
@@ -144,6 +140,21 @@ theorem componentLocal_initialTerm (g₀ : ℝ) :
       (MeasurableEquiv.refl _) (MeasurePreserving.id _) fun _ ↦ rfl).ComponentLocal where
   data_eq _ _ _ hj := absurd hj (Nat.not_lt_zero _)
   outerVariables_eq _ _ _ _ _ _ := rfl
+
+/-- **The component form of the term of `ϱ₀`** (Core, `def:density`(iv) at the order `0`): there are
+no components, and every bond is Haar distributed. -/
+def initialForm (g : ℕ → ℝ) (i : (initial (C := C) (G := G) g).Index) :
+    ((initial (C := C) (G := G) g).term i).ComponentForm :=
+  DensityTerm.ComponentForm.ofOrdZero (initialTerm (g 0)).toDensityTerm
+    (MeasurableEquiv.refl _) (MeasurePreserving.id _) fun _ ↦ rfl
+
+theorem stateLocal_initialForm (g : ℕ → ℝ) (i : (initial (C := C) (G := G) g).Index) :
+    (initialForm g i).StateLocal :=
+  stateLocal_initialTerm (g 0)
+
+theorem componentLocal_initialForm (g : ℕ → ℝ) (i : (initial (C := C) (G := G) g).Index) :
+    (initialForm g i).ComponentLocal :=
+  componentLocal_initialTerm (g 0)
 
 end Density
 
@@ -239,14 +250,6 @@ theorem componentLocal_stepOptComponentForm (a : ℝ) : ∀ (σ : Option (ϱ.Ste
       ∀ i : ((ϱ.stepOpt σ).mulFactor a).Index, (stepOptComponentForm a σ i).ComponentLocal
   | none, _, i => i.elim
   | some σ, h, i => (componentLocal_stepComponentForm σ i (h σ rfl i.1)).mulIntegrand _ _
-
-/-- **The terms of `F T ϱ` have component forms whose state is local, on the fibres and component by
-component** (Core, `def:density`(iv), `lem:step-term`), for optional step data whose forms of the
-terms of `ϱ` are local component by component. -/
-theorem exists_componentLocal_mulFactor_stepOpt (σ : Option (ϱ.StepData c hk)) (a : ℝ)
-    (h : ∀ τ ∈ σ, ∀ i, (τ.componentForm i).ComponentLocal) (i : ((ϱ.stepOpt σ).mulFactor a).Index) :
-    ∃ f : (((ϱ.stepOpt σ).mulFactor a).term i).ComponentForm, f.StateLocal ∧ f.ComponentLocal :=
-  ⟨_, stateLocal_stepOptComponentForm a σ i, componentLocal_stepOptComponentForm a σ h i⟩
 
 end Density
 

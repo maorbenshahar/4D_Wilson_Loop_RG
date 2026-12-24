@@ -74,18 +74,10 @@ on these tori (`RunFamily.IsWLRun`).
 A term without small and old components has the integrals
 (`HasROperationData.of_forall_not_isSmallOld`), so that the statement is about the others.
 
-**Warning: this statement is not decided by its hypotheses** (by an argument on paper, not
-formalised), for the reason given at `isStepGaugeInvariant_componentForm_historyDensity`
-(`Proof/NumeratorIntegral.lean`).  The component form of `F_{n+1} T ϱ^h_n` is made from the form
-which the step data choose for `ϱ^h_n`, restricted only by `StateLocal`.  Shift the outer variable
-`A'^out` of an earlier step in a component by an unbounded Borel function of the fields outside it:
-this is again an admissible form, as the state does not record that variable (ledger #920), but the
-fields of the component at which the integrand does not vanish then have infinite measure, and no
-integral of bounded mass (`IsConstruction.exists_mass_le`) is a change of variables on them.
-`ComponentLocal` does not exclude it either, for the same reason.  For the forms which the
-construction makes (`CoreTerm.stepTermComponentForm`, `ROperationData.rCoreForm`), whose splitting
-sends each variable to the component which its bond meets, the argument of the Core applies.  These
-forms have to be carried along the run before this can be proved.
+The component form is the one which the run carries (`historyForm`): its splitting sends each
+variable of an earlier step, the outer variable `A'^out` among them, to the component which its bond
+meets, with its own measure.  So the change of variables of a component concerns the fields of this
+component alone.
 
 `sorry`.  Tentative: the clause `mass_ne_zero` of `IsConstruction` is not stated in the Core
 (`Core/ComponentIntegral.lean`, implementation notes). -/
@@ -93,18 +85,18 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData �
     (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
     (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
     (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
-    (i : (𝔇.fresh (S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+    (i : (𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n)).Index) :
-    ∃ D : (𝔇.freshForm (S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+    ∃ D : (𝔇.freshForm (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
         (historyCoeff β x n) i).ROperationData (𝔇.op (n + 1)),
       D.IsConstruction 𝔇.hL (𝔇.c.stageNumbers
         (S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)).couplings.coupling) 𝔇.s := by
-  have : Nonempty ((𝔇.fresh (S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+  have : Nonempty ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n)).term i).Field := Density.nonempty_field_term_stepOpt
     (S.nonempty_field_historyDensity 𝔇 β x (Nat.le_of_succ_le hn)) _ i
-  by_cases hX : ∃ X : ((𝔇.fresh (S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+  by_cases hX : ∃ X : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n)).term i).label.largeComponents,
-    ((𝔇.fresh (S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+    ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n)).term i).label.IsSmallOld (𝔇.op (n + 1)).toOperationParams X
   swap
   · exact DensityTerm.ComponentForm.HasROperationData.of_forall_not_isSmallOld _
@@ -119,9 +111,8 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData �
   have _ := @DensityTerm.ComponentForm.ROperationData.ofSmallOld
   -- The state of the term is local component by component, so that the data which it reads at the
   -- base values of the first class are those of the old fields.
+  have _ := S.componentLocal_historyForm 𝔇 β x n (Nat.le_of_succ_le hn)
   have _ := @Density.componentLocal_stepOptComponentForm
-  have _ := @Density.componentLocal_initialTerm
-  have _ := @DensityTerm.ComponentForm.ROperationData.componentLocal_rCoreForm
   sorry
 
 /-- **No term of the densities of a history is dropped** by the operation (Core,
@@ -129,7 +120,7 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData �
 theorem hasROperationData_historyDensity (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) (hreg : S.HasRegularHistories 𝔇) {n : ℕ}
     (hn : n + 1 ≤ S.k) (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
-    𝔇.HasROperationData (S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+    𝔇.HasROperationData (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n) :=
   S.exists_isConstruction_rOperationData_historyDensity 𝔇 β x hR hop hx hreg hn hnum
 
