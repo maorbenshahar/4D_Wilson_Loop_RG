@@ -95,6 +95,65 @@ variable {H : HistoryTests C G} [NeZero N] {r : ℝ} {L : ℕ} {O : OldTestsCons
   {σ : ℓ.StepChoice hk} {Vout : ℓ.stepOutBonds σ.region → G.carrier}
   {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
 
+/-- **At the inner fields which the integrand of a region reads, the fluctuation lies in the domain
+and the tests of the step pass** (Core, the proof of `lem:step-term`, "The Gaussian weight" and
+"The history"), at a choice `σ`, a field `W ∈ 𝒲` at which `χ_{n+1}(Ω_{n+1}) ≠ 0` and the hypotheses
+of `prop:boundary-change` hold at the step of the fibre, and a union `Λ` in the start of the
+cascade: where `A'^{out} ∈ 𝒜'_out`, the outer factor and `χ^{(n)}(Λ)` at `A^in + A'^{out}` do not
+vanish, the fluctuation `A = A^in + A^{out}` satisfies `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n`, and if
+`ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1}) ≠ 0` at `V_n(A)`, then `χ_n(Ω_n) ≠ 0` and the tests of the step
+pass there (`labelTest_stepField_change_ne_zero`, `stepTestsPass_stepField_change`, at
+`Ψ_{n+1}(A^in + A'^{out}) = A`, `change_innerOuterFluct`). -/
+theorem stepTestsPass_innerOuterFluct {B : BoundaryChangeConstants}
+    (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hw : w ∈ T.regularSet σ.region Vout)
+    (hS : (T.fibreStep σ w Vout).Hyp B O)
+    (hχ : H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites σ.region)
+      (H.stepNewField ℓ T.hLR σ.region w (T.outField σ.region Vout)) ≠ 0)
+    (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n)) {R : Finset (C.s (n + 1) hk).Idx}
+    (hR : σ.R = R) {Λ : Finset (C.r (n + 1) hk).Idx} (hΛ : Λ ⊆ C.cascadeStart hk σ.region R)
+    {t' : ℝ≥0∞} {Aout : σ.outerBonds Λ → LieSpace H.cubeTest.hG}
+    (hAout : Aout ∈ (T.fibreStep σ w Vout).outerPreDomain Λ)
+    (h0 : (T.fibreStep σ w Vout).regionOuterFactor Λ (H.ϑ n) t' (ℓ.stepInnerCubes σ \ R) R
+      (H.stepRadius O n) Aout ≠ 0)
+    {Ain : σ.innerBonds Λ → LieSpace H.cubeTest.hG}
+    (hχΛ : fluctPassProduct hk (H.ϑ n) (fluctMagnitude (T.fibreStep σ w Vout).g
+      ((T.fibreStep σ w Vout).fluct (σ.innerOuterFluct (T.fibreStep σ w Vout).P.hG Λ Ain Aout)))
+      (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ) ≠ 0) :
+    σ.innerOuterFluct H.cubeTest.hG Λ Ain ((T.fibreStep σ w Vout).outerField Λ Aout) ∈
+        fluctDomain H.cubeTest.hG T.g (H.stepRadius O n) ∧
+      (T.zetaTestWeight σ w Vout
+          (σ.innerOuterFluct H.cubeTest.hG Λ Ain ((T.fibreStep σ w Vout).outerField Λ Aout)) ≠ 0 →
+        H.labelTest ℓ ((T.fibreStep σ w Vout).stepField
+          (σ.innerOuterFluct H.cubeTest.hG Λ Ain ((T.fibreStep σ w Vout).outerField Λ Aout))) ≠ 0 ∧
+        H.StepTestsPass ℓ σ ((T.fibreStep σ w Vout).stepField
+          (σ.innerOuterFluct H.cubeTest.hG Λ Ain
+            ((T.fibreStep σ w Vout).outerField Λ Aout)))) := by
+  subst hR
+  have hX : refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ ⊆ ℓ.stepInnerCubes σ \ σ.R :=
+    CubeSystem.refine_subset_innerCubes_sdiff hΛ
+  -- at the variable `A' = A^in + A'^out`, the weight of the region and `𝟏_dom(Ψ_{n+1}(A'))` do not
+  -- vanish
+  have hne := ne_of_eq_of_ne ((T.fibreStep σ w Vout).regionChangeIntegrand_innerOuterFluct hΛ Ain
+    Aout hϑ t' hX σ.R fun _ ↦ (1 : ℝ)) (smul_ne_zero h0 (smul_ne_zero hχΛ one_ne_zero))
+  obtain ⟨-, hrest⟩ := smul_ne_zero_iff.1 hne
+  obtain ⟨hrcw, hind⟩ := smul_ne_zero_iff.1 hrest
+  have hAdom := Set.mem_of_indicator_ne_zero hind
+  have hAin : Ain ∈ boundaryDomain T.g := hS.fluctDomain_subset_boundaryDomain
+    (CubeSystem.mem_fluctDomain_of_fluctPassProduct_ne_zero hϑ hχΛ)
+  have hmem := (Set.ext_iff.1 ((T.fibreStep σ w Vout).innerOuterEquiv_preimage_preDomain hΛ)
+    (Aout, Ain)).2 ⟨hAout, hAin⟩
+  have hA' : σ.innerOuterFluct (T.fibreStep σ w Vout).P.hG Λ Ain Aout ∈
+      (T.fibreStep σ w Vout).preDomain :=
+    (congrArg (· ∈ (T.fibreStep σ w Vout).preDomain)
+      (Label.StepChoice.innerOuterEquiv_apply _ (Aout, Ain))).mp hmem
+  have hch := (T.fibreStep σ w Vout).change_innerOuterFluct hΛ Ain Aout
+  refine ⟨hch ▸ hAdom, fun hz ↦ ?_⟩
+  have hz' := (congrArg (T.zetaTestWeight σ w Vout · ≠ 0) hch).mpr hz
+  exact ⟨(congrArg (fun A ↦ H.labelTest ℓ ((T.fibreStep σ w Vout).stepField A) ≠ 0) hch).mp
+      (T.labelTest_stepField_change_ne_zero hB hw hS hχ hA' hAdom hrcw hz'),
+    (congrArg (fun A ↦ H.StepTestsPass ℓ σ ((T.fibreStep σ w Vout).stepField A)) hch).mp
+      (T.stepTestsPass_stepField_change hB hw hS hχ hA' hAdom hrcw hz')⟩
+
 /-- **The term of a region at a fibre as the operation of the step on the inner integral** (Core,
 the proof of `lem:step-term`, "The Gaussian weight": "the integral over `A^in` at a fixed outer
 variable is therefore the inner integral `𝖨` of `def:inner-integral`"), at a choice `σ`, a field
@@ -116,7 +175,7 @@ factor `regionOuterFactor`, the outer field `A^out = Ψ_{n+1}(A'^out)`, the oute
 (`regionChangeIntegral_eq_setIntegral_outerPreDomain`); at an outer variable where the outer
 factor does not vanish, the factors at `A = A^in + A^out` are
 `ζ χ_n e^{𝒲(U_{n+1}) − E} exp(-½⟨A, Γ A⟩ + Θ(A))` wherever `χ^{(n)}(Λ) ≠ 0`
-(`fluctFactor_eq_mul_exp`, `labelTest_stepField_change_ne_zero`), and the integral over `A^in` is
+(`fluctFactor_eq_mul_exp`, `stepTestsPass_innerOuterFluct`), and the integral over `A^in` is
 the inner integral (`centralFactorIn_smul_regionInnerIntegral_eq`). -/
 theorem centralFactorIn_smul_regionChangeIntegral_eq {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hw : w ∈ T.regularSet σ.region Vout)
@@ -176,27 +235,8 @@ theorem centralFactorIn_smul_regionChangeIntegral_eq {B : BoundaryChangeConstant
     exact h.centralFactorIn_smul_regionInnerIntegral_eq hS hΛ hΓ le_rfl hϑ _
       (fun Ain Aout ↦ congrArg (fun z : ℝ ↦ (z : ℂ) * _)
         (T.zetaTestWeight_innerOuterFluct hw hΛ₁ Ain Aout)) hAout
-  -- at the variable `A' = A^in + A'^out`, the weight of the region and `𝟏_dom(Ψ_{n+1}(A'))` do not
-  -- vanish
-  have hne := ne_of_eq_of_ne ((T.fibreStep σ w Vout).regionChangeIntegrand_innerOuterFluct hΛ Ain
-    Aout hϑ t' hX σ.R fun _ ↦ (1 : ℝ)) (smul_ne_zero h0 (smul_ne_zero hχΛ one_ne_zero))
-  obtain ⟨-, hrest⟩ := smul_ne_zero_iff.1 hne
-  obtain ⟨hrcw, hind⟩ := smul_ne_zero_iff.1 hrest
-  have hAdom := Set.mem_of_indicator_ne_zero hind
-  have hAin : Ain ∈ boundaryDomain T.g := hS.fluctDomain_subset_boundaryDomain
-    (CubeSystem.mem_fluctDomain_of_fluctPassProduct_ne_zero hϑ hχΛ)
-  have hmem := (Set.ext_iff.1 ((T.fibreStep σ w Vout).innerOuterEquiv_preimage_preDomain hΛ)
-    (Aout, Ain)).2 ⟨hAout, hAin⟩
-  have hA' : σ.innerOuterFluct (T.fibreStep σ w Vout).P.hG Λ Ain Aout ∈
-      (T.fibreStep σ w Vout).preDomain :=
-    (congrArg (· ∈ (T.fibreStep σ w Vout).preDomain)
-      (Label.StepChoice.innerOuterEquiv_apply _ (Aout, Ain))).mp hmem
-  have hlab := T.labelTest_stepField_change_ne_zero hB hw hS hχ hA' hAdom hrcw
-  have hch := (T.fibreStep σ w Vout).change_innerOuterFluct hΛ Ain Aout
-  have hAdom' := (congrArg (· ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)) hch).mp hAdom
-  refine (T.fluctFactor_eq_mul_exp hw x hAdom' hg fun hz ↦ hΦ _ hAdom' ?_).trans (mul_assoc ..).symm
-  have := hlab ((congrArg (T.zetaTestWeight σ w Vout · ≠ 0) hch).mpr hz)
-  exact (congrArg (fun A ↦ H.labelTest ℓ ((T.fibreStep σ w Vout).stepField A) ≠ 0) hch).mp this
+  obtain ⟨hA, ht⟩ := stepTestsPass_innerOuterFluct hB hw hS hχ hϑ rfl hΛ hAout h0 hχΛ
+  exact (T.fluctFactor_eq_mul_exp hw x hA hg fun hz ↦ hΦ _ hA (ht hz).1).trans (mul_assoc ..).symm
 
 /-! ### The term of a region as the operation of the step on `𝖨` -/
 
