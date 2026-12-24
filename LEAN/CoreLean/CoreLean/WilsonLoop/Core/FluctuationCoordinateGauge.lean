@@ -31,16 +31,17 @@ integral over the fluctuation of a step is then covariant in the reference field
   are `0`.
 
 * **Not in the Core.**  The Core states the covariance of `Q̃`, `C̃`, `h` and `C`
-  (`lem:unit-maps`(iv), the proof of `thm:unit-lattice`(iv)), but not that of `D̃`, `Ψ` and `𝒥`: in
-  the proof of `lem:step-term` it reads the invariance of the density of a term off the closed
-  formula of the integrand.  Here it is carried along the construction, through the integral over
-  the fluctuation.
+  (`lem:unit-maps`(iv), the proof of `thm:unit-lattice`(iv)), but not that of `D̃`, `Ψ` and `𝒥`,
+  which it uses: the proof of `lem:stage-invariance`(ii) has the fluctuation weights and the
+  Jacobians invariant "by conjugation".  In the proof of `lem:step-term` it reads the invariance of
+  the density of a term off the closed formula of the integrand.  Here it is carried along the
+  construction, through the integral over the fluctuation.
 
 ## References
 
 * Core, `def:unit-average`, `lem:unit-maps`(iv), `lem:unit-average-bond`(iii),
   `prop:unit-linearising`, `thm:fluctuation-coordinates`, `eq:fluctuation-coordinates`,
-  `eq:jacobian`.
+  `eq:jacobian`, the proof of `lem:stage-invariance`(ii).
 -/
 
 open scoped Matrix.Norms.L2Operator

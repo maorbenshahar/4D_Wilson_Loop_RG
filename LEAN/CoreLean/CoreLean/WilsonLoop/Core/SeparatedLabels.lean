@@ -118,8 +118,10 @@ theorem rLabel_separated (ρ : ℓ.RChoice) (hLR : 27 < C.L * C.R n) (h : ℓ.Se
 /-! ### The three properties together -/
 
 variable (ℓ) in
-/-- **The properties of the labels of the construction**: a label is *spaced* if it is separated
-(Core, the paragraphs after `def:label`), and its relic regions are confined and isolated. -/
+/-- **The properties of the labels of the construction.**  "Spaced" is not a word of the Core: it
+stands for "separated, with confined relic regions" (Core, the paragraphs after `def:label`; the
+hypotheses of `lem:separated-count`) together with the isolation of the relic regions
+(`Label.IsolatedRelics`), which the Core does not state. -/
 structure IsSpaced : Prop where
   /-- The domain `Ω_{j+1}` is far from `Z_j`. -/
   separated : ℓ.Separated

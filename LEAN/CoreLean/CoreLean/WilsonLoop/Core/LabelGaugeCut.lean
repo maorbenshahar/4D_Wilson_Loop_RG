@@ -135,9 +135,10 @@ theorem mulIndicator_compl_mem_gaugeGroup (hw : w ∈ (ℓ.rLabel ρ hLR).gaugeG
     {K : Finset (Site C.size)} (hK : (C.cells n ℓ.ord_le).IsUnion K)
     (hrK : ∀ r ∈ ℓ.relics, r.2 ⊆ ρ.firstRegion → siteNbhd r.2 (C.L ^ r.1) ⊆ K) :
     (K : Set (Site C.size))ᶜ.mulIndicator w ∈ ℓ.gaugeGroup G := by
-  refine ⟨fun j hj x hx ↦ ?_, fun r hr x hx ↦ ?_⟩
+  refine mem_gaugeGroup.2 ⟨fun j hj x hx ↦ ?_, fun r hr x hx ↦ ?_⟩
   · refine (hK.of_dvd (Scales.cells_side_dvd_cells _ ℓ.ord_le hj)).mulIndicator_compl_apply_centre
-      (hw.1 j hj x (gaugeRegion_mono _ (Λ_subset_rLabel_Λ ρ hLR j) hx))
+      (apply_centre_cubeOf_of_mem_gaugeGroup hw hj
+        (gaugeRegion_mono _ (Λ_subset_rLabel_Λ ρ hLR j) hx))
   · by_cases hxK : x ∈ K
     · exact Set.mulIndicator_of_notMem (by simpa using hxK) w
     rw [Set.mulIndicator_of_mem (by simpa using hxK)]
@@ -145,9 +146,10 @@ theorem mulIndicator_compl_mem_gaugeGroup (hw : w ∈ (ℓ.rLabel ρ hLR).gaugeG
     · obtain ⟨X, hX, hrX⟩ := ρ.exists_relic_subset_unionSites hr hrZ
       by_cases hX1 : X ∈ ρ.first
       · exact absurd (hrK r hr (fun y hy ↦ ρ.mem_firstRegion.2 ⟨X, hX1, hrX hy⟩) hx) hxK
-      · exact hw.2 _ ((mem_rLabel_relics ρ hLR).2 (.inl ⟨X, mem_sdiff.2 ⟨hX, hX1⟩, rfl⟩)) x
+      · exact apply_eq_one_of_mem_gaugeGroup hw
+          ((mem_rLabel_relics ρ hLR).2 (.inl ⟨X, mem_sdiff.2 ⟨hX, hX1⟩, rfl⟩))
           (siteNbhd_mono hrX (Nat.pow_le_pow_right C.L_pos (ℓ.relic_scale r hr).2) hx)
-    · exact hw.2 r ((mem_rLabel_relics ρ hLR).2 (.inr ⟨hr, hrZ⟩)) x hx
+    · exact apply_eq_one_of_mem_gaugeGroup hw ((mem_rLabel_relics ρ hLR).2 (.inr ⟨hr, hrZ⟩)) hx
 
 /-! ### The cut near the components of the first class -/
 
@@ -172,7 +174,8 @@ theorem distGE_firstRegion :
     (fun z hz ↦ ρ.mem_firstRegion.2 ⟨X, hX, hz⟩) hy)
 
 /-- **The layer about the first class does not reach the other components**: `firstNbhd` has no
-point within `a_n` of the rest of `Z_n`, since `M R_n a_n ≥ 9 a_n`. -/
+point within `a_n` of the rest of `Z_n`, since it lies within `2 a_n` of the first class and
+`M R_n a_n ≥ 4 a_n`. -/
 theorem disjoint_firstNbhd_siteNbhd :
     Disjoint ρ.firstNbhd (siteNbhd (ℓ.Z n \ ρ.firstRegion) (C.L ^ n)) := by
   have h3 : 4 * C.L ^ n ≤ C.M * C.R n * C.L ^ n := by

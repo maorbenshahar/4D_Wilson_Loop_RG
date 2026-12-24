@@ -29,6 +29,8 @@ The group `𝒢(ℓ)` of a label of the order `n` consists of the `w : T^{(0)} �
 
 ## Main statements
 
+* `Label.mem_gaugeGroup`: the two conditions; `Label.apply_centre_cubeOf_of_mem_gaugeGroup` and
+  `Label.apply_eq_one_of_mem_gaugeGroup` are its two halves.
 * `Label.gaugeGroup_of_ord_zero`: at the order `0` it is the group of all transformations.
 * `Label.mem_gaugeGroup_step_iff`, `Label.gaugeGroup_step_le`: a step adds the condition (a) at
   the order `n`, so that `𝒢(ℓ') ⊆ 𝒢(ℓ)`.
@@ -50,7 +52,11 @@ The group `𝒢(ℓ)` of a label of the order `n` consists of the `w : T^{(0)} �
   `h` by `def:treated-components`(iv): a relic region of the scale `j` is formed by the operation of
   the order `j` only, and that of an order `h ≤ j < n` "has made none of them a component of the
   second class".  This is a condition on the formation of the label and not part of
-  `Label.IsSmallOld`, so it is a hypothesis here.
+  `Label.IsSmallOld`, so the bound of the scales is a hypothesis of
+  `Label.IsSmallOld.stageBlockGauge_mem_gaugeGroup`.  It holds for a label with isolated relic
+  regions, and the labels of the construction have them:
+  `Label.IsSmallOld.stageBlockGauge_mem_gaugeGroup_of_isolatedRelics` (`Core/SeparatedLabels.lean`)
+  has no such hypothesis.
 
 ## References
 
@@ -180,10 +186,32 @@ def gaugeGroup (G : GaugeGroup N) : Subgroup (Site C.size → G.carrier) where
 
 variable {G : GaugeGroup N} {w : Site C.size → G.carrier}
 
+/-- **The two conditions of the group `𝒢(ℓ)`**: (a) `w` is constant on the blocks of the points of
+`T^{(j+1)}` in `𝕋 \ Z'^{∼5}_j`, `j < n`, and (b) `w = id` within `a_m` of the relic regions
+`(Y, m)`. -/
+theorem mem_gaugeGroup : w ∈ ℓ.gaugeGroup G ↔
+    (∀ (j : ℕ) (hj : j < n), ∀ x ∈ ℓ.gaugeRegion j (hj.trans_le ℓ.ord_le),
+      w ((C.cells (j + 1) (hj.trans_le ℓ.ord_le)).centre
+        ((C.cells (j + 1) (hj.trans_le ℓ.ord_le)).cubeOf x)) = w x) ∧
+    ∀ r ∈ ℓ.relics, ∀ x ∈ siteNbhd r.2 (C.L ^ r.1), w x = 1 :=
+  Iff.rfl
+
+/-- (a) `w ∈ 𝒢(ℓ)` is constant on the blocks of the points of `T^{(j+1)}` in `𝕋 \ Z'^{∼5}_j`. -/
+theorem apply_centre_cubeOf_of_mem_gaugeGroup (hw : w ∈ ℓ.gaugeGroup G) {j : ℕ} (hj : j < n)
+    {x : Site C.size} (hx : x ∈ ℓ.gaugeRegion j (hj.trans_le ℓ.ord_le)) :
+    w ((C.cells (j + 1) (hj.trans_le ℓ.ord_le)).centre
+      ((C.cells (j + 1) (hj.trans_le ℓ.ord_le)).cubeOf x)) = w x :=
+  (mem_gaugeGroup.1 hw).1 j hj x hx
+
+/-- (b) `w ∈ 𝒢(ℓ)` is `id` within `a_m` of a relic region `(Y, m)`. -/
+theorem apply_eq_one_of_mem_gaugeGroup (hw : w ∈ ℓ.gaugeGroup G) {r : ℕ × Finset (Site C.size)}
+    (hr : r ∈ ℓ.relics) {x : Site C.size} (hx : x ∈ siteNbhd r.2 (C.L ^ r.1)) : w x = 1 :=
+  (mem_gaugeGroup.1 hw).2 r hr x hx
+
 /-- **At the order `0` every gauge transformation belongs to the group.** -/
 @[simp]
 theorem gaugeGroup_of_ord_zero (ℓ : Label C 0) (G : GaugeGroup N) : ℓ.gaugeGroup G = ⊤ :=
-  eq_top_iff.2 fun _ _ ↦ ⟨fun _ hj ↦ absurd hj (Nat.not_lt_zero _), by simp⟩
+  eq_top_iff.2 fun _ _ ↦ mem_gaugeGroup.2 ⟨fun _ hj ↦ absurd hj (Nat.not_lt_zero _), by simp⟩
 
 /-- **`w ∈ 𝒢(ℓ)` is constant on the blocks of the points of `T^{(j)}`, `1 ≤ j ≤ n`, in `Ω_j`**, for
 a separated label: on every block on which the background is determined (Core, the proof of
@@ -192,7 +220,7 @@ theorem gaugeGroup_apply_centre_of_Ω (h : ℓ.Separated) (hw : w ∈ ℓ.gaugeG
     (hjn : j < n) {x : Site C.size} (hx : x ∈ ℓ.Ω (j + 1)) :
     w ((C.cells (j + 1) (hjn.trans_le ℓ.ord_le)).centre
       ((C.cells (j + 1) (hjn.trans_le ℓ.ord_le)).cubeOf x)) = w x :=
-  hw.1 j hjn x (h.Ω_succ_subset_gaugeRegion hjn hx)
+  apply_centre_cubeOf_of_mem_gaugeGroup hw hjn (h.Ω_succ_subset_gaugeRegion hjn hx)
 
 /-- **`𝒢(ℓ)` fixes the data on the bonds of a relic region** (`def:box-weight`(ii)): `w = id` at
 both ends of a bond of `T^{(m)}` with an end in the set of a relic region `(Y, m)`. -/
@@ -202,7 +230,7 @@ theorem gauge_apply_of_mem_bondsMeeting_relic (hw : w ∈ ℓ.gaugeGroup G)
     (hb : b ∈ C.bondsMeeting r.1 (ℓ.relic_scale_le_k hr) r.2) :
     V.gauge w r.1 b.1 b.2 = V r.1 b.1 b.2 := by
   have h (y) (hy : y ∈ bondEnds b) :=
-    hw.2 r hr _ (Scales.centre_mem_siteNbhd_of_mem_bondsMeeting hb hy)
+    apply_eq_one_of_mem_gaugeGroup hw hr (Scales.centre_mem_siteNbhd_of_mem_bondsMeeting hb hy)
   rw [Data.gauge_apply_of_le _ _ (ℓ.relic_scale_le_k hr)]
   change w _ * V r.1 b.1 b.2 * (w _)⁻¹ = _
   rw [h b.2 (by simp [bondEnds]), h (b.2 + unit _ b.1) (by simp [bondEnds]), one_mul, inv_one,
@@ -223,6 +251,7 @@ theorem mem_gaugeGroup_step_iff : w ∈ (ℓ.step σ hLR).gaugeGroup G ↔ w ∈
   have hreg (j : ℕ) (hj : j < n + 1) (hjk : j < C.k) :
       (ℓ.step σ hLR).gaugeRegion j hjk = ℓ.gaugeRegion j hjk :=
     gaugeRegion_congr hjk (step_Λ_of_ne σ hLR (by omega))
+  simp only [mem_gaugeGroup]
   refine ⟨fun h ↦ ⟨⟨fun j hj x hx ↦ ?_, h.2⟩, fun x hx ↦ ?_⟩, fun h ↦ ⟨fun j hj x hx ↦ ?_, h.1.2⟩⟩
   · exact h.1 j (hj.trans n.lt_succ_self) x (by rwa [hreg j (by omega)])
   · exact h.1 n n.lt_succ_self x (by rwa [hreg n n.lt_succ_self])
@@ -260,7 +289,7 @@ scales `j ≤ n`, and `id` near `Z_n`, which contains the relic regions. -/
 theorem blockConst_mem_gaugeGroup
     (hu : ∀ z ∉ C.offCentrePoints n hk (ℓ.gaugePoints hk ∅), u z = 1) :
     (C.cells n hk.le).blockConst u ∈ ℓ.gaugeGroup G := by
-  refine ⟨fun j hj x _ ↦ ?_, fun r hr x hx ↦ ?_⟩
+  refine mem_gaugeGroup.2 ⟨fun j hj x _ ↦ ?_, fun r hr x hx ↦ ?_⟩
   · simp only [CubeGrid.blockConst]
     rw [Scales.cubeOf_centre_cubeOf (hj.trans_le ℓ.ord_le) hk.le hj]
   · refine blockConst_eq_one_of_notMem_gaugeRegion hu
@@ -342,7 +371,7 @@ theorem stageBlockGauge_mem_gaugeGroup
   · rw [show ℓ.stageBlockGauge P X j hj u = 1 from
       funext (stageBlockGauge_eq_one_of_lt_oldOrder hjh u)]
     exact one_mem _
-  refine ⟨fun i hi x hx ↦ ?_, fun r hrel x hx ↦ ?_⟩
+  refine mem_gaugeGroup.2 ⟨fun i hi x hx ↦ ?_, fun r hrel x hx ↦ ?_⟩
   · rcases lt_or_ge i j with hij | hij
     · exact stageBlockGauge_centre_cubeOf _ hij u x
     · have h1 (y) (hy : y ∈ ℓ.gaugeRegion i (hi.trans_le ℓ.ord_le)) :
