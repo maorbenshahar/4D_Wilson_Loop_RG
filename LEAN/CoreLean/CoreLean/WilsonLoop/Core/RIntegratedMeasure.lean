@@ -67,10 +67,13 @@ variable (f) in
 def sliceSet : Set (f.RField P ρ Y) :=
   Prod.snd ⁻¹' GField.slice (ρ.fieldBonds P Y) (t.label.boxGaugeTreeAt P Y (r Y))
 
+/-- The fields of a component `Y` on the slice form a Borel set. -/
 theorem measurableSet_sliceSet : MeasurableSet (f.sliceSet P ρ r Y) :=
   measurable_snd GField.measurableSet_slice
 
-/-- **Almost every field of a component `Y` is on the slice**, for the reference measure. -/
+/-- **Almost every field of a component `Y` is on the slice**, for the reference measure (Core,
+`def:box-weight`(ii), `thm:r-operation`(v)), whose factor on the bonds of `G_r` is the Dirac mass
+at `1`. -/
 theorem ae_mem_sliceSet : ∀ᵐ φ ∂f.refMeasure P ρ r Y, φ ∈ f.sliceSet P ρ r Y :=
   Measure.quasiMeasurePreserving_snd.ae (GField.ae_mem_slice (haar G))
 
