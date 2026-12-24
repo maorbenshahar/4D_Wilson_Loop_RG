@@ -1,9 +1,9 @@
 module
 
 public import CoreLean.SFOpBridge
+public import CoreLean.WilsonLoop.Core.ChainSeqOperatorsOne
 public import CoreLean.WilsonLoop.Core.FullSeqInverseForms
 public import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
-public import CoreLean.WilsonLoop.Core.LevelOperatorsChainOne
 public import CoreLean.WilsonLoop.Core.SequenceBlockSurjective
 
 /-!
