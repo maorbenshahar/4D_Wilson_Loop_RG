@@ -113,7 +113,9 @@ variable [CompactSpace G.carrier]
 /-- **The data in the gauge of `def:box-fluctuation`(iv) under gauge transformations** `v` of the
 reference data and `w` of the data which agree at the ends of the bonds of `T^r_0` off the points of
 the layers, where this gauge exists and is unique for all data: they are transformed by the
-transformation equal to `v` at the points of the layers and to `w` elsewhere. -/
+transformation equal to `v` at the points of the layers and to `w` elsewhere.  The hypothesis `H` is
+`IsSmallOld.existsUnique_isBoxTreeGauge` for a small and old component, whose box `Λ_X` does not
+wrap around the torus. -/
 theorem boxGaugedData_gauge (H : ∀ W₀ W : Data G C.toScales, ∃! u, ℓ.IsBoxTreeGauge P X R W₀ W u) :
     ℓ.boxGaugedData P X R (W₀.gauge v) (W.gauge w) =
       (ℓ.boxGaugedData P X R W₀ W).gauge (ℓ.boxVerticesGauge P X v w) := by
