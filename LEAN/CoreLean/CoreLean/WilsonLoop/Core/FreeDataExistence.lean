@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.DataActionGradient
 public import CoreLean.WilsonLoop.Core.DataActionSupport
 public import CoreLean.WilsonLoop.Core.FreeDataEntryGauge
 public import CoreLean.WilsonLoop.Core.FreeHessian
+public import CoreLean.WilsonLoop.Core.StraightRows
 public import CoreLean.WilsonLoop.Core.SupportedMinimalOrbit
 
 /-!
@@ -69,6 +70,8 @@ theorem exists_isFreeDataConstants_isCriticalClosedConstants {r : ℝ} [Connecte
   have _ := @MinimiserConstants.eventually_exists_isFreeHessianNumbers
   -- lem:data-action(i),(ii) at the minimal sequence of Z (proof of prop:free-data)
   have _ := @RetainedVariational.RetainedVariationalProblemOnSupportAt.exists_dataAction
+  -- The variation of the field is a variation of the data on the layers, to which it applies.
+  have _ := @retainedBackgroundMovedData_straightRows
   -- The top-layer expansion of lem:data-action(iii) gives the bracket in lem:free-hessian.
   have _ := @RetainedVariational.dataAction_top_layer
   -- Its cutoff `a^v_0` is at least that of `K`, with the same minimisers.
