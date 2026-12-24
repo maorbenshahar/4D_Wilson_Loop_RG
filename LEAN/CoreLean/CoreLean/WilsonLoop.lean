@@ -535,6 +535,7 @@ import CoreLean.WilsonLoop.Core.LandauOperatorsAnalytic
 import CoreLean.WilsonLoop.Core.LandauOperatorsReal
 import CoreLean.WilsonLoop.Core.LandauOperatorsStar
 import CoreLean.WilsonLoop.Core.LandauOperatorsTendsto
+import CoreLean.WilsonLoop.Core.LandauSumOfSquares
 import CoreLean.WilsonLoop.Core.LandauSymbolsKernel
 import CoreLean.WilsonLoop.Core.LandauSystemOne
 import CoreLean.WilsonLoop.Core.LandauSystemOneKernel
@@ -1214,6 +1215,7 @@ import CoreLean.WilsonLoop.Core.TrivialFieldTests
 import CoreLean.WilsonLoop.Core.TrivialMoveConditions
 import CoreLean.WilsonLoop.Core.TrivialTerm
 import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
+import CoreLean.WilsonLoop.Core.UniformLandau
 import CoreLean.WilsonLoop.Core.UnitAverage
 import CoreLean.WilsonLoop.Core.UnitAverageBondBridge
 import CoreLean.WilsonLoop.Core.UnitAverageBridge
