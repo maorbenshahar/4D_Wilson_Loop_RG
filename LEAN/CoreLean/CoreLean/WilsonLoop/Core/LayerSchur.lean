@@ -10,7 +10,7 @@ The exponential kernel in the distance `d` of `def:distance` has the same row an
 bounds. The cost of passing from points to bonds is the maximum number of bonds starting
 at a point, at most eight over the layers and four on any one layer.
 
-## Main statements
+## Main statements in `CoreLean.WilsonLoop.LayerSchur`
 
 * `sum_exp_neg_dF_le_of_card_le` bounds the sum over a finite set with at most `nb` bonds
   at each first end, even for a row outside the set. `sum_exp_neg_dF_le` is the one-layer case.
@@ -30,7 +30,7 @@ at a point, at most eight over the layers and four on any one layer.
 
 open scoped Matrix Matrix.Norms.L2Operator
 
-namespace CoreLean.WilsonLoop
+namespace CoreLean.WilsonLoop.LayerSchur
 
 open Lattices SeqDom SequenceIndex WalkLocal WalkFamilies
 
@@ -218,4 +218,4 @@ theorem kernel_pair_le_of_card_le
       √N * (C * (nb * summationC1 T.L (1 / 2) ρ)) * ∑ c ∈ R, hs2 (μ c) :=
   kernel_pair_le_of_row_sum_le hC he (fun c _ ↦ sum_exp_neg_dF_le_of_card_le hnb hRM hρ hδ hr c) μ
 
-end CoreLean.WilsonLoop
+end CoreLean.WilsonLoop.LayerSchur
