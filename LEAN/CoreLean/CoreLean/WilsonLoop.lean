@@ -151,6 +151,7 @@ public import CoreLean.WilsonLoop.Core.BlockSeminormKinds
 public import CoreLean.WilsonLoop.Core.BlockStepSymbol
 public import CoreLean.WilsonLoop.Core.BlocksPatches
 public import CoreLean.WilsonLoop.Core.BondBlocks
+public import CoreLean.WilsonLoop.Core.BondBracketVertices
 public import CoreLean.WilsonLoop.Core.BondCurvature
 public import CoreLean.WilsonLoop.Core.BondCurvatureStokes
 public import CoreLean.WilsonLoop.Core.BondDeviationNorm
@@ -429,6 +430,8 @@ public import CoreLean.WilsonLoop.Core.CurrentLeg
 public import CoreLean.WilsonLoop.Core.CurrentLinearPart
 public import CoreLean.WilsonLoop.Core.CurrentLocality
 public import CoreLean.WilsonLoop.Core.CurrentOffsets
+public import CoreLean.WilsonLoop.Core.CurrentOperatorVertices
+public import CoreLean.WilsonLoop.Core.CurrentOperatorsBridge
 public import CoreLean.WilsonLoop.Core.CurrentSplit
 public import CoreLean.WilsonLoop.Core.CurrentStepOneLoop
 public import CoreLean.WilsonLoop.Core.CurrentTaylor
