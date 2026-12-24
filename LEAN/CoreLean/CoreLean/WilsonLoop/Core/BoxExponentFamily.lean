@@ -248,20 +248,22 @@ theorem Label.fderiv_chartIncrement_boxBackgroundExponent {m R₁ : ℕ}
 /-- **The exponent of the box is holomorphic in the outer field** (Core `prop:box-denominator`, "The
 extension"): let `B_r` continue the background `V^r_Λ` around `V` to the outer fields with
 `‖B'‖_∞ ≤ ε₁`, with `‖B_r‖_∞ ≤ β` and `ε₁ ≤ β ≤ 1/32`, and let `Φ` and `Ψ` be the functions of
-`prop:free-data` and of the weight `1 - ζ_X` at `V^r_Λ(V)`, on the polydisc of radius `r`.  For
-`9ρ + β ≤ r`, `ρ < 1/32`, their increments about the exponent of `e^{iB_r(B')} e^{iB'}` form the
-exponent of the box on the polydisc of radius `ρ`, with the size `α + β`. -/
-theorem CubeTestParams.IsBoxBackgroundFamily.isBoxExponentFamily {m R₁ : ℕ}
+`prop:free-data` and of the weight `1 - ζ_X` at `V^r_Λ(V)`, on the polydiscs of radius `r` and `r'`.
+For `9ρ + β ≤ r`, `9ρ + β ≤ r'`, `ρ < 1/32`, their increments about the exponent of
+`e^{iB_r(B')} e^{iB'}` form the exponent of the box on the polydisc of radius `ρ`, with the size
+`max α α' + β`. -/
+theorem CubeTestParams.IsBoxBackgroundFamily.isBoxExponentFamily {m R₁ : ℕ} {r' α' : ℝ}
     (hΦ : 𝔫.cubeTest.IsFreeDataAction 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
       (ℓ.treatedBox P.toOperationParams X) m R₁ (ℓ.boxBackgroundAt P X 𝔫 R s V) α r Cg Φ)
     (hΨ : 𝔫.cubeTest.IsFreeWeightedAction 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-      (1 - ℓ.boxActionWeight X) (ℓ.boxBackgroundAt P X 𝔫 R s V) α r C₀ δ₂ Ψ)
+      (1 - ℓ.boxActionWeight X) (ℓ.boxBackgroundAt P X 𝔫 R s V) α' r' C₀ δ₂ Ψ)
     (hX : ℓ.IsSmallOld P.toOperationParams X) (hMc : 𝔫.cubeTest.eMc ≤ C.eM₂)
     (hM₁ : 𝔫.cubeTest.M₁ ≤ C.L ^ 𝔫.cubeTest.eMc) (hε₁ : 0 ≤ ε₁) (hεβ : ε₁ ≤ β) (hβ : β ≤ 1 / 32)
-    (hρ₀ : 0 < ρ) (hρ : ρ < 1 / 32) (hr : 9 * ρ + β ≤ r) (hα : 0 ≤ α) (hCg : 0 ≤ Cg)
-    (hC₀ : 0 ≤ C₀) (hδ₂ : 0 ≤ δ₂) :
-    ℓ.IsBoxExponentFamily P X 𝔫 R s 𝔫.cubeTest.hG V ε₁ ρ (α + β) (81 * Cg) (81 * C₀)
-      (Real.exp (-(3 * δ₂ * (C.M * C.R n))))
+    (hρ₀ : 0 < ρ) (hρ : ρ < 1 / 32) (hr : 9 * ρ + β ≤ r) (hr' : 9 * ρ + β ≤ r')
+    (hα : 0 ≤ α) (hα' : 0 ≤ α') (hCg : 0 ≤ Cg) (hC₀ : 0 ≤ C₀)
+    (hδ₂ : 0 ≤ δ₂) :
+    ℓ.IsBoxExponentFamily P X 𝔫 R s 𝔫.cubeTest.hG V ε₁ ρ (max α α' + β) (81 * Cg)
+      (81 * C₀) (Real.exp (-(3 * δ₂ * (C.M * C.R n))))
       (fun B' ↦ chartIncrement 𝔫.cubeTest.hG (ℓ.boxFreeBonds P X R) Φ
         (CubeTestParams.boxBackgroundExponent ℓ.ord_le _ _ 𝔫.cubeTest.hG Br B'))
       (fun B' ↦ chartIncrement 𝔫.cubeTest.hG (ℓ.boxFreeBonds P X R) Ψ
@@ -271,11 +273,11 @@ theorem CubeTestParams.IsBoxBackgroundFamily.isBoxExponentFamily {m R₁ : ℕ}
     (fun _ hB' ↦ H.boxBackgroundExponent_mem hεβ (mem_ball_zero_iff.1 hB').le) hβ hρ.le hr
   differentiableOn_right := differentiableOn_chartIncrement_comp hΨ.analytic
     (fun _ hB' ↦ H.differentiableAt_boxBackgroundExponent hB')
-    (fun _ hB' ↦ H.boxBackgroundExponent_mem hεβ (mem_ball_zero_iff.1 hB').le) hβ hρ.le hr
+    (fun _ hB' ↦ H.boxBackgroundExponent_mem hεβ (mem_ball_zero_iff.1 hB').le) hβ hρ.le hr'
   isExponentSplitting B' hB' := isExponentSplitting_chartIncrement hΦ.analytic hΨ.analytic
-    (H.boxBackgroundExponent_mem hεβ hB'.le) hβ hρ₀ hρ hr hα hCg hC₀ (Real.exp_pos _).le
+    (H.boxBackgroundExponent_mem hεβ hB'.le) hβ hρ₀ hρ hr hr' hα hCg hC₀ (Real.exp_pos _).le
     (fun Y hY b hb ↦ hΦ.gradient Y hY b (sdiff_subset hb))
-    (fun _ hY _ hb _ ↦ hΨ.norm_fderiv_le_of_mem_boxFreeBonds hX hMc hM₁ hα hC₀ hδ₂ hY hb)
+    (fun _ hY _ hb _ ↦ hΨ.norm_fderiv_le_of_mem_boxFreeBonds hX hMc hM₁ hα' hC₀ hδ₂ hY hb)
     (Label.fderiv_chartIncrement_boxBackgroundExponent H hΦ hεβ hβ hρ₀ hρ.le hr hB')
   hasBoxBackground := H.hasBoxBackground
   ofReal_boxWeightAction_sub B' hB' B hB := by
@@ -289,6 +291,6 @@ theorem CubeTestParams.IsBoxBackgroundFamily.isBoxExponentFamily {m R₁ : ℕ}
           plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) (1 - ℓ.boxActionWeight X)
             ((𝔫.cubeTest.freeMinimiser 𝔫.𝔱 n ℓ.ord_le
               ((C.pi n ℓ.ord_le).unionSites X) V').extend 1).toConfig)
-        (fun Y hY V' hV' ↦ (hΨ.real Y hY V' hV').2) hε₁ hεβ hβ hρ₀.le hρ.le hr hB' hB).symm
+        (fun Y hY V' hV' ↦ (hΨ.real Y hY V' hV').2) hε₁ hεβ hβ hρ₀.le hρ.le hr' hB' hB).symm
 
 end CoreLean.WilsonLoop
