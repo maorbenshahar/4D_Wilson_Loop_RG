@@ -130,14 +130,20 @@ theorem IsMinimalOrbit.nonempty_boxConstants [ConnectedSpace G.carrier]
   let ⟨_, _, h₃⟩ := box_general hr hG K hK eMc hMc h₁
   ⟨⟨_, _, _, _, h₁, h₂, h₃⟩⟩
 
+/-- The block size `M_c` of the results of the Core on a step has `R₂ M₁ ≤ M_c`, the condition of
+`thm:minimiser` (Core `eq:layer-condition`). -/
+theorem IsStepConstants.R₂_mul_M₁_le {Q : StepConstants} (hQ : K.IsStepConstants hr hG eMc Q) :
+    K.R₂ * K.M₁ ≤ L ^ eMc := by
+  refine le_trans ?_ hQ.L_mul_R₂_add_one_mul_M₁_le
+  exact Nat.mul_le_mul_right _ ((Nat.le_succ _).trans
+    (Nat.le_mul_of_pos_left _ (zero_lt_one.trans K.one_lt_L)))
+
 /-- **The numbers of the box exist** for the numbers of `thm:minimiser` and the block size `M_c` of
 the results of the Core on a step (`MinimiserConstants.IsStepConstants`), which has
 `M_c ≥ L (R₂ + 1) M₁`. -/
 theorem IsStepConstants.nonempty_boxConstants [ConnectedSpace G.carrier] {Q : StepConstants}
-    (hQ : K.IsStepConstants hr hG eMc Q) : Nonempty (K.BoxConstants hr hG eMc) := by
-  refine hQ.isMinimalOrbit.nonempty_boxConstants (le_trans ?_ hQ.L_mul_R₂_add_one_mul_M₁_le)
-  exact Nat.mul_le_mul_right _ ((Nat.le_succ _).trans
-    (Nat.le_mul_of_pos_left _ (zero_lt_one.trans K.one_lt_L)))
+    (hQ : K.IsStepConstants hr hG eMc Q) : Nonempty (K.BoxConstants hr hG eMc) :=
+  hQ.isMinimalOrbit.nonempty_boxConstants hQ.R₂_mul_M₁_le
 
 namespace BoxConstants
 

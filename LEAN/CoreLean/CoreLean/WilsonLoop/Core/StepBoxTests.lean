@@ -48,7 +48,7 @@ formed the term.  This file names these tests and shows that the weight carries 
 
 The cubes of `X \ W_{n-1}^{∼4}` in `Ω_n` are tested by `χ_n(Ω_n)` and are left out of
 `freshTestCubes`, so that no cube is tested twice.  The quantitative form of the tests, the
-domination of the integrand by them, is `CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm`
+domination of the integrand by them, is `CoreTerm.StepFactorHyp.hasFreshTests_newStepTerm`
 (`Core/IntegrandTestBound.lean`).
 
 ## References

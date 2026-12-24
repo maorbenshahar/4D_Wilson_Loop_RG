@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.BoxWeightLocality
+import CoreLean.WilsonLoop.Core.BoxResampling
 import CoreLean.WilsonLoop.Core.RIntegratedFields
 import CoreLean.WilsonLoop.Core.RLabelVariables
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiWithDensity
@@ -21,15 +21,18 @@ the integrals of `thm:r-operation`(v) add: the boxes are treated by `lem:box-sli
 
 ## Main definitions
 
-* `DensityTerm.ComponentForm.fieldLaw`: the laws of the variables of the new field `V_n`.
+* `DensityTerm.ComponentForm.bondLaw`: the laws of the new field `V_n` on its bonds.
 * `DensityTerm.ComponentForm.firstSplit`: the fields of `τ_t`, split into those near the components
   of the first class and the rest.
 
 ## Main statements
 
 * `DensityTerm.ComponentForm.ROperationData.measurePreserving_rBlock_comp`: on a family of bonds
-  with variables, off the boxes of the second class, the new field `V_n` is Haar distributed and
-  independent of the kept old fields.
+  with variables the new field `V_n` has independent values with the laws `bondLaw`, the Haar
+  measure off the sets `G_r` of the boxes of the second class, and is independent of the kept old
+  fields.
+* `DensityTerm.ComponentForm.ROperationData.map_restrict_oldPoint`: the law of the old fields and of
+  the new field on the boxes of the treated components, which are independent.
 * `DensityTerm.ComponentForm.ROperationData.map_oldPoint`: the law of the old fields.
 * `DensityTerm.ComponentForm.ROperationData.ae_ae_oldPoint`: what holds at almost every field of
   `τ_t` holds at almost every old field over almost every field of the new term.
@@ -39,8 +42,8 @@ the integrals of `thm:r-operation`(v) add: the boxes are treated by `lem:box-sli
 `ρ.treated` and `ρ.first` are `𝒳` and `𝒳₁`.  The variables of `V_n` in the new term are indexed by
 `Label.RChoice.FieldIndex` (`Core/RLabelVariables.lean`).  The bonds of the components of the first
 class off their boxes and the far Haar distributed bonds are different bonds with variables off the
-boxes of the second class (`readBond`), which gives the independence of the arguments of the
-integrals (`measurePreserving_lawArgs`).
+boxes of the treated components (`readBond`), which gives the independence of the arguments of the
+integrals and of the new field on the boxes (`measurePreserving_restrict_lawArgs`).
 
 ## References
 
@@ -73,35 +76,44 @@ attribute [local irreducible] Label.rLabel
 local notation "ℓ⁺" => Label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)
 
 variable (P hL ρ r) in
-/-- The laws of the variables of the new field `V_n`: the Haar measure off the sets `G_r` of the
-boxes of the second class, and the Dirac mass at `1` on these sets. -/
-def fieldLaw : ρ.FieldIndex P hL → Measure G.carrier :=
-  Sum.elim (fun _ ↦ haar G) fun b ↦
-    if b.2.1 ∈ t.label.boxGaugeTreeAt P b.1 (r b.1) then .dirac 1 else haar G
+/-- The laws of the new field `V_n` on its bonds: the Haar measure off the sets `G_r` of the boxes
+of the second class, and the Dirac mass at `1` on these sets (`Label.boxBondLaw`). -/
+abbrev bondLaw : Fin 4 × Site (C.cellNum n) → Measure G.carrier :=
+  t.label.boxBondLaw G P r (ρ.treated \ ρ.first)
 
-instance (i : ρ.FieldIndex P hL) : IsProbabilityMeasure (fieldLaw (G := G) P hL ρ r i) := by
-  rcases i with i | i
-  · exact inferInstanceAs (IsProbabilityMeasure (haar G))
-  · rw [fieldLaw, Sum.elim_inr]
-    split_ifs <;> infer_instance
-
-/-- The variables of the new field `V_n` are independent, with the laws `fieldLaw`. -/
-theorem measurePreserving_fieldLaw :
+/-- The variables of the new field `V_n` are independent, with the laws `bondLaw`. -/
+theorem measurePreserving_bondLaw (hρ : ρ.TreatsSmallOld P.toOperationParams) :
     MeasurePreserving (fun q : (ℓ⁺.haarBonds → G.carrier) ×
         (∀ Y : ℓ⁺.largeComponents, ρ.fieldBonds P Y → G.carrier) ↦
         (Sum.elim q.1 fun b ↦ q.2 b.1 b.2 : ρ.FieldIndex P hL → G.carrier))
       ((Measure.pi fun _ ↦ haar G).prod (Measure.pi fun Y ↦
         Measure.piDiracOn {b | b.1 ∈ t.label.boxGaugeTreeAt P Y (r Y)} 1 (haar G)))
-      (Measure.pi (fieldLaw P hL ρ r)) := by
+      (Measure.pi fun i : ρ.FieldIndex P hL ↦ bondLaw P ρ r i.bond) := by
+  have hhaar (b : ℓ⁺.haarBonds) : bondLaw (G := G) P ρ r b = haar G :=
+    Label.boxBondLaw_of_forall_notMem_treatedBoxBonds fun Y hY hb ↦
+      ((Label.mem_haarBonds_rLabel ρ _).1 b.2).2 Y hY
+        ((hρ Y (mem_sdiff.1 hY).1).treatedBoxBonds_subset_regionBonds hb)
   have hY (Y : ℓ⁺.largeComponents) :
       Measure.piDiracOn {b : ρ.fieldBonds P Y | b.1 ∈ t.label.boxGaugeTreeAt P Y (r Y)} 1
-        (haar G) = Measure.pi fun b : ρ.fieldBonds P Y ↦ fieldLaw P hL ρ r (.inr ⟨Y, b⟩) :=
-    Measure.piDiracOn_eq_pi_of _ _ _ (fun b hb ↦ ite_eq_left hb) fun b hb ↦ ite_eq_right hb
+        (haar G) = Measure.pi fun b : ρ.fieldBonds P Y ↦ bondLaw P ρ r b := by
+    obtain ⟨hYl, hYf⟩ := Label.mem_largeComponents_rLabel.1 Y.2
+    refine Measure.piDiracOn_eq_pi_of _ _ _ (fun b hb ↦ Label.boxBondLaw_of_mem
+      (mem_sdiff.2 ⟨(Label.RChoice.mem_fieldBonds.1 b.2).1, hYf⟩) hb) fun b hb ↦
+        Label.boxBondLaw_of_forall_notMem fun Y' hY' hb' ↦ hb ?_
+    obtain rfl : Y' = Y := Label.eq_of_mem_regionBonds (ρ.treated_subset (mem_sdiff.1 hY').1) hYl
+      ((hρ Y' (mem_sdiff.1 hY').1).treatedBoxBonds_subset_regionBonds
+        (C.gaugeTree_pointsIn_subset_bondsMeeting _ _ hb')) (ρ.fieldBonds_subset_regionBonds b.2)
+    exact hb'
+  have hH : (Measure.pi fun _ : ℓ⁺.haarBonds ↦ haar G) =
+      Measure.pi fun b : ℓ⁺.haarBonds ↦ bondLaw P ρ r b :=
+    congrArg Measure.pi (funext fun b ↦ (hhaar b).symm)
   simp_rw [hY]
-  have h := (measurePreserving_sumPiEquivProdPi_symm (fieldLaw (G := G) P hL ρ r)).comp
+  rw [hH]
+  have h := (measurePreserving_sumPiEquivProdPi_symm
+    fun i : ρ.FieldIndex P hL ↦ bondLaw (G := G) P ρ r i.bond).comp
     ((MeasurePreserving.id _).prod (measurePreserving_piCurry
       (fun (Y : ℓ⁺.largeComponents) (b : ρ.fieldBonds P Y) ↦
-        fieldLaw (G := G) P hL ρ r (.inr ⟨Y, b⟩))).symm)
+        bondLaw (G := G) P ρ r b)).symm)
   convert h using 1
   · funext q i
     rcases i <;> rfl
@@ -122,36 +134,29 @@ theorem rBlock_eq (y : f.RSpace P hL ρ) {b : Fin 4 × Site (C.cellNum n)}
   · exact (GField.glue_of_notMem h).trans (rRest_of_mem y.2 _ (hb.resolve_left h).choose_spec)
 
 /-- **The new field `V_n` on a family of bonds**, together with the old fields of the components
-which the new label keeps: on a family `κ` of different bonds on which `V_n` is a variable, none in
-the box of a component of the second class, the new field is independent of the kept old fields and
-Haar distributed. -/
-theorem measurePreserving_rBlock_comp {K : Type*} [Fintype K] {κ : K → Fin 4 × Site (C.cellNum n)}
-    (hκ : κ.Injective) (h : ∀ k, ρ.IsFieldBond P hL (κ k))
-    (hbox : ∀ k, ∀ Y ∈ ρ.treated \ ρ.first, κ k ∉ t.label.treatedBoxBonds P Y) :
+which the new label keeps: on a family `κ` of different bonds on which `V_n` is a variable, the new
+field is independent of the kept old fields and has independent values with the laws `bondLaw`, the
+Haar measure off the sets `G_r` of the boxes of the second class and the Dirac mass at `1` on
+them. -/
+theorem measurePreserving_rBlock_comp (hρ : ρ.TreatsSmallOld P.toOperationParams) {K : Type*}
+    [Fintype K] {κ : K → Fin 4 × Site (C.cellNum n)} (hκ : κ.Injective)
+    (h : ∀ k, ρ.IsFieldBond P hL (κ k)) :
     MeasurePreserving (fun y : f.RSpace P hL ρ ↦
         ((fun k ↦ D.rBlock y (κ k).1 (κ k).2), fun Y ↦ (y.2 Y).1)) (f.rRefMeasure P hL ρ r)
-      ((Measure.pi fun _ ↦ haar G).prod
+      ((Measure.pi fun k ↦ bondLaw P ρ r (κ k)).prod
         (Measure.pi fun Y : ℓ⁺.largeComponents ↦ f.τ Y)) := by
   have he : Function.Injective fun k ↦ Label.RChoice.fieldIndex (h k) := fun k k' hk ↦ hκ <| by
     simpa using congrArg Label.RChoice.FieldIndex.bond hk
-  have hlaw (k : K) : fieldLaw P hL ρ r (Label.RChoice.fieldIndex (h k)) = haar G := by
-    unfold Label.RChoice.fieldIndex
-    split_ifs with hk
-    · rfl
-    · refine ite_eq_right fun hb ↦ ?_
-      have hY := (h k).resolve_left hk
-      exact hbox k _ (mem_sdiff.2 ⟨(Label.RChoice.mem_fieldBonds.1 hY.choose_spec).1,
-        (Label.mem_largeComponents_rLabel.1 hY.choose.2).2⟩)
-          (C.gaugeTree_pointsIn_subset_bondsMeeting _ _ hb)
-  have h₁ := measurePreserving_pi_comp (fieldLaw (G := G) P hL ρ r) he
-  simp_rw [hlaw] at h₁
+  have h₁ := measurePreserving_pi_comp
+    (fun i : ρ.FieldIndex P hL ↦ bondLaw (G := G) P ρ r i.bond) he
+  simp_rw [Label.RChoice.bond_fieldIndex] at h₁
   have h₂ := (MeasurePreserving.id (Measure.pi fun _ : ℓ⁺.haarBonds ↦
     haar G)).prod (measurePreserving_piProd
       (fun Y : ℓ⁺.largeComponents ↦ f.τ Y) fun Y ↦
         Measure.piDiracOn {b : ρ.fieldBonds P Y | b.1 ∈ t.label.boxGaugeTreeAt P Y (r Y)} 1
           (haar G))
   have h₃ := (measurePreserving_prodLeftComm _ _ _).comp h₂
-  have h₄ := ((h₁.comp measurePreserving_fieldLaw).prod (.id _)).comp
+  have h₄ := ((h₁.comp (measurePreserving_bondLaw hρ)).prod (.id _)).comp
     (Measure.measurePreserving_swap.comp h₃)
   convert h₄ using 1
   · funext y
@@ -168,17 +173,29 @@ def lawArgs (p : f.RSpace P hL ρ × D.RCoord ρ) :
   (fun X ↦ D.rArg X (D.rBlock p.1) p.2, GField.restrict ρ.farHaarBonds (D.rBlock p.1),
     fun Y ↦ (p.1.2 Y).1)
 
-/-- **The arguments of the integrals are independent**: the fields on the bonds off the boxes of the
-components of the first class, which are Haar distributed, the coordinates, and the rest of the
-field of `τ_t`. -/
-theorem measurePreserving_lawArgs (hρ : ρ.TreatsSmallOld P.toOperationParams) :
-    MeasurePreserving (D.lawArgs hL (ρ := ρ)) ((f.rRefMeasure P hL ρ r).prod (D.coordMeasure ρ))
-      ((Measure.pi fun X : ρ.first ↦ (Measure.pi fun _ ↦ haar G).prod (D.firstIntegral X.2).ν).prod
-        ((Measure.pi fun _ ↦ haar G).prod
-          (Measure.pi fun Y : ℓ⁺.largeComponents ↦ f.τ Y))) := by
-  have h₁ := D.measurePreserving_rBlock_comp (hL := hL) (r := r)
-    (Label.RChoice.readBond_injective (ρ := ρ) (P := P)) Label.RChoice.isFieldBond_readBond
-    fun k Y hY ↦ hρ.readBond_notMem_treatedBoxBonds k hY
+/-- **The arguments of the integrals and the new field on the boxes are independent**: the field on
+the boxes of the treated components has independent values with the laws `bondLaw`; the fields on
+the bonds off the boxes of the components of the first class are Haar distributed; and independent
+of them are the coordinates and the rest of the field of `τ_t`. -/
+theorem measurePreserving_restrict_lawArgs (hρ : ρ.TreatsSmallOld P.toOperationParams) :
+    MeasurePreserving
+      (fun p ↦ (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.lawArgs hL p))
+      ((f.rRefMeasure P hL ρ r).prod (D.coordMeasure ρ))
+      ((Measure.pi fun b : ρ.treatedBoxBonds P ↦ bondLaw P ρ r b).prod
+        ((Measure.pi fun X : ρ.first ↦
+          (Measure.pi fun _ ↦ haar G).prod (D.firstIntegral X.2).ν).prod
+            ((Measure.pi fun _ ↦ haar G).prod
+              (Measure.pi fun Y : ℓ⁺.largeComponents ↦ f.τ Y)))) := by
+  have h₀ := D.measurePreserving_rBlock_comp (hL := hL) (r := r) hρ
+    hρ.injective_sumElim_treatedBoxBonds (Sum.rec
+      (fun b ↦ hρ.isFieldBond_of_mem_treatedBoxBonds b.2) Label.RChoice.isFieldBond_readBond)
+  have hhaar (k) : bondLaw (G := G) P ρ r (ρ.readBond P k) = haar G :=
+    Label.boxBondLaw_of_forall_notMem_treatedBoxBonds fun Y hY ↦
+      hρ.readBond_notMem_treatedBoxBonds k (mem_sdiff.1 hY).1
+  have hs := measurePreserving_sumPiEquivProdPi fun k : ρ.treatedBoxBonds P ⊕ _ ↦
+    bondLaw (G := G) P ρ r (Sum.elim (↑) (ρ.readBond P) k)
+  simp only [Sum.elim_inl, Sum.elim_inr, hhaar] at hs
+  have h₁ := (measurePreserving_prodAssoc _ _ _).comp ((hs.prod (.id _)).comp h₀)
   have h₂ : MeasurePreserving
       (fun V : (Σ X : ρ.first, t.label.offBoxBonds P X) ⊕ ρ.farHaarBonds → G.carrier ↦
         ((fun (X : ρ.first) (b : t.label.offBoxBonds P X) ↦ V (.inl ⟨X, b⟩)),
@@ -187,11 +204,15 @@ theorem measurePreserving_lawArgs (hρ : ρ.TreatsSmallOld P.toOperationParams) 
     ((measurePreserving_piCurry fun (X : ρ.first) (_ : t.label.offBoxBonds P X) ↦ haar G).prod
       (.id _)).comp (measurePreserving_sumPiEquivProdPi fun _ ↦ haar G)
   have h₃ := (measurePreserving_prodAssoc _ _ _).comp
-    (((h₂.prod (.id _)).comp h₁).prod (.id (D.coordMeasure ρ)))
+    ((h₂.prod (.id (Measure.pi fun Y : ℓ⁺.largeComponents ↦ f.τ Y))).prod
+      (.id (D.coordMeasure ρ)))
   have h₄ := (measurePreserving_prodProdProdComm _ _ _ _).comp
     (((MeasurePreserving.id _).prod Measure.measurePreserving_swap).comp h₃)
-  exact ((measurePreserving_piProd (fun X : ρ.first ↦ Measure.pi fun _ : t.label.offBoxBonds P X ↦
-    haar G) fun X ↦ (D.firstIntegral X.2).ν).symm.prod (.id _)).comp h₄
+  have h₅ := ((measurePreserving_piProd (fun X : ρ.first ↦ Measure.pi
+    fun _ : t.label.offBoxBonds P X ↦ haar G) fun X ↦ (D.firstIntegral X.2).ν).symm.prod
+      (.id _)).comp h₄
+  exact ((MeasurePreserving.id _).prod h₅).comp
+    ((measurePreserving_prodAssoc _ _ _).comp (h₁.prod (.id (D.coordMeasure ρ))))
 
 /-- The integrals over the first class on their arguments: the old fields near the components of the
 first class (`ComponentIntegral.oldFields`). -/
@@ -272,6 +293,84 @@ theorem firstSplit_oldPoint (hρ : ρ.TreatsSmallOld P.toOperationParams)
       (fun X hX ↦ (D.firstIntegral hX).point (D.rArg ⟨X, hX⟩ (D.rBlock p.1) p.2)) _
         (Label.mem_largeComponents_rLabel.1 Y.2).2)
 
+variable (hL ρ) in
+/-- The new field `V_n` on the boxes and the old field are measurable functions of the field of the
+new term and of the coordinates. -/
+theorem measurable_restrict_oldPoint : Measurable fun p : f.RSpace P hL ρ × D.RCoord ρ ↦
+    (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.oldPoint p.1 p.2) :=
+  (((GField.measurable_restrict _).comp (D.measurable_rBlock hL ρ)).comp measurable_fst).prodMk
+    (D.measurable_oldPoint hL ρ)
+
+/-- **The law of the old fields and of the new field on the boxes, over the fields of the new term**
+(Core, `thm:r-operation`(v), with `eq:stage-jacobian`), for a choice which treats small and old
+components: if the integral over the old fields of every component `X` of the first class is a
+change of variables on a set `S X`, the reference measure of the fields of the new term times the
+measure of the coordinates, with the density of the integrals, is carried by the pair of the new
+field `V_n` on the boxes and of `oldPoint` to the product of the laws `bondLaw` and of the measure
+of `τ_t`, restricted to the fields whose part near `X` is in `S X`: the old field is independent of
+the new values in the boxes. -/
+theorem map_restrict_oldPoint (hρ : ρ.TreatsSmallOld P.toOperationParams)
+    {S : ∀ X : ρ.first, Set (f.NearFields P X)}
+    (hS : ∀ X : ρ.first, (D.firstIntegral X.2).IsChangeOfVariables (S X)) :
+    (((f.rRefMeasure P hL ρ r).prod (D.coordMeasure ρ)).withDensity fun p ↦
+        (D.density (D.rBlock p.1) p.2 : ℝ≥0∞)).map
+          (fun p ↦ (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.oldPoint p.1 p.2)) =
+      (Measure.pi fun b : ρ.treatedBoxBonds P ↦ bondLaw P ρ r b).prod (t.measure.restrict
+        {x | ∀ X : ρ.first, f.nearFields P ⟨X, ρ.first_subset_largeComponents X.2⟩ x ∈ S X}) := by
+  have hE := f.measurePreserving_firstSplit (hL := hL) hρ
+  have hA := D.measurePreserving_restrict_lawArgs (hL := hL) (r := r) hρ
+  have hF : Measurable (D.lawOldFields (ρ := ρ)) := measurable_pi_iff.2 fun X ↦
+    (D.firstIntegral X.2).measurable_oldFields.comp (measurable_pi_apply X)
+  have hd (X : ρ.first) : Measurable fun q ↦ ((D.firstIntegral X.2).dens q : ℝ≥0∞) :=
+    measurable_coe_nnreal_ennreal.comp (D.firstIntegral X.2).measurable_dens
+  let g : (∀ X : ρ.first, (t.label.offBoxBonds P X → G.carrier) ×
+      (D.firstIntegral X.2).Coord) → ℝ≥0∞ := fun q ↦ ∏ X, ((D.firstIntegral X.2).dens (q X) : ℝ≥0∞)
+  have hg : Measurable g :=
+    Finset.measurable_fun_prod _ fun X _ ↦ (hd X).comp (measurable_pi_apply X)
+  let k : (∀ X : ρ.first, (t.label.offBoxBonds P X → G.carrier) × (D.firstIntegral X.2).Coord) ×
+      (ρ.farHaarBonds → G.carrier) × (∀ Y : ℓ⁺.largeComponents, f.Φ Y) → ℝ≥0∞ := fun q ↦ g q.1
+  have hk : Measurable k := hg.comp measurable_fst
+  have hSm : MeasurableSet (Set.univ.pi S) :=
+    MeasurableSet.univ_pi fun X ↦ (hS X).measurableSet
+  refine ((MeasurableEquiv.refl _).prodCongr
+    (f.firstSplit P hL ρ hρ)).map_measurableEquiv_injective ?_
+  have hset : {x | ∀ X : ρ.first,
+        f.nearFields P ⟨X, ρ.first_subset_largeComponents X.2⟩ x ∈ S X} =
+      f.firstSplit P hL ρ hρ ⁻¹' (Set.univ.pi S ×ˢ Set.univ) := by
+    ext x
+    simp [firstSplit_fst]
+  have hcomp : ((MeasurableEquiv.refl _).prodCongr (f.firstSplit P hL ρ hρ) ∘
+        fun p : f.RSpace P hL ρ × D.RCoord ρ ↦
+          (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.oldPoint p.1 p.2)) =
+      Prod.map id (Prod.map (D.lawOldFields (ρ := ρ)) id) ∘
+        fun p ↦ (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.lawArgs hL p) :=
+    funext fun p ↦ Prod.ext rfl (D.firstSplit_oldPoint hρ p)
+  have hdens : (fun p : f.RSpace P hL ρ × D.RCoord ρ ↦ (D.density (D.rBlock p.1) p.2 : ℝ≥0∞)) =
+      (fun q ↦ k q.2) ∘
+        fun p ↦ (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.lawArgs hL p) :=
+    funext fun p ↦ ENNReal.ofNNReal_finsetProd _ _
+  have hmap (X : ρ.first) := (hS X).map_oldFields
+  have hfin (X : ρ.first) : SigmaFinite ((((Measure.pi fun _ ↦ haar G).prod
+      (D.firstIntegral X.2).ν).withDensity fun q ↦ ((D.firstIntegral X.2).dens q : ℝ≥0∞)).map
+        (D.firstIntegral X.2).oldFields) := by
+    rw [hmap X]
+    infer_instance
+  rw [Measure.map_map (MeasurableEquiv.measurable _) (D.measurable_restrict_oldPoint hL ρ), hcomp,
+    hdens,
+    ← Measure.map_map (measurable_id.prodMap (hF.prodMap measurable_id)) hA.measurable,
+    Measure.map_withDensity_comp _ hA.measurable (f := fun q ↦ k q.2)
+      (hk.comp measurable_snd), hA.map_eq, ← prod_withDensity_right hk,
+    ← Measure.map_prod_map _ _ measurable_id (hF.prodMap measurable_id), Measure.map_id]
+  change _ = Measure.map (Prod.map id (f.firstSplit P hL ρ hρ)) _
+  rw [← Measure.map_prod_map _ _ measurable_id (MeasurableEquiv.measurable _), Measure.map_id, hset,
+    ← Measure.restrict_map (MeasurableEquiv.measurable _) (hSm.prod .univ), hE.map_eq,
+    ← Measure.prod_restrict, Measure.restrict_univ, Measure.restrict_pi_pi,
+    show k = fun q ↦ g q.1 from rfl, ← prod_withDensity_left hg, ← Measure.pi_withDensity hd,
+    ← Measure.map_prod_map _ _ hF measurable_id, Measure.map_id]
+  congr 2
+  exact (Measure.pi_map_pi fun X ↦ (D.firstIntegral X.2).measurable_oldFields.aemeasurable).trans
+    (congrArg Measure.pi (funext hmap))
+
 /-- **The law of the old fields over the fields of the new term** (Core, `thm:r-operation`(v), with
 `eq:stage-jacobian`), for a choice which treats small and old components: if the integral over the
 old fields of every component `X` of the first class is a change of variables on a set `S X`, the
@@ -285,46 +384,9 @@ theorem map_oldPoint (hρ : ρ.TreatsSmallOld P.toOperationParams)
         (D.density (D.rBlock p.1) p.2 : ℝ≥0∞)).map (fun p ↦ D.oldPoint p.1 p.2) =
       t.measure.restrict
         {x | ∀ X : ρ.first, f.nearFields P ⟨X, ρ.first_subset_largeComponents X.2⟩ x ∈ S X} := by
-  have hE := f.measurePreserving_firstSplit (hL := hL) hρ
-  have hA := D.measurePreserving_lawArgs (hL := hL) (r := r) hρ
-  have hF : Measurable (D.lawOldFields (ρ := ρ)) := measurable_pi_iff.2 fun X ↦
-    (D.firstIntegral X.2).measurable_oldFields.comp (measurable_pi_apply X)
-  have hd (X : ρ.first) : Measurable fun q ↦ ((D.firstIntegral X.2).dens q : ℝ≥0∞) :=
-    measurable_coe_nnreal_ennreal.comp (D.firstIntegral X.2).measurable_dens
-  let g : (∀ X : ρ.first, (t.label.offBoxBonds P X → G.carrier) ×
-      (D.firstIntegral X.2).Coord) → ℝ≥0∞ := fun q ↦ ∏ X, ((D.firstIntegral X.2).dens (q X) : ℝ≥0∞)
-  have hg : Measurable g :=
-    Finset.measurable_fun_prod _ fun X _ ↦ (hd X).comp (measurable_pi_apply X)
-  have hSm : MeasurableSet (Set.univ.pi S) :=
-    MeasurableSet.univ_pi fun X ↦ (hS X).measurableSet
-  refine (f.firstSplit P hL ρ hρ).map_measurableEquiv_injective ?_
-  have hset : {x | ∀ X : ρ.first,
-        f.nearFields P ⟨X, ρ.first_subset_largeComponents X.2⟩ x ∈ S X} =
-      f.firstSplit P hL ρ hρ ⁻¹' (Set.univ.pi S ×ˢ Set.univ) := by
-    ext x
-    simp [firstSplit_fst]
-  rw [hset, ← Measure.restrict_map (MeasurableEquiv.measurable _) (hSm.prod .univ), hE.map_eq,
-    ← Measure.prod_restrict, Measure.restrict_univ, Measure.restrict_pi_pi,
-    Measure.map_map (MeasurableEquiv.measurable _) (D.measurable_oldPoint hL ρ)]
-  have hcomp : (f.firstSplit P hL ρ hρ ∘ fun p : f.RSpace P hL ρ × D.RCoord ρ ↦
-      D.oldPoint p.1 p.2) = Prod.map (D.lawOldFields (ρ := ρ)) id ∘ D.lawArgs hL :=
-    funext fun p ↦ D.firstSplit_oldPoint hρ p
-  have hdens : (fun p : f.RSpace P hL ρ × D.RCoord ρ ↦ (D.density (D.rBlock p.1) p.2 : ℝ≥0∞)) =
-      (fun q ↦ g q.1) ∘ D.lawArgs hL (ρ := ρ) :=
-    funext fun p ↦ ENNReal.ofNNReal_finsetProd _ _
-  rw [hcomp, hdens, ← Measure.map_map (hF.prodMap measurable_id) hA.measurable,
-    Measure.map_withDensity_comp _ hA.measurable (f := fun q ↦ g q.1) (hg.comp measurable_fst),
-    hA.map_eq, ← prod_withDensity_left hg, ← Measure.pi_withDensity hd,
-    ← Measure.map_prod_map _ _ hF measurable_id, Measure.map_id]
-  congr 1
-  have hmap (X : ρ.first) := (hS X).map_oldFields
-  have hfin (X : ρ.first) : SigmaFinite ((((Measure.pi fun _ ↦ haar G).prod
-      (D.firstIntegral X.2).ν).withDensity fun q ↦ ((D.firstIntegral X.2).dens q : ℝ≥0∞)).map
-        (D.firstIntegral X.2).oldFields) := by
-    rw [hmap X]
-    infer_instance
-  exact (Measure.pi_map_pi fun X ↦ (D.firstIntegral X.2).measurable_oldFields.aemeasurable).trans
-    (congrArg Measure.pi (funext hmap))
+  have h := congrArg (Measure.map Prod.snd) (D.map_restrict_oldPoint (hL := hL) (r := r) hρ hS)
+  rwa [Measure.map_map measurable_snd (D.measurable_restrict_oldPoint hL ρ), Measure.map_snd_prod,
+    measure_univ, one_smul] at h
 
 /-- **A property of almost every field of `τ_t` holds at almost every old field over the fields of
 the new term** (Core, `thm:r-operation`(v)), at the coordinates where the density of the integrals
@@ -354,12 +416,15 @@ theorem quasiMeasurePreserving_restrict_offBoxBonds (hρ : ρ.TreatsSmallOld P.t
     {X : Finset (C.pi n t.label.ord_le).Idx} (hX : X ∈ ρ.first) :
     QuasiMeasurePreserving (fun y : f.RSpace P hL ρ ↦
       GField.restrict (t.label.offBoxBonds P X) (D.rBlock y)) (f.rRefMeasure P hL ρ r)
-        (Measure.pi fun _ ↦ haar G) :=
-  Measure.quasiMeasurePreserving_fst.comp (D.measurePreserving_rBlock_comp (hL := hL) (r := r)
+        (Measure.pi fun _ ↦ haar G) := by
+  have h := D.measurePreserving_rBlock_comp (hL := hL) (r := r) hρ
     (κ := ((↑) : t.label.offBoxBonds P X → Fin 4 × Site (C.cellNum n))) Subtype.val_injective
-    (fun b ↦ Label.RChoice.isFieldBond_readBond (.inl ⟨⟨X, hX⟩, b⟩))
-    fun b _ hY ↦ hρ.readBond_notMem_treatedBoxBonds
-      (.inl ⟨⟨X, hX⟩, b⟩) hY).quasiMeasurePreserving
+    fun b ↦ Label.RChoice.isFieldBond_readBond (.inl ⟨⟨X, hX⟩, b⟩)
+  have hhaar (b : t.label.offBoxBonds P X) : bondLaw (G := G) P ρ r b = haar G :=
+    Label.boxBondLaw_of_forall_notMem_treatedBoxBonds fun Y hY ↦
+      hρ.readBond_notMem_treatedBoxBonds (.inl ⟨⟨X, hX⟩, b⟩) (mem_sdiff.1 hY).1
+  simp_rw [hhaar] at h
+  exact Measure.quasiMeasurePreserving_fst.comp h.quasiMeasurePreserving
 
 end ROperationData
 

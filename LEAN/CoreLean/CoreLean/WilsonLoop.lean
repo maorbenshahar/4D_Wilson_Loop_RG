@@ -152,6 +152,7 @@ import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
 import CoreLean.WilsonLoop.Core.BoxCurvatureSymbol
 import CoreLean.WilsonLoop.Core.BoxDenominator
 import CoreLean.WilsonLoop.Core.BoxDensityBound
+import CoreLean.WilsonLoop.Core.BoxDensityThreshold
 import CoreLean.WilsonLoop.Core.BoxEntryGauge
 import CoreLean.WilsonLoop.Core.BoxFieldLocality
 import CoreLean.WilsonLoop.Core.BoxFluctuation
@@ -160,6 +161,7 @@ import CoreLean.WilsonLoop.Core.BoxGaussianBounds
 import CoreLean.WilsonLoop.Core.BoxIntegralSmallness
 import CoreLean.WilsonLoop.Core.BoxPoincare
 import CoreLean.WilsonLoop.Core.BoxPoincareCrossing
+import CoreLean.WilsonLoop.Core.BoxResampling
 import CoreLean.WilsonLoop.Core.BoxSlice
 import CoreLean.WilsonLoop.Core.BoxStageInvariance
 import CoreLean.WilsonLoop.Core.BoxStencilSymbol
@@ -227,6 +229,7 @@ import CoreLean.WilsonLoop.Core.ConfigFamily
 import CoreLean.WilsonLoop.Core.ConfigLog
 import CoreLean.WilsonLoop.Core.ConstantFieldsOne
 import CoreLean.WilsonLoop.Core.ConstraintLocality
+import CoreLean.WilsonLoop.Core.ConstructionROperation
 import CoreLean.WilsonLoop.Core.ContractedLayers
 import CoreLean.WilsonLoop.Core.CoordSettingStepAt
 import CoreLean.WilsonLoop.Core.CoordinateSetting
@@ -831,11 +834,14 @@ import CoreLean.WilsonLoop.Core.RComponent
 import CoreLean.WilsonLoop.Core.RComponentComm
 import CoreLean.WilsonLoop.Core.RDecomposition
 import CoreLean.WilsonLoop.Core.RIntegratedBound
+import CoreLean.WilsonLoop.Core.RIntegratedComplexIntegral
 import CoreLean.WilsonLoop.Core.RIntegratedCoreTerm
+import CoreLean.WilsonLoop.Core.RIntegratedFactor
 import CoreLean.WilsonLoop.Core.RIntegratedFields
 import CoreLean.WilsonLoop.Core.RIntegratedHistory
 import CoreLean.WilsonLoop.Core.RIntegratedIntegral
 import CoreLean.WilsonLoop.Core.RIntegratedLaw
+import CoreLean.WilsonLoop.Core.RIntegratedMean
 import CoreLean.WilsonLoop.Core.RIntegratedMeasure
 import CoreLean.WilsonLoop.Core.RIntegratedTerm
 import CoreLean.WilsonLoop.Core.RLabel
@@ -1165,7 +1171,9 @@ import CoreLean.WilsonLoop.Core.TranslatedDataOperators
 import CoreLean.WilsonLoop.Core.TranslationCovariance
 import CoreLean.WilsonLoop.Core.TreatedBoxRegion
 import CoreLean.WilsonLoop.Core.TrivialBackgroundField
+import CoreLean.WilsonLoop.Core.TrivialFieldTests
 import CoreLean.WilsonLoop.Core.TrivialMoveConditions
+import CoreLean.WilsonLoop.Core.TrivialTerm
 import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
 import CoreLean.WilsonLoop.Core.UnitAverage
 import CoreLean.WilsonLoop.Core.UnitAverageBondBridge
@@ -1871,6 +1879,7 @@ import CoreLean.WilsonLoop.Lattice.PlaqIn
 import CoreLean.WilsonLoop.Lattice.Resample
 import CoreLean.WilsonLoop.Lattice.ResampleComm
 import CoreLean.WilsonLoop.Lattice.ResampleDensity
+import CoreLean.WilsonLoop.Lattice.ResamplePi
 import CoreLean.WilsonLoop.Lattice.ResampleProd
 import CoreLean.WilsonLoop.Lattice.RootedForest
 import CoreLean.WilsonLoop.Lattice.RootedForestSlice
@@ -1932,6 +1941,8 @@ import CoreLean.WilsonLoop.Proof.MatchedLabelComparison
 import CoreLean.WilsonLoop.Proof.Normalisation
 import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 import CoreLean.WilsonLoop.Proof.Observable
+import CoreLean.WilsonLoop.Proof.OperationData
+import CoreLean.WilsonLoop.Proof.OperationNumbers
 import CoreLean.WilsonLoop.Proof.ParameterConstantsExist
 import CoreLean.WilsonLoop.Proof.Parameters
 import CoreLean.WilsonLoop.Proof.PhysicalQuotient

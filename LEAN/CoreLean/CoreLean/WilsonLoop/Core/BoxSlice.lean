@@ -45,8 +45,8 @@ the box is then shorter than the torus.
 * **No hypothesis in the definitions.**  `boxGauge` is `1` where `G_r` is not a forest which spans
   the points of the box, and `boxDensity` is `0` where `𝒩^r_X = 0`.  The density is measurable
   under the hypotheses which make the weight measurable (`IsBoxWeightMeasurable`).
-* The density is meant for the operation `𝐑` on the components of the first class
-  (`def:r-operation`(iv)); the present `CoreTerm.rOperationCoreTerm` does not read it.
+* The density is read by the operation `𝐑` on the components of the first class
+  (`def:r-operation`(iv), `ROperationData.rWeight`, `Core/RIntegratedTerm.lean`).
 
 ## References
 
@@ -112,6 +112,14 @@ variable (F : RootedForest (ℓ.treatedBoxPoints P X : Set (Site (C.cellNum n)))
 theorem boxGauge_eq_transform (V : GField G (C.cellNum n)) :
     ℓ.boxGauge P X R V = F.transform V :=
   forestGauge_eq F V
+
+include F in
+/-- `u_V` reads the field `V` on `G_r` only. -/
+theorem boxGauge_congr {V V' : GField G (C.cellNum n)}
+    (h : ∀ b ∈ ℓ.boxGaugeTreeAt P X R, V b.1 b.2 = V' b.1 b.2) :
+    ℓ.boxGauge P X R V = ℓ.boxGauge P X R V' := by
+  rw [boxGauge_eq_transform F, boxGauge_eq_transform F]
+  exact F.transform_congr h
 
 include F in
 /-- `V^{u_V} = 1` on `G_r`. -/
