@@ -891,6 +891,7 @@ import CoreLean.WilsonLoop.Core.SecondDiffClass.ContDiff
 import CoreLean.WilsonLoop.Core.SecondOrderDilation
 import CoreLean.WilsonLoop.Core.SecondOrderVanishing
 import CoreLean.WilsonLoop.Core.SecondOrderVanishingMatrix
+import CoreLean.WilsonLoop.Core.SeparatedLabels
 import CoreLean.WilsonLoop.Core.SeqDomBridge
 import CoreLean.WilsonLoop.Core.SeqDomComparison
 import CoreLean.WilsonLoop.Core.SeqDomDilation
@@ -1933,6 +1934,7 @@ import CoreLean.WilsonLoop.Proof.RefineLift
 import CoreLean.WilsonLoop.Proof.ReflectionPositivity
 import CoreLean.WilsonLoop.Proof.RunDataExist
 import CoreLean.WilsonLoop.Proof.RunFamily
+import CoreLean.WilsonLoop.Proof.RunLabels
 import CoreLean.WilsonLoop.Proof.RunNumbers
 import CoreLean.WilsonLoop.Proof.ScaleSums
 import CoreLean.WilsonLoop.Proof.Segments
