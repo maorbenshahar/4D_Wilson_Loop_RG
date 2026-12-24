@@ -7,7 +7,7 @@ import CoreLean.WilsonLoop.Core.BoxSlice
 The density `w^r_X(V^{u_V})/𝒩^r_X(V)` of the average `ν̄^r_X` over the box of a small and old
 component `X` (Core, `Continuum Limit Drafts/BALABAN_CORE.tex`, `def:box-weight`, `lem:box-slice`)
 is invariant under every gauge transformation `u` of `T^{(n)}`, not only under those of the points
-in `Λ_X` (`Label.boxDensity_smul`).
+in `Λ_X` (`Label.boxDensity_smul_of_mem_trivialOff`).
 
 Let `u'` be the correction of `u` which preserves the slice of `G_r`
 (`exists_isSliceCorrection_gaugeTree`).
@@ -45,7 +45,9 @@ namespace WilsonLoop
 /-! ### The weighted action reads the plaquettes with a nonzero weight -/
 
 /-- **The weighted action `A(ζ, U)` reads the configuration on the bonds in `D` only**, if `ζ`
-vanishes at the plaquettes with a corner off `D`. -/
+vanishes at the plaquettes with a corner off `D`.  A general statement on the lattice, whose home is
+next to `plaquetteAction` (`Lattice/WeightedAction.lean`); it is here because most of the library
+imports that file. -/
 theorem plaquetteAction_congr_of_eqOnBondsIn {N m : ℕ} [NeZero m] {D : Finset (Site m)}
     {ζ : Site m × Fin 4 × Fin 4 → ℝ} (hζ : ∀ p, ¬plaqCorners p.1 p.2.1 p.2.2 ⊆ D → ζ p = 0)
     {U U' : Config N m} (h : EqOnBondsIn D U U') : plaquetteAction ζ U = plaquetteAction ζ U' := by
@@ -132,15 +134,15 @@ transformation of `T^{(n)}`. -/
 theorem boxNormaliser_smul : ℓ.boxNormaliser P X 𝔫 R s (u • V) = ℓ.boxNormaliser P X 𝔫 R s V := by
   obtain ⟨_, u', -, hu⟩ := hX.exists_isSliceCorrection R u
   have e : u' • V = (u' * u⁻¹) • u • V := by rw [mul_smul, inv_smul_smul]
-  rw [← Label.boxNormaliser_smul hu.mul_inv_mem_trivialOff (u • V), ← e,
+  rw [← boxNormaliser_smul_of_mem_trivialOff hu.mul_inv_mem_trivialOff (u • V), ← e,
     boxNormaliser_eq_lintegral, boxNormaliser_eq_lintegral]
   refine ((hu.measurePreserving_smul (ℓ.treatedBoxBonds P X)).lintegral_comp_emb
     (measurableEmbedding_const_smul u') _).symm.trans (lintegral_congr fun v ↦ ?_)
   rw [← GField.smul_glue, boxWeight_smul_of_isSliceCorrection H hu]
 
 /-- **The density of the average over the box is gauge invariant** (Core, `lem:box-slice`), under
-every gauge transformation of `T^{(n)}`; `Label.boxDensity_smul` is the case of the
-transformations of the points in `Λ_X`, which needs no hypothesis on the minimisers. -/
+every gauge transformation of `T^{(n)}`; `Label.boxDensity_smul_of_mem_trivialOff` is the case of
+the transformations of the points in `Λ_X`, which needs no hypothesis on the minimisers. -/
 theorem boxDensity_smul : ℓ.boxDensity P X 𝔫 R s (u • V) = ℓ.boxDensity P X 𝔫 R s V := by
   obtain ⟨_, u', -, hu⟩ := hX.exists_isSliceCorrection R u
   rw [boxDensity, boxDensity, boxNormaliser_smul H hX, boxGauge_eq_transform (hX.boxGaugeForest R),
