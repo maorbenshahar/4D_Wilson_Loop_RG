@@ -11,6 +11,7 @@ import CoreLean.WilsonLoop.Core.BoxDenominatorIntegral
 import CoreLean.WilsonLoop.Core.BoxWeightDistance
 import CoreLean.WilsonLoop.Core.BoxWeightSplitting
 import CoreLean.WilsonLoop.Core.FreeHessianComparison
+import CoreLean.WilsonLoop.Core.FreeMinimiserFamily
 import CoreLean.WilsonLoop.Core.LastTestsConditions
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.PolydiscBounds
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
@@ -443,8 +444,9 @@ theorem box_chart_integral {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRad
   have _ := @ProbabilityTheory.measureReal_exists_lt_abs_inner_gaussianOfForm_le.{0, 0}
   have _ := @ProbabilityTheory.integral_exp_neg_half_mem_Icc.{0}
   have _ := @ProbabilityTheory.abs_log_integral_exp_neg_half_sub_le.{0}
-  -- The estimate of Φ − Φ_{1−ζ} in `prop:box-denominator` uses `lem:data-action`(ii).
-  have _ := @RetainedVariational.RetainedVariationalProblemOnSupportAt.exists_dataAction
+  -- The minimiser continues holomorphically in B up to gauge, by lem:support-moved-minimiser, with
+  -- the bounds of lem:data-action(ii) for the estimate of Φ − Φ_{1−ζ}.
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_freeMinimiser_family
   -- The Haar term of η_E: |Σ_b log (σ(g B̂(b))/σ₀)| ≤ C D (M₀ ε_n)² on the support of the cut-off.
   have _ := @exists_abs_sum_log_haarDensity_div_le.{0}
   -- The choice of γ₀ which makes η_E, the sum of the linear, cubic and Haar errors, small.
