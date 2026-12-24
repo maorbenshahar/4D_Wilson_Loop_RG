@@ -196,6 +196,7 @@ public import CoreLean.WilsonLoop.Core.BoxCurvatureSymbol
 public import CoreLean.WilsonLoop.Core.BoxDenominator
 public import CoreLean.WilsonLoop.Core.BoxDenominatorDefs
 public import CoreLean.WilsonLoop.Core.BoxDenominatorIntegral
+public import CoreLean.WilsonLoop.Core.BoxDenominatorRegime
 public import CoreLean.WilsonLoop.Core.BoxDensityBound
 public import CoreLean.WilsonLoop.Core.BoxDensityCovariance
 public import CoreLean.WilsonLoop.Core.BoxDensityThreshold
