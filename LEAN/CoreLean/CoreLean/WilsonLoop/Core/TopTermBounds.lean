@@ -1,19 +1,18 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BlochHessianDifference
-public import CoreLean.WilsonLoop.Core.ConstrainedInverseVertices
 public import CoreLean.WilsonLoop.Core.GaugeParameterMultiplier
 public import CoreLean.WilsonLoop.Core.LandauLineOperators
-public import CoreLean.WilsonLoop.Core.LevelLandauOperatorBlocks
-public import CoreLean.WilsonLoop.Core.TopFormAssembly
-public import CoreLean.WilsonLoop.Core.VertexCosetFields
+public import CoreLean.WilsonLoop.Core.LevelLinearSetting
+public import CoreLean.WilsonLoop.Core.TopExpansionVertices
 
 /-!
 # The expansion of the form of the top level and the bounds of its four terms
 
 The two estimates from which `Core/TopFormAssembly.lean` proves the bounds `S-eq:top-vertices` for
-the vertices of the transverse form of the top level, as separate statements.  **They are open**:
-each is a theorem without its proof.
+the vertices of the transverse form of the top level, as separate statements: the expansion of the
+form into its four terms, and the bounds of the terms.  **The bounds of the terms are open**: each
+is a theorem without its proof.
 
 ## Main statements
 
@@ -67,16 +66,8 @@ local notation "cellForm" D =>
 /-- **The expansion of the form of the top level** (Supplement `S-eq:top-expansion`): in the regime,
 at every level and on the tested fibres, the vertices of first and second order of
 `P_T Δ̃_{n+1} P_T` are `L^{-2(n+1)}` times those of the sum of the four terms.  This is the bound of
-the vertices of the difference with the constant `0`.
-
-It contains three steps of the source: the representation of the form as a constrained minimum of
-`G⁻¹ - K'`, `K' = K - Δ'_π` (`S-lem:top-representation`); the expansion of the minimum to the second
-order in `K'`, with `Hᵀ Δ'_π H = 0`; and the change from the units of the top lattice to those of
-the chain.  The second step is proved on the whole torus, for the operator
-`cosetLevelLandauOperator` of the minimum (`fderiv_blockFormInverse_cosetLevelLandauOperator`,
-`fderiv_fderiv_blockFormInverse_cosetLevelLandauOperator`), the other two on the cosets `𝒪 ≠ ℤp`
-(`blochBlockMap_blockFormInverse_cosetLevelLandauOperator_sub_one`).  What is left is that these
-identities give those of the tested vertices. -/
+the vertices of the difference with the constant `0`
+(`hasTopFibreVertexBoundsAlong_levelSplitFormFamily_sub_terms`). -/
 theorem eventually_hasTopFibreVertexBoundsAlong_levelSplitFormFamily_sub_terms
     [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in ZeroCouplingSetting.regime G L, ∀ n : ℕ,
@@ -84,23 +75,17 @@ theorem eventually_hasTopFibreVertexBoundsAlong_levelSplitFormFamily_sub_terms
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
         (fun m q B ↦ P.levelSplitFormFamily n m q (n + 1) B -
           (((L : ℝ) ^ (n + 1)) ^ 2)⁻¹ • P.levelTransverseTermsFamily n m q (n + 1) B) 0 := by
-  -- Apply S-eq:top-expansion on the coset with precision G⁻¹ and perturbation K - Δ'π.
-  have _ := @complexVertex_blockFormInverse_sub.{0, 0, 0, 0, 0, 0}
-  have _ := @complexVertex₂_blockFormInverse_sub.{0, 0, 0, 0, 0, 0}
-  -- The same for the sum of the four terms, on the whole torus and in the units of a level.
-  have _ := @fderiv_blockFormInverse_cosetLevelLandauOperator.{0, 0}
-  have _ := @fderiv_fderiv_blockFormInverse_cosetLevelLandauOperator.{0, 0}
-  have _ := @eventually_isRegularStep_Mpow_chainLandauConfig
-  -- The form of the coset is a constrained minimum (S-lem:top-representation).
-  have _ := @blochBlockMap_blockFormInverse_cosetLevelLandauOperator_sub_one.{0}
-  have _ := @blochBlockMap_cosetLevelTransverseForm_eq_levelBlochForm.{0}
-  have _ := @isKerIntertwining_blockFormInverse_cosetLevelLandauOperator.{0}
-  have _ := @analyticAt_blockFormInverse_cosetLevelLandauOperator_apply.{0, 0}
-  -- an identity on the blocks off `ℤq`, at the fields of the cosets, is one of the tested vertices
-  have _ := @blochFibre_complexVertex_planeWaveField_eq_zero.{0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @blochFibre_complexVertex_star_planeWaveField_eq_zero.{0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @blochFibre_complexVertex₂_star_planeWaveField_eq_zero.{0, 0, 0, 0, 0, 0, 0, 0, 0}
-  sorry
+  filter_upwards [eventually_analyticAt_chainLandauConfig, eventually_act_levelLandauConfig_eq_self,
+    eventually_isRegularStep_Mpow_chainLandauConfig,
+    eventually_isLinearGaugeSetting_chainLandauConfig] with P hV hinv hreg hset n
+  refine hasTopFibreVertexBoundsAlong_levelSplitFormFamily_sub_terms (fun m ↦ (hV n m).1)
+    (fun m ↦ (hV n m).2) (fun m ↦ P.eventually_isGField_levelLandauConfig n m n le_rfl)
+    (fun m ↦ (hreg n m).mono fun B hB i hi ↦ hB i (Nat.lt_succ_iff.1 hi))
+    (fun m q ↦ eventually_isTopTranslationInvariant_chainLandauConfig_planeWaveAverage
+      (hinv n m n le_rfl) q) fun m q ↦ ?_
+  filter_upwards [(tendsto_planeWaveAverage_nhds_zero _ q).eventually (hset n m)] with B hB O hO
+  exact hB (AddMonoidHom.id _) (planeWave q)
+    (fun y hy ↦ fieldEquiv_translation_planeWaveAverage hy B) O hO (n + 1) le_rfl
 
 /-- **The analytic term** `P_T ((Q G Qᵀ)⁻¹ - 1) P_T` satisfies `S-eq:top-vertices` (Supplement
 `S-prop:top-level` (c), "The analytic term"): by `S-lem:top-taylor` (ii) its vertices are bounded

@@ -162,7 +162,7 @@ theorem levelLandauPrecision_sub_eq_cosetLevelLandauOperator [ConnectedSpace G.c
 
 /-- The average `Q'` of the `0`-forms is onto, since `Q' Q'ᵀ = 1`
 (`seqComp_levelGaugeAverage_comp_adjoint`). -/
-private theorem surjective_seqComp_chainLevelGaugeAverage (hj : j ≤ n + 1)
+theorem surjective_seqComp_chainLevelGaugeAverage (hj : j ≤ n + 1)
     (hreg : ∀ i < j, IsRegularStep G (Average.InBall P.r) (P.chainScales n m).blockRadius i
       (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
         (Average.InBall P.r) Average.logU (P.towerConfig n m U) i)) :
@@ -268,7 +268,7 @@ private theorem eventually_isUnit_levelLandauPrecision (hj : j ≤ n + 1) :
     (by rw [h1]; exact isUnit_levelLandauPrecision_one hj)
 
 /-- Near `U = 1` the operator `Δ'_𝖺` is invertible. -/
-private theorem eventually_isUnit_constraintLaplacian (hj : j ≤ n + 1) :
+theorem eventually_isUnit_constraintLaplacian (hj : j ≤ n + 1) :
     ∀ᶠ x in 𝓝 0, IsUnit (constraintLaplacian (P.levelUnitGaugeAction n m (V x) j)
       (seqComp (P.chainLevelGaugeAverage n m (V x)) j) (aseq 1 L j)) := by
   refine LinearMap.eventually_isUnit_of_tendsto (fun f ↦ (AnalyticAt.constraintLaplacian_apply

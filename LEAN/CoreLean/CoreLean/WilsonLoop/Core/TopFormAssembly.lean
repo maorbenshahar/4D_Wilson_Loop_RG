@@ -117,7 +117,8 @@ section Assembly
 variable {P : ZeroCouplingSetting G L} {n m : ℕ}
 
 /-- The family of a term which is analytic along the configurations is `C²`. -/
-private theorem contDiffAt_termFamily {j : ℕ} {q : Site ((P.chainScales n m).cellNum (n + 1))}
+theorem contDiffAt_levelTransverseTermFamily {j : ℕ}
+    {q : Site ((P.chainScales n m).cellNum (n + 1))}
     {A : Config N (P.chainScales n m).size →
       Module.End ℝ (LieSpace.L2 lie (Fin 4 × Site (P.levelSize n m j)))}
     (hA : ∀ f, AnalyticAt ℝ (fun B ↦ A (P.chainLandauConfig n m B) f) 0) :
@@ -154,16 +155,18 @@ theorem hasTopFibreVertexBoundsAlong_levelSplitFormFamily_of_terms
   have ha : (0 : ℝ) < ((L : ℝ) ^ (n + 1)) ^ 2 := pow_pos (P.L_pow_pos _) 2
   have d₁ (m q) : ContDiffAt ℝ 2 (P.levelTransverseTermFamily n m q (n + 1)
       (P.levelAnalyticTerm n m · (n + 1))) 0 :=
-    contDiffAt_termFamily (analyticAt_levelAnalyticTerm_apply (hU m) (h1 m) le_rfl)
+    contDiffAt_levelTransverseTermFamily (analyticAt_levelAnalyticTerm_apply (hU m) (h1 m) le_rfl)
   have d₂ (m q) : ContDiffAt ℝ 2 (P.levelTransverseTermFamily n m q (n + 1)
       (P.cosetLevelCurrentTerm n m (AddMonoidHom.id _) (planeWave q) · (n + 1))) 0 :=
-    contDiffAt_termFamily (analyticAt_cosetLevelCurrentTerm_apply _ _ (hU m))
+    contDiffAt_levelTransverseTermFamily (analyticAt_cosetLevelCurrentTerm_apply _ _ (hU m))
   have d₃ (m q) : ContDiffAt ℝ 2 (P.levelTransverseTermFamily n m q (n + 1)
       (P.cosetLevelQuadraticTerm n m (AddMonoidHom.id _) (planeWave q) · (n + 1))) 0 :=
-    contDiffAt_termFamily (analyticAt_cosetLevelQuadraticTerm_apply _ _ (hU m) le_rfl)
+    contDiffAt_levelTransverseTermFamily
+      (analyticAt_cosetLevelQuadraticTerm_apply _ _ (hU m) le_rfl)
   have d₄ (m q) : ContDiffAt ℝ 2 (P.levelTransverseTermFamily n m q (n + 1)
       (P.cosetLevelMixedTerm n m (AddMonoidHom.id _) (planeWave q) · (n + 1))) 0 :=
-    contDiffAt_termFamily (analyticAt_cosetLevelMixedTerm_apply _ _ (hU m) (h1 m) le_rfl)
+    contDiffAt_levelTransverseTermFamily
+      (analyticAt_cosetLevelMixedTerm_apply _ _ (hU m) (h1 m) le_rfl)
   have d₀ (m q) : ContDiffAt ℝ 2 (P.levelSplitFormFamily n m q (n + 1)) 0 :=
     (analyticAt_configFamily (analyticAt_cosetLevelSplitForm_apply (AddMonoidHom.id _)
       (planeWave q) (hU m) (h1 m) le_rfl)).contDiffAt
