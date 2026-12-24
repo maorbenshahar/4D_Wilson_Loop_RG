@@ -333,6 +333,7 @@ public import CoreLean.WilsonLoop.Core.ComplexAverageGauge
 public import CoreLean.WilsonLoop.Core.ComplexAxialMinimiser
 public import CoreLean.WilsonLoop.Core.ComplexData
 public import CoreLean.WilsonLoop.Core.ComplexDerivCalculus
+public import CoreLean.WilsonLoop.Core.ComplexDerivFamily
 public import CoreLean.WilsonLoop.Core.ComplexDerivLinear
 public import CoreLean.WilsonLoop.Core.ComplexDerivLinearFamily
 public import CoreLean.WilsonLoop.Core.ComplexDerivQuadratic
