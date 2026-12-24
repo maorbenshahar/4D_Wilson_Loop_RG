@@ -28,7 +28,7 @@ The source bounds these factors by the decay of the kernels.  Here the bounds ar
 ## Main statements
 
 * `ZeroCouplingSetting.exists_eventually_isLevelLandauFactors`: this holds with one constant for
-  all the levels `j ≤ n` of the towers in the regime.
+  all the levels `j ≤ n + 1` of the towers in the regime.
 
 ## References
 
@@ -226,7 +226,7 @@ structure IsLevelLandauFactors (M : ℝ) : Prop where
 /-- **The operators of the Landau gauge of all the levels are regular factors with one constant**,
 depending on `L` and `G` only. -/
 theorem exists_eventually_isLevelLandauFactors [ConnectedSpace G.carrier] :
-    ∃ M, 0 ≤ M ∧ ∀ᶠ P in regime G L, ∀ n j : ℕ, j ≤ n → P.IsLevelLandauFactors n j M := by
+    ∃ M, 0 ≤ M ∧ ∀ᶠ P in regime G L, ∀ n j : ℕ, j ≤ n + 1 → P.IsLevelLandauFactors n j M := by
   obtain ⟨c, hc, h⟩ := exists_eventually_isUniformLandau (G := G) (L := L)
   -- the norms and the derivatives of the five factors for the derivative bound `16` of the data
   set b : Fin 9 → ℝ := ![c⁻¹ * (1 + c⁻¹ ^ 3),
