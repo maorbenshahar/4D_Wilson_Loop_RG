@@ -527,6 +527,7 @@ import CoreLean.WilsonLoop.Core.LandauLift
 import CoreLean.WilsonLoop.Core.LandauLinePairDomain
 import CoreLean.WilsonLoop.Core.LandauLogCoordinates
 import CoreLean.WilsonLoop.Core.LandauMap
+import CoreLean.WilsonLoop.Core.LandauOperatorCLM
 import CoreLean.WilsonLoop.Core.LandauOperatorIntertwining
 import CoreLean.WilsonLoop.Core.LandauOperatorPositive
 import CoreLean.WilsonLoop.Core.LandauOperatorRealForm
@@ -1414,6 +1415,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.DiffeomorphOn
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Add
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.BorderedInverse
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Bound
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CompCLM
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.ConstrainedPseudoInverse
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
@@ -1486,6 +1488,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiL2
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiLpBlockSum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveInverse
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveOpen
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProdL2
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverseBound
