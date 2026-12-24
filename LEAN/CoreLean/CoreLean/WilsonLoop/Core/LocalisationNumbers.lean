@@ -318,7 +318,7 @@ theorem exists_realisesBlockField [NeZero N] {r : ℝ}
 /-- **The chart at positive order** ([WL] `sec:localisation-expansion` (a′),
 Core `prop:parameter-field`, `prop:action-fluctuation`, `thm:background-field`(iii)).
 Upstream's `parameter_field` gives `c₁₂`, `C₁₉` only after the walk exponent `mM` is fixed.
-Choose the critical exponent above the cutoff of `exists_analyticLocalisationChart_at`
+Choose the critical exponent above the cutoff of `exists_analyticLocalisationChart`
 before `K`, `eMc` and the step. The data also ensure the separation for that exponent.
 The block-size data and threshold may depend on `K` and `eMc`.
 
@@ -337,7 +337,7 @@ theorem exists_stepLocalisationChart [NeZero N] [ConnectedSpace G.carrier] {r : 
             D.C₁₉ ≤ P.C₁₉ ∧ D.RealisesBlockField (P.forMatrices.moveRadius K κ₁) := by
   by_cases hodd : Odd L
   · let R₀ := Lattices.SeqDom.torus L hodd (by omega)
-    obtain ⟨w₀, hw₀⟩ := exists_analyticLocalisationChart_at hr hG R₀ hL
+    obtain ⟨w₀, hw₀⟩ := exists_analyticLocalisationChart hr hG R₀ hL
     obtain ⟨w, ρ, hw, hs⟩ := exists_criticalBall hG R₀ w₀
     obtain ⟨W, c, rfl, hc, hchart⟩ := hw₀ w hw
     choose a₈ d ha₈ hd hrealise using exists_realisesBlockField hr hG W hs
