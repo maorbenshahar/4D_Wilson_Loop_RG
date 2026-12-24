@@ -140,6 +140,7 @@ import CoreLean.WilsonLoop.Core.BoundaryBondDiffeo
 import CoreLean.WilsonLoop.Core.BoundaryChange
 import CoreLean.WilsonLoop.Core.BoundaryChangeDomain
 import CoreLean.WilsonLoop.Core.BoundaryChangeExistence
+import CoreLean.WilsonLoop.Core.BoundaryChangeGauge
 import CoreLean.WilsonLoop.Core.BoundaryChangeProp
 import CoreLean.WilsonLoop.Core.BoundaryChangeRegion
 import CoreLean.WilsonLoop.Core.BoundaryChangeStep
@@ -358,6 +359,7 @@ import CoreLean.WilsonLoop.Core.FirstStepRegular
 import CoreLean.WilsonLoop.Core.FittingSequences
 import CoreLean.WilsonLoop.Core.FluctCoordRadius
 import CoreLean.WilsonLoop.Core.FluctuationActivities
+import CoreLean.WilsonLoop.Core.FluctuationAd
 import CoreLean.WilsonLoop.Core.FluctuationChart
 import CoreLean.WilsonLoop.Core.FluctuationConstants
 import CoreLean.WilsonLoop.Core.FluctuationCoordinateGauge
@@ -972,6 +974,7 @@ import CoreLean.WilsonLoop.Core.StepBonds
 import CoreLean.WilsonLoop.Core.StepBoundaryChange
 import CoreLean.WilsonLoop.Core.StepBoxTests
 import CoreLean.WilsonLoop.Core.StepCascade
+import CoreLean.WilsonLoop.Core.StepChangeGauge
 import CoreLean.WilsonLoop.Core.StepChangeMeasurability
 import CoreLean.WilsonLoop.Core.StepChangeOfVariables
 import CoreLean.WilsonLoop.Core.StepComponentForm
@@ -1357,6 +1360,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CovariantSMul
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Curry
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.DetConj
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equivariant
