@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.DensityIntegrable
 import CoreLean.WilsonLoop.Core.FluctuationCoordinateGauge
 import CoreLean.WilsonLoop.Core.LabelGaugeGroup
 import CoreLean.WilsonLoop.Core.ROperationTestBound
+import CoreLean.WilsonLoop.Core.StepGaugeCovariance
 import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 import CoreLean.WilsonLoop.Proof.RunLabels
 
@@ -341,6 +342,11 @@ theorem isStepGaugeInvariant_componentForm_historyDensity (hR : S.IsRunData 𝔇
   -- are, under `V^ref ↦ (V^ref)^u`, `B̃ ↦ Ad_u B̃`, which preserves the Lebesgue measure.
   have _ := @fluctCoord_gauge
   have _ := @fluctJacobian_gauge
+  -- So are the reference field of the step, the field `V_n` read off it, and the factors which they
+  -- determine, for the transformations of `𝒢(ℓ)` which are constant on the blocks of the new layer.
+  have _ := @HistoryTests.stepField_gauge
+  have _ := @HistoryTests.stepOuterWeight_gauge
+  have _ := @HistoryTests.stepJacobianRatio_gauge
   sorry
 
 /-! #### The hypotheses of `lem:step-term` for the step data of the run -/

@@ -999,6 +999,7 @@ import CoreLean.WilsonLoop.Core.StepFunctionalAnalytic
 import CoreLean.WilsonLoop.Core.StepFunctionalDilation
 import CoreLean.WilsonLoop.Core.StepGammaAnalytic
 import CoreLean.WilsonLoop.Core.StepGammaCosets
+import CoreLean.WilsonLoop.Core.StepGaugeCovariance
 import CoreLean.WilsonLoop.Core.StepGaugeFixing
 import CoreLean.WilsonLoop.Core.StepGaussian
 import CoreLean.WilsonLoop.Core.StepGaussianWeight
@@ -1852,6 +1853,7 @@ import CoreLean.WilsonLoop.Lattice.GFieldCast
 import CoreLean.WilsonLoop.Lattice.GFieldConfig
 import CoreLean.WilsonLoop.Lattice.GaugeHaar
 import CoreLean.WilsonLoop.Lattice.GaugeTransform
+import CoreLean.WilsonLoop.Lattice.GaugeTransformCast
 import CoreLean.WilsonLoop.Lattice.Glue
 import CoreLean.WilsonLoop.Lattice.GlueCast
 import CoreLean.WilsonLoop.Lattice.GlueIntegral
