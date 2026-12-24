@@ -11,8 +11,9 @@ into a term the factor `Π^Θ_X` of every treated component, of either class, an
 untreated small and old one.  This file proves that these products are invariant under the gauge
 transformations of the fine lattice which act on the new term.
 
-* `P_X` is invariant under the group `𝒢(ℓ)` of a separated label (`Label.gaugeGroup`).  Its elements
-  are constant on the cells of `T^{(j+1)}` where the step `j + 1` could fix the gauge, and in the
+* `P_X` is invariant under the group `𝒢(ℓ)` of a separated label (`Label.gaugeGroup`), and only the
+  condition (a) of this group is used, not that `w = 1` near the relic regions.  Its elements are
+  constant on the cells of `T^{(j+1)}` where the step `j + 1` could fix the gauge, and in the
   domain `D_j` of a stage this fails in `W_j^{∼5}` only
   (`IsSmallOld.oldNbhd_sdiff_subset_gaugeRegion`), where the average over `𝒢_j` absorbs the
   transformation (`IsSmallOld.stageGaugeAverage_gauge`).
@@ -52,20 +53,6 @@ namespace WilsonLoop
 open Cubes CubeGrid
 
 /-! ### The domains of the stages and the gauge fixings of the steps -/
-
-/-- **A chain of cubes which leaves a set `S` passes a cube of `S^∼ \ S`**: if `c ∈ S` and `c' ∉ S`
-are at distance at most `r`, there is one at distance at most `r` from `c'`. -/
-theorem Cubes.Near.exists_mem_enlarge_notMem {m : ℕ} [NeZero m] {r : ℕ} {c c' : Fin 4 → ZMod m}
-    {S : Finset (Fin 4 → ZMod m)} (h : Near r c c') (hc : c ∈ S) (hc' : c' ∉ S) :
-    ∃ q ∈ enlarge S, q ∉ S ∧ Near r q c' := by
-  induction r generalizing c' with
-  | zero => exact absurd (near_zero.1 h ▸ hc) hc'
-  | succ r ih =>
-    obtain ⟨d, hcd, hd⟩ := h.exists_mid
-    by_cases hdS : d ∈ S
-    · exact ⟨c', mem_enlarge.2 ⟨d, hdS, hd⟩, hc', near_refl _ _⟩
-    · obtain ⟨q, hq, hqS, hqd⟩ := ih hcd hdS
-      exact ⟨q, hq, hqS, hqd.trans hd⟩
 
 namespace Label.IsSmallOld
 
@@ -174,8 +161,12 @@ theorem operationProduct_gauge
 
 /-- **`P_X` is invariant under the gauge transformations of a separated label** (Core,
 `def:r-operation`(i), `lem:r-decomposition`), so also the factor `1 - P_X` of an untreated small
-and old component. -/
-theorem operationAverageProduct_gauge (h : ℓ.Separated) (hw : w ∈ ℓ.gaugeGroup G)
+and old component.  Of the two conditions of `Label.gaugeGroup` only (a) is asked: `w` is constant
+on the blocks of the points where a step could fix the gauge. -/
+theorem operationAverageProduct_gauge (h : ℓ.Separated)
+    (hw : ∀ (j : ℕ) (hj : j < n), ∀ x ∈ ℓ.gaugeRegion j (hj.trans_le ℓ.ord_le),
+      w ((C.cells (j + 1) (hj.trans_le ℓ.ord_le)).centre
+        ((C.cells (j + 1) (hj.trans_le ℓ.ord_le)).cubeOf x)) = w x)
     (hA : ∀ j μ y, ‖A' j μ y‖ = ‖A j μ y‖) (R : SignedPerm (Fin 4)) (s : ℝ)
     (V : Data G C.toScales) :
     hX.operationAverageProduct hL 𝔫 R s (V.gauge w) A' =
@@ -183,7 +174,7 @@ theorem operationAverageProduct_gauge (h : ℓ.Separated) (hw : w ∈ ℓ.gaugeG
   have hwn : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites X, x ∈ ℓ.Ω n →
       w ((C.cells n ℓ.ord_le).centre ((C.cells n ℓ.ord_le).cubeOf x)) = w x := fun x _ hx ↦ by
     obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_lt (Nat.zero_le _ |>.trans_lt hX.oldOrder_lt)
-    exact gaugeGroup_apply_centre_of_Ω h hw (Nat.lt_succ_self _) hx
+    exact hw _ (Nat.lt_succ_self _) x (h.Ω_succ_subset_gaugeRegion (Nat.lt_succ_self _) hx)
   refine hX.operationProduct_gauge hL hS hwn (fun m hm W B ↦ ?_)
     (hX.dependsOnNorms_stageGaugeAverage hL 𝔫) hA R s V
   refine stageGaugeAverage_gauge (hS.stagesMinimal hX hL (m + 1)) hm hwn (fun x hx hx5 ↦ ?_) W B
@@ -192,7 +183,7 @@ theorem operationAverageProduct_gauge (h : ℓ.Separated) (hw : w ∈ ℓ.gaugeG
     (mem_sdiff.2 ⟨hX.stageDomain_subset_oldNbhd _ hx, hx5⟩)
   have hc := (((isUnion_gaugeRegion (ℓ := ℓ) _ hj).of_dvd
     (Scales.cells_side_dvd_cells hj.le hj (Nat.le_succ _))).mem_iff_centre x).1 hx'
-  have h1 := hw.1 _ hm _ hc
+  have h1 := hw _ hm _ hc
   rw [Scales.cubeOf_centre_cubeOf hj.le hj (Nat.le_succ _)] at h1
   exact h1
 
