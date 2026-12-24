@@ -19,6 +19,8 @@ constrained covariance `C_G`.  At two Bloch currents of momenta in `ℤq₀` the
 * `ZeroCouplingSetting.topSource`: `J ↦ K'(1, J) H₁ P_T`.
 * `ZeroCouplingSetting.topSourceProduct`: `A(j')^* C_G A(j)` at two complex currents.
 * `ZeroCouplingSetting.cosetLevelTransverseCompression_cosetLevelQuadraticTerm`: the quadratic term.
+* `ZeroCouplingSetting.norm_toWithInner_topTransverseMinimiser_le`: `H₁ P_T x`, its gauge parameter
+  and the gradient of it at a Bloch field `x`.
 * `ZeroCouplingSetting.norm_sesqExtend_topSource_le`: the source on the internal line.
 * `ZeroCouplingSetting.norm_blochFibre_topSourceProduct_le`: the fibres.
 
@@ -240,6 +242,73 @@ variable {a b C C₁ : ℝ} (ha₀ : 0 ≤ a) (hb₀ : 0 ≤ b)
   (hb : ∀ v : G.lieCSubmodule G.lieInput_of_compactSpace,
     ‖v‖ ≤ b * ‖(LieSpace.realForm G.lieInput_of_compactSpace).toWithInner v‖)
 
+omit [ConnectedSpace G.carrier] in
+include ha₀ hb₀ ha hb in
+/-- **The minimiser of a transverse Bloch field, its gauge parameter and the gradient of it are
+bounded in `ℓ²`** (Supplement `S-lem:gauge-parameter`): for `x` a Bloch field of the top lattice off
+`ℤq₀`, the norms of `H₁ P_T x`, `φ H₁ P_T x` and `Dφ H₁ P_T x` are at most a constant times
+`|H|^{1/2} ‖x‖_∞`, `|H|` the number of the cells. -/
+theorem norm_toWithInner_topTransverseMinimiser_le (hC₀ : 0 ≤ C)
+    (hC : ∀ x : LieSpace.L2 lie (Fin 4 × Site (P.levelSize n m (n + 1))),
+      ‖P.levelLandauMinimiser n m 1 (n + 1) x‖ ≤ C * ‖x‖)
+    (hq : q ∉ AddSubgroup.zmultiples q₀) {x : Fin 4 × Site (P.levelSize n m (n + 1)) → 𝔤ᶜ}
+    (hx : x ∈ (translation ℂ 𝔤ᶜ (Site ((P.chainScales n m).cellNum (n + 1)))
+      (Fin 4 × Site (P.levelSize n m (n + 1)))).isotypic (planeWave q)) :
+    let s := 2 * a * (C + Scales.gaugeParameterBound * (4 * b * a)) *
+      (√(Fintype.card (Site ((P.chainScales n m).cellNum (n + 1)))) * ‖x‖)
+    let u := (cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))).extendHom
+      (cellForm (Fin 4 × Site (P.levelSize n m 0))) (P.topTransverseMinimiser q₀) x
+    let v := (cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
+      (cellForm (Site (P.levelSize n m 0)))
+      (P.cosetLevelGaugeParameter n m (AddMonoidHom.id _) (planeWave q₀) 1 (n + 1)) u
+    ‖(cellForm (Fin 4 × Site (P.levelSize n m 0))).toWithInner u‖ ≤ s ∧
+      ‖(cellForm (Site (P.levelSize n m 0))).toWithInner v‖ ≤ s ∧
+        ‖(cellForm (Fin 4 × Site (P.levelSize n m 0))).toWithInner
+          ((cellForm (Site (P.levelSize n m 0))).extendHom
+            (cellForm (Fin 4 × Site (P.levelSize n m 0)))
+            (P.levelUnitGaugeAction n m 1 (n + 1)) v)‖ ≤ s := by
+  intro s u v
+  have hgb := Scales.gaugeParameterBound_nonneg
+  set K := Scales.gaugeParameterBound * (4 * b * a) with hK
+  have hK₀ : 0 ≤ K := by positivity
+  set h := √(Fintype.card (Site ((P.chainScales n m).cellNum (n + 1))) : ℝ) with hh
+  have hh₀ : 0 ≤ h := Real.sqrt_nonneg _
+  have hs₁ : h * (2 * (a * (C * ‖x‖))) ≤ s := by
+    have : 0 ≤ 2 * a * K * (h * ‖x‖) := by positivity
+    linarith
+  have hs₂ : h * (2 * (a * (K * ‖x‖))) ≤ s := by
+    have : 0 ≤ 2 * a * C * (h * ‖x‖) := by positivity
+    linarith
+  have hu := RealForm.norm_toWithInner_extendHom_le
+    (cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
+    (cellForm (Fin 4 × Site (P.levelSize n m 0))) hC₀
+    (P.norm_topTransverseMinimiser_le (q₀ := q₀) hC₀ hC) x
+  have hx₂ := RealForm.norm_toWithInner_piLp_le (LieSpace.realForm lie)
+    (P.towerBondChart n m (n + 1) le_rfl) ha₀ ha x
+  rw [sqrt_card_topBondCell] at hx₂
+  have hg := P.norm_extendHom_gaugeParameter_topTransverseMinimiser_le ha₀ hb₀ ha hb hq hx
+  rw [mul_add] at hg
+  have hφ := RealForm.norm_toWithInner_piLp_le (LieSpace.realForm lie)
+    (P.towerChart n m 0 (Nat.zero_le _)) ha₀ ha v
+  have hDφ := RealForm.norm_toWithInner_piLp_le (LieSpace.realForm lie)
+    (P.towerBondChart n m 0 (Nat.zero_le _)) ha₀ ha
+    ((cellForm (Site (P.levelSize n m 0))).extendHom (cellForm (Fin 4 × Site (P.levelSize n m 0)))
+        (P.levelUnitGaugeAction n m 1 (n + 1)) v)
+  rw [sqrt_card_towerCell] at hφ
+  rw [sqrt_card_towerBondCell] at hDφ
+  have hL : 0 ≤ ((L : ℝ) ^ (n + 1)) ^ 2 := by positivity
+  refine ⟨?_, ?_, ?_⟩
+  · refine (hu.trans (mul_le_mul_of_nonneg_left hx₂ hC₀)).trans (le_trans (le_of_eq ?_) hs₁)
+    ring
+  · refine hφ.trans (le_trans ?_ hs₂)
+    refine mul_le_mul_of_nonneg_left ?_ hh₀
+    have := (le_add_of_nonneg_right (mul_nonneg hL (norm_nonneg _))).trans hg
+    nlinarith [mul_le_mul_of_nonneg_left this ha₀, mul_nonneg ha₀ (mul_nonneg hK₀ (norm_nonneg x))]
+  · refine hDφ.trans (le_trans ?_ hs₂)
+    refine mul_le_mul_of_nonneg_left ?_ hh₀
+    have := (le_add_of_nonneg_left (mul_nonneg hL (norm_nonneg _))).trans hg
+    nlinarith [mul_le_mul_of_nonneg_left this ha₀]
+
 include ha₀ hb₀ ha hb in
 /-- **The source on an internal line is bounded by the energy** (Supplement `S-prop:top-level` (c),
 the term `H^*K'C_GK'H`): for `x` a Bloch field of the top lattice off `ℤq₀` and `Y` a Bloch field of
@@ -271,62 +340,16 @@ theorem norm_sesqExtend_topSource_le (hC₀ : 0 ≤ C)
             ((cellForm (Fin 4 × Site (P.levelSize n m 0))).extend
               (P.levelLandauPrecision n m 1 (n + 1)) Y)⟫_ℂ).re := by
   have hgb := Scales.gaugeParameterBound_nonneg
-  set K := Scales.gaugeParameterBound * (4 * b * a) with hK
-  have hK₀ : 0 ≤ K := by positivity
-  set h := √(Fintype.card (Site ((P.chainScales n m).cellNum (n + 1))) : ℝ) with hh
-  have hh₀ : 0 ≤ h := Real.sqrt_nonneg _
-  have hs₁ : h * (2 * (a * (C * ‖x‖))) ≤ 2 * a * (C + K) * (h * ‖x‖) := by
-    have : 0 ≤ 2 * a * K * (h * ‖x‖) := by positivity
-    linarith
-  have hs₂ : h * (2 * (a * (K * ‖x‖))) ≤ 2 * a * (C + K) * (h * ‖x‖) := by
-    have : 0 ≤ 2 * a * C * (h * ‖x‖) := by positivity
-    linarith
-  -- the minimiser
-  have hu := RealForm.norm_toWithInner_extendHom_le
-    (cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
-    (cellForm (Fin 4 × Site (P.levelSize n m 0))) hC₀
-    (P.norm_topTransverseMinimiser_le (q₀ := q₀) hC₀ hC) x
-  have hx₂ := RealForm.norm_toWithInner_piLp_le (LieSpace.realForm lie)
-    (P.towerBondChart n m (n + 1) le_rfl) ha₀ ha x
-  rw [sqrt_card_topBondCell] at hx₂
-  -- its gauge parameter
-  have hg := P.norm_extendHom_gaugeParameter_topTransverseMinimiser_le ha₀ hb₀ ha hb hq hx
-  rw [mul_add] at hg
   have hl := LinearMap.congr_fun (congrArg ((cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))
     ).extendHom (cellForm (Site (P.levelSize n m 0))))
       (P.levelLandauParameter_one_comp_topTransverseMinimiser n m (q₀ := q₀))) x
   rw [RealForm.extendHom_comp (e' := cellForm (Fin 4 × Site (P.levelSize n m 0))), map_zero] at hl
   rw [topSource, extendLinear_lcomp_apply _ _ (cellForm (Fin 4 × Site (P.levelSize n m 0)))]
-  set u := (cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))).extendHom
-    (cellForm (Fin 4 × Site (P.levelSize n m 0))) (P.topTransverseMinimiser q₀) x
-  have hφ := RealForm.norm_toWithInner_piLp_le (LieSpace.realForm lie)
-    (P.towerChart n m 0 (Nat.zero_le _)) ha₀ ha
-    ((cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom (cellForm (Site (P.levelSize n m 0)))
-        (P.cosetLevelGaugeParameter n m (AddMonoidHom.id _) (planeWave q₀) 1 (n + 1)) u)
-  have hDφ := RealForm.norm_toWithInner_piLp_le (LieSpace.realForm lie)
-    (P.towerBondChart n m 0 (Nat.zero_le _)) ha₀ ha
-    ((cellForm (Site (P.levelSize n m 0))).extendHom (cellForm (Fin 4 × Site (P.levelSize n m 0)))
-        (P.levelUnitGaugeAction n m 1 (n + 1))
-        ((cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
-          (cellForm (Site (P.levelSize n m 0)))
-          (P.cosetLevelGaugeParameter n m (AddMonoidHom.id _) (planeWave q₀) 1 (n + 1)) u))
-  rw [sqrt_card_towerCell] at hφ
-  rw [sqrt_card_towerBondCell] at hDφ
-  have hL : 0 ≤ ((L : ℝ) ^ (n + 1)) ^ 2 := by positivity
-  have main := P.norm_sesqExtend_topPerturbation_le (q₀ := q₀) (p := p)
-    (s := 2 * a * (C + K) * (h * ‖x‖)) (by positivity) hC₁ hp j (u := u) hY ?_ ?_ ?_ hl
-  · with_reducible refine main.trans_eq ?_
-    ring
-  · refine (hu.trans (mul_le_mul_of_nonneg_left hx₂ hC₀)).trans (le_trans (le_of_eq ?_) hs₁)
-    ring
-  · refine hφ.trans (le_trans ?_ hs₂)
-    refine mul_le_mul_of_nonneg_left ?_ hh₀
-    have := (le_add_of_nonneg_right (mul_nonneg hL (norm_nonneg _))).trans hg
-    nlinarith [mul_le_mul_of_nonneg_left this ha₀, mul_nonneg ha₀ (mul_nonneg hK₀ (norm_nonneg x))]
-  · refine hDφ.trans (le_trans ?_ hs₂)
-    refine mul_le_mul_of_nonneg_left ?_ hh₀
-    have := (le_add_of_nonneg_left (mul_nonneg hL (norm_nonneg _))).trans hg
-    nlinarith [mul_le_mul_of_nonneg_left this ha₀]
+  obtain ⟨hu, hφ, hDφ⟩ := P.norm_toWithInner_topTransverseMinimiser_le ha₀ hb₀ ha hb hC₀ hC hq hx
+  have main := P.norm_sesqExtend_topPerturbation_le (q₀ := q₀) (p := p) (by positivity) hC₁ hp j
+    hY hu hφ hDφ hl
+  with_reducible refine main.trans_eq ?_
+  ring
 
 include ha₀ hb₀ ha hb in
 /-- **The fibre of the quadratic term at two currents** (Supplement `S-prop:top-level` (c), the term
