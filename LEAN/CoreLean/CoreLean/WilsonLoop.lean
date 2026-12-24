@@ -323,6 +323,7 @@ public import CoreLean.WilsonLoop.Core.ComplexDerivLinear
 public import CoreLean.WilsonLoop.Core.ComplexDerivLinearFamily
 public import CoreLean.WilsonLoop.Core.ComplexDerivNormalInverse
 public import CoreLean.WilsonLoop.Core.ComplexDerivQuadratic
+public import CoreLean.WilsonLoop.Core.ComplexDerivSandwich
 public import CoreLean.WilsonLoop.Core.ComplexExponentIntegral
 public import CoreLean.WilsonLoop.Core.ComplexFDerivApply
 public import CoreLean.WilsonLoop.Core.ComplexGaussian
