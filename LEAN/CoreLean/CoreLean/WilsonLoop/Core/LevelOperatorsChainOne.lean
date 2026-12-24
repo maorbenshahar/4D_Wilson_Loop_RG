@@ -42,7 +42,8 @@ old sequence, in the absolute units of the chain (`a₀ = L^{-k}`), are `a₀⁻
   units of the levels, with `Q̃ = Q̃_{j-1}(1) ⋯ Q̃_0(1)` and `P̃ = P̃_{j-1}(1) ⋯ P̃_0(1)`; the
   first three are the abstract operators `constraintLaplacian`, `landauProjection` and
   `landauOperator` of these maps (`Core/LandauOperatorPositive.lean`).
-* `ZeroCouplingSetting.chainSeq`: the torus sequence of the order `j ≤ n + 1`.
+* `ZeroCouplingSetting.chainSeq`: the torus sequence of the order `j`, `levelSeq` for `j ≤ n`
+  (`ZeroCouplingSetting.levelSeq_eq_chainSeq`).
 
 ## Main statements
 
@@ -92,15 +93,27 @@ variable (P : ZeroCouplingSetting G L)
 theorem towerConfig_one (n m : ℕ) : P.towerConfig n m 1 = 1 :=
   Config.cast_one _
 
-/-- **The torus sequence of the order `j ≤ n + 1`** on the torus `𝕋_m` of the chain for the step
-`n + 1`: the old sequence of the order `j` of the sequence `𝕋 = Ω_1 = ⋯ = Ω_{n+1}`. For `j ≤ n` it
-is the old sequence of the level `j` (`levelSeq`); the order `n + 1` is that of the top level. -/
+/-- **The torus sequence of the order `j`** on the torus `𝕋_m` of the chain for the step `n + 1`:
+the old sequence of the order `j` of the sequence `𝕋 = Ω_1 = ⋯ = Ω_{n+1}`. For `j ≤ n` it is the
+old sequence of the level `j` (`levelSeq_eq_chainSeq`); the order `n + 1` is that of the top level,
+where it is the torus sequence `chainTorus` itself, as for every `j > n + 1`. -/
 abbrev chainSeq (n m j : ℕ) : SeqDom :=
   RetainedUnit.oldSeq (P.chainTorus n m).toSeqDom j
 
 /-- The torus sequence of the order `j ≤ n + 1` is full of the order `j`. -/
 theorem isFull_chainSeq {n j : ℕ} (hj : j ≤ n + 1) (m : ℕ) : (P.chainSeq n m j).IsFull j :=
   DomainSeq.isFull_oldSeq_torus _ hj
+
+/-- **The old sequence of the level `j ≤ n` is the torus sequence of the order `j`**: both have the
+domains `Ω_i = 𝕋` for `i ≤ j` and `∅` after. The equality is not definitional. -/
+theorem levelSeq_eq_chainSeq (n m j : ℕ) (hj : j ≤ n) :
+    P.levelSeq n m j hj = P.chainSeq n m j := by
+  unfold levelSeq chainSeq RetainedUnit.oldSeq
+  congr 1
+  funext i
+  exact ite_congr rfl (fun hi ↦ congrArg (P.chainScales n m).toTorus
+    ((ite_eq_left (hi.trans j.le_succ)).trans
+      (ite_eq_left (hi.trans (hj.trans n.le_succ))).symm)) fun _ ↦ rfl
 
 section OldSeq
 

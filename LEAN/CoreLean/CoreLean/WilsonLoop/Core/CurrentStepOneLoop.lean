@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Core.CurrentWard
 import CoreLean.WilsonLoop.Core.GaugeParameterSymbol
 import CoreLean.WilsonLoop.Core.HessianDifference
 import CoreLean.WilsonLoop.Core.HessianDifferenceOne
+import CoreLean.WilsonLoop.Core.LevelLandauFactors
 import CoreLean.WilsonLoop.Core.PolarisationSplitSum
 
 /-!
@@ -130,6 +131,8 @@ theorem exists_oneLoopFibreSymbol_vertex_add_loop [ConnectedSpace G.carrier]
   have _ := @sum_norm_gaugeParameterSymbol_sq_le
   have _ := @momentumPeriodic_gaugeParameterSymbol
   have _ := @continuousAt_gaugeParameterSymbol
+  -- The regular factors of the Landau gauge with one constant, used at the levels `j ≤ n + 1`.
+  have _ := @exists_eventually_isLevelLandauFactors
   -- Trace products on Bloch fibres and multiplication by regular factors.
   have _ := @Representation.fibreTrace_eq_trace_blochFibre.{0, 0, 0, 0, 0}
   have _ := @HasFibreSymbol.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
