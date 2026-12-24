@@ -1870,6 +1870,7 @@ import CoreLean.WilsonLoop.Lattice.ConfigTopology
 import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
 import CoreLean.WilsonLoop.Lattice.CurrentLie
 import CoreLean.WilsonLoop.Lattice.FieldVariation
+import CoreLean.WilsonLoop.Lattice.FieldVariationGauge
 import CoreLean.WilsonLoop.Lattice.Form1RestrictOnValues
 import CoreLean.WilsonLoop.Lattice.Form1Single
 import CoreLean.WilsonLoop.Lattice.Form1SupNorm
@@ -1891,6 +1892,7 @@ import CoreLean.WilsonLoop.Lattice.RootedForest
 import CoreLean.WilsonLoop.Lattice.RootedForestSlice
 import CoreLean.WilsonLoop.Lattice.ShellTree
 import CoreLean.WilsonLoop.Lattice.SitePeriodic
+import CoreLean.WilsonLoop.Lattice.SliceGauge
 import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
 import CoreLean.WilsonLoop.Lattice.TrivialGradient
 import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
