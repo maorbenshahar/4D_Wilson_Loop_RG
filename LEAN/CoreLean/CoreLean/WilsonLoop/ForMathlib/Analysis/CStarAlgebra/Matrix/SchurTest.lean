@@ -19,6 +19,8 @@ and `Matrix.norm_star_dotProduct_mulVec_le` (`Matrix/DotProduct.lean`).
   `Σ_j ‖A_{ij}‖ ≤ R`, `Σ_i ‖A_{ij}‖ ≤ C` give `‖A‖ ≤ √(R C)`.
 * `Matrix.l2_opNorm_le_of_sum_norm_apply_le`: with row and column sums at most the same
   `R ≥ 0`, `‖A‖ ≤ R`.
+* `Matrix.norm_sum_sum_le_of_sum_le`: a bilinear sum whose terms are bounded by such a kernel is at
+  most `C ‖x‖₂ ‖y‖₂`.
 
 ## Implementation notes
 
@@ -87,5 +89,31 @@ symmetric kernel `w`, `‖A_{ij}‖ ≤ w(i, j) = w(j, i)`, with `Σ_j w(i, j) �
 theorem l2_opNorm_le_of_sum_norm_apply_le (A : Matrix m n 𝕜) {R : ℝ} (hR : 0 ≤ R)
     (hrow : ∀ i, ∑ j, ‖A i j‖ ≤ R) (hcol : ∀ j, ∑ i, ‖A i j‖ ≤ R) : ‖A‖ ≤ R :=
   (l2_opNorm_le_sqrt_mul_of_sum_norm_apply_le A hrow hcol).trans_eq (Real.sqrt_mul_self hR)
+
+/-- **The test of Schur for a bilinear form**: if `‖t i j‖ ≤ K i j x_i y_j` with `K ≥ 0` and the row
+and column sums of `K` at most `C`, then `‖∑ i, ∑ j, t i j‖ ≤ C ‖x‖₂ ‖y‖₂`. -/
+theorem norm_sum_sum_le_of_sum_le {ι κ E : Type*} [Fintype ι] [Fintype κ]
+    [SeminormedAddCommGroup E] (t : ι → κ → E) (K : Matrix ι κ ℝ) (x : ι → ℝ) (y : κ → ℝ) {C : ℝ}
+    (hC : 0 ≤ C) (hK : ∀ i j, 0 ≤ K i j) (ht : ∀ i j, ‖t i j‖ ≤ K i j * x i * y j)
+    (hrow : ∀ i, ∑ j, K i j ≤ C) (hcol : ∀ j, ∑ i, K i j ≤ C) :
+    ‖∑ i, ∑ j, t i j‖ ≤ C * (√(∑ i, x i ^ 2) * √(∑ j, y j ^ 2)) := by
+  classical
+  have hn : ‖K‖ ≤ C := Matrix.l2_opNorm_le_of_sum_norm_apply_le K hC
+    (by simpa only [Real.norm_of_nonneg (hK _ _)] using hrow)
+    (by simpa only [Real.norm_of_nonneg (hK _ _)] using hcol)
+  have hy := (Matrix.l2_opNorm_mulVec K (WithLp.toLp 2 y)).trans
+    (mul_le_mul_of_nonneg_right hn (norm_nonneg _))
+  have h := (real_inner_le_norm (WithLp.toLp 2 x : EuclideanSpace ℝ ι)
+    (WithLp.toLp 2 (K *ᵥ y))).trans (mul_le_mul_of_nonneg_left hy (norm_nonneg _))
+  calc ‖∑ i, ∑ j, t i j‖ ≤ ∑ i, ∑ j, K i j * x i * y j :=
+        (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦
+          (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ ht i j))
+    _ = inner ℝ (WithLp.toLp 2 x : EuclideanSpace ℝ ι) (WithLp.toLp 2 (K *ᵥ y)) := by
+        simp only [PiLp.inner_apply, Matrix.mulVec, dotProduct, RCLike.inner_apply, conj_trivial,
+          Finset.sum_mul]
+        exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+    _ ≤ _ := h.trans_eq (by
+        simp only [EuclideanSpace.norm_eq, Real.norm_eq_abs, sq_abs]
+        ring)
 
 end Matrix
