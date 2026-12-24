@@ -3,6 +3,7 @@ module
 public import CoreLean.GridQLayer
 public import CoreLean.WilsonLoop.Core.BareMapFamilyLinear
 public import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
+public import CoreLean.WilsonLoop.Core.ChainAverageStencil
 public import CoreLean.WilsonLoop.Core.ChainReferenceStencil
 public import CoreLean.WilsonLoop.Core.ExpFieldChart
 public import CoreLean.WilsonLoop.Core.FieldComplexification
@@ -25,9 +26,9 @@ public import CoreLean.WilsonLoop.Core.TowerAverageSymbol
 
 ## Implementation notes
 
-Use `GridMaps.Qcomp_agree` to read a whole row on a reference torus, including
-the dependence of every step on the successive averaged configurations.  The two inputs of the
-comparison are those of `Core/ChainReferenceStencil.lean`.
+The stencil is the case of the composite averages
+(`isDecimatedBondLocalStencil_of_ofLp_eq_Qcomp`), whose rows are those of the layer average
+(`levelLayerAverageAt_apply`).
 Both the input form and the configuration are read on the fine lattice.
 At zero the composite symbol in the units of the levels carries the factor
 `L^(-2j)` when read in the original units.
@@ -117,7 +118,8 @@ theorem levelLayerAverageAt_apply (hj : j ≤ n) (U : Config N (P.levelSize n m 
 /-- **One stencil for the old-sequence average** (Core `def:operators`(i),
 `prop:relative-average-order`(i), Supplement `S-sec:symbols`). The reference torus
 `m'` contains the fine box of each row without overlap. The cell side bound on both
-tori ensures the single-step boxes used in `GridMaps.Qcomp_agree` fit at every step. -/
+tori ensures the single-step boxes used in `GridMaps.Qcomp_agree` fit at every step.  It is the
+case of the stencil of the composite averages (`isDecimatedBondLocalStencil_of_ofLp_eq_Qcomp`). -/
 theorem isDecimatedBondLocalStencil_bareLevelLayerAverage (hj : j ≤ n)
     (hm : 2 * (7 * ((L - 1) / 2) + 2) < (P.chainScales n m).cellNum (n + 1))
     (hm' : 2 * (7 * ((L - 1) / 2) + 2) < (P.chainScales n m').cellNum (n + 1))
@@ -129,34 +131,12 @@ theorem isDecimatedBondLocalStencil_bareLevelLayerAverage (hj : j ≤ n)
       (referenceStencilCoeff (P.towerBondChart n m' 0 (Nat.zero_le _))
         (P.levelBondChart n m' j hj)
         (bareMapFamily h𝔤 (P.levelLayerAverageAt n m' j hj)))
-      (bareMapFamily h𝔤 (P.levelLayerAverageAt n m j hj)) := by
-  have hs (l : ℕ) (hl : 2 * (7 * ((L - 1) / 2) + 2) < (P.chainScales n l).cellNum (n + 1))
-      (i : ℕ) (hi : i < j) :
-      2 * ((7 * ((L - 1) / 2) + 2 : ℕ) : ℤ) < (P.levelSize n l i : ℤ) := by
-    exact_mod_cast hl.trans_le (P.cellNum_le_levelSize (by omega))
-  apply isDecimatedBondLocalStencil_of_reference
-  intro b f a d g hg
-  have ht := hj.trans n.le_succ
-  have hf : 2 * radL ((L - 1) / 2) j (L ^ (n + 1 - j)) < P.levelSize n m' 0 := by
-    have := P.cellNum_le_levelSize (m := m') (Nat.zero_le (n + 1))
-    omega
-  have hQ := Qcomp_agree (P.chainScales n m).blockRadius
-    (Average.InBall P.r) Average.logU (expField h𝔤 1 b).toConfig
-    (expField h𝔤 1 fun x : Fin 4 × Site (P.levelSize n m' 0) ↦
-      b (x.1, ofs (P.towerTranslationHom n m 0 a) (ZMod.piValMinAbs x.2))).toConfig
-    (LieSpace.valForm1L2 h𝔤 _ f) (LieSpace.valForm1L2 h𝔤 _ g) j (hs m hm) (hs m' hm') j
-    (P.le_chainScales_k m ht) (P.le_chainScales_k m' ht) le_rfl
-    (P.towerTranslationHom n m j a) (P.towerTranslationHom n m' j 0) (L ^ (n + 1 - j))
-  rw [P.upN_towerTranslationHom ht] at hQ
-  erw [P.upN_towerTranslationHom (m := m') ht] at hQ
-  simp only [bareMapFamily, LinearMap.coe_toContinuousLinearMap', levelLayerAverageAt_apply]
-  refine congrArg (LieSpace.proj _) (hQ (P.agreeOn_expField_reference hf b a)
-    (fun v hv μ ↦ congrArg LieSpace.val
-      (P.towerBondChart_reference_agree (Nat.zero_le _) hc hg hv μ)) _ ?_ _).symm
-  intro i
-  rw [Int.abs_eq_natAbs]
-  have := natAbs_blockOffset_le P.odd_L.pow (d.2 i)
-  omega
+      (bareMapFamily h𝔤 (P.levelLayerAverageAt n m j hj)) :=
+  P.isDecimatedBondLocalStencil_of_ofLp_eq_Qcomp (hj.trans n.le_succ) hm hm' hc _ _
+    (A := bareMapFamily h𝔤 (P.levelLayerAverageAt n m j hj))
+    (A' := bareMapFamily h𝔤 (P.levelLayerAverageAt n m' j hj))
+    (fun _ _ _ _ ↦ P.levelLayerAverageAt_apply hj _ _ _ _)
+    (fun _ _ _ _ ↦ P.levelLayerAverageAt_apply hj _ _ _ _)
 
 /-- At the trivial field the layer average is the composite of the level steps
 in the original units, read through the fixed unit-lattice equivalence
