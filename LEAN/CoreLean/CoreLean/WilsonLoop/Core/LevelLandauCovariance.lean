@@ -16,8 +16,8 @@ these (`IsGaugeTranslationCovariant`), which is enough for the families along th
 ## Main statements
 
 * `IsTranslationCovariant.smul`, `.landauProjection`, `.landauGaugeParameter`, `.landauOperator`,
-  `.hessianDifferenceOperator`, `.landauOperator_sub_hessianDifferenceOperator`: the closure
-  properties.
+  `.hessianDifferenceOperator`, `.landauOperator_sub_hessianDifferenceOperator`,
+  `.constrainedMinimiser`: the closure properties.
 * `IsTranslationCovariant.isGaugeTranslationCovariant_of_eq`,
   `IsGaugeTranslationCovariant.exists_isTranslationCovariant`: the families which are covariant at
   the configurations with values in `G` are those which agree there with covariant families;
@@ -25,8 +25,10 @@ these (`IsGaugeTranslationCovariant`), which is enough for the families along th
 * `isTranslationCovariant_levelGaugeAverage`, `isTranslationCovariant_seqComp_levelGaugeAverage`:
   the averages `Q'` of the `0`-forms of the levels.
 * `ZeroCouplingSetting.isGaugeTranslationCovariant_levelLandauPrecision`,
-  `ZeroCouplingSetting.isGaugeTranslationCovariant_levelAnalyticTerm`: **the operator `G⁻¹` and the
+  `…_levelLandauMinimiser`, `…_levelAnalyticTerm`: **the operator `G⁻¹`, the minimiser `H` and the
   analytic term `(Q G Qᵀ)⁻¹ - 1` of a level are covariant.**
+* `ZeroCouplingSetting.isTranslationCovariant_cosetLevelGaugeParameter`: the gauge parameter of the
+  cosets.
 
 ## References
 
@@ -128,6 +130,13 @@ theorem IsTranslationCovariant.landauOperator_sub_hessianDifferenceOperator
       (D U) (Q U) (P U) a b :=
   (hh.sub (hD.hessianDifferenceOperator (hD.landauGaugeParameter hP hρ hσ hτ' a) (hh.comp hD) hρ
     hσ)).landauOperator hD hQ hP hρ hσ hτ hτ' a b
+
+/-- The constrained minimiser `T⁻¹Qᵀ(QT⁻¹Qᵀ)⁻¹` of covariant families is covariant
+(`LinearMap.constrainedMinimiser`). -/
+theorem IsTranslationCovariant.constrainedMinimiser (hh : IsTranslationCovariant φ ρ ρ h)
+    (hQ : IsTranslationCovariant φ ρ τ Q) (hρ : ρ.IsUnitary) (hτ : τ.IsUnitary) :
+    IsTranslationCovariant φ τ ρ fun U ↦ (h U).constrainedMinimiser (Q U) :=
+  hh.ringInverse.comp ((hQ.adjoint hρ hτ).comp (hh.averageCovariance hQ hρ hτ).ringInverse)
 
 end Closure
 
@@ -243,6 +252,12 @@ theorem isTranslationCovariant_seqComp_chainLevelGaugeAverage (hj : j ≤ n + 1)
     (fun i ↦ (P.towerTranslationHom n m i).comp θ)
     fun i hi a ↦ P.up_towerTranslationHom (by omega) (θ a)).comp_towerConfig θ
 
+/-- `D` in the units of the level `j` is covariant (Supplement `S-sec:symbols`, "Cosets"). -/
+theorem isTranslationCovariant_levelUnitGaugeAction (j : ℕ) :
+    IsTranslationCovariant ((P.fineTranslationHom n m).comp θ) (P.levelSiteRep n m θ 0)
+      (P.levelBondRep n m θ 0) fun U ↦ P.levelUnitGaugeAction n m U j :=
+  (P.isTranslationCovariant_chainLevelGaugeAction (m := m) θ (Nat.zero_le _)).smul _
+
 /-- **The operator `G⁻¹ = 𝐇 - Δ'_π + D R Dᵀ + QᵀQ` of the level `j` at the configuration and its
 current is covariant at the gauge fields** (Supplement `S-sec:symbols`, "Cosets"), for
 `j ≤ n + 1`. -/
@@ -254,15 +269,36 @@ theorem isGaugeTranslationCovariant_levelLandauPrecision [ConnectedSpace G.carri
   have hb {i : ℕ} : (P.levelBondRep n m θ i).IsUnitary := isUnitary_bondTranslationRep
   have hH := ((isTranslationCovariant_levelHessian lie
     ((P.towerTranslationHom n m 0).comp θ)).comp_towerConfig θ).smul (((L : ℝ) ^ j) ^ 2)
-  have hD : IsTranslationCovariant ((P.fineTranslationHom n m).comp θ) (P.levelSiteRep n m θ 0)
-      (P.levelBondRep n m θ 0) fun U ↦ P.levelUnitGaugeAction n m U j :=
-    (P.isTranslationCovariant_chainLevelGaugeAction (m := m) θ (Nat.zero_le _)).smul _
+  have hD := P.isTranslationCovariant_levelUnitGaugeAction (m := m) θ j
   IsTranslationCovariant.isGaugeTranslationCovariant_of_eq
     (A := fun U ↦ P.levelLandauPrecision n m U j)
       (hH.landauOperator_sub_hessianDifferenceOperator hD
       (P.isTranslationCovariant_seqComp_chainLevelStep θ hj)
       (P.isTranslationCovariant_seqComp_chainLevelGaugeAverage θ hj) hb hs hb hs (aseq 1 L j) 1)
     fun U hU ↦ (levelLandauPrecision_eq_landauOperator (U := U) hU j).trans (by with_reducible rfl)
+
+/-- **The minimiser `H` of the level `j` is covariant at the gauge fields** (Supplement
+`S-sec:symbols`, "Cosets"), for `j ≤ n + 1`. -/
+theorem isGaugeTranslationCovariant_levelLandauMinimiser [ConnectedSpace G.carrier]
+    (hj : j ≤ n + 1) :
+    IsGaugeTranslationCovariant G ((P.fineTranslationHom n m).comp θ) (P.levelBondRep n m θ j)
+      (P.levelBondRep n m θ 0) fun U ↦ P.levelLandauMinimiser n m U j := by
+  obtain ⟨T, hT, h⟩ :=
+    (P.isGaugeTranslationCovariant_levelLandauPrecision (m := m) θ hj).exists_isTranslationCovariant
+  exact IsTranslationCovariant.isGaugeTranslationCovariant_of_eq
+    (hT.constrainedMinimiser (P.isTranslationCovariant_seqComp_chainLevelStep θ hj)
+      isUnitary_bondTranslationRep isUnitary_bondTranslationRep)
+    fun (U : Config N (P.chainScales n m).size) hU ↦ by rw [levelLandauMinimiser, h U hU]
+
+/-- **The gauge parameter `φ` of the cosets is covariant** (Supplement `S-sec:symbols`,
+"Cosets"). -/
+theorem isTranslationCovariant_cosetLevelGaugeParameter [Fintype H] (ψ₀ : AddChar H ℂ) (j : ℕ) :
+    IsTranslationCovariant ((P.fineTranslationHom n m).comp θ) (P.levelBondRep n m θ 0)
+      (P.levelSiteRep n m θ 0) fun U ↦ P.cosetLevelGaugeParameter n m θ ψ₀ U j :=
+  ((((isTranslationCovariant_cosetGhostOperator lie ((P.towerTranslationHom n m 0).comp θ)
+    ψ₀).comp_towerConfig θ).ringInverse).comp
+      ((P.isTranslationCovariant_chainLevelGaugeAction (m := m) θ (Nat.zero_le _)).adjoint
+        isUnitary_siteTranslationRep isUnitary_bondTranslationRep)).smul _
 
 /-- **The analytic term `(Q G Qᵀ)⁻¹ - 1` of the level `j` is covariant at the gauge fields**
 (Supplement `S-sec:symbols`, "Cosets"), for `j ≤ n + 1`. -/

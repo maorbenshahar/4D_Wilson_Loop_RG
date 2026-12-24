@@ -408,19 +408,26 @@ theorem analyticAt_levelLandauMinimiser_apply (hj : j ≤ n + 1)
 
 variable (θ ψ₀)
 
+/-- **The gauge parameter `φ` of the cosets is analytic** along analytic families of configurations
+through `1`. -/
+theorem analyticAt_cosetLevelGaugeParameter_apply
+    (f : LieSpace.L2 lie (Fin 4 × Site (P.levelSize n m 0))) :
+    AnalyticAt ℝ (fun p ↦ P.cosetLevelGaugeParameter n m θ ψ₀ (V p) j f) p₀ :=
+  (AnalyticAt.linearMap_comp (AnalyticAt.linearMap_ringInverse
+      (analyticAt_chainCosetGhostOperator_apply θ ψ₀ hV)
+      (by rw [h1]; exact isUnit_chainCosetGhostOperator_one θ ψ₀))
+    (AnalyticAt.linearMap_adjoint (analyticAt_chainLevelGaugeAction_apply hV h1 (Nat.zero_le _)))
+    f).fun_const_smul (c := ((L : ℝ) ^ j)⁻¹)
+
 /-- **`K(U, J)` is analytic** along analytic families of configurations through `1` and of
 currents. -/
 theorem analyticAt_cosetLevelHessianDifference_apply
     {J : E → LieSpace.L2 lie (Fin 4 × Site (P.levelSize n m 0))} (hJ : AnalyticAt ℝ J p₀)
     (f : LieSpace.L2 lie (Fin 4 × Site (P.levelSize n m 0))) :
-    AnalyticAt ℝ (fun p ↦ P.cosetLevelHessianDifference n m θ ψ₀ (V p) j (J p) f) p₀ := by
-  refine AnalyticAt.hessianDifferenceOperator_apply (analyticAt_levelUnitGaugeAction_apply hV h1)
-    (fun x ↦ ?_) (analyticAt_hessianDefect_apply lie (P.analyticAt_towerConfig_apply hV) hJ) f
-  exact (AnalyticAt.linearMap_comp (AnalyticAt.linearMap_ringInverse
-      (analyticAt_chainCosetGhostOperator_apply θ ψ₀ hV)
-      (by rw [h1]; exact isUnit_chainCosetGhostOperator_one θ ψ₀))
-    (AnalyticAt.linearMap_adjoint (analyticAt_chainLevelGaugeAction_apply hV h1 (Nat.zero_le _)))
-    x).fun_const_smul (c := ((L : ℝ) ^ j)⁻¹)
+    AnalyticAt ℝ (fun p ↦ P.cosetLevelHessianDifference n m θ ψ₀ (V p) j (J p) f) p₀ :=
+  AnalyticAt.hessianDifferenceOperator_apply (analyticAt_levelUnitGaugeAction_apply hV h1)
+    (analyticAt_cosetLevelGaugeParameter_apply θ ψ₀ hV h1)
+    (analyticAt_hessianDefect_apply lie (P.analyticAt_towerConfig_apply hV) hJ) f
 
 omit θ ψ₀ in
 /-- **The analytic term is analytic** along analytic families of configurations through `1`. -/
