@@ -176,6 +176,7 @@ import CoreLean.WilsonLoop.Core.BoxGaussianBounds
 import CoreLean.WilsonLoop.Core.BoxGradientLower
 import CoreLean.WilsonLoop.Core.BoxHessianBounds
 import CoreLean.WilsonLoop.Core.BoxIntegralSmallness
+import CoreLean.WilsonLoop.Core.BoxMinimiserFamily
 import CoreLean.WilsonLoop.Core.BoxNormaliserChart
 import CoreLean.WilsonLoop.Core.BoxPoincare
 import CoreLean.WilsonLoop.Core.BoxPoincareCrossing
