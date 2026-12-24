@@ -792,6 +792,7 @@ import CoreLean.WilsonLoop.Core.OneLoopSymbolBounds
 import CoreLean.WilsonLoop.Core.OneLoopSymbolContDiff
 import CoreLean.WilsonLoop.Core.OneLoopSymbolJets
 import CoreLean.WilsonLoop.Core.OneLoopTadpoleBubble
+import CoreLean.WilsonLoop.Core.OneLoopTorusSymbol
 import CoreLean.WilsonLoop.Core.OneLoopTotal
 import CoreLean.WilsonLoop.Core.OneLoopWindow
 import CoreLean.WilsonLoop.Core.OperationFactors
