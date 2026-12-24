@@ -161,6 +161,7 @@ import CoreLean.WilsonLoop.Core.BoxEntryGauge
 import CoreLean.WilsonLoop.Core.BoxFluctuation
 import CoreLean.WilsonLoop.Core.BoxFluctuationEnds
 import CoreLean.WilsonLoop.Core.BoxGaussianBounds
+import CoreLean.WilsonLoop.Core.BoxGradientLower
 import CoreLean.WilsonLoop.Core.BoxHessianBounds
 import CoreLean.WilsonLoop.Core.BoxIntegralSmallness
 import CoreLean.WilsonLoop.Core.BoxPoincare
@@ -966,6 +967,7 @@ import CoreLean.WilsonLoop.Core.SignedPermPairTransport
 import CoreLean.WilsonLoop.Core.SignedPermRelativeAverage
 import CoreLean.WilsonLoop.Core.SignedPermSequenceAverages
 import CoreLean.WilsonLoop.Core.SingleMark
+import CoreLean.WilsonLoop.Core.SingularFactorTwist
 import CoreLean.WilsonLoop.Core.SiteGraph
 import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 import CoreLean.WilsonLoop.Core.SiteSets
