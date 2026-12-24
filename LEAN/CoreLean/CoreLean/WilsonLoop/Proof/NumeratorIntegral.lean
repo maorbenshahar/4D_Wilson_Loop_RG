@@ -32,7 +32,7 @@ included (`stepData_factorHyp_historyDensity`).
 ## Main definitions
 
 * `ParameterConstants.TubeSetting.HasTermHistories`: the terms of the run have their history sets
-  (a named hypothesis, ledger #921).
+  (a named hypothesis, ledger #887).
 * `ParameterConstants.TubeSetting.HasRIntegralsSteps`: the terms of the steps of the run satisfy
   the hypotheses of `lem:r-integrals` (a named hypothesis, ledger #675).
 
@@ -91,11 +91,11 @@ included (`stepData_factorHyp_historyDensity`).
   The other two depend on data still free with the present definitions.
   - the regularity of the data of the terms comes from `prop:history-regular`, with the numbers of
     the run (`HasRegularHistories`, ledger #889), a field of `RunFamily.IsWLRun`;
-  - the history sets of the terms (`HasTermHistories`, ledgers #921 and #887): the new terms of a
-    step have the history set `{W ∈ 𝒲}`, for which the clauses fail (#921); the operation keeps the
-    clauses for a term whose state is local component by component
-    (`ROperationData.hasHistory_of_mem_rCoreTerm`), as in the forms which the run carries
-    (`componentLocal_historyForm`);
+  - the history sets of the terms (`HasTermHistories`, ledger #887): a step keeps the clauses
+    (`Density.hasHistory_of_mem_term_step`, `Density.hasHistorySupport_term_step`) and so does an
+    operation (`DensityTerm.ComponentForm.ROperationData.hasHistory_of_mem_rCoreTerm`,
+    `RunData.hasHistorySupport_term_next`); the induction along the run, with the locality of the
+    states of its terms, is not done;
   - the hypotheses of `lem:r-integrals` for the terms of `T ϱ^h_n` (`HasRIntegralsSteps`, ledger
     #675): they depend on the smallness `s` of the box measures and on the data of the operation,
     which the run data leave free.
@@ -353,13 +353,12 @@ set and the supports of its test functions (`CoreTerm.HasHistorySupport`; for a 
 points of its history set (`Label.Formation.HasHistory`; `CoreTerm.IsDensityTerm.hasHistory_of_mem`,
 kept by the operation, `ROperationData.IsConstruction.hasHistory_of_mem_rCoreTerm`).
 
-A named hypothesis, a debt, blocked by the history sets.  Ledger #921: the terms of the run are
-formed with the new terms of `Core/StepTermDensity.lean`, whose history set is `{W ∈ 𝒲}`
-(`CoreTerm.stepTermHistory`) and does not ask `def:history`(ii)(b),(c); with it the clauses are
-false, and they hold for the history set `B′` which #921 owes.  The operation keeps the clause
-`hasHistory` for a term whose state is local component by component
-(`DensityTerm.ComponentForm.ComponentLocal`), which the terms of the run are
-(`componentLocal_historyForm`); the induction with it is still to be made. -/
+A named hypothesis, a debt (ledger #887): the induction along the run.  A step keeps both clauses
+(`Density.hasHistorySupport_term_step`, `Density.hasHistory_of_mem_term_step`: the history set
+`CoreTerm.stepTermHistory` asks `def:history`(ii)(b), (c)), and an operation keeps them
+(`RunData.hasHistorySupport_term_next`,
+`DensityTerm.ComponentForm.ROperationData.hasHistory_of_mem_rCoreTerm`), the latter for a term whose
+state is local component by component (`DensityTerm.ComponentForm.ComponentLocal`). -/
 structure HasTermHistories : Prop where
   /-- The terms are carried by their history sets and the supports of their test functions. -/
   hasHistorySupport : ∀ n (hn : n ≤ S.k), 1 ≤ n →
@@ -845,7 +844,7 @@ those of `prop:history-regular` (`HasRegularHistories`), whose terms have their 
 (`HasRIntegralsSteps`), and a bounded gauge-invariant observable `W`, the integral of the
 numerator of the order `n` is that of `W ϱ₀`. The construction supplies `HasRegularHistories`
 through `RunFamily.IsWLRun.hasRegularHistories` (Core `prop:history-regular`, ledger #889).
-The remaining hypotheses are `HasTermHistories` (ledger #921, the history set `B′`) and
+The remaining hypotheses are `HasTermHistories` (ledger #887, the induction along the run) and
 `HasRIntegralsSteps` (ledger #675, the smallness `s` and the data of the operation).
 By induction on `n` (`complexIntegral_numeratorDensity_succ_of_isFlow`), with the step data of
 `exists_isConstruction_historyDensity`, which carry bounded factors
