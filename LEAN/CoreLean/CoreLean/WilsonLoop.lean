@@ -188,6 +188,7 @@ public import CoreLean.WilsonLoop.Core.BoundaryTransportLie
 public import CoreLean.WilsonLoop.Core.BoxBackground
 public import CoreLean.WilsonLoop.Core.BoxBackgroundCovariance
 public import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
+public import CoreLean.WilsonLoop.Core.BoxBackgroundFamily
 public import CoreLean.WilsonLoop.Core.BoxBoundaryGradient
 public import CoreLean.WilsonLoop.Core.BoxChartCritical
 public import CoreLean.WilsonLoop.Core.BoxChartData
