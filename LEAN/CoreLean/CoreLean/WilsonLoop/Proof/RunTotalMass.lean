@@ -186,7 +186,7 @@ construction preserves the integral of a density … Hence `Z_K = ∫ ϱ_k(V_k) 
 `k ≤ K`"): for a history of the tube which is a flow up to the order `n` (the factors `F_{j+1}` are
 one, [WL] `def:construction`), and run data with the hypotheses of
 `complexIntegral_numeratorDensity` (the numbers of the steps, `HasRegularHistories`,
-`HasTermHistories`, `HasRIntegralsSteps`), the total mass of `ϱ^h_n` is that of `ϱ₀`.  By induction
+`HasRIntegralsSteps`), the total mass of `ϱ^h_n` is that of `ϱ₀`.  By induction
 on `n` with `RunData.totalMass_next_of_eq_zero`:
 the step data of `exists_isConstruction_historyDensity` satisfy the hypotheses of `lem:step-term`
 (`stepData_hyp_historyDensity`), the terms of `F T ϱ^h_n` have integrals over the old fields
@@ -195,8 +195,7 @@ the step data of `exists_isConstruction_historyDensity` satisfy the hypotheses o
 `lem:r-integrals` (`HasRIntegralsSteps`). -/
 theorem totalMass_historyDensity_of_isFlow [ConnectedSpace G.carrier] (hR : S.IsRunData 𝔇)
     (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
-    (hreg : S.HasRegularHistories 𝔇) (hth : S.HasTermHistories 𝔇 β x)
-    (hrun : S.HasRIntegralsSteps 𝔇 β x) {n : ℕ} (hn : n ≤ S.k)
+    (hreg : S.HasRegularHistories 𝔇) (hrun : S.HasRIntegralsSteps 𝔇 β x) {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (hflow : ∀ j < n, historyCoeff β x j = 0) :
     (S.historyDensity 𝔇 β x n hn).totalMass =
@@ -210,7 +209,7 @@ theorem totalMass_historyDensity_of_isFlow [ConnectedSpace G.carrier] (hR : S.Is
     obtain ⟨σ, -, hσ⟩ := 𝔇.exists_stepData_eq_some
       (S.exists_isConstruction_historyDensity 𝔇 β x hR hn' (hnum n n.lt_succ_self))
     rw [S.historyDensity_succ 𝔇 β x n hn, 𝔇.totalMass_next_of_eq_zero (hflow n n.lt_succ_self) hσ
-      (S.stepData_hyp_historyDensity 𝔇 β x hR hop hx hreg hth hn' hnum' σ hσ)
+      (S.stepData_hyp_historyDensity 𝔇 β x hR hop hx hreg hn' hnum' σ hσ)
       (S.isPositive_historyDensity 𝔇 β x n hn'.le)
       (S.hasROperationData_historyDensity 𝔇 β x hR hop hx hreg hn hnum')
       (S.isIntegratedOutSetting_fresh_historyDensity 𝔇 β x hR hop hx hn' hnum')
@@ -234,15 +233,14 @@ of the order `0`, divided by `κ`.  The numerator is `∫ W ϱ₀ = Z_K(𝒞)`
 theorem stoppingValue_eq_expect_div_of_isFlow [ConnectedSpace G.carrier]
     (W : GField G (S.cubeSystem.cellNum 0) → ℂ) (hW : Measurable W) (hR : S.IsRunData 𝔇)
     (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
-    (hreg : S.HasRegularHistories 𝔇) (hth : S.HasTermHistories 𝔇 β x)
-    (hrun : S.HasRIntegralsSteps 𝔇 β x) {n : ℕ} (hn : n ≤ S.k)
+    (hreg : S.HasRegularHistories 𝔇) (hrun : S.HasRIntegralsSteps 𝔇 β x) {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (hflow : ∀ j < n, historyCoeff β x j = 0) (hWb : ∃ B, ∀ V, ‖W V‖ ≤ B)
     (hWu : ∀ (u : GaugeTransform G.carrier (S.cubeSystem.cellNum 0)) V, W (u • V) = W V)
     (κ : ℂ) :
     S.stoppingValue 𝔇 β x W hW n hn κ = expect G (S.cubeSystem.cellNum 0) (x 0) W / κ := by
-  rw [S.stoppingValue_eq_of_isFlow 𝔇 β x W hW hR hop hx hreg hth hrun hn hnum hflow hWb hWu κ,
-    S.totalMass_historyDensity_of_isFlow 𝔇 β x hR hop hx hreg hth hrun hn hnum hflow,
+  rw [S.stoppingValue_eq_of_isFlow 𝔇 β x W hW hR hop hx hreg hrun hn hnum hflow hWb hWu κ,
+    S.totalMass_historyDensity_of_isFlow 𝔇 β x hR hop hx hreg hrun hn hnum hflow,
     Density.totalMass_initial, S.inv_sq_parameterSystem_coupling x (hx.pos (Nat.zero_le _)).le,
     ENNReal.toReal_ofReal (partitionFunction_pos G _).le, expect_eq_numerator_div, div_div]
   -- The index of the term of `ϱ₀` is `PUnit` only up to unfolding `Density.initial`.

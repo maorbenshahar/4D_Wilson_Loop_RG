@@ -44,13 +44,12 @@ constants of the construction (`RunData.StepDensityHolds`, `RunData.ROperationDe
 
 ## Implementation notes
 
-* **Vacuous for the present step.**  The statements take `RunData.StepDensityHolds` (and so,
+* **Conditional on the Core's step.**  The statements take `RunData.StepDensityHolds` (and so,
   through `exists_couplings_isStepCouplings`, `RunData.IsStepCouplings` at every order) as a
-  hypothesis.  For the present step term this hypothesis is false at every order with step data
-  (ledger #920, #921: `IsDensityTerm.hasHistory_of_mem` fails for the history set `{W ∈ 𝒲}` of
-  `CoreTerm.stepTerm`, which no choice of shared data repairs), so `isDensity_historyDensity` is
-  vacuous for `n ≥ 1` until the step term is the Core's.  Neither hypothesis is to be discharged by
-  `sorry`.
+  hypothesis.  The present step term `CoreTerm.stepTerm` keeps the action of the old term instead of
+  the action `𝒩` of `eq:step-exponent` (ledger #920), so the hypothesis may fail at the orders with
+  step data, and `isDensity_historyDensity` may be vacuous for `n ≥ 1`, until the step term is the
+  Core's.  Neither hypothesis is to be discharged by `sorry`.
 * **The coefficients of the history.**  The history densities are formed with coefficients
   `β₁ + β₂`, `β₁` those of the first family and `β₂` those of the second
   (`ParameterConstants.flowCoeff`: `historyStepBeta + β^c`).  That `β₁` are coefficients with a
@@ -101,8 +100,8 @@ density `𝐑 F_{n+1} T ϱ_n` of the run, with the factor of the coefficient `c_
 (`RunData.ROperationDensityHolds`, Core `thm:r-operation`).  Where the run has no step data the
 next density has no terms.
 
-The hypothesis `IsStepCouplings` cannot hold for the present step term where the run has step data
-(ledger #920, #921), so for now the statement has content only where it has none. -/
+The hypothesis `IsStepCouplings` may fail for the present step term where the run has step data
+(ledger #920; see the module docstring). -/
 theorem isDensity_next {K : DensityConstructionConstants} {a : AdmissibleConstants}
     {𝒮 : (ℕ → ℝ) → DensitySpaces N C} (hRop : ROperationDensityHolds C G K a 𝒮)
     {P : ParameterSystem} {ĝ : ℕ → ℝ} (h : 𝔇.IsConstructionSetting K a P ĝ) {ℓr : ℝ}
@@ -245,8 +244,8 @@ forms `historyForm` of its terms (`RunData.IsStepCouplings`) and whose coefficie
 of the order `n` with the constants of the run and the spaces `𝒮 ĝ`, and its boundary terms are
 countable.
 
-The hypothesis `IsStepCouplings` cannot hold for the present step term at the orders with step data
-(ledger #920, #921), so the statement is vacuous for `n ≥ 1` until the step is the Core's. -/
+The hypothesis `IsStepCouplings` may fail for the present step term at the orders with step data
+(ledger #920), so the statement may be vacuous for `n ≥ 1` until the step is the Core's. -/
 theorem isDensity_historyDensity_of_isStepCouplings {K : DensityConstructionConstants}
     {𝒮 : (ℕ → ℝ) → DensitySpaces N S.cubeSystem}
     (hRop : RunData.ROperationDensityHolds S.cubeSystem G K PC.admissibleConstants 𝒮)
@@ -400,8 +399,8 @@ every `ϱ^h_n`, `n ≤ k`, formed with the coefficients `β₁ + β^c`, is a den
 with the constants of the run and the spaces `𝒮 ĝ`, whose boundary terms are countable.
 
 Proved from `exists_couplings_isStepCouplings` and `isDensity_historyDensity_of_isStepCouplings`.
-The hypothesis `StepDensityHolds` is false for the present step term (ledger #920, #921), so the
-statement is vacuous until the step is the Core's. -/
+The hypothesis `StepDensityHolds` may fail for the present step term (ledger #920), so the statement
+may be vacuous until the step is the Core's. -/
 theorem isDensity_historyDensity {K : DensityConstructionConstants}
     {𝒮 : (ℕ → ℝ) → DensitySpaces N S.cubeSystem}
     (hStep : RunData.StepDensityHolds S.cubeSystem G K PC.admissibleConstants 𝒮)
