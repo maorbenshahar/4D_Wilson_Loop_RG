@@ -19,6 +19,7 @@ and its closed form, which gives the bound `2 (27 + L) M_c a_{m-1}` of the remar
 
 * `CoreLean.WilsonLoop.minimalDepth`: the depth `t_m` (in units of `a₀`) at which the points of
   `X` lie in `Ω_m(X)`.
+* `CoreLean.WilsonLoop.Scales.minimalDepthBound`: its bound `ρ_m = 2 (27 + L) M_c a_{m-1}`.
 
 ## Main statements
 
@@ -30,6 +31,8 @@ and its closed form, which gives the bound `2 (27 + L) M_c a_{m-1}` of the remar
   contains every point of `X` at a distance of at least `2 (27 + L) M_c a_{m-1}` from `Xᶜ` (the
   remark after `def:minimal-sequence`).
 * `CoreLean.WilsonLoop.minimalDepth_le_twenty_mul`: `t_m ≤ 20 M_c a_m` for `M₁ ≤ M_c`.
+* `CoreLean.WilsonLoop.distGE_minimalDomain_succ`: the separation `27 M_c a_m` of `Ω_{m+1}(X)` from
+  the complement of `Ω_m(X)`, for every `m`.
 
 ## Implementation notes
 
@@ -223,6 +226,42 @@ theorem minimalDepth_le_twenty_mul (hM₁ : M₁ ≤ S.L ^ eMc) (m : ℕ) :
     _ ≤ 20 * S.L * S.L ^ eMc * S.L ^ m :=
         Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega))
     _ = 20 * S.L ^ eMc * S.L ^ (m + 1) := by ring
+
+/-! ### The depth bound and the separation of the domains -/
+
+variable (S eMc) in
+/-- **The depth bound `ρ_m = 2 (27 + L) M_c a_{m-1}`** of the remark after `def:minimal-sequence`
+(in the chain, `ρ_h` of `lem:chain-sequences`(ii)), in units of `a₀`: for `M₁ ≤ M_c`, a point of
+`X` at the distance `ρ_m` from `Xᶜ` lies in `Ω_m(X)` (`subset_minimalDomain_of_distGE_two_mul`,
+`minimalDepth_le_two_mul`). -/
+def Scales.minimalDepthBound (m : ℕ) : ℕ := 2 * (27 + S.L) * S.L ^ eMc * S.L ^ (m - 1)
+
+theorem Scales.minimalDepthBound_mono {m m' : ℕ} (h : m ≤ m') :
+    S.minimalDepthBound eMc m ≤ S.minimalDepthBound eMc m' :=
+  Nat.mul_le_mul_left _ (Nat.pow_le_pow_right S.L_pos (by omega))
+
+/-- **The separation of the domains of a minimal sequence** (`def:minimal-sequence`):
+`Ω_{m+1}(X)` lies at a distance greater than `27 M_c a_m` from the complement of `Ω_m(X)`, for
+every `m` (for `m = 0` the complement is empty, and `Ω_{m+1}(X) = ∅` when the grid
+`π^{M_c}_{m+1}` does not fit into the torus).  It belongs next to `minimalDomain_add_two`
+(`Core/MinimalSequence.lean`), where the separation of `minimalSeq` could use it. -/
+theorem distGE_minimalDomain_succ (m : ℕ) :
+    DistGE (27 * S.L ^ eMc * S.L ^ m + 1) (minimalDomain S eMc M₁ X m)ᶜ
+      (minimalDomain S eMc M₁ X (m + 1)) := by
+  obtain _ | m := m
+  · rw [minimalDomain_zero, compl_univ]
+    exact distGE_empty_left _ _
+  by_cases h : eMc + (m + 2) ≤ S.mT + S.k
+  · rw [minimalDomain_add_two h]
+    exact CubeGrid.distGE_deep _ _
+  · have : minimalDomain S eMc M₁ X (m + 2) = ∅ := by simp [minimalDomain, h]
+    rw [this]
+    exact distGE_empty_right _ _
+
+/-- The minimal domains of the empty set are empty from the order `1` on. -/
+@[simp]
+theorem minimalDomain_empty {m : ℕ} (hm : 1 ≤ m) : minimalDomain S eMc M₁ ∅ m = ∅ :=
+  subset_empty.1 (minimalDomain_subset hm)
 
 end MinimalSequence
 
