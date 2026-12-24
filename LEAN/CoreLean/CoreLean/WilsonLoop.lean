@@ -137,6 +137,7 @@ import CoreLean.WilsonLoop.Core.BondCurvatureStokes
 import CoreLean.WilsonLoop.Core.BondDeviationNorm
 import CoreLean.WilsonLoop.Core.BondLocalMap
 import CoreLean.WilsonLoop.Core.BondLocalMapComp
+import CoreLean.WilsonLoop.Core.BondLocalMapFibre
 import CoreLean.WilsonLoop.Core.BondLocalMapOffsets
 import CoreLean.WilsonLoop.Core.BondLoops
 import CoreLean.WilsonLoop.Core.BondRegion
@@ -525,6 +526,7 @@ import CoreLean.WilsonLoop.Core.IntegrandTestBound
 import CoreLean.WilsonLoop.Core.InvariantGaugeTransform
 import CoreLean.WilsonLoop.Core.IsBlockClosed
 import CoreLean.WilsonLoop.Core.IsScalingIntCast
+import CoreLean.WilsonLoop.Core.IteratedAverageStencil
 import CoreLean.WilsonLoop.Core.JacobianBallSmall
 import CoreLean.WilsonLoop.Core.JacobianCubesBox
 import CoreLean.WilsonLoop.Core.JacobianDomainTerms
@@ -1207,6 +1209,7 @@ import CoreLean.WilsonLoop.Core.SymbolForm
 import CoreLean.WilsonLoop.Core.SymbolsAtOne
 import CoreLean.WilsonLoop.Core.SymbolsAtOneBounds
 import CoreLean.WilsonLoop.Core.TaylorFibreSymbol
+import CoreLean.WilsonLoop.Core.TaylorSymbolComp
 import CoreLean.WilsonLoop.Core.TaylorSymbolEquation
 import CoreLean.WilsonLoop.Core.TermConstruction
 import CoreLean.WilsonLoop.Core.TermExpansion

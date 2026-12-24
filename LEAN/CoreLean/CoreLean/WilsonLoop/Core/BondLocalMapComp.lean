@@ -46,6 +46,8 @@ stencil have its bilinear symbol (`BondLocalMapStencil.hasBlochSymbol₂Along_of
   the coefficients of the composite are of class `C^k`, and at `0`.
 * `BondLocalMapStencil.IsStencilOf.comp`, `BondLocalMapStencil.IsRegular.comp`, and `.map`,
   `.precomp`: composites and pointwise maps of maps with stencils.
+* `BondLocalMapStencil.exists_isDecimatedBondLocalMap`: decimations for a family of maps with one
+  stencil.
 * `BondLocalMapStencil.hasBlochSymbol₂Along_of_isStencilOf`: the second derivatives of maps with
   one regular stencil have its bilinear symbol at the Bloch waves.
 
@@ -232,6 +234,24 @@ def IsStencilOf (σ : BondLocalMapStencil (Fin 4 × Unit) E W) (k : ℤ) {n n' :
   ∃ ι : Site n' → Site n, IsScaling k ι ∧ ι 0 = 0 ∧
     IsDecimatedBondLocalMap ((FundamentalChart.self (Site n')).prodSnd (Fin 4)) ι σ.κ σ.w σ.C F
 
+/-- **Decimations for a family of maps with one stencil**: there are maps `ι_a` such that every
+member `F_a` which has the stencil `σ`, decimated by `k`, reads it after `ι_a`, a map which scales
+the offsets by `k` and fixes the origin. -/
+theorem exists_isDecimatedBondLocalMap {α : Type*} {N N' : α → ℕ}
+    (σ : BondLocalMapStencil (Fin 4 × Unit) E W) (k : ℤ)
+    (F : ∀ a, (Fin 4 × Site (N a) → E) → PiLp 2 (fun _ : Fin 4 × Site (N' a) ↦ W)) :
+    ∃ ι : ∀ a, Site (N' a) → Site (N a), ∀ a, σ.IsStencilOf k (F a) →
+      IsScaling k (ι a) ∧ ι a 0 = 0 ∧ IsDecimatedBondLocalMap
+        ((FundamentalChart.self (Site (N' a))).prodSnd (Fin 4)) (ι a) σ.κ σ.w σ.C (F a) := by
+  have h (a) : ∃ ι : Site (N' a) → Site (N a), σ.IsStencilOf k (F a) →
+      IsScaling k ι ∧ ι 0 = 0 ∧ IsDecimatedBondLocalMap
+        ((FundamentalChart.self (Site (N' a))).prodSnd (Fin 4)) ι σ.κ σ.w σ.C (F a) := by
+    by_cases h : σ.IsStencilOf k (F a)
+    · exact h.imp fun _ hι _ ↦ hι
+    · exact ⟨0, fun h' ↦ (h h').elim⟩
+  choose ι hι using h
+  exact ⟨ι, hι⟩
+
 /-- **The stencil of the identity**: one slot per direction, at offset `0`. -/
 protected def id (E : Type*) : BondLocalMapStencil (Fin 4 × Unit) E E where
   J := Fin 4
@@ -391,14 +411,7 @@ theorem hasBlochSymbol₂Along_of_isStencilOf {σ : BondLocalMapStencil (Fin 4 �
       (fun a ↦ complexFDeriv₂ (RealForm.pi fun _ : Fin 4 × Site (N a) ↦ eE)
         (RealForm.piLp (fun _ : Fin 4 × Site (N' a) ↦ e₀') 2) (F a))
       (bondMapSymbol₂ eE e₀' π' σ.C (stencilSlots sz oz πz (fun b' μ ↦ L * o' b' μ) σ.κ σ.w)) := by
-  classical
-  -- a decimation of each `F_a` with the stencil, and an arbitrary map elsewhere
-  let ι a : Site (N' a) → Site (N a) := if h : σ.IsStencilOf L (F a) then h.choose else 0
-  have hι (a) (h : σ.IsStencilOf L (F a)) : IsScaling L (ι a) ∧ ι a 0 = 0 ∧
-      IsDecimatedBondLocalMap ((FundamentalChart.self (Site (N' a))).prodSnd (Fin 4)) (ι a) σ.κ
-        σ.w σ.C (F a) := by
-    simp only [ι, h, ↓reduceDIte]
-    exact h.choose_spec
+  obtain ⟨ι, hι⟩ := σ.exists_isDecimatedBondLocalMap L F
   exact hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap hK hN hc' hcz
     (hF.mono fun a h ↦ (hι a h).1.apply_intCast (hι a h).2.1) hσ.contDiffAt
     (hF.mono fun a h ↦ (hι a h).2.2) eE e₀'
