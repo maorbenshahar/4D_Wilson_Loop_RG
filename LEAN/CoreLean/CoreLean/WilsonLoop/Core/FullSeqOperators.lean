@@ -35,6 +35,9 @@ these averages are the composites of the steps of the levels.
 * `SequenceOperators.compressL2_DeltaP`, `SequenceOperators.compressL2_Gp`,
   `SequenceOperators.compressL2_Rs`, `SequenceOperators.compressL2_DeltaA`: the real compressions
   on the torus, for every sequence.
+* `Lattices.SeqDom.IsFull.siteAverageL2_eq_seqComp`,
+  `Lattices.SeqDom.IsFull.bondAverageL2_eq_seqComp`: the averages are the composites of the steps of
+  the levels, where these preserve `𝔤`.
 * `Lattices.SeqDom.IsFull.siteAverageL2_one`, `Lattices.SeqDom.IsFull.bondAverageL2_one`: at
   `U = 1` the averages are the composites of the steps.
 * `Lattices.SeqDom.IsFull.compressL2_DeltaP_eq`, `Lattices.SeqDom.IsFull.compressL2_Gp_eq`,
@@ -205,8 +208,8 @@ private theorem div_sp_sq (r : ℝ) :
 
 variable (inN log) in
 /-- **The average `L^{2p} Q'(U)` of the `0`-forms on `T^{(p)}`** (Core `def:operators`(i)), the real
-compression in the units of the levels: the composite of the coarse gauge averages at `U = 1`
-(`siteAverageL2_one`). -/
+compression in the units of the levels: the composite of the coarse gauge averages
+(`siteAverageL2_eq_seqComp`). -/
 def siteAverageL2 (U : Config N (SequenceAverages.N0 S)) :
     LieSpace.L2 hG (Site (SequenceAverages.N0 S)) →ₗ[ℝ]
       LieSpace.L2 hG (Site (nn (hS S) S.mT S.k p)) :=
@@ -215,8 +218,8 @@ def siteAverageL2 (U : Config N (SequenceAverages.N0 S)) :
 
 variable (inN log) in
 /-- **The average `L^{2p} Q(U)` of the `1`-forms on the bonds of `T^{(p)}`** (Core
-`def:operators`(i)), the real compression in the units of the levels: the composite of the steps at
-`U = 1` (`bondAverageL2_one`). -/
+`def:operators`(i)), the real compression in the units of the levels: the composite of the steps
+(`bondAverageL2_eq_seqComp`). -/
 def bondAverageL2 (U : Config N (SequenceAverages.N0 S)) :
     LieSpace.L2 hG (Fin 4 × Site (SequenceAverages.N0 S)) →ₗ[ℝ]
       LieSpace.L2 hG (Fin 4 × Site (nn (hS S) S.mT S.k p)) :=
@@ -236,22 +239,42 @@ theorem layerAverageL2_eq (U : Config N (SequenceAverages.N0 S)) :
   rw [bondAverageL2, LinearMap.comp_smul, smul_smul, inv_mul_cancel₀ (L_pow_ne_zero S _), one_smul]
   exact LinearMap.ext fun f ↦ ((h.lbondL2 hG).symm_apply_apply _).symm
 
-/-- **At `U = 1` the average of the `0`-forms is the composite `P̃_{p-1}(1) ⋯ P̃_0(1)`** of the
-coarse gauge averages of the levels (`compressL2_Qpseq_one`). -/
-theorem siteAverageL2_one (hlog : log 1 = 0) :
-    h.siteAverageL2 hG inN log 1 =
-      seqComp (levelGaugeAverage hG (hS S) S.mT S.k inN log 1) p := by
-  rw [siteAverageL2, h.compressL2_Qpseq_one hG hlog, LinearMap.comp_smul, smul_smul,
+/-- **The average of the `0`-forms is the composite `P̃_{p-1}(U) ⋯ P̃_0(U)`** of the coarse gauge
+averages of the levels, where these preserve `𝔤` (`compressL2_Qpseq_eq_seqComp`). -/
+theorem siteAverageL2_eq_seqComp {U : Config N (SequenceAverages.N0 S)}
+    (hQ : ∀ i < p, ∀ l : Form0 N (nn (hS S) S.mT S.k i), (∀ x, l x ∈ G.lie) →
+      ∀ y, QpStep (hS S) S.mT S.k i (Mpow (hS S) S.mT S.k inN log U i) l y ∈ G.lie) :
+    h.siteAverageL2 hG inN log U =
+      seqComp (levelGaugeAverage hG (hS S) S.mT S.k inN log U) p := by
+  rw [siteAverageL2, h.compressL2_Qpseq_eq_seqComp hG hQ, LinearMap.comp_smul, smul_smul,
     mul_inv_cancel₀ (L_pow_ne_zero S _), one_smul]
   exact LinearMap.ext fun f ↦ (h.bptL2 hG).apply_symm_apply _
 
-/-- **At `U = 1` the average of the `1`-forms is the composite `Q̃_{p-1}(1) ⋯ Q̃_0(1)`** of the
-steps of the levels (`compressL2_Qseq_one`). -/
-theorem bondAverageL2_one (hlog : log 1 = 0) :
-    h.bondAverageL2 hG inN log 1 = seqComp (levelStep hG (hS S) S.mT S.k inN log 1) p := by
-  rw [bondAverageL2, layerAverageL2, h.compressL2_Qseq_one hG hlog, LinearMap.comp_smul, smul_smul,
-    mul_inv_cancel₀ (L_pow_ne_zero S _), one_smul]
+/-- **The average of the `1`-forms is the composite `Q̃_{p-1}(U) ⋯ Q̃_0(U)`** of the steps of the
+levels, where these preserve `𝔤` (`compressL2_Qseq_eq_seqComp`). -/
+theorem bondAverageL2_eq_seqComp {U : Config N (SequenceAverages.N0 S)}
+    (hQ : ∀ i < p, ∀ B : Form1 N (nn (hS S) S.mT S.k i), (∀ μ x, B μ x ∈ G.lie) →
+      ∀ μ y, Qstep (hS S) S.mT S.k i (Mpow (hS S) S.mT S.k inN log U i) B μ y ∈ G.lie) :
+    h.bondAverageL2 hG inN log U = seqComp (levelStep hG (hS S) S.mT S.k inN log U) p := by
+  rw [bondAverageL2, layerAverageL2, h.compressL2_Qseq_eq_seqComp hG hQ, LinearMap.comp_smul,
+    smul_smul, mul_inv_cancel₀ (L_pow_ne_zero S _), one_smul]
   exact LinearMap.ext fun f ↦ (h.lbondL2 hG).apply_symm_apply _
+
+/-- **At `U = 1` the average of the `0`-forms is the composite `P̃_{p-1}(1) ⋯ P̃_0(1)`** of the
+coarse gauge averages of the levels (`siteAverageL2_eq_seqComp`). -/
+theorem siteAverageL2_one (hlog : log 1 = 0) :
+    h.siteAverageL2 hG inN log 1 =
+      seqComp (levelGaugeAverage hG (hS S) S.mT S.k inN log 1) p :=
+  h.siteAverageL2_eq_seqComp hG fun _ _ _ hl y ↦
+    SequenceOperators.QpStep_Mpow_one_mem_lie hG hlog hl y
+
+/-- **At `U = 1` the average of the `1`-forms is the composite `Q̃_{p-1}(1) ⋯ Q̃_0(1)`** of the
+steps of the levels (`bondAverageL2_eq_seqComp`). -/
+theorem bondAverageL2_one (hlog : log 1 = 0) :
+    h.bondAverageL2 hG inN log 1 = seqComp (levelStep hG (hS S) S.mT S.k inN log 1) p :=
+  h.bondAverageL2_eq_seqComp hG fun i _ B hB μ y ↦ by
+    rw [Mpow_one hlog]
+    exact Qstep_one_mem_lie hG hB μ y
 
 /-- **`Q(U)^* = L^{2p} Q̃ᵀ`** on a full sequence of the order `p` (Core `def:landau-operators`(ii)),
 read on the bonds of the layers, with `Q̃` the average in the units of the levels:
