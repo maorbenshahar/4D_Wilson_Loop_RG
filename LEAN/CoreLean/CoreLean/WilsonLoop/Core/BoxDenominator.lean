@@ -46,7 +46,7 @@ the positivity of `𝒩^r_X` and the bound of `I` (`box_denominator`, reduced to
   statements on the densities assume `𝒩^r_X ≠ 0`, as `lem:r-term` does.
 * **The holomorphic extension** of `I` to the averages of the pairs of `𝔘^c_n(X; α_{0,n}, α_{1,n})`,
   with `|Im I| ≤ π/3`, the last clause of `prop:box-denominator`, is `box_denominator_extension` in
-  `Core/BoxRemainderExtension.lean`.  `eq:box-density` does not use it.
+  `Core/BoxDenominatorExtension.lean`.  `eq:box-density` does not use it.
 * **Where `V^r_Λ` does not exist** (`CubeTestParams.HasBoxBackground` fails) `w^r_X = 0`, so that
   `𝒩^r_X = 0` (`Label.hasBoxBackground_of_boxNormaliser_ne_zero`), and `boxBackgroundAt` is its junk
   value, the field itself.  `log_boxNormaliser_eq` holds there too, but it is the formula of the
@@ -274,9 +274,8 @@ theorem box_chart_integral {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRad
     (c := P.M₀ * S.ε n) (by rw [h.ε_eq, ENNReal.toReal_ofReal hε.le]) h.g_eq.symm
     (mul_pos hM₀ hε) (h.isAdmissible.coupling_pos ℓ.ord_le) (h.κs_eq ▸ S.κs_pos)
     (h.κs_eq ▸ h.κs_le.trans (by norm_num)) (by rw [h.κs_eq]; exact hp)
-    ((mul_le_of_le_one_right E.C₀_nonneg (Real.exp_le_one_iff.2 (neg_nonpos.2
-      (mul_nonneg (mul_nonneg zero_le_three E.δ₂_pos.le) (by positivity))))).trans E.C₀_le)
-    hn.size_add_radius_le (by positivity) hn.four_mul_cutoff_le hn.two_mul_cutoff_lt
+    (E.C₀_mul_exp_le _ _) hn.size_add_radius_le (by positivity) hn.four_mul_cutoff_le
+    hn.two_mul_cutoff_lt
     (fun B hB ↦ (hσ hn.cutoff_le B hB).trans_eq (by rw [Fintype.card_coe])) hn.error_le hn.tail_le
   exact ⟨hbound.1, hbound.2.trans (by rw [one_mul]; exact hn.cost_le)⟩
 

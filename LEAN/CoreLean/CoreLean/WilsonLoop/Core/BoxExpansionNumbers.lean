@@ -45,6 +45,12 @@ structure BoxExpansionNumbers where
 
 namespace BoxExpansionNumbers
 
+/-- The bound `C₀ e^{-3δ₂ M R}` of the gradient of `Φ_{1-ζ}` is at most the bound `C_G`. -/
+theorem C₀_mul_exp_le (E : BoxExpansionNumbers) (M R : ℕ) :
+    E.C₀ * Real.exp (-(3 * E.δ₂ * (M * R))) ≤ E.C_G :=
+  (mul_le_of_le_one_right E.C₀_nonneg (Real.exp_le_one_iff.2 (neg_nonpos.2
+    (mul_nonneg (mul_nonneg zero_le_three E.δ₂_pos.le) (by positivity))))).trans E.C₀_le
+
 /-- **The conditions for the estimate of the integral** (Core `prop:box-denominator`, "The
 integral") at the order `n` of the system `S`, with `D` bonds, `d = dim 𝔤`, the multiplier `M₀` of
 the cut-offs, and the constant `Cσ` and the radius `rσ` of the bound of the Haar density. -/
