@@ -888,6 +888,7 @@ public import CoreLean.WilsonLoop.Core.MinimalOrbitGauge
 public import CoreLean.WilsonLoop.Core.MinimalOrbitRegular
 public import CoreLean.WilsonLoop.Core.MinimalSequence
 public import CoreLean.WilsonLoop.Core.MinimalSequenceBridge
+public import CoreLean.WilsonLoop.Core.MinimalSequenceCollar
 public import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
 public import CoreLean.WilsonLoop.Core.MinimalSymbol
 public import CoreLean.WilsonLoop.Core.MinimalSymbolBound
@@ -1358,6 +1359,7 @@ public import CoreLean.WilsonLoop.Core.TermResample
 public import CoreLean.WilsonLoop.Core.TermState
 public import CoreLean.WilsonLoop.Core.TermStepIdentity
 public import CoreLean.WilsonLoop.Core.TestFactorisation
+public import CoreLean.WilsonLoop.Core.TestsAtMinimiserConstants
 public import CoreLean.WilsonLoop.Core.TopAverageLog
 public import CoreLean.WilsonLoop.Core.TopCoarseBounds
 public import CoreLean.WilsonLoop.Core.TopFibreBounds

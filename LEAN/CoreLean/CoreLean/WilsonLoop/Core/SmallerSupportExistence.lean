@@ -77,6 +77,39 @@ namespace MinimiserConstants
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
   {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
 
+/-- **The minimal configuration of a sequence and a smaller sequence: a setting of
+`prop:comparison`** (Core, `prop:comparison`, `lem:two-minimisers`(i)).  Let `D` and `D'` be
+sequences of domains which fit the numbers `K` of `thm:minimiser`, with supports `W` and `Y ⊆ W`,
+and `Ω'_j ⊆ Ω_j`; let `V` be data regular with a constant `0 ≤ ε ≤ a^v_1` on `W`.  At numbers `Q`
+with `B₃ε ≤ a₀` and `2L²B₃ε ≤ ε_max`, and for `L²B₃ε ≤ c₂`, the minimal configuration for `V` in the
+axial gauge is critical in the class `𝔘_W(a₀)`
+(`DomainSeq.MinimiserHyp.isCritical_axialMinimiser_of_le`), and its averages on the layers of `D'`
+in `Y` are regular with the constant `2L²B₃ε`. -/
+theorem IsMinimalOrbit.isComparisonSetting_axialMinimiser (hK : K.IsMinimalOrbit hr hG)
+    {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ} [NeZero R] [NeZero R']
+    {D : DomainSeq S e he R} {D' : DomainSeq S e' he' R'} (hD : K.Fits D) (hD' : K.Fits D')
+    {heM₁ heM₁' : K.eM₁ ≤ S.mT + S.k} (W : D.Support K.eM₁ heM₁ K.R₂)
+    (Y : D'.Support K.eM₁ heM₁' K.R₂) (hΩ : ∀ j, D'.Ω j ⊆ D.Ω j) (hYW : Y.sites ⊆ W.sites)
+    (𝔱 : TransportRule G S) {V : Data G S} {ε : ℝ} {Q : ComparisonConstants} (hε : 0 ≤ ε)
+    (hε₁ : ε ≤ K.a₁v) (h₁ : K.B₃ * ε ≤ Q.a₀)
+    (h₂ : (S.L : ℝ) ^ 2 * (K.B₃ * ε) ≤ regAvgSmallConst G r S.L)
+    (h₃ : 2 * ((S.L : ℝ) ^ 2 * (K.B₃ * ε)) ≤ Q.εMax) (hV : IsRegularData hr D W.sites V ε) :
+    IsComparisonSetting hG hr D W.sites D' Y.sites V
+      (axialMinimiser hr D W.sites hG 𝔱 K.a₀v K.a₁v V) Q (2 * ((S.L : ℝ) ^ 2 * (K.B₃ * ε))) where
+  two_mul_L_le := hD.two_mul_L_le
+  Ω_subset := hΩ
+  hasCollar := W.hasCollar hD.two_le_R₂_mul
+  W_subset := hYW
+  isCritical := (hK.minimiserHyp hD W).isCritical_axialMinimiser_of_le 𝔱 hε hε₁ hV h₁
+  ε_nonneg := by
+    have := mul_nonneg K.B₃_nonneg hε
+    positivity
+  ε_le_εMax := h₃
+  isRegularData := isRegularData_averages_extend_of_mem_regularFields hr D' hD'.two_mul_L_le
+    (Y.hasCollar hD'.two_le_R₂_mul) D hΩ hYW hG
+    (mul_nonneg K.B₃_nonneg hε) h₂
+    ((hK.minimiserHyp hD W).axialMinimiser_mem_regularFields 𝔱 hε hε₁ hV) 1
+
 namespace IsLocalisedBackgroundSetting
 
 variable {eMc : ℕ} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R}
@@ -237,31 +270,16 @@ theorem exists_eqOnLayers_expMul (hK : K.IsMinimalOrbit hr hG)
 
 /-- **The setting of the lemma is a setting of `prop:comparison`** (Core, the proof of
 `lem:localised-background`), at numbers `Q` with `B₃ε' ≤ a₀` and `2L²B₃ε' ≤ ε_max`, for
-`L²B₃ε' ≤ c₂`: the minimal configuration `U_{n+1}` is critical in the class `𝔘_W(a₀)`
-(`DomainSeq.MinimiserUniquenessHyp.isCritical_axialMinimiser_of_le`), and its averages on the
-layers of `{Ω'_i}` are regular with the constant `2L²B₃ε'` (`lem:two-minimisers`(i)). -/
+`L²B₃ε' ≤ c₂` (`IsMinimalOrbit.isComparisonSetting_axialMinimiser`). -/
 theorem isComparisonSetting [NeZero R] (hK : K.IsMinimalOrbit hr hG)
     (hX : K.IsLocalisedBackgroundSetting hr eMc D D' W Y hn V V' Vn ε) (𝔱 : TransportRule G S)
     {Q : ComparisonConstants} (h₁ : K.B₃ * ε ≤ Q.a₀)
     (h₂ : (S.L : ℝ) ^ 2 * (K.B₃ * ε) ≤ regAvgSmallConst G r S.L)
     (h₃ : 2 * ((S.L : ℝ) ^ 2 * (K.B₃ * ε)) ≤ Q.εMax) :
     IsComparisonSetting hG hr D W.sites D' Y.sites V
-      (axialMinimiser hr D W.sites hG 𝔱 K.a₀v K.a₁v V) Q (2 * ((S.L : ℝ) ^ 2 * (K.B₃ * ε))) where
-  two_mul_L_le := hX.fits.two_mul_L_le
-  Ω_subset := hX.Ω_subset
-  hasCollar := W.hasCollar hX.fits.two_le_R₂_mul
-  W_subset := hX.Y_subset.trans inter_subset_left
-  isCritical := (hK.minimiserHyp hX.fits W).isCritical_axialMinimiser_of_le 𝔱 hX.ε_nonneg
-    hX.ε_le_a₁v hX.isRegularData h₁
-  ε_nonneg := by
-    have := mul_nonneg K.B₃_nonneg hX.ε_nonneg
-    positivity
-  ε_le_εMax := h₃
-  isRegularData := isRegularData_averages_extend_of_mem_regularFields hr D' hX.fits'.two_mul_L_le
-    (Y.hasCollar hX.fits'.two_le_R₂_mul) D hX.Ω_subset
-    (hX.Y_subset.trans inter_subset_left) hG (mul_nonneg K.B₃_nonneg hX.ε_nonneg) h₂
-    ((hK.minimiserHyp hX.fits W).axialMinimiser_mem_regularFields 𝔱 hX.ε_nonneg hX.ε_le_a₁v
-      hX.isRegularData) 1
+      (axialMinimiser hr D W.sites hG 𝔱 K.a₀v K.a₁v V) Q (2 * ((S.L : ℝ) ^ 2 * (K.B₃ * ε))) :=
+  hK.isComparisonSetting_axialMinimiser hX.fits hX.fits' W Y hX.Ω_subset
+    (hX.Y_subset.trans inter_subset_left) 𝔱 hX.ε_nonneg hX.ε_le_a₁v h₁ h₂ h₃ hX.isRegularData
 
 /-- **`lem:localised-background`(i)** (Core): if `(𝓗', w)` is the move of `U_{n+1}` to the minimal
 configuration of `{Ω'_i}` for the data `e^{iB}𝖵` in its axial gauge, which `prop:comparison` gives

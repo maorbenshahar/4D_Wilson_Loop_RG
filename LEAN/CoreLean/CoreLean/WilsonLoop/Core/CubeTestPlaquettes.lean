@@ -53,6 +53,8 @@ whose blocks lie in `□''^∼` are therefore at most `2 (1 + κ_s) ε_{n+1}`"),
   minimiser of a cube**. For `0 ≤ a^v_0 ≤ c₂` the bound `f_□(V_j) ≤ α` gives `2α` on the
   plaquettes of `V_j` with corners in `□^∼`. The variant
   `plaqDev_le_two_mul_of_cubeTest_le_of_small` also accepts the smallness of `α` alone.
+* `CoreLean.WilsonLoop.CubeSystem.exists_mem_inner_bondsWithin_cubeSupport`: a bond of `𝖻(Ω)` lies
+  in `□'^∼` for a cube `□'` of `𝗌_{n+1}` inner to `Ω`.
 * `CubeTestParams.plaqDev_le_of_testProduct_ne_zero` gives the bound `2 (1 + κ) t` around each
   cube of a nonvanishing test product in `lem:old-tests`(i) and `prop:box-background`(i).
 
@@ -118,6 +120,26 @@ theorem plaqDev_extend_le_of_plaqTestValue_le (hT : T ⊆ Z) {U : SupportField G
   refine plaqDev_le_of_forall_mem_plaquettesIn (by positivity) (fun p hp ↦ ?_) hx
   rw [SupportField.plaqDev_extend_congr B 1 U (plaquettesIn_mono hT hp)]
   exact (NNReal.coe_le_coe.2 (le_sup (f := plaqDev (U.extend 1)) hp)).trans hsup
+
+/-- **A bound on the plaquettes bounds the plaquette value** (Core, `eq:plaquette-test`), the
+converse of `plaqDev_extend_le_of_plaqTestValue_le`: if `|U(∂p) - 1| ≤ α (a₀/a_n)²` for the
+plaquettes of `T^{(0)}` with corners in `T`, for a field `U` on `Z ⊇ T` continued by any background,
+then `(a_n/a₀)² sup_{p ⊂ T} |U(∂p) - 1| ≤ α`. -/
+theorem plaqTestValue_le_of_forall_plaqDev_extend_le (hT : T ⊆ Z) {U : SupportField G Z} {α : ℝ}
+    (hα : 0 ≤ α) (B : GField G C.size)
+    (h : ∀ (x : Site C.size) (ν ρ : Fin 4), plaqCorners x ν ρ ⊆ T →
+      (plaqDev (U.extend B) (x, ν, ρ) : ℝ) ≤ α * (C.spacing 0 / C.spacing n) ^ 2) :
+    C.plaqTestValue n T U ≤ ENNReal.ofReal α := by
+  have h0 := C.spacing_pos 0
+  have hn := C.spacing_pos n
+  rw [plaqTestValue, ENNReal.ofReal_le_ofReal_iff hα, plaqValue, SupportField.plaqSup_congr hT B]
+  have hsup : (((plaquettesIn T).sup (plaqDev (U.extend B)) : NNReal) : ℝ) ≤
+      α * (C.spacing 0 / C.spacing n) ^ 2 := by
+    have h₀ : 0 ≤ α * (C.spacing 0 / C.spacing n) ^ 2 := by positivity
+    exact (Real.le_toNNReal_iff_coe_le h₀).1 (Finset.sup_le fun p hp ↦
+      (Real.le_toNNReal_iff_coe_le h₀).2 (h p.1 p.2.1 p.2.2 (mem_plaquettesIn.1 hp).2))
+  refine (mul_le_mul_of_nonneg_left hsup (by positivity)).trans_eq ?_
+  field_simp
 
 end CubeSystem
 
@@ -211,6 +233,32 @@ theorem plaqCornerSites_subset_cubeSupport_cubeOf {p : Site (C.cellNum j) × Fin
     (hp : p.2.1 ≠ p.2.2) {z : Site C.size} (hz : z ∈ DomainSeq.plaqCornerSites j hj p) :
     DomainSeq.plaqCornerSites j hj p ⊆ cubeSupport C j hj ((C.s j hj).cubeOf z) 1 :=
   C.plaqCornerSites_subset_cubeSupport_cubeOf_of_le le_rfl hp hz
+
+/-- **A bond of `𝖻(Ω)` lies in `□'^∼` for a cube `□'` of `𝗌_{n+1}` inner to `Ω`** (Core, the proof
+of `lem:old-tests`(ii), "The field `V^{(n)}`"): a bond of `T^{(n)}` with an end in the union of the
+cubes `Ω` of `𝗋_{n+1}` has its ends in `□'^∼` for the cube `□'` of `𝗌_{n+1}` of that end, as the
+corners of the plaquette `p_{μ,μ+1}` at its first end do
+(`plaqCornerSites_subset_cubeSupport_cubeOf_of_le`). -/
+theorem exists_mem_inner_bondsWithin_cubeSupport {n : ℕ} (hk : n < C.k)
+    {Ω : Finset (C.r (n + 1) hk).Idx} {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ C.stepBonds hk Ω) :
+    ∃ q ∈ (C.s (n + 1) hk).inner ((C.r (n + 1) hk).unionSites Ω),
+      b ∈ C.bondsWithin n hk.le (cubeSupport C (n + 1) hk q 1) := by
+  have hne : b.1 ≠ b.1 + 1 := by
+    have : ∀ μ : Fin 4, μ ≠ μ + 1 := by decide
+    exact this _
+  have key {z : Site C.size} (hz : z ∈ DomainSeq.plaqCornerSites n hk.le (b.2, b.1, b.1 + 1))
+      (hzΩ : z ∈ (C.r (n + 1) hk).unionSites Ω) :
+      ∃ q ∈ (C.s (n + 1) hk).inner ((C.r (n + 1) hk).unionSites Ω),
+        b ∈ C.bondsWithin n hk.le (cubeSupport C (n + 1) hk q 1) := by
+    have hsub := C.plaqCornerSites_subset_cubeSupport_cubeOf_of_le (hj := hk) n.le_succ
+      (p := (b.2, b.1, b.1 + 1)) hne hz
+    exact ⟨_, CubeGrid.cubeOf_mem_inner_unionSites (C.s_side_dvd_r hk) hzΩ,
+      Scales.mem_bondsWithin.2 ⟨hsub (by simp [DomainSeq.plaqCornerSites]),
+        hsub (by simp [DomainSeq.plaqCornerSites])⟩⟩
+  rcases mem_stepBonds.1 hb with h | h
+  · exact key (by simp [DomainSeq.plaqCornerSites]) h
+  · exact key (by simp [DomainSeq.plaqCornerSites]) h
 
 end CubeSystem
 

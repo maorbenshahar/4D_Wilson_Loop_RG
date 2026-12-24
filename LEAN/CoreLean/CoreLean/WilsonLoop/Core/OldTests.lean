@@ -226,6 +226,16 @@ theorem tailBound_eq_mul_exp_neg_mul (C : CubeSystem) (j : ℕ) :
 theorem tailBound_nonneg (C : CubeSystem) (j : ℕ) : 0 ≤ O.tailBound C j :=
   mul_nonneg O.C₁₂_nonneg (Real.exp_pos _).le
 
+/-- **A faster tail at a larger distance**: `e^{-¼ δ x} C₁₂ ≤ C₁₂ e^{-¼ δ₂ M₂ R_j}` for a rate
+`δ ≥ δ₂` and a distance `x ≥ M₂ R_j`. -/
+theorem exp_mul_C₁₂_le_tailBound (C : CubeSystem) (j : ℕ) {δ x : ℝ} (hδ : O.δ₂ ≤ δ)
+    (hx : (C.M₂ : ℝ) * C.R j ≤ x) : Real.exp (-(1 / 4) * δ * x) * O.C₁₂ ≤ O.tailBound C j := by
+  rw [tailBound, mul_comm]
+  refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) O.C₁₂_nonneg
+  have : O.δ₂ * (C.M₂ * C.R j) ≤ δ * x :=
+    mul_le_mul hδ hx (by positivity) (O.δ₂_pos.le.trans hδ)
+  linarith
+
 /-- The factor `C₁₂ e^{-¼ δ₂ M₂ R_j}` decreases as `M₂ R_j` grows. -/
 theorem tailBound_le_tailBound {C C' : CubeSystem} {j j' : ℕ}
     (h : C.M₂ * C.R j ≤ C'.M₂ * C'.R j') : O.tailBound C' j' ≤ O.tailBound C j := by
@@ -424,6 +434,19 @@ theorem OldTestsNumbers.toReal_ϑ_le {n : ℕ} (h : H.OldTestsNumbers O n) :
     (H.ϑ n).toReal ≤ O.c₈ * (H.ε n).toReal := by
   have h' := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top h.ε_ne_top) h.ϑ_le
   rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal O.c₈_pos.le] at h'
+
+omit [CompactSpace G.carrier] in
+/-- **The tail factor is at most `1`** for `c₈ ≤ 1`: `C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε_n ≤ ϑ_n ≤ c₈ ε_n`
+(`tailBound_mul_le`, `ϑ_le`) and `ε_n > 0`. -/
+theorem OldTestsNumbers.tailBound_le_one {n : ℕ} (h : H.OldTestsNumbers O n) (hc₈ : O.c₈ ≤ 1) :
+    O.tailBound C (n + 1) ≤ 1 := by
+  have hε := h.toReal_ε_pos
+  have h₁ := ENNReal.toReal_mono h.ϑ_ne_top h.tailBound_mul_le
+  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (O.tailBound_nonneg C _)] at h₁
+  have h₂ := h.toReal_ϑ_le
+  refine le_of_mul_le_mul_right (h₁.trans (h₂.trans ?_)) hε
+  rw [one_mul]
+  exact mul_le_of_le_one_left hε.le hc₈
 
 omit [CompactSpace G.carrier] in
 /-- **The separation `27 < 8 L R_{n+1}` of the step** follows from `R_{n+1} ≥ 50`: it is the

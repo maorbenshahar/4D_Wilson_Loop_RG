@@ -43,6 +43,9 @@ data on the bonds of the layers with both ends in the support only
   `CoreLean.WilsonLoop.Data.deviationOnLayersLe_expMul`: data within `δ ≤ r_G` of `V₀` are
   `e^{iB} V₀` at the bonds of the layers in the support, with `‖B‖_∞ ≤ (π/2) δ`
   (`lem:logarithm`(ii)); the data `e^{iB} V₀` are within `‖B‖` of `V₀`.
+* `CoreLean.WilsonLoop.Data.DeviationOnLayersLe.exists_eqOnLayers_expMul_bondDeviation`: the same
+  function `B` with the bound `‖B(c)‖ ≤ (π/2) ‖V(c) V₀(c)⁻¹ - 1‖` bond by bond, vanishing off the
+  bonds with both ends in the support.
 * `CoreLean.WilsonLoop.Data.EqOnLayers.expMul_mask`: `B` may be taken `0` where the data agree.
 * `CoreLean.WilsonLoop.exists_isRegularData_of_deviationOnLayersLe`: data near regular data are
   regular.
@@ -276,17 +279,19 @@ theorem trans (h : V.DeviationOnLayersLe D W V₁ δ) (h' : V₁.DeviationOnLaye
       (ENNReal.ofReal_add hδ hδ').symm)
 
 omit [CompactSpace G.carrier] [NeZero N] in
-/-- **Data near the data `V₀` are `e^{iB} V₀`** (Core, `lem:logarithm`(ii); the proof of
-`lem:localised-background`, "the function `B`"): if the data `V` deviate from `V₀` by at most
-`0 ≤ δ ≤ r_G` at the bonds of the layers with both ends in `W`, there is a function `B` on the
-bonds with values in `𝔤` and `‖B‖_∞ ≤ (π/2) δ` such that `V = e^{iB} V₀` at these bonds:
-`B = (1/i) log(V V₀⁻¹)` there (`LieSpace.logChart`), and `B = 0` at the other bonds.  The converse
-is `Data.deviationOnLayersLe_expMul`. -/
-theorem exists_eqOnLayers_expMul (h : V.DeviationOnLayersLe D W V₀ δ) (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (hδ : 0 ≤ δ) (hδr : δ ≤ r) :
+/-- **Data near the data `V₀` are `e^{iB} V₀`, with the bound of `B` bond by bond** (Core,
+`lem:logarithm`(ii)): if the data `V` deviate from `V₀` by at most `0 ≤ δ ≤ r_G` at the bonds of the
+layers with both ends in `W`, there is a function `B` on the bonds with values in `𝔤` such that
+`V = e^{iB} V₀` at these bonds, and `‖B(c)‖ ≤ (π/2) ‖V(c) V₀(c)⁻¹ - 1‖` at every bond `c`:
+`B = (1/i) log(V V₀⁻¹)` at these bonds (`LieSpace.logChart`), and `B = 0` at the others. -/
+theorem exists_eqOnLayers_expMul_bondDeviation (h : V.DeviationOnLayersLe D W V₀ δ)
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (hδ : 0 ≤ δ) (hδr : δ ≤ r) :
     ∃ B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG,
       V.EqOnLayers D W (Data.expMul hG B V₀) ∧
-        ∀ j b, ‖LieSpace.val (B j b)‖ ≤ Real.pi / 2 * δ := by
+        (∀ j b, ‖LieSpace.val (B j b)‖ ≤ Real.pi / 2 * δ) ∧
+        (∀ j b, ‖LieSpace.val (B j b)‖ ≤ Real.pi / 2 * (bondDeviation (V j) (V₀ j) b).toReal) ∧
+        ∀ j (hj : j ≤ S.k) b, ¬ ((S.cells j hj).centre b.2 ∈ W ∧
+          (S.cells j hj).centre (b.2 + unit _ b.1) ∈ W) → B j b = 0 := by
   classical
   rw [Data.deviationOnLayersLe_iff hδ] at h
   let B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG := fun j b ↦
@@ -299,18 +304,39 @@ theorem exists_eqOnLayers_expMul (h : V.DeviationOnLayersLe D W V₀ δ) (hr : G
     have hcond : ∃ hj : j ≤ S.k, b ∈ D.layerBonds j hj ∧ (S.cells j hj).centre b.2 ∈ W ∧
         (S.cells j hj).centre (b.2 + unit _ b.1) ∈ W := ⟨hj, hb, h₁, h₂⟩
     simp only [B, hcond, ↓reduceIte]
-  refine ⟨B, ⟨fun j hj b hb h₁ h₂ ↦ ?_⟩, fun j b ↦ ?_⟩
-  · have e : Data.expMul hG B V₀ j b.1 b.2 = LieSpace.expChart (B j b) * V₀ j b.1 b.2 := rfl
-    rw [e, hB j hj b hb h₁ h₂,
-      LieSpace.expChart_logChart hG hr ((h j hj b hb h₁ h₂).trans hδr), inv_mul_cancel_right]
-  · by_cases hcond : ∃ hj : j ≤ S.k, b ∈ D.layerBonds j hj ∧ (S.cells j hj).centre b.2 ∈ W ∧
+  have key : ∀ j b, ‖LieSpace.val (B j b)‖ ≤
+      Real.pi / 2 * min δ (bondDeviation (V j) (V₀ j) b).toReal := fun j b ↦ by
+    by_cases hcond : ∃ hj : j ≤ S.k, b ∈ D.layerBonds j hj ∧ (S.cells j hj).centre b.2 ∈ W ∧
         (S.cells j hj).centre (b.2 + unit _ b.1) ∈ W
     · obtain ⟨hj, hb, h₁, h₂⟩ := hcond
       rw [hB j hj b hb h₁ h₂]
       have hd := h j hj b hb h₁ h₂
-      exact (LieSpace.norm_val_logChart_le hG hr (hd.trans hδr)).trans (by gcongr)
+      refine (LieSpace.norm_val_logChart_le hG hr (hd.trans hδr)).trans
+        (mul_le_mul_of_nonneg_left (le_min hd (ENNReal.coe_toReal _).ge) (by positivity))
     · simp only [B, hcond, ↓reduceIte, map_zero, norm_zero]
+      have := le_min hδ (ENNReal.toReal_nonneg (a := bondDeviation (V j) (V₀ j) b))
       positivity
+  refine ⟨B, ⟨fun j hj b hb h₁ h₂ ↦ ?_⟩,
+    fun j b ↦ (key j b).trans (by gcongr; exact min_le_left _ _),
+    fun j b ↦ (key j b).trans (by gcongr; exact min_le_right _ _),
+    fun j hj b hb ↦ ite_eq_right fun ⟨_, _, h⟩ ↦ hb h⟩
+  have e : Data.expMul hG B V₀ j b.1 b.2 = LieSpace.expChart (B j b) * V₀ j b.1 b.2 := rfl
+  rw [e, hB j hj b hb h₁ h₂,
+    LieSpace.expChart_logChart hG hr ((h j hj b hb h₁ h₂).trans hδr), inv_mul_cancel_right]
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- **Data near the data `V₀` are `e^{iB} V₀`** (Core, `lem:logarithm`(ii); the proof of
+`lem:localised-background`, "the function `B`"): if the data `V` deviate from `V₀` by at most
+`0 ≤ δ ≤ r_G` at the bonds of the layers with both ends in `W`, there is a function `B` on the
+bonds with values in `𝔤` and `‖B‖_∞ ≤ (π/2) δ` such that `V = e^{iB} V₀` at these bonds
+(`exists_eqOnLayers_expMul_bondDeviation`).  The converse is `Data.deviationOnLayersLe_expMul`. -/
+theorem exists_eqOnLayers_expMul (h : V.DeviationOnLayersLe D W V₀ δ) (hr : G.IsLogRadius r)
+    (hG : G.LieInput) (hδ : 0 ≤ δ) (hδr : δ ≤ r) :
+    ∃ B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG,
+      V.EqOnLayers D W (Data.expMul hG B V₀) ∧
+        ∀ j b, ‖LieSpace.val (B j b)‖ ≤ Real.pi / 2 * δ :=
+  let ⟨B, hB, hn, _, _⟩ := h.exists_eqOnLayers_expMul_bondDeviation hr hG hδ hδr
+  ⟨B, hB, hn⟩
 
 end Data.DeviationOnLayersLe
 
