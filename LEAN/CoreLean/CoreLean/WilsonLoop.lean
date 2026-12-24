@@ -458,6 +458,7 @@ public import CoreLean.WilsonLoop.Core.DataMean
 public import CoreLean.WilsonLoop.Core.DataRows
 public import CoreLean.WilsonLoop.Core.DeepMembership
 public import CoreLean.WilsonLoop.Core.DeepMembershipFamilies
+public import CoreLean.WilsonLoop.Core.DeltaPiCurrent
 public import CoreLean.WilsonLoop.Core.Density
 public import CoreLean.WilsonLoop.Core.DensityAxialBackground
 public import CoreLean.WilsonLoop.Core.DensityComplexIntegral
@@ -854,6 +855,7 @@ public import CoreLean.WilsonLoop.Core.LevelCurrentFibreSymbol
 public import CoreLean.WilsonLoop.Core.LevelCurrents
 public import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
 public import CoreLean.WilsonLoop.Core.LevelDeltaAOneSymbol
+public import CoreLean.WilsonLoop.Core.LevelDeltaPiVertices
 public import CoreLean.WilsonLoop.Core.LevelDist
 public import CoreLean.WilsonLoop.Core.LevelFaddeevPopov
 public import CoreLean.WilsonLoop.Core.LevelFamilyChain

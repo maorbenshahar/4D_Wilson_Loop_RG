@@ -36,7 +36,8 @@ Core `def:landau-operators`(iv), `def:unit-form`, `eq:unit-form`, Supplement `S-
   block term is the transpose of the inverse of the rescaled covariance minus the identity.
 * `ZeroCouplingSetting.eventually_retainedLandauRealAt_levelUnitData`: in the regime the pair of
   the block term is real near the trivial configuration on each torus.  The current varies with
-  the field.
+  the field.  `ZeroCouplingSetting.eventually_retainedLandauRealAt_levelUnitDataAt_expField`: the
+  same along the exponential chart.
 * `ZeroCouplingSetting.isUnit_levelLayerCovarianceAt_one`: the covariance is invertible at the
   trivial field.
 
@@ -251,6 +252,22 @@ theorem eventually_retainedLandauRealAt_levelUnitData [ConnectedSpace G.carrier]
       (current ((P.chainScales n m).spacing 0 : ℂ) h𝔤 U.toConfig))
   rw [D.cast_current_spacing_zero]
   exact hr
+
+/-- `eventually_retainedLandauRealAt_levelUnitData` along the exponential chart: in the regime, at
+the pair `(exp(iz), J(exp(iz)))` for `z` near `0` (Core `thm:landau-operators`(iv)). -/
+theorem eventually_retainedLandauRealAt_levelUnitDataAt_expField [ConnectedSpace G.carrier] :
+    ∀ᶠ P in regime G L, ∀ n m j : ℕ, ∀ hj : j ≤ n, ∀ᶠ z in 𝓝 0,
+      (P.levelUnitDataAt n m j hj (expField h𝔤 1 z).toConfig).pair.AgreesWithHolomorphic ∧
+        RetainedLandauRealAt (S := P.levelSeq n m j hj) h𝔤 Set.univ
+          (P.levelUnitDataAt n m j hj (expField h𝔤 1 z).toConfig).pair.U
+          (P.levelUnitDataAt n m j hj (expField h𝔤 1 z).toConfig).pair.J := by
+  filter_upwards [eventually_retainedLandauRealAt_levelUnitData] with P h n m j hj
+  have ht := ((GField.continuous_cast (P.chainScales n m).size_eq_nn.symm).comp
+    (continuous_expField h𝔤 1)).tendsto' 0 1 (by rw [Function.comp_apply, expField_zero,
+      GField.cast_one])
+  filter_upwards [ht.eventually (h n m j hj)] with z hz
+  rw [Function.comp_apply, GField.toConfig_cast] at hz
+  exact hz
 
 variable (P : ZeroCouplingSetting G L) (n m j : ℕ) (hj : j ≤ n)
 
