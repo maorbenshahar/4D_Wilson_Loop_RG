@@ -1,10 +1,10 @@
 module
 
 public import CoreLean.WilsonLoop.Core.FineBondBlochFamily
+public import CoreLean.WilsonLoop.Core.LevelDelta2Current
 public import CoreLean.WilsonLoop.Core.LevelDeltaPiVertices
 public import CoreLean.WilsonLoop.Core.LevelLandauVertices
 public import CoreLean.WilsonLoop.Core.LevelLayerCovariance
-public import CoreLean.WilsonLoop.Core.LevelSecondOrderVertices
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.RestrictScalars
 
 /-!
@@ -40,8 +40,9 @@ difference of the hessians `𝐇` and `h`.
   `Δ_𝖺`**.
 * `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelDeltaPi`: **the
   vertices of the first correction by the current**, from `Core/LevelDeltaPiVertices.lean`.
-* `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelDelta2pi`: the vertices
-  of the second correction by the current.  **Sorried.**
+* `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelDelta2pi`: **the
+  vertices of the second correction by the current**, from `Core/LevelDelta2Current.lean`, where
+  the vertices of `Δ^{(2)}` are sorried.
 * `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelG1Inverse`: the vertices
   of `G_1⁻¹`, from the three.
 
@@ -227,22 +228,18 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelDeltaPi
       (P.levelG1InverseTermAt_eq_compressForm1L2 (fun S ↦ DeltaPi S h𝔤) n m j j.is_le _).symm
 
 /-- **The vertices of the second correction `Δ^{(2)}_π` by the current** (Core
-`def:landau-operators`(ii)–(iii); Supplement `S-prop:current-terms`(d), "Regular factors").
-**Sorried.** Use the lift `H` of `G_π`, the quadratic remainder of the average and the projection
-`1 - Dλ`. -/
+`def:landau-operators`(ii)–(iii); Supplement `S-prop:current-terms`(d), "Regular factors"): it is
+`𝒫ᵀ Δ^{(2)} 𝒫`, with the correction `Δ^{(2)}(V, J(V))` at the current of the same configuration
+(`eventually_hasFineBondBlochFamily_bareLevelDelta2pi`). -/
 theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelDelta2pi
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1),
       P.HasFineBondBlochFamily n fun m ↦
         bareMapFamily h𝔤 (P.levelG1InverseTermAt (fun S ↦ Delta2pi S h𝔤) n m j j.is_le) := by
-  -- Planned use: the operators `S(e^{iz}, w)`, which give `Δ^{(2)}`, are a family in `(z, w)`.
-  have _ := @exists_isBlochVertexFamilyAlong_levelSecondOrderFamily.{0, 0}
-  -- Planned use: they give the family of `𝒫 = 1 - DG'RD^*` in `Δ^{(2)}_π = 𝒫^T Δ^{(2)} 𝒫`.
-  have _ := @exists_isBlochVertexFamilyAlong_bareLevelGp
-  have _ := @exists_isBlochVertexFamilyAlong_bareLevelRs
-  -- Missing: the field `w = H(V)ᵀ J(V)` as a function of `V`, the families of the factors `𝒫` and
-  -- `𝒫ᵀ`, and the family of `Δ'_π`, which enters `H` through `G_π = (Δ_𝖺 - Δ'_π)⁻¹`.
-  sorry
+  filter_upwards [eventually_hasFineBondBlochFamily_bareLevelDelta2pi] with P h n j
+  exact (h n j j.is_le).congr <| .of_forall fun m ↦ .of_forall fun _ ↦
+    congrArg LinearMap.toContinuousLinearMap
+      (P.levelG1InverseTermAt_eq_compressForm1L2 (fun S ↦ Delta2pi S h𝔤) n m j j.is_le _).symm
 
 /-- **The vertices of `G_1⁻¹ = Δ_𝖺 - Δ'_π - Δ^{(2)}_π`** (Core `def:landau-operators`(iv),
 Supplement `S-eq:vertex-symbols`) are the differences of those of the three terms, at the same

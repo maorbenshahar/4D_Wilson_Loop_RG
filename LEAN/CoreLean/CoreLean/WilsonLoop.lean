@@ -484,6 +484,7 @@ public import CoreLean.WilsonLoop.Core.DataMean
 public import CoreLean.WilsonLoop.Core.DataRows
 public import CoreLean.WilsonLoop.Core.DeepMembership
 public import CoreLean.WilsonLoop.Core.DeepMembershipFamilies
+public import CoreLean.WilsonLoop.Core.Delta2Current
 public import CoreLean.WilsonLoop.Core.DeltaPiCurrent
 public import CoreLean.WilsonLoop.Core.Density
 public import CoreLean.WilsonLoop.Core.DensityAxialBackground
@@ -810,6 +811,7 @@ public import CoreLean.WilsonLoop.Core.LandauLineOperators
 public import CoreLean.WilsonLoop.Core.LandauLinePairDomain
 public import CoreLean.WilsonLoop.Core.LandauLogCoordinates
 public import CoreLean.WilsonLoop.Core.LandauMap
+public import CoreLean.WilsonLoop.Core.LandauMinimiserReal
 public import CoreLean.WilsonLoop.Core.LandauMoveFamily
 public import CoreLean.WilsonLoop.Core.LandauOperatorBlocks
 public import CoreLean.WilsonLoop.Core.LandauOperatorCLM
@@ -887,6 +889,7 @@ public import CoreLean.WilsonLoop.Core.LevelCubeSystem
 public import CoreLean.WilsonLoop.Core.LevelCurrentCovariance
 public import CoreLean.WilsonLoop.Core.LevelCurrentFibreSymbol
 public import CoreLean.WilsonLoop.Core.LevelCurrents
+public import CoreLean.WilsonLoop.Core.LevelDelta2Current
 public import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
 public import CoreLean.WilsonLoop.Core.LevelDeltaAOneSymbol
 public import CoreLean.WilsonLoop.Core.LevelDeltaPiVertices
