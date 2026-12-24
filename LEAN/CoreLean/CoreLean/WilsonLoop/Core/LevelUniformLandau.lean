@@ -64,10 +64,10 @@ theorem half_le_aseq (P : ZeroCouplingSetting G L) (j : ℕ) : 1 / 2 ≤ aseq 1 
 
 /-- **The data of the Landau operators of all the levels are uniformly bounded** at every momentum,
 in the units of the level and on the periodic parts of the fields: there is a constant `c > 0`,
-depending on `L` and `G` only, for which `IsUniformLandau` holds for the levels `j ≤ n` of all the
-towers in the regime, with derivatives at most `16 L^{-(n+1-j)}`. -/
+depending on `L` and `G` only, for which `IsUniformLandau` holds for the levels `j ≤ n + 1` of all
+the towers in the regime, with derivatives at most `16 L^{-(n+1-j)}`. -/
 theorem exists_eventually_isUniformLandau [ConnectedSpace G.carrier] :
-    ∃ c > (0 : ℝ), ∀ᶠ P in regime G L, ∀ n j : ℕ, j ≤ n → ∀ p : EuclideanSpace ℝ (Fin 4),
+    ∃ c > (0 : ℝ), ∀ᶠ P in regime G L, ∀ n j : ℕ, j ≤ n + 1 → ∀ p : EuclideanSpace ℝ (Fin 4),
       IsUniformLandau c (16 * ((L : ℝ) ^ (n + 1 - j))⁻¹) (P.unitCurvature n j)
         (P.unitGradient n j) (P.unitAverage n j) (P.unitGaugeAverage n j) p := by
   obtain ⟨C₁, hC₁, h₁⟩ := exists_eventually_sq_norm_le_inner_levelDeltaAOne (G := G) (L := L)
@@ -81,27 +81,26 @@ theorem exists_eventually_isUniformLandau [ConnectedSpace G.carrier] :
   have hc2 : √C⁻¹ ^ 2 = C⁻¹ := Real.sq_sqrt (inv_nonneg.2 hC.le)
   have hle {K : ℝ} (hK : 0 < K) (h : K ≤ C) : √C⁻¹ ^ 2 ≤ K⁻¹ := hc2.trans_le (inv_anti₀ hK h)
   filter_upwards [h₁, h₂, h₃] with P h₁ h₂ h₃ n j hj p
-  have hj' : j ≤ n + 1 := hj.trans n.le_succ
   have hK := P.tendsto_chainScales_cellNum n (n + 1)
   have hL : 0 < (L : ℝ) ^ j := P.L_pow_pos j
   have hl : (L : ℝ) ^ (2 * j) = ((L : ℝ) ^ j) ^ 2 := pow_mul' _ _ _
   refine
     { pos := Real.sqrt_pos.2 (inv_pos.2 hC)
-      curvature := P.hasFDerivBound_unitCurvature p hj'
-      gradient := P.hasFDerivBound_unitGradient p hj'
-      average := P.hasFDerivBound_unitAverage p hj'
-      gaugeAverage := P.hasFDerivBound_unitGaugeAverage p hj'
-      norm_average_le := P.norm_unitAverage_le p hj'
-      norm_gaugeAverage_le := P.norm_unitGaugeAverage_le p hj'
+      curvature := P.hasFDerivBound_unitCurvature p hj
+      gradient := P.hasFDerivBound_unitGradient p hj
+      average := P.hasFDerivBound_unitAverage p hj
+      gaugeAverage := P.hasFDerivBound_unitGaugeAverage p hj
+      norm_average_le := P.norm_unitAverage_le p hj
+      norm_gaugeAverage_le := P.norm_unitGaugeAverage_le p hj
       constraintLaplacian_ge := ?_
       averageInverseSq_ge := ?_
       landauOperator_ge := ?_
       averageCovariance_ge := ?_ }
   · rw [constraintLaplacianL_unit]
     refine unit_lower_bound _ (r := (8 * ((L : ℝ) ^ j) ^ 2)⁻¹) (sq_nonneg _) ?_
-      ((P.hasFibreSymbol_levelDeltaPOne hj').mul_norm_sq_le_re_inner_cellL e₀ hK
+      ((P.hasFibreSymbol_levelDeltaPOne hj).mul_norm_sq_le_re_inner_cellL e₀ hK
         (P.continuous_levelDeltaPSymbol n j) (P.momentumPeriodic_levelDeltaPSymbol n j)
-        (.of_forall fun m ↦ P.isIntertwiningMap_translation_extend_levelDeltaPOne hj' m)
+        (.of_forall fun m ↦ P.isIntertwiningMap_translation_extend_levelDeltaPOne hj m)
         (.of_forall fun m f ↦ ?_) p)
     · refine (hle (by norm_num) (le_max_left _ _)).trans_eq ?_
       field_simp
@@ -111,12 +110,12 @@ theorem exists_eventually_isUniformLandau [ConnectedSpace G.carrier] :
   · rw [averageInverseSqL_unit]
     refine unit_lower_bound _ (r := C₃⁻¹ * (((L : ℝ) ^ j) ^ 2) ^ 2)
       (mul_nonneg (sq_nonneg _) (inv_nonneg.2 (sq_nonneg _))) ?_
-      ((P.hasFibreSymbol_averageInverseSq_levelDeltaPOne hj').mul_norm_sq_le_re_inner_cellL e₀ hK
-        (P.continuous_averageInverseSq_levelDeltaPSymbol hj') (fun ℓ hℓ q ↦ by
+      ((P.hasFibreSymbol_averageInverseSq_levelDeltaPOne hj).mul_norm_sq_le_re_inner_cellL e₀ hK
+        (P.continuous_averageInverseSq_levelDeltaPSymbol hj) (fun ℓ hℓ q ↦ by
           beta_reduce
           rw [P.momentumPeriodic_levelDeltaPSymbol n j ℓ hℓ q,
             P.momentumPeriodic_levelGaugeAverageSymbol n j ℓ hℓ q])
-        (.of_forall fun m ↦ P.isIntertwiningMap_translation_extend_averageInverseSq hj' m)
+        (.of_forall fun m ↦ P.isIntertwiningMap_translation_extend_averageInverseSq hj m)
         (.of_forall fun m f ↦ ?_) p)
     · have ha : 1 / 2 ≤ aseq 1 L j := P.half_le_aseq j
       refine (hle (mul_pos two_pos hC₃) ((le_max_right _ _).trans ((le_max_right _ _).trans
@@ -130,9 +129,9 @@ theorem exists_eventually_isUniformLandau [ConnectedSpace G.carrier] :
       exact (inv_mul_le_iff₀ hC₃).2 (h₃ n m j hj f)
   · rw [landauOperatorL_unit]
     refine unit_lower_bound _ (r := (C₁ * ((L : ℝ) ^ j) ^ 2)⁻¹) (sq_nonneg _) ?_
-      ((P.hasFibreSymbol_levelDeltaAOne hj').mul_norm_sq_le_re_inner_cellL e₀ hK
-        (P.continuous_levelDeltaASymbol hj') (P.momentumPeriodic_levelDeltaASymbol n j)
-        (.of_forall fun m ↦ P.isIntertwiningMap_translation_extend_levelDeltaAOne hj')
+      ((P.hasFibreSymbol_levelDeltaAOne hj).mul_norm_sq_le_re_inner_cellL e₀ hK
+        (P.continuous_levelDeltaASymbol hj) (P.momentumPeriodic_levelDeltaASymbol n j)
+        (.of_forall fun m ↦ P.isIntertwiningMap_translation_extend_levelDeltaAOne hj)
         (.of_forall fun m f ↦ ?_) p)
     · refine (hle hC₁ ((le_max_left _ _).trans (le_max_right _ _))).trans_eq ?_
       field_simp
@@ -140,12 +139,12 @@ theorem exists_eventually_isUniformLandau [ConnectedSpace G.carrier] :
       exact (inv_mul_le_iff₀ (mul_pos hC₁ (P.L_pow_pos _))).2 (h₁ n m j hj f)
   · rw [averageCovarianceL_unit]
     refine unit_lower_bound _ (r := C₂⁻¹ * ((L : ℝ) ^ j) ^ 2) (inv_nonneg.2 (sq_nonneg _)) ?_
-      ((P.hasFibreSymbol_averageCovariance_levelDeltaAOne hj').mul_norm_sq_le_re_inner_cellL e₀ hK
-        (P.continuous_averageCovariance_levelDeltaASymbol hj') (fun ℓ hℓ q ↦ by
+      ((P.hasFibreSymbol_averageCovariance_levelDeltaAOne hj).mul_norm_sq_le_re_inner_cellL e₀ hK
+        (P.continuous_averageCovariance_levelDeltaASymbol hj) (fun ℓ hℓ q ↦ by
           beta_reduce
           rw [P.momentumPeriodic_levelDeltaASymbol n j ℓ hℓ q,
             P.momentumPeriodic_levelAverageSymbol n j ℓ hℓ q])
-        (.of_forall fun m ↦ P.isIntertwiningMap_translation_extend_averageCovariance hj' m)
+        (.of_forall fun m ↦ P.isIntertwiningMap_translation_extend_averageCovariance hj m)
         (.of_forall fun m f ↦ ?_) p)
     · refine (hle hC₂ ((le_max_left _ _).trans ((le_max_right _ _).trans
         (le_max_right _ _)))).trans_eq ?_

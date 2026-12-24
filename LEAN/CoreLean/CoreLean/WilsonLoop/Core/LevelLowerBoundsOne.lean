@@ -3,7 +3,6 @@ import CoreLean.RetainedUnitLatticeLandau
 import CoreLean.WilsonLoop.Core.BlockInverseKernelOne
 import CoreLean.WilsonLoop.Core.FullSeqInverseForms
 import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
-import CoreLean.WilsonLoop.Core.LevelLayerCovariance
 import CoreLean.WilsonLoop.Core.PairConeAverages
 import CoreLean.WilsonLoop.Core.StepLandauOperators
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.InverseLowerBound
@@ -25,10 +24,10 @@ bounds scale with the power of `a_j` which their dimension gives:
 * `Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ ≥ C⁻¹ L^{2j}`,
 * `P̃ Δ'_𝖺(1)⁻² P̃ᵀ ≥ C⁻¹ L^{4j}`,
 
-with one `C` for all the tori and all the levels `j ≤ n`. So in the units in which `a_j = 1` they do
-not depend on the level. In the absolute units of the sequence, where `Δ_𝖺` and `Δ'_𝖺` are `a₀⁻²`
-times these operators, the first bound reads `Δ_𝖺(1) ≥ C⁻¹ a_j⁻²`,
-as in the proof of Core `eq:unit-poincare`.
+with one `C` for all the tori and all the levels `j ≤ n + 1`, the top level `n + 1` included. So in
+the units in which `a_j = 1` they do not depend on the level. In the absolute units of the sequence,
+where `Δ_𝖺` and `Δ'_𝖺` are `a₀⁻²` times these operators, the first bound reads
+`Δ_𝖺(1) ≥ C⁻¹ a_j⁻²`, as in the proof of Core `eq:unit-poincare`.
 
 At `U = 1` the current vanishes and `G_1` and `G_π` are `G = Δ_𝖺⁻¹`
 (`PairConcrete.Data.g1_eq_gs`, `PairConcrete.Data.gpi_eq_gs`), so that the bounds of
@@ -105,87 +104,93 @@ variable [CompactSpace G.carrier] {L : ℕ}
 local notation "h𝔤" => G.lieInput_of_compactSpace
 local notation "logM" => fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ ↦ LogM (W : Matrix (Fin N) (Fin N) ℂ)
 
-/-- The conclusion of `thm:landau-operators` at `U = 1` on the old sequences of the levels, with
-constants depending on `L` and `G` only. -/
-private theorem exists_eventually_holdsAt_levelSeq_one [ConnectedSpace G.carrier] :
-    ∃ K : LandauOperatorsConstants, ∀ᶠ P in regime G L, ∀ n m j : ℕ, ∀ hj : j ≤ n,
-      K.HoldsAt h𝔤 (P.levelSeq n m j hj) 1 0 := by
+/-- The conclusion of `thm:landau-operators` at `U = 1` on the torus sequences of all the orders,
+with constants depending on `L` and `G` only. -/
+private theorem exists_eventually_holdsAt_chainSeq_one [ConnectedSpace G.carrier] :
+    ∃ K : LandauOperatorsConstants, ∀ᶠ P in regime G L, ∀ n m j : ℕ,
+      K.HoldsAt h𝔤 (P.chainSeq n m j) 1 0 := by
   obtain ⟨K, a, ha, Mc, -, hK⟩ := exists_holdsOnRegularFields (G := G) h𝔤 L
   refine ⟨K, ?_⟩
-  filter_upwards [eventually_le_pow_e G L Mc] with P hP n m j hj
-  have h := hK.oldSeq (P.chainScales_L n m) (P.levelTorus n m j hj) hP j le_rfl ha.le
+  filter_upwards [eventually_le_pow_e G L Mc] with P hP n m j
+  have h := hK.oldSeq (P.chainScales_L n m) (P.chainTorus n m) hP j le_rfl ha.le
     (1 : GField G _) (one_mem_regularFields le_rfl)
   rw [mul_zero, GField.toConfig_one, Config.cast_one] at h
   exact h
 
 /-- At `U = 1` the averages of the chain agree with upstream's holomorphic ones. -/
-private theorem eventually_agreesWithHolomorphic_one [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m j : ℕ, ∀ hj : j ≤ n,
-      (pairData (P.levelSeq n m j hj) P.r (N := N) 1 0 1).AgreesWithHolomorphic := by
-  filter_upwards [eventually_retainedLandauRealAt_levelUnitData (G := G) (L := L)]
-    with P hP n m j hj
-  have h := (hP n m j hj).self_of_nhds.1
-  rwa [show (1 : GField G (P.chainScales n m).size).toConfig = 1 from rfl,
-    P.levelUnitData_one_pair n m j hj] at h
+private theorem eventually_agreesWithHolomorphic_one :
+    ∀ᶠ P in regime G L, ∀ n m j : ℕ,
+      (pairData (P.chainSeq n m j) P.r (N := N) 1 0 1).AgreesWithHolomorphic := by
+  filter_upwards [eventually_le_pow_e G L L] with P hP n m j
+  have hRM := (P.chainScales n m).two_mul_L_le_mul_pow (R := P.R)
+    (by have := P.twentySeven_le_R; omega) hP
+  have h := ((P.chainTorus n m).truncate j).agreeOnLayerCones_pairData P.isLogRadius hRM le_rfl
+    (regAvgSmallConst_pos G P.isLogRadius.pos (P.chainScales n m).L_pos).le
+    fun _ _ ↦ DomainSeq.hasSmallPlaquettes_one le_rfl
+  rw [GField.toConfig_one, Config.cast_one] at h
+  unfold PairConcrete.Data.AgreesWithHolomorphic chainSeq
+  rw [DomainSeq.oldSeq_toSeqDom]
+  exact h
 
 /-- The real compression of `G_1` at `U = 1` and the current `0`, where it is `G = Δ_𝖺(1)⁻¹`, on
-the old sequence of a level: `a₀²` times the inverse of `levelDeltaAOne`. -/
-private theorem compressForm1L2_dirichletG1_one (P : ZeroCouplingSetting G L) (n m j : ℕ)
-    (hj : j ≤ n)
-    (ha : (pairData (P.levelSeq n m j hj) P.r (N := N) 1 0 1).AgreesWithHolomorphic) :
+the torus sequence of the order `j`: `a₀²` times the inverse of `levelDeltaAOne`. -/
+private theorem compressForm1L2_dirichletG1_one (P : ZeroCouplingSetting G L) {n j : ℕ}
+    (hj : j ≤ n + 1) (m : ℕ)
+    (ha : (pairData (P.chainSeq n m j) P.r (N := N) 1 0 1).AgreesWithHolomorphic) :
     compressForm1L2 h𝔤
-        ((dirichletG1 (S := P.levelSeq n m j hj) h𝔤 Set.univ 1 0).restrictScalars ℝ) =
+        ((dirichletG1 (S := P.chainSeq n m j) h𝔤 Set.univ 1 0).restrictScalars ℝ) =
       (P.chainScales n m).spacing 0 ^ 2 • (P.levelDeltaAOne n m j)⁻¹ʳ := by
   have hlog : (Average.logU (1 : (Matrix (Fin N) (Fin N) ℂ)ˣ)) = 0 := Average.logU_one
   have h0 := (P.chainScales n m).spacing_pos 0
   have hG := ha.dirichletG1_univ h𝔤 rfl rfl
-  rw [show dirichletG1 (S := P.levelSeq n m j hj) h𝔤 Set.univ 1 0 = _ from hG,
+  rw [show dirichletG1 (S := P.chainSeq n m j) h𝔤 Set.univ 1 0 = _ from hG,
     PairConcrete.Data.g1_eq_gs rfl, compressForm1L2_eq_compressL2]
-  have h := compressL2_cinv_piFun h𝔤 (preservesLie_DeltaA_one h𝔤 (P.levelSeq n m j hj)
+  have h := compressL2_cinv_piFun h𝔤 (preservesLie_DeltaA_one h𝔤 (P.chainSeq n m j)
     (inN := Average.InBall P.r) hlog 1 (PairConcrete.aC_ne _))
   rw [← conj_Gs_univ] at h
   have hs : (((P.chainScales n m).spacing 0 ^ 2)⁻¹ • P.levelDeltaAOne n m j)⁻¹ʳ =
       (P.chainScales n m).spacing 0 ^ 2 • (P.levelDeltaAOne n m j)⁻¹ʳ := by
     rw [Ring.inverse_smul (inv_ne_zero (pow_ne_zero 2 h0.ne')), inv_inv]
-  exact h.trans ((congrArg Ring.inverse (P.compressL2_DeltaA_levelSeq_one n m j hj)).trans hs)
+  exact h.trans ((congrArg Ring.inverse
+    (P.compressL2_DeltaA_oldSeq_one _ (P.isFull_chainSeq hj m))).trans hs)
 
-/-- The real compression of `(QG_1Q^*)⁻¹` at `U = 1` and the current `0` on the old sequence of a
-level: `a₀⁻²` times `(Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ)⁻¹`, read on the bonds of the layer. -/
-private theorem compressL2_retainedLayerInverseL_one (P : ZeroCouplingSetting G L) (n m j : ℕ)
-    (hj : j ≤ n)
-    (ha : (pairData (P.levelSeq n m j hj) P.r (N := N) 1 0 1).AgreesWithHolomorphic) :
-    compressL2 h𝔤 ((retainedLayerInverseL (S := P.levelSeq n m j hj) h𝔤 Set.univ 1
-        (dirichletG1 (S := P.levelSeq n m j hj) h𝔤 Set.univ 1 0)).restrictScalars ℝ) =
-      ((P.isFull_levelSeq n m j hj).lbondL2 h𝔤).symm.toLinearEquiv.conj
+/-- The real compression of `(QG_1Q^*)⁻¹` at `U = 1` and the current `0` on the torus sequence of
+the order `j`: `a₀⁻²` times `(Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ)⁻¹`, read on the bonds of the layer. -/
+private theorem compressL2_retainedLayerInverseL_one (P : ZeroCouplingSetting G L) {n j : ℕ}
+    (hj : j ≤ n + 1) (m : ℕ)
+    (ha : (pairData (P.chainSeq n m j) P.r (N := N) 1 0 1).AgreesWithHolomorphic) :
+    compressL2 h𝔤 ((retainedLayerInverseL (S := P.chainSeq n m j) h𝔤 Set.univ 1
+        (dirichletG1 (S := P.chainSeq n m j) h𝔤 Set.univ 1 0)).restrictScalars ℝ) =
+      ((P.isFull_chainSeq hj m).lbondL2 h𝔤).symm.toLinearEquiv.conj
         (((P.chainScales n m).spacing 0 ^ 2)⁻¹ •
           (P.levelDeltaAOne n m j).blockFormInverse (seqComp (P.chainLevelStep n m 1) j)) := by
   have h0 := (P.chainScales n m).spacing_pos 0
   have hG := ha.retainedLayerInverseL_univ h𝔤 rfl rfl
-  rw [show retainedLayerInverseL (S := P.levelSeq n m j hj) h𝔤 Set.univ 1
-      (dirichletG1 (S := P.levelSeq n m j hj) h𝔤 Set.univ 1 0) = _ from hG,
-    (P.isFull_levelSeq n m j hj).compressL2_blockFormInverse_one h𝔤 rfl rfl rfl
+  rw [show retainedLayerInverseL (S := P.chainSeq n m j) h𝔤 Set.univ 1
+      (dirichletG1 (S := P.chainSeq n m j) h𝔤 Set.univ 1 0) = _ from hG,
+    (P.isFull_chainSeq hj m).compressL2_blockFormInverse_one h𝔤 rfl rfl rfl
       Average.logU_one]
   refine congrArg _ ?_
   rw [← LinearMap.blockFormInverse_smul (inv_ne_zero (pow_ne_zero 2 h0.ne')),
-    ← P.compressL2_DeltaA_levelSeq_one n m j hj]
-  exact congrArg _ (congrArg (seqComp · j) (P.levelStep_levelSeq_one n m j hj))
+    ← P.compressL2_DeltaA_oldSeq_one _ (P.isFull_chainSeq hj m)]
+  exact congrArg _ (congrArg (seqComp · j) (P.levelStep_oldSeq_one (P.chainTorus n m)))
 
-/-- The real compression of `(Q'G'²Q'^*)⁻¹` at `U = 1` on the old sequence of a level: `a₀⁻⁴`
-times `(P̃ Δ'_𝖺(1)⁻² P̃ᵀ)⁻¹`, read on the points of the layer. -/
-private theorem compressL2_blockInvD_levelSeq_one (P : ZeroCouplingSetting G L) (n m j : ℕ)
-    (hj : j ≤ n)
-    (ha : (pairData (P.levelSeq n m j hj) P.r (N := N) 1 0 1).AgreesWithHolomorphic) :
-    compressL2 h𝔤 ((blockInvD (P.levelSeq n m j hj) h𝔤 (fun _ ↦ True) logM 1 1
+/-- The real compression of `(Q'G'²Q'^*)⁻¹` at `U = 1` on the torus sequence of the order `j`:
+`a₀⁻⁴` times `(P̃ Δ'_𝖺(1)⁻² P̃ᵀ)⁻¹`, read on the points of the layer. -/
+private theorem compressL2_blockInvD_chainSeq_one (P : ZeroCouplingSetting G L) {n j : ℕ}
+    (hj : j ≤ n + 1) (m : ℕ)
+    (ha : (pairData (P.chainSeq n m j) P.r (N := N) 1 0 1).AgreesWithHolomorphic) :
+    compressL2 h𝔤 ((blockInvD (P.chainSeq n m j) h𝔤 (fun _ ↦ True) logM 1 1
         Set.univ).restrictScalars ℝ) =
-      ((P.isFull_levelSeq n m j hj).bptL2 h𝔤).symm.toLinearEquiv.conj
+      ((P.isFull_chainSeq hj m).bptL2 h𝔤).symm.toLinearEquiv.conj
         (((P.chainScales n m).spacing 0 ^ 4)⁻¹ • ((P.levelDeltaPOne n m j).averageInverseSq
           (seqComp (P.chainLevelGaugeAverage n m 1) j))⁻¹ʳ) := by
   have h0 := (P.chainScales n m).spacing_pos 0
   have hs := inv_ne_zero (pow_ne_zero 2 h0.ne')
-  have hU : AgreeOnLayerCones (P.levelSeq n m j hj) (Average.InBall P.r) (fun _ ↦ True)
+  have hU : AgreeOnLayerCones (P.chainSeq n m j) (Average.InBall P.r) (fun _ ↦ True)
     Average.logU logM (1 : Config N _) := ha
-  have he : blockInvD (P.levelSeq n m j hj) h𝔤 (fun _ ↦ True) logM 1 1 Set.univ =
-      blockInvD (P.levelSeq n m j hj) h𝔤 (Average.InBall P.r) Average.logU 1 1 Set.univ := by
+  have he : blockInvD (P.chainSeq n m j) h𝔤 (fun _ ↦ True) logM 1 1 Set.univ =
+      blockInvD (P.chainSeq n m j) h𝔤 (Average.InBall P.r) Average.logU 1 1 Set.univ := by
     rw [blockInvD, blockInvD, hU.Gp_eq, hU.Qpseq_eq, hU.QpseqStar_eq]
   have hc : ((((P.chainScales n m).spacing 0 ^ 2)⁻¹ • P.levelDeltaPOne n m j).averageInverseSq
       (seqComp (P.chainLevelGaugeAverage n m 1) j))⁻¹ʳ = ((P.chainScales n m).spacing 0 ^ 4)⁻¹ •
@@ -193,10 +198,11 @@ private theorem compressL2_blockInvD_levelSeq_one (P : ZeroCouplingSetting G L) 
           (seqComp (P.chainLevelGaugeAverage n m 1) j))⁻¹ʳ := by
     rw [LinearMap.averageInverseSq_smul hs, Ring.inverse_smul (inv_ne_zero (mul_ne_zero hs hs))]
     rw [← mul_inv, ← pow_add, inv_inv]
-  rw [he, (P.isFull_levelSeq n m j hj).compressL2_blockInvD_one h𝔤 Average.logU_one]
+  rw [he, (P.isFull_chainSeq hj m).compressL2_blockInvD_one h𝔤 Average.logU_one]
   refine congrArg _ (Eq.trans ?_ hc)
   exact congrArg₂ (fun T Q ↦ (LinearMap.averageInverseSq T (seqComp Q j))⁻¹ʳ)
-    (P.compressL2_DeltaP_levelSeq_one n m j hj) (P.levelGaugeAverage_levelSeq_one n m j hj)
+    (P.compressL2_DeltaP_oldSeq_one _ (P.isFull_chainSeq hj m))
+    (P.levelGaugeAverage_oldSeq_one (P.chainTorus n m))
 
 /-- The clauses of `thm:landau-operators` at `U = 1` used here: `G_1` is symmetric and has the
 Green bounds, and the kernel of `(QG_1Q^*)⁻¹` is bounded. -/
@@ -216,12 +222,12 @@ private theorem holdsAt_one_clauses {K : LandauOperatorsConstants} {S : SeqDom}
 /-- The block size of the regime is above the thresholds of the sums over the points of the
 layers. -/
 private theorem eventually_threshold_le (δ : ℝ) :
-    ∀ᶠ P in regime G L, ∀ n m j : ℕ, ∀ hj : j ≤ n, let S := P.levelSeq n m j hj
+    ∀ᶠ P in regime G L, ∀ n m j : ℕ, let S := P.chainSeq n m j
       S.L ≤ S.R * S.L ^ S.mM ∧ summationR1 S.L (1 / 2) δ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by
   filter_upwards [eventually_le_pow_e G L L, eventually_le_pow_e G L ⌈summationR1 L (1 / 2) δ⌉₊]
-    with P hL hR n m j hj
-  have hS : L ^ P.e ≤ (P.levelSeq n m j hj).R * L ^ P.e :=
-    Nat.le_mul_of_pos_left _ (P.levelSeq n m j hj).one_le_R
+    with P hL hR n m j
+  have hS : L ^ P.e ≤ (P.chainSeq n m j).R * L ^ P.e :=
+    Nat.le_mul_of_pos_left _ (P.chainSeq n m j).one_le_R
   exact ⟨hL.trans hS, (Nat.ceil_le.1 hR).trans (by exact_mod_cast hS)⟩
 
 /-- A lower bound of a positive operator from an upper bound of its inverse, read through an
@@ -247,32 +253,32 @@ private theorem sq_norm_le_of_inner_conj_ringInverse_le {E F : Type*} [NormedAdd
 
 /-- **`Δ_𝖺(1)` is bounded below in the units of the level** (Core `def:operators`(iv),
 `thm:propagators`, `eq:unit-poincare`): there is a constant `C`, depending on `L` and `G` only, with
-`‖x‖² ≤ C a_j² ⟨x, Δ_𝖺(1) x⟩`, `a_j = L^j`, for all the tori and all the levels `j ≤ n`. In the
+`‖x‖² ≤ C a_j² ⟨x, Δ_𝖺(1) x⟩`, `a_j = L^j`, for all the tori and all the levels `j ≤ n + 1`. In the
 units in which `a_j = 1` the bound does not depend on the level. -/
 theorem exists_eventually_sq_norm_le_inner_levelDeltaAOne [ConnectedSpace G.carrier] :
-    ∃ C > (0 : ℝ), ∀ᶠ P in regime G L, ∀ n m j : ℕ, j ≤ n →
+    ∃ C > (0 : ℝ), ∀ᶠ P in regime G L, ∀ n m j : ℕ, j ≤ n + 1 →
       ∀ x : LieSpace.L2 h𝔤 (Fin 4 × Site (P.levelSize n m 0)),
         ‖x‖ ^ 2 ≤ C * (L : ℝ) ^ (2 * j) * ⟪x, P.levelDeltaAOne n m j x⟫ := by
-  obtain ⟨K, hK⟩ := exists_eventually_holdsAt_levelSeq_one (G := G) (L := L)
+  obtain ⟨K, hK⟩ := exists_eventually_holdsAt_chainSeq_one (G := G) (L := L)
   let C := (N : ℝ) ^ 2 * (K.B * summationC1 L (1 / 2) K.δ)
   refine ⟨max C 1, lt_max_of_lt_right one_pos, ?_⟩
   filter_upwards [hK, eventually_agreesWithHolomorphic_one, eventually_threshold_le K.δ]
     with P hP ha hR n m j hj x
-  obtain ⟨hsymm, hG, -⟩ := holdsAt_one_clauses (hP n m j hj)
+  obtain ⟨hsymm, hG, -⟩ := holdsAt_one_clauses (hP n m j)
   have h0 := (P.chainScales n m).spacing_pos 0
   have hLj := P.L_pow_pos (2 * j)
-  have h := (P.isFull_levelSeq n m j hj).inner_compressForm1L2_le (hG := h𝔤) hG K.B_nonneg K.δ_pos
-    hsymm (hR n m j hj).2 x
-  rw [P.compressForm1L2_dirichletG1_one n m j hj (ha n m j hj)] at h
-  have hsp : sp (P.levelSeq n m j hj).L (P.levelSeq n m j hj).k j =
+  have h := (P.isFull_chainSeq hj m).inner_compressForm1L2_le (hG := h𝔤) hG K.B_nonneg K.δ_pos
+    hsymm (hR n m j).2 x
+  rw [P.compressForm1L2_dirichletG1_one hj m (ha n m j)] at h
+  have hsp : sp (P.chainSeq n m j).L (P.chainSeq n m j).k j =
       (L : ℝ) ^ j * (P.chainScales n m).spacing 0 := rfl
   rw [hsp] at h
   replace h : (P.chainScales n m).spacing 0 ^ 2 * ⟪x, (P.levelDeltaAOne n m j)⁻¹ʳ x⟫ ≤
       C * ((L : ℝ) ^ j * (P.chainScales n m).spacing 0) ^ 2 * ‖x‖ ^ 2 := by
     rw [← real_inner_smul_right]
     exact h
-  refine (P.isPositive_levelDeltaAOne (hj.trans n.le_succ)).sq_norm_le_mul_re_inner_of_ringInverse
-    (P.isUnit_levelDeltaAOne (hj.trans n.le_succ))
+  refine (P.isPositive_levelDeltaAOne hj).sq_norm_le_mul_re_inner_of_ringInverse
+    (P.isUnit_levelDeltaAOne hj)
     (mul_pos (lt_max_of_lt_right one_pos) hLj) ?_
   have h1 : ⟪x, (P.levelDeltaAOne n m j)⁻¹ʳ x⟫ ≤ C * (L : ℝ) ^ (2 * j) * ‖x‖ ^ 2 := by
     refine le_of_mul_le_mul_left (h.trans_eq ?_) (pow_pos h0 2)
@@ -282,37 +288,37 @@ theorem exists_eventually_sq_norm_le_inner_levelDeltaAOne [ConnectedSpace G.carr
 /-- **`Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ` is bounded below in the units of the level** (Core
 `def:landau-operators`(iv), `thm:landau-operators`(iii)): there is a constant `C`, depending on `L`
 and `G` only, with `a_j² ‖z‖² ≤ C ⟨z, Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ z⟩`, `a_j = L^j`, for all the tori and all the
-levels `j ≤ n`. -/
+levels `j ≤ n + 1`. -/
 theorem exists_eventually_sq_norm_le_inner_averageCovariance_levelDeltaAOne
     [ConnectedSpace G.carrier] :
-    ∃ C > (0 : ℝ), ∀ᶠ P in regime G L, ∀ n m j : ℕ, j ≤ n →
+    ∃ C > (0 : ℝ), ∀ᶠ P in regime G L, ∀ n m j : ℕ, j ≤ n + 1 →
       ∀ z : LieSpace.L2 h𝔤 (Fin 4 × Site (P.levelSize n m j)), (L : ℝ) ^ (2 * j) * ‖z‖ ^ 2 ≤
         C * ⟪z, (P.levelDeltaAOne n m j).averageCovariance (seqComp (P.chainLevelStep n m 1) j) z⟫
     := by
-  obtain ⟨K, hK⟩ := exists_eventually_holdsAt_levelSeq_one (G := G) (L := L)
+  obtain ⟨K, hK⟩ := exists_eventually_holdsAt_chainSeq_one (G := G) (L := L)
   let C := 8 * √N * K.B * summationC1 L (1 / 2) K.δ
   refine ⟨max C 1, lt_max_of_lt_right one_pos, ?_⟩
   filter_upwards [hK, eventually_agreesWithHolomorphic_one, eventually_threshold_le K.δ]
     with P hP ha hR n m j hj z
-  obtain ⟨-, -, hL⟩ := holdsAt_one_clauses (hP n m j hj)
-  have hT := P.isPositive_levelDeltaAOne (hj.trans n.le_succ) (m := m)
-  have h := (P.isFull_levelSeq n m j hj).inner_compressL2_retainedLayerInverseL_le (hG := h𝔤) hL
-    K.B_nonneg K.δ_pos (hR n m j hj).1 (hR n m j hj).2
-  rw [P.compressL2_retainedLayerInverseL_one n m j hj (ha n m j hj)] at h
+  obtain ⟨-, -, hL⟩ := holdsAt_one_clauses (hP n m j)
+  have hT := P.isPositive_levelDeltaAOne hj (m := m)
+  have h := (P.isFull_chainSeq hj m).inner_compressL2_retainedLayerInverseL_le (hG := h𝔤) hL
+    K.B_nonneg K.δ_pos (hR n m j).1 (hR n m j).2
+  rw [P.compressL2_retainedLayerInverseL_one hj m (ha n m j)] at h
   rw [pow_mul']
-  exact sq_norm_le_of_inner_conj_ringInverse_le ((P.isFull_levelSeq n m j hj).lbondL2 h𝔤)
+  exact sq_norm_le_of_inner_conj_ringInverse_le ((P.isFull_chainSeq hj m).lbondL2 h𝔤)
     (hT.averageCovariance _) (hT.isUnit_averageCovariance
-      (P.isUnit_levelDeltaAOne (hj.trans n.le_succ))
-      (P.surjective_seqComp_chainLevelStep_one m (hj.trans n.le_succ)))
+      (P.isUnit_levelDeltaAOne hj)
+      (P.surjective_seqComp_chainLevelStep_one m hj))
     ((P.chainScales n m).spacing_pos 0) (P.L_pow_pos j) h z
 
 /-- **`P̃ Δ'_𝖺(1)⁻² P̃ᵀ` is bounded below in the units of the level** (Core `def:operators`(iii),
 `thm:propagators`(vii)): there is a constant `C`, depending on `L` and `G` only, with
 `a_j⁴ ‖z‖² ≤ C ⟨z, P̃ Δ'_𝖺(1)⁻² P̃ᵀ z⟩`, `a_j = L^j`, for all the tori and all the levels
-`j ≤ n`. -/
+`j ≤ n + 1`. -/
 theorem exists_eventually_sq_norm_le_inner_averageInverseSq_levelDeltaPOne
     [ConnectedSpace G.carrier] :
-    ∃ C > (0 : ℝ), ∀ᶠ P in regime G L, ∀ n m j : ℕ, j ≤ n →
+    ∃ C > (0 : ℝ), ∀ᶠ P in regime G L, ∀ n m j : ℕ, j ≤ n + 1 →
       ∀ z : LieSpace.L2 h𝔤 (Site (P.levelSize n m j)), (L : ℝ) ^ (4 * j) * ‖z‖ ^ 2 ≤
         C * ⟪z, (P.levelDeltaPOne n m j).averageInverseSq
           (seqComp (P.chainLevelGaugeAverage n m 1) j) z⟫ := by
@@ -323,13 +329,13 @@ theorem exists_eventually_sq_norm_le_inner_averageInverseSq_levelDeltaPOne
     eventually_threshold_le δ] with P hP ha hR n m j hj z
   have hT : (P.levelDeltaPOne n m j).IsSymmetric :=
     (isPositive_constraintLaplacian (P.aseq_div_L_pow_pos j).le).isSymmetric
-  have h := (P.isFull_levelSeq n m j hj).inner_compressL2_blockInvD_le (hG := h𝔤)
-    (hK (P.levelSeq n m j hj) (P.chainScales_L n m) hP) hB hδ (hR n m j hj).2
-  rw [P.compressL2_blockInvD_levelSeq_one n m j hj (ha n m j hj)] at h
+  have h := (P.isFull_chainSeq hj m).inner_compressL2_blockInvD_le (hG := h𝔤)
+    (hK (P.chainSeq n m j) (P.chainScales_L n m) hP) hB hδ (hR n m j).2
+  rw [P.compressL2_blockInvD_chainSeq_one hj m (ha n m j)] at h
   rw [pow_mul']
-  exact sq_norm_le_of_inner_conj_ringInverse_le ((P.isFull_levelSeq n m j hj).bptL2 h𝔤)
+  exact sq_norm_le_of_inner_conj_ringInverse_le ((P.isFull_chainSeq hj m).bptL2 h𝔤)
     (hT.isPositive_averageInverseSq _) (hT.isUnit_averageInverseSq (P.isUnit_levelDeltaPOne n m j)
-      (P.surjective_seqComp_chainLevelGaugeAverage_one (hj.trans n.le_succ)))
+      (P.surjective_seqComp_chainLevelGaugeAverage_one hj))
     ((P.chainScales n m).spacing_pos 0) (P.L_pow_pos j) h z
 
 end WilsonLoop.ZeroCouplingSetting
