@@ -4,6 +4,8 @@ public import CoreLean.WilsonLoop.Core.BlochHessianDifference
 public import CoreLean.WilsonLoop.Core.GaugeParameterMultiplier
 public import CoreLean.WilsonLoop.Core.LandauLineOperators
 public import CoreLean.WilsonLoop.Core.LevelLinearSetting
+public import CoreLean.WilsonLoop.Core.TopCurrentBounds
+public import CoreLean.WilsonLoop.Core.TopCurrentVertices
 public import CoreLean.WilsonLoop.Core.TopExpansionVertices
 
 /-!
@@ -11,8 +13,9 @@ public import CoreLean.WilsonLoop.Core.TopExpansionVertices
 
 The two estimates from which `Core/TopFormAssembly.lean` proves the bounds `S-eq:top-vertices` for
 the vertices of the transverse form of the top level, as separate statements: the expansion of the
-form into its four terms, and the bounds of the terms.  **The bounds of the terms are open**: each
-is a theorem without its proof.
+form into its four terms, and the bounds of the terms.  The bound of the current term is proved in
+`Core/TopCurrentVertices.lean`.  **The bounds of the analytic, the quadratic and the mixed term are
+open**: each is a theorem without its proof.
 
 ## Main statements
 
@@ -111,19 +114,15 @@ theorem eventually_hasTopFibreVertexBoundsAlong_cosetLevelCurrentTerm [Connected
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
         (fun m q ↦ P.levelTransverseTermFamily n m q (n + 1)
           (P.cosetLevelCurrentTerm n m (AddMonoidHom.id _) (planeWave q) · (n + 1))) C := by
-  -- the gauge parameter of the minimiser of a transverse field, `S-lem:gauge-parameter`
-  have _ := @norm_extendHom_gaugeParameter_le
-  -- `K(U, j)` between complex Bloch fields: `S-eq:hessian-difference`, bounded by
-  -- `S-eq:defect-bloch`.
-  have _ := @sesqExtend_hessianDifferenceForm
-  have _ := @norm_inv_card_mul_complexHessianDefectForm_le.{0, 0}
-  have _ := @norm_inv_card_mul_symm_hessianDifferenceForm_le.{0, 0}
-  have _ := @half_pairForm1_defect1_eq_card_mul_cellHessianDefect.{0, 0}
-  have _ := @norm_cellHessianDefect_le.{0, 0}
-  -- The norms on the cell are those of the fibre spaces.
-  have _ := @cellSiteL2_valL2.{0}
-  have _ := @cellBondL2_valForm1L2.{0}
-  sorry
+  obtain ⟨a, ha₀, ha⟩ := (LieSpace.realForm G.lieInput_of_compactSpace).exists_norm_toWithInner_le
+  obtain ⟨b, hb₀, hb⟩ := (LieSpace.realForm G.lieInput_of_compactSpace).exists_norm_le_toWithInner
+  let ι := LinearMap.toContinuousLinearMap (LieSpace.realForm G.lieInput_of_compactSpace).incl
+  obtain ⟨C, hC₀, hC⟩ := exists_eventually_norm_levelLandauMinimiser_one_le (G := G) (L := L)
+  obtain ⟨J₁, hJ₁, h₁⟩ := exists_eventually_norm_fderiv_levelUnitCurrent_le (G := G) (L := L)
+  obtain ⟨J₂, hJ₂, h₂⟩ := exists_eventually_norm_fderiv_fderiv_levelUnitCurrent_le (G := G) (L := L)
+  filter_upwards [hC, h₁, h₂, eventually_isEquivariantNear_levelUnitCurrent] with P hC h₁ h₂ hτ
+  exact ⟨_, fun n ↦ P.hasTopFibreVertexBoundsAlong_cosetLevelCurrentTerm n ha₀ hb₀ (norm_nonneg ι)
+    hC₀ hJ₁ hJ₂ ha hb ι.le_opNorm (fun m ↦ hC n m _ le_rfl) (h₁ n) (h₂ n) fun m ↦ hτ n m _⟩
 
 /-- **The quadratic term** `-P_T H₁ᵀ K' C_G K' H₁ P_T` satisfies `S-eq:top-vertices` (Supplement
 `S-prop:top-level` (c), "The term `H^*K'C_GK'H` at `U = 1`"): its first vertices vanish, and the
