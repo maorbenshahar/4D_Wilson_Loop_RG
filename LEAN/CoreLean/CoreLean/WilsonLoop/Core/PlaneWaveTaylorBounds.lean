@@ -15,7 +15,8 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.NormingFamily
 ## Main statements
 
 * `HasPlaneWaveTaylorBounds.norm_complexFieldDeriv₂_le` polarises the real estimate.
-* `norm_le_of_cellSymbol` transfers a uniform bound to a symbol given by duality.
+* `IsTorusSymbolAlong.norm_le_of_eventually_norm_le` transfers a uniform bound to a
+  symbol given by duality.
 
 ## References
 
@@ -148,7 +149,7 @@ end HasPlaneWaveTaylorBounds
 
 /-- A bound on a field on the tori passes to the cell symbols of `S-lem:top-taylor` (i).
 Only dual tests are required in the definition of the symbols. -/
-theorem norm_le_of_cellSymbol {α D V : Type*} [Fintype D]
+theorem IsTorusSymbolAlong.norm_le_of_eventually_norm_le {α D V : Type*} [Fintype D]
     [NormedAddCommGroup V] [NormedSpace ℂ V]
     {l : Filter α} [l.NeBot] {k : α → ℕ} [∀ a, NeZero (k a)]
     {W : α → Type*} [∀ a, Fintype (W a)] [∀ a, AddAction (Site (k a)) (W a)]

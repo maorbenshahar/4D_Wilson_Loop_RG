@@ -136,8 +136,6 @@ theorem exists_norm_adjoint_top_le :
   rw [Nat.sub_self, pow_zero]
   exact h
 
-open _root_.LinearMap renaming norm_toContinuousLinearMap_comp_le_of_le → norm_comp_le
-
 /-- In the compression of `S-eq:coarse-projection-term` the two derivatives cancel
 both the inverse spacing and the pole of the propagator. -/
 theorem norm_one_sub_levelRangeProjSymbol_top_le {A : ℝ} (hA : 0 ≤ A)
@@ -152,7 +150,7 @@ theorem norm_one_sub_levelRangeProjSymbol_top_le {A : ℝ} (hA : 0 ≤ A)
   refine (norm_sub_le _ _).trans (add_le_add ?_ ?_)
   · exact ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v ↦ by simp
   have hD := P.norm_levelGaugeSymbol_top_le n p
-  refine (norm_comp_le hD (norm_comp_le
+  refine (LinearMap.norm_toCLM_comp_le hD (LinearMap.norm_toCLM_comp_le
     (P.norm_ringInverse_levelLaplacianSymbol_top_le n hp)
     ((hadj _).trans (mul_le_mul_of_nonneg_left hD hA)))).trans_eq ?_
   rw [Real.rpow_neg hp.le, Real.rpow_two]

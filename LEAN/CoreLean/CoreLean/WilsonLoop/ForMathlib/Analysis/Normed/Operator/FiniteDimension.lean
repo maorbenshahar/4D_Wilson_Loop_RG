@@ -13,7 +13,7 @@ asymptotic bounds of composites and traces of families of operators:
 
 * `LinearMap.toContinuousLinearMap_comp`: the continuous linear map of a composite is the
   composite of the continuous linear maps.
-* `LinearMap.norm_toContinuousLinearMap_comp_le_of_le` multiplies bounds on the two factors.
+* `LinearMap.norm_toCLM_comp_le` multiplies bounds on the two factors.
 * `Asymptotics.IsBigO.clm_comp`: if `f = O(u)` and `g = O(v)` then `f ∘L g = O(u v)`.
 * `Asymptotics.IsBigO.toContinuousLinearMap_comp`: the same for linear maps between
   finite-dimensional spaces, in operator norm.
@@ -87,8 +87,7 @@ theorem LinearMap.toContinuousLinearMap_comp [FiniteDimensional 𝕜 E] [FiniteD
   rfl
 
 /-- Multiply bounds on the operator norms of two linear maps. -/
-theorem LinearMap.norm_toContinuousLinearMap_comp_le_of_le
-    [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 F]
+theorem LinearMap.norm_toCLM_comp_le [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 F]
     {S : F →ₗ[𝕜] G} {T : E →ₗ[𝕜] F} {a b : ℝ} (hS : ‖LinearMap.toContinuousLinearMap S‖ ≤ a)
     (hT : ‖LinearMap.toContinuousLinearMap T‖ ≤ b) :
     ‖LinearMap.toContinuousLinearMap (S ∘ₗ T)‖ ≤ a * b := by

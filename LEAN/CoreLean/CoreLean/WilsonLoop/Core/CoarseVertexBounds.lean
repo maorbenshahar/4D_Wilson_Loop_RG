@@ -34,8 +34,6 @@ variable {E D D' V W : Type*} [NormedAddCommGroup E] [Fintype D] [Fintype D']
   [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V]
   [NormedAddCommGroup W] [NormedSpace ℂ W] [FiniteDimensional ℂ W]
 
-open _root_.LinearMap renaming norm_toContinuousLinearMap_comp_le_of_le → norm_comp_le
-
 /-- The product estimate used for the ghost in `S-prop:top-level` (d). -/
 theorem HasUniformBounds.comp {D'' U : Type*} [Fintype D''] [NormedAddCommGroup U]
     [NormedSpace ℂ U] [FiniteDimensional ℂ U] {s : VertexSymbols E D V D' W}
@@ -46,26 +44,26 @@ theorem HasUniformBounds.comp {D'' U : Type*} [Fintype D''] [NormedAddCommGroup 
   have hC := (norm_nonneg _).trans (hs.zero 0)
   constructor
   · intro q
-    exact (norm_comp_le (ht.zero q) (hs.zero q)).trans (by nlinarith)
+    exact (LinearMap.norm_toCLM_comp_le (ht.zero q) (hs.zero q)).trans (by nlinarith)
   · intro q p hp ν X
     simp only [comp_s₁, map_add]
     refine (norm_add_le_of_le
-      (norm_comp_le (ht.vertex q p hp ν X) (hs.zero q))
-      (norm_comp_le (ht.zero _) (hs.vertex q p hp ν X))).trans ?_
+      (LinearMap.norm_toCLM_comp_le (ht.vertex q p hp ν X) (hs.zero q))
+      (LinearMap.norm_toCLM_comp_le (ht.zero _) (hs.vertex q p hp ν X))).trans ?_
     linarith only [show 0 ≤ B * C * ‖X‖ by positivity]
   · intro q p hp μ X
     simp only [comp_s₁', map_add]
     refine (norm_add_le_of_le
-      (norm_comp_le (ht.vertex' q p hp μ X) (hs.zero q))
-      (norm_comp_le (ht.zero _) (hs.vertex' q p hp μ X))).trans ?_
+      (LinearMap.norm_toCLM_comp_le (ht.vertex' q p hp μ X) (hs.zero q))
+      (LinearMap.norm_toCLM_comp_le (ht.zero _) (hs.vertex' q p hp μ X))).trans ?_
     linarith only [show 0 ≤ B * C * ‖X‖ by positivity]
   · intro q p hp μ ν X
     simp only [comp_s₂, map_add]
     refine (norm_add_le_of_le (norm_add_le_of_le (norm_add_le_of_le
-      (norm_comp_le (ht.vertex₂ q p hp μ ν X) (hs.zero q))
-      (norm_comp_le (ht.vertex' _ p hp μ X) (hs.vertex q p hp ν X)))
-      (norm_comp_le (ht.vertex _ p hp ν X) (hs.vertex' q p hp μ X)))
-      (norm_comp_le (ht.zero q) (hs.vertex₂ q p hp μ ν X))).trans_eq ?_
+      (LinearMap.norm_toCLM_comp_le (ht.vertex₂ q p hp μ ν X) (hs.zero q))
+      (LinearMap.norm_toCLM_comp_le (ht.vertex' _ p hp μ X) (hs.vertex q p hp ν X)))
+      (LinearMap.norm_toCLM_comp_le (ht.vertex _ p hp ν X) (hs.vertex' q p hp μ X)))
+      (LinearMap.norm_toCLM_comp_le (ht.zero q) (hs.vertex₂ q p hp μ ν X))).trans_eq ?_
     ring
 
 /-- Regular vertices give the top estimates since the weight is at least one. -/
@@ -150,12 +148,14 @@ theorem hasTopVertexBoundsAt_compressedProjection {C B A H : ℝ}
   · intro μ ν X
     rw [compressedProjection_s₂ (hl q hq) (hr q hq), map_neg, norm_neg, map_add]
     refine (norm_add_le_of_le
-      (norm_comp_le (hP q hq) (norm_comp_le (hd.vertex' _ p hx.1 μ X)
-        (norm_comp_le (hg _ ha)
-          (norm_comp_le (ht.vertex q p hx.1 ν X) (hP q hq)))))
-      (norm_comp_le (hP q hq) (norm_comp_le (hd.vertex _ p hx.1 ν X)
-        (norm_comp_le (hg _ hb)
-          (norm_comp_le (ht.vertex' q p hx.1 μ X) (hP q hq)))))).trans ?_
+      (LinearMap.norm_toCLM_comp_le (hP q hq)
+        (LinearMap.norm_toCLM_comp_le (hd.vertex' _ p hx.1 μ X)
+          (LinearMap.norm_toCLM_comp_le (hg _ ha)
+            (LinearMap.norm_toCLM_comp_le (ht.vertex q p hx.1 ν X) (hP q hq)))))
+      (LinearMap.norm_toCLM_comp_le (hP q hq)
+        (LinearMap.norm_toCLM_comp_le (hd.vertex _ p hx.1 ν X)
+          (LinearMap.norm_toCLM_comp_le (hg _ hb)
+            (LinearMap.norm_toCLM_comp_le (ht.vertex' q p hx.1 μ X) (hP q hq)))))).trans ?_
     unfold topVertexWeight
     linarith only [mul_nonneg hn (sq_nonneg ‖X‖)]
 

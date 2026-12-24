@@ -4,9 +4,8 @@ import Mathlib.Analysis.Normed.Module.RCLike.Extend
 /-!
 # Cauchy estimates after linear tests
 
-## Main definitions
-
-* `HasBoundedHolomorphicExtension` expresses the existence of a bounded extension on a disc.
+The bounded extensions on a disc are those of `HasBoundedHolomorphicExtension`
+(`RealCauchyEstimates.lean`).
 
 ## Main statements
 
