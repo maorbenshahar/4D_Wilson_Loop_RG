@@ -281,8 +281,8 @@ theorem hasRestrictionComparison_of_minimiserFloors_le [ConnectedSpace G.carrier
     let ⟨m, R, h⟩ := exists_hasRestrictionComparison hG hr hodd hL3
     ⟨(m, R), fun _ _ ↦ h⟩
   refine HasRestrictionComparison.mono ?_ hm hR
-  rw [minimiserFloors, comparisonFloors, dite_eq_left h]
-  exact h.choose_spec hG hr
+  rw [minimiserFloors_eq]
+  exact comparisonFloors_spec G r L h hG hr
 
 /-- **`prop:comparison` holds at the numbers of `thm:minimiser`** (Core, `prop:comparison`):
 the numbers are above the floors (`hasRestrictionComparison_of_minimiserFloors_le`). -/

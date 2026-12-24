@@ -73,6 +73,20 @@ maximum of the floors of the results which use the theorem, at present `comparis
 def minimiserFloors : ℕ × ℕ :=
   comparisonFloors G r L
 
+/-- `minimiserFloors` is, at present, `comparisonFloors`. -/
+theorem minimiserFloors_eq : minimiserFloors G r L = comparisonFloors G r L := by
+  rw [minimiserFloors]
+
+/-- **The floors of `prop:comparison` are numbers at which it holds**, if there are any. -/
+theorem comparisonFloors_spec
+    (h : ∃ p : ℕ × ℕ, ∀ (hG : G.LieInput) (hr : G.IsLogRadius r),
+      HasRestrictionComparison hG hr L p.1 p.2)
+    (hG : G.LieInput) (hr : G.IsLogRadius r) :
+    HasRestrictionComparison hG hr L (comparisonFloors G r L).1 (comparisonFloors G r L).2 := by
+  rw [comparisonFloors]
+  simp only [h, ↓reduceDIte]
+  exact h.choose_spec hG hr
+
 end Floors
 
 end WilsonLoop

@@ -168,6 +168,12 @@ theorem containsΩOneBonds_of_mem_of_dinf_le
   · exact hW x _ h (by rw [Blocks.dinf_comm]; exact hd x μ)
   · exact hW _ _ h (by simp)
 
+/-- **A set with the collar of the width `2 a₁` about `Ω₁` contains the bonds with an end in
+`Ω₁`** (Core, the proof of `lem:support`). -/
+theorem HasCollar.containsΩOneBonds (hW : D.HasCollar W) : D.ContainsΩOneBonds W :=
+  containsΩOneBonds_of_mem_of_dinf_le fun x y hy hxy ↦
+    hW x y hy (hxy.trans (Nat.mul_pos (by decide) S.L_pos))
+
 /-- A support contains the bonds with an end in `Ω₁` (Core, the proof of `lem:support`), for
 `R₂ ≥ 1`. -/
 theorem Support.containsΩOneBonds {eM₁ : ℕ} {heM₁ : eM₁ ≤ S.mT + S.k} {R₂ : ℕ}
@@ -535,7 +541,7 @@ structure DomainSeq.MinimiserHyp : Prop extends D.MinimiserUniquenessHyp hr W hG
   /-- The collar: `W` contains every site within the `ℓ^∞`-distance `2 a₁ = 2L a₀` of `Ω₁`, the
   hypothesis on `W` of `prop:constraint-chart`(v).  A support of `def:support` with `R₂ M₁ ≥ 2`
   has it (`Support.hasCollar`). -/
-  mem_of_dinf_le_two_mul : D.HasCollar W
+  hasCollar : D.HasCollar W
   /-- `B₃ a^v_1 ≤ criticalMarginConst G L`, so that the critical fields of `𝔘_W(B₃ a^v_1)` form a
   closed set (`isClosed_regularCriticalFields`); for the condition `B₃ a^v_1 ≤ c_b` of
   `thm:minimiser`. -/
@@ -547,7 +553,7 @@ variable {hr D W hG a₀v a₁v B₃}
 theorem DomainSeq.MinimiserHyp.supportCollar (H : D.MinimiserHyp hr W hG a₀v a₁v B₃) :
     RetainedVariational.SupportCollar D.toSeqDom
       (Site.cast D.size_eq_N0 '' (W : Set (Site S.size))) :=
-  DomainSeq.supportCollar_iff.2 H.mem_of_dinf_le_two_mul
+  DomainSeq.supportCollar_iff.2 H.hasCollar
 
 namespace DomainSeq.MinimiserUniquenessHyp
 

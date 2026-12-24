@@ -85,7 +85,7 @@ regularity on it reads. -/
 theorem isRegularData_iff_of_univ (h : V.EqOnLayers D univ V') (hRM : 2 * S.L ≤ R * S.L ^ e)
     {ε₁ : ℝ} : IsRegularData hr D W V ε₁ ↔ IsRegularData hr D W V' ε₁ :=
   isRegularData_congr fun _ hi _ hp ↦
-    h.eqOnBondsIn_dataPlaqField hRM (fun _ _ _ _ ↦ mem_univ _) hi hp (subset_univ _)
+    h.eqOnBondsIn_dataPlaqField hRM DomainSeq.hasCollar_univ hi hp (subset_univ _)
 
 omit [CompactSpace G.carrier] in
 /-- Data which agree on the bonds of all layers agree on those of the layers in `W`. -/

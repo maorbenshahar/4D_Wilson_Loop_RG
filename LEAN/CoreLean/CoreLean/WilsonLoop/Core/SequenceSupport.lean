@@ -165,16 +165,15 @@ theorem congr_rfl : W.congr rfl = W :=
 theorem Ω_one_subset : D.Ω 1 ⊆ W.sites := fun y hy ↦
   W.mem_of_dinf_le y y hy (by simp)
 
-/-- A support contains the fine sites within the distance `2 a₁ = 2L a₀` of `Ω₁`, if
-`R₂ M₁ ≥ 2` (the Core has `M₁ ≥ L²`, `def:support`). -/
-theorem mem_of_dinf_le_two_mul (hM : 2 ≤ R₂ * S.L ^ eM₁) {x y : Site S.size} (hy : y ∈ D.Ω 1)
-    (hxy : Blocks.dinf x y ≤ 2 * S.L) : x ∈ W.sites :=
-  W.mem_of_dinf_le x y hy (hxy.trans (Nat.mul_le_mul_right _ hM))
-
 /-- **A support has the collar of the width `2 a₁` about `Ω₁`** (`DomainSeq.HasCollar`), if
 `R₂ M₁ ≥ 2` (the Core has `M₁ ≥ L²`, `def:support`). -/
 theorem hasCollar (hM : 2 ≤ R₂ * S.L ^ eM₁) : D.HasCollar W.sites :=
-  fun _ _ ↦ W.mem_of_dinf_le_two_mul hM
+  fun x y hy hxy ↦ W.mem_of_dinf_le x y hy (hxy.trans (Nat.mul_le_mul_right _ hM))
+
+@[deprecated "Use `DomainSeq.Support.hasCollar`." (since := "2026-12-23")]
+theorem mem_of_dinf_le_two_mul (hM : 2 ≤ R₂ * S.L ^ eM₁) {x y : Site S.size} (hy : y ∈ D.Ω 1)
+    (hxy : Blocks.dinf x y ≤ 2 * S.L) : x ∈ W.sites :=
+  W.hasCollar hM x y hy hxy
 
 /-- **A support contains the blocks of the bonds of the layers with both ends in it** (Core, the
 remark after `def:support`), for a sequence with `2L ≤ RM` and `R₂ M₁ ≥ 2`: the averages read by

@@ -249,7 +249,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_freeMinimiser_family [Connected
   have hdA : P.IsFreeDefined 𝔱 n hn Z (expField hG V A) := by
     refine (CubeTestParams.isFreeDefined_iff_isRegularData hH.toMinimiserUniquenessHyp).2 ?_
     refine ((D.eqOnLayers_cubeData_expField hr (P.freeSeq_Ω_succ n hn Z) hA V Z).isRegularData_iff
-      hH.two_mul_L_le hH.mem_of_dinf_le_two_mul).2 ?_
+      hH.two_mul_L_le hH.hasCollar).2 ?_
     refine (Hreg rfl D hH.two_mul_L_le Y heM₁ (by omega) hε₂.le (min_le_left _ _)
       (hreg.mono (hεs'.trans ((min_le_right _ _).trans (min_le_left _ _)))) _ ?_).mono hcut
     exact fun j _ b _ _ _ ↦ (hAs j b).trans (min_le_right _ _)

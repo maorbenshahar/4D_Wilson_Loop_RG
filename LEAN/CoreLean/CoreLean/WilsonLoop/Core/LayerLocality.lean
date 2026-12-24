@@ -101,6 +101,11 @@ theorem HasCollar.containsPlaquetteBlocks (hW : D.HasCollar W) (hRM : 2 * S.L �
     (fun hx' ↦ hW.mem_of_touch hRM hi hq (hx' ▸ ht₁))
     fun hx' ↦ hW.mem_of_touch hRM hi hq (hx' ▸ ht₂)
 
+@[deprecated "Use `DomainSeq.HasCollar.containsPlaquetteBlocks`." (since := "2026-12-24")]
+theorem containsPlaquetteBlocks_of_mem_of_dinf_le (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W) : D.ContainsPlaquetteBlocks W :=
+  HasCollar.containsPlaquetteBlocks (D := D) hW hRM
+
 end DomainSeq
 
 namespace Data.EqOnLayers

@@ -102,9 +102,9 @@ theorem isRegularData_averages_minimalSeq_cubeSupport [NeZero N] {eM₁ R₂ : �
   have he : eM₁ ≤ eMc := (Nat.pow_le_pow_iff_right C.one_lt_L).1 hM₁
   have h2 : 2 ≤ R₂ * C.L ^ eM₁ := hR₂.trans (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _))
   have hW : ∀ x y, y ∈ (minimalSeq C.toScales eMc (C.L ^ eM₁) (cubeSupport C j hj c l) heMc j
-      hj).Ω 1 → Blocks.dinf x y ≤ 2 * C.L → x ∈ cubeSupport C j hj c l := fun x y hy hxy ↦
+      hj).Ω 1 → Blocks.dinf x y ≤ 2 * C.L → x ∈ cubeSupport C j hj c l :=
     (cubeSupportSeqSupport C (heMc := heMc) (l := l) (heM₁ := by omega) (by omega) hMc
-      hM₂).mem_of_dinf_le_two_mul h2 hy hxy
+      hM₂).hasCollar h2
   have hL : 2 * C.L ≤ 27 * C.L ^ eMc := by
     rcases eMc with _ | e
     · exact absurd (h2.trans hMc) (by norm_num)

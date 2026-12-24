@@ -40,18 +40,16 @@ theorem MinimiserHyp.of_collar (hRM : 4 * S.L ≤ R * S.L ^ e)
     (hc : a₀v ≤ regAvgSmallConst G r S.L) (hB : B₃ * a₁v ≤ criticalMarginConst G S.L) :
     D.MinimiserHyp hr W hG a₀v a₁v B₃ := by
   have hRM₂ : 2 * S.L ≤ R * S.L ^ e := (Nat.mul_le_mul_right S.L (by decide : 2 ≤ 4)).trans hRM
-  have hL : 1 ≤ 2 * S.L := Nat.mul_pos (by decide) S.L_pos
   exact
     { two_mul_L_le := hRM₂
       containsLayerBlocks := hW.containsLayerBlocks hRM₂
-      containsΩOneBonds := containsΩOneBonds_of_mem_of_dinf_le fun x y hy hxy ↦
-        hW x y hy (hxy.trans hL)
+      containsΩOneBonds := hW.containsΩOneBonds
       minimalOrbit := hO
       a₁v_nonneg := ha₁
       a₀v_nonneg := ha₀
       a₀v_le := hc
       four_mul_L_le := hRM
-      mem_of_dinf_le_two_mul := hW
+      hasCollar := hW
       B₃_mul_a₁v_le_criticalMarginConst := hB }
 
 end CoreLean.WilsonLoop.DomainSeq

@@ -122,7 +122,7 @@ theorem freeMinimiser_boxChartField (B : ↥(ℓ.boxFreeBonds P X R) → GaugeGr
           (Pi.single n (Function.extend Subtype.val B 0))) := by
   have H := hS.minimiserHyp_freeSeq ℓ.ord_le ((C.pi n ℓ.ord_le).isUnion_unionSites X)
   rw [boxChartField_eq_expField hV]
-  exact 𝔫.cubeTest.freeMinimiser_expField 𝔫.𝔱 H.two_mul_L_le H.mem_of_dinf_le_two_mul
+  exact 𝔫.cubeTest.freeMinimiser_expField 𝔫.𝔱 H.two_mul_L_le H.hasCollar
     (fun _ hb ↦ extend_boxFreeBonds_eq_zero_of_notMem_bondsMeeting_Ω hS hX B hb) _
 
 end CoreLean.WilsonLoop.Label

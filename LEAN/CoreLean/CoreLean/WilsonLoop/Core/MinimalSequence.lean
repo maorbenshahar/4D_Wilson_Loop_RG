@@ -620,12 +620,12 @@ def HasCollar (W : Finset (Site S.size)) : Prop :=
 
 variable {D}
 
+/-- The torus has the collar. -/
+theorem hasCollar_univ : D.HasCollar univ := fun _ _ _ _ ↦ mem_univ _
+
 namespace HasCollar
 
 variable {W W' : Finset (Site S.size)}
-
-/-- The torus has the collar. -/
-theorem univ : D.HasCollar univ := fun _ _ _ _ ↦ mem_univ _
 
 /-- A larger set has the collar. -/
 theorem mono (h : D.HasCollar W) (hW : W ⊆ W') : D.HasCollar W' :=
@@ -693,6 +693,20 @@ theorem HasCollar.containsLayerBlocks {W : Finset (Site S.size)} (hW : D.HasColl
   · exact S.bondCells_subset hi (CubeGrid.isUnion_of_side_eq_one (by simp) W) hb1 hb2
   · exact hW.bondCells_subset hRM hi hi0 le_rfl
       (Scales.mem_bondsMeeting.2 (D.mem_layerBonds.1 hb).1)
+
+@[deprecated "Use `DomainSeq.HasCollar.bondCells_subset`." (since := "2026-12-23")]
+theorem bondCells_subset_of_mem_of_dinf_le (hRM : 2 * S.L ≤ R * S.L ^ e)
+    {W : Finset (Site S.size)}
+    (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W) {i j : ℕ} (hi : i ≤ S.k)
+    (hj : 1 ≤ j) (hij : i ≤ j) {b : Fin 4 × Site (S.cellNum i)}
+    (hb : b ∈ S.bondsMeeting i hi (D.Ω j)) : S.bondCells hi b ⊆ W :=
+  HasCollar.bondCells_subset (D := D) hW hRM hi hj hij hb
+
+@[deprecated "Use `DomainSeq.HasCollar.containsLayerBlocks`." (since := "2026-12-23")]
+theorem containsLayerBlocks_of_mem_of_dinf_le (hRM : 2 * S.L ≤ R * S.L ^ e)
+    {W : Finset (Site S.size)}
+    (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W) : D.ContainsLayerBlocks W :=
+  HasCollar.containsLayerBlocks (D := D) hW hRM
 
 end DomainSeq
 
