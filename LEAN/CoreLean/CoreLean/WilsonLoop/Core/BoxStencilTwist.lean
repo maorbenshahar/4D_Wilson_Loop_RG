@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.BoxStencilSymbol
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PhaseSum
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiLpColumn
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormCell
 
 /-!
@@ -68,6 +68,14 @@ theorem norm_positionDual_le {x : Fin d → ℝ} {r : ℝ} (hr : 0 ≤ r) (h : �
     ← Real.sqrt_mul' _ (sq_nonneg r)]
   refine Real.sqrt_le_sqrt ((sum_le_sum fun μ _ ↦ ?_).trans_eq (b := ∑ _ : Fin d, r ^ 2) (by simp))
   simpa using sq_le_sq' (abs_le.1 (h μ)).1 (abs_le.1 (h μ)).2
+
+/-- The functional of a shift of range `ρ` in the units of a box of side `s`. -/
+theorem norm_positionDual_div_le {x : Fin d → ℤ} {ρ : ℝ} {s : ℕ} (hρ : 0 ≤ ρ)
+    (h : ∀ μ, |(x μ : ℝ)| ≤ ρ) : ‖positionDual fun μ ↦ (x μ : ℝ) / s‖ ≤ √d * (ρ / s) := by
+  refine norm_positionDual_le (by positivity) fun μ ↦ ?_
+  rw [abs_div, Nat.abs_cast]
+  gcongr
+  exact h μ
 
 /-- **The position `t / s` of a point `t` of the box** `{0, …, s - 1}^d`, in the units of the box,
 as a functional of the momentum. -/
@@ -188,10 +196,31 @@ theorem norm_fderiv_phaseTwist_boxStencilSymbol_le [Fintype D'] {ρ : ℝ} (hρ 
   rw [phaseTwist_cellL_boxStencilSymbol e f hx]
   refine norm_fderiv_phaseSum_apply_le (by positivity) (fun r b a _ ↦ ?_) hM0
     (fun b ↦ (sum_norm_boxStencilEntry_row e f b).trans_le (hM b)) hN u
-  refine norm_positionDual_le (by positivity) fun μ ↦ ?_
-  rw [abs_div, Nat.abs_cast]
-  gcongr
-  exact hv r μ
+  exact norm_positionDual_div_le hρ (hv r)
+
+/-- **The bound of the symbol of a stencil on boxes in the `ℓ¹` norms of the cells**, on the
+periodic parts of the fields, by the sums over the columns. -/
+theorem norm_columnL_phaseTwist_boxStencilSymbol_le [Fintype D'] (hN0 : 0 ≤ N)
+    (hx : ∀ b, x b = positionDual fun μ ↦ ((y b μ - c μ : ℤ) : ℝ) / s)
+    (hN : ∀ a, ∑ b, ∑ r, ‖boxStencilEntry e f s pr y v A r b a‖ ≤ N)
+    (p : EuclideanSpace ℝ (Fin d)) :
+    ‖PiLp.columnL (phaseTwist x (fun a : ι × (Fin d → Fin s) ↦ boxPosition s a.2)
+        (fun p ↦ e.cellL f (boxStencilSymbol s pr y v A p)) p)‖ ≤ N := by
+  rw [phaseTwist_cellL_boxStencilSymbol e f hx]
+  exact norm_columnL_phaseSum_le hN0 hN
+
+/-- **The bound of its derivative in the `ℓ¹` norms of the cells**: smaller by the range `ρ` of the
+stencil over the side `s` of the box. -/
+theorem norm_columnL_fderiv_phaseTwist_boxStencilSymbol_le [Fintype D'] {ρ : ℝ} (hρ : 0 ≤ ρ)
+    (hv : ∀ r μ, |((v r μ + c μ : ℤ) : ℝ)| ≤ ρ) (hN0 : 0 ≤ N)
+    (hx : ∀ b, x b = positionDual fun μ ↦ ((y b μ - c μ : ℤ) : ℝ) / s)
+    (hN : ∀ a, ∑ b, ∑ r, ‖boxStencilEntry e f s pr y v A r b a‖ ≤ N)
+    (p u : EuclideanSpace ℝ (Fin d)) :
+    ‖PiLp.columnL (fderiv ℝ (phaseTwist x (fun a : ι × (Fin d → Fin s) ↦ boxPosition s a.2)
+        fun p ↦ e.cellL f (boxStencilSymbol s pr y v A p)) p u)‖ ≤ √d * (ρ / s) * N * ‖u‖ := by
+  rw [phaseTwist_cellL_boxStencilSymbol e f hx]
+  exact norm_columnL_fderiv_phaseSum_apply_le (by positivity)
+    (fun r _ _ _ ↦ norm_positionDual_div_le hρ (hv r)) hN0 hN u
 
 /-- The translation by `w ∈ ℤ^d` is a bijection of the box modulo `s`. -/
 theorem eq_boxMod_add_iff {t t' : Fin d → Fin s} {w : Fin d → ℤ} :

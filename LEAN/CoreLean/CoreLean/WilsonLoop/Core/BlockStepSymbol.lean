@@ -154,6 +154,28 @@ theorem norm_cellL_blockStencilSymbol_le {M N : ℝ} (hs : s = (2 * h + 1) * s')
     (fun a ↦ (sum_norm_boxStencilEntry_block_col e hs hpt hx a).trans (hN a.1)) p
   exact key
 
+omit [NeZero s] in
+/-- The positions of the points of the coarser box are those of the corners of their blocks. -/
+theorem boxPosition_eq_blockCentre [NeZero s'] (hs : s = (2 * h + 1) * s') (t : Fin 4 → Fin s') :
+    boxPosition s' t = positionDual fun μ ↦ ((blockCentre h t μ - h : ℤ) : ℝ) / s := by
+  have hL : ((2 * h + 1 : ℕ) : ℝ) ≠ 0 := by positivity
+  have hs' : (s' : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne s')
+  rw [boxPosition, hs]
+  congr 1
+  funext μ
+  simp only [blockCentre]
+  push_cast at hL ⊢
+  field_simp
+  ring
+
+omit [NeZero s] in
+/-- The range `ρ L` of a stencil over the blocks in the units of the finer box. -/
+private theorem two_mul_div_eq (hs : s = (2 * h + 1) * s') (ρ : ℝ) :
+    √((4 : ℕ) : ℝ) * (ρ * (2 * h + 1 : ℕ) / s) = 2 * (ρ / s') := by
+  have hL : ((2 * h + 1 : ℕ) : ℝ) ≠ 0 := by positivity
+  rw [show √((4 : ℕ) : ℝ) = 2 by rw [show ((4 : ℕ) : ℝ) = 2 ^ 2 by norm_num,
+    Real.sqrt_sq zero_le_two], hs, Nat.cast_mul, mul_comm ρ, mul_div_mul_left _ _ hL]
+
 /-- **The bound of its derivative on the periodic parts of the fields**, with the positions
 `t' / s'` of the coarser box: for shifts with `|h + x + w k| ≤ ρ L` it is at most `2 ρ / s'` times
 the bound of the symbol. -/
@@ -169,30 +191,45 @@ theorem norm_fderiv_phaseTwist_blockStencilSymbol_le [NeZero s'] {M N ρ : ℝ}
             (fun r ↦ offP h (x r) + w (κ r))
             (fun r i' i ↦ α (κ r) i' i • (LinearMap.id : V →ₗ[ℂ] V)) p)) p u‖ ≤
       2 * (ρ / s') * √(M * N) * ‖u‖ := by
-  have hL : ((2 * h + 1 : ℕ) : ℝ) ≠ 0 := by positivity
-  have hs' : (s' : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne s')
-  have hx' (b : D') : boxPosition s' (pt b) =
-      positionDual fun μ ↦ ((blockCentre h (pt b) μ - h : ℤ) : ℝ) / s := by
-    rw [boxPosition, hs]
-    congr 1
-    funext μ
-    simp only [blockCentre]
-    push_cast at hL ⊢
-    field_simp
-    ring
   have key := norm_fderiv_phaseTwist_boxStencilSymbol_le (d := 4) (s := s) (pr := pr)
     (c := fun _ ↦ (h : ℤ)) (x := fun b ↦ boxPosition s' (pt b))
     (y := fun b ↦ blockCentre h (pt b)) (v := fun r ↦ offP h (x r) + w (κ r))
     (A := fun r i' i ↦ α (κ r) i' i • (LinearMap.id : V →ₗ[ℂ] V)) (ρ := ρ * (2 * h + 1 : ℕ))
-    e e (by positivity) hw hM0 hx'
+    e e (by positivity) hw hM0 (fun b ↦ boxPosition_eq_blockCentre hs (pt b))
     (fun b ↦ (sum_le_sum fun r _ ↦ sum_le_sum fun i _ ↦ e.norm_valueL_smul_id_le _).trans
       (hM (pr b)))
     (fun a ↦ (sum_norm_boxStencilEntry_block_col e hs hpt hx a).trans (hN a.1)) p u
-  refine key.trans_eq ?_
-  rw [show √((4 : ℕ) : ℝ) = 2 by rw [show ((4 : ℕ) : ℝ) = 2 ^ 2 by norm_num,
-    Real.sqrt_sq zero_le_two], hs]
-  push_cast at hL ⊢
-  field_simp
+  rwa [two_mul_div_eq hs] at key
+
+/-- **The bounds of a stencil over the blocks and of its derivative in the `ℓ¹` norms of the
+cells**, on the periodic parts of the fields: `N` and `2 ρ N / s'` for the sums `N` of the
+coefficients over the columns. -/
+theorem norm_columnL_phaseTwist_blockStencilSymbol_le [NeZero s'] {N ρ : ℝ}
+    (hs : s = (2 * h + 1) * s') (hpt : Function.Injective fun b ↦ (pr b, pt b))
+    (hx : Function.Injective fun r ↦ (x r, κ r)) (hρ : 0 ≤ ρ)
+    (hw : ∀ r μ, |((offP h (x r) μ + w (κ r) μ + h : ℤ) : ℝ)| ≤ ρ * (2 * h + 1 : ℕ))
+    (hN0 : 0 ≤ N) (hN : ∀ i, ∑ k, ∑ i', |α k i' i| ≤ N) (p u : EuclideanSpace ℝ (Fin 4)) :
+    let σ := phaseTwist (fun b ↦ boxPosition s' (pt b))
+      (fun a : ι × (Fin 4 → Fin s) ↦ boxPosition s a.2) fun p ↦
+        e.cellL e (boxStencilSymbol s pr (fun b ↦ blockCentre h (pt b))
+          (fun r ↦ offP h (x r) + w (κ r))
+          (fun r i' i ↦ α (κ r) i' i • (LinearMap.id : V →ₗ[ℂ] V)) p)
+    ‖PiLp.columnL (σ p)‖ ≤ N ∧
+      ‖PiLp.columnL (fderiv ℝ σ p u)‖ ≤ 2 * (ρ / s') * N * ‖u‖ := by
+  have hc (a : ι × (Fin 4 → Fin s)) :=
+    (sum_norm_boxStencilEntry_block_col (α := α) (w := w) e hs hpt hx a).trans (hN a.1)
+  have h1 := norm_columnL_phaseTwist_boxStencilSymbol_le (d := 4) (s := s) (pr := pr)
+    (c := fun _ ↦ (h : ℤ)) (x := fun b ↦ boxPosition s' (pt b))
+    (y := fun b ↦ blockCentre h (pt b)) (v := fun r ↦ offP h (x r) + w (κ r))
+    (A := fun r i' i ↦ α (κ r) i' i • (LinearMap.id : V →ₗ[ℂ] V)) e e hN0
+    (fun b ↦ boxPosition_eq_blockCentre hs (pt b)) hc p
+  have h2 := norm_columnL_fderiv_phaseTwist_boxStencilSymbol_le (d := 4) (s := s) (pr := pr)
+    (c := fun _ ↦ (h : ℤ)) (x := fun b ↦ boxPosition s' (pt b))
+    (y := fun b ↦ blockCentre h (pt b)) (v := fun r ↦ offP h (x r) + w (κ r))
+    (A := fun r i' i ↦ α (κ r) i' i • (LinearMap.id : V →ₗ[ℂ] V)) (ρ := ρ * (2 * h + 1 : ℕ))
+    e e (by positivity) hw hN0 (fun b ↦ boxPosition_eq_blockCentre hs (pt b)) hc p u
+  rw [two_mul_div_eq hs] at h2
+  exact ⟨h1, h2⟩
 
 end Block
 
@@ -257,6 +294,20 @@ private theorem step_injective : Function.Injective
 private theorem sqrt_step : √(((2 * h + 1 : ℕ) : ℝ) ^ 2 * (((2 * h + 1 : ℕ) : ℝ) ^ 2)⁻¹) = 1 := by
   rw [mul_inv_cancel₀ (by positivity), Real.sqrt_one]
 
+/-- The points of the contours of a step are at most `2 L` from the corner of the block. -/
+private theorem step_range (r : Fin 4 × Pts h × Fin (2 * h + 1)) (μ : Fin 4) :
+    |((offP h r.2.1 μ + (Pi.single r.1 ((r.2.2 : ℕ) : ℤ) : Fin 4 → ℤ) μ + h : ℤ) : ℝ)| ≤
+      2 * (2 * h + 1 : ℕ) := by
+  have h1 := (r.2.1 μ).isLt
+  have h2 := r.2.2.isLt
+  have h3 : 0 ≤ offP h r.2.1 μ + (Pi.single r.1 ((r.2.2 : ℕ) : ℤ) : Fin 4 → ℤ) μ + h ∧
+      offP h r.2.1 μ + (Pi.single r.1 ((r.2.2 : ℕ) : ℤ) : Fin 4 → ℤ) μ + h ≤
+        2 * (2 * h + 1 : ℕ) := by
+    rw [Pi.single_apply, offP]
+    split_ifs <;> constructor <;> omega
+  rw [abs_of_nonneg (by exact_mod_cast h3.1)]
+  exact_mod_cast h3.2
+
 /-- **The symbol of a step is a contraction.** -/
 theorem norm_cellL_boxStepSymbol_le (hs : s = (2 * h + 1) * s') (p : EuclideanSpace ℝ (Fin 4)) :
     ‖e.cellL e (boxStepSymbol V h s s' p)‖ ≤ 1 := by
@@ -280,15 +331,24 @@ theorem norm_fderiv_phaseTwist_boxStepSymbol_le [NeZero s'] (hs : s = (2 * h + 1
   · refine key.trans_eq ?_
     rw [sqrt_step]
     ring
-  · have h1 := (r.2.1 μ).isLt
-    have h2 := r.2.2.isLt
-    have h3 : 0 ≤ offP h r.2.1 μ + (Pi.single r.1 ((r.2.2 : ℕ) : ℤ) : Fin 4 → ℤ) μ + h ∧
-        offP h r.2.1 μ + (Pi.single r.1 ((r.2.2 : ℕ) : ℤ) : Fin 4 → ℤ) μ + h ≤
-          2 * (2 * h + 1 : ℕ) := by
-      rw [Pi.single_apply, offP]
-      split_ifs <;> constructor <;> omega
-    rw [abs_of_nonneg (by exact_mod_cast h3.1)]
-    exact_mod_cast h3.2
+  · exact step_range r μ
+
+/-- **The bounds of the symbol of a step and of its derivative in the `ℓ¹` norms of the cells**, on
+the periodic parts of the fields: `L⁻²` and `4 L⁻² / s'`, `s'` the side of the box of the coarser
+level. -/
+theorem norm_columnL_phaseTwist_boxStepSymbol_le [NeZero s'] (hs : s = (2 * h + 1) * s')
+    (p u : EuclideanSpace ℝ (Fin 4)) :
+    let σ := phaseTwist (fun b : Fin 4 × (Fin 4 → Fin s') ↦ boxPosition s' b.2)
+      (fun a : Fin 4 × (Fin 4 → Fin s) ↦ boxPosition s a.2) fun p ↦
+        e.cellL e (boxStepSymbol V h s s' p)
+    ‖PiLp.columnL (σ p)‖ ≤ (((2 * h + 1 : ℕ) : ℝ) ^ 2)⁻¹ ∧
+      ‖PiLp.columnL (fderiv ℝ σ p u)‖ ≤ (((2 * h + 1 : ℕ) : ℝ) ^ 2)⁻¹ * (4 / s' * ‖u‖) := by
+  have key := norm_columnL_phaseTwist_blockStencilSymbol_le (pr := Prod.fst)
+    (pt := fun b : Fin 4 × (Fin 4 → Fin s') ↦ b.2) (α := stepα h)
+    (w := fun k ↦ Pi.single k.1 ((k.2 : ℕ) : ℤ)) e hs Function.injective_id step_injective
+    zero_le_two (fun r μ ↦ ?_) (by positivity) stepα_col p u
+  · exact ⟨key.1, key.2.trans_eq (by ring)⟩
+  · exact step_range r μ
 
 private theorem gauge_row : ∑ _ : Pts h, ∑ _ : Unit, |(((2 * h + 1 : ℕ) : ℝ) ^ 2)⁻¹| ≤
     ((2 * h + 1 : ℕ) : ℝ) ^ 2 := by
