@@ -22,9 +22,10 @@ constants are chosen, and what `prop:box-background` and `lem:free-hessian` give
 
 ## Main statements
 
-* `MinimiserConstants.eventually_exists_box_hessian`: the lower bound of the second derivative at
-  the background `V^r_Λ`, `Re 𝖰(δ) ≥ 3 (16 ℓ⁵)⁻¹ ‖δ‖₂²` with `ℓ = 1600 M`, in the regime of the
-  proposition.
+* `MinimiserConstants.exists_box_hessian`: the bounds of the second derivative at the background
+  `V^r_Λ`, `|𝖰(δ)| ≤ C ‖δ‖₂²` and `Re 𝖰(δ) ≥ 3 (16 ℓ⁵)⁻¹ ‖δ‖₂²` with `ℓ = 1600 M`, in the regime of
+  the proposition, on a given inner domain; `MinimiserConstants.eventually_exists_box_hessian` is
+  the lower bound on some inner domain.
 * `Label.DenominatorHyp.box_background_of_isBoxSmall` is `prop:box-background`(i) at the fields of
   the proposition, `Label.DenominatorHyp.boxBackgroundProperty_of_isBoxSmall` its part on `V^r_Λ`.
 * `CoreLean.WilsonLoop.Label.DenominatorHyp.hasBoxBackground_of_isBoxSmall` and
@@ -223,34 +224,45 @@ structure IsBoxDenominatorConstants (c₉ Cd : ℝ) (Mmin : ℕ) (ρmin : ℕ �
     ℓ.BoxDenominatorProperty P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG V (Cd * (S.M : ℝ) ^ 5)
 
 /-- **The Hessian of the box at the background `V^r_Λ`** (Core `prop:box-denominator`, the exponent:
-`𝖰(δ) ≥ 𝖰₀(δ) - (16 ℓ⁵)⁻¹ ‖δ‖₂²` and `𝖰₀(δ) ≥ (4 ℓ⁵)⁻¹ ‖δ‖₂²`, `ℓ = 1600 M`), in the regime of the
-proposition. Here `𝖰` is the bracket of `eq:data-expansion` at `U^r_0 = U_{n,X}(V^r_Λ)`
-(`CubeTestParams.freeHessian`), and `δ` a real variation on the bonds `Λ_X ∖ G_r`, extended by zero.
+`𝖰(δ) ≥ 𝖰₀(δ) - (16 ℓ⁵)⁻¹ ‖δ‖₂²`, `𝖰₀(δ) ≥ (4 ℓ⁵)⁻¹ ‖δ‖₂²`, `ℓ = 1600 M`, and the bound above by the
+test of Schur), in the regime of the proposition. Here `𝖰` is the bracket of `eq:data-expansion` at
+`U^r_0 = U_{n,X}(V^r_Λ)` (`CubeTestParams.freeHessian`), and `δ` a real variation, for the bound
+below on the bonds `Λ_X ∖ G_r`, extended by zero. The constant `CQ` of the bound above depends on
+`L` and `G` only; the Core's `C_H = C_K + 2` is for `𝖰` with the boundary term
+(`sub_le_mul_sq_of_abs_le`).
+
+The inner domain is given, with a block size `L^m` beyond a threshold `M₀` and a setback `R₁` at
+which the comparison of `lem:free-hessian` holds with numbers `c`. So `𝖰` can be the bracket of the
+expansion `lem:data-action`(iii) at the numbers of `thm:support`.
+
 The plaquettes of `V^r_Λ` in `X` are at most `5 B₈ M⁶ ε_n` (`prop:box-background`(i)), so that
-`eventually_exists_box_hessian_of_plaqSmallOn` asks for `M^{12} R_n ε_n` small, as the Core does; it
-is small for small reference couplings (`lem:last-tests-conditions`). There is no lower bound of `M`
-or of `M₀ A₀`. The inner domain is taken at the block size `L^m` and the setback `R₁` of
-`thm:support`, chosen after `K` and before `M_c`. -/
-theorem eventually_exists_box_hessian [ConnectedSpace G.carrier] (hL : 28 ≤ L) :
-    ∀ᶠ K in orbitRegime L hr hG, ∃ m R₁ : ℕ, ∀ᶠ eMc in Filter.atTop, ∀ c₉ B₈ : ℝ,
-      K.IsFreeDataConstants hr hG eMc c₉ B₈ →
+`exists_box_hessian_of_plaqSmallOn` asks for `M^{12} R_n ε_n` small, as the Core does; it is small
+for small reference couplings (`lem:last-tests-conditions`). There is no lower bound of `M` or of
+`M₀ A₀`. -/
+theorem exists_box_hessian [ConnectedSpace G.carrier] (hL : 28 ≤ L) :
+    ∃ (M₀ : ℕ) (CQ : ℝ), 1 ≤ CQ ∧ ∀ m R₁ : ℕ, 1 ≤ m → M₀ ≤ L ^ m →
+      ∀ K : MinimiserConstants G r L, K.IsMinimalOrbit hr hG → ∀ c : FreeHessianNumbers,
+      (∀ᶠ eMc in Filter.atTop, K.IsHessianComparisonNumbers hr hG eMc m R₁ c) →
+      ∀ᶠ eMc in Filter.atTop, ∀ c₉ B₈ : ℝ, K.IsFreeDataConstants hr hG eMc c₉ B₈ →
       K.HoldsInDenominatorRegime hr hG eMc 0 0 fun S 𝔫 n ℓ P X V R ↦
+        (∀ δ : Fin 4 × Site (S.cellNum n) → GaugeGroup.LieSpace hG,
+          ‖𝔫.cubeTest.freeHessian 𝔫.𝔱 n ℓ.ord_le ((S.pi n ℓ.ord_le).unionSites X) m R₁
+              (ℓ.boxBackgroundAt P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) V) δ‖ ≤ CQ * ∑ b, ‖δ b‖ ^ 2) ∧
         ∀ δ : Fin 4 × Site (S.cellNum n) → GaugeGroup.LieSpace hG,
-        (∀ b, δ b ≠ 0 → b ∈ ℓ.boxFreeBonds P X R) →
-        3 * (16 * (1600 * (S.M : ℝ)) ^ 5)⁻¹ * ∑ b, ‖δ b‖ ^ 2 ≤
-          (𝔫.cubeTest.freeHessian 𝔫.𝔱 n ℓ.ord_le ((S.pi n ℓ.ord_le).unionSites X) m R₁
-            (ℓ.boxBackgroundAt P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) V) δ).re := by
-  filter_upwards [eventually_isMinimalOrbit, eventually_exists_box_hessian_of_plaqSmallOn hL hr hG]
-    with K hK hH
-  obtain ⟨m, R₁, κ, hκ, hH⟩ := hH
-  refine ⟨m, R₁, ?_⟩
+          (∀ b, δ b ≠ 0 → b ∈ ℓ.boxFreeBonds P X R) →
+          3 * (16 * (1600 * (S.M : ℝ)) ^ 5)⁻¹ * ∑ b, ‖δ b‖ ^ 2 ≤
+            (𝔫.cubeTest.freeHessian 𝔫.𝔱 n ℓ.ord_le ((S.pi n ℓ.ord_le).unionSites X) m R₁
+              (ℓ.boxBackgroundAt P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) V) δ).re := by
+  obtain ⟨M₀, CQ, hCQ, H⟩ := exists_box_hessian_of_plaqSmallOn hL hr hG
+  refine ⟨M₀, CQ, hCQ, fun m R₁ hm hM K hK c hc ↦ ?_⟩
+  obtain ⟨κ, hκ, hH⟩ := H m R₁ hm hM K c hc
   filter_upwards [hH, K.eventually_le_blockSize (K.R₂ * K.M₁)] with eMc hH hMc
-  intro c₉ B₈ hc M _ M₀ _ a _
+  intro c₉ B₈ hc M _ M₀' _ a _
   obtain ⟨c₁₀, C₁₄, hb⟩ := box_general hr hG K hK eMc hMc hc
   have hB₈ : 0 < B₈ := zero_lt_one.trans_le hc.one_le
   refine ⟨min (a.boxCouplingBound L M c₁₀) (a.boxCouplingBound L M (κ / (5 * B₈ * (M : ℝ) ^ 7))),
     lt_min (a.boxCouplingBound_pos L M _) (a.boxCouplingBound_pos L M _), ?_⟩
-  intro S ĝ 𝔫 n ℓ P X V hSM _ hV R δ hδ
+  intro S ĝ 𝔫 n ℓ P X V hSM _ hV R
   have hS := hV.minimiserSetting
   have hSL : S.L = L := hS.L_eq
   subst hSM hSL
@@ -261,8 +273,28 @@ theorem eventually_exists_box_hessian [ConnectedSpace G.carrier] (hL : 28 ≤ L)
   have hp := (hV.boxBackgroundProperty_of_isBoxSmall hb
     (hV.isBoxSmall hb (min_le_left _ _))).plaqSmallOn R.perm fun μ ↦ decide (R.sign μ = 1)
   rw [hS.cubeTest_eq]
-  exact hH S.toCubeSystem rfl hS.eMc_le_mT hS.eMc_le_eM₂ 𝔫.𝔱 n ℓ P X hV.isSmallOld _ _ hp
-    (le_trans (le_of_eq (by ring)) hs) R δ fun b hb ↦ Label.mem_boxFreeBonds.1 (hδ b hb)
+  obtain ⟨hup, hlow⟩ := hH S.toCubeSystem rfl hS.eMc_le_mT hS.eMc_le_eM₂ 𝔫.𝔱 n ℓ P X hV.isSmallOld
+    _ _ hp (le_trans (le_of_eq (by ring)) hs)
+  exact ⟨hup, fun δ hδ ↦ hlow R δ fun b hb ↦ Label.mem_boxFreeBonds.1 (hδ b hb)⟩
+
+/-- **The lower bound for the Hessian of the box at the background `V^r_Λ`** (Core
+`prop:box-denominator`, the exponent), on some inner domain, with a block size `L^m` and a setback
+`R₁` chosen after `K` and before `M_c`: by `exists_box_hessian` and
+`eventually_exists_isHessianComparisonNumbers`. -/
+theorem eventually_exists_box_hessian [ConnectedSpace G.carrier] (hL : 28 ≤ L) :
+    ∀ᶠ K in orbitRegime L hr hG, ∃ m R₁ : ℕ, ∀ᶠ eMc in Filter.atTop, ∀ c₉ B₈ : ℝ,
+      K.IsFreeDataConstants hr hG eMc c₉ B₈ →
+      K.HoldsInDenominatorRegime hr hG eMc 0 0 fun S 𝔫 n ℓ P X V R ↦
+        ∀ δ : Fin 4 × Site (S.cellNum n) → GaugeGroup.LieSpace hG,
+        (∀ b, δ b ≠ 0 → b ∈ ℓ.boxFreeBonds P X R) →
+        3 * (16 * (1600 * (S.M : ℝ)) ^ 5)⁻¹ * ∑ b, ‖δ b‖ ^ 2 ≤
+          (𝔫.cubeTest.freeHessian 𝔫.𝔱 n ℓ.ord_le ((S.pi n ℓ.ord_le).unionSites X) m R₁
+            (ℓ.boxBackgroundAt P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) V) δ).re := by
+  obtain ⟨M₀, _, _, H⟩ := exists_box_hessian (hr := hr) (hG := hG) hL
+  filter_upwards [eventually_isMinimalOrbit,
+    eventually_exists_isHessianComparisonNumbers hL hr hG M₀] with K hK ⟨m, R₁, c, hm, hM, hc⟩
+  refine ⟨m, R₁, (H m R₁ hm hM K hK c (hc.mono fun _ h ↦ h.1)).mono fun _ H c₉ B₈ hc ↦ ?_⟩
+  exact (H c₉ B₈ hc).mono fun _ _ _ _ _ _ _ _ _ _ _ _ h ↦ h.2
 
 end MinimiserConstants
 
