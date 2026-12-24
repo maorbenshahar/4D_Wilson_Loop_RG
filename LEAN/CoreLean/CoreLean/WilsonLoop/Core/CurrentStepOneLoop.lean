@@ -182,9 +182,10 @@ theorem exists_oneLoopFibreSymbol_blochFibreIntegrand_windowLoopFamily [Connecte
   have _ := @isSiteBondFamily_const_covariantDerivative_one
   have _ := @isSiteBondFamily_const_funLeftL2_snd
   have _ := @isBondSiteFamily_const_gaugeParameter_one
-  -- A vertex family in a free current gives one along `c = Qᵀ B`.
+  -- A vertex family in a free current gives one along `c = Qᵀ B`, with its symbols read at that of
+  -- `Qᵀ`.
   have _ := @isIntertwiningMap_currentAverageField
-  have _ := @exists_isVertexFamilyAlong_currentAverageField.{0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @isVertexFamilyAlong_currentAverageField.{0, 0, 0, 0, 0, 0, 0, 0}
   sorry
 
 /-- **Symbols and uniform estimates of the explicit fibre traces**

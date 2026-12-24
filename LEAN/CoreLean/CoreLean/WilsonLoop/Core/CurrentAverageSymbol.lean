@@ -15,13 +15,18 @@ symbol.  So a Bloch vertex family in a free current `c` gives one in `B` at `c =
 ## Main definitions
 
 * `ZeroCouplingSetting.currentAverageField`: `B ↦ Q_{n+1}ᵀ B` as a map of fields.
+* `ZeroCouplingSetting.chainAverageOneSymbol`, `ZeroCouplingSetting.currentAverageFieldSymbol`: the
+  symbols of `Q_{n+1}(1)` and of `Q_{n+1}ᵀ`.
 
 ## Main statements
 
 * `ZeroCouplingSetting.isIntertwiningMap_currentAverageField`,
-  `ZeroCouplingSetting.exists_hasFibreSymbol_currentAverageField`.
-* `ZeroCouplingSetting.exists_isVertexFamilyAlong_currentAverageField`: a Bloch vertex family in a
-  free current is a vertex family in `B` along `c = Qᵀ B`.
+  `ZeroCouplingSetting.hasFibreSymbol_currentAverageField`,
+  `ZeroCouplingSetting.continuous_currentAverageFieldSymbol`,
+  `ZeroCouplingSetting.currentAverageFieldSymbol_add_of_mem_cubicLattice`.
+* `ZeroCouplingSetting.isVertexFamilyAlong_currentAverageField`: a Bloch vertex family in a free
+  current with the symbols `s` is a vertex family in `B` along `c = Qᵀ B`, with the symbols `s` read
+  at the symbol of `Qᵀ`.
 
 ## References
 
@@ -53,7 +58,9 @@ local notation "fieldForm " D => RealForm.pi fun _ : D ↦ LieSpace.realForm h�
 local notation "cellForm " D => RealForm.piLp (fun _ : D ↦ LieSpace.realForm h𝔤) 2
 
 /-- **`B ↦ Q_{n+1}ᵀ B` as a map of fields** (Supplement `S-eq:current-leg`), from the bonds of the
-top lattice to those of the fine lattice. -/
+top lattice to those of the fine lattice: `currentAverageTranspose`, whose values are the currents
+of the level (an `L²` space), with values in the plain functions, which are the fields of the
+vertex families (`toLp_currentAverageField`). -/
 def currentAverageField (n m : ℕ) :
     (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace)
       →L[ℝ] (Fin 4 × Site (P.levelSize n m 0) → LieSpace G.lieInput_of_compactSpace) :=
@@ -76,23 +83,40 @@ theorem isIntertwiningMap_currentAverageField (n m : ℕ) :
   ⟨fun g B ↦ (congrArg WithLp.ofLp
     (P.currentAverageTranspose_translation n m g.toAdd B)).symm⟩
 
-/-- **`Qᵀ` has a continuous periodic fibre symbol along the chain** (Supplement `S-sec:symbols`,
-"Symbols"; `S-eq:current-leg`): that of the adjoint of `Q_{n+1}(1)`
-(`exists_hasFibreSymbol_seqComp_chainLevelStep_one`, `HasFibreSymbol.adjoint`) at the relabelling
-of the top fields (`hasFibreSymbol_complexTopFieldCast`), times the weight of the pairing. -/
-theorem exists_hasFibreSymbol_currentAverageField (n : ℕ) :
-    ∃ t : EuclideanSpace ℝ (Fin 4) →
-        (Fin 4 × Unit → 𝔤ᶜ) →ₗ[ℂ] (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ),
-      HasFibreSymbol atTop
-        (fun m ↦ (FundamentalChart.self
-          (Site ((P.chainScales n m).cellNum (n + 1)))).prodSnd (Fin 4))
-        (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-        (fun m ↦ (fieldForm (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)))).extendHom
-          (fieldForm (Fin 4 × Site (P.levelSize n m 0)))
-          (P.currentAverageField n m).toLinearMap) t ∧
-      Continuous t ∧ ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) π, ∀ p, t (p + ℓ) = t p := by
-  obtain ⟨q, hq, hc, hper, -⟩ :=
-    P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n (n + 1) le_rfl
+/-- **The symbol `q(p)` of `Q_{n+1}(1)`** (Supplement `S-sec:symbols`, "Symbols"), from the cells of
+the bonds of the fine lattice to those of the top lattice: the composite of the symbols of the
+steps (`exists_hasFibreSymbol_seqComp_chainLevelStep_one`), the only continuous and periodic symbol
+of `Q_{n+1}(1)` along the chain (`HasFibreSymbol.unique`). -/
+def chainAverageOneSymbol (n : ℕ) : EuclideanSpace ℝ (Fin 4) →
+    (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
+      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))) → 𝔤ᶜ) :=
+  (P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n (n + 1) le_rfl).choose
+
+/-- **The symbol `t(p) = L^{2(n+1)} q(p)^*` of `Q_{n+1}ᵀ`** (Supplement `S-eq:current-leg`,
+`S-sec:symbols`, "Symbols"), from the values at the bonds of a site of the top lattice to the cells
+of the bonds of the fine lattice: the adjoint of the symbol of `Q_{n+1}(1)`
+(`chainAverageOneSymbol`), whose cells of the top lattice have one point, times the weight of the
+pairing of the currents. -/
+def currentAverageFieldSymbol (n : ℕ) (p : EuclideanSpace ℝ (Fin 4)) :
+    (Fin 4 × Unit → 𝔤ᶜ) →ₗ[ℂ] (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ) :=
+  (((L : ℝ) ^ (2 * (n + 1)) : ℝ) : ℂ) •
+    ((cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
+        (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (P.chainAverageOneSymbol n p) ∘ₗ
+      LinearMap.funLeft ℂ 𝔤ᶜ
+        fun d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))) ↦ (d.1, ()))
+
+/-- **The fibres of `Qᵀ` along the chain are its symbol** (Supplement `S-sec:symbols`, "Symbols";
+`S-eq:current-leg`): `HasFibreSymbol.adjoint` for `Q_{n+1}(1)`, and the relabelling of the top
+fields (`hasFibreSymbol_complexTopFieldCast`). -/
+theorem hasFibreSymbol_currentAverageField (n : ℕ) :
+    HasFibreSymbol atTop
+      (fun m ↦ (FundamentalChart.self
+        (Site ((P.chainScales n m).cellNum (n + 1)))).prodSnd (Fin 4))
+      (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      (fun m ↦ (fieldForm (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)))).extendHom
+        (fieldForm (Fin 4 × Site (P.levelSize n m 0)))
+        (P.currentAverageField n m).toLinearMap) (P.currentAverageFieldSymbol n) := by
+  have hq := (P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n (n + 1) le_rfl).choose_spec.1
   have hQ (m : ℕ) := (isComplexification_bondTranslationRep
     ((P.towerTranslationHom n m 0).comp (AddMonoidHom.id _)) h𝔤).isIntertwiningMap_extendHom
       (isComplexification_bondTranslationRep
@@ -102,9 +126,6 @@ theorem exists_hasFibreSymbol_currentAverageField (n : ℕ) :
     (hq.adjoint (LieSpace.realForm h𝔤) (LieSpace.realForm h𝔤) (.of_forall hQ))
     (.of_forall fun m ↦ P.isIntertwiningMap_translation_complexTopFieldCast n m)).smul
       (((L : ℝ) ^ (2 * (n + 1)) : ℝ) : ℂ))
-  have hadj := RealForm.continuous_adjoint
-    (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1)))))
-    (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1))))))
   have e (m : ℕ) : (((L : ℝ) ^ (2 * (n + 1)) : ℝ) : ℂ) •
       ((cellForm _).extendHom (cellForm _) (P.chainAverageOne n m).adjoint ∘ₗ
         (fieldForm _).extendHom (cellForm _) (P.topFieldCast n m)) =
@@ -115,17 +136,31 @@ theorem exists_hasFibreSymbol_currentAverageField (n : ℕ) :
       RealForm.extendHom_incl, RealForm.extendHom_incl, Complex.coe_smul, ← map_smul]
     rfl
   simp only [e] at h
-  have ht := (((hadj.comp hc).linearMap_comp (continuous_const (y := LinearMap.funLeft ℂ 𝔤ᶜ
+  exact h
+
+/-- The symbol of `Qᵀ` is continuous in the momentum (Supplement `S-sec:symbols`, "Symbols"). -/
+theorem continuous_currentAverageFieldSymbol (n : ℕ) :
+    Continuous (P.currentAverageFieldSymbol n) := by
+  have hq := (P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n (n + 1) le_rfl).choose_spec.2.1
+  have hadj := RealForm.continuous_adjoint
+    (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1)))))
+    (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1))))))
+  exact ((hadj.comp hq).linearMap_comp (continuous_const (y := LinearMap.funLeft ℂ 𝔤ᶜ
     fun d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))) ↦ (d.1, ())))).const_smul
-      (((L : ℝ) ^ (2 * (n + 1)) : ℝ) : ℂ))
-  exact ⟨_, h, ht,
-    fun ℓ hℓ p ↦ by beta_reduce; rw [hper ℓ hℓ]⟩
+      (((L : ℝ) ^ (2 * (n + 1)) : ℝ) : ℂ)
+
+/-- The symbol of `Qᵀ` is periodic modulo `2πℤ⁴` (Supplement `S-sec:symbols`, "Symbols"). -/
+theorem currentAverageFieldSymbol_add_of_mem_cubicLattice (n : ℕ) (p : EuclideanSpace ℝ (Fin 4))
+    {ℓ : EuclideanSpace ℝ (Fin 4)} (hℓ : ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) π) :
+    P.currentAverageFieldSymbol n (p + ℓ) = P.currentAverageFieldSymbol n p := by
+  rw [currentAverageFieldSymbol, currentAverageFieldSymbol, chainAverageOneSymbol,
+    (P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n (n + 1) le_rfl).choose_spec.2.2.1 ℓ hℓ]
 
 /-- **A Bloch vertex family in the current is a vertex family along `c = Qᵀ B`** (Supplement
 `S-prop:current-terms`(d), `S-eq:vertex-symbols`): the symbols of the vertices at the plane waves
 of the top lattice are those at the Bloch waves of the current, read at the symbol of `Qᵀ`
 (`IsBlochVertexFamilyAlong.comp_field`, `IsBlochVertexFamilyAlong.isVertexFamilyAlong`). -/
-theorem exists_isVertexFamilyAlong_currentAverageField {n : ℕ} {D D' V' W' : Type*}
+theorem isVertexFamilyAlong_currentAverageField {n : ℕ} {D D' V' W' : Type*}
     [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W'] [Module ℂ W'] {Y Y' V W : ℕ → Type*}
     [∀ m, AddAction (Site ((P.chainScales n m).cellNum (n + 1))) (Y m)]
     [∀ m, AddAction (Site ((P.chainScales n m).cellNum (n + 1))) (Y' m)]
@@ -142,16 +177,17 @@ theorem exists_isVertexFamilyAlong_currentAverageField {n : ℕ} {D D' V' W' : T
     (h : IsBlochVertexFamilyAlong atTop c c' (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _)) e e'
       (fun m ↦ fieldForm (Fin 4 × Site (P.levelSize n m 0))) (fun m ↦ P.towerFieldRep n m 0)
       ρ σ A s) :
-    ∃ t : VertexSymbols (LieSpace G.lieInput_of_compactSpace) D V' D' W',
-      IsVertexFamilyAlong atTop c c' e e' ρ σ
-        (fun m q B ↦ A m q (P.currentAverageField n m B)) t := by
-  obtain ⟨t, ht, hc, hp⟩ := P.exists_hasFibreSymbol_currentAverageField n
+    IsVertexFamilyAlong atTop c c' e e' ρ σ (fun m q B ↦ A m q (P.currentAverageField n m B))
+      ((s.compField (P.currentAverageFieldSymbol n)).toVertexSymbols (LieSpace.realForm h𝔤)) := by
   have hf := h.comp_field (cz₁ := fun m ↦ (FundamentalChart.self
       (Site ((P.chainScales n m).cellNum (n + 1)))).prodSnd (Fin 4))
     (ez₁ := fun m ↦ fieldForm (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1))))
     (fun _ ↦ RealForm.isComplexification_translation _ _ _)
-    (T := P.currentAverageField n) (P.isIntertwiningMap_currentAverageField n) ht hp hc.continuousOn
-  exact ⟨_, hf.isVertexFamilyAlong⟩
+    (T := P.currentAverageField n) (P.isIntertwiningMap_currentAverageField n)
+    (P.hasFibreSymbol_currentAverageField n)
+    (fun ℓ hℓ p ↦ P.currentAverageFieldSymbol_add_of_mem_cubicLattice n p hℓ)
+    (P.continuous_currentAverageFieldSymbol n).continuousOn
+  exact hf.isVertexFamilyAlong
 
 end ZeroCouplingSetting
 
