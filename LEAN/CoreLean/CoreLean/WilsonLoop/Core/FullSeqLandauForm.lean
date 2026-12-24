@@ -74,6 +74,25 @@ theorem _root_.LinearMap.blockFormInverse_smul_isometry_comp {E F F' : Type*}
     smul_smul, ← sq, Ring.inverse_smul (pow_ne_zero 2 hc)]
   rfl
 
+/-- **The constrained minimiser under a change of units of the constraint**: for the constraint
+followed by an isometry `e` and multiplied by `c` it is `c⁻¹` times the minimiser composed with
+`e⁻¹`. -/
+theorem _root_.LinearMap.constrainedMinimiser_smul_isometry_comp {E F F' : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [NormedAddCommGroup F]
+    [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] [NormedAddCommGroup F']
+    [InnerProductSpace ℝ F'] [FiniteDimensional ℝ F'] (T : E →ₗ[ℝ] E) (Q : E →ₗ[ℝ] F)
+    (e : F ≃ₗᵢ[ℝ] F') {c : ℝ} (hc : c ≠ 0) :
+    T.constrainedMinimiser (c • (e.toLinearEquiv.toLinearMap ∘ₗ Q)) =
+      c⁻¹ • (T.constrainedMinimiser Q ∘ₗ e.symm.toLinearEquiv.toLinearMap) := by
+  rw [constrainedMinimiser, blockFormInverse_smul_isometry_comp T Q e hc,
+    LinearIsometryEquiv.adjoint_smul_comp]
+  refine LinearMap.ext fun x ↦ ?_
+  simp only [LinearMap.comp_apply, LinearMap.smul_apply, map_smul, LinearEquiv.conj_apply,
+    smul_smul, constrainedMinimiser]
+  rw [show (c ^ 2)⁻¹ * c = c⁻¹ by field_simp]
+  congr 3
+  exact e.symm_apply_apply _
+
 /-- **`𝐇 - Δ'_π + D R Dᵀ + b QᵀQ` under the change of units** `D ↦ c D`, `𝐇 ↦ c² 𝐇`, with the
 coefficients `c² a`, `c² b` and the gauge parameter of the Landau gauge. -/
 theorem WilsonLoop.landauOperator_sub_hessianDifferenceOperator_smul {X Y Yb Z : Type*}

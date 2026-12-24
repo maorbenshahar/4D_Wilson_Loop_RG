@@ -634,6 +634,7 @@ public import CoreLean.WilsonLoop.Core.FullSeqInverseForms
 public import CoreLean.WilsonLoop.Core.FullSeqLandauForm
 public import CoreLean.WilsonLoop.Core.FullSeqLayerEmbed
 public import CoreLean.WilsonLoop.Core.FullSeqLayers
+public import CoreLean.WilsonLoop.Core.FullSeqMinimiser
 public import CoreLean.WilsonLoop.Core.FullSeqOperators
 public import CoreLean.WilsonLoop.Core.FullSeqReFormOperator
 public import CoreLean.WilsonLoop.Core.FullSeqTranspose
