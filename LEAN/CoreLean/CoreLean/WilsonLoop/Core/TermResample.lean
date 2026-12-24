@@ -58,7 +58,9 @@ positive) and the shape of the expansion, and its image measure is the resamplin
   `t.mulBlock hg` is `g · 𝐓[F]`; `ExpansionTerm.complexIntegral_mulIntegrand_const`,
   `ExpansionTerm.toMeasure_mulIntegrand_ofReal`: the case of a constant;
   `ExpansionTerm.resample_mulBlock`: a weight which does not read
-  the field on `B` passes the resampling on `B`.
+  the field on `B` passes the resampling on `B`; `ExpansionTerm.mulIntegrand_mulBlock`,
+  `ExpansionTerm.mulIntegrand_resample`: both operations on a term with a further factor in its
+  integrand.
 * `ExpansionTerm.complexIntegral_resample_resample_comm`,
   `ExpansionTerm.toMeasure_resample_resample_comm` (the remark after `def:r-operation`): the
   resamplings of a term on disjoint sets of bonds commute, if neither kernel reads the other's set.
@@ -264,6 +266,13 @@ theorem IsPositive.mulBlock {t : ExpansionTerm.{u} V} (ht : t.IsPositive) (hg0 :
     (t.mulBlock hg).IsPositive :=
   isPositive_mulIntegrand ht _ fun _ ↦ Complex.zero_le_real.2 (hg0 _)
 
+/-- Multiplying by a real function of the block field commutes with multiplying the integrand. -/
+theorem mulIntegrand_mulBlock {W : t.Field → ℂ} (hW : Measurable W) :
+    (t.mulIntegrand W hW).mulBlock hg = (t.mulBlock hg).mulIntegrand W hW :=
+  ((t.mulIntegrand_mulIntegrand _ _ hW _).trans (t.withIntegrand_congr _ _
+    (funext fun x ↦ congrArg (t.integrand x * ·) (mul_comm _ _)))).trans
+    (t.mulIntegrand_mulIntegrand _ _ _ hW).symm
+
 /-- **The measure of a term multiplied by a nonnegative function `g` of the block field is its
 measure with the density `g`**, for every term: the positive part of `F g` is `F⁺ g`.  The measure
 `𝐓[F]` (`toMeasure`) is the image of `(Re F)⁺ τ`, the measure of the term only for a positive term;
@@ -368,16 +377,21 @@ theorem IsPositive.resample {t : ExpansionTerm.{u} (GField G m)} (ht : t.IsPosit
     (t.resample B κ).IsPositive := fun p ↦
   ht p.1
 
+/-- **The resampling of a term with a factor** is the resampling of the term with the factor at the
+first component (`integrand_resample`: the resampling reads the integrand at the old field). -/
+theorem mulIntegrand_resample {W : t.Field → ℂ} (hW : Measurable W) :
+    (t.mulIntegrand W hW).resample B κ =
+      (t.resample B κ).mulIntegrand (fun p ↦ W p.1) (hW.comp measurable_fst) :=
+  rfl
+
 /-- **Multiplying by a weight of the block field which does not read the field on `B` commutes
 with the resampling on `B`** (Core, `eq:r-component`): the resampled field agrees with the field
 off `B`. -/
 theorem resample_mulBlock {g : GField G m → ℝ} (hg : Measurable g)
     (hgB : ∀ v V, g (GField.glue B v V) = g V) :
     (t.mulBlock hg).resample B κ = (t.resample B κ).mulBlock hg :=
-  (t.resample B κ).withIntegrand_congr _ _ (funext fun p ↦ by
-    change t.integrand p.1 * (g (t.toBlock p.1) : ℂ) =
-      t.integrand p.1 * (g (GField.glue B p.2 (t.toBlock p.1)) : ℂ)
-    rw [hgB])
+  (t.mulIntegrand_resample B κ _).trans <| (t.resample B κ).withIntegrand_congr _ _ <|
+    funext fun p ↦ congrArg (fun y : ℝ ↦ t.integrand p.1 * (y : ℂ)) (hgB p.2 (t.toBlock p.1)).symm
 
 /-- **A property of the block field which survives a change of the field on `B` and holds on the
 carrier of `𝐓[F]` holds on that of the resampled term**: the integrand is that of the term at the

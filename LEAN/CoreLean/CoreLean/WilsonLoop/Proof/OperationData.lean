@@ -14,8 +14,6 @@ new terms needs.
 
 ## Main statements
 
-* `ParameterConstants.TubeSetting.IsOperationNumbers.hasBoxDensityBounds`: the densities of the
-  boxes of the operations are bounded along every history (`prop:box-denominator`).
 * `ParameterConstants.TubeSetting.exists_isConstruction_rOperationData_historyDensity`: the terms of
   `F_{n+1} T ϱ^h_n` have integrals over the old fields with the properties of the construction
   (`sorry`, a debt), for the component forms which the run carries;
@@ -43,14 +41,6 @@ namespace ParameterConstants.TubeSetting
 
 variable {L : ℕ} {PC : ParameterConstants L} (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G)
   (β : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ)
-
-variable {S 𝔇 x} in
-/-- **The densities of the boxes of the operations are bounded along every history** (Core,
-`prop:box-denominator`; `IsOperationNumbers.exists_hasBoxDensityBound`). -/
-theorem IsOperationNumbers.hasBoxDensityBounds (h : S.IsOperationNumbers 𝔇) (hR : S.IsRunData 𝔇)
-    (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n ≤ S.k) :
-    𝔇.HasBoxDensityBounds (S.parameterSystem x).coupling n := fun ℓ R _ h𝒳 ↦
-  h.exists_hasBoxDensityBound hR hx hn ℓ R h𝒳
 
 /-- **The terms of the densities of a history have fields**: at the order `0` the field is `V_0`,
 and at the order `n + 1` a term is formed from values of the old fields

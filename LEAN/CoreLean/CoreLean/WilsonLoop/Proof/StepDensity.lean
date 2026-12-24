@@ -359,7 +359,7 @@ theorem ParameterConstants.TubeSetting.IsOperationNumbers.isConstructionTorus {L
     {PC : ParameterConstants L} {S : PC.TubeSetting} {𝔇 : RunData S.cubeSystem G}
     (h : S.IsOperationNumbers 𝔇) : S.cubeSystem.IsConstructionTorus where
   twenty_mul_lt_size := by simpa [mul_assoc, S.cubeSystem_L] using h.twenty_mul_lt_size
-  le_size i hi := by simpa [mul_assoc, S.cubeSystem_L] using h.mul_le_size i hi
+  le_size i hi := by simpa [mul_assoc, S.cubeSystem_L] using h.fiveHundredSixteen_mul_le_size i hi
 
 namespace RunData
 

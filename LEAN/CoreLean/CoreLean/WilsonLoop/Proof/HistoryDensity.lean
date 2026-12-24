@@ -464,7 +464,8 @@ def runWithForms : (n : ℕ) → n ≤ C.k → Σ ϱ : Density C G n, ∀ i, (ϱ
 /-- **The densities of the run**, `ϱ_0 = ϱ₀` and `ϱ_{n+1} = 𝐑 F_{n+1} T ϱ_n` (`next`) with the
 coefficient `a n` of the factor of the step `n + 1`, for the orders `n ≤ k` of the cube system
 (Core, `thm:inductive`; [WL] `thm:densities`).  The step data and the integrals over the old fields
-of every step are those for the component forms `runForm`. -/
+of every step are those for the component forms `runForm`.  The forms `f₀` of the terms of `ϱ₀` are
+the argument, and `ϱ₀` is implicit in them. -/
 def run (n : ℕ) (h : n ≤ C.k) : Density C G n :=
   (𝔇.runWithForms f₀ a n h).1
 
@@ -574,7 +575,7 @@ structure IsStepNumbers (g : ℕ → ℝ) (n : ℕ) : Prop where
 `prop:box-denominator`, `eq:box-density`; `Label.HasBoxDensityBound`), for the stages of the
 couplings `g`, at every label, every isometry of every box and every set of small and old
 components.  For run data of a tube with the numbers of the operation this is
-`ParameterConstants.TubeSetting.IsOperationNumbers.exists_hasBoxDensityBound`. -/
+`ParameterConstants.TubeSetting.IsOperationNumbers.hasBoxDensityBounds`. -/
 def HasBoxDensityBounds (g : ℕ → ℝ) (m : ℕ) : Prop :=
   ∀ (ℓ : Label C m) (R : Finset (C.pi m ℓ.ord_le).Idx → SignedPerm (Fin 4))
     (𝒳 : Finset (Finset (C.pi m ℓ.ord_le).Idx)),

@@ -156,10 +156,14 @@ def initialForm (g : ℕ → ℝ) (i : (initial (C := C) (G := G) g).Index) :
   DensityTerm.ComponentForm.ofOrdZero (initialTerm (g 0)).toDensityTerm
     (MeasurableEquiv.refl _) (MeasurePreserving.id _) fun _ ↦ rfl
 
+/-- **The states of the terms of `ϱ₀` are local** (Core, `def:density`(iv)) for the component forms
+`initialForm` (`stateLocal_initialTerm`). -/
 theorem stateLocal_initialForm (g : ℕ → ℝ) (i : (initial (C := C) (G := G) g).Index) :
     (initialForm g i).StateLocal :=
   stateLocal_initialTerm (g 0)
 
+/-- **The states of the terms of `ϱ₀` are local component by component** for the component forms
+`initialForm` (`componentLocal_initialTerm`). -/
 theorem componentLocal_initialForm (g : ℕ → ℝ) (i : (initial (C := C) (G := G) g).Index) :
     (initialForm g i).ComponentLocal :=
   componentLocal_initialTerm (g 0)

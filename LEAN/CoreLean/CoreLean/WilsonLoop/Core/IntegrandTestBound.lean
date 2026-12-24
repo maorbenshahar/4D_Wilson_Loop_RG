@@ -174,9 +174,11 @@ def HasFreshTests (P : OperationParams) : Prop :=
   t.integrand =O[⊤] t.freshTest c P
 
 /-- `HasFreshTests` as a domination, for the lemmas on `=O[⊤]`. -/
-theorem HasFreshTests.isBigO {P : OperationParams} (h : t.HasFreshTests c P) :
-    t.integrand =O[⊤] t.freshTest c P :=
-  h
+theorem hasFreshTests_iff {P : OperationParams} :
+    t.HasFreshTests c P ↔ t.integrand =O[⊤] t.freshTest c P :=
+  Iff.rfl
+
+alias ⟨HasFreshTests.isBigO, _⟩ := hasFreshTests_iff
 
 /-- The integrand of a term which carries the tests of a fresh density vanishes where they do. -/
 theorem HasFreshTests.freshTest_ne_zero {P : OperationParams} (h : t.HasFreshTests c P)
