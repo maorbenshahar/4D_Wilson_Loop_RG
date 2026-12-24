@@ -69,7 +69,8 @@ theorem eventually_vary_expField (hG : G.LieInput) [NeZero m] (A : T → G.lie)
       expField hG V fun b ↦ LieSpace.psi hG (t • extendLie hG A b) (B b) := by
   have h (b) : ∀ᶠ t in 𝓝 (0 : ℝ),
       ‖LieSpace.val (t • extendLie hG A b)‖ + ‖LieSpace.val (B b)‖ < 1 / 10 := by
-    have : ContinuousAt (fun t : ℝ ↦ ‖LieSpace.val (t • extendLie hG A b)‖ + ‖LieSpace.val (B b)‖) 0 :=
+    have : ContinuousAt
+        (fun t : ℝ ↦ ‖LieSpace.val (t • extendLie hG A b)‖ + ‖LieSpace.val (B b)‖) 0 :=
       ((LieSpace.continuous_val.comp (continuous_id.smul continuous_const)).norm.add
         continuous_const).continuousAt
     exact this.eventually_lt continuousAt_const (by simpa using hB b)
