@@ -537,6 +537,7 @@ public import CoreLean.WilsonLoop.Core.FullSeqOperators
 public import CoreLean.WilsonLoop.Core.FullSeqReFormOperator
 public import CoreLean.WilsonLoop.Core.FullSeqTranspose
 public import CoreLean.WilsonLoop.Core.FurtherPotentials
+public import CoreLean.WilsonLoop.Core.GaugeActionAE
 public import CoreLean.WilsonLoop.Core.GaugeActionEquiv
 public import CoreLean.WilsonLoop.Core.GaugeDefectForm
 public import CoreLean.WilsonLoop.Core.GaugeFixedParametrisation

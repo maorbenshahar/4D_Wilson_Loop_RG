@@ -39,9 +39,6 @@ map preserving `τ_X`.
 * `GaugeAction.toBlock_fieldAct`: the map to `V_n` commutes with the action.
 * `GaugeAction.measurable_fieldAct`, `GaugeAction.measurePreserving_fieldAct`: the maps are Borel,
   jointly in the transformation and the field, and preserve the measure of the term.
-* `GaugeAction.IsInvariant.isStepGaugeInvariant`: **if the integrand is invariant under the action,
-  then `Φ` is invariant on every fibre under the gauge transformations of the step** (the proof of
-  `lem:step-term`).
 * `Density.isInvariant_initialTerm`, `Density.stateCovariant_initialTerm`: the term of `ϱ₀`.
 
 ## Implementation notes
@@ -226,31 +223,6 @@ theorem IsInvariant.mulIntegrand (h : a.IsInvariant t.integrand) {W : t.Field �
     (hW : Measurable W) (hWa : a.IsInvariant W) :
     (a.mulIntegrand W hW).IsInvariant (t.mulIntegrand W hW).integrand :=
   h.comp₂ hWa (· * ·)
-
-variable {a} in
-/-- **If the integrand of a term is invariant under the action, then `Φ` is invariant on every fibre
-under the gauge transformations of the step** (Core, the proof of `lem:step-term`, "The identity of
-the step": "So `Φ(V^u_n) = Φ(V_n)`"): the lift `ũ` of such a transformation `u` belongs to the group
-of the label (`Label.blockConst_mem_gaugeGroup`) and is `id` near the components, so it moves `V_n`
-only, by `u`; and the test function is gauge invariant (`HistoryTests.labelTest_gauge`).  With a
-further factor in the integrand ([WL], the proof of `prop:step-identity`: "We show that
-`𝒲_k(V_k^u) = 𝒲_k(V_k)` for these `u`") it is applied to `IsInvariant.mulIntegrand`. -/
-theorem IsInvariant.isStepGaugeInvariant [NeZero N] (h : a.IsInvariant t.integrand)
-    (c : DensityConstants C G) (hk : n < C.k) : f.IsStepGaugeInvariant c hk := by
-  refine .of_forall fun φ ↦ .of_isGaugeInvariantOn fun u hu V hV ↦ ?_
-  have hu' : ∀ z ∉ C.offCentrePoints n hk (t.label.gaugePoints hk ∅), u z = 1 :=
-    fun z hz ↦ GaugeTransform.mem_trivialOff.1 hu z (by simpa using hz)
-  let w : t.label.gaugeGroup G :=
-    ⟨(C.cells n hk.le).blockConst u, Label.blockConst_mem_gaugeGroup hu'⟩
-  have hw : t.label.latticeGauge w.1 = u := t.label.latticeGauge_blockConst u
-  have hred : a.IsInvariant (t.reducedIntegrand c) :=
-    h.comp₂ (a.isInvariant_comp_toBlock fun u V ↦ c.historyTests.labelTest_gauge t.label V u)
-      fun z s ↦ z / (s : ℂ)
-  have key := hred w (f.fibrePoint φ (GField.restrict t.haarBonds V))
-  rw [a.fieldAct_fibrePoint_of_eq_one (fun x hx ↦
-    Label.blockConst_eq_one_of_notMem_gaugeRegion hu'
-      (Label.notMem_gaugeRegion_of_mem_siteNbhd le_rfl hk hx)), hw, ← GField.restrict_smul] at key
-  exact key
 
 end CoreTerm
 
