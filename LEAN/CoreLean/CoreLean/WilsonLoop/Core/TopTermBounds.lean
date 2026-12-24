@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ComplexDerivFamily
 public import CoreLean.WilsonLoop.Core.LandauLineOperators
 public import CoreLean.WilsonLoop.Core.LevelLinearSetting
 public import CoreLean.WilsonLoop.Core.TopCurrentBounds
@@ -156,6 +157,15 @@ theorem eventually_hasTopFibreVertexBoundsAlong_cosetLevelMixedTerm [ConnectedSp
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
         (fun m q ↦ P.levelTransverseTermFamily n m q (n + 1)
           (P.cosetLevelMixedTerm n m (AddMonoidHom.id _) (planeWave q) · (n + 1))) C := by
+  -- The term is `-(S(B) - S(0)) J(U(B))`, `S(B)` being `Hᵀ K(U(B), ·) H` and linear in the current:
+  have _ := @complexVertex_sub_apply_of_eq_zero.{0, 0, 0, 0, 0, 0, 0}
+  have _ := @complexVertex₂_sub_apply_of_eq_zero.{0, 0, 0, 0, 0, 0, 0, 0, 0}
+  -- the derivative of `S`, a sum of composites and of their transposes
+  have _ := @complexDerivFamily_comp_comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @complexDerivFamily_adjoint.{0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @complexDerivFamily_add.{0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @complexDerivFamily_sub.{0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @complexDerivFamily_const_smul.{0, 0, 0, 0, 0, 0, 0, 0}
   -- The vertices of `H`, from the same operators on the complex lines (`S-lem:top-taylor` (ii)).
   have _ := @exists_retainedLandauOperatorsAt_isLandauLine_current
   sorry
