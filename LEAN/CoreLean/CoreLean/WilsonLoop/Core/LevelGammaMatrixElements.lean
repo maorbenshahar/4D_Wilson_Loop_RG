@@ -231,32 +231,10 @@ theorem exists_forall_isLandauLine_mem_pairDomain {ρ₀ B₆ a : ℝ} (hρ₀ :
           G.lieInput_of_compactSpace (AverageHolo.moveC oneC
             (PairConcrete.aC (oldSeq (P.levelSeqDom n m j hj) j) • A τ))) ∈
         PairDomain G.lieInput_of_compactSpace (oldSeq (P.levelSeqDom n m j hj) j) oneC a := by
-  have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)
-  set δ := min (1 / (48 * Real.sqrt N)) (min 1 (a / (2 * (1 + 1536 * N))))
-  have hδ : 0 < δ := lt_min (by positivity) (lt_min one_pos (by positivity))
-  -- every `ε ∈ [0, δ]` satisfies the conditions of `IsLandauLine.mem_pairDomain`
-  have hsmall : ∀ ε : ℝ, 0 ≤ ε → ε ≤ δ →
-      ε ≤ 1 / (48 * Real.sqrt N) ∧ ε + 512 * N * (2 * ε ^ 2 + ε ^ 3) < a := fun ε hε₀ hεδ ↦ by
-    have h1 : ε ≤ 1 := hεδ.trans ((min_le_right _ _).trans (min_le_left _ _))
-    have h2 : ε * (2 * (1 + 1536 * N)) ≤ a :=
-      (le_div_iff₀ (by positivity)).1 (hεδ.trans ((min_le_right _ _).trans (min_le_right _ _)))
-    refine ⟨hεδ.trans (min_le_left _ _), ?_⟩
-    have h3 : 2 * ε ^ 2 + ε ^ 3 ≤ 3 * ε := by nlinarith [mul_le_mul_of_nonneg_left h1 hε₀]
-    have hN : (0 : ℝ) ≤ N := Nat.cast_nonneg N
-    nlinarith [mul_le_mul_of_nonneg_left h3 (by positivity : (0 : ℝ) ≤ 512 * N)]
-  refine ⟨min ρ₀ (δ / (B₆ + 1)), lt_min hρ₀ (div_pos hδ (by linarith)), min_le_left _ _,
-    fun P n m B A hB hA j hj τ hτ ↦ ?_⟩
-  have hτρ := mem_ball_zero_iff.1 hτ
-  have h₀ : 0 ≤ B₆ * ‖τ‖ * ‖B‖ := by positivity
-  have h₁ : B₆ * ‖τ‖ * ‖B‖ ≤ δ := by
-    refine (mul_le_of_le_one_right (by positivity) hB).trans ?_
-    calc B₆ * ‖τ‖ ≤ B₆ * (δ / (B₆ + 1)) :=
-          mul_le_mul_of_nonneg_left (hτρ.le.trans (min_le_right _ _)) hB₆
-      _ ≤ δ := by
-          rw [mul_div_assoc', div_le_iff₀ (by linarith)]
-          nlinarith
-  exact hA.mem_pairDomain hj (ball_subset_ball (min_le_left _ _) hτ) (hsmall _ h₀ h₁).1
-    (hsmall _ h₀ h₁).2
+  obtain ⟨ρ, hρ, hρ₀', h⟩ := exists_radius_landauLine N hρ₀ hB₆ ha
+  refine ⟨ρ, hρ, hρ₀', fun P n m B A hB hA j hj τ hτ ↦ ?_⟩
+  obtain ⟨hε, hεa⟩ := h τ hτ ‖B‖ (norm_nonneg _) hB
+  exact hA.mem_pairDomain hj (ball_subset_ball hρ₀' hτ) hε hεa
 
 /-- **Along a complex line, the matrix elements of `Γ` are the real parts of the entries of
 `levelGamV`** (Core `def:unit-form`(iii), `def:unit-walks`(iii); Supplement `S-lem:top-taylor`(ii):

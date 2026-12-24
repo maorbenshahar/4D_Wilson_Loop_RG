@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.BlochHessianDifference
 import CoreLean.WilsonLoop.Core.ConstrainedInverseVertices
 import CoreLean.WilsonLoop.Core.GaugeParameterMultiplier
+import CoreLean.WilsonLoop.Core.LandauLineOperators
 import CoreLean.WilsonLoop.Core.LandauOperatorBlocks
 import CoreLean.WilsonLoop.Core.TopFormAssembly
 import CoreLean.WilsonLoop.Core.VertexCosetFields
@@ -95,6 +96,9 @@ theorem eventually_hasTopFibreVertexBoundsAlong_levelAnalyticTerm [ConnectedSpac
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
         (fun m q ↦ P.levelTransverseTermFamily n m q (n + 1)
           (P.levelAnalyticTerm n m · (n + 1))) C := by
+  -- The vertices of `(QGQ^*)⁻¹`: Cauchy's estimate on the complex lines of the background
+  -- (`S-lem:top-taylor` (ii)).
+  have _ := @exists_retainedLandauOperatorsAt_isLandauLine_current
   sorry
 
 /-- **The current term** `-P_T H₁ᵀ K(1, J(U)) H₁ P_T` satisfies `S-eq:top-vertices` (Supplement
@@ -151,6 +155,8 @@ theorem eventually_hasTopFibreVertexBoundsAlong_cosetLevelMixedTerm [ConnectedSp
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
         (fun m q ↦ P.levelTransverseTermFamily n m q (n + 1)
           (P.cosetLevelMixedTerm n m (AddMonoidHom.id _) (planeWave q) · (n + 1))) C := by
+  -- The vertices of `H`, from the same operators on the complex lines (`S-lem:top-taylor` (ii)).
+  have _ := @exists_retainedLandauOperatorsAt_isLandauLine_current
   sorry
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting
