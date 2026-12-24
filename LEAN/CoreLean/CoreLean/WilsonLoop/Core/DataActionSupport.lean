@@ -27,7 +27,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.Connected
 * `exists_supported_dataActionSlices`: the uniform choice of constants and charts in
   `thm:support`, with these slices.
 * `exists_supportNumbers`: numbers with `thm:support` and Core `lem:data-action` on the supports
-  (`WilsonLoop.SupportNumbers`); `dataAction_top_layer`: (iii) at the top layer.
+  (`WilsonLoop.SupportNumbers`).
 
 ## Implementation notes
 
@@ -453,20 +453,5 @@ theorem exists_supportNumbers (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) (mMin :
   unfold RetainedSupportMovedClosedChartAtScales at hclosed ⊢
   gconvert hclosed
   exact this.expansionOn R₁
-
-omit [CompactSpace G.carrier] [ConnectedSpace G.carrier] in
-/-- At the top layer the block condition drops out, as in Core `lem:free-hessian`. -/
-theorem dataAction_top_layer {L : ℕ} (s : WilsonLoop.SupportNumbers hG L) :
-    DataActionOnSupports hG L s.m₁ s.R₁ s.R₂ s.aV0 s.B₃ (3 / 4) fun Ccf T Ω U V D F r ↦
-      RetainedSupportInnerPrincipalReconstruction hG Ccf T Ω U V D F r ∧
-      ∀ (Z : Set (Tor (ellT T.L T.mT))) (hΩ : T.IsWide Ω), Ω = retainedSupportInner T T.mM s.R₁ Z →
-      ∀ δ, IsDataActionDirection (S := T) G Ω T.k δ →
-        HasDataActionExpansion hG (T.ef ⁻¹' Z) Ω U
-          (retainedSupportMovedForm hG (T.ef ⁻¹' Z) Ω hΩ U V D F) T.k δ := by
-  have hall := s.dataAction
-  unfold DataActionOnSupports at hall ⊢
-  gconvert hall
-  exact ⟨this.1, fun Z hw he δ hδ ↦
-    this.2 Z hw he _ δ hδ (vanishesOnNextBlocks_top δ)⟩
 
 end CoreLean.RetainedVariational

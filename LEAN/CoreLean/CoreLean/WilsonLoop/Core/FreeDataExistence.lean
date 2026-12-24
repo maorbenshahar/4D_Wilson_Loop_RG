@@ -1,13 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.DataActionGradient
-public import CoreLean.WilsonLoop.Core.DataActionSupport
-public import CoreLean.WilsonLoop.Core.FreeDataAction
-public import CoreLean.WilsonLoop.Core.FreeDataCriticalPoint
-public import CoreLean.WilsonLoop.Core.FreeDataEntryGauge
-public import CoreLean.WilsonLoop.Core.FreeDataGradient
-public import CoreLean.WilsonLoop.Core.FreeDataPropertyAt
-public import CoreLean.WilsonLoop.Core.FreeHessian
+public import CoreLean.WilsonLoop.Core.FreeDataConstants
 public import CoreLean.WilsonLoop.Core.SupportNumbersHessian
 
 /-!
@@ -15,8 +8,8 @@ public import CoreLean.WilsonLoop.Core.SupportNumbersHessian
 
 ## Main statements
 
-* `exists_isFreeDataConstants_isCriticalClosedConstants` asks for the constants of
-  `prop:free-data` with closed critical small fields.
+* `exists_isFreeDataConstants_isCriticalClosedConstants`: the constants of `prop:free-data`, with
+  closed critical small fields.
 * `free_data` gives the proposition by forgetting closedness.
 
 ## Implementation notes
@@ -27,7 +20,12 @@ the minimal sequences, large in terms of them (`eq:layer-condition`), then `c₉
 hypothesis `28 ≤ L` is that of the Core from `def:block-size` on.
 
 The field, its critical set and the predicates on the constants are defined in
-`FreeData`. The Hessian estimate uses those definitions in the proof of existence.
+`FreeData`.  The proof is assembled in `FreeDataConstants`: with the numbers `s` of `thm:support`,
+the least action near an outer field is a holomorphic function of the variation
+(`SupportNumbers.exists_isFreeDataAction`, "The function"), whose second derivative on the fields of
+the box is positive definite (`lem:free-hessian`), so that it has one critical point near the field
+("The contraction"), and every small extension is a gauge transform of a field of this ball ("The
+orbit", `CubeTestParams.IsFreeDataAction.freeDataProperty`).
 
 ## References
 
@@ -42,9 +40,9 @@ namespace WilsonLoop
 
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
 
-/-- **`prop:free-data` with closed critical small fields** (owed; implicit in the Core): for the
-numbers `K` of `thm:minimiser` beyond some thresholds (`MinimiserConstants.orbitRegime`) and every
-large block size `M_c = L^{eMc}` of the minimal sequences, "large" in terms of `K`, there are
+/-- **`prop:free-data` with closed critical small fields** (the closedness is implicit in the Core):
+for the numbers `K` of `thm:minimiser` beyond some thresholds (`MinimiserConstants.orbitRegime`) and
+every large block size `M_c = L^{eMc}` of the minimal sequences, "large" in terms of `K`, there are
 numbers `c₉`, `B₈` of `prop:free-data` (`MinimiserConstants.IsFreeDataConstants`) at which the
 critical small fields form a closed set (`MinimiserConstants.IsCriticalClosedConstants`).  This
 implies `free_data`, and the `c₉` of the later sections is to be taken from it.
@@ -66,33 +64,14 @@ theorem exists_isFreeDataConstants_isCriticalClosedConstants {r : ℝ} [Connecte
     (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
     ∀ᶠ K in MinimiserConstants.orbitRegime L hr hG, ∀ᶠ eMc in Filter.atTop, ∃ c₉ B₈ : ℝ,
       K.IsFreeDataConstants hr hG eMc c₉ B₈ ∧ K.IsCriticalClosedConstants hr hG eMc c₉ := by
-  -- Match the critical extensions on the entry bonds and compare them (lem:box-gauges(ii)).
-  have _ := @Scales.existsUnique_smul_eq_on_entryBonds
-  have _ := @Scales.hsDist_smul_le_of_eq_on_entryBonds
-  -- The lower bound for the second derivative (lem:free-hessian, with lem:box-gauges(iii)).
-  have _ := @MinimiserConstants.eventually_exists_isFreeHessianNumbers
-  -- The numbers of thm:support and lem:data-action, with the thresholds on K which they give.
-  have _ := @RetainedVariational.exists_supportNumbers
-  -- The same numbers serve lem:free-hessian.
-  have _ := @SupportNumbers.exists_forall_isHessianComparisonNumbers
-  -- The least action near V is a holomorphic function of the variation, with the gradient of
-  -- lem:data-action(ii) and the second derivative of lem:free-hessian ("The function").
-  have _ := @SupportNumbers.exists_isFreeDataAction
-  -- On the fields of the box it is holomorphic, real and coercive ("The gradient", "The second
-  -- derivative"), so its critical points form a holomorphic family of minima ("The contraction").
-  have _ := @CubeTestParams.IsFreeDataAction.isCoerciveHolomorphic
-  have _ := @RealForm.IsCoerciveHolomorphic.exists_differentiableOn_partialDual_eq_zero.{0, 0, 0}
-  have _ := @RealForm.IsCoerciveHolomorphic.exists_isMinOn_of_partialDual_eq_zero.{0, 0, 0}
-  -- The critical points in exponential coordinates, and the closed set which they form.
-  have _ := @CubeTestParams.IsFreeDataAction.isCriticalOn_expField_iff
-  have _ := @CubeTestParams.isClosed_criticalSmallSet
-  -- The conclusions at one outer field, for numbers related by inequalities: each small extension
-  -- is a gauge transform of a field of the ball, whose only minimum is the critical field.
-  have _ := @CubeTestParams.IsFreeDataAction.freeDataProperty
-  -- lem:data-action(i),(ii) with its own numbers, and (iii) on the top layer of any support.
-  have _ := @RetainedVariational.RetainedVariationalProblemOnSupportAt.exists_dataAction
-  have _ := @RetainedVariational.dataAction_top_layer
-  sorry
+  obtain ⟨s, -, hs⟩ := SupportNumbers.exists_forall_isHessianComparisonNumbers hL hr hG 0
+  filter_upwards [MinimiserConstants.eventually_isMinimalOrbit,
+    MinimiserConstants.eventually_holds s.thresholds] with K hk hK
+  obtain ⟨c, hc⟩ := hs K hk hK
+  filter_upwards [s.eventually_isFreeDataConstants hL hk hK (hc.mono fun _ h ↦ h.2)]
+    with eMc ⟨B₈, h⟩
+  obtain ⟨c₉, h₉⟩ := h.exists
+  exact ⟨c₉, B₈, h₉⟩
 
 /-- **`prop:free-data`** (Core, the minimiser with free data): for the numbers `K` of
 `thm:minimiser` beyond some thresholds (`MinimiserConstants.orbitRegime`) and every large block size

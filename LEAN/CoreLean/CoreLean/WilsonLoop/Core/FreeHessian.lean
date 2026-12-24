@@ -28,8 +28,7 @@ public import CoreLean.WilsonLoop.Core.MinimiserRegime
   and `thm:support`.
 * `MinimiserConstants.IsMinimalOrbit.exists_free_hessian` is Core `lem:free-hessian`:
   `Re 𝖰(δ) ≥ (8 ℓ⁴)⁻¹ ‖δ‖₂²` for `ℓ = 100 M`, with the numbers of the comparison.
-* `MinimiserConstants.eventually_exists_isHessianComparisonNumbers`,
-  `MinimiserConstants.eventually_exists_isFreeHessianNumbers`: so these numbers exist for the
+* `MinimiserConstants.eventually_exists_isHessianComparisonNumbers`: so these numbers exist for the
   numbers of `thm:minimiser` beyond some thresholds.
 
 ## Implementation notes
@@ -374,14 +373,5 @@ theorem MinimiserConstants.eventually_exists_isHessianComparisonNumbers [Connect
   obtain ⟨c, h⟩ := hK.exists_free_hessian hL hR₀ hT hbg (one_pos.trans_le hB₃) hm₂
     ((le_max_right _ _).trans hmL) hR' hT'.e₀_le hT'.R₀_le hT'.a₀v_le
   exact ⟨m, R₁, c, one_le_two.trans hm₂, (le_max_left _ _).trans hmL, h⟩
-
-/-- **The numbers of Core `lem:free-hessian` exist** for the numbers of `thm:minimiser` beyond some
-thresholds and every large block size `M_c` (`eventually_exists_isHessianComparisonNumbers`). -/
-theorem MinimiserConstants.eventually_exists_isFreeHessianNumbers [ConnectedSpace G.carrier]
-    {L : ℕ} (hL : 28 ≤ L) (hr : G.IsLogRadius r) (hG : G.LieInput) :
-    ∀ᶠ K in orbitRegime L hr hG, ∃ (m R₁ : ℕ) (c : FreeHessianNumbers),
-      ∀ᶠ eMc in Filter.atTop, K.IsFreeHessianNumbers hr hG eMc m R₁ c :=
-  (eventually_exists_isHessianComparisonNumbers hL hr hG 0).mono fun _ ⟨m, R₁, c, _, _, h⟩ ↦
-    ⟨m, R₁, c, h.mono fun _ h ↦ h.2⟩
 
 end CoreLean.WilsonLoop
