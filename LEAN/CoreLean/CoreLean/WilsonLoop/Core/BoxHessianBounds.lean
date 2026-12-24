@@ -33,9 +33,9 @@ namespace CoreLean.WilsonLoop
 variable {s ℓ Q B : ℝ}
 
 /-- The lower bound for `H₂` in Core `prop:box-denominator`. The hypothesis `hp`
-is the crossing-bond version of `lem:axial-poincare`, applied componentwise.
-`CoreLean.Axial.axial_poincare` treats the interior bonds. Including the crossing
-bonds uses vanishing on the joining bond of `G_r` and at most `ℓ / 16` sites per side. -/
+is the crossing-bond version of `lem:axial-poincare`, applied componentwise. It is proved as
+`axial_poincare_box_of_crossing`, for forms vanishing on the tree and the joining bond of `G_r`
+of a box with at most `ℓ / 16` sites per side. -/
 theorem mul_sq_le_sub_of_poincare {energy Q₀ : ℝ} (hℓ : 0 < ℓ)
     (hp : s ^ 2 ≤ 4 * ℓ ^ 5 * energy) (h₀ : energy ≤ Q₀)
     (hQ : Q₀ - (16 * ℓ ^ 5)⁻¹ * s ^ 2 ≤ Q) (hB : |B| ≤ (16 * ℓ ^ 5)⁻¹ * s ^ 2) :
