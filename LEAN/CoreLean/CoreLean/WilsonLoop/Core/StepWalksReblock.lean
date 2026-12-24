@@ -24,9 +24,9 @@ factor `L²`.
 * `gammaS_retainedBaseReblock`: `Γ_S` is the same for the two sequences of the step.
 * `IsWalkStep.ten_mul_pow_sub_two_lt`: `10 L^{m_M - 2} < L^{m_T}` at a step as in the Core with
   `L ≥ 4`; `IsWalkStep.add_two_le_mM` gives `m_w ≤ m_M - 2`.
-* `IsDataParamFamilyOn.exists_of_reblock`: a family for the sequence with the block size `L^m`
-  gives one for the sequence of the step, with the same constants, which expands operators in the
-  same relation to the quadruple and the coordinate setting.
+* `IsDataParamFamilyOn.exists_of_reblock` transports a family from block size `L^m` to the
+  sequence of the step with the same constants and expansion condition
+  (`IsDataParamFamilyOn.ExpandsIn`).
 * `IsSecondEntryWalks.exists_of_reblock`, `IsShiftedResolventWalksOn.exists_of_reblock`: the cases
   of the families of `Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)` and of the shifted resolvents of `Γ_S(𝐔, 𝐉)`.
 
@@ -138,47 +138,52 @@ private theorem reblock_separation_eq (hwm : mw ≤ m) (hm : m ≤ S.mM) :
 
 /-! ### The families -/
 
+variable {E : ℝ → Config N (SequenceAverages.N0 (oldSeq S n)) →
+  Form1 N (SequenceAverages.N0 (oldSeq S n)) → CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n →
+  (((LBond (oldSeq S n) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
+    (LBond (oldSeq S n) → Matrix (Fin N) (Fin N) ℂ)) → Prop) → Prop}
+
+variable (E) in
+/-- **The expansion condition of `lem:unit-second-entry`(ii),(iii)**. At each admissible
+quadruple and step coordinate setting, `E x U J σ P` takes `P X` to mean that the family
+expands `X`. The condition `∃ X, R x U J σ X ∧ P X` covers any relation `R` on operators. -/
+def IsDataParamFamilyOn.ExpandsIn {hmw : mw ≤ S.mM} {hC : RetainedBaseCells (oldSeq S n) mw}
+    {hM hR} {hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR Set.univ}
+    (𝔔 : DomFamily (S := retainedBaseReblock (oldSeq S n) mw hmw hC) (hM := hM) (hR := hR)
+      (N := N)) (aw : ℝ) (s : Set ℝ) (F : DataParamFamily hD RW N) : Prop :=
+  ∀ x ∈ s, ∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ → ∀ σ, IsStepCoord S n rM Φ.U σ →
+    E x Φ.U Φ.J σ ((F.eval x).IsExpansion Φ)
+
 omit [NeZero N] in
-/-- **A family for the walks of a step from a smaller block size of the sequence of the step**
-(`lem:unit-second-entry`, `thm:unit-lattice`(v)).  Let `E x 𝐔 𝐉 σ X` be a relation between a
-parameter `x`, a configuration, a form, a coordinate setting of the step and an operator `X` on the
-data.  If the sequence of the step with the block size `L^m`, `m_w ≤ m ≤ m_M`, has a family with
-`IsDataParamFamilyOn` on `𝔔_{ΓX}` which at the quadruples of `thm:walks` is an expansion of an
-operator in the relation `E`, so has the sequence of the step, with the same constants. -/
-theorem IsDataParamFamilyOn.exists_of_reblock {s : Set ℝ} {B : ℝ → ℝ} {δ : ℝ}
-    {E : ℝ → Config N (SequenceAverages.N0 (oldSeq S n)) →
-      Form1 N (SequenceAverages.N0 (oldSeq S n)) → CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n →
-      ((LBond (oldSeq S n) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
-        (LBond (oldSeq S n) → Matrix (Fin N) (Fin N) ℂ)) → Prop} (hwm : mw ≤ m)
+/-- **Transport of a family and its expansion condition from a smaller block size**
+(`lem:unit-second-entry`, `thm:unit-lattice`(v)). Reblocking at `m_w ≤ m ≤ m_M` preserves
+the constants and any condition `E` on the operators expanded at each quadruple. -/
+theorem IsDataParamFamilyOn.exists_of_reblock {s : Set ℝ} {B : ℝ → ℝ} {δ : ℝ} (hwm : mw ≤ m)
     (H : ∀ hmw hC hM hR (hD : GridDirichlet
         (retainedBaseReblock (oldSeq (retainedBaseReblock S m hm hCm) n) mw hmw hC) hM hR Set.univ),
       ∃ F : DataParamFamily hD RW N, IsDataParamFamilyOn (S := retainedBaseReblock S m hm hCm)
         hG Sb (d.qGamX G hM hR n γ β) s B δ F ∧
-        ∀ x ∈ s, ∀ Φ, IsWalkQuad (S := retainedBaseReblock S m hm hCm) G hD RW
-          (d.qGamX G hM hR n γ β) aw Φ → ∀ σ, IsStepCoord S n rM Φ.U σ →
-            ∃ X, E x Φ.U Φ.J σ X ∧ (F.eval x).IsExpansion Φ X)
+        IsDataParamFamilyOn.ExpandsIn (S := retainedBaseReblock S m hm hCm) E
+          (d.qGamX G hM hR n γ β) aw s F)
     {hmw : mw ≤ S.mM} {hC : RetainedBaseCells (oldSeq S n) mw} {hM hR}
     (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR Set.univ) :
     ∃ F : DataParamFamily hD RW N,
       IsDataParamFamilyOn hG Sb (d.qGamX G hM hR n γ β) s B δ F ∧
-      ∀ x ∈ s, ∀ Φ, IsWalkQuad G hD RW (d.qGamX G hM hR n γ β) aw Φ →
-        ∀ σ, IsStepCoord S n rM Φ.U σ → ∃ X, E x Φ.U Φ.J σ X ∧ (F.eval x).IsExpansion Φ X := by
-  obtain ⟨F, h₁, h₂, h₃, h₄, h₅, h₆⟩ := of_separation_eq
-    (T := retainedBaseReblock (oldSeq S n) mw hmw hC)
-    (P := fun r hr hs ↦ ∀ hM hR (hD : GridDirichlet
-        (withSeparation (retainedBaseReblock (oldSeq S n) mw hmw hC) r hr hs) hM hR Set.univ),
+      IsDataParamFamilyOn.ExpandsIn E (d.qGamX G hM hR n γ β) aw s F := by
+  let T := retainedBaseReblock (oldSeq S n) mw hmw hC
+  let V := SetLike.coe (lieCData hG (oldSeq S n))
+  obtain ⟨F, h₁, h₂, h₃, h₄, h₅, h₆⟩ := of_separation_eq (T := T)
+    (P := fun r hr hs ↦ ∀ hM hR (hD : GridDirichlet (withSeparation T r hr hs) hM hR Set.univ),
+      let 𝔔 := d.qGamX G hM hR n γ β
       ∃ F : DataParamFamily hD RW N,
-        (∀ x ∈ s, (F.eval x).IsFamily G (dataKind _) (dataKind _) (d.qGamX G hM hR n γ β)
-          (B x) 0 δ) ∧
-        (∀ x ∈ s, (F.eval x).MapsToOn (d.qGamX G hM hR n γ β)
-          (SetLike.coe (lieCData hG (oldSeq S n))) (SetLike.coe (lieCData hG (oldSeq S n)))) ∧
+        (∀ x ∈ s, (F.eval x).IsFamily G (dataKind _) (dataKind _) 𝔔 (B x) 0 δ) ∧
+        (∀ x ∈ s, (F.eval x).MapsToOn 𝔔 V V) ∧
         (∀ x ∈ s, (F.eval x).IsCompressedBy (restrS S n Sb) (restrS S n Sb)) ∧
-        (∀ x ∈ s, (F.eval x).IsPairFunction G (d.qGamX G hM hR n γ β)) ∧
+        (∀ x ∈ s, (F.eval x).IsPairFunction G 𝔔) ∧
         (∀ ι Φ, ContinuousOn (fun x ↦ F.term x ι Φ) s) ∧
-        ∀ x ∈ s, ∀ Φ, WalkFamilies.Admissible hD RW (d.qGamX G hM hR n γ β) Set.univ Φ →
-          WalkConfig G (withSeparation (retainedBaseReblock (oldSeq S n) mw hmw hC) r hr hs)
-            Set.univ aw Φ.U → IsFormQuad G Φ → ∀ σ, IsStepCoord S n rM Φ.U σ →
-          ∃ X, E x Φ.U Φ.J σ X ∧ (F.eval x).IsExpansion Φ X)
+        ∀ x ∈ s, ∀ Φ, WalkFamilies.Admissible hD RW 𝔔 Set.univ Φ →
+          WalkConfig G (withSeparation T r hr hs) Set.univ aw Φ.U → IsFormQuad G Φ →
+          ∀ σ, IsStepCoord S n rM Φ.U σ → E x Φ.U Φ.J σ ((F.eval x).IsExpansion Φ))
     (reblock_separation_eq hwm hm)
     (retainedBaseReblock (oldSeq (retainedBaseReblock S m hm hCm) n) mw hwm hC).one_le_R
     (retainedBaseReblock (oldSeq (retainedBaseReblock S m hm hCm) n) mw hwm hC).sep
@@ -202,20 +207,17 @@ theorem IsSecondEntryWalks.exists_of_reblock {B δ : ℝ} (hwm : mw ≤ m)
     {hmw : mw ≤ S.mM} {hC : RetainedBaseCells (oldSeq S n) mw} {hM hR}
     (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR Set.univ) :
     ∃ F : DataFamily hD RW N, IsSecondEntryWalks hG Sb (d.qGamX G hM hR n γ β) aw rM B δ F := by
-  -- the family as one which does not depend on the parameter
   obtain ⟨F, hF, hexp⟩ := IsDataParamFamilyOn.exists_of_reblock (s := {0}) (B := fun _ ↦ B)
-    (E := fun _ U J σ X ↦
-      X = GammaS hG S n Set.univ U J σ Sb - GammaS hG S n Set.univ U 0 σ Sb) hwm
+    (E := fun _ U J σ P ↦
+      P (GammaS hG S n Set.univ U J σ Sb - GammaS hG S n Set.univ U 0 σ Sb)) hwm
     (fun hmw hC hM hR hD ↦ by
       obtain ⟨F, hF⟩ := H hmw hC hM hR hD
       refine ⟨ParamWalkTermFamily.const F, ⟨fun _ _ ↦ hF.toIsDataFamilyOn,
         fun _ _ ↦ hF.isPairFunction, fun _ _ ↦ continuousOn_const⟩, fun _ _ Φ hΦ σ hσ ↦ ?_⟩
       have e J := gammaS_retainedBaseReblock hG S n hm hCm Set.univ Φ.U J σ Sb
-      exact ⟨_, congrArg₂ (· - ·) (e Φ.J) (e 0), hF.isExpansion Φ hΦ σ hσ⟩) hD
+      exact congrArg₂ (· - ·) (e Φ.J) (e 0) ▸ hF.isExpansion Φ hΦ σ hσ) hD
   have h0 : (0 : ℝ) ∈ ({0} : Set ℝ) := Set.mem_singleton 0
-  refine ⟨F.eval 0, ⟨hF.isDataFamilyOn 0 h0, hF.isPairFunction 0 h0, fun Φ hΦ σ hσ ↦ ?_⟩⟩
-  obtain ⟨_, rfl, hX⟩ := hexp 0 h0 Φ hΦ σ hσ
-  exact hX
+  exact ⟨F.eval 0, hF.isDataFamilyOn 0 h0, hF.isPairFunction 0 h0, hexp 0 h0⟩
 
 /-- **The families of the shifted resolvents from a smaller block size of the sequence of the
 step** (`lem:unit-second-entry`(iii), `thm:unit-lattice`(v)): if the sequence of the step with the
@@ -233,21 +235,16 @@ theorem IsShiftedResolventWalksOn.exists_of_reblock {s : Set ℝ} {c : ℝ → �
     ∃ F : DataParamFamily hD RW N,
       IsShiftedResolventWalksOn hG Sb (d.qGamX G hM hR n γ β) aw rM s c B δ F := by
   obtain ⟨F, hF, hexp⟩ := IsDataParamFamilyOn.exists_of_reblock
-    (E := fun x U J σ X ↦ ∃ Y, ContinuousLinearMap.IsInverseOn (restrS S n Sb)
+    (E := fun x U J σ P ↦ ∃ Y, ContinuousLinearMap.IsInverseOn (restrS S n Sb)
       (SetLike.coe (lieCData hG (oldSeq S n)))
       ((x : ℂ) • restrS S n Sb + GammaS hG S n Set.univ U J σ Sb) Y ∧
-      X = Y - c x • restrS S n Sb) hwm
+      P (Y - c x • restrS S n Sb)) hwm
     (fun hmw hC hM hR hD ↦ by
       obtain ⟨F, hF⟩ := H hmw hC hM hR hD
       refine ⟨F, hF.toIsDataParamFamilyOn, fun x hx Φ hΦ σ hσ ↦ ?_⟩
-      obtain ⟨Y, hY, hexp⟩ := hF.isExpansion x hx Φ hΦ σ hσ
-      have e := gammaS_retainedBaseReblock hG S n hm hCm Set.univ Φ.U Φ.J σ Sb
-      exact ⟨_, ⟨Y, (congrArg (fun A : (LBond (oldSeq S n) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
-          (LBond (oldSeq S n) → Matrix (Fin N) (Fin N) ℂ) ↦
-        ContinuousLinearMap.IsInverseOn (restrS S n Sb) (SetLike.coe (lieCData hG (oldSeq S n)))
-          ((x : ℂ) • restrS S n Sb + A) Y) e).mp hY, rfl⟩, hexp⟩) hD
-  refine ⟨F, ⟨hF, fun x hx Φ hΦ σ hσ ↦ ?_⟩⟩
-  obtain ⟨_, ⟨Y, hY, rfl⟩, hX⟩ := hexp x hx Φ hΦ σ hσ
-  exact ⟨Y, hY, hX⟩
+      have h := hF.isExpansion x hx Φ hΦ σ hσ
+      erw [gammaS_retainedBaseReblock] at h
+      exact h) hD
+  exact ⟨F, hF, hexp⟩
 
 end CoreLean.WilsonLoop
