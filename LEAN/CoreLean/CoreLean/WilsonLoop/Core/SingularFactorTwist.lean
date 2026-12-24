@@ -18,8 +18,8 @@ the periodic parts, while the family itself is not bounded uniformly in the spac
 
 ## Main statements
 
-* `IsSingularFactor.of_phaseTwist`: the bounds of a singular factor from those on the periodic
-  parts.
+* `IsSingularFactor.of_phaseTwist`, `IsRegularFactor.of_phaseTwist`: the bounds of a singular and
+  of a regular factor from those on the periodic parts.
 * `isSingularFactor_pinv`: `B⁺` is a singular factor of the degree `1`.
 * `isSingularFactor_comp_pinv`: the projection `B B⁺` onto the range is one of the degree `0`.
 
@@ -41,37 +41,46 @@ variable {ι : Type*} [Fintype ι] {D D' : Type*} [Fintype D] [Fintype D']
   {R R' M K a c : ℝ}
   {s : EuclideanSpace ℝ ι → PiLp 2 (fun _ : D ↦ V) →L[ℂ] PiLp 2 fun _ : D' ↦ W}
 
-/-- **The bounds of a singular factor from those on the periodic parts of the fields**: the phases,
-of the sizes `R` and `R'`, cost `(R' + R) ‖s‖`. -/
+/-- **The derivative of a bounded family from that on the periodic parts of the fields**: the
+phases, of the sizes `R` and `R'`, cost `(R' + R) ‖s‖`. -/
+theorem _root_.HasFDerivBound.of_phaseTwist {q : EuclideanSpace ℝ ι} (hR : 0 ≤ R) (hR' : 0 ≤ R')
+    (hφ : ∀ d, ‖φ d‖ ≤ R) (hφ' : ∀ d, ‖φ' d‖ ≤ R') (hn : ‖s q‖ ≤ M)
+    (hd : HasFDerivBound (phaseTwist φ' φ s) M q) : HasFDerivBound s ((1 + (R' + R)) * M) q := by
+  have hs : DifferentiableAt ℝ s q := by
+    have h := hd.differentiableAt.phaseTwist (φ := -φ) (φ' := -φ')
+    rwa [phaseTwist_neg_phaseTwist] at h
+  have hM := hd.nonneg
+  refine ⟨hs, opNorm_le_bound _ (by positivity) fun v ↦ ?_⟩
+  refine (norm_fderiv_apply_le_phaseTwist hR hR' hφ hφ' hs v).trans ?_
+  exact (add_le_add (hd.norm_fderiv_apply_le v)
+    (mul_le_mul_of_nonneg_left hn (by positivity))).trans_eq (by ring)
+
+/-- **The bounds of a singular factor from those on the periodic parts of the fields**
+(`HasFDerivBound.of_phaseTwist`). -/
 theorem IsSingularFactor.of_phaseTwist (hp : MomentumPeriodic s) (hR : 0 ≤ R) (hR' : 0 ≤ R')
     (hφ : ∀ d, ‖φ d‖ ≤ R) (hφ' : ∀ d, ‖φ' d‖ ≤ R')
     (hn : ∀ q, 0 < momentumDist q → ‖s q‖ ≤ M * momentumDist q ^ (-a))
     (hd : ∀ q, 0 < momentumDist q → HasFDerivBound (phaseTwist φ' φ s)
       (M * momentumDist q ^ (-a) * (1 + (momentumDist q)⁻¹)) q) :
-    IsSingularFactor a ((1 + (R' + R)) * M) s where
-  periodic := hp
-  differentiableAt q hq := by
-    have h := (hd q hq).differentiableAt.phaseTwist (φ := -φ) (φ' := -φ')
-    rwa [phaseTwist_neg_phaseTwist] at h
-  norm_le q hq := by
-    have h := (norm_nonneg _).trans (hn q hq)
-    rw [mul_assoc]
-    exact (hn q hq).trans (le_mul_of_one_le_left h (by linarith))
-  norm_fderiv_le q hq := by
-    have hs : DifferentiableAt ℝ s q := by
-      have h := (hd q hq).differentiableAt.phaseTwist (φ := -φ) (φ' := -φ')
-      rwa [phaseTwist_neg_phaseTwist] at h
-    have hM := (norm_nonneg _).trans (hn q hq)
-    have h1 : 0 ≤ (momentumDist q)⁻¹ := inv_nonneg.2 hq.le
-    refine opNorm_le_bound _ (mul_nonneg (by rw [mul_assoc]; positivity) (by positivity))
-      fun v ↦ ?_
-    refine (norm_fderiv_apply_le_phaseTwist hR hR' hφ hφ' hs v).trans ?_
-    have h2 := (hd q hq).norm_fderiv_apply_le v
-    have h3 : (R' + R) * ‖v‖ * ‖s q‖ ≤
-        (R' + R) * ‖v‖ * (M * momentumDist q ^ (-a) * (1 + (momentumDist q)⁻¹)) :=
-      mul_le_mul_of_nonneg_left ((hn q hq).trans (le_mul_of_one_le_right hM (by linarith)))
-        (by positivity)
-    exact (add_le_add h2 h3).trans_eq (by ring)
+    IsSingularFactor a ((1 + (R' + R)) * M) s := by
+  have h (q) (hq : 0 < momentumDist q) := HasFDerivBound.of_phaseTwist hR hR' hφ hφ'
+    ((hn q hq).trans (le_mul_of_one_le_right ((norm_nonneg _).trans (hn q hq))
+      (le_add_of_nonneg_right (inv_nonneg.2 hq.le)))) (hd q hq)
+  refine ⟨hp, fun q hq ↦ (h q hq).differentiableAt, fun q hq ↦ ?_, fun q hq ↦
+    (h q hq).norm_fderiv_le.trans_eq (by ring)⟩
+  rw [mul_assoc]
+  exact (hn q hq).trans
+    (le_mul_of_one_le_left ((norm_nonneg _).trans (hn q hq)) (by linarith))
+
+/-- **The bounds of a regular factor from those on the periodic parts of the fields**
+(`HasFDerivBound.of_phaseTwist`). -/
+theorem IsRegularFactor.of_phaseTwist (hp : MomentumPeriodic s) (hR : 0 ≤ R) (hR' : 0 ≤ R')
+    (hφ : ∀ d, ‖φ d‖ ≤ R) (hφ' : ∀ d, ‖φ' d‖ ≤ R') (hn : ∀ q, ‖s q‖ ≤ M)
+    (hd : ∀ q, HasFDerivBound (phaseTwist φ' φ s) M q) :
+    IsRegularFactor ((1 + (R' + R)) * M) s := by
+  have h (q) := HasFDerivBound.of_phaseTwist hR hR' hφ hφ' (hn q) (hd q)
+  exact ⟨hp, fun q ↦ (h q).differentiableAt, fun q ↦ (hn q).trans
+    (le_mul_of_one_le_left (hd q).nonneg (by linarith)), fun q ↦ (h q).norm_fderiv_le⟩
 
 /-! ### Pseudo-inverses -/
 

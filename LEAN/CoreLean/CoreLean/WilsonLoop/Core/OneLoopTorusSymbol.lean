@@ -14,6 +14,7 @@ off the singular points `q ≡ 0` and `q ≡ -p`, and a sum of one-loop integran
 ## Main definitions
 
 * `IsSingularFactor a M s`: the singular factors `s(q)` of the degree `a`, with the constant `M`.
+* `IsRegularFactor M s`: the regular factors, bounded by `M` with their derivatives everywhere.
 * `IsOneLoopTorusSymbol D M f`: the functions `f(q, p)` of the two momenta which are periodic,
   continuous off the singular points and sums of one-loop integrands of total degree at most `D`.
 * `IsOneLoopTorusSymbol.fibreSymbol`: such a function as a one-loop fibre symbol
@@ -50,7 +51,8 @@ variable {ι : Type*} [Fintype ι] {E F G : Type*} [NormedAddCommGroup E] [Norme
 /-- **A singular factor of the degree `a`** (Supplement `S-sec:symbols`, "Bloch norms",
 `S-prop:current-terms`(d)): a function `s` of one momentum, periodic modulo `2π ℤ^ι`, differentiable
 off the period lattice, with `‖s(q)‖ ≤ M d(q)^{-a}` and `‖s'(q)‖ ≤ M d(q)^{-a} (1 + d(q)⁻¹)`.  The
-regular factors have the degree `0`, and a bounded derivative (`IsSingularFactor.of_regular`). -/
+regular factors (`IsRegularFactor`) have the degree `0`, and a bounded derivative
+(`IsRegularFactor.isSingularFactor`). -/
 structure IsSingularFactor (a M : ℝ) (s : EuclideanSpace ℝ ι → F) : Prop where
   periodic : MomentumPeriodic s
   differentiableAt : ∀ q, 0 < momentumDist q → DifferentiableAt ℝ s q
@@ -70,6 +72,26 @@ theorem IsSingularFactor.of_regular {M : ℝ} {s : EuclideanSpace ℝ ι → F} 
     have hM : 0 ≤ M := (norm_nonneg _).trans (hs q)
     simpa using (hs' q).trans
       (le_mul_of_one_le_right hM (le_add_of_nonneg_right (inv_nonneg.2 hq.le)))
+
+/-- **A regular factor** (Supplement `S-prop:current-terms`(d)): a function `s` of one momentum,
+periodic modulo `2π ℤ^ι` and differentiable everywhere, bounded by `M` together with its
+derivative. -/
+structure IsRegularFactor (M : ℝ) (s : EuclideanSpace ℝ ι → F) : Prop where
+  periodic : MomentumPeriodic s
+  differentiable : Differentiable ℝ s
+  norm_le : ∀ q, ‖s q‖ ≤ M
+  norm_fderiv_le : ∀ q, ‖fderiv ℝ s q‖ ≤ M
+
+/-- **A regular factor is a singular factor of the degree `0`** with the same constant. -/
+theorem IsRegularFactor.isSingularFactor {M : ℝ} {s : EuclideanSpace ℝ ι → F}
+    (h : IsRegularFactor M s) : IsSingularFactor 0 M s :=
+  .of_regular h.periodic h.differentiable h.norm_le h.norm_fderiv_le
+
+theorem IsRegularFactor.mono {M M' : ℝ} {s : EuclideanSpace ℝ ι → F} (h : IsRegularFactor M s)
+    (hM : M ≤ M') : IsRegularFactor M' s :=
+  { h with
+    norm_le := fun q ↦ (h.norm_le q).trans hM
+    norm_fderiv_le := fun q ↦ (h.norm_fderiv_le q).trans hM }
 
 /-- A constant is a singular factor of the degree `0`. -/
 theorem isSingularFactor_const (x : F) :

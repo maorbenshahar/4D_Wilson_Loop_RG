@@ -11,8 +11,8 @@ The insertions of a current in the operator `G₁(1, c)⁻¹` of a level (Core
 Landau gauge at `U = 1`: the gauge parameter `λ = G' R Dᵀ`, `D λ`, the propagator `Δ_𝖺⁻¹`, the
 average `Q` and the minimiser `H = Δ_𝖺⁻¹ Qᵀ (Q Δ_𝖺⁻¹ Qᵀ)⁻¹`.  Their symbols are periodic, and in
 the units of the level they are bounded with their derivatives by a constant which depends on `L`
-and `G` only, uniformly in the step, the level and the regime.  So they are singular factors of the
-degree `0` (`IsSingularFactor`), the regular factors of Supplement `S-prop:current-terms`(d).
+and `G` only, uniformly in the step, the level and the regime.  So they are regular
+factors (`IsRegularFactor`) in the sense of Supplement `S-prop:current-terms`(d).
 
 The source bounds these factors by the decay of the kernels.  Here the bounds are those of
 `IsUniformLandau`, that is, the lower bounds of the quadratic forms
@@ -22,8 +22,8 @@ The source bounds these factors by the decay of the kernels.  Here the bounds ar
 
 * `ZeroCouplingSetting.levelMinimiserSymbol`: the symbol of `H`.  That of `λ` is
   `ZeroCouplingSetting.levelGaugeParameterSymbol`.
-* `ZeroCouplingSetting.IsLevelLandauFactors`: the five factors are singular factors of the degree
-  `0` with a given constant.
+* `ZeroCouplingSetting.IsLevelLandauFactors`: the five factors are regular factors with a given
+  constant.
 
 ## Main statements
 
@@ -61,8 +61,8 @@ theorem IsUniformLandau.mono {𝕜 X Y W Yb Z V : Type*} [RCLike 𝕜]
     gaugeAverage := h.gaugeAverage.mono hK }
 
 /-- A periodic family which is, up to a real factor, bounded with its derivative on the periodic
-parts of the fields, is a singular factor of the degree `0`. -/
-theorem IsSingularFactor.of_smul_phaseTwist {ι ι' V : Type*} [Fintype ι] [Fintype ι']
+parts of the fields, is a regular factor. -/
+theorem IsRegularFactor.of_smul_phaseTwist {ι ι' V : Type*} [Fintype ι] [Fintype ι']
     [NormedAddCommGroup V] [InnerProductSpace ℂ V]
     {φ : ι → StrongDual ℝ (EuclideanSpace ℝ (Fin 4))}
     {φ' : ι' → StrongDual ℝ (EuclideanSpace ℝ (Fin 4))} (hφ : ∀ d, ‖φ d‖ ≤ 2)
@@ -70,29 +70,27 @@ theorem IsSingularFactor.of_smul_phaseTwist {ι ι' V : Type*} [Fintype ι] [Fin
     {T U : EuclideanSpace ℝ (Fin 4) → PiLp 2 (fun _ : ι ↦ V) →L[ℂ] PiLp 2 fun _ : ι' ↦ V}
     {r M : ℝ} (hp : MomentumPeriodic T) (hU : ∀ p, U p = (r : ℂ) • phaseTwist φ' φ T p)
     (hn : ∀ p, ‖U p‖ ≤ M) (hd : ∀ p, HasFDerivBound U M p) :
-    IsSingularFactor 0 (5 * M) fun p ↦ (r : ℂ) • T p := by
+    IsRegularFactor (5 * M) fun p ↦ (r : ℂ) • T p := by
   have hU' : phaseTwist φ' φ (fun p ↦ (r : ℂ) • T p) = U := by
     rw [phaseTwist_const_smul]
     exact funext fun p ↦ (hU p).symm
-  have hM := (norm_nonneg _).trans (hn 0)
   refine (show (5 : ℝ) = 1 + (2 + 2) by norm_num) ▸ .of_phaseTwist (φ := φ) (φ' := φ')
-    (fun ℓ hℓ q ↦ by rw [hp ℓ hℓ q]) zero_le_two zero_le_two hφ hφ' (fun q _ ↦ ?_) fun q hq ↦ ?_
-  · rw [neg_zero, Real.rpow_zero, mul_one]
-    refine le_trans (le_of_eq ?_) (hn q)
+    (fun ℓ hℓ q ↦ by rw [hp ℓ hℓ q]) zero_le_two zero_le_two hφ hφ' (fun q ↦ ?_) fun q ↦ ?_
+  · refine le_trans (le_of_eq ?_) (hn q)
     rw [← hU', norm_phaseTwist]
-  · rw [hU', neg_zero, Real.rpow_zero, mul_one]
-    exact (hd q).mono (le_mul_of_one_le_right hM (le_add_of_nonneg_right (inv_nonneg.2 hq.le)))
+  · rw [hU']
+    exact hd q
 
-/-- The case without a factor of `IsSingularFactor.of_smul_phaseTwist`. -/
-theorem IsSingularFactor.of_eq_phaseTwist {ι ι' V : Type*} [Fintype ι] [Fintype ι']
+/-- The case without a factor of `IsRegularFactor.of_smul_phaseTwist`. -/
+theorem IsRegularFactor.of_eq_phaseTwist {ι ι' V : Type*} [Fintype ι] [Fintype ι']
     [NormedAddCommGroup V] [InnerProductSpace ℂ V]
     {φ : ι → StrongDual ℝ (EuclideanSpace ℝ (Fin 4))}
     {φ' : ι' → StrongDual ℝ (EuclideanSpace ℝ (Fin 4))} (hφ : ∀ d, ‖φ d‖ ≤ 2)
     (hφ' : ∀ d, ‖φ' d‖ ≤ 2)
     {T U : EuclideanSpace ℝ (Fin 4) → PiLp 2 (fun _ : ι ↦ V) →L[ℂ] PiLp 2 fun _ : ι' ↦ V}
     {M : ℝ} (hp : MomentumPeriodic T) (hU : ∀ p, U p = phaseTwist φ' φ T p)
-    (hn : ∀ p, ‖U p‖ ≤ M) (hd : ∀ p, HasFDerivBound U M p) : IsSingularFactor 0 (5 * M) T := by
-  simpa using IsSingularFactor.of_smul_phaseTwist hφ hφ' (r := 1) hp (by simpa using hU) hn hd
+    (hn : ∀ p, ‖U p‖ ≤ M) (hd : ∀ p, HasFDerivBound U M p) : IsRegularFactor (5 * M) T := by
+  simpa using IsRegularFactor.of_smul_phaseTwist hφ hφ' (r := 1) hp (by simpa using hU) hn hd
 
 namespace ZeroCouplingSetting
 
@@ -209,22 +207,24 @@ theorem minimiserL_unit :
 
 /-! ### The factors -/
 
-/-- **The operators of the Landau gauge of a level are regular factors** (Supplement
+/-- **Five operators of the Landau gauge of a level are regular factors** (Supplement
 `S-prop:current-terms`(d)): in the units of the level, the symbols of the gauge parameter `λ`, of
-`D λ`, of the propagator `Δ_𝖺⁻¹`, of the average `Q` and of the minimiser are singular factors of
-the degree `0` with the constant `M`. -/
+`D λ`, of the propagator `Δ_𝖺⁻¹`, of the average `Q` and of the minimiser `H` are bounded by `M`
+with their derivatives, at every momentum.  The other regular factors of the source, `G'`, `R`, `Qᵀ`
+and `(Q Δ_𝖺⁻¹ Qᵀ)⁻¹`, are not included. -/
 structure IsLevelLandauFactors (M : ℝ) : Prop where
-  gaugeParameter : IsSingularFactor 0 M fun p ↦
+  gaugeParameter : IsRegularFactor M fun p ↦
     ((((L : ℝ) ^ j)⁻¹ : ℝ) : ℂ) • (e₀).cellL e₀ (P.levelGaugeParameterSymbol n j p)
-  comp_gaugeParameter : IsSingularFactor 0 M fun p ↦
+  comp_gaugeParameter : IsRegularFactor M fun p ↦
     (e₀).cellL e₀ (P.levelGaugeSymbol n 0 p ∘ₗ P.levelGaugeParameterSymbol n j p)
-  propagator : IsSingularFactor 0 M fun p ↦
+  propagator : IsRegularFactor M fun p ↦
     (((((L : ℝ) ^ j) ^ 2)⁻¹ : ℝ) : ℂ) • (e₀).cellL e₀ (Ring.inverse (P.levelDeltaASymbol n j p))
-  average : IsSingularFactor 0 M fun p ↦ (e₀).cellL e₀ (P.levelAverageSymbol n j p)
-  minimiser : IsSingularFactor 0 M fun p ↦ (e₀).cellL e₀ (P.levelMinimiserSymbol n j p)
+  average : IsRegularFactor M fun p ↦ (e₀).cellL e₀ (P.levelAverageSymbol n j p)
+  minimiser : IsRegularFactor M fun p ↦ (e₀).cellL e₀ (P.levelMinimiserSymbol n j p)
 
-/-- **The operators of the Landau gauge of all the levels are regular factors with one constant**,
-depending on `L` and `G` only. -/
+/-- **The five operators of the Landau gauge are regular factors with one constant**, which depends
+on `L` and `G` only, for the orders `j ≤ n + 1` of every tower in the regime: the levels `j ≤ n` and
+the top level `n + 1`. -/
 theorem exists_eventually_isLevelLandauFactors [ConnectedSpace G.carrier] :
     ∃ M, 0 ≤ M ∧ ∀ᶠ P in regime G L, ∀ n j : ℕ, j ≤ n + 1 → P.IsLevelLandauFactors n j M := by
   obtain ⟨c, hc, h⟩ := exists_eventually_isUniformLandau (G := G) (L := L)
