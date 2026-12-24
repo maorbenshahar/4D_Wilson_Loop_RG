@@ -54,8 +54,7 @@ theorem SupportNumbers.exists_forall_isHessianComparisonNumbers [ConnectedSpace 
     G.isClosed_mats hG G.isConnected_carrier one_pos one_pos one_pos one_pos one_pos
   obtain ⟨s, hs⟩ := exists_supportNumbers hG (by omega : 3 ≤ L) (max M₀ M₀')
   have hM : max M₀ M₀' ≤ L ^ s.m₁ := hs.trans (Nat.lt_pow_self (by omega)).le
-  exact ⟨s, (le_max_left _ _).trans hM, fun K hk hK ↦ hk.exists_free_hessian hL hR₀ hT
-    s.variationalProblem s.B₃_pos s.two_le_m₁ ((le_max_right _ _).trans hM)
-    (s.twentySeven_add_le hL) hK.e₀_le hK.R₀_le hK.a₀v_le⟩
+  exact ⟨s, (le_max_left _ _).trans hM, fun K hk hK ↦
+    hk.exists_free_hessian hL hR₀ hT ((le_max_right _ _).trans hM) hK⟩
 
 end CoreLean.WilsonLoop
