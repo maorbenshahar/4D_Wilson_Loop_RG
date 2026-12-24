@@ -934,6 +934,7 @@ import CoreLean.WilsonLoop.Core.SecondDiffClass.ContDiff
 import CoreLean.WilsonLoop.Core.SecondOrderDilation
 import CoreLean.WilsonLoop.Core.SecondOrderVanishing
 import CoreLean.WilsonLoop.Core.SecondOrderVanishingMatrix
+import CoreLean.WilsonLoop.Core.SeqCompSymbolBound
 import CoreLean.WilsonLoop.Core.SeqDomBridge
 import CoreLean.WilsonLoop.Core.SeqDomComparison
 import CoreLean.WilsonLoop.Core.SeqDomDilation
@@ -1196,6 +1197,7 @@ import CoreLean.WilsonLoop.Core.TowerGradientSymbol
 import CoreLean.WilsonLoop.Core.TowerPropagatorSymbol
 import CoreLean.WilsonLoop.Core.TowerRangeProjSymbol
 import CoreLean.WilsonLoop.Core.TowerStencilVertices
+import CoreLean.WilsonLoop.Core.TowerStepSymbol
 import CoreLean.WilsonLoop.Core.TowerTranslationFine
 import CoreLean.WilsonLoop.Core.TranslatedDataOperators
 import CoreLean.WilsonLoop.Core.TranslationCovariance
