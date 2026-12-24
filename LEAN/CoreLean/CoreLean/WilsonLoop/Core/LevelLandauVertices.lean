@@ -307,7 +307,7 @@ theorem compressL2_DeltaA_levelSeq
   have h := (P.isFull_levelSeq n m j hj).compressL2_DeltaA_eq h𝔤 hV hU hQ 1 (aC_ne _)
   rw [a0_levelSeq] at h
   have he : (L : ℝ) ^ (2 * j) • P.levelLayerAverageAt n m j hj U =
-      (P.levelUnitForm1L2 n m j hj).symm.toLinearEquiv.toLinearMap ∘ₗ
+      (P.levelUnitForm1L2 n m j hj).symm.toLinearIsometry.toLinearMap ∘ₗ
         (P.isFull_levelSeq n m j hj).bondAverageL2 h𝔤 (Average.InBall P.r) Average.logU U := by
     rw [levelLayerAverageAt_eq]
     exact LinearMap.ext fun f ↦ (map_smul (P.levelUnitForm1L2 n m j hj).symm _ _).symm
