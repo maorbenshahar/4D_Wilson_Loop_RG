@@ -129,6 +129,11 @@ reading `S(p)` of the values of the Bloch waves at the slots:
 def bondMapSymbol₁ (p : EuclideanSpace ℝ (Fin 4)) : (Dz → E') →ₗ[ℂ] (Dc' → W') :=
   bondMapContract₁ eE e₀' π' C ∘ₗ S p
 
+@[simp]
+theorem bondMapSymbol₁_apply (p : EuclideanSpace ℝ (Fin 4)) (u : Dz → E') :
+    bondMapSymbol₁ eE e₀' π' C S p u = bondMapContract₁ eE e₀' π' C (S p u) :=
+  rfl
+
 /-- **The symbol of first order is periodic** when the reading of the slots is. -/
 theorem momentumPeriodic_bondMapSymbol₁ (hS : MomentumPeriodic S) :
     MomentumPeriodic (bondMapSymbol₁ eE e₀' π' C S) := fun ℓ hℓ p ↦ by
