@@ -2,38 +2,36 @@ module
 
 public import CoreLean.SS7a
 public import CoreLean.WilsonLoop.Core.DataActionPlaquettes
-public import CoreLean.WilsonLoop.Core.LayerRowsComplex
+public import CoreLean.WilsonLoop.Core.DataActionRows
 public import CoreLean.WilsonLoop.Core.SupportFieldCast
 public import CoreLean.WilsonLoop.Core.SupportedMinimiserFamily
 public import CoreLean.WilsonLoop.Lattice.ConfigCastMove
 
 /-!
-# The family of the minimisers for a field on some bonds of one lattice
+# The family of the minimisers for a field on the bonds of one lattice
 
 A holomorphic family `φ` of minimisers (`IsSupportedMinimiserFamily`) takes rows on all the bonds
-of the layers.  Core `prop:box-denominator`, "The exponent", moves the data on a set `𝖡` of bonds of
-the top layer only, and reads the fluctuation on the lattice of the fine sites.  This file gives
-the family as a function on the finite dimensional complex space `𝖡 → 𝔤^c`, on which the actions
-with a weight are holomorphic and the bound of `lem:data-action`(ii) is one for each coordinate.
+of the layers.  Core `prop:free-data` and `prop:box-denominator` move one field on `T^{(n)}`, whose
+rows are `DomainSeq.straightRows`, and read the fluctuation on the lattice of the fine sites.  This
+file gives the family as a function of the field `B` on the bonds of `T^{(n)}`, on which the actions
+with a weight are holomorphic and the bound of `lem:data-action`(ii) is one for each bond.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.DomainSeq.familyOn`: the forms `A ↦ φ(A)`, `A` on a finite set of bonds.
+* `CoreLean.WilsonLoop.DomainSeq.fieldFamily`: the forms `B ↦ φ(B̂)`, `B` on the bonds of `T^{(n)}`.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.DomainSeq.analyticOnNhd_familyOn`,
-  `CoreLean.WilsonLoop.DomainSeq.fderiv_familyOn`: the forms are holomorphic on `‖A‖_∞ ≤ r`, and
-  their derivative is that of `φ` along the rows.
-* `CoreLean.WilsonLoop.DomainSeq.analyticOnNhd_plaquetteActionOn_familyOn`: the weighted actions of
-  `e^{ia₀φ(A)} U` are holomorphic on `‖A‖_∞ ≤ r`.
-* `CoreLean.WilsonLoop.DomainSeq.derivativeBounds_familyOn_single`: the decay of the derivative of
-  the fluctuation away from the bond.
+* `CoreLean.WilsonLoop.DomainSeq.analyticOnNhd_plaquetteActionOn_fieldFamily`: the weighted actions
+  of `e^{ia₀φ(B̂)} U` are holomorphic on the polydisc `‖B‖_∞ ≤ r` of the fields with values in
+  `𝔤^c`.
+* `CoreLean.WilsonLoop.DomainSeq.derivativeBounds_fieldFamily`: the decay of the derivative of the
+  fluctuation in the direction of one bond of the layer `n`, away from the bond.
 
 ## References
 
-* Core, `prop:box-denominator` ("The exponent"), `lem:data-action`(i)–(ii), `eq:data-action`,
-  `eq:background-derivative`.
+* Core, `prop:box-denominator` ("The exponent"), `prop:free-data` ("The function"),
+  `lem:data-action`(i)–(ii), `eq:data-action`, `eq:background-derivative`.
 -/
 
 @[expose] public section
@@ -59,93 +57,82 @@ theorem plaquetteActionOn_cast {N n n' : ℕ} [NeZero n] [NeZero n'] (e : n = n'
 namespace DomainSeq
 
 variable {N : ℕ} {G : GaugeGroup N} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
-  (D : DomainSeq S e he R) (hG : G.LieInput) (j : ℕ) (s : Finset (Fin 4 × Site (S.cellNum j)))
+  (D : DomainSeq S e he R) (n : ℕ) (hn : n ≤ S.k)
 
-/-- **A family of fluctuations for the fields on a set `s` of bonds of `T^{(j)}`** (Core
-`prop:box-denominator`, "The exponent"): `A ↦ φ(A)`, with the field `A : s → 𝔤^c` read as rows
-on the layers and the form read on the fine lattice of the scales. -/
-def familyOn
+/-- **A family of fluctuations as a function of a field on `T^{(n)}`** (Core `prop:free-data`, "The
+function"): `B ↦ φ(B̂)`, with the rows `B̂` of `B` on the layers and the form read on the fine
+lattice of the scales. -/
+def fieldFamily
     (φ : (LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ) →
-      Form1 N (SequenceAverages.N0 D.toSeqDom)) (A : ↥s → G.lieCSubmodule hG) : Form1 N S.size :=
-  Form1.cast D.size_eq_N0.symm (φ (D.lieCRows hG j s A))
+      Form1 N (SequenceAverages.N0 D.toSeqDom))
+    (B : Fin 4 × Site (S.cellNum n) → Matrix (Fin N) (Fin N) ℂ) : Form1 N S.size :=
+  Form1.cast D.size_eq_N0.symm (φ (D.straightRows n hn B))
 
-variable {D hG j s}
+variable {D n hn}
   {φ : (LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ) → Form1 N (SequenceAverages.N0 D.toSeqDom)}
-  {r : ℝ} {A : ↥s → G.lieCSubmodule hG}
-
-/-- The rows of a field in the polydisc lie in the polydisc of the rows. -/
-theorem lieCRows_mem_rowPolydiscC (hA : ‖A‖ ≤ r) :
-    D.lieCRows hG j s A ∈ rowPolydiscC G (LBond D.toSeqDom) r :=
-  ⟨lieCRows_mem_lieC A, (norm_lieCRows_le A).trans hA⟩
+  {r : ℝ} {B : Fin 4 × Site (S.cellNum n) → Matrix (Fin N) (Fin N) ℂ}
 
 /-- The family vanishes at the field `0` if `φ(0) = 0` (`IsSupportedMinimiserFamily.zero`). -/
-theorem familyOn_zero (h : φ 0 = 0) : D.familyOn hG j s φ 0 = 0 := by
-  rw [familyOn, map_zero, h]
+theorem fieldFamily_zero (h : φ 0 = 0) : D.fieldFamily n hn φ 0 = 0 := by
+  rw [fieldFamily, map_zero, h]
   exact map_zero (Form1.castₗ _)
-
-/-- The fluctuation has values in `𝔤^c` if `φ` does (`IsSupportedMinimiserFamily.mem_lieC`). -/
-theorem familyOn_mem_lieC (h : ∀ B ∈ rowPolydiscC G (LBond D.toSeqDom) r, ∀ μ x, φ B μ x ∈ G.lieC)
-    (hA : ‖A‖ ≤ r) (μ : Fin 4) (x : Site S.size) : D.familyOn hG j s φ A μ x ∈ G.lieC := by
-  rw [familyOn, ← Site.cast_cast_symm D.size_eq_N0.symm x, Form1.cast_apply_cast]
-  exact h _ (lieCRows_mem_rowPolydiscC hA) μ _
 
 section Analytic
 
-variable (h : AnalyticOnNhd ℂ φ (rowPolydiscC G (LBond D.toSeqDom) r))
-include h
+variable (hG : G.LieInput) (h : AnalyticOnNhd ℂ φ (rowPolydiscC G (LBond D.toSeqDom) r))
+include hG h
 
-/-- The fluctuation is holomorphic on the closed polydisc if `φ` is
-(`IsSupportedMinimiserFamily.analytic`). -/
-theorem analyticOnNhd_familyOn :
-    AnalyticOnNhd ℂ (D.familyOn hG j s φ) (Metric.closedBall 0 r) := fun A hA ↦
+/-- The fluctuation is holomorphic on the closed polydisc of the fields with values in `𝔤^c`,
+if `φ` is on that of the rows (`IsSupportedMinimiserFamily.analytic`). -/
+theorem analyticOnNhd_fieldFamily :
+    AnalyticOnNhd ℂ (D.fieldFamily n hn φ) (rowPolydiscC G _ r) := fun B hB ↦
   ((Form1.castL D.size_eq_N0.symm).analyticAt _).comp <|
-    (h _ (lieCRows_mem_rowPolydiscC (mem_closedBall_zero_iff.1 hA))).comp
-      ((D.lieCRows hG j s).analyticAt A)
+    (h _ (straightRows_mem_rowPolydiscC hG hB)).comp ((D.straightRows n hn).analyticAt B)
 
 /-- **The weighted actions are holomorphic in the field** (Core `prop:box-denominator`, "The
-exponent"): both `Φ` and `Φ_{1-ζ}` are of this form. -/
-theorem analyticOnNhd_plaquetteActionOn_familyOn (Z : Finset (Site S.size))
+exponent"): `Φ_{1-ζ}` is of this form. -/
+theorem analyticOnNhd_plaquetteActionOn_fieldFamily (Z : Finset (Site S.size))
     (ζ : Site S.size × Fin 4 × Fin 4 → ℝ) (b : ℂ) (U : Config N S.size) :
-    AnalyticOnNhd ℂ (fun A ↦ plaquetteActionOn Z ζ (expMul b (D.familyOn hG j s φ A) U))
-      (Metric.closedBall 0 r) :=
-  analyticOnNhd_plaquetteActionOn Z ζ fun μ x _ A hA ↦
+    AnalyticOnNhd ℂ (fun B ↦ plaquetteActionOn Z ζ (expMul b (D.fieldFamily n hn φ B) U))
+      (rowPolydiscC G _ r) :=
+  analyticOnNhd_plaquetteActionOn Z ζ fun μ x _ B hB ↦
     RetainedSmallField.expMul_family_analyticAt b (fun _ ↦ U) _ (fun _ _ ↦ analyticAt_const)
-      (fun μ x ↦ analyticAt_pi_iff.1 (analyticAt_pi_iff.1 (analyticOnNhd_familyOn h A hA) μ) x) μ x
-
-/-- The derivative of the family is that of `φ` along the rows. -/
-theorem fderiv_familyOn (hA : ‖A‖ ≤ r) (δ : ↥s → G.lieCSubmodule hG) :
-    fderiv ℂ (D.familyOn hG j s φ) A δ = Form1.cast D.size_eq_N0.symm
-      (fderiv ℂ φ (D.lieCRows hG j s A) (D.lieCRows hG j s δ)) := by
-  have hφ := (h _ (lieCRows_mem_rowPolydiscC hA)).differentiableAt.hasFDerivAt
-  have := ((Form1.castL D.size_eq_N0.symm).hasFDerivAt.comp _ hφ).comp A
-    (D.lieCRows hG j s).hasFDerivAt
-  exact congrArg (· δ) this.fderiv
+      (fun μ x ↦ analyticAt_pi_iff.1
+        (analyticAt_pi_iff.1 (analyticOnNhd_fieldFamily hG h B hB) μ) x) μ x
 
 end Analytic
 
-/-- **The derivative in the direction of one bond decays away from the bond** (Core
-`eq:background-derivative`). -/
-theorem derivativeBounds_familyOn_single
-    {W : Set (Site (SequenceAverages.N0 D.toSeqDom))} {a C C' δ₂ β : ℝ}
-    {V₀ : LBond D.toSeqDom → (Matrix (Fin N) (Fin N) ℂ)ˣ}
-    {U₀ : Config N (SequenceAverages.N0 D.toSeqDom)}
-    (h : IsSupportedMinimiserFamily D.toSeqDom hG W a V₀ U₀ r C C' δ₂ β φ) (hj : j ≤ S.k)
-    (hj₀ : 0 < j) (hA : ‖A‖ ≤ r) (b : ↥s) (hb : b.1 ∈ D.layerBonds j hj) (w : G.lieCSubmodule hG) :
-    let K := fderiv ℂ φ (D.lieCRows hG j s A) (D.lieCRows hG j s (Pi.single b w))
-    (∀ μ x, (μ, x) ∉ supportInteriorBonds D.toSeqDom → K μ x = 0) ∧
-      RetainedBackgroundDerivativeBounds U₀ (D.toLBond hj b.1 hb) δ₂ β C C' ‖w‖ K := by
-  have := h.derivative _ (lieCRows_mem_rowPolydiscC hA) (D.toLBond hj b.1 hb) hj₀
-    (D.lieCRows hG j s (Pi.single b w)) (lieCRows_mem_lieC _)
-    (fun _ hc ↦ lieCRows_single_of_ne hj b hb w hc)
-  rwa [norm_lieCRows_single hj b hb] at this
+section Family
 
-variable (φ) in
+variable {hG : G.LieInput} {W : Set (Site (SequenceAverages.N0 D.toSeqDom))} {a C C' δ₂ β : ℝ}
+  {V₀ : LBond D.toSeqDom → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+  {U₀ : Config N (SequenceAverages.N0 D.toSeqDom)}
+  (h : IsSupportedMinimiserFamily D.toSeqDom hG W a V₀ U₀ r C C' δ₂ β φ)
+include h
+
+/-- **The derivative in the direction of one bond of the layer `n` decays away from the bond** (Core
+`eq:background-derivative`), for a sequence which ends at the order `n > 0`. -/
+theorem derivativeBounds_fieldFamily (hn₀ : 0 < n) (hΩ : D.Ω (n + 1) = ∅)
+    (hB : B ∈ rowPolydiscC G _ r) {b : Fin 4 × Site (S.cellNum n)} (hb : b ∈ D.layerBonds n hn)
+    {X : Fin 4 × Site (S.cellNum n) → Matrix (Fin N) (Fin N) ℂ} (hX : ∀ b', X b' ∈ G.lieC)
+    (hXb : ∀ b' ≠ b, X b' = 0) :
+    RetainedBackgroundDerivativeBounds U₀ (D.toLBond hn b hb) δ₂ β C C' ‖X b‖
+      (fderiv ℂ φ (D.straightRows n hn B) (D.straightRows n hn X)) := by
+  have := (h.derivative (D.straightRows n hn B) (straightRows_mem_rowPolydiscC hG hB)
+    (D.toLBond hn b hb) hn₀
+    (D.straightRows n hn X) (straightRows_mem (Submodule.zero_mem (G.lieCSubmodule hG)) hX)
+    fun _ hc ↦ straightRows_eq_zero_of_ne hΩ hb hXb hc).2
+  rwa [norm_straightRows_of_forall_ne hb hXb] at this
+
+end Family
+
+variable (φ B) in
 /-- The configuration moved by the family, read on the two fine lattices. -/
-theorem expMul_lieCRows (U : Config N S.size) (A : ↥s → G.lieCSubmodule hG) :
-    expMul (aC D.toSeqDom) (φ (D.lieCRows hG j s A)) (U.cast D.size_eq_N0) =
-      (expMul (S.spacing 0) (D.familyOn hG j s φ A) U).cast D.size_eq_N0 := by
+theorem expMul_straightRows (U : Config N S.size) :
+    expMul (aC D.toSeqDom) (φ (D.straightRows n hn B)) (U.cast D.size_eq_N0) =
+      (expMul (S.spacing 0) (D.fieldFamily n hn φ B) U).cast D.size_eq_N0 := by
   have ha : aC D.toSeqDom = (S.spacing 0 : ℂ) := congrArg _ (a0_toSeqDom D)
-  rw [expMul_cast, familyOn, Form1.cast_cast, ha]
+  rw [expMul_cast, fieldFamily, Form1.cast_cast, ha]
   rfl
 
 end DomainSeq

@@ -11,14 +11,12 @@ public import CoreLean.WilsonLoop.Core.DataActionPlaquettes
 * `CoreLean.WilsonLoop.Label.ofReal_boxWeightAction_eq_plaquetteActionOn`: the action in the
   exponential of `eq:box-weight` is the complex action on `X` with the weight `ζ_X`.
 * `CoreLean.WilsonLoop.Label.ofReal_boxWeightAction_sub`: the splitting `F = Φ - Φ_{1-ζ}` of the
-  difference of two values, in any representatives of the two minimisers up to gauge on `X`.
+  difference of two values.
 
 ## Implementation notes
 
-The splitting only needs the identification of the minimisers up to gauge on the support.  The
-first difference is `Φ` of `eq:data-action` for the representatives of `lem:data-action`
-(`RetainedVariational.dataAction_eq_plaquetteActionOn_sub`), and both continue analytically along a
-holomorphic family (`analyticOnNhd_plaquetteActionOn`).
+The two increments on the right are continued to complex fields by `CubeTestParams.IsFreeDataAction`
+and `CubeTestParams.IsFreeWeightedAction`.
 
 ## References
 
@@ -54,20 +52,18 @@ theorem ofReal_boxWeightAction_eq_plaquetteActionOn (V : GField G (C.cellNum n))
       (by simp only [Blocks.dinf_self, Nat.cast_zero]; positivity)
 
 /-- **`F = Φ - Φ_{1-ζ}`** (Core `prop:box-denominator`, “The exponent”), for the fields `V₀` and
-`V`, in the Core the background and the field of the chart.  The hypotheses identify the two
-configurations of `eq:data-action` with the minimisers up to gauge on `X`; their values outside
-`X` play no role. -/
-theorem ofReal_boxWeightAction_sub {V₀ V : GField G (C.cellNum n)} {U₀ U' : Config N C.size}
-    {u₀ u : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
-    (h₀ : EqOnBondsIn W U₀ (((U V₀).extend 1).toConfig.gauge u₀))
-    (h : EqOnBondsIn W U' (((U V).extend 1).toConfig.gauge u)) :
+`V`, in the Core the background and the field of the chart: the increment of the action with the
+weight `ζ_X` is that of the least action less that of the action with the weight `1 - ζ_X`. -/
+theorem ofReal_boxWeightAction_sub (V₀ V : GField G (C.cellNum n)) :
     ((ℓ.boxWeightAction X 𝔫 V - ℓ.boxWeightAction X 𝔫 V₀ : ℝ) : ℂ) =
-      (plaquetteActionOn W 1 U' - plaquetteActionOn W 1 U₀) -
-        (plaquetteActionOn W (1 - ℓ.boxActionWeight X) U' -
-          plaquetteActionOn W (1 - ℓ.boxActionWeight X) U₀) := by
-  rw [Complex.ofReal_sub, ofReal_boxWeightAction_eq_plaquetteActionOn,
-    ofReal_boxWeightAction_eq_plaquetteActionOn, ← plaquetteActionOn_eq_of_eqOnBondsIn_gauge h,
-    ← plaquetteActionOn_eq_of_eqOnBondsIn_gauge h₀, plaquetteActionOn_eq_sub W _ U',
-    plaquetteActionOn_eq_sub W _ U₀, sub_sub_sub_comm]
+      ((𝔫.cubeTest.freeAction 𝔫.𝔱 n ℓ.ord_le W V -
+        𝔫.cubeTest.freeAction 𝔫.𝔱 n ℓ.ord_le W V₀ : ℝ) : ℂ) -
+        (plaquetteActionOn W (1 - ℓ.boxActionWeight X) ((U V).extend 1).toConfig -
+          plaquetteActionOn W (1 - ℓ.boxActionWeight X) ((U V₀).extend 1).toConfig) := by
+  rw [Complex.ofReal_sub, Complex.ofReal_sub, ofReal_boxWeightAction_eq_plaquetteActionOn,
+    ofReal_boxWeightAction_eq_plaquetteActionOn, CubeTestParams.freeAction,
+    CubeTestParams.freeAction, ofReal_action_eq_plaquetteActionOn,
+    ofReal_action_eq_plaquetteActionOn, plaquetteActionOn_eq_sub W (ℓ.boxActionWeight X),
+    plaquetteActionOn_eq_sub W (ℓ.boxActionWeight X), sub_sub_sub_comm]
 
 end CoreLean.WilsonLoop.Label

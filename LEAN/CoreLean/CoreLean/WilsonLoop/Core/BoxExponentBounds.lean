@@ -1,8 +1,12 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BoxBoundaryGradient
 public import CoreLean.WilsonLoop.Core.BoxChartCritical
+public import CoreLean.WilsonLoop.Core.BoxChartData
+public import CoreLean.WilsonLoop.Core.BoxWeightDistance
+public import CoreLean.WilsonLoop.Core.BoxWeightSplitting
 public import CoreLean.WilsonLoop.Core.ExponentSplitting
+public import CoreLean.WilsonLoop.Core.FreeDataActionOnBonds
+public import CoreLean.WilsonLoop.Core.FreeWeightedAction
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPi
 public import CoreLean.WilsonLoop.GaugeGroup.LieComplexification
@@ -12,10 +16,11 @@ public import CoreLean.WilsonLoop.GaugeGroup.LieComplexification
 
 Core `prop:box-denominator`, "The exponent": in the chart of the box the exponent is
 `F = Φ - Φ_{1-ζ}`, where `Φ` is the increment of the least action on `X` and `Φ_{1-ζ}` that of the
-action with the weight `1 - ζ_X`, which lives far from the free bonds.  This file constructs
-`Φ_{1-ζ}` with its bounds, and shows that with any holomorphic continuation `Φ` of the least action
-it forms an `IsExponentSplitting`, whose estimates are the bounds of `F`, of its linear term, of
-`D²Φ_{1-ζ}(0)` and of the cubic remainder.
+action with the weight `1 - ζ_X`, which lives far from the free bonds.  This file obtains
+`Φ_{1-ζ}` and its bounds from the action with a weight as a function of the field on all bonds
+(`Core/FreeWeightedAction.lean`), and shows that with any holomorphic continuation `Φ` of the least
+action it forms an `IsExponentSplitting`, whose estimates are the bounds of `F`, of its linear term,
+of `D²Φ_{1-ζ}(0)` and of the cubic remainder.
 
 ## Main definitions
 
@@ -26,8 +31,8 @@ it forms an `IsExponentSplitting`, whose estimates are the bounds of `F`, of its
 * `CoreLean.WilsonLoop.Label.fderiv_eq_zero_of_eq_freeAction`: `DΦ(0) = 0` on `𝔤^c`.
 * `CoreLean.WilsonLoop.Label.IsBoxBoundaryAction.isExponentSplitting`: the splitting, for a function
   `Φ` with the values and the gradient of `lem:data-action`.
-* `CoreLean.WilsonLoop.HistoryTests.MinimiserSetting.freeMinimiser_mem_regularFields`: the free
-  minimiser lies in `𝔘_Z(B₃ ε)`.
+* `CoreLean.WilsonLoop.CubeTestParams.IsFreeWeightedAction.isBoxBoundaryAction`: `Φ_{1-ζ}` is the
+  function of the weight `1 - ζ_X`, restricted to the free bonds.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_isBoxBoundaryAction`: the function
   `Φ_{1-ζ}` exists, with numbers chosen before the torus.
 
@@ -189,27 +194,71 @@ theorem isExponentSplitting (h : ℓ.IsBoxBoundaryAction P X 𝔫 R s V r α C�
 
 end Label.IsBoxBoundaryAction
 
-variable [NeZero N] {r : ℝ} {hr : G.IsLogRadius r}
+/-- **The gradient of the action with the weight `1 - ζ_X` in the direction of a free bond** (Core
+`prop:box-denominator`, "The exponent"): the weight lives at a distance of `7 M R_n` units `a_n`
+from the free bonds, and half of the decay gives the factor `e^{-3δ₂ M R_n}`, as
+`(7 M R_n - 1)/2 ≥ 3 M R_n`. -/
+theorem CubeTestParams.IsFreeWeightedAction.norm_fderiv_le_of_mem_boxFreeBonds {ℓ : Label C n}
+    {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} {𝔫 : StageNumbers C G}
+    {R : SignedPerm (Fin 4)} {W : GField G (C.cellNum n)} {r α C₀ δ₂ : ℝ}
+    {Ψ : (Fin 4 × Site (C.cellNum n) → Matrix (Fin N) (Fin N) ℂ) → ℂ}
+    (h : 𝔫.cubeTest.IsFreeWeightedAction 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (1 - ℓ.boxActionWeight X) W α r C₀ δ₂ Ψ)
+    (hX : ℓ.IsSmallOld P.toOperationParams X) (hMc : 𝔫.cubeTest.eMc ≤ C.eM₂)
+    (hM₁ : 𝔫.cubeTest.M₁ ≤ C.L ^ 𝔫.cubeTest.eMc) (hα : 0 ≤ α) (hC : 0 ≤ C₀) (hδ₂ : 0 ≤ δ₂)
+    {A : Fin 4 × Site (C.cellNum n) → Matrix (Fin N) (Fin N) ℂ} (hA : A ∈ rowPolydiscC G _ r)
+    {b : Fin 4 × Site (C.cellNum n)} (hb : b ∈ ℓ.boxFreeBonds P X R)
+    {Y : Fin 4 × Site (C.cellNum n) → Matrix (Fin N) (Fin N) ℂ} (hY : ∀ b', Y b' ∈ G.lieC)
+    (hYb : ∀ b' ≠ b, Y b' = 0) :
+    ‖fderiv ℂ Ψ A Y‖ ≤
+      C₀ * (α + ‖A‖) * Real.exp (-(3 * δ₂ * (C.M * C.R n))) * ‖Y b‖ := by
+  refine (h.gradient _ hA b (hX.mem_layerBonds_of_mem_boxFreeBonds 𝔫.cubeTest hMc hM₁ hb)
+    (7 * (C.M * C.R n)) (fun p hp hp0 ↦ ?_) Y hY hYb).trans ?_
+  · have hp1 : ℓ.boxActionWeight X p ≠ 1 := fun h1 ↦ hp0 (by simp [h1])
+    have := hX.le_dinf_of_mem_boxFreeBonds hb (y := b.2) (by simp [bondEnds])
+      (mem_plaquettesIn.1 hp).1.ne hp1 (mem_plaqCorners_self p.1 p.2.1 p.2.2)
+    rw [mul_assoc]
+    exact_mod_cast this
+  · have hMR : (1 : ℝ) ≤ C.M * C.R n := by
+      have h := C.one_le_M_mul_R_mul_pow n
+      exact_mod_cast Nat.pos_of_ne_zero fun h0 ↦ by simp [h0] at h
+    gcongr
+    nlinarith
 
-/-- **The free minimiser is regular** (Core `prop:free-data`, `thm:minimiser`(ii)): for data with
-plaquettes at most `ε` on a union `Z` of cubes, `U_{n,Z}(V)` lies in `𝔘_Z(B₃ ε)`, in the setting of
-the minimal configurations with the numbers `K`. -/
-theorem HistoryTests.MinimiserSetting.freeMinimiser_mem_regularFields {L : ℕ}
-    {K : MinimiserConstants G r L} {eMc : ℕ} {𝔫 : StageNumbers C G}
-    (hS : 𝔫.toHistoryTests.MinimiserSetting K hr hG eMc) (hn : n ≤ C.k)
-    {Z : Finset (Site C.size)} (hZ : (C.pi n hn).IsUnion Z) {V : GField G (C.cellNum n)}
-    (hd : 𝔫.cubeTest.IsFreeDefined 𝔫.𝔱 n hn Z V) {ε : ℝ} (hε : 0 ≤ ε)
-    (hp : C.PlaqSmallOn n hn Z ε V) :
-    𝔫.cubeTest.freeMinimiser 𝔫.𝔱 n hn Z V ∈
-      regularFields (𝔫.cubeTest.freeSeq n hn Z) Z hG (K.B₃ * ε) := by
-  have hL := hS.L_eq
-  have H := hS.isMinimalOrbit.minimiserHyp_freeSeq (C := C) hL hS.eMc_le_mT
-    (hL ▸ hS.R₂_mul_M₁_le) hS.eMc_le_eM₂ hn hZ
-  rw [hS.cubeTest_eq] at hd
-  have := CubeTestParams.freeMinimiser_mem_regularFields H.minimalOrbit K.B₃_pos.le
-    H.a₁v_nonneg hd hp hε (hZ.of_dvd (C.cells_side_dvd_pi hn))
-  rw [hS.cubeTest_eq]
-  exact this
+/-- **`Φ_{1-ζ}` in the chart of the box** (Core `prop:box-denominator`, "The exponent"): the
+function `Ψ` of the action with the weight `1 - ζ_X` near `V^r_Λ`, for the fields on all bonds of
+`T^{(n)}`, gives by restriction to the free bonds the boundary action. -/
+theorem CubeTestParams.IsFreeWeightedAction.isBoxBoundaryAction {ℓ : Label C n}
+    {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} {𝔫 : StageNumbers C G}
+    {R : SignedPerm (Fin 4)} {s : ℝ} {V : GField G (C.cellNum n)} {r α C₀ δ₂ : ℝ}
+    {Ψ : (Fin 4 × Site (C.cellNum n) → Matrix (Fin N) (Fin N) ℂ) → ℂ}
+    (h : 𝔫.cubeTest.IsFreeWeightedAction 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (1 - ℓ.boxActionWeight X) (ℓ.boxBackgroundAt P X 𝔫 R s V) α r C₀ δ₂ Ψ)
+    (hX : ℓ.IsSmallOld P.toOperationParams X) (hMc : 𝔫.cubeTest.eMc ≤ C.eM₂)
+    (hM₁ : 𝔫.cubeTest.M₁ ≤ C.L ^ 𝔫.cubeTest.eMc)
+    (hV : 𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) V)
+    (hr : 0 ≤ r) (hα : 0 ≤ α) (hC : 0 ≤ C₀) (hδ₂ : 0 ≤ δ₂) :
+    ℓ.IsBoxBoundaryAction P X 𝔫 R s V r α C₀ (Real.exp (-(3 * δ₂ * (C.M * C.R n))))
+      fun A ↦ Ψ (extendLieC hG (ℓ.boxFreeBonds P X R) A) where
+  analytic := analyticOnNhd_comp_extendLieC h.analytic
+  apply_zero := by rw [map_zero, h.zero]
+  norm_fderiv_le A hA b w := by
+    have hA' := extendLieC_mem_rowPolydiscC (s := ℓ.boxFreeBonds P X R) hA
+    refine norm_fderiv_comp_extendLieC_single_le_of_forall (h.analytic _ hA').differentiableAt b
+      (fun Y hY hYb ↦ (h.norm_fderiv_le_of_mem_boxFreeBonds hX hMc hM₁ hα hC hδ₂ hA' b.2 hY
+        hYb).trans ?_) w
+    gcongr
+    exact norm_extendLieC_le A
+  isFreeDefined B hB := by
+    rw [Label.boxChartField_eq_expField hV]
+    exact (h.real _ (extendLieC_toLieC_mem_rowPolydisc hr hB) _ (coe_expField_extend _ B)).1
+  ofReal_boxWeightAction_sub B hB := by
+    rw [Label.boxChartField_eq_expField hV,
+      (h.real _ (extendLieC_toLieC_mem_rowPolydisc hr hB) _ (coe_expField_extend _ B)).2,
+      Label.ofReal_boxWeightAction_sub]
+
+variable [NeZero N] {r : ℝ} {hr : G.IsLogRadius r}
 
 /-- **The boundary action of the box** (Core `prop:box-denominator`, "The exponent").  There are
 numbers, chosen before the torus, such that at a background `V^r_Λ` with plaquettes at most
@@ -235,65 +284,19 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isBoxBoundaryAction [ConnectedS
     ∃ Ψ : (↥(ℓ.boxFreeBonds P X R) → G.lieCSubmodule hG) → ℂ,
       ℓ.IsBoxBoundaryAction P X 𝔫 R s V rs (K.B₃ * ε) Cb
         (Real.exp (-(3 * δ₂ * (C.M * C.R n)))) Ψ := by
-  obtain ⟨ε₁, r₁, B₆, B₆', δ₂, CG, ϱ, hε₁, hr₁, hB₆, -, hδ₂, -, H⟩ :=
-    hk.exists_boxMinimiser_family hL hbg hmK hR₂ hR ha ha₁ hB₃
-  have hK := K.B₃_pos
-  -- The radii at which the bound of `DΦ_{1-ζ}` holds.
-  let q := 512 * (Real.sqrt N * (L : ℝ) ^ 2 + 1) * K.B₃
-  have hq : 0 < q := by positivity
-  have hs₂ : Real.sqrt N * ((L : ℝ) ^ 2 * (K.B₃ * (1 / q))) ≤ 1 / 512 := by
-    rw [show Real.sqrt N * ((L : ℝ) ^ 2 * (K.B₃ * (1 / q))) =
-      Real.sqrt N * (L : ℝ) ^ 2 / (Real.sqrt N * (L : ℝ) ^ 2 + 1) * (1 / 512) by
-        simp only [q]; field_simp]
-    exact mul_le_of_le_one_left (by norm_num) (div_le_one_of_le₀ (by linarith) (by positivity))
-  have hs₃ : B₆ * (1 / (4096 * B₆)) < 1 / 2048 := by
-    field_simp
-    norm_num
-  refine ⟨min ε₁ (1 / q), min r₁ (1 / (4096 * B₆)), δ₂, boundaryGradientBound N L B₆ δ₂,
-    max ϱ (summationR1 L (1 / 2) δ₂), lt_min hε₁ (by positivity), lt_min hr₁ (by positivity), hδ₂,
-    boundaryGradientBound_nonneg N L hB₆.le δ₂, ?_⟩
-  intro eMc hMc hϱ C n ℓ P X 𝔫 R s V hS hX hV ε hε hεs hp
-  obtain ⟨φ, -, hf, hreal⟩ := H eMc hMc ((le_max_left _ _).trans hϱ) C n ℓ P X 𝔫 R s V hS hX hV ε
-    hε (hεs.trans (min_le_left _ _)) hp
-  have hf' := hf.mono (min_le_left r₁ (1 / (4096 * B₆)))
-  have he : 𝔫.cubeTest.eMc = eMc := by rw [hS.cubeTest_eq]; rfl
-  have hM₁ : 𝔫.cubeTest.M₁ ≤ C.L ^ 𝔫.cubeTest.eMc := by
-    rw [he, hS.cubeTest_eq]
-    exact (Nat.le_mul_of_pos_left _ K.R₂_pos).trans hS.R₂_mul_M₁_le
-  have hreg := hS.freeMinimiser_mem_regularFields ℓ.ord_le (CubeGrid.isUnion_unionSites X)
-    (by
-      rw [← Label.boxChartField_zero (hG := hG) hV]
-      exact (hreal 0 fun b ↦ by simpa using hr₁.le).1) hε hp
-  let Z := (C.pi n ℓ.ord_le).unionSites X
-  let D := 𝔫.cubeTest.freeSeq n ℓ.ord_le Z
-  let U := ((𝔫.cubeTest.freeMinimiser 𝔫.𝔱 n ℓ.ord_le Z
-    (ℓ.boxBackgroundAt P X 𝔫 R s V)).extend 1).toConfig
-  refine ⟨fun B ↦ plaquetteActionOn Z (1 - ℓ.boxActionWeight X)
-      (expMul (C.spacing 0) (D.familyOn hG n (ℓ.boxFreeBonds P X R) φ B) U) -
-        plaquetteActionOn Z (1 - ℓ.boxActionWeight X) U, ?_, ?_, fun B hB b w ↦ ?_, fun B hB ↦
-    (hreal B fun b ↦ (hB b).trans (min_le_left _ _)).1, fun B hB ↦ ?_⟩
-  · exact (DomainSeq.analyticOnNhd_plaquetteActionOn_familyOn hf'.analytic Z _ (C.spacing 0) U).sub
-      analyticOnNhd_const
-  · exact sub_eq_zero.2 (congrArg (plaquetteActionOn Z _) ((congrArg (expMul (C.spacing 0) · U)
-      (DomainSeq.familyOn_zero hf'.zero)).trans (expMul_zero_left _ U)))
-  · rw [fderiv_sub_const]
-    have hL' := hS.L_eq
-    subst hL'
-    refine hX.norm_fderiv_boxBoundaryAction_le 𝔫.cubeTest (he ▸ hS.eMc_le_eM₂) hM₁ hf' hreg
-      (mul_nonneg hK.le hε) ?_ hB₆.le hδ₂ ?_ (he ▸ (le_max_right _ _).trans hϱ) hB ?_ b w
-    · refine le_trans ?_ hs₂
-      gcongr
-      exact hεs.trans (min_le_right _ _)
-    · have h₁ : C.L ^ 2 ≤ K.M₁ := Nat.pow_le_pow_right C.L_pos K.two_le_eM₁
-      have h₂ : C.L ≤ C.L ^ 2 := Nat.le_self_pow two_ne_zero _
-      have h₃ := (h₂.trans h₁).trans ((Nat.le_mul_of_pos_left _ K.R₂_pos).trans hS.R₂_mul_M₁_le)
-      rw [he]
-      omega
-    · exact (mul_le_mul_of_nonneg_left (hB.trans (min_le_right _ _)) hB₆.le).trans_lt hs₃
-  · obtain ⟨-, h₁, h₂⟩ := hreal B fun b ↦ (hB b).trans (min_le_left _ _)
-    have h₃ : (𝔫.cubeTest.freeAction 𝔫.𝔱 n ℓ.ord_le Z (ℓ.boxBackgroundAt P X 𝔫 R s V) : ℂ) =
-        plaquetteActionOn Z 1 U := ofReal_action_eq_plaquetteActionOn _
-    rw [h₂, Complex.ofReal_sub, h₁, h₃]
-    rfl
+  obtain ⟨εs, rs, δ₂, Cb, ϱ, hεs, hrs, hδ₂, hCb, H⟩ :=
+    hk.exists_isFreeWeightedAction hL hbg hmK hR₂ hR ha ha₁ hB₃
+  refine ⟨εs, rs, δ₂, Cb, ϱ, hεs, hrs, hδ₂, hCb, ?_⟩
+  intro eMc hMc hϱ C n ℓ P X 𝔫 R s V hS hX hV ε hε hεs' hp
+  obtain ⟨Ψ, hΨ⟩ := H eMc hMc hϱ C hS.L_eq hS.eMc_le_mT hS.eMc_le_eM₂ 𝔫.𝔱 n ℓ.ord_le hX.one_le _
+    (CubeGrid.isUnion_unionSites X) _ ε hε hεs' hp (1 - ℓ.boxActionWeight X) fun p ↦ by
+      have := Label.boxActionWeight_mem_Icc (ℓ := ℓ) (X := X) p
+      rw [Pi.sub_apply, Pi.one_apply, abs_le]
+      constructor <;> linarith [this.1, this.2]
+  rw [← hS.cubeTest_eq] at hΨ
+  refine ⟨_, hΨ.isBoxBoundaryAction hX ?_ hS.M₁_le hV hrs.le
+    (mul_nonneg K.B₃_pos.le hε) hCb hδ₂.le⟩
+  rw [hS.cubeTest_eq]
+  exact hS.eMc_le_eM₂
 
 end CoreLean.WilsonLoop

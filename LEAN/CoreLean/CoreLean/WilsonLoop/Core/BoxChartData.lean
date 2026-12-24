@@ -9,15 +9,15 @@ public import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
 
 In the chart of Core `prop:box-denominator` the field `e^{iB} V^r_Λ` differs from the background
 `V^r_Λ` on bonds with an end in the box `Λ_X`, which lies in the last domain of the minimal
-sequence of `X`.  The data of the minimiser `U_{n,X}(e^{iB} V^r_Λ)` are therefore moved on the last
-layer only (`DomainSeq.eqOnLayers_cubeData_expField`).
+sequence of `X`.  So these bonds are bonds of the top layer, to which the bound of the derivative in
+`lem:data-action`(ii) applies.
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.Label.IsSmallOld.treatedBoxBonds_subset_bondsWithin_Ω`: the bonds with an
   end in `Λ_X` have both ends in `Ω_n(X)`.
-* `CoreLean.WilsonLoop.Label.extend_boxFreeBonds_eq_zero_of_notMem_bondsMeeting_Ω`: a form on the
-  free bonds, continued by zero, vanishes at the bonds with no end in `Ω_n(X)`.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.mem_layerBonds_of_mem_boxFreeBonds`: the free bonds are
+  bonds of the top layer of the minimal sequence.
 
 ## Implementation notes
 
@@ -69,21 +69,18 @@ theorem IsSmallOld.treatedBoxBonds_subset_bondsWithin_Ω {P : ROperationParams}
     (DistGE.compl_of_forall_distGE_mem (fun w hw ↦
       subset_minimalSeq_Ω_of_distGE le_rfl hw (mem_singleton_self w)) hd).symm le_rfl
 
-variable [NeZero N] {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
-  {hG : G.LieInput} {eMc : ℕ} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
-  {𝔫 : StageNumbers C G} {R : SignedPerm (Fin 4)}
-  (hS : 𝔫.toHistoryTests.MinimiserSetting K hr hG eMc) (hX : ℓ.IsSmallOld P.toOperationParams X)
-include hS hX
-
-/-- A form on the free bonds, continued by zero, vanishes at the bonds with no end in the last
-domain of the minimal sequence of `X` (Core, `prop:box-denominator`, "The exponent"). -/
-theorem extend_boxFreeBonds_eq_zero_of_notMem_bondsMeeting_Ω
-    (B : ↥(ℓ.boxFreeBonds P X R) → GaugeGroup.LieSpace hG) {b : Fin 4 × Site (C.cellNum n)}
-    (hb : b ∉ C.bondsMeeting n ℓ.ord_le
-      ((𝔫.cubeTest.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)).Ω n)) :
-    Function.extend Subtype.val B 0 b = 0 :=
-  extend_boxFreeBonds_eq_zero B fun h ↦ hb <| Scales.bondsWithin_subset_bondsMeeting _ <|
-    hX.treatedBoxBonds_subset_bondsWithin_Ω 𝔫.cubeTest
-      (by rw [hS.cubeTest_eq]; exact hS.eMc_le_eM₂) hS.M₁_le h
+omit [CompactSpace G.carrier] in
+/-- **The free bonds are bonds of the top layer of the minimal sequence of `X`** (Core
+`prop:box-denominator`, "The exponent"). -/
+theorem IsSmallOld.mem_layerBonds_of_mem_boxFreeBonds {P : ROperationParams}
+    {X : Finset (C.pi n ℓ.ord_le).Idx} {R : SignedPerm (Fin 4)}
+    (hX : ℓ.IsSmallOld P.toOperationParams X) (Q : CubeTestParams C G)
+    (hMc : Q.eMc ≤ C.eM₂) (hM₁ : Q.M₁ ≤ C.L ^ Q.eMc)
+    {b : Fin 4 × Site (C.cellNum n)} (hb : b ∈ ℓ.boxFreeBonds P X R) :
+    b ∈ (Q.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)).layerBonds n ℓ.ord_le := by
+  have h := Scales.mem_bondsWithin.1
+    (hX.treatedBoxBonds_subset_bondsWithin_Ω Q hMc hM₁ (mem_boxFreeBonds.1 hb).1)
+  rw [DomainSeq.mem_layerBonds, Q.freeSeq_Ω_succ]
+  exact ⟨Or.inl h.1, notMem_empty _, notMem_empty _⟩
 
 end CoreLean.WilsonLoop.Label
