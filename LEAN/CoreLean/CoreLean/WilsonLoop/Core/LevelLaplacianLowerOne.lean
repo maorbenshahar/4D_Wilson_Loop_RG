@@ -91,20 +91,25 @@ theorem _root_.CoreLean.SmallFieldDecay.inner_compressL2_DeltaS {n : ℕ} [NeZer
   simp only [one_mul]
   rfl
 
-/-- **The form of `Δ'_𝖺(1)` of a level is upstream's scalar form at the trivial field** (Core
-`eq:scalar-form`). -/
-theorem inner_levelDeltaPOne_eq_Phi (n m j : ℕ) (hj : j ≤ n + 1)
+/-- **The form of `Δ'_𝖺(1)` is upstream's scalar form at the trivial field** (Core
+`eq:scalar-form`), on every old sequence on the torus of the chain which is full of the order `j`:
+the old sequence `levelSeq` of a level `j ≤ n` (`isFull_levelSeq`) and the torus sequence `chainSeq`
+of an order `j ≤ n + 1` (`isFull_chainSeq`). -/
+theorem inner_levelDeltaPOne_eq_Phi {n m j : ℕ}
+    (D : DomainSeq (P.chainScales n m) P.e Scales.le_mT_torusChain P.R)
+    (hD : (RetainedUnit.oldSeq D.toSeqDom j).IsFull j)
     (y : LieSpace.L2 hG (Site (P.levelSize n m 0))) :
     ⟪y, P.levelDeltaPOne n m j y⟫_ℝ =
-      (Phi (P.chainSeq n m j).toDomSeq 1 (fun _ _ ↦ 1) (valL2 hG _ y) (valL2 hG _ y)).re := by
+      (Phi (RetainedUnit.oldSeq D.toSeqDom j).toDomSeq 1 (fun _ _ ↦ 1) (valL2 hG _ y)
+        (valL2 hG _ y)).re := by
   have h0 : ((P.chainScales n m).spacing 0 ^ 2)⁻¹ ≠ 0 :=
     inv_ne_zero (pow_ne_zero 2 ((P.chainScales n m).spacing_pos 0).ne')
   have h : (P.levelDeltaPOne n m j : Module.End ℝ (LieSpace.L2 hG (Site (P.levelSize n m 0)))) =
-      compressL2 hG ((DeltaS (P.chainSeq n m j).toDomSeq 1 fun _ _ ↦ 1).restrictScalars ℝ) := by
-    refine smul_right_injective _ h0
-      ((P.compressL2_DeltaP_oldSeq_one _ (P.isFull_chainSeq hj m)).symm.trans ?_)
-    refine ((P.isFull_chainSeq hj m).compressL2_DeltaP_one_eq_DeltaS Average.logU_one).trans ?_
-    exact congrArg (fun a : ℝ ↦ (a ^ 2)⁻¹ • _) (P.chainTorus n m).a0_toSeqDom
+      compressL2 hG ((DeltaS (RetainedUnit.oldSeq D.toSeqDom j).toDomSeq 1
+        fun _ _ ↦ 1).restrictScalars ℝ) := by
+    refine smul_right_injective _ h0 ((P.compressL2_DeltaP_oldSeq_one D hD).symm.trans ?_)
+    refine (hD.compressL2_DeltaP_one_eq_DeltaS Average.logU_one).trans ?_
+    exact congrArg (fun a : ℝ ↦ (a ^ 2)⁻¹ • _) D.a0_toSeqDom
   exact (congrArg (fun T : Module.End ℝ _ ↦ ⟪y, T y⟫_ℝ) h).trans (inner_compressL2_DeltaS _ _ _ y)
 
 /-- **`Δ'_𝖺(1)` is bounded below in the units of the level**: `‖y‖² ≤ 8 L^{2j} ⟨y, Δ'_𝖺(1) y⟩` on
@@ -133,7 +138,8 @@ theorem sq_norm_le_inner_levelDeltaPOne (n m j : ℕ) (hj : j ≤ n + 1)
   have hy : (fun x ↦ (valL2 hG (Site (SequenceAverages.N0 (P.chainSeq n m j))) y x)ᴴ) =
       valL2 hG _ y := funext fun x ↦ (valL2_apply_mem _ x).1
   rw [conjL_zero, conjR_zero, hy] at h
-  replace h := h.trans_eq (P.inner_levelDeltaPOne_eq_Phi n m j hj y).symm
+  replace h := h.trans_eq
+    (P.inner_levelDeltaPOne_eq_Phi (P.chainTorus n m) (P.isFull_chainSeq hj m) y).symm
   rw [hw] at h
   have h' : ((L : ℝ) ^ (2 * j))⁻¹ * ‖y‖ ^ 2 ≤ 8 * ⟪y, P.levelDeltaPOne n m j y⟫_ℝ := by linarith
   rw [inv_mul_le_iff₀ hLj] at h'
