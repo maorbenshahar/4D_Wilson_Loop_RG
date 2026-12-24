@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.GaugeActionAE
 public import CoreLean.WilsonLoop.Core.LabelGaugeCut
 public import CoreLean.WilsonLoop.Core.LabelGaugeGroup
 public import CoreLean.WilsonLoop.Core.OperationGauge
+public import CoreLean.WilsonLoop.Core.OperationGaugeAction
 public import CoreLean.WilsonLoop.Proof.OperationData
 public import CoreLean.WilsonLoop.Proof.RunLabels
 public import CoreLean.WilsonLoop.Proof.TermHistories
@@ -415,10 +416,12 @@ theorem exists_isRunInvariant_historyForm (hR : S.IsRunData 𝔇) (hop : S.IsOpe
   -- In an operation `𝐑`, a transformation of the new label is cut off a neighbourhood of the first
   -- class, for the state of the new term, which has data outside it only, and off the boxes `Λ_X`,
   -- for its integrand: so it belongs to the group of the old label, and it is constant on the cells
-  -- in the slabs of the treated components.
-  have _ := @Label.RChoice.mulIndicator_compl_firstNbhd_mem_gaugeGroup
-  have _ := @Label.RChoice.disjoint_firstNbhd_siteNbhd
-  have _ := @Label.RChoice.notMem_firstNbhd_of_notMem_Ω
+  -- in the slabs of the treated components.  With the first cut the action passes to the new term,
+  -- and so does the covariance of the state, for terms without outer variables.  An operation keeps
+  -- this.
+  have _ :=
+    @DensityTerm.ComponentForm.GaugeAction.StateCovariant.rCoreForm_of_outerVariables_eq_zero
+  have _ := @CoreTerm.outerVariables_rCoreTerm_eq_zero
   have _ := @Label.RChoice.mulIndicator_compl_treatedBox_mem_gaugeGroup
   have _ := @Label.Separated.gaugeGroup_rLabel_apply_centre
   -- The factors of the operation `𝐑` in the terms of the run: the averaged density of the boxes is
