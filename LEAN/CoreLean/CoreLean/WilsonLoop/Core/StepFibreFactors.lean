@@ -386,17 +386,15 @@ theorem integrableOn_fluctFactor {E : Type*} [NormedAddCommGroup E] [NormedSpace
     ((ae_restrict_iff' (measurableSet_fluctDomain _ _)).2
       (Filter.Eventually.of_forall (hc Vout w hw)))
 
-/-- **`χ_n(Ω_n)` does not vanish at the field of the step where the integrand of a region does
-not** (Core, the proof of `lem:step-term`, "The Gaussian weight": "Indeed, there
-`χ_n(Ω_n) ≠ 0`"), at a field `W ∈ 𝒲` at which `χ_{n+1}(Ω_{n+1}) ≠ 0` and the hypotheses of
-`prop:boundary-change` hold at the step of the fibre: at a variable `A' ∈ 𝒜'` at which the weight
-of the region does not vanish, with `A = Ψ_{n+1}(A')` in the domain and
-`ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1}) ≠ 0` at `V_n(A)`.  The tests of the fluctuation and
-`χ'^{loc}_n(S_{n+1})` at `A'` are those at `A` (`prop:boundary-change`(iii):
-`fluctPassProduct_stepChange`, `fluctFailProduct_stepChange`, `deviationTestProduct_eq`), so that
-the tests of the step pass at `V_n(A)` (`stepTestsPass_stepField`), and `χ_n(Ω_n)` is
-`χ_n(Ω_n \ Ω^∼_{n+1})` there (`lem:old-tests`(i), `labelTest_eq_regionTest_sdiff`). -/
-theorem labelTest_stepField_change_ne_zero {B : BoundaryChangeConstants}
+/-- **The tests of the step pass at the field of the step where the integrand of a region does not
+vanish** (Core, `def:step-regions`(i), (iii), `prop:boundary-change`(iii)), at a field `W ∈ 𝒲` at
+which `χ_{n+1}(Ω_{n+1}) ≠ 0` and the hypotheses of `prop:boundary-change` hold at the step of the
+fibre: at a variable `A' ∈ 𝒜'` at which the weight of the region does not vanish, with
+`A = Ψ_{n+1}(A')` in the domain and `ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1}) ≠ 0` at `V_n(A)`.  The tests
+of the fluctuation and `χ'^{loc}_n(S_{n+1})` at `A'` are those at `A`
+(`fluctPassProduct_stepChange`, `fluctFailProduct_stepChange`, `deviationTestProduct_eq`), and
+`stepTestsPass_stepField` applies. -/
+theorem stepTestsPass_stepField_change {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hw : w ∈ T.regularSet σ.region Vout)
     (hS : (T.fibreStep σ w Vout).Hyp B O)
     (hχ : H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites σ.region)
@@ -408,7 +406,8 @@ theorem labelTest_stepField_change_ne_zero {B : BoundaryChangeConstants}
     (hne : (T.fibreStep σ w Vout).regionChangeWeight (H.ϑ n) t' (ℓ.stepInnerCubes σ \ σ.R) σ.R Λ
       ((T.fibreStep σ w Vout).fluct A') ≠ 0)
     (hz : T.zetaTestWeight σ w Vout ((T.fibreStep σ w Vout).change A') ≠ 0) :
-    H.labelTest ℓ ((T.fibreStep σ w Vout).stepField ((T.fibreStep σ w Vout).change A')) ≠ 0 := by
+    H.StepTestsPass ℓ σ
+      ((T.fibreStep σ w Vout).stepField ((T.fibreStep σ w Vout).change A')) := by
   have h := T.boundaryChangeHolds hB
   obtain ⟨A, hAA⟩ : ∃ A : ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG,
       (T.fibreStep σ w Vout).change A' = A := ⟨_, rfl⟩
@@ -444,12 +443,47 @@ theorem labelTest_stepField_change_ne_zero {B : BoundaryChangeConstants}
     exact right_ne_zero_of_mul hne
   unfold zetaTestWeight at hz
   rw [T.stepField_fibreStep hw] at hz
-  have hT := T.stepTestsPass_stepField σ hw hA (Φ := fun _ ↦ (1 : ℝ)) hχ (by
-    rw [fluctIntegrand, stepFluctIntegrand, stepFluctFactor, stepFieldWeight]
-    refine smul_ne_zero hweight (smul_ne_zero (mul_ne_zero (mul_ne_zero hz (Real.exp_pos _).ne')
-      (T.stepJacobianRatio_pos σ.region hw hA).ne') one_ne_zero))
-  rw [T.stepField_fibreStep hw, T.holds.labelTest_eq_regionTest_sdiff T.hyp.numbers hT]
+  rw [T.stepField_fibreStep hw]
+  refine T.stepTestsPass_stepField σ hw hA (Φ := fun _ ↦ (1 : ℝ)) hχ ?_
+  rw [fluctIntegrand, stepFluctIntegrand, stepFluctFactor, stepFieldWeight]
+  exact smul_ne_zero hweight (smul_ne_zero (mul_ne_zero (mul_ne_zero hz (Real.exp_pos _).ne')
+    (T.stepJacobianRatio_pos σ.region hw hA).ne') one_ne_zero)
+
+/-- **`χ_n(Ω_n)` does not vanish at the field of the step where the integrand of a region does
+not** (Core, the proof of `lem:step-term`, "The Gaussian weight": "Indeed, there
+`χ_n(Ω_n) ≠ 0`"), at a field `W ∈ 𝒲` at which `χ_{n+1}(Ω_{n+1}) ≠ 0` and the hypotheses of
+`prop:boundary-change` hold at the step of the fibre: at a variable `A' ∈ 𝒜'` at which the weight
+of the region does not vanish, with `A = Ψ_{n+1}(A')` in the domain and
+`ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1}) ≠ 0` at `V_n(A)`.  The tests of the step pass at `V_n(A)`
+(`stepTestsPass_stepField_change`), and `χ_n(Ω_n)` is `χ_n(Ω_n \ Ω^∼_{n+1})` there
+(`lem:old-tests`(i), `labelTest_eq_regionTest_sdiff`). -/
+theorem labelTest_stepField_change_ne_zero {B : BoundaryChangeConstants}
+    (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hw : w ∈ T.regularSet σ.region Vout)
+    (hS : (T.fibreStep σ w Vout).Hyp B O)
+    (hχ : H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites σ.region)
+      (H.stepNewField ℓ T.hLR σ.region w (T.outField σ.region Vout)) ≠ 0)
+    {t' : ℝ≥0∞} {Λ : Finset (C.r (n + 1) hk).Idx}
+    {A' : ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG}
+    (hA' : A' ∈ (T.fibreStep σ w Vout).preDomain)
+    (hA : (T.fibreStep σ w Vout).change A' ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n))
+    (hne : (T.fibreStep σ w Vout).regionChangeWeight (H.ϑ n) t' (ℓ.stepInnerCubes σ \ σ.R) σ.R Λ
+      ((T.fibreStep σ w Vout).fluct A') ≠ 0)
+    (hz : T.zetaTestWeight σ w Vout ((T.fibreStep σ w Vout).change A') ≠ 0) :
+    H.labelTest ℓ ((T.fibreStep σ w Vout).stepField ((T.fibreStep σ w Vout).change A')) ≠ 0 := by
+  rw [T.holds.labelTest_eq_regionTest_sdiff T.hyp.numbers
+    (T.stepTestsPass_stepField_change hB hw hS hχ hA' hA hne hz)]
   exact right_ne_zero_of_mul hz
+
+/-- **Where the factors of the integrand over `A` other than the tests do not vanish, neither do
+`ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1})` and `Φ` at the field `V_n(A)` of the step.** -/
+theorem zetaTestWeight_ne_zero_of_fluctFactor_ne_zero {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] (hw : w ∈ T.regularSet σ.region Vout) {Φ : GField G (C.cellNum n) → E}
+    {A : ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG}
+    (h : T.fluctFactor σ.region Φ A w (T.outField σ.region Vout) ≠ 0) :
+    T.zetaTestWeight σ w Vout A ≠ 0 ∧ Φ ((T.fibreStep σ w Vout).stepField A) ≠ 0 := by
+  rw [fluctFactor, stepFluctFactor, smul_ne_zero_iff, stepFieldWeight] at h
+  rw [zetaTestWeight, T.stepField_fibreStep hw]
+  exact ⟨left_ne_zero_of_mul (left_ne_zero_of_mul h.1), h.2⟩
 
 end HistoryTests.StepIdentitySetting
 
