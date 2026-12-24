@@ -15,10 +15,10 @@ so that the contribution of one component `X` on a term `τ` is
 `(1/384) ∑_r [(1 - P^r_X) τ + 𝐑^r_X (Π^{Θ,r}_X τ)]` (`eq:joint-operation`).  The Supplement uses the
 same mean for the numerator (`S-prop:ensemble-operation`).
 
-The layer (i) of `thm:r-operation` (`Density.rOperationDensity`, `Core/ROperationLift.lean`) is the
-operation at a fixed choice `r` of the orientations of the components of each term.  This file forms
-its mean `𝔼_r`: a density whose terms are those of the layer (i) at every choice of the orientations
-of a term, with the integrand multiplied by the uniform weight `384^{-#components}`.
+The parts `CoreTerm.rOperationCoreTerm` (`Core/ROperationLift.lean`) are those of the operation at a
+fixed choice `r` of the orientations of the components of a term.  This file forms
+the mean `𝔼_r`: a density whose terms are these parts at every choice of the orientations of a term,
+with the integrand multiplied by the uniform weight `384^{-#components}`.
 
 ## Main definitions
 
@@ -29,8 +29,8 @@ of a term, with the integrand multiplied by the uniform weight `384^{-#component
 * `Label.orientationWeight`: the uniform weight `384^{-#components}` of a choice.
 * `CoreTerm.rOperationMeanMeasure`: `𝔼_r ∑_𝒳 (Π_{X ∈ 𝒳} 𝐑_X) τ_{t,𝒳}`, the mean operation on one
   term.
-* `Density.rOperationMean`: `𝐑ϱ` with the mean over the orientations, as a density: the terms of
-  `Density.rOperationDensity` at every choice of the orientations of each term, weighted.
+* `Density.rOperationMean`: `𝐑ϱ` with the mean over the orientations, as a density: the parts
+  `CoreTerm.rOperationCoreTerm` at every choice of the orientations of each term, weighted.
 
 ## Main statements
 
@@ -61,12 +61,12 @@ of a term, with the integrand multiplied by the uniform weight `384^{-#component
   same (`toMeasure_rOperationMean`); the indexing here is finer.
 * **The orientations of distinct terms are independent**: the mean is taken in each term, inside
   the sum over the terms (`∑_t 𝔼_r`), so the choice type of a term reads only its own label.
-* **One orientation per component, in all its factors.**  At a choice `r`, the layer (i) forms
+* **One orientation per component, in all its factors.**  At a choice `r`, the operation forms
   the factors `Π^Θ_X`, `P_X` and the measures `ν^{r_X}_X`, `ν̄^{r_X}_X` of `𝐑_X` (`Label.rPrimeAt`,
   `Label.rPrimeGaugeAt`) with the same orientation `r_X`, as the Core's "use it in all factors of
   `X`, including `χ'`, `G_{r_X}` and both measures"; the hypotheses of `lem:r-integrals`
   (`CoreTerm.IsRIntegralsSetting`) are asked at each choice.
-* The parameters `P`, `hL`, `𝔫`, `s`, `c`, `𝔱` are those of the layer (i).
+* The parameters `P`, `hL`, `𝔫`, `s`, `c`, `𝔱` are those of `CoreTerm.rOperationCoreTerm`.
 
 ## References
 

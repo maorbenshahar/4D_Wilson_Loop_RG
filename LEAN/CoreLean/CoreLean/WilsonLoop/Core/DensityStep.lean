@@ -63,8 +63,8 @@ characterising properties: its measure is the image of the measure of `ϱ_n` und
   (`StepTermHyp.complexIntegral_eq_sum`), not the unfolding of `Density.step`.
 * **The data of the step.**  The numbers of `thm:minimiser` are those of the density constants;
   the threshold is `ϑ_n / K_m`.  The setting of `thm:step-identity` of a term and the component
-  form of its measure are chosen per term, as in `Density.rOperationDensity`; the coupling, the
-  supports and `ε̂` of the settings are pinned to the Core's by `StepData.IsConstruction`.  The
+  form of its measure are given per term; the coupling, the supports and `ε̂` of the settings are
+  pinned to the Core's, and the component forms to given ones, by `StepData.IsConstruction`.  The
   measure of `T ϱ_n` does not depend on these choices (`toMeasure_step`), but its split into terms
   does, and the statements about single terms are about the step with the data of the
   construction.

@@ -12,8 +12,9 @@ The operation of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:r-ope
 `𝐑ϱ = ∑_t 𝔼_r ∑_𝒳 (Π_{X ∈ 𝒳} 𝐑_X) τ_{t,𝒳}`.  Its terms, after the old fields of the first class
 have been integrated out (`lem:r-term`, `thm:r-operation`(i), (v)), are the terms
 `DensityTerm.ComponentForm.ROperationData.rCoreTerm`.  This file forms the density of these terms,
-`Density.rCoreMean`, and proves for it what `Core/ROperationMean.lean`, `Core/CarriedFactor.lean`
-and `Core/ROperationTestBound.lean` prove for the terms which keep the old fields.
+`Density.rCoreMean`, and proves for it what `Core/ROperationMean.lean` proves for the terms which
+keep the old fields, and that the operation carries a factor, the history sets and the domination by
+the test functions.
 
 The integrals over the old fields are data of the operation (`ROperationData`).  They are given for
 the terms in a set `J`; a term outside `J` gives no new terms.  So the statements on integrals ask
