@@ -94,6 +94,7 @@ import CoreLean.WilsonLoop.Core.BareSymbolsWard
 import CoreLean.WilsonLoop.Core.BareVertexFamily
 import CoreLean.WilsonLoop.Core.BasePhaseSignedPerm
 import CoreLean.WilsonLoop.Core.BilinearBlochSymbol
+import CoreLean.WilsonLoop.Core.BilinearBlochSymbolApply
 import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
 import CoreLean.WilsonLoop.Core.BlochFibreIntegrandFibres
 import CoreLean.WilsonLoop.Core.BlochLevelZero
@@ -351,6 +352,7 @@ import CoreLean.WilsonLoop.Core.FibreSymbol
 import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
 import CoreLean.WilsonLoop.Core.FibreSymbolBlockFormInverse
 import CoreLean.WilsonLoop.Core.FibreSymbolCoercive
+import CoreLean.WilsonLoop.Core.FibreSymbolGramInverse
 import CoreLean.WilsonLoop.Core.FibreSymbolLandau
 import CoreLean.WilsonLoop.Core.FibreSymbolSeqComp
 import CoreLean.WilsonLoop.Core.FibreSymbolSubtype
