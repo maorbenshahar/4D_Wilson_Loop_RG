@@ -206,6 +206,7 @@ public import CoreLean.WilsonLoop.Core.BoxExpansion
 public import CoreLean.WilsonLoop.Core.BoxExpansionExists
 public import CoreLean.WilsonLoop.Core.BoxExpansionNumbers
 public import CoreLean.WilsonLoop.Core.BoxExponentBounds
+public import CoreLean.WilsonLoop.Core.BoxExponentFamily
 public import CoreLean.WilsonLoop.Core.BoxFactorCovariance
 public import CoreLean.WilsonLoop.Core.BoxFieldLocality
 public import CoreLean.WilsonLoop.Core.BoxFluctuation
@@ -265,6 +266,7 @@ public import CoreLean.WilsonLoop.Core.ChainRegularPairs
 public import CoreLean.WilsonLoop.Core.ChainTorusSides
 public import CoreLean.WilsonLoop.Core.ChangeTerms
 public import CoreLean.WilsonLoop.Core.ChartAverage
+public import CoreLean.WilsonLoop.Core.ChartTranslation
 public import CoreLean.WilsonLoop.Core.Circulation
 public import CoreLean.WilsonLoop.Core.CirculationPullback
 public import CoreLean.WilsonLoop.Core.CloseTransports
