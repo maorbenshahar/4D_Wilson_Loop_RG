@@ -19,8 +19,8 @@ symbols of its vertices at the Bloch waves, at every pair of labels (`HasBlochVe
   (`hasBlochVertexFibresAlong_of_isDecimatedBondLocalStencil`);
 * `Q(0)` has a continuous symbol `q(p)`, onto at every momentum, so that `(Q(0)Q(0)ᵀ)⁻¹` has the
   continuous symbol `(q(p)q(p)^*)⁻¹` (`HasFibreSymbol.ringInverse_comp_adjoint`);
-* the rule for the projection onto the kernel on the reading everywhere
-  (`HasBlochVertexSymbolsOn.id_sub_adjoint_comp_inverse_comp`).
+* the rule for the projections onto the kernels on the reading everywhere
+  (`HasBlochVertexSymbolsOn.starProjection_ker`).
 
 ## Main statements
 
@@ -119,11 +119,10 @@ theorem exists_hasBlochVertexFibresAlong_chainAverageAtL (n : ℕ) :
 
 /-- **The vertices of the projection onto the kernel of the linearised average have fibre symbols
 at the Bloch waves** (Supplement `S-sec:symbols`, "Symbols": "inverses, projections ... are taken
-fibrewise"), at every pair of labels.  Near `0`, `Π(X) = 1 - Q(X)ᵀ(Q(X)Q(X)ᵀ)⁻¹Q(X)`
-(`eventually_starProjection_ker_chainAverageAt_eq`), whose vertices are given by the rule for the
-projection onto the kernel (`HasBlochVertexSymbolsOn.id_sub_adjoint_comp_inverse_comp`) on the
-reading everywhere, from those of `Q(X)`, the symbol `q(p)` of `Q(0)` and the symbol
-`(q(p)q(p)^*)⁻¹` of `(Q(0)Q(0)ᵀ)⁻¹`, continuous at every momentum. -/
+fibrewise"), at every pair of labels: by the rule for the projections onto the kernels of a
+covariant family (`HasBlochVertexSymbolsOn.starProjection_ker`) on the reading everywhere, from the
+vertices of `Q(X)`, the symbol `q(p)` of `Q(0)` and the symbol `(q(p)q(p)^*)⁻¹` of
+`(Q(0)Q(0)ᵀ)⁻¹`, continuous at every momentum. -/
 theorem exists_hasBlochVertexFibresAlong_starProjection_ker_chainAverageAt (n : ℕ) :
     ∃ g₁ g₁' g₁₀ g₂, HasBlochVertexFibresAlong (V' := 𝔤ᶜ) (W' := 𝔤ᶜ) (Z' := 𝔤ᶜ) atTop
       (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
@@ -164,7 +163,7 @@ theorem exists_hasBlochVertexFibresAlong_starProjection_ker_chainAverageAt (n : 
       rw [← ContinuousLinearMap.ringInverse_eq_inverse, ContinuousLinearMap.coe_ringInverse]
       rfl) fun _ _ ↦ rfl
   obtain ⟨t₁, t₁', t₁₀, t₂, ht⟩ :=
-    HasBlochVertexSymbolsOn.id_sub_adjoint_comp_inverse_comp
+    HasBlochVertexSymbolsOn.starProjection_ker
       (isShiftReading_univ fun m ↦ (P.chainScales n m).cellNum (n + 1))
       (Q := fun m _ ↦ P.chainAverageAtL n m) (e₀ := 𝔤ᵣ) (e₀' := 𝔤ᵣ) (eZ := 𝔤ᵣ)
       (c := fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
@@ -173,17 +172,12 @@ theorem exists_hasBlochVertexFibresAlong_starProjection_ker_chainAverageAt (n : 
       (ζ := fun m ↦ P.towerFieldRep n m 0) (ρ := fun m ↦ P.levelBondRep n m (.id _) 0)
       (σ := fun m ↦ P.levelBondRep n m (.id _) (n + 1)) (l := atTop)
       (fun _ ↦ RealForm.isComplexification_translation _ _ _)
-      (fun m ↦ P.isComplexification_levelBondRep n m (.id _) 0)
-      (fun m ↦ P.isComplexification_levelBondRep n m (.id _) (n + 1)) hcov
-      (.of_forall fun m _ ↦ (P.analyticAt_chainAverageAtL n m).contDiffAt)
-      (.of_forall fun m _ ↦ hinv m) hq₀ hg₁ (hasBlochVertexSymbolsOn_univ_iff.2 hv)
-  refine ⟨t₁, t₁', t₁₀, t₂,
-    (hasBlochVertexSymbolsOn_univ_iff.1 ht).congr' (.of_forall fun m _ ↦ ?_)⟩
-  filter_upwards [P.eventually_starProjection_ker_chainAverageAt_eq n m] with X hX
-  refine ContinuousLinearMap.coe_injective (hX.trans ?_)
-  rw [← ContinuousLinearMap.ringInverse_eq_inverse, ContinuousLinearMap.toLinearMap_sub,
-    ContinuousLinearMap.toLinearMap_comp, ContinuousLinearMap.toLinearMap_comp,
-    ContinuousLinearMap.coe_ringInverse]
-  rfl
+      { isComplexification_left := fun m ↦ P.isComplexification_levelBondRep n m (.id _) 0
+        isComplexification_right := fun m ↦ P.isComplexification_levelBondRep n m (.id _) (n + 1)
+        isCovariantNear := hcov
+        contDiffAt := .of_forall fun m _ ↦ (P.analyticAt_chainAverageAtL n m).contDiffAt
+        symbol_zero := hq₀ }
+      (.of_forall fun m _ ↦ hinv m) hg₁ (hasBlochVertexSymbolsOn_univ_iff.2 hv)
+  exact ⟨t₁, t₁', t₁₀, t₂, hasBlochVertexSymbolsOn_univ_iff.1 ht⟩
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting

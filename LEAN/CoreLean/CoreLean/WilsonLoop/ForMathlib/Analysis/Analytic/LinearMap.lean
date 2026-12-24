@@ -3,7 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Constructions
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Units
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.OpenConditions
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
@@ -47,8 +46,7 @@ renormalisation group, and their determinants, are formed from the configuration
   onto the ranges of an analytic family, injective at `t₀`, and the compressions `(1 - Π) A (1 - Π)`
   by them, are analytic.
 * `AnalyticAt.starProjection_ker`: the projections onto the kernels of an analytic family, onto at
-  `t₀`, are analytic; near `t₀` they are `1 - f^*(f f^*)⁻¹ f`
-  (`AnalyticAt.eventually_starProjection_ker_eq`).
+  `t₀`, are analytic.
 
 ## Implementation notes
 
@@ -248,19 +246,6 @@ theorem AnalyticAt.starProjection_ker {f : E → V →ₗ[ℝ] W}
   simp only [h, Submodule.starProjection_orthogonal_val]
   exact analyticAt_const.sub (AnalyticAt.starProjection_range (AnalyticAt.linearMap_adjoint hf)
     (LinearMap.injective_adjoint_iff.2 hsurj) v)
-
-/-- **Near a point where an analytic family of linear maps is onto, the projections onto the
-kernels are `1 - f^*(f f^*)⁻¹ f`**: the family is continuous as a family of continuous linear maps
-(`analyticAt_toContinuousLinearMap_iff`), so onto near `t₀` (`ContinuousAt.eventually_surjective`),
-where the projection is `LinearMap.starProjection_ker_eq_of_surjective`.  The form with continuous
-linear maps is `ContinuousAt.eventually_starProjection_ker_eq`. -/
-theorem AnalyticAt.eventually_starProjection_ker_eq {f : E → V →ₗ[ℝ] W}
-    (hf : ∀ v, AnalyticAt ℝ (fun t ↦ f t v) t₀) (hsurj : Function.Surjective (f t₀)) :
-    ∀ᶠ t in nhds t₀, ((ker (f t)).starProjection : V →ₗ[ℝ] V) =
-      LinearMap.id - (f t).adjoint ∘ₗ Ring.inverse (f t ∘ₗ (f t).adjoint) ∘ₗ f t := by
-  filter_upwards [(analyticAt_toContinuousLinearMap_iff.2 hf).continuousAt.eventually_surjective
-    hsurj] with t ht
-  exact LinearMap.starProjection_ker_eq_of_surjective ht
 
 /-- **The compressions `(1 - Π) A (1 - Π)` of an analytic family of operators by the projections
 `1 - Π` onto the orthogonal complements of the ranges of an analytic family of linear maps are

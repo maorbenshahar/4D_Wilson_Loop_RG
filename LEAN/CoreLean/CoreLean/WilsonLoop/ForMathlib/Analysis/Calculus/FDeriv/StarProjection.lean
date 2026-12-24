@@ -27,7 +27,9 @@ identity `Π₀ = 1 - f₀^* G⁻¹ f₀` collects into the two terms above.
 ## Main statements
 
 * `ContinuousAt.eventually_starProjection_ker_eq`: near a point where a continuous family of
-  linear maps is onto, the projections onto the kernels are `1 - f^*(f f^*)⁻¹ f`.
+  linear maps is onto, the projections onto the kernels are `1 - f^*(f f^*)⁻¹ f`;
+  `ContinuousAt.starProjection_ker_eventuallyEq_one_sub_adjoint_comp_inverse_comp`: the same
+  where `f f^*` is invertible.
 * `HasFDerivAt.starProjection_ker`: the derivative of the projections onto the kernels.
 * `fderiv_starProjection_ker_apply`: its value at a direction `w`.
 
@@ -56,6 +58,25 @@ theorem ContinuousAt.eventually_starProjection_ker_eq {𝕜 X V W : Type*} [RCLi
     ∀ᶠ t in 𝓝 t₀, (f t).ker.starProjection =
       1 - adjoint (f t) ∘L Ring.inverse (f t ∘L adjoint (f t)) ∘L f t :=
   (hf.eventually_surjective hsurj).mono fun _ ↦ starProjection_ker_eq_of_surjective
+
+/-- **Near a point where `f f^*` is invertible, the projection onto the kernel of `f` is
+`1 - f^*(f f^*)⁻¹ f`** (`ContinuousAt.eventually_starProjection_ker_eq`): `f(t₀)` is onto, since
+`f(t₀) f(t₀)^*` is.  This is the form with the inverse `ContinuousLinearMap.inverse` of the rules
+of the symbols of the families of maps. -/
+theorem ContinuousAt.starProjection_ker_eventuallyEq_one_sub_adjoint_comp_inverse_comp
+    {𝕜 X V W : Type*} [RCLike 𝕜] [TopologicalSpace X] [NormedAddCommGroup V]
+    [InnerProductSpace 𝕜 V] [FiniteDimensional 𝕜 V] [CompleteSpace V] [NormedAddCommGroup W]
+    [InnerProductSpace 𝕜 W] [FiniteDimensional 𝕜 W] [CompleteSpace W] {f : X → V →L[𝕜] W} {t₀ : X}
+    (hf : ContinuousAt f t₀)
+    (hG : (f t₀ ∘L adjoint (f t₀)).IsInvertible) :
+    (fun t ↦ (f t).ker.starProjection) =ᶠ[𝓝 t₀]
+      fun t ↦ 1 - adjoint (f t) ∘L (f t ∘L adjoint (f t)).inverse ∘L f t := by
+  obtain ⟨e, he⟩ := hG
+  have hs : Function.Surjective (f t₀) := .of_comp (g := adjoint (f t₀)) <| by
+    rw [← ContinuousLinearMap.coe_comp, ← he]
+    exact e.surjective
+  filter_upwards [hf.eventually_starProjection_ker_eq hs] with t ht
+  rw [ht, ContinuousLinearMap.ringInverse_eq_inverse]
 
 variable {E V W : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup V]
   [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [NormedAddCommGroup W] [InnerProductSpace ℝ W]

@@ -443,7 +443,7 @@ theorem eventually_exists_hasBlochVertexSymbolsAlong_bareLevelGamma [ConnectedSp
   refine ⟨_, _, _, _, (hs.adjoint.comp (ht.comp hs)).hasBlochVertexSymbols.congr_of_eventuallyEq ?_⟩
   filter_upwards [P.eventually_isRealUnitAverage_levelUnitDataAt_expField_atTop n j] with m hm _
   filter_upwards [hm] with z hz using
-    (P.bareMapFamily_levelGammaAt_eq_adjoint_comp n m j j.is_le z hz).symm
+    P.bareMapFamily_levelGammaAt_eq_adjoint_comp n m j j.is_le z hz
 
 /-! ### The symbols of the vertices -/
 

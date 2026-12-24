@@ -4,15 +4,12 @@ public import CoreLean.WilsonLoop.Core.TorusSymbolComap
 public import CoreLean.WilsonLoop.Core.VertexChainRule
 
 /-!
-# Symbols of the vertices along a reindexing of the tori, and the germs at `0`
+# Symbols of the vertices along a reindexing of the tori
 
 The symbols of a family of tori indexed along a filter `l` (`IsTorusSymbolAlong`,
 `HasBlochVertexSymbolsAlong`) only speak of the tori eventually along `l`.  So they are the same
 on the family reindexed along any map `f : β → α` (along `l.comap f`), and conversely they come
 back from such a reindexing when the range of `f` is in `l`.
-
-The vertices are derivatives at `0`, so the symbols of a family depend only on its germs at `0`,
-eventually along `l` (`HasBlochVertexSymbolsAlong.congr_of_eventuallyEq`).
 
 ## Main statements
 
@@ -23,8 +20,6 @@ eventually along `l` (`HasBlochVertexSymbolsAlong.congr_of_eventuallyEq`).
   range of the reindexing is in the filter (`IsTorusSymbolAlong.comap`,
   `IsTorusSymbolAlong.of_comap`; `HasVertexSymbolsAlong.comap` for the vertices of the top
   lattice, `Core/VertexFamily.lean`).
-* `HasBlochVertexSymbolsAlong.congr_of_eventuallyEq`: the symbols of the vertices depend only on
-  the germs at `0` of the families, eventually along `l`.
 
 ## References
 
@@ -34,7 +29,6 @@ eventually along `l` (`HasBlochVertexSymbolsAlong.congr_of_eventuallyEq`).
 @[expose] public section
 
 open Filter AddAction
-open scoped Topology
 
 noncomputable section
 
@@ -57,7 +51,7 @@ variable {D D' Dz V' W' Z' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGr
   {c' : ∀ a, FundamentalChart (Site (K a)) D' (Y' a)}
   {cz : ∀ a, FundamentalChart (Site (K a)) Dz (Yz a)}
   {e : ∀ a, RealForm (V a) (Y a → V')} {e' : ∀ a, RealForm (W a) (Y' a → W')}
-  {ez : ∀ a, RealForm (Z a) (Yz a → Z')} {G G' : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a}
+  {ez : ∀ a, RealForm (Z a) (Yz a → Z')} {G : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a}
   {g₁ g₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
     (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')}
   {g₁₀ : EuclideanSpace ℝ (Fin 4) → (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')}
@@ -98,24 +92,6 @@ theorem of_comap {f : β → α} (hf : Set.range f ∈ l)
   vertex' u := (h.vertex' u).of_comap hf
   vertex₀ u := (h.vertex₀ u).of_comap hf
   vertex₂ u u' := (h.vertex₂ u u').of_comap hf
-
-/-- **The symbols of the vertices depend only on the germs at `0` of the families**, eventually
-along `l`: the vertices are the derivatives at `0` (`complexDerivMap`, `complexDeriv₂Map`). -/
-theorem congr_of_eventuallyEq (h : HasBlochVertexSymbolsAlong l c c' cz e e' ez G g₁ g₁' g₁₀ g₂)
-    (hG : ∀ᶠ a in l, ∀ q, G a q =ᶠ[𝓝 0] G' a q) :
-    HasBlochVertexSymbolsAlong l c c' cz e e' ez G' g₁ g₁' g₁₀ g₂ := by
-  have h₁ : ∀ᶠ a in l, ∀ q, complexDerivMap (ez a) (e a) (e' a) (G a q) =
-      complexDerivMap (ez a) (e a) (e' a) (G' a q) :=
-    hG.mono fun a ha q ↦ by rw [complexDerivMap, complexDerivMap, (ha q).fderiv_eq]
-  have h₂ : ∀ᶠ a in l, ∀ q, complexDeriv₂Map (ez a) (e a) (e' a) (G a q) =
-      complexDeriv₂Map (ez a) (e a) (e' a) (G' a q) :=
-    hG.mono fun a ha q ↦ by rw [complexDeriv₂Map, complexDeriv₂Map, (ha q).fderiv.fderiv_eq]
-  exact
-    { vertex u := (h.vertex u).congr' (h₁.mono fun a ha q' q ↦ by rw [ha]) fun _ _ ↦ rfl
-      vertex' u := (h.vertex' u).congr' (h₁.mono fun a ha q' q ↦ by rw [ha]) fun _ _ ↦ rfl
-      vertex₀ u := (h.vertex₀ u).congr' (h₁.mono fun a ha q' q ↦ by rw [ha]) fun _ _ ↦ rfl
-      vertex₂ u u' := (h.vertex₂ u u').congr' (h₂.mono fun a ha q' q ↦ by rw [ha])
-        fun _ _ ↦ rfl }
 
 end HasBlochVertexSymbolsAlong
 

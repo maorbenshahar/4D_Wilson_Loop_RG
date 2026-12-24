@@ -482,7 +482,7 @@ theorem eventually_hasLevelFormVertexSymbols_unitFormBlock [ConnectedSpace G.car
   obtain ⟨s, hs⟩ := h n j
   refine ⟨s.adjoint 𝔤ᵣ 𝔤ᵣ 𝔤ᵣ,
     (hs.adjoint.hasBlochVertexSymbols.add_const (fun _ _ ↦ -1)).congr_of_eventuallyEq ?_⟩
-  exact .of_forall fun m _ ↦ (he n m j j.is_le).mono fun _ h ↦ h.2
+  exact .of_forall fun m _ ↦ (he n m j j.is_le).mono fun _ h ↦ h.2.symm
 
 /-- **The symbols of the vertices of the second term** (Supplement `S-sec:symbols`, "Symbols",
 `S-eq:vertex-symbols`; Core `eq:unit-form`).

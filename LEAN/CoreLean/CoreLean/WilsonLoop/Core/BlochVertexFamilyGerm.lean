@@ -59,6 +59,7 @@ theorem IsBlochVertexFamilyAlong.congr_of_eventuallyEq
     (ha.1 q).congr_of_eventuallyEq (ha.2 q).symm
   symbol_zero := h.symbol_zero.congr'
     (he.mono fun a ha _ q _ ↦ by rw [(ha q).eq_of_nhds]) fun _ _ ↦ rfl
-  hasBlochVertexSymbols := h.hasBlochVertexSymbols.congr_of_eventuallyEq he
+  hasBlochVertexSymbols :=
+    h.hasBlochVertexSymbols.congr_of_eventuallyEq (he.mono fun _ ha q ↦ (ha q).symm)
 
 end CoreLean.WilsonLoop

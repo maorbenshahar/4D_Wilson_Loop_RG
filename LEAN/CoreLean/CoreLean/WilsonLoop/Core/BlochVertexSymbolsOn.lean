@@ -42,6 +42,8 @@ shrink as `S` grows, and a symbol read on `R(T)` may be read at the momenta shif
   transposes**.
 * `HasBlochVertexSymbolsOn.add`, `.neg`, `.sub`, `.const_smul`, `.add_const`, `.const_sub`: the
   rules of linear combinations.
+* `HasBlochVertexSymbolsOn.congr_of_eventuallyEq`,
+  `HasBlochVertexSymbolsAlong.congr_of_eventuallyEq`: families with the same germs at `0`.
 
 ## References
 
@@ -85,8 +87,7 @@ theorem isShiftReading_univ : IsShiftReading K (ι := ι) (fun _ ↦ Set.univ) f
 /-- **The reading of the symbols with singular points**: off the singular points of the shifts,
 at the labels `q ≠ 0`, `q' ∉ ℤq`. -/
 theorem isShiftReading_torusSymbolRegularSet [Fintype ι] :
-    IsShiftReading K (ι := ι) torusSymbolRegularSet
-      fun _ q' q ↦ q ≠ 0 ∧ q' ∉ AddSubgroup.zmultiples q :=
+    IsShiftReading K (ι := ι) torusSymbolRegularSet (TorusSymbolRegularLabels K) :=
   ⟨fun h ↦ torusSymbolRegularSet_anti h, fun h ↦ .torusSymbolRegularSet h⟩
 
 end Reading
@@ -155,8 +156,8 @@ variable {R L l c c' cz e e' ez} {G : ∀ a, Site (K a) → Z a → V a →L[ℝ
 
 /-- **The symbols with singular points are those on `torusSymbolRegularSet`.** -/
 theorem hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff :
-    HasBlochVertexSymbolsOn torusSymbolRegularSet
-        (fun _ q' q ↦ q ≠ 0 ∧ q' ∉ AddSubgroup.zmultiples q) l c c' cz e e' ez G g₁ g₁' g₁₀ g₂ ↔
+    HasBlochVertexSymbolsOn torusSymbolRegularSet (TorusSymbolRegularLabels K) l c c' cz e e' ez
+        G g₁ g₁' g₁₀ g₂ ↔
       HasBlochVertexSymbolsAlong l c c' cz e e' ez G g₁ g₁' g₁₀ g₂ :=
   ⟨fun h ↦ ⟨h.1, h.2, h.3, h.4⟩, fun h ↦ ⟨h.1, h.2, h.3, h.4⟩⟩
 
@@ -165,6 +166,31 @@ theorem hasBlochVertexSymbolsOn_univ_iff :
     HasBlochVertexSymbolsOn (fun _ ↦ Set.univ) (fun _ _ _ ↦ True) l c c' cz e e' ez G g₁ g₁'
         g₁₀ g₂ ↔ HasBlochVertexFibresAlong l c c' cz e e' ez G g₁ g₁' g₁₀ g₂ :=
   ⟨fun h ↦ ⟨h.1, h.2, h.3, h.4⟩, fun h ↦ ⟨h.1, h.2, h.3, h.4⟩⟩
+
+/-- **The symbols of the vertices depend only on the germs at `0` of the family**, eventually
+along `l`: the vertices are the derivatives at `0` (`complexDerivMap_congr_of_eventuallyEq`,
+`complexDeriv₂Map_congr_of_eventuallyEq`). -/
+theorem HasBlochVertexSymbolsOn.congr_of_eventuallyEq
+    (h : HasBlochVertexSymbolsOn R L l c c' cz e e' ez G g₁ g₁' g₁₀ g₂)
+    {G' : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a} (hG : ∀ᶠ a in l, ∀ q, G' a q =ᶠ[nhds 0] G a q) :
+    HasBlochVertexSymbolsOn R L l c c' cz e e' ez G' g₁ g₁' g₁₀ g₂ where
+  vertex u := (h.vertex u).congr' (hG.mono fun a ha q' q _ ↦ by
+    rw [complexDerivMap_congr_of_eventuallyEq _ _ _ (ha q)]) fun _ _ ↦ rfl
+  vertex' u := (h.vertex' u).congr' (hG.mono fun a ha q' q _ ↦ by
+    rw [complexDerivMap_congr_of_eventuallyEq _ _ _ (ha q)]) fun _ _ ↦ rfl
+  vertex₀ u := (h.vertex₀ u).congr' (hG.mono fun a ha q' q _ ↦ by
+    rw [complexDerivMap_congr_of_eventuallyEq _ _ _ (ha q)]) fun _ _ ↦ rfl
+  vertex₂ u u' := (h.vertex₂ u u').congr' (hG.mono fun a ha q' q _ ↦ by
+    rw [complexDeriv₂Map_congr_of_eventuallyEq _ _ _ (ha q)]) fun _ _ ↦ rfl
+
+/-- **The symbols of the vertices with singular points depend only on the germs at `0` of the
+family** (`HasBlochVertexSymbolsOn.congr_of_eventuallyEq` on `torusSymbolRegularSet`). -/
+theorem HasBlochVertexSymbolsAlong.congr_of_eventuallyEq
+    (h : HasBlochVertexSymbolsAlong l c c' cz e e' ez G g₁ g₁' g₁₀ g₂)
+    {G' : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a} (hG : ∀ᶠ a in l, ∀ q, G' a q =ᶠ[nhds 0] G a q) :
+    HasBlochVertexSymbolsAlong l c c' cz e e' ez G' g₁ g₁' g₁₀ g₂ :=
+  hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.1
+    ((hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.2 h).congr_of_eventuallyEq hG)
 
 end Symbols
 
