@@ -2049,6 +2049,7 @@ import CoreLean.WilsonLoop.Proof.MatchedLabelComparison
 import CoreLean.WilsonLoop.Proof.Normalisation
 import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 import CoreLean.WilsonLoop.Proof.Observable
+import CoreLean.WilsonLoop.Proof.OperationData
 import CoreLean.WilsonLoop.Proof.OperationNumbers
 import CoreLean.WilsonLoop.Proof.ParameterConstantsExist
 import CoreLean.WilsonLoop.Proof.Parameters

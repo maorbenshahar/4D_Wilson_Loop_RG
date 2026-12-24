@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.TrivialTerm
 import CoreLean.WilsonLoop.Proof.HistoryDensity
+import CoreLean.WilsonLoop.Proof.OperationData
 import CoreLean.WilsonLoop.Proof.Observable
 import CoreLean.WilsonLoop.Proof.RecoveredStepFactor
 
@@ -169,17 +170,13 @@ continuous and positive at the trivial field, the function of this term is posit
 (`HistoryTests.StepIdentitySetting.stepTermIntegrand_univ_one_pos_of_complex`).  The continuity of
 the new function, which the induction needs, is not proved.
 
-**It is false for the current definition of `CoreTerm.rOperationCoreTerm`** at the orders after the
-first order `m` at which `𝐑` is active (`OperationParams.IsActive`), for `𝔤 ≠ 0` (tentative: that
-the term below occurs in a run is argued on paper only): a term of `F_m T ϱ^h_{m-1}` whose large
-fields are all small and old has a part of `𝐑` in which all of them are in the first class; its
-label has no large component, but its fields contain those of the old term, so that it has no
-component form (`exists_stateLocal_componentForm_historyDensity`).  Then the density `ϱ^h_m` has no
-step data, the later densities have no terms, and the value is `0`.  The smallest case is that of
-the depth `3`, where `m = 4` and the statement is false at `n = 5`; at the orders `n ≤ m` this
-reason does not apply. -/
+The numbers of the operation (`IsOperationNumbers`) are a hypothesis since [WL] `thm:densities`
+forms the densities "on a torus admitting the steps through `k`"; with them no term of a density of
+a history is dropped by the operation (`hasROperationData_historyDensity`), and the step data exist
+at every order (`exists_isConstruction_historyDensity`). -/
 theorem exists_hasLabelValue_historyDensity_top_pos (hR : S.IsRunData 𝔇)
-    (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n ≤ S.k)
+    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
+    (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
     ∃ r : ℝ, 0 < r ∧
       (S.historyDensity 𝔇 β x n hn).HasLabelValue (Label.top S.cubeSystem n hn) 1 r := by
@@ -192,6 +189,7 @@ theorem exists_hasLabelValue_historyDensity_top_pos (hR : S.IsRunData 𝔇)
   have _ := @HistoryTests.MinimiserSetting.stepTestsPass_one
   have _ := @HistoryTests.MinimiserSetting.labelTest_one
   have _ := @HistoryTests.StepIdentitySetting.stepTermIntegrand_univ_one_pos_of_complex
+  have _ := @hasROperationData_historyDensity
   sorry
 
 variable {S 𝔇 β x W hW} {n : ℕ} {hn : n ≤ S.k} {i₀ : (S.historyDensity 𝔇 β x n hn).Index}
