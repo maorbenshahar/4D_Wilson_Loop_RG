@@ -21,6 +21,8 @@ public import CoreLean.WilsonLoop.Core.SupportBridge
 * `CubeTestParams.retainedSupportWideCollar_freeSeq` and
   `CubeTestParams.isWide_retainedSupportInner_freeSeq`: the collar of `Z` and the width of
   its inner domain for the minimal sequence with free data.
+* `CubeTestParams.trivLandau_retainedSupportInner_freeSeq`: the Dirichlet operators of
+  `thm:landau-operators` on this inner domain at the trivial pair.
 
 ## Implementation notes
 
@@ -152,6 +154,24 @@ theorem isWide_retainedSupportInner_freeSeq {R₁ : ℕ} (hm : 1 ≤ m)
       (retainedSupportInner (P.freeSeq n hn Z).toSeqDom m R₁ (C.toScales.toTorus Z)) :=
   retained_support_inner_wide_of_collar (P.freeSeq n hn Z).toSeqDom m R₁ R₂ hm hR _
     (P.retainedSupportWideCollar_freeSeq hM₁ hMc hM₂ hZ)
+
+/-- **The Landau operators on the inner domain of `Z` at the trivial pair** (Core
+`thm:landau-operators`, `sec:free-data`): the conclusion of the theorem, formed at the block size
+`L^m`, for the inner domain of the minimal sequence with free data. -/
+theorem trivLandau_retainedSupportInner_freeSeq [NeZero N] [CompactSpace G.carrier]
+    [ConnectedSpace G.carrier] {M₀ R₀ : ℕ} {ϱb ā₀ cPair c₄ cRS cDiv : ℝ}
+    (hT : RetainedLandauOperatorsLargeTorusTheorem P.hG C.L M₀ R₀ ϱb ā₀ cPair c₄ cRS cDiv)
+    {R₁ : ℕ} (hm : 1 ≤ m) (hM : M₀ ≤ C.L ^ m) (hR : 27 + 5 * R₁ ≤ R₂ * C.L) (hM₁ : 0 < P.M₁)
+    (hMc : (R₂ + 1) * C.L ^ m ≤ C.L ^ P.eMc) (hM₂ : P.eMc ≤ C.eM₂)
+    (hR₀ : R₀ * C.L ^ m ≤ 27 * C.L ^ P.eMc) (hϱ : ϱb ≤ ((27 * C.L ^ P.eMc : ℕ) : ℝ))
+    (h10 : 10 * C.L ^ m < C.L ^ C.mT) (hZ : (C.pi n hn).IsUnion Z) :
+    TrivLandau P.hG (P.freeSeq n hn Z).toSeqDom
+      (retainedSupportInner (P.freeSeq n hn Z).toSeqDom m R₁ (C.toScales.toTorus Z)) :=
+  have hme : m ≤ P.eMc :=
+    le_of_mul_pow_le_pow (by have := C.three_le_L; omega) (Nat.succ_pos R₂) hMc
+  trivial_landau_reblock P.hG hT (P.freeSeq n hn Z).toSeqDom m hme rfl hM hR₀ hϱ h10 _
+    (P.isWide_retainedSupportInner_freeSeq hm hR hM₁ hMc hM₂ hZ)
+    (gridDirichlet_inner (P.freeSeq n hn Z).toSeqDom m R₁ hme _)
 
 end CubeTestParams
 
