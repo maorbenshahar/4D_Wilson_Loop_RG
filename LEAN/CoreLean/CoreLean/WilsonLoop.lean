@@ -524,6 +524,7 @@ import CoreLean.WilsonLoop.Core.LandauOperatorCLM
 import CoreLean.WilsonLoop.Core.LandauOperatorIntertwining
 import CoreLean.WilsonLoop.Core.LandauOperatorPositive
 import CoreLean.WilsonLoop.Core.LandauOperatorRealForm
+import CoreLean.WilsonLoop.Core.LandauOperatorVertices
 import CoreLean.WilsonLoop.Core.LandauOperatorsAnalytic
 import CoreLean.WilsonLoop.Core.LandauOperatorsReal
 import CoreLean.WilsonLoop.Core.LandauOperatorsStar
@@ -613,6 +614,7 @@ import CoreLean.WilsonLoop.Core.LevelLandauInvertible
 import CoreLean.WilsonLoop.Core.LevelLandauLift
 import CoreLean.WilsonLoop.Core.LevelLandauLiftOrbit
 import CoreLean.WilsonLoop.Core.LevelLandauSymbols
+import CoreLean.WilsonLoop.Core.LevelLandauVertices
 import CoreLean.WilsonLoop.Core.LevelLaplacianLowerOne
 import CoreLean.WilsonLoop.Core.LevelLayerAverageSymbols
 import CoreLean.WilsonLoop.Core.LevelLayerCovariance

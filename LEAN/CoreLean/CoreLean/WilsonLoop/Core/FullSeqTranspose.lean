@@ -113,12 +113,10 @@ theorem piF1_QseqStar_valL2 [NeZero N] (U : Config N (SequenceAverages.N0 S))
     piF1 hG Set.univ (QseqStar S inN log U (valL2 hG _ f)) =
       valForm1L2 hG _ (((S.L : ℝ) ^ p) ^ 4 • (layerAverageL2 S hG inN log U).adjoint f) := by
   let A := QseqStar S inN log U (valL2 hG _ f)
-  have he : projForm1L2 hG _ (piF1 hG Set.univ A) = projForm1L2 hG _ A := by
-    rw [piF1_univ_eq_conj]
-    exact WithLp.ofLp_injective 2 <| funext fun c ↦ proj_piProj (A c.1 c.2)
   have ht := LinearMap.congr_fun (h.compressL2_QseqStar hG (inN := inN) (log := log) U) f
   rw [sp_div_a0] at ht
-  exact (valForm1L2_projForm1L2_of_mem (hG := hG) hr).symm.trans (congrArg _ (he.trans ht))
+  exact (valForm1L2_projForm1L2_of_mem (hG := hG) hr).symm.trans
+    (congrArg _ ((projForm1L2_piF1_univ hG A).trans ht))
 
 end Lattices.SeqDom.IsFull
 
