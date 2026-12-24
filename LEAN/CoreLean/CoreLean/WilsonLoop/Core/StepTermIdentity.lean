@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.StepTermIntegrable
+import CoreLean.WilsonLoop.Core.StepTermLintegral
 
 /-!
 # `eq:step-term`: the step of a term is the sum of the new terms — `lem:step-term`
@@ -30,11 +30,12 @@ integrals.
 
 * **Fubini's theorem** takes the integrals over `(V^{out}_n, W, A'^{out})` out of the integral over
   the fields `φ` of the components, and the sums over the regions out of it; both need the
-  integrability of the integrand of each new term (`HasHistorySupport.integrable_stepTermIntegrand`,
-  `Core/StepTermIntegrable.lean`, from the integrability of the old integrand by the identity of
-  the step for `‖Φ‖`).  At a fibre, the term of a region is the integral over the outer variable of
-  the integrand of the new term
-  (`StepIdentitySetting.outerFactor_smul_regionChangeTerm_eq_integral`, same file).
+  integrability of the integrand of each new term (`integrable_stepTermIntegrand`,
+  `Core/StepTermLintegral.lean`, from the integrability of the old integrand by the change of
+  variables of the step read as a bound).  At a fibre, the term of a region is the integral over the
+  outer variable of the integrand of the new term
+  (`StepIdentitySetting.outerFactor_smul_regionChangeTerm_eq_integral`,
+  `Core/StepTermIntegrable.lean`).
 * **The form of `𝐓_{n+1}`** is that of `def:step-operation` (the Gaussian weight `e^{-½ S(A^out)}`
   and `|det DΨ_{n+1}|`), with the function under it in its measurable form (`stepTermIntegrand`):
   the integral over the inner variable of the factors of the old integrand.  Where the hypotheses
@@ -234,7 +235,7 @@ theorem HasHistorySupport.complexIntegral_eq_sum_complexIntegral_stepTerm
       Integrable (t.regionChangeFibre c f T hT Ω R t' Λ F) f.componentMeasure :=
     fun Ω R hR Λ ↦ integrable_regionChangeFibre hΦb hB hN (hΛ Ω) (mem_powerset.1 hR) hϑ
       (t.measurable_stepTermIntegrand c f T hT Ω R t' Λ hB hN (hΛ Ω))
-      (hs.integrable_stepTermIntegrand hf hint hΦb hΦu T hT hreg hB hN hΛ hϑ ht' Ω hR Λ) hF hFb
+      (integrable_stepTermIntegrand hint hΦb T hT hB hN (hΛ Ω) hϑ ht' (mem_powerset.1 hR) Λ) hF hFb
   calc ∫ φ, (T.componentFibre hT f φ).regionChangeSum t' F (f.fibreReducedIntegrand c φ)
           ∂f.componentMeasure
       = ∫ φ, ∑ Ω : t.label.newRegions hk, ∑ R ∈ (t.label.regionInnerCubes Ω).powerset, ∑ Λ,
@@ -249,7 +250,7 @@ theorem HasHistorySupport.complexIntegral_eq_sum_complexIntegral_stepTerm
     _ = _ := Finset.sum_congr rfl fun Ω _ ↦ Finset.sum_congr rfl fun R hR ↦
         Finset.sum_congr rfl fun Λ _ ↦ (complexIntegral_stepTerm hΦb hB hN (hΛ Ω)
           (mem_powerset.1 hR) hϑ _
-          (hs.integrable_stepTermIntegrand hf hint hΦb hΦu T hT hreg hB hN hΛ hϑ ht' Ω hR Λ) hF
+          (integrable_stepTermIntegrand hint hΦb T hT hB hN (hΛ Ω) hϑ ht' (mem_powerset.1 hR) Λ) hF
           hFb).symm
 
 end CoreTerm
