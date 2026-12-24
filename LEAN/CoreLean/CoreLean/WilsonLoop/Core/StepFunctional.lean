@@ -243,36 +243,6 @@ abbrev stepFluctIntegral (n m : ℕ)
     Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n (P.succ_le_k_chainScales n m) (g n) (χ n)
     (P.stepOldAction g β χ n m) (GField.expChart B)
 
-/-- **The fluctuation part of the step functional** of the step `n + 1` on the torus `𝕋_m` of the
-chain: `B ↦ log ∫ χ^{(n)} e^{Σ_Y 𝐕} dμ_C` at the data `e^{iB}` (`torusFluctFunctional`); its
-moment is that of the family `𝐄_fl` of [WL] `eq:beta-split`. -/
-def fluctFunctional (n m : ℕ)
-    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
-    ℝ :=
-  torusFluctFunctional P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
-    Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n (P.succ_le_k_chainScales n m) (g n) (χ n)
-    (P.stepOldAction g β χ n m)
-    (GField.expChart B)
-
-/-- **The step functional of the step `n + 1`** on the torus `𝕋_m` of the chain `𝔗_∞`, for the
-couplings `g`, the coefficients `β` and the cut-offs `χ` of the steps: the function
-`B ↦ Σ_z 𝐄^{(n+1)}(U_{n+1}(e^{iB}), z) + const` of the unit fields `B` of `T^{(n+1)}` ([WL]
-`eq:beta-definition`, Core `eq:step-torus-identity`), the step functional of the last level
-(`torusLevelFunctional`) at the data `e^{iB}`.  Its moment `polarisationBeta` is the moment
-`β(𝐄^{(n+1)}_m)` of the first family of the step on `𝕋_m`, and its limit as `m → ∞` is the
-coefficient `β_{n+1}` of [WL] `eq:beta-definition`, under these conditions: the couplings `g` are
-the running couplings of the construction, the coefficients `β_1, …, β_n` are the coefficients of
-the earlier steps (`stepBeta`, `Core/StepBeta.lean`), the cut-offs `χ_j` are those of the
-construction, `1[g_j ‖A(b)‖ < ϑ_j]` (`stepCutoff`), and the old action, read through the averages,
-is the Core's total at the configurations where the step reads it (the nesting of minimisers,
-`eventually_torusBackground_fieldAverage_mem_orbit`). -/
-def stepFunctional (n m : ℕ)
-    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
-    ℝ :=
-  torusLevelFunctional P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
-    Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n (P.succ_le_k_chainScales n m) g β χ
-    (GField.expChart B)
-
 /-- **The step functional of the level `j + 1`** on the torus `𝕋_m` of the chain for the step
 `n + 1` (`torusLevelFunctional` at the data `e^{iB}`): up to a constant, the total of the first
 family `𝐄^{(j+1)}` of an earlier step on the tori of the step `n + 1`, for the couplings `g`, the
@@ -295,11 +265,38 @@ def levelFluctFunctional (n m : ℕ) (j : Fin (n + 1))
     (torusOldAction P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
       Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v g β χ j) (GField.expChart B)
 
+/-- **The fluctuation part of the step functional** of the step `n + 1` on the torus `𝕋_m` of the
+chain: `B ↦ log ∫ χ^{(n)} e^{Σ_Y 𝐕} dμ_C` at the data `e^{iB}` (`torusFluctFunctional`), the last
+level of `levelFluctFunctional`; its moment is that of the family `𝐄_fl` of [WL] `eq:beta-split`. -/
+def fluctFunctional (n m : ℕ)
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
+    ℝ :=
+  P.levelFluctFunctional g β χ n m (Fin.last n) B
+
+/-- **The step functional of the step `n + 1`** on the torus `𝕋_m` of the chain `𝔗_∞`, for the
+couplings `g`, the coefficients `β` and the cut-offs `χ` of the steps: the function
+`B ↦ Σ_z 𝐄^{(n+1)}(U_{n+1}(e^{iB}), z) + const` of the unit fields `B` of `T^{(n+1)}` ([WL]
+`eq:beta-definition`, Core `eq:step-torus-identity`), the last level of
+`levelStepFunctional`.  Its moment `polarisationBeta` is the moment
+`β(𝐄^{(n+1)}_m)` of the first family of the step on `𝕋_m`, and its limit as `m → ∞` is the
+coefficient `β_{n+1}` of [WL] `eq:beta-definition`, under these conditions: the couplings `g` are
+the running couplings of the construction, the coefficients `β_1, …, β_n` are the coefficients of
+the earlier steps (`stepBeta`, `Core/StepBeta.lean`), the cut-offs `χ_j` are those of the
+construction, `1[g_j ‖A(b)‖ < ϑ_j]` (`stepCutoff`), and the old action, read through the averages,
+is the Core's total at the configurations where the step reads it (the nesting of minimisers,
+`eventually_torusBackground_fieldAverage_mem_orbit`). -/
+def stepFunctional (n m : ℕ)
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
+    ℝ :=
+  P.levelStepFunctional g β χ n m (Fin.last n) B
+
+/-- At the last level the step functional is that of the step `n + 1`. -/
 @[simp]
 theorem levelStepFunctional_last (n m : ℕ) :
     P.levelStepFunctional g β χ n m (Fin.last n) = P.stepFunctional g β χ n m :=
   rfl
 
+/-- At the last level the fluctuation part is that of the step `n + 1` ([WL] `eq:beta-split`). -/
 @[simp]
 theorem levelFluctFunctional_last (n m : ℕ) :
     P.levelFluctFunctional g β χ n m (Fin.last n) = P.fluctFunctional g β χ n m :=
@@ -341,7 +338,7 @@ theorem stepFunctional_congr {g' β' : ℕ → ℝ} {χ' : ℕ → ℝ → ℝ} 
     (hg : ∀ i ≤ n, g i = g' i) (hβ : ∀ i ≤ n, β i = β' i) (hχ : ∀ i ≤ n, χ i = χ' i) (m : ℕ) :
     P.stepFunctional g β χ n m = P.stepFunctional g' β' χ' n m := by
   funext B
-  rw [stepFunctional, stepFunctional, torusLevelFunctional_congr _ _ _ _ _ _ _ _ _ _ hg hβ hχ]
+  exact congrFun (torusLevelFunctional_congr _ _ _ _ _ _ _ _ _ _ hg hβ hχ) (GField.expChart B)
 
 /-! ### The results of the Core about the step functional -/
 

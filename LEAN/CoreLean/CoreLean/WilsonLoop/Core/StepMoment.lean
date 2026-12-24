@@ -129,11 +129,13 @@ def levelStepMoment (β : ℕ → ℝ) (n m : ℕ) (j : Fin (n + 1)) : ℝ :=
 def levelFluctMoment (β : ℕ → ℝ) (n m : ℕ) (j : Fin (n + 1)) : ℝ :=
   polarisationBeta (d := 2) (P.levelFluctFunctional g β (stepCutoff ϑ) n m j)
 
+/-- At the last level the moment is that of the step `n + 1`, `β(𝐄^{(n+1)}_m)`. -/
 @[simp]
 theorem levelStepMoment_last (β : ℕ → ℝ) (n m : ℕ) :
     P.levelStepMoment ϑ g β n m (Fin.last n) = P.stepMoment ϑ g β n m :=
   rfl
 
+/-- At the last level the moment is that of the step `n + 1`, `β(𝐄^{(n+1)}_{fl,m})`. -/
 @[simp]
 theorem levelFluctMoment_last (β : ℕ → ℝ) (n m : ℕ) :
     P.levelFluctMoment ϑ g β n m (Fin.last n) = P.fluctMoment ϑ g β n m :=

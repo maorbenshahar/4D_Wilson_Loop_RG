@@ -161,8 +161,7 @@ theorem eventually_exists_abs_fluctMoment_sub_le [ConnectedSpace G.carrier]
         P.HasLimitCoefficients ϑ g β n →
           ∃ f, Tendsto (P.fluctMoment ϑ g β n) atTop (𝓝 f) ∧
             ∀ m,
-              |P.fluctMoment ϑ g β n m - f| ≤
-                K * Real.exp (-((P.chainScales n m).cellNum (n + 1) : ℝ) / (16 * L ^ P.e)) := by
+              |P.fluctMoment ϑ g β n m - f| ≤ K * P.chainRate n m (n + 1) := by
   refine eventually_regime_of_odd fun hL h49 ↦ ?_
   obtain ⟨R₀, P₀, hR₀, hP₀, hchain⟩ :=
     exists_regularTermsChain_fluctFunctional (G := G) hL h49 hsimple

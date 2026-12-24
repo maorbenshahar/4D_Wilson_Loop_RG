@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ChainRate
 public import CoreLean.WilsonLoop.Core.LevelFunctionDilation
 public import CoreLean.WilsonLoop.Core.StepMoment
 
@@ -135,22 +136,18 @@ theorem tendsto_levelFluctMoment (j : Fin (n + 1))
 /-- **The rate of `β_{j+1}` on the tori of every later step** ([WL], the proof of
 `lem:infinite-volume`(i); Core `eq:infinite-volume-coefficient`): if the moments of the step `j + 1`
 are within `C e^{-cellNum (j + 1) / (16 M)}` of `b` on the tori of its own chain, they are on every
-torus of the chain of the step `n + 1` (`abs_sub_le_of_eq_add_sub`). -/
+torus of the chain of the step `n + 1` (`abs_sub_le_chainRate_of_eq_add_sub`). -/
 theorem abs_levelStepMoment_sub_le (j : Fin (n + 1))
-    (h : ∀ m, |P.stepMoment ϑ g β j m - b| ≤
-      C * Real.exp (-((P.chainScales j m).cellNum (j + 1) : ℝ) / (16 * L ^ P.e))) (m : ℕ) :
-    |P.levelStepMoment ϑ g β n m j - b| ≤
-      C * Real.exp (-((P.chainScales n m).cellNum (j + 1) : ℝ) / (16 * L ^ P.e)) :=
-  P.abs_sub_le_of_eq_add_sub j.is_le (P.levelStepMoment_eq_stepMoment ϑ g β n · j) h m
+    (h : ∀ m, |P.stepMoment ϑ g β j m - b| ≤ C * P.chainRate j m (j + 1)) (m : ℕ) :
+    |P.levelStepMoment ϑ g β n m j - b| ≤ C * P.chainRate n m (j + 1) :=
+  P.abs_sub_le_chainRate_of_eq_add_sub j.is_le (P.levelStepMoment_eq_stepMoment ϑ g β n · j) h m
 
 /-- The rate for the fluctuation part on the tori of every later step
 (`abs_levelStepMoment_sub_le`). -/
 theorem abs_levelFluctMoment_sub_le (j : Fin (n + 1))
-    (h : ∀ m, |P.fluctMoment ϑ g β j m - b| ≤
-      C * Real.exp (-((P.chainScales j m).cellNum (j + 1) : ℝ) / (16 * L ^ P.e))) (m : ℕ) :
-    |P.levelFluctMoment ϑ g β n m j - b| ≤
-      C * Real.exp (-((P.chainScales n m).cellNum (j + 1) : ℝ) / (16 * L ^ P.e)) :=
-  P.abs_sub_le_of_eq_add_sub j.is_le (P.levelFluctMoment_eq_fluctMoment ϑ g β n · j) h m
+    (h : ∀ m, |P.fluctMoment ϑ g β j m - b| ≤ C * P.chainRate j m (j + 1)) (m : ℕ) :
+    |P.levelFluctMoment ϑ g β n m j - b| ≤ C * P.chainRate n m (j + 1) :=
+  P.abs_sub_le_chainRate_of_eq_add_sub j.is_le (P.levelFluctMoment_eq_fluctMoment ϑ g β n · j) h m
 
 end ZeroCouplingSetting
 
