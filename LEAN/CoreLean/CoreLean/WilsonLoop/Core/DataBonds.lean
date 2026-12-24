@@ -410,6 +410,19 @@ theorem gauge_apply_eq_self {w : Site S.size → G.carrier} (V : Data G S) {i : 
   rw [h₁, one_mul]
   exact (congrArg (fun g ↦ V i μ y * g⁻¹) h₂).trans (by rw [inv_one, mul_one])
 
+/-- **The transforms of two data at a bond of `T^{(i)}` agree** if the data agree there and the
+transformations at its ends. -/
+theorem gauge_apply_congr {V V' : Data G S} {u v : Site S.size → G.carrier} {i : ℕ} (hi : i ≤ S.k)
+    {b : Fin 4 × Site (S.cellNum i)} (hV : V i b.1 b.2 = V' i b.1 b.2)
+    (h₁ : u ((S.cells i hi).centre b.2) = v ((S.cells i hi).centre b.2))
+    (h₂ : u ((S.cells i hi).centre (b.2 + unit _ b.1)) =
+      v ((S.cells i hi).centre (b.2 + unit _ b.1))) :
+    V.gauge u i b.1 b.2 = V'.gauge v i b.1 b.2 := by
+  rw [gauge_apply_of_le _ _ hi, gauge_apply_of_le _ _ hi]
+  change u _ * V i b.1 b.2 * (u _)⁻¹ = v _ * V' i b.1 b.2 * (v _)⁻¹
+  rw [hV, h₁]
+  exact congrArg (fun g ↦ v _ * V' i b.1 b.2 * g⁻¹) h₂
+
 /-- **A gauge transformation fixes the data on the bonds at both of whose end-centres it is
 `1`.** -/
 theorem eqOn_gauge_of_forall {w : Site S.size → G.carrier} (V : Data G S)

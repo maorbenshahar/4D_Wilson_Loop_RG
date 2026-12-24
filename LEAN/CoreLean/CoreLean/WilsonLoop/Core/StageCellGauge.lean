@@ -25,11 +25,18 @@ points of `T^{(n)}`.
 
 ## Main results
 
-For a small and old component `X` and `w` with `w(c_n(x)) = w(x)`, `c_n(x)` the centre of the block
-`B^n` of `x`, for the points `x` of `X ∩ Ω_n`:
+Let `X` be a small and old component, and `c_n(x)` the centre of the block `B^n` of `x`.
+
+If `w(c_n(x)) = w(x)` for all points `x` off `X \ Ω_n`, that is, in `Ω_n` or off `X`:
 
 * `CoreLean.WilsonLoop.Label.IsSmallOld.stageMinimiser_gauge`: `U^{(l)}_{n,X}(V^w)` is
-  `U^{(l)}_{n,X}(V)^{w'}` (`lem:stage-invariance`(i));
+  `U^{(l)}_{n,X}(V)^{w'}` (`lem:stage-invariance`(i)).
+
+If `w(c_n(x)) = w(x)` for the points `x` of `X ∩ Ω_n` only, which suffices for functions which read
+the data in `X` (`IsSmallOld.mulIndicator_apply_centre`):
+
+* `CoreLean.WilsonLoop.Label.IsSmallOld.stageRegularIndicator_gauge`: `𝟏^{(l+1)}_X` is invariant,
+  without a hypothesis on the minimisers;
 * `CoreLean.WilsonLoop.Label.IsSmallOld.cascadeFunction_gauge`,
   `CoreLean.WilsonLoop.Label.IsSmallOld.stageFactor_gauge`: `χ^{(l)}_X` and `φ_l` are invariant;
 * `CoreLean.WilsonLoop.Label.IsSmallOld.stageWeight_gauge`: `𝗀_jψ_j` is invariant if besides `w` has
@@ -53,21 +60,6 @@ namespace CoreLean
 namespace WilsonLoop
 
 variable {N : ℕ}
-
-/-- **The transforms of two data at a bond of `T^{(i)}` agree** if the data agree there and the
-transformations at its ends.  It belongs next to `Data.gauge_apply_eq_self`
-(`Core/DataBonds.lean`). -/
-theorem Data.gauge_apply_congr {G : GaugeGroup N} {S : Scales} {V V' : Data G S}
-    {u v : Site S.size → G.carrier} {i : ℕ} (hi : i ≤ S.k) {b : Fin 4 × Site (S.cellNum i)}
-    (hV : V i b.1 b.2 = V' i b.1 b.2)
-    (h₁ : u ((S.cells i hi).centre b.2) = v ((S.cells i hi).centre b.2))
-    (h₂ : u ((S.cells i hi).centre (b.2 + unit _ b.1)) =
-      v ((S.cells i hi).centre (b.2 + unit _ b.1))) :
-    V.gauge u i b.1 b.2 = V'.gauge v i b.1 b.2 := by
-  rw [Data.gauge_apply_of_le _ _ hi, Data.gauge_apply_of_le _ _ hi]
-  change u _ * V i b.1 b.2 * (u _)⁻¹ = v _ * V' i b.1 b.2 * (v _)⁻¹
-  rw [hV, h₁]
-  exact congrArg (fun g ↦ v _ * V' i b.1 b.2 * g⁻¹) h₂
 
 /-- **A function which reads the data on the bonds in `W` sees a gauge transformation in `W` only**:
 it may be replaced by the one which is `1` off `W`. -/
@@ -439,6 +431,24 @@ theorem cascadeFunction_gauge
       SupportField.extend_gauge, plaqDev_gauge]
   · rfl
 
+omit [NeZero N] in
+/-- **`𝟏^{(l+1)}_X` is invariant** (Core, the proof of `lem:stage-invariance`(iii): "the regularity
+tests are invariant") under a gauge transformation of `T^{(0)}` which is constant on the blocks of
+the points of `T^{(n)}` in `X ∩ Ω_n`, as a function of `V^{(l)}`, if `2L ≤ 27 M_c`. -/
+theorem stageRegularIndicator_gauge (hRM : 2 * C.L ≤ 27 * C.L ^ 𝔫.cubeTest.eMc)
+    (hl : P.oldOrder n + l < n)
+    (hw : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites X, x ∈ ℓ.Ω n →
+      w ((C.cells n ℓ.ord_le).centre ((C.cells n ℓ.ord_le).cubeOf x)) = w x)
+    (W : Data G C.toScales) :
+    hX.stageRegularIndicator hL 𝔫 l hl (W.gauge w) = hX.stageRegularIndicator hL 𝔫 l hl W := by
+  classical
+  rw [← ((hX.dependsOnBonds_stageRegularIndicator hL 𝔫 l hl).mono
+    dataBonds_subset_bondsUpTo).apply_gauge_mulIndicator w W]
+  unfold stageRegularIndicator
+  rw [stageNext_gauge]
+  exact ite_congr (propext (hX.isRegularData_stageLocalData_gauge_iff hL 𝔫 hRM _
+    (mulIndicator_apply_centre hw) _ _)) (fun _ ↦ rfl) fun _ ↦ rfl
+
 /-- **`φ_l = χ^{(l+1)}_X 𝟏^{(l+1)}_X` is invariant** (Core, `lem:stage-invariance`(iii)) under a
 gauge transformation of `T^{(0)}` which is constant on the blocks of the points of `T^{(n)}` in
 `X ∩ Ω_n`, as a function of `V^{(l)}`. -/
@@ -450,16 +460,8 @@ theorem stageFactor_gauge
       w ((C.cells n ℓ.ord_le).centre ((C.cells n ℓ.ord_le).cubeOf x)) = w x)
     (W : Data G C.toScales) :
     hX.stageFactor hL 𝔫 l hl (W.gauge w) = hX.stageFactor hL 𝔫 l hl W := by
-  classical
-  have h : hX.stageRegularIndicator hL 𝔫 l hl (W.gauge w) =
-      hX.stageRegularIndicator hL 𝔫 l hl W := by
-    rw [← ((hX.dependsOnBonds_stageRegularIndicator hL 𝔫 l hl).mono
-      dataBonds_subset_bondsUpTo).apply_gauge_mulIndicator w W]
-    unfold stageRegularIndicator
-    rw [stageNext_gauge]
-    exact ite_congr (propext (hX.isRegularData_stageLocalData_gauge_iff hL 𝔫 H'.two_mul_L_le _
-      (mulIndicator_apply_centre hw) _ _)) (fun _ ↦ rfl) fun _ ↦ rfl
-  rw [stageFactor, stageFactor, h, stageNext_gauge, cascadeFunction_gauge H' hw]
+  rw [stageFactor, stageFactor, stageRegularIndicator_gauge H'.two_mul_L_le hl hw,
+    stageNext_gauge, cascadeFunction_gauge H' hw]
 
 /-- **The reference field `V^{(j)}_X` transforms by `w'`** (Core, the proof of
 `lem:stage-invariance`(iii)), where `U^{(l+1)}_{n,X}` is defined, by the covariance of the averages
