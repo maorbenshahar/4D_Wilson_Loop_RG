@@ -4,6 +4,8 @@ public import CoreLean.WilsonLoop.Core.ChainTorusSides
 public import CoreLean.WilsonLoop.Core.CompressedDrazinReal
 public import CoreLean.WilsonLoop.Core.CurrentAverageSymbol
 public import CoreLean.WilsonLoop.Core.CurrentFibreTrace
+public import CoreLean.WilsonLoop.Core.CurrentOperatorVertices
+public import CoreLean.WilsonLoop.Core.CurrentOperatorsBridge
 public import CoreLean.WilsonLoop.Core.CurrentTermSplit
 public import CoreLean.WilsonLoop.Core.FineBlochFamilies
 public import CoreLean.WilsonLoop.Core.GaugeParameterSymbol
@@ -229,6 +231,11 @@ theorem exists_oneLoopFibreSymbol_blochFibreIntegrand_windowLoopFamily [Connecte
   have _ := @isSiteBondFamily_const_covariantDerivative_one
   have _ := @isSiteBondFamily_const_funLeftL2_snd
   have _ := @isBondSiteFamily_const_gaugeParameter_one
+  -- `K` and `Δ'_π` of the step on the `𝔤`-valued forms, and their vertices in a free current at
+  -- `U = 1`, for the gauge parameter of each.
+  have _ := @PairConcrete.Data.piF1_hessianDifferenceWith_valForm1L2
+  have _ := @PairConcrete.Data.piF1_deltaPiAt_valForm1L2
+  have _ := @isBondBondFamily_hessianDifferenceOperator_one
   -- A vertex family in a free current gives one along `c = Qᵀ B`, with its symbols read at that of
   -- `Qᵀ`.
   have _ := @isIntertwiningMap_currentAverageField
