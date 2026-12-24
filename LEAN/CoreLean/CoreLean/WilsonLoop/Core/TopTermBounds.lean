@@ -1,7 +1,5 @@
 import CoreLean.WilsonLoop.Core.ConstrainedInverseVertices
-import CoreLean.WilsonLoop.Core.LandauOperatorBlocks
-import CoreLean.WilsonLoop.Core.LevelFormLandauOperator
-import CoreLean.WilsonLoop.Core.LevelLandauExpansion
+import CoreLean.WilsonLoop.Core.LevelLandauOperatorBlocks
 import CoreLean.WilsonLoop.Core.TopFormAssembly
 import CoreLean.WilsonLoop.Core.VertexCosetFields
 
@@ -69,9 +67,9 @@ It contains three steps of the source: the representation of the form as a const
 order in `K'`, with `Hᵀ Δ'_π H = 0`; and the change from the units of the top lattice to those of
 the chain.  The second step is proved on the whole torus, for the operator
 `cosetLevelLandauOperator` of the minimum (`fderiv_blockFormInverse_cosetLevelLandauOperator`,
-`fderiv_fderiv_blockFormInverse_cosetLevelLandauOperator`).  What is left is that on the cosets
-`𝒪 ≠ ℤp` this operator is that of the level, to which the first step applies
-(`IsLinearGaugeSetting.levelForm_eq_blockFormInverse_sub`), and the units. -/
+`fderiv_fderiv_blockFormInverse_cosetLevelLandauOperator`), the other two on the cosets `𝒪 ≠ ℤp`
+(`blochBlockMap_blockFormInverse_cosetLevelLandauOperator_sub_one`).  What is left is that these
+identities give those of the tested vertices. -/
 theorem eventually_hasTopFibreVertexBoundsAlong_levelSplitFormFamily_sub_terms
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ,
@@ -87,10 +85,10 @@ theorem eventually_hasTopFibreVertexBoundsAlong_levelSplitFormFamily_sub_terms
   have _ := @fderiv_fderiv_blockFormInverse_cosetLevelLandauOperator.{0, 0}
   have _ := @eventually_isRegularStep_Mpow_chainLandauConfig
   -- The form of the coset is a constrained minimum (S-lem:top-representation).
-  have _ := @IsLinearGaugeSetting.levelForm_eq_blockFormInverse_sub.{0, 0, 0, 0}
-  have _ := @IsLinearGaugeSetting.schurComplement_ringInverse_feynmanAverageCovariance.{0, 0, 0, 0}
-  -- the coefficient of the constrained minimum on the blocks
-  have _ := @blochBlockMap_blockFormInverse_landauOperator.{0, 0, 0, 0, 0}
+  have _ := @blochBlockMap_blockFormInverse_cosetLevelLandauOperator_sub_one.{0}
+  have _ := @blochBlockMap_cosetLevelTransverseForm_eq_levelBlochForm.{0}
+  have _ := @isKerIntertwining_blockFormInverse_cosetLevelLandauOperator.{0}
+  have _ := @analyticAt_blockFormInverse_cosetLevelLandauOperator_apply.{0, 0}
   -- an identity on the blocks off `ℤq`, at the fields of the cosets, is one of the tested vertices
   have _ := @blochFibre_complexVertex_planeWaveField_eq_zero.{0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @blochFibre_complexVertex_star_planeWaveField_eq_zero.{0, 0, 0, 0, 0, 0, 0, 0, 0}
