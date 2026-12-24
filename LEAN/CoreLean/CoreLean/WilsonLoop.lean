@@ -1684,6 +1684,7 @@ public import CoreLean.WilsonLoop.Core.TopGaugeSymbol
 public import CoreLean.WilsonLoop.Core.TopGaugeVertices
 public import CoreLean.WilsonLoop.Core.TopIntegralBound
 public import CoreLean.WilsonLoop.Core.TopLogField
+public import CoreLean.WilsonLoop.Core.TopMixedDerivative
 public import CoreLean.WilsonLoop.Core.TopMixedForm
 public import CoreLean.WilsonLoop.Core.TopPerturbationForm
 public import CoreLean.WilsonLoop.Core.TopQuadraticForm
