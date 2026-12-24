@@ -102,9 +102,12 @@ variable {E W : Type*}
 
 /-- **The stencil of a map of the fields of the torus `(ℤ/s)^4`, read at the origin**: its slots
 are the bonds `(κ, y)` of the torus, at the offsets `ỹ = (valMinAbs y_i)_i ∈ (-s/2, s/2]^4` of
-their signed representatives, and its coefficient `C_μ` is the value of `F` at the bond `(μ, 0)`. -/
+their signed representatives, and its coefficient `C_μ` is the value of `F` at the bond `(μ, 0)`.
+The values of `F` are the fields of a torus `(ℤ/s')^4`, which may be another one: the averages go
+to a coarser lattice. -/
 @[simps]
-def ofTorus {s : ℕ} [NeZero s] (F : (Fin 4 × Site s → E) → PiLp 2 (fun _ : Fin 4 × Site s ↦ W)) :
+def ofTorus {s s' : ℕ} [NeZero s]
+    (F : (Fin 4 × Site s → E) → PiLp 2 (fun _ : Fin 4 × Site s' ↦ W)) :
     BondLocalMapStencil (Fin 4 × Unit) E W where
   J := Fin 4 × Site s
   κ := Prod.fst
@@ -151,12 +154,12 @@ theorem isStencilOf_one_ofTorus {R : ℕ} {G : Fin 4 → (Fin 4 × (Fin 4 → �
 /-- **The stencil of a map on a small torus is as regular as the map**: its coefficients are the
 values of `F` at the bonds `(μ, 0)`. -/
 theorem isRegular_ofTorus [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup W]
-    [NormedSpace ℝ W] {s : ℕ} [NeZero s] {k : WithTop ℕ∞}
-    {F : (Fin 4 × Site s → E) → PiLp 2 (fun _ : Fin 4 × Site s ↦ W)} (hF : ContDiffAt ℝ k F 0)
+    [NormedSpace ℝ W] {s s' : ℕ} [NeZero s] [NeZero s'] {k : WithTop ℕ∞}
+    {F : (Fin 4 × Site s → E) → PiLp 2 (fun _ : Fin 4 × Site s' ↦ W)} (hF : ContDiffAt ℝ k F 0)
     (h₀ : F 0 = 0) : (ofTorus F).IsRegular k where
   contDiffAt d :=
-    (PiLp.proj (𝕜 := ℝ) 2 (fun _ : Fin 4 × Site s ↦ W) (d.1, 0)).contDiff.contDiffAt.comp 0 hF
-  map_zero d := congrArg (fun f : PiLp 2 (fun _ : Fin 4 × Site s ↦ W) ↦ f.ofLp (d.1, 0)) h₀
+    (PiLp.proj (𝕜 := ℝ) 2 (fun _ : Fin 4 × Site s' ↦ W) (d.1, 0)).contDiff.contDiffAt.comp 0 hF
+  map_zero d := congrArg (fun f : PiLp 2 (fun _ : Fin 4 × Site s' ↦ W) ↦ f.ofLp (d.1, 0)) h₀
 
 end BondLocalMapStencil
 
