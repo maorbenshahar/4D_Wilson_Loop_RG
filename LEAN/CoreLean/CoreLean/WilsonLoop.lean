@@ -222,6 +222,7 @@ public import CoreLean.WilsonLoop.Core.BoxNormaliserChart
 public import CoreLean.WilsonLoop.Core.BoxPoincare
 public import CoreLean.WilsonLoop.Core.BoxPoincareCrossing
 public import CoreLean.WilsonLoop.Core.BoxResampling
+public import CoreLean.WilsonLoop.Core.BoxSecondOrder
 public import CoreLean.WilsonLoop.Core.BoxSlice
 public import CoreLean.WilsonLoop.Core.BoxStageInvariance
 public import CoreLean.WilsonLoop.Core.BoxStencilSymbol
@@ -1812,6 +1813,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.ExpUnit
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.OneParameterGroup
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.Spectrum
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.ExtendByZero
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.InfiniteSum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.Pi
