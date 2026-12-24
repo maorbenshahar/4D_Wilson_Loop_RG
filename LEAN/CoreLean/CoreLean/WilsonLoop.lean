@@ -897,6 +897,7 @@ public import CoreLean.WilsonLoop.Core.LevelFamilyChain
 public import CoreLean.WilsonLoop.Core.LevelFamilyIdentity
 public import CoreLean.WilsonLoop.Core.LevelFeynmanVertexFamilies
 public import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
+public import CoreLean.WilsonLoop.Core.LevelFineReading
 public import CoreLean.WilsonLoop.Core.LevelFluctuationStep
 public import CoreLean.WilsonLoop.Core.LevelFormBlochFamilies
 public import CoreLean.WilsonLoop.Core.LevelFormLandauOperator
@@ -965,11 +966,13 @@ public import CoreLean.WilsonLoop.Core.LevelOperatorsOne
 public import CoreLean.WilsonLoop.Core.LevelOperatorsSpacing
 public import CoreLean.WilsonLoop.Core.LevelOrderZeroFamily
 public import CoreLean.WilsonLoop.Core.LevelOrderZeroStep
+public import CoreLean.WilsonLoop.Core.LevelPairingCurrent
 public import CoreLean.WilsonLoop.Core.LevelPairingStencil
 public import CoreLean.WilsonLoop.Core.LevelPlainSetting
 public import CoreLean.WilsonLoop.Core.LevelPolarisation
 public import CoreLean.WilsonLoop.Core.LevelRegularFamily
 public import CoreLean.WilsonLoop.Core.LevelRegularTerms
+public import CoreLean.WilsonLoop.Core.LevelSecondCorrection
 public import CoreLean.WilsonLoop.Core.LevelSecondOrder
 public import CoreLean.WilsonLoop.Core.LevelSecondOrderPairing
 public import CoreLean.WilsonLoop.Core.LevelSecondOrderVertices
