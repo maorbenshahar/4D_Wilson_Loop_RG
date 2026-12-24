@@ -863,6 +863,7 @@ import CoreLean.WilsonLoop.Core.OneLoopWindow
 import CoreLean.WilsonLoop.Core.OperationFactorLocality
 import CoreLean.WilsonLoop.Core.OperationFactors
 import CoreLean.WilsonLoop.Core.OperationFactorsTerm
+import CoreLean.WilsonLoop.Core.OperationGauge
 import CoreLean.WilsonLoop.Core.OperationLocality
 import CoreLean.WilsonLoop.Core.OrientedValBridge
 import CoreLean.WilsonLoop.Core.OuterVariables

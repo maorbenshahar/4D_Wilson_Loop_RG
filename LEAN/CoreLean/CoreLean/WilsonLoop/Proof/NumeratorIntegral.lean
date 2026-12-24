@@ -1,9 +1,9 @@
-import CoreLean.WilsonLoop.Core.BoxFactorCovariance
 import CoreLean.WilsonLoop.Core.ComponentGaugeAction
 import CoreLean.WilsonLoop.Core.DensityIntegrable
 import CoreLean.WilsonLoop.Core.FluctuationCoordinateGauge
 import CoreLean.WilsonLoop.Core.LabelGaugeCut
 import CoreLean.WilsonLoop.Core.LabelGaugeGroup
+import CoreLean.WilsonLoop.Core.OperationGauge
 import CoreLean.WilsonLoop.Proof.OperationData
 import CoreLean.WilsonLoop.Proof.RunLabels
 
@@ -442,10 +442,12 @@ theorem isStepGaugeInvariant_componentForm_historyDensity (hR : S.IsRunData 𝔇
   have _ := @Label.RChoice.notMem_firstNbhd_of_notMem_Ω
   have _ := @Label.RChoice.mulIndicator_compl_treatedBox_mem_gaugeGroup
   have _ := @Label.Separated.gaugeGroup_rLabel_apply_centre
-  -- The factors of the operation `𝐑` in the terms of the run: the averaged density of the boxes and
-  -- the factors `φ_Λ` are invariant.
+  -- The factors of the operation `𝐑` in the terms of the run: the averaged density of the boxes is
+  -- invariant, `1 - P_X` of the second class under the group of the old label, and `Π^Θ_X` of the
+  -- first class under the group of the new one.
   have _ := @Label.rBoxDensity_gauge
-  have _ := @Label.IsSmallOld.boxFactor_gauge_of_minimiserSetting
+  have _ := @Label.IsSmallOld.operationAverageProduct_gauge
+  have _ := @Label.IsSmallOld.operationGaugeProduct_gauge_of_rLabel
   sorry
 
 /-! #### The hypotheses of `lem:step-term` for the step data of the run -/
