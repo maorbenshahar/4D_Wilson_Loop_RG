@@ -26,6 +26,9 @@ not matter.
   `CoreLean.WilsonLoop.DomainSeq.containsPlaquetteBlocks_of_mem_of_dinf_le`: a union of cells of
   `T^{(n)}` with `Ω_{n+1} = ∅` does, and so does a set which contains the neighbourhood of `Ω₁` of
   the width `2 a₁`.
+* `CoreLean.WilsonLoop.Data.EqOnLayers.eqOnBondsIn_dataPlaqField_of_containsPlaquetteBlocks`: data
+  which agree at the bonds of the layers with both ends in such a `W` have the same data on the
+  plaquettes of the layers in `W`.
 * `CoreLean.WilsonLoop.Data.EqOnLayers.isRegularData_iff_of_containsPlaquetteBlocks`: data which
   agree at the bonds of the layers with both ends in such a `W` are regular on `W` with the same
   constants.
@@ -36,7 +39,7 @@ not matter.
 ## Implementation notes
 
 The case of a support, a set which contains the fine sites within the distance `2 a₁` of `Ω₁`, is
-`CoreLean.WilsonLoop.Data.EqOnLayers.isRegularData_iff` (`Core/RegularDataPerturbation.lean`).
+`CoreLean.WilsonLoop.Data.EqOnLayers.isRegularData_iff` (`Core/RegularDataLayers.lean`).
 Upstream's counterpart is `CoreLean.RetainedVariational.retained_support_data_plaquette_eq`
 (`CoreLean/RetainedSupportDataLocality.lean`).
 
@@ -98,20 +101,25 @@ end DomainSeq
 
 namespace Data.EqOnLayers
 
-/-- **The regularity reads the data on the bonds of the layers only** (Core, `def:regular-data`,
-`def:support`(ii), the remark after `def:support`, with `lem:average`(ii)): let `D` be a sequence of
-domains with `2L ≤ RM` and `W` a set which contains the blocks of the data plaquettes
-(`DomainSeq.ContainsPlaquetteBlocks`).  Data which agree at the bonds of the layers with
-both ends in `W` (`Data.EqOnLayers`) are regular on `W` with the same constants.
+/-- **The data on the plaquettes of the layers read the data on the bonds of the layers only**
+(Core, `def:regular-data`, `def:support`(ii), the remark after `def:support`, with
+`lem:average`(ii)): let `D` be a sequence of domains with `2L ≤ RM` and `W` a set which contains the
+blocks of the data plaquettes (`DomainSeq.ContainsPlaquetteBlocks`).  If two data agree at the bonds
+of the layers with both ends in `W` (`Data.EqOnLayers`), their data on the plaquettes of the layers
+with the corners in `W` agree.
 
 A bond with an end in `Ω_j` of a plaquette of the data of `Γ_j` is a bond of `Γ_j`.  At a bond `c`
 of the plaquette with no end in `Ω_j` the datum is the average of `V_{j-1}` on the blocks
 `B^j(c₋) ∪ B^j(c₊)`, which lie in `Ω_{j-1} \ Ω_j` (`DomainSeq.bondCells_subset_sdiff`) and in `W`:
-the bonds of `T^{(j-1)}` in them are bonds of `Γ_{j-1}` with both ends in `W`. -/
-theorem isRegularData_iff_of_containsPlaquetteBlocks (h : V.EqOnLayers D W V')
-    (hRM : 2 * S.L ≤ R * S.L ^ e) (hW : D.ContainsPlaquetteBlocks W) {ε₁ : ℝ} :
-    IsRegularData hr D W V ε₁ ↔ IsRegularData hr D W V' ε₁ := by
-  refine isRegularData_congr_on fun j hj p hp hpW b hb ↦ ?_
+the bonds of `T^{(j-1)}` in them are bonds of `Γ_{j-1}` with both ends in `W`.  Upstream's
+counterpart is `CoreLean.RetainedVariational.retained_support_data_plaquette_eq`
+(`CoreLean/RetainedSupportDataLocality.lean`). -/
+theorem eqOnBondsIn_dataPlaqField_of_containsPlaquetteBlocks (h : V.EqOnLayers D W V')
+    (hRM : 2 * S.L ≤ R * S.L ^ e) (hW : D.ContainsPlaquetteBlocks W) {j : ℕ} (hj : j ≤ S.k)
+    {p : Site (S.cellNum j) × Fin 4 × Fin 4} (hp : p ∈ D.layerPlaquettes j hj)
+    (hpW : DomainSeq.plaqCornerSites j hj p ⊆ W) :
+    EqOnBondsIn (plaqCorners p.1 p.2.1 p.2.2) (dataPlaqField hr D V j hj)
+      (dataPlaqField hr D V' j hj) := fun b hb ↦ by
   obtain ⟨y, μ, ν⟩ := p
   obtain ⟨hlt, ⟨z, hz, hzΩ⟩, hno⟩ := D.mem_layerPlaquettes.1 hp
   obtain ⟨hb₁, hb₂⟩ := mem_bondsIn.1 hb
@@ -139,6 +147,16 @@ theorem isRegularData_iff_of_containsPlaquetteBlocks (h : V.EqOnLayers D W V')
       have h₂ := mem_sdiff.1 (hsub hc₂')
       exact h.layer i (by omega) c (D.mem_layerBonds.2 ⟨Or.inl h₁.1, h₁.2, h₂.2⟩) (hsubW hc₁')
         (hsubW hc₂')
+
+/-- **The regularity reads the data on the bonds of the layers only** (Core, `def:regular-data`,
+`def:support`(ii), the remark after `def:support`): data which agree at the bonds of the layers with
+both ends in `W` (`Data.EqOnLayers`) are regular on `W` with the same constants, if `W` contains the
+blocks of the data plaquettes (`eqOnBondsIn_dataPlaqField_of_containsPlaquetteBlocks`). -/
+theorem isRegularData_iff_of_containsPlaquetteBlocks (h : V.EqOnLayers D W V')
+    (hRM : 2 * S.L ≤ R * S.L ^ e) (hW : D.ContainsPlaquetteBlocks W) {ε₁ : ℝ} :
+    IsRegularData hr D W V ε₁ ↔ IsRegularData hr D W V' ε₁ :=
+  isRegularData_congr_on fun _ hj _ hp hpW ↦
+    h.eqOnBondsIn_dataPlaqField_of_containsPlaquetteBlocks hRM hW hj hp hpW
 
 variable {n : ℕ} (h : V.EqOnLayers D W V') (hRM : 2 * S.L ≤ R * S.L ^ e) (hn : n ≤ S.k)
   (hW : (S.cells n hn).IsUnion W) (hΩ : D.Ω (n + 1) = ∅)

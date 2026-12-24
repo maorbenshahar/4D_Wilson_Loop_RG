@@ -2,8 +2,7 @@ import CoreLean.RetainedBackgroundMovedDataRegular
 import CoreLean.WilsonLoop.Core.AveragesRegularData
 import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
 import CoreLean.WilsonLoop.Core.BondDeviationNorm
-import CoreLean.WilsonLoop.Core.LayerLocality
-import CoreLean.WilsonLoop.Core.MinimiserLocality
+import CoreLean.WilsonLoop.Core.RegularDataLayers
 import CoreLean.WilsonLoop.Core.SupportBridge
 import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
 
@@ -23,8 +22,8 @@ the layers with both ends in the support, are regular with the constant `C ε₁
 
 The second form rests on the locality of the regularity: on a support, the regularity reads the
 data on the bonds of the layers with both ends in the support only
-(`Data.EqOnLayers.isRegularData_iff`), as the constraints `𝔙_W(V)` do
-(`DomainSeq.ContainsLayerBlocks.fieldsWithData_congr`).
+(`Data.EqOnLayers.isRegularData_iff`, in `Core/RegularDataLayers.lean`), as the constraints
+`𝔙_W(V)` do (`DomainSeq.ContainsLayerBlocks.fieldsWithData_congr`).
 
 ## Main definitions
 
@@ -33,8 +32,6 @@ data on the bonds of the layers with both ends in the support only
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Data.EqOnLayers.isRegularData_iff`: data which agree at the bonds of the
-  layers with both ends in a support are regular on it with the same constants.
 * `CoreLean.WilsonLoop.DomainSeq.Support.isWide`: the closed union of the cells of a support for
   `R₂ > 5` is upstream's wide domain.
 * `CoreLean.WilsonLoop.exists_isRegularData_expMul`: **`thm:background-field`(iii), the
@@ -49,19 +46,17 @@ data on the bonds of the layers with both ends in the support only
 
 ## Implementation notes
 
-* **The sets.**  The locality is stated for every set which contains the fine sites within the
-  distance `2 a₁` of `Ω₁`, as `DomainSeq.containsLayerBlocks_of_mem_of_dinf_le`.  The two theorems
-  are stated for the supports `DomainSeq.Support` with `M₁ ≥ L` and `R₂ > 5`: upstream's theorem
-  asks for its wide domains `SeqDom.IsWide` (the points within `5 a₁` of `Ω₁`), and the bridge to
-  upstream's regular data (`DomainSeq.Support.isRegularData_iff`) for a union of cells of
-  `T^{(1)}`.  The torus is such a support (`DomainSeq.Support.univ`).
+* **The sets.**  The two theorems are stated for the supports `DomainSeq.Support` with `M₁ ≥ L` and
+  `R₂ > 5`: upstream's theorem asks for its wide domains `SeqDom.IsWide` (the points within `5 a₁`
+  of `Ω₁`), and the bridge to upstream's regular data (`DomainSeq.Support.isRegularData_iff`) for a
+  union of cells of `T^{(1)}`.  The torus is such a support (`DomainSeq.Support.univ`).
 * **`DomainSeq.Support.isWide`** is upstream's
   `CoreLean.RetainedSmallField.isWide_of_wideCollar` (`CoreLean/LP5k.lean`) for our supports,
   restated with its short argument to avoid importing `LP5k`, a file of the chain of
   `lem:layer-pair` which the modules of the variational problem do not import.
 * **The place of the lemmas.**  `Data.DeviationOnLayersLe` with its lemmas belongs next to
   `Data.EqOnLayers` (`Core/ConstraintLocality.lean`) and `bondDeviation`
-  (`Core/DeviationTest.lean`); it is here to spare the many dependents of those files a rebuild.
+  (`Core/DeviationTest.lean`); they are here to spare the many dependents of those files a rebuild.
 * **The constants.**  The thresholds and constants depend on `G`, `r_G` and `L` only.  The Core
   has `‖B‖_∞ ≤ C_d ε₁` with `C_d ≤ 1`; upstream's statement and these take `‖B‖_∞ ≤ ε₁`.
 
@@ -86,25 +81,6 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Sc
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-! ### The regularity reads the data on the bonds of the layers in the support -/
-
-/-- **The regularity on a support reads the data on the bonds of the layers with both ends in it
-only** (Core, `def:regular-data`, `def:support`(ii), the remark after `def:support`, with
-`lem:average`(ii)): let `D` be a sequence of domains with `2L ≤ RM` and `W` a set which contains
-the fine sites within the distance `2 a₁` of `Ω₁` (a support of `def:support` with `R₂ M₁ ≥ 2`).
-Data which agree at the bonds of the layers with both ends in `W` (`Data.EqOnLayers`) are regular
-on `W` with the same constants.
-
-It is `Data.EqOnLayers.isRegularData_iff_of_containsPlaquetteBlocks` (`Core/LayerLocality.lean`)
-for such a set (`DomainSeq.containsPlaquetteBlocks_of_mem_of_dinf_le`). -/
-theorem Data.EqOnLayers.isRegularData_iff {hr : G.IsLogRadius r} {D : DomainSeq S e he R}
-    {W : Finset (Site S.size)} {V V' : Data G S} (h : V.EqOnLayers D W V')
-    (hRM : 2 * S.L ≤ R * S.L ^ e)
-    (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W) {ε₁ : ℝ} :
-    IsRegularData hr D W V ε₁ ↔ IsRegularData hr D W V' ε₁ :=
-  h.isRegularData_iff_of_containsPlaquetteBlocks hRM
-    (DomainSeq.containsPlaquetteBlocks_of_mem_of_dinf_le hRM hW)
 
 /-! ### The supports are upstream's wide domains -/
 
