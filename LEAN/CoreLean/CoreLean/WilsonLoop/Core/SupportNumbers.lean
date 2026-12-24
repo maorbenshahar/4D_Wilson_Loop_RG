@@ -38,9 +38,9 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 
 /-- **Numbers of the variational problem on a support** (Core `thm:support`, `lem:data-action`),
 for the ratio `L`: the grid `m₁`, `R₁`, `R₂`, the cutoffs `a^v_0`, `a^v_1` and the constant `B₃` of
-the minimiser, and the numbers `ρ`, `cBox`, `BBox` of the axial gauges, at which the variational
-problem and the expansion of the least action are solved on every support. The exponential rate of
-the inner background is `3/4`. -/
+the minimiser, and the numbers `ρ`, `cBox`, `BBox` of `lem:plaquette-fields`, at which the
+variational problem and the expansion of the least action are solved on every support. The
+exponential rate of the inner background is `3/4`. -/
 structure SupportNumbers (hG : G.LieInput) (L : ℕ) where
   /-- The exponent of the block size of the grid. -/
   m₁ : ℕ
@@ -48,8 +48,14 @@ structure SupportNumbers (hG : G.LieInput) (L : ℕ) where
   R₁ : ℕ
   /-- The collar of the support. -/
   R₂ : ℕ
+  /-- A lower bound of the separation `R M` of the sequences on which the theorems on the plaquette
+  fields and on the Landau gauge hold. -/
   ρ : ℝ
+  /-- The bound on the size of a field for its gauges on the boxes:
+  `(20 L + 3 R₁) L^{m₁} L³ α ≤ cBox` for an `α`-regular field. -/
   cBox : ℝ
+  /-- The constant of the gauges on the boxes, which enters the coefficient of
+  `lem:plaquette-fields` (`retainedPlaquetteCoefficient`). -/
   BBox : ℝ
   /-- The cutoff `a^v_0` of the class in which the minimum is taken. -/
   aV0 : ℝ
