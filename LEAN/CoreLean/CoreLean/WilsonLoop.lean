@@ -220,6 +220,8 @@ public import CoreLean.WilsonLoop.Core.BoxMinimiserFamily
 public import CoreLean.WilsonLoop.Core.BoxNormaliserChart
 public import CoreLean.WilsonLoop.Core.BoxPoincare
 public import CoreLean.WilsonLoop.Core.BoxPoincareCrossing
+public import CoreLean.WilsonLoop.Core.BoxRemainderExtension
+public import CoreLean.WilsonLoop.Core.BoxRemainderLocality
 public import CoreLean.WilsonLoop.Core.BoxResampling
 public import CoreLean.WilsonLoop.Core.BoxSecondOrder
 public import CoreLean.WilsonLoop.Core.BoxSlice

@@ -45,8 +45,8 @@ the positivity of `𝒩^r_X` and the bound of `I` (`box_denominator`, reduced to
   says nothing on its size.  Where `𝒩^r_X = 0` the logarithm is the junk value `0`, and the
   statements on the densities assume `𝒩^r_X ≠ 0`, as `lem:r-term` does.
 * **The holomorphic extension** of `I` to the averages of the pairs of `𝔘^c_n(X; α_{0,n}, α_{1,n})`,
-  with `|Im I| ≤ π/3`, the last clause of `prop:box-denominator`, is not stated here.
-  `eq:box-density` does not use it.
+  with `|Im I| ≤ π/3`, the last clause of `prop:box-denominator`, is `box_denominator_extension` in
+  `Core/BoxRemainderExtension.lean`.  `eq:box-density` does not use it.
 * **Where `V^r_Λ` does not exist** (`CubeTestParams.HasBoxBackground` fails) `w^r_X = 0`, so that
   `𝒩^r_X = 0` (`Label.hasBoxBackground_of_boxNormaliser_ne_zero`), and `boxBackgroundAt` is its junk
   value, the field itself.  `log_boxNormaliser_eq` holds there too, but it is the formula of the
@@ -289,7 +289,7 @@ block size of the minimal sequences which is large in terms of `K`, and `c₉`, 
 
 The Core has one number `C₁₄` for this bound and for `prop:box-general`; its bounds there increase
 with `C₁₄`, so the larger of the two serves both.  The holomorphic extension of `I`, the last clause
-of the proposition, is not stated (module docstring). -/
+of the proposition, is `box_denominator_extension`, with the same number. -/
 theorem box_denominator {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
     (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
     ∀ᶠ K in MinimiserConstants.orbitRegime L hr hG, ∀ᶠ eMc in Filter.atTop, ∀ c₉ B₈ : ℝ,
