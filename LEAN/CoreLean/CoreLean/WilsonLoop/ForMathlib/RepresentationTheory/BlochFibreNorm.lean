@@ -19,7 +19,8 @@ character, and for this it is enough to bound its sesquilinear form per cell on 
 * `Representation.norm_toContinuousLinearMap_blochFibre_le`: a bound on the fields of a character
   bounds the fibre.
 * `RealForm.sq_norm_cellEquiv_le`, `RealForm.card_mul_sum_sq_norm_of_mem_isotypic`,
-  `RealForm.card_mul_sq_norm_le_of_mem_isotypic`: the energy of a Bloch field and its supremum.
+  `RealForm.card_mul_sq_norm_le_of_mem_isotypic`, `RealForm.norm_toWithInner_piLp_le`: the energy
+  of a Bloch field and its supremum.
 * `RealForm.norm_toWithInner_extendHom_le`, `RealForm.norm_extendHom_le_of_mem_isotypic`: the
   complex extension of an operator bounded in `ℓ²`, in the extended inner products and, on Bloch
   fields, in the norm of the supremum.
@@ -154,6 +155,17 @@ theorem norm_toWithInner_piLp (f : X → V) :
   rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), norm_sq_cellEquiv,
     norm_sq_eq_re_inner (𝕜 := ℂ), inner_toWithInner]
   rfl
+
+include c in
+/-- **The norm of a field is at most `|H|^{1/2}` times its supremum**, times the square root of the
+number of the points of a cell. -/
+theorem norm_toWithInner_piLp_le {a : ℝ} (ha₀ : 0 ≤ a) (ha : ∀ v, ‖e.toWithInner v‖ ≤ a * ‖v‖)
+    (f : X → V) : ‖(RealForm.piLp (fun _ : X ↦ e) 2).toWithInner f‖ ≤
+      √(Fintype.card H) * (√(Fintype.card D) * (a * ‖f‖)) := by
+  rw [norm_toWithInner_piLp]
+  refine (sq_le_sq₀ (norm_nonneg _) (by positivity)).1 ((e.sq_norm_cellEquiv_le c ha₀ ha f).trans_eq
+    ?_)
+  rw [mul_pow √_, mul_pow √_, Real.sq_sqrt (Nat.cast_nonneg _), Real.sq_sqrt (Nat.cast_nonneg _)]
 
 variable {D' Y E' V' : Type*} [AddAction H Y] [Fintype Y] [NormedAddCommGroup E']
   [InnerProductSpace ℝ E'] [NormedAddCommGroup V'] [NormedSpace ℂ V'] (e' : RealForm E' V')
