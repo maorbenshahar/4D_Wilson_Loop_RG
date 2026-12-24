@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SymmetricExt
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
 
 /-!
@@ -168,13 +169,11 @@ theorem IsPositive.det_eq_det_compress_ker_mul_det_of_isLeast (hT : T.IsPositive
     exact hT.isSymmetric.inner_apply_eq_zero_of_forall_le fun t ↦
       hle z _ (by simp [mem_ker.1 hk, hqa'])
   have hMa : M = a.adjoint ∘ₗ T ∘ₗ a := by
-    have hsymm := hM.sub (hT.isSymmetric.adjoint_conj a)
-    rw [← sub_eq_zero, ← hsymm.inner_map_self_eq_zero]
-    intro z
+    refine hM.ext_of_inner_map_self (hT.isSymmetric.adjoint_conj a) fun z ↦ ?_
     have hmin' : IsLeast ((fun x ↦ ⟪x, T x⟫) '' {x | q x = z}) ⟪a z, T (a z)⟫ :=
       ⟨⟨a z, hqa' z, rfl⟩, by rintro _ ⟨x, hx, rfl⟩; exact hle z x hx⟩
-    rw [LinearMap.sub_apply, inner_sub_left, real_inner_comm z, real_inner_comm z,
-      (hmin z).unique hmin', comp_apply, comp_apply, adjoint_inner_right, sub_self]
+    rw [real_inner_comm z, real_inner_comm z, (hmin z).unique hmin', comp_apply, comp_apply,
+      adjoint_inner_right]
   rw [hMa]
   exact hT.isSymmetric.det_eq_det_compress_ker_mul_det hqa haT
 

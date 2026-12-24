@@ -1757,6 +1757,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.StencilAdjoint
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SumNormSub
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SymmetricEigenspaces
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SymmetricExt
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.TransverseDeterminant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.LocallyConvex.FiniteDimensional
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.ComplexificationLieAlgebra
@@ -2034,6 +2035,7 @@ public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockConj
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockFinrank
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockIsometry
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockKer
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockNorm
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockSchur
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochCoercive

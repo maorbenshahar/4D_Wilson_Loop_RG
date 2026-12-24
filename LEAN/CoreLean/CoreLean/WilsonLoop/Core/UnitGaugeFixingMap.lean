@@ -475,7 +475,11 @@ The source writes the shift as `-i Ad(V^{(k)}(y, x)) ω(x)`; the factor `i` is a
 expression drops the `1/i` of Core `def:unit-form`(i), which the same sentence quotes.
 `B̃(y, x)(D_V ω) = Ad_{V(y, x)} ω(x) - ω(y)` (`RetainedUnit.Btil_Dfine`), so that along
 `u_t = e^{itω}`, where `B_t = -t D_V ω + O(t²)`, the shift is `-t Ad_{V(y, x)} ω(x)`, in `𝔤` at real
-`V`. -/
+`V`.
+
+This is the source's route, on the axial slice.  The Faddeev–Popov determinant of the levels is
+taken on the kernel of the coarse gauge average instead, where it is constant by the block
+rotation (`det_faddeevPopovOperator_levelBloch_eq`), so this lemma is not used there. -/
 theorem norm_unitGaugeFixingMap_covariantDerivative_sq_of_centre_eq_zero [NeZero (L * m)]
     (hV : V.IsBlockRegular G L ys) (a : ℝ) (ω : LieSpace.L2 hG (Site (L * m)))
     (hω : ∀ y ∈ ys, ω.ofLp (scaleSite L y) = 0) :

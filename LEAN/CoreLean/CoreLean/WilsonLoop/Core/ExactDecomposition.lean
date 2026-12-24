@@ -3,6 +3,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SymmetricExt
 public import CoreLean.WilsonLoop.Core.LinearGaugeIdentities
 
 /-!
@@ -142,10 +143,8 @@ omit [FiniteDimensional ℝ X] [FiniteDimensional ℝ Z] [FiniteDimensional ℝ 
 /-- A form of a level is unique: two symmetric operators with the same form are equal. -/
 theorem IsLevelForm.unique {Δ Δ' : Z →ₗ[ℝ] Z} (hΔ : IsLevelForm h Q Dbar Δ)
     (hΔ' : IsLevelForm h Q Dbar Δ') : Δ = Δ' := by
-  rw [← sub_eq_zero, ← (hΔ.isSymmetric.sub hΔ'.isSymmetric).inner_map_self_eq_zero]
-  intro z
-  rw [LinearMap.sub_apply, inner_sub_left, real_inner_comm z, real_inner_comm z,
-    (hΔ.isLeast z).unique (hΔ'.isLeast z), sub_self]
+  refine hΔ.isSymmetric.ext_of_inner_map_self hΔ'.isSymmetric fun z ↦ ?_
+  rw [real_inner_comm z, real_inner_comm z, (hΔ.isLeast z).unique (hΔ'.isLeast z)]
 
 omit [FiniteDimensional ℝ X] [FiniteDimensional ℝ Z] [FiniteDimensional ℝ Ybar] in
 /-- A form of a level (Supplement `S-def:level-functionals`, `S-eq:level-form`) is the form

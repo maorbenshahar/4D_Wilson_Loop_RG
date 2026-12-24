@@ -40,9 +40,11 @@ Jacobian `det(Cᵀ C)` of the parametrisation and the Faddeev–Popov determinan
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.IsGaugeFixedParametrisation.comp_linearIsometryEquiv`,
-  `faddeevPopovOperator_comp_linearIsometry`: an isometry of the values of the gauge fixing
-  changes neither the parametrisation nor the Faddeev–Popov operator.
+* `CoreLean.WilsonLoop.faddeevPopovOperator_eq_of_norm_eq`: the Faddeev–Popov operator depends on
+  the gauge fixing only through the norms `‖A x‖`.
+* `CoreLean.WilsonLoop.det_faddeevPopovOperator_eq_of_linearIsometryEquiv`: an isometry of the
+  gauge parameters which matches the residual gauge parameters and the norms of the gauge fixings
+  matches the Faddeev–Popov determinants.
 * `CoreLean.WilsonLoop.IsLinearGaugeSetting.det_mul_det_of_isGaugeFixedParametrisation`,
   `IsLinearGaugeSetting.log_oneLoopFactor_of_isGaugeFixedParametrisation`: the one-loop factor
   from `Γ`.
@@ -95,37 +97,32 @@ abbrev faddeevPopovOperator (D : Y →ₗ[ℝ] X) (P : Y →ₗ[ℝ] Ybar) (A : 
   (A ∘ₗ residualGauge D P).adjoint ∘ₗ (A ∘ₗ residualGauge D P)
 
 omit [FiniteDimensional ℝ X] [FiniteDimensional ℝ Ybar] in
-/-- **The Faddeev–Popov operator does not change under an isometry of the gauge fixing**:
-`(f A D_0)ᵀ (f A D_0) = (A D_0)ᵀ (A D_0)` for a linear isometry `f`
-(`LinearMap.adjoint_comp_self_eq_of_norm_eq`). -/
-theorem faddeevPopovOperator_comp_linearIsometry {V' : Type*} [NormedAddCommGroup V']
+/-- **The Faddeev–Popov operator depends on the gauge fixing only through its norms**:
+`(A D_0)ᵀ (A D_0) = (A' D_0)ᵀ (A' D_0)` when `‖A x‖ = ‖A' x‖` for every `x`
+(`LinearMap.adjoint_comp_self_eq_of_norm_eq`); for instance for `A' = f A`, `f` an isometry. -/
+theorem faddeevPopovOperator_eq_of_norm_eq {V' : Type*} [NormedAddCommGroup V']
     [InnerProductSpace ℝ V'] [FiniteDimensional ℝ V'] (D : Y →ₗ[ℝ] X) (P : Y →ₗ[ℝ] Ybar)
-    (A : X →ₗ[ℝ] V) (f : V →ₗᵢ[ℝ] V') :
-    faddeevPopovOperator D P (f.toLinearMap ∘ₗ A) = faddeevPopovOperator D P A :=
-  adjoint_comp_self_eq_of_norm_eq fun _ ↦ f.norm_map _
+    {A : X →ₗ[ℝ] V} {A' : X →ₗ[ℝ] V'} (h : ∀ x, ‖A x‖ = ‖A' x‖) :
+    faddeevPopovOperator D P A = faddeevPopovOperator D P A' :=
+  adjoint_comp_self_eq_of_norm_eq fun _ ↦ h _
 
-namespace IsGaugeFixedParametrisation
-
-variable {D : Y →ₗ[ℝ] X} {h : X →ₗ[ℝ] X} {Q : X →ₗ[ℝ] Z} {P : Y →ₗ[ℝ] Ybar}
-  {C : S →ₗ[ℝ] X} {A : X →ₗ[ℝ] V} {Γ : S →ₗ[ℝ] S}
-
-omit [FiniteDimensional ℝ Y] [FiniteDimensional ℝ Z] [FiniteDimensional ℝ Ybar] in
-/-- **A gauge fixing followed by an isometric isomorphism is a gauge fixing with the same form**:
-`(e A)ᵀ (e A) = Aᵀ A`, and `e A D_0` is bijective with `A D_0`.  This moves the values of a gauge
-fixing to any space of the same dimension. -/
-theorem comp_linearIsometryEquiv {V' : Type*} [NormedAddCommGroup V'] [InnerProductSpace ℝ V']
-    [FiniteDimensional ℝ V'] (hC : IsGaugeFixedParametrisation D h Q P C A Γ) (e : V ≃ₗᵢ[ℝ] V') :
-    IsGaugeFixedParametrisation D h Q P C (e.toLinearMap ∘ₗ A) Γ where
-  injective_C := hC.injective_C
-  range_C := hC.range_C
-  bijective_comp_residualGauge := by
-    rw [LinearMap.comp_assoc]
-    exact e.bijective.comp hC.bijective_comp_residualGauge
-  eq_adjoint_comp_comp := by
-    rw [hC.eq_adjoint_comp_comp,
-      adjoint_comp_self_eq_of_norm_eq (T := e.toLinearMap ∘ₗ A) (T' := A) fun _ ↦ e.norm_map _]
-
-end IsGaugeFixedParametrisation
+omit [FiniteDimensional ℝ X] [FiniteDimensional ℝ Ybar] in
+/-- **Isometric gauge fixings have the same Faddeev–Popov determinant**: for an isometry `F` of
+the gauge parameters which maps the residual gauge parameters `ker P` onto `ker P'` and carries
+the norms of the gauge fixing, `‖A' D' (F ω)‖ = ‖A D ω‖` on `ker P`,
+`det((A D_0)ᵀ (A D_0)) = det((A' D'_0)ᵀ (A' D'_0))`
+(`LinearMap.det_adjoint_comp_self_eq_of_norm_eq`). -/
+theorem det_faddeevPopovOperator_eq_of_linearIsometryEquiv {X' Y' Ybar' V' : Type*}
+    [NormedAddCommGroup X'] [InnerProductSpace ℝ X'] [NormedAddCommGroup Y']
+    [InnerProductSpace ℝ Y'] [FiniteDimensional ℝ Y'] [NormedAddCommGroup Ybar']
+    [InnerProductSpace ℝ Ybar'] [NormedAddCommGroup V'] [InnerProductSpace ℝ V']
+    [FiniteDimensional ℝ V'] {D : Y →ₗ[ℝ] X} {P : Y →ₗ[ℝ] Ybar} {A : X →ₗ[ℝ] V}
+    {D' : Y' →ₗ[ℝ] X'} {P' : Y' →ₗ[ℝ] Ybar'} {A' : X' →ₗ[ℝ] V'} (F : Y ≃ₗᵢ[ℝ] Y')
+    (hF : (ker P).map (F.toLinearEquiv : Y →ₗ[ℝ] Y') = ker P')
+    (h : ∀ ω ∈ ker P, ‖A (D ω)‖ = ‖A' (D' (F ω))‖) :
+    LinearMap.det (faddeevPopovOperator D P A) = LinearMap.det (faddeevPopovOperator D' P' A') :=
+  det_adjoint_comp_self_eq_of_norm_eq
+    ((F.submoduleMap (ker P)).trans (LinearIsometryEquiv.ofEq _ _ hF)) fun ω ↦ h ω ω.2
 
 namespace IsLinearGaugeSetting
 

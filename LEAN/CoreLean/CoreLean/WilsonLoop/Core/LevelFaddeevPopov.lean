@@ -6,7 +6,7 @@ public import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
 public import CoreLean.WilsonLoop.Core.LevelLinearSetting
 public import CoreLean.WilsonLoop.Core.LevelUnitGaugeAverage
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMapTranslation
-public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockIsometry
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockKer
 
 /-!
 # The Faddeev–Popov determinant of a level does not depend on the field
@@ -88,13 +88,24 @@ namespace ZeroCouplingSetting
 
 variable (P : ZeroCouplingSetting G L) {n m j : ℕ}
 
+/-- **The translations of the levels through `θ`**: the level `i` is translated by `ψ_i ∘ θ`,
+`ψ_i` the translations `towerTranslationHom` of `T^{(n+1)}` on `T^{(i)}`. -/
+abbrev towerTranslationFamily (n m : ℕ) {H : Type*} [AddCommGroup H]
+    (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (i : ℕ) :
+    H →+ Site (P.levelSize n m i) :=
+  (P.towerTranslationHom n m i).comp θ
+
 /-! ### The gauge fixing and the block rotation of a level -/
 
 /-- **The gauge-fixing map `A` of the level `j` at `U`, on the fields of the level** (Core
 `eq:unit-gauge-fixing`; Supplement `S-prop:current-terms`(b)): the gauge-fixing map of the unit
 lattice of the level at its configuration `V^{(j)}`, at all the sites of the block lattice
 (`unitGaugeFixingMap`), read on the `1`-forms of `T^{(j)}` through `levelUnitForm1L2`. -/
-abbrev levelGaugeFixingMap (hj : j ≤ n) (U : Config N (P.chainScales n m).size) :=
+abbrev levelGaugeFixingMap (hj : j ≤ n) (U : Config N (P.chainScales n m).size) :
+    LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m j)) →ₗ[ℝ]
+      LieSpace.L2 G.lieInput_of_compactSpace
+        (↥(univ : Finset (Site ((P.chainScales n m).cellNum (j + 1)))) ×
+          ↥(blockPtsNonCentre (P.chainScales n m).L)) :=
   unitGaugeFixingMap G.lieInput_of_compactSpace (P.chainScales n m).L
       (P.levelUnitData n m j hj U).config univ ∘ₗ
     (P.levelUnitForm1L2 n m j hj).symm.toLinearEquiv.toLinearMap
@@ -300,8 +311,9 @@ map of the level (`levelGaugeFixingMap`) have the same determinant.
 (`blochBlockIsometry`); it maps `ker P̃_{j,O}(U)` onto `ker P̃_{j,O}(U')`
 (`mem_ker_chainLevelGaugeAverage_iff`, `blockAvg_blockRotation_symm`), and it carries
 `|A D̄_j(U) ω|` to `|A D̄_j(U') (R_{V'}⁻¹ R_V ω)|`
-(`norm_unitGaugeFixingMap_covariantDerivative_blockRotation_symm`), so that the Gram
-determinants are equal (`LinearMap.det_adjoint_comp_self_eq_of_norm_eq`). -/
+(`norm_unitGaugeFixingMap_covariantDerivative_blockRotation_symm`), so that the Faddeev–Popov
+determinants are equal (`det_faddeevPopovOperator_eq_of_linearIsometryEquiv`,
+`map_ker_blochBlockMap_blochBlockIsometry`). -/
 theorem det_faddeevPopovOperator_levelBloch_eq (hj : j ≤ n)
     {U U' : Config N (P.chainScales n m).size}
     (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y))
@@ -316,91 +328,53 @@ theorem det_faddeevPopovOperator_levelBloch_eq (hj : j ≤ n)
     (A' : (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
       G.lieInput_of_compactSpace).blochBlock ψ₀ O →ₗ[ℝ] W')
     (hA : ∀ ω ∈ LinearMap.ker (P.levelBlochGaugeAverage n m
-        (fun i ↦ (P.towerTranslationHom n m i).comp θ) ψ₀ U j O),
-      ‖A (P.levelBlochGaugeAction n m (fun i ↦ (P.towerTranslationHom n m i).comp θ) ψ₀ U j O
+        (P.towerTranslationFamily n m θ) ψ₀ U j O),
+      ‖A (P.levelBlochGaugeAction n m (P.towerTranslationFamily n m θ) ψ₀ U j O
         ω)‖ = ‖P.levelGaugeFixingMap hj U (P.chainLevelGaugeAction n m U j ω)‖)
     (hA' : ∀ ω ∈ LinearMap.ker (P.levelBlochGaugeAverage n m
-        (fun i ↦ (P.towerTranslationHom n m i).comp θ) ψ₀ U' j O),
-      ‖A' (P.levelBlochGaugeAction n m (fun i ↦ (P.towerTranslationHom n m i).comp θ) ψ₀ U' j O
+        (P.towerTranslationFamily n m θ) ψ₀ U' j O),
+      ‖A' (P.levelBlochGaugeAction n m (P.towerTranslationFamily n m θ) ψ₀ U' j O
         ω)‖ = ‖P.levelGaugeFixingMap hj U' (P.chainLevelGaugeAction n m U' j ω)‖) :
     LinearMap.det (faddeevPopovOperator
-        (P.levelBlochGaugeAction n m (fun i ↦ (P.towerTranslationHom n m i).comp θ) ψ₀ U j O)
-        (P.levelBlochGaugeAverage n m (fun i ↦ (P.towerTranslationHom n m i).comp θ) ψ₀ U j O)
+        (P.levelBlochGaugeAction n m (P.towerTranslationFamily n m θ) ψ₀ U j O)
+        (P.levelBlochGaugeAverage n m (P.towerTranslationFamily n m θ) ψ₀ U j O)
         A) =
       LinearMap.det (faddeevPopovOperator
-        (P.levelBlochGaugeAction n m (fun i ↦ (P.towerTranslationHom n m i).comp θ) ψ₀ U' j O)
-        (P.levelBlochGaugeAverage n m (fun i ↦ (P.towerTranslationHom n m i).comp θ) ψ₀ U' j O)
+        (P.levelBlochGaugeAction n m (P.towerTranslationFamily n m θ) ψ₀ U' j O)
+        (P.levelBlochGaugeAverage n m (P.towerTranslationFamily n m θ) ψ₀ U' j O)
         A') := by
-  let ρ := siteTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace
-  -- the blocks of `P̃_j` vanish exactly on the vectors of the block in the kernel of `P̃_j`
-  have hker {U₁ : Config N (P.chainScales n m).size}
-      (hU₁ : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U₁ (θ y)) (x : ρ.blochBlock ψ₀ O) :
-      P.levelBlochGaugeAverage n m (fun i ↦ (P.towerTranslationHom n m i).comp θ) ψ₀ U₁ j O x =
-          0 ↔
-        (x : LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m j))) ∈
-          LinearMap.ker (P.chainLevelGaugeAverage n m U₁ j) := by
-    rw [LinearMap.mem_ker,
-      ← (isKerIntertwining_chainLevelGaugeAverage hU₁ hj).coe_blochBlockMap_apply,
-      Submodule.coe_eq_zero]
-  -- `F = R_{V'}⁻¹ R_V` commutes with `T_p`, and acts on the block
   let R := P.levelBlockRotation hj hV.hasBlockTransportsIn
   let R' := P.levelBlockRotation hj hV'.hasBlockTransportsIn
-  have hR := isKerIntertwining_levelBlockRotation hU hj hV.hasBlockTransportsIn
-  have hR' := isKerIntertwining_levelBlockRotation hU' hj hV'.hasBlockTransportsIn
-  have hR's : ρ.IsKerIntertwining ρ ψ₀ R'.symm.toLinearEquiv.toLinearMap := ⟨fun g x ↦ by
-    obtain ⟨y, rfl⟩ := R'.surjective x
-    have e := hR'.isIntertwining g y
-    simp only [LinearEquiv.coe_coe, LinearIsometryEquiv.coe_toLinearEquiv] at e ⊢
-    rw [← e, LinearIsometryEquiv.symm_apply_apply, LinearIsometryEquiv.symm_apply_apply]⟩
-  let F := R.trans R'.symm
-  have hF : ρ.IsKerIntertwining ρ ψ₀ F.toLinearEquiv.toLinearMap := hR's.comp hR
-  let FO := blochBlockIsometry F hF O
-  have hFO (x : ρ.blochBlock ψ₀ O) :
-      ((FO x : ρ.blochBlock ψ₀ O) : LieSpace.L2 G.lieInput_of_compactSpace
-        (Site (P.levelSize n m j))) = R'.symm (R x) := by
+  -- `F = R_{V'}⁻¹ R_V` commutes with `T_p`, and acts on the block
+  have hF : (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
+      G.lieInput_of_compactSpace).IsKerIntertwining
+      (siteTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+      ((R.trans R'.symm).toLinearEquiv : _ →ₗ[ℝ] _) :=
+    (isKerIntertwining_levelBlockRotation hU' hj hV'.hasBlockTransportsIn).symm.comp
+      (isKerIntertwining_levelBlockRotation hU hj hV.hasBlockTransportsIn)
+  have hP := isKerIntertwining_chainLevelGaugeAverage hU hj
+  have hP' := isKerIntertwining_chainLevelGaugeAverage hU' hj
+  -- `F` maps `ker P̃_j(U)` onto `ker P̃_j(U')`
+  have hKv (v : LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m j))) :
+      P.chainLevelGaugeAverage n m U' j ((R.trans R'.symm) v) = 0 ↔
+        P.chainLevelGaugeAverage n m U j v = 0 := by
+    rw [← LinearMap.mem_ker, ← LinearMap.mem_ker, LinearIsometryEquiv.trans_apply]
+    refine ⟨fun h ↦ ?_, P.levelBlockRotation_symm_apply_mem_ker hj hV.hasBlockTransportsIn
+      hV'.hasBlockTransportsIn⟩
+    have h' := P.levelBlockRotation_symm_apply_mem_ker hj hV'.hasBlockTransportsIn
+      hV.hasBlockTransportsIn h
+    rwa [LinearIsometryEquiv.apply_symm_apply, LinearIsometryEquiv.symm_apply_apply] at h'
+  have hK := map_ker_blochBlockMap_blochBlockIsometry hF hP hP' hKv O
+  refine det_faddeevPopovOperator_eq_of_linearIsometryEquiv (blochBlockIsometry _ hF O) hK
+    fun ω hω ↦ ?_
+  have hFω : ((blochBlockIsometry _ hF O ω : (siteTranslationRep ((P.towerTranslationHom n m j).comp
+      θ) G.lieInput_of_compactSpace).blochBlock ψ₀ O) :
+      LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m j))) = R'.symm (R ω) := by
     rw [blochBlockIsometry_apply, hF.coe_blochBlockMap_apply]
     rfl
-  -- `F` maps `ker P̃_{j,O}(U)` onto `ker P̃_{j,O}(U')`
-  have hK : (LinearMap.ker (P.levelBlochGaugeAverage n m
-        (fun i ↦ (P.towerTranslationHom n m i).comp θ) ψ₀ U j O)).map
-        (FO.toLinearEquiv : ρ.blochBlock ψ₀ O →ₗ[ℝ] ρ.blochBlock ψ₀ O) =
-      LinearMap.ker (P.levelBlochGaugeAverage n m
-        (fun i ↦ (P.towerTranslationHom n m i).comp θ) ψ₀ U' j O) := by
-    ext x
-    simp only [Submodule.mem_map, LinearMap.mem_ker]
-    constructor
-    · rintro ⟨ω, hω, rfl⟩
-      rw [hker hU', LinearEquiv.coe_coe, LinearIsometryEquiv.coe_toLinearEquiv, hFO]
-      exact P.levelBlockRotation_symm_apply_mem_ker hj _ _ ((hker hU ω).1 hω)
-    · intro hx
-      refine ⟨FO.symm x, (hker hU _).2 ?_, FO.apply_symm_apply x⟩
-      have e : ((FO.symm x : ρ.blochBlock ψ₀ O) : LieSpace.L2 G.lieInput_of_compactSpace
-          (Site (P.levelSize n m j))) = R.symm (R' x) := by
-        rw [eq_comm, LinearIsometryEquiv.symm_apply_eq, ← LinearIsometryEquiv.eq_symm_apply,
-          ← hFO, FO.apply_symm_apply]
-      rw [e]
-      exact P.levelBlockRotation_symm_apply_mem_ker hj _ _ ((hker hU' x).1 hx)
-  let E : LinearMap.ker (P.levelBlochGaugeAverage n m
-        (fun i ↦ (P.towerTranslationHom n m i).comp θ) ψ₀ U j O) ≃ₗᵢ[ℝ]
-      LinearMap.ker (P.levelBlochGaugeAverage n m
-        (fun i ↦ (P.towerTranslationHom n m i).comp θ) ψ₀ U' j O) :=
-    { LinearEquiv.ofSubmodules FO.toLinearEquiv _ _ hK with norm_map' := fun x ↦ FO.norm_map x }
-  refine LinearMap.det_adjoint_comp_self_eq_of_norm_eq (T := A ∘ₗ residualGauge
-      (P.levelBlochGaugeAction n m (fun i ↦ (P.towerTranslationHom n m i).comp θ) ψ₀ U j O)
-      (P.levelBlochGaugeAverage n m (fun i ↦ (P.towerTranslationHom n m i).comp θ) ψ₀ U j O))
-    (T' := A' ∘ₗ residualGauge
-      (P.levelBlochGaugeAction n m (fun i ↦ (P.towerTranslationHom n m i).comp θ) ψ₀ U' j O)
-      (P.levelBlochGaugeAverage n m (fun i ↦ (P.towerTranslationHom n m i).comp θ) ψ₀ U' j O))
-    E fun ω ↦ ?_
-  simp only [LinearMap.comp_apply, residualGauge_apply]
-  rw [hA _ ω.2, hA' _ (E ω).2]
-  have e : (((E ω : ρ.blochBlock ψ₀ O) : LieSpace.L2 G.lieInput_of_compactSpace
-      (Site (P.levelSize n m j)))) = R'.symm (R ω) := by
-    rw [← hFO]
-    exact congrArg Subtype.val (LinearEquiv.ofSubmodules_apply FO.toLinearEquiv hK ω)
-  rw [e]
-  have hω := (hker hU (ω : ρ.blochBlock ψ₀ O)).1 (LinearMap.mem_ker.1 ω.2)
-  rw [P.norm_levelGaugeFixingMap_levelBlockRotation_symm (U := U) (U' := U') hj hV hV' hω]
+  rw [hA ω hω, hA' _ (hK ▸ Submodule.mem_map_of_mem hω), hFω]
+  exact P.norm_levelGaugeFixingMap_levelBlockRotation_symm hj hV hV'
+    ((hP.mem_ker_blochBlockMap_iff ω).1 hω)
 
 /-- **The Faddeev–Popov determinant of the gauge fixing of a level does not depend on the
 configuration** (Supplement `S-prop:current-terms`(b)): at two configurations invariant under
@@ -413,8 +387,8 @@ theorem levelBlochFaddeevPopovDet_eq (hj : j ≤ n) {U U' : Config N (P.chainSca
     (hV : (P.levelUnitData n m j hj U).config.IsBlockRegular G (P.chainScales n m).L univ)
     (hV' : (P.levelUnitData n m j hj U').config.IsBlockRegular G (P.chainScales n m).L univ)
     (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
-    P.levelBlochFaddeevPopovDet hj (fun i ↦ (P.towerTranslationHom n m i).comp θ) ψ₀ U O =
-      P.levelBlochFaddeevPopovDet hj (fun i ↦ (P.towerTranslationHom n m i).comp θ) ψ₀ U' O := by
+    P.levelBlochFaddeevPopovDet hj (P.towerTranslationFamily n m θ) ψ₀ U O =
+      P.levelBlochFaddeevPopovDet hj (P.towerTranslationFamily n m θ) ψ₀ U' O := by
   have hD := P.isKerIntertwining_chainLevelGaugeAction hU (hj.trans n.le_succ)
   have hD' := P.isKerIntertwining_chainLevelGaugeAction hU' (hj.trans n.le_succ)
   exact P.det_faddeevPopovOperator_levelBloch_eq hj hU hU' hV hV' O _ _
