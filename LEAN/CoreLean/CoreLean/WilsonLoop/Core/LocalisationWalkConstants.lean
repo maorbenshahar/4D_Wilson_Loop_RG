@@ -82,8 +82,10 @@ namespace LocalisationWalkConstants
 
 variable {L : ℕ} (W : LocalisationWalkConstants L)
 
-/-- Rates for the localisation field alone. Only the decay rate of the families
-is used here. Choose `δ_D` to give `δ₅ = 2⁻²¹δ_D = (δ/4)/2` in Core `prop:parameter-field`. -/
+/-- The rates of Core `def:block-size` for the localisation field alone. Only the decay rate `δ`
+of the families is used here: it is every entry except `δ_D = 2¹⁸δ` and `δ₅ = 2⁻²¹δ_D = (δ/4)/2`,
+the rate of Core `prop:parameter-field`. The rates of the other theorems cited in
+`def:block-size` require separate choices. -/
 def rates : BlockSizeRates :=
   have h := W.δ_pos
   { δ₀ := W.δ, δ₂ := W.δ, δ₆ := W.δ, δac := W.δ, δD := 2 ^ 18 * W.δ
