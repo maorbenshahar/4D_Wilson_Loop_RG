@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ComplexDerivFamily
 public import CoreLean.WilsonLoop.Core.GaugeParameterDeriv
 public import CoreLean.WilsonLoop.Core.LandauLineOperators
 public import CoreLean.WilsonLoop.Core.LevelLinearSetting
+public import CoreLean.WilsonLoop.Core.TopAnalyticVertices
 public import CoreLean.WilsonLoop.Core.TopCurrentBounds
 public import CoreLean.WilsonLoop.Core.TopCurrentVertices
 public import CoreLean.WilsonLoop.Core.TopExpansionVertices
@@ -14,9 +15,9 @@ public import CoreLean.WilsonLoop.Core.TopQuadraticVertices
 
 The two estimates from which `Core/TopFormAssembly.lean` proves the bounds `S-eq:top-vertices` for
 the vertices of the transverse form of the top level, as separate statements: the expansion of the
-form into its four terms, and the bounds of the terms.  The bound of the current term is proved in
-`Core/TopCurrentVertices.lean`, that of the quadratic term in `Core/TopQuadraticVertices.lean`.
-**The bounds of the analytic and of the mixed term are open**: each is a theorem without its
+form into its four terms, and the bounds of the terms.  Those of the analytic, of the current and of
+the quadratic term are proved in `Core/TopAnalyticVertices.lean`, `Core/TopCurrentVertices.lean` and
+`Core/TopQuadraticVertices.lean`.  **The bound of the mixed term is open**: a theorem without its
 proof.
 
 ## Main statements
@@ -101,10 +102,14 @@ theorem eventually_hasTopFibreVertexBoundsAlong_levelAnalyticTerm [ConnectedSpac
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
         (fun m q ↦ P.levelTransverseTermFamily n m q (n + 1)
           (P.levelAnalyticTerm n m · (n + 1))) C := by
-  -- The vertices of `(QGQ^*)⁻¹`: Cauchy's estimate on the complex lines of the background
-  -- (`S-lem:top-taylor` (ii)).
-  have _ := @exists_retainedLandauOperatorsAt_isLandauLine_current
-  sorry
+  obtain ⟨a, ha₀, ha⟩ := (LieSpace.realForm G.lieInput_of_compactSpace).exists_norm_toWithInner_le
+  obtain ⟨b, hb₀, hb⟩ := (LieSpace.realForm G.lieInput_of_compactSpace).exists_norm_le_toWithInner
+  obtain ⟨ρ, hρ, M, hM⟩ :=
+    exists_hasBoundedHolomorphicMatrixElements_levelAnalyticTerm (G := G) (L := L)
+  filter_upwards [hM, eventually_isCovariantNear_levelTransverseTermFamily_levelAnalyticTerm]
+    with P hM hτ
+  exact ⟨_, fun n ↦ P.hasTopFibreVertexBoundsAlong_levelAnalyticTerm ha₀ hb₀ hρ ha hb
+    (fun m ↦ hM n m _ le_rfl) fun m ↦ hτ n m _ le_rfl⟩
 
 /-- **The current term** `-P_T H₁ᵀ K(1, J(U)) H₁ P_T` satisfies `S-eq:top-vertices` (Supplement
 `S-prop:top-level` (c), "First order in `J` at `U = 1`"): its vertices are those of `K(1, J^{[1]})`
