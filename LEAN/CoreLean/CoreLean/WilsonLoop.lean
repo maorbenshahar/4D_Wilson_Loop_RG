@@ -551,6 +551,7 @@ import CoreLean.WilsonLoop.Core.LayerBondTransport
 import CoreLean.WilsonLoop.Core.LayerCubes
 import CoreLean.WilsonLoop.Core.LayerForest
 import CoreLean.WilsonLoop.Core.LayerPairSpace
+import CoreLean.WilsonLoop.Core.LayerRowsComplex
 import CoreLean.WilsonLoop.Core.LayerRowsTranslation
 import CoreLean.WilsonLoop.Core.LayerSchur
 import CoreLean.WilsonLoop.Core.LevelAverage
@@ -740,6 +741,7 @@ import CoreLean.WilsonLoop.Core.Minimiser
 import CoreLean.WilsonLoop.Core.MinimiserCollar
 import CoreLean.WilsonLoop.Core.MinimiserDilation
 import CoreLean.WilsonLoop.Core.MinimiserExistence
+import CoreLean.WilsonLoop.Core.MinimiserFamilyOnBonds
 import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
 import CoreLean.WilsonLoop.Core.MinimiserLocality
 import CoreLean.WilsonLoop.Core.MinimiserPairs
