@@ -31,6 +31,7 @@ chain on the whole torus, in the units of a level, for families of configuration
 
 * `ZeroCouplingSetting.hessianDefect_levelUnitCurrent`: `M_{J(U)} = 𝐇 D` in the units of a level
   (`S-eq:hessian-defect`).
+* `ZeroCouplingSetting.levelLandauPrecision_eq_landauOperator`: `G⁻¹` with the defect `𝐇 D`.
 * `ZeroCouplingSetting.cosetLevelHessianDifference_levelUnitCurrent`: `K(U, J(U)) = 𝐇 - h`.
 * `ZeroCouplingSetting.levelLandauPrecision_sub_eq_cosetLevelLandauOperator`:
   `G⁻¹ - K' = h + D R Dᵀ + QᵀQ`.
@@ -113,6 +114,22 @@ theorem hessianDefect_levelUnitCurrent [ConnectedSpace G.carrier]
   have hU' : LatticeKappa.IsGField G (P.towerConfig n m U) := (LatticeKappa.isGField_cast _).2 hU
   rw [levelUnitCurrent, map_smul, hessianDefect_current_of_connected _ _ hU', levelUnitGaugeAction,
     chainLevelGaugeAction_zero, smul_comp, comp_smul, smul_smul, ← pow_succ]
+
+/-- **`G⁻¹` at a configuration with values in `G`** (Supplement `S-eq:pbg-propagators`): the defect
+of the Hessian in `Δ'_π` is `𝐇 D`. -/
+theorem levelLandauPrecision_eq_landauOperator [ConnectedSpace G.carrier]
+    (hU : LatticeKappa.IsGField G U) (j : ℕ) :
+    P.levelLandauPrecision n m U j = landauOperator
+      (((L : ℝ) ^ j) ^ 2 • levelHessian lie (P.towerConfig n m U) -
+        hessianDifferenceOperator (P.levelUnitGaugeAction n m U j)
+          (landauGaugeParameter (P.levelUnitGaugeAction n m U j)
+            (seqComp (P.chainLevelGaugeAverage n m U) j) (aseq 1 L j))
+          ((((L : ℝ) ^ j) ^ 2 • levelHessian lie (P.towerConfig n m U)) ∘ₗ
+            P.levelUnitGaugeAction n m U j))
+      (P.levelUnitGaugeAction n m U j) (seqComp (P.chainLevelStep n m U) j)
+      (seqComp (P.chainLevelGaugeAverage n m U) j) (aseq 1 L j) 1 := by
+  rw [levelLandauPrecision, levelLandauCorrection, hessianDefect_levelUnitCurrent hU,
+    levelLandauParameter]
 
 private theorem isSymmetric_smul_levelHessian (U : Config N (P.chainScales n m).size) (j : ℕ) :
     (((L : ℝ) ^ j) ^ 2 • levelHessian lie (P.towerConfig n m U)).IsSymmetric :=

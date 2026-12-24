@@ -64,6 +64,15 @@ theorem landauProjection_smul {c : ℝ} (hc : c ≠ 0) (D : Y →ₗ[ℝ] X) (P 
   exact congrArg (LinearMap.id - ·)
     (ringInverse_smul_comp_adjoint_comp_ringInverse_averageInverseSq_smul (pow_ne_zero 2 hc) _ _)
 
+/-- The gauge parameter `λ = G'RDᵀ` of the Landau gauge under the change of units `D ↦ c D`,
+`a ↦ c² a`. -/
+theorem landauGaugeParameter_smul {c : ℝ} (hc : c ≠ 0) (D : Y →ₗ[ℝ] X) (P : Y →ₗ[ℝ] Ybar) (a : ℝ) :
+    landauGaugeParameter (c • D) P (c ^ 2 * a) = c⁻¹ • landauGaugeParameter D P a := by
+  have hD : (c • D).adjoint = c • D.adjoint := by simp
+  rw [landauGaugeParameter, landauGaugeParameter, constraintLaplacian_smul,
+    landauProjection_smul hc, hD, Ring.inverse_smul (pow_ne_zero 2 hc), comp_smul, comp_smul,
+    smul_comp, smul_smul, show c * (c ^ 2)⁻¹ = c⁻¹ by field_simp]
+
 /-- `Δ_𝖺` under the change of units `D ↦ c D`, `h ↦ c² h`, with the coefficients `c² a`, `c² b`. -/
 theorem landauOperator_smul {c : ℝ} (hc : c ≠ 0) (h : Module.End ℝ X) (D : Y →ₗ[ℝ] X)
     (Q : X →ₗ[ℝ] Z) (P : Y →ₗ[ℝ] Ybar) (a b : ℝ) :

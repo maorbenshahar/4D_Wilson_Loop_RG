@@ -39,6 +39,21 @@ open CompressedInverse GaugeGroup GaugeGroup.LieSpace Lattices PairConcrete Sequ
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom} {p : ℕ}
   {d : PairConcrete.Data S N}
 
+/-- **The real compression of a compressed inverse on the torus** (Core
+`def:landau-operators`(iii), (iv)): where `(π T π)⁻¹`, `π` the projection onto the `𝔤^c`-valued
+`1`-forms, exists and preserves the real forms, its real compression is the inverse of that of `T`
+(`GaugeGroup.LieSpace.compressForm1L2_cinv_piF1`). -/
+theorem GaugeGroup.LieSpace.compressForm1L2_cinv_piF1_univ
+    {T : Module.End ℂ (Form1 N (SequenceAverages.N0 S))}
+    (hK : IsUnit (ckern (piF1 hG Set.univ) T))
+    (hF : ∀ A ∈ retainedRealForms (S := S) hG Set.univ,
+      cinv (piF1 hG Set.univ) T A ∈ retainedRealForms (S := S) hG Set.univ) :
+    compressForm1L2 hG ((cinv (piF1 hG Set.univ) T).restrictScalars ℝ) =
+      (compressForm1L2 hG (T.restrictScalars ℝ))⁻¹ʳ :=
+  (compressForm1L2_cinv_piF1 hG hK fun f ↦
+    (hF _ ⟨piF1_univ_valForm1L2 hG f, valForm1L2_apply_mem f⟩).2).trans
+      (congrArg Ring.inverse (compressForm1L2_piF1_univ_comp hG T))
+
 /-- **`F Q^* (Q F Q^*)⁻¹` on the `𝔤`-valued functions** (Core `def:landau-operators`(iii), (iv)),
 for a full sequence at a pair whose averages preserve `𝔤` and a compressed inverse
 `F = (π T π)⁻¹` which preserves the real forms: the constrained minimiser of the real compression
@@ -58,10 +73,7 @@ theorem Lattices.SeqDom.IsFull.Hop_valL2 (h : S.IsFull p) (ha : d.AgreesWithHolo
     pow_ne_zero 4 (pow_ne_zero p (Nat.cast_ne_zero.2 S.Lpos.ne'))
   have hG' : compressForm1L2 hG ((cinv (piF1 hG Set.univ) T).restrictScalars ℝ) =
       (1 : ℝ) • (compressForm1L2 hG (T.restrictScalars ℝ))⁻¹ʳ := by
-    rw [one_smul]
-    exact (compressForm1L2_cinv_piF1 hG hK fun f ↦
-      (hF _ ⟨piF1_univ_valForm1L2 hG f, valForm1L2_apply_mem f⟩).2).trans
-        (congrArg Ring.inverse (compressForm1L2_piF1_univ_comp hG T))
+    rw [one_smul, compressForm1L2_cinv_piF1_univ hK hF]
   rw [Hop, LinearMap.comp_apply, LinearMap.comp_apply,
     cinv_piFun_valL2 (Data.preservesLie_Qseq_cinv_QseqStar ha hr hF),
     h.compressL2_Qseq_cinv_QseqStar ha hr hF, h.cinv_QseqStar_valL2 ha hr hF,
