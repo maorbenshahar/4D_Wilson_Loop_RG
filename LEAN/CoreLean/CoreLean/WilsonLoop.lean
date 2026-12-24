@@ -523,6 +523,7 @@ public import CoreLean.WilsonLoop.Core.FreeHessian
 public import CoreLean.WilsonLoop.Core.FreeHessianBase
 public import CoreLean.WilsonLoop.Core.FreeHessianComparison
 public import CoreLean.WilsonLoop.Core.FreeHessianDisc
+public import CoreLean.WilsonLoop.Core.FreeHessianGauge
 public import CoreLean.WilsonLoop.Core.FreeHessianKernel
 public import CoreLean.WilsonLoop.Core.FreeHessianPair
 public import CoreLean.WilsonLoop.Core.FreeMinimiserContinuity
