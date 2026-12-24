@@ -66,7 +66,7 @@ theorem IsSmallOld.mem_layerBonds_of_mem_boxFreeBonds (hX : ℓ.IsSmallOld P.toO
   rw [DomainSeq.mem_layerBonds, Q.freeSeq_Ω_succ]
   exact ⟨Or.inl h.1, notMem_empty _, notMem_empty _⟩
 
-variable (ℓ X 𝔫) in
+variable (ℓ X) in
 /-- **`Φ - Φ_{1-ζ}`** (Core `prop:box-denominator`, "The exponent") at the form `H` on the fine
 lattice: the increment from `U` to `e^{ia₀H} U` of the action on `X`, less that of the action with
 the weight `1 - ζ_X`. -/
@@ -77,15 +77,13 @@ def boxExponent (U : Config N C.size) (H : Form1 N C.size) : ℂ :=
       plaquetteActionOn W (1 - ℓ.boxActionWeight X) U)
 
 omit [CompactSpace G.carrier] in
-/-- **The exponent of the box is holomorphic along a family of the minimisers** (Core
-`prop:box-denominator`, "The exponent"). -/
+/-- **The exponent of the box is holomorphic along a holomorphic family of forms** (Core
+`prop:box-denominator`, "The exponent"), in particular along a family of the minimisers
+(`IsSupportedMinimiserFamily.analytic`). -/
 theorem analyticOnNhd_boxExponent {e : ℕ} {he : e ≤ C.mT} {R₀ : ℕ} [NeZero R₀]
     {D : DomainSeq C.toScales e he R₀} {j : ℕ} {s : Finset (Fin 4 × Site (C.cellNum j))}
-    {W : Set (Site (SequenceAverages.N0 D.toSeqDom))} {a r c c' δ₂ β : ℝ}
-    {V₀ : LBond D.toSeqDom → (Matrix (Fin N) (Fin N) ℂ)ˣ}
-    {U₀ : Config N (SequenceAverages.N0 D.toSeqDom)}
     {φ : (LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ) → Form1 N (SequenceAverages.N0 D.toSeqDom)}
-    (h : IsSupportedMinimiserFamily D.toSeqDom hG W a V₀ U₀ r c c' δ₂ β φ) (U : Config N C.size) :
+    {r : ℝ} (h : AnalyticOnNhd ℂ φ (rowPolydiscC G (LBond D.toSeqDom) r)) (U : Config N C.size) :
     AnalyticOnNhd ℂ (fun A ↦ ℓ.boxExponent X U (D.familyOn hG j s φ A)) (Metric.closedBall 0 r) :=
   ((DomainSeq.analyticOnNhd_plaquetteActionOn_familyOn h _ _ _ U).sub analyticOnNhd_const).sub
     ((DomainSeq.analyticOnNhd_plaquetteActionOn_familyOn h _ _ _ U).sub analyticOnNhd_const)

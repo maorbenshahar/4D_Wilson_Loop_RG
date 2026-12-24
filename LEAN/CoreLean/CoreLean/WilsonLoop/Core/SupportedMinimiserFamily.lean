@@ -18,6 +18,12 @@ it is enough to keep the fluctuation, which is holomorphic in `B`.
 
 ## Main statements
 
+* `CoreLean.RetainedVariational.RetainedSupportMovedMinimiserAt.isSupportedMinimiserFamily`: the
+  chart of `lem:support-moved-minimiser` is such a family.
+* `CoreLean.RetainedVariational.RetainedSupportCoreTheoremAt.minimalOrbitAt_reblock`: the minimal
+  orbit of `thm:support`, on the sequence with the blocks of this theorem.
+* `CoreLean.RetainedVariational.RetainedSupportedMinimalOrbitAt.regular_of_minimal`: the minimal
+  configurations of such an orbit satisfy its bound.
 * `CoreLean.RetainedVariational.RetainedVariationalProblemOnSupportAt.exists_cutoff_radius`: for
   data regular with a small radius, a smaller cutoff has the same minimal configurations and the
   same families of minimisers.
@@ -25,7 +31,20 @@ it is enough to keep the fluctuation, which is holomorphic in `B`.
   the chart of `lem:data-action` at a minimal configuration for any smaller cutoff `a`, with its
   minimisers for `a`.
 
+Changes of the parameters of a family and of the estimates of `lem:data-action`:
+
+* `CoreLean.RetainedVariational.IsSupportedMinimiserFamily.of_regular`: a smaller cutoff.
+* `CoreLean.RetainedVariational.IsSupportedMinimiserFamily.mono`,
+  `CoreLean.RetainedVariational.IsDataAction.mono`: a smaller polydisc.
+* `CoreLean.RetainedVariational.IsSupportedMinimiserFamily.of_retainedBaseReblock`,
+  `CoreLean.RetainedVariational.IsDataAction.of_retainedBaseReblock`: from a reblocked sequence to
+  the sequence.
+
 ## Implementation notes
+
+`IsSupportedMinimiserFamily` keeps the part of `lem:support-moved-minimiser` which the action of the
+box reads.  Its docstring lists what is left out; all of it is in upstream's
+`RetainedSupportMovedMinimiserAt`.
 
 The support theorem selects its own variational cutoff `a^v_0`.  The minimisers of the later
 sections are those of the numbers fixed by `thm:minimiser`, with a smaller cutoff.  By the
@@ -64,10 +83,19 @@ theorem IsDataAction.mono {W : Set Fine[S]} {U : Cfg[S]} {V : LBond S → Matˣ}
 
 variable (S hG) in
 /-- **A holomorphic family of the minimisers on a support** (Core `lem:support-moved-minimiser`,
-with `φ(B) = 𝓗(𝔟_B)`): on the polydisc `‖B‖_∞ ≤ r` of rows with values in `𝔤^c`, `φ` is holomorphic
-with values in `𝔤^c`, `φ(0) = 0`, and is bounded by `C ‖B‖_∞` in the norm of `eq:background-bounds`.
-At real `B`, `φ(B)` is real and a gauge transform of `e^{ia₀φ(B)} U₀` is a minimal configuration on
-the support for the data `e^{iB} V₀`. -/
+with `φ(B) = 𝒜_B`, which is `𝓗(𝔟_B)` if `B` vanishes on the bonds outside the inner domain): on the
+polydisc `‖B‖_∞ ≤ r` of rows with values in `𝔤^c`, `φ` is holomorphic with values in `𝔤^c`,
+`φ(0) = 0`, `‖φ(B)‖_{∞,*} ≤ C ‖B‖_∞`, and its derivative in the direction of one bond above the
+layer `Γ_0` satisfies `eq:background-derivative`.  At real `B`, `φ(B)` is real and some gauge
+transform of `e^{ia₀φ(B)} U₀` is a minimal configuration on the support for the data `e^{iB} V₀`.
+
+This is a part of the lemma.  Left out are:
+* the terms `‖D*Dφ(B)‖_{∞,(-3)}` and `‖Δ_{U₀}φ(B)‖_{∞,(-3)}` of `eq:support-moved-bounds` (those of
+  `eq:background-bounds`), and the Landau gauge `RD*φ(B) = 0`;
+* the choice `u_B` of the gauge transformation: that it is holomorphic in `B` with `u_0 = 1`, is `1`
+  at the points of `Γ_0`, and is admissible at real `B`, and that `U(B) = (e^{ia₀φ(B)} U₀)^{u_B}` is
+  in the axial gauge of `U₀`;
+* the averages `M^j(U(B)) = V_B` at complex `B`. -/
 structure IsSupportedMinimiserFamily (W : Set Fine[S]) (a : ℝ) (V₀ : LBond S → Matˣ)
     (U₀ : Cfg[S]) (r C C' δ₂ β : ℝ) (φ : (LBond S → Mat) → Forms[S]) : Prop where
   /-- The family starts at the base. -/
@@ -78,7 +106,8 @@ structure IsSupportedMinimiserFamily (W : Set Fine[S]) (a : ℝ) (V₀ : LBond S
   mem_lieC : ∀ B ∈ rowPolydiscC G (LBond S) r, ∀ i x, φ B i x ∈ G.lieC
   /-- The fluctuation is real at real data. -/
   mem_lie : ∀ B ∈ rowPolydisc G (LBond S) r, ∀ i x, φ B i x ∈ G.lie
-  /-- The bound of `eq:background-bounds`. -/
+  /-- The bound of the first term of `eq:background-bounds`: `‖φ(B)‖_{∞,*} ≤ C ‖B‖_∞`, for the
+  values and the covariant gradient.  The terms with `D*D` and `Δ_{U₀}` are left out. -/
   norm_le : ∀ B ∈ rowPolydiscC G (LBond S) r, landauFieldNorm U₀ (fun _ ↦ 1) (φ B) ≤ C * ‖B‖
   /-- The derivative in the direction of a bond above scale zero vanishes at the inactive bonds
   and decays away from the bond (`eq:background-derivative`). -/
@@ -86,7 +115,9 @@ structure IsSupportedMinimiserFamily (W : Set Fine[S]) (a : ℝ) (V₀ : LBond S
     ∀ δ : LBond S → Mat, (∀ d, δ d ∈ G.lieC) → (∀ d ≠ c, δ d = 0) →
       (∀ μ x, (μ, x) ∉ supportInteriorBonds S → fderiv ℂ φ B δ μ x = 0) ∧
         RetainedBackgroundDerivativeBounds U₀ c δ₂ β C C' ‖δ‖ (fderiv ℂ φ B δ)
-  /-- At real data the family gives a minimal configuration up to gauge. -/
+  /-- At real data the family gives a minimal configuration up to a gauge transformation `u`, of
+  which nothing else is said: neither that it is admissible, nor that the transformed configuration
+  is in the axial gauge of `U₀`. -/
   minimal : ∀ B ∈ rowPolydisc G (LBond S) r, ∃ u : Fine[S] → Matˣ, (∀ x, u x ∈ G.carrier) ∧
     SupportedMinimalField S hG W a (retainedBackgroundMovedData V₀ B)
       (restrictSupport S W ((expMul (aC S) (φ B) U₀).gauge u))

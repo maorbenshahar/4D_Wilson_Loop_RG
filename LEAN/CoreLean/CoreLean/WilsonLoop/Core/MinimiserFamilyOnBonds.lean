@@ -20,6 +20,9 @@ with a weight are holomorphic and the bound of `lem:data-action`(ii) is one for 
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.DomainSeq.analyticOnNhd_familyOn`,
+  `CoreLean.WilsonLoop.DomainSeq.fderiv_familyOn`: the forms are holomorphic on `‖A‖_∞ ≤ r`, and
+  their derivative is that of `φ` along the rows.
 * `CoreLean.WilsonLoop.DomainSeq.analyticOnNhd_plaquetteActionOn_familyOn`: the weighted actions of
   `e^{ia₀φ(A)} U` are holomorphic on `‖A‖_∞ ≤ r`.
 * `CoreLean.WilsonLoop.DomainSeq.dataAction_lieCRows`: the function `Φ` of `eq:data-action` is the
@@ -75,29 +78,28 @@ theorem lieCRows_mem_rowPolydiscC (hA : ‖A‖ ≤ r) :
     D.lieCRows hG j s A ∈ rowPolydiscC G (LBond D.toSeqDom) r :=
   ⟨lieCRows_mem_lieC A, (norm_lieCRows_le A).trans hA⟩
 
-section Family
-
-variable {W : Set (Site (SequenceAverages.N0 D.toSeqDom))} {a C C' δ₂ β : ℝ}
-  {V₀ : LBond D.toSeqDom → (Matrix (Fin N) (Fin N) ℂ)ˣ}
-  {U₀ : Config N (SequenceAverages.N0 D.toSeqDom)}
-  (h : IsSupportedMinimiserFamily D.toSeqDom hG W a V₀ U₀ r C C' δ₂ β φ)
-include h
-
-theorem familyOn_zero : D.familyOn hG j s φ 0 = 0 := by
-  rw [familyOn, map_zero, h.zero]
+/-- The family vanishes at the field `0` if `φ(0) = 0` (`IsSupportedMinimiserFamily.zero`). -/
+theorem familyOn_zero (h : φ 0 = 0) : D.familyOn hG j s φ 0 = 0 := by
+  rw [familyOn, map_zero, h]
   exact map_zero (Form1.castₗ _)
 
-/-- The fluctuation has values in `𝔤^c`. -/
-theorem familyOn_mem_lieC (hA : ‖A‖ ≤ r) (μ : Fin 4) (x : Site S.size) :
-    D.familyOn hG j s φ A μ x ∈ G.lieC := by
+/-- The fluctuation has values in `𝔤^c` if `φ` does (`IsSupportedMinimiserFamily.mem_lieC`). -/
+theorem familyOn_mem_lieC (h : ∀ B ∈ rowPolydiscC G (LBond D.toSeqDom) r, ∀ μ x, φ B μ x ∈ G.lieC)
+    (hA : ‖A‖ ≤ r) (μ : Fin 4) (x : Site S.size) : D.familyOn hG j s φ A μ x ∈ G.lieC := by
   rw [familyOn, ← Site.cast_cast_symm D.size_eq_N0.symm x, Form1.cast_apply_cast]
-  exact h.mem_lieC _ (lieCRows_mem_rowPolydiscC hA) μ _
+  exact h _ (lieCRows_mem_rowPolydiscC hA) μ _
 
-/-- The fluctuation is holomorphic on the closed polydisc. -/
+section Analytic
+
+variable (h : AnalyticOnNhd ℂ φ (rowPolydiscC G (LBond D.toSeqDom) r))
+include h
+
+/-- The fluctuation is holomorphic on the closed polydisc if `φ` is
+(`IsSupportedMinimiserFamily.analytic`). -/
 theorem analyticOnNhd_familyOn :
     AnalyticOnNhd ℂ (D.familyOn hG j s φ) (Metric.closedBall 0 r) := fun A hA ↦
   ((Form1.castL D.size_eq_N0.symm).analyticAt _).comp <|
-    (h.analytic _ (lieCRows_mem_rowPolydiscC (mem_closedBall_zero_iff.1 hA))).comp
+    (h _ (lieCRows_mem_rowPolydiscC (mem_closedBall_zero_iff.1 hA))).comp
       ((D.lieCRows hG j s).analyticAt A)
 
 /-- **The weighted actions are holomorphic in the field** (Core `prop:box-denominator`, "The
@@ -114,15 +116,21 @@ theorem analyticOnNhd_plaquetteActionOn_familyOn (Z : Finset (Site S.size))
 theorem fderiv_familyOn (hA : ‖A‖ ≤ r) (δ : ↥s → G.lieCSubmodule hG) :
     fderiv ℂ (D.familyOn hG j s φ) A δ = Form1.cast D.size_eq_N0.symm
       (fderiv ℂ φ (D.lieCRows hG j s A) (D.lieCRows hG j s δ)) := by
-  have hφ := (h.analytic _ (lieCRows_mem_rowPolydiscC hA)).differentiableAt.hasFDerivAt
+  have hφ := (h _ (lieCRows_mem_rowPolydiscC hA)).differentiableAt.hasFDerivAt
   have := ((Form1.castL D.size_eq_N0.symm).hasFDerivAt.comp _ hφ).comp A
     (D.lieCRows hG j s).hasFDerivAt
   exact congrArg (· δ) this.fderiv
 
+end Analytic
+
 /-- **The derivative in the direction of one bond decays away from the bond** (Core
 `eq:background-derivative`). -/
-theorem derivativeBounds_familyOn_single (hj : j ≤ S.k) (hj₀ : 0 < j) (hA : ‖A‖ ≤ r) (b : ↥s)
-    (hb : b.1 ∈ D.layerBonds j hj) (w : G.lieCSubmodule hG) :
+theorem derivativeBounds_familyOn_single
+    {W : Set (Site (SequenceAverages.N0 D.toSeqDom))} {a C C' δ₂ β : ℝ}
+    {V₀ : LBond D.toSeqDom → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    {U₀ : Config N (SequenceAverages.N0 D.toSeqDom)}
+    (h : IsSupportedMinimiserFamily D.toSeqDom hG W a V₀ U₀ r C C' δ₂ β φ) (hj : j ≤ S.k)
+    (hj₀ : 0 < j) (hA : ‖A‖ ≤ r) (b : ↥s) (hb : b.1 ∈ D.layerBonds j hj) (w : G.lieCSubmodule hG) :
     let K := fderiv ℂ φ (D.lieCRows hG j s A) (D.lieCRows hG j s (Pi.single b w))
     (∀ μ x, (μ, x) ∉ supportInteriorBonds D.toSeqDom → K μ x = 0) ∧
       RetainedBackgroundDerivativeBounds U₀ (D.toLBond hj b.1 hb) δ₂ β C C' ‖w‖ K := by
@@ -130,8 +138,6 @@ theorem derivativeBounds_familyOn_single (hj : j ≤ S.k) (hj₀ : 0 < j) (hA : 
     (D.lieCRows hG j s (Pi.single b w)) (lieCRows_mem_lieC _)
     (fun _ hc ↦ lieCRows_single_of_ne hj b hb w hc)
   rwa [norm_lieCRows_single hj b hb] at this
-
-end Family
 
 variable {Z : Finset (Site S.size)} {U : Config N S.size}
 

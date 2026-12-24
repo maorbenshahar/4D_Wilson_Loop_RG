@@ -211,8 +211,6 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_freeMinimiser_family [Connected
     (CubeTestParams.isFreeDefined_iff_isRegularData hH.toMinimiserUniquenessHyp).2
       (hreg.mono (hεs'.trans ((min_le_right _ _).trans (min_le_left _ _)) |>.trans
         ((le_mul_of_one_le_left hε₂.le (by linarith)).trans hcut)))
-  have hM₁ : 2 * C.L ≤ K.M₁ :=
-    C.toScales.two_mul_L_le_sq.trans (Nat.pow_le_pow_right C.L_pos K.two_le_eM₁)
   have hmin := (supportedMinimalField_toSupported_iff hr hH.two_mul_L_le hH.supportCollar hG
     K.a₀v_pos.le K.a₀v_le_regAvgSmallConst).2 (CubeTestParams.freeMinimiser_spec hdef).1
   let Y := P.freeSeqSupport (eM₁ := K.eM₁)

@@ -403,6 +403,11 @@ theorem box_chart_integral {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRad
   -- “The exponent”: split on X, then use the chart representatives up to gauge.
   have _ := @Label.boxWeightAction_eq_freeAction_sub
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_boxMinimiser_family
+  -- The fluctuation φ(B) vanishes at B = 0 and has values in 𝔤^c, and its derivative in B is that
+  -- of 𝓗(𝔟_B) along the rows.
+  have _ := @DomainSeq.familyOn_zero
+  have _ := @DomainSeq.familyOn_mem_lieC
+  have _ := @DomainSeq.fderiv_familyOn
   -- Both terms continue analytically in B.
   have _ := @Label.analyticOnNhd_boxExponent
   -- The boundary correction is supported at least 7 M R_n a_n from the free bonds.

@@ -53,6 +53,8 @@ def lieCRows :
 
 variable {D hG j s}
 
+/-- The row at the bond `c`: the extension of the field by zero, placed at the order `j`, read at
+the order, the direction and the site of `c`. -/
 theorem lieCRows_apply (A : ↥s → G.lieCSubmodule hG) (c : LBond D.toSeqDom) :
     D.lieCRows hG j s A c =
       (Pi.single (M := fun i ↦ Fin 4 × Site (S.cellNum i) → G.lieCSubmodule hG) j
