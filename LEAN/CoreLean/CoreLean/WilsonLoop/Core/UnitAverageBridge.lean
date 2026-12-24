@@ -198,7 +198,8 @@ theorem unitAvgLog_apply_eventuallyEq_unitLog (hL : Odd L) {B₀ : Form1 N (L * 
     (fun B ↦ unitAvgLog r L V B μ y) =ᶠ[𝓝 B₀]
       fun B ↦ RetainedUnit.unitLog V B (scaleSite L y) μ (L / 2) :=
   (Config.eventually_avgLoopsLtAt
-    (fun σ w ↦ (CoreLean.RelativeAverage.moveC_differentiableAt V B₀ σ w).continuousAt) hVB).mono fun _ hB ↦ unitAvgLog_apply_eq_unitLog hL hV hB.avgLoopsAt
+    (fun σ w ↦ (CoreLean.RelativeAverage.moveC_differentiableAt V B₀ σ w).continuousAt) hVB).mono
+    fun _ hB ↦ unitAvgLog_apply_eq_unitLog hL hV hB.avgLoopsAt
 
 /-- **`Q̃ = Q^{pl}(V)`** (Core, `def:unit-average`(i)): at a bond `c` whose loops lie strictly
 inside the ball of radius `r_G`, `(Q̃ B)(c)` is upstream's `Q^{pl}(V) B` at the image `L y` of

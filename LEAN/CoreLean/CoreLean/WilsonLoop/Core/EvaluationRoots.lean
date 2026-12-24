@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.EvaluationPairs
+public import CoreLean.WilsonLoop.Core.InteriorEvaluationPairs
 public import CoreLean.WilsonLoop.Core.MinimiserPairs
 public import CoreLean.WilsonLoop.Core.CubeSystemSeqDom
 public import CoreLean.WilsonLoop.Core.SeqDomBridge
@@ -9,8 +9,8 @@ public import CoreLean.WilsonLoop.Core.SeqDomBridge
 # The roots of the minimisers over the trivial gauge field — the first form of the roots of `𝔈°`
 
 The sets `𝔈°_m(X̂; ρ̄)` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, the definition
-before `prop:deep-membership`; `Core/EvaluationPairs.lean`) are formed over roots. The roots of the
-first form are the restrictions to `X̂` of the first representatives `(W₀, J(W₀))`,
+before `prop:deep-membership`; `Core/InteriorEvaluationPairs.lean`) are formed over roots. The
+roots of the first form are the restrictions to `X̂` of the first representatives `(W₀, J(W₀))`,
 `W₀ = e^{ia₀ℋ(𝔟_B)}U₀`, of the minimisers `U(B)` of `thm:background-field` over the trivial gauge
 field `U₀ = 1`: of a sequence with a block size of at least `M_c` and a separation of at least
 `27`, with a support which contains `X̂`, whose layer has an index of at least `m` at the points

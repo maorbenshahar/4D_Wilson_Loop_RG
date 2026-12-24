@@ -230,7 +230,7 @@ units `(a₀/a_n)²`), the bound `size n` of the five numbers of the second entr
 of the gauges on the cubes (in the units `(s_□/a_n) B_r`) and the bound `form n` of the form `A'`
 and its differences.  The space of several scales has the bounds `c_{j,n} α_{0,n}`,
 `c_{j,n} α_{0,n}`, `α_{0,n}`, `c_{j,n} α_{1,n}` (`LayerBounds.ofRadii`); the explicit conditions
-of `def:evaluation-pairs` have others (`Core/ExplicitConditions.lean`). -/
+of `def:evaluation-pairs` have others (`Core/ExplicitLayerBounds.lean`). -/
 @[ext]
 structure LayerBounds where
   /-- The bound of the plaquettes of the layer `n`, in the units `(a₀/a_n)²`. -/

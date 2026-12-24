@@ -38,7 +38,8 @@ covariance of each ingredient of the conditions (i)–(iii), and of the conditio
 * `CoreLean.WilsonLoop.PairOn.gauge_U_eq_expU_mul`, `plaqDev_extend_gauge_of_subset`,
   `hs_plaq_toConfig_gauge_sub_one`, `norm_AdF1_apply`, `norm_Dfw_AdF1_gauge_of_subset`,
   `HasGaugeOn.extend_gauge`: the ingredients of the conditions on a representative of a transformed
-  pair, shared by the conditions of one scale and those of several (`Core/ExplicitConditions.lean`).
+  pair, shared by the conditions of one scale and those of several
+  (`Core/ExplicitLayerBounds.lean`).
 * `CoreLean.WilsonLoop.PairOn.gauge_of_forall_gauge`: a property of the transforms by the gauge
   transformations with values in `G` holds for those with values in `G` on `X`.
 * `CoreLean.WilsonLoop.IsPairSpaceConfigRep.gauge`, `CoreLean.WilsonLoop.IsPairSpaceRep.gauge`:

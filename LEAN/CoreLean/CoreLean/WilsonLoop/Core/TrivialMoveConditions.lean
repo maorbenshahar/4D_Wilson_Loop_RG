@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.EvaluationPairs
+public import CoreLean.WilsonLoop.Core.InteriorEvaluationPairs
 public import CoreLean.WilsonLoop.Core.MovedPairConfig
 public import CoreLean.WilsonLoop.Core.SpacingRatio
 

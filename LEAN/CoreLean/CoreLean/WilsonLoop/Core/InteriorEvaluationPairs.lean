@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ExplicitConditions
+public import CoreLean.WilsonLoop.Core.ExplicitLayerBounds
 public import CoreLean.WilsonLoop.Core.MovedPairs
 public import CoreLean.WilsonLoop.Core.SiteSets
 

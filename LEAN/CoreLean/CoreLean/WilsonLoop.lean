@@ -323,14 +323,13 @@ public import CoreLean.WilsonLoop.Core.EffectiveAction
 public import CoreLean.WilsonLoop.Core.EffectiveActionBound
 public import CoreLean.WilsonLoop.Core.EffectiveTerms
 public import CoreLean.WilsonLoop.Core.EnlargeSites
-public import CoreLean.WilsonLoop.Core.EvaluationPairs
 public import CoreLean.WilsonLoop.Core.EvaluationReference
 public import CoreLean.WilsonLoop.Core.EvaluationRoots
 public import CoreLean.WilsonLoop.Core.ExactDecomposition
 public import CoreLean.WilsonLoop.Core.ExactDecompositionProof
 public import CoreLean.WilsonLoop.Core.ExpFieldChart
 public import CoreLean.WilsonLoop.Core.ExpFieldTranslation
-public import CoreLean.WilsonLoop.Core.ExplicitConditions
+public import CoreLean.WilsonLoop.Core.ExplicitLayerBounds
 public import CoreLean.WilsonLoop.Core.FaceSpread
 public import CoreLean.WilsonLoop.Core.FaceStencil
 public import CoreLean.WilsonLoop.Core.FamilyInsertions
@@ -465,6 +464,7 @@ public import CoreLean.WilsonLoop.Core.InitialDensity
 public import CoreLean.WilsonLoop.Core.InsertionCovariance
 public import CoreLean.WilsonLoop.Core.InsertionGroups
 public import CoreLean.WilsonLoop.Core.IntegrandTestBound
+public import CoreLean.WilsonLoop.Core.InteriorEvaluationPairs
 public import CoreLean.WilsonLoop.Core.InvariantGaugeTransform
 public import CoreLean.WilsonLoop.Core.IsBlockClosed
 public import CoreLean.WilsonLoop.Core.IsScalingIntCast

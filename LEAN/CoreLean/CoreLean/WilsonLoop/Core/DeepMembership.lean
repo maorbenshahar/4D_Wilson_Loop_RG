@@ -9,8 +9,8 @@ public import CoreLean.WilsonLoop.Core.PairQuadAdmissible
 # Pairs with fixed radii on a domain of a finer scale — `prop:deep-membership`
 
 The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `prop:deep-membership`) restricts the pairs of
-the sets `𝔈°_m(X̂; ρ̄)` (`Core/EvaluationPairs.lean`) to the domains `X ⊆ X̂` of a finer scale
-`j < m`: the restriction is a pair of `𝔈°_j(X; θρ̄)` when the radii satisfy
+the sets `𝔈°_m(X̂; ρ̄)` (`Core/InteriorEvaluationPairs.lean`) to the domains `X ⊆ X̂` of a finer
+scale `j < m`: the restriction is a pair of `𝔈°_j(X; θρ̄)` when the radii satisfy
 `eq:deep-restriction`, `L^{-(m-j)} ρ_{l,m} ≤ θ ρ_{l,j}` (`l = 0, 1`), as constant radii do.  The
 analytic part is `lem:deep-restriction`: on an interior domain the explicit conditions with the
 radii `ρ⁺` at the scale `m` give those with the radii `θρ` at the scale `j`.  This file proves both.
@@ -35,8 +35,9 @@ radii `ρ⁺` at the scale `m` give those with the radii `θρ` at the scale `j`
 ## Implementation notes
 
 * **The same formations and scales.**  The Core lowers the scales of the moves and the free fields
-  by `m - j`; the sets of `Core/EvaluationPairs.lean` admit every scale `i ≥ j` of a formation, so
-  the restriction keeps them (`i ≥ m > j`) and keeps the pair over which it is formed.
+  by `m - j`; the sets of `Core/InteriorEvaluationPairs.lean` admit every scale `i ≥ j` of a
+  formation, so the restriction keeps them (`i ≥ m > j`) and keeps the pair over which it is
+  formed.
 * **The moved pairs** agree with the moved pairs over the restrictions at the interior bonds only
   (`PairOn.restrict_move_J`), where the Core defines their second entries; the statement is up to
   the second entry at the other bonds.
