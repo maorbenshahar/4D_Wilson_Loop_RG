@@ -17,6 +17,8 @@ at a point, at most eight over the layers and four on any one layer.
 * `sum_hs2_apply_le_of_card_le` gives the squared Hilbert–Schmidt norm bound for an operator
   between two such sets. `sum_hs2_apply_le` specialises to one layer with the constant of
   the proof of `lem:unit-second-entry`(ii).
+* `kernel_pair_le_of_row_sum_le` and `kernel_pair_le_of_card_le` give the pairing bound
+  from a row estimate or from the multiplicity of the first ends.
 
 ## References
 
@@ -26,7 +28,7 @@ at a point, at most eight over the layers and four on any one layer.
 
 @[expose] public section
 
-open scoped Matrix.Norms.L2Operator
+open scoped Matrix Matrix.Norms.L2Operator
 
 namespace CoreLean.WilsonLoop
 
@@ -126,6 +128,15 @@ theorem sum_exp_neg_dF_le (hA : ∀ c ∈ A, c.1.1 = n) (hRM : T.L ≤ T.R * T.L
   simpa only [Nat.cast_ofNat] using
     sum_exp_neg_dF_le_of_card_le h hRM (by positivity) (mul_div_cancel_left₀ δ two_ne_zero).le hr c
 
+/-- The row and column bounds for the majorant of `lem:unit-localised-positivity` follow
+from the same exponential sum, by symmetry of the distance. -/
+private theorem sum_mul_exp_neg_dF_le {c : LBond T} {C K : ℝ} (hC : 0 ≤ C)
+    (h : ∑ d ∈ R, Real.exp (-(δ * T.dF (cm c) (cm d))) ≤ K) :
+    (∑ d ∈ R, C * Real.exp (-(δ * T.dF (cm c) (cm d))) ≤ C * K) ∧
+    (∑ d ∈ R, C * Real.exp (-(δ * T.dF (cm d) (cm c))) ≤ C * K) := by
+  simp only [T.dF_comm _ (cm c), ← Finset.mul_sum, and_self]
+  exact mul_le_mul_of_nonneg_left h hC
+
 variable {N : ℕ} [NeZero N]
   {X : (LBond T → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond T → Matrix (Fin N) (Fin N) ℂ)}
 
@@ -146,12 +157,8 @@ theorem sum_hs2_apply_le_of_card_le {R' : Finset (LBond T)}
       N * (C * (nb * summationC1 T.L (1 / 2) ρ)) ^ 2 * ∑ c ∈ R, hs2 (μ c) := by
   have key := kernel_image_le R' R (entry X)
     (fun c c' ↦ C * Real.exp (-(δ * T.dF (cm c) (cm c')))) (fun _ _ ↦ by positivity) hX
-    (fun c _ ↦ by
-      rw [← Finset.mul_sum]
-      exact mul_le_mul_of_nonneg_left (sum_exp_neg_dF_le_of_card_le hR hRM hρ hδ hr c) hC)
-    (fun c' _ ↦ by
-      simp only [T.dF_comm _ (cm c'), ← Finset.mul_sum]
-      exact mul_le_mul_of_nonneg_left (sum_exp_neg_dF_le_of_card_le hR' hRM hρ hδ hr c') hC) μ
+    (fun c _ ↦ (sum_mul_exp_neg_dF_le hC (sum_exp_neg_dF_le_of_card_le hR hRM hρ hδ hr c)).1)
+    (fun c _ ↦ (sum_mul_exp_neg_dF_le hC (sum_exp_neg_dF_le_of_card_le hR' hRM hρ hδ hr c)).2) μ
   simpa only [apply_eq_sum_entry_supp X R μ hμ] using key
 
 open Classical in
@@ -177,5 +184,38 @@ theorem sum_hs2_apply_le (hA : ∀ c ∈ A, c.1.1 = n) (hA' : ∀ c ∈ A', c.1.
     (fun c hc c' hc' ↦ hX c (Finset.mem_filter.mp hc).2 c' (Finset.mem_filter.mp hc').2)
     fun c hc ↦ hμ c fun h ↦ hc (Finset.mem_filter.mpr ⟨Finset.mem_univ c, h⟩)
   simpa only [Nat.cast_ofNat, ← mul_assoc, mul_comm C (4 : ℝ)] using key
+
+/-! ### The Hilbert–Schmidt pairing -/
+
+variable {e : LBond T → LBond T → Matrix (Fin N) (Fin N) ℂ → Matrix (Fin N) (Fin N) ℂ}
+
+/-- **Schur's test for the pairing with an exponentially bounded kernel** (Core,
+`lem:unit-localised-positivity`). A row bound `K` for `e^{-δd}` suffices, including when
+the kernel is weighted by the double commutator in `eq:ims-localisation`. -/
+theorem kernel_pair_le_of_row_sum_le {C K : ℝ} (hC : 0 ≤ C)
+    (he : ∀ c ∈ R, ∀ c' ∈ R, ∀ Z,
+      ‖e c c' Z‖ ≤ C * Real.exp (-(δ * T.dF (cm c) (cm c'))) * ‖Z‖)
+    (hrow : ∀ c ∈ R, ∑ c' ∈ R, Real.exp (-(δ * T.dF (cm c) (cm c'))) ≤ K)
+    (μ : LBond T → Matrix (Fin N) (Fin N) ℂ) :
+    ‖∑ c ∈ R, ∑ c' ∈ R, ntr ((μ c)ᴴ * e c c' (μ c'))‖ ≤
+      √N * (C * K) * ∑ c ∈ R, hs2 (μ c) :=
+  kernel_pair_le R e (fun c c' ↦ C * Real.exp (-(δ * T.dF (cm c) (cm c'))))
+    (fun _ _ ↦ by positivity) he (fun c hc ↦ (sum_mul_exp_neg_dF_le hC (hrow c hc)).1)
+    (fun c hc ↦ (sum_mul_exp_neg_dF_le hC (hrow c hc)).2) μ
+
+open Classical in
+/-- **Schur's test for the pairing on bonds of the layers** (Core, `lem:local-inverse`(i),
+`lem:unit-localised-positivity`). At most `nb` bonds per first end give the coefficient
+`√N C nb c₁(½, ρ)` for entries bounded by `C e^{-δd}` with `δ ≥ ρ/2`. -/
+theorem kernel_pair_le_of_card_le
+    (hnb : ∀ y : Bp T, (R.filter fun c ↦ layerInitialCenter c = y).card ≤ nb)
+    (hRM : T.L ≤ T.R * T.L ^ T.mM) (hρ : 0 < ρ) (hδ : ρ / 2 ≤ δ)
+    (hr : summationR1 T.L (1 / 2) ρ ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ)) {C : ℝ} (hC : 0 ≤ C)
+    (he : ∀ c ∈ R, ∀ c' ∈ R, ∀ Z,
+      ‖e c c' Z‖ ≤ C * Real.exp (-(δ * T.dF (cm c) (cm c'))) * ‖Z‖)
+    (μ : LBond T → Matrix (Fin N) (Fin N) ℂ) :
+    ‖∑ c ∈ R, ∑ c' ∈ R, ntr ((μ c)ᴴ * e c c' (μ c'))‖ ≤
+      √N * (C * (nb * summationC1 T.L (1 / 2) ρ)) * ∑ c ∈ R, hs2 (μ c) :=
+  kernel_pair_le_of_row_sum_le hC he (fun c _ ↦ sum_exp_neg_dF_le_of_card_le hnb hRM hρ hδ hr c) μ
 
 end CoreLean.WilsonLoop
