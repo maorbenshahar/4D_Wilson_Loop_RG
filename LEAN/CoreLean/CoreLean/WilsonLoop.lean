@@ -878,6 +878,7 @@ public import CoreLean.WilsonLoop.Core.LevelLandauGaugeOrbit
 public import CoreLean.WilsonLoop.Core.LevelLandauInvertible
 public import CoreLean.WilsonLoop.Core.LevelLandauLift
 public import CoreLean.WilsonLoop.Core.LevelLandauLiftOrbit
+public import CoreLean.WilsonLoop.Core.LevelLandauOperatorBlocks
 public import CoreLean.WilsonLoop.Core.LevelLandauSymbols
 public import CoreLean.WilsonLoop.Core.LevelLandauVertices
 public import CoreLean.WilsonLoop.Core.LevelLaplacianLowerOne
