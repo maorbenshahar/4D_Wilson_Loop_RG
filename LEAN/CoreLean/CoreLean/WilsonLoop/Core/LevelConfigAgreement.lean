@@ -1,6 +1,5 @@
-import CoreLean.GridHol
-import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 import CoreLean.WilsonLoop.Core.LevelFormOperators
+import CoreLean.WilsonLoop.Core.TowerTranslationFine
 
 /-!
 # Agreement of the averaged configurations on two tori

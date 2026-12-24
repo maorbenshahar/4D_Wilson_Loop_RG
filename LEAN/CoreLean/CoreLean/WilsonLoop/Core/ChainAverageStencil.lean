@@ -8,6 +8,7 @@ import CoreLean.WilsonLoop.Core.LandauCriticalityMap
 import CoreLean.WilsonLoop.Core.ReferenceBondStencil
 import CoreLean.WilsonLoop.Core.StencilBlochVertices
 import CoreLean.WilsonLoop.Core.TowerAverageSymbol
+import CoreLean.WilsonLoop.Core.TowerTranslationFine
 
 /-!
 # One stencil for the linearised average of the chain
