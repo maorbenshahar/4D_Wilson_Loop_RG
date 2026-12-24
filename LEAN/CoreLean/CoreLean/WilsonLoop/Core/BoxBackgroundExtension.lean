@@ -11,7 +11,7 @@ in `Ω_n` misses the treated box, so the test of a single cube controls it on ev
 ## Main definition
 
 `CubeTestParams.ParameterBounds` collects the bounds on the block size and regularity
-constant used for both tests. `MinimiserConstants.plaquetteBounds_cubeTestParams` derives
+constant used for both tests. `MinimiserConstants.parameterBounds_cubeTestParams` derives
 them from the parameters of `thm:minimiser`.
 
 ## Main statements
@@ -89,7 +89,7 @@ structure CubeTestParams.ParameterBounds (P : CubeTestParams C G) : Prop where
 /-- **The parameters of the two tests at the numbers of `thm:minimiser`** (Core,
 `prop:box-background`(i)). The layer condition gives `M₁ ≤ M_c`. The regularity constant
 `a^v_0` is positive and at most the constant `c₂` of `prop:regular-averages`(ii). -/
-theorem MinimiserConstants.plaquetteBounds_cubeTestParams {r : ℝ} {L : ℕ}
+theorem MinimiserConstants.parameterBounds_cubeTestParams {r : ℝ} {L : ℕ}
     (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput)
     {eMc : ℕ} {heMc : eMc ≤ C.mT} (hL : C.L = L) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc)
     (hM₂ : eMc ≤ C.eM₂) : (K.cubeTestParams hr hG C eMc heMc).ParameterBounds := by
@@ -270,7 +270,7 @@ theorem box_background {r : ℝ}
         (5 * K.B₃ * B₈ * (C.M : ℝ) ^ 6 * εn) := by
   intro C hL heMc hM₂ 𝔱 n ℓ Q X hX κ hκ hκ' hR εn hε h16 h5 V P XZ hbox htest
   obtain ⟨Ve, he, hdef, ht⟩ := CubeTestParams.exists_extension_of_boxTestFactor_ne_zero hκ hε hbox
-  have hP : P.ParameterBounds := K.plaquetteBounds_cubeTestParams hr hG hL hMc hM₂
+  have hP : P.ParameterBounds := K.parameterBounds_cubeTestParams hr hG hL hMc hM₂
   have hVe : C.PlaqSmallOn n ℓ.ord_le XZ (5 * εn) Ve := by
     refine Scales.plaqSmallOn_iff.2 fun p hp hpX ↦ ?_
     by_cases hd : Disjoint (DomainSeq.plaqCornerSites n ℓ.ord_le p) (ℓ.Ω n)
