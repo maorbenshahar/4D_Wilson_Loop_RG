@@ -808,6 +808,7 @@ public import CoreLean.WilsonLoop.Core.LandauKernelConditionsRealForm
 public import CoreLean.WilsonLoop.Core.LandauLift
 public import CoreLean.WilsonLoop.Core.LandauLiftKernel
 public import CoreLean.WilsonLoop.Core.LandauLiftMinimiser
+public import CoreLean.WilsonLoop.Core.LandauLineLayerInverse
 public import CoreLean.WilsonLoop.Core.LandauLineOperators
 public import CoreLean.WilsonLoop.Core.LandauLinePairDomain
 public import CoreLean.WilsonLoop.Core.LandauLogCoordinates
