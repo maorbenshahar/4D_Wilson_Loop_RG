@@ -583,6 +583,7 @@ import CoreLean.WilsonLoop.Core.LevelLandauConfig
 import CoreLean.WilsonLoop.Core.LevelLandauConfigAd
 import CoreLean.WilsonLoop.Core.LevelLandauConfigDilation
 import CoreLean.WilsonLoop.Core.LevelLandauConfigMeans
+import CoreLean.WilsonLoop.Core.LevelLandauExpansion
 import CoreLean.WilsonLoop.Core.LevelLandauGaugeCovariance
 import CoreLean.WilsonLoop.Core.LevelLandauGaugeOrbit
 import CoreLean.WilsonLoop.Core.LevelLandauInvertible
@@ -1369,6 +1370,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equivariant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Factor
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.LinearMapApply
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.LogDet
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MapInverse
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MeasurableParam
