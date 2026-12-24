@@ -942,6 +942,8 @@ public import CoreLean.WilsonLoop.Core.OldTestsHolds
 public import CoreLean.WilsonLoop.Core.OldTestsLowerLayers
 public import CoreLean.WilsonLoop.Core.OldTestsNeighbourhood
 public import CoreLean.WilsonLoop.Core.OldTestsNewAverages
+public import CoreLean.WilsonLoop.Core.OldTestsNewBackground
+public import CoreLean.WilsonLoop.Core.OldTestsNewComparison
 public import CoreLean.WilsonLoop.Core.OldTestsNewData
 public import CoreLean.WilsonLoop.Core.OldTestsNewMinimiser
 public import CoreLean.WilsonLoop.Core.OldTestsParts

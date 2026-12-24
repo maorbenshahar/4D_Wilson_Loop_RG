@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.OldTestsComparison
-public import CoreLean.WilsonLoop.Core.OldTestsNewAverages
+public import CoreLean.WilsonLoop.Core.OldTestsNewBackground
 public import CoreLean.WilsonLoop.Core.OldTestsPlaquettes
 public import CoreLean.WilsonLoop.Core.OldTestsTransports
 
@@ -11,12 +10,12 @@ public import CoreLean.WilsonLoop.Core.OldTestsTransports
 Core `lem:old-tests` (`Continuum Limit Drafts/BALABAN_CORE.tex`; the conclusion
 `OldTestsConstants.Holds`, `Core/OldTestsHolds.lean`) is proved here from its five parts
 (`OldTestsConstants.holds_iff`; `Core/OldTestsParts.lean`), each of which holds at all small
-numbers for every block size `M_c` beyond a bound, so that they hold together.  The first claim of
-(iii) and the first assertion of (ii) are proved (`Core/OldTestsReference.lean`,
-`Core/OldTestsNewData.lean`), and so are the two statements of (i) (`Core/OldTestsPlaquettes.lean`
-for `n = 0`, `Core/OldTestsComparison.lean` for `n ≥ 1`, `Core/OldTestsTransports.lean`).  The
-other two assertions of (ii) follow from the first one and the second statement of (i), by a step
-which is stated here and is open.
+numbers for every block size `M_c` beyond a bound, so that they hold together: the first statement
+of (i) (`Core/OldTestsPlaquettes.lean` for `n = 0`, `Core/OldTestsComparison.lean` for `n ≥ 1`), the
+second one (`Core/OldTestsTransports.lean`), the first assertion of (ii)
+(`Core/OldTestsNewData.lean`), its other two assertions, from the first one and the second statement
+of (i) (`Core/OldTestsNewBackground.lean`), and the first claim of (iii)
+(`Core/OldTestsReference.lean`).
 
 All small numbers are then numbers of the lemma (`MinimiserConstants.IsOldTestsConstants`), with
 the choice of `c₈` in its proof (`MinimiserConstants.IsC₈Choice`): `10 B₃ L² c₈ ≤ a^v_1` and
@@ -31,9 +30,8 @@ the choice of `c₈` in its proof (`MinimiserConstants.IsC₈Choice`): `10 B₃ 
   (`Core/OldTestsTransports.lean`): the second statement of (i).
 * `CoreLean.WilsonLoop.MinimiserConstants.eventually_newDataRegular`
   (`Core/OldTestsNewData.lean`): the first assertion of (ii).
-* `MinimiserConstants.IsMinimalOrbit.eventually_newBackgroundHolds_of_newDataRegular`: the other two
-  assertions of (ii) under the first one and the second statement of (i) (open);
-  `IsMinimalOrbit.eventually_newBackgroundHolds`: these assertions, from it.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.eventually_newBackgroundHolds`: the other
+  two assertions of (ii) (`Core/OldTestsNewBackground.lean`).
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.eventually_oldTestsHolds`,
   `IsMinimalOrbit.exists_oldTestsHolds`: `lem:old-tests`, from its parts.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.eventually_isC₈Choice`: the Core's choice
@@ -58,8 +56,6 @@ the choice of `c₈` in its proof (`MinimiserConstants.IsC₈Choice`): `10 B₃ 
   (i).  The other parts do not state it: (iii) and the last two assertions of (ii) have the rule
   `m` among their hypotheses (`OldTestsParams.usesMeanTransports`), and the first assertion of (ii)
   holds for every rule, as its proof uses no property of the rule.
-* **The arithmetic** of the Core's proofs of (i) and (ii) is upstream's `CoreLean.OldTestsArith`;
-  the open part refers to its lemmas.
 
 ## References
 
@@ -103,65 +99,6 @@ theorem IsMinimalOrbit.eventually_plaquetteTestsHold [ConnectedSpace G.carrier]
   rcases eq_or_ne n 0 with rfl | hn
   · exact h₀ C H hU hk ℓ σ Vn hnum hT c hc
   · exact h₁ C H hU h𝔱 n hn hk ℓ σ Vn hnum hT c hc
-
-/-- **`lem:old-tests`(ii), second and third assertions, from the first one and the transports**
-(Core): for a compact connected group `G` and numbers `K` at which `thm:minimiser` holds, for
-every large block size `M_c = L^{eMc}`, at all small numbers `O` (a small `c₈`, a small rate `δ₂`,
-a large `C₁₂`), for the tests of every cube system with the numbers `K` and `M_c` at which the first
-assertion of (ii) and the second statement of (i) hold (`OldTestsConstants.NewDataRegular`,
-`OldTestsConstants.TransportsHold`), the minimal configuration `U_{n+1}` of the new data of a step
-has `|U_{n+1}(∂p) - 1| ≤ 2 B₃ ε_{n+1} (a₀/a_{n+1})²` on `Ω_{n+1}`, and
-`‖V_n(b) V^{(n)}(b)⁻¹ - 1‖ ≤ C₁₂ ε_n` on `𝖻(Ω_{n+1})`, where the tests of the step pass and the
-data of the label are regular (`OldTestsConstants.NewBackgroundHolds`).
-
-The Core's proof, with the notation of that of (i).  The new data are regular with `ε'` (the
-first assertion of (ii), `MinimiserConstants.eventually_newDataRegular`) and
-`4 B₃ ε' ≤ 10 B₃ L² c₈ ≤ a^v_1` (upstream's `OldTestsArith.setting_condition`), so that
-`U_{n+1} ∈ 𝔘_W(B₃ ε')` (`thm:minimiser`(i)).
-* *The sequence on a neighbourhood of a cube.*  For a cube `□'` of `𝗌_{n+1}` in `Ω_{n+1}` and
-  `Y' = □'^{∼2} ⊆ Ω^∼_{n+1}`, the domains `Ω_l ∩ Ω_l(Y')` form a sequence with the block size
-  `M_c`, the separation `27` and the support `Y'` (as in `def:localised-sequence`), and the
-  restrictions of `U_{n+1}` and of `U' = U_{n+1,□'}(V_{n+1})` to `Y'` are minimal configurations
-  of it for their averages `𝖵` and `𝖵'` (`lem:two-minimisers`(i), `prop:comparison`(i)), in its
-  axial gauge.
-* *The function `B = (1/i) log(𝖵 𝖵'⁻¹)`.*  `B = 0` on the layer `n + 1`; `‖B(b)‖ ≤ 2 K₀ ϑ_n` on the
-  bonds of the layer `n` of the new sequence (`eq:old-tests-central`, by `lem:central-bond`), but
-  the central bonds within `2 a_{n+1}` of the complement of `Y'`; on the other bonds, all with an
-  end within `20 M_c a_{n+1}` of the complement of `Y'`,
-  `‖M^l(U_{n+1})(c) - M^l(U')(c)‖ ≤ K₂ ε̂` for `l ≤ n`, by the axial gauges of the two fields, the
-  transports of `V_n` (the second statement of (i)) and the common average `V_{n+1}` of the order
-  `n + 1` (`exists_eventually_bondDeviation_fieldAverage_stepMinimiser_le`,
-  `Core/OldTestsNewAverages.lean`).
-* *The comparison* (`prop:comparison`(ii), (iii), `thm:minimiser`(ii),
-  `lem:axial-representative`): the restriction of `U_{n+1}` is `(e^{i a₀ 𝓗'} U')^w`, with
-  `a_j ‖𝓗'‖ + a_j² ‖∇𝓗'‖ ≤ ρ' = 2 C_c (2 K₀ ϑ_n + e^{-¼ δ₂ M₂ R_{n+1}} K₂ ε̂)` on `□'^∼`
-  (`eq:old-tests-global`).
-* *The plaquettes of `U_{n+1}`* (`cor:moved-plaquette`):
-  `(a_{n+1}/a₀)² |U_{n+1}(∂p) - 1| ≤ (1 + κ_s) ε_{n+1} + 10 ρ' ≤ 2 B₃ ε_{n+1}`.
-* *The field `V^{(n)}`*: `‖w - 1‖ ≤ C_gm ρ'` (`lem:admissible-explicit`(iii), `lem:gauged-bound`),
-  and `M^n(e^{i a₀ 𝓗'} U')(b)` is within `C'₃ ρ'` of `M^n(U')(b)`
-  (`prop:relative-average-order`(vi)), so that `V^{(n)}(b)` is within `K₃ ρ'` of
-  `V^{(n)}_{□'}(b)`; with the tests of `□'` and `eq:old-tests-central`,
-  `‖V_n(b) V^{(n)}(b)⁻¹ - 1‖ ≤ K₀ ϑ_n + K₃ ρ' ≤ C₁₂ ε_n`.
-
-The rule of the tests is here the rule `m` (`OldTestsParams.usesMeanTransports`), that of
-`lem:gauged-bound`. -/
-theorem IsMinimalOrbit.eventually_newBackgroundHolds_of_newDataRegular [ConnectedSpace G.carrier]
-    (hK : K.IsMinimalOrbit hr hG) :
-    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
-      ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
-          O.NewDataRegular H K.eM₁ K.R₂ → O.TransportsHold H →
-            O.NewBackgroundHolds H K.eM₁ K.R₂ K.B₃ := by
-  -- the tested cubes, the averages of `U_{n+1}` near a cube, and the arithmetic of the Core's proof
-  -- (upstream)
-  have _ := hK.eventually_testedCube
-  have _ := hK.exists_eventually_bondDeviation_fieldAverage_stepMinimiser_le
-  have _ := @OldTestsArith.alpha_t_le
-  have _ := @OldTestsArith.setting_condition
-  have _ := @OldTestsArith.distance_half
-  have _ := @OldTestsArith.rate_half
-  have _ := @OldTestsArith.layer_distance
-  sorry
 
 /-- **`lem:old-tests`(ii), second and third assertions** (Core): for a compact connected group `G`
 and numbers `K` at which `thm:minimiser` holds, for every large block size `M_c = L^{eMc}`, at all
