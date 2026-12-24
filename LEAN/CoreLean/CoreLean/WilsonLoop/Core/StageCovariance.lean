@@ -103,36 +103,57 @@ theorem bondsDeviation_gauge {m : ℕ} (B : Finset (Fin 4 × Site m)) (V W : GFi
     (u : Site m → G.carrier) : bondsDeviation B (V.gauge u) (W.gauge u) = bondsDeviation B V W :=
   sup_congr rfl fun b _ ↦ bondDeviation_gauge V W u b
 
-/-- **The weight of the gauge fixing is invariant under a gauge transformation constant on the
-blocks of order one** (Core, `def:transports`, `eq:gauge-fixing-function`, the proof of
-`lem:stage-invariance`(iii): "for `i < j` the transformation is constant on each block of the
-fixing at `i`; it conjugates its tree transports"): the transports `V(y, x)` are conjugated by
-`u(x)` (`TransportRule.transport_gauge`), which preserves the normalised trace and, `u(x)` being
-unitary, the operator norm. -/
-theorem TransportRule.gaugeFixingWeight_gauge_of_blockCentre [CompactSpace G.carrier] {S : Scales}
-    (𝔱 : TransportRule G S) {j : ℕ} {hj : j + 1 ≤ S.k} (g ε : ℝ)
-    (P : Finset (S.cells (j + 1) hj).Idx) (V : GField G (S.cellNum j))
-    {u : Site (S.cellNum j) → G.carrier} (hu : ∀ z, u (S.blockCentre j hj z) = u z) :
-    𝔱.gaugeFixingWeight j hj g ε P (V.gauge u) = 𝔱.gaugeFixingWeight j hj g ε P V := by
-  have ht : ∀ z, ((𝔱.transport j hj (V.gauge u) z : G.carrier) : GLN) =
-      (u z : GLN) * 𝔱.transport j hj V z * (u z : GLN)⁻¹ := fun z ↦ by
-    rw [𝔱.transport_gauge, hu z]
-    simp
-  have htr : ∀ z, ntr (((𝔱.transport j hj (V.gauge u) z : G.carrier) : GLN) : Mat) =
-      ntr (((𝔱.transport j hj V z : G.carrier) : GLN) : Mat) := fun z ↦ by
-    rw [ht z]
+section GaugeFixingWeight
+
+variable {S : Scales} (𝔱 : TransportRule G S) {j : ℕ} {hj : j + 1 ≤ S.k}
+  (P : Finset (S.cells (j + 1) hj).Idx) (V : GField G (S.cellNum j))
+  {u : Site (S.cellNum j) → G.carrier}
+
+/-- **A transport `V(y, z)` is conjugated by a gauge transformation which has the same value at `z`
+and at the centre `y` of its block** (Core, `def:transports`). -/
+theorem TransportRule.coe_transport_gauge_of_blockCentre {z : Site (S.cellNum j)}
+    (hu : u (S.blockCentre j hj z) = u z) :
+    ((𝔱.transport j hj (V.gauge u) z : G.carrier) : GLN) =
+      (u z : GLN) * 𝔱.transport j hj V z * (u z : GLN)⁻¹ := by
+  rw [𝔱.transport_gauge, hu]
+  simp
+
+/-- **`𝐆(𝖯, V)` is invariant under the gauge transformations which are constant on the blocks of the
+points of `𝖯'`** (Core, `eq:gauge-fixing-function`): the traces of the transports are. -/
+theorem TransportRule.gaugeFixingFunction_gauge_of_blockCentre
+    (hu : ∀ z ∈ S.offCentrePoints j hj P, u (S.blockCentre j hj z) = u z) :
+    𝔱.gaugeFixingFunction j hj P (V.gauge u) = 𝔱.gaugeFixingFunction j hj P V :=
+  sum_congr rfl fun z hz ↦ by
+    rw [𝔱.coe_transport_gauge_of_blockCentre V (hu z hz)]
     simp only [ntr, Units.val_mul]
     rw [Matrix.trace_mul_cycle, Units.inv_mul, Matrix.one_mul]
-  have hn : ∀ z, ‖(((𝔱.transport j hj (V.gauge u) z : G.carrier) : GLN) : Mat) - 1‖ =
-      ‖(((𝔱.transport j hj V z : G.carrier) : GLN) : Mat) - 1‖ := fun z ↦ by
+
+/-- **`χ_Ax(𝖯, V)` is invariant under the gauge transformations which are constant on the blocks of
+the points of `𝖯'`** (Core, `eq:gauge-fixing-function`): the operator norm is invariant under
+conjugation by unitary matrices. -/
+theorem TransportRule.axialCutoff_gauge_of_blockCentre (ε : ℝ)
+    (hu : ∀ z ∈ S.offCentrePoints j hj P, u (S.blockCentre j hj z) = u z) :
+    𝔱.axialCutoff j hj ε P (V.gauge u) = 𝔱.axialCutoff j hj ε P V :=
+  prod_congr rfl fun z hz ↦ by
     have h : (((𝔱.transport j hj (V.gauge u) z : G.carrier) : GLN) : Mat) - 1 =
         Ad (u z : GLN) ((((𝔱.transport j hj V z : G.carrier) : GLN) : Mat) - 1) := by
-      rw [ht z]
+      rw [𝔱.coe_transport_gauge_of_blockCentre V (hu z hz)]
       simp only [Ad, Units.val_mul, mul_sub, sub_mul, mul_one, Units.mul_inv]
-    rw [h]
-    exact SmallPlaquettes.norm_Ad_unitary G (u z).2 _
-  simp only [gaugeFixingWeight, axialCutoff, gaugeFixingFunction, htr, Set.indicator,
-    Set.mem_ofPred_eq, hn, Pi.one_apply]
+    simp only [Set.indicator, Set.mem_ofPred_eq, h, SmallPlaquettes.norm_Ad_unitary G (u z).2,
+      Pi.one_apply]
+
+/-- **The weight of the gauge fixing is invariant under the gauge transformations which are constant
+on the blocks of the points of `𝖯'`** (Core, `def:transports`, `eq:gauge-fixing-function`, the proof
+of `lem:stage-invariance`(iii): "for `i < j` the transformation is constant on each block of the
+fixing at `i`; it conjugates its tree transports"). -/
+theorem TransportRule.gaugeFixingWeight_gauge_of_blockCentre [CompactSpace G.carrier] (g ε : ℝ)
+    (P : Finset (S.cells (j + 1) hj).Idx) (V : GField G (S.cellNum j))
+    (hu : ∀ z ∈ S.offCentrePoints j hj P, u (S.blockCentre j hj z) = u z) :
+    𝔱.gaugeFixingWeight j hj g ε P (V.gauge u) = 𝔱.gaugeFixingWeight j hj g ε P V := by
+  rw [gaugeFixingWeight, gaugeFixingWeight, 𝔱.axialCutoff_gauge_of_blockCentre P V ε hu,
+    𝔱.gaugeFixingFunction_gauge_of_blockCentre P V hu]
+
+end GaugeFixingWeight
 
 end Pieces
 
@@ -312,7 +333,7 @@ theorem stageGaugeFixing_stageGaugeTransform_of_lt {i : ℕ}
   have hk : i + 1 ≤ C.k := hi.trans_le ℓ.ord_le
   rw [stageGaugeFixing, stageGaugeFixing, stageGaugeTransform,
     Data.gauge_apply_of_le _ _ (by omega)]
-  refine 𝔫.𝔱.gaugeFixingWeight_gauge_of_blockCentre _ _ _ _ fun z ↦ ?_
+  refine 𝔫.𝔱.gaugeFixingWeight_gauge_of_blockCentre _ _ _ _ fun z _ ↦ ?_
   rw [Scales.blockCentre, stageBlockGauge_centre_cubeOf _ hij.le]
   exact (congrArg (fun c ↦ ℓ.stageBlockGauge P X j hj u
       ((C.cells (i + 1) hk).centre c))
