@@ -75,7 +75,7 @@ private theorem mul_inner_symm_conj_inv_smul {E F : Type*} [NormedAddCommGroup E
 variable (G L) in
 /-- The block size of the regime is above the thresholds of the sums over the points of the layers
 of a sequence of domains. -/
-private theorem eventually_threshold_le (δ : ℝ) :
+theorem eventually_threshold_le (δ : ℝ) :
     ∀ᶠ P in regime G L, ∀ (n m : ℕ)
       (D : DomainSeq (P.chainScales n m) P.e Scales.le_mT_torusChain P.R),
       D.toSeqDom.L ≤ D.toSeqDom.R * D.toSeqDom.L ^ D.toSeqDom.mM ∧

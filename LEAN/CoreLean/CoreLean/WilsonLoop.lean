@@ -924,6 +924,7 @@ public import CoreLean.WilsonLoop.Core.LevelLowerBoundsOne
 public import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
 public import CoreLean.WilsonLoop.Core.LevelMinimiserBridge
 public import CoreLean.WilsonLoop.Core.LevelMinimiserData
+public import CoreLean.WilsonLoop.Core.LevelMinimiserMatrixElements
 public import CoreLean.WilsonLoop.Core.LevelMinimiserOne
 public import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
 public import CoreLean.WilsonLoop.Core.LevelNormalisationFibreIntegrand
