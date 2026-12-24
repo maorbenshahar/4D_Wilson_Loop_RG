@@ -121,10 +121,8 @@ be used with the same `m` and `R₁`: its bracket is that of the inner domain `W
 def freeHessian (P : CubeTestParams C G) (𝔱 : TransportRule G C.toScales) (n : ℕ) (hn : n ≤ C.k)
     (Z : Finset (Site C.size)) (m R₁ : ℕ) (V : GField G (C.cellNum n))
     (δ : Fin 4 × Site (C.cellNum n) → LieSpace P.hG) : ℂ :=
-  (P.freeSeq n hn Z).dataActionBracket P.hG
-    (retainedSupportInner (P.freeSeq n hn Z).toSeqDom m R₁ (C.toScales.toTorus Z))
-    (P.freeConfig 𝔱 n hn Z V)
-    (current (aC (P.freeSeq n hn Z).toSeqDom) P.hG (P.freeConfig 𝔱 n hn Z V)) n δ
+  P.freeBracket n hn Z m R₁ (P.freeConfig 𝔱 n hn Z V)
+    (current (aC (P.freeSeq n hn Z).toSeqDom) P.hG (P.freeConfig 𝔱 n hn Z V)) δ
 
 /-- `𝖰(δ)` is the bracket of `eq:data-expansion` at `(U^e, J(U^e))` (Core `lem:free-hessian`). -/
 theorem freeHessian_eq_dataActionBracket (P : CubeTestParams C G) (𝔱 : TransportRule G C.toScales)

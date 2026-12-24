@@ -30,6 +30,12 @@ public import CoreLean.WilsonLoop.Core.SupportInner
 * `CubeSystem.IsFreeDataRegion.free_hessian_pure_gauge_inner` applies this to the inner
   domain of the support `Z` with the numbers of `thm:landau-operators`.
 
+## Main definition
+
+* `CubeTestParams.freeBracket` is the bracket of `eq:data-expansion` on the inner domain of `Z`,
+  at a pair `(U, J)`. The brackets `𝖰` and `𝖰₀` of `lem:free-hessian` are its values at
+  `(U^e, J(U^e))` (`CubeTestParams.freeHessian`) and at a pure gauge `(1^u, 0)`.
+
 ## Implementation notes
 
 The average on the complete torus need only agree with the variation near the box.
@@ -53,6 +59,19 @@ namespace CoreLean.WilsonLoop
 open Blocks RetainedUnit GaugeGroup RelativeAverage
 
 variable {N : ℕ} {G : GaugeGroup N} {n : ℕ}
+
+open RetainedVariational in
+/-- **The bracket of `eq:data-expansion` for the region `Z`** (Core `lem:free-hessian`,
+`prop:box-denominator`), at a pair `(U, J)` on the torus of the minimal sequence of `Z` of the order
+`n`, for the layer `j = n`. The Dirichlet domain is the inner domain of `Z` (`def:support`) at the
+block size `L^m` with the setback `R₁`. -/
+def CubeTestParams.freeBracket [NeZero N] [CompactSpace G.carrier] {C : CubeSystem}
+    (P : CubeTestParams C G) (n : ℕ) (hn : n ≤ C.k) (Z : Finset (Site C.size)) (m R₁ : ℕ)
+    (U : Config N (SequenceAverages.N0 (P.freeSeq n hn Z).toSeqDom))
+    (J : Form1 N (SequenceAverages.N0 (P.freeSeq n hn Z).toSeqDom))
+    (δ : Fin 4 × Site (C.cellNum n) → LieSpace P.hG) : ℂ :=
+  (P.freeSeq n hn Z).dataActionBracket P.hG
+    (retainedSupportInner (P.freeSeq n hn Z).toSeqDom m R₁ (C.toScales.toTorus Z)) U J n δ
 
 /-- **The bonds of the plaquettes incident to the box are in layer `n`** (Core
 `lem:free-hessian`, `def:minimal-sequence`). The one-step neighbourhood costs `a_n`
