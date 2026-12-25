@@ -558,10 +558,6 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @CubeGrid.side_div_side_le_linSize_of_notMem_enlargeIter
   have _ := @CubeGrid.card_isSmall_mem_enlargeIter_le
   have _ := @CubeGrid.card_isBox_isSmall_mem_enlargeIter_le
-  -- prop:step-locality, on the way to the locality of the densities: the region of a step component
-  -- by component (lem:region-components)
-  -- prop:step-locality, on the way to the locality of the densities: the region and the weight of a
-  -- step component by component (lem:region-components, lem:step-weight-components)
   -- prop:step-locality: the region and the weight of a step component by component
   -- (lem:region-components, lem:step-weight-components), the gluing of the labels of a step
   -- (lem:step-gluing), the widths of the densities, and the constant of a step as a sum over the
