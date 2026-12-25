@@ -19,8 +19,9 @@ plaquettes `p` in `□^∼`, so that all the plaquettes of `Ω₁^∼` are at mo
 
 * `CubeTestParams.plaqDev_le_plaquetteTest_zero`: the bound of a plaquette by the test of the cube
   of a corner.
-* `OldTestsConstants.PlaquetteTestsHold.isRegularData_zero`: data whose layer `0` passes the tests
-  of the first step are regular on `Ω₁^∼` with the constant `ε' = 2 L² (1 + κ_s) ε̂`, `ε̂ ≥ ε₀`.
+* `OldTestsConstants.PlaquetteTestsHold.isRegularData_zero_of_le`: data whose layer `0` passes the
+  tests of the first step are regular on `Ω₁^∼` with every constant `ε ≥ ε₀`;
+  `PlaquetteTestsHold.isRegularData_zero`: so with the constant `ε' = 2 L² (1 + κ_s) ε̂`, `ε̂ ≥ ε₀`.
 * `CoreTerm.stepDataRegular_of_ord_zero`: the data of a term of the order `0` are regular on the
   supports of the regions (`CoreTerm.StepDataRegular`), for a setting with supports in `Ω₁^∼`.
 
@@ -58,20 +59,21 @@ theorem CubeTestParams.plaqDev_le_plaquetteTest_zero (P : CubeTestParams C G) (h
 
 variable {H : HistoryTests C G} {O : OldTestsConstants}
 
-/-- **The data of the first step are regular on `Ω₁^∼` where its tests pass** (Core,
-`lem:old-tests`(i) at `n = 0`): for a label of the order `0`, a choice `σ` of the step, and data
-`V` at whose layer `0` the tests of the step pass (`HistoryTests.StepTestsPass`), the data are
-regular on `Ω₁^∼` with the constant `ε' = 2 L² (1 + κ_s) ε̂` of `lem:old-tests`(ii), for `ε̂ ≥ ε₀`.
+/-- **The plaquettes of the data of the first step on `Ω₁^∼` are at most `ε₀` where its tests
+pass** (Core, `lem:old-tests`(i) at `n = 0`, and the proof of `prop:history-regular`(i), "The first
+step": "the plaquettes of `V₀` in `Ω₁^∼`, formed with the cubes of `𝗋₁`, are at most `ε₀`"): for a
+label of the order `0`, a choice `σ` of the step, and data `V` at whose layer `0` the tests of the
+step pass (`HistoryTests.StepTestsPass`), the data are regular on `Ω₁^∼` with every constant
+`ε ≥ ε₀`.
 
 The label has the layer `0` only, and a plaquette with its corners in `Ω₁^∼` is at most the test of
 the cube of `𝗌₀` of its first corner, which lies in `Ω₁^∼` (`PlaquetteTestsHold`). -/
-theorem OldTestsConstants.PlaquetteTestsHold.isRegularData_zero (h : O.PlaquetteTestsHold H)
+theorem OldTestsConstants.PlaquetteTestsHold.isRegularData_zero_of_le (h : O.PlaquetteTestsHold H)
     (hnum : H.OldTestsNumbers O 0) {hk : 0 < C.k} {ℓ : Label C 0} {σ : ℓ.StepChoice hk}
     {V : Data G C.toScales} (hσ : H.StepTestsPass ℓ σ (V 0)) {ε : ℝ}
     (hε : H.ε 0 ≤ ENNReal.ofReal ε) :
     IsRegularData H.cubeTest.hr ℓ.toDomainSeq
-      ((C.r (0 + 1) hk).unionSites (enlarge (σ.region : Finset (C.r (0 + 1) hk).Idx))) V
-      (H.newDataConstant ε) := by
+      ((C.r (0 + 1) hk).unionSites (enlarge (σ.region : Finset (C.r (0 + 1) hk).Idx))) V ε := by
   intro j hj p hp hpW
   obtain ⟨hlt, ⟨x, -, hx⟩, -⟩ := ℓ.toDomainSeq.mem_layerPlaquettes.1 hp
   rcases Nat.eq_zero_or_pos j with rfl | hj0
@@ -85,8 +87,22 @@ theorem OldTestsConstants.PlaquetteTestsHold.isRegularData_zero (h : O.Plaquette
     (h.plaquetteTest_le 0 hk ℓ σ (V 0) hnum hσ _
       (cubeOf_mem_inner_unionSites hsr (hpW hy)))).trans hε
   have hε0 : 0 < ε := ENNReal.ofReal_pos.1 (hnum.ε_pos.trans_le hε)
-  refine le_trans ?_ (H.self_le_newDataConstant hnum.κs_pos.le hε0.le)
   simpa [dataPlaqField] using ENNReal.toReal_le_of_le_ofReal hε0.le hdev
+
+/-- **The data of the first step are regular on `Ω₁^∼` where its tests pass** (Core,
+`lem:old-tests`(i) at `n = 0`): for a label of the order `0`, a choice `σ` of the step, and data
+`V` at whose layer `0` the tests of the step pass (`HistoryTests.StepTestsPass`), the data are
+regular on `Ω₁^∼` with the constant `ε' = 2 L² (1 + κ_s) ε̂` of `lem:old-tests`(ii), for `ε̂ ≥ ε₀`
+(`PlaquetteTestsHold.isRegularData_zero_of_le`, `ε̂ ≤ ε'`). -/
+theorem OldTestsConstants.PlaquetteTestsHold.isRegularData_zero (h : O.PlaquetteTestsHold H)
+    (hnum : H.OldTestsNumbers O 0) {hk : 0 < C.k} {ℓ : Label C 0} {σ : ℓ.StepChoice hk}
+    {V : Data G C.toScales} (hσ : H.StepTestsPass ℓ σ (V 0)) {ε : ℝ}
+    (hε : H.ε 0 ≤ ENNReal.ofReal ε) :
+    IsRegularData H.cubeTest.hr ℓ.toDomainSeq
+      ((C.r (0 + 1) hk).unionSites (enlarge (σ.region : Finset (C.r (0 + 1) hk).Idx))) V
+      (H.newDataConstant ε) :=
+  (h.isRegularData_zero_of_le hnum hσ hε).mono (H.self_le_newDataConstant hnum.κs_pos.le
+    (ENNReal.ofReal_pos.1 (hnum.ε_pos.trans_le hε)).le)
 
 namespace CoreTerm
 

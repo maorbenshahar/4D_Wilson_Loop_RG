@@ -638,6 +638,7 @@ public import CoreLean.WilsonLoop.Core.HessianVertexBlock
 public import CoreLean.WilsonLoop.Core.History
 public import CoreLean.WilsonLoop.Core.HistoryFactor
 public import CoreLean.WilsonLoop.Core.HistoryRegular
+public import CoreLean.WilsonLoop.Core.HistoryRegularInduction
 public import CoreLean.WilsonLoop.Core.HolomorphicFamily
 public import CoreLean.WilsonLoop.Core.HolomorphicOnPairs
 public import CoreLean.WilsonLoop.Core.InfiniteVolume
@@ -746,6 +747,7 @@ public import CoreLean.WilsonLoop.Core.LayerForest
 public import CoreLean.WilsonLoop.Core.LayerLocality
 public import CoreLean.WilsonLoop.Core.LayerPairSpace
 public import CoreLean.WilsonLoop.Core.LayerPotentials
+public import CoreLean.WilsonLoop.Core.LayerRegularData
 public import CoreLean.WilsonLoop.Core.LayerRowsTranslation
 public import CoreLean.WilsonLoop.Core.LayerSchur
 public import CoreLean.WilsonLoop.Core.LevelAverage

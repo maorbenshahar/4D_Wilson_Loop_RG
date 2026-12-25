@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Proof.CascadeSmallness
 public import CoreLean.WilsonLoop.Proof.RunDataExist
 public import CoreLean.WilsonLoop.Proof.RunNumbers
 public import CoreLean.WilsonLoop.Core.ChainMembers
+public import CoreLean.WilsonLoop.Core.HistoryRegularInduction
 
 /-!
 # Data with a history are regular along the run of a tube — `prop:history-regular`
@@ -30,6 +31,8 @@ and proves that the runs of the construction have the hypotheses for all small `
   for the numbers `K` of `thm:minimiser`, `M_c = L^{eMc}` and the numbers `O` of `lem:old-tests`.
 * `MinimiserConstants.HasHistoryRegularConstants`: for `K` and `M_c` there is a bound `a_∘` with
   which there are such numbers for every `O`.
+* `MinimiserConstants.IsOperationHistoryRegularConstants`: the operations keep the part (i) of
+  the proposition with the numbers, the step of the induction of the Core which is open.
 * `MinimiserConstants.IsHistoryThreshold` records the bound on `a_∘` from the `C_s a^v_1`
   entry of `eq:a-star` and the estimates of `lem:localised-background` at that threshold.
 * `ParameterConstants.TubeSetting.HasRegularHistories`: the run has the hypotheses of the
@@ -37,8 +40,15 @@ and proves that the runs of the construction have the hypotheses for all small `
 
 ## Main statements
 
+* `ParameterConstants.TubeSetting.IsHistoryRegularNumbers.newLayerBound`: the tests of a step of
+  the run bound its new layer by `δ̄_{n+1}`; so the data with a history of the run are regular in
+  the layers if the operations keep this
+  (`IsHistoryRegularNumbers.historyRegular_of_forall_operation`,
+  `MinimiserConstants.IsOperationHistoryRegularConstants.isHistoryRegularConstants`).
+* `MinimiserConstants.eventually_hasOperationHistoryRegularConstants`: the operations keep the
+  part (i) for `K` beyond some thresholds and every large `M_c` (`sorry`).
 * `MinimiserConstants.eventually_hasHistoryRegularConstants`: **`prop:history-regular`**, the
-  numbers exist for `K` beyond some thresholds and every large `M_c` (`sorry`);
+  numbers exist for `K` beyond some thresholds and every large `M_c`;
   `ZeroCouplingSetting.exists_eventually_hasHistoryRegularConstants`: so they do at the settings of
   the construction of [WL].
 * `MinimiserConstants.IsLocalisedBackgroundConstants.withACirc` and
@@ -255,6 +265,153 @@ def MinimiserConstants.HasHistoryRegularConstants {r : ℝ} {L : ℕ} (K : Minim
   ∃ aCirc : ℝ, 0 < aCirc ∧ ∀ O, K.IsOldTestsConstants hr hG eMc O →
     ∃ Hc : HistoryRegularConstants, Hc.aCirc = aCirc ∧ K.IsHistoryRegularConstants eMc O Hc
 
+/-! ### The steps of the induction along the run -/
+
+/-- **`2^{7+r} L² (log ĝ_l⁻²)^{r_F} ≥ 4`** for `L ≥ 1` and `log ĝ_l⁻² ≥ 1`: `r ≥ 2`. -/
+theorem AdmissibleConstants.four_le_cascadeFactor (a : AdmissibleConstants) {L : ℕ}
+    {ĝ : ℕ → ℝ} {l : ℕ} (hL : 1 ≤ L) (hy : 1 ≤ Real.log (ĝ l ^ (-2 : ℤ))) :
+    4 ≤ a.cascadeFactor L ĝ l := by
+  have h₁ : (4 : ℝ) ≤ 2 ^ (7 + a.r) :=
+    (by norm_num : (4 : ℝ) ≤ 2 ^ (2 : ℝ)).trans
+      (Real.rpow_le_rpow_of_exponent_le one_le_two (by linarith [a.two_le_r]))
+  have h₂ : (1 : ℝ) ≤ (L : ℝ) ^ 2 := one_le_pow₀ (Nat.one_le_cast.2 hL)
+  have h₃ : 1 ≤ Real.log (ĝ l ^ (-2 : ℤ)) ^ a.cascadeExponent L :=
+    Real.one_le_rpow hy (AdmissibleConstants.cascadeExponent_nonneg L)
+  rw [AdmissibleConstants.cascadeFactor, AdmissibleConstants.cascadeCoeff,
+    WilsonLoop.cascadeCoeff]
+  calc (4 : ℝ) ≤ 2 ^ (7 + a.r) := h₁
+    _ ≤ 2 ^ (7 + a.r) * (L : ℝ) ^ 2 := le_mul_of_one_le_right (by positivity) h₂
+    _ ≤ _ := le_mul_of_one_le_right (by positivity) h₃
+
+namespace ParameterConstants.TubeSetting
+
+variable {L : ℕ} {PC : ParameterConstants L} {S : PC.TubeSetting} {𝔇 : RunData S.cubeSystem G}
+  {Hc : HistoryRegularConstants}
+
+/-- **`2 (1 + κ_s) ε_j ≤ δ̄_j` along the run** (Core, the proof of `prop:history-regular`, "The top
+layer": `2 (1 + κ_s) ε_n ≤ δ̄_n`), for `κ_s ≤ 1`: the factor of the cascade is at least `4`. -/
+theorem IsRunData.two_mul_one_add_κs_mul_toReal_ε_le (h : S.IsRunData 𝔇) (hκ : 𝔇.c.κs ≤ 1)
+    (j : ℕ) : 2 * ((1 + 𝔇.c.κs) * (𝔇.c.ε j).toReal) ≤ 𝔇.δ j := by
+  rw [h.toReal_ε, h.δ_eq, AdmissibleConstants.cascadeThreshold]
+  have hε := couplingThreshold_nonneg (p := PC.p₀) PC.A₀_pos.le (S.ref_pos j).le
+    (zero_le_two.trans (S.two_le_log_ref j))
+  have hF := PC.admissibleConstants.four_le_cascadeFactor (L := L)
+    (le_trans (by norm_num) (S.cubeSystem_L ▸ 𝔇.hL)) (one_le_two.trans (S.two_le_log_ref j))
+  change 2 * ((1 + 𝔇.c.κs) * couplingThreshold PC.A₀ PC.p₀ (S.ref j)) ≤
+    PC.admissibleConstants.cascadeFactor L S.ref j * couplingThreshold PC.A₀ PC.p₀ (S.ref j)
+  nlinarith [𝔇.c.κs]
+
+/-- **The tests of the steps of the run bound their new layers by `δ̄_{n+1}`**
+(`HistoryTests.NewLayerBound`; Core, the proof of `prop:history-regular`, "The top layer"): the
+numbers of the tests are those of `thm:minimiser`
+(`MinimiserConstants.parameterBounds_cubeTestParams`), `R_{n+1} ≥ L ≥ 28`, the hypotheses of
+`lem:old-tests` on the numbers hold, and `2 (1 + κ_s) ε_{n+1} ≤ δ̄_{n+1}`. -/
+theorem IsHistoryRegularNumbers.newLayerBound (hR : S.IsRunData 𝔇)
+    (h : S.IsHistoryRegularNumbers 𝔇 Hc) {n : ℕ} (hn : n < S.k) :
+    𝔇.c.historyTests.NewLayerBound n 𝔇.δ := by
+  have hnum := h.oldTestsNumbers n hn
+  have hP : 𝔇.c.cubeTest.ParameterBounds :=
+    𝔇.c.minimiser.parameterBounds_cubeTestParams 𝔇.c.hr 𝔇.c.hG rfl 𝔇.c.R₂_mul_M₁_le
+      hnum.eMc_le_eM₂
+  exact
+    { M₁_le := hP.M₁_le
+      eMc_le_eM₂ := hnum.eMc_le_eM₂
+      seven_le_R := le_trans (by have := S.cubeSystem_L ▸ 𝔇.hL; omega) (h.L_le_R (n + 1) hn)
+      κs_pos := hnum.κs_pos
+      ε_ne_zero := hnum.ε_succ_ne_zero
+      ε_ne_top := hnum.ε_succ_ne_top
+      small := .inr ⟨hP.a₀v_nonneg, hP.a₀v_le⟩
+      le_δ := hR.two_mul_one_add_κs_mul_toReal_ε_le (hnum.κs_le.trans (by norm_num)) (n + 1) }
+
+/-- **`prop:history-regular`(i) along the run from its case of the operations** (Core, the proof of
+the proposition, "The first step", "A step from an order `n ≥ 1`"): for run data with the hypotheses
+of the proposition, data with a history are regular in the layers with the constants `δ̄_j` if every
+operation of an order `n ≥ 1` keeps the part (i).  At the first step `lem:old-tests`(i) at `n = 0`
+(`OldTestsConstants.PlaquetteTestsHold`, from the numbers `O` of the run) bounds the layer `0` by
+`ε₀ ≤ δ̄_0`; at every step the tests of the step bound the new layer (`newLayerBound`)
+(`HistoryNumbers.historyRegular_of_forall_operation`). -/
+theorem IsHistoryRegularNumbers.historyRegular_of_forall_operation
+    (hR : S.IsRunData 𝔇) (h : S.IsHistoryRegularNumbers 𝔇 Hc)
+    (hop : ∀ ⦃n : ℕ⦄ (ℓ : Label S.cubeSystem n) (f : ℓ.Formation), 1 ≤ n →
+      f.HistoryRegularAt 𝔇.c.historyNumbers 𝔇.δ → ∀ (ρ : ℓ.RChoice)
+        (hLR : 27 < S.cubeSystem.L * S.cubeSystem.R n),
+        (f.operation ρ hLR).HistoryRegularAt 𝔇.c.historyNumbers 𝔇.δ) :
+    𝔇.c.historyNumbers.HistoryRegular 𝔇.δ := by
+  have hU : 𝔇.c.historyTests.UsesMinimiserConstants 𝔇.c.minimiser 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc :=
+    ⟨rfl, 𝔇.c.heMc, 𝔇.c.cubeTest_eq_cubeTestParams⟩
+  have hO := (hR.isOldTestsConstants.holds _ _ hU
+    h.usesMeanTransports.usesAxialOrMeanTransports).toPlaquetteTestsHold
+  refine HistoryNumbers.historyRegular_of_forall_operation (O := 𝔇.O) hO
+    (fun hk ↦ h.oldTestsNumbers 0 hk) ?_ h.two_le_R_one (fun n hn ↦ h.newLayerBound hR hn) hop
+  change 𝔇.c.ε 0 ≤ _
+  rw [hR.ε_eq, hR.δ_eq]
+  exact ENNReal.ofReal_le_ofReal (PC.admissibleConstants.couplingThreshold_le_cascadeThreshold
+    (L := L) (le_trans (by norm_num) (S.cubeSystem_L ▸ 𝔇.hL)) (S.ref_pos 0)
+    (one_le_two.trans (S.two_le_log_ref 0)))
+
+end ParameterConstants.TubeSetting
+
+/-- **The operations keep `prop:history-regular`(i)** (Core, the proof of `prop:history-regular`,
+"An operation of an order `n`: the data") for the numbers `K` of `thm:minimiser`, the block size
+`M_c = L^{eMc}`, the numbers `O` of `lem:old-tests` and `Hc`: along the run of every tube whose
+numbers satisfy the hypotheses of the proposition with `Hc`, if the data with a history of a
+formation `f` of a label of an order `n ≥ 1` are regular in the layers wherever `χ_n(Ω_n) ≠ 0`
+(`Label.Formation.HistoryRegularAt`), so are the data with a history of the formation which
+operates on it with a choice `ρ` of regions.  With the steps
+(`IsHistoryRegularNumbers.historyRegular_of_forall_operation`) this is the induction of the Core
+(`IsOperationHistoryRegularConstants.isHistoryRegularConstants`). -/
+def MinimiserConstants.IsOperationHistoryRegularConstants {r : ℝ} {L : ℕ}
+    (K : MinimiserConstants G r L) (eMc : ℕ) (O : OldTestsConstants)
+    (Hc : HistoryRegularConstants) : Prop :=
+  ∀ {PC : ParameterConstants L} (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G),
+    HEq 𝔇.c.minimiser K → 𝔇.c.eMc = eMc → 𝔇.O = O → S.IsRunData 𝔇 →
+      S.IsHistoryRegularNumbers 𝔇 Hc → ∀ ⦃n : ℕ⦄ (ℓ : Label S.cubeSystem n) (f : ℓ.Formation),
+        1 ≤ n → f.HistoryRegularAt 𝔇.c.historyNumbers 𝔇.δ → ∀ (ρ : ℓ.RChoice)
+          (hLR : 27 < S.cubeSystem.L * S.cubeSystem.R n),
+          (f.operation ρ hLR).HistoryRegularAt 𝔇.c.historyNumbers 𝔇.δ
+
+/-- **The induction of `prop:history-regular`** (Core): numbers with which the operations keep the
+part (i) are numbers of the proposition; the first step and the steps are proved
+(`ParameterConstants.TubeSetting.IsHistoryRegularNumbers.historyRegular_of_forall_operation`). -/
+theorem MinimiserConstants.IsOperationHistoryRegularConstants.isHistoryRegularConstants
+    {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {eMc : ℕ} {O : OldTestsConstants}
+    {Hc : HistoryRegularConstants} (h : K.IsOperationHistoryRegularConstants eMc O Hc) :
+    K.IsHistoryRegularConstants eMc O Hc := fun S 𝔇 hK he hO hR hH ↦
+  hH.historyRegular_of_forall_operation hR (h S 𝔇 hK he hO hR hH)
+
+/-- **The operations keep `prop:history-regular`(i) for numbers beyond some thresholds** (Core, the
+proof of `prop:history-regular`, "An operation of an order `n`: the data"): for a compact connected
+group and `L ≥ 28`, the numbers `K` of `thm:minimiser` beyond some thresholds and every large block
+size `M_c = L^{eMc}`, there is a bound `a_∘ > 0` (`eq:a-star`) independent of the numbers `O` of
+`lem:old-tests`, and for every such `O` numbers `Hc` with which the operations keep the part (i)
+(`IsOperationHistoryRegularConstants`).
+
+`sorry`: the Core's argument bounds the plaquettes of the new data of an operation in three
+regions.  On the layers below the order and away from the new regions the data are those of the
+formation operated on.  In the treated regions the new background is the member `U_n` of the chain
+(`def:chain-members`(iii)), regular by `prop:chain-regular`, and the term of the construction is
+regular on `W⁺` (`thm:minimiser`(i)).  In the relic regions `Y^{∼-6}` the data are bounded by the
+clause (iii)(c) of `def:history` through `prop:box-background`(i): `(5 B₈ M⁶ + 4 (1 + κ_s) M₀) ε_n
+≤ δ̄_n` (`eq:relic-data-room`).  `lem:step-plaquettes` and `lem:join-plaquettes` are not used here:
+they serve the background bounds of the part (ii). -/
+theorem MinimiserConstants.eventually_hasOperationHistoryRegularConstants
+    [ConnectedSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
+    (hL : 28 ≤ L) :
+    ∀ᶠ K in orbitRegime L hr hG, ∀ᶠ eMc in Filter.atTop, ∃ aCirc : ℝ, 0 < aCirc ∧
+      ∀ O, K.IsOldTestsConstants hr hG eMc O → ∃ Hc : HistoryRegularConstants,
+        Hc.aCirc = aCirc ∧ K.IsOperationHistoryRegularConstants eMc O Hc := by
+  -- The terms of the construction are regular on `W⁺` (`thm:minimiser`(i)).
+  have _ := @Density.StepData.IsConstruction.isRegularData_term_step
+  -- The numbers of the box bound the data of the relic regions (`prop:box-background`(i)).
+  have _ := eventually_nonempty_boxConstants (hr := hr) (hG := hG) hL
+  -- the sequence of the new label of an operation is a sequence of domains: it is the new
+  -- sequence of the chain (lem:chain-sequences(i))
+  have _ := @Label.AreSmallOld.rLabel_toDomainSeq_eq_chainNewSeq
+  -- the new background of a treated term is the member `U_n` of the chain (def:chain-members(iii)),
+  -- whose regularity prop:chain-regular gives
+  have _ := @Label.RChoice.chainNewMember
+  sorry
+
 /-- **`prop:history-regular`** (Core, "Data with a History Are Regular in the Layers", (i)): for a
 compact connected group and `L ≥ 28`, the numbers `K` of `thm:minimiser` beyond some thresholds
 (`MinimiserConstants.orbitRegime`) and every block size `M_c = L^{eMc}` which is large in terms of
@@ -278,27 +435,23 @@ Before the two clauses were part of `Label.Formation.HasHistory` the statement w
 #253: a datum `g ≠ 1` on one bond deep in a relic box kept a history, also when the box was
 empty).  It is used by the runs through `PreCouplingConstants.eventually_hasRegularHistories`.
 
-`sorry`: the Core's proof is an induction on the formation of the label, through the steps
-(`lem:old-tests`, `lem:step-plaquettes`) and the operations (`prop:box-background`,
-`thm:minimiser`(i), `lem:join-plaquettes`); `lem:step-plaquettes` and `lem:join-plaquettes` are
-not formalised.  The last sentence of the proposition (only some factors of `χ_m` nonvanishing)
-is not included (`HistoryNumbers.HistoryRegular`). -/
+The proof is the Core's induction on the formation of the label
+(`IsOperationHistoryRegularConstants.isHistoryRegularConstants`): the first step and the steps are
+proved (`lem:old-tests`, the tests of a step bound its new layer); the operations are the named
+`eventually_hasOperationHistoryRegularConstants`.  The part (i) does not use `lem:step-plaquettes`
+and `lem:join-plaquettes`, which serve the background bounds of the part (ii).  The last sentence
+of the proposition (only some factors of `χ_m` nonvanishing) is not included
+(`HistoryNumbers.HistoryRegular`). -/
 theorem MinimiserConstants.eventually_hasHistoryRegularConstants
     [ConnectedSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
     (hL : 28 ≤ L) :
     ∀ᶠ K in orbitRegime L hr hG, ∀ᶠ eMc in Filter.atTop,
       K.HasHistoryRegularConstants hr hG eMc := by
-  -- First step of `prop:history-regular`, regularity on W⁺ for the new terms of the construction.
-  have _ := @Density.StepData.IsConstruction.isRegularData_term_step
-  -- The numbers of the box bound the data of the relic regions (`prop:box-background`(i)).
-  have _ := eventually_nonempty_boxConstants (hr := hr) (hG := hG) hL
-  -- the sequence of the new label of an operation is a sequence of domains: it is the new
-  -- sequence of the chain (lem:chain-sequences(i))
-  have _ := @Label.AreSmallOld.rLabel_toDomainSeq_eq_chainNewSeq
-  -- the new background of a treated term is the member `U_n` of the chain (def:chain-members(iii)),
-  -- whose regularity prop:chain-regular gives
-  have _ := @Label.RChoice.chainNewMember
-  sorry
+  filter_upwards [eventually_hasOperationHistoryRegularConstants hr hG hL] with K hK
+  filter_upwards [hK] with eMc ⟨aCirc, ha, h⟩
+  refine ⟨aCirc, ha, fun O hO ↦ ?_⟩
+  obtain ⟨Hc, he, hc⟩ := h O hO
+  exact ⟨Hc, he, hc.isHistoryRegularConstants⟩
 
 /-- **The numbers of `prop:history-regular` exist at the settings of the construction** (Core; [WL]
 `app:constants`, stage 2) for every block size `M_c` beyond a function `f` of the log radius and the
