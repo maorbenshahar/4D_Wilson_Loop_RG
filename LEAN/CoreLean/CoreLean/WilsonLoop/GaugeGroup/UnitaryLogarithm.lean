@@ -9,6 +9,8 @@ public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Exp
 
 ## Main statements
 
+* `CoreLean.isSelfAdjoint_neg_I_smul_logM`: `(1/i) log W` is self-adjoint for a unitary `W`,
+  wherever the series converges.
 * `CoreLean.norm_sub_one_le_norm_logM` bounds the distance of a unitary to the
   identity by the norm of its logarithm, wherever the series converges.
 
@@ -50,13 +52,20 @@ theorem star_logM_eq_neg {W : Mat} (hu : W ∈ Matrix.unitaryGroup (Fin N) ℂ)
   apply eq_neg_of_add_eq_zero_left
   rw [← CFC.log_exp _ (IsSelfAdjoint.star_add_self (LogM W)), he, CFC.log_one]
 
+/-- **`(1/i) log W` is self-adjoint for a unitary `W` on the series domain** (Core,
+`lem:logarithm`(i)): `log W` is skew-adjoint (`star_logM_eq_neg`). -/
+theorem isSelfAdjoint_neg_I_smul_logM {W : Mat} (hu : W ∈ Matrix.unitaryGroup (Fin N) ℂ)
+    (hW : ‖W - 1‖ < 1) : IsSelfAdjoint ((-Complex.I) • LogM W) := by
+  rw [isSelfAdjoint_iff, star_smul, star_logM_eq_neg hu hW, Complex.star_def, map_neg,
+    Complex.conj_I, neg_neg, smul_neg, neg_smul]
+
 /-- The distance to the identity of a unitary is bounded by the norm of its logarithm
 on the series domain (Core, `lem:logarithm`(i), (iii)). -/
 theorem norm_sub_one_le_norm_logM {W : Mat} (hu : W ∈ Matrix.unitaryGroup (Fin N) ℂ)
     (hW : ‖W - 1‖ < 1) : ‖W - 1‖ ≤ ‖LogM W‖ := by
   have hs : IsSelfAdjoint ((1 / Complex.I : ℂ) • LogM W) := by
-    rw [isSelfAdjoint_iff, star_smul, star_logM_eq_neg hu hW, one_div, Complex.inv_I,
-      Complex.star_def, map_neg, Complex.conj_I, neg_neg, smul_neg, neg_smul]
+    rw [one_div, Complex.inv_I]
+    exact isSelfAdjoint_neg_I_smul_logM hu hW
   have h := norm_expU_I_smul_sub_one_le hs
   rw [expU_val, smul_smul, mul_one_div_cancel Complex.I_ne_zero, one_smul, exp_LogM hW,
     norm_smul_logM] at h

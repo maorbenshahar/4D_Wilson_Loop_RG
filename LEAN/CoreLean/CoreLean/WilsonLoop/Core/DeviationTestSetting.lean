@@ -512,7 +512,7 @@ with the constant `2a`, whose domains contain `H` up to the index `n` and do not
 with the data `V_n` on the bonds of `T^{(n)}` in `H`.  The numbers are those `K` of
 `thm:minimiser`, which holds at them, and with which the tests are formed (`MinimiserSetting`), and
 `Q` of `lem:localised-background`.  The last four fields are conditions on the parameters which the
-proof names: `R_{n+1} ≥ 8`, the block-size condition `27 M ≥ r₁(½, δ₂)` of `eq:summation`, and the
+proof names: `R_{n+1} ≥ 50`, the block-size condition `27 M ≥ r₁(½, δ₂)` of `eq:summation`, and the
 two conditions on `γ`. -/
 structure DeviationTestSetting (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (eMc : ℕ) (Q : LocalisedBackgroundConstants) (a : ℝ)
@@ -524,8 +524,10 @@ structure DeviationTestSetting (K : MinimiserConstants G r L) (hr : G.IsLogRadiu
   minimiserSetting : H.MinimiserSetting K hr hG eMc
   /-- `Q` are numbers of `lem:localised-background` for `K`. -/
   isLocalisedBackgroundConstants : K.IsLocalisedBackgroundConstants hr hG eMc Q
-  /-- The rule of the tests is one of the Core's rules `ax`, `m` (`def:transports`). -/
-  𝔱_eq : H.𝔱 = TransportRule.ax G C.toScales ∨ H.𝔱 = TransportRule.mean C.toScales hr hG
+  /-- The rule of the tests is the rule `m` of the mean transports.  The Core fixes the rule
+  throughout an argument (`def:transports`), and the proof of the lemma uses
+  `lem:localised-background` and the argument of `lem:old-tests`(iii), of the rule `m`. -/
+  𝔱_eq : H.𝔱 = TransportRule.mean C.toScales hr hG
   /-- `𝖰 ⊆ D₃` (`def:step-weights`(i)). -/
   subset_D₃ : Q' ⊆ refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₃ hk P)
   /-- `□' ∈ 𝖰`. -/
@@ -553,11 +555,16 @@ structure DeviationTestSetting (K : MinimiserConstants G r L) (hr : G.IsLogRadiu
   disjoint_hull : ∀ j, n < j → Disjoint (deviationHull hk c) (D.Ω j)
   /-- The data on the bonds of `T^{(n)}` in `H` are `V_n`. -/
   data_eq : ∀ b ∈ C.bondsWithin n hk.le (deviationHull hk c), V' n b.1 b.2 = Vn b.1 b.2
-  /-- `R_{n+1} ≥ 8` (Core, the proof, "The place of `𝒪`": "since `M ≥ 8 M₂` and `R_{n+1} ≥ 8`"),
-  by which `𝒪` lies within `⅝ M R_{n+1} a_{n+1}` of `□'` and `dist(Σ_nᶜ, 𝒪) > 27 M a_n`.  The Core
-  draws it from `R ≥ 50` at the steps (`lem:old-tests`) and `def:admissible`(iii); it is a
-  hypothesis on the cube system here, as `R_j ≥ 7` in `lem:plaquette-test-action`. -/
-  eight_le_R : 8 ≤ C.R (n + 1)
+  /-- `R_{n+1} ≥ 50`, a hypothesis of `lem:old-tests` on the numbers (`OldTestsNumbers.fifty_le_R`).
+  The proof uses it twice: "since `M ≥ 8 M₂` and `R_{n+1} ≥ 8`" in "The place of `𝒪`"
+  (`eight_le_R`), and in "The comparison with the cube" (`eq:deviation-cube`): "As there [the
+  proof of `lem:old-tests`(iii)], a bond `b` of `(□'^{∼2})^*` has its ends at a weighted distance of
+  at least `M₂ R_{n+1}` from the ends of the bonds of the set `S`", the distance
+  `2 M₂ R_{n+1} - 20 M_c - 3 ≥ M₂ R_{n+1}` of that proof, which reads `R_{n+1} ≥ 50`
+  (`isDeep_cubeSeq_of_mem_deviationBonds`).  `R_{n+1}` is not a number of the lemma: the Core takes
+  it large with `γ` small (`R_{n+1} ≥ (log ĝ_{n+1}^{-2})^r`), and it is a hypothesis on the cube
+  system here, as `R_j ≥ 7` in `lem:plaquette-test-action`. -/
+  fifty_le_R : 50 ≤ C.R (n + 1)
   /-- The block-size condition `27 M ≥ r₁(½, δ₂)` of `eq:summation`, contained in
   `def:block-size` (the Core's `M ≥ M_*`), which the step "the plaquettes outside `N`" uses. -/
   summationR1_le : summationR1 C.L (1 / 2) Q.δ₂ ≤ 27 * (C.M : ℝ)
@@ -593,6 +600,13 @@ namespace DeviationTestSetting
 
 variable (hS : H.DeviationTestSetting ℓ K hr hG eMc Q a P Q' c Vn D V' U')
 include hS
+
+/-- `R_{n+1} ≥ 8` (Core, the proof of `lem:deviation-test-action`, "The place of `𝒪`": "since
+`M ≥ 8 M₂` and `R_{n+1} ≥ 8`"), by which `𝒪` lies within `⅝ M R_{n+1} a_{n+1}` of `□'` and
+`dist(Σ_nᶜ, 𝒪) > 27 M a_n`: from `R_{n+1} ≥ 50` (`fifty_le_R`). -/
+theorem eight_le_R : 8 ≤ C.R (n + 1) := by
+  have := hS.fifty_le_R
+  omega
 
 /-- **The place of `𝒪` and the sequence of the cube** (Core, the proof of
 `lem:deviation-test-action`, the first two steps): `𝒪` lies in `H`, outside `Ω_{n+1}` and in

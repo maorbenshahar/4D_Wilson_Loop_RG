@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.DeviationBlockBounds
+public import CoreLean.WilsonLoop.Core.DeviationSize
 
 /-!
 # The action of a failed deviation test — `lem:deviation-test-action`
@@ -16,7 +16,7 @@ and data agree with those of the term near the cube.
 
 The setting of the lemma, the place of `𝒪`, the sequence `𝒮` of the cube and the neighbourhood `N`
 are in `Core/DeviationTestSetting.lean`, the bounds on the blocks of `𝒪` in
-`Core/DeviationBlockBounds.lean`.
+`Core/DeviationBlockBounds.lean`, the size of `B̃` in `Core/DeviationSize.lean`.
 
 ## Main statements
 
@@ -84,31 +84,6 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : �
   {U' : SupportField G (univ : Finset (Site C.size))}
   {𝒮 : DomainSeq C.toScales C.eM C.eM_le_mT 27}
 
-namespace DeviationTestSetting
-
-variable (hS : H.DeviationTestSetting ℓ K hr hG eMc Q a P Q' c Vn D V' U')
-include hS
-
-/-- **The size of `B̃`** (Core, the proof of `lem:deviation-test-action`, `eq:deviation-size`): by
-`eq:deviation-cube` (`lem:localised-background`(iii) for the sequence `𝒮`, as in the proof of
-`lem:old-tests`(iii)) and the failed test, some bond `b ∈ (□'^{∼2})^* ⊆ 𝖻^*(𝒪)` has
-`‖V_n(b) V^{(n)}(b)⁻¹ - id‖ > ϑ_n`, hence `‖B̃(b)‖ > ϑ_n`, and `β̃² > ϑ_n² / N_G`.  The closeness
-`‖V_n(b) V^{(n)}(b)⁻¹ - id‖ ≤ b_⋆/2 < 1` on `𝖻(𝒪)` of the coordinates
-(`exists_bondsDeviation_le`, from `lem:block-bond-comparison`) makes the series `B̃(b)` a
-logarithm of `V_n(b) V^{(n)}(b)⁻¹`, so that `‖e^{iB̃(b)} - id‖ ≤ ‖B̃(b)‖`.  (A bound on `‖B̃(b)‖`
-alone would not: the series `bondLog` is `0` where it diverges.) -/
-theorem sq_vartheta_div_lt (ha : DeviationExplicitConstants K Q a) (h𝒮 : IsDeviationSeq K D 𝒮 c)
-    (hcl : bondsDeviation (C.bondsMeeting n hk.le (deviationDomain hk c)) Vn
-      (H.deviationField hk hr hG K 𝒮 (U'.extend V'.background)) ≤
-        ENNReal.ofReal (deviationBStar N L K.B₃ a / 2)) :
-    (H.ϑ n).toReal ^ 2 / N <
-      deviationSq c Vn (H.deviationField hk hr hG K 𝒮 (U'.extend V'.background)) := by
-  sorry
-
-
-end DeviationTestSetting
-
-
 /-! ### The coordinates, the expansion of the action and the plaquettes outside `N` -/
 
 variable (hr : G.IsLogRadius r) (hG : G.LieInput)
@@ -142,7 +117,7 @@ theorem exists_bondsDeviation_le :
   have hε'' := deviationEps_nonneg (L := L) hB.le ha.pos.le
   have hN : 1 ≤ Real.sqrt N := Real.one_le_sqrt.2 (by exact_mod_cast NeZero.one_le)
   -- `lem:block-bond-comparison` with `η = 2 √N B₃ ε''` and `η' = ε_n`
-  have hdev := hcomp C.toScales H.𝔱 hS.𝔱_eq n hk c' Vn _ _ _
+  have hdev := hcomp C.toScales H.𝔱 (Or.inr hS.𝔱_eq) n hk c' Vn _ _ _
     (by rw [hL]; linarith) havg hp hp' ht ht' b.1 b.2 h₁ h₂
   have h4 := hS.four_mul_ε_le
   have : 100 * (L : ℝ) ^ 2 * K.B₃ * deviationEps L K.B₃ a ≤
