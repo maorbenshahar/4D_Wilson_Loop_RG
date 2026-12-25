@@ -71,6 +71,7 @@ public import CoreLean.WilsonLoop.Core.BackgroundField
 public import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
 public import CoreLean.WilsonLoop.Core.BackgroundFieldContinuity
 public import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
+public import CoreLean.WilsonLoop.Core.BackgroundFieldNormContinuation
 public import CoreLean.WilsonLoop.Core.BackgroundFieldNumbers
 public import CoreLean.WilsonLoop.Core.BackgroundFieldPairDomain
 public import CoreLean.WilsonLoop.Core.BackgroundOperators
