@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.BasePointPartition
 public import CoreLean.WilsonLoop.Core.LayerCubes
 public import CoreLean.WilsonLoop.Core.LinearSizeDiameter
 public import CoreLean.WilsonLoop.Core.LocalDensity
+public import CoreLean.WilsonLoop.Core.WeightedActionCongr
 
 /-!
 # The terms of the lower scales by cells — `def:lower-cells`
@@ -61,20 +62,6 @@ open Blocks
 noncomputable section
 
 variable {N : ℕ}
-
-/-- The weighted action depends only on the configuration on the bonds of a set which contains the
-corners of the plaquettes with a nonzero weight. -/
-theorem weightedAction_congr_of_bondsIn {n : ℕ} [NeZero n] {w : Site n → ℝ} {U V : Config N n}
-    {X : Finset (Site n)} (h : EqOnBondsIn X U V)
-    (hw : ∀ x, w x ≠ 0 → ∀ μ ν : Fin 4, μ < ν → plaqCorners x μ ν ⊆ X) :
-    weightedAction w U = weightedAction w V := by
-  simp only [weightedAction, plaquetteAction]
-  refine sum_congr rfl fun x _ ↦ sum_congr rfl fun μ _ ↦ sum_congr rfl fun ν _ ↦ ?_
-  split_ifs with hμν
-  · by_cases hx : w x = 0
-    · simp [hx]
-    · rw [actionTerm, actionTerm, plaq_congr_of_bondsIn h (hw x hx μ ν hμν)]
-  · rfl
 
 /-- A regular term at the pair of `U` on its domain depends only on the pair of `U` on a larger
 set. -/
