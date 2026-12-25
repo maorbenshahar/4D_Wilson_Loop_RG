@@ -409,6 +409,7 @@ public import CoreLean.WilsonLoop.Core.EffectiveAction
 public import CoreLean.WilsonLoop.Core.EffectiveActionBound
 public import CoreLean.WilsonLoop.Core.EffectiveTerms
 public import CoreLean.WilsonLoop.Core.EnlargeSites
+public import CoreLean.WilsonLoop.Core.EnlargeSitesDistance
 public import CoreLean.WilsonLoop.Core.EqOnBondsIn
 public import CoreLean.WilsonLoop.Core.EvaluationPairs
 public import CoreLean.WilsonLoop.Core.EvaluationReference

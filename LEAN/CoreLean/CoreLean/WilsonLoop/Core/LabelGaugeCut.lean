@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.EnlargeSites
+public import CoreLean.WilsonLoop.Core.EnlargeSitesDistance
 public import CoreLean.WilsonLoop.Core.SeparatedLabels
 
 /-!
@@ -66,31 +66,7 @@ namespace CubeGrid
 
 variable {n : ℕ} [NeZero n] (g : CubeGrid n)
 
-/-! ### Neighbourhoods and layers of cubes
-
-The home of the next two lemmas is next to `CubeGrid.enlargeSites` (`Core/EnlargeSites.lean`); they
-are here to spare the many dependents of that file a rebuild. -/
-
-/-- **The closed neighbourhood of `X` of the radius `k s` lies in `X^{∼k}`**, `s` the side of the
-cubes. -/
-theorem siteNbhd_subset_enlargeSites (k : ℕ) (X : Finset (Site n)) :
-    siteNbhd X (g.side * k) ⊆ g.enlargeSites k X :=
-  (siteNbhd_mono (subset_unionSites_meeting X) le_rfl).trans
-    (g.siteNbhd_unionSites_subset_enlargeIter le_rfl)
-
-/-- **`X^{∼k}` lies in the closed neighbourhood of `X` of the radius `(k + 1) s`**, `s` the side of
-the cubes. -/
-theorem enlargeSites_subset_siteNbhd (k : ℕ) (X : Finset (Site n)) :
-    g.enlargeSites k X ⊆ siteNbhd X (g.side * (k + 1)) := fun x hx ↦ by
-  obtain ⟨c, hc, hcx⟩ := Cubes.mem_enlargeIter.1 (mem_unionSites.1 hx)
-  obtain ⟨y, hy, rfl⟩ := mem_meeting_iff_exists_cubeOf_eq.1 hc
-  have h1 := near_cubeOf_iff_dinf_centre_le.1 hcx.symm
-  have h2 := mem_siteBox.1 (sites_subset_siteBox (g.cubeOf y) (mem_sites_cubeOf y))
-  have h3 := Blocks.dinf_triangle x (g.centre (g.cubeOf y)) y
-  rw [Blocks.dinf_comm] at h2
-  refine mem_siteNbhd.2 ⟨y, hy, ?_⟩
-  rw [mul_add, mul_one]
-  omega
+/-! ### Functions constant on cubes -/
 
 variable {g} in
 /-- A function which is constant on a cube stays so when it is cut off a union of cubes. -/
@@ -189,9 +165,9 @@ theorem disjoint_firstNbhd_siteNbhd :
     have h2 : 1 ≤ C.R n := Nat.one_le_pow _ _ C.L_pos
     have := C.three_le_L
     nlinarith
-  have hsub : ρ.firstNbhd ⊆ siteNbhd ρ.firstRegion (2 * C.L ^ n) := by
-    rw [mul_comm]
-    exact (C.cells n ℓ.ord_le).enlargeSites_subset_siteNbhd 1 ρ.firstRegion
+  have hsub : ρ.firstNbhd ⊆ siteNbhd ρ.firstRegion (2 * C.L ^ n) :=
+    ((C.cells n ℓ.ord_le).enlargeSites_subset_siteNbhd 1 ρ.firstRegion).trans
+      (siteNbhd_mono Subset.rfl (by simp; omega))
   have key : DistGE (C.L ^ n + 1) ρ.firstNbhd (ℓ.Z n \ ρ.firstRegion) :=
     (DistGE.siteNbhd (ρ.distGE_firstRegion.mono (by
       have : 0 < C.L ^ n := pow_pos C.L_pos n
