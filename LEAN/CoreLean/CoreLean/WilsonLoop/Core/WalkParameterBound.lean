@@ -172,27 +172,13 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 
 /-- **`|x - x'|₁ ≤ a_n d(x, x')`** if the old sequence has no domain `Ω_{n+1}`: the weight
 `a_{j(z)}⁻¹` of `eq:weighted-length` is then at least `a_n⁻¹` (Core, the proof of
-`lem:parameter-walks`). -/
+`lem:parameter-walks`); upstream's `dist1_le_mul_wdist` read on the fine lattice. -/
 theorem dist1_ef_le_mul_dF {n : ℕ} (hn : S.Ω (n + 1) = ∅) (x x' : Fine) :
     dist1 (S.ef x) (S.ef x') ≤ sp S.L S.k n * S.dF x x' := by
-  set D := (S.toContSeq).D
+  have h := dist1_le_mul_wdist (S.toContSeq).D (n := n) (by rw [D_Ω, hn]) (S.ef x) (S.ef x')
   have hsp := Lattices.sp_pos (k := S.k) S.Lpos n
-  have hw : ∀ z, (sp S.L S.k n)⁻¹ ≤ D.weight z := fun z ↦ by
-    have hs : D.scale z ≤ n := by
-      by_contra h
-      have hz : z ∈ S.Ω (D.scale z) := by
-        rw [← S.toContSeq_Ω]; exact (D.mem_scale z).1
-      rw [← Set.mem_empty_iff_false z, ← hn]
-      exact S.Ω_anti (by omega) hz
-    refine inv_anti₀ (D.a_pos' _) ?_
-    rw [sp_eq_aa]
-    exact D.a_mono _ _ hs
-  have h : ENNReal.ofReal ((sp S.L S.k n)⁻¹ * dist1 (S.ef x) (S.ef x')) ≤
-      wdist D (S.ef x) (S.ef x') :=
-    le_iInf fun P ↦ Summation.mul_dist1_le_wlen D P (inv_nonneg.2 hsp.le) fun t _ ↦ hw _
-  have h' := (ENNReal.ofReal_le_iff_le_toReal (wdist_ne_top _ _ _)).1 h
-  rw [inv_mul_le_iff₀ hsp] at h'
-  exact h'
+  rwa [D_a, ← ENNReal.ofReal_toReal (wdist_ne_top _ _ _), ← ENNReal.ofReal_mul hsp.le,
+    ENNReal.ofReal_le_ofReal_iff (by positivity)] at h
 
 /-! ### The cubes of the walks -/
 

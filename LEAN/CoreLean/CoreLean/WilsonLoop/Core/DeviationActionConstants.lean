@@ -135,12 +135,13 @@ structure DeviationExplicitConstants (K : MinimiserConstants G r L)
   /-- `b_⋆ ≤ 1/(512 √N B₃)`. -/
   bStar_le_inv : deviationBStar N L K.B₃ a ≤ 1 / (512 * Real.sqrt N * K.B₃)
 
-/-- `b_⋆ ≤ 1`, by `b_⋆ ≤ 1/(512 √N B₃)` and `B₃ ≥ 1`. -/
+/-- `b_⋆ ≥ 0`, for `a > 0`. -/
 theorem DeviationExplicitConstants.bStar_nonneg {K : MinimiserConstants G r L}
     {Q : LocalisedBackgroundConstants} {a : ℝ} (ha : DeviationExplicitConstants K Q a) :
     0 ≤ deviationBStar N L K.B₃ a :=
   deviationBStar_nonneg K.B₃_pos.le ha.pos.le
 
+/-- `b_⋆ ≤ 1`, by `b_⋆ ≤ 1/(512 √N B₃)` and `B₃ ≥ 1`. -/
 theorem DeviationExplicitConstants.bStar_le_one {K : MinimiserConstants G r L}
     {Q : LocalisedBackgroundConstants} {a : ℝ} (ha : DeviationExplicitConstants K Q a) :
     deviationBStar N L K.B₃ a ≤ 1 := by

@@ -20,6 +20,8 @@ Core passes between the two freely: `lem:axial-smallness` and `lem:localised-bac
 * `CoreLean.WilsonLoop.bondDeviation_comm`: the deviation at a bond is symmetric in the two fields.
 * `CoreLean.WilsonLoop.norm_bondLog_eq_norm_logM`: the norm of the logarithm at a bond is that of
   the logarithm series.
+* `CoreLean.WilsonLoop.exp_I_smul_bondLog`: below the deviation `1` the logarithm at a bond is a
+  logarithm, `e^{i B(b)} = V(b) W(b)⁻¹`.
 * `CoreLean.WilsonLoop.norm_bondLog_le_of_bondDeviation_le`: at a deviation at most `t / 2 ≤ 1/2`
   the logarithm at a bond has the norm at most `t`.
 
@@ -31,7 +33,7 @@ of those files a rebuild.
 
 ## References
 
-* Core `eq:deviation-test`, `lem:norms`(ii), `lem:average`(i), `lem:logarithm`.
+* Core `eq:deviation-test`, `lem:norms`(ii), `lem:average`(i), `lem:logarithm`, `lem:chart`(iv).
 -/
 
 @[expose] public section
@@ -78,10 +80,19 @@ theorem norm_bondLog_eq_norm_logM (V W : GField G m) (b : Fin 4 × Site m) :
     ‖bondLog V W b‖ = ‖LogM (((V b.1 b.2 * (W b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat)‖ := by
   rw [bondLog, Average.logU, ← Complex.inv_I, ← one_div, norm_smul_logM]
 
+/-- **The logarithm at a bond is a logarithm below the deviation `1`**: if
+`‖V(b) W(b)⁻¹ - 1‖ < 1`, then `e^{i B(b)} = V(b) W(b)⁻¹` for `B(b) = (1/i) log(V(b) W(b)⁻¹)`
+(`bondLog`; Core, `lem:chart`(iv)).  Above the radius `1` the series `bondLog` is `0`. -/
+theorem exp_I_smul_bondLog {V W : GField G m} {b : Fin 4 × Site m} (h : bondDeviation V W b < 1) :
+    NormedSpace.exp (Complex.I • bondLog V W b) =
+      (((V b.1 b.2 * (W b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) := by
+  rw [bondDeviation_eq_ofReal, ENNReal.ofReal_lt_one] at h
+  rw [bondLog, smul_smul, mul_neg, Complex.I_mul_I, neg_neg, one_smul, Average.logU]
+  exact exp_LogM h
+
 /-- **The logarithm at a bond of deviation at most `t / 2`** has the norm at most `t`, for
-`0 ≤ t ≤ 1` (Core, `lem:logarithm`): `‖log(1 + X)‖ ≤ ‖X‖ / (1 - ‖X‖)` for `‖X‖ < 1`.  Below the
-radius `1` the series `bondLog` is a genuine logarithm, so that this bound, unlike a bound on
-`‖bondLog V W b‖` alone, says that `V(b) W(b)⁻¹ = e^{i bondLog V W b}`. -/
+`0 ≤ t ≤ 1` (Core, `lem:logarithm`): `‖log(1 + X)‖ ≤ ‖X‖ / (1 - ‖X‖)` for `‖X‖ < 1`.  At such a
+bond the series `bondLog` is a genuine logarithm (`exp_I_smul_bondLog`). -/
 theorem norm_bondLog_le_of_bondDeviation_le {V W : GField G m} {b : Fin 4 × Site m} {t : ℝ}
     (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) (h : bondDeviation V W b ≤ ENNReal.ofReal (t / 2)) :
     ‖bondLog V W b‖ ≤ t := by

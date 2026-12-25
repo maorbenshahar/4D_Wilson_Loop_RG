@@ -517,7 +517,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- (`lem:deviation-test-action`), with the constant `a_𝖰` (`eq:deviation-a-star`) and the radius
   -- `r_𝖰` (`eq:deviation-radius`)
   have _ := @HistoryTests.exists_mul_sq_le_regionAction_add_gaugeFixingFunction
-  have _ := @HistoryTests.DeviationTestSetting.exists_d1_le_of_mem_deviationNbhd
+  have _ := @DomainSeq.exists_d1_le_of_mem_deviationNbhd
   have _ := @exists_pos_deviationActionConstants
   -- the factor `e^{-a_Z}` of a component (`def:component-factor`), which the backgrounds of the
   -- later labels do not undercut (`lem:component-factor-monotone`(i)) and which a step does not

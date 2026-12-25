@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ComponentFactor
 public import CoreLean.WilsonLoop.Core.DeviationActionConstants
+public import CoreLean.WilsonLoop.Core.L1Dist
 public import CoreLean.WilsonLoop.Core.LargeFieldFactors
 public import CoreLean.WilsonLoop.Core.OldTestsReference
 public import CoreLean.WilsonLoop.Core.SequenceTruncateSucc
@@ -46,6 +47,8 @@ and data agree with those of the term near the cube.
 * The place of `𝒪`: `deviationDomain_subset_unionSites_enlarge` (in the cubes of `𝗋_{n+1}` touching
   that of `□'`), `deviationDomain_subset_deviationHull` (`𝒪 ⊆ H`), `deviationDomain_subset_D₂`,
   `disjoint_deviationDomain_newΩ` (`𝒪 ⊆ D₂ \ Ω_{n+1}`).
+* `DomainSeq.exists_d1_le_of_mem_deviationNbhd`: the neighbourhood `N` lies within the
+  `ℓ¹`-distance `(ρ + 3) a_n` of `𝒪`.
 
 ## Implementation notes
 
@@ -176,6 +179,41 @@ def deviationNbhd (n : ℕ) (hn : n ≤ S.k) (B : Finset (Fin 4 × Site (S.cellN
     ∃ b ∈ B, (D.truncate n).siteDist
       ((S.cells j (hj.trans hn)).centre ((S.cells j (hj.trans hn)).cubeOf x))
       ((S.cells n hn).centre b.2) < ρ
+
+/-- **`N` lies near the bonds** (Core, `lem:deviation-test-action`: `N` lies within the
+`ℓ¹`-distance `(r_𝖰 + 4) a_n` of `𝒪`): a point of the neighbourhood of the radius `ρ` of the bonds
+of `T^{(n)}` meeting a set `Λ` lies within the `ℓ¹`-distance `(ρ + 3) a_n` of `Λ`.  A point
+`x ∈ N` lies within `2 a_n` of the centre `p` of its cell of a layer `j ≤ n`; `p` lies within the
+weighted distance `ρ`, so the `ℓ¹`-distance `ρ a_n`, of the first end `q` of a bond meeting `Λ`
+(`d1_div_pow_le_siteDist`, the domains of `Σ_1 ⊃ ⋯ ⊃ Σ_n` above `n` being empty); and `q` lies
+within `a_n` of an end of that bond in `Λ`.  The Core's `+ 4` has one `a_n` to spare. -/
+theorem exists_d1_le_of_mem_deviationNbhd {n : ℕ} {hn : n ≤ S.k} {Λ : Finset (Site S.size)}
+    {ρ : ℝ} {x : Site S.size} (hx : x ∈ D.deviationNbhd n hn (S.bondsMeeting n hn Λ) ρ) :
+    ∃ y ∈ Λ, (Blocks.d1 x y : ℝ) ≤ (ρ + 3) * S.L ^ n := by
+  obtain ⟨j, hj, -, -, b, hb, hd⟩ := (mem_filter.1 hx).2
+  -- `|x - p|₁ ≤ 2 a_n`
+  have hxp := (S.cells j (hj.trans hn)).d1_centre_cubeOf_le x
+  rw [Scales.cells_side] at hxp
+  have hjn : S.L ^ j ≤ S.L ^ n := Nat.pow_le_pow_right S.L_pos hj
+  -- an end `y ∈ Λ` of the bond, `|q - y|₁ ≤ a_n`
+  obtain ⟨y, hy, hqy⟩ : ∃ y ∈ Λ, Blocks.d1 ((S.cells n hn).centre b.2) y ≤ S.L ^ n := by
+    rcases Scales.mem_bondsMeeting.1 hb with h | h
+    · exact ⟨_, h, by simp [Transports.d1_self]⟩
+    · exact ⟨_, h, (S.cells n hn).d1_centre_add_unit_le b.2 b.1⟩
+  generalize (S.cells j (hj.trans hn)).centre ((S.cells j (hj.trans hn)).cubeOf x) = p at hd hxp
+  generalize (S.cells n hn).centre b.2 = q at hd hqy
+  -- `|p - q|₁ < ρ a_n`
+  have hL : (0 : ℝ) < (S.L : ℝ) ^ n := by have := S.L_pos; positivity
+  have hpq := (D.truncate n).d1_div_pow_le_siteDist (truncate_Ω_of_lt (lt_add_one n)) p q
+  rw [div_le_iff₀ hL] at hpq
+  refine ⟨y, hy, ?_⟩
+  have h₁ := Transports.d1_triangle x p y
+  have h₂ := Transports.d1_triangle p q y
+  have h₃ : (Blocks.d1 x y : ℝ) ≤ 2 * S.L ^ n + Blocks.d1 p q + S.L ^ n := by
+    exact_mod_cast (by omega)
+  have h₄ : (D.truncate n).siteDist p q * (S.L : ℝ) ^ n < ρ * S.L ^ n :=
+    mul_lt_mul_of_pos_right hd hL
+  linarith
 
 end DomainSeq
 
@@ -319,8 +357,8 @@ theorem distGE_compl_deviationDomain (c : (C.s (n + 1) hk).Idx) {X : Finset (Sit
       _ ≤ C.M * (C.R (n + 1) * C.L ^ (n + 1)) := Nat.mul_le_mul_right _ this
       _ = C.M * C.R (n + 1) * C.L ^ (n + 1) := by ring
   have h8 : 8 * (C.M * C.L ^ (n + 1)) ≤ C.M * C.R (n + 1) * C.L ^ (n + 1) := by
-    calc 8 * (C.M * C.L ^ (n + 1)) = 8 * (C.M * C.L ^ (n + 1)) := rfl
-      _ ≤ C.R (n + 1) * (C.M * C.L ^ (n + 1)) := Nat.mul_le_mul_right _ hR
+    calc 8 * (C.M * C.L ^ (n + 1)) ≤ C.R (n + 1) * (C.M * C.L ^ (n + 1)) :=
+          Nat.mul_le_mul_right _ hR
       _ = C.M * C.R (n + 1) * C.L ^ (n + 1) := by ring
   have h3 : 3 * (C.L ^ C.eM * C.L ^ n) ≤ C.M * C.L ^ (n + 1) := by
     calc 3 * (C.L ^ C.eM * C.L ^ n) ≤ C.L * (C.L ^ C.eM * C.L ^ n) := Nat.mul_le_mul_right _ hL
@@ -573,13 +611,6 @@ theorem cubeGaugePoints_subset {ρ : ℝ} (hρ : 0 < ρ) :
     Scales.mem_bondsMeeting.2 (Or.inl ((hO'.mem_iff_centre x).1 hO)), ?_⟩
   rwa [DomainSeq.siteDist_self]
 
-/-- **`N` lies near `𝒪`** (Core, `lem:deviation-test-action`): within the `ℓ¹`-distance
-`(ρ + 4) a_n` of `𝒪`; the weighted length of a path is at least its `ℓ¹`-length divided by `a_n`. -/
-theorem exists_d1_le_of_mem_deviationNbhd {ρ : ℝ} {x : Site C.size}
-    (hx : x ∈ D.deviationNbhd n hk.le (C.bondsMeeting n hk.le (deviationDomain hk c)) ρ) :
-    ∃ y ∈ deviationDomain hk c, (Blocks.d1 x y : ℝ) ≤ (ρ + 4) * C.L ^ n := by
-  sorry
-
 end DeviationTestSetting
 
 /-! ### The coordinates, the expansion of the action and the plaquettes outside `N` -/
@@ -722,8 +753,7 @@ theorem exists_abs_regionAction_compl_sub_le :
 and a configuration `U` with the data regular with the constant `2a`),
 `A(χ_N, U) + 𝐆(𝖯_N, V_n) ≥ γ₀ ϑ_n² / (8 N_G)`, `N` the neighbourhood of `𝖻(𝒪)` of the radius `r_𝖰`
 (`eq:deviation-radius`) and `𝖯_N` the points of `𝖯¹ \ Ω_{n+1}` in `N`.  That `N` lies within the
-`ℓ¹`-distance `(r_𝖰 + 4) a_n` of `𝒪` is
-`DeviationTestSetting.exists_d1_le_of_mem_deviationNbhd`.
+`ℓ¹`-distance `(r_𝖰 + 4) a_n` of `𝒪` is `DomainSeq.exists_d1_le_of_mem_deviationNbhd`.
 
 The proof follows the Core's: the sequence `𝒮` of the cube (`exists_isDeviationSeq`), the
 coordinates (`exists_bondsDeviation_le`, from `lem:block-bond-comparison`), the size of `B̃`

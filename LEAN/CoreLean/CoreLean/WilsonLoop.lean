@@ -673,6 +673,7 @@ public import CoreLean.WilsonLoop.Core.JacobianPolymer
 public import CoreLean.WilsonLoop.Core.JacobianTerm
 public import CoreLean.WilsonLoop.Core.JacobianTermHolomorphy
 public import CoreLean.WilsonLoop.Core.KernelSymbol
+public import CoreLean.WilsonLoop.Core.L1Dist
 public import CoreLean.WilsonLoop.Core.Label
 public import CoreLean.WilsonLoop.Core.LabelBackground
 public import CoreLean.WilsonLoop.Core.LabelBlocks
