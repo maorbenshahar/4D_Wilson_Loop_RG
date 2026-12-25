@@ -49,8 +49,7 @@ cut-offs of the construction and the conditions on a small step are in `Core/Ste
   (`exists_regularTerms_fluctFunctional_chain`, `Core/FluctuationFamilyChain.lean`) and, through
   the moments of the earlier steps, from the families of order zero
   (`exists_localRegularTerms_normalisationFamily_chain`), two projections of
-  `exists_regularTerms_level_chain` (`Core/LevelFamilyChain.lean`), which rests on the sorried step
-  of an induction on the levels.
+  `exists_regularTerms_level_chain` (`Core/LevelFamilyChain.lean`).
 
 ## Implementation notes
 
@@ -225,8 +224,7 @@ It rests on the families of the fluctuation integral (`exists_regularTerms_fluct
 and, through the limit `b_{i+1}` of the moments at zero coupling (`tendsto_zeroCouplingMoment`) at
 the earlier steps, on the families of order zero
 (`exists_localRegularTerms_normalisationFamily_chain`): two projections of
-`exists_regularTerms_level_chain`, which rests on the sorried
-`exists_regularTerms_regularLevelSets_step`. -/
+`exists_regularTerms_level_chain`. -/
 theorem eventually_exists_tendsto_fluctMoment [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ γ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ϑ g : ℕ → ℝ,
       IsStepRegime γ C ϑ g → ∀ n : ℕ,
