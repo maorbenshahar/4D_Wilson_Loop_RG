@@ -493,6 +493,7 @@ public import CoreLean.WilsonLoop.Core.DeltaPiCurrent
 public import CoreLean.WilsonLoop.Core.Density
 public import CoreLean.WilsonLoop.Core.DensityAxialBackground
 public import CoreLean.WilsonLoop.Core.DensityComplexIntegral
+public import CoreLean.WilsonLoop.Core.DensityCouplingsScale
 public import CoreLean.WilsonLoop.Core.DensityExpansion
 public import CoreLean.WilsonLoop.Core.DensityExponentBound
 public import CoreLean.WilsonLoop.Core.DensityGaugeAction
@@ -2683,6 +2684,7 @@ public import CoreLean.WilsonLoop.Proof.FlowData
 public import CoreLean.WilsonLoop.Proof.FourCorners
 public import CoreLean.WilsonLoop.Proof.Haar
 public import CoreLean.WilsonLoop.Proof.HistoryDensity
+public import CoreLean.WilsonLoop.Proof.HistoryDensityCongr
 public import CoreLean.WilsonLoop.Proof.HistoryDensityIsDensity
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.HistoryVolume

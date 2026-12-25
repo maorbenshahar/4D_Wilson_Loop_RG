@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.CollectedFamily
+public import CoreLean.WilsonLoop.Core.DensityCouplingsScale
 public import CoreLean.WilsonLoop.Core.LabelValue
 public import CoreLean.WilsonLoop.Core.LocalDensity
 public import CoreLean.WilsonLoop.Core.PolarisationConstants
@@ -190,6 +191,12 @@ theorem CubeSystem.refBound_mono {K₉ K₉' Ebound ℓr ℓr' : ℝ} {j : ℕ} 
   refine (mul_le_mul_of_nonneg_left hexp (mul_nonneg hK₀ hE)).trans ?_
   gcongr
 
+/-- **A number `K₉` whose error bounds a nonnegative number is nonnegative**, for a positive
+bound. -/
+theorem CubeSystem.nonneg_of_le_refBound {a K₉ Ebound ℓr : ℝ} {j : ℕ}
+    (h : a ≤ C.refBound K₉ Ebound ℓr j) (ha : 0 ≤ a) (hE : 0 < Ebound) : 0 ≤ K₉ :=
+  nonneg_of_mul_nonneg_left (nonneg_of_mul_nonneg_left (ha.trans h) (Real.exp_pos _)) hE
+
 /-- **A nonnegative number below the error of a coefficient stays below it for a larger number
 `K₉` and a shorter reference length**, for a nonnegative bound: either the bound vanishes, and so
 does the error, or the number `K₉` is nonnegative (`CubeSystem.refBound_mono`).  This is the form in
@@ -200,9 +207,7 @@ theorem CubeSystem.le_refBound_of_le {a K₉ K₉' Ebound ℓr ℓr' : ℝ} {j :
     (hE : 0 ≤ Ebound) : a ≤ C.refBound K₉' Ebound ℓr' j := by
   rcases hE.eq_or_lt with rfl | hE
   · simpa [CubeSystem.refBound] using h
-  · have hKE : 0 ≤ K₉ * Ebound :=
-      nonneg_of_mul_nonneg_left (ha.trans h) (Real.exp_pos _)
-    exact h.trans (CubeSystem.refBound_mono hK hℓ (nonneg_of_mul_nonneg_left hKE hE) hE.le)
+  · exact h.trans (CubeSystem.refBound_mono hK hℓ (C.nonneg_of_le_refBound h ha hE) hE.le)
 
 namespace DensityConstants
 
@@ -354,6 +359,32 @@ theorem HasReferenceCoefficients.mono {D : DensityCouplings N C} {c : DensityCon
     {K₉ ℓr : ℝ} {n m : ℕ} (h : D.HasReferenceCoefficients c K₉ ℓr n) (hm : m ≤ n) :
     D.HasReferenceCoefficients c K₉ ℓr m :=
   ⟨fun j hj hjm ↦ h.β_le j hj (hjm.trans hm), fun j hj hjm ↦ h.βc_le j hj (hjm.trans hm)⟩
+
+/-- Coefficients with a reference length up to the scale `n` are so for shared data which agree
+with them up to `n`. -/
+theorem HasReferenceCoefficients.of_eqUpTo {D D' : DensityCouplings N C} {c : DensityConstants C G}
+    {K₉ ℓr : ℝ} {n : ℕ} (h : D.HasReferenceCoefficients c K₉ ℓr n) (hD : D.EqUpTo D' n) :
+    D'.HasReferenceCoefficients c K₉ ℓr n :=
+  ⟨fun j hj hjn ↦ hD.E_eq _ hj hjn ▸ hD.β_eq _ hjn ▸ h.β_le j hj hjn,
+    fun j hj hjn ↦ hD.Ec_eq _ hj hjn ▸ hD.βc_eq _ hjn ▸ h.βc_le j hj hjn⟩
+
+/-- **The coefficients of a new scale extend coefficients with a reference length** (Core
+`thm:inductive`, `def:reference-coefficient`): if `D` has coefficients with the reference length
+`ℓ_r` up to the scale `n`, and `b`, `bc` are coefficients with `ℓ_r` of the families `E`, `Ec` of
+the scale `n + 1`, with the bounds `E₀` and `E^c_{n+1}`, then `D` with these data at the scale
+`n + 1` (`DensityCouplings.setScale`) has coefficients with `ℓ_r` up to the scale `n + 1`. -/
+theorem HasReferenceCoefficients.setScale {D : DensityCouplings N C} {c : DensityConstants C G}
+    {K₉ ℓr : ℝ} {n : ℕ} (h : D.HasReferenceCoefficients c K₉ ℓr n) (hk : n + 1 ≤ C.k)
+    {E Ec : RegularFamily N (C.pi (n + 1) hk) (C.cells (n + 1) hk)} {b bc : ℝ}
+    (hb : c.IsRefCoeff K₉ ℓr hk E c.E₀ b) (hbc : c.IsRefCoeff K₉ ℓr hk Ec (c.Ec (n + 1)) bc) :
+    (D.setScale hk E Ec b bc).HasReferenceCoefficients c K₉ ℓr (n + 1) := by
+  have h' := h.of_eqUpTo (D.eqUpTo_setScale hk E Ec b bc n.lt_succ_self).symm
+  refine ⟨fun j hj hjn ↦ ?_, fun j hj hjn ↦ ?_⟩ <;>
+    obtain hjn | rfl : j + 1 ≤ n ∨ j = n := by omega
+  · exact h'.β_le j hj hjn
+  · simpa using hb
+  · exact h'.βc_le j hj hjn
+  · simpa using hbc
 
 end DensityCouplings
 
@@ -646,6 +677,17 @@ theorem IsStepCouplings.isRegularUpTo {S : DensitySpaces N C} {ϱ : Density C G 
     {f : ∀ i, (ϱ.term i).ComponentForm} {hk : n < C.k} {D : DensityCouplings N C}
     (h : 𝔇.IsStepCouplings S f hk D) : D.IsRegularUpTo 𝔇.c S (n + 1) :=
   h.isDensity_fresh.isRegularUpTo
+
+/-- **Shared data which carry the step of `ϱ_n` carry it with all shared data which agree with them
+up to the scale `n + 1`**: the coefficient `c_{n+1}` of the factor reads the data up to the scale
+`n + 1` only (`DensityCouplings.EqUpTo.couplingDefect_eq`), and so does the density predicate of
+the order `n + 1` (`Density.IsDensity.withCouplings_of_eqUpTo`). -/
+theorem IsStepCouplings.of_eqUpTo {𝔇 : RunData C G} {S : DensitySpaces N C} {ϱ : Density C G n}
+    {f : ∀ i, (ϱ.term i).ComponentForm} {hk : n < C.k} {D D' : DensityCouplings N C}
+    (h : 𝔇.IsStepCouplings S f hk D) (hD : D.EqUpTo D' (n + 1)) :
+    𝔇.IsStepCouplings S f hk D' where
+  isDensity_fresh := hD.couplingDefect_eq ▸ h.isDensity_fresh.withCouplings_of_eqUpTo hD
+  hasCountableBoundaryTerms_fresh := hD.couplingDefect_eq ▸ h.hasCountableBoundaryTerms_fresh
 
 variable (G C) in
 /-- **The step on a density** (Core `thm:step-density`), at the constants of the construction `K`,
