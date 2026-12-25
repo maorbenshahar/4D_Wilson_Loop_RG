@@ -1096,6 +1096,8 @@ public import CoreLean.WilsonLoop.Core.OperationGluing
 public import CoreLean.WilsonLoop.Core.OperationIndex
 public import CoreLean.WilsonLoop.Core.OperationIntegrandGauge
 public import CoreLean.WilsonLoop.Core.OperationLocality
+public import CoreLean.WilsonLoop.Core.OrderZeroGrid
+public import CoreLean.WilsonLoop.Core.OrderZeroTerms
 public import CoreLean.WilsonLoop.Core.OrientedValBridge
 public import CoreLean.WilsonLoop.Core.OuterPotentials
 public import CoreLean.WilsonLoop.Core.OuterVariables
