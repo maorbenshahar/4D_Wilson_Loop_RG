@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.AdmissibleSystem
+public import CoreLean.WilsonLoop.Core.LastTestsConditions
 public import CoreLean.WilsonLoop.Core.SmallOldComponents
 
 /-!
@@ -25,6 +25,8 @@ is not positive, up to the shift by `n' - n`.
 * `CubeSystem.IsDepthStart.exists_le_add`, `CubeSystem.IsDepthStart.depthStart_le_add`: the numbers
   `N₀`.
 * `ParameterSystem.IsAdmissible.depth_le_add`: the depth.
+* `OperationParams.isStartDepth_iff_isDepthStart`: the start depths of `def:treated-components` are
+  the starts of the depth below the depth of the operation.
 * `OperationParams.IsActive.isDepthStart`: at an order at which some component can be small and old
   there is a start of the depth.
 
@@ -100,11 +102,9 @@ theorem one_lt_log_ref (h : P.IsAdmissible a ĝ) (hγ : a.γ ≤ Real.exp (-(1 /
 /-- `R_j > 1` for `γ ≤ e^{-1/2}` below the last order (Core, the proof of
 `lem:component-sizes`(iv)). -/
 theorem one_le_eR (h : P.IsAdmissible a ĝ) (hγ : a.γ ≤ Real.exp (-(1 / 2))) {j : ℕ}
-    (hj : j < P.k) : 1 ≤ P.eR j := by
-  by_contra! h0
-  have h1 := (Real.one_lt_rpow (h.one_lt_log_ref hγ hj) (by linarith [a.two_le_r])).trans_le
-    (h.log_rpow_le_R hj.le)
-  simp [CubeSystem.R, Nat.lt_one_iff.1 h0] at h1
+    (hj : j < P.k) : 1 ≤ P.eR j :=
+  (Nat.pow_le_pow_iff_right P.one_lt_L).1
+    (by simpa [CubeSystem.R] using h.L_le_R_of_one_lt_log hj.le (h.one_lt_log_ref hγ hj))
 
 /-- `N'` does not increase with the order, for `γ ≤ e^{-1/2}`. -/
 theorem depthPrime_anti (h : P.IsAdmissible a ĝ) (hγ : a.γ ≤ Real.exp (-(1 / 2)))
@@ -134,14 +134,27 @@ theorem depth_le_add (h : P.IsAdmissible a ĝ) (hγ : a.γ ≤ Real.exp (-(1 / 2
 
 end ParameterSystem.IsAdmissible
 
-/-- **At an order at which some component can be small and old there is a start of the depth**
-(Core, `def:treated-components` and the remark after `def:admissible`: both ask
-`L^{N₀-1} = R_{n-N₀+1}`). -/
-theorem OperationParams.IsActive.isDepthStart {P : OperationParams} {C : CubeSystem} {n : ℕ}
-    (h : P.IsActive C n) : C.IsDepthStart n (P.startDepth C n) := by
-  obtain ⟨h2, hlt, hpow⟩ := h.isStartDepth
-  have := h.depth_lt
-  exact ⟨h2, by omega, by rwa [show n + 1 - P.startDepth C n = n - P.startDepth C n + 1 by omega]⟩
+namespace OperationParams
+
+variable {P : OperationParams} {C : CubeSystem} {n : ℕ}
+
+/-- **The two notions of a start**: at an order `n ≥ N - 1`, the start depths of
+`def:treated-components` are the starts of the depth (the remark after Core `def:admissible`) which
+are below the depth `N` of the operation.  Both ask `L^{N₀-1} = R_{n-N₀+1}`. -/
+theorem isStartDepth_iff_isDepthStart (h : P.depth ≤ n + 1) {N₀ : ℕ} :
+    P.IsStartDepth C n N₀ ↔ C.IsDepthStart n N₀ ∧ N₀ < P.depth := by
+  unfold IsStartDepth CubeSystem.IsDepthStart
+  by_cases hN : N₀ < P.depth
+  · rw [show n + 1 - N₀ = n - N₀ + 1 by omega]
+    have hn : N₀ ≤ n + 1 := by omega
+    tauto
+  · tauto
+
+/-- **At an order at which some component can be small and old there is a start of the depth**. -/
+theorem IsActive.isDepthStart (h : P.IsActive C n) : C.IsDepthStart n (P.startDepth C n) :=
+  ((isStartDepth_iff_isDepthStart (by have := h.depth_lt; omega)).1 h.isStartDepth).1
+
+end OperationParams
 
 end WilsonLoop
 
