@@ -530,13 +530,13 @@ theorem HasExplicitConditions.deepRestrict [NeZero N] {P : PairSpaceParams N C G
     hjm (hY.mono hXY) h₀ h₁⟩
 
 /-- The configurations of the gauge field of a base restricted to `Y` and to `X ⊆ Y` agree on the
-bonds of `X`. -/
-theorem SupportField.eqOnBondsIn_toConfig_extend_restrict {X Y Z : Finset (Site C.size)}
-    (hXY : X ⊆ Y) (U : SupportField G Z) :
+bonds of `X` (from `SupportField.eqOnBondsIn_toConfig_extend_restrict`). -/
+theorem SupportField.eqOnBondsIn_toConfig_extend_restrict_of_subset
+    {X Y Z : Finset (Site C.size)} (hXY : X ⊆ Y) (U : SupportField G Z) :
     EqOnBondsIn X ((SupportField.restrict Y (U.extend 1)).extend 1).toConfig
-      ((SupportField.restrict X (U.extend 1)).extend 1).toConfig := fun b hb ↦ by
-  rw [SupportField.toConfig_extend_restrict_of_mem U (bondsIn_mono hXY hb),
-    SupportField.toConfig_extend_restrict_of_mem U hb]
+      ((SupportField.restrict X (U.extend 1)).extend 1).toConfig :=
+  ((SupportField.eqOnBondsIn_toConfig_extend_restrict Y _ 1).mono hXY).trans
+    (SupportField.eqOnBondsIn_toConfig_extend_restrict X _ 1).symm
 
 /-- **The restriction of a pair with a free field is a pair with a free field** over the
 restriction (Core, the proof of `prop:deep-membership`, "Pairs with a free field"): the field
@@ -548,7 +548,7 @@ theorem PairOn.IsFreeFieldPair.restrict_of_subset {βd ρ γ : ℝ} {i : ℕ}
       A) (hik : i ≤ C.k) :
     (q'.restrict (hXY.trans hYX')).IsFreeFieldPair C G βd ρ γ i
       (SupportField.restrict X (U'.extend 1)) (q.restrict hXY) A :=
-  have hU := SupportField.eqOnBondsIn_toConfig_extend_restrict hXY U'
+  have hU := SupportField.eqOnBondsIn_toConfig_extend_restrict_of_subset hXY U'
   ⟨fun b ↦ hf.U_eq ⟨b.1, bondsIn_mono hXY b.2⟩, fun b hb ↦ hf.A_mem b (bondsIn_mono hXY hb),
     (hf.field_size.mono hXY).congr hU, fun _ ↦ hf.J_mem _, (hf.size.restrict hXY).congr hU hik⟩
 
@@ -583,7 +583,7 @@ theorem PairOn.IsMoveBy.restrict_of_subset [NeZero N] {P : PairSpaceParams N C G
     PairOn.move_J_mem P.setting.hG (fun b ↦ (hr b).2) hr.toConfig_mem hmv.A_mem hmv.ψ_mem
   obtain ⟨A₁, F₁, hE₁⟩ := E
   exact ⟨⟨hmv.A_mem, hmv.ψ_mem, (hmv.size.mono hXY).congr
-    (SupportField.eqOnBondsIn_toConfig_extend_restrict hXY U') hik, rfl⟩,
+    (SupportField.eqOnBondsIn_toConfig_extend_restrict_of_subset hXY U') hik, rfl⟩,
     ⟨A₁, F₁, hE₁.congr_pair hq hJm⟩, hq⟩
 
 /-- **`prop:deep-membership`: the restriction of a pair of `𝔈°_m(X̂; ρ̄)` to a finer scale is a pair
