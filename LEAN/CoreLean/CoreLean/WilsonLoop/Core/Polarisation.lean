@@ -64,7 +64,7 @@ polarisation and the coefficient of an arbitrary function `F` of the unit fields
 
 * `polarisation_eq_deriv_deriv`: `Π(B₁, B₂)` is the mixed partial derivative of
   `eq:polarisation`, for `F` of class `C²` at `0`.
-* `polarisation_congr`: `Π` depends only on `F` near `0`.
+* `polarisation_congr`, `polarisationBeta_congr`: `Π` and `β(F)` depend only on `F` near `0`.
 * `polarisation_comm`, `polarisationCoeff_comm`: the symmetry `Π(b, b') = Π(b', b)`
   (`prop:polarisation`(ii), second part).
 * `polarisation_comp_continuousLinearEquiv`, `polarisationCoeff_perm`: the transport of the
@@ -469,6 +469,13 @@ theorem polarisationCoeff_translate {F : (Fin d × (Fin d → ZMod n) → E) →
   simp only [translateBond_apply, add_zero, Pi.one_apply, Units.val_one, inv_one, mul_one,
     one_smul] at h
   exact h
+
+/-- **The coefficient depends only on the germ at zero** ([WL] `eq:polarisation-coefficient`, Core
+`def:polarisation`). -/
+theorem polarisationBeta_congr {F G : (Fin (d + 2) × (Fin (d + 2) → ZMod n) → E) → W}
+    (h : F =ᶠ[𝓝 0] G) : polarisationBeta F = polarisationBeta G := by
+  simp only [polarisationBeta, polarisationMoment, polarisationKernel, polarisationCoeff,
+    polarisation_congr h]
 
 @[simp]
 theorem polarisationKernel_add_const (F : (Fin d × (Fin d → ZMod n) → E) → W) (c : W) :

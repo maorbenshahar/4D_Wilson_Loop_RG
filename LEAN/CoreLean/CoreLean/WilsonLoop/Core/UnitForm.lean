@@ -53,6 +53,7 @@ step, the background pair and `𝖺 = 1` (`Core/UnitCovariance.lean`).
 
 * `CoreLean.WilsonLoop.unitForm_self`: `eq:unit-form`.
 * `CoreLean.WilsonLoop.isSymm_unitForm`: the form is symmetric.
+* `CoreLean.WilsonLoop.unitForm_congr_radius`: what the form reads of the radius of the logarithm.
 * `CoreLean.WilsonLoop.unitC2Bilin_apply_congr_config`: the polar form of `C̃^{(2)}` at `c` reads
   the configuration on the blocks `B^1(c)` only.
 
@@ -354,6 +355,21 @@ theorem unitForm_comm (B B' : Form1 N (L * m)) : unitForm hG d B B' = unitForm h
 /-- The form of the unit lattice is symmetric. -/
 theorem isSymm_unitForm : (unitForm hG d).IsSymm :=
   ⟨fun B B' ↦ unitForm_comm B B'⟩
+
+/-- **The form at another radius of the logarithm**: it reads the radius through the configuration
+of the unit lattice, the operators of the pair and the first and second derivatives of the unit
+average only.  If these agree at two radii, the two forms are equal. -/
+theorem unitForm_congr_radius {r : ℝ}
+    (hcfg : ({ d with r := r } : UnitFormData N L m).config = d.config)
+    (hB : blockOperator hG d.S ({ d with r := r } : UnitFormData N L m).pair =
+      blockOperator hG d.S d.pair)
+    (hH : H1 d.S hG ({ d with r := r } : UnitFormData N L m).pair = H1 d.S hG d.pair)
+    (hQ : unitQ r L d.config = unitQ d.r L d.config)
+    (hC : unitC2Bilin r L d.config = unitC2Bilin d.r L d.config) :
+    unitForm hG { d with r := r } = unitForm hG d := by
+  simp only [unitForm, unitFormSum, unitFormBlock, unitFormCurrent, hcfg, hB, hH, hC, unitH,
+    unitQc, hQ]
+  rfl
 
 end Form
 

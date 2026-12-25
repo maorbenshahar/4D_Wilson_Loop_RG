@@ -23,6 +23,11 @@ The second assertion of `lem:axial-poincare` then bounds it by its circulations.
   second assertion of `lem:axial-poincare` for this box, with `ℓ = 1600 M`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.card_boxFreeBonds_le`: there are at most `5 ℓ⁴` free
   bonds.
+* `CoreLean.WilsonLoop.Label.abs_boxGaussianLog_le`: the bound of the constant `c_X` of a component
+  of the second class (`Label.boxGaussianLog`): "the modulus of `c_Y` … is at most
+  `C_ε (1 + log g_n⁻¹)` times the number of the bonds with an end in its box" (Core, the remark
+  after `eq:step-numbers-bound`); `CoreLean.WilsonLoop.Label.IsSmallOld.abs_boxGaussianLog_le`: with
+  at most `8 (100 M)⁴` bonds.
 
 ## Implementation notes
 
@@ -30,10 +35,15 @@ The gauge of this box is the tree `G_r`, not the gauge of `lem:box-gauges`(iii),
 bonds entering the box vanish (`Scales.entry_poincare_of_pointsIn_eq_box`): the crossing bonds
 other than the joining bond are free here.
 
+The bound of `c_X` holds with the explicit number `dim 𝔤 + |log σ₀|`, which depends on the group
+only; unlike `eq:step-numbers-bound` it does not contain `z(g, ε)`.  It has the hypothesis
+`g_n ≤ 1`.  The Core has it from "`γ` small"; nothing else in the statement gives it, since neither
+the parameter `ε` nor the radii of the chart enter.
+
 ## References
 
 * Core, `prop:box-denominator` ("The exponent"), `lem:axial-poincare`, `prop:free-data`,
-  `def:box-background`(ii).
+  `def:box-background`(ii), `eq:step-numbers-bound`, `eq:box-density`, `lem:reduced-regions`(ii).
 -/
 
 @[expose] public section
@@ -121,5 +131,45 @@ theorem card_boxFreeBonds_le (hX : ℓ.IsSmallOld P.toOperationParams X)
   omega
 
 end Label.IsSmallOld
+
+namespace Label
+
+/-! ### The constant of a component of the second class -/
+
+open GaugeGroup
+
+variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ}
+  {ℓ : Label C n} {P : ROperationParams} {Y : Finset (C.pi n ℓ.ord_le).Idx}
+
+/-- **The bound of the constant `c_Y`** (Core, the remark after `eq:step-numbers-bound`): for
+`0 < g_n ≤ 1` the modulus of `c_Y = #(Λ_Y ∖ G_r) (½ dim 𝔤 log g_n⁻² - log σ₀)` is at most
+`C (1 + log g_n⁻¹)` times the number of the bonds with an end in the box `Λ_Y`, with
+`C = dim 𝔤 + |log σ₀|`.  The hypothesis `g_n ≤ 1` is a real one: the Core has it from "`γ` small",
+and nothing else in the statement gives it. -/
+theorem abs_boxGaussianLog_le (hG : G.LieInput) {𝔫 : StageNumbers C G} (hg : 0 < 𝔫.g n)
+    (hg₁ : 𝔫.g n ≤ 1) (R : SignedPerm (Fin 4)) :
+    |ℓ.boxGaussianLog P Y 𝔫 R hG| ≤
+      (Module.finrank ℝ (LieSpace hG) + |Real.log (haarDensityZero hG)|) *
+        (1 + Real.log (𝔫.g n)⁻¹) * #(ℓ.treatedBoxBonds P Y) := by
+  have h := abs_haarBondConstant_le hG hg hg₁
+  rw [boxGaussianLog, abs_neg, abs_mul, Nat.abs_cast, mul_comm]
+  exact mul_le_mul h (Nat.cast_le.2 (card_le_card sdiff_subset)) (Nat.cast_nonneg _)
+    ((abs_nonneg _).trans h)
+
+/-- **The bound of the constant `c_Y` of a small and old component** (Core, `lem:reduced-regions`
+(ii) and the remark after `eq:step-numbers-bound`): at most `8 (100 M)⁴` bonds have an end in the
+box. -/
+theorem IsSmallOld.abs_boxGaussianLog_le (hY : ℓ.IsSmallOld P.toOperationParams Y)
+    (hG : G.LieInput) {𝔫 : StageNumbers C G} (hg : 0 < 𝔫.g n) (hg₁ : 𝔫.g n ≤ 1)
+    (R : SignedPerm (Fin 4)) :
+    |ℓ.boxGaussianLog P Y 𝔫 R hG| ≤
+      (Module.finrank ℝ (LieSpace hG) + |Real.log (haarDensityZero hG)|) *
+        (1 + Real.log (𝔫.g n)⁻¹) * (8 * (100 * C.M) ^ 4) := by
+  have hlog : 0 ≤ Real.log (𝔫.g n)⁻¹ := Real.log_nonneg ((one_le_inv₀ hg).2 hg₁)
+  refine (Label.abs_boxGaussianLog_le hG hg hg₁ R).trans ?_
+  gcongr
+  exact_mod_cast hY.isFreeDataRegion.card_bondsMeeting_le
+
+end Label
 
 end CoreLean.WilsonLoop

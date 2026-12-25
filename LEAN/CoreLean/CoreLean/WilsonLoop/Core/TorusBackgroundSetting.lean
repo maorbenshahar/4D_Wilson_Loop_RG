@@ -147,16 +147,6 @@ theorem eventuallyEq_gaussianNormalisation_stepBackground [ConnectedSpace G.carr
   rw [stepBackgroundField, SupportField.restrict_extend]
   exact h.2.2
 
-/-- **Polarisation coefficients depend only on the germ at zero** ([WL]
-`eq:polarisation-coefficient`, Core `def:polarisation`). -/
-theorem polarisationBeta_congr {d n : ℕ} [NeZero n] {E A : Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-    [NormedAddCommGroup A] [NormedSpace ℝ A]
-    {F F' : (Fin (d + 2) × (Fin (d + 2) → ZMod n) → E) → A} (h : F =ᶠ[𝓝 0] F') :
-    polarisationBeta F = polarisationBeta F' := by
-  simp only [polarisationBeta, polarisationMoment, polarisationKernel, polarisationCoeff,
-    polarisation_congr h]
-
 /-- **The moment of the order zero family is independent of the setting on a fixed torus**
 ([WL] `lem:zero-coupling-family`, `eq:beta-split`). The two scale records may present the
 same torus at different indices of the two chains. -/
