@@ -296,10 +296,8 @@ theorem sum_exp_neg_linSize_scaleDomain_le (hL : 49 ≤ C.L) (hjn : j < n) (hn :
   have hL0 : (0 : ℝ) < C.L := by exact_mod_cast C.L_pos
   -- `ν = (20/9)^m / 2` is at least `1`, `m / 2` and `(10/9)^m`
   set ν : ℝ := (20 / 9) ^ m / 2 with hν
-  have hbern : 1 + (m : ℝ) * (11 / 9) ≤ (20 / 9) ^ m := by
-    have := one_add_mul_le_pow (a := (11 / 9 : ℝ)) (by norm_num) m
-    norm_num at this ⊢
-    exact this
+  have hbern : 1 + (m : ℝ) * (11 / 9) ≤ (20 / 9) ^ m :=
+    (one_add_mul_le_pow (by norm_num) m).trans_eq (by norm_num)
   have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast (by omega : 1 ≤ m)
   have hν1 : 1 ≤ ν := by rw [hν]; linarith
   have hνm : (m : ℝ) / 2 ≤ ν := by rw [hν]; linarith
@@ -390,10 +388,8 @@ theorem sum_sum_exp_neg_linSize_scaleDomain_le (hL : 49 ≤ C.L) (hn : n ≤ C.k
   -- the terms decrease geometrically in `m = n - j`
   have hterm : ∀ i : ℕ, Real.exp (-(c * (10 / 9) ^ (i + 1))) ≤
       Real.exp (-(10 / 9 * c)) * (1 / 2) ^ i := fun i ↦ by
-    have hbern : 1 + (i : ℝ) * (1 / 9) ≤ (10 / 9) ^ i := by
-      have := one_add_mul_le_pow (a := (1 / 9 : ℝ)) (by norm_num) i
-      norm_num at this ⊢
-      exact this
+    have hbern : 1 + (i : ℝ) * (1 / 9) ≤ (10 / 9) ^ i :=
+      (one_add_mul_le_pow (by norm_num) i).trans_eq (by norm_num)
     have h2 : Real.exp (-1) ≤ 1 / 2 := by
       rw [Real.exp_neg, one_div]
       exact inv_anti₀ two_pos (by linarith [Real.add_one_le_exp (1 : ℝ)])

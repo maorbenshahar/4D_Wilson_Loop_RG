@@ -14,11 +14,11 @@ public section
 
 namespace Finset
 
-variable {ι κ M : Type*} [AddCommMonoid M] [PartialOrder M] [IsOrderedAddMonoid M]
+variable {ι κ M : Type*} [AddCommMonoid M] [PartialOrder M] [AddLeftMono M]
 
 /-- **The union bound for finite sums**: if every element of `s` lies in one of the sets `u k`,
 `k ∈ t`, on which `f` is nonnegative, then `∑ i ∈ s, f i ≤ ∑ k ∈ t, ∑ i ∈ u k, f i`.  For
-infinite sums in `ℝ≥0∞` it is `ENNReal.tsum_biUnion_le`. -/
+infinite sums, as in `ℝ≥0∞`, it is `tsum_biUnion_le`. -/
 theorem sum_le_sum_sum_of_forall_exists_mem {s : Finset ι} {t : Finset κ} {u : κ → Finset ι}
     {f : ι → M} (h : ∀ i ∈ s, ∃ k ∈ t, i ∈ u k) (hf : ∀ k ∈ t, ∀ i ∈ u k, 0 ≤ f i) :
     ∑ i ∈ s, f i ≤ ∑ k ∈ t, ∑ i ∈ u k, f i := by
