@@ -322,8 +322,7 @@ every `X ∈ 𝒳` of the first factor of `outerVariableWeight` at the outer var
 restriction of `A` to `𝖡^out_{Z_{j+1} ∩ X}`. -/
 theorem AreSmallOld.regionIndicator_eq_mul_prod_outerVariableAt
     {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
-    (hP : P.oldOrder n ≤ j) (hΩ : (C.r (j + 1) (hj.trans_le ℓ.ord_le)).IsUnion (ℓ.Ω (j + 1)))
-    (hΛ : (C.r (j + 1) (hj.trans_le ℓ.ord_le)).IsUnion (ℓ.Λ (j + 1)))
+    (hP : P.oldOrder n ≤ j) (hΩ : ℓ.RegionsOfCubes) (hℓ : ℓ.ConfinedRelics)
     {R : Finset (C.s (j + 1) (hj.trans_le ℓ.ord_le)).Idx}
     (hR : ∀ X ∈ 𝒳, ∀ c ∈ R, parent (C.s (j + 1) (hj.trans_le ℓ.ord_le))
       (C.r (j + 1) (hj.trans_le ℓ.ord_le)) c ∉ ℓ.stepLargeCubes X j hj)
@@ -337,7 +336,7 @@ theorem AreSmallOld.regionIndicator_eq_mul_prod_outerVariableAt
         (C.pieceIndicator hk Ω R t (Z \ 𝒳.biUnion fun X ↦ ℓ.stepLargeCubes X j hj) a *
           ∏ X ∈ 𝒳, C.pieceIndicator hk Ω ∅ t (ℓ.stepLargeCubes X j hj)
             (fluctMagnitude (𝔫.g j) (ℓ.outerVariableAt X 𝔫 j hj fun b ↦ A b))) :=
-  h𝒳.regionIndicator_eq_mul_prod hP hj hΩ hΛ hR fun X _ b hb hbX ↦ by
+  h𝒳.regionIndicator_eq_mul_prod hP hj hΩ hℓ hR fun X _ b hb hbX ↦ by
     rw [fluctMagnitude, fluctMagnitude,
       outerVariableAt_apply (X := X) (fun b ↦ A b) ⟨b, mem_inter.2 ⟨hb, hbX⟩⟩]
 
