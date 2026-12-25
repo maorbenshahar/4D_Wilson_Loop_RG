@@ -457,8 +457,10 @@ end IsSmallOld
 namespace RChoice
 
 /-- **The treated components are small and old** (Core, `def:r-operation`(ii)): the property of
-the choices of an operation which `Label.RChoice` does not record. -/
-def TreatsSmallOld (ρ : ℓ.RChoice) (P : OperationParams) : Prop :=
+the choices of an operation which `Label.RChoice` does not record.  It is reducible, so that the
+API of `Label.AreSmallOld` applies to a proof `hρ` by dot notation (`hρ.chainOuterSeq`) with terms
+that rewriting sees as well typed. -/
+abbrev TreatsSmallOld (ρ : ℓ.RChoice) (P : OperationParams) : Prop :=
   ℓ.AreSmallOld P ρ.treated
 
 /-- **The treated components of an operation** (Core, `def:r-operation`(ii), the new label after
