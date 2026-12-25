@@ -1546,6 +1546,7 @@ public import CoreLean.WilsonLoop.Core.SupportBackgroundBase
 public import CoreLean.WilsonLoop.Core.SupportBackgroundField
 public import CoreLean.WilsonLoop.Core.SupportBridge
 public import CoreLean.WilsonLoop.Core.SupportComparisonCritical
+public import CoreLean.WilsonLoop.Core.SupportContinuation
 public import CoreLean.WilsonLoop.Core.SupportEnlarge
 public import CoreLean.WilsonLoop.Core.SupportFieldCast
 public import CoreLean.WilsonLoop.Core.SupportFieldRestrict
