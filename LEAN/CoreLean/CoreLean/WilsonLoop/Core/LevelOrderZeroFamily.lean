@@ -18,7 +18,7 @@ three results together along the chain for the families without the covariance o
 (`ZeroCouplingSetting.exists_localRegularTerms_normalisationFamily_chain`,
 `ZeroCouplingSetting.HasNormalisationFamilyChain`), as the part of order zero of the common
 statement for the families of the levels (`ZeroCouplingSetting.exists_regularTerms_level_chain`,
-`Core/LevelFamilyChain.lean`, which rests on one sorried step).  It derives from it the families of
+`Core/LevelFamilyChain.lean`).  It derives from it the families of
 regular terms which give the functionals of the levels, along the chain
 (`ZeroCouplingSetting.exists_regularTerms_levelFunction_chain`) and on one torus
 (`ZeroCouplingSetting.exists_regularTerms_levelFunction`), read in upstream's language in
@@ -126,8 +126,7 @@ The covariance of the sum (`def:regular-terms`(iv)) follows from the identity an
 whole family); `HasNormalisationFamilyChain.hasFamilyChain_levelFunction` adds it.
 
 It is the part of order zero of `exists_regularTerms_level_chain`, which asserts it together with
-the families of the fluctuation integral, for the same numbers and constants, and rests on the
-sorried `exists_regularTerms_regularLevelSets_step`. -/
+the families of the fluctuation integral, for the same numbers and constants. -/
 theorem exists_localRegularTerms_normalisationFamily_chain [ConnectedSpace G.carrier] (hL : Odd L)
     (h49 : 49 ≤ L) (hsimple : G.IsSimple) :
     ∃ K : RegularFamilyNumbers G L, ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,

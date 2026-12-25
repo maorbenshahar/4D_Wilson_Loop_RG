@@ -21,7 +21,7 @@ domains which are small in the smaller torus, because the steps up to `n` are ma
 the same couplings and the same coefficients `β_1, …, β_n`.  This is stated here for `𝐄_fl`, as
 the last level of the common statement for the families of the levels
 (`ZeroCouplingSetting.exists_regularTerms_level_chain`, `Core/LevelFamilyChain.lean`, proved there
-by induction on the level from a sorried step).
+by induction on the level).
 The convergence of the moments of the step `n + 1`, given the coefficients of the earlier steps, is
 derived from it; the recursion on the steps is in `Core/StepBeta.lean`.
 
@@ -50,7 +50,6 @@ derived from it; the recursion on the steps is in `Core/StepBeta.lean`.
   `thm:small-field-step`) and for `𝐄_0` (`lem:pair-terms`); for `𝐄_fl` they follow from
   `thm:fluctuation-integral`(ii), (iii) with `prop:activity-locality`, or for the difference
   `𝐄 - 𝐄_0`.
-* **What is owed** for the proof is in the module documentation of `Core/LevelFamilyChain.lean`.
 
 ## References
 
@@ -100,9 +99,8 @@ In the source the constant is `0` modulo `2πi`, `exp Σ_X 𝖤(X)` being the fl
 `κ ≥ κ₃` is arbitrary; here the numbers and `κ` are chosen before the regime, as for the families of
 order zero (`Core/LevelRegularFamily.lean`).
 
-It is the last level of the second part of `exists_regularTerms_level_chain`, which rests on the
-sorried step of the induction on the levels (`exists_regularTerms_regularLevelSets_step`); what that
-step needs is in the module documentation of `Core/LevelFamilyChain.lean`. -/
+It is the last level of the second part of `exists_regularTerms_level_chain`, proved by
+induction on the levels (`exists_regularTerms_regularLevelSets_step`). -/
 theorem exists_regularTerms_fluctFunctional_chain [ConnectedSpace G.carrier] (hL : Odd L)
     (h49 : 49 ≤ L) (hsimple : G.IsSimple) :
     ∃ K : RegularFamilyNumbers G L, ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
