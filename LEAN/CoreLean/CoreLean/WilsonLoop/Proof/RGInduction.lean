@@ -59,6 +59,7 @@ public import CoreLean.WilsonLoop.Core.StepLocality
 public import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
 public import CoreLean.WilsonLoop.Core.StepNumbersBound
 public import CoreLean.WilsonLoop.Core.StepZetaComponents
+public import CoreLean.WilsonLoop.Core.ThirdLinkBase
 public import CoreLean.WilsonLoop.Core.TreatedMeasureLocality
 public import CoreLean.WilsonLoop.Core.WeightedDistancePaths
 public import CoreLean.WilsonLoop.Core.ZoneRootConditions
@@ -799,6 +800,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.exists_isChainCut
   have _ := @exists_hasLieValuedAverages
   have _ := @Label.RChoice.ChainHyp.retainedSecondProjectedGreen_chainCutSource
+  -- lem:third-link-identity: `U_{1,2}` at the sequence of the label, and the support of the
+  -- constraint field `𝔟^{(0)}_{1,2}`
+  have _ := @Label.RChoice.ChainHyp.principalConstraintField_label_eq_zero
   -- def:gauged-move: the members of the chain at a pair are gauged moves (cor:chain-gauged,
   -- def:chain-pair): the axial gauge, the locality, the holomorphy, and the averages on the layers
   have _ := @DomainSeq.axialOnBlock_gaugedMove

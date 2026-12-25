@@ -341,6 +341,20 @@ theorem isMinimal_restrict_chainBoxField
     (H.isRegularData_box.mono (le_max_right _ _)) (hreg.mono (le_max_left _ _))
     (H.isMinimal_chainBoxMember HU) (restrict_mem_fieldsWithData_averages _ _ _ _)
 
+/-- **The averages of `U_{1,2}` on the layers of the cut sequence are its data `𝖵^c`** (Core,
+`def:chain-members`(i)): on every bond of a layer with both ends in `W⁺`. -/
+theorem averages_chainCutField_of_mem_chainCutSeq
+    (HU : (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
+      ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
+    {j : ℕ} (hj : j ≤ C.k) {b : Fin 4 × Site (C.cellNum j)}
+    (hb : b ∈ (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).layerBonds j hj)
+    (hbW : b ∈ C.bondsWithin j hj ℓ.supportPlus) :
+    Data.averages 𝔟.hr (hρ.chainCutField 𝔟 hL V W₀) j b.1 b.2 =
+      ℓ.chainCutData P ρ.treated V W₀ j b.1 b.2 := by
+  have hbW := Scales.mem_bondsWithin.1 hbW
+  rw [Data.averages_apply_of_le _ _ hj]
+  exact (H.isMinimal_chainCutMember HU).1.2 j hj b hb hbW.1 hbW.2
+
 /-- **On the inner bonds the averages of `U_1` are the data `𝖵^c`** (Core,
 `prop:chain-domains`(ii)): on every bond of a layer of the outer part of the cut sequence with both
 ends in `𝒴 ∩ W⁺`, in particular on the inner bonds of its localisations. -/
@@ -353,10 +367,10 @@ theorem averages_chainCutField_of_mem
     Data.averages 𝔟.hr (hρ.chainCutField 𝔟 hL V W₀) j b.1 b.2 =
       ℓ.chainCutData P ρ.treated V W₀ j b.1 b.2 := by
   simp only [Scales.mem_bondsWithin, mem_inter] at hbW
-  rw [Data.averages_apply_of_le _ _ hj]
-  exact (H.isMinimal_chainCutMember HU).1.2 j hj b
+  exact H.averages_chainCutField_of_mem_chainCutSeq HU hj
     (mem_layerBonds_chainCutSeq_of_chainOuterSeq _ _ hb
-      (Scales.mem_bondsWithin.2 ⟨hbW.1.1, hbW.2.1⟩)) hbW.1.2 hbW.2.2
+      (Scales.mem_bondsWithin.2 ⟨hbW.1.1, hbW.2.1⟩))
+    (Scales.mem_bondsWithin.2 ⟨hbW.1.2, hbW.2.2⟩)
 
 /-- **On the inner bonds the averages of `U_{n,Λ}` are the data `𝖵^Λ`** (Core,
 `prop:chain-domains`(ii)): on every bond of a layer of the new sequence with both ends in
