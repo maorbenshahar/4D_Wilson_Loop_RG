@@ -60,6 +60,7 @@ public import CoreLean.WilsonLoop.Core.StepZetaComponents
 public import CoreLean.WilsonLoop.Core.TreatedMeasureLocality
 public import CoreLean.WilsonLoop.Core.WeightedDistancePaths
 public import CoreLean.WilsonLoop.Core.ZoneRootConditions
+public import CoreLean.WilsonLoop.Proof.BoxPairNumbers
 public import CoreLean.WilsonLoop.Proof.ConditionalWord
 public import CoreLean.WilsonLoop.Proof.ConstructionSystem
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
@@ -940,11 +941,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @CubeTestParams.boxPairBackground_of_rows_eq
   have _ := @CubeTestParams.IsBoxPairCentre.boxPairConfig_eq
   have _ := @Label.IsSmallOld.exists_boxPairReference_eq_averages
-  -- its centre exists for the numbers of prop:free-data and prop:box-general, and the gauge
-  -- transformation of the move has values in G
-  have _ := @HasSupportMovedMinimiser.exists_isBoxPairCentreAt
-  -- the box at a pair: its four objects are defined and near those of the box (prop:box-pair)
-  have _ := @HasSupportMovedMinimiser.exists_boxPairProperty
+  -- the box at a pair: its four objects are defined and near those of the box (prop:box-pair), with
+  -- a centre which exists by lem:support-moved-minimiser
+  have _ := @MinimiserConstants.eventually_exists_boxPairProperty
   -- the four objects of the box at a pair are holomorphic
   have _ := @CubeTestParams.IsBoxPairDefined.analyticAt_boxPairReference.{0}
   sorry
