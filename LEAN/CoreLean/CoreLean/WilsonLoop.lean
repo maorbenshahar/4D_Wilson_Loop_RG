@@ -127,6 +127,7 @@ public import CoreLean.WilsonLoop.Core.BlochVertexFamilyGerm
 public import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
 public import CoreLean.WilsonLoop.Core.BlochVertexFibreCalculus
 public import CoreLean.WilsonLoop.Core.BlochVertexFibres
+public import CoreLean.WilsonLoop.Core.BlochVertexFieldMap
 public import CoreLean.WilsonLoop.Core.BlochVertexProjection
 public import CoreLean.WilsonLoop.Core.BlochVertexSymbolsOn
 public import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
