@@ -304,8 +304,9 @@ variable {C : CubeSystem} {ord : ℕ} {hk : ord < C.k} {Ω Ω' : Finset (C.r (or
   {R R' : Finset (C.s (ord + 1) hk).Idx} {F F' : Finset (Fin 4 × Site (C.cellNum ord))}
   {X Λ : Finset (C.r (ord + 1) hk).Idx}
 
+variable (hk) in
 /-- The side of the cells of `T^{(n)}` divides that of the cubes of `𝗋_{n+1}`. -/
-theorem cells_side_dvd_r_succ (hk : ord < C.k) :
+theorem cells_side_dvd_r_succ :
     (C.cells ord hk.le).side ∣ (C.r (ord + 1) hk).side :=
   (C.cells_side_dvd_pi_succ hk).trans (C.pi_side_dvd_r hk)
 
