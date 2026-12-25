@@ -71,7 +71,7 @@ theorem siteDist_le_of_Ω_subset (h : ∀ i, D'.Ω i ⊆ D.Ω i) (x z : Site S.s
   exact this
 
 /-- `ϱ = R L^e > 0`. -/
-private theorem sep_pos : 0 < (R : ℝ) * (S.L : ℝ) ^ e := by
+theorem sep_pos : 0 < (R : ℝ) * (S.L : ℝ) ^ e := by
   have h₁ : (0 : ℝ) < R := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne R)
   have h₂ : (0 : ℝ) < S.L := by exact_mod_cast S.L_pos
   positivity
@@ -87,8 +87,9 @@ theorem abs_sc_sub_sc_le (x z : Site S.size) :
 
 variable {ε : ℝ}
 
-/-- `L^{d(x, z) / ϱ} ≤ e^{ε d(x, z)}`, in logarithms. -/
-private theorem log_mul_div_le (hε : Real.log S.L ≤ ε * (R * (S.L : ℝ) ^ e)) {t : ℝ} (ht : 0 ≤ t) :
+/-- `t / ϱ` layers change the spacing by a factor of at most `e^{ε t}`, in logarithms:
+`log L · t / ϱ ≤ ε t`, `ϱ = R L^e`, if `log L ≤ ε ϱ`. -/
+theorem log_mul_div_sep_le (hε : Real.log S.L ≤ ε * (R * (S.L : ℝ) ^ e)) {t : ℝ} (ht : 0 ≤ t) :
     Real.log S.L * (t / (R * (S.L : ℝ) ^ e)) ≤ ε * t := by
   have hϱ : 0 < (R : ℝ) * (S.L : ℝ) ^ e := sep_pos
   rw [mul_div_assoc', div_le_iff₀ hϱ]
@@ -104,13 +105,34 @@ theorem spacingAt_le_mul_exp (hε : Real.log S.L ≤ ε * (R * (S.L : ℝ) ^ e))
   have h₁ := (le_abs_self _).trans (D.abs_sc_sub_sc_le z x)
   rw [D.siteDist_comm z x] at h₁
   have h₂ := mul_le_mul_of_nonneg_left h₁ hlog
-  have h₃ := log_mul_div_le hε (D.siteDist_nonneg x z)
+  have h₃ := log_mul_div_sep_le hε (D.siteDist_nonneg x z)
   calc D.spacingAt z = Real.exp (Real.log S.L * ((D.toDomSeq.sc z : ℝ) - S.k)) :=
         S.spacing_eq_exp _
     _ ≤ Real.exp (Real.log S.L + ε * D.siteDist x z +
           Real.log S.L * ((D.toDomSeq.sc x : ℝ) - S.k)) := Real.exp_le_exp.2 (by linarith)
     _ = S.L * Real.exp (ε * D.siteDist x z) * D.spacingAt x := by
         rw [Real.exp_add, Real.exp_add, Real.exp_log hL, ← S.spacing_eq_exp, spacingAt]
+
+variable (D) in
+/-- A site of the layer `j(x)` does not lie in `Ω_{j(x)+1}`, on the torus. -/
+theorem emb_notMem_toContSeq_Ω (x : Site S.size) :
+    S.emb x ∉ D.toSeqDom.toContSeq.Ω (D.toDomSeq.sc x + 1) := by
+  rw [D.toSeqDom.toContSeq_Ω, D.emb_mem_toSeqDom_Ω']
+  exact fun h ↦ D.toDomSeq.not_mem_sc_succ x (D.mem_toDomSeq_Ω.2 h)
+
+variable (D) in
+/-- `a_{j(x)+1} = L a(x)`, on the torus. -/
+theorem toContSeq_a_sc_succ (x : Site S.size) :
+    D.toSeqDom.toContSeq.a (D.toDomSeq.sc x + 1) = S.L * D.spacingAt x := by
+  rw [← D.toSeqDom.toContSeq.L_mul_a]
+  exact congrArg ((S.L : ℝ) * ·) ((D.toSeqDom.sp_eq_aa _).symm.trans (S.sp_eq_spacing _))
+
+variable (D) in
+/-- The separation of the sequence on the torus is `R L^e`. -/
+theorem toContSeq_RM : D.toSeqDom.toContSeq.RM = R * (S.L : ℝ) ^ e := by
+  change ((R * S.L ^ e : ℕ) : ℝ) = _
+  push_cast
+  rfl
 
 /-- **The `ℓ¹`-distance is bounded through the weighted distance**,
 `|x - z|₁ ≤ L a(x) d(x, z) e^{ε d(x, z)}`, if `log L ≤ ε R L^e` (compare Core,
@@ -122,27 +144,18 @@ theorem spacing_zero_mul_d1_le (hε : Real.log S.L ≤ ε * (R * (S.L : ℝ) ^ e
       S.L * D.spacingAt x * (D.siteDist x z * Real.exp (ε * D.siteDist x z)) := by
   have hL : (0 : ℝ) < S.L := by exact_mod_cast S.L_pos
   have hϱ : 0 < (R : ℝ) * (S.L : ℝ) ^ e := sep_pos
-  have hx : S.emb x ∉ D.toSeqDom.toContSeq.Ω (D.toDomSeq.sc x + 1) := by
-    rw [D.toSeqDom.toContSeq_Ω, D.emb_mem_toSeqDom_Ω']
-    exact fun h ↦ D.toDomSeq.not_mem_sc_succ x (D.mem_toDomSeq_Ω.2 h)
-  have ha : D.toSeqDom.toContSeq.a (D.toDomSeq.sc x + 1) = S.L * D.spacingAt x := by
-    rw [← D.toSeqDom.toContSeq.L_mul_a]
-    exact congrArg ((S.L : ℝ) * ·) ((D.toSeqDom.sp_eq_aa _).symm.trans (S.sp_eq_spacing _))
-  have hRM : D.toSeqDom.toContSeq.RM = R * (S.L : ℝ) ^ e := by
-    change ((R * S.L ^ e : ℕ) : ℝ) = _
-    push_cast
-    rfl
   have key : ∀ r, D.siteDist x z < r →
       S.spacing 0 * d1 x z ≤ S.L * D.spacingAt x * (r * Real.exp (ε * r)) := fun r hr ↦ by
     have hr₀ := (D.siteDist_nonneg x z).trans_lt hr
-    have h := D.toSeqDom.toContSeq.dist1_lt_of_wdist_lt (hRM ▸ hϱ) hx (x := S.emb z) (r := r) (by
+    have h := D.toSeqDom.toContSeq.dist1_lt_of_wdist_lt (D.toContSeq_RM ▸ hϱ)
+      (D.emb_notMem_toContSeq_Ω x) (x := S.emb z) (r := r) (by
       rw [siteDist_eq_toReal_wdist] at hr
       exact (ENNReal.lt_ofReal_iff_toReal_lt (wdist_ne_top _ _ _)).2 hr)
     replace h := (Scales.dist1_emb z x).symm.trans_lt h
-    rw [Transports.d1_comm, ha, hRM] at h
+    rw [Transports.d1_comm, D.toContSeq_a_sc_succ, D.toContSeq_RM] at h
     have hpow : (S.L : ℝ) ^ (r / (R * (S.L : ℝ) ^ e)) ≤ Real.exp (ε * r) := by
       rw [Real.rpow_def_of_pos hL]
-      exact Real.exp_le_exp.2 (log_mul_div_le hε hr₀.le)
+      exact Real.exp_le_exp.2 (log_mul_div_sep_le hε hr₀.le)
     have hb := D.spacingAt_pos x
     calc S.spacing 0 * d1 x z = d1 x z * S.spacing 0 := mul_comm _ _
       _ ≤ S.L * D.spacingAt x * (S.L : ℝ) ^ (r / (R * (S.L : ℝ) ^ e)) * r := h.le

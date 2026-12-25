@@ -41,7 +41,8 @@ determining set `𝐁'` and the weighted distance `d'`.  The number `δ` is the 
   `M_c`.  The bound of the units has the second one for `R` and `L^e` of the given sequence, whose
   block size is at least `M_c` and whose separation is at least `27` in the Core.
 * `|z - x|₁ ≤ r(d)` does not need the path of bonds of (iii): it follows from the Lipschitz paths of
-  the weighted distance (`DomainSeq.spacing_zero_mul_d1_le`).
+  the weighted distance (`DomainSeq.spacing_zero_mul_d1_le`).  The path of bonds is in
+  `Core/WeightedDistancePaths.lean`.
 
 ## References
 
