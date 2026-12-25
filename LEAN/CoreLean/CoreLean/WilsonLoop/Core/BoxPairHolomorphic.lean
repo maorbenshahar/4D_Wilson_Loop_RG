@@ -10,17 +10,26 @@ The four objects `V^r_Λ[𝐔]`, `U^r_0[𝐔]`, `𝔸_0[𝐔]` with `u_0[𝐔]`,
 the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) are "holomorphic functions of `A'` where they
 are defined" (the remark after the definition).  They read `𝐔 = e^{ia₀A'}U` through `W = M^n(𝐔)`
 only, on the bonds of `T^{(n)}` in `X`; so the statements are for a family `W(e)` which is
-holomorphic on these bonds.
+holomorphic on these bonds.  The objects are defined at `W` if the functions which enter them are
+defined at their arguments; for a small and old component and small `A'` this is a part of
+`prop:box-pair` (`HasSupportMovedMinimiser.exists_boxPairProperty` in `BoxPairNear`).
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.CubeTestParams.IsBoxPairDefined`: the four objects are defined at `W`.
+* `CoreLean.WilsonLoop.CubeTestParams.IsBoxPairDefined`: the objects (i)–(iii) are defined at `W`,
+  and (iv) on the bonds of the layer `n`.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.CubeTestParams.IsBoxPairDefined.analyticAt_boxPairRows`,
+  `analyticAt_boxPairField`: the field `B'` and the field `V^r_Λ[𝐔]` before its
+  gauge transformation are holomorphic.
 * `CoreLean.WilsonLoop.CubeTestParams.IsBoxPairDefined.analyticAt_boxPairBackground`,
-  `analyticAt_boxPairConfig`, `analyticAt_boxPairForm`, `analyticAt_boxPairGauge`,
-  `analyticAt_boxPairReference`: the holomorphy.
+  `analyticAt_boxPairConfig`, `analyticAt_boxPairForm`, `analyticAt_boxPairGauge`: so are the
+  objects (i)–(iii).
+* `CoreLean.WilsonLoop.CubeTestParams.IsBoxPairDefined.analyticAt_boxPairReference`: so is
+  `V_0[𝐔]` on a bond of the layer `n`, and on a bond of a layer `i < n` at which the average of
+  `e^{ia₀𝔸_0[𝐔]}` is defined.
 
 ## References
 
