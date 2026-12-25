@@ -315,15 +315,8 @@ minimal sequence of `Λ` (Core, the proof of `prop:box-general`(iii): "this laye
 whose distance from the complement of `Λ_X` is `M a_n ≥ 4M_c a_n`"). -/
 theorem subset_freeSeq_Ω_of_distGE (hL : 28 ≤ C.L) (hMc : P.eMc ≤ C.eM₂) (hM₁ : P.M₁ ≤ C.L ^ P.eMc)
     {T : Finset (Site C.size)} (h : DistGE (C.M * C.L ^ n) T Λᶜ) :
-    T ⊆ (P.freeSeq n hn Λ).Ω n := by
-  have hsize : 20 * C.L ^ P.eMc ≤ C.M := calc
-    _ ≤ C.L ^ 2 * C.L ^ P.eMc := Nat.mul_le_mul_right _ (by nlinarith)
-    _ = C.L ^ (P.eMc + 2) := by ring
-    _ ≤ C.M := Nat.pow_le_pow_right C.L_pos
-      ((Nat.add_le_add_right hMc 2).trans C.eM₂_add_two_le)
-  exact subset_minimalSeq_Ω_of_distGE le_rfl (h.symm.mono
-    ((minimalDepth_le_twenty_mul hM₁ n).trans (Nat.mul_le_mul_right _ hsize)) Subset.rfl
-      Subset.rfl)
+    T ⊆ (P.freeSeq n hn Λ).Ω n :=
+  (subset_siteNbhd _ _).trans (P.siteNbhd_subset_freeSeq_Ω_of_distGE h hL hMc hM₁)
 
 end CubeTestParams
 
