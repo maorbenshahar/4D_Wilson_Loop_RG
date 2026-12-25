@@ -25,6 +25,11 @@ after the Hölder exponent `β` of the local domains, whereas the Core chooses t
 `Core/StepWalksExistence.lean`, which keep the order of the Core.  They serve the users who fix `β`
 before the rate.
 
+**The size of the torus.**  The existence statements of this file (`exists_actStep_of_isWalkStep`,
+`exists_isLogWalks_walkLocality`) and `lem:walk-locality` assume `10 · L^{m_M} < L^{m_𝕋}` on every
+step.  This is upstream's condition and is absent from the Core, whose `def:sequence` asks only
+`M ≤ L^{m_𝕋}` (ledger entry 2693).  The statements of `Core/StepWalksExistence.lean` do not have it.
+
 ## Main statements
 
 * `WalkFamilies.ActStep.exists_isSecondEntryWalks` (`lem:unit-second-entry`(ii)),
@@ -34,6 +39,8 @@ before the rate.
   `lem:second-entry`(i).
 * `WalkFamilies.ActStep.walkLocalityConcl`: `lem:walk-locality` for the families of
   `log(Γ_S/γ_r)` of two steps, under every grid map in the region of the steps.
+* `exists_actStep_of_isWalkStep`: upstream's structure `ActStep` exists at the steps of the Core
+  (`IsWalkStep`), with upstream's order of the numbers.
 * `exists_isLogWalks_walkLocality`: numbers, and with them families of `log(Γ_S/γ_r)` of all steps
   at once, which are families of `lem:logarithm-walks` and correspond under the grid maps.
 * `GridMaps.WGrid.WalkLocalityConcl.pairTerms`: the correspondence of two families in the form of
@@ -98,8 +105,9 @@ variable {A X : (LBond (oldSeq S n) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
   (LBond (oldSeq S n) → Matrix (Fin N) (Fin N) ℂ)}
 
 /-- **A form which is symmetric and positive definite on the data on `S` with values in `𝔤`** is so
-in upstream's form, the hypothesis of `UnitRoot.expT` and `UnitRoot.expL`. -/
-theorem realOn_of_isSymmPosDefOn
+in upstream's form, the hypothesis of `UnitRoot.expT` and `UnitRoot.expL`: on the space `realOn` it
+has values in `𝔤`, and it is symmetric and positive definite for the scalar product `formB`. -/
+theorem _root_.ContinuousLinearMap.IsSymmPosDefOn.toRealOn
     (hA : IsSymmPosDefOn (restrS S n Sb) (lieData G (oldSeq S n)) (wpair 1) A) :
     (∀ μ ∈ realOn hG (sBondSet S n Sb), ∀ c, A μ c ∈ G.lie) ∧
       (∀ μ ∈ realOn hG (sBondSet S n Sb), ∀ ν ∈ realOn hG (sBondSet S n Sb),
@@ -147,8 +155,13 @@ end RealData
 
 /-- The numbers `c_cube`, `c_E`, `c_Γ`, `c'_Γ`, `a_w` among upstream's numbers of the families of a
 step. -/
-def _root_.CoreLean.WalkFamilies.ActNums.walkNumbers (F : ActNums) : WalkNumbers :=
-  ⟨F.ccube, F.cE, F.cGam, F.cGam', F.aw⟩
+@[simps]
+def _root_.CoreLean.WalkFamilies.ActNums.walkNumbers (F : ActNums) : WalkNumbers where
+  ccube := F.ccube
+  cE := F.cE
+  cGam := F.cGam
+  cGam' := F.cGam'
+  aw := F.aw
 
 /-- **The local domains of numbers below those of a step lie in the local domains of the step**
 (`𝔔_{ΓX}` of `lem:unit-second-entry`), for a smaller `γ` and the radii `R_X = 50L`, `R_W = 200L`. -/
@@ -194,7 +207,9 @@ theorem exists_isStepCoord {Φ : Quad (walkSeq S n mw hmw hC) N}
   ((A.fam ∅ (Set.empty_subset _)).1.expF Φ (isWalkQuad_iff.1 hΦ)).1
 
 /-- **`lem:unit-second-entry`(ii)**: upstream's family of `Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)` of a step, with
-the constants `(C_D, 0, δ_I)`. -/
+the constants `(C_D, 0, δ_I)`.  The constant of the Core is `C_I γ`, with `C_I` independent of `γ`;
+upstream's `exists_actStep` takes `C_D = C_I γ` in its proof, and states only that `C_D` is chosen
+after `γ`. -/
 theorem exists_isSecondEntryWalks (hRX : 32 * S.L ≤ F.RX + 9) (hSb : Sb ⊆ bStarO S n) :
     ∃ b, IsSecondEntryWalks hG Sb (F.dom G γ n (hM := A.hM) (hR := A.hR)) F.aw rM CD F.δI
       (⟨_, (stFU hG A.hD F.hme A.heM F.RW F.RX F.hRW F.hRXW F.γbU Sb).ω, b,
@@ -243,7 +258,7 @@ theorem exists_isInvSqrtWalks (hRX : 32 * S.L ≤ F.RX + 9) (hSb : Sb ⊆ bStarO
     WalkTermFamily.isPairFunction_iff_seProper.2
       (seProper_stKT A.hD F.hme A.heM F.RW F.RX F.hRW F.hRXW hRX hG _ Sb F.ccube F.cE F.cGam
         F.cGam'U F.γbF F.γbU F.γr), fun Φ hΦ σ hσ hA ↦ ?_⟩
-  obtain ⟨hlie, hsymm, hpos⟩ := realOn_of_isSymmPosDefOn hG hA
+  obtain ⟨hlie, hsymm, hpos⟩ := hA.toRealOn hG
   obtain ⟨X, hXR, hXe, hX⟩ := P.expT Φ (isWalkQuad_iff.1 hΦ) σ hσ hlie hsymm hpos
   exact ⟨X, isInvSqrtOn_of_realOn hG hXR (fun μ hμ ↦ (hX μ hμ).1) (fun μ hμ ↦ (hX μ hμ).2.1)
     (fun μ hμ ↦ (hX μ hμ).2.2.2.1) fun μ hμ ↦ (hX μ hμ).2.2.2.2, hXe⟩
@@ -259,7 +274,7 @@ theorem exists_isLogWalks (hRX : 32 * S.L ≤ F.RX + 9) (hγr : 0 < F.γr) (hSb 
     WalkTermFamily.isPairFunction_iff_seProper.2
       (seProper_stKL A.hD F.hme A.heM F.RW F.RX F.hRW F.hRXW hRX hG _ Sb F.ccube F.cE F.cGam
         F.cGam'U F.γbF F.γbU F.γr), fun Φ hΦ σ hσ hA ↦ ?_⟩
-  obtain ⟨hlie, hsymm, hpos⟩ := realOn_of_isSymmPosDefOn hG hA
+  obtain ⟨hlie, hsymm, hpos⟩ := hA.toRealOn hG
   obtain ⟨X, hXR, hXe, -, hX⟩ := P.expL Φ (isWalkQuad_iff.1 hΦ) σ hσ hlie hsymm hpos
   exact ⟨X, isLogOn_of_realOn hG hγr hA hXR hX, hXe⟩
 
@@ -306,6 +321,24 @@ def withRadii (H : WGrid) (hO : H.InRegion) {e m' : ℕ} (hme : m' + 1 ≤ e)
     hsmall' := B.hsmall'
     hRd := B.hRd
     hpu := B.hpu }
+
+/-- **The conclusion of `lem:walk-locality` does not depend on the radii of the local sequences**
+(`WGrid.withRadii`). -/
+theorem walkLocalityConcl_withRadii_iff {H : WGrid} {hO : H.InRegion} {e m' : ℕ} {hme : m' + 1 ≤ e}
+    {heM : e + 1 ≤ H.T.mM} {heM' : e + 1 ≤ H.T'.mM} {RW₀ : ℕ} {hRW : 30 ≤ RW₀}
+    {hsz : (20 + 2 * RW₀) * H.S.L * H.S.L ^ H.mw ≤ H.S.L ^ H.S.mM}
+    {hsz' : (20 + 2 * RW₀) * H.S'.L * H.S'.L ^ H.mw ≤ H.S'.L ^ H.S'.mM}
+    {hT : 10 * H.S.L ^ H.S.mM < H.S.L ^ H.S.mT} {hT' : 10 * H.S'.L ^ H.S'.mM < H.S'.L ^ H.S'.mT}
+    {hL : 5 ≤ H.S.L} {E₁ E₂ E₁' E₂' : Type*} [NormedAddCommGroup E₁]
+    [NormedSpace ℂ E₁] [NormedAddCommGroup E₂] [NormedSpace ℂ E₂] [NormedAddCommGroup E₁']
+    [NormedSpace ℂ E₁'] [NormedAddCommGroup E₂'] [NormedSpace ℂ E₂'] {T₁ : E₁ → E₁'} {T₂ : E₂ → E₂'}
+    {RW : ℕ} {𝔔 : DomFamily (S := H.T) (hM := H.hM) (hR := H.hR) (N := N)}
+    {𝔔' : DomFamily (S := H.T') (hM := H.hM') (hR := H.hR') (N := N)} {I I' : Type*}
+    {ω : I → RWalk H.hD RW} {K : I → Quad H.T N → E₁ →L[ℂ] E₂} {ω' : I' → RWalk H.hD' RW}
+    {K' : I' → Quad H.T' N → E₁' →L[ℂ] E₂'} :
+    (H.withRadii hO hme heM heM' hRW hsz hsz' hT hT' hL).WalkLocalityConcl T₁ T₂ 𝔔 𝔔' ω K ω' K' ↔
+      H.WalkLocalityConcl T₁ T₂ 𝔔 𝔔' ω K ω' K' :=
+  Iff.rfl
 
 /-- **The conclusion of `lem:walk-locality` depends on the terms at the admissible quadruples
 only.** -/
@@ -360,8 +393,9 @@ theorem _root_.CoreLean.WalkFamilies.ActStep.walkLocalityConcl [NeZero N] {G : G
   have hW : W.inn.InRegion := fun x hx ↦ hO x (H.inner_sub hx)
   have hF := famL_grid W.inn A A' hSb hSb' (fun c hc ↦ (H.lbS_iff hSS c hc).symm) hW
     ⟨fun _ ↦ rfl, fun _ ↦ rfl⟩ hΩ hΩ' hRX hRWX hγ hγr hT rfl rfl hT'
-  exact H.walkLocality_of (H.hsm_of A.size hT) (H.hsm_of' A'.size hT') hc hc'
-    (FamTransport.mono_dom h𝔔 hF)
+  exact WGrid.walkLocalityConcl_withRadii_iff.1 <|
+    W.walkLocality_of (H.hsm_of A.size hT) (H.hsm_of' A'.size hT') hc hc'
+      (FamTransport.mono_dom h𝔔 hF)
 
 /-! ### The existence theorem -/
 
@@ -371,36 +405,43 @@ variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) [CompactSpace G.carrier
   [ConnectedSpace G.carrier] {L : ℕ} (hL : 28 ≤ L)
 
 include hL in
-/-- **Upstream's structure `ActStep` exists at the steps of the Core** (`IsWalkStep`), with
-`γ = γ_U`: for every `β ∈ (0, 1)` there are a radius `r_M` and numbers `F`, which depend on `L`, `G`
-and `β` only, and for every `m_w ≥ m_{w,0}` numbers `ϱ`, `γ_U`, `C_D`, such that every step with
-`10 M < L^{m_𝕋}` and block size `M ≥ ϱ` has the structure (upstream's `exists_actStep`). -/
-theorem exists_actStep_of_isWalkStep (R₀ : SeqDom) (hR₀ : R₀.L = L) {β : ℝ} (hβ : 0 < β)
-    (hβ1 : β < 1) :
-    ∃ (rM : ℝ) (F : ActNums) (mw₀ : ℕ) (ϱ γU CD : ℕ → ℝ), F.RW = 200 * L ∧ F.RX = 50 * L ∧
-      F.β = β ∧ F.walkNumbers.IsSmall (1 / 256) F.aw ∧ 1 ≤ F.γr ∧ 4 ≤ mw₀ ∧ (∀ mw, 0 < γU mw) ∧
-      ∀ {mw : ℕ} {S : SeqDom} {n : ℕ}, mw₀ ≤ mw → ∀ h : IsWalkStep L mw (ϱ mw) 0 S n,
-        10 * S.L ^ S.mM < S.L ^ S.mT → ∀ (hmw : mw ≤ (oldSeq S n).mM)
-          (hC : RetainedBaseCells (oldSeq S n) mw),
-          ActStep hG rM F (S := S) (n := n) h.lt_k hmw hC (γU mw) (CD mw) := by
+/-- **Upstream's structure `ActStep` exists at the steps of the Core** (`IsWalkStep`): upstream's
+`exists_actStep` with the same order of the numbers.  There is `r_max > 0`, which depends on `L`
+and `G` only, such that for every `β ∈ (0, 1)`, every radius `r_M ∈ (0, r_max]` and every `c_J > 0`
+there are numbers `F` with `c_Γ ≤ c_J` and `m_{w,0} ≥ 4`; for every `m_w ≥ m_{w,0}` there are `ϱ`
+and `γ_U`, and for every `γ ∈ (0, γ_U]` a constant `C_D`, such that every step with block size
+`M ≥ ϱ` and `10 M < L^{m_𝕋}` has the structure.  The last condition is upstream's; it is absent from
+the Core, whose `def:sequence` asks only `M ≤ L^{m_𝕋}` (ledger entry 2693). -/
+theorem exists_actStep_of_isWalkStep (R₀ : SeqDom) (hR₀ : R₀.L = L) :
+    ∃ rMax : ℝ, 0 < rMax ∧ ∀ β : ℝ, 0 < β → β < 1 → ∀ rM : ℝ, 0 < rM → rM ≤ rMax →
+      ∀ cJ : ℝ, 0 < cJ → ∃ (F : ActNums) (mw₀ : ℕ) (ϱ γU : ℕ → ℝ) (CD : ℕ → ℝ → ℝ),
+        F.RW = 200 * L ∧ F.RX = 50 * L ∧ F.β = β ∧ F.walkNumbers.IsSmall (1 / 256) F.aw ∧
+        1 ≤ F.γr ∧ F.cGam ≤ cJ ∧ 4 ≤ mw₀ ∧ (∀ mw, 0 < γU mw) ∧
+        ∀ {mw : ℕ} {S : SeqDom} {n : ℕ}, mw₀ ≤ mw → ∀ h : IsWalkStep L mw (ϱ mw) 0 S n,
+          10 * S.L ^ S.mM < S.L ^ S.mT → ∀ γ : ℝ, 0 < γ → γ ≤ γU mw →
+          ∀ (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw),
+            ActStep hG rM F (S := S) (n := n) h.lt_k hmw hC γ (CD mw γ) := by
   subst hR₀
-  obtain ⟨rM, hrM, E⟩ := exists_actStep hG (GaugeGroup.isClosed_mats G)
+  obtain ⟨rMax, hrMax, E⟩ := exists_actStep hG (GaugeGroup.isClosed_mats G)
     (isConnected_iff_connectedSpace.2 inferInstance) R₀ hL
-  obtain ⟨F, mw₀, hRW, hRX, hβF, hc', hcG, hcE, hcc, hc, haw, hγr, -, E⟩ :=
-    E β hβ hβ1 rM hrM le_rfl 1 one_pos
-  have E' (mw : ℕ) : ∃ γU ϱ CD : ℝ, 0 < γU ∧ (mw₀ ≤ mw → ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L →
+  refine ⟨rMax, hrMax, fun β hβ hβ1 rM hrM hrM' cJ hcJ ↦ ?_⟩
+  obtain ⟨F, mw₀, hRW, hRX, hβF, hc', hcG, hcE, hcc, hc, haw, hγr, hcΓ, E⟩ :=
+    E β hβ hβ1 rM hrM hrM' cJ hcJ
+  have E' (mw : ℕ) : ∃ (γU ϱ : ℝ) (CD : ℝ → ℝ), 0 < γU ∧ ∀ γ, 0 < γ → γ ≤ γU → mw₀ ≤ mw →
+      ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L →
       ∀ hj : n + 1 ≤ S.k, 10 * S.L ^ S.mM < S.L ^ S.mT → 27 ≤ S.R → S.Ω (n + 2) = ∅ →
       ϱ ≤ (S.L : ℝ) ^ S.mM → ∀ (hmw : mw ≤ (oldSeq S n).mM)
-        (hC : RetainedBaseCells (oldSeq S n) mw), ActStep hG rM F hj hmw hC γU CD) := by
+        (hC : RetainedBaseCells (oldSeq S n) mw), ActStep hG rM F hj hmw hC γ (CD γ) := by
     by_cases h : mw₀ ≤ mw
     · obtain ⟨γU, ϱ, hγU, H⟩ := E mw h
-      obtain ⟨CD, H⟩ := H γU hγU le_rfl
-      exact ⟨γU, ϱ, CD, hγU, fun _ S n hSL hj hT hR hΩ ↦ H S n hSL hj hT hR hΩ (Or.inl rfl)⟩
-    · exact ⟨1, 0, 0, one_pos, fun h' ↦ (h h').elim⟩
+      choose! CD H using H
+      exact ⟨γU, ϱ, CD, hγU, fun γ hγ hγ' _ S n hSL hj hT hR hΩ ↦
+        H γ hγ hγ' S n hSL hj hT hR hΩ (Or.inl rfl)⟩
+    · exact ⟨1, 0, 0, one_pos, fun _ _ _ h' ↦ (h h').elim⟩
   choose γU ϱ CD hγU E' using E'
-  refine ⟨rM, F, max mw₀ 4, ϱ, γU, CD, hRW, hRX, hβF, ⟨hc', hcG, hcE, hcc, hc, haw, le_rfl⟩, hγr,
-    le_max_right _ _, hγU, fun {mw S n} hmw₀ h hT hmw hC ↦ E' mw ((le_max_left _ _).trans hmw₀) S n
-      h.L_eq h.lt_k hT h.le_R h.Ω_eq_empty ?_ hmw hC⟩
+  refine ⟨F, max mw₀ 4, ϱ, γU, CD, hRW, hRX, hβF, ⟨hc', hcG, hcE, hcc, hc, haw, le_rfl⟩, hγr, hcΓ,
+    le_max_right _ _, hγU, fun {mw S n} hmw₀ h hT γ hγ hγ' hmw hC ↦ E' mw γ hγ hγ'
+      ((le_max_left _ _).trans hmw₀) S n h.L_eq h.lt_k hT h.le_R h.Ω_eq_empty ?_ hmw hC⟩
   have := h.le_blockSize
   rw [← h.L_eq] at this
   exact_mod_cast this
@@ -427,10 +468,11 @@ coordinate settings:
   (`WGrid`, `WGrid.WalkLocalityConcl`: upstream's `lem:walk-locality`), for sets of bonds which
   correspond at the bonds with both ends in `X`.
 
-The rate is chosen after `β`, whereas the Core chooses it from `L` and `G` (see the module
-docstring).  The radius `R_W` is a variable with `R_W = 200L`, since the families of two steps are
-compared at one radius, whereas the block sizes `S.L`, `S'.L` of the two sequences are equal to `L`,
-but not by definition. -/
+The condition `10 M < L^{m_𝕋}` on the steps is upstream's; it is absent from the Core, whose
+`def:sequence` asks only `M ≤ L^{m_𝕋}` (ledger entry 2693).  The rate is chosen after `β`, whereas
+the Core chooses it from `L` and `G` (see the module docstring).  The radius `R_W` is a variable
+with `R_W = 200L`, since the families of two steps are compared at one radius, whereas the block
+sizes `S.L`, `S'.L` of the two sequences are equal to `L`, but not by definition. -/
 theorem exists_isLogWalks_walkLocality :
     ∀ β : ℝ, 0 < β → β < 1 →
       ∃ (γr δ c a Clog : ℝ) (mw₀ : ℕ) (ϱ γU : ℕ → ℝ), 1 ≤ γr ∧ 0 < δ ∧ 0 < c ∧ c ≤ 1 / 256 ∧
@@ -464,8 +506,12 @@ theorem exists_isLogWalks_walkLocality :
       le_rfl, le_rfl, fun _ ↦ one_pos, fun _ h ↦ (hL' ⟨_, h.L_eq⟩).elim,
       fun _ h ↦ (hL' ⟨_, h.L_eq⟩).elim, fun _ _ h ↦ (hL' ⟨_, h.L_eq⟩).elim⟩
   obtain ⟨R₀, hR₀⟩ := hL'
-  obtain ⟨r, F, mw₀, ϱ, γU, CD, hRWF, hRXF, rfl, hF, hγr, hmw₀4, hγU, E⟩ :=
-    exists_actStep_of_isWalkStep hG hL R₀ hR₀ hβ hβ1
+  obtain ⟨r, hr, E⟩ := exists_actStep_of_isWalkStep hG hL R₀ hR₀
+  obtain ⟨F, mw₀, ϱ, γU, CD, hRWF, hRXF, rfl, hF, hγr, -, hmw₀4, hγU, E⟩ :=
+    E β hβ hβ1 r hr le_rfl 1 one_pos
+  -- the structure at `γ = γ_U`, whose local domains contain those of every smaller `γ`
+  replace E {mw : ℕ} {S : SeqDom} {n : ℕ} (hmw₀ : mw₀ ≤ mw) (h : IsWalkStep L mw (ϱ mw) 0 S n)
+      (hT : 10 * S.L ^ S.mM < S.L ^ S.mT) := E hmw₀ h hT (γU mw) (hγU mw) le_rfl
   have hγr0 : 0 < F.γr := one_pos.trans_le hγr
   have hRX {S : SeqDom} (hS : S.L = L) : 32 * S.L ≤ F.RX := by omega
   classical
