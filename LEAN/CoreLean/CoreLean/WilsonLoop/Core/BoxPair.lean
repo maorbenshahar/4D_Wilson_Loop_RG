@@ -34,7 +34,6 @@ bonds of `T^{(n)}` in `X` with no end in `Λ_X`.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.DomainSeq.siteFactor`: the site factors `v_j(y)` of a move.
 * `CoreLean.WilsonLoop.BoxPairCentre`: what the definition needs of the gauge field `U`.
 * `CoreLean.WilsonLoop.CubeTestParams.boxPairBackground`, `boxPairConfig`, `boxPairForm`,
   `boxPairGauge`, `boxPairReference`: `V^r_Λ[𝐔]`, `U^r_0[𝐔]`, `𝔸_0[𝐔]`, `u_0[𝐔]`, `V_0[𝐔]`.
@@ -82,16 +81,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 /-! ### The gauge transformation at the points of a layer -/
-
-/-- **The site factors `v_j(y)` of a move of `W` by `A`** (Core, `eq:site-factors`), read at a fine
-site `x`: the value at the point `y` of the determining set in whose block `x` lies, `j` the scale
-of `y`. -/
-def DomainSeq.siteFactor {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
-    (D : DomainSeq S e he R) (A : Form1 N S.size) (W : Config N S.size) (x : Site S.size) : GLN :=
-  let p := determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0)
-  (principalAdmissibleFactorData D.toSeqDom .mean (W.cast D.size_eq_N0)
-    (AverageHolo.moveC (W.cast D.size_eq_N0) (aC D.toSeqDom • Form1.cast D.size_eq_N0 A)) p.val.1).2
-      (SequenceAverages.crd D.toSeqDom p.val.1 p.val.2)
 
 /-- **What `def:box-pair` needs of the gauge field `U`** (Core): the field `V = M^n(U)` of
 `T^{(n)}`; the radius `ε` of the polydisc and the bound of the function `B(B')` of

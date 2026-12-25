@@ -307,11 +307,10 @@ theorem FreeDataProperty.exists_isBoxBackgroundFamily {ε₁ B₈ : ℝ}
     pairForm P.hG (C.bondsMeeting n hn Λ) (C.outerBonds n hn Z Λ) (Bf B', B')
   have hXC : ∀ B' μ x, X B' μ x ∈ G.lieC := fun B' ↦ pairForm_mem_lieC _ _
   have hXn : ∀ B', ‖B'‖ ≤ ε₁ → ∀ μ x, ‖X B' μ x‖ ≤ a := fun B' hB' ↦
-    norm_pairForm_apply_le hdisj ha₀ (hBf B' fun c ↦ (norm_le_pi_norm B' c).trans hB')
+    norm_pairForm_apply_le hdisj ha₀ (fun c ↦ (norm_le_pi_norm (Bf B') c).trans (hBf B' hB'))
       fun c ↦ (norm_le_pi_norm B' c).trans (hB'.trans hεa)
   have hXd : DifferentiableOn ℂ X (Metric.closedBall 0 ε₁) :=
-    (pairForm P.hG _ _).differentiable.comp_differentiableOn ((hd.mono fun B' hB' c ↦
-      (norm_le_pi_norm B' c).trans (mem_closedBall_zero_iff.1 hB')).prodMk differentiableOn_id)
+    (pairForm P.hG _ _).differentiable.comp_differentiableOn (hd.prodMk differentiableOn_id)
   let R : Form1 N (C.cellNum n) →L[ℂ] (C.bondsMeeting n hn Λ → Mat) :=
     ContinuousLinearMap.pi fun c ↦ (ContinuousLinearMap.proj (R := ℂ) c.1.2).comp
       (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 4 ↦ Site (C.cellNum n) → Mat) c.1.1)

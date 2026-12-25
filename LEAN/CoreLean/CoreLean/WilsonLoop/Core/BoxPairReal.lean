@@ -27,15 +27,13 @@ points of `T^{(n)}` in `Λ_X` belong, `g` is the inverse of the site factor
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.DomainSeq.moveGauge`: the gauge transformation of a gauged move.
 * `CoreLean.WilsonLoop.CubeTestParams.IsBoxPairCentre`: the gauge field `U` and its objects are as
   the Core has them before `def:box-pair`.
-* `CoreLean.WilsonLoop.CubeTestParams.boxPairData`: the averages of `U^r_0` in `Λ_X`.
-* `CoreLean.WilsonLoop.CubeTestParams.boxForm`: `𝔸_0`.
+* `CoreLean.WilsonLoop.CubeTestParams.boxAverageData`: the averages of a field in `Λ_X`.
+* `CoreLean.WilsonLoop.CubeTestParams.boxForm`: the form `𝔸_0` of a field.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.DomainSeq.gaugedMove_eq_gauge`, `moveGauge_mul_siteFactor`.
 * `CoreLean.WilsonLoop.DomainSeq.IsSupportBackgroundBase.exists_gauge_complexAxialMinimiser`: a
   minimal configuration is a transform of the minimiser in the axial gauge.
 * `CoreLean.WilsonLoop.CubeTestParams.boxPairBackground_of_rows_eq`: `V^r_Λ[𝐔]` is the background
@@ -79,43 +77,6 @@ namespace DomainSeq
 
 variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
 
-variable (D) in
-/-- **The gauge transformation of a gauged move** (Core, `eq:gauged-move`), on the fine lattice of
-the scales: `𝒢(A; W) = (e^{ia₀A}W)^g`. -/
-def moveGauge (A : Form1 N S.size) (W : Config N S.size) (x : Site S.size) : GLN :=
-  principalAdmissibleTransformation D.toSeqDom .mean (W.cast D.size_eq_N0)
-    (moveC (W.cast D.size_eq_N0) (aC D.toSeqDom • Form1.cast D.size_eq_N0 A))
-    (x.cast D.size_eq_N0)
-
-/-- **A gauged move is a gauge transform of the move** (Core, `eq:gauged-move`). -/
-theorem gaugedMove_eq_gauge (A : Form1 N S.size) (W : Config N S.size) :
-    D.gaugedMove A W = (moveC W (((S.spacing 0 : ℝ) : ℂ) • A)).gauge (D.moveGauge A W) := by
-  funext μ x
-  have hx : x.cast D.size_eq_N0 + unit _ μ = (x + unit _ μ).cast D.size_eq_N0 :=
-    (Site.cast_add_unit _ _ _).symm
-  rw [gaugedMove_apply, constraintChartMove, Config.gauge, Config.gauge, hx]
-  simp only [moveGauge, moveC, Config.cast_apply_cast, Pi.smul_apply, Form1.cast_apply_cast, aC,
-    D.a0_toSeqDom]
-
-/-- **The points of `T^{(n)}` whose scale is at most `n` belong to the determining set** (Core,
-`def:lattices`(iii), `def:regular-fields`): such a point, read on the fine lattice, is the point of
-`𝐁` in whose block it lies. -/
-theorem centre_bptSite_determiningBlockOfFine {n : ℕ} (hn : n ≤ S.k) (y : (S.cells n hn).Idx)
-    (hy : D.toDomSeq.sc ((S.cells n hn).centre y) ≤ n) :
-    let p := determiningBlockOfFine D.toSeqDom (((S.cells n hn).centre y).cast D.size_eq_N0)
-    (S.cells p.val.1 p.2.1).centre (D.bptSite p) = (S.cells n hn).centre y := by
-  intro p
-  set x := (S.cells n hn).centre y with hx
-  obtain ⟨hs, hxp⟩ := D.sc_eq_and_mem_sites_of_ef_mem_Δy p
-    (mem_determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0))
-  rw [← CubeGrid.mem_sites.1 hxp]
-  refine CubeGrid.centre_cubeOf_eq_self_iff.2 fun μ ↦ ?_
-  obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_le (hs ▸ hy)
-  refine Blocks.IsMul.of_mul (l := S.L ^ m) ?_
-  change Blocks.IsMul (S.L ^ p.val.1 * S.L ^ m) _
-  rw [← pow_add, ← hm]
-  exact (S.cells n hn).isMul_centre y μ
-
 /-- An element of `𝒢_𝐁` is `1` at the points of `T^{(n)}` whose scale is at most `n`. -/
 theorem apply_centre_eq_one_of_mem_detGauges {G : GaugeGroup N}
     {v : GaugeTransform G.carrier S.size} (hv : v ∈ D.detGauges G) {n : ℕ} (hn : n ≤ S.k)
@@ -123,24 +84,6 @@ theorem apply_centre_eq_one_of_mem_detGauges {G : GaugeGroup N}
     v ((S.cells n hn).centre y) = 1 := by
   rw [← D.centre_bptSite_determiningBlockOfFine hn y hy]
   exact mem_detGauges.1 hv _ _ _ (D.mem_layer.2 (D.centre_bptSite_mem _))
-
-/-- **At a point of the determining set the gauge transformation of a gauged move is the inverse of
-the site factor** (Core, `lem:admissible-explicit`(iii)): at the centre of a cell of `T^{(n)}` whose
-scale is at most `n`. -/
-theorem moveGauge_mul_siteFactor (A : Form1 N S.size) (W : Config N S.size) {n : ℕ} (hn : n ≤ S.k)
-    (y : (S.cells n hn).Idx) (hy : D.toDomSeq.sc ((S.cells n hn).centre y) ≤ n) :
-    D.moveGauge A W ((S.cells n hn).centre y) * D.siteFactor A W ((S.cells n hn).centre y) = 1 := by
-  set x := (S.cells n hn).centre y with hx
-  set p := determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0) with hp
-  have hc : (S.cells p.val.1 p.2.1).centre (D.bptSite p) = x :=
-    D.centre_bptSite_determiningBlockOfFine hn y hy
-  have h := principalAdmissibleTransformation_mul_factor (U := W.cast D.size_eq_N0) p.2.1 p.2.2
-    (moveC (W.cast D.size_eq_N0) (aC D.toSeqDom • Form1.cast D.size_eq_N0 A))
-  have he : crd D.toSeqDom 0 p.val.2 = x.cast D.size_eq_N0 := by
-    rw [← D.emb_centre_bptSite p, hc]
-    exact D.crd_zero_emb x
-  rw [he] at h
-  exact h
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {hG : G.LieInput}
   {W : Finset (Site S.size)} {a₀v a₁v B₃ : ℝ} {V₀ V : Data G S} {U₀ : GField G S.size} {ρ B₆ : ℝ}
@@ -279,6 +222,13 @@ theorem boxPairBackground_of_rows_eq (hR : C.IsFreeDataRegion n hn Z Λ)
     (F.transform_map G.carrier.subtype Y))
 
 omit [CompactSpace G.carrier] in
+/-- The scales of the minimal sequence of the order `n` are at most `n`. -/
+theorem sc_freeSeq_le {Y : Finset (Site C.size)} (x : Site C.size) :
+    (P.freeSeq n hn Y).toDomSeq.sc x ≤ n :=
+  DomainSeq.le_of_mem_Ω (P.freeSeq_Ω_succ n hn Y)
+    (((P.freeSeq n hn Y).toDomSeq.mem_iff _ _).2 le_rfl)
+
+omit [CompactSpace G.carrier] in
 /-- The minimal sequence of the order `n` has no layers above `n`. -/
 theorem le_of_mem_layerBonds_freeSeq {Y : Finset (Site C.size)} {j : ℕ}
     {hj : j ≤ C.k} {b : Fin 4 × Site (C.cellNum j)}
@@ -286,13 +236,21 @@ theorem le_of_mem_layerBonds_freeSeq {Y : Finset (Site C.size)} {j : ℕ}
   ((DomainSeq.mem_layerBonds _).1 hb).1.elim (DomainSeq.le_of_mem_Ω (P.freeSeq_Ω_succ n hn Y))
     (DomainSeq.le_of_mem_Ω (P.freeSeq_Ω_succ n hn Y))
 
-variable (P Λ z) in
-/-- **The averages of `U^r_0` on the bonds in `Λ_X`** (Core, `prop:box-general`(iii)), as data of
-the minimal sequence of `Λ_X`, trivial off the box. -/
-def boxPairData : Data G C.toScales :=
-  Data.piecewise (fun i hi ↦ C.bondsWithin i hi Λ) (Data.averages P.hr z.field) 1
+variable (P Λ) in
+/-- **The averages of a field on the bonds in `Λ`** (Core, `prop:box-general`(iii)), as data of the
+minimal sequence of `Λ`, trivial off `Λ`. -/
+def boxAverageData (F : GField G C.size) : Data G C.toScales :=
+  Data.piecewise (fun i hi ↦ C.bondsWithin i hi Λ) (Data.averages P.hr F) 1
 
 variable [NeZero N]
+
+variable (P n hn Λ) in
+/-- **The form `𝔸_0` of a field `F`** (Core, `prop:box-general`(iii)): the function `ℋ` of the
+minimal sequence of `Λ` of the order `n` at the trivial pair and at the logarithms of the averages
+of `F`, on the polydisc of radius `ρ` with the bound `B₆`. -/
+def boxForm (F : GField G C.size) (ρ B₆ : ℝ) : Form1 N C.size :=
+  (P.freeSeq n hn Λ).complexAxialForm P.hG Λ 1 1 ρ B₆
+    ((P.boxAverageData Λ F).toLayer (P.freeSeq n hn Λ))
 
 variable (P 𝔱 n hn Z Λ s h z) in
 /-- **The gauge field at the centre of the box at a pair** (Core, before `def:box-pair`): the fields
@@ -332,16 +290,16 @@ structure IsBoxPairCentre (B₃ : ℝ) : Prop where
     C.complexAverage i hi z.field.toConfig b.1 b.2 =
       (fieldAverage C.toScales P.hr i hi z.field b.1 b.2 : GLN)
   /-- The averages of `U^r_0` in `Λ_X` are regular data. -/
-  isRegularData : IsRegularData P.hr (P.freeSeq n hn Λ) Λ (P.boxPairData Λ z) P.a₁v
+  isRegularData : IsRegularData P.hr (P.freeSeq n hn Λ) Λ (P.boxAverageData Λ z.field) P.a₁v
   /-- `U^r_0` is minimal on `Λ_X` for its averages (`lem:two-minimisers`(i)). -/
-  isMinimal : IsMinimal P.hr (P.freeSeq n hn Λ) Λ P.hG P.a₀v (P.boxPairData Λ z)
+  isMinimal : IsMinimal P.hr (P.freeSeq n hn Λ) Λ P.hG P.a₀v (P.boxAverageData Λ z.field)
     (SupportField.restrict Λ z.field)
   /-- The logarithms of the averages lie in the polydisc of the background field on `Λ_X`. -/
-  dataRows_mem : (P.freeSeq n hn Λ).dataRows (P.boxPairData Λ z) 1 ∈
+  dataRows_mem : (P.freeSeq n hn Λ).dataRows (P.boxAverageData Λ z.field) 1 ∈
     rowPolydisc G (LBond (P.freeSeq n hn Λ).toSeqDom) z.boxRadius
   /-- They are the logarithms of the series about `1`. -/
   norm_sub_one_lt : ∀ c,
-    ‖(((P.boxPairData Λ z).toLayer (P.freeSeq n hn Λ) c : GLN) : Mat) - 1‖ < 1
+    ‖(((P.boxAverageData Λ z.field).toLayer (P.freeSeq n hn Λ) c : GLN) : Mat) - 1‖ < 1
 
 namespace IsBoxPairCentre
 
@@ -371,17 +329,16 @@ theorem boxPairConfig_eq (H : P.IsBoxPairCentre 𝔱 n hn Z Λ s h z B₃) :
     rw [ComplexData.piecewise_apply_of_mem hj hbZ, ← toComplex_cubeData_apply P.hr C hn _ hjn]
   · rw [ComplexData.piecewise_apply_of_notMem hj hbZ]
 
-/-- **`𝔸_0[U]` is the background field of the box at the averages of `U^r_0`** (Core, the remark
-after `def:box-pair`, `prop:box-general`(iii)). -/
+/-- **`𝔸_0[U]` is the form `𝔸_0` of `U^r_0`** (Core, the remark after `def:box-pair`,
+`prop:box-general`(iii)). -/
 theorem boxPairForm_eq (H : P.IsBoxPairCentre 𝔱 n hn Z Λ s h z B₃) :
     P.boxPairForm 𝔱 n hn Z Λ s h z z.outer.toConfig =
-      (P.freeSeq n hn Λ).complexAxialForm P.hG Λ 1 1 z.boxRadius z.bound
-        ((P.boxPairData Λ z).toLayer (P.freeSeq n hn Λ)) := by
+      P.boxForm n hn Λ z.field z.boxRadius z.bound := by
   rw [boxPairForm, H.boxPairConfig_eq]
   refine congrArg _ ?_
   rw [← ComplexData.toLayer_toComplex, ComplexData.toLayer_eq_toLayer_iff]
   intro j hj b hb
-  rw [boxPairData, Data.toComplex_piecewise]
+  rw [boxAverageData, Data.toComplex_piecewise]
   by_cases hbΛ : b ∈ C.bondsWithin j hj Λ
   · rw [ComplexData.piecewise_apply_of_mem hj hbΛ, ComplexData.piecewise_apply_of_mem hj hbΛ,
       Scales.complexAverages_of_le _ hj, H.complexAverage_field j hj
@@ -390,11 +347,6 @@ theorem boxPairForm_eq (H : P.IsBoxPairCentre 𝔱 n hn Z Λ s h z B₃) :
   · rw [ComplexData.piecewise_apply_of_notMem hj hbΛ,
       ComplexData.piecewise_apply_of_notMem hj hbΛ]
     rfl
-
-variable (P 𝔱 n hn Z Λ s h z) in
-/-- **The form `𝔸_0` of the box** (Core, `prop:box-general`(iii)). -/
-abbrev _root_.CoreLean.WilsonLoop.CubeTestParams.boxForm : Form1 N C.size :=
-  P.boxPairForm 𝔱 n hn Z Λ s h z z.outer.toConfig
 
 /-- **The gauge transformation `u_0`** (Core, `prop:box-general`(iii) and the remark after
 `def:box-pair`): there is a gauge transformation of the fine lattice, `1` off `Λ_X`, which takes
@@ -406,8 +358,10 @@ theorem exists_boxGauge (H : P.IsBoxPairCentre 𝔱 n hn Z Λ s h z B₃) :
       (∀ y, u ((C.cells n hn).centre y) =
         P.boxPairGauge 𝔱 n hn Z Λ s h z z.outer.toConfig y) ∧
       (∀ b ∈ bondsIn Λ, z.field.toConfig.gauge u b.1 b.2 =
-        moveC 1 (((C.spacing 0 : ℝ) : ℂ) • P.boxForm 𝔱 n hn Z Λ s h z) b.1 b.2) ∧
-      ((∀ x ∈ Λ, (P.freeSeq n hn Λ).moveGauge (P.boxForm 𝔱 n hn Z Λ s h z) 1 x ∈ G.carrier) →
+        moveC 1 (((C.spacing 0 : ℝ) : ℂ) • P.boxForm n hn Λ z.field z.boxRadius z.bound)
+          b.1 b.2) ∧
+      ((∀ x ∈ Λ, (P.freeSeq n hn Λ).moveGauge
+        (P.boxForm n hn Λ z.field z.boxRadius z.bound) 1 x ∈ G.carrier) →
         ∀ x, u x ∈ G.carrier) := by
   classical
   obtain ⟨v, hv, hU⟩ := H.isBase_box.exists_gauge_complexAxialMinimiser H.uniqueness H.hasCollar
@@ -415,16 +369,16 @@ theorem exists_boxGauge (H : P.IsBoxPairCentre 𝔱 n hn Z Λ s h z B₃) :
       have e : ((1 : Data G C.toScales).toLayer (P.freeSeq n hn Λ) c)⁻¹ = 1 := inv_one
       rw [e, mul_one]
       exact H.norm_sub_one_lt c) H.isMinimal
-  set A := P.boxForm 𝔱 n hn Z Λ s h z with hA
+  set A := P.boxForm n hn Λ z.field z.boxRadius z.bound with hA
   set g := (P.freeSeq n hn Λ).moveGauge A 1 with hg
   have hUb : ∀ b ∈ bondsIn Λ, (z.field b.1 b.2 : GLN) =
       (v b.2 : GLN) * (g b.2 * moveC 1 (((C.spacing 0 : ℝ) : ℂ) • A) b.1 b.2 *
         (g (b.2 + unit _ b.1))⁻¹) * (v (b.2 + unit _ b.1) : GLN)⁻¹ := by
     intro b hb
     have e : (P.freeSeq n hn Λ).complexAxialMinimiser P.hG Λ 1 1 z.boxRadius z.bound
-        ((P.boxPairData Λ z).toLayer (P.freeSeq n hn Λ)) =
+        ((P.boxAverageData Λ z.field).toLayer (P.freeSeq n hn Λ)) =
           (moveC 1 (((C.spacing 0 : ℝ) : ℂ) • A)).gauge g := by
-      rw [DomainSeq.complexAxialMinimiser, ← H.boxPairForm_eq, DomainSeq.gaugedMove_eq_gauge]
+      rw [DomainSeq.complexAxialMinimiser, DomainSeq.gaugedMove_eq_gauge]
       rfl
     have := hU b hb
     rw [e] at this
@@ -432,11 +386,10 @@ theorem exists_boxGauge (H : P.IsBoxPairCentre 𝔱 n hn Z Λ s h z B₃) :
   refine ⟨fun x ↦ if x ∈ Λ then ((v x : GLN) * g x)⁻¹ else 1, fun x hx ↦ ite_eq_right hx,
     ?_, ?_, ?_⟩
   · intro y
+    rw [boxPairGauge, H.boxPairForm_eq]
     change (if _ then _ else _) = if _ then _ else _
     split_ifs with hy
-    · have hsc : (P.freeSeq n hn Λ).toDomSeq.sc ((C.cells n hn).centre y) ≤ n :=
-        DomainSeq.le_of_mem_Ω (P.freeSeq_Ω_succ n hn Λ)
-          (((P.freeSeq n hn Λ).toDomSeq.mem_iff _ _).2 le_rfl)
+    · have hsc := sc_freeSeq_le (P := P) (hn := hn) (Y := Λ) ((C.cells n hn).centre y)
       rw [DomainSeq.apply_centre_eq_one_of_mem_detGauges hv hn y hsc, OneMemClass.coe_one, one_mul]
       exact inv_eq_of_mul_eq_one_right (DomainSeq.moveGauge_mul_siteFactor A 1 hn y hsc)
     · rfl
@@ -479,7 +432,7 @@ theorem boxPairReference_eq (H : P.IsBoxPairCentre 𝔱 n hn Z Λ s h z B₃) {u
     (hu : ∀ y, u ((C.cells n hn).centre y) =
       P.boxPairGauge 𝔱 n hn Z Λ s h z z.outer.toConfig y)
     (hu' : ∀ b ∈ bondsIn Λ, z.field.toConfig.gauge u b.1 b.2 =
-      moveC 1 (((C.spacing 0 : ℝ) : ℂ) • P.boxForm 𝔱 n hn Z Λ s h z) b.1 b.2)
+      moveC 1 (((C.spacing 0 : ℝ) : ℂ) • P.boxForm n hn Λ z.field z.boxRadius z.bound) b.1 b.2)
     {i : ℕ} (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)} (hin : i ≤ n)
     (hb : b ∈ C.bondsMeeting i hi Λ) (hb' : i < n → b ∈ C.bondsWithin i hi Λ) :
     P.boxPairReference 𝔱 n hn Z Λ s h z z.outer.toConfig i b.1 b.2 =
@@ -492,7 +445,7 @@ theorem boxPairReference_eq (H : P.IsBoxPairCentre 𝔱 n hn Z Λ s h z B₃) {u
   · have hbΛ := hb' hin
     have hcell := H.isFreeDataRegion.bondCells_subset hi hin.le hbΛ
     rw [boxPairReference, Function.update_of_ne hin.ne, Scales.complexAverages_of_le _ hi,
-      ← H.complexAverage_field i hi hin.le b hbΛ]
+      ← H.complexAverage_field i hi hin.le b hbΛ, H.boxPairForm_eq]
     refine (Scales.complexAverage_congr fun c hc ↦ (hu' c (bondsIn_mono hcell hc)).symm).trans ?_
     rw [Scales.complexAverage_gauge]
     rfl
