@@ -384,6 +384,7 @@ public import CoreLean.WilsonLoop.Core.CreatedTerms
 public import CoreLean.WilsonLoop.Core.CriticalBall
 public import CoreLean.WilsonLoop.Core.CriticalCovariance
 public import CoreLean.WilsonLoop.Core.CriticalExistence
+public import CoreLean.WilsonLoop.Core.CriticalExpansionGrid
 public import CoreLean.WilsonLoop.Core.CriticalFields
 public import CoreLean.WilsonLoop.Core.CriticalFieldsClosed
 public import CoreLean.WilsonLoop.Core.CriticalMinimality
@@ -498,6 +499,7 @@ public import CoreLean.WilsonLoop.Core.ExpFieldCritical
 public import CoreLean.WilsonLoop.Core.ExpFieldPlaquette
 public import CoreLean.WilsonLoop.Core.ExpFieldTranslation
 public import CoreLean.WilsonLoop.Core.ExpansionFamily
+public import CoreLean.WilsonLoop.Core.ExpansionFamilyGrid
 public import CoreLean.WilsonLoop.Core.ExpansionFamilyLocality
 public import CoreLean.WilsonLoop.Core.ExplicitConditions
 public import CoreLean.WilsonLoop.Core.ExplicitLayerBounds
@@ -740,6 +742,7 @@ public import CoreLean.WilsonLoop.Core.LabelShift
 public import CoreLean.WilsonLoop.Core.LabelValue
 public import CoreLean.WilsonLoop.Core.LabelledTerms
 public import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
+public import CoreLean.WilsonLoop.Core.LandauBoundsOn
 public import CoreLean.WilsonLoop.Core.LandauConfigLine
 public import CoreLean.WilsonLoop.Core.LandauConstrainedMinimiser
 public import CoreLean.WilsonLoop.Core.LandauConstraintBondLocal
