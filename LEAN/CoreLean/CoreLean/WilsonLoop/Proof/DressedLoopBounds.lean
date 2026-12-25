@@ -134,13 +134,14 @@ structure DressedLoopBounds where
   /-- The bound `C_c ρ_k` of the supremum form `eq:sup-clause` of the deviation species. -/
   supBound : ℝ
 
-/-- **The numbers of the bounds are nonnegative.** -/
+/-- **The numbers of the bounds are nonnegative**, except the coefficients `C ρ̂_k` and `C ρ_{t,k}`
+of the two terms of `eq:insertion-bound` which vanish without a large-field region (the run forms
+`ρ_{t,k} = C_t g_k (1 + 2 r_k)` from the coupling, whose sign the parameters of a step do not fix;
+`insertionBound_nonneg` asks for them separately). -/
 structure DressedLoopBounds.Nonneg (b : DressedLoopBounds) : Prop where
   constBound : 0 ≤ b.constBound
   localBound : ∀ j, 0 ≤ b.localBound j
   devCoeff : 0 ≤ b.devCoeff
-  attCoeff : 0 ≤ b.attCoeff
-  markCoeff : 0 ≤ b.markCoeff
   wrapBound : 0 ≤ b.wrapBound
   crossBound : ∀ j, 0 ≤ b.crossBound j
   supBound : 0 ≤ b.supBound
@@ -167,11 +168,10 @@ def insertionBound (c : DressedLoopConstants Λ) (b : DressedLoopBounds) {k : �
     b.wrapBound
 
 theorem insertionBound_nonneg (c : DressedLoopConstants Λ) {b : DressedLoopBounds}
-    (hb : b.Nonneg) {k : ℕ} (ℓ : Label C k) {κ : Type*} (γ : κ → List (Bond C.size))
-    (U : GField G C.size) (𝔫 : κ × ℕ) : 0 ≤ insertionBound c b ℓ γ U 𝔫 := by
+    (hb : b.Nonneg) (hatt : 0 ≤ b.attCoeff) (hmark : 0 ≤ b.markCoeff) {k : ℕ} (ℓ : Label C k)
+    {κ : Type*} (γ : κ → List (Bond C.size)) (U : GField G C.size) (𝔫 : κ × ℕ) :
+    0 ≤ insertionBound c b ℓ γ U 𝔫 := by
   have := hb.devCoeff
-  have := hb.attCoeff
-  have := hb.markCoeff
   have := hb.wrapBound
   have := deviationQuantity_nonneg c.tailRate (ℓ.Ω k) (traversalSites γ (C.L ^ k) 𝔫) (C.L ^ k)
     (boxConstant * C.M) U
@@ -191,5 +191,14 @@ theorem insertionBound_of_Z_eq_empty (c : DressedLoopConstants Λ) (b : DressedL
     insertionBound c b ℓ γ U 𝔫 = b.devCoeff * deviationQuantity c.tailRate (ℓ.Ω k)
       (traversalSites γ (C.L ^ k) 𝔫) (C.L ^ k) (boxConstant * C.M) U + b.wrapBound := by
   simp [insertionBound, hZ]
+
+/-- **Without a large-field region the insertion bound is nonnegative** with nonnegative bounds:
+it is the deviation and the wrapping term. -/
+theorem insertionBound_nonneg_of_Z_eq_empty (c : DressedLoopConstants Λ) {b : DressedLoopBounds}
+    (hb : b.Nonneg) {k : ℕ} {ℓ : Label C k} (hZ : ℓ.Z k = ∅) {κ : Type*}
+    (γ : κ → List (Bond C.size)) (U : GField G C.size) (𝔫 : κ × ℕ) :
+    0 ≤ insertionBound c b ℓ γ U 𝔫 := by
+  rw [insertionBound_of_Z_eq_empty c b hZ]
+  exact add_nonneg (mul_nonneg hb.devCoeff (deviationQuantity_nonneg _ _ _ _ _ _)) hb.wrapBound
 
 end CoreLean.WilsonLoop

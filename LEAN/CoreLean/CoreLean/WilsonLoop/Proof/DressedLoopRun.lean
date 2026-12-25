@@ -57,6 +57,8 @@ remainders `eq:step-remainder`), and the insertion bound `eq:insertion-bound`, f
   leading words of the loops (`Ensemble.prod_ntrL_toHom_hol_eq_observable`).
 * `ConstructionConstants.zpow_γsharp_le_stoppingCouplingInvSq_tube`: `γ_q ≤ γ_♯(c)` for the tube
   of a target at every level `q ≥ q_♯(c, ḡ)`.
+* `ParameterConstants.TubeSetting.runBounds_nonneg`: the bounds of the run are nonnegative at the
+  steps `n ≤ k`.
 * `ParameterConstants.TubeSetting.isDressedAt_zero`, `isEnsembleDressedAt_zero`: **the ensemble is
   dressed at the step `0`** ([WL], the remark after `def:dressed-loop`).
 * `ParameterConstants.TubeSetting.exists_isEnsembleDressedAt_succ`: **[WL] `thm:inductive-step`**,
@@ -197,7 +199,10 @@ remainders of the steps (`eq:step-remainder`, with the cross rate `ν_× ≤ ν_
 `C_lt` of the local terms (`eq:scalar-bounds`), the constants `C_χ`, `C`, `C`, `C_{S'}` of the
 four terms of the insertion bound (`eq:insertion-bound`), the constant `C^𝐑_cr` of the cross groups
 which the `𝐑`-operation makes (`eq:cross-bound`; its `C_cr` is that of `eq:step-remainder`), and the
-constant `C_c` of the supremum clause (`eq:sup-clause`). -/
+constant `C_c` of the supremum clause (`eq:sup-clause`).  The constants are free here; when they
+are fixed ([WL] `app:constants`), the order `C_{S'} ≤ C_cr` has to be among the conditions: the
+proof of the cross clause on the term without large-field regions at the next step reads
+`2 C_{S'} ρ_j ≤ C_cr 𝔞_j` ([WL] `thm:inductive-step`, clause (ii), `lem:cross-wrapping`(iii)). -/
 structure DressedRunConstants (Λ A₁ p₀ : ℝ) extends DressedLoopConstants Λ where
   /-- The constants of `τ_k`, `ρ_k`, `ρ_{t,k}`, `ρ̂_k`. -/
   params : ClassParameterConstants A₁ p₀
@@ -371,15 +376,12 @@ constant, the normalisation `1` and bounds of which those read at the step `0` a
 deviation and wrapping terms), for an observable which is the product of the leading words of the
 loops. -/
 theorem isDressedAt_zero (hWγ : ∀ V, W V = (V.cast S.cubeSystem.cellNum_zero).leadingWord π γ)
-    {Λ : ℝ} (c : DressedLoopConstants Λ) {b : DressedLoopBounds} (hb₀ : 0 ≤ b.constBound)
-    (hb : ∀ j, 0 ≤ b.localBound j) (hdev : 0 ≤ b.devCoeff) (hwrap : 0 ≤ b.wrapBound)
-    (hcross : ∀ j, 0 ≤ b.crossBound j) (a : ℂ)
+    {Λ : ℝ} (c : DressedLoopConstants Λ) {b : DressedLoopBounds} (hb : b.Nonneg) (a : ℂ)
     (hG : G.LieInput) (h : 0 ≤ S.k) :
     S.IsDressedAt 𝔇 β x W hW π γ c b a hG 1 0 h := fun i ↦ by
   obtain ⟨F, hF, hFW⟩ := isDressedLoop_leadingWord
-    ((S.historyDensity 𝔇 β x 0 h).term i) π γ c b a hG 1 hb₀ hb hdev hwrap hcross fun y _ 𝔫 ↦ by
-      rw [insertionBound_of_Z_eq_empty c b (Label.Z_zero _)]
-      exact add_nonneg (mul_nonneg hdev (deviationQuantity_nonneg _ _ _ _ _ _)) hwrap
+    ((S.historyDensity 𝔇 β x 0 h).term i) π γ c b a hG 1 hb fun _ _ ↦
+      insertionBound_nonneg_of_Z_eq_empty c hb (Label.Z_zero _) _ _
   refine ⟨F, hF, fun y hy ↦ Eq.trans ?_ (hFW y hy)⟩
   change W y = 1 * (Density.initialTerm _).leadingWord π γ y
   rw [one_mul]
@@ -447,45 +449,46 @@ def runBounds {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (x : ℕ �
   supBound := c.Cc * c.params.rho ((S.parameterSystem x).coupling n)
 
 omit [CompactSpace G.carrier] [NeZero N] in
-theorem runBounds_constBound_zero {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (x : ℕ → ℝ)
-    {j₀ : ℕ} (E : Ensemble (S.cubeSystem.cellNum j₀) G) : (S.runBounds c x E 0).constBound = 0 := by
-  simp [runBounds]
+/-- **The numbers of the step `j` of the run are nonnegative** (those which `stepRemainder_nonneg`
+reads). -/
+theorem stepRemainder_stepRemainderData_nonneg {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀)
+    (x : ℕ → ℝ) {j₀ : ℕ} (E : Ensemble (S.cubeSystem.cellNum j₀) G) (j : ℕ) :
+    0 ≤ stepRemainder c.remainder c.ν (unitConstant Λ) (S.stepRemainderData c x E j) := by
+  refine stepRemainder_nonneg _ _ _ (c.params.amplitude_nonneg _ j) ?_ ?_ ?_ ?_ ?_
+    (rAmplitude_nonneg _ _ _) ?_ <;> simp only [stepRemainderData]
+  all_goals positivity
 
 omit [CompactSpace G.carrier] [NeZero N] in
-theorem runBounds_wrapBound_zero {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (x : ℕ → ℝ)
-    {j₀ : ℕ} (E : Ensemble (S.cubeSystem.cellNum j₀) G) : (S.runBounds c x E 0).wrapBound = 0 := by
-  simp [runBounds]
-
-omit [CompactSpace G.carrier] [NeZero N] in
-theorem runBounds_localBound_nonneg {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (x : ℕ → ℝ)
-    {j₀ : ℕ} (E : Ensemble (S.cubeSystem.cellNum j₀) G) (n j : ℕ) :
-    0 ≤ (S.runBounds c x E n).localBound j :=
-  mul_nonneg c.Clt_nonneg (c.params.tauHatSq_nonneg _)
-
-omit [CompactSpace G.carrier] [NeZero N] in
-theorem runBounds_crossBound_nonneg {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (x : ℕ → ℝ)
-    {j₀ : ℕ} (E : Ensemble (S.cubeSystem.cellNum j₀) G) (n j : ℕ) :
-    0 ≤ (S.runBounds c x E n).crossBound j := by
-  have := c.remainder.Ccr_nonneg
-  have := c.CRcr_nonneg
-  have := c.params.amplitude_nonneg ((S.parameterSystem x).coupling) j
-  have := rAmplitude_nonneg c.remainder.cstar (2 * PC.p₁ - 14 * PC.r)
-    ((S.parameterSystem x).coupling j)
-  have := expDecay_nonneg (c.remainder.νx * (L : ℝ) ^ (j₀ - j) / S.cubeSystem.M) E.loopDist
-  have := expDecay_nonneg (c.ν * (L : ℝ) ^ (j₀ - j) / (2 * unitConstant Λ * S.cubeSystem.M))
-    E.loopDist
-  have : (0 : ℝ) ≤ if PC.IsRStep S.tube.gbar S.K j then 1 else 0 := by split_ifs <;> norm_num
-  simp only [runBounds, stepRemainderData]
-  positivity
-
-omit [CompactSpace G.carrier] [NeZero N] in
-/-- The coefficient `C_χ ρ̃_n` of the deviation is nonnegative at the steps `n ≤ k`, where the
-radii are positive. -/
-theorem runBounds_devCoeff_nonneg {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (x : ℕ → ℝ)
+/-- **The bounds of the run are nonnegative** at the steps `n ≤ k` (`DressedLoopBounds.Nonneg`;
+the coefficient `C_χ ρ̃_n` of the deviation needs the positive radii of these steps). -/
+theorem runBounds_nonneg {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (x : ℕ → ℝ)
     {j₀ : ℕ} (E : Ensemble (S.cubeSystem.cellNum j₀) G) {n : ℕ} (hn : n ≤ S.k) :
-    0 ≤ (S.runBounds c x E n).devCoeff :=
-  div_nonneg (mul_nonneg c.Cχ_nonneg (c.params.rho_nonneg _))
+    (S.runBounds c x E n).Nonneg where
+  constBound := by
+    simp only [runBounds]
+    exact Finset.sum_nonneg fun j _ ↦ S.stepRemainder_stepRemainderData_nonneg c x E j
+  localBound _ := mul_nonneg c.Clt_nonneg (c.params.tauHatSq_nonneg _)
+  devCoeff := div_nonneg (mul_nonneg c.Cχ_nonneg (c.params.rho_nonneg _))
     (le_min ((S.parameterSystem x).α₀_pos n hn).le ((S.parameterSystem x).α₁_pos n hn).le)
+  wrapBound := by
+    simp only [runBounds]
+    refine Finset.sum_nonneg fun j _ ↦ ?_
+    have := c.CS'_nonneg
+    have := c.params.rho_nonneg ((S.parameterSystem x).coupling j)
+    positivity
+  crossBound j := by
+    have := c.remainder.Ccr_nonneg
+    have := c.CRcr_nonneg
+    have := c.params.amplitude_nonneg ((S.parameterSystem x).coupling) j
+    have := rAmplitude_nonneg c.remainder.cstar (2 * PC.p₁ - 14 * PC.r)
+      ((S.parameterSystem x).coupling j)
+    have := expDecay_nonneg (c.remainder.νx * (L : ℝ) ^ (j₀ - j) / S.cubeSystem.M) E.loopDist
+    have := expDecay_nonneg (c.ν * (L : ℝ) ^ (j₀ - j) / (2 * unitConstant Λ * S.cubeSystem.M))
+      E.loopDist
+    have : (0 : ℝ) ≤ if PC.IsRStep S.tube.gbar S.K j then 1 else 0 := by split_ifs <;> norm_num
+    simp only [runBounds, stepRemainderData]
+    positivity
+  supBound := mul_nonneg c.Cc_nonneg (c.params.rho_nonneg _)
 
 /-! ### The ensemble along a chain run -/
 
@@ -516,9 +519,7 @@ theorem isEnsembleDressedAt_zero (rg : RGConstruction G L) (R : PC.ChainRun G tu
   unfold IsEnsembleDressedAt
   rw [RGConstruction.ensembleStepFactor_zero]
   exact S.isDressedAt_zero _ _ _ _ (S.ensembleObservable_eq_leadingWord hq E) _
-    (S.runBounds_constBound_zero c R.x E).ge (S.runBounds_localBound_nonneg c R.x E 0)
-    (S.runBounds_devCoeff_nonneg c R.x E h) (S.runBounds_wrapBound_zero c R.x E).ge
-    (S.runBounds_crossBound_nonneg c R.x E 0) 1 hG h
+    (S.runBounds_nonneg c R.x E h) 1 hG h
 
 /-- **[WL] `thm:inductive-step`, the inductive step, structural part** (`sorry`): for the constants
 `PC` of the construction and every `Λ_* ≥ 2` with `L ≥ L₀(Λ_*)`, there are a bound `γ₀ > 0` on the

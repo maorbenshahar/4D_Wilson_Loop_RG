@@ -47,8 +47,11 @@ of the definition.
 * `DressedLoopForm.IsDeviationSpecies`, `DressedLoopForm.IsWrappingSpecies`,
   `DressedLoopForm.IsCrossSpecies`: the species of the regular groups ([WL] (ii)), with the groups
   `deviationGroups 𝔫`, `wrappingGroups 𝔫` at a traversal and `crossGroups j` made at a step.
-* `DressedLoopForm.stepNorm`: `‖Y_W‖_{(k)}`, the supremum of an insertion over the space of the
-  step ([WL] (vii)).
+* `DressedLoopForm.wrappingWeight`, `DressedLoopForm.crossWeight`: the weighted norms
+  `e^{θ + ν σ + ν_e ext} ‖Y_W‖` and `e^{θ + (15/16) ν σ} ‖Y_W‖` of the wrapping and the cross
+  species.
+* `DressedLoopForm.insertionSup`, `DressedLoopForm.stepNorm`: the supremum of an insertion over a
+  set of pairs, and `‖Y_W‖_{(k)}`, that over the space of the step ([WL] (vii)).
 * `DressedLoopForm.IsFamily`, `DressedLoopForm.word`, `DressedLoopForm.interaction`,
   `DressedLoopForm.exponent`: the families, `w_k(𝔅)` (`IsArcFamily.word` with the normalised
   traces), `Q_k(𝔅)` and `𝓔_k`.
@@ -567,12 +570,43 @@ a group of `π_{i+1}` is `i + 1`). -/
 def crossGroups (j : ℕ) : Set (TermGroup C γ t.label.ord_le) :=
   {W | F.IsCrossSpecies W ∧ (W.1 : ℕ) + 1 = j}
 
+/-- **The supremum of an insertion over a set of pairs**, in `ℝ≥0∞` (`⊤` if the insertion is
+unbounded there): the supremum of `‖Y_W‖` at the restrictions to `X^+_W` of the pairs of `S` on
+the torus, with their outer variables. -/
+def insertionSup
+    (S : Set (PairOn N (univ : Finset (Site C.size)) × ((j : ℕ) → Form1 N (C.cellNum j))))
+    (W : TermGroup C γ t.label.ord_le) : ℝ≥0∞ :=
+  ⨆ p ∈ S, ‖F.insertion W (p.1.restrict (subset_univ _)) p.2‖ₑ
+
+/-- The supremum of an insertion grows with the set of pairs. -/
+theorem insertionSup_mono {S S' : Set (PairOn N (univ : Finset (Site C.size)) ×
+    ((j : ℕ) → Form1 N (C.cellNum j)))} (h : S ⊆ S') (W : TermGroup C γ t.label.ord_le) :
+    F.insertionSup S W ≤ F.insertionSup S' W :=
+  biSup_mono h
+
 /-- **The supremum of an insertion over the space of the step** `‖Y_W‖_{(k)}` ([WL]
-`def:dressed-loop`(vii)), in `ℝ≥0∞` (`⊤` if the insertion is unbounded there): the supremum of
-`‖Y_W‖` at the restrictions to `X^+_W` of the pairs of `F.stepSpace`, with their outer
-variables. -/
+`def:dressed-loop`(vii)): `insertionSup` over the space of the step `F.stepSpace`. -/
 def stepNorm (W : TermGroup C γ t.label.ord_le) : ℝ≥0∞ :=
-  ⨆ p ∈ F.stepSpace, ‖F.insertion W (p.1.restrict (subset_univ _)) p.2‖ₑ
+  F.insertionSup F.stepSpace W
+
+/-- **The supremum over a larger set of pairs bounds `‖Y_W‖_{(k)}`** (for the inclusion of the
+spaces of two steps, [WL] `lem:space-inclusion`). -/
+theorem stepNorm_mono {S} (h : F.stepSpace ⊆ S) (W : TermGroup C γ t.label.ord_le) :
+    F.stepNorm W ≤ F.insertionSup S W :=
+  F.insertionSup_mono h W
+
+/-- **The weighted norm of a group of the wrapping species** ([WL] `def:dressed-loop`(ii)):
+`e^{θ(W) + ν σ(W) + ν_e ext(W)} ‖Y_W‖` at the field `x`, the summand of the weighted bound of the
+wrapping species. -/
+def wrappingWeight {Λ : ℝ} (c : DressedLoopConstants Λ) (a : ℂ) (hG : G.LieInput) (x : t.Field)
+    (W : TermGroup C γ t.label.ord_le) : ℝ :=
+  Real.exp (F.θ W + W.sizeWeight c.ν Λ) * ‖F.insertionAt a hG x W‖
+
+/-- **The weighted norm of a group of the cross species** ([WL] `eq:cross-bound`):
+`e^{θ(W) + (15/16) ν σ(W)} ‖Y_W‖` at the field `x`. -/
+def crossWeight {Λ : ℝ} (c : DressedLoopConstants Λ) (a : ℂ) (hG : G.LieInput) (x : t.Field)
+    (W : TermGroup C γ t.label.ord_le) : ℝ :=
+  Real.exp (F.θ W + crossSizeRate * c.ν * W.2.size C.M) * ‖F.insertionAt a hG x W‖
 
 variable [Fintype κ]
 
@@ -597,12 +631,13 @@ for the clauses not yet formalised):
   The attached groups and the atoms are data of the form, which [WL] defines from the regions of
   the term and the members of the groups: until those are formalised, they are constrained only by
   these fields (a debt of the gate), and the atoms are not required to be attached at an ordinary
-  step;
-  The groups of the wrapping species satisfy the last term of `eq:insertion-bound` with weights:
-  `Σ_{W ∋ 𝔫} e^{θ(W) + ν σ(W) + ν_e ext(W)} ‖Y_W‖ ≤ b.wrapBound`, the sum converging.  The groups
+  step.  The groups of the wrapping species satisfy the last term of `eq:insertion-bound` with
+  weights: `Σ_{W ∋ 𝔫} e^{θ(W) + ν σ(W) + ν_e ext(W)} ‖Y_W‖ ≤ b.wrapBound` (`wrappingWeight`), the
+  sum converging.  The groups
   of the cross species made at a step `j ≤ k` satisfy `eq:cross-bound`:
-  `Σ_W e^{θ(W) + (15/16) ν σ(W)} ‖Y_W‖ ≤ 2^{k-j+1} A^×_j` (`b.crossBound j = A^×_j`), and
-  `≤ A^×_j` on the term without large-field regions, the sum converging;
+  `Σ_W e^{θ(W) + (15/16) ν σ(W)} ‖Y_W‖ ≤ 2^{k-j+1} A^×_j` (`crossWeight`,
+  `b.crossBound j = A^×_j`), and `≤ A^×_j` on the term without large-field regions, the sum
+  converging;
 * (iii) the domains `𝒟_W` are gauge invariant, contain the pairs of the backgrounds of the term at
   the fields of its support and the reference pair, and the insertions are covariant on them
   (`eq:covariance-law`, with the outer variables rotated by the adjoint action);
@@ -647,22 +682,16 @@ structure IsDressed (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : �
         r ≤ W.stepReachIndex (C.L ^ k) 𝔫}.indicator
       (F.tailCoeff c) W ≤ b.devCoeff * ((C.L ^ k : ℕ) : ℝ) ^ 2 * tailSum c.tailRate r
   summable_wrappingWeight : ∀ x, t.integrand x ≠ 0 → ∀ 𝔫 : κ × ℕ,
-    Summable ((F.wrappingGroups 𝔫).indicator fun W ↦
-      Real.exp (F.θ W + W.sizeWeight c.ν Λ) * ‖F.insertionAt a hG x W‖)
+    Summable ((F.wrappingGroups 𝔫).indicator (F.wrappingWeight c a hG x))
   tsum_wrappingWeight_le : ∀ x, t.integrand x ≠ 0 → ∀ 𝔫 : κ × ℕ,
-    ∑' W, (F.wrappingGroups 𝔫).indicator (fun W ↦
-      Real.exp (F.θ W + W.sizeWeight c.ν Λ) * ‖F.insertionAt a hG x W‖) W ≤ b.wrapBound
+    ∑' W, (F.wrappingGroups 𝔫).indicator (F.wrappingWeight c a hG x) W ≤ b.wrapBound
   summable_crossWeight : ∀ x, t.integrand x ≠ 0 → ∀ j : ℕ,
-    Summable ((F.crossGroups j).indicator fun W ↦
-      Real.exp (F.θ W + crossSizeRate * c.ν * W.2.size C.M) * ‖F.insertionAt a hG x W‖)
+    Summable ((F.crossGroups j).indicator (F.crossWeight c a hG x))
   tsum_crossWeight_le : ∀ x, t.integrand x ≠ 0 → ∀ j ≤ k,
-    ∑' W, (F.crossGroups j).indicator (fun W ↦
-      Real.exp (F.θ W + crossSizeRate * c.ν * W.2.size C.M) * ‖F.insertionAt a hG x W‖) W ≤
-        2 ^ (k - j + 1) * b.crossBound j
+    ∑' W, (F.crossGroups j).indicator (F.crossWeight c a hG x) W ≤
+      2 ^ (k - j + 1) * b.crossBound j
   tsum_crossWeight_le_of_noLargeFields : t.label.NoLargeFields → ∀ x, t.integrand x ≠ 0 →
-    ∀ j ≤ k, ∑' W, (F.crossGroups j).indicator (fun W ↦
-      Real.exp (F.θ W + crossSizeRate * c.ν * W.2.size C.M) * ‖F.insertionAt a hG x W‖) W ≤
-        b.crossBound j
+    ∀ j ≤ k, ∑' W, (F.crossGroups j).indicator (F.crossWeight c a hG x) W ≤ b.crossBound j
   isGaugeInvariant_domain : ∀ W ∈ F.groups, PairOn.IsGaugeInvariant G (F.domain W)
   ofCurrent_mem_domain : ∀ W ∈ F.groups, ∀ x, t.integrand x ≠ 0 →
     PairOn.ofCurrent a hG _ (t.backgroundConfig x) ∈ F.domain W
@@ -807,12 +836,11 @@ theorem value_leading (κ₀ : ℂ) (x : t.Field) :
   rw [value, familySum_leading]
   simp [exponent, leading]
 
-/-- **The form without groups satisfies the clauses**, with every constant and all bounds which are
-nonnegative (on the support for the insertion bound): all their sums are empty ([WL], the remark
-after `def:dressed-loop`).  `DressedLoopBounds.Nonneg` gives the hypotheses
-(`insertionBound_nonneg`). -/
-theorem isDressed_leading (hb₀ : 0 ≤ b.constBound) (hb : ∀ j, 0 ≤ b.localBound j)
-    (hdev : 0 ≤ b.devCoeff) (hwrap : 0 ≤ b.wrapBound) (hcross : ∀ j, 0 ≤ b.crossBound j)
+/-- **The form without groups satisfies the clauses**, with every constant, nonnegative bounds
+(`DressedLoopBounds.Nonneg`) and an insertion bound which is nonnegative on the support (given by
+`insertionBound_nonneg`, or `insertionBound_nonneg_of_Z_eq_empty` without large-field region):
+all their sums are empty ([WL], the remark after `def:dressed-loop`). -/
+theorem isDressed_leading (hb : b.Nonneg)
     (hins : ∀ x, t.integrand x ≠ 0 → ∀ 𝔫,
       0 ≤ insertionBound c b t.label γ (t.backgroundField x) 𝔫) :
     (leading t γ (d := d)).IsDressed π c b a hG where
@@ -837,27 +865,28 @@ theorem isDressed_leading (hb₀ : 0 ≤ b.constBound) (hb : ∀ j, 0 ≤ b.loca
   summable_tailCoeff _ := by simp [deviationGroups, IsDeviationSpecies, leading]
   tsum_tailCoeff_le _ r _ := by
     simpa [deviationGroups, IsDeviationSpecies, leading] using
-      mul_nonneg (mul_nonneg hdev (sq_nonneg _)) (tailSum_nonneg c.tailRate r)
+      mul_nonneg (mul_nonneg hb.devCoeff (sq_nonneg _)) (tailSum_nonneg c.tailRate r)
   isGaugeInvariant_domain _ h := (Set.notMem_empty _ h).elim
   ofCurrent_mem_domain _ h := (Set.notMem_empty _ h).elim
   trivial_mem_domain _ h := (Set.notMem_empty _ h).elim
   insertion_gauge _ h := (Set.notMem_empty _ h).elim
-  norm_constant_le := by simpa [leading] using hb₀
+  norm_constant_le := by simpa [leading] using hb.constBound
   summable_localTerm _ := by simp [leading]
   localTerm_eq_zero _ _ _ := rfl
-  tsum_localTerm_le j _ := by simpa [leading] using hb (j + 1 : ℕ)
+  tsum_localTerm_le j _ := by simpa [leading] using hb.localBound (j + 1 : ℕ)
   isConnected_domain _ h := (Set.notMem_empty _ h).elim
   domains_meet _ h := (Set.notMem_empty _ h).elim
   ofCurrent_mem_stepSpace _ _ := Set.mem_univ _
   reference_mem_stepSpace := Set.mem_univ _
   tsum_stepNorm_le _ _ := by simp [deviationGroups, IsDeviationSpecies, leading]
   summable_wrappingWeight _ _ _ := by simp [wrappingGroups, IsWrappingSpecies, leading]
-  tsum_wrappingWeight_le _ _ _ := by simpa [wrappingGroups, IsWrappingSpecies, leading] using hwrap
+  tsum_wrappingWeight_le _ _ _ := by
+    simpa [wrappingGroups, IsWrappingSpecies, leading] using hb.wrapBound
   summable_crossWeight _ _ _ := by simp [crossGroups, IsCrossSpecies, leading]
   tsum_crossWeight_le _ _ j _ := by
-    simpa [crossGroups, IsCrossSpecies, leading] using hcross j
+    simpa [crossGroups, IsCrossSpecies, leading] using hb.crossBound j
   tsum_crossWeight_le_of_noLargeFields _ _ _ j _ := by
-    simpa [crossGroups, IsCrossSpecies, leading] using hcross j
+    simpa [crossGroups, IsCrossSpecies, leading] using hb.crossBound j
 
 end DressedLoopForm
 
@@ -879,12 +908,11 @@ def IsDressedLoop (W : t.Field → ℂ) : Prop :=
 constant and all nonnegative bounds: it is the value of the form without groups
 (`DressedLoopForm.leading`).  At the step `0` this is [WL]'s remark after `def:dressed-loop` that
 the observable is a dressed loop. -/
-theorem isDressedLoop_leadingWord (hb₀ : 0 ≤ b.constBound) (hb : ∀ j, 0 ≤ b.localBound j)
-    (hdev : 0 ≤ b.devCoeff) (hwrap : 0 ≤ b.wrapBound) (hcross : ∀ j, 0 ≤ b.crossBound j)
+theorem isDressedLoop_leadingWord (hb : b.Nonneg)
     (hins : ∀ x, t.integrand x ≠ 0 → ∀ 𝔫,
       0 ≤ insertionBound c b t.label γ (t.backgroundField x) 𝔫) :
     IsDressedLoop t π γ c b a hG κ₀ fun x ↦ κ₀ * t.leadingWord π γ x :=
-  ⟨.leading t γ, DressedLoopForm.isDressed_leading π hb₀ hb hdev hwrap hcross hins,
+  ⟨.leading t γ, DressedLoopForm.isDressed_leading π hb hins,
     fun x _ ↦ by simp⟩
 
 end CoreLean.WilsonLoop
