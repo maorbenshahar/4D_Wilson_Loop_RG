@@ -76,7 +76,6 @@ theorem ChainHyp.norm_chainBoxData_mul_newData_inv_sub_one_le
       exact zero_le
   exact (bondDeviation_le_ofReal_iff 𝔟.hr.pos.le).1 key
 
-variable [NeZero N]
 
 /-- **The member `U_{n,Λ}` is a gauged move of the new background** (Core, `cor:chain-gauged`,
 the second identity of `eq:members-gauged`): under (H1)–(H3) and for the transport rule `m`, at
