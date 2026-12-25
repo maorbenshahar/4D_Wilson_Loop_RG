@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.StepChangeMeasurability
 public import CoreLean.WilsonLoop.Core.StepTermIntegrand
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableSpace.Constructions
 
 /-!
 # The inner fields which give the data of a step a history
@@ -165,7 +166,7 @@ have positive measure** (Core, the proof of `lem:step-term`, "The history"), at 
 field `W ∈ 𝒲` at which `χ_{n+1}(Ω_{n+1}) ≠ 0` and the hypotheses of `prop:boundary-change` hold at
 the step of the fibre, a union `Λ` in the start of the cascade and an outer variable at which the
 outer factor does not vanish: the integrand vanishes off `historyInnerFields` for the support of `Φ`
-(`stepTestsPass_innerOuterFluct`). -/
+(`innerOuterFluct_mem_fluctDomain_and_stepTestsPass`). -/
 theorem volume_historyInnerFields_ne_zero {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hw : w ∈ T.regularSet σ.region Vout)
     (hS : (T.fibreStep σ w Vout).Hyp B O)
@@ -187,7 +188,8 @@ theorem volume_historyInnerFields_ne_zero {B : BoundaryChangeConstants}
   obtain ⟨hχΛ, hF⟩ := smul_ne_zero_iff.1 (Function.mem_support.1 hAin)
   obtain ⟨-, hF⟩ := Set.indicator_apply_ne_zero.1 hF
   obtain ⟨hz, hΦ⟩ := zetaTestWeight_ne_zero_of_fluctFactor_ne_zero hw hF
-  obtain ⟨hA, ht⟩ := stepTestsPass_innerOuterFluct hB hw hS hχ hϑ hR hΛ hAout h0 hχΛ
+  obtain ⟨hA, ht⟩ :=
+    innerOuterFluct_mem_fluctDomain_and_stepTestsPass hB hw hS hχ hϑ hR hΛ hAout h0 hχΛ
   have ht := ht hz
   rw [T.stepField_fibreStep hw] at hΦ ht
   exact ⟨hA, hΦ, ht⟩
@@ -257,12 +259,9 @@ theorem measurableSet_mem_historyInnerFields
   have hold := measurable_innerOldField_comp hT (hV.comp h₁) (hF.comp h₁) (hw.comp h₁)
     (hVout.comp h₁) (hAout.comp h₁) (fun q ↦ hwt q.1.1)
     (measurable_snd.comp measurable_subtype_coe) (fun q ↦ q.2)
-  have hmem := ((h₁.prodMk hold) hP).inter
+  exact hQ.setOf_mem_and (((h₁.prodMk hold) hP).inter
     (((H.measurable_labelTest ℓ).comp hold (measurableSet_singleton 0).compl).inter
-      (hold (T.minimiserSetting.measurableSet_stepTestsPass σ)))
-  convert hQ.subtype_image hmem using 1
-  ext p
-  exact ⟨fun h ↦ ⟨⟨p, h.1⟩, h.2, rfl⟩, fun ⟨q, hq, e⟩ ↦ e ▸ ⟨q.2, hq⟩⟩
+      (hold (T.minimiserSetting.measurableSet_stepTestsPass σ))))
 
 /-- **The parameters at which `W ∈ 𝒲` and the inner fields with a history have positive measure form
 a Borel set**, for data, a fixed field, `W`, `V^{out}_n`, an outer variable and a set of fields
@@ -279,10 +278,8 @@ theorem measurableSet_volume_historyInnerFields_ne_zero {P : α → Set (GField 
   have h := measurableSet_mem_historyInnerFields hT (hV.comp hval) (hF.comp hval) (hw.comp hval)
     (hVout.comp hval) (hAout.comp hval) (fun q ↦ q.2)
     (P := fun q ↦ P q.1) (((hval.comp measurable_fst).prodMk measurable_snd) hP)
-  convert hQ.subtype_image (measurable_measure_prodMk_left (ν := volume) h
-    (measurableSet_singleton 0).compl) using 1
-  ext a
-  exact ⟨fun h ↦ ⟨⟨a, h.1⟩, h.2, rfl⟩, fun ⟨q, hq, e⟩ ↦ e ▸ ⟨q.2, hq⟩⟩
+  exact hQ.setOf_mem_and (measurable_measure_prodMk_left (ν := volume) h
+    (measurableSet_singleton 0).compl)
 
 end Measurable
 

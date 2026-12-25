@@ -104,7 +104,7 @@ vanish, the fluctuation `A = A^in + A^{out}` satisfies `g_n ‖A‖_∞ ≤ (π/
 `ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1}) ≠ 0` at `V_n(A)`, then `χ_n(Ω_n) ≠ 0` and the tests of the step
 pass there (`labelTest_stepField_change_ne_zero`, `stepTestsPass_stepField_change`, at
 `Ψ_{n+1}(A^in + A'^{out}) = A`, `change_innerOuterFluct`). -/
-theorem stepTestsPass_innerOuterFluct {B : BoundaryChangeConstants}
+theorem innerOuterFluct_mem_fluctDomain_and_stepTestsPass {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hw : w ∈ T.regularSet σ.region Vout)
     (hS : (T.fibreStep σ w Vout).Hyp B O)
     (hχ : H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites σ.region)
@@ -175,8 +175,8 @@ factor `regionOuterFactor`, the outer field `A^out = Ψ_{n+1}(A'^out)`, the oute
 (`regionChangeIntegral_eq_setIntegral_outerPreDomain`); at an outer variable where the outer
 factor does not vanish, the factors at `A = A^in + A^out` are
 `ζ χ_n e^{𝒲(U_{n+1}) − E} exp(-½⟨A, Γ A⟩ + Θ(A))` wherever `χ^{(n)}(Λ) ≠ 0`
-(`fluctFactor_eq_mul_exp`, `stepTestsPass_innerOuterFluct`), and the integral over `A^in` is
-the inner integral (`centralFactorIn_smul_regionInnerIntegral_eq`). -/
+(`fluctFactor_eq_mul_exp`, `innerOuterFluct_mem_fluctDomain_and_stepTestsPass`), and the integral
+over `A^in` is the inner integral (`centralFactorIn_smul_regionInnerIntegral_eq`). -/
 theorem centralFactorIn_smul_regionChangeIntegral_eq {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hw : w ∈ T.regularSet σ.region Vout)
     (hS : (T.fibreStep σ w Vout).Hyp B O)
@@ -235,7 +235,8 @@ theorem centralFactorIn_smul_regionChangeIntegral_eq {B : BoundaryChangeConstant
     exact h.centralFactorIn_smul_regionInnerIntegral_eq hS hΛ hΓ le_rfl hϑ _
       (fun Ain Aout ↦ congrArg (fun z : ℝ ↦ (z : ℂ) * _)
         (T.zetaTestWeight_innerOuterFluct hw hΛ₁ Ain Aout)) hAout
-  obtain ⟨hA, ht⟩ := stepTestsPass_innerOuterFluct hB hw hS hχ hϑ rfl hΛ hAout h0 hχΛ
+  obtain ⟨hA, ht⟩ :=
+    innerOuterFluct_mem_fluctDomain_and_stepTestsPass hB hw hS hχ hϑ rfl hΛ hAout h0 hχΛ
   exact (T.fluctFactor_eq_mul_exp hw x hA hg fun hz ↦ hΦ _ hA (ht hz).1).trans (mul_assoc ..).symm
 
 /-! ### The term of a region as the operation of the step on `𝖨` -/

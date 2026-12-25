@@ -1988,6 +1988,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMoment
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.WithDensityImage
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConstNe
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableSpace.Constructions
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.NormedSpace
