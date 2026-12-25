@@ -15,6 +15,7 @@ public import CoreLean.WilsonLoop.Core.ExplicitLayerBounds
 public import CoreLean.WilsonLoop.Core.FluctuationFactor
 public import CoreLean.WilsonLoop.Core.GaugeFixingWeight
 public import CoreLean.WilsonLoop.Core.InteriorEvaluationPairs
+public import CoreLean.WilsonLoop.Core.LabelNumbers
 public import CoreLean.WilsonLoop.Core.LargeFieldFactors
 public import CoreLean.WilsonLoop.Core.LowerScaleDomains
 public import CoreLean.WilsonLoop.Core.LowerCells
@@ -750,6 +751,16 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Density.HistoryIndexing.isFresh_step
   have _ := @Density.StepMarks.historyMark_mem_plain
   have _ := @CubeSystem.width_le
+  -- lem:numbers-form: the numbers of a label after a step and after an operation, their values away
+  -- from the large fields, and the term of small fields
+  have _ := @Label.numberAt_eq_of_disjoint_Z
+  have _ := @Label.numberAt_step_castSucc
+  have _ := @Label.numberAt_step_last
+  have _ := @Label.numberAt_rLabel
+  have _ := @Label.sum_relicShare
+  have _ := @Density.HistoryIndexing.HasSmallFieldTerm.initial
+  have _ := @Density.HistoryIndexing.HasSmallFieldTerm.step
+  have _ := @Density.HistoryIndexing.HasSmallFieldTerm.operation
   sorry
 
 end WilsonLoop
