@@ -34,16 +34,19 @@ well", and "`𝒴 ∩ W` is a support of the outer part as well".  This file mak
 * `CoreLean.WilsonLoop.Label.AreSmallOld.chainCutSeq_Ω_one_subset`,
   `CoreLean.WilsonLoop.Label.AreSmallOld.chainOuterSeq_Ω_one_subset`: the first domains of the cut
   sequence and of its outer part lie in `Ω_1`.
-* `CoreLean.WilsonLoop.Label.AreSmallOld.chainNewSeq_Ω_one_subset`: the first domain of the new
-  sequence lies in `Ω_1 ∪ 𝒵`.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.chainNewSeq_Ω_one_subset`,
+  `CoreLean.WilsonLoop.Label.AreSmallOld.chainNewSeq_Ω_one`: the first domain of the new sequence
+  lies in `Ω_1 ∪ 𝒵`, and is that set at the orders `n ≥ 1`.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.treatedRegion_inter_chainOuterRegion_subset`: the part of
+  `𝒵` outside `𝒲₂` lies in `Ω_1`.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.mem_treatedRegion_or_mem_Λ`,
   `.mem_treatedRegion_or_mem_Λ_of_le`: the sites near `𝒵` lie in `𝒵` or in `Λ_n`.
 
 ## References
 
 * Core, `def:chain-members` and the remark after it, `def:chain-sequences`(iii),
-  `lem:chain-sequences`(i), (iii), `def:support`, `def:reduced-regions`, the proof of
-  `lem:component-hypotheses`.
+  `lem:chain-sequences`(i), (iii), `def:support`, `def:reduced-regions`,
+  `def:treated-components`(iii), the proof of `lem:component-hypotheses`.
 -/
 
 @[expose] public section
@@ -144,6 +147,26 @@ theorem chainNewSeq_Ω_one_subset : (h𝒳.chainNewSeq hL).Ω 1 ⊆ ℓ.Ω 1 ∪
   split_ifs
   · exact Subset.rfl
   · exact empty_subset _
+
+/-- **The first domain of the new sequence is `Ω_1 ∪ 𝒵`** (Core, `def:chain-sequences`(i):
+`Ω^n_1 = Ω''_1 ∪ 𝒵` and `Ω''_1 = Ω_1`), at the orders `n ≥ 1`. -/
+theorem chainNewSeq_Ω_one (hn : 1 ≤ n) :
+    (h𝒳.chainNewSeq hL).Ω 1 = ℓ.Ω 1 ∪ ℓ.treatedRegion 𝒳 := by
+  rw [chainNewSeq_Ω, chainNewΩ, ite_eq_left_of_eq_true _ _ (eq_true hn), h𝒳.chainOldΩ_one]
+
+/-- **The part of `𝒵` outside `𝒲₂` lies in `Ω_1`** (Core, `def:treated-components`(iii) and
+`def:label`): a site of a treated component `X` outside `Ω_1` lies in `Z_1 ⊂ Z_h`
+(`Λ_1 ⊂ Ω_1`, `h ≥ 1`), hence in `Z_h ∩ X ⊂ W_h ⊂ W_h^{∼2}`. -/
+theorem treatedRegion_inter_chainOuterRegion_subset :
+    ℓ.treatedRegion 𝒳 ∩ ℓ.chainOuterRegion P 𝒳 ⊆ ℓ.Ω 1 := fun x hx ↦ by
+  obtain ⟨hxZ, hxY⟩ := mem_inter.1 hx
+  obtain ⟨X, hX, hxX⟩ := mem_treatedRegion.1 hxZ
+  by_contra hΩ
+  have hZ : x ∈ ℓ.Z (P.oldOrder n) :=
+    ℓ.Z_mono (h𝒳 X hX).isActive.one_le_oldOrder
+      (ℓ.compl_Ω_subset_Z 1 (mem_compl.2 hΩ))
+  refine mem_compl.1 hxY (mem_chainNbhd.2 ⟨X, hX, oldNbhd_mono (Nat.zero_le 2) ?_⟩)
+  exact inter_Z_subset_oldNbhd (h𝒳 X hX).oldOrder_lt 0 (mem_inter.2 ⟨hZ, hxX⟩)
 
 /-- **The sites near `𝒵` lie in `𝒵` or in `Λ_n`** (Core, the proof of `lem:component-hypotheses`:
 "the points of the complement of `X` near `X` lie in `Λ_n ⊂ Ω_n`"): a treated component has the

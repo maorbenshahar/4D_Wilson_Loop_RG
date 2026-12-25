@@ -192,9 +192,19 @@ Dirichlet domain `W` (the remark before `lem:support-continuation`).  The condit
 `thm:walks`); the others of `FitsBlock` follow from `M ≥ L R₂ M₁`.  The separation `RM ≥ 6LR₁M₁` of
 `lem:base-setting` follows from `M ≥ L R₂ M₁` and `R ≥ 27` (`PropagatorNumbers.six_mul_le_mul`);
 its smallness `(20L + 3R₁)M₁L³a^v_0 ≤ c'_5` is one of the upper bounds on `a^v_0` of
-`thm:minimiser` which `MinimiserConstants` omits.  So this `Prop` is the Core's claim at the Core's
-numbers only, not at every `K`, `P`, `Kd`: it is to be discharged as `∃ K P Kd` with the numbers
-the Core chooses, never as a statement for every `K` with `MinimiserConstants.IsMinimalOrbit`.
+`thm:minimiser` which `MinimiserConstants` omits.  The clause
+`IsSupportBackgroundBase.principalAdmissibleTransformation_mem` (the values in `G` of `w_B`) needs
+two more smallness conditions which neither `MinimiserConstants` nor `BackgroundFieldNumbers`
+carries, with the constant `c(G, L)` of upstream's `retained_background_gauge_chart_on_blocks`
+(`RetainedVariational.exists_principalAdmissibleTransformation_moveC_mem_carrier`): `L²a^v_0 ≤ c`,
+with upstream's chart condition on the blocks of the determining set at `U`, which is to come from
+`U₀ ∈ 𝔘_W(a^v_0)` (`determiningBlock_chart_plaquettes_local`: the plaquettes which it reads lie in
+`W ∩ Ω_{j-1}`), an upper bound on `a^v_0` of the kind of `c'_5`; and `B₆C_d a^v_1 ≤ C'_d c/4`, so
+that `B₆C_dε ≤ c/4` when `C'_dε ≤ a^v_1`, which the theorem allows ("with smaller numbers `a^v_1`
+… if necessary").  So this `Prop` is the Core's
+claim at the Core's numbers only, not at every `K`, `P`, `Kd`: it is to be discharged as
+`∃ K P Kd` with the numbers the Core chooses, never as a statement for every `K` with
+`MinimiserConstants.IsMinimalOrbit`.
 
 A named `Prop`, as `MinimiserConstants.IsMinimalOrbit` is for `thm:minimiser`.  Upstream's
 `retained_support_with_continuation` gives the continued background field of

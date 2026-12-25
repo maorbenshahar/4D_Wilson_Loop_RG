@@ -298,19 +298,12 @@ theorem isMinimal_restrict_chainOuter (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁
     inter_subset_right.trans (ℓ.support_subset_supportPlus.trans subset_union_left)
   rw [SupportField.restrict_congr_of_subset hYW₁ (V' := X)
     (hU.trans (SupportField.restrict_extend _ _).symm)]
-  -- `U_{n,Λ}` is critical for the new sequence
-  have hcrit : IsCritical 𝔟.hr (hρ.chainNewSeq hL) (ℓ.chainNewSupport ρ.treated) 𝔟.hG 𝔟.a₀v
-      (ℓ.chainBoxData P ρ.treated V VΛ)
-      (SupportField.restrict (ℓ.chainNewSupport ρ.treated) X) := by
-    rw [SupportField.restrict_extend]
-    exact HUn.minimalOrbit.isCritical_of_isMinimal H.ε₁_pos.le H.ε₁_le_a₁v H.isRegularData_box
-      (H.isMinimal_chainBoxMember HUn)
-  exact HU.minimalOrbit.criticalOrbit.isMinimal_restrict_of_Ω_subset
+  exact HUn.minimalOrbit.isMinimal_restrict_extend_of_Ω_subset HU.minimalOrbit.criticalOrbit
     (hρ.chainOuterSeq_Ω_subset_chainNewSeq_Ω hL 𝔟.M₁_le 𝔟.eMc_add_two_le) HUn.two_mul_L_le
     HU.two_mul_L_le H.hasCollar_chainNewSupport H.hasCollar_chainOuterInter hYW₁
-    HU.containsLayerBlocks hcrit
-    (restrict_mem_fieldsWithData_averages 𝔟.hr _ _ X) H.ε₁_pos.le H.ε₁_le_a₁v
+    HU.containsLayerBlocks H.ε₁_pos.le H.ε₁_le_a₁v H.isRegularData_box
     (H.isRegularData_outer.mono_set (inter_subset_inter subset_rfl ℓ.support_subset_supportPlus))
+    (H.isMinimal_chainBoxMember HUn) (restrict_mem_fieldsWithData_averages 𝔟.hr _ _ X)
 
 /-- **`𝖵^c` is regular on `𝒴 ∩ W` for the outer part** (Core, (H1) of `prop:chain-identities`):
 `𝖵^c` is regular with `ε₁` on `W⁺` for the cut sequence (H1), and the domains of the outer part
@@ -342,23 +335,17 @@ theorem isMinimal_restrict_chainCutMember (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K �
       (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) 𝔟.hG 𝔟.a₀v (ℓ.chainCutData P ρ.treated V W₀)
       (SupportField.restrict (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support)
         ((hρ.chainCutMember 𝔟 hL V W₀).extend (ℓ.chainCutData P ρ.treated V W₀).background)) := by
-  have hmin := H.isMinimal_chainCutMember HUc
   have hYW : ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support ⊆ ℓ.supportPlus :=
     inter_subset_right.trans ℓ.support_subset_supportPlus
-  have hcrit : IsCritical 𝔟.hr (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le) ℓ.supportPlus
-      𝔟.hG 𝔟.a₀v (ℓ.chainCutData P ρ.treated V W₀)
-      (SupportField.restrict ℓ.supportPlus
-        ((hρ.chainCutMember 𝔟 hL V W₀).extend (ℓ.chainCutData P ρ.treated V W₀).background)) := by
-    rw [SupportField.restrict_extend]
-    exact HUc.minimalOrbit.isCritical_of_isMinimal H.ε₁_pos.le H.ε₁_le_a₁v H.isRegularData_cut hmin
-  exact HU.minimalOrbit.criticalOrbit.isMinimal_restrict_of_Ω_subset
+  have hmin := H.isMinimal_chainCutMember HUc
+  exact HUc.minimalOrbit.isMinimal_restrict_extend_of_Ω_subset HU.minimalOrbit.criticalOrbit
     (hρ.chainOuterSeq_Ω_subset_chainCutSeq_Ω hL 𝔟.M₁_le 𝔟.eMc_add_two_le) HUc.two_mul_L_le
     HU.two_mul_L_le H.hasCollar_chainCutSupportPlus H.hasCollar_chainOuterInter hYW
-    HU.containsLayerBlocks hcrit
+    HU.containsLayerBlocks H.ε₁_pos.le H.ε₁_le_a₁v H.isRegularData_cut
+    H.isRegularData_chainCutData_chainOuter hmin
     (HU.containsLayerBlocks.restrict_extend_mem_fieldsWithData_of_forall_mem_Ω_iff 𝔟.hr hYW
       (fun j _ hx ↦ hρ.mem_chainOuterSeq_Ω_iff_mem_chainCutSeq_Ω hL _ _ (mem_inter.1 hx).1 j)
       hmin.1.2)
-    H.ε₁_pos.le H.ε₁_le_a₁v H.isRegularData_chainCutData_chainOuter
 
 /-- **A continuation of `U_{n,Λ}` is a base of the background field of the outer part on
 `𝒴 ∩ W`** (Core, the remark after `def:chain-members` with `thm:support` and

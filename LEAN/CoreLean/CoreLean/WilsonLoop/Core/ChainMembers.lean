@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ChainSequences
 public import CoreLean.WilsonLoop.Core.LabelBoundaryField
+public import CoreLean.WilsonLoop.Core.LayerCongr
 public import CoreLean.WilsonLoop.Core.ROperationLift
 public import CoreLean.WilsonLoop.Core.RLabelVariables
 
@@ -84,27 +85,6 @@ namespace CoreLean
 namespace WilsonLoop
 
 variable {N : ℕ}
-
-/-! ### Layers which agree at the ends of a bond -/
-
-namespace DomainSeq
-
-variable {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ}
-
--- TODO(move): next to `DomainSeq.mem_layerBonds`, in `Core/MinimalSequence.lean`.
-/-- **Two sequences have the same bond in their layer `j`** if their domains of the indices `j`
-and `j + 1` agree at the two ends of the bond. -/
-theorem mem_layerBonds_congr {D : DomainSeq S e he R} {D' : DomainSeq S e' he' R'} {j : ℕ}
-    {hj : j ≤ S.k} {b : Fin 4 × Site (S.cellNum j)}
-    (h : ∀ i x, (i = j ∨ i = j + 1) →
-      (x = (S.cells j hj).centre b.2 ∨ x = (S.cells j hj).centre (b.2 + unit _ b.1)) →
-        (x ∈ D.Ω i ↔ x ∈ D'.Ω i)) :
-    b ∈ D.layerBonds j hj ↔ b ∈ D'.layerBonds j hj := by
-  simp only [mem_layerBonds]
-  rw [h j _ (Or.inl rfl) (Or.inl rfl), h j _ (Or.inl rfl) (Or.inr rfl),
-    h (j + 1) _ (Or.inr rfl) (Or.inl rfl), h (j + 1) _ (Or.inr rfl) (Or.inr rfl)]
-
-end DomainSeq
 
 -- TODO(move): next to `Scales.bondsMeeting_union`, in `Core/MinimalSequence.lean`.
 /-- The bonds with an end in a union of sets are the union of the bonds with an end in each. -/

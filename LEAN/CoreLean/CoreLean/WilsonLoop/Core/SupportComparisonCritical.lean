@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.LayerCongr
 public import CoreLean.WilsonLoop.Core.RegularFieldsRestrict
 public import CoreLean.WilsonLoop.Core.SupportedFibreBridge
 public import CoreLean.WilsonLoop.Core.TorusComparison
@@ -30,15 +31,17 @@ the torus problems (`IsCritical.of_Ω_subset`), and this file on sets with the c
 * `CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks.restrict_extend_mem_fieldsWithData`: the
   restriction of a field with the data `V` to a smaller support has the data `V`; and
   `…_of_forall_mem_Ω_iff`, for a second sequence whose domains agree with the first on that support.
-* `CoreLean.WilsonLoop.DomainSeq.mem_layerBonds_of_forall_mem_Ω_iff`,
-  `DomainSeq.mem_layerPlaquettes_of_forall_mem_Ω_iff`, `dataPlaqField_apply_congr_of_iff`: the bonds
-  and the plaquettes of the layers in a set, and the data on them, read the domains on the set only.
+* `CoreLean.WilsonLoop.dataPlaqField_apply_congr_of_iff`: the data on the plaquettes of the layers
+  read the domains at the ends of the bonds only.
 * `CoreLean.WilsonLoop.IsRegularData.of_forall_mem_Ω_iff`: regularity passes to a sequence whose
   domains agree with the first on a smaller set.
 * `CoreLean.WilsonLoop.IsCritical.restrict_of_Ω_subset`: `prop:comparison`(i), the criticality, on
   sets with the collar.
 * `CoreLean.WilsonLoop.CriticalOrbit.isMinimal_restrict_of_Ω_subset`: the restriction is minimal
-  when `thm:minimiser`(i), (ii) holds for the second sequence on `W`.
+  when `thm:minimiser`(i), (ii) holds for the second sequence on `W`;
+  `CoreLean.WilsonLoop.MinimalOrbit.isMinimal_restrict_extend_of_Ω_subset`: the same for the
+  restriction of a minimal field, and `MinimalOrbit.isMinimal_restrict_extend` for one sequence
+  (`lem:support`).
 
 ## References
 
@@ -95,32 +98,22 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadi
   {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ} {D : DomainSeq S e he R}
   {D' : DomainSeq S e' he' R'} {V : Data G S} {Y W : Finset (Site S.size)}
 
-omit [CompactSpace G.carrier] in
-/-- **Sequences with the same domains on `Y` have the same layer bonds in `Y`**: a bond of a layer
-of `D'` whose two ends (the centres of their cells) lie in `Y` is a bond of the same layer of `D`,
-if the domains of the two sequences agree on `Y`. -/
-theorem DomainSeq.mem_layerBonds_of_forall_mem_Ω_iff
-    (hΩ : ∀ j, ∀ x ∈ Y, x ∈ D'.Ω j ↔ x ∈ D.Ω j) {j : ℕ} {hj : j ≤ S.k}
-    {b : Fin 4 × Site (S.cellNum j)} (hb : b ∈ D'.layerBonds j hj)
-    (h₁ : (S.cells j hj).centre b.2 ∈ Y) (h₂ : (S.cells j hj).centre (b.2 + unit _ b.1) ∈ Y) :
-    b ∈ D.layerBonds j hj := by
-  rw [DomainSeq.mem_layerBonds] at hb ⊢
-  rw [← hΩ j _ h₁, ← hΩ j _ h₂, ← hΩ (j + 1) _ h₁, ← hΩ (j + 1) _ h₂]
-  exact hb
-
 /-- **The restriction to a smaller support keeps the data** (Core, `def:support`(ii),
 `lem:support`), for a second sequence `D'` whose domains agree with those of `D` on `Y`: if
 `Y ⊆ W` contains the blocks of the bonds of the layers of `D'` with both ends in `Y`
 (`DomainSeq.ContainsLayerBlocks`), the restriction to `Y` of a field of `𝔙_W(V)` of `D`, continued
 by the datum, lies in `𝔙_Y(V)` of `D'`: these bonds are bonds of the layers of `D`
-(`DomainSeq.mem_layerBonds_of_forall_mem_Ω_iff`), and the averages at them read the field on the
+(`DomainSeq.mem_layerBonds_congr`), and the averages at them read the field on the
 bonds of `Y` only. -/
 theorem DomainSeq.ContainsLayerBlocks.restrict_extend_mem_fieldsWithData_of_forall_mem_Ω_iff
     (hY : D'.ContainsLayerBlocks Y) (hYW : Y ⊆ W) (hΩ : ∀ j, ∀ x ∈ Y, x ∈ D'.Ω j ↔ x ∈ D.Ω j)
     {U : SupportField G W} (hU : U ∈ fieldsWithData hr D W V) :
     restrict Y (U.extend V.background) ∈ fieldsWithData hr D' Y V := by
   intro j hj b hb h₁ h₂
-  rw [← hU j hj b (DomainSeq.mem_layerBonds_of_forall_mem_Ω_iff hΩ hb h₁ h₂) (hYW h₁) (hYW h₂)]
+  have hb' : b ∈ D.layerBonds j hj := (DomainSeq.mem_layerBonds_congr fun i x _ hx ↦ by
+    rcases hx with rfl | rfl
+    exacts [hΩ i _ h₁, hΩ i _ h₂]).1 hb
+  rw [← hU j hj b hb' (hYW h₁) (hYW h₂)]
   refine fieldAverage_apply_congr_of_bondCells S hr hj b fun μ x hx hx' ↦ ?_
   have hxY : (μ, x) ∈ bondsIn Y := mem_bondsIn.2 ⟨hY j hj b hb h₁ h₂ hx, hY j hj b hb h₁ h₂ hx'⟩
   rw [extend_congr _ (U.extend V.background) _ hxY, extend_restrict]
@@ -134,19 +127,6 @@ theorem DomainSeq.ContainsLayerBlocks.restrict_extend_mem_fieldsWithData
     (hU : U ∈ fieldsWithData hr D W V) :
     restrict Y (U.extend V.background) ∈ fieldsWithData hr D Y V :=
   hY.restrict_extend_mem_fieldsWithData_of_forall_mem_Ω_iff hr hYW (fun _ _ _ ↦ Iff.rfl) hU
-
-omit [CompactSpace G.carrier] in
-/-- **Sequences with the same domains on `Y` have the same plaquettes of the data in `Y`**: a
-plaquette of the data of a layer of `D'` whose corners lie in `Y` is one of the same layer of `D`,
-if the domains of the two sequences agree on `Y`. -/
-theorem DomainSeq.mem_layerPlaquettes_of_forall_mem_Ω_iff
-    (hΩ : ∀ j, ∀ x ∈ Y, x ∈ D'.Ω j ↔ x ∈ D.Ω j) {j : ℕ} {hj : j ≤ S.k}
-    {p : Site (S.cellNum j) × Fin 4 × Fin 4} (hp : p ∈ D'.layerPlaquettes j hj)
-    (hpY : DomainSeq.plaqCornerSites j hj p ⊆ Y) : p ∈ D.layerPlaquettes j hj := by
-  rw [DomainSeq.mem_layerPlaquettes] at hp ⊢
-  obtain ⟨hμν, ⟨x, hx, hxΩ⟩, hno⟩ := hp
-  exact ⟨hμν, ⟨x, hx, (hΩ j x (hpY hx)).1 hxΩ⟩,
-    fun x hx hxΩ ↦ hno x hx ((hΩ (j + 1) x (hpY hx)).2 hxΩ)⟩
 
 /-- **The data on the plaquettes of a layer read the domains at the ends of the bond only**: two
 sequences whose domains of order `j` contain an end of `b` together give the same datum
@@ -235,6 +215,44 @@ theorem CriticalOrbit.isMinimal_restrict_of_Ω_subset {a₀v a₁v B₃ ε₁ : 
     IsMinimal hr D' W hG a₀v V' (restrict W U) :=
   H.isMinimal_of_isCritical hRM' hWL hε₁₀ hε₁ hreg
     (h.restrict_of_Ω_subset hΩ hRM hRM' hW₁ hW hWW hV')
+
+/-- **`prop:comparison`(i) for a minimal field: its restriction is minimal** (Core, with
+`thm:minimiser`(ii) for both sequences; `lem:support` when `D' = D`): in the setting of
+`IsCritical.restrict_of_Ω_subset`, under `thm:minimiser` for `D` on `W₁` (`MinimalOrbit`) and for
+`D'` on `W` (`CriticalOrbit`), with data `V` regular on `W₁` for `D` and `V'` regular on `W` for
+`D'` with a constant `0 ≤ ε₁ ≤ a^v_1`, the restriction to `W` of a minimal field `X` on `W₁` for
+`V`, continued by the datum, is minimal on `W` for `V'` if it has the data `V'` there: `X` is
+critical by `thm:minimiser`(ii) for `D`, so is its restriction for `D'`, and a critical field is
+minimal by `thm:minimiser`(ii) for `D'` (`CriticalOrbit.isMinimal_restrict_of_Ω_subset`). -/
+theorem MinimalOrbit.isMinimal_restrict_extend_of_Ω_subset {a₀v a₁v B₃ ε₁ : ℝ}
+    (H₁ : MinimalOrbit hr D W₁ hG a₀v a₁v B₃) (H : CriticalOrbit hr D' W hG a₀v a₁v B₃)
+    (hΩ : ∀ j, D'.Ω j ⊆ D.Ω j) (hRM : 2 * S.L ≤ R * S.L ^ e) (hRM' : 2 * S.L ≤ R' * S.L ^ e')
+    (hW₁ : D.HasCollar W₁) (hW : D'.HasCollar W) (hWW : W ⊆ W₁) (hWL : D'.ContainsLayerBlocks W)
+    (hε₁₀ : 0 ≤ ε₁) (hε₁ : ε₁ ≤ a₁v) (hreg₁ : IsRegularData hr D W₁ V ε₁)
+    (hreg : IsRegularData hr D' W V' ε₁) {X : SupportField G W₁}
+    (hX : IsMinimal hr D W₁ hG a₀v V X)
+    (hV' : restrict W (X.extend V.background) ∈ fieldsWithData hr D' W V') :
+    IsMinimal hr D' W hG a₀v V' (restrict W (X.extend V.background)) := by
+  refine H.isMinimal_restrict_of_Ω_subset (V := V) hΩ hRM hRM' hW₁ hW hWW hWL ?_ hV' hε₁₀ hε₁ hreg
+  rw [SupportField.restrict_extend]
+  exact H₁.isCritical_of_isMinimal hε₁₀ hε₁ hreg₁ hX
+
+/-- **The restriction of a minimal configuration to a smaller support is minimal** (Core,
+`lem:support`, `prop:comparison`(i) for one sequence): for `W ⊆ W₁` with the collar of
+`def:support`, `W` containing the blocks of the bonds of the layers which it reads, data `V` regular
+on `W₁` with a constant `ε₁ ≤ a^v_1`, and `thm:minimiser` on `W₁` (`MinimalOrbit`) and on `W`
+(`CriticalOrbit`), the restriction to `W` of a minimal configuration on `W₁` for `V`, continued by
+the datum, is minimal on `W` for `V` (`MinimalOrbit.isMinimal_restrict_extend_of_Ω_subset`). -/
+theorem MinimalOrbit.isMinimal_restrict_extend {a₀v a₁v B₃ ε₁ : ℝ}
+    (H₁ : MinimalOrbit hr D W₁ hG a₀v a₁v B₃) (H : CriticalOrbit hr D W hG a₀v a₁v B₃)
+    (hRM : 2 * S.L ≤ R * S.L ^ e) (hW₁ : D.HasCollar W₁) (hW : D.HasCollar W) (hWW : W ⊆ W₁)
+    (hWL : D.ContainsLayerBlocks W) (hε₁₀ : 0 ≤ ε₁) (hε₁ : ε₁ ≤ a₁v)
+    (hreg : IsRegularData hr D W₁ V ε₁) {X : SupportField G W₁}
+    (hX : IsMinimal hr D W₁ hG a₀v V X) :
+    IsMinimal hr D W hG a₀v V (SupportField.restrict W (X.extend V.background)) :=
+  H₁.isMinimal_restrict_extend_of_Ω_subset H (fun _ ↦ subset_rfl) hRM hRM hW₁ hW hWW hWL hε₁₀ hε₁
+    hreg (hreg.of_forall_mem_Ω_iff (fun _ _ _ ↦ Iff.rfl) hWW) hX
+    (hWL.restrict_extend_mem_fieldsWithData hr hWW hX.1.2)
 
 end Comparison
 
