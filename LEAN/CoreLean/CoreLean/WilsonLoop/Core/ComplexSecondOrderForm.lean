@@ -26,7 +26,7 @@ real part keeps half of the lower bound and its imaginary part is small.  The so
 * `CoreLean.WilsonLoop.differentiableOn_complexSecondOrderForm`: `H₂(w)` is holomorphic in `w`.
 * `CoreLean.WilsonLoop.norm_complexSecondOrderForm_sub_le`: the estimate by the lemma of Schwarz.
 * `CoreLean.WilsonLoop.isSmallPhaseForm_complexSecondOrderForm`: the bounds of `H₂(w)` for
-  `‖w‖ ≤ θ ε`, where `θ` depends only on the numbers of the exponent.
+  `‖w‖ < θ ε`, where `θ` depends only on the numbers of the exponent.
 * `CoreLean.WilsonLoop.exists_formRatio`: there is such a `θ`, the same for all sets with a bounded
   number of bonds and for all radii `ε`.
 

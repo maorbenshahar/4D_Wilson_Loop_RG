@@ -197,8 +197,9 @@ structure MinimiserConstants.IsHessianComparisonNumbers {L : ℕ} (K : Minimiser
 with the setback `R₁`. Let `V` be a field on `Z` with plaquettes at most `ε`, and let the conditions
 `eq:free-hessian-smallness` hold with `ℓ = 100 M`, `C_K = 8 √N B₁ c₁(1/2, δ₁)`. Then
 `Re 𝖰(δ) ≥ (8 ℓ⁴)⁻¹ ‖δ‖₂²` for every `δ` on the bonds meeting `Λ` which vanishes on the entry bonds.
-The norm `‖δ‖₂² = ∑_b |δ(b)|²` is that of `def:norms`(iv) for a variation of the data on a finite
-set of bonds, without a volume factor.
+The norm is `‖δ‖₂² = ∑_b |δ(b)|²`. The norms of `def:norms`(iv) for functions on a lattice `ε ℤ⁴`
+have the volume factor `ε⁴`; it is dropped here, as the last clause of `def:norms`(iv) does for data
+and their variations.
 
 The condition `(M_c + 1) B₃ ε ≤ a₅` of `eq:free-hessian-smallness` is not needed: the Core uses it
 for the expansion `eq:data-expansion` itself. Nor is the condition that `V` equals one on the tree
