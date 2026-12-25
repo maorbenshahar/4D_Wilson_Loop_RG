@@ -6,7 +6,6 @@ public import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
 public import CoreLean.WilsonLoop.Core.FreeDataLog
 public import CoreLean.WilsonLoop.Core.RetainedSupportTrivial
 public import CoreLean.WilsonLoop.Core.SupportInner
-public import CoreLean.WilsonLoop.Core.SupportNumbers
 public import CoreLean.WilsonLoop.Core.SupportedGaugeBridge
 public import CoreLean.WilsonLoop.Core.SupportedMinimalOrbit
 public import CoreLean.WilsonLoop.Core.TreatedBoxRegion
@@ -277,12 +276,15 @@ gauge by `Ad_w A₀`, with the bound
 for `B₆`. Here `B₆` is the constant of the closed chart of `thm:support` for the full
 supported move, which includes the exterior term.
 
-The numbers `s` of the support are chosen first (`exists_supportNumbers`), then `K` beyond their
-thresholds. In the subsequent choice of `M_c = L^eMc` (`eq:layer-condition`), include the closed
-chart threshold `ϱ ≤ 27 M_c` among the lower bounds, before choosing `M₂` and the cube system. -/
+The numbers of the support are chosen first (`retained_support`), then `K` with `m ≤ K.eM₁`,
+`R₂ ≤ K.R₂` and `K.a₀v ≤ a₀`. In the subsequent choice of `M_c = L^eMc`
+(`eq:layer-condition`), include the closed chart threshold `ϱ ≤ 27 M_c` among
+the lower bounds, before choosing `M₂` and the cube system. -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_free_hessian_base [ConnectedSpace G.carrier]
-    {L : ℕ} (hL : 28 ≤ L) {K : MinimiserConstants G r L} (hk : K.IsMinimalOrbit hr hG)
-    {s : SupportNumbers hG L} (hs : s.thresholds.Holds K) :
+    {L m R₁ R₂ : ℕ} {ρ c C' a₀ a₁ B₃ β : ℝ} (hL : 28 ≤ L)
+    {K : MinimiserConstants G r L} (hk : K.IsMinimalOrbit hr hG)
+    (hbg : RetainedVariationalProblemOnSupportAt hG L m R₁ R₂ ρ c C' a₀ a₁ B₃ β)
+    (hmK : m ≤ K.eM₁) (hR : R₂ ≤ K.R₂) (ha : K.a₀v ≤ a₀) (hB₃ : 0 < B₃) :
     ∃ Cd εs B₆ ϱ : ℝ, 1 ≤ Cd ∧ 0 < εs ∧ εs ≤ K.a₁v ∧ 0 ≤ B₆ ∧
     ∀ eMc : ℕ, L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ ((27 * L ^ eMc : ℕ) : ℝ) →
     ∀ C : CubeSystem, C.L = L → ∀ heMc : eMc ≤ C.mT, eMc ≤ C.eM₂ →
@@ -295,12 +297,9 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_free_hessian_base [ConnectedSpa
     ∃ w A₀, IsFreeHessianBase G D.toSeqDom (Site.cast D.size_eq_N0 '' (Z : Set (Site C.size)))
       ((K.cubeTestParams hr hG C eMc heMc).freeSupported 𝔱 n hn Z V)
       (500 * Real.sqrt N * B₆ * C.M * C.R n * ε) w (AdF1 w A₀) := by
-  have hmK : s.m₁ ≤ K.eM₁ := hs.e₀_le
-  have hR : s.R₂ ≤ K.R₂ := hs.R₀_le
-  obtain ⟨Cd, εs, B₆, ϱ, hd, he, h6, H⟩ :=
-    s.variationalProblem.exists_supported_move_one s.B₃_pos K.a₀v_pos hs.a₀v_le
+  obtain ⟨Cd, εs, B₆, ϱ, hd, he, h6, H⟩ := hbg.exists_supported_move_one hB₃ K.a₀v_pos ha
   refine ⟨Cd, min εs K.a₁v, B₆, ϱ, hd, lt_min he K.a₁v_pos, min_le_right _ _, h6, ?_⟩
-  intro eMc hMc hϱ C hCL heMc hM₂ 𝔱 n hn Z Λ h V ε hV ht hsm hε
+  intro eMc hMc hϱ C hCL heMc hM₂ 𝔱 n hn Z Λ h V ε hV ht hs hε
   subst L
   intro D
   let P := K.cubeTestParams hr hG C eMc heMc
@@ -309,16 +308,16 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_free_hessian_base [ConnectedSpa
   have hZ := h.isUnion.of_dvd (C.pi_side_dvd_r hn)
   have hH := hk.minimiserHyp_freeSeq (C := C) rfl heMc hk' hM₂ hn hZ
   have hdata := h.isRegularData_freeSeq P hV
-  obtain ⟨B, hLie, hB, hY⟩ := h.exists_freeData_log P hV ht (hsm.trans (min_le_right _ _))
+  obtain ⟨B, hLie, hB, hY⟩ := h.exists_freeData_log P hV ht (hs.trans (min_le_right _ _))
   have he0 := h.plaqSmallOn_nonneg hV
   have he1 := hε.trans (min_le_right _ _)
   have hdef : P.IsFreeDefined 𝔱 n hn Z V :=
     h.isFreeDefined_of_plaqSmallOn hH.toMinimiserUniquenessHyp hV he1
   have hm := hmK.trans (K.eM₁_le_of_mul_le hk')
-  have hpow : C.L ^ s.m₁ ≤ K.M₁ := Nat.pow_le_pow_right C.L_pos hmK
+  have hpow : C.L ^ m ≤ K.M₁ := Nat.pow_le_pow_right C.L_pos hmK
   have hMc' := (Nat.mul_le_mul (Nat.mul_le_mul_left C.L hR) hpow).trans hMc
-  have hcol : s.R₂ + 1 ≤ C.L * K.R₂ :=
-    (show s.R₂ + 1 ≤ 3 * K.R₂ by have := K.R₂_pos; omega).trans
+  have hcol : R₂ + 1 ≤ C.L * K.R₂ :=
+    (show R₂ + 1 ≤ 3 * K.R₂ by have := K.R₂_pos; omega).trans
       (Nat.mul_le_mul_right _ C.three_le_L)
   have hW := P.retainedSupportWideCollar_freeSeq K.M₁_pos
     ((Nat.mul_le_mul hcol hpow).trans hMc) hM₂ hZ
@@ -326,7 +325,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_free_hessian_base [ConnectedSpa
     _ < C.L ^ 2 * C.L ^ eMc := Nat.mul_lt_mul_of_pos_right (by nlinarith) (pow_pos C.L_pos _)
     _ = C.L ^ (eMc + 2) := by ring
     _ ≤ _ := Nat.pow_le_pow_right C.L_pos (by have := C.eM₂_add_two_le; have := C.eM_le_mT; omega)
-  have hsize := (hB.trans (hsm.trans (min_le_left _ _))).trans
+  have hsize := (hB.trans (hs.trans (min_le_left _ _))).trans
     (mul_le_mul_of_nonneg_left (min_le_left _ _) (zero_le_one.trans hd))
   obtain ⟨A, u, hA, hsupp, hnorm, hu, hmin⟩ :=
     H D.toSeqDom rfl hm hMc' le_rfl hϱ hwalk (C.toTorus Z) hW B hLie hsize

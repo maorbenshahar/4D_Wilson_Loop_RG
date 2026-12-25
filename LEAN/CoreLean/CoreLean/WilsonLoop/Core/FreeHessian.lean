@@ -25,11 +25,12 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Norm
 
 * `DomainSeq.norm_dataActionBracket_sub_le` compares the brackets at `U^e` and at the pure gauge.
 * `MinimiserConstants.IsMinimalOrbit.exists_isHessianComparisonNumbers`: the numbers of the
-  comparison exist, at numbers of `thm:minimiser` beyond the thresholds of given numbers of
-  `thm:support` (`SupportNumbers`) whose block size is above that of `thm:landau-operators`.
+  comparison exist, at numbers of `thm:minimiser` above given numbers of `thm:landau-operators`
+  and `thm:support`.
 * `MinimiserConstants.IsMinimalOrbit.exists_free_hessian` is Core `lem:free-hessian`:
   `Re 𝖰(δ) ≥ (8 ℓ⁴)⁻¹ ‖δ‖₂²` for `ℓ = 100 M`, with the numbers of the comparison.
-  Such numbers exist by `SupportNumbers.exists_forall_isHessianComparisonNumbers`.
+  Such numbers exist by `SupportNumbers.exists_forall_isHessianComparisonNumbers`.  The versions for
+  the structure `SupportNumbers` are in `Core/SupportNumbersHessian.lean`.
 
 ## Implementation notes
 
@@ -219,27 +220,26 @@ structure MinimiserConstants.IsFreeHessianNumbers {L : ℕ} (K : MinimiserConsta
 
 /-- **The base and the comparison of Core `lem:free-hessian`**
 (`MinimiserConstants.IsHessianComparisonNumbers`), for numbers chosen in the order of the Core:
-those of `thm:landau-operators` (`hT`) and `s` of `thm:support`, then `K` of `thm:minimiser` beyond
-the thresholds of `s`, then the numbers of the lemma, then `M_c` large, which collects the
+those of `thm:landau-operators` (`hT`) and `thm:support` (`hbg`), then `K` of `thm:minimiser` above
+them (`hmK`, `hRK`, `ha`), then the numbers of the lemma, then `M_c` large, which collects the
 conditions `eq:layer-condition` needed here, and last the cube system. -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_isHessianComparisonNumbers
     [ConnectedSpace G.carrier]
     {L M₀ R₀ : ℕ} {ϱb ā₀ cPair c₄ cRS cDiv : ℝ} (hL : 28 ≤ L) (hR₀ : 21 * L ≤ R₀)
     (hT : RetainedLandauOperatorsLargeTorusTheorem hG L M₀ R₀ ϱb ā₀ cPair c₄ cRS cDiv)
-    {s : SupportNumbers hG L} (hM : M₀ ≤ L ^ s.m₁)
-    {K : MinimiserConstants G r L} (hk : K.IsMinimalOrbit hr hG) (hs : s.thresholds.Holds K) :
+    {m R₁ R₂ : ℕ} {ρ c C' a₀ a₁ B₃ β : ℝ}
+    (hbg : RetainedVariationalProblemOnSupportAt hG L m R₁ R₂ ρ c C' a₀ a₁ B₃ β)
+    (hB₃ : 0 < B₃) (hm : 2 ≤ m) (hM : M₀ ≤ L ^ m) (hR : 27 + 5 * R₁ ≤ R₂ * L)
+    {K : MinimiserConstants G r L} (hk : K.IsMinimalOrbit hr hG)
+    (hmK : m ≤ K.eM₁) (hRK : R₂ ≤ K.R₂) (ha : K.a₀v ≤ a₀) :
     ∃ c : FreeHessianNumbers, ∀ᶠ eMc in Filter.atTop,
-      K.IsHessianComparisonNumbers hr hG eMc s.m₁ s.R₁ c := by
+      K.IsHessianComparisonNumbers hr hG eMc m R₁ c := by
   obtain ⟨Cd, εs, B₆, ϱ, hd, he, hea, h6, Hbase⟩ :=
-    hk.exists_free_hessian_base hL hs
-  have hmK : s.m₁ ≤ K.eM₁ := hs.e₀_le
-  have hRK : s.R₂ ≤ K.R₂ := hs.R₀_le
-  have hm := s.two_le_m₁
-  have hR := s.twentySeven_add_le hL
+    hk.exists_free_hessian_base hL hbg hmK hRK ha hB₃
   obtain ⟨a₂, δ₁, B₁, ha₂, hδ₁, hB₁, Hcomp⟩ := exists_freeHessianComparison hL hR₀ hT
   refine ⟨⟨Cd, εs, B₆, a₂, δ₁, B₁, hd, he, h6, ha₂, hδ₁, hB₁⟩, ?_⟩
   filter_upwards [K.eventually_le_blockSize (L * K.R₂ * K.M₁),
-    K.eventually_le_blockSize (R₀ * L ^ s.m₁), K.eventually_le_blockSize
+    K.eventually_le_blockSize (R₀ * L ^ m), K.eventually_le_blockSize
       ⌈max ϱ (max ϱb (summationR1 L (1 / 2) δ₁))⌉₊] with eMc hMK hM₀ hMr
   refine ⟨fun C hCL heMc hM₂ 𝔱 n hn Z Λ h V ε hV hs₁ hε ↦ ?_⟩
   subst L
@@ -253,16 +253,16 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isHessianComparisonNumbers
     (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ C.L_pos)).trans hMK
   have hfit : K.Fits D := fits_freeSeq rfl hMK'
   have hZ := h.isUnion.of_dvd (C.pi_side_dvd_r hn)
-  have hme : s.m₁ ≤ eMc := hmK.trans (K.eM₁_le_of_mul_le hMK')
-  have hpow : C.L ^ s.m₁ ≤ K.M₁ := Nat.pow_le_pow_right C.L_pos hmK
-  have hcol : (s.R₂ + 1) * C.L ^ s.m₁ ≤ C.L ^ eMc := by
+  have hme : m ≤ eMc := hmK.trans (K.eM₁_le_of_mul_le hMK')
+  have hpow : C.L ^ m ≤ K.M₁ := Nat.pow_le_pow_right C.L_pos hmK
+  have hcol : (R₂ + 1) * C.L ^ m ≤ C.L ^ eMc := by
     refine (Nat.mul_le_mul ?_ hpow).trans hMK
     have := Nat.mul_le_mul C.three_le_L hRK
     have := K.R₂_pos
     have := Nat.mul_le_mul_right K.R₂ C.three_le_L
     omega
-  have h10 : 10 * C.L ^ s.m₁ < C.L ^ C.mT := (Nat.mul_le_mul_left 10 hpow).trans_lt hfit.ten_mul_lt
-  have hw : D.toSeqDom.IsWide (retainedSupportInner D.toSeqDom s.m₁ s.R₁ (C.toTorus Z)) :=
+  have h10 : 10 * C.L ^ m < C.L ^ C.mT := (Nat.mul_le_mul_left 10 hpow).trans_lt hfit.ten_mul_lt
+  have hw : D.toSeqDom.IsWide (retainedSupportInner D.toSeqDom m R₁ (C.toTorus Z)) :=
     P.isWide_retainedSupportInner_freeSeq (by omega) hR K.M₁_pos hcol hM₂ hZ
   have hO := hk.minimiserHyp_freeSeq (C := C) rfl heMc hMK' hM₂ hn hZ
   obtain ⟨u, hu⟩ := h.exists_smul_eq_one_on_axialTree V
@@ -273,27 +273,27 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isHessianComparisonNumbers
   have hε₀ := h.plaqSmallOn_nonneg hV
   have hB := K.B₃_pos.le
   have hreg := h.supportedRegularField_freeMinimiser (P := P) (𝔱 := 𝔱) hO hB hV (hε.trans hea)
-  have hM₀' : R₀ * C.L ^ s.m₁ ≤ 27 * C.L ^ eMc := hM₀.trans (Nat.le_mul_of_pos_left _ (by norm_num))
-  have hsep : R₀ ≤ 27 * C.L ^ (eMc - s.m₁) := by
-    refine le_of_mul_le_mul_right (hM₀'.trans_eq ?_) (pow_pos C.L_pos s.m₁)
+  have hM₀' : R₀ * C.L ^ m ≤ 27 * C.L ^ eMc := hM₀.trans (Nat.le_mul_of_pos_left _ (by norm_num))
+  have hsep : R₀ ≤ 27 * C.L ^ (eMc - m) := by
+    refine le_of_mul_le_mul_right (hM₀'.trans_eq ?_) (pow_pos C.L_pos m)
     rw [mul_assoc, ← pow_add, Nat.sub_add_cancel hme]
   have hN : 1 ≤ Real.sqrt N := Real.one_le_sqrt.mpr (by exact_mod_cast NeZero.one_le)
   have hC : 1 ≤ 8 * Real.sqrt N * B₁ * summationC1 C.L (1 / 2) δ₁ :=
     one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le (by linarith) hB₁)
       (D.toSeqDom.toContSeq.one_le_c1 (by norm_num) hδ₁)
   have hnear : ∀ x ∈ nearD D.toSeqDom (D.toSeqDom.ef ⁻¹'
-      retainedSupportInner D.toSeqDom s.m₁ s.R₁ (C.toTorus Z)), ∀ i,
+      retainedSupportInner D.toSeqDom m R₁ (C.toTorus Z)), ∀ i,
       SupportCont.Six (PlaqIn (Site.cast D.size_eq_N0 '' (Z : Set (Site C.size)))) i x := by
     rw [← D.ef_preimage_toTorus]
     exact fun x hx i ↦
-      six_of_mem_nearD_retainedSupportInner D.toSeqDom s.m₁ s.R₁ (C.toTorus Z) hx i
-  refine ⟨w, hb.gauge_mem, fun q hq hq₂ δ ↦ ?_⟩
-  have hdisc := Hcomp s.m₁ hm hM C.toScales rfl eMc heMc 27 hme hsep hϱb h10 hr₁ D _ hw
-    (retained_support_inner_grid D.toSeqDom s.m₁ s.R₁ (C.toTorus Z)) Z _ _ _ w _ hb hreg
+      six_of_mem_nearD_retainedSupportInner D.toSeqDom m R₁ (C.toTorus Z) hx i
+  refine ⟨w, hb.gauge_mem, fun s hs hs₂ δ ↦ ?_⟩
+  have hdisc := Hcomp m hm hM C.toScales rfl eMc heMc 27 hme hsep hϱb h10 hr₁ D _ hw
+    (retained_support_inner_grid D.toSeqDom m R₁ (C.toTorus Z)) Z _ _ _ w _ hb hreg
     (mul_nonneg hB hε₀) n hn δ
   exact D.norm_dataActionBracket_sub_le hb hw (hm.trans hme) hfit.two_mul_L_le hnear hdisc
-    ha₂ (by positivity) (one_pos.trans_le hq) (one_le_mul_of_one_le_of_one_le (by linarith) hq)
-    (by positivity) (le_trans (le_of_eq (by ring)) hq₂)
+    ha₂ (by positivity) (one_pos.trans_le hs) (one_le_mul_of_one_le_of_one_le (by linarith) hs)
+    (by positivity) (le_trans (le_of_eq (by ring)) hs₂)
 
 /-- **The second derivative on the fields of the box**, Core `lem:free-hessian`
 (`MinimiserConstants.IsFreeHessianNumbers`), with the numbers of the comparison
@@ -301,22 +301,22 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isHessianComparisonNumbers
 theorem MinimiserConstants.IsMinimalOrbit.exists_free_hessian [ConnectedSpace G.carrier]
     {L M₀ R₀ : ℕ} {ϱb ā₀ cPair c₄ cRS cDiv : ℝ} (hL : 28 ≤ L) (hR₀ : 21 * L ≤ R₀)
     (hT : RetainedLandauOperatorsLargeTorusTheorem hG L M₀ R₀ ϱb ā₀ cPair c₄ cRS cDiv)
-    {s : SupportNumbers hG L} (hM : M₀ ≤ L ^ s.m₁)
-    {K : MinimiserConstants G r L} (hk : K.IsMinimalOrbit hr hG) (hs : s.thresholds.Holds K) :
+    {m R₁ R₂ : ℕ} {ρ c C' a₀ a₁ B₃ β : ℝ}
+    (hbg : RetainedVariationalProblemOnSupportAt hG L m R₁ R₂ ρ c C' a₀ a₁ B₃ β)
+    (hB₃ : 0 < B₃) (hm : 2 ≤ m) (hM : M₀ ≤ L ^ m) (hR : 27 + 5 * R₁ ≤ R₂ * L)
+    {K : MinimiserConstants G r L} (hk : K.IsMinimalOrbit hr hG)
+    (hmK : m ≤ K.eM₁) (hRK : R₂ ≤ K.R₂) (ha : K.a₀v ≤ a₀) :
     ∃ c : FreeHessianNumbers, ∀ᶠ eMc in Filter.atTop,
-      K.IsHessianComparisonNumbers hr hG eMc s.m₁ s.R₁ c ∧
-        K.IsFreeHessianNumbers hr hG eMc s.m₁ s.R₁ c := by
+      K.IsHessianComparisonNumbers hr hG eMc m R₁ c ∧ K.IsFreeHessianNumbers hr hG eMc m R₁ c := by
   obtain ⟨c, hc⟩ :=
-    hk.exists_isHessianComparisonNumbers hL hR₀ hT hM hs
-  have hm := s.two_le_m₁
-  have hR := s.twentySeven_add_le hL
+    hk.exists_isHessianComparisonNumbers hL hR₀ hT hbg hB₃ hm hM hR hmK hRK ha
   refine ⟨c, ?_⟩
   filter_upwards [hc, K.eventually_le_blockSize K.M₁, K.eventually_le_blockSize (2 * L),
-    K.eventually_le_blockSize ((s.R₂ + 1) * L ^ s.m₁), K.eventually_le_blockSize (R₀ * L ^ s.m₁),
+    K.eventually_le_blockSize ((R₂ + 1) * L ^ m), K.eventually_le_blockSize (R₀ * L ^ m),
     K.eventually_le_blockSize ⌈ϱb⌉₊,
-    K.eventually_le_blockSize (11 * L ^ s.m₁)] with eMc hc hM₁ hRM hcol hM₀ hϱ h11
+    K.eventually_le_blockSize (11 * L ^ m)] with eMc hc hM₁ hRM hcol hM₀ hϱ h11
   refine ⟨hc, ⟨?_⟩⟩
-  intro C hCL heMc hM₂ 𝔱 n hn h1 Z Λ h V ε hV hs₁ hs₂ hε δ hδ hg
+  intro C hCL heMc hM₂ 𝔱 n hn h1 Z Λ h V ε hV hs₁ hs₂ hε δ hs hg
   subst L
   have h27 (a : ℕ) : a ≤ 27 * a := Nat.le_mul_of_pos_left _ (by norm_num)
   have hℓ : 1 ≤ 100 * (C.M : ℝ) := by
@@ -327,8 +327,8 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_free_hessian [ConnectedSpace G.
   have hpure := h.free_hessian_pure_gauge_inner (K.cubeTestParams hr hG C eMc heMc) hL hT hM₂
     K.M₁_pos hM₁ (hRM.trans (h27 _)) h1 (by omega) hM hR hcol (hM₀.trans (h27 _))
     ((Nat.le_ceil _).trans (by exact_mod_cast hϱ.trans (h27 _)))
-    ((Nat.mul_lt_mul_of_pos_right (by norm_num) (pow_pos C.L_pos s.m₁)).trans_le
-      (h11.trans (Nat.pow_le_pow_right C.L_pos heMc))) hw hδ hg
+    ((Nat.mul_lt_mul_of_pos_right (by norm_num) (pow_pos C.L_pos m)).trans_le
+      (h11.trans (Nat.pow_le_pow_right C.L_pos heMc))) hw hs hg
   have hsplit : (4 * (100 * (C.M : ℝ)) ^ 4)⁻¹ = 2 * (8 * (100 * (C.M : ℝ)) ^ 4)⁻¹ := by
     rw [mul_inv, mul_inv 8]
     ring
