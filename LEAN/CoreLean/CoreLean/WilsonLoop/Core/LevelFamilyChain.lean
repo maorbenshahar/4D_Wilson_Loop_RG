@@ -17,6 +17,7 @@ public import CoreLean.WilsonLoop.Core.OldActionTotals
 public import CoreLean.WilsonLoop.Core.OldFamilyChain
 public import CoreLean.WilsonLoop.Core.OldFamilyCoefficient
 public import CoreLean.WilsonLoop.Core.OldTermData
+public import CoreLean.WilsonLoop.Core.OldTermSum
 public import CoreLean.WilsonLoop.Core.PairQuadAdmissible
 public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
 public import CoreLean.WilsonLoop.Core.RegularTermsAdd
@@ -384,6 +385,8 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   -- each of them is the configuration `U_{j+1}` of upstream's data of a step
   -- (`def:step-setting`(iii)), at the numbers at which upstream proves `thm:small-field-step`
   have _ := @eventually_exists_stepData_of_mem_chainRegularLevel
+  -- where the total of the old families is the sum over upstream's old terms (`def:old-terms`)
+  have _ := @ZeroCouplingSetting.finsum_oldTerm_value_sub_eq_levelOldTotal_sub
   sorry
 
 /-- **The families of the levels on the regular minimal configurations** (Core
