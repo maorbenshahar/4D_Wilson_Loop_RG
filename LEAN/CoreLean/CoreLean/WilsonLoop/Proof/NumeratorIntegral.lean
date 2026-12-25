@@ -11,6 +11,7 @@ public import CoreLean.WilsonLoop.Core.OperationGauge
 public import CoreLean.WilsonLoop.Core.OperationGaugeAction
 public import CoreLean.WilsonLoop.Core.OperationIntegrandGauge
 public import CoreLean.WilsonLoop.Core.ROperationTestBound
+public import CoreLean.WilsonLoop.Core.StageGaugeActionOfLabel
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.OperationData
 public import CoreLean.WilsonLoop.Proof.RunLabels
@@ -71,8 +72,8 @@ included (`stepData_factorHyp_historyDensity`).
   `lem:r-integrals` (from those of the terms of `T ϱ^h_n`) along the run, from the named `sorry`s
   `exists_isRunInvariant_historyForm` and
   `isStagesGaugeInvariant_step_numeratorDensity_of_isActive` (the orders at which a component can be
-  small and old); what is missing is the covariance of the operations of the run (see
-  their docstrings).
+  small and old); what is missing in both is that the step `T` keeps the invariance of the terms
+  (see their docstrings).
 * `RunData.IsStepNumbers.stepData_hyp_initial`: the hypotheses of `lem:step-term` for the step data
   of `ϱ₀`, for every field `V₀`.
 * `ParameterConstants.TubeSetting.complexIntegral_step_numeratorDensity_zero`,
@@ -618,16 +619,20 @@ component can be small and old** (`OperationParams.IsActive`; Core `lem:stage-in
 `S-prop:ensemble-operation`), along a flow, for a bounded gauge-invariant `W`, at the step data of
 the run: the open case of `isRIntegralsSetting_step_numeratorDensity`, whose other hypotheses are
 proved; at the other orders there are no stages
-(`CoreTerm.isStagesGaugeInvariant_of_not_isActive`).  `sorry`: `HasRIntegralsSteps` gives maps of
-the fields which preserve the terms of `T ϱ^h_n` (ledger #477), not that they preserve the factor
-`⟨W⟩` of the terms of `T N_n`.
+(`CoreTerm.isStagesGaugeInvariant_of_not_isActive`).
 
-The conclusion is the existence of maps of the fields with the properties of
-`CoreTerm.StageGaugeAction`.  The Core takes the gauge transformations of the fields of the term and
-uses that every factor of the density is covariant.  The new terms are formed with the component
-forms which the run carries (`historyForm`), on whose fields these transformations act; what is
-missing is the covariance of the operations of the run.  `IsOperationNumbers` is the Core's standing
-assumption on the constants and the numbers (see
+`sorry`.  The Core takes the gauge transformations of the fields of the term and uses that every
+factor of the density is covariant.  Here the proof reduces the statement
+(`Density.isStagesGaugeInvariant_step_mulIntegrand`) to an action of the group of the label on the
+fields of each term of `T ϱ^h_n`, with which the term, and its product with the factor `⟨W⟩` which
+the step carries, are invariant (`GaugeAction.IsRunInvariant`).  The terms of the run before the
+step have such actions, in the component forms which the run carries
+(`exists_isRunInvariant_historyForm`).  What is missing is that the step `T` keeps them, for which
+the proof of that statement waits too; it belongs to the section "The Step on a Term" of the Core,
+which is formalised upstream (ledger #888).  `HasRIntegralsSteps` does not give it: its maps
+preserve the terms of `T ϱ^h_n` (ledger #477), and it does not say what they do to `⟨W⟩`.
+
+`IsOperationNumbers` is the Core's standing assumption on the constants and the numbers (see
 `isStepGaugeInvariant_componentForm_historyDensity`).
 
 The statement is not vacuous: the densities of a history have step data at every order
@@ -643,27 +648,26 @@ theorem isStagesGaugeInvariant_step_numeratorDensity_of_isActive (hR : S.IsRunDa
       (((S.numeratorDensity 𝔇 β x W hW n hn.le).step
         (σ.mulIntegrand _ (S.measurable_carriedLoop 𝔇 β x W hW n hn.le))).term
           p).IsStagesGaugeInvariant (𝔇.op (n + 1)) := by
-  -- The terms of `T N_n` are those of `T ϱ^h_n` with the factor `⟨W⟩`
-  -- (`Density.step_mulIntegrand`), so the statement follows from the first theorem below once maps
-  -- of the terms of `T ϱ^h_n` are constructed which preserve `⟨W⟩`, which needs the
-  -- covariance of the operations of the run; and with `hrun` from the second, if `⟨W⟩` is a
-  -- function of the data on the bonds `Label.termDataBonds` and the outer variables, invariant
-  -- under the joint action. Neither is stated as a step: `hrun` says nothing about what its maps
-  -- do to `⟨W⟩`, and `⟨W⟩` reads the variable `A'^out` of the new step, which the state of the new
-  -- term does not record (ledger #920).
-  have _ := @CoreTerm.isStagesGaugeInvariant_mulIntegrand
-  have _ := @CoreTerm.IsStagesGaugeInvariant.mulIntegrand_of_eq_comp
-  -- The transformations of the stages belong to the group of the label, under which the terms of
-  -- the run are to be shown invariant, and this group fixes the data on the bonds of the relic
-  -- regions.
-  intro σ _ p
-  have hp : ((((S.numeratorDensity 𝔇 β x W hW n hn.le).step
-      (σ.mulIntegrand _ (S.measurable_carriedLoop 𝔇 β x W hW n hn.le))).term p).label).IsSpaced :=
-    Density.isSpaced_label_step (S.isSpaced_label_numeratorDensity 𝔇 β x W hW n hn.le) _ p
-  have _ := fun X (hX : Label.IsSmallOld _ (𝔇.op (n + 1)).toOperationParams X) (j : ℕ)
-      (hj : j < n + 1) ↦
-    hX.stageBlockGauge_mem_gaugeGroup_of_isolatedRelics (G := G) (hj := hj) hp.isolatedRelics
+  intro σ hσ
+  have ⟨B, hB⟩ := hWb
+  -- The terms of `T N_n` are those of `T ϱ^h_n` with the factor `⟨W⟩`, and the groups of the stages
+  -- act on their fields through the groups of the labels, whose relic regions are isolated.
+  refine Density.isStagesGaugeInvariant_step_mulIntegrand
+    (S.stepData_factorHyp_historyDensity 𝔇 β x hR hop hx hn hnum σ hσ)
+    (S.isPositive_historyDensity 𝔇 β x n hn.le) _
+    (fun i ↦
+      ⟨B, S.norm_carriedLoop_le 𝔇 β x W hW hR hop hx hn.le (fun j hj ↦ hnum j hj.le) hB i⟩)
+    (fun i ↦ (S.isSpaced_label_historyDensity 𝔇 β x n hn.le i).isolatedRelics) _ fun p ↦ ?_
+  -- Left: the step `T` keeps the invariance of the terms of the run
+  -- (`exists_isRunInvariant_historyForm`), in the component form `Density.stepComponentForm σ p`.
+  -- The pending variables do not move, since the group of the label fixes the data on the bonds of
+  -- the relic regions.
   have _ := @Label.gauge_apply_of_mem_bondsMeeting_relic
+  -- With `hrun` the next theorem would give the statement, if `⟨W⟩` were a function of the data on
+  -- the bonds `Label.termDataBonds` and the outer variables, invariant under the joint action.  But
+  -- `⟨W⟩` reads the variable `A'^out` of the step, which the state of the new term does not record
+  -- (ledger #920).
+  have _ := @CoreTerm.IsStagesGaugeInvariant.mulIntegrand_of_eq_comp
   sorry
 
 /-- **The terms of `T N_n` satisfy the hypotheses of `lem:r-integrals`** (Core, `lem:r-integrals`;
