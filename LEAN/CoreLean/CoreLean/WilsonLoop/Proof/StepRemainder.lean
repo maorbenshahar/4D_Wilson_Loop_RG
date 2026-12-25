@@ -12,7 +12,7 @@ parameters of the steps.  This file defines those which the scalar parts of the 
 
 * the parameters `τ_k`, `ρ_k`, `ρ_{t,k}` of the step `k` (`eq:class-parameters`), functions of the
   coupling `g_k` through the radius `r_k = A₁ (log g_k⁻²)^{p₀}` of the fluctuation cutoff, and
-  `τ̂_k² = max(τ_k², C ρ_k)`;
+  `τ̂_k² = max(τ_k², C ρ̂_k)` with `ρ̂_k = C ρ_k`;
 * the amplitude `𝔞_j = max(τ_{j-1}², 2 ρ_j)` of the step `j` (`def:amplitude`);
 * the amplitude `𝔢̄(g) = exp(-(c_⋆/16)(log g⁻²)^{p_⋆})` of the groups which the `𝐑`-operation makes
   ([WL] `sec:large-field-step`);
@@ -25,7 +25,7 @@ parameters of the steps.  This file defines those which the scalar parts of the 
 ## Main definitions
 
 * `CoreLean.WilsonLoop.cutoffRadius`, `CoreLean.WilsonLoop.ClassParameterConstants`, with `tau`,
-  `rho`, `rhoT`, `tauHatSq` and `amplitude`: `eq:class-parameters` and `def:amplitude`.
+  `rho`, `rhoT`, `rhoHat`, `tauHatSq` and `amplitude`: `eq:class-parameters` and `def:amplitude`.
 * `CoreLean.WilsonLoop.rAmplitude`: `𝔢̄(g)`.
 * `CoreLean.WilsonLoop.StepRemainderConstants`, `CoreLean.WilsonLoop.StepRemainderData`,
   `CoreLean.WilsonLoop.stepRemainder`: `eq:step-remainder`.
@@ -63,7 +63,8 @@ namespace CoreLean.WilsonLoop
 
 /-- **The constants of the small parameters of the steps** ([WL] `eq:class-parameters`, fixed in
 Appendix `app:constants`): `C_τ`, `c_τ`, `C_ρ`, `C_t` of `τ_k`, `ρ_k`, `ρ_{t,k}`, and the constant
-`C` of `ρ̂_k = C ρ_k` ([WL] `def:dressed-loop`(ii)).  The constant `A₁` and the exponent `p₀` of the
+`C` of `ρ̂_k = C ρ_k` ([WL] `def:dressed-loop`(ii)), and that of `τ̂_k² = max(τ_k², C ρ̂_k)`
+(`eq:scalar-bounds`).  The constant `A₁` and the exponent `p₀` of the
 radius `r_k = A₁ (log g_k⁻²)^{p₀}` of the fluctuation cutoff are those of the construction
 (`PreCouplingConstants.A₁`, `DepthExponents.p₀`), and are parameters. -/
 structure ClassParameterConstants (A₁ p₀ : ℝ) where
@@ -77,10 +78,13 @@ structure ClassParameterConstants (A₁ p₀ : ℝ) where
   Ct : ℝ
   /-- The constant `C` of `ρ̂_k = C ρ_k`. -/
   Cρhat : ℝ
+  /-- The constant `C` of `τ̂_k² = max(τ_k², C ρ̂_k)`. -/
+  Cτhat : ℝ
   Cτ_nonneg : 0 ≤ Cτ
   Cρ_nonneg : 0 ≤ Cρ
   Ct_nonneg : 0 ≤ Ct
   Cρhat_nonneg : 0 ≤ Cρhat
+  Cτhat_nonneg : 0 ≤ Cτhat
 
 /-- **The radius of the fluctuation cutoff in units of the coupling** ([WL], before
 `eq:class-parameters`): `r(g) = A₁ (log g⁻²)^{p₀}`. -/
@@ -100,8 +104,11 @@ def rho (g : ℝ) : ℝ := P.Cρ * g ^ 2 * (1 + cutoffRadius A₁ p₀ g) ^ 4
 /-- **`ρ_t(g) = C_t g (1 + 2r)`** ([WL] `eq:class-parameters`). -/
 def rhoT (g : ℝ) : ℝ := P.Ct * g * (1 + 2 * cutoffRadius A₁ p₀ g)
 
-/-- **`τ̂² = max(τ², C ρ)`** ([WL] `def:dressed-loop`(iv), with `ρ̂ = C ρ` of (ii)). -/
-def tauHatSq (g : ℝ) : ℝ := max (P.tau g ^ 2) (P.Cρhat * P.rho g)
+/-- **`ρ̂ = C ρ`** ([WL] `def:dressed-loop`(ii)). -/
+def rhoHat (g : ℝ) : ℝ := P.Cρhat * P.rho g
+
+/-- **`τ̂² = max(τ², C ρ̂)`** ([WL] `eq:scalar-bounds`). -/
+def tauHatSq (g : ℝ) : ℝ := max (P.tau g ^ 2) (P.Cτhat * P.rhoHat g)
 
 /-- **The amplitude of the step `j ≥ 1`** ([WL] `def:amplitude`, `eq:amplitude`):
 `𝔞_j = max(τ_{j-1}², 2 ρ_j)`, for the couplings `g_j` of the run. -/
