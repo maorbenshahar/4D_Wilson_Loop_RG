@@ -32,6 +32,7 @@ public import CoreLean.WilsonLoop.Core.OperationIndex
 public import CoreLean.WilsonLoop.Core.PlaquetteTestAction
 public import CoreLean.WilsonLoop.Core.OuterExpansion
 public import CoreLean.WilsonLoop.Core.PieceDomains
+public import CoreLean.WilsonLoop.Core.PieceExpansion
 public import CoreLean.WilsonLoop.Core.ROperationMean
 public import CoreLean.WilsonLoop.Core.RegionIndicatorComponents
 public import CoreLean.WilsonLoop.Core.SeedData
@@ -628,6 +629,11 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- the expansion of one stage in the outer parameters, the inner ones kept equal to one
   have _ := @ParamExp.apply_one_eq_sum_outerCoeff.{0, 0}
   have _ := @ParamExp.outerCoeff_one_eq_sum.{0, 0}
+  -- the coefficients of all stages: their bound `‖T‖ e^{-(κ₁ - 1) q}` and their vanishing
+  have _ := @ParamExp.norm_stagesCoeff_le_exp.{0, 0}
+  have _ := @ParamExp.exists_card_eq_joinNumber.{0}
+  have _ := @ParamExp.joinNumber_empty.{0}
+  have _ := @Cubes.connected_nearGraph_indexDomain_of_stagesCoeff_ne_zero.{0, 0}
   -- Core §15.1, the chain from the old background to the new one (lem:chain-sequences): the
   -- cut sequence, made minimal on the two sides of `∂𝒲₂`, and its outer and inner parts with
   -- their supports `𝒴` and `𝒲₂`, on which the members `U_{1,2}`, `U_1`, `U_2` of
