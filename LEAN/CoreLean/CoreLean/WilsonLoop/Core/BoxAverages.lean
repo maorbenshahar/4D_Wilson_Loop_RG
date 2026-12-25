@@ -1,8 +1,10 @@
 module
 
+public import CoreLean.WilsonLoop.Core.AxialAveragesCompare
 public import CoreLean.WilsonLoop.Core.AxialStraightData
 public import CoreLean.WilsonLoop.Core.BondDeviationNorm
 public import CoreLean.WilsonLoop.Core.BoxPairReal
+public import CoreLean.WilsonLoop.Core.TrivialFieldTests
 
 /-!
 # The averages of the background of the box
@@ -41,29 +43,12 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-- **The bond of `T^{(n)}` crossed by a bond of a lower scale** (Core, `lem:chain-transport`(iii)):
-if the two ends of a bond `b` of `T^{(i)}`, `i ≤ n`, in a union `Λ` of cells of `T^{(n)}` lie in
-different cells, the bond from the cell of `b₋` in the direction of `b` lies in `Λ`. -/
-theorem Scales.cubeOf_mem_bondsWithin {S : Scales} {n : ℕ} (hn : n ≤ S.k)
-    {Λ : Finset (Site S.size)} (hΛ : (S.cells n hn).IsUnion Λ) {i : ℕ} (hin : i ≤ n)
-    {b : Fin 4 × Site (S.cellNum i)} (hb : b ∈ S.bondsWithin i (hin.trans hn) Λ)
-    (h : (S.cells n hn).cubeOf ((S.cells i (hin.trans hn)).centre b.2) ≠
-      (S.cells n hn).cubeOf ((S.cells i (hin.trans hn)).centre (b.2 + unit _ b.1))) :
-    (b.1, (S.cells n hn).cubeOf ((S.cells i (hin.trans hn)).centre b.2)) ∈
-      S.bondsWithin n hn Λ := by
-  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
-  refine Scales.mem_bondsWithin.2 ⟨(hΛ.mem_iff_centre _).1 h₁, ?_⟩
-  have e := ((S.cellsOn hin hn).cubeOf_add_unit b.2 b.1).resolve_left fun h' ↦ h <| by
-    exact ((Scales.cubeOf_cellsOn hin hn _).symm.trans h'.symm).trans
-      (Scales.cubeOf_cellsOn hin hn _)
-  rw [Scales.cubeOf_cellsOn hin hn, Scales.cubeOf_cellsOn hin hn] at e
-  exact (congrArg (fun z ↦ (S.cells n hn).centre z ∈ Λ) e).mp ((hΛ.mem_iff_centre _).1 h₂)
-
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
 
 /-- **The averages of the straight extension of a field near `1` are near `1`** (Core,
-`lem:chain-transport`(iii)): on the bonds in a union `Λ` of cells of `T^{(n)}` they are `1` or the
-values of the field on the bonds of `T^{(n)}` in `Λ`. -/
+`lem:chain-transport`(iii)): on the bonds in a union `Λ` of cells of `T^{(n)}` they differ from `1`
+at most as the field does on the bonds of `T^{(n)}` in `Λ`; this is the case `A' = 1` of
+`bondDeviation_fieldAverage_straightExt_le`. -/
 theorem norm_fieldAverage_straightExt_sub_one_le {S : Scales} (hr : G.IsLogRadius r) {n : ℕ}
     (hn : n ≤ S.k) {Λ : Finset (Site S.size)} (hΛ : (S.cells n hn).IsUnion Λ)
     {A : GField G (S.cellNum n)} {δ : ℝ} (hδ : 0 ≤ δ)
@@ -71,11 +56,15 @@ theorem norm_fieldAverage_straightExt_sub_one_le {S : Scales} (hr : G.IsLogRadiu
     {b : Fin 4 × Site (S.cellNum i)} (hb : b ∈ S.bondsWithin i (hin.trans hn) Λ) :
     ‖((fieldAverage S hr i (hin.trans hn) (straightExt S n hn A) b.1 b.2 : GLN) : Mat) - 1‖ ≤
       δ := by
-  rw [fieldAverage_straightExt_apply hr hin hn]
-  split_ifs with h
-  · simpa using hδ
-  · have hb' := Scales.cubeOf_mem_bondsWithin hn hΛ hin hb h
-    exact hA (b.1, (S.cells n hn).cubeOf ((S.cells i (hin.trans hn)).centre b.2)) hb'
+  have key : ∀ {m : ℕ} (W : GField G m) (c : Fin 4 × Site m),
+      bondDeviation W 1 c ≤ ENNReal.ofReal δ ↔ ‖((W c.1 c.2 : GLN) : Mat) - 1‖ ≤ δ :=
+    fun W c ↦ bondDeviation_le_ofReal_iff_norm_sub_le hδ
+  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
+  have h := bondDeviation_fieldAverage_straightExt_le hr hin hn hΛ (A := A) (A' := 1)
+    (fun c hc ↦ (key A c).2 <| hA c <| Scales.mem_bondsWithin.2 <|
+      (mem_bondsIn.1 hc).imp CubeGrid.mem_pointsIn.1 CubeGrid.mem_pointsIn.1) h₁ h₂
+  rw [straightExt_one, fieldAverage_one] at h
+  exact (key _ b).1 h
 
 variable [NeZero N]
 

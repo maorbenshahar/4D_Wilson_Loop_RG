@@ -148,9 +148,9 @@ theorem PropagatorNumbers.baseRadius_le {L R₂ : ℕ} (Pn : PropagatorNumbers L
 /-- **A neighbourhood as in `lem:base-setting`** (Core, the remark after `def:chain-members`, "the
 three cases above"): for a sequence with a block size `M ≥ L R₂ M₁` and a separation `R ≥ 1`, a set
 `𝒩` which contains the sites within `(20 + 5R₁)M₁ + 5` (`PropagatorNumbers.baseRadius`) of the
-Dirichlet domain `W` and the sites within `M` of `Ω₁` contains, for a point `y` of the layer `j` within `4a₀` of `W`, all the sites
-within `(20 + 5R₁)M₁a_j` of `y`: for `j = 0` they are near `W`, for `j = 1` near `Ω₁`, and for
-`j ≥ 2` they lie in `Ω_{j-1}` by the separation. -/
+Dirichlet domain `W` and the sites within `M` of `Ω₁` contains, for a point `y` of the layer `j`
+within `4a₀` of `W`, all the sites within `(20 + 5R₁)M₁a_j` of `y`: for `j = 0` they are near `W`,
+for `j = 1` near `Ω₁`, and for `j ≥ 2` they lie in `Ω_{j-1}` by the separation. -/
 theorem DomainSeq.retainedBaseNeighbourhood_of_siteNbhd {eM₁ R₂ : ℕ}
     (Pn : PropagatorNumbers S.L R₂) (hM : S.L * R₂ * S.L ^ eM₁ ≤ S.L ^ e)
     (h₀ : siteNbhd W (Pn.baseRadius (S.L ^ eM₁)) ⊆ 𝒩)

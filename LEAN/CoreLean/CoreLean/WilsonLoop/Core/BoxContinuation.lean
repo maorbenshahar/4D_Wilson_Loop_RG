@@ -114,12 +114,12 @@ def MinimiserConstants.IsContinuable [CompactSpace G.carrier] {r : ℝ} {L : ℕ
 /-! ### The base of the background field on `X` -/
 
 /-- **The background of the box is a base of the background field on `X`** (Core,
-`def:box-pair`(ii): "`𝓗_X` the function `𝓗` of that sequence at the pair `(U^r_0, J(U^r_0))`"; `thm:support`): let the
-conclusion of `prop:box-general`(i) hold at the outer field `V`, with the bounds
-`ε_p ≤ a^v_1 / C'_d` and `6Nα ≤ a^v_0`, and let `V` be continuable beyond `Z`
-(`MinimiserConstants.IsContinuable`).  Then `U^r_0`, continued by the straight extension of `V^r_Λ`,
-is a base of the background field on `Z` for the data of `V^r_Λ`, on the polydisc of the radius
-`C_d a^v_1 / C'_d`. -/
+`def:box-pair`(ii): "`𝓗_X` the function `𝓗` of that sequence at the pair `(U^r_0, J(U^r_0))`";
+`thm:support`): let the conclusion of `prop:box-general`(i) hold at the outer field `V`, with the
+bounds `ε_p ≤ a^v_1 / C'_d` and `6Nα ≤ a^v_0`, and let `V` be continuable beyond `Z`
+(`MinimiserConstants.IsContinuable`). Then `U^r_0`, continued by the straight extension of `V^r_Λ`,
+is a base of the background field on `Z` for the data of `V^r_Λ`, on the polydisc of the radius `C_d
+a^v_1 / C'_d`. -/
 theorem HasSupportBackgroundField.isSupportBackgroundBase_boxMinimiser [CompactSpace G.carrier]
     {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
     {Pn : PropagatorNumbers L K.R₂} {Kd : BackgroundFieldNumbers}
