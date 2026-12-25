@@ -6,7 +6,7 @@ public import CoreLean.WilsonLoop.Core.FamilyInsertions
 public import CoreLean.WilsonLoop.Core.LabelNoLargeFields
 public import CoreLean.WilsonLoop.Core.OuterVariables
 public import CoreLean.WilsonLoop.Core.TouchComponents
-public import CoreLean.WilsonLoop.Proof.ComparisonRegion
+public import CoreLean.WilsonLoop.Proof.DressedLoopBounds
 
 /-!
 # Dressed loops — [WL] `def:dressed-loop`
@@ -49,12 +49,9 @@ of the definition.
   traces), `Q_k(𝔅)` and `𝓔_k`.
 * `DressedLoopForm.familySum`, `DressedLoopForm.value`: `Σ_{𝔅 ≠ ∅} Q_k(𝔅) w_k(𝔅)` and the right
   side of `eq:dressed-loop`.
-* `CoreLean.WilsonLoop.DressedLoopConstants`: the constants of the clauses (the reserve `ν`, the
-  rates `c_att`, `c'_*`), with `ν_e` and `η_w`.
-* `CoreLean.WilsonLoop.DressedLoopBounds`: the numbers of the bounds at a step (`eq:scalar-bounds`
-  and the coefficients of `eq:insertion-bound`).
-* `CoreLean.WilsonLoop.insertionBound`: the right side of `eq:insertion-bound`.
-* `DressedLoopForm.IsDressed`: the clauses of `def:dressed-loop` which are formalised.
+* `DressedLoopForm.IsDressed`: the clauses of `def:dressed-loop` which are formalised, with the
+  constants `DressedLoopConstants` and the bounds at the step `DressedLoopBounds` of
+  `Proof/DressedLoopBounds.lean`.
 * `CoreLean.WilsonLoop.IsDressedLoop`: a function on the fields of a term is a dressed loop of
   the step `k`: it is the value of a form with the clauses on the support of the term.
 * `DressedLoopForm.leading`: the form without groups.
@@ -169,7 +166,7 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
-variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N}
+variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} {Λ : ℝ}
 
 /-! ### Unions of cubes connected through touching cubes -/
 
@@ -429,144 +426,6 @@ theorem value_eq_tsum (a : ℂ) (hG : G.LieInput) (κ₀ : ℂ) (x : t.Field)
 
 end DressedLoopForm
 
-/-! ### The clauses -/
-
-/-- **The extent rate** `ν_e = ν/(2 C_box Λ_*)` ([WL] `app:constants`), for the reserve `ν` and the
-bound `Λ_*` of the chord–arc constants. -/
-def extentRate (ν Λ : ℝ) : ℝ := ν / (2 * boxConstant * Λ)
-
-/-- **The constants of the class of dressed loops** ([WL] `def:dressed-loop`, clause (v): they
-depend on the constants of the construction, `Λ_*`, the characters and the shape constants, and not
-on the step, the cutoff, the torus, the term or the number of loops), for the bound `Λ` of the
-chord–arc constants of the loops (`Λ_*`; [WL] Appendix `app:constants`): the reserve `ν ∈ (0, 1]`
-(fixed with `Λ_*`, Appendix `app:conditions`), the rate `c_att ≤ ν_e/8` of the attached and of the
-wrapping insertions and the rate `c'_* ≤ ν_e/4` of the marks, with the extent rate
-`ν_e = ν/(2 C_box Λ_*)` (`extentRate`).  The rate of the tail weights is `η_w = 5ν/(16 Λ_*)`
-(`tailRate`).  [WL] fixes `ν` with `Λ_*` (`app:conditions`); the statements about the run take
-the rates independent of the representations as well (`DressedRunConstants.AmplitudeLE`).
-The constants of the clauses which are not yet formalised (`C_c`, `C_{S'}` of `eq:sup-clause`, …)
-are to be added with them; those of the bounds enter through the numbers of the bounds
-(`DressedLoopBounds`), which the statements about the run form from them. -/
-structure DressedLoopConstants (Λ : ℝ) where
-  /-- The reserve `ν`, the rate with which the sizes of the groups are weighted. -/
-  ν : ℝ
-  ν_pos : 0 < ν
-  ν_le_one : ν ≤ 1
-  /-- The rate `c_att` of the attached and of the wrapping insertions. -/
-  catt : ℝ
-  catt_pos : 0 < catt
-  catt_le : catt ≤ extentRate ν Λ / 8
-  /-- The rate `c'_*` of the marks (`eq:marks`). -/
-  cmark : ℝ
-  cmark_pos : 0 < cmark
-  cmark_le : cmark ≤ extentRate ν Λ / 4
-
-namespace DressedLoopConstants
-
-variable {Λ : ℝ} (c : DressedLoopConstants Λ)
-
-/-- **The rate of the tail weights** `η_w = 5ν/(16 Λ_*) = (5/8) ν_e C_box` ([WL] `app:constants`,
-`eq:tail-weights`). -/
-def tailRate : ℝ := 5 * c.ν / (16 * Λ)
-
-/-- `η_w = (5/8) ν_e C_box` ([WL] `app:constants`). -/
-theorem tailRate_eq : c.tailRate = 5 / 8 * extentRate c.ν Λ * boxConstant := by
-  rcases eq_or_ne Λ 0 with rfl | hΛ
-  · simp [tailRate, extentRate]
-  · simp only [tailRate, extentRate, boxConstant]
-    field_simp
-    ring
-
-theorem tailRate_pos (hΛ : 0 < Λ) : 0 < c.tailRate := by
-  have := c.ν_pos
-  unfold tailRate
-  positivity
-
-end DressedLoopConstants
-
-/-- **The numbers of the bounds of the class at a step** ([WL] `def:dressed-loop`), which depend on
-the step, the run, the ensemble and the torus, and which the statements about the run form from
-the parameters of the steps: the bound `Σ_{j ≤ k} ε_j(𝒞, T)` of the constant `E_const,k`, the
-bounds `C_lt τ̂_j²` of the local terms of the steps `j` at a traversal (`eq:scalar-bounds`), and the
-coefficients of the four terms of the insertion bound `eq:insertion-bound` with the range of the
-collar of its marks. -/
-structure DressedLoopBounds where
-  /-- The bound `Σ_{j ≤ k} ε_j(𝒞, T)` of `|E_const,k|` ([WL] `eq:scalar-bounds`,
-  `eq:step-remainder`). -/
-  constBound : ℝ
-  /-- The bound `C_lt τ̂_j²` of the local terms of the step `j` at a traversal of that step ([WL]
-  `eq:scalar-bounds`). -/
-  localBound : ℕ → ℝ
-  /-- The coefficient `C_χ ρ̃_k` of the deviation `δ*_𝔫` in `eq:insertion-bound`. -/
-  devCoeff : ℝ
-  /-- The coefficient `C ρ̂_k` of the decay `e^{-c_att d_k(𝔫)/M}` in `eq:insertion-bound`. -/
-  attCoeff : ℝ
-  /-- The coefficient `C ρ_{t,k}` of the marks `𝔪_k(𝔫)` in `eq:insertion-bound`. -/
-  markCoeff : ℝ
-  /-- The number `q` of the collar of `2q` layers of the marks `𝔪_k(𝔫)` (`eq:marks`): [WL]'s
-  range `𝗊_k` of the step (`lem:regions`(iii), `stepRange`), or a bound of it (the run takes
-  `⌊R_k/8⌋ + 1`, `cubeRange`). -/
-  collarRange : ℕ
-  /-- The last term `Σ_{j=1}^{k} 2 C_{S'} L^{k-j} ρ_j e^{-c_att N^{(j)}_min/M}` of
-  `eq:insertion-bound`. -/
-  wrapBound : ℝ
-
-/-- **The numbers of the bounds are nonnegative.** -/
-structure DressedLoopBounds.Nonneg (b : DressedLoopBounds) : Prop where
-  constBound : 0 ≤ b.constBound
-  localBound : ∀ j, 0 ≤ b.localBound j
-  devCoeff : 0 ≤ b.devCoeff
-  attCoeff : 0 ≤ b.attCoeff
-  markCoeff : 0 ≤ b.markCoeff
-  wrapBound : 0 ≤ b.wrapBound
-
-variable {Λ : ℝ}
-
-/-- **The right side of the insertion bound** ([WL] `eq:insertion-bound`) at the traversal `𝔫` of
-the step `k` of the loops `γ`, for the background `U = U_k` of a term with the label `ℓ`:
-
-`C_χ ρ̃_k δ*_𝔫(U_k) + C ρ̂_k e^{-c_att d_k(𝔫)/M} + C ρ_{t,k} 𝔪_k(𝔫) + Σ_j 2 C_{S'} L^{k-j} ρ_j …`,
-
-with the deviation `δ*_𝔫` over the plaquettes of `Ω_k` (`deviationQuantity`, the radii
-`C_box M (t + 1)` in units of the scale `k`), the distance `d_k(𝔫)` from `𝔫` to `Z_k` in units of
-the scale `k` (no decay if `Z_k = ∅`), and the marks of the cubes of `π_k` in the collar of `2q`
-layers about `Z_k` (`markSum`, with `q = b.collarRange`, [WL]'s `𝗊_k` or a bound of it). -/
-def insertionBound (c : DressedLoopConstants Λ) (b : DressedLoopBounds) {k : ℕ}
-    (ℓ : Label C k) {κ : Type*} (γ : κ → List (Bond C.size)) (U : GField G C.size)
-    (𝔫 : κ × ℕ) : ℝ :=
-  let S := traversalSites γ (C.L ^ k) 𝔫
-  b.devCoeff * deviationQuantity c.tailRate (ℓ.Ω k) S (C.L ^ k) (boxConstant * C.M) U +
-    b.attCoeff * expDecay (c.catt / (C.M * C.L ^ k)) (setDist S (ℓ.Z k)) +
-    b.markCoeff * markSum (C.pi k ℓ.ord_le) (ℓ.Z k) (2 * b.collarRange)
-      (c.cmark / (C.M * C.L ^ k)) S +
-    b.wrapBound
-
-theorem insertionBound_nonneg (c : DressedLoopConstants Λ) {b : DressedLoopBounds}
-    (hb : b.Nonneg) {k : ℕ} (ℓ : Label C k) {κ : Type*} (γ : κ → List (Bond C.size))
-    (U : GField G C.size) (𝔫 : κ × ℕ) : 0 ≤ insertionBound c b ℓ γ U 𝔫 := by
-  have := hb.devCoeff
-  have := hb.attCoeff
-  have := hb.markCoeff
-  have := hb.wrapBound
-  have := deviationQuantity_nonneg c.tailRate (ℓ.Ω k) (traversalSites γ (C.L ^ k) 𝔫) (C.L ^ k)
-    (boxConstant * C.M) U
-  have := expDecay_nonneg (c.catt / (C.M * C.L ^ k))
-    (setDist (traversalSites γ (C.L ^ k) 𝔫) (ℓ.Z k))
-  have := markSum_nonneg (C.pi k ℓ.ord_le) (ℓ.Z k) (2 * b.collarRange)
-    (c.cmark / (C.M * C.L ^ k)) (traversalSites γ (C.L ^ k) 𝔫)
-  unfold insertionBound
-  positivity
-
-/-- **Without a large-field region** the insertion bound has only the deviation and the wrapping
-term: `e^{-c_att d_k(𝔫)/M}` vanishes at the distance `⊤` from the empty set, and there are no
-marks. -/
-theorem insertionBound_of_Z_eq_empty (c : DressedLoopConstants Λ) (b : DressedLoopBounds) {k : ℕ}
-    {ℓ : Label C k} (hZ : ℓ.Z k = ∅) {κ : Type*} (γ : κ → List (Bond C.size))
-    (U : GField G C.size) (𝔫 : κ × ℕ) :
-    insertionBound c b ℓ γ U 𝔫 = b.devCoeff * deviationQuantity c.tailRate (ℓ.Ω k)
-      (traversalSites γ (C.L ^ k) 𝔫) (C.L ^ k) (boxConstant * C.M) U + b.wrapBound := by
-  simp [insertionBound, hZ]
-
 /-! ### The comparison regions of the groups of a term -/
 
 namespace TermGroup
@@ -615,6 +474,8 @@ def sizeWeight (ν Λ : ℝ) : ℝ :=
   ν * W.2.size C.M + extentRate ν Λ * W.extent
 
 end TermGroup
+
+/-! ### The clauses -/
 
 namespace DressedLoopForm
 
