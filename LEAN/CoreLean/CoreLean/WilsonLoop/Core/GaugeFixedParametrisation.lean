@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ExactDecompositionProof
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Congruence
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GaugeFixingDeterminant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GramDeterminant
 
@@ -48,6 +49,10 @@ Jacobian `det(Cᵀ C)` of the parametrisation and the Faddeev–Popov determinan
 * `CoreLean.WilsonLoop.IsLinearGaugeSetting.det_mul_det_of_isGaugeFixedParametrisation`,
   `IsLinearGaugeSetting.log_oneLoopFactor_of_isGaugeFixedParametrisation`: the one-loop factor
   from `Γ`.
+* `CoreLean.WilsonLoop.IsLinearGaugeSetting.exists_isGaugeFixedParametrisation`: every positive
+  definite `Γ` of the dimension of `ker Q` has a gauge-fixed parametrisation, since the
+  gauge-fixed form is positive definite on `ker Q`
+  (`IsLinearGaugeSetting.inner_add_adjoint_comp_self_pos`).
 
 ## References
 
@@ -176,6 +181,61 @@ theorem log_oneLoopFactor_of_isGaugeFixedParametrisation
     Real.log_mul hc.ne' hf.ne'] at hlog
   rw [hS.log_oneLoopFactor_eq_log_det]
   linarith
+
+
+omit [FiniteDimensional ℝ Z] in
+/-- **The gauge-fixed form is positive definite on the constraint** (Supplement
+`S-prop:current-terms`(b)): `0 < ⟪x, (h + Aᵀ A) x⟫` for `0 ≠ x ∈ ker Q` when `A D_0` is
+injective.  A zero of the form is a zero of `h`, a gauge direction `D ω`
+(`mem_range_D_of_inner_eq_zero`); in `ker Q` it is a residual one, `P ω = 0`
+(`Q D = D̄ P`, `D̄` injective), and `A` detects it. -/
+theorem inner_add_adjoint_comp_self_pos (hS : IsLinearGaugeSetting D h Q P Dbar)
+    (hA : Injective (A ∘ₗ residualGauge D P)) {x : X} (hx : x ∈ ker Q) (hx0 : x ≠ 0) :
+    0 < ⟪x, (h + A.adjoint ∘ₗ A) x⟫ := by
+  have hh := hS.isPositive_h.inner_nonneg_right x
+  rw [LinearMap.add_apply, inner_add_right, LinearMap.comp_apply, adjoint_inner_right,
+    real_inner_self_eq_norm_sq]
+  refine (add_nonneg hh (sq_nonneg _)).lt_of_ne fun h0 ↦ hx0 ?_
+  have hx' : ⟪x, h x⟫ = 0 := by nlinarith [sq_nonneg ‖A x‖]
+  have hAx : A x = 0 := by
+    rw [← norm_eq_zero]; nlinarith [sq_nonneg ‖A x‖, norm_nonneg (A x)]
+  obtain ⟨ω, rfl⟩ := hS.mem_range_D_of_inner_eq_zero hx'
+  have hω : ω ∈ ker P := by
+    refine mem_ker.2 (hS.injective_Dbar ?_)
+    rw [map_zero, ← LinearMap.comp_apply Dbar P, ← hS.Q_comp_D, LinearMap.comp_apply,
+      mem_ker.1 hx]
+  have : (⟨ω, hω⟩ : ker P) = 0 :=
+    hA (by rw [map_zero, LinearMap.comp_apply, residualGauge_apply, hAx])
+  rw [show ω = 0 from congrArg Subtype.val this, map_zero]
+
+omit [FiniteDimensional ℝ Z] in
+/-- **A positive definite form of the dimension of the constraint has a parametrisation of the
+constraint through the gauge-fixed form** (Supplement `S-prop:current-terms`(b)): for a gauge
+fixing `A` with `A D_0` injective and `Γ` symmetric and positive definite on a space `S` of the
+dimension of `ker Q`, there is `C : S → X`, injective with range `ker Q`, with
+`Γ = Cᵀ (h + Aᵀ A) C`: the gauge-fixed form is positive definite on `ker Q`
+(`inner_add_adjoint_comp_self_pos`), and positive definite forms of the same dimension are
+congruent (`LinearMap.IsSymmetric.exists_adjoint_comp_comp_eq_of_range_eq`).  With `C`
+existential, `Γ = Cᵀ (h + Aᵀ A) C` is therefore no constraint beyond positivity; the content of a
+parametrisation is its Jacobian `det(Cᵀ C)`, which
+`log_oneLoopFactor_of_isGaugeFixedParametrisation` fixes. -/
+theorem exists_eq_adjoint_comp_comp (hS : IsLinearGaugeSetting D h Q P Dbar)
+    (hA : Injective (A ∘ₗ residualGauge D P)) (hΓ : Γ.IsSymmetric)
+    (hΓ' : ∀ s, s ≠ 0 → 0 < ⟪s, Γ s⟫) (hd : finrank ℝ S = finrank ℝ (ker Q)) :
+    ∃ C : S →ₗ[ℝ] X, Injective C ∧ range C = ker Q ∧ Γ = C.adjoint ∘ₗ (h + A.adjoint ∘ₗ A) ∘ₗ C :=
+  hΓ.exists_adjoint_comp_comp_eq_of_range_eq hΓ'
+    (hS.isPositive_h.isSymmetric.add (isPositive_adjoint_comp_self A).isSymmetric)
+    (fun _ hx hx0 ↦ hS.inner_add_adjoint_comp_self_pos hA hx hx0) hd
+
+omit [FiniteDimensional ℝ Z] in
+/-- **Every positive definite form of the dimension of the constraint has a gauge-fixed
+parametrisation** for a gauge fixing `A` with `A D_0` bijective (`exists_eq_adjoint_comp_comp`). -/
+theorem exists_isGaugeFixedParametrisation (hS : IsLinearGaugeSetting D h Q P Dbar)
+    (hA : Bijective (A ∘ₗ residualGauge D P)) (hΓ : Γ.IsSymmetric)
+    (hΓ' : ∀ s, s ≠ 0 → 0 < ⟪s, Γ s⟫) (hd : finrank ℝ S = finrank ℝ (ker Q)) :
+    ∃ C, IsGaugeFixedParametrisation D h Q P C A Γ := by
+  obtain ⟨C, hCi, hCr, hΓC⟩ := hS.exists_eq_adjoint_comp_comp hA.1 hΓ hΓ' hd
+  exact ⟨C, hCi, hCr, hA, hΓC⟩
 
 end IsLinearGaugeSetting
 

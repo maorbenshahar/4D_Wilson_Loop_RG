@@ -962,6 +962,7 @@ public import CoreLean.WilsonLoop.Core.OmittedFibres
 public import CoreLean.WilsonLoop.Core.OmittedMomenta
 public import CoreLean.WilsonLoop.Core.OneLoopAffinePart
 public import CoreLean.WilsonLoop.Core.OneLoopCosets
+public import CoreLean.WilsonLoop.Core.OneLoopFactorComparison
 public import CoreLean.WilsonLoop.Core.OneLoopFibreShift
 public import CoreLean.WilsonLoop.Core.OneLoopFibreSymbol
 public import CoreLean.WilsonLoop.Core.OneLoopIntegrandSum
@@ -1736,6 +1737,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Bordered
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ComplexMatrixElements
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Congruence
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConjAdjoint
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedInverseDeriv
