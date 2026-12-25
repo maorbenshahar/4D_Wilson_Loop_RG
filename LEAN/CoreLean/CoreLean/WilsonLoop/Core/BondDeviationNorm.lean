@@ -20,6 +20,8 @@ Core passes between the two freely: `lem:axial-smallness` and `lem:localised-bac
 * `CoreLean.WilsonLoop.bondDeviation_comm`: the deviation at a bond is symmetric in the two fields.
 * `CoreLean.WilsonLoop.norm_bondLog_eq_norm_logM`: the norm of the logarithm at a bond is that of
   the logarithm series.
+* `CoreLean.WilsonLoop.norm_bondLog_le_of_bondDeviation_le`: at a deviation at most `t / 2 ≤ 1/2`
+  the logarithm at a bond has the norm at most `t`.
 
 ## Implementation notes
 
@@ -29,7 +31,7 @@ of those files a rebuild.
 
 ## References
 
-* Core `eq:deviation-test`, `lem:norms`(ii), `lem:average`(i).
+* Core `eq:deviation-test`, `lem:norms`(ii), `lem:average`(i), `lem:logarithm`.
 -/
 
 @[expose] public section
@@ -75,6 +77,20 @@ series `log(V(b) W(b)⁻¹)` (Core, `def:logarithm`, `eq:box-weight`). -/
 theorem norm_bondLog_eq_norm_logM (V W : GField G m) (b : Fin 4 × Site m) :
     ‖bondLog V W b‖ = ‖LogM (((V b.1 b.2 * (W b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat)‖ := by
   rw [bondLog, Average.logU, ← Complex.inv_I, ← one_div, norm_smul_logM]
+
+/-- **The logarithm at a bond of deviation at most `t / 2`** has the norm at most `t`, for
+`0 ≤ t ≤ 1` (Core, `lem:logarithm`): `‖log(1 + X)‖ ≤ ‖X‖ / (1 - ‖X‖)` for `‖X‖ < 1`.  Below the
+radius `1` the series `bondLog` is a genuine logarithm, so that this bound, unlike a bound on
+`‖bondLog V W b‖` alone, says that `V(b) W(b)⁻¹ = e^{i bondLog V W b}`. -/
+theorem norm_bondLog_le_of_bondDeviation_le {V W : GField G m} {b : Fin 4 × Site m} {t : ℝ}
+    (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) (h : bondDeviation V W b ≤ ENNReal.ofReal (t / 2)) :
+    ‖bondLog V W b‖ ≤ t := by
+  rw [bondDeviation_le_ofReal_iff (by positivity)] at h
+  have h₁ : ‖(((V b.1 b.2 * (W b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ < 1 := by linarith
+  rw [norm_bondLog_eq_norm_logM]
+  refine (norm_logM_le_div h₁).trans ?_
+  rw [div_le_iff₀ (by linarith)]
+  nlinarith [norm_nonneg ((((V b.1 b.2 * (W b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1)]
 
 end WilsonLoop
 

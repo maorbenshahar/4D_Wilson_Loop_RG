@@ -38,7 +38,8 @@ and data agree with those of the term near the cube.
   `lem:deviation-test-action`.
 * The named steps of its proof: `DeviationTestSetting.exists_isDeviationSeq` (the place of `𝒪` and
   the sequence of the cube), `DeviationTestSetting.blockBounds` and
-  `exists_norm_bondLog_le` (the coordinates, from `lem:block-bond-comparison`),
+  `exists_bondsDeviation_le` (the coordinates, from `lem:block-bond-comparison`, with
+  `exists_norm_bondLog_le`),
   `DeviationTestSetting.sq_vartheta_div_lt` (the size of `B̃`), `exists_mul_deviationSq_le`
   (`eq:deviation-lower`), `exists_abs_regionAction_compl_sub_le` (the plaquettes outside `N`),
   `DeviationTestSetting.cubeGaugePoints_subset` (`𝖯_𝒪 ⊂ 𝖯_N`).
@@ -83,6 +84,11 @@ and data agree with those of the term near the cube.
   number `γ₀ > 0` chosen before the numbers of the minimiser, the constant `a_⋆`, the order and the
   configuration, as in the Core ("depend on `L` and `G` only").  So does
   `exists_mul_deviationSq_le`.
+* **The coordinates** `B̃(b) = (1/i) log(V_n(b) V^{(n)}(b)⁻¹)` are the series `bondLog`, which is
+  `0` where it diverges, so that a bound on `‖B̃(b)‖` does not make `B̃(b)` a logarithm.  The
+  steps after the coordinates take the closeness `‖V_n(b) V^{(n)}(b)⁻¹ - id‖ ≤ b_⋆/2 < 1` on
+  `𝖻(𝒪)` (`exists_bondsDeviation_le`), below the radius of convergence, from which
+  `‖B̃(b)‖ ≤ b_⋆` follows (`norm_bondLog_le_of_bondDeviation_le`).
 * **The domain `𝒪` in the place of `Ω_{n+1}`.**  The proof applies `lem:localised-background`
   and `lem:old-tests`(ii) to the sequence `𝒮` whose domain of the index `n + 1` is `𝒪`, not the
   `Ω_{n+1}` of the term.  The Lean form of `lem:old-tests`(ii), `bondDeviation_cubeMinimiser_le`,
@@ -532,13 +538,15 @@ theorem blockBounds (ha : DeviationExplicitConstants K Q a) (h𝒮 : IsDeviation
 /-- **The size of `B̃`** (Core, the proof of `lem:deviation-test-action`, `eq:deviation-size`): by
 `eq:deviation-cube` (`lem:localised-background`(iii) for the sequence `𝒮`, as in the proof of
 `lem:old-tests`(iii)) and the failed test, some bond `b ∈ (□'^{∼2})^* ⊆ 𝖻^*(𝒪)` has
-`‖V_n(b) V^{(n)}(b)⁻¹ - id‖ > ϑ_n`, hence `‖B̃(b)‖ > ϑ_n`, and `β̃² > ϑ_n² / N_G`.  The bound
-`‖B̃‖ ≤ b_⋆` of the coordinates (`exists_norm_bondLog_le`) makes `B̃(b)` a logarithm of
-`V_n(b) V^{(n)}(b)⁻¹`, so that `‖e^{iB̃(b)} - id‖ ≤ ‖B̃(b)‖`. -/
+`‖V_n(b) V^{(n)}(b)⁻¹ - id‖ > ϑ_n`, hence `‖B̃(b)‖ > ϑ_n`, and `β̃² > ϑ_n² / N_G`.  The closeness
+`‖V_n(b) V^{(n)}(b)⁻¹ - id‖ ≤ b_⋆/2 < 1` on `𝖻(𝒪)` of the coordinates
+(`exists_bondsDeviation_le`, from `lem:block-bond-comparison`) makes the series `B̃(b)` a
+logarithm of `V_n(b) V^{(n)}(b)⁻¹`, so that `‖e^{iB̃(b)} - id‖ ≤ ‖B̃(b)‖`.  (A bound on `‖B̃(b)‖`
+alone would not: the series `bondLog` is `0` where it diverges.) -/
 theorem sq_vartheta_div_lt (ha : DeviationExplicitConstants K Q a) (h𝒮 : IsDeviationSeq K D 𝒮 c)
-    (hco : ∀ b ∈ C.bondsMeeting n hk.le (deviationDomain hk c),
-      ‖bondLog Vn (H.deviationField hk hr hG K 𝒮 (U'.extend V'.background)) b‖ ≤
-        deviationBStar N L K.B₃ a) :
+    (hcl : bondsDeviation (C.bondsMeeting n hk.le (deviationDomain hk c)) Vn
+      (H.deviationField hk hr hG K 𝒮 (U'.extend V'.background)) ≤
+        ENNReal.ofReal (deviationBStar N L K.B₃ a / 2)) :
     (H.ϑ n).toReal ^ 2 / N <
       deviationSq c Vn (H.deviationField hk hr hG K 𝒮 (U'.extend V'.background)) := by
   sorry
@@ -580,9 +588,48 @@ variable (hr : G.IsLogRadius r) (hG : G.LieInput)
 
 /-- **The coordinates** (Core, the proof of `lem:deviation-test-action`, "The coordinates"): there
 is a number `η₀ > 0` (that of `lem:block-bond-comparison`) such that if
-`2400 √N L² B₃ ε'' ≤ η₀`, then `‖B̃(b)‖ ≤ b_⋆` on the bonds of `𝖻(𝒪)`, `B̃(b)` the logarithm of
-`V_n(b) V^{(n)}(b)⁻¹`: by `lem:block-bond-comparison` with `η = 2 √N B₃ ε''` and `η' = ε_n`,
-`‖V_n(b) V^{(n)}(b)⁻¹ - id‖ ≤ 4 ε_n + 2800 √N L² B₃ ε'' ≤ b_⋆/2`, and by `lem:logarithm`. -/
+`2400 √N L² B₃ ε'' ≤ η₀`, then `‖V_n(b) V^{(n)}(b)⁻¹ - id‖ ≤ b_⋆/2` on the bonds of `𝖻(𝒪)`: by
+`lem:block-bond-comparison` with `η = 2 √N B₃ ε''` and `η' = ε_n`,
+`‖V_n(b) V^{(n)}(b)⁻¹ - id‖ ≤ 4 ε_n + 2800 √N L² B₃ ε'' ≤ b_⋆/2`.  Since `b_⋆ ≤ 1`, the series
+`B̃(b) = (1/i) log(V_n(b) V^{(n)}(b)⁻¹)` (`bondLog`) is then a genuine logarithm, with
+`‖B̃(b)‖ ≤ b_⋆` (`exists_norm_bondLog_le`). -/
+theorem exists_bondsDeviation_le :
+    ∃ η₀ > 0, ∀ {K : MinimiserConstants G r L} {C : CubeSystem} {H : HistoryTests C G} {eMc n : ℕ}
+      {ℓ : Label C n} {hk : n < C.k} {Q : LocalisedBackgroundConstants} {a : ℝ}
+      {P Q' : Finset (C.s (n + 1) hk).Idx} {c : (C.s (n + 1) hk).Idx}
+      {Vn : GField G (C.cellNum n)} {D : DomainSeq C.toScales C.eM C.eM_le_mT 27}
+      {V' : Data G C.toScales} {U' : SupportField G (univ : Finset (Site C.size))}
+      {𝒮 : DomainSeq C.toScales C.eM C.eM_le_mT 27},
+      H.DeviationTestSetting ℓ K hr hG eMc Q a P Q' c Vn D V' U' → IsDeviationSeq K D 𝒮 c →
+      DeviationExplicitConstants K Q a →
+      2400 * Real.sqrt N * (L : ℝ) ^ 2 * K.B₃ * deviationEps L K.B₃ a ≤ η₀ →
+      bondsDeviation (C.bondsMeeting n hk.le (deviationDomain hk c)) Vn
+          (H.deviationField hk hr hG K 𝒮 (U'.extend V'.background)) ≤
+        ENNReal.ofReal (deviationBStar N L K.B₃ a / 2) := by
+  obtain ⟨η₀, hη₀, hcomp⟩ := exists_norm_mul_inv_sub_one_le_of_stepAverage_eq hr hG
+  refine ⟨η₀, hη₀, fun {K C H eMc n ℓ hk Q a P Q' c Vn D V' U' 𝒮} hS h𝒮 ha hη ↦
+    bondsDeviation_le_iff.2 fun b hb ↦ ?_⟩
+  obtain ⟨c', h₁, h₂, havg, hp, hp', ht, ht'⟩ := hS.blockBounds ha h𝒮 b hb
+  have hL : (C.L : ℝ) = L := by exact_mod_cast hS.minimiserSetting.L_eq
+  have hB := K.B₃_pos
+  have hε'' := deviationEps_nonneg (L := L) hB.le ha.pos.le
+  have hN : 1 ≤ Real.sqrt N := Real.one_le_sqrt.2 (by exact_mod_cast NeZero.one_le)
+  -- `lem:block-bond-comparison` with `η = 2 √N B₃ ε''` and `η' = ε_n`
+  have hdev := hcomp C.toScales H.𝔱 hS.𝔱_eq n hk c' Vn _ _ _
+    (by rw [hL]; linarith) havg hp hp' ht ht' b.1 b.2 h₁ h₂
+  have h4 := hS.four_mul_ε_le
+  have : 100 * (L : ℝ) ^ 2 * K.B₃ * deviationEps L K.B₃ a ≤
+      100 * Real.sqrt N * (L : ℝ) ^ 2 * K.B₃ * deviationEps L K.B₃ a := by
+    have : 0 ≤ 100 * (L : ℝ) ^ 2 * K.B₃ * deviationEps L K.B₃ a := by positivity
+    nlinarith
+  -- `‖V_n(b) V^{(n)}(b)⁻¹ - id‖ ≤ 4 ε_n + 2800 √N L² B₃ ε'' ≤ b_⋆ / 2`
+  rw [bondDeviation_le_ofReal_iff (div_nonneg ha.bStar_nonneg zero_le_two)]
+  rw [deviationBStar, hL] at *
+  nlinarith
+
+/-- **The size of the coordinates** (Core, the proof of `lem:deviation-test-action`, "The
+coordinates"): with the number `η₀` of `exists_bondsDeviation_le`, `‖B̃(b)‖ ≤ b_⋆` on the bonds of
+`𝖻(𝒪)`, `B̃(b)` the logarithm of `V_n(b) V^{(n)}(b)⁻¹` (`lem:logarithm`). -/
 theorem exists_norm_bondLog_le :
     ∃ η₀ > 0, ∀ {K : MinimiserConstants G r L} {C : CubeSystem} {H : HistoryTests C G} {eMc n : ℕ}
       {ℓ : Label C n} {hk : n < C.k} {Q : LocalisedBackgroundConstants} {a : ℝ}
@@ -596,34 +643,10 @@ theorem exists_norm_bondLog_le :
       ∀ b ∈ C.bondsMeeting n hk.le (deviationDomain hk c),
         ‖bondLog Vn (H.deviationField hk hr hG K 𝒮 (U'.extend V'.background)) b‖ ≤
           deviationBStar N L K.B₃ a := by
-  obtain ⟨η₀, hη₀, hcomp⟩ := exists_norm_mul_inv_sub_one_le_of_stepAverage_eq hr hG
-  refine ⟨η₀, hη₀, fun {K C H eMc n ℓ hk Q a P Q' c Vn D V' U' 𝒮} hS h𝒮 ha hη b hb ↦ ?_⟩
-  obtain ⟨c', h₁, h₂, havg, hp, hp', ht, ht'⟩ := hS.blockBounds ha h𝒮 b hb
-  have hb₁ := ha.bStar_le_one
-  have hL : (C.L : ℝ) = L := by exact_mod_cast hS.minimiserSetting.L_eq
-  have hB := K.B₃_pos
-  have hε'' := deviationEps_nonneg (L := L) hB.le ha.pos.le
-  have hN : 1 ≤ Real.sqrt N := Real.one_le_sqrt.2 (by exact_mod_cast NeZero.one_le)
-  -- `lem:block-bond-comparison` with `η = 2 √N B₃ ε''` and `η' = ε_n`
-  have hdev := hcomp C.toScales H.𝔱 hS.𝔱_eq n hk c' Vn _ _ _
-    (by rw [hL]; linarith) havg hp hp' ht ht' b.1 b.2 h₁ h₂
-  set t := ‖(((Vn b.1 b.2 * ((H.deviationField hk hr hG K 𝒮 (U'.extend V'.background)) b.1
-    b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ with ht_def
-  -- `‖V_n(b) V^{(n)}(b)⁻¹ - id‖ ≤ 4 ε_n + 2800 √N L² B₃ ε'' ≤ b_⋆ / 2`
-  have hhalf : t ≤ deviationBStar N L K.B₃ a / 2 := by
-    have h4 := hS.four_mul_ε_le
-    have : 100 * (L : ℝ) ^ 2 * K.B₃ * deviationEps L K.B₃ a ≤
-        100 * Real.sqrt N * (L : ℝ) ^ 2 * K.B₃ * deviationEps L K.B₃ a := by
-      have : 0 ≤ 100 * (L : ℝ) ^ 2 * K.B₃ * deviationEps L K.B₃ a := by positivity
-      nlinarith
-    rw [deviationBStar, hL] at *
-    nlinarith
-  have ht₀ : t < 1 := by linarith
-  rw [norm_bondLog_eq_norm_logM]
-  refine (norm_logM_le_div ht₀).trans ?_
-  rw [div_le_iff₀ (by linarith)]
-  nlinarith [norm_nonneg ((((Vn b.1 b.2 * ((H.deviationField hk hr hG K 𝒮
-    (U'.extend V'.background)) b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1)]
+  obtain ⟨η₀, hη₀, hcl⟩ := exists_bondsDeviation_le hr hG
+  exact ⟨η₀, hη₀, fun hS h𝒮 ha hη b hb ↦ norm_bondLog_le_of_bondDeviation_le
+    ha.bStar_nonneg ha.bStar_le_one
+    ((bondDeviation_le_bondsDeviation hb).trans (hcl hS h𝒮 ha hη))⟩
 
 /-- **`eq:deviation-lower`** (Core, the proof of `lem:deviation-test-action`, "The action and the
 gauge fixing"): there is a number `γ₀ > 0` (that of `thm:unit-lattice`(i)) and, for the numbers of
@@ -631,7 +654,8 @@ the minimiser and the block size `M = L^{eM}`, an upper bound `b_lower > 0` on `
 `b_⋆ ≤ ¼ a₈`, `b_⋆ ≤ ½ r_*`, `C_V b_⋆ ≤ ¼ γ₀` and the conditions on `ε₁ = b_⋆` of
 `eq:deviation-a-star`; `C_V = 64 √N c_dom C_rl e^{640 κ₁} M⁸` and the condition `M ε₁ ≤ a₉` of
 `thm:unit-lattice` depend on `M`) such that, in the setting of the lemma with the block size `M`,
-if `‖B̃‖ ≤ b_⋆` on `𝖻(𝒪)`,
+if `‖V_n(b) V^{(n)}(b)⁻¹ - id‖ ≤ b_⋆/2` on `𝖻(𝒪)` (`exists_bondsDeviation_le`), so that the
+coordinates `B̃` are the logarithms of `V_n V^{(n)}⁻¹` with `‖B̃‖ ≤ b_⋆`,
 `A(U) - A(Ũ) + 𝐆(𝖯_𝒪, V_n) ≥ ¼ γ₀ β̃²`: by `eq:deviation-expansion`, `thm:unit-lattice`(i) and the
 bounds of `lem:remainder-local` on the remainder. -/
 theorem exists_mul_deviationSq_le :
@@ -644,9 +668,9 @@ theorem exists_mul_deviationSq_le :
       {𝒮 : DomainSeq C.toScales C.eM C.eM_le_mT 27}, C.eM = eM →
       H.DeviationTestSetting ℓ K hr hG eMc Q a P Q' c Vn D V' U' → IsDeviationSeq K D 𝒮 c →
       deviationBStar N L K.B₃ a ≤ bLower →
-      (∀ b ∈ C.bondsMeeting n hk.le (deviationDomain hk c),
-        ‖bondLog Vn (H.deviationField hk hr hG K 𝒮 (U'.extend V'.background)) b‖ ≤
-          deviationBStar N L K.B₃ a) →
+      bondsDeviation (C.bondsMeeting n hk.le (deviationDomain hk c)) Vn
+          (H.deviationField hk hr hG K 𝒮 (U'.extend V'.background)) ≤
+        ENNReal.ofReal (deviationBStar N L K.B₃ a / 2) →
       γ₀ / 4 * deviationSq c Vn (H.deviationField hk hr hG K 𝒮 (U'.extend V'.background)) ≤
         regionAction 1 (plaquettesIn univ) (U'.extend V'.background).toConfig -
           regionAction 1 (plaquettesIn univ)
@@ -657,7 +681,8 @@ theorem exists_mul_deviationSq_le :
 /-- **The plaquettes outside `N`** (Core, the proof of `lem:deviation-test-action`): for the numbers
 of the minimiser there are numbers `C₄ ≥ 0` (`360 B₆ c₁(½, δ₂)(√N B₃ + 80 B₆ c₁(½, δ₂))`) and an
 upper bound `b_outer > 0` on `b_⋆` (`b_⋆ ≤ 1/(4096 B₆ c₁(½, δ₂))`) such that, in the setting of the
-lemma, if `‖B̃‖ ≤ b_⋆` on `𝖻(𝒪)`, then for every radius `ρ`, with the neighbourhood `N` of the
+lemma, if `‖V_n(b) V^{(n)}(b)⁻¹ - id‖ ≤ b_⋆/2` on `𝖻(𝒪)` (`exists_bondsDeviation_le`), then
+for every radius `ρ`, with the neighbourhood `N` of the
 radius `ρ`, `|A(1 - χ_N, U) - A(1 - χ_N, Ũ)| ≤ C₄ N_𝒪 e^{-½ δ₂ ρ} b_⋆²`: by
 `prop:action-fluctuation`, `thm:background-field`(iv), `lem:weighted-action` and `eq:summation`,
 whose hypothesis `27 M ≥ r₁(½, δ₂)` is the field `summationR1_le` of the setting, so that `C₄` and
@@ -672,9 +697,9 @@ theorem exists_abs_regionAction_compl_sub_le :
       {𝒮 : DomainSeq C.toScales C.eM C.eM_le_mT 27},
       H.DeviationTestSetting ℓ K hr hG eMc Q a P Q' c Vn D V' U' → IsDeviationSeq K D 𝒮 c →
       deviationBStar N L K.B₃ a ≤ bOuter →
-      (∀ b ∈ C.bondsMeeting n hk.le (deviationDomain hk c),
-        ‖bondLog Vn (H.deviationField hk hr hG K 𝒮 (U'.extend V'.background)) b‖ ≤
-          deviationBStar N L K.B₃ a) →
+      bondsDeviation (C.bondsMeeting n hk.le (deviationDomain hk c)) Vn
+          (H.deviationField hk hr hG K 𝒮 (U'.extend V'.background)) ≤
+        ENNReal.ofReal (deviationBStar N L K.B₃ a / 2) →
       ∀ ρ : ℝ,
         |regionAction 1 (plaquettesBasedIn
             (D.deviationNbhd n hk.le (C.bondsMeeting n hk.le (deviationDomain hk c)) ρ)ᶜ)
@@ -701,7 +726,7 @@ and a configuration `U` with the data regular with the constant `2a`),
 `DeviationTestSetting.exists_d1_le_of_mem_deviationNbhd`.
 
 The proof follows the Core's: the sequence `𝒮` of the cube (`exists_isDeviationSeq`), the
-coordinates (`exists_norm_bondLog_le`, from `lem:block-bond-comparison`), the size of `B̃`
+coordinates (`exists_bondsDeviation_le`, from `lem:block-bond-comparison`), the size of `B̃`
 (`sq_vartheta_div_lt`), `eq:deviation-lower` (`exists_mul_deviationSq_le`), the plaquettes
 outside `N` (`exists_abs_regionAction_compl_sub_le`) and `𝖯_𝒪 ⊂ 𝖯_N` (`cubeGaugePoints_subset`),
 with the nonnegativity of the actions and of the summands of `𝐆`, and the choice of `r_𝖰`
@@ -724,7 +749,7 @@ theorem exists_mul_sq_le_regionAction_add_gaugeFixingFunction :
             (C.bondsMeeting n hk.le (deviationDomain hk c))
             (deviationRadius N Q.δ₂ C₄ γ₀ (deviationBondCount L C.M (C.R (n + 1)))
               (deviationBStar N L K.B₃ a) (H.ϑ n).toReal))) Vn := by
-  obtain ⟨η₀, hη₀, hcoord⟩ := exists_norm_bondLog_le hr hG
+  obtain ⟨η₀, hη₀, hcoord⟩ := exists_bondsDeviation_le hr hG
   obtain ⟨γ₀, hγ₀, hlow⟩ := exists_mul_deviationSq_le hr hG
   refine ⟨γ₀, hγ₀, fun K Q ↦ ?_⟩
   obtain ⟨C₄, hC₄, bOuter, hbO, hout⟩ := exists_abs_regionAction_compl_sub_le hr hG K Q
@@ -737,10 +762,10 @@ theorem exists_mul_sq_le_regionAction_add_gaugeFixingFunction :
   set X := D.deviationNbhd n hk.le (C.bondsMeeting n hk.le (deviationDomain hk c)) ρ
   obtain ⟨𝒮, h𝒮⟩ := hS.exists_isDeviationSeq
   have hN : (0 : ℝ) < N := by exact_mod_cast NeZero.pos N
-  have hco := hcoord hS h𝒮 ha.toDeviationExplicitConstants ha.blockBond
-  have hlo := hlow heM hS h𝒮 ha.bStar_le_lower hco
-  have hou := (le_abs_self _).trans (hout hS h𝒮 ha.bStar_le_outer hco ρ)
-  have hsz := hS.sq_vartheta_div_lt ha.toDeviationExplicitConstants h𝒮 hco
+  have hcl := hcoord hS h𝒮 ha.toDeviationExplicitConstants ha.blockBond
+  have hlo := hlow heM hS h𝒮 ha.bStar_le_lower hcl
+  have hou := (le_abs_self _).trans (hout hS h𝒮 ha.bStar_le_outer hcl ρ)
+  have hsz := hS.sq_vartheta_div_lt ha.toDeviationExplicitConstants h𝒮 hcl
   have hsplit (V : GField G C.size) := regionAction_plaquettesBasedIn_add_compl X 1 V.toConfig
   have hÃ : 0 ≤ regionAction 1 (plaquettesBasedIn X)
       (H.deviationBackground hr hG K 𝒮 (U'.extend V'.background)).toConfig :=
