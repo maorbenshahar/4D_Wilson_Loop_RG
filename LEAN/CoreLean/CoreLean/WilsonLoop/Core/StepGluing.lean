@@ -260,7 +260,8 @@ theorem glue_mem_cascadeRegions (h₁ : Λ₁ ∈ C.cascadeRegions hk Ω₁ R₁
     obtain ⟨c, hc, hcX⟩ := mem_bondsMeeting_unionSites_iff.1 hb
     obtain ⟨d, hd, hdX⟩ := mem_bondsMeeting_unionSites_iff.1 hb'
     have hd' := (hK₁.isTouchClosed_glue (N₂ := Λ₂ᶜ)).mem_of_touch hcX
-      (mem_union_right _ (by rwa [sdiff_eq_inter_compl])) (touch_of_mem_bondCubes hc hd)
+      (mem_union_right _ (by rwa [sdiff_eq_inter_compl]))
+      (Scales.touch_of_mem_endCubes_singleton (C.cells_side_dvd_r_succ hk) hc hd)
     exact mem_compl.1 (mem_inter.1 hdX).2 (mem_inter.1 hd').2
   refine mem_cascadeRegions.2 ⟨F₁ ∩ B₁ ∪ F₂ ∩ B₂, ?_⟩
   have hglue : (glueOn K Λ₁ Λ₂)ᶜ = glueOn K Λ₁ᶜ Λ₂ᶜ := compl_glueOn

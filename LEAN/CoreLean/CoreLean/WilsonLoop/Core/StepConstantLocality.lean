@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.LayerCubes
 public import CoreLean.WilsonLoop.Core.StepLocality
 public import CoreLean.WilsonLoop.Core.StepWeights
 
@@ -15,7 +16,6 @@ which depend on `Ω_{n+1}` and `Λ_{n+1}` in `□^{∼1}` only.
 ## Main definitions
 
 * `CoreLean.WilsonLoop.stepConstantChange`: the change of `Ẽ` by a step, for real numbers `a`, `b`.
-* `CoreLean.WilsonLoop.CubeSystem.cubeOfPoint`: the cube of `𝗌_{n+1}` of a point of `T^{(j)}`.
 * `CoreLean.WilsonLoop.stepConstantAt`: the part of the change which belongs to a cube.
 
 ## Main statements
@@ -61,23 +61,18 @@ def stepConstantChange (Ω Λ : Finset (Site C.size)) : ℝ :=
   -stepConstant hG C.toScales n hk g ε Ω - a * #(C.stepStarBonds n hk Λ) -
     b * #(C.bondsWithin (n + 1) hk Λ)
 
-/-- The cube of `𝗌_{n+1}` which contains the point `x` of the lattice `T^{(j)}`. -/
-def CubeSystem.cubeOfPoint (C : CubeSystem) {n : ℕ} (hk : n < C.k) (j : ℕ) (hj : j ≤ C.k)
-    (x : (C.cells j hj).Idx) : (C.s (n + 1) hk).Idx :=
-  (C.s (n + 1) hk).cubeOf ((C.cells j hj).centre x)
-
 /-- **The part of a cube `□` of `𝗌_{n+1}` in the change of `Ẽ` by a step** (Core,
 `lem:step-constant-locality`): the bonds with their first end in `□` and the points in `□`. -/
 def stepConstantAt (c : (C.s (n + 1) hk).Idx) (Ω Λ : Finset (Site C.size)) : ℝ :=
   -(#((C.stepStarBonds n hk Ω).filter fun e ↦
-      C.cubeOfPoint hk n hk.le e.2 = c) * haarBondConstant hG g -
+      C.pointCube n hk.le (C.s (n + 1) hk) e.2 = c) * haarBondConstant hG g -
     (C.L ^ 4 - 1 : ℕ) * #(((C.cells (n + 1) hk).pointsIn Ω).filter fun y ↦
-      C.cubeOfPoint hk (n + 1) hk y = c) *
+      C.pointCube (n + 1) hk (C.s (n + 1) hk) y = c) *
         Real.log (gaugeNormalisation G g ε)) -
     a * #((C.stepStarBonds n hk Λ).filter fun e ↦
-      C.cubeOfPoint hk n hk.le e.2 = c) -
+      C.pointCube n hk.le (C.s (n + 1) hk) e.2 = c) -
     b * #((C.bondsWithin (n + 1) hk Λ).filter fun e ↦
-      C.cubeOfPoint hk (n + 1) hk e.2 = c)
+      C.pointCube (n + 1) hk (C.s (n + 1) hk) e.2 = c)
 
 /-- **`lem:step-constant-locality`** (Core), the sum: the change of `Ẽ` by a step is the sum of its
 parts over the cubes of `𝗌_{n+1}`. -/
@@ -95,7 +90,7 @@ theorem sum_stepConstantAt (Ω Λ : Finset (Site C.size)) :
 `□^{∼1}` for the cube `□` of `𝗌_{n+1}` of `x`. -/
 private theorem mem_nbhd_of_dinf_le {j : ℕ} {hj : j ≤ C.k} {x : (C.cells j hj).Idx}
     {y : Site C.size} (h : dinf y ((C.cells j hj).centre x) ≤ C.L ^ (n + 1)) :
-    y ∈ (CubeSystem.HistorySlot.last hk (C.cubeOfPoint hk j hj x)).nbhd 1 :=
+    y ∈ (CubeSystem.HistorySlot.last hk (C.pointCube j hj (C.s (n + 1) hk) x)).nbhd 1 :=
   CubeSystem.HistorySlot.mem_nbhd_one_of_dinf_le (mem_sites_cubeOf _) h
 
 /-- **`lem:step-constant-locality`** (Core), the locality: the part of a cube `□` of `𝗌_{n+1}` in
@@ -111,9 +106,9 @@ theorem stepConstantAt_congr {c : (C.s (n + 1) hk).Idx} {Ω Ω' Λ Λ' : Finset 
   have hstar : ∀ {Ω Ω' : Finset (Site C.size)}, (C.cells (n + 1) hk).IsUnion Ω →
       (∀ x ∈ (CubeSystem.HistorySlot.last hk c).nbhd 1, x ∈ Ω → x ∈ Ω') →
       ((C.stepStarBonds n hk Ω).filter fun e ↦
-        C.cubeOfPoint hk n hk.le e.2 = c) ⊆
+        C.pointCube n hk.le (C.s (n + 1) hk) e.2 = c) ⊆
       (C.stepStarBonds n hk Ω').filter fun e ↦
-        C.cubeOfPoint hk n hk.le e.2 = c := by
+        C.pointCube n hk.le (C.s (n + 1) hk) e.2 = c := by
     intro Ω Ω' u h e he
     obtain ⟨heΩ, hc⟩ := mem_filter.1 he
     subst hc
@@ -131,18 +126,18 @@ theorem stepConstantAt_congr {c : (C.s (n + 1) hk).Idx} {Ω Ω' Λ Λ' : Finset 
     fun u u' h ↦
       Subset.antisymm (hstar u fun x hx ↦ (h x hx).1) (hstar u' fun x hx ↦ (h x hx).2)
   have hpt : ((C.cells (n + 1) hk).pointsIn Ω).filter (fun y ↦
-      C.cubeOfPoint hk (n + 1) hk y = c) =
+      C.pointCube (n + 1) hk (C.s (n + 1) hk) y = c) =
       ((C.cells (n + 1) hk).pointsIn Ω').filter fun y ↦
-      C.cubeOfPoint hk (n + 1) hk y = c := by
+      C.pointCube (n + 1) hk (C.s (n + 1) hk) y = c := by
     ext y
     simp only [mem_filter, mem_pointsIn]
     refine and_congr_left fun hc ↦ ?_
     subst hc
     exact hΩ _ (mem_nbhd_of_dinf_le hk (by simp))
   have hb : (C.bondsWithin (n + 1) hk Λ).filter (fun e ↦
-      C.cubeOfPoint hk (n + 1) hk e.2 = c) =
+      C.pointCube (n + 1) hk (C.s (n + 1) hk) e.2 = c) =
       (C.bondsWithin (n + 1) hk Λ').filter fun e ↦
-      C.cubeOfPoint hk (n + 1) hk e.2 = c := by
+      C.pointCube (n + 1) hk (C.s (n + 1) hk) e.2 = c := by
     ext e
     simp only [mem_filter, Scales.mem_bondsWithin]
     refine and_congr_left fun hc ↦ ?_
