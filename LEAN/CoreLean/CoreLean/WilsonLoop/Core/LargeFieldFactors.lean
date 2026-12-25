@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.AveragePlaquettes
+public import CoreLean.WilsonLoop.Core.AveragePlaquetteEnergy
 public import CoreLean.WilsonLoop.Core.AxialSmallnessBetween
 public import CoreLean.WilsonLoop.Core.MeanTransport
 
@@ -13,7 +13,8 @@ action of the background, which is not smaller than the action of its averages o
 lattice up to a small error (`lem:coarse-plaquette-action`), and a failed test of the deviation
 is read in the coordinates of the fluctuation, which need the two fields compared to agree up to
 small errors on every bond of the two blocks of a coarse bond (`lem:block-bond-comparison`).
-This file states these two estimates of the geometry of the averages.
+This file states these two estimates of the geometry of the averages and proves the first, from
+the energy of the plaquettes of the averages (`Core/AveragePlaquetteEnergy.lean`).
 
 ## Main statements
 
@@ -76,7 +77,12 @@ let `j ≤ k`, `p'` a plaquette of `T^{(j)}`, `W` a union of cells of `T^{(j)}` 
 centres of the corners of `p'`, and `U` a field of the fine lattice whose plaquettes with corners
 in `W` are at most `α (a₀/a_j)²`, with `α ≤ ½ c₂` (`prop:regular-averages`).  Then, with the sum
 over the positive plaquettes with corners in `W`, `C₀ = 2²⁷ N` and `C_A = 81 C₀²`,
-`Σ_p |U(∂p) - 1|² ≥ ½ |M^j(U)(∂p') - 1|² - C_A α⁴`. -/
+`Σ_p |U(∂p) - 1|² ≥ ½ |M^j(U)(∂p') - 1|² - C_A α⁴`.
+
+The proof is the Core's: on the union `Δ` of the four cells of the corners of `p'`, the `ℓ²` norms
+of the plaquettes of an orientation of `M^l(U)` grow by at most `|plaqSitesIn l| ^ {1/2} C₀ L⁴ α_l²`
+from one order to the next (`Scales.sqrt_sum_sq_plaqDev_fieldAverage_le_add`), with at most
+`4 L^{4(j-l)}` plaquettes at the order `l`; these errors sum to at most `9 C₀ α²`. -/
 theorem half_sq_plaqDev_fieldAverage_sub_le_sum_sq [NeZero N] {j : ℕ} (hj : j ≤ S.k)
     {W : Finset (Site S.size)} (hW : (S.cells j hj).IsUnion W)
     (p' : Site (S.cellNum j) × Fin 4 × Fin 4) (hp' : DomainSeq.plaqCornerSites j hj p' ⊆ W)
@@ -85,7 +91,113 @@ theorem half_sq_plaqDev_fieldAverage_sub_le_sum_sq [NeZero N] {j : ℕ} (hj : j 
       (plaqDev U (x, ν, ρ) : ℝ) ≤ α * (S.spacing 0 / S.spacing j) ^ 2) :
     (plaqDev (fieldAverage S hr j hj U) p' : ℝ) ^ 2 / 2 - 81 * (2 ^ 27 * N) ^ 2 * α ^ 4 ≤
       ∑ p ∈ plaquettesIn W, (plaqDev U p : ℝ) ^ 2 := by
-  sorry
+  have hsum0 : 0 ≤ ∑ p ∈ plaquettesIn W, (plaqDev U p : ℝ) ^ 2 := sum_nonneg fun _ _ ↦ sq_nonneg _
+  have hC₀ : (0 : ℝ) < 2 ^ 27 * N := by
+    have : (1 : ℝ) ≤ N := by exact_mod_cast NeZero.one_le
+    positivity
+  -- A negative `α` is the case `α = 0`, with a larger error.
+  wlog hα0 : 0 ≤ α generalizing α
+  · have hc₂ := regAvgSmallConst_pos G hr.pos S.L_pos
+    have H := this (α := 0) (by linarith) (fun x ν ρ hx ↦ (hU x ν ρ hx).trans
+      (by nlinarith [sq_nonneg (S.spacing 0 / S.spacing j)])) le_rfl
+    nlinarith [pow_nonneg (sq_nonneg α) 2]
+  obtain ⟨y', μ, ν⟩ := p'
+  rcases eq_or_ne μ ν with rfl | hμν
+  · have h0 : (plaqDev (fieldAverage S hr j hj U) (y', μ, μ) : ℝ) = 0 := by
+      simp only [coe_plaqDev, LatticePaths.plaq_self, Units.val_one, sub_self,
+        CoreLean.SupportCont.hs_zero]
+    rw [h0]
+    nlinarith [pow_nonneg (sq_nonneg α) 2]
+  -- The union `Δ` of the four cells of `T^{(j)}` of the corners of `p'`, in `W`.
+  set g := S.cells j hj
+  set X : Finset g.Idx := (DomainSeq.plaqCornerSites j hj (y', μ, ν)).image g.cubeOf with hX
+  set Δ := g.unionSites X with hΔ_def
+  have hΔW : Δ ⊆ W := fun z hz ↦ by
+    obtain ⟨w, hw, hwz⟩ := mem_image.1 (CubeGrid.mem_unionSites.1 hz)
+    rw [hW.mem_iff_centre, ← hwz, ← hW.mem_iff_centre]
+    exact hp' hw
+  have hΔ : g.IsUnion Δ := CubeGrid.isUnion_unionSites X
+  have hp'Δ : DomainSeq.plaqCornerSites j hj (y', μ, ν) ⊆ Δ := fun z hz ↦
+    CubeGrid.mem_unionSites.2 (mem_image_of_mem _ hz)
+  have hcardX : #X ≤ 4 := card_image_le.trans card_le_four
+  -- The bound `ε = α (a₀/a_j)²` of the fine plaquettes in `Δ`, with `ε L^{2j} = α`.
+  set ε := α * (S.spacing 0 / S.spacing j) ^ 2 with hε_def
+  set t : ℝ := (S.L : ℝ) ^ 2 with ht_def
+  have hεj : ε * t ^ j = α := by
+    rw [hε_def, mul_assoc, S.spacing_zero_div_sq_mul_pow, mul_one]
+  have hε0 : 0 ≤ ε := by positivity
+  have ht : 9 ≤ t := by
+    have : (3 : ℝ) ≤ S.L := by exact_mod_cast S.three_le_L
+    nlinarith
+  have hc₂ := regAvgSmallConst_pos G hr.pos S.L_pos
+  set C₀ : ℝ := 2 ^ 27 * N with hC₀_def
+  -- The errors of the steps, `8 C₀ ε² L^{2(j + i + 1)}`.
+  have hc : ∀ i (hi : i + 1 ≤ j), √(#(S.plaqSitesIn (i + 1) (by omega) Δ μ ν) : ℝ) *
+      (C₀ * (S.L : ℝ) ^ 4 * (2 * (ε * t ^ i)) ^ 2) ≤ 8 * C₀ * ε ^ 2 * t ^ (j + i + 1) := by
+    intro i hi
+    obtain ⟨m, rfl⟩ : ∃ m, j = i + 1 + m := ⟨j - (i + 1), by omega⟩
+    have hcard : (#(S.plaqSitesIn (i + 1) (by omega) Δ μ ν) : ℝ) ≤ (2 * t ^ m) ^ 2 := by
+      have h := S.card_plaqSitesIn_unionSites_le hj X (l := i + 1) (by omega) μ ν
+      rw [show i + 1 + m - (i + 1) = m by omega] at h
+      have h' : (#(S.plaqSitesIn (i + 1) (by omega) Δ μ ν) : ℝ) ≤ 4 * ((S.L : ℝ) ^ m) ^ 4 := by
+        calc (#(S.plaqSitesIn (i + 1) (by omega) Δ μ ν) : ℝ) ≤ (#X * (S.L ^ m) ^ 4 : ℕ) := by
+              exact_mod_cast h
+          _ ≤ (4 * (S.L ^ m) ^ 4 : ℕ) := by gcongr
+          _ = 4 * ((S.L : ℝ) ^ m) ^ 4 := by push_cast; ring
+      calc _ ≤ 4 * ((S.L : ℝ) ^ m) ^ 4 := h'
+        _ = (2 * t ^ m) ^ 2 := by rw [ht_def]; ring
+    have hsq : √(#(S.plaqSitesIn (i + 1) (by omega) Δ μ ν) : ℝ) ≤ 2 * t ^ m :=
+      Real.sqrt_le_iff.2 ⟨by positivity, hcard⟩
+    calc √(#(S.plaqSitesIn (i + 1) (by omega) Δ μ ν) : ℝ) *
+          (C₀ * (S.L : ℝ) ^ 4 * (2 * (ε * t ^ i)) ^ 2)
+        ≤ 2 * t ^ m * (C₀ * (S.L : ℝ) ^ 4 * (2 * (ε * t ^ i)) ^ 2) := by gcongr
+      _ = 8 * C₀ * ε ^ 2 * t ^ (i + 1 + m + i + 1) := by
+        rw [show (S.L : ℝ) ^ 4 = t ^ 2 by rw [ht_def]; ring]
+        ring
+  have hchain := S.sqrt_sum_sq_plaqDev_fieldAverage_le_add hr hj hΔ hε0 (by
+      rw [hεj]
+      linarith) (fun x ν ρ hx ↦ hU x ν ρ (hx.trans hΔW)) μ ν hc j le_rfl
+  -- The sum of the errors is at most `9 C₀ ε² L^{4j} = 9 C₀ α²`.
+  have hgeom : ∀ l, ∑ i ∈ range l, 8 * C₀ * ε ^ 2 * t ^ (j + i + 1) ≤
+      9 * C₀ * ε ^ 2 * t ^ (j + l) := by
+    intro l
+    induction l with
+    | zero => rw [range_zero, sum_empty]; positivity
+    | succ l ih =>
+      rw [sum_range_succ, show j + (l + 1) = j + l + 1 by omega, pow_succ t (j + l)]
+      have h0 : 0 ≤ C₀ * ε ^ 2 * t ^ (j + l) := by positivity
+      nlinarith [mul_le_mul_of_nonneg_left ht h0]
+  have hT0 : 0 ≤ ∑ i ∈ range j, 8 * C₀ * ε ^ 2 * t ^ (j + i + 1) :=
+    sum_nonneg fun _ _ ↦ by positivity
+  have hT : ∑ i ∈ range j, 8 * C₀ * ε ^ 2 * t ^ (j + i + 1) ≤ 9 * C₀ * α ^ 2 := by
+    refine (hgeom j).trans_eq ?_
+    rw [← hεj, show j + j = j * 2 by ring, pow_mul]
+    ring
+  set T := ∑ i ∈ range j, 8 * C₀ * ε ^ 2 * t ^ (j + i + 1)
+  -- `|M^j(U)(∂p') - 1|` is one of the terms at the order `j`.
+  set d := (plaqDev (fieldAverage S hr j hj U) (y', μ, ν) : ℝ)
+  have hd : d ≤ √(∑ y ∈ S.plaqSitesIn j hj Δ μ ν,
+      (plaqDev (fieldAverage S hr j hj U) (y, μ, ν) : ℝ) ^ 2) :=
+    Real.le_sqrt_of_sq_le (single_le_sum (f := fun y ↦
+      (plaqDev (fieldAverage S hr j hj U) (y, μ, ν) : ℝ) ^ 2) (fun _ _ ↦ sq_nonneg _)
+      (Scales.mem_plaqSitesIn.2 hp'Δ))
+  -- The fine plaquettes of the orientation `(μ, ν)` in `Δ` are positive plaquettes in `W`.
+  set s₀ := ∑ x ∈ univ.filter (fun x ↦ plaqCorners x μ ν ⊆ Δ), (plaqDev U (x, μ, ν) : ℝ) ^ 2
+  have hs₀ : s₀ ≤ ∑ p ∈ plaquettesIn W, (plaqDev U p : ℝ) ^ 2 :=
+    (sum_filter_plaqCorners_le_sum_plaquettesIn U Δ hμν (fun t ↦ (t : ℝ) ^ 2)
+      fun _ ↦ sq_nonneg _).trans
+      (sum_le_sum_of_subset_of_nonneg (plaquettesIn_mono hΔW) fun _ _ _ ↦ sq_nonneg _)
+  have hs₀0 : 0 ≤ s₀ := sum_nonneg fun _ _ ↦ sq_nonneg _
+  have hdT : d ≤ √s₀ + T := hd.trans hchain
+  have hd0 : 0 ≤ d := NNReal.coe_nonneg _
+  have hsq : d ^ 2 ≤ 2 * s₀ + 2 * T ^ 2 := by
+    have h1 : d ^ 2 ≤ (√s₀ + T) ^ 2 := pow_le_pow_left₀ hd0 hdT 2
+    have h2 : (√s₀) ^ 2 = s₀ := Real.sq_sqrt hs₀0
+    nlinarith [sq_nonneg (√s₀ - T)]
+  have hT2 : T ^ 2 ≤ 81 * C₀ ^ 2 * α ^ 4 := by
+    calc T ^ 2 ≤ (9 * C₀ * α ^ 2) ^ 2 := pow_le_pow_left₀ hT0 hT 2
+      _ = 81 * C₀ ^ 2 * α ^ 4 := by ring
+  linarith
 
 end Scales
 
