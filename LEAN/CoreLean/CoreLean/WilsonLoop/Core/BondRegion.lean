@@ -45,6 +45,8 @@ are `0` or `e_μ`.
   blocks give the hypotheses of upstream's regional theorems (`PlaqLeOnRegion`, `NormLeOnRegion`).
 * `Scales.plaqLeOnBlocks_iff_plaqBoundHS` identifies the plaquette hypothesis on the blocks
   with upstream's Hilbert–Schmidt bound for every `α`.
+* `Scales.PlaqLeOnBlocks.of_forall_mem_plaquettesIn`: a bound of the plaquettes in a union of cells
+  is one on the blocks of its bonds.
 * `Scales.plaqLeOnBlocks_iff`, `Scales.plaqLeOnBlocks_iff_forall_mem_plaquettesIn`,
   `Scales.normLeOnBlocks_spacing_smul_iff`: the bounds on the blocks in the units of the Core,
   `|U(∂p) - 1| ≤ α (a₀/a_n)²` for the plaquettes of the blocks and `a_n ‖A‖ ≤ t` for the exponent
@@ -264,6 +266,17 @@ theorem plaqLeOnBlocks_iff_forall_mem_plaquettesIn {G : GaugeGroup N} {U : GFiel
     S.PlaqLeOnBlocks hn b U α ↔ ∀ p ∈ plaquettesIn (S.bondCells hn b),
       (plaqDev U p : ℝ) ≤ α * (S.spacing 0 / S.spacing n) ^ 2 :=
   plaqLeOnBlocks_iff_plaqBoundHS.trans (plaqBoundHS_toConfig_iff (by positivity))
+
+/-- The plaquettes in a union of cells of `T^{(n)}` bound those on the blocks of its bonds. -/
+theorem PlaqLeOnBlocks.of_forall_mem_plaquettesIn {G : GaugeGroup N}
+    {X : Finset (Site S.size)} (hX : (S.cells n hn).IsUnion X) {U : GField G S.size} {α : ℝ}
+    (hα : 0 ≤ α) (hU : ∀ p ∈ plaquettesIn X,
+      (plaqDev U p : ℝ) ≤ α * (S.spacing 0 / S.spacing n) ^ 2) {b : Fin 4 × Site (S.cellNum n)}
+    (hb : b ∈ S.bondsWithin n hn X) : S.PlaqLeOnBlocks hn b U α := by
+  have hbX := Scales.bondCells_subset _ hn hX (Scales.mem_bondsWithin.1 hb).1
+    (Scales.mem_bondsWithin.1 hb).2
+  exact (Scales.plaqLeOnBlocks_iff_forall_mem_plaquettesIn hα).2 fun p hp ↦
+    hU p (mem_plaquettesIn.2 ⟨(mem_plaquettesIn.1 hp).1, (mem_plaquettesIn.1 hp).2.trans hbX⟩)
 
 /-- **The bound of a form in the units of the Core** (`prop:relative-average-order`): for the
 exponent `a₀ A` of the move `e^{ia₀A}`, `NormLeOnBlocks` says that `a_n ‖A‖ ≤ t` on the bonds with

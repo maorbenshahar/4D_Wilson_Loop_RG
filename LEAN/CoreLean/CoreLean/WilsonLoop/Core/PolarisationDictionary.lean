@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Core.PolarisationHolomorphic
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
 public import CoreLean.WilsonLoop.GaugeGroup.AdSchur
 public import CoreLean.WilsonLoop.GaugeGroup.ComplexSimple
+public import CoreLean.WilsonLoop.GaugeGroup.LieComplexification
 public import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
 
 /-!
@@ -24,7 +25,6 @@ This file is the dictionary between the two.
 
 ## Main definitions
 
-* `GaugeGroup.LieSpace.toLieC`: the inclusion `𝔤 → 𝔤^c`, real linear.
 * `zoneBondEquiv`, `levelBondEquiv`: the positive bonds `(μ, y)` of `T^{(j)}` are the layer bonds
   `zoneBond y μ` of the minimal sequence of `𝕋` of the order `j` (upstream's
   `zoneBond_bijective`).
@@ -80,26 +80,12 @@ theorem GaugeGroup.IsSimple.simpleLie [NeZero N] (hsimple : G.IsSimple) (hG : G.
   exact ⟨hsimple.adIrreducible_lieCSubmodule hG, A, GaugeGroup.lie_subset_lieC hA, B,
     GaugeGroup.lie_subset_lieC hB, hAB⟩
 
-/-! ### The inclusion `𝔤 → 𝔤^c` -/
+/-! ### The trace form -/
 
 namespace GaugeGroup.LieSpace
 
-variable (hG : G.LieInput)
+variable {hG : G.LieInput}
 
-/-- **The inclusion `𝔤 → 𝔤^c`** (Core `def:group`(i), `𝔤^c = 𝔤 ⊕ i𝔤`), a real continuous linear
-map. -/
-def toLieC : LieSpace hG →L[ℝ] G.lieCSubmodule hG :=
-  LinearMap.toContinuousLinearMap
-    { toFun := fun X ↦ ⟨val X, lie_subset_lieC (val_mem X)⟩
-      map_add' := fun X Y ↦ Subtype.ext (map_add val X Y)
-      map_smul' := fun r X ↦ Subtype.ext (map_smul val r X) }
-
-@[simp]
-theorem coe_toLieC (X : LieSpace hG) : ((toLieC hG X : G.lieCSubmodule hG) : Matrix _ _ ℂ) =
-    val X :=
-  rfl
-
-variable {hG} in
 /-- **The trace form on `𝔤`**: `Tr XY = N ⟨X, Y⟩` with the unnormalised trace, a real number. -/
 theorem trace_val_mul_val [NeZero N] (X Y : LieSpace hG) :
     Matrix.trace (val X * val Y) = ((N * inner ℝ X Y : ℝ) : ℂ) := by

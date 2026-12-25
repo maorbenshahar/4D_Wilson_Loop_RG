@@ -201,16 +201,6 @@ theorem Label.IsBoxExpansionFamily.exists_isChartExtension_remainderOn {rG : ℝ
   rw [Fintype.card_coe]
   exact hnum.cost_le
 
-/-- **The averages of the order `n` of a gauge field with plaquettes at most `α₀ (a₀/a_n)²` in `X`
-have plaquettes at most `2 α₀`** (Core `prop:regular-averages`(ii)), on a union `X` of cells. -/
-theorem plaqSmallOn_fieldAverage {S : Scales} {r : ℝ} (hr : G.IsLogRadius r) {n : ℕ} (hn : n ≤ S.k)
-    {X : Finset (Site S.size)} (hX : (S.cells n hn).IsUnion X) {α₀ : ℝ} (hα₀ : 0 ≤ α₀)
-    (hα : α₀ ≤ regAvgSmallConst G r S.L) {U : GField G S.size}
-    (hU : ∀ p ∈ plaquettesIn X, (plaqDev U p : ℝ) ≤ α₀ * (S.spacing 0 / S.spacing n) ^ 2) :
-    S.PlaqSmallOn n hn X (2 * α₀) (fieldAverage S hr n hn U) :=
-  Scales.plaqSmallOn_iff.2 fun p _ hp ↦ plaqDev_fieldAverage_le_two_mul_of_cells S hr hn hX le_rfl
-    hα₀ hα (fun _ _ _ hx ↦ plaqDev_le_of_forall_mem_plaquettesIn (by positivity) hU hx) p hp
-
 /-- **The holomorphic extension of `I`** (Core, `prop:box-denominator`, the last clause and "The
 extension"), for the numbers `K`, `M_c`, `c₉`, `B₈` of `box_denominator`: there are numbers of the
 extension (`MinimiserConstants.IsBoxExtensionConstants`). -/
@@ -288,7 +278,7 @@ theorem box_remainder_extension {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsL
         ∀ B, ‖B‖ < θ S.M * (D S.M * (S.α₀ n + S.α₁ n)) →
           ‖F B‖ ≤ (S.M : ℝ) ^ 5 ∧ |(F B).im| ≤ Real.pi / 3 := by
     rintro _ ⟨U, hU, rfl⟩
-    have hV := plaqSmallOn_fieldAverage hr ℓ.ord_le hXu hα₀.le (by linarith) hU
+    have hV := Scales.plaqSmallOn_fieldAverage hr ℓ.ord_le hXu hα₀.le (by linarith) hU
     obtain ⟨Φ, Ψ, hΦ⟩ := H₁ _ hV
     refine hΦ.exists_isChartExtension_remainderOn hS hc hX hM' (hV.mono ?_) H₂
       (hcov.coversLogBall.mono (min_le_right _ _))

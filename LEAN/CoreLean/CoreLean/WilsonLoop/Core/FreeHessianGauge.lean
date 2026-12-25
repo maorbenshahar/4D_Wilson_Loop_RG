@@ -78,12 +78,6 @@ theorem gaugeSupportedConfig_mulIndicator {S : SeqDom} {W : Set (Site (SequenceA
   rw [gaugeSupportedConfig_apply, gaugeSupportedConfig_apply, Set.mulIndicator_of_mem b.property.1,
     Set.mulIndicator_of_mem b.property.2]
 
-/-- The plaquette bound of Core `prop:free-data` is gauge invariant. -/
-theorem Scales.PlaqSmallOn.smul {S : Scales} {n : ℕ} {hn : n ≤ S.k} {Z : Finset (Site S.size)}
-    {s : ℝ} {V : GField G (S.cellNum n)} (h : S.PlaqSmallOn n hn Z s V)
-    (u : GaugeTransform G.carrier (S.cellNum n)) : S.PlaqSmallOn n hn Z s (u • V) := fun p hp ↦
-  (congrArg NNReal.toReal (plaqDev_gauge V u p)).trans_le (h p hp)
-
 /-- **The tree gauge of the outer box** (Core `prop:free-data`, "The gauge";
 `prop:box-denominator`, the exponent): every field has a gauge transform which equals one on the
 tree of `lem:axial-poincare` for the points of `T^{(n)}` in `Z`. -/
@@ -145,7 +139,8 @@ theorem CubeSystem.IsFreeDataRegion.exists_isFreeHessianBase_of_smul [NeZero N] 
   obtain ⟨v, hv, hv₁, heq⟩ := CubeTestParams.exists_freeSupported_eq_gauge (𝔱 := 𝔱)
     H.minimalOrbit H.a₁v_nonneg u
     (h.isFreeDefined_of_plaqSmallOn H.toMinimiserUniquenessHyp hV hε)
-    (h.isFreeDefined_of_plaqSmallOn H.toMinimiserUniquenessHyp (hV.smul u) hε)
+    (h.isFreeDefined_of_plaqSmallOn H.toMinimiserUniquenessHyp
+      ((Scales.plaqSmallOn_smul_iff u).2 hV) hε)
   rw [heq]
   exact ⟨_, _, hb.gauge hv hv₁⟩
 

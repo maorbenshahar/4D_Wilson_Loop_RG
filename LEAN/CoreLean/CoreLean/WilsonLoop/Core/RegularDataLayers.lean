@@ -26,6 +26,8 @@ transformation (it need not preserve the axial gauge, as in `axialMinimiser_gaug
 * `CoreLean.WilsonLoop.Data.EqOnLayers.eqOnBondsIn_dataPlaqField`,
   `Data.EqOnLayers.isRegularData_iff`, `Data.EqOnLayers.isRegularData_iff_of_univ`: the regularity
   on a set reads the data on the bonds of the layers with both ends in it.
+* `CoreLean.WilsonLoop.Data.EqOnLayers.axialMinimiser_eq`: data which agree there have the same
+  minimiser in the axial gauge.
 * `CoreLean.WilsonLoop.DomainSeq.MinimiserUniquenessHyp.exists_axialMinimiser_eq_gauge`: the
   minimisers of two data, one of which agrees with a gauge transform of the other where the problem
   reads them.
@@ -78,6 +80,17 @@ theorem isRegularData_iff (h : V.EqOnLayers D W V') (hRM : 2 * S.L ≤ R * S.L ^
     (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W) {ε₁ : ℝ} :
     IsRegularData hr D W V ε₁ ↔ IsRegularData hr D W V' ε₁ :=
   isRegularData_congr_on fun _ hj _ hp hpW ↦ h.eqOnBondsIn_dataPlaqField hRM hW hj hp hpW
+
+/-- **The minimiser reads the data on the bonds of the layers only** (Core, `thm:minimiser`,
+`def:regular-fields`(ii), `def:axial-gauge`): on a set `W` with the collar of the width `2 a₁` about
+`Ω₁` (`DomainSeq.HasCollar`), data which agree at the bonds of the layers with both ends in `W` have
+the same minimiser in the axial gauge.  No uniqueness of the minimiser is used. -/
+theorem axialMinimiser_eq (h : V.EqOnLayers D W V') (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hW : D.HasCollar W) (hG : G.LieInput)
+    (𝔱 : TransportRule G S) (a₀v a₁v : ℝ) :
+    axialMinimiser hr D W hG 𝔱 a₀v a₁v V = axialMinimiser hr D W hG 𝔱 a₀v a₁v V' :=
+  h.axialMinimiser_eq_of_containsLayerBlocks (h.isRegularData_iff hRM hW)
+    (hW.containsLayerBlocks hRM) hW.Ω_one_subset
 
 /-- Data which agree on the bonds of all layers are regular on every set `W` with the same
 constants (Core, `def:regular-data`), if `2L ≤ RM`: `W` need not contain the blocks which the

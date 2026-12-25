@@ -62,17 +62,6 @@ open RetainedVariational SequenceIndex GaugeGroup
 
 variable {N : ℕ} {G : GaugeGroup N} {hG : G.LieInput}
 
-/-- A complex linear map on the fields with values in `𝔤^c` which vanishes at the fields with values
-in `𝔤` is zero (Core `def:group`(i)). -/
-theorem _root_.CoreLean.GaugeGroup.LieSpace.eq_zero_of_forall_toLieC {ι F : Type*}
-    [NormedAddCommGroup F] [NormedSpace ℂ F] {T : (ι → G.lieCSubmodule hG) →L[ℂ] F}
-    (h : ∀ B : ι → LieSpace hG, T (fun b ↦ LieSpace.toLieC hG (B b)) = 0) : T = 0 := by
-  refine ContinuousLinearMap.coe_injective <|
-    (RealForm.pi fun _ : ι ↦ LieSpace.realForm hG).ext_incl fun B ↦ ?_
-  rw [show (RealForm.pi fun _ : ι ↦ LieSpace.realForm hG).incl B =
-    fun b ↦ LieSpace.toLieC hG (B b) from funext fun b ↦ Subtype.ext (by simp)]
-  exact h B
-
 variable [CompactSpace G.carrier] {n : ℕ} {C : CubeSystem}
 
 /-- **`DΦ(0) = 0` on `𝔤^c`** (Core `prop:box-denominator`, "The exponent"), for a function `f` which

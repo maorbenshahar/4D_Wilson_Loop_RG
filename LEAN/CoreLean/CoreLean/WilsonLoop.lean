@@ -1771,6 +1771,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ContDiffOfReal
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CriticalPointFamily
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Norm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ParametricIntegral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.PolydiscBounds
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimates
@@ -2009,6 +2010,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.Reind
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.Sigma
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiUnitriangular
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.ComplexDiagonal
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Radical
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.SchurComplement
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.RingInverseSmulConj
