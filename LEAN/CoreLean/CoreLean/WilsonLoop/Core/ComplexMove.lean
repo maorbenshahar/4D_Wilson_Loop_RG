@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.AverageOrderMoved
 public import CoreLean.WilsonLoop.Core.ComplexAxialMinimiser
 
 /-!

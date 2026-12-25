@@ -74,6 +74,14 @@ theorem norm_expU_sub_one_le (X : Mat) :
   · rw [expU_inv, expU_val]
     simpa using BakerCampbellHausdorff.norm_exp_sub_one_le ℂ (-X)
 
+/-- `‖e^{iB} - 1‖ ≤ 2‖B‖` for a complex matrix with `‖B‖ ≤ 1`. -/
+theorem norm_expU_I_smul_sub_one_le_two_mul {B : Mat} (hB : ‖B‖ ≤ 1) :
+    ‖((expU (Complex.I • B) : GLN) : Mat) - 1‖ ≤ 2 * ‖B‖ := by
+  have h : ‖Complex.I • B‖ = ‖B‖ := by rw [norm_smul, Complex.norm_I, one_mul]
+  rw [expU_val, ← h]
+  exact (BakerCampbellHausdorff.norm_exp_sub_one_le ℂ _).trans
+    (exp_sub_one_le_two_mul' (norm_nonneg _) (h ▸ hB))
+
 namespace Config
 
 open AverageHolo BlockPaths LatticePaths WilsonLoop
