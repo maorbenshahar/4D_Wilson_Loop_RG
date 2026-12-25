@@ -814,6 +814,8 @@ public import CoreLean.WilsonLoop.Core.LevelBlochFunctional
 public import CoreLean.WilsonLoop.Core.LevelBlochGaugeFixing
 public import CoreLean.WilsonLoop.Core.LevelBlochNormalisationAnalytic
 public import CoreLean.WilsonLoop.Core.LevelBlochParametrisation
+public import CoreLean.WilsonLoop.Core.LevelBlochPlainParametrisation
+public import CoreLean.WilsonLoop.Core.LevelBlochPlainSetting
 public import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 public import CoreLean.WilsonLoop.Core.LevelBlockFinrank
 public import CoreLean.WilsonLoop.Core.LevelBlockFormCosets
