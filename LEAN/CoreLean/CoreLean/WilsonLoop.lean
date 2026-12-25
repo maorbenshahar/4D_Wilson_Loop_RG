@@ -1494,6 +1494,7 @@ public import CoreLean.WilsonLoop.Core.StepReferenceFamily
 public import CoreLean.WilsonLoop.Core.StepRegionDistance
 public import CoreLean.WilsonLoop.Core.StepRegionWeight
 public import CoreLean.WilsonLoop.Core.StepRegions
+public import CoreLean.WilsonLoop.Core.StepRemainder
 public import CoreLean.WilsonLoop.Core.StepRemainderAnalytic
 public import CoreLean.WilsonLoop.Core.StepRunInvariance
 public import CoreLean.WilsonLoop.Core.StepSeqLayers
