@@ -2109,6 +2109,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.WithDensityI
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConstNe
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableSpace.Constructions
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableSpace.Sigma
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.NormedSpace
