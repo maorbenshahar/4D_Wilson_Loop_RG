@@ -329,13 +329,13 @@ theorem isSupportBackgroundBase_chainOuter
     exact H.isMinimal_restrict_chainOuter W hW HU HUn hU
   have h𝒩 :=
     hρ.retainedBaseNeighbourhood_chainOuterSeq_supportPlus hL 𝔟.M₁_le 𝔟.eMc_add_two_le PN
-      h𝔟.mul_le
+      h𝔟.L_mul_R₂_mul_M₁_le
   rw [← hYs] at h𝒩
   have hb := H.retainedBaseFieldBounds_chainOuterSeq_supportPlus HUn hU
   rw [ha₀] at hb
   rw [← hYs, ha₀]
   exact hS.isSupportBackgroundBase (K'.fits_of_le rfl 𝔟.heMc hRM (by norm_num) le_rfl _)
-    h𝔟.mul_le le_rfl Y H.ε₁_pos.le (h𝔟.a₁v_eq ▸ H.Cd'_mul_le) hreg hmin h𝒩 hb
+    h𝔟.L_mul_R₂_mul_M₁_le le_rfl Y H.ε₁_pos.le (h𝔟.a₁v_eq ▸ H.Cd'_mul_le) hreg hmin h𝒩 hb
 
 end ChainHyp
 

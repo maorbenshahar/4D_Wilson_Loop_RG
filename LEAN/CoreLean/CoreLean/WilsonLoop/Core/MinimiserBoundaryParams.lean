@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BackgroundFieldNumbers
+public import CoreLean.WilsonLoop.Core.Density
 public import CoreLean.WilsonLoop.Core.LabelBoundaryField
 public import CoreLean.WilsonLoop.Core.MinimiserSmallness
 
@@ -19,13 +20,16 @@ number `C'_d` of `thm:background-field` (`BackgroundFieldNumbers`) and the block
 `M_c = L^{eMc}` of the minimal sequences.  `thm:background-field` is stated for data regular with a
 constant `ε₁`, `C'_d ε₁ ≤ a^v_1`, on the sequences of `cor:minimiser-regular`, and its part (iii)
 moves the data to data regular with the constant `C'_d ε₁`, whose minimiser
-`cor:minimiser-regular` treats when `40 M C'_d ε₁ ≤ a^v_1 R₂ M₁`: `ε_⋆` is the largest `ε₁` with
-this property at `M = M_c` (`MinimiserConstants.le_εStar_iff`), and `C'_d ε_⋆ ≤ a^v_1` because
+`cor:minimiser-regular` treats when `40 M C'_d ε₁ ≤ a^v_1 R₂ M₁`.  The Core calls `ε_⋆` the
+largest constant for `thm:background-field`; what holds literally is that `ε_⋆` is the largest `ε`
+with `40 M_c C'_d ε ≤ a^v_1 R₂ M₁` (`MinimiserConstants.le_εStar_iff`), since the proof of
+`thm:background-field` does not use the condition on `M`.  Moreover `C'_d ε_⋆ ≤ a^v_1` because
 `R₂ M₁ ≤ 40 M_c` (`MinimiserConstants.Cd'_mul_le_a₁v_of_le_εStar`).
 
 The numbers of the plaquette tests and of the boundary fields of the labels (`CubeTestParams`,
-`BoundaryParams`) are those of `thm:minimiser`, and the block size `M_c` satisfies the first
-condition `M_c ≥ L R₂ M₁` of `eq:layer-condition`.  `BoundaryParams.IsOfMinimiser` bundles the two
+`BoundaryParams`) are those of `thm:minimiser`, and the block size `M_c` satisfies
+`M_c ≥ L R₂ M₁`, a consequence of the first condition `M_c ≥ L (R₂ + 1) M₁` of
+`eq:layer-condition`.  `BoundaryParams.IsOfMinimiser` bundles the two
 facts, which the statements of the later sections need together.
 
 ## Main definitions
@@ -42,6 +46,8 @@ facts, which the statements of the later sections need together.
   `ε ≤ ε_⋆`, when `R₂ M₁ ≤ 40 M_c`.
 * `CoreLean.WilsonLoop.BoundaryParams.IsOfMinimiser.Cd'_mul_le_of_le_εStar`: the same for the
   numbers of the boundary fields.
+* `CoreLean.WilsonLoop.DensityConstants.isOfMinimiser_boundaryParams`: the numbers of the boundary
+  fields of a density are those of `thm:minimiser`.
 
 ## References
 
@@ -63,9 +69,10 @@ variable {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L) (Kd : BackgroundFiel
 
 /-- **The number `ε_⋆ = a^v_1 R₂ M₁ / (40 M_c C'_d)` of `lem:two-minimisers`** (Core), at the
 numbers `K` of `thm:minimiser`, the numbers `Kd` of `thm:background-field` and the block size
-`M_c = L^{eMc}` of the minimal sequences: the largest constant of the data for which
-`thm:background-field` holds for the sequences with the block size `M_c`
-(`MinimiserConstants.le_εStar_iff`). -/
+`M_c = L^{eMc}` of the minimal sequences.  The Core calls it the largest constant of the data for
+which `thm:background-field` holds for the sequences with the block size `M_c`; it is the largest
+`ε` with `40 M_c C'_d ε ≤ a^v_1 R₂ M₁` (`MinimiserConstants.le_εStar_iff`), the condition of
+`cor:minimiser-regular` on the data moved by `thm:background-field`(iii). -/
 noncomputable def εStar : ℝ :=
   K.a₁v * K.R₂ * K.M₁ / (40 * (L : ℝ) ^ eMc * Kd.Cd')
 
@@ -81,10 +88,9 @@ theorem εStar_pos : 0 < K.εStar Kd eMc := by
 
 variable {K Kd eMc}
 
-/-- **`ε_⋆` is the largest constant of `thm:background-field` at the block size `M_c`** (Core,
-`lem:two-minimisers`): `ε ≤ ε_⋆` iff the constant `C'_d ε` of the moved data
-(`thm:background-field`(iii)) satisfies the condition `40 M_c C'_d ε ≤ a^v_1 R₂ M₁` of
-`cor:minimiser-regular`. -/
+/-- **`ε_⋆` is the largest `ε` with `40 M_c C'_d ε ≤ a^v_1 R₂ M₁`** (Core, `lem:two-minimisers`):
+`ε ≤ ε_⋆` iff the constant `C'_d ε` of the moved data (`thm:background-field`(iii)) satisfies the
+condition `40 M_c C'_d ε ≤ a^v_1 R₂ M₁` of `cor:minimiser-regular`. -/
 theorem le_εStar_iff {ε : ℝ} :
     ε ≤ K.εStar Kd eMc ↔ 40 * (L : ℝ) ^ eMc * (Kd.Cd' * ε) ≤ K.a₁v * K.R₂ * K.M₁ := by
   have := Kd.Cd'_pos
@@ -127,12 +133,13 @@ variable {C : CubeSystem}
 /-- **The numbers of the boundary fields are those of `thm:minimiser`** (Core, `def:cube-minimiser`,
 `sec:free-data`, `eq:layer-condition`): the numbers of the plaquette tests of `𝔟` are those of `K`
 and of the block size `M_c = L^{eMc}` of `𝔟` (`MinimiserConstants.cubeTestParams`), and
-`M_c ≥ L R₂ M₁`, the first condition of `eq:layer-condition`. -/
+`M_c ≥ L R₂ M₁`, a consequence of the first condition `M_c ≥ L (R₂ + 1) M₁` of
+`eq:layer-condition`. -/
 structure IsOfMinimiser (𝔟 : BoundaryParams C G) (K : MinimiserConstants G 𝔟.r C.L) : Prop where
   /-- The numbers of the plaquette tests are those of `K` and `M_c`. -/
   eq_cubeTestParams : 𝔟.toCubeTestParams = K.cubeTestParams 𝔟.hr 𝔟.hG C 𝔟.eMc 𝔟.heMc
-  /-- `M_c ≥ L R₂ M₁` (`eq:layer-condition`). -/
-  mul_le : C.L * K.R₂ * K.M₁ ≤ C.L ^ 𝔟.eMc
+  /-- `M_c ≥ L R₂ M₁`, a consequence of `M_c ≥ L (R₂ + 1) M₁` (`eq:layer-condition`). -/
+  L_mul_R₂_mul_M₁_le : C.L * K.R₂ * K.M₁ ≤ C.L ^ 𝔟.eMc
 
 namespace IsOfMinimiser
 
@@ -153,7 +160,7 @@ theorem a₁v_eq : 𝔟.a₁v = K.a₁v :=
 
 /-- `R₂ M₁ ≤ M_c`, from `M_c ≥ L R₂ M₁`. -/
 theorem R₂_mul_M₁_le : K.R₂ * K.M₁ ≤ C.L ^ 𝔟.eMc :=
-  (Nat.le_mul_of_pos_left _ C.L_pos).trans (by rw [← mul_assoc]; exact h.mul_le)
+  (Nat.le_mul_of_pos_left _ C.L_pos).trans (by rw [← mul_assoc]; exact h.L_mul_R₂_mul_M₁_le)
 
 /-- `M₁ ≤ M_c`: `eM₁ ≤ eMc`. -/
 theorem eM₁_le_eMc : K.eM₁ ≤ 𝔟.eMc :=
@@ -177,5 +184,11 @@ theorem Cd'_mul_le_of_le_εStar {Kd : BackgroundFieldNumbers} {ε : ℝ}
 end IsOfMinimiser
 
 end BoundaryParams
+
+/-- **The numbers of the boundary fields of a density are those of `thm:minimiser`**
+(`def:other-terms`(ii), `eq:layer-condition`). -/
+theorem DensityConstants.isOfMinimiser_boundaryParams {C : CubeSystem} (c : DensityConstants C G) :
+    c.boundaryParams.IsOfMinimiser c.minimiser :=
+  ⟨rfl, c.L_mul_R₂_mul_M₁_le⟩
 
 end CoreLean.WilsonLoop
