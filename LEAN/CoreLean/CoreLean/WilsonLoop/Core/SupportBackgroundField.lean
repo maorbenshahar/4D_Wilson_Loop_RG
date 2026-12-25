@@ -62,6 +62,8 @@ configuration on the support (`thm:background-field`(iii)) is a theorem about ev
   supported background is a family.
 * `CoreLean.RetainedVariational.IsLandauFamilyOn.backgroundFieldOn_eqOn`: the chosen field is every
   family on the complex polydisc.
+* `CoreLean.RetainedVariational.IsLandauFamilyOn.map_zero`, `backgroundFieldOn_zero`: a family and
+  the chosen field vanish at `0` (`thm:critical`(iii)).
 * `CoreLean.RetainedVariational.IsLandauFamilyOn.supportedMinimalField`: the moved configuration of
   a family is minimal on the support for the moved data (`thm:background-field`(iii)).
 * `CoreLean.WilsonLoop.DomainSeq.supportMovedConfig_eq`: the moved configuration on a support is the
@@ -202,8 +204,9 @@ structure LandauBoundOn (S : SeqDom) (hG : G.LieInput) (ΩD : Set Torus[S]) (U�
 
 /-- **A Landau family with the Dirichlet domain `ΩD` on the polydisc `‖B‖_∞ ≤ r`** at the base
 `(V₀, U₀)` (Core, `thm:background-field`(ii) on a support): a holomorphic family of the rows on the
-bonds of the layers, `0` at `0`, with the properties `LandauBoundOn` on the complex polydisc and
-which is a Landau critical field of the moved data at the real rows (`LandauCriticalFieldOn`). -/
+bonds of the layers, with the properties `LandauBoundOn` on the complex polydisc and which is a
+Landau critical field of the moved data at the real rows (`LandauCriticalFieldOn`).  It vanishes at
+`0` by the bound (`IsLandauFamilyOn.map_zero`). -/
 abbrev IsLandauFamilyOn (S : SeqDom) (hG : G.LieInput) (ΩD : Set Torus[S]) (V₀ : LBond S → GLN)
     (U₀ : Cfg[S]) (r B₆ : ℝ) : ((LBond S → Mat) → Forms[S]) → Prop :=
   IsHoloFamilyOn G (LandauBoundOn S hG ΩD U₀ B₆) (LandauCriticalFieldOn S hG ΩD V₀ U₀) r
@@ -218,8 +221,8 @@ abbrev IsLandauUniqueOn (S : SeqDom) (hG : G.LieInput) (ΩD : Set Torus[S]) (V�
 /-- **The background field with the Dirichlet domain `ΩD`** `B ↦ 𝓗(𝔟_B)` at the base `(V₀, U₀)` on
 the polydisc `‖B‖_∞ ≤ r` (Core, `def:background-field`, `thm:background-field`(ii), on a support by
 `thm:support`): the Landau family on the polydisc (`IsLandauFamilyOn`), chosen; `0` if there is
-none.  Under the uniqueness it is every Landau family on the complex polydisc
-(`IsLandauFamilyOn.backgroundFieldOn_eqOn`). -/
+none or the polydisc is empty.  Under the uniqueness it is every Landau family on the complex
+polydisc (`IsLandauFamilyOn.backgroundFieldOn_eqOn`). -/
 def backgroundFieldOn (S : SeqDom) (hG : G.LieInput) (ΩD : Set Torus[S]) (V₀ : LBond S → GLN)
     (U₀ : Cfg[S]) (r B₆ : ℝ) : (LBond S → Mat) → Forms[S] :=
   holoFamily G (LandauBoundOn S hG ΩD U₀ B₆) (LandauCriticalFieldOn S hG ΩD V₀ U₀) r
@@ -281,7 +284,6 @@ theorem isLandauFamilyOn_retainedSupportedComparisonSolution {δ βb B₆' r₀ 
     (hρ : ρ ≤ r) (hρ₀ : ρ < r₀) (hSmall : Ccf * ρ ≤ a₅) :
     IsLandauFamilyOn S hG ΩD V₀ U₀ ρ B₆ (retainedSupportedComparisonSolution hG ΩD U₀ V₀ D F₀) where
   analyticOnNhd B hB := (hInner.2 B hB.1 (hB.2.trans hρ)).1
-  map_zero := hInner.1
   complex B hB := by
     obtain ⟨-, hpi, hL, hn, -⟩ := hInner.2 B hB.1 (hB.2.trans hρ)
     exact ⟨hpi, hL, hn⟩
@@ -293,6 +295,23 @@ theorem isLandauFamilyOn_retainedSupportedComparisonSolution {δ βb B₆' r₀ 
       ((retained_supported_principal_row_norm ΩD V₀ hCcf hChart B hBr.le).trans
         ((mul_le_mul_of_nonneg_left hB.2 hCcf).trans hSmall))
     exact ⟨hpi, hLie, hL, hC, hQ⟩
+
+/-- A form with field norm `0` is `0`. -/
+theorem eq_zero_of_landauFieldNorm_nonpos {U : Config N (SequenceAverages.N0 S)}
+    (h : landauFieldNorm U (fun _ ↦ 1) A ≤ 0) : A = 0 := by
+  ext1 μ
+  ext1 x
+  exact norm_le_zero_iff.1 (nonpos_of_mul_nonpos_right
+    ((vectorBlockSpacing_mul_norm_le_landauFieldNorm U A μ x).trans h)
+    (vectorBlockSpacing_pos S x))
+
+/-- **A Landau family vanishes at the rows `0`** (Core, `thm:background-field`(ii),
+`thm:critical`(iii)), by its bound `B₆‖B‖`. -/
+theorem IsLandauFamilyOn.map_zero {φ : (LBond S → Mat) → Forms[S]}
+    (h : IsLandauFamilyOn S hG ΩD V₀ U₀ r B₆ φ) (hr : 0 ≤ r) : φ 0 = 0 := by
+  have h0 := (h.complex 0 (zero_mem_rowPolydiscC hr)).backgroundFieldNorm_le
+  rw [norm_zero, mul_zero] at h0
+  exact eq_zero_of_landauFieldNorm_nonpos ((landauFieldNorm_le_backgroundFieldNorm U₀ _).trans h0)
 
 /-- **The chosen field is every Landau family on the complex polydisc** under the uniqueness
 (`IsLandauUniqueOn`): `𝓗(𝔟_B)` is a definite function of `B` on the whole polydisc. -/
@@ -306,6 +325,14 @@ theorem isLandauFamilyOn_backgroundFieldOn
     (h : ∃ φ, IsLandauFamilyOn S hG ΩD V₀ U₀ r B₆ φ) :
     IsLandauFamilyOn S hG ΩD V₀ U₀ r B₆ (backgroundFieldOn S hG ΩD V₀ U₀ r B₆) :=
   isHoloFamilyOn_holoFamily h
+
+/-- **The background field vanishes at the rows `0`** (Core, `thm:background-field`(ii),
+`thm:critical`(iii)), wherever there is a Landau family. -/
+theorem backgroundFieldOn_zero (h : ∃ φ, IsLandauFamilyOn S hG ΩD V₀ U₀ r B₆ φ) :
+    backgroundFieldOn S hG ΩD V₀ U₀ r B₆ 0 = 0 := by
+  rcases lt_or_ge r 0 with hr | hr
+  · rw [backgroundFieldOn, holoFamily_of_neg hr, Pi.zero_apply]
+  · exact (isLandauFamilyOn_backgroundFieldOn h).map_zero hr
 
 /-- **The moved configuration of a Landau critical field is minimal on the support** (Core,
 `thm:background-field`(iii), `eq:moved-minimiser`, on a support): where upstream's comparison
