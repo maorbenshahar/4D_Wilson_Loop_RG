@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.StepBeta
+public import CoreLean.WilsonLoop.Core.TorusFunctionalReparam
 public import CoreLean.WilsonLoop.Proof.RunFamily
 public import CoreLean.WilsonLoop.Proof.RunLabels
 public import CoreLean.WilsonLoop.Proof.StepDensity
@@ -39,8 +40,9 @@ constants of the construction (`RunData.StepDensityHolds`, `RunData.ROperationDe
   `prop:coefficients` for the first family** (Core `cor:infinite-volume-coefficient`):
   `β_{j+1}(h)` is a coefficient of the first family of the step with the reference length `ℓ_𝕋/2`,
   for small `γ`.
-* `polarisationBeta_torusLevelFunctional_eq` (`sorry`): the coefficient of the step functional of
-  the torus does not depend on the block size and the separation of the torus sequence.
+* `polarisationBeta_torusLevelFunctional_eq`: the coefficient of the step functional of the torus
+  does not depend on the block size and the separation of the torus sequence
+  (`torusLevelFunctional_congr_params`).
 
 ## Implementation notes
 
@@ -435,29 +437,23 @@ end ParameterConstants.TubeSetting
 /-- **The coefficient of the step functional of the torus does not depend on the block size and the
 separation of the torus sequence** (Core `def:polarisation`: the sequence of domains is
 `Ω_1 = ⋯ = Ω_{n+1} = 𝕋`, which has neither).  For two block sizes `L^e`, `L^{e'}` and separations
-`R`, `R'` whose torus sequences fit the numbers `K` of `thm:minimiser` (`DomainSeq.FitsBlock`), at
-which `thm:minimiser` holds, the coefficients of the step functionals of the scale `n + 1` agree.
+`R`, `R'`, the coefficients of the step functionals of the scale `n + 1` agree; the step functionals
+themselves agree (`torusLevelFunctional_congr_params`).
 
-Owed, and the same debt as `eventuallyConst_zeroCouplingCoeff`: the Lean step functional reads the
-sequence through the minimiser and the measure of the fluctuation fields
-(`torusStepFunctional`, upstream's old sequence), which record the block size and the separation.
 The tube side of the construction uses the block size `M_c` and the separation `R₂` of the minimal
 sequences (`DensityConstants.stepFunctional`), the chain of [WL] those of the setting
 (`ZeroCouplingSetting.stepFunctional`). -/
 theorem polarisationBeta_torusLevelFunctional_eq {r : ℝ} (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (S : Scales) (K : MinimiserConstants G r S.L)
-    (hK : K.IsMinimalOrbit hr hG) {e e' R R' : ℕ} [NeZero R] [NeZero R'] (he : e ≤ S.mT)
-    (he' : e' ≤ S.mT) (n : ℕ) (hn : n + 1 ≤ S.k)
-    (hfit : (DomainSeq.torus S e he R (n + 1) hn).FitsBlock S.L K.eM₁ K.R₂)
-    (hfit' : (DomainSeq.torus S e' he' R' (n + 1) hn).FitsBlock S.L K.eM₁ K.R₂)
-    (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) :
+    (hG : G.LieInput) (S : Scales) {e e' R R' : ℕ} [NeZero R] [NeZero R'] (he : e ≤ S.mT)
+    (he' : e' ≤ S.mT) (a₀v a₁v : ℝ) (n : ℕ) (hn : n + 1 ≤ S.k) (g β : ℕ → ℝ)
+    (χ : ℕ → ℝ → ℝ) :
     polarisationBeta (d := 2)
         (fun B : Fin 4 × Site (S.cellNum (n + 1)) → GaugeGroup.LieSpace hG ↦
-          torusLevelFunctional hr hG S e he R K.a₀v K.a₁v n hn g β χ (GField.expChart B)) =
+          torusLevelFunctional hr hG S e he R a₀v a₁v n hn g β χ (GField.expChart B)) =
       polarisationBeta (d := 2)
         (fun B : Fin 4 × Site (S.cellNum (n + 1)) → GaugeGroup.LieSpace hG ↦
-          torusLevelFunctional hr hG S e' he' R' K.a₀v K.a₁v n hn g β χ (GField.expChart B)) := by
-  sorry
+          torusLevelFunctional hr hG S e' he' R' a₀v a₁v n hn g β χ (GField.expChart B)) := by
+  rw [torusLevelFunctional_congr_params hr hG S he he' (R' := R')]
 
 /-- **The coefficients `β_{j+1}(h)` of [WL] are coefficients of the first families of the steps with
 the reference length `ℓ_𝕋/2`** ([WL] `prop:coefficients` for the first family,
@@ -479,7 +475,7 @@ family of every step.  The moments converge along the chain in the regime
 the bound is that of `cor:infinite-volume-coefficient`, from `lem:polarisation-covering` for the
 families of the steps, which agree on the small domains (`thm:small-field-step`(ii)).  The torus of
 the tube and those of the chain are formed with different block sizes and separations, whose
-coefficients agree by `polarisationBeta_torusLevelFunctional_eq` (owed). -/
+coefficients agree by `polarisationBeta_torusLevelFunctional_eq`. -/
 theorem ZeroCouplingSetting.exists_hasFirstFamilyCoefficients_historyStepBeta {L : ℕ} [NeZero L]
     [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ C : PreCouplingConstants L, P.e = C.m →

@@ -598,6 +598,7 @@ public import CoreLean.WilsonLoop.Core.GaussianNormalisation
 public import CoreLean.WilsonLoop.Core.GaussianNormalisationCovariance
 public import CoreLean.WilsonLoop.Core.GaussianNormalisationDilation
 public import CoreLean.WilsonLoop.Core.GaussianNormalisationLatticeSymm
+public import CoreLean.WilsonLoop.Core.GaussianNormalisationReparam
 public import CoreLean.WilsonLoop.Core.GaussianTotal
 public import CoreLean.WilsonLoop.Core.Grid
 public import CoreLean.WilsonLoop.Core.GridCentresTorus
@@ -1473,6 +1474,7 @@ public import CoreLean.WilsonLoop.Core.TorusDilation
 public import CoreLean.WilsonLoop.Core.TorusFibreSymbol
 public import CoreLean.WilsonLoop.Core.TorusFluctIntegral
 public import CoreLean.WilsonLoop.Core.TorusFourierCorrelation
+public import CoreLean.WilsonLoop.Core.TorusFunctionalReparam
 public import CoreLean.WilsonLoop.Core.TorusGaugeParameter
 public import CoreLean.WilsonLoop.Core.TorusIsometryCells
 public import CoreLean.WilsonLoop.Core.TorusLatticeVectors
