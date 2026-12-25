@@ -1,7 +1,7 @@
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 public import Mathlib.Probability.Moments.SubGaussian
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.NormSq
 public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexInvFormBound
 public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormExp
 
@@ -278,9 +278,11 @@ theorem integral_exp_neg_half_mem_Icc [MeasurableSpace E] [BorelSpace E]
   have hp := hQ.integral_exp_neg_half_pos volume
   rw [← hrad hC, ← hrad hκ]
   refine ⟨(log_le_log_iff (hpos hC) hp).mp ?_, (log_le_log_iff hp (hpos hκ)).mp ?_⟩
-  · exact log_integral_exp_mono_ae (.of_integral_ne_zero (hpos hC).ne') hi
+  · exact log_integral_exp_mono_ae
+      (GaussianFourier.integrable_rexp_neg_mul_sq_norm (by positivity)) hi
       (.of_forall fun x ↦ by linarith [hu x])
-  · exact log_integral_exp_mono_ae hi (.of_integral_ne_zero (hpos hκ).ne')
+  · exact log_integral_exp_mono_ae hi
+      (GaussianFourier.integrable_rexp_neg_mul_sq_norm (by positivity))
       (.of_forall fun x ↦ by linarith [hl x])
 
 /-- **The logarithm of the Gaussian integral** in Core `prop:box-denominator`,

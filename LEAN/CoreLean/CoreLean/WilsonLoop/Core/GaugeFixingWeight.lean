@@ -119,6 +119,18 @@ theorem gaugeNormalisation_eq_integral (g ε : ℝ) :
       (fun v ↦ Real.exp (-(1 / g ^ 2) * (1 - (ntr ((v : GLN) : Mat)).re))) v ∂haar G :=
   rfl
 
+/-- **The integrand of `z(g, ε)` is integrable**, for all `g` and `ε`: it is continuous on the
+neighbourhood `{‖v - id‖ < ε}`, zero outside, and the group is compact. -/
+theorem integrable_gaugeNormalisation_integrand (g ε : ℝ) :
+    Integrable ((gaugeBall G ε).indicator
+      fun v ↦ Real.exp (-(1 / g ^ 2) * (1 - (ntr ((v : GLN) : Mat)).re))) (haar G) := by
+  have hc : Continuous fun v : G.carrier ↦
+      Real.exp (-(1 / g ^ 2) * (1 - (ntr ((v : GLN) : Mat)).re)) := by
+    unfold ntr
+    fun_prop
+  exact (hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)).indicator
+    (measurableSet_gaugeBall G ε)
+
 end Volume
 
 /-! ### The cutoff and the weight under the gauge transformations of the blocks -/
@@ -408,17 +420,15 @@ theorem norm_val_le_pi (hr : IsHaarDensityRadius hG r) {X : GaugeGroup.LieSpace 
     (hX : ‖GaugeGroup.LieSpace.val X‖ ≤ r) : ‖GaugeGroup.LieSpace.val X‖ ≤ Real.pi :=
   (norm_val_lt_pi_of_mem_chartBall (hr.mem_chartBall hX)).le
 
-omit [CompactSpace G.carrier] in
-/-- For `ε ≤ 2r_σ/π`, the ball `‖X‖ < πε/2` lies in the ball `‖X‖ ≤ r_σ`. -/
-theorem norm_val_le_of_lt {ε : ℝ} (hε : ε ≤ 2 * r / Real.pi) {X : GaugeGroup.LieSpace hG}
-    (hX : X ∈ GaugeGroup.LieSpace.opBall hG (Real.pi * ε / 2)) :
-    ‖GaugeGroup.LieSpace.val X‖ ≤ r := by
-  rw [le_div_iff₀ Real.pi_pos] at hε
-  linarith [GaugeGroup.LieSpace.mem_opBall.1 hX]
-
 end IsHaarDensityRadius
 
 variable {hG} {rG rσ g ε : ℝ}
+
+/-- `πε/2 ≤ r ↔ ε ≤ 2r/π`: for `ε ≤ 2r_σ/π` the operator-norm ball `‖X‖ < πε/2` lies in the
+ball `‖X‖ ≤ r_σ` where the density of the Haar measure is compared with `σ₀`. -/
+theorem pi_mul_div_two_le_iff {r ε : ℝ} : Real.pi * ε / 2 ≤ r ↔ ε ≤ 2 * r / Real.pi := by
+  rw [le_div_iff₀ Real.pi_pos, div_le_iff₀ two_pos]
+  constructor <;> intro h <;> linarith
 
 /-- **The lower bound of `z(g, ε)` for `g ≤ r_σ`** (Core, the proof of
 `lem:gauge-fixing-weight`(i)): for `0 < g ≤ ε` and `g ≤ r_σ`,
@@ -433,11 +443,10 @@ theorem gaugeNormalisation_ge_of_le [NeZero N] (hrσ : IsHaarDensityRadius hG r�
         (Real.sqrt N ^ Module.finrank ℝ (GaugeGroup.LieSpace hG))⁻¹ *
         g ^ Module.finrank ℝ (GaugeGroup.LieSpace hG) ≤
       gaugeNormalisation G g ε := by
-  have hε₀ : 0 < ε := hg.trans_le hgε
   set S := GaugeGroup.LieSpace.opBall hG g
   have hSr (X) (hX : X ∈ S) : ‖GaugeGroup.LieSpace.val X‖ ≤ rσ := hX.le.trans hgr
   have hSB : S ⊆ chartBall hG := fun X hX ↦ hrσ.mem_chartBall (hSr X hX)
-  have hS := GaugeGroup.LieSpace.measurableSet_opBall (hG := hG) g
+  have hS : MeasurableSet S := GaugeGroup.LieSpace.measurableSet_opBall
   have hT := measurableSet_image_expChart hS hSB
   -- on `e^{iS}` the integrand of `z(g, ε)` is at least `e^{-1/2}`
   have hlow : (GaugeGroup.LieSpace.expChart '' S).indicator (fun _ ↦ Real.exp (-(1 / 2))) ≤
@@ -457,7 +466,7 @@ theorem gaugeNormalisation_ge_of_le [NeZero N] (hrσ : IsHaarDensityRadius hG r�
       exact Set.indicator_nonneg (fun _ _ ↦ (Real.exp_pos _).le) _
   rw [gaugeNormalisation_eq_integral]
   refine le_trans ?_ (integral_mono ((integrable_const _).indicator hT)
-    (Integrable.of_integral_ne_zero (gaugeNormalisation_pos G g hε₀).ne') hlow)
+    (integrable_gaugeNormalisation_integrand G g ε) hlow)
   rw [integral_indicator_const _ hT, smul_eq_mul, measureReal_def]
   -- the Haar measure of `e^{iS}` is at least `σ₀/2` times the volume of `S`
   have hH := (mul_le_mul_right (GaugeGroup.LieSpace.le_volume_opBall hg) _).trans
@@ -497,24 +506,25 @@ theorem gaugeNormalisation_ge [NeZero N] (hrσ : IsHaarDensityRadius hG rσ) (hg
   rw [le_div_iff₀ Real.pi_pos] at h
   nlinarith [Real.pi_gt_three, hrσ.pos]
 
-/-- **The upper bound of `z(g, ε)`** (Core, `lem:gauge-fixing-weight`(i)): for `0 < g ≤ ε ≤ ε_z`,
-`z(g, ε) ≤ 2σ₀ (π³/2)^{d/2} g^d`, `d = dim 𝔤`: the neighbourhood `{‖v - id‖ < ε}` lies in the image
+/-- **The upper bound of `z(g, ε)`** (Core, `lem:gauge-fixing-weight`(i)): for `0 < g` and
+`ε ≤ ε_z`, `z(g, ε) ≤ 2σ₀ (π³/2)^{d/2} g^d`, `d = dim 𝔤` (the source assumes `g ≤ ε` as well,
+which this bound does not use): the neighbourhood `{‖v - id‖ < ε}` lies in the image
 of `{‖X‖ < πε/2}`, where the density of the Haar measure is at most `2σ₀` and the integrand of
 `z(g, ε)` at most `e^{-2|X|²/(πg)²}` (`1 - re tr e^{iX} ≥ (2/π²)|X|²`), and the Gaussian integral
 is `∫ e^{-2|X|²/(πg)²} dX = (π³g²/2)^{d/2}`. -/
 theorem gaugeNormalisation_le [NeZero N] (hrG : G.IsLogRadius rG) (hrσ : IsHaarDensityRadius hG rσ)
-    (hg : 0 < g) (hgε : g ≤ ε) (hε : ε ≤ min rG (2 * rσ / Real.pi)) :
+    (hg : 0 < g) (hε : ε ≤ min rG (2 * rσ / Real.pi)) :
     gaugeNormalisation G g ε ≤
       2 * haarDensityZero hG *
         Real.sqrt (Real.pi ^ 3 / 2) ^ Module.finrank ℝ (GaugeGroup.LieSpace hG) *
         g ^ Module.finrank ℝ (GaugeGroup.LieSpace hG) := by
-  have hε₀ : 0 < ε := hg.trans_le hgε
   have hσ₀ := haarDensityZero_pos hG
   set S := GaugeGroup.LieSpace.opBall hG (Real.pi * ε / 2)
   have hSr (X) (hX : X ∈ S) : ‖GaugeGroup.LieSpace.val X‖ ≤ rσ :=
-    IsHaarDensityRadius.norm_val_le_of_lt (hε.trans (min_le_right _ _)) hX
+    GaugeGroup.LieSpace.norm_val_le_of_mem_opBall
+      (pi_mul_div_two_le_iff.2 (hε.trans (min_le_right _ _))) hX
   have hSB : S ⊆ chartBall hG := fun X hX ↦ hrσ.mem_chartBall (hSr X hX)
-  have hS := GaugeGroup.LieSpace.measurableSet_opBall (hG := hG) (Real.pi * ε / 2)
+  have hS : MeasurableSet S := GaugeGroup.LieSpace.measurableSet_opBall
   set b := 2 / (Real.pi * g) ^ 2
   have hb : 0 < b := by positivity
   set h : G.carrier → ℝ := fun v ↦ Real.exp (-(1 / g ^ 2) * (1 - (ntr ((v : GLN) : Mat)).re))
@@ -536,8 +546,7 @@ theorem gaugeNormalisation_le [NeZero N] (hrG : G.IsLogRadius rG) (hrσ : IsHaar
       ENNReal.ofReal (2 * haarDensityZero hG) *
         ENNReal.ofReal (Real.sqrt (Real.pi / b) ^ Module.finrank ℝ (GaugeGroup.LieSpace hG)) := by
     rw [gaugeNormalisation_eq_integral, ofReal_integral_eq_lintegral_ofReal
-      (Integrable.of_integral_ne_zero (f := (gaugeBall G ε).indicator h)
-        (gaugeNormalisation_pos G g hε₀).ne')
+      (integrable_gaugeNormalisation_integrand G g ε)
       (.of_forall fun _ ↦ Set.indicator_nonneg (fun _ _ ↦ (Real.exp_pos _).le) _)]
     calc ∫⁻ v, ENNReal.ofReal ((gaugeBall G ε).indicator h v) ∂haar G
         ≤ ∫⁻ v in GaugeGroup.LieSpace.expChart '' S, ENNReal.ofReal (h v) ∂haar G := by
@@ -579,12 +588,13 @@ theorem gaugeBallVolume_le (hrG : G.IsLogRadius rG) (hrσ : IsHaarDensityRadius 
         (Real.pi * ε / 2) ^ Module.finrank ℝ (GaugeGroup.LieSpace hG) := by
   set S := GaugeGroup.LieSpace.opBall hG (Real.pi * ε / 2)
   have hSr (X) (hX : X ∈ S) : ‖GaugeGroup.LieSpace.val X‖ ≤ rσ :=
-    IsHaarDensityRadius.norm_val_le_of_lt (hε.trans (min_le_right _ _)) hX
+    GaugeGroup.LieSpace.norm_val_le_of_mem_opBall
+      (pi_mul_div_two_le_iff.2 (hε.trans (min_le_right _ _))) hX
   have hSB : S ⊆ chartBall hG := fun X hX ↦ hrσ.mem_chartBall (hSr X hX)
   -- `{‖v - id‖ < ε} ⊆ e^{iS}`, on which the density is at most `2σ₀`
   have h := (measure_mono (gaugeBall_subset_image_expChart (hG := hG) hrG
     (hε.trans (min_le_left _ _)))).trans ((haar_image_expChart_le
-      (GaugeGroup.LieSpace.measurableSet_opBall _) hSB
+      GaugeGroup.LieSpace.measurableSet_opBall hSB
       fun X hX ↦ hrσ.le_two_mul X (hSr X hX)).trans
     (mul_le_mul_right (GaugeGroup.LieSpace.volume_opBall_le _) _))
   have hσ₀ := haarDensityZero_pos hG
