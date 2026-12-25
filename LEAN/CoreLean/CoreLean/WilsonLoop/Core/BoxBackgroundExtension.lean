@@ -20,6 +20,8 @@ them from the parameters of `thm:minimiser`.
 
 * `CubeTestParams.exists_extension_of_boxTestFactor_ne_zero` extracts a defined extension
   below the cut-off, without assuming the infimum is attained.
+* `CubeTestParams.boxBackground_eq_of_hasBoxBackground`: `V^r_Λ` does not depend on the smallness
+  of the critical extensions, among the numbers at which it is defined.
 * `Label.IsSmallOld.sdiff_Ω_subset_minimalSeq_Ω` places `X ∖ Ω_n` in the top domain of `X`.
 * `Label.IsSmallOld.plaqSmallOn_sdiff_of_plaqTestValue_le` gives the bound `5 ε_n` there.
 * `Label.IsSmallOld.plaqDev_le_of_corner_mem_Ω` bounds a plaquette meeting `Ω_n` by `(5/2) ε_n`.
@@ -69,6 +71,26 @@ theorem exists_extension_of_boxTestFactor_ne_zero {κ ε : ℝ} (hκ : 0 < κ) (
   rw [← ofReal_softThreshold hκ.le ENNReal.ofReal_ne_top,
     ENNReal.toReal_ofReal (by positivity), mul_left_comm, ← mul_assoc] at hf
   simpa only [boxTest, iInf_lt_iff, exists_prop] using hf
+
+/-! ### The smallness of the critical extensions -/
+
+variable {s s' : ℝ} {h : LatticeSymm (C.cellNum n)} {V : GField G (C.cellNum n)}
+
+/-- The critical `s`-small extensions increase with `s`. -/
+theorem freeCriticalSet_mono (hs : s ≤ s') :
+    P.freeCriticalSet 𝔱 n hn Z Λ s V ⊆ P.freeCriticalSet 𝔱 n hn Z Λ s' V :=
+  fun _ hW ↦ ⟨⟨hW.1.1, hW.1.2.mono hs⟩, hW.2⟩
+
+/-- **The background of the box does not depend on the smallness of the critical extensions** (Core,
+`def:box-background`(iii)), among the numbers at which it is defined (`HasBoxBackground`): the
+critical extension equal to `1` on `G_r` for the smaller number is one for the larger. -/
+theorem boxBackground_eq_of_hasBoxBackground (hs : P.HasBoxBackground 𝔱 n hn Z Λ s h V)
+    (hs' : P.HasBoxBackground 𝔱 n hn Z Λ s' h V) :
+    P.boxBackground 𝔱 n hn Z Λ s h V = P.boxBackground 𝔱 n hn Z Λ s' h V := by
+  wlog hle : s ≤ s' generalizing s s'
+  · exact (this hs' hs (le_of_not_ge hle)).symm
+  have hW := boxBackground_spec hs
+  exact (boxBackground_eq_of_mem hs' ⟨freeCriticalSet_mono hle hW.1, hW.2⟩).symm
 
 end CubeTestParams
 

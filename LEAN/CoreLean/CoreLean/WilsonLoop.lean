@@ -245,6 +245,7 @@ public import CoreLean.WilsonLoop.Core.BoxWeightDistance
 public import CoreLean.WilsonLoop.Core.BoxWeightLocality
 public import CoreLean.WilsonLoop.Core.BoxWeightSplitting
 public import CoreLean.WilsonLoop.Core.BoxWeightSupport
+public import CoreLean.WilsonLoop.Core.BoxWeightSupportBounds
 public import CoreLean.WilsonLoop.Core.BubbleIntegrand
 public import CoreLean.WilsonLoop.Core.CarriedFactor
 public import CoreLean.WilsonLoop.Core.CarriedRIntegrals
@@ -664,7 +665,9 @@ public import CoreLean.WilsonLoop.Core.History
 public import CoreLean.WilsonLoop.Core.HistoryFactor
 public import CoreLean.WilsonLoop.Core.HistoryFactorGauge
 public import CoreLean.WilsonLoop.Core.HistoryRegular
+public import CoreLean.WilsonLoop.Core.HistoryRegularInduction
 public import CoreLean.WilsonLoop.Core.HistoryRegularOperation
+public import CoreLean.WilsonLoop.Core.HistoryRegularRelic
 public import CoreLean.WilsonLoop.Core.HistoryRegularStep
 public import CoreLean.WilsonLoop.Core.HolomorphicFamily
 public import CoreLean.WilsonLoop.Core.HolomorphicOnPairs
