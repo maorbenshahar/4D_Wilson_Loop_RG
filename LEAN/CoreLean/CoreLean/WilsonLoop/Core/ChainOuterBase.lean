@@ -60,9 +60,9 @@ This file proves (b)–(e) and assembles them with `HasSupportBackgroundField` i
   minimal by `thm:minimiser`(ii) for the outer part (`CriticalOrbit.isMinimal_of_isCritical`).
   The numbers of `prop:comparison` (`HasRestrictionComparison`), whose class `𝔘(a₀)` is not that
   of the members, are not used.
-* **The support `W`** of the label enters as a support of the sequence of the label with the sites
-  `ℓ.support` (`Label.exists_support_toDomainSeq_eq_support`), from which `𝒴 ∩ W` is a support of
-  the outer part (`Label.AreSmallOld.chainOuterInterSupport`).
+* **The support `W`** of the label is a support of the sequence of the label at the numbers of
+  `thm:minimiser` (`BoundaryParams.IsOfMinimiser.exists_support_toDomainSeq_eq_support`), from which
+  `𝒴 ∩ W` is a support of the outer part (`Label.AreSmallOld.chainOuterInterSupport`).
 
 ## References
 
@@ -218,8 +218,8 @@ theorem retainedBaseFieldBounds_chainOuterSeq_supportPlus
 `𝖵^Λ_𝒴`** (Core, the proof of `prop:chain-identities`(i): `prop:comparison` "applies with the new
 sequence as the first, the outer part of the cut sequence as the second, with the support `𝒴`,
 and `U ≔ U_{n,Λ}`", whose part (i) makes the restriction to `𝒴` minimal for its averages, and
-`lem:support` for the supports `𝒴 ∩ W ⊂ 𝒴`), for a support `W` of the sequence of the label with
-the sites `ℓ.support` (`Label.exists_support_toDomainSeq_eq_support`).  The restriction does not
+`lem:support` for the supports `𝒴 ∩ W ⊂ 𝒴`); `W` is a support of the sequence of the label
+(`BoundaryParams.IsOfMinimiser.exists_support_toDomainSeq_eq_support`).  The restriction does not
 read the continuation `U` off `W⁺ ∪ 𝒵`.
 
 `U_{n,Λ}` is minimal, hence critical, on `W⁺ ∪ 𝒵` for the new sequence (`isMinimal_chainBoxMember`,
@@ -232,8 +232,6 @@ part on `𝒴 ∩ W` (`HU`), since `𝖵^Λ_𝒴` is regular there with `ε₁ �
 is the Core's, in the class `𝔘(a^v_0)` of the numbers of `thm:minimiser`; the numbers of
 `prop:comparison` are not needed. -/
 theorem isMinimal_restrict_chainOuter (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
-    {heM₁ : K'.eM₁ ≤ C.mT + C.k} (W : ℓ.toDomainSeq.Support K'.eM₁ heM₁ K'.R₂)
-    (hW : W.sites = ℓ.support)
     (HU : (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
       (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
     (HUn : (hρ.chainNewSeq hL).MinimiserUniquenessHyp 𝔟.hr (ℓ.chainNewSupport ρ.treated) 𝔟.hG
@@ -247,6 +245,7 @@ theorem isMinimal_restrict_chainOuter (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁
   have hRM := h𝔟.R₂_mul_M₁_le
   have he₁ := h𝔟.eM₁_le_eM
   have hM₂ : 2 ≤ K'.R₂ * C.L ^ K'.eM₁ := K'.two_le_R₂_mul_M₁
+  obtain ⟨W, hW⟩ := h𝔟.exists_support_toDomainSeq_eq_support ℓ
   -- `U_{n,Λ}` continued by its datum, whose averages are `𝖵^Λ_𝒴`
   set X := (hρ.chainBoxMember 𝔟 hL V VΛ).extend (ℓ.chainBoxData P ρ.treated V VΛ).background
   have hYW₁ : ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support ⊆ ℓ.chainNewSupport ρ.treated :=
@@ -289,8 +288,8 @@ numbers `Kd` of `thm:background-field`, under the theorem `HasSupportBackgroundF
 numbers, every continuation `U` of `U_{n,Λ}` off `W⁺ ∪ 𝒵` is a base of the background field of the
 outer part on the support `𝒴 ∩ W` for the averages `𝖵^Λ_𝒴`, on the polydisc `‖B‖_∞ ≤ C_dε₁`.
 
-The support `𝒴 ∩ W` is `chainOuterInterSupport` at a support `W` of the sequence of the label with
-the sites `ℓ.support`; the outer part fits the numbers (`MinimiserConstants.fits_of_le`); the data
+The support `𝒴 ∩ W` is `chainOuterInterSupport` at the support `W` of the sequence of the label
+(`BoundaryParams.IsOfMinimiser.exists_support_toDomainSeq_eq_support`); the outer part fits the numbers (`MinimiserConstants.fits_of_le`); the data
 `𝖵^Λ_𝒴` are regular on `𝒴 ∩ W ⊂ 𝒴 ∩ W⁺` with `ε₁` (H1); the restriction of `U` is minimal
 (`isMinimal_restrict_chainOuter`, from `thm:minimiser` for the outer part, `HU`); `W⁺` is a set
 `𝒩` (`retainedBaseNeighbourhood_chainOuterSeq_supportPlus`) on which `U` has the bounds
@@ -298,8 +297,7 @@ the sites `ℓ.support`; the outer part fits the numbers (`MinimiserConstants.fi
 theorem isSupportBackgroundBase_chainOuter
     (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
     {PN : PropagatorNumbers C.L K'.R₂}
-    (hS : HasSupportBackgroundField K' 𝔟.hr 𝔟.hG PN Kd) {heM₁ : K'.eM₁ ≤ C.mT + C.k}
-    (W : ℓ.toDomainSeq.Support K'.eM₁ heM₁ K'.R₂) (hW : W.sites = ℓ.support)
+    (hS : HasSupportBackgroundField K' 𝔟.hr 𝔟.hG PN Kd)
     (HU : (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
       (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
     (HUn : (hρ.chainNewSeq hL).MinimiserUniquenessHyp 𝔟.hr (ℓ.chainNewSupport ρ.treated) 𝔟.hG
@@ -313,6 +311,7 @@ theorem isSupportBackgroundBase_chainOuter
   have ha₀ := h𝔟.a₀v_eq
   have hRM := h𝔟.R₂_mul_M₁_le
   have he₁ := h𝔟.eM₁_le_eM
+  obtain ⟨W, hW⟩ := h𝔟.exists_support_toDomainSeq_eq_support ℓ
   -- the support `𝒴 ∩ W` of the outer part
   set Y := hρ.chainOuterInterSupport hL 𝔟.M₁_le 𝔟.eMc_add_two_le (hM₁ ▸ K'.M₁_pos) he₁ hRM W
   have hYs : Y.sites = ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support := by
@@ -326,7 +325,7 @@ theorem isSupportBackgroundBase_chainOuter
   have hmin : IsMinimal 𝔟.hr (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le) Y.sites 𝔟.hG
       K'.a₀v (hρ.chainOuterAverages 𝔟 hL V VΛ) (SupportField.restrict Y.sites U) := by
     rw [hYs, ← ha₀]
-    exact H.isMinimal_restrict_chainOuter W hW HU HUn hU
+    exact H.isMinimal_restrict_chainOuter HU HUn hU
   have h𝒩 :=
     hρ.retainedBaseNeighbourhood_chainOuterSeq_supportPlus hL 𝔟.M₁_le 𝔟.eMc_add_two_le PN
       h𝔟.L_mul_R₂_mul_M₁_le

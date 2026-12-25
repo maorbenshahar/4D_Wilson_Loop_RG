@@ -245,13 +245,10 @@ numbers `K'` of `thm:minimiser` from which the numbers of the members come, with
 `thm:propagators` (`PN`) and the numbers `Kd` of `thm:background-field`, under
 `HasSupportBackgroundField` at these numbers, (i) holds at every continuation `U` of `U_{n,Λ}`
 off `W⁺ ∪ 𝒵`: `U` is a base of the background field of the outer part on `𝒴 ∩ W`
-(`ChainHyp.isSupportBackgroundBase_chainOuter`), and `exists_chainOuterMember_eq` applies.
-`W` is a support of the sequence of the label with the sites `ℓ.support`
-(`Label.exists_support_toDomainSeq_eq_support`). -/
+(`ChainHyp.isSupportBackgroundBase_chainOuter`), and `exists_chainOuterMember_eq` applies. -/
 theorem exists_chainOuterMember_eq_of_hasSupportBackgroundField
     (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn) {PN : PropagatorNumbers C.L K'.R₂}
-    (hS : HasSupportBackgroundField K' 𝔟.hr 𝔟.hG PN Kd) {heM₁ : K'.eM₁ ≤ C.mT + C.k}
-    (W : ℓ.toDomainSeq.Support K'.eM₁ heM₁ K'.R₂) (hW : W.sites = ℓ.support)
+    (hS : HasSupportBackgroundField K' 𝔟.hr 𝔟.hG PN Kd)
     (HUn : (hρ.chainNewSeq hL).MinimiserUniquenessHyp 𝔟.hr (ℓ.chainNewSupport ρ.treated) 𝔟.hG
       𝔟.a₀v 𝔟.a₁v B₃)
     (HU : (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
@@ -274,7 +271,7 @@ theorem exists_chainOuterMember_eq_of_hasSupportBackgroundField
             (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) (ℓ.chainCutData P ρ.treated V W₀)
             (hρ.chainOuterAverages 𝔟 hL V VΛ) U (Kd.Cd * ε₁) Kd.B₆).gauge w) :=
   H.exists_chainOuterMember_eq HU hU
-    (H.isSupportBackgroundBase_chainOuter hS W hW HU HUn hU)
+    (H.isSupportBackgroundBase_chainOuter hS HU HUn hU)
 
 end ChainHyp
 

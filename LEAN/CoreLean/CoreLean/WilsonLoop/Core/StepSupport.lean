@@ -22,14 +22,19 @@ of them.
 
 ## Main definitions
 
-* `Label.supportOfLayers`: `Ω₁^{∼k}`, `k ≥ 1`, as a support of the sequence of the label.
+* `Label.supportOfLayers`: `Ω₁^{∼k}`, `k ≥ 1`, as a support of the sequence of the label, for
+  numbers `M₁ ≤ M L`, `R₂ M₁ a₁ ≤ M a₁`.
 * `Label.stepSupport`: the set `W(Ω_{n+1})`: `Ω₁^∼` at the order `0` and `W⁺` at the orders `n ≥ 1`.
 
 ## Main statements
 
 * `Label.Λ_subset_supportPlus`, `Label.unionSites_enlarge_subset_supportPlus`: `Λ_n ⊆ W⁺` and
   `Ω^∼_{n+1} ⊆ W⁺`.
-* `Label.exists_support_toDomainSeq_eq_support`: `W` is a support of the sequence of the label.
+* `Label.exists_support_toDomainSeq_eq_support_of_le`,
+  `Label.exists_support_toDomainSeq_eq_supportPlus_of_le`: `W` and `W⁺` are supports of the
+  sequence of the label, for numbers `M₁ ≤ M L`, `R₂ M₁ a₁ ≤ M a₁`.
+* `Label.exists_support_toDomainSeq_eq_support`: `W` is a support of the sequence of the label, for
+  the numbers of a density.
 * `Label.exists_support_toDomainSeq_eq_supportPlus`,
   `Label.exists_support_stepSeq_eq_supportPlus_of_one_le`: `W⁺` is a support of the sequence of the
   label, and of that of a step at the orders `n ≥ 1`.
@@ -96,6 +101,10 @@ theorem R₂_mul_pow_eM₁_mul_L_le :
     _ ≤ C.L ^ (C.eM + 1) :=
         Nat.pow_le_pow_right C.L_pos (by have := c.eMc_add_two_le; omega)
 
+/-- `M₁ ≤ M L` for the numbers of a density, as powers of `L`: `M₁ ≤ M_c ≤ L^{-2} M`. -/
+theorem eM₁_le_eM_add_one : c.minimiser.eM₁ ≤ C.eM + 1 := by
+  have := c.eM₁_le_eMc; have := c.eMc_add_two_le; omega
+
 end DensityConstants
 
 namespace Label
@@ -129,50 +138,68 @@ theorem unionSites_enlarge_subset_supportPlus (ℓ : Label C n) {hk : n < C.k}
 
 variable (c : DensityConstants C G) {hk : n < C.k}
 
-/-- **`Ω₁^{∼k}`, `k ≥ 1`, is a support of the sequence of a label** of an order `n ≥ 1`, for the
-numbers of a density (Core, `def:support`, by the argument of `def:label` for `W = Ω₁^∼`):
-`DomainSeq.Support.ofEnlargeIter` for the grid `π₁`.  A union of cubes of `π₁` is one of cubes of
-`π^{M₁}_0` (`DensityConstants.eM₁_le_eMc`, `DensityConstants.eMc_add_two_le`), and one layer is as
-wide as the collar (`DensityConstants.R₂_mul_pow_eM₁_mul_L_le`).  `W` is the case `k = 1` and `W⁺`
-the case `k = 2`.  For a sequence whose first domain lies in `Ω₁`, such as that of a step, use
-`DomainSeq.Support.ofΩOneSubset`. -/
-def supportOfLayers (ℓ : Label C n) (hn : 1 ≤ n) {k : ℕ} (hk : 1 ≤ k) :
-    ℓ.toDomainSeq.Support c.minimiser.eM₁ c.eM₁_le c.minimiser.R₂ :=
-  .ofEnlargeIter (C.pi 1 (hn.trans ℓ.ord_le))
-    (Scales.grid_side_dvd _ _ (by have := c.eM₁_le_eMc; have := c.eMc_add_two_le; omega))
-    (ℓ.isUnion_Ω 1 hn).unionSites_inner.superset k
-    (c.R₂_mul_pow_eM₁_mul_L_le.trans (Nat.le_mul_of_pos_right _ hk))
+/-- **`Ω₁^{∼k}`, `k ≥ 1`, is a support of the sequence of a label** of an order `n ≥ 1` (Core,
+`def:support`, by the argument of `def:label` for `W = Ω₁^∼`), for numbers `M₁ = L^{eM₁}`, `R₂` with
+`M₁ ≤ M L` and `R₂ M₁ a₁ ≤ M a₁`: `DomainSeq.Support.ofEnlargeIter` for the grid `π₁`.  A union
+of cubes of `π₁` is one of cubes of `π^{M₁}_0`, and one layer is as wide as the collar.  `W` is the
+case `k = 1` and `W⁺` the case `k = 2`.  The numbers of a density satisfy the two conditions
+(`DensityConstants.eM₁_le_eM_add_one`, `DensityConstants.R₂_mul_pow_eM₁_mul_L_le`).  For a sequence whose
+first domain lies in `Ω₁`, such as that of a step, use `DomainSeq.Support.ofΩOneSubset`. -/
+def supportOfLayers (ℓ : Label C n) (hn : 1 ≤ n) {eM₁ R₂ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k}
+    (he : eM₁ ≤ C.eM + 1) (hR : R₂ * C.L ^ eM₁ * C.L ≤ C.L ^ (C.eM + 1)) {k : ℕ} (hk : 1 ≤ k) :
+    ℓ.toDomainSeq.Support eM₁ heM₁ R₂ :=
+  .ofEnlargeIter (C.pi 1 (hn.trans ℓ.ord_le)) (Scales.grid_side_dvd _ _ he)
+    (ℓ.isUnion_Ω 1 hn).unionSites_inner.superset k (hR.trans (Nat.le_mul_of_pos_right _ hk))
 
 @[simp]
-theorem supportOfLayers_sites (ℓ : Label C n) (hn : 1 ≤ n) {k : ℕ} (hk : 1 ≤ k) :
-    (ℓ.supportOfLayers c hn hk).sites = (C.pi 1 (hn.trans ℓ.ord_le)).unionSites
-      (Cubes.enlargeIter k ((C.pi 1 (hn.trans ℓ.ord_le)).inner (ℓ.Ω 1))) :=
+theorem supportOfLayers_sites (ℓ : Label C n) (hn : 1 ≤ n) {eM₁ R₂ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k}
+    (he : eM₁ ≤ C.eM + 1) (hR : R₂ * C.L ^ eM₁ * C.L ≤ C.L ^ (C.eM + 1)) {k : ℕ} (hk : 1 ≤ k) :
+    (ℓ.supportOfLayers hn (heM₁ := heM₁) he hR hk).sites =
+      (C.pi 1 (hn.trans ℓ.ord_le)).unionSites
+        (Cubes.enlargeIter k ((C.pi 1 (hn.trans ℓ.ord_le)).inner (ℓ.Ω 1))) :=
   rfl
 
 /-- **`W⁺` is a support of the sequence of the label** (Core, `def:density`(i), "which is a support
-of the sequence of the label as well"), for the numbers of a density: at the order `0`, `W⁺ = 𝕋`;
-at the orders `n ≥ 1`, `W⁺ = Ω₁^{∼2}` (`Label.supportOfLayers`).  The Core takes on it the minimal
+of the sequence of the label as well"), for numbers `M₁ = L^{eM₁}`, `R₂` with `M₁ ≤ M L` and
+`R₂ M₁ a₁ ≤ M a₁`: at the order `0`, `W⁺ = 𝕋`; at the orders `n ≥ 1`, `W⁺ = Ω₁^{∼2}`
+(`Label.supportOfLayers`). -/
+theorem exists_support_toDomainSeq_eq_supportPlus_of_le (ℓ : Label C n) {eM₁ R₂ : ℕ}
+    (heM₁ : eM₁ ≤ C.mT + C.k) (he : eM₁ ≤ C.eM + 1) (hR : R₂ * C.L ^ eM₁ * C.L ≤ C.L ^ (C.eM + 1)) :
+    ∃ W : ℓ.toDomainSeq.Support eM₁ heM₁ R₂, W.sites = ℓ.supportPlus := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · exact ⟨DomainSeq.Support.univ _ _ _ _, (ℓ.supportPlus_of_ord_eq_zero rfl).symm⟩
+  · exact ⟨ℓ.supportOfLayers hn he hR one_le_two, (ℓ.supportPlus_of_one_le hn).symm⟩
+
+/-- **`W` is a support of the sequence of the label** (Core, `def:label`: "it is a support of the
+sequence (ii) in the sense of `def:support`"), for numbers `M₁ = L^{eM₁}`, `R₂` with `M₁ ≤ M L` and
+`R₂ M₁ a₁ ≤ M a₁`: at the order `0`, `W = 𝕋`; at the orders `n ≥ 1`, `W = Ω₁^∼`
+(`Label.supportOfLayers` with one layer). -/
+theorem exists_support_toDomainSeq_eq_support_of_le (ℓ : Label C n) {eM₁ R₂ : ℕ}
+    (heM₁ : eM₁ ≤ C.mT + C.k) (he : eM₁ ≤ C.eM + 1) (hR : R₂ * C.L ^ eM₁ * C.L ≤ C.L ^ (C.eM + 1)) :
+    ∃ W : ℓ.toDomainSeq.Support eM₁ heM₁ R₂, W.sites = ℓ.support := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · exact ⟨DomainSeq.Support.univ _ _ _ _, (ℓ.support_of_ord_eq_zero rfl).symm⟩
+  · exact ⟨ℓ.supportOfLayers hn he hR le_rfl, by
+      rw [supportOfLayers_sites, ℓ.support_of_one_le hn, Cubes.enlargeIter_one]⟩
+
+/-- **`W⁺` is a support of the sequence of the label** (Core, `def:density`(i), "which is a support
+of the sequence of the label as well"), for the numbers of a density
+(`Label.exists_support_toDomainSeq_eq_supportPlus_of_le`).  The Core takes on it the minimal
 configuration on `W⁺` of `def:density`(i); here the supports of the sequences of a step at the
 orders `n ≥ 1` come from it (`Label.exists_support_stepSeq_eq_supportPlus_of_one_le`). -/
 theorem exists_support_toDomainSeq_eq_supportPlus (ℓ : Label C n) :
     ∃ W : ℓ.toDomainSeq.Support c.minimiser.eM₁ c.eM₁_le c.minimiser.R₂,
-      W.sites = ℓ.supportPlus := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · exact ⟨DomainSeq.Support.univ _ _ _ _, (ℓ.supportPlus_of_ord_eq_zero rfl).symm⟩
-  · exact ⟨ℓ.supportOfLayers c hn one_le_two, (ℓ.supportPlus_of_one_le hn).symm⟩
+      W.sites = ℓ.supportPlus :=
+  ℓ.exists_support_toDomainSeq_eq_supportPlus_of_le _ c.eM₁_le_eM_add_one
+    c.R₂_mul_pow_eM₁_mul_L_le
 
-/-- **`W` is a support of the sequence of the label** (Core, `def:label`: "it is a support of the
-sequence (ii) in the sense of `def:support`"; the remark after `def:chain-members` forms the
-operators of the outer part with the Dirichlet domain `𝒴 ∩ W`), for the numbers of a density: at
-the order `0`, `W = 𝕋`; at the orders `n ≥ 1`, `W = Ω₁^∼` (`Label.supportOfLayers` with one
-layer). -/
+/-- **`W` is a support of the sequence of the label** (Core, `def:label`; the remark after
+`def:chain-members` forms the operators of the outer part with the Dirichlet domain `𝒴 ∩ W`), for
+the numbers of a density (`Label.exists_support_toDomainSeq_eq_support_of_le`). -/
 theorem exists_support_toDomainSeq_eq_support (ℓ : Label C n) :
     ∃ W : ℓ.toDomainSeq.Support c.minimiser.eM₁ c.eM₁_le c.minimiser.R₂,
-      W.sites = ℓ.support := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · exact ⟨DomainSeq.Support.univ _ _ _ _, (ℓ.support_of_ord_eq_zero rfl).symm⟩
-  · exact ⟨ℓ.supportOfLayers c hn le_rfl, by
-      rw [supportOfLayers_sites, ℓ.support_of_one_le hn, Cubes.enlargeIter_one]⟩
+      W.sites = ℓ.support :=
+  ℓ.exists_support_toDomainSeq_eq_support_of_le _ c.eM₁_le_eM_add_one c.R₂_mul_pow_eM₁_mul_L_le
 
 /-- **`W⁺` is a support of the sequence of a step at the orders `n ≥ 1`** (Core, `def:support`,
 `def:density`(i); the proof of `lem:step-term` takes the backgrounds and the regularity "on the

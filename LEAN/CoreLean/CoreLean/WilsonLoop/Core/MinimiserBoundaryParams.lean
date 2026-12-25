@@ -1,9 +1,9 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BackgroundFieldNumbers
-public import CoreLean.WilsonLoop.Core.Density
 public import CoreLean.WilsonLoop.Core.LabelBoundaryField
 public import CoreLean.WilsonLoop.Core.MinimiserSmallness
+public import CoreLean.WilsonLoop.Core.StepSupport
 
 /-!
 # The number `ε_⋆` of `lem:two-minimisers` and the numbers of the boundary fields
@@ -46,6 +46,9 @@ facts, which the statements of the later sections need together.
   `ε ≤ ε_⋆`, when `R₂ M₁ ≤ 40 M_c`.
 * `CoreLean.WilsonLoop.BoundaryParams.IsOfMinimiser.Cd'_mul_le_of_le_εStar`: the same for the
   numbers of the boundary fields.
+* `CoreLean.WilsonLoop.BoundaryParams.IsOfMinimiser.exists_support_toDomainSeq_eq_support`,
+  `.exists_support_toDomainSeq_eq_supportPlus`: `W` and `W⁺` are supports of the sequence of a
+  label at the numbers of `thm:minimiser`.
 * `CoreLean.WilsonLoop.DensityConstants.isOfMinimiser_boundaryParams`: the numbers of the boundary
   fields of a density are those of `thm:minimiser`.
 
@@ -173,6 +176,33 @@ theorem eM₁_le_eM : K.eM₁ ≤ C.eM :=
 /-- `a^v_1 ≤ r_G` for the numbers of `𝔟` (`MinimiserConstants.a₁v_le_r`). -/
 theorem a₁v_le_r : 𝔟.a₁v ≤ 𝔟.r :=
   h.a₁v_eq ▸ K.a₁v_le_r
+
+/-- `M₁ ≤ L^{m_𝕋 + k}`: `M₁ ≤ M_c ≤ L^{m_𝕋}`. -/
+theorem eM₁_le : K.eM₁ ≤ C.mT + C.k :=
+  h.eM₁_le_eMc.trans (𝔟.heMc.trans (Nat.le_add_right _ _))
+
+/-- `R₂ M₁ a₁ ≤ M a₁`, in units of `a₀`: the width of the collar of a support (`def:support`) is at
+most the side of a cube of `π₁`, as `L R₂ M₁ ≤ M_c ≤ L^{-2} M`. -/
+theorem R₂_mul_pow_eM₁_mul_L_le : K.R₂ * C.L ^ K.eM₁ * C.L ≤ C.L ^ (C.eM + 1) :=
+  calc K.R₂ * C.L ^ K.eM₁ * C.L = C.L * K.R₂ * K.M₁ := by
+        rw [MinimiserConstants.M₁_def]; ring
+    _ ≤ C.L ^ 𝔟.eMc := h.L_mul_R₂_mul_M₁_le
+    _ ≤ C.L ^ (C.eM + 1) :=
+        Nat.pow_le_pow_right C.L_pos (by have := 𝔟.eMc_add_two_le; omega)
+
+/-- **`W` is a support of the sequence of a label** (Core, `def:label`) at the numbers of
+`thm:minimiser` (`Label.exists_support_toDomainSeq_eq_support_of_le`). -/
+theorem exists_support_toDomainSeq_eq_support {n : ℕ} (ℓ : Label C n) :
+    ∃ W : ℓ.toDomainSeq.Support K.eM₁ h.eM₁_le K.R₂, W.sites = ℓ.support :=
+  ℓ.exists_support_toDomainSeq_eq_support_of_le _ (h.eM₁_le_eM.trans (Nat.le_succ _))
+    h.R₂_mul_pow_eM₁_mul_L_le
+
+/-- **`W⁺` is a support of the sequence of a label** (Core, `def:density`(i)) at the numbers of
+`thm:minimiser` (`Label.exists_support_toDomainSeq_eq_supportPlus_of_le`). -/
+theorem exists_support_toDomainSeq_eq_supportPlus {n : ℕ} (ℓ : Label C n) :
+    ∃ W : ℓ.toDomainSeq.Support K.eM₁ h.eM₁_le K.R₂, W.sites = ℓ.supportPlus :=
+  ℓ.exists_support_toDomainSeq_eq_supportPlus_of_le _ (h.eM₁_le_eM.trans (Nat.le_succ _))
+    h.R₂_mul_pow_eM₁_mul_L_le
 
 /-- **`C'_d ε ≤ a^v_1` for `ε ≤ ε_⋆`** at the numbers of `𝔟` (`lem:two-minimisers`): under
 `M_c ≥ L R₂ M₁`, `thm:background-field` holds with every `ε ≤ ε_⋆`. -/
