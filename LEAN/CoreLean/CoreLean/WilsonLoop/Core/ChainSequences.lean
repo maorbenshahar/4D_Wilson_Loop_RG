@@ -62,10 +62,12 @@ The set `𝒵` is `Label.treatedRegion` (`Core/RLabel.lean`) and the predicate t
   label which the operation forms.
 * `lem:chain-sequences`(ii): `Label.mem_chainCutΩ_of_distGE` (the points of `Ω''_i` at the
   distance `ρ_h = 2 (27 + L) M_c a_{h-1}` from `∂𝒲₂`, `Scales.minimalDepthBound`),
+  `Label.AreSmallOld.mem_chainCutΩ_of_dinf_le`,
   `Label.AreSmallOld.mem_chainCutΩ_of_mem_chainNbhd_one`,
-  `Label.AreSmallOld.mem_chainCutΩ_of_notMem_chainNbhd_three` (the particular case), and
-  `Label.AreSmallOld.distGE_of_mem_chainCutΩ_one` (no point of `Ω^c_1` within `M_c a_1` of
-  `∂𝒲₂`).
+  `Label.AreSmallOld.mem_chainCutΩ_of_notMem_chainNbhd_three` (the particular case, and the
+  points within `a_h` of `𝒲₁`), `Label.AreSmallOld.mem_chainCutΩ_iff` (there the cut sequence and
+  the old one agree), and `Label.AreSmallOld.distGE_of_mem_chainCutΩ_one` (no point of `Ω^c_1`
+  within `M_c a_1` of `∂𝒲₂`).
 * `lem:chain-sequences`(iii): `Label.AreSmallOld.chainOuterSeq_Ω`,
   `Label.AreSmallOld.chainInnerSeq_Ω` (the domains of the two parts), the supports above, and
   `Label.AreSmallOld.notMem_chainCutΩ_one_of_dinf_le` (the sites next to `∂𝒲₂`, among them the
@@ -537,20 +539,38 @@ theorem isUnion_chainNbhd {e : ℕ} (he : e ≤ C.eM) (q : ℕ) :
   IsUnion.biUnion fun X hX ↦
     (isUnion_oldNbhd (h𝒳 X hX).oldOrder_lt q).of_dvd (Scales.grid_side_dvd _ _ (by omega))
 
+/-- **The points of `Ω''_i` near `𝒲₁` lie in the cut sequence** (Core, `lem:chain-sequences`(ii)
+and the remark after `def:chain-members`): for `i ≤ h`, a point of `Ω''_i` within the distance
+`a_h` of `𝒲₁` is at a distance of at least `M R_{h+1} a_{h+1} - a_h ≥ ρ_h` from the complement of
+`𝒲₂`. -/
+theorem mem_chainCutΩ_of_dinf_le (hL : 28 ≤ C.L) (hM₁ : M₁ ≤ C.L ^ eMc) (heMc : eMc + 2 ≤ C.eM)
+    {j : ℕ} (hj : j ≤ P.oldOrder n) {x y : Site C.size} (hx : x ∈ ℓ.chainOldΩ P 𝒳 j)
+    (hy : y ∈ ℓ.chainNbhd P 𝒳 1) (hxy : Blocks.dinf x y ≤ C.L ^ P.oldOrder n) :
+    x ∈ ℓ.chainCutΩ P 𝒳 eMc M₁ j := by
+  refine mem_chainCutΩ_of_distGE hM₁ (by omega) hj hx (Or.inr ?_)
+  obtain ⟨X, hX, hyX⟩ := mem_chainNbhd.1 hy
+  have key := distGE_oldNbhd (ℓ := ℓ) (X := X) (h𝒳 X hX).oldOrder_lt 1 1
+  rw [one_mul] at key
+  intro z hz w hw
+  rw [mem_singleton.1 hw]
+  have hz' : z ∈ (ℓ.oldNbhd X (P.oldOrder n) (1 + 1))ᶜ :=
+    mem_compl.2 fun h ↦ mem_compl.1 hz (mem_chainNbhd.2 ⟨X, hX, h⟩)
+  have h1 := key y hyX z hz'
+  have h2 := Blocks.dinf_triangle z x y
+  have h3 := C.minimalDepthBound_add_le hL heMc (P.oldOrder n)
+  have h4 : C.L ^ P.oldOrder n ≤ 27 * C.L ^ eMc * C.L ^ P.oldOrder n :=
+    Nat.le_mul_of_pos_left _ (by positivity)
+  rw [Blocks.dinf_comm y z] at h1
+  omega
+
 /-- **The points of `Ω''_i` in `𝒲₁` lie in the cut sequence** (Core, `lem:chain-sequences`(ii),
 particular case): `𝒲₁` is at the distance `M R_{h+1} a_{h+1} ≥ ρ_h` from the complement of
 `𝒲₂`. -/
 theorem mem_chainCutΩ_of_mem_chainNbhd_one (hL : 28 ≤ C.L) (hM₁ : M₁ ≤ C.L ^ eMc)
     (heMc : eMc + 2 ≤ C.eM) {j : ℕ} (hj : j ≤ P.oldOrder n) {x : Site C.size}
     (hx : x ∈ ℓ.chainOldΩ P 𝒳 j) (hx₁ : x ∈ ℓ.chainNbhd P 𝒳 1) :
-    x ∈ ℓ.chainCutΩ P 𝒳 eMc M₁ j := by
-  refine mem_chainCutΩ_of_distGE hM₁ (by omega) hj hx (Or.inr ?_)
-  obtain ⟨X, hX, hxX⟩ := mem_chainNbhd.1 hx₁
-  have key := distGE_oldNbhd (ℓ := ℓ) (X := X) (h𝒳 X hX).oldOrder_lt 1 1
-  rw [one_mul] at key
-  exact key.symm.mono ((Nat.le_add_right _ _).trans (C.minimalDepthBound_add_le hL heMc _))
-    (compl_subset_compl.2 (subset_biUnion_of_mem (fun X ↦ ℓ.oldNbhd X (P.oldOrder n) 2) hX))
-    (singleton_subset_iff.2 hxX)
+    x ∈ ℓ.chainCutΩ P 𝒳 eMc M₁ j :=
+  h𝒳.mem_chainCutΩ_of_dinf_le hL hM₁ heMc hj hx hx₁ (by simp)
 
 /-- **The points of `Ω''_i` outside `𝒲₃` lie in the cut sequence** (Core,
 `lem:chain-sequences`(ii), particular case): the complement of `𝒲₃` is at the distance
@@ -567,6 +587,21 @@ theorem mem_chainCutΩ_of_notMem_chainNbhd_three (hL : 28 ≤ C.L) (hM₁ : M₁
   rw [one_mul] at key
   exact ((Nat.le_add_right _ _).trans (C.minimalDepthBound_add_le hL heMc _)).trans
     (key y hyX x (mem_compl.2 fun hx' ↦ hx₃ (mem_chainNbhd.2 ⟨X, hX, hx'⟩)))
+
+/-- **The cut sequence and the old one agree near `𝒲₁` and outside `𝒲₃`** (Core,
+`lem:chain-sequences`(ii) and the remark after `def:chain-members`): at a point within the
+distance `a_h` of `𝒲₁`, or outside `𝒲₃`, `Ω^c_j` and `Ω''_j` agree for every `j`. -/
+theorem mem_chainCutΩ_iff (hL : 28 ≤ C.L) (hM₁ : M₁ ≤ C.L ^ eMc) (heMc : eMc + 2 ≤ C.eM)
+    {x : Site C.size}
+    (hx : (∃ y ∈ ℓ.chainNbhd P 𝒳 1, Blocks.dinf x y ≤ C.L ^ P.oldOrder n) ∨
+      x ∉ ℓ.chainNbhd P 𝒳 3) (j : ℕ) :
+    x ∈ ℓ.chainCutΩ P 𝒳 eMc M₁ j ↔ x ∈ ℓ.chainOldΩ P 𝒳 j := by
+  refine ⟨fun h ↦ chainCutΩ_subset_chainOldΩ j h, fun h ↦ ?_⟩
+  rcases le_or_gt j (P.oldOrder n) with hj | hj
+  · rcases hx with ⟨y, hy, hxy⟩ | hx
+    · exact h𝒳.mem_chainCutΩ_of_dinf_le hL hM₁ heMc hj h hy hxy
+    · exact h𝒳.mem_chainCutΩ_of_notMem_chainNbhd_three hL hM₁ heMc hj h hx
+  · rwa [chainCutΩ_of_gt hj]
 
 /-- **No point of `Ω^c_1` lies within `M_c a_1` of `∂𝒲₂`** (Core, `lem:chain-sequences`(ii), the
 last statement): a point of `Ω^c_1` is at the distance `M_c a_1` from `𝒲₂` or from its

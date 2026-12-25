@@ -45,6 +45,7 @@ public import CoreLean.WilsonLoop.Proof.StoppingShells
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
 public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.TermPolarisation
+public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.ChainSequences
 public import CoreLean.WilsonLoop.Core.ComponentFactor
 public import CoreLean.WilsonLoop.Core.PlaquetteTestAction
@@ -568,6 +569,21 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.AreSmallOld.Ω_subset_chainOldΩ
   have _ := @Label.chainCutΩ_subset_chainOldΩ
   have _ := @Label.chainOldΩ_subset_chainNewΩ
+  -- def:chain-members: the data `𝖵^c`, `𝖵^Λ` and the members `U_{1,2}`, `U_1`, `U_2`, `U_{n,Λ}`,
+  -- `U_n` of the chain, and the remark after it: the data are meaningful (the bonds on which they
+  -- are not given anew are bonds of the layers of the old sequence, which carry `V''`)
+  have _ := @Label.AreSmallOld.chainCutMember
+  have _ := @Label.AreSmallOld.chainOuterMember
+  have _ := @Label.AreSmallOld.chainInnerMember
+  have _ := @Label.AreSmallOld.chainBoxMember
+  have _ := @Label.RChoice.chainNewMember
+  have _ := @Label.AreSmallOld.chainCutData_of_notMem
+  have _ := @Label.chainBoxData_of_notMem
+  have _ := @Label.newData_self_eq_chainBoxData_self
+  have _ := @Label.AreSmallOld.mem_layerBonds_chainOldSeq_of_chainCutSeq
+  have _ := @Label.AreSmallOld.mem_layerBonds_chainOldSeq_of_chainNewSeq
+  have _ := @Label.AreSmallOld.mem_layerBonds_chainOldSeq_of_chainNewSeq_self
+  have _ := @Label.AreSmallOld.mem_layerBonds_chainOldSeq_of_chainNewSeq_self_of_notMem
   sorry
 
 end WilsonLoop
