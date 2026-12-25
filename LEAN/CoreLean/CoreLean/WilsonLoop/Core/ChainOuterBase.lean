@@ -1,7 +1,9 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BaseNeighbourhoodSites
 public import CoreLean.WilsonLoop.Core.ChainHypotheses
 public import CoreLean.WilsonLoop.Core.ChainSupports
+public import CoreLean.WilsonLoop.Core.EnlargeSitesDistance
 public import CoreLean.WilsonLoop.Core.HistoryRegular
 public import CoreLean.WilsonLoop.Core.RegularFieldsRestrict
 public import CoreLean.WilsonLoop.Core.SupportBackgroundBase
@@ -29,7 +31,7 @@ label, at the continuation `U_{n,Λ}` on `W⁺`; `thm:background-field` on the s
   averages `𝖵^Λ_𝒴` (`prop:comparison`(i), with the new sequence as the first and the outer part as
   the second, and `lem:support` for `𝒴 ∩ W ⊂ 𝒴`).
 
-This file proves (b) and (d), states (c) and (e) as named theorems, and assembles them with
+This file proves (b), (c) and (d), states (e) as a named theorem, and assembles them with
 `HasSupportBackgroundField` into the base of (i) (`ChainHyp.isSupportBackgroundBase_chainOuter`).
 
 ## Main statements
@@ -105,12 +107,13 @@ the range `R₁` of `thm:propagators` with `L(20 + 5R₁) + 6 ≤ R₂` (`Propag
 `M_c ≥ L R₂ M₁` (`eq:layer-condition`): for a point `y` of the layer `j` of the outer part within
 `4a₀` of `𝒴 ∩ W`, every site within `(20 + 5R₁)M₁a_j` of `y` lies in `W⁺`.
 
-The Core's proof has three cases.  The distance is at most `6R₁M₁a_j - 4a₀` and `6R₁M₁ ≤ M_c`
-(`PropagatorNumbers.six_mul_le_of_mul_le`).  For `j = 0` the site is within `M_c a₀ ≤ M a₁` of `W`,
-hence in `W⁺`; for `j = 1`, `y ∈ Ω_1` and the site is within `M_c a₁ ≤ M a₁` of `Ω_1`, hence in `W`
-(`def:label`); for `j ≥ 2` the site is within `6M_c a_{j-1}` of `y ∈ Ω^𝒴_j`, hence in `Ω^𝒴_{j-1}` by
-the separation `27` of the outer part (`eq:separation`), and `Ω^𝒴_{j-1} ⊂ Ω_1 ⊂ W`.  The proof in
-Lean is open. -/
+The proof is the Core's, on the fine sites (`DomainSeq.retainedBaseNeighbourhood_of_dinf`), with
+`(20 + 5R₁)M₁L ≤ L R₂ M₁ ≤ M_c ≤ M`.  At the order `0`, `W⁺ = 𝕋`.  Otherwise `W = Ω₁^∼` and
+`W⁺ = Ω₁^{∼2}` with the cubes of `π₁`, of the side `M a₁`.  For `j = 0` the site is within
+`(20 + 5R₁)M₁a₀ + 5a₀ ≤ M a₁` of `W`, hence in `W⁺`; for `j = 1`, `y ∈ Ω^𝒴_1 ⊂ Ω_1` and the site
+is within `M_c a₁ ≤ M a₁` of `Ω_1`; for `j ≥ 2` the site is within `M_c a_{j-1}` of
+`y ∈ Ω^𝒴_j`, hence in `Ω^𝒴_{j-1}` by the separation `27` of the outer part (`eq:separation`), and
+`Ω^𝒴_{j-1} ⊂ Ω^𝒴_1 ⊂ Ω_1`.  The layer condition `y ∉ Ω^𝒴_{j+1}` is not needed. -/
 theorem retainedBaseNeighbourhood_chainOuterSeq_supportPlus {eM₁ R₂ : ℕ}
     (PN : PropagatorNumbers C.L R₂)
     (hMc : C.L * R₂ * C.L ^ eM₁ ≤ C.L ^ eMc) :
@@ -118,7 +121,56 @@ theorem retainedBaseNeighbourhood_chainOuterSeq_supportPlus {eM₁ R₂ : ℕ}
       (C.toTorus (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.support))
       (Site.cast (h𝒳.chainOuterSeq hL M₁ hM₁ heMc).size_eq_N0 ''
         (ℓ.supportPlus : Set (Site C.size))) := by
-  sorry
+  refine (h𝒳.chainOuterSeq hL M₁ hM₁ heMc).retainedBaseNeighbourhood_of_dinf
+    fun j hj y hy _ ⟨v, hv, hvy⟩ x hx ↦ ?_
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · rw [ℓ.supportPlus_of_ord_eq_zero rfl]
+    exact mem_univ x
+  replace hn : 1 ≤ n := hn
+  set g := C.pi 1 (hn.trans ℓ.ord_le)
+  -- `W⁺ = W^∼`, the union of `W` and of the cubes of `π₁` which touch it, of the side `M L`
+  have hWplus : ℓ.supportPlus = g.enlargeSites 1 ℓ.support := by
+    rw [ℓ.support_of_one_le hn, g.enlargeSites_unionSites, ℓ.supportPlus_of_one_le hn]
+    rfl
+  have hside : g.side = C.M * C.L := by rw [C.pi_side, pow_one]
+  rw [hWplus]
+  -- the numbers: `(20 + 5R₁) M₁ L ≤ M_c ≤ M`
+  have hL₀ : 0 < C.L := C.L_pos
+  have hkey : (20 + 5 * PN.R₁) * C.L ^ eM₁ * C.L ≤ C.L ^ eMc := by
+    have h₁ := PN.twenty_add_five_mul_le_R₂ hL₀
+    calc (20 + 5 * PN.R₁) * C.L ^ eM₁ * C.L = C.L * (20 + 5 * PN.R₁) * C.L ^ eM₁ := by ring
+      _ ≤ C.L * R₂ * C.L ^ eM₁ := by gcongr
+      _ ≤ _ := hMc
+  have hMcM : C.L ^ eMc ≤ C.M := Nat.pow_le_pow_right hL₀ (by omega)
+  rcases j with _ | _ | j
+  · -- `j = 0`: the site is within `(20 + 5R₁)M₁ + 5 ≤ M L` of `v ∈ W`
+    refine g.siteNbhd_subset_enlargeSites 1 _ (mem_siteNbhd.2 ⟨v, (mem_inter.1 hv).2, ?_⟩)
+    have h₁ := Blocks.dinf_triangle x y v
+    have h₂ := Blocks.dinf_comm y v
+    have : (20 + 5 * PN.R₁) * C.L ^ eM₁ + 5 ≤ g.side := by
+      rw [hside]
+      have : 1 ≤ C.L ^ eM₁ := Nat.one_le_pow _ _ hL₀
+      nlinarith
+    simp only [pow_zero, mul_one] at hx
+    omega
+  · -- `j = 1`: `y ∈ Ω^𝒴_1 ⊆ Ω₁ ⊆ W`, and the site is within `M_c ≤ M L` of it
+    have hy₁ := ℓ.Ω_one_subset_support hn (h𝒳.chainOuterSeq_Ω_one_subset hL hM₁ heMc hy)
+    refine g.siteNbhd_subset_enlargeSites 1 _ (mem_siteNbhd.2 ⟨y, hy₁, hx.trans ?_⟩)
+    rw [hside, pow_one]
+    nlinarith
+  · -- `j ≥ 2`: `x ∈ Ω^𝒴_{j-1} ⊆ Ω₁ ⊆ W` by the separation of the outer part
+    refine g.subset_enlargeSites 1 _ (ℓ.Ω_one_subset_support hn
+      (h𝒳.chainOuterSeq_Ω_one_subset hL hM₁ heMc
+        ((h𝒳.chainOuterSeq hL M₁ hM₁ heMc).Ω_anti (by omega : 1 ≤ j + 1) ?_)))
+    by_contra hxΩ
+    have hsep := (h𝒳.chainOuterSeq hL M₁ hM₁ heMc).sep (j + 1) (by omega) (by omega) x
+      (mem_compl.2 hxΩ) y hy
+    have : (20 + 5 * PN.R₁) * C.L ^ eM₁ * C.L ^ (j + 1 + 1) ≤ C.L ^ eMc * C.L ^ (j + 1) := by
+      rw [pow_succ C.L (j + 1), ← mul_assoc, mul_right_comm]
+      exact Nat.mul_le_mul_right _ hkey
+    have := hx.trans this
+    rw [mul_assoc] at hsep
+    omega
 
 end AreSmallOld
 
