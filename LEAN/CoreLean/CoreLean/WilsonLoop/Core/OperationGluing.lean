@@ -24,11 +24,14 @@ operation in the components which it may treat (`Label.operationIndex`, `Core/Op
 
 ## Main statements
 
+* `HistoryIndexing.operationIndex_eq_of_collar`: the new index on one side of a free collar.
 * `HistoryIndexing.glues_operation`: `lem:operation-gluing`, (G₀) for `𝐑ϱ`.
 * `HistoryIndexing.labelsLocal_operation`: the clause of (L) on the sets of the labels for `𝐑ϱ`.
 * `HistoryIndexing.operation_locality`: the two, with the width `max {3c + 3, 101}` of
   `prop:operation-locality`.
-* `CubeSystem.width_le`: the widths of the densities of the construction are at most `312`.
+* `CubeSystem.width_le`: the widths of the densities of the construction are at most `312`;
+  `CubeSystem.le_stepWidth_of_R_eq_mul`, `CubeSystem.stepWidth_le_stepWidth_succ`: at a rare step
+  the width of the fresh density does not decrease.
 * `HistoryIndexing.isFresh_step`: the density after a step satisfies the hypothesis `IsFresh`.
 
 ## Implementation notes
@@ -37,15 +40,18 @@ operation in the components which it may treat (`Label.operationIndex`, `Core/Op
   components for every term `t`, the parameter of `Density.rCoreMeanOn`; in the Core those with the
   condition (iv) of `def:treated-components`.  The gluing asks that the marks in a component decide
   whether it belongs to `S t` (`ComponentsLocal`).  The set of all the small and old components has
-  this property (`componentsLocal_smallOldComponents`).
+  this property (`componentsLocal_smallOldComponents`), and so has the Core's set
+  (`componentsLocal_markedOldComponents`, `Core/MarkedOldComponents.lean`).
 * **`IsFresh`.**  The Core reads from the marks of the last step that "a trivial mark belongs to a
   cube of `Λ_n`".  An indexing (`HistoryIndexing`) does not say what its marks mean, so this is a
   hypothesis; the indexing of a density after a step has it (`isFresh_step`).
 * **The parts of (L) which are missing.**  `prop:operation-locality` is stated for (G₀) and for the
-  clause of (L) on the sets of the labels.  The other clauses concern the action of the new term,
-  the measures of its components and the functions of its relic terms, which `thm:r-operation`
-  (ii)–(iv) forms and the terms of `Density.rCoreMeanOn` do not have yet; and the condition (L)
-  itself is not complete (`Density.HistoryIndexing.SatisfiesL`).
+  clause of (L) on the sets of the labels.  The clause on the measures of the components is open
+  work: the component form of a term of `𝐑ϱ` exists (`Density.rCoreMeanFormOn`,
+  `Core/ConstructionROperation.lean`), but the forms of two terms are not compared here.  The other
+  clauses concern the action of the new term and the functions of its relic terms, which
+  `thm:r-operation`(ii)–(iv) forms and the terms of `Density.rCoreMeanOn` do not have yet; and the
+  condition (L) itself is not complete (`Density.HistoryIndexing.SatisfiesL`).
 * **The widths.**  The Core has one number `c` for the width of `ϱ` and that of
   `def:treated-components`(v); `glues_operation` has two.
 
@@ -75,11 +81,30 @@ variable {N : ℕ}
 `prop:operation-locality`). -/
 def operationWidth (c : ℕ) : ℕ := max (3 * c + 3) 101
 
+/-- **A rare step does not decrease the width**, `R_n = L R_{n+1}` (Core, the remark after
+`prop:step-locality`, for the step from the order `0`, whose density is fresh). -/
+theorem CubeSystem.le_stepWidth_of_R_eq_mul (C : CubeSystem) {n : ℕ}
+    (h : C.R n = C.L * C.R (n + 1)) (c : ℕ) : c ≤ C.stepWidth n c := by
+  rw [C.stepWidth_of_R_eq_mul h]
+  omega
+
+/-- **The width of the fresh density does not decrease at a rare step**, `c_{n+2} ≥ c_{n+1}` for
+`R_{n+1} = L R_{n+2}` (Core, the remark after `prop:step-locality`, "as
+`prop:large-field-factors` supposes"): `c_{n+1}` is the width after the step from the order `n`, and
+`c_{n+2}` that after the operation of the order `n + 1` and the step from the order `n + 1`. -/
+theorem CubeSystem.stepWidth_le_stepWidth_succ (C : CubeSystem) {n : ℕ}
+    (h : C.R (n + 1) = C.L * C.R (n + 2)) (c : ℕ) :
+    C.stepWidth n c ≤ C.stepWidth (n + 1) (operationWidth (C.stepWidth n c)) :=
+  le_trans (by rw [operationWidth]; omega) (C.le_stepWidth_of_R_eq_mul h _)
+
 /-- **The widths of the densities of the construction stay bounded** (Core, the remark after
 `prop:step-locality`): the density `ϱ₀` has the width `3`, a step and an operation change the widths
 by `CubeSystem.stepWidth` and `operationWidth`, every step is ordinary, `R_{n+1} = R_n`, or rare,
 `R_n = L R_{n+1}`, and no two consecutive steps are rare.  Then the density of the order `n` has a
-width of at most `312`, and the fresh density of the order `n + 1` one of at most `103`. -/
+width of at most `312`, and the fresh density of the order `n + 1` one of at most `103`.  That the
+widths of the fresh densities do not decrease at a rare step is
+`CubeSystem.le_stepWidth_of_R_eq_mul` at the order `0` and
+`CubeSystem.stepWidth_le_stepWidth_succ` at the others. -/
 theorem CubeSystem.width_le (C : CubeSystem) (hL : 11 ≤ C.L) {w : ℕ → ℕ} (h0 : w 0 = 3)
     (hw : ∀ n < C.k, w (n + 1) = operationWidth (C.stepWidth n (w n)))
     (hR : ∀ n < C.k, C.R (n + 1) = C.R n ∨ C.R n = C.L * C.R (n + 1))
@@ -137,13 +162,16 @@ variable (P) in
 terms belongs to their sets is decided by the marks of the terms in it.  In the Core the set `S t`
 is that of the small and old components with the condition (iv) of `def:treated-components`, which
 is read from the marks of the earlier operations (Core, the proof of
-`lem:local-density-seeds`(i)). -/
+`lem:local-density-seeds`(i)).  It has the property (`componentsLocal_markedOldComponents`,
+`Core/MarkedOldComponents.lean`), and so has the set of all the small and old components, without
+(iv) (`componentsLocal_smallOldComponents`). -/
 def ComponentsLocal (S : ϱ.ComponentSets) : Prop :=
   ∀ (t t' : ϱ.Index) (X : Finset (C.pi n hn).Idx), (ϱ.term t).label.IsSmallOld P X →
     (ϱ.term t').label.IsSmallOld P X →
       C.AgreeOn ((C.pi n hn).unionSites X) (I.index t) (I.index t') → (X ∈ S t ↔ X ∈ S t')
 
-/-- The sets of all the small and old components are local. -/
+/-- The sets of all the small and old components, without the condition (iv) of
+`def:treated-components`, are local. -/
 theorem componentsLocal_smallOldComponents :
     I.ComponentsLocal P fun t ↦ (ϱ.term t).label.smallOldComponents P := fun _ _ _ h h' _ ↦
   iff_of_true (Label.mem_smallOldComponents.2 h) (Label.mem_smallOldComponents.2 h')
@@ -216,22 +244,6 @@ theorem freeCollar {K : Finset (C.r n hn).Idx} {w : ℕ}
 
 end Fresh
 
-/-- The label of a term whose index is that of `t'` in `K` and trivial, as that of `t'`, on the `w`
-layers outside agrees with the label of `t'` in `K`. -/
-theorem LabelsLocal.agreeIn {w : ℕ} (hL : I.LabelsLocal w) {K : Finset (C.r n hn).Idx}
-    (hin : ∀ q : C.HistorySlot n hn, q.sites ⊆ (C.r n hn).unionSites K → I.index t q = I.index t' q)
-    (hout : ∀ q : C.HistorySlot n hn, q.sites ⊆ (C.r n hn).unionSites (enlargeIter w K \ K) →
-      I.index t q = I.trivialMark ∧ I.index t' q = I.trivialMark) :
-    (ϱ.term t).label.AgreeIn (ϱ.term t').label ((C.r n hn).unionSites K) := by
-  refine (hL K t t' fun q hq ↦ ?_).mono (unionSites_mono (subset_enlargeIter _ _))
-  by_cases h : q.sites ⊆ (C.r n hn).unionSites K
-  · exact hin q h
-  · obtain ⟨h₁, h₂⟩ := hout q (by
-      have hq := Set.mem_ofPred.1 hq
-      rw [CubeSystem.HistorySlot.sites, sites_subset_unionSites_iff q.side_dvd] at hq h ⊢
-      exact mem_sdiff.2 ⟨hq, h⟩)
-    rw [h₁, h₂]
-
 /-! ### The indexing of the density after an operation -/
 
 section Operation
@@ -261,6 +273,59 @@ theorem index_operation (i : J)
       (ϱ.term i).label.SmallOldChoice P.toOperationParams (S i)) :
     (operation D hL 𝔫 s c 𝔱 hS hF).index ⟨i, p⟩ =
       (ϱ.term i).label.operationIndex m (I.index i) p := rfl
+
+omit [CompactSpace G.carrier] [NeZero N] in
+include hS hF in
+/-- **The index after an operation is determined on one side of a free collar** (Core, the proof of
+`lem:operation-gluing`): if the index of `t` is that of `t₁` in `K`, and both are trivial on a
+collar of `w'` layers about the boundary of `K`, then in `K` the small and old components of `t` are
+those of `t₁`, the operation may treat the same of them, and with the same answers the index of the
+new term of `t` is that of the new term of `t₁`. -/
+theorem operationIndex_eq_of_collar (hloc : I.ComponentsLocal P.toOperationParams S) {w w' : ℕ}
+    (hL' : I.LabelsLocal w) (hw : w ≤ w') (hc : 3 * P.width + 3 ≤ w')
+    {K : Finset (C.r n hn).Idx} {t₁ : ϱ.Index}
+    (hin : ∀ q : C.HistorySlot n hn, q.sites ⊆ (C.r n hn).unionSites K →
+      I.index t q = I.index t₁ q)
+    (hcol : ∀ q : C.HistorySlot n hn,
+      q.sites ⊆ (C.r n hn).unionSites (enlargeIter w' K \ shrink w' K) →
+        I.index t q = I.trivialMark ∧ I.index t₁ q = I.trivialMark)
+    {p : (ϱ.term t).label.Orientations (S t) ×
+      (ϱ.term t).label.SmallOldChoice P.toOperationParams (S t)}
+    {p₁ : (ϱ.term t₁).label.Orientations (S t₁) ×
+      (ϱ.term t₁).label.SmallOldChoice P.toOperationParams (S t₁)}
+    (hp : ∀ X ∈ S t, ∀ x ∈ (C.pi n hn).unionSites X, x ∈ (C.r n hn).unionSites K →
+      (C.pi n hn).unionSites X ⊆ (C.r n hn).unionSites K →
+        Label.operationAnswers p X = Label.operationAnswers p₁ X)
+    {q : C.HistorySlot n hn} (hq : q.sites ⊆ (C.r n hn).unionSites K) :
+    (ϱ.term t).label.operationIndex m (I.index t) p q =
+      (ϱ.term t₁).label.operationIndex m (I.index t₁) p₁ q := by
+  -- the labels agree in `K`, so the small and old components which meet `K` are the same
+  have hag : (ϱ.term t).label.AgreeIn (ϱ.term t₁).label ((C.r n hn).unionSites K) :=
+    hL'.agreeIn hin fun q hq ↦ hcol q (hq.trans (unionSites_mono
+      (sdiff_subset_sdiff (enlargeIter_mono_left hw K) (shrink_subset _ _))))
+  have hf := freeCollar hF fun q hq ↦ (hcol q hq).1
+  have hf₁ := freeCollar hF fun q hq ↦ (hcol q hq).2
+  have hs : ∀ X x, x ∈ (C.pi n hn).unionSites X → x ∈ (C.r n hn).unionSites K →
+      ((ϱ.term t).label.IsSmallOld P.toOperationParams X ↔
+        (ϱ.term t₁).label.IsSmallOld P.toOperationParams X) := fun X x hx hxK ↦
+    hag.isSmallOld_iff_of_freeCollar hf hf₁ hc hx hxK
+  -- each lies in `K`, where the marks are the same
+  have hXK : ∀ X x, (ϱ.term t).label.IsSmallOld P.toOperationParams X →
+      x ∈ (C.pi n hn).unionSites X → x ∈ (C.r n hn).unionSites K →
+        (C.pi n hn).unionSites X ⊆ (C.r n hn).unionSites K := fun X x hX hx hxK ↦
+    (unionSites_subset_cover (C.pi_side_dvd_r hn) X).trans (unionSites_mono
+      ((hf.cover_subset_shrink (by omega) hX.mem_largeComponents hx hxK).trans
+        (shrink_subset _ _)))
+  obtain ⟨x, hx⟩ := q.sites_nonempty
+  refine Label.operationIndex_congr (hS _) (hS _) (hin q hq) (fun X hqX ↦ ?_) fun X hX hqX ↦
+    hp X hX x (hqX hx) (hq hx)
+      (hXK X x (Label.mem_smallOldComponents.1 (hS t hX)) (hqX hx) (hq hx))
+  have hsX := hs X x (hqX hx) (hq hx)
+  by_cases hX : (ϱ.term t).label.IsSmallOld P.toOperationParams X
+  · exact hloc t t₁ X hX (hsX.1 hX) fun q' hq' ↦
+      hin q' ((Set.mem_ofPred.1 hq').trans (hXK X x hX (hqX hx) (hq hx)))
+  · exact iff_of_false (fun h ↦ hX (Label.mem_smallOldComponents.1 (hS _ h))) fun h ↦
+      hX (hsX.2 (Label.mem_smallOldComponents.1 (hS _ h)))
 
 /-- **`lem:operation-gluing`** (Core): if (G₀) and the clause of (L) on the sets of the labels hold
 for a fresh density with the width `w`, then (G₀) holds for `𝐑ϱ` with every width `w' ≥ w` with
@@ -294,80 +359,23 @@ theorem glues_operation (hloc : I.ComponentsLocal P.toOperationParams S) (hJ : �
     dsimp only
     split_ifs
     exacts [(hold q hq).1, (hold q hq).2]
-  -- its label agrees with the first one in `K` and with the second one outside
-  have hcol : ∀ K' : Finset (C.r n hn).Idx, enlargeIter w K' \ K' ⊆
-      enlargeIter w' K' \ shrink w' K' := fun K' ↦
-    sdiff_subset_sdiff (enlargeIter_mono_left hw K') (shrink_subset _ _)
-  have h₁ : (ϱ.term t).label.AgreeIn (ϱ.term i₁.1).label ((C.r n hn).unionSites K) :=
-    hL'.agreeIn ht₁ fun q hq ↦ by
-      have hq := hq.trans (unionSites_mono (hcol K))
-      exact ⟨ht₀ q hq, (hold q hq).1⟩
-  have h₂ : (ϱ.term t).label.AgreeIn (ϱ.term i₂.1).label ((C.r n hn).unionSites Kᶜ) :=
-    hL'.agreeIn ht₂ fun q hq ↦ by
-      have hq := hq.trans (unionSites_mono ((hcol Kᶜ).trans (collar_compl w' K).subset))
-      exact ⟨ht₀ q hq, (hold q hq).2⟩
-  -- so the small and old components are those of the first in `K` and of the second outside
-  have hf := freeCollar hF ht₀
-  have hf₁ := freeCollar hF fun q hq ↦ (hold q hq).1
-  have hf₂ := freeCollar hF fun q hq ↦ (hold q hq).2
-  have hs₁ : ∀ X x, x ∈ (C.pi n hn).unionSites X → x ∈ (C.r n hn).unionSites K →
-      ((ϱ.term t).label.IsSmallOld P.toOperationParams X ↔
-        (ϱ.term i₁.1).label.IsSmallOld P.toOperationParams X) := fun X x hx hxK ↦
-    h₁.isSmallOld_iff_of_freeCollar hf hf₁ hc hx hxK
-  have hs₂ : ∀ X x, x ∈ (C.pi n hn).unionSites X → x ∈ (C.r n hn).unionSites Kᶜ →
-      ((ϱ.term t).label.IsSmallOld P.toOperationParams X ↔
-        (ϱ.term i₂.1).label.IsSmallOld P.toOperationParams X) := fun X x hx hxK ↦
-    h₂.isSmallOld_iff_of_freeCollar hf.compl hf₂.compl hc hx hxK
-  -- each lies on one side, where the marks are those of the first or of the second
-  have hdvd := C.pi_side_dvd_r hn
-  have hX₁ : ∀ X x, (ϱ.term t).label.IsSmallOld P.toOperationParams X →
-      x ∈ (C.pi n hn).unionSites X → x ∈ (C.r n hn).unionSites K →
-        (C.pi n hn).unionSites X ⊆ (C.r n hn).unionSites K := fun X x hX hx hxK ↦
-    (unionSites_subset_cover hdvd X).trans (unionSites_mono
-      ((hf.cover_subset_shrink (by omega) hX.mem_largeComponents hx hxK).trans
-        (shrink_subset _ _)))
-  have hX₂ : ∀ X x, (ϱ.term t).label.IsSmallOld P.toOperationParams X →
-      x ∈ (C.pi n hn).unionSites X → x ∈ (C.r n hn).unionSites Kᶜ →
-        (C.pi n hn).unionSites X ⊆ (C.r n hn).unionSites Kᶜ := fun X x hX hx hxK ↦
-    (unionSites_subset_cover hdvd X).trans (unionSites_mono
-      ((hf.compl.cover_subset_shrink (by omega) hX.mem_largeComponents hx hxK).trans
-        (shrink_subset _ _)))
-  -- so the components which the operation may treat are those of the first and of the second
-  have hS₁ : ∀ X x, x ∈ (C.pi n hn).unionSites X → x ∈ (C.r n hn).unionSites K →
-      (X ∈ S t ↔ X ∈ S i₁.1) := fun X x hx hxK ↦ by
-    by_cases hX : (ϱ.term t).label.IsSmallOld P.toOperationParams X
-    · exact hloc t i₁.1 X hX ((hs₁ X x hx hxK).1 hX) fun q hq ↦
-        ht₁ q ((Set.mem_ofPred.1 hq).trans (hX₁ X x hX hx hxK))
-    · exact iff_of_false (fun h ↦ hX (Label.mem_smallOldComponents.1 (hS _ h))) fun h ↦
-        hX ((hs₁ X x hx hxK).2 (Label.mem_smallOldComponents.1 (hS _ h)))
-  have hS₂ : ∀ X x, x ∈ (C.pi n hn).unionSites X → x ∈ (C.r n hn).unionSites Kᶜ →
-      (X ∈ S t ↔ X ∈ S i₂.1) := fun X x hx hxK ↦ by
-    by_cases hX : (ϱ.term t).label.IsSmallOld P.toOperationParams X
-    · exact hloc t i₂.1 X hX ((hs₂ X x hx hxK).1 hX) fun q hq ↦
-        ht₂ q ((Set.mem_ofPred.1 hq).trans (hX₂ X x hX hx hxK))
-    · exact iff_of_false (fun h ↦ hX (Label.mem_smallOldComponents.1 (hS _ h))) fun h ↦
-        hX ((hs₂ X x hx hxK).2 (Label.mem_smallOldComponents.1 (hS _ h)))
   -- the choice with the answers of the first in `K` and of the second outside
   obtain ⟨p, hp⟩ := Label.exists_operationAnswers_eq (hS t)
     (fun X ↦ (C.pi n hn).unionSites X ⊆ (C.r n hn).unionSites K) p₁ p₂
   refine ⟨⟨⟨t, hJ t⟩, p⟩, funext fun q ↦ ?_⟩
-  obtain ⟨x, hx⟩ := q.sites_nonempty
   by_cases hq : q.sites ⊆ (C.r n hn).unionSites K
   · rw [ite_eq_left hq]
-    refine Label.operationIndex_congr (hS _) (hS _) (ht₁ q hq)
-      (fun X hqX ↦ hS₁ X x (hqX hx) (hq hx)) fun X hX hqX ↦ ?_
-    rw [hp X hX]
-    exact ite_eq_left
-      (hX₁ X x (Label.mem_smallOldComponents.1 (hS t hX)) (hqX hx) (hq hx))
+    exact operationIndex_eq_of_collar hS hF hloc hL' hw hc ht₁
+      (fun q hq ↦ ⟨ht₀ q hq, (hold q hq).1⟩)
+      (fun X hX _ _ _ hXK ↦ (hp X hX).trans (ite_eq_left hXK)) hq
   · rw [ite_eq_right hq]
-    have hq := (sites_subset_unionSites_compl_iff q.side_dvd).2 hq
-    refine Label.operationIndex_congr (hS _) (hS _) (ht₂ q hq)
-      (fun X hqX ↦ hS₂ X x (hqX hx) (hq hx)) fun X hX hqX ↦ ?_
-    rw [hp X hX]
-    refine ite_eq_right fun h ↦ ?_
-    have := hq hx
-    rw [unionSites_compl, mem_compl] at this
-    exact this (h (hqX hx))
+    refine operationIndex_eq_of_collar hS hF hloc hL' hw hc ht₂ (fun q hq ↦ ?_)
+      (fun X hX x hx hxK _ ↦ (hp X hX).trans (ite_eq_right fun h ↦ ?_))
+      ((sites_subset_unionSites_compl_iff q.side_dvd).2 hq)
+    · rw [collar_compl w' K] at hq
+      exact ⟨ht₀ q hq, (hold q hq).2⟩
+    · rw [unionSites_compl, mem_compl] at hxK
+      exact hxK (h hx)
 
 omit hS in
 /-- The label of a term of `𝐑ϱ` is the new label of the operation. -/
