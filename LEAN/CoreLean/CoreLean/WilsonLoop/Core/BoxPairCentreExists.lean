@@ -269,8 +269,8 @@ theorem HasSupportBackgroundField.exists_isBoxPairCentreAt {r : ℝ} {hr : G.IsL
     (TransportRule.ofRetained C.toScales hr hG t) n ℓ P.toOperationParams X hX ε hε
     (h16.trans (by linarith)) (h5.trans (by linarith)) V hV
   have hfree := (hc.property C h𝔫.L_eq h𝔫.eMc_le_mT hM₂
-    (TransportRule.ofRetained C.toScales hr hG t) n ℓ.ord_le hX.one_le _ _ hX.isFreeDataRegion V V (2 * ε) (GField.self_mem_extensions _ V)
-    (hV.mono (by linarith)) (by nlinarith) (by
+    (TransportRule.ofRetained C.toScales hr hG t) n ℓ.ord_le hX.one_le _ _ hX.isFreeDataRegion V V
+    (2 * ε) (GField.self_mem_extensions _ V) (hV.mono (by linarith)) (by nlinarith) (by
       have := hc.one_le
       nlinarith)).holomorphic
   have key := H C h𝔫.L_eq eMc h𝔫.eMc_le_mT hM₂ hMc t n ℓ.ord_le _ _ hX.isFreeDataRegion _ V εp εb α

@@ -170,7 +170,9 @@ end MinimiserConstants
 be numbers of `thm:minimiser` at which its conclusion holds, `Kd` numbers at which
 `thm:background-field` holds on the supports, `M_c ≥ L R₂ M₁` a block size of the minimal sequences,
 and `c₁₀`, `C₁₄` numbers of `prop:box-general`(i).  Then there are a smaller `c₁₀' > 0` and a larger
-`C₁₄'` with which both (i) and (iii) hold.
+`C₁₄'` with which both (i) and (iii) hold.  The hypothesis `1 ≤ B₈` is harmless: (i) holds
+with every larger `B₈`, which is a factor of upper bounds there, so that `B₈` can be taken at least
+`1`.
 
 The Core's proof: `α = B₃B₈M⁶ε` is the constant of the regularity of `U^r_0`, and
 `ϑ = C_sα + C₁₄M⁷ε/5` bounds the averages (`cor:axial-straight`); the restriction of `U^r_0` to
