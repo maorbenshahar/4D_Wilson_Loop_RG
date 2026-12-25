@@ -851,6 +851,7 @@ public import CoreLean.WilsonLoop.Core.LevelFamilyChain
 public import CoreLean.WilsonLoop.Core.LevelFamilyIdentity
 public import CoreLean.WilsonLoop.Core.LevelFeynmanVertexFamilies
 public import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
+public import CoreLean.WilsonLoop.Core.LevelFluctuationStep
 public import CoreLean.WilsonLoop.Core.LevelFormBlochFamilies
 public import CoreLean.WilsonLoop.Core.LevelFormLandauOperator
 public import CoreLean.WilsonLoop.Core.LevelFormOperators
