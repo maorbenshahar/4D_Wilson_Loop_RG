@@ -42,6 +42,9 @@ the fluctuations keep the configurations regular and that the minimal configurat
   `thm:background-field`(iii), `lem:support-moved-minimiser`): the moved minimiser stays within
   `O(t)` of the minimal configuration of the averages, uniformly in the depth, from the stability
   of the regular fields under the small moves (`restrict_move_mem_regularFields_torus`).
+* `ZeroCouplingSetting.eventually_fieldAverage_chainMovedMinimiser` (Core
+  `thm:background-field`(iii), `def:minimal`): the averages of the moved minimiser are the field
+  of the fluctuation.
 * `ZeroCouplingSetting.eventually_chainMovedMinimiser_critical` (Core
   `thm:background-field`(iii), `def:minimal`): the moved minimiser is the minimal configuration of
   its averages.
@@ -166,24 +169,27 @@ theorem exists_torusMovedField_eq_move_of_mem_chainRegularLevel (P : ZeroCouplin
     _ ≤ Cf * (c₀ / Cf) := mul_le_mul_of_nonneg_left (htc.trans hcCf) hCf.le
     _ = c₀ := by field_simp
 
-/-- **The moved minimiser is the minimal configuration of its averages** (Core,
+/-- **The moved minimiser has the field of the fluctuation as its averages** (Core,
 `thm:background-field`(iii), `def:minimal`), in the regime, for a connected group: there is a
-number `c > 0` such that on every torus of the chain, at every level
-`j + 1 ≤ n + 1`, for every regular configuration `U` of the level `j + 1` with the constant `c`,
-the moved minimiser `U_j(A)` of every fluctuation with `g ‖A(b)‖ ≤ t ≤ c` satisfies
-`U_j(M^j U_j(A)) = U_j(A)`.
+number `c > 0` such that on every torus of the chain, at every level `j + 1 ≤ n + 1`, for every
+regular configuration `U` of the level `j + 1` with the constant `c`, the moved minimiser `U_j(A)`
+of every fluctuation with `g ‖A(b)‖ ≤ t ≤ c` satisfies `M^j U_j(A) = e^{iB'(gA)} V^{(j)}`
+(`torusMovedField`).
 
 `U_j(A) = U_j(W')` is the minimal configuration of the data `W' = e^{iB}M^j U`, a small move of
 regular data (`exists_torusMovedField_eq_move_of_mem_chainRegularLevel`); these are regular with
 `a^v_1` (`MinimiserConstants.exists_torusBackground_move_eq_gauge`, `thm:background-field`(iii)), so
-that `M^j U_j(W') = W'` (`torusAverageMinimiser_torusBackground`). -/
-theorem eventually_chainMovedMinimiser_critical [ConnectedSpace G.carrier] :
+that `M^j U_j(W') = W'` (`fieldAverage_torusBackground`). -/
+theorem eventually_fieldAverage_chainMovedMinimiser [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ c > (0 : ℝ), ∀ n m : ℕ,
       ∀ j (hj : j + 1 ≤ (P.chainScales n m).k) (g t : ℝ), 0 ≤ g → 0 ≤ t → t ≤ c →
       ∀ U ∈ P.chainRegularLevel n m c (j + 1) hj,
       ∀ A ∈ fluctDomain G.lieInput_of_compactSpace g t,
-        P.chainAverageMinimiser n m j (Nat.le_of_succ_le hj)
-          (P.chainMovedMinimiser n m j hj g U A) = P.chainMovedMinimiser n m j hj g U A := by
+        fieldAverage (P.chainScales n m) P.isLogRadius j (Nat.le_of_succ_le hj)
+            (P.chainMovedMinimiser n m j hj g U A) =
+          torusMovedField P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+            Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj g
+            (fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) hj U) A := by
   obtain ⟨Mc, _B₆, -, hreg⟩ :=
     MinimiserConstants.exists_torusBackground_move_eq_gauge G.lieInput_of_compactSpace L
   filter_upwards [eventually_le_pow_e G L Mc] with P hMc
@@ -197,10 +203,29 @@ theorem eventually_chainMovedMinimiser_critical [ConnectedSpace G.carrier] :
     Scales.le_mT_torusChain P.R j (Nat.le_of_succ_le hj))
   have hW := (hreg (Nat.le_of_succ_le hj) hfit (by rw [hfit.L_eq]; exact hMc) P.twentySeven_le_R
     le_rfl hdata B hB hBc).1
-  dsimp only [chainMovedMinimiser, chainAverageMinimiser]
+  dsimp only [chainMovedMinimiser]
   rw [hmove]
-  exact torusAverageMinimiser_torusBackground (MinimiserConstants.Fits.two_mul_L_le (K := P.K) hfit)
+  exact fieldAverage_torusBackground (MinimiserConstants.Fits.two_mul_L_le (K := P.K) hfit)
     _ (P.isMinimalOrbit.minimalOrbit_univ hfit) P.K.a₁v_pos.le hW
+
+/-- **The moved minimiser is the minimal configuration of its averages** (Core,
+`thm:background-field`(iii), `def:minimal`), in the regime, for a connected group: there is a
+number `c > 0` such that on every torus of the chain, at every level
+`j + 1 ≤ n + 1`, for every regular configuration `U` of the level `j + 1` with the constant `c`,
+the moved minimiser `U_j(A)` of every fluctuation with `g ‖A(b)‖ ≤ t ≤ c` satisfies
+`U_j(M^j U_j(A)) = U_j(A)`: its averages are the field `W'` of which it is the minimal
+configuration (`eventually_fieldAverage_chainMovedMinimiser`). -/
+theorem eventually_chainMovedMinimiser_critical [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ c > (0 : ℝ), ∀ n m : ℕ,
+      ∀ j (hj : j + 1 ≤ (P.chainScales n m).k) (g t : ℝ), 0 ≤ g → 0 ≤ t → t ≤ c →
+      ∀ U ∈ P.chainRegularLevel n m c (j + 1) hj,
+      ∀ A ∈ fluctDomain G.lieInput_of_compactSpace g t,
+        P.chainAverageMinimiser n m j (Nat.le_of_succ_le hj)
+          (P.chainMovedMinimiser n m j hj g U A) = P.chainMovedMinimiser n m j hj g U A := by
+  filter_upwards [eventually_fieldAverage_chainMovedMinimiser] with P ⟨c, hc, h⟩
+  refine ⟨c, hc, fun n m j hj g t hg ht htc U hU A hA ↦ ?_⟩
+  dsimp only [chainAverageMinimiser, torusAverageMinimiser]
+  rw [h n m j hj g t hg ht htc U hU A hA]
 
 /-- **The moved minimiser is a gauge transform of `e^{ia₀𝓗} U_j(M^j U)`** (Core,
 `thm:fluctuation-coordinates`(i), `thm:background-field`(ii)–(iii), `eq:moved-minimiser`,

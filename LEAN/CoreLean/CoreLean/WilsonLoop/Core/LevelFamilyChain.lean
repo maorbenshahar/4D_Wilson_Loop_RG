@@ -8,18 +8,28 @@ public import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
 public import CoreLean.WilsonLoop.Core.FluctuationIntegralTheorem
 public import CoreLean.WilsonLoop.Core.JacobianDomainTerms
 public import CoreLean.WilsonLoop.Core.JacobianLevelPassage
+public import CoreLean.WilsonLoop.Core.JacobianRatioBridge
 public import CoreLean.WilsonLoop.Core.LevelCubeSystem
 public import CoreLean.WilsonLoop.Core.LevelFamilyIdentity
+public import CoreLean.WilsonLoop.Core.LevelOrderZeroStep
+public import CoreLean.WilsonLoop.Core.LevelSmallFieldStep
+public import CoreLean.WilsonLoop.Core.LevelStepData
+public import CoreLean.WilsonLoop.Core.LinearisedFormBridge
 public import CoreLean.WilsonLoop.Core.LogNormalisation
+public import CoreLean.WilsonLoop.Core.MovedMinimiserBridge
 public import CoreLean.WilsonLoop.Core.OldActionTotals
 public import CoreLean.WilsonLoop.Core.OldFamilyChain
 public import CoreLean.WilsonLoop.Core.OldFamilyCoefficient
 public import CoreLean.WilsonLoop.Core.OldTermData
+public import CoreLean.WilsonLoop.Core.OldTermSum
+public import CoreLean.WilsonLoop.Core.OrderZeroStep
 public import CoreLean.WilsonLoop.Core.PairQuadAdmissible
 public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
 public import CoreLean.WilsonLoop.Core.RegularTermsAdd
 public import CoreLean.WilsonLoop.Core.RegularTermsChangeLevel
+public import CoreLean.WilsonLoop.Core.StepDataMonoClass
 public import CoreLean.WilsonLoop.Core.StepMomentDilation
+public import CoreLean.WilsonLoop.Core.StepSettingNumbers
 public import CoreLean.WilsonLoop.Core.StepWalksActStep
 public import CoreLean.WilsonLoop.Core.WalkFamilySecondEntry
 
@@ -49,10 +59,13 @@ are its projections: `exists_localRegularTerms_normalisationFamily_chain`
 
 * `ZeroCouplingSetting.exists_regularTerms_regularLevelSets_step` (sorried): the families of order
   zero give the normalisations on the regular minimal configurations of every level; and if the
-  families of the fluctuation integral of the levels below give their integrals on the regular
-  minimal configurations, there are such families for the level.
-* `ZeroCouplingSetting.exists_regularTerms_regularLevelSets`: the same without the hypothesis on the
-  levels below, by strong induction on the level.
+  step functionals of the levels below are given on the regular minimal configurations by families
+  which are continuous in a parameter of the couplings, so is the step functional of the level, with
+  the same constants.
+* `ZeroCouplingSetting.exists_hasStepFamilyChainOver`: the same without the hypothesis on the levels
+  below, by strong induction on the level.
+* `ZeroCouplingSetting.exists_regularTerms_regularLevelSets`: hence families for the two parts, the
+  one of the fluctuation integral being the difference `𝐄_fl = 𝐄 - 𝐄_0`.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.exists_regularTerms_level_chain`: hence, along the chain
   and at every level, the families of order zero and the families of the fluctuation integral are
   regular with common constants, give the two parts of the step functional, and agree on the small
@@ -65,17 +78,26 @@ are its projections: `exists_localRegularTerms_normalisationFamily_chain`
 
 ## Implementation notes
 
-* **One statement for the two parts and all levels.**  The potentials of the step `j + 1` contain
-  the whole families `𝐄^{(i)}` of the earlier levels (Core `def:old-terms`), so the proof for the
-  part `𝐄_fl` needs both parts of the old families, in one pair setting and with one choice of the
-  constants (`HasNormalisationFamilyChain.hasFamilyChain_levelStepFunctional`).  Two theorems which
-  each choose their own cannot be combined.  And families of regular terms are not transported
-  between the units of two steps (`def:regular-terms` is stated in the units of a sequence of
-  domains), so the old families are needed on the tori of the one chain of the step `n + 1`: hence
-  every level `j`, as the family of order zero has it.  The Core states `thm:small-field-step` in
-  this way, at every `n < k` for the spacings `a_0, …, a_k` of a torus.
+* **The induction is on the whole family, with one bound.**  The potentials of the step `j + 1`
+  contain the whole families `𝐄^{(i)}` of the earlier levels (Core `def:old-terms`), and Core
+  `thm:small-field-step` has one bound `E_0` for them, in the hypothesis and in the conclusion: the
+  three parts of the new family are at most `E_0/3` each.  With a hypothesis on the parts `𝐄_0` and
+  `𝐄_fl`, each with the bound `E₀`, the old families would have the bound `2 E₀`, for which the
+  theorem is not stated.  So the step is stated for the whole family.  The part `𝐄_fl` is the
+  difference `𝐄 - 𝐄_0` afterwards, with the sum of the two bounds, as in [WL] `prop:coefficients`.
+* **The parameter.**  Core `thm:small-field-step`(v): if the couplings, the coefficients and the old
+  families are continuous in a parameter `h` of a metric space, at the real pairs, so is the new
+  family.  The families of the induction are therefore functions of `h`
+  (`HasStepFamilyChainOver`); without a parameter it is a point.  The parameter space is a
+  metric space in any universe.  Upstream's `StepTheorem.cont` is stated for the metric spaces in
+  `Type`; this is enough, since the continuity is a matter of sequences.
+* **All the levels of one chain.**  Families of regular terms are not transported between the units
+  of two steps (`def:regular-terms` is stated in the units of a sequence of domains), so the old
+  families are needed on the tori of the one chain of the step `n + 1`: hence every level `j`, as
+  the family of order zero has it.  The Core states `thm:small-field-step` in this way, at every
+  `n < k` for the spacings `a_0, …, a_k` of a torus.
 * **What it says beyond its two projections**: the numbers `K` and the constants `α` are the same
-  for both parts, and the part `𝐄_fl` is given at every level and not at the last one only.  Both
+  for both parts, and the families are given at every level and not at the last one only.  Both
   are in Core `thm:small-field-step`, whose numbers `κ` and `M ≥ M''(κ, B_r)` are any large ones and
   whose constants `(ᾱ₀, ᾱ₁, E₀)` depend on `κ`, `M`, `B_r`, `L` and `G` only.
 * **The order of the choices** is that of the Core: `K` (with `κ`) before the regime, that is,
@@ -107,21 +129,24 @@ are its projections: `exists_localRegularTerms_normalisationFamily_chain`
 
 ## What is owed
 
-The step.  Its part `𝐄_0` uses the results listed in the proof below.  Upstream has proved the
-agreement of its terms under grid maps (Core `lem:pair-terms`(iii), `PairTerms.pair_terms_iii`) and
-`lem:minimal-sums` (`minimal_sums_complete`) in its own setting `PairTerms.Setting`; what remains is
-the dictionary from that setting to the pair settings of the levels (`levelPairSetting`), and the
-assembly of the terms into one family.  The part `𝐄_fl` needs
+The step.  The families `𝐄_0` use the results listed in the proof below.  Upstream has proved the
+agreement of their terms under grid maps (Core `lem:pair-terms`(iii), `PairTerms.pair_terms_iii`)
+and `lem:minimal-sums` (`minimal_sums_complete`) in its own setting `PairTerms.Setting`; what
+remains is the dictionary from that setting to the pair settings of the levels
+(`levelPairSetting`), and the assembly of the terms into one family.
 
-* Core `prop:localised-action` (the potentials `𝐕(Y; A)` of the step and their transport by grid
-  maps; upstream has (i), `localised_action_i`) and `thm:fluctuation-integral`(ii) at the pairs of
-  the spaces `𝔘^c_{j+1}`; the theorem for abstract data is
-  `IsFluctuationIntegralSetting.fluctuation_integral`;
-* Core `prop:activity-locality`, the transport of the activities and of `𝖤(X)` by grid maps, from
-  which `thm:small-field-step`(ii) and with it the agreement and the covariance
-  `def:regular-terms`(v), (vi) follow;
-* the covariance of the sum, `def:regular-terms`(iv), which the Core proves in
-  `thm:small-field-step`(i) through the density of the averages of the fluctuation field.
+For the whole families upstream has proved `thm:small-field-step` in its own setting of a step on a
+torus (`WalkFamilies.StepTheorem`): the new terms are regular with the constants of the old ones,
+they correspond under grid maps, they give the integral, and they are continuous in the couplings.
+What remains is
+
+* the levels of the chain as steps of that setting (`StepGeometry`, `StepCouplings`), with the old
+  families of `exists_isOldFamilyChain` and the coefficients `β_1, …, β_j` as their reference
+  coefficients (`exists_isRefCoefficient_isOldFamilyChain`);
+* its integral as the one of the step functional, on the regular minimal configurations and near
+  `B = 0`;
+* the agreement of two tori of the chain from the correspondence under grid maps
+  (`Cover.IsCover.exists_gridMap`).
 
 The change of units is proved: the step functionals, the old actions and the moments of the earlier
 levels on the tori of the step `n + 1` are those of their own chains
@@ -133,7 +158,7 @@ levels on the tori of the step `n + 1` are those of their own chains
   `eq:beta-split`, `eq:beta-definition`.
 * Supplement `S-lem:zero-order-family`.
 * Core `def:regular-terms`, `def:old-terms`, `lem:pair-terms`(ii), (iii),
-  `prop:localised-action`, `thm:fluctuation-integral`, `prop:activity-locality`,
+  `prop:localised-action`, `thm:fluctuation-integral`, `prop:coupling-continuity`,
   `thm:small-field-step`, `def:reference-coefficient`, `eq:small-domain-agreement`.
 -/
 
@@ -148,6 +173,8 @@ namespace CoreLean.WilsonLoop
 
 open Lattices SeqDom SequenceAverages SequenceIndex MultiscaleAverages RetainedSmallField
   RetainedVariational RetainedGauge Cover
+
+universe u
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 
@@ -179,34 +206,43 @@ regular constant `ρ > 0` with the following two properties.
 * **The families of order zero.** At every level `j + 1 ≤ n + 1` of every step there are families
   along the chain which give the normalisation `Z^{(j)}` on the regular minimal configurations of
   the level with the constant `ρ` (`regularLevelSets`, `HasNormalisationFamilyChainOn`).
-* **The families of the fluctuation integral.**  There are `γ > 0` and `C > 0` such that, for
-  couplings and thresholds of a small step (`IsStepRegime γ C`), at every level `j + 1 ≤ n + 1` of
-  every step, if `β_1, …, β_j` are the limits of the moments (`HasLimitCoefficients`) and the
-  fluctuation integrals of all the levels `i + 1 < j + 1` are given on the regular minimal
-  configurations by families along the chain with the numbers `K` and the constants `α`
-  (`HasFluctFamilyChainOn`), then so is the fluctuation integral of the level `j + 1`.
+* **The whole families.**  There are `γ > 0` and `C > 0` such that the following holds for
+  thresholds `ϑ`, a metric space of parameters `h`, and couplings `g(h)` and coefficients `β(h)`,
+  where `ϑ`, `g(h)` are those of a small step for every `h` (`IsStepRegime γ C`).  Let
+  `j + 1 ≤ n + 1` be a level of a step at which the `β_i(h)`, `1 ≤ i ≤ j`, are the limits of the
+  moments (`HasLimitCoefficients`) and, with the `g_i(h)`, `i ≤ j`, continuous in `h`.  If the step
+  functionals of all the levels `i + 1 < j + 1` are given on the regular minimal configurations by
+  families along the chain which are continuous in `h` at the real pairs, with the numbers `K` and
+  the constants `α` (`HasStepFamilyChainOver`), then so is the step functional of the level `j + 1`.
 
-None of the choices depends on `n`, `m`, `j`, `ϑ`, `g` or `β`, and the constants `α` and `ρ` of the
-conclusion are those of the hypothesis.  The fluctuation integral is given through its exponential
-and with one constant for each torus, as in Core `eq:step-torus-identity`: the set may be
-disconnected, so that a logarithm could be off by a multiple of `2πi`.  This is enough for the
-hypothesis of the next step, which reads exponentials of differences of the old action
-(`torusExponent_eq`).
+None of the choices depends on `n`, `m`, `j`, `ϑ`, `g`, `β` or the space of the parameters, and the
+constants `α` and `ρ` of the conclusion are those of the hypothesis: as in the Core, one bound `E₀`
+for the whole family (`thm:small-field-step`(i), where `E_0 = max{1, 3C_det, 66d(M+1)⁴e^{15κ}}`
+leaves a third of it to each of the three parts of the new family).  The step functional is given
+through its exponential and with one constant for each torus, as in Core `eq:step-torus-identity`:
+the set may be disconnected, so that a logarithm could be off by a multiple of `2πi`.  This is
+enough for the hypothesis of the next step, which reads exponentials of differences of the old
+action (`torusExponent_eq`).
 
 That the moves of the fluctuations stay in the set, by the relation `ρ/L² + C_U ϑ_j ≤ ρ`, is our
-addition to the argument of the Core; see the module documentation, also for what is missing (Core
-`prop:activity-locality`, `thm:small-field-step`(ii) and the assembly of the terms). -/
+addition to the argument of the Core; see the module documentation, also for what is missing. -/
 theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL : Odd L)
     (h49 : 49 ≤ L) (hsimple : G.IsSimple) :
     ∃ K : RegularFamilyNumbers G L, ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
       ∃ α : RegularFamilyConstants, ∃ ρ > (0 : ℝ),
         (∀ (n : ℕ) (j : Fin (n + 1)),
           P.HasNormalisationFamilyChainOn K α j (P.regularLevelSets ρ j)) ∧
-        ∃ γ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ϑ g β : ℕ → ℝ, IsStepRegime γ C ϑ g →
-          ∀ (n : ℕ) (j : Fin (n + 1)), P.HasLimitCoefficients ϑ g β j →
-            (∀ i < j, P.HasFluctFamilyChainOn K α g β (stepCutoff ϑ) i (P.regularLevelSets ρ i)) →
-              P.HasFluctFamilyChainOn K α g β (stepCutoff ϑ) j (P.regularLevelSets ρ j) := by
+        ∃ γ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ (ϑ : ℕ → ℝ) {Pm : Type u} [MetricSpace Pm]
+          (g β : Pm → ℕ → ℝ), (∀ h, IsStepRegime γ C ϑ (g h)) →
+          ∀ (n : ℕ) (j : Fin (n + 1)), (∀ h, P.HasLimitCoefficients ϑ (g h) (β h) j) →
+            (∀ i ≤ (j : ℕ), Continuous fun h ↦ g h i) →
+            (∀ i ≤ (j : ℕ), 1 ≤ i → Continuous fun h ↦ β h i) →
+            (∀ i < j,
+              P.HasStepFamilyChainOver K α g β (stepCutoff ϑ) i (P.regularLevelSets ρ i)) →
+              P.HasStepFamilyChainOver K α g β (stepCutoff ϑ) j (P.regularLevelSets ρ j) := by
   -- ### The families of order zero
+  -- Local regularity, agreement and the real logarithmic identity in step coordinates.
+  have _ := @WalkFamilies.zero_order_step
   -- the input for choosing the numbers `A` with `m_c` large: pair settings of every size `m_c`
   -- with a chart at the trivial pair on the tori of the chain
   have _ := @exists_good_eventually_pairSetting_zoneChart
@@ -333,6 +369,15 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   -- the step reads the logarithm of the integral through the exponential of the differences of the
   -- old action, in which the constants of the old families cancel
   have _ := @torusExponent_eq
+  -- the fluctuation integral in the coordinates of upstream's step: its settings of the step have
+  -- our reference field, its forms `B'` are ours, and its moved data are those of our moved field
+  have _ := @exists_castsTo_torusReference
+  have _ := @RetainedUnit.CoordSetting.CastsTo.cast_eq_lieForm
+  have _ := @RetainedUnit.CoordSetting.CastsTo.unitD_apply_eq_Dset
+  have _ := @norm_Cmap_ofReal_smul_le
+  have _ := @movedData_Bprime_eq_oldData_torusMovedField
+  -- the Jacobian terms of upstream's exponent are the logarithm of our Jacobian ratio
+  have _ := @sum_Jc_add_sum_log_detC_eq_log_torusJacobianRatio
   -- the set of the induction on the level: the regular minimal configurations with one constant for
   -- all the levels are kept by the moves of small fluctuations, and by passing to the minimal
   -- configurations of the averages at the lower levels, at which the old action is read
@@ -343,10 +388,11 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   -- the old families (Core `def:old-terms`): at small radii a family of an earlier level is one in
   -- the pair setting of the present level
   have _ := @ZeroCouplingSetting.exists_regularTerms_changeLevel
-  -- the old families of the step `j + 1`, chosen once for all their uses: for `i < j` the sums of
-  -- the families of order zero and of the hypothesis on the levels below, in the pair settings of
-  -- the level `j + 1`, with the identities, the agreement of the tori and the covariance of the sum
-  have _ := @ZeroCouplingSetting.exists_isOldFamilyChain
+  -- the old families of the step `j + 1`, chosen once for all their uses and all the values of the
+  -- parameter: for `i < j` the families of the hypothesis on the levels below, in the pair settings
+  -- of the level `j + 1`, with the identities, the agreement of the tori, the covariance of the sum
+  -- and the continuity in the parameter
+  have _ := @ZeroCouplingSetting.exists_isOldFamilyChain.{u}
   -- and the old action, whose terms are the step functionals at the averages, through them: the
   -- constants of the identities cancel in the exponentials of the differences
   have _ := @IsStepFamilyOn.exp_levelTotal_sub
@@ -369,12 +415,70 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   have _ := @Cover.IsCover.isLocDomain_image
   have _ := @Cover.fineSet_cover
   have _ := @Cover.pairCorr_pullPair
+  -- each of them is the configuration `U_{j+1}` of upstream's data of a step
+  -- (`def:step-setting`(iii)), at the numbers at which upstream proves `thm:small-field-step`
+  have _ := @eventually_exists_stepData_of_mem_chainRegularLevel
+  -- where the total of the old families is the sum over upstream's old terms (`def:old-terms`)
+  have _ := @ZeroCouplingSetting.finsum_oldTerm_value_sub_eq_levelOldTotal_sub
+  -- the moved minimiser `U_j(A)` is a minimal field for upstream's moved data, and upstream's
+  -- gauge-fixing function is ours (`def:step-setting`(iii), `eq:gauge-fixing-function`)
+  have _ := @eventually_minimalField_movedData_and_gaugeFix_eq
+  -- the numbers `K` for upstream's `thm:small-field-step`: constants with the conditions of the
+  -- grid maps, and numbers of the pair setting chosen in the order of that theorem, with
+  -- `κ ≥ 2^{15}`; the pair settings of the levels then have the numbers which it asks
+  have _ := @exists_good_gridGood
+  have _ := @exists_regularFamilyNumbers
+  have _ := @ZeroCouplingSetting.hasNumbers_levelPairSetting
+  -- upstream's `thm:small-field-step` at the levels of the tori of the chain, with one choice of
+  -- the numbers before the regime and of the constants in it: the step with the cut-off of the
+  -- construction for couplings and thresholds of a small step, whose potentials do not depend on
+  -- the torus; its couplings are formed with the old families, at the trivial data for the families
+  -- and at the regular minimal configurations for the identity
+  have _ := @ZeroCouplingSetting.exists_levelStepNumbers
+  have _ := @ZeroCouplingSetting.IsLevelStep.exists_fluctStep
+  have _ := @ZeroCouplingSetting.eventually_exists_stepData_one
+  have _ := @ZeroCouplingSetting.levelStepCouplings_withD
+  -- the statement on the order zero for the same step, with the same constants and the bound `E₀`
+  have _ := @ZeroCouplingSetting.exists_levelStep
+  -- and the hypotheses of the continuity in the couplings (`thm:small-field-step`(v))
+  have _ := @ZeroCouplingSetting.cont_levelStepCouplings
+  have _ := @ZeroCouplingSetting.continuousAt_stepCutoff
   sorry
 
-/-- **The families of the levels on the regular minimal configurations** (Core
-`thm:small-field-step`(i)–(iii), `eq:step-torus-identity`; [WL] `lem:infinite-volume`(ii)): the
+/-- **The whole families of the levels on the regular minimal configurations** (Core
+`thm:small-field-step`(i)–(iii), (v), `eq:step-torus-identity`, and the induction of
+`prop:coupling-continuity` for given continuous coefficients; [WL] `lem:infinite-volume`(ii)): the
 statement of `exists_regularTerms_regularLevelSets_step` without the hypothesis on the levels below,
 by strong induction on the level. -/
+theorem exists_hasStepFamilyChainOver [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L)
+    (hsimple : G.IsSimple) :
+    ∃ K : RegularFamilyNumbers G L, ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
+      ∃ α : RegularFamilyConstants, ∃ ρ > (0 : ℝ),
+        (∀ (n : ℕ) (j : Fin (n + 1)),
+          P.HasNormalisationFamilyChainOn K α j (P.regularLevelSets ρ j)) ∧
+        ∃ γ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ (ϑ : ℕ → ℝ) {Pm : Type u} [MetricSpace Pm]
+          (g β : Pm → ℕ → ℝ), (∀ h, IsStepRegime γ C ϑ (g h)) →
+          ∀ (n : ℕ) (j : Fin (n + 1)), (∀ h, P.HasLimitCoefficients ϑ (g h) (β h) j) →
+            (∀ i ≤ (j : ℕ), Continuous fun h ↦ g h i) →
+            (∀ i ≤ (j : ℕ), 1 ≤ i → Continuous fun h ↦ β h i) →
+              P.HasStepFamilyChainOver K α g β (stepCutoff ϑ) j (P.regularLevelSets ρ j) := by
+  obtain ⟨K, hK⟩ := exists_regularTerms_regularLevelSets_step.{u} (G := G) hL h49 hsimple
+  refine ⟨K, hK.mono fun P ⟨α, ρ, hρ, h₀, γ, hγ, C, hC, hstep⟩ ↦
+    ⟨α, ρ, hρ, h₀, γ, hγ, C, hC, fun ϑ Pm _ g β h n j ↦ ?_⟩⟩
+  induction j using WellFoundedLT.induction with
+  | ind j ih =>
+    refine fun hβ hgc hβc ↦ hstep ϑ g β h n j hβ hgc hβc fun i hi ↦ ?_
+    have hij : (i : ℕ) ≤ j := Fin.le_def.1 hi.le
+    exact ih i hi (fun x ↦ (hβ x).mono hij) (fun k hk ↦ hgc k (hk.trans hij))
+      fun k hk ↦ hβc k (hk.trans hij)
+
+/-- **The families of the two parts of the levels on the regular minimal configurations** (Core
+`thm:small-field-step`(i)–(iii), `eq:step-torus-identity`; [WL] `lem:infinite-volume`(ii),
+`eq:beta-split`): along the chain and at every level there are families which give the
+normalisation, and families which give the fluctuation integral, on the regular minimal
+configurations.  The latter are the differences `𝐄_fl = 𝐄 - 𝐄_0` of the whole families
+(`exists_hasStepFamilyChainOver`) and the families of order zero, with the sum of the two bounds
+([WL] `prop:coefficients`). -/
 theorem exists_regularTerms_regularLevelSets [ConnectedSpace G.carrier] (hL : Odd L)
     (h49 : 49 ≤ L) (hsimple : G.IsSimple) :
     ∃ K : RegularFamilyNumbers G L, ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
@@ -384,12 +488,19 @@ theorem exists_regularTerms_regularLevelSets [ConnectedSpace G.carrier] (hL : Od
         ∃ γ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ϑ g β : ℕ → ℝ, IsStepRegime γ C ϑ g →
           ∀ (n : ℕ) (j : Fin (n + 1)), P.HasLimitCoefficients ϑ g β j →
             P.HasFluctFamilyChainOn K α g β (stepCutoff ϑ) j (P.regularLevelSets ρ j) := by
-  obtain ⟨K, hK⟩ := exists_regularTerms_regularLevelSets_step (G := G) hL h49 hsimple
-  refine ⟨K, hK.mono fun P ⟨α, ρ, hρ, h₀, γ, hγ, C, hC, hstep⟩ ↦
-    ⟨α, ρ, hρ, h₀, γ, hγ, C, hC, fun ϑ g β h n j ↦ ?_⟩⟩
-  induction j using WellFoundedLT.induction with
-  | ind j ih =>
-    exact fun hβ ↦ hstep ϑ g β h n j hβ fun i hi ↦ ih i hi (hβ.mono (Fin.le_def.1 hi.le))
+  obtain ⟨K, hK⟩ := exists_hasStepFamilyChainOver.{0} (G := G) hL h49 hsimple
+  refine ⟨K, ?_⟩
+  filter_upwards [hK, eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel hL
+    K.isAdmissible] with P ⟨α, ρ, hρ, h₀, γ, hγ, C, hC, hwhole⟩ hpair
+  refine ⟨α.add α, ρ, hρ, fun n j ↦ HasLocalFamilyChain.mono (h₀ n j) (min_le_left _ _)
+    (min_le_left _ _) (le_add_of_nonneg_right α.E₀_pos.le), γ, hγ, C, hC,
+    fun ϑ g β h n j hβ hM ↦ ?_⟩
+  obtain ⟨ρ₀, hρ₀, hpair⟩ := hpair hM _ α.α₀_pos
+  -- the whole families, for the space of parameters with one point
+  have hE := (hwhole ϑ (fun _ : Unit ↦ g) (fun _ ↦ β) (fun _ ↦ h) n j (fun _ ↦ hβ)
+    (fun _ _ ↦ continuous_const) fun _ _ _ ↦ continuous_const).at_point ()
+  exact hE.hasFluctFamilyChainOn hL hρ hρ₀
+    (fun _ m U hU X _ ↦ hpair n m j j.is_le U hU α.α₁ α.α₁_pos X) (h₀ n j) hM
 
 /-- **The families of the levels along the chain** ([WL] `lem:infinite-volume`(ii) for the two parts
 of the first family, `eq:beta-split`; Core `thm:small-field-step`(i)–(iii), with
