@@ -10,6 +10,7 @@ public import CoreLean.WilsonLoop.Core.FluctuationFactor
 public import CoreLean.WilsonLoop.Core.GaugeFixingWeight
 public import CoreLean.WilsonLoop.Core.InteriorEvaluationPairs
 public import CoreLean.WilsonLoop.Core.LargeFieldFactors
+public import CoreLean.WilsonLoop.Core.LowerScaleDomains
 public import CoreLean.WilsonLoop.Core.MinimiserPairs
 public import CoreLean.WilsonLoop.Core.OneLoopWindow
 public import CoreLean.WilsonLoop.Core.ROperationMean
@@ -510,6 +511,13 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- dependence on parameters (`prop:seed-exponentiation`(ii)-(iv))
   have _ := @CubeGrid.seed_exponentiation.{0, 0}
   have _ := @CubeGrid.seed_exponentiation_holomorphic.{0, 0, 0}
+  -- the terms of the lower scales read on domains of the scale `n` (`lem:lower-scale-domains`, with
+  -- the sum `eq:lower-scale-sum`)
+  have _ := @CubeSystem.scaleDomain_mem_domains
+  have _ := @CubeSystem.unionSites_enlargeIter_three_subset_scaleDomain
+  have _ := @CubeSystem.exists_dinf_le_of_mem_scaleDomain
+  have _ := @CubeSystem.scaleRatio_inv_pow_mul_le
+  have _ := @CubeSystem.sum_sum_exp_neg_linSize_scaleDomain_le
   sorry
 
 end WilsonLoop
