@@ -19,7 +19,8 @@ number below which a list of upper bounds on `a` holds, and on a neighbourhood o
 * `CoreLean.WilsonLoop.DeviationThresholds`: the thresholds which other results of the Core choose
   (the hypothesis of `lem:block-bond-comparison`, and the upper bounds on `b_⋆` of the expansion
   of the action and of the plaquettes outside the neighbourhood).
-* `CoreLean.WilsonLoop.DeviationActionConstants`: the conditions `eq:deviation-a-star` on `a`.
+* `CoreLean.WilsonLoop.DeviationExplicitConstants`: the explicit conditions of
+  `eq:deviation-a-star` on `a`; `CoreLean.WilsonLoop.DeviationActionConstants`: all of them.
 * `CoreLean.WilsonLoop.deviationBondCount`, `CoreLean.WilsonLoop.deviationRadius`: `N_𝒪` and `r_𝖰`.
 
 ## Main statements
@@ -113,13 +114,16 @@ structure DeviationThresholds where
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
 
-/-- **The conditions `eq:deviation-a-star` on `a`** (Core): with `ε'' = 4 L⁴ B₃ a` and
+/-- **The explicit conditions of `eq:deviation-a-star` on `a`** (Core): with `ε'' = 4 L⁴ B₃ a` and
 `b_⋆ = 5800 √N L² B₃ ε''`, the numbers `B₃`, `a^v_1` of `thm:minimiser` (`K`), the constant `c₂`
 of `prop:regular-averages` and the threshold `a_∘` of `lem:two-minimisers` (`Q`),
-`2 L⁴ B₃ a ≤ c₂`, `4 B₃ b_⋆ ≤ a^v_1`, `ε'' ≤ a_∘`, `b_⋆ ≤ 1/(512 √N B₃)`, and the bounds of the
-thresholds `T` which other results choose (`DeviationThresholds`). -/
-structure DeviationActionConstants (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants)
-    (T : DeviationThresholds) (a : ℝ) : Prop where
+`2 L⁴ B₃ a ≤ c₂`, `4 B₃ b_⋆ ≤ a^v_1`, `ε'' ≤ a_∘` and `b_⋆ ≤ 1/(512 √N B₃)`.  These are the
+conditions which the steps of the proof of `lem:deviation-test-action` up to the coordinates use
+(the regularity of the data of the sequence of the cube, by `lem:two-minimisers`(i), and the
+existence of its minimal configuration); the others are the bounds of the thresholds of
+`DeviationActionConstants`. -/
+structure DeviationExplicitConstants (K : MinimiserConstants G r L)
+    (Q : LocalisedBackgroundConstants) (a : ℝ) : Prop where
   /-- `a > 0`. -/
   pos : 0 < a
   /-- `2 L⁴ B₃ a ≤ c₂`: `lem:two-minimisers`(i) applies with `α = 2 L² B₃ a`, `L² α ≤ c₂`. -/
@@ -130,6 +134,21 @@ structure DeviationActionConstants (K : MinimiserConstants G r L) (Q : Localised
   eps_le_aCirc : deviationEps L K.B₃ a ≤ Q.aCirc
   /-- `b_⋆ ≤ 1/(512 √N B₃)`. -/
   bStar_le_inv : deviationBStar N L K.B₃ a ≤ 1 / (512 * Real.sqrt N * K.B₃)
+
+/-- `b_⋆ ≤ 1`, by `b_⋆ ≤ 1/(512 √N B₃)` and `B₃ ≥ 1`. -/
+theorem DeviationExplicitConstants.bStar_le_one {K : MinimiserConstants G r L}
+    {Q : LocalisedBackgroundConstants} {a : ℝ} (ha : DeviationExplicitConstants K Q a) :
+    deviationBStar N L K.B₃ a ≤ 1 := by
+  have hB := K.one_le_B₃
+  have hN := Real.one_le_sqrt.2 (show (1 : ℝ) ≤ N by exact_mod_cast NeZero.one_le)
+  have : 1 ≤ 512 * Real.sqrt N * K.B₃ := by nlinarith
+  exact ha.bStar_le_inv.trans ((div_le_one (by linarith)).2 this)
+
+/-- **The conditions `eq:deviation-a-star` on `a`** (Core): the explicit conditions
+(`DeviationExplicitConstants`) and the bounds of the thresholds `T` which other results choose
+(`DeviationThresholds`). -/
+structure DeviationActionConstants (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants)
+    (T : DeviationThresholds) (a : ℝ) : Prop extends DeviationExplicitConstants K Q a where
   /-- `2400 √N L² B₃ ε''` satisfies the hypothesis of `lem:block-bond-comparison`. -/
   blockBond : 2400 * Real.sqrt N * (L : ℝ) ^ 2 * K.B₃ * deviationEps L K.B₃ a ≤ T.η₀
   /-- The upper bound on `b_⋆` of the expansion of the action (`eq:deviation-lower`). -/
@@ -138,7 +157,8 @@ structure DeviationActionConstants (K : MinimiserConstants G r L) (Q : Localised
   bStar_le_outer : deviationBStar N L K.B₃ a ≤ T.bOuter
 
 /-- A linear upper bound `c a ≤ b`, `b > 0`, holds for all small `a > 0`. -/
-theorem eventually_mul_le_of_pos (c : ℝ) {b : ℝ} (hb : 0 < b) : ∀ᶠ a in 𝓝[>] (0 : ℝ), c * a ≤ b :=
+private theorem eventually_mul_le_of_pos (c : ℝ) {b : ℝ} (hb : 0 < b) :
+    ∀ᶠ a in 𝓝[>] (0 : ℝ), c * a ≤ b :=
   ((((continuous_const.mul continuous_id).tendsto' 0 0 (by simp)).mono_left
     nhdsWithin_le_nhds).eventually (gt_mem_nhds hb)).mono fun _ h ↦ h.le
 
@@ -165,7 +185,7 @@ theorem exists_pos_deviationActionConstants (hr : 0 < r) (hL : 0 < L)
   obtain ⟨aQ, haQ, hsub⟩ := (mem_nhdsGT_iff_exists_Ioc_subset).1 h
   refine ⟨aQ, haQ, fun a ha haQ' ↦ ?_⟩
   obtain ⟨h₀, h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩ := hsub ⟨ha, haQ'⟩
-  exact ⟨h₀, h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩
+  exact ⟨⟨h₀, h₁, h₂, h₃, h₄⟩, h₅, h₆, h₇⟩
 
 /-! ### The radius `r_𝖰` -/
 
