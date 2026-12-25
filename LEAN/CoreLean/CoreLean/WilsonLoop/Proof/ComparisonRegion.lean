@@ -31,10 +31,10 @@ with the radii `R_t = R₀ (t + 1)` in the units of the scale (`R₀ = C_box M`)
 * `InsertionGroup.reachIndex_spec`, `InsertionGroup.stepReachIndex_spec`,
   `InsertionGroup.extentRadius_spec`: the least numbers have their defining properties.
 * `InsertionGroup.unionSites_domain_subset_comparisonRegion`: `X_W` lies in each comparison region.
-* `InsertionGroup.exists_stepReachIndex_le`: **[WL] `def:dressed-loop`(ii)**, "since the units grow
-  with the step, `t^{(k+1)}_{𝔫'}(W) ≤ t^{(k)}_𝔫(W)` for `𝔫 ⊂ 𝔫'`", in the form which holds and
-  which [WL]'s use (`prop:carried-real`(ii)) needs: a traversal `𝔫 ⊂ 𝔫'` of the step `k` in an
-  interval of `W` has `t^{(k+1)}_{𝔫'}(W) ≤ t^{(k)}_𝔫(W)`.
+* `InsertionGroup.exists_stepReachIndex_le`: **[WL] `prop:carried-real`(ii)**, "a group `W` of
+  the sum has a traversal `𝔫 ⊂ 𝔫'` of the step `k` in its interval … and
+  `t^{(k)}_𝔫(W) ≥ t^{(k+1)}_{𝔫'}(W)`", the form of the remark of [WL] `def:dressed-loop`(ii)
+  which that proof uses (see the implementation notes).
 
 ## Implementation notes
 
@@ -44,11 +44,13 @@ with the radii `R_t = R₀ (t + 1)` in the units of the scale (`R₀ = C_box M`)
   torus, which the specifications prove from `siteNbhd_eq_univ`.
 * **The extent** is the real number `ρ / (M s)` for the least fine radius `ρ`: the fine
   `ℓ^∞`-distances are integers, so that the least real radius is attained at a fine radius.
-* **The reach at a later step.**  [WL] states `t^{(k+1)}_{𝔫'}(W) ≤ t^{(k)}_𝔫(W)` for every
-  `𝔫 ⊂ 𝔫'`.  The comparison regions which `t^{(k+1)}_{𝔫'}` controls are those at the traversals of
-  the step `j` in any of the `L` traversals of the step `k` in `𝔫'`, of which `t^{(k)}_𝔫` controls
-  only those in `𝔫`; the statement proved is that the inequality holds for one of them,
-  `exists_stepReachIndex_le`, which is what the proof of `prop:carried-real`(ii) uses.
+* **The reach at a later step.**  [WL] `def:dressed-loop`(ii) remarks that
+  `t^{(k+1)}_{𝔫'}(W) ≤ t^{(k)}_𝔫(W)` for every `𝔫 ⊂ 𝔫'`.  The comparison regions which
+  `t^{(k+1)}_{𝔫'}` controls are those at the traversals of the step `j` in any of the `L`
+  traversals of the step `k` in `𝔫'`, of which `t^{(k)}_𝔫` controls only those in `𝔫`.  For the
+  arbitrary lists of bonds of this file the per-`𝔫` form is false; for [WL]'s lattice paths it is
+  neither proved nor refuted here.  The statement proved, `exists_stepReachIndex_le`, is the
+  existential form, which is exactly what [WL] `prop:carried-real`(ii) states and uses.
 
 ## References
 
@@ -188,12 +190,14 @@ theorem extentRadius_spec {𝔫 : κ × ℕ} (h𝔫 : 𝔫 ∈ W.traversals M) :
       rw [siteNbhd_eq_univ (traversalSites_nonempty_of_mem_traversalsAt h𝔫) le_rfl]
       exact subset_univ _⟩ 𝔫 h𝔫
 
-/-- **The reach decreases from a step to the next** ([WL] `def:dressed-loop`(ii), "since the units
-grow with the step, `t^{(k+1)}_{𝔫'}(W) ≤ t^{(k)}_𝔫(W)` for `𝔫 ⊂ 𝔫'`"): for traversals of `s'` and
-`s''` fine bonds with `s ∣ s' ∣ s''` (`s = side / M` the scale of `W`), a traversal `𝔫'` of the
-later step in an interval of `W` contains a traversal `𝔫` of the step `s'` in an interval of `W`
-with `t_{𝔫'}(W) ≤ t_𝔫(W)`.  (See the module docstring for why the inequality is not claimed for
-every `𝔫 ⊂ 𝔫'`.) -/
+/-- **The reach decreases from a step to the next** ([WL] `prop:carried-real`(ii): "a group `W` of
+the sum has a traversal `𝔫 ⊂ 𝔫'` of the step `k` in its interval … and
+`t^{(k)}_𝔫(W) ≥ t^{(k+1)}_{𝔫'}(W)`"): for traversals of `s'` and `s''` fine bonds with
+`s ∣ s' ∣ s''` (`s = side / M` the scale of `W`), a traversal `𝔫'` of the later step in an
+interval of `W` contains a traversal `𝔫` of the step `s'` in an interval of `W` with
+`t_{𝔫'}(W) ≤ t_𝔫(W)`.  The remark of [WL] `def:dressed-loop`(ii) claims this for every `𝔫 ⊂ 𝔫'`,
+which is false for arbitrary lists of bonds and not proved here for lattice paths (see the module
+docstring). -/
 theorem exists_stepReachIndex_le {s' s'' : ℕ} (hss' : g.side / M ∣ s') (hs's'' : s' ∣ s'')
     (hs'' : 0 < s'') (hR : 0 < R₀) {𝔫' : κ × ℕ} (h𝔫' : 𝔫' ∈ W.traversalsAt s'') :
     ∃ 𝔫 ∈ W.traversalsAt s', TraversalLiesIn s' s'' 𝔫 𝔫' ∧

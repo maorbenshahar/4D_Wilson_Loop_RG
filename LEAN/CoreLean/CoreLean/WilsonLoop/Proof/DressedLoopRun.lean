@@ -530,6 +530,10 @@ theorem exists_isEnsembleDressedAt_succ [NeZero L] (PC : ParameterConstants L)
   -- Clause (ii), first term: `eq:per-insertion` and `eq:tail-clause` at the step `n + 1` give the
   -- weighted sum of the deviation species (`lem:tail-to-sum`).
   have _ := @DressedLoopForm.IsDressed.tsum_deviationGroups_le.{0}
+  -- `prop:carried-real`(ii): a carried group at a traversal `𝔫'` of the step `n + 1` has a
+  -- traversal `𝔫 ⊂ 𝔫'` of the step `n` with `t^{(n)}_𝔫(W) ≥ t^{(n+1)}_{𝔫'}(W)`, which carries the
+  -- tail clause from a step to the next.
+  have _ := @InsertionGroup.exists_stepReachIndex_le.{0}
   sorry
 
 /-- **[WL] `cor:dressed-every-step`, dressed loops at every step, structural part**: under the
