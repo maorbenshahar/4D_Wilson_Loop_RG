@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ComponentFactor
 public import CoreLean.WilsonLoop.Core.DeviationActionConstants
 public import CoreLean.WilsonLoop.Core.LargeFieldFactors
 public import CoreLean.WilsonLoop.Core.OldTestsReference
+public import CoreLean.WilsonLoop.Core.SequenceTruncateSucc
 public import CoreLean.WilsonLoop.Core.StepTests
 public import CoreLean.WilsonLoop.Core.SummationNumbers
 
@@ -41,6 +42,9 @@ and data agree with those of the term near the cube.
   `DeviationTestSetting.sq_vartheta_div_lt` (the size of `B̃`), `exists_mul_deviationSq_le`
   (`eq:deviation-lower`), `exists_abs_regionAction_compl_sub_le` (the plaquettes outside `N`),
   `DeviationTestSetting.cubeGaugePoints_subset` (`𝖯_𝒪 ⊂ 𝖯_N`).
+* The place of `𝒪`: `deviationDomain_subset_unionSites_enlarge` (in the cubes of `𝗋_{n+1}` touching
+  that of `□'`), `deviationDomain_subset_deviationHull` (`𝒪 ⊆ H`), `deviationDomain_subset_D₂`,
+  `disjoint_deviationDomain_newΩ` (`𝒪 ⊆ D₂ \ Ω_{n+1}`).
 
 ## Implementation notes
 
@@ -113,6 +117,30 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 open Cubes CubeGrid
+
+namespace CubeGrid
+
+-- The home of this lemma is next to `CubeGrid.IsUnion.meeting_eq_inner`
+-- (`Core/EnlargeSites.lean`); it is here to spare the many dependents of that file a rebuild.
+variable {n : ℕ} [NeZero n] {g : CubeGrid n} in
+/-- **The cubes which meet a subset of a union `X` of cubes lie in `X`.** -/
+theorem IsUnion.unionSites_meeting_subset {X S : Finset (Site n)} (hX : g.IsUnion X)
+    (hS : S ⊆ X) : g.unionSites (g.meeting S) ⊆ X := fun x hx ↦ by
+  obtain ⟨z, hz, hzx⟩ := mem_meeting_iff_exists_cubeOf_eq.1 (mem_unionSites.1 hx)
+  exact hX z (hS hz) (mem_sites.2 hzx.symm)
+
+end CubeGrid
+
+-- The home of this lemma is next to `Blocks.dinf_le_iff` (`Core/LinfDist.lean`); it is here to
+-- spare the many dependents of that file a rebuild.
+/-- **A site within `h + l` of a site `y` is within `l` of a site within `h` of `y`**: in each
+direction the displacement splits (`exists_cd_split`). -/
+theorem exists_dinf_le_of_dinf_le_add {n : ℕ} [NeZero n] {x y : Site n} {h l : ℕ}
+    (hxy : Blocks.dinf x y ≤ h + l) : ∃ z, Blocks.dinf z y ≤ h ∧ Blocks.dinf x z ≤ l := by
+  choose w hw hw' using fun μ ↦ exists_cd_split (Blocks.dinf_le_iff.1 hxy μ)
+  refine ⟨y + w, Blocks.dinf_le_iff.2 fun μ ↦ ?_, Blocks.dinf_le_iff.2 fun μ ↦ ?_⟩
+  · simpa using hw μ
+  · simpa [sub_add_eq_sub_sub] using hw' μ
 
 /-! ### The averages of a field on all the layers, and the neighbourhood `N` -/
 
@@ -195,6 +223,137 @@ def deviationDomain (c : (C.s (n + 1) hk).Idx) : Finset (Site C.size) :=
 `2 M R_{n+1} a_{n+1}` of `□'`. -/
 def deviationHull (c : (C.s (n + 1) hk).Idx) : Finset (Site C.size) :=
   siteNbhd ((C.s (n + 1) hk).unionSites {c}) (2 * C.M * C.R (n + 1) * C.L ^ (n + 1))
+
+/-! ### The place of `𝒪` -/
+
+/-- **`𝒪` lies in the cubes of `𝗋_{n+1}` touching the cube of `□'`** (Core, the proof of
+`lem:deviation-test-action`, "The place of `𝒪`"): `□'^{∼4}` lies there, by
+`(L + 4) M₂ ≤ L² M₂ ≤ M` (`cubeSupport_subset_unionSites_enlarge`), and these cubes form a union of
+cubes of `π_{n+1}`. -/
+theorem deviationDomain_subset_unionSites_enlarge (c : (C.s (n + 1) hk).Idx) :
+    deviationDomain hk c ⊆
+      (C.r (n + 1) hk).unionSites (enlarge {parent (C.s (n + 1) hk) (C.r (n + 1) hk) c}) :=
+  ((isUnion_unionSites _).of_dvd (C.pi_side_dvd_r hk)).unionSites_meeting_subset
+    (cubeSupport_subset_unionSites_enlarge C (n + 1) hk c (by nlinarith [C.three_le_L]))
+
+/-- **`𝒪` lies in `H`** (Core, the proof of `lem:deviation-test-action`, "The place of `𝒪`"): its
+points lie in the cubes of `𝗋_{n+1}` touching the cube `P` of `□'`, within
+`(r - 1)/2 + r` of the centre of `P`, which is within `(r - 1)/2` of the centre of `□'`; so they
+are within `2 M R_{n+1} a_{n+1}` of `□'`. -/
+theorem deviationDomain_subset_deviationHull (c : (C.s (n + 1) hk).Idx) :
+    deviationDomain hk c ⊆ deviationHull hk c := by
+  set P := parent (C.s (n + 1) hk) (C.r (n + 1) hk) c
+  intro x hx
+  obtain ⟨Q, hQ, hPQ⟩ := mem_enlarge.1 (mem_unionSites.1
+    (deviationDomain_subset_unionSites_enlarge hk c hx))
+  rw [mem_singleton.1 hQ] at hPQ
+  have h₁ : Blocks.dinf x ((C.r (n + 1) hk).centre P) ≤
+      ((C.r (n + 1) hk).side - 1) / 2 + (C.r (n + 1) hk).side * 1 :=
+    near_cubeOf_iff_dinf_centre_le.1 hPQ.symm
+  have h₂ : Blocks.dinf ((C.s (n + 1) hk).centre c) ((C.r (n + 1) hk).centre P) ≤
+      ((C.r (n + 1) hk).side - 1) / 2 + (C.r (n + 1) hk).side * 0 :=
+    near_cubeOf_iff_dinf_centre_le.1 (by
+      rw [mem_sites.1 (centre_mem_sites_parent (C.s_side_dvd_r hk) c)]; exact near_refl _ _)
+  refine mem_siteNbhd.2 ⟨_, mem_unionSites.2 (by rw [cubeOf_centre]; exact mem_singleton_self c),
+    ?_⟩
+  have h₃ := Blocks.dinf_triangle x ((C.r (n + 1) hk).centre P) ((C.s (n + 1) hk).centre c)
+  rw [Blocks.dinf_comm ((C.r (n + 1) hk).centre P)] at h₃
+  have hr : 2 * C.M * C.R (n + 1) * C.L ^ (n + 1) = 2 * (C.r (n + 1) hk).side := by
+    rw [C.r_side hk, mul_assoc 2, mul_assoc 2]
+  omega
+
+/-- **The points of `𝒪` lie within `4 M₂ R_{n+1} a_{n+1} + M a_{n+1}` of `□'`** (Core, the proof
+of `lem:deviation-test-action`, "The place of `𝒪`"): a point of `𝒪` shares its cube of `π_{n+1}`
+with a point of `□'^{∼4}`, which lies within `4 M₂ R_{n+1} a_{n+1}` of `□'`. -/
+theorem exists_dinf_le_of_mem_deviationDomain (c : (C.s (n + 1) hk).Idx) {x : Site C.size}
+    (hx : x ∈ deviationDomain hk c) :
+    ∃ z ∈ (C.s (n + 1) hk).sites c,
+      Blocks.dinf x z ≤ 4 * (C.m (n + 1) hk).side + (C.pi (n + 1) hk).side := by
+  obtain ⟨w, hw, hwx⟩ := mem_meeting_iff_exists_cubeOf_eq.1 (mem_unionSites.1 hx)
+  -- `x` and `w` lie in one cube of `π_{n+1}`
+  have hx' : Blocks.dinf x ((C.pi (n + 1) hk).centre ((C.pi (n + 1) hk).cubeOf x)) ≤
+      ((C.pi (n + 1) hk).side - 1) / 2 + (C.pi (n + 1) hk).side * 0 :=
+    near_cubeOf_iff_dinf_centre_le.1 (near_refl _ _)
+  have hw' : Blocks.dinf w ((C.pi (n + 1) hk).centre ((C.pi (n + 1) hk).cubeOf x)) ≤
+      ((C.pi (n + 1) hk).side - 1) / 2 + (C.pi (n + 1) hk).side * 0 :=
+    near_cubeOf_iff_dinf_centre_le.1 (by rw [hwx]; exact near_refl _ _)
+  have h₁ := Blocks.dinf_triangle x ((C.pi (n + 1) hk).centre ((C.pi (n + 1) hk).cubeOf x)) w
+  have hcw := Blocks.dinf_comm ((C.pi (n + 1) hk).centre ((C.pi (n + 1) hk).cubeOf x)) w
+  -- `w` lies within `4 m` of a point `z` of `□'`
+  obtain ⟨z, hz, hwz⟩ := exists_dinf_le_of_dinf_le_add (CubeSystem.mem_cubeSupport_iff.1 hw)
+  refine ⟨z, mem_sites.2 (near_zero.1 (near_cubeOf_iff_dinf_centre_le.2 (by omega))), ?_⟩
+  have h₂ := Blocks.dinf_triangle x w z
+  have : ((C.pi (n + 1) hk).side - 1) / 2 + ((C.pi (n + 1) hk).side - 1) / 2 ≤
+      (C.pi (n + 1) hk).side := by omega
+  omega
+
+/-- **`Σ_n ⊃ 𝒪` is separated** (Core, the proof of `lem:deviation-test-action`, "The sequence of the
+cube"): for `R_{n+1} ≥ 8` and a set `X ⊇ H`, `dist(Xᶜ, 𝒪) > 27 M a_n`.  A point outside `H` is
+farther than `2 M R_{n+1} a_{n+1}` from `□'`, and a point of `𝒪` within
+`4 M₂ R_{n+1} a_{n+1} + M a_{n+1}` of it; `(2 R - 4 R/9 - 1) L > 27` for `M ≥ L² M₂ ≥ 9 M₂`,
+`R ≥ 8` and `L ≥ 3`. -/
+theorem distGE_compl_deviationDomain (c : (C.s (n + 1) hk).Idx) {X : Finset (Site C.size)}
+    (hX : deviationHull hk c ⊆ X) (hR : 8 ≤ C.R (n + 1)) :
+    DistGE (27 * C.L ^ C.eM * C.L ^ n + 1) Xᶜ (deviationDomain hk c) := by
+  intro x hx y hy
+  obtain ⟨z, hz, hyz⟩ := exists_dinf_le_of_mem_deviationDomain hk c hy
+  have hxz : ¬ Blocks.dinf x z ≤ 2 * C.M * C.R (n + 1) * C.L ^ (n + 1) := fun h ↦
+    mem_compl.1 hx (hX (mem_siteNbhd.2 ⟨z, mem_unionSites.2 (mem_singleton.2 (mem_sites.1 hz)),
+      h⟩))
+  have h₁ := Blocks.dinf_triangle x y z
+  -- the arithmetic of the sides
+  have hL := C.three_le_L
+  have hM : C.L ^ 2 * C.M₂ ≤ C.M := by
+    rw [CubeSystem.M, CubeSystem.M₂, ← pow_add]
+    exact Nat.pow_le_pow_right C.L_pos (by have := C.eM₂_add_two_le; omega)
+  have h9 : 9 * (C.M₂ * C.R (n + 1) * C.L ^ (n + 1)) ≤ C.M * C.R (n + 1) * C.L ^ (n + 1) := by
+    have : 9 * C.M₂ ≤ C.M := le_trans (Nat.mul_le_mul_right _ (by nlinarith)) hM
+    calc 9 * (C.M₂ * C.R (n + 1) * C.L ^ (n + 1)) = 9 * C.M₂ * (C.R (n + 1) * C.L ^ (n + 1)) := by
+          ring
+      _ ≤ C.M * (C.R (n + 1) * C.L ^ (n + 1)) := Nat.mul_le_mul_right _ this
+      _ = C.M * C.R (n + 1) * C.L ^ (n + 1) := by ring
+  have h8 : 8 * (C.M * C.L ^ (n + 1)) ≤ C.M * C.R (n + 1) * C.L ^ (n + 1) := by
+    calc 8 * (C.M * C.L ^ (n + 1)) = 8 * (C.M * C.L ^ (n + 1)) := rfl
+      _ ≤ C.R (n + 1) * (C.M * C.L ^ (n + 1)) := Nat.mul_le_mul_right _ hR
+      _ = C.M * C.R (n + 1) * C.L ^ (n + 1) := by ring
+  have h3 : 3 * (C.L ^ C.eM * C.L ^ n) ≤ C.M * C.L ^ (n + 1) := by
+    calc 3 * (C.L ^ C.eM * C.L ^ n) ≤ C.L * (C.L ^ C.eM * C.L ^ n) := Nat.mul_le_mul_right _ hL
+      _ = C.M * C.L ^ (n + 1) := by rw [CubeSystem.M, pow_succ]; ring
+  have h1 : 1 ≤ C.M * C.L ^ (n + 1) := Nat.one_le_iff_ne_zero.2
+    (Nat.mul_ne_zero (pow_ne_zero _ C.L_pos.ne') (pow_ne_zero _ C.L_pos.ne'))
+  have hm : (C.m (n + 1) hk).side = C.M₂ * C.R (n + 1) * C.L ^ (n + 1) := C.m_side hk
+  have hp : (C.pi (n + 1) hk).side = C.M * C.L ^ (n + 1) := C.pi_side hk
+  have h2 : 2 * C.M * C.R (n + 1) * C.L ^ (n + 1) = 2 * (C.M * C.R (n + 1) * C.L ^ (n + 1)) := by
+    ring
+  have h27 : 27 * C.L ^ C.eM * C.L ^ n = 27 * (C.L ^ C.eM * C.L ^ n) := by ring
+  omega
+
+variable {ℓ hk}
+
+/-- **`𝒪` lies in `D₂`** (Core, the proof of `lem:deviation-test-action`, "The place of `𝒪`"): for a
+cube `□'` of `𝗌_{n+1}` in `D₃ = D₂^{∼-1}`, the cubes of `𝗋_{n+1}` touching the cube of `□'` lie in
+`D₂`. -/
+theorem deviationDomain_subset_D₂ {P : Finset (C.s (n + 1) hk).Idx} {c : (C.s (n + 1) hk).Idx}
+    (hc : c ∈ refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₃ hk P)) :
+    deviationDomain hk c ⊆ (C.r (n + 1) hk).unionSites (ℓ.D₂ hk P) :=
+  (deviationDomain_subset_unionSites_enlarge hk c).trans <| unionSites_mono <| by
+    rw [← enlargeIter_one, enlargeIter_subset_iff, singleton_subset_iff]
+    exact mem_refine.1 hc
+
+/-- **`𝒪` does not meet `Ω_{n+1}`** (Core, the proof of `lem:deviation-test-action`, "The place of
+`𝒪`"): for a cube `□'` of `𝖰`, the cubes of `𝗋_{n+1}` touching the cube of `□'` lie in `𝖰'^{∼2}`,
+which `Ω_{n+1}` does not meet (`eq:new-omega`). -/
+theorem disjoint_deviationDomain_newΩ {P Q' : Finset (C.s (n + 1) hk).Idx}
+    {c : (C.s (n + 1) hk).Idx} (hc : c ∈ Q') :
+    Disjoint (deviationDomain hk c) ((C.r (n + 1) hk).unionSites (ℓ.newΩ hk P Q')) := by
+  refine disjoint_left.2 fun x hx hxΩ ↦ ?_
+  have h := mem_unionSites.1 (deviationDomain_subset_unionSites_enlarge hk c hx)
+  rw [mem_unionSites, Label.newΩ, mem_compl] at hxΩ
+  refine hxΩ (mem_union_left _ (enlargeIter_mono_left (by norm_num : 1 ≤ 2) _
+    (enlargeIter_mono (singleton_subset_iff.2 ?_) 1 h)))
+  exact cover_subset_meet _ (mem_cover.2 ⟨c, hc, rfl⟩)
+
+variable (ℓ hk)
 
 open Classical in
 /-- **The points `𝖯_𝒪` of `T^{(n+1)}` in `𝒪`**, the layer `Γ_{n+1}` of the sequence `𝒮` of the
@@ -330,7 +489,15 @@ include hS
 sequence of domains with the block size `M` and the separation of the labels. -/
 theorem exists_isDeviationSeq :
     ∃ 𝒮 : DomainSeq C.toScales C.eM C.eM_le_mT 27, IsDeviationSeq K D 𝒮 c := by
-  sorry
+  have hX := hS.hull_subset n le_rfl
+  refine ⟨D.truncateSucc n (deviationDomain hk c) hk (isUnion_unionSites _)
+    ((deviationDomain_subset_deviationHull hk c).trans hX)
+    (fun _ ↦ distGE_compl_deviationDomain hk c hX hS.eight_le_R), ?_⟩
+  exact
+    { Ω_eq := fun _ hj ↦ DomainSeq.truncateSucc_Ω_of_le hj
+      Ω_succ := DomainSeq.truncateSucc_Ω_succ
+      Ω_succ_succ := DomainSeq.truncateSucc_Ω_of_lt (by omega)
+      fits := ⟨hS.fits.L_eq, hS.fits.eM₁_le, hS.fits.R₂_mul_le, hS.fits.ten_mul_lt⟩ }
 
 variable {𝒮 : DomainSeq C.toScales C.eM C.eM_le_mT 27}
 
@@ -382,7 +549,21 @@ weighted distance zero from an end of a bond of `𝖻(𝒪)`. -/
 theorem cubeGaugePoints_subset {ρ : ℝ} (hρ : 0 < ρ) :
     cubeGaugePoints hk c ⊆ gaugePointsIn ℓ hk P Q'
       (D.deviationNbhd n hk.le (C.bondsMeeting n hk.le (deviationDomain hk c)) ρ) := by
-  sorry
+  intro y hy
+  set x := (C.cells (n + 1) hk).centre y
+  have hO : x ∈ deviationDomain hk c := (mem_filter.1 hy).2
+  refine mem_filter.2 ⟨mem_filter.2 ⟨mem_filter.2 ⟨mem_univ _,
+    deviationDomain_subset_D₂ (hS.subset_D₃ hS.mem) hO⟩,
+    disjoint_left.1 (disjoint_deviationDomain_newΩ hS.mem) hO⟩, mem_filter.2 ⟨mem_univ _, ?_⟩⟩
+  -- the cell of `x` of the layer `n` lies in `Σ_n`, at the weighted distance `0` from the first end
+  -- of a bond of `𝖻(𝒪)` which starts there
+  have hxD := hS.hull_subset n le_rfl (deviationDomain_subset_deviationHull hk c hO)
+  have hO' : ((C.cells n hk.le).IsUnion (deviationDomain hk c)) :=
+    (isUnion_unionSites _).of_dvd (C.cells_side_dvd_pi_succ hk)
+  refine ⟨n, le_rfl, ((D.isUnion_cells hk.le).mem_iff_centre x).1 hxD,
+    fun h ↦ absurd h (lt_irrefl n), (0, (C.cells n hk.le).cubeOf x),
+    Scales.mem_bondsMeeting.2 (Or.inl ((hO'.mem_iff_centre x).1 hO)), ?_⟩
+  rwa [DomainSeq.siteDist_self]
 
 /-- **`N` lies near `𝒪`** (Core, `lem:deviation-test-action`): within the `ℓ¹`-distance
 `(ρ + 4) a_n` of `𝒪`; the weighted length of a path is at least its `ℓ¹`-length divided by `a_n`. -/
