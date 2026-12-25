@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.Core.FluctuationFactor
 public import CoreLean.WilsonLoop.Core.GaugeFixingWeight
 public import CoreLean.WilsonLoop.Core.InteriorEvaluationPairs
 public import CoreLean.WilsonLoop.Core.LargeFieldFactors
+public import CoreLean.WilsonLoop.Core.LowerCells
 public import CoreLean.WilsonLoop.Core.MinimiserPairs
 public import CoreLean.WilsonLoop.Core.OneLoopWindow
 public import CoreLean.WilsonLoop.Core.ROperationMean
@@ -480,6 +481,18 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- increase (`lem:component-factor-monotone`(ii))
   have _ := @Label.componentFactorExponent_le_of_separated
   have _ := @Label.sum_componentFactorExponent_add_le_step
+  -- the terms of the scales `j < n` by cells (`def:lower-cells`): the cell term is a function of
+  -- the pair on the cube `Q_*` of the cell, which contains the near domains, and the terms of one
+  -- scale of the regular part are the cell terms, the far terms and those of the second family
+  have _ := @Label.centre_notMem_Ω
+  have _ := @Label.cellCube_subset_Λ
+  have _ := @Label.cellCube_subset_unionSites_cellDomain
+  have _ := @Label.isConn_cellDomain
+  have _ := @TermAction.cellTerm_congr.{0}
+  have _ := @TermAction.regularSummand_eq_sum_cellTerm.{0}
+  have _ := @CubeSystem.hat_cells
+  have _ := @CubeGrid.hat_nonneg
+  have _ := @CubeGrid.hat_le_one
   sorry
 
 end WilsonLoop
