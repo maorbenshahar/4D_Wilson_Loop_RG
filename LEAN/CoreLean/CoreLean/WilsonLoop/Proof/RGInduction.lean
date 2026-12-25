@@ -80,8 +80,7 @@ public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
 public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.TermPolarisation
 public import CoreLean.WilsonLoop.Core.ChainAtPair
-public import CoreLean.WilsonLoop.Core.BoxAverages
-public import CoreLean.WilsonLoop.Core.TrivialLandauBase
+public import CoreLean.WilsonLoop.Core.BoxGeneralLandau
 public import CoreLean.WilsonLoop.Core.BoxPairLabel
 public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
 public import CoreLean.WilsonLoop.Core.ChainDomains
@@ -961,11 +960,10 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- the box of a small and old component at a pair (`def:box-pair`), at a gauge field
   have _ := @CubeTestParams.isFreeDataFamily_freeDataFamily
   have _ := @CubeTestParams.IsFreeDataFamily.eq
-  -- the background of the box in the Landau gauge (prop:box-general(iii)): its averages in the box,
-  -- the trivial configuration as a base, and the values in G of the gauge transformation of the move
-  have _ := @exists_norm_fieldAverage_freeMinimiser_sub_one_le
-  have _ := @HasSupportBackgroundField.isSupportBackgroundBase_one
-  have _ := @DomainSeq.exists_moveGauge_one_mem
+  -- the background of the box in the Landau gauge (prop:box-general(iii)): for the
+  -- numbers of the box, and the values in G of the gauge transformation of the move
+  have _ := @HasSupportBackgroundField.exists_isBoxLandauConstants
+  have _ := @CubeTestParams.IsLandauSetting.moveGauge_boxForm_mem
   have _ := @CubeTestParams.boxPairBackground_of_rows_eq
   have _ := @CubeTestParams.IsBoxPairCentre.boxPairConfig_eq
   have _ := @Label.IsSmallOld.exists_boxPairReference_eq_averages
