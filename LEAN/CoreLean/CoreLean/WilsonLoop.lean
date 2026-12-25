@@ -664,6 +664,7 @@ public import CoreLean.WilsonLoop.Core.History
 public import CoreLean.WilsonLoop.Core.HistoryFactor
 public import CoreLean.WilsonLoop.Core.HistoryFactorGauge
 public import CoreLean.WilsonLoop.Core.HistoryRegular
+public import CoreLean.WilsonLoop.Core.HistoryRegularOperation
 public import CoreLean.WilsonLoop.Core.HistoryRegularStep
 public import CoreLean.WilsonLoop.Core.HolomorphicFamily
 public import CoreLean.WilsonLoop.Core.HolomorphicOnPairs

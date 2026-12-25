@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.HistoryRegularStep
+public import CoreLean.WilsonLoop.Core.HistoryRegularOperation
 public import CoreLean.WilsonLoop.Proof.CascadeSmallness
 public import CoreLean.WilsonLoop.Proof.RunDataExist
 public import CoreLean.WilsonLoop.Proof.RunNumbers
@@ -293,6 +293,8 @@ theorem MinimiserConstants.eventually_hasHistoryRegularConstants
   have _ := @Density.StepData.IsConstruction.isRegularData_term_step
   -- The case of a step of the induction on the formation of the label.
   have _ := @Label.isLayerRegularData_step
+  -- The case of an operation, from the bound at the relic regions.
+  have _ := @Label.isLayerRegularData_operation
   -- The numbers of the box bound the data of the relic regions (`prop:box-background`(i)).
   have _ := eventually_nonempty_boxConstants (hr := hr) (hG := hG) hL
   -- the sequence of the new label of an operation is a sequence of domains: it is the new
