@@ -633,8 +633,15 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- the expansion of one stage in the outer parameters, the inner ones kept equal to one
   have _ := @ParamExp.apply_one_eq_sum_outerCoeff.{0, 0}
   have _ := @ParamExp.outerCoeff_one_eq_sum.{0, 0}
-  -- the coefficients of all stages: their bound `‖T‖ e^{-(κ₁ - 1) q}` and their vanishing
-  have _ := @ParamExp.norm_stagesCoeff_le_exp.{0, 0}
+  have _ := @ParamExp.DependsOnReached.inter.{0, 0}
+  have _ := @ParamExp.DependsOnReached.mono.{0, 0}
+  have _ := @ParamExp.DependsOnReached.dependsOnTouching.{0, 0}
+  -- the coefficients of all stages: what they read, their holomorphy, their bound
+  -- `‖T‖ e^{-(κ₁ - 1) q}`, their vanishing, and the index domain
+  have _ := @ParamExp.stagesCoeff_congr.{0, 0}
+  have _ := @ParamExp.analyticOnNhd_stagesCoeff.{0, 0, 0}
+  have _ := @ParamExp.norm_stagesCoeff_le_exp_joinNumber.{0, 0}
+  have _ := @ParamExp.stagesCoeff_eq_zero.{0, 0}
   have _ := @ParamExp.exists_card_eq_joinNumber.{0}
   have _ := @ParamExp.joinNumber_empty.{0}
   have _ := @Cubes.connected_nearGraph_indexDomain_of_stagesCoeff_ne_zero.{0, 0}

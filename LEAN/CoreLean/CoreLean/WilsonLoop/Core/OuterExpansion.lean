@@ -42,10 +42,11 @@ successive ones.
 * **The map `ρ`.**  In the Core the function reads the components of the support which meet two
   sets: the sources, and the domain on which the configuration is read.  Both are of the form
   `ρ S = Γ.touchingPart S' A`; `DependsOnReached` takes any map `ρ`, and
-  `DependsOnReached.inter` combines two of them.
+  `DependsOnReached.inter` combines two of them; `DependsOnReached.mono` enlarges it.
 * **Complex parameters.**  `ParamExp.DependsOnTouching` asks the locality at the real points of the
   unit box, which gives the vanishing of coefficients.  The bound needs the function at complex
   inner parameters, so the locality is asked on the polydisc, as `prop:parameter-field`(iv) has it.
+  It is the stronger of the two (`DependsOnReached.dependsOnTouching`).
 * **The Taylor series.**  The Core counts the inner cubes of a monomial of the Taylor series.  Here
   the function is the sum over `S` of its alternating sums over the faces `S`, each of which is
   `O(‖z‖^#S)` by the lemma of Schwarz in each variable.
@@ -232,6 +233,29 @@ theorem DependsOnReached.inter (h : DependsOnReached ρ S₀ r f) (h' : DependsO
     by_cases hi : i ∈ ρ S <;> simp [hi, hp i, hr]
   · intro i hi
     by_cases hi' : i ∈ ρ S <;> simp [hi', hpS i hi]
+
+/-- A function which reads the parameters of `ρ S` only reads those of any larger `ρ' S` only. -/
+theorem DependsOnReached.mono (h : DependsOnReached ρ S₀ r f) (hρ : ∀ S ⊆ S₀, ρ S ⊆ ρ' S)
+    (hr : 0 < r) : DependsOnReached ρ' S₀ r f := fun S hS p hp hpS ↦ by
+  rw [h S hS p hp hpS, h S hS ((ρ' S).piecewise p 0)]
+  · congr 1
+    ext i
+    by_cases hi : i ∈ ρ S
+    · simp [hi, hρ S hS hi]
+    · simp [hi]
+  · intro i
+    by_cases hi : i ∈ ρ' S <;> simp [hi, hp i, hr]
+  · intro i hi
+    by_cases hi' : i ∈ ρ' S <;> simp [hi', hpS i hi]
+
+/-- **The locality on the polydisc gives the locality on the unit box**: a function which reads, at
+the complex parameters of a polydisc of a radius `r > 1`, only the components of the support which
+meet `A` depends on the components touching `A` in the sense of `ParamExp.DependsOnTouching`. -/
+theorem DependsOnReached.dependsOnTouching [Fintype ι] {Γ : SimpleGraph ι} (hr : 1 < r)
+    (h : DependsOnReached (fun S ↦ Γ.touchingPart S A) univ r f) : DependsOnTouching Γ A f :=
+  fun S p hp ↦ h S (subset_univ S) p
+    ((pi_norm_lt_iff (one_pos.trans hr)).1 (mem_ball_zero_iff.1
+      (unitBox_subset_ball hr (mem_ball_self (one_pos.trans hr)) hp))) hp.2
 
 end Reached
 

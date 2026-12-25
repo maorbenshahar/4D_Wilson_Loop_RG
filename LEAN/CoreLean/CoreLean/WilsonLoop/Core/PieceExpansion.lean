@@ -17,7 +17,7 @@ of expansions is arbitrary.
 
 ## Main definitions
 
-* `ParamExp.stagesCoeff N k σ f`: the coefficient of `k` successive expansions, with the parameters
+* `ParamExp.stagesCoeff N σ f`: the coefficient of `k` successive expansions, with the parameters
   of the inner cubes `N` equal to one.
 * `ParamExp.admissibleParams N σ r`: the parameters which this coefficient reads.
 * `ParamExp.joinNumber Γ A N σ`: the number `m°` of inner cubes needed to join `σ` to `A`.
@@ -26,7 +26,12 @@ of expansions is arbitrary.
 
 * `ParamExp.exists_subset_of_stagesCoeff_ne_zero`: `lem:term-pieces`(ii), a piece vanishes unless
   the outer cubes of each expansion are reached.
-* `ParamExp.norm_stagesCoeff_le_exp`: `lem:term-pieces`(iii), `|𝖥_{T;σ}| ≤ ‖T‖ e^{-(κ₁ - 1) q}`.
+* `ParamExp.stagesCoeff_congr`: a piece reads the function at the parameters of its cubes only.
+* `ParamExp.norm_stagesCoeff_le_exp_joinNumber`: `lem:term-pieces`(iii),
+  `|𝖥_{T;σ}| ≤ ‖T‖ e^{-(κ₁ - 1) q}` with `q = ∑_i (#σ_i + m_i°)`; an impossible connection gives
+  zero (`ParamExp.stagesCoeff_eq_zero`).
+* `ParamExp.analyticOnNhd_stagesCoeff`: `lem:term-pieces`(iii), a piece is holomorphic in the
+  variables on which the function depends.
 * `Cubes.connected_nearGraph_indexDomain_of_stagesCoeff_ne_zero`: `lem:term-pieces`(iv), the index
   domain of a piece which does not vanish is connected after bridging small gaps.
 
@@ -64,10 +69,18 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {N : Finset ι} 
 
 /-- **The coefficient of `k` successive expansions** (Core, `def:term-pieces`): the parameters of
 the first set are expanded first. -/
-def stagesCoeff (N : Finset ι) : (k : ℕ) → (Fin k → Finset ι) → ((Fin k → ι → ℂ) → E) → E
+def stagesCoeff (N : Finset ι) : {k : ℕ} → (Fin k → Finset ι) → ((Fin k → ι → ℂ) → E) → E
   | 0, _, f => f Fin.elim0
-  | k + 1, σ, f => stagesCoeff N k (Fin.tail σ) fun t ↦
+  | _ + 1, σ, f => stagesCoeff N (Fin.tail σ) fun t ↦
       outerCoeff N (σ 0) (fun s ↦ f (Fin.cons s t)) 1
+
+@[simp]
+theorem stagesCoeff_zero (σ : Fin 0 → Finset ι) (f : (Fin 0 → ι → ℂ) → E) :
+    stagesCoeff N σ f = f Fin.elim0 := rfl
+
+theorem stagesCoeff_succ (σ : Fin (k + 1) → Finset ι) (f : (Fin (k + 1) → ι → ℂ) → E) :
+    stagesCoeff N σ f = stagesCoeff N (Fin.tail σ) fun t ↦
+      outerCoeff N (σ 0) (fun s ↦ f (Fin.cons s t)) 1 := rfl
 
 /-- The parameters which the coefficient of `σ` reads: in the open polydisc, and zero outside the
 inner cubes and the cubes of `σ`. -/
@@ -108,20 +121,26 @@ theorem cons_mem_admissibleParams {σ : Fin (k + 1) → Finset ι} {s : ι → �
   have hr0 : 0 < r := (norm_nonneg s).trans_lt (mem_ball_zero_iff.1 hs)
   simpa [pi_norm_lt_iff hr0] using hs
 
+omit [DecidableEq ι] in
+/-- Parameters of the first and of the later expansions in the polydiscs of the radius `r`. -/
+theorem cons_mem_ball {s : ι → ℂ} {t : Fin k → ι → ℂ} (hs : s ∈ ball (0 : ι → ℂ) r)
+    (ht : t ∈ ball (0 : Fin k → ι → ℂ) r) :
+    (Fin.cons s t : Fin (k + 1) → ι → ℂ) ∈ ball (0 : Fin (k + 1) → ι → ℂ) r := by
+  have hr0 : 0 < r := (norm_nonneg _).trans_lt (mem_ball_zero_iff.1 hs)
+  rw [mem_ball_zero_iff, pi_norm_lt_iff hr0]
+  exact Fin.cases (by simpa using hs) fun j ↦
+    (norm_le_pi_norm t j).trans_lt (by simpa using ht)
+
 omit [DecidableEq ι] [CompleteSpace E] in
 /-- The function is analytic in the first and in the later parameters jointly. -/
 theorem analyticOnNhd_comp_cons (hf : AnalyticOnNhd ℂ f (ball 0 r)) :
     AnalyticOnNhd ℂ (fun x : (Fin k → ι → ℂ) × (ι → ℂ) ↦ f (Fin.cons x.2 x.1))
       (ball 0 r ×ˢ ball 0 r) := fun x hx ↦ by
-  have hr0 : 0 < r := (norm_nonneg _).trans_lt (mem_ball_zero_iff.1 hx.1)
   refine AnalyticAt.comp (g := f) (f := fun x : (Fin k → ι → ℂ) × (ι → ℂ) ↦
-    (Fin.cons x.2 x.1 : Fin (k + 1) → ι → ℂ)) (hf _ ?_) ?_
-  · rw [mem_ball_zero_iff, pi_norm_lt_iff hr0]
-    refine Fin.cases (by simpa using hx.2) fun j ↦ ?_
-    exact (norm_le_pi_norm x.1 j).trans_lt (by simpa using hx.1)
-  · refine analyticAt_pi_iff.2 (Fin.cases ?_ fun j ↦ ?_)
-    · simpa using analyticAt_snd
-    · simpa using analyticAt_pi_iff.1 (analyticAt_fst (𝕜 := ℂ) (p := x)) j
+    (Fin.cons x.2 x.1 : Fin (k + 1) → ι → ℂ)) (hf _ (cons_mem_ball hx.2 hx.1)) ?_
+  refine analyticAt_pi_iff.2 (Fin.cases ?_ fun j ↦ ?_)
+  · simpa using analyticAt_snd
+  · simpa using analyticAt_pi_iff.1 (analyticAt_fst (𝕜 := ℂ) (p := x)) j
 
 omit [DecidableEq ι] [CompleteSpace E] in
 /-- The function is analytic in the first parameters at fixed later ones. -/
@@ -162,18 +181,62 @@ theorem dependsOnReached_firstStage {σ : Fin (k + 1) → Finset ι} {ρ : Finse
 
 end FirstStage
 
+/-- **A piece reads the function at the parameters of its cubes only**, those which vanish outside
+the inner cubes and the cubes of `σ`.  So if the function depends, at these parameters, on a part of
+the data only, the piece does (Core, `lem:term-pieces`(ii), the last clause: a piece depends on the
+pair on `Y` and on the fields of the components in `Y_ι`). -/
+theorem stagesCoeff_congr {g : (Fin k → ι → ℂ) → E} (hr : 1 < r)
+    (hf : AnalyticOnNhd ℂ f (ball 0 r)) (hg : AnalyticOnNhd ℂ g (ball 0 r))
+    (h : ∀ s ∈ admissibleParams N σ r, f s = g s) : stagesCoeff N σ f = stagesCoeff N σ g := by
+  induction k with
+  | zero => exact h _ fun j ↦ j.elim0
+  | succ k ih =>
+    refine ih (analyticOnNhd_firstStage hr hf) (analyticOnNhd_firstStage hr hg) fun t ht ↦ ?_
+    have ht' := admissibleParams_subset_ball (one_pos.trans hr) ht
+    exact outerCoeff_congr hr (analyticOnNhd_comp_cons_right hf ht')
+      (analyticOnNhd_comp_cons_right hg ht') (one_mem_ball hr)
+      fun p hp hp' ↦ h _ (cons_mem_admissibleParams hp hp' ht)
+
+/-- **A piece is holomorphic along the families** (Core, `lem:term-pieces`(iii)): if the function is
+analytic in further variables `x` and in the parameters jointly, the piece is analytic in `x`. -/
+theorem analyticOnNhd_stagesCoeff {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] {U : Set X}
+    {f : X → (Fin k → ι → ℂ) → E} (hr : 1 < r) (hU : IsOpen U)
+    (hf : AnalyticOnNhd ℂ (fun x : X × (Fin k → ι → ℂ) ↦ f x.1 x.2) (U ×ˢ ball 0 r)) :
+    AnalyticOnNhd ℂ (fun x ↦ stagesCoeff N σ (f x)) U := by
+  induction k with
+  | zero =>
+    exact fun x hx ↦ AnalyticAt.comp (g := fun x : X × (Fin 0 → ι → ℂ) ↦ f x.1 x.2)
+      (f := fun x ↦ (x, Fin.elim0)) (hf _ ⟨hx, by
+        rw [Subsingleton.elim Fin.elim0 (0 : Fin 0 → ι → ℂ)]
+        exact mem_ball_self (one_pos.trans hr)⟩) (analyticAt_id.prod analyticAt_const)
+  | succ k ih =>
+    -- the first expansion, with the later parameters among the further variables
+    refine ih (f := fun x t ↦ outerCoeff N (σ 0) (fun s ↦ f x (Fin.cons s t)) 1) ?_
+    refine analyticOnNhd_outerCoeff (z := fun _ ↦ 1)
+      (f := fun (y : X × (Fin k → ι → ℂ)) s ↦ f y.1 (Fin.cons s y.2)) hr
+      (hU.prod isOpen_ball) (fun w hw ↦ ?_) analyticOnNhd_const fun _ _ ↦ one_mem_ball hr
+    have hcons := analyticOnNhd_comp_cons (k := k) (r := r) (f := id) analyticOnNhd_id
+      (w.1.2, w.2) ⟨hw.1.2, hw.2⟩
+    exact AnalyticAt.comp (g := fun x : X × (Fin (k + 1) → ι → ℂ) ↦ f x.1 x.2)
+      (f := fun w : (X × (Fin k → ι → ℂ)) × (ι → ℂ) ↦ (w.1.1, Fin.cons w.2 w.1.2))
+      (hf _ ⟨hw.1.1, cons_mem_ball hw.2 hw.1.2⟩)
+      ((analyticAt_fst.comp analyticAt_fst).prod (AnalyticAt.comp
+        (g := fun x : (Fin k → ι → ℂ) × (ι → ℂ) ↦ (Fin.cons x.2 x.1 : Fin (k + 1) → ι → ℂ))
+        (f := fun w : (X × (Fin k → ι → ℂ)) × (ι → ℂ) ↦ (w.1.2, w.2)) hcons
+        ((analyticAt_snd.comp analyticAt_fst).prod analyticAt_snd)))
+
 /-- **The bound of a piece** (Core, `lem:term-pieces`(iii)). -/
 theorem norm_stagesCoeff_le {ρ : Fin k → Finset ι → Finset ι} {m : Fin k → ℕ} (hr : 1 < r)
     (hf : AnalyticOnNhd ℂ f (ball 0 r)) (hF : ∀ s ∈ admissibleParams N σ r, ‖f s‖ ≤ F)
     (hdep : ∀ j, ∀ s ∈ admissibleParams N σ r,
       DependsOnReached (ρ j) (σ j ∪ N) r fun t ↦ f (update s j t))
     (hm : ∀ j, ∀ T ⊆ N, σ j ⊆ ρ j (σ j ∪ T) → m j ≤ #T) :
-    ‖stagesCoeff N k σ f‖ ≤ F / ∏ j, ((r - 1) ^ #(σ j) * r ^ m j) := by
+    ‖stagesCoeff N σ f‖ ≤ F / ∏ j, ((r - 1) ^ #(σ j) * r ^ m j) := by
   have hr0 : 0 < r := one_pos.trans hr
   induction k generalizing F with
-  | zero => simpa [stagesCoeff] using hF Fin.elim0 fun j ↦ j.elim0
+  | zero => simpa using hF Fin.elim0 fun j ↦ j.elim0
   | succ k ih =>
-    rw [stagesCoeff, Fin.prod_univ_succ, ← div_div]
+    rw [stagesCoeff_succ, Fin.prod_univ_succ, ← div_div]
     refine ih (ρ := fun j ↦ ρ j.succ) (m := fun j ↦ m j.succ) (analyticOnNhd_firstStage hr hf)
       (fun t ht ↦ ?_) (fun j t ht ↦ dependsOnReached_firstStage hr hf (hdep j.succ) ht)
       fun j ↦ hm j.succ
@@ -190,7 +253,7 @@ theorem norm_stagesCoeff_le_exp {κ₁ : ℝ} (hκ : 1 ≤ κ₁) {ρ : Fin k �
     (hdep : ∀ j, ∀ s ∈ admissibleParams N σ (Real.exp κ₁),
       DependsOnReached (ρ j) (σ j ∪ N) (Real.exp κ₁) fun t ↦ f (update s j t))
     (hm : ∀ j, ∀ T ⊆ N, σ j ⊆ ρ j (σ j ∪ T) → m j ≤ #T) :
-    ‖stagesCoeff N k σ f‖ ≤ F * Real.exp (-(κ₁ - 1) * ∑ j, (#(σ j) + m j : ℕ)) := by
+    ‖stagesCoeff N σ f‖ ≤ F * Real.exp (-(κ₁ - 1) * ∑ j, (#(σ j) + m j : ℕ)) := by
   have hr : 1 < Real.exp κ₁ := Real.one_lt_exp_iff.2 (by linarith)
   have hF0 : 0 ≤ F := (norm_nonneg _).trans
     (hF 0 fun _ ↦ ⟨fun _ ↦ by simpa using Real.exp_pos κ₁, fun _ _ ↦ rfl⟩)
@@ -212,19 +275,18 @@ theorem norm_stagesCoeff_le_exp {κ₁ : ℝ} (hκ : 1 ≤ κ₁) {ρ : Fin k �
   gcongr
   linarith
 
-/-- **A piece vanishes unless the outer cubes of each expansion are reached** through inner cubes
-(Core, `lem:term-pieces`(ii)). -/
-theorem exists_subset_of_stagesCoeff_ne_zero {ρ : Finset ι → Finset ι} (hr : 1 < r)
+/-- **An impossible connection gives zero** (Core, `lem:term-pieces`(iii)): a piece vanishes if the
+outer cubes of some expansion are not reached through any inner cubes. -/
+theorem stagesCoeff_eq_zero {ρ : Finset ι → Finset ι} (hr : 1 < r)
     (hf : AnalyticOnNhd ℂ f (ball 0 r)) (j : Fin k)
     (hdep : ∀ s ∈ admissibleParams N σ r,
       DependsOnReached ρ (σ j ∪ N) r fun t ↦ f (update s j t))
-    (h : stagesCoeff N k σ f ≠ 0) : ∃ T ⊆ N, σ j ⊆ ρ (σ j ∪ T) := by
+    (h : ∀ T ⊆ N, ¬σ j ⊆ ρ (σ j ∪ T)) : stagesCoeff N σ f = 0 := by
   have hr0 : 0 < r := one_pos.trans hr
-  contrapose! h
   induction k with
   | zero => exact j.elim0
   | succ k ih =>
-    rw [stagesCoeff]
+    rw [stagesCoeff_succ]
     induction j using Fin.cases with
     | zero =>
       -- the function of the other parameters is zero where it is read
@@ -240,6 +302,16 @@ theorem exists_subset_of_stagesCoeff_ne_zero {ρ : Finset ι → Finset ι} (hr 
     | succ j =>
       exact ih (analyticOnNhd_firstStage hr hf) j
         (fun t ht ↦ dependsOnReached_firstStage hr hf hdep ht) h
+
+/-- **A piece vanishes unless the outer cubes of each expansion are reached** through inner cubes
+(Core, `lem:term-pieces`(ii)). -/
+theorem exists_subset_of_stagesCoeff_ne_zero {ρ : Finset ι → Finset ι} (hr : 1 < r)
+    (hf : AnalyticOnNhd ℂ f (ball 0 r)) (j : Fin k)
+    (hdep : ∀ s ∈ admissibleParams N σ r,
+      DependsOnReached ρ (σ j ∪ N) r fun t ↦ f (update s j t))
+    (h : stagesCoeff N σ f ≠ 0) : ∃ T ⊆ N, σ j ⊆ ρ (σ j ∪ T) := by
+  contrapose! h
+  exact stagesCoeff_eq_zero hr hf j hdep h
 
 end Stages
 
@@ -266,6 +338,22 @@ theorem exists_card_eq_joinNumber (hT : T ⊆ N) (h : σ ⊆ Γ.touchingPart (σ
 @[simp]
 theorem joinNumber_empty : joinNumber Γ A N ∅ = 0 :=
   Nat.le_zero.1 ((joinNumber_le (empty_subset N) (empty_subset _)).trans_eq card_empty)
+
+/-- **The bound of a piece by the number of its cubes** (Core, `lem:term-pieces`(iii)):
+`|𝖥_{T;σ}| ≤ ‖T‖ e^{-(κ₁ - 1) q}` with `q = ∑_i (#σ_i + m_i°)`, if the function reads, at the
+parameters of the expansion `j`, only the components of the support which meet `A j`.  If `m_i°` is
+the minimum over the empty set, the piece is zero (`ParamExp.stagesCoeff_eq_zero`). -/
+theorem norm_stagesCoeff_le_exp_joinNumber [Fintype ι] {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] [CompleteSpace E] {k : ℕ} {A σ : Fin k → Finset ι}
+    {f : (Fin k → ι → ℂ) → E} {F κ₁ : ℝ} (hκ : 1 ≤ κ₁)
+    (hf : AnalyticOnNhd ℂ f (ball 0 (Real.exp κ₁)))
+    (hF : ∀ s ∈ admissibleParams N σ (Real.exp κ₁), ‖f s‖ ≤ F)
+    (hdep : ∀ j, ∀ s ∈ admissibleParams N σ (Real.exp κ₁),
+      DependsOnReached (fun S ↦ Γ.touchingPart S (A j)) (σ j ∪ N) (Real.exp κ₁)
+        fun t ↦ f (update s j t)) :
+    ‖stagesCoeff N σ f‖ ≤
+      F * Real.exp (-(κ₁ - 1) * ∑ j, (#(σ j) + joinNumber Γ (A j) N (σ j) : ℕ)) :=
+  norm_stagesCoeff_le_exp hκ hf hF hdep fun _ _ hT h ↦ joinNumber_le hT h
 
 end JoinNumber
 
@@ -298,7 +386,7 @@ theorem connected_nearGraph_indexDomain_of_stagesCoeff_ne_zero (hr : 1 < r)
       DependsOnReached
         (fun S ↦ (wallGraph (ZMod m)).touchingPart (S ∪ J) (enlarge (pieceDomain X D σ j)))
         (σ j ∪ innerCubes X) r fun t ↦ f (update s j t))
-    (h : stagesCoeff (innerCubes X) k (fun j ↦ σ j) f ≠ 0) :
+    (h : stagesCoeff (innerCubes X) (fun j : Fin k ↦ σ j) f ≠ 0) :
     ((nearGraph m (max k 1)).induce (indexDomain X D σ k : Set (Fin 4 → ZMod m))).Connected := by
   refine connected_nearGraph_indexDomain hsep hD hX fun i hi ↦ ?_
   obtain ⟨T, hT, hσ⟩ := exists_subset_of_stagesCoeff_ne_zero hr hf ⟨i, hi⟩ (hdep ⟨i, hi⟩) h
