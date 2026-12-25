@@ -1136,6 +1136,7 @@ public import CoreLean.WilsonLoop.Core.PathFlatten
 public import CoreLean.WilsonLoop.Core.PieceClusters
 public import CoreLean.WilsonLoop.Core.PieceDomains
 public import CoreLean.WilsonLoop.Core.PieceExpansion
+public import CoreLean.WilsonLoop.Core.PieceIdentity
 public import CoreLean.WilsonLoop.Core.PieceLinking
 public import CoreLean.WilsonLoop.Core.PieceSymmetry
 public import CoreLean.WilsonLoop.Core.PlaneWaveCurves

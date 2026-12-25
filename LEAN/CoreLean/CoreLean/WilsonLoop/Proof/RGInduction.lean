@@ -34,6 +34,7 @@ public import CoreLean.WilsonLoop.Core.OuterExpansion
 public import CoreLean.WilsonLoop.Core.PieceClusters
 public import CoreLean.WilsonLoop.Core.PieceDomains
 public import CoreLean.WilsonLoop.Core.PieceExpansion
+public import CoreLean.WilsonLoop.Core.PieceIdentity
 public import CoreLean.WilsonLoop.Core.PieceLinking
 public import CoreLean.WilsonLoop.Core.PieceSymmetry
 public import CoreLean.WilsonLoop.Core.ROperationMean
@@ -645,6 +646,10 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @ParamExp.exists_card_eq_joinNumber.{0}
   have _ := @ParamExp.joinNumber_empty.{0}
   have _ := @Cubes.connected_nearGraph_indexDomain_of_stagesCoeff_ne_zero.{0, 0}
+  -- the sum of the pieces is the value at the parameters one, for one function and for the
+  -- functions of the three expansions, each formed after those before it (`lem:term-pieces`(i))
+  have _ := @ParamExp.sum_stagesCoeff.{0, 0}
+  have _ := @ParamExp.sum_stagesCoeff_three.{0, 0}
   -- the clusters of a piece and the linkings of a finite set of connected sets
   -- (`lem:piece-domain`)
   have _ := @Cubes.IsMinimalJoin.sum_card_components.{0}
