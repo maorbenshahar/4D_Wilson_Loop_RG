@@ -34,7 +34,8 @@ the norms are in `Core/ReferenceField.lean`.
 * `LocalisedSetting.Y_subset_X`, `add_unit_mem_X`, `mem_X_of_d1_le`: the sites of `X` near those of
   the support, the second part of the property (c).
 * `LocalisedSetting.sc_le`, `LocalisedSetting.spacingAt_le`: `j'(x) ≤ n(x)` and `b(x) ≤ a(x)`.
-* `LocalisedSetting.IsSupport.toSupport`: the support of `D'` with the sites `Y`.
+* `LocalisedSetting.isSupport_iff`: the property (a) in terms of the sites of `Y`;
+  `LocalisedSetting.IsSupport.toSupport`: the support of `D'` with the sites `Y`.
 * `DomainSeq.unitCube_subset_enlargeSites`: `Q(x) ⊆ Y'^∼` for `x ∈ Y'` ("which is contained in
   `Y'^∼` because `2a(x) < M a_n`").
 * `DomainSeq.isSupport_localisedSetting`: a union of cubes is a support in the setting of the text.
@@ -214,6 +215,7 @@ def plusSites : Finset (Site S.size) := 𝔖.X ∩ siteNbhd 𝔖.Y 1
 
 variable {𝔖} in
 /-- `Y'^+` consists of the sites of `X` with `dist_∞(y, Y) ≤ 1`. -/
+@[simp]
 theorem mem_plusSites {y : Site S.size} : y ∈ 𝔖.plusSites ↔ y ∈ 𝔖.X ∧ infDinf y 𝔖.Y ≤ 1 := by
   rw [plusSites, mem_inter, mem_siteNbhd_iff_infDinf_le, Nat.cast_one]
 
@@ -232,14 +234,22 @@ localised sequence `D'` (`DomainSeq.Support`, `def:support`), a union of cubes o
 def IsSupport (eM₁ : ℕ) (heM₁ : eM₁ ≤ S.mT + S.k) (R₂ : ℕ) : Prop :=
   ∃ W : 𝔖.D'.Support eM₁ heM₁ R₂, W.sites = 𝔖.Y
 
+variable {𝔖} in
+/-- **The property (a) in terms of the sites** (Core, `def:support`): `Y` is a union of cubes of the
+grid `π^{M₁}_0`, and it contains the sites within `R₂ M₁ a₁` of `Ω'_1`. -/
+theorem isSupport_iff {eM₁ : ℕ} {heM₁ : eM₁ ≤ S.mT + S.k} {R₂ : ℕ} :
+    𝔖.IsSupport eM₁ heM₁ R₂ ↔ (S.grid eM₁ heM₁).IsUnion 𝔖.Y ∧
+      ∀ x y, y ∈ 𝔖.D'.Ω 1 → dinf x y ≤ R₂ * S.L ^ eM₁ * S.L → x ∈ 𝔖.Y := by
+  refine ⟨?_, fun h ↦ ⟨⟨𝔖.Y, h.1, h.2⟩, rfl⟩⟩
+  rintro ⟨W, hW⟩
+  exact hW ▸ ⟨W.isUnion, W.mem_of_dinf_le⟩
+
 /-- **The support of the localised sequence with the sites `Y`**, for a setting with the property
 (a). -/
 @[simps]
 def IsSupport.toSupport {𝔖 : LocalisedSetting he R he' R'} {eM₁ : ℕ} {heM₁ : eM₁ ≤ S.mT + S.k}
-    {R₂ : ℕ} (h : 𝔖.IsSupport eM₁ heM₁ R₂) : 𝔖.D'.Support eM₁ heM₁ R₂ where
-  sites := 𝔖.Y
-  isUnion := let ⟨W, hW⟩ := h; hW ▸ W.isUnion
-  mem_of_dinf_le := let ⟨W, hW⟩ := h; hW ▸ W.mem_of_dinf_le
+    {R₂ : ℕ} (h : 𝔖.IsSupport eM₁ heM₁ R₂) : 𝔖.D'.Support eM₁ heM₁ R₂ :=
+  ⟨𝔖.Y, (isSupport_iff.1 h).1, (isSupport_iff.1 h).2⟩
 
 /-! #### Other sets -/
 

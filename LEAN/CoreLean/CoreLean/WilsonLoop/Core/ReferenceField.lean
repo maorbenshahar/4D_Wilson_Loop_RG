@@ -234,7 +234,7 @@ theorem gradIncrement_zero {γ : List (Bond S.size)} :
 
 /-- The increments of the first differences over the distance `a(x)` read the background field on
 the bonds of a set which contains `Q(x)`. -/
-theorem DomainSeq.gradIncrement_congr {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R}
+theorem gradIncrement_congr {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R}
     {X : Finset (Site S.size)} (hU : EqOnBondsIn X U U') (hX : D.unitCube x ⊆ X) {z : Site S.size}
     {γ : List (Bond S.size)} (hγ : IsShortest x z γ) (hz : d1 x z ≤ S.L ^ D.toDomSeq.sc x) :
     gradIncrement U c x z γ = gradIncrement U' c x z γ := by
@@ -424,7 +424,7 @@ theorem congr (h : IsBaseRep 𝔖 hG βd τ U A W) (hU : EqOnBondsIn 𝔖.X U U'
       (innerBondsIn_mono (𝔖.unitCube_subset x hx) (DomainSeq.mem_innerBondsIn_unitCube μ))
     simpa only [hJ] using h.current_le x hx
   gradIncrement_le x hx z hz γ hγ hd := by
-    rw [← DomainSeq.gradIncrement_congr hU (𝔖.unitCube_subset x hx) hγ
+    rw [← gradIncrement_congr hU (𝔖.unitCube_subset x hx) hγ
       (hd.trans (Nat.pow_le_pow_right S.L_pos (𝔖.sc_le x)))]
     exact h.gradIncrement_le x hx z hz γ hγ hd
 
