@@ -158,6 +158,7 @@ public import CoreLean.WilsonLoop.Core.BondLocalMapFibre
 public import CoreLean.WilsonLoop.Core.BondLocalMapOffsets
 public import CoreLean.WilsonLoop.Core.BondLogDeviation
 public import CoreLean.WilsonLoop.Core.BondLoops
+public import CoreLean.WilsonLoop.Core.BondPathFollowing
 public import CoreLean.WilsonLoop.Core.BondRegion
 public import CoreLean.WilsonLoop.Core.BondStencilConstantField
 public import CoreLean.WilsonLoop.Core.BondStencilCovariance
@@ -385,6 +386,7 @@ public import CoreLean.WilsonLoop.Core.CubeTest
 public import CoreLean.WilsonLoop.Core.CubeTestLocality
 public import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
 public import CoreLean.WilsonLoop.Core.CubeUnion
+public import CoreLean.WilsonLoop.Core.CubeUnionDetour
 public import CoreLean.WilsonLoop.Core.CubeUnionTwoGrids
 public import CoreLean.WilsonLoop.Core.CurrentAverageSymbol
 public import CoreLean.WilsonLoop.Core.CurrentBilinearSplit
