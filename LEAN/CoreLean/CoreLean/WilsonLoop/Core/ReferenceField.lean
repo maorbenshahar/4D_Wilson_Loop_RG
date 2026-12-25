@@ -2,12 +2,10 @@ module
 
 public import CoreLean.CubicNorms
 public import CoreLean.HolderNorm
-public import CoreLean.WideClassCover
-public import CoreLean.WilsonLoop.Core.EnlargeSites
-public import CoreLean.WilsonLoop.Core.LocalisedSequence
+public import CoreLean.WilsonLoop.Core.LocalisedSetting
 public import CoreLean.WilsonLoop.Core.Locality
+public import CoreLean.WilsonLoop.Core.RegOnCube
 public import CoreLean.WilsonLoop.Core.SequenceSiteDistance
-public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 public import CoreLean.WilsonLoop.Core.SupportFieldRestrict
 
 /-!
@@ -17,9 +15,10 @@ The estimates for the minimisers of localised sequences (Core, `Continuum Limit
 Drafts/BALABAN_CORE.tex`, `sec:chain-estimates`) compare two sequences of domains near a set `Y'`:
 the given sequence `{Ω_i}_{i ≤ n}`, whose layers give the *unit* `a(x)` at a site `x`, and the
 sequence `{Ω'_i}` localised to `Y'` (`def:localised-sequence`), whose layers give the *spacing*
-`b(x) ≤ a(x)`.  This file defines the two kinds of fields in the hypotheses of these estimates (the
-paragraphs of `eq:unit-gauge`, `eq:unit-norms` and `eq:base`, before `lem:complex-minimisers`): a
-*reference field* with the constant `t`, and a *base* with the constant `τ` over it.
+`b(x) ≤ a(x)`; these data are a `LocalisedSetting` (`Core/LocalisedSetting.lean`).  This file
+defines the two kinds of fields in the hypotheses of these estimates (the paragraphs of
+`eq:unit-gauge`, `eq:unit-norms` and `eq:base`, before `lem:complex-minimisers`): a *reference
+field* with the constant `t`, and a *base* with the constant `τ` over it.
 
 **This is not the reference field of `lem:old-tests`(iii).**  `CubeTestParams.cubeReferenceField`
 (`Core/DeviationTest.lean`) and `OldTestsConstants.ReferenceFieldHolds` (`Core/OldTestsParts.lean`)
@@ -28,22 +27,12 @@ on `T^{(n)}`, not a class of regular fields on `T^{(0)}`.  The two notions share
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.DomainSeq.spacingAt`: the spacing `a_{j(x)}` of the layer of a site: the unit
-  `a(x)` for the given sequence, the spacing `b(x)` for the localised one.
-* `CoreLean.WilsonLoop.DomainSeq.unitCube`: the cube `Q(x) = {z | |z - x|_∞ ≤ 2 a(x)}`.
-* `CoreLean.Blocks.RegOnCube`: the gauge of `def:regular-pairs`(ii) on one cube of the covering
-  space, the condition common to `Blocks.DomSeq.RegWide` (`Blocks.DomSeq.regWide_iff`) and
-  `RegClass`.
-* `CoreLean.Blocks.DomSeq.RegClass`: the regularity to the second order on the cubes of the class
-  (`def:regular-pairs`(ii)), for the cubes in a set.
-* `CoreLean.WilsonLoop.LocalisedSetting`: **the setting of the section**, the two sequences, the
-  support and the set which carries the fields; `CoreLean.WilsonLoop.DomainSeq.localisedSetting`: a
-  sequence, its localised sequence and `Y'^∼`.
 * `CoreLean.WilsonLoop.HasUnitGaugeOn`: the condition `eq:unit-gauge` on a set of sites.
 * `CoreLean.WilsonLoop.IsReferenceField`: **a reference field with the constant `t`**.
-* `CoreLean.WilsonLoop.unitNorm`, `CoreLean.WilsonLoop.DomainSeq.weightedUnitNorm`,
-  `CoreLean.WilsonLoop.DomainSeq.unitHolder`: the norms `N(c; x)`, `n_c(x)` and `[c]_β(x)` of
-  `eq:unit-norms`; `CoreLean.WilsonLoop.plusSites`: the set `Y'^+`.
+* `CoreLean.WilsonLoop.unitNorm`: the norm `N(c; x)` of `eq:unit-norms`, in a unit `a`.
+* `CoreLean.WilsonLoop.LocalisedSetting.weightedUnitNorm`,
+  `CoreLean.WilsonLoop.LocalisedSetting.unitHolder`: the norms `n_c(x)` and `[c]_β(x)` of
+  `eq:unit-norms` in a setting, with the units, the weighted distance and the sets of the setting.
 * `CoreLean.WilsonLoop.IsBaseRep`, `CoreLean.WilsonLoop.IsBase`: **a base with the constant `τ`**
   (`eq:base`), with the form `𝐒` named, and with the form existing.
 
@@ -54,8 +43,6 @@ on `T^{(n)}`, not a class of regular fields on `T^{(0)}`.  The two notions share
 * `IsBaseRep.congr`, `IsBase.congr`: the configurations are read on the bonds of `X` only.
 * `isReferenceField_one`, `isBase_one`: the trivial field is a reference field with every constant
   `t ≥ 0`, and a base over itself with every constant `τ ≥ 0`.
-* `DomainSeq.unitCube_subset_enlargeSites`: `Q(x) ⊆ Y'^∼` for `x ∈ Y'` ("which is contained in
-  `Y'^∼` because `2a(x) < M a_n`").
 
 `Core/ReferenceFieldLemmas.lean` has what needs heavier imports: the covariance under the gauge
 transformations, the API of the norms `n_c(x)` and `[c]_β(x)`, which comes from upstream's
@@ -66,12 +53,10 @@ upstream's regularity on the class of `cor:minimiser-regular`
 
 ## Implementation notes
 
-* **The sequences and the sets are a setting** (`LocalisedSetting`): the given sequence `D`, a
-  second sequence `D'`, its support `Y`, and the set `X` on whose bonds the fields are given.  In
-  the text `D'` is the sequence localised to `Y'` and `X = Y'^∼` (`DomainSeq.localisedSetting`);
-  for a refinement of the given sequence on a set `Y' ⊆ Y^∘` ((G1), (G2) after
-  `lem:complex-minimisers`) `D'` is the refinement and `X = Y^{∘∼}`.  The given sequence is
-  `{Ω_i}_{i ≤ n}`, so its domains above `n` are empty.
+* **The sequences and the sets are a setting** (`LocalisedSetting`), also in the norms, so that the
+  unit is always that of the given sequence `D`, the weighted distance that of the localised
+  sequence `D'`, and the sets are the support `Y` and the set `X` which carries the fields.  In the
+  text `D'` is the sequence localised to `Y'` and `X = Y'^∼` (`DomainSeq.localisedSetting`).
 * **The bonds of the first property** are the bonds of `X` all of whose plaquettes are plaquettes of
   `X`, as in `def:support`(i) (`regularFields`): the current at another bond reads the field off
   the bonds of `X`, where it is not given.
@@ -91,7 +76,6 @@ upstream's regularity on the class of `cor:minimiser-regular`
   well inside, so it gives this bound.
 * **Units.**  `RegClass` is in upstream's units `a₀ = 1`, as `RegWide`; the other conditions are in
   the units of the text, `a_j = S.spacing j`.
-* `Q(x)` is a cube of the torus: `4 a_j < ℓ_𝕋` (`Scales.four_mul_pow_lt_size`), so it does not wrap.
 * **The base is relative to a gauge field `U`**, which is not asked to be a reference field: the
   statements which need it assume it (`lem:complex-minimisers`, `lem:reference-field`(ii)).
 * A norm of a form at a site is the largest norm of its components there (Core: "with the norms of
@@ -118,137 +102,6 @@ variable {N n : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-! ### The regularity to the second order on the cubes of the class -/
-
-namespace Blocks
-
-open DomSeq
-
-/-- **`U` has the gauge of `def:regular-pairs`(ii) on the cube `□` with the corner `c` and the side
-`s` of the covering space, at the scale `j`, with the constant `α`** (Core, `eq:regular`), in the
-units `a₀ = 1`, `a_j = L^j`: there are a gauge transformation `u` with values in `G` and a `1`-form
-`A` with values in `𝔤` such that `U^u = e^{iA}` on the bonds of `□` and `‖A‖ ≤ (s/a_j) α a_j⁻¹`,
-`‖∇_{id} A‖ ≤ (s/a_j) α a_j⁻²`, and for `two = true` also the second order,
-`‖D^*_{id} D_{id} A‖ ≤ (s/a_j) α a_j⁻³`.
-
-It is the condition on one cube in upstream's `Blocks.DomSeq.RegWide` (`regWide_iff`) and, with
-`two = true`, `RetainedVariational.RetainedMinimiserRegularOnCube` (`regOnCube_iff_retained` in
-`Core/ReferenceFieldLemmas.lean`). -/
-def RegOnCube (G : GaugeGroup N) (L : ℕ) (U : Config N n) (j : ℕ) (c : Zp) (s : ℕ) (α : ℝ)
-    (two : Bool := true) : Prop :=
-  ∃ (u : Zp → GLN) (A : Fin 4 → Zp → Mat),
-    (∀ z ∈ Box c s, u z ∈ G.carrier) ∧
-    (∀ μ z, z ∈ Box c s → z + ez μ ∈ Box c s →
-      A μ z ∈ G.lie ∧ u z * U μ (proj z) * (u (z + ez μ))⁻¹ = expU (I • A μ z) ∧
-        ‖A μ z‖ ≤ ((s : ℝ) / (L : ℝ) ^ j) * α / (L : ℝ) ^ j) ∧
-    (∀ μ ν z, z ∈ Box c s → z + ez μ ∈ Box c s → z + ez ν ∈ Box c s →
-      z + ez μ + ez ν ∈ Box c s →
-      ‖A ν (z + ez μ) - A ν z‖ ≤ ((s : ℝ) / (L : ℝ) ^ j) * α / (L : ℝ) ^ (2 * j)) ∧
-    (two = true → ∀ μ z, (∀ w, supZ w z ≤ 1 → w ∈ Box c s) →
-      ‖DsDA A μ z‖ ≤ ((s : ℝ) / (L : ℝ) ^ j) * α / (L : ℝ) ^ (3 * j))
-
-namespace RegOnCube
-
-variable {G : GaugeGroup N} {L j s : ℕ} {U U' : Config N n} {c : Zp} {α α' : ℝ} {two : Bool}
-
-/-- The condition weakens with the constant. -/
-theorem mono (h : RegOnCube G L U j c s α two) (hα : α ≤ α') : RegOnCube G L U j c s α' two :=
-  let ⟨u, A, hu, hA, hdA, hddA⟩ := h
-  ⟨u, A, hu, fun μ z hz hz' ↦ ⟨(hA μ z hz hz').1, (hA μ z hz hz').2.1,
-    (hA μ z hz hz').2.2.trans (by gcongr)⟩,
-    fun μ ν z h₀ h₁ h₂ h₃ ↦ (hdA μ ν z h₀ h₁ h₂ h₃).trans (by gcongr),
-    fun h2 μ z hz ↦ (hddA h2 μ z hz).trans (by gcongr)⟩
-
-/-- The trivial field has the gauge `u = 1`, `A = 0`, with every constant `α ≥ 0`. -/
-theorem one (hα : 0 ≤ α) : RegOnCube G L (1 : Config N n) j c s α two :=
-  ⟨1, 0, fun _ _ ↦ G.carrier.one_mem,
-    fun μ z _ _ ↦ ⟨G.zero_mem_lie, by ext1; simp, by
-      simp only [Pi.zero_apply, norm_zero]; positivity⟩,
-    fun μ ν z _ _ _ _ ↦ by simp only [Pi.zero_apply, sub_self, norm_zero]; positivity,
-    fun _ μ z _ ↦ by
-      simp only [DsDA, DA, Pi.zero_apply, sub_self, sum_const_zero, norm_zero]; positivity⟩
-
-variable [NeZero n]
-
-/-- **The condition reads the field on the bonds of the cube only, and it is covariant**: if
-`U' = U^v` there with `v` with values in `G`, then `U'` has the gauge `u v⁻¹` with the same form. -/
-theorem of_eq_gauge (h : RegOnCube G L U j c s α two) {v : Site n → GLN}
-    (hv : ∀ z ∈ Box c s, v (proj z) ∈ G.carrier)
-    (hU : ∀ μ z, z ∈ Box c s → z + ez μ ∈ Box c s → U' μ (proj z) = U.gauge v μ (proj z)) :
-    RegOnCube G L U' j c s α two :=
-  let ⟨u, A, hu, hA, hdA, hddA⟩ := h
-  ⟨fun z ↦ u z * (v (proj z))⁻¹, A,
-    fun z hz ↦ G.carrier.mul_mem (hu z hz) (G.carrier.inv_mem (hv z hz)),
-    fun μ z hz hz' ↦ by
-      refine ⟨(hA μ z hz hz').1, ?_, (hA μ z hz hz').2.2⟩
-      rw [← (hA μ z hz hz').2.1, hU μ z hz hz', Config.gauge]
-      simp only [proj_add_ez]
-      group,
-    hdA, hddA⟩
-
-end RegOnCube
-
-end Blocks
-
-namespace Blocks.DomSeq
-
-variable (S : DomSeq n)
-
-/-- **`U` is regular to the second order with the constant `α` on the cubes of the class in `Y`**
-(Core, `def:regular-pairs`(i), (ii), `eq:regular`), for the block size `L^m`, the cubes being taken
-in the covering space and in the units `a₀ = 1`: `U` has the gauge `RegOnCube` on every cube of the
-class of an index `j`, with sides `10 M a_j ≤ s ≤ 20 M a_j`, whose projection lies in `Y`.
-Upstream's `RegWide` asks it for the cubes of the wide class. -/
-def RegClass (G : GaugeGroup N) (m : ℕ) (U : Config N n) (α : ℝ) (Y : Set (Pt n)) : Prop :=
-  ∀ j ≤ S.k, ∀ (c : Zp) (s : ℕ), S.LiftCube m j (20 * S.L ^ m * S.L ^ j) c s →
-    (∀ z ∈ Box c s, proj z ∈ Y) → RegOnCube G S.L U j c s α
-
-variable {S} {G : GaugeGroup N} {m : ℕ} {U U' : Config N n} {α α' : ℝ} {Y Y' : Set (Pt n)}
-
-/-- Upstream's regularity on the wide class is the condition `RegOnCube` on its cubes. -/
-theorem regWide_iff {two : Bool} : S.RegWide G m U α Y two ↔
-    ∀ j ≤ S.k, ∀ (c : Zp) (s : ℕ), S.LiftCube m j (20 * S.L * S.L ^ m * S.L ^ j) c s →
-      (∀ z ∈ Box c s, proj z ∈ Y) → RegOnCube G S.L U j c s α two := Iff.rfl
-
-/-- The regularity on the wide class to the second order implies that on the class. -/
-theorem RegWide.regClass (h : S.RegWide G m U α Y true) : S.RegClass G m U α Y :=
-  fun j hj c s ⟨h₁, h₂, h₃, h₄, h₅⟩ hY ↦
-    have hle : 20 * S.L ^ m * S.L ^ j ≤ 20 * S.L * S.L ^ m * S.L ^ j :=
-      Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ (by
-        have := S.three_le_L; omega)))
-    regWide_iff.1 h j hj c s ⟨h₁, h₂, h₃, h₄.trans hle, h₅⟩ hY
-
-/-- The regularity weakens with the constant. -/
-theorem RegClass.mono (h : S.RegClass G m U α Y) (hα : α ≤ α') : S.RegClass G m U α' Y :=
-  fun j hj c s hc hY ↦ (h j hj c s hc hY).mono hα
-
-/-- The regularity holds on smaller sets. -/
-theorem RegClass.mono_set (h : S.RegClass G m U α Y) (hY : Y' ⊆ Y) : S.RegClass G m U α Y' :=
-  fun j hj c s hc hY' ↦ h j hj c s hc fun z hz ↦ hY (hY' z hz)
-
-/-- The trivial field is regular with every constant `α ≥ 0`. -/
-theorem regClass_one (hα : 0 ≤ α) : S.RegClass G m (1 : Config N n) α Y :=
-  fun _ _ _ _ _ _ ↦ .one hα
-
-variable [NeZero n]
-
-/-- **The regularity in `Y` reads the field on the bonds of `Y` only, and it is covariant**: if
-`U' = U^v` on the bonds of `Y` with `v` with values in `G`, then `U'` is regular if `U` is. -/
-theorem RegClass.of_eq_gauge (h : S.RegClass G m U α Y) {v : Site n → GLN}
-    (hv : ∀ x ∈ Y, v x ∈ G.carrier)
-    (hU : ∀ μ x, x ∈ Y → x + unit n μ ∈ Y → U' μ x = U.gauge v μ x) :
-    S.RegClass G m U' α Y := fun j hj c s hc hY ↦
-  (h j hj c s hc hY).of_eq_gauge (fun z hz ↦ hv _ (hY z hz)) fun μ z hz hz' ↦
-    hU μ _ (hY z hz) (proj_add_ez (N := n) z μ ▸ hY _ hz')
-
-/-- The regularity in `Y` reads the field on the bonds of `Y` only. -/
-theorem RegClass.congr (h : S.RegClass G m U α Y)
-    (hU : ∀ μ x, x ∈ Y → x + unit n μ ∈ Y → U' μ x = U μ x) : S.RegClass G m U' α Y :=
-  h.of_eq_gauge (v := 1) (fun _ _ ↦ G.carrier.one_mem) fun μ x hx hx' ↦ by
-    simp [hU μ x hx hx', Config.gauge]
-
-end Blocks.DomSeq
 
 namespace WilsonLoop
 
@@ -379,119 +232,17 @@ theorem gradIncrement_zero {γ : List (Bond S.size)} :
     gradIncrement U (0 : Form1 N S.size) x z γ = 0 := by
   simp [gradIncrement, gradU, Dfw, Ad, ← Pi.zero_def]
 
-end Norms
-
-/-! ### The set `Y'^+` -/
-
-/-- **The set `Y'^+`** (Core, `sec:chain-estimates` and (G2)): the sites of `X` at an
-`ℓ^∞`-distance of at most `a₀` from `Y`. -/
-def plusSites [NeZero n] (Y X : Finset (Site n)) : Finset (Site n) := X ∩ siteNbhd Y 1
-
-/-- `Y'^+` consists of the sites of `X` with `dist_∞(y, Y) ≤ 1`. -/
-theorem mem_plusSites [NeZero n] {Y X : Finset (Site n)} {y : Site n} :
-    y ∈ plusSites Y X ↔ y ∈ X ∧ infDinf y Y ≤ 1 := by
-  rw [plusSites, mem_inter, mem_siteNbhd_iff_infDinf_le, Nat.cast_one]
-
-/-! ### The unit and the spacing at a site, and the norms in the units -/
-
-namespace DomainSeq
-
-variable {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ}
-
-/-- **The spacing `a_{j(x)}` of the layer of a sequence of domains which contains the site `x`**
-(Core, `sec:chain-estimates`): the *unit* `a(x)` for the given sequence and the *spacing* `b(x)` for
-the localised one. -/
-def spacingAt (D : DomainSeq S e he R) (x : Site S.size) : ℝ := S.spacing (D.toDomSeq.sc x)
-
-variable (D : DomainSeq S e he R) (D' : DomainSeq S e' he' R')
-
-/-- The spacing of the layer of a site is positive. -/
-theorem spacingAt_pos (x : Site S.size) : 0 < D.spacingAt x := S.spacing_pos _
-
-variable {D D'} in
-/-- **The spacing is at most the unit**, `b(x) ≤ a(x)` (Core: `j'(x) ≤ n(x)`), for a sequence whose
-domains lie in those of the given one, such as the localised sequence (`localisedSeq_Ω_subset`). -/
-theorem spacingAt_le_of_Ω_subset (h : ∀ i, D'.Ω i ⊆ D.Ω i) (x : Site S.size) :
-    D'.spacingAt x ≤ D.spacingAt x :=
-  S.spacing_monotone ((D.toDomSeq.mem_iff x _).1 (h _ (D'.toDomSeq.mem_sc x)))
-
-/-- **The cube `Q(x)`** (Core, `sec:chain-estimates`): the sites `z` with `|z - x|_∞ ≤ 2 a(x)`. -/
-def unitCube (x : Site S.size) : Finset (Site S.size) := siteBox x (2 * S.L ^ D.toDomSeq.sc x)
-
-/-- `Q(x)` is the set of the `z` with `|z - x|_∞ ≤ 2 a(x)`. -/
-@[simp]
-theorem mem_unitCube {x z : Site S.size} :
-    z ∈ D.unitCube x ↔ dinf z x ≤ 2 * S.L ^ D.toDomSeq.sc x := by
-  simp [unitCube, siteBox]
-
-/-- **`n_c(x) = sup_y e^{-δ d'(x, y)} N(c; y)`** (Core, `eq:unit-norms`), the supremum over `Y'^+`,
-with the weighted distance `d'` of the second sequence and the rate `δ`, the number `δ_⋆` of
-`def:minimal-sequence` in the text.  Its API is in `Core/ReferenceFieldLemmas.lean`, from upstream's
-suprema over the points with a property (`weightedUnitNorm_eq_supOn`). -/
-def weightedUnitNorm [NeZero R'] (δ : ℝ) (Y X : Finset (Site S.size)) (U : Config N S.size)
-    (c : Form1 N S.size) (x : Site S.size) : ℝ :=
-  sSup ((fun y ↦ Real.exp (-δ * D'.siteDist x y) * unitNorm U c (D.spacingAt y) y) ''
-    {y | y ∈ plusSites Y X})
-
-/-- **`[c]_β(x) = sup_{z,γ} a(x)² (|z - x|₁ / a(x))^{-β} ‖Ad_{U(γ)} (∇_U c)(z) - (∇_U c)(x)‖`**
-(Core, `eq:unit-norms`), the supremum over the sites `z ≠ x` of `X = Y'^∼` with `|z - x|₁ ≤ a(x)`,
-the shortest paths `γ` from `x` to `z` and the components of `∇_U c`.
-
-It is `a(x)²` times upstream's Hölder number `RetainedSmallField.holderNormOn` of `eq:holder` for
-the pairs with the first site `x` and the second one in `X` (`unitHolder_eq_holderNormOn` in
-`Core/ReferenceFieldLemmas.lean`, from which its API is derived); the definition writes the supremum
-out, to keep the imports of `holderNormOn` out of this file. -/
-def unitHolder (X : Finset (Site S.size)) (β : ℝ) (U : Config N S.size) (c : Form1 N S.size)
-    (x : Site S.size) : ℝ :=
-  D.spacingAt x ^ 2 * sSup {t | ∃ i, ∃ z ∈ X, ∃ γ, x ≠ z ∧ d1 x z ≤ S.L ^ D.toDomSeq.sc x ∧
-    IsShortest x z γ ∧ t = ((d1 x z : ℝ) / (S.L : ℝ) ^ D.toDomSeq.sc x) ^ (-β) *
-      ‖Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) U c i z) - gradU (S.spacing 0 : ℂ) U c i x‖}
-
-variable {D D'} {U U' : Config N S.size} {c : Form1 N S.size} {X Y : Finset (Site S.size)}
-  {x : Site S.size}
-
-/-! ### The sites which the norms read -/
-
-/-- A site within the distance `a(x)` of `x` and its neighbours lie in `Q(x)`. -/
-theorem mem_unitCube_of_dinf_le_succ {z : Site S.size}
-    (h : dinf z x ≤ S.L ^ D.toDomSeq.sc x + 1) : z ∈ D.unitCube x := by
-  have := pow_pos S.L_pos (D.toDomSeq.sc x)
-  rw [mem_unitCube]; omega
-
-/-- `x ∈ Q(x)`. -/
-theorem self_mem_unitCube (x : Site S.size) : x ∈ D.unitCube x :=
-  mem_unitCube_of_dinf_le_succ (by simp)
-
-/-- `x + e_μ ∈ Q(x)`. -/
-theorem add_unit_mem_unitCube (μ : Fin 4) : x + unit S.size μ ∈ D.unitCube x :=
-  mem_unitCube_of_dinf_le_succ (by have := dinf_add_unit x μ; omega)
-
-/-- The bond `(x, x + e_μ)` with all its plaquettes lies in `Q(x)`. -/
-theorem mem_innerBondsIn_unitCube (μ : Fin 4) : (μ, x) ∈ innerBondsIn (D.unitCube x) := by
-  have hL := pow_pos S.L_pos (D.toDomSeq.sc x)
-  have h2 : ∀ {y z : Site S.size}, dinf y x ≤ 1 → dinf z y ≤ 1 → z ∈ D.unitCube x :=
-    fun {y z} h h' ↦ by
-      have := dinf_triangle z y x
-      rw [mem_unitCube]; omega
-  have h0 : dinf x x ≤ 1 := by simp
-  refine mem_innerBondsIn.2 fun ν _ ↦ ⟨plaqCorners_subset_iff.2 ⟨self_mem_unitCube x,
-    h2 h0 (dinf_add_unit x ν), h2 h0 (dinf_add_unit x μ),
-    h2 (dinf_add_unit x ν) (dinf_add_unit _ μ)⟩, plaqCorners_subset_iff.2
-    ⟨h2 h0 (dinf_sub_unit x ν), by rw [sub_add_cancel]; exact self_mem_unitCube x,
-      h2 (dinf_sub_unit x ν) (dinf_add_unit _ μ), ?_⟩⟩
-  rw [sub_add_cancel]
-  exact h2 h0 (dinf_add_unit x μ)
-
 /-- The increments of the first differences over the distance `a(x)` read the background field on
 the bonds of a set which contains `Q(x)`. -/
-theorem gradIncrement_congr (hU : EqOnBondsIn X U U') (hX : D.unitCube x ⊆ X) {z : Site S.size}
+theorem DomainSeq.gradIncrement_congr {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R}
+    {X : Finset (Site S.size)} (hU : EqOnBondsIn X U U') (hX : D.unitCube x ⊆ X) {z : Site S.size}
     {γ : List (Bond S.size)} (hγ : IsShortest x z γ) (hz : d1 x z ≤ S.L ^ D.toDomSeq.sc x) :
     gradIncrement U c x z γ = gradIncrement U' c x z γ := by
   have key : ∀ p, d1 x p ≤ S.L ^ D.toDomSeq.sc x → dinf p x ≤ S.L ^ D.toDomSeq.sc x := fun p hp ↦
     (dinf_comm p x).trans_le ((dinf_le_d1 x p).trans hp)
   have hstar : ∀ p, d1 x p ≤ S.L ^ D.toDomSeq.sc x → p ∈ X ∧ ∀ μ, p + unit S.size μ ∈ X :=
-    fun p hp ↦ ⟨hX (mem_unitCube_of_dinf_le_succ ((key p hp).trans (Nat.le_succ _))),
-      fun μ ↦ hX (mem_unitCube_of_dinf_le_succ ((dinf_triangle _ p x).trans
+    fun p hp ↦ ⟨hX (DomainSeq.mem_unitCube_of_dinf_le_succ ((key p hp).trans (Nat.le_succ _))),
+      fun μ ↦ hX (DomainSeq.mem_unitCube_of_dinf_le_succ ((dinf_triangle _ p x).trans
         (by have := key p hp; have := dinf_add_unit p μ; omega)))⟩
   have hhol : U.hol γ = U'.hol γ := Config.hol_congr hU fun b hb ↦ by
     obtain ⟨h1, h2⟩ := between_of_shortest hγ b hb
@@ -502,108 +253,40 @@ theorem gradIncrement_congr (hU : EqOnBondsIn X U U') (hX : D.unitCube x ⊆ X) 
   have hz' := gradU_congr_of_eqOnBondsIn (c := c) hU (S.spacing 0 : ℂ) (hstar z hz).1 (hstar z hz).2
   simp only [gradIncrement, hhol, hx, hz']
 
-/-- **`Q(x) ⊆ Y'^∼` for the sites `x` of `Y'`** (Core, `sec:chain-estimates`: "which is contained in
-`Y'^∼` because `2a(x) < M a_n`"), for the enlargement by one layer of a grid whose side is at least
-`2a_n`, and a sequence whose domains above `n` are empty. -/
-theorem unitCube_subset_enlargeSites {n : ℕ} (hn : D.Ω (n + 1) = ∅) (g : CubeGrid S.size)
-    (hg : 2 * S.L ^ n ≤ g.side) (hx : x ∈ Y) : D.unitCube x ⊆ g.enlargeSites 1 Y := fun z hz ↦ by
-  have hsc : D.toDomSeq.sc x ≤ n := not_lt.1 fun h ↦ by
-    have := D.mem_toDomSeq_Ω.1 ((D.toDomSeq.mem_iff x (n + 1)).2 h)
-    simp [hn] at this
-  have h := (g.distGE_enlargeSites_compl 1 Y).symm
-  rw [one_mul] at h
-  exact h.mem_of_dinf_le (Nat.pos_of_ne_zero fun h0 ↦ by have := g.odd_side; simp [h0] at this) hx
-    (((D.mem_unitCube).1 hz).trans ((Nat.mul_le_mul_left 2
-      (Nat.pow_le_pow_right S.L_pos hsc)).trans hg))
+end Norms
 
-end DomainSeq
-
-/-! ### The setting -/
-
-/-- **The setting of the estimates for the minimisers of localised sequences** (Core,
-`sec:chain-estimates`, the second paragraph; for a refinement, the properties (a)–(d) after the
-definition of refinements): the given sequence of domains `D`, the localised sequence `D'`, its
-support `Y` (`Y'`) and the set `X` (`Y'^∼`, or `Y^{∘∼}` for a refinement) on whose bonds the fields
-are given.  Of the properties which the proofs of the section use, two are its fields:
-
-* (b) the domains of `D'` are contained in those of `D`;
-* (c) `X` contains the cubes `Q(x)` of `eq:unit-gauge` for the sites `x` of `Y`, and with them the
-  sites `z` with `|z - x|₁ ≤ a(x)` (`mem_X_of_d1_le`).
-
-The other two concern the operators and the paths, not the fields and the norms.  (a), that `Y` is a
-support of `D'`, is `DomainSeq.Support` of `D'` with the sites `Y`, which has numbers `M₁`, `R₂` of
-its own (`DomainSeq.localisedSeqSupport` for a localised sequence); the block size and the
-separation are parameters of the type of `D'`.  (d), the paths in `Y'^+`, comes from (G1) near a
-site (`lem:collar-geometry`(iii)).  The statements which need (a) or (d) assume it besides the
-setting. -/
-structure LocalisedSetting {S : Scales} {e e' : ℕ} (he : e ≤ S.mT) (R : ℕ) (he' : e' ≤ S.mT)
-    (R' : ℕ) where
-  /-- The given sequence of domains `{Ω_i}`. -/
-  D : DomainSeq S e he R
-  /-- The localised sequence, or a refinement, `{Ω'_i}`. -/
-  D' : DomainSeq S e' he' R'
-  /-- The support `Y'` of the localised sequence. -/
-  Y : Finset (Site S.size)
-  /-- The set on whose bonds the fields are given. -/
-  X : Finset (Site S.size)
-  /-- (b): `Ω'_i ⊆ Ω_i`. -/
-  Ω_subset : ∀ i, D'.Ω i ⊆ D.Ω i
-  /-- (c): `Q(x) ⊆ X` for the sites `x` of `Y`. -/
-  unitCube_subset : ∀ x ∈ Y, D.unitCube x ⊆ X
+/-! ### The norms in a setting -/
 
 namespace LocalisedSetting
 
 variable {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ}
-  (𝔖 : LocalisedSetting he R he' R') {x : Site S.size}
+  (𝔖 : LocalisedSetting he R he' R')
 
-/-- The support lies in the set which carries the fields. -/
-theorem Y_subset_X : 𝔖.Y ⊆ 𝔖.X := fun x hx ↦
-  𝔖.unitCube_subset x hx (DomainSeq.self_mem_unitCube x)
+/-- **`n_c(x) = sup_y e^{-δ d'(x, y)} N(c; y)`** (Core, `eq:unit-norms`), the supremum over `Y'^+`
+(`plusSites`), with the units `a(y)` of the given sequence, the weighted distance `d'` of the
+localised one, and the rate `δ`, the number `δ_⋆` of `def:minimal-sequence` in the text.  Its API is
+in `Core/ReferenceFieldLemmas.lean`, from upstream's suprema over the points with a property
+(`weightedUnitNorm_eq_supOn`). -/
+def weightedUnitNorm [NeZero R'] (δ : ℝ) (U : Config N S.size) (c : Form1 N S.size)
+    (x : Site S.size) : ℝ :=
+  sSup ((fun y ↦ Real.exp (-δ * 𝔖.D'.siteDist x y) * unitNorm U c (𝔖.D.spacingAt y) y) ''
+    {y | y ∈ 𝔖.plusSites})
 
-/-- The neighbours of the sites of the support lie in the set which carries the fields. -/
-theorem add_unit_mem_X (hx : x ∈ 𝔖.Y) (μ : Fin 4) : x + unit S.size μ ∈ 𝔖.X :=
-  𝔖.unitCube_subset x hx (DomainSeq.add_unit_mem_unitCube μ)
+/-- **`[c]_β(x) = sup_{z,γ} a(x)² (|z - x|₁ / a(x))^{-β} ‖Ad_{U(γ)} (∇_U c)(z) - (∇_U c)(x)‖`**
+(Core, `eq:unit-norms`), the supremum over the sites `z ≠ x` of `X = Y'^∼` with `|z - x|₁ ≤ a(x)`,
+the shortest paths `γ` from `x` to `z` and the components of `∇_U c`.
 
-/-- The second part of (c): the sites `z` with `|z - x|₁ ≤ a(x)` lie in the set which carries the
-fields. -/
-theorem mem_X_of_d1_le (hx : x ∈ 𝔖.Y) {z : Site S.size}
-    (hz : d1 x z ≤ S.L ^ 𝔖.D.toDomSeq.sc x) : z ∈ 𝔖.X :=
-  𝔖.unitCube_subset x hx (DomainSeq.mem_unitCube_of_dinf_le_succ
-    (((dinf_comm z x).trans_le ((dinf_le_d1 x z).trans hz)).trans (Nat.le_succ _)))
-
-/-- `j'(x) ≤ n(x)`: the layer of a site in the localised sequence is at most that in the given one,
-so that the spacing is at most the unit (`DomainSeq.spacingAt_le_of_Ω_subset`). -/
-theorem sc_le (x : Site S.size) : 𝔖.D'.toDomSeq.sc x ≤ 𝔖.D.toDomSeq.sc x :=
-  (𝔖.D.toDomSeq.mem_iff x _).1 (𝔖.Ω_subset _ (𝔖.D'.toDomSeq.mem_sc x))
-
-/-- The setting for the same sequences and other sets, if the second contains the cubes `Q(x)` of
-the sites of the first. -/
-@[simps]
-def withSets (Y X : Finset (Site S.size)) (hQ : ∀ x ∈ Y, 𝔖.D.unitCube x ⊆ X) :
-    LocalisedSetting he R he' R' where
-  D := 𝔖.D
-  D' := 𝔖.D'
-  Y := Y
-  X := X
-  Ω_subset := 𝔖.Ω_subset
-  unitCube_subset := hQ
+It is `a(x)²` times upstream's Hölder number `RetainedSmallField.holderNormOn` of `eq:holder` for
+the pairs with the first site `x` and the second one in `X` (`unitHolder_eq_holderNormOn` in
+`Core/ReferenceFieldLemmas.lean`, from which its API is derived); the definition writes the supremum
+out, to keep the imports of `holderNormOn` out of this file. -/
+def unitHolder (β : ℝ) (U : Config N S.size) (c : Form1 N S.size) (x : Site S.size) : ℝ :=
+  𝔖.D.spacingAt x ^ 2 * sSup {t | ∃ i, ∃ z ∈ 𝔖.X, ∃ γ, x ≠ z ∧
+    d1 x z ≤ S.L ^ 𝔖.D.toDomSeq.sc x ∧ IsShortest x z γ ∧
+    t = ((d1 x z : ℝ) / (S.L : ℝ) ^ 𝔖.D.toDomSeq.sc x) ^ (-β) *
+      ‖Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) U c i z) - gradU (S.spacing 0 : ℂ) U c i x‖}
 
 end LocalisedSetting
-
-/-- **The setting of the text** (Core, `sec:chain-estimates`): the sequence localised to `Y` of the
-order `n`, and `X = Y^∼`, the enlargement by one layer of a grid whose side is at least `2a_n`
-(`π_n` or the grid of side `(M/L) a_n`), for a sequence `{Ω_i}_{i ≤ n}`. -/
-@[simps]
-def DomainSeq.localisedSetting {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-    (D : DomainSeq S e he R) (eMc M₁ : ℕ) (Y : Finset (Site S.size)) (heMc : eMc ≤ S.mT)
-    (heMc_le : eMc ≤ e) (hR : 27 ≤ R) (n : ℕ) (hn : n ≤ S.k) (hD : D.Ω (n + 1) = ∅)
-    (g : CubeGrid S.size) (hg : 2 * S.L ^ n ≤ g.side) : LocalisedSetting he R heMc 27 where
-  D := D
-  D' := D.localisedSeq eMc M₁ Y heMc heMc_le hR n hn
-  Y := Y
-  X := g.enlargeSites 1 Y
-  Ω_subset := DomainSeq.localisedSeq_Ω_subset
-  unitCube_subset _ hx := DomainSeq.unitCube_subset_enlargeSites hD g hg hx
 
 /-! ### Reference fields -/
 
