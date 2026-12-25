@@ -597,9 +597,13 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.AreSmallOld.chainOuterField_eq_zero
   -- prop:chain-identities (i), (ii): the background field `𝓗` of def:background-field on the
   -- supports `𝒴 ∩ W⁺` and `W⁺ ∪ 𝒵` (thm:background-field with thm:support), with upstream's
-  -- supported background as one; the identities are to be stated with it
-  have _ := @RetainedVariational.isSupportLandauFamilyOn_retainedSupportedComparisonSolution
-  have _ := @DomainSeq.supportMovedConfig
+  -- supported background as one, pinned on the polydisc by the uniqueness of thm:critical(ii),
+  -- and whose moved configuration is minimal on the support; the identities are to be stated
+  -- with it
+  have _ := @RetainedVariational.isLandauFamilyOn_retainedSupportedComparisonSolution
+  have _ := @RetainedVariational.isLandauUniqueOn_of_retainedPlaquetteCriticalSupportedConclusion
+  have _ := @RetainedVariational.IsLandauFamilyOn.supportedMinimalField
+  have _ := @DomainSeq.supportMovedConfig_eq
   sorry
 
 end WilsonLoop
