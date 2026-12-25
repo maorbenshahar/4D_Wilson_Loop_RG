@@ -68,17 +68,6 @@ namespace WilsonLoop
 def historyStepSum (L : ℕ) (ε : ℕ → ℝ) (j k : ℕ) : ℝ :=
   ∑ n ∈ Ico j k, oldLayerDecay L n j * ε n
 
-theorem historyStepSum_nonneg {L : ℕ} {ε : ℕ → ℝ} {j k : ℕ} (hε : ∀ n, j ≤ n → n < k → 0 ≤ ε n) :
-    0 ≤ historyStepSum L ε j k :=
-  sum_nonneg fun n hn ↦ mul_nonneg (oldLayerDecay_nonneg L n j)
-    (hε n (mem_Ico.1 hn).1 (mem_Ico.1 hn).2)
-
-/-- The sum over the steps grows with the last order, for nonnegative thresholds. -/
-theorem historyStepSum_mono {L : ℕ} {ε : ℕ → ℝ} (hε : ∀ n, 0 ≤ ε n) (j : ℕ) {k k' : ℕ}
-    (hk : k ≤ k') : historyStepSum L ε j k ≤ historyStepSum L ε j k' :=
-  sum_le_sum_of_subset_of_nonneg (Ico_subset_Ico_right hk) fun n _ _ ↦
-    mul_nonneg (oldLayerDecay_nonneg L n j) (hε n)
-
 /-- **The sum over the steps is at most `5 ε_j`** (Core, the proof of `prop:history-regular` and the
 summation after `lem:step-plaquettes`): if `ε_n ≤ c (n - j)^{1/2} ε_j` for `j < n < k`
 (`lem:cascade-factor`(i), with `c = 1 + β₀`) and `1 ≤ c ≤ √2`, then
@@ -116,6 +105,7 @@ theorem historyStepSum_le {L : ℕ} (hL : 3 ≤ L) {ε : ℕ → ℝ} {j k : ℕ
 `s = h - j`: `L^{-16 max {s-2, 0}} (1 + s^{1/2})`. -/
 def historyJoinTerm (L s : ℕ) : ℝ := ((L : ℝ) ^ (16 * (s - 2)))⁻¹ * (1 + √(s : ℝ))
 
+/-- The terms of the operations are nonnegative. -/
 theorem historyJoinTerm_nonneg (L s : ℕ) : 0 ≤ historyJoinTerm L s := by
   unfold historyJoinTerm
   positivity
@@ -187,15 +177,6 @@ least that one. -/
 def historyJoinSum (L : ℕ) (N : ℕ → ℕ) (j k : ℕ) : ℝ :=
   ∑ n ∈ (range (k + 1)).filter (fun n ↦ j < n - N n),
     historyJoinTerm L (n - N n - j) / (2 * (N n : ℝ) ^ 2)
-
-theorem historyJoinSum_nonneg (L : ℕ) (N : ℕ → ℕ) (j k : ℕ) : 0 ≤ historyJoinSum L N j k :=
-  sum_nonneg fun _ _ ↦ div_nonneg (historyJoinTerm_nonneg _ _) (by positivity)
-
-/-- The sum over the operations grows with the last order. -/
-theorem historyJoinSum_mono (L : ℕ) (N : ℕ → ℕ) (j : ℕ) {k k' : ℕ} (hk : k ≤ k') :
-    historyJoinSum L N j k ≤ historyJoinSum L N j k' :=
-  sum_le_sum_of_subset_of_nonneg (filter_subset_filter _ (range_subset_range.2 (by omega)))
-    fun _ _ _ ↦ div_nonneg (historyJoinTerm_nonneg _ _) (by positivity)
 
 /-- **The sum over the operations is at most `5`** (Core, the proof of `prop:history-regular`):
 the orders `n` with one value `h₀` of `h(n) = n - N(n)` have distinct depths, so that

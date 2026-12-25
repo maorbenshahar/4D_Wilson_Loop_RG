@@ -53,7 +53,8 @@ and proves that the runs of the construction have the hypotheses for all small `
   `MinimiserConstants.eventually_exists_isHistoryInductionConstants`, the induction
   `eq:history-induction` (`sorry`, statement only), by
   `MinimiserConstants.IsHistoryInductionConstants.isHistoryPlaquetteConstants`, the bounds of its
-  two sums (`historyStepSum_le`, `historyJoinSum_le`).
+  two sums (`historyStepSum_le`, `historyJoinSum_le`), with `lem:cascade-factor`(i) along the tube
+  (`ParameterConstants.TubeSetting.couplingThreshold_ref_le_mul_sqrt`).
 * `MinimiserConstants.eventually_hasHistoryRegularConstants`: **`prop:history-regular`(i)**, the
   numbers exist for `K` beyond some thresholds and every large `M_c`;
   `ZeroCouplingSetting.exists_eventually_hasHistoryRegularConstants`: so they do at the settings of
@@ -421,7 +422,7 @@ operations of the run (`historyStepSum`, `historyJoinSum`).
 
 The Core's `eq:history-induction` has the first sum up to the order `m - 1` of the label and the
 second over the orders of the operations of its formation only; both sums here are at least
-those (`historyStepSum_mono`, the terms being nonnegative), and they are bounded in the same way
+those, the terms being nonnegative, and they are bounded in the same way
 (`IsHistoryInductionConstants.isHistoryPlaquetteConstants`). -/
 def MinimiserConstants.IsHistoryInductionConstants {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L)
     (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) : Prop :=
@@ -467,7 +468,7 @@ theorem MinimiserConstants.IsHistoryInductionConstants.isHistoryPlaquetteConstan
   · -- `B₃ ε̄_j + (5 C₃₄ + 5) ε_j ≤ (3 B₃ + 5 C₃₄ + 5) ε̄_j`
     have hεbar := (hε j).trans (hεε j)
     rw [HistoryPlaquetteConstants.Kb]
-    nlinarith [mul_le_mul_of_nonneg_left (hεε j) (by linarith : (0 : ℝ) ≤ 5 * Hc.C₃₄ + 5),
+    linarith [mul_le_mul_of_nonneg_left (hεε j) (by linarith : (0 : ℝ) ≤ 5 * Hc.C₃₄ + 5),
       mul_nonneg hB₃ hεbar]
 
 /-- **The induction of `prop:history-regular`(ii)** (Core, `eq:history-induction`): for a compact

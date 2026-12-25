@@ -544,7 +544,8 @@ theorem couplingThreshold_ref_le_two_mul_succ {c p : ℝ} (hc : 0 ≤ c) (hp : 0
     ((S.tube.one_add_rpow_le C.isSmallCoupling.bUpp_mul_sq_le _ le_rfl).trans hβ) hpos)) hc
 
 /-- **The thresholds of two scales** ([WL] `lem:tube-thresholds`(ii), the first inequality of
-`eq:tube-two-eight`): `τ_n ≤ (1 + β₀) (n - j)^{1/2} τ_j` for `j < n ≤ k` and a threshold
+`eq:tube-two-eight`; Core `lem:cascade-factor`(i), the second inequality, for the families `ε`,
+`δ̄`, `ε̄`): `τ_n ≤ (1 + β₀) (n - j)^{1/2} τ_j` for `j < n ≤ k` and a threshold
 `τ = c ĝ (log ĝ⁻²)^p` with `c ≥ 0` and `p ≥ 0` (`Tube.threshold_le_mul_sqrt`). -/
 theorem couplingThreshold_ref_le_mul_sqrt {c p : ℝ} (hc : 0 ≤ c) (hp : 0 ≤ p) {j n : ℕ}
     (hjn : j < n) (hn : n ≤ S.k) :
