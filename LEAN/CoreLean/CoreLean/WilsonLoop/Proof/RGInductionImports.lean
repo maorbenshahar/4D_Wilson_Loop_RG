@@ -24,6 +24,7 @@ public import CoreLean.WilsonLoop.Core.ComponentCubes
 public import CoreLean.WilsonLoop.Core.ComponentFactor
 public import CoreLean.WilsonLoop.Core.ConnectedPieces
 public import CoreLean.WilsonLoop.Core.CriticalExpansion
+public import CoreLean.WilsonLoop.Core.CutSource
 public import CoreLean.WilsonLoop.Core.DeepMembership
 public import CoreLean.WilsonLoop.Core.DeepMembershipFamilies
 public import CoreLean.WilsonLoop.Core.DensitySeedFamilies
