@@ -204,7 +204,6 @@ public import CoreLean.WilsonLoop.Core.BoxBackgroundFamily
 public import CoreLean.WilsonLoop.Core.BoxChartCritical
 public import CoreLean.WilsonLoop.Core.BoxChartData
 public import CoreLean.WilsonLoop.Core.BoxChartDefined
-public import CoreLean.WilsonLoop.Core.BoxContinuation
 public import CoreLean.WilsonLoop.Core.BoxCurvatureSymbol
 public import CoreLean.WilsonLoop.Core.BoxDenominator
 public import CoreLean.WilsonLoop.Core.BoxDenominatorDefs
