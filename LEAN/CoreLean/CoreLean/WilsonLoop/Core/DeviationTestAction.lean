@@ -23,7 +23,6 @@ and data agree with those of the term near the cube.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.layerAverages`: the averages `M^j(U)` of a field on all the layers, as data.
 * `CoreLean.WilsonLoop.DomainSeq.deviationNbhd`: the set `N`, the union of the cells `Δ(y)` of
   the points `y` of the layers `j ≤ n` of a sequence whose weighted distance from the first ends of
   a set of bonds is less than a radius.
@@ -151,14 +150,7 @@ theorem exists_dinf_le_of_dinf_le_add {n : ℕ} [NeZero n] {x y : Site n} {h l :
   · simpa using hw μ
   · simpa [sub_add_eq_sub_sub] using hw' μ
 
-/-! ### The averages of a field on all the layers, and the neighbourhood `N` -/
-
-/-- **The averages `M^j(U)` of a field on all the layers** (Core, the proof of
-`lem:deviation-test-action`: "let the data of `𝒮` be the averages of `U` on its layers"), as data;
-the layers `j > k` carry the field `1`. -/
-def layerAverages {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (S : Scales)
-    (hr : G.IsLogRadius r) (U : GField G S.size) : Data G S :=
-  fun j ↦ if hj : j ≤ S.k then fieldAverage S hr j hj U else 1
+/-! ### The neighbourhood `N` -/
 
 namespace DomainSeq
 
@@ -420,11 +412,11 @@ variable (hr : G.IsLogRadius r) (hG : G.LieInput) (K : MinimiserConstants G r L)
 configuration in the axial gauge of the rule of the tests, on the torus, of the sequence `𝒮` for
 the averages of `U` on the layers. -/
 def deviationBackground (U : GField G C.size) : GField G C.size :=
-  stepBackgroundField hr 𝒮 univ hG H.𝔱 K.a₀v K.a₁v (layerAverages C.toScales hr U)
+  stepBackgroundField hr 𝒮 univ hG H.𝔱 K.a₀v K.a₁v (Data.averages hr U)
 
 /-- **The field `V^{(n)} = M^n(Ũ)`** of the proof of `lem:deviation-test-action` (Core). -/
 def deviationField (U : GField G C.size) : GField G (C.cellNum n) :=
-  evaluationField hr 𝒮 univ hG H.𝔱 K.a₀v K.a₁v n hk (layerAverages C.toScales hr U)
+  evaluationField hr 𝒮 univ hG H.𝔱 K.a₀v K.a₁v n hk (Data.averages hr U)
 
 omit [NeZero N] [CompactSpace G.carrier] in
 variable {hk} in
