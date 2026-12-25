@@ -1270,6 +1270,7 @@ public import CoreLean.WilsonLoop.Core.SequenceOperatorsNearOne
 public import CoreLean.WilsonLoop.Core.SequenceOperatorsOneLie
 public import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
 public import CoreLean.WilsonLoop.Core.SequenceSiteDistance
+public import CoreLean.WilsonLoop.Core.SequenceSiteDistanceLayers
 public import CoreLean.WilsonLoop.Core.SequenceSpacingDistance
 public import CoreLean.WilsonLoop.Core.SequenceSupport
 public import CoreLean.WilsonLoop.Core.SequenceTorusBridge
