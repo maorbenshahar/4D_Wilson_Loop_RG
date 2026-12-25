@@ -244,11 +244,11 @@ theorem exists_bondPathIn_of_tPath {D : DomainData p} (ha : D.a 0 = a) (hp : p =
           _ = A * (Λ e - Λ s) := by field_simp
           _ < A * r := by gcongr; linarith)
       have hcbox : ∀ ν, |c ν - k₀ ν| ≤ A * r / a := fun ν ↦
-        abs_sub_le_of_mem_uIcc_of_le (hsC.2 ν) (heC.2 ν) (hc ν)
+        Set.abs_sub_le_of_mem_uIcc (hsC.2 ν) (heC.2 ν) (hc ν)
       have hc₃ := sum_abs_sub_add_sum_abs_sub_of_mem_uIcc hc
       refine ⟨c, fun v hv ↦ ⟨hc₁ v hv, fun ν ↦
-          abs_sub_le_of_mem_uIcc_of_le (hsC.2 ν) (hcbox ν) (hv ν)⟩,
-        fun v hv ↦ ⟨hc₂ v hv, fun ν ↦ abs_sub_le_of_mem_uIcc_of_le (hcbox ν) (heC.2 ν) (hv ν)⟩,
+          Set.abs_sub_le_of_mem_uIcc (hsC.2 ν) (hcbox ν) (hv ν)⟩,
+        fun v hv ↦ ⟨hc₂ v hv, fun ν ↦ Set.abs_sub_le_of_mem_uIcc (hcbox ν) (heC.2 ν) (hv ν)⟩,
         hc₃.trans_le hℓe, ?_⟩
       rw [hc₃, hysum]
       refine hΛw s e a⁻¹ hs hse.le he (inv_pos.2 ha₀).le fun u hu ↦ ?_
