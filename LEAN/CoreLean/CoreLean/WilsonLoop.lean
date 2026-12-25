@@ -902,6 +902,7 @@ public import CoreLean.WilsonLoop.Core.LevelOperatorsOne
 public import CoreLean.WilsonLoop.Core.LevelOperatorsSpacing
 public import CoreLean.WilsonLoop.Core.LevelOrderZeroFamily
 public import CoreLean.WilsonLoop.Core.LevelOrderZeroStep
+public import CoreLean.WilsonLoop.Core.LevelPlainSetting
 public import CoreLean.WilsonLoop.Core.LevelPolarisation
 public import CoreLean.WilsonLoop.Core.LevelRegularFamily
 public import CoreLean.WilsonLoop.Core.LevelRegularTerms
@@ -1713,6 +1714,7 @@ public import CoreLean.WilsonLoop.Core.UnitLatticePairBound
 public import CoreLean.WilsonLoop.Core.UnitMapsAnalytic
 public import CoreLean.WilsonLoop.Core.UnitMapsCovariance
 public import CoreLean.WilsonLoop.Core.UnitMapsLatticeSymm
+public import CoreLean.WilsonLoop.Core.UnitPlainSetting
 public import CoreLean.WilsonLoop.Core.UnitProjOne
 public import CoreLean.WilsonLoop.Core.UnitProjectionTransfer
 public import CoreLean.WilsonLoop.Core.UnitQcLieContinuity
@@ -2390,6 +2392,8 @@ public import CoreLean.WilsonLoop.GaugeGroup.LieL2Ad
 public import CoreLean.WilsonLoop.GaugeGroup.LieL2MatrixElements
 public import CoreLean.WilsonLoop.GaugeGroup.LieL2Pairing
 public import CoreLean.WilsonLoop.GaugeGroup.LieL2Reindex
+public import CoreLean.WilsonLoop.GaugeGroup.LieL2Splitting
+public import CoreLean.WilsonLoop.GaugeGroup.LieL2Translation
 public import CoreLean.WilsonLoop.GaugeGroup.LieL2Transpose
 public import CoreLean.WilsonLoop.GaugeGroup.LieProduct
 public import CoreLean.WilsonLoop.GaugeGroup.LieProductRetained

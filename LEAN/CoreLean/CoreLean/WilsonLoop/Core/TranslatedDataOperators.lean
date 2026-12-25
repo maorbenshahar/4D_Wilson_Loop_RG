@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.LevelFormOperators
 public import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
+public import CoreLean.WilsonLoop.GaugeGroup.LieL2Translation
 
 /-!
 # The maps and forms of translated data
@@ -28,19 +29,11 @@ translate of the data by `ψ_{j+1} g` (`ZeroCouplingSetting.isTranslate_levelUni
 
 ## Main statements
 
-* `GaugeGroup.LieSpace.extendL2_comp_translationL2`: the extension by zero commutes with the
-  translations.
 * `lieFormProj_comp_starRep`: the maps of the star bonds of two projections commuting with a
   translation are intertwined by it.
 * `ZeroCouplingSetting.levelUnitDataAt_translate`,
   `ZeroCouplingSetting.isTranslate_levelUnitDataAt_translate`: the data of a step at a translated
   fine configuration.
-
-## Implementation notes
-
-* `GaugeGroup.LieSpace.extendL2_comp_translationL2` belongs with `LieSpace.extendL2`
-  (`GaugeGroup.LieL2Reindex`); it is stated here because that module has about one hundred and
-  twenty modules downstream, which an addition there would rebuild.
 
 ## References
 
@@ -59,16 +52,6 @@ namespace CoreLean.WilsonLoop
 open GaugeGroup
 
 variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput)
-
-/-- **The extension by zero along an injective equivariant map commutes with the translations**
-of the `𝔤`-valued `ℓ²` functions (`Representation.extendByZero_comp_translation`). -/
-theorem _root_.CoreLean.GaugeGroup.LieSpace.extendL2_comp_translationL2 {H κ ι : Type*}
-    [AddCommGroup H] [AddAction H κ] [AddAction H ι] {f : κ → ι} (hfi : Injective f)
-    (hf : ∀ (g : H) x, f (g +ᵥ x) = g +ᵥ f x) (g : Multiplicative H) :
-    LieSpace.extendL2 hG f ∘ₗ translationL2 ℝ (LieSpace hG) H κ g =
-      translationL2 ℝ (LieSpace hG) H ι g ∘ₗ LieSpace.extendL2 hG f :=
-  LinearMap.ext fun F ↦ WithLp.ofLp_injective 2 <|
-    LinearMap.congr_fun (extendByZero_comp_translation (k := ℝ) (V := LieSpace hG) hfi hf g) F.ofLp
 
 /-- **The maps of the star bonds of two projections commuting with a translation are intertwined
 by it** (Core `def:unit-walks`(iii); Supplement `S-sec:symbols`, "Cosets"): if
