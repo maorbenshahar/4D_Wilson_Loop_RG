@@ -28,6 +28,9 @@ for the weighted pairings are in `Core/FullSeqTranspose.lean`, at every configur
 
 ## Main statements
 
+* `Lattices.SeqDom.IsFull.compressL2_Qseq_eq_seqComp`,
+  `Lattices.SeqDom.IsFull.compressL2_Qpseq_eq_seqComp`: the averages at every configuration at which
+  the steps preserve `𝔤`.
 * `Lattices.SeqDom.IsFull.compressL2_Qseq_one`: **`Q(1) = L^{-2p} Q̃_{p-1}(1) ⋯ Q̃_0(1)`** on the
   `𝔤`-valued `ℓ²` functions.
 * `Lattices.SeqDom.IsFull.compressL2_Qpseq_one`: **`Q'(1) = L^{-2p} P̃_{p-1}(1) ⋯ P̃_0(1)`** on the
@@ -95,22 +98,22 @@ variable {inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop}
 
 omit [NeZero N] in
 include h in
-/-- **The average `Q(1)` of a full sequence of the order `p` is `L^{-2p}` times the composite of
-the steps of the levels** (Core `def:operators`(i), `eq:composite-linear-part`): on the `𝔤`-valued
-`ℓ²` functions, for a logarithm with `log 1 = 0`, the real compression of `Q(1)` (the `1`-forms read
-through the currying) is `L^{-2p} Q̃_{p-1}(1) ⋯ Q̃_0(1)` read on the bonds of the layers
-(`lbondL2`): `Q = Q_p(1)` (`Qseq_eq`) and `Q̃_{p-1}(1) ⋯ Q̃_0(1)` is the compression of
-`L^{2p} Q_p(1)` (`seqComp_levelStep`), the steps at `M^i(1) = 1` preserving `𝔤`. -/
-theorem compressL2_Qseq_one (hlog : log 1 = 0) :
-    compressL2 hG ((Qseq S inN log 1 ∘ₗ
+/-- **The average `Q(U)` of a full sequence of the order `p` is `L^{-2p}` times the composite of the
+steps of the levels** (Core `def:operators`(i), `eq:composite-linear-part`), where the steps
+preserve `𝔤`: on the `𝔤`-valued `ℓ²` functions the real compression of `Q(U)` (the `1`-forms read
+through the currying) is `L^{-2p} Q̃_{p-1}(U) ⋯ Q̃_0(U)` read on the bonds of the layers
+(`lbondL2`): `Q = Q_p(U)` (`Qseq_eq`) and `Q̃_{p-1} ⋯ Q̃_0` is the compression of `L^{2p} Q_p(U)`
+(`seqComp_levelStep`). -/
+theorem compressL2_Qseq_eq_seqComp {U : Config N (SequenceAverages.N0 S)}
+    (hQ : ∀ i < p, ∀ B : Form1 N (nn (hS S) S.mT S.k i), (∀ μ x, B μ x ∈ G.lie) →
+      ∀ μ y, Qstep (hS S) S.mT S.k i (Mpow (hS S) S.mT S.k inN log U i) B μ y ∈ G.lie) :
+    compressL2 hG ((Qseq S inN log U ∘ₗ
         (LinearEquiv.curry ℂ Mat (Fin 4)
           (Site (SequenceAverages.N0 S))).toLinearMap).restrictScalars ℝ) =
       ((S.L : ℝ) ^ (2 * p))⁻¹ •
         ((h.lbondL2 hG).symm.toLinearEquiv.toLinearMap ∘ₗ
-          seqComp (levelStep hG (hS S) S.mT S.k inN log 1) p) := by
-  rw [seqComp_levelStep hG _ _ _ _ _ _ fun i _ B hB μ y ↦ by
-    rw [Mpow_one hlog]
-    exact Qstep_one_mem_lie hG hB μ y, h.Qseq_eq, LinearMap.comp_assoc,
+          seqComp (levelStep hG (hS S) S.mT S.k inN log U) p) := by
+  rw [seqComp_levelStep hG _ _ _ _ _ _ hQ, h.Qseq_eq, LinearMap.comp_assoc,
     compressL2_restrictScalars_funLeft_comp, ← L_eq, ← Nat.cast_pow, ← Nat.cast_pow,
     ← Complex.ofReal_natCast, compressForm1L2_restrictScalars_ofReal_smul, LinearMap.comp_smul,
     smul_smul,
@@ -119,22 +122,54 @@ theorem compressL2_Qseq_one (hlog : log 1 = 0) :
 
 omit [NeZero N] in
 include h in
-/-- **The average `Q'(1)` of the `0`-forms of a full sequence of the order `p` is `L^{-2p}` times
+/-- **`Q(1) = L^{-2p} Q̃_{p-1}(1) ⋯ Q̃_0(1)`** on a full sequence of the order `p`, for a logarithm
+with `log 1 = 0`: `compressL2_Qseq_eq_seqComp` at `U = 1`, the steps at `M^i(1) = 1` preserving
+`𝔤`. -/
+theorem compressL2_Qseq_one (hlog : log 1 = 0) :
+    compressL2 hG ((Qseq S inN log 1 ∘ₗ
+        (LinearEquiv.curry ℂ Mat (Fin 4)
+          (Site (SequenceAverages.N0 S))).toLinearMap).restrictScalars ℝ) =
+      ((S.L : ℝ) ^ (2 * p))⁻¹ •
+        ((h.lbondL2 hG).symm.toLinearEquiv.toLinearMap ∘ₗ
+          seqComp (levelStep hG (hS S) S.mT S.k inN log 1) p) :=
+  h.compressL2_Qseq_eq_seqComp hG fun i _ B hB μ y ↦ by
+    rw [Mpow_one hlog]
+    exact Qstep_one_mem_lie hG hB μ y
+
+omit [NeZero N] in
+include h in
+/-- **The average `Q'(U)` of the `0`-forms of a full sequence of the order `p` is `L^{-2p}` times
 the composite of the coarse gauge averages of the levels** (Core `def:operators`(iii),
-`eq:block-average`): on the `𝔤`-valued `ℓ²` functions, for a logarithm with `log 1 = 0`, the real
-compression of `Q'(1)` is `L^{-2p} P̃_{p-1}(1) ⋯ P̃_0(1)` read on the points of the layers
-(`bptL2`): `Q' = Q'_p(1)` (`Qpseq_eq`) and `P̃_{p-1}(1) ⋯ P̃_0(1)` is the compression of
-`L^{2p} Q'_p(1)` (`seqComp_levelGaugeAverage_one`), the transports of `M^i(1) = 1` being `1`. -/
-theorem compressL2_Qpseq_one (hlog : log 1 = 0) :
-    compressL2 hG ((SequenceOperators.Qpseq S inN log 1).restrictScalars ℝ) =
+`eq:block-average`), where the block averages preserve `𝔤`: on the `𝔤`-valued `ℓ²` functions the
+real compression of `Q'(U)` is `L^{-2p} P̃_{p-1}(U) ⋯ P̃_0(U)` read on the points of the layers
+(`bptL2`): `Q' = Q'_p(U)` (`Qpseq_eq`) and `P̃_{p-1} ⋯ P̃_0` is the compression of `L^{2p} Q'_p(U)`
+(`seqComp_levelGaugeAverage`). -/
+theorem compressL2_Qpseq_eq_seqComp {U : Config N (SequenceAverages.N0 S)}
+    (hQ : ∀ i < p, ∀ l : Form0 N (nn (hS S) S.mT S.k i), (∀ x, l x ∈ G.lie) →
+      ∀ y, SequenceOperators.QpStep (hS S) S.mT S.k i
+        (Mpow (hS S) S.mT S.k inN log U i) l y ∈ G.lie) :
+    compressL2 hG ((SequenceOperators.Qpseq S inN log U).restrictScalars ℝ) =
       ((S.L : ℝ) ^ (2 * p))⁻¹ •
         ((h.bptL2 hG).symm.toLinearEquiv.toLinearMap ∘ₗ
-          seqComp (levelGaugeAverage hG (hS S) S.mT S.k inN log 1) p) := by
-  rw [seqComp_levelGaugeAverage_one hG _ _ _ _ _ hlog, h.Qpseq_eq,
+          seqComp (levelGaugeAverage hG (hS S) S.mT S.k inN log U) p) := by
+  rw [seqComp_levelGaugeAverage hG _ _ _ _ _ _ hQ, h.Qpseq_eq,
     compressL2_restrictScalars_funLeft_comp, ← L_eq, ← Nat.cast_pow, ← Nat.cast_pow,
     ← Complex.ofReal_natCast, compressL2_restrictScalars_ofReal_smul, LinearMap.comp_smul,
     smul_smul,
     inv_mul_cancel₀ (Nat.cast_ne_zero.2 (pow_ne_zero _ S.Lpos.ne')), one_smul]
+
+omit [NeZero N] in
+include h in
+/-- **`Q'(1) = L^{-2p} P̃_{p-1}(1) ⋯ P̃_0(1)`** on a full sequence of the order `p`, for a logarithm
+with `log 1 = 0`: `compressL2_Qpseq_eq_seqComp` at `U = 1`, the transports of `M^i(1) = 1` being
+`1`. -/
+theorem compressL2_Qpseq_one (hlog : log 1 = 0) :
+    compressL2 hG ((SequenceOperators.Qpseq S inN log 1).restrictScalars ℝ) =
+      ((S.L : ℝ) ^ (2 * p))⁻¹ •
+        ((h.bptL2 hG).symm.toLinearEquiv.toLinearMap ∘ₗ
+          seqComp (levelGaugeAverage hG (hS S) S.mT S.k inN log 1) p) :=
+  h.compressL2_Qpseq_eq_seqComp hG fun _ _ _ hl y ↦
+    SequenceOperators.QpStep_Mpow_one_mem_lie hG hlog hl y
 
 end Lattices.SeqDom.IsFull
 

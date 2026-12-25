@@ -64,9 +64,8 @@ theorem extendHom_funLeftL2 {ι κ : Type*} (f : κ → ι) :
 
 /-- **The reading at the base points commutes with the translations**: `(g · λ)(b_-) = g · λ(b_-)`
 on the bonds `b`. -/
-theorem isIntertwiningMap_funLeftL2_snd {K : ℕ} :
-    (siteTranslationRep (AddMonoidHom.id (Site K)) hG).IsIntertwiningMap
-      (bondTranslationRep (AddMonoidHom.id (Site K)) hG)
+theorem isIntertwiningMap_funLeftL2_snd {K : ℕ} {H : Type*} [AddCommGroup H] (φ : H →+ Site K) :
+    (siteTranslationRep φ hG).IsIntertwiningMap (bondTranslationRep φ hG)
       (LieSpace.funLeftL2 hG (Prod.snd : Fin 4 × Site K → Site K)) :=
   ⟨fun _ _ ↦ by ext ⟨μ, x⟩ : 1; simp⟩
 

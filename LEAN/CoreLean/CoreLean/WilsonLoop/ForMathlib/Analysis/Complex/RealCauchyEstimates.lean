@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Star
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealDeriv
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.SymmBilinear
@@ -48,6 +49,9 @@ norm, on the discs `τ ↦ τ B`.
   operators between real inner product spaces, from the extensions of its matrix elements.
 * `HasBoundedHolomorphicMatrixElements.of_re`: the matrix elements have extensions if they are,
   near `x`, the real parts of bounded holomorphic functions on the disc.
+* `HasBoundedHolomorphicMatrixElements.sub_const`,
+  `HasBoundedHolomorphicMatrixElements.comp_contraction`: the matrix elements of a family minus a
+  constant operator, and of a family between two contractions.
 
 ## Implementation notes
 
@@ -285,6 +289,32 @@ theorem of_re (h : ∀ v : X, ‖v‖ ≤ 1 → ∃ β : ℂ → E' → E → �
   refine H.ofReal_re.congr ?_
   filter_upwards [hre] with t ht
   rw [ht u w]
+
+/-- **The extensions of a family minus a constant operator**, with the norm of the operator added to
+the bound. -/
+theorem sub_const (h : HasBoundedHolomorphicMatrixElements f x ρ M) {C : E →L[ℝ] E'} {K : ℝ}
+    (hC : ‖C‖ ≤ K) : HasBoundedHolomorphicMatrixElements (fun y ↦ f y - C) x ρ (M + K) := by
+  intro v hv u hu w hw
+  obtain ⟨g, hg, hgM, hfg⟩ := h v hv u hu w hw
+  refine ⟨fun z ↦ g z - (⟪u, C w⟫_ℝ : ℂ), hg.sub_const _, fun z hz ↦
+    (norm_sub_le _ _).trans (add_le_add (hgM z hz) ?_), hfg.mono fun t ht ↦ ?_⟩
+  · rw [Complex.norm_real]
+    refine (norm_inner_le_norm _ _).trans ((mul_le_of_le_one_left (norm_nonneg _) hu).trans ?_)
+    exact ((C.le_opNorm w).trans (mul_le_of_le_one_right (norm_nonneg _) hw)).trans hC
+  · simp only at ht ⊢
+    rw [ht, _root_.sub_apply, inner_sub_right, Complex.ofReal_sub]
+
+/-- **The extensions of a family between contractions**: if `f` has them, so has `R ∘ f ∘ S` for
+operators `R`, `S` of norm at most `1`, with the same radius and bound. -/
+theorem comp_contraction {E₁ E₁' : Type*} [NormedAddCommGroup E₁] [InnerProductSpace ℝ E₁]
+    [NormedAddCommGroup E₁'] [InnerProductSpace ℝ E₁'] [CompleteSpace E'] [CompleteSpace E₁']
+    (h : HasBoundedHolomorphicMatrixElements f x ρ M) {R : E' →L[ℝ] E₁'} (hR : ‖R‖ ≤ 1)
+    {S : E₁ →L[ℝ] E} (hS : ‖S‖ ≤ 1) :
+    HasBoundedHolomorphicMatrixElements (fun y ↦ R ∘L f y ∘L S) x ρ M := fun v hv u hu w hw ↦ by
+  simp only [ContinuousLinearMap.comp_apply, ← ContinuousLinearMap.adjoint_inner_left R]
+  exact h v hv _ (((ContinuousLinearMap.adjoint R).le_opNorm u).trans
+    ((mul_le_of_le_one_left (norm_nonneg _) (by rwa [LinearIsometryEquiv.norm_map])).trans hu)) _
+    ((S.le_opNorm w).trans ((mul_le_of_le_one_left (norm_nonneg _) hS).trans hw))
 
 /-- **Cauchy's estimate of order one for a family of operators**: if the matrix elements of
 `f : X → (E →L[ℝ] E')` along the lines through `x` extend holomorphically to the disc of radius

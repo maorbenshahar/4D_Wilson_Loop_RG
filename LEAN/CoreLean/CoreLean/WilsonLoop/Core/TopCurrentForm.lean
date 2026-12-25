@@ -85,22 +85,35 @@ theorem cosetLevelTransverseCompression_neg
   rw [cosetLevelTransverseCompression, LinearMap.neg_comp, LinearMap.comp_neg]
   rfl
 
-/-- **The compression to the transverse fields of an operator between two minimisers**:
-`P_T H₁ᵀ A H₁ P_T = (H₁ P_T)ᵀ A (H₁ P_T)`, since `P_T` is symmetric. -/
-theorem cosetLevelTransverseCompression_adjoint_levelLandauMinimiser
-    (A : Module.End ℝ (LieSpace.L2 lie (Fin 4 × Site (P.levelSize n m 0)))) :
+/-- **The compression to the transverse fields of an operator between two copies of a map `h`** into
+the fine lattice: `P_T hᵀ A h P_T = (h P_T)ᵀ A (h P_T)`, since `P_T` is symmetric. -/
+theorem cosetLevelTransverseCompression_adjoint_comp_comp
+    (A : Module.End ℝ (LieSpace.L2 lie (Fin 4 × Site (P.levelSize n m 0))))
+    (h : LieSpace.L2 lie (Fin 4 × Site (P.levelSize n m (n + 1))) →ₗ[ℝ]
+      LieSpace.L2 lie (Fin 4 × Site (P.levelSize n m 0))) :
     P.cosetLevelTransverseCompression n m (AddMonoidHom.id _) (planeWave q₀) (n + 1)
-        ((P.levelLandauMinimiser n m 1 (n + 1)).adjoint ∘ₗ A ∘ₗ
-          P.levelLandauMinimiser n m 1 (n + 1)) =
-      (P.topTransverseMinimiser q₀).adjoint ∘ₗ A ∘ₗ P.topTransverseMinimiser q₀ := by
+        (h.adjoint ∘ₗ A ∘ₗ h) =
+      (h ∘ₗ (1 - P.cosetLevelRangeProj n m (AddMonoidHom.id _) (planeWave q₀) 1
+          (n + 1))).adjoint ∘ₗ A ∘ₗ
+        h ∘ₗ (1 - P.cosetLevelRangeProj n m (AddMonoidHom.id _) (planeWave q₀) 1 (n + 1)) := by
   have hs : (1 - P.cosetLevelRangeProj n m (AddMonoidHom.id _) (planeWave q₀) 1 (n + 1) :
       Module.End ℝ (LieSpace.L2 lie (Fin 4 × Site (P.levelSize n m (n + 1))))).adjoint =
         1 - P.cosetLevelRangeProj n m (AddMonoidHom.id _) (planeWave q₀) 1 (n + 1) := by
     rw [one_sub_cosetLevelRangeProj]
     exact (LinearMap.isPositive_one.regularisedSchurComplement
       ((P.isUnitary_levelSiteRep n m _ _).isPositive_realBlochProj _)).adjoint_eq
-  rw [topTransverseMinimiser, LinearMap.adjoint_comp, hs, cosetLevelTransverseCompression]
+  rw [LinearMap.adjoint_comp, hs, cosetLevelTransverseCompression]
   simp only [LinearMap.comp_assoc]
+
+/-- **The compression to the transverse fields of an operator between two minimisers**:
+`P_T H₁ᵀ A H₁ P_T = (H₁ P_T)ᵀ A (H₁ P_T)`. -/
+theorem cosetLevelTransverseCompression_adjoint_levelLandauMinimiser
+    (A : Module.End ℝ (LieSpace.L2 lie (Fin 4 × Site (P.levelSize n m 0)))) :
+    P.cosetLevelTransverseCompression n m (AddMonoidHom.id _) (planeWave q₀) (n + 1)
+        ((P.levelLandauMinimiser n m 1 (n + 1)).adjoint ∘ₗ A ∘ₗ
+          P.levelLandauMinimiser n m 1 (n + 1)) =
+      (P.topTransverseMinimiser q₀).adjoint ∘ₗ A ∘ₗ P.topTransverseMinimiser q₀ :=
+  P.cosetLevelTransverseCompression_adjoint_comp_comp q₀ A _
 
 /-- **The compression of the current term to the transverse fields is linear in the current.** -/
 theorem cosetLevelTransverseCompression_cosetLevelCurrentTerm

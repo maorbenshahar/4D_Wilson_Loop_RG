@@ -23,7 +23,10 @@ character, and for this it is enough to bound its sesquilinear form per cell on 
   of a Bloch field and its supremum.
 * `RealForm.norm_toWithInner_extendHom_le`, `RealForm.norm_extendHom_le_of_mem_isotypic`: the
   complex extension of an operator bounded in `ℓ²`, in the extended inner products and, on Bloch
-  fields, in the norm of the supremum.
+  fields, in the norm of the supremum; `RealForm.norm_apply_le_of_mem_isotypic` is the same for
+  every complex operator.
+* `RealForm.norm_toContinuousLinearMap_blochFibre_le_of_toWithInner`: the fibre from a bound in
+  `ℓ²`.
 * `RealForm.norm_toContinuousLinearMap_blochFibre_le_of_sesqExtend`: the fibre from the form.
 -/
 
@@ -173,23 +176,22 @@ variable {D' Y E' V' : Type*} [AddAction H Y] [Fintype Y] [NormedAddCommGroup E'
 
 omit [Fintype H] in
 include c c' in
-/-- **The complex extension of a bounded operator on Bloch fields, in the norm of the supremum**: a
-bound `C` in `ℓ²` gives a bound of the suprema which depends only on `C`, on the norms of the values
-and on the number of the points of a cell of the argument. -/
-theorem norm_extendHom_le_of_mem_isotypic [Finite H] [Finite D']
+/-- **A complex operator bounded in `ℓ²` on Bloch fields, in the norm of the supremum**: a bound `C`
+in the extended inner products gives a bound of the suprema which depends only on `C`, on the norms
+of the values and on the number of the points of a cell of the argument, where the value is a Bloch
+field. -/
+theorem norm_apply_le_of_mem_isotypic [Finite H] [Finite D']
     {a b C : ℝ} (ha₀ : 0 ≤ a) (hb₀ : 0 ≤ b) (hC : 0 ≤ C)
     (ha : ∀ v, ‖e.toWithInner v‖ ≤ a * ‖v‖) (hb : ∀ v, ‖v‖ ≤ b * ‖e'.toWithInner v‖)
-    {T : (PiLp 2 fun _ : X ↦ E) →ₗ[ℝ] PiLp 2 fun _ : Y ↦ E'} (hT : ∀ x, ‖T x‖ ≤ C * ‖x‖)
-    {x : X → V} (hx : (RealForm.piLp (fun _ : X ↦ e) 2).extendHom
-      (RealForm.piLp (fun _ : Y ↦ e') 2) T x ∈ (translation ℂ V' H Y).isotypic χ) :
-    ‖(RealForm.piLp (fun _ : X ↦ e) 2).extendHom (RealForm.piLp (fun _ : Y ↦ e') 2) T x‖ ≤
-      b * C * √(Fintype.card D) * a * ‖x‖ := by
+    {M : (X → V) →ₗ[ℂ] (Y → V')} {x : X → V}
+    (hM : ‖(RealForm.piLp (fun _ : Y ↦ e') 2).toWithInner (M x)‖ ≤
+      C * ‖(RealForm.piLp (fun _ : X ↦ e) 2).toWithInner x‖)
+    (hx : M x ∈ (translation ℂ V' H Y).isotypic χ) :
+    ‖M x‖ ≤ b * C * √(Fintype.card D) * a * ‖x‖ := by
   cases nonempty_fintype H
   have hH : (0 : ℝ) < Fintype.card H := Nat.cast_pos.2 Fintype.card_pos
   have h₁ := e'.card_mul_sq_norm_le_of_mem_isotypic c' hb hx
-  have h₂ := norm_toWithInner_extendHom_le (RealForm.piLp (fun _ : X ↦ e) 2)
-    (RealForm.piLp (fun _ : Y ↦ e') 2) hC hT x
-  rw [norm_toWithInner_piLp, norm_toWithInner_piLp] at h₂
+  rw [norm_toWithInner_piLp, norm_toWithInner_piLp] at hM
   have h₃ := e.sq_norm_cellEquiv_le c ha₀ ha x
   refine (sq_le_sq₀ (norm_nonneg _) (by positivity)).1 ?_
   refine le_of_mul_le_mul_left ?_ hH
@@ -199,6 +201,39 @@ theorem norm_extendHom_le_of_mem_isotypic [Finite H] [Finite D']
     _ = _ := by
       rw [mul_pow, mul_pow, mul_pow, mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)]
       ring
+
+omit [Fintype H] in
+include c c' in
+/-- **The complex extension of a bounded operator on Bloch fields, in the norm of the supremum**:
+the case of `norm_apply_le_of_mem_isotypic` where the operator is the extension of a real operator
+with the bound `C` in `ℓ²` (`norm_toWithInner_extendHom_le`). -/
+theorem norm_extendHom_le_of_mem_isotypic [Finite H] [Finite D']
+    {a b C : ℝ} (ha₀ : 0 ≤ a) (hb₀ : 0 ≤ b) (hC : 0 ≤ C)
+    (ha : ∀ v, ‖e.toWithInner v‖ ≤ a * ‖v‖) (hb : ∀ v, ‖v‖ ≤ b * ‖e'.toWithInner v‖)
+    {T : (PiLp 2 fun _ : X ↦ E) →ₗ[ℝ] PiLp 2 fun _ : Y ↦ E'} (hT : ∀ x, ‖T x‖ ≤ C * ‖x‖)
+    {x : X → V} (hx : (RealForm.piLp (fun _ : X ↦ e) 2).extendHom
+      (RealForm.piLp (fun _ : Y ↦ e') 2) T x ∈ (translation ℂ V' H Y).isotypic χ) :
+    ‖(RealForm.piLp (fun _ : X ↦ e) 2).extendHom (RealForm.piLp (fun _ : Y ↦ e') 2) T x‖ ≤
+      b * C * √(Fintype.card D) * a * ‖x‖ :=
+  norm_apply_le_of_mem_isotypic e c e' c' ha₀ hb₀ hC ha hb
+    (norm_toWithInner_extendHom_le _ _ hC hT x) hx
+
+omit [Fintype H] in
+/-- **The fibre of an operator bounded in `ℓ²`**: if a complex operator `M` has the bound `C` in the
+extended inner products and carries the fields of the character `χ` into those of `χ'`, its fibre at
+`χ` is bounded, in the norm of the supremum, by a constant which does not depend on the group. -/
+theorem norm_toContinuousLinearMap_blochFibre_le_of_toWithInner [Finite H] [FiniteDimensional ℂ V]
+    [Fintype D']
+    {a b C : ℝ} (ha₀ : 0 ≤ a) (hb₀ : 0 ≤ b) (hC : 0 ≤ C)
+    (ha : ∀ v, ‖e.toWithInner v‖ ≤ a * ‖v‖) (hb : ∀ v, ‖v‖ ≤ b * ‖e'.toWithInner v‖)
+    {χ' : AddChar H ℂ} {M : (X → V) →ₗ[ℂ] (Y → V')}
+    (hM : ∀ x, ‖(RealForm.piLp (fun _ : Y ↦ e') 2).toWithInner (M x)‖ ≤
+      C * ‖(RealForm.piLp (fun _ : X ↦ e) 2).toWithInner x‖)
+    (hχ : Set.MapsTo M ((translation ℂ V H X).isotypic χ) ((translation ℂ V' H Y).isotypic χ')) :
+    ‖LinearMap.toContinuousLinearMap (blochFibre c c' χ M)‖ ≤
+      b * C * √(Fintype.card D) * a :=
+  norm_toContinuousLinearMap_blochFibre_le c c' (by positivity) fun x hx ↦
+    norm_apply_le_of_mem_isotypic e c e' c' ha₀ hb₀ hC ha hb (hM x) (hχ hx)
 
 /-- **The fibre of an operator from its sesquilinear form per cell on Bloch fields**: if `M` carries
 the fields of the character `χ` into those of `χ'`, and `|H|⁻¹ |⟨M x, y⟩| ≤ K ‖x‖_∞ ‖y‖_∞` for `x`

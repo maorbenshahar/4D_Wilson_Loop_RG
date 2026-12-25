@@ -154,6 +154,7 @@ public import CoreLean.WilsonLoop.Core.BlockSeminormKinds
 public import CoreLean.WilsonLoop.Core.BlockStepSymbol
 public import CoreLean.WilsonLoop.Core.BlocksPatches
 public import CoreLean.WilsonLoop.Core.BondBlocks
+public import CoreLean.WilsonLoop.Core.BondBracketVertices
 public import CoreLean.WilsonLoop.Core.BondCurvature
 public import CoreLean.WilsonLoop.Core.BondCurvatureStokes
 public import CoreLean.WilsonLoop.Core.BondDeviationNorm
@@ -338,6 +339,7 @@ public import CoreLean.WilsonLoop.Core.ComplexDerivLinear
 public import CoreLean.WilsonLoop.Core.ComplexDerivLinearFamily
 public import CoreLean.WilsonLoop.Core.ComplexDerivNormalInverse
 public import CoreLean.WilsonLoop.Core.ComplexDerivQuadratic
+public import CoreLean.WilsonLoop.Core.ComplexDerivSandwich
 public import CoreLean.WilsonLoop.Core.ComplexExponentIntegral
 public import CoreLean.WilsonLoop.Core.ComplexFDerivApply
 public import CoreLean.WilsonLoop.Core.ComplexGaussian
@@ -386,7 +388,6 @@ public import CoreLean.WilsonLoop.Core.ConstituentPot
 public import CoreLean.WilsonLoop.Core.ConstituentPotHolo
 public import CoreLean.WilsonLoop.Core.ConstituentPotTransform
 public import CoreLean.WilsonLoop.Core.ConstituentPotentials
-public import CoreLean.WilsonLoop.Core.ConstrainedInverseVertices
 public import CoreLean.WilsonLoop.Core.ConstraintJacobian
 public import CoreLean.WilsonLoop.Core.ConstraintLocality
 public import CoreLean.WilsonLoop.Core.ConstructionROperation
@@ -398,6 +399,7 @@ public import CoreLean.WilsonLoop.Core.CosetLevelFunctional
 public import CoreLean.WilsonLoop.Core.CosetLogDetSymmetry
 public import CoreLean.WilsonLoop.Core.CosetOperatorTranslation
 public import CoreLean.WilsonLoop.Core.CosetOperators
+public import CoreLean.WilsonLoop.Core.CovariantDerivativeDeriv
 public import CoreLean.WilsonLoop.Core.CovariantDerivativeVertices
 public import CoreLean.WilsonLoop.Core.CovariantDivergenceHessianConstantField
 public import CoreLean.WilsonLoop.Core.CovariantFamily
@@ -451,6 +453,8 @@ public import CoreLean.WilsonLoop.Core.CurrentLeg
 public import CoreLean.WilsonLoop.Core.CurrentLinearPart
 public import CoreLean.WilsonLoop.Core.CurrentLocality
 public import CoreLean.WilsonLoop.Core.CurrentOffsets
+public import CoreLean.WilsonLoop.Core.CurrentOperatorVertices
+public import CoreLean.WilsonLoop.Core.CurrentOperatorsBridge
 public import CoreLean.WilsonLoop.Core.CurrentSplit
 public import CoreLean.WilsonLoop.Core.CurrentStepOneLoop
 public import CoreLean.WilsonLoop.Core.CurrentTaylor
@@ -481,6 +485,8 @@ public import CoreLean.WilsonLoop.Core.DataMean
 public import CoreLean.WilsonLoop.Core.DataRows
 public import CoreLean.WilsonLoop.Core.DeepMembership
 public import CoreLean.WilsonLoop.Core.DeepMembershipFamilies
+public import CoreLean.WilsonLoop.Core.Delta2Current
+public import CoreLean.WilsonLoop.Core.DeltaPiCurrent
 public import CoreLean.WilsonLoop.Core.Density
 public import CoreLean.WilsonLoop.Core.DensityAxialBackground
 public import CoreLean.WilsonLoop.Core.DensityComplexIntegral
@@ -563,6 +569,7 @@ public import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
 public import CoreLean.WilsonLoop.Core.FibreSymbolBlockFormInverse
 public import CoreLean.WilsonLoop.Core.FibreSymbolCellBound
 public import CoreLean.WilsonLoop.Core.FibreSymbolCoercive
+public import CoreLean.WilsonLoop.Core.FibreSymbolConstrainedMinimiser
 public import CoreLean.WilsonLoop.Core.FibreSymbolGramInverse
 public import CoreLean.WilsonLoop.Core.FibreSymbolLandau
 public import CoreLean.WilsonLoop.Core.FibreSymbolSeqComp
@@ -652,8 +659,10 @@ public import CoreLean.WilsonLoop.Core.FullSeqAverageOne
 public import CoreLean.WilsonLoop.Core.FullSeqBlockFormOne
 public import CoreLean.WilsonLoop.Core.FullSeqConstraints
 public import CoreLean.WilsonLoop.Core.FullSeqInverseForms
+public import CoreLean.WilsonLoop.Core.FullSeqLandauForm
 public import CoreLean.WilsonLoop.Core.FullSeqLayerEmbed
 public import CoreLean.WilsonLoop.Core.FullSeqLayers
+public import CoreLean.WilsonLoop.Core.FullSeqMinimiser
 public import CoreLean.WilsonLoop.Core.FullSeqOperators
 public import CoreLean.WilsonLoop.Core.FullSeqReFormOperator
 public import CoreLean.WilsonLoop.Core.FullSeqTranspose
@@ -801,10 +810,13 @@ public import CoreLean.WilsonLoop.Core.LandauKernelConditionsRealForm
 public import CoreLean.WilsonLoop.Core.LandauLift
 public import CoreLean.WilsonLoop.Core.LandauLiftKernel
 public import CoreLean.WilsonLoop.Core.LandauLiftMinimiser
+public import CoreLean.WilsonLoop.Core.LandauLineLayerInverse
+public import CoreLean.WilsonLoop.Core.LandauLineMinimiser
 public import CoreLean.WilsonLoop.Core.LandauLineOperators
 public import CoreLean.WilsonLoop.Core.LandauLinePairDomain
 public import CoreLean.WilsonLoop.Core.LandauLogCoordinates
 public import CoreLean.WilsonLoop.Core.LandauMap
+public import CoreLean.WilsonLoop.Core.LandauMinimiserReal
 public import CoreLean.WilsonLoop.Core.LandauMoveFamily
 public import CoreLean.WilsonLoop.Core.LandauOperatorBlocks
 public import CoreLean.WilsonLoop.Core.LandauOperatorCLM
@@ -882,8 +894,10 @@ public import CoreLean.WilsonLoop.Core.LevelCubeSystem
 public import CoreLean.WilsonLoop.Core.LevelCurrentCovariance
 public import CoreLean.WilsonLoop.Core.LevelCurrentFibreSymbol
 public import CoreLean.WilsonLoop.Core.LevelCurrents
+public import CoreLean.WilsonLoop.Core.LevelDelta2Current
 public import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
 public import CoreLean.WilsonLoop.Core.LevelDeltaAOneSymbol
+public import CoreLean.WilsonLoop.Core.LevelDeltaPiVertices
 public import CoreLean.WilsonLoop.Core.LevelDist
 public import CoreLean.WilsonLoop.Core.LevelFaddeevPopov
 public import CoreLean.WilsonLoop.Core.LevelFamilyAssembly
@@ -891,8 +905,10 @@ public import CoreLean.WilsonLoop.Core.LevelFamilyChain
 public import CoreLean.WilsonLoop.Core.LevelFamilyIdentity
 public import CoreLean.WilsonLoop.Core.LevelFeynmanVertexFamilies
 public import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
+public import CoreLean.WilsonLoop.Core.LevelFineReading
 public import CoreLean.WilsonLoop.Core.LevelFluctuationStep
 public import CoreLean.WilsonLoop.Core.LevelFormBlochFamilies
+public import CoreLean.WilsonLoop.Core.LevelFormInverseMatrixElements
 public import CoreLean.WilsonLoop.Core.LevelFormLandauOperator
 public import CoreLean.WilsonLoop.Core.LevelFormOperators
 public import CoreLean.WilsonLoop.Core.LevelFormOperatorsAnalytic
@@ -914,8 +930,10 @@ public import CoreLean.WilsonLoop.Core.LevelLandauConfig
 public import CoreLean.WilsonLoop.Core.LevelLandauConfigAd
 public import CoreLean.WilsonLoop.Core.LevelLandauConfigDilation
 public import CoreLean.WilsonLoop.Core.LevelLandauConfigMeans
+public import CoreLean.WilsonLoop.Core.LevelLandauCovariance
 public import CoreLean.WilsonLoop.Core.LevelLandauExpansion
 public import CoreLean.WilsonLoop.Core.LevelLandauFactors
+public import CoreLean.WilsonLoop.Core.LevelLandauForm
 public import CoreLean.WilsonLoop.Core.LevelLandauGaugeCovariance
 public import CoreLean.WilsonLoop.Core.LevelLandauGaugeOrbit
 public import CoreLean.WilsonLoop.Core.LevelLandauInvertible
@@ -937,7 +955,10 @@ public import CoreLean.WilsonLoop.Core.LevelLogCoordinates
 public import CoreLean.WilsonLoop.Core.LevelLogTaylorSymbols
 public import CoreLean.WilsonLoop.Core.LevelLowerBoundsOne
 public import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
+public import CoreLean.WilsonLoop.Core.LevelMinimiserBridge
 public import CoreLean.WilsonLoop.Core.LevelMinimiserData
+public import CoreLean.WilsonLoop.Core.LevelMinimiserMatrixElements
+public import CoreLean.WilsonLoop.Core.LevelMinimiserOne
 public import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
 public import CoreLean.WilsonLoop.Core.LevelNormalisationFibreIntegrand
 public import CoreLean.WilsonLoop.Core.LevelNormalisationStep
@@ -957,11 +978,13 @@ public import CoreLean.WilsonLoop.Core.LevelOperatorsOne
 public import CoreLean.WilsonLoop.Core.LevelOperatorsSpacing
 public import CoreLean.WilsonLoop.Core.LevelOrderZeroFamily
 public import CoreLean.WilsonLoop.Core.LevelOrderZeroStep
+public import CoreLean.WilsonLoop.Core.LevelPairingCurrent
 public import CoreLean.WilsonLoop.Core.LevelPairingStencil
 public import CoreLean.WilsonLoop.Core.LevelPlainSetting
 public import CoreLean.WilsonLoop.Core.LevelPolarisation
 public import CoreLean.WilsonLoop.Core.LevelRegularFamily
 public import CoreLean.WilsonLoop.Core.LevelRegularTerms
+public import CoreLean.WilsonLoop.Core.LevelSecondCorrection
 public import CoreLean.WilsonLoop.Core.LevelSecondOrder
 public import CoreLean.WilsonLoop.Core.LevelSecondOrderPairing
 public import CoreLean.WilsonLoop.Core.LevelSecondOrderVertices
@@ -1312,6 +1335,7 @@ public import CoreLean.WilsonLoop.Core.ReFormL2OperatorLinear
 public import CoreLean.WilsonLoop.Core.ReachCauchy
 public import CoreLean.WilsonLoop.Core.ReachPotentials
 public import CoreLean.WilsonLoop.Core.RealForms
+public import CoreLean.WilsonLoop.Core.RealLandauPair
 public import CoreLean.WilsonLoop.Core.RealNearTrivial
 public import CoreLean.WilsonLoop.Core.RealRegimeGauge
 public import CoreLean.WilsonLoop.Core.RealUnitAverage
@@ -1643,6 +1667,7 @@ public import CoreLean.WilsonLoop.Core.TestFactorisation
 public import CoreLean.WilsonLoop.Core.TestsAtMinimiserConstants
 public import CoreLean.WilsonLoop.Core.ThirdLinkBase
 public import CoreLean.WilsonLoop.Core.ThirdLinkIdentity
+public import CoreLean.WilsonLoop.Core.TopAnalyticVertices
 public import CoreLean.WilsonLoop.Core.TopAverageLog
 public import CoreLean.WilsonLoop.Core.TopCoarseBounds
 public import CoreLean.WilsonLoop.Core.TopCurrentBounds
@@ -1658,6 +1683,9 @@ public import CoreLean.WilsonLoop.Core.TopGaugeSymbol
 public import CoreLean.WilsonLoop.Core.TopGaugeVertices
 public import CoreLean.WilsonLoop.Core.TopIntegralBound
 public import CoreLean.WilsonLoop.Core.TopLogField
+public import CoreLean.WilsonLoop.Core.TopMixedDerivative
+public import CoreLean.WilsonLoop.Core.TopMixedForm
+public import CoreLean.WilsonLoop.Core.TopMixedVertices
 public import CoreLean.WilsonLoop.Core.TopPerturbationForm
 public import CoreLean.WilsonLoop.Core.TopQuadraticForm
 public import CoreLean.WilsonLoop.Core.TopQuadraticVertices
@@ -1826,6 +1854,7 @@ public import CoreLean.WilsonLoop.Core.VertexFamilyGerm
 public import CoreLean.WilsonLoop.Core.VertexFamilyIntegrand
 public import CoreLean.WilsonLoop.Core.VertexFamilySMul
 public import CoreLean.WilsonLoop.Core.VertexInverse
+public import CoreLean.WilsonLoop.Core.VertexNormBounds
 public import CoreLean.WilsonLoop.Core.VertexNumerator
 public import CoreLean.WilsonLoop.Core.VertexSymbolOn
 public import CoreLean.WilsonLoop.Core.VertexSymbolOnAdjoint
@@ -2040,6 +2069,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConjAdjo
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedCovarianceBound
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedInverseDeriv
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimiserConj
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimiserNorm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedPseudoInverse
@@ -2398,6 +2428,7 @@ public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CharacterConvo
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Complexification
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationBlockFormInverse
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationConj
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationConstrainedMinimiser
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationTranslation
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ConstrainedMinimiser
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ContinuousLinearEquiv

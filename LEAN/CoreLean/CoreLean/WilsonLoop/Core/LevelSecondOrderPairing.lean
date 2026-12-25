@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.GridU3
 public import CoreLean.WilsonLoop.Core.LevelPairingStencil
 public import CoreLean.WilsonLoop.Core.LevelSecondOrder
 

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.ComponentWeight
 public import CoreLean.WilsonLoop.Core.DataActionBracket
 public import CoreLean.WilsonLoop.Core.FreeHessianDisc
 public import CoreLean.WilsonLoop.Core.LayerRowsTranslation

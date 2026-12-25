@@ -16,7 +16,7 @@ torus `𝕋_m` of the chain for the step `n + 1`, the operators `G_1` and `H_1` 
 `def:landau-operators`(iv) exist at the data of the level at every configuration near `1`.  The
 data of the level at `U` are the pair `(U, J(U))` with the parameters of the level
 (`levelUnitData_pair`), and along configurations `V i → 1` its inputs converge to those at `1`
-(`inputsTendsto_levelUnitData_pair`): the configuration and the current are continuous
+(`inputsTendsto_pairData_one`, for every sequence): the configuration and the current are continuous
 (`continuous_current`), and the averages `Q`, `Q'` and `𝖢^{(2)}` of every sequence are continuous
 at `1` (`SequenceAverages.continuousAt_qseq_one`, …).  At `U = 1` the current is `J(1) = 0`, so
 that the inverses are those of the operators `Δ'_𝖺(1)`, `Q'G'²Q'^*`, `Δ_𝖺(1)` and `Q G(1) Q^*`
@@ -31,7 +31,8 @@ The open steps are the general statements of `Core/SequenceOperatorsAtOne.lean`.
 * `ZeroCouplingSetting.eventually_tendsto_chainLandauConfig`: `U(B) → 1` as `B → 0`.
 * `ZeroCouplingSetting.levelUnitData_pair`, `ZeroCouplingSetting.levelUnitData_one_pair`: the
   pair of the level at `U`, and at `U = 1`.
-* `ZeroCouplingSetting.inputsTendsto_levelUnitData_pair`: its inputs converge along `V i → 1`.
+* `inputsTendsto_pairData_one`: the inputs of the pairs `(V i, J(V i))` of every sequence converge
+  along `V i → 1`; `ZeroCouplingSetting.inputsTendsto_levelUnitData_pair`: so do those of a level.
 * `innerLandauInvertible_pairData_one`, `landauInvertible_pairData_one`: the inverses exist at
   the pair `(1, 0)` of every sequence;
   `ZeroCouplingSetting.innerLandauInvertible_levelUnitData_one`,
@@ -90,6 +91,21 @@ theorem landauInvertible_pairData_one (S : SeqDom) {G : GaugeGroup N} (hG : G.Li
     ⟨isUnit_ckern_deltaA_one _ _ Average.logU_one one_pos,
       isUnit_ckern_qseq_gs_qseqStar_one _ _ Average.logU_one one_pos⟩
 
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- **The inputs of the pairs `(V, J(V))` of a sequence converge along configurations `V → 1`** to
+those of the pair `(1, 0)` (`PairConcrete.Data.InputsTendsto`), `𝖺 = 1`: the current is continuous
+(`continuous_current`), and the averages are continuous at `1`, the radius `r` of the group mean
+being positive (`SequenceAverages.continuousAt_qseq_one`,
+`SequenceOperators.continuousAt_qpseq_one`, `PairConcrete.continuousAt_c2_one`). -/
+theorem inputsTendsto_pairData_one (S : SeqDom) (hG : G.LieInput) {r : ℝ} (hr : 0 < r) {ι : Type*}
+    {l : Filter ι} {V : ι → Config N (SequenceAverages.N0 S)} (hV : Tendsto V l (𝓝 1)) :
+    (pairData S r 1 0 1).InputsTendsto l V fun i ↦ current (aC S) hG (V i) :=
+  ⟨hV, ((_root_.CoreLean.continuous_current _ hG continuous_id).tendsto' 1 0
+      (current_one _ _)).comp hV,
+    fun A ↦ (continuousAt_qseq_one S hr A).tendsto.comp hV,
+    fun lam ↦ (continuousAt_qpseq_one S hr lam).tendsto.comp hV,
+    fun A B ↦ (continuousAt_c2_one S hr A B).tendsto.comp hV⟩
+
 namespace ZeroCouplingSetting
 
 /-- **`U(B)` converges to `1` as `B → 0`**, in the regime, on every torus of the chain: it is `1`
@@ -118,29 +134,19 @@ theorem levelUnitData_one_pair (n m j : ℕ) (hj : j ≤ n) :
   rw [levelUnitData_pair, Config.cast_one, current_one, ← Form1.castₗ_apply, map_zero]
 
 /-- **The inputs of the pair of a level converge along configurations converging to `1`**
-(`PairConcrete.Data.InputsTendsto`), on every torus of the chain, at every level `j ≤ n`: the
-configuration and its current `J(U)` are continuous (`continuous_current`), and the averages are
-continuous at `1`, the radius `r` of the group mean being positive
-(`SequenceAverages.continuousAt_qseq_one`, `SequenceOperators.continuousAt_qpseq_one`,
-`PairConcrete.continuousAt_c2_one`). -/
+(`PairConcrete.Data.InputsTendsto`), on every torus of the chain, at every level `j ≤ n`:
+`inputsTendsto_pairData_one` for the old sequence of the level. -/
 theorem inputsTendsto_levelUnitData_pair (n m j : ℕ) (hj : j ≤ n) {ι : Type*} {l : Filter ι}
     {V : ι → Config N (P.chainScales n m).size} (hV : Tendsto V l (𝓝 1)) :
     (pairData (P.levelSeq n m j hj) P.r 1 0 1).InputsTendsto l
       (fun i ↦ (V i).cast (P.size_eq_N0_levelSeq n m j hj))
       (fun i ↦ Form1.cast (P.size_eq_N0_levelSeq n m j hj)
         (current ((P.chainScales n m).spacing 0 : ℂ) G.lieInput_of_compactSpace (V i))) := by
-  set e := P.size_eq_N0_levelSeq n m j hj
-  have hW : Tendsto (fun i ↦ (V i).cast e) l (𝓝 1) :=
-    ((Config.continuous_cast e).tendsto' 1 1 (Config.cast_one _)).comp hV
-  have hJ : Tendsto (fun i ↦ Form1.cast e
-      (current ((P.chainScales n m).spacing 0 : ℂ) G.lieInput_of_compactSpace (V i))) l (𝓝 0) := by
-    refine (((Form1.castL e).continuous.comp (_root_.CoreLean.continuous_current _
-      G.lieInput_of_compactSpace continuous_id)).tendsto' 1 0 ?_).comp hV
-    rw [Function.comp_apply, id_eq, current_one, Form1.castL_apply, ← Form1.castₗ_apply, map_zero]
-  have hr := P.isLogRadius.pos
-  exact ⟨hW, hJ, fun A ↦ (continuousAt_qseq_one _ hr A).tendsto.comp hW,
-    fun lam ↦ (continuousAt_qpseq_one _ hr lam).tendsto.comp hW,
-    fun A B ↦ (continuousAt_c2_one _ hr A B).tendsto.comp hW⟩
+  have h := inputsTendsto_pairData_one (P.levelSeq n m j hj) G.lieInput_of_compactSpace
+    P.isLogRadius.pos (((Config.continuous_cast (P.size_eq_N0_levelSeq n m j hj)).tendsto' 1 1
+      (Config.cast_one _)).comp hV)
+  simp only [Form1.cast_current]
+  rwa [aC, show a0 (P.levelSeq n m j hj) = _ from (P.levelTorus n m j hj).a0_toSeqDom] at h
 
 /-- **At `U = 1` the inner inverses of Core `def:landau-operators` exist at every level**
 (`PairConcrete.Data.InnerLandauInvertible`), on every torus of the chain: the pair of the level
