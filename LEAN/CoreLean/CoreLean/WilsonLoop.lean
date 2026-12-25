@@ -1065,6 +1065,7 @@ public import CoreLean.WilsonLoop.Core.PairFamiliesOpen
 public import CoreLean.WilsonLoop.Core.PairInvariance
 public import CoreLean.WilsonLoop.Core.PairMeanTransports
 public import CoreLean.WilsonLoop.Core.PairMove
+public import CoreLean.WilsonLoop.Core.PairMoveFamilies
 public import CoreLean.WilsonLoop.Core.PairOperatorsCovariance
 public import CoreLean.WilsonLoop.Core.PairOperatorsDilation
 public import CoreLean.WilsonLoop.Core.PairOperatorsTransport
