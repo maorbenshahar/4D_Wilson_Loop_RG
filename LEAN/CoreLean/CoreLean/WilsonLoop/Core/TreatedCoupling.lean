@@ -36,7 +36,7 @@ integral over `X` uses (Core, `sec:component-integral`).
 * The Core reads `Ω_{j+1} ⊂ Λ_j^{∼-1}` from the formation of the label (`eq:new-omega`).  It follows
   from the separation of the label (`Label.Separated`), which steps and operations keep
   (`Label.IsSpaced`), so this is the hypothesis here.
-* The cut-off functions are functions of the sites, as in `Label.IsCutoff`.
+* The cut-off functions are functions of the sites, as in `Label.AreCutoffs`.
 * Of the admissibility of the parameters (`def:admissible`) only (ii) is used.
 * (iii) is stated with any bound `β` of the decrements in the place of the largest one; for the
   densities of the construction it is the number `b̄` of `thm:inductive`.
@@ -65,7 +65,9 @@ open Blocks Cubes CubeGrid
 on the layer `j ≤ h` of a small and old component (Core, `lem:treated-coupling`(i)). -/
 def oldCouplingBound (g : ℝ) (N h j : ℕ) : ℝ := 2 * (N + 1) * ((h - j : ℕ) + 1) * (g ^ 2)⁻¹
 
-/-- **The number `λ_j = L^{-16 max {h - j - 2, 0}}`** (Core, `lem:treated-coupling`(ii)). -/
+/-- **The number `λ_j = L^{-16 max {h - j - 2, 0}}`** (Core, `lem:treated-coupling`(ii)).  It is the
+first factor of the terms of the sum after `lem:step-plaquettes`, upstream's
+`StepPlaquettesArith.term` at `s = h - j`. -/
 def oldLayerDecay (L h j : ℕ) : ℝ := ((L : ℝ) ^ (16 * (h - j - 2)))⁻¹
 
 theorem oldCouplingBound_nonneg (g : ℝ) (N h j : ℕ) : 0 ≤ oldCouplingBound g N h j := by
@@ -103,18 +105,11 @@ theorem pow_mul_oldLayerDecay_le {L : ℕ} (hL : 2 ≤ L) (h d : ℕ) (hd : d �
       _ = 4 * (L : ℝ) ^ 8 * (1 / 2) ^ (d + 2) := by ring
 
 /-- `∑_{d ≤ h} (d + 1) 2^{-d} ≤ 4`. -/
-theorem sum_succ_mul_half_pow_le (h : ℕ) :
+private theorem sum_succ_mul_half_pow_le (h : ℕ) :
     ∑ d ∈ range (h + 1), ((d : ℝ) + 1) * (1 / 2) ^ d ≤ 4 := by
-  have key : ∀ m : ℕ, ∑ d ∈ range m, ((d : ℝ) + 1) * (1 / 2) ^ d =
-      4 - (2 * m + 4) * (1 / 2) ^ m := fun m ↦ by
-    induction m with
-    | zero => norm_num
-    | succ m ih =>
-      rw [sum_range_succ, ih]
-      push_cast
-      ring
-  rw [key]
-  exact sub_le_self _ (by positivity)
+  have key := hasSum_choose_mul_geometric_of_norm_lt_one 1 (r := (1 / 2 : ℝ)) (by norm_num)
+  norm_num at key
+  simpa using sum_le_hasSum (range (h + 1)) (fun d _ ↦ by positivity) key
 
 namespace Label
 
@@ -148,7 +143,7 @@ variable {φ : ℕ → Site C.size → ℝ} {j : ℕ} {x : Site C.size}
 /-- **The coupling function on the layer `j` of the label** (Core, `lem:treated-coupling`(i)):
 `g''(x)⁻² = g_{j-1}⁻² - (g_{j-1}⁻² - g_j⁻²) φ_j(x)` for `x ∈ Ω_j ∖ Ω_{j+1}`. -/
 theorem invCouplingSq_eq_of_mem_layer (h : ℓ.Separated)
-    (hφ : ∀ i (hi : i ≤ C.k), 1 ≤ i → i ≤ n → ℓ.IsCutoff i hi (φ i)) (g : ℕ → ℝ) (hj : j ≤ n)
+    (hφ : ℓ.AreCutoffs φ) (g : ℕ → ℝ) (hj : j ≤ n)
     (hx : x ∈ ℓ.Ω j) (hx' : x ∉ ℓ.Ω (j + 1)) : invCouplingSq g φ n x =
       (g (j - 1) ^ 2)⁻¹ - ((g (j - 1) ^ 2)⁻¹ - (g j ^ 2)⁻¹) * φ j x := by
   -- the cut-off functions above the layer vanish at `x`
@@ -174,7 +169,7 @@ theorem invCouplingSq_eq_of_mem_layer (h : ℓ.Separated)
 /-- **`lem:treated-coupling`(i)** (Core), the first statement: on the layer `j` of the label
 `g''(x)⁻²` lies between `g_{j-1}⁻²` and `g_j⁻²`. -/
 theorem invCouplingSq_mem_uIcc_of_mem_layer (h : ℓ.Separated)
-    (hφ : ∀ i (hi : i ≤ C.k), 1 ≤ i → i ≤ n → ℓ.IsCutoff i hi (φ i)) (g : ℕ → ℝ) (hj : j ≤ n)
+    (hφ : ℓ.AreCutoffs φ) (g : ℕ → ℝ) (hj : j ≤ n)
     (hx : x ∈ ℓ.Ω j) (hx' : x ∉ ℓ.Ω (j + 1)) :
     invCouplingSq g φ n x ∈ Set.uIcc (g (j - 1) ^ 2)⁻¹ (g j ^ 2)⁻¹ := by
   rw [invCouplingSq_eq_of_mem_layer h hφ g hj hx hx']
@@ -188,7 +183,7 @@ theorem invCouplingSq_mem_uIcc_of_mem_layer (h : ℓ.Separated)
 /-- **`lem:treated-coupling`(i)** (Core), the second statement: on the layer `j ≤ h = n - N` of the
 label `g''(x)⁻² ≤ w_j`, for an admissible system of parameters. -/
 theorem invCouplingSq_le_oldCouplingBound (h : ℓ.Separated)
-    (hφ : ∀ i (hi : i ≤ C.k), 1 ≤ i → i ≤ n → ℓ.IsCutoff i hi (φ i)) {s : StepNumbers}
+    (hφ : ℓ.AreCutoffs φ) {s : StepNumbers}
     {D : ThresholdData} (hs : s.IsAdmissible D C) {N : ℕ} (hN : 1 ≤ N) (hNn : N ≤ n)
     (hj : j ≤ n - N) (hx : x ∈ ℓ.Ω j) (hx' : x ∉ ℓ.Ω (j + 1)) :
     invCouplingSq s.g φ n x ≤ oldCouplingBound (s.g n) N (n - N) j := by
@@ -233,7 +228,7 @@ theorem invCouplingSq_le_oldCouplingBound (h : ℓ.Separated)
 variable {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
 
 /-- The scales `j ≤ h` are scales of the lattice. -/
-theorem oldLayer_le_k (ℓ : Label C n) (P : OperationParams) (j : Fin (P.oldOrder n + 1)) :
+theorem fin_oldOrder_le_k (ℓ : Label C n) (P : OperationParams) (j : Fin (P.oldOrder n + 1)) :
     (j : ℕ) ≤ C.k :=
   ((Nat.lt_succ_iff.1 j.2).trans (Nat.sub_le _ _)).trans ℓ.ord_le
 
@@ -242,8 +237,8 @@ variable (ℓ) in
 `lem:treated-coupling`(ii)): the points of `T^{(j)}` in `W_h^{∼3} ∩ (Ω_j ∖ Ω_{j+1})`.  Their number
 is `N_j`. -/
 def oldLayerPoints (P : OperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
-    (j : Fin (P.oldOrder n + 1)) : Finset (C.cells j (ℓ.oldLayer_le_k P j)).Idx :=
-  (C.cells j (ℓ.oldLayer_le_k P j)).pointsIn
+    (j : Fin (P.oldOrder n + 1)) : Finset (C.cells j (ℓ.fin_oldOrder_le_k P j)).Idx :=
+  (C.cells j (ℓ.fin_oldOrder_le_k P j)).pointsIn
     (ℓ.oldNbhd X (P.oldOrder n) 3 ∩ (ℓ.Ω j \ ℓ.Ω (j + 1)))
 
 /-- `N_j ≤ (100 L M R_{h+1})⁴ L^{4(h-j)}` (Core, the proof of `lem:treated-coupling`(ii), which
@@ -251,11 +246,9 @@ has `106` in the place of `100`). -/
 theorem IsSmallOld.card_oldLayerPoints_le (hX : ℓ.IsSmallOld P X) (j : Fin (P.oldOrder n + 1)) :
     #(ℓ.oldLayerPoints P X j) ≤
       (100 * (C.L * C.M * C.R (P.oldOrder n + 1))) ^ 4 * C.L ^ (4 * (P.oldOrder n - j)) := by
-  have hjk := ℓ.oldLayer_le_k P j
+  have hjk := ℓ.fin_oldOrder_le_k P j
   have hj : (j : ℕ) ≤ P.oldOrder n := Nat.lt_succ_iff.1 j.2
-  have hN := hX.isActive.depth_lt
-  have h1 := P.one_le_depth
-  have hh : P.oldOrder n < n := by unfold OperationParams.oldOrder; omega
+  have hh := hX.oldOrder_lt
   obtain ⟨hk, c, hc⟩ := hX.inCube_inter (P.oldOrder n + 1) (by omega) hh
   rw [hX.Z_inter _ le_rfl hh] at hc
   have hdvd : (C.cells j hjk).side ∣ (C.r (P.oldOrder n + 1) hk).side :=
@@ -281,7 +274,7 @@ theorem IsSmallOld.card_oldLayerPoints_le (hX : ℓ.IsSmallOld P X) (j : Fin (P.
 
 /-- **The count of the proof of `lem:treated-coupling`(ii)** (Core):
 `∑_{j ≤ h} N_j λ_j (h - j + 1) ≤ C (L M R_{h+1})⁴`, with a number `C` which depends on `L` only. -/
-theorem IsSmallOld.sum_card_oldLayerPoints_mul_succ_le (hX : ℓ.IsSmallOld P X) (hL : 2 ≤ C.L) :
+theorem IsSmallOld.sum_card_oldLayerPoints_mul_succ_le (hX : ℓ.IsSmallOld P X) :
     ∑ j : Fin (P.oldOrder n + 1), (#(ℓ.oldLayerPoints P X j) : ℝ) *
       oldLayerDecay C.L (P.oldOrder n) j * ((P.oldOrder n - j : ℕ) + 1) ≤
       16 * 100 ^ 4 * (C.L : ℝ) ^ 8 * (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4 := by
@@ -296,7 +289,7 @@ theorem IsSmallOld.sum_card_oldLayerPoints_mul_succ_le (hX : ℓ.IsSmallOld P X)
       have := hX.card_oldLayerPoints_le j
       rw [hA, ← mul_pow]
       exact_mod_cast this
-    have h₂ := pow_mul_oldLayerDecay_le hL h (h - j) (Nat.sub_le _ _)
+    have h₂ := pow_mul_oldLayerDecay_le (Nat.le_of_succ_le C.three_le_L) h (h - j) (Nat.sub_le _ _)
     rw [Nat.sub_sub_self (Nat.lt_succ_iff.1 j.2)] at h₂
     calc _ ≤ 100 ^ 4 * A * (C.L : ℝ) ^ (4 * (h - j)) * oldLayerDecay C.L h j *
           ((h - j : ℕ) + 1) := by
@@ -320,13 +313,13 @@ theorem IsSmallOld.sum_card_oldLayerPoints_mul_succ_le (hX : ℓ.IsSmallOld P X)
 
 /-- `∑_{j ≤ h} N_j λ_j ≤ C (L M R_{h+1})⁴` (Core, the proof of `lem:old-region-configuration`: "by
 the count of its proof"). -/
-theorem IsSmallOld.sum_card_oldLayerPoints_mul_decay_le (hX : ℓ.IsSmallOld P X)
-    (hL : 2 ≤ C.L) : ∑ j : Fin (P.oldOrder n + 1), (#(ℓ.oldLayerPoints P X j) : ℝ) *
+theorem IsSmallOld.sum_card_oldLayerPoints_mul_decay_le (hX : ℓ.IsSmallOld P X) :
+    ∑ j : Fin (P.oldOrder n + 1), (#(ℓ.oldLayerPoints P X j) : ℝ) *
       oldLayerDecay C.L (P.oldOrder n) j ≤
       16 * 100 ^ 4 * (C.L : ℝ) ^ 8 * (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4 :=
   (sum_le_sum fun _ _ ↦ le_mul_of_one_le_right
     (mul_nonneg (Nat.cast_nonneg _) (oldLayerDecay_nonneg _ _ _))
-    (le_add_of_nonneg_left (Nat.cast_nonneg _))).trans (hX.sum_card_oldLayerPoints_mul_succ_le hL)
+    (le_add_of_nonneg_left (Nat.cast_nonneg _))).trans hX.sum_card_oldLayerPoints_mul_succ_le
 
 /-- **The constant `C_cp`** of `lem:treated-coupling`(ii) (Core), a number which depends on `L`
 only. -/
@@ -334,7 +327,7 @@ def treatedCouplingConst (L : ℕ) : ℝ := 64 * 100 ^ 4 * (L : ℝ) ^ 8
 
 /-- **`lem:treated-coupling`(ii)** (Core):
 `∑_{j ≤ h} N_j λ_j w_j ≤ C_cp N g_n⁻² (L M R_{h+1})⁴`. -/
-theorem IsSmallOld.sum_card_oldLayerPoints_mul_le (hX : ℓ.IsSmallOld P X) (hL : 2 ≤ C.L) (g : ℝ) :
+theorem IsSmallOld.sum_card_oldLayerPoints_mul_le (hX : ℓ.IsSmallOld P X) (g : ℝ) :
     ∑ j : Fin (P.oldOrder n + 1), (#(ℓ.oldLayerPoints P X j) : ℝ) *
       oldLayerDecay C.L (P.oldOrder n) j * oldCouplingBound g P.depth (P.oldOrder n) j ≤
       treatedCouplingConst C.L * P.depth * (g ^ 2)⁻¹ *
@@ -349,7 +342,7 @@ theorem IsSmallOld.sum_card_oldLayerPoints_mul_le (hX : ℓ.IsSmallOld P X) (hL 
         ring
     _ ≤ 4 * P.depth * (g ^ 2)⁻¹ * (16 * 100 ^ 4 * (C.L : ℝ) ^ 8 *
           (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4) := by
-        refine mul_le_mul ?_ (hX.sum_card_oldLayerPoints_mul_succ_le hL)
+        refine mul_le_mul ?_ hX.sum_card_oldLayerPoints_mul_succ_le
           (sum_nonneg fun _ _ ↦ mul_nonneg (mul_nonneg (Nat.cast_nonneg _)
             (oldLayerDecay_nonneg _ _ _)) (by positivity)) (by positivity)
         exact mul_le_mul_of_nonneg_right (by linarith) (by positivity)
@@ -361,7 +354,7 @@ theorem IsSmallOld.sum_card_oldLayerPoints_mul_le (hX : ℓ.IsSmallOld P X) (hL 
 `|g''(x)⁻² - g_n⁻²| ≤ (N + 1) β`, if the decrements `|g_{i-1}⁻² - g_i⁻²|`, `h ≤ i ≤ n`, are at most
 `β`. -/
 theorem IsSmallOld.abs_invCouplingSq_sub_le (hX : ℓ.IsSmallOld P X) (h : ℓ.Separated)
-    (hφ : ∀ i (hi : i ≤ C.k), 1 ≤ i → i ≤ n → ℓ.IsCutoff i hi (φ i)) {g : ℕ → ℝ} {β : ℝ}
+    (hφ : ℓ.AreCutoffs φ) {g : ℕ → ℝ} {β : ℝ}
     (hβ : ∀ i, P.oldOrder n ≤ i → i ≤ n → |(g (i - 1) ^ 2)⁻¹ - (g i ^ 2)⁻¹| ≤ β)
     (hx : x ∈ (C.pi n ℓ.ord_le).unionSites X) (hxW : x ∉ ℓ.oldNbhd X (P.oldOrder n) 0) :
     |invCouplingSq g φ n x - (g n ^ 2)⁻¹| ≤ (P.depth + 1) * β := by

@@ -47,8 +47,8 @@ data of the analytic part and are not recorded.
 * `CoreLean.WilsonLoop.Label.innerΛ`, `CoreLean.WilsonLoop.Label.enlargedZ`: `Λ_j^{∼-1}` (with the
   operation of `𝗋_j`) and `Z_j^∼` (with that of `π_j`), the regions of the effective action of a
   term (Core, `def:density`(i), `def:other-terms`(ii)).
-* `CoreLean.WilsonLoop.Label.IsCutoff`: the cut-off functions `φ_j` of the position-dependent
-  coupling (Core, `def:density`(i)).
+* `CoreLean.WilsonLoop.Label.IsCutoff`, `CoreLean.WilsonLoop.Label.AreCutoffs`: the cut-off
+  functions `φ_j` of the position-dependent coupling (Core, `def:density`(i)), one and all.
 * `CoreLean.WilsonLoop.Label.boundaryDomains`: the domains of the boundary terms (Core,
   `def:other-terms`(ii)).
 * `CoreLean.WilsonLoop.Label.support`, `CoreLean.WilsonLoop.Label.supportPlus`: the support
@@ -304,6 +304,11 @@ structure IsCutoff (j : ℕ) (hj : j ≤ C.k) (φ : Site C.size → ℝ) : Prop 
   eq_zero : ∀ x, x ∉ ℓ.Λ j → φ x = 0
   /-- `φ_j` equals one on `Λ_j^{∼-1}`. -/
   eq_one : ∀ x ∈ ℓ.innerΛ j hj, φ x = 1
+
+/-- **The cut-off functions `φ_1, …, φ_m` of a label of the order `m`** (Core, `def:density`(i)):
+each `φ_j` is a cut-off function of its scale. -/
+def AreCutoffs (φ : ℕ → Site C.size → ℝ) : Prop :=
+  ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ m → ℓ.IsCutoff j hj (φ j)
 
 /-- The domains `X ∈ 𝐃_j` of the boundary terms of the scale `j + 1` of a term with the label
 `ℓ`: those which meet `Ω_{j+1}` and `Z_{j+1}^∼` (Core, `def:other-terms`(ii)). -/

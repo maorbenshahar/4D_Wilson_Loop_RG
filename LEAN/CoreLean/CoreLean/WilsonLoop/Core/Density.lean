@@ -738,7 +738,7 @@ structure IsDensityTerm (D : DensityCouplings N C) (S : DensitySpaces N C) : Pro
   integrand_eq : ∀ x, t.integrand x =
     t.history.indicator (fun x ↦ coreIntegrand (t.testFunction c x) (t.exponent c D x)) x
   /-- (i) The cut-off functions `φ_j`. -/
-  cutoff : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n → t.label.IsCutoff j hj (t.action.cutoff j)
+  cutoff : t.label.AreCutoffs t.action.cutoff
   /-- (i) The background is minimal on `W⁺` at the fields of the term.  The representative of
   the minimal orbit is part of the data of the term: the boundary and relic terms at the rotation
   `1`, at fixed fluctuation and boundary fields, are not invariant under a gauge transformation of
