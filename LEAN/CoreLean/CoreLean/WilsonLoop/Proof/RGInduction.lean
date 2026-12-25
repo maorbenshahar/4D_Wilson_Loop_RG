@@ -31,6 +31,7 @@ public import CoreLean.WilsonLoop.Core.StepZetaComponents
 public import CoreLean.WilsonLoop.Core.ZoneRootConditions
 public import CoreLean.WilsonLoop.Proof.ConditionalWord
 public import CoreLean.WilsonLoop.Proof.ConstructionSystem
+public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.FlatHolonomy
 public import CoreLean.WilsonLoop.Proof.FlowData
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
@@ -215,6 +216,12 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
     LocalisationNumbers.Holds.eventually_word_oldBackground_fibreStep_eq_sum.{0, 0}
       h.choose_spec C O Z.K κ₁
   have _ := @HistoryTests.stepMoveField_apply_congr
+  -- (D) The dressed loops of [WL] (`def:dressed-loop`, `IsDressedLoop`) along the run:
+  -- `cor:dressed-every-step` (`exists_isDressedAt`) is proved by induction from the step `0` and
+  -- `thm:inductive-step` (`exists_isDressedAt_succ_of_isDressedAt`, sorried), with the bound
+  -- `|Q_k(𝔅)| ≤ Π e^{θ(W)}` of the interactions (clause (i)).
+  have _ := @ParameterConstants.TubeSetting.exists_isDressedAt.{0}
+  have _ := @DressedLoopForm.IsDressed.norm_interaction_le.{0}
   -- Item 1: the bound of the corner coefficient of a gas, from which `ζ` is formed ([WL]
   -- `lem:coefficients`(ii)); the line coefficients are recorded below.
   have _ := @ClusterGas.norm_cornerCoeff_le.{0, 0, 0, 0}
