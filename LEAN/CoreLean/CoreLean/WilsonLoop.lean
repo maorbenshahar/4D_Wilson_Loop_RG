@@ -269,6 +269,7 @@ public import CoreLean.WilsonLoop.Core.ChainPairSetting
 public import CoreLean.WilsonLoop.Core.ChainReferenceStencil
 public import CoreLean.WilsonLoop.Core.ChainRegularLevel
 public import CoreLean.WilsonLoop.Core.ChainRegularPairs
+public import CoreLean.WilsonLoop.Core.ChainSequences
 public import CoreLean.WilsonLoop.Core.ChainTorusSides
 public import CoreLean.WilsonLoop.Core.ChangeTerms
 public import CoreLean.WilsonLoop.Core.ChartAverage

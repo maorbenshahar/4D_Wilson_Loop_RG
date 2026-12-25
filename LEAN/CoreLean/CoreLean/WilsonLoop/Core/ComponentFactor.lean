@@ -429,12 +429,6 @@ namespace Label
 variable {C : CubeSystem} {G : GaugeGroup N} {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
   (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) {Z : Finset (C.pi n ℓ.ord_le).Idx}
 
-/-- **Distinct components of the region of large fields are disjoint.** -/
-theorem disjoint_unionSites_of_mem_largeComponents {Z Z' : Finset (C.pi n ℓ.ord_le).Idx}
-    (hZ : Z ∈ ℓ.largeComponents) (hZ' : Z' ∈ ℓ.largeComponents) (h : Z ≠ Z') :
-    Disjoint ((C.pi n ℓ.ord_le).unionSites Z) ((C.pi n ℓ.ord_le).unionSites Z') :=
-  (CubeGrid.disjoint_unionSites_iff _).2 (Cubes.disjoint_of_mem_components hZ hZ' h)
-
 /-- **The new domain of a step does not meet `Z^{∼1}`** for a union `Z ⊆ Z_n` of cubes: it lies at
 the distance `8 M R_{n+1} a_{n+1}` from `Z_n` (Core, `eq:new-omega`). -/
 theorem disjoint_step_Ω_succ_componentNbhd (hZ : (C.pi n ℓ.ord_le).unionSites Z ⊆ ℓ.Z n) :

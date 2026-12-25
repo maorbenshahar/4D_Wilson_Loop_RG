@@ -45,10 +45,11 @@ public import CoreLean.WilsonLoop.Proof.StoppingShells
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
 public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.TermPolarisation
-public import CoreLean.WilsonLoop.Proof.TwoRunTerms
-public import CoreLean.WilsonLoop.Proof.WLConstruction
+public import CoreLean.WilsonLoop.Core.ChainSequences
 public import CoreLean.WilsonLoop.Core.ComponentFactor
 public import CoreLean.WilsonLoop.Core.PlaquetteTestAction
+public import CoreLean.WilsonLoop.Proof.TwoRunTerms
+public import CoreLean.WilsonLoop.Proof.WLConstruction
 
 /-!
 # The RG induction of [WL]: the construction with its labelled terms at the stopping step
@@ -550,6 +551,23 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @CubeSystem.hat_cells
   have _ := @CubeGrid.hat_nonneg
   have _ := @CubeGrid.hat_le_one
+  -- Core §15.1, the chain from the old background to the new one (lem:chain-sequences): the
+  -- cut sequence, made minimal on the two sides of `∂𝒲₂`, and its outer and inner parts with
+  -- their supports `𝒴` and `𝒲₂`, on which the members `U_{1,2}`, `U_1`, `U_2` of
+  -- def:chain-members are to be formed; the layer `0` next to `∂𝒲₂` separates the two parts
+  have _ := @Label.AreSmallOld.chainCutSeq
+  have _ := @Label.AreSmallOld.chainOuterSupport
+  have _ := @Label.AreSmallOld.chainInnerSupport
+  have _ := @Label.AreSmallOld.chainOuterSeq_Ω
+  have _ := @Label.AreSmallOld.chainInnerSeq_Ω
+  have _ := @Label.AreSmallOld.mem_chainCutΩ_of_mem_chainNbhd_one
+  have _ := @Label.AreSmallOld.mem_chainCutΩ_of_notMem_chainNbhd_three
+  have _ := @Label.AreSmallOld.notMem_chainCutΩ_one_of_dinf_le
+  have _ := @Label.AreSmallOld.mem_layerBonds_zero_chainCutSeq
+  -- the inclusions `Ω ⊂ Ω''` (the old sequence contains the label's) and `Ω^c ⊂ Ω'' ⊂ Ω^n`
+  have _ := @Label.AreSmallOld.Ω_subset_chainOldΩ
+  have _ := @Label.chainCutΩ_subset_chainOldΩ
+  have _ := @Label.chainOldΩ_subset_chainNewΩ
   sorry
 
 end WilsonLoop

@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Proof.CascadeSmallness
 public import CoreLean.WilsonLoop.Proof.RunDataExist
 public import CoreLean.WilsonLoop.Proof.RunNumbers
+public import CoreLean.WilsonLoop.Core.ChainSequences
 
 /-!
 # Data with a history are regular along the run of a tube — `prop:history-regular`
@@ -291,6 +292,9 @@ theorem MinimiserConstants.eventually_hasHistoryRegularConstants
   have _ := @Density.StepData.IsConstruction.isRegularData_term_step
   -- The numbers of the box bound the data of the relic regions (`prop:box-background`(i)).
   have _ := eventually_nonempty_boxConstants (hr := hr) (hG := hG) hL
+  -- the sequence of the new label of an operation is a sequence of domains: it is the new
+  -- sequence of the chain (lem:chain-sequences(i))
+  have _ := @Label.AreSmallOld.rLabel_toDomainSeq_eq_chainNewSeq
   sorry
 
 /-- **The numbers of `prop:history-regular` exist at the settings of the construction** (Core; [WL]

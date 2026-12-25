@@ -117,7 +117,7 @@ variable (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) (𝔫 : Sta
 `M₁` of the numbers `𝔫`. -/
 def boxHalfSeq : DomainSeq C.toScales 𝔫.cubeTest.eMc 𝔫.cubeTest.heMc 27 :=
   ℓ.toDomainSeq.localisedSeq 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁ (ℓ.oldNbhd X (P.oldOrder n) 3)
-    𝔫.cubeTest.heMc 𝔫.eMc_le_eM le_rfl (P.oldOrder n) ((Nat.sub_le n _).trans ℓ.ord_le)
+    𝔫.cubeTest.heMc 𝔫.eMc_le_eM le_rfl (P.oldOrder n) ((P.oldOrder_le n).trans ℓ.ord_le)
 
 /-- **The data `D_h`** (Core, `def:box-fluctuation`(v)) of the data `W'` (`V^{(N)}` in the gauge
 of (iv)): `W'` on the bonds with an end in `W_h^{∼1}` (operations of `𝗋_{h+1}`), and `1` on the

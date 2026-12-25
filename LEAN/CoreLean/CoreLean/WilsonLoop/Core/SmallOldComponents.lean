@@ -119,6 +119,10 @@ variable (P : OperationParams) (C : CubeSystem)
 /-- The order `h = n - N` of the old regions of large fields. -/
 def oldOrder (n : ℕ) : ℕ := n - P.depth
 
+/-- The old order `h = n - N` is at most `n`. -/
+theorem oldOrder_le (n : ℕ) : P.oldOrder n ≤ n :=
+  Nat.sub_le _ _
+
 /-- `N₀` is a *start depth* at the order `n` (Core, `def:treated-components`): `2 ≤ N₀ < N` and
 `L^{N₀-1} = R_{n-N₀+1}`. -/
 def IsStartDepth (n N₀ : ℕ) : Prop :=
@@ -369,6 +373,12 @@ noncomputable def smallOldComponents (P : OperationParams) :
     Finset (Finset (C.pi n ℓ.ord_le).Idx) :=
   ℓ.largeComponents.filter (ℓ.IsSmallOld P)
 
+/-- **The components of `𝒳` are small and old** (Core, `def:treated-components`): the components
+which an operation treats (`Label.RChoice.TreatsSmallOld`), and those of the chain
+(`sec:chain`). -/
+def AreSmallOld (P : OperationParams) (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) : Prop :=
+  ∀ X ∈ 𝒳, ℓ.IsSmallOld P X
+
 variable {ℓ} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
 
 @[simp]
@@ -449,14 +459,14 @@ namespace RChoice
 /-- **The treated components are small and old** (Core, `def:r-operation`(ii)): the property of
 the choices of an operation which `Label.RChoice` does not record. -/
 def TreatsSmallOld (ρ : ℓ.RChoice) (P : OperationParams) : Prop :=
-  ∀ X ∈ ρ.treated, ℓ.IsSmallOld P X
+  ℓ.AreSmallOld P ρ.treated
 
 /-- **The treated components of an operation** (Core, `def:r-operation`(ii), the new label after
 `lem:r-integrals`): a set `𝒳` of small and old components and its subset `𝒳₁` of the components
 of the first class. -/
 @[simps]
 def ofSmallOld (P : OperationParams) (𝒳 𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx))
-    (h𝒳 : ∀ X ∈ 𝒳, ℓ.IsSmallOld P X) (h₁ : 𝒳₁ ⊆ 𝒳) : ℓ.RChoice where
+    (h𝒳 : ℓ.AreSmallOld P 𝒳) (h₁ : 𝒳₁ ⊆ 𝒳) : ℓ.RChoice where
   treated := 𝒳
   first := 𝒳₁
   treated_subset X hX := (h𝒳 X hX).mem_largeComponents
@@ -465,7 +475,7 @@ def ofSmallOld (P : OperationParams) (𝒳 𝒳₁ : Finset (Finset (C.pi n ℓ.
   distGE X hX := (h𝒳 X hX).distGE_Z_sdiff
 
 theorem treatsSmallOld_ofSmallOld (P : OperationParams)
-    (𝒳 𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (h𝒳 : ∀ X ∈ 𝒳, ℓ.IsSmallOld P X) (h₁ : 𝒳₁ ⊆ 𝒳) :
+    (𝒳 𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (h𝒳 : ℓ.AreSmallOld P 𝒳) (h₁ : 𝒳₁ ⊆ 𝒳) :
     (ofSmallOld P 𝒳 𝒳₁ h𝒳 h₁).TreatsSmallOld P :=
   h𝒳
 

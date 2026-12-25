@@ -534,6 +534,14 @@ theorem unionSites_subset_Z_of_mem_largeComponents {X : Finset (C.pi n ℓ.ord_l
   exact (CubeGrid.unionSites_mono (Cubes.component_subset _ c)).trans
     (ℓ.unionSites_largeCubes_subset _ _)
 
+/-- **Distinct components of `Z_n` are disjoint.** -/
+theorem disjoint_unionSites_of_mem_largeComponents {X Y : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : X ∈ ℓ.largeComponents) (hY : Y ∈ ℓ.largeComponents) (hXY : X ≠ Y) :
+    Disjoint ((C.pi n ℓ.ord_le).unionSites X) ((C.pi n ℓ.ord_le).unionSites Y) := by
+  have hd := Cubes.disjoint_of_mem_components hX hY hXY
+  exact disjoint_left.2 fun x hx hx' ↦ disjoint_left.1 hd (CubeGrid.mem_unionSites.1 hx)
+    (CubeGrid.mem_unionSites.1 hx')
+
 variable (ℓ) in
 /-- **There are no components at the order of the label exactly when there are no large fields
 there.** -/

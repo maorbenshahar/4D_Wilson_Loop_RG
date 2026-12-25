@@ -232,7 +232,7 @@ theorem eqOn_boxHalfData {X : Finset (C.pi n ℓ.ord_le).Idx} {W W' : Data G C.t
 
 /-- `W_h^{∼3}` is a union of cells of `T^{(h)}`. -/
 theorem isUnion_cells_oldNbhd_oldOrder (P : OperationParams) (k : ℕ) :
-    (C.cells (P.oldOrder n) ((Nat.sub_le n _).trans ℓ.ord_le)).IsUnion
+    (C.cells (P.oldOrder n) ((P.oldOrder_le n).trans ℓ.ord_le)).IsUnion
       (ℓ.oldNbhd X (P.oldOrder n) k) := by
   by_cases hj : P.oldOrder n < n
   · exact (isUnion_oldNbhd hj k).of_dvd ((Scales.cells_side_dvd_cells _
