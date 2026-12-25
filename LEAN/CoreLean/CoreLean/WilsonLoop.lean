@@ -227,6 +227,10 @@ public import CoreLean.WilsonLoop.Core.BoxHessianBackground
 public import CoreLean.WilsonLoop.Core.BoxHessianPureGauge
 public import CoreLean.WilsonLoop.Core.BoxIntegralSmallness
 public import CoreLean.WilsonLoop.Core.BoxNormaliserChart
+public import CoreLean.WilsonLoop.Core.BoxPair
+public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
+public import CoreLean.WilsonLoop.Core.BoxPairLabel
+public import CoreLean.WilsonLoop.Core.BoxPairReal
 public import CoreLean.WilsonLoop.Core.BoxPoincare
 public import CoreLean.WilsonLoop.Core.BoxPoincareCrossing
 public import CoreLean.WilsonLoop.Core.BoxRemainderChart
@@ -300,6 +304,8 @@ public import CoreLean.WilsonLoop.Core.Collection
 public import CoreLean.WilsonLoop.Core.CollectionDepths
 public import CoreLean.WilsonLoop.Core.ComparisonMove
 public import CoreLean.WilsonLoop.Core.ComplexAverage
+public import CoreLean.WilsonLoop.Core.ComplexAverageDomain
+public import CoreLean.WilsonLoop.Core.ComplexAverageGauge
 public import CoreLean.WilsonLoop.Core.ComplexAxialMinimiser
 public import CoreLean.WilsonLoop.Core.ComplexData
 public import CoreLean.WilsonLoop.Core.ComplexDerivCalculus
@@ -583,6 +589,7 @@ public import CoreLean.WilsonLoop.Core.FreeDataConstants
 public import CoreLean.WilsonLoop.Core.FreeDataCriticalPoint
 public import CoreLean.WilsonLoop.Core.FreeDataEntryGauge
 public import CoreLean.WilsonLoop.Core.FreeDataExistence
+public import CoreLean.WilsonLoop.Core.FreeDataFamily
 public import CoreLean.WilsonLoop.Core.FreeDataGradient
 public import CoreLean.WilsonLoop.Core.FreeDataHessian
 public import CoreLean.WilsonLoop.Core.FreeDataLog

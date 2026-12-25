@@ -70,6 +70,8 @@ public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
 public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.TermPolarisation
 public import CoreLean.WilsonLoop.Core.ChainAtPair
+public import CoreLean.WilsonLoop.Core.BoxPairLabel
+public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
 public import CoreLean.WilsonLoop.Core.ChainGauged
 public import CoreLean.WilsonLoop.Core.ChainHypotheses
 public import CoreLean.WilsonLoop.Core.ChainIdentities
@@ -838,6 +840,13 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Density.HistoryIndexing.index_step_eq
   have _ := @Density.HistoryIndexing.index_operation_eq
   have _ := @Density.HistoryIndexing.operation_locality_markedOldComponents
+  -- the box of a small and old component at a pair (`def:box-pair`), at a gauge field
+  have _ := @CubeTestParams.FreeDataProperty.isFreeDataFamily_freeDataFamily
+  have _ := @CubeTestParams.boxPairBackground_of_rows_eq
+  have _ := @CubeTestParams.IsBoxPairCentre.boxPairConfig_eq
+  have _ := @Label.IsSmallOld.exists_boxPairReference_eq_averages
+  -- the four objects of the box at a pair are holomorphic
+  have _ := @CubeTestParams.IsBoxPairDefined.analyticAt_boxPairReference.{0}
   sorry
 
 end WilsonLoop
