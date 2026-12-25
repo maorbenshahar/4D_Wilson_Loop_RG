@@ -1307,6 +1307,7 @@ public import CoreLean.WilsonLoop.Core.StepUnitData
 public import CoreLean.WilsonLoop.Core.StepUnitFormBridge
 public import CoreLean.WilsonLoop.Core.StepUnitFormSetting
 public import CoreLean.WilsonLoop.Core.StepWalks
+public import CoreLean.WilsonLoop.Core.StepWalksActStep
 public import CoreLean.WilsonLoop.Core.StepWalksExistence
 public import CoreLean.WilsonLoop.Core.StepWalksLargeResolvent
 public import CoreLean.WilsonLoop.Core.StepWalksNeumann
