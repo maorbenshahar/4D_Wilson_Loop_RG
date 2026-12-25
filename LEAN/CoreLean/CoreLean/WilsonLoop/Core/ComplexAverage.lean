@@ -21,10 +21,15 @@ size of `X`.  Core `prop:box-denominator` ("The extension") uses more of `B`: it
   `GL_N(ℂ)`, with the series of the logarithm.
 * `CoreLean.WilsonLoop.Scales.averageExponent`: the exponent `B` of `M^n(e^{iX}U)` relative to
   `M^n(U)`.
+* `CoreLean.Config.restrictOn`: a configuration on the bonds in a set, continued by `1`.
+* `CoreLean.WilsonLoop.Scales.IsAverageDefined`: the average of a configuration is defined at a
+  bond.
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.Scales.complexAverage_congr`: the locality of the average.
+* `CoreLean.WilsonLoop.Scales.IsAverageDefined.analyticAt`: the average is holomorphic in the values
+  on the bonds of the two blocks, where it is defined.
 * `CoreLean.WilsonLoop.exists_fieldAverage_eq_complexAverage`: at a gauge field with small
   plaquettes the average of the configuration is the average `fieldAverage` of the field.
 * `CoreLean.WilsonLoop.exists_isAverageExponent`: the exponent has the size of `X`, values in `𝔤^c`,
@@ -32,6 +37,11 @@ size of `X`.  Core `prop:box-denominator` ("The extension") uses more of `B`: it
 
 ## Implementation notes
 
+* `complexAverage` is total.  It is the iterated average of the Core where the transports and the
+  loops which enter it on every scale are in the open charts of the group mean, upstream's condition
+  `SFCov.QGood1`.  As the average reads the configuration on the bonds of the two blocks of the bond
+  only, `IsAverageDefined` states the condition for the configuration on these bonds, continued by
+  `1`.
 * The hypotheses are on the bonds of the two blocks of the bond, and the constants do not depend on
   `n` or on the lattice.  Upstream's theorems (`levels_moved_deviation_lieC`, `levels_QGood1`) take
   forms with values in `𝔤^c` which are small at every bond; they are applied to the restriction of
@@ -48,7 +58,7 @@ size of `X`.  Core `prop:box-denominator` ("The extension") uses more of `B`: it
 
 @[expose] public section
 
-open Matrix NormedSpace
+open Finset Matrix NormedSpace
 
 open scoped Matrix.Norms.L2Operator
 
@@ -63,6 +73,16 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 local notation "loga" => (fun W : GLN => LogM (W : Mat))
+
+/-- The configuration `U` on the bonds with both ends in `X`, continued by `1`. -/
+def _root_.CoreLean.Config.restrictOn {n : ℕ} [NeZero n] (X : Finset (Site n))
+    (U : Config N n) : Config N n :=
+  fun μ x ↦ if (μ, x) ∈ bondsIn X then U μ x else 1
+
+/-- The restriction agrees with the configuration on the bonds in `X`. -/
+theorem _root_.CoreLean.Config.eqOnBondsIn_restrictOn {n : ℕ} [NeZero n] (X : Finset (Site n))
+    (U : Config N n) : EqOnBondsIn X (U.restrictOn X) U :=
+  fun _ hb ↦ ite_eq_left hb
 
 namespace Scales
 
@@ -99,6 +119,38 @@ theorem complexAverage_moveC_restrictOn (U : Config N S.size) (X : Form1 N S.siz
   complexAverage_congr fun c hc ↦ by
     simp only [moveC]
     rw [Form1.restrictOn_apply_of_mem _ (mem_bondsIn.1 hc)]
+
+/-- **The average `M^n(𝐔)` is defined at the bond `c` of `T^{(n)}`** (Core, `def:average`,
+`lem:average-domain`): on every scale the transports and the loops of the averages which enter it
+are in the open charts of the group mean (`SFCov.QGood1`), for the configuration on the two blocks
+of `c`. -/
+def IsAverageDefined (S : Scales) (n : ℕ) (hn : n ≤ S.k) (U : Config N S.size)
+    (c : Fin 4 × Site (S.cellNum n)) : Prop :=
+  SFCov.QGood1 S.blockRadius S.mT S.k ((U.restrictOn (S.bondCells hn c)).cast S.size_eq_nn) n c.1
+    (c.2.cast (cellNum_eq_nn hn))
+
+/-- **The average is holomorphic in the configuration on the two blocks of the bond**, where it is
+defined. -/
+theorem IsAverageDefined.analyticAt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    {hn : n ≤ S.k} {U : E → Config N S.size} {e₀ : E} {c : Fin 4 × Site (S.cellNum n)}
+    (h : S.IsAverageDefined n hn (U e₀) c)
+    (hU : ∀ b ∈ bondsIn (S.bondCells hn c), AnalyticAt ℂ (fun e ↦ (U e b.1 b.2 : Mat)) e₀) :
+    AnalyticAt ℂ (fun e ↦ (S.complexAverage n hn (U e) c.1 c.2 : Mat)) e₀ := by
+  have hsize : ∀ l, l < S.k → 4 * S.blockRadius + 4 ≤ nn S.blockRadius S.mT S.k l := fun l hl ↦ by
+    have h := S.two_mul_L_add_two_le (i := l + 1) hl
+    have := S.L_pos
+    rw [cellNum_eq_nn hl, S.L_eq_two_mul_blockRadius_add_one] at h
+    rw [nn_succ _ _ _ _ hl]
+    nlinarith
+  have hU' : ∀ μ z, AnalyticAt ℂ
+      (fun e ↦ ((((U e).restrictOn (S.bondCells hn c)).cast S.size_eq_nn μ z : GLN) : Mat)) e₀ := by
+    intro μ z
+    simp only [Config.cast_apply, Config.restrictOn]
+    split_ifs with hb
+    · exact hU _ hb
+    · exact analyticAt_const
+  refine (SFAnalytic.Mpow_analyticAt_active _ hU' hsize n hn c.1 _ h).congr (.of_forall fun e ↦ ?_)
+  exact congrArg Units.val (complexAverage_congr (Config.eqOnBondsIn_restrictOn _ (U e)))
 
 end Scales
 
@@ -164,22 +216,34 @@ private theorem norm_cast_restrictOn_lt {t t' : ℝ} (hX : S.NormLeOnBlocks hn b
     (pi_norm_le_iff_of_nonneg (by positivity)).2 (h ρ)).trans_lt
       (mul_lt_mul_of_pos_right ht (inv_pos.2 hL))
 
-variable (hn b) in
-/-- The entries of `e^{iX}U`, for the restriction of `X`, are holomorphic in `X`. -/
-private theorem analyticAt_cast_moveC_restrictOn (U : Config N S.size) (ν : Fin 4)
-    (z : Site (nn S.blockRadius S.mT S.k 0)) (X : Form1 N S.size) :
-    AnalyticAt ℂ (fun X : Form1 N S.size ↦ (((moveC U
-      (Form1.restrictOn (· ∈ S.bondCells hn b) X)).cast S.size_eq_nn ν z : GLN) : Mat)) X := by
-  simp only [Config.cast_apply_eq, moveC, Units.val_mul, expU_val]
-  refine AnalyticAt.mul ?_ analyticAt_const
-  have h : AnalyticAt ℂ (fun X : Form1 N S.size ↦
-      Form1.restrictOn (· ∈ S.bondCells hn b) X ν (z.cast S.size_eq_nn.symm)) X :=
-    ((ContinuousLinearMap.proj (R := ℂ)
-      (φ := fun _ : Site S.size ↦ Mat) (z.cast S.size_eq_nn.symm)).comp
-        ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 4 ↦ Site S.size → Mat) ν).comp
-          (Form1.restrictOn (· ∈ S.bondCells hn b)))).analyticAt X
-  exact (NormedSpace.exp_analytic (𝕂 := ℂ) _).comp_of_eq
-    (h.fun_const_smul (c := Complex.I)) rfl
+/-- The configuration `e^{iX}U` restricted to the bonds of the blocks is `e^{iX'}U'` with the
+restrictions of `X` and of `U`. -/
+private theorem restrictOn_moveC (U : GField G S.size) :
+    (moveC U.toConfig X).restrictOn (S.bondCells hn b) =
+      moveC ((SupportField.restrict (S.bondCells hn b) U).extend 1).toConfig
+        (Form1.restrictOn (· ∈ S.bondCells hn b) X) := by
+  funext μ x
+  by_cases h : (μ, x) ∈ bondsIn (S.bondCells hn b)
+  · rw [Config.restrictOn, ite_eq_left h, moveC, moveC,
+      Form1.restrictOn_apply_of_mem _ (mem_bondsIn.1 h)]
+    exact congrArg _ (congrArg Subtype.val
+      (SupportField.extend_of_mem 1 (SupportField.restrict (S.bondCells hn b) U) h).symm)
+  · rw [Config.restrictOn, ite_eq_right h, moveC,
+      Form1.restrictOn_apply_of_notMem _ fun h' ↦ h (mem_bondsIn.2 h'), GField.toConfig,
+      SupportField.extend_of_notMem _ _ h]
+    simp [expU]
+
+/-- The restriction of a gauge field to the bonds of the blocks, continued by `1`, has there the
+plaquettes of the field. -/
+private theorem Scales.PlaqLeOnBlocks.extend_restrict {U : GField G S.size} {α : ℝ}
+    (hU : S.PlaqLeOnBlocks hn b U α) :
+    S.PlaqLeOnBlocks hn b ((SupportField.restrict (S.bondCells hn b) U).extend 1) α := by
+  intro x ν κ h
+  have e := SupportField.eqOnBondsIn_extend 1 U (SupportField.restrict (S.bondCells hn b) U)
+  rw [SupportField.extend_restrict] at e
+  have e' : plaqDev ((SupportField.restrict (S.bondCells hn b) U).extend 1) (x, ν, κ) =
+      plaqDev U (x, ν, κ) := plaqDev_congr (p := (x, ν, κ)) (e.mono h)
+  exact (congrArg (fun t : NNReal ↦ (t : ℝ) * ((S.L : ℝ) ^ 2) ^ n) e').trans_le (hU x ν κ h)
 
 end Restrict
 
@@ -220,16 +284,18 @@ private theorem exists_analyticAt_complexAverage_moveC (hG : IsClosed G.mats) {h
   obtain ⟨c, hc, H⟩ := RetainedRegionalRegularAverages.levels_QGood1 G hG h hh
   refine ⟨c, hc, ?_⟩
   rintro S rfl hmT n hn U X ⟨μ, y⟩ α t hα hαc htc hU hXl hX
-  have hnn := WalkLocal.nn_ge_of S.torusSeqDom S.three_le_L hmT
-  have hQ := H S.mT S.k n μ hn hnn (fun σ ↦ ((y σ).val : ℤ)) _ _ α c
-    (GField.isGField_toConfig (U.cast S.size_eq_nn)) hα hc hαc le_rfl
-    (fun ν κ x _ ↦ hU.plaqLeOnRegion ν κ x) (cast_restrictOn_mem_lieC hXl)
+  have hQ := H S.mT S.k n μ hn (WalkLocal.nn_ge_of S.torusSeqDom S.three_le_L hmT)
+    (fun σ ↦ ((y σ).val : ℤ)) _ _ α c (GField.isGField_toConfig
+      (((SupportField.restrict (S.bondCells hn (μ, y)) U).extend 1).cast S.size_eq_nn)) hα hc hαc
+    le_rfl (fun ν κ x _ ↦ hU.extend_restrict.plaqLeOnRegion ν κ x) (cast_restrictOn_mem_lieC hXl)
     (norm_cast_restrictOn_lt hX htc)
-  rw [S.baseOf_val_self hn y, GField.toConfig_cast, ← moveC_cast] at hQ
-  exact (SFAnalytic.Mpow_analyticAt _
-    (fun ν z ↦ analyticAt_cast_moveC_restrictOn hn (μ, y) U.toConfig ν z X) hnn n hn μ _ hQ).congr
-      (.of_forall fun X ↦
-        congrArg Units.val (Scales.complexAverage_moveC_restrictOn U.toConfig X (μ, y)))
+  rw [S.baseOf_val_self hn y, GField.toConfig_cast, ← moveC_cast, ← restrictOn_moveC] at hQ
+  refine Scales.IsAverageDefined.analyticAt (c := (μ, y)) hQ fun c _ ↦ ?_
+  simp only [moveC, Units.val_mul, expU_val]
+  exact ((NormedSpace.exp_analytic (𝕂 := ℂ) _).comp_of_eq (AnalyticAt.fun_const_smul
+    (c := Complex.I) (((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Site S.size ↦ Mat) c.2).comp
+      (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 4 ↦ Site S.size → Mat)
+        c.1)).analyticAt X)) rfl).mul analyticAt_const
 
 /-- **The averages of `e^{iX}U` are `e^{iB}M^n(U)` with `B` holomorphic in `X`** (Core,
 `prop:relative-average-order`(vi), with the values in `𝔤^c` and the holomorphy which

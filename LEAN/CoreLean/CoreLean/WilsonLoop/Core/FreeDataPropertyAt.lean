@@ -131,29 +131,28 @@ theorem freeDataProperty (h : P.IsFreeDataAction 𝔱 n hn Z Λ m R₁ V α r Cg
     exact (Scales.plaqSmallOn_smul_iff u).2
       ((plaqSmallOn_boxField hVε hb₀ (hy₀.trans hεσ)).mono hB₈)
   · classical
-    have hset (B' : C.outerBonds n hn Z Λ → G.lieCSubmodule P.hG)
-        (hB' : ∀ c, ‖(B' c : Matrix (Fin N) (Fin N) ℂ)‖ ≤ ε) : ‖B'‖ ≤ ε :=
-      (pi_norm_le_iff_of_nonneg hε₀).2 hB'
     refine ⟨fun B' c ↦ if hc : c.1 ∈ C.freeBonds n hn Λ then (f B').ofInner ⟨c.1, hc⟩ else 0,
       differentiableOn_pi.2 fun c ↦ ?_,
       fun B' _ c hc ↦ dite_eq_right fun h' ↦ (Finset.mem_sdiff.1 h').2 hc,
-      fun B' hB' c ↦ ?_, fun B' hB' ↦ ?_⟩
+      fun B' hB' ↦ (pi_norm_le_iff_of_nonneg
+        ((mul_nonneg hsqrt.le hσ₀).trans hB₈')).2 fun c ↦ ?_, fun B' hB' ↦ ?_⟩
     · by_cases hc : c.1 ∈ C.freeBonds n hn Λ
       · simp only [hc, ↓reduceDIte]
         let L : (bondForm P.hG (C.freeBonds n hn Λ)).WithInner →L[ℂ] G.lieCSubmodule P.hG :=
           .proj ⟨c.1, hc⟩ ∘L
             (bondForm P.hG
               (C.freeBonds n hn Λ)).toWithInner.symm.toLinearMap.toContinuousLinearMap
-        exact L.differentiable.comp_differentiableOn (hf.mono fun B' hB' ↦ hset B' hB')
+        exact L.differentiable.comp_differentiableOn (hf.mono fun B' hB' ↦
+          mem_closedBall_zero_iff.1 hB')
       · simp only [hc, ↓reduceDIte]
         exact differentiableOn_const _
     · by_cases hc : c.1 ∈ C.freeBonds n hn Λ
       · simp only [hc, ↓reduceDIte]
         refine (norm_ofInner_apply_le _ _).trans (le_trans ?_ hB₈')
-        exact mul_le_mul_of_nonneg_left (hfσ _ (hset B' hB')) hsqrt.le
+        exact mul_le_mul_of_nonneg_left (hfσ _ hB') hsqrt.le
       · simp only [hc, ↓reduceDIte]
         exact norm_zero.trans_le ((mul_nonneg hsqrt.le hσ₀).trans hB₈')
-    · obtain ⟨b, hb, hbσ, hcrit, -, -⟩ := key B' (hset _ hB')
+    · obtain ⟨b, hb, hbσ, hcrit, -, -⟩ := key B' ((pi_norm_le_iff_of_nonneg hε₀).2 hB')
       rw [boxField_eq_vary] at hcrit
       refine ⟨_, fun c ↦ ?_, hcrit⟩
       by_cases hc : c.1 ∈ C.freeBonds n hn Λ

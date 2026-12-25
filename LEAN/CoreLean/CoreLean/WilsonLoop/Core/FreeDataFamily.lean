@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoxBackground
 public import CoreLean.WilsonLoop.Core.FreeDataEntryGauge
-public import CoreLean.NearDerivIIIComplex
+public import CoreLean.WilsonLoop.Lattice.ChartExtension
 
 /-!
 # The holomorphic family of the critical fields with free data
@@ -10,20 +10,20 @@ public import CoreLean.NearDerivIIIComplex
 `prop:free-data`(iii) of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) continues the critical
 extensions of an outer field to complex outer fields: for `B'` on the outer bonds with values in
 `𝔤^c` and `‖B'‖_∞ ≤ ε` there is `B(B')` on `𝖻_Λ`, holomorphic in `B'` and `0` on the bonds `𝗀_Λ`,
-such that `e^{iB(B')} e^{iB'} V^e` is critical for real `B'`.  The definition of the box at a pair
-(`def:box-pair`(i)) uses "the function `B(B')` of `prop:free-data`(iii)".  This file makes it a
-definite function: such a family is unique, because the critical extensions form one orbit and the
-bonds `𝗀_Λ` fix the gauge (`lem:box-gauges`(ii)), so that `B(B')` is determined at real `B'`.
+such that `e^{iB(B')} e^{iB'} V^e` is critical for real `B'` (`IsFreeDataFamily`).  The definition
+of the box at a pair (`def:box-pair`(i)) uses "the function `B(B')` of `prop:free-data`(iii)".  This
+file makes it a definite function: such a family is unique, because the critical extensions form one
+orbit and the bonds `𝗀_Λ` fix the gauge (`lem:box-gauges`(ii)), so that `B(B')` is determined at
+real `B'`.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.CubeTestParams.IsFreeDataFamily`: the properties of `B(B')`.
 * `CoreLean.WilsonLoop.CubeTestParams.freeDataFamily`: such a family, chosen; `0` if there is none.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.CubeTestParams.FreeDataProperty.isFreeDataFamily_freeDataFamily`: it is one
-  under the conclusion of `prop:free-data`.
+* `CoreLean.WilsonLoop.CubeTestParams.isFreeDataFamily_freeDataFamily`: it is one if there is one,
+  as under the conclusion of `prop:free-data` (`FreeDataProperty.holomorphic`).
 * `CoreLean.WilsonLoop.CubeTestParams.IsFreeDataFamily.eq`: two families agree on the polydisc.
 
 ## References
@@ -52,24 +52,6 @@ namespace CubeTestParams
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (P : CubeTestParams C G)
   (𝔱 : TransportRule G C.toScales) (n : ℕ) (hn : n ≤ C.k) (Z Λ : Finset (Site C.size)) (s : ℝ)
 
-/-- **The function `B(B')` of `prop:free-data`(iii)** (Core) for the outer field `V`, its extension
-`V^e`, the radius `ε` of the polydisc and the bound `β` (the Core's `B₈ M⁶ ε`): a function of the
-fields `B'` on the outer bonds with values in `𝔤^c` and `‖B'‖_∞ ≤ ε`, with values in the fields on
-`𝖻_Λ` with values in `𝔤^c`, holomorphic, `0` on `𝗀_Λ` and at most `β`, such that for `B'` with
-values in `𝔤` the field `e^{iB(B')} e^{iB'} V^e` is in the critical orbit of the outer field
-`e^{iB'} V`. -/
-structure IsFreeDataFamily (V Ve : GField G (C.cellNum n)) (ε β : ℝ)
-    (Bf : (C.outerBonds n hn Z Λ → lieCSubmodule P.hG) →
-      C.bondsMeeting n hn Λ → lieCSubmodule P.hG) : Prop where
-  differentiableOn : DifferentiableOn ℂ Bf (Metric.closedBall 0 ε)
-  eq_zero_of_mem_entryBonds : ∀ B', ‖B'‖ ≤ ε → ∀ c, c.1 ∈ C.entryBonds n hn Λ → Bf B' c = 0
-  norm_le : ∀ B', ‖B'‖ ≤ ε → ‖Bf B'‖ ≤ β
-  mem_freeCriticalSet : ∀ B' : C.outerBonds n hn Z Λ → G.lie, (∀ c, ‖(B' c : Mat)‖ ≤ ε) →
-    ∃ B : C.bondsMeeting n hn Λ → G.lie,
-      (∀ c, (B c : Mat) = Bf (fun c ↦ ⟨B' c, lie_subset_lieC (B' c).2⟩) c) ∧
-      GField.vary _ B 1 (GField.vary _ B' 1 Ve) ∈
-        P.freeCriticalSet 𝔱 n hn Z Λ s (GField.vary _ B' 1 V)
-
 open Classical in
 /-- **The function `B(B')` of `prop:free-data`(iii)** (Core, `def:box-pair`(i)): a family
 `IsFreeDataFamily`, chosen; `0` if there is none.  On the polydisc `‖B'‖_∞ ≤ ε` it does not depend
@@ -86,19 +68,6 @@ theorem isFreeDataFamily_freeDataFamily
     P.IsFreeDataFamily 𝔱 n hn Z Λ s V Ve ε β (P.freeDataFamily 𝔱 n hn Z Λ s V Ve ε β) := by
   rw [freeDataFamily, dite_eq_left_of_eq_true (eq_true h)]
   exact h.choose_spec
-
-/-- **`prop:free-data`(iii) gives the family.** -/
-theorem FreeDataProperty.isFreeDataFamily_freeDataFamily {B₈ : ℝ} (hε : 0 ≤ ε) (hB₈ : 0 ≤ B₈)
-    (H : P.FreeDataProperty 𝔱 n hn Z Λ V Ve ε s B₈) :
-    P.IsFreeDataFamily 𝔱 n hn Z Λ s V Ve ε (B₈ * (C.M : ℝ) ^ 6 * ε)
-      (P.freeDataFamily 𝔱 n hn Z Λ s V Ve ε (B₈ * (C.M : ℝ) ^ 6 * ε)) := by
-  refine CubeTestParams.isFreeDataFamily_freeDataFamily ?_
-  obtain ⟨Bf, hd, h₀, hb, hr⟩ := H.holomorphic
-  have h (B' : C.outerBonds n hn Z Λ → lieCSubmodule P.hG) (hB' : ‖B'‖ ≤ ε) c :
-      ‖(B' c : Mat)‖ ≤ ε := (norm_le_pi_norm B' c).trans hB'
-  exact ⟨Bf, hd.mono fun B' hB' ↦ h B' (mem_closedBall_zero_iff.1 hB'),
-    fun B' hB' ↦ h₀ B' (h B' hB'), fun B' hB' ↦
-      (pi_norm_le_iff_of_nonneg (by positivity)).2 (hb B' (h B' hB')), hr⟩
 
 namespace IsFreeDataFamily
 
@@ -169,15 +138,9 @@ theorem eq (H : P.IsFreeDataFamily 𝔱 n hn Z Λ s V Ve ε β Bf)
     rw [show B' = 0 from norm_le_zero_iff.1 (hB'.trans_eq hε.symm)]
     exact G.zero_mem_lie
   have hball : Set.EqOn Bf Bf' (Metric.ball 0 ε) := fun Z hZ ↦ sub_eq_zero.1 <|
-    RetainedSmallField.real_points_lieC G G.isClosed_mats P.hG Metric.isOpen_ball (convex_ball 0 ε)
-      (V := {Z | (∀ c, (Z c : Mat) ∈ G.lie) ∧ Z ∈ Metric.ball 0 ε}) (fun _ h ↦ h.2)
-      (fun _ h ↦ h.1) (fun Z₀ hZ₀ ↦ by
-        obtain ⟨δ, hδ, h⟩ := Metric.isOpen_ball.mem_nhds hZ₀.2 |> Metric.mem_nhds_iff.1
-        exact ⟨δ, hδ, fun Z hZ hZn ↦ ⟨hZ, h (mem_ball_iff_norm.2 hZn)⟩⟩)
-      ⟨0, fun _ ↦ G.zero_mem_lie, Metric.mem_ball_self hε⟩
-      (F := fun Z ↦ Bf Z - Bf' Z)
+    eq_zero_of_forall_mem_lie G.isClosed_mats (F := fun Z ↦ Bf Z - Bf' Z)
       ((H.differentiableOn.sub H'.differentiableOn).mono Metric.ball_subset_closedBall)
-      (fun Z hZ ↦ sub_eq_zero.2 (hreal (mem_ball_zero_iff.1 hZ.2).le hZ.1)) Z hZ
+      (fun Z hZ hr ↦ sub_eq_zero.2 (hreal hZ.le hr)) (mem_ball_zero_iff.1 hZ)
   exact hball.of_subset_closure H.differentiableOn.continuousOn H'.differentiableOn.continuousOn
     Metric.ball_subset_closedBall (closure_ball _ hε.ne').ge (mem_closedBall_zero_iff.2 hB')
 

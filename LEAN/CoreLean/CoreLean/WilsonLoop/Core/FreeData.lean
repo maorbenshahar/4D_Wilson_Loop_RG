@@ -45,6 +45,8 @@ orbit of the gauge transformations of the points of `T^{(n)}` in `Λ`, and they 
 * `CoreLean.WilsonLoop.CubeTestParams.criticalSmallSet`: the critical `s`-small fields.
 * `CoreLean.WilsonLoop.CubeTestParams.HasFreeCriticalOrbit`: the critical orbit exists.
 * `CoreLean.WilsonLoop.CubeSystem.IsFreeDataRegion`: the regions `Z ⊃ Λ` of `prop:free-data`.
+* `CoreLean.WilsonLoop.CubeTestParams.IsFreeDataFamily`: the properties of the function `B(B')` of
+  `prop:free-data`(iii).
 * `CoreLean.WilsonLoop.CubeTestParams.FreeDataProperty`: the conclusions (i)–(iii) of
   `prop:free-data` at given numbers.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsFreeDataConstants`: the numbers `c₉`, `B₈` of
@@ -483,6 +485,24 @@ namespace CubeTestParams
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (P : CubeTestParams C G)
   (𝔱 : TransportRule G C.toScales) (n : ℕ) (hn : n ≤ C.k) (Z Λ : Finset (Site C.size))
 
+/-- **The function `B(B')` of `prop:free-data`(iii)** (Core) for the outer field `V`, its extension
+`V^e`, the radius `ε` of the polydisc and the bound `β` (the Core's `B₈ M⁶ ε`): a function of the
+fields `B'` on the outer bonds with values in `𝔤^c` and `‖B'‖_∞ ≤ ε`, with values in the fields on
+`𝖻_Λ` with values in `𝔤^c`, holomorphic, `0` on `𝗀_Λ` and at most `β`, such that for `B'` with
+values in `𝔤` the field `e^{iB(B')} e^{iB'} V^e` is in the critical orbit of the outer field
+`e^{iB'} V`. -/
+structure IsFreeDataFamily (s : ℝ) (V Ve : GField G (C.cellNum n)) (ε β : ℝ)
+    (Bf : (C.outerBonds n hn Z Λ → GaugeGroup.lieCSubmodule P.hG) →
+      C.bondsMeeting n hn Λ → GaugeGroup.lieCSubmodule P.hG) : Prop where
+  differentiableOn : DifferentiableOn ℂ Bf (Metric.closedBall 0 ε)
+  eq_zero_of_mem_entryBonds : ∀ B', ‖B'‖ ≤ ε → ∀ c, c.1 ∈ C.entryBonds n hn Λ → Bf B' c = 0
+  norm_le : ∀ B', ‖B'‖ ≤ ε → ‖Bf B'‖ ≤ β
+  mem_freeCriticalSet : ∀ B' : C.outerBonds n hn Z Λ → G.lie, (∀ c, ‖(B' c : Mat)‖ ≤ ε) →
+    ∃ B : C.bondsMeeting n hn Λ → G.lie,
+      (∀ c, (B c : Mat) = Bf (fun c ↦ ⟨B' c, GaugeGroup.lie_subset_lieC (B' c).2⟩) c) ∧
+      GField.vary _ B 1 (GField.vary _ B' 1 Ve) ∈
+        P.freeCriticalSet 𝔱 n hn Z Λ s (GField.vary _ B' 1 V)
+
 /-- **The conclusion of `prop:free-data`** (Core) for the outer field `V`, an extension `V^e` of it
 whose plaquettes in `Z` are at most `ε`, the smallness `s` of the extensions (the Core's
 `c₉ M^{-10}`) and the number `B₈`. -/
@@ -507,20 +527,12 @@ structure FreeDataProperty (V Ve : GField G (C.cellNum n)) (ε s B₈ : ℝ) : P
   /-- (ii) Every element of the orbit has plaquettes in `Z` of at most `B₈ M⁶ ε`. -/
   plaqSmallOn : ∀ W ∈ P.freeCriticalSet 𝔱 n hn Z Λ s V,
     C.PlaqSmallOn n hn Z (B₈ * (C.M : ℝ) ^ 6 * ε) W
-  /-- (iii) For `B'` on the bonds of `T^{(n)}` in `Z` with no end in `Λ`, with values in `𝔤^c` and
+  /-- (iii) (`IsFreeDataFamily`) For `B'` on the bonds of `T^{(n)}` in `Z` with no end in `Λ`, with
+  values in `𝔤^c` and
   `‖B'‖_∞ ≤ ε`, there is `B(B')` on `𝖻_Λ` with values in `𝔤^c`, vanishing on `𝗀_Λ`, holomorphic in
   `B'`, with `‖B(B')‖_∞ ≤ B₈ M⁶ ε`, such that for `B'` with values in `𝔤` the field
   `e^{iB(B')} e^{iB'} V^e` is in the critical orbit of the outer field `e^{iB'} V_n`. -/
-  holomorphic : ∃ Bf : (C.outerBonds n hn Z Λ → GaugeGroup.lieCSubmodule P.hG) →
-      C.bondsMeeting n hn Λ → GaugeGroup.lieCSubmodule P.hG,
-    DifferentiableOn ℂ Bf {B' | ∀ c, ‖(B' c : Mat)‖ ≤ ε} ∧
-    (∀ B', (∀ c, ‖(B' c : Mat)‖ ≤ ε) → ∀ c, c.1 ∈ C.entryBonds n hn Λ → Bf B' c = 0) ∧
-    (∀ B', (∀ c, ‖(B' c : Mat)‖ ≤ ε) → ∀ c, ‖(Bf B' c : Mat)‖ ≤ B₈ * (C.M : ℝ) ^ 6 * ε) ∧
-    ∀ B' : C.outerBonds n hn Z Λ → G.lie, (∀ c, ‖(B' c : Mat)‖ ≤ ε) →
-      ∃ B : C.bondsMeeting n hn Λ → G.lie,
-        (∀ c, (B c : Mat) = Bf (fun c ↦ ⟨B' c, GaugeGroup.lie_subset_lieC (B' c).2⟩) c) ∧
-        GField.vary _ B 1 (GField.vary _ B' 1 Ve) ∈
-          P.freeCriticalSet 𝔱 n hn Z Λ s (GField.vary _ B' 1 V)
+  holomorphic : ∃ Bf, P.IsFreeDataFamily 𝔱 n hn Z Λ s V Ve ε (B₈ * (C.M : ℝ) ^ 6 * ε) Bf
 
 end CubeTestParams
 

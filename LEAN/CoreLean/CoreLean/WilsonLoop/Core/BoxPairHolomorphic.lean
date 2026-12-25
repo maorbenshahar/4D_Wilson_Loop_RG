@@ -2,8 +2,6 @@ module
 
 public import CoreLean.HoloOsgood5
 public import CoreLean.WilsonLoop.Core.BoxPairReal
-public import CoreLean.WilsonLoop.Core.ComplexAverageDomain
-public import CoreLean.WilsonLoop.Core.GridParentCentre
 
 /-!
 # The box at a pair is holomorphic
@@ -23,10 +21,6 @@ holomorphic on these bonds.
 * `CoreLean.WilsonLoop.CubeTestParams.IsBoxPairDefined.analyticAt_boxPairBackground`,
   `analyticAt_boxPairConfig`, `analyticAt_boxPairForm`, `analyticAt_boxPairGauge`,
   `analyticAt_boxPairReference`: the holomorphy.
-* `CoreLean.WilsonLoop.DomainSeq.analyticAt_moveGauge`, `analyticAt_siteFactor`: the gauge
-  transformation and the site factors of a gauged move are holomorphic in the form.
-* `CoreLean.WilsonLoop.Scales.analyticAt_complexStraightData_of_mem_bondsWithin`: the data of a
-  straight extension in a region are holomorphic in the field in the region.
 
 ## References
 
@@ -56,25 +50,6 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
-/-- **The data `M^j(Q^{s*}_n V)` on the bonds in a union `Z` of cells of `T^{(n)}` are holomorphic
-in `V` on the bonds of `T^{(n)}` in `Z`** (Core, `def:cube-minimiser`(i)). -/
-theorem Scales.analyticAt_complexStraightData_of_mem_bondsWithin {S : Scales} {n : ℕ}
-    (hn : n ≤ S.k) {Z : Finset (Site S.size)} (hZ : (S.cells n hn).IsUnion Z)
-    {V : E → Config N (S.cellNum n)} {e₀ : E}
-    (hV : ∀ b ∈ S.bondsWithin n hn Z, AnalyticAt ℂ (fun e ↦ (V e b.1 b.2 : Mat)) e₀) {j : ℕ}
-    (hj : j ≤ n) {b : Fin 4 × Site (S.cellNum j)} (hb : b ∈ S.bondsWithin j (hj.trans hn) Z) :
-    AnalyticAt ℂ (fun e ↦ (S.complexStraightData n hn (V e) j b.1 b.2 : Mat)) e₀ := by
-  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
-  simp only [complexStraightData_apply hn hj]
-  split_ifs with h
-  · exact analyticAt_const
-  · refine hV (b.1, _) (Scales.mem_bondsWithin.2 ⟨(hZ.mem_iff_centre _).1 h₁, ?_⟩)
-    have e := ((S.cellsOn hj hn).cubeOf_add_unit b.2 b.1).resolve_left fun h' ↦ h <| by
-      exact ((Scales.cubeOf_cellsOn hj hn _).symm.trans h'.symm).trans
-        (Scales.cubeOf_cellsOn hj hn _)
-    rw [Scales.cubeOf_cellsOn hj hn, Scales.cubeOf_cellsOn hj hn] at e
-    exact (congrArg (fun z ↦ (S.cells n hn).centre z ∈ Z) e).mp ((hZ.mem_iff_centre _).1 h₂)
-
 namespace DomainSeq
 
 variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
@@ -94,47 +69,6 @@ theorem analyticAt_toLayer_piecewise
   · exact analyticAt_const.congr (.of_forall fun e ↦
       congrArg Units.val (ComplexData.piecewise_apply_of_notMem c.2.1 hB).symm)
 
-/-- **The gauge transformation of a gauged move is holomorphic in the form** (Core,
-`def:gauged-move`, `lem:admissible-explicit`) at the sites of a union of blocks, where the averages,
-transports and logarithms of the blocks are in their charts. -/
-theorem analyticAt_moveGauge {Y : Finset (Site S.size)} (hY : D.IsBlockUnion Y)
-    {W : Config N S.size} {H : E → Form1 N S.size} {e₀ : E}
-    (hH : ∀ b ∈ bondsIn Y, AnalyticAt ℂ (fun e ↦ H e b.1 b.2) e₀)
-    (hchart : ∀ p : BPt D.toSeqDom,
-      (∃ x ∈ Y, D.toSeqDom.ef (x.cast D.size_eq_N0) ∈ D.toSeqDom.Δy p.val) →
-        PrincipalAdmissibleTransformationAnalyticChart D.toSeqDom .mean (W.cast D.size_eq_N0)
-          (moveC (W.cast D.size_eq_N0) (aC D.toSeqDom • Form1.cast D.size_eq_N0 (H e₀))) p)
-    {x : Site S.size} (hx : x ∈ Y) :
-    AnalyticAt ℂ (fun e ↦ (D.moveGauge (H e) W x : Mat)) e₀ := by
-  have hp := mem_determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0)
-  have hb : ∀ w, D.toSeqDom.ef w ∈
-      D.toSeqDom.Δy (determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0)).val →
-        w ∈ Site.cast D.size_eq_N0 '' (Y : Set (Site S.size)) := fun w hw ↦
-    isBlockUnion_image_cast.2 hY _ (x.cast D.size_eq_N0) w hp hw ⟨x, hx, rfl⟩
-  refine principalAdmissibleTransformation_move_analyticAt_on_determining_block D.toSeqDom .mean _
-    (fun j hj ↦ (by omega : 4 * hS D.toSeqDom + 2 ≤ 4 * hS D.toSeqDom + 4).trans
-      (RetainedInteriorAveragesStep.level_size D.toSeqDom (hj.trans_le
-        (determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0)).property.1)))
-    (fun _ ↦ W.cast D.size_eq_N0) (fun e ↦ Form1.cast D.size_eq_N0 (H e)) e₀
-    (fun _ _ _ _ ↦ analyticAt_const) (fun μ w hw hw' ↦ ?_) (hchart _ ⟨x, hx, hp⟩) _ hp
-  obtain ⟨w, hwY, rfl⟩ := hb w hw
-  replace hw' := hb _ hw'
-  rw [← Site.cast_add_unit, Site.cast_mem_image_cast] at hw'
-  simpa only [Form1.cast_apply_cast] using hH (μ, w) (mem_bondsIn.2 ⟨hwY, hw'⟩)
-
-/-- **The site factors are holomorphic in the form** at the points of the determining set, where the
-gauge transformation of the gauged move is. -/
-theorem analyticAt_siteFactor {W : Config N S.size} {H : E → Form1 N S.size} {e₀ : E} {n : ℕ}
-    (hn : n ≤ S.k) (y : (S.cells n hn).Idx)
-    (hy : D.toDomSeq.sc ((S.cells n hn).centre y) ≤ n)
-    (h : AnalyticAt ℂ (fun e ↦ (D.moveGauge (H e) W ((S.cells n hn).centre y) : Mat)) e₀) :
-    AnalyticAt ℂ (fun e ↦ (D.siteFactor (H e) W ((S.cells n hn).centre y) : Mat)) e₀ := by
-  have e (e : E) : D.siteFactor (H e) W ((S.cells n hn).centre y) =
-      (D.moveGauge (H e) W ((S.cells n hn).centre y))⁻¹ :=
-    (inv_eq_of_mul_eq_one_right (D.moveGauge_mul_siteFactor (H e) W hn y hy)).symm
-  simp only [e]
-  exact inv_analyticAt h
-
 end DomainSeq
 
 namespace CubeTestParams
@@ -142,14 +76,6 @@ namespace CubeTestParams
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (P : CubeTestParams C G)
   (𝔱 : TransportRule G C.toScales) (n : ℕ) (hn : n ≤ C.k) (Z Λ : Finset (Site C.size)) (s : ℝ)
   (h : LatticeSymm (C.cellNum n)) (z : BoxPairCentre C n G) [NeZero N]
-
-variable {P n hn} in
-omit [NeZero N] [CompactSpace G.carrier] in
-/-- The scales of the minimal sequence of the order `n` are at most `n`. -/
-theorem sc_freeSeq_le {Y : Finset (Site C.size)} (x : Site C.size) :
-    (P.freeSeq n hn Y).toDomSeq.sc x ≤ n :=
-  DomainSeq.le_of_mem_Ω (P.freeSeq_Ω_succ n hn Y)
-    (((P.freeSeq n hn Y).toDomSeq.mem_iff _ _).2 le_rfl)
 
 /-- **The four objects of the box at a pair are defined** at `W = M^n(𝐔)` (Core, `def:box-pair`:
 "Each object is defined when the functions which enter it are defined at their arguments"). -/
