@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.FinerNumbers
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.RealPoints
 
 /-!
 # The second order of a term of a finer scale
@@ -34,55 +35,8 @@ open Lattices SeqDom SequenceAverages SequenceOperators RetainedSmallField Retai
 the real points of `Ω` vanishes on `Ω`.** -/
 theorem eq_zero_of_real_points {ι : Type*} [Fintype ι] {Ω : Set (ι → ℂ)} (ho : IsOpen Ω) (hc : Convex ℝ Ω)
     (hs : ∀ w ∈ Ω, star w ∈ Ω) {F : (ι → ℂ) → ℂ} (hF : AnalyticOnNhd ℂ F Ω) (h0 : ∀ w ∈ Ω, star w = w → F w = 0)
-    {w : ι → ℂ} (hw : w ∈ Ω) : F w = 0 := by
-  set R : ι → ℂ := fun i => ((w i).re : ℂ) with hR
-  set I' : ι → ℂ := fun i => ((w i).im : ℂ) with hI
-  set γ : ℂ → ι → ℂ := fun z => R + z • I' with hγ
-  have hγa : ∀ z, AnalyticAt ℂ γ z := fun z => analyticAt_const.add (analyticAt_id.smul analyticAt_const)
-  have hγc : Continuous γ := by fun_prop
-  have h1 : γ Complex.I = w := by
-    funext i
-    show ((w i).re : ℂ) + Complex.I * ((w i).im : ℂ) = w i
-    rw [mul_comm]; exact Complex.re_add_im (w i)
-  have hR0 : γ 0 ∈ Ω := by
-    have h2 := hc hw (hs w hw) (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)
-    have e : γ 0 = (1 / 2 : ℝ) • w + (1 / 2 : ℝ) • star w := by
-      funext i
-      show ((w i).re : ℂ) + 0 * ((w i).im : ℂ) = (1 / 2 : ℝ) • w i + (1 / 2 : ℝ) • star (w i)
-      rw [← smul_add, show star (w i) = (starRingEnd ℂ) (w i) from rfl, Complex.add_conj, Complex.real_smul]
-      push_cast; ring
-    rwa [e]
-  have hconv : Convex ℝ (γ ⁻¹' Ω) := fun z hz z' hz' a b ha hb hab => by
-    have h2 := hc hz hz' ha hb hab
-    have e : γ (a • z + b • z') = a • γ z + b • γ z' := by
-      funext i
-      show R i + (a • z + b • z') * I' i = a • (R i + z * I' i) + b • (R i + z' * I' i)
-      simp only [Complex.real_smul]
-      have : (a : ℂ) + b = 1 := by exact_mod_cast hab
-      linear_combination (-(R i)) * this
-    show γ _ ∈ Ω
-    rwa [e]
-  have hreal : ∀ t : ℝ, star (γ (t : ℂ)) = γ (t : ℂ) := fun t => by
-    funext i
-    show (starRingEnd ℂ) (((w i).re : ℂ) + (t : ℂ) * ((w i).im : ℂ)) = _
-    rw [map_add, map_mul, Complex.conj_ofReal, Complex.conj_ofReal, Complex.conj_ofReal]
-    rfl
-  have hfreq : ∃ᶠ z in 𝓝[≠] (0 : ℂ), F (γ z) = 0 := by
-    have ht : Tendsto (fun t : ℝ => (t : ℂ)) (𝓝[≠] 0) (𝓝[≠] 0) := by
-      refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
-      · exact (Complex.continuous_ofReal.tendsto' 0 0 Complex.ofReal_zero).mono_left nhdsWithin_le_nhds
-      · filter_upwards [self_mem_nhdsWithin] with t ht
-        exact Complex.ofReal_ne_zero.2 ht
-    refine ht.frequently (Eventually.frequently ?_)
-    have h3 : ∀ᶠ t : ℝ in 𝓝 0, γ (t : ℂ) ∈ Ω :=
-      ((hγc.comp Complex.continuous_ofReal).tendsto 0).eventually
-        (ho.mem_nhds (by simpa only [Function.comp, Complex.ofReal_zero] using hR0))
-    filter_upwards [nhdsWithin_le_nhds h3] with t ht
-    exact h0 _ ht (hreal t)
-  have hG : AnalyticOnNhd ℂ (fun z => F (γ z)) (γ ⁻¹' Ω) := fun z hz => (hF _ hz).comp (hγa z)
-  have h4 := hG.eqOn_zero_of_preconnected_of_frequently_eq_zero hconv.isPreconnected hR0 hfreq
-    (show Complex.I ∈ γ ⁻¹' Ω by show γ _ ∈ Ω; rwa [h1])
-  rw [← h1]; exact h4
+    {w : ι → ℂ} (hw : w ∈ Ω) : F w = 0 :=
+  hF.eqOn_zero_of_convex_of_real ho hc hs h0 hw
 
 /-! ### Analyticity and values -/
 

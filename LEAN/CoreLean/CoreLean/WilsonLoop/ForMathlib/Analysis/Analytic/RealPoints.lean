@@ -24,9 +24,9 @@ real point it is the case of a small ball.
 
 ## Implementation notes
 
-Upstream's `CoreLean.WilsonLoop.eq_zero_of_real_points` (`Core/FinerSecondOrder.lean`) is the
-scalar case of `AnalyticOnNhd.eqOn_zero_of_convex_of_real`, with the same proof; it is left in
-place there.
+The argument is that of upstream's `CoreLean.WilsonLoop.eq_zero_of_real_points`
+(`Core/FinerSecondOrder.lean`), for maps with values in a normed space; that scalar lemma is now
+derived from `AnalyticOnNhd.eqOn_zero_of_convex_of_real`.
 -/
 
 @[expose] public section
