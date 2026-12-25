@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.GaussianNormalisation
+public import CoreLean.WilsonLoop.Core.GaussianNormalisationReparam
 public import CoreLean.WilsonLoop.Core.MeanTransport
 public import CoreLean.WilsonLoop.Core.Minimiser
 public import CoreLean.WilsonLoop.Core.Polarisation
@@ -76,6 +76,9 @@ the axial gauge (Core `eq:moved-minimiser` at the trivial base, `def:polarisatio
   `𝖼(𝕋)` of the step are all the bonds of `T^{(n+1)}`.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.levelNormalisation_eq`: the closed form
   `Z^{(j)} = ∏_c |det(L q_c)|⁻¹ ∫ e^{-⟨A, Γ A⟩/2} dA` on the tori of the chain, in a real setting.
+* `CoreLean.WilsonLoop.zeroCouplingFunction_congr_params`, `zeroCouplingMoment_congr`,
+  `zeroCouplingCoeff_congr`: `F_m`, its moments and `b` do not depend on the block size `L^e` and
+  the separation `R` of the setting ([WL] `eq:beta-split`).
 * Sorried, about the defined objects: `eventuallyConst_zeroCouplingCoeff`, `b` does not depend on
   the setting ([WL] `eq:beta-split`).
 
@@ -282,6 +285,26 @@ Gaussian normalisation (`gaussianNormalisation`), which is positive near `B = 0`
 def zeroCouplingFunction (B : Fin 4 × Site (S.cellNum (n + 1)) → LieSpace hG) : ℝ :=
   Real.log (gaussianNormalisation hG S e he R r n hn
     (torusMovedMinimiser hr hG S e he R a₀v a₁v n hn B))
+
+/-- **`B ↦ log Z^{(n)}(U_{n+1}(e^{iB}))` does not depend on the block size and the separation of
+the torus sequence** (Core `def:polarisation`: the domains are the full torus): neither the
+minimiser `U_{n+1}(e^{iB})` nor `Z^{(n)}` does (`gaussianNormalisation_congr_params`). -/
+theorem zeroCouplingFunction_congr_params {e' R' : ℕ} [NeZero R'] (he' : e' ≤ S.mT) :
+    zeroCouplingFunction hr hG S e he R a₀v a₁v n hn =
+      zeroCouplingFunction hr hG S e' he' R' a₀v a₁v n hn := by
+  funext B
+  exact congrArg Real.log (gaussianNormalisation_congr_params hG S he he' (R' := R') r n hn _)
+
+variable {S e R} in
+/-- **The polarisation coefficient of `B ↦ log Z^{(n)}(U_{n+1}(e^{iB}))` on equal scales with
+equal radii**: a congruence for the dependent arguments, the scales and the radius of the
+logarithm. -/
+theorem polarisationBeta_zeroCouplingFunction_congr {S' : Scales} (hS : S = S') {r' : ℝ}
+    (hr' : G.IsLogRadius r') (hrr : r = r') (he' : e ≤ S'.mT) (hn' : n + 1 ≤ S'.k) :
+    polarisationBeta (d := 2) (zeroCouplingFunction hr hG S e he R a₀v a₁v n hn) =
+      polarisationBeta (d := 2) (zeroCouplingFunction hr' hG S' e he' R a₀v a₁v n hn') := by
+  subst hS hrr
+  rfl
 
 end Moved
 
@@ -667,18 +690,70 @@ theorem zeroCouplingCoeff_eq_of_tendsto {P : ZeroCouplingSetting G L} {n : ℕ} 
     (h : Tendsto (zeroCouplingMoment P n) atTop (𝓝 b)) : zeroCouplingCoeff P n = b :=
   h.limUnder_eq
 
+/-! ### The block size and the separation of a setting -/
+
+namespace ZeroCouplingSetting
+
+/-- The tori of the chains of two settings have the same scales when `e + m = e' + m'`: the torus
+`𝕋_m` of the chain has the side `2 L^{e + m + 1}` (`Scales.torusChain`). -/
+theorem chainScales_congr {P P' : ZeroCouplingSetting G L} {n m m' : ℕ}
+    (hm : P.e + m = P'.e + m') : P.chainScales n m = P'.chainScales n m' := by
+  simp only [chainScales, Scales.torusChain, hm]
+
+end ZeroCouplingSetting
+
+/-- **The moments `β(F_m)` of two settings with the same radius `r_G` and the same numbers
+`a^v_0`, `a^v_1` agree on the tori of the same size**: on the torus `𝕋_m` of the chain of `P` and
+`𝕋_{m'}` of `P'`, `e + m = e' + m'`, the functions `F_m` agree, whatever the block sizes `L^e`,
+`L^{e'}` and the separations `R`, `R'` (`zeroCouplingFunction_congr_params`). -/
+theorem zeroCouplingMoment_congr {P P' : ZeroCouplingSetting G L} (hr : P.r = P'.r)
+    (ha₀ : P.K.a₀v = P'.K.a₀v) (ha₁ : P.K.a₁v = P'.K.a₁v) {n m m' : ℕ}
+    (hm : P.e + m = P'.e + m') : zeroCouplingMoment P n m = zeroCouplingMoment P' n m' := by
+  have he' : P'.e ≤ (P.chainScales n m).mT := by simp only [Scales.torusChain_mT]; omega
+  calc zeroCouplingMoment P n m
+      = polarisationBeta (d := 2) (zeroCouplingFunction P.isLogRadius G.lieInput_of_compactSpace
+          (P.chainScales n m) P'.e he' P'.R P'.K.a₀v P'.K.a₁v n le_rfl) := by
+        rw [← ha₀, ← ha₁]
+        exact congrArg (polarisationBeta (d := 2))
+          (zeroCouplingFunction_congr_params _ _ _ _ _ _ _ _ _ _ he')
+    _ = zeroCouplingMoment P' n m' :=
+        polarisationBeta_zeroCouplingFunction_congr _ _ _ _ _ _ _
+          (ZeroCouplingSetting.chainScales_congr hm) P'.isLogRadius hr _ _
+
+/-- **`b` does not depend on the block size and the separation of a setting** ([WL]
+`eq:beta-split`, for the numbers `M = L^e` and `R`): two settings with the same radius `r_G` and
+the same numbers `a^v_0`, `a^v_1` of `thm:minimiser` have the same coefficients at zero coupling.
+The moments agree along the chains up to the shift `m ↦ m + e - e'` of the tori
+(`zeroCouplingMoment_congr`), which does not change the limit. -/
+theorem zeroCouplingCoeff_congr {P P' : ZeroCouplingSetting G L} (hr : P.r = P'.r)
+    (ha₀ : P.K.a₀v = P'.K.a₀v) (ha₁ : P.K.a₁v = P'.K.a₁v) :
+    zeroCouplingCoeff P = zeroCouplingCoeff P' := by
+  -- The chain of the setting with the larger `e` against the other one, shifted.
+  have key : ∀ {Q Q' : ZeroCouplingSetting G L}, Q.r = Q'.r → Q.K.a₀v = Q'.K.a₀v →
+      Q.K.a₁v = Q'.K.a₁v → Q'.e ≤ Q.e → zeroCouplingCoeff Q = zeroCouplingCoeff Q' := by
+    intro Q Q' hr ha₀ ha₁ he
+    funext n
+    have h : zeroCouplingMoment Q n = zeroCouplingMoment Q' n ∘ (· + (Q.e - Q'.e)) :=
+      funext fun m ↦ zeroCouplingMoment_congr hr ha₀ ha₁ (m' := m + (Q.e - Q'.e)) (by omega)
+    rw [zeroCouplingCoeff, zeroCouplingCoeff, h, limUnder, limUnder, ← map_map,
+      map_add_atTop_eq_nat]
+  rcases le_total P'.e P.e with he | he
+  · exact key hr ha₀ ha₁ he
+  · exact (key hr.symm ha₀.symm ha₁.symm he).symm
+
 /-! ### The results of [WL] about the coefficients -/
 
 /-- **`b` does not depend on the setting** ([WL] `eq:beta-split`: the coefficients at zero coupling
 are "determined by `L`, `G`, the averaging operations, and `k`, and they involve no coupling,
 threshold, tube, or torus"): in the regime, `b = (b_1, b_2, …)` is the same at all settings, that
 is it does not depend on the numbers `r_G`, `a^v_0`, `a^v_1`, `B₃`, `M₁`, `R₂`, `M = L^e`, `R`.
-For `M` and `R` this rests on the independence of `Z^{(n)}` (`gaussianNormalisation`) of the
-block size and the separation of the torus sequence, which is owed there: the data of the step
-read upstream's old sequence (`RetainedUnit.oldSeq`), which records them
-(`Core/GaussianNormalisation.lean`, implementation notes). -/
+For `M` and `R`, and for `B₃`, `M₁`, `R₂`, which `b` does not read, this is
+`zeroCouplingCoeff_congr`: settings with the same `r_G`, `a^v_0`, `a^v_1` have the same `b`.  The
+independence of `r_G`, `a^v_0`, `a^v_1` in the regime is owed. -/
 theorem eventuallyConst_zeroCouplingCoeff [ConnectedSpace G.carrier] :
     (ZeroCouplingSetting.regime G L).EventuallyConst zeroCouplingCoeff := by
+  -- The block size and the separation: `zeroCouplingCoeff_congr`; the rest is owed.
+  have _ := @zeroCouplingCoeff_congr
   sorry
 
 end CoreLean.WilsonLoop
