@@ -125,7 +125,7 @@ theorem analyticAt_toConfig (hq : AnalyticAt ℂ (fun e ↦ (q e).toAmbient) e�
   · simp only [toConfig, h, ↓reduceDIte]
     exact analyticAt_const
 
-variable [NeZero N] (a : ℂ) (hG : G.LieInput)
+variable (a : ℂ) (hG : G.LieInput)
 
 /-- **The moved pairs of analytic families of pairs, fields and functions are analytic** (Core
 `eq:moved-pair`, through `PairOn.move_J_eq_current` and `analyticAt_current`). -/
@@ -148,7 +148,7 @@ end Analytic
 /-- **The moved pairs of a family along a formation are a family** (Core "Continuation along a
 formation", `def:evaluation-pairs`(iii)): at a real spacing, by holomorphic families of fields and
 functions with values in `𝔤` at the real parameters. -/
-theorem IsFormationFamily.move [NeZero N] {ι : Type*} [Finite ι] {F : FormationDomain ι}
+theorem IsFormationFamily.move {ι : Type*} [Finite ι] {F : FormationDomain ι}
     {q : (ι → ℂ) → PairOn N X} (hq : IsFormationFamily G F q) (hG : G.LieInput) (a : ℝ)
     {A : (ι → ℂ) → Form1 N n} (hA : DifferentiableOn ℂ A F)
     (hAr : ∀ z ∈ F, star z = z → ∀ μ x, A z μ x ∈ G.lie) {ψ : (ι → ℂ) → Form0 N n}
