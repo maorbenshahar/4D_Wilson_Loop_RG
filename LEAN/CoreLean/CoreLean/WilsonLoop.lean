@@ -1090,6 +1090,7 @@ public import CoreLean.WilsonLoop.Core.OperationIndex
 public import CoreLean.WilsonLoop.Core.OperationIntegrandGauge
 public import CoreLean.WilsonLoop.Core.OperationLocality
 public import CoreLean.WilsonLoop.Core.OrientedValBridge
+public import CoreLean.WilsonLoop.Core.OuterExpansion
 public import CoreLean.WilsonLoop.Core.OuterPotentials
 public import CoreLean.WilsonLoop.Core.OuterVariables
 public import CoreLean.WilsonLoop.Core.PairAction
