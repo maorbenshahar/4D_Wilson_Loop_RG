@@ -32,11 +32,11 @@ class, `Blocks.DomSeq.RegClass`, with upstream's.
   `eq:comparison`; `CoreLean.WilsonLoop.DomainSeq.spacingAt_eq_vectorBlockSpacing`: `a_{j(x)}` is
   upstream's spacing of the block of `x`.
 * `CoreLean.WilsonLoop.gradU_gauge`: `∇_{U^u} (Ad_u c) = Ad_u (∇_U c)`.
-* `CoreLean.WilsonLoop.DomainSeq.weightedUnitNorm_eq_supOn`, `unitHolder_eq_holderNormOn`: the
-  norms in terms of upstream's, and from this `weightedUnitNorm_le_iff`, `unitHolder_le_iff`.
+* `CoreLean.WilsonLoop.LocalisedSetting.weightedUnitNorm_eq_supOn`, `unitHolder_eq_holderNormOn`:
+  the norms in terms of upstream's, and from this `weightedUnitNorm_le_iff`, `unitHolder_le_iff`.
 * `CoreLean.WilsonLoop.unitNorm_gauge`, `gradIncrement_gauge`,
-  `CoreLean.WilsonLoop.DomainSeq.weightedUnitNorm_gauge`, `unitHolder_gauge`: the invariance of
-  `N(c; x)`, of the increments of the first differences, of `n_c(x)` and of `[c]_β(x)`.
+  `CoreLean.WilsonLoop.LocalisedSetting.weightedUnitNorm_gauge`, `unitHolder_gauge`: the invariance
+  of `N(c; x)`, of the increments of the first differences, of `n_c(x)` and of `[c]_β(x)`.
 * `CoreLean.WilsonLoop.IsReferenceField.gauge`, `CoreLean.WilsonLoop.IsBaseRep.gauge`,
   `CoreLean.WilsonLoop.IsBase.gauge`: the gauge transforms of a reference field and of a base are
   a reference field and a base with the same constant; the form of the base becomes `Ad_u 𝐒`.
@@ -166,14 +166,9 @@ theorem unitNorm_le_comparisonFieldSize {G : GaugeGroup N} (V : GField G S.size)
 
 end Norms
 
-/-! ### The norms `n_c(x)` and `[c]_β(x)` -/
-
 namespace DomainSeq
 
-variable {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ}
-  {D : DomainSeq S e he R} {D' : DomainSeq S e' he' R'} {U : Config N S.size}
-  {c : Form1 N S.size} {X Y : Finset (Site S.size)} {x : Site S.size}
-  {u : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {β δ r : ℝ}
+variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R}
 
 /-- **`a_{j(x)}` is upstream's spacing `WalkLocal.vectorBlockSpacing` of the block of a site**, for
 the sequence as a sequence of upstream. -/
@@ -184,44 +179,54 @@ theorem spacingAt_eq_vectorBlockSpacing [NeZero R] (x : Site S.size) :
   rw [WalkLocal.vectorBlockSpacing, D.sc_toSeqDom_cast, D.a0_toSeqDom, spacingAt, h, mul_comm]
   rfl
 
+end DomainSeq
+
+/-! ### The norms `n_c(x)` and `[c]_β(x)` -/
+
+namespace LocalisedSetting
+
+variable {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ}
+  {𝔖 : LocalisedSetting he R he' R'} {U : Config N S.size} {c : Form1 N S.size} {x : Site S.size}
+  {u : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {β δ r : ℝ}
+
 section WeightedUnitNorm
 
 variable [NeZero R']
 
 /-- `n_c(x)` is upstream's supremum over the points with a property. -/
-theorem weightedUnitNorm_eq_supOn : D.weightedUnitNorm D' δ Y X U c x =
-    RetainedSmallField.supOn (· ∈ plusSites Y X)
-      fun y ↦ Real.exp (-δ * D'.siteDist x y) * unitNorm U c (D.spacingAt y) y := rfl
+theorem weightedUnitNorm_eq_supOn : 𝔖.weightedUnitNorm δ U c x =
+    RetainedSmallField.supOn (· ∈ 𝔖.plusSites)
+      fun y ↦ Real.exp (-δ * 𝔖.D'.siteDist x y) * unitNorm U c (𝔖.D.spacingAt y) y := rfl
 
 /-- `n_c(x)` is nonnegative. -/
-theorem weightedUnitNorm_nonneg : 0 ≤ D.weightedUnitNorm D' δ Y X U c x :=
+theorem weightedUnitNorm_nonneg : 0 ≤ 𝔖.weightedUnitNorm δ U c x :=
   RetainedSmallField.supOn_nonneg fun y ↦
-    mul_nonneg (Real.exp_nonneg _) (unitNorm_nonneg (D.spacingAt_pos y).le)
+    mul_nonneg (Real.exp_nonneg _) (unitNorm_nonneg (𝔖.D.spacingAt_pos y).le)
 
 /-- `n_c(x) ≤ r` iff every term of the supremum is at most `r`. -/
-theorem weightedUnitNorm_le_iff (hr : 0 ≤ r) : D.weightedUnitNorm D' δ Y X U c x ≤ r ↔
-    ∀ y ∈ plusSites Y X, Real.exp (-δ * D'.siteDist x y) * unitNorm U c (D.spacingAt y) y ≤ r :=
+theorem weightedUnitNorm_le_iff (hr : 0 ≤ r) : 𝔖.weightedUnitNorm δ U c x ≤ r ↔
+    ∀ y ∈ 𝔖.plusSites, Real.exp (-δ * 𝔖.D'.siteDist x y) * unitNorm U c (𝔖.D.spacingAt y) y ≤ r :=
   RetainedSmallField.supOn_le_iff hr
 
 /-- The terms of the supremum `n_c(x)`. -/
-theorem le_weightedUnitNorm {y : Site S.size} (hy : y ∈ plusSites Y X) :
-    Real.exp (-δ * D'.siteDist x y) * unitNorm U c (D.spacingAt y) y ≤
-      D.weightedUnitNorm D' δ Y X U c x :=
+theorem le_weightedUnitNorm {y : Site S.size} (hy : y ∈ 𝔖.plusSites) :
+    Real.exp (-δ * 𝔖.D'.siteDist x y) * unitNorm U c (𝔖.D.spacingAt y) y ≤
+      𝔖.weightedUnitNorm δ U c x :=
   (weightedUnitNorm_le_iff weightedUnitNorm_nonneg).1 le_rfl y hy
 
 /-- The norm `n_c(x)` is gauge invariant. -/
 theorem weightedUnitNorm_gauge (δ : ℝ)
-    (hu : ∀ y ∈ plusSites Y X, (u y : Mat) ∈ unitaryGroup (Fin N) ℂ) :
-    D.weightedUnitNorm D' δ Y X (U.gauge u) (AdF1 u c) x = D.weightedUnitNorm D' δ Y X U c x :=
+    (hu : ∀ y ∈ 𝔖.plusSites, (u y : Mat) ∈ unitaryGroup (Fin N) ℂ) :
+    𝔖.weightedUnitNorm δ (U.gauge u) (AdF1 u c) x = 𝔖.weightedUnitNorm δ U c x :=
   congrArg sSup (Set.image_congr fun y hy ↦ by rw [unitNorm_gauge _ (hu y hy)])
 
 end WeightedUnitNorm
 
 /-- **`[c]_β(x)` is `a(x)²` times upstream's Hölder number of `∇_U c`** (`eq:holder` at the scale
 `j(x)`) for the pairs with the first site `x` and the second one in `X`. -/
-theorem unitHolder_eq_holderNormOn : D.unitHolder X β U c x = D.spacingAt x ^ 2 *
-    RetainedSmallField.holderNormOn S.L (D.toDomSeq.sc x) U β (gradU (S.spacing 0 : ℂ) U c)
-      fun _ y z ↦ y = x ∧ z ∈ X := by
+theorem unitHolder_eq_holderNormOn : 𝔖.unitHolder β U c x = 𝔖.D.spacingAt x ^ 2 *
+    RetainedSmallField.holderNormOn S.L (𝔖.D.toDomSeq.sc x) U β (gradU (S.spacing 0 : ℂ) U c)
+      fun _ y z ↦ y = x ∧ z ∈ 𝔖.X := by
   refine congrArg (_ * sSup ·) (Set.ext fun t ↦ exists_congr fun i ↦ ⟨?_, ?_⟩)
   · rintro ⟨z, hz, γ, h⟩
     exact ⟨x, z, γ, ⟨rfl, hz⟩, h⟩
@@ -229,21 +234,21 @@ theorem unitHolder_eq_holderNormOn : D.unitHolder X β U c x = D.spacingAt x ^ 2
     exact ⟨z, hz, γ, h⟩
 
 /-- `[c]_β(x)` is nonnegative. -/
-theorem unitHolder_nonneg : 0 ≤ D.unitHolder X β U c x :=
+theorem unitHolder_nonneg : 0 ≤ 𝔖.unitHolder β U c x :=
   unitHolder_eq_holderNormOn ▸ mul_nonneg (sq_nonneg _) RetainedSmallField.holderNormOn_nonneg
 
 /-- **`[c]_β(x) ≤ r` iff `a(x)² ‖Ad_{U(γ)} (∇_U c)(z) - (∇_U c)(x)‖ ≤ r (|z - x|₁ / a(x))^β`** for
 the pairs of the supremum. -/
-theorem unitHolder_le_iff (hr : 0 ≤ r) : D.unitHolder X β U c x ≤ r ↔
-    ∀ z ∈ X, ∀ γ, x ≠ z → d1 x z ≤ S.L ^ D.toDomSeq.sc x → IsShortest x z γ →
-      D.spacingAt x ^ 2 * gradIncrement U c x z γ ≤
-        r * ((d1 x z : ℝ) / S.L ^ D.toDomSeq.sc x) ^ β := by
-  have ha : 0 < D.spacingAt x ^ 2 := pow_pos (D.spacingAt_pos x) 2
-  have key : ∀ z γ, x ≠ z → ((∀ i, ((d1 x z : ℝ) / (S.L : ℝ) ^ D.toDomSeq.sc x) ^ (-β) *
+theorem unitHolder_le_iff (hr : 0 ≤ r) : 𝔖.unitHolder β U c x ≤ r ↔
+    ∀ z ∈ 𝔖.X, ∀ γ, x ≠ z → d1 x z ≤ S.L ^ 𝔖.D.toDomSeq.sc x → IsShortest x z γ →
+      𝔖.D.spacingAt x ^ 2 * gradIncrement U c x z γ ≤
+        r * ((d1 x z : ℝ) / S.L ^ 𝔖.D.toDomSeq.sc x) ^ β := by
+  have ha : 0 < 𝔖.D.spacingAt x ^ 2 := pow_pos (𝔖.D.spacingAt_pos x) 2
+  have key : ∀ z γ, x ≠ z → ((∀ i, ((d1 x z : ℝ) / (S.L : ℝ) ^ 𝔖.D.toDomSeq.sc x) ^ (-β) *
       ‖Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) U c i z) - gradU (S.spacing 0 : ℂ) U c i x‖ ≤
-        r / D.spacingAt x ^ 2) ↔ D.spacingAt x ^ 2 * gradIncrement U c x z γ ≤
-          r * ((d1 x z : ℝ) / S.L ^ D.toDomSeq.sc x) ^ β) := fun z γ hz ↦ by
-    have hd : 0 < (d1 x z : ℝ) / S.L ^ D.toDomSeq.sc x := by
+        r / 𝔖.D.spacingAt x ^ 2) ↔ 𝔖.D.spacingAt x ^ 2 * gradIncrement U c x z γ ≤
+          r * ((d1 x z : ℝ) / S.L ^ 𝔖.D.toDomSeq.sc x) ^ β) := fun z γ hz ↦ by
+    have hd : 0 < (d1 x z : ℝ) / S.L ^ 𝔖.D.toDomSeq.sc x := by
       have h1 := (dinf_pos.2 hz).trans_le (dinf_le_d1 x z)
       have h2 := S.L_pos
       positivity
@@ -259,21 +264,21 @@ theorem unitHolder_le_iff (hr : 0 ≤ r) : D.unitHolder X β U c x ≤ r ↔
 
 /-- **The bound of an increment by `[c]_β(x)`**: `a(x)² ‖Ad_{U(γ)} (∇_U c)(z) - (∇_U c)(x)‖ ≤
 [c]_β(x) (|z - x|₁ / a(x))^β` for the pairs of the supremum. -/
-theorem gradIncrement_le_unitHolder {z : Site S.size} {γ : List (Bond S.size)} (hz : z ∈ X)
-    (hne : x ≠ z) (hd : d1 x z ≤ S.L ^ D.toDomSeq.sc x) (hγ : IsShortest x z γ) :
-    D.spacingAt x ^ 2 * gradIncrement U c x z γ ≤
-      D.unitHolder X β U c x * ((d1 x z : ℝ) / S.L ^ D.toDomSeq.sc x) ^ β :=
+theorem gradIncrement_le_unitHolder {z : Site S.size} {γ : List (Bond S.size)} (hz : z ∈ 𝔖.X)
+    (hne : x ≠ z) (hd : d1 x z ≤ S.L ^ 𝔖.D.toDomSeq.sc x) (hγ : IsShortest x z γ) :
+    𝔖.D.spacingAt x ^ 2 * gradIncrement U c x z γ ≤
+      𝔖.unitHolder β U c x * ((d1 x z : ℝ) / S.L ^ 𝔖.D.toDomSeq.sc x) ^ β :=
   (unitHolder_le_iff unitHolder_nonneg).1 le_rfl z hz γ hne hd hγ
 
 /-- The seminorm `[c]_β(x)` is gauge invariant. -/
 theorem unitHolder_gauge (β : ℝ) (hu : (u x : Mat) ∈ unitaryGroup (Fin N) ℂ) :
-    D.unitHolder X β (U.gauge u) (AdF1 u c) x = D.unitHolder X β U c x := by
+    𝔖.unitHolder β (U.gauge u) (AdF1 u c) x = 𝔖.unitHolder β U c x := by
   simp only [unitHolder_eq_holderNormOn]
   rw [← holderNormOn_gauge_of_unitary S.L _ U β _ fun _ _ _ h ↦ h.1 ▸ hu]
   congr 2
   exact funext₂ fun i y ↦ gradU_gauge _ u i y
 
-end DomainSeq
+end LocalisedSetting
 
 /-! ### The gauge transforms of reference fields and bases -/
 
