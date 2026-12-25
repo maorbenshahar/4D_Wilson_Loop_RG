@@ -231,14 +231,14 @@ omit [Fintype ι] [Fintype 𝔊] in
 /-- **The function `f(Z₀; s)` of a holomorphic family of integrands is holomorphic in `(s, λ)`**
 (Core, `lem:activity-term`, the proof), on the polydisc of `σ` times an open set `𝓛`: for operators
 with the bounds of the walk expansions, and a mean `a(λ)` and integrands `Φ_λ` which are holomorphic
-families on the fields on `S₀` (`IsHolomorphicMean`, `IsHolomorphicIntegrand`).  The projection to
-the coordinates in `σ` and in the centre is a retraction onto the polydisc. -/
+families on the fields on `S₀` (`FibrePairing.IsHolomorphicMean`, `IsHolomorphicIntegrand`).  The
+projection to the coordinates in `σ` and in the centre is a retraction onto the polydisc. -/
 theorem IsActivityOperators.differentiableOn_paramIntegral {η α : ℝ} {Φ : P → (T → F) → E'}
     (hO : IsActivityOperators c K O Z₀ σ κ₁ 𝓛 γf η CB) (h𝓛 : IsOpen 𝓛)
     (hn : IsCondSmall γf α η CB)
-    (ha : ConditioningOperators.IsHolomorphicMean c 𝓛 fun l ↦
+    (ha : c.IsHolomorphicMean 𝓛 fun l ↦
       ((K.bondsIn Z₀).restrict (a l).1, (K.bondsIn Z₀).restrict (a l).2))
-    (hΦ : ConditioningOperators.IsHolomorphicIntegrand 𝓛 α
+    (hΦ : IsHolomorphicIntegrand 𝓛 α
       fun l (A : K.bondsIn Z₀ → F) ↦ Φ l (extendByZero ℝ F (↑) A)) :
     DifferentiableOn ℂ (fun p ↦ paramIntegral K c (O p.2) (a p.2) Z₀ (Φ p.2) p.1)
       (CubeGrid.activityDomain g G Z₀ σ κ₁ 𝓛) := by
@@ -263,6 +263,49 @@ private theorem sum_norm_sq_extendByZero (S₀ : Finset T) (A : S₀ → F) :
   rw [PiLp.norm_sq_eq_of_L2, ← sum_coe_sort]
   exact sum_congr rfl fun b _ ↦ by simp
 
+namespace IsActivitySetting
+
+variable {l : P} (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
+include hS
+
+omit [FiniteDimensional ℝ F] [BorelSpace F] [DecidableEq T] [∀ G, FiniteDimensional ℂ (E G)]
+  [∀ G, BorelSpace (E G)] [NeZero n] in
+/-- **The bound of the integrand in the fields on `S₀`** (Core, `lem:activity-term`, the proof, step
+D): `norm_factorTerm_le` at a field on the bonds of `Z₀` extended by zero, in its Euclidean norm. -/
+theorem norm_factorTerm_extendByZero_le (hl : l ∈ 𝓛)
+    (h𝔠 : K.IsActivityFactor ν 𝒟 Z₀ t (cA / M ^ 4) K𝔠 𝔠) (hZ₀ : K.baseUnion 𝒟 ⊆ Z₀)
+    (A : K.bondsIn Z₀ → F) :
+    ‖D.factorTerm m l 𝔠 𝒟 (extendByZero ℝ F (↑) A)‖ ≤ activityBound K 𝒟 ∅ κ E₀ εV M Xsup K𝔠 cA *
+      Real.exp ((8 * PolymerGrid.D7 + 1) * (cA / M ^ 4) * ‖WithLp.toLp 2 A‖ ^ 2 / 2) := by
+  have h := hS.norm_factorTerm_le hl h𝔠 hZ₀ (extendByZero ℝ F (↑) A)
+  rwa [sum_norm_sq_extendByZero] at h
+
+omit [DecidableEq T] [NeZero n] in
+/-- The integrand with a Borel factor `𝔠` is a Borel function of the field on `S₀`. -/
+theorem aestronglyMeasurable_factorTerm_extendByZero (hl : l ∈ 𝓛) (h𝔠 : Measurable 𝔠)
+    (𝒟 : Finset ι) :
+    AEStronglyMeasurable (fun A : K.bondsIn Z₀ → F ↦
+      D.factorTerm m l 𝔠 𝒟 (extendByZero ℝ F (↑) A)) volume :=
+  ((hS.isData.stronglyMeasurable_factorTerm m hl h𝔠 𝒟).comp_measurable
+    (extendByZero ℝ F ((↑) : K.bondsIn Z₀ → T)).continuous.measurable).aestronglyMeasurable
+
+/-- **The integrals of the term `f_{𝐃,P,𝔠}(s)` converge** (Core, `lem:activity-term`: "is defined"),
+with any mean, on the polydisc, for `c_A` at most `activityThreshold`. -/
+theorem isCondIntegrable_factorTerm (hγ : 0 < γf) (hCB : 0 ≤ CB)
+    (hcA : cA ≤ activityThreshold γf CB (finrank ℝ F))
+    (h𝔠 : K.IsActivityFactor ν 𝒟 Z₀ t (cA / M ^ 4) K𝔠 𝔠) (hZ₀ : K.baseUnion 𝒟 ⊆ Z₀)
+    (hO : IsActivityOperators c K O Z₀ σ κ₁ 𝓛 γf (cA / M ^ 4) CB) {s : G.Idx → ℂ}
+    (hp : (s, l) ∈ CubeGrid.activityDomain g G Z₀ σ κ₁ 𝓛)
+    (a : (K.bondsIn Z₀ → F) × (K.bondsIn Z₀ → F)) :
+    (O l Z₀ s).IsCondIntegrable c (K.bondsIn Z₀) a
+      fun A ↦ D.factorTerm m l 𝔠 𝒟 (extendByZero ℝ F (↑) A) :=
+  (hO.isWalkBounded (s, l) hp).isCondIntegrable
+    (isCondSmall_of_le_activityThreshold hγ hCB hS.cA_pos hcA hS.one_le_M)
+    (hS.aestronglyMeasurable_factorTerm_extendByZero hp.2 h𝔠.measurable 𝒟)
+    (hS.norm_factorTerm_extendByZero_le hp.2 h𝔠 hZ₀) a
+
+end IsActivitySetting
+
 omit [FiniteDimensional ℝ F] [BorelSpace F] [DecidableEq T] [∀ G, FiniteDimensional ℂ (E G)]
   [∀ G, BorelSpace (E G)] [NeZero n] in
 /-- **The step D in the fields on `S₀`**, for the integrand translated by a real field `μ` on
@@ -276,8 +319,7 @@ private theorem norm_factorTerm_extendByZero_sub_le {μ : T → F}
     ‖D.factorTerm m l 𝔠 𝒟 (extendByZero ℝ F (↑) (A - (K.bondsIn Z₀).restrict μ))‖ ≤
       activityBound K 𝒟 ∅ κ E₀ εV M Xsup K𝔠 cA *
         Real.exp ((8 * PolymerGrid.D7 + 1) * (cA / M ^ 4) * ‖WithLp.toLp 2 A‖ ^ 2 / 2) := by
-  have h := hS.norm_factorTerm_le hl h𝔠 hZ₀ (extendByZero ℝ F (↑) A)
-  rw [sum_norm_sq_extendByZero] at h
+  have h := hS.norm_factorTerm_extendByZero_le hl h𝔠 hZ₀ A
   have hμ : extendByZero ℝ F ((↑) : K.bondsIn Z₀ → T) ((K.bondsIn Z₀).restrict μ) =
       restrictBonds ℝ F (K.bondsIn Z₀) μ := rfl
   rw [map_sub, hμ]
@@ -301,7 +343,7 @@ theorem IsActivitySetting.isFactorTermBoundedOn_of_shift
       fun A ↦ 𝔠 (A - restrictBonds ℝ F (K.bondsIn Z₀) (a l).1))
     (hZ₀ : K.baseUnion 𝒟 ⊆ Z₀)
     (hO : IsActivityOperators c K O Z₀ σ κ₁ 𝓛 γf (cA / M ^ 4) CB)
-    (ha : ConditioningOperators.IsHolomorphicMean c 𝓛 fun l ↦
+    (ha : c.IsHolomorphicMean 𝓛 fun l ↦
       ((K.bondsIn Z₀).restrict (a l).1, (K.bondsIn Z₀).restrict (a l).2))
     (har : ∀ l ∈ 𝓛, ‖WithLp.toLp 2 ((K.bondsIn Z₀).restrict (a l).2)‖ ^ 2 ≤ r) :
     D.IsFactorTermBoundedOn K m c O a 𝔠 𝒟 Z₀ (CubeGrid.activityDomain g G Z₀ σ κ₁ 𝓛)
@@ -316,32 +358,17 @@ theorem IsActivitySetting.isFactorTermBoundedOn_of_shift
   have hα : 0 ≤ (8 * PolymerGrid.D7 + 1) * (cA / M ^ 4) := by positivity
   have hn := isCondSmall_of_le_activityThreshold hγ hCB hcA0 hcA hM
   have hrate := condRate_mul_le_one_of_le_activityThreshold hγ (Nat.cast_nonneg _) hcA0 hcA hM
-  -- the integrand in the original field
-  have hΦ : ∀ l ∈ 𝓛, ∀ A : K.bondsIn Z₀ → F,
-      ‖D.factorTerm m l 𝔠 𝒟 (extendByZero ℝ F (↑) A)‖ ≤
-        activityBound K 𝒟 ∅ κ E₀ εV M Xsup K𝔠 cA *
-          Real.exp ((8 * PolymerGrid.D7 + 1) * (cA / M ^ 4) * ‖WithLp.toLp 2 A‖ ^ 2 / 2) :=
-      fun l hl A ↦ by
-    have h := hS.norm_factorTerm_le hl h𝔠 hZ₀ (extendByZero ℝ F (↑) A)
-    rwa [sum_norm_sq_extendByZero] at h
-  have hΦm : ∀ l ∈ 𝓛, AEStronglyMeasurable (fun A : K.bondsIn Z₀ → F ↦
-      D.factorTerm m l 𝔠 𝒟 (extendByZero ℝ F (↑) A)) volume := fun l hl ↦
-    ((hS.isData.stronglyMeasurable_factorTerm m hl h𝔠.measurable 𝒟).comp_measurable
-      (extendByZero ℝ F ((↑) : K.bondsIn Z₀ → T)).continuous.measurable).aestronglyMeasurable
+  have hΦ := fun l (hl : l ∈ 𝓛) ↦ hS.norm_factorTerm_extendByZero_le hl h𝔠 hZ₀
   refine ⟨fun s l hp ↦ ?_, ?_, fun s l hp ↦ ?_⟩
-  · exact ConditioningOperators.IsWalkBoundedOn.isCondIntegrable hO hn hp (hΦm l hp.2)
-      (hΦ l hp.2) _
+  · exact hS.isCondIntegrable_factorTerm hγ hCB hcA h𝔠 hZ₀ hO hp _
   · exact hO.differentiableOn_paramIntegral (Φ := fun l ↦ D.factorTerm m l 𝔠 𝒟) hS.isOpen hn ha
-      { differentiableOn A := hS.differentiableOn_factorTerm h𝔠 _
-        aestronglyMeasurable := hΦm
-        exists_norm_le l _ := ⟨_, eventually_nhdsWithin_of_forall hΦ⟩ }
+      (.of_forall_norm_le (fun A ↦ hS.differentiableOn_factorTerm h𝔠 _)
+        (fun l hl ↦ hS.aestronglyMeasurable_factorTerm_extendByZero hl h𝔠.measurable 𝒟) hΦ)
   · have h := norm_factorTerm_extendByZero_sub_le (hSμ l hp.2) (h𝔠μ l hp.2) hZ₀ hp.2
     let aS : (K.bondsIn Z₀ → F) × (K.bondsIn Z₀ → F) :=
       ((K.bondsIn Z₀).restrict (a l).1, (K.bondsIn Z₀).restrict (a l).2)
     let ΦS : (K.bondsIn Z₀ → F) → E' := fun A ↦ D.factorTerm m l 𝔠 𝒟 (extendByZero ℝ F (↑) A)
-    refine (ConditioningOperators.IsWalkBoundedOn.norm_condIntegral_le (c := c)
-      (S₀ := K.bondsIn Z₀) (O := fun p : (G.Idx → ℂ) × P ↦ O p.2 Z₀ p.1) (x := (s, l))
-      (Φ := ΦS) hO hn hp aS h).trans ?_
+    refine ((hO.isWalkBounded (s, l) hp).norm_condIntegral_le (Φ := ΦS) hn aS h).trans ?_
     have hW : 0 ≤ activityBound K 𝒟 ∅ κ E₀ εV M Xsup K𝔠 cA := by
       simpa using (norm_nonneg _).trans (hΦ l hp.2 0)
     rw [activityBound_eq_mul_exp K 𝒟 Z₀, mul_comm (Real.exp (_ * r))]
@@ -378,8 +405,8 @@ theorem isActivityTermConstants_of_le_activityThreshold (hγ : 0 < γf) (hcA : 0
   have h := hS.isFactorTermBoundedOn_of_shift (a := 0) (r := 0) hγ (abs_nonneg CB) hcA₀
     (fun l _ ↦ by simpa using hS) h𝔠 (fun l _ ↦ by simpa using h𝔠)
     (hZ ▸ K.baseUnion_subset_pairUnion 𝒟 B) (hO.mono_consts le_rfl le_rfl (le_abs_self CB))
-    ⟨by simp [Pi.zero_def, Finset.restrict_def],
-      fun l _ ↦ ⟨0, by simp [Pi.zero_def, Finset.restrict_def]⟩⟩
+    (.of_forall_norm_le (d := 0) (by simp [Pi.zero_def, Finset.restrict_def])
+      fun l _ ↦ by simp [Pi.zero_def, Finset.restrict_def])
     (fun l _ ↦ by simp [Pi.zero_def, Finset.restrict_def])
   simpa using h
 
@@ -466,9 +493,9 @@ theorem exists_isMeanTermConstants (c : FibrePairing F W) {γf : ℝ} (hγ : 0 <
     (abs_nonneg CB) hcA₀ (fun l hl ↦ hS.isActivitySetting_shift _ (hμ l hl))
     (by simpa using h𝔠 0 h0) (fun l hl ↦ h𝔠 _ (hμ l hl)) (hZ ▸ K.baseUnion_subset_pairUnion 𝒟 B)
     (hO.mono_consts le_rfl le_rfl (le_abs_self CB))
-    ⟨differentiableOn_pi.2 fun b ↦ differentiableOn_pi.1 hS.isMean.differentiableOn b,
-      fun _ _ ↦ ⟨_, eventually_nhdsWithin_of_forall fun l hl ↦ add_le_add
-        (Real.le_sqrt_of_sq_le (hre l hl)) (Real.le_sqrt_of_sq_le (him l hl))⟩⟩
+    (.of_forall_norm_le
+      (differentiableOn_pi.2 fun b ↦ differentiableOn_pi.1 hS.isMean.differentiableOn b)
+      fun l hl ↦ add_le_add (Real.le_sqrt_of_sq_le (hre l hl)) (Real.le_sqrt_of_sq_le (him l hl)))
     fun l hl ↦ (him l hl).trans
       (mul_le_mul_of_nonneg_right (hS0.isBondBounded Z₀) (sq_nonneg _))
   convert h using 3

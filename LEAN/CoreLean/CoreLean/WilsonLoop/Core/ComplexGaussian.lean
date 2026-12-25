@@ -2,10 +2,10 @@ module
 
 public import CoreLean.GaussComplex
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiL2
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Holomorphic
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.ComplexForm
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
-public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianHolomorphic
 
 /-!
 # Gaussian measures with a complex form: `lem:complex-gaussian`
@@ -21,7 +21,7 @@ version (`CoreLean.ComplexGauss`, `GaussIntegral.lean`, `GaussComplex.lean`), wh
 through the coordinates of a basis (`Module.Basis.complexFormMatrix`, `complexCoords`, in
 `CoreLean/WilsonLoop/ForMathlib/LinearAlgebra/Matrix/ComplexForm.lean`), and (iii) from the
 holomorphy of the root of (i) and that of the integral with the Gaussian density, without
-coordinates (`CoreLean/WilsonLoop/ForMathlib/Probability/GaussianHolomorphic.lean`).
+coordinates (`CoreLean/WilsonLoop/ForMathlib/Analysis/SpecialFunctions/Gaussian/Holomorphic.lean`).
 
 ## Main statements
 
@@ -35,8 +35,9 @@ coordinates (`CoreLean/WilsonLoop/ForMathlib/Probability/GaussianHolomorphic.lea
 * `lem:complex-gaussian`(i): `complexGaussianIntegral_cexp_neg` (`eq:complex-gaussian`,
   `∫ e^{-⟨A, v⟩} dν_Q = e^{⟨v, Q⁻¹v⟩/2}`) and `complexGaussianIntegral_one` (`ν_Q(E) = 1`);
   `complexGaussianRoot_sq_mul`, `complexGaussianRoot_sq` (the root squares to `det(Q/2π)`);
-  `ContinuousLinearMap.isOpen_setOf_isRePosDef`, `differentiableOn_complexGaussianRoot` (the root
-  is holomorphic on an open set containing `𝒬`); `complexGaussianRoot_ne_zero`,
+  `ContinuousLinearMap.isOpen_setOf_isRePosDef` and `exists_isOpen_forall_mul_norm_sq_le` (a lower
+  bound of the real part is stable), `differentiableOn_complexGaussianRoot` (the root is
+  holomorphic on an open set containing `𝒬`); `complexGaussianRoot_ne_zero`,
   `complexGaussianRoot_unique` (it is the continuous root positive at the real `Q`, with
   `complexGaussianRoot_pos_of_real` of the ForMathlib file).  The
   invertibility of `Q` is `ContinuousLinearMap.isInvertible_complexDualMap`.
@@ -160,6 +161,25 @@ theorem isOpen_setOf_isRePosDef [FiniteDimensional ℝ E] :
   have := (h (b.equivFun x)).trans_eq (congrArg Complex.re
     ((b.qf_complexFormMatrix Q _).trans (by rw [LinearEquiv.symm_apply_apply])))
   nlinarith
+
+/-- **A lower bound of the real part of a form is stable**: `Re Q₀ ≥ r` in the norm `‖e x‖`, `e` an
+isomorphism with a normed space, holds near `Q₀` with every `q < r`. -/
+theorem exists_isOpen_forall_mul_norm_sq_le {V : Type*} [NormedAddCommGroup V]
+    [NormedSpace ℝ V] (e : E ≃L[ℝ] V) {Q₀ : E →L[ℝ] E →L[ℝ] ℂ} {q r : ℝ} (hqr : q < r)
+    (hQ₀ : ∀ x, r * ‖e x‖ ^ 2 ≤ (Q₀ x x).re) :
+    ∃ U : Set (E →L[ℝ] E →L[ℝ] ℂ), IsOpen U ∧ Q₀ ∈ U ∧
+      ∀ Q ∈ U, ∀ x, q * ‖e x‖ ^ 2 ≤ (Q x x).re := by
+  set k := ‖(e.symm : V →L[ℝ] E)‖
+  refine ⟨{Q | ‖Q - Q₀‖ * k ^ 2 < r - q}, isOpen_lt (by fun_prop) continuous_const,
+    by simpa using hqr, fun Q (hQ : ‖Q - Q₀‖ * k ^ 2 < r - q) x ↦ ?_⟩
+  have hk : ‖x‖ ≤ k * ‖e x‖ := by simpa using (e.symm : V →L[ℝ] E).le_opNorm (e x)
+  have h₁ : |((Q - Q₀) x x).re| ≤ ‖Q - Q₀‖ * k ^ 2 * ‖e x‖ ^ 2 := by
+    refine (Complex.abs_re_le_norm _).trans (((Q - Q₀).le_opNorm₂ x x).trans ?_)
+    rw [mul_assoc, mul_assoc, ← mul_pow, ← sq]
+    gcongr
+  have h₂ := mul_le_mul_of_nonneg_right hQ.le (sq_nonneg ‖e x‖)
+  have h₃ : (Q x x).re = (Q₀ x x).re + ((Q - Q₀) x x).re := by simp
+  linarith [hQ₀ x, (abs_le.1 h₁).1]
 
 end ContinuousLinearMap
 
@@ -322,33 +342,15 @@ variable [MeasurableSpace E] [BorelSpace E] (μ : Measure E) [μ.IsAddHaarMeasur
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [Fintype ι] (b : Module.Basis ι ℝ E)
 
 omit [MeasurableSpace E] [BorelSpace E] in
-/-- The value at `A` is a holomorphic function of a real linear map to a complex space. -/
+/-- The value at `A` is a holomorphic function of a real linear map to a complex space.  (`fun_prop`
+does not prove it: the maps are linear over `ℝ` and the derivative is over `ℂ`.) -/
 private theorem differentiable_apply (A : E) : Differentiable ℂ fun f : E →L[ℝ] F ↦ f A :=
   (IsLinearMap.with_bound ⟨fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩ ‖A‖ fun f ↦
     (f.le_opNorm A).trans_eq (mul_comm _ _)).differentiable
 
-omit [MeasurableSpace E] [BorelSpace E] in
-/-- A lower bound `Re Q₀ ≥ r` in the Euclidean norm `‖e x‖` holds near `Q₀` with every `q < r`. -/
-private theorem exists_isOpen_forall_mul_norm_sq_le {V : Type*} [NormedAddCommGroup V]
-    [NormedSpace ℝ V] (e : E ≃L[ℝ] V) {Q₀ : E →L[ℝ] E →L[ℝ] ℂ} {q r : ℝ} (hqr : q < r)
-    (hQ₀ : ∀ x, r * ‖e x‖ ^ 2 ≤ (Q₀ x x).re) :
-    ∃ U : Set (E →L[ℝ] E →L[ℝ] ℂ), IsOpen U ∧ Q₀ ∈ U ∧
-      ∀ Q ∈ U, ∀ x, q * ‖e x‖ ^ 2 ≤ (Q x x).re := by
-  set k := ‖(e.symm : V →L[ℝ] E)‖
-  refine ⟨{Q | ‖Q - Q₀‖ * k ^ 2 < r - q}, isOpen_lt (by fun_prop) continuous_const,
-    by simpa using hqr, fun Q (hQ : ‖Q - Q₀‖ * k ^ 2 < r - q) x ↦ ?_⟩
-  have hk : ‖x‖ ≤ k * ‖e x‖ := by simpa using (e.symm : V →L[ℝ] E).le_opNorm (e x)
-  have h₁ : |((Q - Q₀) x x).re| ≤ ‖Q - Q₀‖ * k ^ 2 * ‖e x‖ ^ 2 := by
-    refine (Complex.abs_re_le_norm _).trans (((Q - Q₀).le_opNorm₂ x x).trans ?_)
-    rw [mul_assoc, mul_assoc, ← mul_pow, ← sq]
-    gcongr
-  have h₂ := mul_le_mul_of_nonneg_right hQ.le (sq_nonneg ‖e x‖)
-  have h₃ : (Q x x).re = (Q₀ x x).re + ((Q - Q₀) x x).re := by simp
-  linarith [hQ₀ x, (abs_le.1 h₁).1]
-
 /-- `(Q, v) ↦ ∫ e^{-Q(A, A)/2 - ⟨A, v⟩} Φ(A) dμ(A)` is holomorphic near `(Q₀, v₀)` if `Re Q₀ ≥ r`
 and `‖Φ(A)‖ ≤ W e^{α‖A‖²/2}`, `α < r`, in the Euclidean norm `‖e A‖`
-(`DifferentiableOn.integral_cexp_neg_half_sub_smul`, the parameter being `(Q, v)`). -/
+(`differentiableOn_integral_cexp_neg_half_sub_smul`, the parameter being `(Q, v)`). -/
 private theorem differentiableAt_integral_cexp_neg_half_sub_smul {V : Type*}
     [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ E] (e : E ≃L[ℝ] V)
     {Φ : E → F} (hΦm : AEStronglyMeasurable Φ μ) {W α r : ℝ} (hαr : α < r)
@@ -357,7 +359,7 @@ private theorem differentiableAt_integral_cexp_neg_half_sub_smul {V : Type*}
     DifferentiableAt ℂ (fun p : (E →L[ℝ] E →L[ℝ] ℂ) × (E →L[ℝ] ℂ) ↦
       ∫ x, cexp (-p.1 x x / 2 - p.2 x) • Φ x ∂μ) (Q₀, v₀) := by
   obtain ⟨q, hαq, hqr⟩ := exists_between hαr
-  obtain ⟨U, hU, hQU, hUq⟩ := exists_isOpen_forall_mul_norm_sq_le e hqr hQ₀
+  obtain ⟨U, hU, hQU, hUq⟩ := ContinuousLinearMap.exists_isOpen_forall_mul_norm_sq_le e hqr hQ₀
   have h₁ : ∀ A, Differentiable ℂ fun p : (E →L[ℝ] E →L[ℝ] ℂ) × (E →L[ℝ] ℂ) ↦ p.1 A A := fun A ↦
     (differentiable_apply (F := ℂ) A).comp
       ((differentiable_apply (F := E →L[ℝ] ℂ) A).comp differentiable_fst)
@@ -377,11 +379,16 @@ private theorem differentiableAt_integral_cexp_neg_half_sub_smul {V : Type*}
   -- the families as functions with given types: their unification with the projections times out
   let Q : (E →L[ℝ] E →L[ℝ] ℂ) × (E →L[ℝ] ℂ) → E →L[ℝ] E →L[ℝ] ℂ := Prod.fst
   let w : (E →L[ℝ] E →L[ℝ] ℂ) × (E →L[ℝ] ℂ) → E →L[ℝ] ℂ := Prod.snd
-  have hQq : ∀ p ∈ Prod.fst ⁻¹' U, ∀ A, q * ‖e A‖ ^ 2 ≤ (Q p A A).re := fun p hp ↦ hUq p.1 hp
-  have h := DifferentiableOn.integral_cexp_neg_half_sub_smul μ e hU' (Q := Q) (w := w)
+  have hb : ∀ p ∈ Prod.fst ⁻¹' U, ∃ C W, ∀ᶠ p' in nhdsWithin p (Prod.fst ⁻¹' U),
+      IsGaussianBounded μ e (Q p') (w p') Φ q α C W := fun p hp ↦ by
+    obtain ⟨C, hC⟩ := h₃ p hp
+    refine ⟨C, W, ?_⟩
+    filter_upwards [hC, self_mem_nhdsWithin] with p' hp' hU
+    exact { re_form_ge := hUq p'.1 hU, norm_functional_le := hp', aestronglyMeasurable := hΦm,
+            norm_integrand_le := hΦ }
+  have h := differentiableOn_integral_cexp_neg_half_sub_smul μ e hU' (Q := Q) (w := w)
     (Φ := fun _ ↦ Φ) (fun A ↦ (h₁ A).differentiableOn) (fun A ↦ (h₂ A).differentiableOn)
-    (fun A ↦ differentiableOn_const _) hαq hQq h₃ (fun _ _ ↦ hΦm)
-    fun _ _ ↦ ⟨W, .of_forall fun _ ↦ hΦ⟩
+    (fun A ↦ differentiableOn_const _) hαq hb
   exact h.differentiableAt (hU'.mem_nhds (x := (Q₀, v₀)) hQU)
 
 /-- **Holomorphy in `(Q, v)`** (`lem:complex-gaussian`(iii)), at a point: if `Re Q₀ - α ≥ q > 0`,

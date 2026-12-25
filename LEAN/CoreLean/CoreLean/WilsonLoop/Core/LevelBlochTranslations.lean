@@ -43,6 +43,8 @@ upstream's tower of lattices (`towerTranslationHom`, from the centres of the cel
 * `ZeroCouplingSetting.towerTranslationHom_injective`: `ψ_j` is injective.
 * `ZeroCouplingSetting.up_towerTranslationHom`, `up_cast_levelTranslationHom`: `L ψ_{j+1} = ψ_j`
   and `ψ_j = L φ_j`.
+* `ZeroCouplingSetting.towerTranslationHom_intCast`: `ψ_j` multiplies the integer coordinates by
+  `L^{n+1-j}`.
 * `ZeroCouplingSetting.towerTranslationHom_zero`: on the fine lattice, `ψ_0 a` is the centre of
   the cell of `a`.
 * `ZeroCouplingSetting.isUnitary_levelBondRep`, `isComplexification_levelBondRep`: the
@@ -165,6 +167,21 @@ theorem up_towerTranslationHom {n m j : ℕ} (hj : j ≤ n)
   rw [P.towerTranslationHom_apply (Nat.succ_le_succ hj),
     P.towerTranslationHom_apply (Nat.le_succ_of_le hj)]
   exact Scales.up_cast_cellCentreHom_succ _ (Nat.succ_le_succ hj) _ a
+
+/-- **The translations of `T^{(n+1)}` on the level `j` of the tower in integer coordinates**:
+`ψ_j` multiplies the integer coordinates by `L^{n+1-j}` (`Scales.cellCentreHom_apply`,
+`blockCtr_eq_intCast`). -/
+theorem towerTranslationHom_intCast {n m j : ℕ} (hj : j ≤ n + 1) (z : Fin 4 → ℤ) :
+    P.towerTranslationHom n m j (fun μ ↦ (z μ : ZMod ((P.chainScales n m).cellNum (n + 1)))) =
+      fun μ ↦ ((L ^ (n + 1 - j) * z μ : ℤ) : ZMod (P.levelSize n m j)) := by
+  have hk := P.succ_le_chainScales_k m (Fin.last n)
+  rw [P.towerTranslationHom_apply hj, ← Site.cast_intCast
+    (Scales.cellNum_eq_nn (P.le_chainScales_k m hj))]
+  congr 1
+  funext μ
+  rw [Scales.cellCentreHom_apply]
+  exact_mod_cast blockCtr_eq_intCast
+    ((P.chainScales n m).L_pow_sub_mul_cellNum hj (hk.trans (Nat.le_add_left _ _))) rfl
 
 /-- **`ψ_j = L φ_j`** (Step 1 of `S-prop:one-loop-window`): the translations of `T^{(n+1)}` on the
 lattice `T^{(j)}` of the tower are `L` times those on `T^{(j+1)}` through which the normalisation

@@ -253,8 +253,8 @@ theorem half_invBilinDual_re_sub_half_re_complexInvForm_le {V : Type*} [NormedAd
     rw [e1, e2]
     linarith
   · have := hQq x
-    simp only [sub_apply, smul_apply, reForm_apply, LinearMap.BilinMap.toQuadraticMap_apply,
-      innerₗ_apply_apply, real_inner_self_eq_norm_sq, smul_eq_mul]
+    simp only [sub_apply, smul_apply, reForm_apply,
+      InnerProductSpace.toQuadraticMap_innerₗ_apply, smul_eq_mul]
     linarith
   · rw [map_sub, map_smul, InnerProductSpace.associated_toQuadraticMap_innerₗ]
     simp only [LinearMap.sub_apply, LinearMap.smul_apply, hQ.1.associated_reForm, smul_eq_mul,

@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
+public import CoreLean.WilsonLoop.Core.FibreSymbolGramInverse
 public import CoreLean.WilsonLoop.Core.LevelAverageComposite
 public import CoreLean.WilsonLoop.Core.LevelLinearSetting
 public import CoreLean.WilsonLoop.Core.TowerAverageSymbol
@@ -8,8 +8,6 @@ public import CoreLean.WilsonLoop.Core.TowerGaugeAverageSymbol
 public import CoreLean.WilsonLoop.Core.TowerGradientSymbol
 public import CoreLean.WilsonLoop.Core.TowerPropagatorSymbol
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
-public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSchur
-public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
 
 /-!
 # The Landau system of the lift at `U = 1` and its symbols
@@ -439,26 +437,17 @@ theorem hasFibreSymbol_chainAverageKerProjOne (n : ℕ)
   have hQai (m : ℕ) :=
     (P.isIntertwiningMap_chainAverageOne (n := n) (m := m)).extendHom_adjoint_translationL2
       (LieSpace.realForm G.lieInput_of_compactSpace) (LieSpace.realForm G.lieInput_of_compactSpace)
-  -- the symbols `q^*` of `Qᵀ`, `qq^*` of `QQᵀ` and `(qq^*)⁻¹` of `(QQᵀ)⁻¹`
+  -- the symbols `q^*` of `Qᵀ` and `(qq^*)⁻¹` of `(QQᵀ)⁻¹`
   have hQa := hq.adjoint _ _ (.of_forall hQi)
-  have hQQ := hQa.comp hq (.of_forall hQai)
-  have hM := hQQ.ringInverse (.of_forall fun m ↦ (hQi m).comp (hQai m)) (.of_forall fun m ↦ by
-    rw [← RealForm.extendHom_comp, RealForm.extendHom_self]
-    simpa only [RealForm.extendAlgHom_apply] using (P.isUnit_chainAverageOne_comp_adjoint n m).map
-      (cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))).extendAlgHom)
+  have hM := hq.ringInverse_comp_adjoint _ _ (.of_forall hQi)
+    (.of_forall fun m ↦ P.surjective_seqComp_chainLevelStep_one m le_rfl)
+  have hMi (m : ℕ) :=
+    ((P.isIntertwiningMap_chainAverageOne (n := n) (m := m)).comp
+      ((P.isIntertwiningMap_chainAverageOne (n := n) (m := m)).adjoint
+        isUnitary_translationL2 isUnitary_translationL2)).ringInverse.extendHom_translationL2
+      (LieSpace.realForm G.lieInput_of_compactSpace) (LieSpace.realForm G.lieInput_of_compactSpace)
   have hK := (HasFibreSymbol.id atTop _).sub ((hq.comp hM (.of_forall hQi)).comp hQa
-    (.of_forall fun m ↦ ((hQi m).comp (hQai m)).ringInverse.comp (hQi m)))
-  -- `q(p)q(p)^*` is invertible
-  have hu (p : EuclideanSpace ℝ (Fin 4)) : IsUnit (q p ∘ₗ
-      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
-        (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (q p)) := by
-    have := (RealForm.isUnit_adjoint_comp_self_iff
-      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1))))))
-      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))) _).2
-      (RealForm.injective_adjoint_of_surjective
-        (e := cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1)))))
-        (e' := cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (hsurj p))
-    rwa [RealForm.adjoint_adjoint] at this
+    (.of_forall fun m ↦ (hMi m).comp (hQi m)))
   have hqa : Continuous fun p ↦ (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
       (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (q p) :=
     (RealForm.continuous_adjoint _ _).comp hc
@@ -468,17 +457,9 @@ theorem hasFibreSymbol_chainAverageKerProjOne (n : ℕ)
       RealForm.extend_sub, RealForm.extend_id,
       ← RealForm.extendHom_self (f := LinearMap.adjoint _ ∘ₗ _),
       RealForm.extendHom_comp (e' := cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))),
-      RealForm.extendHom_comp (e' := cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))),
-      RealForm.extendHom_self (f := Ring.inverse _), RealForm.extend_ringInverse,
-      ← RealForm.extendHom_self (f := _ ∘ₗ _),
-      RealForm.extendHom_comp (e' := cellForm (Fin 4 × Site (P.levelSize n m 0)))]
-  · have hqq := hc.linearMap_comp hqa
-    have hinv : Continuous fun p ↦ Ring.inverse (q p ∘ₗ
-        (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
-          (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (q p)) :=
-      continuous_iff_continuousAt.2 fun p ↦
-        ContinuousAt.comp (x := p) (Module.End.continuousAt_ringInverse (hu p)) hqq.continuousAt
-    exact continuous_const.sub (hqa.linearMap_comp (hinv.linearMap_comp hc))
+      RealForm.extendHom_comp (e' := cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))]
+  · exact continuous_const.sub (hqa.linearMap_comp
+      ((hc.ringInverse_comp_realFormAdjoint _ _ hsurj).linearMap_comp hc))
   · simp only [hper ℓ hℓ]
 
 /-- **The symbol of the criticality operator `E₂ = Π 𝐇(1)`** (Supplement `S-sec:symbols`,
@@ -698,6 +679,18 @@ theorem topFieldCast_apply (n m : ℕ)
     P.topFieldCast n m B =
       WithLp.toLp 2 (formCast _ (Scales.cellNum_eq_nn (P.le_chainScales_k m le_rfl)) B) :=
   rfl
+
+open scoped RealInnerProductSpace in
+/-- The fields transported to the top lattice of the tower have the unit-spacing pairing
+of the original fields (`S-eq:current-leg`). -/
+theorem inner_topFieldCast (n m : ℕ)
+    (B D : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
+      LieSpace G.lieInput_of_compactSpace) :
+    ⟪P.topFieldCast n m B, P.topFieldCast n m D⟫ = ∑ b, ⟪B b, D b⟫ := by
+  rw [topFieldCast_apply, topFieldCast_apply, PiLp.inner_apply]
+  exact Fintype.sum_equiv ((Equiv.refl _).prodCongr
+    (Site.castEquiv (Scales.cellNum_eq_nn (P.le_chainScales_k m le_rfl)).symm))
+    _ _ fun _ ↦ rfl
 
 /-- **The reading of the top fields commutes with the translations of the top lattice**: the
 translations of `T^{(n+1)}` act on the level `n + 1` of the tower through the cast

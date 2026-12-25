@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.TreatedBoxRegion
-public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConstNe
 public import CoreLean.WilsonLoop.Lattice.RootedForestSlice
 
 /-!
@@ -195,10 +195,11 @@ theorem measurable_boxDensity [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 𝔫
     (measurable_boxNormaliser H).ennreal_toReal
 
 variable (ℓ P X R) in
-/-- Almost every field of `boxHaar` equals `1` on `G_r`. -/
-theorem ae_boxHaar_eq_one : ∀ᵐ v ∂ℓ.boxHaar P X G R,
-    ∀ b : ℓ.treatedBoxBonds P X, ↑b ∈ ℓ.boxGaugeTreeAt P X R → v b = 1 :=
-  Measure.ae_piDiracOn _ 1 (haar G)
+/-- **Almost every field of `boxHaar` is in the slice**: it equals `1` on `G_r` (Core,
+`def:box-weight`(ii)). -/
+theorem ae_boxHaar_mem_slice :
+    ∀ᵐ v ∂ℓ.boxHaar P X G R, v ∈ GField.slice (ℓ.treatedBoxBonds P X) (ℓ.boxGaugeTreeAt P X R) :=
+  GField.ae_mem_slice (haar G)
 
 /-- **The density of `ν^r_X`** (Core, `def:box-weight`(ii)): `ν^r_X` has the density `w^r_X/𝒩^r_X`
 with respect to the Haar measure `boxHaar` of the slice, as a real function.  Where `𝒩^r_X = 0` both
@@ -226,12 +227,9 @@ theorem boxMeasureAt_eq_withDensity [NeZero N] (V : GField G (C.cellNum n)) :
       fun v ↦ ENNReal.ofReal (ℓ.boxDensity P X 𝔫 R s (GField.glue _ v V)) := by
   rw [boxMeasureAt_eq_withDensity_div]
   refine withDensity_congr_ae ?_
-  filter_upwards [ℓ.ae_boxHaar_eq_one P X R] with v hv
-  have h1 : ∀ b ∈ ℓ.boxGaugeTreeAt P X R,
-      GField.glue (ℓ.treatedBoxBonds P X) v V b.1 b.2 = 1 := fun b hb ↦ by
-    have hbB := F.mem_of_containsBondsAt containsBondsAt_treatedBoxBonds hb
-    rw [GField.glue_of_mem hbB]
-    exact hv ⟨b, hbB⟩ hb
+  filter_upwards [ℓ.ae_boxHaar_mem_slice P X R] with v hv
+  have h1 := (GField.restrict_mem_slice_iff (V := GField.glue _ v V)
+    (F.subset_of_containsBondsAt containsBondsAt_treatedBoxBonds)).1 (by rwa [GField.restrict_glue])
   rw [boxDensity_of_eq_one F h1, boxNormaliser_glue]
 
 section Average
@@ -333,14 +331,14 @@ variable {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
 include hX
 
 /-- **The bijection of `lem:box-slice`** (Core): for a small and old `X`, `(v, u) ↦ v^u` maps the
-pairs of a field `v` on the bonds with an end in `Λ_X` which equals `1` on `G_r` and of a gauge
-transformation `u` of the points of `T^{(n)}` in `Λ_X` bijectively onto the fields on these
-bonds. -/
+pairs of a field `v` on the bonds with an end in `Λ_X` which equals `1` on `G_r` (`GField.slice`)
+and of a gauge transformation `u` of the points of `T^{(n)}` in `Λ_X` bijectively onto the fields on
+these bonds. -/
 theorem bijOn_smul_box :
     Set.BijOn
       (fun p : (ℓ.treatedBoxBonds P X → G.carrier) × GaugeTransform G.carrier (C.cellNum n) ↦
         p.2 • p.1)
-      ({v | ∀ b : ℓ.treatedBoxBonds P X, ↑b ∈ ℓ.boxGaugeTreeAt P X R → v b = 1} ×ˢ
+      (GField.slice (ℓ.treatedBoxBonds P X) (ℓ.boxGaugeTreeAt P X R) ×ˢ
         ↑(GaugeTransform.trivialOff (K := G.carrier)
           (ℓ.treatedBoxPoints P X : Set (Site (C.cellNum n)))))
       Set.univ :=
@@ -426,10 +424,8 @@ theorem rBoxDensity_le [NeZero N] {k : ℝ} (hk : 0 ≤ k) {V : GField G (C.cell
   refine prod_le_prod₀ (fun X _ ↦ ?_) fun X hX ↦ ?_
   · exact measurableOrConst_mem (f := ℓ.boxDensity P X 𝔫 (r X) s) (s := Set.Ici 0)
       (fun V ↦ boxDensity_nonneg V) Set.self_mem_Ici V
-  · by_cases hm : Measurable (ℓ.boxDensity P X 𝔫 (r X) s)
-    · rw [measurableOrConst_of_measurable hm]
-      exact h X hX
-    · rwa [measurableOrConst_of_not_measurable hm]
+  · rcases measurableOrConst_apply_eq_or (ℓ.boxDensity P X 𝔫 (r X) s) 0 V with e | e <;> rw [e]
+    exacts [h X hX, hk]
 
 end Label
 

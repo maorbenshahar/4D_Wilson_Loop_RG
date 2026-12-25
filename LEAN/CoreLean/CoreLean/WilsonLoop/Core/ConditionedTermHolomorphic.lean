@@ -14,15 +14,17 @@ linear in `Γ₀`, the source `B` is complex multilinear in `(Γ, T)`, and a mea
 through `Q ã = ½(⟨·, Γ₀ã⟩ + ⟨ã, Γ₀ ·⟩)`, complex linear in `Γ₀` and in the function
 `incl μ₀ + i incl ν₀` with values in `W`, since the pairing is the restriction of a complex bilinear
 form (`FibrePairing.form`).  The conditioned term is then a Gaussian integral of a holomorphic
-family (`DifferentiableOn.complexGaussianTiltedIntegral`), and `norm_condTerm_le_exp_sourceRate`
-dominates it locally uniformly.
+family (`ProbabilityTheory.differentiableOn_complexGaussianTiltedIntegral`), and
+`norm_condTerm_le_exp_sourceRate` dominates it locally uniformly.
 
 ## Main definitions
 
-* `ConditioningOperators.IsHolomorphicMean c U a`: a family of means `ã = μ₀ + iν₀` with a
+* `FibrePairing.IsHolomorphicMean c U a`: a family of means `ã = μ₀ + iν₀` with a
   holomorphic complex extension, locally bounded;
-* `ConditioningOperators.IsHolomorphicIntegrand U α Φ`: a holomorphic family of Borel integrands,
+* `IsHolomorphicIntegrand U α Φ`: a holomorphic family of Borel integrands,
   `‖Φ_x(A)‖ ≤ V e^{α‖A‖²/2}` with a locally bounded `V`.
+
+Both have constructors `of_forall_norm_le` from one bound for all the parameters.
 
 ## Main statements
 
@@ -66,16 +68,16 @@ theorem FibrePairing.differentiableOn_fieldPairing (A : T → F) {v : X → T �
   exact DifferentiableOn.fun_sum fun b _ ↦
     (c.form (c.incl (A b))).differentiable.comp_differentiableOn (differentiableOn_pi.1 hv b)
 
-namespace ConditioningOperators
-
-variable {S₀ : Finset T} {O : X → ConditioningOperators T W}
-
 /-! ### Holomorphic families of means and of integrands -/
+
+section Families
+
+variable {S₀ : Finset T}
 
 /-- **A holomorphic family of means** `ã(x) = μ₀(x) + iν₀(x)` on the fields on `S₀` (Core,
 `def:data-mean`: "holomorphic in `λ`", with bounded parts). -/
-structure IsHolomorphicMean (c : FibrePairing F W) (U : Set X) (a : X → (S₀ → F) × (S₀ → F)) :
-    Prop where
+structure FibrePairing.IsHolomorphicMean (c : FibrePairing F W) (U : Set X)
+    (a : X → (S₀ → F) × (S₀ → F)) : Prop where
   /-- The complex extension `incl μ₀ + i incl ν₀` is holomorphic. -/
   differentiableOn :
     DifferentiableOn ℂ (fun x ↦ c.fieldIncl (a x).1 + Complex.I • c.fieldIncl (a x).2) U
@@ -97,23 +99,41 @@ structure IsHolomorphicIntegrand {E' : Type*} [NormedAddCommGroup E'] [NormedSpa
   exists_norm_le : ∀ x ∈ U, ∃ V, ∀ᶠ y in 𝓝[U] x, ∀ A,
     ‖Φ y A‖ ≤ V * Real.exp (α * ‖WithLp.toLp 2 A‖ ^ 2 / 2)
 
-section Comp
+variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℂ E'] [FiniteDimensional ℝ F]
+  [MeasurableSpace F] [BorelSpace F] {a : X → (S₀ → F) × (S₀ → F)} {α : ℝ} {Φ : X → (S₀ → F) → E'}
 
 variable {X' : Type*} [NormedAddCommGroup X'] [NormedSpace ℂ X'] {U' : Set X'} {π : X' → X}
 
-omit [Fintype T]
+omit [Fintype T] [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] in
+/-- A family of means with a holomorphic complex extension and bounded parts is holomorphic. -/
+theorem FibrePairing.IsHolomorphicMean.of_forall_norm_le {d : ℝ}
+    (ha : DifferentiableOn ℂ (fun x ↦ c.fieldIncl (a x).1 + Complex.I • c.fieldIncl (a x).2) U)
+    (hd : ∀ x ∈ U, ‖WithLp.toLp 2 (a x).1‖ + ‖WithLp.toLp 2 (a x).2‖ ≤ d) :
+    c.IsHolomorphicMean U a :=
+  ⟨ha, fun _ _ ↦ ⟨d, eventually_nhdsWithin_of_forall hd⟩⟩
 
+omit [Fintype T] in
+/-- A family of Borel integrands which is holomorphic at every field and has one bound of the growth
+`α` for all the parameters is a holomorphic family of integrands. -/
+theorem IsHolomorphicIntegrand.of_forall_norm_le {V : ℝ}
+    (hd : ∀ A, DifferentiableOn ℂ (fun x ↦ Φ x A) U)
+    (hm : ∀ x ∈ U, AEStronglyMeasurable (Φ x) volume)
+    (hV : ∀ x ∈ U, ∀ A, ‖Φ x A‖ ≤ V * Real.exp (α * ‖WithLp.toLp 2 A‖ ^ 2 / 2)) :
+    IsHolomorphicIntegrand U α Φ :=
+  ⟨hd, hm, fun _ _ ↦ ⟨V, eventually_nhdsWithin_of_forall hV⟩⟩
+
+omit [Fintype T] [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] in
 /-- A holomorphic family of means along a holomorphic map of the parameters. -/
-theorem IsHolomorphicMean.comp {a : X → (S₀ → F) × (S₀ → F)} (h : IsHolomorphicMean c U a)
+theorem FibrePairing.IsHolomorphicMean.comp (h : c.IsHolomorphicMean U a)
     (hπ : DifferentiableOn ℂ π U') (hmaps : Set.MapsTo π U' U) :
-    IsHolomorphicMean c U' (a ∘ π) where
+    c.IsHolomorphicMean U' (a ∘ π) where
   differentiableOn := h.differentiableOn.comp hπ hmaps
   exists_norm_le x hx := (h.exists_norm_le _ (hmaps hx)).imp fun _ hd ↦
     ((hπ.continuousOn x hx).tendsto_nhdsWithin hmaps).eventually hd
 
+omit [Fintype T] in
 /-- A holomorphic family of integrands along a holomorphic map of the parameters. -/
-theorem IsHolomorphicIntegrand.comp {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℂ E']
-    [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] {α : ℝ} {Φ : X → (S₀ → F) → E'}
+theorem IsHolomorphicIntegrand.comp
     (h : IsHolomorphicIntegrand U α Φ) (hπ : DifferentiableOn ℂ π U')
     (hmaps : Set.MapsTo π U' U) : IsHolomorphicIntegrand U' α (Φ ∘ π) where
   differentiableOn A := (h.differentiableOn A).comp hπ hmaps
@@ -121,7 +141,23 @@ theorem IsHolomorphicIntegrand.comp {E' : Type*} [NormedAddCommGroup E'] [Normed
   exists_norm_le x hx := (h.exists_norm_le _ (hmaps hx)).imp fun _ hV ↦
     ((hπ.continuousOn x hx).tendsto_nhdsWithin hmaps).eventually hV
 
-end Comp
+omit [Fintype T] [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] in
+/-- A holomorphic family of means is one on every smaller set of parameters. -/
+theorem FibrePairing.IsHolomorphicMean.mono {V : Set X} (h : c.IsHolomorphicMean U a) (hV : V ⊆ U) :
+    c.IsHolomorphicMean V a :=
+  h.comp (π := id) differentiableOn_id hV
+
+omit [Fintype T] in
+/-- A holomorphic family of integrands is one on every smaller set of parameters. -/
+theorem IsHolomorphicIntegrand.mono {V : Set X} (h : IsHolomorphicIntegrand U α Φ) (hV : V ⊆ U) :
+    IsHolomorphicIntegrand V α Φ :=
+  h.comp (π := id) differentiableOn_id hV
+
+end Families
+
+namespace ConditioningOperators
+
+variable {S₀ : Finset T} {O : X → ConditioningOperators T W}
 
 /-- `⟨A, Γ₀ A'⟩` is holomorphic where `Γ₀` is. -/
 theorem differentiableOn_gammaForm (h : DifferentiableOn ℂ (fun x ↦ (O x).gammaZero) U)
@@ -195,30 +231,28 @@ variable {γ η CB α : ℝ} [FiniteDimensional ℝ F] [MeasurableSpace F] [Bore
 the proof): on an open set with the bounds of the operators, for a holomorphic mean and a
 holomorphic family of integrands of the growth `α < γ/4`. -/
 theorem differentiableOn_condTerm (h : IsWalkBoundedOn c S₀ O U γ η CB) (hU : IsOpen U)
-    (hγ : 0 < γ) (hCB : 0 ≤ CB) (hαγ : α < γ / 4) (ha : IsHolomorphicMean c U a)
+    (hγ : 0 < γ) (hCB : 0 ≤ CB) (hαγ : α < γ / 4) (ha : c.IsHolomorphicMean U a)
     (hΦ : IsHolomorphicIntegrand U α Φ) (Y : T → F) :
     DifferentiableOn ℂ (fun x ↦ (O x).condTerm c S₀ (a x) (Φ x) Y) U := by
-  refine DifferentiableOn.complexGaussianTiltedIntegral volume
+  refine differentiableOn_complexGaussianTiltedIntegral volume
     (PiLp.continuousLinearEquiv 2 ℝ fun _ : S₀ ↦ F).symm
     hU (fun A ↦ differentiableOn_condForm h.differentiableOn_gammaZero A A)
     (fun A ↦ (differentiableOn_source h.differentiableOn_gamma h.differentiableOn_invSqrt Y A).add
       (differentiableOn_complexDualMap_condForm h.differentiableOn_gammaZero ha.differentiableOn A))
-    hΦ.differentiableOn (fun x _ ↦ (O x).isSymmForm_condForm c S₀) (by positivity : 0 < γ / 4)
-    h.re_condForm_ge (fun x hx ↦ ?_) hαγ hΦ.aestronglyMeasurable hΦ.exists_norm_le
+    hΦ.differentiableOn (fun x _ ↦ (O x).isSymmForm_condForm c S₀) (by positivity : 0 < γ / 4) hαγ
+    fun x hx ↦ ?_
   obtain ⟨d, hd⟩ := ha.exists_norm_le x hx
-  refine ⟨CB * ‖WithLp.toLp 2 Y‖ + CB * d, ?_⟩
-  filter_upwards [hd, self_mem_nhdsWithin] with y hy hyU A
-  rw [add_apply, add_mul]
-  refine (norm_add_le _ _).trans (add_le_add (h.norm_source_le y hyU Y A)
-    ((h.norm_complexDualMap_condForm_le hyU (a y) A).trans ?_))
-  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hy hCB) (norm_nonneg _)
+  obtain ⟨V, hV⟩ := hΦ.exists_norm_le x hx
+  refine ⟨CB * ‖WithLp.toLp 2 Y‖ + CB * d, V, ?_⟩
+  filter_upwards [hd, hV, self_mem_nhdsWithin] with y hy hyV hyU
+  exact (h.isWalkBounded y hyU).isGaussianBounded hCB hy (hΦ.aestronglyMeasurable y hyU) hyV Y
 
 /-- **The conditioned integral `f` is holomorphic** in the parameters (Core, `lem:activity-term`
 and `lem:data-mean`(iii)): under the hypotheses of `differentiableOn_condTerm`, for numbers with
 `IsCondSmall`; the bound of `norm_condTerm_le_exp_sourceRate` dominates the conditioned term
 locally uniformly. -/
 theorem differentiableOn_condIntegral (h : IsWalkBoundedOn c S₀ O U γ η CB) (hU : IsOpen U)
-    (hn : IsCondSmall γ α η CB) (ha : IsHolomorphicMean c U a)
+    (hn : IsCondSmall γ α η CB) (ha : c.IsHolomorphicMean U a)
     (hΦ : IsHolomorphicIntegrand U α Φ) :
     DifferentiableOn ℂ (fun x ↦ (O x).condIntegral c S₀ (a x) (Φ x)) U := by
   simp only [condIntegral_def]
@@ -226,15 +260,16 @@ theorem differentiableOn_condIntegral (h : IsWalkBoundedOn c S₀ O U γ η CB) 
     (.of_forall fun Y ↦ h.differentiableOn_condTerm hU hn.γ_pos hn.CB_nonneg
       (by linarith [hn.γ_pos, hn.α_le]) ha hΦ _)
   · obtain ⟨V, hV⟩ := hΦ.exists_norm_le x hx
-    exact (h.isCondIntegrable hn hx (hΦ.aestronglyMeasurable x hx) (hV.self_of_nhdsWithin hx)
-      (a x)).2.1
+    exact ((h.isWalkBounded x hx).isCondIntegrable hn (hΦ.aestronglyMeasurable x hx)
+      (hV.self_of_nhdsWithin hx) (a x)).2.1
   · obtain ⟨V, hV⟩ := hΦ.exists_norm_le x hx
     obtain ⟨d, hd⟩ := ha.exists_norm_le x hx
     have hs := (hV.and hd).and self_mem_nhdsWithin
     rw [hU.nhdsWithin_eq hx] at hs
     exact ⟨_, hs, _, (integrable_exp_mul_norm_sq_stdGaussian
       (hn.sourceRate_le.trans_lt (by norm_num))).const_mul _, .of_forall fun Y y hy ↦
-        h.norm_condTerm_le_exp_sourceRate hn.toIsCondRange hy.2 hy.1.1 hy.1.2 (WithLp.ofLp Y)⟩
+        (h.isWalkBounded y hy.2).norm_condTerm_le_exp_sourceRate hn.toIsCondRange hy.1.1 hy.1.2
+          (WithLp.ofLp Y)⟩
 
 /-- **The conditioned integral is holomorphic on a retract**: as `differentiableOn_condIntegral`,
 for a set `U` which need not be open but whose preimage under a holomorphic retraction `π` onto `U`
@@ -242,7 +277,7 @@ is.  The polydisc of `lem:activity-term` is such a set: its parameters `s_Δ` va
 is the projection to the other coordinates. -/
 theorem differentiableOn_condIntegral_of_retraction (h : IsWalkBoundedOn c S₀ O U γ η CB)
     {π : X → X} (hπ : Differentiable ℂ π) (hU : IsOpen (π ⁻¹' U)) (hπU : ∀ x ∈ U, π x = x)
-    (hn : IsCondSmall γ α η CB) (ha : IsHolomorphicMean c U a)
+    (hn : IsCondSmall γ α η CB) (ha : c.IsHolomorphicMean U a)
     (hΦ : IsHolomorphicIntegrand U α Φ) :
     DifferentiableOn ℂ (fun x ↦ (O x).condIntegral c S₀ (a x) (Φ x)) U := by
   have hmaps := Set.mapsTo_preimage π U

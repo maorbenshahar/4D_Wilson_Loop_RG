@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.WilsonLoop.Core.CutoffIntegralBound
 public import CoreLean.WilsonLoop.Core.StepFunctional
 public import CoreLean.WilsonLoop.Core.TrivialBackgroundField
+public import CoreLean.WilsonLoop.Core.UnitFluctIntegralBound
 
 /-!
 # The old action of a torus at the minimal configurations of its averages
@@ -47,8 +47,6 @@ the fluctuations of the step `j → j + 1`.
 
 ## Main statements
 
-* `UnitFluctData.unitGaussianNormalisation_mul_integral_le` bounds the normalisation times the
-  unit integral by the central factor times the volume of the cut-off domain times `e^C`.
 * `torusFluctIntegral_eq_exp_mul`: the fluctuation integral is `e^{-E(U_{n+1})}` times the moved
   integral; `gaussianNormalisation_mul_torusMovedIntegral_le`: `Z^{(n)}` times the moved integral is
   at most `z e^C |𝒜|`, `C` a bound of the moved exponent less `⟨A, Γ A⟩/2` on the set
@@ -96,25 +94,6 @@ theorem bddAbove_range_re_action [NeZero N] {G : GaugeGroup N} [CompactSpace G.c
     BddAbove (Set.range fun U : GField G m ↦ (CoreLean.action U.toConfig).re) :=
   (isCompact_range (Complex.continuous_re.comp
     (CoreLean.continuous_action.comp GField.continuous_toConfig))).bddAbove
-
-/-- **The normalisation times the fluctuation integral on the unit lattice** (Core,
-`eq:step-torus-identity`, [WL] `eq:gaussian-normalisation`). If the exponent less half the form is
-bounded above by `C` on the cut-off domain, cancellation of the Gaussian density gives the
-bound `z e^C |𝒜|`, where `z` is the central factor. -/
-theorem UnitFluctData.unitGaussianNormalisation_mul_integral_le [NeZero N] {G : GaugeGroup N}
-    [CompactSpace G.carrier] (hG : G.LieInput) {L m : ℕ} [NeZero (L * m)]
-    (D : UnitFluctData G L m) (hL : Odd L) (hm : 3 ≤ m)
-    (hV : IsRealUnitAverage G D.d.r L D.d.config D.d.sets.coarse)
-    {χ : ℝ → ℝ} {t C : ℝ} (hχ : IsStepCutoff χ t) (hg : 0 < D.g)
-    (hC : ∀ A ∈ fluctDomain hG D.g t, D.exponent hG A -
-      unitRealForm hG D.d D.d.sets.starBonds A / 2 ≤ C) :
-    unitGaussianNormalisation hG D.d * D.integral hG χ ≤
-      centralFactor hG D.d.r L D.d.config D.d.sets.coarse *
-        (Real.exp C * volume.real (fluctDomain hG (β := D.d.sets.starBonds) D.g t)) := by
-  have : NeZero m := ⟨by omega⟩
-  rw [unitGaussianNormalisation_eq hL hm hV, mul_assoc]
-  exact mul_le_mul_of_nonneg_left (integral_exp_mul_fluctIntegral_le hχ hg hC)
-    (centralFactor_nonneg hG _)
 
 section Torus
 

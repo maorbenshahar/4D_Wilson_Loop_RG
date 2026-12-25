@@ -1,7 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.GaussianConditioning
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormSqForm
 public import CoreLean.WilsonLoop.ForMathlib.Probability.ExpNormSq
 public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormExp
 
@@ -14,11 +12,11 @@ integrates `e^{⟨X, 𝒦X⟩}` against the standard Gaussian measure `μ₀` of
 has a small norm.  The bound depends on the rank and not on the dimension of the space of the
 fields.  This file states it for the standard Gaussian measure `ProbabilityTheory.stdGaussian` of a
 finite-dimensional real inner product space, from the statement for the Gaussian measure of a
-positive definite form (`ForMathlib/Probability/GaussianFormExp.lean`).
+positive definite form (`ForMathlib/Probability/GaussianFormExp.lean`) and
+`ProbabilityTheory.stdGaussian_eq_gaussianOfForm`.
 
 ## Main statements
 
-* `ProbabilityTheory.stdGaussian_eq_gaussianOfForm`: `μ₀` is the Gaussian measure of `‖·‖²`.
 * `ProbabilityTheory.integral_exp_half_comp_stdGaussian_le`: `∫ e^{K(Lx)/2} dμ₀ ≤ (1-θ)^{-dim F/2}`
   for `L : V → F` and a quadratic form `K` on `F` with `K(Lx) ≤ θ‖x‖²`, `0 ≤ θ < 1`;
   `integrable_exp_half_comp_stdGaussian`: the integral converges.
@@ -42,21 +40,6 @@ namespace ProbabilityTheory
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
-
-variable (V) in
-/-- **The standard Gaussian measure is the Gaussian measure of the form `‖x‖²`**: it has the
-density `Z⁻¹ e^{-‖x‖²/2}`. -/
-theorem stdGaussian_eq_gaussianOfForm :
-    stdGaussian V = gaussianOfForm (LinearMap.BilinMap.toQuadraticMap (innerₗ V)) := by
-  have hM := posDef_toQuadraticMap_innerₗ V
-  rw [← map_stdGaussian_eq_gaussianOfForm hM (T := ContinuousLinearMap.id ℝ V) fun ℓ ↦ ?_]
-  · simp
-  · obtain ⟨y, rfl⟩ := (InnerProductSpace.toDual ℝ V).surjective ℓ
-    rw [QuadraticMap.invBilinDual_apply, (QuadraticMap.associatedInv_eq_iff
-      hM.nondegenerate_associated (w := y)).2 fun x ↦ ?_]
-    · simp
-    · rw [associated_toQuadraticMap_innerₗ]
-      rfl
 
 /-- `e^{K(Lx)/2}` is integrable for the standard Gaussian measure of `V`, for a linear map
 `L : V → F` and a quadratic form `K` on `F` with `K(Lx) ≤ θ‖x‖²`, `θ < 1`: it is at most

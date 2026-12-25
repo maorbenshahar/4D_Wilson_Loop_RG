@@ -1,11 +1,12 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ChainTorusSides
+public import CoreLean.WilsonLoop.Core.CurrentFibreTrace
 public import CoreLean.WilsonLoop.Core.CurrentTermSplit
-public import CoreLean.WilsonLoop.Core.CurrentWard
 public import CoreLean.WilsonLoop.Core.GaugeParameterSymbol
 public import CoreLean.WilsonLoop.Core.HessianDifference
 public import CoreLean.WilsonLoop.Core.HessianDifferenceOne
+public import CoreLean.WilsonLoop.Core.OneLoopFibreShift
 public import CoreLean.WilsonLoop.Core.PolarisationSplitSum
 
 /-!
@@ -21,15 +22,19 @@ vertex `τ = Q_{j+1} Θ₁` and the loop `R̃ = Q_{j+1} 𝓕_{jj} Q_{j+1}^T`, co
 `a + b ≤ 2` (step (d)), bounds them by `S-lem:one-loop-lipschitz`, and shows that `τ` annihilates
 the gradients (step (e)).
 
-From the finite trace calculation this file derives the two torus means
+From the trace calculation and the estimates of step (d) this file derives the two torus means
 (`exists_planeWaveSymbol_vertex_add_loop_eq_torusMean`) and the split of `currentStepSymbol j`
 along the minimal form (`exists_currentPolarisationSplit_currentStepSymbol`). The means converge
 to the integrals by `S-lem:infinite-volume`, with the bounds of `S-lem:one-loop-lipschitz`.
 
 ## Main statements
 
-* `ZeroCouplingSetting.exists_oneLoopFibreSymbol_vertex_add_loop`: the finite trace calculation
-  and pure-gauge identity on the tori (**sorried**).
+* `ZeroCouplingSetting.exists_oneLoopFibreSymbol_windowCurrentTrace` gives the symbols
+  and estimates of the two orders in the explicit traces (**sorried**).
+* `ZeroCouplingSetting.exists_oneLoopFibreSymbol_windowMatrix` puts both orders
+  in the convention of `S-sec:symbols` by a change of summation variable.
+* `ZeroCouplingSetting.exists_oneLoopFibreSymbol_vertex_add_loop` derives the finite
+  split and pure-gauge identity on the tori.
 * `ZeroCouplingSetting.exists_planeWaveSymbol_vertex_add_loop_eq_torusMean`: **steps (c)–(e) on the
   tori**: there is `M ≥ 0` such that in the regime, at every level `j`, the coset sums of the
   symbol of the vertex and the loop at a momentum `p ≢ 0` of the chain are
@@ -47,13 +52,10 @@ to the integrals by `S-lem:infinite-volume`, with the bounds of `S-lem:one-loop-
 
 ## Implementation notes
 
-* **The integrands are existential.**  The source's integrands are the products of the symbols of
-  the regular factors (`𝒞(1)`, `𝒫`, `H`, `G`, `C_G`, `Q`, `A₁`, …) and of the singular factors
-  `Π_D`, `φ = (∂^T ∂)⁻¹ ∂^T`, `∂(∂^T ∂)⁻¹`, `(∂^T ∂)⁻¹` of degrees `0, 1, 1, 2`. The products
-  are not yet defined in Lean.  What the statement fixes is the leg, the symbol `Δ̂_{j+1}` of the
-  minimal form, the form of the split (one vertex `τ`, as in the source), the class of the
-  integrands with a constant uniform in the level `j`, and the vanishing of the vertex on the
-  gradients.
+* The finite summands are `windowVertexTrace` and `windowLoopTrace`. They use the same
+  family `windowStepGamma` as the independent-current determinant. The two orders of
+  differentiation may produce different internal shifts. The only open step is to
+  exhibit their periodic symbols with the degree-two bounds, pointwise off `ℤψ_q`.
 * **The vertex vanishes on the gradients at every momentum**: the source's `τ(p) v(p) = 0`
   (step (e)) follows for the integral at every `θ` from the finite identity for the vertex sum.
   The corresponding identity for the full second order holds independently on every torus
@@ -88,6 +90,71 @@ variable (P : ZeroCouplingSetting G L)
 
 /-! ### Steps (c)–(e) on the tori of the chain -/
 
+/-- **Symbols and uniform estimates of the explicit fibre traces**
+(Supplement `S-prop:current-terms` (d), `S-eq:theta-trace`, `S-lem:one-loop-lipschitz`).
+At each character off the external subgroup, both traces are sums of terms with
+internal lines at `χ, χ + ψ_q` and at `χ - ψ_q, χ`. Each order has total degree at
+most two. The constant is uniform in the step and in the regime.
+
+The trace of the first term in the log determinant Hessian contains the second
+derivative of the operator. In a differentiated
+inverse the two orders of the insertions give the two shifts. Reading both at `χ`
+before the change of variable would require regularity at `χ = ψ_q` for the term
+with internal line `χ - ψ_q` when `2q ≠ 0`. The equalities here are pointwise, before
+any sum over characters. -/
+theorem exists_oneLoopFibreSymbol_windowCurrentTrace [ConnectedSpace G.carrier]
+    (hsimple : G.IsSimple) :
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ j : ℕ,
+      ∃ τ τ' ρ ρ' : OneLoopFibreSymbol atTop (fun m ↦ (P.chainScales j m).cellNum (j + 1))
+          4 (Matrix (Fin 4) (Fin 4) ℂ) 2 M,
+        ∀ᶠ m in atTop, ∀ q : Site ((P.chainScales j m).cellNum (j + 1)), q ≠ 0 →
+          ∀ χ, χ ∉ AddSubgroup.zmultiples (planeWave q) →
+            P.windowVertexTrace j m q χ = τ.fibre m q χ + τ'.fibre m q (χ - planeWave q) ∧
+            P.windowLoopTrace j m q χ = ρ.fibre m q χ + ρ'.fibre m q (χ - planeWave q) := by
+  -- Independent check of the split on gradients against the full determinant.
+  have _ := @eventually_annihilates_planeWaveSymbol_windowCurrentVertex_add_loop
+  -- The defect along the current and the derivative of the compressed Hessian.
+  have _ := @PairConcrete.Data.hessianDifferenceForm_apply_swap_of_U_eq_one
+  have _ := @hessianDifference_current_of_connected
+  -- (d) The singular gauge parameter on fine modes and its degree-one bound.
+  have _ := @PairConcrete.Data.gaugeParameter_planeWave_of_U_eq_one
+  have _ := @sum_norm_gaugeParameterSymbol_sq_le
+  have _ := @momentumPeriodic_gaugeParameterSymbol
+  have _ := @continuousAt_gaugeParameterSymbol
+  -- Trace products on Bloch fibres and multiplication by regular factors.
+  have _ := @Representation.fibreTrace_eq_trace_blochFibre.{0, 0, 0, 0, 0}
+  have _ := @HasFibreSymbol.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @exists_hasFibreSymbol_chainLevelStep_one
+  have _ := @exists_hasFibreSymbol_chainGaugeInvariantHessian_one
+  have _ := @isTorusSymbolAlong_blochFibreIntegrand.{0, 0, 0, 0, 0, 0}
+  have _ := @IsOneLoopIntegrandSum.bilinear.{0, 0, 0, 0}
+  sorry
+
+/-- **The symbols of the vertex and the loop** (Supplement `S-prop:current-terms` (c)–(d),
+`S-eq:theta-trace`). The sums off the external subgroup are prescribed separately
+by the matrices of `Q Θ₁` and `Q 𝓕_{jj} Qᵀ`, before inserting the minimal symbol.
+Subtracting the external character preserves the sum and gives both orders the same
+internal momenta. The constants add. -/
+theorem exists_oneLoopFibreSymbol_windowMatrix [ConnectedSpace G.carrier]
+    (hsimple : G.IsSimple) :
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ j : ℕ,
+      ∃ τ ρ : OneLoopFibreSymbol atTop (fun m ↦ (P.chainScales j m).cellNum (j + 1))
+          4 (Matrix (Fin 4) (Fin 4) ℂ) 2 M,
+        ∀ᶠ m in atTop, ∀ q : Site ((P.chainScales j m).cellNum (j + 1)), q ≠ 0 →
+          ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q), τ.fibre m q χ =
+            P.windowVertexMatrix j m q ∧
+          ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q), ρ.fibre m q χ =
+            P.windowLoopMatrix j m q := by
+  obtain ⟨M, hM, h⟩ := exists_oneLoopFibreSymbol_windowCurrentTrace (L := L) hsimple
+  refine ⟨M + M, add_nonneg hM hM, ?_⟩
+  filter_upwards [h, eventually_sum_windowVertexTrace, eventually_sum_windowLoopTrace]
+    with P hP hsumτ hsumρ j
+  obtain ⟨τ, τ', ρ, ρ', ht⟩ := hP j
+  refine ⟨τ.add τ', ρ.add ρ', ?_⟩
+  filter_upwards [ht] with m hm q hq
+  exact ⟨(τ.sum_add_eq_of_shift τ' fun χ hχ ↦ (hm q hq χ hχ).1).trans (hsumτ j m q),
+    (ρ.sum_add_eq_of_shift ρ' fun χ hχ ↦ (hm q hq χ hχ).2).trans (hsumρ j m q)⟩
+
 /-- **The finite trace calculation** (Supplement `S-prop:current-terms` (c)–(e),
 `S-eq:current-leg`, `S-eq:theta-trace`, `S-sec:symbols`). The summands of `Q Θ₁` and
 `Q 𝓕_{jj} Qᵀ` have periodic symbols of total degree at most two with a uniform constant.
@@ -95,20 +162,20 @@ On large tori the vertex sum kills the gradient, and the polarisation is the nor
 sum of the split along `Δ̂`. Only the sums off the external subgroup are prescribed.
 
 The annihilation clause is the finite identity “Θ₁ B = 0 by (c)” of step (e), summed over
-the cosets other than `ℤψ_q` and followed by `Q`. The old leaf asked only for the identity
-for the integral, now deduced by `OneLoopFibreSymbol.infiniteVolumeIntegral_mulVec_eq_zero`.
+the cosets other than `ℤψ_q` and followed by `Q`. The identity for the integral is deduced
+from it by `OneLoopFibreSymbol.infiniteVolumeIntegral_mulVec_eq_zero`.
+The independent-current calculation
+`eventually_polarisation_levelCurrentLogDet_bondGradient` proves this on each block, so
+`eventually_windowVertexMatrix_mulVec_d1sym` gives it for the matrix of `Q Θ₁`.
 For the combined symbol, `eventually_annihilates_planeWaveSymbol_windowCurrentVertex_add_loop`
 proves the identity directly from gauge covariance, with the average in `windowConfig` and
 the frozen `H₁` in `stepUnitForm`. This checks the split on gradients but does not recover
 the vertex identity from it, since `Δ̂` itself annihilates gradients.
 
-Tentatively, the trace formula also covers `2q = 0`. The plane-wave symbol is sesquilinear,
-so the two external labels need not be distinct. The identification of the summands must
-include this case, even though the Ward identity already holds there.
-
-This is the remaining step for both the split and the current window limit. The summands
-are still existential. In particular the uniform estimates on the products in the traces
-and the identification of the current leg with `Qᵀ Δ` remain to be proved. -/
+The leg and the finite trace formula hold for all nonzero modes, including those of
+order two (`eventually_planeWaveSymbol_eq_sum_windowCurrentTrace`). The plane-wave
+form is sesquilinear, so the external labels need not be distinct. Only the symbols
+and bounds of `exists_oneLoopFibreSymbol_windowCurrentTrace` remain open. -/
 theorem exists_oneLoopFibreSymbol_vertex_add_loop [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ j : ℕ,
@@ -123,25 +190,17 @@ theorem exists_oneLoopFibreSymbol_vertex_add_loop [ConnectedSpace G.carrier]
               ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q),
                 polarisationSplitForm (minimalSymbol (Blocks.half L (j + 1)) (momentum q))
                   (τ.fibre m q χ) (τ.fibre m q χ) (ρ.fibre m q χ) := by
-  -- (c) The first equality of the leg and the symmetry of the defect along it.
-  have _ := @eventually_windowCurrentLeg_eq_hessLin
-  have _ := @PairConcrete.Data.hessianDifferenceForm_apply_swap_of_U_eq_one
-  have _ := @hessianDifference_current_of_connected
-  -- (e) Check the split on pure gauges against the determinant before separating the vertex.
-  have _ := @eventually_annihilates_planeWaveSymbol_windowCurrentVertex_add_loop
-  -- (d) The singular gauge parameter on fine modes and its degree-one bound.
-  have _ := @PairConcrete.Data.gaugeParameter_planeWave_of_U_eq_one
-  have _ := @sum_norm_gaugeParameterSymbol_sq_le
-  have _ := @momentumPeriodic_gaugeParameterSymbol
-  have _ := @continuousAt_gaugeParameterSymbol
-  -- Trace products on Bloch fibres and multiplication by regular factors.
-  have _ := @Representation.fibreTrace_eq_trace_blochFibre.{0, 0, 0, 0, 0}
-  have _ := @HasFibreSymbol.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @exists_hasFibreSymbol_chainLevelStep_one
-  have _ := @exists_hasFibreSymbol_chainGaugeInvariantHessian_one
-  have _ := @isTorusSymbolAlong_blochFibreIntegrand.{0, 0, 0, 0, 0, 0}
-  have _ := @IsOneLoopIntegrandSum.bilinear.{0, 0, 0, 0}
-  sorry
+  obtain ⟨M, hM, h⟩ := exists_oneLoopFibreSymbol_windowMatrix (L := L) hsimple
+  refine ⟨M, hM, ?_⟩
+  filter_upwards [h, eventually_sum_windowVertexTrace, eventually_sum_windowLoopTrace,
+    eventually_planeWaveSymbol_eq_sum_windowCurrentTrace hsimple,
+    eventually_windowVertexMatrix_mulVec_d1sym hsimple] with P hP hsumτ hsumρ hsplit hzero j
+  obtain ⟨τ, ρ, hτρ⟩ := hP j
+  refine ⟨τ, ρ, ?_⟩
+  filter_upwards [hτρ] with m hm q hq
+  obtain ⟨hτ, hρ⟩ := hm q hq
+  refine ⟨by rw [hτ]; exact hzero j m q, (hsplit j m q hq).trans ?_⟩
+  simp only [← polarisationSplitForm_sum, hτ, hρ, hsumτ, hsumρ]
 
 /-- **The coset sums of the symbol of the vertex and the loop are means of one-loop integrands**
 (Supplement `S-prop:current-terms`, steps (c)–(e) of its proof; `S-sec:symbols`, "Symbols": "the
@@ -166,17 +225,17 @@ each operator at `U = 1` is its infinite-volume symbol"): there is `M ≥ 0`, de
   `τ_m(p) = N_m^{-4} Σ_{p' ∉ ℤp} τ(p', p)`, `R̃_m(p) = N_m^{-4} Σ_{p' ∉ ℤp} R̃(p', p)` the means
   over the momenta of `T^{(j+1)}` on `𝕋_m`.
 
-**The integrands are existential, a debt.**  The source fixes them: `τ` is the integrand of the
-symbol of `Q_{j+1} Θ₁` and `R̃` that of `Q_{j+1} 𝓕_{jj} Q_{j+1}^T`.  The products of regular
-and singular factors at `U = 1` in `S-eq:theta-trace` are not yet defined in Lean,
-so the statement asserts only that some integrands of this class split the symbol; it is to be
-restated with the source's `τ` and `R̃` once those symbols exist.  The statement has the form of
-the integrand of the coset sums of the current (the means at the labels of each torus `𝕋_m`), so
-that one integrand can serve both.
+In the statement `τ` and `R̃` (`ρ`) stay existential: it does not say which integrands they are.
+In the proof they are the symbols of the two finite traces `windowVertexTrace` and
+`windowLoopTrace`, prescribed at every internal character by
+`exists_oneLoopFibreSymbol_windowCurrentTrace`. For the integral, the contribution with internal
+lines `χ - ψ_q, χ` is reindexed by `OneLoopFibreSymbol.sum_add_eq_of_shift`. The two orders then
+have the same singular set.
 
 The finite step is `exists_oneLoopFibreSymbol_vertex_add_loop`.  (c) The leg is `j₁ = 𝐇(1) A₁`
 (`eventually_windowCurrentLeg_eq_hessLin`), which is `Q_{j+1}^T Δ_{j+1} B` by the Lagrange condition
-of the minimiser `H_{j+1} B`; the vertex `⟨j₁ B, Θ₁ B⟩` and the loop `½ 𝓕_{jj}[j₁, j₁]` then have
+of the minimiser `H_{j+1} B` (`eventually_windowCurrentLeg_planeWaveField`). The vertex
+`⟨j₁ B, Θ₁ B⟩` and the loop `½ 𝓕_{jj}[j₁, j₁]` then have
 the symbols `Δ̂^* τ + τ^* Δ̂` and `Δ̂^* R̃ Δ̂`, with `τ` the symbol of `Q_{j+1} Θ₁` and `R̃` that of
 `Q_{j+1} 𝓕_{jj} Q_{j+1}^T`; along the leg, the symmetric `K(U, j)` does not change `𝓕_{jj}`
 (`PairConcrete.Data.hessianDifferenceForm_apply_swap_of_U_eq_one`), and

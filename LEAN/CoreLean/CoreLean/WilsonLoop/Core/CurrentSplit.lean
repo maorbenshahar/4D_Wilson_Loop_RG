@@ -82,7 +82,8 @@ With these, the symbol of the term of the current is `currentStepSymbol`
 * **The split of the steps (c)–(e)** of the symbol named here, that of the vertex and the loop of
   `𝓕`, is in `Core/CurrentStepOneLoop.lean`.  The source's `τ = Q_{j+1} Θ₁` and
   `R̃ = Q_{j+1} 𝓕_{jj} Q_{j+1}^T` come with the second equality `j₁ = Q_{j+1}^T Δ_{j+1} B` of
-  `S-eq:current-leg`, which is not yet stated for `windowCurrentLeg`.
+  `S-eq:current-leg`, proved on plane waves in `Core/CurrentLeg.lean`
+  (`eventually_windowCurrentLeg_planeWaveField`).
 * **The vertex and the loop are those of the corrected form.**  `𝓕` is built with the form of
   the step `stepUnitForm`, whose current term keeps `H₁` at `(U, J(U))`: with `H₁(U, j)`, as the
   source writes `S-prop:current-terms`(b), `𝓕` is not `C¹` at `(1, 0)` on the cosets `𝒪 ≠ ℤp` (a
@@ -415,7 +416,8 @@ theorem eventually_fderiv_levelCurrent_windowConfig_mem [ConnectedSpace G.carrie
 projection onto `𝔤` of `𝐇(1) A₁` (`hessLin` at `U = 1`), with `A₁` the linearisation of `U(B)`
 (`windowLinearisation`).  Along such currents the antisymmetric part of the source's form of
 `K(1, j)` vanishes (`PairConcrete.Data.hessianDifferenceForm_apply_swap_of_U_eq_one`).  The second
-equality of the source, `j₁ = Q_{j+1}^T Δ_{j+1} B`, is not yet stated.
+equality of the source, `j₁ = Q_{j+1}^T Δ_{j+1} B`, is proved on plane waves in
+`eventually_windowCurrentLeg_planeWaveField`.
 
 The leg is the projection onto the invariant currents of the derivative of `J(U(B))`, which is
 `𝐇(1) A₁` (`eventually_fderiv_levelCurrent_windowConfig`) and invariant

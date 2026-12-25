@@ -148,6 +148,15 @@ def torusGaussForm (W : GField G (S.cellNum (n + 1))) :
       (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W).toConfig)
     (torusStepSets S e he R n hn).starBonds
 
+/-- The form in Core `eq:step-torus-identity` is the real form of the unit data at the
+background, on the fluctuation bonds of the step (`def:unit-form`). -/
+theorem torusGaussForm_eq_unitRealForm (W : GField G (S.cellNum (n + 1))) :
+    torusGaussForm hr hG S e he R a₀v a₁v n hn W =
+      unitRealForm hG (torusUnitData hG S e he R r n hn
+        (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W).toConfig)
+        (torusStepSets S e he R n hn).starBonds :=
+  rfl
+
 /-- **The Jacobian ratio `𝒥(gA) / 𝒥(0)`** of the coordinates of the fluctuation (Core,
 `eq:jacobian`, `eq:fluctuation-weight`) at the reference field `V^{(n)}`. -/
 def torusJacobianRatio (g : ℝ) (W : GField G (S.cellNum (n + 1)))
@@ -216,8 +225,9 @@ theorem torusExponent_eq_fieldExponent (g : ℝ) (E : GField G S.size → ℝ)
         Real.log (torusJacobianRatio hr hG S e he R a₀v a₁v n hn g W A) +
         torusGaussForm hr hG S e he R a₀v a₁v n hn W A / 2 -
         torusBackgroundExponent hr hG S e he R a₀v a₁v n hn g E W := by
-  simp only [torusExponent, UnitFluctData.exponent, torusUnitFluctData]
-  rfl
+  rw [torusExponent]
+  simpa only [torusUnitFluctData] using!
+    (torusUnitFluctData hr hG S e he R a₀v a₁v n hn g E W).exponent_apply hG A
 
 /-- **The remainder `𝐏^{(n)}(g; A)` of the fluctuation** on the torus (Core,
 `def:fluctuation-remainder`), as the remainder of `eq:fluctuation-weight`:

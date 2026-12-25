@@ -28,7 +28,8 @@ image of the product of copies of `μ` over the coordinates off `T` under the ex
   (`Function.extend Subtype.val · fun _ ↦ a`).
 * `MeasureTheory.Measure.lintegral_piDiracOn`, `MeasureTheory.Measure.integral_piDiracOn`: the
   integrals against it.
-* `MeasureTheory.Measure.ae_piDiracOn`: almost every point equals `a` on `T`.
+* `MeasureTheory.Measure.ae_piDiracOn`: almost every point equals `a` on `T`, that is, lies in the
+  box `T.pi fun _ ↦ {a}`.
 * `MeasureTheory.Measure.measurePreserving_piDiracOn`: a map which acts on each coordinate, by a map
   preserving `μ` off `T` and fixing `a` on `T`, preserves `piDiracOn T a μ`.
 * The instances `IsProbabilityMeasure`, `IsFiniteMeasure` and `SigmaFinite` of `piDiracOn T a μ`,
@@ -215,9 +216,9 @@ theorem integral_piDiracOn [SigmaFinite μ] [MeasurableSingletonClass M] [Decida
       ∂Measure.pi fun _ : {i // i ∉ T} ↦ μ := by
   rw [piDiracOn_eq_map T a μ fun _ ↦ Iff.rfl, (measurableEmbedding_extend_val a).integral_map]
 
-/-- **Almost every point equals `a` on `T`.** -/
+/-- **Almost every point equals `a` on `T`**, that is, lies in the box `T.pi fun _ ↦ {a}`. -/
 theorem ae_piDiracOn [SigmaFinite μ] [MeasurableSingletonClass M] :
-    ∀ᵐ x ∂piDiracOn T a μ, ∀ i ∈ T, x i = a := by
+    ∀ᵐ x ∂piDiracOn T a μ, x ∈ T.pi fun _ ↦ {a} := by
   classical
   refine ae_all_iff.2 fun i ↦ ?_
   by_cases hi : i ∈ T

@@ -22,9 +22,10 @@ with `γ₂ = c_A M⁻⁴`, `α₄ = c_A E₀ M⁻⁸`, `r = t/2`, `R_Y = α₄/
 * `CubeGrid.activityPolydisc`, `CubeGrid.activityDomain`: the polydisc `|s(Δ)| < R`, `Δ ∈ σ`, of
   the parameters which vanish on the other cubes outside the centre `Z'₀`, and its product
   with the set `𝓛` of the parameters `λ` for `R = e^{κ₁+1}`.
-* `ConditioningOperators.IsWalkBoundedOn`, `IsActivityOperators`: **the bounds of the conditioning
-  operators** which the Core's proof takes from the walk expansions (its steps A–C), on a set of
-  parameters and on `activityDomain`.
+* `ConditioningOperators.IsWalkBounded`: **the bounds of the conditioning operators** which the
+  Core's proof takes from the walk expansions (its steps A–C); `IsWalkBoundedOn`,
+  `IsActivityOperators`: the operators are holomorphic with these bounds on a set of parameters, and
+  on `activityDomain`.
 * `FluctuationData.factorParamTerm`, `FluctuationData.pairParamTerm`: the terms `f_{𝐃,P,𝔠}` and
   `f_{𝐃,P}`; `FluctuationGeometry.IsActivityFactor`: the hypotheses on `𝔠`.
 * `ActivityConditions`, `IsActivitySetting`: `eq:activity-conditions` with the conditions on the
@@ -80,8 +81,9 @@ The steps D–E of the proof, which give the property for every small `c_A` and 
 * **The polydisc** is not `WilsonLoop.polydisc` (`Core/PairFamilies.lean`), the product of discs
   in all the coordinates of `ℂ^m`: here the coordinates of the centre are free and the others
   outside `σ` vanish.  For `σ = σ₀` it is a `Set.pi` of balls (`activityPolydisc_compl`).
-* **Not stated:** the continuity of `f_{𝐃,P,𝔠}` in a parameter `h` (the last paragraph of the
-  lemma, step F), owed for `lem:activity-parameters`(ii).  It does not follow from `bound`.
+* **The continuity of `f_{𝐃,P,𝔠}` in a parameter `h`** (the last paragraph of the lemma, step F),
+  which does not follow from `bound`, is in `Core/ActivityContinuity.lean`, with
+  `lem:activity-parameters`(ii).
 
 ## References
 
@@ -234,22 +236,71 @@ variable {T F W X : Type*} [Fintype T] [DecidableEq T] [NormedAddCommGroup F]
   [InnerProductSpace ℝ F] [NormedAddCommGroup W] [NormedSpace ℂ W] [NormedAddCommGroup X]
   [NormedSpace ℂ X]
 
-/-- **The bounds of the conditioning operators on a set `U` of parameters** which the Core's proof
-of `lem:activity-term` takes from the walk expansions (its steps A–C), for the bonds `S₀` of `Z₀`,
-with `B(x)Y = v(x; Y)`, the source `A ↦ ⟨A, v(x; Y)⟩`, and the norms `‖A‖² = Σ_b |A(b)|²`:
+/-- **The bounds of the conditioning operators** at one value of the parameters, which the Core's
+proof of `lem:activity-term` takes from the walk expansions (its steps A–C), for the bonds `S₀` of
+`Z₀`, with `BY = v(Y)`, the source `A ↦ ⟨A, v(Y)⟩`, and the norms `‖A‖² = Σ_b |A(b)|²`:
 
-* the operators are holomorphic on `U` (`lem:walk-expansion-parameters`, and in the forms of the
-  quadruple of the case (b));
-* (A) `Re Q(x) ≥ γ/4` (`lem:unit-localised-positivity`(ii), at `q` and `q̄`);
-* (C) `|Im Q(x)(A, A')| ≤ η ‖A‖ ‖A'‖` and `|Im ⟨A, v(x; Y)⟩| ≤ η ‖Y‖ ‖A‖` (the Core's
+* (A) `Re Q ≥ γ/4` (`lem:unit-localised-positivity`(ii), at `q` and `q̄`);
+* (C) `|Im Q(A, A')| ≤ η ‖A‖ ‖A'‖` and `|Im ⟨A, v(Y)⟩| ≤ η ‖Y‖ ‖A‖` (the Core's
   `η, η' ≤ c_η M⁻⁴`: in the case (a) the quadruple is real, in the case (b) Cauchy's estimate);
-* (B) `|⟨A, v(x; Y)⟩| ≤ C_B ‖Y‖ ‖A‖` (the Core's `‖B(s)‖₂ ≤ C + 1`, from `eq:localised-difference`,
+* (B) `|⟨A, v(Y)⟩| ≤ C_B ‖Y‖ ‖A‖` (the Core's `‖B(s)‖₂ ≤ C + 1`, from `eq:localised-difference`,
   `lem:walk-expansion-parameters`(i), `lem:parameter-walks` and the test of Schur), and
-  `|Q(x)(A, A')| ≤ C_B ‖A‖ ‖A'‖` (`‖Q(s)‖₂ ≤ ‖Q_c‖₂ + ε_M ≤ C + 1` in the same way; the step E of
+  `|Q(A, A')| ≤ C_B ‖A‖ ‖A'‖` (`‖Q(s)‖₂ ≤ ‖Q_c‖₂ + ε_M ≤ C + 1` in the same way; the step E of
   `lem:data-mean`(iii) uses it, "with `‖Q‖₂ ≤ C`").
 
 The Core proves them under `eq:activity-conditions`, with `γ = γ_f` and `C_B = C + 1` depending
 on `L` and `G`; the instance of the walk families of a step owes them. -/
+structure IsWalkBounded (O : ConditioningOperators T W) (c : FibrePairing F W) (S₀ : Finset T)
+    (γ η CB : ℝ) : Prop where
+  /-- (A) `Re Q ≥ γ/4`. -/
+  re_condForm_ge : ∀ A : S₀ → F, γ / 4 * ‖WithLp.toLp 2 A‖ ^ 2 ≤ (O.condForm c S₀ A A).re
+  /-- (C) `‖Im Q‖ ≤ η`. -/
+  abs_im_condForm_le : ∀ A A' : S₀ → F,
+    |(O.condForm c S₀ A A').im| ≤ η * ‖WithLp.toLp 2 A‖ * ‖WithLp.toLp 2 A'‖
+  /-- (B) `‖Q‖ ≤ C_B`. -/
+  norm_condForm_le : ∀ A A' : S₀ → F,
+    ‖O.condForm c S₀ A A'‖ ≤ CB * ‖WithLp.toLp 2 A‖ * ‖WithLp.toLp 2 A'‖
+  /-- (B) `‖B‖ ≤ C_B`. -/
+  norm_source_le : ∀ (Y : T → F) (A : S₀ → F),
+    ‖O.source c S₀ Y A‖ ≤ CB * ‖WithLp.toLp 2 Y‖ * ‖WithLp.toLp 2 A‖
+  /-- (C) `‖Im B‖ ≤ η`. -/
+  abs_im_source_le : ∀ (Y : T → F) (A : S₀ → F),
+    |(O.source c S₀ Y A).im| ≤ η * ‖WithLp.toLp 2 Y‖ * ‖WithLp.toLp 2 A‖
+
+namespace IsWalkBounded
+
+variable {O : ConditioningOperators T W} {c : FibrePairing F W} {S₀ : Finset T}
+  {γ γ' η η' CB CB' : ℝ}
+
+/-- The bounds of the operators hold with a smaller `γ` and larger `η`, `C_B`. -/
+theorem mono_consts (h : O.IsWalkBounded c S₀ γ η CB) (hγ : γ' ≤ γ) (hη : η ≤ η')
+    (hCB : CB ≤ CB') : O.IsWalkBounded c S₀ γ' η' CB' where
+  re_condForm_ge A := (h.re_condForm_ge A).trans' <|
+    mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)
+  abs_im_condForm_le A A' := (h.abs_im_condForm_le A A').trans <|
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hη (norm_nonneg _)) (norm_nonneg _)
+  norm_condForm_le A A' := (h.norm_condForm_le A A').trans <|
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCB (norm_nonneg _)) (norm_nonneg _)
+  norm_source_le Y A := (h.norm_source_le Y A).trans <|
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCB (norm_nonneg _)) (norm_nonneg _)
+  abs_im_source_le Y A := (h.abs_im_source_le Y A).trans <|
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hη (norm_nonneg _)) (norm_nonneg _)
+
+/-- **`Q ∈ 𝒬`** where the bounds of the operators hold with `γ > 0`: `Q` is symmetric with a
+positive definite real part, so that the Gaussian integrals of `𝖦` are those of
+`lem:complex-gaussian`. -/
+theorem condForm_mem_complexGaussianForms (h : O.IsWalkBounded c S₀ γ η CB) (hγ : 0 < γ) :
+    O.condForm c S₀ ∈ complexGaussianForms (S₀ → F) :=
+  ⟨O.isSymmForm_condForm c S₀, fun A hA ↦ (h.re_condForm_ge A).trans_lt' <| by
+    have : 0 < ‖WithLp.toLp 2 A‖ := norm_pos_iff.2 fun h0 ↦ hA (by simpa using h0)
+    positivity⟩
+
+end IsWalkBounded
+
+/-- **The bounds of the conditioning operators on a set `U` of parameters** (Core,
+`lem:activity-term`, the proof, steps A–C): the operators are holomorphic on `U`
+(`lem:walk-expansion-parameters`, and in the forms of the quadruple of the case (b)), and have the
+bounds `IsWalkBounded` at every point of `U`. -/
 structure IsWalkBoundedOn (c : FibrePairing F W) (S₀ : Finset T)
     (O : X → ConditioningOperators T W) (U : Set X) (γ η CB : ℝ) : Prop where
   /-- `Γ` is holomorphic. -/
@@ -258,21 +309,8 @@ structure IsWalkBoundedOn (c : FibrePairing F W) (S₀ : Finset T)
   differentiableOn_invSqrt : DifferentiableOn ℂ (fun x ↦ (O x).invSqrt) U
   /-- `Γ₀` is holomorphic. -/
   differentiableOn_gammaZero : DifferentiableOn ℂ (fun x ↦ (O x).gammaZero) U
-  /-- (A) `Re Q ≥ γ/4`. -/
-  re_condForm_ge : ∀ x ∈ U, ∀ A : S₀ → F,
-    γ / 4 * ‖WithLp.toLp 2 A‖ ^ 2 ≤ ((O x).condForm c S₀ A A).re
-  /-- (C) `‖Im Q‖ ≤ η`. -/
-  abs_im_condForm_le : ∀ x ∈ U, ∀ A A' : S₀ → F,
-    |((O x).condForm c S₀ A A').im| ≤ η * ‖WithLp.toLp 2 A‖ * ‖WithLp.toLp 2 A'‖
-  /-- (B) `‖Q‖ ≤ C_B`. -/
-  norm_condForm_le : ∀ x ∈ U, ∀ A A' : S₀ → F,
-    ‖(O x).condForm c S₀ A A'‖ ≤ CB * ‖WithLp.toLp 2 A‖ * ‖WithLp.toLp 2 A'‖
-  /-- (B) `‖B‖ ≤ C_B`. -/
-  norm_source_le : ∀ x ∈ U, ∀ (Y : T → F) (A : S₀ → F),
-    ‖(O x).source c S₀ Y A‖ ≤ CB * ‖WithLp.toLp 2 Y‖ * ‖WithLp.toLp 2 A‖
-  /-- (C) `‖Im B‖ ≤ η`. -/
-  abs_im_source_le : ∀ x ∈ U, ∀ (Y : T → F) (A : S₀ → F),
-    |((O x).source c S₀ Y A).im| ≤ η * ‖WithLp.toLp 2 Y‖ * ‖WithLp.toLp 2 A‖
+  /-- The bounds (A)–(C) hold at every point. -/
+  isWalkBounded : ∀ x ∈ U, (O x).IsWalkBounded c S₀ γ η CB
 
 namespace IsWalkBoundedOn
 
@@ -285,28 +323,12 @@ theorem mono (h : IsWalkBoundedOn c S₀ O U γ η CB) (hVU : V ⊆ U) :
   differentiableOn_gamma := h.differentiableOn_gamma.mono hVU
   differentiableOn_invSqrt := h.differentiableOn_invSqrt.mono hVU
   differentiableOn_gammaZero := h.differentiableOn_gammaZero.mono hVU
-  re_condForm_ge x hx := h.re_condForm_ge x (hVU hx)
-  abs_im_condForm_le x hx := h.abs_im_condForm_le x (hVU hx)
-  norm_condForm_le x hx := h.norm_condForm_le x (hVU hx)
-  norm_source_le x hx := h.norm_source_le x (hVU hx)
-  abs_im_source_le x hx := h.abs_im_source_le x (hVU hx)
+  isWalkBounded x hx := h.isWalkBounded x (hVU hx)
 
 /-- The bounds of the operators hold with a smaller `γ` and larger `η`, `C_B`. -/
 theorem mono_consts (h : IsWalkBoundedOn c S₀ O U γ η CB) (hγ : γ' ≤ γ) (hη : η ≤ η')
-    (hCB : CB ≤ CB') : IsWalkBoundedOn c S₀ O U γ' η' CB' where
-  differentiableOn_gamma := h.differentiableOn_gamma
-  differentiableOn_invSqrt := h.differentiableOn_invSqrt
-  differentiableOn_gammaZero := h.differentiableOn_gammaZero
-  re_condForm_ge x hx A := (h.re_condForm_ge x hx A).trans' <|
-    mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)
-  abs_im_condForm_le x hx A A' := (h.abs_im_condForm_le x hx A A').trans <|
-    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hη (norm_nonneg _)) (norm_nonneg _)
-  norm_condForm_le x hx A A' := (h.norm_condForm_le x hx A A').trans <|
-    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCB (norm_nonneg _)) (norm_nonneg _)
-  norm_source_le x hx Y A := (h.norm_source_le x hx Y A).trans <|
-    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCB (norm_nonneg _)) (norm_nonneg _)
-  abs_im_source_le x hx Y A := (h.abs_im_source_le x hx Y A).trans <|
-    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hη (norm_nonneg _)) (norm_nonneg _)
+    (hCB : CB ≤ CB') : IsWalkBoundedOn c S₀ O U γ' η' CB' :=
+  { h with isWalkBounded := fun x hx ↦ (h.isWalkBounded x hx).mono_consts hγ hη hCB }
 
 /-- **The bounds of the operators pulled back along a holomorphic map** `ψ : X' → X` of the
 parameters which maps `V` into `U`: the family `x' ↦ O(ψ x')` satisfies them on `V`. -/
@@ -316,20 +338,7 @@ theorem comp {X' : Type*} [NormedAddCommGroup X'] [NormedSpace ℂ X'] {V' : Set
   differentiableOn_gamma := h.differentiableOn_gamma.comp hψ hmaps
   differentiableOn_invSqrt := h.differentiableOn_invSqrt.comp hψ hmaps
   differentiableOn_gammaZero := h.differentiableOn_gammaZero.comp hψ hmaps
-  re_condForm_ge _ hx := h.re_condForm_ge _ (hmaps hx)
-  abs_im_condForm_le _ hx := h.abs_im_condForm_le _ (hmaps hx)
-  norm_condForm_le _ hx := h.norm_condForm_le _ (hmaps hx)
-  norm_source_le _ hx := h.norm_source_le _ (hmaps hx)
-  abs_im_source_le _ hx := h.abs_im_source_le _ (hmaps hx)
-
-/-- **`Q(x) ∈ 𝒬`** where the bounds of the operators hold with `γ > 0`: `Q(x)` is symmetric with
-a positive definite real part, so that the Gaussian integrals of `𝖦` are those of
-`lem:complex-gaussian`. -/
-theorem condForm_mem_complexGaussianForms (h : IsWalkBoundedOn c S₀ O U γ η CB) (hγ : 0 < γ)
-    {x : X} (hx : x ∈ U) : (O x).condForm c S₀ ∈ complexGaussianForms (S₀ → F) :=
-  ⟨(O x).isSymmForm_condForm c S₀, fun A hA ↦ (h.re_condForm_ge x hx A).trans_lt' <| by
-    have : 0 < ‖WithLp.toLp 2 A‖ := norm_pos_iff.2 fun h0 ↦ hA (by simpa using h0)
-    positivity⟩
+  isWalkBounded _ hx := h.isWalkBounded _ (hmaps hx)
 
 end IsWalkBoundedOn
 
@@ -367,8 +376,7 @@ theorem IsActivityOperators.condForm_mem_complexGaussianForms
     (h : IsActivityOperators c K O Z₀ σ κ₁ 𝓛 γ η CB) (hγ : 0 < γ) {s : G.Idx → ℂ} {l : P}
     (hp : (s, l) ∈ CubeGrid.activityDomain g G Z₀ σ κ₁ 𝓛) :
     (O l Z₀ s).condForm c (K.bondsIn Z₀) ∈ complexGaussianForms (K.bondsIn Z₀ → F) :=
-  ConditioningOperators.IsWalkBoundedOn.condForm_mem_complexGaussianForms
-    (O := fun p : (G.Idx → ℂ) × P ↦ O p.2 Z₀ p.1) (x := (s, l)) h hγ hp
+  (h.isWalkBounded (s, l) hp).condForm_mem_complexGaussianForms hγ
 
 /-- The bounds of the operators hold on a smaller set of parameters `λ`. -/
 theorem IsActivityOperators.mono (h : IsActivityOperators c K O Z₀ σ κ₁ 𝓛 γ η CB)
@@ -438,6 +446,15 @@ structure FluctuationGeometry.IsActivityFactor {T F ι 𝔊 Q : Type*} [Fintype 
   eq_zero_of_le : ∀ A, (∃ b ∈ K.bondsIn (K.baseUnion 𝒟), t ≤ ν (A b)) → 𝔠 A = 0
   /-- `|𝔠(A)| ≤ K_𝔠 e^{½γ‖A‖²}`. -/
   norm_le : ∀ A, ‖𝔠 A‖ ≤ K𝔠 * Real.exp (1 / 2 * γ * ∑ b ∈ K.bondsIn Z₀, ‖A b‖ ^ 2)
+
+/-- A factor `𝔠` of `eq:activity-term-general` is one for every larger `K_𝔠`. -/
+theorem FluctuationGeometry.IsActivityFactor.mono_const {T F ι 𝔊 Q : Type*} [Fintype T]
+    [Fintype 𝔊] [DecidableEq Q] [NormedAddCommGroup F] [NormedSpace ℝ F] [MeasurableSpace F]
+    {K : FluctuationGeometry T ι 𝔊 Q} {ν : Seminorm ℝ F} {𝒟 : Finset ι} {Z₀ : Finset Q}
+    {t γ K𝔠 K𝔠' : ℝ} {𝔠 : (T → F) → ℂ} (h : K.IsActivityFactor ν 𝒟 Z₀ t γ K𝔠 𝔠)
+    (hK : K𝔠 ≤ K𝔠') : K.IsActivityFactor ν 𝒟 Z₀ t γ K𝔠' 𝔠 :=
+  ⟨h.measurable, h.eq_zero_of_le, fun A ↦
+    (h.norm_le A).trans (mul_le_mul_of_nonneg_right hK (Real.exp_pos _).le)⟩
 
 namespace FluctuationData
 
@@ -674,6 +691,10 @@ def cutoffWeight (cA M t : ℝ) : ℝ :=
 theorem cutoffWeight_pos {M cA t : ℝ} : 0 < cutoffWeight cA M t :=
   Real.exp_pos _
 
+/-- `e^{-½γ₂r²} ≤ 1`. -/
+theorem cutoffWeight_le_one {M cA t : ℝ} (hcA : 0 ≤ cA) : cutoffWeight cA M t ≤ 1 :=
+  Real.exp_le_one_iff.2 (neg_nonpos.2 (by positivity))
+
 /-- `(e^{-½γ₂r²})^k = e^{-½γ₂r²k}`. -/
 theorem cutoffWeight_pow {M cA t : ℝ} (k : ℕ) :
     cutoffWeight cA M t ^ k = Real.exp (-(1 / 2 * (cA / M ^ 4) * (t / 2) ^ 2 * k)) := by
@@ -750,8 +771,9 @@ vanishes unless `ν(A(b)) < t` on the bonds of `Y₀(𝐃)` and satisfies `|𝔠
 (`FluctuationData.IsFactorTermBoundedOn`).
 
 The last statement of the lemma, the continuity of `f_{𝐃,P,𝔠}(s)` in a parameter `h` of the data
-(the step F of its proof), is not part of this property; it is owed for
-`lem:activity-parameters`(ii).
+(the step F of its proof), is not part of this property; it is
+`IsActivitySetting.continuousWithinAt_factorParamTerm` (`Core/ActivityContinuity.lean`), for `c_A`
+below the threshold of `Core/ActivityTermConstants.lean`.
 
 The types of the setting are quantified in a universe `u`. -/
 structure IsActivityTermConstants (c : FibrePairing F W) (γf CB cA CA : ℝ) : Prop where

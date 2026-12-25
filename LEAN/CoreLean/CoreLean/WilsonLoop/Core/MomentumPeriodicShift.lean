@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.MomentumPhi
 public import CoreLean.WilsonLoop.Core.FibreSymbolUnique
+public import CoreLean.WilsonLoop.Core.MomentumShift
 
 /-!
 # Periodicity of symbols in lattice angles
@@ -9,7 +9,8 @@ public import CoreLean.WilsonLoop.Core.FibreSymbolUnique
 ## Main statements
 
 * `MomentumPeriodic.of_shift` turns invariance under integer shifts of the lattice angles
-  into periodicity on Euclidean momentum space.
+  into periodicity on Euclidean momentum space; `momentumPeriodic_d1sym` is the case of `∂¹`
+  (`MomentumSymbols.d1sym_shift`).
 
 ## Implementation notes
 
@@ -23,8 +24,9 @@ Core `def:symbols`, Supplement `S-sec:symbols`.
 
 @[expose] public section
 
-open CoreLean.MomentumSymbols
 open scoped Real
+
+open CoreLean.MomentumSymbols
 
 namespace CoreLean.WilsonLoop
 
@@ -44,5 +46,10 @@ theorem MomentumPeriodic.of_shift {E : Type*} {f : (Fin 4 → ℝ) → E}
   intro ℓ hℓ p
   obtain ⟨l, hl⟩ := exists_ofLp_add_eq_shift hℓ
   exact (congrArg f (hl p)).trans (hf _ l)
+
+/-- The gradient symbol is periodic in lattice angles (Core `def:symbols`). -/
+theorem momentumPeriodic_d1sym :
+    MomentumPeriodic fun p : EuclideanSpace ℝ (Fin 4) ↦ d1sym p.ofLp :=
+  MomentumPeriodic.of_shift d1sym_shift
 
 end CoreLean.WilsonLoop

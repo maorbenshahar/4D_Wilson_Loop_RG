@@ -205,7 +205,9 @@ theorem fluct_rCoreTerm :
     (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).fluct y = t.fluct (D.basePoint y) :=
   (CoreTerm.fluct_apply _ _).trans (congrArg (·.fluct) (D.state_rCoreTerm hL 𝔫 r s c 𝔱 ρ y))
 
-/-- The outer variables of the new term are those of `τ_t` at `basePoint`. -/
+/-- **The outer variables of the new term are those of `τ_t`** at `basePoint`: the operation makes
+no new ones, and integrates out those in the components of the first class (Core,
+`thm:r-operation`(v)). -/
 theorem outerVariables_rCoreTerm :
     (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).outerVariables y = t.outerVariables (D.basePoint y) :=
   congrArg C.latticeForm (D.fluct_rCoreTerm hL 𝔫 r s c 𝔱 ρ y)

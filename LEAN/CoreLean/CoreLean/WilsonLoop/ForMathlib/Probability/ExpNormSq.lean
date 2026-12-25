@@ -1,8 +1,7 @@
 module
 
-public import Mathlib.Probability.Distributions.Gaussian.Multivariate
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormSqForm
-public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
+public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormExp
+public import CoreLean.WilsonLoop.ForMathlib.Probability.StdGaussianForm
 
 /-!
 # Integrability of `e^{c‖x‖²}`
@@ -38,8 +37,7 @@ theorem integrable_exp_neg_mul_norm_sq_comp (μ : Measure E) [μ.IsAddHaarMeasur
     Integrable (fun x ↦ Real.exp (-(c * ‖L x‖ ^ 2))) μ := by
   let N : QuadraticForm ℝ E := ((2 * c) • LinearMap.BilinMap.toQuadraticMap (innerₗ V)).comp L
   have hNx : ∀ x, -N x / 2 = -(c * ‖L x‖ ^ 2) := fun x ↦ by
-    simp only [N, QuadraticMap.comp_apply, _root_.smul_apply,
-      LinearMap.BilinMap.toQuadraticMap_apply, innerₗ_apply_apply, real_inner_self_eq_norm_sq,
+    simp only [N, QuadraticMap.comp_apply, _root_.smul_apply, toQuadraticMap_innerₗ_apply,
       smul_eq_mul]
     ring
   have hN : N.PosDef := fun x hx ↦ by
@@ -48,32 +46,15 @@ theorem integrable_exp_neg_mul_norm_sq_comp (μ : Measure E) [μ.IsAddHaarMeasur
     nlinarith [mul_pos hc (pow_pos ‹0 < ‖L x‖› 2)]
   simpa only [hNx] using integrable_exp_neg_half_of_posDef hN μ
 
-/-- `e^{c x²}` is integrable for the standard Gaussian measure of the line, `c < 1/2`. -/
-private theorem integrable_exp_mul_sq_gaussianReal (hc : c < 1 / 2) :
-    Integrable (fun x ↦ Real.exp (c * x ^ 2)) (gaussianReal 0 1) := by
-  rw [gaussianReal_of_var_ne_zero 0 one_ne_zero, integrable_withDensity_iff
-    (measurable_gaussianPDF 0 1) (.of_forall fun _ ↦ gaussianPDF_lt_top)]
-  have h := (integrable_exp_neg_mul_norm_sq_comp volume (L := LinearMap.id (R := ℝ) (M := ℝ))
-    Function.injective_id (sub_pos.2 hc)).const_mul (√(2 * Real.pi * (1 : NNReal)))⁻¹
-  refine h.congr (.of_forall fun x ↦ ?_)
-  simp only [toReal_gaussianPDF, gaussianPDFReal, LinearMap.id_apply, Real.norm_eq_abs, sq_abs]
-  rw [mul_left_comm, ← Real.exp_add]
-  congr 2
-  push_cast
-  ring
-
-/-- **`e^{c‖x‖²}` is integrable for the standard Gaussian measure if `c < 1/2`**: it is the product
-of the functions `e^{c xᵢ²}` of the coordinates, which are independent. -/
+/-- **`e^{c‖x‖²}` is integrable for the standard Gaussian measure if `c < 1/2`**: it is the case of
+the form `‖x‖²` in `integrable_exp_half_gaussianOfForm`. -/
 theorem integrable_exp_mul_norm_sq_stdGaussian [FiniteDimensional ℝ V] [MeasurableSpace V]
     [BorelSpace V] (hc : c < 1 / 2) :
     Integrable (fun x ↦ Real.exp (c * ‖x‖ ^ 2)) (stdGaussian V) := by
-  rw [stdGaussian, integrable_map_measure (Continuous.aestronglyMeasurable (by fun_prop))
-    (Measurable.aemeasurable (by fun_prop))]
-  refine (Integrable.fintype_prod fun _ ↦ integrable_exp_mul_sq_gaussianReal hc).congr
-    (.of_forall fun x ↦ ?_)
-  have h := (stdOrthonormalBasis ℝ V).sum_repr_symm (WithLp.toLp 2 x)
-  simp only [Function.comp_apply] at h ⊢
-  rw [h, LinearIsometryEquiv.norm_map, EuclideanSpace.norm_sq_eq, Finset.mul_sum, Real.exp_sum]
-  simp
+  rw [stdGaussian_eq_gaussianOfForm]
+  refine (integrable_exp_half_gaussianOfForm (posDef_toQuadraticMap_innerₗ V)
+    (K := (2 * c) • LinearMap.BilinMap.toQuadraticMap (innerₗ V)) (θ := 2 * c) (by linarith)
+    fun x ↦ le_rfl).congr (.of_forall fun x ↦ ?_)
+  simp [mul_assoc]
 
 end ProbabilityTheory

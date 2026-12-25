@@ -87,12 +87,15 @@ namespace AgreeAt
 variable {t : DensityTerm C G n} {f : t.ComponentForm} {x y z : t.Field} {j : ℕ} {hj : j ≤ C.k}
   {b : Fin 4 × Site (C.cellNum j)}
 
+/-- A field agrees with itself. -/
 protected theorem refl (x : t.Field) : f.AgreeAt x x hj b :=
   fun _ _ ↦ rfl
 
+/-- The agreement at a bond is symmetric. -/
 protected theorem symm (h : f.AgreeAt x y hj b) : f.AgreeAt y x hj b :=
   fun X hX ↦ (h X hX).symm
 
+/-- The agreement at a bond is transitive. -/
 protected theorem trans (h : f.AgreeAt x y hj b) (h' : f.AgreeAt y z hj b) : f.AgreeAt x z hj b :=
   fun X hX ↦ (h X hX).trans (h' X hX)
 

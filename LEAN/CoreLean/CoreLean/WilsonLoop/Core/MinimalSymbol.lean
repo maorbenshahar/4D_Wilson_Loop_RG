@@ -87,6 +87,11 @@ def minimalSymbol (r : ℕ) (p : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 4) ℂ :=
   ∑ μ, ∑ ν, (sigma r μ ν p / 2) •
     vecMulVec (star (curvatureVector p μ ν)) (curvatureVector p μ ν)
 
+/-- **`Δ̂_k(p)` is Hermitian**: it is a real combination of the matrices `w̄ wᵀ`. -/
+theorem isHermitian_minimalSymbol (r : ℕ) (p : Fin 4 → ℝ) : (minimalSymbol r p).IsHermitian := by
+  simp only [Matrix.IsHermitian, minimalSymbol, conjTranspose_sum, conjTranspose_smul,
+    conjTranspose_vecMulVec, star_star, star_trivial]
+
 /-- **The form of the symbol of the action** (Core `eq:minimal-form` on one fibre):
 `star c ⬝ᵥ Δ̂_k(p) c = ½ Σ_{μν} σ_{μν}(p) |∂¹_μ c_ν - ∂¹_ν c_μ|²`, the weighted wedge norm of
 `∂¹(p)` and `c` with the weights `σ_{μν}(p)` (`weightedWedgeNormSq`). -/

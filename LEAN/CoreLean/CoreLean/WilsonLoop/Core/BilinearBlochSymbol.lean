@@ -23,7 +23,8 @@ the bilinear symbols are stable under these operations:
   the Bloch waves of `-q` and `q` through their fibres, with the symbols `s(-p)` and `s'(p)`: the
   composite `B[S ·, S' ·]` has the symbol `f₂(p)[s(-p) ·, s'(p) ·]`
   (`HasBlochSymbol₂Along.compl₁₂`);
-* the symbols add, subtract, scale and sum (`HasBlochSymbol₂Along.add`, …).
+* the symbols add, subtract, scale and sum (`HasBlochSymbol₂Along.add`, …), and the exchange of
+  the two arguments reads them at `-p` (`HasBlochSymbol₂Along.flip`).
 
 The second derivative of a map which commutes with the translations near `0` commutes with them
 (`isIntertwiningMap_complexFDeriv₂`).
@@ -33,7 +34,7 @@ The second derivative of a map which commutes with the translations near `0` com
 * `isIntertwiningMap_complexFDeriv₂`: the complex second derivative of an equivariant map is a
   bilinear map commuting with the complexified actions.
 * `HasBlochSymbol₂Along.of_eventually_eq`: a bilinear symbol from its values on all the labels.
-* `HasBlochSymbol₂Along.congr'`, `.zero`, `.add`, `.neg`, `.sub`, `.smul`, `.sum`.
+* `HasBlochSymbol₂Along.congr'`, `.zero`, `.add`, `.neg`, `.sub`, `.smul`, `.sum`, `.flip`.
 * `HasBlochSymbol₂Along.compr₂`: composition on the left with a linear operator.
 * `HasBlochSymbol₂Along.compl₁₂`: composition on the right with linear operators commuting with
   the translations.
@@ -164,6 +165,13 @@ protected theorem sum {ι : Type*} (s : Finset ι)
     HasBlochSymbol₂Along l cz cw (fun a ↦ ∑ i ∈ s, B i a) fun p ↦ ∑ i ∈ s, f₂ i p :=
   fun u u' ℓ ↦ (IsTorusSymbolAlong.sum s fun i hi ↦ h i hi u u' ℓ).congr
     (fun _ _ _ ↦ by simp [LinearMap.sum_apply]) fun _ _ ↦ by simp [LinearMap.sum_apply]
+
+/-- **The symbol of the bilinear maps with the arguments exchanged** is that of `B` with the
+arguments exchanged, at the opposite momentum: `B_a[ψ_q u', ψ_{-q} u]` is the value of `B_a` at
+the Bloch waves of the label `-q` (`IsTorusSymbolAlong.comp_neg`). -/
+protected theorem flip (h : HasBlochSymbol₂Along l cz cw B f₂) :
+    HasBlochSymbol₂Along l cz cw (fun a ↦ (B a).flip) fun p ↦ (f₂ (-p)).flip := fun u u' ℓ ↦
+  (h u' u ℓ).comp_neg.congr (fun _ _ _ ↦ by simp) fun _ _ ↦ rfl
 
 /-- **A linear operator composed on the left acts through its fibre at the trivial character**:
 if the bilinear maps `B_a` commute with the translations, their values at the Bloch waves of `-q`

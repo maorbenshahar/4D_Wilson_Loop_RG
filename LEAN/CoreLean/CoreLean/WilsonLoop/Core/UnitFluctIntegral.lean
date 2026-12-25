@@ -34,8 +34,9 @@ This file defines the exponent in these terms and the integral with it (`fluctIn
 
 ## Main statements
 
-* `UnitFluctData.integral_cast`: the integral under the transport of the block
-  lattice along equalities of sizes.
+* `UnitFluctData.exponent_apply` gives the formula at a fluctuation.
+* `UnitFluctData.cast_cast` composes transports along equalities of lattice sizes.
+  `UnitFluctData.integral_cast` shows that these transports preserve the integral.
 * `UnitFluctData.integral_pos` gives positivity for a positive definite form and a convergent
   integral.
 * `UnitFluctData.integral_eq_exp_mul` factors out a summand of the background constant.
@@ -108,6 +109,15 @@ def cast (eL : L = L') (e : m = m') (D : UnitFluctData G L m) : UnitFluctData G 
 theorem cast_rfl (D : UnitFluctData G L m) : D.cast rfl rfl = D := by
   simp only [cast, UnitFormData.cast_rfl, GField.cast_rfl]
 
+/-- Successive identifications of the block size and the side of the block lattice give
+the same data as the composite identification (Core, `def:unit-form`). -/
+@[simp]
+theorem cast_cast {L'' m'' : ℕ} (eL : L = L') (e : m = m') (eL' : L' = L'') (e' : m' = m'')
+    (D : UnitFluctData G L m) :
+    (D.cast eL e).cast eL' e' = D.cast (eL.trans eL') (e.trans e') := by
+  subst eL e eL' e'
+  simp
+
 end Cast
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] (hG : G.LieInput)
@@ -121,6 +131,16 @@ def exponent (A : D.d.sets.starBonds → LieSpace hG) : ℝ :=
     Real.log (fluctJacobian hG D.d.r L D.d.sets D.V.toConfig (D.g • A) /
       fluctJacobian hG D.d.r L D.d.sets D.V.toConfig 0) +
     unitRealForm hG D.d D.d.sets.starBonds A / 2 - D.c
+
+/-- The value of the exponent at a fluctuation, with the Jacobian ratio and the quadratic
+term of Core `eq:fluctuation-weight` and the old action in `K` and `c` (`eq:localised-action`). -/
+theorem exponent_apply (A : D.d.sets.starBonds → LieSpace hG) :
+    D.exponent hG A =
+      D.K (GField.glue D.d.sets.fine (fluctCoord hG D.d.r L D.d.sets D.V (D.g • A)) D.V) +
+        Real.log (fluctJacobian hG D.d.r L D.d.sets D.V.toConfig (D.g • A) /
+          fluctJacobian hG D.d.r L D.d.sets D.V.toConfig 0) +
+        unitRealForm hG D.d D.d.sets.starBonds A / 2 - D.c :=
+  rfl
 
 /-- The integrand of Core `eq:step-torus-identity` with cut-off `χ` and the given unit data. -/
 abbrev integrand (χ : ℝ → ℝ) : (D.d.sets.starBonds → LieSpace hG) → ℝ :=
@@ -176,7 +196,7 @@ theorem ofReal_integral (χ : ℝ → ℝ) :
 that summand from the exponent with the remaining constant. -/
 theorem exponent_eq_sub {c a : ℝ} (hc : D.c = c + a) (A : D.d.sets.starBonds → LieSpace hG) :
     D.exponent hG A = { D with c := c }.exponent hG A - a := by
-  simp only [exponent, hc, sub_add_eq_sub_sub]
+  simp only [exponent_apply, hc, sub_add_eq_sub_sub]
 
 /-- A summand `a` of the background constant contributes a factor `exp (-a)` to the integral
 of Core `eq:step-torus-identity`. -/

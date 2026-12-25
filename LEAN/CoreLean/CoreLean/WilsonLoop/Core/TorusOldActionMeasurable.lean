@@ -29,9 +29,6 @@ jointly Borel functions against the Gaussian measures of a Borel family of forms
 
 ## Main statements
 
-* `UnitFluctData.measurable_integral` gives measurability for a family of unit data with fixed
-  coupling and set of fluctuation bonds.
-
 * `measurable_gaussianNormalisation_torusBackground`: `Z^{(n)}(U_{n+1}(W))` is Borel along a Borel
   family of fields at which the average of the step is real and `Γ` is Borel.
 * `IsOldActionMeasurableChain.measurable_torusOldAction`: **the old action of every level is Borel
@@ -71,27 +68,6 @@ namespace CoreLean.WilsonLoop
 variable {N : ℕ}
 
 open _root_.CoreLean.GaugeGroup
-
-/-- **The unit fluctuation integral is Borel in a parameter** (Core,
-`eq:step-torus-identity`). The coupling and the set `T` of fluctuation bonds are fixed.
-The form is jointly Borel in the parameter and the fluctuation, and the exponent is jointly
-Borel on the set which carries the cut-off. -/
-theorem UnitFluctData.measurable_integral [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
-    (hG : G.LieInput) {L m : ℕ} [NeZero (L * m)] {α : Type*} [MeasurableSpace α]
-    (D : α → UnitFluctData G L m) {T : Finset (Fin 4 × Site (L * m))} {g t : ℝ} {χ : ℝ → ℝ}
-    (hT : ∀ x, (D x).d.sets.starBonds = T) (hg : ∀ x, (D x).g = g) (hχ : IsStepCutoff χ t)
-    (hΓ : Measurable fun p : α × (T → LieSpace hG) ↦ unitRealForm hG (D p.1).d T p.2)
-    (hX : Measurable ((Prod.snd ⁻¹' fluctDomain hG g t).domRestrict
-      fun p : α × (T → LieSpace hG) ↦ (D p.1).exponent hG ((hT p.1).symm ▸ p.2))) :
-    Measurable fun x ↦ (D x).integral hG χ := by
-  have key (d : UnitFluctData G L m) (S : Finset (Fin 4 × Site (L * m)))
-      (h : d.d.sets.starBonds = S) :
-      d.integral hG χ = fluctIntegral (unitRealForm hG d.d S) χ d.g
-        (fun A ↦ d.exponent hG (h.symm ▸ A)) := by
-    subst S
-    rfl
-  simp_rw [fun x ↦ key (D x) T (hT x), hg]
-  exact measurable_fluctIntegral hχ hΓ hX
 
 section Torus
 
@@ -167,8 +143,7 @@ theorem measurable_torusGaussForm_of_continuousOn {n : ℕ} {hn : n + 1 ≤ S.k}
     (((hU.comp (measurable_subtype_coe.comp measurable_fst)).prodMk measurable_snd).subtype_mk
       (h := fun p : 𝒲 × TorusFluct hG S e he R n hn ↦ Set.mk_mem_prod (h𝒰 _ p.1.2) (mem_univ _)))
   dsimp only [Function.comp_def, Set.domRestrict_apply] at h
-  unfold torusGaussForm
-  convert h using 1
+  with_reducible simpa only [torusGaussForm_eq_unitRealForm] using h
 
 /-! ### Chains of data for the measurability of the old action -/
 
@@ -330,11 +305,8 @@ theorem measurable_torusLevelFunctional {j : ℕ} (hj : j + 1 ≤ n)
     simp_rw [torusFluctIntegral_eq_unitFluctData]
     refine UnitFluctData.measurable_integral hG _
       (T := (torusStepSets S e he R j (hj.trans hnk)).starBonds) (g := g j)
-      (fun _ ↦ rfl) (fun _ ↦ rfl) hχ ?_ ?_
-    · dsimp only [torusUnitFluctData]
-      unfold torusGaussForm at hΓ
-      with_reducible exact hΓ
-    · exact hF
+      (fun _ ↦ rfl) (fun _ ↦ rfl) hχ ?_ hF
+    with_reducible simpa only [torusUnitFluctData_d, torusGaussForm_eq_unitRealForm] using hΓ
   exact (Real.measurable_log.comp hZ).add (Real.measurable_log.comp hI)
 
 /-- **The old action of every level is Borel on the configurations whose averages lie in the

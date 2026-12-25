@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.GaussianNormalisationDilation
 public import CoreLean.WilsonLoop.Core.MeanTransportDilation
 public import CoreLean.WilsonLoop.Core.TorusOldActionBound
+public import CoreLean.WilsonLoop.Core.UnitFluctDilation
 
 /-!
 # The step functional of a torus under a change of units
@@ -34,8 +35,6 @@ Everything the step functional reads is of degree `0` in the units:
 
 ## Main definitions
 
-* `UnitFluctData.IsDilation` relates two readings of the same fluctuation data.
-
 * `CoreLean.WilsonLoop.Scales.TorusMinimiserHyp` bundles the hypotheses for uniqueness and
   covariance (`DomainSeq.MinimiserUniquenessHyp`, Core `thm:minimiser`(i), (ii)) for the torus
   sequences of positive orders up to that of a step.
@@ -44,8 +43,8 @@ Everything the step functional reads is of degree `0` in the units:
 
 * `Scales.IsDilation.torusBackground_cast`, `torusReference_cast`, `gaugeFixingFunction_cast`: the
   minimal configurations, the reference field and the gauge-fixing function in the two readings.
-* `UnitFluctData.IsDilation.integral_eq`: the integral of the unit lattice under a dilation
-  of the data.
+* `Scales.IsDilation.isDilation_torusUnitFluctData` identifies the two readings of the torus
+  data, so `UnitFluctData.IsDilation.integral_eq` applies to the integral.
 * `Scales.IsDilation.torusFluctFunctional_cast`, `torusStepFunctional_cast`,
   `torusOldAction_cast`: **the fluctuation part, the step functional and the old action are the same
   in the two readings**; the functional of a level (`torusLevelFunctional`) is the step functional
@@ -77,37 +76,6 @@ namespace CoreLean.WilsonLoop
 variable {N : ℕ}
 
 open _root_.CoreLean.GaugeGroup
-
-/-! ### The fluctuation integral in the data of the unit lattice -/
-
-namespace UnitFluctData
-
-variable {G : GaugeGroup N} {L m : ℕ}
-
-/-- **Two readings of the fluctuation data** (Core, `def:unit-form`, `eq:step-torus-identity`;
-[WL], the proof of `lem:infinite-volume`). Only the data of the form change with the units. -/
-structure IsDilation (D D' : UnitFluctData G L m) : Prop where
-  /-- The form data are related by the change of units. -/
-  form : D.d.IsDilation D'.d
-  /-- The same reference field on the unit lattice. -/
-  V_eq : D'.V = D.V
-  /-- The same dimensionless coupling. -/
-  g_eq : D'.g = D.g
-  /-- The same function of the moved field. -/
-  K_eq : D'.K = D.K
-  /-- The same background constant. -/
-  c_eq : D'.c = D.c
-
-/-- **The fluctuation integral is invariant under a dilation of the data** (Core,
-`eq:step-torus-identity`; [WL], the proof of `lem:infinite-volume`). The radius, the sets of
-the coordinates and the form on the unit lattice are unchanged. -/
-theorem IsDilation.integral_eq [NeZero N] [CompactSpace G.carrier] (hG : G.LieInput)
-    [NeZero (L * m)] {D D' : UnitFluctData G L m} (h : D.IsDilation D') (χ : ℝ → ℝ) :
-    D'.integral hG χ = D.integral hG χ := by
-  unfold integral exponent
-  rw [h.form.unitRealForm_eq hG, h.form.r_eq, h.form.sets_eq, h.V_eq, h.g_eq, h.K_eq, h.c_eq]
-
-end UnitFluctData
 
 section Torus
 

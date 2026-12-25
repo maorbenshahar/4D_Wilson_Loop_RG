@@ -27,7 +27,7 @@ gives the API its users need.
 
 * `ParamExp.coeff_eq_boxDiff`: `f_σ` is the alternating sum `ParamExp.boxDiff` of `f` over the
   corners of the box; `ParamExp.setIntegral_Dσ_eq_coeff`: the integral of the derivatives taken
-  in any order is `f_σ`.
+  in any order is `f_σ`; `ParamExp.tendsto_coeff`: `f_σ` converges with `f` on the box.
 * `ParamExp.term_eq_coeff`: upstream's term in the order of any list `l` is `f_σ`;
   `ParamExp.term_eq_of_perm`, `ParamExp.term_filter_mem`: it depends neither on the order of `l`
   nor on the variables of `l` outside `σ`.
@@ -424,6 +424,18 @@ analytic on the box. -/
 theorem coeff_eq_boxDiff {σ : Finset ι} {f : (ι → ℂ) → E} {s : ι → ℂ}
     (hf : AnalyticOnNhd ℂ f (unitBox σ s)) : coeff σ f s = boxDiff σ f s :=
   setIntegral_Dσ_eq_boxDiff (Finset.nodup_toList σ) (Finset.toList_toFinset σ) hf
+
+/-- **The coefficients `f_σ` of analytic functions converge** if the functions do on the unit box of
+`σ`: `f_σ` is an alternating sum of values at the corners of the box. -/
+theorem tendsto_coeff {X : Type*} {l : Filter X} {σ : Finset ι} {f : X → (ι → ℂ) → E}
+    {f₀ : (ι → ℂ) → E} {s : ι → ℂ} (hf : ∀ᶠ x in l, AnalyticOnNhd ℂ (f x) (unitBox σ s))
+    (hf₀ : AnalyticOnNhd ℂ f₀ (unitBox σ s))
+    (h : ∀ p ∈ unitBox σ s, Tendsto (fun x ↦ f x p) l (𝓝 (f₀ p))) :
+    Tendsto (fun x ↦ coeff σ (f x) s) l (𝓝 (coeff σ f₀ s)) := by
+  rw [coeff_eq_boxDiff hf₀]
+  refine Tendsto.congr' (hf.mono fun x hx ↦ (coeff_eq_boxDiff hx).symm) ?_
+  exact tendsto_finsetSum _ fun τ hτ ↦
+    (h _ (piecewise_mem_unitBox (Finset.mem_powerset.1 hτ) s)).const_smul _
 
 /-- **The coefficient does not depend on the order of the derivatives**: the integral over the
 unit box of the mixed derivative taken in the order of any list `l` without repetitions which

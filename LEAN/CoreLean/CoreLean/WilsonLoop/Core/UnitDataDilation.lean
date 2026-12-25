@@ -1,10 +1,10 @@
 module
 
-public import CoreLean.WilsonLoop.Core.GaussianNormalisation
 public import CoreLean.WilsonLoop.Core.SecondOrderDilation
 public import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
 public import CoreLean.WilsonLoop.Core.UnitFormDataCast
 public import CoreLean.WilsonLoop.Core.UnitFormWith
+public import CoreLean.WilsonLoop.Core.UnitGaussianNormalisation
 
 /-!
 # The form of the unit lattice under a change of units

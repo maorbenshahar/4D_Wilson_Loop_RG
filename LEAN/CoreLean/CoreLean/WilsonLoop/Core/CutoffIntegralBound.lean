@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BoundaryChangeDomain
 public import CoreLean.WilsonLoop.Core.CutoffIntegral
+public import CoreLean.WilsonLoop.Core.FluctuationDomain
 public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormAnalytic
 public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormMeasurable
 

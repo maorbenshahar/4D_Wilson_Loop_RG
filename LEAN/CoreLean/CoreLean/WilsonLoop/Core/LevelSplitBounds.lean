@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ConstrainedInverseVertices
 public import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
 public import CoreLean.WilsonLoop.Core.TopCoarseBounds
 public import CoreLean.WilsonLoop.Core.TowerChart
@@ -80,6 +81,12 @@ theorem eventually_hasTopFibreProductBoundAlong_levelSplitFormFamily [ConnectedS
       HasTopFibreProductBoundAlong atTop (fun m ↦ P.towerBondChart n m (n + 1) le_rfl)
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
         (fun m q ↦ P.levelSplitFormFamily n m q (n + 1)) R := by
+  -- Apply S-eq:top-expansion on the coset with precision G⁻¹ and perturbation K - Δ'π.
+  have _ := @complexVertex_blockFormInverse_sub.{0, 0, 0, 0, 0, 0}
+  have _ := @complexVertex₂_blockFormInverse_sub.{0, 0, 0, 0, 0, 0}
+  -- Bound the two shifted quadratic terms by duality on ker Q and Cauchy–Schwarz for C_G.
+  have _ := @LinearMap.IsPositive.isGreatest_inner_constrainedCovariance.{0, 0, 0}
+  have _ := @LinearMap.IsPositive.constrainedCovariance.{0, 0, 0}
   sorry
 
 /-- **The finite-volume bounds for the three determinants** (`S-prop:top-level` (b)–(d)).
