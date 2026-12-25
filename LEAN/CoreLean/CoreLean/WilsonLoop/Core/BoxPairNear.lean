@@ -27,7 +27,7 @@ reference field is the transform of `V^r_Λ[𝐔]` by `u_0[𝐔]`.
 
 * `CoreLean.WilsonLoop.Label.IsSmallOld.bondCells_subset_siteNbhd_reducedRegion`: the blocks of a
   bond of `𝐁_0` of a layer `i < n` lie within `a_n` of `Z''_n`.
-* `CoreLean.WilsonLoop.HasSupportBackgroundField.exists_boxPairProperty`: **`prop:box-pair`**.
+* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_boxPairProperty`: **`prop:box-pair`**.
 
 ## References
 
@@ -294,28 +294,26 @@ theorem boxPairProperty_of_near {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P 
 end Label.IsSmallOld
 
 /-- **`prop:box-pair`** (Core, the box at a pair): let `K` be numbers of `thm:minimiser` at which
-its conclusion holds, `Kd` numbers at which `thm:background-field` holds on the supports,
-`M_c ≥ L R₂ M₁`, `c₉`, `B₈` numbers of `prop:free-data`, and `c₁₀`, `C₁₄` numbers of
-`prop:box-general`(i). There are `0 < c₁₀' ≤ c₁₀`, `c₁₄ > 0` and `C₂₄ ≥ 1` such that for a small and
-old component `X` of a label, `ε > 0` with `eq:box-general-smallness` at `c₁₀'` and
-`C₂₄ M⁷ ε ≤ c₁₄`, a gauge field `V` whose plaquettes in `X` are at most `ε`, and a configuration `W`
-(the Core's `M^n(𝐔)`) which is `e^{iB'}V` on the bonds of `T^{(n)}` in `X` with no end in `Λ_X`,
-with values of `B'` in `𝔤^c` and `‖B'‖_∞ ≤ ε` (`GaugeGroup.IsMoveOn`), the four objects of the box
-at a pair are defined and have the bounds (i)–(iv) with `ϑ = C₂₄ M⁷ ε`
-(`Label.IsSmallOld.BoxPairProperty`).
+its conclusion holds, `Kd` numbers at which `lem:support-moved-minimiser` holds
+(`HasSupportMovedMinimiser`), `Pn` numbers of `thm:propagators`, `M_c ≥ L R₂ M₁`, `c₉`, `B₈` numbers
+of `prop:free-data`, and `c₁₀`, `C₁₄` numbers of `prop:box-general`(i). There are `0 < c₁₀' ≤ c₁₀`,
+`c₁₄ > 0` and `C₂₄ ≥ 1` such that for a small and old component `X` of a label, `ε > 0` with
+`eq:box-general-smallness` at `c₁₀'` and `C₂₄ M⁷ ε ≤ c₁₄`, a gauge field `V` whose plaquettes in `X`
+are at most `ε`, and a configuration `W` (the Core's `M^n(𝐔)`) which is `e^{iB'}V` on the bonds of
+`T^{(n)}` in `X` with no end in `Λ_X`, with values of `B'` in `𝔤^c` and `‖B'‖_∞ ≤ ε`
+(`GaugeGroup.IsMoveOn`), the four objects of the box at a pair are defined and have the bounds
+(i)–(iv) with `ϑ = C₂₄ M⁷ ε` (`Label.IsSmallOld.BoxPairProperty`).
 
 * The transports are `ax` or `m`; the Core has `m`.
-* The hypothesis that `V` continues beyond `X` (`MinimiserConstants.IsContinuable`) is not in the
-  Core. It is used only for the centre of the box (`exists_isBoxPairCentreAt`).
 * The Core asks `eq:box-general-smallness` with `c₁₀`. The smaller `c₁₀'`, which depends on `L` and
   `G` only, is needed since the smallness conditions of `prop:free-data`, which bound `M^{16} ε` and
   `M⁵ R_n ε`, are used at `2ε`, the radius of the polydisc of the rows `B(B')`, and `c₁₄` bounds
   `M⁷ ε` only. The theorems on `prop:box-general`(iii) and on the centre of the box, which are used
   here, have a smaller `c₁₀` too. -/
-theorem HasSupportBackgroundField.exists_boxPairProperty {r : ℝ} {hr : G.IsLogRadius r}
+theorem HasSupportMovedMinimiser.exists_boxPairProperty {r : ℝ} {hr : G.IsLogRadius r}
     {hG : G.LieInput} {L : ℕ} (hL28 : 28 ≤ L) {K : MinimiserConstants G r L}
-    (hK : K.IsMinimalOrbit hr hG) {Pn : PropagatorNumbers L K.R₂} {Kd : BackgroundFieldNumbers}
-    (hS : HasSupportBackgroundField K hr hG Pn Kd) {eMc : ℕ} (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
+    (hK : K.IsMinimalOrbit hr hG) (Pn : PropagatorNumbers L K.R₂) {Kd : BackgroundFieldNumbers}
+    (hS : HasSupportMovedMinimiser K hr hG Kd) {eMc : ℕ} (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
     {c₉ B₈ c₁₀ C₁₄ : ℝ} (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) :
     ∃ c₁₀' c₁₄ C₂₄ : ℝ, 0 < c₁₀' ∧ c₁₀' ≤ c₁₀ ∧ 0 < c₁₄ ∧ 1 ≤ C₂₄ ∧
@@ -327,21 +325,21 @@ theorem HasSupportBackgroundField.exists_boxPairProperty {r : ℝ} {hr : G.IsLog
       ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ 5 * c₁₀' → (C.M : ℝ) ^ 5 * C.R n * ε ≤ 5 * c₁₀' →
       C₂₄ * (C.M : ℝ) ^ 7 * ε ≤ c₁₄ → ∀ V : GField G (C.cellNum n),
       C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) ε V →
-      K.IsContinuable Pn (S := C.toScales) n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) V →
       ∀ (R : SignedPerm (Fin 4)) (W : Config N (C.cellNum n)), G.IsMoveOn (C.outerBonds n ℓ.ord_le
         ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P.toOperationParams X)) V.toConfig ε W →
       hX.BoxPairProperty hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
         (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) W
           (C₂₄ * (C.M : ℝ) ^ 7 * ε) := by
-  obtain ⟨c, C', hcle, -, hb', hl⟩ := hS.exists_isBoxLandauConstants hL28 hK hMc hc.one_le hb
-  obtain ⟨a₀, ha₀, ha₀', H₀⟩ := hS.exists_isBoxPairCentreAt hL28 hK hMc hc hb'
+  obtain ⟨c, C', hcle, -, hb', hl⟩ :=
+    (hS.hasSupportBackgroundField Pn).exists_isBoxLandauConstants hL28 hK hMc hc.one_le hb
+  obtain ⟨a₀, ha₀, ha₀', H₀⟩ := hS.exists_isBoxPairCentreAt hL28 hK Pn hMc hc hb'
   obtain ⟨a₁, b₁, D₁, ha₁, -, hb₁, hD₁, H₁⟩ := hb'.exists_boxPairBackground_near hc
   obtain ⟨a₂, b₂, D₂, ha₂, -, hb₂, hD₂, H₂⟩ := hl.exists_boxPairConfig_near hMc hb' hc
   obtain ⟨a₃, b₃, D₃, ha₃, -, hb₃, hD₃, H₃⟩ := hl.exists_boxPairForm_near hMc hb' hc
   refine ⟨min (min a₀ a₁) (min a₂ a₃), min (min b₁ b₂) (min b₃ 1), 32 * (D₁ + D₂ + D₃),
     by positivity, (min_le_left _ _).trans ((min_le_left _ _).trans (ha₀'.trans hcle)),
     by positivity, by linarith, ?_⟩
-  intro C hL 𝔫 h𝔫 hM₂ t ht n ℓ P X hX ε hε h16 h5 hsm V hV hcont R W hW
+  intro C hL 𝔫 h𝔫 hM₂ t ht n ℓ P X hX ε hε h16 h5 hsm V hV R W hW
   -- one pair of numbers for all the parts
   have hle₀ : min (min a₀ a₁) (min a₂ a₃) ≤ a₀ := (min_le_left _ _).trans (min_le_left _ _)
   have hle₁ : min (min a₀ a₁) (min a₂ a₃) ≤ a₁ := (min_le_left _ _).trans (min_le_right _ _)
@@ -361,7 +359,7 @@ theorem HasSupportBackgroundField.exists_boxPairProperty {r : ℝ} {hr : G.IsLog
   simp only [le_min_iff] at hsm
   obtain ⟨⟨hs₁, hs₂⟩, hs₃, hs₄⟩ := hsm
   have hz := (H₀ C 𝔫 h𝔫 hM₂ t ht n ℓ P X hX ε hε (h16.trans (by linarith))
-    (h5.trans (by linarith)) V hV hcont R).1
+    (h5.trans (by linarith)) V hV R).1
   obtain ⟨hB, hB'⟩ := H₁ C 𝔫 h𝔫 hM₂ n ℓ P X hX ε hε (h16.trans (by linarith))
     (h5.trans (by linarith)) (by linarith) V hV R (Kd.trivialRadius K.a₁v) Kd.B₆ W hW
   have hconf := H₂ C 𝔫 h𝔫 hM₂ t ht n ℓ P X hX ε hε (h16.trans (by linarith))

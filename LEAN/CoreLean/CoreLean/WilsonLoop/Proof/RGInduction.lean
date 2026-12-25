@@ -886,9 +886,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.IsSmallOld.exists_boxPairReference_eq_averages
   -- its centre exists for the numbers of prop:free-data and prop:box-general, and the gauge
   -- transformation of the move has values in G
-  have _ := @HasSupportBackgroundField.exists_isBoxPairCentreAt
+  have _ := @HasSupportMovedMinimiser.exists_isBoxPairCentreAt
   -- the box at a pair: its four objects are defined and near those of the box (prop:box-pair)
-  have _ := @HasSupportBackgroundField.exists_boxPairProperty
+  have _ := @HasSupportMovedMinimiser.exists_boxPairProperty
   -- the four objects of the box at a pair are holomorphic
   have _ := @CubeTestParams.IsBoxPairDefined.analyticAt_boxPairReference.{0}
   sorry

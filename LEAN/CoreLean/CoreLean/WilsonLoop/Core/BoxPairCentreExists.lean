@@ -1,10 +1,10 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BoxContinuation
 public import CoreLean.WilsonLoop.Core.BoxGeneralLandau
 public import CoreLean.WilsonLoop.Core.BoxPairLabel
 public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair
 public import CoreLean.WilsonLoop.Core.MinimiserTests
+public import CoreLean.WilsonLoop.Core.SupportMovedBase
 
 /-!
 # The centre of the box at a pair exists
@@ -26,9 +26,9 @@ transformation of the gauged move of `1` by `𝔸_0` has values in `G`.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.HasSupportBackgroundField.exists_isBoxPairCentre`: it is a centre, for a
+* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isBoxPairCentre`: it is a centre, for a
   pair of regions of `prop:free-data`.
-* `CoreLean.WilsonLoop.HasSupportBackgroundField.exists_isBoxPairCentreAt`: the same for a small and
+* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isBoxPairCentreAt`: the same for a small and
   old component of a label, with the numbers of `prop:free-data` and `prop:box-general`.
 
 ## References
@@ -88,15 +88,16 @@ before `def:box-pair`, and the proof of `prop:box-pair`, "the functions which oc
 their arguments"): there is a number
 `c > 0`, depending on the numbers `K` of `thm:minimiser` and `Kd` of `thm:background-field` only,
 with the following property.  Let `Z ⊃ Λ` be regions of `prop:free-data`, let the conclusion of
-`prop:box-general`(i) hold at the outer field `V` with bounds `ε_p ≤ c` and `α + ε_b ≤ c`, let the
-function `B(B')` of `prop:free-data`(iii) exist at `V` on the polydisc of the radius `ε`, and let
-`V` be continuable beyond `Z` (`MinimiserConstants.IsContinuable`).  Then `boxPairCentre` is the
-centre of a box at a pair, and the gauge transformation of the gauged move of `1` by `𝔸_0` has its
-values in `G` (`IsMoveGaugeReal`). -/
-theorem HasSupportBackgroundField.exists_isBoxPairCentre {r : ℝ} {hr : G.IsLogRadius r}
+`prop:box-general`(i) hold at the outer field `V` with bounds `ε_p ≤ c` and `α + ε_b ≤ c`, and let
+the function `B(B')` of `prop:free-data`(iii) exist at `V` on the polydisc of the radius `ε`.  Then
+`boxPairCentre` is the centre of a box at a pair, and the gauge transformation of the gauged move of
+`1` by `𝔸_0` has its values in `G` (`IsMoveGaugeReal`).  The base on `Z` is that of
+`lem:support-moved-minimiser` (`HasSupportMovedMinimiser`), so that nothing is asked of `V` beyond
+`Z`; `Pn` are the numbers of `thm:propagators`, for the trivial base on `Λ`. -/
+theorem HasSupportMovedMinimiser.exists_isBoxPairCentre {r : ℝ} {hr : G.IsLogRadius r}
     {hG : G.LieInput} {L : ℕ} (hL28 : 28 ≤ L) {K : MinimiserConstants G r L}
-    (hK : K.IsMinimalOrbit hr hG) {Pn : PropagatorNumbers L K.R₂} {Kd : BackgroundFieldNumbers}
-    (hS : HasSupportBackgroundField K hr hG Pn Kd) :
+    (hK : K.IsMinimalOrbit hr hG) (Pn : PropagatorNumbers L K.R₂) {Kd : BackgroundFieldNumbers}
+    (hS : HasSupportMovedMinimiser K hr hG Kd) :
     ∃ c : ℝ, 0 < c ∧ ∀ (C : CubeSystem), C.L = L → ∀ (eMc : ℕ) (heMc : eMc ≤ C.mT), eMc ≤ C.eM₂ →
       L * K.R₂ * K.M₁ ≤ L ^ eMc → ∀ (t : RetainedGauge.TransportRule) (n : ℕ) (hn : n ≤ C.k)
       (Z Λ : Finset (Site C.size)), C.IsFreeDataRegion n hn Z Λ →
@@ -106,7 +107,6 @@ theorem HasSupportBackgroundField.exists_isBoxPairCentre {r : ℝ} {hr : G.IsLog
       εp ≤ c → 0 ≤ εb → 0 ≤ α → α + εb ≤ c → 0 ≤ ε →
       (∃ Bf, (K.cubeTestParams hr hG C eMc heMc).IsFreeDataFamily
         (TransportRule.ofRetained C.toScales hr hG t) n hn Z Λ s V V ε β Bf) →
-      K.IsContinuable Pn (S := C.toScales) n hn Z V →
       ∀ (σ : Equiv.Perm (Fin 4)) (η : Fin 4 → Bool) (z : BoxPairCentre C n G),
       z = (K.cubeTestParams hr hG C eMc heMc).boxPairCentre
         (TransportRule.ofRetained C.toScales hr hG t) n hn Z Λ s (LatticeSymm.signedPerm σ η) V ε β
@@ -115,7 +115,8 @@ theorem HasSupportBackgroundField.exists_isBoxPairCentre {r : ℝ} {hr : G.IsLog
         (TransportRule.ofRetained C.toScales hr hG t) n hn Z Λ s (LatticeSymm.signedPerm σ η) z
           K.B₃ ∧
       (K.cubeTestParams hr hG C eMc heMc).IsMoveGaugeReal n hn Λ z := by
-  obtain ⟨C', hC', c₁, hc₁, hlan⟩ := hS.exists_boxLandauProperty hL28 hK
+  have hSb := hS.hasSupportBackgroundField Pn
+  obtain ⟨C', hC', c₁, hc₁, hlan⟩ := hSb.exists_boxLandauProperty hL28 hK
   obtain ⟨ρ', hρ', hgauge⟩ := DomainSeq.exists_moveGauge_one_mem (N := N) hG L
   obtain ⟨c₂, hc₂, hav⟩ := exists_fieldAverage_extend_eq_complexAverage (N := N) hr L
   have hC₀ : 0 < C' := zero_lt_one.trans_le hC'
@@ -136,7 +137,7 @@ theorem HasSupportBackgroundField.exists_isBoxPairCentre {r : ℝ} {hr : G.IsLog
       (min (r / C') (min (Kd.trivialRadius K.a₁v / (2 * C')) (ρ' / (2 * (Kd.B₆ + 1) * C')))))
     with hc
   refine ⟨c, by positivity, ?_⟩
-  intro C hL eMc heMc hM₂ hMc t n hn Z Λ hR s V εp εb α ε β H hεp hεb hα hsum hε hBf hV σ η z hz
+  intro C hL eMc heMc hM₂ hMc t n hn Z Λ hR s V εp εb α ε β H hεp hεb hα hsum hε hBf σ η z hz
   subst hL
   simp only [hc, le_min_iff] at hεp hsum
   obtain ⟨⟨-, hεp₁, -⟩, -⟩ := hεp
@@ -150,8 +151,9 @@ theorem HasSupportBackgroundField.exists_isBoxPairCentre {r : ℝ} {hr : G.IsLog
     le_trans (by nlinarith [C.L_pos, Nat.zero_le (K.R₂ * K.M₁)]) hMc
   have hM₁ : K.M₁ ≤ C.L ^ eMc := (Nat.le_mul_of_pos_left _ K.R₂_pos).trans hMc'
   have hfZ := K.fits_freeSeq (hr := hr) (hG := hG) (heMc := heMc) (hn := hn) (Z := Z) rfl hMc'
-  have hZ := hK.minimiserHyp hfZ (P.freeSeqSupport (heM₁ := DomainSeq.FitsBlock.eM₁_le_add hfZ)
-    K.R₂_pos (pow_pos C.L_pos _) hMc' hM₂ (hR.isUnion.of_dvd (C.pi_side_dvd_r hn)))
+  let W := P.freeSeqSupport (heM₁ := DomainSeq.FitsBlock.eM₁_le_add hfZ) K.R₂_pos
+    (pow_pos C.L_pos _) hMc' hM₂ (hR.isUnion.of_dvd (C.pi_side_dvd_r hn))
+  have hZ := hK.minimiserHyp hfZ W
   -- the background `U^r_0` and its continuation
   have hdef : P.IsFreeDefined 𝔱 n hn Z (P.boxBackground 𝔱 n hn Z Λ s (LatticeSymm.signedPerm σ η)
       V) := hR.isFreeDefined_of_plaqSmallOn hZ.toMinimiserUniquenessHyp (H.plaqSmallOn σ η) hεp₂
@@ -168,7 +170,7 @@ theorem HasSupportBackgroundField.exists_isBoxPairCentre {r : ℝ} {hr : G.IsLog
     hF ∅ (fun _ h ↦ absurd h (notMem_empty _))).norm_fieldAverage_sub_one_le
   have hϑ : 0 ≤ C' * (α + εb) := by positivity
   have hϑr : C' * (α + εb) ≤ r := by linarith
-  have hset := hS.isLandauSetting hK rfl hMc hM₂ hR (F := z.field) hα (by nlinarith) (by nlinarith)
+  have hset := hSb.isLandauSetting hK rfl hMc hM₂ hR (F := z.field) hα (by nlinarith) (by nlinarith)
     hregF' hdef.1 (hF ▸ hmin) (ε := K.a₁v / Kd.Cd') (by positivity)
     (mul_div_cancel₀ _ hCd'.ne').le hϑ hϑr (by
       change _ ≤ Kd.trivialRadius K.a₁v
@@ -197,8 +199,8 @@ theorem HasSupportBackgroundField.exists_isBoxPairCentre {r : ℝ} {hr : G.IsLog
     restrict_field := hz₁ ▸ hF
     isBase := by
       rw [hz]
-      exact hS.isSupportBackgroundBase_boxMinimiser hK rfl hMc hM₂ hR H
-        ((le_div_iff₀' hCd').1 hεp₁) (by nlinarith) hV σ η
+      exact hS _ hfZ _ W hMc le_rfl _ _ _ (by positivity) (mul_div_cancel₀ _ hCd'.ne').le
+        ((hR.isRegularData_freeSeq P (H.plaqSmallOn σ η)).mono hεp₁) hmin _ (hz ▸ hF)
     complexAverage_field := fun i hi hin b hb ↦ ?_ }, hgoal⟩
   -- the averages in `Λ` read cells in the domains of the sequence of `Z`
   have hcells := (hR.bondCells_subset hi hin hb).trans hR.subset
@@ -231,15 +233,15 @@ end Label
 `prop:free-data` and `c₁₀`, `C₁₄` numbers of `prop:box-general`(i).  There is `0 < c₁₀' ≤ c₁₀` such
 that for every small and old component `X` of a label, every `ε > 0` with `M^{16} ε ≤ 5 c₁₀'` and
 `M^5 R_n ε ≤ 5 c₁₀'` (`eq:box-general-smallness`), and every field `V` whose plaquettes in `X` are
-at most `ε` and which is continuable beyond `X`, `Label.boxPairCentreAt` is the centre of the box at
+at most `ε`, `Label.boxPairCentreAt` is the centre of the box at
 a pair (`Label.IsBoxPairCentreAt`), and the gauge transformation of the gauged move of `1` by `𝔸_0`
 has its values in `G` (`CubeTestParams.IsMoveGaugeReal`).  These are the two hypotheses of
 `Label.IsSmallOld.exists_boxPairReference_eq_averages` on the values of the reference field `V_0[U]`
 at a gauge field. -/
-theorem HasSupportBackgroundField.exists_isBoxPairCentreAt {r : ℝ} {hr : G.IsLogRadius r}
+theorem HasSupportMovedMinimiser.exists_isBoxPairCentreAt {r : ℝ} {hr : G.IsLogRadius r}
     {hG : G.LieInput} {L : ℕ} (hL28 : 28 ≤ L) {K : MinimiserConstants G r L}
-    (hK : K.IsMinimalOrbit hr hG) {Pn : PropagatorNumbers L K.R₂} {Kd : BackgroundFieldNumbers}
-    (hS : HasSupportBackgroundField K hr hG Pn Kd) {eMc : ℕ} (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
+    (hK : K.IsMinimalOrbit hr hG) (Pn : PropagatorNumbers L K.R₂) {Kd : BackgroundFieldNumbers}
+    (hS : HasSupportMovedMinimiser K hr hG Kd) {eMc : ℕ} (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
     {c₉ B₈ c₁₀ C₁₄ : ℝ} (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) :
     ∃ c₁₀' : ℝ, 0 < c₁₀' ∧ c₁₀' ≤ c₁₀ ∧ ∀ (C : CubeSystem) (𝔫 : StageNumbers C G),
@@ -250,18 +252,17 @@ theorem HasSupportBackgroundField.exists_isBoxPairCentreAt {r : ℝ} {hr : G.IsL
       ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ 5 * c₁₀' → (C.M : ℝ) ^ 5 * C.R n * ε ≤ 5 * c₁₀' →
       ∀ V : GField G (C.cellNum n),
       C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) ε V →
-      K.IsContinuable Pn (S := C.toScales) n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) V →
       ∀ R : SignedPerm (Fin 4),
       ℓ.IsBoxPairCentreAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
         (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) K.B₃ ∧
       𝔫.cubeTest.IsMoveGaugeReal n ℓ.ord_le (ℓ.treatedBox P.toOperationParams X)
         (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) := by
-  obtain ⟨c, hc₀, H⟩ := hS.exists_isBoxPairCentre hL28 hK
+  obtain ⟨c, hc₀, H⟩ := hS.exists_isBoxPairCentre hL28 hK Pn
   obtain ⟨c', D, hc'₀, hle, hsmall⟩ := hb.exists_small hc.one_le hc₀
   have hc₉ := hc.pos
   have hB₈ : 0 < B₈ := zero_lt_one.trans_le hc.one_le
   refine ⟨min c' (c₉ / (10 * B₈)), by positivity, (min_le_left _ _).trans hle, ?_⟩
-  intro C 𝔫 h𝔫 hM₂ t ht n ℓ P X hX ε hε h16 h5 V hV hcont R
+  intro C 𝔫 h𝔫 hM₂ t ht n ℓ P X hX ε hε h16 h5 V hV R
   have h₁ : min c' (c₉ / (10 * B₈)) ≤ c' := min_le_left _ _
   have h₂ : min c' (c₉ / (10 * B₈)) * (10 * B₈) ≤ c₉ :=
     (le_div_iff₀ (by positivity)).1 (min_le_right _ _)
@@ -274,7 +275,7 @@ theorem HasSupportBackgroundField.exists_isBoxPairCentreAt {r : ℝ} {hr : G.IsL
       have := hc.one_le
       nlinarith)).holomorphic
   have key := H C h𝔫.L_eq eMc h𝔫.eMc_le_mT hM₂ hMc t n ℓ.ord_le _ _ hX.isFreeDataRegion _ V εp εb α
-    (2 * ε) _ hprop hεp hεb hα (hsum.trans hD) (by positivity) hfree hcont R.perm
+    (2 * ε) _ hprop hεp hεb hα (hsum.trans hD) (by positivity) hfree R.perm
     (fun μ ↦ decide (R.sign μ = 1)) _ rfl
   rw [Label.IsBoxPairCentreAt, Label.boxPairCentreAt, h𝔫.cubeTest_eq, ht]
   exact key
