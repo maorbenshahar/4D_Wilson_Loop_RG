@@ -2,6 +2,8 @@ module
 
 public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.DeviationTest
+public import CoreLean.WilsonLoop.Core.LocalDeviationTest
+public import CoreLean.WilsonLoop.Core.SupportBackgroundBase
 
 /-!
 # The hypotheses of the identities of the chain — (H1)–(H3) and `prop:chain-identities`(iii)
@@ -12,8 +14,9 @@ through the next.  They are stated under three hypotheses on the fields: (H1) th
 members, and the averages `𝖵^Λ_𝒴` of `U_{n,Λ}` on the layers of the outer part of the cut
 sequence, are regular with a constant `ε₁ ≤ ε_⋆`; (H2) the fields `B_Λ = (1/i) log(V_n (V^r_Λ)⁻¹)`
 and `B_1 = (1/i) log(𝖵^c (𝖵^Λ_𝒴)⁻¹)` by which the data of consecutive members differ are at most
-`C_d ε₁`; (H3) the numbers `α₀`, `α₁` satisfy the smallness `eq:critical-expansion-smallness` of
-`lem:critical-expansion`, and `U_{1,2}` lies in the set `𝔘(α₀)` of the old sequence on `W⁺`.
+`C_d ε₁` (and their logarithms are defined); (H3) the numbers `α₀`, `α₁` satisfy the smallness
+`eq:critical-expansion-smallness` of `lem:critical-expansion`, and `U_{1,2}` lies in the set
+`𝔘(α₀)` of the old sequence on `W⁺`.
 This file states them, proves that under them the members are the minimal configurations of their
 data (the first assertion of the proposition), and proves the part of its assertion (iii) which
 concerns the data: off the bonds with an end in `Λ_𝒳`, the averages `𝖵^Λ_𝒴` of `U_{n,Λ}` are the
@@ -43,9 +46,16 @@ data `𝖵^c`, so that `B_1` vanishes there (the data `𝖵^Λ` and `𝖵^n` agr
 
 ## Implementation notes
 
-* **The numbers** `ε_⋆` (`lem:two-minimisers`), `C_d` (`thm:background-field`) and those of
+* **The numbers** `ε_⋆` (`lem:two-minimisers`), those of `thm:background-field`
+  (`BackgroundFieldNumbers`, with `C_d ≥ 1` and `C'_d ≥ 1 + 4C_d`) and those of
   `CriticalExpansionNumbers` are parameters, as the numbers of `thm:minimiser` are in
   `MinimiserExists`; the theorems which provide them instantiate them.
+* **The logarithm of (H2)** is the series `bondLog`, which is `0` off its domain of convergence;
+  (H2) therefore states, with the bounds of `B_Λ` and `B_1`, that their arguments lie in the ball
+  of radius `r_G` about `1`, where the Core reads its logarithm on `G` (`lem:logarithm`(ii), (iii);
+  see the docstring of `Label.RChoice.ChainHyp`).
+* **The field after the operation** `V_n` equals `V''` off the boxes in `𝒵` (the paragraph before
+  `eq:chain-box-field`); this standing property is a field of `Label.RChoice.ChainHyp`.
 * **The identities (i), (ii)** read the function `𝓗` of `def:background-field` on a support (the
   outer part on `𝒴`, the new sequence on `W⁺ ∪ 𝒵`), at the pairs `(U_{n,Λ}, J(U_{n,Λ}))` and
   `(U_n, J(U_n))`.  Upstream has the moved minimiser on a support for its sequences `SeqDom`
@@ -211,18 +221,32 @@ variable {ρ : ℓ.RChoice} (hρ : ρ.TreatsSmallOld P)
 `prop:chain-identities`), for the operation `ρ` whose treated components `𝒳` are small and old,
 the data `V = V''` of the term, data `W₀` (to be the reference data of the boxes), the box
 background `V^r_Λ` and the field `V_n` after the operation; with the number `ε_⋆` of
-`lem:two-minimisers`, the number `C_d` of `thm:background-field` and the numbers `K` of
+`lem:two-minimisers`, the numbers `Kd` of `thm:background-field` and the numbers `K` of
 `lem:critical-expansion`.
-* (H1) `0 < ε₁ ≤ ε_⋆`; the data `𝖵^c`, `𝖵^Λ`, `𝖵^n` are regular with `ε₁` for the cut and the new
-  sequence on their supports `W⁺` and `W⁺ ∪ 𝒵`; the averages `𝖵^Λ_𝒴` of `U_{n,Λ}` are regular with
-  `ε₁` for the outer part of the cut sequence on `𝒴 ∩ W⁺`.
-* (H2) `‖B_Λ(c)‖ ≤ C_d ε₁` on the bonds of `T^{(n)}` with an end in `Λ_𝒳`, and `‖B_1(c)‖ ≤ C_d ε₁`
-  on the bonds of the layers of the outer part.
+* The field after the operation (the paragraph before `eq:chain-box-field`): `V_n = V''` on the
+  bonds of `T^{(n)}` with an end in `𝒵` and none in `Λ_𝒳`.
+* (H1) `0 < ε₁ ≤ ε_⋆` and `C'_dε₁ ≤ a^v_1`, so that `thm:background-field` holds with `ε₁`; the data
+  `𝖵^c`, `𝖵^Λ`, `𝖵^n` are regular with `ε₁` for the cut and the new sequence on their supports `W⁺`
+  and `W⁺ ∪ 𝒵`; the averages `𝖵^Λ_𝒴` of `U_{n,Λ}` are regular with `ε₁` for the outer part of the
+  cut sequence on `𝒴 ∩ W⁺`.
+* (H2) `B_Λ = (1/i) log(V_n(V^r_Λ)⁻¹)` and `B_1 = (1/i) log(𝖵^c(𝖵^Λ_𝒴)⁻¹)` are defined, and
+  `‖B_Λ(c)‖ ≤ C_d ε₁` on the bonds of `T^{(n)}` with an end in `Λ_𝒳`, `‖B_1(c)‖ ≤ C_d ε₁` on the
+  bonds of the layers of the outer part.
 * (H3) `α₀`, `α₁` satisfy `eq:critical-expansion-smallness`, and `U_{1,2}` lies in the set `𝔘(α₀)`
   of the old sequence on `W⁺`.
 
-**The constants.**  `ε_⋆`, `C_d` and `K` are parameters here, and `ε_⋆ ≤ a^v_1` (a property of the
-number of `lem:two-minimisers`) is a field.  The identities (i), (ii) take them from named
+**The logarithm of (H2).**  The logarithm `bondLog` is the series of `lem:logarithm`(i), which
+converges on the ball `‖W - 1‖ < 1` and which is `0` off its domain of convergence (at `W = -1`
+in `SU(2)`, say).  The Core's (H2) presupposes that its logarithm is defined, and then gives
+`‖W - 1‖ ≤ ‖B‖ ≤ C_dε₁` (`lem:logarithm`(iii)); the Core reads it on `G` through
+`lem:logarithm`(ii), on the ball of radius `r_G` (where `(1/i) log W ∈ 𝔤`, which the gauge
+transformations with values in `G` of the identities need), the number `a^v_1` being reduced in
+the proof of `thm:background-field` so that `C_dε₁ ≤ C'_dε₁ ≤ a^v_1` gives such smallness.  So
+(H2) states the bound of `bondLog` together with the ball `‖W - 1‖ ≤ r_G` on the same bonds
+(`bondsDeviation_box_le`, `bondsDeviation_outer_le`).
+
+**The constants.**  `ε_⋆`, `Kd` and `K` are parameters here; `C_d ≥ 1` and `C'_d ≥ 1 + 4C_d` are
+fields of `Kd` (`BackgroundFieldNumbers`).  The identities (i), (ii) take them from named
 properties of the constants of `lem:two-minimisers`, `thm:background-field` and
 `lem:critical-expansion`, never as numbers quantified over all values.
 
@@ -230,15 +254,19 @@ properties of the constants of `lem:two-minimisers`, `thm:background-field` and
 data are not regular in the regions of large fields outside the first domain (`def:chain-members`),
 and the remark after `def:chain-members` gives the outer part the Dirichlet domain `𝒴 ∩ W`.  The
 regularity is asked on `𝒴 ∩ W⁺`. -/
-structure ChainHyp (εStar Cd : ℝ) (K : CriticalExpansionNumbers) (ε₁ α₀ α₁ : ℝ)
-    (V W₀ : Data G C.toScales) (VΛ Vn : GField G (C.cellNum n)) : Prop where
+structure ChainHyp (εStar : ℝ) (Kd : BackgroundFieldNumbers) (K : CriticalExpansionNumbers)
+    (ε₁ α₀ α₁ : ℝ) (V W₀ : Data G C.toScales) (VΛ Vn : GField G (C.cellNum n)) : Prop where
+  /-- The field `V_n` after the operation equals `V''` on the bonds of `T^{(n)}` with an end in
+  `𝒵` and none in `Λ_𝒳` (Core, the paragraph before `eq:chain-box-field`). -/
+  newField_eq : ∀ b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedRegion ρ.treated),
+    b ∉ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P ρ.treated) → Vn b.1 b.2 = V n b.1 b.2
   /-- (H1) `ε₁ > 0`. -/
   ε₁_pos : 0 < ε₁
-  /-- (H1) `ε₁ ≤ ε_⋆`, so that `thm:background-field` holds with `ε₁`. -/
+  /-- (H1) `ε₁ ≤ ε_⋆`. -/
   ε₁_le : ε₁ ≤ εStar
-  /-- `ε_⋆ ≤ a^v_1`: the number `ε_⋆ = a^v_1 R₂M₁/(40 M_c C'_d)` of `lem:two-minimisers`, with
-  `R₂M₁ ≤ 40 M_c C'_d`. -/
-  εStar_le : εStar ≤ 𝔟.a₁v
+  /-- (H1) `C'_dε₁ ≤ a^v_1`, the condition on the constant of the data under which
+  `thm:background-field` holds with `ε₁`. -/
+  Cd'_mul_le : Kd.Cd' * ε₁ ≤ 𝔟.a₁v
   /-- (H1) `𝖵^c` is regular with `ε₁` for the cut sequence on `W⁺`. -/
   isRegularData_cut : IsRegularData 𝔟.hr (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le)
     ℓ.supportPlus (ℓ.chainCutData P ρ.treated V W₀) ε₁
@@ -251,30 +279,67 @@ structure ChainHyp (εStar Cd : ℝ) (K : CriticalExpansionNumbers) (ε₁ α₀
   /-- (H1) `𝖵^Λ_𝒴` is regular with `ε₁` for the outer part of the cut sequence on `𝒴 ∩ W⁺`. -/
   isRegularData_outer : IsRegularData 𝔟.hr (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le)
     (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus) (hρ.chainOuterAverages 𝔟 hL V VΛ) ε₁
+  /-- (H2) `B_Λ` is defined: `‖V_n(V^r_Λ)⁻¹ - 1‖ ≤ r_G` on the bonds of `T^{(n)}` with an end in
+  `Λ_𝒳` (`lem:logarithm`(ii), (iii)). -/
+  bondsDeviation_box_le :
+    bondsDeviation (C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P ρ.treated)) Vn VΛ ≤
+      ENNReal.ofReal 𝔟.r
   /-- (H2) `‖B_Λ(c)‖ ≤ C_d ε₁` on the bonds of `T^{(n)}` with an end in `Λ_𝒳`. -/
   norm_boxField_le : ∀ b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P ρ.treated),
-    ‖bondLog Vn VΛ b‖ ≤ Cd * ε₁
+    ‖bondLog Vn VΛ b‖ ≤ Kd.Cd * ε₁
+  /-- (H2) `B_1` is defined: `‖𝖵^c(𝖵^Λ_𝒴)⁻¹ - 1‖ ≤ r_G` on the bonds of the layers of the outer
+  part (`lem:logarithm`(ii), (iii)). -/
+  bondsDeviation_outer_le : ∀ j (hj : j ≤ C.k),
+    bondsDeviation ((hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).layerBonds j hj)
+      (ℓ.chainCutData P ρ.treated V W₀ j) (hρ.chainOuterAverages 𝔟 hL V VΛ j) ≤
+      ENNReal.ofReal 𝔟.r
   /-- (H2) `‖B_1(c)‖ ≤ C_d ε₁` on the bonds of the layers of the outer part. -/
   norm_outerField_le : ∀ j (hj : j ≤ C.k),
     ∀ b ∈ (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).layerBonds j hj,
-      ‖hρ.chainOuterField 𝔟 hL V W₀ VΛ j b‖ ≤ Cd * ε₁
+      ‖hρ.chainOuterField 𝔟 hL V W₀ VΛ j b‖ ≤ Kd.Cd * ε₁
   /-- (H3) the smallness `eq:critical-expansion-smallness`. -/
   isSmall : K.IsSmall C.L (C.L ^ 𝔟.eMc) 𝔟.M₁ α₀ α₁
   /-- (H3) `U_{1,2}` lies in the set `𝔘(α₀)` of the old sequence on `W⁺`. -/
   chainCutMember_mem : hρ.chainCutMember 𝔟 hL V W₀ ∈
     regularFields (hρ.chainOldSeq hL) ℓ.supportPlus 𝔟.hG α₀
 
-variable {hρ 𝔟 hL} {εStar Cd : ℝ} {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ : ℝ}
+variable {hρ 𝔟 hL} {εStar : ℝ} {Kd : BackgroundFieldNumbers} {K : CriticalExpansionNumbers}
+  {ε₁ α₀ α₁ : ℝ}
   {V W₀ : Data G C.toScales} {VΛ Vn : GField G (C.cellNum n)} {B₃ : ℝ}
 
 namespace ChainHyp
 
-variable (H : ρ.ChainHyp 𝔟 hL hρ εStar Cd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+variable (H : ρ.ChainHyp 𝔟 hL hρ εStar Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
 include H
 
-/-- `ε₁ ≤ a^v_1`, as `ε₁ ≤ ε_⋆ ≤ a^v_1`. -/
+/-- `ε₁ ≤ a^v_1`, as `ε₁ ≤ C'_dε₁ ≤ a^v_1`. -/
 theorem ε₁_le_a₁v : ε₁ ≤ 𝔟.a₁v :=
-  H.ε₁_le.trans H.εStar_le
+  Kd.le_of_Cd'_mul_le H.ε₁_pos.le H.Cd'_mul_le
+
+/-- The radius `C_dε₁` of the polydisc of (H2) is nonnegative. -/
+theorem Cd_mul_ε₁_nonneg : 0 ≤ Kd.Cd * ε₁ :=
+  mul_nonneg Kd.Cd_nonneg H.ε₁_pos.le
+
+/-- `C_dε₁ ≤ a^v_1`, as `C_dε₁ ≤ C'_dε₁ ≤ a^v_1`. -/
+theorem Cd_mul_ε₁_le_a₁v : Kd.Cd * ε₁ ≤ 𝔟.a₁v :=
+  Kd.Cd_mul_le_of_Cd'_mul_le H.ε₁_pos.le H.Cd'_mul_le
+
+/-- (H2) `‖V_n(V^r_Λ)⁻¹ - 1‖ ≤ r_G` at a bond of `T^{(n)}` with an end in `Λ_𝒳`. -/
+theorem norm_box_sub_one_le {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P ρ.treated)) :
+    ‖(((Vn b.1 b.2 * (VΛ b.1 b.2)⁻¹ : G.carrier) : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1‖ ≤
+      𝔟.r :=
+  (bondDeviation_le_ofReal_iff 𝔟.hr.pos.le).1
+    ((bondDeviation_le_bondsDeviation hb).trans H.bondsDeviation_box_le)
+
+/-- (H2) `‖𝖵^c(𝖵^Λ_𝒴)⁻¹ - 1‖ ≤ r_G` at a bond of a layer of the outer part. -/
+theorem norm_outer_sub_one_le {j : ℕ} (hj : j ≤ C.k) {b : Fin 4 × Site (C.cellNum j)}
+    (hb : b ∈ (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).layerBonds j hj) :
+    ‖(((ℓ.chainCutData P ρ.treated V W₀ j b.1 b.2 *
+      (hρ.chainOuterAverages 𝔟 hL V VΛ j b.1 b.2)⁻¹ : G.carrier) :
+        (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1‖ ≤ 𝔟.r :=
+  (bondDeviation_le_ofReal_iff 𝔟.hr.pos.le).1
+    ((bondDeviation_le_bondsDeviation hb).trans (H.bondsDeviation_outer_le j hj))
 
 variable [NeZero N]
 
