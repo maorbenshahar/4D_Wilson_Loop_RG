@@ -818,11 +818,14 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @DomainSeq.linkMinimiser_zero
   have _ := @DomainSeq.exists_linkMinimiser_eq
   -- the chain at a pair (def:chain-pair): the data of the label on its bonds, and the three
-  -- configurations at the centre
+  -- configurations at the centre and, for a pair on the torus, on the supports of the text
   have _ := @Label.gluedLabelData_of_mem_chainNbhd.{0}
   have _ := @Label.AreSmallOld.gluedLabelData_of_mem_componentInterior.{0}
   have _ := @Label.gluedLabelData_of_notMem.{0}
   have _ := @Label.AreSmallOld.thirdConfig_centre
+  have _ := @Label.AreSmallOld.firstConfig_univ
+  have _ := @Label.AreSmallOld.secondConfig_univ
+  have _ := @Label.AreSmallOld.thirdConfig_univ
   -- the data of the label in the components are those of the recursion of def:label-data
   have _ := @Label.ChainCentre.HasLabelData.exists_arguments
   -- the members of the chain on a domain (prop:chain-domains), the regular data of the links: the
