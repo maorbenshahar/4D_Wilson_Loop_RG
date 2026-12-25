@@ -19,7 +19,9 @@ coupling nor the cut-off, so that these are arbitrary, and may differ, on the tw
 
 ## Main statements
 
-* `zero_region` supplies uniform thresholds for this conclusion.
+* `FluctStep.sum_zeroE_domain`: the sum of the family over the points of a polymer.
+* `zero_region`: the agreement in a region holds below thresholds which are chosen before the
+  setting.
 
 ## Implementation notes
 
@@ -27,6 +29,11 @@ Upstream's comparison of two steps under a grid map (`StepMap`, `activity_locali
 `StepMap.det_map`) asks that the couplings, the cut-offs and the potentials correspond.  We apply it
 to the two steps without old terms, with one coupling and one cut-off, whose terms of order zero are
 the same.
+
+## References
+
+* [WL] `lem:zero-coupling-family`, Supplement `S-lem:zero-order-family`.
+* Core `lem:pair-terms`, `eq:step-family`, `eq:step-family-region`, `prop:activity-locality`.
 -/
 
 @[expose] public section

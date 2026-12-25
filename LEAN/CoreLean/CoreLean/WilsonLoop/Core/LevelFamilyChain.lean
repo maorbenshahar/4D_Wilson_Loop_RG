@@ -22,7 +22,6 @@ public import CoreLean.WilsonLoop.Core.OldFamilyChain
 public import CoreLean.WilsonLoop.Core.OldFamilyCoefficient
 public import CoreLean.WilsonLoop.Core.OldTermData
 public import CoreLean.WilsonLoop.Core.OldTermSum
-public import CoreLean.WilsonLoop.Core.OrderZeroStep
 public import CoreLean.WilsonLoop.Core.PairQuadAdmissible
 public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
 public import CoreLean.WilsonLoop.Core.RegularTermsAdd
@@ -402,7 +401,7 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   -- the old terms of the step on the torus of the level as the data of upstream's
   -- `thm:small-field-step`: the index set, the families of all orders and their coefficients
   have _ := @ZeroCouplingSetting.isTorus_levelOldTermData
-  have _ := @ZeroCouplingSetting.exists_isRefCoefficient_oldRegularTerms
+  have _ := @ZeroCouplingSetting.exists_hasRefCoefficients
   -- so the exponent of the fluctuation integral is that of the old families and of the counterterms
   -- at the moved minimisers and at the background, for all the real fluctuations of the ball of the
   -- cut-off, and the integral is the one of these terms (`eq:localised-action`)
