@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
+public import CoreLean.WilsonLoop.Core.ScaleSite
 public import CoreLean.WilsonLoop.Core.SecondOrderLocality
 public import CoreLean.WilsonLoop.Core.UnitAverageTransfer
 public import CoreLean.WilsonLoop.Core.UnitMapsAnalytic
@@ -50,17 +51,6 @@ variable {N : ℕ} {r : ℝ} {L m m' : ℕ} [NeZero (L * m)] [NeZero (L * m')]
 
 section Locality
 
-/-- The sites at integer displacements from the image of a displaced site of the coarse lattice are
-those from the image of the site itself: `L (x + k) + v = L x + (L k + v)`. -/
-theorem scaleSite_ofs [NeZero m] (x : Site m) (k v : Fin 4 → ℤ) :
-    ofs (scaleSite L (ofs x k)) v = ofs (scaleSite L x) fun σ ↦ L * k σ + v σ := by
-  have h : scaleSite L (ofs x k) = ofs (scaleSite L x) fun σ ↦ L * k σ := by
-    change scaleSite L (x + _) = scaleSite L x + _
-    rw [scaleSite_add]
-    exact congrArg _ (scaleSite_intCast L k)
-  rw [h, ofs_ofs]
-  rfl
-
 /-- **`C̃` is one function of the configuration and the form on the box of a bond** (Core
 `def:unit-average`(i), `prop:relative-average`(viii)). -/
 theorem unitC_apply_eq_of_agree (hL : Odd L) (hm : 2 ≤ m) (hm' : 2 ≤ m') {V : Config N (L * m)}
@@ -104,7 +94,7 @@ theorem unitCentralBond_ofs (μ : Fin 4) (y : Site m) (k : Fin 4 → ℤ) :
   have e := unitCentralBond_snd_add_nsmul (L := L) (μ, ofs y k) 0
   rw [zero_smul, add_zero, add_zero] at e
   refine Prod.ext rfl (e.trans ?_)
-  rw [scaleSite_ofs]
+  rw [ofs_scaleSite_ofs]
   refine congrArg _ (funext fun σ ↦ ?_)
   simp [Pi.single_apply]
 
@@ -145,15 +135,15 @@ theorem unitH_unitC2Bilin_apply_eq_of_agree (hL : Odd L) (hm : 4 < m) (hm' : 4 <
     refine hc'.trans (Eq.trans ?_ hc.symm)
     have hV' (v : Fin 4 → ℤ) (hv : ∀ i, |v i| ≤ ((2 * L : ℕ) : ℤ)) (ν : Fin 4) :
         V' ν (ofs (scaleSite L (ofs y' k)) v) = V ν (ofs (scaleSite L (ofs y k)) v) := by
-      rw [scaleSite_ofs, scaleSite_ofs]; exact hV _ (hb hv) ν
+      rw [ofs_scaleSite_ofs, ofs_scaleSite_ofs]; exact hV _ (hb hv) ν
     rw [unitQc_eq_of_forall_inR (c := (μ, ofs y' k)) (c' := (μ, ofs y k)) (V' := V) hL (by omega)
       (by omega) rfl fun v hv ν ↦ hV' v (fun i ↦ by
         have := hv i; have := hL.pos; rw [abs_le]; omega) ν]
     refine congrArg _ (unitC2Bilin_apply_eq_of_agree hL hm hm' μ hV' ?_ ?_)
     · intro v hv ν
-      rw [scaleSite_ofs, scaleSite_ofs]; exact h₁ _ (hb hv) ν
+      rw [ofs_scaleSite_ofs, ofs_scaleSite_ofs]; exact h₁ _ (hb hv) ν
     · intro v hv ν
-      rw [scaleSite_ofs, scaleSite_ofs]; exact h₂ _ (hb hv) ν
+      rw [ofs_scaleSite_ofs, ofs_scaleSite_ofs]; exact h₂ _ (hb hv) ν
   · have h0 {l : ℕ} [NeZero l] [NeZero (L * l)] (x : Site l) (c : Fin 4 × Site l) :
         unitCentralBond L c ≠ (μ, ofs (scaleSite L x) o) :=
       fun hc ↦ h ((exists_unitCentralBond_eq_iff μ x o).1 ⟨c, hc⟩)

@@ -170,11 +170,10 @@ theorem isDecimatedBondLocalStencil_unitCentralMap [NeZero N] {K m M : ℕ} [NeZ
   have hs : (ofs (scaleSite L (φ y + fun i ↦ (o d' i : ZMod m))) v).cast e.symm =
       ι y + fun i ↦ ((((L : ℤ) • o d' + v) i : ℤ) : ZMod M) := by
     subst e
-    rw [Site.cast_rfl, ofs, scaleSite_add, ← hι, Site.cast_rfl, scaleSite_intCast, add_assoc]
-    congr 1
-    funext i
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Int.cast_add, Int.cast_mul,
-      Int.cast_natCast]
+    rw [Site.cast_rfl]
+    refine (ofs_scaleSite_ofs L (φ y) (o d') v).trans ?_
+    rw [← hι, Site.cast_rfl]
+    rfl
   rw [Config.cast_apply_eq, rep_ofs_of_inR hn hv, hs]
   simp [expField_apply, GField.toConfig_apply]
 

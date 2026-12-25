@@ -248,19 +248,14 @@ theorem eventually_minimiserThresholds (T : ℝ → MinimiserThresholds) :
   (hasBasis_minimiserThresholds G L).mem_of_mem (i := T) trivial
 
 /-- **A property of the log radius and the numbers of `thm:minimiser` which holds beyond some
-thresholds holds eventually in `wlRegime`**: for every log radius `r` of `G` there are floors `e₀`,
-`R₀` and a positive ceiling `ā₀` such that it holds at all numbers with `e₀ ≤ eM₁`, `R₀ ≤ R₂` and
-`a^v_0 ≤ ā₀(eM₁, R₂)`.  The thresholds are asked for at the log radii of `G` only, on purpose: a
-setting has a log radius, and the theorems which give thresholds suppose one. -/
+thresholds holds eventually in `wlRegime`**: for every log radius `r` of `G` there are thresholds
+such that it holds at all numbers beyond them.  The thresholds are asked for at the log radii of `G`
+only, on purpose: a setting has a log radius, and the theorems which give thresholds suppose one. -/
 theorem eventually_of_exists_minimiserThresholds {Q : ∀ r, MinimiserConstants G r L → Prop}
-    (h : ∀ r, G.IsLogRadius r → ∃ (e₀ R₀ : ℕ) (ā₀ : ℕ → ℕ → ℝ), (∀ e R, 0 < ā₀ e R) ∧
-      ∀ K : MinimiserConstants G r L, e₀ ≤ K.eM₁ → R₀ ≤ K.R₂ → K.a₀v ≤ ā₀ K.eM₁ K.R₂ → Q r K) :
+    (h : ∀ r, G.IsLogRadius r → ∃ T : MinimiserThresholds, ∀ K : MinimiserConstants G r L,
+      T.Holds K → Q r K) :
     ∀ᶠ P in wlRegime G L, Q P.r P.K := by
-  have h' (r : ℝ) (hr : G.IsLogRadius r) :
-      ∃ T : MinimiserThresholds, ∀ K : MinimiserConstants G r L, T.Holds K → Q r K :=
-    let ⟨e₀, R₀, ā₀, hā₀, hQ⟩ := h r hr
-    ⟨⟨e₀, R₀, ā₀, hā₀⟩, fun K hK ↦ hQ K hK.e₀_le hK.R₀_le hK.a₀v_le⟩
-  choose! T hT using h'
+  choose! T hT using h
   filter_upwards [wlRegime_le_minimiserThresholds G L (eventually_minimiserThresholds T)] with P hP
   exact hT P.r P.isLogRadius P.K hP
 
@@ -275,8 +270,7 @@ theorem eventually_of_orbitRegime
   have h' := eventually_of_exists_minimiserThresholds (G := G) (L := L)
     (Q := fun r K ↦ ∀ hr : G.IsLogRadius r, K.IsMinimalOrbit hr G.lieInput_of_compactSpace →
       Q r hr K) fun r hr ↦
-    let ⟨T, hT⟩ := MinimiserConstants.eventually_orbitRegime_iff.1 (h r hr)
-    ⟨T.e₀, T.R₀, T.ā₀, T.ā₀_pos, fun K h₁ h₂ h₃ _ hK ↦ hT K ⟨h₁, h₂, h₃⟩ hK⟩
+    (MinimiserConstants.eventually_orbitRegime_iff.1 (h r hr)).imp fun _ hT K hK _ ↦ hT K hK
   exact h'.mono fun P hP ↦ hP P.isLogRadius P.isMinimalOrbit
 
 /-- **What holds eventually at the numbers of `thm:minimiser` and then for every large block size
@@ -302,12 +296,12 @@ theorem exists_eventually_of_orbitRegime
 (Core `thm:minimiser`, `cor:propagators`). -/
 theorem eventually_le_eM₁ (e₀ : ℝ → ℕ) : ∀ᶠ P in wlRegime G L, e₀ P.r ≤ P.K.eM₁ :=
   eventually_of_exists_minimiserThresholds (Q := fun r K ↦ e₀ r ≤ K.eM₁)
-    fun r _ ↦ ⟨e₀ r, 0, 1, fun _ _ ↦ one_pos, fun _ h _ _ ↦ h⟩
+    fun r _ ↦ ⟨{ (default : MinimiserThresholds) with e₀ := e₀ r }, fun _ h ↦ h.e₀_le⟩
 
 /-- **`R₂` is eventually large**: `R₀(r_G) ≤ R₂` (Core `thm:minimiser`, "Constants"). -/
 theorem eventually_le_R₂ (R₀ : ℝ → ℕ) : ∀ᶠ P in wlRegime G L, R₀ P.r ≤ P.K.R₂ :=
   eventually_of_exists_minimiserThresholds (Q := fun r K ↦ R₀ r ≤ K.R₂)
-    fun r _ ↦ ⟨0, R₀ r, 1, fun _ _ ↦ one_pos, fun _ _ h _ ↦ h⟩
+    fun r _ ↦ ⟨{ (default : MinimiserThresholds) with R₀ := R₀ r }, fun _ h ↦ h.R₀_le⟩
 
 /-- **`a^v_0` is eventually small depending on `eM₁` and `R₂`**: `a^v_0 ≤ ā₀(r_G, eM₁, R₂)`, for a
 ceiling which is positive at the log radii of `G` (Core `thm:minimiser` and its "Constants": the
@@ -316,7 +310,8 @@ theorem eventually_a₀v_le {ā₀ : ℝ → ℕ → ℕ → ℝ}
     (hā₀ : ∀ r, G.IsLogRadius r → ∀ e R, 0 < ā₀ r e R) :
     ∀ᶠ P in wlRegime G L, P.K.a₀v ≤ ā₀ P.r P.K.eM₁ P.K.R₂ :=
   eventually_of_exists_minimiserThresholds (Q := fun r K ↦ K.a₀v ≤ ā₀ r K.eM₁ K.R₂)
-    fun r hr ↦ ⟨0, 0, ā₀ r, hā₀ r hr, fun _ _ _ h ↦ h⟩
+    fun r hr ↦
+      ⟨{ (default : MinimiserThresholds) with ā₀ := ā₀ r, ā₀_pos := hā₀ r hr }, fun _ h ↦ h.a₀v_le⟩
 
 /-- **The block exponent is eventually beyond every bound in terms of `r_G` and `K`.** -/
 theorem eventually_le_blockExp (B : (Σ r, MinimiserConstants G r L) → ℕ) :
@@ -339,8 +334,7 @@ theorem wlRegime_neBot [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L) 
     (wlRegime G L).NeBot := by
   refine (hasBasis_wlRegime G L).neBot_iff.2 ?_
   rintro ⟨⟨T, i⟩, B⟩ hi
-  obtain ⟨P, ⟨he, hR, ha⟩, h₁, h₂⟩ := exists_minimiserThresholds_regime G hL h49
-    (fun r ↦ (T r).e₀) (fun r ↦ (T r).R₀) (fun r ↦ (T r).ā₀_pos) hi i.2
+  obtain ⟨P, ⟨he, hR, ha⟩, h₁, h₂⟩ := exists_minimiserThresholds_regime G hL h49 T hi i.2
   refine ⟨P.withBlockExp (P.e + B ⟨P.r, P.K⟩) (Nat.le_add_right _ _), ⟨he, hR, ha⟩,
     ⟨h₁, h₂.trans ?_⟩, Nat.le_add_left _ _⟩
   exact Nat.pow_le_pow_right (by omega) (Nat.le_add_right _ _)

@@ -181,7 +181,7 @@ theorem eventually_landauInvertible_levelUnitData_of_tendsto (n m j : ℕ) (hj :
 /-- **The inverses of Core `def:landau-operators`(iv) exist at the levels at `U(B)`, for `B` near
 `0`** (Supplement `S-prop:current-terms`(a): "at a gauge field `G_1` is symmetric and positive
 definite", Core `thm:landau-operators`(iv); (c): at `(1, 0)` the form is "`G(1)⁻¹`", positive):
-in the regime, on every torus of the chain which admits the step `n + 1`, at every level
+in the regime, on every torus of the chain, at every level
 `i ≤ n`, the compressed `G_1⁻¹ = Δ_𝖺 - Δ'_π - Δ^{(2)}_π` and `Q G_1 Q^*` of the data of the level at
 `U(B)` are invertible (`PairConcrete.Data.LandauInvertible`), for `B` near `0`.
 
@@ -199,10 +199,10 @@ which are units at `B = 0`, so they are continuous at `B = 0` and stay invertibl
 domains; on the torus of the chain the argument is the one above. -/
 theorem eventually_landauInvertible_levelUnitData_chainLandauConfig [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ i : Fin (n + 1),
+      ∀ i : Fin (n + 1),
         ∀ᶠ B in 𝓝 0, (P.levelUnitData n m i i.is_le
           (P.chainLandauConfig n m B)).pair.LandauInvertible G.lieInput_of_compactSpace := by
-  filter_upwards [eventually_tendsto_chainLandauConfig] with P hU n m _ i
+  filter_upwards [eventually_tendsto_chainLandauConfig] with P hU n m i
   exact P.eventually_landauInvertible_levelUnitData_of_tendsto n m i i.is_le (hU n m)
 
 end ZeroCouplingSetting

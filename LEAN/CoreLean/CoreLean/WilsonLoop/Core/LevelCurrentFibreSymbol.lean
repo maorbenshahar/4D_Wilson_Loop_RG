@@ -104,7 +104,7 @@ theorem eventually_exists_isTorusSymbolAlong_levelNormalisationFibreIntegrand
       ∀ _ : Site ((P.chainScales n m).cellNum (n + 1)),
         IsUnit (P.levelGammaOperator n m j 0) := .of_forall fun m _ ↦
     isUnit_configFamily_iff.2 <| UnitFormData.isUnit_starGamma
-      (hR n m (P.admitsStep_chainScales n m) j).self_of_nhds.posDef
+      (hR n m j).self_of_nhds.posDef
   have i₁ := hv₁.isTorusSymbolAlong_blochFibreIntegrand_ringInverse hU₁ fun p _ ↦ hs₁ p
   have i₂ := hv₂.isTorusSymbolAlong_blochFibreIntegrand_ringInverse hU₂ fun p _ ↦ hs₂ p
   exact ⟨_, i₁.neg.add (i₂.const_smul (-1 / 2 : ℝ))⟩

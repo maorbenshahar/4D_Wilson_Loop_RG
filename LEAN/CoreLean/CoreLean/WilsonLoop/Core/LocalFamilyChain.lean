@@ -102,12 +102,10 @@ theorem HasLocalFamilyChain.mono (h : P.HasLocalFamilyChain K α j Φ) (h₀ : �
   ⟨fun i ↦ (T i).mono h₀ h₁ hE, hT, fun i ↦ (hag i).mono h₀ h₁⟩
 
 /-- The families of order zero along the chain (`HasNormalisationFamilyChain`) are the case in which
-`Φ` is the identity at the small minimal configurations (`IsNormalisationFamily`); every torus of
-the chain admits the step (`admitsStep_chainScales`), which that definition asks for. -/
+`Φ` is the identity at the small minimal configurations (`IsNormalisationFamily`). -/
 theorem hasNormalisationFamilyChain_iff : P.HasNormalisationFamilyChain K α j ↔
     P.HasLocalFamilyChain K α j fun _ Q E ↦ ∃ const, IsNormalisationFamily Q E const := by
-  refine forall₂_congr fun hM m ↦
-    (imp_iff_right (P.admitsStep_chainScales n m)).trans (exists_congr fun T ↦ ?_)
+  refine forall₂_congr fun hM m ↦ exists_congr fun T ↦ ?_
   exact ⟨fun ⟨const, h⟩ ↦ ⟨fun i ↦ ⟨const i, h.isNormalisationFamily i⟩, h.agree⟩, fun ⟨h, hag⟩ ↦
     let ⟨const, h⟩ := Classical.skolem.1 h
     ⟨const, h, hag⟩⟩
@@ -118,7 +116,7 @@ theorem hasFamilyChain_iff {f : ∀ m : ℕ, (Fin 4 × Site ((P.chainScales n m)
       GaugeGroup.LieSpace G.lieInput_of_compactSpace) → ℝ} : P.HasFamilyChain K α j f ↔
     P.HasLocalFamilyChain K α j fun m Q E ↦
       SumCovariant Q (j + 1) α.α₀ α.α₁ E ∧ ∃ const, IsFamilyOf (f m) E const := by
-  refine forall₂_congr fun hM m ↦ (imp_iff_right (P.admitsStep_chainScales n m)).trans ?_
+  refine forall₂_congr fun hM m ↦ ?_
   constructor
   · rintro ⟨T, const, h⟩
     exact ⟨fun i ↦ (T i).toLocalRegularTerms,

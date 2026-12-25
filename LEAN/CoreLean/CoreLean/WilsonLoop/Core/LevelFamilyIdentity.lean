@@ -159,10 +159,9 @@ theorem IsNormalisationFamilyOn.isNormalisationFamily [ConnectedSpace G.carrier]
       currentPair (P.levelSeqDom n m j hj) G.lieInput_of_compactSpace X
         (U.toConfig.cast (P.size_eq_N0_levelSeqDom hj)) ∈ pairSpace₂ Q (j + 1) X α₀ α₁) :
     IsNormalisationFamily Q T.E const := by
-  have hm := P.admitsStep_chainScales n m
-  obtain ⟨ε, hε, horbit⟩ := P.exists_eq_gauge_levelMinimiser_of_minimalField hR₀ hP₀ hm hj hSame
-    hϱ hM ((P.eventually_mem_chainRegularLevel_expChart hm hj hρ).and
-      (eventually_hasMeanTransports_levelUnitData_levelMinimiser P hm hj))
+  obtain ⟨ε, hε, horbit⟩ := P.exists_eq_gauge_levelMinimiser_of_minimalField hR₀ hP₀ hj hSame
+    hϱ hM ((P.eventually_mem_chainRegularLevel_expChart (n := n) m hj hρ).and
+      (eventually_hasMeanTransports_levelUnitData_levelMinimiser P m hj))
   refine ⟨ε, hε, fun U hU ↦ ?_⟩
   obtain ⟨B₀, ⟨⟨hB₀, -⟩, hmean⟩, w, hw, -, rfl⟩ := horbit U hU
   rw [← P.levelMinimiserField_eq_torusBackground n m j hj] at hB₀
@@ -194,8 +193,7 @@ theorem IsFluctFamilyOn.exists_isFamilyOf [ConnectedSpace G.carrier] (hL : Odd L
   have hexp : ∀ᶠ B in 𝓝 0, Complex.exp (P.levelTotal n m j j.is_le T.E
       (P.levelMinimiser n m j j.is_le B)) =
         c * P.levelFluctIntegral g β χ n m j j.is_le (GField.expChart B) := by
-    filter_upwards [P.eventually_mem_chainRegularLevel_expChart (P.admitsStep_chainScales n m)
-      j.is_le hρ] with B hB
+    filter_upwards [P.eventually_mem_chainRegularLevel_expChart (n := n) m j.is_le hρ] with B hB
     rw [← P.levelMinimiserField_eq_torusBackground n m j j.is_le] at hB
     have h := hT _ hB.1
     rw [hB.2] at h

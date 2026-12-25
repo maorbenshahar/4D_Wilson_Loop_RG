@@ -102,13 +102,12 @@ theorem eventually_expField_levelLift [ConnectedSpace G.carrier] :
           fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) (P.succ_le_chainScales_k m j)
             (P.chainMinimiserField n m B) := by
   filter_upwards [ZeroCouplingSetting.analyticAt_levelMinimiser] with P hU n m j
-  have h1 := P.chainMinimiserField_zero (n := n) (m := m)
+  have h1 := P.chainMinimiserField_zero n m
   have hnear (μ : Fin 4) (x : Site ((P.chainScales n m).cellNum (j + 1))) :
       ∀ᶠ B in 𝓝 0, ‖((fieldAverage (P.chainScales n m) P.isLogRadius (j + 1)
         (P.succ_le_chainScales_k m j) (P.chainMinimiserField n m B) μ x :
           (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ P.r := by
-    have hm := P.admitsStep_chainScales n m
-    refine (((analyticAt_fieldAverage_apply _ P.isLogRadius (fun σ w ↦ hU n m hm n le_rfl σ w) h1
+    refine (((analyticAt_fieldAverage_apply _ P.isLogRadius (fun σ w ↦ hU n m n le_rfl σ w) h1
       _ μ x).continuousAt.sub continuousAt_const).norm.eventually (Iic_mem_nhds ?_))
     change ‖((fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) (P.succ_le_chainScales_k m j)
       (P.chainMinimiserField n m 0) μ x : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
@@ -148,7 +147,6 @@ theorem eventually_exists_chainMinimiser_eq_gauge_levelMinimiser [ConnectedSpace
               P.chainMinimiser n m B =
                 (P.levelMinimiser n m j j.is_le (P.levelLift n m j B)).gauge u := by
   filter_upwards [eventually_expField_levelLift] with P hexp n m j
-  have hm := P.admitsStep_chainScales n m
   have hB₃ := P.K.one_le_B₃
   have ha₁ := P.K.a₁v_pos
   have ha₀ : 2 * P.K.B₃ * P.K.a₁v ≤ regAvgSmallConst G P.r L :=
@@ -156,9 +154,9 @@ theorem eventually_exists_chainMinimiser_eq_gauge_levelMinimiser [ConnectedSpace
   -- the data `e^{iB}` are regular with `ε = a^v_1 / (2 B₃)` near `B = 0`
   have h2 : 2 * (P.K.B₃ * (P.K.a₁v / (2 * P.K.B₃))) = P.K.a₁v := by field_simp
   have hK (q : ℕ) (hq : q ≤ (P.chainScales n m).k) :=
-    P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_of_admitsStep hm
+    P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_chainScales
       (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R q hq))
-  have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_of_admitsStep hm _
+  have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_chainScales _
   filter_upwards [hexp n m j, Data.eventually_isRegularData_expLayer (hr := P.isLogRadius)
     (D := P.chainTorus n m) (W := Finset.univ) G.lieInput_of_compactSpace (n + 1)
     (by positivity : 0 < P.K.a₁v / (2 * P.K.B₃))]

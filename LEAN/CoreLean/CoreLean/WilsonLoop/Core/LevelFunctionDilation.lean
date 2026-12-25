@@ -29,8 +29,6 @@ step `j + 1` ([WL], the proof of `lem:infinite-volume`: the change of units).
   step `j + 1` on `𝕋_{m+n-j}`.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.levelFunction_eq_comp`: `f_{j+1}` is `F_{m+n-j}` of the
   step `j + 1`, read through the transport of the unit fields.
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.abs_sub_le_of_eq_add_sub`: the rate of the convergence
-  along the chain of a step on the tori of a later step.
 
 ## References
 
@@ -75,23 +73,23 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 
 /-- **Uniqueness and covariance hypotheses on every torus of the chain.** The constants of
 `thm:minimiser` give `DomainSeq.MinimiserUniquenessHyp` on the torus sequences
-(`fitsBlock_of_admitsStep`, `admitsStep_chainScales`). -/
+(`fitsBlock_chainScales`). -/
 theorem torusMinimiserHyp (n m q : ℕ) :
     (P.chainScales n m).TorusMinimiserHyp P.isLogRadius G.lieInput_of_compactSpace
       Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v P.K.B₃ q := fun p hp _ _ ↦
   have hK : P.K.Fits (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R p hp) :=
-    P.fitsBlock_of_admitsStep (P.admitsStep_chainScales n m) _
+    P.fitsBlock_chainScales _
   (P.isMinimalOrbit.minimiserHyp hK
     (DomainSeq.Support.univ _ _ (DomainSeq.FitsBlock.eM₁_le_add hK) _)).toMinimiserUniquenessHyp
 
 /-- **The minimiser of the level `j + 1` on `𝕋_m` of the step `n + 1` is the last minimiser on
 `𝕋_{m+n-j}` of the step `j + 1`**, transported along the equality of the sizes of the two readings
 (Core, `def:polarisation`, `eq:moved-minimiser`, `thm:minimiser`; [WL], the proof of
-`lem:infinite-volume`, the change of units), on a torus which admits the step `n + 1`: for a unit
+`lem:infinite-volume`, the change of units), on every torus of the chain: for a unit
 field `B` of `T^{(j+1)}`, `U_{j+1}(e^{iB})` is the minimiser for the transported field.  It is
 `Scales.IsDilation.torusBackground_cast` at the data `e^{iB}`; every torus of the chain admits the
 step (`admitsStep_chainScales`). -/
-theorem levelMinimiser_eq_cast {n m j : ℕ} (_h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
+theorem levelMinimiser_eq_cast {n m j : ℕ}
     (hj : j ≤ n)
     (B : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → LieSpace G.lieInput_of_compactSpace) :
     P.levelMinimiser n m j hj B =
@@ -120,29 +118,17 @@ theorem levelNormalisation_cast {n m j : ℕ} (hj : j ≤ n)
   (Scales.isDilation_torusChain hj).symm.gaussianNormalisation_cast _ _ _ _ _ _ _ V
 
 /-- **The functional of the level `j + 1` on `𝕋_m` of the step `n + 1` is `F_{m+n-j}` of the step
-`j + 1`** ([WL], the proof of `lem:infinite-volume`: the change of units), on a torus which admits
-the step `n + 1`: `f_{j+1}(B) = F_{m+n-j}(B')`, `B'` the unit field `B` read on the lattice
+`j + 1`** ([WL], the proof of `lem:infinite-volume`: the change of units), on every torus of
+the chain: `f_{j+1}(B) = F_{m+n-j}(B')`, `B'` the unit field `B` read on the lattice
 `T^{(j+1)}` of the second reading.  The minimiser is the same field (`levelMinimiser_eq_cast`) and
 the normalisation the same number (`levelNormalisation_cast`). -/
-theorem levelFunction_eq_comp {n m : ℕ} (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
+theorem levelFunction_eq_comp {n : ℕ} (m : ℕ)
     (j : Fin (n + 1)) :
     P.levelFunction n m j = fun B ↦ P.chainFunction j (m + (n - j)) (B ∘
       Site.bondCastEquiv ((Scales.isDilation_torusChain j.is_le).symm.cellNum_eq (j + 1))) := by
   funext B
-  rw [levelFunction_apply, P.levelMinimiser_eq_cast h j.is_le, levelNormalisation_cast]
+  rw [levelFunction_apply, P.levelMinimiser_eq_cast j.is_le, levelNormalisation_cast]
   rfl
-
-/-- **The rate of a step on the tori of a later step** ([WL], the proof of
-`lem:infinite-volume`(i): "applied along the tori which admit the step `j`"): if the numbers `u_m`
-of the tori of the chain of the step `j + 1` approach `b` at the rate
-`C e^{-cellNum (j + 1) / (16 L^e)}`, so do numbers `v_m` of the tori `𝕋_m` of the chain of a later
-step `n + 1` which are those of the same tori, `𝕋_{m+n-j}` in the first chain. -/
-theorem abs_sub_le_of_eq_add_sub {u v : ℕ → ℝ} {b C : ℝ} {n j : ℕ} (hj : j ≤ n)
-    (huv : ∀ m, v m = u (m + (n - j)))
-    (h : ∀ m, |u m - b| ≤
-      C * Real.exp (-((P.chainScales j m).cellNum (j + 1) : ℝ) / (16 * L ^ P.e))) (m : ℕ) :
-    |v m - b| ≤ C * Real.exp (-((P.chainScales n m).cellNum (j + 1) : ℝ) / (16 * L ^ P.e)) := by
-  simpa only [huv, chainScales, Scales.cellNum_torusChain_add_sub hj] using h (m + (n - j))
 
 end ZeroCouplingSetting
 

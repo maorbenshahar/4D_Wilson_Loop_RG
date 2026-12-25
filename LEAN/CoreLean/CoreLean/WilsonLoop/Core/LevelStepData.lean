@@ -119,7 +119,7 @@ theorem ten_mul_pow_lt_pow (m : ℕ) : 10 * L ^ P.e < L ^ (P.e + m + 1) := by
 /-- The side `32 M a_j` is at most `ℓ_𝕋` on the tori of the chain. -/
 theorem thirtyTwo_mul_gridSide_le_ellT (n m j : ℕ) (hj : j ≤ n) :
     32 * gridSide (P.levelSeqDom n m j hj) (L ^ P.e) j ≤ ellT L (P.e + m + 1) := by
-  have h := P.thirtyTwo_mul_gridSide_le_ellT_div_two hj (P.admitsStep_chainScales n m) hj
+  have h := P.thirtyTwo_mul_gridSide_le_ellT_div_two m hj hj
   have h0 : 0 < gridSide (P.levelSeqDom n m j hj) (L ^ P.e) j :=
     gridSide_pos (P.levelSeqDom n m j hj) P.e j
   linarith

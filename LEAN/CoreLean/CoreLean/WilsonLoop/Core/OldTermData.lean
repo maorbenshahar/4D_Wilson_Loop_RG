@@ -154,13 +154,12 @@ theorem isTorus_levelOldTermData (n m j : ℕ) (hj : j ≤ n) (Nt : ℕ) :
   φ _ _ _ _ := rfl
 
 /-- **The cubes of an old order are small in half of the torus**: `32 M a_i ≤ ℓ_𝕋/2` for `i ≤ n`, as
-`32 M a_{n+1} ≤ ℓ_𝕋` on a torus which admits the step (`thirtyTwo_mul_pow_mul_sp_le_ellT`) and
+`32 M a_{n+1} ≤ ℓ_𝕋` on every torus of the chain (`thirtyTwo_mul_pow_mul_sp_le_ellT`) and
 `a_{i+1} = L a_i`. -/
-theorem thirtyTwo_mul_gridSide_le_ellT_div_two {n m j i : ℕ} (hj : j ≤ n)
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hi : i ≤ n) :
+theorem thirtyTwo_mul_gridSide_le_ellT_div_two {n j i : ℕ} (m : ℕ) (hj : j ≤ n) (hi : i ≤ n) :
     32 * gridSide (P.levelSeqDom n m j hj) (L ^ P.e) i ≤ ellT L (P.e + m + 1) / 2 := by
   have h : 32 * (L : ℝ) ^ P.e * sp L (n + 1) (n + 1) ≤ ellT L (P.e + m + 1) :=
-    P.thirtyTwo_mul_pow_mul_sp_le_ellT (j := n) le_rfl hm
+    P.thirtyTwo_mul_pow_mul_sp_le_ellT (j := n) m le_rfl
   have hs : sp L (n + 1) (i + 1) ≤ sp L (n + 1) (n + 1) :=
     (P.levelSeqDom n m j hj).sp_mono (Nat.succ_le_succ hi)
   have hL : (2 : ℝ) ≤ L := by exact_mod_cast le_trans (by norm_num) P.three_le_L
@@ -216,7 +215,7 @@ theorem exists_isRefCoefficient_oldRegularTerms [ConnectedSpace G.carrier] (hL :
   rw [show oldRegularTerms hE₀.le (fun i ↦ T i l) i.succ = T ⟨i, hij⟩ l from
     oldRegularTerms_succ ⟨i, hij⟩]
   exact (href hK hα₀ hα₁ hE₀ hT hβ ⟨i, hij⟩ l c).mono hδ.le hCt.le (zero_le_one.trans hCs) hE₀.le
-    (P.thirtyTwo_mul_gridSide_le_ellT_div_two j.is_le (P.admitsStep_chainScales n (m + l)) j.is_le)
+    (P.thirtyTwo_mul_gridSide_le_ellT_div_two (m + l) j.is_le j.is_le)
 
 end WilsonLoop.ZeroCouplingSetting
 

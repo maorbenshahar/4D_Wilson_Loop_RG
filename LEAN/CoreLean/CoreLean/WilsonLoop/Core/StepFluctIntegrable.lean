@@ -319,18 +319,18 @@ abbrev stepJacobianRatio (g : ℝ) (n m : ℕ)
 
 /-- **At the data `e^{iB}`, `B` near `0`, the reference field of the step is a setting of the
 coordinates** (Core, `prop:unit-linearising`(iv), the case of a step), in the regime, on every
-torus of the chain which admits the step: the point of the step at `e^{iB}`
+torus of the chain: the point of the step at `e^{iB}`
 (`levelStepPoint`) with a constant `ε` of the regularity of the data so small that
 `exists_isNearTrivialWith_stepBackground_of_le` applies is in the setting of a step for `B` near
 `0` (`eventually_isStepSetting_levelStepPoint`), and the average `V^{(n)}` of its background is
 the reference field (`config_stepData_stepBackground`). -/
 theorem eventually_isCoordinateSetting_chainStepReference :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ᶠ B in 𝓝 0,
+      ∀ᶠ B in 𝓝 0,
         IsCoordinateSetting G P.r (torusStepSets (P.chainScales n m) P.e Scales.le_mT_torusChain
             P.R n (P.succ_le_k_chainScales n m))
           (P.chainStepReference n m B).toConfig (P.chainStepReference n m B).toConfig := by
-  refine eventually_regime_iff.2 ⟨1, one_pos, L, fun P _ hL n m hm ↦ ?_⟩
+  refine eventually_regime_iff.2 ⟨1, one_pos, L, fun P _ hL n m ↦ ?_⟩
   obtain ⟨α, hα, h⟩ := StepPoint.eventually_smallRegularSteps_iff.1
     (DomainSeq.exists_isNearTrivialWith_stepBackground_of_le P.isLogRadius
       G.lieInput_of_compactSpace L)
@@ -346,7 +346,7 @@ theorem eventually_isCoordinateSetting_chainStepReference :
     have := min_le_right (P.K.a₁v / (4 * P.K.B₃)) (α / (2 * P.K.B₃))
     rw [le_div_iff₀ (by positivity)] at this
     linarith
-  filter_upwards [P.eventually_isStepSetting_levelStepPoint hm le_rfl hL hε h₄] with B hB
+  filter_upwards [P.eventually_isStepSetting_levelStepPoint (n := n) m le_rfl hL hε h₄] with B hB
   have hnear := h (P.levelStepPoint n m n le_rfl B ε) rfl L hB le_rfl hB₃.le
     (show ε ≤ P.K.a₁v by nlinarith [P.K.one_le_B₃]) h₂
   refine isCoordinateSetting_self_iff.2 fun c hc ↦ ?_
@@ -361,8 +361,8 @@ theorem eventually_isCoordinateSetting_chainStepReference :
 
 /-- **In the regime the remainder is Borel and bounded above on the set `g ‖A(b)‖ ≤ t`** (Core,
 `eq:fluctuation-weight`, `thm:fluctuation-integral`), for the thresholds `t ≤ ε` of a radius of
-`thm:fluctuation-coordinates`, at the data `e^{iB}`, `B` near `0`, on every torus of the chain which
-admits the step: the reference field is a setting of the coordinates
+`thm:fluctuation-coordinates`, at the data `e^{iB}`, `B` near `0`, on every torus of the chain: the
+reference field is a setting of the coordinates
 (`eventually_isCoordinateSetting_chainStepReference`), so the remainder is Borel there
 (`measurable_domRestrict_torusRemainder`, the minimiser of the torus being Borel by
 `thm:minimiser`), and bounded by `g⁻² A(U_{n+1})`, the bound of the Jacobian ratio
@@ -370,7 +370,6 @@ admits the step: the reference field is a setting of the coordinates
 (`torusRemainder_le`). -/
 theorem eventually_measurable_bddAbove_stepRemainder :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
       ∀ᶠ B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
           LieSpace G.lieInput_of_compactSpace in 𝓝 0,
         ∀ g t : ℝ, 0 < g → 0 ≤ t → t ≤ ε →
@@ -383,15 +382,15 @@ theorem eventually_measurable_bddAbove_stepRemainder :
             (GField.expChart B) '' fluctDomain G.lieInput_of_compactSpace g t) := by
   filter_upwards [eventually_isCoordinateSetting_chainStepReference] with P hP
   have hL0 : 0 < L := P.odd_L.pos
-  refine ⟨fluctCoordRadius P.r L, fluctCoordRadius_pos P.isLogRadius.pos hL0, fun n m hm ↦ ?_⟩
-  filter_upwards [hP n m hm] with B hB
+  refine ⟨fluctCoordRadius P.r L, fluctCoordRadius_pos P.isLogRadius.pos hL0, fun n m ↦ ?_⟩
+  filter_upwards [hP n m] with B hB
   intro g t hg ht hta
-  have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_of_admitsStep hm _
+  have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_chainScales _
   have hU := measurable_torusBackground P.isLogRadius G.lieInput_of_compactSpace
     (P.chainScales n m) P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v
     (Nat.le_of_succ_le (P.succ_le_k_chainScales n m))
     hRM.two_mul_L_le
-    (P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_of_admitsStep hm _)) P.K.a₁v_pos.le
+    (P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_chainScales _)) P.K.a₁v_pos.le
     P.K.a₀v_pos.le P.K.a₀v_le_regAvgSmallConst
   refine ⟨measurable_domRestrict_torusRemainder P.isLogRadius G.lieInput_of_compactSpace
     (P.chainScales n m) P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n
@@ -412,8 +411,8 @@ theorem eventually_measurable_bddAbove_stepRemainder :
 `thm:small-field-step`(iii) at the earlier steps, `def:regular-terms`: the old terms are analytic
 on the spaces of pairs), in the regime: there is `α₀ > 0` such that for every regular constant
 `0 < α ≤ α₀` there is a threshold `ε > 0` for which, for all couplings `g_j > 0`, all coefficients
-`β_j` and all cut-offs `χ_j` of thresholds `t_j ≤ ε`, on every torus of the chain which admits the
-step `n + 1`, at every level `j + 1 ≤ n + 1` and every regular configuration `U` of the level
+`β_j` and all cut-offs `χ_j` of thresholds `t_j ≤ ε`, on every torus of the chain, at every level
+`j + 1 ≤ n + 1` and every regular configuration `U` of the level
 `j + 1`, the moved exponent `𝐏 + E_j(U_j(A))` is Borel on the set `g_j ‖A(b)‖ ≤ t_j`.
 
 For a connected group the averages of the regular configurations form a chain of data for the
@@ -431,7 +430,7 @@ theorem eventually_measurable_chainMovedExponent [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
       ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) (t : ℕ → ℝ), (∀ j, 0 < g j) →
       (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
-      ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+      ∀ n m : ℕ,
       ∀ j (hj : j + 1 ≤ (P.chainScales n m).k), ∀ U ∈ P.chainRegularLevel n m α (j + 1) hj,
         Measurable ((fluctDomain G.lieInput_of_compactSpace (g j) (t j)).domRestrict
           (torusMovedExponent P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
@@ -442,9 +441,9 @@ theorem eventually_measurable_chainMovedExponent [ConnectedSpace G.carrier] :
   filter_upwards [eventually_isOldActionMeasurableChain_chainRegularData] with P ⟨α₀, hα₀, h⟩
   refine ⟨α₀, hα₀, fun α hα hαα₀ ↦ ?_⟩
   obtain ⟨ε, hε, hεa, h⟩ := h α hα hαα₀
-  refine ⟨ε, hε, fun g β χ t hg hχ n m hm j hj U hU ↦ ?_⟩
-  exact (h g t (fun j ↦ (hg j).le) (fun j ↦ (hχ j).2) n m
-    hm).measurable_domRestrict_torusMovedExponent (fun j _ ↦ (hg j).le)
+  refine ⟨ε, hε, fun g β χ t hg hχ n m j hj U hU ↦ ?_⟩
+  exact (h g t (fun j ↦ (hg j).le) (fun j ↦ (hχ j).2) n m).measurable_domRestrict_torusMovedExponent
+    (fun j _ ↦ (hg j).le)
     (fun j _ ↦ ⟨(hχ j).1.pos.le, (hχ j).2.trans hεa⟩)
     (fun j _ ↦ (hχ j).1) (hj := hj.trans le_rfl) (P.fieldAverage_mem_chainRegularData hU)
 
@@ -452,9 +451,9 @@ theorem eventually_measurable_chainMovedExponent [ConnectedSpace G.carrier] :
 `thm:small-field-step`(iii), `def:pair-space`, `prop:space-stability`(ii), `thm:unit-lattice`(i),
 `lem:jacobian-factor`), in the regime: there is `α₀ > 0` such that for every regular constant
 `0 < α ≤ α₀` there is a threshold `ε > 0` for which, for all couplings `g_j > 0`, all coefficients
-`β_j` and all cut-offs `χ_j` of thresholds `t_j ≤ ε`, on every torus of the chain which admits the
-step `n + 1`, the regular configurations of the levels with the constant `α` (`chainRegularLevel`)
-form a chain up to the level `n + 1` (`IsOldActionChain`).
+`β_j` and all cut-offs `χ_j` of thresholds `t_j ≤ ε`, on every torus of the chain, the regular
+configurations of the levels with the constant `α` (`chainRegularLevel`) form a chain up to the
+level `n + 1` (`IsOldActionChain`).
 
 It is `exists_isOldActionChain_torusRegularLevel`, the moves keeping the configurations regular
 (`eventually_mapsTo_chainRegularLevel`) and the moved exponents being Borel
@@ -463,7 +462,7 @@ theorem eventually_isOldActionChain_chainRegularLevel [ConnectedSpace G.carrier]
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
       ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) (t : ℕ → ℝ), (∀ j, 0 < g j) →
       (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
-      ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+      ∀ n m : ℕ,
         IsOldActionChain P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
           Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v (n + 1) g β χ t
           (P.succ_le_k_chainScales n m)
@@ -482,7 +481,7 @@ theorem eventually_isOldActionChain_chainRegularLevel [ConnectedSpace G.carrier]
     hmaps α hα (hαα₀.trans ((min_le_left _ _).trans (min_le_left _ _)))
   obtain ⟨ε₂, hε₂, hmeas⟩ :=
     hmeas α hα (hαα₀.trans ((min_le_left _ _).trans (min_le_right _ _)))
-  refine ⟨min ε₀ (min ε₁ ε₂), lt_min hε₀ (lt_min hε₁ hε₂), fun g β χ t hg hχ n m hm ↦ ?_⟩
+  refine ⟨min ε₀ (min ε₁ ε₂), lt_min hε₀ (lt_min hε₁ hε₂), fun g β χ t hg hχ n m ↦ ?_⟩
   have ht (j : ℕ) : t j ≤ ε₀ ∧ t j ≤ ε₁ ∧ t j ≤ ε₂ :=
     ⟨(hχ j).2.trans (min_le_left _ _), (hχ j).2.trans ((min_le_right _ _).trans (min_le_left _ _)),
       (hχ j).2.trans ((min_le_right _ _).trans (min_le_right _ _))⟩
@@ -490,14 +489,14 @@ theorem eventually_isOldActionChain_chainRegularLevel [ConnectedSpace G.carrier]
   exact @hchain (P.chainScales n m) hL P.e Scales.le_mT_torusChain P.R _ P.twentySeven_le_R
     hMc P.K.a₀v P.K.a₁v α hα.le hMα (n + 1) (P.succ_le_k_chainScales n m) g β χ t
     (fun j _ ↦ hg j) (fun j _ ↦ ⟨(hχ j).1.pos.le, (ht j).1⟩)
-    (fun j hj U hU A hA ↦ hmaps n m hm j _ (g j) (t j) (hg j).le (ht j).2.1 U hU A hA)
-    (fun j hj U hU ↦ hmeas g β χ t hg (fun j ↦ ⟨(hχ j).1, (ht j).2.2⟩) n m hm j _ U hU)
+    (fun j hj U hU A hA ↦ hmaps n m j _ (g j) (t j) (hg j).le (ht j).2.1 U hU A hA)
+    (fun j hj U hU ↦ hmeas g β χ t hg (fun j ↦ ⟨(hχ j).1, (ht j).2.2⟩) n m j _ U hU)
 
 /-- **The chains of configurations for the old action exist near the trivial data** (Core,
 `thm:small-field-step`(iii), `def:pair-space`, `prop:space-stability`(ii), `thm:unit-lattice`(i),
 `lem:jacobian-factor`): in the regime there is a threshold `ε > 0` such that for all couplings
 `g_j > 0`, all coefficients `β_j` and all cut-offs `χ_j` of thresholds `t_j ≤ ε`, on every torus of
-the chain which admits the step `n + 1`, at the data `e^{iB}` for `B` near `0`, there is a chain of
+the chain, at the data `e^{iB}` for `B` near `0`, there is a chain of
 configurations up to the level `n + 1` (`IsOldActionChain`) which contains a configuration with the
 data `e^{iB}`, necessarily the minimal configuration `U_{n+1}(e^{iB})`
 (`IsOldActionChain.torusBackground_fieldAverage`); its moves then contain the moved minimisers
@@ -509,7 +508,7 @@ setting (`eventually_isOldActionChain_chainRegularLevel`), and `U_{n+1}(e^{iB})`
 theorem eventually_exists_isOldActionChain [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
       (t : ℕ → ℝ), (∀ j, 0 < g j) → (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
-      ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+      ∀ n m : ℕ,
       ∀ᶠ B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
           LieSpace G.lieInput_of_compactSpace in 𝓝 0,
         ∃ 𝒰 : ℕ → Set (GField G (P.chainScales n m).size),
@@ -520,15 +519,15 @@ theorem eventually_exists_isOldActionChain [ConnectedSpace G.carrier] :
             (P.succ_le_k_chainScales n m) U = GField.expChart B := by
   filter_upwards [eventually_isOldActionChain_chainRegularLevel] with P ⟨α, hα, h⟩
   obtain ⟨ε, hε, h⟩ := h α hα le_rfl
-  refine ⟨ε, hε, fun g β χ t hg hχ n m hm ↦ ?_⟩
-  filter_upwards [P.eventually_mem_chainRegularLevel_expChart hm le_rfl hα] with B hB
-  exact ⟨_, h g β χ t hg hχ n m hm, _, Set.mem_iUnion.2 ⟨_, hB.1⟩, hB.2⟩
+  refine ⟨ε, hε, fun g β χ t hg hχ n m ↦ ?_⟩
+  filter_upwards [P.eventually_mem_chainRegularLevel_expChart (n := n) m le_rfl hα] with B hB
+  exact ⟨_, h g β χ t hg hχ n m, _, Set.mem_iUnion.2 ⟨_, hB.1⟩, hB.2⟩
 
 /-- **The old action is Borel and bounded above at the moved minimisers of the step** (Core,
 `thm:small-field-step`(iii) at the earlier steps: the old terms are the regular terms of the
 families `𝐄^{(j)}`, `j ≤ n`, analytic and bounded on the spaces of pairs, `def:regular-terms`), in
 the regime, for thresholds `t_j ≤ ε`, at the data `e^{iB}`, `B` near `0`, on every torus of the
-chain which admits the step: `A ↦ E(U_n(A))` is Borel and bounded above on the set
+chain: `A ↦ E(U_n(A))` is Borel and bounded above on the set
 `g_n ‖A(b)‖ ≤ t_n`.  A configuration with the data `e^{iB}` lies in a chain of configurations
 (`eventually_exists_isOldActionChain`), so the moved minimisers lie in the chain, along
 which the old action of every level is bounded above
@@ -539,17 +538,17 @@ small fields, where the Core claims nothing. -/
 theorem eventually_measurable_bddAbove_stepMovedOldAction [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
       (t : ℕ → ℝ), (∀ j, 0 < g j) → (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
-      ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ᶠ B in 𝓝 0,
+      ∀ n m : ℕ, ∀ᶠ B in 𝓝 0,
         Measurable ((fluctDomain G.lieInput_of_compactSpace (g n) (t n)).domRestrict
           fun A ↦ P.stepOldAction g β χ n m (P.stepMovedMinimiser (g n) n m B A)) ∧
         BddAbove ((fun A ↦ P.stepOldAction g β χ n m (P.stepMovedMinimiser (g n) n m B A)) ''
           fluctDomain G.lieInput_of_compactSpace (g n) (t n)) := by
   filter_upwards [eventually_exists_isOldActionChain, eventually_measurable_bddAbove_stepRemainder]
     with P ⟨ε₁, hε₁, hU⟩ ⟨ε₂, hε₂, hP⟩
-  refine ⟨min ε₁ ε₂, lt_min hε₁ hε₂, fun g β χ t hg hχ n m hm ↦ ?_⟩
+  refine ⟨min ε₁ ε₂, lt_min hε₁ hε₂, fun g β χ t hg hχ n m ↦ ?_⟩
   have hχ₁ (j : ℕ) : IsStepCutoff (χ j) (t j) ∧ t j ≤ ε₁ :=
     ⟨(hχ j).1, (hχ j).2.trans (min_le_left _ _)⟩
-  filter_upwards [hU g β χ t hg hχ₁ n m hm, hP n m hm] with B ⟨𝒰, h𝒰, U, hmem, hW'⟩ hB
+  filter_upwards [hU g β χ t hg hχ₁ n m, hP n m] with B ⟨𝒰, h𝒰, U, hmem, hW'⟩ hB
   have hM := h𝒰.measurable le_rfl hmem
   rw [hW'] at hM
   have hmov (A : P.StepFluct n m) (hA : A ∈ fluctDomain G.lieInput_of_compactSpace (g n) (t n)) :
@@ -568,7 +567,7 @@ theorem eventually_measurable_bddAbove_stepMovedOldAction [ConnectedSpace G.carr
 (Core, `thm:small-field-step`(iii), whose right side is finite, and `thm:fluctuation-integral`, by
 which the integral converges): in the regime, there is a threshold `ε > 0` such that for all
 couplings `g_j > 0`, all coefficients `β_j` and all cut-offs `χ_j` of thresholds `t_j ≤ ε`
-(`IsStepCutoff`), on every torus of the chain which admits the step `n + 1`, the integrand of the
+(`IsStepCutoff`), on every torus of the chain, the integrand of the
 fluctuation integral of the step is integrable against `μ_Γ` for `B` near `0`.  The cut-off keeps
 `g ‖A(b)‖ ≤ t`, a compact set, where the exponent `Σ_Y 𝐕(Y; A) = 𝐏^{(n)}(g; A) + E(U_n(A)) -
 E(U_{n+1})` is Borel and bounded above (`integrable_fluctIntegrand_of_bddAbove`): the
@@ -578,14 +577,14 @@ constant. -/
 theorem eventually_integrable_stepFluctIntegrand [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
       (t : ℕ → ℝ), (∀ j, 0 < g j) → (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
-      ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ᶠ B in 𝓝 0,
+      ∀ n m : ℕ, ∀ᶠ B in 𝓝 0,
         Integrable (P.stepFluctIntegrand g β χ n m B) (gaussianOfForm (P.stepGaussForm n m B)) := by
   filter_upwards [eventually_measurable_bddAbove_stepRemainder,
     eventually_measurable_bddAbove_stepMovedOldAction] with P ⟨ε₁, hε₁, hP⟩ ⟨ε₂, hε₂, hE⟩
-  refine ⟨min ε₁ ε₂, lt_min hε₁ hε₂, fun g β χ t hg hχ n m hm ↦ ?_⟩
+  refine ⟨min ε₁ ε₂, lt_min hε₁ hε₂, fun g β χ t hg hχ n m ↦ ?_⟩
   have hχ₂ (j : ℕ) : IsStepCutoff (χ j) (t j) ∧ t j ≤ ε₂ :=
     ⟨(hχ j).1, (hχ j).2.trans (min_le_right _ _)⟩
-  filter_upwards [hP n m hm, hE g β χ t hg hχ₂ n m hm] with B hB ⟨hEm, C₂, hC₂⟩
+  filter_upwards [hP n m, hE g β χ t hg hχ₂ n m] with B hB ⟨hEm, C₂, hC₂⟩
   obtain ⟨hPm, C₁, hC₁⟩ := hB (g n) (t n) (hg n) (hχ n).1.pos.le
     ((hχ n).2.trans (min_le_left _ _))
   refine integrable_fluctIntegrand_of_bddAbove (hχ n).1 (hg n).le
@@ -608,12 +607,12 @@ positive near `A = 0` (`torusFluctIntegral_pos`). -/
 theorem eventually_pos_stepFluctIntegral [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
       (t : ℕ → ℝ), (∀ j, 0 < g j) → (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
-      ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ᶠ B in 𝓝 0,
+      ∀ n m : ℕ, ∀ᶠ B in 𝓝 0,
         0 < P.stepFluctIntegral g β χ n m B := by
   filter_upwards [eventually_integrable_stepFluctIntegrand,
     eventually_isRealUnitAverage_posDef_stepGaussForm] with P ⟨ε, hε, hint⟩ hΓ
-  refine ⟨ε, hε, fun g β χ t hg hχ n m hm ↦ ?_⟩
-  filter_upwards [hint g β χ t hg hχ n m hm, hΓ n m hm] with B hB hB'
+  refine ⟨ε, hε, fun g β χ t hg hχ n m ↦ ?_⟩
+  filter_upwards [hint g β χ t hg hχ n m, hΓ n m] with B hB hB'
   exact torusFluctIntegral_pos hB'.2 (hχ n).1 (hg n).le hB
 
 end ZeroCouplingSetting

@@ -158,14 +158,14 @@ given by regular terms (`ZeroCouplingSetting.exists_regularTermsPresentation_lev
 theorem polarisation_levelFunction_bondGradient [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ (j : Fin (n + 1)) (l : Site ((P.chainScales n m).cellNum (j + 1)) →
-          LieSpace G.lieInput_of_compactSpace) B,
-          polarisation (P.levelFunction n m j) (bondGradient _ l) B = 0 := by
+      ∀ (j : Fin (n + 1)) (l : Site ((P.chainScales n m).cellNum (j + 1)) →
+        LieSpace G.lieInput_of_compactSpace) B,
+        polarisation (P.levelFunction n m j) (bondGradient _ l) B = 0 := by
   refine ZeroCouplingSetting.eventually_regime_of_odd fun hL h49 ↦ ?_
   obtain ⟨R₀, P₀, -, hP₀, hrep⟩ :=
     ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction (G := G) hL h49 hsimple
   filter_upwards [hrep] with P ⟨α₀, α₁, E₀, κ, hα₀, hα₁, hE₀, hκ, hrep⟩ n m j l B
-  obtain ⟨r⟩ := hrep n m (P.admitsStep_chainScales n m) j
+  obtain ⟨r⟩ := hrep n m j
   exact r.polarisation_bondGradient_eq_zero (isClosed_mats G) G.isConnected_carrier hsimple hP₀
     hα₀ hα₁ hE₀ (RetainedSmallField.le_polarisationKappa.trans hκ) l B
 
@@ -180,9 +180,9 @@ on the gradients (`polarisation_levelFunction_bondGradient`), the translation in
 theorem polarisationSymbol_levelFunction_annihilates [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ (j : Fin (n + 1)) (θ : Site ((P.chainScales n m).cellNum (j + 1))),
-          (polarisationSymbol (P.levelFunction n m j) (planeWave θ)).Annihilates
-            (d1sym (momentum θ)) := by
+      ∀ (j : Fin (n + 1)) (θ : Site ((P.chainScales n m).cellNum (j + 1))),
+        (polarisationSymbol (P.levelFunction n m j) (planeWave θ)).Annihilates
+          (d1sym (momentum θ)) := by
   filter_upwards [polarisation_levelFunction_bondGradient hsimple, contDiffAt_levelFunction]
     with P hgrad hC n m j θ
   rw [← gradientSymbol_planeWave_eq_d1sym]
@@ -218,8 +218,8 @@ in its proof (`levelMoment_eq_zeroCouplingMoment`, ledger row 430). -/
 theorem exists_norm_levelSymbol_le_cube [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ C : ℝ, 0 ≤ C ∧ ∃ ε : ℕ → ℝ,
       Tendsto ε atTop (𝓝 0) ∧ (∀ m, 0 ≤ ε m) ∧ ∀ n m : ℕ,
-          ∀ (j : Fin (n + 1)) (θ : Site ((P.chainScales n m).cellNum (j + 1))), θ ≠ 0 →
-            ‖P.levelSymbol n m j θ‖ ≤ C * (∑ μ, momentum θ μ ^ 2) ^ (3 / 2 : ℝ) + ε m := by
+        ∀ (j : Fin (n + 1)) (θ : Site ((P.chainScales n m).cellNum (j + 1))), θ ≠ 0 →
+          ‖P.levelSymbol n m j θ‖ ≤ C * (∑ μ, momentum θ μ ^ 2) ^ (3 / 2 : ℝ) + ε m := by
   filter_upwards [exists_norm_polarisationSymbol_levelFunction_sub_le hsimple,
     exists_abs_zeroCouplingCoeff_le hsimple,
     exists_abs_levelMoment_sub_zeroCouplingCoeff_le_uniform hsimple] with
@@ -256,7 +256,7 @@ theorem exists_norm_levelSymbol_le_cube [ConnectedSpace G.carrier] (hsimple : G.
   rw [norm_smul, norm_smul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_real,
     Real.norm_eq_abs]
   have h₂ : |β - b| * ‖T‖ ≤ η m * (32 * Real.pi ^ 2) :=
-    mul_le_mul (h₃ n m (P.admitsStep_chainScales n m) j) hT (norm_nonneg _) (by positivity)
+    mul_le_mul (h₃ n m j) hT (norm_nonneg _) (by positivity)
   have h₄ : |b| * ‖minimalSymbol (Blocks.half L (j + 1)) p - T‖ ≤ Cb * (Ca * ρ ^ (3 / 2 : ℝ)) :=
     mul_le_mul (hb j) (ha _ p (abs_momentum_le θ)) (norm_nonneg _) hCb
   have h₅ := h₁ n m j θ
@@ -278,8 +278,8 @@ theorem sum_momentum_sq_rpow_three_halves_le {K : ℕ} [NeZero K] (θ : Site K) 
 theorem exists_norm_levelSymbol_le [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ CR : ℝ, 0 ≤ CR ∧ ∃ ε : ℕ → ℝ,
       Tendsto ε atTop (𝓝 0) ∧ (∀ m, 0 ≤ ε m) ∧ ∀ n m : ℕ,
-          ∀ (j : Fin (n + 1)) (θ : Site ((P.chainScales n m).cellNum (j + 1))), θ ≠ 0 →
-            ‖P.levelSymbol n m j θ‖ ≤ CR * (∑ μ, momentum θ μ ^ 2) ^ (5 / 4 : ℝ) + ε m := by
+        ∀ (j : Fin (n + 1)) (θ : Site ((P.chainScales n m).cellNum (j + 1))), θ ≠ 0 →
+          ‖P.levelSymbol n m j θ‖ ≤ CR * (∑ μ, momentum θ μ ^ 2) ^ (5 / 4 : ℝ) + ε m := by
   filter_upwards [exists_norm_levelSymbol_le_cube hsimple] with P hP
   obtain ⟨C, hC, ε, hε, hε₀, hbd⟩ := hP
   refine ⟨C * (4 * Real.pi ^ 2) ^ (1 / 4 : ℝ), by positivity, ε, hε, hε₀,
@@ -328,9 +328,8 @@ theorem gaussianTotal_comp_latticeSymm (P : ZeroCouplingSetting G L) {n m : ℕ}
     (h : LatticeSymm ((P.chainScales n m).cellNum (n + 1))) :
     P.gaussianTotal n m ∘ h.fieldEquiv (LieSpace G.lieInput_of_compactSpace) =ᶠ[𝓝 0]
       P.gaussianTotal n m := by
-  have hm := P.admitsStep_chainScales n m
   filter_upwards [eventually_all.2 fun j : Fin (n + 1) ↦
-    levelNormalisation_levelMinimiser_comp_latticeSymm P hm le_rfl j.is_le h] with B hB
+    levelNormalisation_levelMinimiser_comp_latticeSymm P le_rfl j.is_le h] with B hB
   simp only [Function.comp_apply, ZeroCouplingSetting.gaussianTotal]
   refine Finset.sum_congr rfl fun j _ ↦ congrArg Real.log ?_
   -- `exact congrArg Real.log (hB j)` hits the maximum recursion depth: unfold the composition
@@ -382,10 +381,10 @@ lift of the plane wave: `S-lem:level-lift`(ii) with `S-lem:alias-summability`(i)
 theorem polarisationForm_gaussianTotal_planeWaveField [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ c : Fin 4 → ℂ,
-          polarisationForm (P.gaussianTotal n m) (planeWaveField q c) =
-            ∑ j : Fin (n + 1), polarisationForm (P.levelFunction n m j)
-              (bondField (levelField (P.chainScales n m) (n + 1) (j + 1) q c)) := by
+      ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ c : Fin 4 → ℂ,
+        polarisationForm (P.gaussianTotal n m) (planeWaveField q c) =
+          ∑ j : Fin (n + 1), polarisationForm (P.levelFunction n m j)
+            (bondField (levelField (P.chainScales n m) (n + 1) (j + 1) q c)) := by
   filter_upwards [contDiffAt_comp_chainMinimiser, contDiffAt_levelFunction,
     polarisation_levelFunction_bondGradient hsimple,
     polarisationForm_comp_chainMinimiser_planeWaveField hsimple]
@@ -422,12 +421,12 @@ of the levels having no zero mode (`levelField_zero`). -/
 theorem polarisationSymbol_gaussianTotal_eq_sum_symbolForm [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ c : Fin 4 → ℂ,
-          star c ⬝ᵥ (polarisationSymbol (P.gaussianTotal n m) (planeWave q) *ᵥ c) =
-            (((P.chainScales n m).cellNum (n + 1) : ℂ) ^ 4)⁻¹ *
-              ∑ j : Fin (n + 1),
-                symbolForm (fun θ ↦ polarisationSymbol (P.levelFunction n m j) (planeWave θ))
-                  (levelField (P.chainScales n m) (n + 1) (j + 1) q c) := by
+      ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ c : Fin 4 → ℂ,
+        star c ⬝ᵥ (polarisationSymbol (P.gaussianTotal n m) (planeWave q) *ᵥ c) =
+          (((P.chainScales n m).cellNum (n + 1) : ℂ) ^ 4)⁻¹ *
+            ∑ j : Fin (n + 1),
+              symbolForm (fun θ ↦ polarisationSymbol (P.levelFunction n m j) (planeWave θ))
+                (levelField (P.chainScales n m) (n + 1) (j + 1) q c) := by
   filter_upwards [polarisationForm_gaussianTotal_planeWaveField hsimple]
     with P hred n m q hq c
   rw [star_dotProduct_polarisationSymbol_mulVec_eq_inv_mul
@@ -449,13 +448,13 @@ the form being linear in the symbol. -/
 theorem polarisationSymbol_gaussianTotal_sub_eq_sum_symbolForm [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ c : Fin 4 → ℂ,
-          star c ⬝ᵥ ((polarisationSymbol (P.gaussianTotal n m) (planeWave q) -
-              (∑ j ∈ Finset.range (n + 1), zeroCouplingCoeff P j) •
-                minimalSymbol (Blocks.half L (n + 1)) (momentum q)) *ᵥ c) =
-            (((P.chainScales n m).cellNum (n + 1) : ℂ) ^ 4)⁻¹ *
-              ∑ j : Fin (n + 1), symbolForm (P.levelSymbol n m j)
-                (levelField (P.chainScales n m) (n + 1) (j + 1) q c) := by
+      ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ c : Fin 4 → ℂ,
+        star c ⬝ᵥ ((polarisationSymbol (P.gaussianTotal n m) (planeWave q) -
+            (∑ j ∈ Finset.range (n + 1), zeroCouplingCoeff P j) •
+              minimalSymbol (Blocks.half L (n + 1)) (momentum q)) *ᵥ c) =
+          (((P.chainScales n m).cellNum (n + 1) : ℂ) ^ 4)⁻¹ *
+            ∑ j : Fin (n + 1), symbolForm (P.levelSymbol n m j)
+              (levelField (P.chainScales n m) (n + 1) (j + 1) q c) := by
   filter_upwards [polarisationSymbol_gaussianTotal_eq_sum_symbolForm hsimple]
     with P hPi n m q hq c
   have hDelta (j : Fin (n + 1)) :

@@ -227,7 +227,7 @@ theorem HasNormalisationFamilyChainOn.sumCovariant [ConnectedSpace G.carrier]
       (R₀ := refSeqDom L hL K.A.three_le_L) rfl K.isAdmissible.good (.refl _) K.isAdmissible.ϱ_le
       hMc (lt_min hρ hρ₀) fun U hU ↦ hpair hM m U (regularLevelSets_mono (min_le_right ρ ρ₀) j m hU)
   exact hN.sumCovariant (R₀ := refSeqDom L hL K.A.three_le_L) rfl K.isAdmissible.good
-    (P.admitsStep_chainScales n m) (.refl _) K.isAdmissible.ϱ_le hMc
+    (.refl _) K.isAdmissible.ϱ_le hMc
 
 /-- **The families of the fluctuation integral as differences** ([WL] `eq:beta-split`,
 `prop:coefficients`): if the step functional and the normalisation of a level are given on its

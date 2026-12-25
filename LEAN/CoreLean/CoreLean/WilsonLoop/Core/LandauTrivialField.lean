@@ -31,6 +31,8 @@ trivial base `V₀ = 1`, `U₀ = 1`, which is a base for every constant (`isBack
 
 ## Main statements
 
+* `trivialLandauConfig_zero` and `analyticAt_trivialLandauConfig_apply` give a holomorphic
+  configuration through `1` for every sequence.
 * `CoreLean.RetainedVariational.exists_trivialLandauField`: **the Landau-gauge background field at
   the trivial base**, for every constant `ε ≥ 0` with `C'_dε ≤ a^v_1`, on the polydisc of radius
   `C_dε`: a bounded trivial Landau family with a constant `B₆` depending on `L` and `G` only (with
@@ -177,6 +179,21 @@ theorem trivialLandauConfig_eq_backgroundConfig (S : SeqDom) (hG : G.LieInput)
     (Y : LBond S → Mat) :
     trivialLandauConfig S hG Y = backgroundConfig S hG 1 RelativeAverage.oneC Y :=
   rfl
+
+/-- At zero rows the configuration is trivial (Core `eq:moved-minimiser`). -/
+theorem trivialLandauConfig_zero (S : SeqDom) (hG : G.LieInput) :
+    trivialLandauConfig S hG 0 = 1 := by
+  rw [trivialLandauConfig, trivialLandauField, backgroundField_zero, smul_zero,
+    AverageHolo.moveC_zero]
+  rfl
+
+/-- Each bond is holomorphic in the rows at zero (Core `thm:background-field`(ii),
+`eq:moved-minimiser`). -/
+theorem analyticAt_trivialLandauConfig_apply (S : SeqDom) (hG : G.LieInput)
+    (μ : Fin 4) (x : Site (SequenceAverages.N0 S)) :
+    AnalyticAt ℂ (fun Y ↦ ((trivialLandauConfig S hG Y μ x : GLN) : Mat)) 0 :=
+  (RelativeAverage.moveC_analyticAt _ _ μ x).comp
+    ((analyticAt_backgroundField S hG 1 RelativeAverage.oneC).const_smul (c := aC S))
 
 /-- **The chosen Landau family** (Core, `thm:background-field`(ii), (iii) at `V₀ = 1`, `U₀ = 1`):
 for a closed connected group and every `L` there are a block size `M_c` and a number `a^v_0 > 0`

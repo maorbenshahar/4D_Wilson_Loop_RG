@@ -147,7 +147,7 @@ theorem eventually_expField_levelLandauLift [ConnectedSpace G.carrier] :
 
 /-- **`U(B)` is a gauge transform of the configuration of each level at the lift**
 (Supplement `S-lem:level-lift`(i), in the Landau gauge; Core `lem:minimal-sums`(ii)): in the
-regime, on every torus of the chain which admits the step `n + 1` and at every level
+regime, on every torus of the chain and at every level
 `j + 1 ≤ n + 1`, for the real fields `B` of `T^{(n+1)}` near `0` there is a gauge transformation
 `u` of the fine lattice with values in `G` such that `U(B) = U^L_{j+1}(B_{j+1}(B))^u`, with the
 configuration `U^L_{j+1}` in the Landau gauge of the level (`levelLandauConfig`) and the lift
@@ -164,7 +164,7 @@ minimiser of the level, a transform of `U^L_{j+1}(B_{j+1}(B))`. -/
 theorem eventually_exists_chainLandauConfig_eq_gauge_levelLandauConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j (hj : j ≤ n),
+      ∀ j (hj : j ≤ n),
         ∀ᶠ B in 𝓝 0, ∃ u : Site (P.chainScales n m).size → G.carrier,
           P.chainLandauConfig n m B =
             (P.levelLandauConfig n m j hj (P.levelLandauLift n m j hj B)).gauge
@@ -172,21 +172,21 @@ theorem eventually_exists_chainLandauConfig_eq_gauge_levelLandauConfig
   filter_upwards [eventually_exists_levelMinimiser_eq_gauge_levelLandauConfig,
     eventually_toConfig_expField_landauLift, eventually_criticalField_chainLandauConfig,
     eventually_expField_levelLandauLift, eventually_levelLandauLift_zero,
-    eventually_analyticAt_levelLandauLift] with P hgauge hexp hcrit hexpL h0 han n m hm j hj
+    eventually_analyticAt_levelLandauLift] with P hgauge hexp hcrit hexpL h0 han n m j hj
   have hB₃ := P.K.one_le_B₃
   have ha₁ := P.K.a₁v_pos
   have ha₀ : 2 * P.K.B₃ * P.K.a₁v ≤ P.K.a₀v := P.K.two_mul_B₃_mul_a₁v_le
   have hc₂ : P.K.a₀v ≤ regAvgSmallConst G P.r L := P.K.a₀v_le_regAvgSmallConst
   have hα : P.K.a₁v / 2 ≤ P.K.a₀v := by nlinarith
   have hK (q : ℕ) (hq : q ≤ (P.chainScales n m).k) :=
-    P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_of_admitsStep hm
+    P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_chainScales
       (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R q hq))
-  have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_of_admitsStep hm _
+  have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_chainScales _
   have ht : Tendsto (P.levelLandauLift n m j hj) (𝓝 0) (𝓝 0) := by
     simpa only [h0 n m j hj] using (han n m j hj).continuousAt.tendsto
-  filter_upwards [hgauge n m hm n le_rfl, ht.eventually (hgauge n m hm j hj), hexp n m hm,
+  filter_upwards [hgauge n m n le_rfl, ht.eventually (hgauge n m j hj), hexp n m,
     hcrit n m, hexpL n m j hj,
-    P.eventually_mem_regularFields_levelMinimiserField hm le_rfl (half_pos ha₁)]
+    P.eventually_mem_regularFields_levelMinimiserField (n := n) m le_rfl (half_pos ha₁)]
     with B ⟨u₁, hu₁, h₁⟩ ⟨u₃, hu₃, h₃⟩ hUexp hUcrit hBexp hreg
   set UG : GField G (P.chainScales n m).size :=
     expField G.lieInput_of_compactSpace 1 (P.landauLift n m B)

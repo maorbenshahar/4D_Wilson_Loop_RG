@@ -164,20 +164,17 @@ theorem analyticAt_chainLevelLogField {n m j : ℕ} (hj : j ≤ n + 1)
     (by rw [h1, P.chainLevelConfig_one hj])
 
 /-- **`M^j(U(B)) = e^{iΦ_j(B)}` near `B = 0`** (Supplement `S-prop:top-level` (d), the logarithm
-of `V = M^k(U(τ))`): in the regime, for every step `n + 1` and level `j ≤ n + 1`, on the tori of
-the chain of large side (those which admit the step), near `B = 0` the averaged configuration has
-its values in `G` (`eventually_isGField_levelLandauConfig`, `isGField_Mpow_inBall`) near `1`
+of `V = M^k(U(τ))`): in the regime, for every step `n + 1`, on every torus of the chain and at every
+level `j ≤ n + 1`, near `B = 0` the averaged configuration has its values in
+`G` (`eventually_isGField_chainLandauConfig`, `isGField_Mpow_inBall`) near `1`
 (`eventually_tendsto_Mpow_chainLandauConfig`), where the logarithm inverts the exponential chart
 (`toConfig_expField_configLog`). -/
-theorem eventually_chainLevelConfig_eq_expField [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n j, j ≤ n + 1 → ∀ᶠ m in atTop, ∀ᶠ B in 𝓝 0,
+theorem eventually_chainLevelConfig_eq_expField :
+    ∀ᶠ P in regime G L, ∀ n m j : ℕ, j ≤ n + 1 → ∀ᶠ B in 𝓝 0,
       P.chainLevelConfig n m (P.chainLandauConfig n m B) j =
         (expField G.lieInput_of_compactSpace 1 (P.chainLevelLogField n m j B)).toConfig := by
   obtain ⟨r, hr⟩ := G.exists_isLogRadius
-  filter_upwards [eventually_isGField_levelLandauConfig, eventually_tendsto_Mpow_chainLandauConfig]
-    with P hGf hM n j hj
-  filter_upwards [Scales.eventually_admitsStep_torusChain (L := L) (hL := P.odd_L)
-    (h3 := P.three_le_L) (n := n) (e := P.e)] with m hm
+  filter_upwards [eventually_tendsto_Mpow_chainLandauConfig] with P hM n m j hj
   have hnear : ∀ᶠ B in 𝓝 0, ∀ μ x,
       ‖((P.chainLevelConfig n m (P.chainLandauConfig n m B) j μ x : GLN) : Mat) - 1‖ ≤ r := by
     refine eventually_all.2 fun μ ↦ eventually_all.2 fun x ↦ ?_
@@ -186,7 +183,7 @@ theorem eventually_chainLevelConfig_eq_expField [ConnectedSpace G.carrier] :
     have h := (((hc.tendsto 1).comp (hM n m j hj)).sub_const (1 : Mat)).norm
     simp only [Function.comp_def, Pi.one_apply, Units.val_one, sub_self, norm_zero] at h
     exact h.eventually (Iic_mem_nhds hr.pos)
-  filter_upwards [hGf n m hm n le_rfl, hnear] with B hBG hBr
+  filter_upwards [P.eventually_isGField_chainLandauConfig n m, hnear] with B hBG hBr
   exact (toConfig_expField_configLog _ hr (isGField_Mpow_inBall P.isLogRadius
     (P.le_chainScales_k m hj) ((LatticeKappa.isGField_cast _).2 hBG)) hBr).symm
 

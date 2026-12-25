@@ -96,7 +96,7 @@ theorem curvatureEnergyOn_filter_of_support {A : Fin 4 × Site m → E} {Q : Fin
     by_contra h
     exact (hsupp _ h).elim (disjoint_left.mp hd hy) (disjoint_left.mp hd hy')
   apply hn
-  change ‖A (ν, x + unit m μ) - A (ν, x) - (A (μ, x + unit m ν) - A (μ, x))‖ ^ 2 = 0
+  rw [bondCurvature_apply, ← unit, ← unit]
   rw [hz μ x (by simp [plaqCorners]) (by simp [plaqCorners]),
     hz ν x (by simp [plaqCorners]) (by simp [plaqCorners]),
     hz ν (x + unit m μ) (by simp [plaqCorners]) (by simp [plaqCorners]),

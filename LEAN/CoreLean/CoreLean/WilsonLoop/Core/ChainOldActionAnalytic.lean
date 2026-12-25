@@ -209,8 +209,7 @@ theorem eventually_analyticFamilyAt_torusBackground_chainRegularData [ConnectedS
   -- the data `M^j U` of a regular configuration are regular, with the constant `2α ≤ c`
   have hreg := DomainSeq.isRegularData_torus_ofLayer_fieldAverage (hr := P.isLogRadius) hj hα.le
     (hαα₀.trans (min_le_right _ _)) hU.2
-  have hm := P.admitsStep_chainScales n m
-  have hfit := P.fitsBlock_of_admitsStep hm (DomainSeq.torus (P.chainScales n m) P.e
+  have hfit := P.fitsBlock_chainScales (DomainSeq.torus (P.chainScales n m) P.e
     Scales.le_mT_torusChain P.R j hj)
   refine hgen hj hfit (by rw [hfit.L_eq]; exact hMc) P.twentySeven_le_R
     (by linarith [hαα₀.trans (min_le_left _ _)]) hreg 0 (fun _ _ ↦ G.zero_mem_lie)
@@ -236,7 +235,6 @@ theorem eventually_analyticFamilyAt_chainReference [ConnectedSpace G.carrier] :
     eventually_analyticFamilyAt_fieldAverage_chainRegularLevel.{u}]
     with P ⟨α₁, hα₁, hbg⟩ ⟨α₂, hα₂, hfa⟩
   refine ⟨min α₁ α₂, lt_min hα₁ hα₂, fun α hα hαα₀ n m j hj E _ _ W p₀ hW hW₀ ↦ ?_⟩
-  have hm := P.admitsStep_chainScales n m
   have hB := hbg α hα (hαα₀.trans (min_le_left _ _)) n m (j + 1) hj (W p₀) hW₀ hW rfl
   obtain ⟨_, U, hU, hUW⟩ := hW₀
   have hBU : torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
@@ -311,7 +309,7 @@ theorem eventually_isCoordinateSetting_chainReference [ConnectedSpace G.carrier]
       blockSize_le := hL
       Ω_eq_empty := DomainSeq.torus_Ω_of_lt (hp := hj) (Nat.lt_succ_self _)
       minimalOrbit := P.isMinimalOrbit.minimalOrbit_univ
-        (P.fitsBlock_of_admitsStep (P.admitsStep_chainScales n m) _)
+        (P.fitsBlock_chainScales _)
       four_mul_le := by nlinarith
       isRegularData := hq }
   have hnear := h pt rfl L hset le_rfl hB₃.le (by nlinarith [P.K.one_le_B₃]) (by nlinarith)
@@ -350,10 +348,9 @@ theorem eventually_analyticFamilyAt_chainMovedField [ConnectedSpace G.carrier] :
   obtain ⟨a₈, ha₈, hKa⟩ := P.exists_coordinateRadius
   refine ⟨min α₁ α₂, lt_min hα₁ hα₂, a₈ / 2, half_pos ha₈,
     fun α hα hαα₀ n m j hj g t hg ht E _ _ W p₀ hW hW₀ A hA ↦ ?_⟩
-  have hm := P.admitsStep_chainScales n m
   exact analyticFamilyAt_torusMovedField P.isLogRadius G.lieInput_of_compactSpace hj
     (hV α hα (hαα₀.trans (min_le_left _ _)) n m j hj hW hW₀)
-    (hS α hα (hαα₀.trans (min_le_right _ _)) n m j hj hW.continuousFamilyAt hW₀) (hKa n m hm) g
+    (hS α hα (hαα₀.trans (min_le_right _ _)) n m j hj hW.continuousFamilyAt hW₀) (hKa n m) g
     (norm_lieForm_smul_lt_of_mem_fluctDomain _ hg.le ha₈ ht hA)
 
 /-- **The moved minimiser is jointly analytic along the analytic families through the regular
@@ -394,13 +391,11 @@ theorem eventually_analyticFamilyAt_chainMovedMinimiser [ConnectedSpace G.carrie
     (ht.trans (min_le_left _ _)) hW hW₀ A hA
   obtain ⟨_, U, hU, hUW⟩ := hW₀
   -- the moved field at `(p₀, A)` is a small move of the regular data `M^j U`
-  have hm := P.admitsStep_chainScales n m
-  obtain ⟨B, hB, -, hBc, hreg, hmove⟩ := hmv n m hm j hj g (max t 0) hg.le (le_max_right _ _)
+  obtain ⟨B, hB, -, hBc, hreg, hmove⟩ := hmv n m j hj g (max t 0) hg.le (le_max_right _ _)
     (max_le (ht.trans (min_le_right _ _)) hc'.le) U
     (torusRegularLevel_mono (hαα₀.trans (min_le_right _ _)) _ hU) A
     fun b ↦ (hA b).trans (le_max_left _ _)
-  have hm := P.admitsStep_chainScales n m
-  have hfit := P.fitsBlock_of_admitsStep hm (DomainSeq.torus (P.chainScales n m) P.e
+  have hfit := P.fitsBlock_chainScales (DomainSeq.torus (P.chainScales n m) P.e
     Scales.le_mT_torusChain P.R j (Nat.le_of_succ_le hj))
   rw [hUW] at hmove
   exact hgen _ hfit (by rw [hfit.L_eq]; exact hMc) P.twentySeven_le_R (half_le_self hc.le) hreg B
@@ -439,7 +434,7 @@ theorem exists_torusBackground_mem_regularFields [ConnectedSpace G.carrier]
     (hαα₀.trans (min_le_right _ _)) hj hW.continuousAt hW₀ (ε := c)
     (by linarith [hαα₀.trans (min_le_left _ _)])
   have hB := ((SupportField.continuous_restrict (D := Finset.univ)).continuousAt).comp
-    (hcont hj (P.fitsBlock_of_admitsStep (P.admitsStep_chainScales n m) _) hW.continuousAt hreg)
+    (hcont hj (P.fitsBlock_chainScales _) hW.continuousAt hreg)
   -- at `p₀` the background is the regular configuration `U` of which `W(p₀)` is the datum
   obtain ⟨_, U, hU, hUW⟩ := hW₀
   have hU₀ : SupportField.restrict Finset.univ (torusBackground P.isLogRadius
@@ -493,16 +488,15 @@ theorem eventually_torusBackground_mem_chainRegularLevel [ConnectedSpace G.carri
   have ha₁ := P.K.a₁v_pos
   refine ⟨min α₁ (min (regAvgSmallConst G P.r L) (P.K.a₁v / 4)),
     lt_min hα₁ (lt_min hc₂ (by positivity)), fun α hα hαα₀ n m j hj E _ W p₀ hW hW₀ ↦ ?_⟩
-  have hm := P.admitsStep_chainScales n m
   simp only [le_min_iff] at hαα₀
   obtain ⟨h₁, h₂, h₃⟩ := hαα₀
   have hreg := hmem α hα h₁ n m j hj hW hW₀
-  have hfit := P.fitsBlock_of_admitsStep hm
+  have hfit := P.fitsBlock_chainScales
     (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R j hj)
   -- the data `W(q)` are regular with `4α ≤ a^v_1` near `p₀`
   filter_upwards [hreg, P.eventually_isRegularData_of_mem_chainRegularData hα.le h₂ hj
     hW.continuousAt hW₀ (by linarith : 2 * α < 4 * α)] with q hq hqd
-  have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_of_admitsStep hm _
+  have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_chainScales _
   exact ⟨torusAverageMinimiser_torusBackground hRM.two_mul_L_le hj
     (P.isMinimalOrbit.minimalOrbit_univ hfit) ha₁.le (hqd.mono (by linarith)), hq⟩
 
@@ -533,7 +527,6 @@ theorem eventually_analyticAt_chainGaussForm [ConnectedSpace G.carrier] :
   have hMα : ((L ^ P.e : ℕ) : ℝ) * α ≤ a :=
     (le_div_iff₀' hM).1 (hαα₀.trans (min_le_right _ _))
   -- the background along the family is analytic, through the regular configuration `U`
-  have hm := P.admitsStep_chainScales n m
   have hB := hbg α hα (hαα₀.trans (min_le_left _ _)) n m (j + 1) hj (W p₀) hW₀ hW rfl
   obtain ⟨_, U, hU, hUW⟩ := hW₀
   have hBU : torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
@@ -573,7 +566,6 @@ theorem eventually_analyticAt_chainNormalisation [ConnectedSpace G.carrier] :
   refine ⟨min (min α₁ α₂) (min (min α₃ α₄) (min (β₁ / 2) (a₉ / ((L ^ P.e : ℕ) : ℝ)))),
     lt_min (lt_min hα₁ hα₂) (lt_min (lt_min hα₃ hα₄) (lt_min (half_pos hβ₁) (div_pos ha₉ hM))),
     fun α hα hαα₀ n m j hj E _ _ W p₀ hW hW₀ ↦ ?_⟩
-  have hm := P.admitsStep_chainScales n m
   have h₁ : α ≤ α₁ := hαα₀.trans ((min_le_left _ _).trans (min_le_left _ _))
   have h₂ : α ≤ α₂ := hαα₀.trans ((min_le_left _ _).trans (min_le_right _ _))
   have h₃ : α ≤ α₃ :=
@@ -584,7 +576,7 @@ theorem eventually_analyticAt_chainNormalisation [ConnectedSpace G.carrier] :
     hαα₀.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)))
   have hMα : ((L ^ P.e : ℕ) : ℝ) * α ≤ a₉ := (le_div_iff₀' hM).1
     (hαα₀.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))))
-  have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_of_admitsStep hm _
+  have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_chainScales _
   have hL : (P.chainScales n m).L = L := rfl
   have hB := hbg α hα h₁ n m (j + 1) hj (W p₀) hW₀ hW rfl
   have hR := hst α hα h₃ n m (j + 1) hj hW.continuousFamilyAt hW₀
@@ -637,8 +629,7 @@ theorem exists_meanDomain_chainMovedField (P : ZeroCouplingSetting G L) :
   have hc₀ : 0 < c₀ := by positivity
   obtain ⟨c, hc, hmc⟩ := hmove c₀ hc₀
   refine ⟨c, hc, c, hc, fun α _ hαc n m j hj g t hg htc U hU A hA z ↦ ?_⟩
-  have hm := P.admitsStep_chainScales n m
-  obtain ⟨B, hB, -, hBc₀, hreg, heq⟩ := hmc n m hm j hj g (max t 0) hg.le (le_max_right _ _)
+  obtain ⟨B, hB, -, hBc₀, hreg, heq⟩ := hmc n m j hj g (max t 0) hg.le (le_max_right _ _)
     (max_le htc hc.le) U (torusRegularLevel_mono hαc _ hU) A
     (fluctDomain_mono (le_max_left _ _) hA)
   rw [heq]
@@ -705,13 +696,12 @@ theorem eventually_analyticAt_chainRemainder [ConnectedSpace G.carrier] :
   refine ⟨min ε₁ (min ε₂ (min ε₇ (a₈ / 2))),
     lt_min hε₁ (lt_min hε₂ (lt_min hε₇ (half_pos ha₈))),
     fun n m j hj g t hg ht E _ _ W p₀ hW hW₀ A hA ↦ ?_⟩
-  have hm := P.admitsStep_chainScales n m
   simp only [le_min_iff] at ht
   obtain ⟨ht₁, ht₂, ht₇, ht₈⟩ := ht
   have hF := hmf α hα h₂ n m j hj g t hg ht₂ hW hW₀ A hA
   have hJ := analyticAt_log_torusJacobianRatio P.isLogRadius G.lieInput_of_compactSpace hj
     (hV α hα h₃ n m j hj hW hW₀) (hS α hα h₄ n m j hj hW.continuousFamilyAt hW₀) ha₈
-    (hKa n m hm) g (norm_lieForm_smul_lt_of_mem_fluctDomain _ hg.le ha₈ ht₈ hA)
+    (hKa n m) g (norm_lieForm_smul_lt_of_mem_fluctDomain _ hg.le ha₈ ht₈ hA)
   have hB := hbg α hα h₅ n m (j + 1) hj (W p₀) hW₀ hW rfl
   have hΓW := hΓ α hα h₆ n m j hj hW hW₀
   have hUm := hU n m j hj g t hg ht₁ hW hW₀ A hA
@@ -729,7 +719,7 @@ theorem eventually_analyticAt_chainRemainder [ConnectedSpace G.carrier] :
 analyticity of the old action** (Core, `thm:small-field-step`(i), `def:regular-terms`,
 `def:pair-space`), in the regime, for a connected group: there is `α₀ > 0` such that for every
 regular constant `0 < α ≤ α₀` there is a threshold `ε > 0` for which, for all couplings `g_j > 0`
-and thresholds `t_j ≤ ε`, on every torus of the chain which admits the step `n + 1`, the regular
+and thresholds `t_j ≤ ε`, on every torus of the chain, the regular
 configurations of the levels `≥ j` (`chainRegularAbove`) and the data of the regular
 configurations (`chainRegularData`) form a chain up to the last level
 (`IsOldActionAnalyticChain`):
@@ -749,7 +739,6 @@ configurations (`chainRegularData`) form a chain up to the last level
 theorem eventually_isOldActionAnalyticChain_chainRegularData [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
       ∃ ε > (0 : ℝ), ∀ (g t : ℕ → ℝ), (∀ j, 0 < g j) → (∀ j, t j ≤ ε) → ∀ n m : ℕ,
-        (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         IsOldActionAnalyticChain.{u} P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m)
           P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v (P.chainScales n m).k le_rfl g t
           (P.chainRegularAbove n m α) (P.chainRegularData n m α) := by
@@ -785,11 +774,11 @@ theorem eventually_isOldActionAnalyticChain_chainRegularData [ConnectedSpace G.c
   obtain ⟨ε₂, hε₂, hmov⟩ := hmov
   obtain ⟨ε₃, hε₃, hrem⟩ := hrem
   have hMα : ((L ^ P.e : ℕ) : ℝ) * α ≤ a₉ := (le_div_iff₀' hM).1 hαa.2.le
-  refine ⟨min ε₁ (min ε₂ ε₃), lt_min hε₁ (lt_min hε₂ hε₃), fun g t hg ht n m hm ↦ ?_⟩
+  refine ⟨min ε₁ (min ε₂ ε₃), lt_min hε₁ (lt_min hε₂ hε₃), fun g t hg ht n m ↦ ?_⟩
   have ht₁ (j : ℕ) : t j ≤ ε₁ := (ht j).trans (min_le_left _ _)
   have ht₂ (j : ℕ) : t j ≤ ε₂ := (ht j).trans ((min_le_right _ _).trans (min_le_left _ _))
   have ht₃ (j : ℕ) : t j ≤ ε₃ := (ht j).trans ((min_le_right _ _).trans (min_le_right _ _))
-  have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_of_admitsStep hm _
+  have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_chainScales _
   have hL : (P.chainScales n m).L = L := rfl
   -- a datum of the chain is the average of a regular configuration, its own background
   have hdata {j : ℕ} (hj : j + 1 ≤ (P.chainScales n m).k)
@@ -831,7 +820,7 @@ theorem eventually_isOldActionAnalyticChain_chainRegularData [ConnectedSpace G.c
     exact P.mem_chainRegularAbove (Nat.le_succ j) hU
   · obtain ⟨U, hU, rfl⟩ := hdata hj hW
     exact P.mem_chainRegularAbove le_rfl
-      (hmaps n m hm j hj (g j) (t j) (hg j).le (ht₁ j) U hU A hA)
+      (hmaps n m j hj (g j) (t j) (hg j).le (ht₁ j) U hU A hA)
   · -- `x` is typed with the bound `hj.trans le_rfl : j + 1 ≤ k` of the chain (taken with `n = k`);
     -- `hj` would do up to proof irrelevance, the same term spares the unifier the comparison
     exact hΓa n m j (hj.trans le_rfl) hW hW₀ x

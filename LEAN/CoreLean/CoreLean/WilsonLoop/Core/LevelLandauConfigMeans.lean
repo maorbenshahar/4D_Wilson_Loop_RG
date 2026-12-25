@@ -142,28 +142,21 @@ namespace ZeroCouplingSetting
 
 variable (P : ZeroCouplingSetting G L) (n m j : ℕ) (hj : j ≤ n)
 
-/-- **The configurations in the Landau gauge of the rows, read on the tower, are holomorphic in the
-rows at `0`**, if the Landau-gauge field of the rows is (`RelativeAverage.moveC_analyticAt`): the
-configurations `e^{ia₀𝓗(Y)}` of the rows `Y` of the level `j + 1`, read on the fine lattice of
-upstream's tower (`towerConfig`). -/
-theorem analyticAt_towerConfig_trivialLandauConfig
-    (han : AnalyticAt ℂ (trivialLandauField (P.levelTorus n m j hj).toSeqDom
-      G.lieInput_of_compactSpace) 0) (σ : Fin 4) (w : Site (P.levelSize n m 0)) :
+/-- The configuration of the rows on the tower is holomorphic at zero
+(Core `eq:moved-minimiser`). -/
+theorem analyticAt_towerConfig_trivialLandauConfig (σ : Fin 4) (w : Site (P.levelSize n m 0)) :
     AnalyticAt ℂ (fun Y ↦ ((P.towerConfig n m
       ((trivialLandauConfig (P.levelTorus n m j hj).toSeqDom G.lieInput_of_compactSpace Y).cast
         (P.levelTorus n m j hj).size_eq_N0.symm) σ w : GLN) : Mat)) 0 := by
-  simp only [towerConfig, Config.cast_apply, trivialLandauConfig]
-  exact (RelativeAverage.moveC_analyticAt _ _ σ _).comp
-    (han.const_smul (c := PairConcrete.aC (P.levelTorus n m j hj).toSeqDom))
+  simp only [towerConfig, Config.cast_apply]
+  exact analyticAt_trivialLandauConfig_apply (P.levelTorus n m j hj).toSeqDom
+    G.lieInput_of_compactSpace σ _
 
-/-- **At the rows `0` the configuration in the Landau gauge is `1`**, if the Landau-gauge field
-vanishes there. -/
-theorem towerConfig_trivialLandauConfig_zero
-    (h0 : trivialLandauField (P.levelTorus n m j hj).toSeqDom G.lieInput_of_compactSpace 0 = 0) :
+/-- The configuration on the tower is trivial at zero rows (Core `eq:moved-minimiser`). -/
+theorem towerConfig_trivialLandauConfig_zero :
     P.towerConfig n m ((trivialLandauConfig (P.levelTorus n m j hj).toSeqDom
       G.lieInput_of_compactSpace 0).cast (P.levelTorus n m j hj).size_eq_N0.symm) = 1 := by
-  simp only [towerConfig, trivialLandauConfig, h0, smul_zero, AverageHolo.moveC_zero,
-    RelativeAverage.oneC_eq_one, Config.cast_one]
+  simp only [towerConfig, trivialLandauConfig_zero, Config.cast_one]
 
 end ZeroCouplingSetting
 
@@ -173,26 +166,22 @@ every level `j + 1 ≤ n + 1`, the transports which the steps of the levels `i �
 `U_{j+1}(B)` are means for `B` near `0` (`MultiscaleAverages.StepTransportsGood`).
 
 The Landau-gauge field of the rows is holomorphic at `0` with the value `0`
-(`exists_trivialLandauField_spec`), so `U_{j+1}` read on the tower is a holomorphic family of the
-rows through `1` (`ZeroCouplingSetting.analyticAt_towerConfig_trivialLandauConfig`,
+(`analyticAt_backgroundField`, `backgroundField_zero`), so the tower reads a holomorphic
+family of the rows through `1` (`ZeroCouplingSetting.analyticAt_towerConfig_trivialLandauConfig`,
 `towerConfig_trivialLandauConfig_zero`), along which the steps read means near `0`
 (`MultiscaleAverages.eventually_stepTransportsGood_of_analyticAt`); the rows of `B` tend to `0`
 with `B`. -/
-theorem eventually_stepTransportsGood_levelLandauConfig [ConnectedSpace G.carrier] :
+theorem eventually_stepTransportsGood_levelLandauConfig :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m j : ℕ, ∀ hj : j ≤ n,
       ∀ᶠ B in 𝓝 0, StepTransportsGood (Average.InBall P.r) Average.logU
         (P.towerConfig n m (P.levelLandauConfig n m j hj B)) (j + 1) := by
-  obtain ⟨Mc, _, _, hspec⟩ := exists_trivialLandauField_spec G.lieInput_of_compactSpace
-    G.isClosed_mats G.isConnected_carrier L
-  filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩]
-    with P hMc n m j hj
+  refine .of_forall fun P n m j hj ↦ ?_
   set D := P.levelTorus n m j hj
-  obtain ⟨⟨han, h0, -⟩, -, -⟩ := hspec D.toSeqDom rfl hMc P.twentySeven_le_R
   have ht : Tendsto (D.layerRows G.lieInput_of_compactSpace (j + 1)) (𝓝 0) (𝓝 0) :=
     (D.layerRows G.lieInput_of_compactSpace (j + 1)).continuous.tendsto' 0 0 (map_zero _)
   exact ht.eventually (eventually_stepTransportsGood_of_analyticAt P.isLogRadius.pos
-    P.isLogRadius.lt_one.le (P.analyticAt_towerConfig_trivialLandauConfig n m j hj han)
-    (P.towerConfig_trivialLandauConfig_zero n m j hj h0) (Nat.succ_le_succ hj))
+    P.isLogRadius.lt_one.le (P.analyticAt_towerConfig_trivialLandauConfig n m j hj)
+    (P.towerConfig_trivialLandauConfig_zero n m j hj) (Nat.succ_le_succ hj))
 
 end WilsonLoop
 

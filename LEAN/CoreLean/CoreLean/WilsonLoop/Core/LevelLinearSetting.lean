@@ -238,17 +238,16 @@ the configurations with values in `G` near `1` are regular at their steps
 (`MultiscaleAverages.eventually_isRegularStep_nhds_one`), and the averages of a configuration
 with values in `G` have values in `G` (`isGField_Mpow_inBall`), as `U(B)` has
 (`eventually_isGField_levelLandauConfig`). -/
-theorem eventually_isRegularStep_Mpow_chainLandauConfig [ConnectedSpace G.carrier] :
+theorem eventually_isRegularStep_Mpow_chainLandauConfig :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ᶠ B in 𝓝 0, ∀ j ≤ n,
-          IsRegularStep G (Average.InBall P.r) (P.chainScales n m).blockRadius j
-            (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
-              (Average.InBall P.r) Average.logU
-              (P.towerConfig n m (P.chainLandauConfig n m B)) j) := by
-  filter_upwards [eventually_isGField_levelLandauConfig, eventually_tendsto_Mpow_chainLandauConfig]
-    with P hG hM n m
-  have hm := P.admitsStep_chainScales n m
-  filter_upwards [hG n m hm n le_rfl, eventually_all.2 fun j : Fin (n + 1) ↦
+      ∀ᶠ B in 𝓝 0, ∀ j ≤ n,
+        IsRegularStep G (Average.InBall P.r) (P.chainScales n m).blockRadius j
+          (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
+            (Average.InBall P.r) Average.logU
+            (P.towerConfig n m (P.chainLandauConfig n m B)) j) := by
+  filter_upwards [eventually_tendsto_Mpow_chainLandauConfig] with P hM n m
+  filter_upwards [P.eventually_isGField_levelLandauConfig n m n le_rfl,
+    eventually_all.2 fun j : Fin (n + 1) ↦
     (hM n m j (by omega)).eventually (eventually_isRegularStep_nhds_one G G.isClosed_mats
       P.isLogRadius.pos _ _ _ j)] with B hGB hB j hj
   exact hB ⟨j, by omega⟩ (isGField_Mpow_inBall P.isLogRadius (show j ≤ n + 1 by omega)
@@ -276,13 +275,13 @@ intersection over `j ≤ n + 1`. -/
 theorem eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
-          (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
-          (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
-            ∀ O ∈ ψ₀.nonzeroBlochPairs, ∀ j ≤ n + 1,
-              Set.InjOn (P.chainLevelGaugeAction n m (P.chainLandauConfig n m B) j)
-                ((siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
-                  G.lieInput_of_compactSpace).blochBlock ψ₀ O) := by
+      ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
+        (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
+        (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
+          ∀ O ∈ ψ₀.nonzeroBlochPairs, ∀ j ≤ n + 1,
+            Set.InjOn (P.chainLevelGaugeAction n m (P.chainLandauConfig n m B) j)
+              ((siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
+                G.lieInput_of_compactSpace).blochBlock ψ₀ O) := by
   filter_upwards [eventually_tendsto_Mpow_chainLandauConfig] with P hM n m
   -- the coarse gauge action at `U = 1`, the limit of those at `U(B)`
   let D₁ : ∀ j : ℕ, LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m j)) →ₗ[ℝ]
@@ -329,16 +328,16 @@ positivity of `𝐇(U(B))` on `K ∩ (ran D(U(B)))ᗮ` holds for `B` near `0`
 theorem eventually_inner_chainGaugeInvariantHessian_pos_chainLandauConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
-          (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
-          (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
-            ∀ O ∈ ψ₀.nonzeroBlochPairs,
-              ∀ x ∈ (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ)
+      ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
+        (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
+        (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
+          ∀ O ∈ ψ₀.nonzeroBlochPairs,
+            ∀ x ∈ (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ)
+                G.lieInput_of_compactSpace).blochBlock ψ₀ O,
+              (∀ y ∈ (siteTranslationRep ((P.towerTranslationHom n m 0).comp θ)
                   G.lieInput_of_compactSpace).blochBlock ψ₀ O,
-                (∀ y ∈ (siteTranslationRep ((P.towerTranslationHom n m 0).comp θ)
-                    G.lieInput_of_compactSpace).blochBlock ψ₀ O,
-                  ⟪P.chainLevelGaugeAction n m (P.chainLandauConfig n m B) 0 y, x⟫ = 0) → x ≠ 0 →
-                  0 < ⟪x, P.chainGaugeInvariantHessian n m (P.chainLandauConfig n m B) x⟫ := by
+                ⟪P.chainLevelGaugeAction n m (P.chainLandauConfig n m B) 0 y, x⟫ = 0) → x ≠ 0 →
+                0 < ⟪x, P.chainGaugeInvariantHessian n m (P.chainLandauConfig n m B) x⟫ := by
   filter_upwards [eventually_tendsto_Mpow_chainLandauConfig,
     eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig] with P hM hint n m
   -- the Hessian and the gauge action of the fine lattice at `U(B)` tend to those at `U = 1`
@@ -380,8 +379,8 @@ surjectivity is an open condition (`LinearMap.eventually_surjective_of_tendsto`)
 theorem eventually_surjective_seqComp_chainLevelStep_chainLandauConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ᶠ B in 𝓝 0, ∀ j ≤ n + 1,
-          Function.Surjective (seqComp (P.chainLevelStep n m (P.chainLandauConfig n m B)) j) := by
+      ∀ᶠ B in 𝓝 0, ∀ j ≤ n + 1,
+        Function.Surjective (seqComp (P.chainLevelStep n m (P.chainLandauConfig n m B)) j) := by
   filter_upwards [eventually_tendsto_Mpow_chainLandauConfig] with P hM n m
   -- the steps at `U(B)` tend to those at the trivial configuration
   have hk : n + 1 ≤ (P.chainScales n m).k := P.le_chainScales_k m le_rfl
@@ -424,12 +423,12 @@ are those of the source (`eventually_injOn_chainLevelGaugeAction_blochBlock_chai
 `eventually_surjective_seqComp_chainLevelStep_chainLandauConfig`). -/
 theorem eventually_isLinearGaugeSetting_chainLandauConfig [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
-          (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
-          (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
-            ∀ O ∈ ψ₀.nonzeroBlochPairs, ∀ j ≤ n + 1,
-              P.IsLevelBlochLinearSetting n m (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀
-                (P.chainLandauConfig n m B) j O := by
+      ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
+        (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
+        (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
+          ∀ O ∈ ψ₀.nonzeroBlochPairs, ∀ j ≤ n + 1,
+            P.IsLevelBlochLinearSetting n m (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀
+              (P.chainLandauConfig n m B) j O := by
   filter_upwards [eventually_act_levelLandauConfig_eq_self,
     eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig,
     eventually_isRegularStep_Mpow_chainLandauConfig,
@@ -475,18 +474,18 @@ formed with the operators of the levels at `U(B)` and the translations of the to
 theorem eventually_levelBlochCurrentTerm_eq_sub_log_levelBlochOneLoopFactor
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
-          (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
-          (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
-            ∀ O ∈ ψ₀.nonzeroBlochPairs, ∀ j (hj : j ≤ n),
-              P.levelBlochCurrentTerm n m (fun j ↦ (P.levelTranslationHom n m j).comp θ)
+      ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
+        (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
+        (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
+          ∀ O ∈ ψ₀.nonzeroBlochPairs, ∀ j (hj : j ≤ n),
+            P.levelBlochCurrentTerm n m (fun j ↦ (P.levelTranslationHom n m j).comp θ)
+                (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀ (P.chainLandauConfig n m B)
+                j O =
+              P.levelBlochLogNormalisation n m j hj ((P.levelTranslationHom n m j).comp θ) ψ₀
+                  (P.chainLandauConfig n m B) O -
+                Real.log (P.levelBlochOneLoopFactor n m
                   (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀ (P.chainLandauConfig n m B)
-                  j O =
-                P.levelBlochLogNormalisation n m j hj ((P.levelTranslationHom n m j).comp θ) ψ₀
-                    (P.chainLandauConfig n m B) O -
-                  Real.log (P.levelBlochOneLoopFactor n m
-                    (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀ (P.chainLandauConfig n m B)
-                    j O) := by
+                  j O) := by
   filter_upwards [eventually_act_levelLandauConfig_eq_self,
     eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig,
     eventually_isLinearGaugeSetting_chainLandauConfig]

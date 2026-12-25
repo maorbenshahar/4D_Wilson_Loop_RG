@@ -87,7 +87,7 @@ families are families of regular terms, analytic in the pairs, `def:regular-term
 `thm:small-field-step`(i) at the earlier steps, and the moved minimisers `U_n(A)` have their pairs
 in the spaces of pairs, `lem:minimal-sums`(ii), `prop:space-stability`(ii)), in the regime: there is
 a threshold `ε > 0` such that for all couplings `g_j > 0`, all coefficients `β_j` and all cut-offs
-`χ_j` of thresholds `t_j ≤ ε`, on every torus of the chain which admits the step `n + 1`, the
+`χ_j` of thresholds `t_j ≤ ε`, on every torus of the chain, the
 difference `E(U_n(A)) - E(U_{n+1})` of the old action (`torusOldAction`) at the moved minimiser of
 the fluctuation `A` and at the background, at the data `e^{iB}`, is analytic in `(B, A)` at
 `(0, A)` for every fluctuation `A` with `g_n ‖A(b)‖ ≤ t_n`.
@@ -102,7 +102,7 @@ there lie in the chain, the data `e^{i0}` being those of the regular configurati
 theorem eventually_analyticAt_stepOldActionSub [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
       (t : ℕ → ℝ), (∀ j, 0 < g j) → (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
-      ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+      ∀ n m : ℕ,
         ∀ A ∈ fluctDomain G.lieInput_of_compactSpace (g n) (t n),
           AnalyticAt ℝ (fun p : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
               LieSpace G.lieInput_of_compactSpace) × P.StepFluct n m ↦
@@ -115,30 +115,31 @@ theorem eventually_analyticAt_stepOldActionSub [ConnectedSpace G.carrier] :
     eventually_analyticFamilyAt_stepMovedMinimiser, analyticFamilyAt_stepBackground]
     with P ⟨α, hα, hch⟩ ⟨ε₁, hε₁, hU⟩ hB
   obtain ⟨ε₂, hε₂, hch⟩ := hch α hα le_rfl
-  refine ⟨min ε₁ ε₂, lt_min hε₁ hε₂, fun g β χ t hg hχ n m hm A hA ↦ ?_⟩
-  have hC := hch g t hg (fun j ↦ (hχ j).2.trans (min_le_right _ _)) n m hm
+  refine ⟨min ε₁ ε₂, lt_min hε₁ hε₂, fun g β χ t hg hχ n m A hA ↦ ?_⟩
+  have hC := hch g t hg (fun j ↦ (hχ j).2.trans (min_le_right _ _)) n m
   -- the old action of the level `n` is analytic along the families through the chain, the data
   -- `e^{i0}` being the average of the regular configuration `U_{n+1}(e^{i0})`
-  obtain ⟨hreg, hav⟩ := (P.eventually_mem_chainRegularLevel_expChart hm le_rfl hα).self_of_nhds
+  obtain ⟨hreg, hav⟩ :=
+    (P.eventually_mem_chainRegularLevel_expChart (n := n) m le_rfl hα).self_of_nhds
   have h1 : GField.expChart 0 ∈ P.chainRegularData n m α (n + 1) := ⟨_, _, hreg, hav⟩
   -- the old action at the moved minimiser, an analytic family at `(0, A)`, and at the background,
   -- analytic at `B = 0`
   exact (hC.analyticAt_torusOldAction (fun j _ ↦ hg j) (fun j _ ↦ (hχ j).1) n (Nat.le_succ n)
-    (hU n m hm (g n) (t n) (hg n) ((hχ n).2.trans (min_le_left _ _)) A hA)
+    (hU n m (g n) (t n) (hg n) ((hχ n).2.trans (min_le_left _ _)) A hA)
     (hC.movedMinimiser_mem le_rfl h1 hA)).sub
     (hC.analyticAt_torusOldAction (fun j _ ↦ hg j) (fun j _ ↦ (hχ j).1) n (Nat.le_succ n)
-      ((hB n m hm).comp_fst A) (hC.torusBackground_mem le_rfl h1))
+      ((hB n m).comp_fst A) (hC.torusBackground_mem le_rfl h1))
 
 /-- **The exponent of the fluctuation integral is jointly analytic in the data and the
 fluctuation** (Core, `eq:localised-action`, `thm:small-field-step`(i)), in the regime, with a
-threshold `ε > 0`, on every torus of the chain which admits the step, at the points `(0, A)` with
+threshold `ε > 0`, on every torus of the chain, at the points `(0, A)` with
 `g_n ‖A(b)‖ ≤ t_n`: the exponent `Σ_Y 𝐕(Y; A) = 𝐏^{(n)}(g; A) + (E(U_n(A)) - E(U_{n+1}))` is the
 sum of the remainder (`eventually_analyticAt_stepRemainder`) and of the old terms
 (`eventually_analyticAt_stepOldActionSub`). -/
 theorem eventually_analyticAt_stepExponent [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
       (t : ℕ → ℝ), (∀ j, 0 < g j) → (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
-      ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+      ∀ n m : ℕ,
         ∀ A ∈ fluctDomain G.lieInput_of_compactSpace (g n) (t n),
           AnalyticAt ℝ (fun p : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
               LieSpace G.lieInput_of_compactSpace) × P.StepFluct n m ↦
@@ -147,18 +148,18 @@ theorem eventually_analyticAt_stepExponent [ConnectedSpace G.carrier] :
               (P.stepOldAction g β χ n m) (GField.expChart p.1) p.2) (0, A) := by
   filter_upwards [eventually_analyticAt_stepRemainder, eventually_analyticAt_stepOldActionSub]
     with P ⟨ε₁, hε₁, hP⟩ ⟨ε₂, hε₂, hE⟩
-  refine ⟨min ε₁ ε₂, lt_min hε₁ hε₂, fun g β χ t hg hχ n m hm A hA ↦ ?_⟩
+  refine ⟨min ε₁ ε₂, lt_min hε₁ hε₂, fun g β χ t hg hχ n m A hA ↦ ?_⟩
   have hχ₂ (j : ℕ) : IsStepCutoff (χ j) (t j) ∧ t j ≤ ε₂ :=
     ⟨(hχ j).1, (hχ j).2.trans (min_le_right _ _)⟩
-  refine ((hP n m hm (g n) (t n) (hg n) ((hχ n).2.trans (min_le_left _ _)) A hA).add
-    (hE g β χ t hg hχ₂ n m hm A hA)).congr (.of_forall fun p ↦ ?_)
+  refine ((hP n m (g n) (t n) (hg n) ((hχ n).2.trans (min_le_left _ _)) A hA).add
+    (hE g β χ t hg hχ₂ n m A hA)).congr (.of_forall fun p ↦ ?_)
   simp only [Pi.add_apply, torusExponent_eq, add_sub_assoc]
 
 /-- **The fluctuation part of the step functional is analytic at `0`** (Core,
 `thm:small-field-step`(i): the family `𝐄^{(n+1)}` is a family of regular terms, whose terms are
 analytic in the pairs, `def:regular-terms`; the fluctuation integral is analytic in the background,
 `thm:fluctuation-integral`(ii)): in the regime, with the threshold and the hypotheses of
-`eventually_integrable_stepFluctIntegrand`, on every torus of the chain which admits the step.
+`eventually_integrable_stepFluctIntegrand`, on every torus of the chain.
 The fluctuation integral is the integral against `μ_{Γ_B}` of the cut-off, supported in the compact
 set `g ‖A(b)‖ ≤ t`, times `e^{X(B, A)}`, with `Γ_B` analytic in `B` and positive definite at `0`
 (`analyticAt_stepGaussForm`) and the exponent `X` jointly analytic on that set
@@ -168,12 +169,12 @@ set `g ‖A(b)‖ ≤ t`, times `e^{X(B, A)}`, with `Γ_B` analytic in `B` and p
 theorem eventually_analyticAt_fluctFunctional [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
       (t : ℕ → ℝ), (∀ j, 0 < g j) → (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
-      ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+      ∀ n m : ℕ,
         AnalyticAt ℝ (P.fluctFunctional g β χ n m) 0 := by
   filter_upwards [eventually_analyticAt_stepExponent, eventually_pos_stepFluctIntegral,
     analyticAt_stepGaussForm, eventually_isRealUnitAverage_posDef_stepGaussForm]
     with P ⟨ε₁, hε₁, hX⟩ ⟨ε₂, hε₂, hpos⟩ hΓ hpd
-  refine ⟨min ε₁ ε₂, lt_min hε₁ hε₂, fun g β χ t hg hχ n m hm ↦ ?_⟩
+  refine ⟨min ε₁ ε₂, lt_min hε₁ hε₂, fun g β χ t hg hχ n m ↦ ?_⟩
   have hχ₁ (j : ℕ) : IsStepCutoff (χ j) (t j) ∧ t j ≤ ε₁ :=
     ⟨(hχ j).1, (hχ j).2.trans (min_le_left _ _)⟩
   have hχ₂ (j : ℕ) : IsStepCutoff (χ j) (t j) ∧ t j ≤ ε₂ :=
@@ -181,9 +182,9 @@ theorem eventually_analyticAt_fluctFunctional [ConnectedSpace G.carrier] :
   set hG := G.lieInput_of_compactSpace
   -- the fluctuation integral is analytic in the data
   have hI : AnalyticAt ℝ (P.stepFluctIntegral g β χ n m) 0 :=
-    analyticAt_fluctIntegral (hχ n).1 (hg n) (hΓ n m hm) (hpd n m hm).self_of_nhds.2
-      (hX g β χ t hg hχ₁ n m hm)
-  exact (analyticAt_log (hpos g β χ t hg hχ₂ n m hm).self_of_nhds).comp hI
+    analyticAt_fluctIntegral (hχ n).1 (hg n) (hΓ n m) (hpd n m).self_of_nhds.2
+      (hX g β χ t hg hχ₁ n m)
+  exact (analyticAt_log (hpos g β χ t hg hχ₂ n m).self_of_nhds).comp hI
 
 /-- **The moment of the step functional splits** ([WL] `eq:beta-split` on the tori of the chain):
 in the regime, with the threshold of `eventually_analyticAt_fluctFunctional`,
@@ -192,13 +193,13 @@ in the regime, with the threshold of `eventually_analyticAt_fluctFunctional`,
 theorem eventually_polarisationBeta_stepFunctional [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
       (t : ℕ → ℝ), (∀ j, 0 < g j) → (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
-      ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+      ∀ n m : ℕ,
         polarisationBeta (d := 2) (P.stepFunctional g β χ n m) =
           zeroCouplingMoment P n m + polarisationBeta (d := 2) (P.fluctFunctional g β χ n m) := by
   filter_upwards [contDiffAt_zeroCouplingFunction, eventually_analyticAt_fluctFunctional]
     with P hZ ⟨ε, hε, hfl⟩
-  exact ⟨ε, hε, fun g β χ t hg hχ n m hm ↦ P.polarisationBeta_stepFunctional g β χ (hZ n m hm)
-    (hfl g β χ t hg hχ n m hm).contDiffAt⟩
+  exact ⟨ε, hε, fun g β χ t hg hχ n m ↦ P.polarisationBeta_stepFunctional g β χ (hZ n m)
+    (hfl g β χ t hg hχ n m).contDiffAt⟩
 
 end ZeroCouplingSetting
 

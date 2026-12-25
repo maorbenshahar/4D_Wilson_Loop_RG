@@ -34,7 +34,7 @@ families of order zero
 * `ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction`: for `L` odd and
   at least `49` and `𝔤` simple, there are a sequence of domains `R₀` with blocking factor `L` and
   good derived constants `P₀`
-  such that, in the regime, the functional of every level of every torus which admits the step is
+  such that, in the regime, the functional of every level of every torus of the chain is
   given by regular terms with one set of constants `α₀`, `α₁`, `E₀`,
   `κ ≥ polarisationKappa`.
 * `ZeroCouplingSetting.exists_regularTermsChain_levelFunction`: the same along the chain
@@ -103,7 +103,7 @@ regular terms** (Core `prop:polarisation`, `eq:small-domain-agreement`): for num
 before the regime, in the regime there are for all constants `α` constants `α'` such that functions
 `f_m` of the unit fields of a level which are given by families of regular terms along the chain
 with the numbers `K` and the constants `α` (`ZeroCouplingSetting.HasFamilyChain`) make
-`f_m, f_{m+1}, …`, for every torus `𝕋_m` which admits the step, a chain of functions given by
+`f_m, f_{m+1}, …`, for every torus `𝕋_m`, a chain of functions given by
 regular terms (`RegularTermsChain`) with the constants `α'`.  These are `min{α₀, a}`, `min{α₁, a}`,
 `E₀`, for the radius `a` at which the pairs of the charts lie in the pair spaces near `0`
 (`exists_eventually_currentPair_levelPairSetting_mem`). -/
@@ -113,20 +113,19 @@ theorem RegularFamilyNumbers.eventually_exists_regularTermsChain [ConnectedSpace
       ∃ α' : RegularFamilyConstants, ∀ {n : ℕ} {j : Fin (n + 1)}
         {f : ∀ m : ℕ, (Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
           GaugeGroup.LieSpace G.lieInput_of_compactSpace) → ℝ},
-        P.HasFamilyChain K α j f → ∀ m, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        P.HasFamilyChain K α j f → ∀ m,
           Nonempty (RegularTermsChain G.lieInput_of_compactSpace (refSeqDom L hL K.A.three_le_L)
             K.P₀ P.e α'.α₀ α'.α₁ α'.E₀ K.κ (j + 1) fun i ↦ f (m + i)) := by
   obtain ⟨a, ha, hc⟩ :=
     ZeroCouplingSetting.exists_eventually_currentPair_levelPairSetting_mem hL K.isAdmissible
   filter_upwards [ZeroCouplingSetting.eventually_blockThreshold_le K.A] with P hM α
-  refine ⟨α.shrink ha, fun {n j f} hf m hm ↦ ?_⟩
-  obtain ⟨T, const, hT⟩ := hf hM m hm
+  refine ⟨α.shrink ha, fun {n j f} hf m ↦ ?_⟩
+  obtain ⟨T, const, hT⟩ := hf hM m
   exact ⟨{
     rep := fun i ↦ P.familyPairSettingPresentation hL K.isAdmissible hM
-      (hm.torusChain_mono (Nat.le_add_right m i)) (hc P hM α.α₀_pos α.α₁_pos) (T i) (const i)
-      (hT.isFamilyOf i)
+      (hc P hM α.α₀_pos α.α₁_pos) (T i) (const i) (hT.isFamilyOf i)
     isCover := fun i ↦ P.isCover_levelSeqDom n (m + i) j j.is_le
-    thirtyTwo_le := P.thirtyTwo_mul_pow_mul_sp_le_ellT j.is_le hm
+    thirtyTwo_le := P.thirtyTwo_mul_pow_mul_sp_le_ellT m j.is_le
     agree := fun i ↦ (hT.agree i).mono (min_le_left _ _) (min_le_left _ _) }⟩
 
 /-- **Along the chain, the functionals of the levels are given by regular terms** ([WL]
@@ -134,8 +133,7 @@ theorem RegularFamilyNumbers.eventually_exists_regularTermsChain [ConnectedSpace
 `lem:infinite-volume`(ii) for the agreement): for `𝔤` simple there are a sequence of domains `R₀`
 with blocking factor `L` and good derived constants `P₀` such that in the regime there are
 constants `α₀, α₁, E₀ > 0`, `κ ≥ polarisationKappa`, for which, on every torus
-`𝕋_m` of the chain which admits the step `n + 1` and at every level `j + 1 ≤ n + 1`, the
-functionals of the level on
+`𝕋_m` of the chain and at every level `j + 1 ≤ n + 1`, the functionals of the level on
 `𝕋_m, 𝕋_{m+1}, …` form a chain of functions given by regular terms at the scale `j + 1` with these
 constants, in settings of `prop_polarisation` with the numbers `P₀` and the block size `L^e`
 (`RegularTermsChain`).  Beyond the cited labels it asserts that our minimiser of the level agrees
@@ -163,7 +161,7 @@ theorem ZeroCouplingSetting.exists_regularTermsChain_levelFunction [ConnectedSpa
       ∀ᶠ P in ZeroCouplingSetting.regime G L,
         ∃ α₀ α₁ E₀ κ : ℝ, 0 < α₀ ∧ 0 < α₁ ∧ 0 < E₀ ∧
           polarisationKappa ≤ κ ∧
-          ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
+          ∀ n m : ℕ, ∀ j : Fin (n + 1),
             Nonempty (RegularTermsChain G.lieInput_of_compactSpace R₀ P₀ P.e α₀ α₁ E₀ κ (j + 1)
               fun i ↦ P.levelFunction n (m + i) j) := by
   obtain ⟨K, hB⟩ :=
@@ -172,13 +170,13 @@ theorem ZeroCouplingSetting.exists_regularTermsChain_levelFunction [ConnectedSpa
   filter_upwards [hB, K.eventually_exists_regularTermsChain hL] with P ⟨α, hP⟩ hchain
   obtain ⟨α', hchain⟩ := hchain α
   exact ⟨α'.α₀, α'.α₁, α'.E₀, K.κ, α'.α₀_pos, α'.α₁_pos, α'.E₀_pos, K.le_κ,
-    fun n m hm j ↦ hchain (hP j) m hm⟩
+    fun n m j ↦ hchain (hP j) m⟩
 
 /-- **The functionals of the levels are given by regular terms** ([WL]
 `lem:zero-coupling-family` with Supplement `S-lem:zero-order-family`): for `𝔤` simple there are a
 sequence of domains `R₀` with blocking factor `L` and good derived constants `P₀` such that in the
 regime there are constants `α₀, α₁, E₀ > 0`, `κ ≥ polarisationKappa`, for which,
-on every torus of the chain which admits the step `n + 1`, the functional of every level
+on every torus of the chain, the functional of every level
 `j + 1 ≤ n + 1` is, near `0` and up to a constant, upstream's `Φ` of a family of regular terms at
 the scale `j + 1` with these constants, in a setting of `prop_polarisation` with the numbers `P₀`
 and the block size `L^e` (`RegularTermsPresentation`).  Beyond the cited labels it asserts that
@@ -206,7 +204,7 @@ theorem ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction
       ∀ᶠ P in ZeroCouplingSetting.regime G L,
         ∃ α₀ α₁ E₀ κ : ℝ, 0 < α₀ ∧ 0 < α₁ ∧ 0 < E₀ ∧
           polarisationKappa ≤ κ ∧
-          ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
+          ∀ n m : ℕ, ∀ j : Fin (n + 1),
             Nonempty (RegularTermsPresentation G.lieInput_of_compactSpace R₀ P₀ P.e α₀ α₁ E₀ κ
               (j + 1) (P.levelFunction n m j)) := by
   obtain ⟨K, hB⟩ :=
@@ -216,9 +214,9 @@ theorem ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction
   refine ⟨refSeqDom L hL K.A.three_le_L, K.P₀, rfl, K.isAdmissible.good, ?_⟩
   filter_upwards [hB, ZeroCouplingSetting.eventually_blockThreshold_le K.A] with P ⟨α, hP⟩ hM
   refine ⟨min α.α₀ a, min α.α₁ a, α.E₀, K.κ, lt_min α.α₀_pos ha, lt_min α.α₁_pos ha, α.E₀_pos,
-    K.le_κ, fun n m hm j ↦ ?_⟩
-  obtain ⟨T, const, hT⟩ := hP hM n m hm j
-  exact ⟨P.familyPairSettingPresentation hL K.isAdmissible hM hm (hc P hM α.α₀_pos α.α₁_pos) T const
+    K.le_κ, fun n m j ↦ ?_⟩
+  obtain ⟨T, const, hT⟩ := hP hM n m j
+  exact ⟨P.familyPairSettingPresentation hL K.isAdmissible hM (hc P hM α.α₀_pos α.α₁_pos) T const
     hT⟩
 
 end CoreLean.WilsonLoop

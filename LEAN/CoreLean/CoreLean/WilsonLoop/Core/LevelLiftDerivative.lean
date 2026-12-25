@@ -177,9 +177,9 @@ theorem fineLift_apply (n m : ℕ)
   simp [fineLift, logField_apply]
 
 /-- **`B'_0(0) = 0`** on a torus of the chain (`chainMinimiserField_zero`). -/
-theorem fineLift_zero {n m : ℕ} :
+theorem fineLift_zero (n m : ℕ) :
     P.fineLift n m 0 = 0 := by
-  rw [fineLift, P.chainMinimiserField_zero, logField_self]
+  rw [fineLift, P.chainMinimiserField_zero n m, logField_self]
 
 /-- **The lift `B'_{j+1}` is `(1/i) log` of the average of the moved minimiser**, as a field
 (`logField` at the base `1`). -/
@@ -253,11 +253,10 @@ theorem analyticAt_fineLift [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       AnalyticAt ℝ (P.fineLift n m) 0 := by
   filter_upwards [ZeroCouplingSetting.analyticAt_levelMinimiser] with P hU n m
-  have h1 := P.chainMinimiserField_zero (n := n) (m := m)
+  have h1 := P.chainMinimiserField_zero n m
   refine analyticAt_pi_iff.2 fun c ↦ ?_
   simp only [ZeroCouplingSetting.fineLift_apply]
-  have hm := P.admitsStep_chainScales n m
-  exact LieSpace.analyticAt_logChart_comp_of_eq_one _ P.isLogRadius (hU n m hm n le_rfl c.1 c.2)
+  exact LieSpace.analyticAt_logChart_comp_of_eq_one _ P.isLogRadius (hU n m n le_rfl c.1 c.2)
     (by simp [h1])
 
 /-- **`e^{i B'_0(B)} = U_{n+1}(e^{iB})` near `0`** in the regime, on every torus of the chain:
@@ -266,15 +265,14 @@ near `0` the moved minimiser lies in the ball of the logarithm around `1`
 where `expField_logField` inverts the logarithm. -/
 theorem eventually_expField_fineLift [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ᶠ B in 𝓝 0, expField G.lieInput_of_compactSpace 1 (P.fineLift n m B) =
-          P.chainMinimiserField n m B := by
+      ∀ᶠ B in 𝓝 0, expField G.lieInput_of_compactSpace 1 (P.fineLift n m B) =
+        P.chainMinimiserField n m B := by
   filter_upwards [ZeroCouplingSetting.analyticAt_levelMinimiser] with P hU n m
-  have h1 := P.chainMinimiserField_zero (n := n) (m := m)
+  have h1 := P.chainMinimiserField_zero n m
   have hnear (μ : Fin 4) (x : Site (P.chainScales n m).size) :
       ∀ᶠ B in 𝓝 0, ‖((P.chainMinimiserField n m B μ x : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
         Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ P.r := by
-    have hm := P.admitsStep_chainScales n m
-    refine ((hU n m hm n le_rfl μ x).continuousAt.sub continuousAt_const).norm.eventually
+    refine ((hU n m n le_rfl μ x).continuousAt.sub continuousAt_const).norm.eventually
       (Iic_mem_nhds ?_)
     change ‖((P.chainMinimiserField n m 0 μ x : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
       Matrix (Fin N) (Fin N) ℂ) - 1‖ < P.r
@@ -310,7 +308,7 @@ theorem exists_hasFDerivAt_levelLift [ConnectedSpace G.carrier] :
   obtain ⟨Λ, hΛ⟩ := Scales.exists_hasFDerivAt_logField_fieldAverage_expField
     G.lieInput_of_compactSpace (P.chainScales n m) P.isLogRadius (P.succ_le_chainScales_k m j)
   rw [show (0 : Fin 4 × Site (P.chainScales n m).size → LieSpace G.lieInput_of_compactSpace) =
-    P.fineLift n m 0 from P.fineLift_zero.symm] at hΛ
+    P.fineLift n m 0 from (P.fineLift_zero n m).symm] at hΛ
   refine ⟨Λ, HasFDerivAt.congr_of_eventuallyEq
     (HasFDerivAt.comp 0 hΛ (hB n m).differentiableAt.hasFDerivAt) ?_⟩
   filter_upwards [hE n m] with B hB

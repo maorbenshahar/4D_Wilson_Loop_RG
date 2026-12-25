@@ -268,11 +268,11 @@ needed. -/
 theorem exists_piExtend_linearFineLift_eq_minimiserField [ConnectedSpace G.carrier]
     [Nontrivial (LieSpace G.lieInput_of_compactSpace)] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → ℂ,
-          ∃ ω : Site (P.chainScales n m).size → ℂ,
-            piExtend ℂ (P.linearFineLift n m) B =
-              (((L : ℝ) ^ (n + 1))⁻¹ : ℂ) • (P.chainScales n m).minimiserField (n + 1) B +
-                bondGradient ℂ ω := by
+      ∀ B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → ℂ,
+        ∃ ω : Site (P.chainScales n m).size → ℂ,
+          piExtend ℂ (P.linearFineLift n m) B =
+            (((L : ℝ) ^ (n + 1))⁻¹ : ℂ) • (P.chainScales n m).minimiserField (n + 1) B +
+              bondGradient ℂ ω := by
   filter_upwards [exists_levelAverage_comp_fderiv_fineLift_eq,
     curvaturePairing_fderiv_fineLift_eq_zero] with P hQ hcrit n m B
   obtain ⟨Λ, hΛ⟩ := hQ n m
@@ -290,15 +290,15 @@ gradient (`Scales.exists_eq_add_bondGradient_of_isMinOn`, the discrete Poincaré
 theorem forall_isMinOn_exists_piExtend_linearFineLift_eq [ConnectedSpace G.carrier]
     [Nontrivial (LieSpace G.lieInput_of_compactSpace)] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → ℂ)
-          (A : Fin 4 × Site (P.chainScales n m).size → ℂ),
-          (P.chainScales n m).levelAverage ℂ (n + 1)
-              ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)) A = B →
-            IsMinOn curvatureEnergy {A' | (P.chainScales n m).levelAverage ℂ (n + 1)
-              ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)) A' = B} A →
-              ∃ ω : Site (P.chainScales n m).size → ℂ,
-                piExtend ℂ (P.linearFineLift n m) B =
-                  (((L : ℝ) ^ (n + 1))⁻¹ : ℂ) • A + bondGradient ℂ ω := by
+      ∀ (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → ℂ)
+        (A : Fin 4 × Site (P.chainScales n m).size → ℂ),
+        (P.chainScales n m).levelAverage ℂ (n + 1)
+            ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)) A = B →
+          IsMinOn curvatureEnergy {A' | (P.chainScales n m).levelAverage ℂ (n + 1)
+            ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)) A' = B} A →
+            ∃ ω : Site (P.chainScales n m).size → ℂ,
+              piExtend ℂ (P.linearFineLift n m) B =
+                (((L : ℝ) ^ (n + 1))⁻¹ : ℂ) • A + bondGradient ℂ ω := by
   filter_upwards [exists_piExtend_linearFineLift_eq_minimiserField] with P hP n m B A hA hmin
   have hk : n + 1 ≤ (P.chainScales n m).mT + (P.chainScales n m).k :=
     (P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)
@@ -330,12 +330,12 @@ derivative of the fine lift, `curvaturePairing_fderiv_fineLift_eq_zero`). -/
 theorem exists_piExtend_linearFineLift_planeWaveField [ConnectedSpace G.carrier]
     [Nontrivial (LieSpace G.lieInput_of_compactSpace)] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ c : Fin 4 → ℂ,
-          ∃ ω : Site (P.chainScales n m).size → ℂ,
-            piExtend ℂ (P.linearFineLift n m) (planeWaveField q c) =
-              (((L : ℝ) ^ (n + 1))⁻¹ : ℂ) •
-                  (P.chainScales n m).aliasMinimiserField (n + 1) q c +
-                bondGradient ℂ ω := by
+      ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ c : Fin 4 → ℂ,
+        ∃ ω : Site (P.chainScales n m).size → ℂ,
+          piExtend ℂ (P.linearFineLift n m) (planeWaveField q c) =
+            (((L : ℝ) ^ (n + 1))⁻¹ : ℂ) •
+                (P.chainScales n m).aliasMinimiserField (n + 1) q c +
+              bondGradient ℂ ω := by
   filter_upwards [forall_isMinOn_exists_piExtend_linearFineLift_eq] with P hP n m q hq c
   have hk : n + 1 ≤ (P.chainScales n m).mT + (P.chainScales n m).k :=
     (P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)
@@ -413,13 +413,12 @@ theorem ZeroCouplingSetting.eventually_levelNormalisation_gauge_levelMinimiser
       (∀ x, u x ∈ G.carrier) →
         P.levelNormalisation n m j j.is_le ((P.levelMinimiser n m j j.is_le B').gauge u) =
           P.levelNormalisation n m j j.is_le (P.levelMinimiser n m j j.is_le B') := by
-  have hm := P.admitsStep_chainScales n m
-  filter_upwards [eventually_hasMeanTransports_levelUnitData_levelMinimiser P hm j.is_le]
+  filter_upwards [eventually_hasMeanTransports_levelUnitData_levelMinimiser P m j.is_le]
     with B' hB' u hu
   exact gaussianNormalisation_gauge _ hB' hu
 
 /-- **`F(U_{n+1}(e^{iB})) = 𝔣_{j+1}(B'_{j+1}(B))`** (Supplement `S-lem:level-lift`(iv), the first
-step of its proof): in the regime, on every torus of the chain which admits the step `n + 1` and
+step of its proof): in the regime, on every torus of the chain and
 at every level `j + 1 ≤ n + 1`, for every function `F` of the configurations of the fine lattice
 which is invariant under the gauge transformations with values in `G` at the minimal
 configurations `U_{j+1}(e^{iB'})` of the level, `B'` near `0`: near `B = 0`, `F(U_{n+1}(e^{iB}))`
@@ -428,7 +427,7 @@ is `𝔣_{j+1}(B') = F(U_{j+1}(e^{iB'}))` at the lift `B' = B'_{j+1}(B)`
 `analyticAt_levelLift`, with `B'_{j+1}(0) = 0`). -/
 theorem comp_chainMinimiser_eventuallyEq [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ (j : Fin (n + 1)) {α : Type*}
+      ∀ (j : Fin (n + 1)) {α : Type*}
         (F : Config N (P.chainScales n m).size → α),
         (∀ᶠ B' in 𝓝 0, ∀ u : Site (P.chainScales n m).size → (Matrix (Fin N) (Fin N) ℂ)ˣ,
           (∀ x, u x ∈ G.carrier) → F ((P.levelMinimiser n m j j.is_le B').gauge u) =
@@ -436,9 +435,9 @@ theorem comp_chainMinimiser_eventuallyEq [ConnectedSpace G.carrier] :
           (fun B ↦ F (P.chainMinimiser n m B)) =ᶠ[𝓝 0]
             (fun B' ↦ F (P.levelMinimiser n m j j.is_le B')) ∘ P.levelLift n m j := by
   filter_upwards [eventually_exists_chainMinimiser_eq_gauge_levelMinimiser, analyticAt_levelLift]
-    with P hgauge hlift n m h j α F hF
+    with P hgauge hlift n m j α F hF
   have ht : Tendsto (P.levelLift n m j) (𝓝 0) (𝓝 0) := by
-    simpa only [P.levelLift_zero h j] using (hlift n m h j).continuousAt.tendsto
+    simpa only [P.levelLift_zero m j] using (hlift n m j).continuousAt.tendsto
   filter_upwards [hgauge n m j, ht.eventually hF] with B ⟨u, hu, hB⟩ hF'
   rw [Function.comp_apply, hB, hF' u hu]
 
@@ -458,10 +457,9 @@ theorem contDiffAt_comp_chainMinimiser [ConnectedSpace G.carrier] :
           ContDiffAt ℝ 2 (fun B ↦ F (P.chainMinimiser n m B)) 0 := by
   filter_upwards [comp_chainMinimiser_eventuallyEq, analyticAt_levelLift]
     with P heq hlift n m j F hF hf
-  have h := P.admitsStep_chainScales n m
-  refine ContDiffAt.congr_of_eventuallyEq ?_ (heq n m h j F hF)
-  rw [← P.levelLift_zero h j] at hf
-  exact hf.comp 0 (hlift n m h j).contDiffAt
+  refine ContDiffAt.congr_of_eventuallyEq ?_ (heq n m j F hF)
+  rw [← P.levelLift_zero m j] at hf
+  exact hf.comp 0 (hlift n m j).contDiffAt
 
 /-- **`S-lem:level-lift`(iv)**: in the regime, for a simple group, on every torus `𝕋_m` of the
 chain and at every level `j + 1 ≤ n + 1`, let `F` be a real function
@@ -494,15 +492,14 @@ theorem polarisationForm_comp_chainMinimiser [ConnectedSpace G.carrier] (hsimple
                 (piExtend ℂ (P.linearLevelLift n m j) V) := by
   filter_upwards [comp_chainMinimiser_eventuallyEq, analyticAt_levelLift]
     with P heq hlift n m j F hF hf V
-  have h := P.admitsStep_chainScales n m
   have hfinv (w : G.carrier) : (fun B' ↦ F (P.levelMinimiser n m j j.is_le B')) ∘
       adField G.lieInput_of_compactSpace _ w =ᶠ[𝓝 0]
         fun B' ↦ F (P.levelMinimiser n m j j.is_le B') := by
     filter_upwards [hF] with B' hB'
     rw [Function.comp_apply, P.levelMinimiser_adField j.is_le]
     exact hB' _ fun _ ↦ w.2
-  rw [polarisationForm_congr (heq n m h j F hF)]
-  exact polarisationForm_comp hsimple hf (hlift n m h j).contDiffAt (P.levelLift_zero h j) hfinv
+  rw [polarisationForm_congr (heq n m j F hF)]
+  exact polarisationForm_comp hsimple hf (hlift n m j).contDiffAt (P.levelLift_zero m j) hfinv
     (fun w ↦ Eventually.of_forall fun B ↦ P.levelLift_adField j w B) V
 
 /-- **`S-lem:level-lift`(iv) on the plane waves**: in the setting of

@@ -273,14 +273,6 @@ theorem eventually_isRealUnitAverage_levelUnitDataAt_expField (n m j : ℕ) (hj 
     (P.analyticFamilyAt_expField_cast n m).continuousFamilyAt (P.expField_cast_zero n m)
     (.of_forall (P.isGField_expField_cast n m))
 
-/-- The real average near zero along the chain (Core `prop:unit-linearising`(iv)). -/
-theorem eventually_isRealUnitAverage_levelUnitDataAt_expField_atTop (n : ℕ) (j : Fin (n + 1)) :
-    ∀ᶠ m in atTop, ∀ᶠ z in 𝓝 0,
-      IsRealUnitAverage G P.r (P.chainScales n m).L
-        (P.levelUnitDataAt n m j j.is_le (expField G.lieInput_of_compactSpace 1 z).toConfig).config
-        (P.levelSets n m j j.is_le).coarse :=
-  .of_forall fun m ↦ P.eventually_isRealUnitAverage_levelUnitDataAt_expField n m j j.is_le
-
 /-- **The bare form factors as `Cᵀ M_Δ C`** whenever the average is real and invertible
 (Core `def:unit-walks`(iii)). This is `levelGammaAt_eq_adjoint_comp` in the exponential chart,
 with the operators read as continuous linear maps. -/
@@ -417,7 +409,7 @@ the fine lattice (`bareMapFamily`, `levelGammaAt`), read in the chart of the sta
 `T^{(n+1)}`, has symbols of its vertices at the Bloch waves (`HasBlochVertexSymbolsAlong`).
 
 Near `z = 0` the form is `Γ = Cᵀ M_Δ C` (`bareMapFamily_levelGammaAt_eq_adjoint_comp` and
-`eventually_isRealUnitAverage_levelUnitDataAt_expField_atTop`), a composite of the Bloch vertex
+`eventually_isRealUnitAverage_levelUnitDataAt_expField`), a composite of the Bloch vertex
 families `C` and `M_Δ` (`eventually_exists_isBlochVertexFamilyAlong_bareLevelStarProjAt`,
 `eventually_isLevelBlochForm_unitForm`) and of the transpose of `C`:
 its symbols are given by the rules for composites and transposes
@@ -441,8 +433,9 @@ theorem eventually_exists_hasBlochVertexSymbolsAlong_bareLevelGamma [ConnectedSp
   obtain ⟨s, hs⟩ := hC n j
   obtain ⟨t, ht⟩ := hM n j
   refine ⟨_, _, _, _, (hs.adjoint.comp (ht.comp hs)).hasBlochVertexSymbols.congr_of_eventuallyEq ?_⟩
-  filter_upwards [P.eventually_isRealUnitAverage_levelUnitDataAt_expField_atTop n j] with m hm _
-  filter_upwards [hm] with z hz using
+  refine .of_forall fun m _ ↦ ?_
+  filter_upwards [P.eventually_isRealUnitAverage_levelUnitDataAt_expField n m j j.is_le]
+    with z hz using
     P.bareMapFamily_levelGammaAt_eq_adjoint_comp n m j j.is_le z hz
 
 /-! ### The symbols of the vertices -/
@@ -475,7 +468,8 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelCentralOperator [ConnectedS
     P.exists_hasBlochVertexSymbolsAlong_bareLevelCentralMap n j j.is_le
   simp only [levelCentralOperator_eq_configFamily]
   exact ⟨_, _, _, P.hasVertexSymbolsAlong_chainLevelConfigFamily _ hT
-    (hid n j (j.is_le.trans n.le_succ)) (fun m ↦ (han n m).1) (fun m ↦ (han n m).2) hS
+    (.of_forall fun m ↦ hid n m j (j.is_le.trans n.le_succ)) (fun m ↦ (han n m).1)
+    (fun m ↦ (han n m).2) hS
     fun m ↦ (P.analyticAt_bareMapFamily_levelCentralMapAt n m j j.is_le).contDiffAt⟩
 
 /-- **The vertices of the form `Γ` of a step have symbols along the chain** (Supplement

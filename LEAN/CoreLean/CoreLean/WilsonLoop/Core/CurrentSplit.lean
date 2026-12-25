@@ -229,27 +229,27 @@ and `log Z_𝒪[Δ^{(k)}(U, 0)]` is `log Z_𝒪[h]` up to a constant
 `S-lem:top-representation` and the Faddeev–Popov determinant of the axial slice). -/
 theorem eventually_levelBlochCurrentTerm_eq_levelCurrentLogDet_add [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
-          ∀ O ∈ (planeWave q).nonzeroBlochPairs, ∃ c : ℝ,
-            (fun B ↦ P.levelBlochCurrentTerm n m (P.levelTranslationHom n m)
-              (P.towerTranslationHom n m) (planeWave q) (P.windowConfig n m q B) j O) =ᶠ[𝓝 0]
-              fun B ↦ P.levelCurrentLogDet n m j hj (P.levelTranslationHom n m j) (planeWave q) O
-                (P.windowConfig n m q B) (P.levelCurrent n m j hj (P.windowConfig n m q B)) +
-                  c := by
+      ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
+        ∀ O ∈ (planeWave q).nonzeroBlochPairs, ∃ c : ℝ,
+          (fun B ↦ P.levelBlochCurrentTerm n m (P.levelTranslationHom n m)
+            (P.towerTranslationHom n m) (planeWave q) (P.windowConfig n m q B) j O) =ᶠ[𝓝 0]
+            fun B ↦ P.levelCurrentLogDet n m j hj (P.levelTranslationHom n m j) (planeWave q) O
+              (P.windowConfig n m q B) (P.levelCurrent n m j hj (P.windowConfig n m q B)) +
+                c := by
   filter_upwards [eventually_levelBlochCurrentTerm_eq_sub_log_levelBlochOneLoopFactor,
     eventuallyConst_levelStepBlochLogNormalisation_sub_log_levelBlochOneLoopFactor,
     eventually_isBlochPosDef_stepGamma_zero_levelUnitData_windowConfig,
     eventually_landauInvertible_levelUnitData_chainLandauConfig,
-    eventually_isRealRegime_levelUnitData_chainLandauConfig, eventually_isGField_levelLandauConfig]
-    with P hT hc hpos hL hR hU n m j hj q O hO
-  have hm := P.admitsStep_chainScales n m
+    eventually_isRealRegime_levelUnitData_chainLandauConfig]
+    with P hT hc hpos hL hR n m j hj q O hO
   obtain ⟨c, hc⟩ := eventuallyConst_iff_exists_eventuallyEq.1 (hc n m j hj q O hO)
   refine ⟨c, ?_⟩
   have ht : Tendsto (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q) (𝓝 0) (𝓝 0) := by
     simpa using (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q).continuous.tendsto 0
   let i : Fin (n + 1) := ⟨j, Nat.lt_succ_of_le hj⟩
   filter_upwards [ht.eventually (hT n m), hc, hpos n m j hj q O hO,
-    ht.eventually (hL n m hm i), ht.eventually (hR n m hm i), ht.eventually (hU n m hm n le_rfl)]
+    ht.eventually (hL n m i), ht.eventually (hR n m i),
+    ht.eventually (P.eventually_isGField_chainLandauConfig n m)]
     with B hTB hcB hposB hLB hRB hUB
   -- the term of the current is `log Z_𝒪 - log Z_𝒪[h]` on the coset, `U(B)` being fixed by `T_p`
   have e : P.levelBlochCurrentTerm n m (P.levelTranslationHom n m) (P.towerTranslationHom n m)
@@ -280,8 +280,8 @@ the current read on the fields of the cosets of `q` (`windowCurrentTerm`) is
 (`eventually_levelBlochCurrentTerm_eq_levelCurrentLogDet_add`). -/
 theorem eventually_windowCurrentTerm_eq_windowCurrentLogDet_add [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))), ∃ c : ℝ,
-          P.windowCurrentTerm n m q j =ᶠ[𝓝 0] fun B ↦ P.windowCurrentLogDet n m j hj q B + c := by
+      ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))), ∃ c : ℝ,
+        P.windowCurrentTerm n m q j =ᶠ[𝓝 0] fun B ↦ P.windowCurrentLogDet n m j hj q B + c := by
   filter_upwards [eventually_levelBlochCurrentTerm_eq_levelCurrentLogDet_add]
     with P hP n m j hj q
   choose! c hc using hP n m j hj q
@@ -462,12 +462,12 @@ determinants (`AnalyticAt.linearMap_det`), which are positive at `0`, where both
 (`eventually_isBlochPosDef_stepGamma_zero_levelUnitData_windowConfig`). -/
 theorem eventually_analyticAt_levelCurrentLogDet_windowConfig [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
-          ∀ O ∈ (planeWave q).nonzeroBlochPairs,
-            AnalyticAt ℝ (fun p : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
-                LieSpace G.lieInput_of_compactSpace) × P.invariantLevelCurrents n m j hj q ↦
-              P.levelCurrentLogDet n m j hj (P.levelTranslationHom n m j) (planeWave q) O
-                (P.windowConfig n m q p.1) p.2) 0 := by
+      ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
+        ∀ O ∈ (planeWave q).nonzeroBlochPairs,
+          AnalyticAt ℝ (fun p : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
+              LieSpace G.lieInput_of_compactSpace) × P.invariantLevelCurrents n m j hj q ↦
+            P.levelCurrentLogDet n m j hj (P.levelTranslationHom n m j) (planeWave q) O
+              (P.windowConfig n m q p.1) p.2) 0 := by
   filter_upwards [eventually_analyticAt_blochBlockMap_levelStepGamma_windowConfig,
     eventually_isBlochPosDef_stepGamma_zero_levelUnitData_windowConfig]
     with P h hpos n m j hj q O hO
@@ -511,10 +511,10 @@ for `(B, c) ↦ 𝓕_𝒪(U(B), c)` on the invariant currents, which is real ana
 derivatives in `c` are the pairings with `Θ` (`levelCurrentPairing_levelCurrentGradient`). -/
 theorem eventually_polarisation_windowCurrentLogDet [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
-          polarisation (P.windowCurrentLogDet n m j hj q) =
-            polarisation fun B ↦ P.windowCurrentVertex n m j hj q B +
-              P.windowCurrentLoop n m j hj q B + P.windowCurrentDrift n m j hj q B := by
+      ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
+        polarisation (P.windowCurrentLogDet n m j hj q) =
+          polarisation fun B ↦ P.windowCurrentVertex n m j hj q B +
+            P.windowCurrentLoop n m j hj q B + P.windowCurrentDrift n m j hj q B := by
   filter_upwards [eventually_analyticAt_levelCurrentLogDet_windowConfig,
     eventually_analyticAt_levelCurrent_windowConfig, eventually_coe_windowLevelCurrent]
     with P hF hJ hcoe n m j hj q

@@ -46,8 +46,7 @@ absorbed by the gauge invariance of the terms (`def:regular-terms`(ii),
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.IsFamilyChain`: families of regular terms on the tori
   `𝕋_m, 𝕋_{m+1}, …` give functions `f_0, f_1, …` and agree on the small domains;
   `ZeroCouplingSetting.HasFamilyChain`: functions `f_m` of the unit fields of a level on the tori
-  `𝕋_m` have such families, with given numbers and constants, from every torus which admits the step
-  on.
+  `𝕋_m` have such families, with given numbers and constants, starting at every torus.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.familyPresentation`,
   `CoreLean.WilsonLoop.ZeroCouplingSetting.familyPairSettingPresentation`: the presentation of `f`
   by regular terms (`RegularTermsPresentation`), from a family which gives it, in a pair setting of
@@ -68,7 +67,7 @@ absorbed by the gauge invariance of the terms (`def:regular-terms`(ii),
   regular terms at the moved minimiser `U_{j+1}(e^{iB})` is continuous at `B = 0`.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.isCover_levelSeqDom`,
   `thirtyTwo_mul_pow_mul_sp_le_ellT`: the tori of the chain cover each other `L` times per side,
-  and a torus which admits the step has the side at least `32 M a_{j+1}`.
+  and every torus of the chain has the side at least `32 M a_{j+1}`.
 
 ## Implementation notes
 
@@ -261,14 +260,13 @@ theorem isCover_levelSeqDom (n m j : ℕ) (hj : j ≤ n) :
   hmM := rfl
   hmT := by simp only [levelSeqDom_mT]; omega
 
-/-- **A torus which admits the step has the side at least `32 M a_{j+1}`** (`M = L^e`, [WL]
+/-- **Every torus of the chain has the side at least `32 M a_{j+1}`** (`M = L^e`, [WL]
 Section 4.1): `32 L^e a_{j+1} ≤ ℓ_𝕋` for the sequence of every level `j + 1 ≤ n + 1`. -/
-theorem thirtyTwo_mul_pow_mul_sp_le_ellT {n m j : ℕ} (hj : j ≤ n)
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) :
+theorem thirtyTwo_mul_pow_mul_sp_le_ellT {n j : ℕ} (m : ℕ) (hj : j ≤ n) :
     32 * ((P.levelSeqDom n m j hj).L : ℝ) ^ (P.levelSeqDom n m j hj).mM *
         sp (P.levelSeqDom n m j hj).L (P.levelSeqDom n m j hj).k (j + 1) ≤
       ellT (P.levelSeqDom n m j hj).L (P.levelSeqDom n m j hj).mT := by
-  have h := (hm.of_le (Nat.succ_le_succ hj)).thirtyTwo_mul_le (e := P.e)
+  have h := ((P.admitsStep_chainScales n m).of_le (Nat.succ_le_succ hj)).thirtyTwo_mul_le
   have hL : (0 : ℝ) < L := by exact_mod_cast (P.chainScales n m).L_pos
   have h' : 32 * (L : ℝ) ^ P.e * (L : ℝ) ^ (j + 1) ≤
       (L : ℝ) ^ (P.e + m + 1) * (L : ℝ) ^ (n + 1) := by
@@ -361,7 +359,7 @@ structure IsFamilyChain {P₀ : DerivedConstants G.lieInput_of_compactSpace L}
 /-- **Functions `f_m` of the unit fields of the level `j + 1` on the tori `𝕋_m` of the chain for the
 step `n + 1` are given by families of regular terms along the chain** ([WL]
 `lem:infinite-volume`(ii)), with the numbers `K` and the constants `α`: when the block size `L^e` is
-above the threshold of the numbers, for every torus `𝕋_m` which admits the step there are families
+above the threshold of the numbers, for every torus `𝕋_m` there are families
 of regular terms on the tori `𝕋_m, 𝕋_{m+1}, …`, at the scale `j + 1` in the pair settings of the
 numbers (`levelPairSetting`), which give `f_m, f_{m+1}, …` up to constants and agree on the small
 domains of consecutive tori (`IsFamilyChain`). -/
@@ -369,9 +367,8 @@ def HasFamilyChain (K : RegularFamilyNumbers G L) (α : RegularFamilyConstants) 
     (j : Fin (n + 1)) (f : ∀ m : ℕ, (Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
       GaugeGroup.LieSpace G.lieInput_of_compactSpace) → ℝ) : Prop :=
   ∀ (hM : K.A.blockThreshold ≤ L ^ P.e) (m : ℕ),
-    (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-      ∃ (T : ∀ i : ℕ, RegularTerms (P.levelPairSetting K.A hM n (m + i) j j.is_le) (j + 1)
-          α.α₀ α.α₁ α.E₀ K.κ) (const : ℕ → ℂ), IsFamilyChain (fun i ↦ f (m + i)) T const
+    ∃ (T : ∀ i : ℕ, RegularTerms (P.levelPairSetting K.A hM n (m + i) j j.is_le) (j + 1)
+        α.α₀ α.α₁ α.E₀ K.κ) (const : ℕ → ℂ), IsFamilyChain (fun i ↦ f (m + i)) T const
 
 /-! ### Upstream's presentation of a function given by a family -/
 
@@ -411,8 +408,8 @@ theorem eventually_levelTotal_levelMinimiser_eq_polPhi [ConnectedSpace G.carrier
     ∀ᶠ B in 𝓝 0, P.levelTotal n m j j.is_le T.E (P.levelMinimiser n m j j.is_le B) =
       polPhi _ c T.E (zoneField _ Q (Nat.succ_le_succ j.is_le) (P.nn_levelSeqDom j.is_le) B) := by
   have hc' := (tendsto_zoneField Q _ (P.nn_levelSeqDom j.is_le)).eventually hc
-  filter_upwards [P.eventually_levelMinimiser_eq_gauge_zoneE R₀ hR₀ P₀ hP₀
-    (P.admitsStep_chainScales n m) j.is_le Q hSame hϱ hM c, hc'] with B hU hB
+  filter_upwards [P.eventually_levelMinimiser_eq_gauge_zoneE R₀ hR₀ P₀ hP₀ j.is_le Q hSame
+    hϱ hM c, hc'] with B hU hB
   obtain ⟨w, hw, hU⟩ := hU
   rw [← sum_regularSumAt_levelPoint_eq_levelTotal]
   refine Finset.sum_congr rfl fun y _ ↦ ?_
@@ -429,7 +426,7 @@ the pair spaces near `0` (`exists_eventually_currentPair_zoneE_mem`), `f = Φ �
 theorem IsFamilyOf.eventually_eq_polPhi [ConnectedSpace G.carrier]
     {T : RegularTerms Q (j + 1) α₀ α₁ E₀ κ} {const : ℂ}
     (hT : IsFamilyOf f T.E const) (hR₀ : R₀.L = L) (hP₀ : P₀.Good)
-    (_hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hSame : Q.P.SameNumbers P₀)
+    (hSame : Q.P.SameNumbers P₀)
     (hϱ : Q.P.ϱ ≤ Q.layer.ϱb) (hM : 2 * (27 + L) * L ^ Q.mc ≤ L ^ P.e)
     (c : ZoneChart (P.levelSeqDom n m j j.is_le) Q univ (j + 1) (Nat.succ_le_succ j.is_le))
     (hc : ∀ᶠ B in 𝓝 0, ∀ X, IsLocDomain (P.levelSeqDom n m j j.is_le) (j + 1) X →
@@ -451,7 +448,7 @@ which gives `f` (`IsFamilyOf`), presents it as `Φ ∘ ι + const` near `0`
 pair spaces near `0` (one exists: upstream's `zone_chart_univ`, with
 `exists_eventually_currentPair_zoneE_mem`). -/
 def familyPresentation [ConnectedSpace G.carrier] (hR₀ : R₀.L = L) (hP₀ : P₀.Good)
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hSame : Q.P.SameNumbers P₀)
+    (hSame : Q.P.SameNumbers P₀)
     (hϱ : Q.P.ϱ ≤ Q.layer.ϱb) (hM : 2 * (27 + L) * L ^ Q.mc ≤ L ^ P.e) (hβd : Q.βd ≤ Q.P.βb)
     (c : ZoneChart (P.levelSeqDom n m j j.is_le) Q univ (j + 1) (Nat.succ_le_succ j.is_le))
     (hc : ∀ᶠ B in 𝓝 0, ∀ X, IsLocDomain (P.levelSeqDom n m j j.is_le) (j + 1) X →
@@ -473,7 +470,7 @@ def familyPresentation [ConnectedSpace G.carrier] (hR₀ : R₀.L = L) (hP₀ : 
   chart := c
   terms := T
   const := const
-  eventuallyEq := hT.eventually_eq_polPhi hR₀ hP₀ hm hSame hϱ hM c hc
+  eventuallyEq := hT.eventually_eq_polPhi hR₀ hP₀ hSame hϱ hM c hc
 
 /-- **The pairs of the charts of the levels lie in the pair spaces near `0`** below a radius: for
 admissible numbers `A` of a pair setting there is `a > 0` such that, at every level of every torus
@@ -537,7 +534,7 @@ pairs of every chart at the trivial pair lie in the pair spaces near `0`
 def familyPairSettingPresentation [ConnectedSpace G.carrier] (hL : Odd L)
     {P₀ : DerivedConstants G.lieInput_of_compactSpace L} {A : PairSettingNumbers P₀}
     (hA : A.IsAdmissible) (hM : A.blockThreshold ≤ L ^ P.e)
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) {a : ℝ}
+    {a : ℝ}
     (hc : ∀ c : ZoneChart (P.levelSeqDom n m j j.is_le) (P.levelPairSetting A hM n m j j.is_le) univ
         (j + 1) (Nat.succ_le_succ j.is_le),
       ∀ᶠ B in 𝓝 0, ∀ X, currentPair _ G.lieInput_of_compactSpace X
@@ -552,7 +549,7 @@ def familyPairSettingPresentation [ConnectedSpace G.carrier] (hL : Odd L)
   let c := (zone_chart_univ _ G.isClosed_mats (refSeqDom L hL A.three_le_L) P₀ hA.good
     (P.levelSeqDom n m j j.is_le) (P.levelPairSetting A hM n m j j.is_le) rfl (.refl _) hA.ϱ_le hMc
     (Nat.succ_pos j) (Nat.succ_le_succ j.is_le)).some
-  P.familyPresentation (Q := P.levelPairSetting A hM n m j j.is_le) rfl hA.good hm (.refl _) hA.ϱ_le
+  P.familyPresentation (Q := P.levelPairSetting A hM n m j j.is_le) rfl hA.good (.refl _) hA.ϱ_le
     hMc hA.βd_le c ((hc c).mono fun _ hB X _ ↦ hB X) (T.mono (min_le_left _ _) (min_le_left _ _))
     const hT
 

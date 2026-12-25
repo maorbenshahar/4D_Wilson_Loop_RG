@@ -141,7 +141,7 @@ theorem eventually_tendsto_levelLandauConfig_apply [ConnectedSpace G.carrier] :
 /-- **The configuration of a level at the field of the transformed data is a gauge transform of
 the configuration at the field** (Core `lem:problem-covariance`, `thm:minimiser`(ii),
 `lem:axial-representative`; Supplement `S-prop:current-total`, "The lift"): in the regime, on every
-torus of the chain which admits the step `n + 1` and at every level `j + 1 ≤ n + 1`, for a field
+torus of the chain and at every level `j + 1 ≤ n + 1`, for a field
 `B'` of the level near `0` and a gauge transformation `g` of the level near the identity,
 `U^L_{j+1}(log((e^{iB'})^g)) = U^L_{j+1}(B')^u` for a gauge transformation `u` of the fine lattice
 with values in `G`.
@@ -157,7 +157,7 @@ transform by `ĝ` of the minimiser of `e^{iB'}` (`torusMovedMinimiser_gauge_cube
 `lem:problem-covariance` with `thm:minimiser`(ii)). -/
 theorem eventually_exists_levelLandauConfig_logField_gauge_eq_gauge [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ (j : ℕ) (hj : j ≤ n),
+      ∀ (j : ℕ) (hj : j ≤ n),
         ∀ᶠ x in 𝓝 ((0 : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
             LieSpace G.lieInput_of_compactSpace),
           (1 : Site ((P.chainScales n m).cellNum (j + 1)) → G.carrier)),
@@ -167,17 +167,17 @@ theorem eventually_exists_levelLandauConfig_logField_gauge_eq_gauge [ConnectedSp
                   ((expField G.lieInput_of_compactSpace 1 x.1).gauge x.2)) =
               (P.levelLandauConfig n m j hj x.1).gauge u := by
   filter_upwards [eventually_exists_levelMinimiser_eq_gauge_levelLandauConfig (G := G) (L := L)]
-    with P hP n m hm j hj
+    with P hP n m j hj
   set hG := G.lieInput_of_compactSpace
-  have hK : P.K.Fits (P.levelTorus n m j hj) := P.fitsBlock_of_admitsStep hm _
+  have hK : P.K.Fits (P.levelTorus n m j hj) := P.fitsBlock_chainScales _
   have hreg := Data.eventually_isRegularData_expLayer (hr := P.isLogRadius)
     (D := P.levelTorus n m j hj) (W := Finset.univ) hG (j + 1) P.K.a₁v_pos
   have hfst : Tendsto (fun x : (Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
       LieSpace hG) × (Site ((P.chainScales n m).cellNum (j + 1)) → G.carrier) ↦ x.1)
       (𝓝 (0, 1)) (𝓝 0) :=
     continuous_fst.tendsto _
-  filter_upwards [hfst.eventually (hP n m hm j hj), hfst.eventually hreg,
-    (tendsto_logField_expField_gauge hG).eventually (hP n m hm j hj),
+  filter_upwards [hfst.eventually (hP n m j hj), hfst.eventually hreg,
+    (tendsto_logField_expField_gauge hG).eventually (hP n m j hj),
     eventually_expField_logField_expField_gauge hG P.isLogRadius]
     with x ⟨u₁, hu₁, h₁⟩ hr₁ ⟨u₂, hu₂, h₂⟩ hx
   set ĝ : Site (P.chainScales n m).size → G.carrier :=

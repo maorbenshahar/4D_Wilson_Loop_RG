@@ -87,7 +87,7 @@ theorem eventually_criticalField_levelMinimiser {n m j : ℕ} (hj : j ≤ n) :
 /-- **The lift to the level `n + 1` is the identity near `0`**: on a torus of the chain,
 `B'_{n+1}(B) = (1/i) log M^{n+1}(U_{n+1}(e^{iB})) = (1/i) log e^{iB} = B`
 for `B` near `0` (`eventually_fieldAverage_levelMinimiserField`, `LieSpace.logChart_expChart`). -/
-theorem levelLift_last_eventuallyEq {n m : ℕ} :
+theorem levelLift_last_eventuallyEq (n m : ℕ) :
     P.levelLift n m (Fin.last n) =ᶠ[𝓝 0] id := by
   have hball : ∀ c : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)),
       ∀ᶠ B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
@@ -135,19 +135,19 @@ is a linear map `Λ` from the fields of the fine lattice to the `0`-forms of `T^
 `(L^{n+1} Q_{n+1} - dΛ) ∘ D B'_0(0)` (`exists_hasFDerivAt_levelLift`). -/
 theorem exists_levelAverage_comp_fderiv_fineLift_eq [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∃ Λ : (Fin 4 × Site (P.chainScales n m).size → LieSpace G.lieInput_of_compactSpace) →ₗ[ℝ]
-            (Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace),
-          ((((P.chainScales n m).L ^ (n + 1) : ℕ) : ℝ) •
-                (P.chainScales n m).levelAverage (LieSpace G.lieInput_of_compactSpace) (n + 1)
-                  ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)) -
-              bondGradient (LieSpace G.lieInput_of_compactSpace) ∘ₗ Λ) ∘ₗ
-            (fderiv ℝ (P.fineLift n m) 0 : _ →ₗ[ℝ] _) = LinearMap.id := by
+      ∃ Λ : (Fin 4 × Site (P.chainScales n m).size → LieSpace G.lieInput_of_compactSpace) →ₗ[ℝ]
+          (Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace),
+        ((((P.chainScales n m).L ^ (n + 1) : ℕ) : ℝ) •
+              (P.chainScales n m).levelAverage (LieSpace G.lieInput_of_compactSpace) (n + 1)
+                ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)) -
+            bondGradient (LieSpace G.lieInput_of_compactSpace) ∘ₗ Λ) ∘ₗ
+          (fderiv ℝ (P.fineLift n m) 0 : _ →ₗ[ℝ] _) = LinearMap.id := by
   filter_upwards [exists_hasFDerivAt_levelLift] with P hP n m
   obtain ⟨Λ, hΛ⟩ := hP n m (Fin.last n)
   refine ⟨Λ, ?_⟩
   have hid := (hasFDerivAt_id (𝕜 := ℝ) (0 : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
     LieSpace G.lieInput_of_compactSpace)).congr_of_eventuallyEq
-      P.levelLift_last_eventuallyEq
+      (P.levelLift_last_eventuallyEq n m)
   exact congrArg ContinuousLinearMap.toLinearMap (hΛ.unique hid)
 
 /-! ### The criticality -/
@@ -244,16 +244,16 @@ whose layers are those of `T^{(n+1)}`, if `Q_{n+1} δ = 0`
 (`DomainSeq.Qseq_oneC_eq_zero_of_levelAverage_eq_zero`). -/
 theorem curvaturePairing_fderiv_fineLift_eq_zero [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
-            LieSpace G.lieInput_of_compactSpace)
-          (δ : Fin 4 × Site (P.chainScales n m).size → LieSpace G.lieInput_of_compactSpace),
-          (P.chainScales n m).levelAverage (LieSpace G.lieInput_of_compactSpace) (n + 1)
-              ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)) δ = 0 →
-            curvaturePairing (LieSpace G.lieInput_of_compactSpace)
-              (fderiv ℝ (P.fineLift n m) 0 B) δ = 0 := by
+      ∀ (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
+          LieSpace G.lieInput_of_compactSpace)
+        (δ : Fin 4 × Site (P.chainScales n m).size → LieSpace G.lieInput_of_compactSpace),
+        (P.chainScales n m).levelAverage (LieSpace G.lieInput_of_compactSpace) (n + 1)
+            ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)) δ = 0 →
+          curvaturePairing (LieSpace G.lieInput_of_compactSpace)
+            (fderiv ℝ (P.fineLift n m) 0 B) δ = 0 := by
   filter_upwards [analyticAt_fineLift, eventually_expField_fineLift] with P hA hE n m
   refine P.curvaturePairing_fderiv_eq_zero_of_criticalField (hA n m).differentiableAt
-    P.fineLift_zero ?_
+    (P.fineLift_zero n m) ?_
   filter_upwards [P.eventually_criticalField_levelMinimiser le_rfl, hE n m] with B hc he
   rwa [he]
 

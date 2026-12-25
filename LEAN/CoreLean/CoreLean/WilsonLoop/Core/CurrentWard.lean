@@ -196,12 +196,11 @@ theorem eventually_isLocallyGaugeInvariantOn_levelCurrentLogDet [ConnectedSpace 
           (P.chainLandauConfig n m B) (P.levelCurrent n m j hj (P.chainLandauConfig n m B)) := by
   filter_upwards [eventually_levelLandauConfig_logField_gauge,
     eventually_isRealRegime_levelUnitData_chainLandauConfig] with P hcov hR n m j hj q O
-  have hm := P.admitsStep_chainScales n m
   have ht : Tendsto (Prod.fst : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
       LieSpace G.lieInput_of_compactSpace) × (Site ((P.chainScales n m).cellNum (n + 1)) →
       G.carrier) → _) (𝓝 (0, 1)) (𝓝 0) := continuous_fst.tendsto' _ _ rfl
-  filter_upwards [hcov n m hm n le_rfl (planeWave q).ker,
-    ht.eventually (hR n m hm ⟨j, Nat.lt_succ_of_le hj⟩)] with x hc hx hA hg
+  filter_upwards [hcov n m n le_rfl (planeWave q).ker,
+    ht.eventually (hR n m ⟨j, Nat.lt_succ_of_le hj⟩)] with x hc hx hA hg
   obtain ⟨u, hu, he⟩ := hc hA hg
   rw [chainLandauConfig, he]
   exact P.levelCurrentLogDet_gauge hj q hx.hasMeanTransports u hu O
@@ -215,7 +214,7 @@ theorem eventually_windowCurrentLogDet_comp_adField [ConnectedSpace G.carrier] :
         P.windowCurrentLogDet n m j hj q := by
   filter_upwards [eventually_isRealRegime_levelUnitData_chainLandauConfig,
     eventually_levelLandauConfig_adField] with P hR hAd n m j hj q w
-  have hd := hR n m (P.admitsStep_chainScales n m) ⟨j, Nat.lt_succ_of_le hj⟩
+  have hd := hR n m ⟨j, Nat.lt_succ_of_le hj⟩
   have ht := tendsto_planeWaveAverage_nhds_zero (LieSpace G.lieInput_of_compactSpace) q
   filter_upwards [ht.eventually (hAd n m n le_rfl w), ht.eventually hd] with B hB hRB
   have hk := kerAverage_adField G.lieInput_of_compactSpace (AddMonoidHom.id _) (planeWave q) w B

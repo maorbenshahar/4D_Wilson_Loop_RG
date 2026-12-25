@@ -236,7 +236,7 @@ theorem ZeroCouplingSetting.eventually_exists_stepData_of_mem_chainRegularLevel 
   have hρ2 : ρ ≤ regAvgSmallConst G P.r L := by nlinarith [P.K.one_le_B₃]
   have hj' : j + 1 ≤ (P.chainScales n m).k := Nat.succ_le_succ hj
   have hK : P.K.Fits (P.levelTorus n m j hj) :=
-    P.fitsBlock_of_admitsStep (P.admitsStep_chainScales n m) _
+    P.fitsBlock_chainScales _
   -- the setting of the step of the order `j` for the averages of `U`
   have hset : (P.levelTorus n m j hj).IsStepSetting P.isLogRadius G.lieInput_of_compactSpace
       P.K.a₀v P.K.a₁v P.K.B₃ L j

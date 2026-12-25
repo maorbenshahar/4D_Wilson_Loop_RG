@@ -80,8 +80,8 @@ theorem fieldAverage_mem_chainRegularData {n m : ℕ} {α : ℝ} {i : ℕ}
 
 /-- **The minimal configurations of the averages of a regular configuration at the lower levels
 are regular, with the same averages** (Core, `prop:comparison`(i), `thm:minimiser`(ii),
-`lem:restriction`): there is `α₀ > 0` such that on every torus of the chain which admits the step
-`n + 1`, for every regular configuration `U` of a level `p` with a constant `0 ≤ α ≤ α₀` and every
+`lem:restriction`): there is `α₀ > 0` such that on every torus of the chain, for every regular
+configuration `U` of a level `p` with a constant `0 ≤ α ≤ α₀` and every
 level `1 ≤ i ≤ p`, `U_i(M^i U)` is a regular configuration of the level `i` with the constant `α`,
 and `M^i U_i(M^i U) = M^i U`.
 
@@ -92,7 +92,6 @@ averages (`fieldAverage_torusBackground`); and it is a gauge transform of `U = U
 (`mem_regularFields_of_mem_orbit_detGauges`).  The number `α₀` is `min(a^v_1/(4B₃), c₂/(2B₃))`. -/
 theorem exists_chainAverageMinimiser_mem_chainRegularLevel :
     ∃ α₀ > (0 : ℝ), ∀ α, 0 ≤ α → α ≤ α₀ → ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
       ∀ p (hp : p ≤ (P.chainScales n m).k) i (hip : i ≤ p), 1 ≤ i →
       ∀ U ∈ P.chainRegularLevel n m α p hp,
         P.chainAverageMinimiser n m i (hip.trans hp) U ∈
@@ -106,7 +105,7 @@ theorem exists_chainAverageMinimiser_mem_chainRegularLevel :
   have hc₂ : 0 < c₂ := regAvgSmallConst_pos G P.isLogRadius.pos (by have := P.three_le_L; omega)
   refine ⟨min (P.K.a₁v / (4 * P.K.B₃)) (c₂ / (2 * P.K.B₃)),
     lt_min (div_pos ha₁ (by positivity)) (div_pos hc₂ (by positivity)),
-    fun α hα hαα₀ n m hm p hp i hip hi1 U hU ↦ ?_⟩
+    fun α hα hαα₀ n m p hp i hip hi1 U hU ↦ ?_⟩
   have h₁ : 4 * P.K.B₃ * α ≤ P.K.a₁v := by
     have := hαα₀.trans (min_le_left _ _)
     rw [le_div_iff₀ (by positivity)] at this
@@ -118,9 +117,9 @@ theorem exists_chainAverageMinimiser_mem_chainRegularLevel :
   have hα₁ : 2 * α ≤ P.K.a₁v := by nlinarith
   have hαc : α ≤ c₂ := by nlinarith
   have hK (q : ℕ) (hq : q ≤ (P.chainScales n m).k) :=
-    P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_of_admitsStep hm
+    P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_chainScales
       (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R q hq))
-  have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_of_admitsStep hm _
+  have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_chainScales _
   have hi : i ≤ (P.chainScales n m).k := hip.trans hp
   have hUi := regularFields_torus_subset_of_le hip hp hα hU.2
   have hdi := DomainSeq.isRegularData_torus_ofLayer_fieldAverage (hr := P.isLogRadius) hi hα hαc
@@ -148,15 +147,14 @@ theorem exists_mem_torusAveragesIn_chainRegularData :
         U ∈ torusAveragesIn P.isLogRadius (P.chainScales n m) (P.chainRegularData n m α) p := by
   obtain ⟨α₀, hα₀, h⟩ := P.exists_chainAverageMinimiser_mem_chainRegularLevel
   refine ⟨α₀, hα₀, fun α hα hαα₀ n m p hp U hU i hi hip ↦ ?_⟩
-  have hm := P.admitsStep_chainScales n m
-  obtain ⟨hmem, hav⟩ := h α hα hαα₀ n m hm p hp (i + 1) hip (Nat.le_add_left 1 i) U hU
+  obtain ⟨hmem, hav⟩ := h α hα hαα₀ n m p hp (i + 1) hip (Nat.le_add_left 1 i) U hU
   exact ⟨hi, _, hmem, hav⟩
 
 /-- **The data of the regular configurations form a chain for the measurability of the old
 action** (Core, `thm:small-field-step`(iii), `def:regular-terms`, `def:pair-space`), in the regime,
 for a connected group: there is `α₀ > 0` such that for every regular constant `0 < α ≤ α₀` there
 is a threshold `0 < ε ≤ a₈` (`fluctCoordRadius`) for which, for all couplings `g_j ≥ 0` and
-thresholds `t_j ≤ ε`, on every torus of the chain which admits the step `n + 1`, the sets
+thresholds `t_j ≤ ε`, on every torus of the chain, the sets
 `chainRegularData α` form a chain up to the last level (`IsOldActionMeasurableChain`):
 
 * the minimisers are Borel (`measurable_torusBackground`, under `thm:minimiser`);
@@ -169,7 +167,7 @@ thresholds `t_j ≤ ε`, on every torus of the chain which admits the step `n + 
 theorem eventually_isOldActionMeasurableChain_chainRegularData [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
       ∃ ε > (0 : ℝ), ε ≤ fluctCoordRadius P.r L ∧ ∀ (g t : ℕ → ℝ), (∀ j, 0 ≤ g j) →
-      (∀ j, t j ≤ ε) → ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+      (∀ j, t j ≤ ε) → ∀ n m : ℕ,
         IsOldActionMeasurableChain P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m)
           P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v (P.chainScales n m).k le_rfl g t
           (P.chainRegularData n m α) := by
@@ -196,8 +194,8 @@ theorem eventually_isOldActionMeasurableChain_chainRegularData [ConnectedSpace G
   obtain ⟨ε, hε, hmaps⟩ := hmaps α hα hαα₁
   refine ⟨min ε (fluctCoordRadius P.r L),
     lt_min hε (fluctCoordRadius_pos P.isLogRadius.pos P.odd_L.pos), min_le_right _ _,
-    fun g t hg ht n m hm ↦ ?_⟩
-  have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_of_admitsStep hm _
+    fun g t hg ht n m ↦ ?_⟩
+  have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_chainScales _
   have hL : (P.chainScales n m).L = L := rfl
   -- a datum of the chain is the average of a regular configuration, its own background
   have hdata {j : ℕ} (hj : j + 1 ≤ (P.chainScales n m).k)
@@ -210,7 +208,7 @@ theorem eventually_isOldActionMeasurableChain_chainRegularData [ConnectedSpace G
   have hmeasU {j : ℕ} (hj : j ≤ (P.chainScales n m).k) :=
     measurable_torusBackground P.isLogRadius hG (P.chainScales n m) P.e Scales.le_mT_torusChain
       P.R P.K.a₀v P.K.a₁v hj hRM.two_mul_L_le
-      (P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_of_admitsStep hm _)) P.K.a₁v_pos.le
+      (P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_chainScales _)) P.K.a₁v_pos.le
       P.K.a₀v_pos.le P.K.a₀v_le_regAvgSmallConst
   refine
     { measurable_torusBackground := fun hj ↦ hmeasU _
@@ -243,7 +241,7 @@ theorem eventually_isOldActionMeasurableChain_chainRegularData [ConnectedSpace G
     rw [e]
     exact torusAveragesIn_anti (Nat.le_succ j) (hav α hα.le hαα₃ n m (j + 1) hj U hU)
   · obtain ⟨U, hU, rfl⟩ := hdata hj hW
-    exact hav α hα.le hαα₃ n m j _ _ (hmaps n m hm j hj (g j) (t j) (hg j)
+    exact hav α hα.le hαα₃ n m j _ _ (hmaps n m j hj (g j) (t j) (hg j)
       ((ht j).trans (min_le_left _ _)) U hU A hA)
 
 end ZeroCouplingSetting

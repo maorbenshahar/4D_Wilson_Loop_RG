@@ -77,8 +77,15 @@ of `T^{(n)}`, the centres of the cells.  `Data.gauge` acts by it on the datum of
 def latticeGauge (w : Site C.size → G.carrier) : GaugeTransform G.carrier (C.cellNum n) :=
   GaugeTransform.ofFun fun y ↦ w ((C.cells n ℓ.ord_le).centre y)
 
+/-- The induced transformation of `T^{(n)}` is a Borel function of that of `T^{(0)}`. -/
 theorem measurable_latticeGauge : Measurable (ℓ.latticeGauge (G := G)) :=
   GaugeTransform.measurable_ofFun.comp (.of_eval fun _ ↦ measurable_pi_apply _)
+
+/-- **The datum of the scale `n` transforms by the induced gauge transformation of `T^{(n)}`**
+(Core `lem:average`(iii); `Data.gauge_apply_of_le`). -/
+theorem gauge_apply_ord (V : Data G C.toScales) (w : Site C.size → G.carrier) :
+    V.gauge w n = ℓ.latticeGauge w • V n :=
+  Data.gauge_apply_of_le _ _ ℓ.ord_le
 
 /-- A function constant on the cells of `T^{(n)}` induces the transformation of its values. -/
 theorem latticeGauge_blockConst (u : GaugeTransform G.carrier (C.cellNum n)) :
@@ -99,10 +106,14 @@ transforms by the induced transformation of `T^{(n)}`, and a transformation whic
 structure GaugeAction {t : DensityTerm C G n} (f : t.ComponentForm) where
   /-- The action on the fields of the component `X`. -/
   act : ∀ X : t.label.largeComponents, t.label.gaugeGroup G →* Equiv.Perm (f.Φ X)
+  /-- The action on the fields of a component is Borel, jointly in the transformation and the
+  fields. -/
   measurable_act : ∀ X : t.label.largeComponents,
     Measurable fun p : t.label.gaugeGroup G × f.Φ X ↦ act X p.1 p.2
+  /-- The action on the fields of the component `X` preserves the measure `τ_X`. -/
   measurePreserving_act : ∀ (X : t.label.largeComponents) (w : t.label.gaugeGroup G),
     MeasurePreserving (act X w) (f.τ X) (f.τ X)
+  /-- A transformation which is `id` within `a_n` of `X` fixes the fields of `X`. -/
   act_of_eq_one : ∀ (X : t.label.largeComponents) (w : t.label.gaugeGroup G),
     (∀ x ∈ siteNbhd ((C.pi n t.label.ord_le).unionSites X) (C.L ^ n), w.1 x = 1) →
       ∀ φ, act X w φ = φ
@@ -202,10 +213,13 @@ bonds `𝖣` where the label has them (`Label.termDataBonds`, see the implementa
 variables by the adjoint action; and the pending variables, which belong to the relic regions, not
 at all. -/
 structure StateCovariant : Prop where
+  /-- The data transform by `w` on the bonds where the label has them. -/
   data_fieldAct : ∀ w x, Set.EqOn (t.data (a.fieldAct w x)).toBond ((t.data x).gauge w.1).toBond
     t.label.termDataBonds
+  /-- The outer variables transform by the adjoint action of `w`. -/
   outerVariables_fieldAct : ∀ w x, t.outerVariables (a.fieldAct w x) =
     C.adLatticeForms (fun y ↦ (w.1 y : (Matrix (Fin N) (Fin N) ℂ)ˣ)) (t.outerVariables x)
+  /-- The pending variables do not change. -/
   pending_fieldAct : ∀ w x, t.pending (a.fieldAct w x) = t.pending x
 
 /-- **The action on the term with a further factor in its integrand**, whose fields and measure are
@@ -264,7 +278,7 @@ theorem stateCovariant_initialTerm : a.StateCovariant where
     rintro ⟨j, b⟩ ⟨hj, -⟩
     obtain rfl := Nat.le_zero.1 hj
     simp only [Data.toBond_apply]
-    rw [Data.gauge_apply_of_le _ _ (Nat.zero_le _)]
+    rw [(initialTerm (C := C) (G := G) g₀).label.gauge_apply_ord]
     exact congrFun (congrFun (a.toBlock_fieldAct w x) b.1) b.2
   outerVariables_fieldAct w x := by
     funext j μ y

@@ -213,8 +213,8 @@ theorem towerConfig_chainLandauConfig_eq_expField {r : ℝ} (hr : G.IsLogRadius 
     expField_logField _ hr fun μ x ↦ by simpa using hB μ x, GField.toConfig_ofConfig]
 
 /-- **`U(B) = e^{iΦ(B)}` near `B = 0`** (Supplement `S-sec:symbols`: `U(τ) = e^{ia₀A(τ)}`): in the
-regime, for every step `n + 1`, on the tori of the chain of large side (those which admit the step,
-`Scales.eventually_admitsStep_torusChain`), near `B = 0` the configuration `U(B)` read on the fine
+regime, for every step `n + 1`, on the tori of the chain for large `m`,
+near `B = 0` the configuration `U(B)` read on the fine
 lattice is the exponential of its logarithmic coordinates: the level `0` of
 `eventually_chainLevelConfig_eq_expField`, where `U(B)` has its values in `G` near `U(0) = 1`. -/
 theorem eventually_towerConfig_chainLandauConfig_eq_expField [ConnectedSpace G.carrier] :
@@ -222,7 +222,7 @@ theorem eventually_towerConfig_chainLandauConfig_eq_expField [ConnectedSpace G.c
       P.towerConfig n m (P.chainLandauConfig n m B) =
         (expField G.lieInput_of_compactSpace 1 (P.chainLogField n m B)).toConfig := by
   filter_upwards [eventually_chainLevelConfig_eq_expField] with P h n
-  exact h n 0 (Nat.zero_le _)
+  exact .of_forall fun m ↦ h n m 0 (Nat.zero_le _)
 
 /-! ### The translations -/
 
@@ -286,8 +286,7 @@ theorem eventually_chainCriticalityOne_fderiv_chainLogField [ConnectedSpace G.ca
           LieSpace G.lieInput_of_compactSpace,
         P.chainCriticalityOne n m (WithLp.toLp 2 (fderiv ℝ (P.chainLogField n m) 0 B)) = 0 := by
   filter_upwards [curvaturePairing_fderiv_landauLift_eq_zero] with P hP n
-  filter_upwards [Scales.eventually_admitsStep_torusChain (L := L) (hL := P.odd_L)
-    (h3 := P.three_le_L) (n := n) (e := P.e)] with m hm B
+  refine .of_forall fun m B ↦ ?_
   rw [chainCriticalityOne_eq_zero_iff, Submodule.mem_orthogonal']
   intro δ hδ
   -- `δ` is the field of a form `δ'` of the fine lattice of the torus, with `Q_{n+1}δ' = 0`
@@ -298,7 +297,7 @@ theorem eventually_chainCriticalityOne_fderiv_chainLogField [ConnectedSpace G.ca
   rw [real_inner_comm, inner_levelHessian_one_eq_curvaturePairing, WithLp.ofLp_toLp,
     WithLp.ofLp_toLp, P.fderiv_chainLogField_apply]
   exact (curvaturePairing_formCast (P.chainScales n m).size_eq_nn
-    (fderiv ℝ (P.landauLift n m) 0 B) δ').trans (hP n m hm B δ' hδ)
+    (fderiv ℝ (P.landauLift n m) 0 B) δ').trans (hP n m B δ' hδ)
 
 /-- **`DΦ(0)` is in the Landau gauge of `1`** (Core `def:landau-gauge`, `def:operators`(iii)): in
 the regime, for every step `n + 1`, the derivative `X = DΦ(0)B`, read on the tower, solves

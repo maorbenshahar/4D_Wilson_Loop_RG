@@ -209,16 +209,14 @@ theorem levelBlochLogNormalisation_chainLandauConfig (n m : ℕ) (j : Fin (n + 1
 /-- **The map of the central bonds of the level is analytic in `B` at `0`** (Core,
 `lem:unit-average-bond`(i): the maps `L q_c` are analytic in the configuration near `1`,
 `analyticAt_unitQcLie_levelUnitData`, and `U(B)` is analytic, `1` at `0`,
-`eventually_analyticAt_chainLandauConfig`; `analyticAt_unitCentralMap_of_forall`). -/
-theorem eventually_analyticAt_levelCentralOperator [ConnectedSpace G.carrier] :
+`analyticAt_chainLandauConfig`; `analyticAt_unitCentralMap_of_forall`). -/
+theorem eventually_analyticAt_levelCentralOperator :
     ∀ᶠ P in regime G L, ∀ n m : ℕ,
       ∀ j : Fin (n + 1), AnalyticAt ℝ (P.levelCentralOperator n m j) 0 := by
-  filter_upwards [analyticAt_unitQcLie_levelUnitData, eventually_isGField_levelLandauConfig,
-    eventually_analyticAt_chainLandauConfig] with P hq hG hA n m j
-  have hm := P.admitsStep_chainScales n m
+  filter_upwards [analyticAt_unitQcLie_levelUnitData] with P hq n m j
   exact analyticAt_unitCentralMap_of_forall
-    (hq n m j j.is_le (P.chainLandauConfig n m) 0 ((hG n m hm n le_rfl).mono fun _ hB σ w ↦
-      hB σ w) (hA n m).1 (hA n m).2)
+    (hq n m j j.is_le (P.chainLandauConfig n m) 0 (P.eventually_isGField_chainLandauConfig n m)
+      (P.chainLandauConfig_zero n m) (P.analyticAt_chainLandauConfig n m))
 
 /-! ### The operators at `B = 0` -/
 
@@ -252,7 +250,7 @@ theorem exists_mul_sq_le_inner_levelGammaOperator_zero [ConnectedSpace G.carrier
   refine ⟨γ₀, hγ₀, ?_⟩
   filter_upwards [h, eventually_analyticAt_chainLandauConfig] with P hP hA n m j v
   have h0 := (hP n m j j.is_le).self_of_nhds
-  rw [P.levelMinimiser_zero (P.admitsStep_chainScales n m) j.is_le] at h0
+  rw [P.levelMinimiser_zero m j.is_le] at h0
   -- the configuration `U(0) = 1` is generalised, its type depending on it
   have key : ∀ U, U = 1 → γ₀ * ‖v‖ ^ 2 ≤
       ⟪v, (P.levelUnitData n m j j.is_le U).starGamma G.lieInput_of_compactSpace v⟫ := by
@@ -268,7 +266,7 @@ theorem eventually_isPositive_levelGammaOperator [ConnectedSpace G.carrier] :
       ∀ j : Fin (n + 1), ∀ᶠ B in 𝓝 0,
         (P.levelGammaOperator n m j B).toLinearMap.IsPositive := by
   filter_upwards [eventually_isRealRegime_levelUnitData_chainLandauConfig] with P hR n m j
-  filter_upwards [hR n m (P.admitsStep_chainScales n m) j] with B hB
+  filter_upwards [hR n m j] with B hB
   exact UnitFormData.isPositive_starGammaOf hB.posDef
 
 /-! ### The bounds of the derivatives of the families -/

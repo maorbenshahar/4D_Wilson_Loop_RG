@@ -3,6 +3,7 @@ module
 public import CoreLean.BlockPaths
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.RangeMul
 public import CoreLean.WilsonLoop.Core.Polarisation
+public import CoreLean.WilsonLoop.Core.ScaleSite
 
 /-!
 # The straight average of the `1`-forms over the blocks, and the block mean of the `0`-forms
@@ -81,15 +82,7 @@ theorem isScaling_cast {n' : ℕ} (h : n = n') : IsScaling 1 (Site.cast h) := by
 /-- The inclusion `y ↦ L y` of the lattice with `m` sites per side in the lattice with `L m`
 sites per side scales the offsets by `L`. -/
 theorem isScaling_scaleSite [NeZero m] (L : ℕ) : IsScaling L (scaleSite (n := m) L) :=
-    fun z w ↦ by
-  rw [ofs, scaleSite_add]
-  congr 1
-  funext σ
-  simp only [scaleSite, Pi.smul_apply, smul_eq_mul]
-  rw [show ((L * (w σ : ZMod m).val : ℕ) : ZMod (L * m)) =
-    (((L : ℤ) * ((w σ : ZMod m).val : ℤ) : ℤ) : ZMod (L * m)) by push_cast; ring,
-    ZMod.val_intCast, ZMod.intCast_eq_intCast_iff_dvd_sub, Int.emod_def]
-  exact ⟨w σ / m, by push_cast; ring⟩
+  scaleSite_ofs L
 
 /-- The site `ι(y) + e_μ` of a coarse neighbour: `ι(y + e_μ) = ι(y) + k e_μ`. -/
 theorem IsScaling.apply_add_unit {k : ℤ} {ι : Site m → Site n} (h : IsScaling k ι) (y : Site m)

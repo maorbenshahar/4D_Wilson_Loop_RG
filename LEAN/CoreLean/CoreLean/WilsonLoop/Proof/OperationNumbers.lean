@@ -20,10 +20,13 @@ step `k` (`ParameterConstants.TubeSetting.Admits`), for all small `γ`.
 
 ## Main statements
 
-* `ParameterConstants.TubeSetting.IsOperationNumbers.exists_hasBoxDensityBound`: with them the
-  densities of the boxes are bounded along every history (`prop:box-denominator`).
+* `ParameterConstants.TubeSetting.IsOperationNumbers.hasBoxDensityBounds`: with them the densities
+  of the boxes are bounded along every history (`prop:box-denominator`).
 * `PreCouplingConstants.exists_eventually_isOperationNumbers`: the run data of the construction have
   the hypotheses.
+* `ZeroCouplingSetting.exists_eventually_runConstants`: the numbers of the box and of
+  `prop:history-regular` and the thresholds of the densities of the boxes exist at the settings of
+  [WL], for the block sizes `M_c` beyond one function.
 
 ## Implementation notes
 
@@ -79,7 +82,7 @@ structure IsOperationNumbers : Prop where
   /-- `20 M a_k < ℓ_𝕋` (Core `thm:r-operation`). -/
   twenty_mul_lt_size : 20 * (S.cubeSystem.M * L ^ S.k) < S.cubeSystem.size
   /-- `516 M R_i a_i ≤ ℓ_𝕋` for `i ≤ k` (Core `thm:r-operation`). -/
-  mul_le_size : ∀ i ≤ S.k,
+  fiveHundredSixteen_mul_le_size : ∀ i ≤ S.k,
     516 * (S.cubeSystem.M * S.cubeSystem.R i * L ^ i) ≤ S.cubeSystem.size
   /-- `M₀ = max {4 C₁₄ M⁷, 4.4 · 10⁸ √𝗇 B₈ M⁹}` (Core `thm:r-operation`, `lem:box-cutoffs`), the
   smallness `s = c₉ M^{-10}` of the box measures (`def:box-weight`) and `β = 3/80`
@@ -96,10 +99,10 @@ structure IsOperationNumbers : Prop where
         (𝔇.c.stageNumbers (S.parameterSystem x).coupling) (𝔇.op n) n
   /-- The bound `γ` of the couplings is below a number `γ₀` of `prop:box-denominator` ([WL]
   `app:constants`, stage 6: `γ` is chosen after the other constants of the construction).  The
-  proposition itself is not a clause (`IsOperationNumbers.exists_hasBoxDensityBound` derives its
-  bound): the clause is about a number which it gives
+  proposition itself is not a clause (`IsOperationNumbers.hasBoxDensityBounds` derives its
+  bounds): the clause is about a number which it gives
   (`MinimiserConstants.HasBoxDensityThresholds`). -/
-  exists_isBoxDensityThreshold : ∀ n ≤ S.k, ∃ γ₀, PC.γ ≤ γ₀ ∧
+  gamma_le_boxDensityThreshold : ∀ n ≤ S.k, ∃ γ₀, PC.γ ≤ γ₀ ∧
     𝔇.c.minimiser.IsBoxDensityThreshold 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc PC.admissibleConstants
       S.cubeSystem.M (𝔇.op n).M₀ 𝔇.s γ₀
 
@@ -108,16 +111,12 @@ variable {S 𝔇}
 /-- **The densities of the boxes of an operation are bounded along every history** (Core
 `prop:box-denominator`, `eq:box-density`), for run data of the tube with the numbers of the
 operation: for every label of the order `n`, every isometry of every box and every set of small and
-old components. -/
-theorem IsOperationNumbers.exists_hasBoxDensityBound (h : S.IsOperationNumbers 𝔇)
-    (hR : S.IsRunData 𝔇) {x : ℕ → ℝ} (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n ≤ S.k)
-    (ℓ : Label S.cubeSystem n)
-    (R : Finset (S.cubeSystem.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4))
-    {𝒳 : Finset (Finset (S.cubeSystem.pi n ℓ.ord_le).Idx)}
-    (h𝒳 : ∀ X ∈ 𝒳, ℓ.IsSmallOld (𝔇.op n).toOperationParams X) :
-    ∃ k, ℓ.HasBoxDensityBound (𝔇.op n) (𝔇.c.stageNumbers (S.parameterSystem x).coupling) R
-      𝔇.s 𝒳 k := by
-  obtain ⟨γ₀, hγ, hγ₀⟩ := h.exists_isBoxDensityThreshold n hn
+old components (`RunData.HasBoxDensityBounds`). -/
+theorem IsOperationNumbers.hasBoxDensityBounds (h : S.IsOperationNumbers 𝔇) (hR : S.IsRunData 𝔇)
+    {x : ℕ → ℝ} (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n ≤ S.k) :
+    𝔇.HasBoxDensityBounds (S.parameterSystem x).coupling n := by
+  intro ℓ R 𝒳 h𝒳
+  obtain ⟨γ₀, hγ, hγ₀⟩ := h.gamma_le_boxDensityThreshold n hn
   obtain ⟨c, -, hc⟩ := h.exists_isStageConstant
   have hS := hc x hx n hn
   have hκ : 𝔇.c.κs ≤ 1 / 4 := hS.κs_le
@@ -194,7 +193,7 @@ theorem exists_eventually_isOperationNumbers (hL : 49 ≤ L) (hK : K.IsMinimalOr
         have h₃ : S.cubeSystem.M * L ^ S.k ≤ S.cubeSystem.M * S.cubeSystem.R S.k * L ^ S.k :=
           Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ h₂)
         nlinarith
-      mul_le_size := fun i hi ↦ (Nat.mul_le_mul_right _ hL₄).trans (hsize i hi)
+      fiveHundredSixteen_mul_le_size := fun i hi ↦ (Nat.mul_le_mul_right _ hL₄).trans (hsize i hi)
       hasCoreNumbers := hcore
       exists_isStageConstant := by
         refine ⟨c, hnum.transport (p := fun _ hr K _ _ ↦ K.IsStageConstant hr hG c) hc,
@@ -213,7 +212,7 @@ theorem exists_eventually_isOperationNumbers (hL : 49 ≤ L) (hK : K.IsMinimalOr
               refine (hδ hγ S _).trans ((min_le_right _ _).trans_eq ?_)
               exact congrArg (fluctCoordRadius · L / (5 * Real.pi)) hnum.r_eq.symm
             g_pos := fun {m} hm ↦ inv_pos.2 (Real.sqrt_pos.2 (hx.pos (hm.le.trans hn))) }
-      exists_isBoxDensityThreshold := fun n _ ↦ by
+      gamma_le_boxDensityThreshold := fun n _ ↦ by
         refine ⟨γ₀, hγle.trans (min_le_left _ _), ?_⟩
         rw [hs, (hop n).1]
         exact hnum.transport (p := fun _ hr K eMc _ ↦ K.IsBoxDensityThreshold hr hG eMc
@@ -221,6 +220,27 @@ theorem exists_eventually_isOperationNumbers (hL : 49 ≤ L) (hK : K.IsMinimalOr
           (hγ₀box.withGamma hγ.γ_pos (hγle.trans (min_le_right _ _))) }
 
 end PreCouplingConstants
+
+/-- **The constants of a run exist at the settings of the construction** ([WL] `app:constants`,
+stage 2) for every block size `M_c` beyond one function `f` of the log radius and the numbers of
+`thm:minimiser`: the numbers of the box (Core `prop:box-background`), those of
+`prop:history-regular` and the thresholds of the densities of the boxes (`prop:box-denominator`).
+The block size of the results of the Core on a step can be chosen beyond `f`
+(`ZeroCouplingSetting.eventually_exists_fitsStepConstants`). -/
+theorem ZeroCouplingSetting.exists_eventually_runConstants (G : GaugeGroup N)
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (L : ℕ) :
+    ∃ f : (Σ r, MinimiserConstants G r L) → ℕ, ∀ᶠ P in wlRegime G L, ∀ eMc ≥ f ⟨P.r, P.K⟩,
+      Nonempty (P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc) ∧
+        P.K.HasHistoryRegularConstants P.isLogRadius G.lieInput_of_compactSpace eMc ∧
+          P.K.HasBoxDensityThresholds P.isLogRadius G.lieInput_of_compactSpace eMc := by
+  obtain ⟨f₁, h₁⟩ := exists_eventually_nonempty_boxConstants G L
+  obtain ⟨f₂, h₂⟩ := exists_eventually_hasHistoryRegularConstants G L
+  obtain ⟨f₃, h₃⟩ := exists_eventually_hasBoxDensityThresholds G L
+  refine ⟨f₁ ⊔ (f₂ ⊔ f₃), ?_⟩
+  filter_upwards [h₁, h₂, h₃] with P h₁ h₂ h₃ eMc he
+  have he' := le_sup_right.trans he
+  exact ⟨h₁ eMc (le_sup_left.trans he), h₂ eMc (le_sup_left.trans he'),
+    h₃ eMc (le_sup_right.trans he')⟩
 
 end WilsonLoop
 

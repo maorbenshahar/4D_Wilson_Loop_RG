@@ -266,7 +266,7 @@ theorem exists_meanDomain_torusMovedField (P : ZeroCouplingSetting G L) :
   obtain ⟨c, hc, hmove⟩ := hmove c₀ hc₀
   refine ⟨c, hc, fun n m j hj g t hg ht htc U hU A hA z ↦ ?_⟩
   obtain ⟨B, hB, -, hBc, hdata, hWB⟩ :=
-    hmove n m (P.admitsStep_chainScales n m) j hj g t hg ht htc U hU A hA
+    hmove n m j hj g t hg ht htc U hU A hA
   rw [DomainSeq.torus_isRegularData_univ_iff, Data.ofLayer_same] at hdata
   rw [hWB]
   exact Scales.meanDomain_move_of_plaqDev_le hj G.lieInput_of_compactSpace hc₀.le
@@ -349,7 +349,6 @@ theorem eventually_minimalField_movedData_and_gaugeFix_eq [ConnectedSpace G.carr
   obtain ⟨c₅, hc₅, hψ⟩ := hψ rM hrM
   refine ⟨min (min ε₁ c₃) (min c₄ c₅), lt_min (lt_min hε₁ hc₃) (lt_min hc₄ hc₅),
     fun n m j hj U hU σ hc hb hVref g t hg ht A hA X hX ↦ ?_⟩
-  have hm := P.admitsStep_chainScales n m
   have hj' : j + 1 ≤ (P.chainScales n m).k := Nat.succ_le_succ hj
   have hjk : j ≤ (P.chainScales n m).k := Nat.le_of_succ_le hj'
   replace hA := fluctDomain_mono (le_max_left t 0) hA
@@ -364,7 +363,7 @@ theorem eventually_minimalField_movedData_and_gaugeFix_eq [ConnectedSpace G.carr
   have hW := hψ (S := P.chainScales n m) rfl hRM hρ.le hρβ hj' U hU hc hb hVref hg ht₀ ht₅ A hA hX
   constructor
   · -- the moved minimiser is a regular configuration of the level `j` with the moved field as data
-    have hUn := hmaps n m hm j hj' g _ hg ht₁ U hU A hA
+    have hUn := hmaps n m j hj' g _ hg ht₁ U hU A hA
     have hsmall := DomainSeq.HasSmallPlaquettes.of_restrict_mem_regularFields_univ
       G.lieInput_of_compactSpace hρ.le hUn.2 hjk
     have hav := hsmall.averaged_eq_toConfig_fieldAverage P.isLogRadius hj' hρ.le hρr

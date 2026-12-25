@@ -77,8 +77,7 @@ theorem exists_regularField_criticalField_of_mem_chainRegularLevel (P : ZeroCoup
   have hαc := hαα₀.trans (min_le_left _ _)
   have hαa : 2 * α ≤ P.K.a₁v := by linarith [hαα₀.trans (min_le_right _ _)]
   have hj' : j + 1 ≤ (P.chainScales n m).k := Nat.succ_le_succ hj
-  have hK : P.K.Fits (P.levelTorus n m j hj) :=
-    P.fitsBlock_of_admitsStep (P.admitsStep_chainScales n m) _
+  have hK : P.K.Fits (P.levelTorus n m j hj) := P.fitsBlock_chainScales _
   have hO := P.isMinimalOrbit.minimalOrbit_univ hK
   -- the averages of `U` are regular data, of which `U` is the minimal configuration
   have hd := DomainSeq.isRegularData_torus_ofLayer_fieldAverage (hr := P.isLogRadius) hj' hα hαc

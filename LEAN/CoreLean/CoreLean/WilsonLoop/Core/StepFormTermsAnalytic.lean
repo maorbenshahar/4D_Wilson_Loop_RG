@@ -255,7 +255,7 @@ family through `1`**, in the regime, on every torus of the chain: for a family `
 positive bonds are real analytic at `x₀` (`eventually_analyticAt_chainLandauConfig`).  These are
 the hypotheses of the statements on the data of the levels along families of configurations below,
 and the families `f` of `IsCosetAnalyticForm` are continuous linear maps. -/
-theorem eventually_analyticAt_chainLandauConfig_comp [ConnectedSpace G.carrier] :
+theorem eventually_analyticAt_chainLandauConfig_comp :
     ∀ᶠ P in regime G L, ∀ n m : ℕ, ∀ {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
       {f : F → Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
         LieSpace G.lieInput_of_compactSpace} {x₀ : F},
@@ -292,15 +292,13 @@ theorem eventually_isCosetAnalyticForm_of_analyticAt [ConnectedSpace G.carrier] 
             ((P.levelUnitData n m j hj (U p)).proj B)
             ((P.levelUnitData n m j hj (U p)).proj B')) 0) →
       P.IsCosetAnalyticForm.{u, v} β := by
-  filter_upwards [eventually_analyticAt_chainLandauConfig_comp,
-    eventually_isGField_levelLandauConfig] with P hU hG β hβ
+  filter_upwards [eventually_analyticAt_chainLandauConfig_comp] with P hU β hβ
   intro n m F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
-  have hm := P.admitsStep_chainScales n m
   obtain ⟨h1, hA⟩ := hU n m (ℓ.analyticAt 0) (map_zero ℓ)
   have hGc : ∀ᶠ x in 𝓝 (0 : F), ∀ σ w,
       P.chainLandauConfig n m (ℓ x) σ w ∈ G.complexified := by
     have h0 : Tendsto ℓ (𝓝 0) (𝓝 0) := by simpa using ℓ.continuous.tendsto 0
-    filter_upwards [h0.eventually (hG n m hm n le_rfl)] with x hx σ w
+    filter_upwards [h0.eventually (P.eventually_isGField_chainLandauConfig n m)] with x hx σ w
     exact G.carrier_le_complexified (hx σ w)
   have hc : AnalyticAt ℝ (fun x ↦ LieSpace.valForm1L2 G.lieInput_of_compactSpace
       (SequenceAverages.N0 (P.levelSeq n m j hj)) (κ x)) 0 :=
@@ -546,12 +544,11 @@ theorem eventually_isCosetEventuallyEq_stepBlockFormReg_stepBlockForm [Connected
           (d.pair.gaugeParameterReg G.lieInput_of_compactSpace) c)))
       fun d c ↦ unitFormBlockWith d (PairConcrete.blockOperatorOf G.lieInput_of_compactSpace d.S
         d.pair (d.pair.stepG1 G.lieInput_of_compactSpace c)) := by
-  filter_upwards [eventually_act_levelLandauConfig_eq_self, eventually_isGField_levelLandauConfig,
+  filter_upwards [eventually_act_levelLandauConfig_eq_self,
     eventually_isRealRegime_levelUnitData_chainLandauConfig,
-    eventually_analyticAt_chainLandauConfig_comp] with P hP hPG hPR hA
+    eventually_analyticAt_chainLandauConfig_comp] with P hP hPR hA
   intro n m F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
   classical
-  have hm := P.admitsStep_chainScales n m
   obtain ⟨h1, hU⟩ := hA n m (ℓ.analyticAt 0) (map_zero ℓ)
   have hc : AnalyticAt ℝ (fun x ↦ LieSpace.valForm1L2 G.lieInput_of_compactSpace
       (SequenceAverages.N0 (P.levelSeq n m j hj)) (κ x)) 0 :=
@@ -564,8 +561,9 @@ theorem eventually_isCosetEventuallyEq_stepBlockFormReg_stepBlockForm [Connected
   have h0 : Tendsto ℓ (𝓝 0) (𝓝 0) := by simpa using ℓ.continuous.tendsto 0
   -- near `0`: the configuration is invariant under the lifts of `T_p` and in the regime, and the
   -- compressed operators built with `φ̃` are invertible
-  filter_upwards [h0.eventually (hP n m n le_rfl), h0.eventually (hPG n m hm n le_rfl),
-    h0.eventually (hPR n m hm ⟨j, Nat.lt_succ_of_le hj⟩),
+  filter_upwards [h0.eventually (hP n m n le_rfl),
+    h0.eventually (P.eventually_isGField_chainLandauConfig n m),
+    h0.eventually (hPR n m ⟨j, Nat.lt_succ_of_le hj⟩),
     eventually_regInvertible_levelUnitData hj hU h1 hc hc0] with x hx hxG hxR hR
   have hUx (y : H) (hy : y ∈ ψ₀.ker) :
       P.IsTopTranslationInvariant n m (P.chainLandauConfig n m (ℓ x)) (θ y) :=

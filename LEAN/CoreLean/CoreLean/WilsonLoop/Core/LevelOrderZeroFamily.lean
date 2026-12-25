@@ -95,7 +95,7 @@ and Core `lem:pair-terms`(ii), (iii)): for `L` odd and at least `49` and `𝔤` 
 derived constants `P₀`, admissible numbers `A` of a pair setting for them and a rate `κ` above the
 threshold `polarisationKappa` (`RegularFamilyNumbers`), such that in the regime there are constants
 `α₀, α₁, E₀ > 0` (`RegularFamilyConstants`) for which, when the block size `L^e` is above the
-threshold of the numbers, for every torus `𝕋_m` of the chain which admits the step `n + 1` and every
+threshold of the numbers, for every torus `𝕋_m` of the chain and every
 level `j + 1 ≤ n + 1`, there are on each torus `𝕋_{m+i}` (`HasNormalisationFamilyChain`) a family
 `𝐄_i` with the properties of `def:regular-terms` other than the covariance of the sum
 (`LocalRegularTerms`) at the scale `j + 1`, with these constants in the pair setting of the numbers
@@ -140,8 +140,8 @@ theorem exists_localRegularTerms_normalisationFamily_chain [ConnectedSpace G.car
 small domains** ([WL] `lem:zero-coupling-family`, `eq:zero-coupling-family` and
 `lem:infinite-volume`(ii), with Supplement `S-lem:zero-order-family` and Core
 `lem:pair-terms`(iii)): with the choices of `exists_localRegularTerms_normalisationFamily_chain`
-there are on each torus `𝕋_{m+i}` of the chain, from a torus `𝕋_m` which admits the step `n + 1`
-on, a family `𝐄_i` of regular terms and a constant with
+on each torus `𝕋_{m+i}`, starting at any `𝕋_m` of the chain, there are
+a family `𝐄_i` of regular terms and a constant with
 `f_{j+1}(B) = Σ_y 𝐄_i(U_{j+1}(e^{iB}), y) + const_i` for the real fields `B` near `0`, such that the
 families of two consecutive tori agree on the domains `X'` of `𝕋_{m+i+1}` small in `𝕋_{m+i}`
 (`HasFamilyChain`, `IsFamilyChain`): `πX'` is a domain, and
@@ -164,7 +164,7 @@ theorem exists_regularTerms_levelFunction_chain [ConnectedSpace G.carrier] (hL :
 and `𝔤` simple there are good derived constants `P₀`, admissible numbers `A` of a pair setting for
 them and a rate `κ` (`RegularFamilyNumbers`), such that in the regime there are constants
 `α₀, α₁, E₀ > 0` (`RegularFamilyConstants`) for which, when the block size `L^e` is above the
-threshold of the numbers, on every torus `𝕋_m` of the chain which admits the step `n + 1` and at
+threshold of the numbers, on every torus `𝕋_m` of the chain and at
 every level `j + 1 ≤ n + 1`, there are a family `𝐄` of regular terms at the scale `j + 1` with these
 constants in the pair setting of the numbers (`levelPairSetting`), and a constant, such that
 `f_{j+1}(B) = Σ_y 𝐄(U_{j+1}(e^{iB}), y) + const` for the real fields `B` near `0`, the sum over the
@@ -179,13 +179,13 @@ theorem exists_regularTerms_levelFunction [ConnectedSpace G.carrier] (hL : Odd L
     ∃ K : RegularFamilyNumbers G L, ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
       ∃ α : RegularFamilyConstants,
         ∀ (hM : K.A.blockThreshold ≤ L ^ P.e) (n m : ℕ),
-          (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
+          ∀ j : Fin (n + 1),
             ∃ (T : RegularTerms (P.levelPairSetting K.A hM n m j j.is_le) (j + 1)
                   α.α₀ α.α₁ α.E₀ K.κ)
               (const : ℂ), IsLevelFamily T const := by
   obtain ⟨K, hB⟩ := exists_regularTerms_levelFunction_chain (G := G) hL h49 hsimple
-  refine ⟨K, hB.mono fun P ⟨α, hP⟩ ↦ ⟨α, fun hM n m hm j ↦ ?_⟩⟩
-  obtain ⟨T, const, hT⟩ := hP j hM m hm
+  refine ⟨K, hB.mono fun P ⟨α, hP⟩ ↦ ⟨α, fun hM n m j ↦ ?_⟩⟩
+  obtain ⟨T, const, hT⟩ := hP j hM m
   exact ⟨T 0, const 0, hT.isFamilyOf 0⟩
 
 end ZeroCouplingSetting

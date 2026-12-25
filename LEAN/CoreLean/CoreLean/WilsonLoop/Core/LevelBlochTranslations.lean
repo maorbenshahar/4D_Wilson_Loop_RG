@@ -416,24 +416,24 @@ these translations (`eventually_act_levelLandauConfig_eq_self`). -/
 theorem eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H]
-          (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
-          (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
+      ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H]
+        (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
+        (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
+          (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ)
+              G.lieInput_of_compactSpace).IsKerIntertwining
             (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ)
-                G.lieInput_of_compactSpace).IsKerIntertwining
-              (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ)
-                G.lieInput_of_compactSpace) ψ₀
-              (P.chainGaugeInvariantHessian n m (P.chainLandauConfig n m B)) ∧
-            (∀ j ≤ n, (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
-                G.lieInput_of_compactSpace).IsKerIntertwining
-              (bondTranslationRep ((P.towerTranslationHom n m (j + 1)).comp θ)
-                G.lieInput_of_compactSpace) ψ₀
-              (P.chainLevelStep n m (P.chainLandauConfig n m B) j)) ∧
-            ∀ j ≤ n + 1, (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
-                G.lieInput_of_compactSpace).IsKerIntertwining
-              (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
-                G.lieInput_of_compactSpace) ψ₀
-              (P.chainLevelGaugeAction n m (P.chainLandauConfig n m B) j) := by
+              G.lieInput_of_compactSpace) ψ₀
+            (P.chainGaugeInvariantHessian n m (P.chainLandauConfig n m B)) ∧
+          (∀ j ≤ n, (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
+              G.lieInput_of_compactSpace).IsKerIntertwining
+            (bondTranslationRep ((P.towerTranslationHom n m (j + 1)).comp θ)
+              G.lieInput_of_compactSpace) ψ₀
+            (P.chainLevelStep n m (P.chainLandauConfig n m B) j)) ∧
+          ∀ j ≤ n + 1, (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
+              G.lieInput_of_compactSpace).IsKerIntertwining
+            (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
+              G.lieInput_of_compactSpace) ψ₀
+            (P.chainLevelGaugeAction n m (P.chainLandauConfig n m B) j) := by
   filter_upwards [eventually_act_levelLandauConfig_eq_self] with P hP n m
   filter_upwards [hP n m n le_rfl] with B hB H _ θ ψ₀ hθ
   have hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m (P.chainLandauConfig n m B) (θ y) :=
@@ -460,26 +460,26 @@ lattice: `φ_j ∘ θ` (`levelTranslationHom`) for the normalisations and `ψ_j 
 theorem eventually_sum_log_levelNormalisation_chainMinimiser_eq_add_levelBlochFunctional
     [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
-          (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
-          (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
-            ∑ j : Fin (n + 1),
-                Real.log (P.levelNormalisation n m j j.is_le (P.chainMinimiser n m B)) =
-              ∑ j : Fin (n + 1), P.levelBlochLogNormalisation n m j j.is_le
-                  ((P.levelTranslationHom n m j).comp θ) ψ₀ (P.chainLandauConfig n m B)
-                  (ψ₀.blochPair 0) +
-                (∑ O ∈ ψ₀.nonzeroBlochPairs, P.levelBlochFunctional n m
-                    (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀ (P.chainLandauConfig n m B)
-                    (n + 1) O -
-                  ∑ O ∈ ψ₀.nonzeroBlochPairs, P.levelBlochFunctional n m
-                    (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀ (P.chainLandauConfig n m B)
-                    0 O +
-                  ∑ j ∈ range (n + 1), ∑ O ∈ ψ₀.nonzeroBlochPairs,
-                    P.levelBlochCurrentTerm n m (fun j ↦ (P.levelTranslationHom n m j).comp θ)
-                      (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀
-                      (P.chainLandauConfig n m B) j O) := by
+      ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
+        (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
+        (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
+          ∑ j : Fin (n + 1),
+              Real.log (P.levelNormalisation n m j j.is_le (P.chainMinimiser n m B)) =
+            ∑ j : Fin (n + 1), P.levelBlochLogNormalisation n m j j.is_le
+                ((P.levelTranslationHom n m j).comp θ) ψ₀ (P.chainLandauConfig n m B)
+                (ψ₀.blochPair 0) +
+              (∑ O ∈ ψ₀.nonzeroBlochPairs, P.levelBlochFunctional n m
+                  (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀ (P.chainLandauConfig n m B)
+                  (n + 1) O -
+                ∑ O ∈ ψ₀.nonzeroBlochPairs, P.levelBlochFunctional n m
+                  (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀ (P.chainLandauConfig n m B)
+                  0 O +
+                ∑ j ∈ range (n + 1), ∑ O ∈ ψ₀.nonzeroBlochPairs,
+                  P.levelBlochCurrentTerm n m (fun j ↦ (P.levelTranslationHom n m j).comp θ)
+                    (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀
+                    (P.chainLandauConfig n m B) j O) := by
   filter_upwards [eventually_sum_log_levelNormalisation_chainMinimiser_eq_add] with P hP n m
-  filter_upwards [hP n m (P.admitsStep_chainScales n m)] with B hB H _ _ θ ψ₀ hθ
+  filter_upwards [hP n m] with B hB H _ _ θ ψ₀ hθ
   exact hB (fun j ↦ (P.levelTranslationHom n m j).comp θ) ψ₀
     (fun j y ↦ P.centre_levelTranslationHom_eq_centre_last n m j (θ y))
     (fun y hy ↦ by
