@@ -21,6 +21,7 @@ public import CoreLean.WilsonLoop.Core.InteriorEvaluationPairs
 public import CoreLean.WilsonLoop.Core.LabelNumbers
 public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair
 public import CoreLean.WilsonLoop.Core.LabelDataBackground
+public import CoreLean.WilsonLoop.Core.LandauFamilyGauge
 public import CoreLean.WilsonLoop.Core.LargeFieldFactors
 public import CoreLean.WilsonLoop.Core.LowerScaleDomains
 public import CoreLean.WilsonLoop.Core.LowerCells
@@ -730,6 +731,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @HasSupportBackgroundField
   have _ := @HasSupportBackgroundField.isSupportBackgroundBase
   have _ := @DomainSeq.IsSupportBackgroundBase.supportedMinimalField_dataRows
+  -- the transformation `w_B` of the moved minimiser is real at the real rows
+  -- (thm:background-field(iii)), from upstream's gauge chart on the blocks
+  have _ := @RetainedVariational.exists_principalAdmissibleTransformation_moveC_mem_carrier
   -- the conditions of lem:base-setting on `R₁` (`RM ≥ 6LR₁M₁`) and of the chain's `W⁺` as a set
   -- `𝒩` (`20 + 5R₁ ≤ R₂`, `M_c ≥ 6R₁M₁`), from the numbers of `HasSupportBackgroundField`
   have _ := @PropagatorNumbers.six_mul_le_mul

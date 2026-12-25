@@ -748,6 +748,7 @@ public import CoreLean.WilsonLoop.Core.LandauConstraintMap
 public import CoreLean.WilsonLoop.Core.LandauCriticalFieldDilation
 public import CoreLean.WilsonLoop.Core.LandauCriticalityMap
 public import CoreLean.WilsonLoop.Core.LandauCriticalityVertices
+public import CoreLean.WilsonLoop.Core.LandauFamilyGauge
 public import CoreLean.WilsonLoop.Core.LandauFamilyMap
 public import CoreLean.WilsonLoop.Core.LandauFieldLinear
 public import CoreLean.WilsonLoop.Core.LandauGaugeComponents

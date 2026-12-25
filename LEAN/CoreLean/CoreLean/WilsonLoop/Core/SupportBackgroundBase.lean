@@ -26,7 +26,8 @@ configuration of the chosen field at the rows of data `V` is minimal for `V`.
 * `CoreLean.WilsonLoop.DomainSeq.IsSupportBackgroundBase D hG W a^v_0 V₀ U₀ r B₆`: at the base
   `(V₀, U₀)` (`U₀` a field of the fine lattice, the continuation) on the support `W`, there is a
   Landau family on the polydisc of radius `r`, it is unique, and the moved configuration of every
-  such family at the real rows of the polydisc is minimal on `W` in `𝔘_W(a^v_0)` for the moved data.
+  such family at the real rows of the polydisc is minimal on `W` in `𝔘_W(a^v_0)` for the moved data,
+  and the gauge transformation `w_B` of `thm:background-field`(iii) takes its values in `G` there.
 * `CoreLean.WilsonLoop.HasSupportBackgroundField K hr hG P Kd`: `thm:background-field`(ii), (iii)
   with `thm:support` at the numbers `K` of `thm:minimiser`, `P` (the range `R₁`) of
   `thm:propagators` and `Kd` of `thm:background-field`, at every continuation with the bounds
@@ -39,6 +40,8 @@ configuration of the chosen field at the rows of data `V` is minimal for `V`.
 * `CoreLean.WilsonLoop.DomainSeq.IsSupportBackgroundBase.supportedMinimalField`: at such a base, for
   data `V` near `V₀` whose rows lie in the polydisc, the moved configuration of the chosen field
   (`supportBackgroundField`) at these rows is minimal on `W` for `V`, in the axial gauge of `U₀`.
+* `DomainSeq.IsSupportBackgroundBase.principalAdmissibleTransformation_mem_dataRows`:
+  the transformation `w_B` of the moved configuration at these rows takes its values in `G`.
 
 ## Implementation notes
 
@@ -88,7 +91,12 @@ the Dirichlet domain,
 * for every such family `φ` and every real row `B` of the polydisc, the transform of
   `e^{ia₀φ(B)}U₀` by the principal admissible transformation is minimal on `W` in the class
   `𝔘_W(a^v_0)` for the moved data `e^{iB}V₀`, and in the axial gauge of `U₀`
-  (`eq:moved-minimiser`). -/
+  (`eq:moved-minimiser`), and the principal admissible transformation takes its values in `G`.
+
+The last clause, the values in `G` of the transformation `w_B` of `thm:background-field`(iii) at
+the real rows, follows from upstream's `retained_background_gauge_chart_on_blocks` when `B₆r` is
+small and `U₀` satisfies upstream's chart condition on the blocks of the determining set
+(`CoreLean.RetainedVariational.exists_principalAdmissibleTransformation_moveC_mem_carrier`). -/
 structure IsSupportBackgroundBase (hG : G.LieInput) (W : Finset (Site S.size)) (a₀v : ℝ)
     (V₀ : Data G S) (U₀ : GField G S.size) (r B₆ : ℝ) : Prop where
   /-- There is a Landau family on the polydisc. -/
@@ -106,6 +114,14 @@ structure IsSupportBackgroundBase (hG : G.LieInput) (W : Finset (Site S.size)) (
           (constraintChartMove D.toSeqDom (U₀.toConfig.cast D.size_eq_N0) (φ B))) ∧
       InAxialGauge D.toSeqDom .mean (U₀.toConfig.cast D.size_eq_N0)
         (constraintChartMove D.toSeqDom (U₀.toConfig.cast D.size_eq_N0) (φ B))
+  /-- The gauge transformation `w_B` of the moved minimiser, the principal admissible
+  transformation of the move, takes its values in `G` at the real rows (`thm:background-field`(iii):
+  "with values in `G` for `B` with values in `𝔤`"). -/
+  principalAdmissibleTransformation_mem : ∀ φ, IsLandauFamilyOn D.toSeqDom hG (S.toTorus W)
+      (V₀.toLayer D) (U₀.toConfig.cast D.size_eq_N0) r B₆ φ →
+    ∀ B ∈ rowPolydisc G (LBond D.toSeqDom) r, ∀ x,
+      principalAdmissibleTransformation D.toSeqDom .mean (U₀.toConfig.cast D.size_eq_N0)
+        (AverageHolo.moveC (U₀.toConfig.cast D.size_eq_N0) (aC D.toSeqDom • φ B)) x ∈ G.carrier
 
 variable {D} {hG : G.LieInput} {W : Finset (Site S.size)} {a₀v : ℝ} {V₀ V : Data G S}
   {U₀ : GField G S.size} {r B₆ : ℝ}
@@ -137,6 +153,17 @@ theorem IsSupportBackgroundBase.supportedMinimalField_dataRows
   have hm := h.supportedMinimalField _ h.isLandauFamilyOn_supportBackgroundField _ hB
   rwa [show retainedBackgroundMovedData (V₀.toLayer D) (D.dataRows V V₀) = V.toLayer D from
     funext fun c ↦ retainedBackgroundMovedData_dataRows (hV c)] at hm
+
+/-- **The transformation of the moved minimiser at the rows of data `V` is real** (Core,
+`thm:background-field`(iii)): at a base, if the rows `B = (1/i) log(V V₀⁻¹)` lie in the real
+polydisc, the principal admissible transformation of the moved configuration takes its values in
+`G`. -/
+theorem IsSupportBackgroundBase.principalAdmissibleTransformation_mem_dataRows
+    (h : D.IsSupportBackgroundBase hG W a₀v V₀ U₀ r B₆)
+    (hB : D.dataRows V V₀ ∈ rowPolydisc G (LBond D.toSeqDom) r) (x) :
+    principalAdmissibleTransformation D.toSeqDom .mean (U₀.toConfig.cast D.size_eq_N0)
+      (D.supportMovedConfig hG W V V₀ U₀ r B₆) x ∈ G.carrier :=
+  h.principalAdmissibleTransformation_mem _ h.isLandauFamilyOn_supportBackgroundField _ hB x
 
 end DomainSeq
 
