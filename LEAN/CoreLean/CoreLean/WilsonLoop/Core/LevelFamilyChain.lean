@@ -11,6 +11,7 @@ public import CoreLean.WilsonLoop.Core.LevelCubeSystem
 public import CoreLean.WilsonLoop.Core.LevelFamilyIdentity
 public import CoreLean.WilsonLoop.Core.LogNormalisation
 public import CoreLean.WilsonLoop.Core.OldFamilyChain
+public import CoreLean.WilsonLoop.Core.OldFamilyCoefficient
 public import CoreLean.WilsonLoop.Core.PairQuadAdmissible
 public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
 public import CoreLean.WilsonLoop.Core.RegularTermsAdd
@@ -346,6 +347,9 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   -- and the old action, whose terms are the step functionals at the averages, through them: the
   -- constants of the identities cancel in the exponentials of the differences
   have _ := @IsStepFamilyOn.exp_levelTotal_sub
+  -- the coefficients `β_{i+1}` of the counterterms are coefficients of these old families (Core
+  -- `def:reference-coefficient`) with the reference length `ℓ_𝕋/2`
+  have _ := @exists_isRefCoefficient_isOldFamilyChain
   sorry
 
 /-- **The families of the levels on the regular minimal configurations** (Core
