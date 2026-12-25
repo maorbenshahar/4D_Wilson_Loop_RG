@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.SFBox
-public import CoreLean.ShortestPaths
+public import CoreLean.WilsonLoop.Core.BondPathIn
 
 /-!
 # Following a path by bonds
@@ -21,8 +21,6 @@ With `C` the whole space this is the plain statement.  In the Core `C` is a unio
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.BondPathIn`: `BondPathIn P m x z` if a path of at most `m` bonds joins `x`
-  to `z`, all sites of which have the property `P`.
 * `CoreLean.WilsonLoop.FollowedByBonds`: the invariant above.
 
 ## Main statements
@@ -36,10 +34,6 @@ With `C` the whole space this is the plain statement.  In the Core `C` is a unio
 The Core replaces the path outside `C` on countably many intervals and then follows the new path.
 Here the time runs in steps of a fixed length `h`, and an excursion is replaced only if it contains
 the end of a step, so that finitely many replacements suffice.
-
-`BondPathIn P m x z` contains `P x`, also for the empty path.  `LReach W 0 m x z` of
-`Core/FinerGeometry.lean` is the same notion without it; the relation of the two is proved in
-`Core/BondPathReach.lean`, since that file stands on a large part of the library.
 
 ## References
 
@@ -63,43 +57,6 @@ namespace WilsonLoop
 open Blocks Transports SFBox
 
 variable {n : ℕ}
-
-/-! ### Paths whose sites have a property -/
-
-/-- **`BondPathIn P m x z`: a path of at most `m` bonds from `x` to `z`, all sites of which have the
-property `P`.** -/
-def BondPathIn (P : Site n → Prop) (m : ℕ) (x z : Site n) : Prop :=
-  P x ∧ ∃ γ : List (Bond n), IsPath x γ ∧ pend x γ = z ∧ γ.length ≤ m ∧ ∀ b ∈ γ, P b.plus
-
-namespace BondPathIn
-
-variable {P Q : Site n → Prop} {m m' : ℕ} {x y z : Site n}
-
-theorem refl (h : P x) : BondPathIn P 0 x x := ⟨h, [], trivial, rfl, le_rfl, by simp⟩
-
-theorem mono (h : BondPathIn P m x z) (hPQ : ∀ y, P y → Q y) (hm : m ≤ m') : BondPathIn Q m' x z :=
-  let ⟨hx, γ, h₁, h₂, h₃, h₄⟩ := h
-  ⟨hPQ _ hx, γ, h₁, h₂, h₃.trans hm, fun b hb ↦ hPQ _ (h₄ b hb)⟩
-
-variable [NeZero n] in
-theorem trans (h : BondPathIn P m x y) (h' : BondPathIn P m' y z) : BondPathIn P (m + m') x z := by
-  obtain ⟨hx, γ, h₁, rfl, h₃, h₄⟩ := h
-  obtain ⟨-, γ', h₁', h₂', h₃', h₄'⟩ := h'
-  refine ⟨hx, γ ++ γ', isPath_append.2 ⟨h₁, h₁'⟩, by rw [pend_append, h₂'], ?_, fun b hb ↦ ?_⟩
-  · rw [List.length_append]; omega
-  · exact (List.mem_append.1 hb).elim (h₄ b) (h₄' b)
-
-/-- One bond. -/
-theorem single (b : Bond n) (h : P b.site) (h' : P b.plus) : BondPathIn P 1 b.site b.plus :=
-  ⟨h, [b], ⟨rfl, trivial⟩, rfl, le_rfl, by simpa using h'⟩
-
-variable [NeZero n] in
-/-- The length of the path bounds the distance of its ends. -/
-theorem d1_le (h : BondPathIn P m x z) : d1 x z ≤ m := by
-  obtain ⟨-, γ, h₁, rfl, h₃, -⟩ := h
-  exact (d1_pend_le h₁).trans h₃
-
-end BondPathIn
 
 /-! ### Boxes of `ℤ⁴` -/
 

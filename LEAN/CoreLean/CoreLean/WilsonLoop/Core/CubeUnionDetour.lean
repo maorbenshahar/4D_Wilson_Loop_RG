@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ArcIndex
 public import CoreLean.WilsonLoop.Core.BondPathFollowing
 public import CoreLean.WilsonLoop.Core.SiteSets
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Group.Pointwise.Interval
 
 /-!
 # Detours in a union of cubes
@@ -161,13 +162,6 @@ theorem exists_arcIdx_eq_iff {s : ℕ} (hs : Odd s) {u : ℤ} {v : ℝ} :
       exact abs_le.2 ⟨by linarith, by linarith⟩
     · exact ⟨round v, by rw [abs_le]; constructor <;> omega, abs_sub_round v⟩
 
-/-- The numbers between two numbers within `r` of `c` are within `r` of `c`. -/
-theorem abs_sub_le_of_mem_uIcc_of_le {a b c r v : ℝ} (ha : |a - c| ≤ r) (hb : |b - c| ≤ r)
-    (hv : v ∈ Set.uIcc a b) : |v - c| ≤ r := by
-  rw [← Real.dist_eq, ← Metric.mem_closedBall] at *
-  rw [Real.closedBall_eq_Icc] at *
-  exact Set.uIcc_subset_Icc ha hb hv
-
 /-- `exists_mem_uIcc_arc_inter` for `a ≤ b`. -/
 private theorem exists_mem_uIcc_arc_inter_of_le {s : ℝ} {u u' : ℤ} {a b : ℝ} (hle : a ≤ b)
     (hab : b - a < s) (ha : |a - s * u| ≤ s / 2) (hb : |b - s * u'| ≤ s / 2) :
@@ -239,9 +233,9 @@ theorem IsUnion.exists_detour (hY : g.IsUnion Y) {p q : Fin 4 → ℝ} (hp : p �
   have hlq' := fun ν ↦ (exists_arcIdx_eq_iff g.odd_side).1 ⟨l ν, rfl, hlq ν⟩
   choose c hc h₁ h₂ using fun ν ↦ exists_mem_uIcc_arc_inter (hpq ν) (hkp' ν) (hlq' ν)
   exact ⟨c, hc, fun v hv ↦ hY.mem_cellHull hk fun ν ↦
-      abs_sub_le_of_mem_uIcc_of_le (hkp' ν) (h₁ ν) (hv ν),
+      Set.abs_sub_le_of_mem_uIcc (hkp' ν) (h₁ ν) (hv ν),
     fun v hv ↦ hY.mem_cellHull hl fun ν ↦
-      abs_sub_le_of_mem_uIcc_of_le (h₂ ν) (hlq' ν) (hv ν)⟩
+      Set.abs_sub_le_of_mem_uIcc (h₂ ν) (hlq' ν) (hv ν)⟩
 
 end CubeGrid
 
