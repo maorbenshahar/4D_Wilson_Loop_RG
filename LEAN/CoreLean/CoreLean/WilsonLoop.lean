@@ -1450,6 +1450,7 @@ public import CoreLean.WilsonLoop.Core.StepFieldMeasurability
 public import CoreLean.WilsonLoop.Core.StepFieldPairs
 public import CoreLean.WilsonLoop.Core.StepFieldTransport
 public import CoreLean.WilsonLoop.Core.StepFluctIntegrable
+public import CoreLean.WilsonLoop.Core.StepFluctuationDensity
 public import CoreLean.WilsonLoop.Core.StepFluctuationGeometry
 public import CoreLean.WilsonLoop.Core.StepForm
 public import CoreLean.WilsonLoop.Core.StepFormCovariance
