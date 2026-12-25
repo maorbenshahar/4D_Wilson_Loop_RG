@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.CubeUnionTwoGrids
 public import CoreLean.WilsonLoop.Core.LinearSizeBounds
+public import CoreLean.WilsonLoop.Core.LocalDensity
 public import CoreLean.WilsonLoop.Core.SmallOldComponents
 
 /-!
@@ -15,9 +16,8 @@ terms of a local density whose histories agree near `X`.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Label.AgreeIn.mem_largeCubes_iff`,
-  `CoreLean.WilsonLoop.Label.AgreeIn.mem_largeComponents`: the cubes and the components of `Z_n` for
-  labels which agree near them.
+* `CoreLean.WilsonLoop.Label.AgreeIn.mem_largeComponents`: the components of `Z_n` for labels which
+  agree near them; for the cubes see `Label.AgreeIn.mem_largeCubes_iff` (`Core/LocalDensity`).
 * `CoreLean.WilsonLoop.Label.IsSmallOld.refine_cover`: a small and old component, as a union of
   cubes of `𝗋_n`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.of_agreeIn`: the transport of `def:treated-components`.
@@ -37,49 +37,14 @@ variable {C : CubeSystem} {n : ℕ} {ℓ ℓ' : Label C n}
 
 /-! ### Labels which agree in a set -/
 
-section
-
-variable {S : Finset (Site C.size)} (h : ℓ.AgreeIn ℓ' S) {x : Site C.size} (hx : x ∈ S) (j : ℕ)
-
-include h hx
-
-/-- The domains of labels which agree in `S` have the same sites in `S`. -/
-theorem AgreeIn.mem_Ω_iff : x ∈ ℓ.Ω j ↔ x ∈ ℓ'.Ω j := by
-  simpa [hx] using Finset.ext_iff.1 (h j).1 x
-
-/-- The regions of small fields of labels which agree in `S` have the same sites in `S`. -/
-theorem AgreeIn.mem_Λ_iff : x ∈ ℓ.Λ j ↔ x ∈ ℓ'.Λ j := by
-  simpa [hx] using Finset.ext_iff.1 (h j).2.1 x
-
-/-- The sets `S_j` of labels which agree in `S` have the same sites in `S`. -/
-theorem AgreeIn.mem_S_iff : x ∈ ℓ.S j ↔ x ∈ ℓ'.S j := by
-  simpa [hx] using Finset.ext_iff.1 (h j).2.2 x
-
-end
-
-/-- The regions of large fields of labels which agree in `S` agree in the subsets of `S`. -/
-theorem AgreeIn.Z_inter_eq {S T : Finset (Site C.size)} (h : ℓ.AgreeIn ℓ' S) (hT : T ⊆ S) (j : ℕ) :
-    ℓ.Z j ∩ T = ℓ'.Z j ∩ T := by
-  ext x
-  simp only [Z, mem_inter, mem_compl]
-  exact and_congr_left fun hx ↦ not_congr (h.mem_Λ_iff (hT hx) j)
-
-/-- **The cubes of `Z_n` of labels which agree in a union `K` of cubes of `𝗋_n`** are the same in
-`K`. -/
-theorem AgreeIn.mem_largeCubes_iff {K : Finset (C.r n ℓ.ord_le).Idx}
-    (h : ℓ.AgreeIn ℓ' ((C.r n ℓ.ord_le).unionSites K)) {c : (C.pi n ℓ.ord_le).Idx}
-    (hc : parent (C.pi n ℓ.ord_le) (C.r n ℓ.ord_le) c ∈ K) :
-    c ∈ ℓ.largeCubes n ℓ.ord_le ↔ c ∈ ℓ'.largeCubes n ℓ'.ord_le := by
-  have key := h.Z_inter_eq ((sites_subset_unionSites_iff (C.pi_side_dvd_r ℓ.ord_le)).2 hc) n
-  rw [mem_largeCubes, mem_largeCubes, ← inter_eq_right, ← inter_eq_right, key]
-
 /-- **A component of `Z_n` is a component for every label which agrees with the given one in
 `X^{∼1}`**, with the operation of `𝗋_n`. -/
 theorem AgreeIn.mem_largeComponents {X : Finset (C.pi n ℓ.ord_le).Idx}
     (h : ℓ.AgreeIn ℓ' ((C.r n ℓ.ord_le).unionSites
       (enlargeIter 1 (cover (C.pi n ℓ.ord_le) (C.r n ℓ.ord_le) X))))
     (hX : X ∈ ℓ.largeComponents) : X ∈ ℓ'.largeComponents := by
-  refine mem_components_of_forall_mem_enlarge_iff hX fun c hc ↦ h.mem_largeCubes_iff ?_
+  refine mem_components_of_forall_mem_enlarge_iff hX fun c hc ↦ h.mem_largeCubes_iff
+    ((sites_subset_unionSites_iff (C.pi_side_dvd_r ℓ.ord_le)).2 ?_)
   obtain ⟨d, hd, hdc⟩ := mem_enlarge.1 hc
   exact mem_enlargeIter.2 ⟨_, mem_cover.2 ⟨d, hd, rfl⟩,
     Touch.parent (C.pi_side_dvd_r ℓ.ord_le) hdc⟩

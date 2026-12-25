@@ -179,14 +179,8 @@ variable {C : CubeSystem} {ord : ℕ} {hk : ord < C.k} {ℓ ℓ₁ ℓ₂ : Labe
 private theorem mem_largeCubes_iff_of_agreeIn {ℓ ℓ' : Label C ord}
     (h : ℓ.AgreeIn ℓ' ((C.r (ord + 1) hk).unionSites K)) {c : (C.pi ord hk.le).Idx}
     (hc : c ∈ refine (C.pi ord hk.le) (C.r (ord + 1) hk) K) :
-    c ∈ ℓ.largeCubes ord hk.le ↔ c ∈ ℓ'.largeCubes ord hk.le := by
-  have hcK := (sites_subset_unionSites_iff (C.pi_side_dvd_r_succ hk)).2 (mem_refine.1 hc)
-  have hx : ∀ x ∈ (C.pi ord hk.le).sites c, x ∈ ℓ.Z ord ↔ x ∈ ℓ'.Z ord := fun x hx ↦ by
-    have := Finset.ext_iff.1 (h ord).2.1 x
-    simp only [mem_inter, hcK hx, and_true] at this
-    rw [Z, Z, mem_compl, mem_compl, this]
-  rw [mem_largeCubes, mem_largeCubes]
-  exact forall₂_congr hx
+    c ∈ ℓ.largeCubes ord hk.le ↔ c ∈ ℓ'.largeCubes ord hk.le :=
+  h.mem_largeCubes_iff ((sites_subset_unionSites_iff (C.pi_side_dvd_r_succ hk)).2 (mem_refine.1 hc))
 
 /-- **The region `Z'_n` of a glued label**: a label which agrees with `ℓ₁` in `K` and with `ℓ₂`
 outside has the glued region of large fields, if the regions of `ℓ₁` and `ℓ₂` have no cube about the
