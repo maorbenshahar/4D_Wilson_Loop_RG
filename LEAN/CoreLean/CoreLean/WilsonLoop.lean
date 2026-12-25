@@ -442,6 +442,7 @@ public import CoreLean.WilsonLoop.Core.DerivedCondition
 public import CoreLean.WilsonLoop.Core.DeterminantPolymerCongr
 public import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
 public import CoreLean.WilsonLoop.Core.DeterminantPolymers
+public import CoreLean.WilsonLoop.Core.DeterminingBlockSites
 public import CoreLean.WilsonLoop.Core.DeterminingSet
 public import CoreLean.WilsonLoop.Core.DeterminingSetBridge
 public import CoreLean.WilsonLoop.Core.DeviationActionConstants
@@ -610,6 +611,7 @@ public import CoreLean.WilsonLoop.Core.GaugeParameterSymbol
 public import CoreLean.WilsonLoop.Core.GaugeTree
 public import CoreLean.WilsonLoop.Core.GaugeTreeBound
 public import CoreLean.WilsonLoop.Core.GaugeWard
+public import CoreLean.WilsonLoop.Core.GaugedMove
 public import CoreLean.WilsonLoop.Core.GaussianConditioning
 public import CoreLean.WilsonLoop.Core.GaussianConditioningPi
 public import CoreLean.WilsonLoop.Core.GaussianFormBridge
