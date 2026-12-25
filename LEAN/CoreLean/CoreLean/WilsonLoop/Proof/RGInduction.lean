@@ -33,6 +33,13 @@ public import CoreLean.WilsonLoop.Core.OneLoopWindow
 public import CoreLean.WilsonLoop.Core.OperationGluing
 public import CoreLean.WilsonLoop.Core.OperationIndex
 public import CoreLean.WilsonLoop.Core.PlaquetteTestAction
+public import CoreLean.WilsonLoop.Core.OuterExpansion
+public import CoreLean.WilsonLoop.Core.PieceClusters
+public import CoreLean.WilsonLoop.Core.PieceDomains
+public import CoreLean.WilsonLoop.Core.PieceExpansion
+public import CoreLean.WilsonLoop.Core.PieceIdentity
+public import CoreLean.WilsonLoop.Core.PieceLinking
+public import CoreLean.WilsonLoop.Core.PieceSymmetry
 public import CoreLean.WilsonLoop.Core.ROperationMean
 public import CoreLean.WilsonLoop.Core.RegionIndicatorComponents
 public import CoreLean.WilsonLoop.Core.SeedData
@@ -82,6 +89,7 @@ public import CoreLean.WilsonLoop.Core.SupportBackgroundField
 public import CoreLean.WilsonLoop.Proof.TwoRunTerms
 public import CoreLean.WilsonLoop.Proof.WLConstruction
 public import CoreLean.WilsonLoop.Core.DeviationTestAction
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Linkings
 
 /-!
 # The RG induction of [WL]: the construction with its labelled terms at the stopping step
@@ -624,6 +632,45 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @CubeSystem.hat_cells
   have _ := @CubeGrid.hat_nonneg
   have _ := @CubeGrid.hat_le_one
+  -- the terms of the lower scales read in pieces (Core `def:term-pieces`, `lem:term-pieces`): the
+  -- domains of a piece and its index domain, which is connected up to gaps of two layers
+  have _ := @Cubes.enlarge_pieceDomain_subset.{0}
+  have _ := @Cubes.subset_pieceDomain_of_nonempty_inter.{0}
+  have _ := @Cubes.enlarge_pieceBase_subset.{0}
+  have _ := @Cubes.pieceDomain_subset_enlargeIter_indexDomain.{0}
+  -- the expansion of one stage in the outer parameters, the inner ones kept equal to one
+  have _ := @ParamExp.apply_one_eq_sum_outerCoeff.{0, 0}
+  have _ := @ParamExp.outerCoeff_one_eq_sum.{0, 0}
+  have _ := @ParamExp.DependsOnReached.inter.{0, 0}
+  have _ := @ParamExp.DependsOnReached.mono.{0, 0}
+  have _ := @ParamExp.DependsOnReached.dependsOnTouching.{0, 0}
+  -- the coefficients of all stages: what they read, their holomorphy, their bound
+  -- `‖T‖ e^{-(κ₁ - 1) q}`, their vanishing, and the index domain
+  have _ := @ParamExp.stagesCoeff_congr.{0, 0}
+  have _ := @ParamExp.analyticOnNhd_stagesCoeff.{0, 0, 0}
+  have _ := @ParamExp.norm_stagesCoeff_le_exp_joinNumber.{0, 0}
+  have _ := @ParamExp.stagesCoeff_eq_zero.{0, 0}
+  have _ := @ParamExp.exists_card_eq_joinNumber.{0}
+  have _ := @ParamExp.joinNumber_empty.{0}
+  have _ := @Cubes.connected_nearGraph_indexDomain_of_stagesCoeff_ne_zero.{0, 0}
+  -- the sum of the pieces is the value at the parameters one, for one function and for the
+  -- functions of the three expansions, each formed after those before it (`lem:term-pieces`(i))
+  have _ := @ParamExp.sum_stagesCoeff.{0, 0}
+  have _ := @ParamExp.sum_stagesCoeff_three.{0, 0}
+  -- the clusters of a piece and the linkings of a finite set of connected sets
+  -- (`lem:piece-domain`)
+  have _ := @Cubes.IsMinimalJoin.sum_card_components.{0}
+  have _ := @Cubes.IsMinimalJoin.lt_card.{0}
+  have _ := @SimpleGraph.linkings_nonempty_and_card_le.{0}
+  have _ := @SimpleGraph.map_mem_linkings_iff.{0, 0}
+  -- the domains of the linkings of a piece (`lem:piece-domain`(i)–(iii))
+  have _ := @Cubes.PieceGeometry.linkedUnion_spec.{0}
+  have _ := @Cubes.PieceGeometry.inter_linkedUnion_nonempty.{0}
+  have _ := @CubeGrid.linSize_linkedUnion_le.{0}
+  have _ := @CubeGrid.lt_pieceCount.{0}
+  -- and their covariance under the symmetries of the torus (`lem:piece-domain`(iv))
+  have _ := @Cubes.isMinimalJoin_image_site_iff.{0}
+  have _ := @Cubes.image_mem_pieceLinkings_iff.{0}
   -- Core §15.1, the chain from the old background to the new one (lem:chain-sequences): the
   -- cut sequence, made minimal on the two sides of `∂𝒲₂`, and its outer and inner parts with
   -- their supports `𝒴` and `𝒲₂`, on which the members `U_{1,2}`, `U_1`, `U_2` of

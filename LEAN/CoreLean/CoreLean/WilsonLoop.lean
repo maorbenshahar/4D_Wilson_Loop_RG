@@ -1104,6 +1104,7 @@ public import CoreLean.WilsonLoop.Core.OperationIndex
 public import CoreLean.WilsonLoop.Core.OperationIntegrandGauge
 public import CoreLean.WilsonLoop.Core.OperationLocality
 public import CoreLean.WilsonLoop.Core.OrientedValBridge
+public import CoreLean.WilsonLoop.Core.OuterExpansion
 public import CoreLean.WilsonLoop.Core.OuterPotentials
 public import CoreLean.WilsonLoop.Core.OuterVariables
 public import CoreLean.WilsonLoop.Core.PairAction
@@ -1146,6 +1147,12 @@ public import CoreLean.WilsonLoop.Core.ParameterCoefficientProd
 public import CoreLean.WilsonLoop.Core.ParameterCoefficientSchwarz
 public import CoreLean.WilsonLoop.Core.ParameterExpansion
 public import CoreLean.WilsonLoop.Core.PathFlatten
+public import CoreLean.WilsonLoop.Core.PieceClusters
+public import CoreLean.WilsonLoop.Core.PieceDomains
+public import CoreLean.WilsonLoop.Core.PieceExpansion
+public import CoreLean.WilsonLoop.Core.PieceIdentity
+public import CoreLean.WilsonLoop.Core.PieceLinking
+public import CoreLean.WilsonLoop.Core.PieceSymmetry
 public import CoreLean.WilsonLoop.Core.PlaneWaveCurves
 public import CoreLean.WilsonLoop.Core.PlaneWaveFibreSumAbove
 public import CoreLean.WilsonLoop.Core.PlaneWaveFormAverage
@@ -2047,7 +2054,9 @@ public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Component
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamiliesMeeting
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsIn
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsInCount
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsInIso
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ConnectedSum
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Linkings
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
 public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.GlueOn
 public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Image

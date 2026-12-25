@@ -98,14 +98,21 @@ theorem mem (h : Γ.ReachableIn s a b) (ha : a ∈ s) : b ∈ s := by
   | refl => exact ha
   | tail _ hst _ => exact hst.2.2
 
+/-- **A walk inside `s` which starts in a set `t` closed in `s` is a walk inside `t`**: no edge of
+`Γ` leaves `t` to a vertex of `s` outside `t`.  The set `t` need not lie in `s`. -/
+theorem of_closed (h : Γ.ReachableIn s a b) (ha : a ∈ t)
+    (ht : ∀ u ∈ t, ∀ v ∈ s, Γ.Adj u v → v ∈ t) : Γ.ReachableIn t a b := by
+  induction h with
+  | refl => exact .refl _
+  | @tail u v _ huv ih =>
+    have hu : u ∈ t := ih.mem ha
+    exact Relation.ReflTransGen.tail ih ⟨huv.1, hu, ht u hu v huv.2.2 huv.1⟩
+
 /-- **A walk inside `s` does not leave a closed part of `s`**: if no edge of `Γ` leaves `t` to a
-vertex of `s` outside `t`, a walk inside `s` from a vertex of `t` stays in `t` (the contrapositive
-of `Relation.ReflTransGen.exists_boundary`). -/
+vertex of `s` outside `t`, a walk inside `s` from a vertex of `t` stays in `t`. -/
 theorem mem_of_closed (h : Γ.ReachableIn s a b) (ha : a ∈ t)
-    (ht : ∀ u ∈ t, ∀ v ∈ s, Γ.Adj u v → v ∈ t) : b ∈ t := by
-  by_contra hb
-  obtain ⟨u, v, huv, hu, hv⟩ := Relation.ReflTransGen.exists_boundary (p := (· ∈ t)) h ha hb
-  exact hv (ht u hu v huv.2.2 huv.1)
+    (ht : ∀ u ∈ t, ∀ v ∈ s, Γ.Adj u v → v ∈ t) : b ∈ t :=
+  (h.of_closed ha ht).mem ha
 
 end ReachableIn
 
