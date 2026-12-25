@@ -548,6 +548,7 @@ public import CoreLean.WilsonLoop.Core.FormOperatorExtendByZero
 public import CoreLean.WilsonLoop.Core.FormPullback
 public import CoreLean.WilsonLoop.Core.FormPullbackEquiv
 public import CoreLean.WilsonLoop.Core.FormPullbackL2
+public import CoreLean.WilsonLoop.Core.FormationFamilies
 public import CoreLean.WilsonLoop.Core.FreeData
 public import CoreLean.WilsonLoop.Core.FreeDataAction
 public import CoreLean.WilsonLoop.Core.FreeDataActionOnBonds
