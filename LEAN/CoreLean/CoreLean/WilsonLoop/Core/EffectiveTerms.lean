@@ -22,7 +22,8 @@ families:
   families of the constructions (Core, `def:derived-terms`);
 * a **family of `𝐑`-terms** at scale `j` (Core, `def:other-terms`(i)): a width `w ∈ {0, 3}` and
   functions `𝐑(X, ·)` on a domain of pairs on `X^{∼w}`, holomorphic along its families, invariant
-  under the gauge transformations with values in `G` at the real pairs, bounded by `ϱ_j e^{-κ d_j(X)}` ([WL] `eq:r-bound`),
+  under the gauge transformations with values in `G` at the real pairs, bounded by
+  `ϱ_j e^{-κ d_j(X)}` ([WL] `eq:r-bound`),
   and covariant under the translations of the grid `𝗋_j` and, at the real pairs, under the
   isometries of the torus which preserve `𝗋_j`;
 * a **family of boundary terms** at scale `j` (Core, `def:other-terms`(ii)): functions
@@ -411,7 +412,8 @@ theorem sites_image (h : LatticeSymm π.num) (X : Finset π.Idx) :
 invariant under the gauge transformations with values in `G` and contains the trivial pair; the
 term is holomorphic along the families of its domain, takes the same value at two pairs of its
 domain with values in `G` and `𝔤` which are transforms of each other by a gauge transformation
-with values in `G`, is bounded there by `ϱ e^{-κ d_j(X)}`, and is covariant under the translations which preserve the grid `ρ = 𝗋_j`:
+with values in `G`, is bounded there by `ϱ e^{-κ d_j(X)}`, and is covariant under the
+translations which preserve the grid `ρ = 𝗋_j`:
 if `X^{∼w}` is the projection of a set in a cube of a side of less than half the period, then
 `𝐑(rX, r_* q) = 𝐑(X, q)` for every pair `q` on `X^{∼w}` whenever one of the two sides is defined;
 and `𝐑(rX, r_* q) = 𝐑(X, q)` for the translations and coordinate permutations `r` of the torus
@@ -571,7 +573,8 @@ theorem PairOn.EqOff.refl (K : Finset (Site n)) {X : Finset (Site n)} (q : PairO
 /-- **The sets of a label which the families of boundary terms at the scale `j` read** (Core,
 `def:other-terms`(ii)), on the grid `π = π_j`: the support `X^♮` of the term of a domain `X` for a
 width `w` and a range `k`; the part of the support at whose bonds of `𝖲_i` a term reads the
-boundary field (`X^{∼w}`, `(X^{∼w} ∩ Z_j^{[k]})^{[k]}` and the sets `(X̂^+_{r,j})^{∼1}`); the bound `⌊R_j/8⌋ + 4` of the range; and the lengths
+boundary field (`X^{∼w}`, `(X^{∼w} ∩ Z_j^{[k]})^{[k]}` and the sets `(X̂^+_{r,j})^{∼1}`); the
+bound `⌊R_j/8⌋ + 4` of the range; and the lengths
 `L^{i-1}` of the bonds of `T^{(i-1)}`, which carry the fields of the scale `i`.  The sets of a
 label are `Label.boundaryGeometry` (`Core/BoundaryGeometry.lean`).
 
