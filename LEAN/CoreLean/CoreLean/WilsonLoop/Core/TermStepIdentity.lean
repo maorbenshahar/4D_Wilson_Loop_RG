@@ -347,8 +347,8 @@ the constant `δ̄_n`** (Core, the proof of `lem:step-term`, "The identity of th
 of a density, `IsDensityTerm.hasHistory_of_mem`), and the datum of the layer `n` is the block field
 (`DensityTerm.ComponentForm.StateLocal.data_self`), at which `χ_n(Ω_n)` does not vanish. -/
 theorem dataRegular_of_hasHistory {f : t.ComponentForm} (hf : f.StateLocal)
-    (hhist : ∀ x ∈ t.history, t.formation.HasHistory c.historyNumbers (t.data x)) {δ : ℕ → ℝ}
-    (h : c.historyNumbers.HistoryRegular δ) (hn : 1 ≤ n) (hδ : ∀ j ≤ n, δ j ≤ δ n) :
+    (hhist : t.HasHistories c) {δ : ℕ → ℝ} (h : c.historyNumbers.HistoryRegular δ) (hn : 1 ≤ n)
+    (hδ : ∀ j ≤ n, δ j ≤ δ n) :
     t.DataRegular c (δ n) := fun x hx hχ ↦
   h.isRegularData hn hδ t.formation (hhist x hx) (by rwa [hf.data_self x])
 

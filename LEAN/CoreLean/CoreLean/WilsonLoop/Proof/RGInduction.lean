@@ -350,7 +350,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- the terms of `𝐑` are terms of a density (Core `def:density`(iv), `thm:r-operation`(i)): their
   -- data have a history on the history set, in which almost every field lies at which the test
   -- function does not vanish; for the first the state has to be local component by component
-  have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.hasHistory_of_mem_rCoreTerm
+  have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.hasHistories_rCoreTerm
   have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.ae_history_rCoreTerm
   have _ := @ParameterConstants.TubeSetting.componentLocal_historyForm
   -- they have the complex measures of the parts which keep the old fields (`eq:r-term`)
