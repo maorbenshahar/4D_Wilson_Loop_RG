@@ -716,6 +716,7 @@ public import CoreLean.WilsonLoop.Core.JacobianLevelUnitLocalField
 public import CoreLean.WilsonLoop.Core.JacobianPolymer
 public import CoreLean.WilsonLoop.Core.JacobianRatioBridge
 public import CoreLean.WilsonLoop.Core.JacobianTerm
+public import CoreLean.WilsonLoop.Core.JacobianTermBridge
 public import CoreLean.WilsonLoop.Core.JacobianTermHolomorphy
 public import CoreLean.WilsonLoop.Core.KernelSymbol
 public import CoreLean.WilsonLoop.Core.L1Dist
