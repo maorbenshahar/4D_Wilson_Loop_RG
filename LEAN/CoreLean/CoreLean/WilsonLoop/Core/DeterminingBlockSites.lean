@@ -15,7 +15,7 @@ blocks is described on both lattices.
   the layer of `p` and lies in its cell.
 * `CoreLean.RetainedGauge.IsBlockUnion`: a set of fine sites of upstream's lattice is a union of
   blocks; `CoreLean.WilsonLoop.DomainSeq.IsBlockUnion`: the same for our sequences;
-  `DomainSeq.IsBlockUnion.image_cast`: the second gives the first.
+  `DomainSeq.isBlockUnion_image_cast`: the two agree.
 * `CoreLean.WilsonLoop.DomainSeq.isBlockUnion_of_isUnion`: a union of cells of `T^{(j)}` which meets
   only layers of index at most `j` is a union of blocks.
 
@@ -57,6 +57,18 @@ theorem sc_eq_and_mem_sites_of_ef_mem_Δy (p : BPt D.toSeqDom) {x : Site S.size}
   rw [e] at h₁ h₂
   exact ⟨h₁, h₂⟩
 
+/-- **The sites of a determining block are the sites of the cell of the block** (Core,
+`eq:cells`). -/
+theorem ef_mem_Δy_iff (p : BPt D.toSeqDom) {x : Site S.size} :
+    D.toSeqDom.ef (x.cast D.size_eq_N0) ∈ D.toSeqDom.Δy p.val ↔
+      x ∈ (S.cells p.val.1 p.2.1).sites (D.bptSite p) := by
+  refine ⟨fun h ↦ (D.sc_eq_and_mem_sites_of_ef_mem_Δy p h).2, fun h ↦ ?_⟩
+  have h' := (S.emb_mem_cell_centre_iff (he := by have : p.val.1 ≤ S.k := p.2.1; omega)).2 h
+  rw [show S.emb ((S.grid p.val.1 _).centre (D.bptSite p)) = p.val.2 from
+    D.emb_centre_bptSite p] at h'
+  exact (Lattices.SeqDom.mem_Δy _).2 ⟨by rwa [ef_eq_emb, Site.cast_cast, Site.cast_rfl],
+    D.toSeqDom.ef_mem_TL0 _⟩
+
 /-- A set of sites is a **union of blocks** of the sequence (Core, `eq:cells`): with a site `x` of
 the layer `j` it contains the cell of `T^{(j)}` of `x`. -/
 def IsBlockUnion (Y : Finset (Site S.size)) : Prop :=
@@ -65,18 +77,27 @@ def IsBlockUnion (Y : Finset (Site S.size)) : Prop :=
 
 variable {D}
 
-/-- A union of blocks of the sequence is one on upstream's lattice. -/
-theorem IsBlockUnion.image_cast {Y : Finset (Site S.size)} (hY : D.IsBlockUnion Y) :
-    RetainedGauge.IsBlockUnion D.toSeqDom (Site.cast D.size_eq_N0 '' (Y : Set (Site S.size))) := by
-  rintro p _ y hx hy ⟨x, hxY, rfl⟩
-  obtain ⟨y, rfl⟩ := Site.cast_surjective D.size_eq_N0 y
-  obtain ⟨hs, hxp⟩ := D.sc_eq_and_mem_sites_of_ef_mem_Δy p hx
-  obtain ⟨-, hyp⟩ := D.sc_eq_and_mem_sites_of_ef_mem_Δy p hy
-  have key : ∀ i (hi : i ≤ S.k), i = p.val.1 →
-      (S.cells i hi).cubeOf y = (S.cells i hi).cubeOf x := by
-    rintro i hi rfl
-    rw [CubeGrid.mem_sites.1 hxp, CubeGrid.mem_sites.1 hyp]
-  exact ⟨y, hY x hxY (CubeGrid.mem_sites.2 (key _ _ hs)), rfl⟩
+/-- **The two notions of a union of blocks agree**: the one of the sequence and the one on
+upstream's lattice. -/
+theorem isBlockUnion_image_cast {Y : Finset (Site S.size)} :
+    RetainedGauge.IsBlockUnion D.toSeqDom (Site.cast D.size_eq_N0 '' (Y : Set (Site S.size))) ↔
+      D.IsBlockUnion Y := by
+  have key : ∀ (p : BPt D.toSeqDom) {x : Site S.size} (i) (hi : i ≤ S.k), i = p.val.1 →
+      x ∈ (S.cells p.val.1 p.2.1).sites (D.bptSite p) → ∀ y,
+        y ∈ (S.cells p.val.1 p.2.1).sites (D.bptSite p) ↔
+          y ∈ (S.cells i hi).sites ((S.cells i hi).cubeOf x) := by
+    rintro p x i hi rfl hx y
+    rw [CubeGrid.mem_sites.1 hx]
+  constructor
+  · intro h x hx y hy
+    have hp := mem_determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0)
+    obtain ⟨hs, hxp⟩ := D.sc_eq_and_mem_sites_of_ef_mem_Δy _ hp
+    exact Site.cast_mem_image_cast.1 (h _ _ _ hp
+      ((D.ef_mem_Δy_iff _).2 ((key _ _ (D.toDomSeq.sc_le x) hs hxp y).2 hy)) ⟨x, hx, rfl⟩)
+  · rintro hY p _ y hx hy ⟨x, hxY, rfl⟩
+    obtain ⟨y, rfl⟩ := Site.cast_surjective D.size_eq_N0 y
+    obtain ⟨hs, hxp⟩ := D.sc_eq_and_mem_sites_of_ef_mem_Δy p hx
+    exact ⟨y, hY x hxY ((key p _ (D.toDomSeq.sc_le x) hs hxp y).1 ((D.ef_mem_Δy_iff p).1 hy)), rfl⟩
 
 omit [NeZero R] in
 /-- **A union of cells of `T^{(j)}` which meets only layers of index at most `j` is a union of

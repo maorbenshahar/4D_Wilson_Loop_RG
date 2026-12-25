@@ -50,7 +50,10 @@ For `constraintChartMove`, and with `gaugedMove` in the name for `DomainSeq.gaug
   gauge, as in `cor:chain-gauged` and in `def:chain-pair`(ii), these are the same transformation
   (`principalAdmissibleTransformation_chain`).  For another base the two differ by a transformation
   which is trivial on the determining set, so that the averages of `eq:gauged-averages` are the
-  same.
+  same.  Two statements of the Core are about such a base.  `lem:gauged-covariance` holds for this
+  move with `k` in the place of `k̄`, and the form with `k̄` fails for it at a base which is not
+  axial.  The first bound of `eq:link-move` is about the transformation at the base `𝐔`, which need
+  not be axial.
 * **The rule.**  Only the rule `m` of the mean transports, the one of the steps.
 * **The logarithm** in the site factors is the principal one, on the matrices with no spectrum on
   the closed negative half line.  The Core asks for a logarithm in `i𝔤ᶜ`.
@@ -99,7 +102,7 @@ def MoveTransportChart (S : SeqDom) (U : Cfg[S]) (A : Forms[S]) (p : BPt S) : Pr
       MeanTransportChartAt (averaged S (constraintChartMove S U A) j)
         (up (hS S) S.mT S.k j y) (hS S)
 
-/-- **The transports of a gauged move on a block are those of the base** (Core, `def:gauged-move`,
+/-- **The transports of a gauged move on a block are those of the base** (Core,
 `lem:admissible-explicit`(iii)). -/
 theorem transportFromParent_constraintChartMove {p : BPt S} (h : MoveTransportChart S U A p)
     {j : ℕ} (hj : j < p.val.1) (x : Site (nn (hS S) S.mT S.k j))
@@ -217,22 +220,36 @@ theorem analyticAt_constraintChartMove {E : Type*} [NormedAddCommGroup E] [Norme
 
 /-! ### The averages on the layers -/
 
+open scoped Classical in
 /-- **The factor of the averages of a gauged move at an end of a bond of `Γ_j`** (Core,
 `eq:gauged-averages`): `1` at a point of `Γ_j`, and the site factor `v^{(j)}(y)` of
 `eq:site-factors` at a point `y` off `Ω_j`, a point of `Γ_{j-1}`. -/
-def moveEndFactor (S : SeqDom) (U : Cfg[S]) (A : Forms[S]) (j : ℕ) (y : Tor (ellT S.L S.mT)) :
-    GLN := by
-  classical
-  exact match j with
-  | 0 => 1
-  | n + 1 =>
-    if y ∈ S.Ω (n + 1) then 1 else
+def moveEndFactor (S : SeqDom) (U : Cfg[S]) (A : Forms[S]) : ℕ → Tor (ellT S.L S.mT) → GLN
+  | 0, _ => 1
+  | n + 1, y => if y ∈ S.Ω (n + 1) then 1 else
       principalAdmissibleStepFactor S .mean U n
         (principalAdmissibleFactorData S .mean U (AverageHolo.moveC U (aC S • A)) n).1
         (crd S (n + 1) y)
 
-/-- The gauge factors of a gauged move at a point of the determining set are inverse to each
-other. -/
+/-- The factor is `1` in `Ω_j`. -/
+@[simp]
+theorem moveEndFactor_of_mem {j : ℕ} {y : Tor (ellT S.L S.mT)} (hy : y ∈ S.Ω j) :
+    moveEndFactor S U A j y = 1 := by
+  cases j with
+  | zero => rfl
+  | succ n => exact ite_eq_left hy
+
+/-- The factor off `Ω_j` is the site factor `v^{(j)}(y)` of `eq:site-factors`. -/
+@[simp]
+theorem moveEndFactor_of_notMem {n : ℕ} {y : Tor (ellT S.L S.mT)} (hy : y ∉ S.Ω (n + 1)) :
+    moveEndFactor S U A (n + 1) y = principalAdmissibleStepFactor S .mean U n
+      (principalAdmissibleFactorData S .mean U (AverageHolo.moveC U (aC S • A)) n).1
+      (crd S (n + 1) y) :=
+  ite_eq_right hy
+
+/-- **The value of the principal admissible transformation of any configuration `W` at a point `y`
+of `Γ_j`** is the inverse of the site factor `v_j(y)` of `eq:site-factors` (Core,
+`lem:admissible-explicit`(iii)). -/
 theorem principalAdmissibleTransformation_mul_factor {j : ℕ} (hj : j ≤ S.k)
     {y : Tor (ellT S.L S.mT)} (hy : y ∈ S.Γ j) (W : Cfg[S]) :
     principalAdmissibleTransformation S .mean U W (crd S 0 y) *
@@ -242,7 +259,9 @@ theorem principalAdmissibleTransformation_mul_factor {j : ℕ} (hj : j ≤ S.k)
   rw [ups_crd S hj hy.1.2] at h
   exact (congrArg (· * _) h).trans (inv_mul_cancel _)
 
-/-- The gauge factor of a gauged move at an end of a bond of `Γ_j`. -/
+/-- **The value of the gauge transformation of a gauged move at an end `y` of a bond of `Γ_j`**,
+times the site factor `v_j(y)`: the factor `ρ` of `eq:gauged-averages` (Core,
+`lem:admissible-explicit`(iii), `eq:gauged-averages`). -/
 theorem principalAdmissibleTransformation_mul_eq_moveEndFactor (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
     {j : ℕ} (hj : j ≤ S.k) {y z : Tor (ellT S.L S.mT)} (hy : y ∈ S.TL j) (hy' : y ∉ S.Ω (j + 1))
     (hyz : y ∈ S.Ω j ∨ z ∈ S.Ω j) (hd : dist y z ≤ sp S.L S.k j) :
@@ -254,7 +273,7 @@ theorem principalAdmissibleTransformation_mul_eq_moveEndFactor (hRM : 2 * S.L �
   | succ n =>
     by_cases hΩ : y ∈ S.Ω (n + 1)
     · rw [principalAdmissibleTransformation_mul_factor hj ⟨⟨hΩ, hy⟩, hy'⟩]
-      simp [moveEndFactor, hΩ]
+      rw [moveEndFactor_of_mem hΩ]
     · have hn : n < S.k := hj
       set c := up (hS S) S.mT S.k n (crd S (n + 1) y) with hc
       have hcy : levelPoint S n c = y := (levelPoint_up S hn _).trans (levelPoint_crd S hj hy)
@@ -272,7 +291,7 @@ theorem principalAdmissibleTransformation_mul_eq_moveEndFactor (hRM : 2 * S.L �
         rw [← hcy]
         exact RetainedInteriorStraddling.levelCoordinates S hn.le c
       rw [hcc] at h
-      simp only [moveEndFactor, hΩ, ↓reduceIte]
+      rw [moveEndFactor_of_notMem hΩ]
       refine (mul_assoc _ _ _).symm.trans ?_
       exact (congrArg (· * _) h).trans (one_mul _)
 
@@ -369,6 +388,14 @@ theorem axialOnBlock_gaugedMove {p : BPt D.toSeqDom}
   rw [cast_gaugedMove]
   exact axialOnBlock_constraintChartMove h hW
 
+/-- **A gauged move is in the axial gauge of its base** (Core, `lem:admissible-explicit`(iii)). -/
+theorem inAxialGauge_gaugedMove
+    (h : ∀ p, MoveTransportChart D.toSeqDom (W.cast D.size_eq_N0) (Form1.cast D.size_eq_N0 H) p) :
+    InAxialGauge D.toSeqDom .mean (W.cast D.size_eq_N0)
+      ((D.gaugedMove H W).cast D.size_eq_N0) := by
+  rw [cast_gaugedMove]
+  exact inAxialGauge_constraintChartMove h
+
 /-- **A gauged move is local** (Core, `def:gauged-move`): on the bonds of a union of blocks it
 depends on the base and the form on these bonds only. -/
 theorem gaugedMove_congr {Y : Finset (Site S.size)} (hY : D.IsBlockUnion Y)
@@ -377,7 +404,8 @@ theorem gaugedMove_congr {Y : Finset (Site S.size)} (hY : D.IsBlockUnion Y)
     D.gaugedMove H W b.1 b.2 = D.gaugedMove H' W' b.1 b.2 := by
   simp only [gaugedMove_apply]
   obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
-  refine constraintChartMove_congr hY.image_cast ?_ ?_ (Site.mem_image_cast.2 (by simpa using h₁))
+  refine constraintChartMove_congr (isBlockUnion_image_cast.2 hY) ?_ ?_
+    (Site.mem_image_cast.2 (by simpa using h₁))
     (by rw [← Site.cast_add_unit]; exact Site.mem_image_cast.2 (by simpa using h₂))
   · rintro μ _ ⟨x, hx, rfl⟩ hx'
     rw [← Site.cast_add_unit, Site.cast_mem_image_cast] at hx'
@@ -404,7 +432,7 @@ theorem analyticAt_gaugedMove {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   simp only [gaugedMove_apply]
   obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
   refine analyticAt_constraintChartMove (U := fun e ↦ (W e).cast D.size_eq_N0)
-    (A := fun e ↦ Form1.cast D.size_eq_N0 (H e)) hY.image_cast ?_ ?_ ?_
+    (A := fun e ↦ Form1.cast D.size_eq_N0 (H e)) (isBlockUnion_image_cast.2 hY) ?_ ?_ ?_
     (Site.mem_image_cast.2 (by simpa using h₁))
     (by rw [← Site.cast_add_unit]; exact Site.mem_image_cast.2 (by simpa using h₂))
   · rintro μ _ ⟨x, hx, rfl⟩ hx'
