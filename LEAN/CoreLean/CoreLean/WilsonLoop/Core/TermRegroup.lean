@@ -30,6 +30,8 @@ of the expansion.
   terms.
 * `ExpansionTerm.hasSum_integral_weighted_sigma`: the integral of an insertion against a sum of
   terms is the sum of its integrals against the terms.
+* `TermExpansion.totalMass_ne_top_of_finite`: an expansion with finitely many terms of finite mass
+  has finite total mass.
 * `TermExpansion.totalMass_regroup`, `TermExpansion.toMeasure_regroup`: regrouping keeps the
   total mass and the measure; `TermExpansion.IsPositive.regroup`: and positivity.
 * `TermExpansion.hasSum_weight_smul_expect_regroup`: the convex combination of the term
@@ -133,6 +135,30 @@ theorem hasSum_integral_weighted_sigma {G : (sigma t).Field → E}
 
 end ExpansionTerm
 
+/-! ### Expansions with finitely many terms -/
+
+namespace TermExpansion
+
+variable {V : Type v} [MeasurableSpace V]
+
+-- These general statements sit here rather than in `Core/TermExpansion.lean` only because that
+-- file is imported by many modules, which a new lemma there would all rebuild.
+/-- **An expansion with finitely many terms of finite mass has finite total mass.** -/
+theorem totalMass_ne_top_of_finite {𝔈 : TermExpansion.{u, v, w} V} [Finite 𝔈.Index]
+    (h : ∀ i, 𝔈.mass i ≠ ∞) : 𝔈.totalMass ≠ ∞ := by
+  have := Fintype.ofFinite 𝔈.Index
+  rw [totalMass, tsum_fintype]
+  exact ENNReal.sum_ne_top.2 fun i _ ↦ h i
+
+/-- **A positive expansion with finitely many terms with integrable integrands has finite total
+mass** (`ExpansionTerm.IsPositive.integrable_iff`). -/
+theorem IsPositive.totalMass_ne_top_of_finite {𝔈 : TermExpansion.{u, v, w} V} [Finite 𝔈.Index]
+    (hpos : 𝔈.IsPositive) (h : ∀ i, Integrable (𝔈.term i).integrand (𝔈.term i).measure) :
+    𝔈.totalMass ≠ ∞ :=
+  TermExpansion.totalMass_ne_top_of_finite fun i ↦ (hpos i).integrable_iff.1 (h i)
+
+end TermExpansion
+
 /-! ### Regrouping an expansion -/
 
 namespace TermExpansion
@@ -152,6 +178,7 @@ def regroup : TermExpansion.{u, v, w} V where
 theorem regroup_Index : (𝔈.regroup f).Index = κ :=
   rfl
 
+/-- The term `k` of the regrouped expansion is the sum of the terms `i` with `f i = k`. -/
 theorem regroup_term (k : κ) :
     (𝔈.regroup f).term k = ExpansionTerm.sigma fun i : {i // f i = k} ↦ 𝔈.term i :=
   rfl
@@ -195,6 +222,7 @@ theorem regroupInsertion_apply {F : Type*} (G : ∀ i, (𝔈.term i).Field → F
     (p : ((𝔈.regroup f).term k).Field) : 𝔈.regroupInsertion f G k p = G p.1.1 p.2 :=
   rfl
 
+/-- The insertion of a regrouped term is measurable if the insertions in the terms of `𝔈` are. -/
 theorem measurable_regroupInsertion {F : Type*} [MeasurableSpace F]
     {G : ∀ i, (𝔈.term i).Field → F}
     (hG : ∀ i, Measurable (G i)) (k : κ) : Measurable (𝔈.regroupInsertion f G k) :=

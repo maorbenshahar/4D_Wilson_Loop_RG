@@ -23,10 +23,13 @@ its label (a term of mass `0`).
 
 ## Main definitions
 
+* `CoreLean.WilsonLoop.DensityExpansion.totalMass ϱ`: the total mass `∑_ℓ Z_ℓ` of a density.
 * `CoreLean.WilsonLoop.DensityExpansion.labels ϱ`: the labels of the terms of `ϱ` and the label of
   `ℓ₀`, a countable set.
 * `CoreLean.WilsonLoop.DensityExpansion.labelledTerms ϱ`: the expansion of the measure of `ϱ`
   into its labelled terms; `DensityExpansion.trivialTerm ϱ hn`: the term `ℓ₀`.
+* `Density.totalMass`, `Density.labels`, `Density.labelOf`, `Density.labelledTerms`,
+  `Density.trivialTerm`: the same for a density of the Core, by dot notation.
 
 ## Main statements
 
@@ -48,6 +51,8 @@ its label (a term of mass `0`).
 @[expose] public section
 
 open MeasureTheory
+
+open scoped ENNReal
 
 noncomputable section
 
@@ -78,6 +83,19 @@ instance : Countable ϱ.labels := by
 -- `Core/DensityExpansion.lean` is imported by many modules.)
 instance [Finite ϱ.Index] : Finite ϱ.toTermExpansion.Index :=
   ‹Finite ϱ.Index›
+
+/-- **The total mass `∑_ℓ Z_ℓ` of a density** ([WL] `thm:stopping-identity`): the total mass of
+its expansion into terms.  (Stated here, not next to `toTermExpansion`, for the same reason as the
+instance above.) -/
+abbrev totalMass : ℝ≥0∞ :=
+  ϱ.toTermExpansion.totalMass
+
+theorem totalMass_eq_tsum : ϱ.totalMass = ∑' i, (ϱ.term i).mass :=
+  rfl
+
+/-- The measure of a density has the total mass of its terms. -/
+theorem toMeasure_apply_univ_eq_totalMass : ϱ.toMeasure Set.univ = ϱ.totalMass :=
+  ϱ.toTermExpansion.toMeasure_apply_univ
 
 /-- The label of a term, as an element of the labels of the density. -/
 def labelOf (i : ϱ.toTermExpansion.Index) : ϱ.labels :=
@@ -140,8 +158,7 @@ variable (ϱ)
 
 /-- The labelled terms have the total mass of the density. -/
 @[simp]
-theorem totalMass_labelledTerms :
-    ϱ.labelledTerms.totalMass = ϱ.toTermExpansion.totalMass :=
+theorem totalMass_labelledTerms : ϱ.labelledTerms.totalMass = ϱ.totalMass :=
   TermExpansion.totalMass_regroup _ _
 
 /-- The labelled terms have the measure of the density. -/
@@ -166,17 +183,39 @@ variable {G : GaugeGroup N} {n : ℕ}
 instance {ϱ : Density C G n} [Finite ϱ.Index] : Finite ϱ.toDensityExpansion.Index :=
   ‹Finite ϱ.Index›
 
+variable (ϱ : Density C G n)
+
+/-! The objects of the expansion of a density, reached from the density by dot notation. -/
+
+/-- The total mass `∑_ℓ Z_ℓ` of a density (`DensityExpansion.totalMass`). -/
+abbrev totalMass : ℝ≥0∞ :=
+  ϱ.toDensityExpansion.totalMass
+
+/-- The labels of the terms of a density and the label of `ℓ₀` (`DensityExpansion.labels`). -/
+abbrev labels : Set (Label C n) :=
+  ϱ.toDensityExpansion.labels
+
+/-- The label of a term of a density (`DensityExpansion.labelOf`). -/
+abbrev labelOf (i : ϱ.Index) : ϱ.labels :=
+  ϱ.toDensityExpansion.labelOf i
+
+/-- The labelled terms of a density ([WL] `sec:identity`; `DensityExpansion.labelledTerms`). -/
+abbrev labelledTerms : TermExpansion.{0, 0, 0} (GField G (C.cellNum n)) :=
+  ϱ.toDensityExpansion.labelledTerms
+
+/-- The labelled term `ℓ₀` of a density (`DensityExpansion.trivialTerm`). -/
+abbrev trivialTerm (hn : n ≤ C.k) : ϱ.labelledTerms.Index :=
+  ϱ.toDensityExpansion.trivialTerm hn
+
 /-- **The part of a density with a label is the complex measure of its labelled term**
 (Supplement `S-prop:flat-values`, "the part of it which carries the label"; `labelPart`), on a
 measurable set, when the integrand of the labelled term is integrable. -/
-theorem labelPart_eq_complexMeasure_labelledTerms (ϱ : Density C G n)
-    (ℓ : ϱ.toDensityExpansion.labelledTerms.Index)
-    (hF : Integrable (ϱ.toDensityExpansion.labelledTerms.term ℓ).integrand
-      (ϱ.toDensityExpansion.labelledTerms.term ℓ).measure)
+theorem labelPart_eq_complexMeasure_labelledTerms (ℓ : ϱ.labelledTerms.Index)
+    (hF : Integrable (ϱ.labelledTerms.term ℓ).integrand (ϱ.labelledTerms.term ℓ).measure)
     {s : Set (GField G (C.cellNum n))} (hs : MeasurableSet s) :
-    ϱ.labelPart ℓ.1 s = (ϱ.toDensityExpansion.labelledTerms.term ℓ).complexMeasure s := by
+    ϱ.labelPart ℓ.1 s = (ϱ.labelledTerms.term ℓ).complexMeasure s := by
   rw [DensityExpansion.labelledTerms_term, ExpansionTerm.complexMeasure_sigma _ hF hs, labelPart]
-  exact ((Equiv.subtypeEquivRight (p := fun i ↦ ϱ.toDensityExpansion.labelOf i = ℓ)
+  exact ((Equiv.subtypeEquivRight (p := fun i ↦ ϱ.labelOf i = ℓ)
     (q := fun i : ϱ.Index ↦ (ϱ.term i).label = ℓ.1) fun _ ↦ Subtype.ext_iff).tsum_eq
       fun i ↦ (ϱ.term i.1).complexMeasure s).symm
 

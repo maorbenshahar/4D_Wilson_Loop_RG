@@ -1,37 +1,37 @@
 module
 
-public import CoreLean.WilsonLoop.Core.DensityStep
-public import CoreLean.WilsonLoop.Core.OneLoopWindow
-public import CoreLean.WilsonLoop.Core.StepBeta
-public import CoreLean.WilsonLoop.Core.StepFluctIntegrable
-public import CoreLean.WilsonLoop.Proof.Reduction
-public import CoreLean.WilsonLoop.Proof.FlowData
-public import CoreLean.WilsonLoop.Proof.LocalisationRun
-public import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
-public import CoreLean.WilsonLoop.Proof.ReferenceGas
-public import CoreLean.WilsonLoop.Proof.StepFactor
-public import CoreLean.WilsonLoop.Proof.FlatHolonomy
-public import CoreLean.WilsonLoop.Proof.SoftShells
-public import CoreLean.WilsonLoop.Proof.StoppingShells
-public import CoreLean.WilsonLoop.Proof.TwoRunTerms
-public import CoreLean.WilsonLoop.Core.ROperationMean
-public import CoreLean.WilsonLoop.Proof.ConstructionSystem
-public import CoreLean.WilsonLoop.Proof.ConditionalWord
-public import CoreLean.WilsonLoop.Proof.NumeratorIntegral
-public import CoreLean.WilsonLoop.Proof.WLConstruction
-public import CoreLean.WilsonLoop.Core.InteriorEvaluationPairs
-public import CoreLean.WilsonLoop.Core.EvaluationRoots
-public import CoreLean.WilsonLoop.Core.ZoneRootConditions
-public import CoreLean.WilsonLoop.Core.SpacePairsNear
 public import CoreLean.WilsonLoop.Core.DeepMembership
+public import CoreLean.WilsonLoop.Core.DensityStep
+public import CoreLean.WilsonLoop.Core.EvaluationRoots
 public import CoreLean.WilsonLoop.Core.ExplicitLayerBounds
-public import CoreLean.WilsonLoop.Core.MinimiserPairs
-public import CoreLean.WilsonLoop.Core.SpaceStabilityII
-public import CoreLean.WilsonLoop.Proof.TermPolarisation
-public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Core.FluctuationFactor
 public import CoreLean.WilsonLoop.Core.GaugeFixingWeight
+public import CoreLean.WilsonLoop.Core.InteriorEvaluationPairs
 public import CoreLean.WilsonLoop.Core.LargeFieldFactors
+public import CoreLean.WilsonLoop.Core.MinimiserPairs
+public import CoreLean.WilsonLoop.Core.OneLoopWindow
+public import CoreLean.WilsonLoop.Core.ROperationMean
+public import CoreLean.WilsonLoop.Core.SpacePairsNear
+public import CoreLean.WilsonLoop.Core.SpaceStabilityII
+public import CoreLean.WilsonLoop.Core.StepBeta
+public import CoreLean.WilsonLoop.Core.StepFluctIntegrable
+public import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
+public import CoreLean.WilsonLoop.Core.ZoneRootConditions
+public import CoreLean.WilsonLoop.Proof.ConditionalWord
+public import CoreLean.WilsonLoop.Proof.ConstructionSystem
+public import CoreLean.WilsonLoop.Proof.FlatHolonomy
+public import CoreLean.WilsonLoop.Proof.FlowData
+public import CoreLean.WilsonLoop.Proof.LocalisationRun
+public import CoreLean.WilsonLoop.Proof.NumeratorIntegral
+public import CoreLean.WilsonLoop.Proof.Reduction
+public import CoreLean.WilsonLoop.Proof.ReferenceGas
+public import CoreLean.WilsonLoop.Proof.SoftShells
+public import CoreLean.WilsonLoop.Proof.StepFactor
+public import CoreLean.WilsonLoop.Proof.StoppingShells
+public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
+public import CoreLean.WilsonLoop.Proof.TermPolarisation
+public import CoreLean.WilsonLoop.Proof.TwoRunTerms
+public import CoreLean.WilsonLoop.Proof.WLConstruction
 
 /-!
 # The RG induction of [WL]: the construction with its labelled terms at the stopping step
@@ -185,8 +185,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- weights sum to one and whose expectation is the convex combination of the term expectations
   -- ([WL] `thm:stopping-identity`).  The labelled terms at the stopping step of the run of a
   -- history are defined (`TubeSetting.stoppingTerms`: the terms of `ϱ^h_{K'}` regrouped by their
-  -- labels, the carried loops over `κ`), with `eq_tsum` proved for `∫ N_{K'} / (Z_{K'} κ)`.  What
-  -- remains for `exists_stoppingTerms`:
+  -- labels, the carried loops over `κ`), with `eq_tsum` proved for `∫ N_{K'} / (Z_{K'} κ)`, and
+  -- `stoppingTermsOfRun` supplies their finite mass and bounded loop from the run.  What remains
+  -- for `exists_stoppingTerms`:
   -- * that number is `W_K(𝒞)` at `n = K'` with `κ = ∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)` (`eq:two-integrals`, the
   --   conservation of the total mass; `stoppingValue_eq_of_isFlow` does the numerator);
   -- * the terms `T` of `exists_stoppingTerms` pinned to `stoppingTerms` (they are existential now);
@@ -195,8 +196,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   --   weights (to be brought to `ω_A = e^{C_w P(X)}`, `eq:attached-weight`);
   -- * the estimates `TermBound`, `LargeFieldWeight` and `LeadingWordBound` for these terms.
   have _ := @TermExpansion.hasSum_weight_smul_expect.{0, 0, 0, 0}
-  have _ := @ParameterConstants.TubeSetting.stoppingTerms
-  have _ := @ParameterConstants.TubeSetting.totalMass_historyDensity_ne_top
+  have _ := @ParameterConstants.TubeSetting.stoppingTermsOfRun
   have _ := @ParameterConstants.TubeSetting.stoppingValue_eq_of_isFlow
   have _ := @Density.IsDensity.toMeasure_step -- T ϱ = M_* ϱ (thm:step-density, eq:step-term)
   have _ := @Density.StepData.exists_isConstruction -- the step data of def:construction exist

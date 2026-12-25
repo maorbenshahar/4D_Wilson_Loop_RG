@@ -24,14 +24,13 @@ them into the labelled terms at the stopping step (`StoppingTerms`) of the numbe
 
 ## Main definitions
 
-* `ParameterConstants.TubeSetting.labelledTerms`: the labelled terms of `ϱ^h_n`
-  (`DensityExpansion.labelledTerms`).
 * `ParameterConstants.TubeSetting.stoppingLoop`: the normalised carried loop `𝒲_n / κ` on the
   labelled terms ([WL] `thm:stopping-identity`: "the dressed loop of the step `K'` on `ℓ` divided by
   `∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)`").
 * `ParameterConstants.TubeSetting.stoppingValue`: the number `∫ N_n / (∑_ℓ Z_ℓ · κ)`.
 * `ParameterConstants.TubeSetting.stoppingTerms`: the labelled terms at the stopping step of the run
-  of a history, with the form of the loop on `ℓ₀` supplied.
+  of a history, with the form of the loop on `ℓ₀` supplied; `stoppingTermsOfRun`: the same, with
+  the finiteness of the total mass and the bound of the carried loop derived from the run.
 
 ## Main statements
 
@@ -56,7 +55,7 @@ them into the labelled terms at the stopping step (`StoppingTerms`) of the numbe
   `eq:attached-weight`), the normalisation
   `κ`, which [WL] takes to be `∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)`, and the finiteness of the masses and the
   bound of the carried loop, which `totalMass_historyDensity_ne_top` and `norm_carriedLoop_le`
-  supply.
+  supply under the hypotheses of the run (`stoppingTermsOfRun`).
 * **The number.**  The identity is proved for the number `∫ N_n / (∑_ℓ Z_ℓ · κ)`.  That it is the
   renormalised expectation `W_K(𝒞)` at `n = K'` is [WL] `eq:two-integrals` with
   `eq:numerator-integral` and the conservation of the total mass along the run (the proof of
@@ -96,27 +95,22 @@ variable {L : ℕ} {PC : ParameterConstants L} (S : PC.TubeSetting) (𝔇 : RunD
 theorem totalMass_historyDensity_ne_top (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
-    (S.historyDensity 𝔇 β x n hn).toDensityExpansion.toTermExpansion.totalMass ≠ ∞ := by
-  have := Fintype.ofFinite (S.historyDensity 𝔇 β x n hn).toDensityExpansion.toTermExpansion.Index
-  rw [TermExpansion.totalMass, tsum_fintype]
-  exact ENNReal.sum_ne_top.2 fun i _ ↦ (S.isPositive_historyDensity 𝔇 β x n hn i).integrable_iff.1
-    (S.integrable_historyDensity 𝔇 β x hR hop hx hn hnum i)
-
-/-- **The labelled terms of `ϱ^h_n`** ([WL] `sec:identity`; `DensityExpansion.labelledTerms`). -/
-abbrev labelledTerms (n : ℕ) (hn : n ≤ S.k) :
-    TermExpansion.{0, 0, 0} (GField G (S.cubeSystem.cellNum n)) :=
-  (S.historyDensity 𝔇 β x n hn).toDensityExpansion.labelledTerms
+    (S.historyDensity 𝔇 β x n hn).totalMass ≠ ∞ :=
+  TermExpansion.IsPositive.totalMass_ne_top_of_finite (S.isPositive_historyDensity 𝔇 β x n hn)
+    (S.integrable_historyDensity 𝔇 β x hR hop hx hn hnum)
 
 /-- **The normalised carried loop on the labelled terms** ([WL] `thm:stopping-identity`: "with
 `Ŵ_ℓ` the dressed loop of the step `K'` on `ℓ` divided by `∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)`"): on the
 fields of a term of `ϱ^h_n` with the label `ℓ`, its carried loop (`carriedLoop`) divided by `κ`. -/
-def stoppingLoop (n : ℕ) (hn : n ≤ S.k) (κ : ℂ) (ℓ : (S.labelledTerms 𝔇 β x n hn).Index) :
-    ((S.labelledTerms 𝔇 β x n hn).term ℓ).Field → ℂ :=
+def stoppingLoop (n : ℕ) (hn : n ≤ S.k) (κ : ℂ)
+    (ℓ : (S.historyDensity 𝔇 β x n hn).labelledTerms.Index) :
+    ((S.historyDensity 𝔇 β x n hn).labelledTerms.term ℓ).Field → ℂ :=
   (S.historyDensity 𝔇 β x n hn).toDensityExpansion.toTermExpansion.regroupInsertion
     (DensityExpansion.labelOf _) (fun i y ↦ S.carriedLoop 𝔇 β x W hW n hn i y / κ) ℓ
 
+/-- The normalised carried loop is measurable (`measurable_carriedLoop`). -/
 theorem measurable_stoppingLoop (n : ℕ) (hn : n ≤ S.k) (κ : ℂ)
-    (ℓ : (S.labelledTerms 𝔇 β x n hn).Index) :
+    (ℓ : (S.historyDensity 𝔇 β x n hn).labelledTerms.Index) :
     Measurable (S.stoppingLoop 𝔇 β x W hW n hn κ ℓ) :=
   TermExpansion.measurable_regroupInsertion _ _
     (fun i ↦ (S.measurable_carriedLoop 𝔇 β x W hW n hn i).div_const κ) ℓ
@@ -126,7 +120,7 @@ theorem measurable_stoppingLoop (n : ℕ) (hn : n ≤ S.k) (κ : ℂ)
 normalisation `κ = ∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)`. -/
 def stoppingValue (n : ℕ) (hn : n ≤ S.k) (κ : ℂ) : ℂ :=
   (S.numeratorDensity 𝔇 β x W hW n hn).complexIntegral (fun _ ↦ (1 : ℂ)) /
-    ((S.historyDensity 𝔇 β x n hn).toDensityExpansion.toTermExpansion.totalMass.toReal * κ)
+    ((S.historyDensity 𝔇 β x n hn).totalMass.toReal * κ)
 
 /-- The integral of the normalised carried loop against a term of `ϱ^h_n` is the integral of the
 term of `N_n` divided by `κ`: the terms of `ϱ^h_n` are positive. -/
@@ -148,69 +142,64 @@ of the normalised carried loops on the labelled terms is `∫ N_n / (∑_ℓ Z_�
 of mass `0` having weight `0` (the regrouping of the terms by their labels,
 `TermExpansion.hasSum_weight_smul_expect_regroup`). -/
 theorem hasSum_weight_smul_expect_stoppingLoop (n : ℕ) (hn : n ≤ S.k) (κ : ℂ)
-    (hfin : (S.historyDensity 𝔇 β x n hn).toDensityExpansion.toTermExpansion.totalMass ≠ ∞)
+    (hfin : (S.historyDensity 𝔇 β x n hn).totalMass ≠ ∞)
     {B : ℝ} (hB : ∀ i y, ‖S.carriedLoop 𝔇 β x W hW n hn i y‖ ≤ B) :
-    HasSum (fun ℓ ↦ (S.labelledTerms 𝔇 β x n hn).weight ℓ •
-        ((S.labelledTerms 𝔇 β x n hn).term ℓ).expect (S.stoppingLoop 𝔇 β x W hW n hn κ ℓ))
+    HasSum (fun ℓ ↦ (S.historyDensity 𝔇 β x n hn).labelledTerms.weight ℓ •
+        ((S.historyDensity 𝔇 β x n hn).labelledTerms.term ℓ).expect
+          (S.stoppingLoop 𝔇 β x W hW n hn κ ℓ))
       (S.stoppingValue 𝔇 β x W hW n hn κ) := by
+  set ϱ := S.historyDensity 𝔇 β x n hn
   have hint : ∀ ℓ, Integrable (S.stoppingLoop 𝔇 β x W hW n hn κ ℓ)
-      ((S.labelledTerms 𝔇 β x n hn).term ℓ).weighted := fun ℓ ↦
+      (ϱ.labelledTerms.term ℓ).weighted := fun ℓ ↦
     ExpansionTerm.integrable_weighted_of_norm_le
-      ((S.labelledTerms 𝔇 β x n hn).mass_ne_top
-        (by rwa [DensityExpansion.totalMass_labelledTerms]) ℓ)
+      (ϱ.labelledTerms.mass_ne_top (by rwa [DensityExpansion.totalMass_labelledTerms]) ℓ)
       (S.measurable_stoppingLoop 𝔇 β x W hW n hn κ ℓ).aestronglyMeasurable
       (B := B / ‖κ‖) fun p ↦ by
         change ‖S.carriedLoop 𝔇 β x W hW n hn p.1.1 p.2 / κ‖ ≤ _
         rw [norm_div]
         exact div_le_div_of_nonneg_right (hB _ _) (norm_nonneg κ)
-  have hsum : ∑' i : (S.historyDensity 𝔇 β x n hn).toDensityExpansion.toTermExpansion.Index,
-      ∫ y, S.carriedLoop 𝔇 β x W hW n hn i y / κ
-        ∂((S.historyDensity 𝔇 β x n hn).toDensityExpansion.toTermExpansion.term i).weighted =
+  have hsum : ∑' i : ϱ.Index, ∫ y, S.carriedLoop 𝔇 β x W hW n hn i y / κ ∂(ϱ.term i).weighted =
       (S.numeratorDensity 𝔇 β x W hW n hn).complexIntegral (fun _ ↦ (1 : ℂ)) / κ :=
     (tsum_congr fun i ↦ S.integral_carriedLoop_div 𝔇 β x W hW n hn κ i).trans tsum_div_const
-  have hval : S.stoppingValue 𝔇 β x W hW n hn κ =
-      (S.historyDensity 𝔇 β x n hn).toDensityExpansion.toTermExpansion.totalMass.toReal⁻¹ •
-        ∑' i : (S.historyDensity 𝔇 β x n hn).toDensityExpansion.toTermExpansion.Index,
-          ∫ y, S.carriedLoop 𝔇 β x W hW n hn i y / κ
-            ∂((S.historyDensity 𝔇 β x n hn).toDensityExpansion.toTermExpansion.term i).weighted :=
-      by
+  have hval : S.stoppingValue 𝔇 β x W hW n hn κ = ϱ.totalMass.toReal⁻¹ •
+      ∑' i : ϱ.Index, ∫ y, S.carriedLoop 𝔇 β x W hW n hn i y / κ ∂(ϱ.term i).weighted := by
     rw [hsum, stoppingValue, Complex.real_smul, Complex.ofReal_inv]
     ring
   rw [hval]
-  exact TermExpansion.hasSum_weight_smul_expect_regroup
-    (S.historyDensity 𝔇 β x n hn).toDensityExpansion.toTermExpansion (DensityExpansion.labelOf _)
-    hfin (G := fun i y ↦ S.carriedLoop 𝔇 β x W hW n hn i y / κ) Summable.of_finite.hasSum hint
+  exact TermExpansion.hasSum_weight_smul_expect_regroup ϱ.toDensityExpansion.toTermExpansion
+    (DensityExpansion.labelOf _) hfin (G := fun i y ↦ S.carriedLoop 𝔇 β x W hW n hn i y / κ)
+    (Summable.of_finite (f := fun i : ϱ.Index ↦
+      ∫ y, S.carriedLoop 𝔇 β x W hW n hn i y / κ ∂(ϱ.term i).weighted)).hasSum hint
 
 /-- **The labelled terms at the stopping step of the run of a history** ([WL] `sec:identity`,
 `thm:stopping-identity`): at the order `n` (the step `K'`), the labelled terms of `ϱ^h_n`
-(`labelledTerms`), with their labels (Core `def:label`, confined by
+(`Density.labelledTerms`), with their labels (Core `def:label`, confined by
 `isSpaced_label_historyDensity`), the term `ℓ₀` of the label `Label.top`, the normalised carried
 loops (`stoppingLoop`), and the identity `∫ N_n / (∑_ℓ Z_ℓ · κ) = ∑_ℓ w_ℓ ⟨Ŵ_ℓ⟩_ℓ`
 (`hasSum_weight_smul_expect_stoppingLoop`).  [WL] takes the normalisation
 `κ = ∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)` (`eq:dressed-loop`, `def:step-factor`); here it is any number.
 
-Supplied as arguments: the finiteness of the total mass (`totalMass_historyDensity_ne_top`) and a
-bound of the carried loop (`norm_carriedLoop_le`); the constants `C_{A,n} ≥ 0` of the attached
-weights; and the form `Ŵ_{ℓ₀} = e^{E_const} [∏ᵢ f^{(i)} + ∑_{𝔅 ≠ ∅} Q(𝔅) w(𝔅)]` of the loop on the
-support of `ℓ₀` ([WL] `def:dressed-loop`, `thm:inductive-step`), with `E = E_const`, `f` the product
-of the leading words and `Q` the sum over the nonempty families.  These objects are fixed by [WL]
-(the leading words `f^{(i)}_{K'} = χ_i(U_{K'}(V)(C_i))` of `sec:coarse-loop`, `E_const` of
-`def:dressed-loop`(iv)) but not yet defined in Lean. -/
+Supplied as arguments: the finiteness of the total mass and a bound of the carried loop (which
+`stoppingTermsOfRun` derives from the hypotheses of the run); the constants `C_{A,n} ≥ 0` of the
+attached weights; and the form `Ŵ_{ℓ₀} = e^{E_const} [∏ᵢ f^{(i)} + ∑_{𝔅 ≠ ∅} Q(𝔅) w(𝔅)]` of the
+loop on the support of `ℓ₀` ([WL] `def:dressed-loop`, `thm:inductive-step`), with `E = E_const`,
+`f` the product of the leading words and `Q` the sum over the nonempty families.  These objects
+are fixed by [WL] (the leading words `f^{(i)}_{K'} = χ_i(U_{K'}(V)(C_i))` of `sec:coarse-loop`,
+`E_const` of `def:dressed-loop`(iv)) but not yet defined in Lean. -/
 def stoppingTerms (n : ℕ) (hn : n ≤ S.k) (κ : ℂ)
-    (hfin : (S.historyDensity 𝔇 β x n hn).toDensityExpansion.toTermExpansion.totalMass ≠ ∞)
+    (hfin : (S.historyDensity 𝔇 β x n hn).totalMass ≠ ∞)
     (hB : ∃ B, ∀ i y, ‖S.carriedLoop 𝔇 β x W hW n hn i y‖ ≤ B)
     (CA : ℕ → ℝ) (hCA : ∀ j, 0 ≤ CA j) (E : ℂ)
-    (f Q : ((S.labelledTerms 𝔇 β x n hn).term
-      ((S.historyDensity 𝔇 β x n hn).toDensityExpansion.trivialTerm hn)).Field → ℂ)
-    (hform : ∀ y, ((S.labelledTerms 𝔇 β x n hn).term
-      ((S.historyDensity 𝔇 β x n hn).toDensityExpansion.trivialTerm hn)).integrand y ≠ 0 →
-      S.stoppingLoop 𝔇 β x W hW n hn κ
-        ((S.historyDensity 𝔇 β x n hn).toDensityExpansion.trivialTerm hn) y =
+    (f Q : ((S.historyDensity 𝔇 β x n hn).labelledTerms.term
+      ((S.historyDensity 𝔇 β x n hn).trivialTerm hn)).Field → ℂ)
+    (hform : ∀ y, ((S.historyDensity 𝔇 β x n hn).labelledTerms.term
+      ((S.historyDensity 𝔇 β x n hn).trivialTerm hn)).integrand y ≠ 0 →
+      S.stoppingLoop 𝔇 β x W hW n hn κ ((S.historyDensity 𝔇 β x n hn).trivialTerm hn) y =
         Complex.exp E * (f y + Q y)) :
     StoppingTerms (S.stoppingValue 𝔇 β x W hW n hn κ) L n where
   Space := GField G (S.cubeSystem.cellNum n)
-  expansion := S.labelledTerms 𝔇 β x n hn
-  trivialTerm := (S.historyDensity 𝔇 β x n hn).toDensityExpansion.trivialTerm hn
+  expansion := (S.historyDensity 𝔇 β x n hn).labelledTerms
+  trivialTerm := (S.historyDensity 𝔇 β x n hn).trivialTerm hn
   cubeSystem := S.cubeSystem
   cubeSystem_L := S.cubeSystem_L
   label ℓ := ℓ.1
@@ -231,6 +220,23 @@ def stoppingTerms (n : ℕ) (hn : n ≤ S.k) (κ : ℂ)
     exact (S.hasSum_weight_smul_expect_stoppingLoop 𝔇 β x W hW n hn κ hfin hB).tsum_eq.symm
   dressedLoop_trivialTerm := hform
 
+/-- **The labelled terms at the stopping step of the run of a history**, from the hypotheses of
+the run (`stoppingTerms`): the total mass is finite (`totalMass_historyDensity_ne_top`) and the
+carried loop is bounded by a bound of the loop `W` (`norm_carriedLoop_le`). -/
+def stoppingTermsOfRun (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
+    (hx : S.tube.IsHistory S.K S.k x) (n : ℕ) (hn : n ≤ S.k)
+    (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+    (hWb : ∃ B, ∀ V, ‖W V‖ ≤ B) (κ : ℂ) (CA : ℕ → ℝ) (hCA : ∀ j, 0 ≤ CA j) (E : ℂ)
+    (f Q : ((S.historyDensity 𝔇 β x n hn).labelledTerms.term
+      ((S.historyDensity 𝔇 β x n hn).trivialTerm hn)).Field → ℂ)
+    (hform : ∀ y, ((S.historyDensity 𝔇 β x n hn).labelledTerms.term
+      ((S.historyDensity 𝔇 β x n hn).trivialTerm hn)).integrand y ≠ 0 →
+      S.stoppingLoop 𝔇 β x W hW n hn κ ((S.historyDensity 𝔇 β x n hn).trivialTerm hn) y =
+        Complex.exp E * (f y + Q y)) :
+    StoppingTerms (S.stoppingValue 𝔇 β x W hW n hn κ) L n :=
+  S.stoppingTerms 𝔇 β x W hW n hn κ (S.totalMass_historyDensity_ne_top 𝔇 β x hR hop hx hn hnum)
+    (hWb.imp fun _ hB ↦ S.norm_carriedLoop_le 𝔇 β x W hW hR hop hx hn hnum hB) CA hCA E f Q hform
+
 /-- **The numerator along a flow** ([WL] `eq:numerator-integral`,
 `complexIntegral_numeratorDensity`): for a history which is a flow up to the order `n`, under the
 hypotheses of that theorem, the number of the identity is `∫ W_𝒞 ϱ₀ / (∑_ℓ Z_ℓ · κ)`. -/
@@ -244,8 +250,7 @@ theorem stoppingValue_eq_of_isFlow [ConnectedSpace G.carrier] (hR : S.IsRunData 
     (κ : ℂ) :
     S.stoppingValue 𝔇 β x W hW n hn κ =
       ((Density.initial (S.parameterSystem x).coupling).term PUnit.unit).complexIntegral W /
-        ((S.historyDensity 𝔇 β x n hn).toDensityExpansion.toTermExpansion.totalMass.toReal *
-          κ) := by
+        ((S.historyDensity 𝔇 β x n hn).totalMass.toReal * κ) := by
   rw [stoppingValue, S.complexIntegral_numeratorDensity 𝔇 β x W hW hR hop hx hreg hth hrun hn
     hnum hflow hWb hWu]
 
