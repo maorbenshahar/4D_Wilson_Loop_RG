@@ -100,6 +100,7 @@ public import CoreLean.WilsonLoop.Core.BareSchurHessianVertices
 public import CoreLean.WilsonLoop.Core.BareSymbolsWard
 public import CoreLean.WilsonLoop.Core.BareVertexFamily
 public import CoreLean.WilsonLoop.Core.BasePhaseSignedPerm
+public import CoreLean.WilsonLoop.Core.BasePointPartition
 public import CoreLean.WilsonLoop.Core.BilinearBlochSymbol
 public import CoreLean.WilsonLoop.Core.BilinearBlochSymbolApply
 public import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
@@ -866,6 +867,7 @@ public import CoreLean.WilsonLoop.Core.LinearGaugeIdentities
 public import CoreLean.WilsonLoop.Core.LinearSize
 public import CoreLean.WilsonLoop.Core.LinearSizeBounds
 public import CoreLean.WilsonLoop.Core.LinearSizeCard
+public import CoreLean.WilsonLoop.Core.LinearSizeDiameter
 public import CoreLean.WilsonLoop.Core.LinfDist
 public import CoreLean.WilsonLoop.Core.LinkedClasses
 public import CoreLean.WilsonLoop.Core.LocDomainGrid
@@ -905,6 +907,7 @@ public import CoreLean.WilsonLoop.Core.LoopWordIntegral
 public import CoreLean.WilsonLoop.Core.LoopWordIrrep
 public import CoreLean.WilsonLoop.Core.LoopWordTransportC
 public import CoreLean.WilsonLoop.Core.LoopsInBox
+public import CoreLean.WilsonLoop.Core.LowerCells
 public import CoreLean.WilsonLoop.Core.LowerScaleDomains
 public import CoreLean.WilsonLoop.Core.MarkedActivity
 public import CoreLean.WilsonLoop.Core.MarkedActivityCases
