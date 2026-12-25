@@ -2,7 +2,7 @@ module
 
 public import CoreLean.AxialStraight
 public import CoreLean.WilsonLoop.Core.ActivitySumGeometry
-public import CoreLean.WilsonLoop.Core.AxialSmallnessOp
+public import CoreLean.WilsonLoop.Core.AxialSmallnessBetweenOp
 public import CoreLean.WilsonLoop.Core.BondDeviationNorm
 public import CoreLean.WilsonLoop.Core.GridParentCentre
 public import CoreLean.WilsonLoop.Core.MeanTransport
@@ -46,7 +46,7 @@ has `‖M^i(U)(b) - 1‖ ≤ C_ax α₀`, and a bond from `B¹(ỹ)` to `B¹(ỹ
   reference field `1` (from `exists_norm_mul_inv_sub_one_le_of_transport_eq` of
   `Core/AxialSmallnessOp.lean`), and at the bonds between two blocks with the reference field of
   `cor:axial-straight` (from `exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage` of
-  `Core/AxialSmallnessBetween.lean`, with `α₁ = 0`).
+  `Core/AxialSmallnessBetweenOp.lean`, with `α₁ = 0`).
 * `CoreLean.WilsonLoop.plaqDev_fieldAverage_straightExt_eq_zero`: the plaquettes of the reference
   field in two blocks are trivial.
 * `CoreLean.WilsonLoop.exists_norm_fieldAverage_sub_straightExt_le`: **`cor:axial-straight`** for
@@ -384,8 +384,8 @@ theorem exists_norm_sub_stepAverage_le_of_transport_eq_one (hr : G.IsLogRadius r
         ‖(((V ρ z : G.carrier) : GLN) : Mat) -
           (((stepAverage S hr i hi V ρ y₁ : G.carrier) : GLN) : Mat)‖ ≤
           59 * Real.sqrt N * α₀ := by
-  obtain ⟨c, hc, H⟩ := exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage hr hG L
-  refine ⟨c, hc, fun S hS t i hi V α₀ hα₀ hα ρ y₁ hP htr z hz hz' ↦ ?_⟩
+  obtain ⟨c, hc, H⟩ := exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage hr hG
+  refine ⟨c, hc, fun S _ t i hi V α₀ hα₀ hα ρ y₁ hP htr z hz hz' ↦ ?_⟩
   -- the reference field: the average of the straight extension of `M(V)`
   obtain ⟨W, hW⟩ : ∃ W, stepAverage S hr i hi V = W := ⟨_, rfl⟩
   obtain ⟨V₀, hV₀⟩ : ∃ V₀, fieldAverage S hr i (by omega) (straightExt S (i + 1) hi W) = V₀ :=
@@ -402,7 +402,7 @@ theorem exists_norm_sub_stepAverage_le_of_transport_eq_one (hr : G.IsLogRadius r
   have hval : V₀ ρ z = W ρ y₁ := by
     rw [← hV₀, ← fieldAverage_succ_straightExt_eq_of_parent_eq hr le_rfl hi W hz hz',
       fieldAverage_straightExt_self]
-  have h := H hS t hi V₀ V (α₁ := 0) hα₀ (by rwa [add_zero]) ρ y₁
+  have h := H t hi V₀ V (α₁ := 0) hα₀ hα ρ y₁
     (fun w μ ν hw ↦ by
       rw [← hV₀, plaqDev_fieldAverage_straightExt_eq_zero hr hi W _ _
         fun u hu ↦ Scales.mem_bondPts.1 (hw hu)]

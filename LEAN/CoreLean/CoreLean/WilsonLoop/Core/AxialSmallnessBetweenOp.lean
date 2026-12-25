@@ -536,6 +536,59 @@ theorem exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage_of_norm_le
     push_cast at t₁ t₂ e e₀ this ⊢
     linarith
 
+/-- **`lem:axial-smallness`** (Core, for the rules `ax` and `m`, with the Core's Hilbert–Schmidt
+hypotheses): there is a number `c_ax > 0`, depending on `G` and `r_G` only, such that for each of
+the two rules `𝔱` (`TransportRule.ofRetained`), all gauge fields `V₀`, `V` of `T^{(i)}`,
+`i + 1 ≤ k`, every `0 ≤ α₀ ≤ c_ax` and every bond `c̃ = (ρ, ỹ)` of `T^{(i+1)}`: if
+
+* (i) the plaquettes of `V₀` and of `V` with corners in `B¹(ỹ) ∪ B¹(ỹ + e_ρ)` are at most
+  `α₀ L⁻²`,
+* (ii) the transports `V_𝔱 = V₀_𝔱` from `ỹ` and from `ỹ + e_ρ` to the points of their blocks agree,
+* (iii) `‖M(V)(c̃) M(V₀)(c̃)⁻¹ - 1‖ ≤ α₁`,
+
+then `‖V(b) V₀(b)⁻¹ - 1‖ ≤ 59 √N α₀ + α₁` for every bond `b` of `T^{(i)}` with both ends in the
+two blocks.  The Core asks for `α₀ + α₁ ≤ c_ax`; the smallness of `α₀` suffices.
+
+It is `exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage_of_norm_le` at
+`β = √N α₀ L⁻²`, since `‖X‖ ≤ √N |X|` (`lem:norms`(i)), with `c_ax = c/√N`. -/
+theorem exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage (hr : G.IsLogRadius r)
+    (hG : G.LieInput) :
+    ∃ c : ℝ, 0 < c ∧ ∀ ⦃S : Scales⦄ (t : RetainedGauge.TransportRule) ⦃i : ℕ⦄
+      (hi : i + 1 ≤ S.k) (V₀ V : GField G (S.cellNum i)) ⦃α₀ α₁ : ℝ⦄, 0 ≤ α₀ → α₀ ≤ c →
+      ∀ (ρ : Fin 4) (y₁ : Site (S.cellNum (i + 1))),
+      (∀ (z : Site (S.cellNum i)) (μ ν : Fin 4), plaqCorners z μ ν ⊆ S.bondPts hi (ρ, y₁) →
+        (plaqDev V₀ (z, μ, ν) : ℝ) ≤ α₀ * ((S.L : ℝ) ^ 2)⁻¹) →
+      (∀ (z : Site (S.cellNum i)) (μ ν : Fin 4), plaqCorners z μ ν ⊆ S.bondPts hi (ρ, y₁) →
+        (plaqDev V (z, μ, ν) : ℝ) ≤ α₀ * ((S.L : ℝ) ^ 2)⁻¹) →
+      (∀ z ∈ S.bondPts hi (ρ, y₁),
+        (TransportRule.ofRetained S hr hG t).transport i hi V z =
+          (TransportRule.ofRetained S hr hG t).transport i hi V₀ z) →
+      ‖(((stepAverage S hr i hi V ρ y₁ * (stepAverage S hr i hi V₀ ρ y₁)⁻¹ : G.carrier) : GLN) :
+          Mat) - 1‖ ≤ α₁ →
+      ∀ (σ : Fin 4), ∀ z ∈ S.bondPts hi (ρ, y₁), z + unit _ σ ∈ S.bondPts hi (ρ, y₁) →
+        ‖(((V σ z * (V₀ σ z)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤
+          59 * Real.sqrt N * α₀ + α₁ := by
+  obtain ⟨c, hc, H⟩ :=
+    exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage_of_norm_le hr hG
+  have hsN : 0 < Real.sqrt (N : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)
+  refine ⟨c / Real.sqrt N, by positivity,
+    fun S t i hi V₀ V α₀ α₁ hα₀ hα ρ y₁ hP₀ hP htr hM σ z hz hz' ↦ ?_⟩
+  have hL : (S.L : ℝ) ^ 2 ≠ 0 := by have := S.L_pos; positivity
+  have hLβ : (S.L : ℝ) ^ 2 * (Real.sqrt N * (α₀ * ((S.L : ℝ) ^ 2)⁻¹)) = Real.sqrt N * α₀ := by
+    rw [mul_left_comm, mul_left_comm _ α₀, mul_inv_cancel₀ hL, mul_one]
+  -- the Hilbert–Schmidt plaquettes in the operator norm
+  have hB (W : GField G (S.cellNum i))
+      (hW : ∀ (z : Site (S.cellNum i)) (μ ν : Fin 4), plaqCorners z μ ν ⊆ S.bondPts hi (ρ, y₁) →
+        (plaqDev W (z, μ, ν) : ℝ) ≤ α₀ * ((S.L : ℝ) ^ 2)⁻¹) :
+      ∀ p ∈ plaquettesIn (S.bondPts hi (ρ, y₁)),
+        ‖((plaq W.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1‖ ≤
+          Real.sqrt N * (α₀ * ((S.L : ℝ) ^ 2)⁻¹) := fun p hp ↦
+    (opNorm_le_sqrt_mul_hs _).trans
+      (mul_le_mul_of_nonneg_left (hW p.1 p.2.1 p.2.2 (mem_plaquettesIn.1 hp).2) hsN.le)
+  have key := H S t i hi V₀ V _ (by positivity)
+    (by rw [hLβ]; exact (le_div_iff₀' hsN).1 hα) ρ y₁ (hB V₀ hP₀) (hB V hP) htr hM σ z hz hz'
+  rwa [mul_assoc, hLβ, ← mul_assoc] at key
+
 end WilsonLoop
 
 end CoreLean

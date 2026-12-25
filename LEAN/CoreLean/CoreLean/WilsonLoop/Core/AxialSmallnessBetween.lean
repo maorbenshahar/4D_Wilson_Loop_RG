@@ -7,27 +7,17 @@ public import CoreLean.WilsonLoop.Core.MultiscaleBridge
 public import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
 
 /-!
-# `lem:axial-smallness` for the transport rules: the two blocks of a bond
+# The two blocks of a bond of `T^{(n+1)}`, and upstream's coordinates on them
 
-Core `lem:axial-smallness` (`Continuum Limit Drafts/BALABAN_CORE.tex`): let `𝔱 ∈ {ax, m}`, let
-`c̃ = (ρ, ỹ)` be a bond of `T^{(i+1)}` and `V₀`, `V` gauge fields of `T^{(i)}` such that
-
-* (i) the plaquettes of `V₀` and of `V` with corners in the two blocks
-  `B¹(c̃) = B¹(ỹ) ∪ B¹(ỹ + e_ρ)` are at most `α₀ L⁻²`;
-* (ii) the transports from `ỹ` and from `ỹ + e_ρ` to the points of their blocks agree,
-  `V_𝔱 = V₀_𝔱`;
-* (iii) the averages at the bond are close, `‖M(V)(c̃) M(V₀)(c̃)⁻¹ - 1‖ ≤ α₁`,
-
-with `α₀ + α₁ ≤ c_ax`.  Then `‖V(b) V₀(b)⁻¹ - 1‖ ≤ C_ax α₀ + α₁`, `C_ax = 59 √N`, for every bond
-`b` of `T^{(i)}` with both ends in `B¹(c̃)`.
-
-This file states and proves the lemma in the notions of this library: the blocks of order one of
-the lattices of `Scales`, the rules `TransportRule.ax` and `TransportRule.mean`, and the average
-`stepAverage`.  It is read from upstream's `RetainedAxialSmallness.retained_axial_smallness`,
-which is stated on a periodic lattice in the coordinates of the offsets from the centre of the
-first block, for upstream's rules `RetainedGauge.blockTransport` and the average
-`RelativeAverage.avgM` with the series of the logarithm.  The case of the bonds in one block,
-which needs neither (iii) nor the second block, is in `Core/AxialSmallnessOp.lean`.
+Core `lem:axial-smallness` and `lem:block-bond-comparison` (`Continuum Limit
+Drafts/BALABAN_CORE.tex`) bound a field of `T^{(n)}` on the two blocks of order one
+`B¹(c) = B¹(c₋) ∪ B¹(c₊)` of a bond `c` of `T^{(n+1)}`.  This file provides those blocks in the
+notions of this library (`Scales.blockPts`, `Scales.bondPts`) and the dictionary to upstream's
+periodic lattice in the coordinates of the offsets from the centre of the first block
+(`RetainedAxialSmallness.twoBlocks`), on which upstream's lattice estimates are stated: the two
+blocks are upstream's box, and the average `stepAverage` at the bond is upstream's
+`RelativeAverage.avgM` with the series of the logarithm.  The lemmas themselves are in
+`Core/AxialSmallnessOp.lean` (one block) and `Core/AxialSmallnessBetweenOp.lean` (two blocks).
 
 ## Main statements
 
@@ -46,20 +36,14 @@ which needs neither (iii) nor the second block, is in `Core/AxialSmallnessOp.lea
 * `CoreLean.WilsonLoop.Scales.coe_stepAverage_eq_avgM_centreChild`: at small plaquettes in the two
   blocks of a bond, the average `stepAverage` at the bond is upstream's `avgM` at the centre of the
   first block.
-* `CoreLean.WilsonLoop.exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage`:
-  **`lem:axial-smallness`**, with the Core's constant `C_ax = 59 √N`, for a given `L`.  The
-  operator-norm form uniform in `L` is in `Core/AxialSmallnessBetweenOp.lean`.
 
 ## Implementation notes
 
-* **The rules** `𝔱 ∈ {ax, m}` are the rules `TransportRule.ofRetained S hr hG t` of upstream's two
-  names `t`, and are read as upstream's on small fields by
-  `TransportRule.blockTransport_centreChild_congr` (`Core/RetainedTransportRule.lean`).
 * **The two blocks** are the set `Scales.bondPts`, the points of `T^{(i)}` in `Scales.bondCells`;
-  the hypotheses and the conclusion are stated on it.
+  the hypotheses and the conclusions of the lemmas on them are stated on it.
 * **The average.**  `stepAverage` has the logarithm of the group and upstream's `avgM` the series;
-  they agree at a bond when the loops of the average are near `1`, which the smallness constant
-  gives (`Scales.coe_stepAverage_eq_avgM_centreChild`).
+  they agree at a bond when the loops of the average are near `1`
+  (`Scales.coe_stepAverage_eq_avgM_centreChild`).
 * **Homes.**  `Scales.centreChild_add_unit` belongs to `Core/AxialGauge.lean`,
   `RelativeAverage.avgM_cast` to `Core/MultiscaleBridge.lean`, `Scales.bondPts` next to
   `Scales.bondCells` (`Core/MinimalSequence.lean`), and `Scales.blockPts` next to `Scales.EqOnBlock`
@@ -67,7 +51,7 @@ which needs neither (iii) nor the second block, is in `Core/AxialSmallnessOp.lea
 
 ## References
 
-* Core, `lem:axial-smallness`, `def:transports`, `def:average`, `def:block-paths`.
+* Core, `def:bonds`, `def:average`, `def:block-paths`, `lem:axial-smallness`.
 -/
 
 @[expose] public section
@@ -256,115 +240,6 @@ theorem coe_stepAverage_eq_avgM_centreChild (hr : G.IsLogRadius r)
         (S.centreChild_eq_cast_scaleSite hn y).symm
 
 end Scales
-
-/-! ### `lem:axial-smallness` -/
-
-variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
-
-/-- **`lem:axial-smallness`** (Core, for the rules `ax` and `m`): there is a number `c_ax > 0`,
-depending on `G`, `r_G` and `L` only, such that for each of the two rules `𝔱`
-(`TransportRule.ofRetained`), all gauge fields `V₀`, `V` of `T^{(i)}`, `i + 1 ≤ k`, all `α₀ ≥ 0` and
-`α₁` with `α₀ + α₁ ≤ c_ax` and every bond `c̃ = (ρ, ỹ)` of `T^{(i+1)}`: if
-
-* (i) the plaquettes of `V₀` and of `V` with corners in `B¹(ỹ) ∪ B¹(ỹ + e_ρ)` are at most
-  `α₀ L⁻²`,
-* (ii) the transports `V_𝔱 = V₀_𝔱` from `ỹ` and from `ỹ + e_ρ` to the points of their blocks agree,
-* (iii) `‖M(V)(c̃) M(V₀)(c̃)⁻¹ - 1‖ ≤ α₁`,
-
-then `‖V(b) V₀(b)⁻¹ - 1‖ ≤ 59 √N α₀ + α₁` for every bond `b` of `T^{(i)}` with both ends in the
-two blocks.  It is upstream's `RetainedAxialSmallness.retained_axial_smallness` at the centre of
-the block of `ỹ`. -/
-theorem exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (L : ℕ) :
-    ∃ c : ℝ, 0 < c ∧ ∀ ⦃S : Scales⦄, S.L = L →
-      ∀ (t : RetainedGauge.TransportRule) ⦃i : ℕ⦄ (hi : i + 1 ≤ S.k)
-      (V₀ V : GField G (S.cellNum i)) ⦃α₀ α₁ : ℝ⦄, 0 ≤ α₀ → α₀ + α₁ ≤ c →
-      ∀ (ρ : Fin 4) (y₁ : Site (S.cellNum (i + 1))),
-      (∀ (z : Site (S.cellNum i)) (μ ν : Fin 4), plaqCorners z μ ν ⊆ S.bondPts hi (ρ, y₁) →
-        (plaqDev V₀ (z, μ, ν) : ℝ) ≤ α₀ * ((S.L : ℝ) ^ 2)⁻¹) →
-      (∀ (z : Site (S.cellNum i)) (μ ν : Fin 4), plaqCorners z μ ν ⊆ S.bondPts hi (ρ, y₁) →
-        (plaqDev V (z, μ, ν) : ℝ) ≤ α₀ * ((S.L : ℝ) ^ 2)⁻¹) →
-      (∀ z ∈ S.bondPts hi (ρ, y₁),
-        (TransportRule.ofRetained S hr hG t).transport i hi V z =
-          (TransportRule.ofRetained S hr hG t).transport i hi V₀ z) →
-      ‖(((stepAverage S hr i hi V ρ y₁ * (stepAverage S hr i hi V₀ ρ y₁)⁻¹ : G.carrier) : GLN) :
-          Mat) - 1‖ ≤ α₁ →
-      ∀ (σ : Fin 4), ∀ z ∈ S.bondPts hi (ρ, y₁), z + unit _ σ ∈ S.bondPts hi (ρ, y₁) →
-        ‖(((V σ z * (V₀ σ z)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤
-          59 * Real.sqrt N * α₀ + α₁ := by
-  rcases lt_or_ge L 3 with hL | hL
-  · exact ⟨1, one_pos, fun S hS ↦ absurd S.three_le_L (by omega)⟩
-  obtain ⟨cax, hcax, H⟩ := RetainedAxialSmallness.retained_axial_smallness G
-    G.isClosed_mats ((L - 1) / 2) (by omega)
-  have hsN : 0 < Real.sqrt (N : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)
-  have hϱ : 0 < GaugeGroup.meanRadiusOf r := GaugeGroup.meanRadiusOf_pos hr.pos
-  refine ⟨min cax (GaugeGroup.meanRadiusOf r / (2 * Real.sqrt N)), lt_min hcax (by positivity), ?_⟩
-  rintro S rfl t i hi V₀ V α₀ α₁ hα₀ hα ρ y₁ hP₀ hP htr hM σ z hz hz'
-  have hα₁ : 0 ≤ α₁ := (norm_nonneg _).trans hM
-  have hα₀' : α₀ ≤ GaugeGroup.meanRadiusOf r / (2 * Real.sqrt N) :=
-    (le_add_of_nonneg_right hα₁).trans (hα.trans (min_le_right _ _))
-  have hLn : 2 * ((S.L - 1) / 2) + 1 = S.L := S.L_eq_two_mul_blockRadius_add_one.symm
-  have hLpos : (0 : ℝ) < S.L := by exact_mod_cast S.L_pos
-  have hα' : α₀ / ((2 * ((S.L - 1) / 2) + 1 : ℕ) : ℝ) ^ 2 = α₀ * ((S.L : ℝ) ^ 2)⁻¹ := by
-    rw [hLn, div_eq_mul_inv]
-  have hq : 0 ≤ α₀ * ((S.L : ℝ) ^ 2)⁻¹ := by positivity
-  have h2 : α₀ * (2 * Real.sqrt N) ≤ GaugeGroup.meanRadiusOf r :=
-    (le_div_iff₀ (by positivity)).1 hα₀'
-  -- the two blocks in upstream's coordinates
-  have hn : 4 * ((S.L - 1) / 2) + 4 ≤ S.cellNum i := by
-    have := S.three_le_cellNum_succ hi
-    have := S.three_le_L
-    rw [← S.L_mul_cellNum_succ (by omega)]
-    nlinarith
-  have hc₁ : RetainedAxialSmallness.nextCentre (S.centreChild i hi y₁) ((S.L - 1) / 2) ρ =
-      S.centreChild i hi (y₁ + unit (S.cellNum (i + 1)) ρ) := by
-    rw [RetainedAxialSmallness.nextCentre, hLn, S.centreChild_add_unit]
-  have hB : ∀ W : GField G (S.cellNum i),
-      (∀ (z : Site (S.cellNum i)) (μ ν : Fin 4), plaqCorners z μ ν ⊆ S.bondPts hi (ρ, y₁) →
-        (plaqDev W (z, μ, ν) : ℝ) ≤ α₀ * ((S.L : ℝ) ^ 2)⁻¹) →
-      PlaqBoundHS W.toConfig
-        (RetainedAxialSmallness.twoBlocks (S.centreChild i hi y₁) ((S.L - 1) / 2) ρ)
-        (α₀ * ((S.L : ℝ) ^ 2)⁻¹) := by
-    intro W hW μ ν x ⟨h1, h2, h3, h4⟩
-    refine hW x μ ν fun w hw ↦ (S.mem_twoBlocks_centreChild_iff hi).1 ?_
-    simp only [plaqCorners, Finset.mem_insert, Finset.mem_singleton] at hw
-    rcases hw with rfl | rfl | rfl | rfl <;> assumption
-  -- the radius of the mean and of the averages
-  have hρ := S.sqrt_mul_le_of_mul_le (N := N) (ρ := GaugeGroup.meanRadiusOf r) hα₀
-    (by linarith [mul_nonneg hsN.le hα₀])
-  have hsmall : Real.sqrt N * (4 * (S.L : ℝ) ^ 2 * (α₀ * ((S.L : ℝ) ^ 2)⁻¹)) ≤ r := by
-    have h8 := GaugeGroup.meanRadiusOf_le_div_eight r
-    have hr0 := hr.pos
-    have e : Real.sqrt N * (4 * (S.L : ℝ) ^ 2 * (α₀ * ((S.L : ℝ) ^ 2)⁻¹)) =
-        2 * (α₀ * (2 * Real.sqrt N)) := by
-      field_simp
-      ring
-    rw [e]
-    linarith
-  -- the transports from the two centres
-  have hT : ∀ y : Site (S.cellNum (i + 1)), y = y₁ ∨ y = y₁ + unit (S.cellNum (i + 1)) ρ →
-      RetainedCloseTransports.block (S.centreChild i hi y) ((S.L - 1) / 2) ⊆
-        RetainedAxialSmallness.twoBlocks (S.centreChild i hi y₁) ((S.L - 1) / 2) ρ →
-      ∀ x : Pts ((S.L - 1) / 2),
-      RetainedGauge.blockTransport t V.toConfig (S.centreChild i hi y) ((S.L - 1) / 2) x =
-        RetainedGauge.blockTransport t V₀.toConfig (S.centreChild i hi y) ((S.L - 1) / 2) x :=
-    fun y hy hsub ↦ TransportRule.blockTransport_centreChild_congr hr hG t hi y hq
-      ((hB V hP).mono hsub le_rfl) ((hB V₀ hP₀).mono hsub le_rfl) hρ
-      fun z hz ↦ htr z (Scales.mem_bondPts.2 (hy.imp hz.trans hz.trans))
-  -- the averages at the bond
-  have hAvg : ‖((avgM V.toConfig (S.centreChild i hi y₁) ρ ((S.L - 1) / 2) *
-      (avgM V₀.toConfig (S.centreChild i hi y₁) ρ ((S.L - 1) / 2))⁻¹ : GLN) : Mat) - 1‖ ≤ α₁ := by
-    rw [← S.coe_stepAverage_eq_avgM_centreChild hi hr hq hsmall ρ y₁ hP,
-      ← S.coe_stepAverage_eq_avgM_centreChild hi hr hq hsmall ρ y₁ hP₀]
-    exact hM
-  have key := H t V₀.toConfig V.toConfig (S.centreChild i hi y₁) ρ α₀ α₁ hn V₀.isGField_toConfig
-    V.isGField_toConfig hα₀ (hα.trans (min_le_left _ _)) (by rw [hα']; exact hB V₀ hP₀)
-    (by rw [hα']; exact hB V hP)
-    (hT y₁ (Or.inl rfl) (RetainedAxialSmallness.left_subset _ _ _))
-    (by rw [hc₁]; exact hT _ (Or.inr rfl) (hc₁ ▸ RetainedAxialSmallness.right_subset _ _ _))
-    hAvg ⟨z, σ, true⟩ ((S.mem_twoBlocks_centreChild_iff hi).2 hz)
-    ((S.mem_twoBlocks_centreChild_iff hi).2 hz')
-  exact key
 
 end WilsonLoop
 

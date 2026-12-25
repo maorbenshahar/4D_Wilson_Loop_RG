@@ -16,8 +16,9 @@ between one block of order one of the lattices of `Scales` and upstream's block 
 the block, used by the forms of the lemma in the notions of this library:
 `exists_norm_mul_inv_sub_one_le_of_transport_eq_of_norm_le` and
 `exists_norm_mul_inv_sub_one_le_of_transport_eq` (`Core/AxialSmallnessOp.lean`) for the bonds in
-one block, and `exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage`
-(`Core/AxialSmallnessBetween.lean`) for the two blocks of a bond.
+one block, and `exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage_of_norm_le` and
+`exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage`
+(`Core/AxialSmallnessBetweenOp.lean`) for the two blocks of a bond.
 
 ## Main statements
 
