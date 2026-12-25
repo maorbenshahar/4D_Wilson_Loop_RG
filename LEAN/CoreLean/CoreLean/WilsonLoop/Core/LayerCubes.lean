@@ -1,7 +1,7 @@
 module
 
+public import CoreLean.WilsonLoop.Core.CubeUnion
 public import CoreLean.WilsonLoop.Core.MinimalSequence
-public import CoreLean.WilsonLoop.Core.StepRegions
 public import CoreLean.WilsonLoop.Core.WallGraph
 public import CoreLean.WilsonLoop.Lattice
 public import CoreLean.WilsonLoop.Lattice.ConfigCast
@@ -40,9 +40,7 @@ bonds is `(C.pi j hj).cubeOf`.
   block of the point (`CoreLean.WilsonLoop.Scales.pointCube_cubeOf`).
 * `CoreLean.WilsonLoop.Scales.pointCube_eq_cubeOf_cast_scaleSite`: the cube of `y` is the cube of
   the fine site `L^j y`.
-* `CoreLean.WilsonLoop.Scales.touch_pointCube_add_unit`,
-  `CoreLean.WilsonLoop.Scales.touch_of_mem_endCubes_singleton`: the cubes of two neighbouring points
-  touch, and so do the cubes which contain the ends of a bond of `T^{(j)}` (`Scales.endCubes`).
+* `CoreLean.WilsonLoop.Scales.touch_pointCube_add_unit`: the cubes of two neighbouring points touch.
 * `CoreLean.WilsonLoop.CubeSystem.cellCube_eq_parent`,
   `CoreLean.WilsonLoop.CubeSystem.cellCube_eq_cubeOf_centre`,
   `CoreLean.WilsonLoop.CubeSystem.cellCube_eq_cubeOf_cast_scaleSite`,
@@ -52,7 +50,7 @@ bonds is `(C.pi j hj).cubeOf`.
 
 * [WL] (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`), `sec:localisation-expansion`, property (b), and "The
   step from order zero" (the cube `Δ_b` of the initial site of a bond).
-* Core (`BALABAN_CORE.tex`), `def:lattices`(iii), (iv), `def:localisation`(iv),
+* Core (`BALABAN_CORE.tex`), `def:lattices`(ii)–(iv), `def:localisation`(iv),
   `def:step-regions`(vi).
 -/
 
@@ -76,7 +74,7 @@ theorem centre_cells_eq_cast_scaleSite (hj : j ≤ S.k) (y : Site (S.cellNum j))
   exact congrArg _ (S.L_pow_mul_cellNum (by omega)).symm
 
 /-- **The cube of a grid `g` of the fine lattice which contains a point `y` of `T^{(j)}`** (Core,
-`def:lattices`(ii), (iii); `def:step-regions`(vi) for the ends of a bond), the centre `L^j y` of the
+`def:lattices`(ii)–(iv); `def:step-regions`(vi) for the ends of a bond), the centre `L^j y` of the
 block `B^j(y)` (`Scales.cells`).  If the side of `g` is a multiple of that of the cells, it is the
 parent of the cell of `y` (`pointCube_eq_parent`). -/
 def pointCube (j : ℕ) (hj : j ≤ S.k) (g : CubeGrid S.size) (y : (S.cells j hj).Idx) : g.Idx :=
@@ -109,40 +107,14 @@ theorem pointCube_eq_cubeOf_cast_scaleSite (y : Site (S.cellNum j)) :
       g.cubeOf ((scaleSite (S.L ^ j) y).cast (S.L_pow_mul_cellNum (by omega))) :=
   congrArg g.cubeOf (S.centre_cells_eq_cast_scaleSite hj y)
 
-/-! ### The cubes of the ends of a bond -/
-
-section Bonds
-
-open Cubes CubeGrid Finset
-
-/-- The cubes which contain an end of a bond of `T^{(j)}` are the cubes of its two ends. -/
-theorem mem_endCubes_singleton {b : Fin 4 × Site (S.cellNum j)} {c : g.Idx} :
-    c ∈ S.endCubes j hj g {b} ↔
-      S.pointCube j hj g b.2 = c ∨ S.pointCube j hj g (b.2 + unit _ b.1) = c := by
-  rw [mem_endCubes]
-  simp only [mem_singleton, exists_eq_left]
-  rfl
-
 /-- **The cubes of two neighbouring points touch** (or are equal), in a grid whose side is a
 multiple of that of the cells. -/
 theorem touch_pointCube_add_unit (hg : (S.cells j hj).side ∣ g.side) (y : (S.cells j hj).Idx)
     (μ : Fin 4) :
-    Touch (S.pointCube j hj g y) (S.pointCube j hj g (y + unit (S.cells j hj).num μ)) := by
+    Cubes.Touch (S.pointCube j hj g y) (S.pointCube j hj g (y + unit (S.cells j hj).num μ)) := by
   rw [pointCube_eq_parent hg, pointCube_eq_parent hg]
-  exact Touch.parent hg (touch_of_adj (wallGraph_adj_add_unit
+  exact CubeGrid.Touch.parent hg (Cubes.touch_of_adj (wallGraph_adj_add_unit
     (add_unit_ne (S.two_le_cellNum j) y μ)))
-
-/-- **The cubes of the ends of a bond of `T^{(j)}` touch each other**, in a grid whose side is a
-multiple of that of the cells: the ends lie in one cube or in two which touch. -/
-theorem touch_of_mem_endCubes_singleton (hg : (S.cells j hj).side ∣ g.side)
-    {b : Fin 4 × Site (S.cellNum j)} {c c' : g.Idx} (hc : c ∈ S.endCubes j hj g {b})
-    (hc' : c' ∈ S.endCubes j hj g {b}) : Touch c c' := by
-  have h := touch_pointCube_add_unit hg b.2 b.1
-  rcases mem_endCubes_singleton.1 hc with rfl | rfl <;>
-    rcases mem_endCubes_singleton.1 hc' with rfl | rfl
-  exacts [near_refl _ _, h, h.symm, near_refl _ _]
-
-end Bonds
 
 end Scales
 

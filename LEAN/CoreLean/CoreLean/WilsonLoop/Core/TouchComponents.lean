@@ -37,9 +37,11 @@ wall.
 * `IsTouchClosed.box_subset`: a box of cubes in `U` which meets `X` lies in `X`.
 * `IsTouchClosed.component_inter`: the wall components of a union `A ⊆ U` in `X` are those of
   `A ∩ X`.
-* `CubeGrid.biUnion_refine_touchComponents`, `CubeGrid.refine_sdiff_refine_eq_biUnion`: the cubes of
-  a finer grid in a union `U`, and those in a union `D` off a union `Ω`, divide into those in the
-  components of `U`, and of the complement of `Ω`.
+* `CubeGrid.pairwiseDisjoint_refine_touchComponents`, `CubeGrid.biUnion_refine_touchComponents`: the
+  cubes of any other grid (`CubeGrid.refine`) in a union `U` divide into those in the components of
+  `U`, which are pairwise disjoint sets.
+* `CubeGrid.refine_sdiff_refine_eq_biUnion`: those in a union `D` off a union `Ω` divide into those
+  in the components of the complement of `Ω`.
 
 ## References
 
