@@ -520,6 +520,7 @@ public import CoreLean.WilsonLoop.Core.ExpFieldTranslation
 public import CoreLean.WilsonLoop.Core.ExpansionFamily
 public import CoreLean.WilsonLoop.Core.ExpansionFamilyGrid
 public import CoreLean.WilsonLoop.Core.ExpansionFamilyLocality
+public import CoreLean.WilsonLoop.Core.ExpansionOfMinimiser
 public import CoreLean.WilsonLoop.Core.ExplicitConditions
 public import CoreLean.WilsonLoop.Core.ExplicitLayerBounds
 public import CoreLean.WilsonLoop.Core.ExplicitStep
@@ -1614,6 +1615,7 @@ public import CoreLean.WilsonLoop.Core.TermStepIdentity
 public import CoreLean.WilsonLoop.Core.TestFactorisation
 public import CoreLean.WilsonLoop.Core.TestsAtMinimiserConstants
 public import CoreLean.WilsonLoop.Core.ThirdLinkBase
+public import CoreLean.WilsonLoop.Core.ThirdLinkIdentity
 public import CoreLean.WilsonLoop.Core.TopAverageLog
 public import CoreLean.WilsonLoop.Core.TopCoarseBounds
 public import CoreLean.WilsonLoop.Core.TopFibreBounds
