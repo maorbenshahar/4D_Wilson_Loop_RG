@@ -68,7 +68,7 @@ the operation (`def:history`(iii)).
   the order `0`, where the operation treats no component (`RChoice.one_le_of_mem`).
 * **The history set** asks, of the base point, the history of `τ_t` and `χ_n(Ω_n) ≠ 0`: these are
   `def:history`(iii)(a) for the data of `τ_t` with `V_n` the block field.  The clauses
-  `IsDensityTerm.hasHistory_of_mem` and `IsDensityTerm.ae_history` are proved for the terms of the
+  `IsDensityTerm.hasHistories` and `IsDensityTerm.ae_history` are proved for the terms of the
   run (`Core/RIntegratedHistory.lean`, `Core/RIntegratedCoreTerm.lean`).
 * **Comparing with the old term.**  Compare the components of a new term with those of `τ_t`
   through `state_rOperationCoreTerm`, `data_rOperationCoreTerm`, `fluct_rOperationCoreTerm` and

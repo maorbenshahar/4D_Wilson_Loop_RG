@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.CarriedFactor
 public import CoreLean.WilsonLoop.Core.DensityComplexIntegral
 public import CoreLean.WilsonLoop.Core.LabelValue
 public import CoreLean.WilsonLoop.Core.RIntegratedFactor
+public import CoreLean.WilsonLoop.Core.RIntegratedHistory
 public import CoreLean.WilsonLoop.Core.ROperationTestBound
 
 /-!
@@ -39,13 +40,14 @@ terms of a density of the Core.
   The hypotheses on the terms are `Density.IsIntegratedOutSetting`.
 * `Density.isPositive_rCoreMean`: the positivity.
 * `Density.integrable_integrand_term_rCoreMean`: the new terms are finite measures.
+* `Density.hasHistories_term_rCoreMean`: their data have histories (`def:history`(iii)).
 * `Density.hasHistorySupport_term_rCoreMean`, `Density.isBigO_integrand_term_rCoreMean`: they are
   carried by their history sets, and dominated by their test functions (`def:density`(iv)).
 
 ## References
 
-* Core, `def:r-operation`, `eq:joint-operation`, `lem:r-integrals`, `lem:r-term`,
-  `thm:r-operation`(i), (v), `def:density`(iv), `lem:box-tests`; Supplement,
+* Core, `def:history`(iii), `def:r-operation`, `eq:joint-operation`, `lem:r-integrals`,
+  `lem:r-term`, `thm:r-operation`(i), (v), `def:density`(iv), `lem:box-tests`; Supplement,
   `S-prop:ensemble-operation`; [WL] `eq:carried-step`.
 -/
 
@@ -166,7 +168,7 @@ end Definition
 variable {D : ∀ i : J, (F i).ROperationData P} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {s : ℝ}
   {c : DensityConstants C G} {𝔱 : TransportRule G C.toScales}
 
-/-! ### The supports and the domination -/
+/-! ### The histories, the supports and the domination -/
 
 /-- **The new terms are carried by their history sets and the supports of their test functions**
 (Core, `def:density`(iv), `thm:r-operation`(i), `lem:box-tests`), for the integrals of the
@@ -179,6 +181,21 @@ theorem hasHistorySupport_term_rCoreMean (hD : ∀ i, (D i).IsConstruction hL �
     ((rCoreMean D hL 𝔫 s c 𝔱).term p).HasHistorySupport c :=
   ((hD p.1).hasHistorySupport_rCoreTerm (h p.1) (hb p.1) h𝔫
     p.2.2.treatsSmallOld).mulIntegrand _ measurable_const
+
+/-- **The data of the new terms have a history at the points of their history sets** (Core,
+`def:history`(iii), `def:density`(iv) for `thm:r-operation`), for the integrals of the construction
+and an operation with the numbers which the histories record, if the data of the terms of `ϱ` have,
+their datum `V_n` on the bonds with an end in `Ω_n` is the block field, and their state is local
+component by component (`ROperationData.hasHistories_rCoreTerm`). -/
+theorem hasHistories_term_rCoreMean (hD : ∀ i, (D i).IsConstruction hL 𝔫 s)
+    (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (hP : c.op n = P) (hs : c.boxSmallness = s)
+    (hF : ∀ i, (F i).ComponentLocal) (hhist : ∀ i, (ϱ.term i).HasHistories c)
+    (hdata : ∀ i x, ∀ b ∈ (ϱ.term i).innerBonds,
+      (ϱ.term i).data x n b.1 b.2 = (ϱ.term i).toBlock x b.1 b.2)
+    (p : (rCoreMean D hL 𝔫 s c 𝔱).Index) : ((rCoreMean D hL 𝔫 s c 𝔱).term p).HasHistories c :=
+  have hρ := p.2.2.treatsSmallOld
+  (DensityTerm.ComponentForm.ROperationData.hasHistories_rCoreTerm h𝔫 hP hs hρ
+    ((hD p.1).isOverSlab_first hρ) (hF p.1) (hhist p.1) (hdata p.1)).mulIntegrand _ measurable_const
 
 /-- **The new terms are dominated by their test functions** (Core, `lem:box-tests`,
 `thm:r-operation`(v), `def:density`(iv)), for the integrals of the construction, terms dominated by

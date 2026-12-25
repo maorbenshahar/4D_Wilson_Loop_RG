@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.StepBoxTests
+public import CoreLean.WilsonLoop.Core.CarriedFactor
 
 /-!
 # The new terms of a step have their history sets — `def:density`(iv), `lem:step-term`
@@ -15,11 +15,12 @@ off it and where `χ_{n+1}(Ω_{n+1})` does, if the old term has these properties
 ## Main statements
 
 * `CoreTerm.HasHistories.newStepTerm`: the data of a new term have a history at the points of
-  its history set (the clause `IsDensityTerm.hasHistory_of_mem`).
+  its history set (the clause `IsDensityTerm.hasHistories`).
 * `CoreTerm.HasHistorySupport.newStepTerm`: a new term is carried by its history set and the support
   of `χ_{n+1}(Ω_{n+1})`, under the hypotheses with which the step carries a factor.
 * `Density.hasHistories_term_step`, `Density.hasHistorySupport_term_step`: the same for the
-  terms of the step on a density.
+  terms of the step on a density; `Density.hasHistories_term_stepOpt`,
+  `Density.hasHistorySupport_term_stepOpt`: with optional step data.
 
 ## Implementation notes
 
@@ -123,7 +124,7 @@ theorem hasHistory_of_mem_stepTermHistory (hf : f.StateLocal) (ht : t.HasHistori
     (fun V hV hVF ↦ hf.data_fibrePoint_restrict _ hVF ▸ ht _ hV) hw hAin
 
 /-- **The data of the new term have a history at the points of its history set**: the clause
-`IsDensityTerm.hasHistory_of_mem` for `newStepTerm` (`hasHistory_of_mem_stepTermHistory`). -/
+`IsDensityTerm.hasHistories` for `newStepTerm` (`hasHistory_of_mem_stepTermHistory`). -/
 theorem HasHistories.newStepTerm (ht : t.HasHistories c) (hf : f.StateLocal) :
     (t.newStepTerm c f T hT Ω R t' Λ).HasHistories c :=
   fun _ hy ↦ hasHistory_of_mem_stepTermHistory hf ht hy
@@ -187,6 +188,24 @@ theorem hasHistorySupport_term_step (hf : ∀ i, (ϱ.term i).StepFactorHyp c (σ
     (hs : ∀ i, (ϱ.term i).HasHistorySupport c) (p : (ϱ.step σ).Index) :
     ((ϱ.step σ).term p).HasHistorySupport c :=
   (hs p.1).newStepTerm (hf p.1) p.2.R_subset
+
+/-- **The data of the terms of `T ϱ` have a history at the points of their history sets** (Core,
+`def:density`(iv), `lem:step-term`), if those of the terms of `ϱ` have and the forms of the step
+data are local (`hasHistories_term_step`); without step data `T ϱ` has no terms. -/
+theorem hasHistories_term_stepOpt :
+    ∀ {o : Option (ϱ.StepData c hk)}, (∀ σ ∈ o, ∀ i, (σ.componentForm i).StateLocal) →
+      (∀ i, (ϱ.term i).HasHistories c) → ∀ p, ((ϱ.stepOpt o).term p).HasHistories c
+  | none, _, _, p => p.elim
+  | some σ, hσ, h, p => hasHistories_term_step (hσ σ rfl) h p
+
+/-- **The terms of `T ϱ` are carried by their history sets** (Core `lem:step-term`,
+`def:density`(iv)) and the supports of their test functions, if those of `ϱ` are and the step data
+carry bounded factors (`hasHistorySupport_term_step`); without step data `T ϱ` has no terms. -/
+theorem hasHistorySupport_term_stepOpt :
+    ∀ {o : Option (ϱ.StepData c hk)}, (∀ σ ∈ o, σ.FactorHyp) →
+      (∀ i, (ϱ.term i).HasHistorySupport c) → ∀ p, ((ϱ.stepOpt o).term p).HasHistorySupport c
+  | none, _, _, p => p.elim
+  | some σ, hσ, h, p => hasHistorySupport_term_step (hσ σ rfl) h p
 
 end Density
 

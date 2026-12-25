@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.RIntegratedHistory
+public import CoreLean.WilsonLoop.Core.RIntegratedMean
 public import CoreLean.WilsonLoop.Core.StepTermHistory
 public import CoreLean.WilsonLoop.Proof.HistoryDensity
 
@@ -13,16 +13,14 @@ integrand vanishes off the set and where the test function `χ_n(Ω_n)` does.  T
 two properties for the terms of the densities of a run of the construction (`RunData.run`), by
 induction on the order: the step makes the history sets of its new terms by `def:history`(ii)
 (`Core/StepTermHistory.lean`), and the operation `𝐑` keeps the two properties
-(`Core/RIntegratedHistory.lean`, `Density.hasHistorySupport_term_rCoreMean`).
+(`Density.hasHistories_term_rCoreMean`, `Density.hasHistorySupport_term_rCoreMean`,
+`Core/RIntegratedMean.lean`).
 
 ## Main statements
 
-* `Density.hasHistories_term_rCoreMean`: the data of the terms of `𝐑ϱ` have a history at the
-  points of their history sets, if those of the terms of `ϱ` have.
-* `Density.hasHistorySupport_term_stepOpt`: the terms of `T ϱ` are carried by their history sets and
-  the supports of their test functions, if those of `ϱ` are.
-* `RunData.hasHistories_term_next`, `RunData.hasHistories_term_run`: the same for one step
-  `𝐑 F T ϱ` of the construction and for the densities of a run.
+* `RunData.hasHistories_term_next`, `RunData.hasHistories_term_run`: the data of the terms of one
+  step `𝐑 F T ϱ` of the construction, and of the densities of a run, have a history at the points of
+  their history sets.
 * `RunData.hasHistorySupport_term_run`: the terms of the densities of a run are carried by their
   history sets and the supports of their test functions, if the steps carry bounded factors.
 
@@ -42,41 +40,6 @@ namespace WilsonLoop
 
 variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {n : ℕ}
 
-namespace Density
-
-variable {ϱ : Density C G n}
-
-/-- **The data of the terms of `𝐑ϱ` have a history at the points of their history sets** (Core,
-`def:history`(iii), `def:density`(iv) for `thm:r-operation`), for the integrals of the construction
-and an operation with the numbers which the histories record, if the data of the terms of `ϱ` have,
-their datum `V_n` on the bonds with an end in `Ω_n` is the block field, and their state is local
-component by component (`ROperationData.hasHistories_rCoreTerm`). -/
-theorem hasHistories_term_rCoreMean {P : ROperationParams}
-    {F : ∀ i, (ϱ.term i).ComponentForm} {J : Set ϱ.Index} {D : ∀ i : J, (F i).ROperationData P}
-    {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {s : ℝ} {c : DensityConstants C G}
-    {𝔱 : TransportRule G C.toScales} (hD : ∀ i, (D i).IsConstruction hL 𝔫 s)
-    (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (hP : c.op n = P) (hs : c.boxSmallness = s)
-    (hF : ∀ i, (F i).ComponentLocal)
-    (hhist : ∀ i, (ϱ.term i).HasHistories c)
-    (hdata : ∀ i x, ∀ b ∈ (ϱ.term i).innerBonds,
-      (ϱ.term i).data x n b.1 b.2 = (ϱ.term i).toBlock x b.1 b.2)
-    (p : (rCoreMean D hL 𝔫 s c 𝔱).Index) :
-    ((rCoreMean D hL 𝔫 s c 𝔱).term p).HasHistories c :=
-  have hρ := p.2.2.treatsSmallOld
-  DensityTerm.ComponentForm.ROperationData.hasHistories_rCoreTerm h𝔫 hP hs hρ
-    ((hD p.1).isOverSlab_first hρ) (hF p.1) (hhist p.1) (hdata p.1)
-
-/-- **The terms of `T ϱ` are carried by their history sets** (Core `lem:step-term`,
-`def:density`(iv)) and the supports of their test functions, if those of `ϱ` are and the step data
-carry bounded factors (`hasHistorySupport_term_step`); without step data `T ϱ` has no terms. -/
-theorem hasHistorySupport_term_stepOpt {c : DensityConstants C G} {hk : n < C.k} :
-    ∀ {o : Option (ϱ.StepData c hk)}, (∀ σ ∈ o, σ.FactorHyp) →
-      (∀ i, (ϱ.term i).HasHistorySupport c) → ∀ p, ((ϱ.stepOpt o).term p).HasHistorySupport c
-  | none, _, _, p => p.elim
-  | some σ, hσ, h, p => hasHistorySupport_term_step (hσ σ rfl) h p
-
-end Density
-
 namespace RunData
 
 variable (𝔇 : RunData C G)
@@ -84,24 +47,22 @@ variable (𝔇 : RunData C G)
 /-- **The data of the terms of `𝐑 F T ϱ` have a history at the points of their history sets** (Core,
 `def:history`(ii), (iii), `def:density`(iv), `thm:inductive`), if those of the terms of `ϱ` have and
 their state is local, on the fibres and component by component: the step
-(`CoreTerm.HasHistories.newStepTerm`), the factor, which changes the integrand only, and the
-operation (`Density.hasHistories_term_rCoreMean`), the datum `V_{n+1}` of a new term of the
-step being its block field (`CoreTerm.HasAveragedData.data_self`). -/
+(`Density.hasHistories_term_stepOpt`), the factor, which changes the integrand only
+(`CoreTerm.HasHistories.mulIntegrand`), and the operation (`Density.hasHistories_term_rCoreMean`),
+the datum `V_{n+1}` of a new term of the step being its block field
+(`CoreTerm.HasAveragedData.data_self`). -/
 theorem hasHistories_term_next {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).ComponentForm}
     {hk : n < C.k} (hf : ∀ i, (f i).StateLocal) (hf' : ∀ i, (f i).ComponentLocal)
     (hd : ∀ i, (ϱ.term i).HasAveragedData 𝔇.c.cubeTest.hr)
     (h : ∀ i, (ϱ.term i).HasHistories 𝔇.c) (a : ℝ) (p : (𝔇.next f hk a).Index) :
-    ((𝔇.next f hk a).term p).HasHistories 𝔇.c := by
-  have key : ∀ o : Option (ϱ.StepData 𝔇.c hk),
-      (∀ σ ∈ o, ∀ i, (σ.componentForm i).StateLocal) → ∀ i : ((ϱ.stepOpt o).mulFactor a).Index,
-        (((ϱ.stepOpt o).mulFactor a).term i).HasHistories 𝔇.c
-    | none, _, i => i.elim
-    | some σ, hσ, i => Density.hasHistories_term_step (σ := σ) (hσ σ rfl) h i
-  exact Density.hasHistories_term_rCoreMean (ϱ := 𝔇.fresh f hk a) (D := 𝔇.nextData f hk a)
+    ((𝔇.next f hk a).term p).HasHistories 𝔇.c :=
+  Density.hasHistories_term_rCoreMean (ϱ := 𝔇.fresh f hk a) (D := 𝔇.nextData f hk a)
     (Density.isConstruction_constructionROperationData _ _ _ _ _) rfl rfl rfl
     (Density.componentLocal_stepOptComponentForm a _ fun _ hσ i ↦
       (𝔇.isConstruction_of_mem_stepData hσ).2.2.componentForm_eq i ▸ hf' i)
-    (key _ fun _ hσ i ↦ (𝔇.isConstruction_of_mem_stepData hσ).2.2.componentForm_eq i ▸ hf i)
+    (fun i ↦ (Density.hasHistories_term_stepOpt (fun _ hσ i ↦
+      (𝔇.isConstruction_of_mem_stepData hσ).2.2.componentForm_eq i ▸ hf i) h i).mulIntegrand _
+        (CoreTerm.measurable_historyFactor _ a))
     (fun i x b _ ↦ congrFun₂
       ((Density.hasAveragedData_term_mulFactor_stepOpt hd a _ i).data_self x) b.1 b.2) p
 
