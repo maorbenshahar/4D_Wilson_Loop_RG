@@ -73,7 +73,7 @@ namespace RChoice
 
 variable {ρ : ℓ.RChoice} {hρ : ρ.TreatsSmallOld P} {εStar : ℝ} {Kd : BackgroundFieldNumbers}
   {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ : ℝ} {V W₀ : Data G C.toScales}
-  {VΛ Vn : GField G (C.cellNum n)} {B₃ B₆ : ℝ}
+  {VΛ Vn : GField G (C.cellNum n)} {B₃ : ℝ}
 
 /-! ### The rows of (ii) -/
 
@@ -81,11 +81,10 @@ omit [CompactSpace G.carrier] in
 /-- **The rows of (ii) vanish off the boxes** (Core, `prop:chain-identities`(ii): `𝔟_Λ` is
 supported on the bonds with an end in `Λ_𝒳`): on a bond of a layer of the new sequence with no end
 in `Λ_𝒳`, `𝖵^Λ = 𝖵^n`, if `V_n` equals `V''` on the bonds of `T^{(n)}` with an end in `𝒵` and none
-in `Λ_𝒳` (`newData_self_eq_chainBoxData_self`). -/
+in `Λ_𝒳` (`EqOffTreatedBoxes`, `newData_self_eq_chainBoxData_self`). -/
 theorem dataRows_chainBoxData_newData_toLBond_of_notMem
-    (hVn : ∀ b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedRegion ρ.treated),
-      b ∉ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P ρ.treated) → Vn b.1 b.2 = V n b.1 b.2)
-    {j : ℕ} (hj : j ≤ C.k) {b : Fin 4 × Site (C.cellNum j)}
+    (hVn : ℓ.EqOffTreatedBoxes P ρ.treated V Vn) {j : ℕ} (hj : j ≤ C.k)
+    {b : Fin 4 × Site (C.cellNum j)}
     (hb : b ∈ (hρ.chainNewSeq hL).layerBonds j hj)
     (hΛ : b ∉ C.bondsMeeting j hj (ℓ.treatedBoxRegion P ρ.treated)) :
     (hρ.chainNewSeq hL).dataRows (ℓ.chainBoxData P ρ.treated V VΛ) (ρ.newData V Vn)
@@ -169,7 +168,7 @@ theorem exists_chainBoxMember_eq (H : ρ.ChainHyp 𝔟 hL hρ εStar Kd K ε₁ 
     {U : GField G C.size}
     (hU : SupportField.restrict (ℓ.chainNewSupport ρ.treated) U = ρ.chainNewMember 𝔟 hL hρ V Vn)
     (hbase : (hρ.chainNewSeq hL).IsSupportBackgroundBase 𝔟.hG (ℓ.chainNewSupport ρ.treated)
-      𝔟.a₀v (ρ.newData V Vn) U (Kd.Cd * ε₁) B₆) :
+      𝔟.a₀v (ρ.newData V Vn) U (Kd.Cd * ε₁) Kd.B₆) :
     ∃ w : Site (SequenceAverages.N0 (hρ.chainNewSeq hL).toSeqDom) →
         (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, w x ∈ G.carrier) ∧
       (hρ.chainBoxMember 𝔟 hL V VΛ).toSupported (hρ.chainNewSeq hL).toSeqDom
@@ -178,7 +177,12 @@ theorem exists_chainBoxMember_eq (H : ρ.ChainHyp 𝔟 hL hρ εStar Kd K ε₁ 
           (Site.cast (hρ.chainNewSeq hL).size_eq_N0 ''
             ((ℓ.chainNewSupport ρ.treated : Finset (Site C.size)) : Set (Site C.size)))
           (((hρ.chainNewSeq hL).supportMovedConfig 𝔟.hG (ℓ.chainNewSupport ρ.treated)
-            (ℓ.chainBoxData P ρ.treated V VΛ) (ρ.newData V Vn) U (Kd.Cd * ε₁) B₆).gauge w) := by
+            (ℓ.chainBoxData P ρ.treated V VΛ) (ρ.newData V Vn) U (Kd.Cd * ε₁) Kd.B₆).gauge w) := by
+  -- The ingredients from (H1), (H2): the rows lie in the polydisc of radius `C_dε₁ ≤ a^v_1`, and
+  -- the quotients `V_n(V^r_Λ)⁻¹` in the ball of radius `r_G`, where the logarithm is read on `G`.
+  have _ := H.norm_dataRows_chainBoxData_newData_le
+  have _ := H.Cd_mul_ε₁_le_a₁v
+  have _ := @norm_box_sub_one_le
   sorry
 
 /-- **The identity (i) of the chain** (Core, `prop:chain-identities`(i)): under (H1)–(H3), for a
@@ -198,7 +202,7 @@ theorem exists_chainOuterMember_eq (H : ρ.ChainHyp 𝔟 hL hρ εStar Kd K ε�
     (hU : SupportField.restrict (ℓ.chainNewSupport ρ.treated) U = hρ.chainBoxMember 𝔟 hL V VΛ)
     (hbase : (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).IsSupportBackgroundBase 𝔟.hG
       (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus) 𝔟.a₀v (hρ.chainOuterAverages 𝔟 hL V VΛ) U
-      (Kd.Cd * ε₁) B₆) :
+      (Kd.Cd * ε₁) Kd.B₆) :
     ∃ w : Site (SequenceAverages.N0
         (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).toSeqDom) →
         (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, w x ∈ G.carrier) ∧
@@ -213,7 +217,12 @@ theorem exists_chainOuterMember_eq (H : ρ.ChainHyp 𝔟 hL hρ εStar Kd K ε�
               Set (Site C.size)))
           (((hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).supportMovedConfig 𝔟.hG
             (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus) (ℓ.chainCutData P ρ.treated V W₀)
-            (hρ.chainOuterAverages 𝔟 hL V VΛ) U (Kd.Cd * ε₁) B₆).gauge w) := by
+            (hρ.chainOuterAverages 𝔟 hL V VΛ) U (Kd.Cd * ε₁) Kd.B₆).gauge w) := by
+  -- The ingredients from (H1), (H2): the rows lie in the polydisc of radius `C_dε₁ ≤ a^v_1`, and
+  -- the quotients `𝖵^c(𝖵^Λ_𝒴)⁻¹` in the ball of radius `r_G`, where the logarithm is read on `G`.
+  have _ := H.norm_dataRows_chainCutData_chainOuterAverages_le
+  have _ := H.Cd_mul_ε₁_le_a₁v
+  have _ := @norm_outer_sub_one_le
   sorry
 
 end ChainHyp

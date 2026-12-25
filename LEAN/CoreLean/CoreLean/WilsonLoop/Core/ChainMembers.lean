@@ -294,13 +294,20 @@ theorem chainBoxData_of_ne {i : ℕ} (hin : i ≠ n) : ℓ.chainBoxData P 𝒳 V
   · exact Data.piecewise_apply_of_notMem hi fun hb ↦ hin (mem_chainBoxBonds.1 hb).1
   · exact congrFun (congrFun (Data.piecewise_apply_of_not_le _ _ hi) μ) y
 
+variable (ℓ P 𝒳) in
+/-- **The field after the operation equals `V''` off the boxes** (Core, the paragraph before
+`eq:chain-box-field`: the operation changes the field on the bonds with an end in `Λ_𝒳` only): the
+gauge field `V_n` of `T^{(n)}` equals the data `V = V''` of the scale `n` on the bonds of `T^{(n)}`
+with an end in `𝒵` and none in `Λ_𝒳`. -/
+def EqOffTreatedBoxes (V : Data G C.toScales) (Vn : GField G (C.cellNum n)) : Prop :=
+  ∀ b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedRegion 𝒳),
+    b ∉ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P 𝒳) → Vn b.1 b.2 = V n b.1 b.2
+
 /-- **`𝖵^n` agrees with `𝖵^Λ` off the bonds with an end in `Λ_𝒳`** (Core, the remark after
 `def:chain-members`), for a field `V_n` which equals `V''` on the bonds of `T^{(n)}` with an end in
-`𝒵` and none in `Λ_𝒳`. -/
+`𝒵` and none in `Λ_𝒳` (`Label.EqOffTreatedBoxes`). -/
 theorem newData_self_eq_chainBoxData_self {ρ : ℓ.RChoice} (hρ : ρ.treated = 𝒳)
-    {Vn : GField G (C.cellNum n)}
-    (hVn : ∀ b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedRegion 𝒳),
-      b ∉ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P 𝒳) → Vn b.1 b.2 = V n b.1 b.2)
+    {Vn : GField G (C.cellNum n)} (hVn : ℓ.EqOffTreatedBoxes P 𝒳 V Vn)
     {y : Site (C.cellNum n)}
     (h : (μ, y) ∉ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P 𝒳)) :
     ρ.newData V Vn n μ y = ℓ.chainBoxData P 𝒳 V VΛ n μ y := by

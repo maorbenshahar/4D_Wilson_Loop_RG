@@ -1,8 +1,8 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BondLogDeviation
 public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.DeviationTest
-public import CoreLean.WilsonLoop.Core.LocalDeviationTest
 public import CoreLean.WilsonLoop.Core.SupportBackgroundBase
 
 /-!
@@ -51,11 +51,14 @@ data `𝖵^c`, so that `B_1` vanishes there (the data `𝖵^Λ` and `𝖵^n` agr
   `CriticalExpansionNumbers` are parameters, as the numbers of `thm:minimiser` are in
   `MinimiserExists`; the theorems which provide them instantiate them.
 * **The logarithm of (H2)** is the series `bondLog`, which is `0` off its domain of convergence;
-  (H2) therefore states, with the bounds of `B_Λ` and `B_1`, that their arguments lie in the ball
-  of radius `r_G` about `1`, where the Core reads its logarithm on `G` (`lem:logarithm`(ii), (iii);
-  see the docstring of `Label.RChoice.ChainHyp`).
+  (H2) therefore states, with the bounds of `B_Λ` and `B_1`, that their arguments lie in that
+  domain (`lem:logarithm`(i)).  With the smallness `C_dε₁ ≤ r_G`, a field of
+  `Label.RChoice.ChainHyp`, the arguments then lie in the ball of radius `r_G` about `1` where the
+  Core reads its logarithm on `G` (`lem:logarithm`(ii), (iii); `ChainHyp.norm_box_sub_one_le`,
+  `ChainHyp.norm_outer_sub_one_le`; see the docstring of `Label.RChoice.ChainHyp`).
 * **The field after the operation** `V_n` equals `V''` off the boxes in `𝒵` (the paragraph before
-  `eq:chain-box-field`); this standing property is a field of `Label.RChoice.ChainHyp`.
+  `eq:chain-box-field`, `Label.EqOffTreatedBoxes`); this standing property is a field of
+  `Label.RChoice.ChainHyp`.
 * **The identities (i), (ii)** read the function `𝓗` of `def:background-field` on a support (the
   outer part on `𝒴`, the new sequence on `W⁺ ∪ 𝒵`), at the pairs `(U_{n,Λ}, J(U_{n,Λ}))` and
   `(U_n, J(U_n))`.  Upstream has the moved minimiser on a support for its sequences `SeqDom`
@@ -72,7 +75,8 @@ data `𝖵^c`, so that `B_1` vanishes there (the data `𝖵^Λ` and `𝖵^n` agr
 ## References
 
 * Core, `prop:chain-identities`, (H1)–(H3), `eq:critical-expansion-smallness`, `def:chain-members`,
-  `eq:chain-box-field`, `thm:background-field`(i), `lem:two-minimisers`.
+  `eq:chain-box-field`, `thm:background-field`(i), `lem:two-minimisers`, `lem:logarithm`,
+  `prop:chain-regular`, `eq:a-star`.
 -/
 
 @[expose] public section
@@ -231,19 +235,23 @@ background `V^r_Λ` and the field `V_n` after the operation; with the number `ε
   cut sequence on `𝒴 ∩ W⁺`.
 * (H2) `B_Λ = (1/i) log(V_n(V^r_Λ)⁻¹)` and `B_1 = (1/i) log(𝖵^c(𝖵^Λ_𝒴)⁻¹)` are defined, and
   `‖B_Λ(c)‖ ≤ C_d ε₁` on the bonds of `T^{(n)}` with an end in `Λ_𝒳`, `‖B_1(c)‖ ≤ C_d ε₁` on the
-  bonds of the layers of the outer part.
+  bonds of the layers of the outer part; and `C_dε₁ ≤ r_G`.
 * (H3) `α₀`, `α₁` satisfy `eq:critical-expansion-smallness`, and `U_{1,2}` lies in the set `𝔘(α₀)`
   of the old sequence on `W⁺`.
 
 **The logarithm of (H2).**  The logarithm `bondLog` is the series of `lem:logarithm`(i), which
 converges on the ball `‖W - 1‖ < 1` and which is `0` off its domain of convergence (at `W = -1`
-in `SU(2)`, say).  The Core's (H2) presupposes that its logarithm is defined, and then gives
-`‖W - 1‖ ≤ ‖B‖ ≤ C_dε₁` (`lem:logarithm`(iii)); the Core reads it on `G` through
+in `SU(2)`, say).  The Core's (H2) presupposes that its logarithm is defined: (H2) states it on the
+bonds of the bounds (`bondDeviation_box_lt_one`, `bondDeviation_outer_lt_one`).  There
+`lem:logarithm`(iii) gives `‖W - 1‖ ≤ ‖B‖ ≤ C_dε₁`, and the Core reads the logarithm on `G` through
 `lem:logarithm`(ii), on the ball of radius `r_G` (where `(1/i) log W ∈ 𝔤`, which the gauge
-transformations with values in `G` of the identities need), the number `a^v_1` being reduced in
-the proof of `thm:background-field` so that `C_dε₁ ≤ C'_dε₁ ≤ a^v_1` gives such smallness.  So
-(H2) states the bound of `bondLog` together with the ball `‖W - 1‖ ≤ r_G` on the same bonds
-(`bondsDeviation_box_le`, `bondsDeviation_outer_le`).
+transformations with values in `G` of the identities need).  The Core's (H2) leaves the smallness
+`C_dε₁ ≤ r_G` which this needs implicit; it is the field `Cd_mul_ε₁_le_r`, and the ball is derived
+(`ChainHyp.norm_box_sub_one_le`, `ChainHyp.norm_outer_sub_one_le`).  Where the Core verifies (H2)
+(`prop:chain-regular`, "The fields") the fields are bounded by numbers such as `a_⋆` which
+`eq:a-star` makes at most `r_G`; the stated bound `C_dε₁`, with
+`ε₁ = max{4L², 5C_s}B₃a_⋆ ≤ L²m_⋆`, is at most `r_G` once the minimum of `eq:a-star`, which bounds
+`m_⋆`, also contains `r_G/(C_dL²)`, a number which depends on `L` and `G` only.
 
 **The constants.**  `ε_⋆`, `Kd` and `K` are parameters here; `C_d ≥ 1` and `C'_d ≥ 1 + 4C_d` are
 fields of `Kd` (`BackgroundFieldNumbers`).  The identities (i), (ii) take them from named
@@ -258,11 +266,11 @@ structure ChainHyp (εStar : ℝ) (Kd : BackgroundFieldNumbers) (K : CriticalExp
     (ε₁ α₀ α₁ : ℝ) (V W₀ : Data G C.toScales) (VΛ Vn : GField G (C.cellNum n)) : Prop where
   /-- The field `V_n` after the operation equals `V''` on the bonds of `T^{(n)}` with an end in
   `𝒵` and none in `Λ_𝒳` (Core, the paragraph before `eq:chain-box-field`). -/
-  newField_eq : ∀ b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedRegion ρ.treated),
-    b ∉ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P ρ.treated) → Vn b.1 b.2 = V n b.1 b.2
+  newField_eq : ℓ.EqOffTreatedBoxes P ρ.treated V Vn
   /-- (H1) `ε₁ > 0`. -/
   ε₁_pos : 0 < ε₁
-  /-- (H1) `ε₁ ≤ ε_⋆`. -/
+  /-- (H1) `ε₁ ≤ ε_⋆`.  The number `ε_⋆` of `lem:two-minimisers` is not defined in Lean yet, so
+  that `εStar` is a free parameter, unconstrained until it is. -/
   ε₁_le : ε₁ ≤ εStar
   /-- (H1) `C'_dε₁ ≤ a^v_1`, the condition on the constant of the data under which
   `thm:background-field` holds with `ε₁`. -/
@@ -279,24 +287,28 @@ structure ChainHyp (εStar : ℝ) (Kd : BackgroundFieldNumbers) (K : CriticalExp
   /-- (H1) `𝖵^Λ_𝒴` is regular with `ε₁` for the outer part of the cut sequence on `𝒴 ∩ W⁺`. -/
   isRegularData_outer : IsRegularData 𝔟.hr (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le)
     (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus) (hρ.chainOuterAverages 𝔟 hL V VΛ) ε₁
-  /-- (H2) `B_Λ` is defined: `‖V_n(V^r_Λ)⁻¹ - 1‖ ≤ r_G` on the bonds of `T^{(n)}` with an end in
-  `Λ_𝒳` (`lem:logarithm`(ii), (iii)). -/
-  bondsDeviation_box_le :
-    bondsDeviation (C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P ρ.treated)) Vn VΛ ≤
-      ENNReal.ofReal 𝔟.r
+  /-- (H2) `B_Λ` is defined: `‖V_n(V^r_Λ)⁻¹ - 1‖ < 1` on the bonds of `T^{(n)}` with an end in
+  `Λ_𝒳`, the domain of the series (`lem:logarithm`(i)). -/
+  bondDeviation_box_lt_one : ∀ b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P ρ.treated),
+    bondDeviation Vn VΛ b < 1
   /-- (H2) `‖B_Λ(c)‖ ≤ C_d ε₁` on the bonds of `T^{(n)}` with an end in `Λ_𝒳`. -/
   norm_boxField_le : ∀ b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P ρ.treated),
     ‖bondLog Vn VΛ b‖ ≤ Kd.Cd * ε₁
-  /-- (H2) `B_1` is defined: `‖𝖵^c(𝖵^Λ_𝒴)⁻¹ - 1‖ ≤ r_G` on the bonds of the layers of the outer
-  part (`lem:logarithm`(ii), (iii)). -/
-  bondsDeviation_outer_le : ∀ j (hj : j ≤ C.k),
-    bondsDeviation ((hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).layerBonds j hj)
-      (ℓ.chainCutData P ρ.treated V W₀ j) (hρ.chainOuterAverages 𝔟 hL V VΛ j) ≤
-      ENNReal.ofReal 𝔟.r
+  /-- (H2) `B_1` is defined: `‖𝖵^c(𝖵^Λ_𝒴)⁻¹ - 1‖ < 1` on the bonds of the layers of the outer
+  part, the domain of the series (`lem:logarithm`(i)). -/
+  bondDeviation_outer_lt_one : ∀ j (hj : j ≤ C.k),
+    ∀ b ∈ (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).layerBonds j hj,
+      bondDeviation (ℓ.chainCutData P ρ.treated V W₀ j) (hρ.chainOuterAverages 𝔟 hL V VΛ j) b < 1
   /-- (H2) `‖B_1(c)‖ ≤ C_d ε₁` on the bonds of the layers of the outer part. -/
   norm_outerField_le : ∀ j (hj : j ≤ C.k),
     ∀ b ∈ (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).layerBonds j hj,
       ‖hρ.chainOuterField 𝔟 hL V W₀ VΛ j b‖ ≤ Kd.Cd * ε₁
+  /-- (H2) The radius `C_dε₁` of the bounds is at most `r_G`, so that the arguments of the
+  logarithms lie in the ball of radius `r_G` about `1` on which the Core reads them on `G`
+  (`lem:logarithm`(ii), (iii)).  The Core's (H2) leaves this smallness implicit; where the Core
+  verifies (H2) (`prop:chain-regular`) it comes from the smallness `eq:a-star` of `a_⋆` (see the
+  docstring of the structure). -/
+  Cd_mul_ε₁_le_r : Kd.Cd * ε₁ ≤ 𝔟.r
   /-- (H3) the smallness `eq:critical-expansion-smallness`. -/
   isSmall : K.IsSmall C.L (C.L ^ 𝔟.eMc) 𝔟.M₁ α₀ α₁
   /-- (H3) `U_{1,2}` lies in the set `𝔘(α₀)` of the old sequence on `W⁺`. -/
@@ -324,22 +336,25 @@ theorem Cd_mul_ε₁_nonneg : 0 ≤ Kd.Cd * ε₁ :=
 theorem Cd_mul_ε₁_le_a₁v : Kd.Cd * ε₁ ≤ 𝔟.a₁v :=
   Kd.Cd_mul_le_of_Cd'_mul_le H.ε₁_pos.le H.Cd'_mul_le
 
-/-- (H2) `‖V_n(V^r_Λ)⁻¹ - 1‖ ≤ r_G` at a bond of `T^{(n)}` with an end in `Λ_𝒳`. -/
+/-- (H2) `‖V_n(V^r_Λ)⁻¹ - 1‖ ≤ r_G` at a bond of `T^{(n)}` with an end in `Λ_𝒳`: on the domain
+of the series, `‖V_n(V^r_Λ)⁻¹ - 1‖ ≤ ‖B_Λ‖ ≤ C_dε₁ ≤ r_G` (`lem:logarithm`(iii)). -/
 theorem norm_box_sub_one_le {b : Fin 4 × Site (C.cellNum n)}
     (hb : b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P ρ.treated)) :
     ‖(((Vn b.1 b.2 * (VΛ b.1 b.2)⁻¹ : G.carrier) : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1‖ ≤
       𝔟.r :=
-  (bondDeviation_le_ofReal_iff 𝔟.hr.pos.le).1
-    ((bondDeviation_le_bondsDeviation hb).trans H.bondsDeviation_box_le)
+  (bondDeviation_le_ofReal_iff 𝔟.hr.pos.le).1 <| bondDeviation_le_of_norm_bondLog_le
+    (H.bondDeviation_box_lt_one b hb) ((H.norm_boxField_le b hb).trans H.Cd_mul_ε₁_le_r)
 
-/-- (H2) `‖𝖵^c(𝖵^Λ_𝒴)⁻¹ - 1‖ ≤ r_G` at a bond of a layer of the outer part. -/
+/-- (H2) `‖𝖵^c(𝖵^Λ_𝒴)⁻¹ - 1‖ ≤ r_G` at a bond of a layer of the outer part: on the domain of the
+series, `‖𝖵^c(𝖵^Λ_𝒴)⁻¹ - 1‖ ≤ ‖B_1‖ ≤ C_dε₁ ≤ r_G` (`lem:logarithm`(iii)). -/
 theorem norm_outer_sub_one_le {j : ℕ} (hj : j ≤ C.k) {b : Fin 4 × Site (C.cellNum j)}
     (hb : b ∈ (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).layerBonds j hj) :
     ‖(((ℓ.chainCutData P ρ.treated V W₀ j b.1 b.2 *
       (hρ.chainOuterAverages 𝔟 hL V VΛ j b.1 b.2)⁻¹ : G.carrier) :
         (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1‖ ≤ 𝔟.r :=
-  (bondDeviation_le_ofReal_iff 𝔟.hr.pos.le).1
-    ((bondDeviation_le_bondsDeviation hb).trans (H.bondsDeviation_outer_le j hj))
+  (bondDeviation_le_ofReal_iff 𝔟.hr.pos.le).1 <| bondDeviation_le_of_norm_bondLog_le
+    (H.bondDeviation_outer_lt_one j hj b hb)
+    ((H.norm_outerField_le j hj b hb).trans H.Cd_mul_ε₁_le_r)
 
 variable [NeZero N]
 
