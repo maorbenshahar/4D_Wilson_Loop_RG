@@ -192,7 +192,7 @@ theorem IsBlochVertexFamilyAlong.comp_field {A : ∀ a, Site (K a) → Z a → V
       ((ha q).differentiableAt (by norm_num)), hwave]
   · intro u
     refine (hv.vertex₀ (t 0 u)).congr' ?_ fun _ _ ↦ rfl
-    filter_upwards [hd, ht] with a ha hta q' q
+    filter_upwards [hd, ht] with a ha hta q' q _
     rw [complexDerivMap_comp_clm (ez a) (ez₁ a) _ _ ((ha q).differentiableAt (by norm_num)),
       hwave, hta 0, torusMomentum_zero]
   · intro u u'

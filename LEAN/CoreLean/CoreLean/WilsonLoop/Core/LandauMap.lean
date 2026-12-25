@@ -342,8 +342,8 @@ theorem exists_hasBlochSymbol₂Along_chainCriticalityMap (n : ℕ) :
     (.of_forall fun m ↦ (P.analyticAt_chainCurrentAt n m).contDiffAt)
     (.of_forall fun m ↦ P.chainCurrentAt_zero n m)
     (.of_forall fun m ↦ P.isEquivariantNear_chainCurrentAt 0) ?_
-    (fun u ↦ (hg.vertex' u).isTorusSymbolAlong_diag) (hj₁.congr (fun m _ q ↦ ?_) fun _ _ ↦ rfl)
-    hj₂⟩
+    (fun u ↦ IsTorusFibreSymbolAlong.isTorusSymbolAlong_diag (hg.vertex' u))
+    (hj₁.congr (fun m _ q ↦ ?_) fun _ _ ↦ rfl) hj₂⟩
   · simpa only [starProjection_ker_chainAverageAt_zero] using he.eventually_blochFibre_zero
   · rw [(P.hasFDerivAt_chainCurrentAt n m).fderiv, LinearMap.coe_toContinuousLinearMap,
       ← RealForm.piLp_extendHom]

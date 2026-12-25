@@ -24,16 +24,14 @@ shrink as `S` grows, and a symbol read on `R(T)` may be read at the momenta shif
 (composites, inverses, transposes and linear combinations) hold on every such reading
 (`HasBlochVertexSymbolsOn.comp`, `.inverse`, `.adjoint`, `.add`, …), from the rules at one vertex
 (`IsTorusSymbolOn.blochFibre_complexDerivMap_comp`, …, `Core/VertexSymbolOn.lean`,
-`Core/VertexSymbolOnAdjoint.lean`), and the rules of `HasBlochVertexSymbolsAlong` and of
-`HasBlochVertexFibresAlong` are their two cases
-(`hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff`, `hasBlochVertexSymbolsOn_univ_iff`).
+`Core/VertexSymbolOnAdjoint.lean`).  `HasBlochVertexSymbolsAlong` and `HasBlochVertexFibresAlong`
+are `HasBlochVertexSymbolsOn` (`Core/VertexChainRule.lean`) on the two readings, so these rules
+are theirs as well.
 
 ## Main definitions
 
 * `IsShiftReading K R L`: a reading `(R(S), L)` which depends on the singular shifts `S` and
   shifts along them.
-* `HasBlochVertexSymbolsOn R L l c c' cz e e' ez G g₁ g₁' g₁₀ g₂`: the vertices of `G` at the
-  Bloch waves have the symbols `g₁`, `g₁'`, `g₁₀`, `g₂` on the readings of their singular shifts.
 
 ## Main statements
 
@@ -42,8 +40,7 @@ shrink as `S` grows, and a symbol read on `R(T)` may be read at the momenta shif
   transposes**.
 * `HasBlochVertexSymbolsOn.add`, `.neg`, `.sub`, `.const_smul`, `.add_const`, `.const_sub`: the
   rules of linear combinations.
-* `HasBlochVertexSymbolsOn.congr_of_eventuallyEq`,
-  `HasBlochVertexSymbolsAlong.congr_of_eventuallyEq`: families with the same germs at `0`.
+* `HasBlochVertexSymbolsOn.congr_of_eventuallyEq`: families with the same germs at `0`.
 
 ## References
 
@@ -104,68 +101,18 @@ variable {D D' Dz V' W' Z' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGr
   [∀ a, NormedAddCommGroup (V a)] [∀ a, NormedSpace ℝ (V a)] [∀ a, NormedAddCommGroup (W a)]
   [∀ a, NormedSpace ℝ (W a)] [∀ a, NormedAddCommGroup (Z a)] [∀ a, NormedSpace ℝ (Z a)]
 
-variable (R : Finset ℤ → Set (EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)))
-  (L : ∀ a, Site (K a) → Site (K a) → Prop)
-  (l : Filter α) (c : ∀ a, FundamentalChart (Site (K a)) D (Y a))
-  (c' : ∀ a, FundamentalChart (Site (K a)) D' (Y' a))
-  (cz : ∀ a, FundamentalChart (Site (K a)) Dz (Yz a))
-  (e : ∀ a, RealForm (V a) (Y a → V')) (e' : ∀ a, RealForm (W a) (Y' a → W'))
-  (ez : ∀ a, RealForm (Z a) (Yz a → Z'))
-
-/-- **The vertices of a family of maps of a field `z` at the Bloch waves have symbols on a reading
-of their singular shifts** (Supplement `S-sec:symbols`, "Symbols", `S-eq:vertex-symbols`): the
-fibres at the plane wave of `q'` of the derivative of first order of `G_a(q)` at `0`, at the Bloch
-waves of `q`, `-q` and `0` with the values `u` on the cell, and of the derivative of second order
-at the Bloch waves of `-q` and `q`, have the symbols `g₁(p', p) u`, `g₁'(p', p) u`, `g₁₀(p') u`
-and `g₂(p', p) u u'` on the readings `R {0, 1}`, `R {-1, 0}`, `R {0}` and `R {-1, 0, 1}` of their
-singular shifts, with the condition `L` on the labels.
-
-On `torusSymbolRegularSet` it is `HasBlochVertexSymbolsAlong`
-(`hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff`), everywhere `HasBlochVertexFibresAlong`
-(`hasBlochVertexSymbolsOn_univ_iff`). -/
-structure HasBlochVertexSymbolsOn (G : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a)
-    (g₁ g₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
-      (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W'))
-    (g₁₀ : EuclideanSpace ℝ (Fin 4) → (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W'))
-    (g₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
-      (Dz → Z') →ₗ[ℂ] (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')) : Prop where
-  /-- The vertices at the Bloch waves of `q` have the symbols `g₁`. -/
-  vertex : ∀ u, IsTorusSymbolOn l K (R {0, 1}) L (fun a q' q ↦ blochFibre (c a) (c' a)
-    (planeWave q') (complexDerivMap (ez a) (e a) (e' a) (G a q)
-      (blochWave (cz a) (planeWave q) u))) fun p' p ↦ g₁ p' p u
-  /-- The vertices at the Bloch waves of `-q` have the symbols `g₁'`. -/
-  vertex' : ∀ u, IsTorusSymbolOn l K (R {-1, 0}) L (fun a q' q ↦ blochFibre (c a) (c' a)
-    (planeWave q') (complexDerivMap (ez a) (e a) (e' a) (G a q)
-      (blochWave (cz a) (planeWave (-q)) u))) fun p' p ↦ g₁' p' p u
-  /-- The vertices at the Bloch waves of `0` have the symbols `g₁₀`. -/
-  vertex₀ : ∀ u, IsTorusSymbolOn l K (R {0}) L (fun a q' q ↦ blochFibre (c a) (c' a)
-    (planeWave q') (complexDerivMap (ez a) (e a) (e' a) (G a q)
-      (blochWave (cz a) (planeWave 0) u))) fun p' _ ↦ g₁₀ p' u
-  /-- The vertices of second order at the Bloch waves of `-q` and `q` have the symbols `g₂`. -/
-  vertex₂ : ∀ u u', IsTorusSymbolOn l K (R {-1, 0, 1}) L (fun a q' q ↦ blochFibre (c a) (c' a)
-    (planeWave q') (complexDeriv₂Map (ez a) (e a) (e' a) (G a q)
-      (blochWave (cz a) (planeWave (-q)) u) (blochWave (cz a) (planeWave q) u')))
-      fun p' p ↦ g₂ p' p u u'
-
-variable {R L l c c' cz e e' ez} {G : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a}
+variable {R : Finset ℤ → Set (EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))}
+  {L : ∀ a, Site (K a) → Site (K a) → Prop}
+  {l : Filter α} {c : ∀ a, FundamentalChart (Site (K a)) D (Y a)}
+  {c' : ∀ a, FundamentalChart (Site (K a)) D' (Y' a)}
+  {cz : ∀ a, FundamentalChart (Site (K a)) Dz (Yz a)}
+  {e : ∀ a, RealForm (V a) (Y a → V')} {e' : ∀ a, RealForm (W a) (Y' a → W')}
+  {ez : ∀ a, RealForm (Z a) (Yz a → Z')} {G : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a}
   {g₁ g₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
     (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')}
   {g₁₀ : EuclideanSpace ℝ (Fin 4) → (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')}
   {g₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
     (Dz → Z') →ₗ[ℂ] (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')}
-
-/-- **The symbols with singular points are those on `torusSymbolRegularSet`.** -/
-theorem hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff :
-    HasBlochVertexSymbolsOn torusSymbolRegularSet (TorusSymbolRegularLabels K) l c c' cz e e' ez
-        G g₁ g₁' g₁₀ g₂ ↔
-      HasBlochVertexSymbolsAlong l c c' cz e e' ez G g₁ g₁' g₁₀ g₂ :=
-  ⟨fun h ↦ ⟨h.1, h.2, h.3, h.4⟩, fun h ↦ ⟨h.1, h.2, h.3, h.4⟩⟩
-
-/-- **The fibre symbols are the symbols read everywhere.** -/
-theorem hasBlochVertexSymbolsOn_univ_iff :
-    HasBlochVertexSymbolsOn (fun _ ↦ Set.univ) (fun _ _ _ ↦ True) l c c' cz e e' ez G g₁ g₁'
-        g₁₀ g₂ ↔ HasBlochVertexFibresAlong l c c' cz e e' ez G g₁ g₁' g₁₀ g₂ :=
-  ⟨fun h ↦ ⟨h.1, h.2, h.3, h.4⟩, fun h ↦ ⟨h.1, h.2, h.3, h.4⟩⟩
 
 /-- **The symbols of the vertices depend only on the germs at `0` of the family**, eventually
 along `l`: the vertices are the derivatives at `0` (`complexDerivMap_congr_of_eventuallyEq`,
@@ -182,15 +129,6 @@ theorem HasBlochVertexSymbolsOn.congr_of_eventuallyEq
     rw [complexDerivMap_congr_of_eventuallyEq _ _ _ (ha q)]) fun _ _ ↦ rfl
   vertex₂ u u' := (h.vertex₂ u u').congr' (hG.mono fun a ha q' q _ ↦ by
     rw [complexDeriv₂Map_congr_of_eventuallyEq _ _ _ (ha q)]) fun _ _ ↦ rfl
-
-/-- **The symbols of the vertices with singular points depend only on the germs at `0` of the
-family** (`HasBlochVertexSymbolsOn.congr_of_eventuallyEq` on `torusSymbolRegularSet`). -/
-theorem HasBlochVertexSymbolsAlong.congr_of_eventuallyEq
-    (h : HasBlochVertexSymbolsAlong l c c' cz e e' ez G g₁ g₁' g₁₀ g₂)
-    {G' : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a} (hG : ∀ᶠ a in l, ∀ q, G' a q =ᶠ[nhds 0] G a q) :
-    HasBlochVertexSymbolsAlong l c c' cz e e' ez G' g₁ g₁' g₁₀ g₂ :=
-  hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.1
-    ((hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.2 h).congr_of_eventuallyEq hG)
 
 end Symbols
 

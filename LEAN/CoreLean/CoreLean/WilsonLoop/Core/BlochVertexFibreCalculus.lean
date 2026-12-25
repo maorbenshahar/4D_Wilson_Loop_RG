@@ -15,7 +15,7 @@ vertices (`HasBlochVertexSymbolsAlong.comp`, `HasBlochVertexSymbolsAlong.inverse
 `.adjoint`): both are the rules on a reading of the singular shifts
 (`HasBlochVertexSymbolsOn.comp`, `.inverse`, `.adjoint`, `.neg`, `.add_const`, `.const_sub`,
 `Core/BlochVertexSymbolsOn.lean`), here on the reading everywhere, at every pair of labels
-(`isShiftReading_univ`, `hasBlochVertexSymbolsOn_univ_iff`).
+(`isShiftReading_univ`).
 
 These are the rules by which the projection `Π(X) = 1 - Q(X)ᵀ(Q(X)Q(X)ᵀ)⁻¹Q(X)` of the criticality
 map inherits fibre symbols from the average `Q(X)`, whose fibre at the labels `q' ∈ ℤq` enters
@@ -115,9 +115,8 @@ theorem HasBlochVertexFibresAlong.comp
         (LinearMap.llcomp ℂ _ _ _).compl₁₂ (t₁' (p' + p) p) (s₁ p' p) +
         ((LinearMap.llcomp ℂ _ _ _).compl₁₂ (t₁ (p' - p) p) (s₁' p' p)).flip +
         (s₂ p' p).compr₂ (LinearMap.llcomp ℂ _ _ _ (g₀ p'))) :=
-  hasBlochVertexSymbolsOn_univ_iff.1 <|
-    (hasBlochVertexSymbolsOn_univ_iff.2 hvF).comp (isShiftReading_univ K) hζ hρ hσ hF hF₂ hΓ₂ hf₀
-      hg₀ (hasBlochVertexSymbolsOn_univ_iff.2 hvΓ)
+  HasBlochVertexSymbolsOn.comp (hvF := hvF) (isShiftReading_univ K) hζ hρ hσ hF hF₂ hΓ₂ hf₀
+      hg₀ hvΓ
 
 end Comp
 
@@ -185,8 +184,7 @@ theorem HasBlochVertexFibresAlong.inverse
           (LinearMap.llcomp ℂ _ _ _ (g₀ (p' - p)) ∘ₗ LinearMap.lcomp ℂ _ (g₀ p') ∘ₗ
             s₁' p' p)).flip -
         (s₂ p' p).compr₂ (LinearMap.llcomp ℂ _ _ _ (g₀ p') ∘ₗ LinearMap.lcomp ℂ _ (g₀ p'))) :=
-  hasBlochVertexSymbolsOn_univ_iff.1 <|
-    (hasBlochVertexSymbolsOn_univ_iff.2 hv).inverse (isShiftReading_univ K) hζ hρ hσ hA hA₂ hA₀ hg₀
+  HasBlochVertexSymbolsOn.inverse (hv := hv) (isShiftReading_univ K) hζ hρ hσ hA hA₂ hA₀ hg₀
 
 end Inverse
 
@@ -252,61 +250,8 @@ theorem HasBlochVertexFibresAlong.adjoint
         (RealForm.piLp (fun _ : D' ↦ e₀') 2) (g₁₀ p'))
       (fun p' p ↦ (RealForm.pi fun _ : Dz ↦ eZ).conjAdjoint₂ (RealForm.piLp (fun _ : D ↦ e₀) 2)
         (RealForm.piLp (fun _ : D' ↦ e₀') 2) (g₂ p' p).flip) :=
-  hasBlochVertexSymbolsOn_univ_iff.1 <|
-    (hasBlochVertexSymbolsOn_univ_iff.2 h).adjoint (isShiftReading_univ K) hζ hρ hσ hA hA₂
+  HasBlochVertexSymbolsOn.adjoint (h := h) (isShiftReading_univ K) hζ hρ hσ hA hA₂
 
 end Adjoint
-
-/-! ### Negatives and sums with constants -/
-
-section Linear
-
-variable {D D' Dz V' W' Z' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W']
-  [Module ℂ W'] [AddCommGroup Z'] [Module ℂ Z'] [TopologicalSpace ((D → V') →ₗ[ℂ] (D' → W'))]
-  {α : Type*} {l : Filter α} {K : α → ℕ} [∀ a, NeZero (K a)] {Y Y' Yz V W Z : α → Type*}
-  [∀ a, AddAction (Site (K a)) (Y a)] [∀ a, AddAction (Site (K a)) (Y' a)]
-  [∀ a, AddAction (Site (K a)) (Yz a)]
-  [∀ a, NormedAddCommGroup (V a)] [∀ a, NormedSpace ℝ (V a)] [∀ a, NormedAddCommGroup (W a)]
-  [∀ a, NormedSpace ℝ (W a)] [∀ a, NormedAddCommGroup (Z a)] [∀ a, NormedSpace ℝ (Z a)]
-  {c : ∀ a, FundamentalChart (Site (K a)) D (Y a)}
-  {c' : ∀ a, FundamentalChart (Site (K a)) D' (Y' a)}
-  {cz : ∀ a, FundamentalChart (Site (K a)) Dz (Yz a)}
-  {e : ∀ a, RealForm (V a) (Y a → V')} {e' : ∀ a, RealForm (W a) (Y' a → W')}
-  {ez : ∀ a, RealForm (Z a) (Yz a → Z')} {F : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a}
-  {s₁ s₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
-    (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')}
-  {s₁₀ : EuclideanSpace ℝ (Fin 4) → (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')}
-  {s₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
-    (Dz → Z') →ₗ[ℂ] (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')}
-
-namespace HasBlochVertexFibresAlong
-
-/-- **The fibre symbols of the vertices of a negative** are the negatives of the fibre symbols
-(`complexDerivMap_neg`, `complexDeriv₂Map_neg`). -/
-theorem neg [ContinuousNeg ((D → V') →ₗ[ℂ] (D' → W'))]
-    (hF : HasBlochVertexFibresAlong l c c' cz e e' ez F s₁ s₁' s₁₀ s₂) :
-    HasBlochVertexFibresAlong l c c' cz e e' ez (fun a q z ↦ -F a q z) (-s₁) (-s₁') (-s₁₀)
-      (-s₂) :=
-  hasBlochVertexSymbolsOn_univ_iff.1 (hasBlochVertexSymbolsOn_univ_iff.2 hF).neg
-
-/-- **The vertices of a sum with a constant** are those of the family. -/
-theorem add_const (hF : HasBlochVertexFibresAlong l c c' cz e e' ez F s₁ s₁' s₁₀ s₂)
-    (C : ∀ a, Site (K a) → V a →L[ℝ] W a) :
-    HasBlochVertexFibresAlong l c c' cz e e' ez (fun a q z ↦ F a q z + C a q) s₁ s₁' s₁₀ s₂ :=
-  hasBlochVertexSymbolsOn_univ_iff.1 ((hasBlochVertexSymbolsOn_univ_iff.2 hF).add_const C)
-
-/-- **The vertices of a constant minus a family** are the negatives of those of the family
-(`HasBlochVertexFibresAlong.neg`, `HasBlochVertexFibresAlong.add_const`): for instance those of
-`Π(X) = 1 - Q(X)ᵀ(Q(X)Q(X)ᵀ)⁻¹Q(X)`. -/
-theorem const_sub [ContinuousNeg ((D → V') →ₗ[ℂ] (D' → W'))]
-    (hF : HasBlochVertexFibresAlong l c c' cz e e' ez F s₁ s₁' s₁₀ s₂)
-    (C : ∀ a, Site (K a) → V a →L[ℝ] W a) :
-    HasBlochVertexFibresAlong l c c' cz e e' ez (fun a q z ↦ C a q - F a q z) (-s₁) (-s₁')
-      (-s₁₀) (-s₂) :=
-  hasBlochVertexSymbolsOn_univ_iff.1 ((hasBlochVertexSymbolsOn_univ_iff.2 hF).const_sub C)
-
-end HasBlochVertexFibresAlong
-
-end Linear
 
 end CoreLean.WilsonLoop

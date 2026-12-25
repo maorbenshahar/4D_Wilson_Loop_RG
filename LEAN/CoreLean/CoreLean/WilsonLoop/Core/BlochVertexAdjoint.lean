@@ -128,8 +128,7 @@ theorem HasBlochVertexSymbolsAlong.adjoint
         (RealForm.piLp (fun _ : D' ↦ e₀') 2) (g₁₀ p'))
       (fun p' p ↦ (RealForm.pi fun _ : Dz ↦ eZ).conjAdjoint₂ (RealForm.piLp (fun _ : D ↦ e₀) 2)
         (RealForm.piLp (fun _ : D' ↦ e₀') 2) (g₂ p' p).flip) :=
-  hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.1 <|
-    (hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.2 h).adjoint
+  HasBlochVertexSymbolsOn.adjoint (h := h)
       (isShiftReading_torusSymbolRegularSet K) hζ hρ hσ hA hA₂
 
 end Rule

@@ -177,7 +177,7 @@ theorem exists_hasBlochVertexFibresAlong_starProjection_ker_chainAverageAt (n : 
         isCovariantNear := hcov
         contDiffAt := .of_forall fun m _ ↦ (P.analyticAt_chainAverageAtL n m).contDiffAt
         symbol_zero := hq₀ }
-      (.of_forall fun m _ ↦ hinv m) hg₁ (hasBlochVertexSymbolsOn_univ_iff.2 hv)
-  exact ⟨t₁, t₁', t₁₀, t₂, hasBlochVertexSymbolsOn_univ_iff.1 ht⟩
+      (.of_forall fun m _ ↦ hinv m) hg₁ hv
+  exact ⟨t₁, t₁', t₁₀, t₂, ht⟩
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting

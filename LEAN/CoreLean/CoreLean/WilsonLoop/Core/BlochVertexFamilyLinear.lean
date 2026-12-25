@@ -25,8 +25,6 @@ these are the rules of the Bloch vertex families for real linear combinations.
 
 ## Main statements
 
-* `HasBlochVertexSymbolsAlong.add`, `.neg`, `.sub`, `.const_smul`, `.add_const`: the symbols of the
-  vertices of linear combinations.
 * `IsBlochVertexFamilyAlong.add`, `.neg`, `.sub`, `.const_smul`, `.add_const`, `.const_sub`: the
   rules of the Bloch vertex families.
 * `BlochVertexSymbols.toVertexSymbols_add`, `…_neg`, `…_sub`, `…_smul`, `…_const`: on the one-point
@@ -192,88 +190,6 @@ end OnePointCell
 
 end BlochVertexSymbols
 
-/-! ### The symbols of the vertices of linear combinations -/
-
-section HasSymbols
-
-variable {D D' Dz V' W' Z' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W']
-  [Module ℂ W'] [AddCommGroup Z'] [Module ℂ Z'] [TopologicalSpace ((D → V') →ₗ[ℂ] (D' → W'))]
-  {α : Type*} {l : Filter α} {K : α → ℕ} [∀ a, NeZero (K a)] {Y Y' Yz V W Z : α → Type*}
-  [∀ a, AddAction (Site (K a)) (Y a)] [∀ a, AddAction (Site (K a)) (Y' a)]
-  [∀ a, AddAction (Site (K a)) (Yz a)]
-  [∀ a, NormedAddCommGroup (V a)] [∀ a, NormedSpace ℝ (V a)] [∀ a, NormedAddCommGroup (W a)]
-  [∀ a, NormedSpace ℝ (W a)] [∀ a, NormedAddCommGroup (Z a)] [∀ a, NormedSpace ℝ (Z a)]
-  {c : ∀ a, FundamentalChart (Site (K a)) D (Y a)}
-  {c' : ∀ a, FundamentalChart (Site (K a)) D' (Y' a)}
-  {cz : ∀ a, FundamentalChart (Site (K a)) Dz (Yz a)}
-  {e : ∀ a, RealForm (V a) (Y a → V')} {e' : ∀ a, RealForm (W a) (Y' a → W')}
-  {ez : ∀ a, RealForm (Z a) (Yz a → Z')}
-  {F G : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a}
-  {s₁ s₁' t₁ t₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
-    (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')}
-  {s₁₀ t₁₀ : EuclideanSpace ℝ (Fin 4) → (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')}
-  {s₂ t₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
-    (Dz → Z') →ₗ[ℂ] (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')}
-
-namespace HasBlochVertexSymbolsAlong
-
-/-- **The symbols of the vertices of a sum** (Supplement `S-eq:vertex-symbols`, `S-sec:symbols`):
-if the vertices at the Bloch waves of the families `F_a(q)` and `G_a(q)`, of class `C²` at `0`
-eventually along `l`, have the symbols `s` and `t`, then those of `z ↦ F(z) + G(z)` have the
-symbols `s + t` (`complexDerivMap_add`, `complexDeriv₂Map_add`). -/
-theorem add [ContinuousAdd ((D → V') →ₗ[ℂ] (D' → W'))]
-    (hF₂ : ∀ᶠ a in l, ∀ q, ContDiffAt ℝ 2 (F a q) 0)
-    (hG₂ : ∀ᶠ a in l, ∀ q, ContDiffAt ℝ 2 (G a q) 0)
-    (hF : HasBlochVertexSymbolsAlong l c c' cz e e' ez F s₁ s₁' s₁₀ s₂)
-    (hG : HasBlochVertexSymbolsAlong l c c' cz e e' ez G t₁ t₁' t₁₀ t₂) :
-    HasBlochVertexSymbolsAlong l c c' cz e e' ez (fun a q z ↦ F a q z + G a q z) (s₁ + t₁)
-      (s₁' + t₁') (s₁₀ + t₁₀) (s₂ + t₂) :=
-  hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.1 <|
-    (hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.2 hF).add hF₂ hG₂
-      (hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.2 hG)
-
-/-- **The symbols of the vertices of a negative** are the negatives of the symbols. -/
-theorem neg [ContinuousNeg ((D → V') →ₗ[ℂ] (D' → W'))]
-    (hF : HasBlochVertexSymbolsAlong l c c' cz e e' ez F s₁ s₁' s₁₀ s₂) :
-    HasBlochVertexSymbolsAlong l c c' cz e e' ez (fun a q z ↦ -F a q z) (-s₁) (-s₁') (-s₁₀)
-      (-s₂) :=
-  hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.1 <|
-    (hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.2 hF).neg
-
-/-- **The symbols of the vertices of a difference** (`HasBlochVertexSymbolsAlong.add`,
-`HasBlochVertexSymbolsAlong.neg`): the vertices of `z ↦ F(z) - G(z)` have the symbols `s - t`. -/
-theorem sub [ContinuousAdd ((D → V') →ₗ[ℂ] (D' → W'))]
-    [ContinuousNeg ((D → V') →ₗ[ℂ] (D' → W'))]
-    (hF₂ : ∀ᶠ a in l, ∀ q, ContDiffAt ℝ 2 (F a q) 0)
-    (hG₂ : ∀ᶠ a in l, ∀ q, ContDiffAt ℝ 2 (G a q) 0)
-    (hF : HasBlochVertexSymbolsAlong l c c' cz e e' ez F s₁ s₁' s₁₀ s₂)
-    (hG : HasBlochVertexSymbolsAlong l c c' cz e e' ez G t₁ t₁' t₁₀ t₂) :
-    HasBlochVertexSymbolsAlong l c c' cz e e' ez (fun a q z ↦ F a q z - G a q z) (s₁ - t₁)
-      (s₁' - t₁') (s₁₀ - t₁₀) (s₂ - t₂) :=
-  hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.1 <|
-    (hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.2 hF).sub hF₂ hG₂
-      (hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.2 hG)
-
-/-- **The symbols of the vertices of a real multiple** are the complex multiples of the symbols.
-No smoothness is needed. -/
-theorem const_smul [ContinuousConstSMul ℂ ((D → V') →ₗ[ℂ] (D' → W'))]
-    (hF : HasBlochVertexSymbolsAlong l c c' cz e e' ez F s₁ s₁' s₁₀ s₂) (r : ℝ) :
-    HasBlochVertexSymbolsAlong l c c' cz e e' ez (fun a q z ↦ r • F a q z) ((r : ℂ) • s₁)
-      ((r : ℂ) • s₁') ((r : ℂ) • s₁₀) ((r : ℂ) • s₂) :=
-  hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.1 <|
-    (hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.2 hF).const_smul r
-
-/-- **The vertices of a sum with a constant** are those of the family. -/
-theorem add_const (hF : HasBlochVertexSymbolsAlong l c c' cz e e' ez F s₁ s₁' s₁₀ s₂)
-    (C : ∀ a, Site (K a) → V a →L[ℝ] W a) :
-    HasBlochVertexSymbolsAlong l c c' cz e e' ez (fun a q z ↦ F a q z + C a q) s₁ s₁' s₁₀ s₂ :=
-  hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.1 <|
-    (hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.2 hF).add_const C
-
-end HasBlochVertexSymbolsAlong
-
-end HasSymbols
-
 /-! ### The rules of the Bloch vertex families for linear combinations -/
 
 section Family
@@ -301,7 +217,7 @@ namespace IsBlochVertexFamilyAlong
 /-- **The rule for sums** (Supplement `S-eq:vertex-symbols`, `S-sec:symbols`): if `A` and `B` are
 Bloch vertex families with the symbols `s` and `t`, then `z ↦ A(z) + B(z)` is a Bloch vertex
 family with the symbols `s + t` (`IsCovariantFamilyOn.add`,
-`HasBlochVertexSymbolsAlong.add`). -/
+`HasBlochVertexSymbolsOn.add`). -/
 theorem add (hA : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s)
     (hB : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ B t) :
     IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ (fun a q z ↦ A a q z + B a q z) (s + t) :=
@@ -332,7 +248,7 @@ omit [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D' → W'))] in
 /-- **The rule for real multiples** (Supplement `S-eq:vertex-symbols`, `S-sec:symbols`): if `A` is
 a Bloch vertex family with the symbols `s`, then `z ↦ r A(z)` is a Bloch vertex family with the
 symbols `(r : ℂ) s` (`IsCovariantFamilyOn.const_smul`,
-`HasBlochVertexSymbolsAlong.const_smul`). -/
+`HasBlochVertexSymbolsOn.const_smul`). -/
 theorem const_smul [ContinuousConstSMul ℂ ((D → V') →ₗ[ℂ] (D' → W'))]
     (h : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s) (r : ℝ) :
     IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ (fun a q z ↦ r • A a q z) ((r : ℂ) • s) where
@@ -344,7 +260,7 @@ theorem const_smul [ContinuousConstSMul ℂ ((D → V') →ₗ[ℂ] (D' → W'))
 `C_a(q)` commute with the translations and have the fibre symbol `c₀`, then `z ↦ A(z) + C` is a
 Bloch vertex family with the symbols `s + const c₀`: the symbol `s.f₀(p') + c₀(p')` at `0`
 (`IsCovariantFamilyOn.add_const`) and the same symbols of the vertices
-(`HasBlochVertexSymbolsAlong.add_const`). -/
+(`HasBlochVertexSymbolsOn.add_const`). -/
 theorem add_const (h : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s)
     {C : ∀ a, Site (K a) → V a →L[ℝ] W a}
     (hC : ∀ a q, (ρ a).IsIntertwiningMap (σ a) (C a q : V a →ₗ[ℝ] W a))

@@ -56,8 +56,9 @@ finite-dimensional space (`IsTorusSymbolAlong.linearMap_apply`,
 * `HasTaylorSymbols₁Along l cz ez Φ φ₁ φ₁'`: eventually the derivatives of first order at the
   plane waves are Bloch waves, and their values on the cell have the symbols `φ₁`, `φ₁'`.
 * `HasTaylorSymbolsAlong l cz ez Φ φ₁ φ₁' φ₂`: moreover the derivatives are Bloch waves.
-* `HasBlochVertexSymbolsAlong l c c' cz e e' ez G g₁ g₁' g₁₀ g₂`: the vertices of `G` at the Bloch
-  waves have the symbols `g₁`, `g₁'`, `g₁₀`, `g₂`.
+* `HasBlochVertexSymbolsOn R L l c c' cz e e' ez G g₁ g₁' g₁₀ g₂`: the vertices of `G` at the
+  Bloch waves have the symbols `g₁`, `g₁'`, `g₁₀`, `g₂` on the readings `R` of their singular
+  shifts; `HasBlochVertexSymbolsAlong l c c' cz e e' ez G g₁ g₁' g₁₀ g₂`: off their singular points.
 
 ## Main statements
 
@@ -71,6 +72,8 @@ finite-dimensional space (`IsTorusSymbolAlong.linearMap_apply`,
   equivariant map at the plane waves are Bloch waves; `HasTaylorSymbolsAlong.of_isEquivariantNear`.
 * `HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`: **the chain rule for the symbols of the
   vertices**.
+* `complexDerivMap_congr_of_eventuallyEq`, `complexDeriv₂Map_congr_of_eventuallyEq`: maps which
+  agree near `0` have the same derivatives at `0`.
 
 ## References
 
@@ -454,6 +457,28 @@ end OfEquivariant
 
 end Taylor
 
+/-! ### Maps which agree near `0` -/
+
+section Congr
+
+variable {Z₀ Vz₀ V₀ W₀ V₁ W₁ : Type*} [NormedAddCommGroup Z₀] [NormedSpace ℝ Z₀]
+  [AddCommGroup Vz₀] [Module ℂ Vz₀] [NormedAddCommGroup V₀] [NormedSpace ℝ V₀]
+  [NormedAddCommGroup W₀] [NormedSpace ℝ W₀] [AddCommGroup V₁] [Module ℂ V₁] [AddCommGroup W₁]
+  [Module ℂ W₁] (ez₀ : RealForm Z₀ Vz₀) (e₀ : RealForm V₀ V₁) (e₀' : RealForm W₀ W₁)
+  {G₀ G₀' : Z₀ → V₀ →L[ℝ] W₀}
+
+/-- **Maps which agree near `0` have the same complex derivative at `0`.** -/
+theorem complexDerivMap_congr_of_eventuallyEq (h : G₀' =ᶠ[nhds 0] G₀) :
+    complexDerivMap ez₀ e₀ e₀' G₀' = complexDerivMap ez₀ e₀ e₀' G₀ := by
+  rw [complexDerivMap, complexDerivMap, h.fderiv_eq]
+
+/-- **Maps which agree near `0` have the same complex second derivative at `0`.** -/
+theorem complexDeriv₂Map_congr_of_eventuallyEq (h : G₀' =ᶠ[nhds 0] G₀) :
+    complexDeriv₂Map ez₀ e₀ e₀' G₀' = complexDeriv₂Map ez₀ e₀ e₀' G₀ := by
+  rw [complexDeriv₂Map, complexDeriv₂Map, h.fderiv.fderiv_eq]
+
+end Congr
+
 /-! ### The symbols of the vertices at the Bloch waves -/
 
 section Symbols
@@ -468,11 +493,48 @@ variable {D D' Dz E V' W' Z' : Type*} [NormedAddCommGroup E] [InnerProductSpace 
   [∀ a, NormedAddCommGroup (V a)] [∀ a, NormedSpace ℝ (V a)] [∀ a, NormedAddCommGroup (W a)]
   [∀ a, NormedSpace ℝ (W a)] [∀ a, NormedAddCommGroup (Z a)] [∀ a, NormedSpace ℝ (Z a)]
 
-variable (l : Filter α) (c : ∀ a, FundamentalChart (Site (K a)) D (Y a))
+variable (R : Finset ℤ → Set (EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)))
+  (L : ∀ a, Site (K a) → Site (K a) → Prop)
+  (l : Filter α) (c : ∀ a, FundamentalChart (Site (K a)) D (Y a))
   (c' : ∀ a, FundamentalChart (Site (K a)) D' (Y' a))
   (cz : ∀ a, FundamentalChart (Site (K a)) Dz (Yz a))
   (e : ∀ a, RealForm (V a) (Y a → V')) (e' : ∀ a, RealForm (W a) (Y' a → W'))
   (ez : ∀ a, RealForm (Z a) (Yz a → Z'))
+
+/-- **The vertices of a family of maps of a field `z` at the Bloch waves have symbols on a reading
+of their singular shifts** (Supplement `S-sec:symbols`, "Symbols", `S-eq:vertex-symbols`): the
+fibres at the plane wave of `q'` of the derivative of first order of `G_a(q)` at `0`, at the Bloch
+waves of `q`, `-q` and `0` with the values `u` on the cell, and of the derivative of second order
+at the Bloch waves of `-q` and `q`, have the symbols `g₁(p', p) u`, `g₁'(p', p) u`, `g₁₀(p') u`
+and `g₂(p', p) u u'` on the readings `R {0, 1}`, `R {-1, 0}`, `R {0}` and `R {-1, 0, 1}` of their
+singular shifts, with the condition `L` on the labels.
+
+Off the singular points it is `HasBlochVertexSymbolsAlong`; read everywhere, it is
+`HasBlochVertexFibresAlong` (`Core/BlochVertexFibres.lean`). -/
+structure HasBlochVertexSymbolsOn [TopologicalSpace ((D → V') →ₗ[ℂ] (D' → W'))]
+    (G : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a)
+    (g₁ g₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
+      (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W'))
+    (g₁₀ : EuclideanSpace ℝ (Fin 4) → (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W'))
+    (g₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
+      (Dz → Z') →ₗ[ℂ] (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')) : Prop where
+  /-- The vertices at the Bloch waves of `q` have the symbols `g₁`. -/
+  vertex : ∀ u, IsTorusSymbolOn l K (R {0, 1}) L (fun a q' q ↦ blochFibre (c a) (c' a)
+    (planeWave q') (complexDerivMap (ez a) (e a) (e' a) (G a q)
+      (blochWave (cz a) (planeWave q) u))) fun p' p ↦ g₁ p' p u
+  /-- The vertices at the Bloch waves of `-q` have the symbols `g₁'`. -/
+  vertex' : ∀ u, IsTorusSymbolOn l K (R {-1, 0}) L (fun a q' q ↦ blochFibre (c a) (c' a)
+    (planeWave q') (complexDerivMap (ez a) (e a) (e' a) (G a q)
+      (blochWave (cz a) (planeWave (-q)) u))) fun p' p ↦ g₁' p' p u
+  /-- The vertices at the Bloch waves of `0` have the symbols `g₁₀`. -/
+  vertex₀ : ∀ u, IsTorusSymbolOn l K (R {0}) L (fun a q' q ↦ blochFibre (c a) (c' a)
+    (planeWave q') (complexDerivMap (ez a) (e a) (e' a) (G a q)
+      (blochWave (cz a) (planeWave 0) u))) fun p' _ ↦ g₁₀ p' u
+  /-- The vertices of second order at the Bloch waves of `-q` and `q` have the symbols `g₂`. -/
+  vertex₂ : ∀ u u', IsTorusSymbolOn l K (R {-1, 0, 1}) L (fun a q' q ↦ blochFibre (c a) (c' a)
+    (planeWave q') (complexDeriv₂Map (ez a) (e a) (e' a) (G a q)
+      (blochWave (cz a) (planeWave (-q)) u) (blochWave (cz a) (planeWave q) u')))
+      fun p' p ↦ g₂ p' p u u'
 
 /-- **The vertices of a family of maps of a field `z` at the Bloch waves have symbols along `l`**
 (Supplement `S-sec:symbols`, "Symbols", `S-eq:vertex-symbols`): the fibres at the plane wave of
@@ -488,33 +550,21 @@ and `q`, have symbols linear in the values on the cell:
 For the bond-local stencils of the fine lattice (`IsBondLocalStencil`), read in charts of a
 coarser lattice affine in integer coordinates, such as the charts of the tower, the symbols are
 trigonometric polynomials, produced by `hasStencilBlochVertexSymbolsAlong_of_isBondLocalStencil`
-(`Core/StencilBlochVertices.lean`). -/
-structure HasBlochVertexSymbolsAlong [TopologicalSpace ((D → V') →ₗ[ℂ] (D' → W'))]
+(`Core/StencilBlochVertices.lean`).
+
+It is `HasBlochVertexSymbolsOn` on the regular pairs of momenta `torusSymbolRegularSet` and the
+regular pairs of labels `TorusSymbolRegularLabels`. -/
+abbrev HasBlochVertexSymbolsAlong [TopologicalSpace ((D → V') →ₗ[ℂ] (D' → W'))]
     (G : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a)
     (g₁ g₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
       (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W'))
     (g₁₀ : EuclideanSpace ℝ (Fin 4) → (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W'))
     (g₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
-      (Dz → Z') →ₗ[ℂ] (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')) : Prop where
-  /-- The vertices at the Bloch waves of `q` have the symbols `g₁`. -/
-  vertex : ∀ u, IsTorusSymbolAlong l K {0, 1} (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')
-    (complexDerivMap (ez a) (e a) (e' a) (G a q) (blochWave (cz a) (planeWave q) u)))
-      fun p' p ↦ g₁ p' p u
-  /-- The vertices at the Bloch waves of `-q` have the symbols `g₁'`. -/
-  vertex' : ∀ u, IsTorusSymbolAlong l K {-1, 0} (fun a q' q ↦ blochFibre (c a) (c' a)
-    (planeWave q') (complexDerivMap (ez a) (e a) (e' a) (G a q)
-      (blochWave (cz a) (planeWave (-q)) u))) fun p' p ↦ g₁' p' p u
-  /-- The vertices at the Bloch waves of `0` have the symbols `g₁₀`. -/
-  vertex₀ : ∀ u, IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')
-    (complexDerivMap (ez a) (e a) (e' a) (G a q) (blochWave (cz a) (planeWave 0) u)))
-      fun p' _ ↦ g₁₀ p' u
-  /-- The vertices of second order at the Bloch waves of `-q` and `q` have the symbols `g₂`. -/
-  vertex₂ : ∀ u u', IsTorusSymbolAlong l K {-1, 0, 1} (fun a q' q ↦ blochFibre (c a) (c' a)
-    (planeWave q') (complexDeriv₂Map (ez a) (e a) (e' a) (G a q)
-      (blochWave (cz a) (planeWave (-q)) u) (blochWave (cz a) (planeWave q) u')))
-      fun p' p ↦ g₂ p' p u u'
+      (Dz → Z') →ₗ[ℂ] (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')) : Prop :=
+  HasBlochVertexSymbolsOn torusSymbolRegularSet (TorusSymbolRegularLabels K) l c c' cz e e' ez G g₁
+    g₁' g₁₀ g₂
 
-variable {l c c' cz e e' ez}
+variable {R L l c c' cz e e' ez}
 
 /-- **The chain rule for the symbols of the vertices** (Supplement `S-sec:symbols`, "Symbols",
 `S-eq:vertex-symbols`, `S-lem:top-taylor`): if, eventually along `l`, the families `A_a(q)` agree
@@ -576,7 +626,7 @@ theorem HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp [Finite Dz] [Modul
     have h₁ := IsTorusSymbolAlong.linearMap_apply
       (L := fun a q' q ↦ blochFibreWaveₗ (c a) (c' a) (cz a) (planeWave q') (planeWave 0)
         (complexDerivMap (ez a) (e a) (e' a) (G a q)))
-      (fun u ↦ (hG.vertex₀ u).mono (S' := {-1, 0, 1}) (by decide))
+      (fun u ↦ IsTorusSymbolAlong.mono (S' := {-1, 0, 1}) (hG.vertex₀ u) (by decide))
       fun ℓ ↦ (hΦ.symbol₂ μ ν X ℓ).mono (Finset.empty_subset _)
     have : ContinuousAdd ((D → V') →ₗ[ℂ] (D' → W')) := IsModuleTopology.toContinuousAdd ℂ _
     refine (h₂.add h₁).congr' ?_ fun _ _ ↦ rfl

@@ -23,7 +23,7 @@ of the coarse lattice itself.
 
 These are the rules on every reading of the singular shifts (`HasBlochVertexSymbolsOn.comp`,
 `HasBlochVertexSymbolsOn.inverse`, `Core/BlochVertexSymbolsOn.lean`), read off the singular points
-(`isShiftReading_torusSymbolRegularSet`, `hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff`).
+(`isShiftReading_torusSymbolRegularSet`).
 
 ## Main statements
 
@@ -128,10 +128,8 @@ theorem HasBlochVertexSymbolsAlong.comp
         (LinearMap.llcomp ℂ _ _ _).compl₁₂ (t₁' (p' + p) p) (s₁ p' p) +
         ((LinearMap.llcomp ℂ _ _ _).compl₁₂ (t₁ (p' - p) p) (s₁' p' p)).flip +
         (s₂ p' p).compr₂ (LinearMap.llcomp ℂ _ _ _ (g₀ p'))) :=
-  hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.1 <|
-    (hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.2 hvF).comp
-      (isShiftReading_torusSymbolRegularSet K) hζ hρ hσ hF hF₂ hΓ₂ hf₀ hg₀
-      (hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.2 hvΓ)
+  HasBlochVertexSymbolsOn.comp (hvF := hvF) (isShiftReading_torusSymbolRegularSet K) hζ hρ hσ hF
+    hF₂ hΓ₂ hf₀ hg₀ hvΓ
 
 end Symbols
 
@@ -213,8 +211,7 @@ theorem HasBlochVertexSymbolsAlong.inverse
           (LinearMap.llcomp ℂ _ _ _ (g₀ (p' - p)) ∘ₗ LinearMap.lcomp ℂ _ (g₀ p') ∘ₗ
             s₁' p' p)).flip -
         (s₂ p' p).compr₂ (LinearMap.llcomp ℂ _ _ _ (g₀ p') ∘ₗ LinearMap.lcomp ℂ _ (g₀ p'))) :=
-  hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.1 <|
-    (hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.2 hv).inverse
+  HasBlochVertexSymbolsOn.inverse (hv := hv)
       (isShiftReading_torusSymbolRegularSet K) hζ hρ hσ hA hA₂ hA₀ hg₀
 
 end Inverse

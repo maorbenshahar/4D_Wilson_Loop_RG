@@ -33,16 +33,12 @@ the vertices (`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`) applies t
 
 * `HasBlochVertexFibresAlong.toHasBlochVertexSymbolsAlong`: fibre symbols of the vertices are
   symbols of the vertices.
-* `complexDerivMap_congr_of_eventuallyEq`, `complexDeriv₂Map_congr_of_eventuallyEq`,
-  `HasBlochVertexFibresAlong.congr'`: maps which agree near `0` have the same vertices.
 
 ## Implementation notes
 
-* The rules of the calculus of the vertices (composites, inverses) are to be proved once, for the
-  vertices read through any `IsTorusSymbolOn`, and not again for the fibre symbols.
-* `complexDerivMap_congr_of_eventuallyEq` and `complexDeriv₂Map_congr_of_eventuallyEq` are about
-  the derivatives of `Core/VertexChainRule.lean` and belong next to `complexDerivMap` and
-  `complexDeriv₂Map` there; they are here to leave that file, with its many dependents, untouched.
+`HasBlochVertexFibresAlong` is `HasBlochVertexSymbolsOn` read everywhere, at every pair of labels,
+so the rules of the calculus of the vertices, proved once for every reading
+(`Core/BlochVertexSymbolsOn.lean`), apply to it.
 
 ## References
 
@@ -81,57 +77,19 @@ the derivative of second order at the Bloch waves of `-q` and `q`, are the fibre
 and `g₂(p', p) u u'` at the momenta of the labels.
 
 This is `HasBlochVertexSymbolsAlong` without its singular points, read at the labels `q = 0` and
-`q' ∈ ℤq` as well (`toHasBlochVertexSymbolsAlong`). -/
-structure HasBlochVertexFibresAlong (G : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a)
+`q' ∈ ℤq` as well (`toHasBlochVertexSymbolsAlong`): `HasBlochVertexSymbolsOn` on `univ`, at every
+pair of labels. -/
+abbrev HasBlochVertexFibresAlong (G : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a)
     (g₁ g₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
       (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W'))
     (g₁₀ : EuclideanSpace ℝ (Fin 4) → (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W'))
     (g₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
-      (Dz → Z') →ₗ[ℂ] (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')) : Prop where
-  /-- The vertices at the Bloch waves of `q` have the fibre symbols `g₁`. -/
-  vertex : ∀ u, IsTorusFibreSymbolAlong l K (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')
-    (complexDerivMap (ez a) (e a) (e' a) (G a q) (blochWave (cz a) (planeWave q) u)))
-      fun p' p ↦ g₁ p' p u
-  /-- The vertices at the Bloch waves of `-q` have the fibre symbols `g₁'`. -/
-  vertex' : ∀ u, IsTorusFibreSymbolAlong l K (fun a q' q ↦ blochFibre (c a) (c' a)
-    (planeWave q') (complexDerivMap (ez a) (e a) (e' a) (G a q)
-      (blochWave (cz a) (planeWave (-q)) u))) fun p' p ↦ g₁' p' p u
-  /-- The vertices at the Bloch waves of `0` have the fibre symbols `g₁₀`. -/
-  vertex₀ : ∀ u, IsTorusFibreSymbolAlong l K (fun a q' q ↦ blochFibre (c a) (c' a)
-    (planeWave q') (complexDerivMap (ez a) (e a) (e' a) (G a q)
-      (blochWave (cz a) (planeWave 0) u))) fun p' _ ↦ g₁₀ p' u
-  /-- The vertices of second order at the Bloch waves of `-q` and `q` have the fibre symbols
-  `g₂`. -/
-  vertex₂ : ∀ u u', IsTorusFibreSymbolAlong l K (fun a q' q ↦ blochFibre (c a) (c' a)
-    (planeWave q') (complexDeriv₂Map (ez a) (e a) (e' a) (G a q)
-      (blochWave (cz a) (planeWave (-q)) u) (blochWave (cz a) (planeWave q) u')))
-      fun p' p ↦ g₂ p' p u u'
-
-/-! ### Families which agree near `0` -/
-
-section Congr
-
-variable {Z₀ Vz₀ V₀ W₀ V₁ W₁ : Type*} [NormedAddCommGroup Z₀] [NormedSpace ℝ Z₀]
-  [AddCommGroup Vz₀] [Module ℂ Vz₀] [NormedAddCommGroup V₀] [NormedSpace ℝ V₀]
-  [NormedAddCommGroup W₀] [NormedSpace ℝ W₀] [AddCommGroup V₁] [Module ℂ V₁] [AddCommGroup W₁]
-  [Module ℂ W₁] (ez₀ : RealForm Z₀ Vz₀) (e₀ : RealForm V₀ V₁) (e₀' : RealForm W₀ W₁)
-  {G₀ G₀' : Z₀ → V₀ →L[ℝ] W₀}
-
-/-- **Maps which agree near `0` have the same complex derivative at `0`.** -/
-theorem complexDerivMap_congr_of_eventuallyEq (h : G₀' =ᶠ[nhds 0] G₀) :
-    complexDerivMap ez₀ e₀ e₀' G₀' = complexDerivMap ez₀ e₀ e₀' G₀ := by
-  rw [complexDerivMap, complexDerivMap, h.fderiv_eq]
-
-/-- **Maps which agree near `0` have the same complex second derivative at `0`.** -/
-theorem complexDeriv₂Map_congr_of_eventuallyEq (h : G₀' =ᶠ[nhds 0] G₀) :
-    complexDeriv₂Map ez₀ e₀ e₀' G₀' = complexDeriv₂Map ez₀ e₀ e₀' G₀ := by
-  rw [complexDeriv₂Map, complexDeriv₂Map, h.fderiv.fderiv_eq]
-
-end Congr
+      (Dz → Z') →ₗ[ℂ] (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')) : Prop :=
+  HasBlochVertexSymbolsOn (fun _ ↦ Set.univ) (fun _ _ _ ↦ True) l c c' cz e e' ez G g₁ g₁' g₁₀ g₂
 
 namespace HasBlochVertexFibresAlong
 
-variable {l c c' cz e e' ez} {G G' : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a}
+variable {l c c' cz e e' ez} {G : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a}
   {g₁ g₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
     (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')}
   {g₁₀ : EuclideanSpace ℝ (Fin 4) → (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')}
@@ -144,28 +102,10 @@ variable {l c c' cz e e' ez} {G G' : ∀ a, Site (K a) → Z a → V a →L[ℝ]
 theorem toHasBlochVertexSymbolsAlong
     (h : HasBlochVertexFibresAlong l c c' cz e e' ez G g₁ g₁' g₁₀ g₂) :
     HasBlochVertexSymbolsAlong l c c' cz e e' ez G g₁ g₁' g₁₀ g₂ where
-  vertex u := (h.vertex u).isTorusSymbolAlong _
-  vertex' u := (h.vertex' u).isTorusSymbolAlong _
-  vertex₀ u := (h.vertex₀ u).isTorusSymbolAlong _
-  vertex₂ u u' := (h.vertex₂ u u').isTorusSymbolAlong _
-
-/-- **The fibre symbols of the vertices of families which agree eventually**: if eventually along
-`l` the maps `G'_a(q)` agree with `G_a(q)` near `0`, their vertices are those of `G`. -/
-theorem congr' (h : HasBlochVertexFibresAlong l c c' cz e e' ez G g₁ g₁' g₁₀ g₂)
-    (hG : ∀ᶠ a in l, ∀ q, G' a q =ᶠ[nhds 0] G a q) :
-    HasBlochVertexFibresAlong l c c' cz e e' ez G' g₁ g₁' g₁₀ g₂ where
-  vertex u := (h.vertex u).congr' (by
-    filter_upwards [hG] with a ha q' q _
-    rw [complexDerivMap_congr_of_eventuallyEq _ _ _ (ha q)]) fun _ _ ↦ rfl
-  vertex' u := (h.vertex' u).congr' (by
-    filter_upwards [hG] with a ha q' q _
-    rw [complexDerivMap_congr_of_eventuallyEq _ _ _ (ha q)]) fun _ _ ↦ rfl
-  vertex₀ u := (h.vertex₀ u).congr' (by
-    filter_upwards [hG] with a ha q' q _
-    rw [complexDerivMap_congr_of_eventuallyEq _ _ _ (ha q)]) fun _ _ ↦ rfl
-  vertex₂ u u' := (h.vertex₂ u u').congr' (by
-    filter_upwards [hG] with a ha q' q _
-    rw [complexDeriv₂Map_congr_of_eventuallyEq _ _ _ (ha q)]) fun _ _ ↦ rfl
+  vertex u := IsTorusFibreSymbolAlong.isTorusSymbolAlong (h.vertex u) _
+  vertex' u := IsTorusFibreSymbolAlong.isTorusSymbolAlong (h.vertex' u) _
+  vertex₀ u := IsTorusFibreSymbolAlong.isTorusSymbolAlong (h.vertex₀ u) _
+  vertex₂ u u' := IsTorusFibreSymbolAlong.isTorusSymbolAlong (h.vertex₂ u u') _
 
 end HasBlochVertexFibresAlong
 
