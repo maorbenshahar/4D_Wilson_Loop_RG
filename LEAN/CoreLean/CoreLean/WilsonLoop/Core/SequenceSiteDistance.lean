@@ -22,6 +22,7 @@ file reads it at the fine sites of our sequences of domains.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.DomainSeq.ef_cast_eq_emb`: upstream's point of the torus of a cast fine site.
 * `CoreLean.WilsonLoop.DomainSeq.siteDist_nonneg`, `siteDist_self`, `siteDist_comm`,
   `siteDist_triangle`: it is a pseudo-distance.
 * `CoreLean.WilsonLoop.DomainSeq.dinf_div_pow_le_siteDist`: for a sequence whose domains above
@@ -48,6 +49,13 @@ namespace DomainSeq
 open Lattices
 
 variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] (D : DomainSeq S e he R)
+
+/-- The point of the torus of a fine site read in upstream's fine lattice is the point of the site
+(`DomainSeq.ef_eq_emb` at a cast site). -/
+@[simp]
+theorem ef_cast_eq_emb (x : Site S.size) :
+    D.toSeqDom.ef (x.cast D.size_eq_N0) = S.emb x := by
+  rw [ef_eq_emb, Site.cast_cast, Site.cast_rfl]
 
 /-- **The weighted distance `d(x, x')` of a sequence of domains between two fine sites** (Core,
 `def:distance`): the infimum of the weighted lengths of the paths of the torus from `x` to `x'`,
