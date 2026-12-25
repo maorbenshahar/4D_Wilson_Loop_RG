@@ -80,6 +80,7 @@ public import CoreLean.WilsonLoop.Proof.TermPolarisation
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.BoxPairLabel
 public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
+public import CoreLean.WilsonLoop.Core.ChainDomains
 public import CoreLean.WilsonLoop.Core.ChainGauged
 public import CoreLean.WilsonLoop.Core.ChainHypotheses
 public import CoreLean.WilsonLoop.Core.ChainIdentities
@@ -820,6 +821,16 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.AreSmallOld.gluedLabelData_of_mem_componentInterior.{0}
   have _ := @Label.gluedLabelData_of_notMem.{0}
   have _ := @Label.AreSmallOld.thirdConfig_centre
+  -- the members of the chain on a domain (prop:chain-domains), the regular data of the links: the
+  -- restrictions are minimal for their averages, which are the data of the member on the inner
+  -- bonds and the averages of the next member, moved and gauged, near the boundary
+  have _ := @DomainSeq.bondsWithin_siteNbhd_of_notMem_layerBonds
+  have _ := @Label.RChoice.ChainHyp.isMinimal_restrict_chainCutField
+  have _ := @Label.RChoice.ChainHyp.isMinimal_restrict_chainBoxField
+  have _ := @Label.RChoice.ChainHyp.averages_chainCutField_of_mem
+  have _ := @Label.RChoice.ChainHyp.averages_chainBoxField_of_mem
+  have _ := @Label.RChoice.ChainHyp.exists_averages_chainCutField_of_notMem
+  have _ := @Label.RChoice.ChainHyp.exists_averages_chainBoxField_of_notMem
   -- the comparison of the members of the chain (sec:chain-estimates): the setting of the text for a
   -- localised sequence, in which the spacing and the unit change slowly in the weighted distance,
   -- the weighted sums compose, a path of bonds of the length `r(d)` joins two sites, near the
