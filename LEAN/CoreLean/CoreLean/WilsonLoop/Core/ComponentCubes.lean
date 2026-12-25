@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ContractedLayers
 public import CoreLean.WilsonLoop.Core.CubeBoxCard
 public import CoreLean.WilsonLoop.Core.CubeUnion
 public import CoreLean.WilsonLoop.Core.ShortBox
+public import CoreLean.WilsonLoop.Core.WallConnectedSets
 
 /-!
 # The geometry about a component
@@ -105,11 +106,8 @@ theorem card_isSmall_mem_enlargeIter_le (w i : ℕ) (Q : g.Idx) :
       2 ^ (2 * (w + i) + 1) ^ 4 := by
   set B := enlargeIter (w + i) ({parent g G Q} : Finset G.Idx)
   have hB : #B ≤ (2 * (w + i) + 1) ^ 4 := by
-    have : ({parent g G Q} : Finset G.Idx) = box (parent g G Q) fun _ ↦ 1 := by
-      ext c
-      simp only [mem_singleton, mem_box, mem_arc, Nat.lt_one_iff, ZMod.val_eq_zero, sub_eq_zero,
-        funext_iff]
-    rw [show B = _ from congrArg (enlargeIter (w + i)) this, enlargeIter_box fun _ ↦ le_rfl]
+    rw [show B = _ from congrArg (enlargeIter (w + i)) (box_one _).symm,
+      enlargeIter_box fun _ ↦ le_rfl]
     refine (card_box_le _ _).trans ?_
     simp [add_comm]
   refine le_trans (card_le_card fun X hX ↦ ?_) ((card_powerset B).trans_le
