@@ -75,7 +75,7 @@ theorem RetainedPlaquetteLandauSupportedAt.of_eq {hG : G.LieInput} {S T : SeqDom
 there are an admissible gauge transformation `u` for `U₀` with values in `G`, trivial off the
 support, and a form `A` with values in `𝔤` in the Landau gauge of `U₀` with the bounds
 `eq:landau-bounds`, such that `A = 𝓗(𝔟_B)` is the value of the expansion field for the reference
-data `V₀` at `B` and `U = (e^{ia₀A}U₀)^u` on the bonds of the support. -/
+data `V₀` at `B` and `U = (e^{ia₀A}U₀)^u`, on every bond of the fine lattice as in the Core. -/
 def HasExpansionAt (S : SeqDom) (hG : G.LieInput) (ΩD : Set Torus[S]) (V₀ : LBond S → GLN)
     (U₀ U : Cfg[S]) (ρ a M : ℝ) (B : LBond S → Mat) : Prop :=
   ∃ (u : Site (SequenceAverages.N0 S) → GLN) (A : Forms[S]),
@@ -83,8 +83,7 @@ def HasExpansionAt (S : SeqDom) (hG : G.LieInput) (ΩD : Set Torus[S]) (V₀ : L
     RetainedGauge.Admissible S .mean U₀ u ∧ (∀ μ x, A μ x ∈ G.lie) ∧
     InLandauGauge S hG ΩD U₀ A ∧ LandauBoundsOn S ΩD U₀ M A ∧
     A = expansionFieldOn S hG ΩD V₀ U₀ ρ a B ∧
-    ∀ μ x, SupportCont.BondOf (S.ef ⁻¹' ΩD) μ x →
-      U μ x = ((AverageHolo.moveC U₀ (aC S • A)).gauge u) μ x
+    U = (AverageHolo.moveC U₀ (aC S • A)).gauge u
 
 /-- **The expansion on a reblocked sequence is one on the sequence**: nothing in it reads the block
 size and the separation (Core, the first remark after `thm:minimiser`). -/
@@ -227,7 +226,18 @@ theorem exists_criticalExpansion_onGrid (hG : G.LieInput) (hGc : IsClosed G.mats
         (landauFieldNorm_congr_of_nearD hnear hcritA.piF1_eq _).symm.trans_le hnorm⟩
       ⟨hfamA.complex B (rowPolydisc_subset_rowPolydiscC hBr), hfamA.real B hBr⟩
   refine ⟨u, A, huG, hu1, huadm.congr_base fun p hp μ x hx hx' ↦ (hblock U₀ p hp μ x hx hx').symm,
-    hAlie, hcritA₀.inLandauGauge, hAb'.congr_base hnear hcritA.piF1_eq, hA, fun μ x hx ↦ ?_⟩
+    hAlie, hcritA₀.inLandauGauge, hAb'.congr_base hnear hcritA.piF1_eq, hA, ?_⟩
+  funext μ x
+  by_cases hx : SupportCont.BondOf (S.ef ⁻¹' ΩD) μ x
+  swap
+  · -- off the support the fields agree, `A` vanishes, and `u = 1` as the bond does not meet `Ω₁`
+    have hx₁ : (μ, x) ∉ supportInteriorBonds S := fun h ↦ hx (support_active_subset S hW h)
+    have h₀ : u x = 1 := retained_admissible_eq_one_exterior F u huadm x
+      fun h ↦ hx₁ (Or.inl (S.mem_toDomSeq_Ω.2 h))
+    have h₁ : u (x + unit _ μ) = 1 := retained_admissible_eq_one_exterior F u huadm _
+      fun h ↦ hx₁ (Or.inr (S.mem_toDomSeq_Ω.2 h))
+    simp [Config.gauge, AverageHolo.moveC, h₀, h₁, hoff μ x hx,
+      eq_zero_of_piF1_eq_of_not_bondOf hcritA.piF1_eq hx]
   have h1 := hgauge μ x hx
   rw [Config.gauge, hnearW μ x (mem_nearD_of_mem hx.1)] at h1
   have h2 : AverageHolo.moveC U₀ (aC S • A) μ x = AverageHolo.moveC F (aC S • A) μ x := by

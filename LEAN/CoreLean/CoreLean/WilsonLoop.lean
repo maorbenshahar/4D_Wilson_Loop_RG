@@ -1578,6 +1578,7 @@ public import CoreLean.WilsonLoop.Core.SupportEnlarge
 public import CoreLean.WilsonLoop.Core.SupportFieldCast
 public import CoreLean.WilsonLoop.Core.SupportFieldRestrict
 public import CoreLean.WilsonLoop.Core.SupportInner
+public import CoreLean.WilsonLoop.Core.SupportLayerData
 public import CoreLean.WilsonLoop.Core.SupportMovedMinimiser
 public import CoreLean.WilsonLoop.Core.SupportNumbers
 public import CoreLean.WilsonLoop.Core.SupportNumbersHessian

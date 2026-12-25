@@ -115,11 +115,12 @@ theorem DomainSeq.MinimiserUniquenessHyp.isMinimal_measurableAxialMinimiser [NeZ
 /-! ### The smallness of the critical expansion -/
 
 /-- **The numbers of `lem:critical-expansion`** (Core): `a₅` of `thm:critical`, `c'₄` of
-`thm:landau-gauge`, and `c₅`, `C_pf`, `B₂` of `thm:landau-gauge` and `lem:plaquette-fields`. -/
+`prop:relative-average-order`, and `c₅`, `C_pf`, `B₂` of `thm:landau-gauge` and
+`lem:plaquette-fields`. -/
 structure CriticalExpansionNumbers where
   /-- The number `a₅` of `thm:critical`. -/
   a₅ : ℝ
-  /-- The number `c'₄` of `thm:landau-gauge`. -/
+  /-- The number `c'₄` of `prop:relative-average-order`. -/
   c₄' : ℝ
   /-- The number `c₅` of `thm:landau-gauge`. -/
   c₅ : ℝ
