@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.CoverGridMap
 public import CoreLean.WilsonLoop.Core.FluctuationIntegralTheorem
 public import CoreLean.WilsonLoop.Core.JacobianRatioBridge
 public import CoreLean.WilsonLoop.Core.LevelFamilyIdentity
+public import CoreLean.WilsonLoop.Core.LevelFluctuationStep
 public import CoreLean.WilsonLoop.Core.LevelNormalisationStep
 public import CoreLean.WilsonLoop.Core.LevelOrderZeroStep
 public import CoreLean.WilsonLoop.Core.LevelSmallFieldStep
@@ -350,6 +351,8 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   -- and the hypotheses of the continuity in the couplings (`thm:small-field-step`(v))
   have _ := @ZeroCouplingSetting.cont_levelStepCouplings
   have _ := @ZeroCouplingSetting.continuousAt_stepCutoff
+  -- At each regular configuration this gives the level integral and the full step identity.
+  have _ := @eventually_levelFluctuationStep
   sorry
 
 /-- **The whole families of the levels on the regular minimal configurations** (Core
