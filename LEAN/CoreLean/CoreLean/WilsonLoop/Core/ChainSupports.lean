@@ -6,10 +6,10 @@ public import CoreLean.WilsonLoop.Core.ChainSequences
 # The supports of the sequences of the chain — `def:chain-members`, `lem:chain-sequences`(iii)
 
 The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:chain-members` and the remark after it)
-takes the old and the cut sequence of the chain on the support `W` of the label and on `W⁺`, the
-new sequence on `W⁺ ∪ 𝒵`, and the outer part of the cut sequence on `𝒴 ∩ W` (and `𝒴 ∩ W⁺`): "Since `Ω''_1 = Ω_1` and
-`Ω^c_1 ⊂ Ω''_1`, the set `W` is a support of the old and of the cut sequence as well", and
-"`𝒴 ∩ W` is a support of the outer part as well".  This file makes these sets supports of
+takes the old and the cut sequence of the chain on the support `W` of the label and on `W⁺`, the new
+sequence on `W⁺ ∪ 𝒵`, and the outer part of the cut sequence on `𝒴 ∩ W` (and `𝒴 ∩ W⁺`): "Since
+`Ω''_1 = Ω_1` and `Ω^c_1 ⊂ Ω''_1`, the set `W` is a support of the old and of the cut sequence as
+well", and "`𝒴 ∩ W` is a support of the outer part as well".  This file makes these sets supports of
 `def:support` (`DomainSeq.Support`), from a support of the sequence of the label (for `W⁺`,
 `Label.exists_support_toDomainSeq_eq_supportPlus`) and from the support `𝒴` of the outer part
 (`Label.AreSmallOld.chainOuterSupport`), so that the theorems on a support
