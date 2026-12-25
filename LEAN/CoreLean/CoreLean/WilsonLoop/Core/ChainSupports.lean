@@ -5,9 +5,9 @@ public import CoreLean.WilsonLoop.Core.ChainSequences
 /-!
 # The supports of the sequences of the chain — `def:chain-members`, `lem:chain-sequences`(iii)
 
-The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, the remark after `def:chain-members`) takes
-the old and the cut sequence of the chain on the support `W` of the label and on `W⁺`, and the
-outer part of the cut sequence on `𝒴 ∩ W` (and `𝒴 ∩ W⁺`): "Since `Ω''_1 = Ω_1` and
+The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:chain-members` and the remark after it)
+takes the old and the cut sequence of the chain on the support `W` of the label and on `W⁺`, the
+new sequence on `W⁺ ∪ 𝒵`, and the outer part of the cut sequence on `𝒴 ∩ W` (and `𝒴 ∩ W⁺`): "Since `Ω''_1 = Ω_1` and
 `Ω^c_1 ⊂ Ω''_1`, the set `W` is a support of the old and of the cut sequence as well", and
 "`𝒴 ∩ W` is a support of the outer part as well".  This file makes these sets supports of
 `def:support` (`DomainSeq.Support`), from a support of the sequence of the label (for `W⁺`,
@@ -18,11 +18,15 @@ outer part of the cut sequence on `𝒴 ∩ W` (and `𝒴 ∩ W⁺`): "Since `Ω
 ## Main definitions
 
 * `CoreLean.WilsonLoop.DomainSeq.Support.inter`: the intersection of two supports is a support.
+* `CoreLean.WilsonLoop.DomainSeq.Support.union`: a support with a union of cubes and its collar
+  added, as a support of a sequence whose first domain grows by these cubes.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.chainOldSupport`,
   `CoreLean.WilsonLoop.Label.AreSmallOld.chainCutSupport`: a support of the sequence of the label
   as a support of the old and of the cut sequence.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.chainOuterInterSupport`: `𝒴 ∩ W` as a support of the
   outer part, for a support `W` of the sequence of the label.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.chainNewUnionSupport`: `W⁺ ∪ 𝒵` as a support of the new
+  sequence, for a support `W⁺` of the sequence of the label.
 
 ## Main statements
 
@@ -30,11 +34,16 @@ outer part of the cut sequence on `𝒴 ∩ W` (and `𝒴 ∩ W⁺`): "Since `Ω
 * `CoreLean.WilsonLoop.Label.AreSmallOld.chainCutSeq_Ω_one_subset`,
   `CoreLean.WilsonLoop.Label.AreSmallOld.chainOuterSeq_Ω_one_subset`: the first domains of the cut
   sequence and of its outer part lie in `Ω_1`.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.chainNewSeq_Ω_one_subset`: the first domain of the new
+  sequence lies in `Ω_1 ∪ 𝒵`.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.mem_treatedRegion_or_mem_Λ`: the sites near `𝒵` lie in
+  `𝒵` or in `Λ_n`.
 
 ## References
 
 * Core, `def:chain-members` and the remark after it, `def:chain-sequences`(iii),
-  `lem:chain-sequences`(i), (iii), `def:support`, `def:reduced-regions`.
+  `lem:chain-sequences`(i), (iii), `def:support`, `def:reduced-regions`, the proof of
+  `lem:component-hypotheses`.
 -/
 
 @[expose] public section
@@ -65,6 +74,30 @@ def inter (W W' : D.Support eM₁ heM₁ R₂) : D.Support eM₁ heM₁ R₂ whe
 
 @[simp]
 theorem inter_sites (W W' : D.Support eM₁ heM₁ R₂) : (W.inter W').sites = W.sites ∩ W'.sites :=
+  rfl
+
+/-- **A support with a union of cubes added is a support of a sequence whose first domain grows by
+these cubes** (Core, `def:support`): if `Z` is a union of cubes of `π^{M₁}_0`, the first domain of
+`D'` lies in `Ω₁ ∪ Z`, and every site within `R₂ M₁ a₁` of `Z` lies in `W ∪ Z`, then `W ∪ Z` is a
+support of `D'`. -/
+def union (W : D.Support eM₁ heM₁ R₂) {e' : ℕ} {he' : e' ≤ S.mT} {R' : ℕ}
+    {D' : DomainSeq S e' he' R'} {Z : Finset (Site S.size)} (hZ : (S.grid eM₁ heM₁).IsUnion Z)
+    (hΩ : D'.Ω 1 ⊆ D.Ω 1 ∪ Z)
+    (hcol : ∀ x y, y ∈ Z → Blocks.dinf x y ≤ R₂ * S.L ^ eM₁ * S.L → x ∈ W.sites ∪ Z) :
+    D'.Support eM₁ heM₁ R₂ where
+  sites := W.sites ∪ Z
+  isUnion := W.isUnion.union hZ
+  mem_of_dinf_le x y hy hxy := by
+    rcases mem_union.1 (hΩ hy) with hy | hy
+    · exact mem_union_left _ (W.mem_of_dinf_le x y hy hxy)
+    · exact hcol x y hy hxy
+
+@[simp]
+theorem union_sites (W : D.Support eM₁ heM₁ R₂) {e' : ℕ} {he' : e' ≤ S.mT} {R' : ℕ}
+    {D' : DomainSeq S e' he' R'} {Z : Finset (Site S.size)} (hZ : (S.grid eM₁ heM₁).IsUnion Z)
+    (hΩ : D'.Ω 1 ⊆ D.Ω 1 ∪ Z)
+    (hcol : ∀ x y, y ∈ Z → Blocks.dinf x y ≤ R₂ * S.L ^ eM₁ * S.L → x ∈ W.sites ∪ Z) :
+    (W.union hZ hΩ hcol).sites = W.sites ∪ Z :=
   rfl
 
 end DomainSeq.Support
@@ -103,6 +136,33 @@ theorem chainCutSeq_Ω_one_subset : (h𝒳.chainCutSeq hL M₁ hM₁ heMc).Ω 1 
 theorem chainOuterSeq_Ω_one_subset : (h𝒳.chainOuterSeq hL M₁ hM₁ heMc).Ω 1 ⊆ ℓ.Ω 1 := by
   rw [h𝒳.chainOuterSeq_Ω hL hM₁ heMc le_rfl, ← h𝒳.chainOldΩ_one]
   exact inter_subset_left.trans (chainCutΩ_subset_chainOldΩ 1)
+
+/-- **The first domain of the new sequence lies in `Ω_1 ∪ 𝒵`** (Core, `def:chain-sequences`(i):
+`Ω^n_1 = Ω''_1 ∪ 𝒵` and `Ω''_1 = Ω_1`). -/
+theorem chainNewSeq_Ω_one_subset : (h𝒳.chainNewSeq hL).Ω 1 ⊆ ℓ.Ω 1 ∪ ℓ.treatedRegion 𝒳 := by
+  rw [chainNewSeq_Ω, chainNewΩ, ← h𝒳.chainOldΩ_one]
+  split_ifs
+  · exact Subset.rfl
+  · exact empty_subset _
+
+/-- **The sites near `𝒵` lie in `𝒵` or in `Λ_n`** (Core, the proof of `lem:component-hypotheses`:
+"the points of the complement of `X` near `X` lie in `Λ_n ⊂ Ω_n`"): a treated component has the
+distance `M R_n a_n` from the rest of `Z_n = Λ_nᶜ` (`IsSmallOld.distGE_Z_sdiff`), so a site within
+that distance of `𝒵` and outside `𝒵` lies in `Λ_n`. -/
+theorem mem_treatedRegion_or_mem_Λ {x y : Site C.size} (hy : y ∈ ℓ.treatedRegion 𝒳)
+    (hxy : Blocks.dinf x y ≤ C.M * C.R n * C.L ^ n) : x ∈ ℓ.treatedRegion 𝒳 ∨ x ∈ ℓ.Λ n := by
+  by_contra! h
+  obtain ⟨X, hX, hyX⟩ := mem_treatedRegion.1 hy
+  have hxZ : x ∈ ℓ.Z n \ (C.pi n ℓ.ord_le).unionSites X := by
+    refine mem_sdiff.2 ⟨by simpa [Z] using h.2, fun hx ↦ h.1 ?_⟩
+    exact unionSites_subset_treatedRegion hX hx
+  have := (h𝒳 X hX).distGE_Z_sdiff y hyX x hxZ
+  rw [Blocks.dinf_comm] at hxy
+  have : 0 < Blocks.dinf y x := by
+    rw [Blocks.dinf_pos]
+    rintro rfl
+    exact (mem_sdiff.1 hxZ).2 hyX
+  omega
 
 /-! ### The supports -/
 
@@ -148,6 +208,42 @@ theorem chainOuterInterSupport_sites (hM₁pos : 0 < M₁) (he₁ : eM₁ ≤ C.
     (hR₂ : R₂ * C.L ^ eM₁ ≤ C.L ^ eMc) (W : ℓ.toDomainSeq.Support eM₁ heM₁ R₂) :
     (h𝒳.chainOuterInterSupport hL hM₁ heMc hM₁pos he₁ hR₂ W).sites =
       ℓ.chainOuterRegion P 𝒳 ∩ W.sites :=
+  rfl
+
+/-- **`W⁺ ∪ 𝒵` is a support of the new sequence** (Core, `def:chain-members`: "the new sequence
+on the union of this support and of `𝒵`, on which its data is given"), for a support `W` of the
+sequence of the label (`W⁺`, `Label.exists_support_toDomainSeq_eq_supportPlus`), when
+`R₂ M₁ ≤ M` (as `R₂ M₁ ≤ M_c ≤ M`) and `M₁ ≤ M`: the first domain of the new sequence is `Ω_1 ∪ 𝒵`
+(`chainNewSeq_Ω_one_subset`), `𝒵` is a union of cubes of `π_n` and so of `π^{M₁}_0`, and a site
+within `R₂ M₁ a₁ ≤ M R_n a_n` of `𝒵` lies in `𝒵` or in `Λ_n ⊂ Ω_n ⊂ Ω_1 ⊂ W`
+(`mem_treatedRegion_or_mem_Λ`). -/
+def chainNewUnionSupport (he₁ : eM₁ ≤ C.eM) (hR₂ : R₂ * C.L ^ eM₁ ≤ C.M)
+    (W : ℓ.toDomainSeq.Support eM₁ heM₁ R₂) : (h𝒳.chainNewSeq hL).Support eM₁ heM₁ R₂ :=
+  W.union ((ℓ.isUnion_treatedRegion 𝒳).of_dvd (by
+      rw [CubeSystem.pi_side, CubeSystem.M, ← pow_add]
+      exact pow_dvd_pow _ (he₁.trans (Nat.le_add_right _ _))))
+    (h𝒳.chainNewSeq_Ω_one_subset hL) fun x y hy hxy ↦ by
+    obtain ⟨X, hX, -⟩ := mem_treatedRegion.1 hy
+    have hn : 1 ≤ n := Nat.one_le_of_lt (h𝒳 X hX).oldOrder_lt
+    have hL₀ := C.L_pos
+    have hd : R₂ * C.L ^ eM₁ * C.L ≤ C.M * C.R n * C.L ^ n := by
+      have hR : 1 ≤ C.R n := Nat.one_le_pow _ _ hL₀
+      have hLn : C.L ≤ C.L ^ n := by
+        calc C.L = C.L ^ 1 := (pow_one _).symm
+          _ ≤ C.L ^ n := Nat.pow_le_pow_right hL₀ hn
+      calc R₂ * C.L ^ eM₁ * C.L ≤ C.M * C.L := Nat.mul_le_mul_right _ hR₂
+        _ ≤ C.M * C.R n * C.L ^ n := by
+          rw [mul_assoc]
+          exact Nat.mul_le_mul_left _ (hLn.trans (Nat.le_mul_of_pos_left _ hR))
+    rcases h𝒳.mem_treatedRegion_or_mem_Λ hy (hxy.trans hd) with h | h
+    · exact mem_union_right _ h
+    · exact mem_union_left _
+        (W.Ω_one_subset (ℓ.toDomainSeq.Ω_anti hn (ℓ.Λ_subset_Ω n h)))
+
+@[simp]
+theorem chainNewUnionSupport_sites (he₁ : eM₁ ≤ C.eM) (hR₂ : R₂ * C.L ^ eM₁ ≤ C.M)
+    (W : ℓ.toDomainSeq.Support eM₁ heM₁ R₂) :
+    (h𝒳.chainNewUnionSupport hL he₁ hR₂ W).sites = W.sites ∪ ℓ.treatedRegion 𝒳 :=
   rfl
 
 end AreSmallOld
