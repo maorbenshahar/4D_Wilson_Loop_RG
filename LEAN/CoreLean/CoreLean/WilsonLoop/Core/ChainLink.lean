@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair
 public import CoreLean.WilsonLoop.Core.LayerLocality
+public import CoreLean.WilsonLoop.Core.LayerValues
 
 /-!
 # A link of the chain at a pair
@@ -21,7 +22,6 @@ gauge `U^{ax}_{Y'}(𝖣)` (`DomainSeq.complexAxialMinimiser`).
 * `CoreLean.WilsonLoop.ComplexData.piecewise`: two data pieced together along sets of bonds.
 * `CoreLean.WilsonLoop.DomainSeq.linkData`: the data `𝖣` of a link.
 * `CoreLean.WilsonLoop.DomainSeq.realLinkData`: the regular data `𝖣^r` of a link.
-* `CoreLean.WilsonLoop.LinkCentre`: the regular data of a link and their minimal configuration.
 * `CoreLean.WilsonLoop.DomainSeq.linkMinimiser`: the configuration `U^{ax}_{Y'}(𝖣)` of a link.
 
 ## Main statements
@@ -76,6 +76,15 @@ theorem Scales.complexAverages_of_le (U : Config N S.size) {i : ℕ} (hi : i ≤
     S.complexAverages U i = S.complexAverage i hi U :=
   dite_eq_left hi
 
+/-- **The averages of a gauge field as complex data**, at a bond at which they are the holomorphic
+averages (`exists_averagesAgree`). -/
+theorem Scales.complexAverages_toConfig_apply {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
+    {hr : G.IsLogRadius r} {U : GField G S.size} {i : ℕ} {hi : i ≤ S.k}
+    {b : Fin 4 × Site (S.cellNum i)}
+    (h : S.complexAverage i hi U.toConfig b.1 b.2 = (fieldAverage S hr i hi U b.1 b.2 : GLN)) :
+    S.complexAverages U.toConfig i b.1 b.2 = (Data.averages hr U).toComplex i b.1 b.2 := by
+  rw [complexAverages_of_le _ hi, h, Data.toComplex_apply, Data.averages_apply_of_le _ _ hi]
+
 /-- The data of a straight extension are its averages. -/
 theorem Scales.complexStraightData_eq_complexAverages {n : ℕ} (hn : n ≤ S.k)
     (V : Config N (S.cellNum n)) :
@@ -84,51 +93,39 @@ theorem Scales.complexStraightData_eq_complexAverages {n : ℕ} (hn : n ≤ S.k)
 
 namespace ComplexData
 
-open Classical in
-/-- **Complex data pieced together** along sets of bonds, as `Data.piecewise` for gauge data: `W` on
-the bonds of `B`, and `W'` on the others. -/
+/-- **Complex data pieced together** along sets of bonds: `W` on the bonds of `B`, and `W'` on the
+others; `LayerValues.piecewise` for values in `GL_N(ℂ)`, as `Data.piecewise` is for values in
+`G`. -/
 def piecewise (B : ∀ i, i ≤ S.k → Finset (Fin 4 × Site (S.cellNum i))) (W W' : ComplexData N S) :
     ComplexData N S :=
-  fun i μ y ↦ if ∃ hi, (μ, y) ∈ B i hi then W i μ y else W' i μ y
+  LayerValues.piecewise B W W'
 
-variable {B : ∀ i, i ≤ S.k → Finset (Fin 4 × Site (S.cellNum i))} {W W' : ComplexData N S} {i : ℕ}
+variable {B : ∀ i, i ≤ S.k → Finset (Fin 4 × Site (S.cellNum i))} {W W' W'' : ComplexData N S}
+  {i : ℕ}
 
 theorem piecewise_apply_of_mem (hi : i ≤ S.k) {b : Fin 4 × Site (S.cellNum i)} (h : b ∈ B i hi) :
     piecewise B W W' i b.1 b.2 = W i b.1 b.2 :=
-  ite_eq_left ⟨hi, h⟩
+  LayerValues.piecewise_apply_of_mem hi h
 
 theorem piecewise_apply_of_notMem (hi : i ≤ S.k) {b : Fin 4 × Site (S.cellNum i)}
     (h : b ∉ B i hi) : piecewise B W W' i b.1 b.2 = W' i b.1 b.2 :=
-  ite_eq_right fun h' ↦ h h'.2
+  LayerValues.piecewise_apply_of_notMem hi h
 
-theorem piecewise_apply_of_not_le (hi : ¬i ≤ S.k) : piecewise B W W' i = W' i :=
-  funext₂ fun _ _ ↦ ite_eq_right fun h ↦ hi h.1
+/-- Pieced data at a bond read the second data only if the bond is not in `B`. -/
+theorem piecewise_apply_congr (hi : i ≤ S.k) {b : Fin 4 × Site (S.cellNum i)}
+    (h : b ∉ B i hi → W' i b.1 b.2 = W'' i b.1 b.2) :
+    piecewise B W W' i b.1 b.2 = piecewise B W W'' i b.1 b.2 :=
+  LayerValues.piecewise_apply_congr hi h
 
 end ComplexData
 
-/-- Pieced data at a bond read the second data only if the bond is not in `B`. -/
-theorem ComplexData.piecewise_apply_congr {B : ∀ i, i ≤ S.k → Finset (Fin 4 × Site (S.cellNum i))}
-    {W W' W'' : ComplexData N S} {i : ℕ} (hi : i ≤ S.k) {b : Fin 4 × Site (S.cellNum i)}
-    (h : b ∉ B i hi → W' i b.1 b.2 = W'' i b.1 b.2) :
-    piecewise B W W' i b.1 b.2 = piecewise B W W'' i b.1 b.2 := by
-  by_cases hb : b ∈ B i hi
-  · rw [piecewise_apply_of_mem hi hb, piecewise_apply_of_mem hi hb]
-  · rw [piecewise_apply_of_notMem hi hb, piecewise_apply_of_notMem hi hb, h hb]
-
-/-- Pieced gauge data as complex data. -/
+/-- **Pieced gauge data as complex data**: piecing commutes with the embedding of `G`
+(`LayerValues.map_piecewise`). -/
 theorem Data.toComplex_piecewise {B : ∀ i, i ≤ S.k → Finset (Fin 4 × Site (S.cellNum i))}
     {G : GaugeGroup N} (W W' : Data G S) :
     (Data.piecewise B W W').toComplex = ComplexData.piecewise B W.toComplex W'.toComplex := by
-  funext i μ y
-  by_cases hi : i ≤ S.k
-  · by_cases hb : (μ, y) ∈ B i hi
-    · rw [ComplexData.piecewise_apply_of_mem (b := (μ, y)) hi hb]
-      exact congrArg Subtype.val (Data.piecewise_apply_of_mem hi hb)
-    · rw [ComplexData.piecewise_apply_of_notMem (b := (μ, y)) hi hb]
-      exact congrArg Subtype.val (Data.piecewise_apply_of_notMem hi hb)
-  · rw [ComplexData.piecewise_apply_of_not_le hi, Data.toComplex,
-      Data.piecewise_apply_of_not_le _ _ hi]
-    rfl
+  rw [Data.piecewise_eq_layerValues]
+  exact LayerValues.map_piecewise (Subtype.val : G.carrier → GLN) W W'
 
 end Data
 
@@ -212,19 +209,6 @@ end DomainSeq
 
 /-! ### The configuration of a link -/
 
-/-- **The centre of a link** (Core, `def:chain-pair`(ii)): the regular data `𝖣^r` of the link, a
-continuation of their minimal configuration `U^r` to the torus, and the radius of the polydisc and
-the bound of `thm:background-field`(ii). -/
-structure LinkCentre (G : GaugeGroup N) (S : Scales) where
-  /-- The regular data `𝖣^r`. -/
-  data : Data G S
-  /-- The continuation of the minimal configuration `U^r`. -/
-  field : GField G S.size
-  /-- The radius of the polydisc of `thm:background-field`(ii). -/
-  radius : ℝ
-  /-- The bound `B₆` of `thm:background-field`(ii). -/
-  bound : ℝ
-
 namespace DomainSeq
 
 variable {G : GaugeGroup N} {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ}
@@ -233,7 +217,7 @@ variable {G : GaugeGroup N} {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e
 /-- **The configuration `U^{ax}_{Y'}(𝖣)` of a link** (Core, `def:chain-pair`(iii)–(v)), for the
 sequence `D`, its localisation `D'` to `Y'` and the centre `Z`: the minimiser in the axial gauge of
 `D'` for the data of the link, which off `Y'` are the regular data. -/
-def linkMinimiser [NeZero N] (hG : G.LieInput) (Y' : Finset (Site S.size)) (Z : LinkCentre G S)
+def linkMinimiser [NeZero N] (hG : G.LieInput) (Y' : Finset (Site S.size)) (Z : MinimiserCentre G S)
     (V : ComplexData N S) (H : Form1 N S.size) (U : Config N S.size) : Config N S.size :=
   D'.complexAxialMinimiser hG Y' Z.data Z.field Z.radius Z.bound
     ((ComplexData.piecewise (fun i hi ↦ S.bondsWithin i hi Y') (D.linkData V H U)
@@ -244,7 +228,8 @@ minimal configuration `U^r` in the axial gauge"): the data are regular with the 
 the support `Y'`, the field continues their minimal configuration in the axial gauge, and the two
 are a base of the background field on `Y'` (`thm:background-field` with `thm:support`). -/
 structure IsRegularCentre [NeZero N] [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (Y' : Finset (Site S.size)) (a₀v a₁v : ℝ) (Z : LinkCentre G S) : Prop where
+    (hG : G.LieInput) (Y' : Finset (Site S.size)) (a₀v a₁v : ℝ) (Z : MinimiserCentre G S) :
+    Prop where
   /-- The data are regular. -/
   isRegularData : IsRegularData hr D Y' Z.data a₁v
   /-- The field continues the minimal configuration of the data. -/
@@ -253,7 +238,7 @@ structure IsRegularCentre [NeZero N] [CompactSpace G.carrier] {r : ℝ} (hr : G.
   /-- The data and the field are a base of the background field. -/
   isBase : D.IsSupportBackgroundBase hG Y' a₀v Z.data Z.field Z.radius Z.bound
 
-variable {D D'} [NeZero N] {hG : G.LieInput} {Y' : Finset (Site S.size)} {Z : LinkCentre G S}
+variable {D D'} [NeZero N] {hG : G.LieInput} {Y' : Finset (Site S.size)} {Z : MinimiserCentre G S}
   {V : ComplexData N S} {H : Form1 N S.size} {U : Config N S.size} {a₀v a₁v B₃ : ℝ}
 
 /-- **The configuration of a link reads its data on the bonds of the layers with both ends in `Y'`**
@@ -312,7 +297,7 @@ theorem exists_linkMinimiser_eq [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLog
     ∃ c > (0 : ℝ), ∀ {S : Scales}, S.L = L → ∀ {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT}
       {R R' : ℕ} [NeZero R] [NeZero R'] {D : DomainSeq S e he R} {D' : DomainSeq S e' he' R'}
       {hG : G.LieInput} {Y' : Finset (Site S.size)} {a₀v a₁v B₃ ε₁ : ℝ},
-      D'.MinimiserUniquenessHyp hr Y' hG a₀v a₁v B₃ → D'.HasCollar Y' → ∀ {Z : LinkCentre G S},
+      D'.MinimiserUniquenessHyp hr Y' hG a₀v a₁v B₃ → D'.HasCollar Y' → ∀ {Z : MinimiserCentre G S},
       D'.IsRegularCentre hr hG Y' a₀v a₁v Z → ∀ {F : GField G S.size}, 0 ≤ ε₁ →
       ε₁ ≤ a₁v → B₃ * ε₁ ≤ c → 0 ≤ B₃ →
       IsRegularData hr D' Y' (Data.averages hr F) ε₁ →

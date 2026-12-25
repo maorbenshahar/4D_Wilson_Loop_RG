@@ -22,6 +22,8 @@ are of this form.
 * `CoreLean.WilsonLoop.layerRows`: the rows `(1/i) log(V V₀⁻¹)` of two complex data.
 * `CoreLean.WilsonLoop.DomainSeq.complexAxialForm`: the form `𝓗(𝔟)` by which `U^r` is moved.
 * `CoreLean.WilsonLoop.DomainSeq.complexAxialMinimiser`: `U^{ax}(𝖣)` on a support.
+* `CoreLean.WilsonLoop.MinimiserCentre`: the real objects at which it is formed, the regular data
+  `𝖣^r`, the field `U^r` and the numbers of the polydisc.
 * `CoreLean.WilsonLoop.DomainSeq.IsComplexAxialMinimiserDefined`: "the functions which enter it are
   defined at their arguments".
 
@@ -87,6 +89,28 @@ theorem analyticAt_layerRows {ι E : Type*} [NormedAddCommGroup E] [NormedSpace 
     simp only [Units.val_mul]
     exact hV.fun_mul analyticAt_const
   exact ((analyticOnNhd_LogM _ h).comp_of_eq h₁ rfl).fun_const_smul
+
+/-- **The centre of a minimiser in the axial gauge at complex data** (Core, `def:chain-pair`(ii)):
+the regular data `𝖣^r`, a continuation of their minimal configuration `U^r` to the torus, and the
+radius of the polydisc and the bound of `thm:background-field`(ii), at which `U^{ax}(𝖣)`
+(`DomainSeq.complexAxialMinimiser`) is formed.
+
+The fields are unconstrained: any data, any gauge field and any two numbers form a centre.  That
+the data are regular, that the field continues their minimal configuration and that the two are a
+base of the background field is a hypothesis of the statements which need it
+(`DomainSeq.IsSupportBackgroundBase`, `DomainSeq.IsRegularCentre`).  The centres of the
+configurations of the chain and of the stages of the data of the label are such objects, derived
+from the values of the text at the real part of the pair (`Label.AreSmallOld.firstLink`,
+`Label.IsSmallOld.stageCentre`). -/
+structure MinimiserCentre (G : GaugeGroup N) (S : Scales) where
+  /-- The regular data `𝖣^r`. -/
+  data : Data G S
+  /-- The continuation of the minimal configuration `U^r`. -/
+  field : GField G S.size
+  /-- The radius of the polydisc of `thm:background-field`(ii). -/
+  radius : ℝ
+  /-- The bound `B₆` of `thm:background-field`(ii). -/
+  bound : ℝ
 
 namespace DomainSeq
 
