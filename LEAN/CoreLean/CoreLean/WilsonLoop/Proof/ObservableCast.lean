@@ -74,6 +74,7 @@ theorem norm_castObservable_le_one (V : GField G m) : â€–E.castObservable r h Vâ
 theorem continuous_castObservable : Continuous (E.castObservable r h) :=
   (E.continuous_observable r).comp (GField.continuous_cast h)
 
+/-- The transported observable is measurable (`continuous_castObservable`). -/
 theorem measurable_castObservable : Measurable (E.castObservable r h) :=
   (E.continuous_castObservable r h).measurable
 

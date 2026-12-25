@@ -22,7 +22,9 @@ the construction on it, the coefficients of the flow and the history `x_k = g_k�
 couplings, and the observable `W_𝒞` read on the fine lattice of the torus.  It proves that the
 hypotheses of the run which the construction provides hold (the history, the numbers of the steps
 and of the operation, the flow), and that the number of the identity at the stopping step is
-`W_K(𝒞)` under the two hypotheses on the terms of the run which are still open.
+`W_K(𝒞)` under two hypotheses on the terms of the run: `HasRIntegralsSteps`, and
+`HasTermHistories`, which is false for the present history sets of the new terms
+(`CoreTerm.stepTermHistory`) and becomes provable when they are repaired to the Core's `B′`.
 
 ## Main definitions
 
@@ -207,9 +209,12 @@ def stoppingValue {mT q K : ℕ} (hK : w.rg.stoppingIndex gbar q ≤ K)
 /-- **[WL] `eq:two-integrals` at the stopping step: the number of the identity is `W_K(𝒞)`** ([WL],
 the proof of `thm:stopping-identity`: "`Z_K(𝒞) = ∫ N_{K'}` … `∑_ℓ Z_ℓ = ∫ ϱ_{K'} = Z_K` … Dividing
 by `Z_K` and by this number, and using `eq:two-integrals` and `def:renormalised-expectation`"), for
-`m_T + q ≥ 1`, under the hypotheses of the run which are still open: the terms of the run have their
-history sets (`TubeSetting.HasTermHistories`) and the integrals of the `𝐑`-operation
-(`TubeSetting.HasRIntegralsSteps`).  The run is the flow of the target
+`m_T + q ≥ 1`, under two hypotheses on the run: the terms of the run have their history sets
+(`TubeSetting.HasTermHistories`) and the integrals of the `𝐑`-operation
+(`TubeSetting.HasRIntegralsSteps`).  `HasTermHistories` is false for the present history sets of the
+new terms (`CoreTerm.stepTermHistory`, the set `{W ∈ 𝒲}`, which does not ask Core
+`def:history`(ii)(b),(c)), and becomes provable when the history set is repaired to the Core's
+`B′`; until then the hypothesis `hth` cannot be discharged.  The run is the flow of the target
 (`historyCoeff_flowCoeff_eq_zero`), so the numerator is `∫ W_𝒞 ϱ₀` and the total mass `∫ ϱ₀`
 (`stoppingValue_eq_expect_div_of_isFlow`), whose quotient is the expectation `𝔼_K[W_𝒞]` at
 `β = g₀⁻²` on the lattice of the order `0`, which is that of `𝔼_K`

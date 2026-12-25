@@ -85,8 +85,10 @@ statements of [WL] which remain inside it are, in the order of the target proof 
   `B_E(𝒞)`;
 * (U) `thm:stopping-identity`, `eq:two-integrals`, `cor:background-stopping`, `lem:term-bound`,
   `prop:large-field-weight`, `eq:nonvanishing-quantities`: the value `W_K(𝒞)` of the identity of
-  the run (proved under the open hypotheses `HasTermHistories`, `HasRIntegralsSteps` of the run,
-  `ZeroCouplingSetting.WLConstruction.stoppingValue_eq_renormExpect`), the form of the loop on
+  the run (proved under the hypotheses `HasTermHistories`, `HasRIntegralsSteps` of the run,
+  `ZeroCouplingSetting.WLConstruction.stoppingValue_eq_renormExpect`; the first is false for the
+  present history sets `CoreTerm.stepTermHistory` and becomes provable when they are repaired to
+  the Core's `B′`), the form of the loop on
   `ℓ₀`, and the predicates `StoppingTerms.TermBound`, `StoppingTerms.LargeFieldWeight`,
   `StoppingTerms.LeadingWordBound` (the derivations of `thm:uniform-bound`,
   `eq:trivial-term-from-below` and `prop:nonvanishing` from them are proved);
@@ -160,7 +162,16 @@ tied to the densities: the young pairs are defined from the labels of run A
 (`TwoRunTerms.IsYoung`), but the labels and the matchings, tied to the labels at the shared scales,
 are data.  For the odd `L ≥ 2^52` of this statement every pair of numbers has a presentation by one
 term in each run (`TwoRunTerms`), so that the two-run half of this statement is equivalent to the
-old conclusion `HasTwoRunBounds` (eventually `|W_K| ≤ C` and `|W_{K+1} - W_K| ≤ 2 C a_K`). -/
+old conclusion `HasTwoRunBounds` (eventually `|W_K| ≤ C` and `|W_{K+1} - W_K| ≤ 2 C a_K`).
+
+**The stopping half is stated for the Lean run.**  Its value `W_K(𝒞) = ∫ N_{K'} / (Z_K ∏ᵢ κ)` and
+its estimates are about the terms of the run as Lean defines it.  It is the Core's statement once
+the step terms of the run are the Core's: the new term of a step (`CoreTerm.stepTerm`) takes its
+action, its fluctuation variable and its pending data at the base point, where Core `lem:step-term`
+adds the outer variable and the boundary field; and its history set (`CoreTerm.stepTermHistory`) is
+`{W ∈ 𝒲}`, for which `TubeSetting.HasTermHistories` is false, instead of the Core's `B′`
+(`def:history`(ii)).  Until both are repaired, this statement may fail for the present
+definitions. -/
 theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
