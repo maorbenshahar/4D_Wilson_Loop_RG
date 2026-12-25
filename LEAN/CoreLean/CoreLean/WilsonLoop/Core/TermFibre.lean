@@ -32,7 +32,8 @@ builds the objects of that paragraph and proves the Fubini identity.
 * `CoreTerm.reducedIntegrand`: the integrand with the test function divided out, `F/χ_n(Ω_n)`
   where `χ_n(Ω_n) ≠ 0` and `0` elsewhere: `Φ` read off the integrand, which the step reads.
 * `CoreTerm.HasHistorySupport`: the integrand vanishes off the history set and where `χ_n(Ω_n)`
-  does; `DensityTerm.ComponentForm.fibreReducedIntegrand`: the reduced integrand on the fibres.
+  does; `CoreTerm.HasHistories`: at the fields of the history set the data have a history.
+* `DensityTerm.ComponentForm.fibreReducedIntegrand`: the reduced integrand on the fibres.
 * `DensityTerm.ComponentForm.StateLocal`: the state of the term off the Haar block (the data of
   the label below the layer `n` and the fluctuation fields and pending variables) is a function of
   the fields of the components, and the datum of the layer `n` is the block field.
@@ -318,6 +319,15 @@ field lies in the history set and `χ_n(Ω_n)` does not vanish.  A term of a den
 integrand (`HasHistorySupport.mulIntegrand`). -/
 def HasHistorySupport : Prop :=
   ∀ x, t.integrand x ≠ 0 → x ∈ t.history ∧ t.testFunction c x ≠ 0
+
+variable (t c) in
+/-- **The data of a term have histories** (Core, `def:density`(iv), `def:history`): at every field
+of the history set of the term its data have a history for the formation of its label, with the
+tests of `c` (`Label.Formation.HasHistory`).  A term of a density has it
+(`IsDensityTerm.hasHistory_of_mem`), and so has every term obtained from one by multiplying its
+integrand, since the condition does not read the integrand. -/
+def HasHistories : Prop :=
+  ∀ x ∈ t.history, t.formation.HasHistory c.historyNumbers (t.data x)
 
 /-- **The integrand is `χ_n(Ω_n)` times the reduced integrand** at every field, for a term whose
 integrand vanishes where `χ_n(Ω_n)` does. -/

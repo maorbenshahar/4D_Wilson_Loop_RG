@@ -14,11 +14,11 @@ off it and where `χ_{n+1}(Ω_{n+1})` does, if the old term has these properties
 
 ## Main statements
 
-* `CoreTerm.hasHistory_of_mem_newStepTerm`: the data of a new term have a history at the points of
+* `CoreTerm.HasHistories.newStepTerm`: the data of a new term have a history at the points of
   its history set (the clause `IsDensityTerm.hasHistory_of_mem`).
 * `CoreTerm.HasHistorySupport.newStepTerm`: a new term is carried by its history set and the support
   of `χ_{n+1}(Ω_{n+1})`, under the hypotheses with which the step carries a factor.
-* `Density.hasHistory_of_mem_term_step`, `Density.hasHistorySupport_term_step`: the same for the
+* `Density.hasHistories_term_step`, `Density.hasHistorySupport_term_step`: the same for the
   terms of the step on a density.
 
 ## Implementation notes
@@ -112,8 +112,7 @@ empty, and at one of its inner fields the field `V_n(A^in + A^out)` is the gauge
 `def:history`(ii) asks for (`StepIdentitySetting.hasHistory_stepNewData_of_mem`).  The data of the
 old term with this field are those of the old term at a field of its history set, by
 `StateLocal`. -/
-theorem hasHistory_of_mem_stepTermHistory (hf : f.StateLocal)
-    (ht : ∀ x ∈ t.history, t.formation.HasHistory c.historyNumbers (t.data x))
+theorem hasHistory_of_mem_stepTermHistory (hf : f.StateLocal) (ht : t.HasHistories c)
     {y : t.stepTermField c f T Ω R Λ} (hy : y ∈ t.stepTermHistory c f T hT Ω R Λ) :
     (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).HasHistory c.historyNumbers
       (t.stepTermData c f T Ω R Λ y) := by
@@ -125,13 +124,9 @@ theorem hasHistory_of_mem_stepTermHistory (hf : f.StateLocal)
 
 /-- **The data of the new term have a history at the points of its history set**: the clause
 `IsDensityTerm.hasHistory_of_mem` for `newStepTerm` (`hasHistory_of_mem_stepTermHistory`). -/
-theorem hasHistory_of_mem_newStepTerm (hf : f.StateLocal)
-    (ht : ∀ x ∈ t.history, t.formation.HasHistory c.historyNumbers (t.data x))
-    {y : (t.newStepTerm c f T hT Ω R t' Λ).Field}
-    (hy : y ∈ (t.newStepTerm c f T hT Ω R t' Λ).history) :
-    (t.newStepTerm c f T hT Ω R t' Λ).formation.HasHistory c.historyNumbers
-      ((t.newStepTerm c f T hT Ω R t' Λ).data y) :=
-  hasHistory_of_mem_stepTermHistory hf ht hy
+theorem HasHistories.newStepTerm (ht : t.HasHistories c) (hf : f.StateLocal) :
+    (t.newStepTerm c f T hT Ω R t' Λ).HasHistories c :=
+  fun _ hy ↦ hasHistory_of_mem_stepTermHistory hf ht hy
 
 /-- **Where the integrand of the new term does not vanish, the field lies in its history set and
 `χ_{n+1}(Ω_{n+1})` does not vanish** (Core, the proof of `lem:step-term`, "The history"), for a set
@@ -180,13 +175,10 @@ variable {ϱ : Density C G n} {c : DensityConstants C G} {σ : ϱ.StepData c hk}
 /-- **The data of the terms of `T ϱ_n` have a history at the points of their history sets** (Core,
 `def:density`(iv) for `thm:step-density`), if those of the terms of `ϱ_n` have and their state off
 the Haar block reads the fields of the components. -/
-theorem hasHistory_of_mem_term_step (hf : ∀ i, (σ.componentForm i).StateLocal)
-    (hϱ : ∀ i, ∀ x ∈ (ϱ.term i).history,
-      (ϱ.term i).formation.HasHistory c.historyNumbers ((ϱ.term i).data x))
-    (p : (ϱ.step σ).Index) {y : ((ϱ.step σ).term p).Field}
-    (hy : y ∈ ((ϱ.step σ).term p).history) :
-    ((ϱ.step σ).term p).formation.HasHistory c.historyNumbers (((ϱ.step σ).term p).data y) :=
-  CoreTerm.hasHistory_of_mem_newStepTerm (hf p.1) (hϱ p.1) hy
+theorem hasHistories_term_step (hf : ∀ i, (σ.componentForm i).StateLocal)
+    (hϱ : ∀ i, (ϱ.term i).HasHistories c) (p : (ϱ.step σ).Index) :
+    ((ϱ.step σ).term p).HasHistories c :=
+  (hϱ p.1).newStepTerm (hf p.1)
 
 /-- **The terms of `T ϱ_n` are carried by their history sets and the supports of their test
 functions** (Core, `def:density`(iv) for `thm:step-density`), if those of `ϱ_n` are, under the

@@ -52,7 +52,7 @@ included (`stepData_factorHyp_historyDensity`).
   `ParameterConstants.TubeSetting.norm_carriedLoop_le`: the step data of the run carry bounded
   factors at every order, and the carried loop is bounded by the bound of `W_𝒞`.
 * `ParameterConstants.TubeSetting.hasHistorySupport_historyDensity`,
-  `ParameterConstants.TubeSetting.hasHistory_of_mem_historyDensity`: the terms of the run are
+  `ParameterConstants.TubeSetting.hasHistories_historyDensity`: the terms of the run are
   carried by their history sets, and their data have a history on them (`def:density`(iv)).
 * `ParameterConstants.TubeSetting.stepData_hyp_historyDensity`: the hypotheses of `lem:step-term`
   for the step data of the run at every order; at the orders `n ≥ 1`
@@ -452,14 +452,12 @@ theorem hasHistorySupport_historyDensity (hR : S.IsRunData 𝔇) (hop : S.IsOper
 
 /-- **The data of the terms of the run of a history have a history at the points of their history
 sets** (Core, `def:history`, `def:density`(iv), `thm:inductive`; [WL] `thm:densities`), at every
-order `n ≤ k`, for all run data: `RunData.hasHistory_of_mem_term_run`, from the term of `ϱ₀`, of
+order `n ≤ k`, for all run data: `RunData.hasHistories_term_run`, from the term of `ϱ₀`, of
 which `def:history`(i) asks nothing. -/
-theorem hasHistory_of_mem_historyDensity {n : ℕ} (hn : n ≤ S.k)
+theorem hasHistories_historyDensity {n : ℕ} (hn : n ≤ S.k)
     (i : (S.historyDensity 𝔇 β x n hn).Index) :
-    ∀ y ∈ ((S.historyDensity 𝔇 β x n hn).term i).history,
-      ((S.historyDensity 𝔇 β x n hn).term i).formation.HasHistory 𝔇.c.historyNumbers
-        (((S.historyDensity 𝔇 β x n hn).term i).data y) :=
-  𝔇.hasHistory_of_mem_term_run _ (Density.stateLocal_initialForm _)
+    ((S.historyDensity 𝔇 β x n hn).term i).HasHistories 𝔇.c :=
+  𝔇.hasHistories_term_run _ (Density.stateLocal_initialForm _)
     (Density.componentLocal_initialForm _) (Density.hasAveragedData_initial _ _)
     (fun _ _ _ ↦ Label.Formation.hasHistory_zero _) n hn i
 
@@ -469,7 +467,7 @@ theorem hasHistory_of_mem_historyDensity {n : ℕ} (hn : n ≤ S.k)
 hypotheses of the steps up to the order `n` and those of `prop:history-regular`
 (`HasRegularHistories`): `Density.StepData.IsConstruction.hyp`, with the bounded factors
 (`stepData_factorHyp_historyDensity`), the history sets of the terms
-(`hasHistorySupport_historyDensity`, `hasHistory_of_mem_historyDensity`), and the regularity of
+(`hasHistorySupport_historyDensity`, `hasHistories_historyDensity`), and the regularity of
 the data from `prop:history-regular`(i) with `δ̄_j ≤ δ̄_n` (`lem:cascade-factor`(i),
 `HasRegularHistories.δ_le`).  The gauge invariance of the terms is stated at the orders `n ≥ 1`;
 every order is `stepData_hyp_historyDensity`. -/
@@ -485,7 +483,7 @@ theorem stepData_hyp_historyDensity_of_one_le (hR : S.IsRunData 𝔇) (hop : S.I
     (S.hasHistorySupport_historyDensity 𝔇 β x hR hop hx hn.le hnum')
     (S.integrable_historyDensity 𝔇 β x hR hop hx hn.le hnum')
     (S.isStepGaugeInvariant_componentForm_historyDensity 𝔇 β x hR hx hn h1 hnum σ hσ)
-    (S.hasHistory_of_mem_historyDensity 𝔇 β x hn.le) (hreg.historyRegular hR)
+    (S.hasHistories_historyDensity 𝔇 β x hn.le) (hreg.historyRegular hR)
     fun _ hj ↦ hreg.δ_le hR hj
 
 /-- **The step data of the run of a history satisfy the hypotheses of `lem:step-term`** (Core,

@@ -24,7 +24,7 @@ All are in the namespace `DensityTerm.ComponentForm.ROperationData`.
   the old fields over the new one.
 * `componentLocal_rCoreForm`: the state of the new term is local component by component if that of
   `τ_t` is.
-* `hasHistory_of_mem_rCoreTerm`, `IsConstruction.hasHistory_of_mem_rCoreTerm`: the data of the new
+* `hasHistories_rCoreTerm`, `IsConstruction.hasHistories_rCoreTerm`: the data of the new
   term at a field of its history set have a history.
 
 ## References
@@ -128,14 +128,12 @@ lies in the old history set (`exists_oldPoint_mem_history`), with its block fiel
 field `V_n`, which is the old one off the boxes, and these lie in `𝒵^{∼-2}`
 (`toBlock_oldPoint_eq`, `Label.IsSmallOld.treatedBox_subset_shrunkRegion`).  (c) is
 `operationTestsPass_rCoreTerm`. -/
-theorem hasHistory_of_mem_rCoreTerm (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (hP : c.op n = P)
+theorem hasHistories_rCoreTerm (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (hP : c.op n = P)
     (hs : c.boxSmallness = s) (hρ : ρ.TreatsSmallOld P.toOperationParams)
     (hD : ∀ X : ρ.first, (D.firstIntegral X.2).IsOverSlab) (hf : f.ComponentLocal)
-    (hhist : ∀ x ∈ t.history, t.formation.HasHistory c.historyNumbers (t.data x))
+    (hhist : t.HasHistories c)
     (hdata : ∀ x, ∀ b ∈ t.innerBonds, t.data x n b.1 b.2 = t.toBlock x b.1 b.2) :
-    ∀ y ∈ (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).history,
-      (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).formation.HasHistory c.historyNumbers
-        ((D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).data y) := by
+    (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).HasHistories c := by
   intro (y : f.RSpace P hL ρ) hy
   obtain ⟨β, ⟨hx, hxχ⟩, hβ⟩ := exists_oldPoint_mem_history hy
   rw [formation_rCoreTerm]
@@ -169,16 +167,14 @@ theorem hasHistory_of_mem_rCoreTerm (h𝔫 : 𝔫.toHistoryTests = c.historyTest
       exact absurd hb (notMem_empty _)
 
 /-- **The data of the part of `𝐑` on a term of the construction have a history on its history set**
-(Core, `def:history`(iii), `def:density`(iv)): `hasHistory_of_mem_rCoreTerm` for the integrals of
+(Core, `def:history`(iii), `def:density`(iv)): `hasHistories_rCoreTerm` for the integrals of
 the construction and a term of a density. -/
-theorem IsConstruction.hasHistory_of_mem_rCoreTerm (hc : D.IsConstruction hL 𝔫 s)
+theorem IsConstruction.hasHistories_rCoreTerm (hc : D.IsConstruction hL 𝔫 s)
     {g : DensityCouplings N C} {Sp : DensitySpaces N C} (ht : t.IsDensityTerm c g Sp)
     (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (hP : c.op n = P) (hs : c.boxSmallness = s)
     (hρ : ρ.TreatsSmallOld P.toOperationParams) (hf : f.ComponentLocal) :
-    ∀ y ∈ (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).history,
-      (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).formation.HasHistory c.historyNumbers
-        ((D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).data y) :=
-  ROperationData.hasHistory_of_mem_rCoreTerm h𝔫 hP hs hρ (hc.isOverSlab_first hρ) hf
+    (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).HasHistories c :=
+  ROperationData.hasHistories_rCoreTerm h𝔫 hP hs hρ (hc.isOverSlab_first hρ) hf
     ht.hasHistory_of_mem ht.data_eq_toBlock
 
 end DensityTerm.ComponentForm.ROperationData
