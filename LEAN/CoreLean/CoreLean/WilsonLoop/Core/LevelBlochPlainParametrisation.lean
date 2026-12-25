@@ -285,8 +285,10 @@ constraint; Supplement `S-prop:current-terms`(b)): in the regime, on every torus
 every level `j ≤ n`, every label `q` of `T^{(n+1)}` and every coset `𝒪 ≠ ℤp` of `q`, near
 `B = 0`, `range 𝒫_O = ker M_O`.
 
-`M 𝒫 = 0` at a real average (`levelPlainStep_comp_levelPlainParametrisation`), which passes to the
-block where `𝒫` commutes with `T_p`; `𝒫_O` is injective
+`M 𝒫 = 0` at a real average (`levelPlainStep_comp_levelPlainParametrisation`), and the average of
+the data of the level at `U(B)` is real near `B = 0`
+(`eventually_isRealRegime_levelUnitData_chainLandauConfig`, its field `isRealUnitAverage`); the
+identity passes to the block where `𝒫` commutes with `T_p`; `𝒫_O` is injective
 (`adjoint_levelBlochStarInclusion_comp_levelBlochPlainParametrisation`), and the dimensions agree:
 `M_O` is onto (`eventually_surjective_levelBlochPlainStep_windowConfig`) and `ι_O ⊕ k_O` splits the
 block of the bonds of `T^{(j)}`, `k_O` being relabelled by `e_O` as the block of the bonds of
@@ -303,6 +305,7 @@ theorem eventually_range_levelBlochPlainParametrisation_windowConfig [ConnectedS
   have _ := @adjoint_levelBlochStarInclusion_comp_levelBlochPlainParametrisation
   have _ := @levelBlochStarInclusion_comp_adjoint_add_levelBlochCentralInclusion_comp_adjoint
   have _ := @eventually_surjective_levelBlochPlainStep_windowConfig
+  have _ := @eventually_isRealRegime_levelUnitData_chainLandauConfig
   sorry
 
 /-- **The top representation on the block** (Supplement `S-lem:top-representation`,
@@ -389,6 +392,8 @@ theorem eventually_norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction_windowC
   have _ := @eventually_isBlockRegular_levelUnitData_windowConfig
   have _ := @isKerIntertwining_levelGaugeFixingMap.{0}
   have _ := @LieSpace.norm_extendL2.{0, 0}
+  have _ := @isCompl_range_axialPoint_range_scaleSite
+  have _ := @coe_levelBlochAxialGaugeFixing_apply
   sorry
 
 /-- **The gauge-fixed parametrisation of the plain constraint on the block** (Supplement

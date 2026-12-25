@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.ExtendByZeroSplitting
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCompress
 public import CoreLean.WilsonLoop.GaugeGroup.LieL2Reindex
 
 /-!
@@ -9,8 +10,8 @@ public import CoreLean.WilsonLoop.GaugeGroup.LieL2Reindex
 Along an injective map `f : κ → ι` of the index types, the extension by zero
 `LieSpace.extendL2 f` of the `𝔤`-valued `ℓ²` functions is an isometric embedding: the pull-back
 `LieSpace.funLeftL2 f`, its transpose (`LieSpace.adjoint_extendL2`), is a left inverse
-(`LieSpace.funLeftL2_comp_extendL2`).  Two injective maps with complementary images split the
-functions on `ι` orthogonally, `ext_f ext_fᵀ + ext_g ext_gᵀ = 1`
+(`LieSpace.funLeftL2_comp_extendL2`).  Two maps with complementary images split the functions on
+`ι`, orthogonally for injective maps, `ext_f ext_fᵀ + ext_g ext_gᵀ = 1`
 (`LieSpace.extendL2_comp_funLeftL2_add_extendL2_comp_funLeftL2`).  Both are the identities of the
 functions (`LinearMap.funLeft_comp_extendByZero`,
 `LinearMap.extendByZero_comp_funLeft_add_extendByZero_comp_funLeft`) read on `ℓ²`.
@@ -58,13 +59,14 @@ theorem norm_extendL2 [Fintype ι] [Fintype κ] {f : κ → ι} (hf : f.Injectiv
     ← real_inner_self_eq_norm_sq, ← LinearMap.adjoint_inner_right, ← LinearMap.comp_apply,
     adjoint_extendL2_comp_extendL2 hG hf, LinearMap.id_apply]
 
-/-- **Two injective maps with complementary images split the `ℓ²` functions orthogonally**:
-`ext_f ext_fᵀ + ext_g ext_gᵀ = 1`, the transposes being the pull-backs (`adjoint_extendL2`). -/
+/-- **Two maps with complementary images split the `ℓ²` functions**:
+`ext_f ∘ funLeft f + ext_g ∘ funLeft g = 1`.  For injective maps the pull-backs are the transposes
+(`adjoint_extendL2`), so that the splitting is orthogonal, `ext_f ext_fᵀ + ext_g ext_gᵀ = 1`. -/
 theorem extendL2_comp_funLeftL2_add_extendL2_comp_funLeftL2 {f : κ → ι} {g : κ' → ι}
-    (hf : f.Injective) (hg : g.Injective) (h : IsCompl (Set.range f) (Set.range g)) :
+    (h : IsCompl (Set.range f) (Set.range g)) :
     extendL2 hG f ∘ₗ funLeftL2 hG f + extendL2 hG g ∘ₗ funLeftL2 hG g = LinearMap.id :=
   LinearMap.ext fun x ↦ WithLp.ofLp_injective 2 <| LinearMap.congr_fun
-    (LinearMap.extendByZero_comp_funLeft_add_extendByZero_comp_funLeft ℝ (LieSpace hG) hf hg h)
+    (LinearMap.extendByZero_comp_funLeft_add_extendByZero_comp_funLeft ℝ (LieSpace hG) h)
       x.ofLp
 
 end CoreLean.GaugeGroup.LieSpace

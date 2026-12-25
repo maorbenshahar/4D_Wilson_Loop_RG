@@ -254,9 +254,7 @@ theorem levelStarInclusion_comp_adjoint_add_levelCentralInclusion_comp_adjoint :
     fine_torusUnitData G.lieInput_of_compactSpace (S := P.chainScales n m) (e := P.e)
       (he := Scales.le_mT_torusChain) (R := P.R) (r := P.r) (n := j) (hn := Nat.succ_le_succ hj) 1
   have h := LieSpace.extendL2_comp_funLeftL2_add_extendL2_comp_funLeftL2
-    G.lieInput_of_compactSpace Subtype.val_injective
-    (P.injective_unitCentralBond_levelSets n m j hj)
-    (CoordinateSets.isCompl_range_starBonds_unitCentralBond hf)
+    G.lieInput_of_compactSpace (CoordinateSets.isCompl_range_starBonds_unitCentralBond hf)
   refine LinearMap.ext fun x ↦ ?_
   rw [adjoint_levelStarInclusion, adjoint_levelCentralInclusion]
   have hx := LinearMap.congr_fun h ((P.levelUnitForm1L2 n m j hj).symm x)
