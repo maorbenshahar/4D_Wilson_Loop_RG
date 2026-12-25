@@ -12,6 +12,7 @@ public import CoreLean.WilsonLoop.Core.OperationGaugeAction
 public import CoreLean.WilsonLoop.Core.OperationIntegrandGauge
 public import CoreLean.WilsonLoop.Core.ROperationTestBound
 public import CoreLean.WilsonLoop.Core.StageGaugeActionOfLabel
+public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.OperationData
 public import CoreLean.WilsonLoop.Proof.RunLabels
@@ -442,6 +443,11 @@ theorem exists_isRunInvariant_historyForm (hR : S.IsRunData 𝔇) (hop : S.IsOpe
   have _ := @DensityTerm.ComponentForm.GaugeAction.IsAEInvariant.integrand_mul_rCarried
   -- In all: the operation keeps the property.
   have _ := @Density.exists_isRunInvariant_rCoreMeanForm
+  -- [WL]'s route for the carried loop: it is a dressed loop at the step `n` (`thm:inductive-step`,
+  -- `cor:dressed-every-step`, structural part), whose insertions are covariant on gauge invariant
+  -- domains (`def:dressed-loop`(iii)).
+  have _ := @ParameterConstants.TubeSetting.exists_isEnsembleDressedAt
+  have _ := @DressedLoopForm.IsDressed.insertion_gauge.{0}
   sorry
 
 /-- **`Φ` is invariant on the fibres under the gauge transformations of the step** (Core, the proof
