@@ -25,7 +25,7 @@ This file proves `eq:numerator-integral` for the numerator `N_n` of a history of
 (`ParameterConstants.TubeSetting.numeratorDensity`) which is a flow up to the order `n`, by
 induction on `n`: one step is `N_{n+1} = 𝐑 T N_n` (`complexIntegral_numeratorDensity_succ`, the
 factor `F_{n+1}` being one along a flow), the operation `𝐑` preserves the integral
-(`Density.complexIntegral_rCoreMean`) and so does the step (`eq:step-term` for the density
+(`Density.complexIntegral_rCoreMeanOn`) and so does the step (`eq:step-term` for the density
 with the factor: `Density.StepData.Hyp.complexIntegral_step`).  The carried loop stays bounded by
 the bound of `W_𝒞` along the run (`RunData.norm_carriedFactor_le`: the factor which a step carries
 is an expectation of the factor, `Density.norm_stepFactor_le`), at every order, the order `0`
@@ -79,7 +79,7 @@ included (`stepData_factorHyp_historyDensity`).
 ## Implementation notes
 
 * **The gauge group is connected.**  `lem:r-integrals`
-  (`Density.complexIntegral_rCoreMean`) asks `[ConnectedSpace G.carrier]`, as the
+  (`Density.complexIntegral_rCoreMeanOn`) asks `[ConnectedSpace G.carrier]`, as the
   main theorem does; [WL] takes `G` compact and connected.
 * **The invariance along the run.** [WL] and the Core prove the gauge invariance of the terms of the
   construction and of their products with the carried loop (Core `lem:step-term`, `thm:inductive`;
@@ -132,8 +132,8 @@ variable (𝔇 : RunData C G) {ϱ₀ : Density C G 0} (f₀ : ∀ i, (ϱ₀.term
 /-- One step of the construction keeps finitely many terms
 (`Density.instFiniteIndexRCoreMeanOn`). -/
 instance instFiniteIndexNext {n : ℕ} {ϱ : Density C G n} [Finite ϱ.Index]
-    (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k) (a : ℝ) :
-    Finite (𝔇.next f hk a).Index :=
+    (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k) (𝔥 : ϱ.TermMarks hk.le) (a : ℝ) :
+    Finite (𝔇.next f hk 𝔥 a).Index :=
   Density.instFiniteIndexRCoreMeanOn (𝔇.nextData f hk a) _ _ _ _ _ _
 
 /-- **The densities of a run from a density with finitely many terms have finitely many terms**
@@ -143,7 +143,7 @@ theorem finite_index_run [Finite ϱ₀.Index] :
   | 0, _ => ‹_›
   | n + 1, h =>
     have := finite_index_run n (Nat.le_of_succ_le h)
-    𝔇.instFiniteIndexNext (𝔇.runForm f₀ a n (Nat.le_of_succ_le h)) h (a n)
+    𝔇.instFiniteIndexNext (𝔇.runForm f₀ a n (Nat.le_of_succ_le h)) h _ (a n)
 
 variable {𝔇} in
 /-- **The terms of `𝐑 F T ϱ` are dominated by their test functions** (Core, `lem:box-tests`,
@@ -151,15 +151,15 @@ variable {𝔇} in
 of `ϱ` are averages off the domains, and the densities of the boxes are bounded
 (`prop:box-denominator`): the terms of `F T ϱ` are dominated by the tests of a fresh density
 (`Density.hasFreshTests_term_stepOpt`), and the operation turns this into the domination by the
-new test functions (`Density.isBigO_integrand_term_rCoreMean`). -/
+new test functions (`Density.isBigO_integrand_term_rCoreMeanOn`). -/
 theorem isBigO_integrand_term_next {n : ℕ} {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).ComponentForm}
-    {hk : n < C.k}
+    {hk : n < C.k} {𝔥 : ϱ.TermMarks hk.le}
     (hσ : ∀ σ ∈ 𝔇.stepData f hk, σ.FactorHyp)
     (hd : ∀ i, (ϱ.term i).HasAveragedData 𝔇.c.cubeTest.hr)
     (hbox : 𝔇.HasBoxDensityBounds ϱ.couplings.coupling (n + 1)) (a : ℝ)
-    (p : (𝔇.next f hk a).Index) :
-    ((𝔇.next f hk a).term p).integrand =O[⊤] ((𝔇.next f hk a).term p).testFunction 𝔇.c :=
-  Density.isBigO_integrand_term_rCoreMean
+    (p : (𝔇.next f hk 𝔥 a).Index) :
+    ((𝔇.next f hk 𝔥 a).term p).integrand =O[⊤] ((𝔇.next f hk 𝔥 a).term p).testFunction 𝔇.c :=
+  Density.isBigO_integrand_term_rCoreMeanOn
     (Density.isConstruction_constructionROperationData _ _ _ _ _)
     (𝔇.hasFreshTests_fresh hσ a) rfl (𝔇.hasStageField_fresh hd a _ _) p
     (hbox _ _ _ fun X hX ↦ p.2.2.treatsSmallOld X (p.2.2.choice.first_subset hX))
@@ -221,7 +221,7 @@ below `n` satisfy the Core's hypotheses (`IsStepNumbers`), the densities of the 
 (`HasCoreNumbers`): at each order the step carries a bounded factor (`IsStepNumbers.factorHyp`, by
 the domination `isBigO_integrand_run`), so that the terms of `F T ϱ` are integrable terms of a fresh
 density (`isIntegratedOutSetting_fresh`), and the integrals over the old fields, being changes of
-variables, keep the integrability (`Density.integrable_integrand_term_rCoreMean`).  A term without
+variables, keep the integrability (`Density.integrable_integrand_term_rCoreMeanOn`).  A term without
 such integrals is dropped (`next`), so their existence is not asked. -/
 theorem integrable_integrand_run
     (h₀ : ∀ i, (ϱ₀.term i).integrand =O[⊤] (ϱ₀.term i).testFunction 𝔇.c)
@@ -236,14 +236,15 @@ theorem integrable_integrand_run
     have hnum' : ∀ j < n, 𝔇.IsStepNumbers g j := fun j hj ↦ hnum j (hj.trans n.lt_succ_self)
     have hbox' : ∀ j < n, 𝔇.HasBoxDensityBounds ϱ₀.couplings.coupling (j + 1) :=
       fun j hj ↦ hbox j (hj.trans n.lt_succ_self)
-    Density.integrable_integrand_term_rCoreMean
+    Density.integrable_integrand_term_rCoreMeanOn
       (Density.isConstruction_constructionROperationData _ _ _ _ _)
       (isIntegratedOutSetting_fresh hN (hnum n n.lt_succ_self).minimiserSetting
         (fun _ hσ ↦ (hnum n n.lt_succ_self).factorHyp hσ fun i ↦
           CoreTerm.exists_norm_reducedIntegrand_le_of_isBigO
             (𝔇.isBigO_integrand_run a h₀ hd n _ hnum' hbox' i))
         (𝔇.hasAveragedData_run f₀ a hd n _)
-        (integrable_integrand_run h₀ hd hint hN n _ hnum' hbox') _) p
+        (integrable_integrand_run h₀ hd hint hN n _ hnum' hbox') _)
+      Density.markedOldComponents_subset p
 
 /-! #### The first step -/
 
@@ -308,7 +309,7 @@ at every order: the integrand is dominated by the test function
 (`isBigO_integrand_historyDensity`).  At the orders `n ≥ 1` this rests on the domination of the new
 terms of a step by the tests of a fresh density
 (`CoreTerm.StepFactorHyp.hasFreshTests_newStepTerm`) and its transport by the operation `𝐑`
-(`Density.isBigO_integrand_term_rCoreMean`, proved), with the geometry of the proof of
+(`Density.isBigO_integrand_term_rCoreMeanOn`, proved), with the geometry of the proof of
 `lem:box-tests` (`Label.mem_refine_D₁_of_mem_freshTestCubes_step`, proved).  In the step, the
 bound `‖Dψ_b - 1‖ ≤ C ‖𝐇^{(n)}(b)‖/ϑ_n` of the derivatives of the maps of the bonds
 (`exists_norm_val_fderiv_boundaryBondMap_sub_le`, from the proofs of `lem:change-terms`(i) and
@@ -739,7 +740,7 @@ when the step preserves the integral of `N_n`, the terms of `T ϱ^h_n` are terms
 and have integrals over the old fields (Core `thm:r-operation`(i)), and those of `T N_n` satisfy the
 hypotheses of `lem:r-integrals`: `N_{n+1} = 𝐑 T N_n` (`complexIntegral_numeratorDensity_succ`,
 `F_{n+1} = 1`), and `𝐑` preserves the integral
-(`Density.complexIntegral_constructionROperationMul`). -/
+(`Density.complexIntegral_constructionROperationMulOn`). -/
 theorem complexIntegral_numeratorDensity_succ_of_isFlow [ConnectedSpace G.carrier] (n : ℕ)
     (h : n + 1 ≤ S.k) {σ : (S.historyDensity 𝔇 β x n (Nat.le_of_succ_le h)).StepData 𝔇.c h}
     (hσ : 𝔇.stepData (S.historyForm 𝔇 β x n (Nat.le_of_succ_le h)) h = some σ)
@@ -777,8 +778,9 @@ theorem complexIntegral_numeratorDensity_succ_of_isFlow [ConnectedSpace G.carrie
     have := Density.instFiniteIndexStepOpt _
       (𝔇.stepData (S.historyForm 𝔇 β x n (Nat.le_of_succ_le h)) h)
     Density.instFiniteIndexMulFactor _ _
-  exact Density.complexIntegral_constructionROperationMul hD hS _ (e ▸ e'.symm ▸ hr) fun _ ↦
-    Label.isRIntegralsTest_const _ G _ _ (1 : ℂ)
+  exact Density.complexIntegral_constructionROperationMulOn hD hS
+    Density.markedOldComponents_subset _ (e ▸ e'.symm ▸ hr) fun _ ↦
+      Label.isRIntegralsTest_const _ G _ _ (1 : ℂ)
 
 /-- **[WL] `eq:numerator-integral`: `∫ N_n = ∫ W_𝒞 ϱ₀ = Z_K(𝒞)` along a flow** (`sec:two-integrals`:
 "Each operation of the construction preserves the integral of a density: the block averaging `T`

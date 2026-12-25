@@ -132,25 +132,26 @@ end Density
 namespace RunData
 
 variable [CompactSpace G.carrier] [NeZero N] [ConnectedSpace G.carrier] (𝔇 : RunData C G) {n : ℕ}
-  {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).ComponentForm} {hk : n < C.k} {a : ℝ}
+  {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).ComponentForm} {hk : n < C.k}
+  {𝔥 : ϱ.TermMarks hk.le} {a : ℝ}
 
 /-- **The operation `𝐑` keeps the total mass of the fresh density** (Core `lem:r-integrals`, [WL]
 `sec:two-integrals`: "the `𝐑`-operation does"): for a positive density `ϱ` whose fresh density
 `F T ϱ` has terms of a fresh density with integrals over the old fields and the hypotheses of
 `lem:r-integrals`, `𝐑 F T ϱ` has the total mass of `F T ϱ`
-(`Density.toMeasure_rCoreMean_apply_univ`). -/
+(`Density.toMeasure_rCoreMeanOn_apply_univ`). -/
 theorem totalMass_next (hpos : ϱ.toDensityExpansion.IsPositive)
     (hD : 𝔇.HasROperationData f hk a)
     (hS : (𝔇.fresh f hk a).IsIntegratedOutSetting (𝔇.op (n + 1))
       (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s 𝔇.c)
     (h : (𝔇.fresh f hk a).IsRIntegralsSetting (𝔇.op (n + 1)) 𝔇.hL
       (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s) :
-    (𝔇.next f hk a).totalMass = (𝔇.fresh f hk a).totalMass := by
+    (𝔇.next f hk 𝔥 a).totalMass = (𝔇.fresh f hk a).totalMass := by
   rw [← Density.toMeasure_apply_univ_eq_totalMass,
     ← Density.toMeasure_apply_univ_eq_totalMass]
-  exact Density.toMeasure_rCoreMean_apply_univ
-    (Density.isConstruction_constructionROperationData _ _ _ _ _) hS hD
-    (𝔇.isPositive_fresh hpos hk a) h
+  exact Density.toMeasure_rCoreMeanOn_apply_univ
+    (Density.isConstruction_constructionROperationData _ _ _ _ _) hS
+    Density.markedOldComponents_subset hD (𝔇.isPositive_fresh hpos hk a) h
 
 /-- **One step of the construction with the factor one keeps the total mass** ([WL]
 `sec:two-integrals`: "Each operation of the construction preserves the integral of a density";
@@ -164,7 +165,7 @@ theorem totalMass_next_of_eq_zero (ha : a = 0) {σ : ϱ.StepData 𝔇.c hk}
       (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s 𝔇.c)
     (h : (ϱ.step σ).IsRIntegralsSetting (𝔇.op (n + 1)) 𝔇.hL
       (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s) :
-    (𝔇.next f hk a).totalMass = ϱ.totalMass := by
+    (𝔇.next f hk 𝔥 a).totalMass = ϱ.totalMass := by
   subst ha
   have e : 𝔇.fresh f hk 0 = ϱ.step σ := by
     rw [𝔇.fresh_of_stepData_eq_some hσ, Density.mulFactor_zero]

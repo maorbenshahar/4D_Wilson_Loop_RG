@@ -54,12 +54,12 @@ theorem IsOperationNumbers.hasBoxDensityBounds (h : S.IsOperationNumbers 𝔇) (
 
 /-- **The terms of the densities of a history have fields**: at the order `0` the field is `V_0`,
 and at the order `n + 1` a term is formed from values of the old fields
-(`Density.nonempty_field_term_rCoreMean`). -/
+(`Density.nonempty_field_term_rCoreMeanOn`). -/
 theorem nonempty_field_historyDensity :
     ∀ {n : ℕ} (hn : n ≤ S.k) (i : (S.historyDensity 𝔇 β x n hn).Index),
       Nonempty ((S.historyDensity 𝔇 β x n hn).term i).Field
   | 0, _, _ => ⟨fun _ _ ↦ (1 : G.carrier)⟩
-  | _ + 1, _, i => Density.nonempty_field_term_rCoreMean (𝔇.nextData _ _ _) _ _ _ _ _ i
+  | _ + 1, _, i => Density.nonempty_field_term_rCoreMeanOn (𝔇.nextData _ _ _) _ _ _ _ _ _ i
 
 /-- **The terms of `F_{n+1} T ϱ^h_n` have integrals over the old fields of their small and old
 components** (Core, `thm:r-operation`(i), (v), `lem:stage-coordinates`): data of the operation of

@@ -54,11 +54,11 @@ theorem isSpaced_label_stepOpt {hk : n < C.k} (h : ∀ i, (ϱ.term i).label.IsSp
 
 /-- **The labels of the terms of `𝐑ϱ` are spaced if those of `ϱ` are** (Core,
 `lem:labels-separated`), for the operation which integrates the old fields of the first class. -/
-theorem isSpaced_label_rCoreMean {P : ROperationParams} {F : ∀ i, (ϱ.term i).ComponentForm}
-    {J : Set ϱ.Index} (D : ∀ i : J, (F i).ROperationData P)
+theorem isSpaced_label_rCoreMeanOn {P : ROperationParams} {F : ∀ i, (ϱ.term i).ComponentForm}
+    {J : Set ϱ.Index} (D : ∀ i : J, (F i).ROperationData P) (S : ϱ.ComponentSets)
     (h : ∀ i, (ϱ.term i).label.IsSpaced) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) (s : ℝ)
-    (𝔱 : TransportRule G C.toScales) (p : (rCoreMean D hL 𝔫 s c 𝔱).Index) :
-    ((rCoreMean D hL 𝔫 s c 𝔱).term p).label.IsSpaced :=
+    (𝔱 : TransportRule G C.toScales) (p : (rCoreMeanOn D S hL 𝔫 s c 𝔱).Index) :
+    ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).label.IsSpaced :=
   (h p.1).rLabel _ (C.lt_L_mul_R_of_le_L hL n)
 
 end Density
@@ -69,11 +69,11 @@ variable (𝔇 : RunData C G)
 
 /-- **The labels of the terms of `𝐑 F T ϱ` are spaced if those of `ϱ` are.** -/
 theorem isSpaced_label_next {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).ComponentForm} {hk : n < C.k}
-    (h : ∀ i, (ϱ.term i).label.IsSpaced) (a : ℝ) (p : (𝔇.next f hk a).Index) :
-    ((𝔇.next f hk a).term p).label.IsSpaced :=
+    {𝔥 : ϱ.TermMarks hk.le} (h : ∀ i, (ϱ.term i).label.IsSpaced) (a : ℝ)
+    (p : (𝔇.next f hk 𝔥 a).Index) : ((𝔇.next f hk 𝔥 a).term p).label.IsSpaced :=
   have h' : ∀ i, (((ϱ.stepOpt (𝔇.stepData f hk)).mulFactor a).term i).label.IsSpaced :=
     Density.isSpaced_label_stepOpt h (𝔇.stepData f hk)
-  Density.isSpaced_label_rCoreMean _ h' 𝔇.hL _ 𝔇.s 𝔇.c.𝔱 p
+  Density.isSpaced_label_rCoreMeanOn _ _ h' 𝔇.hL _ 𝔇.s 𝔇.c.𝔱 p
 
 /-- **The labels of the terms of the densities of a run are spaced** if those of `ϱ₀` are. -/
 theorem isSpaced_label_run {ϱ₀ : Density C G 0} (f₀ : ∀ i, (ϱ₀.term i).ComponentForm)

@@ -130,6 +130,13 @@ namespace Density
 
 variable {G : GaugeGroup N} {ϱ : Density C G n} {hn : n ≤ C.k}
 
+/-- **The marks of the earlier steps and operations on the terms of a density** (Core,
+`def:local-density`): a mark at every pair `(i, □)` of the order `n`, for every term.  A term of the
+construction carries them, and they are all that the condition (iv) of `def:treated-components`
+reads of its history. -/
+abbrev TermMarks (ϱ : Density C G n) (hn : n ≤ C.k) : Type _ :=
+  ϱ.Index → C.HistorySlot n hn → HistoryMark
+
 /-- **The small and old components of the terms of a density of the construction** (Core,
 `def:treated-components`), for the indices `𝔥` of its terms. -/
 def markedOldComponents (ϱ : Density C G n) (m : OperationMarks A a₀) (P : OperationParams)

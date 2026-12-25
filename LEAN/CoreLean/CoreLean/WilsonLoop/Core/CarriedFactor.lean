@@ -21,7 +21,7 @@ This file shows how each operation carries such a factor:
 * the factor `F_{n+1}` of Core `thm:step-density` commutes with the factor
   (`Density.mulIntegrand_mulFactor`, `Core/HistoryFactor.lean`);
 * the `𝐑`-operation (Core `def:r-operation`) carries it to a mean of the factor over the old fields
-  integrated out (`Density.rCoreMeanFactor`, `Core/RIntegratedFactor.lean`).
+  integrated out (`Density.rCoreMeanFactorOn`, `Core/RIntegratedFactor.lean`).
 
 It also chooses the step data of the construction for a density, when there are any
 (`Density.constructionStepData`, `Density.stepOpt`), so that the operations can be iterated.

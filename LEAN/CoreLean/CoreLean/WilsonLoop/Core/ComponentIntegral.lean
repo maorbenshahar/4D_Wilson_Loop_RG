@@ -49,7 +49,7 @@ owed: that the terms of the construction have such integrals.
   stages.  `ROperationData.IsConstruction` characterises them by their properties and does not ask
   for these coordinates: other coordinates with the same properties qualify, among them, it appears,
   the old fields of `X` themselves.  The integrals of `𝐑ϱ` do not depend on the choice
-  (`Density.sameComplexIntegrals_term_rCoreMean`, `lem:r-integrals`).
+  (`Density.sameComplexIntegrals_term_rCoreMeanOn`, `lem:r-integrals`).
 * **The carrier `S`.**  The coordinates exist only where the tests of the stages do not vanish
   (`lem:stage-coordinates`(ii)), so the change of variables holds on a set `S` which contains the
   fields at which `Π^Θ_X` and the integrand of the term do not vanish.  The integrand is part of the
