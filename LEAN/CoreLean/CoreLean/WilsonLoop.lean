@@ -2016,6 +2016,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Constraine
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CovariantSMul
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Curry
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.DependsOn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equivariant
@@ -2047,6 +2048,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.InverseFunctionTh
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegralDependsOn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyLinearTests
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ContDiffOfReal
@@ -2157,6 +2159,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticFor
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.SumSMul
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.SymmBilinear
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.MulAction
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.BilinearPiSingle
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.BoundedLinearMaps
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.DetExp
