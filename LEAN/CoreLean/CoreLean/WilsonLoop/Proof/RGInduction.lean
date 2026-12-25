@@ -660,7 +660,6 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.exists_support_toDomainSeq_eq_support
   have _ := @Label.AreSmallOld.chainOldSupport
   have _ := @Label.AreSmallOld.chainCutSupport
-  have _ := @Label.AreSmallOld.chainOuterInterSupport
   have _ := @DomainSeq.dataRows_mem_rowPolydisc
   -- the rows of (i) and (ii) lie in the polydisc `‖B‖_∞ ≤ C_dε₁` of (H2); the members have the
   -- numbers of thm:minimiser (`BoundaryParams.IsOfMinimiser`), so that `a^v_1 ≤ r_G` and
@@ -673,7 +672,6 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- the base of (i) (the remark after def:chain-members): `W⁺` is a set `𝒩` for the Dirichlet
   -- domain `𝒴 ∩ W`, a continuation of `U_{n,Λ}` has the bounds eq:base-setting on it, and the
   -- restriction of `U_{n,Λ}` to `𝒴 ∩ W` is minimal for the outer part (prop:comparison(i))
-  have _ := @Label.AreSmallOld.retainedBaseNeighbourhood_chainOuterSeq_supportPlus
   have _ := @Label.RChoice.ChainHyp.retainedBaseFieldBounds_chainOuterSeq_supportPlus
   have _ := @Label.RChoice.ChainHyp.isMinimal_restrict_chainOuter
   have _ := @Label.RChoice.ChainHyp.isSupportBackgroundBase_chainOuter
@@ -698,14 +696,17 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @exists_hasCriticalExpansion
   -- def:background-field: at a critical base the background field is the expansion field
   have _ := @RetainedVariational.backgroundFieldOn_eqOn_expansionFieldOn
-  -- lem:average-chain-rule: `G̃` of the sequence of the label annihilates the transposes of the
-  -- averages of the outer part of the cut sequence at the bonds next to `∂𝒴`, for lem:cut-source,
-  -- by which the source of the identity of the third link is read off the cut
-  have _ := @DomainSeq.retainedSecondProjectedGreen_QseqStar
-  -- lem:cut-source: the source `θJ + (1 - θ)Q_c^*θ₁H_c^*J₁` for two sequences
-  have _ := @DomainSeq.retainedSecondProjectedGreen_cutSource
-  -- the pair data which it assumes hold at every regular base, on every support
+  -- lem:cut-source in the chain (with lem:average-chain-rule), with functions of def:chain-fields;
+  -- the pair data hold at every regular base, and its averages preserve the forms valued in `𝔤`
   have _ := @exists_hasPairData
+  have _ := @Label.exists_isChainCut
+  have _ := @exists_hasLieValuedAverages
+  have _ := @Label.RChoice.ChainHyp.retainedSecondProjectedGreen_chainCutSource
+  -- lem:third-link-identity: `U_{1,2}` at the sequence of the label, and the support of the
+  -- constraint field `𝔟^{(0)}_{1,2}`
+  have _ := @Label.RChoice.ChainHyp.principalConstraintField_label_eq_zero
+  -- the background of the term before the operation is a move of `U_{1,2}` by the expansion field
+  have _ := @Label.RChoice.ChainHyp.exists_background_eq_gauge
   -- def:gauged-move: the members of the chain at a pair are gauged moves (cor:chain-gauged,
   -- def:chain-pair): the axial gauge, the locality, the holomorphy, and the averages on the layers
   have _ := @DomainSeq.axialOnBlock_gaugedMove
