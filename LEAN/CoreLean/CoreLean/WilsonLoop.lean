@@ -159,6 +159,7 @@ public import CoreLean.WilsonLoop.Core.BondLocalMapOffsets
 public import CoreLean.WilsonLoop.Core.BondLogDeviation
 public import CoreLean.WilsonLoop.Core.BondLoops
 public import CoreLean.WilsonLoop.Core.BondPathFollowing
+public import CoreLean.WilsonLoop.Core.BondPathReach
 public import CoreLean.WilsonLoop.Core.BondRegion
 public import CoreLean.WilsonLoop.Core.BondStencilConstantField
 public import CoreLean.WilsonLoop.Core.BondStencilCovariance

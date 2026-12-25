@@ -62,6 +62,9 @@ theorem intCast_mem_cellHull {Y : Finset (Site n)} {k : Fin 4 → ℤ} (hk : cas
     (fun ν ↦ (k ν : ℝ)) ∈ cellHull Y :=
   ⟨k, hk, fun ν ↦ by rw [sub_self, abs_zero]; norm_num⟩
 
+theorem cellHull_mono {X Y : Finset (Site n)} (h : X ⊆ Y) : cellHull X ⊆ cellHull Y :=
+  fun _ ⟨k, hk, hv⟩ ↦ ⟨k, h hk, hv⟩
+
 /-- The set over `Y` is closed. -/
 theorem isClosed_cellHull (Y : Finset (Site n)) : IsClosed (cellHull Y) := by
   have hemb : Topology.IsClosedEmbedding fun (k : Fin 4 → ℤ) ν ↦ (k ν : ℝ) :=
@@ -93,6 +96,35 @@ theorem exists_dinf_le_one_of_mem_cellHull [NeZero n] {Y : Finset (Site n)} {u :
   rw [h₃]
   rw [abs_lt] at h₂
   exact (cd_intCast_le _).trans (by omega)
+
+/-- **Two sets which agree near a point have the same closed set near it**: if `U` and `Y` have the
+same sites within the `ℓ^∞`-distance `ρ` of `x`, the closed sets over them agree within `ρ` of a
+point of `ℤ⁴` over `x`. -/
+theorem mem_cellHull_iff_of_forall_dinf_le [NeZero n] {U Y : Finset (Site n)} {ρ : ℕ}
+    {k₀ : Fin 4 → ℤ} (h : ∀ w, dinf (castS k₀) w ≤ ρ → (w ∈ U ↔ w ∈ Y)) {v : Fin 4 → ℝ}
+    (hv : ∀ ν, |v ν - k₀ ν| ≤ ρ) : v ∈ cellHull U ↔ v ∈ cellHull Y := by
+  refine exists_congr fun k ↦ and_congr_left fun hk ↦ h _ (dinf_le_iff.2 fun ν ↦ ?_)
+  have h₁ : |(k₀ ν : ℝ) - k ν| < ρ + 1 := by
+    have := abs_sub_le (k₀ ν : ℝ) (v ν) (k ν)
+    rw [abs_sub_comm (k₀ ν : ℝ) (v ν)] at this
+    linarith [hv ν, hk ν]
+  have h₂ : |k₀ ν - k ν| < ρ + 1 := by exact_mod_cast h₁
+  have h₃ : castS k₀ ν - castS k ν = ((k₀ ν - k ν : ℤ) : ZMod n) := by simp [castS]
+  rw [h₃]
+  rw [abs_lt] at h₂
+  exact (cd_intCast_le _).trans (by omega)
+
+/-- A point `c` of the box which `p` and `q` span lies on a path of the length `|p - q|₁`. -/
+theorem sum_abs_sub_add_sum_abs_sub_of_mem_uIcc {ι : Type*} [Fintype ι] {p q c : ι → ℝ}
+    (hc : ∀ ν, c ν ∈ Set.uIcc (p ν) (q ν)) :
+    ∑ ν, |p ν - c ν| + ∑ ν, |c ν - q ν| = ∑ ν, |p ν - q ν| := by
+  rw [← sum_add_distrib]
+  refine sum_congr rfl fun ν _ ↦ ?_
+  rcases Set.mem_uIcc.1 (hc ν) with ⟨h, h'⟩ | ⟨h, h'⟩
+  · rw [abs_of_nonpos (by linarith), abs_of_nonpos (by linarith), abs_of_nonpos (by linarith)]
+    ring
+  · rw [abs_of_nonneg (by linarith), abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)]
+    ring
 
 /-! ### Arcs -/
 
@@ -129,15 +161,15 @@ theorem exists_arcIdx_eq_iff {s : ℕ} (hs : Odd s) {u : ℤ} {v : ℝ} :
       exact abs_le.2 ⟨by linarith, by linarith⟩
     · exact ⟨round v, by rw [abs_le]; constructor <;> omega, abs_sub_round v⟩
 
-/-- The points between two points of a closed arc lie in it. -/
-private theorem abs_sub_le_of_mem_uIcc_of_le {a b c r v : ℝ} (ha : |a - c| ≤ r) (hb : |b - c| ≤ r)
+/-- The numbers between two numbers within `r` of `c` are within `r` of `c`. -/
+theorem abs_sub_le_of_mem_uIcc_of_le {a b c r v : ℝ} (ha : |a - c| ≤ r) (hb : |b - c| ≤ r)
     (hv : v ∈ Set.uIcc a b) : |v - c| ≤ r := by
   rw [← Real.dist_eq, ← Metric.mem_closedBall] at *
   rw [Real.closedBall_eq_Icc] at *
   exact Set.uIcc_subset_Icc ha hb hv
 
-/-- `exists_detour_arc` for `a ≤ b`. -/
-private theorem exists_detour_arc_of_le {s : ℝ} {u u' : ℤ} {a b : ℝ} (hle : a ≤ b)
+/-- `exists_mem_uIcc_arc_inter` for `a ≤ b`. -/
+private theorem exists_mem_uIcc_arc_inter_of_le {s : ℝ} {u u' : ℤ} {a b : ℝ} (hle : a ≤ b)
     (hab : b - a < s) (ha : |a - s * u| ≤ s / 2) (hb : |b - s * u'| ≤ s / 2) :
     ∃ c ∈ Set.uIcc a b, |c - s * u| ≤ s / 2 ∧ |c - s * u'| ≤ s / 2 := by
   have hs : 0 < s := (sub_nonneg.2 hle).trans_lt hab
@@ -163,13 +195,13 @@ private theorem exists_detour_arc_of_le {s : ℝ} {u u' : ℤ} {a b : ℝ} (hle 
 
 /-- **Two points closer than the side lie in the same closed arc or in two arcs which touch**: there
 is a point between them which lies in both arcs. -/
-theorem exists_detour_arc {s : ℝ} {u u' : ℤ} {a b : ℝ} (hab : |a - b| < s)
+private theorem exists_mem_uIcc_arc_inter {s : ℝ} {u u' : ℤ} {a b : ℝ} (hab : |a - b| < s)
     (ha : |a - s * u| ≤ s / 2) (hb : |b - s * u'| ≤ s / 2) :
     ∃ c ∈ Set.uIcc a b, |c - s * u| ≤ s / 2 ∧ |c - s * u'| ≤ s / 2 := by
   have h := abs_lt.1 hab
   rcases le_total a b with hle | hle
-  · exact exists_detour_arc_of_le hle (by linarith) ha hb
-  · obtain ⟨c, hc, h₁, h₂⟩ := exists_detour_arc_of_le hle (by linarith) hb ha
+  · exact exists_mem_uIcc_arc_inter_of_le hle (by linarith) ha hb
+  · obtain ⟨c, hc, h₁, h₂⟩ := exists_mem_uIcc_arc_inter_of_le hle (by linarith) hb ha
     exact ⟨c, Set.uIcc_comm b a ▸ hc, h₂, h₁⟩
 
 /-! ### Unions of cubes -/
@@ -193,30 +225,23 @@ theorem IsUnion.mem_cellHull (hY : g.IsUnion Y) {k : Fin 4 → ℤ} (hk : castS 
 
 /-- **The detour in a union of cubes** (Core, the proof of `lem:collar-geometry`(iii)): two points
 of the closed set over `Y` which are closer in every coordinate than the side of the grid are joined
-by two segments, through a point `c`, with the total length `|p - q|₁`, and the boxes which `p, c`
-and `c, q` span lie in the closed set over `Y`. -/
+by two segments, through a point `c` of the box which they span, and the boxes which `p, c` and
+`c, q` span lie in the closed set over `Y`.  The two segments have the total length `|p - q|₁`
+(`sum_abs_sub_add_sum_abs_sub_of_mem_uIcc`). -/
 theorem IsUnion.exists_detour (hY : g.IsUnion Y) {p q : Fin 4 → ℝ} (hp : p ∈ cellHull Y)
     (hq : q ∈ cellHull Y) (hpq : ∀ ν, |p ν - q ν| < g.side) :
-    ∃ c : Fin 4 → ℝ,
+    ∃ c : Fin 4 → ℝ, (∀ ν, c ν ∈ Set.uIcc (p ν) (q ν)) ∧
       (∀ v : Fin 4 → ℝ, (∀ ν, v ν ∈ Set.uIcc (p ν) (c ν)) → v ∈ cellHull Y) ∧
-      (∀ v : Fin 4 → ℝ, (∀ ν, v ν ∈ Set.uIcc (c ν) (q ν)) → v ∈ cellHull Y) ∧
-      ∑ ν, |p ν - c ν| + ∑ ν, |c ν - q ν| = ∑ ν, |p ν - q ν| := by
+      (∀ v : Fin 4 → ℝ, (∀ ν, v ν ∈ Set.uIcc (c ν) (q ν)) → v ∈ cellHull Y) := by
   obtain ⟨k, hk, hkp⟩ := hp
   obtain ⟨l, hl, hlq⟩ := hq
   have hkp' := fun ν ↦ (exists_arcIdx_eq_iff g.odd_side).1 ⟨k ν, rfl, hkp ν⟩
   have hlq' := fun ν ↦ (exists_arcIdx_eq_iff g.odd_side).1 ⟨l ν, rfl, hlq ν⟩
-  choose c hc h₁ h₂ using fun ν ↦ exists_detour_arc (hpq ν) (hkp' ν) (hlq' ν)
-  refine ⟨c, fun v hv ↦ hY.mem_cellHull hk fun ν ↦
+  choose c hc h₁ h₂ using fun ν ↦ exists_mem_uIcc_arc_inter (hpq ν) (hkp' ν) (hlq' ν)
+  exact ⟨c, hc, fun v hv ↦ hY.mem_cellHull hk fun ν ↦
       abs_sub_le_of_mem_uIcc_of_le (hkp' ν) (h₁ ν) (hv ν),
     fun v hv ↦ hY.mem_cellHull hl fun ν ↦
-      abs_sub_le_of_mem_uIcc_of_le (h₂ ν) (hlq' ν) (hv ν), ?_⟩
-  rw [← sum_add_distrib]
-  refine sum_congr rfl fun ν _ ↦ ?_
-  rcases Set.mem_uIcc.1 (hc ν) with ⟨h, h'⟩ | ⟨h, h'⟩
-  · rw [abs_of_nonpos (by linarith), abs_of_nonpos (by linarith), abs_of_nonpos (by linarith)]
-    ring
-  · rw [abs_of_nonneg (by linarith), abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)]
-    ring
+      abs_sub_le_of_mem_uIcc_of_le (h₂ ν) (hlq' ν) (hv ν)⟩
 
 end CubeGrid
 
