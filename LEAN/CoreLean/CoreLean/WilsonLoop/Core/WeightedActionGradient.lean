@@ -52,7 +52,7 @@ variable {N n : ℕ} [NeZero N] [NeZero n] {G : GaugeGroup N}
 omit [NeZero N] in
 /-- The norm of a form at the end of a bond, from the value and the covariant difference at its
 start, in the units of a spacing `a ≥ η` (Core `eq:product-exponents`). -/
-theorem mul_norm_add_unit_le {U : Config N n} (hU : LatticeKappa.IsGField G U) (A : Form1 N n)
+theorem mul_norm_apply_add_unit_le {U : Config N n} (hU : LatticeKappa.IsGField G U) (A : Form1 N n)
     (μ ν : Fin 4) (x : Site n) {η a : ℝ} (hη : 0 < η) (ha : η ≤ a) :
     a * ‖A ν (x + unit n μ)‖ ≤ a * ‖A ν x‖ + a ^ 2 * ‖Dfw (η : ℂ) U μ (A ν) x‖ := by
   have hη' : ‖(η : ℂ)‖ = η := by rw [Complex.norm_real, Real.norm_of_nonneg hη.le]
@@ -128,9 +128,9 @@ theorem norm_fderiv_actionTerm_expMul_le {U : Config N n} (hU : LatticeKappa.IsG
     have hvs (i k : Fin 4) : a * ‖(z • K) i (x + unit n k)‖ ≤ ‖z‖ * (d + t) := by
       rw [Pi.smul_apply, Pi.smul_apply, norm_smul, mul_left_comm]
       gcongr
-      linarith [mul_norm_add_unit_le hU K k i x hη ha, hK i k]
+      linarith [mul_norm_apply_add_unit_le hU K k i x hη ha, hK i k]
     have hAs (i k : Fin 4) : a * ‖A i (x + unit n k)‖ ≤ (4 * ρ + t) / 2 := by
-      linarith [mul_norm_add_unit_le hU A k i x hη ha, hA i, hdA i k]
+      linarith [mul_norm_apply_add_unit_le hU A k i x hη ha, hA i, hdA i k]
     have hAi (i : Fin 4) : a * ‖A i x‖ ≤ (4 * ρ + t) / 2 := by linarith [hA i]
     have hdAi (i k : Fin 4) : a ^ 2 * ‖Dcov U A η k i x‖ ≤ 4 * ρ + t :=
       (hdA i k).trans (by linarith)

@@ -56,28 +56,28 @@ namespace Data.EqOnLayers
 
 /-- **The data on the plaquettes of the layers read the data on the bonds of the layers only**
 (Core, `def:regular-data`, `def:support`(ii), the remark after `def:support`, with
-`lem:average`(ii)): let `D` be a sequence of domains with `2L ≤ RM` and `W` a set which contains the
-fine sites within the distance `2 a₁` of `Ω₁` (a support of `def:support` with `R₂ M₁ ≥ 2`, or the
-torus).  If two data agree at the bonds of the layers with both ends in `W` (`Data.EqOnLayers`),
+`lem:average`(ii)): let `D` be a sequence of domains with `2L ≤ RM` and `W` a set with the collar of
+the width `2 a₁` about `Ω₁` (`DomainSeq.HasCollar`: a support of `def:support` with `R₂ M₁ ≥ 2`, or
+the torus).  If two data agree at the bonds of the layers with both ends in `W` (`Data.EqOnLayers`),
 their data on the plaquettes of the layers with the corners in `W` agree.
 
 It is `eqOnBondsIn_dataPlaqField_of_containsPlaquetteBlocks` (`Core/LayerLocality.lean`) for such a
 set (`DomainSeq.HasCollar.containsPlaquetteBlocks`). -/
 theorem eqOnBondsIn_dataPlaqField (h : V.EqOnLayers D W V') (hRM : 2 * S.L ≤ R * S.L ^ e)
-    (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W) {j : ℕ} (hj : j ≤ S.k)
+    (hW : D.HasCollar W) {j : ℕ} (hj : j ≤ S.k)
     {p : Site (S.cellNum j) × Fin 4 × Fin 4} (hp : p ∈ D.layerPlaquettes j hj)
     (hpW : DomainSeq.plaqCornerSites j hj p ⊆ W) :
     EqOnBondsIn (plaqCorners p.1 p.2.1 p.2.2) (dataPlaqField hr D V j hj)
       (dataPlaqField hr D V' j hj) :=
-  h.eqOnBondsIn_dataPlaqField_of_containsPlaquetteBlocks hRM
-    (DomainSeq.HasCollar.containsPlaquetteBlocks (D := D) hW hRM) hj hp hpW
+  h.eqOnBondsIn_dataPlaqField_of_containsPlaquetteBlocks hRM (hW.containsPlaquetteBlocks hRM)
+    hj hp hpW
 
 /-- **The regularity on a support reads the data on the bonds of the layers with both ends in it
 only** (Core, `def:regular-data`, `def:support`(ii), the remark after `def:support`), for a set `W`
-which contains the fine sites within the distance `2 a₁` of `Ω₁`, if `2L ≤ RM`: data which agree at
-these bonds (`Data.EqOnLayers`) are regular on `W` with the same constants. -/
+with the collar of the width `2 a₁` about `Ω₁` (`DomainSeq.HasCollar`), if `2L ≤ RM`: data which
+agree at these bonds (`Data.EqOnLayers`) are regular on `W` with the same constants. -/
 theorem isRegularData_iff (h : V.EqOnLayers D W V') (hRM : 2 * S.L ≤ R * S.L ^ e)
-    (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W) {ε₁ : ℝ} :
+    (hW : D.HasCollar W) {ε₁ : ℝ} :
     IsRegularData hr D W V ε₁ ↔ IsRegularData hr D W V' ε₁ :=
   isRegularData_congr_on fun _ hj _ hp hpW ↦ h.eqOnBondsIn_dataPlaqField hRM hW hj hp hpW
 

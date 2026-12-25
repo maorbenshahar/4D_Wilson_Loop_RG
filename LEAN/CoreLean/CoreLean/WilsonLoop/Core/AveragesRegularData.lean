@@ -133,10 +133,10 @@ theorem HasCollar.mem_of_touch {D : DomainSeq S e he R} {W : Finset (Site S.size
 
 @[deprecated "Use `DomainSeq.HasCollar.mem_of_touch`." (since := "2026-12-23")]
 theorem mem_of_touch_of_mem_of_dinf_le (hRM : 2 * S.L ≤ R * S.L ^ e) {W : Finset (Site S.size)}
-    (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W) {i : ℕ} (hi : i + 1 ≤ S.k)
+    (hW : D.HasCollar W) {i : ℕ} (hi : i + 1 ≤ S.k)
     {q : Site (S.cellNum (i + 1))} (hq : (S.cells (i + 1) hi).centre q ∈ D.Ω (i + 1))
     {x : Site S.size} (hx : Cubes.Touch ((S.cells (i + 1) hi).cubeOf x) q) : x ∈ W :=
-  HasCollar.mem_of_touch (D := D) hW hRM hi hq hx
+  hW.mem_of_touch hRM hi hq hx
 
 end DomainSeq
 
