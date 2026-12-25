@@ -364,19 +364,11 @@ private theorem agreeIn_of_agree {w w' : ℕ} (hL : I.LabelsLocal w)
       q.sites ⊆ (C.r (n + 1) hk).unionSites (enlargeIter w' K \ K) →
         I.index t q = I.trivialMark ∧ I.index t₁ q = I.trivialMark) :
     (ϱ.term t).label.AgreeIn (ϱ.term t₁).label ((C.r (n + 1) hk).unionSites K) := by
-  have hdvd := C.r_side_dvd_r_of_le n.le_succ hk
-  refine (hL (rn K) t t₁ fun q hq ↦ ?_).mono ?_
-  · have hq' : q.sites ⊆ (C.r (n + 1) hk).unionSites (enlargeIter w' K) :=
-      (Set.mem_ofPred.1 hq).trans (enlarge_subset hw K)
-    by_cases h : q.sites ⊆ (C.r (n + 1) hk).unionSites K
-    · exact hin q h
-    · have hd := q.side_dvd.trans hdvd
-      have h' := hout q (by
-        rw [CubeSystem.HistorySlot.sites, sites_subset_unionSites_iff hd] at hq' h ⊢
-        exact mem_sdiff.2 ⟨hq', h⟩)
-      rw [h'.1, h'.2]
-  · rw [← unionSites_refine hdvd]
-    exact unionSites_mono (subset_enlargeIter _ _)
+  have hK := unionSites_refine (C.r_side_dvd_r_of_le n.le_succ hk) K
+  rw [← hK] at hin ⊢
+  refine hL.agreeIn hin fun q hq ↦ hout q (hq.trans ?_)
+  rw [unionSites_sdiff, unionSites_sdiff, hK]
+  exact sdiff_subset_sdiff (enlarge_subset hw K) Subset.rfl
 
 /-- **`lem:step-gluing`** (Core): if the terms of `ϱ_n` are indexed by histories, (G₀) holds with
 the width `w ≥ 1` and the sets of the labels are local with the width `w`, then the indices of
