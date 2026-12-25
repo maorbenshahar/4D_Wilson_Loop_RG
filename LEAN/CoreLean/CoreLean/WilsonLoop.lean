@@ -428,6 +428,7 @@ public import CoreLean.WilsonLoop.Core.DataActionPureGauge
 public import CoreLean.WilsonLoop.Core.DataActionRows
 public import CoreLean.WilsonLoop.Core.DataActionSupport
 public import CoreLean.WilsonLoop.Core.DataBonds
+public import CoreLean.WilsonLoop.Core.DataBondsLocality
 public import CoreLean.WilsonLoop.Core.DataGauge
 public import CoreLean.WilsonLoop.Core.DataLocality
 public import CoreLean.WilsonLoop.Core.DataMean
@@ -659,6 +660,7 @@ public import CoreLean.WilsonLoop.Core.HessianTranslation
 public import CoreLean.WilsonLoop.Core.HessianVertexBlock
 public import CoreLean.WilsonLoop.Core.History
 public import CoreLean.WilsonLoop.Core.HistoryFactor
+public import CoreLean.WilsonLoop.Core.HistoryFactorGauge
 public import CoreLean.WilsonLoop.Core.HistoryRegular
 public import CoreLean.WilsonLoop.Core.HolomorphicFamily
 public import CoreLean.WilsonLoop.Core.HolomorphicOnPairs
