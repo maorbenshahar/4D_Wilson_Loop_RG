@@ -14,6 +14,7 @@ public import CoreLean.WilsonLoop.Core.PairQuadAdmissible
 public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
 public import CoreLean.WilsonLoop.Core.RegularTermsAdd
 public import CoreLean.WilsonLoop.Core.StepMomentDilation
+public import CoreLean.WilsonLoop.Core.StepWalksActStep
 public import CoreLean.WilsonLoop.Core.WalkFamilySecondEntry
 
 /-!
@@ -222,6 +223,10 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   -- bound which gives the clause `bound` of the regular terms
   have _ := @IsLogWalks.sum_domains_determinantPolymerTerm_of_isLogOn
   have _ := @IsLogWalks.norm_determinantPolymerTerm_le
+  -- the walks of `log(Γ_S/γ_r)` of these terms at all steps, which correspond under the grid maps
+  -- of `lem:walk-locality`: the hypothesis on the walks in `lem:pair-terms`(iii)
+  have _ := @exists_isLogWalks_walkLocality
+  have _ := @GridMaps.WGrid.WalkLocalityConcl.pairTerms
   -- the determinant terms at the pairs (Core `lem:space-admissible`, `lem:pair-terms`(ii)): the
   -- quadruple `q₁` of a pair of `𝔓_X` and forms of its second entry (which exist with `K` a
   -- `2`-form) is admissible on `X⁻`, as are the `q_t` (`q_1 = q₁`), and `𝖤^d(X)` at `q₁` does not
@@ -292,6 +297,11 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   -- the zero-current form and the difference. This supplies (W1)–(W3) and the pair property
   -- before inserting the cube parameters (also used in `def:component-weight`).
   have _ := @IsUnitFormWalks.realVersion_union
+  -- the families of `Γ_S - Γ_S(𝐔, 0)`, of `Γ_S^{-1}` (for `C^in(s)`) and of `Γ_S^{-1/2}` (for
+  -- `T(s)`) at every step, with the rate depending on `β`
+  have _ := @WalkFamilies.ActStep.exists_isSecondEntryWalks
+  have _ := @WalkFamilies.ActStep.exists_isResolventWalks
+  have _ := @WalkFamilies.ActStep.exists_isInvSqrtWalks
   -- Core `thm:fluctuation-integral` for abstract data: (i), the bound (iii), and the logarithm of
   -- the integral as the sum of the `𝖤(X)`
   have _ := @IsFluctuationIntegralSetting.fluctuation_integral.{0, 0}

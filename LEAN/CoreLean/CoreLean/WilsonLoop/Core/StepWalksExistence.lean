@@ -45,6 +45,13 @@ take the numbers beyond the thresholds of all lemmas, and expose its own thresho
 The constants of the earlier families are universally quantified inputs, chosen before the constants
 which depend on them (`γ_r` depends on `C_U` and `δ_U`, `eq:unit-inverse-constants`).
 
+The three statements at numbers chosen with the constants (`exists_walkNumbers_isUnitFormWalks`,
+`exists_walkNumbers_isSecondEntryWalks`, `exists_walkNumbers_isResolventWalks`) are sorried in this
+order of the Core.  Upstream proves the families of a step only with the rate and the constants
+depending on `β` (`WalkFamilies.unit_step`, `WalkFamilies.exists_actStep`);
+`Core/StepWalksActStep.lean` brings these into the form of `Core/StepWalks.lean`, and users who need
+only this version take that route.
+
 The facts about the setting of a step which are not about the families are separate theorems: the
 existence of the coordinate settings of upstream's `Γ_S` (`exists_isStepCoord`) and the bound
 `‖Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)‖₂ ≤ ½` of `lem:unit-second-entry`(ii)
@@ -219,7 +226,10 @@ support (tentative): `lem:block-walks`(i) claims the radii `0` for the family of
 `0` for the first three and `2` for the last two") and `lem:g-walks` (terms in `□̃⁶`) give walks of
 the radii at most `2` only.  Upstream proves this form with the radii at most `2` or `R_X`
 (`WalkFamilies.unit_form_walks_T2` with the family of `Y` of `WalkFamilies.y_family_perS`, as
-assembled in `WalkFamilies.unit_lattice_v_T'`). -/
+assembled in `WalkFamilies.unit_lattice_v_T'`), and at every step
+(`WalkFamilies.exists_actStep`, with the family `UnitPieces.famF₀`) only with the constants `C_U`,
+`δ_U` depending on the exponent `β` of the later lemmas, whereas `lem:unit-form-walks` does not
+involve `β`. -/
 theorem exists_walkNumbers_isUnitFormWalks :
     ∃ (d₀ : WalkNumbers) (CU δU ϱ : ℝ) (mw₀ Rw : ℕ), 0 < d₀.ccube ∧ 0 < d₀.cE ∧ 0 < d₀.cGam ∧
       0 < d₀.aw ∧ 0 ≤ CU ∧ 0 < δU ∧
@@ -279,8 +289,11 @@ Upstream's `WalkFamilies.unit_second_entry_T''`(ii) uses the family of
 by `IsSecondEntryWalks.of_isWalkFamily`. The pair property for the same terms and every
 choice of bounds is upstream's `WalkFamilies.seProper_stFU`.
 
-One point remains: upstream chooses `δ_I = 2^{-24}min{δ_D, θ_U}` after `β`, whereas the Core chooses
-the rate from `L` and `G` (`lem:unit-second-entry`).  Upstream's
+One point remains: upstream proves only the version in which the rate `δ_I = 2^{-24}min{δ_D, θ_U}`
+depends on `β`, whereas the Core chooses the rate from `L` and `G` (`lem:unit-second-entry`), and
+this statement keeps the order of the Core.  For users who fix `β` before the rate, the version of
+upstream is `WalkFamilies.ActStep.exists_isSecondEntryWalks` of `Core/StepWalksActStep.lean`, with
+`WalkFamilies.exists_actStep`.  Upstream's
 `WalkFamilies.UnitInverseWalksStatementT3` asks for `10 L^{m_M} < L^{m_T}` of the sequence of the
 step, which `IsWalkStep` does not give.  The same sequence with the block size `L^{m_M - 2}` has it
 (`IsWalkStep.ten_mul_pow_sub_two_lt`), and its family gives one for the sequence of the step
@@ -358,8 +371,11 @@ parameter, using `isPairFunction_uipKR` and the difference family.
 The terms are compressed by `1_S` on both sides, as `IsResolventWalks.of_isWalkFamily` requires, by
 `isCompressedBy_uipKR` and `WalkTermFamily.IsCompressedBy.resolvent`.
 
-One point remains: upstream chooses the constant and rate after `β`, whereas the Core chooses them
-from `L` and `G`.  The condition `10 L^{m_M} < L^{m_T}` of upstream is met as in
+One point remains: upstream proves only the version in which the constant and the rate depend on
+`β`, whereas the Core chooses them from `L` and `G`, and this statement keeps the order of the Core.
+For users who fix `β` before the rate, the version of upstream is
+`WalkFamilies.ActStep.exists_isResolventWalks` of `Core/StepWalksActStep.lean`, with
+`WalkFamilies.exists_actStep`.  The condition `10 L^{m_M} < L^{m_T}` of upstream is met as in
 `exists_walkNumbers_isSecondEntryWalks`, by `IsShiftedResolventWalksOn.exists_of_reblock`.  Upstream
 gives the interval `[0, γ_r]` only for the `γ_r` of `eq:unit-inverse-constants` and coordinate
 settings only for `rM ≤ rMax` (`WalkFamilies.UnitInverseWalksStatementT3`), whereas this statement
