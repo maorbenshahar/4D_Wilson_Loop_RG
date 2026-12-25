@@ -1577,6 +1577,7 @@ public import CoreLean.WilsonLoop.Core.SupportEnlarge
 public import CoreLean.WilsonLoop.Core.SupportFieldCast
 public import CoreLean.WilsonLoop.Core.SupportFieldRestrict
 public import CoreLean.WilsonLoop.Core.SupportInner
+public import CoreLean.WilsonLoop.Core.SupportInnerDomain
 public import CoreLean.WilsonLoop.Core.SupportMovedBase
 public import CoreLean.WilsonLoop.Core.SupportMovedMinimiser
 public import CoreLean.WilsonLoop.Core.SupportNumbers
