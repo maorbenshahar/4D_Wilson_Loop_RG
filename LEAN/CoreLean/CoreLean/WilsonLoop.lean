@@ -228,6 +228,7 @@ public import CoreLean.WilsonLoop.Core.BoxHessianPureGauge
 public import CoreLean.WilsonLoop.Core.BoxIntegralSmallness
 public import CoreLean.WilsonLoop.Core.BoxNormaliserChart
 public import CoreLean.WilsonLoop.Core.BoxPair
+public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
 public import CoreLean.WilsonLoop.Core.BoxPairLabel
 public import CoreLean.WilsonLoop.Core.BoxPairReal
 public import CoreLean.WilsonLoop.Core.BoxPoincare
@@ -302,6 +303,7 @@ public import CoreLean.WilsonLoop.Core.Collection
 public import CoreLean.WilsonLoop.Core.CollectionDepths
 public import CoreLean.WilsonLoop.Core.ComparisonMove
 public import CoreLean.WilsonLoop.Core.ComplexAverage
+public import CoreLean.WilsonLoop.Core.ComplexAverageDomain
 public import CoreLean.WilsonLoop.Core.ComplexAverageGauge
 public import CoreLean.WilsonLoop.Core.ComplexAxialMinimiser
 public import CoreLean.WilsonLoop.Core.ComplexData
