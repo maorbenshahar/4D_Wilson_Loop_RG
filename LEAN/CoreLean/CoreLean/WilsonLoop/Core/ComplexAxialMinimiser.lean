@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.MeanChainsRegular
 public import CoreLean.WilsonLoop.Core.MinimiserLocality
 public import CoreLean.WilsonLoop.Core.SupportBackgroundBase
 public import CoreLean.WilsonLoop.Core.SupportFieldRestrict
+public import CoreLean.WilsonLoop.Core.SupportMovedMinimiser
 public import CoreLean.WilsonLoop.Core.SupportedFibreBridge
 
 /-!
@@ -32,6 +33,8 @@ are of this form.
 * `CoreLean.WilsonLoop.DomainSeq.complexAxialMinimiser_base`: at the data `𝖣^r` it is `U^r`.
 * `CoreLean.WilsonLoop.DomainSeq.complexAxialMinimiser_toLayer`: at data with values in `G` it is
   the minimiser `axialMinimiser` on the support; so it does not depend on `𝖣^r` there.
+* `CoreLean.WilsonLoop.DomainSeq.complexAxialMinimiser_toLayer_apply_of_notMem_Ω_one`: on a bond
+  with no end in `Ω₁` it is the moved configuration.
 * `CoreLean.WilsonLoop.DomainSeq.IsComplexAxialMinimiserDefined.analyticAt`: it is a holomorphic
   function of the data.
 
@@ -260,6 +263,22 @@ theorem complexAxialMinimiser_toLayer [CompactSpace G.carrier] {r : ℝ} {hr : G
   exact congrArg (fun U : SupportField G W ↦ (U ⟨b, hb⟩ : GLN))
     (H.eq_axialMinimiser _ hV hminU
       ((isAxialGauge_congr hΩ fun c hc ↦ SupportField.extend_congr _ _ U hc).1 hF))
+
+/-- **On a bond with no end in `Ω₁` the gauged move is the move** (Core, `def:gauged-move`): there
+the gauge transformation is trivial (`admissibleTransformationWith_eq_one_of_not_mem`), so that
+`U^{ax}(V)` is the moved configuration `e^{ia₀𝓗(𝔟)}U₀` (`DomainSeq.supportMovedConfig`). -/
+theorem complexAxialMinimiser_toLayer_apply_of_notMem_Ω_one {μ : Fin 4} {y : Site S.size}
+    (hy : y ∉ D.Ω 1) (hye : y + unit _ μ ∉ D.Ω 1) :
+    D.complexAxialMinimiser hG W V₀ U₀ ρ B₆ (V.toLayer D) μ y =
+      D.supportMovedConfig hG W V V₀ U₀ ρ B₆ μ (y.cast D.size_eq_N0) := by
+  set M := D.supportMovedConfig hG W V V₀ U₀ ρ B₆
+  set p := principalAdmissibleTransformation D.toSeqDom .mean (U₀.toConfig.cast D.size_eq_N0) M
+  have h1 : ∀ z : Site S.size, z ∉ D.Ω 1 → p (z.cast D.size_eq_N0) = 1 := fun z hz ↦
+    admissibleTransformationWith_eq_one_of_not_mem _ _ _ _ _
+      (by rwa [ef_mem_toSeqDom_Ω, Site.cast_symm_cast])
+  rw [complexAxialMinimiser, gaugedMove_apply, cast_complexAxialForm, layerRows_toLayer]
+  change M.gauge p μ (y.cast D.size_eq_N0) = _
+  rw [Config.gauge, h1 y hy, ← Site.cast_add_unit, h1 _ hye, one_mul, inv_one, mul_one]
 
 variable (D) in
 /-- **The minimiser in the axial gauge is defined at the data `V`** (Core, `def:chain-pair`: "the
