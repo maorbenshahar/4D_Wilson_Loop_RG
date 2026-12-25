@@ -9,14 +9,11 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.AverageCovariance
 # Analytic families of Landau operators, their units, and the gauge parameter of the Landau gauge
 
 The operators `Δ'_𝖺 = DᵀD + a PᵀP`, `R` and `Δ_𝖺 = h + D R Dᵀ + b QᵀQ` of Core `def:operators`
-(`constraintLaplacian`, `landauProjection`, `landauOperator`) are analytic along analytic families
-of `h`, `D`, `Q`, `P` where `Δ'_𝖺` and `P Δ'_𝖺⁻² Pᵀ` are invertible, and have the scaling of a
+(`constraintLaplacian`, `landauProjection`, `landauOperator`), and the gauge parameter `Δ'_𝖺⁻¹ R Dᵀ`
+of the Landau gauge (`landauGaugeParameter`), are analytic along analytic families of `h`, `D`, `Q`,
+`P` where `Δ'_𝖺` and `P Δ'_𝖺⁻² Pᵀ` are invertible, and have the scaling of a
 change of units.  The averages `P̃_{j-1} ⋯ P̃_0` of the `0`-forms along the levels, which enter
 them, are analytic in the configuration near the trivial one.
-
-## Main definitions
-
-* `CoreLean.WilsonLoop.landauGaugeParameter D P a`: the gauge parameter `λ = Δ'_𝖺⁻¹ R Dᵀ`.
 
 ## Main statements
 
@@ -49,13 +46,6 @@ variable {X Y Ybar Z : Type*}
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [FiniteDimensional ℝ Y]
   [NormedAddCommGroup Ybar] [InnerProductSpace ℝ Ybar] [FiniteDimensional ℝ Ybar]
   [NormedAddCommGroup Z] [InnerProductSpace ℝ Z] [FiniteDimensional ℝ Z]
-
-/-! ### The gauge parameter of the Landau gauge -/
-
-/-- **The gauge parameter `λ = G' R Dᵀ` of the Landau gauge**, `G' = Δ'_𝖺⁻¹` (Core
-`def:landau-operators`(i), `λ_A = G'RD^*A`; upstream's `PairConcrete.lamL`). -/
-def landauGaugeParameter (D : Y →ₗ[ℝ] X) (P : Y →ₗ[ℝ] Ybar) (a : ℝ) : X →ₗ[ℝ] Y :=
-  (constraintLaplacian D P a)⁻¹ʳ ∘ₗ landauProjection D P a ∘ₗ D.adjoint
 
 /-! ### Units -/
 

@@ -1,19 +1,23 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BlochHessianDifference
-public import CoreLean.WilsonLoop.Core.ConstrainedInverseVertices
-public import CoreLean.WilsonLoop.Core.GaugeParameterMultiplier
+public import CoreLean.WilsonLoop.Core.ComplexDerivFamily
+public import CoreLean.WilsonLoop.Core.GaugeParameterDeriv
 public import CoreLean.WilsonLoop.Core.LandauLineOperators
-public import CoreLean.WilsonLoop.Core.LandauOperatorBlocks
-public import CoreLean.WilsonLoop.Core.TopFormAssembly
-public import CoreLean.WilsonLoop.Core.VertexCosetFields
+public import CoreLean.WilsonLoop.Core.LevelLinearSetting
+public import CoreLean.WilsonLoop.Core.TopCurrentBounds
+public import CoreLean.WilsonLoop.Core.TopCurrentVertices
+public import CoreLean.WilsonLoop.Core.TopExpansionVertices
+public import CoreLean.WilsonLoop.Core.TopQuadraticVertices
 
 /-!
 # The expansion of the form of the top level and the bounds of its four terms
 
 The two estimates from which `Core/TopFormAssembly.lean` proves the bounds `S-eq:top-vertices` for
-the vertices of the transverse form of the top level, as separate statements.  **They are open**:
-each is a theorem without its proof.
+the vertices of the transverse form of the top level, as separate statements: the expansion of the
+form into its four terms, and the bounds of the terms.  The bound of the current term is proved in
+`Core/TopCurrentVertices.lean`, that of the quadratic term in `Core/TopQuadraticVertices.lean`.
+**The bounds of the analytic and of the mixed term are open**: each is a theorem without its
+proof.
 
 ## Main statements
 
@@ -67,12 +71,8 @@ local notation "cellForm" D =>
 /-- **The expansion of the form of the top level** (Supplement `S-eq:top-expansion`): in the regime,
 at every level and on the tested fibres, the vertices of first and second order of
 `P_T Δ̃_{n+1} P_T` are `L^{-2(n+1)}` times those of the sum of the four terms.  This is the bound of
-the vertices of the difference with the constant `0`.
-
-It contains three steps of the source: the representation of the form as a constrained minimum of
-`G⁻¹ - K'`, `K' = K - Δ'_π` (`S-lem:top-representation`); the expansion of the minimum to the second
-order in `K'`, with `Hᵀ Δ'_π H = 0`; and the change from the units of the top lattice to those of
-the chain. -/
+the vertices of the difference with the constant `0`
+(`hasTopFibreVertexBoundsAlong_levelSplitFormFamily_sub_terms`). -/
 theorem eventually_hasTopFibreVertexBoundsAlong_levelSplitFormFamily_sub_terms
     [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in ZeroCouplingSetting.regime G L, ∀ n : ℕ,
@@ -80,16 +80,17 @@ theorem eventually_hasTopFibreVertexBoundsAlong_levelSplitFormFamily_sub_terms
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
         (fun m q B ↦ P.levelSplitFormFamily n m q (n + 1) B -
           (((L : ℝ) ^ (n + 1)) ^ 2)⁻¹ • P.levelTransverseTermsFamily n m q (n + 1) B) 0 := by
-  -- Apply S-eq:top-expansion on the coset with precision G⁻¹ and perturbation K - Δ'π.
-  have _ := @complexVertex_blockFormInverse_sub.{0, 0, 0, 0, 0, 0}
-  have _ := @complexVertex₂_blockFormInverse_sub.{0, 0, 0, 0, 0, 0}
-  -- the coefficient of the constrained minimum on the blocks
-  have _ := @blochBlockMap_blockFormInverse_landauOperator.{0, 0, 0, 0, 0}
-  -- an identity on the blocks off `ℤq`, at the fields of the cosets, is one of the tested vertices
-  have _ := @blochFibre_complexVertex_planeWaveField_eq_zero.{0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @blochFibre_complexVertex_star_planeWaveField_eq_zero.{0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @blochFibre_complexVertex₂_star_planeWaveField_eq_zero.{0, 0, 0, 0, 0, 0, 0, 0, 0}
-  sorry
+  filter_upwards [eventually_analyticAt_chainLandauConfig, eventually_act_levelLandauConfig_eq_self,
+    eventually_isRegularStep_Mpow_chainLandauConfig,
+    eventually_isLinearGaugeSetting_chainLandauConfig] with P hV hinv hreg hset n
+  refine hasTopFibreVertexBoundsAlong_levelSplitFormFamily_sub_terms (fun m ↦ (hV n m).1)
+    (fun m ↦ (hV n m).2) (fun m ↦ P.eventually_isGField_levelLandauConfig n m n le_rfl)
+    (fun m ↦ (hreg n m).mono fun B hB i hi ↦ hB i (Nat.lt_succ_iff.1 hi))
+    (fun m q ↦ eventually_isTopTranslationInvariant_chainLandauConfig_planeWaveAverage
+      (hinv n m n le_rfl) q) fun m q ↦ ?_
+  filter_upwards [(tendsto_planeWaveAverage_nhds_zero _ q).eventually (hset n m)] with B hB O hO
+  exact hB (AddMonoidHom.id _) (planeWave q)
+    (fun y hy ↦ fieldEquiv_translation_planeWaveAverage hy B) O hO (n + 1) le_rfl
 
 /-- **The analytic term** `P_T ((Q G Qᵀ)⁻¹ - 1) P_T` satisfies `S-eq:top-vertices` (Supplement
 `S-prop:top-level` (c), "The analytic term"): by `S-lem:top-taylor` (ii) its vertices are bounded
@@ -115,19 +116,15 @@ theorem eventually_hasTopFibreVertexBoundsAlong_cosetLevelCurrentTerm [Connected
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
         (fun m q ↦ P.levelTransverseTermFamily n m q (n + 1)
           (P.cosetLevelCurrentTerm n m (AddMonoidHom.id _) (planeWave q) · (n + 1))) C := by
-  -- the gauge parameter of the minimiser of a transverse field, `S-lem:gauge-parameter`
-  have _ := @norm_extendHom_gaugeParameter_le
-  -- `K(U, j)` between complex Bloch fields: `S-eq:hessian-difference`, bounded by
-  -- `S-eq:defect-bloch`.
-  have _ := @sesqExtend_hessianDifferenceForm
-  have _ := @norm_inv_card_mul_complexHessianDefectForm_le.{0, 0}
-  have _ := @norm_inv_card_mul_symm_hessianDifferenceForm_le.{0, 0}
-  have _ := @half_pairForm1_defect1_eq_card_mul_cellHessianDefect.{0, 0}
-  have _ := @norm_cellHessianDefect_le.{0, 0}
-  -- The norms on the cell are those of the fibre spaces.
-  have _ := @cellSiteL2_valL2.{0}
-  have _ := @cellBondL2_valForm1L2.{0}
-  sorry
+  obtain ⟨a, ha₀, ha⟩ := (LieSpace.realForm G.lieInput_of_compactSpace).exists_norm_toWithInner_le
+  obtain ⟨b, hb₀, hb⟩ := (LieSpace.realForm G.lieInput_of_compactSpace).exists_norm_le_toWithInner
+  let ι := LinearMap.toContinuousLinearMap (LieSpace.realForm G.lieInput_of_compactSpace).incl
+  obtain ⟨C, hC₀, hC⟩ := exists_eventually_norm_levelLandauMinimiser_one_le (G := G) (L := L)
+  obtain ⟨J₁, hJ₁, h₁⟩ := exists_eventually_norm_fderiv_levelUnitCurrent_le (G := G) (L := L)
+  obtain ⟨J₂, hJ₂, h₂⟩ := exists_eventually_norm_fderiv_fderiv_levelUnitCurrent_le (G := G) (L := L)
+  filter_upwards [hC, h₁, h₂, eventually_isEquivariantNear_levelUnitCurrent] with P hC h₁ h₂ hτ
+  exact ⟨_, fun n ↦ P.hasTopFibreVertexBoundsAlong_cosetLevelCurrentTerm n ha₀ hb₀ (norm_nonneg ι)
+    hC₀ hJ₁ hJ₂ ha hb ι.le_opNorm (fun m ↦ hC n m _ le_rfl) (h₁ n) (h₂ n) fun m ↦ hτ n m _⟩
 
 /-- **The quadratic term** `-P_T H₁ᵀ K' C_G K' H₁ P_T` satisfies `S-eq:top-vertices` (Supplement
 `S-prop:top-level` (c), "The term `H^*K'C_GK'H` at `U = 1`"): its first vertices vanish, and the
@@ -139,15 +136,17 @@ theorem eventually_hasTopFibreVertexBoundsAlong_cosetLevelQuadraticTerm
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
         (fun m q ↦ P.levelTransverseTermFamily n m q (n + 1)
           (P.cosetLevelQuadraticTerm n m (AddMonoidHom.id _) (planeWave q) · (n + 1))) C := by
-  -- Bound the two shifted quadratic terms by duality on ker Q and Cauchy–Schwarz for C_G.
-  have _ := @LinearMap.IsPositive.isGreatest_inner_constrainedCovariance.{0, 0, 0}
-  have _ := @LinearMap.IsPositive.constrainedCovariance.{0, 0, 0}
-  -- the gauge parameters of the Bloch fields `Y` on the internal lines
-  have _ := @sum_norm_sq_extendHom_bondGradient_gaugeParameter_le.{0}
-  have _ := @sqrt_sum_norm_sq_extendHom_gaugeParameter_le.{0}
-  -- `⟨Hz, Δ'_π Y⟩` is one pairing `T(j, λ_Y, Hz)` of `S-eq:hessian-difference`.
-  have _ := @symm_hessianDifferenceForm_of_apply_eq_zero.{0, 0, 0}
-  sorry
+  obtain ⟨a, ha₀, ha⟩ := (LieSpace.realForm G.lieInput_of_compactSpace).exists_norm_toWithInner_le
+  obtain ⟨b, hb₀, hb⟩ := (LieSpace.realForm G.lieInput_of_compactSpace).exists_norm_le_toWithInner
+  let ι := LinearMap.toContinuousLinearMap (LieSpace.realForm G.lieInput_of_compactSpace).incl
+  obtain ⟨C, hC₀, hC⟩ := exists_eventually_norm_levelLandauMinimiser_one_le (G := G) (L := L)
+  obtain ⟨C₁, _, hC₁⟩ :=
+    exists_eventually_sq_norm_le_inner_levelLandauPrecision_one (G := G) (L := L)
+  obtain ⟨J₁, hJ₁, h₁⟩ := exists_eventually_norm_fderiv_levelUnitCurrent_le (G := G) (L := L)
+  filter_upwards [hC, hC₁, h₁, eventually_isEquivariantNear_levelUnitCurrent] with P hC hC₁ h₁ hτ
+  exact ⟨_, fun n ↦ P.hasTopFibreVertexBoundsAlong_cosetLevelQuadraticTerm n ha₀ hb₀ (norm_nonneg ι)
+    hC₀ hJ₁ ha hb ι.le_opNorm (fun m ↦ hC n m _ le_rfl) (fun m ↦ hC₁ n m _ le_rfl) (h₁ n)
+    fun m ↦ hτ n m _⟩
 
 /-- **The mixed term** `-P_T (Hᵀ K(U, J(U)) H - H₁ᵀ K(1, J(U)) H₁) P_T` satisfies
 `S-eq:top-vertices` (Supplement `S-prop:top-level` (c), "First order in `J` and in `U`"): its first
@@ -159,6 +158,18 @@ theorem eventually_hasTopFibreVertexBoundsAlong_cosetLevelMixedTerm [ConnectedSp
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
         (fun m q ↦ P.levelTransverseTermFamily n m q (n + 1)
           (P.cosetLevelMixedTerm n m (AddMonoidHom.id _) (planeWave q) · (n + 1))) C := by
+  -- The term is `-(S(B) - S(0)) J(U(B))`, `S(B)` being `Hᵀ K(U(B), ·) H` and linear in the current:
+  have _ := @complexVertex_sub_apply_of_eq_zero.{0, 0, 0, 0, 0, 0, 0}
+  have _ := @complexVertex₂_sub_apply_of_eq_zero.{0, 0, 0, 0, 0, 0, 0, 0, 0}
+  -- the derivative of `S`, a sum of composites and of their transposes
+  have _ := @complexDerivFamily_comp_comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @complexDerivFamily_adjoint.{0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @complexDerivFamily_add.{0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @complexDerivFamily_sub.{0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @complexDerivFamily_const_smul.{0, 0, 0, 0, 0, 0, 0, 0}
+  -- the derivative of the gauge parameter on the fields `H x`, at the momentum `p + q`
+  have _ := @norm_complexDerivMap_cosetLevelGaugeParameter_le.{0, 0}
+  have _ := @norm_levelUnitGaugeAction_complexDerivMap_cosetLevelGaugeParameter_le.{0, 0}
   -- The vertices of `H`, from the same operators on the complex lines (`S-lem:top-taylor` (ii)).
   have _ := @exists_retainedLandauOperatorsAt_isLandauLine_current
   sorry

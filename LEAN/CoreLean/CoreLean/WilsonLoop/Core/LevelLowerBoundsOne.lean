@@ -3,9 +3,9 @@ module
 public import CoreLean.PairDirichletG1
 public import CoreLean.RetainedUnitLatticeLandau
 public import CoreLean.WilsonLoop.Core.BlockInverseKernelOne
+public import CoreLean.WilsonLoop.Core.ChainSeqOperatorsOne
 public import CoreLean.WilsonLoop.Core.FullSeqInverseForms
 public import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
-public import CoreLean.WilsonLoop.Core.LevelOperatorsChainOne
 public import CoreLean.WilsonLoop.Core.PairConeAverages
 public import CoreLean.WilsonLoop.Core.StepLandauOperators
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.InverseLowerBound

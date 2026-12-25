@@ -44,6 +44,7 @@ and `R Dᵀ x = 0` gives `x = 0`.
 
 * `CoreLean.WilsonLoop.constraintLaplacian D P a`: `Δ'_𝖺 = DᵀD + a PᵀP`.
 * `CoreLean.WilsonLoop.landauProjection D P a`: `R = 1 - G'Pᵀ(PG'²Pᵀ)⁻¹PG'`.
+* `CoreLean.WilsonLoop.landauGaugeParameter D P a`: the gauge function `λ_A = G' R Dᵀ A`.
 * `CoreLean.WilsonLoop.landauOperator h D Q P a b`: `Δ_𝖺 = h + D R Dᵀ + b QᵀQ`.
 * `CoreLean.WilsonLoop.IsLandauGaugeSetting D h Q P D̄`: the setting of the Landau operators.
 
@@ -53,6 +54,9 @@ and `R Dᵀ x = 0` gives `x = 0`.
   common kernel.
 * `CoreLean.WilsonLoop.landauProjection_eq_starProjection`: **`R` is the orthogonal projection onto
   `Δ'_𝖺(ker P)`** where `Δ'_𝖺` is invertible and `P` is onto.
+* `CoreLean.WilsonLoop.apply_landauGaugeParameter`: `P λ_A = 0` (Core, the remark after
+  `def:landau-operators`).
+* `CoreLean.WilsonLoop.landauGaugeParameter_apply_of_apply_eq_zero`: `λ_{Dy} = y` for `P y = 0`.
 * `CoreLean.WilsonLoop.inner_landauOperator_self`: `⟪x, Δ_𝖺 x⟫ = ⟪x, h x⟫ + ‖R Dᵀ x‖² + b ‖Q x‖²`.
 * `CoreLean.WilsonLoop.IsLandauGaugeSetting.inner_landauOperator_pos`,
   `IsLandauGaugeSetting.isUnit_landauOperator`: **`Δ_𝖺` is positive definite**, and invertible, in
@@ -68,8 +72,8 @@ written once for both.  Positive definiteness is `0 < ⟪x, A x⟫` in the order
 
 ## References
 
-* Core `def:operators`, `thm:propagators`(i); Supplement `S-sec:symbols` ("The operators",
-  "Cosets"), `S-eq:linear-setting`, `S-eq:covariance-of-average`.
+* Core `def:operators`, `def:landau-operators`, `thm:propagators`(i); Supplement `S-sec:symbols`
+  ("The operators", "Cosets"), `S-eq:linear-setting`, `S-eq:covariance-of-average`.
 -/
 
 @[expose] public section
@@ -105,6 +109,12 @@ def landauProjection (D : Y →ₗ[𝕜] X) (P : Y →ₗ[𝕜] Ybar) (a : ℝ) 
   LinearMap.id - Ring.inverse (constraintLaplacian D P a) ∘ₗ P.adjoint ∘ₗ
     Ring.inverse (LinearMap.averageInverseSq (constraintLaplacian D P a) P) ∘ₗ
     P ∘ₗ Ring.inverse (constraintLaplacian D P a)
+
+/-- **The gauge function `λ_A = G' R Dᵀ A`** of a `1`-form `A` (Core `def:landau-operators`), with
+`G' = Δ'_𝖺⁻¹` (`constraintLaplacian`) and `R` the projection of the Landau gauge
+(`landauProjection`); upstream's `PairConcrete.lamL`. -/
+def landauGaugeParameter (D : Y →ₗ[𝕜] X) (P : Y →ₗ[𝕜] Ybar) (a : ℝ) : X →ₗ[𝕜] Y :=
+  Ring.inverse (constraintLaplacian D P a) ∘ₗ landauProjection D P a ∘ₗ D.adjoint
 
 /-- **The operator `Δ_𝖺 = h + D R Dᵀ + b QᵀQ`** on the `1`-forms (Core `def:operators`(iv), with
 the constraint form `b QᵀQ` of a single coarse level and the Hessian `h`; upstream's
@@ -234,6 +244,34 @@ theorem isSymmetricProjection_landauProjection (hΔ : IsUnit (constraintLaplacia
   rw [landauProjection_eq_starProjection hΔ hP]
   exact Submodule.isSymmetricProjection_starProjection _
 
+/-! ### The gauge function `λ_A` -/
+
+/-- `Δ'_𝖺 λ_A = R Dᵀ A`. -/
+theorem constraintLaplacian_landauGaugeParameter (hΔ : IsUnit (constraintLaplacian D P a)) (A : X) :
+    constraintLaplacian D P a (landauGaugeParameter D P a A) =
+      landauProjection D P a (D.adjoint A) :=
+  LinearMap.congr_fun (Ring.mul_inverse_cancel _ hΔ) _
+
+/-- **`P λ_A = 0`** (Core, the remark after `def:landau-operators`: "`Q'G'R = 0`"): the values of
+`R` are in `Δ'_𝖺(ker P)` (`landauProjection_eq_starProjection`). -/
+theorem apply_landauGaugeParameter (hΔ : IsUnit (constraintLaplacian D P a))
+    (hP : Function.Surjective P) (A : X) : P (landauGaugeParameter D P a A) = 0 := by
+  obtain ⟨y, hy, hyA⟩ : landauProjection D P a (D.adjoint A) ∈
+      (ker P).map (constraintLaplacian D P a) := by
+    rw [landauProjection_eq_starProjection hΔ hP]
+    exact Submodule.starProjection_apply_mem _ _
+  rw [← constraintLaplacian_landauGaugeParameter hΔ] at hyA
+  rwa [← ((Module.End.isUnit_iff _).1 hΔ).1 hyA]
+
+/-- **The gauge function of a residual gauge direction**: `λ_{Dy} = y` for `P y = 0`, since
+`DᵀD y = Δ'_𝖺 y` is in the range of `R`. -/
+theorem landauGaugeParameter_apply_of_apply_eq_zero (hΔ : IsUnit (constraintLaplacian D P a))
+    {y : Y} (hy : P y = 0) : landauGaugeParameter D P a (D y) = y := by
+  rw [landauGaugeParameter, LinearMap.comp_apply, LinearMap.comp_apply,
+    ← constraintLaplacian_apply_of_apply_eq_zero (a := a) hy,
+    landauProjection_constraintLaplacian hΔ hy]
+  exact LinearMap.congr_fun (Ring.inverse_mul_cancel _ hΔ) y
+
 /-! ### `Δ_𝖺` -/
 
 /-- `Δ_𝖺` is symmetric where `h` and `R` are. -/
@@ -259,6 +297,14 @@ theorem inner_landauOperator_self (hR : (landauProjection D P a).IsSymmetricProj
     inner_add_right, ← adjoint_inner_left D, hRR, inner_smul_right, adjoint_inner_right,
     inner_self_eq_norm_sq_to_K, add_assoc, ofReal_add, ofReal_mul, ofReal_pow, ofReal_pow]
 
+/-- **`Δ_𝖺` is positive** for `h` positive, `R` a symmetric projection and `b ≥ 0`. -/
+theorem isPositive_landauOperator (hh : h.IsPositive)
+    (hR : (landauProjection D P a).IsSymmetricProjection) (hb : 0 ≤ b) :
+    (landauOperator h D Q P a b).IsPositive := by
+  refine ⟨isSymmetric_landauOperator hh.isSymmetric hR.isSymmetric, fun x ↦ ?_⟩
+  rw [← inner_conj_symm, conj_re, inner_landauOperator_self hR, map_add, ofReal_re]
+  exact add_nonneg (hh.re_inner_nonneg_right x) (by positivity)
+
 namespace IsLandauGaugeSetting
 
 variable (hS : IsLandauGaugeSetting D h Q P Dbar)
@@ -278,11 +324,9 @@ theorem isSymmetricProjection_landauProjection (ha : 0 < a) :
 
 /-- **`Δ_𝖺` is positive** in the setting of the Landau operators, for `a > 0` and `b ≥ 0`. -/
 theorem isPositive_landauOperator (ha : 0 < a) (hb : 0 ≤ b) :
-    (landauOperator h D Q P a b).IsPositive := by
-  have hR := hS.isSymmetricProjection_landauProjection ha
-  refine ⟨isSymmetric_landauOperator hS.isPositive_h.isSymmetric hR.isSymmetric, fun x ↦ ?_⟩
-  rw [← inner_conj_symm, conj_re, inner_landauOperator_self hR, map_add, ofReal_re]
-  exact add_nonneg (hS.isPositive_h.re_inner_nonneg_right x) (by positivity)
+    (landauOperator h D Q P a b).IsPositive :=
+  CoreLean.WilsonLoop.isPositive_landauOperator hS.isPositive_h
+    (hS.isSymmetricProjection_landauProjection ha) hb
 
 /-- **The kernel of `Δ_𝖺`** (Core `thm:propagators`(i)): in the setting of the Landau operators,
 for `a, b > 0`, `⟪x, Δ_𝖺 x⟫ = 0` forces `x = 0`.  Each of the three terms of

@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
 public import CoreLean.WilsonLoop.Core.LevelOperatorsSpacing
 public import CoreLean.WilsonLoop.Core.LevelTopSplit
 public import CoreLean.WilsonLoop.Core.UnitFormAnalytic
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedInverse
 
 /-!
 # The four terms of the expansion of the transverse form of a level
@@ -153,11 +154,10 @@ def levelLandauMinimiser (n m : ℕ) (U : Config N (P.chainScales n m).size) (j 
   (P.levelLandauPrecision n m U j).constrainedMinimiser (seqComp (P.chainLevelStep n m U) j)
 
 /-- **The constrained covariance `C_G = G - G Qᵀ (Q G Qᵀ)⁻¹ Q G`** at `U = 1` (Supplement
-`S-eq:pbg-propagators`). -/
+`S-eq:pbg-propagators`; `LinearMap.constrainedCovariance`). -/
 def levelLandauCovariance (n m j : ℕ) :
     Module.End ℝ (LieSpace.L2 lie (Fin 4 × Site (P.levelSize n m 0))) :=
-  (P.levelLandauPrecision n m 1 j)⁻¹ʳ - P.levelLandauMinimiser n m 1 j ∘ₗ
-    seqComp (P.chainLevelStep n m 1) j ∘ₗ (P.levelLandauPrecision n m 1 j)⁻¹ʳ
+  (P.levelLandauPrecision n m 1 j).constrainedCovariance (seqComp (P.chainLevelStep n m 1) j)
 
 /-- **The gauge parameter `φ = (DᵀD)⁻¹ Dᵀ` of the cosets** in the units of the level `j`, with the
 ghost operator `DᵀD + P₀` of the cosets (`chainCosetGhostOperator`). -/
