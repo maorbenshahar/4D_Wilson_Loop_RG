@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.ComponentCubes
 public import CoreLean.WilsonLoop.Core.ConnectedPieces
 public import CoreLean.WilsonLoop.Core.CascadeComponents
 public import CoreLean.WilsonLoop.Core.DeepMembership
+public import CoreLean.WilsonLoop.Core.DensitySeeds
 public import CoreLean.WilsonLoop.Core.DensityStep
 public import CoreLean.WilsonLoop.Core.EvaluationRoots
 public import CoreLean.WilsonLoop.Core.EvaluationFamilies
@@ -721,6 +722,16 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @DensityTerm.ComponentForm.ComponentIntegral.mass_ofTreatedMeasure
   have _ := @CoreTerm.stepVarComponent_outer_eq_iff_mem_componentOuterBonds
   have _ := @Label.AreSmallOld.regionIndicator_eq_mul_prod_extendByZero
+  -- lem:local-density-seeds: the admissible families of small and old components over a term of a
+  -- local density are the seeds of the exponentiation of an operation (def:seed-data), and the
+  -- indices of the terms of the families agree near the components and away from the bodies
+  have _ := @Label.IsSmallOld.refine_cover
+  have _ := @Density.HistoryIndexing.IsSeedTerm.eq
+  have _ := @Density.HistoryIndexing.isSeedFamily_empty
+  have _ := @Density.HistoryIndexing.isSeedFamily_union_iff
+  have _ := @Density.HistoryIndexing.IsSeedTerm.agreeOn_component
+  have _ := @Density.HistoryIndexing.IsSeedTerm.exists_agreeOn_base
+  have _ := @Density.HistoryIndexing.IsSeedTerm.agreeOn_cover
   sorry
 
 end WilsonLoop
