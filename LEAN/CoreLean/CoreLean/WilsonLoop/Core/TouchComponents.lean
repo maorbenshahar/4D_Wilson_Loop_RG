@@ -26,6 +26,7 @@ wall.
 
 ## Main statements
 
+* `Cubes.isClique_touchGraph_iff`: a clique of the graph is a set of cubes any two of which touch.
 * `Cubes.isTouchClosed_iff_separated`: `X ⊆ U` is touch-closed iff it is separated in the graph from
   the rest of `U` (`SimpleGraph.Separated`).
 * `Cubes.isTouchClosed_of_mem_touchComponents`, `biUnion_touchComponents`,
@@ -70,6 +71,13 @@ theorem touchGraph_adj : (touchGraph m).Adj c d ↔ c ≠ d ∧ Touch c d := by
 
 theorem wallGraph_le_touchGraph : wallGraph (ZMod m) ≤ touchGraph m := fun _ _ h ↦
   touchGraph_adj.2 ⟨h.ne, touch_of_adj h⟩
+
+/-- **A clique in the graph of the touching cubes** is a set of cubes any two of which touch. -/
+theorem isClique_touchGraph_iff {s : Set (Fin 4 → ZMod m)} :
+    (touchGraph m).IsClique s ↔ ∀ c ∈ s, ∀ d ∈ s, Touch c d :=
+  ⟨fun h c hc d hd ↦ (eq_or_ne c d).elim (fun hcd ↦ hcd ▸ near_refl _ _)
+    fun hcd ↦ (touchGraph_adj.1 (h hc hd hcd)).2,
+    fun h c hc d hd hcd ↦ touchGraph_adj.2 ⟨hcd, h c hc d hd⟩⟩
 
 /-! ### Touch-closed parts of a union -/
 

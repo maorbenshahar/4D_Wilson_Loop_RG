@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BasePointPartition
+public import CoreLean.WilsonLoop.Core.LayerCubes
 public import CoreLean.WilsonLoop.Core.LinearSizeDiameter
 public import CoreLean.WilsonLoop.Core.LocalDensity
 
@@ -271,8 +272,7 @@ theorem regularSummand_eq_sum_cellTerm (U : Config N C.size) :
       ∑ z, (D.βc j : ℂ) * weightedAction (T.cutoff j * (C.cells j hj).hat z) U := by
   classical
   -- the base points are sorted by their cells
-  set q : (C.cells j hj).Idx → (C.pi j hj).Idx := fun z ↦
-    (C.pi j hj).cubeOf ((C.cells j hj).centre z) with hq
+  set q : (C.cells j hj).Idx → (C.pi j hj).Idx := C.cellCube j hj with hq
   have hcells : ∀ (s : Finset (C.cells j hj).Idx) (F : (C.pi j hj).Idx → (C.cells j hj).Idx → ℂ),
       ∑ Q, ∑ z ∈ s with (C.cells j hj).centre z ∈ (C.pi j hj).sites Q, F Q z = ∑ z ∈ s, F (q z) z :=
     fun s F ↦ by

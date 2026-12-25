@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoundaryChangeRegion
+public import CoreLean.WilsonLoop.Core.LayerCubes
 public import CoreLean.WilsonLoop.Core.TouchComponents
 
 /-!
@@ -28,6 +29,8 @@ under touching (`Cubes.IsTouchClosed`).
 
 ## Main statements
 
+* `Scales.touch_of_mem_endCubes_singleton`: the cubes which contain the ends of a bond of `T^{(j)}`
+  (`Scales.endCubes`) touch each other.
 * `Cubes.cascadeLimit_eq_compl_iff`: for a family of touch-closed parts which cover `U`, the cascade
   ends at the complement of `U` iff its start contains it and the iteration in each part ends at the
   part.
@@ -81,9 +84,6 @@ theorem mem_boundaryCubes {Λ' : Finset (Fin 4 → ZMod m)} {c : Fin 4 → ZMod 
   simp only [boundaryCubes, mem_biUnion, mem_filter, id]
   tauto
 
-private theorem compl_sdiff_eq_union (A B : Finset (Fin 4 → ZMod m)) : (A \ B)ᶜ = Aᶜ ∪ B := by
-  rw [sdiff_eq_inter_compl, compl_inter, compl_compl]
-
 /-- The complement of a region after a stage of the cascade, before the filling. -/
 private def reached (E : Finset (Finset (Fin 4 → ZMod m))) (Z : Finset (Fin 4 → ZMod m)) :
     Finset (Fin 4 → ZMod m) :=
@@ -97,8 +97,8 @@ private noncomputable def filled (w : ℕ) (A : Finset (Fin 4 → ZMod m)) :
 private theorem compl_cascadeStep (Λ' : Finset (Fin 4 → ZMod m)) :
     (cascadeStep w (boundaryCubes E) Λ')ᶜ = filled w (reached E Λ'ᶜ) := by
   have h : (Λ' \ enlarge (boundaryCubes E Λ'))ᶜ = reached E Λ'ᶜ := by
-    rw [reached, compl_compl, compl_sdiff_eq_union]
-  rw [cascadeStep, fill, compl_sdiff_eq_union, h, filled]
+    rw [reached, compl_compl, compl_sdiff, himp_eq, sup_comm]
+  rw [cascadeStep, fill, compl_sdiff, himp_eq, sup_comm, h, filled]
 
 /-- The cubes of a failing pair with a cube outside `Λ'`, one of which touches a cube of `Λ'`. -/
 private theorem mem_reached_of_mem {s : Finset (Fin 4 → ZMod m)} (hs : s ∈ E)
@@ -108,7 +108,7 @@ private theorem mem_reached_of_mem {s : Finset (Fin 4 → ZMod m)} (hs : s ∈ E
   · exact mem_union_right _ (subset_enlarge _ (mem_boundaryCubes.2
       ⟨s, hs, hc, ⟨c, hc, subset_enlarge _ (mem_compl.2 hcZ)⟩, e, he, by simpa using heZ⟩))
 
-variable (hE : ∀ s ∈ E, ∀ a ∈ s, ∀ b ∈ s, Touch a b)
+variable (hE : ∀ s ∈ E, (touchGraph m).IsClique (s : Set (Fin 4 → ZMod m)))
 
 include hE in
 private theorem reached_inter (hX : IsTouchClosed X U) (hU : reached E Z ⊆ U) :
@@ -123,7 +123,7 @@ private theorem reached_inter (hX : IsTouchClosed X U) (hU : reached E Z ⊆ U) 
     obtain ⟨s, hs, hQs, -, e, hes, he⟩ := mem_boundaryCubes.1 hQ
     rw [mem_compl, not_not, mem_inter] at he
     have hQX : Q ∈ X := hX.mem_of_touch he.2 (hU (mem_reached_of_mem hs hQs hes he.1))
-      (hE s hs e hes Q hQs)
+      (isClique_touchGraph_iff.1 (hE s hs) e hes Q hQs)
     have hPr : P ∈ reached E Z := by
       by_cases hPZ : P ∈ Z
       · exact mem_union_left _ hPZ
@@ -140,7 +140,8 @@ private theorem reached_inter (hX : IsTouchClosed X U) (hU : reached E Z ⊆ U) 
     rw [mem_compl, not_not] at he
     have hQX : Q ∈ X :=
       hX.mem_of_touch hPX (hU (mem_reached_of_mem hs hQs hes he)) hQP.symm
-    have heX : e ∈ X := hX.mem_of_touch hQX (hZ he) (hE s hs Q hQs e hes)
+    have heX : e ∈ X :=
+      hX.mem_of_touch hQX (hZ he) (isClique_touchGraph_iff.1 (hE s hs) Q hQs e hes)
     refine mem_union_right _ (mem_enlarge.2 ⟨Q, mem_boundaryCubes.2 ⟨s, hs, hQs, ⟨e', he's, ?_⟩,
       e, hes, by simpa using ⟨he, heX⟩⟩, hQP⟩)
     exact enlarge_mono (compl_subset_compl.2 inter_subset_left) he'
@@ -297,6 +298,41 @@ theorem cascadeLimit_boundaryCubes_eq_compl_iff_of_agree {E' : Finset (Finset (F
 
 end Cubes
 
+/-! ### The cubes of the ends of a bond -/
+
+namespace Scales
+
+variable {S : Scales} {j : ℕ} {hj : j ≤ S.k} {g : CubeGrid S.size}
+
+/-- The cubes which contain an end of a bond of `T^{(j)}` are the cubes of its two ends. -/
+theorem mem_endCubes_singleton {b : Fin 4 × Site (S.cellNum j)} {c : g.Idx} :
+    c ∈ S.endCubes j hj g {b} ↔
+      S.pointCube j hj g b.2 = c ∨ S.pointCube j hj g (b.2 + unit _ b.1) = c := by
+  rw [mem_endCubes]
+  simp only [mem_singleton, exists_eq_left]
+  rfl
+
+/-- **The cubes of two neighbouring points touch** (or are equal), in a grid whose side is a
+multiple of that of the cells. -/
+theorem touch_pointCube_add_unit (hg : (S.cells j hj).side ∣ g.side) (y : (S.cells j hj).Idx)
+    (μ : Fin 4) :
+    Touch (S.pointCube j hj g y) (S.pointCube j hj g (y + unit (S.cells j hj).num μ)) := by
+  rw [pointCube_eq_parent hg, pointCube_eq_parent hg]
+  exact Touch.parent hg (touch_of_adj (wallGraph_adj_add_unit
+    (add_unit_ne (S.two_le_cellNum j) y μ)))
+
+/-- **The cubes of the ends of a bond of `T^{(j)}` touch each other**, in a grid whose side is a
+multiple of that of the cells: the ends lie in one cube or in two which touch. -/
+theorem touch_of_mem_endCubes_singleton (hg : (S.cells j hj).side ∣ g.side)
+    {b : Fin 4 × Site (S.cellNum j)} {c c' : g.Idx} (hc : c ∈ S.endCubes j hj g {b})
+    (hc' : c' ∈ S.endCubes j hj g {b}) : Touch c c' := by
+  have h := touch_pointCube_add_unit hg b.2 b.1
+  rcases mem_endCubes_singleton.1 hc with rfl | rfl <;>
+    rcases mem_endCubes_singleton.1 hc' with rfl | rfl
+  exacts [near_refl _ _, h, h.symm, near_refl _ _]
+
+end Scales
+
 /-! ### The region of a step -/
 
 namespace CubeSystem
@@ -305,52 +341,35 @@ variable {C : CubeSystem} {ord : ℕ} {hk : ord < C.k} {Ω Ω' : Finset (C.r (or
   {R R' : Finset (C.s (ord + 1) hk).Idx} {F F' : Finset (Fin 4 × Site (C.cellNum ord))}
   {X Λ : Finset (C.r (ord + 1) hk).Idx}
 
-variable (C hk) in
-/-- The cubes of `𝗋_{n+1}` which contain the ends of a bond of `T^{(n)}`. -/
-def bondCubes (b : Fin 4 × Site (C.cellNum ord)) : Finset (C.r (ord + 1) hk).Idx :=
-  {(C.r (ord + 1) hk).cubeOf ((C.cells ord hk.le).centre b.2),
-    (C.r (ord + 1) hk).cubeOf ((C.cells ord hk.le).centre (b.2 + unit _ b.1))}
+/-- The side of the cells of `T^{(n)}` divides that of the cubes of `𝗋_{n+1}`. -/
+theorem cells_side_dvd_r_succ (hk : ord + 1 ≤ C.k) :
+    (C.cells ord (Nat.le_of_succ_le hk)).side ∣ (C.r (ord + 1) hk).side :=
+  (C.cells_side_dvd_pi_succ hk).trans (C.pi_side_dvd_r hk)
 
-/-- The ends of a bond of `T^{(n)}` lie in one cube of `𝗋_{n+1}` or in two which touch. -/
-theorem touch_of_mem_bondCubes {b : Fin 4 × Site (C.cellNum ord)}
-    {c c' : (C.r (ord + 1) hk).Idx} (hc : c ∈ C.bondCubes hk b) (hc' : c' ∈ C.bondCubes hk b) :
-    Touch c c' := by
-  have hd : (C.cells ord hk.le).side ∣ (C.r (ord + 1) hk).side :=
-    (pow_dvd_pow _ (Nat.le_succ ord)).trans (C.cells_side_dvd_r hk)
-  have h : Touch ((C.r (ord + 1) hk).cubeOf ((C.cells ord hk.le).centre b.2))
-      ((C.r (ord + 1) hk).cubeOf ((C.cells ord hk.le).centre (b.2 + unit _ b.1))) := by
-    erw [cubeOf_centre_eq_parent hd, cubeOf_centre_eq_parent hd]
-    exact Touch.parent hd (touch_of_adj (wallGraph_adj_add_unit
-      (add_unit_ne (C.two_le_cellNum _) b.2 b.1)))
-  simp only [bondCubes, mem_insert, mem_singleton] at hc hc'
-  rcases hc with rfl | rfl <;> rcases hc' with rfl | rfl
-  exacts [near_refl _ _, h, h.symm, near_refl _ _]
-
+/-- A bond of `T^{(n)}` has an end in a union of cubes of `𝗋_{n+1}` iff one of the cubes of its ends
+belongs to the union. -/
 theorem mem_bondsMeeting_unionSites_iff {b : Fin 4 × Site (C.cellNum ord)} :
     b ∈ C.bondsMeeting ord hk.le ((C.r (ord + 1) hk).unionSites X) ↔
-      ∃ c ∈ C.bondCubes hk b, c ∈ X := by
-  simp [Scales.mem_bondsMeeting, bondCubes]
+      ∃ c ∈ C.endCubes ord hk.le (C.r (ord + 1) hk) {b}, c ∈ X := by
+  simp [Scales.mem_bondsMeeting, Scales.mem_endCubes]
 
 /-- **The cubes removed by a stage of the cascade of a step** are those of the general cascade of
 sets of cubes, for the cubes which contain the ends of the failing bonds of `𝖻^*(Ω)`. -/
 theorem badOf_eq_boundaryCubes :
     C.badOf hk Ω F = boundaryCubes
-      ((C.stepStarBonds ord hk ((C.r (ord + 1) hk).unionSites Ω) ∩ F).image (C.bondCubes hk)) := by
+      ((C.stepStarBonds ord hk ((C.r (ord + 1) hk).unionSites Ω) ∩ F).image fun b ↦
+        C.endCubes ord hk.le (C.r (ord + 1) hk) {b}) := by
   have hw : ∀ (b : Fin 4 × Site (C.cellNum ord)) (Λ' : Finset (C.r (ord + 1) hk).Idx),
       b ∉ C.bondsWithin ord hk.le ((C.r (ord + 1) hk).unionSites Λ') ↔
-        ∃ c ∈ C.bondCubes hk b, c ∉ Λ' := fun b Λ' ↦ by
-    simp only [Scales.mem_bondsWithin, mem_unionSites, bondCubes, mem_insert, mem_singleton,
-      exists_eq_or_imp, exists_eq_left]
-    tauto
+        ∃ c ∈ C.endCubes ord hk.le (C.r (ord + 1) hk) {b}, c ∉ Λ' := fun b Λ' ↦ by
+    simp [Scales.mem_bondsWithin, Scales.mem_endCubes, imp_iff_not_or]
   funext Λ'
   ext c
-  have hc : ∀ b : Fin 4 × Site (C.cellNum ord),
-      ((C.r (ord + 1) hk).cubeOf ((C.cells ord hk.le).centre b.2) = c ∨
-        (C.r (ord + 1) hk).cubeOf ((C.cells ord hk.le).centre (b.2 + unit _ b.1)) = c) ↔
-        c ∈ C.bondCubes hk b := fun b ↦ by
-    simp only [bondCubes, mem_insert, mem_singleton, eq_comm]
-  simp only [badOf, Scales.mem_endCubes, mem_boundaryCubes, mem_image, mem_inter,
-    mem_bondsAtBoundary, mem_bondsMeeting_unionSites_iff, hw, hc]
+  have hc : c ∈ C.badOf hk Ω F Λ' ↔ ∃ b ∈ C.bondsAtBoundary hk Ω Λ' ∩ F,
+      c ∈ C.endCubes ord hk.le (C.r (ord + 1) hk) {b} := by
+    simp only [badOf, Scales.mem_endCubes, mem_singleton, exists_eq_left]
+  simp only [hc, mem_boundaryCubes, mem_image, mem_inter, mem_bondsAtBoundary,
+    mem_bondsMeeting_unionSites_iff, hw]
   constructor
   · rintro ⟨b, ⟨⟨h₁, h₂, h₃⟩, h₄⟩, h₅⟩
     exact ⟨_, ⟨b, ⟨h₁, h₄⟩, rfl⟩, h₅, h₂, h₃⟩
@@ -380,9 +399,11 @@ theorem cascadeRegion_eq_iff_of_parts {𝒳 : Finset (Finset (C.r (ord + 1) hk).
     C.cascadeRegion hk Ω R F = Λ ↔
       (C.cascadeStart hk Ω R)ᶜ ⊆ Λᶜ ∧ ∀ X ∈ 𝒳, C.pieceRegion hk Ω R F X = X := by
   have hE : ∀ s ∈ (C.stepStarBonds ord hk ((C.r (ord + 1) hk).unionSites Ω) ∩ F).image
-      (C.bondCubes hk), ∀ a ∈ s, ∀ b ∈ s, Touch a b := fun s hs a ha b hb ↦ by
-    obtain ⟨_, -, rfl⟩ := mem_image.1 hs
-    exact touch_of_mem_bondCubes ha hb
+      fun b ↦ C.endCubes ord hk.le (C.r (ord + 1) hk) {b},
+      (touchGraph (C.r (ord + 1) hk).num).IsClique (s : Set (C.r (ord + 1) hk).Idx) := fun s hs ↦ by
+    obtain ⟨b, -, rfl⟩ := mem_image.1 hs
+    exact isClique_touchGraph_iff.2 fun _ hc _ hc' ↦
+      Scales.touch_of_mem_endCubes_singleton (C.cells_side_dvd_r_succ hk) hc hc'
   have h := cascadeLimit_eq_compl_iff (w := 100) (Z := (C.cascadeStart hk Ω R)ᶜ) hE h𝒳 hcov
   rw [compl_compl, compl_compl] at h
   rw [cascadeRegion, badOf_eq_boundaryCubes, h]
@@ -451,7 +472,7 @@ theorem pieceRegion_eq_iff_of_agree
       (compl_cascadeStart_inter_subset (fun c hc ↦ (hΩ c hc).symm) (fun c hc ↦ (hR c hc).symm) hZ')
   -- the bonds of `𝖻^*` with an end in `𝒳` are the same for the two regions
   have hstar : ∀ {Ω Ω' : Finset (C.r (ord + 1) hk).Idx}, (∀ c ∈ enlarge X, c ∈ Ω ↔ c ∈ Ω') →
-      ∀ b, (∃ e ∈ C.bondCubes hk b, e ∈ X) →
+      ∀ b, (∃ e ∈ C.endCubes ord hk.le (C.r (ord + 1) hk) {b}, e ∈ X) →
         b ∈ C.stepStarBonds ord hk ((C.r (ord + 1) hk).unionSites Ω) →
           b ∈ C.stepStarBonds ord hk ((C.r (ord + 1) hk).unionSites Ω') := by
     intro Ω Ω' hΩ b ⟨e, he, heX⟩ hb
@@ -459,7 +480,8 @@ theorem pieceRegion_eq_iff_of_agree
       ((isUnion_unionSites Ω).of_dvd (C.cells_side_dvd_r hk)) hb ?_
     obtain ⟨c, hc, hcΩ⟩ := mem_bondsMeeting_unionSites_iff.1 (C.stepStarBonds_subset _ _ _ hb)
     exact mem_bondsMeeting_unionSites_iff.2
-      ⟨c, hc, (hΩ c (mem_enlarge.2 ⟨e, heX, touch_of_mem_bondCubes he hc⟩)).1 hcΩ⟩
+      ⟨c, hc, (hΩ c (mem_enlarge.2 ⟨e, heX,
+        Scales.touch_of_mem_endCubes_singleton (C.cells_side_dvd_r_succ hk) he hc⟩)).1 hcΩ⟩
   rw [pieceRegion, pieceRegion, hstart, compl_eq_comm, eq_comm, compl_eq_comm (y := X),
     eq_comm (a := Xᶜ) (b := cascadeLimit _ (C.badOf hk Ω' F') _), badOf_eq_boundaryCubes,
     badOf_eq_boundaryCubes]
