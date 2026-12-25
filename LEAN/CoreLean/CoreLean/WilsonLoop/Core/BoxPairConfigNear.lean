@@ -296,10 +296,9 @@ the bound `C₂₄ M⁷ ε`.
 * The bound of the averages of `U^r_0` in `Λ_X` is `prop:box-general`(iii), the hypothesis `hl`
   (`MinimiserConstants.IsBoxLandauConstants`).
 * The hypothesis that the box has a centre is supplied by
-  `HasSupportBackgroundField.exists_isBoxPairCentreAt`.  That theorem assumes the background field
-  on supports (`HasSupportBackgroundField`, `thm:background-field` on a support) and that the outer
-  field continues (`MinimiserConstants.IsContinuable`), which the Core does not state; these two
-  enter here only through the centre.
+  `HasSupportMovedMinimiser.exists_isBoxPairCentreAt`.  That theorem assumes
+  `lem:support-moved-minimiser` (`HasSupportMovedMinimiser`), which enters here only through the
+  centre.
 * The Core asks `eq:box-general-smallness` with `c₁₀`; the smaller `c₁₀' = min(c₁₀, c₉/(10 B₈))` is
   needed since the smallness conditions of `prop:free-data` are used at `2ε`, the radius of the
   polydisc of the rows `B(B')`, and `c₁₄` bounds `M⁷ ε` only.  It depends on `L` and `G` only. -/
