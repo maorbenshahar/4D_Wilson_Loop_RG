@@ -112,7 +112,8 @@ theorem _root_.CoreLean.WilsonLoop.IsVertexFamilyAlong.mul_sq_le_re_inner_cellL 
       ((ContinuousLinearMap.apply ℂ _ v).toLinearMap ∘ₗ
         (e₀.cellL e₀).toLinearMap).continuous_of_finiteDimensional
     exact RCLike.continuous_re.comp (continuous_const.inner h1)
-  refine hA.symbol_zero.mapsTo_torusSymbolRegularSet_of_zsmul_ne_zero hK one_ne_zero hC ?_
+  refine IsTorusSymbolAlong.mapsTo_torusSymbolRegularSet_of_zsmul_ne_zero hA.symbol_zero hK
+    one_ne_zero hC ?_
     (x := (p, p)) ⟨hp, by simpa using hp⟩ v
   filter_upwards [hA.isCovariantNear, hc] with a ha hca q _ q' _ v
   have hT := hA.isComplexification_left a |>.isIntertwiningMap_extend

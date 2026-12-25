@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Cluster.Ursell
 public import CoreLean.WilsonLoop.Core.CovariantInsertion
 public import CoreLean.WilsonLoop.Core.FamilyInsertions
 public import CoreLean.WilsonLoop.Core.OuterVariables
+public import CoreLean.WilsonLoop.Core.TouchComponents
 
 /-!
 # Dressed loops — [WL] `def:dressed-loop`
@@ -143,16 +144,11 @@ namespace Cubes
 
 variable {m : ℕ}
 
-/-- **The graph of the touching cubes** of a grid: two cubes are adjacent if they are distinct and
-have a point in common (`Cubes.Touch`). -/
-def touchGraph : SimpleGraph (Fin 4 → ZMod m) :=
-  SimpleGraph.fromRel Touch
-
 /-- **A union of cubes connected through touching cubes** ([WL] `def:dressed-loop`(vii)): any two
 of its cubes are joined by a chain of its cubes in which consecutive ones have a point in common;
 in particular it is nonempty. -/
 def IsTouchConn (X : Finset (Fin 4 → ZMod m)) : Prop :=
-  (touchGraph.induce (X : Set (Fin 4 → ZMod m))).Connected
+  ((touchGraph m).induce (X : Set (Fin 4 → ZMod m))).Connected
 
 theorem IsTouchConn.nonempty {X : Finset (Fin 4 → ZMod m)} (h : IsTouchConn X) : X.Nonempty := by
   obtain ⟨c⟩ := SimpleGraph.Connected.nonempty h
