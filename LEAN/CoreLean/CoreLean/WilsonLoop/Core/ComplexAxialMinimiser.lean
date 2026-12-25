@@ -20,9 +20,9 @@ are of this form.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.layerRows`: the rows `(1/i) log(V V₀⁻¹)` of two complex data.
 * `CoreLean.WilsonLoop.DomainSeq.complexAxialForm`: the form `𝓗(𝔟)` by which `U^r` is moved.
-* `CoreLean.WilsonLoop.DomainSeq.complexAxialMinimiser`: `U^{ax}(𝖣)` on a support.
+* `CoreLean.WilsonLoop.DomainSeq.complexAxialMinimiser`: `U^{ax}(𝖣)` on a support, if the base is
+  in the axial gauge.
 * `CoreLean.WilsonLoop.MinimiserCentre`: the real objects at which it is formed, the regular data
   `𝖣^r`, the field `U^r` and the numbers of the polydisc.
 * `CoreLean.WilsonLoop.DomainSeq.IsComplexAxialMinimiserDefined`: "the functions which enter it are
@@ -46,6 +46,9 @@ are of this form.
   read its continuation to the fine lattice, so here `U₀` is a field of the fine lattice
   (`DomainSeq.IsSupportBackgroundBase`), whose restriction to the support is the minimiser where
   this is used.
+* The Core's `U^r` is in the axial gauge.  `complexAxialMinimiser` is defined for every base `U₀`,
+  and its value is the Core's `U^{ax}` if `U₀` is in the axial gauge
+  (`complexAxialMinimiser_toLayer` has this as a hypothesis).
 * The definition is a total function.  Outside `IsComplexAxialMinimiserDefined` its values have no
   meaning.
 
@@ -70,17 +73,6 @@ variable {N : ℕ} {G : GaugeGroup N} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-- **The rows of two complex data** `(1/i) log(V(c) V₀(c)⁻¹)` (Core, `thm:background-field`: the
-`B` with `V = e^{iB}V₀`); at data with values in `G` they are `DomainSeq.dataRows`
-(`DomainSeq.layerRows_toLayer`). -/
-def layerRows {ι : Type*} (V V₀ : ι → GLN) (c : ι) : Mat :=
-  (-Complex.I) • Average.logU (V c * (V₀ c)⁻¹)
-
-@[simp]
-theorem layerRows_self {ι : Type*} (V : ι → GLN) : layerRows V V = 0 := by
-  funext c
-  simp [layerRows]
 
 /-- The rows are holomorphic in the data near `V₀`. -/
 theorem analyticAt_layerRows {ι E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
@@ -119,10 +111,6 @@ namespace DomainSeq
 
 variable (D : DomainSeq S e he R)
 
-theorem layerRows_toLayer (V V₀ : Data G S) :
-    layerRows (V.toLayer D) (V₀.toLayer D) = D.dataRows V V₀ :=
-  rfl
-
 /-- **The background field at complex data** `𝓗(𝔟)`, `𝔟 = 𝖻(V, V₀)` (Core, `def:chain-pair`(ii)):
 the background field on the support `W` at the rows of `V` against the regular data `V₀`, on the
 polydisc of radius `r` with the bound `B₆` of `thm:background-field`(ii), as a form on the fine
@@ -135,7 +123,8 @@ def complexAxialForm [NeZero N] (hG : G.LieInput) (W : Finset (Site S.size)) (V�
 /-- **The minimiser in the axial gauge at complex data** `U^{ax}(V) = 𝒢(𝓗(𝔟); U₀)` (Core,
 `def:chain-pair`(ii)): the gauged move of the base `U₀` by the background field at the rows of `V`
 against the regular data `V₀` (`complexAxialForm`).  The gauged move is upstream's
-(`DomainSeq.gaugedMove`). -/
+(`DomainSeq.gaugedMove`).  The value is the Core's `U^{ax}(V)` if `U₀` is the minimal configuration
+for `V₀` in the axial gauge; for another base it is the gauged move of that base. -/
 def complexAxialMinimiser [NeZero N] (hG : G.LieInput) (W : Finset (Site S.size)) (V₀ : Data G S)
     (U₀ : GField G S.size) (r B₆ : ℝ) (V : LBond D.toSeqDom → GLN) : Config N S.size :=
   D.gaugedMove (D.complexAxialForm hG W V₀ U₀ r B₆ V) U₀.toConfig
@@ -283,7 +272,8 @@ theorem complexAxialMinimiser_toLayer_apply_of_notMem_Ω_one {μ : Fin 4} {y : S
 
 variable (D) in
 /-- **The minimiser in the axial gauge is defined at the data `V`** (Core, `def:chain-pair`: "the
-functions which enter it are defined at their arguments"): `(V₀, U₀)` is a base of the background
+functions which enter it are defined at their arguments"; the value is the Core's `U^{ax}(V)` if the
+base `U₀` is in the axial gauge, which is not asked here): `(V₀, U₀)` is a base of the background
 field, the logarithms of the rows are those of the series about `1` and the rows lie in the complex
 polydisc of the background field, and on the blocks in `W` the averages, transports and logarithms
 of the gauged move are in their open charts. -/

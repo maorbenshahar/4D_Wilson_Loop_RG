@@ -226,20 +226,6 @@ theorem gaugeGroup_apply_centre_of_Ω (h : ℓ.Separated) (hw : w ∈ ℓ.gaugeG
       ((C.cells (j + 1) (hjn.trans_le ℓ.ord_le)).cubeOf x)) = w x :=
   apply_centre_cubeOf_of_mem_gaugeGroup hw hjn (h.Ω_succ_subset_gaugeRegion hjn hx)
 
-/-- **`𝒢(ℓ)` fixes the data on the bonds of a relic region** (`def:box-weight`(ii)): `w = id` at
-both ends of a bond of `T^{(m)}` with an end in the set of a relic region `(Y, m)`. -/
-theorem gauge_apply_of_mem_bondsMeeting_relic (hw : w ∈ ℓ.gaugeGroup G)
-    {r : ℕ × Finset (Site C.size)} (hr : r ∈ ℓ.relics) (V : Data G C.toScales)
-    {b : Fin 4 × Site (C.cellNum r.1)}
-    (hb : b ∈ C.bondsMeeting r.1 (ℓ.relic_scale_le_k hr) r.2) :
-    V.gauge w r.1 b.1 b.2 = V r.1 b.1 b.2 := by
-  have h (y) (hy : y ∈ bondEnds b) :=
-    apply_eq_one_of_mem_gaugeGroup hw hr (Scales.centre_mem_siteNbhd_of_mem_bondsMeeting hb hy)
-  rw [Data.gauge_apply_of_le _ _ (ℓ.relic_scale_le_k hr)]
-  change w _ * V r.1 b.1 b.2 * (w _)⁻¹ = _
-  rw [h b.2 (by simp [bondEnds]), h (b.2 + unit _ b.1) (by simp [bondEnds]), one_mul, inv_one,
-    mul_one]
-
 /-! ### The group of the label of a step -/
 
 section Step

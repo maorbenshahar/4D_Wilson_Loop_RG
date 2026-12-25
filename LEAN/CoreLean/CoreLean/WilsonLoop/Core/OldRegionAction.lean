@@ -45,8 +45,8 @@ a small number.
   depth of the operation; in Lean the size is `N` and the depth is `P.depth`.
 * The Core has the decomposition `U = (e^{ia₀𝓗}V)^u` on the bonds of `Y_h = W_h^{∼3}` only.  Here
   it is an equality of configurations on all bonds.  The weighted actions with a weight on `W_h`
-  read the bonds in `Y_h` only, so that `weightedAction_congr_of_bondsIn` (`Core/LowerCells.lean`)
-  leads from the one to the other.
+  read the bonds in `Y_h` only, so that `weightedAction_congr_of_bondsIn`
+  (`Core/WeightedActionCongr.lean`) leads from the one to the other.
 
 ## References
 
@@ -272,7 +272,7 @@ the form `𝓗` have the bounds of the old region (`eq:old-region-field`), and l
 Then for a weight with `|w| ≤ w_j` on the layer `j`,
 `|A(w χ_{W_h}, U) - A(w χ_{W_h}, V)| ≤ 360 ∑_{j ≤ h} N_j w_j λ_j ω (√𝗇 α + 20 ω)`.  For a
 decomposition on the bonds of `Y_h` only, as in the Core, first replace `U` by `(e^{ia₀𝓗}V)^u` with
-`weightedAction_congr_of_bondsIn` (`Core/LowerCells.lean`). -/
+`weightedAction_congr_of_bondsIn` (`Core/WeightedActionCongr.lean`). -/
 theorem IsSmallOld.norm_weightedAction_sub_le (hX : ℓ.IsSmallOld P X)
     (hV : LatticeKappa.IsGField G V) (hα : 0 ≤ α) (hω : 0 ≤ ω)
     (hsm : Real.sqrt N * α ≤ 1 / 512) (hωs : 2 * ω ≤ 1 / 512)
