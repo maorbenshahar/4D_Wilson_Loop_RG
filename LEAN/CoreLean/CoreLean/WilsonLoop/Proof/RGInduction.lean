@@ -650,7 +650,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Cubes.IsMinimalJoin.sum_card_components.{0}
   have _ := @Cubes.IsMinimalJoin.lt_card.{0}
   have _ := @SimpleGraph.linkings_nonempty_and_card_le.{0}
-  have _ := @SimpleGraph.map_mem_linkings_iff.{0}
+  have _ := @SimpleGraph.map_mem_linkings_iff.{0, 0}
   -- the domains of the linkings of a piece (`lem:piece-domain`(i)–(iii))
   have _ := @Cubes.PieceGeometry.linkedUnion_spec.{0}
   have _ := @Cubes.PieceGeometry.inter_linkedUnion_nonempty.{0}

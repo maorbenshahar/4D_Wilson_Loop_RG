@@ -65,39 +65,11 @@ variable {m : ℕ} [NeZero m] {κ : Type*} [Fintype κ] {X J : κ → Finset (Fi
 
 /-! ### Chains -/
 
-/-- `a` and `b` are joined by a chain of at most `N` cubes of `W`: they lie in a connected part of
-`W` with at most `N` cubes. -/
-def ChainIn (W : Finset (Fin 4 → ZMod m)) (N : ℕ) (a b : Fin 4 → ZMod m) : Prop :=
-  ∃ L ⊆ W, IsConn L ∧ a ∈ L ∧ b ∈ L ∧ #L ≤ N
-
-namespace ChainIn
-
-variable {W W' : Finset (Fin 4 → ZMod m)} {N N' : ℕ}
-
-omit [NeZero m] in
-theorem mono (h : ChainIn W N a b) (hW : W ⊆ W') (hN : N ≤ N') : ChainIn W' N' a b :=
-  let ⟨L, hL, hc, ha, hb, hcard⟩ := h
-  ⟨L, hL.trans hW, hc, ha, hb, hcard.trans hN⟩
-
-omit [NeZero m] in
-theorem symm (h : ChainIn W N a b) : ChainIn W N b a :=
-  let ⟨L, hL, hc, ha, hb, hcard⟩ := h
-  ⟨L, hL, hc, hb, ha, hcard⟩
-
-omit [NeZero m] in
-theorem trans (h : ChainIn W N a b) (h' : ChainIn W N' b c) : ChainIn W (N + N') a c :=
-  let ⟨L, hL, hc, ha, hb, hcard⟩ := h
-  let ⟨L', hL', hc', hb', hd, hcard'⟩ := h'
-  ⟨L ∪ L', union_subset hL hL', hc.union hc' ⟨b, mem_inter.2 ⟨hb, hb'⟩⟩, mem_union_left _ ha,
-    mem_union_right _ hd, (card_union_le _ _).trans (add_le_add hcard hcard')⟩
-
 /-- The shortest chain across a gap of the width `k` lies in the neighbourhood of the width `k`. -/
-theorem of_near {Y : Finset (Fin 4 → ZMod m)} {k : ℕ} (h : Near k a b) (ha : a ∈ Y) :
-    ChainIn (enlargeIter k Y) (4 * k + 1) a b := by
+theorem Near.chainIn {Y : Finset (Fin 4 → ZMod m)} {k : ℕ} (h : Near k a b) (ha : a ∈ Y) :
+    (wallGraph (ZMod m)).ChainIn (enlargeIter k Y) (4 * k + 1) a b := by
   obtain ⟨L, hL, haL, hbL, hcard, hnear⟩ := exists_chain_of_near h
-  exact ⟨L, fun x hx ↦ mem_enlargeIter.2 ⟨a, ha, hnear x hx⟩, hL, haL, hbL, hcard⟩
-
-end ChainIn
+  exact ⟨L, ⟨hL, hcard, fun x hx ↦ mem_enlargeIter.2 ⟨a, ha, hnear x hx⟩⟩, haL, hbL⟩
 
 /-! ### The setting -/
 
@@ -117,9 +89,9 @@ structure PieceGeometry (X J : κ → Finset (Fin 4 → ZMod m)) (P₀ S : Finse
   /-- The sets `X^{∼3}` are products of four intervals of at most `100 R + 6` cubes, so that two of
   their cubes are joined by a chain of at most `400 R + 27` of them. -/
   chain_component : ∀ k, ∀ c ∈ enlargeIter 3 (X k), ∀ d ∈ enlargeIter 3 (X k),
-    ChainIn (enlargeIter 3 (X k)) (400 * R + 27) c d
+    (wallGraph (ZMod m)).ChainIn (enlargeIter 3 (X k)) (400 * R + 27) c d
   /-- A cube of the extra part is joined to the set of the term in the reading set. -/
-  chain_extra : ∀ s ∈ S, ∃ p ∈ P₀, ChainIn (P₀ ∪ S) (416 * R + 65) s p
+  chain_extra : ∀ s ∈ S, ∃ p ∈ P₀, (wallGraph (ZMod m)).ChainIn (P₀ ∪ S) (416 * R + 65) s p
   /-- If the extra part comes within three steps of a set `X^{∼3}`, then some cube of the reading
   set within three steps of `X^{∼3}` lies in the set of the term or in a set `Q(Δ₀)` of the range of
   a boundary term, or touches one, so that a shorter chain joins it to the set of the term (the
@@ -128,7 +100,7 @@ structure PieceGeometry (X J : κ → Finset (Fin 4 → ZMod m)) (P₀ S : Finse
   of every cube of the extra part there. -/
   chain_extra_of_near : ∀ k, (∃ c ∈ enlargeIter 3 (X k), ∃ s ∈ S, Near 3 c s) →
     ∃ c ∈ enlargeIter 3 (X k), ∃ s, Near 3 c s ∧
-      ∃ p ∈ P₀, ChainIn (P₀ ∪ S) (R + 49) s p ∧ Near (R / 4 + 11) s p
+      ∃ p ∈ P₀, (wallGraph (ZMod m)).ChainIn (P₀ ∪ S) (R + 49) s p ∧ Near (R / 4 + 11) s p
   /-- The sets `J_X` lie at least `R` cubes inside the sets `X^{∼3}`. -/
   gap : ∀ k, ∀ c ∈ J k, ∀ d ∉ enlargeIter 3 (X k), ¬Near R c d
 
@@ -234,16 +206,17 @@ private theorem PieceGeometry.chainIn_through (hY : P₀ ∪ S ⊆ Y) {k : κ}
     (hk : enlargeIter 3 (X k) ⊆ Y) (hPQ : P ≠ Q) (ha : a ∈ enlargeIter 3 (X k)) (hac : Near 3 a c)
     (hc : BelongsTo P₀ S c P) (hb : b ∈ enlargeIter 3 (X k)) (hbd : Near 3 b d)
     (hd : BelongsTo P₀ S d Q) :
-    ∃ p ∈ P, ∃ q ∈ Q, ChainIn (enlargeIter 3 Y) (416 * R + 120) p q := by
+    ∃ p ∈ P, ∃ q ∈ Q, (wallGraph (ZMod m)).ChainIn (enlargeIter 3 Y) (416 * R + 120) p q := by
   have hW : ∀ {Z}, Z ⊆ Y → Z ⊆ enlargeIter 3 Y := fun hZ ↦ hZ.trans (subset_enlargeIter 3 Y)
   -- from a cube near `X^{∼3}` through it to a cube near it
   have hthrough : ∀ {a b c d}, a ∈ enlargeIter 3 (X k) → Near 3 a c → b ∈ enlargeIter 3 (X k) →
-      Near 3 b d → ChainIn (enlargeIter 3 Y) (13 + (400 * R + 27) + 13) c d :=
-    fun ha hac hb hbd ↦ ((ChainIn.of_near hac (hk ha)).symm.trans
-      ((h.chain_component k _ ha _ hb).mono (hW hk) le_rfl)).trans (ChainIn.of_near hbd (hk hb))
+      Near 3 b d → (wallGraph (ZMod m)).ChainIn (enlargeIter 3 Y) (13 + (400 * R + 27) + 13) c d :=
+    fun ha hac hb hbd ↦ ((hac.chainIn (hk ha)).symm.trans
+      ((h.chain_component k _ ha _ hb).mono (hW hk) le_rfl)).trans (hbd.chainIn (hk hb))
   -- and on to the set of the term, if the extra part is near `X^{∼3}`
   have hterm : ∀ {a b c d}, a ∈ enlargeIter 3 (X k) → Near 3 a c → b ∈ enlargeIter 3 (X k) →
-      Near 3 b d → d ∈ S → ∃ p ∈ P₀, ChainIn (enlargeIter 3 Y) (416 * R + 120) c p :=
+      Near 3 b d → d ∈ S →
+      ∃ p ∈ P₀, (wallGraph (ZMod m)).ChainIn (enlargeIter 3 Y) (416 * R + 120) c p :=
     fun ha hac hb hbd hd ↦ by
       obtain ⟨b', hb', s, hbs, p, hp, hsp, -⟩ := h.chain_extra_of_near k ⟨_, hb, _, hd, hbd⟩
       exact ⟨p, hp, ((hthrough ha hac hb' hbs).trans (hsp.mono (hW hY) le_rfl)).mono Subset.rfl
@@ -261,11 +234,11 @@ omit [Fintype κ] in
 proof of `lem:piece-domain`(i)). -/
 private theorem PieceGeometry.chainIn_of_isTied (hY : P₀ ∪ S ⊆ Y) (haY : a ∈ Y) (hPQ : P ≠ Q)
     (ha : IsTied X P₀ S Y a P) (hb : IsTied X P₀ S Y b Q) (hab : Near 3 a b) :
-    ∃ p ∈ P, ∃ q ∈ Q, ChainIn (enlargeIter 3 Y) (416 * R + 120) p q := by
+    ∃ p ∈ P, ∃ q ∈ Q, (wallGraph (ZMod m)).ChainIn (enlargeIter 3 Y) (416 * R + 120) p q := by
   have hW : ∀ {Z}, Z ⊆ Y → Z ⊆ enlargeIter 3 Y := fun hZ ↦ hZ.trans (subset_enlargeIter 3 Y)
   obtain ha | ⟨k, hak, hkY, u, hu, v, huv, hv⟩ := ha <;>
     obtain hb | ⟨l, hbl, hlY, u', hu', v', huv', hv'⟩ := hb
-  · have hmid : ChainIn (enlargeIter 3 Y) 13 a b := ChainIn.of_near hab haY
+  · have hmid : (wallGraph (ZMod m)).ChainIn (enlargeIter 3 Y) 13 a b := hab.chainIn haY
     obtain ha | ⟨ha, rfl⟩ := ha <;> obtain hb | ⟨hb, rfl⟩ := hb
     · exact ⟨a, ha, b, hb, hmid.mono Subset.rfl (by omega)⟩
     · obtain ⟨q, hq, hbq⟩ := h.chain_extra b hb
@@ -299,10 +272,9 @@ theorem PieceGeometry.connected_pieceLinkGraph (hT : ∀ i < r, IsMinimalJoin X 
     fun P hP Q hQ a haY b hab ha hb ↦ by
       obtain rfl | hPQ := eq_or_ne P Q
       · exact .rfl
-      obtain ⟨p, hp, q, hq, L, hLW, hL, hpL, hqL, hcard⟩ :=
-        h.chainIn_of_isTied hY haY hPQ ha hb hab
       exact SimpleGraph.Adj.reachableIn (Γ := pieceLinkGraph X P₀ S σ r R)
-        ⟨L, hPQ, hL, hcard, hLW, ⟨p, mem_inter.2 ⟨hp, hpL⟩⟩, ⟨q, mem_inter.2 ⟨hq, hqL⟩⟩⟩ hP hQ
+        (SimpleGraph.linkGraph_adj_iff_chainIn.2 ⟨hPQ, h.chainIn_of_isTied hY haY hPQ ha hb hab⟩)
+        hP hQ
   obtain ⟨p₀, hp₀⟩ := h.isConn_term.nonempty
   -- every cube of the index domain is tied to a member which is joined to the set of the term
   have hall : ∀ y ∈ Y, ∃ P ∈ 𝒩, IsTied X P₀ S Y y P ∧

@@ -15,8 +15,9 @@ of any graph.
 
 ## Main definitions
 
-* `SimpleGraph.IsLink Γ W n P Q L`: the connected set `L ⊆ W` of at most `n` vertices meets the
-  different sets `P` and `Q`.
+* `SimpleGraph.IsChainSet Γ W n L`: `L ⊆ W` is a connected set of at most `n` vertices.
+* `SimpleGraph.ChainIn Γ W n a b`: the vertices `a` and `b` lie in such a set.
+* `SimpleGraph.IsLink Γ W n P Q L`: such a set `L` meets the different sets `P` and `Q`.
 * `SimpleGraph.linkGraph Γ W n`: two sets are joined if there is a link between them.
 * `SimpleGraph.linkedUnion 𝒩 Λ`: the union of the members of `𝒩` and of the links `Λ`.
 * `SimpleGraph.linkings Γ W n 𝒩`: the sets of links whose union with the members is connected, with
@@ -26,14 +27,14 @@ of any graph.
 
 * `SimpleGraph.linkings_nonempty_and_card_le`: `lem:piece-domain`(i), if `linkGraph` connects the
   members there are linkings, and each has at most `#𝒩 - 1` links.
-* `SimpleGraph.map_mem_linkings_iff`: `lem:piece-domain`(iv), an isomorphism of the graph carries
+* `SimpleGraph.map_mem_linkings_iff`: `lem:piece-domain`(iv), an isomorphism of graphs carries
   linkings to linkings.
 
 ## Implementation notes
 
-A link of the Core is a chain, that is a path of vertices; only the set of its vertices enters its
-statements.  Here a link is any connected set of at most `n` vertices, so that a chain of at most
-`n` vertices is one.
+A chain of the Core is a path of vertices; only the set of its vertices enters its statements.  Here
+a chain is any connected set of at most `n` vertices (`SimpleGraph.IsChainSet`), so that the
+vertices of a path of at most `n` vertices are one.
 
 ## References
 
@@ -51,27 +52,65 @@ namespace SimpleGraph
 variable {V : Type*} [DecidableEq V] {Γ : SimpleGraph V} {W P Q L : Finset V} {n : ℕ}
   {𝒩 : Finset (Finset V)} {Λ : Finset (Finset V)}
 
+/-! ### Chains -/
+
+variable (Γ W n) in
+/-- **A chain** (Core, `lem:piece-domain`): a connected set of at most `n` vertices of `W`. -/
+structure IsChainSet (L : Finset V) : Prop where
+  /-- The chain is connected. -/
+  connected : (Γ.induce (L : Set V)).Connected
+  /-- The chain has at most `n` vertices. -/
+  card_le : #L ≤ n
+  /-- The chain lies in `W`. -/
+  subset : L ⊆ W
+
+variable (Γ W n) in
+/-- `a` and `b` are joined by a chain of at most `n` vertices of `W`. -/
+def ChainIn (a b : V) : Prop :=
+  ∃ L, Γ.IsChainSet W n L ∧ a ∈ L ∧ b ∈ L
+
+namespace ChainIn
+
+variable {W' : Finset V} {n' : ℕ} {a b c : V}
+
+omit [DecidableEq V] in
+theorem mono (h : Γ.ChainIn W n a b) (hW : W ⊆ W') (hn : n ≤ n') : Γ.ChainIn W' n' a b :=
+  let ⟨L, hL, ha, hb⟩ := h
+  ⟨L, ⟨hL.connected, hL.card_le.trans hn, hL.subset.trans hW⟩, ha, hb⟩
+
+omit [DecidableEq V] in
+theorem symm (h : Γ.ChainIn W n a b) : Γ.ChainIn W n b a :=
+  let ⟨L, hL, ha, hb⟩ := h
+  ⟨L, hL, hb, ha⟩
+
+omit [DecidableEq V] in
+theorem trans (h : Γ.ChainIn W n a b) (h' : Γ.ChainIn W n' b c) : Γ.ChainIn W (n + n') a c := by
+  classical
+  obtain ⟨L, hL, ha, hb⟩ := h
+  obtain ⟨L', hL', hb', hc⟩ := h'
+  refine ⟨L ∪ L', ⟨?_, ?_, union_subset hL.subset hL'.subset⟩, mem_union_left _ ha,
+    mem_union_right _ hc⟩
+  · rw [coe_union]
+    exact induce_union_connected hL.connected.preconnected hL'.connected.preconnected ⟨b, hb, hb'⟩
+  · exact (card_union_le _ _).trans (add_le_add hL.card_le hL'.card_le)
+
+end ChainIn
+
 /-! ### Links -/
 
 variable (Γ W n) in
-/-- **A link between two sets** (Core, `lem:piece-domain`): a connected set of at most `n` vertices
-of `W` which meets the different sets `P` and `Q`. -/
-structure IsLink (P Q L : Finset V) : Prop where
+/-- **A link between two sets** (Core, `lem:piece-domain`): a chain of at most `n` vertices of `W`
+which meets the different sets `P` and `Q`. -/
+structure IsLink (P Q L : Finset V) : Prop extends Γ.IsChainSet W n L where
   /-- The two sets are different. -/
   ne : P ≠ Q
-  /-- The link is connected. -/
-  connected : (Γ.induce (L : Set V)).Connected
-  /-- The link has at most `n` vertices. -/
-  card_le : #L ≤ n
-  /-- The link lies in `W`. -/
-  subset : L ⊆ W
   /-- The link meets the first set. -/
   left : (P ∩ L).Nonempty
   /-- The link meets the second set. -/
   right : (Q ∩ L).Nonempty
 
 theorem IsLink.symm (h : Γ.IsLink W n P Q L) : Γ.IsLink W n Q P L :=
-  ⟨h.ne.symm, h.connected, h.card_le, h.subset, h.right, h.left⟩
+  { h with ne := h.ne.symm, left := h.right, right := h.left }
 
 variable (Γ W n) in
 /-- **The graph of the links**: two different sets are joined if there is a link between them. -/
@@ -82,6 +121,20 @@ def linkGraph : SimpleGraph (Finset V) where
 
 @[simp]
 theorem linkGraph_adj : (Γ.linkGraph W n).Adj P Q ↔ ∃ L, Γ.IsLink W n P Q L := Iff.rfl
+
+/-- Two sets are joined by a link if they are different and a vertex of the first is joined to a
+vertex of the second by a chain. -/
+theorem linkGraph_adj_iff_chainIn :
+    (Γ.linkGraph W n).Adj P Q ↔ P ≠ Q ∧ ∃ p ∈ P, ∃ q ∈ Q, Γ.ChainIn W n p q := by
+  constructor
+  · rintro ⟨L, h⟩
+    obtain ⟨p, hp⟩ := h.left
+    obtain ⟨q, hq⟩ := h.right
+    rw [mem_inter] at hp hq
+    exact ⟨h.ne, p, hp.1, q, hq.1, L, h.toIsChainSet, hp.2, hq.2⟩
+  · rintro ⟨hne, p, hp, q, hq, L, hL, hpL, hqL⟩
+    exact ⟨L, { hL with
+      ne := hne, left := ⟨p, mem_inter.2 ⟨hp, hpL⟩⟩, right := ⟨q, mem_inter.2 ⟨hq, hqL⟩⟩ }⟩
 
 /-- The union of the members of `𝒩` and of the links `Λ`: the domain of a linking (Core,
 `lem:piece-domain`). -/
@@ -201,27 +254,38 @@ theorem linkings_nonempty_and_card_le (h𝒩 : ∀ P ∈ 𝒩, (Γ.induce (P : S
 
 section Iso
 
-variable (e : Γ ≃g Γ)
+variable {V' : Type*} [DecidableEq V'] {Γ' : SimpleGraph V'} (e : Γ ≃g Γ')
 
-omit [DecidableEq V] [Fintype V] in
+omit [DecidableEq V] [Fintype V] [DecidableEq V'] in
 /-- An isomorphism carries connected sets to connected sets. -/
 theorem connected_induce_map_iff {S : Finset V} :
-    (Γ.induce (S.map e.toEquiv.toEmbedding : Set V)).Connected ↔
+    (Γ'.induce (S.map e.toEquiv.toEmbedding : Set V')).Connected ↔
       (Γ.induce (S : Set V)).Connected :=
   (Iso.connected_iff (e.induce (by simpa using e.injective.injOn.bijOn_image))).symm
 
+omit [DecidableEq V] [Fintype V] [DecidableEq V'] in
+/-- An isomorphism carries chains to chains. -/
+theorem isChainSet_map_iff :
+    Γ'.IsChainSet (W.map e.toEquiv.toEmbedding) n (L.map e.toEquiv.toEmbedding) ↔
+      Γ.IsChainSet W n L := by
+  constructor
+  · intro h
+    exact ⟨(connected_induce_map_iff e).1 h.connected, by simpa using h.card_le,
+      map_subset_map.1 h.subset⟩
+  · intro h
+    exact ⟨(connected_induce_map_iff e).2 h.connected, by simpa using h.card_le,
+      map_subset_map.2 h.subset⟩
+
 omit [Fintype V] in
-theorem isLink_map_iff : Γ.IsLink (W.map e.toEquiv.toEmbedding) n (P.map e.toEquiv.toEmbedding)
+theorem isLink_map_iff : Γ'.IsLink (W.map e.toEquiv.toEmbedding) n (P.map e.toEquiv.toEmbedding)
     (Q.map e.toEquiv.toEmbedding) (L.map e.toEquiv.toEmbedding) ↔ Γ.IsLink W n P Q L := by
   constructor
   · intro h
-    exact ⟨fun hPQ ↦ h.ne (hPQ ▸ rfl), (connected_induce_map_iff e).1 h.connected,
-      by simpa using h.card_le, map_subset_map.1 h.subset, by simpa [← map_inter] using h.left,
-      by simpa [← map_inter] using h.right⟩
+    exact ⟨(isChainSet_map_iff e).1 h.toIsChainSet, fun hPQ ↦ h.ne (hPQ ▸ rfl),
+      by simpa [← map_inter] using h.left, by simpa [← map_inter] using h.right⟩
   · intro h
-    exact ⟨(Finset.map_injective _).ne h.ne, (connected_induce_map_iff e).2 h.connected,
-      by simpa using h.card_le, map_subset_map.2 h.subset, by simpa [← map_inter] using h.left,
-      by simpa [← map_inter] using h.right⟩
+    exact ⟨(isChainSet_map_iff e).2 h.toIsChainSet, (Finset.map_injective _).ne h.ne,
+      by simpa [← map_inter] using h.left, by simpa [← map_inter] using h.right⟩
 
 omit [Fintype V] in
 theorem linkedUnion_map : linkedUnion (𝒩.map (mapEmbedding e.toEquiv.toEmbedding).toEmbedding)
@@ -233,7 +297,7 @@ theorem linkedUnion_map : linkedUnion (𝒩.map (mapEmbedding e.toEquiv.toEmbedd
 
 omit [Fintype V] in
 theorem isLinkingSet_map_iff :
-    Γ.IsLinkingSet (W.map e.toEquiv.toEmbedding) n
+    Γ'.IsLinkingSet (W.map e.toEquiv.toEmbedding) n
       (𝒩.map (mapEmbedding e.toEquiv.toEmbedding).toEmbedding)
       (Λ.map (mapEmbedding e.toEquiv.toEmbedding).toEmbedding) ↔ Γ.IsLinkingSet W n 𝒩 Λ := by
   constructor
@@ -253,10 +317,10 @@ theorem isLinkingSet_map_iff :
     · rw [linkedUnion_map, connected_induce_map_iff]
       exact h.connected
 
-/-- **An isomorphism of the graph carries linkings to linkings** (Core, `lem:piece-domain`(iv)). -/
-theorem map_mem_linkings_iff :
+/-- **An isomorphism of graphs carries linkings to linkings** (Core, `lem:piece-domain`(iv)). -/
+theorem map_mem_linkings_iff [Fintype V'] :
     Λ.map (mapEmbedding e.toEquiv.toEmbedding).toEmbedding ∈
-        Γ.linkings (W.map e.toEquiv.toEmbedding) n
+        Γ'.linkings (W.map e.toEquiv.toEmbedding) n
           (𝒩.map (mapEmbedding e.toEquiv.toEmbedding).toEmbedding) ↔ Λ ∈ Γ.linkings W n 𝒩 := by
   rw [mem_linkings, mem_linkings, isLinkingSet_map_iff]
   refine and_congr_right fun _ ↦ ⟨fun h Λ' h' ↦ ?_, fun h Λ' h' ↦ ?_⟩
