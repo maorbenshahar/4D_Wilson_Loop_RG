@@ -1037,6 +1037,7 @@ public import CoreLean.WilsonLoop.Core.PolarisationDictionary
 public import CoreLean.WilsonLoop.Core.PolarisationFourier
 public import CoreLean.WilsonLoop.Core.PolarisationHolomorphic
 public import CoreLean.WilsonLoop.Core.PolarisationProd
+public import CoreLean.WilsonLoop.Core.PolarisationReal
 public import CoreLean.WilsonLoop.Core.PolarisationSplitSum
 public import CoreLean.WilsonLoop.Core.PolarisationSplitSymbol
 public import CoreLean.WilsonLoop.Core.PolarisationSum

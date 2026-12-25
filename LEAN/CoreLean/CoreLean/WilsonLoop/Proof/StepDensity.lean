@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.CollectedFamily
 public import CoreLean.WilsonLoop.Core.LabelValue
 public import CoreLean.WilsonLoop.Core.LocalDensity
 public import CoreLean.WilsonLoop.Core.PolarisationConstants
+public import CoreLean.WilsonLoop.Core.PolarisationReal
 public import CoreLean.WilsonLoop.Core.StepMoment
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
 public import CoreLean.WilsonLoop.Proof.TermConstants
@@ -78,7 +79,11 @@ construction (`RunData`): they are interfaces to the Core's sections "The Step o
   (`CubeSystem.secondFamily`), whose increment `𝖤_c − 𝖤` is not formalised; so the
   characterisation pins `𝐄^{(n+1)}_c` only up to an equal share of any function of the polymers
   (`Density.IsStepFamilies.add_ofPolymer`), and does not determine its coefficient.  The statements
-  which read that coefficient take it from the family which the step gives.
+  which read that coefficient take it from the family which the step gives.  Both families are
+  real, as in the proof of `thm:inductive` ("Real terms"): the total of the first is the real step
+  functional up to a constant, and that of the second is real at the minimal configurations by a
+  clause of the characterisation; so both coefficients are real
+  (`Density.IsStepFamilies.im_familyCoeff_first`, `Density.IsStepFamilies.im_familyCoeff_second`).
 * **The coefficients of the new scale are free.**  The factor `F_{n+1}` compensates exactly the
   term `−(β_{n+1} + β^c_{n+1}) A(φ_{n+1}, U_{n+1})` of the effective action of `F_{n+1} T ϱ_n`, so
   the conclusion of the step holds for all `β_{n+1}`, `β^c_{n+1}`; the Core's requirement that they
@@ -156,12 +161,18 @@ reference length is in the units of `a₀`, in which `a_{j+1} = L^{j+1}`. -/
 def CubeSystem.refBound (C : CubeSystem) (K₉ Ebound ℓr : ℝ) (j : ℕ) : ℝ :=
   K₉ * Ebound * Real.exp (-(ℓr / (16 * C.M * C.L ^ (j + 1))))
 
+/-- The error of a coefficient is nonnegative for a nonnegative number `K₉` and bound. -/
+theorem CubeSystem.refBound_nonneg {K₉ Ebound ℓr : ℝ} {j : ℕ} (hK₀ : 0 ≤ K₉) (hE : 0 ≤ Ebound) :
+    0 ≤ C.refBound K₉ Ebound ℓr j := by
+  unfold CubeSystem.refBound
+  positivity
+
 /-- **The error of a coefficient grows with the number `K₉` and as the reference length
-shrinks**, for a nonnegative bound and a nonnegative error. -/
+shrinks**, for a nonnegative number `K₉` and bound. -/
 theorem CubeSystem.refBound_mono {K₉ K₉' Ebound ℓr ℓr' : ℝ} {j : ℕ} (hK : K₉ ≤ K₉')
-    (hℓ : ℓr' ≤ ℓr) (hE : 0 ≤ Ebound) (h0 : 0 ≤ C.refBound K₉ Ebound ℓr j) :
+    (hℓ : ℓr' ≤ ℓr) (hK₀ : 0 ≤ K₉) (hE : 0 ≤ Ebound) :
     C.refBound K₉ Ebound ℓr j ≤ C.refBound K₉' Ebound ℓr' j := by
-  unfold CubeSystem.refBound at h0 ⊢
+  unfold CubeSystem.refBound
   have hpos : 0 < (16 * C.M * C.L ^ (j + 1) : ℝ) := by
     have hL : (0 : ℝ) < C.L := by exact_mod_cast C.toScales.L_pos
     have hM : (0 : ℝ) < C.M := by exact_mod_cast pow_pos C.toScales.L_pos _
@@ -169,9 +180,22 @@ theorem CubeSystem.refBound_mono {K₉ K₉' Ebound ℓr ℓr' : ℝ} {j : ℕ} 
   have hexp : Real.exp (-(ℓr / (16 * C.M * C.L ^ (j + 1)))) ≤
       Real.exp (-(ℓr' / (16 * C.M * C.L ^ (j + 1)))) :=
     Real.exp_le_exp.2 (neg_le_neg (div_le_div_of_nonneg_right hℓ hpos.le))
-  have hKE : 0 ≤ K₉ * Ebound := nonneg_of_mul_nonneg_left h0 (Real.exp_pos _)
-  refine (mul_le_mul_of_nonneg_left hexp hKE).trans ?_
+  refine (mul_le_mul_of_nonneg_left hexp (mul_nonneg hK₀ hE)).trans ?_
   gcongr
+
+/-- **A nonnegative number below the error of a coefficient stays below it for a larger number
+`K₉` and a shorter reference length**, for a nonnegative bound: either the bound vanishes, and so
+does the error, or the number `K₉` is nonnegative (`CubeSystem.refBound_mono`).  This is the form in
+which the monotonicity applies to a coefficient (`DensityConstants.IsRefCoeff.mono`), whose number
+`K₉` need not be known to be nonnegative. -/
+theorem CubeSystem.le_refBound_of_le {a K₉ K₉' Ebound ℓr ℓr' : ℝ} {j : ℕ}
+    (h : a ≤ C.refBound K₉ Ebound ℓr j) (ha : 0 ≤ a) (hK : K₉ ≤ K₉') (hℓ : ℓr' ≤ ℓr)
+    (hE : 0 ≤ Ebound) : a ≤ C.refBound K₉' Ebound ℓr' j := by
+  rcases hE.eq_or_lt with rfl | hE
+  · simpa [CubeSystem.refBound] using h
+  · have hKE : 0 ≤ K₉ * Ebound :=
+      nonneg_of_mul_nonneg_left (ha.trans h) (Real.exp_pos _)
+    exact h.trans (CubeSystem.refBound_mono hK hℓ (nonneg_of_mul_nonneg_left hKE hE) hE.le)
 
 namespace DensityConstants
 
@@ -287,7 +311,19 @@ theorem IsRefCoeff.mono {c : DensityConstants C G} {K₉ K₉' ℓr ℓr' : ℝ}
     {hj : j + 1 ≤ C.k} {E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)}
     {Ebound b : ℝ} (h : c.IsRefCoeff K₉ ℓr hj E Ebound b) (hK : K₉ ≤ K₉') (hℓ : ℓr' ≤ ℓr)
     (hE : 0 ≤ Ebound) : c.IsRefCoeff K₉' ℓr' hj E Ebound b :=
-  h.trans (CubeSystem.refBound_mono hK hℓ hE ((norm_nonneg _).trans h))
+  CubeSystem.le_refBound_of_le h (norm_nonneg _) hK hℓ hE
+
+/-- **The real part of a real coefficient `β(𝐄)` is a coefficient of `𝐄` with every reference
+length** (Core, the remark after `def:reference-coefficient`: "for a real moment, every real number
+within … of `β(𝐄)`, the moment itself among them, is a coefficient"), for a nonnegative number `K₉`
+and bound: its distance from `β(𝐄)` is `0`. -/
+theorem isRefCoeff_re_familyCoeff {c : DensityConstants C G} {K₉ ℓr : ℝ} {j : ℕ}
+    {hj : j + 1 ≤ C.k} {E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)} {Ebound : ℝ}
+    (h : (c.familyCoeff hj E).im = 0) (hK₀ : 0 ≤ K₉) (hE : 0 ≤ Ebound) :
+    c.IsRefCoeff K₉ ℓr hj E Ebound (c.familyCoeff hj E).re := by
+  have : ((c.familyCoeff hj E).re : ℂ) = c.familyCoeff hj E := Complex.ext rfl (by simp [h])
+  rw [IsRefCoeff, this, sub_self, norm_zero]
+  exact CubeSystem.refBound_nonneg hK₀ hE
 
 end DensityConstants
 
@@ -421,7 +457,13 @@ structure IsConstructionDensity (c : DensityConstants C G) (S : DensitySpaces N 
 * `𝐄^{(n+1)}_c` has the form `eq:collected-step`: an increment of the fluctuation integral,
   divided equally among the points, plus the collected families of the `𝐑`-terms of the scales
   `j` with `m_j = n + 1`, for the radii of the collection of `c` and the families of `𝐑`-terms of
-  every term of `ϱ_n` (the Core takes them the same for all labels).
+  every term of `ϱ_n` (the Core takes them the same for all labels);
+* `𝐄^{(n+1)}_c` is real: its total at the minimal configurations `U_{n+1}(e^{iB})` is real for `B`
+  near `0`.  The proof of `thm:inductive` ("Real terms") takes the real version
+  `F_r(q) = ½(F(q) + conj F(q̄))` of every new term, which is real at the real pairs, among them the
+  pairs of the minimal configurations of real data; so `β(𝐄^{(n+1)}_c)` is real
+  (`im_familyCoeff_second`), as the remark after `def:reference-coefficient` needs for its real part
+  to be a coefficient (`isRefCoeff_re_second`).
 
 The Core defines `𝐄^{(n+1)}` by `eq:step-family` and the increment `𝖤_c − 𝖤` of
 `eq:collected-step` from the fluctuation integral with the potentials of the second families;
@@ -438,6 +480,13 @@ structure IsStepFamilies (c : DensityConstants C G) (ϱ : Density C G n)
       =ᶠ[𝓝 0] fun B ↦ (c.stepFunctional D₀.coupling D₀.β n hk B : ℂ) + a
   /-- `eq:collected-step`: `𝐄^{(n+1)}_c` is the second family of the step. -/
   secondFamily_eq : ∀ i, ∃ inc, Ec = CubeSystem.secondFamily c.collection (ϱ.term i).action.R hk inc
+  /-- The proof of `thm:inductive`, "Real terms": the total of `𝐄^{(n+1)}_c` at the minimal
+  configurations of real data near `0` is real. -/
+  secondTotal_real : ∀ᶠ B in 𝓝 0,
+    (haveI : NeZero c.minimiser.R₂ := ⟨c.minimiser.R₂_pos.ne'⟩
+     Ec.torusTotal (C.spacing 0 : ℂ) c.hG
+      (torusMovedMinimiser c.hr c.hG C.toScales c.eMc c.heMc c.minimiser.R₂ c.a₀v c.a₁v n hk)
+      B).im = 0
 
 namespace IsStepFamilies
 
@@ -463,6 +512,28 @@ theorem isRefCoeff_iff (h : ϱ.IsStepFamilies c D₀ hk E Ec) {K₉ ℓr Ebound 
       ‖(b : ℂ) - c.stepCoeff D₀.coupling D₀.β n hk‖ ≤ C.refBound K₉ Ebound ℓr n := by
   rw [DensityConstants.IsRefCoeff, h.familyCoeff_eq]
 
+/-- **The coefficient of the first family of the step is real**: it is the coefficient of the real
+step functional (`familyCoeff_eq`, `im_polarisationBeta_ofReal`). -/
+theorem im_familyCoeff_first (h : ϱ.IsStepFamilies c D₀ hk E Ec) : (c.familyCoeff hk E).im = 0 := by
+  rw [h.familyCoeff_eq, DensityConstants.stepCoeff]
+  exact im_polarisationBeta_ofReal _
+
+/-- **The coefficient of the second family of the step is real** (Core, the proof of
+`thm:inductive`, "Real terms": "Theorems `small-field-step`(iv) and `collected-step`(iii) now give
+real moments"): its total at the minimal configurations is real near `0` (`secondTotal_real`,
+`im_polarisationBeta_eq_zero`). -/
+theorem im_familyCoeff_second (h : ϱ.IsStepFamilies c D₀ hk E Ec) :
+    (c.familyCoeff hk Ec).im = 0 :=
+  im_polarisationBeta_eq_zero h.secondTotal_real
+
+/-- **The real part of the coefficient of the second family of the step is a coefficient of it with
+every reference length** (Core, the remark after `def:reference-coefficient`), for a nonnegative
+number `K₉` and bound. -/
+theorem isRefCoeff_re_second (h : ϱ.IsStepFamilies c D₀ hk E Ec) {K₉ ℓr Ebound : ℝ}
+    (hK₀ : 0 ≤ K₉) (hE : 0 ≤ Ebound) :
+    c.IsRefCoeff K₉ ℓr hk Ec Ebound (c.familyCoeff hk Ec).re :=
+  DensityConstants.isRefCoeff_re_familyCoeff h.im_familyCoeff_second hK₀ hE
+
 /-- **The families of the step of `ϱ_n` are so for all shared data which agree up to the scale
 `n`**: the characterisation reads the couplings and the coefficients `β_1, …, β_n` only. -/
 theorem of_eqUpTo (h : ϱ.IsStepFamilies c D₀ hk E Ec) (hD : D₀.EqUpTo D₁ n) :
@@ -471,15 +542,20 @@ theorem of_eqUpTo (h : ϱ.IsStepFamilies c D₀ hk E Ec) (hD : D₀.EqUpTo D₁ 
     rw [← c.stepFunctional_congr hk (fun i _ ↦ congrFun hD.coupling_eq i) hD.β_eq]
     exact h.torusTotal_eq
   secondFamily_eq := h.secondFamily_eq
+  secondTotal_real := h.secondTotal_real
 
 /-- **The characterisation does not pin the increment of the second family**: an equal share of
-any function of the polymers can be added to `𝐄^{(n+1)}_c`.  So the coefficient of the second
+any real function of the polymers can be added to `𝐄^{(n+1)}_c`.  So the coefficient of the second
 family is not determined by `IsStepFamilies`, and a statement about it must be about the family
 which the step gives, not about every family with this characterisation. -/
 theorem add_ofPolymer (h : ϱ.IsStepFamilies c D₀ hk E Ec)
-    (F : (X : Finset (C.pi (n + 1) hk).Idx) → PairOn N ((C.pi (n + 1) hk).unionSites X) → ℂ) :
+    (F : (X : Finset (C.pi (n + 1) hk).Idx) → PairOn N ((C.pi (n + 1) hk).unionSites X) → ℂ)
+    (hF : ∀ X q, (F X q).im = 0) :
     ϱ.IsStepFamilies c D₀ hk E (Ec + RegularFamily.ofPolymer _ F) where
   torusTotal_eq := h.torusTotal_eq
+  secondTotal_real := h.secondTotal_real.mono fun B hB ↦ by
+    rw [RegularFamily.torusTotal_add, Pi.add_apply, Complex.add_im, hB, zero_add]
+    simp [RegularFamily.torusTotal, RegularFamily.sumIn, Complex.im_sum, hF]
   secondFamily_eq i := by
     obtain ⟨inc, hinc⟩ := h.secondFamily_eq i
     refine ⟨inc + F, ?_⟩

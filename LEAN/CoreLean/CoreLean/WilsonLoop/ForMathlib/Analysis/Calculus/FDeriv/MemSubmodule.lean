@@ -24,6 +24,9 @@ the subspace lie in the kernel of `Λ`.
 * `fderiv_apply_mem_of_forall_add_smul_mem`: `Df(x)[u] ∈ K` if `f(x + tu) ∈ K` for all `t`.
 * `fderiv_fderiv_apply_mem_of_forall_add_smul_add_smul_mem`: `D²f(x)[u, v] ∈ K` if
   `f(x + tu + sv) ∈ K` for all `t`, `s`.
+* `ContinuousLinearMap.comp_fderiv_eq_zero`,
+  `ContinuousLinearMap.map_fderiv_fderiv_apply_eq_zero`: if `T ∘ f` vanishes near `x`, for a
+  continuous linear map `T`, then so do `T ∘ Df(x)` and `T (D²f(x)[u, v])`.
 -/
 
 @[expose] public section
@@ -66,3 +69,25 @@ theorem fderiv_fderiv_apply_mem_of_forall_add_smul_add_smul_mem (hK : IsClosed (
       ContinuousLinearMap.comp_zero, zero_add, ContinuousLinearMap.flip_apply] at h
   · rw [fderiv_zero_of_not_differentiableAt hd]
     exact K.zero_mem
+
+variable {G : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G]
+
+/-- **The derivative of a function which a continuous linear map kills near `x` is killed by it**:
+if `T (f y) = 0` for `y` near `x`, then `T ∘ Df(x) = 0`.  No differentiability is assumed: where
+`f` is not differentiable, `fderiv` is `0`. -/
+theorem ContinuousLinearMap.comp_fderiv_eq_zero (T : F →L[𝕜] G) (h : ∀ᶠ y in 𝓝 x, T (f y) = 0) :
+    T ∘L fderiv 𝕜 f x = 0 := by
+  by_cases hd : DifferentiableAt 𝕜 f x
+  · rw [← (T.hasFDerivAt.comp x hd.hasFDerivAt).fderiv,
+      (show (T ∘ f) =ᶠ[𝓝 x] fun _ ↦ (0 : G) from h).fderiv_eq, fderiv_const_apply]
+  · rw [fderiv_zero_of_not_differentiableAt hd, ContinuousLinearMap.comp_zero]
+
+/-- **The second derivative of a function which a continuous linear map kills near `x` is killed by
+it**: if `T (f y) = 0` for `y` near `x`, then `T (D²f(x)[u, v]) = 0`.  The derivatives `Df(y)` near
+`x` are killed by `T` (`ContinuousLinearMap.comp_fderiv_eq_zero`), so `D(Df)(x)` is killed by
+composition with `T`. -/
+theorem ContinuousLinearMap.map_fderiv_fderiv_apply_eq_zero (T : F →L[𝕜] G)
+    (h : ∀ᶠ y in 𝓝 x, T (f y) = 0) (u v : E) : T (fderiv 𝕜 (fderiv 𝕜 f) x u v) = 0 := by
+  have h' : ∀ᶠ y in 𝓝 x, ContinuousLinearMap.compL 𝕜 E F G T (fderiv 𝕜 f y) = 0 :=
+    h.eventually_nhds.mono fun y hy ↦ T.comp_fderiv_eq_zero hy
+  simpa using congr($((ContinuousLinearMap.compL 𝕜 E F G T).comp_fderiv_eq_zero h') u v)

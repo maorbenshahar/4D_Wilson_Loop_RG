@@ -777,8 +777,8 @@ theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.car
   have _ := @ParameterConstants.TubeSetting.isDensity_historyDensity
   have _ := @ParameterConstants.TubeSetting.IsRunData.isConstructionSetting
   have _ := @ParameterConstants.RunFamily.HasTermBounds.isConstructionConstants
-  have _ := @ZeroCouplingSetting.exists_hasStepCoefficients_historyStepBeta
-  have _ := @ParameterConstants.TubeSetting.HasStepCoefficients.mono
+  have _ := @ZeroCouplingSetting.exists_hasFirstFamilyCoefficients_historyStepBeta
+  have _ := @ParameterConstants.TubeSetting.HasFirstFamilyCoefficients.mono
   sorry
 
 /-- **The construction of [WL] exists** (`def:construction`): for a simple group, every
