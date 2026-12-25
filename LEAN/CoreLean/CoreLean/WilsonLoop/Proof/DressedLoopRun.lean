@@ -603,10 +603,14 @@ of the clause `ofCurrent_mem_stepSpace` of `DressedLoopForm.IsDressed` among the
 `stepNbhdPoints`, on the terms without large-field regions.  [WL] works on the term without
 large-field regions (`sec:carried-complex`).  Its proof: `|U_n(∂p) - 1| ≤ 2 B₃ ε_n L^{-2n}` at
 every fine plaquette (Core `lem:old-tests`(ii)) and `a_n³ |J_n| ≤ C_J K_b ε̄_n` (Core
-`lem:critical-current`), and `ε_n / 𝖺_n → 0` as `γ → 0`; then `ofCurrent_mem_stepNbhd` (with
-`α = 0`, `K = 0`, `ψ = 0`).  The constants are those of [WL] `app:constants`, with the conditions
-of its stage 0 on the exponents (`ConstructionExponents.IsStageZero`; among them `p₀ + 3r < q₀`,
-the Core's condition for `prop:membership-background`, which compares `ε_n` with `α_{0,n}`). -/
+`lem:critical-current`, with `prop:chain-membership`), and `ε_n / 𝖺_n → 0` and `ε̄_n / 𝖺_n → 0`
+as `γ → 0`; then `ofCurrent_mem_stepNbhd` (with `α = 0`, `K = 0`, `ψ = 0`).  The constants are
+those of [WL] `app:constants`, with the conditions of its stage 0 on the exponents
+(`ConstructionExponents.IsStageZero`).  Among them is [WL]'s `p₀ + 3r < q₀`, which implies the
+Core's `q₀ > p₀ + r_F + 1`, `r_F = r log 4 / log L` (the proof of `prop:chain-membership`(i),
+applying `prop:membership-background`), under which `ε̄_n / α_{0,n} → 0`: the current is bounded
+by `ε̄_n = (log ĝ_n⁻²) δ̄_n`, the threshold `ĝ_n (log ĝ_n⁻²)^{p₀ + r_F + 1}` up to a constant, and
+not by `ε_n`. -/
 theorem exists_ofCurrent_mem_stepNbhd [NeZero L] (PC : ParameterConstants L)
     (hPC : PC.toConstructionExponents.IsStageZero) {cf cF : ℝ} (hcf : 0 < cf) (hcF : 0 < cF)
     (βd : ℝ) :
