@@ -54,10 +54,10 @@ with the integrand multiplied by the uniform weight `384^{-#components}`.
   and asks all but (iv), which reads the history of the term and is a condition on `S`.
 * **Not the operation of the run.**  The terms of `Density.rOperationMean` keep the old fields of
   the components of the first class.  The operation of the Core integrates them out
-  (`thm:r-operation`(i)): that is `Density.rCoreMean` (`Core/RIntegratedMean.lean`), with which the
-  run of the densities is formed (`Density.constructionROperation`, `RunData.next`).  The mean of
-  this file serves the integrals of that one: its positivity and its complex integrals are proved
-  here, and pass to `Density.rCoreMean` term by term.
+  (`thm:r-operation`(i)): that is `Density.rCoreMeanOn` (`Core/RIntegratedMean.lean`), with which
+  the run of the densities is formed (`Density.constructionROperationOn`, `RunData.next`).  The mean
+  of this file serves the integrals of that one: its positivity and its complex integrals are proved
+  here, and pass to `Density.rCoreMeanOn` term by term.
 * **The orientations are an index of the terms.** The terms of the mean are indexed by the terms
   `τ_t`, the choices `r` of the orientations of the components of `τ_t` which the operation may
   treat, and the choices `ρ` of `𝒳` and `𝒳₁`; each carries the weight `384^{-#components}` in its
@@ -153,15 +153,6 @@ theorem extend_of_notMem (r : ℓ.Orientations S) {X : Finset (C.pi n ℓ.ord_le
     (h : X ∉ S) : r.extend X = 1 := by
   simp [extend, h]
 
-/-- A choice of the orientations of `S`, as a function of all sets of cubes, is one of a larger
-set. -/
-theorem exists_extend_eq {S' : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (hS : S ⊆ S')
-    (r : ℓ.Orientations S) : ∃ r' : ℓ.Orientations S', r'.extend = r.extend := by
-  refine ⟨fun X ↦ r.extend X, funext fun X ↦ ?_⟩
-  by_cases h : X ∈ S'
-  · rw [extend_of_mem _ h]
-  · rw [extend_of_notMem _ h, extend_of_notMem _ fun h' ↦ h (hS h')]
-
 end Orientations
 
 end Label
@@ -188,7 +179,7 @@ orientations ("the following integral identities hold at each fixed choice of or
 theorem rOperationMeanMeasure_apply_univ [NeZero N] [ConnectedSpace G.carrier] {B₃ : ℝ}
     (ht : t.IsPositive)
     (h : ∀ r : t.label.Orientations S,
-      t.IsRIntegralsSetting P hL 𝔫 r.extend s B₃) :
+      t.IsRIntegralsSetting P S hL 𝔫 r.extend s B₃) :
     t.rOperationMeanMeasure P hL 𝔫 s hS Set.univ = t.mass := by
   have hc : (Fintype.card (t.label.Orientations S) : ℝ≥0∞) ≠ 0 :=
     Nat.cast_ne_zero.2 Fintype.card_ne_zero
@@ -216,7 +207,7 @@ by the weight `384^{-#components}` (`Label.orientationWeight`). The couplings ar
 measure is `∑_t 𝔼_r ∑_𝒳 (Π_{X ∈ 𝒳} 𝐑_X) τ_{t,𝒳}` (`toMeasure_rOperationMean`).
 
 This is not the operation of the run: its terms keep the old fields of the components of the first
-class.  It serves the integrals of `Density.rCoreMean`, which integrates these fields out and with
+class.  It serves the integrals of `Density.rCoreMeanOn`, which integrates these fields out and with
 which `RunData.next` is formed. -/
 def rOperationMean : Density C G n where
   Index := Σ i : ϱ.Index, (ϱ.term i).label.Orientations (S i) ×
@@ -289,7 +280,7 @@ theorem toMeasure_rOperationMean_apply_univ [ConnectedSpace G.carrier]
     (hS : ∀ i, S i ⊆ (ϱ.term i).smallOldComponents P) {B₃ : ϱ.Index → ℝ}
     (hϱ : ϱ.toDensityExpansion.IsPositive)
     (h : ∀ i, ∀ r : (ϱ.term i).label.Orientations (S i),
-      (ϱ.term i).IsRIntegralsSetting P hL 𝔫 r.extend s (B₃ i)) :
+      (ϱ.term i).IsRIntegralsSetting P (S i) hL 𝔫 r.extend s (B₃ i)) :
     (ϱ.rOperationMean P S hL 𝔫 s c 𝔱).toMeasure Set.univ = ϱ.toMeasure Set.univ := by
   rw [toMeasure_rOperationMean _ _ _ _ _ _ _ _ hS, Measure.sum_apply _ MeasurableSet.univ,
     DensityExpansion.toMeasure_apply_univ]
@@ -305,7 +296,7 @@ theorem sum_complexIntegral_rOperationMean_term [ConnectedSpace G.carrier] {E : 
     [NormedAddCommGroup E] [NormedSpace ℂ E] {B₃ : ℝ} (i : ϱ.Index)
     (hS : S i ⊆ (ϱ.term i).smallOldComponents P)
     (h : ∀ r : (ϱ.term i).label.Orientations (S i),
-      (ϱ.term i).IsRIntegralsSetting P hL 𝔫 r.extend s B₃)
+      (ϱ.term i).IsRIntegralsSetting P (S i) hL 𝔫 r.extend s B₃)
     {f : GField G (C.cellNum n) → E}
     (hf : (ϱ.term i).label.IsRIntegralsTest P (S i) f) :
     ∑ p : (ϱ.term i).label.Orientations (S i) ×

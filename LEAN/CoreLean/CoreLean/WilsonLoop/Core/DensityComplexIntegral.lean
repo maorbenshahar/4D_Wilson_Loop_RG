@@ -126,21 +126,12 @@ instance instFiniteIndexROperationMean (ϱ : Density C G n) [Finite ϱ.Index] (P
 /-- **The terms of a density satisfy the hypotheses of `lem:r-integrals`** (Core, `lem:r-integrals`
 and `lem:r-decomposition`; `CoreTerm.IsRIntegralsSetting`): for every term there is a constant
 `B₃` of `thm:minimiser` with which the term satisfies the hypotheses at every choice of the
-orientations of the operation with the data `P`, the stages `𝔫` and the smallness `s`. -/
-def IsRIntegralsSetting (ϱ : Density C G n) (P : ROperationParams) (hL : 28 ≤ C.L)
-    (𝔫 : StageNumbers C G) (s : ℝ) : Prop :=
-  ∀ i, ∃ B₃ : ℝ, ∀ r : (ϱ.term i).label.Orientations ((ϱ.term i).smallOldComponents P),
-    (ϱ.term i).IsRIntegralsSetting P hL 𝔫 r.extend s B₃
-
-/-- The hypotheses of `lem:r-integrals` hold at every choice of the orientations of a part of the
-small and old components. -/
-theorem IsRIntegralsSetting.of_orientations {ϱ : Density C G n} {P : ROperationParams}
-    {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {s : ℝ} (h : ϱ.IsRIntegralsSetting P hL 𝔫 s)
-    {S : ϱ.ComponentSets} (hS : ∀ i, S i ⊆ (ϱ.term i).smallOldComponents P) (i : ϱ.Index)
-    (r : (ϱ.term i).label.Orientations (S i)) :
-    (ϱ.term i).IsRIntegralsSetting P hL 𝔫 r.extend s (h i).choose := by
-  obtain ⟨r', hr⟩ := r.exists_extend_eq (hS i)
-  exact hr ▸ (h i).choose_spec r'
+orientations of the operation on the components `S` with the data `P`, the stages `𝔫` and the
+smallness `s`. -/
+def IsRIntegralsSetting (ϱ : Density C G n) (P : ROperationParams) (S : ϱ.ComponentSets)
+    (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) (s : ℝ) : Prop :=
+  ∀ i, ∃ B₃ : ℝ, ∀ r : (ϱ.term i).label.Orientations (S i),
+    (ϱ.term i).IsRIntegralsSetting P (S i) hL 𝔫 r.extend s B₃
 
 /-! ### The operations preserve the complex integral -/
 
@@ -168,7 +159,7 @@ the components of every term which the operation may treat
 the total mass (`toMeasure_rOperationMean_apply_univ`). -/
 theorem complexIntegral_rOperationMean [ConnectedSpace G.carrier] [Finite ϱ.Index]
     {P : ROperationParams} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {s : ℝ}
-    {𝔱 : TransportRule G C.toScales} (h : ϱ.IsRIntegralsSetting P hL 𝔫 s) {S : ϱ.ComponentSets}
+    {𝔱 : TransportRule G C.toScales} {S : ϱ.ComponentSets} (h : ϱ.IsRIntegralsSetting P S hL 𝔫 s)
     (hS : ∀ i, S i ⊆ (ϱ.term i).smallOldComponents P)
     {f : GField G (C.cellNum n) → E}
     (hf : ∀ i, (ϱ.term i).label.IsRIntegralsTest P (S i) f) :
@@ -178,8 +169,7 @@ theorem complexIntegral_rOperationMean [ConnectedSpace G.carrier] [Finite ϱ.Ind
     (ϱ.term i).label.SmallOldChoice P.toOperationParams (S i)), _ = _
   rw [tsum_fintype, Fintype.sum_sigma, complexIntegral_eq_sum]
   exact Finset.sum_congr rfl fun i _ ↦
-    sum_complexIntegral_rOperationMean_term ϱ P S hL 𝔫 s c 𝔱 i (hS i) (h.of_orientations hS i)
-      (hf i)
+    sum_complexIntegral_rOperationMean_term ϱ P S hL 𝔫 s c 𝔱 i (hS i) (h i).choose_spec (hf i)
 
 end Density
 

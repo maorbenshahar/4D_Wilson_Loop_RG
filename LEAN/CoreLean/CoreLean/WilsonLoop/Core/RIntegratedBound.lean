@@ -57,6 +57,7 @@ variable {t : CoreTerm C G n} {f : t.ComponentForm} {P : ROperationParams}
   {D : f.ROperationData P} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
   {r : Finset (C.pi n t.label.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
   {c : DensityConstants C G} {𝔱 : TransportRule G C.toScales} {ρ : t.label.RChoice} {k : ℝ}
+  {S : Finset (Finset (C.pi n t.label.ord_le).Idx)}
 
 /-- **The operation reads the densities of the boxes at fields of `prop:box-denominator`** (Core,
 `lem:r-term`, `lem:box-tests`): the tests of the proposition do not vanish at the new field `V_n`
@@ -151,55 +152,59 @@ theorem isBigO_integrand_rCoreTerm (h : t.HasFreshTests c P.toOperationParams)
 
 /-- The old fields which the integrals of the construction over the first class give lie over the
 field `V_n` on the slabs. -/
-theorem IsConstruction.isOverSlab_first (h : D.IsConstruction hL 𝔫 s)
-    (hρ : ρ.TreatsSmallOld P.toOperationParams) (X : ρ.first) : (D.firstIntegral X.2).IsOverSlab :=
-  h.isOverSlab ⟨X, ρ.first_subset_largeComponents X.2⟩ (hρ X (ρ.first_subset X.2))
+theorem IsConstruction.isOverSlab_first (hc : D.IsConstruction S hL 𝔫 s) (hρS : ρ.treated ⊆ S)
+    (hρ : ρ.TreatsSmallOld P.toOperationParams) (X : ρ.first) :
+    (D.firstIntegral X.2).IsOverSlab :=
+  hc.isOverSlab ⟨X, ρ.first_subset_largeComponents X.2⟩ (hρS (ρ.first_subset X.2))
+    (hρ X (ρ.first_subset X.2))
 
 /-- One number bounds the masses of the integrals of the construction over a first class. -/
-theorem IsConstruction.exists_forall_mass_le (h : D.IsConstruction hL 𝔫 s)
-    (hρ : ρ.TreatsSmallOld P.toOperationParams) :
+theorem IsConstruction.exists_forall_mass_le (hc : D.IsConstruction S hL 𝔫 s)
+    (hρS : ρ.treated ⊆ S) (hρ : ρ.TreatsSmallOld P.toOperationParams) :
     ∃ m : ℝ≥0, ∀ X : ρ.first, ∀ W, (D.firstIntegral X.2).mass W ≤ m := by
-  choose m hm using fun X : ρ.first ↦ h.exists_mass_le
-    ⟨X, ρ.first_subset_largeComponents X.2⟩ (hρ X (ρ.first_subset X.2))
+  choose m hm using fun X : ρ.first ↦ hc.exists_mass_le
+    ⟨X, ρ.first_subset_largeComponents X.2⟩ (hρS (ρ.first_subset X.2)) (hρ X (ρ.first_subset X.2))
   exact ⟨univ.sup m, fun X W ↦ (hm X W).trans (ENNReal.coe_le_coe.2 (le_sup (mem_univ X)))⟩
 
 /-- **The part of `𝐑` on a term of the construction is dominated by its test function** (Core,
 `thm:r-operation`(v), `lem:box-tests`, `def:density`(iv)): `isBigO_integrand_rCoreTerm` for the
 integrals of the construction. -/
-theorem IsConstruction.isBigO_integrand_rCoreTerm (hc : D.IsConstruction hL 𝔫 s)
-    (h : t.HasFreshTests c P.toOperationParams)
+theorem IsConstruction.isBigO_integrand_rCoreTerm (hc : D.IsConstruction S hL 𝔫 s)
+    (hρS : ρ.treated ⊆ S) (h : t.HasFreshTests c P.toOperationParams)
     (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (hρ : ρ.TreatsSmallOld P.toOperationParams)
     (ht : t.HasStageField P 𝔫) (hk : t.label.HasBoxDensityBound P 𝔫 r s ρ.first k) :
     (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).integrand =O[⊤]
       (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).testFunction c :=
-  let ⟨_, hm⟩ := hc.exists_forall_mass_le hρ
-  D.isBigO_integrand_rCoreTerm h h𝔫 hρ ht (hc.isOverSlab_first hρ) hk hm
+  let ⟨_, hm⟩ := hc.exists_forall_mass_le hρS hρ
+  D.isBigO_integrand_rCoreTerm h h𝔫 hρ ht (hc.isOverSlab_first hρS hρ) hk hm
 
 /-- **The part of `𝐑` on a term of the construction lives on its history set, where its test
 function does not vanish**: `hasHistorySupport_rCoreTerm` for the integrals of the construction. -/
-theorem IsConstruction.hasHistorySupport_rCoreTerm (hc : D.IsConstruction hL 𝔫 s)
-    (h : t.HasHistorySupport c) (hb : t.HasBoxTests c P.toOperationParams)
+theorem IsConstruction.hasHistorySupport_rCoreTerm (hc : D.IsConstruction S hL 𝔫 s)
+    (hρS : ρ.treated ⊆ S) (h : t.HasHistorySupport c)
+    (hb : t.HasBoxTests c P.toOperationParams)
     (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (hρ : ρ.TreatsSmallOld P.toOperationParams) :
     (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).HasHistorySupport c :=
-  D.hasHistorySupport_rCoreTerm h hb h𝔫 hρ (hc.isOverSlab_first hρ)
+  D.hasHistorySupport_rCoreTerm h hb h𝔫 hρ (hc.isOverSlab_first hρS hρ)
 
 /-- **Almost every field of the part of `𝐑` on a term of the construction at which its test function
 does not vanish lies in its history set** (Core, `def:density`(iv), the last sentence):
 `ae_history_rCoreTerm` for the integrals of the construction.  The clause
 `IsConstruction.mass_ne_zero` gives it for every term `τ_t` with this property. -/
-theorem IsConstruction.ae_history_rCoreTerm (hc : D.IsConstruction hL 𝔫 s)
-    (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (hρ : ρ.TreatsSmallOld P.toOperationParams)
+theorem IsConstruction.ae_history_rCoreTerm (hc : D.IsConstruction S hL 𝔫 s)
+    (hρS : ρ.treated ⊆ S) (h𝔫 : 𝔫.toHistoryTests = c.historyTests)
+    (hρ : ρ.TreatsSmallOld P.toOperationParams)
     (hae : ∀ᵐ x ∂t.measure, t.testFunction c x ≠ 0 → x ∈ t.history) :
     ∀ᵐ y ∂(D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).measure,
       (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).testFunction c y ≠ 0 →
         y ∈ (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).history := by
-  refine D.ae_history_rCoreTerm hρ (fun X ↦ ?_) (hc.isOverSlab_first hρ) hae ?_
-  · obtain ⟨S, hS, -⟩ := hc.exists_isChangeOfVariables ⟨X, ρ.first_subset_largeComponents X.2⟩
-      (hρ X (ρ.first_subset X.2))
-    exact ⟨S, hS⟩
+  refine D.ae_history_rCoreTerm hρ (fun X ↦ ?_) (hc.isOverSlab_first hρS hρ) hae ?_
+  · obtain ⟨A, hA, -⟩ := hc.exists_isChangeOfVariables ⟨X, ρ.first_subset_largeComponents X.2⟩
+      (hρS (ρ.first_subset X.2)) (hρ X (ρ.first_subset X.2))
+    exact ⟨A, hA⟩
   · have h (X : ρ.first) := (D.quasiMeasurePreserving_restrict_offBoxBonds
       (hL := hL) (r := r) hρ X.2).mono_left (D.rMeasure_absolutelyContinuous hL 𝔫 r s ρ) |>.ae
-        (hc.mass_ne_zero ρ hρ ⟨X, ρ.first_subset_largeComponents X.2⟩ X.2)
+        (hc.mass_ne_zero ρ hρ hρS ⟨X, ρ.first_subset_largeComponents X.2⟩ X.2)
     filter_upwards [ae_all_iff.2 h] with y hy hχ X
     exact hy X _ rfl (by rwa [h𝔫])
 

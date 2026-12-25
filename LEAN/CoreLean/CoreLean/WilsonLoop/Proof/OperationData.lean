@@ -54,12 +54,12 @@ theorem IsOperationNumbers.hasBoxDensityBounds (h : S.IsOperationNumbers 𝔇) (
 
 /-- **The terms of the densities of a history have fields**: at the order `0` the field is `V_0`,
 and at the order `n + 1` a term is formed from values of the old fields
-(`Density.nonempty_field_term_rCoreMean`). -/
+(`Density.nonempty_field_term_rCoreMeanOn`). -/
 theorem nonempty_field_historyDensity :
     ∀ {n : ℕ} (hn : n ≤ S.k) (i : (S.historyDensity 𝔇 β x n hn).Index),
       Nonempty ((S.historyDensity 𝔇 β x n hn).term i).Field
   | 0, _, _ => ⟨fun _ _ ↦ (1 : G.carrier)⟩
-  | _ + 1, _, i => Density.nonempty_field_term_rCoreMean (𝔇.nextData _ _ _) _ _ _ _ _ i
+  | _ + 1, _, i => Density.nonempty_field_term_rCoreMeanOn (𝔇.nextData _ _ _ _) _ _ _ _ _ _ i
 
 /-- **The terms of `F_{n+1} T ϱ^h_n` have integrals over the old fields of their small and old
 components** (Core, `thm:r-operation`(i), (v), `lem:stage-coordinates`): data of the operation of
@@ -78,8 +78,8 @@ The small tori are excluded by the theorem's own conditions, `20 M a_k < ℓ_�
 (`TubeSetting.Admits`) satisfy them, and the run data of the construction have `IsOperationNumbers`
 on these tori (`RunFamily.IsWLRun`).
 
-A term without small and old components has the integrals
-(`HasROperationData.of_forall_not_isSmallOld`), so that the statement is about the others.
+The integrals are asked in the components on which the operation acts (`historyOldComponents`).  If
+there are none there is nothing to prove (`HasROperationData.of_eq_empty`).
 
 The component form is the one which the run carries (`historyForm`): its splitting sends each
 variable of an earlier step, the outer variable `A'^out` among them, to the component which its bond
@@ -98,18 +98,13 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData �
       (historyCoeff β x n)).Index) :
     ∃ D : (𝔇.freshForm (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
         (historyCoeff β x n) i).ROperationData (𝔇.op (n + 1)),
-      D.IsConstruction 𝔇.hL (𝔇.c.stageNumbers
+      D.IsConstruction (S.historyOldComponents 𝔇 β x n hn i) 𝔇.hL (𝔇.c.stageNumbers
         (S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)).couplings.coupling) 𝔇.s := by
   have : Nonempty ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n)).term i).Field := Density.nonempty_field_term_stepOpt
     (S.nonempty_field_historyDensity 𝔇 β x (Nat.le_of_succ_le hn)) _ i
-  by_cases hX : ∃ X : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-      (historyCoeff β x n)).term i).label.largeComponents,
-    ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-      (historyCoeff β x n)).term i).label.IsSmallOld (𝔇.op (n + 1)).toOperationParams X
-  swap
-  · exact DensityTerm.ComponentForm.HasROperationData.of_forall_not_isSmallOld _
-      (not_exists.1 hX)
+  by_cases hX : S.historyOldComponents 𝔇 β x n hn i = ∅
+  · exact DensityTerm.ComponentForm.HasROperationData.of_eq_empty _ hX
   -- The coordinates of the stages (`lem:stage-coordinates`): the measure of the old fields is
   -- disintegrated over the block field, one stage at a time.
   have _ := @MinimiserConstants.exists_isStageReferenceConstant
@@ -130,7 +125,7 @@ theorem hasROperationData_historyDensity (hR : S.IsRunData 𝔇) (hop : S.IsOper
     (hx : S.tube.IsHistory S.K S.k x) (hreg : S.HasRegularHistories 𝔇) {n : ℕ}
     (hn : n + 1 ≤ S.k) (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
     𝔇.HasROperationData (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-      (historyCoeff β x n) :=
+      (S.historyMarks 𝔇 β x n (Nat.le_of_succ_le hn)) (historyCoeff β x n) :=
   S.exists_isConstruction_rOperationData_historyDensity 𝔇 β x hR hop hx hreg hn hnum
 
 end ParameterConstants.TubeSetting

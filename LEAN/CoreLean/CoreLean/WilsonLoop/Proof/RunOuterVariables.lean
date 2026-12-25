@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.GaugeActionAE
 public import CoreLean.WilsonLoop.Core.OperationGaugeAction
-public import CoreLean.WilsonLoop.Proof.HistoryDensity
+public import CoreLean.WilsonLoop.Proof.RunData
 
 /-!
 # The terms of the run have no outer variables
@@ -63,9 +63,10 @@ theorem outerVariables_fresh_eq_zero (h : ∀ i x, (ϱ.term i).outerVariables x 
 
 /-- **The terms of `𝐑 F T ϱ` have no outer variables** if those of `ϱ` have none. -/
 theorem outerVariables_next_eq_zero (h : ∀ i x, (ϱ.term i).outerVariables x = 0) (a : ℝ)
-    (p : (𝔇.next f hk a).Index) (x) : ((𝔇.next f hk a).term p).outerVariables x = 0 :=
+    (𝔥 : ϱ.TermMarks hk.le) (p : (𝔇.next f hk 𝔥 a).Index) (x) :
+    ((𝔇.next f hk 𝔥 a).term p).outerVariables x = 0 :=
   CoreTerm.outerVariables_rCoreTerm_eq_zero (𝔇.outerVariables_fresh_eq_zero (f := f) h a p.1)
-    (𝔇.nextData f hk a p.1) 𝔇.hL _ _ 𝔇.s 𝔇.c 𝔇.c.𝔱 p.2.2.choice x
+    (𝔇.nextData f hk 𝔥 a p.1) 𝔇.hL _ _ 𝔇.s 𝔇.c 𝔇.c.𝔱 p.2.2.choice x
 
 /-- **The terms of the densities of a run have no outer variables** if those of `ϱ₀` have none, as
 the term of the construction has (`Density.outerVariables_initialTerm`). -/
@@ -75,7 +76,7 @@ theorem outerVariables_run_eq_zero {ϱ₀ : Density C G 0} (f₀ : ∀ i, (ϱ₀
       ((𝔇.run f₀ a n h).term i).outerVariables x = 0
   | 0, _ => h₀
   | n + 1, h =>
-    𝔇.outerVariables_next_eq_zero (outerVariables_run_eq_zero f₀ h₀ a n (Nat.le_of_succ_le h)) _
+    𝔇.outerVariables_next_eq_zero (outerVariables_run_eq_zero f₀ h₀ a n (Nat.le_of_succ_le h)) _ _
 
 end RunData
 

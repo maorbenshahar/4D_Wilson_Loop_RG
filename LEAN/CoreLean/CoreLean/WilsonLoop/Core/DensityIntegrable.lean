@@ -16,7 +16,7 @@ operations of the construction keep this (`thm:inductive`(i), "The positivity of
   (`CoreTerm.integrable_stepTermIntegrand`);
 * the factor `F_{n+1}` of `thm:step-density`, which is bounded.
 
-The operation `𝐑` keeps it too (`Density.integrable_integrand_term_rCoreMean`).
+The operation `𝐑` keeps it too (`Density.integrable_integrand_term_rCoreMeanOn`).
 
 The invariance of `Φ` on the fibres and the regularity of the data are not asked of `T`: these are
 needed for the equality of the integrals (`lem:step-term`), not for the integrability.

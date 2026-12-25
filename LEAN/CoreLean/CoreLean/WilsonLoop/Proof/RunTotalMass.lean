@@ -132,25 +132,26 @@ end Density
 namespace RunData
 
 variable [CompactSpace G.carrier] [NeZero N] [ConnectedSpace G.carrier] (𝔇 : RunData C G) {n : ℕ}
-  {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).ComponentForm} {hk : n < C.k} {a : ℝ}
+  {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).ComponentForm} {hk : n < C.k}
+  {𝔥 : ϱ.TermMarks hk.le} {a : ℝ}
 
 /-- **The operation `𝐑` keeps the total mass of the fresh density** (Core `lem:r-integrals`, [WL]
 `sec:two-integrals`: "the `𝐑`-operation does"): for a positive density `ϱ` whose fresh density
 `F T ϱ` has terms of a fresh density with integrals over the old fields and the hypotheses of
 `lem:r-integrals`, `𝐑 F T ϱ` has the total mass of `F T ϱ`
-(`Density.toMeasure_rCoreMean_apply_univ`). -/
+(`Density.toMeasure_rCoreMeanOn_apply_univ`). -/
 theorem totalMass_next (hpos : ϱ.toDensityExpansion.IsPositive)
-    (hD : 𝔇.HasROperationData f hk a)
-    (hS : (𝔇.fresh f hk a).IsIntegratedOutSetting (𝔇.op (n + 1))
+    (hD : 𝔇.HasROperationData f hk 𝔥 a)
+    (hS : (𝔇.fresh f hk a).IsIntegratedOutSetting (𝔇.op (n + 1)) (𝔇.oldComponents f hk 𝔥 a)
       (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s 𝔇.c)
-    (h : (𝔇.fresh f hk a).IsRIntegralsSetting (𝔇.op (n + 1)) 𝔇.hL
+    (h : (𝔇.fresh f hk a).IsRIntegralsSetting (𝔇.op (n + 1)) (𝔇.oldComponents f hk 𝔥 a) 𝔇.hL
       (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s) :
-    (𝔇.next f hk a).totalMass = (𝔇.fresh f hk a).totalMass := by
+    (𝔇.next f hk 𝔥 a).totalMass = (𝔇.fresh f hk a).totalMass := by
   rw [← Density.toMeasure_apply_univ_eq_totalMass,
     ← Density.toMeasure_apply_univ_eq_totalMass]
-  exact Density.toMeasure_rCoreMean_apply_univ
-    (Density.isConstruction_constructionROperationData _ _ _ _ _) hS hD
-    (𝔇.isPositive_fresh hpos hk a) h
+  exact Density.toMeasure_rCoreMeanOn_apply_univ
+    (Density.isConstruction_constructionROperationData _ _ _ _ _ _) hS
+    hD Density.markedOldComponents_subset (𝔇.isPositive_fresh hpos hk a) h
 
 /-- **One step of the construction with the factor one keeps the total mass** ([WL]
 `sec:two-integrals`: "Each operation of the construction preserves the integral of a density";
@@ -159,16 +160,16 @@ hypotheses of `lem:step-term`, `T ϱ` has the total mass of `ϱ`
 (`Density.StepData.Hyp.toMeasure_step_apply_univ`), and `𝐑` keeps it (`totalMass_next`). -/
 theorem totalMass_next_of_eq_zero (ha : a = 0) {σ : ϱ.StepData 𝔇.c hk}
     (hσ : 𝔇.stepData f hk = some σ) (hhyp : σ.Hyp) (hpos : ϱ.toDensityExpansion.IsPositive)
-    (hD : 𝔇.HasROperationData f hk a)
-    (hS : (𝔇.fresh f hk a).IsIntegratedOutSetting (𝔇.op (n + 1))
+    (hD : 𝔇.HasROperationData f hk 𝔥 a)
+    (hS : (𝔇.fresh f hk a).IsIntegratedOutSetting (𝔇.op (n + 1)) (𝔇.oldComponents f hk 𝔥 a)
       (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s 𝔇.c)
-    (h : (ϱ.step σ).IsRIntegralsSetting (𝔇.op (n + 1)) 𝔇.hL
+    (h : (𝔇.fresh f hk a).IsRIntegralsSetting (𝔇.op (n + 1)) (𝔇.oldComponents f hk 𝔥 a) 𝔇.hL
       (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s) :
-    (𝔇.next f hk a).totalMass = ϱ.totalMass := by
+    (𝔇.next f hk 𝔥 a).totalMass = ϱ.totalMass := by
   subst ha
   have e : 𝔇.fresh f hk 0 = ϱ.step σ := by
     rw [𝔇.fresh_of_stepData_eq_some hσ, Density.mulFactor_zero]
-  rw [𝔇.totalMass_next hpos hD hS (e ▸ h), e, ← Density.toMeasure_apply_univ_eq_totalMass,
+  rw [𝔇.totalMass_next hpos hD hS h, e, ← Density.toMeasure_apply_univ_eq_totalMass,
     ← Density.toMeasure_apply_univ_eq_totalMass]
   exact hhyp.toMeasure_step_apply_univ hpos
 
@@ -186,13 +187,12 @@ construction preserves the integral of a density … Hence `Z_K = ∫ ϱ_k(V_k) 
 `k ≤ K`"): for a history of the tube which is a flow up to the order `n` (the factors `F_{j+1}` are
 one, [WL] `def:construction`), and run data with the hypotheses of
 `complexIntegral_numeratorDensity` (the numbers of the steps, `HasRegularHistories`,
-`HasRIntegralsSteps`), the total mass of `ϱ^h_n` is that of `ϱ₀`.  By induction
-on `n` with `RunData.totalMass_next_of_eq_zero`:
-the step data of `exists_isConstruction_historyDensity` satisfy the hypotheses of `lem:step-term`
-(`stepData_hyp_historyDensity`), the terms of `F T ϱ^h_n` have integrals over the old fields
-(`hasROperationData_historyDensity`) and are terms of a fresh density
-(`isIntegratedOutSetting_fresh_historyDensity`), and those of `T ϱ^h_n` satisfy the hypotheses of
-`lem:r-integrals` (`HasRIntegralsSteps`). -/
+`HasRIntegralsSteps`), the total mass of `ϱ^h_n` is that of `ϱ₀`.  By induction on `n` with
+`RunData.totalMass_next_of_eq_zero`: the step data of `exists_isConstruction_historyDensity` satisfy
+the hypotheses of `lem:step-term` (`stepData_hyp_historyDensity`), the terms of `F T ϱ^h_n` have
+integrals over the old fields (`hasROperationData_historyDensity`), are terms of a fresh density
+(`isIntegratedOutSetting_fresh_historyDensity`), and satisfy the hypotheses of `lem:r-integrals`
+(`HasRIntegralsSteps`). -/
 theorem totalMass_historyDensity_of_isFlow [ConnectedSpace G.carrier] (hR : S.IsRunData 𝔇)
     (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
     (hreg : S.HasRegularHistories 𝔇) (hrun : S.HasRIntegralsSteps 𝔇 β x) {n : ℕ} (hn : n ≤ S.k)
@@ -213,7 +213,7 @@ theorem totalMass_historyDensity_of_isFlow [ConnectedSpace G.carrier] (hR : S.Is
       (S.isPositive_historyDensity 𝔇 β x n hn'.le)
       (S.hasROperationData_historyDensity 𝔇 β x hR hop hx hreg hn hnum')
       (S.isIntegratedOutSetting_fresh_historyDensity 𝔇 β x hR hop hx hn' hnum')
-      (hrun n hn' hnum' σ hσ)]
+      (hrun n hn' hnum')]
     exact ih hn'.le (fun j hj ↦ hnum j (hj.trans n.lt_succ_self))
       (fun j hj ↦ hflow j (hj.trans n.lt_succ_self))
 

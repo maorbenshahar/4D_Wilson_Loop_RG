@@ -28,6 +28,7 @@ public import CoreLean.WilsonLoop.Core.ActivityTerm
 public import CoreLean.WilsonLoop.Core.ActivityTermConstants
 public import CoreLean.WilsonLoop.Core.ActivityVanishing
 public import CoreLean.WilsonLoop.Core.AdEquivariant
+public import CoreLean.WilsonLoop.Core.AdmissibleDepth
 public import CoreLean.WilsonLoop.Core.AdmissibleParams
 public import CoreLean.WilsonLoop.Core.AdmissibleSystem
 public import CoreLean.WilsonLoop.Core.AffinePartVanishing
@@ -2543,10 +2544,12 @@ public import CoreLean.WilsonLoop.Proof.ReferenceGas
 public import CoreLean.WilsonLoop.Proof.Refine
 public import CoreLean.WilsonLoop.Proof.RefineLift
 public import CoreLean.WilsonLoop.Proof.ReflectionPositivity
+public import CoreLean.WilsonLoop.Proof.RunData
 public import CoreLean.WilsonLoop.Proof.RunDataExist
 public import CoreLean.WilsonLoop.Proof.RunFamily
 public import CoreLean.WilsonLoop.Proof.RunGaugeAction
 public import CoreLean.WilsonLoop.Proof.RunLabels
+public import CoreLean.WilsonLoop.Proof.RunMarks
 public import CoreLean.WilsonLoop.Proof.RunNumbers
 public import CoreLean.WilsonLoop.Proof.RunOuterVariables
 public import CoreLean.WilsonLoop.Proof.RunTotalMass

@@ -23,7 +23,7 @@ of the history does, from the statement that the step `T` keeps it
 
 * `Density.exists_isRunInvariant_stepOptComponentForm`: the terms of `F T ϱ` have the property, with
   the factor which the step carries, if those of `ϱ` have it.
-* `Density.exists_isRunInvariant_rCoreMeanForm`: the terms of `𝐑ϱ` have the property, with the
+* `Density.exists_isRunInvariant_rCoreMeanFormOn`: the terms of `𝐑ϱ` have the property, with the
   factor which the operation carries, if those of `ϱ` have it.
 
 ## Implementation notes
@@ -95,29 +95,32 @@ the operation makes of it has such an action, together with the factor which the
 for the integrals of the construction, a spaced label, a local state, no outer variables near the
 first class (`h₀`, see `GaugeAction.StateCovariant.rCoreForm`) and an integrable product of the
 integrand with `W`.  All the hypotheses are about the one term. -/
-theorem exists_isRunInvariant_rCoreMeanForm {P : ROperationParams} {J : Set ϱ.Index}
-    {D : ∀ i : J, (F i).ROperationData P} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {s : ℝ}
-    {𝔱 : TransportRule G C.toScales} {R : ℝ} {L : ℕ} {K : MinimiserConstants G R L}
-    {hr : G.IsLogRadius R} {hG : G.LieInput} {eMc : ℕ} (p : (rCoreMean D hL 𝔫 s c 𝔱).Index)
+theorem exists_isRunInvariant_rCoreMeanFormOn {P : ROperationParams} {J : Set ϱ.Index}
+    {D : ∀ i : J, (F i).ROperationData P} {S : ϱ.ComponentSets} {hL : 28 ≤ C.L}
+    {𝔫 : StageNumbers C G} {s : ℝ} {𝔱 : TransportRule G C.toScales} {R : ℝ} {L : ℕ}
+    {K : MinimiserConstants G R L} {hr : G.IsLogRadius R} {hG : G.LieInput} {eMc : ℕ}
+    (p : (rCoreMeanOn D S hL 𝔫 s c 𝔱).Index)
     {a : (F p.1).GaugeAction} (ha : a.IsRunInvariant (W p.1)) (hW : Measurable (W p.1))
     (hl : (F p.1).StateLocal) (hℓ : (ϱ.term p.1).label.IsSpaced)
     (h₀ : ∀ (y : (F p.1).RSpace P hL p.2.2.choice) j (hj : j ≤ C.k) μ z,
       (C.cells j hj).centre z ∈ p.2.2.choice.firstNbhd →
         (ϱ.term p.1).outerVariables ((D p.1).basePoint y) j μ z = 0)
-    (hS : 𝔫.toHistoryTests.MinimiserSetting K hr hG eMc) (hD : (D p.1).IsConstruction hL 𝔫 s)
-    (hT : (ϱ.term p.1).IsIntegratedOutSetting P 𝔫 p.2.1.extend s c)
+    (hS : 𝔫.toHistoryTests.MinimiserSetting K hr hG eMc)
+    (hD : (D p.1).IsConstruction (S p.1) hL 𝔫 s)
+    (hT : (ϱ.term p.1).IsIntegratedOutSetting P (S p.1) 𝔫 p.2.1.extend s c)
     (hpos : (ϱ.term p.1).IsPositive)
     (hint : Integrable (fun x ↦ (ϱ.term p.1).integrand x * W p.1 x) (ϱ.term p.1).measure) :
-    ∃ b : (rCoreMeanForm D hL 𝔫 s c 𝔱 p).GaugeAction,
-      b.IsRunInvariant (rCoreMeanFactor D hL 𝔫 s c 𝔱 W p) := by
+    ∃ b : (rCoreMeanFormOn D S hL 𝔫 s c 𝔱 p).GaugeAction,
+      b.IsRunInvariant (rCoreMeanFactorOn D S hL 𝔫 s c 𝔱 W p) := by
   have hρ := p.2.2.treatsSmallOld
+  have hρS := p.2.2.treated_subset
   have h : (a.rCoreForm (D p.1) hL 𝔫 p.2.1.extend s c 𝔱 p.2.2.choice).IsRunInvariant
       ((D p.1).rCarried hL 𝔫 p.2.1.extend s (ρ := p.2.2.choice) (W p.1)) :=
     { stateCovariant := ha.stateCovariant.rCoreForm hl hρ h₀
       integrand := ha.integrand.integrand_rCoreTerm hS ha.stateCovariant hℓ.separated
-        hℓ.isolatedRelics hρ hD hT
+        hℓ.isolatedRelics hρ hD hρS hT
       integrand_mul := GaugeAction.IsAEInvariant.integrand_mul_rCarried hS ha.stateCovariant
-        hℓ.separated hℓ.isolatedRelics hρ hD hT hpos hW ha.integrand_mul hint }
+        hℓ.separated hℓ.isolatedRelics hρ hD hρS hT hpos hW ha.integrand_mul hint }
   exact ⟨_, h.mulIntegrand measurable_const fun _ ↦ .of_forall fun _ ↦ rfl⟩
 
 end Density

@@ -60,27 +60,29 @@ positive density with spaced labels, local states, no outer variables and bounde
 step data carry bounded factors (`Density.StepData.FactorHyp`), such that the terms of `F T ϱ` are
 terms of a fresh density (`Density.IsIntegratedOutSetting`). -/
 theorem exists_isRunInvariant_nextForm {n : ℕ} {ϱ : Density C G n}
-    {f : ∀ i, (ϱ.term i).ComponentForm} {hk : n < C.k} {W : ∀ i, (ϱ.term i).Field → ℂ}
+    {f : ∀ i, (ϱ.term i).ComponentForm} {hk : n < C.k} {𝔥 : ϱ.TermMarks hk.le}
+    {W : ∀ i, (ϱ.term i).Field → ℂ}
     (hf : ∀ i, ∃ b : (f i).GaugeAction, b.IsRunInvariant (W i)) (hW : ∀ i, Measurable (W i))
     {B : ℝ} (hB : ∀ i x, ‖W i x‖ ≤ B) (hl : ∀ i, (f i).StateLocal)
     (h₀ : ∀ i x, (ϱ.term i).outerVariables x = 0)
     (hℓ : ∀ i, (ϱ.term i).label.IsSpaced) (hpos : ϱ.toDensityExpansion.IsPositive)
     (hσ : ∀ σ ∈ 𝔇.stepData f hk, σ.FactorHyp)
     (hS : 𝔇.c.historyTests.MinimiserSetting 𝔇.c.minimiser 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc) {a : ℝ}
-    (hT : (𝔇.fresh f hk a).IsIntegratedOutSetting (𝔇.op (n + 1))
-      (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s 𝔇.c) (p : (𝔇.next f hk a).Index) :
-    ∃ b : (𝔇.nextForm f hk a p).GaugeAction, b.IsRunInvariant (𝔇.nextFactor f W hk a p) := by
+    (hT : (𝔇.fresh f hk a).IsIntegratedOutSetting (𝔇.op (n + 1)) (𝔇.oldComponents f hk 𝔥 a)
+      (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s 𝔇.c) (p : (𝔇.next f hk 𝔥 a).Index) :
+    ∃ b : (𝔇.nextForm f hk 𝔥 a p).GaugeAction, b.IsRunInvariant (𝔇.nextFactor f W hk 𝔥 a p) := by
   obtain ⟨_, hb⟩ := Density.exists_isRunInvariant_stepOptComponentForm hf hW hl
     (fun i ↦ (hℓ i).separated) hS a hσ
     (fun _ hτ ↦ (𝔇.isConstruction_of_mem_stepData hτ).2.2.componentForm_eq) p.1.1
-  exact Density.exists_isRunInvariant_rCoreMeanForm p hb
+  have hTp := hT p.1.1 p.2.1
+  exact Density.exists_isRunInvariant_rCoreMeanFormOn p hb
     (Density.measurable_stepOptFactor W _ p.1.1)
     (Density.stateLocal_stepOptComponentForm a (𝔇.stepData f hk) p.1.1)
     (Density.isSpaced_label_stepOpt hℓ _ p.1.1)
     (fun y j _ μ z _ ↦ by rw [𝔇.outerVariables_fresh_eq_zero (f := f) h₀ a p.1.1]; rfl) hS
-    (Density.isConstruction_constructionROperationData _ _ _ _ _ p.1) (hT p.1.1 p.2.1)
+    (Density.isConstruction_constructionROperationData _ _ _ _ _ _ p.1) hTp
     (𝔇.isPositive_fresh hpos hk a p.1.1)
-    ((hT p.1.1 p.2.1).integrable.mul_bdd
+    (hTp.integrable.mul_bdd
       (Density.measurable_stepOptFactor W _ p.1.1).aestronglyMeasurable
       (.of_forall (Density.norm_stepOptFactor_le W hσ hpos hB p.1.1)))
 
@@ -120,6 +122,7 @@ theorem exists_isRunInvariant_run {W₀ : ∀ i, (ϱ₀.term i).Field → ℂ} (
       (∀ j < n, 𝔇.c.historyTests.MinimiserSetting 𝔇.c.minimiser 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc) →
       (∀ j (hj : j < n), (𝔇.fresh (𝔇.runForm f₀ a j (hj.le.trans h)) (hj.trans_le h)
         (a j)).IsIntegratedOutSetting (𝔇.op (j + 1))
+          (𝔇.oldComponents _ (hj.trans_le h) (𝔇.runMarks f₀ a j (hj.le.trans h)) (a j))
           (𝔇.c.stageNumbers (𝔇.run f₀ a j (hj.le.trans h)).couplings.coupling) 𝔇.s 𝔇.c) →
       ∀ i, ∃ b : (𝔇.runForm f₀ a n h i).GaugeAction,
         b.IsRunInvariant ((𝔇.carriedFactor f₀ a W₀ hW₀ n h).1 i)

@@ -68,11 +68,12 @@ def ROperationData.mulIntegrand (D : f.ROperationData P) (W : t.Field → ℂ) (
 /-- **The data for the term with a factor are of the construction if those of the term are** (Core,
 `lem:stage-coordinates`): the integrand with the factor vanishes where the integrand does. -/
 theorem ROperationData.IsConstruction.mulIntegrand [NeZero N] {D : f.ROperationData P}
-    {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {s : ℝ} (h : D.IsConstruction hL 𝔫 s)
-    (hW : Measurable W) : (D.mulIntegrand W hW).IsConstruction hL 𝔫 s where
-  exists_isChangeOfVariables X hX :=
-    let ⟨S, hS, hS'⟩ := h.exists_isChangeOfVariables X hX
-    ⟨S, ⟨hS.measurableSet, hS.map_oldFields⟩, fun x hx ↦ hS' x (left_ne_zero_of_mul hx)⟩
+    {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {s : ℝ}
+    {S : Finset (Finset (C.pi n t.label.ord_le).Idx)} (h : D.IsConstruction S hL 𝔫 s)
+    (hW : Measurable W) : (D.mulIntegrand W hW).IsConstruction S hL 𝔫 s where
+  exists_isChangeOfVariables X hXS hX :=
+    let ⟨A, hA, hA'⟩ := h.exists_isChangeOfVariables X hXS hX
+    ⟨A, ⟨hA.measurableSet, hA.map_oldFields⟩, fun x hx ↦ hA' x (left_ne_zero_of_mul hx)⟩
   isOverSlab := h.isOverSlab
   exists_mass_le := h.exists_mass_le
   mass_ne_zero := h.mass_ne_zero
@@ -84,14 +85,16 @@ complex measures** (Core, `lem:r-term`; Supplement `S-prop:ensemble-operation`(i
 theorem ROperationData.IsConstruction.complexIntegral_rCoreTerm_mulIntegrand [NeZero N]
     {D : f.ROperationData P} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
     {r : Finset (C.pi n t.label.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
-    {c : DensityConstants C G} {ρ : t.label.RChoice} (hc : D.IsConstruction hL 𝔫 s)
-    (hρ : ρ.TreatsSmallOld P.toOperationParams) (hS : t.IsIntegratedOutSetting P 𝔫 r s c)
+    {c : DensityConstants C G} {ρ : t.label.RChoice}
+    {S : Finset (Finset (C.pi n t.label.ord_le).Idx)} (hc : D.IsConstruction S hL 𝔫 s)
+    (hρS : ρ.treated ⊆ S) (hρ : ρ.TreatsSmallOld P.toOperationParams)
+    (hS : t.IsIntegratedOutSetting P S 𝔫 r s c)
     (𝔱 : TransportRule G C.toScales) (hpos : t.IsPositive) (hW : Measurable W)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (g : GField G (C.cellNum n) → E) :
     ((D.mulIntegrand W hW).rCoreTerm hL 𝔫 r s c 𝔱 ρ).complexIntegral g =
       ((D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).mulIntegrand (D.rCarried hL 𝔫 r s W)
         (D.measurable_rCarried hW)).complexIntegral g :=
-  integral_congr_ae ((hc.ae_integrand_mul_rCarried hρ hS hpos W).mono fun y hy ↦
+  integral_congr_ae ((hc.ae_integrand_mul_rCarried hρS hρ hS hpos W).mono fun y hy ↦
     congrArg (· • g (D.rBlock y)) hy.symm)
 
 end DensityTerm.ComponentForm
@@ -102,9 +105,10 @@ is integrable; the factor need not be bounded. -/
 theorem CoreTerm.IsIntegratedOutSetting.mulIntegrand [NeZero N] {t : CoreTerm C G n}
     {P : ROperationParams} {𝔫 : StageNumbers C G}
     {r : Finset (C.pi n t.label.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ} {c : DensityConstants C G}
-    (h : t.IsIntegratedOutSetting P 𝔫 r s c) {W : t.Field → ℂ} (hW : Measurable W)
+    {S : Finset (Finset (C.pi n t.label.ord_le).Idx)}
+    (h : t.IsIntegratedOutSetting P S 𝔫 r s c) {W : t.Field → ℂ} (hW : Measurable W)
     (hF : Integrable (fun x ↦ t.integrand x * W x) t.measure) :
-    (t.mulIntegrand W hW).IsIntegratedOutSetting P 𝔫 r s c where
+    (t.mulIntegrand W hW).IsIntegratedOutSetting P S 𝔫 r s c where
   toHistoryTests_eq := h.toHistoryTests_eq
   hasStageField x hx := h.hasStageField x (left_ne_zero_of_mul hx)
   freshTest_ne_zero x hx := h.freshTest_ne_zero x (left_ne_zero_of_mul hx)

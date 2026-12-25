@@ -29,7 +29,8 @@ component (`CoreTerm.integral_operationGaugeProduct_smul_eq`).
 * `CoreTerm.StageGaugeAction.mulIntegrand`: the same maps for the term with a further factor of the
   density which they preserve.
 * `CoreTerm.IsStageGaugeInvariant`, `CoreTerm.IsStagesGaugeInvariant`: such a family exists, for one
-  stage of one component, and for all the stages of all the small and old components.
+  stage of one component, and for all the stages of the small and old components of a set `S`, those
+  on which the operation acts.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.stagePartialAverageWeight`,
   `.operationPartialAverageProduct`: the product `Π^Θ_X` with the gauge fixings of the first `k`
   stages averaged, from `Π^Θ_X` (`k = 0`) to `P_X` (`k = N`); `.operationPartialAverageCofactor`:
@@ -435,21 +436,22 @@ def IsStageGaugeInvariant (P : OperationParams) (X : Finset (C.pi n t.label.ord_
     (j : ℕ) (hj : j < n) : Prop :=
   Nonempty (t.StageGaugeAction P X j hj)
 
-/-- **`lem:stage-invariance`(ii) for all the stages of all the small and old components** (Core):
-the measure and the density of the term are invariant under the groups `𝒢_j`, `h ≤ j < n`, of
-every small and old component of its label.  This is the hypothesis of `lem:r-decomposition`
-through which (ii) enters; the chain which constructs the terms is to prove it (deviation ledger
-#477, assumed). -/
-def IsStagesGaugeInvariant (P : ROperationParams) : Prop :=
-  ∀ X, t.label.IsSmallOld P.toOperationParams X → ∀ m (hm : P.oldOrder n + m < n),
+/-- **`lem:stage-invariance`(ii) for all the stages of the components of a set `S`** (Core): the
+measure and the density of the term are invariant under the groups `𝒢_j`, `h ≤ j < n`, of every
+small and old component of its label in `S`, the components on which the operation acts.  This is
+the hypothesis of `lem:r-decomposition` through which (ii) enters; the chain which constructs the
+terms is to prove it (deviation ledger #477, assumed). -/
+def IsStagesGaugeInvariant (P : ROperationParams)
+    (S : Finset (Finset (C.pi n t.label.ord_le).Idx)) : Prop :=
+  ∀ X ∈ S, t.label.IsSmallOld P.toOperationParams X → ∀ m (hm : P.oldOrder n + m < n),
     t.IsStageGaugeInvariant P.toOperationParams X (P.oldOrder n + m) hm
 
 /-- **At the orders at which no component can be small and old, every term is invariant under the
 groups of its stages** (Core, `def:treated-components`, the last sentence;
 `OperationParams.IsActive`): there are no stages. -/
-theorem isStagesGaugeInvariant_of_not_isActive {P : ROperationParams} (h : ¬P.IsActive C n) :
-    t.IsStagesGaugeInvariant P :=
-  fun _ hX ↦ absurd hX.isActive h
+theorem isStagesGaugeInvariant_of_not_isActive {P : ROperationParams} (h : ¬P.IsActive C n)
+    (S : Finset (Finset (C.pi n t.label.ord_le).Idx)) : t.IsStagesGaugeInvariant P S :=
+  fun _ _ hX ↦ absurd hX.isActive h
 
 namespace StageGaugeAction
 
@@ -601,19 +603,19 @@ theorem isStageGaugeInvariant_mulIntegrand {P : OperationParams}
   have ⟨a, ha⟩ := h
   ⟨a.mulIntegrand hg ha⟩
 
-variable {P : ROperationParams}
+variable {P : ROperationParams} {S : Finset (Finset (C.pi n t.label.ord_le).Idx)}
 
 /-- **The invariance under the groups of all the stages of a term with a further factor of its
 density** (Core, `lem:stage-invariance`(ii); the counterpart for the stages of
 `DensityTerm.ComponentForm.IsStepGaugeInvariant.mulIntegrand`): for every stage of every small and
-old component there are maps of the term which preserve the factor where `F` does not vanish.
+old component in `S` there are maps of the term which preserve the factor where `F` does not vanish.
 `IsStagesGaugeInvariant` of the term is not enough, as it does not say what its maps do to `g`. -/
 theorem isStagesGaugeInvariant_mulIntegrand
-    (h : ∀ X, t.label.IsSmallOld P.toOperationParams X → ∀ m (hm : P.oldOrder n + m < n),
+    (h : ∀ X ∈ S, t.label.IsSmallOld P.toOperationParams X → ∀ m (hm : P.oldOrder n + m < n),
       ∃ a : t.StageGaugeAction P.toOperationParams X (P.oldOrder n + m) hm, ∀ u, ∀ᵐ x ∂t.measure,
         t.integrand x ≠ 0 → g (a.act u x) = g x) :
-    (t.mulIntegrand g hg).IsStagesGaugeInvariant P :=
-  fun X hX m hm ↦ isStageGaugeInvariant_mulIntegrand hg (h X hX m hm)
+    (t.mulIntegrand g hg).IsStagesGaugeInvariant P S :=
+  fun X hXS hX m hm ↦ isStageGaugeInvariant_mulIntegrand hg (h X hXS hX m hm)
 
 /-- **A factor which is a jointly invariant function of the data on `𝖣` and the outer variables
 keeps the invariance under the groups of the stages** (Core, `lem:stage-invariance`(ii)): if
@@ -622,17 +624,17 @@ the joint action of the groups `𝒢_j` of every small and old component on the 
 variables (`Label.IsStageJointInvariant`).  Here
 `IsStagesGaugeInvariant` of the term is enough: every `StageGaugeAction` preserves such a `g`
 (`StageGaugeAction.apply_act`). -/
-theorem IsStagesGaugeInvariant.mulIntegrand_of_eq_comp (h : t.IsStagesGaugeInvariant P)
+theorem IsStagesGaugeInvariant.mulIntegrand_of_eq_comp (h : t.IsStagesGaugeInvariant P S)
     {γ : Data G C.toScales → ((i : ℕ) → Form1 N (C.cellNum i)) → ℂ}
     (hgγ : ∀ x, t.integrand x ≠ 0 → g x = γ (t.data x) (t.outerVariables x))
     (hγD : t.label.ReadsTermData γ)
-    (hγ : ∀ X, t.label.IsSmallOld P.toOperationParams X → ∀ m (hm : P.oldOrder n + m < n),
+    (hγ : ∀ X ∈ S, t.label.IsSmallOld P.toOperationParams X → ∀ m (hm : P.oldOrder n + m < n),
       t.label.IsStageJointInvariant P.toOperationParams X (P.oldOrder n + m) hm γ) :
-    (t.mulIntegrand g hg).IsStagesGaugeInvariant P :=
-  isStagesGaugeInvariant_mulIntegrand hg fun X hX m hm ↦
-    have ⟨a⟩ := h X hX m hm
+    (t.mulIntegrand g hg).IsStagesGaugeInvariant P S :=
+  isStagesGaugeInvariant_mulIntegrand hg fun X hXS hX m hm ↦
+    have ⟨a⟩ := h X hXS hX m hm
     ⟨a, fun u ↦ (a.integrand_act u).mono fun x hax hx ↦ by
-      rw [hgγ x hx, hgγ _ (hax.trans_ne hx), a.apply_act (hγ X hX m hm) hγD]⟩
+      rw [hgγ x hx, hgγ _ (hax.trans_ne hx), a.apply_act (hγ X hXS hX m hm) hγD]⟩
 
 end MulIntegrand
 

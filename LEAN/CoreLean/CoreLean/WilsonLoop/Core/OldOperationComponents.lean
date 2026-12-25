@@ -85,16 +85,20 @@ theorem unionSites_cover (hX : ℓ.IsSmallOld P X) :
       (C.pi n ℓ.ord_le).unionSites X := by
   rw [← unionSites_refine (C.pi_side_dvd_r ℓ.ord_le), hX.refine_cover]
 
+/-- A small and old component as a union of cubes of `𝗋_n` is connected. -/
+theorem isConn_cover (hX : ℓ.IsSmallOld P X) :
+    Cubes.IsConn (cover (C.pi n ℓ.ord_le) (C.r n ℓ.ord_le) X) :=
+  IsConn.cover (C.pi_side_dvd_r ℓ.ord_le) (isConn_of_mem_largeComponents hX.mem_largeComponents)
+
 /-- **A small and old component is a component in the grid `𝗋_n`** of every union of cubes between
 it and the cover of `Z_n`, by the freeness (v). -/
 theorem cover_mem_components (hX : ℓ.IsSmallOld P X) {W : Finset (C.r n ℓ.ord_le).Idx}
     (hXW : cover (C.pi n ℓ.ord_le) (C.r n ℓ.ord_le) X ⊆ W)
     (hW : W ⊆ cover (C.pi n ℓ.ord_le) (C.r n ℓ.ord_le) (ℓ.largeCubes n ℓ.ord_le)) :
     cover (C.pi n ℓ.ord_le) (C.r n ℓ.ord_le) X ∈ components W := by
-  have hconn := IsConn.cover (C.pi_side_dvd_r ℓ.ord_le)
-    (isConn_of_mem_largeComponents hX.mem_largeComponents)
   refine mem_components_of_forall_mem_enlarge_iff
-    (by rw [components_eq_singleton hconn, mem_singleton]) fun c hc ↦ ⟨fun h ↦ hXW h, fun h ↦ ?_⟩
+    (by rw [components_eq_singleton hX.isConn_cover, mem_singleton])
+    fun c hc ↦ ⟨fun h ↦ hXW h, fun h ↦ ?_⟩
   obtain ⟨d, hd, rfl⟩ := mem_cover.1 (hW h)
   have hd' := self_mem_component hd
   by_cases he : component (ℓ.largeCubes n ℓ.ord_le) d = X
@@ -180,6 +184,11 @@ theorem remainingMarksIn_zero {h0 : 0 ≤ C.k} {𝔥 : C.HistorySlot 0 h0 → A}
   simp [this]
 
 namespace RemainingMarksIn
+
+/-- The condition on fewer orders and for a larger set is weaker. -/
+theorem mono {H' : ℕ} {Z' : Finset (Site C.size)} (h : C.RemainingMarksIn m H 𝔥 Z) (hH : H ≤ H')
+    (hZ : Z ⊆ Z') : C.RemainingMarksIn m H' 𝔥 Z' :=
+  fun j hj hHj ↦ (h j hj (hH.trans hHj)).trans hZ
 
 variable {ℓ : Label C n} {X : Finset (C.pi n ℓ.ord_le).Idx} {𝔥 : C.HistorySlot n ℓ.ord_le → A}
 
@@ -356,10 +365,10 @@ theorem remainingCubes_index (hs : ∀ b, s.mark b ∈ m.plain) {j : ℕ} {hj : 
 theorem remainingMarksIn_index (hs : ∀ b, s.mark b ∈ m.plain) {H : ℕ}
     (h : C.RemainingMarksIn m H 𝔥 (ℓ.Z n)) (σ : ℓ.StepChoice hk)
     (hLR : 27 < 8 * C.L * C.R (n + 1)) :
-    C.RemainingMarksIn m H (p.index s 𝔥) ((ℓ.step σ hLR).Z (n + 1)) := by
-  intro j hj hHj
-  rw [remainingCubes_index hs]
-  exact (h j hj hHj).trans (Label.Z_subset_Z_step σ hLR)
+    C.RemainingMarksIn m H (p.index s 𝔥) ((ℓ.step σ hLR).Z (n + 1)) :=
+  CubeSystem.RemainingMarksIn.mono
+    (fun j hj hHj ↦ by rw [remainingCubes_index hs]; exact h j hj hHj)
+    le_rfl (Label.Z_subset_Z_step σ hLR)
 
 end Label.StepTermIndex
 

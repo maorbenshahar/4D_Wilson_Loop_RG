@@ -27,7 +27,6 @@ public import CoreLean.WilsonLoop.Core.LowerCells
 public import CoreLean.WilsonLoop.Core.MinimiserPairs
 public import CoreLean.WilsonLoop.Core.OldRegionField
 public import CoreLean.WilsonLoop.Core.OldOperationComponents
-public import CoreLean.WilsonLoop.Core.MarkedOldComponents
 public import CoreLean.WilsonLoop.Core.OldOperationMarks
 public import CoreLean.WilsonLoop.Core.OneLoopWindow
 public import CoreLean.WilsonLoop.Core.OperationGluing
@@ -68,6 +67,7 @@ public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 public import CoreLean.WilsonLoop.Proof.Reduction
 public import CoreLean.WilsonLoop.Proof.ReferenceGas
+public import CoreLean.WilsonLoop.Proof.RunMarks
 public import CoreLean.WilsonLoop.Proof.RunTotalMass
 public import CoreLean.WilsonLoop.Proof.SoftShells
 public import CoreLean.WilsonLoop.Proof.StepFactor
@@ -386,7 +386,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @TorusGasSequence.rootBounded_of_KP.{0, 0, 0}
   have _ := @TorusGasSequence.summable_and_tsum_rootNorm_torusGas_mul_le.{0, 0, 0}
   have _ := @TorusGasSequence.TorusConsistent.summable_and_tsum_rootNorm_sub_le.{0, 0, 0}
-  have _ := @Density.toMeasure_rCoreMean_apply_univ
+  have _ := @Density.toMeasure_rCoreMeanOn_apply_univ
   have _ := @Label.rPrimeAt_apply_univ
   -- the gauge of the fluctuation field of the box exists, and the gauge transformations at the
   -- points of the layers do not change `χ'` (`def:box-fluctuation`(iv)): inputs of
@@ -844,6 +844,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Density.HistoryIndexing.isSeedFamily_union_iff
   have _ := @Density.HistoryIndexing.seedFamilies
   have _ := @Density.HistoryIndexing.IsSeedFamily.exists_map_eq
+  have _ := @Density.HistoryIndexing.isSeedTerm_oldSeeds_iff
+  have _ := @Label.isRemaining_operationIndex_iff_notMem_plain
+  have _ := @CubeSystem.hasNoRemainingMarks_iff_plain
   have _ := @Density.HistoryIndexing.IsSeedTerm.nonempty_sameOn_component
   have _ := @Density.HistoryIndexing.IsSeedTerm.nonempty_sameOn_base
   have _ := @Density.HistoryIndexing.IsSeedTerm.mem_rDomains_and_sameTermAt
@@ -882,13 +885,11 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.StepTermIndex.remainingMarksIn_index
   have _ := @CubeSystem.remainingMarksIn_zero
   have _ := @CubeSystem.RemainingMarksIn.hasNoRemainingMarks_iff
-  -- the small and old components (i)-(v) of a term with an index; their condition (iv) is that of
-  -- the Core along a run of densities, and prop:operation-locality for the operation on them
-  have _ := @Label.mem_markedOldComponents_iff
-  have _ := @Density.hasRemainingMarksIn_zero
-  have _ := @Density.HasRemainingMarksIn.stepOptIndex
-  have _ := @Density.HasRemainingMarksIn.rCoreMeanOnIndex
-  have _ := @Density.plainAt_stepOptIndex
+  -- the operations of the run act on the small and old components (i)-(v) of the terms, whose
+  -- condition (iv) is that of the Core, and prop:operation-locality for the operation on them
+  have _ := @RunData.hasRemainingMarksIn_run
+  have _ := @ParameterConstants.TubeSetting.IsRunData.mem_oldComponents_historyDensity_iff
+  have _ := @RunData.IsConstructionSetting.mem_oldComponents_run_iff
   have _ := @Density.HistoryIndexing.index_step_eq
   have _ := @Density.HistoryIndexing.index_operation_eq
   have _ := @Density.HistoryIndexing.operation_locality_markedOldComponents

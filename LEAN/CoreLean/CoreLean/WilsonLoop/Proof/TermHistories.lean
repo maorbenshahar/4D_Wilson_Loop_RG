@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.RIntegratedMean
 public import CoreLean.WilsonLoop.Core.StepTermHistory
-public import CoreLean.WilsonLoop.Proof.HistoryDensity
+public import CoreLean.WilsonLoop.Proof.RunData
 
 /-!
 # The terms of a run have their history sets — `def:density`(iv), `thm:inductive`
@@ -13,7 +13,7 @@ integrand vanishes off the set and where the test function `χ_n(Ω_n)` does.  T
 two properties for the terms of the densities of a run of the construction (`RunData.run`), by
 induction on the order: the step makes the history sets of its new terms by `def:history`(ii)
 (`Core/StepTermHistory.lean`), and the operation `𝐑` keeps the two properties
-(`Density.hasHistories_term_rCoreMeanOn`, `Density.hasHistorySupport_term_rCoreMean`,
+(`Density.hasHistories_term_rCoreMeanOn`, `Density.hasHistorySupport_term_rCoreMeanOn`,
 `Core/RIntegratedMean.lean`).
 
 ## Main statements
@@ -52,12 +52,13 @@ their state is local, on the fibres and component by component: the step
 the datum `V_{n+1}` of a new term of the step being its block field
 (`CoreTerm.HasAveragedData.data_self`). -/
 theorem hasHistories_term_next {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).ComponentForm}
-    {hk : n < C.k} (hf : ∀ i, (f i).StateLocal) (hf' : ∀ i, (f i).ComponentLocal)
+    {hk : n < C.k} {𝔥 : ϱ.TermMarks hk.le}
+    (hf : ∀ i, (f i).StateLocal) (hf' : ∀ i, (f i).ComponentLocal)
     (hd : ∀ i, (ϱ.term i).HasAveragedData 𝔇.c.cubeTest.hr)
-    (h : ∀ i, (ϱ.term i).HasHistories 𝔇.c) (a : ℝ) (p : (𝔇.next f hk a).Index) :
-    ((𝔇.next f hk a).term p).HasHistories 𝔇.c :=
-  Density.hasHistories_term_rCoreMeanOn (ϱ := 𝔇.fresh f hk a) (D := 𝔇.nextData f hk a)
-    (Density.isConstruction_constructionROperationData _ _ _ _ _) rfl rfl rfl
+    (h : ∀ i, (ϱ.term i).HasHistories 𝔇.c) (a : ℝ) (p : (𝔇.next f hk 𝔥 a).Index) :
+    ((𝔇.next f hk 𝔥 a).term p).HasHistories 𝔇.c :=
+  Density.hasHistories_term_rCoreMeanOn (ϱ := 𝔇.fresh f hk a) (D := 𝔇.nextData f hk 𝔥 a)
+    (Density.isConstruction_constructionROperationData _ _ _ _ _ _) rfl rfl rfl
     (Density.componentLocal_stepOptComponentForm a _ fun _ hσ i ↦
       (𝔇.isConstruction_of_mem_stepData hσ).2.2.componentForm_eq i ▸ hf' i)
     (fun i ↦ (Density.hasHistories_term_stepOpt (fun _ hσ i ↦

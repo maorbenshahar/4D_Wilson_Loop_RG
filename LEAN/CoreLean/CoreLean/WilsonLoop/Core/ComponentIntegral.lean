@@ -49,7 +49,7 @@ owed: that the terms of the construction have such integrals.
   stages.  `ROperationData.IsConstruction` characterises them by their properties and does not ask
   for these coordinates: other coordinates with the same properties qualify, among them, it appears,
   the old fields of `X` themselves.  The integrals of `𝐑ϱ` do not depend on the choice
-  (`Density.sameComplexIntegrals_term_rCoreMean`, `lem:r-integrals`).
+  (`Density.sameComplexIntegrals_term_rCoreMeanOn`, `lem:r-integrals`).
 * **The carrier `S`.**  The coordinates exist only where the tests of the stages do not vanish
   (`lem:stage-coordinates`(ii)), so the change of variables holds on a set `S` which contains the
   fields at which `Π^Θ_X` and the integrand of the term do not vanish.  The integrand is part of the
@@ -223,39 +223,40 @@ open DensityTerm.ComponentForm
 variable {t : CoreTerm C G n} {f : t.ComponentForm} {P : ROperationParams}
 
 /-- **The properties of the integrals of a term of the construction** (Core,
-`lem:stage-coordinates`, `thm:r-operation`(v)), for every small and old component `X`: the integral
-is a change of variables on a set which carries the integrand of the term times `Π^Θ_X`; the old
-fields which it gives lie over the field `V_n` on the slab; its masses are bounded; and it does not
-vanish where the test function of a new label in which `X` is of the first class does not.  These
-properties do not pin the coordinates, which in the Core are those of the stages (implementation
-notes).  Here `𝔫`
-are the numbers of the stages of the operation at the order `n` (the tests, thresholds and
-couplings which `Π^Θ_X` and the test functions read), and `s` is the number of the critical sets
-with which the backgrounds `V^r_Λ` of the boxes in `Π^Θ_X` are formed (`def:box-background`(iii),
-`c₉ M^{-10}` in the Core; `DensityConstants.boxSmallness`). -/
+`lem:stage-coordinates`, `thm:r-operation`(v)), for every small and old component `X` in the set `S`
+of the components on which the operation acts: the integral is a change of variables on a set which
+carries the integrand of the term times `Π^Θ_X`; the old fields which it gives lie over the field
+`V_n` on the slab; its masses are bounded; and it does not vanish where the test function of a new
+label in which `X` is of the first class does not.  These properties do not pin the coordinates,
+which in the Core are those of the stages (implementation notes).  Here `𝔫` are the numbers of the
+stages of the operation at the order `n` (the tests, thresholds and couplings which `Π^Θ_X` and the
+test functions read), and `s` is the number of the critical sets with which the backgrounds
+`V^r_Λ` of the boxes in `Π^Θ_X` are formed (`def:box-background`(iii), `c₉ M^{-10}` in the Core;
+`DensityConstants.boxSmallness`). -/
 structure _root_.CoreLean.WilsonLoop.DensityTerm.ComponentForm.ROperationData.IsConstruction
-    [NeZero N] (D : f.ROperationData P) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) (s : ℝ) : Prop where
+    [NeZero N] (D : f.ROperationData P) (S : Finset (Finset (C.pi n t.label.ord_le).Idx))
+    (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) (s : ℝ) : Prop where
   /-- `eq:stage-jacobian`, on a set which carries the integrand times `Π^Θ_X`.  The fields near `X`
   at which `Π^Θ_X` does not vanish are such a set
   (`CoreTerm.exists_measurableSet_operationGaugeFactor_ne_zero`,
   `Core/OperationFactorLocality.lean`). -/
-  exists_isChangeOfVariables : ∀ X : t.label.largeComponents,
+  exists_isChangeOfVariables : ∀ X : t.label.largeComponents, X.1 ∈ S →
     t.label.IsSmallOld P.toOperationParams X →
-      ∃ S, (D.integral X).IsChangeOfVariables S ∧ ∀ x, t.integrand x ≠ 0 →
-        ∀ R, t.operationGaugeFactor P hL 𝔫 X R s x ≠ 0 → f.nearFields P X x ∈ S
+      ∃ A, (D.integral X).IsChangeOfVariables A ∧ ∀ x, t.integrand x ≠ 0 →
+        ∀ R, t.operationGaugeFactor P hL 𝔫 X R s x ≠ 0 → f.nearFields P X x ∈ A
   /-- `eq:preparatory-field` on the slab: the old fields which the integral gives lie over the field
   `V_n`. -/
-  isOverSlab : ∀ X : t.label.largeComponents, t.label.IsSmallOld P.toOperationParams X →
-    (D.integral X).IsOverSlab
+  isOverSlab : ∀ X : t.label.largeComponents, X.1 ∈ S →
+    t.label.IsSmallOld P.toOperationParams X → (D.integral X).IsOverSlab
   /-- The masses `∫ J(W, β) dν(β)` are bounded.  The bound may depend on the term and on the
   parameters: it gives the convergence of the integrals, not the bounds of
   `thm:r-operation`(vi), which are uniform. -/
-  exists_mass_le : ∀ X : t.label.largeComponents, t.label.IsSmallOld P.toOperationParams X →
-    ∃ m : ℝ≥0, ∀ W, (D.integral X).mass W ≤ m
+  exists_mass_le : ∀ X : t.label.largeComponents, X.1 ∈ S →
+    t.label.IsSmallOld P.toOperationParams X → ∃ m : ℝ≥0, ∀ W, (D.integral X).mass W ≤ m
   /-- Where the new test function does not vanish, neither does the mass, for almost every field
   near `X`: the old fields over it, almost all of which have a history, have positive measure
   (`def:density`(iv)); see the implementation notes for what of it is necessary. -/
-  mass_ne_zero : ∀ (ρ : t.label.RChoice), ρ.TreatsSmallOld P.toOperationParams →
+  mass_ne_zero : ∀ (ρ : t.label.RChoice), ρ.TreatsSmallOld P.toOperationParams → ρ.treated ⊆ S →
     ∀ X : t.label.largeComponents, X.1 ∈ ρ.first →
       ∀ᵐ W ∂(Measure.pi fun _ : t.label.offBoxBonds P X ↦ haar G), ∀ V : GField G (C.cellNum n),
         GField.restrict (t.label.offBoxBonds P X) V = W →

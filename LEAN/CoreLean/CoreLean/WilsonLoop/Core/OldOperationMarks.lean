@@ -26,6 +26,9 @@ the marks at the slots in `X`.
 * `Label.isRemaining_operationIndex_iff`: the marks of an operation at its own
   order are of this kind at the slots in the components which it has left untreated or made
   components of the second class, and at no others.
+* `Label.isRemaining_operationIndex_iff_notMem_plain`, `CubeSystem.hasNoRemainingMarks_iff_plain`:
+  for indices in which the operations have recorded no component of the first class, the condition
+  says that they have set no mark in `X`.
 * `CubeSystem.HasNoRemainingMarks.congr`: the condition is decided by the marks at the slots in `X`.
 * `CubeSystem.HistorySeed.mem_oldSeeds_iff`: for the seeds of a term it is a condition on the seed.
 * `Density.HistoryIndexing.IsSeedTerm.hasNoRemainingMarks`: the components of an admissible family
@@ -38,9 +41,19 @@ the marks at the slots in `X`.
   two are the same if the operations of the earlier orders have asked the condition
   (`CubeSystem.RemainingMarksIn.hasNoRemainingMarks_iff` in `Core/OldOperationComponents`): then a
   remaining component which meets `X` lies in `X`.
-* **The first class.**  A component of the first class of the order `j` satisfies the condition in
-  both forms of the density after the operation: with its mark, and without one after the sum over
-  the components of the first class (Core, the proof of `thm:r-operation`).
+* **The first class, and two indexings of `𝐑ϱ`.**  The Core indexes the terms of `𝐑ϱ` in two ways.
+  `lem:operation-gluing` has one term for every term of `ϱ` and all sets `𝒳₁ ⊆ 𝒳`, and its index
+  keeps the marks of the components of `𝒳₁` and those of `ϱ` in them; without them two terms would
+  have the same index.  This is `Label.operationIndex`.  The exponentiation (the proof of
+  `thm:r-operation`(iii), (iv)) sums over the families `𝒳₁` and has one term for every term `𝔫` of
+  `ϱ` and every set of components of the second class, with the index of `𝔫` and the marks of the
+  choice with `𝒳₁ = ∅`; so a component of the first class leaves no mark.  The condition here is
+  right for both: a component of the first class satisfies it, with its mark or without one.
+  Only for the second indexing does it say that the operations have set no mark in `X`
+  (`Label.isRemaining_operationIndex_iff_notMem_plain`, `CubeSystem.hasNoRemainingMarks_iff_plain`).
+  The proof of `lem:operation-seeds`(iii) uses this when it counts the seeds with a given component
+  by the marks of the orders up to `h`; so that count is about densities with the second indexing,
+  and does not apply to a density `𝐑ϱ` before its terms are summed.
 
 ## References
 
@@ -107,6 +120,16 @@ theorem HasNoRemainingMarks.congr (h : C.AgreeOn ((C.pi n hn).unionSites X) 𝔥
     C.HasNoRemainingMarks m P X 𝔥 ↔ C.HasNoRemainingMarks m P X 𝔥' :=
   forall_congr' fun q ↦ forall_congr' fun hq ↦ by rw [h hq]
 
+/-- **The condition (iv) where the operations have recorded no component of the first class**
+(Core, the proof of `lem:operation-seeds`(iii): "the operations of the orders `h, …, n − 1` have set
+no mark in `X`"): if every mark of an operation is that of a remaining component, the condition says
+that there are no marks of these operations at the slots in `X`. -/
+theorem hasNoRemainingMarks_iff_plain (h : ∀ q, m.IsRemaining (𝔥 q) ↔ 𝔥 q ∉ m.plain) :
+    C.HasNoRemainingMarks m P X 𝔥 ↔ ∀ q : C.HistorySlot n hn,
+      q.sites ⊆ (C.pi n hn).unionSites X → P.oldOrder n ≤ (q.1 : ℕ) + 1 → (q.1 : ℕ) + 1 < n →
+        𝔥 q ∈ m.plain := by
+  simp only [HasNoRemainingMarks, h, not_not]
+
 namespace HistorySeed
 
 variable (m P) in
@@ -172,5 +195,22 @@ theorem Label.isRemaining_operationIndex_iff {C : CubeSystem} {n : ℕ} {hn : n 
     rw [operationIndex_of_forall_not fun X hX _ ↦ H X hX]
     exact iff_of_false (Density.OperationMarks.not_isRemaining_of_mem_plain hp)
       fun ⟨X, hX, hqX, _⟩ ↦ H X hX hqX
+
+/-- **With no component of the first class every mark of the operation is that of a remaining
+component** (Core, `lem:operation-gluing` with `𝒳₁ = ∅`, by which the proof of `thm:r-operation`
+indexes the terms after the exponentiation). -/
+theorem Label.isRemaining_operationIndex_iff_notMem_plain {C : CubeSystem} {n : ℕ} {hn : n ≤ C.k}
+    {A : Type} {a₀ : A} {P : OperationParams} {ℓ : Label C n} {m : Density.OperationMarks A a₀}
+    {𝔥 : C.HistorySlot n hn → A} {S : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
+    (hS : S ⊆ ℓ.smallOldComponents P) (h𝔥 : m.PlainAt 𝔥)
+    {p : ℓ.Orientations S × ℓ.SmallOldChoice P S} (hp : p.2.choice.first = ∅)
+    {q : C.HistorySlot n hn} (hq : (q.1 : ℕ) + 1 = n) :
+    m.IsRemaining (ℓ.operationIndex m 𝔥 p q) ↔ ℓ.operationIndex m 𝔥 p q ∉ m.plain := by
+  refine ⟨fun h h' ↦ Density.OperationMarks.not_isRemaining_of_mem_plain h' h, fun h ↦ ?_⟩
+  rw [isRemaining_operationIndex_iff hS h𝔥 hq]
+  by_contra! H
+  refine h ?_
+  rw [operationIndex_of_forall_not fun X hX _ hqX ↦ notMem_empty X (hp ▸ H X hX hqX)]
+  exact h𝔥 q hq
 
 end CoreLean.WilsonLoop

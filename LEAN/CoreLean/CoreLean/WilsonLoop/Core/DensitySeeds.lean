@@ -46,8 +46,11 @@ region of large fields of `t₀` enlarged by `w` layers.
   boundary terms are not complete there (ledger #112, #113), and this part of (iii) is not stated.
 * **Condition (iv)** of `def:treated-components`, on the operations of the lower orders, is not part
   of `Label.IsSmallOld`.  It is decided by the marks at the cubes of the component, so it is here
-  the membership of a seed in a set `𝒮` of seeds.  This set is fixed by the caller, as the set of
-  the seeds which satisfy (iv).  A statement which quantifies over it existentially would lose the
+  the membership of a seed in a set `𝒮` of seeds.  The set of the Core is
+  `CubeSystem.HistorySeed.oldSeeds` (`Core/OldOperationMarks.lean`), and with it the components of a
+  family are those on which the operation acts
+  (`Density.HistoryIndexing.isSeedTerm_oldSeeds_iff`, `Core/MarkedOldComponents.lean`).  The results
+  here hold for every `𝒮`.  A statement which quantifies over it existentially would lose the
   condition: `𝒮 = Set.univ` admits components which do not satisfy it.
 * **The components** of a family are given as unions of cubes of `𝗋_n`, which small and old
   components are (`Label.IsSmallOld.refine_cover`).
@@ -86,6 +89,14 @@ structure HistorySeed where
   marks : {q : C.HistorySlot n hn // q.sites ⊆ (C.r n hn).unionSites cubes} → A
 
 namespace HistorySeed
+
+/-- Finitely many marks give finitely many seeds. -/
+instance [Finite A] : Finite (C.HistorySeed n hn A) :=
+  Finite.of_injective (β := Σ K : Finset (C.r n hn).Idx,
+    {q : C.HistorySlot n hn // q.sites ⊆ (C.r n hn).unionSites K} → A)
+    (fun σ ↦ ⟨σ.cubes, σ.marks⟩) fun _ _ h ↦ by
+      obtain ⟨h₁, h₂⟩ := Sigma.mk.inj_iff.1 h
+      exact HistorySeed.ext h₁ h₂
 
 variable (σ : C.HistorySeed n hn A)
 

@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.PolarisationConstants
 public import CoreLean.WilsonLoop.Core.PolarisationReal
 public import CoreLean.WilsonLoop.Core.StepMoment
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
+public import CoreLean.WilsonLoop.Proof.RunMarks
 public import CoreLean.WilsonLoop.Proof.TermConstants
 
 /-!
@@ -42,6 +43,8 @@ construction (`RunData`): they are interfaces to the Core's sections "The Step o
   (`def:polarisation`), and coefficients with a reference length (`def:reference-coefficient`).
 * `RunData.IsConstructionSetting`: the hypotheses of the two theorems on the group, the system of
   parameters, the torus and the numbers of the run.
+* `RunData.IsConstructionSetting.mem_oldComponents_run_iff`: in this setting the operations of
+  every run act on the small and old components of the Core, (i)–(v) of `def:treated-components`.
 * `Density.IsConstructionDensity`: the hypotheses of `thm:step-density` on `ϱ_n`.
 * `DensityConstants.stepFunctional`, `DensityConstants.stepCoeff`, `Density.IsStepFamilies`: the
   step functional of the torus and its coefficient, and the families of regular terms of a step,
@@ -100,8 +103,11 @@ construction (`RunData`): they are interfaces to the Core's sections "The Step o
   than the Core's theorems.
 * **The step and the operation are ours.**  The step is `Density.step` with the step data of the
   construction (`RunData.stepData`), not the Core's average `T`; the operation is `RunData.next`
-  (`Density.rCoreMean` of the integrals over the old fields), which rests on ledger #2520, #2521 and
-  #2526 and drops the terms without integrals over the old fields (none exist by (i)).
+  (`Density.rCoreMeanOn` of the integrals over the old fields), which rests on ledger #2520, #2521
+  and #2526 and drops the terms without integrals over the old fields (none exist by (i)).
+  Its terms are those of `𝐑ϱ` before the exponentiation sums the first class; the conclusions
+  `thm:r-operation`(iii), (iv) are about the terms after this sum (`Proof/RunData.lean`,
+  implementation notes).
 
 ## References
 
@@ -408,6 +414,46 @@ structure IsConstructionSetting (𝔇 : RunData C G) (K : DensityConstructionCon
   /-- `δ̄_j` are the constants of `prop:history-regular`. -/
   δ_eq : ∀ j, 𝔇.δ j = a.cascadeThreshold C.L ĝ j
 
+/-- **The orders `h = n - N(n)` of the operations do not decrease** in the setting of the
+construction (the remark after Core `def:admissible`; `ParameterSystem.IsAdmissible.depth_le_add`),
+at the orders at which some component can be small and old, for `γ ≤ e^{-1/2}` ("`γ` small"). -/
+theorem IsConstructionSetting.oldOrder_mono {𝔇 : RunData C G} {K : DensityConstructionConstants}
+    {a : AdmissibleConstants} {P : ParameterSystem} {ĝ : ℕ → ℝ}
+    (h : 𝔇.IsConstructionSetting K a P ĝ) (hγ : a.γ ≤ Real.exp (-(1 / 2))) {j j' : ℕ}
+    (hjj' : j ≤ j') (hj' : j' ≤ C.k) (hj : (𝔇.op j).IsActive C j) :
+    (𝔇.op j).oldOrder j ≤ (𝔇.op j').oldOrder j' := by
+  have hdepth : ∀ i, (𝔇.op i).depth = C.depth a ĝ i := h.isSystemConstants.depth_eq
+  have hle := hj.depth_lt
+  have hadm := h.isAdmissible
+  obtain rfl := h.toCubeSystem_eq
+  have := hadm.depth_le_add hγ hj.isDepthStart hjj' hj'
+  rw [← hdepth, ← hdepth] at this
+  unfold OperationParams.oldOrder
+  omega
+
+/-- **The components on which the operations of a run act are the small and old components of the
+Core**, (i)–(v) of `def:treated-components`, in the setting of the construction, for `γ ≤ e^{-1/2}`
+("`γ` small") and for the run from any density `ϱ₀` with any coefficients
+(`RunData.mem_oldComponents_run_iff`). -/
+theorem IsConstructionSetting.mem_oldComponents_run_iff {𝔇 : RunData C G}
+    {K : DensityConstructionConstants} {a : AdmissibleConstants} {P : ParameterSystem}
+    {ĝ : ℕ → ℝ} (h : 𝔇.IsConstructionSetting K a P ĝ) (hγ : a.γ ≤ Real.exp (-(1 / 2)))
+    {ϱ₀ : Density C G 0} (f₀ : ∀ i, (ϱ₀.term i).ComponentForm) (b : ℕ → ℝ) {n : ℕ}
+    (hn : n + 1 ≤ C.k) (b' : ℝ)
+    (i : (𝔇.fresh (𝔇.runForm f₀ b n (Nat.le_of_succ_le hn)) hn b').Index)
+    {X : Finset (C.pi (n + 1) hn).Idx} :
+    X ∈ 𝔇.oldComponents (𝔇.runForm f₀ b n (Nat.le_of_succ_le hn)) hn
+        (𝔇.runMarks f₀ b n (Nat.le_of_succ_le hn)) b' i ↔
+      ((𝔇.fresh (𝔇.runForm f₀ b n (Nat.le_of_succ_le hn)) hn b').term i).label.IsSmallOld
+          (𝔇.op (n + 1)).toOperationParams X ∧
+        ∀ j (hj : j ≤ C.k), (𝔇.op (n + 1)).oldOrder (n + 1) ≤ j → j < n + 1 →
+          ∀ Y ∈ Cubes.components (C.remainingCubes .historyMark
+              (𝔇.freshMarks (𝔇.runForm f₀ b n (Nat.le_of_succ_le hn)) hn
+                (𝔇.runMarks f₀ b n (Nat.le_of_succ_le hn)) b' i) j hj),
+            ¬(C.r j hj).unionSites Y ⊆ (C.pi (n + 1) hn).unionSites X :=
+  𝔇.mem_oldComponents_run_iff f₀ b hn
+    (fun _ _ hj hact ↦ h.oldOrder_mono hγ (hj.trans n.le_succ) hn hact) b' i
+
 end RunData
 
 /-! ### The step on a density -/
@@ -633,15 +679,22 @@ variable (G C) in
 /-- **The operation on a density** (Core `thm:r-operation`(ii)–(v), (vii)), at the constants of
 the construction `K`, the constants `a` of `def:admissible` and the spaces `𝒮 ĝ`.  In the setting of
 the construction (`IsConstructionSetting`), for every reference length `32 M a_k ≤ ℓ_r ≤ ℓ_𝕋`,
-every density `ϱ_n` of the order `n < k` with the hypotheses of `thm:step-density`
-(`IsConstructionDensity`, with the shared data `D₀`), and all shared data `D` which agree with `D₀`
-up to the scale `n`, whose coefficients are coefficients with the reference length `ℓ_r` up to the
-scale `n + 1` and which carry the step of `ϱ_n` (`IsStepCouplings`, with the component forms `f` of
-the terms of `ϱ_n`): where the run has step data, the next density `𝐑 F_{n+1} T ϱ_n` of the run
-(`RunData.next`: the operation of the order `n + 1` on the fresh density, with the stage numbers of
-the couplings, the smallness `s` of the box measures and the transport rule of the run,
-`RunData.next_of_stepData_eq_some`) is, with the shared data `D`, a density of the order `n + 1`
-with the same constants and spaces, whose boundary terms are countable.
+every density `ϱ_n` of the order `n < k` of a run from `ϱ₀` with the couplings of the system
+(`RunData.run`, with any coefficients `b` of the factors) which has the hypotheses of
+`thm:step-density` (`IsConstructionDensity`, with the shared data `D₀`), and all shared data `D`
+which agree with `D₀` up to the scale `n`, whose coefficients are coefficients with the reference
+length `ℓ_r` up to the scale `n + 1` and which carry the step of `ϱ_n` (`IsStepCouplings`, with the
+component forms of the run): where the run has step data, the next density `𝐑 F_{n+1} T ϱ_n`
+(`RunData.next`: the operation of the order `n + 1` on the small and old components of the terms of
+the fresh density, with the stage numbers of the couplings, the smallness `s` of the box measures
+and the transport rule of the run) is, with the shared data `D`, a density of the order `n + 1` with
+the same constants and spaces, whose boundary terms are countable.
+
+The theorem of the Core is about "the fresh density of order `n` of the construction".  The
+construction enters through the condition (iv) of `def:treated-components`: it speaks of the
+earlier operations, which the run records in the marks of its terms (`RunData.runMarks`) and which a
+density alone does not determine.  The operation of the run acts on exactly the small and old
+components of the Core (`RunData.IsConstructionSetting.mem_oldComponents_run_iff`, for `γ` small).
 
 This is a proposition, not a theorem: the operation is ours (ledger #2520, #2521, #2526), and the
 hypotheses on `ϱ_n` which are not carried make it stronger than the Core's theorem (see the module
@@ -650,13 +703,19 @@ def ROperationDensityHolds (K : DensityConstructionConstants) (a : AdmissibleCon
     (𝒮 : (ℕ → ℝ) → DensitySpaces N C) : Prop :=
   ∀ ⦃𝔇 : RunData C G⦄ ⦃P : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, 𝔇.IsConstructionSetting K a P ĝ →
   ∀ ⦃ℓr : ℝ⦄, 32 * (C.M : ℝ) * C.L ^ C.k ≤ ℓr → ℓr ≤ C.size →
-  ∀ ⦃n : ℕ⦄ (hk : n < C.k) ⦃ϱ : Density C G n⦄ (f : ∀ i, (ϱ.term i).ComponentForm)
-    ⦃D₀ : DensityCouplings N C⦄, ϱ.IsConstructionDensity 𝔇.c (𝒮 ĝ) K P ℓr D₀ →
+  ∀ ⦃n : ℕ⦄ (hk : n < C.k) (b : ℕ → ℝ) ⦃D₀ : DensityCouplings N C⦄,
+    (𝔇.run (Density.initialForm P.coupling) b n hk.le).IsConstructionDensity
+      𝔇.c (𝒮 ĝ) K P ℓr D₀ →
   ∀ ⦃D : DensityCouplings N C⦄, D.EqUpTo D₀ n →
-    D.HasReferenceCoefficients 𝔇.c K.refCoeff ℓr (n + 1) → 𝔇.IsStepCouplings (𝒮 ĝ) f hk D →
-  ∀ σ, 𝔇.stepData f hk = some σ →
-    ((𝔇.next f hk (D.couplingDefect n)).withCouplings D).IsDensity 𝔇.c (𝒮 ĝ) ∧
-      (𝔇.next f hk (D.couplingDefect n)).HasCountableBoundaryTerms
+    D.HasReferenceCoefficients 𝔇.c K.refCoeff ℓr (n + 1) →
+    𝔇.IsStepCouplings (𝒮 ĝ) (𝔇.runForm (Density.initialForm P.coupling) b n hk.le) hk D →
+  ∀ σ, 𝔇.stepData (𝔇.runForm (Density.initialForm P.coupling) b n hk.le) hk = some σ →
+    ((𝔇.next (𝔇.runForm (Density.initialForm P.coupling) b n hk.le) hk
+        (𝔇.runMarks (Density.initialForm P.coupling) b n hk.le)
+        (D.couplingDefect n)).withCouplings D).IsDensity 𝔇.c (𝒮 ĝ) ∧
+      (𝔇.next (𝔇.runForm (Density.initialForm P.coupling) b n hk.le) hk
+        (𝔇.runMarks (Density.initialForm P.coupling) b n hk.le)
+        (D.couplingDefect n)).HasCountableBoundaryTerms
 
 end RunData
 

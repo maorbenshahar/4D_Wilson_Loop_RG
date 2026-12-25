@@ -35,6 +35,8 @@ on the marks is that of the Core on the components.
 * `Density.hasRemainingMarksIn_zero`, `Density.HasRemainingMarksIn.stepOptIndex`,
   `Density.HasRemainingMarksIn.rCoreMeanOnIndex`: its hypothesis holds for `ϱ₀` and is kept by the
   step and by the operation which may treat these components.
+* `Density.HistoryIndexing.isSeedTerm_oldSeeds_iff`: the components of the families of
+  `lem:local-density-seeds` with the seeds `CubeSystem.HistorySeed.oldSeeds` are these components.
 * `Density.HistoryIndexing.operation_locality_markedOldComponents`: `prop:operation-locality`, (G₀)
   and the clause of (L) on the sets of the labels, for the operation which may treat these
   components.
@@ -130,6 +132,13 @@ namespace Density
 
 variable {G : GaugeGroup N} {ϱ : Density C G n} {hn : n ≤ C.k}
 
+/-- **The marks of the earlier steps and operations on the terms of a density** (Core,
+`def:local-density`): a mark at every pair `(i, □)` of the order `n`, for every term.  A term of the
+construction carries them, and they are all that the condition (iv) of `def:treated-components`
+reads of its history. -/
+abbrev TermMarks (ϱ : Density C G n) (hn : n ≤ C.k) : Type _ :=
+  ϱ.Index → C.HistorySlot n hn → HistoryMark
+
 /-- **The small and old components of the terms of a density of the construction** (Core,
 `def:treated-components`), for the indices `𝔥` of its terms. -/
 def markedOldComponents (ϱ : Density C G n) (m : OperationMarks A a₀) (P : OperationParams)
@@ -216,6 +225,34 @@ end Operation
 namespace HistoryIndexing
 
 variable {I : ϱ.HistoryIndexing hn A}
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- **A seed in the set `oldSeeds` is a component on which the operation acts** (Core,
+`def:treated-components`(iv), `lem:local-density-seeds`): for a term whose index has the marks of
+the seed. -/
+theorem component_mem_markedOldComponents_iff {m : OperationMarks A a₀} {P : OperationParams}
+    {t : ϱ.Index} {σ : C.HistorySeed n hn A}
+    (h : ∀ q (hq : q.sites ⊆ (C.r n hn).unionSites σ.cubes), I.index t q = σ.marks ⟨q, hq⟩) :
+    σ.component ∈ ϱ.markedOldComponents m P I.index t ↔
+      (ϱ.term t).label.IsSmallOld P σ.component ∧ σ ∈ CubeSystem.HistorySeed.oldSeeds m P :=
+  Label.mem_markedOldComponents.trans
+    (and_congr_right fun _ ↦ (CubeSystem.HistorySeed.mem_oldSeeds_iff h).symm)
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- **The families of `lem:local-density-seeds`** (Core) with the condition (iv) of
+`def:treated-components`: the term `t` is the term `t_F` of a family `F` of the seeds `oldSeeds` iff
+it is that of a family of seeds without the condition, and the components of `F` are small and old
+components of the construction in `t`, (i)–(v), those on which the operation acts. -/
+theorem isSeedTerm_oldSeeds_iff {m : OperationMarks A a₀} {P : OperationParams} {t₀ t : ϱ.Index}
+    {F : Finset (C.HistorySeed n hn A)} :
+    I.IsSeedTerm P (CubeSystem.HistorySeed.oldSeeds m P) t₀ F t ↔
+      I.IsSeedTerm P Set.univ t₀ F t ∧
+        ∀ σ ∈ F, σ.component ∈ ϱ.markedOldComponents m P I.index t :=
+  ⟨fun h ↦ ⟨{ h with mem_seeds := fun _ _ ↦ Set.mem_univ _ }, fun σ hσ ↦
+      (component_mem_markedOldComponents_iff (h.index_of_mem σ hσ)).2
+        ⟨h.isSmallOld σ hσ, h.mem_seeds σ hσ⟩⟩,
+    fun h ↦ { h.1 with mem_seeds := fun σ hσ ↦
+      ((component_mem_markedOldComponents_iff (h.1.index_of_mem σ hσ)).1 (h.2 σ hσ)).2 }⟩
 
 omit [CompactSpace G.carrier] [NeZero N] in
 /-- **The sets of the small and old components are local** (Core, the proof of

@@ -93,10 +93,11 @@ namespace RunData
 variable {𝔇 : RunData C G}
 
 /-- **One step of the run on a density is a density** (Core `thm:inductive`(ii), the induction
-step).  In the setting of the construction, for a density `ϱ_n` with the hypotheses of
+step).  In the setting of the construction, for a density `ϱ_n` of a run from `ϱ₀` with the
+couplings of the system, with any coefficients `b` of the factors, and with the hypotheses of
 `thm:step-density` with the shared data `D`, whose coefficients are coefficients with the reference
-length `ℓ_r` up to the scale `n + 1` and which carry the step of `ϱ_n` with the component forms `f`
-of its terms (`RunData.IsStepCouplings`, the conclusion of `RunData.StepDensityHolds`), the next
+length `ℓ_r` up to the scale `n + 1` and which carry the step of `ϱ_n` with the component forms
+of the run (`RunData.IsStepCouplings`, the conclusion of `RunData.StepDensityHolds`), the next
 density `𝐑 F_{n+1} T ϱ_n` of the run, with the factor of the coefficient `c_{n+1}` of `D`, is with
 `D` a density of the order `n + 1` whose boundary terms are countable, if the operation holds
 (`RunData.ROperationDensityHolds`, Core `thm:r-operation`).  Where the run has no step data the
@@ -108,22 +109,29 @@ theorem isDensity_next {K : DensityConstructionConstants} {a : AdmissibleConstan
     {𝒮 : (ℕ → ℝ) → DensitySpaces N C} (hRop : ROperationDensityHolds C G K a 𝒮)
     {P : ParameterSystem} {ĝ : ℕ → ℝ} (h : 𝔇.IsConstructionSetting K a P ĝ) {ℓr : ℝ}
     (hℓ : 32 * (C.M : ℝ) * C.L ^ C.k ≤ ℓr) (hℓ' : ℓr ≤ C.size) {n : ℕ} {hk : n < C.k}
-    {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).ComponentForm} {D : DensityCouplings N C}
-    (hϱ : ϱ.IsConstructionDensity 𝔇.c (𝒮 ĝ) K P ℓr D)
+    {b : ℕ → ℝ} {D : DensityCouplings N C}
+    (hϱ : (𝔇.run (Density.initialForm P.coupling) b n hk.le).IsConstructionDensity
+      𝔇.c (𝒮 ĝ) K P ℓr D)
     (hD : D.HasReferenceCoefficients 𝔇.c K.refCoeff ℓr (n + 1))
-    (hs : 𝔇.IsStepCouplings (𝒮 ĝ) f hk D) :
-    ((𝔇.next f hk (D.couplingDefect n)).withCouplings D).IsDensity 𝔇.c (𝒮 ĝ) ∧
-      (𝔇.next f hk (D.couplingDefect n)).HasCountableBoundaryTerms := by
-  cases hσ : 𝔇.stepData f hk with
+    (hs : 𝔇.IsStepCouplings (𝒮 ĝ) (𝔇.runForm (Density.initialForm P.coupling) b n hk.le) hk D) :
+    ((𝔇.next (𝔇.runForm (Density.initialForm P.coupling) b n hk.le) hk
+        (𝔇.runMarks (Density.initialForm P.coupling) b n hk.le)
+        (D.couplingDefect n)).withCouplings D).IsDensity 𝔇.c (𝒮 ĝ) ∧
+      (𝔇.next (𝔇.runForm (Density.initialForm P.coupling) b n hk.le) hk
+        (𝔇.runMarks (Density.initialForm P.coupling) b n hk.le)
+        (D.couplingDefect n)).HasCountableBoundaryTerms := by
+  cases hσ : 𝔇.stepData (𝔇.runForm (Density.initialForm P.coupling) b n hk.le) hk with
   | none =>
-    have : IsEmpty (𝔇.fresh f hk (D.couplingDefect n)).Index := by
+    have : IsEmpty (𝔇.fresh (𝔇.runForm (Density.initialForm P.coupling) b n hk.le) hk
+        (D.couplingDefect n)).Index := by
       rw [fresh, hσ]
       infer_instance
-    have : IsEmpty (𝔇.next f hk (D.couplingDefect n)).Index := by
+    have : IsEmpty (𝔇.next (𝔇.runForm (Density.initialForm P.coupling) b n hk.le) hk
+        (𝔇.runMarks (Density.initialForm P.coupling) b n hk.le) (D.couplingDefect n)).Index := by
       unfold next
       infer_instance
     exact ⟨Density.isDensity_of_isEmpty (hs.isRegularUpTo 𝔇), isEmptyElim⟩
-  | some σ => exact hRop h hℓ hℓ' hk f hϱ (.refl _) hD hs σ hσ
+  | some σ => exact hRop h hℓ hℓ' hk b hϱ (.refl _) hD hs σ hσ
 
 end RunData
 
