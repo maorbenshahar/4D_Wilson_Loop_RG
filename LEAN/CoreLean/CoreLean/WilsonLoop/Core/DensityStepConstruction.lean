@@ -266,8 +266,7 @@ theorem StepData.IsConstruction.hyp (hσ : σ.IsConstruction δ form)
     (hs : ∀ i, (ϱ.term i).HasHistorySupport c)
     (hint : ∀ i, Integrable (ϱ.term i).integrand (ϱ.term i).measure)
     (hΦu : ∀ i, (σ.componentForm i).IsStepGaugeInvariant c hk)
-    (hhist : ∀ i, ∀ x ∈ (ϱ.term i).history,
-      (ϱ.term i).formation.HasHistory c.historyNumbers ((ϱ.term i).data x))
+    (hhist : ∀ i, (ϱ.term i).HasHistories c)
     (hH : c.historyNumbers.HistoryRegular δ) (hδ : ∀ j ≤ n, δ j ≤ δ n) :
     σ.Hyp := by
   refine hσ.hyp_of_stepDataRegular hl hf hs hint hΦu fun i ↦ ?_
