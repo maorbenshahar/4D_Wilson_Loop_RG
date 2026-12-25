@@ -3,7 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.CubeUnion
 public import CoreLean.WilsonLoop.Core.Filling
 public import CoreLean.WilsonLoop.Core.LinkedClasses
-public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsInInter
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
 
 /-!
 # The components of a union of cubes joined by chains of touching cubes
