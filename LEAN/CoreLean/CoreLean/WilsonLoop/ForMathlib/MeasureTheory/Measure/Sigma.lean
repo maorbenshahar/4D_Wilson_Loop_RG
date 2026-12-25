@@ -27,6 +27,8 @@ summand is `μ i`, and gives the integrals against it as sums over the summands.
 * `MeasureTheory.Measure.withDensity_sigma`, `MeasureTheory.Measure.map_sigma`,
   `MeasureTheory.Measure.restrict_sigma`: a density, an image and a restriction are taken summand
   by summand.
+* `MeasurableEquiv.sigmaCongrRight`, `MeasureTheory.Measure.measurePreserving_sigmaCongrRight`:
+  (measure-preserving) measurable equivalences of the summands give one of the disjoint unions.
 * `MeasureTheory.Measure.aestronglyMeasurable_sigma_iff`,
   `MeasureTheory.Measure.integrable_sigma_iff`: a.e. strong measurability and integrability on a
   disjoint union.
@@ -87,6 +89,15 @@ theorem measurableEmbedding_sigmaMk (i : ι) :
     · convert MeasurableSet.empty
       ext x
       simp [hij]
+
+/-- **Measurable equivalences of the summands** give a measurable equivalence of the disjoint unions
+(`Equiv.sigmaCongrRight`). -/
+def _root_.MeasurableEquiv.sigmaCongrRight {Y : ι → Type*} [∀ i, MeasurableSpace (Y i)]
+    (e : ∀ i, X i ≃ᵐ Y i) : (Σ i, X i) ≃ᵐ Σ i, Y i where
+  toEquiv := Equiv.sigmaCongrRight fun i ↦ (e i).toEquiv
+  measurable_toFun := measurable_sigma_iff.2 fun i ↦ (measurable_sigmaMk i).comp (e i).measurable
+  measurable_invFun :=
+    measurable_sigma_iff.2 fun i ↦ (measurable_sigmaMk i).comp (e i).symm.measurable
 
 namespace Measure
 
@@ -185,6 +196,19 @@ theorem map_sigma {β : Type*} [MeasurableSpace β] {f : (Σ i, X i) → β} (hf
   congr 1
   funext i
   exact map_map hf (measurable_sigmaMk i)
+
+/-- **Measure-preserving equivalences of the summands** give a measure-preserving equivalence of the
+disjoint unions. -/
+theorem measurePreserving_sigmaCongrRight {Y : ι → Type*} [∀ i, MeasurableSpace (Y i)]
+    {μ : ∀ i, Measure (X i)} {ν : ∀ i, Measure (Y i)} {e : ∀ i, X i ≃ᵐ Y i}
+    (h : ∀ i, MeasurePreserving (e i) (μ i) (ν i)) :
+    MeasurePreserving (MeasurableEquiv.sigmaCongrRight e) (sigma μ) (sigma ν) := by
+  refine ⟨MeasurableEquiv.measurable _, ?_⟩
+  rw [map_sigma μ (MeasurableEquiv.measurable _), sigma]
+  congr 1
+  funext i
+  rw [← (h i).map_eq, map_map (measurable_sigmaMk i) (e i).measurable]
+  rfl
 
 /-- **The restriction of the measure of a disjoint union** to a measurable set is taken summand by
 summand. -/
