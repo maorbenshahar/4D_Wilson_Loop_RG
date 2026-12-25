@@ -47,6 +47,10 @@ bonds of `T^{(n)}` in `X` with no end in `Λ_X`.
 * **Where they are defined.**  The definitions are total functions.  The Core has each object "when
   the functions which enter it are defined at their arguments"; off that domain the values have no
   meaning.  The conditions are named at each definition.
+* **The supports.**  The Core's sequences have the supports `X` and `Λ_X`, and their data are given
+  on the bonds of the layers with both ends in the support.  Our data are functions on all the
+  bonds of the layers of a sequence on the torus; off the support they are the regular data, so that
+  the constraint field vanishes there (as for `DomainSeq.linkMinimiser`).
 * **The function `B(B')`** is `freeDataFamily`, chosen, and definite on its polydisc
   (`IsFreeDataFamily.eq`).
 * **The bases of the gauged moves.**  A gauged move agrees with the Core's at the points of the
@@ -146,20 +150,25 @@ variable [NeZero N]
 /-- **The configuration `U^r_0[𝐔]` of the box at a pair** (Core, `def:box-pair`(ii)): the
 minimiser in the axial gauge of the minimal sequence of `X` of the order `n`, at the data
 `M^i(Q^{s*}_n V^r_Λ[𝐔])`, relative to the data of `U^r_0`.  The base `U^r_0` is in the axial gauge
-of this sequence.  It is defined under `DomainSeq.IsComplexAxialMinimiserDefined`; its values on the
+of this sequence.  The data are those on the bonds in `X`, and off `X` the data of `U^r_0`.  It is
+defined under `DomainSeq.IsComplexAxialMinimiserDefined`; its values on the
 bonds of `X` are the ones with a meaning. -/
 def boxPairConfig : Config N C.size :=
   (P.freeSeq n hn Z).complexAxialMinimiser P.hG Z
     (cubeData C P.hr n hn (P.boxBackground 𝔱 n hn Z Λ s h z.outer)) z.field z.radius z.bound
-    ((C.complexStraightData n hn (P.boxPairBackground 𝔱 n hn Z Λ s h z W)).toLayer _)
+    ((ComplexData.piecewise (fun i hi ↦ C.bondsWithin i hi Z)
+      (C.complexStraightData n hn (P.boxPairBackground 𝔱 n hn Z Λ s h z W))
+        (cubeData C P.hr n hn (P.boxBackground 𝔱 n hn Z Λ s h z.outer)).toComplex).toLayer _)
 
 /-- **The form `𝔸_0[𝐔]`** (Core, `def:box-pair`(iii)): the background field of the minimal sequence
 of `Λ_X` of the order `n`, at the trivial pair and at the averages of `U^r_0[𝐔]`, relative to the
-trivial data.  It is defined where the averages of `U^r_0[𝐔]` on the layers are, and their
+trivial data.  The averages are those on the bonds in `Λ_X`, and off `Λ_X` the data are trivial.  It
+is defined where the averages of `U^r_0[𝐔]` on the layers are, and their
 logarithms lie in the polydisc of the background field at the trivial configuration. -/
 def boxPairForm : Form1 N C.size :=
   (P.freeSeq n hn Λ).complexAxialForm P.hG Λ 1 1 z.boxRadius z.bound
-    ((C.complexAverages (P.boxPairConfig 𝔱 n hn Z Λ s h z W)).toLayer _)
+    ((ComplexData.piecewise (fun i hi ↦ C.bondsWithin i hi Λ)
+      (C.complexAverages (P.boxPairConfig 𝔱 n hn Z Λ s h z W)) 1).toLayer _)
 
 open Classical in
 /-- **The gauge transformation `u_0[𝐔]`** of the points of `T^{(n)}` (Core, `def:box-pair`(iii)):
