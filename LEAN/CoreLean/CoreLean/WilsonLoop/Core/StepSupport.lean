@@ -29,6 +29,7 @@ of them.
 
 * `Label.Λ_subset_supportPlus`, `Label.unionSites_enlarge_subset_supportPlus`: `Λ_n ⊆ W⁺` and
   `Ω^∼_{n+1} ⊆ W⁺`.
+* `Label.exists_support_toDomainSeq_eq_support`: `W` is a support of the sequence of the label.
 * `Label.exists_support_toDomainSeq_eq_supportPlus`,
   `Label.exists_support_stepSeq_eq_supportPlus_of_one_le`: `W⁺` is a support of the sequence of the
   label, and of that of a step at the orders `n ≥ 1`.
@@ -159,6 +160,19 @@ theorem exists_support_toDomainSeq_eq_supportPlus (ℓ : Label C n) :
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · exact ⟨DomainSeq.Support.univ _ _ _ _, (ℓ.supportPlus_of_ord_eq_zero rfl).symm⟩
   · exact ⟨ℓ.supportOfLayers c hn one_le_two, (ℓ.supportPlus_of_one_le hn).symm⟩
+
+/-- **`W` is a support of the sequence of the label** (Core, `def:label`: "it is a support of the
+sequence (ii) in the sense of `def:support`"; the remark after `def:chain-members` forms the
+operators of the outer part with the Dirichlet domain `𝒴 ∩ W`), for the numbers of a density: at
+the order `0`, `W = 𝕋`; at the orders `n ≥ 1`, `W = Ω₁^∼` (`Label.supportOfLayers` with one
+layer). -/
+theorem exists_support_toDomainSeq_eq_support (ℓ : Label C n) :
+    ∃ W : ℓ.toDomainSeq.Support c.minimiser.eM₁ c.eM₁_le c.minimiser.R₂,
+      W.sites = ℓ.support := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · exact ⟨DomainSeq.Support.univ _ _ _ _, (ℓ.support_of_ord_eq_zero rfl).symm⟩
+  · exact ⟨ℓ.supportOfLayers c hn le_rfl, by
+      rw [supportOfLayers_sites, ℓ.support_of_one_le hn, Cubes.enlargeIter_one]⟩
 
 /-- **`W⁺` is a support of the sequence of a step at the orders `n ≥ 1`** (Core, `def:support`,
 `def:density`(i); the proof of `lem:step-term` takes the backgrounds and the regularity "on the

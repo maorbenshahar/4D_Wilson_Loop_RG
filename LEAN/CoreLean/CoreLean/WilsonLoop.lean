@@ -270,6 +270,7 @@ public import CoreLean.WilsonLoop.Core.ChainLandauOperatorsOne
 public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.ChainOldActionAnalytic
 public import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
+public import CoreLean.WilsonLoop.Core.ChainOuterBase
 public import CoreLean.WilsonLoop.Core.ChainPairSetting
 public import CoreLean.WilsonLoop.Core.ChainReferenceStencil
 public import CoreLean.WilsonLoop.Core.ChainRegularLevel
@@ -1191,6 +1192,7 @@ public import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
 public import CoreLean.WilsonLoop.Core.RegularFields
 public import CoreLean.WilsonLoop.Core.RegularFieldsAntitone
 public import CoreLean.WilsonLoop.Core.RegularFieldsMove
+public import CoreLean.WilsonLoop.Core.RegularFieldsRestrict
 public import CoreLean.WilsonLoop.Core.RegularGaugeParameter
 public import CoreLean.WilsonLoop.Core.RegularGaugeParameterCosets
 public import CoreLean.WilsonLoop.Core.RegularGaugeParameterOne

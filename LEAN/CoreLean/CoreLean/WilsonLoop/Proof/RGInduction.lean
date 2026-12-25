@@ -628,7 +628,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.RChoice.ChainHyp.isMinimal_chainNewMember
   have _ := @Label.AreSmallOld.chainOuterField_eq_zero
   -- prop:chain-identities (i), (ii): the background field `𝓗` of def:background-field on the
-  -- supports `𝒴 ∩ W⁺` and `W⁺ ∪ 𝒵` (thm:background-field with thm:support), with upstream's
+  -- supports `𝒴 ∩ W` and `W⁺ ∪ 𝒵` (thm:background-field with thm:support), with upstream's
   -- supported background as one, pinned on the polydisc by the uniqueness of thm:critical(ii),
   -- and whose moved configuration is minimal on the support
   have _ := @RetainedVariational.isLandauFamilyOn_retainedSupportedComparisonSolution
@@ -646,7 +646,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @PropagatorNumbers.twenty_add_five_mul_le_R₂
   have _ := @PropagatorNumbers.six_mul_le_of_mul_le
   -- the supports at which it is read: `W` (or `W⁺`) for the old and the cut sequence, `𝒴 ∩ W`
-  -- (or `𝒴 ∩ W⁺`, the support of (i)) for the outer part (the remark after def:chain-members)
+  -- (the support of (i)) for the outer part (the remark after def:chain-members)
+  have _ := @Label.exists_support_toDomainSeq_eq_support
   have _ := @Label.AreSmallOld.chainOldSupport
   have _ := @Label.AreSmallOld.chainCutSupport
   have _ := @Label.AreSmallOld.chainOuterInterSupport
@@ -656,7 +657,15 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @MinimiserConstants.a₁v_le_r
   have _ := @Label.RChoice.ChainHyp.norm_dataRows_chainBoxData_newData_le
   have _ := @Label.RChoice.ChainHyp.norm_dataRows_chainCutData_chainOuterAverages_le
-  -- the identities (i) and (ii)
+  -- the base of (i) (the remark after def:chain-members): `W⁺` is a set `𝒩` for the Dirichlet
+  -- domain `𝒴 ∩ W`, a continuation of `U_{n,Λ}` has the bounds eq:base-setting on it, and the
+  -- restriction of `U_{n,Λ}` to `𝒴 ∩ W` is minimal for the outer part (prop:comparison(i))
+  have _ := @Label.AreSmallOld.retainedBaseNeighbourhood_chainOuterSeq_supportPlus
+  have _ := @Label.RChoice.ChainHyp.retainedBaseFieldBounds_chainOuterSeq_supportPlus
+  have _ := @Label.RChoice.ChainHyp.isMinimal_restrict_chainOuter
+  have _ := @Label.RChoice.ChainHyp.isSupportBackgroundBase_chainOuter
+  -- the identities (i) and (ii); (i) under `HasSupportBackgroundField`
+  have _ := @Label.RChoice.ChainHyp.exists_chainOuterMember_eq_of_hasSupportBackgroundField
   have _ := @Label.RChoice.ChainHyp.exists_chainOuterMember_eq
   have _ := @Label.RChoice.ChainHyp.exists_chainBoxMember_eq
   sorry
