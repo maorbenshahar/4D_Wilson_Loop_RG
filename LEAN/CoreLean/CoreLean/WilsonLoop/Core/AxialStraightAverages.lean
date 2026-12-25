@@ -1,7 +1,6 @@
 module
 
 public import CoreLean.AxialStraight
-public import CoreLean.WilsonLoop.Core.ActivitySumGeometry
 public import CoreLean.WilsonLoop.Core.AxialSmallnessBetweenOp
 public import CoreLean.WilsonLoop.Core.BondDeviationNorm
 public import CoreLean.WilsonLoop.Core.GridParentCentre

@@ -4,6 +4,8 @@ public import CoreLean.WilsonLoop.Core.AverageDomain
 public import CoreLean.WilsonLoop.Core.AxialSmallness
 public import CoreLean.WilsonLoop.Core.FieldAverageDomain
 public import CoreLean.WilsonLoop.Core.MultiscaleBridge
+public import CoreLean.WilsonLoop.Core.ParentGrid
+public import CoreLean.WilsonLoop.Lattice.BondEnds
 public import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
 
 /-!
@@ -31,6 +33,8 @@ blocks are upstream's box, and the average `stepAverage` at the bond is upstream
 * `CoreLean.WilsonLoop.Scales.bondPts`: the points of `T^{(n)}` in the two blocks of order one of
   a bond of `T^{(n+1)}`, with `CoreLean.WilsonLoop.Scales.mem_bondPts` and
   `CoreLean.WilsonLoop.Scales.bondPts_eq_union`, `B¹(c) = B¹(c₋) ∪ B¹(c₊)`.
+* `CoreLean.WilsonLoop.Scales.parent_add_unit_eq_or_of_mem_bondPts`: a bond of `T^{(n)}` with both
+  ends in `B¹(c)` lies in one block or runs from the block of `c₋` to that of `c₊` along `c`.
 * `CoreLean.WilsonLoop.Scales.mem_twoBlocks_centreChild_iff`: **upstream's two blocks of a bond
   are the two blocks of order one of its ends.**
 * `CoreLean.WilsonLoop.Scales.coe_stepAverage_eq_avgM_centreChild`: at small plaquettes in the two
@@ -147,6 +151,34 @@ theorem blockPts_subset_bondPts {c : Fin 4 × Site (S.cellNum (n + 1))}
   rw [bondPts_eq_union]
   rcases hy with rfl | rfl
   exacts [Finset.subset_union_left, Finset.subset_union_right]
+
+/-- **The bonds of the two blocks of a coarse bond** (Core, `def:bonds`, `B¹_c`): a bond
+`(x, x + e_μ)` of `T^{(n)}` with both ends in `B¹(c)`, `c = (ρ, c₋)` a bond of `T^{(n+1)}`, has
+both ends in one block of order one, or runs from the block of `c₋` to that of `c₊ = c₋ + e_ρ`
+in the direction `μ = ρ`: a step `e_μ` moves the parent by `0` or `e_μ`
+(`CubeGrid.parent_add_unit`), and a bond of `T^{(n+1)}`, which has at least three points on a
+side, is determined by its ends (`bond_eq_of_ends_eq`). -/
+theorem parent_add_unit_eq_or_of_mem_bondPts {c : Fin 4 × Site (S.cellNum (n + 1))}
+    {μ : Fin 4} {x : Site (S.cellNum n)} (hx : x ∈ S.bondPts hn c)
+    (hx' : x + unit _ μ ∈ S.bondPts hn c) :
+    parent (S.cells n (by omega)) (S.cells (n + 1) hn) (x + unit _ μ) =
+        parent (S.cells n (by omega)) (S.cells (n + 1) hn) x ∨
+      μ = c.1 ∧ parent (S.cells n (by omega)) (S.cells (n + 1) hn) x = c.2 ∧
+        parent (S.cells n (by omega)) (S.cells (n + 1) hn) (x + unit _ μ) =
+          c.2 + unit _ c.1 := by
+  have hdvd := S.cells_side_dvd_cells (Nat.le_of_succ_le hn) hn n.le_succ
+  rcases CubeGrid.parent_add_unit hdvd x μ with h | h
+  · exact .inl h
+  have h' : (show Site (S.cellNum (n + 1)) from
+        parent (S.cells n (by omega)) (S.cells (n + 1) hn) (x + unit _ μ)) =
+      (show Site (S.cellNum (n + 1)) from
+        parent (S.cells n (by omega)) (S.cells (n + 1) hn) x) + unit (S.cellNum (n + 1)) μ := h
+  have hb := bond_eq_of_ends_eq (S.three_le_cellNum_succ hn) (c := c)
+    (c' := (μ, show Site (S.cellNum (n + 1)) from
+      parent (S.cells n (by omega)) (S.cells (n + 1) hn) x))
+    (mem_bondPts.1 hx) ((mem_bondPts.1 hx').imp h'.symm.trans h'.symm.trans)
+  obtain ⟨rfl, h1⟩ := Prod.ext_iff.1 hb
+  exact .inr ⟨rfl, h1, h'.trans (congrArg (· + unit (S.cellNum (n + 1)) c.1) h1)⟩
 
 /-- **The centres of the two blocks of a bond of `T^{(n+1)}`**: the centre of the block of
 `y + e_μ` is the centre of the block of `y` shifted by `L e_μ`. -/

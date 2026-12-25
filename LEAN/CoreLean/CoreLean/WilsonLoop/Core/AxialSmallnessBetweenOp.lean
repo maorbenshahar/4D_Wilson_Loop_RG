@@ -1,8 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ActivitySumGeometry
 public import CoreLean.WilsonLoop.Core.AxialSmallnessOp
-public import CoreLean.WilsonLoop.Lattice.BondEnds
 
 /-!
 # A bond between the two blocks of a coarse bond, in the operator norm, uniformly in `L`
@@ -22,8 +20,6 @@ of `lem:axial-smallness` in the operator norm, uniformly in `L`, and with the ca
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Scales.parent_add_unit_eq_or_of_mem_bondPts`: a bond of `T^{(n)}` with both
-  ends in `B¹(c)` lies in one block or runs from the block of `c₋` to that of `c₊` along `c`.
 * `CoreLean.WilsonLoop.norm_mul_mul_sub_mul_mul_le`: products of three unitary matrices differ
   by at most the sum of the differences of their factors.
 * `CoreLean.WilsonLoop.norm_val_sub_hol_stair_le`: on the lattice, the bond from the first block
@@ -49,9 +45,6 @@ of `lem:axial-smallness` in the operator norm, uniformly in `L`, and with the ca
   (`GaugeGroup.IsLogRadius`).  Upstream's own estimates of the average
   (`MeanTransports.GaugeGroup'.avg_path_factor`, `LatticeKappa.axial_between_lattice`) choose
   their radius after the index types of the average, so after `L`, and are not used.
-* **Homes.**  `Scales.parent_add_unit_eq_or_of_mem_bondPts` belongs next to `Scales.bondPts`
-  (`Core/AxialSmallnessBetween.lean`); it is here because it uses `CubeGrid.parent_add_unit`
-  (`Core/ActivitySumGeometry.lean`), which that file does not import.
 
 ## References
 
@@ -79,44 +72,6 @@ open LatticePaths LatticeKappa BlockPaths BlockHolonomies RelativeAverage AxialR
   AxialStraightLattice AverageHolo
 
 namespace WilsonLoop
-
-/-! ### The bonds of the two blocks of a coarse bond -/
-
-namespace Scales
-
-open CubeGrid
-
-variable {S : Scales} {n : ℕ} (hn : n + 1 ≤ S.k)
-
-/-- **The bonds of the two blocks of a coarse bond** (Core, `def:bonds`, `B¹_c`): a bond
-`(x, x + e_μ)` of `T^{(n)}` with both ends in `B¹(c)`, `c = (ρ, c₋)` a bond of `T^{(n+1)}`, has
-both ends in one block of order one, or runs from the block of `c₋` to that of `c₊ = c₋ + e_ρ`
-in the direction `μ = ρ`: a step `e_μ` moves the parent by `0` or `e_μ`
-(`CubeGrid.parent_add_unit`), and a bond of `T^{(n+1)}`, which has at least three points on a
-side, is determined by its ends (`bond_eq_of_ends_eq`). -/
-theorem parent_add_unit_eq_or_of_mem_bondPts {c : Fin 4 × Site (S.cellNum (n + 1))}
-    {μ : Fin 4} {x : Site (S.cellNum n)} (hx : x ∈ S.bondPts hn c)
-    (hx' : x + unit _ μ ∈ S.bondPts hn c) :
-    parent (S.cells n (by omega)) (S.cells (n + 1) hn) (x + unit _ μ) =
-        parent (S.cells n (by omega)) (S.cells (n + 1) hn) x ∨
-      μ = c.1 ∧ parent (S.cells n (by omega)) (S.cells (n + 1) hn) x = c.2 ∧
-        parent (S.cells n (by omega)) (S.cells (n + 1) hn) (x + unit _ μ) =
-          c.2 + unit _ c.1 := by
-  have hdvd := S.cells_side_dvd_cells (Nat.le_of_succ_le hn) hn n.le_succ
-  rcases CubeGrid.parent_add_unit hdvd x μ with h | h
-  · exact .inl h
-  have h' : (show Site (S.cellNum (n + 1)) from
-        parent (S.cells n (by omega)) (S.cells (n + 1) hn) (x + unit _ μ)) =
-      (show Site (S.cellNum (n + 1)) from
-        parent (S.cells n (by omega)) (S.cells (n + 1) hn) x) + unit (S.cellNum (n + 1)) μ := h
-  have hb := bond_eq_of_ends_eq (S.three_le_cellNum_succ hn) (c := c)
-    (c' := (μ, show Site (S.cellNum (n + 1)) from
-      parent (S.cells n (by omega)) (S.cells (n + 1) hn) x))
-    (mem_bondPts.1 hx) ((mem_bondPts.1 hx').imp h'.symm.trans h'.symm.trans)
-  obtain ⟨rfl, h1⟩ := Prod.ext_iff.1 hb
-  exact .inr ⟨rfl, h1, h'.trans (congrArg (· + unit (S.cellNum (n + 1)) c.1) h1)⟩
-
-end Scales
 
 /-! ### Products of unitary matrices -/
 

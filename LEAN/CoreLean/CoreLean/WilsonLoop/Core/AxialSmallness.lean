@@ -29,8 +29,6 @@ one block, and `exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage_of
   block of order one differ by the unit vector of the bond.
 * `CoreLean.WilsonLoop.Scales.plaqBoundHS_regB_blockCentre_of_parent_eq`: the plaquettes of
   upstream's block of the centre of a block of order one are plaquettes with corners in the block.
-* `CoreLean.WilsonLoop.Scales.sqrt_mul_le_of_mul_le`: at plaquettes `α L⁻²` with
-  `(3/2) √N α ≤ ρ` the quotients of the paths of a block lie within `ρ`.
 
 ## Implementation notes
 
@@ -139,20 +137,6 @@ theorem plaqBoundHS_regB_blockCentre_of_parent_eq {G : GaugeGroup N} {V : GField
       (plaqDev V (x, μ, ν) : ℝ) ≤ α) :
     PlaqBoundHS V.toConfig (RegB (S.blockCentre n hn z) ((S.L - 1) / 2)) α :=
   fun μ ν x hx ↦ hP x μ ν fun _ hw ↦ S.parent_eq_of_mem_regB_blockCentre hn (hx.mem hw)
-
-variable (S) in
-/-- **The quotients of the paths of a block at plaquettes `α L⁻²`** (Core, the proof of
-`lem:axial-smallness`): for `α ≥ 0` with `(3/2) √N α ≤ ρ` the bound `√N · 6h² (α L⁻²)`,
-`h = (L - 1)/2`, of `Scales.meanDomain_of_plaqBoundHS` is at most `ρ`, since `4h² ≤ L²`. -/
-theorem sqrt_mul_le_of_mul_le {ρ α : ℝ} (hα : 0 ≤ α) (h : 3 / 2 * (Real.sqrt N * α) ≤ ρ) :
-    Real.sqrt N * (6 * (((S.L - 1) / 2 : ℕ) : ℝ) ^ 2 * (α * ((S.L : ℝ) ^ 2)⁻¹)) ≤ ρ := by
-  have hL : ((2 * ((S.L - 1) / 2) + 1 : ℕ) : ℝ) = S.L :=
-    congrArg Nat.cast S.L_eq_two_mul_blockRadius_add_one.symm
-  have hL0 : (S.L : ℝ) ≠ 0 := by exact_mod_cast S.L_pos.ne'
-  have h1 := AxialStraightLattice.small_aux (h := (S.L - 1) / 2) (a0 := α)
-    (Real.sqrt_nonneg (N : ℝ)) (by positivity : 0 ≤ α * ((S.L : ℝ) ^ 2)⁻¹)
-    (by rw [hL]; field_simp)
-  linarith
 
 end Scales
 
