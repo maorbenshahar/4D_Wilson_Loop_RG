@@ -165,7 +165,9 @@ Dirichlet domain `W` (the remark before `lem:support-continuation`).  The condit
 `thm:walks`); the others of `FitsBlock` follow from `M ≥ L R₂ M₁`.  The separation `RM ≥ 6LR₁M₁` of
 `lem:base-setting` follows from `M ≥ L R₂ M₁` and `R ≥ 27` (`PropagatorNumbers.six_mul_le_mul`);
 its smallness `(20L + 3R₁)M₁L³a^v_0 ≤ c'_5` is one of the upper bounds on `a^v_0` of
-`thm:minimiser` which `MinimiserConstants` omits.
+`thm:minimiser` which `MinimiserConstants` omits.  So this `Prop` is the Core's claim at the Core's
+numbers only, not at every `K`, `P`, `Kd`: it is to be discharged as `∃ K P Kd` with the numbers
+the Core chooses, never as a statement for every `K` with `MinimiserConstants.IsMinimalOrbit`.
 
 A named `Prop`, as `MinimiserConstants.IsMinimalOrbit` is for `thm:minimiser`.  Upstream's
 `retained_support_with_continuation` gives the continued background field of

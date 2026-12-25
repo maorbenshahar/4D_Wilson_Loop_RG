@@ -10,7 +10,8 @@ The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `thm:background-field`) sta
 field with numbers `C_d ≥ 1`, `C'_d ≥ 1 + 4C_d`, `C_cf`, `B₆` and `B'_6` which depend on `L` and `G`
 only: the polydisc of the moved data is `‖B‖_∞ ≤ C_dε₁`, the constant of the data satisfies
 `C'_dε₁ ≤ a^v_1`, the constraint field is bounded by `C_cf‖B‖_∞` (`thm:background-field`(i)), and
-the fluctuation and its derivatives by `B₆‖B‖`, `B'_6‖B‖` (`eq:background-bounds`).  This file
+the fluctuation by `B₆‖B‖` (`eq:background-bounds`), and its derivative in `B` by `B₆` and, in
+the Hölder norm, by `B'_6` (`eq:background-derivative`).  This file
 bundles them, so that statements which read them at fixed values (the named `Prop`s of the support
 form, the hypotheses of the chain) carry one parameter `Kd : BackgroundFieldNumbers` instead of
 five numbers and their relations.
@@ -36,7 +37,7 @@ existentials.
 
 ## References
 
-* Core, `thm:background-field`, `eq:background-bounds`.
+* Core, `thm:background-field`, `eq:background-bounds`, `eq:background-derivative`.
 -/
 
 @[expose] public section
@@ -46,8 +47,9 @@ namespace CoreLean.WilsonLoop
 /-- **The numbers of `thm:background-field`** (Core): the factor `C_d ≥ 1` of the radius of the
 polydisc `‖B‖_∞ ≤ C_dε₁`, the factor `C'_d ≥ 1 + 4C_d` of the condition `C'_dε₁ ≤ a^v_1` on the
 constant of the data, the constant `C_cf > 0` of the bound `a_j‖𝔟_B(c)‖ ≤ C_cf‖B‖_∞` of the
-constraint field (`thm:background-field`(i)), and the constants `B₆, B'_6 ≥ 0` of the bounds
-`eq:background-bounds` of the fluctuation. -/
+constraint field (`thm:background-field`(i)), the constant `B₆ ≥ 0` of the bounds
+`eq:background-bounds` of the fluctuation and `eq:background-derivative` of its derivative, and the
+constant `B'_6 ≥ 0` of the Hölder bound of the derivative in `eq:background-derivative`. -/
 structure BackgroundFieldNumbers where
   /-- The factor `C_d` of the radius of the polydisc. -/
   Cd : ℝ
@@ -55,9 +57,9 @@ structure BackgroundFieldNumbers where
   Cd' : ℝ
   /-- The constant `C_cf` of the bound of the constraint field. -/
   Ccf : ℝ
-  /-- The constant `B₆` of `eq:background-bounds`. -/
+  /-- The constant `B₆` of `eq:background-bounds` and `eq:background-derivative`. -/
   B₆ : ℝ
-  /-- The constant `B'_6` of `eq:background-bounds`. -/
+  /-- The constant `B'_6` of the Hölder bound in `eq:background-derivative`. -/
   B₆' : ℝ
   /-- `C_d ≥ 1`. -/
   one_le_Cd : 1 ≤ Cd

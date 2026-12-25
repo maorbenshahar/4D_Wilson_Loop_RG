@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BondLogDeviation
 public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.DeviationTest
+public import CoreLean.WilsonLoop.Core.MinimiserSmallness
 public import CoreLean.WilsonLoop.Core.SupportBackgroundBase
 
 /-!
@@ -52,8 +53,8 @@ data `𝖵^c`, so that `B_1` vanishes there (the data `𝖵^Λ` and `𝖵^n` agr
   `MinimiserExists`; the theorems which provide them instantiate them.
 * **The logarithm of (H2)** is the series `bondLog`, which is `0` off its domain of convergence;
   (H2) therefore states, with the bounds of `B_Λ` and `B_1`, that their arguments lie in that
-  domain (`lem:logarithm`(i)).  With the smallness `C_dε₁ ≤ r_G`, a field of
-  `Label.RChoice.ChainHyp`, the arguments then lie in the ball of radius `r_G` about `1` where the
+  domain (`lem:logarithm`(i)).  Since `C_dε₁ ≤ C'_dε₁ ≤ a^v_1 ≤ r_G` (H1 and `thm:minimiser`,
+  `ChainHyp.Cd_mul_ε₁_le_r`), the arguments then lie in the ball of radius `r_G` about `1` where the
   Core reads its logarithm on `G` (`lem:logarithm`(ii), (iii); `ChainHyp.norm_box_sub_one_le`,
   `ChainHyp.norm_outer_sub_one_le`; see the docstring of `Label.RChoice.ChainHyp`).
 * **The field after the operation** `V_n` equals `V''` off the boxes in `𝒵` (the paragraph before
@@ -76,7 +77,7 @@ data `𝖵^c`, so that `B_1` vanishes there (the data `𝖵^Λ` and `𝖵^n` agr
 
 * Core, `prop:chain-identities`, (H1)–(H3), `eq:critical-expansion-smallness`, `def:chain-members`,
   `eq:chain-box-field`, `thm:background-field`(i), `lem:two-minimisers`, `lem:logarithm`,
-  `prop:chain-regular`, `eq:a-star`.
+  `thm:minimiser`.
 -/
 
 @[expose] public section
@@ -229,13 +230,14 @@ background `V^r_Λ` and the field `V_n` after the operation; with the number `ε
 `lem:critical-expansion`.
 * The field after the operation (the paragraph before `eq:chain-box-field`): `V_n = V''` on the
   bonds of `T^{(n)}` with an end in `𝒵` and none in `Λ_𝒳`.
+* The numbers of `𝔟`: `a^v_1 ≤ r_G`, as at the numbers of `thm:minimiser`.
 * (H1) `0 < ε₁ ≤ ε_⋆` and `C'_dε₁ ≤ a^v_1`, so that `thm:background-field` holds with `ε₁`; the data
   `𝖵^c`, `𝖵^Λ`, `𝖵^n` are regular with `ε₁` for the cut and the new sequence on their supports `W⁺`
   and `W⁺ ∪ 𝒵`; the averages `𝖵^Λ_𝒴` of `U_{n,Λ}` are regular with `ε₁` for the outer part of the
   cut sequence on `𝒴 ∩ W⁺`.
 * (H2) `B_Λ = (1/i) log(V_n(V^r_Λ)⁻¹)` and `B_1 = (1/i) log(𝖵^c(𝖵^Λ_𝒴)⁻¹)` are defined, and
   `‖B_Λ(c)‖ ≤ C_d ε₁` on the bonds of `T^{(n)}` with an end in `Λ_𝒳`, `‖B_1(c)‖ ≤ C_d ε₁` on the
-  bonds of the layers of the outer part; and `C_dε₁ ≤ r_G`.
+  bonds of the layers of the outer part.
 * (H3) `α₀`, `α₁` satisfy `eq:critical-expansion-smallness`, and `U_{1,2}` lies in the set `𝔘(α₀)`
   of the old sequence on `W⁺`.
 
@@ -245,13 +247,14 @@ in `SU(2)`, say).  The Core's (H2) presupposes that its logarithm is defined: (H
 bonds of the bounds (`bondDeviation_box_lt_one`, `bondDeviation_outer_lt_one`).  There
 `lem:logarithm`(iii) gives `‖W - 1‖ ≤ ‖B‖ ≤ C_dε₁`, and the Core reads the logarithm on `G` through
 `lem:logarithm`(ii), on the ball of radius `r_G` (where `(1/i) log W ∈ 𝔤`, which the gauge
-transformations with values in `G` of the identities need).  The Core's (H2) leaves the smallness
-`C_dε₁ ≤ r_G` which this needs implicit; it is the field `Cd_mul_ε₁_le_r`, and the ball is derived
-(`ChainHyp.norm_box_sub_one_le`, `ChainHyp.norm_outer_sub_one_le`).  Where the Core verifies (H2)
-(`prop:chain-regular`, "The fields") the fields are bounded by numbers such as `a_⋆` which
-`eq:a-star` makes at most `r_G`; the stated bound `C_dε₁`, with
-`ε₁ = max{4L², 5C_s}B₃a_⋆ ≤ L²m_⋆`, is at most `r_G` once the minimum of `eq:a-star`, which bounds
-`m_⋆`, also contains `r_G/(C_dL²)`, a number which depends on `L` and `G` only.
+transformations with values in `G` of the identities need).  The smallness `C_dε₁ ≤ r_G` which this
+needs follows from (H1) and `thm:minimiser`:
+`C_dε₁ ≤ C'_dε₁ ≤ a^v_1 ≤ ½a^v_0 ≤ ½L⁻²c'_4 ≤ ½c₂ ≤ r_G/(16√N L²)` (`ChainHyp.Cd_mul_ε₁_le_r`,
+`MinimiserConstants.a₁v_le_r`).  The structure does not see the numbers `K` of `thm:minimiser` from
+which those of `𝔟` come (`MinimiserConstants.cubeTestParams` sets `r = r_G` and `a^v_1 = K.a₁v`),
+so it asks `a^v_1 ≤ r_G` of the numbers of `𝔟` (`a₁v_le_r`), which `MinimiserConstants.a₁v_le_r`
+discharges at those numbers; the ball is then derived (`ChainHyp.norm_box_sub_one_le`,
+`ChainHyp.norm_outer_sub_one_le`).
 
 **The constants.**  `ε_⋆`, `Kd` and `K` are parameters here; `C_d ≥ 1` and `C'_d ≥ 1 + 4C_d` are
 fields of `Kd` (`BackgroundFieldNumbers`).  The identities (i), (ii) take them from named
@@ -303,12 +306,11 @@ structure ChainHyp (εStar : ℝ) (Kd : BackgroundFieldNumbers) (K : CriticalExp
   norm_outerField_le : ∀ j (hj : j ≤ C.k),
     ∀ b ∈ (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).layerBonds j hj,
       ‖hρ.chainOuterField 𝔟 hL V W₀ VΛ j b‖ ≤ Kd.Cd * ε₁
-  /-- (H2) The radius `C_dε₁` of the bounds is at most `r_G`, so that the arguments of the
-  logarithms lie in the ball of radius `r_G` about `1` on which the Core reads them on `G`
-  (`lem:logarithm`(ii), (iii)).  The Core's (H2) leaves this smallness implicit; where the Core
-  verifies (H2) (`prop:chain-regular`) it comes from the smallness `eq:a-star` of `a_⋆` (see the
-  docstring of the structure). -/
-  Cd_mul_ε₁_le_r : Kd.Cd * ε₁ ≤ 𝔟.r
+  /-- The bound `a^v_1` of the numbers of `𝔟` is at most `r_G`: a property of the numbers, not of
+  the fields, which holds at the numbers of `thm:minimiser` (`MinimiserConstants.a₁v_le_r`:
+  `a^v_1 ≤ ½a^v_0 ≤ ½c₂ ≤ r_G/(16√N L²)`), from which those of `𝔟` come
+  (`MinimiserConstants.cubeTestParams`). -/
+  a₁v_le_r : 𝔟.a₁v ≤ 𝔟.r
   /-- (H3) the smallness `eq:critical-expansion-smallness`. -/
   isSmall : K.IsSmall C.L (C.L ^ 𝔟.eMc) 𝔟.M₁ α₀ α₁
   /-- (H3) `U_{1,2}` lies in the set `𝔘(α₀)` of the old sequence on `W⁺`. -/
@@ -335,6 +337,12 @@ theorem Cd_mul_ε₁_nonneg : 0 ≤ Kd.Cd * ε₁ :=
 /-- `C_dε₁ ≤ a^v_1`, as `C_dε₁ ≤ C'_dε₁ ≤ a^v_1`. -/
 theorem Cd_mul_ε₁_le_a₁v : Kd.Cd * ε₁ ≤ 𝔟.a₁v :=
   Kd.Cd_mul_le_of_Cd'_mul_le H.ε₁_pos.le H.Cd'_mul_le
+
+/-- **The radius of (H2) is at most `r_G`**: `C_dε₁ ≤ C'_dε₁ ≤ a^v_1 ≤ r_G` (H1 and the numbers of
+`thm:minimiser`, `MinimiserConstants.a₁v_le_r`), so that the arguments of the logarithms of (H2)
+lie in the ball of radius `r_G` on which the Core reads them on `G` (`lem:logarithm`(ii)). -/
+theorem Cd_mul_ε₁_le_r : Kd.Cd * ε₁ ≤ 𝔟.r :=
+  H.Cd_mul_ε₁_le_a₁v.trans H.a₁v_le_r
 
 /-- (H2) `‖V_n(V^r_Λ)⁻¹ - 1‖ ≤ r_G` at a bond of `T^{(n)}` with an end in `Λ_𝒳`: on the domain
 of the series, `‖V_n(V^r_Λ)⁻¹ - 1‖ ≤ ‖B_Λ‖ ≤ C_dε₁ ≤ r_G` (`lem:logarithm`(iii)). -/
