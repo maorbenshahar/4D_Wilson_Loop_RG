@@ -160,8 +160,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
     ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∃ T : TermConstants, ∀ CW : ℝ, 0 ≤ CW →
       (∀ m n : ℕ, m < n → |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
         2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
-      P.ExistsWLConstruction T CW fun rg ↦
-        rg.HasStoppingTermEstimates Λstar ∧ rg.HasTwoRunTermBounds Λstar := by
+      P.ExistsWLConstruction T CW fun w ↦
+        w.rg.HasStoppingTermEstimates Λstar ∧ w.rg.HasTwoRunTermBounds Λstar := by
   -- Proved infrastructure built for this statement, recorded here so that the dependency graph
   -- shows it until the steps that use it are stated (the items refer to the target proof tree of
   -- `Proof/Construction.lean`).
@@ -199,7 +199,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   --   that torus, `κ = ∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)`, and the hypotheses of the run (`IsRunData`,
   --   `HasRegularHistories`, `HasTermHistories`, `HasRIntegralsSteps`);
   -- * the terms `T` of `exists_stoppingTerms` pinned to `stoppingTermsOfRun` of that run (they are
-  --   existential now; the predicate of `ExistsWLConstruction` sees `rg` only, not `𝔇`, `β^c`);
+  --   existential now; the predicate of `ExistsWLConstruction` sees the whole construction
+  --   `ZeroCouplingSetting.WLConstruction`, with its `PC`, `β^c` and `𝔇`);
   -- * the form of the loop on `ℓ₀`: the leading words of `sec:coarse-loop`, `E_const`, `Q`
   --   (`def:dressed-loop`, `thm:inductive-step`), and the costs `C_{A,n} ≤ C_w L⁴ (M R_n)⁴` of the
   --   attached weights (`eq:attached-weight`, `eq:attached-condition`);

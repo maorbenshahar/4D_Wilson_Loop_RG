@@ -114,12 +114,12 @@ theorem exists_isWLConstruction_boundAndLimit_of_window [ConnectedSpace G.carrie
     ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∃ T : TermConstants, ∀ CW : ℝ, 0 ≤ CW →
       (∀ m n : ℕ, m < n → |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
         2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
-      P.ExistsWLConstruction T CW fun rg ↦ BoundAndLimit rg Λstar ∧ Nonvanishing rg Λstar := by
+      P.ExistsWLConstruction T CW fun w ↦ BoundAndLimit w.rg Λstar ∧ Nonvanishing w.rg Λstar := by
   have := hsimple.neZero
   filter_upwards [exists_isWLConstruction_uniformBound_of_window G hsimple Λstar L hΛ hOdd hL]
     with P ⟨T, h⟩
-  exact ⟨T, fun CW hCW hwin ↦ (h CW hCW hwin).mono fun _ _ _ _ hrg h ↦
-    ⟨RGConstruction.boundAndLimit_of hrg.couplingFlow h.1 h.2.1, h.2.2⟩⟩
+  exact ⟨T, fun CW hCW hwin ↦ (h CW hCW hwin).mono fun w h ↦
+    ⟨RGConstruction.boundAndLimit_of w.isWLConstruction.couplingFlow h.1 h.2.1, h.2.2⟩⟩
 
 /-- **Theorem 1.5 of [WL]** (Uniform Bound and Limit), with the Nonvanishing proposition of [WL],
 for the construction of [WL].  For every `Λ_* ≥ 2` and every odd blocking factor
@@ -155,7 +155,8 @@ theorem boundAndLimit [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
       (ZeroCouplingSetting.wlRegime_le_regime G L),
     exists_isWLConstruction_boundAndLimit_of_window G hsimple Λstar L hΛ hOdd hL]
     with P ⟨CW, hCW, hwin⟩ ⟨T, h⟩
-  exact ⟨T, (h CW hCW hwin).exists_isWLConstruction⟩
+  obtain ⟨⟨PC, βc, 𝔇, rg, hrg⟩, hQ⟩ := (h CW hCW hwin).exists_wlConstruction
+  exact ⟨T, PC, βc, 𝔇, rg, hrg, hQ⟩
 
 /-- **Theorem 1.5 of [WL] and the Nonvanishing proposition for some RG construction**: the
 headline `boundAndLimit` at one setting of `ZeroCouplingSetting.wlRegime`

@@ -286,13 +286,13 @@ theorem exists_isWLConstruction_stoppingEstimates_of_window (G : GaugeGroup N)
     ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∃ T : TermConstants, ∀ CW : ℝ, 0 ≤ CW →
       (∀ m n : ℕ, m < n → |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
         2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
-      P.ExistsWLConstruction T CW fun rg ↦
-        rg.HasStoppingEstimates Λstar ∧ rg.HasTwoRunBounds Λstar := by
+      P.ExistsWLConstruction T CW fun w ↦
+        w.rg.HasStoppingEstimates Λstar ∧ w.rg.HasTwoRunBounds Λstar := by
   have := hsimple.neZero
   filter_upwards
     [exists_isWLConstruction_stoppingTermEstimates_of_window G hsimple Λstar L hΛ hOdd hL]
     with P ⟨T, hP⟩
-  exact ⟨T, fun CW hCW hW ↦ (hP CW hCW hW).mono fun _ _ _ _ _ h ↦
+  exact ⟨T, fun CW hCW hW ↦ (hP CW hCW hW).mono fun _ h ↦
     ⟨h.1.hasStoppingEstimates, h.2.hasTwoRunBounds⟩⟩
 
 /-- **The construction of [WL] and its results** (named after the first of its three conclusions,
@@ -338,12 +338,12 @@ theorem exists_isWLConstruction_uniformBound_of_window (G : GaugeGroup N)
     ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∃ T : TermConstants, ∀ CW : ℝ, 0 ≤ CW →
       (∀ m n : ℕ, m < n → |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
         2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
-      P.ExistsWLConstruction T CW fun rg ↦
-        rg.UniformBound Λstar ∧ rg.CutoffComparison Λstar ∧ Nonvanishing rg Λstar := by
+      P.ExistsWLConstruction T CW fun w ↦
+        w.rg.UniformBound Λstar ∧ w.rg.CutoffComparison Λstar ∧ Nonvanishing w.rg Λstar := by
   have := hsimple.neZero
   filter_upwards [exists_isWLConstruction_stoppingEstimates_of_window G hsimple Λstar L hΛ hOdd hL]
     with P ⟨T, hP⟩
-  exact ⟨T, fun CW hCW hW ↦ (hP CW hCW hW).mono fun _ _ _ _ _ h ↦
+  exact ⟨T, fun CW hCW hW ↦ (hP CW hCW hW).mono fun _ h ↦
     ⟨h.1.uniformBound, h.2.cutoffComparison, h.1.nonvanishing⟩⟩
 
 end WilsonLoop

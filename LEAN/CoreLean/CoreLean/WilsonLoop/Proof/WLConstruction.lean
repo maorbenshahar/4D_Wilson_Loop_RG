@@ -44,6 +44,8 @@ properties.  The predicate is stated relative to
   `|β^c_{k+1}| ≤ C₉ C_δ E^c_0 ĝ_{k+1}^{κ₀-4}` for the constants of the terms (`TermConstants`).
 * `RGConstruction.invSq`: `x_k = g_k⁻²`.
 * `RGConstruction.IsWLConstruction`: **the construction of [WL]**.
+* `ZeroCouplingSetting.WLConstruction`: a construction of [WL] at a setting, bundled with the data
+  of the predicate (the constants `PC`, `β^c`, the run data `𝔇`).
 * `ZeroCouplingSetting.ExistsWLConstruction`: with the constants fixed before `γ`, there is a
   construction of [WL] with a given property at every small `γ > 0`.
 
@@ -632,12 +634,35 @@ namespace ZeroCouplingSetting
 
 variable {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier] {L : ℕ} [NeZero L]
 
+/-- **A construction of [WL] at the setting `P`** ([WL] `def:construction`), with the data which
+`RGConstruction.IsWLConstruction` is relative to: the constants `PC` of the construction after the
+choice of `γ` ([WL] `app:constants`, stage 6), the coefficients `β^c` of the second family, the run
+data `𝔇` of the tubes (`ParameterConstants.RunFamily`), and an RG construction which is the
+construction of [WL] with these data and the constants `T` of the terms.
+
+The statements about the construction of [WL] are statements about these bundles, not about the
+RG construction alone: [WL] reads its estimates off the densities of the run (`thm:densities`,
+`thm:stopping-identity`), which are formed with `PC`, `β^c` and `𝔇`. -/
+structure WLConstruction (P : ZeroCouplingSetting G L) (T : TermConstants) where
+  /-- The constants of the construction after the choice of `γ`. -/
+  PC : ParameterConstants L
+  /-- The coefficients `β^c_{k+1}` of the second family ([WL] `eq:beta-definition`). -/
+  βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ
+  /-- The run data of the tubes on every tube setting. -/
+  runFamily : PC.RunFamily G
+  /-- The RG construction. -/
+  rg : RGConstruction G L
+  /-- It is the construction of [WL] with these data ([WL] `def:construction`). -/
+  isWLConstruction : rg.IsWLConstruction PC T P βc runFamily
+
 /-- **Constructions of [WL] at the setting `P` for all small `γ > 0`, with one choice of the
 constants before `γ`.** Given the constants `T` of the terms and the window constant `C_W`,
 choose a single `C` with this `C_W` satisfying `ConstructionExponents.IsStageZero`. For every
-small `γ > 0` the coupling conditions hold, and there are coefficients `β^c` of the second
-family, run data `𝔇` of the tubes and an RG construction of [WL] with these data
-(`RGConstruction.IsWLConstruction`) and property `Q`.
+small `γ > 0` the coupling conditions hold, and there is a construction of [WL] at `P`
+(`ZeroCouplingSetting.WLConstruction`: coefficients `β^c` of the second family, run data `𝔇` of
+the tubes and an RG construction of [WL] with these data, `RGConstruction.IsWLConstruction`) with
+the constants `C` at `γ` and the property `Q`.  The property sees the whole construction, so that
+it can speak of the densities of its run, not only of the RG construction.
 
 Here `C` comes after `T` and `C_W`, so its exponents, `eM₂` and `γ_♯` may depend on both.
 [WL] `app:constants` fixes the exponents at stage 0 and `M₂ = L^{eM₂}` at stage 3, before `T`
@@ -651,35 +676,30 @@ Thus `C₉ C_δ E^c_0 γ^{κ₀ - 4}` bounds `|β^c_{k+1}|` with a fixed coeffic
 with `γ` ([WL] `prop:coefficients`(i)). As in `FlowConstants`, `C.δ` is a fixed upper bound for
 the function `δ'(γ)` of that proposition, valid for all sufficiently small `γ`. -/
 def ExistsWLConstruction (P : ZeroCouplingSetting G L) (T : TermConstants) (CW : ℝ)
-    (Q : RGConstruction G L → Prop) : Prop :=
+    (Q : P.WLConstruction T → Prop) : Prop :=
   ∃ C : PreCouplingConstants L, C.CW = CW ∧ C.toConstructionExponents.IsStageZero ∧
     ∀ᶠ γ in 𝓝[>] 0, ∃ hγ : C.IsSmallCoupling γ,
-      let PC := C.toParameterConstants γ hγ
-      ∃ (βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ) (𝔇 : PC.RunFamily G) (rg : RGConstruction G L),
-        rg.IsWLConstruction PC T P βc 𝔇 ∧ Q rg
+      ∃ w : P.WLConstruction T, w.PC = C.toParameterConstants γ hγ ∧ Q w
 
 namespace ExistsWLConstruction
 
 variable {P : ZeroCouplingSetting G L} {T : TermConstants} {CW : ℝ}
-  {Q Q' : RGConstruction G L → Prop}
+  {Q Q' : P.WLConstruction T → Prop}
 
 /-- A property of the constructions of [WL] at `P` which follows from `Q` for them. -/
-theorem mono (h : P.ExistsWLConstruction T CW Q)
-    (hQ : ∀ ⦃PC : ParameterConstants L⦄ ⦃βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ⦄ ⦃𝔇 : PC.RunFamily G⦄
-      ⦃rg : RGConstruction G L⦄, rg.IsWLConstruction PC T P βc 𝔇 → Q rg → Q' rg) :
+theorem mono (h : P.ExistsWLConstruction T CW Q) (hQ : ∀ w, Q w → Q' w) :
     P.ExistsWLConstruction T CW Q' := by
   obtain ⟨C, hCW, hstage, hC⟩ := h
   refine ⟨C, hCW, hstage, ?_⟩
-  filter_upwards [hC] with γ ⟨hγ, βc, 𝔇, rg, hrg, hQrg⟩
-  exact ⟨hγ, βc, 𝔇, rg, hrg, hQ hrg hQrg⟩
+  filter_upwards [hC] with γ ⟨hγ, w, hw, hQw⟩
+  exact ⟨hγ, w, hw, hQ w hQw⟩
 
 /-- The construction at one `γ`, forgetting the window constant and stage 0 bounds. -/
-theorem exists_isWLConstruction (h : P.ExistsWLConstruction T CW Q) :
-    ∃ (PC : ParameterConstants L) (βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ) (𝔇 : PC.RunFamily G)
-      (rg : RGConstruction G L), rg.IsWLConstruction PC T P βc 𝔇 ∧ Q rg :=
-  let ⟨C, _, _, hC⟩ := h
-  let ⟨γ, hγ, hrg⟩ := hC.exists
-  ⟨C.toParameterConstants γ hγ, hrg⟩
+theorem exists_wlConstruction (h : P.ExistsWLConstruction T CW Q) :
+    ∃ w : P.WLConstruction T, Q w :=
+  let ⟨_, _, _, hC⟩ := h
+  let ⟨_, _, w, _, hQ⟩ := hC.exists
+  ⟨w, hQ⟩
 
 end ExistsWLConstruction
 
@@ -800,7 +820,7 @@ theorem exists_isWLConstruction (G : GaugeGroup N) [CompactSpace G.carrier]
   filter_upwards [(exists_abs_sum_zeroCouplingCoeff_sub_le hsimple).filter_mono
       (ZeroCouplingSetting.wlRegime_le_regime G L),
     exists_isWLConstruction_of_window G hsimple Λstar L hΛ hOdd hL] with P ⟨CW, hCW, hwin⟩ ⟨T, h⟩
-  obtain ⟨PC, βc, 𝔇, rg, hrg, -⟩ := (h CW hCW hwin).exists_isWLConstruction
+  obtain ⟨⟨PC, βc, 𝔇, rg, hrg⟩, -⟩ := (h CW hCW hwin).exists_wlConstruction
   exact ⟨T, PC, βc, 𝔇, rg, hrg⟩
 
 end WilsonLoop
