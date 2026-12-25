@@ -44,6 +44,7 @@ remainders `eq:step-remainder`), and the insertion bound `eq:insertion-bound`, f
   `Σ_{1 ≤ j ≤ n} ε_j(𝒞, T)` and `C_lt τ̂_j²` of `eq:scalar-bounds` and the coefficients of
   `eq:insertion-bound`.
 * `Tube.stoppingCouplingInvSq`: `γ_q⁻² = ḡ⁻² + b j_q - C_W` (`eq:stopping-coupling`).
+* `DressedRunConstants.AmplitudeLE`: the order of the constants of the class by their amplitudes.
 * `ParameterConstants.TubeSetting.IsEnsembleDressedAt`: **the ensemble is dressed at the step `n`**
   ([WL], after `def:dressed-loop`), on the run of a chain run, with the normalisation of the step
   factors of an RG construction and the bounds of the run.
@@ -53,6 +54,8 @@ remainders `eq:step-remainder`), and the insertion bound `eq:insertion-bound`, f
 * `Density.backgroundField_initialTerm`: the background of the term of `ϱ₀` is its field `V₀`.
 * `ParameterConstants.TubeSetting.ensembleObservable_eq_leadingWord`: `W_𝒞` is the product of the
   leading words of the loops (`Ensemble.prod_ntrL_toHom_hol_eq_observable`).
+* `ConstructionConstants.zpow_γsharp_le_stoppingCouplingInvSq_tube`: `γ_q ≤ γ_♯(c)` for the tube
+  of a target at every level `q ≥ q_♯(c, ḡ)`.
 * `ParameterConstants.TubeSetting.isDressedAt_zero`, `isEnsembleDressedAt_zero`: **the ensemble is
   dressed at the step `0`** ([WL], the remark after `def:dressed-loop`).
 * `ParameterConstants.TubeSetting.exists_isEnsembleDressedAt_succ`: **[WL] `thm:inductive-step`**,
@@ -73,7 +76,10 @@ remainders `eq:step-remainder`), and the insertion bound `eq:insertion-bound`, f
   those of the second kind bound `γ_q` in terms of `c_𝒞`).  The statements give them existentially
   with the constants of the class, after the constants `PC` and before the RG construction.
   `γ_q ≤ γ_♯(c)` is `γ_♯(c)⁻² ≤ γ_q⁻²` (`Tube.stoppingCouplingInvSq`),
-  which `Parameters.stoppingCoupling_le` derives from `q ≥ q_♯(c, ḡ)`.
+  which `Parameters.stoppingCoupling_le` derives from `q ≥ q_♯(c, ḡ)`.  For the tube of a target
+  the constants `b`, `C_W` of the tube are those of `thm:coupling-flow` in `Parameters`
+  (`ConstructionConstants.stoppingCouplingInvSq_tube`,
+  `ConstructionConstants.zpow_γsharp_le_stoppingCouplingInvSq_tube`).
 * **The ensemble.**  The loops are those of an ensemble `𝒞` on the lattice of the order
   `j₀ = K - q` of the torus (the lattice `𝕋_q` of the loops at the level `q`), read on the fine
   lattice by `refinePath` (`loopPath`), with the representations of the ensemble; the observable
@@ -96,12 +102,16 @@ remainders `eq:step-remainder`), and the insertion bound `eq:insertion-bound`, f
 * **Quantifiers** ([WL] `def:dressed-loop`(v), `app:constants`, `cor:dressed-every-step`): the
   constants of the class are chosen after the constants `PC` of the construction and `Λ_*`, as a
   function of `c_𝒞`, before the RG construction `rg`, the tube, the cutoff, the run, the level, the
-  number of loops and the loops.  [WL] (v) asks them
-  nondecreasing in `c_𝒞`; this is not yet part of the statements.
+  number of loops and the loops.  [WL] fixes the reserve and the rates with `Λ_*`
+  (`app:constants`) and asks the other constants nondecreasing in `c_𝒞` ((v)): the function
+  `c_𝒞 ↦ c` is monotone on `[0, ∞)` for the order which compares the amplitudes of constants with
+  the same reserve and rates (`DressedRunConstants.AmplitudeLE`), so that the reserve and the
+  rates are the same for every `c_𝒞 ≥ 0`.
 * **The collar of the marks** at the step `n` of the run has `2(⌊R_n/8⌋ + 1)` layers, with the
   cube size `R_n` of the step (`cubeRange`): [WL]'s collar has `2𝗊_n` layers with the range
-  `𝗊_n = ⌈(r_m + R_K + 1)/M⌉ ≤ ⌊R_n/8⌋ + 1` of the step (`lem:regions`(iii)), which the run does
-  not record, so that the marks of the run are at least [WL]'s.
+  `𝗊_n = ⌈(r_m + R_K + 1)/M⌉ ≤ ⌊R_n/8⌋ + 1` of the step (`lem:regions`(iii),
+  `stepRange_le_cubeRange`), which the run does not record, so that the marks of the run are at
+  least [WL]'s.
 * **The run** is that of a history of the tube which is a flow (`historyCoeff β x j = 0`), with
   run data whose numbers satisfy the Core's hypotheses at every step (`RunData.IsStepNumbers`), the
   setting of `isStepGaugeInvariant_carriedLoop_of_pos` (`Proof/NumeratorIntegral.lean`).
@@ -207,6 +217,39 @@ structure DressedRunConstants (Λ A₁ p₀ : ℝ) extends DressedLoopConstants 
   CS' : ℝ
   CS'_nonneg : 0 ≤ CS'
 
+namespace DressedRunConstants
+
+variable {Λ A₁ p₀ : ℝ}
+
+/-- **The order of the constants of the class by their amplitudes** ([WL] `def:dressed-loop`(v),
+`app:constants`): `c'` has the same reserve `ν` and rates (`c_att`, `c'_*`, and those of the small
+parameters and of the remainders) as `c`, and its other constants are at least those of `c`, so
+that its bounds are weaker.  [WL] fixes the reserve and the rates with `Λ_*` (for instance
+`c^T_E = ν/(128 M L)` and `c^Z = ν/(512 M)`), before the representations, and asks the other
+constants to be nondecreasing functions of `c_𝒞`: that is a function of `c_𝒞` monotone for this
+order. -/
+structure AmplitudeLE (c c' : DressedRunConstants Λ A₁ p₀) : Prop where
+  toDressedLoopConstants_eq : c.toDressedLoopConstants = c'.toDressedLoopConstants
+  params_le : c.params ≤ c'.params
+  remainder_le : c.remainder ≤ c'.remainder
+  Clt_le : c.Clt ≤ c'.Clt
+  Cχ_le : c.Cχ ≤ c'.Cχ
+  Catt_le : c.Catt ≤ c'.Catt
+  Cmark_le : c.Cmark ≤ c'.Cmark
+  CS'_le : c.CS' ≤ c'.CS'
+
+instance : Preorder (DressedRunConstants Λ A₁ p₀) where
+  le := AmplitudeLE
+  le_refl _ := ⟨rfl, le_rfl, le_rfl, le_rfl, le_rfl, le_rfl, le_rfl, le_rfl⟩
+  le_trans _ _ _ h h' := ⟨h.toDressedLoopConstants_eq.trans h'.toDressedLoopConstants_eq,
+    h.params_le.trans h'.params_le, h.remainder_le.trans h'.remainder_le, h.Clt_le.trans h'.Clt_le,
+    h.Cχ_le.trans h'.Cχ_le, h.Catt_le.trans h'.Catt_le, h.Cmark_le.trans h'.Cmark_le,
+    h.CS'_le.trans h'.CS'_le⟩
+
+theorem le_iff {c c' : DressedRunConstants Λ A₁ p₀} : c ≤ c' ↔ AmplitudeLE c c' := Iff.rfl
+
+end DressedRunConstants
+
 /-- **`L₀^× = 1.5 · 10⁶ u_⋆` at `Λ = 1`** ([WL] `eq:blocking-factor-condition`,
 `app:constants`): the two literals of `K_D` agree. -/
 theorem blockingConstant_eq_unitConstant : blockingConstant = 1500000 * unitConstant 1 := by
@@ -219,6 +262,30 @@ stopping index `j_q`.  The couplings `g_k`, `k ≤ K'`, of the histories of the 
 bounds on `γ_q` (`sec:results`). -/
 def Tube.stoppingCouplingInvSq {𝔠 : TubeClass} (T : Tube 𝔠) (jq : ℕ) : ℝ :=
   T.gbar ^ (-2 : ℤ) + T.b * jq - T.CW
+
+namespace ConstructionConstants
+
+variable {L : ℕ} {C : ConstructionConstants L} {gbar : ℝ} (hg : 0 < gbar) (hle : gbar ≤ C.γ₀)
+
+/-- **The constants `b`, `C_W` of the tube of a target are those of `thm:coupling-flow`**: for
+the tube of the target `ḡ`, the inverse square `γ_q⁻²` of [WL] `eq:stopping-coupling` is
+`ḡ⁻² + b j_q - C_W` with the `b` and `C_W` of the constants of the statement. -/
+@[simp]
+theorem stoppingCouplingInvSq_tube (jq : ℕ) :
+    (tube hg hle).stoppingCouplingInvSq jq =
+      gbar ^ (-2 : ℤ) + C.toParameters.b * jq - C.toParameters.CW :=
+  rfl
+
+/-- **`γ_q ≤ γ_♯(c)` for the tube of a target** ([WL] `eq:stopping-coupling-bound`,
+`eq:level-threshold-consequence`): at every level `q ≥ q_♯(c, ḡ)`, the coupling `γ_♯(c)` of the
+statement satisfies `γ_♯(c)⁻² ≤ γ_q⁻²` for the stopping index `j_q` of the statement. -/
+theorem zpow_γsharp_le_stoppingCouplingInvSq_tube {c : ℝ} {q : ℕ}
+    (hq : C.toParameters.constants.qsharp c gbar ≤ q) :
+    C.toParameters.γsharp c ^ (-2 : ℤ) ≤
+      (tube hg hle).stoppingCouplingInvSq (C.stoppingData.stoppingIndex gbar q) :=
+  C.toParameters.stoppingCoupling_le hg hle hq
+
+end ConstructionConstants
 
 variable [CompactSpace G.carrier] [NeZero N]
 
@@ -338,8 +405,8 @@ the local terms of the step `j` at a traversal are at most `C_lt τ̂_j²`, and 
 `eq:insertion-bound` are `C_χ ρ̃_n` with `ρ̃_n = ρ_n / min(α_{0,n}, α_{1,n})`, `C ρ̂_n`,
 `C ρ_{t,n}`, and `Σ_{1 ≤ j ≤ n} 2 C_{S'} L^{n-j} ρ_j e^{-c_att N^{(j)}/M}`, with the period
 `N^{(j)}` of the torus in units of the scale `j` (the torus is cubic).  The collar of the marks
-has `2(⌊R_n/8⌋ + 1)` layers, with the cube size `R_n` of the step (`cubeRange`), which contains
-[WL]'s collar of `2𝗊_n` layers (`lem:regions`(iii)). -/
+has `2(⌊R_n/8⌋ + 1)` layers, with the cube size `R_n` of the step, which contains [WL]'s collar of
+`2𝗊_n` layers (`stepRange_le_cubeRange`). -/
 def runBounds {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (x : ℕ → ℝ) {j₀ : ℕ}
     (E : Ensemble (S.cubeSystem.cellNum j₀) G) (n : ℕ) : DressedLoopBounds where
   constBound :=
@@ -414,14 +481,14 @@ theorem isEnsembleDressedAt_zero (rg : RGConstruction G L) (R : PC.ChainRun G tu
 /-- **[WL] `thm:inductive-step`, the inductive step, structural part** (`sorry`): for the constants
 `PC` of the construction and every `Λ_* ≥ 2` with `L ≥ L₀(Λ_*)`, there are a bound `γ₀ > 0` on the
 coupling, a positive nonincreasing bound `γ_♯(c)` on the coupling `γ_q` of the stopping scale, and
-constants of the class as a function of `c_𝒞`, such that for every RG construction, every tube with
-`ḡ ≤ γ₀`, every chain run along
-a flow, every level `q` and every ensemble of admissible loops on `𝕋_q` with `γ_q ≤ γ_♯(c_𝒞)`
-(`ḡ` and `q` "as in `thm:main`", [WL] `sec:results`) whose step factors are those of the
-construction recovered from the run, if the ensemble is dressed at a step `n < k ≤ K - j_q`, it is
-dressed at the step `n + 1` with the same constants: the normalisation gains the step factors
-`κ_{n+1}(C_i, χ_i)` of the construction, the scalar bound gains `ε_{n+1}(𝒞, T)`, and the insertion
-bound is that of the step `n + 1`.
+constants of the class as a nondecreasing function of `c_𝒞` whose reserve and rates do not
+depend on `c_𝒞` (`DressedRunConstants.AmplitudeLE`), such that for every RG construction, every
+tube with `ḡ ≤ γ₀`, every chain run along a flow, every level `q` and every ensemble of admissible
+loops on `𝕋_q` with `γ_q ≤ γ_♯(c_𝒞)` (`ḡ` and `q` "as in `thm:main`", [WL] `sec:results`) whose
+step factors are those of the construction recovered from the run, if the ensemble is dressed at a
+step `n < k ≤ K - j_q`, it is dressed at the step `n + 1` with the same constants: the
+normalisation gains the step factors `κ_{n+1}(C_i, χ_i)` of the construction, the scalar bound
+gains `ε_{n+1}(𝒞, T)`, and the insertion bound is that of the step `n + 1`.
 
 [WL] proves it in `sec:inductive-class`, by carrying the dressed loop through the operations of the
 step of the Core (`thm:step-identity`, `thm:step-density`) and of the operation (`thm:r-operation`).
@@ -435,7 +502,7 @@ theorem exists_isEnsembleDressedAt_succ [NeZero L] (PC : ParameterConstants L)
     (Λstar : ℝ) (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
     ∃ (γ₀ : ℝ) (γsharp : ℝ → ℝ) (c : ℝ → DressedRunConstants Λstar PC.A₁ PC.p₀),
       0 < γ₀ ∧ (∀ x, 0 ≤ x → 0 < γsharp x) ∧
-      (∀ x x', 0 ≤ x → x ≤ x' → γsharp x' ≤ γsharp x) ∧
+      AntitoneOn γsharp (Set.Ici 0) ∧ MonotoneOn c (Set.Ici 0) ∧
       ∀ (rg : RGConstruction G L) (tube : Tube PC.toTubeClass) (K : ℕ)
         (R : PC.ChainRun G tube K) (S : PC.TubeSetting) (hS : S.tube = tube ∧ S.K = K),
       S.tube.gbar ≤ γ₀ →
@@ -456,6 +523,9 @@ theorem exists_isEnsembleDressedAt_succ [NeZero L] (PC : ParameterConstants L)
   have _ :=
     @HistoryTests.StepIdentitySetting.word_oldBackground_fibreStep_eq_sum_of_holomorphicAlong.{0, 0}
   have _ := @carriedLoop_succ
+  -- The marks of the run are taken in the collar of `2(⌊R_n/8⌋ + 1)` layers, which contains
+  -- [WL]'s collar of `2𝗊_n` layers (`lem:regions`(iii)).
+  have _ := @stepRange_le_cubeRange
   sorry
 
 /-- **[WL] `cor:dressed-every-step`, dressed loops at every step, structural part**: under the
@@ -471,7 +541,7 @@ theorem exists_isEnsembleDressedAt [NeZero L] (PC : ParameterConstants L)
     (Λstar : ℝ) (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
     ∃ (γ₀ : ℝ) (γsharp : ℝ → ℝ) (c : ℝ → DressedRunConstants Λstar PC.A₁ PC.p₀),
       0 < γ₀ ∧ (∀ x, 0 ≤ x → 0 < γsharp x) ∧
-      (∀ x x', 0 ≤ x → x ≤ x' → γsharp x' ≤ γsharp x) ∧
+      AntitoneOn γsharp (Set.Ici 0) ∧ MonotoneOn c (Set.Ici 0) ∧
       ∀ (rg : RGConstruction G L) (tube : Tube PC.toTubeClass) (K : ℕ)
         (R : PC.ChainRun G tube K) (S : PC.TubeSetting) (hS : S.tube = tube ∧ S.K = K),
       S.tube.gbar ≤ γ₀ →
@@ -486,9 +556,9 @@ theorem exists_isEnsembleDressedAt [NeZero L] (PC : ParameterConstants L)
       (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt R q p.1 p.2) →
       ∀ (hG : G.LieInput) (n : ℕ) (hn : n ≤ S.k),
         S.IsEnsembleDressedAt rg R hS (c E.repConst) q hq E hG n hn := by
-  obtain ⟨γ₀, γsharp, c, hγ₀, hpos, hanti, hc⟩ :=
+  obtain ⟨γ₀, γsharp, c, hγ₀, hpos, hanti, hmono, hc⟩ :=
     exists_isEnsembleDressedAt_succ (G := G) PC Λstar hΛ hL
-  refine ⟨γ₀, γsharp, c, hγ₀, hpos, hanti,
+  refine ⟨γ₀, γsharp, c, hγ₀, hpos, hanti, hmono,
     fun rg tube K R S hS hg hx hnum hflow q hq hk E hE hγ hC hκ hG n ↦ ?_⟩
   induction n with
   | zero => exact S.isEnsembleDressedAt_zero rg R hS _ q hq E hG

@@ -226,6 +226,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- bounds of `eq:step-remainder`, and the bound `|Q_k(𝔅)| ≤ Π e^{θ(W)}` of the interactions
   -- (clause (i)).
   have _ := @ParameterConstants.TubeSetting.exists_isEnsembleDressedAt
+  -- For the tube of the target, its hypothesis `γ_q ≤ γ_♯(c_𝒞)` holds at every level
+  -- `q ≥ q_♯(c_𝒞, ḡ)` (`eq:level-threshold-consequence`), with the `b`, `C_W` of the statement.
+  have _ := @ConstructionConstants.zpow_γsharp_le_stoppingCouplingInvSq_tube
   have _ := @DressedLoopForm.IsDressed.norm_interaction_le.{0}
   -- Item 1: the bound of the corner coefficient of a gas, from which `ζ` is formed ([WL]
   -- `lem:coefficients`(ii)); the line coefficients are recorded below.

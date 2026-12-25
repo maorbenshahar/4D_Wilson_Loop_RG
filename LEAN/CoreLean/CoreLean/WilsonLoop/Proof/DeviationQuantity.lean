@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.InsertionGroups
 public import CoreLean.WilsonLoop.Proof.PlaquetteTest
+public import Mathlib.Algebra.Order.Floor.Div
 
 /-!
 # The quantities of the insertion bound — [WL] `eq:deviation-quantity`, `eq:tail-weights`,
@@ -32,7 +33,8 @@ with four quantities of the background `U_k` and of the label of the term:
   `CoreLean.WilsonLoop.deviationQuantity`: `max_p |U(∂p) - 1|`, `𝒫_t(𝔫)` and `δ*_𝔫(U)`.
 * `CoreLean.WilsonLoop.expDecay`, `CoreLean.WilsonLoop.setDist`: `e^{-r d}` at a distance in `ℕ∞`
   (`0` at `⊤`), and the fine `ℓ^∞`-distance between two sets of sites.
-* `CoreLean.WilsonLoop.cubeRange`: the bound `⌊R/8⌋ + 1` of the range of a step.
+* `CoreLean.WilsonLoop.stepRange`, `CoreLean.WilsonLoop.cubeRange`: the range
+  `𝗊 = ⌈(r_m + R_K + 1)/M⌉` of a step and its bound `⌊R/8⌋ + 1` by the cube size.
 * `CoreLean.WilsonLoop.collarCubes`, `CoreLean.WilsonLoop.markSum`: the cubes of the collar and
   `𝔪_k(𝔫)`.
 
@@ -40,6 +42,7 @@ with four quantities of the background `U_k` and of the label of the term:
 
 * `summable_tailWeight`, `deviationQuantity_nonneg`, `summable_deviationTerm`: the tail weights
   are summable for `η_w > 0`, so that `δ*` is a convergent sum of nonnegative terms.
+* `stepRange_le_cubeRange`: `𝗊_j ≤ ⌊R_j/8⌋ + 1` ([WL] `lem:regions`(iii)).
 
 ## Implementation notes
 
@@ -55,7 +58,7 @@ with four quantities of the background `U_k` and of the label of the term:
 ## References
 
 * [WL] `def:dressed-loop`(ii), `eq:deviation-quantity`, `eq:tail-weights`, `eq:marks`,
-  `app:constants`.
+  `lem:regions`(iii), `app:constants`.
 -/
 
 @[expose] public section
@@ -203,10 +206,29 @@ theorem setDist_empty_right (S : Finset (Site n)) : setDist S ∅ = ⊤ := by
 
 /-! ### The marks -/
 
-/-- **The bound of the range of a step by the cube size** `⌊R/8⌋ + 1` ([WL] `lem:regions`(iii)):
-the range `𝗊_j = ⌈(r_m + R_K + 1)/M⌉` of the step to `j` is at most `⌊R_j/8⌋ + 1`, so that the
-collar of `2(⌊R_j/8⌋ + 1)` layers contains that of `2𝗊_j` layers. -/
+/-- **The range of a step** `𝗊 = ⌈(r_m + R_K + 1)/M⌉` ([WL] `lem:regions`(iii)), in cubes of the
+block size `M`, for the range `r_m` of the mean of that step (`def:construction`, Core
+`prop:inner-background`) and the number `R_K` of Core `lem:localised-mean`: the step reaches the
+fields within `𝗊` cubes.  The collar of the marks and the set `𝒩_j` of the regular groups have
+`2𝗊` layers.  The range `r_m` depends on the step, and grows as the coupling of the step tends to
+`0`. -/
+def stepRange (rm RK M : ℕ) : ℕ := (rm + RK + 1) ⌈/⌉ M
+
+/-- `𝗊 ≤ w` if and only if `r_m + R_K + 1 ≤ M w`. -/
+theorem stepRange_le_iff {rm RK M : ℕ} (hM : 0 < M) {w : ℕ} :
+    stepRange rm RK M ≤ w ↔ rm + RK + 1 ≤ M * w :=
+  ceilDiv_le_iff_le_mul hM
+
+/-- **The bound of the range of a step by the cube size** `⌊R/8⌋ + 1` ([WL] `lem:regions`(iii)). -/
 def cubeRange (R : ℕ) : ℕ := R / 8 + 1
+
+/-- **[WL]'s bound of the range** ([WL] `lem:regions`(iii)): `𝗊_j ≤ ⌊R_j/8⌋ + 1` under the
+condition `r_m + R_K + 1 ≤ M ⌊R_j/8⌋` on the range of the mean of the step (the proof of Core
+`thm:step-density`, the remark after [WL] `def:construction`).  The collar of `2(⌊R_j/8⌋ + 1)`
+layers therefore contains that of `2𝗊_j` layers. -/
+theorem stepRange_le_cubeRange {rm RK M R : ℕ} (hM : 0 < M) (h : rm + RK + 1 ≤ M * (R / 8)) :
+    stepRange rm RK M ≤ cubeRange R :=
+  ((stepRange_le_iff hM).2 h).trans (Nat.le_succ _)
 
 /-- **The cubes of the collar** of `w` layers about a set `Z` ([WL] `eq:marks`: "the cubes `Δ` of
 `π_k` in the whole collar of `2q` layers about `Λ_k^c`, including the complement itself", with

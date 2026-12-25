@@ -50,7 +50,7 @@ of the definition.
 * `DressedLoopForm.familySum`, `DressedLoopForm.value`: `Σ_{𝔅 ≠ ∅} Q_k(𝔅) w_k(𝔅)` and the right
   side of `eq:dressed-loop`.
 * `CoreLean.WilsonLoop.DressedLoopConstants`: the constants of the clauses (the reserve `ν`, the
-  rates `c_att`, `c'_*`, the collar of the marks), with `ν_e` and `η_w`.
+  rates `c_att`, `c'_*`), with `ν_e` and `η_w`.
 * `CoreLean.WilsonLoop.DressedLoopBounds`: the numbers of the bounds at a step (`eq:scalar-bounds`
   and the coefficients of `eq:insertion-bound`).
 * `CoreLean.WilsonLoop.insertionBound`: the right side of `eq:insertion-bound`.
@@ -81,10 +81,12 @@ of the definition.
   `eq:step-remainder` and `eq:class-parameters`, `Proof/StepRemainder.lean`), and the geometric part
   of clause (vii) (connected domains; incompatible groups have domains which meet).  Of clause
   (ii) it holds `eq:insertion-bound` for the regular groups which are not cross groups (the
-  deviation and the wrapping species), with the four terms of [WL] (`insertionBound`), and that
-  there are no attached groups on the term without large-field regions.  Not yet formalised, each
-  a debt (ledger): of (ii), the atoms first attached in the ordinary step `k` in the sum `ν_𝔫`, the
-  summed bounds of the attached groups, the weighted bound of the wrapping species, the
+  deviation and the wrapping species) and the atoms first attached in the ordinary step `k`, with
+  the four terms of [WL] (`insertionBound`), and that there are no attached groups on the term
+  without large-field regions.  Not yet formalised, each a debt (ledger): of (ii), the definition
+  of the regular, attached and atom groups (interior groups, `𝒩_j`, the comparison regions, the
+  members of a group), of which the form records only the sets, the summed bounds of the attached
+  groups, the weighted bound of the wrapping species, the
   per-insertion bound `eq:per-insertion` with the tails `eq:tail-clause`, and the cross bound
   `eq:cross-bound`; the holomorphy of (iii) on the space of the step and on the sets `𝒮_n(U)`, and
   `eq:insertion-bound` there; the torus consistency (vi); and the bounds `eq:sup-clause`,
@@ -100,13 +102,15 @@ of the definition.
   loop `γ_c` at the positions `p` with `⌊p / L^k⌋ = m`, and `W ∋ 𝔫` if `𝔫` is one of the traversals
   of the step `k` of the positions of the intervals of `W` (`InsertionGroup.traversalsAt`).  The
   distances are fine `ℓ^∞`-distances divided by `L^k` (`Proof/DeviationQuantity.lean`).  The sum
-  `ν_𝔫` runs over the regular groups which are not cross groups: a regular cross group belongs to
-  the cross species ([WL]: a cross group one of whose constituents is attached is itself
-  attached).  Leaving out the atoms of the step `k`, it is at most [WL]'s sum.  The collar of the
-  marks has `2𝗊_k` layers, with the range `𝗊_k` of the step (`DressedLoopBounds.collarRange`), a
-  number of the bounds at the step since [WL]'s range `𝗊_k = ⌈(r_m + R_K + 1)/M⌉` of
-  `lem:regions`(iii) grows with the range `r_m` of the mean of the step as the coupling tends to
-  `0`.
+  `ν_𝔫` runs over the regular groups which are not cross groups (a regular cross group belongs to
+  the cross species; [WL]: a cross group one of whose constituents is attached is itself
+  attached) and over the atoms of the step `k` (`DressedLoopForm.atoms`).  The atoms and the
+  attached groups are data of the form: [WL] defines them from the regions of the term and the
+  members of the groups, which `InsertionGroup` does not record; the clause constrains them only
+  by the fields of `IsDressed` (a debt of the gate).  The collar of the marks has `2𝗊_k` layers,
+  with the range `𝗊_k` of the step (`DressedLoopBounds.collarRange`), a number of the bounds at
+  the step since `𝗊_k = ⌈(r_m + R_K + 1)/M⌉` (`stepRange`, `lem:regions`(iii)) grows with the
+  range `r_m` of the mean of the step as the coupling tends to `0`.
 * **The gate.**  Until the open clauses are formalised (the remaining bounds of (ii), the
   holomorphy of (iii), the torus consistency (vi) and the bounds of (vii)), no analytic conclusion
   (a bound on a dressed loop, on the numerator or on the step factors) may take `IsDressedLoop`,
@@ -274,6 +278,10 @@ structure DressedLoopForm where
   boundary layer, and the cross groups one of whose constituents is attached); the others are the
   *regular* groups. -/
   attached : Set (TermGroup C γ t.label.ord_le)
+  /-- The atoms first attached in the ordinary step `m` ([WL] `sec:old-regions`: an attached group
+  none of whose members was attached, whose domain had a cube of `𝒩_m` when it was made at the step
+  `m`, or one of whose comparison regions left the small-field region of the step `m`). -/
+  atoms : ℕ → Set (TermGroup C γ t.label.ord_le)
 
 namespace DressedLoopForm
 
@@ -316,10 +324,11 @@ def insertionAt (a : ℂ) (hG : G.LieInput) (x : t.Field) (W : TermGroup C γ t.
 
 /-- **The groups of the insertion bound at a traversal** ([WL] `def:dressed-loop`(ii)): the regular
 groups of the term which are not cross groups (the regular groups other than the cross species:
-the deviation and the wrapping species) with the traversal `𝔫` of the step `k` (of `L^k` fine
-bonds) in an interval. -/
+the deviation and the wrapping species) and the atoms first attached in the ordinary step `k`,
+with the traversal `𝔫` of the step `k` (of `L^k` fine bonds) in an interval. -/
 def boundGroups (𝔫 : κ × ℕ) : Set (TermGroup C γ t.label.ord_le) :=
-  {W | W ∈ F.groups ∧ W ∉ F.attached ∧ ¬W.2.IsCross ∧ 𝔫 ∈ W.2.traversalsAt (C.L ^ k)}
+  {W | W ∈ F.groups ∧ (W ∉ F.attached ∧ ¬W.2.IsCross ∨ W ∈ F.atoms k) ∧
+    𝔫 ∈ W.2.traversalsAt (C.L ^ k)}
 
 theorem boundGroups_subset (𝔫 : κ × ℕ) : F.boundGroups 𝔫 ⊆ F.groups := fun _ h ↦ h.1
 
@@ -414,9 +423,9 @@ depend on the constants of the construction, `Λ_*`, the characters and the shap
 on the step, the cutoff, the torus, the term or the number of loops), for the bound `Λ` of the
 chord–arc constants of the loops (`Λ_*`; [WL] Appendix `app:constants`): the reserve `ν ∈ (0, 1]`
 (fixed with `Λ_*`, Appendix `app:conditions`), the rate `c_att ≤ ν_e/8` of the attached and of the
-wrapping insertions, the rate `c'_* ≤ ν_e/4` of the marks, with the extent rate
+wrapping insertions and the rate `c'_* ≤ ν_e/4` of the marks, with the extent rate
 `ν_e = ν/(2 C_box Λ_*)` (`extentRate`).  The rate of the tail weights is `η_w = 5ν/(16 Λ_*)`
-(`tailRate`).
+(`tailRate`).  [WL] fixes them with `Λ_*`, before the representations (`app:constants`).
 The constants of the clauses which are not yet formalised (`C_c`, `C_{S'}` of `eq:sup-clause`, …)
 are to be added with them; those of the bounds enter through the numbers of the bounds
 (`DressedLoopBounds`), which the statements about the run form from them. -/
@@ -476,8 +485,8 @@ structure DressedLoopBounds where
   attCoeff : ℝ
   /-- The coefficient `C ρ_{t,k}` of the marks `𝔪_k(𝔫)` in `eq:insertion-bound`. -/
   markCoeff : ℝ
-  /-- The range `𝗊_k` of the step ([WL] `lem:regions`(iii)): the collar of the marks `𝔪_k(𝔫)`
-  has `2𝗊_k` layers (`eq:marks`). -/
+  /-- The range `𝗊_k` of the step ([WL] `lem:regions`(iii), `stepRange`): the collar of the marks
+  `𝔪_k(𝔫)` has `2𝗊_k` layers (`eq:marks`). -/
   collarRange : ℕ
   /-- The last term `Σ_{j=1}^{k} 2 C_{S'} L^{k-j} ρ_j e^{-c_att N^{(j)}_min/M}` of
   `eq:insertion-bound`. -/
@@ -551,10 +560,15 @@ for the clauses not yet formalised):
 * the sum over the families converges absolutely at the fields of the support of the term;
 * (i) the weights satisfy `0 ≤ θ(W) ≤ ν σ(W)/16`, the numbers of the multisets which are not
   clusters vanish, and `Σ_{Γ ≁ W} |φ_k(Γ)| ≤ θ(W)` for every group `W`, the sum converging;
-* (ii) `eq:insertion-bound` for the regular groups which are not cross groups: at every field of
-  the support and every traversal `𝔫` of the step, `ν^{(k)}_𝔫 = Σ_{W ∋ 𝔫} e^{θ(W)} ‖Y_W‖`
-  converges and is at most `insertionBound` at the background of the term; there are no attached
-  groups on the term without large-field regions;
+* (ii) `eq:insertion-bound` for the regular groups which are not cross groups and the atoms first
+  attached in the ordinary step `k`: at every field of the support and every traversal `𝔫` of the
+  step, `ν^{(k)}_𝔫 = Σ_{W ∋ 𝔫} e^{θ(W)} ‖Y_W‖` converges and is at most `insertionBound` at the
+  background of the term; there are no attached groups on the term without large-field regions; an
+  atom is attached, first attached at one step, no earlier than the step at which it was made.
+  The attached groups and the atoms are data of the form, which [WL] defines from the regions of
+  the term and the members of the groups: until those are formalised, they are constrained only by
+  these fields (a debt of the gate), and the atoms are not required to be attached at an ordinary
+  step;
 * (iii) the domains `𝒟_W` are gauge invariant, contain the pairs of the backgrounds of the term at
   the fields of its support and the reference pair, and the insertions are covariant on them
   (`eq:covariance-law`, with the outer variables rotated by the adjoint action);
@@ -580,6 +594,9 @@ structure IsDressed (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : �
   insertionWeight_le : ∀ x, t.integrand x ≠ 0 → ∀ 𝔫 : κ × ℕ,
     F.insertionWeight a hG x 𝔫 ≤ insertionBound c b t.label γ (t.backgroundField x) 𝔫
   attached_eq_empty : t.label.NoLargeFields → F.attached = ∅
+  atoms_subset_attached : ∀ m, F.atoms m ⊆ F.attached
+  made_le_of_mem_atoms : ∀ m, ∀ W ∈ F.atoms m, (W.1 : ℕ) + 1 ≤ m
+  eq_of_mem_atoms : ∀ m m', ∀ W ∈ F.atoms m, W ∈ F.atoms m' → m = m'
   isGaugeInvariant_domain : ∀ W ∈ F.groups, PairOn.IsGaugeInvariant G (F.domain W)
   ofCurrent_mem_domain : ∀ W ∈ F.groups, ∀ x, t.integrand x ≠ 0 →
     PairOn.ofCurrent a hG _ (t.backgroundConfig x) ∈ F.domain W
@@ -603,6 +620,12 @@ structure IsDressed (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : �
 namespace IsDressed
 
 variable {F} {c : DressedLoopConstants Λ} {b : DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
+
+/-- **No atoms without large-field regions**: the atoms are attached, and there are no attached
+groups on the term without large-field regions. -/
+theorem atoms_eq_empty (h : F.IsDressed π c b a hG) (hZ : t.label.NoLargeFields) (m : ℕ) :
+    F.atoms m = ∅ :=
+  Set.subset_empty_iff.1 ((h.atoms_subset_attached m).trans (h.attached_eq_empty hZ).le)
 
 /-- **The numbers of the clusters incompatible with a set of groups** are bounded by the sum of the
 weights of the groups ([WL] `def:dressed-loop`(i)): a cluster incompatible with a member of `𝔅` is
@@ -670,6 +693,7 @@ def leading : DressedLoopForm t γ (d := d) where
   constant := 0
   localTerm _ _ := 0
   attached := ∅
+  atoms _ := ∅
 
 variable {t γ} [Fintype κ] {c : DressedLoopConstants Λ} {b : DressedLoopBounds} {a : ℂ}
   {hG : G.LieInput}
@@ -718,6 +742,9 @@ theorem isDressed_leading (hb₀ : 0 ≤ b.constBound) (hb : ∀ j, 0 ≤ b.loca
   insertionWeight_le x hx 𝔫 := by
     simpa [insertionWeight, boundGroups, leading] using hins x hx 𝔫
   attached_eq_empty _ := rfl
+  atoms_subset_attached _ := le_rfl
+  made_le_of_mem_atoms _ _ h := (Set.notMem_empty _ h).elim
+  eq_of_mem_atoms _ _ _ h := (Set.notMem_empty _ h).elim
   isGaugeInvariant_domain _ h := (Set.notMem_empty _ h).elim
   ofCurrent_mem_domain _ h := (Set.notMem_empty _ h).elim
   trivial_mem_domain _ h := (Set.notMem_empty _ h).elim

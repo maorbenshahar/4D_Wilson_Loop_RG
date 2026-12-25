@@ -133,6 +133,26 @@ theorem tauHatSq_nonneg (g : ℝ) : 0 ≤ P.tauHatSq g :=
 theorem amplitude_nonneg (g : ℕ → ℝ) (j : ℕ) : 0 ≤ P.amplitude g j :=
   (sq_nonneg _).trans (le_max_left _ _)
 
+/-- **The order of the constants by their amplitudes**: `P'` has the same rate `c_τ` as `P`,
+and constants `C_τ`, `C_ρ`, `C_t` and those of `ρ̂_k`, `τ̂_k²` at least those of `P`, so that its
+small parameters are larger.  [WL] fixes the rates with `Λ_*` and asks the other constants to be
+nondecreasing functions of `c_𝒞` (`def:dressed-loop`(v), `app:constants`). -/
+structure AmplitudeLE (P P' : ClassParameterConstants A₁ p₀) : Prop where
+  cτ_eq : P.cτ = P'.cτ
+  Cτ_le : P.Cτ ≤ P'.Cτ
+  Cρ_le : P.Cρ ≤ P'.Cρ
+  Ct_le : P.Ct ≤ P'.Ct
+  Cρhat_le : P.Cρhat ≤ P'.Cρhat
+  Cτhat_le : P.Cτhat ≤ P'.Cτhat
+
+instance : Preorder (ClassParameterConstants A₁ p₀) where
+  le := AmplitudeLE
+  le_refl _ := ⟨rfl, le_rfl, le_rfl, le_rfl, le_rfl, le_rfl⟩
+  le_trans _ _ _ h h' := ⟨h.cτ_eq.trans h'.cτ_eq, h.Cτ_le.trans h'.Cτ_le, h.Cρ_le.trans h'.Cρ_le,
+    h.Ct_le.trans h'.Ct_le, h.Cρhat_le.trans h'.Cρhat_le, h.Cτhat_le.trans h'.Cτhat_le⟩
+
+theorem le_iff {P P' : ClassParameterConstants A₁ p₀} : P ≤ P' ↔ AmplitudeLE P P' := Iff.rfl
+
 end ClassParameterConstants
 
 /-- **The amplitude of the groups which the `𝐑`-operation makes** ([WL] `sec:large-field-step`):
@@ -260,6 +280,35 @@ theorem stepRemainder_nonneg (c : StepRemainderConstants) (ν uStar : ℝ) {d : 
   have := c.CERx_nonneg
   unfold stepRemainder
   positivity
+
+namespace StepRemainderConstants
+
+/-- **The order of the constants by their amplitudes**: `c'` has the same rates `c^T_E`, `c^Z`,
+`ν_×`, `c^R_E`, `c_⋆` as `c`, and constants `C^𝒦_E`, `C̄_Z`, `C_cr`, `C^R_E`, `C^{𝐑×}_E` at least
+those of `c`, so that its remainders are larger (see `ClassParameterConstants.AmplitudeLE`). -/
+structure AmplitudeLE (c c' : StepRemainderConstants) : Prop where
+  cET_eq : c.cET = c'.cET
+  cZ_eq : c.cZ = c'.cZ
+  νx_eq : c.νx = c'.νx
+  cER_eq : c.cER = c'.cER
+  cstar_eq : c.cstar = c'.cstar
+  CEK_le : c.CEK ≤ c'.CEK
+  CZ_le : c.CZ ≤ c'.CZ
+  Ccr_le : c.Ccr ≤ c'.Ccr
+  CER_le : c.CER ≤ c'.CER
+  CERx_le : c.CERx ≤ c'.CERx
+
+instance : Preorder StepRemainderConstants where
+  le := AmplitudeLE
+  le_refl _ := ⟨rfl, rfl, rfl, rfl, rfl, le_rfl, le_rfl, le_rfl, le_rfl, le_rfl⟩
+  le_trans _ _ _ h h' := ⟨h.cET_eq.trans h'.cET_eq, h.cZ_eq.trans h'.cZ_eq,
+    h.νx_eq.trans h'.νx_eq, h.cER_eq.trans h'.cER_eq, h.cstar_eq.trans h'.cstar_eq,
+    h.CEK_le.trans h'.CEK_le, h.CZ_le.trans h'.CZ_le, h.Ccr_le.trans h'.Ccr_le,
+    h.CER_le.trans h'.CER_le, h.CERx_le.trans h'.CERx_le⟩
+
+theorem le_iff {c c' : StepRemainderConstants} : c ≤ c' ↔ AmplitudeLE c c' := Iff.rfl
+
+end StepRemainderConstants
 
 /-! ### The lengths of an ensemble -/
 
