@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.DeviationSize
-public import CoreLean.WilsonLoop.Core.StepRemainder
+public import CoreLean.WilsonLoop.Core.StepMovedFieldLog
 public import CoreLean.WilsonLoop.Core.UnitLattice
 
 /-!
@@ -19,9 +19,10 @@ at most `C_V ‖B̃‖_∞ β̃² ≤ ¼ γ₀ β̃²` by `lem:remainder-local`,
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.Scales.unitBondLog`, `CoreLean.WilsonLoop.Scales.starBondLog`: the
-  coordinates `B̃(b) = (1/i) log(V(b) W(b)⁻¹)` of a field `V` about a field `W` on the bonds
-  `𝖻^*(𝒪)` of a step, as a function with values in `𝔤` on the bonds of the unit lattice.
+* `CoreLean.WilsonLoop.Scales.starBondLog`: the coordinates `B̃(b) = (1/i) log(V(b) W(b)⁻¹)` of a
+  field `V` about a field `W` on the bonds `𝖻^*(𝒪)` of a step (`Scales.unitBondLog`,
+  `Core/StepMovedFieldLog.lean`), as a function with values in `𝔤` on the bonds of the unit
+  lattice.
 * `HistoryTests.deviationUnitForm`: `⟨C B̃, Δ^{(n)} C B̃⟩` at the pair `(Ũ, J(Ũ))` of the step of
   `𝒮`, for the coordinates of `V_n` about `V^{(n)}`.
 * `HistoryTests.deviationRemainder`: `½ ⟨C B̃, Δ^{(n)} C B̃⟩ - (A(U) - A(Ũ) + 𝐆(𝖯_𝒪, V_n))`, the
@@ -41,7 +42,7 @@ at most `C_V ‖B̃‖_∞ β̃² ≤ ¼ γ₀ β̃²` by `lem:remainder-local`,
   `HistoryTests.exists_action_stepOldBackground_eq`,
   `HistoryTests.exists_gaugeFixingFunction_eq_stepGaugeFixing`: the three terms of
   `eq:deviation-expansion` are those of the remainder `DomainSeq.stepActionRemainder` of the step
-  of `𝒮` at `g = 1` and `A = B̃` (the last two not yet proved).
+  of `𝒮` at `g = 1` and `A = B̃` (the second not yet proved).
 * `HistoryTests.exists_abs_deviationRemainder_le`: `|Σ_Y ½ ⟨B̃, 𝒬(Y; B̃) B̃⟩| ≤ C_V b_⋆ β̃²`
   (`eq:deviation-expansion` with `lem:remainder-local`,
   `DomainSeq.exists_abs_stepActionRemainder_one_le`).
@@ -103,16 +104,6 @@ end BondLog
 namespace Scales
 
 variable {G : GaugeGroup N} {r : ℝ} (S : Scales) (hG : G.LieInput) (n : ℕ) (hn : n + 1 ≤ S.k)
-
-/-- **The coordinates `B̃(b) = (1/i) log(V(b) W(b)⁻¹)` of a field `V` about a field `W`**, read on
-the bonds of the unit lattice of `T^{(n+1)}` (`Scales.unitBond`) with values in `𝔤`: the inverse of
-the exponential chart centred at `W` (`LieSpace.logChartAt`), the coordinate map of `fluctCoord`
-(Core, `eq:deviation-coordinates`, `thm:fluctuation-coordinates`); within the radius `r_G` it is
-`bondLog` (`val_unitBondLog_unitBond`). -/
-def unitBondLog (V W : GField G (S.cellNum n)) :
-    Fin 4 × Site (S.L * S.cellNum (n + 1)) → LieSpace hG :=
-  LieSpace.logChartAt hG (fun b ↦ W ((S.unitBond n hn).symm b).1 ((S.unitBond n hn).symm b).2)
-    (fun b ↦ V ((S.unitBond n hn).symm b).1 ((S.unitBond n hn).symm b).2)
 
 /-- **The coordinates `B̃` of a field `V` about a field `W` on the bonds `𝖻^*(𝒪)` of a step**
 (Core, `eq:deviation-coordinates`, `thm:fluctuation-coordinates`), as a function with values in
@@ -382,7 +373,39 @@ theorem exists_gaugeFixingFunction_eq_stepGaugeFixing (K : MinimiserConstants G 
       H.𝔱.gaugeFixingFunction n hk (cubeGaugePoints hk c) Vn =
         𝒮.stepGaugeFixing hr hG H.𝔱 K.a₀v K.a₁v n hk (Data.averages hr (U'.extend V'.background)) 1
           (H.deviationFluct hk hr hG K 𝒮 Vn (U'.extend V'.background)) := by
-  sorry
+  by_cases hK : K.IsMinimalOrbit hr hG
+  swap
+  · exact ⟨1, one_pos, fun hS ↦ absurd hS.minimiserSetting.isMinimalOrbit hK⟩
+  obtain ⟨b₂, hb₂, hgf⟩ := hK.exists_stepGaugeFixing_unitBondLog_eq
+  refine ⟨b₂, hb₂, fun {C H eMc n ℓ hk Q a P Q' c Vn D V' U' 𝒮} hS h𝒮 ha hb hcl ↦ ?_⟩
+  have hset := hS.isStepSetting_bStar ha h𝒮
+  have hb₀ := ha.bStar_nonneg
+  unfold deviationFluct
+  simp only [deviationField] at hcl ⊢
+  rw [hS.𝔱_eq] at hcl ⊢
+  rw [hgf 𝒮 h𝒮.fits hS.minimiserSetting.eM₁_le hk h𝒮.Ω_succ_succ
+    (hset.isRegularData.mono hb) ?_ ?_ ?_, h𝒮.Ω_succ]
+  · rfl
+  · -- `V_n = M^n(U)` on the bonds within the blocks of `𝖼(𝒪)`, which lie in `H`
+    intro c' hc' b hb' _
+    rw [h𝒮.Ω_succ] at hc'
+    have hcells := (bondCells_subset_deviationCubes hS.eight_le_R hc').trans
+      (deviationCubes_subset_deviationHull hk c)
+    obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb'
+    rw [Data.averages_apply_of_le hr _ hk.le]
+    exact (hS.fieldAverage_apply_of_mem_bondsWithin
+      (Scales.mem_bondsWithin.2 ⟨hcells h₁, hcells h₂⟩)).symm
+  · -- `M(V_n) = M^{n+1}(U)` on `𝖼(𝒪)`
+    intro c' hc'
+    rw [h𝒮.Ω_succ] at hc'
+    exact (hS.averages_succ_apply hc').symm
+  · -- `‖V_n(b) V^{(n)}(b)⁻¹ - id‖ ≤ b_⋆/2 ≤ b₂` on `𝖻^*(𝒪)`
+    intro b hb'
+    rw [h𝒮.Ω_succ] at hb'
+    refine (bondDeviation_le_ofReal_iff (by linarith)).1
+      ((bondDeviation_le_bondsDeviation (Scales.stepStarBonds_subset _ _ _ hb')).trans
+        (hcl.trans (ENNReal.ofReal_le_ofReal ?_)))
+    linarith
 
 /-- **The remainder of the expansion** (Core, the proof of `lem:deviation-test-action`, "The action
 and the gauge fixing", `eq:deviation-expansion` with `lem:remainder-local`(i), (iii), (v) and
