@@ -890,6 +890,7 @@ public import CoreLean.WilsonLoop.Core.LevelSpreadSymbol
 public import CoreLean.WilsonLoop.Core.LevelStarGammaAnalytic
 public import CoreLean.WilsonLoop.Core.LevelStarProjectionStencil
 public import CoreLean.WilsonLoop.Core.LevelStarProjectionSymbols
+public import CoreLean.WilsonLoop.Core.LevelStepData
 public import CoreLean.WilsonLoop.Core.LevelStepLie
 public import CoreLean.WilsonLoop.Core.LevelStepTranslation
 public import CoreLean.WilsonLoop.Core.LevelSums
