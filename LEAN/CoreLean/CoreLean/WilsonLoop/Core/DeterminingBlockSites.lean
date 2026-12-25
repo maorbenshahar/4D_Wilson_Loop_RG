@@ -17,7 +17,8 @@ blocks is described on both lattices.
   blocks; `CoreLean.WilsonLoop.DomainSeq.IsBlockUnion`: the same for our sequences;
   `DomainSeq.isBlockUnion_image_cast`: the two agree.
 * `CoreLean.WilsonLoop.DomainSeq.isBlockUnion_of_isUnion`: a union of cells of `T^{(j)}` which meets
-  only layers of index at most `j` is a union of blocks.
+  only layers of index at most `j` is a union of blocks; `isBlockUnion_of_Ω_one_subset`: so is
+  every set which contains `Ω₁`, in particular a support.
 
 ## References
 
@@ -108,6 +109,21 @@ theorem isBlockUnion_of_isUnion {j : ℕ} (hj : j ≤ S.k) {Y : Finset (Site S.s
   refine hY x hx (CubeGrid.mem_sites.2 ?_)
   have hd := S.cells_side_dvd_cells (D.toDomSeq.sc_le x) hj (hsc x hx)
   rw [← CubeGrid.parent_cubeOf hd, CubeGrid.mem_sites.1 hy, CubeGrid.parent_cubeOf hd]
+
+omit [NeZero R] in
+/-- **A set which contains `Ω₁` is a union of blocks**: the blocks of the layer `0` are points, and
+those of the layers `j ≥ 1` are cells of `Ω_j ⊆ Ω₁`.  In particular every support `W` of a sequence
+(Core, `def:support`) is one. -/
+theorem isBlockUnion_of_Ω_one_subset {Y : Finset (Site S.size)} (hY : D.Ω 1 ⊆ Y) :
+    D.IsBlockUnion Y := by
+  intro x hx y hy
+  rcases Nat.eq_zero_or_pos (D.toDomSeq.sc x) with h0 | hpos
+  · have key : ∀ i (hi : i ≤ S.k), i = 0 → y ∈ (S.cells i hi).sites ((S.cells i hi).cubeOf x) →
+        y = x := by
+      rintro i hi rfl h
+      rw [← S.centre_cubeOf_zero y, ← S.centre_cubeOf_zero x, CubeGrid.mem_sites.1 h]
+    rwa [key _ _ h0 hy]
+  · exact hY (D.Ω_anti hpos (D.isUnion_cells (D.toDomSeq.sc_le x) x (D.toDomSeq.mem_sc x) hy))
 
 end WilsonLoop.DomainSeq
 

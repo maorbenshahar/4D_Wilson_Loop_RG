@@ -50,6 +50,7 @@ public import CoreLean.WilsonLoop.Proof.StoppingShells
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
 public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.TermPolarisation
+public import CoreLean.WilsonLoop.Core.ChainGauged
 public import CoreLean.WilsonLoop.Core.ChainHypotheses
 public import CoreLean.WilsonLoop.Core.ChainIdentities
 public import CoreLean.WilsonLoop.Core.ChainMembers
@@ -681,6 +682,13 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @DomainSeq.layerData_gaugedMove
   have _ := @RetainedVariational.principalRelativeRatio_eq_expU
   have _ := @DomainSeq.isBlockUnion_of_isUnion
+  -- def:chain-pair(ii): the minimiser in the axial gauge at complex data, of which the
+  -- configurations of the chain at a pair are formed; at data with values in `G` it is the
+  -- minimiser, and `U_{n,Λ}` is of this form (cor:chain-gauged)
+  have _ := @DomainSeq.complexAxialMinimiser_base
+  have _ := @DomainSeq.complexAxialMinimiser_toLayer
+  have _ := @DomainSeq.IsComplexAxialMinimiserDefined.analyticAt.{0}
+  have _ := @Label.RChoice.ChainHyp.chainBoxMember_eq_complexAxialMinimiser
   -- the comparison of the members of the chain (sec:chain-estimates): the setting of the text for a
   -- localised sequence, in which the spacing and the unit change slowly in the weighted distance,
   -- the weighted sums compose, and the exponential pays for the ratio of the spacing and the unit
