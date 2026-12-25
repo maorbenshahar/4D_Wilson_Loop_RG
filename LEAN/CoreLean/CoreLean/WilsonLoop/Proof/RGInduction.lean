@@ -217,10 +217,12 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
       h.choose_spec C O Z.K κ₁
   have _ := @HistoryTests.stepMoveField_apply_congr
   -- (D) The dressed loops of [WL] (`def:dressed-loop`, `IsDressedLoop`) along the run:
-  -- `cor:dressed-every-step` (`exists_isDressedAt`) is proved by induction from the step `0` and
-  -- `thm:inductive-step` (`exists_isDressedAt_succ_of_isDressedAt`, sorried), with the bound
-  -- `|Q_k(𝔅)| ≤ Π e^{θ(W)}` of the interactions (clause (i)).
-  have _ := @ParameterConstants.TubeSetting.exists_isDressedAt.{0}
+  -- `cor:dressed-every-step` (`exists_isEnsembleDressedAt`, structural part) is proved by
+  -- induction from the step `0` and `thm:inductive-step` (`exists_isEnsembleDressedAt_succ`,
+  -- sorried), with the normalisation of the step factors of the construction and the scalar
+  -- bounds of `eq:step-remainder`, and the bound `|Q_k(𝔅)| ≤ Π e^{θ(W)}` of the interactions
+  -- (clause (i)).
+  have _ := @ParameterConstants.TubeSetting.exists_isEnsembleDressedAt
   have _ := @DressedLoopForm.IsDressed.norm_interaction_le.{0}
   -- Item 1: the bound of the corner coefficient of a gas, from which `ζ` is formed ([WL]
   -- `lem:coefficients`(ii)); the line coefficients are recorded below.

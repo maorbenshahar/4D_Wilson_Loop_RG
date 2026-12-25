@@ -1,9 +1,11 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.DressedLoop
-public import CoreLean.WilsonLoop.Proof.HistoryDensity
+public import CoreLean.WilsonLoop.Proof.StepRemainder
+public import CoreLean.WilsonLoop.Proof.ConditionalWord
 public import CoreLean.WilsonLoop.Core.InitialDensity
 public import CoreLean.WilsonLoop.Core.MovedPairAnalytic
+public import CoreLean.WilsonLoop.Statement
 
 /-!
 # Dressed loops along the run — [WL] `thm:inductive-step`, `cor:dressed-every-step`
@@ -16,47 +18,83 @@ labelled terms of `ϱ_k`, with a dressed loop `𝒲_k` of the step `k` on each o
 so that the ensemble is dressed at the step `n` if the carried loop is a dressed loop
 (`IsDressedLoop`) on each term of `ϱ^h_n`.  `thm:inductive-step` carries this from the step `k` to
 the step `k + 1` with the same constants, and `cor:dressed-every-step` follows by induction from the
-step `0`, at which the carried loop is the observable, the product of the leading words of the
-loops at `V₀`.
+step `0`, at which the carried loop is the observable `W_𝒞`, the product of the leading words of
+the loops at `V₀`.
+
+The statements here are the **structural part** of `thm:inductive-step` and
+`cor:dressed-every-step`: the form `eq:dressed-loop`, the covariance of the insertions, and the
+normalisation (the step factors of the construction, and the scalar bounds `eq:scalar-bounds` with
+the remainders `eq:step-remainder`), for the clauses of `def:dressed-loop` which are formalised
+(`Proof/DressedLoop.lean`).
 
 ## Main definitions
 
-* `ParameterConstants.TubeSetting.IsDressedAt`: the ensemble is dressed at the step `n`: the loop
-  carried to every term of `ϱ^h_n` is a dressed loop of the step `n` with the normalisation `κ₀`.
+* `ParameterConstants.TubeSetting.IsDressedAt`: the loop carried to every term of `ϱ^h_n` is a
+  dressed loop of the step `n`, for given loops, representations, bounds and normalisation.
+* `ParameterConstants.TubeSetting.ensembleObservable`, `ParameterConstants.TubeSetting.loopPath`:
+  the observable `W_𝒞` of an ensemble on the lattice of the order `j₀`, read on the fine lattice,
+  and the loops of the ensemble as paths of the fine lattice.
+* `RGConstruction.ensembleStepFactor`: `Π_i Π_{j ≤ n} κ_j(C_i, χ_i)`, the normalisation of a
+  dressed loop of the step `n`.
+* `CoreLean.WilsonLoop.DressedRunConstants`: the constants of the class along the run: the reserve,
+  the constants of the small parameters (`eq:class-parameters`), of the remainders
+  (`eq:step-remainder`) and `C_lt`.
+* `ParameterConstants.TubeSetting.stepRemainderData`, `ParameterConstants.TubeSetting.runBounds`:
+  the numbers of the step `j` of the run for an ensemble, and the bounds
+  `Σ_{1 ≤ j ≤ n} ε_j(𝒞, T)` and `C_lt τ̂_j²` of `eq:scalar-bounds`.
+* `ParameterConstants.TubeSetting.IsEnsembleDressedAt`: **the ensemble is dressed at the step `n`**
+  ([WL], after `def:dressed-loop`), on the run of a chain run, with the normalisation of the step
+  factors of an RG construction and the bounds of the run.
 
 ## Main statements
 
 * `Density.backgroundField_initialTerm`: the background of the term of `ϱ₀` is its field `V₀`.
-* `ParameterConstants.TubeSetting.isDressedAt_zero`: **the ensemble is dressed at the step `0`**
-  ([WL], the remark after `def:dressed-loop`), for the observable which is the product of the
-  leading words of the loops.
-* `ParameterConstants.TubeSetting.exists_isDressedAt_succ_of_isDressedAt`: **[WL]
-  `thm:inductive-step`** (`sorry`).
-* `ParameterConstants.TubeSetting.exists_isDressedAt`: **[WL] `cor:dressed-every-step`**, from the
-  two above.
+* `ParameterConstants.TubeSetting.ensembleObservable_eq_leadingWord`: `W_𝒞` is the product of the
+  leading words of the loops (`Ensemble.prod_ntrL_toHom_hol_eq_observable`).
+* `ParameterConstants.TubeSetting.isDressedAt_zero`, `isEnsembleDressedAt_zero`: **the ensemble is
+  dressed at the step `0`** ([WL], the remark after `def:dressed-loop`).
+* `ParameterConstants.TubeSetting.exists_isEnsembleDressedAt_succ`: **[WL] `thm:inductive-step`**,
+  structural part (`sorry`).
+* `ParameterConstants.TubeSetting.exists_isEnsembleDressedAt`: **[WL] `cor:dressed-every-step`**,
+  structural part, from the two above.
 
 ## Implementation notes
 
-* **The class.**  The dressed loops are those of `IsDressedLoop`, whose clauses are those of
-  [WL] `def:dressed-loop` which are formalised (`Proof/DressedLoop.lean`, implementation notes);
-  the statements here are to be strengthened with the class.
+* **The gate.**  The class is that of `IsDressedLoop`, without the clauses (ii)–(vii) of
+  `def:dressed-loop` which are not yet formalised (see `Proof/DressedLoop.lean`).  No analytic
+  conclusion may take `IsDressedAt` or `IsEnsembleDressedAt` as a hypothesis until those clauses
+  are in.
+* **The ensemble.**  The loops are those of an ensemble `𝒞` on the lattice of the order
+  `j₀ = K - q` of the torus (the lattice `𝕋_q` of the loops at the level `q`), read on the fine
+  lattice by `refinePath` (`loopPath`), with the representations of the ensemble; the observable
+  is `W_𝒞` (`Ensemble.observable`).  The admissibility of the loops ([WL]: "whose loops are
+  admissible") is a hypothesis.
+* **The normalisation** is `Π_i Π_{j ≤ n} κ_j(C_i, χ_i)` with the step factors `κ_j` of an RG
+  construction (`RGConstruction.stepFactor`, [WL] `def:step-factor`) which are those recovered from
+  the words of the run (`RGConstruction.HasRunRecoveredStepFactorsAt`, [WL] `eq:recover-step`) on
+  the loops of the ensemble, which lie on tori of the chain (`RGConstruction.IsChainLoopAt`).  The
+  run is that of a chain run (`ParameterConstants.ChainRun`) on the torus of the setting; the
+  steps are those up to `K' = K - j_q`.
+* **The scalar bounds.**  `E_const,n` is bounded by `Σ_{1 ≤ j ≤ n} ε_j(𝒞, T)` with the remainders
+  `eq:step-remainder` of the step `j` of the run: the perimeters and corner isolations of the
+  ensemble at the step `j` are those on `𝕋_q` times `a_j = L^{j₀ - j}`, the torus margin is
+  `ι_{T,j} = N^{(j)}/4` (the torus is cubic, `eq:torus-margin`), the block size `M`, the cube size
+  `R_j`, the coupling `g_j` of the history, `p_⋆ = 2 p₁ - 14 r`, and the indicator of an `𝐑`-step
+  (`DepthConstants.IsRStep`).  The local terms of the step `j` are bounded by `C_lt τ̂_j²`.
 * **Quantifiers** ([WL] `def:dressed-loop`(v), `cor:dressed-every-step`): the constants of the
-  class are chosen before the tube, the run, the history, the number of loops and the loops; the
-  step factors `κ_j(C_i, χ_i)` of the normalisation `Π_i Π_{j ≤ k} κ_j(C_i, χ_i)` are chosen for
-  the run and the loops, and before the step.  The step factors are existential: [WL] defines them
-  by an explicit formula (`def:step-factor`, `sec:flat-part`), which is not yet tied to the run.
-* **The loops** are given as paths `γ_c` of the fine lattice with representations `π_c`, the
-  observable being the product of their leading words at `V₀` (`GField.leadingWord`); the
-  admissibility of the loops of [WL]'s ensembles at the level `q` is not yet a hypothesis.
+  class are chosen before the RG construction, the tube, the cutoff, the run, the level, the number
+  of loops and the loops.  They depend on the constants `PC` of the construction (`A₁`, `p₀`).
 * **The run** is that of a history of the tube which is a flow (`historyCoeff β x j = 0`), with
-  run data of the tube (`IsRunData`) whose numbers satisfy the Core's hypotheses at every step
-  (`RunData.IsStepNumbers`), the setting of `isStepGaugeInvariant_carriedLoop_of_pos`
-  (`Proof/NumeratorIntegral.lean`).
+  run data whose numbers satisfy the Core's hypotheses at every step (`RunData.IsStepNumbers`), the
+  setting of `isStepGaugeInvariant_carriedLoop_of_pos` (`Proof/NumeratorIntegral.lean`).
+* **The spacing `a` of the current** is a parameter, as in the Core's densities; tying it to the
+  fine spacing of the run is owed.
 
 ## References
 
 * [WL] `def:dressed-loop` and the definition after it of an ensemble dressed at a step,
-  `thm:inductive-step`, `cor:dressed-every-step`, `eq:numerator-integral`.
+  `thm:inductive-step`, `cor:dressed-every-step`, `eq:numerator-integral`, `def:step-factor`,
+  `eq:recover-step`, `eq:scalar-bounds`, `eq:step-remainder`.
 -/
 
 @[expose] public section
@@ -80,71 +118,240 @@ theorem Density.backgroundField_initialTerm {C : CubeSystem} [CompactSpace G.car
   change (SupportField.restrict _ (Data.ofZero V).background).extend (Data.ofZero V).background = _
   rw [SupportField.extend_restrict, Data.background_ofZero]
 
+/-- **The leading words do not see a relabelling of the lattice**: the product of the leading words
+of the paths `γ_c` at `V` is that of the transported paths at the transported field. -/
+theorem GField.leadingWord_cast {κ : Type*} [Fintype κ] {d : κ → ℕ} (π : ∀ c, UnitaryRep G (d c))
+    {m m' : ℕ} (h : m = m') (V : GField G m) (γ : κ → List (Bond m)) :
+    (V.cast h).leadingWord π (fun c ↦ h ▸ γ c) = V.leadingWord π γ := by
+  subst h
+  rfl
+
+/-- **The observable is the product of the leading words** of the loops refined to the lattice of
+the field ([WL] `sec:dressed-loops`(c) and `eq:ensemble-observable`). -/
+theorem Ensemble.leadingWord_refinePath {n : ℕ} (E : Ensemble n G) (r : ℕ) (V : GField G (r * n)) :
+    V.leadingWord (fun c : Fin E.loops.length ↦ E.loops[c].2.toUnitaryRep)
+      (fun c ↦ refinePath r E.loops[c].1.bonds) = E.observable r V := by
+  rw [← E.prod_ntrL_toHom_hol_eq_observable V]
+  refine Finset.prod_congr rfl fun c _ ↦ ?_
+  rw [← UnitaryRep.coe_apply_hol]
+  rfl
+
+/-- **The step factors of the steps `1, …, n` of the loops of an ensemble** ([WL]
+`eq:dressed-loop`): `κ^{(n)} = Π_i Π_{j ≤ n} κ_j(C_i, χ_i)`, with the step factors of the
+construction (`RGConstruction.stepFactor`, of which the index `j` is the step `j + 1`).  At the
+stopping step `K - j_q` it is the denominator `Π_i κ_K^{(q)}(C_i, χ_i)` of the renormalised
+expectation (`ensembleStepFactor_stop`). -/
+def RGConstruction.ensembleStepFactor {L : ℕ} (rg : RGConstruction G L) (K q : ℕ) (gbar : ℝ)
+    {n : ℕ} (E : Ensemble n G) (m : ℕ) : ℂ :=
+  (E.loops.map fun p ↦ ∏ j ∈ range m, rg.stepFactor K q gbar j p.1 p.2).prod
+
+@[simp]
+theorem RGConstruction.ensembleStepFactor_zero {L : ℕ} (rg : RGConstruction G L) (K q : ℕ)
+    (gbar : ℝ) {n : ℕ} (E : Ensemble n G) : rg.ensembleStepFactor K q gbar E 0 = 1 := by
+  simp [ensembleStepFactor]
+
+theorem RGConstruction.ensembleStepFactor_stop {L : ℕ} (rg : RGConstruction G L) (K q : ℕ)
+    (gbar : ℝ) {n : ℕ} (E : Ensemble n G) :
+    rg.ensembleStepFactor K q gbar E (K - rg.stoppingIndex gbar q) =
+      (E.loops.map fun p ↦ rg.normalisation K q gbar p.1 p.2).prod :=
+  rfl
+
+/-- **The constants of the class along the run** ([WL] `def:dressed-loop`(v), Appendix
+`app:constants`): those of the clauses (`DressedLoopConstants`), the constants of the small
+parameters of the steps (`eq:class-parameters`, with the radius `A₁ (log g⁻²)^{p₀}` of the
+construction), those of the remainders of the steps (`eq:step-remainder`), and the constant `C_lt`
+of the local terms (`eq:scalar-bounds`). -/
+structure DressedRunConstants (A₁ p₀ : ℝ) extends DressedLoopConstants where
+  /-- The constants of `τ_k`, `ρ_k`, `ρ_{t,k}`, `ρ̂_k`. -/
+  params : ClassParameterConstants A₁ p₀
+  /-- The constants of `ε_j`. -/
+  remainder : StepRemainderConstants
+  /-- `C_lt`. -/
+  Clt : ℝ
+  Clt_nonneg : 0 ≤ Clt
+
 variable [CompactSpace G.carrier] [NeZero N]
 
 namespace ParameterConstants.TubeSetting
 
-variable {L : ℕ} {PC : ParameterConstants L} (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G)
-  (β : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ) (W : GField G (S.cubeSystem.cellNum 0) → ℂ)
-  (hW : Measurable W) {κ : Type*} [Fintype κ] [DecidableEq κ] {d : κ → ℕ}
-  (π : ∀ c, UnitaryRep G (d c)) (γ : κ → List (Bond S.cubeSystem.size))
+variable {L : ℕ} {PC : ParameterConstants L} (S : PC.TubeSetting)
 
-/-- **The ensemble is dressed at the step `n`** ([WL], after `def:dressed-loop`:
+/-! ### The ensemble on the fine lattice -/
+
+section Ensemble
+
+variable {j₀ : ℕ} (hj : j₀ ≤ S.mT + S.k) (E : Ensemble (S.cubeSystem.cellNum j₀) G)
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- The fine lattice holds `L^{j₀}` bonds of the lattice of the order `j₀` per bond. -/
+theorem pow_mul_cellNum_eq_size (hj : j₀ ≤ S.mT + S.k) :
+    L ^ j₀ * S.cubeSystem.cellNum j₀ = S.cubeSystem.size :=
+  (S.cellNum_zero_eq_pow_mul hj).symm.trans S.cubeSystem.cellNum_zero
+
+/-- **The loops of an ensemble on the fine lattice**: the loop `C_c` of the lattice of the order
+`j₀`, as the path of the fine lattice which runs through its bonds (`refinePath`). -/
+def loopPath (c : Fin E.loops.length) : List (Bond S.cubeSystem.size) :=
+  S.pow_mul_cellNum_eq_size hj ▸ refinePath (L ^ j₀) E.loops[c].1.bonds
+
+/-- **The observable of an ensemble on the lattice of the order `j₀`** ([WL]
+`eq:ensemble-observable`): `W_𝒞(V₀) = Π_i χ_i(V₀(C_i))`, the loops read on the fine lattice,
+`L^{j₀}` times finer. -/
+def ensembleObservable (V : GField G (S.cubeSystem.cellNum 0)) : ℂ :=
+  E.observable (L ^ j₀) (V.cast (S.cellNum_zero_eq_pow_mul hj))
+
+omit [CompactSpace G.carrier] [NeZero N] in
+theorem measurable_ensembleObservable : Measurable (S.ensembleObservable hj E) :=
+  ((E.continuous_observable _).comp (GField.continuous_cast _)).measurable
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- **The observable is the product of the leading words of the loops** on the fine lattice. -/
+theorem ensembleObservable_eq_leadingWord (V : GField G (S.cubeSystem.cellNum 0)) :
+    S.ensembleObservable hj E V =
+      (V.cast S.cubeSystem.cellNum_zero).leadingWord (fun c ↦ E.loops[c].2.toUnitaryRep)
+        (S.loopPath hj E) := by
+  rw [← GField.cast_cast (S.cellNum_zero_eq_pow_mul hj) (S.pow_mul_cellNum_eq_size hj)]
+  unfold loopPath
+  rw [GField.leadingWord_cast, Ensemble.leadingWord_refinePath]
+  rfl
+
+end Ensemble
+
+/-! ### Dressed at a step -/
+
+variable (𝔇 : RunData S.cubeSystem G) (β : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ)
+  (W : GField G (S.cubeSystem.cellNum 0) → ℂ) (hW : Measurable W) {κ : Type*} [Fintype κ]
+  [DecidableEq κ] {d : κ → ℕ} (π : ∀ c, UnitaryRep G (d c)) (γ : κ → List (Bond S.cubeSystem.size))
+
+/-- **The loop carried to every term is a dressed loop** ([WL], after `def:dressed-loop`:
 "`N_k = Σ χ_k(Ω_k) 𝐓_k[𝒲_k exp A_k]`, the sum over the labelled terms of `ϱ_k`, with a dressed loop
 `𝒲_k` of the step `k` on each of them"): the loop carried to every term of `ϱ^h_n` (the factor of
 the term in `N_n`, `numeratorDensity`) is a dressed loop of the step `n` for the loops `γ_c` with
-the representations `π_c`, the constants `c`, the spacing `a` of the current and the
-normalisation `κ₀`. -/
-def IsDressedAt (c : DressedLoopConstants) (a : ℂ) (hG : G.LieInput) (κ₀ : ℂ) (n : ℕ)
-    (hn : n ≤ S.k) : Prop :=
-  ∀ i, IsDressedLoop ((S.historyDensity 𝔇 β x n hn).term i) π γ c a hG κ₀
+the representations `π_c`, the constants `c`, the bounds `b`, the spacing `a` of the current and
+the normalisation `κ₀`.  For an ensemble this is `IsEnsembleDressedAt`. -/
+def IsDressedAt (c : DressedLoopConstants) (b : DressedLoopBounds) (a : ℂ) (hG : G.LieInput)
+    (κ₀ : ℂ) (n : ℕ) (hn : n ≤ S.k) : Prop :=
+  ∀ i, IsDressedLoop ((S.historyDensity 𝔇 β x n hn).term i) π γ c b a hG κ₀
     (S.carriedLoop 𝔇 β x W hW n hn i)
 
 variable {W π γ} in
-/-- **The ensemble is dressed at the step `0`** ([WL], the remark after `def:dressed-loop`: "A
-dressed loop of the step `0` is therefore the product `Π_i f^{(i)}_0` of the leading words at the
-background of order zero, which is the field `V₀` itself, and this product is the observable
-`W_𝒞`"), with every constant and the normalisation `1`, for the observable which is the product
+/-- **Dressed at the step `0`** ([WL], the remark after `def:dressed-loop`: "A dressed loop of the
+step `0` is therefore the product `Π_i f^{(i)}_0` of the leading words at the background of order
+zero, which is the field `V₀` itself, and this product is the observable `W_𝒞`"), with every
+constant, all nonnegative bounds and the normalisation `1`, for an observable which is the product
 of the leading words of the loops. -/
 theorem isDressedAt_zero (hWγ : ∀ V, W V = (V.cast S.cubeSystem.cellNum_zero).leadingWord π γ)
-    (c : DressedLoopConstants) (a : ℂ) (hG : G.LieInput) (h : 0 ≤ S.k) :
-    S.IsDressedAt 𝔇 β x W hW π γ c a hG 1 0 h := fun i ↦ by
+    (c : DressedLoopConstants) {b : DressedLoopBounds} (hb₀ : 0 ≤ b.constBound)
+    (hb : ∀ j, 0 ≤ b.localBound j) (a : ℂ) (hG : G.LieInput) (h : 0 ≤ S.k) :
+    S.IsDressedAt 𝔇 β x W hW π γ c b a hG 1 0 h := fun i ↦ by
   obtain ⟨F, hF, hFW⟩ := isDressedLoop_leadingWord
-    ((S.historyDensity 𝔇 β x 0 h).term i) π γ c a hG 1
+    ((S.historyDensity 𝔇 β x 0 h).term i) π γ c b a hG 1 hb₀ hb
   refine ⟨F, hF, fun y hy ↦ Eq.trans ?_ (hFW y hy)⟩
   change W y = 1 * (Density.initialTerm _).leadingWord π γ y
   rw [one_mul]
   exact (hWγ y).trans
     (congrArg (GField.leadingWord π γ) (Density.backgroundField_initialTerm _ y).symm)
 
-/-- **[WL] `thm:inductive-step`, the inductive step** (`sorry`): there are constants of the class
-such that for every run of the construction along a flow and every family of loops whose
-observable is the product of their leading words, there are step factors with which, if the
-ensemble is dressed at the step `n < k`, it is dressed at the step `n + 1`, with the same
-constants, the normalisation gaining the factors of the step `n + 1`.
+/-! ### The bounds of the run -/
+
+/-- **The numbers of the step `j` of the run for an ensemble** ([WL] `eq:step-remainder`), for the
+ensemble `𝒞` on the lattice `𝕋_q` of the order `j₀ = K - q` and the history `x`: the amplitude
+`𝔞_j`, the perimeters `P_{j-1}(𝒞)`, `P_j(𝒞)` and the corner isolations `r_{j-1}(𝒞)`, `r_j(𝒞)`
+(those on `𝕋_q` times `a_{j-1}`, `a_j`, with `a_j = L^{j₀ - j}`), the number of corners, the torus
+margin `ι_{T,j} = N^{(j)}/4`, `a_j`, `M`, `R_j`, `𝔢̄(g_j)` with `p_⋆ = 2 p₁ - 14 r`, and the
+indicator of an `𝐑`-step. -/
+def stepRemainderData (c : DressedRunConstants PC.A₁ PC.p₀) (x : ℕ → ℝ) {j₀ : ℕ}
+    (E : Ensemble (S.cubeSystem.cellNum j₀) G) (j : ℕ) : StepRemainderData where
+  amplitude := c.params.amplitude (S.parameterSystem x).coupling j
+  perimeterPrev := E.perimeterSum * (L : ℝ) ^ (j₀ - (j - 1))
+  perimeter := E.perimeterSum * (L : ℝ) ^ (j₀ - j)
+  corners := E.cornerCount
+  isolationPrev := E.minIsolation * (L : ℝ) ^ (j₀ - (j - 1))
+  isolation := E.minIsolation * (L : ℝ) ^ (j₀ - j)
+  margin := (S.cubeSystem.cellNum j : ℝ) / 4
+  scale := (L : ℝ) ^ (j₀ - j)
+  blockSize := S.cubeSystem.M
+  cubeSize := S.cubeSystem.R j
+  rAmplitude :=
+    rAmplitude c.remainder.cstar (2 * PC.p₁ - 14 * PC.r) ((S.parameterSystem x).coupling j)
+  rIndicator := if PC.IsRStep S.tube.gbar S.K j then 1 else 0
+
+/-- **The bounds of the class at the step `n` of the run** ([WL] `eq:scalar-bounds`):
+`|E_const,n| ≤ Σ_{1 ≤ j ≤ n} ε_j(𝒞, T)`, and the local terms of the step `j` at a traversal are at
+most `C_lt τ̂_j²`, with `g_j` the coupling of the history. -/
+def runBounds (c : DressedRunConstants PC.A₁ PC.p₀) (x : ℕ → ℝ) {j₀ : ℕ}
+    (E : Ensemble (S.cubeSystem.cellNum j₀) G) (n : ℕ) : DressedLoopBounds where
+  constBound := ∑ j ∈ Icc 1 n, stepRemainder c.remainder c.ν (S.stepRemainderData c x E j)
+  localBound j := c.Clt * c.params.tauHatSq ((S.parameterSystem x).coupling j)
+
+omit [CompactSpace G.carrier] [NeZero N] in
+theorem runBounds_constBound_zero (c : DressedRunConstants PC.A₁ PC.p₀) (x : ℕ → ℝ) {j₀ : ℕ}
+    (E : Ensemble (S.cubeSystem.cellNum j₀) G) : (S.runBounds c x E 0).constBound = 0 := by
+  simp [runBounds]
+
+omit [CompactSpace G.carrier] [NeZero N] in
+theorem runBounds_localBound_nonneg (c : DressedRunConstants PC.A₁ PC.p₀) (x : ℕ → ℝ) {j₀ : ℕ}
+    (E : Ensemble (S.cubeSystem.cellNum j₀) G) (n j : ℕ) : 0 ≤ (S.runBounds c x E n).localBound j :=
+  mul_nonneg c.Clt_nonneg (c.params.tauHatSq_nonneg _)
+
+/-! ### The ensemble along a chain run -/
+
+variable {tube : Tube PC.toTubeClass} {K : ℕ}
+
+/-- **The ensemble is dressed at the step `n`** ([WL], after `def:dressed-loop`), on the run of the
+chain run `R` on the torus of the setting `S`: the loop carried to every term of `ϱ^h_n` is a
+dressed loop of the step `n` for the loops of the ensemble `𝒞` on the lattice `𝕋_q` of the order
+`K - q` read on the fine lattice, with their representations, the constants `c`, the bounds of the
+run (`runBounds`), the spacing `a` of the current, and the normalisation
+`Π_i Π_{j ≤ n} κ_j(C_i, χ_i)` of the step factors of the construction `rg`. -/
+def IsEnsembleDressedAt (rg : RGConstruction G L) (R : PC.ChainRun G tube K)
+    (hS : S.tube = tube ∧ S.K = K) (c : DressedRunConstants PC.A₁ PC.p₀) (q : ℕ)
+    (hq : S.K - q ≤ S.mT + S.k) (E : Ensemble (S.cubeSystem.cellNum (S.K - q)) G) (a : ℂ)
+    (hG : G.LieInput) (n : ℕ) (hn : n ≤ S.k) : Prop :=
+  S.IsDressedAt (R.runData ⟨S, hS⟩) R.β R.x (S.ensembleObservable hq E)
+    (S.measurable_ensembleObservable hq E) (fun c ↦ E.loops[c].2.toUnitaryRep) (S.loopPath hq E)
+    c.toDressedLoopConstants (S.runBounds c R.x E n) a hG
+    (rg.ensembleStepFactor S.K q S.tube.gbar E n) n hn
+
+/-- **The ensemble is dressed at the step `0`** ([WL], the remark after `def:dressed-loop`), with
+every constant. -/
+theorem isEnsembleDressedAt_zero (rg : RGConstruction G L) (R : PC.ChainRun G tube K)
+    (hS : S.tube = tube ∧ S.K = K) (c : DressedRunConstants PC.A₁ PC.p₀) (q : ℕ)
+    (hq : S.K - q ≤ S.mT + S.k) (E : Ensemble (S.cubeSystem.cellNum (S.K - q)) G) (a : ℂ)
+    (hG : G.LieInput) (h : 0 ≤ S.k) : S.IsEnsembleDressedAt rg R hS c q hq E a hG 0 h := by
+  unfold IsEnsembleDressedAt
+  rw [RGConstruction.ensembleStepFactor_zero]
+  exact S.isDressedAt_zero _ _ _ _ (S.ensembleObservable_eq_leadingWord hq E) _
+    (S.runBounds_constBound_zero c R.x E).ge (S.runBounds_localBound_nonneg c R.x E 0) a hG h
+
+/-- **[WL] `thm:inductive-step`, the inductive step, structural part** (`sorry`): there are
+constants of the class such that, for every RG construction, every chain run along a flow, every
+level `q` and every ensemble of admissible loops on `𝕋_q` whose step factors are those of the
+construction recovered from the run, if the ensemble is dressed at a step `n < k ≤ K - j_q`, it
+is dressed at the step `n + 1` with the same constants: the normalisation gains the step factors
+`κ_{n+1}(C_i, χ_i)` of the construction, and the scalar bound gains `ε_{n+1}(𝒞, T)`.
 
 [WL] proves it in `sec:inductive-class`, by carrying the dressed loop through the operations of the
 step of the Core (`thm:step-identity`, `thm:step-density`) and of the operation (`thm:r-operation`).
 The Lean inputs proved so far are the expansion of the words at the step
 (`HistoryTests.StepIdentitySetting.word_oldBackground_fibreStep_eq_sum_of_holomorphicAlong`, [WL]
-`lem:word-expansion`) and the carried factor of a step (`carriedLoop_succ`).
-
-The class is that of `IsDressedLoop`, with the clauses of `def:dressed-loop` which are formalised.
-The step factors are existential (see the module docstring), and the admissibility of the loops is
-not a hypothesis.  The part "and `eq:numerator-integral` holds at `k + 1`" is
-`complexIntegral_numeratorDensity` (`Proof/NumeratorIntegral.lean`). -/
-theorem exists_isDressedAt_succ_of_isDressedAt (PC : ParameterConstants L) :
-    ∃ c : DressedLoopConstants, ∀ (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G),
-      S.IsRunData 𝔇 → ∀ (β : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ), S.tube.IsHistory S.K S.k x →
-      (∀ j < S.k, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) →
-      (∀ j < S.k, historyCoeff β x j = 0) →
-      ∀ (W : GField G (S.cubeSystem.cellNum 0) → ℂ) (hW : Measurable W) {κ : Type*} [Fintype κ]
-        [DecidableEq κ] {d : κ → ℕ} (π : ∀ c, UnitaryRep G (d c))
-        (γ : κ → List (Bond S.cubeSystem.size)),
-      (∀ V, W V = (V.cast S.cubeSystem.cellNum_zero).leadingWord π γ) →
-      ∀ (a : ℂ) (hG : G.LieInput), ∃ s : ℕ → κ → ℂ, ∀ (n : ℕ) (h : n + 1 ≤ S.k),
-        S.IsDressedAt 𝔇 β x W hW π γ c a hG (∏ j ∈ range n, ∏ i, s j i) n (Nat.le_of_succ_le h) →
-          S.IsDressedAt 𝔇 β x W hW π γ c a hG (∏ j ∈ range (n + 1), ∏ i, s j i) (n + 1) h := by
+`lem:word-expansion`) and the carried factor of a step (`carriedLoop_succ`).  The part "and
+`eq:numerator-integral` holds at `k + 1`" is `complexIntegral_numeratorDensity`
+(`Proof/NumeratorIntegral.lean`).  The class is that of `IsDressedLoop`, without the clauses
+(ii)–(vii) which are not yet formalised (see the module docstring for the gate). -/
+theorem exists_isEnsembleDressedAt_succ [NeZero L] (PC : ParameterConstants L) :
+    ∃ c : DressedRunConstants PC.A₁ PC.p₀, ∀ (rg : RGConstruction G L) (tube : Tube PC.toTubeClass)
+      (K : ℕ) (R : PC.ChainRun G tube K) (S : PC.TubeSetting) (hS : S.tube = tube ∧ S.K = K),
+      S.tube.IsHistory S.K S.k R.x →
+      (∀ j < S.k, (R.runData ⟨S, hS⟩).IsStepNumbers (S.parameterSystem R.x).coupling j) →
+      (∀ j < S.k, historyCoeff R.β R.x j = 0) →
+      ∀ (q : ℕ) (hq : S.K - q ≤ S.mT + S.k), S.k ≤ S.K - rg.stoppingIndex S.tube.gbar q →
+      ∀ (Λstar : ℝ), 2 ≤ Λstar → blockingThreshold Λstar ≤ L →
+      ∀ E : Ensemble (S.cubeSystem.cellNum (S.K - q)) G, E.Admissible Λstar →
+      rg.IsChainLoopAt tube K q (S.cubeSystem.cellNum (S.K - q)) →
+      (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt R q p.1 p.2) →
+      ∀ (a : ℂ) (hG : G.LieInput) (n : ℕ) (h : n + 1 ≤ S.k),
+        S.IsEnsembleDressedAt rg R hS c q hq E a hG n (Nat.le_of_succ_le h) →
+          S.IsEnsembleDressedAt rg R hS c q hq E a hG (n + 1) h := by
   -- Inputs: the expansion of the words at the step (`lem:word-expansion`) and the factor which a
   -- step and an operation carry.
   have _ :=
@@ -152,31 +359,33 @@ theorem exists_isDressedAt_succ_of_isDressedAt (PC : ParameterConstants L) :
   have _ := @carriedLoop_succ
   sorry
 
-/-- **[WL] `cor:dressed-every-step`, dressed loops at every step**: there are constants of the
-class such that for every run of the construction along a flow and every family of loops whose
-observable is the product of their leading words, there are step factors `κ_j` with which the
-ensemble is dressed at every step `n ≤ k`, with the normalisation `Π_{j < n} Π_i κ_j(i)`.  The
-constants do not depend on the step, the cutoff, the torus or the number of loops.  The proof is
-[WL]'s: induction on `n`, from the step `0` (`isDressedAt_zero`) with the inductive step
-(`exists_isDressedAt_succ_of_isDressedAt`). -/
-theorem exists_isDressedAt (PC : ParameterConstants L) :
-    ∃ c : DressedLoopConstants, ∀ (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G),
-      S.IsRunData 𝔇 → ∀ (β : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ), S.tube.IsHistory S.K S.k x →
-      (∀ j < S.k, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) →
-      (∀ j < S.k, historyCoeff β x j = 0) →
-      ∀ (W : GField G (S.cubeSystem.cellNum 0) → ℂ) (hW : Measurable W) {κ : Type*} [Fintype κ]
-        [DecidableEq κ] {d : κ → ℕ} (π : ∀ c, UnitaryRep G (d c))
-        (γ : κ → List (Bond S.cubeSystem.size)),
-      (∀ V, W V = (V.cast S.cubeSystem.cellNum_zero).leadingWord π γ) →
-      ∀ (a : ℂ) (hG : G.LieInput), ∃ s : ℕ → κ → ℂ, ∀ (n : ℕ) (hn : n ≤ S.k),
-        S.IsDressedAt 𝔇 β x W hW π γ c a hG (∏ j ∈ range n, ∏ i, s j i) n hn := by
-  obtain ⟨c, hc⟩ := exists_isDressedAt_succ_of_isDressedAt (G := G) PC
-  refine ⟨c, fun S 𝔇 hR β x hx hnum hflow W hW κ _ _ d π γ hWγ a hG ↦ ?_⟩
-  obtain ⟨s, hs⟩ := hc S 𝔇 hR β x hx hnum hflow W hW π γ hWγ a hG
-  refine ⟨s, fun n ↦ ?_⟩
+/-- **[WL] `cor:dressed-every-step`, dressed loops at every step, structural part**: there are
+constants of the class such that, under the hypotheses of `exists_isEnsembleDressedAt_succ`, the
+ensemble is dressed at every step `n ≤ k`, with the normalisation `Π_i Π_{j ≤ n} κ_j(C_i, χ_i)` of
+the step factors of the construction and the scalar bounds of the run.  The constants are chosen
+before the construction, the tube, the cutoff, the run, the torus, the level and the ensemble.  The
+proof is [WL]'s: induction on `n`, from the step `0` (`isEnsembleDressedAt_zero`) with the
+inductive step (`exists_isEnsembleDressedAt_succ`). -/
+theorem exists_isEnsembleDressedAt [NeZero L] (PC : ParameterConstants L) :
+    ∃ c : DressedRunConstants PC.A₁ PC.p₀, ∀ (rg : RGConstruction G L) (tube : Tube PC.toTubeClass)
+      (K : ℕ) (R : PC.ChainRun G tube K) (S : PC.TubeSetting) (hS : S.tube = tube ∧ S.K = K),
+      S.tube.IsHistory S.K S.k R.x →
+      (∀ j < S.k, (R.runData ⟨S, hS⟩).IsStepNumbers (S.parameterSystem R.x).coupling j) →
+      (∀ j < S.k, historyCoeff R.β R.x j = 0) →
+      ∀ (q : ℕ) (hq : S.K - q ≤ S.mT + S.k), S.k ≤ S.K - rg.stoppingIndex S.tube.gbar q →
+      ∀ (Λstar : ℝ), 2 ≤ Λstar → blockingThreshold Λstar ≤ L →
+      ∀ E : Ensemble (S.cubeSystem.cellNum (S.K - q)) G, E.Admissible Λstar →
+      rg.IsChainLoopAt tube K q (S.cubeSystem.cellNum (S.K - q)) →
+      (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt R q p.1 p.2) →
+      ∀ (a : ℂ) (hG : G.LieInput) (n : ℕ) (hn : n ≤ S.k),
+        S.IsEnsembleDressedAt rg R hS c q hq E a hG n hn := by
+  obtain ⟨c, hc⟩ := exists_isEnsembleDressedAt_succ (G := G) PC
+  refine ⟨c, fun rg tube K R S hS hx hnum hflow q hq hk Λ hΛ hL E hE hC hκ a hG n ↦ ?_⟩
   induction n with
-  | zero => exact fun h ↦ by simpa using S.isDressedAt_zero 𝔇 β x hW hWγ c a hG h
-  | succ n ih => exact fun h ↦ hs n h (ih (Nat.le_of_succ_le h))
+  | zero => exact S.isEnsembleDressedAt_zero rg R hS c q hq E a hG
+  | succ n ih =>
+    exact fun h ↦ hc rg tube K R S hS hx hnum hflow q hq hk Λ hΛ hL E hE hC hκ a hG n h
+      (ih (Nat.le_of_succ_le h))
 
 end ParameterConstants.TubeSetting
 
