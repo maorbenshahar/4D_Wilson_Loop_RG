@@ -80,19 +80,15 @@ theorem map_ker_blochBlockMap_blochBlockIsometry {e : V ≃ₗᵢ[ℝ] V'}
     (LinearMap.ker (blochBlockMap ρ σ ψ₀ f j)).map
         ((blochBlockIsometry e he j).toLinearEquiv : ρ.blochBlock ψ₀ j →ₗ[ℝ] ρ'.blochBlock ψ₀ j) =
       LinearMap.ker (blochBlockMap ρ' σ' ψ₀ f' j) := by
-  have hE (v : ρ.blochBlock ψ₀ j) : ((blochBlockIsometry e he j v : ρ'.blochBlock ψ₀ j) : V') =
-      e v := by
-    rw [blochBlockIsometry_apply, he.coe_blochBlockMap_apply]
-    rfl
   ext x
   simp only [Submodule.mem_map, hf.mem_ker_blochBlockMap_iff, hf'.mem_ker_blochBlockMap_iff,
     LinearMap.mem_ker, LinearEquiv.coe_coe, LinearIsometryEquiv.coe_toLinearEquiv]
   constructor
   · rintro ⟨v, hv, rfl⟩
-    rwa [hE, hK]
+    rwa [coe_blochBlockIsometry_apply, hK]
   · intro hx
     refine ⟨(blochBlockIsometry e he j).symm x, ?_, LinearIsometryEquiv.apply_symm_apply _ x⟩
-    rwa [← hK, ← hE, LinearIsometryEquiv.apply_symm_apply]
+    rwa [← hK, ← coe_blochBlockIsometry_apply e he, LinearIsometryEquiv.apply_symm_apply]
 
 end Representation
 

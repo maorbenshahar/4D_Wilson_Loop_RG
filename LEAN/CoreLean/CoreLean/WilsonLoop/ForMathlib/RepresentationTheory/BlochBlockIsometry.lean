@@ -91,6 +91,17 @@ theorem blochBlockIsometry_apply (e : V ≃ₗᵢ[ℝ] W)
     blochBlockIsometry e he j v = blochBlockMap ρ σ ψ₀ (e.toLinearEquiv : V →ₗ[ℝ] W) j v :=
   rfl
 
+omit [FiniteDimensional ℝ V] in
+/-- **The block of an isometry is its restriction**: on the vectors of the block, the block of
+`e` acts as `e` (`IsKerIntertwining.coe_blochBlockMap_apply`). -/
+@[simp]
+theorem coe_blochBlockIsometry_apply (e : V ≃ₗᵢ[ℝ] W)
+    (he : ρ.IsKerIntertwining σ ψ₀ (e.toLinearEquiv : V →ₗ[ℝ] W))
+    (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) (v : ρ.blochBlock ψ₀ j) :
+    ((blochBlockIsometry e he j v : σ.blochBlock ψ₀ j) : W) = e v := by
+  rw [blochBlockIsometry_apply, he.coe_blochBlockMap_apply]
+  rfl
+
 end Representation
 
 end

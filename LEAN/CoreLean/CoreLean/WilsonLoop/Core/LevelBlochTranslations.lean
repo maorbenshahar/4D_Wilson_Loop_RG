@@ -128,6 +128,19 @@ theorem towerTranslationHom_apply {n m j : ℕ} (hj : j ≤ n + 1)
   simp only [towerTranslationHom, hj, ↓reduceDIte]
   rfl
 
+/-- **The translations of the levels through `θ`**: the level `i` is translated by `ψ_i ∘ θ`,
+`ψ_i` the translations `towerTranslationHom` of `T^{(n+1)}` on `T^{(i)}`. -/
+abbrev towerTranslationFamily (n m : ℕ) {H : Type*} [AddCommGroup H]
+    (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (i : ℕ) :
+    H →+ Site (P.levelSize n m i) :=
+  (P.towerTranslationHom n m i).comp θ
+
+/-- Through the identity, the translations of the levels are the `ψ_i`. -/
+@[simp]
+theorem towerTranslationFamily_id (n m : ℕ) :
+    P.towerTranslationFamily n m (AddMonoidHom.id _) = P.towerTranslationHom n m :=
+  rfl
+
 /-- **The translations `ψ_j`, `j ≤ n + 1`, are injective**: the reading of the centres of the cells
 is injective (`Scales.cellCentreHom_injective`). -/
 theorem towerTranslationHom_injective {n m j : ℕ} (hj : j ≤ n + 1) :

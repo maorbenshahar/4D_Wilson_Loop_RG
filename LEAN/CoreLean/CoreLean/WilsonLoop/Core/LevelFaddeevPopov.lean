@@ -88,13 +88,6 @@ namespace ZeroCouplingSetting
 
 variable (P : ZeroCouplingSetting G L) {n m j : ℕ}
 
-/-- **The translations of the levels through `θ`**: the level `i` is translated by `ψ_i ∘ θ`,
-`ψ_i` the translations `towerTranslationHom` of `T^{(n+1)}` on `T^{(i)}`. -/
-abbrev towerTranslationFamily (n m : ℕ) {H : Type*} [AddCommGroup H]
-    (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (i : ℕ) :
-    H →+ Site (P.levelSize n m i) :=
-  (P.towerTranslationHom n m i).comp θ
-
 /-! ### The gauge fixing and the block rotation of a level -/
 
 /-- **The gauge-fixing map `A` of the level `j` at `U`, on the fields of the level** (Core
@@ -367,12 +360,7 @@ theorem det_faddeevPopovOperator_levelBloch_eq (hj : j ≤ n)
   have hK := map_ker_blochBlockMap_blochBlockIsometry hF hP hP' hKv O
   refine det_faddeevPopovOperator_eq_of_linearIsometryEquiv (blochBlockIsometry _ hF O) hK
     fun ω hω ↦ ?_
-  have hFω : ((blochBlockIsometry _ hF O ω : (siteTranslationRep ((P.towerTranslationHom n m j).comp
-      θ) G.lieInput_of_compactSpace).blochBlock ψ₀ O) :
-      LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m j))) = R'.symm (R ω) := by
-    rw [blochBlockIsometry_apply, hF.coe_blochBlockMap_apply]
-    rfl
-  rw [hA ω hω, hA' _ (hK ▸ Submodule.mem_map_of_mem hω), hFω]
+  rw [hA ω hω, hA' _ (hK ▸ Submodule.mem_map_of_mem hω), coe_blochBlockIsometry_apply]
   exact P.norm_levelGaugeFixingMap_levelBlockRotation_symm hj hV hV'
     ((hP.mem_ker_blochBlockMap_iff ω).1 hω)
 

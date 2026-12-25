@@ -7,7 +7,8 @@ public import Mathlib.Analysis.InnerProductSpace.Symmetric
 
 Two symmetric operators `S`, `T` of an inner product space with `⟪S x, x⟫ = ⟪T x, x⟫` for every
 `x` are equal (`LinearMap.IsSymmetric.ext_of_inner_map_self`): `S - T` is symmetric with a
-vanishing quadratic form (`LinearMap.IsSymmetric.inner_map_self_eq_zero`).  This identifies a
+vanishing quadratic form (`LinearMap.IsSymmetric.inner_map_self_eq_zero`).  Over `ℂ` symmetry is
+not needed (`LinearMap.ext_inner_map`).  This identifies a
 form with its operator: the Gram operator of a map, the compression of a form to a fibre of a
 constraint, the form of a level.
 
