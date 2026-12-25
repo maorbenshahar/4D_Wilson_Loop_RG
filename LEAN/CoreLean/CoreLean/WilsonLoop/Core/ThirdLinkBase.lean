@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BoxContinuation
 public import CoreLean.WilsonLoop.Core.ChainDomains
 public import CoreLean.WilsonLoop.Core.ChainHypotheses
 public import CoreLean.WilsonLoop.Core.ConstraintLocality
@@ -9,6 +8,7 @@ public import CoreLean.WilsonLoop.Core.LabelBackground
 public import CoreLean.WilsonLoop.Core.PrincipalConstraintLocality
 public import CoreLean.WilsonLoop.Core.RegularFieldsAntitone
 public import CoreLean.WilsonLoop.Core.StageData
+public import CoreLean.WilsonLoop.Core.SupportMovedMinimiser
 public import CoreLean.WilsonLoop.Core.SupportPlusNeighbourhood
 
 /-!
@@ -308,11 +308,10 @@ theorem RChoice.ThirdLinkHyp.apply_eq_chainCutField (H₀ : ThirdLinkHyp hρ �
     {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn ℓ.supportPlus) (h₀ : b.2 ∉ ℓ.Ω 1)
     (h₁ : b.2 + unit _ b.1 ∉ ℓ.Ω 1) : U ⟨b, hb⟩ = hρ.chainCutField 𝔟 hL V W₀ b.1 b.2 := by
   have hsub := hρ.chainCutSeq_Ω_one_subset hL 𝔟.M₁_le 𝔟.eMc_add_two_le
-  rw [apply_eq_background_of_mem_fieldsWithData hU hb h₀ h₁, AreSmallOld.chainCutField]
-  refine Eq.trans ?_ (SupportField.extend_of_mem _ _ hb).symm
-  rw [apply_eq_background_of_mem_fieldsWithData
-      (H.isMinimal_chainCutMember HUc).1.2 hb (fun h ↦ h₀ (hsub h))
-      (fun h ↦ h₁ (hsub h)), hρ.background_chainCutData_apply hn V W₀ h₀ h₁,
+  rw [← SupportField.extend_of_mem V₀.background U hb,
+    extend_background_apply_of_notMem_Ω_one hU h₀ h₁, AreSmallOld.chainCutField,
+    extend_background_apply_of_notMem_Ω_one (H.isMinimal_chainCutMember HUc).1.2
+      (fun h ↦ h₀ (hsub h)) (fun h ↦ h₁ (hsub h)), hρ.background_chainCutData_apply hn V W₀ h₀ h₁,
     Data.background_apply, Data.background_apply]
   refine H₀.data_eq 0 (Nat.zero_le _) (b.1, b.2.cast C.cellNum_zero.symm)
     (DomainSeq.mem_layerBonds_zero_cast_iff.2 ⟨h₀, h₁⟩)
