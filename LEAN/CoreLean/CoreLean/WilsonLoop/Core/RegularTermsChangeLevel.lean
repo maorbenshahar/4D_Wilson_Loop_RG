@@ -131,7 +131,7 @@ order of the union, with the representative at the original order, or with zero 
 the real configuration. -/
 theorem derivedMinimiser_changeSeq_of_small (D' : DomainSeq S e he R)
     {i : ℕ} (hi : i + 1 ≤ S.k) {X : Set (Tor (ellT S.L S.mT))}
-    {q : PairOn (N := N) T X} {U : SupportedConfig T (fineSet T X) N}
+    {q : RetainedSmallField.PairOn (N := N) T X} {U : SupportedConfig T (fineSet T X) N}
     {B : XBonds T X → Mat} {γ : ℝ} (hq : PairSpaceRep Q (i + 1) X α₀ α₁ γ q U B)
     {m : ℕ} (hmi : m + 1 ≤ i + 1) {Z : Set (Tor (ellT S.L S.mT))} (hZX : Z ⊆ X)
     (hZ : IsCubeUnion T (gridSide T (S.L ^ e) m) Z)
@@ -201,7 +201,7 @@ include hϱ h27 hα₀ hα₁ hsmall in
 of the ambient domains. The constants of the pair setting are kept fixed. -/
 theorem pairSpaceRep_changeSeq_of_small (D' : DomainSeq S e he R)
     {i : ℕ} (hi : i + 1 ≤ S.k) {X : Set (Tor (ellT S.L S.mT))}
-    {q : PairOn (N := N) T X} {U : SupportedConfig T (fineSet T X) N}
+    {q : RetainedSmallField.PairOn (N := N) T X} {U : SupportedConfig T (fineSet T X) N}
     {B : XBonds T X → Mat} {γ : ℝ} (hq : PairSpaceRep Q (i + 1) X α₀ α₁ γ q U B) :
     PairSpaceRep (A.toPairSetting D'.toSeqDom hM) (i + 1) X α₀ α₁ γ q U B := by
   refine { hq with

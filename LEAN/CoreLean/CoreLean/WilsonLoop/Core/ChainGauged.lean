@@ -44,14 +44,15 @@ variable {N : ℕ} {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationPa
 
 namespace RChoice
 
-variable {ρ : ℓ.RChoice} {hρ : ρ.TreatsSmallOld P} {εStar : ℝ} {Kd : BackgroundFieldNumbers}
+variable {ρ : ℓ.RChoice} {hρ : ρ.TreatsSmallOld P} [NeZero N] {K' : MinimiserConstants G 𝔟.r C.L}
+  {Kd : BackgroundFieldNumbers}
   {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ : ℝ} {V W₀ : Data G C.toScales}
   {VΛ Vn : GField G (C.cellNum n)} {B₃ : ℝ}
 
 /-- (H2) `‖𝖵^Λ(𝖵^n)⁻¹ - 1‖ ≤ r_G` on the bonds of the layers of the new sequence: the two data agree
 off the boxes, and on them this is the bound of `V_n(V^r_Λ)⁻¹` (`norm_box_sub_one_le`). -/
 theorem ChainHyp.norm_chainBoxData_mul_newData_inv_sub_one_le
-    (H : ρ.ChainHyp 𝔟 hL hρ εStar Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+    (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
     (c : SequenceIndex.LBond (hρ.chainNewSeq hL).toSeqDom) :
     ‖(((ℓ.chainBoxData P ρ.treated V VΛ).toLayer (hρ.chainNewSeq hL) c *
       ((ρ.newData V Vn).toLayer (hρ.chainNewSeq hL) c)⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
@@ -83,7 +84,7 @@ every continuation `U` of `U_n` off `W⁺ ∪ 𝒵` which is a base of the backg
 sequence, `U_{n,Λ} = 𝒢(𝓗_n(𝔟_Λ); U)` on the bonds of `W⁺ ∪ 𝒵`, with `𝓗_n(𝔟_Λ)` the background field
 at the rows of `𝖵^Λ` and `𝖵^n`. -/
 theorem ChainHyp.chainBoxMember_eq_complexAxialMinimiser
-    (H : ρ.ChainHyp 𝔟 hL hρ εStar Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+    (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
     (h𝔱 : 𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG)
     (HU : (hρ.chainNewSeq hL).MinimiserHyp 𝔟.hr (ℓ.chainNewSupport ρ.treated) 𝔟.hG
       𝔟.a₀v 𝔟.a₁v B₃)
