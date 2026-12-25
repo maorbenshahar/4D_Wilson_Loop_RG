@@ -13,19 +13,19 @@ This file proves the first part of `lem:collar-geometry`(iii) of the Core in ful
 in `Y'^+`.
 
 A Lipschitz path `γ` of the torus of a weighted length of less than `d + 1` is followed by bonds
-(`exists_pathIn_of_detours`).  Its weight is at least `A⁻¹`, where `A` bounds the spacings of the
-layers which it meets, so that its `ℓ¹`-length is at most `A (d + 1)`.  The weight outside `Y'` is
+(`exists_bondPathIn_of_detours`).  Its weight is at least `A⁻¹`, where `A` bounds the spacings of
+the layers which it meets, so that its `ℓ¹`-length is at most `A (d + 1)`.  The weight outside `Y'` is
 `a₀⁻¹`, the largest one, since `Y'` contains `Ω'_1`; a detour in `Y'` which is not longer than the
 part of `γ` which it replaces is therefore not longer in the weighted length either.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.exists_pathIn_of_tPath`: the path of bonds which follows a path of the torus
-  of a bounded weighted length, for any domains and any closed set with detours.
-* `CoreLean.WilsonLoop.DomainSeq.exists_pathIn_siteDist_le`,
-  `CoreLean.WilsonLoop.DomainSeq.exists_pathIn_of_isUnion`: for one sequence of domains.
-* `CoreLean.WilsonLoop.LocalisedSetting.exists_pathIn_pathBound`,
-  `CoreLean.WilsonLoop.LocalisedSetting.exists_pathIn_plusSites`: `lem:collar-geometry`(iii).
+* `CoreLean.WilsonLoop.exists_bondPathIn_of_tPath`: the path of bonds which follows a path of the
+  torus of a bounded weighted length, for any domains and any closed set with detours.
+* `CoreLean.WilsonLoop.DomainSeq.exists_bondPathIn_siteDist_le`,
+  `CoreLean.WilsonLoop.DomainSeq.exists_bondPathIn_of_isUnion`: for one sequence of domains.
+* `CoreLean.WilsonLoop.LocalisedSetting.exists_bondPathIn_pathBound`,
+  `CoreLean.WilsonLoop.LocalisedSetting.exists_bondPathIn_plusSites`: `lem:collar-geometry`(iii).
 
 ## Implementation notes
 
@@ -150,7 +150,7 @@ there are no points of `Ω_1`, and in which every two points at an `ℓ¹`-dista
 `A r / a₀` are joined by two segments of the total length of their `ℓ¹`-distance.  Then a path of
 bonds of the `ℓ¹`-length at most `A r` joins the sites, each site of which is at a weighted distance
 of at most `r + 5` from the first one and within `5/4` of a point of `C`. -/
-theorem exists_pathIn_of_tPath {D : DomainData p} (ha : D.a 0 = a) (hp : p = n * a)
+theorem exists_bondPathIn_of_tPath {D : DomainData p} (ha : D.a 0 = a) (hp : p = n * a)
     (hE : ∀ k, E (castS k) = projT p fun ν ↦ k ν * a) {x z : Site n}
     (P : TPath p (E x) (E z)) {r A : ℝ} (hr : wlen D P.γ 0 P.T < ENNReal.ofReal r)
     (hA : ∀ t ∈ Set.Icc 0 P.T, D.a (D.scale (projT p (P.γ t))) ≤ A)
@@ -162,7 +162,7 @@ theorem exists_pathIn_of_tPath {D : DomainData p} (ha : D.a 0 = a) (hp : p = n *
       (∀ w : Fin 4 → ℝ, (∀ ν, w ν ∈ Set.uIcc (u ν) (c ν)) → w ∈ C) ∧
       (∀ w : Fin 4 → ℝ, (∀ ν, w ν ∈ Set.uIcc (c ν) (v ν)) → w ∈ C) ∧
       ∑ ν, |u ν - c ν| + ∑ ν, |c ν - v ν| = ∑ ν, |u ν - v ν|) :
-    ∃ m : ℕ, a * m ≤ A * r ∧ PathIn (fun w ↦ wdist D (E x) (E w) ≤ ENNReal.ofReal (r + 5) ∧
+    ∃ m : ℕ, a * m ≤ A * r ∧ BondPathIn (fun w ↦ wdist D (E x) (E w) ≤ ENNReal.ofReal (r + 5) ∧
       ∃ k, castS k = w ∧ ∃ v ∈ C, ∀ ν, |(k ν : ℝ) - v ν| ≤ 5 / 4) m x z := by
   have ha₀ : 0 < a := ha ▸ D.a_pos
   have hr₀ : 0 < r := ENNReal.ofReal_pos.1 (zero_le.trans_lt hr)
@@ -214,8 +214,9 @@ theorem exists_pathIn_of_tPath {D : DomainData p} (ha : D.a 0 = a) (hp : p = n *
     field_simp
   obtain ⟨k₀, rfl, h₀⟩ := hends x 0 P.start
   obtain ⟨k₁, rfl, h₁⟩ := hends z P.T P.stop
-  obtain ⟨m, hm, hpath⟩ := exists_pathIn_of_detours hC (y := y) (T := P.T)
-    ((uniformContinuous_const_smul a⁻¹).comp P.lip.uniformContinuous) P.T_nonneg h₀ h₁
+  obtain ⟨m, hm, hpath⟩ := exists_bondPathIn_of_detours hC (y := y) (T := P.T)
+    ((uniformContinuous_const_smul a⁻¹).comp P.lip.uniformContinuous).continuous.continuousOn
+    P.T_nonneg h₀ h₁
     (h₀ ▸ hx k₀ rfl) (h₁ ▸ hz k₁ rfl) (ℓ := fun t ↦ A / a * Λ t) (Λ := Λ) hℓ hΛmono
     (fun s e hs hse he hsC heC hse' ↦ by
       have hℓe := hℓ s e hs hse.le he
@@ -270,8 +271,8 @@ variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : Doma
   {ε r : ℝ} {x z : Site S.size}
 
 /-- The path of bonds for one sequence of domains and a closed set of `ℝ⁴` with detours, the common
-part of `exists_pathIn_siteDist_le` and `exists_pathIn_of_isUnion`. -/
-private theorem exists_pathIn_aux (hε : Real.log S.L ≤ ε * (R * (S.L : ℝ) ^ e))
+part of `exists_bondPathIn_siteDist_le` and `exists_bondPathIn_of_isUnion`. -/
+private theorem exists_bondPathIn_aux (hε : Real.log S.L ≤ ε * (R * (S.L : ℝ) ^ e))
     (hr : D.siteDist x z < r) {C : Set (Fin 4 → ℝ)} (hC : IsClosed C)
     (hx : ∀ k, castS k = x → (fun ν ↦ (k ν : ℝ)) ∈ C)
     (hz : ∀ k, castS k = z → (fun ν ↦ (k ν : ℝ)) ∈ C)
@@ -284,7 +285,7 @@ private theorem exists_pathIn_aux (hε : Real.log S.L ≤ ε * (R * (S.L : ℝ) 
         (∀ w : Fin 4 → ℝ, (∀ ν, w ν ∈ Set.uIcc (c ν) (v ν)) → w ∈ C) ∧
         ∑ ν, |u ν - c ν| + ∑ ν, |c ν - v ν| = ∑ ν, |u ν - v ν|) :
     ∃ m : ℕ, S.spacing 0 * m ≤ S.L * D.spacingAt x * Real.exp (ε * r) * r ∧
-      PathIn (fun w ↦ D.siteDist x w ≤ r + 5 ∧
+      BondPathIn (fun w ↦ D.siteDist x w ≤ r + 5 ∧
         ∃ k, castS k = w ∧ ∃ v ∈ C, ∀ ν, |(k ν : ℝ) - v ν| ≤ 5 / 4) m x z := by
   have hL : (0 : ℝ) < S.L := by exact_mod_cast S.L_pos
   have hϱ : 0 < (R : ℝ) * (S.L : ℝ) ^ e := sep_pos
@@ -298,7 +299,7 @@ private theorem exists_pathIn_aux (hε : Real.log S.L ≤ ε * (R * (S.L : ℝ) 
   have hpow : (S.L : ℝ) ^ (r / (R * (S.L : ℝ) ^ e)) ≤ Real.exp (ε * r) := by
     rw [Real.rpow_def_of_pos hL]
     exact Real.exp_le_exp.2 (log_mul_div_sep_le hε hr₀.le)
-  obtain ⟨m, hm, hpath⟩ := exists_pathIn_of_tPath (E := S.emb) ha
+  obtain ⟨m, hm, hpath⟩ := exists_bondPathIn_of_tPath (E := S.emb) ha
     (by rw [← S.eta_eq_spacing_zero]; exact Lattices.ellT_eq_N S.L_pos rfl) Scales.emb_castS P hP
     (A := S.L * D.spacingAt x * Real.exp (ε * r)) (fun t ht ↦ by
       have h := a_scale_le_of_wlen_lt D.toSeqDom.toContSeq (D.toContSeq_RM ▸ hϱ)
@@ -317,11 +318,11 @@ private theorem exists_pathIn_aux (hε : Real.log S.L ≤ ε * (R * (S.L : ℝ) 
 `lem:collar-geometry`(iii), for one sequence of domains): for `d(x, z) < r` a path of bonds from `x`
 to `z` has the `ℓ¹`-length at most `L a(x) r e^{εr}`, and all its sites `w` have
 `d(x, w) ≤ r + 5`, if `log L ≤ ε R L^e`. -/
-theorem exists_pathIn_siteDist_le (hε : Real.log S.L ≤ ε * (R * (S.L : ℝ) ^ e))
+theorem exists_bondPathIn_siteDist_le (hε : Real.log S.L ≤ ε * (R * (S.L : ℝ) ^ e))
     (hr : D.siteDist x z < r) :
     ∃ m : ℕ, S.spacing 0 * m ≤ S.L * D.spacingAt x * Real.exp (ε * r) * r ∧
-      PathIn (fun w ↦ D.siteDist x w ≤ r + 5) m x z := by
-  obtain ⟨m, hm, h⟩ := exists_pathIn_aux hε hr isClosed_univ (fun _ _ ↦ Set.mem_univ _)
+      BondPathIn (fun w ↦ D.siteDist x w ≤ r + 5) m x z := by
+  obtain ⟨m, hm, h⟩ := exists_bondPathIn_aux hε hr isClosed_univ (fun _ _ ↦ Set.mem_univ _)
     (fun _ _ ↦ Set.mem_univ _) (fun _ h ↦ absurd (Set.mem_univ _) h)
     fun u _ v _ _ ↦ ⟨v, fun _ _ ↦ Set.mem_univ _, fun _ _ ↦ Set.mem_univ _, by simp⟩
   exact ⟨m, hm, h.mono (fun _ hw ↦ hw.1) le_rfl⟩
@@ -331,12 +332,12 @@ theorem exists_pathIn_siteDist_le (hε : Real.log S.L ≤ ε * (R * (S.L : ℝ) 
 which contains `Ω_1`, and let the bound `L a(x) r e^{εr}` of the length be at most the side of the
 grid.  Then the path between two sites of `Y` can be chosen with all sites within the
 `ℓ^∞`-distance `a₀` of `Y`. -/
-theorem exists_pathIn_of_isUnion (hε : Real.log S.L ≤ ε * (R * (S.L : ℝ) ^ e))
+theorem exists_bondPathIn_of_isUnion (hε : Real.log S.L ≤ ε * (R * (S.L : ℝ) ^ e))
     (hr : D.siteDist x z < r) {g : CubeGrid S.size} {Y : Finset (Site S.size)} (hY : g.IsUnion Y)
     (hΩ : D.Ω 1 ⊆ Y) (hx : x ∈ Y) (hz : z ∈ Y)
     (hside : S.L * D.spacingAt x * Real.exp (ε * r) * r ≤ S.spacing 0 * g.side) :
     ∃ m : ℕ, S.spacing 0 * m ≤ S.L * D.spacingAt x * Real.exp (ε * r) * r ∧
-      PathIn (fun w ↦ D.siteDist x w ≤ r + 5 ∧ ∃ y ∈ Y, dinf w y ≤ 1) m x z := by
+      BondPathIn (fun w ↦ D.siteDist x w ≤ r + 5 ∧ ∃ y ∈ Y, dinf w y ≤ 1) m x z := by
   have ha := S.spacing_pos 0
   have hout : ∀ v : Fin 4 → ℝ, (S.spacing 0)⁻¹ • v ∉ cellHull Y →
       projT (Lattices.ellT S.L S.mT) v ∉ S.toTorus (D.Ω 1) := fun v hv h ↦ hv (by
@@ -353,11 +354,13 @@ theorem exists_pathIn_of_isUnion (hε : Real.log S.L ≤ ε * (R * (S.L : ℝ) ^
       field_simp
     rw [Pi.smul_apply, smul_eq_mul, h₂, abs_mul, abs_of_pos (inv_pos.2 ha), inv_mul_le_iff₀ ha]
     linarith)
-  obtain ⟨m, hm, h⟩ := exists_pathIn_aux hε hr (isClosed_cellHull Y)
+  obtain ⟨m, hm, h⟩ := exists_bondPathIn_aux hε hr (isClosed_cellHull Y)
     (fun k hk ↦ intCast_mem_cellHull (hk ▸ hx)) (fun k hk ↦ intCast_mem_cellHull (hk ▸ hz)) hout
-    fun u hu v hv huv ↦ hY.exists_detour hu hv fun ν ↦
-      (single_le_sum (f := fun ν ↦ |u ν - v ν|) (fun _ _ ↦ abs_nonneg _) (mem_univ ν)).trans_lt
-        (lt_of_mul_lt_mul_left (huv.trans_le hside) ha.le)
+    fun u hu v hv huv ↦ by
+      obtain ⟨c, hc, h₁, h₂⟩ := hY.exists_detour hu hv fun ν ↦
+        (single_le_sum (f := fun ν ↦ |u ν - v ν|) (fun _ _ ↦ abs_nonneg _) (mem_univ ν)).trans_lt
+          (lt_of_mul_lt_mul_left (huv.trans_le hside) ha.le)
+      exact ⟨c, h₁, h₂, sum_abs_sub_add_sum_abs_sub_of_mem_uIcc hc⟩
   exact ⟨m, hm, h.mono (fun _ ⟨hw, _, hk, _, hv, hkv⟩ ↦
     ⟨hw, hk ▸ exists_dinf_le_one_of_mem_cellHull hv hkv⟩) le_rfl⟩
 
@@ -389,11 +392,11 @@ private theorem length_le_pathBound (hδ : 0 ≤ δ) (hd : 0 ≤ d) :
 /-- **`lem:collar-geometry`(iii)** of the Core, the first statement: with `d = d'(x, z)` a path of
 bonds of an `ℓ¹`-length of at most `r(d)` (`pathBound`) joins `x` to `z`, all sites `w` of which
 have `d'(x, w) ≤ d + 6`; the Core has `d + 9`.  It is stated for every `d ≥ d'(x, z)`. -/
-theorem exists_pathIn_pathBound (hδ : 0 ≤ δ)
+theorem exists_bondPathIn_pathBound (hδ : 0 ≤ δ)
     (hlog : 8 * Real.log S.L ≤ δ * (R' * (S.L : ℝ) ^ e')) (hd : 𝔖.D'.siteDist x z ≤ d) :
     ∃ m : ℕ, S.spacing 0 * m ≤ 𝔖.pathBound δ x d ∧
-      PathIn (fun w ↦ 𝔖.D'.siteDist x w ≤ d + 6) m x z := by
-  obtain ⟨m, hm, h⟩ := DomainSeq.exists_pathIn_siteDist_le (D := 𝔖.D') (ε := δ / 8) (r := d + 1)
+      BondPathIn (fun w ↦ 𝔖.D'.siteDist x w ≤ d + 6) m x z := by
+  obtain ⟨m, hm, h⟩ := DomainSeq.exists_bondPathIn_siteDist_le (D := 𝔖.D') (ε := δ / 8) (r := d + 1)
     (by linarith) (by linarith : 𝔖.D'.siteDist x z < d + 1)
   exact ⟨m, hm.trans (length_le_pathBound hδ ((𝔖.D'.siteDist_nonneg x z).trans hd)),
     h.mono (fun w hw ↦ by linarith) le_rfl⟩
@@ -402,14 +405,14 @@ theorem exists_pathIn_pathBound (hδ : 0 ≤ δ)
 support `Y'`, a union of cubes of a grid which contains `Ω'_1` (as every support does,
 `isSupport_iff`), and `r(d)` is at most the side of the cubes, then the path can be chosen in
 `Y'^+`.  The Core assumes `r(d) ≤ (M/4L) a_n` for cubes of a side of at least `(M/L) a_n`. -/
-theorem exists_pathIn_plusSites (hδ : 0 ≤ δ)
+theorem exists_bondPathIn_plusSites (hδ : 0 ≤ δ)
     (hlog : 8 * Real.log S.L ≤ δ * (R' * (S.L : ℝ) ^ e')) (hd : 𝔖.D'.siteDist x z ≤ d)
     {g : CubeGrid S.size} (hY : g.IsUnion 𝔖.Y) (hΩ : 𝔖.D'.Ω 1 ⊆ 𝔖.Y) (hx : x ∈ 𝔖.Y) (hz : z ∈ 𝔖.Y)
     (hside : 𝔖.pathBound δ x d ≤ S.spacing 0 * g.side) :
     ∃ m : ℕ, S.spacing 0 * m ≤ 𝔖.pathBound δ x d ∧
-      PathIn (fun w ↦ 𝔖.D'.siteDist x w ≤ d + 6 ∧ w ∈ 𝔖.plusSites) m x z := by
+      BondPathIn (fun w ↦ 𝔖.D'.siteDist x w ≤ d + 6 ∧ w ∈ 𝔖.plusSites) m x z := by
   have hlen := length_le_pathBound (𝔖 := 𝔖) (x := x) hδ ((𝔖.D'.siteDist_nonneg x z).trans hd)
-  obtain ⟨m, hm, h⟩ := DomainSeq.exists_pathIn_of_isUnion (D := 𝔖.D') (ε := δ / 8) (r := d + 1)
+  obtain ⟨m, hm, h⟩ := DomainSeq.exists_bondPathIn_of_isUnion (D := 𝔖.D') (ε := δ / 8) (r := d + 1)
     (by linarith) (by linarith : 𝔖.D'.siteDist x z < d + 1) hY hΩ hx hz (hlen.trans hside)
   refine ⟨m, hm.trans hlen, h.mono (fun w hw ↦ ⟨by linarith [hw.1], ?_⟩) le_rfl⟩
   obtain ⟨-, y, hy, hwy⟩ := hw

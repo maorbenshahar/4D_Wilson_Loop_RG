@@ -701,8 +701,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @LocalisedSetting.unitAt_le_mul_exp
   have _ := @DomainSeq.sum_one_add_siteDist_pow_mul_exp_le
   have _ := @DomainSeq.weightedSum_weightedSum_le
-  have _ := @LocalisedSetting.exists_pathIn_pathBound
-  have _ := @LocalisedSetting.exists_pathIn_plusSites
+  have _ := @LocalisedSetting.exists_bondPathIn_pathBound
+  have _ := @LocalisedSetting.exists_bondPathIn_plusSites
   have _ := @LocalisedSetting.exp_neg_siteDist_le
   -- def:component-measure: the measure of a treated component, the masses of its factors, its
   -- support, the integral over the disjoint union of the signed permutations, the integrals over
