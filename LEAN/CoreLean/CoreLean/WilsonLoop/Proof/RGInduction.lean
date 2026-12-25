@@ -645,7 +645,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @SimpleGraph.map_mem_linkings_iff.{0}
   -- the domains of the linkings of a piece (`lem:piece-domain`(i)–(iii))
   have _ := @Cubes.PieceGeometry.linkedUnion_spec.{0}
-  have _ := @Cubes.PieceGeometry.exists_near_component.{0}
+  have _ := @Cubes.PieceGeometry.inter_linkedUnion_nonempty.{0}
   have _ := @CubeGrid.linSize_linkedUnion_le.{0}
   have _ := @CubeGrid.lt_pieceCount.{0}
   -- Core §15.1, the chain from the old background to the new one (lem:chain-sequences): the

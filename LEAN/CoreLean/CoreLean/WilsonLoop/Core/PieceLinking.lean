@@ -29,7 +29,8 @@ in `CoreLean.WilsonLoop.Core.PieceSymmetry`.
 
 * `Cubes.PieceGeometry.indexDomain_eq`, `Cubes.PieceGeometry.pieceLinkings_nonempty_and_card_le`:
   part (i).
-* `Cubes.PieceGeometry.linkedUnion_spec`, `Cubes.PieceGeometry.exists_near_component`: part (ii).
+* `Cubes.PieceGeometry.linkedUnion_spec`, `Cubes.PieceGeometry.exists_near_component`,
+  `Cubes.PieceGeometry.inter_linkedUnion_nonempty`: part (ii).
 * `CubeGrid.linSize_linkedUnion_le`, `CubeGrid.lt_pieceCount`: part (iii).
 
 ## Implementation notes
@@ -39,7 +40,11 @@ in `CoreLean.WilsonLoop.Core.PieceSymmetry`.
   `Y_ι^{∼3}` which meets two different members (`SimpleGraph.IsLink`).  The parts (i)–(iv) hold as
   stated by the Core, and the set of the linkings is a function of the sets of the piece alone.
 * **The width in (ii).**  A component which the last domain meets has a cube within `R / 4 + 17`
-  steps of a member; the Core has `R / 4 + 16`.  The part is used with `R` steps.
+  steps of a member, so that at most `R / 4 + 16` cubes lie strictly between; the Core has "within
+  `R / 4 + 16` cubes".  Our steps are three across the layers of `X^{∼3}`, three for the
+  enlargements of the domains, and `R / 4 + 11` from a cube of the extra part to a cube of `X'`:
+  `R / 4 + 10` inside a set `Q(Δ₀)`, a product of intervals of at most `R / 4 + 11` cubes, and one
+  if the cube only touches this set.  The part is used with `R` steps.
 * **Three expansions.**  The parts hold for `r` expansions; only the last statement of (ii) needs
   `r ≤ 3`, the width of the gaps then being three steps at most.
 
@@ -115,10 +120,15 @@ structure PieceGeometry (X J : κ → Finset (Fin 4 → ZMod m)) (P₀ S : Finse
     ChainIn (enlargeIter 3 (X k)) (400 * R + 27) c d
   /-- A cube of the extra part is joined to the set of the term in the reading set. -/
   chain_extra : ∀ s ∈ S, ∃ p ∈ P₀, ChainIn (P₀ ∪ S) (416 * R + 65) s p
-  /-- A cube of the extra part near a component lies at a cube of the range of a boundary term, so
-  that a shorter chain joins it to the set of the term. -/
-  chain_extra_of_near : ∀ s ∈ S, ∀ k, ∀ c ∈ enlargeIter 3 (X k), Near 3 c s →
-    ∃ p ∈ P₀, ChainIn (P₀ ∪ S) (R + 49) s p ∧ Near (R / 4 + 11) s p
+  /-- If the extra part comes within three steps of a set `X^{∼3}`, then some cube of the reading
+  set within three steps of `X^{∼3}` lies in the set of the term or in a set `Q(Δ₀)` of the range of
+  a boundary term, or touches one, so that a shorter chain joins it to the set of the term (the
+  Core, in the proof of (i): "a connected component of `D` which contains a set `X^{∼3}` and a cube
+  of `S_T` contains a cube of a set `Q(Δ₀)` within three layers of `X^{∼3}`").  It is not asserted
+  of every cube of the extra part there. -/
+  chain_extra_of_near : ∀ k, (∃ c ∈ enlargeIter 3 (X k), ∃ s ∈ S, Near 3 c s) →
+    ∃ c ∈ enlargeIter 3 (X k), ∃ s, Near 3 c s ∧
+      ∃ p ∈ P₀, ChainIn (P₀ ∪ S) (R + 49) s p ∧ Near (R / 4 + 11) s p
   /-- The sets `J_X` lie at least `R` cubes inside the sets `X^{∼3}`. -/
   gap : ∀ k, ∀ c ∈ J k, ∀ d ∉ enlargeIter 3 (X k), ¬Near R c d
 
@@ -201,13 +211,13 @@ variable (h : PieceGeometry X J P₀ S R)
 
 /-- `y` belongs to the member `P`: it lies in `P`, or in the extra part, which belongs to the set of
 the term. -/
-def BelongsTo (P₀ S : Finset (Fin 4 → ZMod m)) (y : Fin 4 → ZMod m)
+private def BelongsTo (P₀ S : Finset (Fin 4 → ZMod m)) (y : Fin 4 → ZMod m)
     (P : Finset (Fin 4 → ZMod m)) : Prop :=
   y ∈ P ∨ (y ∈ S ∧ P = P₀)
 
 /-- `y` is tied to the member `P`: it belongs to `P`, or it lies in a set `X^{∼3}` which is within
 three steps of a cube which belongs to `P`. -/
-def IsTied (X : κ → Finset (Fin 4 → ZMod m)) (P₀ S : Finset (Fin 4 → ZMod m))
+private def IsTied (X : κ → Finset (Fin 4 → ZMod m)) (P₀ S : Finset (Fin 4 → ZMod m))
     (Y : Finset (Fin 4 → ZMod m)) (y : Fin 4 → ZMod m) (P : Finset (Fin 4 → ZMod m)) : Prop :=
   BelongsTo P₀ S y P ∨ ∃ k, y ∈ enlargeIter 3 (X k) ∧ enlargeIter 3 (X k) ⊆ Y ∧
     ∃ u ∈ enlargeIter 3 (X k), ∃ v, Near 3 u v ∧ BelongsTo P₀ S v P
@@ -218,27 +228,38 @@ variable {Y P Q : Finset (Fin 4 → ZMod m)}
 
 omit [Fintype κ] in
 /-- **Two members near one set `X^{∼3}` are linked through it** (Core, the proof of
-`lem:piece-domain`(i)). -/
-theorem PieceGeometry.chainIn_through (hY : P₀ ∪ S ⊆ Y) {k : κ} (hk : enlargeIter 3 (X k) ⊆ Y)
-    (hPQ : P ≠ Q) (ha : a ∈ enlargeIter 3 (X k)) (hac : Near 3 a c) (hc : BelongsTo P₀ S c P)
-    (hb : b ∈ enlargeIter 3 (X k)) (hbd : Near 3 b d) (hd : BelongsTo P₀ S d Q) :
+`lem:piece-domain`(i)): if the extra part is near it, a cube of a set `Q(Δ₀)` leads from it to the
+set of the term. -/
+private theorem PieceGeometry.chainIn_through (hY : P₀ ∪ S ⊆ Y) {k : κ}
+    (hk : enlargeIter 3 (X k) ⊆ Y) (hPQ : P ≠ Q) (ha : a ∈ enlargeIter 3 (X k)) (hac : Near 3 a c)
+    (hc : BelongsTo P₀ S c P) (hb : b ∈ enlargeIter 3 (X k)) (hbd : Near 3 b d)
+    (hd : BelongsTo P₀ S d Q) :
     ∃ p ∈ P, ∃ q ∈ Q, ChainIn (enlargeIter 3 Y) (416 * R + 120) p q := by
   have hW : ∀ {Z}, Z ⊆ Y → Z ⊆ enlargeIter 3 Y := fun hZ ↦ hZ.trans (subset_enlargeIter 3 Y)
-  have hmid : ChainIn (enlargeIter 3 Y) (13 + (400 * R + 27) + 13) c d :=
-    ((ChainIn.of_near hac (hk ha)).symm.trans ((h.chain_component k a ha b hb).mono (hW hk)
-      le_rfl)).trans (ChainIn.of_near hbd (hk hb))
+  -- from a cube near `X^{∼3}` through it to a cube near it
+  have hthrough : ∀ {a b c d}, a ∈ enlargeIter 3 (X k) → Near 3 a c → b ∈ enlargeIter 3 (X k) →
+      Near 3 b d → ChainIn (enlargeIter 3 Y) (13 + (400 * R + 27) + 13) c d :=
+    fun ha hac hb hbd ↦ ((ChainIn.of_near hac (hk ha)).symm.trans
+      ((h.chain_component k _ ha _ hb).mono (hW hk) le_rfl)).trans (ChainIn.of_near hbd (hk hb))
+  -- and on to the set of the term, if the extra part is near `X^{∼3}`
+  have hterm : ∀ {a b c d}, a ∈ enlargeIter 3 (X k) → Near 3 a c → b ∈ enlargeIter 3 (X k) →
+      Near 3 b d → d ∈ S → ∃ p ∈ P₀, ChainIn (enlargeIter 3 Y) (416 * R + 120) c p :=
+    fun ha hac hb hbd hd ↦ by
+      obtain ⟨b', hb', s, hbs, p, hp, hsp, -⟩ := h.chain_extra_of_near k ⟨_, hb, _, hd, hbd⟩
+      exact ⟨p, hp, ((hthrough ha hac hb' hbs).trans (hsp.mono (hW hY) le_rfl)).mono Subset.rfl
+        (by omega)⟩
   obtain hc | ⟨hc, rfl⟩ := hc <;> obtain hd | ⟨hd, rfl⟩ := hd
-  · exact ⟨c, hc, d, hd, hmid.mono Subset.rfl (by omega)⟩
-  · obtain ⟨q, hq, hdq, -⟩ := h.chain_extra_of_near d hd k b hb hbd
-    exact ⟨c, hc, q, hq, (hmid.trans (hdq.mono (hW hY) le_rfl)).mono Subset.rfl (by omega)⟩
-  · obtain ⟨p, hp, hcp, -⟩ := h.chain_extra_of_near c hc k a ha hac
-    exact ⟨p, hp, d, hd, ((hcp.mono (hW hY) le_rfl).symm.trans hmid).mono Subset.rfl (by omega)⟩
+  · exact ⟨c, hc, d, hd, (hthrough ha hac hb hbd).mono Subset.rfl (by omega)⟩
+  · obtain ⟨q, hq, hcq⟩ := hterm ha hac hb hbd hd
+    exact ⟨c, hc, q, hq, hcq⟩
+  · obtain ⟨p, hp, hdp⟩ := hterm hb hbd ha hac hc
+    exact ⟨p, hp, d, hd, hdp.symm⟩
   · exact absurd rfl hPQ
 
 omit [Fintype κ] in
 /-- **Two members to which cubes within three steps of each other are tied are linked** (Core, the
 proof of `lem:piece-domain`(i)). -/
-theorem PieceGeometry.chainIn_of_isTied (hY : P₀ ∪ S ⊆ Y) (haY : a ∈ Y) (hPQ : P ≠ Q)
+private theorem PieceGeometry.chainIn_of_isTied (hY : P₀ ∪ S ⊆ Y) (haY : a ∈ Y) (hPQ : P ≠ Q)
     (ha : IsTied X P₀ S Y a P) (hb : IsTied X P₀ S Y b Q) (hab : Near 3 a b) :
     ∃ p ∈ P, ∃ q ∈ Q, ChainIn (enlargeIter 3 Y) (416 * R + 120) p q := by
   have hW : ∀ {Z}, Z ⊆ Y → Z ⊆ enlargeIter 3 Y := fun hZ ↦ hZ.trans (subset_enlargeIter 3 Y)
@@ -435,9 +456,26 @@ theorem PieceGeometry.exists_near_component (hr : r ≤ 3)
   obtain hy | hy := hy
   · obtain hy | hy := mem_union.1 hy
     · exact ⟨c, hc, y, .inl hy, (hca.trans hay).mono (by omega)⟩
-    · obtain ⟨p, hp, -, hyp⟩ := h.chain_extra_of_near y hy k a' ha' hay
-      exact ⟨c, hc, p, .inl hp, ((hca.trans hay).trans hyp).mono (by omega)⟩
+    · obtain ⟨b, hb, s, hbs, p, hp, -, hsp⟩ := h.chain_extra_of_near k ⟨a', ha', y, hy, hay⟩
+      obtain ⟨c, hc, hcb⟩ := mem_enlargeIter.1 hb
+      exact ⟨c, hc, p, .inl hp, ((hcb.trans hbs).trans hsp).mono (by omega)⟩
   · exact ⟨c, hc, y, .inr hy, (hca.trans hay).mono (by omega)⟩
+
+/-- **The domain of a linking comes near every component of the piece** (Core,
+`lem:piece-domain`(ii), "so that `Y_λ` meets `X^∼`").  A cube of `𝗋_n` has `R` cubes in its side and
+`X` is a union of such cubes, so that the enlargement `X^∼` of `X` by one layer of cubes of `𝗋_n` is
+the set of the cubes within `R` steps of `X`.  The Core has `R ≥ 3 · 102⁴`; here `R ≥ 22` is enough.
+The members of the piece alone have the cube, so that `Λ` may be any set of links. -/
+theorem PieceGeometry.inter_linkedUnion_nonempty (hr : r ≤ 3) (hR : 22 ≤ R)
+    (hk : (X k ∩ pieceDomain X (P₀ ∪ S) σ r).Nonempty) (Λ : Finset (Finset (Fin 4 → ZMod m))) :
+    (enlargeIter R (X k) ∩ SimpleGraph.linkedUnion (pieceMembers P₀ σ T r) Λ).Nonempty := by
+  obtain ⟨c, hc, y, hy, hcy⟩ := h.exists_near_component hr hk
+  refine ⟨y, mem_inter.2 ⟨mem_enlargeIter.2 ⟨c, hc, hcy.mono (by omega)⟩, ?_⟩⟩
+  obtain hy | ⟨i, hi, hy⟩ := hy
+  · exact SimpleGraph.subset_linkedUnion (mem_pieceMembers.2 (.inl rfl)) hy
+  · have hyU : y ∈ σ i ∪ T i := mem_union_left _ hy
+    exact SimpleGraph.subset_linkedUnion
+      (mem_pieceMembers.2 (.inr ⟨i, hi, mem_components.2 ⟨y, hyU, rfl⟩⟩)) (self_mem_component hyU)
 
 end Trace
 
