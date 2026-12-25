@@ -26,6 +26,8 @@ from `def:density`:
 * `CoreLean.WilsonLoop.Density.HistoryIndexing`: the indices of the terms of a density.
 * `CoreLean.WilsonLoop.TermAction.tildeConst`: the number `Ẽ_t` of `def:local-density`.
 * `CoreLean.WilsonLoop.Density.HistoryIndexing.Glues`: the condition (G₀).
+* `CoreLean.WilsonLoop.Density.HistoryIndexing.LabelsLocal`: the clause of the condition (L) on the
+  sets of the labels.
 * `CoreLean.WilsonLoop.Density.HistoryIndexing.SatisfiesL`: the condition (L), partial (see
   below); `Density.HistoryIndexing.IsLocal`: (L) and (G₀), "local with the width `w`".
 * `CoreLean.WilsonLoop.CoreTerm.boundaryCount`, `CoreTerm.HasCountableBoundaryTerms`,
@@ -42,7 +44,8 @@ from `def:density`:
 ## Implementation notes
 
 * **The condition (L) is partial** (ledger #112, with a gate: no theorem takes `SatisfiesL` or
-  `IsLocal` as a hypothesis until it is complete).  Stated: the sets `Ω_j`, `Λ_j`, `S_j` agree in
+  `IsLocal` as a hypothesis until it is complete, except to read a clause off it, as
+  `SatisfiesL.labelsLocal`).  Stated: the sets `Ω_j`, `Λ_j`, `S_j` agree in
   `K^{∼(w-1)}`; the components of `Z_n` in `K` are components of both terms with the same measures
   on the same fields (`DensityTerm.ComponentForm.SameOn`); the `𝐑`-terms with support in `K` are
   terms of the other, with the same function; the boundary and relic terms with support in `K` are
@@ -102,6 +105,30 @@ def HistorySlot.nbhd (q : C.HistorySlot n hn) (w : ℕ) : Finset (Site C.size) :
     (Cubes.enlargeIter w (CubeGrid.refine (C.m ((q.1 : ℕ) + 1) q.succ_le)
       (C.s ((q.1 : ℕ) + 1) q.succ_le) {q.2}))
 
+/-- The slot of the order `n + 1` of a slot of the order `n`. -/
+def HistorySlot.castSucc {hk : n + 1 ≤ C.k} (q : C.HistorySlot n (Nat.le_of_succ_le hk)) :
+    C.HistorySlot (n + 1) hk :=
+  ⟨q.1.castSucc, q.2⟩
+
+/-- The slot of the order `n + 1` of a cube of `𝗌_{n+1}`. -/
+def HistorySlot.last (hk : n + 1 ≤ C.k) (b : (C.s (n + 1) hk).Idx) : C.HistorySlot (n + 1) hk :=
+  ⟨Fin.last n, b⟩
+
+/-- A property of the slots of the order `n + 1` holds if it holds at the slots of the order `n` and
+at the cubes of `𝗌_{n+1}`. -/
+theorem HistorySlot.forall_succ_iff {hk : n + 1 ≤ C.k} {p : C.HistorySlot (n + 1) hk → Prop} :
+    (∀ q, p q) ↔ (∀ q : C.HistorySlot n (Nat.le_of_succ_le hk), p q.castSucc) ∧
+      ∀ b, p (.last hk b) := by
+  refine ⟨fun h ↦ ⟨fun q ↦ h _, fun b ↦ h _⟩, fun ⟨h, h'⟩ ⟨i, b⟩ ↦ ?_⟩
+  induction i using Fin.lastCases with
+  | last => exact h' b
+  | cast i => exact h ⟨i, b⟩
+
+/-- The side of the cube of a slot divides that of the cubes of `𝗋_n`. -/
+theorem HistorySlot.side_dvd (q : C.HistorySlot n hn) :
+    (C.s ((q.1 : ℕ) + 1) q.succ_le).side ∣ (C.r n hn).side :=
+  (C.s_side_dvd_r _).trans (C.r_side_dvd_r_of_le (Nat.succ_le_of_lt q.1.isLt) hn)
+
 /-- **Two indices agree on a set `S`** (Core, `def:local-density`): they agree at the slots
 `(i, □)` with `□ ⊆ S`. -/
 def AgreeOn {A : Type*} (S : Finset (Site C.size)) (𝔥 𝔥' : C.HistorySlot n hn → A) : Prop :=
@@ -112,6 +139,13 @@ theorem AgreeOn.mono {A : Type*} {S S' : Finset (Site C.size)} {𝔥 𝔥' : C.H
   Set.EqOn.mono (fun _ hq ↦ Set.mem_ofPred.2 ((Set.mem_ofPred.1 hq).trans hS)) h
 
 end CubeSystem
+
+/-- Two labels which agree in a set agree in its subsets. -/
+theorem Label.AgreeIn.mono {C : CubeSystem} {n : ℕ} {ℓ ℓ' : Label C n} {S S' : Finset (Site C.size)}
+    (h : ℓ.AgreeIn ℓ' S) (hS : S' ⊆ S) : ℓ.AgreeIn ℓ' S' := by
+  have key : ∀ {A B : Finset (Site C.size)}, A ∩ S = B ∩ S → A ∩ S' = B ∩ S' := fun {A B} h ↦ by
+    rw [← inter_eq_right.2 hS, ← inter_assoc, h, inter_assoc]
+  exact fun j ↦ ⟨key (h j).1, key (h j).2.1, key (h j).2.2⟩
 
 /-! ### Indices of the terms of a density -/
 
@@ -196,6 +230,17 @@ def Glues (w : ℕ) : Prop :=
       ∃ t, I.index t = fun q ↦
         if q.sites ⊆ (C.r n hn).unionSites K then I.index t₁ q else I.index t₂ q
 
+/-- **The clause of the condition (L) on the sets of the labels** (Core, `def:local-density`), with
+the width `w`: if the indices of two terms agree on `K^{∼w}`, for a union `K` of cubes of `𝗋_n`,
+then the sets of their labels agree in `K^{∼(w-1)}`.  It is the clause `AgreeNear.labelSets` of the
+condition `SatisfiesL` (`SatisfiesL.labelsLocal`), stated for itself because it needs neither the
+component forms nor the constants, and because `lem:step-gluing` uses this clause only. -/
+def LabelsLocal (w : ℕ) : Prop :=
+  ∀ (K : Finset (C.r n hn).Idx) (t t' : ϱ.Index),
+    C.AgreeOn ((C.r n hn).unionSites (Cubes.enlargeIter w K)) (I.index t) (I.index t') →
+      (ϱ.term t).label.AgreeIn (ϱ.term t').label
+        ((C.r n hn).unionSites (Cubes.enlargeIter (w - 1) K))
+
 variable [CompactSpace G.carrier] [NeZero N]
 
 open Classical in
@@ -272,6 +317,13 @@ def SatisfiesL (c : DensityConstants C G) (f : ∀ t, (ϱ.term t).ComponentForm)
       ∀ (K : Finset (C.r n hn).Idx) (t t' : ϱ.Index),
         C.AgreeOn ((C.r n hn).unionSites (Cubes.enlargeIter w K)) (I.index t) (I.index t') →
           I.AgreeNear c f w e K t t'
+
+variable {I} in
+/-- **The condition (L) gives its clause on the sets of the labels.** -/
+theorem SatisfiesL.labelsLocal {c : DensityConstants C G} {f : ∀ t, (ϱ.term t).ComponentForm}
+    {w : ℕ} (h : I.SatisfiesL c f w) : I.LabelsLocal w := by
+  obtain ⟨_, -, h⟩ := h
+  exact fun K t t' hK ↦ (h K t t' hK).labelSets
 
 /-- **The density is local with the width `w`** (Core, `def:local-density`): `w ≥ 1`, and the
 conditions (L) (`SatisfiesL`, partial: boundary and relic terms compared by their supports only,

@@ -21,6 +21,8 @@ cascade (`CubeSystem.cascadeRegions`, `Core/BoundaryChangeRegion.lean`).
 * `Label.StepTermIndex.choice`: the choice of the step of the new term, `Label.StepChoice.ofCascade`
   at the three components.
 
+* `Label.StepTermIndex.answers`: which of the three sets contain a cube of `𝗌_{n+1}`.
+
 ## Main statements
 
 * `Label.StepTermIndex.newΛ_choice`, `Label.StepTermIndex.R_choice`: the region `Λ_{n+1}` and the
@@ -99,6 +101,24 @@ theorem newΛ_choice : q.choice.newΛ = q.newΛ :=
 @[simp high]
 theorem R_choice : q.choice.R = q.R :=
   StepChoice.ofCascade_R_of_subset q.R_subset
+
+/-- An index of a new term is determined by its three sets. -/
+protected theorem ext {q q' : ℓ.StepTermIndex hk}
+    (hΩ : (q.region : Finset (C.r (n + 1) hk).Idx) = q'.region) (hR : q.R = q'.R)
+    (hΛ : q.newΛ = q'.newΛ) : q = q' := by
+  obtain ⟨⟨Ω, _⟩, ⟨R, _⟩, Λ, _⟩ := q
+  obtain ⟨⟨Ω', _⟩, ⟨R', _⟩, Λ', _⟩ := q'
+  obtain rfl : Ω = Ω' := hΩ
+  obtain rfl : R = R' := hR
+  obtain rfl : Λ = Λ' := hΛ
+  rfl
+
+/-- **The answers of a cube `□` of `𝗌_{n+1}`** for the three sets of an index: whether
+`□ ⊆ Ω_{n+1}`, `□ ∈ 𝖱`, and `□ ⊆ Λ_{n+1}` (the marks of a step, `def:local-density`). -/
+def answers (b : (C.s (n + 1) hk).Idx) : Bool × Bool × Bool :=
+  (decide (CubeGrid.parent (C.s (n + 1) hk) (C.r (n + 1) hk) b ∈
+      (q.region : Finset (C.r (n + 1) hk).Idx)), decide (b ∈ q.R),
+    decide (CubeGrid.parent (C.s (n + 1) hk) (C.r (n + 1) hk) b ∈ q.newΛ))
 
 end StepTermIndex
 
