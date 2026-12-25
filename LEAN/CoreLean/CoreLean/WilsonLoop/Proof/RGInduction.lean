@@ -23,6 +23,7 @@ public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair
 public import CoreLean.WilsonLoop.Core.LabelDataBackground
 public import CoreLean.WilsonLoop.Core.LandauFamilyGauge
 public import CoreLean.WilsonLoop.Core.LargeFieldFactors
+public import CoreLean.WilsonLoop.Core.LinkRestriction
 public import CoreLean.WilsonLoop.Core.LowerScaleDomains
 public import CoreLean.WilsonLoop.Core.LowerCells
 public import CoreLean.WilsonLoop.Core.MinimiserPairs
@@ -817,6 +818,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @DomainSeq.exists_averagesAgree
   have _ := @DomainSeq.linkMinimiser_zero
   have _ := @DomainSeq.exists_linkMinimiser_eq
+  -- the restriction of a member is the minimiser in the axial gauge of a localised sequence
+  have _ := @DomainSeq.MinimiserUniquenessHyp.restrict_eq_axialMinimiser
   -- the chain at a pair (def:chain-pair): the data of the label on its bonds, and the three
   -- configurations at the centre and, for a pair on the torus, on the supports of the text
   have _ := @Label.gluedLabelData_of_mem_chainNbhd.{0}
