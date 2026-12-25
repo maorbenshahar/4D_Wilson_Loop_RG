@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.GaugedMove
 public import CoreLean.WilsonLoop.Core.MeanChainsRegular
 public import CoreLean.WilsonLoop.Core.MinimiserLocality
 public import CoreLean.WilsonLoop.Core.SupportBackgroundBase
+public import CoreLean.WilsonLoop.Core.SupportFieldRestrict
 public import CoreLean.WilsonLoop.Core.SupportedFibreBridge
 
 /-!
@@ -178,9 +179,9 @@ theorem IsSupportBackgroundBase.exists_isMinimal_complexAxialMinimiser [CompactS
   rw [← hU] at hmin
   refine ⟨U, (supportedMinimalField_toSupported_iff hr hRM (supportCollar_iff.2 hW) hG ha₀ hc).1
     hmin, fun b hb ↦ ?_, hax⟩
-  have := congrFun hU (bondsInEquiv D.toSeqDom D.size_eq_N0 W ⟨b, hb⟩)
-  rw [SupportField.toSupported_bondsInEquiv] at this
-  exact this.trans (Config.cast_apply_cast _ _ _ _)
+  have := SupportField.eqOnBondsIn_of_toSupported_eq hU 1 b hb
+  rwa [Config.cast_cast, Config.cast_rfl, GField.toConfig_apply,
+    SupportField.extend_of_mem 1 U hb] at this
 
 /-- **At data with values in `G` it is the minimiser in the axial gauge** (Core, the remark after
 `def:chain-pair`: "for data with values in `G` the configuration of (ii) is the minimal
