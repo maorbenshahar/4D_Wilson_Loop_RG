@@ -1015,6 +1015,7 @@ public import CoreLean.WilsonLoop.Core.PlaquetteActionOn
 public import CoreLean.WilsonLoop.Core.PlaquetteBonds
 public import CoreLean.WilsonLoop.Core.PlaquetteBound
 public import CoreLean.WilsonLoop.Core.PlaquetteSites
+public import CoreLean.WilsonLoop.Core.PlaquetteTestAction
 public import CoreLean.WilsonLoop.Core.Polarisation
 public import CoreLean.WilsonLoop.Core.PolarisationComp
 public import CoreLean.WilsonLoop.Core.PolarisationConstants
