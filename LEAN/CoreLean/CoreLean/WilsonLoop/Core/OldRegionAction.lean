@@ -41,6 +41,12 @@ a small number.
 * The layers are those of the label in `W_h`, with which the layers of the localised sequence of
   the Core agree there.
 * A weight on `W_h` is the function `Set.indicator W_h w` on all sites.
+* The docstrings write `𝗇` for the size of the matrices, as the Core does here, since `N` is the
+  depth of the operation; in Lean the size is `N` and the depth is `P.depth`.
+* The Core has the decomposition `U = (e^{ia₀𝓗}V)^u` on the bonds of `Y_h = W_h^{∼3}` only.  Here
+  it is an equality of configurations on all bonds.  The weighted actions with a weight on `W_h`
+  read the bonds in `Y_h` only, so that `weightedAction_congr_of_bondsIn` (`Core/LowerCells.lean`)
+  leads from the one to the other.
 
 ## References
 
@@ -83,7 +89,7 @@ theorem weightedAction_sum {ι : Type*} (s : Finset ι) (w : ι → Site m → �
 place of its cut-off, integrated over `[0, 1]`).  Let the weight `w` vanish off a set `Q` of sites
 and `|w| ≤ w₀` on it.  If the plaquettes of the gauge field `U` based in `Q` are at most `α (η/a)²`
 and `a ‖𝓗‖ + a² ‖∇_U 𝓗‖ ≤ h` in `Q`, then
-`|A(w, e^{iη𝓗}U) - A(w, U)| ≤ 360 #Q (η/a)⁴ w₀ h (√N α + 20 h)`. -/
+`|A(w, e^{iη𝓗}U) - A(w, U)| ≤ 360 #Q (η/a)⁴ w₀ h (√𝗇 α + 20 h)`. -/
 theorem norm_weightedAction_expMul_sub_le {U : Config N m} (hU : LatticeKappa.IsGField G U)
     (Q : Finset (Site m)) {w : Site m → ℝ} {w₀ : ℝ} (hw₀ : 0 ≤ w₀) (hw : ∀ x ∈ Q, |w x| ≤ w₀)
     (hwQ : ∀ x ∉ Q, w x = 0) {H : Form1 N m} {η a h α : ℝ} (hη : 0 < η) (ha : η ≤ a)
@@ -264,7 +270,9 @@ variable {V : Config N C.size} {H : Form1 N C.size} {α ω : ℝ}
 /-- **`eq:old-region-action`** (Core, `lem:old-region-configuration`).  Let the gauge field `V` and
 the form `𝓗` have the bounds of the old region (`eq:old-region-field`), and let `U = (e^{ia₀𝓗}V)^u`.
 Then for a weight with `|w| ≤ w_j` on the layer `j`,
-`|A(w χ_{W_h}, U) - A(w χ_{W_h}, V)| ≤ 360 ∑_{j ≤ h} N_j w_j λ_j ω (√N α + 20 ω)`. -/
+`|A(w χ_{W_h}, U) - A(w χ_{W_h}, V)| ≤ 360 ∑_{j ≤ h} N_j w_j λ_j ω (√𝗇 α + 20 ω)`.  For a
+decomposition on the bonds of `Y_h` only, as in the Core, first replace `U` by `(e^{ia₀𝓗}V)^u` with
+`weightedAction_congr_of_bondsIn` (`Core/LowerCells.lean`). -/
 theorem IsSmallOld.norm_weightedAction_sub_le (hX : ℓ.IsSmallOld P X)
     (hV : LatticeKappa.IsGField G V) (hα : 0 ≤ α) (hω : 0 ≤ ω)
     (hsm : Real.sqrt N * α ≤ 1 / 512) (hωs : 2 * ω ≤ 1 / 512)
@@ -313,7 +321,7 @@ theorem IsSmallOld.norm_weightedAction_sub_le (hX : ℓ.IsSmallOld P X)
 /-- **`eq:old-region-action` for the coupling function of the term** (Core,
 `lem:old-region-configuration`: the number `ω'`), for an admissible system of parameters:
 `|A(g''(·)⁻² χ_{W_h}, U) - A(g''(·)⁻² χ_{W_h}, V)| ≤
-  360 C_cp N g_n⁻² (L M R_{h+1})⁴ ω (√N α + 20 ω)`. -/
+  360 C_cp N g_n⁻² (L M R_{h+1})⁴ ω (√𝗇 α + 20 ω)`. -/
 theorem IsSmallOld.norm_weightedAction_coupling_sub_le (hX : ℓ.IsSmallOld P X)
     (hV : LatticeKappa.IsGField G V) (hα : 0 ≤ α) (hω : 0 ≤ ω)
     (hsm : Real.sqrt N * α ≤ 1 / 512) (hωs : 2 * ω ≤ 1 / 512)
@@ -342,7 +350,7 @@ theorem IsSmallOld.norm_weightedAction_coupling_sub_le (hX : ℓ.IsSmallOld P X)
     gcongr
 
 /-- **`eq:old-region-action` for the weight `1`** (Core, `lem:old-region-configuration`):
-`|A(χ_{W_h}, U) - A(χ_{W_h}, V)| ≤ C (L M R_{h+1})⁴ ω (√N α + 20 ω)`, with a number `C` which
+`|A(χ_{W_h}, U) - A(χ_{W_h}, V)| ≤ C (L M R_{h+1})⁴ ω (√𝗇 α + 20 ω)`, with a number `C` which
 depends on `L` only. -/
 theorem IsSmallOld.norm_weightedAction_one_sub_le (hX : ℓ.IsSmallOld P X)
     (hV : LatticeKappa.IsGField G V) (hα : 0 ≤ α) (hω : 0 ≤ ω)
