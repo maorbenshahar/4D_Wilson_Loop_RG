@@ -27,6 +27,8 @@ points of `T^{(n)}` in `Λ_X` belong, `g` is the inverse of the site factor
 
 ## Main definitions
 
+* `CoreLean.WilsonLoop.CubeTestParams.IsLandauSetting`: the hypotheses under which a field is in
+  `Λ` a gauge transform of `e^{ia₀𝔸}`.
 * `CoreLean.WilsonLoop.CubeTestParams.IsBoxPairCentre`: the gauge field `U` and its objects are as
   the Core has them before `def:box-pair`.
 * `CoreLean.WilsonLoop.CubeTestParams.boxAverageData`: the averages of a field in `Λ_X`.
@@ -36,6 +38,9 @@ points of `T^{(n)}` in `Λ_X` belong, `g` is the inverse of the site factor
 
 * `CoreLean.WilsonLoop.DomainSeq.IsSupportBackgroundBase.exists_gauge_complexAxialMinimiser`: a
   minimal configuration is a transform of the minimiser in the axial gauge.
+* `CoreLean.WilsonLoop.DomainSeq.IsSupportBackgroundBase.exists_landauGauge_one`: a minimal
+  configuration near `1` is a transform of `e^{ia₀𝔸}`.
+* `CoreLean.WilsonLoop.CubeTestParams.IsLandauSetting.exists_gauge`: the gauge transformation.
 * `CoreLean.WilsonLoop.CubeTestParams.boxPairBackground_of_rows_eq`: `V^r_Λ[𝐔]` is the background
   of the box at every real field `e^{iB'}V` in the polydisc, not at `V` only.
 * `CoreLean.WilsonLoop.CubeTestParams.IsBoxPairCentre.boxPairBackground_eq`, `boxPairConfig_eq`,
@@ -109,6 +114,33 @@ theorem IsSupportBackgroundBase.exists_gauge_complexAxialMinimiser
   refine ⟨v, hv, fun b hb ↦ ?_⟩
   rw [hUv, Config.gauge, ← hU₁ b hb]
   rfl
+
+/-- **A minimal configuration near `1` in the Landau gauge** (Core, the proof of
+`prop:box-general`(iii)): a minimal configuration on `W` for regular data `V` near `1` is taken to
+`e^{ia₀𝔸}` on the bonds of `W` by the gauge transformation `(v g)⁻¹`, where `𝔸` is `ℋ` at the
+trivial pair and at the logarithms of the data, `g` the gauge transformation of the gauged move of
+`1` by `𝔸`, and `v` is `1` on the determining set. -/
+theorem IsSupportBackgroundBase.exists_landauGauge_one
+    (H : D.MinimiserUniquenessHyp hr W hG a₀v a₁v B₃) (hW : D.HasCollar W)
+    (h : D.IsSupportBackgroundBase hG W a₀v 1 1 ρ B₆) (hV : IsRegularData hr D W V a₁v)
+    (hB : D.dataRows V 1 ∈ rowPolydisc G (LBond D.toSeqDom) ρ)
+    (hV₁ : ∀ c, ‖((V.toLayer D c : GLN) : Mat) - 1‖ < 1) {F : GField G S.size}
+    (hF : IsMinimal hr D W hG a₀v V (SupportField.restrict W F)) :
+    ∃ v ∈ D.detGauges G, ∀ b ∈ bondsIn W, F.toConfig.gauge (fun x ↦
+      ((v x : GLN) * D.moveGauge (D.complexAxialForm hG W 1 1 ρ B₆ (V.toLayer D)) 1 x)⁻¹) b.1 b.2 =
+        moveC 1 (((S.spacing 0 : ℝ) : ℂ) • D.complexAxialForm hG W 1 1 ρ B₆ (V.toLayer D))
+          b.1 b.2 := by
+  obtain ⟨v, hv, hU⟩ := h.exists_gauge_complexAxialMinimiser H hW hV hB (fun c ↦ by
+    rw [show ((1 : Data G S).toLayer D c)⁻¹ = 1 from inv_one, mul_one]
+    exact hV₁ c) hF
+  refine ⟨v, hv, fun b hb ↦ ?_⟩
+  have e := hU b hb
+  rw [complexAxialMinimiser, gaugedMove_eq_gauge, GField.toConfig_one] at e
+  replace e : (F b.1 b.2 : GLN) = _ := e
+  simp only [Config.gauge, GField.toConfig]
+  rw [e]
+  simp only [Config.gauge]
+  group
 
 end DomainSeq
 
@@ -252,12 +284,77 @@ def boxForm (F : GField G C.size) (ρ B₆ : ℝ) : Form1 N C.size :=
   (P.freeSeq n hn Λ).complexAxialForm P.hG Λ 1 1 ρ B₆
     ((P.boxAverageData Λ F).toLayer (P.freeSeq n hn Λ))
 
+variable (P n hn Λ) in
+/-- **The setting of the Landau gauge on the box** (Core, the proof of `prop:box-general`(iii)): the
+restriction to `Λ` of the field `F` (a continuation of `U^r_0`) is minimal for its averages, these
+are regular and near `1`, and the trivial configuration is a base of the background field on the
+support `Λ`, on the polydisc of radius `ρ` with the bound `B₆`.  `B₃` is the constant of
+`thm:minimiser` on `Λ`. -/
+structure IsLandauSetting (F : GField G C.size) (ρ B₆ B₃ : ℝ) : Prop where
+  /-- `thm:minimiser` on the support `Λ_X`. -/
+  uniqueness : (P.freeSeq n hn Λ).MinimiserUniquenessHyp P.hr Λ P.hG P.a₀v P.a₁v B₃
+  /-- `Λ_X` is a support of its minimal sequence. -/
+  hasCollar : (P.freeSeq n hn Λ).HasCollar Λ
+  /-- The trivial configuration is a base of the background field on `Λ_X`. -/
+  isBase_box : (P.freeSeq n hn Λ).IsSupportBackgroundBase P.hG Λ P.a₀v 1 1 ρ B₆
+  /-- The averages of `U^r_0` in `Λ_X` are regular data. -/
+  isRegularData : IsRegularData P.hr (P.freeSeq n hn Λ) Λ (P.boxAverageData Λ F) P.a₁v
+  /-- `U^r_0` is minimal on `Λ_X` for its averages (`lem:two-minimisers`(i)). -/
+  isMinimal : IsMinimal P.hr (P.freeSeq n hn Λ) Λ P.hG P.a₀v (P.boxAverageData Λ F)
+    (SupportField.restrict Λ F)
+  /-- The logarithms of the averages lie in the polydisc of the background field on `Λ_X`. -/
+  dataRows_mem : (P.freeSeq n hn Λ).dataRows (P.boxAverageData Λ F) 1 ∈
+    rowPolydisc G (LBond (P.freeSeq n hn Λ).toSeqDom) ρ
+  /-- They are the logarithms of the series about `1`. -/
+  norm_sub_one_lt : ∀ c,
+    ‖(((P.boxAverageData Λ F).toLayer (P.freeSeq n hn Λ) c : GLN) : Mat) - 1‖ < 1
+
+/-- **A field in the setting of the Landau gauge is in `Λ` a gauge transform of `e^{ia₀𝔸_0}`**
+(Core, `prop:box-general`(iii)): there is a gauge transformation `u` of the fine lattice, `1` off
+`Λ`, which takes `F` to `e^{ia₀𝔸_0}` on the bonds in `Λ`, and whose values at the points of
+`T^{(n)}` in `Λ` are the site factors of the move of `1` by `𝔸_0` (`lem:admissible-explicit`(iii)).
+It has values in `G` if the gauge transformation of this gauged move has. -/
+theorem IsLandauSetting.exists_gauge {F : GField G C.size} {ρ B₆ B₃ : ℝ}
+    (H : P.IsLandauSetting n hn Λ F ρ B₆ B₃) :
+    ∃ u : Site C.size → GLN, (∀ x ∉ Λ, u x = 1) ∧
+      (∀ y, u ((C.cells n hn).centre y) = if (C.cells n hn).centre y ∈ Λ then
+        (P.freeSeq n hn Λ).siteFactor (P.boxForm n hn Λ F ρ B₆) 1 ((C.cells n hn).centre y)
+          else 1) ∧
+      (∀ b ∈ bondsIn Λ, F.toConfig.gauge u b.1 b.2 =
+        moveC 1 (((C.spacing 0 : ℝ) : ℂ) • P.boxForm n hn Λ F ρ B₆) b.1 b.2) ∧
+      ((∀ x ∈ Λ, (P.freeSeq n hn Λ).moveGauge (P.boxForm n hn Λ F ρ B₆) 1 x ∈ G.carrier) →
+        ∀ x, u x ∈ G.carrier) := by
+  classical
+  obtain ⟨v, hv, hU⟩ := H.isBase_box.exists_landauGauge_one H.uniqueness H.hasCollar
+    H.isRegularData H.dataRows_mem H.norm_sub_one_lt H.isMinimal
+  set A := P.boxForm n hn Λ F ρ B₆ with hA
+  set g := (P.freeSeq n hn Λ).moveGauge A 1 with hg
+  refine ⟨fun x ↦ if x ∈ Λ then ((v x : GLN) * g x)⁻¹ else 1, fun x hx ↦ ite_eq_right hx,
+    ?_, ?_, ?_⟩
+  · intro y
+    dsimp only
+    split_ifs with hy
+    · have hsc := sc_freeSeq_le (P := P) (hn := hn) (Y := Λ) ((C.cells n hn).centre y)
+      rw [DomainSeq.apply_centre_eq_one_of_mem_detGauges hv hn y hsc, OneMemClass.coe_one, one_mul]
+      exact inv_eq_of_mul_eq_one_right (DomainSeq.moveGauge_mul_siteFactor A 1 hn y hsc)
+    · rfl
+  · intro b hb
+    obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
+    simp only [Config.gauge, h₁, h₂, ↓reduceIte]
+    exact hU b hb
+  · intro hG' x
+    dsimp only
+    split_ifs with hx
+    · exact inv_mem (mul_mem (v x).2 (hG' x hx))
+    · exact one_mem _
+
 variable (P 𝔱 n hn Z Λ s h z) in
 /-- **The gauge field at the centre of the box at a pair** (Core, before `def:box-pair`): the fields
 of `z` are those of a gauge field `U` with `M^n(U) = V` for which the box has its background
 (`prop:box-general`), with the background fields of the minimal sequences of `X` and of `Λ_X` at
 hand.  `B₃` is the constant of `thm:minimiser` on `Λ_X`. -/
-structure IsBoxPairCentre (B₃ : ℝ) : Prop where
+structure IsBoxPairCentre (B₃ : ℝ) : Prop extends
+    P.IsLandauSetting n hn Λ z.field z.boxRadius z.bound B₃ where
   /-- `X` and `Λ_X` are regions of `prop:free-data`. -/
   isFreeDataRegion : C.IsFreeDataRegion n hn Z Λ
   /-- A relation of `def:parameters`. -/
@@ -279,27 +376,10 @@ structure IsBoxPairCentre (B₃ : ℝ) : Prop where
   /-- `U^r_0` is a base of the background field on the support `X` (`thm:background-field`). -/
   isBase : (P.freeSeq n hn Z).IsSupportBackgroundBase P.hG Z P.a₀v
     (cubeData C P.hr n hn (P.boxBackground 𝔱 n hn Z Λ s h z.outer)) z.field z.radius z.bound
-  /-- `thm:minimiser` on the support `Λ_X`. -/
-  uniqueness : (P.freeSeq n hn Λ).MinimiserUniquenessHyp P.hr Λ P.hG P.a₀v P.a₁v B₃
-  /-- `Λ_X` is a support of its minimal sequence. -/
-  hasCollar : (P.freeSeq n hn Λ).HasCollar Λ
-  /-- The trivial configuration is a base of the background field on `Λ_X`. -/
-  isBase_box : (P.freeSeq n hn Λ).IsSupportBackgroundBase P.hG Λ P.a₀v 1 1 z.boxRadius z.bound
   /-- The averages of `U^r_0` in `Λ_X` are the holomorphic ones (`lem:average-domain`(ii)). -/
   complexAverage_field : ∀ i hi, i ≤ n → ∀ b ∈ C.bondsWithin i hi Λ,
     C.complexAverage i hi z.field.toConfig b.1 b.2 =
       (fieldAverage C.toScales P.hr i hi z.field b.1 b.2 : GLN)
-  /-- The averages of `U^r_0` in `Λ_X` are regular data. -/
-  isRegularData : IsRegularData P.hr (P.freeSeq n hn Λ) Λ (P.boxAverageData Λ z.field) P.a₁v
-  /-- `U^r_0` is minimal on `Λ_X` for its averages (`lem:two-minimisers`(i)). -/
-  isMinimal : IsMinimal P.hr (P.freeSeq n hn Λ) Λ P.hG P.a₀v (P.boxAverageData Λ z.field)
-    (SupportField.restrict Λ z.field)
-  /-- The logarithms of the averages lie in the polydisc of the background field on `Λ_X`. -/
-  dataRows_mem : (P.freeSeq n hn Λ).dataRows (P.boxAverageData Λ z.field) 1 ∈
-    rowPolydisc G (LBond (P.freeSeq n hn Λ).toSeqDom) z.boxRadius
-  /-- They are the logarithms of the series about `1`. -/
-  norm_sub_one_lt : ∀ c,
-    ‖(((P.boxAverageData Λ z.field).toLayer (P.freeSeq n hn Λ) c : GLN) : Mat) - 1‖ < 1
 
 namespace IsBoxPairCentre
 
@@ -363,46 +443,8 @@ theorem exists_boxGauge (H : P.IsBoxPairCentre 𝔱 n hn Z Λ s h z B₃) :
       ((∀ x ∈ Λ, (P.freeSeq n hn Λ).moveGauge
         (P.boxForm n hn Λ z.field z.boxRadius z.bound) 1 x ∈ G.carrier) →
         ∀ x, u x ∈ G.carrier) := by
-  classical
-  obtain ⟨v, hv, hU⟩ := H.isBase_box.exists_gauge_complexAxialMinimiser H.uniqueness H.hasCollar
-    H.isRegularData H.dataRows_mem (fun c ↦ by
-      have e : ((1 : Data G C.toScales).toLayer (P.freeSeq n hn Λ) c)⁻¹ = 1 := inv_one
-      rw [e, mul_one]
-      exact H.norm_sub_one_lt c) H.isMinimal
-  set A := P.boxForm n hn Λ z.field z.boxRadius z.bound with hA
-  set g := (P.freeSeq n hn Λ).moveGauge A 1 with hg
-  have hUb : ∀ b ∈ bondsIn Λ, (z.field b.1 b.2 : GLN) =
-      (v b.2 : GLN) * (g b.2 * moveC 1 (((C.spacing 0 : ℝ) : ℂ) • A) b.1 b.2 *
-        (g (b.2 + unit _ b.1))⁻¹) * (v (b.2 + unit _ b.1) : GLN)⁻¹ := by
-    intro b hb
-    have e : (P.freeSeq n hn Λ).complexAxialMinimiser P.hG Λ 1 1 z.boxRadius z.bound
-        ((P.boxAverageData Λ z.field).toLayer (P.freeSeq n hn Λ)) =
-          (moveC 1 (((C.spacing 0 : ℝ) : ℂ) • A)).gauge g := by
-      rw [DomainSeq.complexAxialMinimiser, DomainSeq.gaugedMove_eq_gauge]
-      rfl
-    have := hU b hb
-    rw [e] at this
-    exact this
-  refine ⟨fun x ↦ if x ∈ Λ then ((v x : GLN) * g x)⁻¹ else 1, fun x hx ↦ ite_eq_right hx,
-    ?_, ?_, ?_⟩
-  · intro y
-    rw [boxPairGauge, H.boxPairForm_eq]
-    change (if _ then _ else _) = if _ then _ else _
-    split_ifs with hy
-    · have hsc := sc_freeSeq_le (P := P) (hn := hn) (Y := Λ) ((C.cells n hn).centre y)
-      rw [DomainSeq.apply_centre_eq_one_of_mem_detGauges hv hn y hsc, OneMemClass.coe_one, one_mul]
-      exact inv_eq_of_mul_eq_one_right (DomainSeq.moveGauge_mul_siteFactor A 1 hn y hsc)
-    · rfl
-  · intro b hb
-    obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
-    simp only [Config.gauge, h₁, h₂, ↓reduceIte, GField.toConfig]
-    rw [hUb b hb]
-    group
-  · intro hG' x
-    dsimp only
-    split_ifs with hx
-    · exact inv_mem (mul_mem (v x).2 (hG' x hx))
-    · exact one_mem _
+  rw [boxPairGauge, H.boxPairForm_eq]
+  exact H.toIsLandauSetting.exists_gauge
 
 /-- **The averages of the order `n` of `U^r_0` are `V^r_Λ`** on the bonds with an end in `Λ_X`
 (Core, `def:box-background`(iii), `def:cube-minimiser`: these bonds are bonds of the top layer). -/
