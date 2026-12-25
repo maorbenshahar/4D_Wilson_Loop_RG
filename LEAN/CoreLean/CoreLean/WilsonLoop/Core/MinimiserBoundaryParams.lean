@@ -184,11 +184,7 @@ theorem eM₁_le : K.eM₁ ≤ C.mT + C.k :=
 /-- `R₂ M₁ a₁ ≤ M a₁`, in units of `a₀`: the width of the collar of a support (`def:support`) is at
 most the side of a cube of `π₁`, as `L R₂ M₁ ≤ M_c ≤ L^{-2} M`. -/
 theorem R₂_mul_pow_eM₁_mul_L_le : K.R₂ * C.L ^ K.eM₁ * C.L ≤ C.L ^ (C.eM + 1) :=
-  calc K.R₂ * C.L ^ K.eM₁ * C.L = C.L * K.R₂ * K.M₁ := by
-        rw [MinimiserConstants.M₁_def]; ring
-    _ ≤ C.L ^ 𝔟.eMc := h.L_mul_R₂_mul_M₁_le
-    _ ≤ C.L ^ (C.eM + 1) :=
-        Nat.pow_le_pow_right C.L_pos (by have := 𝔟.eMc_add_two_le; omega)
+  C.R₂_mul_pow_mul_L_le_of_le h.L_mul_R₂_mul_M₁_le 𝔟.eMc_add_two_le
 
 /-- **`W` is a support of the sequence of a label** (Core, `def:label`) at the numbers of
 `thm:minimiser` (`Label.exists_support_toDomainSeq_eq_support_of_le`). -/

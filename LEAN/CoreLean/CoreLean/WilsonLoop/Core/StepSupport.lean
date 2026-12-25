@@ -75,6 +75,16 @@ variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] 
 
 /-! ### The numbers of a density -/
 
+/-- **`R₂ M₁ a₁ ≤ M a₁`**, in units of `a₀`, from `L R₂ M₁ ≤ M_c` and `M_c ≤ L^{-2} M` (Core,
+`eq:layer-condition`, `eq:block-size`), with `M₁ = L^{eM₁}` and `M_c = L^{eMc}`: the width of the
+collar of a support (`def:support`) is at most the side of a cube of `π₁`. -/
+theorem CubeSystem.R₂_mul_pow_mul_L_le_of_le (C : CubeSystem) {R₂ eM₁ eMc : ℕ}
+    (h : C.L * R₂ * C.L ^ eM₁ ≤ C.L ^ eMc) (he : eMc + 2 ≤ C.eM) :
+    R₂ * C.L ^ eM₁ * C.L ≤ C.L ^ (C.eM + 1) :=
+  calc R₂ * C.L ^ eM₁ * C.L = C.L * R₂ * C.L ^ eM₁ := by ring
+    _ ≤ C.L ^ eMc := h
+    _ ≤ C.L ^ (C.eM + 1) := Nat.pow_le_pow_right C.L_pos (by omega)
+
 namespace DensityConstants
 
 variable (c : DensityConstants C G)
@@ -90,16 +100,11 @@ theorem eM₁_le : c.minimiser.eM₁ ≤ C.mT + C.k :=
   c.eM₁_le_eMc.trans (c.heMc.trans (Nat.le_add_right _ _))
 
 /-- `R₂ M₁ a₁ ≤ M a₁` for the numbers of a density, in units of `a₀`: the width of the collar of a
-support (Core, `def:support`) is at most the side of a cube of `π₁`, since
-`R₂ M₁ a₁ = L R₂ M₁ a₀ ≤ M_c a₀` and `M_c ≤ L^{-2} M` (Core, `eq:layer-condition`,
-`eq:block-size`). -/
+support (Core, `def:support`) is at most the side of a cube of `π₁`
+(`CubeSystem.R₂_mul_pow_mul_L_le_of_le`). -/
 theorem R₂_mul_pow_eM₁_mul_L_le :
     c.minimiser.R₂ * C.L ^ c.minimiser.eM₁ * C.L ≤ C.L ^ (C.eM + 1) :=
-  calc c.minimiser.R₂ * C.L ^ c.minimiser.eM₁ * C.L
-      = C.L * c.minimiser.R₂ * c.minimiser.M₁ := by rw [MinimiserConstants.M₁_def]; ring
-    _ ≤ C.L ^ c.eMc := c.L_mul_R₂_mul_M₁_le
-    _ ≤ C.L ^ (C.eM + 1) :=
-        Nat.pow_le_pow_right C.L_pos (by have := c.eMc_add_two_le; omega)
+  C.R₂_mul_pow_mul_L_le_of_le c.L_mul_R₂_mul_M₁_le c.eMc_add_two_le
 
 /-- `M₁ ≤ M L` for the numbers of a density, as powers of `L`: `M₁ ≤ M_c ≤ L^{-2} M`. -/
 theorem eM₁_le_eM_add_one : c.minimiser.eM₁ ≤ C.eM + 1 := by

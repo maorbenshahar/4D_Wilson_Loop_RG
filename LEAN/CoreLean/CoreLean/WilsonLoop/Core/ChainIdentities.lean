@@ -197,8 +197,20 @@ the supports (`ChainHyp.isSupportBackgroundBase_chainNew`,
 
 The rows `𝔟_Λ` lie in the polydisc (`norm_dataRows_chainBoxData_newData_le`): they vanish off the
 boxes, where `V_n = V''`, and are `-B_Λ` on them, read with the logarithm of the Core in the ball
-of radius `r_G` about `1` (H2). -/
+of radius `r_G` about `1` (H2).
+
+`U_{n,Λ}` is the axial minimiser on `W⁺ ∪ 𝒵` (`chainBoxMember`), which is minimal there by
+`thm:minimiser` on that support (`HUn`, `ChainHyp.isMinimal_chainBoxMember`); its restriction to
+`W ∪ 𝒵` is compared with the moved minimiser by `thm:minimiser`(ii) on `W ∪ 𝒵` (`HU`).
+
+**The bonds.**  The identity is stated on the bonds of `W ∪ 𝒵`, not of all of `W⁺ ∪ 𝒵` as in the
+Core; on the bonds of `W⁺` which are not bonds of `W ∪ 𝒵` both sides are read in the layer `0`,
+where both data are `V''`.  The transformation `w` is the composite of the admissible
+transformation of the move (`constraintChartMove`) and an element of `𝒢_𝐁`; it takes its values
+in `G`, as the Core's `w_2` does. -/
 theorem exists_chainBoxMember_eq (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+    (HUn : (hρ.chainNewSeq hL).MinimiserUniquenessHyp 𝔟.hr (ℓ.chainNewSupport ρ.treated) 𝔟.hG
+      𝔟.a₀v 𝔟.a₁v B₃)
     (HU : (hρ.chainNewSeq hL).MinimiserUniquenessHyp 𝔟.hr
       (ℓ.support ∪ ℓ.treatedRegion ρ.treated) 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
     {U : GField G C.size}
@@ -220,6 +232,7 @@ theorem exists_chainBoxMember_eq (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α�
   -- The ingredients from (H1), (H2): the rows lie in the polydisc of radius `C_dε₁ ≤ a^v_1`, and
   -- the quotients `V_n(V^r_Λ)⁻¹` in the ball of radius `r_G`, where the logarithm is read on `G`.
   have _ := H.norm_dataRows_chainBoxData_newData_le
+  have _ := H.isMinimal_chainBoxMember HUn
   have _ := H.Cd_mul_ε₁_le_a₁v
   have _ := @norm_box_sub_one_le
   sorry
@@ -237,8 +250,16 @@ The base is provided by `thm:background-field` on the supports
 (`ChainHyp.isSupportBackgroundBase_chainOuter`,
 `exists_chainOuterMember_eq_of_hasSupportBackgroundField`).
 The rows `𝔟_1 = B_1` lie in the polydisc (`norm_dataRows_chainCutData_chainOuterAverages_le`),
-read with the logarithm of the Core in the ball of radius `r_G` about `1` (H2). -/
+read with the logarithm of the Core in the ball of radius `r_G` about `1` (H2).
+
+`U_{1,2}` is the axial minimiser of the cut sequence on `W⁺` (`chainCutMember`), which is minimal
+there by `thm:minimiser` on that support (`HUc`, `ChainHyp.isMinimal_chainCutMember`).  As in (ii),
+the identity is stated on the bonds of `𝒴 ∩ W` rather than of all of `𝒴`, and `w` is the
+composite of the admissible transformation of the move and an element of `𝒢_𝐁`, with values in
+`G` as the Core's `w_1`. -/
 theorem exists_chainOuterMember_eq (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+    (HUc : (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
+      ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
     (HU : (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
       (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
     {U : GField G C.size}
@@ -264,6 +285,7 @@ theorem exists_chainOuterMember_eq (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α
   -- The ingredients from (H1), (H2): the rows lie in the polydisc of radius `C_dε₁ ≤ a^v_1`, and
   -- the quotients `𝖵^c(𝖵^Λ_𝒴)⁻¹` in the ball of radius `r_G`, where the logarithm is read on `G`.
   have _ := H.norm_dataRows_chainCutData_chainOuterAverages_le
+  have _ := H.isMinimal_chainCutMember HUc
   have _ := H.Cd_mul_ε₁_le_a₁v
   have _ := @norm_outer_sub_one_le
   sorry
@@ -279,6 +301,8 @@ off `W⁺ ∪ 𝒵`: `U` is a base of the background field of the outer part on 
 theorem exists_chainOuterMember_eq_of_hasSupportBackgroundField
     (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn) {PN : PropagatorNumbers C.L K'.R₂}
     (hS : HasSupportBackgroundField K' 𝔟.hr 𝔟.hG PN Kd)
+    (HUc : (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
+      ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
     (HUn : (hρ.chainNewSeq hL).MinimiserUniquenessHyp 𝔟.hr (ℓ.chainNewSupport ρ.treated) 𝔟.hG
       𝔟.a₀v 𝔟.a₁v B₃)
     (HU : (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
@@ -300,7 +324,7 @@ theorem exists_chainOuterMember_eq_of_hasSupportBackgroundField
           (((hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).supportMovedConfig 𝔟.hG
             (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) (ℓ.chainCutData P ρ.treated V W₀)
             (hρ.chainOuterAverages 𝔟 hL V VΛ) U (Kd.Cd * ε₁) Kd.B₆).gauge w) :=
-  H.exists_chainOuterMember_eq HU hU
+  H.exists_chainOuterMember_eq HUc HU hU
     (H.isSupportBackgroundBase_chainOuter hS HU HUn hU)
 
 /-- **The identity (ii) of the chain under `thm:background-field` on the supports** (Core,
@@ -331,7 +355,7 @@ theorem exists_chainBoxMember_eq_of_hasSupportBackgroundField
               Set (Site C.size)))
           (((hρ.chainNewSeq hL).supportMovedConfig 𝔟.hG (ℓ.support ∪ ℓ.treatedRegion ρ.treated)
             (ℓ.chainBoxData P ρ.treated V VΛ) (ρ.newData V Vn) U (Kd.Cd * ε₁) Kd.B₆).gauge w) :=
-  H.exists_chainBoxMember_eq HU hU (H.isSupportBackgroundBase_chainNew hS HU HUn hU)
+  H.exists_chainBoxMember_eq HUn HU hU (H.isSupportBackgroundBase_chainNew hS HU HUn hU)
 
 end ChainHyp
 
