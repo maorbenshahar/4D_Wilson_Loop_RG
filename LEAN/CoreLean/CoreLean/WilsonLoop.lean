@@ -243,6 +243,7 @@ public import CoreLean.WilsonLoop.Core.BubbleIntegrand
 public import CoreLean.WilsonLoop.Core.CarriedFactor
 public import CoreLean.WilsonLoop.Core.CarriedRIntegrals
 public import CoreLean.WilsonLoop.Core.CarriedStep
+public import CoreLean.WilsonLoop.Core.CascadeComponents
 public import CoreLean.WilsonLoop.Core.CascadeFactor
 public import CoreLean.WilsonLoop.Core.CauchyConstituents
 public import CoreLean.WilsonLoop.Core.CauchyPot

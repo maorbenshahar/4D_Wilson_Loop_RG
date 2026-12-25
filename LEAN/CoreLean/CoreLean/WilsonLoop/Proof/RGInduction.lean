@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BoxDenominatorExtension
 public import CoreLean.WilsonLoop.Core.ComponentCubes
 public import CoreLean.WilsonLoop.Core.ConnectedPieces
+public import CoreLean.WilsonLoop.Core.CascadeComponents
 public import CoreLean.WilsonLoop.Core.DeepMembership
 public import CoreLean.WilsonLoop.Core.DensityStep
 public import CoreLean.WilsonLoop.Core.EvaluationRoots
@@ -524,6 +525,10 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @CubeGrid.side_div_side_le_linSize_of_notMem_enlargeIter
   have _ := @CubeGrid.card_isSmall_mem_enlargeIter_le
   have _ := @CubeGrid.card_isBox_isSmall_mem_enlargeIter_le
+  -- prop:step-locality, on the way to the locality of the densities: the region of a step component
+  -- by component (lem:region-components)
+  have _ := @CubeSystem.cascadeRegion_eq_iff_touchComponents
+  have _ := @CubeSystem.pieceRegion_eq_iff_of_agree
   sorry
 
 end WilsonLoop
