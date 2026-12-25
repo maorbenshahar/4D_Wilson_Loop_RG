@@ -89,21 +89,14 @@ structure LevelStepNumbers where
   εBF_pos : 0 < εBF
   stepDataExist : StepDataExist G.lieInput_of_compactSpace L aV0 aV1 B₃ εBF
   /-- The coefficients of the counterterms are reference coefficients of the old families
-  (`ZeroCouplingSetting.exists_isRefCoefficient_oldRegularTerms`). -/
+  (`ZeroCouplingSetting.exists_hasRefCoefficients`). -/
   isRefCoefficient : ∀ {P : ZeroCouplingSetting G L} {hM : K.A.blockThreshold ≤ L ^ P.e} {n m : ℕ}
     {j : Fin (n + 1)} {α₀ α₁ E₀ r : ℝ} {ϑ g β : ℕ → ℝ}
     {T : ∀ (i : Fin j) (l : ℕ),
       RegularTerms (P.levelPairSetting K.A hM n (m + l) j j.is_le) (i + 1) α₀ α₁ E₀ K.κ},
     0 < α₀ → 0 < α₁ → ∀ hE₀ : 0 < E₀,
       ZeroCouplingSetting.IsOldFamilyChain r g β (ZeroCouplingSetting.stepCutoff ϑ) T →
-      P.HasLimitCoefficients ϑ g β j → ∀ (l i : ℕ), 1 ≤ i → i ≤ j →
-        ∀ (hi : i ≤ (P.levelSeqDom n (m + l) j j.is_le).k)
-          (c : ZoneChart (P.levelSeqDom n (m + l) j j.is_le)
-            (P.levelPairSetting K.A hM n (m + l) j j.is_le) univ i hi),
-          IsRefCoefficient ρ.a₆ ρ.C₂₀ ρ.δ₆ ρ.Ct ρ.Cs (P.levelSeqDom n (m + l) j j.is_le)
-            (P.levelPairSetting K.A hM n (m + l) j j.is_le) hi c
-            (oldRegularTerms hE₀.le (fun i ↦ T i l) i) (β i / N)
-            (32 * gridSide (P.levelSeqDom n (m + l) j j.is_le) (L ^ P.e) j)
+      P.HasLimitCoefficients ϑ g β j → ∀ l, P.HasRefCoefficients ρ hE₀.le (fun i ↦ T i l) β
 
 /-- `M (ᾱ₀ + ᾱ₁) ≤ γ` for the radii of `thm:small-field-step` (`eq:fluctuation-radius`,
 `eq:fluctuation-space-radii`). -/
@@ -182,9 +175,7 @@ theorem exists_levelStepNumbers [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 4
         (α : RegularFamilyConstants) (cloc γ C : ℝ),
         (L : ℝ) ^ P.e * (α.α₀ + α.α₁) ≤ c ∧ P.IsLevelStep 𝔰 hM α cJ γJ cloc γ C := by
   have h3 : 3 ≤ L := by omega
-  obtain ⟨a₆', C₂₀, δ₆, Ct, Cs, ha₆', hC₂₀, hδ₆, hCt, hCs, hpol, href⟩ :=
-    exists_isRefCoefficient_oldRegularTerms hL h3 hsimple hP₀
-  let ρ : RefNumbers := ⟨a₆', C₂₀, δ₆, Ct, Cs⟩
+  obtain ⟨ρ, ha₆', hC₂₀, hδ₆, hCt, hCs, hpol, href⟩ := exists_hasRefCoefficients hL h3 hsimple hP₀
   obtain ⟨F, rM, cA, CA, a₆, b, C₁₈, aV0, aV1, B₃, εBF, RW₀, hrM, hcΓ', hFJ, hcA, hCA, ha₆, hb,
     hC₁₈, haV1, hB₃, hεBF, hData, H⟩ :=
     small_field_step G G.lieInput_of_compactSpace G.isClosed_mats

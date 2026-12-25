@@ -28,8 +28,7 @@ proof of Supplement `S-prop:gaussian-total` uses it, and derives from it that th
   `lem:infinite-volume`(iii), `|β(F_m) - b_{n+1}| ≤ C e^{-ℓ_𝕋/(16 M a_{n+1})}` on the tori of the
   chain, from the chain of functions given by regular terms
   (`exists_regularTermsChain_levelFunction`, which rests on the families of order zero,
-  `exists_localRegularTerms_normalisationFamily_chain`, and so on the sorried
-  `exists_regularTerms_regularLevelSets_step`) and Core `cor:infinite-volume-coefficient`
+  `exists_localRegularTerms_normalisationFamily_chain`) and Core `cor:infinite-volume-coefficient`
   for it (`RegularTermsChain.exists_abs_polarisationBeta_sub_le`).
 * `CoreLean.WilsonLoop.RegularTermsChain.eventually_exists_abs_polarisationBeta_sub_le`: that rate,
   in the regime, for the coefficients of every chain of functions of the unit fields given by

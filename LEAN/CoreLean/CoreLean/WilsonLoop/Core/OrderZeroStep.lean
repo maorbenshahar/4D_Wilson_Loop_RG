@@ -6,16 +6,36 @@ public import CoreLean.WilsonLoop.Core.OrderZeroTerms
 /-!
 # The order-zero family at the background of a step
 
-[WL] `lem:zero-coupling-family`, Supplement `S-lem:zero-order-family`.
-`zero_order_step` combines the local clauses and agreement of `zero_terms` with a real
-logarithmic identity. The thresholds may be included in the two minima of Core
-`thm:small-field-step` before choosing the numbers of the step.
+The sum of the family of order zero of a step on a torus, in the coordinates of the step.
 
-The free Gaussian contributes `log gauss - (N/2) log (2π/γr)`, with `N` the real dimension
-of the free bonds. For each coarse bond the Jacobian contributes the negative log absolute
-determinant less `3 dim(𝔤) log L`. Identifying the Gaussian times the inverse absolute
-determinants with `levelNormalisation` requires the separate comparison of the two constrained
-Gaussian integrals. No logarithm of a complex exponential is taken.
+## Main definitions
+
+* `FluctStep.ZeroIdentity`: the sum of a family at the background of a step is
+  `log ∫ e^{-⟨A, ΓA⟩/2} dA - (N/2) log(2π/γ_r) + Σ_c 𝗓_c`, with `N` the real dimension of the free
+  fields.
+* `FluctStep.ZeroOrderStep`: the local clauses, the agreement in a region and the identity, for the
+  family of one step.
+
+## Main statements
+
+* `FluctStep.zeroE_congr`: the family depends on neither the old terms, the coupling, the cut-off,
+  the data nor the threshold.
+* `FluctStep.sum_zeroE`: its sum over the points is the sum over the polymers.
+* `zero_order_step`: the three statements hold below thresholds for `c_Γ` and `γ`, which may be
+  included in the two minima of Core `thm:small-field-step` before choosing the numbers of the step.
+
+## Implementation notes
+
+* The Gaussian integral and the determinants are those of the step.  That together they are the
+  normalisation `Z^{(j)}`, and the numbers `𝗓_c` real, needs the comparison of the two constrained
+  Gaussian integrals (`Core/LevelNormalisationStep.lean`).
+* The numbers `𝗓_c` are upstream's `JacF.zJ`, defined by the series of `-tr log(I + E_c)`; no
+  logarithm of a complex number is taken.
+
+## References
+
+* [WL] `lem:zero-coupling-family`, `eq:zero-coupling-family`, Supplement `S-lem:zero-order-family`.
+* Core `lem:pair-terms`, `lem:jacobian-factor`, `lem:determinant-polymers`(iii).
 -/
 
 @[expose] public section
@@ -91,66 +111,19 @@ theorem sum_zeroE {Br : ℝ} (hBr : 1 ≤ Br) (U : Config N (SequenceAverages.N0
   rw [← e, finsum_mem_coe_finset] at h
   exact h
 
-/-- The real logarithm in the Jacobian term of [WL] `lem:zero-coupling-family`, at every
-bond of the coarse torus. -/
-def RealJacobian : Prop :=
-  ∃ hq : ∀ c : Bd 𝒢.S (n + 1), ∀ B ∈ G.lie, qc X.avg (X.bot c) c.1 (hS 𝒢.S) B ∈ G.lie,
-    ∀ c, (JacF.zJ hG X.avg (X.bot c) c.1 (hS 𝒢.S)).im = 0 ∧
-      0 < LinearMap.det (restrR hG (JacF.Lq X.avg (X.bot c) c.1 (hS 𝒢.S))
-        (JacF.Lq_mem_lie (hq c))) ∧
-      -Real.log |LinearMap.det (restrR hG (JacF.Lq X.avg (X.bot c) c.1 (hS 𝒢.S))
-        (JacF.Lq_mem_lie (hq c)))| =
-        3 * Module.finrank ℝ (VR hG) * Real.log 𝒢.S.L +
-          (JacF.zJ hG X.avg (X.bot c) c.1 (hS 𝒢.S)).re
-
-private lemma realJacobian (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
-    (hΛ : 𝒢.Λ = univ) : X.RealJacobian := by
-  obtain ⟨hq, -⟩ := X.exp_zc hGc hconn hΛ
-  have hj : n < 𝒢.S.k := 𝒢.step.lt_k
-  obtain ⟨-, hrM, r, hr, -⟩ := X.real
-  have hLog : ∀ W : (Matrix (Fin N) (Fin N) ℂ)ˣ, W ∈ G.carrier → ‖(W : Matrix (Fin N) (Fin N) ℂ) -
-      1‖ ≤ r →
-      (1 / Complex.I : ℂ) • LogM (W : Matrix (Fin N) (Fin N) ℂ) ∈ G.lie := fun W hW h ↦ by
-    obtain ⟨A, hA, -, -, h1, -⟩ := hr.chart W hW h
-    rw [h1, smul_smul, one_div_mul_cancel Complex.I_ne_zero, one_smul]
-    exact hA
-  obtain ⟨hV, hcs, -⟩ := X.bg.st
-  have hcO : ∀ c : Bd 𝒢.S (n + 1), c ∈ X.σ.cset := fun c ↦
-    (hcs c).2 (Or.inl (X.inner.sub (hΛ ▸ Set.mem_univ _)))
-  have hU : X.qBg.U = 𝒢.D.U :=
-    congrArg Quad.U (pt_bgW (T := walkSeq 𝒢.S n 𝔫.mw X.hmw X.hC) hG 𝒢.D.U_regular.1)
-  have hV' : X.σ.Vref = X.avg :=
-    hV.trans (congrArg (fun V ↦ RetainedUnit.Vq (hS 𝒢.S) 𝒢.S.mT 𝒢.S.k V n) hU)
-  have hh : 1 ≤ hS 𝒢.S := by have := SequenceAverages.L_eq 𝒢.S; have := X.L49; omega
-  have hm : 1 ≤ 𝒢.S.mT := le_trans (by norm_num) (X.pset 1 le_rfl).two_le_mT
-  have hB := fun c ↦ coordBondHyp X.σ hh hm hj (hcO c)
-  rw [hV'] at hB
-  refine ⟨hq, fun c ↦ ?_⟩
-  obtain ⟨h1, h2, h3⟩ := JacF.zJ_real hG hconn
-    (fun Y hY ↦ qc_mem_lieC (hB c) hG hGc hr.pos hLog hrM hY) (hq c)
-    ((hB c).u_G _ (Or.inl (zc_Bm (hB c).hn (X.bot c) c.1)))
-    ((JacF.norm_Emap_bond hG (hB c) hGc hr.pos hLog hrM).trans (by norm_num))
-  refine ⟨h1, h2, ?_⟩
-  have hL : (2 * (hS 𝒢.S : ℝ) + 1) = (𝒢.S.L : ℝ) := by
-    rw [SequenceAverages.L_eq 𝒢.S]
-    push_cast
-    ring
-  simpa only [one_mul, Real.log_one, sub_zero, hL] using h3 1 one_pos
-
-/-- [WL] `eq:zero-coupling-family` at a torus background in step coordinates.
-The whole sum is the displayed real number, including its additive constant. -/
+/-- [WL] `eq:zero-coupling-family` at a torus background in step coordinates, with its additive
+constant. The first two terms are the logarithm of a real number, the numbers `𝗓_c` are those of
+Core `lem:jacobian-factor` at the average of the background. -/
 structure ZeroIdentity (E : TermFamily (N := N) 𝒢.S) : Prop where
   /-- The free Gaussian integral is positive. -/
   pos : 0 < X.gauss
-  /-- Each Jacobian logarithm is real and has the stated determinant formula. -/
-  jacobian : X.RealJacobian
-  /-- The value of the sum as a real logarithm. -/
+  /-- The value of the sum. -/
   total : ∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)),
       regularSumAt hG (n + 1) E 𝒢.D.U z =
     ((Real.log X.gauss -
-      ((Module.finrank ℝ (VR hG) * X.nBonds : ℕ) : ℝ) / 2 * Real.log (2 * Real.pi / 𝔫.F.γr) +
-      ∑ c : Bd 𝒢.S (n + 1), (JacF.zJ hG X.avg (X.bot c) c.1 (hS 𝒢.S)).re : ℝ) : ℂ)
+      ((Module.finrank ℝ (VR hG) * X.nBonds : ℕ) : ℝ) / 2 * Real.log (2 * Real.pi / 𝔫.F.γr) : ℝ) :
+        ℂ) +
+      ∑ c : Bd 𝒢.S (n + 1), JacF.zJ hG X.avg (X.bot c) c.1 (hS 𝒢.S)
 
 /-- The order-zero counterpart of Core `thm:small-field-step`(i)–(iii), for the same step.
 The identity uses this one family at every other choice of data on the torus. -/
@@ -160,7 +133,9 @@ structure ZeroOrderStep : Prop where
     (X.E₀new 𝒢.Q.Br 𝒢.Q.one_le_Br) κ, T.E = X.zeroE 𝒢.Q.Br 𝒢.Q.one_le_Br
   /-- Agreement in a region, independently of the old action. -/
   region : X.ZeroRegion
-  /-- [WL] `eq:zero-coupling-family` for arbitrary data, with no matching of cut-offs. -/
+  /-- [WL] `eq:zero-coupling-family` for arbitrary data, with no matching of cut-offs. The
+  numbers `𝔫` are those of the step: the family is the same for others (`zeroE_congr`), but the
+  radii of the space (`SpaceRadii`) are read from them. -/
   identity : ∀ (D : StepData hG 𝒢.S aV0 aV1 B₃ εBF) (h : B₃ * D.ε₁ ≤ cloc)
     {𝒞' : StepCouplings ρ (𝒢.withD D h) α₀ α₁ E₀} (X' : FluctStep 𝔫 (𝒢.withD D h) 𝒞'),
     X'.ZeroIdentity (X.zeroE 𝒢.Q.Br 𝒢.Q.one_le_Br)
@@ -222,14 +197,9 @@ theorem zero_order_step {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.m
     exact (d _ hmem).trans (X.Ed_bg hGc hconn hBr hsub hd.isCubeUnion
       (X.space_sub hBr hR hr hγr _ hmem))
   obtain ⟨hpos, hdet⟩ := X.sum_Ed hBr
-  have hJ := X.realJacobian hGc hconn hΛ
-  refine ⟨hpos, hJ, ?_⟩
-  obtain ⟨_, hJ⟩ := hJ
-  rw [X.sum_zeroE hBr, Finset.sum_add_distrib, Finset.sum_congr rfl hterm]
-  erw [X.sum_Zd hBr hΛ]
-  rw [Complex.ofReal_add, Complex.ofReal_sub, hdet,
-    add_sub_cancel_left, Complex.ofReal_sum]
-  exact congrArg (_ + ·) (Finset.sum_congr rfl fun c _ ↦
-    Complex.ext rfl ((hJ c).1.trans (Complex.ofReal_im _).symm))
+  refine ⟨hpos, ?_⟩
+  rw [X.sum_zeroE hBr, Finset.sum_add_distrib, Finset.sum_congr rfl hterm, Complex.ofReal_sub, hdet,
+    add_sub_cancel_left]
+  exact congrArg (_ + ·) (X.sum_Zd hBr hΛ)
 
 end CoreLean.WalkFamilies

@@ -88,8 +88,10 @@ variable [CompactSpace G.carrier]
 
 /-- **The constants of the derived minimiser for the small-field step exist** (Core
 `def:derived-minimiser`, `def:grid-maps`): for every `β_b ∈ (0, 1)` there are constants `P₀` with
-this exponent which are good and satisfy the conditions of the grid maps; upstream's
-`exists_gridGood` for a compact connected group. -/
+this exponent which are good and satisfy the conditions of the grid maps.  It is upstream's
+`exists_gridGood` for a compact connected group, with the choices `C_d = C'_d = 1` for the constants
+of `def:derived-minimiser` and with no lower bound for `m₁`; `small_field_step` takes any good
+constants with these conditions. -/
 theorem exists_good_gridGood [ConnectedSpace G.carrier] (R₀ : SeqDom) {βb : ℝ} (hβb : 0 < βb)
     (hβb' : βb < 1) :
     ∃ P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L, P₀.βb = βb ∧ P₀.Good ∧
@@ -128,7 +130,7 @@ theorem exists_regularFamilyNumbers {L : ℕ} (hL : 3 ≤ L)
            le_κ := polarisationKappa_le_kappaL.trans hκ }, rfl, rfl, a₂, a₁, a₃, a₄, a₅, a₆⟩
 
 /-- **The pair settings of the levels of the chain have the numbers of the small-field step**
-(upstream's `PairSetting.HasNumbers`, a field of `StepGeometry`), and the number `B_r`. -/
+(upstream's `PairSetting.HasNumbers`, a field of `StepGeometry`). -/
 theorem ZeroCouplingSetting.hasNumbers_levelPairSetting {L : ℕ} (P : ZeroCouplingSetting G L)
     {K : RegularFamilyNumbers G L} {ν : SettingNumbers} (h : K.A.HasNumbers ν K.κ)
     (hM : K.A.blockThreshold ≤ L ^ P.e) (n m j : ℕ) (hj : j ≤ n) :

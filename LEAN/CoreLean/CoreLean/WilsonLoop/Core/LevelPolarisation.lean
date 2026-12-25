@@ -18,7 +18,7 @@ family of regular terms with the constants of Core `thm:small-field-step` (Suppl
 an error exponentially small in the side of the torus (`prop:polarisation`(iv),
 `eq:polarisation-moments`).  These two properties are read off upstream's `prop_polarisation`
 (`exists_polarisationKernel_bounds`), the functional of the level being given by regular terms
-(`ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction`, sorried).
+(`ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction`).
 
 From them, by the expansion of the symbols to the second order (`Core/KernelSymbol.lean`):
 

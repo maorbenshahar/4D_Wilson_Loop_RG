@@ -171,6 +171,29 @@ theorem IsNormalisationFamilyOn.isNormalisationFamily [ConnectedSpace G.carrier]
   rw [hZ]
   exact (levelTotal_gauge T (hpair _ hB₀) hw).trans (hT _ hB₀)
 
+/-- **From an exponential on the regular minimal configurations to the logarithm near `B = 0`**: let
+`e^{f(U)}` be `c` times the fluctuation integral at the averages of `U`, for the regular minimal
+configurations `U` of a level, and let `f(U_{j+1}(e^{iB}))` be continuous at `B = 0`.  Then `f` is
+the logarithm of the integral there, up to a constant. -/
+theorem eventually_levelFluctFunctional_eq_add [ConnectedSpace G.carrier] {j : Fin (n + 1)} {ρ : ℝ}
+    (hρ : 0 < ρ)
+    {g β : ℕ → ℝ} {χ : ℕ → ℝ → ℝ} {f : Config N (P.chainScales n m).size → ℂ} {c : ℂ}
+    (hf : ∀ U ∈ P.chainRegularLevel n m ρ (j + 1) (Nat.succ_le_succ j.is_le),
+      Complex.exp (f U.toConfig) = c * P.levelFluctIntegral g β χ n m j j.is_le
+        (fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) (Nat.succ_le_succ j.is_le) U))
+    (hcont : ContinuousAt (fun B ↦ f (P.levelMinimiser n m j j.is_le B)) 0) :
+    ∃ const : ℂ, ∀ᶠ B in 𝓝 0, (P.levelFluctFunctional g β χ n m j B : ℂ) =
+      f (P.levelMinimiser n m j j.is_le B) + const := by
+  have hexp : ∀ᶠ B in 𝓝 0, Complex.exp (f (P.levelMinimiser n m j j.is_le B)) =
+        c * P.levelFluctIntegral g β χ n m j j.is_le (GField.expChart B) := by
+    filter_upwards [P.eventually_mem_chainRegularLevel_expChart (n := n) m
+      j.is_le hρ] with B hB
+    rw [← P.levelMinimiserField_eq_torusBackground n m j j.is_le] at hB
+    have h := hf _ hB.1
+    rw [hB.2] at h
+    exact h
+  exact ⟨_, hcont.eventually_ofReal_log_eq_add hexp⟩
+
 /-- **From the exponential on the regular minimal configurations to the logarithm near `B = 0`**: a
 family of regular terms which gives the fluctuation integral on the regular minimal configurations
 of the level gives its logarithm, the functional `levelFluctFunctional`, for the data `e^{iB}`, `B`
@@ -189,19 +212,11 @@ theorem IsFluctFamilyOn.exists_isFamilyOf [ConnectedSpace G.carrier] (hL : Odd L
     (hT : P.IsFluctFamilyOn g β χ
       (P.chainRegularLevel n m ρ (j + 1) (Nat.succ_le_succ j.is_le)) T.E c) :
     ∃ const, IsFamilyOf (P.levelFluctFunctional g β χ n m j) T.E const := by
-  have hcont := continuousAt_levelTotal_levelMinimiser hL hA hM hα₀ hα₁ T
-  have hexp : ∀ᶠ B in 𝓝 0, Complex.exp (P.levelTotal n m j j.is_le T.E
-      (P.levelMinimiser n m j j.is_le B)) =
-        c * P.levelFluctIntegral g β χ n m j j.is_le (GField.expChart B) := by
-    filter_upwards [P.eventually_mem_chainRegularLevel_expChart (n := n) m j.is_le hρ] with B hB
-    rw [← P.levelMinimiserField_eq_torusBackground n m j j.is_le] at hB
-    have h := hT _ hB.1
-    rw [hB.2] at h
-    exact h
-  refine ⟨P.levelFluctFunctional g β χ n m j 0 -
-    P.levelTotal n m j j.is_le T.E (P.levelMinimiser n m j j.is_le 0),
-    (hcont.eventually_ofReal_log_eq_add hexp).mono fun B hB ↦ ?_⟩
-  rw [levelFluctFunctional_apply, sum_regularSumAt_levelPoint_eq_levelTotal]
+  obtain ⟨const, h⟩ := eventually_levelFluctFunctional_eq_add
+    (f := P.levelTotal n m j j.is_le T.E) hρ hT
+    (continuousAt_levelTotal_levelMinimiser hL hA hM hα₀ hα₁ T)
+  refine ⟨const, h.mono fun B hB ↦ ?_⟩
+  rw [sum_regularSumAt_levelPoint_eq_levelTotal]
   exact hB
 
 end OnSet

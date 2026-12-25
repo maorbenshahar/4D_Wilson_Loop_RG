@@ -381,6 +381,7 @@ public import CoreLean.WilsonLoop.Core.CoverBoxHull
 public import CoreLean.WilsonLoop.Core.CoverChains
 public import CoreLean.WilsonLoop.Core.CoverGridBox
 public import CoreLean.WilsonLoop.Core.CoverGridMap
+public import CoreLean.WilsonLoop.Core.CoverStepTerms
 public import CoreLean.WilsonLoop.Core.CreatedConstants
 public import CoreLean.WilsonLoop.Core.CreatedInvariance
 public import CoreLean.WilsonLoop.Core.CreatedTerms
@@ -716,6 +717,7 @@ public import CoreLean.WilsonLoop.Core.JacobianLevelUnitLocalField
 public import CoreLean.WilsonLoop.Core.JacobianPolymer
 public import CoreLean.WilsonLoop.Core.JacobianRatioBridge
 public import CoreLean.WilsonLoop.Core.JacobianTerm
+public import CoreLean.WilsonLoop.Core.JacobianTermBridge
 public import CoreLean.WilsonLoop.Core.JacobianTermHolomorphy
 public import CoreLean.WilsonLoop.Core.KernelSymbol
 public import CoreLean.WilsonLoop.Core.L1Dist
@@ -844,10 +846,12 @@ public import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
 public import CoreLean.WilsonLoop.Core.LevelDeltaAOneSymbol
 public import CoreLean.WilsonLoop.Core.LevelDist
 public import CoreLean.WilsonLoop.Core.LevelFaddeevPopov
+public import CoreLean.WilsonLoop.Core.LevelFamilyAssembly
 public import CoreLean.WilsonLoop.Core.LevelFamilyChain
 public import CoreLean.WilsonLoop.Core.LevelFamilyIdentity
 public import CoreLean.WilsonLoop.Core.LevelFeynmanVertexFamilies
 public import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
+public import CoreLean.WilsonLoop.Core.LevelFluctuationStep
 public import CoreLean.WilsonLoop.Core.LevelFormBlochFamilies
 public import CoreLean.WilsonLoop.Core.LevelFormOperators
 public import CoreLean.WilsonLoop.Core.LevelFormOperatorsAnalytic
@@ -893,6 +897,7 @@ public import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
 public import CoreLean.WilsonLoop.Core.LevelMinimiserData
 public import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
 public import CoreLean.WilsonLoop.Core.LevelNormalisationFibreIntegrand
+public import CoreLean.WilsonLoop.Core.LevelNormalisationStep
 public import CoreLean.WilsonLoop.Core.LevelNormalisationVertexFamilies
 public import CoreLean.WilsonLoop.Core.LevelNormalisationVertices
 public import CoreLean.WilsonLoop.Core.LevelOperatorBounds
@@ -1443,6 +1448,7 @@ public import CoreLean.WilsonLoop.Core.StepFieldMeasurability
 public import CoreLean.WilsonLoop.Core.StepFieldPairs
 public import CoreLean.WilsonLoop.Core.StepFieldTransport
 public import CoreLean.WilsonLoop.Core.StepFluctIntegrable
+public import CoreLean.WilsonLoop.Core.StepFluctuationDensity
 public import CoreLean.WilsonLoop.Core.StepFluctuationGeometry
 public import CoreLean.WilsonLoop.Core.StepForm
 public import CoreLean.WilsonLoop.Core.StepFormCovariance
@@ -1455,6 +1461,7 @@ public import CoreLean.WilsonLoop.Core.StepGammaAnalytic
 public import CoreLean.WilsonLoop.Core.StepGammaCosets
 public import CoreLean.WilsonLoop.Core.StepGaugeFixing
 public import CoreLean.WilsonLoop.Core.StepGaussian
+public import CoreLean.WilsonLoop.Core.StepGaussianCoordinates
 public import CoreLean.WilsonLoop.Core.StepGaussianWeight
 public import CoreLean.WilsonLoop.Core.StepGluing
 public import CoreLean.WilsonLoop.Core.StepGrid
@@ -2371,6 +2378,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Order.SSupImage
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Polish
 public import CoreLean.WilsonLoop.ForMathlib.Topology.SecondCountable
 public import CoreLean.WilsonLoop.ForMathlib.Topology.SemicontinuousIte
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Sequences
 public import CoreLean.WilsonLoop.ForMathlib.Topology.UniformSpace.LocallyUniformConvergence
 public import CoreLean.WilsonLoop.GaugeGroup
 public import CoreLean.WilsonLoop.GaugeGroup.AdExp
