@@ -2378,6 +2378,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.ExpChartGenerates
 public import CoreLean.WilsonLoop.GaugeGroup.ExpUnitary
 public import CoreLean.WilsonLoop.GaugeGroup.GroupMean
 public import CoreLean.WilsonLoop.GaugeGroup.HSDist
+public import CoreLean.WilsonLoop.GaugeGroup.HaarChartVolume
 public import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 public import CoreLean.WilsonLoop.GaugeGroup.HaarDensityAnalytic
 public import CoreLean.WilsonLoop.GaugeGroup.HaarDensityDet
