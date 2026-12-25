@@ -424,6 +424,7 @@ public import CoreLean.WilsonLoop.Core.DataLocality
 public import CoreLean.WilsonLoop.Core.DataMean
 public import CoreLean.WilsonLoop.Core.DataRows
 public import CoreLean.WilsonLoop.Core.DeepMembership
+public import CoreLean.WilsonLoop.Core.DeepMembershipFamilies
 public import CoreLean.WilsonLoop.Core.Density
 public import CoreLean.WilsonLoop.Core.DensityAxialBackground
 public import CoreLean.WilsonLoop.Core.DensityComplexIntegral

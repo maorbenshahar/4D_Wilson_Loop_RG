@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.Core.DeepMembership
 public import CoreLean.WilsonLoop.Core.DensityStep
 public import CoreLean.WilsonLoop.Core.EvaluationRoots
 public import CoreLean.WilsonLoop.Core.EvaluationFamilies
+public import CoreLean.WilsonLoop.Core.DeepMembershipFamilies
 public import CoreLean.WilsonLoop.Core.ExplicitLayerBounds
 public import CoreLean.WilsonLoop.Core.FluctuationFactor
 public import CoreLean.WilsonLoop.Core.GaugeFixingWeight
@@ -473,6 +474,10 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @IsEvaluationFamily.isFormationFamily.{0}
   have _ := @IsEvaluationFamily.comp.{0, 0}
   have _ := @IsFormationFamily.eqOn.{0, 0, 0}
+  -- the restriction of a family of these pairs to a finer scale is a family of such pairs
+  -- (`prop:deep-membership` for families)
+  have _ := @IsEvaluationFamily.exists_restrict.{0}
+  have _ := @exists_mem_scaledEvaluationFamilyPairs_restrict
   have _ := @PairOn.IsMoveBy.isHalfRepMove
   -- the roots of the sets `𝔈°`: the first representatives of the minimisers over the trivial gauge
   -- field of upstream's charts (`ZoneChart`), with the weighted supremum of `eq:weighted-data`,
