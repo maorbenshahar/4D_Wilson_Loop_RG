@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.ComplexData
 public import CoreLean.WilsonLoop.Core.ComplexMove
 public import CoreLean.WilsonLoop.Core.MoveGaugeBound
 public import CoreLean.WilsonLoop.Core.TorusMovedBackground
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.UnitsConj
 
 /-!
 # The minimiser at complex data is near the base — `lem:gauged-bound`, `eq:background-bounds`
@@ -74,15 +75,10 @@ theorem IsAverageExponent.norm_complexAverage_gauge_sub_le {G : GaugeGroup N} {S
   have hEn : ‖((E : GLN) : Mat) - 1‖ ≤ δ := by
     exact (norm_expU_I_smul_sub_one_le_two_mul (h.norm_le.trans (by linarith))).trans
       (by linarith [h.norm_le])
-  have hg₂' : ‖((g₂⁻¹ : GLN) : Mat) - 1‖ ≤ 2 * δ := by
-    refine (Units.norm_inv_sub_one_le g₂ hg₂ (by linarith)).trans ?_
-    rw [div_le_iff₀ (by linarith)]
-    nlinarith
-  have hn1 {A : Mat} {d : ℝ} (hA : ‖A - 1‖ ≤ d) : ‖A‖ ≤ 1 + d := by
-    rw [← add_sub_cancel (1 : Mat) A]
-    exact (norm_add_le _ _).trans (add_le_add norm_one_mat_le hA)
-  have hEn' := hn1 hEn
-  have hg₂n := hn1 hg₂'
+  have hg₂' : ‖((g₂⁻¹ : GLN) : Mat) - 1‖ ≤ 2 * δ :=
+    g₂.norm_inv_sub_one_le_two_mul hg₂ (by linarith)
+  have hEn' := norm_le_one_add_of_norm_sub_one_le norm_one_mat_le hEn
+  have hg₂n := norm_le_one_add_of_norm_sub_one_le norm_one_mat_le hg₂'
   have e : S.complexAverage n hn ((moveC U X).gauge g) b.1 b.2 = g₁ * (E * M) * g₂⁻¹ := by
     rw [Scales.complexAverage_gauge, Config.gauge, h.complexAverage_eq]
     rfl

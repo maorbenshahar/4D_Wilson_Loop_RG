@@ -3,6 +3,7 @@ module
 public import CoreLean.RetainedAdmissiblePairChartBounds
 public import CoreLean.CubeContourBall
 public import CoreLean.WilsonLoop.Core.ComplexAverageGauge
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.UnitsConj
 
 /-!
 # The averages of a gauge transform of a small move are defined — `lem:average-domain`
@@ -41,27 +42,6 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-- Conjugation multiplies the distance from `1` by at most `‖u‖ ‖u⁻¹‖`. -/
-theorem norm_conj_sub_one_le (u q : GLN) {K ε : ℝ} (hu : ‖(u : Mat)‖ * ‖((u⁻¹ : GLN) : Mat)‖ ≤ K)
-    (hq : ‖(q : Mat) - 1‖ ≤ ε) : ‖((u * q * u⁻¹ : GLN) : Mat) - 1‖ ≤ K * ε := by
-  have e : ((u * q * u⁻¹ : GLN) : Mat) - 1 = u * ((q : Mat) - 1) * ((u⁻¹ : GLN) : Mat) := by
-    simp only [Units.val_mul, mul_sub, sub_mul, mul_one, Units.mul_inv]
-  rw [e]
-  calc _ ≤ ‖(u : Mat)‖ * ‖(q : Mat) - 1‖ * ‖((u⁻¹ : GLN) : Mat)‖ :=
-        (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
-    _ = ‖(u : Mat)‖ * ‖((u⁻¹ : GLN) : Mat)‖ * ‖(q : Mat) - 1‖ := by ring
-    _ ≤ K * ε := mul_le_mul hu hq (norm_nonneg _) ((by positivity : (0 : ℝ) ≤ _).trans hu)
-
-/-- `‖u‖ ‖u⁻¹‖ ≤ 2` for `u` within `1/4` of `1`. -/
-theorem norm_mul_norm_inv_le_two (u : GLN) (hu : ‖(u : Mat) - 1‖ ≤ 1 / 4) :
-    ‖(u : Mat)‖ * ‖((u⁻¹ : GLN) : Mat)‖ ≤ 2 := by
-  have hn {A : Mat} {d : ℝ} (hA : ‖A - 1‖ ≤ d) : ‖A‖ ≤ 1 + d := by
-    rw [← add_sub_cancel (1 : Mat) A]
-    exact (norm_add_le _ _).trans (add_le_add norm_one_mat_le hA)
-  have h₁ := hn hu
-  have h₂ := hn (Units.norm_inv_sub_one_le u hu (by norm_num))
-  nlinarith [norm_nonneg (u : Mat), norm_nonneg ((u⁻¹ : GLN) : Mat)]
 
 /-- **The norm of a transport and of its inverse**: at most `c^{|γ|}` if the values on the bonds of
 the path and their inverses have norms at most `c`, `c ≥ 1`. -/
@@ -159,7 +139,7 @@ theorem goodAt_gauge_of_loopsIn (hn : 4 * h + 2 ≤ n) {V : Config N n} {ρ : �
       rw [hloop, hloop, quotG]
       group
     rw [e, mul_assoc T⁻¹]
-    exact norm_conj_sub_one_le _ _ hTn
+    exact Units.norm_conj_sub_one_le _ hTn
       ((Units.norm_inv_mul_sub_one_le _ _ (hV x _ _) (hV x _ _) (by linarith)).trans hρ')
   have hgood {w : Site n} (hw : ‖(u w : Mat) - 1‖ ≤ 1 / 4)
       (hq : ∀ x i, ‖(quotG V w h x i : Mat) - 1‖ ≤ 1 / 8192) : GoodAt (V.gauge u) w h := by
@@ -167,14 +147,15 @@ theorem goodAt_gauge_of_loopsIn (hn : 4 * h + 2 ≤ n) {V : Config N n} {ρ : �
       have e : quotG (V.gauge u) w h x i = u w * quotG V w h x i * (u w)⁻¹ := by
         simp only [quotG, holG_gauge]; group
       rw [e]
-      exact (norm_conj_sub_one_le _ _ (norm_mul_norm_inv_le_two _ hw) (hq x i)).trans (by norm_num)
+      exact (Units.norm_conj_sub_one_le _ (Units.norm_mul_norm_inv_le_two norm_one_mat_le _ hw)
+        (hq x i)).trans (by norm_num)
     exact ⟨fun x i ↦ (hq' x i).trans_lt (by norm_num), fun x ↦
       (RetainedAdmissiblePair.expsG_bound_of_quot (by norm_num) le_rfl (hq' x)).trans_lt
         (by norm_num)⟩
   refine ⟨hgood hu hq₁, hgood hu' hq₂, fun x Γ Γ' ↦ ?_⟩
   rw [hol_lpath_gauge]
-  exact (norm_conj_sub_one_le _ _ (norm_mul_norm_inv_le_two _ hu) (hV x Γ Γ')).trans_lt
-    (by linarith)
+  exact (Units.norm_conj_sub_one_le _ (Units.norm_mul_norm_inv_le_two norm_one_mat_le _ hu)
+    (hV x Γ Γ')).trans_lt (by linarith)
 
 end RelativeAverage
 

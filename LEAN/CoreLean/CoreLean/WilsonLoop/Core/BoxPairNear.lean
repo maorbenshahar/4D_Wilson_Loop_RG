@@ -62,8 +62,7 @@ theorem norm_mul_mul_inv_sub_one_le {u v w : GLN} {δ : ℝ} (hδ : δ ≤ 1 / 1
     ‖((u * v * w⁻¹ : GLN) : Mat) - 1‖ ≤ 8 * δ := by
   have hδ₀ := (norm_nonneg _).trans hu
   have hw' : ‖((w⁻¹ : GLN) : Mat) - 1‖ ≤ 2 * δ :=
-    (Units.norm_inv_sub_one_le w hw (by linarith)).trans
-      ((div_le_iff₀ (by linarith)).2 (by nlinarith))
+    w.norm_inv_sub_one_le_two_mul hw (by linarith)
   have := List.norm_prod_sub_one_le_pow (l := [(u : Mat), v, ((w⁻¹ : GLN) : Mat)]) (t := 2 * δ) (by
     simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq]
     exact ⟨by linarith, by linarith, hw'⟩)
