@@ -312,7 +312,8 @@ theorem exists_eqOnLayers_expMul_bondDeviation (h : V.DeviationOnLayersLe D W V�
       rw [hB j hj b hb h₁ h₂]
       have hd := h j hj b hb h₁ h₂
       refine (LieSpace.norm_val_logChart_le hG hr (hd.trans hδr)).trans
-        (mul_le_mul_of_nonneg_left (le_min hd (ENNReal.coe_toReal _).ge) (by positivity))
+        (mul_le_mul_of_nonneg_left (le_min hd (by
+          rw [bondDeviation_eq_ofReal, ENNReal.toReal_ofReal (norm_nonneg _)])) (by positivity))
     · simp only [B, hcond, ↓reduceIte, map_zero, norm_zero]
       have := le_min hδ (ENNReal.toReal_nonneg (a := bondDeviation (V j) (V₀ j) b))
       positivity
