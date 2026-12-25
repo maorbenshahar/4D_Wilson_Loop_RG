@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.StepTests
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetBiUnion
 
 /-!
 # The factors of a region in the grouping of a step — `eq:new-omega`
@@ -17,6 +18,9 @@ in `Ω_{n+1}` are the same for all the pairs of a region, and the others form th
   a soft decomposition is the product of its terms for the cubes of `B ⊆ s` and for the others;
   `softTerm_eq_softProduct_mul_softTerm_sdiff`: for `B` outside `𝖯` the first is the product of the
   soft tests of `B`.
+* `softTerm_biUnion`, `TransportRule.gaugeFixingWeight_biUnion`: a term of a soft decomposition and
+  the weight of the gauge fixing are products over a division of their sets into finitely many
+  parts.
 * `Label.gaugePointsOff_eq_sdiff` identifies the points of `𝖯¹` outside `Ω`.
   `Label.gaugePoints_eq_union` splits `𝖯¹` into the points of `Ω ⊆ D₂` and the remaining points.
 
@@ -71,6 +75,33 @@ theorem softTerm_eq_softProduct_mul_softTerm_sdiff {ι : Type*} [DecidableEq ι]
     softTerm κ t f s P = softProduct κ t f B * softTerm κ t f (s \ B) (P \ B) := by
   rw [softTerm_eq_softTerm_inter_mul_softTerm_sdiff κ t f hB,
     disjoint_iff_inter_eq_empty.1 hBP.symm, softTerm_empty]
+
+/-- **A term of the soft decomposition is multiplicative in the set of cubes** (`def:soft-test`):
+the term `𝖯` for the cubes of a set is the product of the terms for the parts of a division of the
+set (`Finset.powersetWeight_biUnion`). -/
+theorem softTerm_biUnion {ι α : Type*} [DecidableEq ι] (κ : ℝ) (t : ℝ≥0∞) (f : ι → ℝ≥0∞)
+    {S : Finset α} {s : α → Finset ι} (hs : (S : Set α).PairwiseDisjoint s) {P : Finset ι}
+    (hP : P ⊆ S.biUnion s) :
+    softTerm κ t f (S.biUnion s) P = ∏ x ∈ S, softTerm κ t f (s x) (P ∩ s x) := by
+  rw [softTerm_eq_powersetWeight κ t f hP, powersetWeight_biUnion hs]
+  refine prod_congr rfl fun x _ ↦ ?_
+  rw [softTerm_eq_powersetWeight κ t f inter_subset_right, inter_comm, powersetWeight_inter]
+
+/-- **The weight of the gauge fixing is multiplicative in the set of points**
+(`TransportRule.gaugeFixingWeight_union`), for a division of the set into finitely many parts. -/
+theorem TransportRule.gaugeFixingWeight_biUnion {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier]
+    {S : Scales} (𝔱 : TransportRule G S) (n : ℕ) (hn : n + 1 ≤ S.k) (g ε : ℝ) {α : Type*}
+    {A : Finset α} {s : α → Finset (S.cells (n + 1) hn).Idx}
+    (hs : (A : Set α).PairwiseDisjoint s) (V : GField G (S.cellNum n)) :
+    𝔱.gaugeFixingWeight n hn g ε (A.biUnion s) V =
+      ∏ x ∈ A, 𝔱.gaugeFixingWeight n hn g ε (s x) V := by
+  classical
+  induction A using Finset.induction_on with
+  | empty => simp [gaugeFixingWeight, axialCutoff, gaugeFixingFunction, Scales.offCentrePoints]
+  | insert x A hx ih =>
+    rw [biUnion_insert, gaugeFixingWeight_union, prod_insert hx, ih (hs.subset (by simp))]
+    exact (disjoint_biUnion_right _ _ _).2 fun x' hx' ↦
+      hs (mem_insert_self _ _) (mem_insert_of_mem hx') (by rintro rfl; exact hx hx')
 
 namespace Label
 

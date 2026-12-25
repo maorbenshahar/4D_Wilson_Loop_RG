@@ -23,6 +23,7 @@ public import CoreLean.WilsonLoop.Core.SpaceStabilityII
 public import CoreLean.WilsonLoop.Core.StepBeta
 public import CoreLean.WilsonLoop.Core.StepFluctIntegrable
 public import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
+public import CoreLean.WilsonLoop.Core.StepZetaComponents
 public import CoreLean.WilsonLoop.Core.ZoneRootConditions
 public import CoreLean.WilsonLoop.Proof.ConditionalWord
 public import CoreLean.WilsonLoop.Proof.ConstructionSystem
@@ -527,8 +528,11 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @CubeGrid.card_isBox_isSmall_mem_enlargeIter_le
   -- prop:step-locality, on the way to the locality of the densities: the region of a step component
   -- by component (lem:region-components)
+  -- prop:step-locality, on the way to the locality of the densities: the region and the weight of a
+  -- step component by component (lem:region-components, lem:step-weight-components)
   have _ := @CubeSystem.cascadeRegion_eq_iff_touchComponents
   have _ := @CubeSystem.pieceRegion_eq_iff_of_agree
+  have _ := @HistoryTests.stepZeta_eq_prod_touchComponents
   sorry
 
 end WilsonLoop
