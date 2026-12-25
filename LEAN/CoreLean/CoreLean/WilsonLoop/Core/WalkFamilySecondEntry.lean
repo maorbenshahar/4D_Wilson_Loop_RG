@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.Core.WalkTermFamilyReal
 public import CoreLean.WilsonLoop.Lattice.PlaqIn
 public import CoreLean.SecondEntry20
 public import CoreLean.SecondEntry22
+public import CoreLean.StepActSecond
 
 /-!
 # The second entry of a walk family
@@ -22,8 +23,9 @@ public import CoreLean.SecondEntry22
 * `WalkTermFamily.IsFamily.realVersion_data` specialises `WalkTermFamily.IsFamily.realVersion`
   to data-valued families. `WalkTermFamily.IsPairFunction.realVersion` gives operation (6)
   in the proof of `lem:second-entry`.
-* `isPairFunction_useAtFams` and `isPairFunction_useAtResolvent` apply upstream's results to
-  `lem:unit-second-entry`(ii),(iii). `isPairFunction_uipKR` supplies the zero-current inverse.
+* `isPairFunction_useAtResolvent` applies upstream's results to `lem:unit-second-entry`(iii), for
+  the zero-current inverse on any larger local domains; `isPairFunction_uipKR` supplies that
+  inverse. For the difference family of (ii) see upstream's `WalkFamilies.seProper_stFU`.
 * `IsUnitFormWalks.realVersion_union` gives the family and second-entry properties for the
   real version used in `def:fluctuation-activities`(iii).
 
@@ -207,43 +209,6 @@ theorem isPairFunction_uipKR (x : ℝ) :
     ((Nat.sub_le _ _).trans (Nat.le_add_right _ _)) _ x)
 
 include hRX in
-/-- **The data family in `USEAt`** (Core, `lem:unit-second-entry`(ii)) inherits
-`lem:second-entry`(i) from the Landau remainder. The other inputs read only the configuration
-or act on divergence sources through their one-forms. -/
-theorem seProper_useAtFams_of_lwR {Ok : Quad (walkSeq S n mw hmw hC) N → Prop}
-    (hℛ : SEProper 𝔔 Ok (lwTRW hD RW hRW) (lwTRK hG hme heM hD RW hRW)) :
-    let F := useAtFams mw hmw hC hG hD hme heM RW RX hRW hRXW Sb γb
-    SEProper 𝔔 Ok F.ω F.K := by
-  have hd := uonly_dwTK hme heM hD G hG RW hRW
-  exact seProper_useK (P := useAtIn mw hmw hC hG hD hme heM RW RX hRW hRXW γb) hG
-    (SEProper.of_U _ _ (uonly_mwKQ hD)) (SEProper.of_U _ _ (uonly_mwKQs hD))
-    (WalkFamilies.SEProper.lwKP hℛ (SEProper.of_U _ _ (uonly_gwsK hme heM hD G hG RW hRW)))
-    (WalkFamilies.SEProper.lwKU hℛ (SEProper.of_U _ _ hd)) hℛ
-    (SEProper.of_U _ _ (UOnly'.of_reset fun _ _ ↦ rfl))
-    (SEProper.of_U _ _ (uonly_vwTLK hD hme heM hG RW hRW))
-    (SEProper.of_U _ _ (uonly_vwTPK hD hme heM hG RW hRW))
-    (SEProper.of_U _ _ hd) (seReads_mwKW hD hme heM G hG hRW)
-    (seReads_dwTK hme heM hG hRW) hRX Sb
-
-include hRX in
-/-- **`lem:second-entry`(i) for the difference family at the Core's quadruples**.
-Upstream's `seProper_lwR` uses `VOk G` for the vertex terms. -/
-theorem seProper_useAtFams :
-    let F := useAtFams mw hmw hC hG hD hme heM RW RX hRW hRXW Sb γb
-    SEProper 𝔔 (VOk G) F.ω F.K :=
-  seProper_useAtFams_of_lwR hG hme heM hRW hRXW hRX Sb γb
-    (seProper_lwR hme heM hG 𝔔 hRW)
-
-include hRX in
-/-- **The pair property of the difference family** (`lem:unit-second-entry`(ii),
-`lem:second-entry`(i)). The bound of each term can be taken directly from `USEBody`. -/
-theorem isPairFunction_useAtFams :
-    let F := useAtFams mw hmw hC hG hD hme heM RW RX hRW hRXW Sb γb
-    ∀ b, (⟨F.I, F.ω, b, F.K⟩ : DataFamily hD RW N).IsPairFunction G 𝔔 :=
-  fun _ ↦ WalkTermFamily.isPairFunction_iff_seProper.mpr
-    (seProper_useAtFams hG hme heM hRW hRXW hRX Sb γb)
-
-include hRX in
 /-- **The pair property of the resolvent** (`lem:unit-second-entry`(iii),
 `lem:second-entry`(i)). Restrict the zero-current inverse from `𝔔'_Γ` to `𝔔_{ΓX}`
 (`WalkNumbers.qGamX_subset_qGam'`) and form the family of `USEBody` at each `x`.
@@ -266,7 +231,7 @@ theorem isPairFunction_useAtResolvent
   have h₀ := (isPairFunction_uipKR (hD := hD) (𝔔 := 𝔔') hG hme heM hRW hRXW hRX Sb γbF x
     (fun j ↦ b (.inl j))).mono hsub
   exact WalkTermFamily.isPairFunction_iff_seProper.mpr
-    (seProper_resolvent (seProper_useAtFams hG hme heM hRW hRXW hRX Sb γb) h₀.seProper)
+    (seProper_resolvent (seProper_stFU hD hme heM RW RX hRW hRXW hRX hG 𝔔 Sb γb) h₀.seProper)
 
 end Unit
 

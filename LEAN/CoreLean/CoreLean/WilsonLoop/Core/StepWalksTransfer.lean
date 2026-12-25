@@ -16,7 +16,8 @@ This file has what turns such families into those of `StepWalks.lean`.
 * `IsStepCoord.gammaS_eq`: `Γ_S(𝐔, 𝐉)` is the same at all coordinate settings of the step, of all
   radii.  Hence a family at the settings of one radius is one at the settings of every radius:
   `IsUnitFormWalks.changeRadius`, `IsSecondEntryWalks.changeRadius`,
-  `IsShiftedResolventWalksOn.changeRadius`.
+  `IsShiftedResolventWalksOn.changeRadius`, `IsInvSqrtWalks.changeRadius`,
+  `IsLogWalks.changeRadius`.
 * `isCompressedBy_uipKR`, `WalkTermFamily.IsCompressedBy.resolvent`: the terms of upstream's
   families of `(x + Γ_S(𝐔, 0))^{-1}` and of `(x + Γ_S(𝐔, 𝐉))^{-1}` are compressed by `1_S`.
 * `exists_le_uiwGr`: the end `γ_r` of the interval of the resolvents exceeds every given number, if
@@ -178,6 +179,32 @@ theorem IsShiftedResolventWalksOn.changeRadius {s : Set ℝ} {c : ℝ → ℂ} {
     obtain ⟨σ, hσ⟩ := hσ Φ hΦ
     rw [hτ.gammaS_eq hG hσ Φ.J]
     exact h.isExpansion x hx Φ hΦ σ hσ
+
+/-- **A family of `lem:square-root-walks` at the settings of one radius is one at the settings of
+every radius**, if the quadruples of its expansions have a setting of the first radius. -/
+theorem IsInvSqrtWalks.changeRadius {F : DataFamily hD RW N}
+    (h : IsInvSqrtWalks hG Sb 𝔔 aw r B δ F)
+    (hσ : ∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ →
+      ∃ σ : CoordSetting G (r0 (hS S) r) (hS S) S.mT S.k n, IsStepCoord S n r Φ.U σ) (r' : ℝ) :
+    IsInvSqrtWalks hG Sb 𝔔 aw r' B δ F where
+  __ := h
+  isExpansion Φ hΦ τ hτ := by
+    obtain ⟨σ, hσ⟩ := hσ Φ hΦ
+    rw [hτ.gammaS_eq hG hσ Φ.J]
+    exact h.isExpansion Φ hΦ σ hσ
+
+/-- **A family of `lem:logarithm-walks` at the settings of one radius is one at the settings of
+every radius**, if the quadruples of its expansions have a setting of the first radius. -/
+theorem IsLogWalks.changeRadius {γr : ℝ} {F : DataFamily hD RW N}
+    (h : IsLogWalks hG Sb 𝔔 aw r γr B δ F)
+    (hσ : ∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ →
+      ∃ σ : CoordSetting G (r0 (hS S) r) (hS S) S.mT S.k n, IsStepCoord S n r Φ.U σ) (r' : ℝ) :
+    IsLogWalks hG Sb 𝔔 aw r' γr B δ F where
+  __ := h
+  isExpansion Φ hΦ τ hτ := by
+    obtain ⟨σ, hσ⟩ := hσ Φ hΦ
+    rw [hτ.gammaS_eq hG hσ Φ.J]
+    exact h.isExpansion Φ hΦ σ hσ
 
 end Radius
 
