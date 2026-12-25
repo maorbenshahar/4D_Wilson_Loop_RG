@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ActivityContinuity
 public import CoreLean.WilsonLoop.Core.OneLoopWindow
 public import CoreLean.WilsonLoop.Core.RTerm
 public import CoreLean.WilsonLoop.Core.StepBeta
+public import CoreLean.WilsonLoop.Proof.HistoryDensityIsDensity
 public import CoreLean.WilsonLoop.Proof.RunFamily
 public import CoreLean.WilsonLoop.Statement
 
@@ -767,6 +768,17 @@ theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.car
   -- The terms with any factor of the cut-offs are, too, by the last statement of
   -- `lem:activity-term`.
   have _ := @IsActivitySetting.tendstoUniformlyOn_factorParamTerm.{0, 0, 0, 0, 0, 0, 0, 0, 0}
+  -- The densities `ϱ^h_n` of the histories are densities (Core `thm:inductive`, [WL]
+  -- `thm:densities`), from the step (`thm:step-density`) and the `𝐑`-operation
+  -- (`thm:r-operation`), both propositions on the constants of the construction, still to be
+  -- proved for the Core's step (ledger #920, #921), for run data in the setting of the
+  -- construction and coefficients `β_{j+1}(h)` which are coefficients of the first families of the
+  -- steps ([WL] `prop:coefficients`); the second coefficients are read off the second families.
+  have _ := @ParameterConstants.TubeSetting.isDensity_historyDensity
+  have _ := @ParameterConstants.TubeSetting.IsRunData.isConstructionSetting
+  have _ := @ParameterConstants.RunFamily.HasTermBounds.isConstructionConstants
+  have _ := @ZeroCouplingSetting.exists_hasStepCoefficients_historyStepBeta
+  have _ := @ParameterConstants.TubeSetting.HasStepCoefficients.mono
   sorry
 
 /-- **The construction of [WL] exists** (`def:construction`): for a simple group, every
