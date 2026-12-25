@@ -17,6 +17,7 @@ public import CoreLean.WilsonLoop.Core.LargeFieldFactors
 public import CoreLean.WilsonLoop.Core.LowerScaleDomains
 public import CoreLean.WilsonLoop.Core.LowerCells
 public import CoreLean.WilsonLoop.Core.MinimiserPairs
+public import CoreLean.WilsonLoop.Core.OldRegionAction
 public import CoreLean.WilsonLoop.Core.OneLoopWindow
 public import CoreLean.WilsonLoop.Core.ROperationMean
 public import CoreLean.WilsonLoop.Core.SeedData
@@ -32,7 +33,6 @@ public import CoreLean.WilsonLoop.Core.StepLocality
 public import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
 public import CoreLean.WilsonLoop.Core.StepNumbersBound
 public import CoreLean.WilsonLoop.Core.StepZetaComponents
-public import CoreLean.WilsonLoop.Core.TreatedCoupling
 public import CoreLean.WilsonLoop.Core.ZoneRootConditions
 public import CoreLean.WilsonLoop.Proof.ConditionalWord
 public import CoreLean.WilsonLoop.Proof.ConstructionSystem
@@ -534,6 +534,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.invCouplingSq_le_oldCouplingBound
   have _ := @Label.IsSmallOld.sum_card_oldLayerPoints_mul_le
   have _ := @Label.IsSmallOld.abs_invCouplingSq_sub_le
+  -- lem:old-region-configuration: the action in the old region (eq:old-region-action)
+  have _ := @Label.IsSmallOld.norm_weightedAction_coupling_sub_le
+  have _ := @Label.IsSmallOld.norm_weightedAction_one_sub_le
   -- the terms which a treated component leaves behind are holomorphic functions of the pair
   -- (`prop:r-local-terms`(ii), and with it the analyticity of the new terms in `thm:r-operation`):
   -- the logarithm of the denominator of a box extends to the averages of the pairs
