@@ -28,6 +28,7 @@ parameters of the steps.  This file defines those which the scalar parts of the 
 * `CoreLean.WilsonLoop.cutoffRadius`, `CoreLean.WilsonLoop.ClassParameterConstants`, with `tau`,
   `rho`, `rhoT`, `rhoHat`, `tauHatSq` and `amplitude`: `eq:class-parameters` and `def:amplitude`.
 * `CoreLean.WilsonLoop.rAmplitude`: `𝔢̄(g)`.
+* `CoreLean.WilsonLoop.unitConstant`: the unit constant `u_⋆ = 2⁸ K_D Λ_*` of the sizes.
 * `CoreLean.WilsonLoop.StepRemainderConstants`, `CoreLean.WilsonLoop.StepRemainderData`,
   `CoreLean.WilsonLoop.stepRemainder`: `eq:step-remainder`.
 * `Ensemble.perimeterSum`, `Ensemble.cornerCount`, `Ensemble.minIsolation`.
@@ -144,14 +145,28 @@ theorem rAmplitude_nonneg (cstar pstar g : ℝ) : 0 ≤ rAmplitude cstar pstar g
 
 /-! ### The remainder of a step -/
 
+/-- **The unit constant of the sizes** `u_⋆ = 2⁸ K_D Λ`, `K_D = 2 · 9⁴ · 3⁸ · 1250` ([WL]
+`app:constants`, at `Λ = Λ_*`): the groups which the `𝐑`-operation makes have
+`#_k(X_g) + n_k(g)/M ≤ u_⋆ σ(g)` (Supplement `prop:operation-groups`(iv), whose proof gives this
+constant).  The constant `L₀^×` of the blocking factor is `1.5 · 10⁶ u_⋆` at `Λ = 1`
+(`blockingConstant`). -/
+def unitConstant (Λ : ℝ) : ℝ := 2 ^ 8 * (2 * 9 ^ 4 * 3 ^ 8 * 1250) * Λ
+
+theorem one_le_unitConstant {Λ : ℝ} (hΛ : 1 ≤ Λ) : 1 ≤ unitConstant Λ := by
+  unfold unitConstant
+  nlinarith
+
+theorem unitConstant_pos {Λ : ℝ} (hΛ : 0 < Λ) : 0 < unitConstant Λ := by
+  unfold unitConstant
+  positivity
+
 /-- **The constants of the remainder of a step** ([WL] `eq:step-remainder`, fixed in Appendix
 `app:constants`): `C^𝒦_E = 2 C_{S'} + 2 C_ζ` and `c^T_E` (`thm:flat-part`), `C̄_Z` and `c^Z` (the
 comparison of two tori, `eq:torus-limit`), `C_cr` and `ν_×` (the cross exponent,
-`eq:cross-exponent`), `C^R_E`, `c^R_E` and `C^{𝐑×}_E` (`prop:r-flat-part`), the unit constant `u_⋆`
-of the groups which the `𝐑`-operation makes, and the constant `c_⋆` of `𝔢̄(g)`; its exponent
-`p_⋆ = 2 p₁ - 14 r` is that of the construction.  The rates are positive and `u_⋆ ≥ 1`, as in
-[WL]; for the groups of the term the bound of `def:dressed-loop`(vii) holds with `u_⋆ = 1`
-(`Proof/DressedLoop.lean`), and a fortiori with any `u_⋆ ≥ 1`. -/
+`eq:cross-exponent`), `C^R_E`, `c^R_E` and `C^{𝐑×}_E` (`prop:r-flat-part`), and the constant `c_⋆`
+of `𝔢̄(g)`; its exponent `p_⋆ = 2 p₁ - 14 r` is that of the construction.  The rates are positive,
+as in [WL].  The unit constant `u_⋆ = 2⁸ K_D Λ_*` is not a field: [WL] fixes it
+(`unitConstant`). -/
 structure StepRemainderConstants where
   /-- `C^𝒦_E`. -/
   CEK : ℝ
@@ -171,8 +186,6 @@ structure StepRemainderConstants where
   cER : ℝ
   /-- `C^{𝐑×}_E`. -/
   CERx : ℝ
-  /-- `u_⋆`. -/
-  uStar : ℝ
   /-- `c_⋆`. -/
   cstar : ℝ
   CEK_nonneg : 0 ≤ CEK
@@ -185,7 +198,6 @@ structure StepRemainderConstants where
   νx_pos : 0 < νx
   cER_pos : 0 < cER
   cstar_pos : 0 < cstar
-  one_le_uStar : 1 ≤ uStar
 
 /-- **The numbers of the step `j` which enter its remainder** ([WL] `eq:step-remainder`): the
 amplitude `𝔞_j`, the perimeters `P_{j-1}(𝒞)` and `P_j(𝒞)` and the corner isolations `r_{j-1}(𝒞)`,
@@ -225,8 +237,8 @@ structure StepRemainderData where
 C_cr e^{-ν_× a_j / M})] + 𝟏_𝐑(j) C^R_E M R_j 𝔢̄(g_j) [(P_j + |𝒦|) e^{-c^R_E r_j / (M R_j)} +
 P_j e^{-c^R_E ι_{T,j} / (M R_j)}] + 𝟏_𝐑(j) C^{𝐑×}_E P_j 𝔢̄(g_j) e^{-ν a_j / (4 u_⋆ M)}`,
 
-for the reserve `ν`. -/
-def stepRemainder (c : StepRemainderConstants) (ν : ℝ) (d : StepRemainderData) : ℝ :=
+for the reserve `ν` and the unit constant `u_⋆` (`unitConstant`). -/
+def stepRemainder (c : StepRemainderConstants) (ν uStar : ℝ) (d : StepRemainderData) : ℝ :=
   d.amplitude * (c.CEK * (d.perimeterPrev + d.corners) * Real.exp (-(2 * c.cET * d.isolationPrev)) +
       d.perimeterPrev * (3 * c.CZ * Real.exp (-(c.cZ * d.margin)) +
         c.Ccr * Real.exp (-(c.νx * d.scale / d.blockSize)))) +
@@ -234,13 +246,13 @@ def stepRemainder (c : StepRemainderConstants) (ν : ℝ) (d : StepRemainderData
       ((d.perimeter + d.corners) * Real.exp (-(c.cER * d.isolation / (d.blockSize * d.cubeSize))) +
         d.perimeter * Real.exp (-(c.cER * d.margin / (d.blockSize * d.cubeSize))))) +
     d.rIndicator * (c.CERx * d.perimeter * d.rAmplitude *
-      Real.exp (-(ν * d.scale / (4 * c.uStar * d.blockSize))))
+      Real.exp (-(ν * d.scale / (4 * uStar * d.blockSize))))
 
 /-- **The remainder bound is nonnegative** for nonnegative numbers of the step. -/
-theorem stepRemainder_nonneg (c : StepRemainderConstants) (ν : ℝ) {d : StepRemainderData}
+theorem stepRemainder_nonneg (c : StepRemainderConstants) (ν uStar : ℝ) {d : StepRemainderData}
     (ha : 0 ≤ d.amplitude) (hP' : 0 ≤ d.perimeterPrev) (hP : 0 ≤ d.perimeter)
     (hK : 0 ≤ d.corners) (hM : 0 ≤ d.blockSize) (hR : 0 ≤ d.cubeSize) (he : 0 ≤ d.rAmplitude)
-    (h1 : 0 ≤ d.rIndicator) : 0 ≤ stepRemainder c ν d := by
+    (h1 : 0 ≤ d.rIndicator) : 0 ≤ stepRemainder c ν uStar d := by
   have := c.CEK_nonneg
   have := c.CZ_nonneg
   have := c.Ccr_nonneg

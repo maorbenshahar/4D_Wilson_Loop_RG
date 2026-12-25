@@ -32,6 +32,7 @@ with four quantities of the background `U_k` and of the label of the term:
   `CoreLean.WilsonLoop.deviationQuantity`: `max_p |U(∂p) - 1|`, `𝒫_t(𝔫)` and `δ*_𝔫(U)`.
 * `CoreLean.WilsonLoop.expDecay`, `CoreLean.WilsonLoop.setDist`: `e^{-r d}` at a distance in `ℕ∞`
   (`0` at `⊤`), and the fine `ℓ^∞`-distance between two sets of sites.
+* `CoreLean.WilsonLoop.cubeRange`: the bound `⌊R/8⌋ + 1` of the range of a step.
 * `CoreLean.WilsonLoop.collarCubes`, `CoreLean.WilsonLoop.markSum`: the cubes of the collar and
   `𝔪_k(𝔫)`.
 
@@ -201,6 +202,11 @@ theorem setDist_empty_right (S : Finset (Site n)) : setDist S ∅ = ⊤ := by
   simp [setDist, infDinf_empty]
 
 /-! ### The marks -/
+
+/-- **The bound of the range of a step by the cube size** `⌊R/8⌋ + 1` ([WL] `lem:regions`(iii)):
+the range `𝗊_j = ⌈(r_m + R_K + 1)/M⌉` of the step to `j` is at most `⌊R_j/8⌋ + 1`, so that the
+collar of `2(⌊R_j/8⌋ + 1)` layers contains that of `2𝗊_j` layers. -/
+def cubeRange (R : ℕ) : ℕ := R / 8 + 1
 
 /-- **The cubes of the collar** of `w` layers about a set `Z` ([WL] `eq:marks`: "the cubes `Δ` of
 `π_k` in the whole collar of `2q` layers about `Λ_k^c`, including the complement itself", with
