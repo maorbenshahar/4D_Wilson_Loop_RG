@@ -220,7 +220,9 @@ theorem IsSupportBackgroundBase.exists_isMinimal_complexAxialMinimiser [CompactS
 `def:chain-pair`: "for data with values in `G` the configuration of (ii) is the minimal
 configuration for `𝖣` which is in the axial gauge, … and it does not depend on `𝖣^r`"; the argument
 of `cor:chain-gauged`).  The regular data `V₀` have the minimal configuration `U₀` in the axial
-gauge on `W`, and the rows of `V` lie in the real polydisc of the background field. -/
+gauge on `W`, and the rows of `V` lie in the real polydisc of the background field.
+
+This is the case of data in `G` and of the frame `g = id` of `eq:complex-minimisers`. -/
 theorem complexAxialMinimiser_toLayer [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r}
     (H : D.MinimiserUniquenessHyp hr W hG a₀v a₁v B₃) (hW : D.HasCollar W)
     (h : D.IsSupportBackgroundBase hG W a₀v V₀ U₀ ρ B₆) (hV₀ : IsRegularData hr D W V₀ a₁v)
