@@ -4,6 +4,7 @@ public import CoreLean.CubicNorms
 public import CoreLean.HolderNorm
 public import CoreLean.WideClassCover
 public import CoreLean.WilsonLoop.Core.EnlargeSites
+public import CoreLean.WilsonLoop.Core.LocalisedSequence
 public import CoreLean.WilsonLoop.Core.Locality
 public import CoreLean.WilsonLoop.Core.SequenceSiteDistance
 public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
@@ -35,6 +36,9 @@ on `T^{(n)}`, not a class of regular fields on `T^{(0)}`.  The two notions share
   `RegClass`.
 * `CoreLean.Blocks.DomSeq.RegClass`: the regularity to the second order on the cubes of the class
   (`def:regular-pairs`(ii)), for the cubes in a set.
+* `CoreLean.WilsonLoop.LocalisedSetting`: **the setting of the section**, the two sequences, the
+  support and the set which carries the fields; `CoreLean.WilsonLoop.DomainSeq.localisedSetting`: a
+  sequence, its localised sequence and `Y'^∼`.
 * `CoreLean.WilsonLoop.HasUnitGaugeOn`: the condition `eq:unit-gauge` on a set of sites.
 * `CoreLean.WilsonLoop.IsReferenceField`: **a reference field with the constant `t`**.
 * `CoreLean.WilsonLoop.unitNorm`, `CoreLean.WilsonLoop.DomainSeq.weightedUnitNorm`,
@@ -62,14 +66,12 @@ upstream's regularity on the class of `cor:minimiser-regular`
 
 ## Implementation notes
 
-* **The sets are arguments.**  The definitions take the given sequence `D`, a second sequence `D'`,
-  its support `Y`, and the set `X` on whose bonds the fields are given.  In the text `D'` is the
-  localised sequence `D.localisedSeq eMc M₁ Y' … n …` and `X = Y'^∼`, `g.enlargeSites 1 Y'` with `g`
-  the grid `π_n` or the grid of side `(M/L) a_n`; for a refinement of the given sequence on a set
-  `Y' ⊆ Y^∘` ((G1), (G2) after `lem:complex-minimisers`) `D'` is the refinement and
-  `X = Y^{∘∼}`.  The given sequence is `{Ω_i}_{i ≤ n}`, so its domains above `n` are empty.  What
-  the text derives from these choices, `Q(x) ⊆ X` for `x ∈ Y'`, is a hypothesis where a proof needs
-  it.
+* **The sequences and the sets are a setting** (`LocalisedSetting`): the given sequence `D`, a
+  second sequence `D'`, its support `Y`, and the set `X` on whose bonds the fields are given.  In
+  the text `D'` is the sequence localised to `Y'` and `X = Y'^∼` (`DomainSeq.localisedSetting`);
+  for a refinement of the given sequence on a set `Y' ⊆ Y^∘` ((G1), (G2) after
+  `lem:complex-minimisers`) `D'` is the refinement and `X = Y^{∘∼}`.  The given sequence is
+  `{Ω_i}_{i ≤ n}`, so its domains above `n` are empty.
 * **The bonds of the first property** are the bonds of `X` all of whose plaquettes are plaquettes of
   `X`, as in `def:support`(i) (`regularFields`): the current at another bond reads the field off
   the bonds of `X`, where it is not given.
@@ -516,14 +518,103 @@ theorem unitCube_subset_enlargeSites {n : ℕ} (hn : D.Ω (n + 1) = ∅) (g : Cu
 
 end DomainSeq
 
+/-! ### The setting -/
+
+/-- **The setting of the estimates for the minimisers of localised sequences** (Core,
+`sec:chain-estimates`, the second paragraph; for a refinement, the properties (a)–(d) after the
+definition of refinements): the given sequence of domains `D`, the localised sequence `D'`, its
+support `Y` (`Y'`) and the set `X` (`Y'^∼`, or `Y^{∘∼}` for a refinement) on whose bonds the fields
+are given.  Of the properties which the proofs of the section use, two are its fields:
+
+* (b) the domains of `D'` are contained in those of `D`;
+* (c) `X` contains the cubes `Q(x)` of `eq:unit-gauge` for the sites `x` of `Y`, and with them the
+  sites `z` with `|z - x|₁ ≤ a(x)` (`mem_X_of_d1_le`).
+
+The other two concern the operators and the paths, not the fields and the norms.  (a), that `Y` is a
+support of `D'`, is `DomainSeq.Support` of `D'` with the sites `Y`, which has numbers `M₁`, `R₂` of
+its own (`DomainSeq.localisedSeqSupport` for a localised sequence); the block size and the
+separation are parameters of the type of `D'`.  (d), the paths in `Y'^+`, comes from (G1) near a
+site (`lem:collar-geometry`(iii)).  The statements which need (a) or (d) assume it besides the
+setting. -/
+structure LocalisedSetting {S : Scales} {e e' : ℕ} (he : e ≤ S.mT) (R : ℕ) (he' : e' ≤ S.mT)
+    (R' : ℕ) where
+  /-- The given sequence of domains `{Ω_i}`. -/
+  D : DomainSeq S e he R
+  /-- The localised sequence, or a refinement, `{Ω'_i}`. -/
+  D' : DomainSeq S e' he' R'
+  /-- The support `Y'` of the localised sequence. -/
+  Y : Finset (Site S.size)
+  /-- The set on whose bonds the fields are given. -/
+  X : Finset (Site S.size)
+  /-- (b): `Ω'_i ⊆ Ω_i`. -/
+  Ω_subset : ∀ i, D'.Ω i ⊆ D.Ω i
+  /-- (c): `Q(x) ⊆ X` for the sites `x` of `Y`. -/
+  unitCube_subset : ∀ x ∈ Y, D.unitCube x ⊆ X
+
+namespace LocalisedSetting
+
+variable {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ}
+  (𝔖 : LocalisedSetting he R he' R') {x : Site S.size}
+
+/-- The support lies in the set which carries the fields. -/
+theorem Y_subset_X : 𝔖.Y ⊆ 𝔖.X := fun x hx ↦
+  𝔖.unitCube_subset x hx (DomainSeq.self_mem_unitCube x)
+
+/-- The neighbours of the sites of the support lie in the set which carries the fields. -/
+theorem add_unit_mem_X (hx : x ∈ 𝔖.Y) (μ : Fin 4) : x + unit S.size μ ∈ 𝔖.X :=
+  𝔖.unitCube_subset x hx (DomainSeq.add_unit_mem_unitCube μ)
+
+/-- The second part of (c): the sites `z` with `|z - x|₁ ≤ a(x)` lie in the set which carries the
+fields. -/
+theorem mem_X_of_d1_le (hx : x ∈ 𝔖.Y) {z : Site S.size}
+    (hz : d1 x z ≤ S.L ^ 𝔖.D.toDomSeq.sc x) : z ∈ 𝔖.X :=
+  𝔖.unitCube_subset x hx (DomainSeq.mem_unitCube_of_dinf_le_succ
+    (((dinf_comm z x).trans_le ((dinf_le_d1 x z).trans hz)).trans (Nat.le_succ _)))
+
+/-- `j'(x) ≤ n(x)`: the layer of a site in the localised sequence is at most that in the given one,
+so that the spacing is at most the unit (`DomainSeq.spacingAt_le_of_Ω_subset`). -/
+theorem sc_le (x : Site S.size) : 𝔖.D'.toDomSeq.sc x ≤ 𝔖.D.toDomSeq.sc x :=
+  (𝔖.D.toDomSeq.mem_iff x _).1 (𝔖.Ω_subset _ (𝔖.D'.toDomSeq.mem_sc x))
+
+/-- The setting for the same sequences and other sets, if the second contains the cubes `Q(x)` of
+the sites of the first. -/
+@[simps]
+def withSets (Y X : Finset (Site S.size)) (hQ : ∀ x ∈ Y, 𝔖.D.unitCube x ⊆ X) :
+    LocalisedSetting he R he' R' where
+  D := 𝔖.D
+  D' := 𝔖.D'
+  Y := Y
+  X := X
+  Ω_subset := 𝔖.Ω_subset
+  unitCube_subset := hQ
+
+end LocalisedSetting
+
+/-- **The setting of the text** (Core, `sec:chain-estimates`): the sequence localised to `Y` of the
+order `n`, and `X = Y^∼`, the enlargement by one layer of a grid whose side is at least `2a_n`
+(`π_n` or the grid of side `(M/L) a_n`), for a sequence `{Ω_i}_{i ≤ n}`. -/
+@[simps]
+def DomainSeq.localisedSetting {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+    (D : DomainSeq S e he R) (eMc M₁ : ℕ) (Y : Finset (Site S.size)) (heMc : eMc ≤ S.mT)
+    (heMc_le : eMc ≤ e) (hR : 27 ≤ R) (n : ℕ) (hn : n ≤ S.k) (hD : D.Ω (n + 1) = ∅)
+    (g : CubeGrid S.size) (hg : 2 * S.L ^ n ≤ g.side) : LocalisedSetting he R heMc 27 where
+  D := D
+  D' := D.localisedSeq eMc M₁ Y heMc heMc_le hR n hn
+  Y := Y
+  X := g.enlargeSites 1 Y
+  Ω_subset := DomainSeq.localisedSeq_Ω_subset
+  unitCube_subset _ hx := DomainSeq.unitCube_subset_enlargeSites hD g hg hx
+
 /-! ### Reference fields -/
 
 section Reference
 
 variable {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ} {G : GaugeGroup N}
+  {𝔖 : LocalisedSetting he R he' R'}
 
 /-- **A reference field with the constant `t`** (Core, `sec:chain-estimates`, the paragraph of
-`eq:unit-gauge`): a gauge field `U` on the bonds of `X` (`Y'^∼` in the text) such that
+`eq:unit-gauge`): in the setting `𝔖`, a gauge field `U` on the bonds of `X`
+(`Y'^∼` in the text) such that
 
 1. it satisfies the conditions `eq:plaquette-regular` of the given sequence `D` with the constant
   `t` at the plaquettes and the bonds of `X`;
@@ -535,25 +626,22 @@ variable {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' :
 It is not the field of `CubeTestParams.cubeReferenceField` and
 `OldTestsConstants.ReferenceFieldHolds` (`lem:old-tests`(iii)); see the module docstring, also for
 the readings of the three properties. -/
-structure IsReferenceField (D : DomainSeq S e he R) (D' : DomainSeq S e' he' R') (hG : G.LieInput)
-    (Y : Finset (Site S.size)) {X : Finset (Site S.size)} (t : ℝ) (U : SupportField G X) :
-    Prop where
+structure IsReferenceField (𝔖 : LocalisedSetting he R he' R') (hG : G.LieInput) (t : ℝ)
+    (U : SupportField G 𝔖.X) : Prop where
   /-- The conditions `eq:plaquette-regular` of the given sequence on `X`. -/
-  mem_regularFields : U ∈ regularFields D X hG t
+  mem_regularFields : U ∈ regularFields 𝔖.D 𝔖.X hG t
   /-- The regularity to the second order on the cubes of the class of the localised sequence. -/
-  regClass : D'.toDomSeq.RegClass G e' (U.extend 1).toConfig t Y
+  regClass : 𝔖.D'.toDomSeq.RegClass G e' (U.extend 1).toConfig t 𝔖.Y
   /-- The gauges of the units, `eq:unit-gauge`. -/
-  unitGauge : ∀ x ∈ Y,
-    HasUnitGaugeOn G (S.spacing 0) (D.spacingAt x) (U.extend 1).toConfig (D.unitCube x) t
+  unitGauge : ∀ x ∈ 𝔖.Y,
+    HasUnitGaugeOn G (S.spacing 0) (𝔖.D.spacingAt x) (U.extend 1).toConfig (𝔖.D.unitCube x) t
 
 namespace IsReferenceField
 
-variable {D : DomainSeq S e he R} {D' : DomainSeq S e' he' R'} {hG : G.LieInput}
-  {Y Y₂ X X₂ : Finset (Site S.size)} {t t' : ℝ} {U : SupportField G X}
+variable {hG : G.LieInput} {t t' : ℝ} {U : SupportField G 𝔖.X}
 
 /-- A reference field with the constant `t` is one with every larger constant. -/
-theorem mono (h : IsReferenceField D D' hG Y t U) (ht : t ≤ t') :
-    IsReferenceField D D' hG Y t' U where
+theorem mono (h : IsReferenceField 𝔖 hG t U) (ht : t ≤ t') : IsReferenceField 𝔖 hG t' U where
   mem_regularFields := regularFields_mono ht h.mem_regularFields
   regClass := h.regClass.mono ht
   unitGauge x hx := (h.unitGauge x hx).mono ht
@@ -561,9 +649,9 @@ theorem mono (h : IsReferenceField D D' hG Y t U) (ht : t ≤ t') :
 /-- **The restriction of a reference field**: to the bonds of a smaller set `X₂` and for a smaller
 set `Y₂`, if `X₂` contains the cubes `Q(x)` of the sites of `Y₂`.  The two sequences are the same.
 -/
-theorem restrict (h : IsReferenceField D D' hG Y t U) (hY : Y₂ ⊆ Y) (hX : X₂ ⊆ X)
-    (hQ : ∀ x ∈ Y₂, D.unitCube x ⊆ X₂) :
-    IsReferenceField D D' hG Y₂ t (SupportField.restrict X₂ (U.extend 1)) := by
+theorem restrict (h : IsReferenceField 𝔖 hG t U) {Y₂ X₂ : Finset (Site S.size)} (hY : Y₂ ⊆ 𝔖.Y)
+    (hX : X₂ ⊆ 𝔖.X) (hQ : ∀ x ∈ Y₂, 𝔖.D.unitCube x ⊆ X₂) :
+    IsReferenceField (𝔖.withSets Y₂ X₂ hQ) hG t (SupportField.restrict X₂ (U.extend 1)) := by
   have hU := SupportField.eqOnBondsIn_toConfig_extend_restrict X₂ (U.extend 1) 1
   exact ⟨SupportField.restrict_mem_regularFields h.mem_regularFields hX,
     (h.regClass.mono_set (coe_subset.2 hY)).congr fun μ x hx hx' ↦
@@ -574,12 +662,11 @@ theorem restrict (h : IsReferenceField D D' hG Y t U) (hY : Y₂ ⊆ Y) (hX : X�
 end IsReferenceField
 
 /-- **The trivial field is a reference field with every constant `t ≥ 0`.** -/
-theorem isReferenceField_one [NeZero N] (D : DomainSeq S e he R) (D' : DomainSeq S e' he' R')
-    (hG : G.LieInput) (Y X : Finset (Site S.size)) {t : ℝ} (ht : 0 ≤ t) :
-    IsReferenceField D D' hG Y t (1 : SupportField G X) where
+theorem isReferenceField_one [NeZero N] (𝔖 : LocalisedSetting he R he' R') (hG : G.LieInput)
+    {t : ℝ} (ht : 0 ≤ t) : IsReferenceField 𝔖 hG t (1 : SupportField G 𝔖.X) where
   mem_regularFields := one_mem_regularFields ht
-  regClass := SupportField.toConfig_extend_one_one (G := G) (D := X) ▸ DomSeq.regClass_one ht
-  unitGauge _ _ := SupportField.toConfig_extend_one_one (G := G) (D := X) ▸ HasUnitGaugeOn.one ht
+  regClass := SupportField.toConfig_extend_one_one (G := G) (D := 𝔖.X) ▸ DomSeq.regClass_one ht
+  unitGauge _ _ := SupportField.toConfig_extend_one_one (G := G) (D := 𝔖.X) ▸ HasUnitGaugeOn.one ht
 
 /-! ### Bases -/
 
@@ -596,39 +683,36 @@ the configuration `W` equals `e^{i a₀ 𝐒} U` on the bonds of `X` (`Y'^∼`) 
 Here `a(x)` is the unit, of the given sequence `D`, and `b(x)` the spacing, of the localised
 sequence `D'`.  The configurations are configurations of the torus which are read on the bonds of
 `X` (`IsBaseRep.congr`). -/
-structure IsBaseRep (D : DomainSeq S e he R) (D' : DomainSeq S e' he' R') (hG : G.LieInput) (βd : ℝ)
-    (Y X : Finset (Site S.size)) (τ : ℝ) (U : Config N S.size) (A : Form1 N S.size)
-    (W : Config N S.size) : Prop where
+structure IsBaseRep (𝔖 : LocalisedSetting he R he' R') (hG : G.LieInput) (βd τ : ℝ)
+    (U : Config N S.size) (A : Form1 N S.size) (W : Config N S.size) : Prop where
   /-- `W = e^{i a₀ 𝐒} U` on the bonds of `X`. -/
-  eq : EqOnBondsIn X W (expMul (S.spacing 0 : ℂ) A U)
+  eq : EqOnBondsIn 𝔖.X W (expMul (S.spacing 0 : ℂ) A U)
   /-- `𝐒` has its values in `𝔤^c`. -/
-  form_mem : ∀ b ∈ bondsIn X, A b.1 b.2 ∈ G.lieC
+  form_mem : ∀ b ∈ bondsIn 𝔖.X, A b.1 b.2 ∈ G.lieC
   /-- `N(𝐒; x) ≤ τ`. -/
-  unitNorm_le : ∀ x ∈ Y, unitNorm U A (D.spacingAt x) x ≤ τ
+  unitNorm_le : ∀ x ∈ 𝔖.Y, unitNorm U A (𝔖.D.spacingAt x) x ≤ τ
   /-- `b(x)³ ‖J(W)(x)‖ ≤ τ`. -/
-  current_le : ∀ x ∈ Y,
-    D'.spacingAt x ^ 3 * ‖fun μ ↦ current (S.spacing 0 : ℂ) hG W μ x‖ ≤ τ
+  current_le : ∀ x ∈ 𝔖.Y,
+    𝔖.D'.spacingAt x ^ 3 * ‖fun μ ↦ current (S.spacing 0 : ℂ) hG W μ x‖ ≤ τ
   /-- The Hölder condition on the first differences of `𝐒`, at the spacing. -/
-  gradIncrement_le : ∀ x ∈ Y, ∀ z ∈ X, ∀ γ, IsShortest x z γ → d1 x z ≤ S.L ^ D'.toDomSeq.sc x →
-    D.spacingAt x * D'.spacingAt x * gradIncrement U A x z γ ≤
-      τ * ((d1 x z : ℝ) / S.L ^ D'.toDomSeq.sc x) ^ ((1 + βd) / 2)
+  gradIncrement_le : ∀ x ∈ 𝔖.Y, ∀ z ∈ 𝔖.X, ∀ γ, IsShortest x z γ →
+    d1 x z ≤ S.L ^ 𝔖.D'.toDomSeq.sc x →
+      𝔖.D.spacingAt x * 𝔖.D'.spacingAt x * gradIncrement U A x z γ ≤
+        τ * ((d1 x z : ℝ) / S.L ^ 𝔖.D'.toDomSeq.sc x) ^ ((1 + βd) / 2)
 
 /-- **A base with the constant `τ`** over the gauge field `U` on the bonds of `X` (Core, `eq:base`):
 a configuration `W = e^{i a₀ 𝐒} U` with a `1`-form `𝐒` as in `IsBaseRep`.  The field `U` is a
 reference field in the text; the statements assume it separately (`IsReferenceField`). -/
-def IsBase (D : DomainSeq S e he R) (D' : DomainSeq S e' he' R') (hG : G.LieInput) (βd : ℝ)
-    (Y : Finset (Site S.size)) {X : Finset (Site S.size)} (τ : ℝ) (U : SupportField G X)
-    (W : Config N S.size) : Prop :=
-  ∃ A, IsBaseRep D D' hG βd Y X τ (U.extend 1).toConfig A W
+def IsBase (𝔖 : LocalisedSetting he R he' R') (hG : G.LieInput) (βd τ : ℝ)
+    (U : SupportField G 𝔖.X) (W : Config N S.size) : Prop :=
+  ∃ A, IsBaseRep 𝔖 hG βd τ (U.extend 1).toConfig A W
 
 namespace IsBaseRep
 
-variable {D : DomainSeq S e he R} {D' : DomainSeq S e' he' R'} {hG : G.LieInput} {βd : ℝ}
-  {Y Y₂ X X₂ : Finset (Site S.size)} {τ τ' : ℝ} {U U' W W' : Config N S.size} {A : Form1 N S.size}
+variable {hG : G.LieInput} {βd τ τ' : ℝ} {U U' W W' : Config N S.size} {A : Form1 N S.size}
 
 /-- The conditions weaken with the constant. -/
-theorem mono (h : IsBaseRep D D' hG βd Y X τ U A W) (hτ : τ ≤ τ') :
-    IsBaseRep D D' hG βd Y X τ' U A W where
+theorem mono (h : IsBaseRep 𝔖 hG βd τ U A W) (hτ : τ ≤ τ') : IsBaseRep 𝔖 hG βd τ' U A W where
   eq := h.eq
   form_mem := h.form_mem
   unitNorm_le x hx := (h.unitNorm_le x hx).trans hτ
@@ -636,40 +720,36 @@ theorem mono (h : IsBaseRep D D' hG βd Y X τ U A W) (hτ : τ ≤ τ') :
   gradIncrement_le x hx z hz γ hγ hd := (h.gradIncrement_le x hx z hz γ hγ hd).trans (by gcongr)
 
 /-- The conditions hold for smaller sets. -/
-theorem restrict (h : IsBaseRep D D' hG βd Y X τ U A W) (hY : Y₂ ⊆ Y) (hX : X₂ ⊆ X) :
-    IsBaseRep D D' hG βd Y₂ X₂ τ U A W where
+theorem restrict (h : IsBaseRep 𝔖 hG βd τ U A W) {Y₂ X₂ : Finset (Site S.size)} (hY : Y₂ ⊆ 𝔖.Y)
+    (hX : X₂ ⊆ 𝔖.X) (hQ : ∀ x ∈ Y₂, 𝔖.D.unitCube x ⊆ X₂) :
+    IsBaseRep (𝔖.withSets Y₂ X₂ hQ) hG βd τ U A W where
   eq := h.eq.mono hX
   form_mem b hb := h.form_mem b (bondsIn_mono hX hb)
   unitNorm_le x hx := h.unitNorm_le x (hY hx)
   current_le x hx := h.current_le x (hY hx)
   gradIncrement_le x hx z hz := h.gradIncrement_le x (hY hx) z (hX hz)
 
-/-- **The configurations of a base are read on the bonds of `X` only**, for a set `X` which contains
-the cubes `Q(x)` of the sites of `Y`, and a second sequence with domains in those of the given one.
--/
-theorem congr (h : IsBaseRep D D' hG βd Y X τ U A W) (hU : EqOnBondsIn X U U')
-    (hW : EqOnBondsIn X W W') (hΩ : ∀ i, D'.Ω i ⊆ D.Ω i) (hQ : ∀ x ∈ Y, D.unitCube x ⊆ X) :
-    IsBaseRep D D' hG βd Y X τ U' A W' where
+/-- **The configurations of a base are read on the bonds of `X` only.** -/
+theorem congr (h : IsBaseRep 𝔖 hG βd τ U A W) (hU : EqOnBondsIn 𝔖.X U U')
+    (hW : EqOnBondsIn 𝔖.X W W') : IsBaseRep 𝔖 hG βd τ U' A W' where
   eq := hW.symm.trans (h.eq.trans (hU.expMul _ A))
   form_mem := h.form_mem
-  unitNorm_le x hx := (unitNorm_congr hU (hQ x hx (DomainSeq.self_mem_unitCube x)) fun μ ↦
-    hQ x hx (DomainSeq.add_unit_mem_unitCube μ)).symm.trans_le (h.unitNorm_le x hx)
+  unitNorm_le x hx := (unitNorm_congr hU (𝔖.Y_subset_X hx) (𝔖.add_unit_mem_X hx)).symm.trans_le
+    (h.unitNorm_le x hx)
   current_le x hx := by
     have hJ := fun μ ↦ current_congr_of_eqOnBondsIn (S.spacing 0 : ℂ) hG hW
-      (innerBondsIn_mono (hQ x hx) (DomainSeq.mem_innerBondsIn_unitCube μ))
+      (innerBondsIn_mono (𝔖.unitCube_subset x hx) (DomainSeq.mem_innerBondsIn_unitCube μ))
     simpa only [hJ] using h.current_le x hx
   gradIncrement_le x hx z hz γ hγ hd := by
-    have hsc : D'.toDomSeq.sc x ≤ D.toDomSeq.sc x :=
-      (D.toDomSeq.mem_iff x _).1 (hΩ _ (D'.toDomSeq.mem_sc x))
-    rw [← DomainSeq.gradIncrement_congr hU (hQ x hx) hγ
-      (hd.trans (Nat.pow_le_pow_right S.L_pos hsc))]
+    rw [← DomainSeq.gradIncrement_congr hU (𝔖.unitCube_subset x hx) hγ
+      (hd.trans (Nat.pow_le_pow_right S.L_pos (𝔖.sc_le x)))]
     exact h.gradIncrement_le x hx z hz γ hγ hd
 
 /-- **The field `U` is a base over itself**, with `𝐒 = 0`, if its current satisfies the second
 condition. -/
-theorem zero (hτ : 0 ≤ τ) (hJ : ∀ x ∈ Y,
-    D'.spacingAt x ^ 3 * ‖fun μ ↦ current (S.spacing 0 : ℂ) hG U μ x‖ ≤ τ) :
-    IsBaseRep D D' hG βd Y X τ U 0 U where
+theorem zero (hτ : 0 ≤ τ) (hJ : ∀ x ∈ 𝔖.Y,
+    𝔖.D'.spacingAt x ^ 3 * ‖fun μ ↦ current (S.spacing 0 : ℂ) hG U μ x‖ ≤ τ) :
+    IsBaseRep 𝔖 hG βd τ U 0 U where
   eq b _ := by ext1; simp [expMul]
   form_mem _ _ := (GaugeGroup.lieCSubmodule hG).zero_mem
   unitNorm_le x _ := by simpa using hτ
@@ -681,36 +761,33 @@ end IsBaseRep
 
 namespace IsBase
 
-variable {D : DomainSeq S e he R} {D' : DomainSeq S e' he' R'} {hG : G.LieInput} {βd : ℝ}
-  {Y Y₂ X X₂ : Finset (Site S.size)} {τ τ' : ℝ} {U : SupportField G X} {W W' : Config N S.size}
+variable {hG : G.LieInput} {βd τ τ' : ℝ} {U : SupportField G 𝔖.X} {W W' : Config N S.size}
 
 /-- A base with the constant `τ` is one with every larger constant. -/
-theorem mono (h : IsBase D D' hG βd Y τ U W) (hτ : τ ≤ τ') : IsBase D D' hG βd Y τ' U W :=
+theorem mono (h : IsBase 𝔖 hG βd τ U W) (hτ : τ ≤ τ') : IsBase 𝔖 hG βd τ' U W :=
   let ⟨A, hA⟩ := h
   ⟨A, hA.mono hτ⟩
 
 /-- A base is read on the bonds of `X` only. -/
-theorem congr (h : IsBase D D' hG βd Y τ U W) (hW : EqOnBondsIn X W W')
-    (hΩ : ∀ i, D'.Ω i ⊆ D.Ω i) (hQ : ∀ x ∈ Y, D.unitCube x ⊆ X) : IsBase D D' hG βd Y τ U W' :=
+theorem congr (h : IsBase 𝔖 hG βd τ U W) (hW : EqOnBondsIn 𝔖.X W W') : IsBase 𝔖 hG βd τ U W' :=
   let ⟨A, hA⟩ := h
-  ⟨A, hA.congr (.refl _ _) hW hΩ hQ⟩
+  ⟨A, hA.congr (.refl _ _) hW⟩
 
 /-- **The restriction of a base** is a base over the restriction of the field, for a set `X₂` which
 contains the cubes `Q(x)` of the sites of `Y₂`. -/
-theorem restrict (h : IsBase D D' hG βd Y τ U W) (hY : Y₂ ⊆ Y) (hX : X₂ ⊆ X)
-    (hΩ : ∀ i, D'.Ω i ⊆ D.Ω i) (hQ : ∀ x ∈ Y₂, D.unitCube x ⊆ X₂) :
-    IsBase D D' hG βd Y₂ τ (SupportField.restrict X₂ (U.extend 1)) W :=
+theorem restrict (h : IsBase 𝔖 hG βd τ U W) {Y₂ X₂ : Finset (Site S.size)} (hY : Y₂ ⊆ 𝔖.Y)
+    (hX : X₂ ⊆ 𝔖.X) (hQ : ∀ x ∈ Y₂, 𝔖.D.unitCube x ⊆ X₂) :
+    IsBase (𝔖.withSets Y₂ X₂ hQ) hG βd τ (SupportField.restrict X₂ (U.extend 1)) W :=
   let ⟨_, hA⟩ := h
-  ⟨_, (hA.restrict hY hX).congr
-    (SupportField.eqOnBondsIn_toConfig_extend_restrict X₂ (U.extend 1) 1).symm (.refl _ _) hΩ hQ⟩
+  ⟨_, (hA.restrict hY hX hQ).congr
+    (SupportField.eqOnBondsIn_toConfig_extend_restrict X₂ (U.extend 1) 1).symm (.refl _ _)⟩
 
 end IsBase
 
 /-- **The trivial configuration is a base over the trivial field with every constant `τ ≥ 0`.** -/
-theorem isBase_one [NeZero N] (D : DomainSeq S e he R) (D' : DomainSeq S e' he' R')
-    (hG : G.LieInput) (βd : ℝ) (Y X : Finset (Site S.size)) {τ : ℝ} (hτ : 0 ≤ τ) :
-    IsBase D D' hG βd Y τ (1 : SupportField G X) 1 := by
-  refine ⟨0, SupportField.toConfig_extend_one_one (G := G) (D := X) ▸ .zero hτ fun x _ ↦ ?_⟩
+theorem isBase_one [NeZero N] (𝔖 : LocalisedSetting he R he' R') (hG : G.LieInput) (βd : ℝ)
+    {τ : ℝ} (hτ : 0 ≤ τ) : IsBase 𝔖 hG βd τ (1 : SupportField G 𝔖.X) 1 := by
+  refine ⟨0, SupportField.toConfig_extend_one_one (G := G) (D := 𝔖.X) ▸ .zero hτ fun x _ ↦ ?_⟩
   simpa [current_one, ← Pi.zero_def] using hτ
 
 end Reference
