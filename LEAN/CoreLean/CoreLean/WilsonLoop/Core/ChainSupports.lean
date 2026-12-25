@@ -25,8 +25,8 @@ well", and "`𝒴 ∩ W` is a support of the outer part as well".  This file mak
   as a support of the old and of the cut sequence.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.chainOuterInterSupport`: `𝒴 ∩ W` as a support of the
   outer part, for a support `W` of the sequence of the label.
-* `CoreLean.WilsonLoop.Label.AreSmallOld.chainNewUnionSupport`: `W⁺ ∪ 𝒵` as a support of the new
-  sequence, for a support `W⁺` of the sequence of the label.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.chainNewUnionSupport`: `W ∪ 𝒵` and `W⁺ ∪ 𝒵` as supports
+  of the new sequence, for a support `W` or `W⁺` of the sequence of the label.
 
 ## Main statements
 
@@ -36,8 +36,8 @@ well", and "`𝒴 ∩ W` is a support of the outer part as well".  This file mak
   sequence and of its outer part lie in `Ω_1`.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.chainNewSeq_Ω_one_subset`: the first domain of the new
   sequence lies in `Ω_1 ∪ 𝒵`.
-* `CoreLean.WilsonLoop.Label.AreSmallOld.mem_treatedRegion_or_mem_Λ`: the sites near `𝒵` lie in
-  `𝒵` or in `Λ_n`.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.mem_treatedRegion_or_mem_Λ`,
+  `.mem_treatedRegion_or_mem_Λ_of_le`: the sites near `𝒵` lie in `𝒵` or in `Λ_n`.
 
 ## References
 
@@ -164,6 +164,21 @@ theorem mem_treatedRegion_or_mem_Λ {x y : Site C.size} (hy : y ∈ ℓ.treatedR
     exact (mem_sdiff.1 hxZ).2 hyX
   omega
 
+/-- **The sites within `M a₁` of `𝒵` lie in `𝒵` or in `Λ_n`** (`mem_treatedRegion_or_mem_Λ`): the
+treated components are of the order `n ≥ 1`, and `M L ≤ M R_n L^n`. -/
+theorem mem_treatedRegion_or_mem_Λ_of_le {x y : Site C.size} (hy : y ∈ ℓ.treatedRegion 𝒳)
+    (hxy : Blocks.dinf x y ≤ C.M * C.L) : x ∈ ℓ.treatedRegion 𝒳 ∨ x ∈ ℓ.Λ n := by
+  obtain ⟨X, hX, -⟩ := mem_treatedRegion.1 hy
+  have hn : 1 ≤ n := Nat.one_le_of_lt (h𝒳 X hX).oldOrder_lt
+  have hL₀ := C.L_pos
+  have hR : 1 ≤ C.R n := Nat.one_le_pow _ _ hL₀
+  have hLn : C.L ≤ C.L ^ n := by
+    calc C.L = C.L ^ 1 := (pow_one _).symm
+      _ ≤ C.L ^ n := Nat.pow_le_pow_right hL₀ hn
+  refine h𝒳.mem_treatedRegion_or_mem_Λ hy (hxy.trans ?_)
+  rw [mul_assoc]
+  exact Nat.mul_le_mul_left _ (hLn.trans (Nat.le_mul_of_pos_left _ hR))
+
 /-! ### The supports -/
 
 variable {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ}
@@ -210,9 +225,10 @@ theorem chainOuterInterSupport_sites (hM₁pos : 0 < M₁) (he₁ : eM₁ ≤ C.
       ℓ.chainOuterRegion P 𝒳 ∩ W.sites :=
   rfl
 
-/-- **`W⁺ ∪ 𝒵` is a support of the new sequence** (Core, `def:chain-members`: "the new sequence
-on the union of this support and of `𝒵`, on which its data is given"), for a support `W` of the
-sequence of the label (`W⁺`, `Label.exists_support_toDomainSeq_eq_supportPlus`), when
+/-- **`W ∪ 𝒵` and `W⁺ ∪ 𝒵` are supports of the new sequence** (Core, `def:chain-members`: "the
+new sequence on the union of this support and of `𝒵`, on which its data is given"), for a support
+`W` of the sequence of the label (`W`, or `W⁺`, `Label.exists_support_toDomainSeq_eq_supportPlus`;
+the identity (ii) of the chain is formed on `W ∪ 𝒵`), when
 `R₂ M₁ ≤ M` (as `R₂ M₁ ≤ M_c ≤ M`) and `M₁ ≤ M`: the first domain of the new sequence is `Ω_1 ∪ 𝒵`
 (`chainNewSeq_Ω_one_subset`), `𝒵` is a union of cubes of `π_n` and so of `π^{M₁}_0`, and a site
 within `R₂ M₁ a₁ ≤ M R_n a_n` of `𝒵` lies in `𝒵` or in `Λ_n ⊂ Ω_n ⊂ Ω_1 ⊂ W`
@@ -225,17 +241,8 @@ def chainNewUnionSupport (he₁ : eM₁ ≤ C.eM) (hR₂ : R₂ * C.L ^ eM₁ �
     (h𝒳.chainNewSeq_Ω_one_subset hL) fun x y hy hxy ↦ by
     obtain ⟨X, hX, -⟩ := mem_treatedRegion.1 hy
     have hn : 1 ≤ n := Nat.one_le_of_lt (h𝒳 X hX).oldOrder_lt
-    have hL₀ := C.L_pos
-    have hd : R₂ * C.L ^ eM₁ * C.L ≤ C.M * C.R n * C.L ^ n := by
-      have hR : 1 ≤ C.R n := Nat.one_le_pow _ _ hL₀
-      have hLn : C.L ≤ C.L ^ n := by
-        calc C.L = C.L ^ 1 := (pow_one _).symm
-          _ ≤ C.L ^ n := Nat.pow_le_pow_right hL₀ hn
-      calc R₂ * C.L ^ eM₁ * C.L ≤ C.M * C.L := Nat.mul_le_mul_right _ hR₂
-        _ ≤ C.M * C.R n * C.L ^ n := by
-          rw [mul_assoc]
-          exact Nat.mul_le_mul_left _ (hLn.trans (Nat.le_mul_of_pos_left _ hR))
-    rcases h𝒳.mem_treatedRegion_or_mem_Λ hy (hxy.trans hd) with h | h
+    rcases h𝒳.mem_treatedRegion_or_mem_Λ_of_le hy (hxy.trans (Nat.mul_le_mul_right _ hR₂))
+      with h | h
     · exact mem_union_right _ h
     · exact mem_union_left _
         (W.Ω_one_subset (ℓ.toDomainSeq.Ω_anti hn (ℓ.Λ_subset_Ω n h)))

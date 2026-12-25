@@ -757,9 +757,19 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.RChoice.ChainHyp.retainedBaseFieldBounds_chainOuterSeq_supportPlus
   have _ := @Label.RChoice.ChainHyp.isMinimal_restrict_chainOuter
   have _ := @Label.RChoice.ChainHyp.isSupportBackgroundBase_chainOuter
-  -- the identities (i) and (ii); (i) under `HasSupportBackgroundField`
+  -- the base of (ii) (prop:chain-identities(ii) with the convention at the end of thm:support):
+  -- `W⁺ ∪ 𝒵` is a set `𝒩` for the Dirichlet domain `W ∪ 𝒵`, a continuation of `U_n` has the
+  -- bounds eq:base-setting on it, and the restriction of `U_n` to `W ∪ 𝒵` is minimal
+  have _ := @Label.AreSmallOld.retainedBaseNeighbourhood_chainNewSeq_chainNewSupport
+  have _ := @Label.RChoice.ChainHyp.retainedBaseFieldBounds_chainNewSeq_chainNewSupport
+  have _ := @Label.RChoice.ChainHyp.isMinimal_restrict_chainNew
+  have _ := @Label.RChoice.ChainHyp.isSupportBackgroundBase_chainNew
+  -- the numbers of the members are those of thm:minimiser at a density
+  have _ := @DensityConstants.isOfMinimiser_boundaryParams
+  -- the identities (i) and (ii), and both under `HasSupportBackgroundField`
   have _ := @Label.RChoice.ChainHyp.exists_chainOuterMember_eq_of_hasSupportBackgroundField
   have _ := @Label.RChoice.ChainHyp.exists_chainOuterMember_eq
+  have _ := @Label.RChoice.ChainHyp.exists_chainBoxMember_eq_of_hasSupportBackgroundField
   have _ := @Label.RChoice.ChainHyp.exists_chainBoxMember_eq
   -- def:gauged-move: the members of the chain at a pair are gauged moves (cor:chain-gauged,
   -- def:chain-pair): the axial gauge, the locality, the holomorphy, and the averages on the layers

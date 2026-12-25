@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BaseNeighbourhoodSites
 public import CoreLean.WilsonLoop.Core.ChainHypotheses
+public import CoreLean.WilsonLoop.Core.ChainNewBase
 public import CoreLean.WilsonLoop.Core.ChainSupports
 public import CoreLean.WilsonLoop.Core.EnlargeSitesDistance
 public import CoreLean.WilsonLoop.Core.HistoryRegular
@@ -252,14 +253,7 @@ theorem isMinimal_restrict_chainOuter (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁
     inter_subset_right.trans (ℓ.support_subset_supportPlus.trans subset_union_left)
   rw [SupportField.restrict_congr_of_subset hYW₁ (V' := X)
     (hU.trans (SupportField.restrict_extend _ _).symm)]
-  -- the collars of `W⁺ ∪ 𝒵` and of `𝒴 ∩ W`
-  have hWn : (hρ.chainNewSeq hL).HasCollar (ℓ.chainNewSupport ρ.treated) := by
-    have hc : (hρ.chainNewSeq hL).HasCollar (W.sites ∪ ℓ.treatedRegion ρ.treated) :=
-      (hρ.chainNewUnionSupport hL he₁
-        (hRM.trans (Nat.pow_le_pow_right C.L_pos 𝔟.eMc_le_eM)) W).hasCollar hM₂
-    rw [hW] at hc
-    exact fun x y hy hxy ↦
-      union_subset_union_left ℓ.support_subset_supportPlus (hc x y hy hxy)
+  -- the collar of `𝒴 ∩ W` (that of `W⁺ ∪ 𝒵` is `hasCollar_chainNewSupport`)
   have hWY : (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).HasCollar
       (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) := by
     have hc : (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).HasCollar
@@ -276,7 +270,7 @@ theorem isMinimal_restrict_chainOuter (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁
       (H.isMinimal_chainBoxMember HUn)
   exact HU.minimalOrbit.criticalOrbit.isMinimal_restrict_of_Ω_subset
     (hρ.chainOuterSeq_Ω_subset_chainNewSeq_Ω hL 𝔟.M₁_le 𝔟.eMc_add_two_le) HUn.two_mul_L_le
-    HU.two_mul_L_le hWn hWY hYW₁ HU.containsLayerBlocks hcrit
+    HU.two_mul_L_le H.hasCollar_chainNewSupport hWY hYW₁ HU.containsLayerBlocks hcrit
     (restrict_mem_fieldsWithData_averages 𝔟.hr _ _ X) H.ε₁_pos.le H.ε₁_le_a₁v
     (H.isRegularData_outer.mono_set (inter_subset_inter subset_rfl ℓ.support_subset_supportPlus))
 
@@ -289,9 +283,10 @@ numbers, every continuation `U` of `U_{n,Λ}` off `W⁺ ∪ 𝒵` is a base of t
 outer part on the support `𝒴 ∩ W` for the averages `𝖵^Λ_𝒴`, on the polydisc `‖B‖_∞ ≤ C_dε₁`.
 
 The support `𝒴 ∩ W` is `chainOuterInterSupport` at the support `W` of the sequence of the label
-(`BoundaryParams.IsOfMinimiser.exists_support_toDomainSeq_eq_support`); the outer part fits the numbers (`MinimiserConstants.fits_of_le`); the data
-`𝖵^Λ_𝒴` are regular on `𝒴 ∩ W ⊂ 𝒴 ∩ W⁺` with `ε₁` (H1); the restriction of `U` is minimal
-(`isMinimal_restrict_chainOuter`, from `thm:minimiser` for the outer part, `HU`); `W⁺` is a set
+(`BoundaryParams.IsOfMinimiser.exists_support_toDomainSeq_eq_support`); the outer part fits the
+numbers (`MinimiserConstants.fits_of_le`); the data `𝖵^Λ_𝒴` are regular on `𝒴 ∩ W ⊂ 𝒴 ∩ W⁺`
+with `ε₁` (H1); the restriction of `U` is minimal (`isMinimal_restrict_chainOuter`, from
+`thm:minimiser` for the outer part, `HU`); `W⁺` is a set
 `𝒩` (`retainedBaseNeighbourhood_chainOuterSeq_supportPlus`) on which `U` has the bounds
 `eq:base-setting` (`retainedBaseFieldBounds_chainOuterSeq_supportPlus`). -/
 theorem isSupportBackgroundBase_chainOuter

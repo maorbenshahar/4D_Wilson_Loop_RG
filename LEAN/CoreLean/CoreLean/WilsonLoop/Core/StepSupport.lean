@@ -143,8 +143,9 @@ variable (c : DensityConstants C G) {hk : n < C.k}
 `M₁ ≤ M L` and `R₂ M₁ a₁ ≤ M a₁`: `DomainSeq.Support.ofEnlargeIter` for the grid `π₁`.  A union
 of cubes of `π₁` is one of cubes of `π^{M₁}_0`, and one layer is as wide as the collar.  `W` is the
 case `k = 1` and `W⁺` the case `k = 2`.  The numbers of a density satisfy the two conditions
-(`DensityConstants.eM₁_le_eM_add_one`, `DensityConstants.R₂_mul_pow_eM₁_mul_L_le`).  For a sequence whose
-first domain lies in `Ω₁`, such as that of a step, use `DomainSeq.Support.ofΩOneSubset`. -/
+(`DensityConstants.eM₁_le_eM_add_one`, `DensityConstants.R₂_mul_pow_eM₁_mul_L_le`).  For a
+sequence whose first domain lies in `Ω₁`, such as that of a step, use
+`DomainSeq.Support.ofΩOneSubset`. -/
 def supportOfLayers (ℓ : Label C n) (hn : 1 ≤ n) {eM₁ R₂ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k}
     (he : eM₁ ≤ C.eM + 1) (hR : R₂ * C.L ^ eM₁ * C.L ≤ C.L ^ (C.eM + 1)) {k : ℕ} (hk : 1 ≤ k) :
     ℓ.toDomainSeq.Support eM₁ heM₁ R₂ :=

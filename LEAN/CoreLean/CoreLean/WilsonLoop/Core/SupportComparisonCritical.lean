@@ -27,6 +27,8 @@ the torus problems (`IsCritical.of_Ω_subset`), and this file on sets with the c
   datum of the order `0`.
 * `CoreLean.WilsonLoop.restrict_mem_fieldsWithData_averages`: the restriction of a field lies in
   `𝔙_W` of its averages.
+* `CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks.restrict_extend_mem_fieldsWithData`: the
+  restriction of a field with the data `V` to a smaller support has the data `V`.
 * `CoreLean.WilsonLoop.IsCritical.restrict_of_Ω_subset`: `prop:comparison`(i), the criticality, on
   sets with the collar.
 * `CoreLean.WilsonLoop.CriticalOrbit.isMinimal_restrict_of_Ω_subset`: the restriction is minimal
@@ -80,6 +82,28 @@ theorem restrict_mem_fieldsWithData_averages (U : GField G S.size) :
   rw [Data.background_averages, extend_restrict, Data.averages_apply_of_le hr U hj]
 
 end Averages
+
+section Restrict
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) {S : Scales}
+  {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} {V : Data G S}
+  {Y W : Finset (Site S.size)}
+
+/-- **The restriction to a smaller support keeps the data** (Core, `def:support`(ii),
+`lem:support`): if `Y ⊆ W` contains the blocks of the bonds of the layers with both ends in `Y`
+(`DomainSeq.ContainsLayerBlocks`), the restriction to `Y` of a field of `𝔙_W(V)`, continued by the
+datum, lies in `𝔙_Y(V)`: the averages at these bonds read the field on the bonds of `Y` only. -/
+theorem DomainSeq.ContainsLayerBlocks.restrict_extend_mem_fieldsWithData
+    (hY : D.ContainsLayerBlocks Y) (hYW : Y ⊆ W) {U : SupportField G W}
+    (hU : U ∈ fieldsWithData hr D W V) :
+    restrict Y (U.extend V.background) ∈ fieldsWithData hr D Y V := by
+  intro j hj b hb h₁ h₂
+  rw [← hU j hj b hb (hYW h₁) (hYW h₂)]
+  refine fieldAverage_apply_congr_of_bondCells S hr hj b fun μ x hx hx' ↦ ?_
+  have hxY : (μ, x) ∈ bondsIn Y := mem_bondsIn.2 ⟨hY j hj b hb h₁ h₂ hx, hY j hj b hb h₁ h₂ hx'⟩
+  rw [extend_congr _ (U.extend V.background) _ hxY, extend_restrict]
+
+end Restrict
 
 /-! ### The restriction to a smaller set of a smaller sequence -/
 
