@@ -38,7 +38,7 @@ whose number is `W_K(𝒞)` (`WLConstruction.stoppingValue`, [WL] `eq:two-integr
   the objects of the form of the loop on `ℓ₀` which are not yet defined in Lean
   (`TubeSetting.StoppingTermsData`: the costs `C_{A,n}` of the attached weights, the constant
   `E_const`, the leading words and the sum over the families), as before.
-* **The value.**  The number of the identity of the run is `W_K(𝒞)` under the hypotheses
+* **The value.**  The number of the identity of the run is `W_K(𝒞)` under the
   hypothesis `HasRIntegralsSteps` of the run
   (`WLConstruction.stoppingValue_eq_renormExpect`; the history sets of the terms are proved,
   `CoreTerm.HasHistories`); the estimates assert the equality ([WL] `eq:stopping-identity`, whose
@@ -47,8 +47,8 @@ whose number is `W_K(𝒞)` (`WLConstruction.stoppingValue`, [WL] `eq:two-integr
   Lean defines it, not of the Core's terms.  They are the statements of [WL] once the step terms of
   the run are the Core's: the new term of a step takes its action, its fluctuation variable and its
   pending data at the base point (`CoreTerm.stepTerm`), where Core `lem:step-term` adds the outer
-  variable and the boundary field, and its history set is `{W ∈ 𝒲}` instead of `B′`.  Until both
-  are repaired, the estimates may fail for the present definitions.
+  variable and the boundary field.  Until this is repaired, the estimates may fail for the present
+  definitions.
 * **The torus.**  The estimates are stated for `m_T + q ≥ 1`, the condition of
   `RGConstruction.HasStoppingEstimates`, under which the torus of the theorem admits the steps up to
   `K'` ([WL] `lem:infinite-volume`, `ParameterConstants.admits_levelTubeSetting`) and the run data
@@ -130,9 +130,8 @@ every ensemble `𝒞` at the level `q ≥ q_♯(c_𝒞, ḡ)` with admissible lo
 
 The estimates are stated for the terms of the run as Lean defines it.  They are [WL]'s once the
 step terms of the run are the Core's (`lem:step-term`: the action, fluctuation variable and pending
-data of the new term, now taken at the base point by `CoreTerm.stepTerm`; `def:history`(ii): the
-history set, now `{W ∈ 𝒲}` by `CoreTerm.stepTermHistory`); until then they may fail for the present
-definitions. -/
+data of the new term, now taken at the base point by `CoreTerm.stepTerm`); until then they may fail
+for the present definitions. -/
 structure StoppingTermEstimates (Λstar : ℝ) (mT q : ℕ) (hmq : 1 ≤ mT + q)
     extends w.rg.StoppingQuantities Λstar mT q, LargeFieldConstants where
   /-- The labelled terms of the run at the stopping step with their estimates ([WL]

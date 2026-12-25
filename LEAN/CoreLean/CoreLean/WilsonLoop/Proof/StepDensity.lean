@@ -53,9 +53,9 @@ construction (`RunData`): they are interfaces to the Core's sections "The Step o
 
 ## Implementation notes
 
-* **Propositions, not theorems.**  The step statement is false for the present definition of the
-  new terms of a step (`CoreTerm.stepTerm` keeps the old action and the history set `{W ∈ 𝒲}`;
-  ledger #920, #921), so neither statement is asserted, and neither is to be discharged by `sorry`.
+* **Propositions, not theorems.**  The step statement may fail for the present definition of the
+  new terms of a step (`CoreTerm.stepTerm` keeps the action of the old term; ledger #920), so
+  neither statement is asserted, and neither is to be discharged by `sorry`.
   They are the statements for the Core's step and operation, to be proved for the constants of the
   construction once these are the Core's.
 * **The constants which the statements fix.**  Every constant of the construction which the
@@ -614,8 +614,8 @@ of `c_{n+1} = g_n⁻² − g_{n+1}⁻² − β_{n+1} − β^c_{n+1}` is a densit
 same constants, whose boundary terms are countable.
 
 The number `b̄` is a constant of the construction (`K.bBar`), chosen before the system of
-parameters, the torus and the densities.  This is a proposition, not a theorem: it is false for the
-present step term (ledger #920, #921; see the module docstring). -/
+parameters, the torus and the densities.  This is a proposition, not a theorem: it may fail for the
+present step term (ledger #920; see the module docstring). -/
 def StepDensityHolds (K : DensityConstructionConstants) (a : AdmissibleConstants)
     (𝒮 : (ℕ → ℝ) → DensitySpaces N C) : Prop :=
   ∀ ⦃𝔇 : RunData C G⦄ ⦃P : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, 𝔇.IsConstructionSetting K a P ĝ →

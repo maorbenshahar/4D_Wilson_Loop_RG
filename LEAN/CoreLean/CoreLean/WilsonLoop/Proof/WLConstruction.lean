@@ -764,7 +764,7 @@ theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.car
   -- The densities `ϱ^h_n` of the histories are densities (Core `thm:inductive`, [WL]
   -- `thm:densities`), from the step (`thm:step-density`) and the `𝐑`-operation
   -- (`thm:r-operation`), both propositions on the constants of the construction, still to be
-  -- proved for the Core's step (ledger #920, #921), for run data in the setting of the
+  -- proved for the Core's step (ledger #920), for run data in the setting of the
   -- construction and coefficients `β_{j+1}(h)` which are coefficients of the first families of the
   -- steps ([WL] `prop:coefficients`); the second coefficients are read off the second families.
   have _ := @ParameterConstants.TubeSetting.isDensity_historyDensity
