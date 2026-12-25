@@ -25,6 +25,8 @@ the chain of tori give the sums of the functions of the unit fields which the fa
 ## Main statements
 
 * `CoreLean.Cover.AgreeOnSmallDomains.add`: sums of families agree on the small domains.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.HasLocalFamilyChain.add`: sums of families along the
+  chain, for conditions on each torus which pass to the sums.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.IsFamilyOf.add`,
   `CoreLean.WilsonLoop.ZeroCouplingSetting.HasFamilyChain.add`: the sum of families which give `f`
   and `f'` gives `f + f'`, on one torus and along the chain.
@@ -156,24 +158,43 @@ theorem IsFamilyOf.add {m : ℕ} {f f' : (Fin 4 × Site ((P.chainScales n m).cel
   rw [Pi.add_apply, Complex.ofReal_add, hB, hB', add_add_add_comm, ← Finset.sum_add_distrib]
   simp only [regularSumAt_add hj]
 
+/-- **Families along the chain which satisfy `Φ` and `Φ'` have sums which satisfy `Φ''`**, if
+`Φ''` holds for the sums `𝐄 + 𝐄'` on each torus, with the same numbers `K` and the constants
+`RegularFamilyConstants.add`.  The sums agree on the small domains
+(`Cover.AgreeOnSmallDomains.add`). -/
+theorem HasLocalFamilyChain.add {K : RegularFamilyNumbers G L} {α α' : RegularFamilyConstants}
+    {Φ Φ' Φ'' : ∀ m : ℕ, PairSetting G.lieInput_of_compactSpace (P.levelSeqDom n m j j.is_le) →
+      TermFamily (N := N) (P.levelSeqDom n m j j.is_le) → Prop}
+    (h : P.HasLocalFamilyChain K α j Φ) (h' : P.HasLocalFamilyChain K α' j Φ')
+    (hΦ : ∀ (hM : K.A.blockThreshold ≤ L ^ P.e) (m : ℕ),
+      ∀ (T : LocalRegularTerms (P.levelPairSetting K.A hM n m j j.is_le) (j + 1)
+          α.α₀ α.α₁ α.E₀ K.κ)
+        (T' : LocalRegularTerms (P.levelPairSetting K.A hM n m j j.is_le) (j + 1)
+          α'.α₀ α'.α₁ α'.E₀ K.κ), Φ m (P.levelPairSetting K.A hM n m j j.is_le) T.E →
+          Φ' m (P.levelPairSetting K.A hM n m j j.is_le) T'.E →
+            Φ'' m (P.levelPairSetting K.A hM n m j j.is_le) (T.E + T'.E)) :
+    P.HasLocalFamilyChain K (α.add α') j Φ'' := by
+  intro hM m
+  obtain ⟨T, hT, hag⟩ := h hM m
+  obtain ⟨T', hT', hag'⟩ := h' hM m
+  exact ⟨fun i ↦ ((T i).mono (min_le_left _ _) (min_le_left _ _) le_rfl).add
+      ((T' i).mono (min_le_right _ _) (min_le_right _ _) le_rfl),
+    fun i ↦ hΦ hM _ _ _ (hT i) (hT' i),
+    fun i ↦ ((hag i).mono (min_le_left _ _) (min_le_left _ _)).add
+      ((hag' i).mono (min_le_right _ _) (min_le_right _ _))⟩
+
 /-- **Functions given by families of regular terms along the chain have sums which are** ([WL]
 `eq:beta-split`, `lem:infinite-volume`(ii)): with the same numbers `K`, and the constants
-`RegularFamilyConstants.add` of the sum. -/
+`RegularFamilyConstants.add` of the sum (`HasLocalFamilyChain.add`). -/
 theorem HasFamilyChain.add {K : RegularFamilyNumbers G L} {α α' : RegularFamilyConstants}
     {f f' : ∀ m : ℕ, (Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
       GaugeGroup.LieSpace G.lieInput_of_compactSpace) → ℝ}
     (h : P.HasFamilyChain K α j f) (h' : P.HasFamilyChain K α' j f') :
-    P.HasFamilyChain K (α.add α') j (f + f') := by
-  -- both families at the common radii
-  have h₁ := h.mono (α' := ⟨min α.α₀ α'.α₀, min α.α₁ α'.α₁, α.E₀, (α.add α').α₀_pos,
-    (α.add α').α₁_pos, α.E₀_pos⟩) (min_le_left _ _) (min_le_left _ _) le_rfl
-  have h₂ := h'.mono (α' := ⟨min α.α₀ α'.α₀, min α.α₁ α'.α₁, α'.E₀, (α.add α').α₀_pos,
-    (α.add α').α₁_pos, α'.E₀_pos⟩) (min_le_right _ _) (min_le_right _ _) le_rfl
-  intro hM m hm
-  obtain ⟨T, const, hT⟩ := h₁ hM m hm
-  obtain ⟨T', const', hT'⟩ := h₂ hM m hm
-  exact ⟨fun i ↦ (T i).add (T' i), const + const',
-    fun i ↦ (hT.isFamilyOf i).add (hT'.isFamilyOf i), fun i ↦ (hT.agree i).add (hT'.agree i)⟩
+    P.HasFamilyChain K (α.add α') j (f + f') :=
+  hasFamilyChain_iff.2 <| (hasFamilyChain_iff.1 h).add (hasFamilyChain_iff.1 h')
+    fun _ _ _ _ ⟨hc, _, hf⟩ ⟨hc', _, hf'⟩ ↦
+      ⟨(hc.mono (min_le_left _ _) (min_le_left _ _)).add
+        (hc'.mono (min_le_right _ _) (min_le_right _ _)), _, hf.add hf'⟩
 
 end ZeroCouplingSetting
 

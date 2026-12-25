@@ -10,6 +10,7 @@ public import CoreLean.WilsonLoop.Core.JacobianLevelPassage
 public import CoreLean.WilsonLoop.Core.LevelCubeSystem
 public import CoreLean.WilsonLoop.Core.LevelFamilyIdentity
 public import CoreLean.WilsonLoop.Core.LogNormalisation
+public import CoreLean.WilsonLoop.Core.OldFamilyChain
 public import CoreLean.WilsonLoop.Core.PairQuadAdmissible
 public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
 public import CoreLean.WilsonLoop.Core.RegularTermsAdd
@@ -338,6 +339,13 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   -- the old families (Core `def:old-terms`): at small radii a family of an earlier level is one in
   -- the pair setting of the present level
   have _ := @ZeroCouplingSetting.exists_regularTerms_changeLevel
+  -- the old families of the step `j + 1`, chosen once for all their uses: for `i < j` the sums of
+  -- the families of order zero and of the hypothesis on the levels below, in the pair settings of
+  -- the level `j + 1`, with the identities, the agreement of the tori and the covariance of the sum
+  have _ := @ZeroCouplingSetting.exists_isOldFamilyChain
+  -- and the old action, whose terms are the step functionals at the averages, through them: the
+  -- constants of the identities cancel in the exponentials of the differences
+  have _ := @IsStepFamilyOn.exp_levelTotal_sub
   sorry
 
 /-- **The families of the levels on the regular minimal configurations** (Core
