@@ -89,7 +89,7 @@ variable [NeZero R]
 theorem norm_dataRows_le {D : DomainSeq S e he R} {V V₀ : Data G S} {c : LBond D.toSeqDom}
     (h : ‖((V.toLayer D c * (V₀.toLayer D c)⁻¹ : GLN) : Mat) - 1‖ ≤ 1 / 2) :
     ‖D.dataRows V V₀ c‖ ≤ 2 * ‖((V.toLayer D c * (V₀.toLayer D c)⁻¹ : GLN) : Mat) - 1‖ := by
-  rw [DomainSeq.dataRows, norm_smul, norm_neg, Complex.norm_I, one_mul]
+  rw [DomainSeq.dataRows, layerRows, norm_smul, norm_neg, Complex.norm_I, one_mul]
   exact RegularAverages.norm_LogM_le h
 
 /-- Gauge fields which agree off the bonds of `W` agree, as configurations of upstream, off the
