@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.GaugeActionAE
 public import CoreLean.WilsonLoop.Core.OperationGaugeAction
-public import CoreLean.WilsonLoop.Proof.HistoryDensity
+public import CoreLean.WilsonLoop.Proof.RunData
 
 /-!
 # The terms of the run have no outer variables

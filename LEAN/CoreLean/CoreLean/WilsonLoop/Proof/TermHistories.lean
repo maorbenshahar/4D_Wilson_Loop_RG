@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.RIntegratedMean
 public import CoreLean.WilsonLoop.Core.StepTermHistory
-public import CoreLean.WilsonLoop.Proof.HistoryDensity
+public import CoreLean.WilsonLoop.Proof.RunData
 
 /-!
 # The terms of a run have their history sets — `def:density`(iv), `thm:inductive`

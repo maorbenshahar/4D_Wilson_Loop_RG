@@ -187,13 +187,12 @@ construction preserves the integral of a density … Hence `Z_K = ∫ ϱ_k(V_k) 
 `k ≤ K`"): for a history of the tube which is a flow up to the order `n` (the factors `F_{j+1}` are
 one, [WL] `def:construction`), and run data with the hypotheses of
 `complexIntegral_numeratorDensity` (the numbers of the steps, `HasRegularHistories`,
-`HasRIntegralsSteps`), the total mass of `ϱ^h_n` is that of `ϱ₀`.  By induction
-on `n` with `RunData.totalMass_next_of_eq_zero`:
-the step data of `exists_isConstruction_historyDensity` satisfy the hypotheses of `lem:step-term`
-(`stepData_hyp_historyDensity`), the terms of `F T ϱ^h_n` have integrals over the old fields
-(`hasROperationData_historyDensity`) and are terms of a fresh density
-(`isIntegratedOutSetting_fresh_historyDensity`) and satisfy the hypotheses of `lem:r-integrals`
- (`HasRIntegralsSteps`). -/
+`HasRIntegralsSteps`), the total mass of `ϱ^h_n` is that of `ϱ₀`.  By induction on `n` with
+`RunData.totalMass_next_of_eq_zero`: the step data of `exists_isConstruction_historyDensity` satisfy
+the hypotheses of `lem:step-term` (`stepData_hyp_historyDensity`), the terms of `F T ϱ^h_n` have
+integrals over the old fields (`hasROperationData_historyDensity`), are terms of a fresh density
+(`isIntegratedOutSetting_fresh_historyDensity`), and satisfy the hypotheses of `lem:r-integrals`
+(`HasRIntegralsSteps`). -/
 theorem totalMass_historyDensity_of_isFlow [ConnectedSpace G.carrier] (hR : S.IsRunData 𝔇)
     (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
     (hreg : S.HasRegularHistories 𝔇) (hrun : S.HasRIntegralsSteps 𝔇 β x) {n : ℕ} (hn : n ≤ S.k)
