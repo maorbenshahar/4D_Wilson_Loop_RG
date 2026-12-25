@@ -253,7 +253,8 @@ theorem mem_largeCubes_iff (hL : I.LabelsLocal P.width) (h : I.IsSeedTerm P 𝒮
         obtain ⟨Q, hQ, hQq⟩ := mem_enlargeIter.1 hq
         exact h.index_eq fun σ hσ hqσ ↦
           (mem_filter.1 hQ).2 σ hσ (mem_enlargeIter.2 ⟨_, hqσ, hQq.symm⟩)
-    rw [hag.mem_largeCubes_iff (mem_filter.2 ⟨mem_univ _, hK⟩)]
+    rw [hag.mem_largeCubes_iff ((sites_subset_unionSites_iff (C.pi_side_dvd_r hn)).2
+      (mem_filter.2 ⟨mem_univ _, hK⟩))]
     exact (or_iff_left fun ⟨σ, hσ, hc⟩ ↦ hK σ hσ (subset_enlargeIter _ _ hc)).symm
 
 /-! ### The gluing -/
@@ -326,13 +327,15 @@ theorem glue (hL : I.LabelsLocal P.width) (hG : I.Glues P.width)
         ∃ σ ∈ F₁ ∪ E', parent (C.pi n hn) (C.r n hn) c ∈ σ.cubes := by
     intro c hc
     by_cases hcK : parent (C.pi n hn) (C.r n hn) c ∈ K
-    · refine ((h.mem_largeCubes_iff hL c).1 ((hagK.mem_largeCubes_iff hcK).2 hc)).imp_right ?_
+    · refine ((h.mem_largeCubes_iff hL c).1 ((hagK.mem_largeCubes_iff
+        ((sites_subset_unionSites_iff (C.pi_side_dvd_r hn)).2 hcK)).2 hc)).imp_right ?_
       rintro ⟨σ, hσ, hcσ⟩
       rcases mem_union.1 hσ with hσ | hσ
       · exact ⟨σ, mem_union_left _ hσ, hcσ⟩
       · exact absurd hcσ (hKE' _ (hKK hcK) σ (mem_union_left _ hσ))
     · refine ((h'.mem_largeCubes_iff hL c).1
-        ((hagK'.mem_largeCubes_iff (mem_compl.2 hcK)).2 hc)).imp_right ?_
+        ((hagK'.mem_largeCubes_iff ((sites_subset_unionSites_iff
+          (C.pi_side_dvd_r hn)).2 (mem_compl.2 hcK))).2 hc)).imp_right ?_
       exact fun ⟨σ, hσ, hcσ⟩ ↦ ⟨σ, mem_union_right _ hσ, hcσ⟩
   -- every seed is a small and old component of `t` or of `t'`, whose label agrees with that of `u`
   have hold : ∀ σ ∈ F₁ ∪ E', ∃ s, (ϱ.term s).label.IsSmallOld P σ.component ∧
