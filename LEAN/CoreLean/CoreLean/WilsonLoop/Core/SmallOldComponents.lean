@@ -465,25 +465,28 @@ abbrev TreatsSmallOld (ρ : ℓ.RChoice) (P : OperationParams) : Prop :=
 
 /-- **The treated components of an operation** (Core, `def:r-operation`(ii), the new label after
 `lem:r-integrals`): a set `𝒳` of small and old components and its subset `𝒳₁` of the components
-of the first class. -/
+of the first class, for an operation which may treat the components of `S ⊇ 𝒳`. -/
 @[simps]
-def ofSmallOld (P : OperationParams) (𝒳 𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx))
-    (h𝒳 : ℓ.AreSmallOld P 𝒳) (h₁ : 𝒳₁ ⊆ 𝒳) : ℓ.RChoice where
+def ofSmallOld (P : OperationParams) (S 𝒳 𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx))
+    (h𝒳 : ℓ.AreSmallOld P 𝒳) (hS : 𝒳 ⊆ S) (h₁ : 𝒳₁ ⊆ 𝒳) : ℓ.RChoice where
+  treatable := S
   treated := 𝒳
   first := 𝒳₁
+  subset_treatable := hS
   treated_subset X hX := (h𝒳 X hX).mem_largeComponents
   first_subset := h₁
   isRelicBox X hX := (h𝒳 X (mem_sdiff.1 hX).1).isRelicBox
   distGE X hX := (h𝒳 X hX).distGE_Z_sdiff
 
 theorem treatsSmallOld_ofSmallOld (P : OperationParams)
-    (𝒳 𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (h𝒳 : ℓ.AreSmallOld P 𝒳) (h₁ : 𝒳₁ ⊆ 𝒳) :
-    (ofSmallOld P 𝒳 𝒳₁ h𝒳 h₁).TreatsSmallOld P :=
+    (S 𝒳 𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (h𝒳 : ℓ.AreSmallOld P 𝒳)
+    (hS : 𝒳 ⊆ S) (h₁ : 𝒳₁ ⊆ 𝒳) : (ofSmallOld P S 𝒳 𝒳₁ h𝒳 hS h₁).TreatsSmallOld P :=
   h𝒳
 
-/-- A choice whose treated components are small and old is the one of its two sets. -/
+/-- A choice whose treated components are small and old is the one of its sets. -/
 theorem eq_ofSmallOld {ρ : ℓ.RChoice} (h : ρ.TreatsSmallOld P) :
-    ρ = ofSmallOld P ρ.treated ρ.first h ρ.first_subset := by
+    ρ = ofSmallOld P ρ.treatable ρ.treated ρ.first h ρ.subset_treatable
+      ρ.first_subset := by
   ext <;> rfl
 
 /-- The treated components of a choice which treats small and old components are among the

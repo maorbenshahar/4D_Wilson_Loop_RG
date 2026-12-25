@@ -205,7 +205,7 @@ each treated component (`Label.rComponentsTerm`); the base point forgets the val
 (`Label.rComponentsTermBase`).  The state of `τ_t` is read at it. -/
 def rOperationBase (ρ : t.label.RChoice) : (t.rOperationTerm P hL 𝔫 r s ρ).Field → t.Field :=
   t.label.rComponentsTermBase P 𝔫 r s ρ.treated.toList ρ.first
-    (t.rDecompositionTerm P hL 𝔫 r s ρ.treated).toExpansionTerm
+    (t.rDecompositionTerm P hL 𝔫 r s ρ.treatable ρ.treated).toExpansionTerm
 
 /-- The base point is a measurable function of the fields of the part. -/
 @[fun_prop]

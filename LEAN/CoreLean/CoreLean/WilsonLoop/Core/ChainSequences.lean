@@ -377,9 +377,9 @@ include h𝒳
 (Core, `lem:chain-sequences`(i)): it is the sequence of the label which an operation treating the
 components of `𝒳` forms (`Label.rLabel`), whatever their classes, for `L ≥ 28`. -/
 noncomputable def chainNewSeq (hL : 28 ≤ C.L) : DomainSeq C.toScales C.eM C.eM_le_mT 27 :=
-  (ℓ.rLabel (RChoice.ofSmallOld P 𝒳 ∅ h𝒳 (empty_subset _))
+  (ℓ.rLabel (RChoice.ofSmallOld P 𝒳 𝒳 ∅ h𝒳 Subset.rfl (empty_subset _))
     (C.lt_L_mul_R_of_le_L hL n)).toDomainSeq.copy (ℓ.chainNewΩ P 𝒳)
-    (chainNewΩ_eq_rLabel_Ω (RChoice.ofSmallOld P 𝒳 ∅ h𝒳 (empty_subset _)) rfl
+    (chainNewΩ_eq_rLabel_Ω (RChoice.ofSmallOld P 𝒳 𝒳 ∅ h𝒳 Subset.rfl (empty_subset _)) rfl
       (C.lt_L_mul_R_of_le_L hL n))
 
 @[simp]

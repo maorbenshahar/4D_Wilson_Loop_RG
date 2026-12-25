@@ -110,7 +110,7 @@ the two classes, the densities of the boxes and `g` at the field glued from `v` 
 of `x`. -/
 def boxIntegrand (q : (ρ.treatedBoxBonds P → G.carrier) × t.Field) : E :=
   let W := GField.glue (ρ.treatedBoxBonds P) q.1 (t.toBlock q.2)
-  (t.integrand q.2 * (t.rDecompositionWeight P hL 𝔫 r s ρ.treated q.2 : ℂ)) •
+  (t.integrand q.2 * (t.rDecompositionWeight P hL 𝔫 r s ρ.treatable ρ.treated q.2 : ℂ)) •
     ((t.label.componentsWeight ρ.treated ρ.first 𝔫.toHistoryTests W *
       t.label.rBoxDensity P 𝔫 r s ρ.treated W : ℝ) : ℂ) • g W
 
@@ -126,9 +126,9 @@ theorem IsIntegratedOutSetting.integrable_boxIntegrand (hS : t.IsIntegratedOutSe
   have hX : ∀ X ∈ ρ.treated, t.label.IsSmallOld P.toOperationParams X := hρ
   set K := t.label.boxResampleKernelProd P 𝔫 r s ρ.treated ρ.first hX
   set Φ : t.Field → ℂ := fun x ↦
-    t.integrand x * (t.rDecompositionWeight P hL 𝔫 r s ρ.treated x : ℂ)
+    t.integrand x * (t.rDecompositionWeight P hL 𝔫 r s ρ.treatable ρ.treated x : ℂ)
   have hΦ : Integrable Φ t.measure :=
-    (t.integrable_rDecompositionWeight_smul P hL 𝔫 r s ρ.treated hS.integrable).congr
+    (t.integrable_rDecompositionWeight_smul P hL 𝔫 r s ρ.treatable ρ.treated hS.integrable).congr
       (.of_forall fun _ ↦ Complex.real_smul.trans (mul_comm ..))
   have hW : Measurable fun q : (ρ.treatedBoxBonds P → G.carrier) × t.Field ↦
       GField.glue (ρ.treatedBoxBonds P) q.1 (t.toBlock q.2) :=
@@ -181,7 +181,7 @@ theorem IsIntegratedOutSetting.integral_boxIntegrand (hS : t.IsIntegratedOutSett
     (hρ : ρ.TreatsSmallOld P.toOperationParams) (hg : StronglyMeasurable g) (x : t.Field) :
     ∫ v, t.boxIntegrand P hL 𝔫 r s ρ g (v, x)
         ∂(Measure.pi fun b : ρ.treatedBoxBonds P ↦ bondLaw P ρ r b) =
-      (t.integrand x * (t.rDecompositionWeight P hL 𝔫 r s ρ.treated x : ℂ)) •
+      (t.integrand x * (t.rDecompositionWeight P hL 𝔫 r s ρ.treatable ρ.treated x : ℂ)) •
         ∫ W, (t.label.componentsWeight ρ.treated ρ.first 𝔫.toHistoryTests W : ℂ) • g W
           ∂t.label.boxResampleKernelProd P 𝔫 r s ρ.treated ρ.first hρ (t.toBlock x) := by
   have hcw := t.label.measurable_componentsWeight ρ.treated ρ.first 𝔫.toHistoryTests
@@ -223,7 +223,8 @@ theorem IsConstruction.exists_map_restrict_oldPoint :
         (D.density (D.rBlock p.1) p.2 : ℝ≥0∞)).map
           (fun p ↦ (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.oldPoint p.1 p.2)) =
         (Measure.pi fun b : ρ.treatedBoxBonds P ↦ bondLaw P ρ r b).prod (t.measure.restrict A) ∧
-      ∀ x ∉ A, t.integrand x * (t.rDecompositionWeight P hL 𝔫 r s ρ.treated x : ℂ) = 0 := by
+      ∀ x ∉ A, t.integrand x *
+        (t.rDecompositionWeight P hL 𝔫 r s ρ.treatable ρ.treated x : ℂ) = 0 := by
   choose S hS hS' using fun X : ρ.first ↦ hc.exists_isChangeOfVariables
     ⟨X, ρ.first_subset_largeComponents X.2⟩ (hρ X (ρ.first_subset X.2))
   refine ⟨_, D.map_restrict_oldPoint hρ hS, fun x hx ↦ ?_⟩
@@ -255,7 +256,7 @@ theorem IsConstruction.density_smul_boxIntegrand (y : f.RSpace P hL ρ) (β : D.
       (t.integrand (D.oldPoint y β) *
         ((t.label.componentsWeight ρ.treated ρ.first 𝔫.toHistoryTests (D.rBlock y) *
           t.label.rBoxDensity P 𝔫 r s ρ.treated (D.rBlock y) *
-            t.rDecompositionWeight P hL 𝔫 r s ρ.treated (D.oldPoint y β) *
+            t.rDecompositionWeight P hL 𝔫 r s ρ.treatable ρ.treated (D.oldPoint y β) *
               D.density (D.rBlock y) β : ℝ) : ℂ)) • g (D.rBlock y) := by
   by_cases hβ : D.density (D.rBlock y) β = 0
   · simp [hβ]
@@ -291,7 +292,7 @@ theorem IsConstruction.integral_density_smul_boxIntegrand (hg : StronglyMeasurab
     ∫ p, D.density (D.rBlock p.1) p.2 • t.boxIntegrand P hL 𝔫 r s ρ g
         (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.oldPoint p.1 p.2)
           ∂(f.rRefMeasure P hL ρ r).prod (D.coordMeasure ρ) =
-      ∫ x, (t.integrand x * (t.rDecompositionWeight P hL 𝔫 r s ρ.treated x : ℂ)) •
+      ∫ x, (t.integrand x * (t.rDecompositionWeight P hL 𝔫 r s ρ.treatable ρ.treated x : ℂ)) •
         ∫ W, (t.label.componentsWeight ρ.treated ρ.first 𝔫.toHistoryTests W : ℂ) • g W
           ∂t.label.boxResampleKernelProd P 𝔫 r s ρ.treated ρ.first hρ (t.toBlock x)
         ∂t.measure := by
@@ -326,7 +327,7 @@ boxes. -/
 theorem IsConstruction.integral_rIntegrand_smul_comp_rBlock (hg : StronglyMeasurable g)
     (hgk : ∃ k, ∀ W, ‖g W‖ ≤ k) :
     ∫ y, D.rIntegrand hL 𝔫 r s t.integrand y • g (D.rBlock y) ∂D.rMeasure hL 𝔫 r s ρ =
-      ∫ x, (t.integrand x * (t.rDecompositionWeight P hL 𝔫 r s ρ.treated x : ℂ)) •
+      ∫ x, (t.integrand x * (t.rDecompositionWeight P hL 𝔫 r s ρ.treatable ρ.treated x : ℂ)) •
         ∫ W, (t.label.componentsWeight ρ.treated ρ.first 𝔫.toHistoryTests W : ℂ) • g W
           ∂t.label.boxResampleKernelProd P 𝔫 r s ρ.treated ρ.first hρ (t.toBlock x)
         ∂t.measure := by
@@ -355,7 +356,8 @@ theorem IsConstruction.sameComplexIntegrals_rCoreTerm (𝔱 : TransportRule G C.
       (t.rOperationTerm P hL 𝔫 r s ρ).toExpansionTerm := fun _ hg hgk ↦
   (hc.integral_rIntegrand_smul_comp_rBlock hρ hS hg hgk).trans
     (Label.complexIntegral_rComponentsTerm_toList ρ.treated hρ _
-      (t.integrable_integrand_rDecompositionTerm P hL 𝔫 r s ρ.treated hS.integrable) hg hgk).symm
+      (t.integrable_integrand_rDecompositionTerm P hL 𝔫 r s ρ.treatable ρ.treated hS.integrable)
+      hg hgk).symm
 
 /-- **The part of `𝐑` with the first class integrated out has the complex measure of the part**
 (Core, `def:r-operation`(iv), `lem:r-term`, `thm:r-operation`(i), (v)), under the hypotheses of
@@ -365,7 +367,7 @@ theorem IsConstruction.complexMeasure_rCoreTerm (𝔱 : TransportRule G C.toScal
       (t.rOperationTerm P hL 𝔫 r s ρ).complexMeasure :=
   (hc.sameComplexIntegrals_rCoreTerm hρ hS 𝔱).complexMeasure_eq
     (hc.integrable_rIntegrand hρ hS) (Label.integrable_integrand_rComponentsTerm _
-      (t.integrable_integrand_rDecompositionTerm P hL 𝔫 r s _ hS.integrable))
+      (t.integrable_integrand_rDecompositionTerm P hL 𝔫 r s _ _ hS.integrable))
 
 /-! ### The carried factor -/
 

@@ -68,7 +68,7 @@ theorem isBoxTested_rBlock (h𝔫 : 𝔫.toHistoryTests = c.historyTests)
     {y : f.RSpace P hL ρ} {β : D.RCoord ρ}
     (hβ : D.density (D.rBlock y) β ≠ 0) (hΦ : t.integrand (D.oldPoint y β) ≠ 0)
     (htest : t.freshTest c P.toOperationParams (D.oldPoint y β) ≠ 0)
-    (hw₁ : t.rDecompositionWeight P hL 𝔫 r s ρ.treated (D.oldPoint y β) ≠ 0)
+    (hw₁ : t.rDecompositionWeight P hL 𝔫 r s ρ.treatable ρ.treated (D.oldPoint y β) ≠ 0)
     {X : Finset (C.pi n t.label.ord_le).Idx} (hX : X ∈ ρ.treated) :
     t.label.IsBoxTested P X 𝔫 (D.rBlock y) := by
   have hold (b : Fin 4 × Site (C.cellNum n))
@@ -100,14 +100,15 @@ theorem isBigO_integrand_rCoreTerm (h : t.HasFreshTests c P.toOperationParams)
       (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).testFunction c := by
   obtain ⟨M, hM₀, hM⟩ := h.isBigO.exists_pos
   rw [isBigOWith_top] at hM
-  obtain ⟨B, hB⟩ := t.bddAbove_range_rDecompositionWeight P hL 𝔫 r s ρ.treated
+  obtain ⟨B, hB⟩ := t.bddAbove_range_rDecompositionWeight P hL 𝔫 r s ρ.treatable ρ.treated
   set K := max k 0 ^ #ρ.first
   have hK : 0 ≤ K := pow_nonneg (le_max_right _ _) _
   refine isBigO_top.2 ⟨M * B * K * m ^ #ρ.first,
     fun (y : f.RSpace P hL ρ) ↦ ?_⟩
   set χ := c.historyTests.labelTest (t.label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)) (D.rBlock y)
   have hχ : 0 ≤ χ := (c.historyTests.labelTest_mem_Icc _ _).1
-  have hB₀ : 0 ≤ B := (t.rDecompositionWeight_nonneg P hL 𝔫 r s ρ.treated (D.basePoint y)).trans
+  have hB₀ : 0 ≤ B := (t.rDecompositionWeight_nonneg P hL 𝔫 r s ρ.treatable ρ.treated
+    (D.basePoint y)).trans
     (hB ⟨_, rfl⟩)
   change ‖D.rIntegrand hL 𝔫 r s t.integrand y‖ ≤ _ * ‖χ‖
   rw [Real.norm_of_nonneg hχ, mul_right_comm]
@@ -116,7 +117,7 @@ theorem isBigO_integrand_rCoreTerm (h : t.HasFreshTests c P.toOperationParams)
   have hrhs : 0 ≤ M * B * K * χ := by positivity
   by_cases hΦ : t.integrand x = 0
   · simpa [hΦ] using hrhs
-  by_cases hw₁ : t.rDecompositionWeight P hL 𝔫 r s ρ.treated x = 0
+  by_cases hw₁ : t.rDecompositionWeight P hL 𝔫 r s ρ.treatable ρ.treated x = 0
   · simpa [rFactor, x, hw₁] using hrhs
   have hfresh := t.freshTest_mem_Icc (c := c) P.toOperationParams x
   have hMx := hM x
@@ -138,7 +139,7 @@ theorem isBigO_integrand_rCoreTerm (h : t.HasFreshTests c P.toOperationParams)
         rw [rFactor, h𝔫]
         have h₀ := hI.1
         have h₁ := t.label.rBoxDensity_nonneg P 𝔫 r s ρ.first (D.rBlock y)
-        have h₂ := t.rDecompositionWeight_nonneg P hL 𝔫 r s ρ.treated x
+        have h₂ := t.rDecompositionWeight_nonneg P hL 𝔫 r s ρ.treatable ρ.treated x
         have h₃ := hB ⟨x, rfl⟩
         gcongr
         exact mul_nonneg hM₀.le hfresh.1

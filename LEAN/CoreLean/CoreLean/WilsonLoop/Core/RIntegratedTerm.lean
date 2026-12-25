@@ -98,7 +98,7 @@ def rFactor (y : f.RSpace P hL ρ) (β : D.RCoord ρ) : ℝ :=
   D.relicIndicator hL 𝔫 r s ρ y *
     (∏ X ∈ ρ.first, t.label.componentTest X 𝔫.toHistoryTests (D.rBlock y)) *
       t.label.rBoxDensity P 𝔫 r s ρ.first (D.rBlock y) *
-        t.rDecompositionWeight P hL 𝔫 r s ρ.treated (D.oldPoint y β)
+        t.rDecompositionWeight P hL 𝔫 r s ρ.treatable ρ.treated (D.oldPoint y β)
 
 @[fun_prop]
 theorem measurable_rFactor :
@@ -109,7 +109,7 @@ theorem measurable_rFactor :
   have h₁ := Finset.measurable_fun_prod ρ.first fun X _ ↦
     (t.label.measurable_componentTest X 𝔫.toHistoryTests).comp hV
   have h₂ := (t.label.measurable_rBoxDensity P 𝔫 r s ρ.first).comp hV
-  have h₃ := (t.measurable_rDecompositionWeight P hL 𝔫 r s ρ.treated).comp
+  have h₃ := (t.measurable_rDecompositionWeight P hL 𝔫 r s ρ.treatable ρ.treated).comp
     (D.measurable_oldPoint hL ρ)
   exact ((h₀.mul h₁).mul h₂).mul h₃
 
@@ -118,7 +118,8 @@ theorem rFactor_nonneg [NeZero N] (y : f.RSpace P hL ρ)
     (β : D.RCoord ρ) : 0 ≤ D.rFactor hL 𝔫 r s y β :=
   mul_nonneg (mul_nonneg (mul_nonneg relicIndicator_mem_Icc.1
     (prod_nonneg fun X _ ↦ (t.label.componentTest_mem_Icc X _ _).1))
-      (t.label.rBoxDensity_nonneg ..)) (t.rDecompositionWeight_nonneg P hL 𝔫 r s ρ.treated _)
+      (t.label.rBoxDensity_nonneg ..))
+      (t.rDecompositionWeight_nonneg P hL 𝔫 r s ρ.treatable ρ.treated _)
 
 variable {ρ} in
 /-- **The density of the operation**: its factors times the Jacobians of the integrals. -/

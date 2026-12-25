@@ -25,9 +25,9 @@ with the integrand multiplied by the uniform weight `384^{-#components}`.
 ## Main definitions
 
 * `CoreLean.WilsonLoop.Label.Orientations`: the choices `r` of one signed permutation `r_X` of the
-  axes for every small and old component `X` of a label, a finite type with `384^{#components}`
-  elements (`Label.card_orientations`); `Label.Orientations.extend`: the choice as a function of
-  all sets of cubes (`1` off the small and old components, where it is never read).
+  axes for every component `X` of the set `S` of those which the operation may treat, a finite type
+  with `384^{#S}` elements (`Label.card_orientations`); `Label.Orientations.extend`: the choice as a
+  function of all sets of cubes (`1` off `S`, where it is never read).
 * `Label.orientationWeight`: the uniform weight `384^{-#components}` of a choice.
 * `CoreTerm.rOperationMeanMeasure`: `𝔼_r ∑_𝒳 (Π_{X ∈ 𝒳} 𝐑_X) τ_{t,𝒳}`, the mean operation on one
   term.
@@ -48,19 +48,23 @@ with the integrand multiplied by the uniform weight `384^{-#components}`.
 
 ## Implementation notes
 
+* **The components which the operation may treat** are a parameter: a set `S i` of small and old
+  components for every term (`Density.ComponentSets`).  In the Core they are the components with all
+  the conditions (i)–(v) of `def:treated-components`.  `Label.IsSmallOld` is a predicate on labels
+  and asks all but (iv), which reads the history of the term and is a condition on `S`.
 * **Not the operation of the run.**  The terms of `Density.rOperationMean` keep the old fields of
   the components of the first class.  The operation of the Core integrates them out
   (`thm:r-operation`(i)): that is `Density.rCoreMean` (`Core/RIntegratedMean.lean`), with which the
   run of the densities is formed (`Density.constructionROperation`, `RunData.next`).  The mean of
   this file serves the integrals of that one: its positivity and its complex integrals are proved
   here, and pass to `Density.rCoreMean` term by term.
-* **The orientations are an index of the terms.**  The terms of the mean are indexed by the terms
-  `τ_t`, the choices `r` of the orientations of all the small and old components of `τ_t`, and the
-  choices `ρ` of `𝒳` and `𝒳₁`; each carries the weight `384^{-#components}` in its integrand.  The
-  Core integrates `r` of the components of the first class and of the untreated components with the
-  old fields, and keeps `r` of the components of the second class among the pending variables (and
-  the indices, `thm:r-operation`(i)) with the mass `1/384` for each value.  The measures are the
-  same (`toMeasure_rOperationMean`); the indexing here is finer.
+* **The orientations are an index of the terms.** The terms of the mean are indexed by the terms
+  `τ_t`, the choices `r` of the orientations of the components of `τ_t` which the operation may
+  treat, and the choices `ρ` of `𝒳` and `𝒳₁`; each carries the weight `384^{-#components}` in its
+  integrand. The Core integrates `r` of the components of the first class and of the untreated
+  components with the old fields, and keeps `r` of the components of the second class among the
+  pending variables (and the indices, `thm:r-operation`(i)) with the mass `1/384` for each value.
+  The measures are the same (`toMeasure_rOperationMean`); the indexing here is finer.
 * **The orientations of distinct terms are independent**: the mean is taken in each term, inside
   the sum over the terms (`∑_t 𝔼_r`), so the choice type of a term reads only its own label.
 * **One orientation per component, in all its factors.**  At a choice `r`, the operation forms
@@ -94,59 +98,69 @@ variable {N : ℕ}
 
 namespace Label
 
-variable {C : CubeSystem} {n : ℕ} (ℓ : Label C n) (P : OperationParams)
+variable {C : CubeSystem} {n : ℕ} (ℓ : Label C n) (S : Finset (Finset (C.pi n ℓ.ord_le).Idx))
 
-/-- **A choice of the orientations of the small and old components** (Core, `def:r-operation`):
-one signed permutation `r_X` of the axes, of the `384` isometries of `def:box-background`(ii), for
-every small and old component `X` of the label. -/
+/-- **A choice of the orientations of the components** (Core, `def:r-operation`): one signed
+permutation `r_X` of the axes, of the `384` isometries of `def:box-background`(ii), for every
+component `X` of the set `S` of those which the operation may treat (in the Core, the small and old
+components with the condition (iv) of `def:treated-components`). -/
 abbrev Orientations : Type :=
-  ℓ.smallOldComponents P → SignedPerm (Fin 4)
+  S → SignedPerm (Fin 4)
 
 /-- **There are `384^{#components}` choices of the orientations.** -/
 theorem card_orientations :
-    Fintype.card (ℓ.Orientations P) = 384 ^ #(ℓ.smallOldComponents P) := by
+    Fintype.card (ℓ.Orientations S) = 384 ^ #S := by
   rw [Fintype.card_fun, card_signedPerm, Fintype.card_coe]
 
 /-- **The uniform weight of a choice of the orientations**, `384^{-#components}`, of the product
 average `𝔼_r` (Core, `def:r-operation`). -/
 def orientationWeight : ℝ :=
-  (Fintype.card (ℓ.Orientations P) : ℝ)⁻¹
+  (Fintype.card (ℓ.Orientations S) : ℝ)⁻¹
 
 theorem orientationWeight_eq :
-    ℓ.orientationWeight P = ((384 : ℝ) ^ #(ℓ.smallOldComponents P))⁻¹ := by
+    ℓ.orientationWeight S = ((384 : ℝ) ^ #S)⁻¹ := by
   rw [orientationWeight, card_orientations, Nat.cast_pow, Nat.cast_ofNat]
 
-theorem orientationWeight_nonneg : 0 ≤ ℓ.orientationWeight P :=
+theorem orientationWeight_nonneg : 0 ≤ ℓ.orientationWeight S :=
   inv_nonneg.2 (Nat.cast_nonneg _)
 
 /-- The weights of all the choices sum to one. -/
 theorem card_mul_orientationWeight :
-    (Fintype.card (ℓ.Orientations P) : ℝ) * ℓ.orientationWeight P = 1 :=
+    (Fintype.card (ℓ.Orientations S) : ℝ) * ℓ.orientationWeight S = 1 :=
   mul_inv_cancel₀ (Nat.cast_ne_zero.2 Fintype.card_ne_zero)
 
 /-- The weight as an extended nonnegative real number: `(384^{#components})⁻¹`. -/
 theorem ofReal_orientationWeight :
-    ENNReal.ofReal (ℓ.orientationWeight P) = (Fintype.card (ℓ.Orientations P) : ℝ≥0∞)⁻¹ := by
+    ENNReal.ofReal (ℓ.orientationWeight S) = (Fintype.card (ℓ.Orientations S) : ℝ≥0∞)⁻¹ := by
   rw [orientationWeight, ENNReal.ofReal_inv_of_pos (Nat.cast_pos.2 Fintype.card_pos),
     ENNReal.ofReal_natCast]
 
 namespace Orientations
 
-variable {ℓ P}
+variable {ℓ S}
 
-/-- **A choice of the orientations as a function of all sets of cubes**: `r_X` at a small and old
-component `X`, and `1` at the other sets, at which the operation reads no orientation. -/
-def extend (r : ℓ.Orientations P) (X : Finset (C.pi n ℓ.ord_le).Idx) : SignedPerm (Fin 4) :=
-  if h : X ∈ ℓ.smallOldComponents P then r ⟨X, h⟩ else 1
+/-- **A choice of the orientations as a function of all sets of cubes**: `r_X` at a component
+`X` of `S`, and `1` at the other sets, at which the operation reads no orientation. -/
+def extend (r : ℓ.Orientations S) (X : Finset (C.pi n ℓ.ord_le).Idx) : SignedPerm (Fin 4) :=
+  if h : X ∈ S then r ⟨X, h⟩ else 1
 
 @[simp]
-theorem extend_of_mem (r : ℓ.Orientations P) {X : Finset (C.pi n ℓ.ord_le).Idx}
-    (h : X ∈ ℓ.smallOldComponents P) : r.extend X = r ⟨X, h⟩ := by
+theorem extend_of_mem (r : ℓ.Orientations S) {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (h : X ∈ S) : r.extend X = r ⟨X, h⟩ := by
   simp [extend, h]
 
-theorem extend_of_notMem (r : ℓ.Orientations P) {X : Finset (C.pi n ℓ.ord_le).Idx}
-    (h : X ∉ ℓ.smallOldComponents P) : r.extend X = 1 := by
+theorem extend_of_notMem (r : ℓ.Orientations S) {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (h : X ∉ S) : r.extend X = 1 := by
   simp [extend, h]
+
+/-- A choice of the orientations of `S`, as a function of all sets of cubes, is one of a larger
+set. -/
+theorem exists_extend_eq {S' : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (hS : S ⊆ S')
+    (r : ℓ.Orientations S) : ∃ r' : ℓ.Orientations S', r'.extend = r.extend := by
+  refine ⟨fun X ↦ r.extend X, funext fun X ↦ ?_⟩
+  by_cases h : X ∈ S'
+  · rw [extend_of_mem _ h]
+  · rw [extend_of_notMem _ h, extend_of_notMem _ fun h' ↦ h (hS h')]
 
 end Orientations
 
@@ -158,26 +172,28 @@ namespace CoreTerm
 
 variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] {n : ℕ} (t : CoreTerm C G n)
   (P : ROperationParams) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) (s : ℝ)
+  {S : Finset (Finset (C.pi n t.label.ord_le).Idx)} (hS : S ⊆ t.smallOldComponents P)
 
 /-- **The mean operation on one term** (Core, `def:r-operation`(iv), `eq:joint-operation`):
-`𝔼_r ∑_𝒳 (Π_{X ∈ 𝒳} 𝐑_X) τ_{t,𝒳}`, the uniform average over the choices `r` of the orientations
-of the small and old components of `τ_t` of the operation at `r` (`rOperationMeasure`). -/
+`𝔼_r ∑_𝒳 (Π_{X ∈ 𝒳} 𝐑_X) τ_{t,𝒳}`, the uniform average of the operation at `r`
+(`rOperationMeasure`) over the choices `r` of the orientations of the components `S` of `τ_t` which
+the operation may treat. -/
 def rOperationMeanMeasure : Measure (GField G (C.cellNum n)) :=
-  (Fintype.card (t.label.Orientations P.toOperationParams) : ℝ≥0∞)⁻¹ •
-    ∑ r : t.label.Orientations P.toOperationParams, t.rOperationMeasure P hL 𝔫 r.extend s
+  (Fintype.card (t.label.Orientations S) : ℝ≥0∞)⁻¹ •
+    ∑ r : t.label.Orientations S, t.rOperationMeasure P hL 𝔫 r.extend s hS
 
 /-- **The mean operation on a positive term has its total mass** (Core, `lem:r-integrals`, the
 total mass, at one term), when the hypotheses of `lem:r-integrals` hold at every choice of the
 orientations ("the following integral identities hold at each fixed choice of orientations"). -/
 theorem rOperationMeanMeasure_apply_univ [NeZero N] [ConnectedSpace G.carrier] {B₃ : ℝ}
     (ht : t.IsPositive)
-    (h : ∀ r : t.label.Orientations P.toOperationParams,
+    (h : ∀ r : t.label.Orientations S,
       t.IsRIntegralsSetting P hL 𝔫 r.extend s B₃) :
-    t.rOperationMeanMeasure P hL 𝔫 s Set.univ = t.mass := by
-  have hc : (Fintype.card (t.label.Orientations P.toOperationParams) : ℝ≥0∞) ≠ 0 :=
+    t.rOperationMeanMeasure P hL 𝔫 s hS Set.univ = t.mass := by
+  have hc : (Fintype.card (t.label.Orientations S) : ℝ≥0∞) ≠ 0 :=
     Nat.cast_ne_zero.2 Fintype.card_ne_zero
   rw [rOperationMeanMeasure, smul_apply, FunLike.coe_sum, Finset.sum_apply,
-    Finset.sum_congr rfl fun r _ ↦ t.rOperationMeasure_apply_univ P hL 𝔫 _ s ht (h r),
+    Finset.sum_congr rfl fun r _ ↦ t.rOperationMeasure_apply_univ P hL 𝔫 _ s ht (h r) hS,
     Finset.sum_const, Finset.card_univ, nsmul_eq_mul, smul_eq_mul, ← mul_assoc,
     ENNReal.inv_mul_cancel hc (ENNReal.natCast_ne_top _), one_mul]
 
@@ -188,53 +204,53 @@ end CoreTerm
 namespace Density
 
 variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {n : ℕ}
-  (ϱ : Density C G n) (P : ROperationParams) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) (s : ℝ)
-  (c : DensityConstants C G) (𝔱 : TransportRule G C.toScales)
+  (ϱ : Density C G n) (P : ROperationParams) (S : ϱ.ComponentSets) (hL : 28 ≤ C.L)
+  (𝔫 : StageNumbers C G) (s : ℝ) (c : DensityConstants C G) (𝔱 : TransportRule G C.toScales)
 
 /-- **The operation `𝐑ϱ` averaged over the orientations, as a density** (Core, `def:r-operation`,
 `eq:joint-operation`): its terms are indexed by the terms `τ_t` of `ϱ`, the choices `r` of the
-orientations of the small and old components of `τ_t` (`Label.Orientations`) and the choices `ρ` of
-`𝒳` and `𝒳₁` (`Label.SmallOldChoice`); the term `(t, r, ρ)` is the term of the layer (i) at the
-orientations `r` (`CoreTerm.rOperationCoreTerm`) with the integrand multiplied by the weight
-`384^{-#components}` (`Label.orientationWeight`).  The couplings are those of `ϱ`.  Its measure is
-`∑_t 𝔼_r ∑_𝒳 (Π_{X ∈ 𝒳} 𝐑_X) τ_{t,𝒳}` (`toMeasure_rOperationMean`).
+orientations of the components `S i` of `τ_t` which the operation may treat (`Label.Orientations`)
+and the choices `ρ` of `𝒳` and `𝒳₁` (`Label.SmallOldChoice`); the term `(t, r, ρ)` is the term of
+the layer (i) at the orientations `r` (`CoreTerm.rOperationCoreTerm`) with the integrand multiplied
+by the weight `384^{-#components}` (`Label.orientationWeight`). The couplings are those of `ϱ`. Its
+measure is `∑_t 𝔼_r ∑_𝒳 (Π_{X ∈ 𝒳} 𝐑_X) τ_{t,𝒳}` (`toMeasure_rOperationMean`).
 
 This is not the operation of the run: its terms keep the old fields of the components of the first
 class.  It serves the integrals of `Density.rCoreMean`, which integrates these fields out and with
 which `RunData.next` is formed. -/
 def rOperationMean : Density C G n where
-  Index := Σ i : ϱ.Index, (ϱ.term i).label.Orientations P.toOperationParams ×
-    (ϱ.term i).label.SmallOldChoice P.toOperationParams
+  Index := Σ i : ϱ.Index, (ϱ.term i).label.Orientations (S i) ×
+    (ϱ.term i).label.SmallOldChoice P.toOperationParams (S i)
   term p := ((ϱ.term p.1).rOperationCoreTerm P hL 𝔫 p.2.1.extend s c 𝔱 p.2.2.choice).mulIntegrand
-    (fun _ ↦ ((ϱ.term p.1).label.orientationWeight P.toOperationParams : ℂ)) measurable_const
+    (fun _ ↦ ((ϱ.term p.1).label.orientationWeight (S p.1) : ℂ)) measurable_const
   couplings := ϱ.couplings
 
 @[simp]
 theorem rOperationMean_Index :
-    (ϱ.rOperationMean P hL 𝔫 s c 𝔱).Index = Σ i : ϱ.Index,
-      (ϱ.term i).label.Orientations P.toOperationParams ×
-        (ϱ.term i).label.SmallOldChoice P.toOperationParams :=
+    (ϱ.rOperationMean P S hL 𝔫 s c 𝔱).Index = Σ i : ϱ.Index,
+      (ϱ.term i).label.Orientations (S i) ×
+        (ϱ.term i).label.SmallOldChoice P.toOperationParams (S i) :=
   rfl
 
 @[simp]
-theorem rOperationMean_term (i : ϱ.Index) (r : (ϱ.term i).label.Orientations P.toOperationParams)
-    (ρ : (ϱ.term i).label.SmallOldChoice P.toOperationParams) :
-    (ϱ.rOperationMean P hL 𝔫 s c 𝔱).term ⟨i, r, ρ⟩ =
+theorem rOperationMean_term (i : ϱ.Index) (r : (ϱ.term i).label.Orientations (S i))
+    (ρ : (ϱ.term i).label.SmallOldChoice P.toOperationParams (S i)) :
+    (ϱ.rOperationMean P S hL 𝔫 s c 𝔱).term ⟨i, r, ρ⟩ =
       ((ϱ.term i).rOperationCoreTerm P hL 𝔫 r.extend s c 𝔱 ρ.choice).mulIntegrand
-        (fun _ ↦ ((ϱ.term i).label.orientationWeight P.toOperationParams : ℂ)) measurable_const :=
+        (fun _ ↦ ((ϱ.term i).label.orientationWeight (S i) : ℂ)) measurable_const :=
   rfl
 
 @[simp]
-theorem rOperationMean_couplings : (ϱ.rOperationMean P hL 𝔫 s c 𝔱).couplings = ϱ.couplings :=
+theorem rOperationMean_couplings : (ϱ.rOperationMean P S hL 𝔫 s c 𝔱).couplings = ϱ.couplings :=
   rfl
 
 /-- The measure of the term `(t, r, ρ)` of the mean is the weight `384^{-#components}` times the
 measure of the part `ρ` of `𝐑` on `τ_t` at the orientations `r`. -/
 theorem toMeasure_rOperationMean_term (i : ϱ.Index)
-    (r : (ϱ.term i).label.Orientations P.toOperationParams)
-    (ρ : (ϱ.term i).label.SmallOldChoice P.toOperationParams) :
-    ((ϱ.rOperationMean P hL 𝔫 s c 𝔱).term ⟨i, r, ρ⟩).toMeasure =
-      (Fintype.card ((ϱ.term i).label.Orientations P.toOperationParams) : ℝ≥0∞)⁻¹ •
+    (r : (ϱ.term i).label.Orientations (S i))
+    (ρ : (ϱ.term i).label.SmallOldChoice P.toOperationParams (S i)) :
+    ((ϱ.rOperationMean P S hL 𝔫 s c 𝔱).term ⟨i, r, ρ⟩).toMeasure =
+      (Fintype.card ((ϱ.term i).label.Orientations (S i)) : ℝ≥0∞)⁻¹ •
         ((ϱ.term i).rOperationTerm P hL 𝔫 r.extend s ρ.choice).toMeasure := by
   rw [← Label.ofReal_orientationWeight]
   exact ExpansionTerm.toMeasure_mulIntegrand_ofReal _ (Label.orientationWeight_nonneg _ _)
@@ -243,24 +259,24 @@ theorem toMeasure_rOperationMean_term (i : ϱ.Index)
 `def:r-operation`(iv)), for every density: the sum over the terms of
 `CoreTerm.rOperationMeanMeasure`.  For a positive density this is the Core's formula; in general it
 is the identity of the measures `toMeasure` of the parts `(Re F)⁺` of the terms. -/
-theorem toMeasure_rOperationMean :
-    (ϱ.rOperationMean P hL 𝔫 s c 𝔱).toMeasure =
-      Measure.sum fun i ↦ (ϱ.term i).rOperationMeanMeasure P hL 𝔫 s := by
-  refine (Measure.sum_sigma (κ := fun i ↦ (ϱ.term i).label.Orientations P.toOperationParams ×
-    (ϱ.term i).label.SmallOldChoice P.toOperationParams)
-    fun p ↦ ((ϱ.rOperationMean P hL 𝔫 s c 𝔱).term p).toMeasure).trans ?_
+theorem toMeasure_rOperationMean (hS : ∀ i, S i ⊆ (ϱ.term i).smallOldComponents P) :
+    (ϱ.rOperationMean P S hL 𝔫 s c 𝔱).toMeasure =
+      Measure.sum fun i ↦ (ϱ.term i).rOperationMeanMeasure P hL 𝔫 s (hS i) := by
+  refine (Measure.sum_sigma (κ := fun i ↦ (ϱ.term i).label.Orientations (S i) ×
+    (ϱ.term i).label.SmallOldChoice P.toOperationParams (S i))
+    fun p ↦ ((ϱ.rOperationMean P S hL 𝔫 s c 𝔱).term p).toMeasure).trans ?_
   congr 1 with i : 1
   simp only [Measure.sum_fintype, Fintype.sum_prod_type]
   simp only [toMeasure_rOperationMean_term, ← Finset.smul_sum,
-    CoreTerm.sum_toMeasure_rOperationTerm, CoreTerm.rOperationMeanMeasure]
+    CoreTerm.sum_toMeasure_rOperationTerm _ _ _ _ _ _ (hS i), CoreTerm.rOperationMeanMeasure]
 
 /-- **The mean is positive for a positive density** (Core, `lem:r-integrals`, the positivity), with
 no further hypothesis. -/
 theorem isPositive_rOperationMean (hϱ : ϱ.toDensityExpansion.IsPositive) :
-    (ϱ.rOperationMean P hL 𝔫 s c 𝔱).toDensityExpansion.IsPositive := fun p ↦
+    (ϱ.rOperationMean P S hL 𝔫 s c 𝔱).toDensityExpansion.IsPositive := fun p ↦
   ExpansionTerm.isPositive_mulIntegrand
     (Label.isPositive_rComponentsTerm ((ϱ.term p.1).isPositive_rDecompositionTerm P hL 𝔫
-      p.2.1.extend s _ (hϱ p.1))) measurable_const
+      p.2.1.extend s _ _ (hϱ p.1))) measurable_const
     fun _ ↦ Complex.zero_le_real.2 (Label.orientationWeight_nonneg _ _)
 
 /-- **The mean has the total mass of `ϱ`** (Core, `lem:r-integrals`: "with `f = 1`, summation over
@@ -269,39 +285,41 @@ a positive density whose terms satisfy the hypotheses `CoreTerm.IsRIntegralsSett
 choice of the orientations (with constants `B₃ i` of `thm:minimiser`): the total mass at each choice
 (`CoreTerm.rOperationMeasure_apply_univ`, through `Density.toMeasure_rOperation_apply_univ`'s
 argument at each term), averaged. -/
-theorem toMeasure_rOperationMean_apply_univ [ConnectedSpace G.carrier] {B₃ : ϱ.Index → ℝ}
+theorem toMeasure_rOperationMean_apply_univ [ConnectedSpace G.carrier]
+    (hS : ∀ i, S i ⊆ (ϱ.term i).smallOldComponents P) {B₃ : ϱ.Index → ℝ}
     (hϱ : ϱ.toDensityExpansion.IsPositive)
-    (h : ∀ i, ∀ r : (ϱ.term i).label.Orientations P.toOperationParams,
+    (h : ∀ i, ∀ r : (ϱ.term i).label.Orientations (S i),
       (ϱ.term i).IsRIntegralsSetting P hL 𝔫 r.extend s (B₃ i)) :
-    (ϱ.rOperationMean P hL 𝔫 s c 𝔱).toMeasure Set.univ = ϱ.toMeasure Set.univ := by
-  rw [toMeasure_rOperationMean, Measure.sum_apply _ MeasurableSet.univ,
+    (ϱ.rOperationMean P S hL 𝔫 s c 𝔱).toMeasure Set.univ = ϱ.toMeasure Set.univ := by
+  rw [toMeasure_rOperationMean _ _ _ _ _ _ _ _ hS, Measure.sum_apply _ MeasurableSet.univ,
     DensityExpansion.toMeasure_apply_univ]
-  exact tsum_congr fun i ↦ (ϱ.term i).rOperationMeanMeasure_apply_univ P hL 𝔫 s (hϱ i) (h i)
+  exact tsum_congr fun i ↦ (ϱ.term i).rOperationMeanMeasure_apply_univ P hL 𝔫 s (hS i) (hϱ i) (h i)
 
 /-- **At each term, the new terms of all the orientations and choices integrate a test function to
 its integral against the term** (Core, `lem:r-integrals`, for complex measures, averaged over the
 orientations): `∑_{r, ρ} ∫ f d𝐓[(t, r, ρ)] = ∫ f d𝐓[τ_t]` for every bounded strongly measurable `f`
-which does not read the field on the bonds with an end in a box `Λ_X` of a small and old component,
+which does not read the field on the bonds with an end in a box `Λ_X` of a component `X ∈ S i`,
 when the hypotheses of `lem:r-integrals` hold at every choice of the orientations
 (`CoreTerm.sum_complexIntegral_rOperationTerm` at each choice). -/
 theorem sum_complexIntegral_rOperationMean_term [ConnectedSpace G.carrier] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℂ E] {B₃ : ℝ} (i : ϱ.Index)
-    (h : ∀ r : (ϱ.term i).label.Orientations P.toOperationParams,
+    (hS : S i ⊆ (ϱ.term i).smallOldComponents P)
+    (h : ∀ r : (ϱ.term i).label.Orientations (S i),
       (ϱ.term i).IsRIntegralsSetting P hL 𝔫 r.extend s B₃)
     {f : GField G (C.cellNum n) → E}
-    (hf : (ϱ.term i).label.IsRIntegralsTest P ((ϱ.term i).smallOldComponents P) f) :
-    ∑ p : (ϱ.term i).label.Orientations P.toOperationParams ×
-        (ϱ.term i).label.SmallOldChoice P.toOperationParams,
-      ((ϱ.rOperationMean P hL 𝔫 s c 𝔱).term ⟨i, p⟩).complexIntegral f =
+    (hf : (ϱ.term i).label.IsRIntegralsTest P (S i) f) :
+    ∑ p : (ϱ.term i).label.Orientations (S i) ×
+        (ϱ.term i).label.SmallOldChoice P.toOperationParams (S i),
+      ((ϱ.rOperationMean P S hL 𝔫 s c 𝔱).term ⟨i, p⟩).complexIntegral f =
       (ϱ.term i).complexIntegral f := by
-  have hw : ∀ p : (ϱ.term i).label.Orientations P.toOperationParams ×
-      (ϱ.term i).label.SmallOldChoice P.toOperationParams,
-      ((ϱ.rOperationMean P hL 𝔫 s c 𝔱).term ⟨i, p⟩).complexIntegral f =
-        ((ϱ.term i).label.orientationWeight P.toOperationParams : ℂ) •
+  have hw : ∀ p : (ϱ.term i).label.Orientations (S i) ×
+      (ϱ.term i).label.SmallOldChoice P.toOperationParams (S i),
+      ((ϱ.rOperationMean P S hL 𝔫 s c 𝔱).term ⟨i, p⟩).complexIntegral f =
+        ((ϱ.term i).label.orientationWeight (S i) : ℂ) •
           ((ϱ.term i).rOperationTerm P hL 𝔫 p.1.extend s p.2.choice).complexIntegral f :=
     fun p ↦ ExpansionTerm.complexIntegral_mulIntegrand_const _ _ f
   simp only [hw, Fintype.sum_prod_type, ← Finset.smul_sum,
-    fun r ↦ (ϱ.term i).sum_complexIntegral_rOperationTerm P hL 𝔫 _ s (h r) hf, Finset.sum_const,
+    fun r ↦ (ϱ.term i).sum_complexIntegral_rOperationTerm P hL 𝔫 _ s (h r) hS hf, Finset.sum_const,
     Finset.card_univ]
   rw [← Nat.cast_smul_eq_nsmul ℂ, smul_smul, mul_comm, ← Complex.ofReal_natCast,
     ← Complex.ofReal_mul, Label.card_mul_orientationWeight, Complex.ofReal_one, one_smul]
