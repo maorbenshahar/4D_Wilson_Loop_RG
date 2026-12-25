@@ -1,6 +1,8 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BackgroundFieldNumbers
 public import CoreLean.WilsonLoop.Core.Minimiser
+public import CoreLean.WilsonLoop.Core.PropagatorNumbers
 public import CoreLean.WilsonLoop.Core.SupportBackgroundField
 
 /-!
@@ -25,11 +27,10 @@ configuration of the chosen field at the rows of data `V` is minimal for `V`.
   `(V₀, U₀)` (`U₀` a field of the fine lattice, the continuation) on the support `W`, there is a
   Landau family on the polydisc of radius `r`, it is unique, and the moved configuration of every
   such family at the real rows of the polydisc is minimal on `W` in `𝔘_W(a^v_0)` for the moved data.
-* `CoreLean.WilsonLoop.BackgroundFieldNumbers`: the numbers `C_d ≥ 1`, `C'_d ≥ 1 + 4C_d` and `B₆`
-  of `thm:background-field`.
-* `CoreLean.WilsonLoop.HasSupportBackgroundField K hr hG R₁ Kd`: `thm:background-field`(ii), (iii)
-  with `thm:support` at the numbers `K` of `thm:minimiser`, `R₁` of `thm:propagators` and `Kd`, at
-  every continuation with the bounds `eq:base-setting`.
+* `CoreLean.WilsonLoop.HasSupportBackgroundField K hr hG P Kd`: `thm:background-field`(ii), (iii)
+  with `thm:support` at the numbers `K` of `thm:minimiser`, `P` (the range `R₁`) of
+  `thm:propagators` and `Kd` of `thm:background-field`, at every continuation with the bounds
+  `eq:base-setting`.
 
 ## Main statements
 
@@ -139,66 +140,20 @@ theorem IsSupportBackgroundBase.supportedMinimalField_dataRows
 
 end DomainSeq
 
-/-! ### The numbers and the theorem -/
-
-/-- **The numbers of `thm:background-field`** (Core): the radius factor `C_d ≥ 1` of the polydisc
-`‖B‖_∞ ≤ C_dε₁`, the factor `C'_d ≥ 1 + 4C_d` of the condition `C'_dε₁ ≤ a^v_1` on the constant of
-the data, and the constant `B₆` of the bounds `eq:background-bounds`.  The numbers `C_cf` and
-`B'_6` of the theorem are not read here. -/
-structure BackgroundFieldNumbers where
-  /-- The factor `C_d` of the radius of the polydisc. -/
-  Cd : ℝ
-  /-- The factor `C'_d` of the condition `C'_dε₁ ≤ a^v_1`. -/
-  Cd' : ℝ
-  /-- The constant `B₆` of `eq:background-bounds`. -/
-  B₆ : ℝ
-  /-- `C_d ≥ 1`. -/
-  one_le_Cd : 1 ≤ Cd
-  /-- `C'_d ≥ 1 + 4C_d`. -/
-  one_add_four_mul_Cd_le : 1 + 4 * Cd ≤ Cd'
-
-namespace BackgroundFieldNumbers
-
-variable (K : BackgroundFieldNumbers)
-
-theorem Cd_pos : 0 < K.Cd :=
-  zero_lt_one.trans_le K.one_le_Cd
-
-theorem Cd_nonneg : 0 ≤ K.Cd :=
-  K.Cd_pos.le
-
-/-- `C_d ≤ C'_d`, as `C'_d ≥ 1 + 4C_d`. -/
-theorem Cd_le_Cd' : K.Cd ≤ K.Cd' := by
-  linarith [K.one_le_Cd, K.one_add_four_mul_Cd_le]
-
-theorem one_le_Cd' : 1 ≤ K.Cd' :=
-  K.one_le_Cd.trans K.Cd_le_Cd'
-
-theorem Cd'_pos : 0 < K.Cd' :=
-  zero_lt_one.trans_le K.one_le_Cd'
-
-/-- `C_dε ≤ C'_dε ≤ a` for `ε ≥ 0` with `C'_dε ≤ a`. -/
-theorem Cd_mul_le_of_Cd'_mul_le {ε a : ℝ} (hε : 0 ≤ ε) (h : K.Cd' * ε ≤ a) : K.Cd * ε ≤ a :=
-  (mul_le_mul_of_nonneg_right K.Cd_le_Cd' hε).trans h
-
-/-- `ε ≤ C'_dε ≤ a` for `ε ≥ 0` with `C'_dε ≤ a`. -/
-theorem le_of_Cd'_mul_le {ε a : ℝ} (hε : 0 ≤ ε) (h : K.Cd' * ε ≤ a) : ε ≤ a :=
-  (le_mul_of_one_le_left hε K.one_le_Cd').trans h
-
-end BackgroundFieldNumbers
+/-! ### The theorem at fixed numbers -/
 
 /-- **The background field on the supports of the sequences** (Core, `thm:background-field`(ii),
 (iii) with `thm:support`, `lem:support-continuation`, `thm:critical`(ii)), at the numbers `K` of
-`thm:minimiser` (the side `L`, `M₁ = L^{eM₁}`, `R₂`, `a^v_0`, `a^v_1`), the number `R₁` of
-`thm:propagators` and the numbers `Kd` of `thm:background-field`: on every sequence which fits `K`
-(`DomainSeq.FitsBlock`) and has a block size `M ≥ L R₂ M₁` and a separation `R ≥ 27`
-(`cor:minimiser-regular`), at every support `W` of `def:support`, data `V₀` regular on `W` with a
-constant `ε ≥ 0` with `C'_dε ≤ a^v_1`, and minimal configuration `U₀` on `W` of `V₀` in the class
-`𝔘_W(a^v_0)`, **every** continuation `U` of `U₀` which satisfies the bounds `eq:base-setting`
-with the constant `a^v_0` on a set `𝒩` as in `lem:base-setting` for the Dirichlet domain `W` (the
-sites within `(20 + 5R₁)M₁a_j` of the points near `W` in the layer `j`, upstream's
-`RetainedBaseNeighbourhood`) is a base of the background field on the polydisc `‖B‖_∞ ≤ C_dε`
-with the constant `B₆` (`DomainSeq.IsSupportBackgroundBase`).
+`thm:minimiser` (the side `L`, `M₁ = L^{eM₁}`, `R₂`, `a^v_0`, `a^v_1`), the range `R₁` of
+`thm:propagators` with `L(20 + 5R₁) + 6 ≤ R₂` (`P`) and the numbers `Kd` of `thm:background-field`:
+on every sequence which fits `K` (`DomainSeq.FitsBlock`) and has a block size `M ≥ L R₂ M₁` and a
+separation `R ≥ 27` (`cor:minimiser-regular`), at every support `W` of `def:support`, data `V₀`
+regular on `W` with a constant `ε ≥ 0` with `C'_dε ≤ a^v_1`, and minimal configuration `U₀` on `W`
+of `V₀` in the class `𝔘_W(a^v_0)`, **every** continuation `U` of `U₀` which satisfies the bounds
+`eq:base-setting` with the constant `a^v_0` on a set `𝒩` as in `lem:base-setting` for the Dirichlet
+domain `W` (the sites within `(20 + 5R₁)M₁a_j` of the points near `W` in the layer `j`, upstream's
+`RetainedBaseNeighbourhood`) is a base of the background field on the polydisc `‖B‖_∞ ≤ C_dε` with
+the constant `B₆` (`DomainSeq.IsSupportBackgroundBase`).
 
 This is the form of `thm:support`: the field `U₀` at which the operators are formed "is given with
 a continuation to the bonds of a set `𝒩` as in `lem:base-setting` for the Dirichlet domain `W`
@@ -207,7 +162,10 @@ asserts that such a continuation exists (in the chain the members on `W⁺` prov
 after `def:chain-members`).  The values of `U` off `𝒩` are not read by the operators with the
 Dirichlet domain `W` (the remark before `lem:support-continuation`).  The condition
 `20 M₁ a_k < ℓ_𝕋` of `DomainSeq.FitsBlock` is the standing one of the Core (the remark before
-`thm:walks`); the others of `FitsBlock` follow from `M ≥ L R₂ M₁`.
+`thm:walks`); the others of `FitsBlock` follow from `M ≥ L R₂ M₁`.  The separation `RM ≥ 6LR₁M₁` of
+`lem:base-setting` follows from `M ≥ L R₂ M₁` and `R ≥ 27` (`PropagatorNumbers.six_mul_le_mul`);
+its smallness `(20L + 3R₁)M₁L³a^v_0 ≤ c'_5` is one of the upper bounds on `a^v_0` of
+`thm:minimiser` which `MinimiserConstants` omits.
 
 A named `Prop`, as `MinimiserConstants.IsMinimalOrbit` is for `thm:minimiser`.  Upstream's
 `retained_support_with_continuation` gives the continued background field of
@@ -215,8 +173,8 @@ A named `Prop`, as `MinimiserConstants.IsMinimalOrbit` is for `thm:minimiser`.  
 (`RetainedSupportContinuedBackgroundAtScales`); its transfer to the sequences `DomainSeq`, and the
 existence of the numbers here, are not made here. -/
 def HasSupportBackgroundField [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
-    (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput) (R₁ : ℕ)
-    (Kd : BackgroundFieldNumbers) : Prop :=
+    (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput)
+    (P : PropagatorNumbers L K.R₂) (Kd : BackgroundFieldNumbers) : Prop :=
   HoldsOnSupportsAt L K.eM₁ K.R₂ fun {S} {e} {_} {R} _ D W ↦
     L * K.R₂ * K.M₁ ≤ S.L ^ e → 27 ≤ R →
     ∀ (V₀ : Data G S) (U₀ : SupportField G W) (ε : ℝ),
@@ -224,7 +182,7 @@ def HasSupportBackgroundField [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
       IsMinimal hr D W hG K.a₀v V₀ U₀ →
       ∀ (U : GField G S.size) (𝒩 : Set (Site (SequenceAverages.N0 D.toSeqDom))),
         SupportField.restrict W U = U₀ →
-        WalkLocal.RetainedBaseNeighbourhood D.toSeqDom K.eM₁ R₁ (S.toTorus W) 𝒩 →
+        WalkLocal.RetainedBaseNeighbourhood D.toSeqDom K.eM₁ P.R₁ (S.toTorus W) 𝒩 →
         WalkLocal.RetainedBaseFieldBounds hG 𝒩 (U.toConfig.cast D.size_eq_N0) K.a₀v →
         D.IsSupportBackgroundBase hG W K.a₀v V₀ U (Kd.Cd * ε) Kd.B₆
 
@@ -232,15 +190,16 @@ def HasSupportBackgroundField [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
 `thm:background-field`): the theorem `HasSupportBackgroundField` read at one sequence, support,
 data, minimal configuration and continuation. -/
 theorem HasSupportBackgroundField.isSupportBackgroundBase [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
-    {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {R₁ : ℕ}
-    {Kd : BackgroundFieldNumbers} (h : HasSupportBackgroundField K hr hG R₁ Kd)
+    {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
+    {P : PropagatorNumbers L K.R₂} {Kd : BackgroundFieldNumbers}
+    (h : HasSupportBackgroundField K hr hG P Kd)
     {D : DomainSeq S e he R} (hD : D.FitsBlock L K.eM₁ K.R₂) (hM : L * K.R₂ * K.M₁ ≤ S.L ^ e)
     (hR : 27 ≤ R) {heM₁ : K.eM₁ ≤ S.mT + S.k} (W : D.Support K.eM₁ heM₁ K.R₂) {V₀ : Data G S}
     {ε : ℝ} (hε : 0 ≤ ε) (hCd' : Kd.Cd' * ε ≤ K.a₁v) (hV₀ : IsRegularData hr D W.sites V₀ ε)
     {U : GField G S.size}
     (hU : IsMinimal hr D W.sites hG K.a₀v V₀ (SupportField.restrict W.sites U))
     {𝒩 : Set (Site (SequenceAverages.N0 D.toSeqDom))}
-    (h𝒩 : WalkLocal.RetainedBaseNeighbourhood D.toSeqDom K.eM₁ R₁ (S.toTorus W.sites) 𝒩)
+    (h𝒩 : WalkLocal.RetainedBaseNeighbourhood D.toSeqDom K.eM₁ P.R₁ (S.toTorus W.sites) 𝒩)
     (hb : WalkLocal.RetainedBaseFieldBounds hG 𝒩 (U.toConfig.cast D.size_eq_N0) K.a₀v) :
     D.IsSupportBackgroundBase hG W.sites K.a₀v V₀ U (Kd.Cd * ε) Kd.B₆ :=
   h D hD heM₁ W hM hR V₀ _ ε hε hCd' hV₀ hU U 𝒩 rfl h𝒩 hb

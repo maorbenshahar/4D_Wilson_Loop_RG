@@ -33,8 +33,8 @@ outer part of the cut sequence on `𝒴 ∩ W` (and `𝒴 ∩ W⁺`): "Since `Ω
 
 ## References
 
-* Core, `def:chain-members` and the remark after it, `lem:chain-sequences`(i), (iii),
-  `def:support`, `def:reduced-regions`.
+* Core, `def:chain-members` and the remark after it, `def:chain-sequences`(iii),
+  `lem:chain-sequences`(i), (iii), `def:support`, `def:reduced-regions`.
 -/
 
 @[expose] public section
@@ -98,8 +98,8 @@ theorem chainCutSeq_Ω_one_subset : (h𝒳.chainCutSeq hL M₁ hM₁ heMc).Ω 1 
   rw [chainCutSeq_Ω, ← h𝒳.chainOldΩ_one]
   exact chainCutΩ_subset_chainOldΩ 1
 
-/-- **The first domain of the outer part lies in `Ω_1`** (Core, `def:chain-sequences`(iii):
-`Ω^c_1 ∩ 𝒴 ⊂ Ω^c_1 ⊂ Ω_1`). -/
+/-- **The first domain of the outer part lies in `Ω_1`** (Core): it is `Ω^c_1 ∩ 𝒴`
+(`def:chain-sequences`(iii)), and `Ω^c_1 ⊂ Ω''_1 = Ω_1` (`lem:chain-sequences`(i)). -/
 theorem chainOuterSeq_Ω_one_subset : (h𝒳.chainOuterSeq hL M₁ hM₁ heMc).Ω 1 ⊆ ℓ.Ω 1 := by
   rw [h𝒳.chainOuterSeq_Ω hL hM₁ heMc le_rfl, ← h𝒳.chainOldΩ_one]
   exact inter_subset_left.trans (chainCutΩ_subset_chainOldΩ 1)

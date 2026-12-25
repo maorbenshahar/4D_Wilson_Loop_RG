@@ -609,6 +609,11 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @HasSupportBackgroundField
   have _ := @HasSupportBackgroundField.isSupportBackgroundBase
   have _ := @DomainSeq.IsSupportBackgroundBase.supportedMinimalField_dataRows
+  -- the conditions of lem:base-setting on `R₁` (`RM ≥ 6LR₁M₁`) and of the chain's `W⁺` as a set
+  -- `𝒩` (`20 + 5R₁ ≤ R₂`, `M_c ≥ 6R₁M₁`), from the numbers of `HasSupportBackgroundField`
+  have _ := @PropagatorNumbers.six_mul_le_mul
+  have _ := @PropagatorNumbers.twenty_add_five_mul_le_R₂
+  have _ := @PropagatorNumbers.six_mul_le_of_mul_le
   -- the supports at which it is read: `W` (or `W⁺`) for the old and the cut sequence, `𝒴 ∩ W`
   -- (or `𝒴 ∩ W⁺`, the support of (i)) for the outer part (the remark after def:chain-members)
   have _ := @Label.AreSmallOld.chainOldSupport
