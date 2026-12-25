@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.ChartLog
+public import CoreLean.RegularAverages
 public import CoreLean.RetainedBackgroundFieldStatement
 public import CoreLean.WilsonLoop.Core.AverageCovariance
 public import CoreLean.WilsonLoop.Core.DeviationTest
@@ -32,6 +33,8 @@ layers and proves their basic properties.
 * `CoreLean.WilsonLoop.DomainSeq.dataRows_mem_lie`: near `1` they take their values in `𝔤`.
 * `CoreLean.WilsonLoop.DomainSeq.dataRows_mem_rowPolydisc`: near `1`, with a bound on their norms,
   they lie in the real polydisc of `thm:background-field`.
+* `CoreLean.WilsonLoop.DomainSeq.norm_dataRows_le`: near `1` their norm is at most twice the
+  deviation.
 * `CoreLean.WilsonLoop.DomainSeq.retainedBackgroundMovedData_dataRows`: near `1`, `e^{iB}V₀ = V`.
 
 ## References
@@ -143,6 +146,14 @@ theorem dataRows_mem_rowPolydisc {r ρ : ℝ} (hr : G.IsLogRadius r) (hρ : 0 �
     (hn : ∀ c, ‖D.dataRows V V₀ c‖ ≤ ρ) :
     D.dataRows V V₀ ∈ RetainedVariational.rowPolydisc G (LBond D.toSeqDom) ρ :=
   ⟨fun c ↦ dataRows_mem_lie hr (hc c), (pi_norm_le_iff_of_nonneg hρ).2 hn⟩
+
+/-- **The rows of close data are small** (Core, `lem:logarithm`(iii)):
+`‖(1/i) log(V(c)V₀(c)⁻¹)‖ ≤ 2‖V(c)V₀(c)⁻¹ - 1‖` if the right-hand side is at most `1`. -/
+theorem norm_dataRows_le {c : LBond D.toSeqDom}
+    (h : ‖((V.toLayer D c * (V₀.toLayer D c)⁻¹ : Matˣ) : Mat) - 1‖ ≤ 1 / 2) :
+    ‖D.dataRows V V₀ c‖ ≤ 2 * ‖((V.toLayer D c * (V₀.toLayer D c)⁻¹ : Matˣ) : Mat) - 1‖ := by
+  rw [dataRows, layerRows, norm_smul, norm_neg, Complex.norm_I, one_mul]
+  exact RegularAverages.norm_LogM_le h
 
 /-- **Near `1` the data are the moved data at their rows** (Core, `thm:background-field`,
 `lem:chart`(iv)): if `‖V(c)V₀(c)⁻¹ - 1‖ < 1`, then `e^{iB(c)}V₀(c) = V(c)` for `B = dataRows V V₀`

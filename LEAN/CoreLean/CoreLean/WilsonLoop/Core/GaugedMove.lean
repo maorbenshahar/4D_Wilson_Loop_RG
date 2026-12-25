@@ -407,7 +407,7 @@ theorem gaugedMove_congr {Y : Finset (Site S.size)} (hY : D.IsBlockUnion Y)
     D.gaugedMove H W b.1 b.2 = D.gaugedMove H' W' b.1 b.2 := by
   simp only [gaugedMove_apply]
   obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
-  refine constraintChartMove_congr (isBlockUnion_image_cast.2 hY) ?_ ?_
+  refine constraintChartMove_congr (isBlockUnion_image_cast_iff.2 hY) ?_ ?_
     (Site.mem_image_cast.2 (by simpa using h₁))
     (by rw [← Site.cast_add_unit]; exact Site.mem_image_cast.2 (by simpa using h₂))
   · rintro μ _ ⟨x, hx, rfl⟩ hx'
@@ -435,7 +435,7 @@ theorem analyticAt_gaugedMove {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   simp only [gaugedMove_apply]
   obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
   refine analyticAt_constraintChartMove (U := fun e ↦ (W e).cast D.size_eq_N0)
-    (A := fun e ↦ Form1.cast D.size_eq_N0 (H e)) (isBlockUnion_image_cast.2 hY) ?_ ?_ ?_
+    (A := fun e ↦ Form1.cast D.size_eq_N0 (H e)) (isBlockUnion_image_cast_iff.2 hY) ?_ ?_ ?_
     (Site.mem_image_cast.2 (by simpa using h₁))
     (by rw [← Site.cast_add_unit]; exact Site.mem_image_cast.2 (by simpa using h₂))
   · rintro μ _ ⟨x, hx, rfl⟩ hx'
@@ -553,7 +553,7 @@ theorem analyticAt_moveGauge {Y : Finset (Site S.size)} (hY : D.IsBlockUnion Y)
   have hb : ∀ w, D.toSeqDom.ef w ∈
       D.toSeqDom.Δy (determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0)).val →
         w ∈ Site.cast D.size_eq_N0 '' (Y : Set (Site S.size)) := fun w hw ↦
-    isBlockUnion_image_cast.2 hY _ (x.cast D.size_eq_N0) w hp hw ⟨x, hx, rfl⟩
+    isBlockUnion_image_cast_iff.2 hY _ (x.cast D.size_eq_N0) w hp hw ⟨x, hx, rfl⟩
   refine principalAdmissibleTransformation_move_analyticAt_on_determining_block D.toSeqDom .mean _
     (fun j hj ↦ (by omega : 4 * hS D.toSeqDom + 2 ≤ 4 * hS D.toSeqDom + 4).trans
       (RetainedInteriorAveragesStep.level_size D.toSeqDom (hj.trans_le

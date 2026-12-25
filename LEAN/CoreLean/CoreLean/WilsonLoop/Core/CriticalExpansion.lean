@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.CubeTestLocality
 public import CoreLean.WilsonLoop.Core.MinimiserRegime
 public import CoreLean.WilsonLoop.Core.RegularFieldsRestrict
 public import CoreLean.WilsonLoop.Core.SupportBackgroundBase
+public import CoreLean.WilsonLoop.Core.SupportLayerData
 
 /-!
 # A critical configuration about a field of a set `𝔘(α₀)` — `lem:critical-expansion`
@@ -31,8 +32,6 @@ operation `𝐑` uses it at the base `U_{1,2}`, which is not critical for the se
 * `CoreLean.WilsonLoop.exists_hasCriticalExpansion`: **`lem:critical-expansion`**: there are numbers
   `Kc` such that `HasCriticalExpansion` holds at all numbers `K` of `thm:minimiser` beyond some
   thresholds.
-* `CoreLean.WilsonLoop.layerData_eq_toLayer_averages_of_mem_regularFields`: the averages of a
-  regular field are upstream's data of the layers.
 
 ## Implementation notes
 
@@ -82,32 +81,7 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 variable [NeZero R]
 
-/-! ### The fields and the data on the layers -/
-
-/-- **The rows of close data are small** (Core, `lem:logarithm`(iii)):
-`‖(1/i) log(V(c)V₀(c)⁻¹)‖ ≤ 2‖V(c)V₀(c)⁻¹ - 1‖` if the right-hand side is at most `1`. -/
-theorem norm_dataRows_le {D : DomainSeq S e he R} {V V₀ : Data G S} {c : LBond D.toSeqDom}
-    (h : ‖((V.toLayer D c * (V₀.toLayer D c)⁻¹ : GLN) : Mat) - 1‖ ≤ 1 / 2) :
-    ‖D.dataRows V V₀ c‖ ≤ 2 * ‖((V.toLayer D c * (V₀.toLayer D c)⁻¹ : GLN) : Mat) - 1‖ := by
-  rw [DomainSeq.dataRows, layerRows, norm_smul, norm_neg, Complex.norm_I, one_mul]
-  exact RegularAverages.norm_LogM_le h
-
-/-- Gauge fields which agree off the bonds of `W` agree, as configurations of upstream, off the
-bonds of the support. -/
-theorem toConfig_cast_eq_of_not_bondOf {D : DomainSeq S e he R} {W : Finset (Site S.size)}
-    {U U₀ : GField G S.size} (hoff : ∀ b, b ∉ bondsIn W → U b.1 b.2 = U₀ b.1 b.2) (μ : Fin 4)
-    (x : Site (SequenceAverages.N0 D.toSeqDom))
-    (h : ¬SupportCont.BondOf (D.toSeqDom.ef ⁻¹' S.toTorus W) μ x) :
-    U.toConfig.cast D.size_eq_N0 μ x = U₀.toConfig.cast D.size_eq_N0 μ x := by
-  rw [D.ef_preimage_toTorus] at h
-  rw [← GField.toConfig_cast, ← GField.toConfig_cast]
-  refine congrArg Subtype.val ?_
-  rw [GField.cast_apply_eq, GField.cast_apply_eq]
-  refine hoff (μ, x.cast D.size_eq_N0.symm) fun hb ↦ h ?_
-  rw [mem_bondsIn, ← Finset.mem_coe, ← Finset.mem_coe] at hb
-  refine ⟨Site.mem_image_cast.2 hb.1, Site.mem_image_cast.2 ?_⟩
-  rw [Site.cast_add, Site.cast_unit]
-  exact hb.2
+/-! ### The supports of upstream's theorems -/
 
 /-- **A support of a sequence is a support of upstream's theorems** (Core, `def:support`), for the
 sequence reblocked to `M₁ = L^{e'}` and `R₂ > 5`: it is a wide Dirichlet domain, has the collar in
@@ -133,48 +107,6 @@ theorem DomainSeq.Support.toSeqDom_reblock_conditions {D : DomainSeq S e he R} {
 
 variable [NeZero N] [CompactSpace G.carrier] {r : ℝ}
 
-/-- **The averages of a regular field are upstream's data of the layers** (Core, `def:average`,
-`prop:regular-averages`(ii)), at every bond of the layers: at the bonds with both ends in the
-support `W` the field lies in the domain of the averages (`DomainSeq.layerData_toLBond`), and the
-other ones have the scale `0`, where the average is the field.  On the torus this is
-`DomainSeq.layerData_eq_toLayer_averages`, for a field in the domain of the averages. -/
-theorem layerData_eq_toLayer_averages_of_mem_regularFields (hr : G.IsLogRadius r)
-    (hG : G.LieInput) {D : DomainSeq S e he R} {W : Finset (Site S.size)}
-    (hΩ : D.toSeqDom.IsWide (S.toTorus W)) (hRM : 2 * S.L ≤ R * S.L ^ e)
-    (hW : SupportCollar D.toSeqDom (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))) {α : ℝ}
-    (hα : 0 ≤ α) (hc : α ≤ regAvgSmallConst G r S.L) {U : GField G S.size}
-    (hU : SupportField.restrict W U ∈ regularFields D W hG α) :
-    layerData D.toSeqDom (U.toConfig.cast D.size_eq_N0) = (Data.averages hr U).toLayer D := by
-  funext c
-  by_cases h : c ∈ retainedLayerBonds D.toSeqDom (S.toTorus W)
-  · have hB := DomainSeq.containsLayerBlocks_of_supportCollar hRM hW
-    have hdom : U ∈ layerAvgDomain hr D W := by
-      simpa only [SupportField.extend_restrict] using
-        hB.extend_mem_layerAvgDomain hr hRM hG hα hc hU U
-    replace h := (mem_retainedLayerBonds_ef_image_preimage_iff (S := D.toSeqDom)).2 h
-    rw [D.ef_preimage_toTorus] at h
-    obtain ⟨⟨j, b, hb⟩, rfl⟩ := D.layerBondEquiv.surjective c
-    rw [DomainSeq.layerBondEquiv_apply] at h ⊢
-    obtain ⟨hb₁, hb₂⟩ := (DomainSeq.toLBond_mem_retainedLayerBonds_iff _ b hb).1 h
-    rw [← GField.toConfig_cast, DomainSeq.layerData_toLBond hr hdom _ hb hb₁ hb₂,
-      Data.toLayer_toLBond, Data.averages_apply_of_le hr _ (Fin.is_le j)]
-  · have h0 : c.scale = 0 := by
-      by_contra h0
-      exact h (retained_of_scale_pos _ _ hRM (retained_nested_wide_margin _ hΩ) c
-        (Nat.pos_of_ne_zero h0))
-    rw [support_layerData_zero _ _ c h0]
-    obtain ⟨⟨⟨j, hj⟩, b, hb⟩, rfl⟩ := D.layerBondEquiv.surjective c
-    rw [DomainSeq.layerBondEquiv_apply] at h0 ⊢
-    obtain rfl : j = 0 := h0
-    rw [Data.toLayer_toLBond, Data.averages_apply_of_le hr _ (Nat.zero_le _),
-      S.fieldAverage_zero_apply hr (Nat.zero_le _) S.cellNum_zero]
-    have h2 : BlockFormDirichlet.LayerBump.initialFine D.toSeqDom (D.toLBond (Nat.zero_le _) b hb) =
-        (b.2.cast S.cellNum_zero).cast D.size_eq_N0 := by
-      rw [Site.cast_cast]
-      exact D.crd_emb_centre (Nat.zero_le _) b.2
-    rw [h2]
-    exact Config.cast_apply_cast _ _ _ _
-
 /-! ### The lemma -/
 
 /-- **`lem:critical-expansion` at fixed numbers** (Core): on every sequence of domains `D` for the
@@ -191,7 +123,7 @@ numbers `M₁`, `R₂` of `K` and every support `W` of it (the torus included,
   `‖V(c)V₀(c)⁻¹ - 1‖ ≤ α₁` on the bonds `c` of the layers in `W`: there are an admissible gauge
   transformation `u` and a form `A` with values in `𝔤` in the Landau gauge of `U₀`, with the bounds
   `eq:landau-bounds` for `ε = C_pf α₀ + α₁`, such that `A = 𝓗(𝔟)` for the rows `(1/i) log(V V₀⁻¹)`,
-  `𝔟 = 𝖻(V, V₀)`, and `U = (e^{ia₀A}U₀)^u` on the bonds of `W` (`HasExpansionAt`).
+  `𝔟 = 𝖻(V, V₀)`, and `U = (e^{ia₀A}U₀)^u` (`HasExpansionAt`).
 
 `U₀` is not assumed critical.  A named `Prop`, as `HasSupportBackgroundField` is for
 `thm:background-field`; `exists_hasCriticalExpansion` proves it at the numbers of the Core. -/
@@ -228,15 +160,16 @@ theorem exists_hasCriticalExpansion_of_grid (hr : G.IsLogRadius r) (hG : G.LieIn
     {ϱF cBox BBox β : ℝ} (hL : 3 ≤ L) (hm₂ : 2 ≤ m₁) (hcBox : 0 < cBox)
     (hF : RetainedPlaquetteFieldsTheorem hG L m₁ R₁ ϱF cBox BBox)
     (hB : RetainedSupportedCriticalBackgroundOnGrid hG L m₁ R₁ β) :
-    ∃ (ϱ : ℝ) (Kc : CriticalExpansionNumbers), 0 < Kc.a₅ ∧ 0 < Kc.c₄' ∧ 0 < Kc.c₅ ∧ 1 ≤ Kc.Cpf ∧
-      0 ≤ Kc.B₂ ∧ ∀ K : MinimiserConstants G r L, m₁ ≤ K.eM₁ → ϱ ≤ (K.R₂ : ℝ) →
+    ∃ (ϱ : ℝ) (Kc : CriticalExpansionNumbers), 0 < Kc.a₅ ∧ 0 < Kc.c₄' ∧
+      Kc.c₄' ≤ (L : ℝ) ^ 2 * regAvgSmallConst G r L ∧ 0 < Kc.c₅ ∧ 1 ≤ Kc.Cpf ∧ 0 ≤ Kc.B₂ ∧
+      ∀ K : MinimiserConstants G r L, m₁ ≤ K.eM₁ → ϱ ≤ (K.R₂ : ℝ) →
         ∀ P : PropagatorNumbers L K.R₂, R₁ ≤ P.R₁ → HasCriticalExpansion K hr hG P Kc := by
   obtain ⟨ϱ, c, a, B₂, Cpf, hc, ha, hB₂, hCpf, hgrid⟩ :=
     exists_criticalExpansion_onGrid hG hGc hconn hL hm₂ hcBox hF hB
   have hL0 : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
   have hc₂ : 0 < regAvgSmallConst G r L := regAvgSmallConst_pos G hr.pos (by omega)
   refine ⟨ϱ, ⟨a, (L : ℝ) ^ 2 * regAvgSmallConst G r L, min (c / 2) (min r (1 / 2)), Cpf, B₂⟩, ha,
-    by positivity, lt_min (by positivity) (lt_min hr.pos (by norm_num)), hCpf, hB₂, ?_⟩
+    by positivity, le_rfl, lt_min (by positivity) (lt_min hr.pos (by norm_num)), hCpf, hB₂, ?_⟩
   rintro K hKm hKϱ P hP S e he R _ D hDK heM₁K WK Mc α₀ α₁ hα₀ hα₁ ⟨-, hs2, hs3, hs4⟩ U₀ 𝒩 h𝒩 hU₀
   -- the sequence and the support for the block size `L^{m₁}` of the grid
   have hD := hDK.mono hKm le_rfl
@@ -278,8 +211,8 @@ theorem exists_hasCriticalExpansion_of_grid (hr : G.IsLogRadius r) (hG : G.LieIn
   have hdat {U : GField G S.size}
       (hb : RetainedBaseFieldBounds hG 𝒩 (U.toConfig.cast D.size_eq_N0) α₀) :
       layerData D.toSeqDom (U.toConfig.cast D.size_eq_N0) = (Data.averages hr U).toLayer D :=
-    layerData_eq_toLayer_averages_of_mem_regularFields hr hG (D := D) hΩ hRM hW' hα₀.le hα₀2
-      (hregr hb)
+    DomainSeq.layerData_eq_toLayer_averages_of_mem_regularFields hr hG (D := D) hΩ hRM hW' hα₀.le
+      hα₀2 (hregr hb)
   have hcar (U : GField G S.size) (μ : Fin 4) (x : Site (SequenceAverages.N0 D.toSeqDom)) :
       U.toConfig.cast D.size_eq_N0 μ x ∈ G.carrier := by
     rw [← GField.toConfig_cast]
@@ -303,7 +236,7 @@ theorem exists_hasCriticalExpansion_of_grid (hr : G.IsLogRadius r) (hG : G.LieIn
     fun U hU hoff hcrit hax hV ↦ ?_⟩
   obtain ⟨-, hreg, hcrit⟩ := (isCritical_iff_supported hRM hW' hα₀.le hα₀2).1 hcrit
   rw [SupportField.toSupported_restrict, ← D.ef_preimage_toTorus] at hreg hcrit
-  have hoff' := toConfig_cast_eq_of_not_bondOf (D := D) hoff
+  have hoff' := D.toConfig_cast_eq_of_not_bondOf hoff
   have hdev (c : LBond D.toSeqDom) : ‖(((Data.averages hr U).toLayer D c *
       ((Data.averages hr U₀).toLayer D c)⁻¹ : Matˣ) : Mat) - 1‖ ≤ α₁ := by
     by_cases h : c ∈ retainedLayerBonds D.toSeqDom (S.toTorus W.sites)
@@ -312,7 +245,7 @@ theorem exists_hasCriticalExpansion_of_grid (hr : G.IsLogRadius r) (hG : G.LieIn
       simpa using hα₁
   have hB := D.dataRows_mem_rowPolydisc (V := Data.averages hr U) (V₀ := Data.averages hr U₀) hr
     (by positivity : 0 ≤ 2 * α₁) (fun c ↦ (hdev c).trans hα₁r) fun c ↦
-      (norm_dataRows_le ((hdev c).trans hα₁2)).trans (by linarith [hdev c])
+      (DomainSeq.norm_dataRows_le ((hdev c).trans hα₁2)).trans (by linarith [hdev c])
   have hmv : retainedBackgroundMovedData ((Data.averages hr U₀).toLayer D)
       (D.dataRows (Data.averages hr U) (Data.averages hr U₀)) = (Data.averages hr U).toLayer D :=
     funext fun c ↦ D.retainedBackgroundMovedData_dataRows ((hdev c).trans_lt (by linarith))
@@ -323,28 +256,33 @@ theorem exists_hasCriticalExpansion_of_grid (hr : G.IsLogRadius r) (hG : G.LieIn
 
 /-- **A critical configuration about a field of a set `𝔘(α₀)`** (Core, `lem:critical-expansion`):
 for `L ≥ 3` there are numbers `a₅, c'₄, c₅ > 0`, `C_pf ≥ 1`, `B₂ ≥ 0`, which depend on `L` and `G`
-only, thresholds `T` on the numbers of `thm:minimiser` and a range `R₁` such that
-`HasCriticalExpansion` holds for all numbers `K` beyond `T` and every range `P.R₁ ≥ R₁` of
-`thm:propagators`; such ranges exist for every such `K`. -/
+only, with `L⁻²c'₄` in the range `regAvgSmallConst` of the domain of the averages
+(`prop:relative-average-order`: `c'₄ ≤ c₂`), thresholds `T` on the numbers of `thm:minimiser` and a
+range `R₁` such that `HasCriticalExpansion` holds for all numbers `K` beyond `T` and every range
+`P.R₁ ≥ R₁` of `thm:propagators`; such ranges exist for every such `K`. -/
 theorem exists_hasCriticalExpansion [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
     (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
     ∃ (T : MinimiserThresholds) (R₁ : ℕ) (Kc : CriticalExpansionNumbers),
-      0 < Kc.a₅ ∧ 0 < Kc.c₄' ∧ 0 < Kc.c₅ ∧ 1 ≤ Kc.Cpf ∧ 0 ≤ Kc.B₂ ∧
-        ∀ K : MinimiserConstants G r L, T.Holds K →
+      0 < Kc.a₅ ∧ 0 < Kc.c₄' ∧ Kc.c₄' ≤ (L : ℝ) ^ 2 * regAvgSmallConst G r L ∧ 0 < Kc.c₅ ∧
+        1 ≤ Kc.Cpf ∧ 0 ≤ Kc.B₂ ∧ ∀ K : MinimiserConstants G r L, T.Holds K →
           (∃ P : PropagatorNumbers L K.R₂, R₁ ≤ P.R₁) ∧
             ∀ P : PropagatorNumbers L K.R₂, R₁ ≤ P.R₁ → HasCriticalExpansion K hr hG P Kc := by
+  have hc₂ : 0 < regAvgSmallConst G r L := regAvgSmallConst_pos G hr.pos (by omega)
+  have hL0 : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
   by_cases hodd : Odd L
   swap
-  · refine ⟨⟨0, L * (20 + 5 * (21 * L)) + 6, 1, fun _ _ ↦ one_pos⟩, 21 * L, ⟨1, 1, 1, 1, 0⟩,
-      one_pos, one_pos, one_pos, le_rfl, le_rfl, fun K hK ↦ ⟨⟨⟨_, le_rfl, hK.R₀_le⟩, le_rfl⟩,
+  · refine ⟨⟨0, L * (20 + 5 * (21 * L)) + 6, 1, fun _ _ ↦ one_pos⟩, 21 * L,
+      ⟨1, (L : ℝ) ^ 2 * regAvgSmallConst G r L, 1, 1, 0⟩, one_pos, by positivity, le_rfl, one_pos,
+      le_rfl, le_rfl, fun K hK ↦ ⟨⟨⟨_, le_rfl, hK.R₀_le⟩, le_rfl⟩,
         fun P _ S e he R _ D hD ↦ absurd (hD.L_eq ▸ S.odd_L) hodd⟩⟩
   obtain ⟨m₁, R₁, -, _, cBox, BBox, -, -, -, -, hm₂, hR₁, -, -, -, -, -, -, hcBox, hF, hB, -⟩ :=
     exists_retainedVariationalProblemOnSupportAt_with_grid (SeqDom.torus L hodd hL) hG
       G.isClosed_mats G.isConnected_carrier (βb := 3 / 4) (by norm_num) (by norm_num) 0
-  obtain ⟨ϱ, Kc, h₁, h₂, h₃, h₄, h₅, h⟩ := exists_hasCriticalExpansion_of_grid hr hG G.isClosed_mats
-    G.isConnected_carrier hL hm₂ hcBox hF hB
-  refine ⟨⟨m₁, max ⌈ϱ⌉₊ (L * (20 + 5 * R₁) + 6), 1, fun _ _ ↦ one_pos⟩, R₁, Kc, h₁, h₂, h₃, h₄, h₅,
-    fun K hK ↦ ⟨⟨⟨R₁, hR₁, (le_max_right _ _).trans hK.R₀_le⟩, le_rfl⟩, h K hK.e₀_le ?_⟩⟩
+  obtain ⟨ϱ, Kc, h₁, h₂, h₂', h₃, h₄, h₅, h⟩ := exists_hasCriticalExpansion_of_grid hr hG
+    G.isClosed_mats G.isConnected_carrier hL hm₂ hcBox hF hB
+  refine ⟨⟨m₁, max ⌈ϱ⌉₊ (L * (20 + 5 * R₁) + 6), 1, fun _ _ ↦ one_pos⟩, R₁, Kc, h₁, h₂, h₂',
+    h₃, h₄, h₅, fun K hK ↦ ⟨⟨⟨R₁, hR₁, (le_max_right _ _).trans hK.R₀_le⟩, le_rfl⟩,
+      h K hK.e₀_le ?_⟩⟩
   exact (Nat.le_ceil ϱ).trans (by exact_mod_cast (le_max_left _ _).trans hK.R₀_le)
 
 end CoreLean.WilsonLoop

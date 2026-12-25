@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.AverageChainRule
 public import CoreLean.WilsonLoop.Core.BoxDenominatorExtension
 public import CoreLean.WilsonLoop.Core.ComponentCubes
 public import CoreLean.WilsonLoop.Core.ConnectedPieces
@@ -95,10 +96,12 @@ public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.ChainMinimiserSetting
 public import CoreLean.WilsonLoop.Core.ChainReal
 public import CoreLean.WilsonLoop.Core.ChainSequences
+public import CoreLean.WilsonLoop.Core.CutSource
 public import CoreLean.WilsonLoop.Core.SupportBackgroundField
 public import CoreLean.WilsonLoop.Proof.TwoRunTerms
 public import CoreLean.WilsonLoop.Proof.WLConstruction
 public import CoreLean.WilsonLoop.Core.DeviationTestAction
+public import CoreLean.WilsonLoop.Core.PairData
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Linkings
 
 /-!
@@ -789,6 +792,16 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- critical, for the identity of the third link, whose base `U_{1,2}` is not critical for the
   -- sequence of the label (lem:third-link-identity)
   have _ := @exists_hasCriticalExpansion
+  -- def:background-field: at a critical base the background field is the expansion field
+  have _ := @RetainedVariational.backgroundFieldOn_eqOn_expansionFieldOn
+  -- lem:average-chain-rule: `G̃` of the sequence of the label annihilates the transposes of the
+  -- averages of the outer part of the cut sequence at the bonds next to `∂𝒴`, for lem:cut-source,
+  -- by which the source of the identity of the third link is read off the cut
+  have _ := @DomainSeq.retainedSecondProjectedGreen_QseqStar
+  -- lem:cut-source: the source `θJ + (1 - θ)Q_c^*θ₁H_c^*J₁` for two sequences
+  have _ := @DomainSeq.retainedSecondProjectedGreen_cutSource
+  -- the pair data which it assumes hold at every regular base, on every support
+  have _ := @exists_hasPairData
   -- def:gauged-move: the members of the chain at a pair are gauged moves (cor:chain-gauged,
   -- def:chain-pair): the axial gauge, the locality, the holomorphy, and the averages on the layers
   have _ := @DomainSeq.axialOnBlock_gaugedMove

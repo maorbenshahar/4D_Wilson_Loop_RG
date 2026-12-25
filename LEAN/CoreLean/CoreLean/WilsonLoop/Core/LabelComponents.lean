@@ -25,7 +25,8 @@ For a label of the order `n`:
 
 * `Label.componentAt_mem_largeComponents_iff`, `Label.componentAt_eq_empty_iff`: it is a component
   for `x ∈ Z_n`, and empty for the other sites;
-* `Label.componentAt_eq_iff`: it is the only component of `Z_n` which contains `x`;
+* `Label.componentAt_eq_iff`: it is the only component of `Z_n` which contains `x`; so two
+  components with a common site are equal (`Label.eq_of_mem_unionSites_of_mem_largeComponents`);
 * `Label.componentAt_eq_of_isConn`, `Label.existsUnique_mem_largeComponents_of_isConn`: a connected
   union of cubes of a finer grid in `Z_n` lies in exactly one component; so do the ends of a bond of
   `T^{(j)}`, `j ≤ n`, with both ends in `Z_n` (`Label.componentAt_eq_of_mem_bondsWithin`);
@@ -139,6 +140,12 @@ theorem componentAt_eq_iff {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ℓ.
     {x : Site C.size} : ℓ.componentAt x = X ↔ x ∈ (C.pi n ℓ.ord_le).unionSites X :=
   (component_eq_iff hX).trans mem_unionSites.symm
 
+/-- Two components of `Z_n` which contain a common site are equal. -/
+theorem eq_of_mem_unionSites_of_mem_largeComponents {X Y : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : X ∈ ℓ.largeComponents) (hY : Y ∈ ℓ.largeComponents) {x : Site C.size}
+    (hxX : x ∈ (C.pi n ℓ.ord_le).unionSites X) (hxY : x ∈ (C.pi n ℓ.ord_le).unionSites Y) : X = Y :=
+  ((componentAt_eq_iff hX).2 hxX).symm.trans ((componentAt_eq_iff hY).2 hxY)
+
 /-- **A connected union of cubes of a finer grid in `Z_n` lies in one component of `Z_n`**: its
 cover by cubes of `π_n` is connected (`CubeGrid.IsConn.cover`). -/
 theorem componentAt_eq_of_isConn {g : CubeGrid C.size} (hg : g.side ∣ (C.pi n ℓ.ord_le).side)
@@ -232,7 +239,7 @@ theorem eq_of_mem_bondsMeeting_largeComponents {j : ℕ} (hj : j ≤ n)
     (hbY : b ∈ C.bondsMeeting j (hj.trans ℓ.ord_le) ((C.pi n ℓ.ord_le).unionSites Y)) : X = Y := by
   obtain ⟨x, h, h'⟩ := not_disjoint_iff.1 (not_disjoint_unionSites_of_mem_bondsMeeting hj hX
     (unionSites_subset_Z_of_mem_largeComponents hY) hbX hbY)
-  exact ((componentAt_eq_iff hX).2 h).symm.trans ((componentAt_eq_iff hY).2 h')
+  exact eq_of_mem_unionSites_of_mem_largeComponents hX hY h h'
 
 /-- **A bond of `T^{(n)}` which is not Haar distributed meets a component of `Z_n`** (Core,
 `def:density`(iv)), the only one which it meets (`eq_of_mem_bondsMeeting_largeComponents`).  So it
