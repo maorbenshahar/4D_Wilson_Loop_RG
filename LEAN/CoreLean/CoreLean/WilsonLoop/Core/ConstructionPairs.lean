@@ -1,0 +1,534 @@
+module
+
+public import CoreLean.WilsonLoop.Core.InteriorEvaluationPairs
+
+/-!
+# The pairs of the constructions — the sets `𝔈_j(X; ρ)` and `𝔈_j(X; θρ)`
+
+The terms of a density are read at the pairs of the sets `𝔈_j(X; θρ) ⊂ 𝔈_j(X; ρ)` of Core
+`def:evaluation-pairs` (`Continuum Limit Drafts/BALABAN_CORE.tex`): on the domains `X ∈ 𝐃_j` of the
+terms at the scale `j`, with the layers of the label, the pairs which satisfy the explicit
+conditions (E1)–(E4) with the radii `ρ⁺` (with `θρ` for the smaller set) and are obtained by
+finitely many formations of five kinds:
+
+* (i) *minimisers*: the trivial pair, and the first representatives of the minimisers `U(B)`;
+* (ii) *configurations of a chain*: the restrictions of the pairs of the frames of the chain of an
+  `𝐑`-operation of an order `n ≥ j`, formed over a pair of `𝔈_n(Y; θρ)` in whose formation no
+  chain of an order at most `n` occurs (`def:chain-entries`, `prop:third-pair`);
+* (iii) *moved pairs* over the restriction of a pair of `𝔈_{i+1}(X'; ρ)`, `i ≥ j`;
+* (iv) *pairs with a free field* over the restriction of a pair of the kind (i) or (ii) of
+  `𝔈_i(X'; ρ)`;
+* (v) *twisted pairs* `(𝐔^s, Ad_s 𝐉)`, `s = e^{iλ}`, over the restriction of a pair of one of the
+  kinds (i)–(iv) of `𝔈_i(X'; ρ)`;
+
+and their simultaneous `G`-transforms.  Every pair carries the gauge field `U` of its base, its base
+`W` and its *field of the move* `𝔄`, with `𝐔 = e^{ia₀𝔄} W`: `𝔄 = 0` for the kinds (i) and (ii), and
+`e^{ia₀𝔄'} = e^{ia₀𝐀} e^{ia₀𝔄}` for a formation of the kinds (iii)–(v) by the field `𝐀`.  The pairs
+of the kinds (iv) and (v) belong to a set only if the current `J(W)` of the base satisfies (E4)
+with the factors of that set.
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.ConstructionKind`: the five kinds.
+* `CoreLean.WilsonLoop.PairOn.base`, `PairOn.basePair`: the base `W = e^{-ia₀𝔄}𝐔` of a pair with
+  the field of the move `𝔄`, and the pair `(W, J(W))`.
+* `CoreLean.WilsonLoop.IsMoveFieldProduct`: `e^{ia₀𝔄'} = e^{ia₀𝐀} e^{ia₀𝔄}` on the bonds of `X`.
+* `CoreLean.WilsonLoop.HasLayerDivergenceConditions`: the condition (E4) alone;
+  `HasBaseCurrentConditions`: (E4) for the current of the base.
+* `CoreLean.WilsonLoop.ConstructionClasses`: the classes of the roots of the kind (i), of the
+  configurations of the chains (kind (ii)) and of the twists (kind (v)), which later sections
+  construct.
+* `CoreLean.WilsonLoop.IsConstructionPair`: the pair, with the gauge field of its base and its field
+  of the move, is a pair of `𝔈_j(X; ρ)` of the given kind, the least order of a chain in its
+  formation being `o`.
+* `CoreLean.WilsonLoop.constructionPairs`, `CoreLean.WilsonLoop.scaledConstructionPairs`: the sets
+  `𝔈_j(X; ρ)` and `𝔈_j(X; θρ)`.
+
+## Main statements
+
+* `IsConstructionPair.hasExplicitConditions`: the explicit conditions with the radii `ρ⁺`.
+* `IsConstructionPair.moveField_eq_zero`: the field of the move of a pair of the kinds (i) and (ii)
+  is zero (so these pairs satisfy the anchor condition `eq:anchor-move`).
+* `IsConstructionPair.mono`, `constructionPairs_mono`: monotonicity in the domains, the radii and
+  the classes; `scaledConstructionPairs_subset`: `𝔈_j(X; θρ) ⊂ 𝔈_j(X; ρ)`;
+  `trivial_mem_scaledConstructionPairs`, `PairOn.gauge_mem_constructionPairs`.
+
+## Implementation notes
+
+* **The classes are parameters** (`ConstructionClasses`), as the class `𝓡` of the maintainers'
+  `EvalPair 𝓡` (`Core/EvaluationPairs.lean`) and the roots `EvaluationRoots` of the sets `𝔈°`: the
+  minimisers of the kind (i) with the conditions of `def:evaluation-pairs`(i), the configurations of
+  the chains (`def:chain-entries`, `prop:third-pair`, `prop:third-pair-base`) and the twists of
+  `lem:twist-interpolation` are constructed in later sections.  The rule of `EvaluationRoots`
+  applies: analytic statements on these sets only for the concrete classes or under a named
+  comparison with them, never with `∃` over the classes; `∀` for the structural lemmas.
+* **The label is an index.**  In the formations (ii)–(v) the sequence of the label of the new pair
+  is contained in that of the pair over which it is formed (`def:evaluation-pairs`, "the labels are
+  nested"), up to the scale of the new pair.
+* **The least order of a chain** in the formation, `o : ℕ∞` (`⊤` if there is none), is an index, so
+  that the kind (ii) asks "no chain of an order of at most `n`" of the pair over which the chain is
+  formed.  The kinds are an index, so that the kinds (iv) and (v) ask the kind of the pair over
+  which they are formed.
+* **The base** is not recorded: it is `W = e^{-ia₀𝔄}𝐔` (`PairOn.base`), continued off `X` with the
+  configuration of the pair continued by `1`; the conditions read its current at the interior bonds
+  of `X` only (`current_congr_of_eqOnBondsIn`).
+* The sets are defined pointwise, with the conditions of every stage at the single pair; the
+  families along which the Core imposes them are the subject of a sequel, as
+  `IsEvaluationFamily` is for the sets `𝔈°`.
+
+## References
+
+* Core `def:evaluation-pairs`, `eq:layer-factor-plus`, `lem:base-current`, `def:chain-entries`,
+  `prop:third-pair`, `lem:membership-twist`, `lem:twist-interpolation`, `eq:anchor-move`,
+  `def:other-terms`(iii).
+-/
+
+@[expose] public section
+
+open Finset Complex
+
+noncomputable section
+
+namespace CoreLean
+
+variable {N : ℕ}
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
+
+namespace WilsonLoop
+
+/-! ### The kinds -/
+
+/-- **The five kinds of the pairs of the constructions** (Core `def:evaluation-pairs`(i)–(v)). -/
+inductive ConstructionKind
+  /-- (i) the minimisers, and the trivial pair. -/
+  | minimiser
+  /-- (ii) the configurations of a chain. -/
+  | chain
+  /-- (iii) the moved pairs. -/
+  | moved
+  /-- (iv) the pairs with a free field. -/
+  | freeField
+  /-- (v) the twisted pairs. -/
+  | twisted
+  deriving DecidableEq
+
+namespace ConstructionKind
+
+/-- The kinds (i) and (ii), over which the free fields are formed and whose field of the move is
+zero. -/
+def IsRoot (κ : ConstructionKind) : Prop := κ = minimiser ∨ κ = chain
+
+/-- The kinds (iv) and (v), whose pairs ask the condition (E4) of the current of their base
+(`lem:base-current`). -/
+def ReadsBaseCurrent (κ : ConstructionKind) : Prop := κ = freeField ∨ κ = twisted
+
+end ConstructionKind
+
+/-! ### The base and the field of the move -/
+
+namespace PairOn
+
+variable {n : ℕ} [NeZero n] {G : GaugeGroup N} {X : Finset (Site n)}
+
+/-- **The base** `W = e^{-ia𝔄}𝐔` of a pair with the field of the move `𝔄` (Core
+`def:evaluation-pairs`: "`𝐔 = e^{ia₀𝔄} W`"), as a configuration on the torus; off the bonds of `X`
+it continues the configuration of the pair by `1`. -/
+def base (a : ℂ) (q : PairOn N X) (𝔄 : Form1 N n) : Config N n :=
+  expMul a (-𝔄) q.toConfig
+
+/-- **The pair `(W, J(W))` of the base** on the bonds of `X`. -/
+def basePair (a : ℂ) (hG : G.LieInput) (q : PairOn N X) (𝔄 : Form1 N n) : PairOn N X :=
+  ofCurrent a hG X (q.base a 𝔄)
+
+/-- The base of a pair with the field of the move zero is its configuration. -/
+@[simp]
+theorem base_zero (a : ℂ) (q : PairOn N X) : q.base a 0 = q.toConfig := by
+  simp [base]
+
+end PairOn
+
+/-- **The field of the move of a formation** (Core `def:evaluation-pairs`: "the field of the move
+`𝔄'` with `e^{ia₀𝔄'} = e^{ia₀𝐀} e^{ia₀𝔄}` on every bond"): on the bonds of `X`, the exponential
+of `𝔄'` is the exponential of the field `𝐀` of the formation times that of the field of the move
+`𝔄` of the pair over which it is formed. -/
+def IsMoveFieldProduct {n : ℕ} [NeZero n] (a : ℂ) (X : Finset (Site n)) (A 𝔄 𝔄' : Form1 N n) :
+    Prop :=
+  ∀ b ∈ bondsIn X,
+    expU ((I * a) • 𝔄' b.1 b.2) = expU ((I * a) • A b.1 b.2) * expU ((I * a) • 𝔄 b.1 b.2)
+
+/-- With the zero field the field of the move is unchanged. -/
+theorem isMoveFieldProduct_zero {n : ℕ} [NeZero n] (a : ℂ) (X : Finset (Site n))
+    (𝔄 : Form1 N n) : IsMoveFieldProduct a X 0 𝔄 𝔄 := fun b _ ↦ by
+  rw [show (0 : Form1 N n) b.1 b.2 = 0 from rfl, smul_zero]
+  ext1
+  simp
+
+variable {C : CubeSystem} {G : GaugeGroup N}
+
+/-! ### The condition (E4) -/
+
+section E4
+
+variable [NeZero N]
+
+/-- **The condition (E4)** of Core `def:evaluation-pairs` for a second entry `J` on the bonds of
+`X`, with the gauge field `U`, at the scale `j` with the layers of the label `Ω` and the bounds
+`bd`: `J = D^*_U K + D_U ψ + p` at the interior bonds of `X`, with forms whose five numbers of
+`eq:local-divergence-size` on the layer `X_m` are at most `bd.size m` (the condition `forms`, `size`
+of `IsLayerPairRep`). -/
+def HasLayerDivergenceConditions (P : PairSpaceParams N C G) (Ω : ℕ → Finset (Site C.size))
+    (bd : LayerBounds) (j : ℕ) {X : Finset (Site C.size)} (U : SupportField G X)
+    (J : bondsIn X → Mat) : Prop :=
+  ∃ F : SecondEntryForms N C.size, F.IsFormOf G (C.spacing 0) (U.extend 1).toConfig X J ∧
+    ∀ m ≤ j, F.IsOfSizeOn (U.extend 1).toConfig X (layerOf Ω j X m) m P.βd (bd.size m)
+
+/-- **(E4) for the current of the base** (Core `def:evaluation-pairs`, `lem:base-current`): the
+current `J(W)` of the base `W = e^{-ia₀𝔄}𝐔` of the pair satisfies (E4) for the scale `j` on `X`
+with the gauge field `U` of the base and the bounds `bd`. -/
+def HasBaseCurrentConditions (P : PairSpaceParams N C G) (Ω : ℕ → Finset (Site C.size))
+    (bd : LayerBounds) (j : ℕ) {X : Finset (Site C.size)} (q : PairOn N X) (U : SupportField G X)
+    (𝔄 : Form1 N C.size) : Prop :=
+  HasLayerDivergenceConditions P Ω bd j U (q.basePair ((C.spacing 0 : ℝ) : ℂ) P.setting.hG 𝔄).J
+
+variable {P : PairSpaceParams N C G} {Ω : ℕ → Finset (Site C.size)} {bd bd' : LayerBounds}
+  {j : ℕ} {X : Finset (Site C.size)} {q : PairOn N X} {U : SupportField G X}
+  {J : bondsIn X → Matrix (Fin N) (Fin N) ℂ}
+
+/-- (E4) weakens as the bounds grow. -/
+theorem HasLayerDivergenceConditions.mono (h : HasLayerDivergenceConditions P Ω bd j U J)
+    (hbd : bd.LeUpTo j bd') : HasLayerDivergenceConditions P Ω bd' j U J := by
+  obtain ⟨F, hF, hs⟩ := h
+  exact ⟨F, hF, fun m hm ↦ (hs m hm).mono_const (hbd m hm).2.1⟩
+
+/-- (E4) of the current of the base weakens as the bounds grow. -/
+theorem HasBaseCurrentConditions.mono {𝔄 : Form1 N C.size}
+    (h : HasBaseCurrentConditions P Ω bd j q U 𝔄) (hbd : bd.LeUpTo j bd') :
+    HasBaseCurrentConditions P Ω bd' j q U 𝔄 :=
+  HasLayerDivergenceConditions.mono (P := P) (U := U) h hbd
+
+/-- **The explicit conditions contain (E4)** for the second entry of the pair. -/
+theorem HasExplicitConditions.hasLayerDivergenceConditions
+    (h : HasExplicitConditions P Ω bd j q U) : HasLayerDivergenceConditions P Ω bd j U q.J :=
+  let ⟨_, F, hA⟩ := h
+  ⟨F, hA.forms, hA.size⟩
+
+end E4
+
+/-! ### The classes of the roots, of the chains and of the twists -/
+
+variable (C G) in
+/-- **The classes of the formations of the kinds (i), (ii) and (v)** of Core `def:evaluation-pairs`,
+which later sections of the Core construct:
+
+* `minimiser Ω j X`: the roots of the kind (i) on `X` at the scale `j` for the label `Ω` other than
+  the trivial pair, with the gauge fields of their bases: the restrictions to `X` of the first
+  representatives `(W₀, J(W₀))`, `W₀ = e^{ia₀ℋ(𝔟_B)}U₀`, of the minimisers `U(B)` with the
+  conditions of `def:evaluation-pairs`(i) (their base is `W₀`, their field of the move zero);
+* `chain Ω' n Y q₀ U₀ 𝔄₀ Y₁`: the pairs `(W_i, 𝕁_{W_i})` on the domain `Y₁` of the frames of the
+  chains of the `𝐑`-operations of the order `n` of a term with the label `Ω'`, formed over the pair
+  `q₀` on `Y` with the gauge field `U₀` and the field of the move `𝔄₀` (`def:chain-entries`;
+  `(R, 𝕁_R)` of `prop:third-pair`, its transform by `u♭` of `prop:third-pair-base`, and the pair of
+  the plain chain of `lem:chain-far`), with their gauge fields (their base is `W_i`, `R`, `R^{u♭}`
+  or `W^p_1`, their field of the move zero);
+* `twist i X U`: the `0`-forms `λ` of the twists `s = e^{iλ}` admitted at the scale `i` on `X` with
+  the gauge field `U`, those with the bounds of `lem:twist-interpolation` on each supporting block
+  of the sites of `X`. -/
+structure ConstructionClasses where
+  /-- The roots of the kind (i) other than the trivial pair. -/
+  minimiser : (ℕ → Finset (Site C.size)) → (j : ℕ) → (X : Finset (Site C.size)) →
+    Set (PairOn N X × SupportField G X)
+  /-- The configurations of the chains, with their gauge fields. -/
+  chain : (ℕ → Finset (Site C.size)) → (n : ℕ) → (Y : Finset (Site C.size)) → PairOn N Y →
+    SupportField G Y → Form1 N C.size → (Y₁ : Finset (Site C.size)) →
+      Set (PairOn N Y₁ × SupportField G Y₁)
+  /-- The twists admitted at a scale on a domain, with a gauge field. -/
+  twist : (i : ℕ) → (X : Finset (Site C.size)) → SupportField G X → Set (Form0 N C.size)
+
+/-- **The order of the classes**: every root, configuration and twist of `𝓚` is one of `𝓚'`. -/
+instance : Preorder (ConstructionClasses C G) where
+  le 𝓚 𝓚' := (∀ Ω j X, 𝓚.minimiser Ω j X ⊆ 𝓚'.minimiser Ω j X) ∧
+    (∀ Ω' n Y q U 𝔄 Y₁, 𝓚.chain Ω' n Y q U 𝔄 Y₁ ⊆ 𝓚'.chain Ω' n Y q U 𝔄 Y₁) ∧
+    ∀ i X U, 𝓚.twist i X U ⊆ 𝓚'.twist i X U
+  le_refl _ := ⟨fun _ _ _ ↦ subset_rfl, fun _ _ _ _ _ _ _ ↦ subset_rfl, fun _ _ _ ↦ subset_rfl⟩
+  le_trans _ _ _ h h' := ⟨fun _ _ _ ↦ (h.1 _ _ _).trans (h'.1 _ _ _),
+    fun _ _ _ _ _ _ _ ↦ (h.2.1 _ _ _ _ _ _ _).trans (h'.2.1 _ _ _ _ _ _ _),
+    fun _ _ _ ↦ (h.2.2 _ _ _).trans (h'.2.2 _ _ _)⟩
+
+/-! ### The sets -/
+
+variable [NeZero N]
+
+/-- **The conditions of `𝔈_j(X; θρ)` beyond those of `𝔈_j(X; ρ)`** (Core `def:evaluation-pairs`):
+the explicit conditions with the radii `θρ`, and for a pair of the kind (iv) or (v) the condition
+(E4) of the current of its base with these radii. -/
+def HasScaledConditions (P : PairSpaceParams N C G) (Ω : ℕ → Finset (Site C.size))
+    (R : EvaluationRadii) (κ : ConstructionKind) (j : ℕ) {X : Finset (Site C.size)}
+    (q : PairOn N X) (U : SupportField G X) (𝔄 : Form1 N C.size) : Prop :=
+  HasExplicitConditions P Ω (R.scaledBounds P.β j) j q U ∧
+    (κ.ReadsBaseCurrent → HasBaseCurrentConditions P Ω (R.scaledBounds P.β j) j q U 𝔄)
+
+/-- **The pairs of the constructions** `𝔈_j(X; ρ)` (Core `def:evaluation-pairs`):
+`IsConstructionPair P D R 𝓚 o κ Ω j X q U 𝔄` says that `q`, with the gauge field `U` of its base and
+the field of the move `𝔄`, is a pair of `𝔈_j(X; ρ)` of the kind `κ` for the label `Ω`, the least
+order of a chain in its formation being `o` (`⊤` if there is none), for the radii `R`, the domains
+`D` and the classes `𝓚`.  Every pair lies on a domain `X ∈ D j`, `j ≤ k`, and satisfies the explicit
+conditions with the radii `ρ⁺` with the gauge field of its base; it is
+
+* `trivial`, `minimiser`: the trivial pair, with the gauge field `1`, or a root of the kind (i);
+  the field of the move is zero;
+* `chain`: the restriction to `X` of a configuration `(q, U)` on `Y₁` of the chain of an operation
+  of the order `n ≥ j`, formed over a pair `q₀` of `𝔈_n(Y; θρ)` for a label `Ω'` containing `Ω`, in
+  whose formation every chain has an order `> n`; the field of the move is zero;
+* `moved`: the move (`eq:moved-pair`) of the restriction to `X` of a pair of `𝔈_{i+1}(X'; ρ)`,
+  `j ≤ i`, by a field `𝐀` and a function `ψ'` whose five numbers of `eq:shift-domain` at the scale
+  `i` are at most `ρ_{2,i}`;
+* `freeField`: a pair with a free field `𝐀` of the size `ρ_{2,i}` and a second entry of the size
+  `ρ_{0,i}/C_J` at the scale `i` over the restriction to `X` of a pair of the kind (i) or (ii) of
+  `𝔈_i(X'; ρ)`, `j ≤ i`, whose base has a current with (E4) with the radii `ρ⁺`;
+* `twisted`: the transform `(𝐔^s, Ad_s 𝐉)`, `s = e^{iλ}` with an admitted twist `λ`, of the
+  restriction to `X` of a pair of one of the kinds (i)–(iv) of `𝔈_i(X'; ρ)`, `j ≤ i`, with
+  `𝐔^s = e^{ia₀𝐀}𝐔` for a field `𝐀` with values in `𝔤^c` of the size `ρ_{2,i}`, whose base has a
+  current with (E4) with the radii `ρ⁺`;
+* `gauge`: the simultaneous `G`-transform of a pair, of its gauge field and of its field of the
+  move.
+
+In the formations (iii)–(v) the label `Ω'` of the pair over which the pair is formed contains `Ω`
+up to the scale `j`, the gauge field is the restriction of that of the pair over which the pair is
+formed, and the field of the move is `𝔄` with `e^{ia₀𝔄} = e^{ia₀𝐀} e^{ia₀𝔄'}`. -/
+inductive IsConstructionPair (P : PairSpaceParams N C G) (D : ℕ → Set (Finset (Site C.size)))
+    (R : EvaluationRadii) (𝓚 : ConstructionClasses C G) :
+    ℕ∞ → ConstructionKind → (ℕ → Finset (Site C.size)) → (j : ℕ) → (X : Finset (Site C.size)) →
+      PairOn N X → SupportField G X → Form1 N C.size → Prop
+  | trivial {Ω : ℕ → Finset (Site C.size)} {j : ℕ} {X : Finset (Site C.size)} (hXD : X ∈ D j)
+      (hj : j ≤ C.k) :
+      IsConstructionPair P D R 𝓚 ⊤ .minimiser Ω j X PairOn.trivial 1 0
+  | minimiser {Ω : ℕ → Finset (Site C.size)} {j : ℕ} {X : Finset (Site C.size)} {q : PairOn N X}
+      {U : SupportField G X} (hXD : X ∈ D j) (hj : j ≤ C.k) (hr : (q, U) ∈ 𝓚.minimiser Ω j X)
+      (h : HasExplicitConditions P Ω (R.plusBounds P.β j) j q U) :
+      IsConstructionPair P D R 𝓚 ⊤ .minimiser Ω j X q U 0
+  | chain {o₀ : ℕ∞} {κ₀ : ConstructionKind} {Ω' Ω : ℕ → Finset (Site C.size)} {n j : ℕ}
+      {Y Y₁ X : Finset (Site C.size)} {q₀ : PairOn N Y} {U₀ : SupportField G Y}
+      {𝔄₀ : Form1 N C.size} {q : PairOn N Y₁} {U : SupportField G Y₁}
+      (h₀ : IsConstructionPair P D R 𝓚 o₀ κ₀ Ω' n Y q₀ U₀ 𝔄₀)
+      (hs₀ : HasScaledConditions P Ω' R κ₀ n q₀ U₀ 𝔄₀) (ho : (n : ℕ∞) < o₀) (hjn : j ≤ n)
+      (hΩ : ∀ l ≤ j, Ω l ⊆ Ω' l) (hc : (q, U) ∈ 𝓚.chain Ω' n Y q₀ U₀ 𝔄₀ Y₁) (hXY : X ⊆ Y₁)
+      (hXD : X ∈ D j)
+      (h : HasExplicitConditions P Ω (R.plusBounds P.β j) j (q.restrict hXY)
+        (SupportField.restrict X (U.extend 1))) :
+      IsConstructionPair P D R 𝓚 n .chain Ω j X (q.restrict hXY)
+        (SupportField.restrict X (U.extend 1)) 0
+  | moved {o : ℕ∞} {κ' : ConstructionKind} {Ω' Ω : ℕ → Finset (Site C.size)} {i j : ℕ}
+      {X' X : Finset (Site C.size)} {q' : PairOn N X'} {U' : SupportField G X'}
+      {𝔄' 𝔄 : Form1 N C.size} {q : PairOn N X} (A : Form1 N C.size) (ψ : Form0 N C.size)
+      (h' : IsConstructionPair P D R 𝓚 o κ' Ω' (i + 1) X' q' U' 𝔄') (hij : j ≤ i)
+      (hXX' : X ⊆ X') (hΩ : ∀ l ≤ j, Ω l ⊆ Ω' l) (hXD : X ∈ D j)
+      (hm : (q'.restrict hXX').IsMoveBy C P.setting.hG P.βd (R.ρ₂ i) i
+        (SupportField.restrict X (U'.extend 1)) q A ψ)
+      (h𝔄 : IsMoveFieldProduct (C.spacing 0) X A 𝔄' 𝔄)
+      (h : HasExplicitConditions P Ω (R.plusBounds P.β j) j q
+        (SupportField.restrict X (U'.extend 1))) :
+      IsConstructionPair P D R 𝓚 o .moved Ω j X q (SupportField.restrict X (U'.extend 1)) 𝔄
+  | freeField {o : ℕ∞} {κ' : ConstructionKind} {Ω' Ω : ℕ → Finset (Site C.size)} {i j : ℕ}
+      {X' X : Finset (Site C.size)} {q' : PairOn N X'} {U' : SupportField G X'}
+      {𝔄' 𝔄 : Form1 N C.size} {q : PairOn N X} (A : Form1 N C.size)
+      (h' : IsConstructionPair P D R 𝓚 o κ' Ω' i X' q' U' 𝔄') (hκ : κ'.IsRoot) (hij : j ≤ i)
+      (hXX' : X ⊆ X') (hΩ : ∀ l ≤ j, Ω l ⊆ Ω' l) (hXD : X ∈ D j)
+      (hf : (q'.restrict hXX').IsFreeFieldPair C G P.βd (R.ρ₂ i) (R.ρ₀ i / R.CJ) i
+        (SupportField.restrict X (U'.extend 1)) q A)
+      (h𝔄 : IsMoveFieldProduct (C.spacing 0) X A 𝔄' 𝔄)
+      (h : HasExplicitConditions P Ω (R.plusBounds P.β j) j q
+        (SupportField.restrict X (U'.extend 1)))
+      (hb : HasBaseCurrentConditions P Ω (R.plusBounds P.β j) j q
+        (SupportField.restrict X (U'.extend 1)) 𝔄) :
+      IsConstructionPair P D R 𝓚 o .freeField Ω j X q (SupportField.restrict X (U'.extend 1)) 𝔄
+  | twisted {o : ℕ∞} {κ' : ConstructionKind} {Ω' Ω : ℕ → Finset (Site C.size)} {i j : ℕ}
+      {X' X : Finset (Site C.size)} {q' : PairOn N X'} {U' : SupportField G X'}
+      {𝔄' 𝔄 : Form1 N C.size} (lam : Form0 N C.size) (A : Form1 N C.size)
+      (h' : IsConstructionPair P D R 𝓚 o κ' Ω' i X' q' U' 𝔄') (hκ : κ' ≠ .twisted)
+      (hij : j ≤ i) (hXX' : X ⊆ X') (hΩ : ∀ l ≤ j, Ω l ⊆ Ω' l) (hXD : X ∈ D j)
+      (hlam : lam ∈ 𝓚.twist i X (SupportField.restrict X (U'.extend 1)))
+      (hU : ∀ b, ((q'.restrict hXX').gauge fun x ↦ expU (I • lam x)).U b =
+        expU ((I * C.spacing 0) • A b.1.1 b.1.2) * (q'.restrict hXX').U b)
+      (hA : ∀ b ∈ bondsIn X, A b.1 b.2 ∈ G.lieC)
+      (hsize : IsFieldOfSize C.toScales ((SupportField.restrict X (U'.extend 1)).extend 1).toConfig
+        X i (R.ρ₂ i) A)
+      (h𝔄 : IsMoveFieldProduct (C.spacing 0) X A 𝔄' 𝔄)
+      (h : HasExplicitConditions P Ω (R.plusBounds P.β j) j
+        ((q'.restrict hXX').gauge fun x ↦ expU (I • lam x)) (SupportField.restrict X (U'.extend 1)))
+      (hb : HasBaseCurrentConditions P Ω (R.plusBounds P.β j) j
+        ((q'.restrict hXX').gauge fun x ↦ expU (I • lam x)) (SupportField.restrict X (U'.extend 1))
+        𝔄) :
+      IsConstructionPair P D R 𝓚 o .twisted Ω j X
+        ((q'.restrict hXX').gauge fun x ↦ expU (I • lam x))
+        (SupportField.restrict X (U'.extend 1)) 𝔄
+  | gauge {o : ℕ∞} {κ : ConstructionKind} {Ω : ℕ → Finset (Site C.size)} {j : ℕ}
+      {X : Finset (Site C.size)} {q : PairOn N X} {U : SupportField G X} {𝔄 : Form1 N C.size}
+      (h : IsConstructionPair P D R 𝓚 o κ Ω j X q U 𝔄) (u : Site C.size → G.carrier) :
+      IsConstructionPair P D R 𝓚 o κ Ω j X (q.gauge fun x ↦ (u x : GLN)) (U.gauge u)
+        (AdF1 (fun x ↦ (u x : GLN)) 𝔄)
+
+/-- **The set `𝔈_j(X; ρ)`** (Core `def:evaluation-pairs`): the pairs on the bonds of `X` which, with
+some formation (a kind, a least order of its chains, a gauge field of the base and a field of the
+move), are pairs of the constructions for the label `Ω`. -/
+def constructionPairs (P : PairSpaceParams N C G) (D : ℕ → Set (Finset (Site C.size)))
+    (R : EvaluationRadii) (𝓚 : ConstructionClasses C G) (Ω : ℕ → Finset (Site C.size)) (j : ℕ)
+    (X : Finset (Site C.size)) : Set (PairOn N X) :=
+  {q | ∃ o κ U 𝔄, IsConstructionPair P D R 𝓚 o κ Ω j X q U 𝔄}
+
+/-- **The set `𝔈_j(X; θρ)`** (Core `def:evaluation-pairs`): the pairs of `𝔈_j(X; ρ)` with a
+formation which satisfies the explicit conditions with the radii `θρ` and, for the kinds (iv) and
+(v), the condition (E4) of the current of the base with these radii. -/
+def scaledConstructionPairs (P : PairSpaceParams N C G) (D : ℕ → Set (Finset (Site C.size)))
+    (R : EvaluationRadii) (𝓚 : ConstructionClasses C G) (Ω : ℕ → Finset (Site C.size)) (j : ℕ)
+    (X : Finset (Site C.size)) : Set (PairOn N X) :=
+  {q | ∃ o κ U 𝔄, IsConstructionPair P D R 𝓚 o κ Ω j X q U 𝔄 ∧
+    HasScaledConditions P Ω R κ j q U 𝔄}
+
+section API
+
+variable {P : PairSpaceParams N C G} {D D' : ℕ → Set (Finset (Site C.size))}
+  {R R' : EvaluationRadii} {𝓚 𝓚' : ConstructionClasses C G} {o : ℕ∞} {κ : ConstructionKind}
+  {Ω : ℕ → Finset (Site C.size)} {j : ℕ} {X : Finset (Site C.size)} {q : PairOn N X}
+  {U : SupportField G X} {𝔄 : Form1 N C.size}
+
+@[simp]
+theorem mem_constructionPairs :
+    q ∈ constructionPairs P D R 𝓚 Ω j X ↔ ∃ o κ U 𝔄, IsConstructionPair P D R 𝓚 o κ Ω j X q U 𝔄 :=
+  Iff.rfl
+
+@[simp]
+theorem mem_scaledConstructionPairs :
+    q ∈ scaledConstructionPairs P D R 𝓚 Ω j X ↔ ∃ o κ U 𝔄,
+      IsConstructionPair P D R 𝓚 o κ Ω j X q U 𝔄 ∧ HasScaledConditions P Ω R κ j q U 𝔄 :=
+  Iff.rfl
+
+/-- `𝔈_j(X; θρ) ⊂ 𝔈_j(X; ρ)`. -/
+theorem scaledConstructionPairs_subset :
+    scaledConstructionPairs P D R 𝓚 Ω j X ⊆ constructionPairs P D R 𝓚 Ω j X :=
+  fun _ ⟨o, κ, U, 𝔄, h, _⟩ ↦ ⟨o, κ, U, 𝔄, h⟩
+
+/-- The conditions with the radii `θρ` grow with the radii. -/
+theorem HasScaledConditions.mono (h : HasScaledConditions P Ω R κ j q U 𝔄) (hR : R ≤ R') :
+    HasScaledConditions P Ω R' κ j q U 𝔄 :=
+  ⟨h.1.mono_scaledBounds hR, fun hκ ↦ (h.2 hκ).mono
+    (EvaluationRadii.scaledBounds_leUpTo_of_le hR P.β_lt_one.le)⟩
+
+namespace IsConstructionPair
+
+/-- **The domain of a pair of the set is admissible** at its scale. -/
+theorem mem_domains (h : IsConstructionPair P D R 𝓚 o κ Ω j X q U 𝔄) : X ∈ D j := by
+  induction h with
+  | trivial hXD | minimiser hXD | chain _ _ _ _ _ _ _ hXD | moved _ _ _ _ _ _ hXD
+  | freeField _ _ _ _ _ _ hXD | twisted _ _ _ _ _ _ _ hXD => exact hXD
+  | gauge _ _ ih => exact ih
+
+/-- **The scale of a pair of the set is at most `k`.** -/
+theorem le_k (h : IsConstructionPair P D R 𝓚 o κ Ω j X q U 𝔄) : j ≤ C.k := by
+  induction h with
+  | trivial _ hj | minimiser _ hj => exact hj
+  | chain _ _ _ hjn _ _ _ _ _ ih => omega
+  | moved _ _ _ hij _ _ _ _ _ _ ih => omega
+  | freeField _ _ _ hij _ _ _ _ _ _ _ ih => omega
+  | twisted _ _ _ _ hij _ _ _ _ _ _ _ _ _ _ ih => omega
+  | gauge _ _ ih => exact ih
+
+/-- **A pair of the set satisfies the explicit conditions with the radii `ρ⁺`** (Core
+`def:evaluation-pairs`), with the gauge field of its base. -/
+theorem hasExplicitConditions (h : IsConstructionPair P D R 𝓚 o κ Ω j X q U 𝔄) :
+    HasExplicitConditions P Ω (R.plusBounds P.β j) j q U := by
+  induction h with
+  | trivial => exact ⟨0, 0, isLayerPairRep_trivial_plusBounds P.β_pos.le P.β_lt_one.le P.Br_nonneg⟩
+  | minimiser _ _ _ h | chain _ _ _ _ _ _ _ _ h | moved _ _ _ _ _ _ _ _ _ h
+  | freeField _ _ _ _ _ _ _ _ _ h | twisted _ _ _ _ _ _ _ _ _ _ _ _ _ h => exact h
+  | gauge h u ih => exact ih.gauge h.le_k u
+
+/-- **The field of the move of a pair of the kind (i) or (ii) is zero** (Core
+`def:evaluation-pairs`(i), (ii); `eq:anchor-move`: "the pairs of the kinds (i) and (ii), whose field
+of the move is zero, satisfy it"). -/
+theorem moveField_eq_zero (h : IsConstructionPair P D R 𝓚 o κ Ω j X q U 𝔄) (hκ : κ.IsRoot) :
+    𝔄 = 0 := by
+  induction h with
+  | trivial | minimiser | chain => rfl
+  | moved | freeField | twisted => simp [ConstructionKind.IsRoot] at hκ
+  | gauge _ u ih =>
+    rw [ih hκ]
+    funext μ x
+    simp [AdF1, Ad]
+
+/-- **The sets grow with the domains, the radii and the classes** (Core `def:evaluation-pairs`):
+every condition of a formation is a bound by the radii, and the roots, configurations and twists of
+`𝓚` are those of `𝓚'`. -/
+theorem mono (h : IsConstructionPair P D R 𝓚 o κ Ω j X q U 𝔄) (hD : ∀ i, D i ⊆ D' i)
+    (hR : R ≤ R') (h𝓚 : 𝓚 ≤ 𝓚') : IsConstructionPair P D' R' 𝓚' o κ Ω j X q U 𝔄 := by
+  have hb {Ω : ℕ → Finset (Site C.size)} {j : ℕ} {X : Finset (Site C.size)} {q : PairOn N X}
+      {U : SupportField G X} {𝔄 : Form1 N C.size}
+      (hb : HasBaseCurrentConditions P Ω (R.plusBounds P.β j) j q U 𝔄) :
+      HasBaseCurrentConditions P Ω (R'.plusBounds P.β j) j q U 𝔄 :=
+    hb.mono (EvaluationRadii.plusBounds_leUpTo_of_le hR P.β_pos.le P.β_lt_one.le)
+  induction h with
+  | trivial hXD hj => exact .trivial (hD _ hXD) hj
+  | minimiser hXD hj hr h =>
+    exact .minimiser (hD _ hXD) hj (h𝓚.1 _ _ _ hr) (h.mono_plusBounds hR)
+  | chain _ hs₀ ho hjn hΩ hc hXY hXD h ih =>
+    exact .chain ih (hs₀.mono hR) ho hjn hΩ (h𝓚.2.1 _ _ _ _ _ _ _ hc) hXY (hD _ hXD)
+      (h.mono_plusBounds hR)
+  | moved A ψ _ hij hXX' hΩ hXD hm h𝔄 h ih =>
+    exact .moved A ψ ih hij hXX' hΩ (hD _ hXD) (hm.mono (hR.2.2.1 _)) h𝔄 (h.mono_plusBounds hR)
+  | freeField A _ hκ hij hXX' hΩ hXD hf h𝔄 h hb' ih =>
+    exact .freeField A ih hκ hij hXX' hΩ (hD _ hXD)
+      (hf.mono (hR.2.2.1 _) (EvaluationRadii.ρ₀_div_CJ_le_of_le hR _)) h𝔄
+      (h.mono_plusBounds hR) (hb hb')
+  | twisted lam A _ hκ hij hXX' hΩ hXD hlam hU hA hsize h𝔄 h hb' ih =>
+    exact .twisted lam A ih hκ hij hXX' hΩ (hD _ hXD) (h𝓚.2.2 _ _ _ hlam) hU hA
+      (hsize.mono_const (hR.2.2.1 _)) h𝔄 (h.mono_plusBounds hR) (hb hb')
+  | gauge _ u ih => exact .gauge ih u
+
+end IsConstructionPair
+
+/-- **The trivial pair** is a pair of `𝔈_j(X; θρ)` on an admissible domain (Core
+`def:evaluation-pairs`(i)). -/
+theorem trivial_mem_scaledConstructionPairs (hXD : X ∈ D j) (hj : j ≤ C.k) :
+    (PairOn.trivial : PairOn N X) ∈ scaledConstructionPairs P D R 𝓚 Ω j X :=
+  ⟨⊤, .minimiser, 1, 0, .trivial hXD hj,
+    ⟨0, 0, isLayerPairRep_trivial_scaledBounds P.β_lt_one.le P.Br_nonneg⟩,
+    fun hκ ↦ by simp [ConstructionKind.ReadsBaseCurrent] at hκ⟩
+
+/-- **The trivial pair** is a pair of `𝔈_j(X; ρ)` on an admissible domain. -/
+theorem trivial_mem_constructionPairs (hXD : X ∈ D j) (hj : j ≤ C.k) :
+    (PairOn.trivial : PairOn N X) ∈ constructionPairs P D R 𝓚 Ω j X :=
+  scaledConstructionPairs_subset (trivial_mem_scaledConstructionPairs hXD hj)
+
+/-- **The sets `𝔈_j(X; ρ)` are invariant under the gauge transformations with values in `G`**
+(Core `def:evaluation-pairs`(i): "throughout this definition, the simultaneous `G`-transforms"). -/
+theorem PairOn.gauge_mem_constructionPairs (hq : q ∈ constructionPairs P D R 𝓚 Ω j X)
+    (u : Site C.size → G.carrier) :
+    q.gauge (fun x ↦ (u x : GLN)) ∈ constructionPairs P D R 𝓚 Ω j X :=
+  let ⟨o, κ, U, _, h⟩ := hq
+  ⟨o, κ, U.gauge u, _, h.gauge u⟩
+
+/-- **The sets `𝔈_j(X; ρ)` grow with the domains, the radii and the classes.** -/
+theorem constructionPairs_mono (hD : ∀ i, D i ⊆ D' i) (hR : R ≤ R') (h𝓚 : 𝓚 ≤ 𝓚') :
+    constructionPairs P D R 𝓚 Ω j X ⊆ constructionPairs P D' R' 𝓚' Ω j X :=
+  fun _ ⟨o, κ, U, 𝔄, h⟩ ↦ ⟨o, κ, U, 𝔄, h.mono hD hR h𝓚⟩
+
+/-- **The sets `𝔈_j(X; θρ)` grow with the domains, the radii and the classes.** -/
+theorem scaledConstructionPairs_mono (hD : ∀ i, D i ⊆ D' i) (hR : R ≤ R') (h𝓚 : 𝓚 ≤ 𝓚') :
+    scaledConstructionPairs P D R 𝓚 Ω j X ⊆ scaledConstructionPairs P D' R' 𝓚' Ω j X :=
+  fun _ ⟨o, κ, U, 𝔄, h, hs⟩ ↦ ⟨o, κ, U, 𝔄, h.mono hD hR h𝓚, hs.mono hR⟩
+
+/-- **The sets `𝔈_j(X; ρ)` lie in the spaces of several scales** `𝔘̃^c_j(X; ρ₀, ρ₁)` (Core
+`def:evaluation-pairs`: "the explicit conditions are the conditions of the space of
+`def:pair-space-layers`"). -/
+theorem constructionPairs_subset_layerPairSpace :
+    constructionPairs P D R 𝓚 Ω j X ⊆ layerPairSpace P Ω j X R.ρ₀ R.ρ₁ :=
+  fun _ ⟨_, _, _, _, h⟩ ↦
+    let ⟨_, _, hA⟩ := h.hasExplicitConditions
+    hA.mem_layerPairSpace_of_plusBounds
+
+end API
+
+end WilsonLoop
+
+end CoreLean
