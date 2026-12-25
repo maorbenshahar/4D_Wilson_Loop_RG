@@ -24,13 +24,22 @@ of a cube this is the hypothesis `hO` of `CoreLean.WilsonLoop.cubeTest_eq_of_isM
 
 ## Main results
 
+* `CoreLean.WilsonLoop.regAvgConst_spec_mean`: the middle bound of `eq:averaged-plaquette` for
+  the chart average, with the constant `regAvgConst`.
+* `CoreLean.WilsonLoop.plaq_blockAverage_eq_plaqAvg`: the averaged plaquette is upstream's chart
+  average `plaqAvg` when the fine plaquettes in its box are small.
 * `CoreLean.WilsonLoop.plaqDev_blockAverage_le`, `CoreLean.WilsonLoop.plaqDev_blockAverage_le_mean`:
   `prop:regular-averages`(i) for `blockAverage`, the outer and the middle bound of
   `eq:averaged-plaquette`.
+* `CoreLean.WilsonLoop.Scales.plaqCornerSites_subset_of_plaqIn_boxR`,
+  `CoreLean.WilsonLoop.Scales.hs_plaq_cast_le_of_plaqIn_boxR`: the plaquettes of `T^{(i)}` in the
+  box of a plaquette of `T^{(i+1)}` whose corners are centres in a union `W` of cells have their
+  corners in `W`, and so inherit a bound on the plaquettes with corners in `W`.
 * `CoreLean.WilsonLoop.Scales.plaqCornerSites_zero_cast`: the corners of a plaquette of `T^{(0)}`
   are those of the plaquette of the fine lattice.
-* `CoreLean.WilsonLoop.plaqDev_fieldAverage_succ_le`: (i) on `T^{(i)}`, for the plaquettes of
-  `M^{i+1}(V)` with corners in a union of cells.
+* `CoreLean.WilsonLoop.plaqDev_fieldAverage_succ_le`,
+  `CoreLean.WilsonLoop.plaqDev_fieldAverage_succ_le_mean`: (i) on `T^{(i)}`, the outer and the
+  middle bound, for the plaquettes of `M^{i+1}(V)` with corners in a union of cells.
 * `CoreLean.WilsonLoop.plaqDev_fieldAverage_le_of_cells`,
   `CoreLean.WilsonLoop.plaqDev_fieldAverage_le_two_mul_of_cells`: `prop:regular-averages`(ii):
   if the plaquettes of `V` with corners in a union `W` of cells of `T^{(j)}` are at most
@@ -346,7 +355,6 @@ theorem Scales.centre_mem_of_mem_boxR {W : Finset (Site S.size)} {j : ℕ} (hj :
     convert h4 using 2
     exact add_right_comm _ _ _
 
-omit [CompactSpace G.carrier] in
 /-- The plaquettes of `T^{(i)}` in the box of a plaquette `p'` of `T^{(i+1)}`, `i + 1 ≤ j`, read on
 `T^{(i)}`, have their corners as centres in a union `W` of cells of `T^{(j)}` if those of `p'`
 are. -/
@@ -458,6 +466,32 @@ theorem plaqDev_fieldAverage_succ_le {W : Finset (Site S.size)} {j : ℕ} (hj : 
   rw [fieldAverage_succ]
   exact plaqDev_blockAverage_le hr S.odd_L (S.two_mul_L_add_two_le (by omega)) _ hα hc hsmall y μ
     ν (S.hs_plaq_cast_le_of_plaqIn_boxR hj hW hij hP hμν hp)
+
+/-- **The step from the order `i` to the order `i + 1`, the middle bound**
+(`prop:regular-averages`(i) on `T^{(i)}`, the middle bound of `eq:averaged-plaquette`): under the
+hypotheses of `plaqDev_fieldAverage_succ_le`, the plaquette of `M^{i+1}(V)` at `p' = p_{μν}(y)`
+is at most `L⁻⁴` times the sum of the plaquettes of `M^i(V)`, read on the refinement of
+`T^{(i+1)}`, of the translates of `p'` (`plaqDev_blockAverage_le_mean`), plus `C₀ L⁴ α²`. -/
+theorem plaqDev_fieldAverage_succ_le_mean {W : Finset (Site S.size)} {j : ℕ} (hj : j ≤ S.k)
+    (hW : (S.cells j hj).IsUnion W) {i : ℕ} (hij : i + 1 ≤ j) {V : GField G S.size} {α : ℝ}
+    (hα : 0 ≤ α) (hc : α * (S.L : ℝ) ^ 2 ≤ regAvgConst G)
+    (hsmall : Real.sqrt N * (4 * (S.L : ℝ) ^ 2 * α) ≤ r)
+    (hP : ∀ p : Site (S.cellNum i) × Fin 4 × Fin 4,
+      DomainSeq.plaqCornerSites i (by omega) p ⊆ W →
+        (plaqDev (fieldAverage S hr i (by omega) V) p : ℝ) ≤ α)
+    (y : Site (S.cellNum (i + 1))) (μ ν : Fin 4)
+    (hp : DomainSeq.plaqCornerSites (i + 1) (by omega) (y, μ, ν) ⊆ W) :
+    (plaqDev (fieldAverage S hr (i + 1) (by omega) V) (y, μ, ν) : ℝ) ≤
+      ((S.L : ℝ) ^ 4)⁻¹ * ∑ x : Pts (S.L / 2), ∑ a ∈ Finset.range S.L, ∑ b ∈ Finset.range S.L,
+        (plaqDev ((fieldAverage S hr i (by omega) V).cast (S.L_mul_cellNum_succ (by omega)).symm)
+          (ofs (scaleSite S.L y) (offP (S.L / 2) x) + a • unit _ μ + b • unit _ ν, μ, ν) : ℝ) +
+        2 ^ 27 * N * (S.L : ℝ) ^ 4 * α ^ 2 := by
+  rcases eq_or_ne μ ν with rfl | hμν
+  · simp only [coe_plaqDev, plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
+    positivity
+  rw [fieldAverage_succ]
+  exact plaqDev_blockAverage_le_mean hr S.odd_L (S.two_mul_L_add_two_le (by omega)) _ hα hc
+    hsmall y μ ν (S.hs_plaq_cast_le_of_plaqIn_boxR hj hW hij hP hμν hp)
 
 end Orders
 

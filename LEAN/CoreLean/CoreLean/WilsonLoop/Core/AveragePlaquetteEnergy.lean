@@ -33,8 +33,11 @@ blocks `B(Ly)` partition the fine lattice.
 * `CoreLean.WilsonLoop.sqrt_sum_sq_plaqDev_blockAverage_le`: the step for one average.
 * `CoreLean.WilsonLoop.sum_filter_plaqCorners_le_sum_plaquettesIn`: the plaquettes of one
   orientation among the positive plaquettes.
+* `CoreLean.WilsonLoop.Scales.plaqSitesIn_mono`: `plaqSitesIn` is monotone in the set.
 * `CoreLean.WilsonLoop.Scales.card_plaqSitesIn_unionSites_le`: a union of `m` cells of `T^{(j)}`
-  holds at most `m L^{4(j-l)}` plaquettes of `T^{(l)}` of an orientation.
+  holds at most `m L^{4(j-l)}` plaquettes of `T^{(l)}` of an orientation;
+  `CoreLean.WilsonLoop.Scales.sqrt_card_plaqSitesIn_unionSites_le`: for `m ≤ 4`, the square root
+  of the count is at most `2 L^{2(j-l)}`.
 * `CoreLean.WilsonLoop.Scales.sqrt_sum_sq_plaqDev_fieldAverage_succ_le`: the step from the order
   `l` to the order `l + 1`, over the plaquettes of an orientation whose corners are centres in a
   union of cells.
@@ -145,7 +148,7 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 /-- **The energy of the plaquettes of one average** (Core, the step of the proof of
 `lem:coarse-plaquette-action`): for an odd `L`, let `Y` be a set of points of the coarse lattice
 and `Z` a set of fine sites such that, for `y ∈ Y`, the plaquettes of a gauge field `X` of the
-fine lattice in the box `Δ(p')` of `p' = p_{μν}(y)`, `μ ≠ ν`, are at most `α` in the
+fine lattice in the box `Δ(p')` of `p' = p_{μν}(y)` are at most `α` in the
 Hilbert–Schmidt norm, with `α L² ≤ c_*` and `√N · 4L² α ≤ r_G`, and the fine plaquettes
 `p_{μν}(z)` in `Δ(p')` have `z ∈ Z`.  Then, with `d(X)(z) = |X(∂p_{μν}(z)) - 1|`,
 `‖d(M(X))‖_{ℓ²(Y)} ≤ ‖d(X)‖_{ℓ²(Z)} + |Y|^{1/2} C₀ L⁴ α²`, `C₀ = 2²⁷ N`: the middle bound
@@ -156,7 +159,7 @@ the translates of at most `L²` pairs `(p', x)`
 theorem sqrt_sum_sq_plaqDev_blockAverage_le {L : ℕ} [NeZero (L * n)] (hL : Odd L)
     (hn : 2 * L + 2 ≤ L * n) (X : GField G (L * n)) {α : ℝ} (hα : 0 ≤ α)
     (hc : α * (L : ℝ) ^ 2 ≤ regAvgConst G) (hsmall : Real.sqrt N * (4 * (L : ℝ) ^ 2 * α) ≤ r)
-    {μ ν : Fin 4} (hμν : μ ≠ ν) {Y : Finset (Site n)} {Z : Finset (Site (L * n))}
+    {μ ν : Fin 4} {Y : Finset (Site n)} {Z : Finset (Site (L * n))}
     (hP : ∀ y ∈ Y, ∀ μ' ν' z,
       PlaqIn (boxR (scaleSite L y) (loD (L / 2)) (hiD (L / 2) μ ν)) μ' ν' z →
         hs (((plaq X.toConfig μ' ν' z : GLN) : Mat) - 1) ≤ α)
@@ -165,6 +168,11 @@ theorem sqrt_sum_sq_plaqDev_blockAverage_le {L : ℕ} [NeZero (L * n)] (hL : Odd
     √(∑ y ∈ Y, (plaqDev (blockAverage G hr L X) (y, μ, ν) : ℝ) ^ 2) ≤
       √(∑ z ∈ Z, (plaqDev X (z, μ, ν) : ℝ) ^ 2) +
         √(#Y : ℝ) * (2 ^ 27 * N * (L : ℝ) ^ 4 * α ^ 2) := by
+  rcases eq_or_ne μ ν with rfl | hμν
+  · simp only [coe_plaqDev, LatticePaths.plaq_self, Units.val_one, sub_self,
+      CoreLean.SupportCont.hs_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+      sum_const_zero, Real.sqrt_zero]
+    positivity
   obtain ⟨h, rfl⟩ := hL
   have hh : (2 * h + 1) / 2 = h := by omega
   set F : Site ((2 * h + 1) * n) → ℝ := fun z ↦ (plaqDev X (z, μ, ν) : ℝ)
@@ -257,6 +265,11 @@ theorem Scales.mem_plaqSitesIn {l : ℕ} {hl : l ≤ S.k} {W : Finset (Site S.si
     y ∈ S.plaqSitesIn l hl W μ ν ↔ DomainSeq.plaqCornerSites l hl (y, μ, ν) ⊆ W := by
   simp [Scales.plaqSitesIn]
 
+/-- The plaquettes with corners in a set are plaquettes with corners in every larger set. -/
+theorem Scales.plaqSitesIn_mono {l : ℕ} {hl : l ≤ S.k} {W W' : Finset (Site S.size)}
+    (h : W ⊆ W') (μ ν : Fin 4) : S.plaqSitesIn l hl W μ ν ⊆ S.plaqSitesIn l hl W' μ ν :=
+  fun _ hy ↦ Scales.mem_plaqSitesIn.2 ((Scales.mem_plaqSitesIn.1 hy).trans h)
+
 /-- The plaquettes of `T^{(0)}` of an orientation with corners in `W` are the fine plaquettes of
 that orientation with corners in `W`, with the coordinates read on `T^{(0)}`. -/
 theorem Scales.plaqSitesIn_zero (W : Finset (Site S.size)) (μ ν : Fin 4) :
@@ -299,6 +312,20 @@ theorem Scales.card_plaqSitesIn_unionSites_le {j : ℕ} (hj : j ≤ S.k)
         rw [CubeGrid.card_pointsIn_unionSites hdvd, Scales.cells_side, Scales.cells_side,
           Nat.pow_div hlj S.L_pos]
 
+/-- **A union of at most four cells of `T^{(j)}`** (the cells of the corners of a plaquette)
+holds at most `(2 L^{2(j - l)})²` plaquettes of `T^{(l)}` of an orientation, `l ≤ j`
+(`Scales.card_plaqSitesIn_unionSites_le`). -/
+theorem Scales.sqrt_card_plaqSitesIn_unionSites_le {j : ℕ} (hj : j ≤ S.k)
+    {X : Finset (S.cells j hj).Idx} (hX : #X ≤ 4) {l : ℕ} (hlj : l ≤ j) (μ ν : Fin 4) :
+    √(#(S.plaqSitesIn l (by omega) ((S.cells j hj).unionSites X) μ ν) : ℝ) ≤
+      2 * ((S.L : ℝ) ^ 2) ^ (j - l) := by
+  refine Real.sqrt_le_iff.2 ⟨by positivity, ?_⟩
+  calc (#(S.plaqSitesIn l (by omega) ((S.cells j hj).unionSites X) μ ν) : ℝ)
+      ≤ (#X * (S.L ^ (j - l)) ^ 4 : ℕ) := by
+        exact_mod_cast S.card_plaqSitesIn_unionSites_le hj X hlj μ ν
+    _ ≤ (4 * (S.L ^ (j - l)) ^ 4 : ℕ) := by gcongr
+    _ = (2 * ((S.L : ℝ) ^ 2) ^ (j - l)) ^ 2 := by push_cast; ring
+
 /-- **The energy of the plaquettes from the order `l` to the order `l + 1`** (Core, the step of
 the proof of `lem:coarse-plaquette-action`): let `W` be a union of cells of `T^{(j)}`,
 `l + 1 ≤ j`, and let the plaquettes of `M^l(V)` whose corners are centres in `W` be at most
@@ -329,7 +356,7 @@ theorem Scales.sqrt_sum_sq_plaqDev_fieldAverage_succ_le {W : Finset (Site S.size
   have h2 : S.L * S.cellNum (l + 1) = S.cellNum l := S.L_mul_cellNum_succ (by omega)
   rw [fieldAverage_succ]
   refine (sqrt_sum_sq_plaqDev_blockAverage_le hr S.odd_L (S.two_mul_L_add_two_le (by omega)) _
-    hβ hc hsmall hμν (Z := (S.plaqSitesIn l (by omega) W μ ν).map (Site.castEquiv h2.symm))
+    hβ hc hsmall (Z := (S.plaqSitesIn l (by omega) W μ ν).map (Site.castEquiv h2.symm))
     (fun y hy ↦ S.hs_plaq_cast_le_of_plaqIn_boxR hj hW hlj hP hμν
       (Scales.mem_plaqSitesIn.1 hy))
     (fun y hy z hz ↦ by

@@ -1830,6 +1830,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Pos
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.SumSq
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Field.Slack
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.GroupWithZero.Basic
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Ring.GeomSum
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Round
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Sub.AbsDiff
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Periodic

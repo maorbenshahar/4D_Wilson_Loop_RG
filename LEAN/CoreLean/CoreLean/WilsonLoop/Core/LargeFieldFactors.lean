@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.AveragePlaquetteEnergy
 public import CoreLean.WilsonLoop.Core.AxialSmallnessBetween
 public import CoreLean.WilsonLoop.Core.MeanTransport
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Ring.GeomSum
 
 /-!
 # The large-field factors — the action above a coarse plaquette and two fields on a coarse bond
@@ -82,7 +83,8 @@ over the positive plaquettes with corners in `W`, `C₀ = 2²⁷ N` and `C_A = 8
 The proof is the Core's: on the union `Δ` of the four cells of the corners of `p'`, the `ℓ²` norms
 of the plaquettes of an orientation of `M^l(U)` grow by at most `|plaqSitesIn l| ^ {1/2} C₀ L⁴ α_l²`
 from one order to the next (`Scales.sqrt_sum_sq_plaqDev_fieldAverage_le_add`), with at most
-`4 L^{4(j-l)}` plaquettes at the order `l`; these errors sum to at most `9 C₀ α²`. -/
+`4 L^{4(j-l)}` plaquettes at the order `l` (`Scales.sqrt_card_plaqSitesIn_unionSites_le`); these
+errors sum to at most `9 C₀ α²` (`eight_mul_sum_range_pow_succ_le`). -/
 theorem half_sq_plaqDev_fieldAverage_sub_le_sum_sq [NeZero N] {j : ℕ} (hj : j ≤ S.k)
     {W : Finset (Site S.size)} (hW : (S.cells j hj).IsUnion W)
     (p' : Site (S.cellNum j) × Fin 4 × Fin 4) (hp' : DomainSeq.plaqCornerSites j hj p' ⊆ W)
@@ -135,44 +137,27 @@ theorem half_sq_plaqDev_fieldAverage_sub_le_sum_sq [NeZero N] {j : ℕ} (hj : j 
   have hc : ∀ i (hi : i + 1 ≤ j), √(#(S.plaqSitesIn (i + 1) (by omega) Δ μ ν) : ℝ) *
       (C₀ * (S.L : ℝ) ^ 4 * (2 * (ε * t ^ i)) ^ 2) ≤ 8 * C₀ * ε ^ 2 * t ^ (j + i + 1) := by
     intro i hi
-    obtain ⟨m, rfl⟩ : ∃ m, j = i + 1 + m := ⟨j - (i + 1), by omega⟩
-    have hcard : (#(S.plaqSitesIn (i + 1) (by omega) Δ μ ν) : ℝ) ≤ (2 * t ^ m) ^ 2 := by
-      have h := S.card_plaqSitesIn_unionSites_le hj X (l := i + 1) (by omega) μ ν
-      rw [show i + 1 + m - (i + 1) = m by omega] at h
-      have h' : (#(S.plaqSitesIn (i + 1) (by omega) Δ μ ν) : ℝ) ≤ 4 * ((S.L : ℝ) ^ m) ^ 4 := by
-        calc (#(S.plaqSitesIn (i + 1) (by omega) Δ μ ν) : ℝ) ≤ (#X * (S.L ^ m) ^ 4 : ℕ) := by
-              exact_mod_cast h
-          _ ≤ (4 * (S.L ^ m) ^ 4 : ℕ) := by gcongr
-          _ = 4 * ((S.L : ℝ) ^ m) ^ 4 := by push_cast; ring
-      calc _ ≤ 4 * ((S.L : ℝ) ^ m) ^ 4 := h'
-        _ = (2 * t ^ m) ^ 2 := by rw [ht_def]; ring
-    have hsq : √(#(S.plaqSitesIn (i + 1) (by omega) Δ μ ν) : ℝ) ≤ 2 * t ^ m :=
-      Real.sqrt_le_iff.2 ⟨by positivity, hcard⟩
-    calc √(#(S.plaqSitesIn (i + 1) (by omega) Δ μ ν) : ℝ) *
-          (C₀ * (S.L : ℝ) ^ 4 * (2 * (ε * t ^ i)) ^ 2)
-        ≤ 2 * t ^ m * (C₀ * (S.L : ℝ) ^ 4 * (2 * (ε * t ^ i)) ^ 2) := by gcongr
-      _ = 8 * C₀ * ε ^ 2 * t ^ (i + 1 + m + i + 1) := by
-        rw [show (S.L : ℝ) ^ 4 = t ^ 2 by rw [ht_def]; ring]
+    have hsq := S.sqrt_card_plaqSitesIn_unionSites_le hj hcardX hi μ ν
+    calc _ ≤ 2 * t ^ (j - (i + 1)) * (C₀ * (S.L : ℝ) ^ 4 * (2 * (ε * t ^ i)) ^ 2) := by gcongr
+      _ = 8 * C₀ * ε ^ 2 * t ^ (j + i + 1) := by
+        obtain ⟨m, rfl⟩ : ∃ m, j = i + 1 + m := ⟨j - (i + 1), by omega⟩
+        rw [show i + 1 + m - (i + 1) = m by omega,
+          show (S.L : ℝ) ^ 4 = t ^ 2 by rw [ht_def]; ring]
         ring
   have hchain := S.sqrt_sum_sq_plaqDev_fieldAverage_le_add hr hj hΔ hε0 (by
       rw [hεj]
       linarith) (fun x ν ρ hx ↦ hU x ν ρ (hx.trans hΔW)) μ ν hc j le_rfl
   -- The sum of the errors is at most `9 C₀ ε² L^{4j} = 9 C₀ α²`.
-  have hgeom : ∀ l, ∑ i ∈ range l, 8 * C₀ * ε ^ 2 * t ^ (j + i + 1) ≤
-      9 * C₀ * ε ^ 2 * t ^ (j + l) := by
-    intro l
-    induction l with
-    | zero => rw [range_zero, sum_empty]; positivity
-    | succ l ih =>
-      rw [sum_range_succ, show j + (l + 1) = j + l + 1 by omega, pow_succ t (j + l)]
-      have h0 : 0 ≤ C₀ * ε ^ 2 * t ^ (j + l) := by positivity
-      nlinarith [mul_le_mul_of_nonneg_left ht h0]
   have hT0 : 0 ≤ ∑ i ∈ range j, 8 * C₀ * ε ^ 2 * t ^ (j + i + 1) :=
     sum_nonneg fun _ _ ↦ by positivity
   have hT : ∑ i ∈ range j, 8 * C₀ * ε ^ 2 * t ^ (j + i + 1) ≤ 9 * C₀ * α ^ 2 := by
-    refine (hgeom j).trans_eq ?_
-    rw [← hεj, show j + j = j * 2 by ring, pow_mul]
-    ring
+    calc ∑ i ∈ range j, 8 * C₀ * ε ^ 2 * t ^ (j + i + 1)
+        = C₀ * ε ^ 2 * t ^ j * (8 * ∑ i ∈ range j, t ^ (i + 1)) := by
+          rw [mul_sum, mul_sum]
+          exact sum_congr rfl fun i _ ↦ by ring
+      _ ≤ C₀ * ε ^ 2 * t ^ j * (9 * t ^ j) :=
+          mul_le_mul_of_nonneg_left (eight_mul_sum_range_pow_succ_le ht j) (by positivity)
+      _ = 9 * C₀ * α ^ 2 := by rw [← hεj]; ring
   set T := ∑ i ∈ range j, 8 * C₀ * ε ^ 2 * t ^ (j + i + 1)
   -- `|M^j(U)(∂p') - 1|` is one of the terms at the order `j`.
   set d := (plaqDev (fieldAverage S hr j hj U) (y', μ, ν) : ℝ)
