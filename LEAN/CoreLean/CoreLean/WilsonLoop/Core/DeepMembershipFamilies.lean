@@ -95,23 +95,23 @@ theorem IsEvaluationFamily.exists_restrict {ι : Type*} [Finite ι] {F : Formati
     exact ⟨_, .chainRoot hXD hXint hjk (hφ.restrict hXY)
       (fun z hz ↦ ρ.chainRestrict_restrict hXY hjm.le (hr z hz))
       (fun z hz ↦ (E z hz).plusBounds_of_scaledBounds), E, fun _ _ _ ↦ rfl, fun _ _ _ _ ↦ rfl⟩
-  | @move m i Y X' φ' U' φ hij hYX' hYD hY h' A ψ hA hψ hAr hψr hφ hm hE _ =>
+  | @move m i Y X' φ' U' φ A ψ hij hYX' hYD hY h' hA hψ hAr hψr hφ hm hE _ =>
     have hik : i ≤ C.k := by have := h'.le_k; omega
     rw [SupportField.restrict_restrict_extend hXY]
     have E z (hz : z ∈ F) := (hE z hz).deepRestrict hXY (hij.trans hik) hY hΩ hjm h₀ h₁
     simp only [SupportField.restrict_restrict_extend hXY] at E
     have H z (hz : z ∈ F) := (hm z hz).restrict_of_subset hXY hYX'
       (h'.hasExplicitConditions hz) hik (E z hz)
-    exact ⟨_, .move (hjm.le.trans hij) (hXY.trans hYX') hXD hXint h' A ψ hA hψ hAr hψr
+    exact ⟨_, .move A ψ (hjm.le.trans hij) (hXY.trans hYX') hXD hXint h' hA hψ hAr hψr
       ((h'.isFormationFamily.restrict (hXY.trans hYX')).move P.setting.hG _ hA hAr hψ hψr)
       (fun z hz ↦ (H z hz).1) (fun z hz ↦ (H z hz).2.1.plusBounds_of_scaledBounds),
       fun z hz ↦ (H z hz).2.1, fun z hz ↦ (H z hz).2.2.1, fun z hz ↦ (H z hz).2.2.2⟩
-  | @freeField m i Y X' φ' U' φ hij hYX' hYD hY h' hr A hA hAr hφ hf hE _ =>
+  | @freeField m i Y X' φ' U' φ A hij hYX' hYD hY h' hr hA hAr hφ hf hE _ =>
     have hik : i ≤ C.k := h'.le_k
     rw [SupportField.restrict_restrict_extend hXY]
     have E z (hz : z ∈ F) := (hE z hz).deepRestrict hXY (hij.trans hik) hY hΩ hjm h₀ h₁
     simp only [SupportField.restrict_restrict_extend hXY] at E
-    exact ⟨_, .freeField (hjm.le.trans hij) (hXY.trans hYX') hXD hXint h' hr A hA hAr
+    exact ⟨_, .freeField A (hjm.le.trans hij) (hXY.trans hYX') hXD hXint h' hr hA hAr
       (hφ.restrict hXY) (fun z hz ↦ (hf z hz).restrict_of_subset hXY hYX' hik)
       (fun z hz ↦ (E z hz).plusBounds_of_scaledBounds), E, fun _ _ _ ↦ rfl, fun _ _ _ _ ↦ rfl⟩
   | @gauge m Y φ U h u ih =>

@@ -516,26 +516,6 @@ theorem HasExplicitConditions.deepRestrict [NeZero N] {P : PairSpaceParams N C G
   ⟨A', F, (hA.restrict hXY hm).deepRestrict P.β_pos.le P.β_lt_one.le P.βd_pos.le P.Br_nonneg hΩ
     hjm (hY.mono hXY) h₀ h₁⟩
 
-/-- **The explicit conditions with the radii `θρ̄` give those with the radii `ρ̄⁺`**
-(`IsLayerPairRep.plusBounds_of_scaledBounds`). -/
-theorem HasExplicitConditions.plusBounds_of_scaledBounds [NeZero N] {P : PairSpaceParams N C G}
-    {Ω : ℕ → Finset (Site C.size)} {R : EvaluationRadii} {j : ℕ} {X : Finset (Site C.size)}
-    {q : PairOn N X} {U : SupportField G X}
-    (h : HasExplicitConditions P Ω (R.scaledBounds P.β j) j q U) :
-    HasExplicitConditions P Ω (R.plusBounds P.β j) j q U :=
-  let ⟨A', F, hA⟩ := h
-  ⟨A', F, hA.plusBounds_of_scaledBounds P.β_pos.le P.β_lt_one.le P.Br_nonneg⟩
-
-/-- **The explicit conditions are invariant under the gauge transformations with values in `G`**
-(`IsLayerPairRep.gauge`). -/
-theorem HasExplicitConditions.gauge [NeZero N] {P : PairSpaceParams N C G}
-    {Ω : ℕ → Finset (Site C.size)} {bd : LayerBounds} {j : ℕ} {X : Finset (Site C.size)}
-    {q : PairOn N X} {U : SupportField G X} (h : HasExplicitConditions P Ω bd j q U)
-    (hj : j ≤ C.k) (u : Site C.size → G.carrier) :
-    HasExplicitConditions P Ω bd j (q.gauge fun x ↦ (u x : GLN)) (U.gauge u) :=
-  let ⟨_, _, hA⟩ := h
-  ⟨_, _, hA.gauge hj u⟩
-
 /-- **Agreement with a restriction up to the second entry at the bonds which are not interior is
 preserved by the gauge transformations.** -/
 theorem PairOn.gauge_agree_restrict {X Y : Finset (Site C.size)} (hXY : X ⊆ Y) {q₀ : PairOn N X}

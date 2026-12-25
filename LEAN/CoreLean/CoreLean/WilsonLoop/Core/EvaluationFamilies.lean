@@ -181,10 +181,9 @@ inductive IsEvaluationFamily (P : PairSpaceParams N C G) (Ω : ℕ → Finset (S
       (h : ∀ z ∈ F, HasExplicitConditions P Ω (R.plusBounds P.β j) j (φ z) U) :
       IsEvaluationFamily P Ω D R ρ F j X φ U
   | move {j i : ℕ} {X X' : Finset (Site C.size)} {φ' : (ι → ℂ) → PairOn N X'}
-      {U' : SupportField G X'} {φ : (ι → ℂ) → PairOn N X} (hij : j ≤ i) (hXX' : X ⊆ X')
-      (hXD : X ∈ D j) (hX : IsInteriorDomain C Ω j X)
-      (h' : IsEvaluationFamily P Ω D R ρ F (i + 1) X' φ' U')
-      (A : (ι → ℂ) → Form1 N C.size) (ψ : (ι → ℂ) → Form0 N C.size)
+      {U' : SupportField G X'} {φ : (ι → ℂ) → PairOn N X} (A : (ι → ℂ) → Form1 N C.size)
+      (ψ : (ι → ℂ) → Form0 N C.size) (hij : j ≤ i) (hXX' : X ⊆ X') (hXD : X ∈ D j)
+      (hX : IsInteriorDomain C Ω j X) (h' : IsEvaluationFamily P Ω D R ρ F (i + 1) X' φ' U')
       (hA : DifferentiableOn ℂ A F) (hψ : DifferentiableOn ℂ ψ F)
       (hAr : ∀ z ∈ F, star z = z → ∀ μ x, A z μ x ∈ G.lie)
       (hψr : ∀ z ∈ F, star z = z → ∀ x, ψ z x ∈ G.lie)
@@ -195,11 +194,10 @@ inductive IsEvaluationFamily (P : PairSpaceParams N C G) (Ω : ℕ → Finset (S
         (SupportField.restrict X (U'.extend 1))) :
       IsEvaluationFamily P Ω D R ρ F j X φ (SupportField.restrict X (U'.extend 1))
   | freeField {j i : ℕ} {X X' : Finset (Site C.size)} {φ' : (ι → ℂ) → PairOn N X'}
-      {U' : SupportField G X'} {φ : (ι → ℂ) → PairOn N X} (hij : j ≤ i) (hXX' : X ⊆ X')
-      (hXD : X ∈ D j) (hX : IsInteriorDomain C Ω j X)
+      {U' : SupportField G X'} {φ : (ι → ℂ) → PairOn N X} (A : (ι → ℂ) → Form1 N C.size)
+      (hij : j ≤ i) (hXX' : X ⊆ X') (hXD : X ∈ D j) (hX : IsInteriorDomain C Ω j X)
       (h' : IsEvaluationFamily P Ω D R ρ F i X' φ' U')
-      (hr : ∀ z ∈ F, ρ.IsMinimiserRoot i (φ' z) U')
-      (A : (ι → ℂ) → Form1 N C.size) (hA : DifferentiableOn ℂ A F)
+      (hr : ∀ z ∈ F, ρ.IsMinimiserRoot i (φ' z) U') (hA : DifferentiableOn ℂ A F)
       (hAr : ∀ z ∈ F, star z = z → ∀ μ x, A z μ x ∈ G.lie)
       (hφ : PairOn.IsFormationFamily G F φ)
       (hf : ∀ z ∈ F, ((φ' z).restrict hXX').IsFreeFieldPair C G P.βd (R.ρ₂ i) (R.ρ₀ i / R.CJ) i
@@ -236,26 +234,24 @@ variable {P : PairSpaceParams N C G} {Ω : ℕ → Finset (Site C.size)}
   {j : ℕ} {X : Finset (Site C.size)} {U : SupportField G X} {ι κ : Type*}
   {F : FormationDomain ι} {φ : (ι → ℂ) → PairOn N X}
 
-/-- **The explicit conditions with the radii `ρ⁺` grow with the radii.** -/
-theorem HasExplicitConditions.mono_plusBounds {q : PairOn N X} (hR : R ≤ R')
-    (h : HasExplicitConditions P Ω (R.plusBounds P.β j) j q U) :
-    HasExplicitConditions P Ω (R'.plusBounds P.β j) j q U :=
-  let ⟨A', F, hA⟩ := h
-  ⟨A', F, hA.mono P.Br_nonneg
-    (EvaluationRadii.plusBounds_leUpTo_of_le hR P.β_pos.le P.β_lt_one.le)⟩
+/-- The pairs of `𝔈°_j(X; ρ̄)` are the values of the families. -/
+@[simp]
+theorem mem_evaluationFamilyPairs {q : PairOn N X} :
+    q ∈ evaluationFamilyPairs P Ω D R ρ j X ↔
+      ∃ (ι : Type) (_ : Finite ι) (F : FormationDomain ι) (φ : (ι → ℂ) → PairOn N X)
+        (U : SupportField G X), IsEvaluationFamily P Ω D R ρ F j X φ U ∧ ∃ z ∈ F, φ z = q :=
+  Iff.rfl
 
-/-- **The explicit conditions with the radii `θρ̄` grow with the radii.** -/
-theorem HasExplicitConditions.mono_scaledBounds {q : PairOn N X} (hR : R ≤ R')
-    (h : HasExplicitConditions P Ω (R.scaledBounds P.β j) j q U) :
-    HasExplicitConditions P Ω (R'.scaledBounds P.β j) j q U :=
-  let ⟨A', F, hA⟩ := h
-  ⟨A', F, hA.mono P.Br_nonneg (EvaluationRadii.scaledBounds_leUpTo_of_le hR P.β_lt_one.le)⟩
-
-/-- **The size `ρ_{0,i}/C_J` of the second entries of the free fields grows with the radii.** -/
-theorem EvaluationRadii.ρ₀_div_CJ_le_of_le (hR : R ≤ R') (i : ℕ) :
-    R.ρ₀ i / R.CJ ≤ R'.ρ₀ i / R'.CJ := by
-  rw [hR.2.2.2.1]
-  exact div_le_div_of_nonneg_right (hR.1 _) (zero_le_one.trans R'.one_le_CJ)
+/-- The pairs of `𝔈°_j(X; θρ̄)` are the values of the families which satisfy the explicit
+conditions with the radii `θρ̄` throughout. -/
+@[simp]
+theorem mem_scaledEvaluationFamilyPairs {q : PairOn N X} :
+    q ∈ scaledEvaluationFamilyPairs P Ω D R ρ j X ↔
+      ∃ (ι : Type) (_ : Finite ι) (F : FormationDomain ι) (φ : (ι → ℂ) → PairOn N X)
+        (U : SupportField G X), IsEvaluationFamily P Ω D R ρ F j X φ U ∧
+          (∀ z ∈ F, HasExplicitConditions P Ω (R.scaledBounds P.β j) j (φ z) U) ∧
+            ∃ z ∈ F, φ z = q :=
+  Iff.rfl
 
 namespace IsEvaluationFamily
 
@@ -267,9 +263,9 @@ theorem isEvaluationPair (h : IsEvaluationFamily P Ω D R ρ F j X φ U) {z : ι
   | trivial hXD hX hj => exact .trivial hXD hX hj
   | minimiser hXD hX hj _ hr h => exact .minimiser hXD hX hj (hr z hz) (h z hz)
   | chainRoot hXD hX hj _ hr h => exact .chainRoot hXD hX hj (hr z hz) (h z hz)
-  | move hij hXX' hXD hX _ A ψ _ _ _ _ _ hm h ih =>
+  | move A ψ hij hXX' hXD hX _ _ _ _ _ _ hm h ih =>
     exact .move hij hXX' hXD hX ih ⟨A z, ψ z, hm z hz⟩ (h z hz)
-  | freeField hij hXX' hXD hX _ hr A _ _ _ hf h ih =>
+  | freeField A hij hXX' hXD hX _ hr _ _ _ hf h ih =>
     exact .freeField (A z) hij hXX' hXD hX ih (hr z hz) (hf z hz) (h z hz)
   | gauge _ u ih => exact .gauge ih u
 
@@ -322,13 +318,13 @@ theorem comp [Finite ι] [Finite κ] (h : IsEvaluationFamily P Ω D R ρ F j X �
   | chainRoot hXD hX hj hφ hr h =>
     exact .chainRoot hXD hX hj (hφ.comp g) (fun z hz ↦ hr _ (g.mapsTo hz))
       fun z hz ↦ h _ (g.mapsTo hz)
-  | move hij hXX' hXD hX _ A ψ hA hψ hAr hψr hφ hm h ih =>
-    exact .move hij hXX' hXD hX ih (A ∘ g) (ψ ∘ g) (hA.comp hd g.mapsTo)
+  | move A ψ hij hXX' hXD hX _ hA hψ hAr hψr hφ hm h ih =>
+    exact .move (A ∘ g) (ψ ∘ g) hij hXX' hXD hX ih (hA.comp hd g.mapsTo)
       (hψ.comp hd g.mapsTo) (fun z hz hzr ↦ hAr _ (g.mapsTo hz) (g.star_eq hz hzr))
       (fun z hz hzr ↦ hψr _ (g.mapsTo hz) (g.star_eq hz hzr)) (hφ.comp g)
       (fun z hz ↦ hm _ (g.mapsTo hz)) fun z hz ↦ h _ (g.mapsTo hz)
-  | freeField hij hXX' hXD hX _ hr A hA hAr hφ hf h ih =>
-    exact .freeField hij hXX' hXD hX ih (fun z hz ↦ hr _ (g.mapsTo hz)) (A ∘ g)
+  | freeField A hij hXX' hXD hX _ hr hA hAr hφ hf h ih =>
+    exact .freeField (A ∘ g) hij hXX' hXD hX ih (fun z hz ↦ hr _ (g.mapsTo hz))
       (hA.comp hd g.mapsTo) (fun z hz hzr ↦ hAr _ (g.mapsTo hz) (g.star_eq hz hzr))
       (hφ.comp g) (fun z hz ↦ hf _ (g.mapsTo hz)) fun z hz ↦ h _ (g.mapsTo hz)
   | gauge _ u ih => exact .gauge ih u
@@ -345,11 +341,11 @@ theorem mono (h : IsEvaluationFamily P Ω D R ρ F j X φ U) (hD : ∀ i, D i �
     exact .chainRoot (hD _ hXD) hX hj hφ
       (fun z hz ↦ EvaluationRoots.chainRestrict_mono hρ _ _ (hr z hz))
       fun z hz ↦ (h z hz).mono_plusBounds hR
-  | move hij hXX' hXD hX _ A ψ hA hψ hAr hψr hφ hm h ih =>
-    exact .move hij hXX' (hD _ hXD) hX ih A ψ hA hψ hAr hψr hφ
+  | move A ψ hij hXX' hXD hX _ hA hψ hAr hψr hφ hm h ih =>
+    exact .move A ψ hij hXX' (hD _ hXD) hX ih hA hψ hAr hψr hφ
       (fun z hz ↦ (hm z hz).mono (hR.2.2.1 _)) fun z hz ↦ (h z hz).mono_plusBounds hR
-  | freeField hij hXX' hXD hX _ hr A hA hAr hφ hf h ih =>
-    exact .freeField hij hXX' (hD _ hXD) hX ih (fun z hz ↦ (hr z hz).mono hρ) A hA hAr hφ
+  | freeField A hij hXX' hXD hX _ hr hA hAr hφ hf h ih =>
+    exact .freeField A hij hXX' (hD _ hXD) hX ih (fun z hz ↦ (hr z hz).mono hρ) hA hAr hφ
       (fun z hz ↦ (hf z hz).mono (hR.2.2.1 _) (EvaluationRadii.ρ₀_div_CJ_le_of_le hR _))
       fun z hz ↦ (h z hz).mono_plusBounds hR
   | gauge _ u ih => exact .gauge ih u
@@ -392,6 +388,14 @@ theorem PairOn.gauge_mem_evaluationFamilyPairs {q : PairOn N X}
     q.gauge (fun x ↦ (u x : GLN)) ∈ evaluationFamilyPairs P Ω D R ρ j X :=
   let ⟨ι, hι, F, _, U, h, z, hz, hq⟩ := hq
   ⟨ι, hι, F, _, U.gauge u, h.gauge u, z, hz, hq ▸ rfl⟩
+
+/-- **The sets `𝔈°_j(X; θρ̄)` of the families are invariant under the gauge transformations with
+values in `G`.** -/
+theorem PairOn.gauge_mem_scaledEvaluationFamilyPairs {q : PairOn N X}
+    (hq : q ∈ scaledEvaluationFamilyPairs P Ω D R ρ j X) (u : Site C.size → G.carrier) :
+    q.gauge (fun x ↦ (u x : GLN)) ∈ scaledEvaluationFamilyPairs P Ω D R ρ j X :=
+  let ⟨ι, hι, F, _, U, h, hs, z, hz, hq⟩ := hq
+  ⟨ι, hι, F, _, U.gauge u, h.gauge u, fun w hw ↦ (hs w hw).gauge h.le_k u, z, hz, hq ▸ rfl⟩
 
 /-- **The sets of the families grow with the admissible domains, the radii and the roots.** -/
 theorem evaluationFamilyPairs_mono (hD : ∀ i, D i ⊆ D' i) (hR : R ≤ R') (hρ : ρ ≤ ρ') :

@@ -235,9 +235,8 @@ theorem mem_scaledEvaluationPairs_of_isPairSpaceRep {ρ : EvaluationRoots C G} {
     (hm : m ≤ C.k) (hr : (q, 1) ∈ ρ.minimiser m X) (hα₀ : α₀ ≤ R.ρ₀ m / (2 * R.CJ))
     (hα₁ : α₁ ≤ R.ρ₁ m / 2) (h : IsPairSpaceRep C G P.βd P.Br m α₀ α₁ α₀ q 1 A') :
     q ∈ scaledEvaluationPairs P Ω D R ρ m X := by
-  obtain ⟨A'', F, hF⟩ := h.hasExplicitConditions_scaledBounds hΩ hX hα₀ hα₁
-  exact ⟨1, .minimiser hXD hX hm hr
-    ⟨A'', F, hF.plusBounds_of_scaledBounds P.β_pos.le P.β_lt_one.le P.Br_nonneg⟩, A'', F, hF⟩
+  have hF := h.hasExplicitConditions_scaledBounds hΩ hX hα₀ hα₁
+  exact ⟨1, .minimiser hXD hX hm hr hF.plusBounds_of_scaledBounds, hF⟩
 
 open Lattices RetainedSmallField RetainedVariational SequenceIndex in
 /-- **`lem:space-pairs` for the roots of the first form** (Core, the sets `𝔈°` before

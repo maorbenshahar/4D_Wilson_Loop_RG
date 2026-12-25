@@ -345,6 +345,11 @@ theorem scaledBounds_leUpTo_of_le (h : R ≤ R') (hβ₁ : β ≤ 1) :
     (fun i _ ↦ h₁ i) (zero_lt_one.trans_le R.one_le_CJ) le_rfl
     (fun i _ ↦ mul_nonneg R.θ_pos.le (layerFactor_nonneg hβ₁ j i)) R.θ_pos.le
 
+/-- **The size `ρ_{0,i}/C_J` of the second entries of the free fields grows with the radii.** -/
+theorem ρ₀_div_CJ_le_of_le (h : R ≤ R') (i : ℕ) : R.ρ₀ i / R.CJ ≤ R'.ρ₀ i / R'.CJ := by
+  rw [h.2.2.2.1]
+  exact div_le_div_of_nonneg_right (h.1 _) (zero_le_one.trans R'.one_le_CJ)
+
 end EvaluationRadii
 
 /-! ### The explicit conditions of a pair -/

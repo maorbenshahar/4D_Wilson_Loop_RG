@@ -250,6 +250,42 @@ def HasExplicitConditions (P : PairSpaceParams N C G) (Ω : ℕ → Finset (Site
   ∃ (A' : Form1 N C.size) (F : SecondEntryForms N C.size),
     IsLayerPairRep C G P.βd P.Br Ω j bd q U A' F
 
+namespace HasExplicitConditions
+
+variable {P : PairSpaceParams N C G} {Ω : ℕ → Finset (Site C.size)} {R R' : EvaluationRadii}
+  {j : ℕ} {X : Finset (Site C.size)} {q : PairOn N X} {U : SupportField G X}
+
+/-- **The explicit conditions with the radii `ρ⁺` grow with the radii.** -/
+theorem mono_plusBounds (hR : R ≤ R') (h : HasExplicitConditions P Ω (R.plusBounds P.β j) j q U) :
+    HasExplicitConditions P Ω (R'.plusBounds P.β j) j q U :=
+  let ⟨A', F, hA⟩ := h
+  ⟨A', F, hA.mono P.Br_nonneg
+    (EvaluationRadii.plusBounds_leUpTo_of_le hR P.β_pos.le P.β_lt_one.le)⟩
+
+/-- **The explicit conditions with the radii `θρ̄` grow with the radii.** -/
+theorem mono_scaledBounds (hR : R ≤ R')
+    (h : HasExplicitConditions P Ω (R.scaledBounds P.β j) j q U) :
+    HasExplicitConditions P Ω (R'.scaledBounds P.β j) j q U :=
+  let ⟨A', F, hA⟩ := h
+  ⟨A', F, hA.mono P.Br_nonneg (EvaluationRadii.scaledBounds_leUpTo_of_le hR P.β_lt_one.le)⟩
+
+/-- **The explicit conditions with the radii `θρ̄` give those with the radii `ρ̄⁺`**
+(`IsLayerPairRep.plusBounds_of_scaledBounds`). -/
+theorem plusBounds_of_scaledBounds (h : HasExplicitConditions P Ω (R.scaledBounds P.β j) j q U) :
+    HasExplicitConditions P Ω (R.plusBounds P.β j) j q U :=
+  let ⟨A', F, hA⟩ := h
+  ⟨A', F, hA.plusBounds_of_scaledBounds P.β_pos.le P.β_lt_one.le P.Br_nonneg⟩
+
+/-- **The explicit conditions are invariant under the gauge transformations with values in `G`**
+(`IsLayerPairRep.gauge`). -/
+theorem gauge {bd : LayerBounds} (h : HasExplicitConditions P Ω bd j q U) (hj : j ≤ C.k)
+    (u : Site C.size → G.carrier) :
+    HasExplicitConditions P Ω bd j (q.gauge fun x ↦ (u x : GLN)) (U.gauge u) :=
+  let ⟨_, _, hA⟩ := h
+  ⟨_, _, hA.gauge hj u⟩
+
+end HasExplicitConditions
+
 /-! ### The sets `𝔈°` -/
 
 /-- **The pairs of the constructions with fixed radii** `𝔈°_j(X; ρ̄)` (Core, the sets `𝔈°` before
@@ -370,9 +406,7 @@ theorem hasExplicitConditions (h : IsEvaluationPair P Ω D R ρ j X q U) :
   | trivial => exact ⟨0, 0, isLayerPairRep_trivial_plusBounds P.β_pos.le P.β_lt_one.le P.Br_nonneg⟩
   | minimiser _ _ _ _ h | chainRoot _ _ _ _ h | move _ _ _ _ _ _ h
   | freeField _ _ _ _ _ _ _ _ h => exact h
-  | gauge h u ih =>
-    obtain ⟨A', F, hA⟩ := ih
-    exact ⟨_, _, hA.gauge h.le_k u⟩
+  | gauge h u ih => exact ih.gauge h.le_k u
 
 /-- **A pair of the set lies in the space of several scales** `𝔘̃^c_j(X; ρ₀, ρ₁)` (Core
 `def:evaluation-pairs`: "the explicit conditions are the conditions of the space of
@@ -387,22 +421,18 @@ theorem mem_layerPairSpace (h : IsEvaluationPair P Ω D R ρ j X q U) :
 `ρ` are roots of `ρ'`. -/
 theorem mono (h : IsEvaluationPair P Ω D R ρ j X q U) (hD : ∀ i, D i ⊆ D' i) (hR : R ≤ R')
     (hρ : ρ ≤ ρ') : IsEvaluationPair P Ω D' R' ρ' j X q U := by
-  have hb : ∀ {j : ℕ} {X : Finset (Site C.size)} {q : PairOn N X} {U : SupportField G X},
-      HasExplicitConditions P Ω (R.plusBounds P.β j) j q U →
-        HasExplicitConditions P Ω (R'.plusBounds P.β j) j q U := fun ⟨A', F, hA⟩ ↦
-    ⟨A', F, hA.mono P.Br_nonneg
-      (EvaluationRadii.plusBounds_leUpTo_of_le hR P.β_pos.le P.β_lt_one.le)⟩
   induction h with
   | trivial hXD hX hj => exact .trivial (hD _ hXD) hX hj
-  | minimiser hXD hX hj hr h => exact .minimiser (hD _ hXD) hX hj (hρ.1 _ _ hr) (hb h)
+  | minimiser hXD hX hj hr h =>
+    exact .minimiser (hD _ hXD) hX hj (hρ.1 _ _ hr) (h.mono_plusBounds hR)
   | chainRoot hXD hX hj hr h =>
-    exact .chainRoot (hD _ hXD) hX hj (EvaluationRoots.chainRestrict_mono hρ _ _ hr) (hb h)
+    exact .chainRoot (hD _ hXD) hX hj (EvaluationRoots.chainRestrict_mono hρ _ _ hr)
+      (h.mono_plusBounds hR)
   | move hij hXX' hXD hX _ hm h ih =>
-    exact .move hij hXX' (hD _ hXD) hX ih (hm.mono (hR.2.2.1 _)) (hb h)
+    exact .move hij hXX' (hD _ hXD) hX ih (hm.mono (hR.2.2.1 _)) (h.mono_plusBounds hR)
   | freeField A hij hXX' hXD hX _ hr hf h ih =>
-    refine .freeField A hij hXX' (hD _ hXD) hX ih (hr.mono hρ) (hf.mono (hR.2.2.1 _) ?_) (hb h)
-    rw [hR.2.2.2.1]
-    exact div_le_div_of_nonneg_right (hR.1 _) (zero_le_one.trans R'.one_le_CJ)
+    exact .freeField A hij hXX' (hD _ hXD) hX ih (hr.mono hρ)
+      (hf.mono (hR.2.2.1 _) (EvaluationRadii.ρ₀_div_CJ_le_of_le hR _)) (h.mono_plusBounds hR)
   | gauge _ u ih => exact .gauge ih u
 
 end IsEvaluationPair
@@ -426,6 +456,14 @@ theorem PairOn.gauge_mem_evaluationPairs (hq : q ∈ evaluationPairs P Ω D R ρ
   let ⟨U, h⟩ := hq
   ⟨U.gauge u, h.gauge u⟩
 
+/-- **The sets `𝔈°_j(X; θρ̄)` are invariant under the gauge transformations with values in
+`G`.** -/
+theorem PairOn.gauge_mem_scaledEvaluationPairs (hq : q ∈ scaledEvaluationPairs P Ω D R ρ j X)
+    (u : Site C.size → G.carrier) :
+    q.gauge (fun x ↦ (u x : GLN)) ∈ scaledEvaluationPairs P Ω D R ρ j X :=
+  let ⟨U, h, hs⟩ := hq
+  ⟨U.gauge u, h.gauge u, hs.gauge h.le_k u⟩
+
 /-- **The sets `𝔈°_j(X; ρ̄)` lie in the spaces of several scales** `𝔘̃^c_j(X; ρ₀, ρ₁)`. -/
 theorem evaluationPairs_subset_layerPairSpace :
     evaluationPairs P Ω D R ρ j X ⊆ layerPairSpace P Ω j X R.ρ₀ R.ρ₁ :=
@@ -439,8 +477,7 @@ theorem evaluationPairs_mono (hD : ∀ i, D i ⊆ D' i) (hR : R ≤ R') (hρ : �
 /-- **The sets `𝔈°_j(X; θρ̄)` grow with the admissible domains, the radii and the roots.** -/
 theorem scaledEvaluationPairs_mono (hD : ∀ i, D i ⊆ D' i) (hR : R ≤ R') (hρ : ρ ≤ ρ') :
     scaledEvaluationPairs P Ω D R ρ j X ⊆ scaledEvaluationPairs P Ω D' R' ρ' j X :=
-  fun _ ⟨U, h, A', F, hA⟩ ↦ ⟨U, h.mono hD hR hρ, A', F,
-    hA.mono P.Br_nonneg (EvaluationRadii.scaledBounds_leUpTo_of_le hR P.β_lt_one.le)⟩
+  fun _ ⟨U, h, hs⟩ ↦ ⟨U, h.mono hD hR hρ, hs.mono_scaledBounds hR⟩
 
 end API
 
