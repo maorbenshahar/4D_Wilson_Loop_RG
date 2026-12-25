@@ -72,6 +72,7 @@ public import CoreLean.WilsonLoop.Proof.TermPolarisation
 public import CoreLean.WilsonLoop.Core.ChainGauged
 public import CoreLean.WilsonLoop.Core.ChainHypotheses
 public import CoreLean.WilsonLoop.Core.ChainIdentities
+public import CoreLean.WilsonLoop.Core.ChainLink
 public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.ChainSequences
 public import CoreLean.WilsonLoop.Core.SupportBackgroundField
@@ -738,6 +739,11 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- recursion gives the data and the configurations of the stages
   have _ := @MinimiserConstants.IsStageFieldConstant.realLabelData_eqOnLayers
   have _ := @MinimiserConstants.IsStageFieldConstant.realLabelConfig_eq
+  -- a link of the chain at a pair (def:chain-pair(iii)-(v)): its value at the centre, and at the
+  -- averages of a minimal configuration (the step of prop:chain-real)
+  have _ := @DomainSeq.exists_averagesAgree
+  have _ := @DomainSeq.linkMinimiser_zero
+  have _ := @DomainSeq.exists_linkMinimiser_eq
   -- the comparison of the members of the chain (sec:chain-estimates): the setting of the text for a
   -- localised sequence, in which the spacing and the unit change slowly in the weighted distance,
   -- the weighted sums compose, a path of bonds of the length `r(d)` joins two sites, near the
