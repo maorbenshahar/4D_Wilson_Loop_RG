@@ -93,6 +93,53 @@ theorem IsBoxGeneralConstants.mono {eMc : ℕ} {c₉ B₈ c₁₀ c₁₀' C₁�
     (h.property C hL heMc hM₂ 𝔱 n ℓ Q X hX ε hε (h16.trans (by linarith)) (h5.trans (by linarith))
       V hV).mono (by gcongr)
 
+variable {K hr hG} in
+/-- **The bounds of `prop:box-general`(i) are small** (Core, "the number `c₁₀` is taken so small"):
+for every `c > 0` there are a number `0 < c₁₀' ≤ c₁₀` and a number `D`, such that for `ε` small with
+`c₁₀'` the part (i) holds with bounds `ε_p ≤ c` of the plaquettes of `V^r_Λ`, `ε_b` of `V^r_Λ - 1`
+and `α` of `U^r_0`, where `α + ε_b ≤ D M⁷ ε ≤ c`. -/
+theorem IsBoxGeneralConstants.exists_small {eMc : ℕ} {c₉ B₈ c₁₀ C₁₄ : ℝ}
+    (h : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) (hB₈ : 1 ≤ B₈) {c : ℝ} (hc : 0 < c) :
+    ∃ c₁₀' D : ℝ, 0 < c₁₀' ∧ c₁₀' ≤ c₁₀ ∧
+      ∀ (C : CubeSystem), C.L = L → ∀ (heMc : eMc ≤ C.mT), eMc ≤ C.eM₂ →
+      ∀ (𝔱 : TransportRule G C.toScales) (n : ℕ) (ℓ : Label C n) (Q : OperationParams)
+        (X : Finset (C.pi n ℓ.ord_le).Idx), ℓ.IsSmallOld Q X →
+      ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ 5 * c₁₀' → (C.M : ℝ) ^ 5 * C.R n * ε ≤ 5 * c₁₀' →
+      ∀ V : GField G (C.cellNum n),
+      C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) ε V →
+      ∃ εp εb α : ℝ, (K.cubeTestParams hr hG C eMc heMc).BoxBackgroundProperty 𝔱 n ℓ.ord_le
+          ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox Q X) (c₉ * (C.M : ℝ)⁻¹ ^ 10) V εp εb α ∧
+        εp ≤ c ∧ 0 ≤ εb ∧ 0 ≤ α ∧ α + εb ≤ D * ((C.M : ℝ) ^ 7 * ε) ∧
+        D * ((C.M : ℝ) ^ 7 * ε) ≤ c := by
+  have hB₃ := K.one_le_B₃
+  have hc₁₀ := h.pos
+  set C₀ := max C₁₄ 0 with hC₀
+  have hC₀' : 0 ≤ C₀ := le_max_right _ _
+  have hB : 1 ≤ K.B₃ * B₈ := one_le_mul_of_one_le_of_one_le hB₃ hB₈
+  set D := K.B₃ * B₈ + C₀ / 5 with hD
+  have hBD : B₈ ≤ D := by nlinarith
+  have hD₁ : 0 < D := by linarith
+  refine ⟨min c₁₀ (c / (5 * D)), D, by positivity, min_le_left _ _, ?_⟩
+  intro C hL heMc hM₂ 𝔱 n ℓ Q X hX ε hε h16 h5 V hV
+  have hle₁ : min c₁₀ (c / (5 * D)) ≤ c₁₀ := min_le_left _ _
+  have hle₂ : min c₁₀ (c / (5 * D)) * (5 * D) ≤ c :=
+    (le_div_iff₀ (by positivity)).1 (min_le_right _ _)
+  have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
+  have h7 : (C.M : ℝ) ^ 7 * ε ≤ 5 * min c₁₀ (c / (5 * D)) :=
+    (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hM (by norm_num)) hε.le).trans h16
+  have h6 : (C.M : ℝ) ^ 6 * ε ≤ (C.M : ℝ) ^ 7 * ε :=
+    mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hM (by norm_num)) hε.le
+  have hx : 0 ≤ (C.M : ℝ) ^ 6 * ε := by positivity
+  have hDx : D * ((C.M : ℝ) ^ 7 * ε) ≤ c := by nlinarith
+  refine ⟨_, C₀ * (C.M : ℝ) ^ 7 * ε / 5, _, (h.property C hL heMc hM₂ 𝔱 n ℓ Q X hX ε hε
+    (h16.trans (by linarith)) (h5.trans (by linarith)) V hV).mono
+      (by gcongr; exact le_max_left _ _), ?_, by positivity, by positivity, ?_, hDx⟩
+  · rw [mul_assoc]
+    exact (mul_le_mul hBD h6 hx hD₁.le).trans hDx
+  · have := mul_le_mul_of_nonneg_left h6 (zero_le_one.trans hB)
+    rw [hD]
+    linarith
+
 /-- **The numbers `c₁₀`, `C₁₄` of `prop:box-general` for its part (iii)** (Core), at the numbers `K`
 of `thm:minimiser` and `Kd` of `thm:background-field`, the block size `M_c = L^{eMc}` of the minimal
 sequences and the number `c₉` of `prop:free-data`: for every small and old component `X` of a label
@@ -139,44 +186,17 @@ theorem HasSupportBackgroundField.exists_isBoxLandauConstants {hr : G.IsLogRadiu
       K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀' C₁₄' ∧
       K.IsBoxLandauConstants hr hG Kd eMc c₉ c₁₀' C₁₄' := by
   obtain ⟨C', hC', c, hc, H⟩ := hS.exists_boxLandauProperty hL28 hK
-  have hB₃ := K.one_le_B₃
-  have ha₁ := K.a₁v_pos
-  have hc₁₀ := hb.pos
-  set C₀ := max C₁₄ 0 with hC₀
-  have hC₀' : 0 ≤ C₀ := le_max_right _ _
-  set D := K.B₃ * B₈ + C₀ / 5 with hD
-  have hB : 1 ≤ K.B₃ * B₈ := one_le_mul_of_one_le_of_one_le hB₃ hB₈
-  have hD₁ : 0 < D := by positivity
-  set c' := min c₁₀ (min (c / (5 * D)) (K.a₁v / (5 * B₈))) with hc'
-  have hc'₀ : 0 < c' := by positivity
-  have hle₁ : c' ≤ c₁₀ := min_le_left _ _
-  have hle₂ : c' * (5 * D) ≤ c :=
-    (le_div_iff₀ (by positivity)).1 ((min_le_right _ _).trans (min_le_left _ _))
-  have hle₃ : c' * (5 * B₈) ≤ K.a₁v :=
-    (le_div_iff₀ (by positivity)).1 ((min_le_right _ _).trans (min_le_right _ _))
-  have hCle : C₁₄ ≤ max C₀ (5 * (C' * D)) := (le_max_left _ _).trans (le_max_left _ _)
-  refine ⟨c', max C₀ (5 * (C' * D)), hle₁, hCle, hb.mono hc'₀ hle₁ hCle, ?_⟩
+  obtain ⟨c', D, hc'₀, hle, hsmall⟩ := hb.exists_small hB₈ (lt_min hc K.a₁v_pos)
+  refine ⟨c', max C₁₄ (5 * (C' * D)), hle, le_max_left _ _, hb.mono hc'₀ hle (le_max_left _ _), ?_⟩
   intro C hL heMc hM₂ t n ℓ Q X hX ε hε h16 h5 V hV σ η F hF
-  have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
-  have h7 : (C.M : ℝ) ^ 7 * ε ≤ 5 * c' :=
-    (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hM (by norm_num)) hε.le).trans h16
-  have h6 : (C.M : ℝ) ^ 6 * ε ≤ (C.M : ℝ) ^ 7 * ε :=
-    mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hM (by norm_num)) hε.le
-  have hprop := (hb.property C hL heMc hM₂ (TransportRule.ofRetained C.toScales hr hG t) n ℓ Q X hX
-    ε hε (h16.trans (by linarith)) (h5.trans (by linarith)) V hV).mono
-      (εb' := C₀ * (C.M : ℝ) ^ 7 * ε / 5) (by gcongr; exact le_max_left _ _)
+  obtain ⟨εp, εb, α, hprop, hεp, hεb, hα, hsum, hD⟩ := hsmall C hL heMc hM₂
+    (TransportRule.ofRetained C.toScales hr hG t) n ℓ Q X hX ε hε h16 h5 V hV
+  refine (H C hL eMc heMc hM₂ hMc t n ℓ.ord_le _ _ hX.isFreeDataRegion _ V _ _ _ hprop
+    (hεp.trans (min_le_right _ _)) hεb hα ((hsum.trans hD).trans (min_le_left _ _)) σ η F hF _
+      hX.distGE_reducedRegion_self).mono ?_
+  refine (mul_le_mul_of_nonneg_left hsum (zero_le_one.trans hC')).trans ?_
   have hx : 0 ≤ (C.M : ℝ) ^ 7 * ε := by positivity
-  have hsum : K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε + C₀ * (C.M : ℝ) ^ 7 * ε / 5 ≤
-      D * ((C.M : ℝ) ^ 7 * ε) := by
-    have := mul_le_mul_of_nonneg_left h6 (zero_le_one.trans hB)
-    rw [hD]
-    linarith
-  refine (H C hL eMc heMc hM₂ hMc t n ℓ.ord_le _ _ hX.isFreeDataRegion _ V _ _ _ hprop ?_
-    (by positivity) (by positivity) ?_ σ η F hF _ hX.distGE_reducedRegion_self).mono ?_
-  · nlinarith
-  · exact hsum.trans (by nlinarith)
-  · refine (mul_le_mul_of_nonneg_left hsum (zero_le_one.trans hC')).trans ?_
-    have := mul_le_mul_of_nonneg_right (le_max_right C₀ (5 * (C' * D))) hx
-    linarith
+  have := mul_le_mul_of_nonneg_right (le_max_right C₁₄ (5 * (C' * D))) hx
+  linarith
 
 end CoreLean.WilsonLoop

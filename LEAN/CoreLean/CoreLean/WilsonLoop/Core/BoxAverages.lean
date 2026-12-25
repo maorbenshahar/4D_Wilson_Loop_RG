@@ -77,13 +77,6 @@ theorem norm_fieldAverage_straightExt_sub_one_le {S : Scales} (hr : G.IsLogRadiu
   · have hb' := Scales.cubeOf_mem_bondsWithin hn hΛ hin hb h
     exact hA (b.1, (S.cells n hn).cubeOf ((S.cells i (hin.trans hn)).centre b.2)) hb'
 
-namespace CubeTestParams
-
-variable {C : CubeSystem} {P : CubeTestParams C G} {n : ℕ} {hn : n ≤ C.k}
-  {Z Λ : Finset (Site C.size)}
-
-end CubeTestParams
-
 variable [NeZero N]
 
 /-- **The averages of the background of the box are near `1`** (Core, `prop:box-general`(iii), the

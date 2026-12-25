@@ -79,6 +79,7 @@ public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.TermPolarisation
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.BoxGeneralLandau
+public import CoreLean.WilsonLoop.Core.BoxPairCentreExists
 public import CoreLean.WilsonLoop.Core.BoxPairLabel
 public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
 public import CoreLean.WilsonLoop.Core.ChainGauged
@@ -926,6 +927,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @CubeTestParams.boxPairBackground_of_rows_eq
   have _ := @CubeTestParams.IsBoxPairCentre.boxPairConfig_eq
   have _ := @Label.IsSmallOld.exists_boxPairReference_eq_averages
+  -- its centre exists for the numbers of prop:free-data and prop:box-general, and the gauge
+  -- transformation of the move has values in G
+  have _ := @HasSupportBackgroundField.exists_isBoxPairCentreAt
   -- the four objects of the box at a pair are holomorphic
   have _ := @CubeTestParams.IsBoxPairDefined.analyticAt_boxPairReference.{0}
   sorry
