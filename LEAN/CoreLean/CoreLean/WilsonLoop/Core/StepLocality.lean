@@ -249,6 +249,36 @@ structure StepMarks (A : Type) (a₀ : A) where
   /-- The trivial mark. -/
   mark_trivial : mark (true, false, true) = a₀
 
+end Density
+
+namespace Label.StepTermIndex
+
+variable {C : CubeSystem} {n : ℕ} {hk : n < C.k} {ℓ : Label C n} {A : Type} {a₀ : A}
+  (p : ℓ.StepTermIndex hk) (m : Density.StepMarks A a₀) (𝔥 : C.HistorySlot n hk.le → A)
+
+/-- **The index of the term after a step** (Core, `def:local-density`) which the term with the index
+`𝔥` and the sets `Ω_{n+1}`, `𝖱`, `Λ_{n+1}` give: `𝔥` at the cubes of `𝗌_i`, `i ≤ n`, and the marks
+of the step at those of `𝗌_{n+1}`. -/
+def index : C.HistorySlot (n + 1) hk → A := fun q ↦
+  Fin.lastCases (motive := fun i : Fin (n + 1) ↦
+      (C.s ((i : ℕ) + 1) (by have := i.isLt; omega)).Idx → A)
+    (fun b ↦ m.mark (p.answers b)) (fun i b ↦ 𝔥 ⟨i, b⟩) q.1 q.2
+
+@[simp]
+theorem index_castSucc (q : C.HistorySlot n hk.le) : p.index m 𝔥 q.castSucc = 𝔥 q := by
+  simp [index, CubeSystem.HistorySlot.castSucc]
+
+@[simp]
+theorem index_last (b : (C.s (n + 1) hk).Idx) :
+    p.index m 𝔥 (.last hk b) = m.mark (p.answers b) := by
+  simp [index, CubeSystem.HistorySlot.last]
+
+end Label.StepTermIndex
+
+namespace Density
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : CubeSystem} {n : ℕ}
+
 namespace HistoryIndexing
 
 variable {ϱ : Density C G n} {hk : n < C.k} {A : Type}
@@ -262,20 +292,17 @@ omit [CompactSpace G.carrier] [NeZero N]
 
 /-- The index of the term `(t, Ω_{n+1}, 𝖱, Λ_{n+1})` of `T ϱ_n`. -/
 def stepIndex (t : ϱ.Index) (p : (ϱ.term t).label.StepTermIndex hk) :
-    C.HistorySlot (n + 1) hk → A := fun q ↦
-  Fin.lastCases (motive := fun i : Fin (n + 1) ↦
-      (C.s ((i : ℕ) + 1) (by have := i.isLt; omega)).Idx → A)
-    (fun b ↦ m.mark (p.answers b)) (fun i b ↦ I.index t ⟨i, b⟩) q.1 q.2
+    C.HistorySlot (n + 1) hk → A := p.index m (I.index t)
 
 @[simp]
 theorem stepIndex_castSucc (t : ϱ.Index) (p : (ϱ.term t).label.StepTermIndex hk)
-    (q : C.HistorySlot n hk.le) : I.stepIndex m t p q.castSucc = I.index t q := by
-  simp [stepIndex, CubeSystem.HistorySlot.castSucc]
+    (q : C.HistorySlot n hk.le) : I.stepIndex m t p q.castSucc = I.index t q :=
+  p.index_castSucc m _ q
 
 @[simp]
 theorem stepIndex_last (t : ϱ.Index) (p : (ϱ.term t).label.StepTermIndex hk)
-    (b : (C.s (n + 1) hk).Idx) : I.stepIndex m t p (.last hk b) = m.mark (p.answers b) := by
-  simp [stepIndex, CubeSystem.HistorySlot.last]
+    (b : (C.s (n + 1) hk).Idx) : I.stepIndex m t p (.last hk b) = m.mark (p.answers b) :=
+  p.index_last m _ b
 
 /-- Two new indices agree at a cube of `𝗌_{n+1}` iff the three sets agree there. -/
 theorem stepIndex_last_eq_iff {t t' : ϱ.Index} {p : (ϱ.term t).label.StepTermIndex hk}

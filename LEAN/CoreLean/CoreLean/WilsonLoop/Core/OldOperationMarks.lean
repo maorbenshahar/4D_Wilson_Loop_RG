@@ -34,10 +34,10 @@ the marks at the slots in `X`.
 ## Implementation notes
 
 * **The components of the earlier labels.**  The Core speaks of the small and old components of the
-  order `j` which lie in `X`.  The condition here is about the cubes of `𝗌_j` which lie in `X`, so
-  it also excludes a remaining component of the order `j` which meets `X` and does not lie in it.
-  Such a component stays in the region of large fields, and being connected it should lie in `X`;
-  this is not proved here.
+  order `j` which lie in `X`.  The condition here is about the cubes of `𝗌_j` which lie in `X`.  The
+  two are the same if the operations of the earlier orders have asked the condition
+  (`CubeSystem.RemainingMarksIn.hasNoRemainingMarks_iff` in `Core/OldOperationComponents`): then a
+  remaining component which meets `X` lies in `X`.
 * **The first class.**  A component of the first class of the order `j` satisfies the condition in
   both forms of the density after the operation: with its mark, and without one after the sum over
   the components of the first class (Core, the proof of `thm:r-operation`).
