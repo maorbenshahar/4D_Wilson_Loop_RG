@@ -23,6 +23,7 @@ summand is `μ i`, and gives the integrals against it as sums over the summands.
 * `MeasureTheory.Measure.sigma_apply`, `MeasureTheory.Measure.lintegral_sigma`: the measure of a
   set and the lower integral are the sums over the summands; `sigma_eq_zero_iff`, `ae_sigma_iff`,
   `ae_eq_sigma_iff`: null sets and almost-everywhere statements are checked summand by summand.
+* The measure on a countable disjoint union is s-finite, or σ-finite, if those on the summands are.
 * `MeasureTheory.Measure.withDensity_sigma`, `MeasureTheory.Measure.map_sigma`,
   `MeasureTheory.Measure.restrict_sigma`: a density, an image and a restriction are taken summand
   by summand.
@@ -143,6 +144,25 @@ theorem ae_sigma_iff {P : (Σ i, X i) → Prop} :
 theorem ae_eq_sigma_iff {β : Type*} {f g : (Σ i, X i) → β} :
     f =ᵐ[sigma μ] g ↔ ∀ i, (fun x ↦ f ⟨i, x⟩) =ᵐ[μ i] fun x ↦ g ⟨i, x⟩ :=
   ae_sigma_iff μ
+
+/-- **The measure on a countable disjoint union of σ-finite measure spaces is σ-finite**: the sets
+of the first `n` spanning sets of the first `n` summands exhaust it. -/
+instance [Countable ι] [∀ i, SigmaFinite (μ i)] : SigmaFinite (sigma μ) := by
+  obtain ⟨e, he⟩ := exists_injective_nat ι
+  refine ⟨⟨{
+    set := fun n ↦ {p | e p.1 ≤ n ∧ p.2 ∈ spanningSets (μ p.1) n}
+    set_mem := fun _ ↦ trivial
+    finite := fun n ↦ ?_
+    spanning := eq_univ_of_forall fun p ↦ mem_iUnion.2
+      ⟨max (e p.1) (spanningSetsIndex (μ p.1) p.2), le_max_left _ _,
+        monotone_spanningSets _ (le_max_right _ _) (mem_spanningSetsIndex _ _)⟩ }⟩⟩
+  have hfin : {i | e i ≤ n}.Finite := (finite_Iic n).preimage he.injOn
+  rw [sigma_apply, tsum_eq_sum (s := hfin.toFinset) fun i hi ↦ ?_]
+  · refine ENNReal.sum_lt_top.2 fun i _ ↦
+      lt_of_le_of_lt (measure_mono ?_) (measure_spanningSets_lt_top (μ i) n)
+    exact fun _ hx ↦ hx.2
+  · refine measure_mono_null (fun x hx ↦ ?_) measure_empty
+    exact hi (hfin.mem_toFinset.2 hx.1)
 
 /-- The lower integral over a disjoint union is the sum of the lower integrals over the summands.
 -/
