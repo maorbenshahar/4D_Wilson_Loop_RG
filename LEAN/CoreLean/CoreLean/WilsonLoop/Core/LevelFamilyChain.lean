@@ -10,6 +10,7 @@ public import CoreLean.WilsonLoop.Core.JacobianDomainTerms
 public import CoreLean.WilsonLoop.Core.JacobianLevelPassage
 public import CoreLean.WilsonLoop.Core.LevelCubeSystem
 public import CoreLean.WilsonLoop.Core.LevelFamilyIdentity
+public import CoreLean.WilsonLoop.Core.LinearisedFormBridge
 public import CoreLean.WilsonLoop.Core.LogNormalisation
 public import CoreLean.WilsonLoop.Core.OldActionTotals
 public import CoreLean.WilsonLoop.Core.OldFamilyChain
@@ -333,6 +334,13 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   -- the step reads the logarithm of the integral through the exponential of the differences of the
   -- old action, in which the constants of the old families cancel
   have _ := @torusExponent_eq
+  -- the fluctuation integral in the coordinates of upstream's step: its settings of the step have
+  -- our reference field, its forms `B'` are ours, and its moved data are those of our moved field
+  have _ := @exists_castsTo_torusReference
+  have _ := @RetainedUnit.CoordSetting.CastsTo.cast_eq_lieForm
+  have _ := @RetainedUnit.CoordSetting.CastsTo.unitD_apply_eq_Dset
+  have _ := @norm_Cmap_ofReal_smul_le
+  have _ := @movedData_Bprime_eq_oldData_torusMovedField
   -- the set of the induction on the level: the regular minimal configurations with one constant for
   -- all the levels are kept by the moves of small fluctuations, and by passing to the minimal
   -- configurations of the averages at the lower levels, at which the old action is read
