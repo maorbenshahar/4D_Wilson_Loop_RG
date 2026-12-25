@@ -38,6 +38,7 @@ public import CoreLean.WilsonLoop.Core.AliasGaugeParameter
 public import CoreLean.WilsonLoop.Core.AliasMinimiser
 public import CoreLean.WilsonLoop.Core.AngularCoefficient
 public import CoreLean.WilsonLoop.Core.ArcIndex
+public import CoreLean.WilsonLoop.Core.AverageChainRule
 public import CoreLean.WilsonLoop.Core.AverageCovariance
 public import CoreLean.WilsonLoop.Core.AverageDomain
 public import CoreLean.WilsonLoop.Core.AverageLatticeSymm
