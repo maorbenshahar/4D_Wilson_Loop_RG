@@ -17,7 +17,7 @@ tori which commute with the translations and have the fibre symbols `Δ(p)`, `Q(
 
 ## References
 
-* Supplement `S-sec:symbols` ("Symbols"); Core `def:landau-operators`(iii).
+* Supplement `S-sec:symbols` ("Symbols"); Core `def:landau-operators`(ii).
 -/
 
 @[expose] public section

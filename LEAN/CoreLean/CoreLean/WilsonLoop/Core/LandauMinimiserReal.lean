@@ -7,7 +7,7 @@ public import CoreLean.WilsonLoop.Core.LevelMinimiserBridge
 /-!
 # The operator `H` of the Landau gauge on the `𝔤`-valued functions
 
-Core `def:landau-operators`(iii) defines `H = G_π Q^* (Q G_π Q^*)⁻¹` with `G_π = (Δ_𝖺 - Δ'_π)⁻¹`.
+Core `def:landau-operators`(ii) defines `H = G_π Q^* (Q G_π Q^*)⁻¹` with `G_π = (Δ_𝖺 - Δ'_π)⁻¹`.
 At a real pair with `𝖺 = 1` on the torus, for a full sequence, `H` maps the `𝔤`-valued functions on
 the bonds of the layer to `𝔤`-valued `1`-forms, and there it is the constrained minimiser of the
 form of the real compression of `Δ_𝖺 - Δ'_π` under the real average.  The scale factors in `Q^*`
@@ -22,7 +22,7 @@ cancel.
 
 ## References
 
-Core `def:landau-operators`(ii), (iii), `thm:landau-operators`(iv).
+Core `def:landau-operators`(ii), (iv), `thm:landau-operators`(iv).
 -/
 
 @[expose] public section
@@ -40,7 +40,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom} 
   {d : PairConcrete.Data S N}
 
 /-- **The real compression of a compressed inverse on the torus** (Core
-`def:landau-operators`(iii), (iv)): where `(π T π)⁻¹`, `π` the projection onto the `𝔤^c`-valued
+`def:landau-operators`(ii), (iv)): where `(π T π)⁻¹`, `π` the projection onto the `𝔤^c`-valued
 `1`-forms, exists and preserves the real forms, its real compression is the inverse of that of `T`
 (`GaugeGroup.LieSpace.compressForm1L2_cinv_piF1`). -/
 theorem GaugeGroup.LieSpace.compressForm1L2_cinv_piF1_univ
@@ -54,7 +54,7 @@ theorem GaugeGroup.LieSpace.compressForm1L2_cinv_piF1_univ
     (hF _ ⟨piF1_univ_valForm1L2 hG f, valForm1L2_apply_mem f⟩).2).trans
       (congrArg Ring.inverse (compressForm1L2_piF1_univ_comp hG T))
 
-/-- **`F Q^* (Q F Q^*)⁻¹` on the `𝔤`-valued functions** (Core `def:landau-operators`(iii), (iv)),
+/-- **`F Q^* (Q F Q^*)⁻¹` on the `𝔤`-valued functions** (Core `def:landau-operators`(ii), (iv)),
 for a full sequence at a pair whose averages preserve `𝔤` and a compressed inverse
 `F = (π T π)⁻¹` which preserves the real forms: the constrained minimiser of the real compression
 of `T` under the real average. -/
@@ -91,7 +91,7 @@ theorem PairConcrete.Data.AgreesWithHolomorphic.dirichletGpi_univ (ha : d.Agrees
     ← d.withAverages_holomorphic_eq haa hΩ, Gpi_withAverages hG ha]
 
 /-- **The operator `H = G_π Q^* (Q G_π Q^*)⁻¹` on the `𝔤`-valued functions** (Core
-`def:landau-operators`(iii)), at a real pair with `𝖺 = 1` on the torus: the constrained minimiser
+`def:landau-operators`(ii)), at a real pair with `𝖺 = 1` on the torus: the constrained minimiser
 of the real compression of `Δ_𝖺 - Δ'_π` under the real average. -/
 theorem PairConcrete.Data.InnerLandauInvertible.Hpi_valL2 (hK : d.InnerLandauInvertible hG)
     (h : S.IsFull p) (ha : d.AgreesWithHolomorphic) (haa : d.aa = 1) (hΩ : d.ΩD = Set.univ)

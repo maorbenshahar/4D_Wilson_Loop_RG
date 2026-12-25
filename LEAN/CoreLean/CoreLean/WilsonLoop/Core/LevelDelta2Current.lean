@@ -11,7 +11,7 @@ public import CoreLean.WilsonLoop.Core.LevelSecondOrderVertices
 # The second correction `Δ^{(2)}_π` of a level at the current of the configuration
 
 On the old sequence of a level `j`, at the pair `(V, J(V))`, the operator `H` of Core
-`def:landau-operators`(iii) is the constrained minimiser of the form of `Δ_𝖺 - Δ'_π` under the
+`def:landau-operators`(ii) is the constrained minimiser of the form of `Δ_𝖺 - Δ'_π` under the
 average, and `Δ^{(2)}_π = 𝒫ᵀ Δ^{(2)}(V, J(V)) 𝒫`, where `Δ^{(2)}(V, J(V))` is the correction by a
 current `levelSecondCorrection` of `Core/LevelSecondCorrection.lean` at this `H` and at the current
 of `V`.  The minimiser and the current both vary with the configuration.
@@ -73,7 +73,7 @@ def levelGpiInverseAt :
   compressForm1L2 h𝔤 ((DA (P.levelSeq n m j hj) h𝔤 (P.levelUnitDataAt n m j hj V).pair -
     DeltaPi (P.levelSeq n m j hj) h𝔤 (P.levelUnitDataAt n m j hj V).pair).restrictScalars ℝ)
 
-/-- **The operator `H = G_π Q^* (Q G_π Q^*)⁻¹` of the level `j`** (Core `def:landau-operators`(iii))
+/-- **The operator `H = G_π Q^* (Q G_π Q^*)⁻¹` of the level `j`** (Core `def:landau-operators`(ii))
 at the pair `(V, J(V))`, from the fields on the bonds of the level to the fine `1`-forms: the
 minimiser of the form of `Δ_𝖺 - Δ'_π` with a given average. -/
 def levelMinimiserAt :
@@ -127,7 +127,7 @@ section Level
 variable {n m j : ℕ} (hj : j ≤ n) {V : Config N (P.levelSize n m 0)}
 
 /-- **The operator `H` of the pair of a level on the `𝔤`-valued functions** (Core
-`def:landau-operators`(iii)) is `levelMinimiserAt`, the bonds of the layer read on the unit
+`def:landau-operators`(ii)) is `levelMinimiserAt`, the bonds of the layer read on the unit
 lattice of the level. -/
 theorem Hpi_levelUnitDataAt_valL2
     (ha : (P.levelUnitDataAt n m j hj V).pair.AgreesWithHolomorphic)
@@ -212,6 +212,13 @@ theorem eventually_hasFineBondBlochFamily_bareLevelDelta2 [ConnectedSpace G.carr
       P.HasFineBondBlochFamily n fun m ↦ bareMapFamily h𝔤 (P.levelDelta2At n m j hj) := by
   -- Planned use: the operators `S(e^{iz}, w)`, which give `Δ^{(2)}`, are a family in `(z, w)`.
   have _ := @exists_isBlochVertexFamilyAlong_levelSecondOrderFamily.{0, 0}
+  -- At `V = 1` the operator `H` is `levelMinimiserOne`, for the pair and for `levelMinimiserAt`; it
+  -- has a symbol on the whole torus, with which `Δ^{(2)}_H(1, c)` is a family in a free
+  -- current `c`.
+  have _ := @Hpi_levelUnitData_one_valL2
+  have _ := @levelMinimiserAt_one
+  have _ := @exists_hasFibreSymbol_levelMinimiserOne
+  have _ := @exists_isBondBondFamily_levelSecondCorrection_one
   -- Missing: the field `w = H(V)ᵀ J(V)` as a function of `V`, for which the symbols of `H` are
   -- needed at every pair of labels.
   sorry
