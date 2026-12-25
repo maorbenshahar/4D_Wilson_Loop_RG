@@ -271,14 +271,12 @@ The witnesses are the source's (`LevelBlochPlainSetting`): `M_O` the block of `L
 (`levelBlochAxialGaugeFixing`), with `c = L`, `c' = L²`, `a = |t| L^{-j}`.  The identities which
 do not involve the field hold on the whole torus and pass to the blocks
 (`adjoint_levelBlochStarInclusion_comp_levelBlochStarInclusion`, …,
-`levelBlochPlainStep_comp_levelBlochCentralInclusion`); the plain setting is the relative one
-(`eventually_isLinearGaugeSetting_levelBlochStep_windowConfig`) with the plain constraint, which is
-covariant (`eventually_levelBlochPlainStep_comp_levelBlochGaugeAction_windowConfig`) and onto, its
-solved block `(L q)_O` being invertible (`eventually_bijective_levelBlochCentralMap_windowConfig`);
-the rest are the open steps of `LevelBlochPlainParametrisation`: the comparison of the plain and
+`levelBlochPlainStep_comp_levelBlochCentralInclusion`); the rest is in
+`LevelBlochPlainParametrisation`: the plain setting
+(`eventually_isLinearGaugeSetting_levelBlochPlain_windowConfig`), the comparison of the plain and
 the relative constraints
-(`eventually_levelBlochStep_sub_levelBlochPlainStep_mem_range_windowConfig`), the top
-representation (`eventually_exists_isGaugeFixedParametrisation_levelBlochPlainParametrisation`)
+(`eventually_levelBlochStep_sub_levelBlochPlainStep_mem_range_windowConfig`), the gauge-fixed
+parametrisation (`eventually_exists_isGaugeFixedParametrisation_levelBlochPlainParametrisation`)
 and the axial Faddeev–Popov determinant
 (`eventually_norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction_windowConfig`). -/
 theorem eventually_exists_hasBlochPlainParametrisation_windowConfig [ConnectedSpace G.carrier] :
@@ -287,55 +285,31 @@ theorem eventually_exists_hasBlochPlainParametrisation_windowConfig [ConnectedSp
           ∀ O ∈ (planeWave q).nonzeroBlochPairs, ∃ s c c' a : ℝ, 0 < s ∧ c' ≠ 0 ∧
             ∀ᶠ B in 𝓝 0, P.HasBlochPlainParametrisation n m j hj (P.towerTranslationHom n m)
               (P.levelTranslationHom n m j) (planeWave q) (P.windowConfig n m q B) O s c c' a := by
-  filter_upwards [eventually_isLinearGaugeSetting_levelBlochStep_windowConfig,
-    eventually_levelBlochPlainStep_comp_levelBlochGaugeAction_windowConfig,
+  filter_upwards [eventually_isLinearGaugeSetting_levelBlochPlain_windowConfig,
     eventually_levelBlochStep_sub_levelBlochPlainStep_mem_range_windowConfig,
-    eventually_bijective_levelBlochCentralMap_windowConfig,
     eventually_exists_isGaugeFixedParametrisation_levelBlochPlainParametrisation,
     eventually_norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction_windowConfig]
-    with P hS hcov hdiff hcen hgf hax n m j hj q O hO
+    with P hpl hdiff hgf hax n m j hj q O hO
   obtain ⟨s, t, hs, ht, hgf⟩ := hgf n m j hj q O hO
-  have hL : ((P.chainScales n m).L : ℝ) ≠ 0 :=
-    Nat.cast_ne_zero.2 (P.chainScales n m).odd_L.pos.ne'
-  refine ⟨s, (P.chainScales n m).L, ((P.chainScales n m).L : ℝ) ^ 2, |t| * ((L : ℝ) ^ j)⁻¹, hs,
-    pow_ne_zero 2 hL, ?_⟩
-  filter_upwards [hS n m j hj q O hO, hcov n m j hj q O hO, hdiff n m j hj q O hO,
-    hcen n m j hj q O hO, hgf, hax n m j hj q O hO] with B hSB hcovB hdiffB hcenB hgfB haxB
+  refine ⟨s, L, (L : ℝ) ^ 2, |t| * ((L : ℝ) ^ j)⁻¹, hs,
+    pow_ne_zero 2 (Nat.cast_ne_zero.2 (P.chainScales n m).odd_L.pos.ne'), ?_⟩
+  filter_upwards [hpl n m j hj q O hO, hdiff n m j hj q O hO, hgf, hax n m j hj q O hO]
+    with B hplB hdiffB hgfB haxB
   set U := P.windowConfig n m q B
-  have hMk := P.levelBlochPlainStep_comp_levelBlochCentralInclusion n m j hj (planeWave q) O U
-  -- the plain constraint is onto: its solved block is `L e_O (L q)_O`, and `(L q)_O` is onto
-  have hM : Function.Surjective (P.levelBlochPlainStep n m j hj (planeWave q) O U) := by
-    intro z
-    obtain ⟨y, hy⟩ := hcenB.2
-      ((P.levelBlochCoarseBondsEquiv n m j hj (planeWave q) O).symm
-        (((P.chainScales n m).L : ℝ)⁻¹ • z))
-    refine ⟨P.levelBlochCentralInclusion n m j hj (planeWave q) O y, ?_⟩
-    refine (LinearMap.congr_fun hMk y).trans ?_
-    change ((P.chainScales n m).L : ℝ) • P.levelBlochCoarseBondsEquiv n m j hj (planeWave q) O
-      (P.levelBlochCentralMap n m j hj (P.levelTranslationHom n m j) (planeWave q) U O y) = z
-    rw [hy, LinearIsometryEquiv.apply_symm_apply, smul_inv_smul₀ hL]
   refine ⟨P.levelBlochPlainStep n m j hj (planeWave q) O U,
     P.levelBlochRestriction n m j hj (planeWave q) O,
     P.levelBlochPlainParametrisation n m j hj (planeWave q) O U,
     P.levelBlochStarInclusion n m j hj (planeWave q) O,
     t • P.levelBlochAxialGaugeFixing n m j hj (planeWave q) O U,
     P.levelBlochCentralInclusion n m j hj (planeWave q) O,
-    P.levelBlochCoarseBondsEquiv n m j hj (planeWave q) O,
-    { isPositive_h := hSB.isPositive_h
-      h_comp_D := hSB.h_comp_D
-      P_comp_adjoint := P.levelBlochRestriction_comp_adjoint n m j hj (planeWave q) O
-      Q_comp_D := hcovB
-      injective_D := hSB.injective_D
-      injective_Dbar := fun _ _ hxy ↦
-        hSB.injective_Dbar (smul_right_injective _ (pow_ne_zero 2 hL) hxy)
-      inner_pos := hSB.inner_pos
-      surjective_Q := hM }, hdiffB, hgfB,
+    P.levelBlochCoarseBondsEquiv n m j hj (planeWave q) O, hplB, hdiffB, hgfB,
     P.adjoint_levelBlochStarInclusion_comp_levelBlochStarInclusion n m j hj (planeWave q) O,
     P.adjoint_levelBlochCentralInclusion_comp_levelBlochCentralInclusion n m j hj (planeWave q) O,
     P.levelBlochStarInclusion_comp_adjoint_add_levelBlochCentralInclusion_comp_adjoint n m j hj
       (planeWave q) O,
     P.adjoint_levelBlochStarInclusion_comp_levelBlochPlainParametrisation n m j hj (planeWave q) O
-      U, hMk, fun ω hω ↦ ?_⟩
+      U, P.levelBlochPlainStep_comp_levelBlochCentralInclusion n m j hj (planeWave q) O U,
+    fun ω hω ↦ ?_⟩
   rw [LinearMap.smul_apply, norm_smul, haxB ω hω, Real.norm_eq_abs, mul_assoc]
 
 /-- **The Jacobian of the constraint of the step against the one-loop factor is constant near

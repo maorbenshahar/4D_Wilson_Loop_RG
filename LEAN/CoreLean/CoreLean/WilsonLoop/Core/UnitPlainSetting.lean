@@ -1,6 +1,9 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BlockCentre
 public import CoreLean.WilsonLoop.Core.BlockRotation
+public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMapTranslation
+public import CoreLean.WilsonLoop.GaugeGroup.LieL2Translation
 public import CoreLean.WilsonLoop.Core.StarGammaFactor
 public import CoreLean.WilsonLoop.GaugeGroup.LieL2Splitting
 
@@ -29,8 +32,8 @@ with the central bonds `b_0(𝖼')` solved by `L q`.  This file reads these maps
 
 * `UnitFormData.unitConstraintL2`: the constraint `L Q̃` on the `ℓ²` `1`-forms of the unit
   lattice, with values in the functions on `𝖼'`.
-* `axialExtendL2`: the extension by zero of the functions on the points of the blocks but the
-  centres.
+* `axialPoint`, `axialExtendL2`: the point `L y + x` of a pair `(y, x)`, and the extension by zero
+  along it of the functions on the points of the blocks but the centres.
 
 ## Main statements
 
@@ -41,6 +44,11 @@ with the central bonds `b_0(𝖼')` solved by `L q`.  This file reads these maps
   is `L q`**, `L Q̃ k = (L q_c)_c` (`unitConstraint_piInr`).
 * `CoordinateSets.isCompl_range_starBonds_unitCentralBond`: the star bonds and the central bonds
   are complementary when `𝖻'` is all the bonds.
+* `isCompl_range_axialPoint_range_scaleSite`: for odd `L` the points `L y + x`, `x ≠ 0`, and the
+  centres `L y` partition the unit lattice; `funLeftL2_scaleSite_comp_axialExtendL2`: the values of
+  the axial parametrisation vanish at the centres.
+* `isIntertwiningMap_axialExtendL2`: the axial parametrisation commutes with the translations of
+  the block lattice.
 
 ## References
 
@@ -57,7 +65,7 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
-open GaugeGroup LieSpace BlockPaths LatticePaths
+open GaugeGroup LieSpace BlockPaths LatticePaths RelativeAverage
 
 variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput) {L m : ℕ}
 
@@ -180,15 +188,83 @@ end UnitFormData
 
 /-! ### The axial parametrisation of the gauge parameters -/
 
+section Axial
+
+variable [NeZero m] [NeZero (L * m)]
+
+variable (L) in
+/-- **The point `L y + x` of the block of `y`** for a pair `(y, x)` of a centre `y ∈ ys` and a
+point `x` of its block other than the centre (`blockPtsNonCentre`): the pairs of the gauge-fixing
+map (`unitGaugeFixingMap`) and of the axial parametrisation (`axialExtendL2`). -/
+def axialPoint (ys : Finset (Site m)) (p : ys × blockPtsNonCentre L) : Site (L * m) :=
+  ofs (scaleSite L p.1.1) (offP (L / 2) p.2.1)
+
+/-- The centre `L y` of the block of `y` is its point of offset `0`. -/
+theorem blockEquiv_ctr (hL : Odd L) (y : Site m) :
+    blockEquiv hL (y, ctr (L / 2)) = scaleSite L y := by
+  rw [blockEquiv_apply, offP_eq_zero_iff_eq_ctr.2 rfl, ofs_zero]
+
+/-- **The points `L y + x`, `x ≠ 0`, of the blocks are distinct** (`blockEquiv`). -/
+theorem injective_axialPoint (hL : Odd L) (ys : Finset (Site m)) :
+    Injective (axialPoint L ys) :=
+  (blockEquiv hL).injective.comp (Subtype.val_injective.prodMap Subtype.val_injective)
+
+/-- **A point `L y + x`, `x ≠ 0`, of a block is not a centre.** -/
+theorem axialPoint_ne_scaleSite (hL : Odd L) {ys : Finset (Site m)}
+    (p : ys × blockPtsNonCentre L) (y : Site m) : axialPoint L ys p ≠ scaleSite L y := fun h ↦ by
+  have e : (p.1.1, p.2.1) = (y, ctr (L / 2)) :=
+    (blockEquiv hL).injective (h.trans (blockEquiv_ctr hL y).symm)
+  exact mem_blockPtsNonCentre.1 p.2.2 (offP_eq_zero_iff_eq_ctr.2 (congrArg Prod.snd e))
+
+/-- **The points `L y + x`, `x ≠ 0`, of the blocks and the centres `L y` partition the unit
+lattice** (`blockEquiv`). -/
+theorem isCompl_range_axialPoint_range_scaleSite (hL : Odd L) :
+    IsCompl (Set.range (axialPoint L (univ : Finset (Site m))))
+      (Set.range (scaleSite L : Site m → Site (L * m))) := by
+  refine ⟨Set.disjoint_left.2 ?_, codisjoint_iff.2 (Set.eq_univ_of_forall fun z ↦ ?_)⟩
+  · rintro _ ⟨p, rfl⟩ ⟨y, hy⟩
+    exact axialPoint_ne_scaleSite hL p y hy.symm
+  · obtain ⟨⟨y, x⟩, rfl⟩ := (blockEquiv hL).surjective z
+    by_cases hx : offP (L / 2) x = 0
+    · exact Or.inr ⟨y, by rw [blockEquiv_apply, hx, ofs_zero]⟩
+    · exact Or.inl ⟨(⟨y, mem_univ y⟩, ⟨x, mem_blockPtsNonCentre.2 hx⟩), rfl⟩
+
 variable (L) in
 /-- **The axial parametrisation of the gauge parameters** (Supplement `S-prop:current-terms`(b):
 "the `ω` which vanish at the sites of `T^{(k+1)}`"): the extension by zero of the `𝔤`-valued
 `ℓ²` functions on the pairs `(y, x)`, `y ∈ ys` a site of the block lattice and `x` a point of its
 block but the centre (`blockPtsNonCentre`), to the gauge parameters of the unit lattice, along
-`(y, x) ↦ L y + x`.  The pairs are those of the gauge-fixing map (`unitGaugeFixingMap`); for odd
-`L` and `ys` all the sites its image is the set of the `0`-forms which vanish at the centres. -/
+`(y, x) ↦ L y + x` (`axialPoint`).  The pairs are those of the gauge-fixing map
+(`unitGaugeFixingMap`); for odd `L` and `ys` all the sites its image is the set of the `0`-forms
+which vanish at the centres (`funLeftL2_scaleSite_comp_axialExtendL2`,
+`isCompl_range_axialPoint_range_scaleSite`). -/
 def axialExtendL2 (ys : Finset (Site m)) :
     LieSpace.L2 hG (ys × blockPtsNonCentre L) →ₗ[ℝ] LieSpace.L2 hG (Site (L * m)) :=
-  extendL2 hG fun p ↦ ofs (scaleSite L p.1.1) (offP (L / 2) p.2.1)
+  extendL2 hG (axialPoint L ys)
+
+/-- **The values of the axial parametrisation vanish at the centres** `L y`. -/
+theorem funLeftL2_scaleSite_comp_axialExtendL2 (hL : Odd L) (ys : Finset (Site m)) :
+    funLeftL2 hG (scaleSite L) ∘ₗ axialExtendL2 hG L ys = 0 :=
+  LinearMap.ext fun g ↦ PiLp.ext fun y ↦ by
+    rw [LinearMap.comp_apply, ofLp_funLeftL2_apply, axialExtendL2, ofLp_extendL2_apply,
+      extend_apply' _ _ _ fun ⟨p, hp⟩ ↦ axialPoint_ne_scaleSite hL p y hp]
+    rfl
+
+/-- **The axial parametrisation commutes with the translations of the block lattice**: the
+translation by `g` moves the pair `(y, x)` to `(φ g + y, x)` (`pairTranslationRep`) and the point
+`L y + x` to `L φ g + L y + x` (`siteTranslationRep` through `scaleSiteHom`). -/
+theorem isIntertwiningMap_axialExtendL2 (hL : Odd L) {H : Type*} [AddCommGroup H]
+    (φ : H →+ Site m) {ys : Finset (Site m)} (hys : ∀ g, ∀ y ∈ ys, φ g + y ∈ ys) :
+    (pairTranslationRep φ hys hG).IsIntertwiningMap
+      (siteTranslationRep ((scaleSiteHom L).comp φ) hG) (axialExtendL2 hG L ys) := by
+  let := pairAddAction (L := L) φ hys
+  let := siteAddAction ((scaleSiteHom L).comp φ)
+  refine Representation.isIntertwiningMap_iff_comp.2 fun g ↦
+    extendL2_comp_translationL2 hG (injective_axialPoint hL ys) (fun g p ↦ ?_) g
+  change ofs (scaleSite L (φ g + p.1.1)) (offP (L / 2) p.2.1) =
+    scaleSite L (φ g) + ofs (scaleSite L p.1.1) (offP (L / 2) p.2.1)
+  rw [scaleSite_add, ofs, ofs, add_assoc]
+
+end Axial
 
 end CoreLean.WilsonLoop

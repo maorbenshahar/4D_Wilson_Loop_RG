@@ -2141,6 +2141,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant.PiMap
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DrazinInverse
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.ExtendByZeroSplitting
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiberChart
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Ker

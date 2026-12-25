@@ -33,16 +33,21 @@ there.  This file states, near `B = 0` at the fields `U(B)` of the window
   `prop:relative-average`(iii), `Q^{pl} = Q - D̄ Λ`);
 * the block `(L q)_O` of the map of the central bonds is invertible
   (`eventually_bijective_levelBlochCentralMap_windowConfig`), so that the plain constraint is onto
-  on the block;
-* the parametrisation `𝒫_O` and the axial gauge fixing `A_O` give `Γ^{(j)}(U, 0)_O` up to the
-  normalisations (`eventually_exists_isGaugeFixedParametrisation_levelBlochPlainParametrisation`;
-  `S-lem:top-representation`);
+  on the block (`eventually_surjective_levelBlochPlainStep_windowConfig`);
+* the parametrisation `𝒫_O` covers the kernel of the plain constraint
+  (`eventually_range_levelBlochPlainParametrisation_windowConfig`);
+* with the axial gauge fixing `A_O` it gives `Γ^{(j)}(U, 0)_O` up to the normalisations
+  (`eventually_exists_smul_levelBlochStepGamma_eq_windowConfig`; `S-lem:top-representation`);
 * the axial gauge fixing has the constant norm `|A_O D̄_{j,O} ω| = L^{-j} |ω|` on the residual
   gauge parameters (`eventually_norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction_windowConfig`;
   "the axial slice has the Faddeev–Popov determinant one").
 
-These are sorried; with the identities of `LevelBlochPlainSetting` they give the plain
-parametrisation of the blocks (`eventually_exists_hasBlochPlainParametrisation_windowConfig`, in
+These are sorried.  From them the file proves that the plain setting is a linear setting on the
+block (`eventually_isLinearGaugeSetting_levelBlochPlain_windowConfig`) and that `𝒫_O`, `t A_O` are a
+gauge-fixed parametrisation of it
+(`eventually_exists_isGaugeFixedParametrisation_levelBlochPlainParametrisation`); with the
+identities of `LevelBlochPlainSetting` they give the plain parametrisation of the blocks
+(`eventually_exists_hasBlochPlainParametrisation_windowConfig`, in
 `CurrentTermDeterminant`).  The file also holds the blocks `Γ^{(j)}(U, 0)_O`
 (`levelBlochStepGamma`) and `(L q)_O` (`levelBlochCentralMap`), and the facts on the data of the
 levels at a gauge field (`valForm1L2_levelCurrent`, `gaugeInvariantHessian_levelUnitData`), moved
@@ -159,7 +164,7 @@ theorem eventually_levelBlochPlainStep_comp_levelBlochGaugeAction_windowConfig
             P.levelBlochPlainStep n m j hj (planeWave q) O (P.windowConfig n m q B) ∘ₗ
                 P.levelBlochGaugeAction n m (P.towerTranslationHom n m) (planeWave q)
                   (P.windowConfig n m q B) j O =
-              (((P.chainScales n m).L : ℝ) ^ 2 •
+              ((L : ℝ) ^ 2 •
                   P.levelBlochGaugeAction n m (P.towerTranslationHom n m) (planeWave q)
                     (P.windowConfig n m q B) (j + 1) O) ∘ₗ
                 P.levelBlochRestriction n m j hj (planeWave q) O := by
@@ -208,45 +213,133 @@ theorem eventually_bijective_levelBlochCentralMap_windowConfig [ConnectedSpace G
   have _ := @UnitFormData.isKerIntertwining_centralMap.{0}
   sorry
 
-/-- **The top representation on the block** (Supplement `S-lem:top-representation`,
-`S-prop:current-terms`(b): "`⟨B', Δ^{(k)}(U, 0) B'⟩ = ⟨B', Δ_k B'⟩ + 𝐆^{(2)}(B')`"; Core
-`def:unit-average`(iii), `eq:unit-gauge-fixing`): in the regime, on every torus of the chain, at
-every level `j ≤ n`, every label `q` of `T^{(n+1)}` and every coset `𝒪 ≠ ℤp` of `q`, there are
-normalisations `s > 0` and `t ≠ 0` such that near `B = 0` the parametrisation `𝒫_O` and the
-axial gauge fixing `t A_O` are a gauge-fixed parametrisation of the plain constraint `M_O` with
-the operator `s Γ^{(j)}(U, 0)_O` (`IsGaugeFixedParametrisation`).  The normalisations relate the
-units of the unit lattice of the step to those of the level `j`.
+/-! ### The plain setting on the block -/
 
-The parts: `𝒫_O` is injective
-(`adjoint_levelBlochStarInclusion_comp_levelBlochPlainParametrisation`) with range `ker M_O`
-(`levelPlainStep_comp_levelPlainParametrisation`, at a real average, and the dimensions of the
-blocks); `t A_O D̄_{j,O}` is bijective on `ker P'_O`
-(`eventually_norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction_windowConfig`); and
-`s Γ_O = 𝒫_Oᵀ (Δ_{j,O} + t² A_Oᵀ A_O) 𝒫_O`: the first term of the form at the current `0`
-(`stepUnitForm`, `stepUnitForm_zero`) is the level form `Δ_j` through the bridges between the
-complex operators of the step and the real ones of the chain
-(`PairConcrete.Data.gaugeParameter_valForm1L2`, …, `gaugeInvariantHessian_levelUnitData`,
-`hessianDifference_cast`), and the gauge-fixing form `𝐆^{(2)}` (`unitGaugeForm`, all the sites of
-`T^{(j+1)}` by `gaugeSites_torusUnitData`) is `|A B'|²` where the transports preserve `𝔤`
-(`unitGaugeForm_valForm1L2_self`, `exists_unitTransportsPreserveLie_of_regularField`); the blocks
-of the composites are the composites of the blocks (`PairConcrete.Data.Transport.stepG1_eq`, …). -/
-theorem eventually_exists_isGaugeFixedParametrisation_levelBlochPlainParametrisation
-    [ConnectedSpace G.carrier] :
+/-- **The plain constraint is onto on the block near `B = 0`** (Supplement `S-sec:symbols`,
+"Cosets"): its solved block `M_O k_O` is `L e_O (L q)_O`
+(`levelBlochPlainStep_comp_levelBlochCentralInclusion`), `e_O` is an isometry and `(L q)_O` is
+invertible (`eventually_bijective_levelBlochCentralMap_windowConfig`). -/
+theorem eventually_surjective_levelBlochPlainStep_windowConfig [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
         ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
-          ∀ O ∈ (planeWave q).nonzeroBlochPairs, ∃ s t : ℝ, 0 < s ∧ t ≠ 0 ∧ ∀ᶠ B in 𝓝 0,
-            IsGaugeFixedParametrisation
-              (V := LinearMap.ker (P.levelBlochRestriction n m j hj (planeWave q) O))
+          ∀ O ∈ (planeWave q).nonzeroBlochPairs, ∀ᶠ B in 𝓝 0,
+            Surjective
+              (P.levelBlochPlainStep n m j hj (planeWave q) O (P.windowConfig n m q B)) := by
+  filter_upwards [eventually_bijective_levelBlochCentralMap_windowConfig]
+    with P hcen n m j hj q O hO
+  filter_upwards [hcen n m j hj q O hO] with B hcenB z
+  have hL : (L : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (P.chainScales n m).odd_L.pos.ne'
+  obtain ⟨y, hy⟩ := hcenB.2
+    ((P.levelBlochCoarseBondsEquiv n m j hj (planeWave q) O).symm ((L : ℝ)⁻¹ • z))
+  refine ⟨P.levelBlochCentralInclusion n m j hj (planeWave q) O y, (LinearMap.congr_fun
+    (P.levelBlochPlainStep_comp_levelBlochCentralInclusion n m j hj (planeWave q) O _) y).trans ?_⟩
+  change (L : ℝ) • P.levelBlochCoarseBondsEquiv n m j hj (planeWave q) O
+    (P.levelBlochCentralMap n m j hj (P.levelTranslationHom n m j) (planeWave q)
+      (P.windowConfig n m q B) O y) = z
+  rw [hy, LinearIsometryEquiv.apply_symm_apply, smul_inv_smul₀ hL]
+
+/-- **The plain setting of the step is a linear setting on the block near `B = 0`** (Supplement
+`S-prop:current-terms`(b), §2.1: the plain linear setting `(D̄_j, Δ_j, L Q^{pl}, restriction,
+D̄_{j+1})`; `S-eq:linear-setting`): in the regime, on every torus of the chain, at every level
+`j ≤ n`, every label `q` of `T^{(n+1)}` and every coset `𝒪 ≠ ℤp` of `q`, near `B = 0`,
+`(D̄_{j,O}, Δ_{j,O}, M_O, P'_O, L² D̄_{j+1,O})` satisfies `S-eq:linear-setting`
+(`IsLinearGaugeSetting`).  The parts which do not involve the constraint are those of the relative
+setting of the step (`eventually_isLinearGaugeSetting_levelBlochStep_windowConfig`);
+`P'_O P'_Oᵀ = 1` (`levelBlochRestriction_comp_adjoint`); the plain constraint is covariant
+(`eventually_levelBlochPlainStep_comp_levelBlochGaugeAction_windowConfig`) and onto
+(`eventually_surjective_levelBlochPlainStep_windowConfig`). -/
+theorem eventually_isLinearGaugeSetting_levelBlochPlain_windowConfig [ConnectedSpace G.carrier] :
+    ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+        ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
+          ∀ O ∈ (planeWave q).nonzeroBlochPairs, ∀ᶠ B in 𝓝 0,
+            IsLinearGaugeSetting
               (P.levelBlochGaugeAction n m (P.towerTranslationHom n m) (planeWave q)
                 (P.windowConfig n m q B) j O)
               (P.levelBlochForm n m (P.towerTranslationHom n m) (planeWave q)
                 (P.windowConfig n m q B) j O)
               (P.levelBlochPlainStep n m j hj (planeWave q) O (P.windowConfig n m q B))
               (P.levelBlochRestriction n m j hj (planeWave q) O)
-              (P.levelBlochPlainParametrisation n m j hj (planeWave q) O (P.windowConfig n m q B))
-              (t • P.levelBlochAxialGaugeFixing n m j hj (planeWave q) O (P.windowConfig n m q B))
-              (s • P.levelBlochStepGamma n m j hj (P.levelTranslationHom n m j) (planeWave q)
-                (P.windowConfig n m q B) O) := by
+              ((L : ℝ) ^ 2 • P.levelBlochGaugeAction n m (P.towerTranslationHom n m) (planeWave q)
+                (P.windowConfig n m q B) (j + 1) O) := by
+  filter_upwards [eventually_isLinearGaugeSetting_levelBlochStep_windowConfig,
+    eventually_levelBlochPlainStep_comp_levelBlochGaugeAction_windowConfig,
+    eventually_surjective_levelBlochPlainStep_windowConfig] with P hS hcov hsurj n m j hj q O hO
+  filter_upwards [hS n m j hj q O hO, hcov n m j hj q O hO, hsurj n m j hj q O hO]
+    with B hSB hcovB hsurjB
+  have hL : (L : ℝ) ^ 2 ≠ 0 := pow_ne_zero 2 (Nat.cast_ne_zero.2 (P.chainScales n m).odd_L.pos.ne')
+  exact
+    { isPositive_h := hSB.isPositive_h
+      h_comp_D := hSB.h_comp_D
+      P_comp_adjoint := P.levelBlochRestriction_comp_adjoint n m j hj (planeWave q) O
+      Q_comp_D := hcovB
+      injective_D := hSB.injective_D
+      injective_Dbar := fun _ _ hxy ↦ hSB.injective_Dbar (smul_right_injective _ hL hxy)
+      inner_pos := hSB.inner_pos
+      surjective_Q := hsurjB }
+
+/-! ### The top representation on the block -/
+
+/-- **The parametrisation covers the kernel of the plain constraint on the block** (Core
+`def:unit-average`(iii): `C` maps the functions on the star bonds onto the solutions of the linear
+constraint; Supplement `S-prop:current-terms`(b)): in the regime, on every torus of the chain, at
+every level `j ≤ n`, every label `q` of `T^{(n+1)}` and every coset `𝒪 ≠ ℤp` of `q`, near
+`B = 0`, `range 𝒫_O = ker M_O`.
+
+`M 𝒫 = 0` at a real average (`levelPlainStep_comp_levelPlainParametrisation`), which passes to the
+block where `𝒫` commutes with `T_p`; `𝒫_O` is injective
+(`adjoint_levelBlochStarInclusion_comp_levelBlochPlainParametrisation`), and the dimensions agree:
+`M_O` is onto (`eventually_surjective_levelBlochPlainStep_windowConfig`) and `ι_O ⊕ k_O` splits the
+block of the bonds of `T^{(j)}`, `k_O` being relabelled by `e_O` as the block of the bonds of
+`T^{(j+1)}`. -/
+theorem eventually_range_levelBlochPlainParametrisation_windowConfig [ConnectedSpace G.carrier] :
+    ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+        ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
+          ∀ O ∈ (planeWave q).nonzeroBlochPairs, ∀ᶠ B in 𝓝 0,
+            LinearMap.range (P.levelBlochPlainParametrisation n m j hj (planeWave q) O
+                (P.windowConfig n m q B)) =
+              LinearMap.ker (P.levelBlochPlainStep n m j hj (planeWave q) O
+                (P.windowConfig n m q B)) := by
+  have _ := @levelPlainStep_comp_levelPlainParametrisation
+  have _ := @adjoint_levelBlochStarInclusion_comp_levelBlochPlainParametrisation
+  have _ := @levelBlochStarInclusion_comp_adjoint_add_levelBlochCentralInclusion_comp_adjoint
+  have _ := @eventually_surjective_levelBlochPlainStep_windowConfig
+  sorry
+
+/-- **The top representation on the block** (Supplement `S-lem:top-representation`,
+`S-prop:current-terms`(b): "`⟨B', Δ^{(k)}(U, 0) B'⟩ = ⟨B', Δ_k B'⟩ + 𝐆^{(2)}(B')`"; Core
+`def:unit-average`(iii), `eq:unit-gauge-fixing`): in the regime, on every torus of the chain, at
+every level `j ≤ n`, every label `q` of `T^{(n+1)}` and every coset `𝒪 ≠ ℤp` of `q`, there are
+normalisations `s > 0` and `t ≠ 0` such that near `B = 0`
+`s Γ^{(j)}(U, 0)_O = 𝒫_Oᵀ (Δ_{j,O} + (t A_O)ᵀ (t A_O)) 𝒫_O`.  The normalisations relate the units
+of the unit lattice of the step to those of the level `j`.
+
+The first term of the form at the current `0` (`stepUnitForm`, `stepUnitForm_zero`) is the level
+form `Δ_j` through the bridges between the complex operators of the step and the real ones of the
+chain (`PairConcrete.Data.gaugeParameter_valForm1L2`, …, `gaugeInvariantHessian_levelUnitData`,
+`hessianDifference_cast`), and the gauge-fixing form `𝐆^{(2)}` (`unitGaugeForm`, all the sites of
+`T^{(j+1)}` by `gaugeSites_torusUnitData`) is `|A B'|²` where the transports preserve `𝔤`
+(`unitGaugeForm_valForm1L2_self`, `exists_unitTransportsPreserveLie_of_regularField`), which is
+`|A_O B'|²` on the block (`coe_levelBlochAxialGaugeFixing_apply`); the blocks of the composites are
+the composites of the blocks (`PairConcrete.Data.Transport.stepG1_eq`, …). -/
+theorem eventually_exists_smul_levelBlochStepGamma_eq_windowConfig [ConnectedSpace G.carrier] :
+    ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+        ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
+          ∀ O ∈ (planeWave q).nonzeroBlochPairs, ∃ s t : ℝ, 0 < s ∧ t ≠ 0 ∧ ∀ᶠ B in 𝓝 0,
+            s • P.levelBlochStepGamma n m j hj (P.levelTranslationHom n m j) (planeWave q)
+                (P.windowConfig n m q B) O =
+              (P.levelBlochPlainParametrisation n m j hj (planeWave q) O
+                  (P.windowConfig n m q B)).adjoint ∘ₗ
+                (P.levelBlochForm n m (P.towerTranslationHom n m) (planeWave q)
+                    (P.windowConfig n m q B) j O +
+                  LinearMap.adjoint (F := LinearMap.ker
+                      (P.levelBlochRestriction n m j hj (planeWave q) O))
+                    (t • P.levelBlochAxialGaugeFixing n m j hj (planeWave q) O
+                      (P.windowConfig n m q B)) ∘ₗ
+                    (t • P.levelBlochAxialGaugeFixing n m j hj (planeWave q) O
+                      (P.windowConfig n m q B))) ∘ₗ
+                P.levelBlochPlainParametrisation n m j hj (planeWave q) O
+                  (P.windowConfig n m q B) := by
+  have _ := @coe_levelBlochAxialGaugeFixing_apply
   have _ := @unitProjLie
   have _ := @stepUnitForm_zero
   -- the complex and the real operators of the step, and their transport to the level
@@ -265,9 +358,6 @@ theorem eventually_exists_isGaugeFixedParametrisation_levelBlochPlainParametrisa
   -- `𝐆^{(2)} = |A B'|²` where the transports preserve `𝔤`
   have _ := @unitGaugeForm_valForm1L2_self
   have _ := @exists_unitTransportsPreserveLie_of_regularField
-  -- the parametrisation solves the plain constraint
-  have _ := @levelPlainStep_comp_levelPlainParametrisation
-  have _ := @adjoint_levelBlochStarInclusion_comp_levelBlochPlainParametrisation
   sorry
 
 /-- **The axial gauge fixing has constant norm on the residual gauge parameters of the block**
@@ -300,6 +390,62 @@ theorem eventually_norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction_windowC
   have _ := @isKerIntertwining_levelGaugeFixingMap.{0}
   have _ := @LieSpace.norm_extendL2.{0, 0}
   sorry
+
+/-- **The gauge-fixed parametrisation of the plain constraint on the block** (Supplement
+`S-lem:top-representation`, `S-prop:current-terms`(b); Core `def:unit-average`(iii),
+`eq:unit-gauge-fixing`): in the regime, on every torus of the chain, at every level `j ≤ n`, every
+label `q` of `T^{(n+1)}` and every coset `𝒪 ≠ ℤp` of `q`, there are normalisations `s > 0` and
+`t ≠ 0` such that near `B = 0` the parametrisation `𝒫_O` and the axial gauge fixing `t A_O` are a
+gauge-fixed parametrisation of the plain constraint `M_O` with the operator `s Γ^{(j)}(U, 0)_O`
+(`IsGaugeFixedParametrisation`).
+
+`𝒫_O` is injective, a graph over the star bonds
+(`adjoint_levelBlochStarInclusion_comp_levelBlochPlainParametrisation`), with range `ker M_O`
+(`eventually_range_levelBlochPlainParametrisation_windowConfig`); `t A_O D̄_{j,O}` is injective on
+`ker P'_O`, `|t A_O D̄_{j,O} ω| = |t| L^{-j} |ω|`
+(`eventually_norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction_windowConfig`), hence bijective,
+an endomorphism of `ker P'_O`; and `s Γ_O = 𝒫_Oᵀ (Δ_{j,O} + t² A_Oᵀ A_O) 𝒫_O`
+(`eventually_exists_smul_levelBlochStepGamma_eq_windowConfig`). -/
+theorem eventually_exists_isGaugeFixedParametrisation_levelBlochPlainParametrisation
+    [ConnectedSpace G.carrier] :
+    ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+        ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
+          ∀ O ∈ (planeWave q).nonzeroBlochPairs, ∃ s t : ℝ, 0 < s ∧ t ≠ 0 ∧ ∀ᶠ B in 𝓝 0,
+            IsGaugeFixedParametrisation
+              (V := LinearMap.ker (P.levelBlochRestriction n m j hj (planeWave q) O))
+              (P.levelBlochGaugeAction n m (P.towerTranslationHom n m) (planeWave q)
+                (P.windowConfig n m q B) j O)
+              (P.levelBlochForm n m (P.towerTranslationHom n m) (planeWave q)
+                (P.windowConfig n m q B) j O)
+              (P.levelBlochPlainStep n m j hj (planeWave q) O (P.windowConfig n m q B))
+              (P.levelBlochRestriction n m j hj (planeWave q) O)
+              (P.levelBlochPlainParametrisation n m j hj (planeWave q) O (P.windowConfig n m q B))
+              (t • P.levelBlochAxialGaugeFixing n m j hj (planeWave q) O (P.windowConfig n m q B))
+              (s • P.levelBlochStepGamma n m j hj (P.levelTranslationHom n m j) (planeWave q)
+                (P.windowConfig n m q B) O) := by
+  filter_upwards [eventually_range_levelBlochPlainParametrisation_windowConfig,
+    eventually_exists_smul_levelBlochStepGamma_eq_windowConfig,
+    eventually_norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction_windowConfig]
+    with P hran hΓ hax n m j hj q O hO
+  obtain ⟨s, t, hs, ht, hΓ⟩ := hΓ n m j hj q O hO
+  refine ⟨s, t, hs, ht, ?_⟩
+  filter_upwards [hran n m j hj q O hO, hΓ, hax n m j hj q O hO] with B hranB hΓB haxB
+  have hL : ((L : ℝ) ^ j)⁻¹ ≠ 0 :=
+    inv_ne_zero (pow_ne_zero _ (Nat.cast_ne_zero.2 (P.chainScales n m).odd_L.pos.ne'))
+  have hinj : Injective ((t • P.levelBlochAxialGaugeFixing n m j hj (planeWave q) O
+      (P.windowConfig n m q B)) ∘ₗ residualGauge (P.levelBlochGaugeAction n m
+        (P.towerTranslationHom n m) (planeWave q) (P.windowConfig n m q B) j O)
+        (P.levelBlochRestriction n m j hj (planeWave q) O)) := by
+    refine (injective_iff_map_eq_zero _).2 fun ω hω ↦ Subtype.ext (norm_eq_zero.1 ?_)
+    have h := congrArg Norm.norm hω
+    rw [LinearMap.comp_apply, residualGauge_apply, LinearMap.smul_apply, norm_smul,
+      haxB _ ω.2, norm_zero] at h
+    exact (mul_eq_zero.1 ((mul_eq_zero.1 h).resolve_left (norm_ne_zero_iff.2 ht))).resolve_left hL
+  exact ⟨LeftInverse.injective (g := (P.levelBlochStarInclusion n m j hj (planeWave q) O).adjoint)
+      fun x ↦ LinearMap.congr_fun
+        (P.adjoint_levelBlochStarInclusion_comp_levelBlochPlainParametrisation n m j hj
+          (planeWave q) O _) x,
+    hranB, ⟨hinj, LinearMap.injective_iff_surjective.1 hinj⟩, hΓB⟩
 
 end ZeroCouplingSetting
 

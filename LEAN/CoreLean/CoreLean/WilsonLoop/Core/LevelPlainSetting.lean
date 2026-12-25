@@ -38,9 +38,12 @@ splitting (`adjoint_levelStarInclusion_comp_levelStarInclusion`,
 `adjoint_levelCentralInclusion_comp_levelCentralInclusion`,
 `levelStarInclusion_comp_adjoint_add_levelCentralInclusion_comp_adjoint`), `𝒫` is a graph over
 `ι` (`adjoint_levelStarInclusion_comp_levelPlainParametrisation`), `P' P'ᵀ = 1`
-(`levelRestriction_comp_adjoint`), and the solved block of the constraint is `L q`
-(`levelPlainStep_comp_levelCentralInclusion`).  The maps which do not depend on the field commute
-with the translations of the top lattice (`isIntertwiningMap_levelStarInclusion`, …).
+(`levelRestriction_comp_adjoint`), the solved block of the constraint is `L q`
+(`levelPlainStep_comp_levelCentralInclusion`), and the values of the axial gauge fixing vanish at
+the sites of `T^{(j+1)}` (`levelRestriction_comp_levelAxialGaugeFixing`).  The maps which do not
+depend on the field commute with the translations of the top lattice
+(`isIntertwiningMap_levelStarInclusion`, …), and the axial gauge fixing does at a configuration
+invariant under them (`isKerIntertwining_levelAxialGaugeFixing`).
 
 ## Main definitions
 
@@ -115,7 +118,7 @@ steps `Q̃_j` of the levels (`levelStepAt`), so that `Q̃_j - M` is a coarse gau
 def levelPlainStep (U : Config N (P.chainScales n m).size) :
     LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m j)) →ₗ[ℝ]
       LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m (j + 1))) :=
-  ((P.chainScales n m).L : ℝ) •
+  (L : ℝ) •
     ((P.levelCoarseBondsEquiv n m j hj).toLinearEquiv.toLinearMap ∘ₗ
       (P.levelUnitData n m j hj U).unitConstraintL2 G.lieInput_of_compactSpace ∘ₗ
         (P.levelUnitForm1L2 n m j hj).symm.toLinearEquiv.toLinearMap)
@@ -287,10 +290,22 @@ theorem levelRestriction_comp_adjoint :
       ((P.levelUnitL2 n m j hj).symm_apply_apply _)).trans h)).trans
       ((P.levelCoarseL2 n m j hj).apply_symm_apply x)
 
+/-- **The values of the axial gauge fixing vanish at the sites of `T^{(j+1)}`**: `P' A = 0`
+(`funLeftL2_scaleSite_comp_axialExtendL2`). -/
+theorem levelRestriction_comp_levelAxialGaugeFixing (U : Config N (P.chainScales n m).size) :
+    P.levelRestriction n m j hj ∘ₗ P.levelAxialGaugeFixing n m j hj U = 0 := by
+  refine LinearMap.ext fun B ↦ ?_
+  change P.levelCoarseL2 n m j hj (LieSpace.funLeftL2 _ (scaleSite (P.chainScales n m).L)
+    ((P.levelUnitL2 n m j hj).symm (P.levelUnitL2 n m j hj (axialExtendL2 _ _ univ
+      (P.levelGaugeFixingMap hj U B))))) = 0
+  rw [LinearIsometryEquiv.symm_apply_apply, ← LinearMap.comp_apply (LieSpace.funLeftL2 _ _),
+    funLeftL2_scaleSite_comp_axialExtendL2 _ (P.chainScales n m).odd_L, LinearMap.zero_apply,
+    map_zero]
+
 /-- `M` at a `1`-form: `L` times the constraint of the unit lattice, relabelled. -/
 theorem levelPlainStep_apply (U : Config N (P.chainScales n m).size)
     (x : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m j))) :
-    P.levelPlainStep n m j hj U x = ((P.chainScales n m).L : ℝ) •
+    P.levelPlainStep n m j hj U x = (L : ℝ) •
       P.levelCoarseBondsEquiv n m j hj ((P.levelUnitData n m j hj U).unitConstraintL2
         G.lieInput_of_compactSpace ((P.levelUnitForm1L2 n m j hj).symm x)) :=
   rfl
@@ -300,7 +315,7 @@ theorem levelPlainStep_apply (U : Config N (P.chainScales n m).size)
 `c` alone (`UnitFormData.unitConstraintL2_extendL2_unitCentralBond`). -/
 theorem levelPlainStep_comp_levelCentralInclusion (U : Config N (P.chainScales n m).size) :
     P.levelPlainStep n m j hj U ∘ₗ P.levelCentralInclusion n m j hj =
-      ((P.chainScales n m).L : ℝ) • ((P.levelCoarseBondsEquiv n m j hj).toLinearEquiv.toLinearMap ∘ₗ
+      (L : ℝ) • ((P.levelCoarseBondsEquiv n m j hj).toLinearEquiv.toLinearMap ∘ₗ
         (P.levelUnitData n m j hj U).centralMap G.lieInput_of_compactSpace) :=
   LinearMap.ext fun ν ↦ by
     rw [LinearMap.comp_apply, levelPlainStep_apply, levelCentralInclusion, LinearMap.comp_apply,
@@ -409,6 +424,33 @@ theorem isIntertwiningMap_levelRestriction :
       (fun g y ↦ scaleSite_add _ _ _) g
   · rw [LieSpace.castL2_symm]
     exact isIntertwiningMap_castL2 _ _ fun a ↦ (P.cast_towerTranslationHom hj a).symm
+
+/-- **The axial gauge fixing commutes with the translations `T_p`** (Supplement `S-sec:symbols`,
+"Cosets") at a configuration invariant under them: the gauge fixing `A` does
+(`isKerIntertwining_levelGaugeFixingMap`), the axial parametrisation carries the translations of
+the pairs to those of the unit lattice (`isIntertwiningMap_axialExtendL2`), and the transport
+`levelUnitL2` carries these to the translations of the level (`isIntertwiningMap_castL2`). -/
+theorem isKerIntertwining_levelAxialGaugeFixing {H : Type*} [AddCommGroup H]
+    {θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))} {ψ₀ : AddChar H ℂ}
+    {U : Config N (P.chainScales n m).size}
+    (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y)) :
+    (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
+        G.lieInput_of_compactSpace).IsKerIntertwining
+      (siteTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace) ψ₀
+      (P.levelAxialGaugeFixing n m j hj U) := by
+  set φ := (P.levelTranslationHom n m j).comp (θ.comp ψ₀.ker.subtype)
+  have e (a : Site ((P.chainScales n m).cellNum (n + 1))) := P.cast_towerTranslationHom hj a
+  simp only [levelFineSiteHom, AddMonoidHom.comp_apply, scaleSiteHom_apply] at e
+  have h₁ := P.isKerIntertwining_levelGaugeFixingMap hU hj
+  have h₂ := isIntertwiningMap_axialExtendL2 G.lieInput_of_compactSpace (P.chainScales n m).odd_L
+    φ (ys := univ) fun _ _ _ ↦ mem_univ _
+  have h₃ := isIntertwiningMap_castL2 G.lieInput_of_compactSpace
+    (P.levelSize_eq_L_mul_cellNum n m j hj).symm (φ := (scaleSiteHom _).comp φ)
+    (φ' := (P.towerTranslationHom n m j).comp (θ.comp ψ₀.ker.subtype)) fun a ↦ by
+      simp only [φ, AddMonoidHom.comp_apply, scaleSiteHom_apply, ← e, Site.cast_symm_cast]
+  have h := h₃.comp (h₂.comp h₁)
+  rw [← AddMonoidHom.comp_assoc, siteTranslationRep_comp] at h
+  exact h
 
 end ZeroCouplingSetting
 

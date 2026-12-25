@@ -23,7 +23,9 @@ hold on the blocks: `ι_O ⊕ k_O` is an orthogonal splitting
 (`adjoint_levelBlochStarInclusion_comp_levelBlochPlainParametrisation`),
 `P'_O P'_Oᵀ = 1` (`levelBlochRestriction_comp_adjoint`), and the solved block `M_O k_O` is `L` times
 the block `(L q)_O` of the map of the central bonds, relabelled by `e_O`
-(`levelBlochPlainStep_comp_levelBlochCentralInclusion`).
+(`levelBlochPlainStep_comp_levelBlochCentralInclusion`).  Where the axial gauge fixing commutes
+with the translations, the projection onto `ker P'_O` does not change the values of its block
+(`coe_levelBlochAxialGaugeFixing_apply`).
 
 ## Main definitions
 
@@ -148,6 +150,35 @@ abbrev levelBlochAxialGaugeFixing (U : Config N (P.chainScales n m).size) :
     blochBlockMap _ (siteTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace)
       ψ₀ (P.levelAxialGaugeFixing n m j hj U) O
 
+variable {P n m j hj ψ₀ O} in
+/-- **Where the axial gauge fixing commutes with the translations `T_p`, the projection onto
+`ker P'_O` does not change the values of its block**: at a configuration invariant under `T_p`, the
+block of `A` maps into `ker P'_O` (`levelRestriction_comp_levelAxialGaugeFixing`), and `A_O` is the
+block of `A`, the restriction of `A` (`Representation.IsKerIntertwining.coe_blochBlockMap_apply`,
+`isKerIntertwining_levelAxialGaugeFixing`). -/
+theorem coe_levelBlochAxialGaugeFixing_apply {U : Config N (P.chainScales n m).size}
+    (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U y)
+    (x : (bondTranslationRep (P.towerTranslationHom n m j)
+      G.lieInput_of_compactSpace).blochBlock ψ₀ O) :
+    (P.levelBlochAxialGaugeFixing n m j hj ψ₀ O U x : (siteTranslationRep
+        (P.towerTranslationHom n m j) G.lieInput_of_compactSpace).blochBlock ψ₀ O) =
+      blochBlockMap _ (siteTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace)
+        ψ₀ (P.levelAxialGaugeFixing n m j hj U) O x := by
+  have hA : (bondTranslationRep (P.towerTranslationHom n m j)
+      G.lieInput_of_compactSpace).IsKerIntertwining
+        (siteTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace) ψ₀
+        (P.levelAxialGaugeFixing n m j hj U) :=
+    P.isKerIntertwining_levelAxialGaugeFixing n m j hj (θ := AddMonoidHom.id _) hU
+  have hmem : blochBlockMap _ (siteTranslationRep (P.towerTranslationHom n m j) _) ψ₀
+      (P.levelAxialGaugeFixing n m j hj U) O x ∈
+        LinearMap.ker (P.levelBlochRestriction n m j hj ψ₀ O) := by
+    refine LinearMap.mem_ker.2 (Subtype.ext ?_)
+    rw [(P.isKerIntertwining_levelRestriction n m j hj ψ₀).coe_blochBlockMap_apply,
+      hA.coe_blochBlockMap_apply, ← LinearMap.comp_apply,
+      levelRestriction_comp_levelAxialGaugeFixing, LinearMap.zero_apply]
+    rfl
+  exact congrArg Subtype.val (Submodule.orthogonalProjectionOnto_mem_subspace_eq_self ⟨_, hmem⟩)
+
 /-! ### The identities on the block -/
 
 /-- **`ι_Oᵀ ι_O = 1`** (`adjoint_levelStarInclusion_comp_levelStarInclusion`). -/
@@ -208,7 +239,7 @@ the map of the central bonds (`UnitFormData.centralMap`). -/
 theorem levelBlochPlainStep_comp_levelBlochCentralInclusion
     (U : Config N (P.chainScales n m).size) :
     P.levelBlochPlainStep n m j hj ψ₀ O U ∘ₗ P.levelBlochCentralInclusion n m j hj ψ₀ O =
-      ((P.chainScales n m).L : ℝ) •
+      (L : ℝ) •
         ((P.levelBlochCoarseBondsEquiv n m j hj ψ₀ O).toLinearEquiv.toLinearMap ∘ₗ
           blochBlockMap (P.levelCoarseRep n m j hj (P.levelTranslationHom n m j))
             (P.levelCoarseRep n m j hj (P.levelTranslationHom n m j)) ψ₀
