@@ -23,7 +23,7 @@ the orders up to a given one, and proves the two bounds.
 * `CoreLean.WilsonLoop.historyStepSum`: `∑_{n=j}^{k-1} L^{-16 max {n-j-2, 0}} ε_n`, the sum over the
   steps.
 * `CoreLean.WilsonLoop.historyJoinSum`: the sum over the operations without the factor `ε_j`,
-  `∑_n L^{-16 max {h(n)-j-2, 0}} (1 + (h(n)-j)^{1/2}) / (2 N(n)²)` over the orders `n ≤ k` with
+  `∑_n L^{-16 max {h(n)-j-2, 0}} (1 + (h(n)-j)^{1/2}) / (2 N(n)²)` over the orders `n < k` with
   `h(n) = n - N(n) > j`.
 
 ## Main statements
@@ -31,13 +31,15 @@ the orders up to a given one, and proves the two bounds.
 * `CoreLean.WilsonLoop.historyStepSum_le`: the sum over the steps is at most `5 ε_j` if
   `ε_n ≤ c (n - j)^{1/2} ε_j` with `1 ≤ c ≤ √2` (`lem:cascade-factor`(i), `1 + β₀ ≤ √2`).
 * `CoreLean.WilsonLoop.historyJoinSum_le`: the sum over the operations is at most `5`.
+* `CoreLean.WilsonLoop.historyStepSum_mono`, `CoreLean.WilsonLoop.historyJoinSum_mono`: the sums
+  grow with the last order, which the induction on the formation of a label uses.
 
 ## Implementation notes
 
 * **The operations.**  The Core sums over the operations of the formation, at most one of each
   order, and bounds the sum by grouping the orders with one value `h₀` of `h(n)`: their depths
   `N(n) = n - h₀` are distinct, so that `∑ 1/(2 N(n)²) ≤ 1`.  `historyJoinSum` sums over all the
-  orders `n ≤ k` with `h(n) > j`, whether an operation of the order `n` occurs or not; the same
+  orders `n < k` with `h(n) > j`, whether an operation of the order `n` occurs or not; the same
   grouping bounds it (`n ↦ (h(n) - j, N(n))` is injective).  A depth `N(n) = 0` gives the term `0`
   (division by zero); the depths of the operations are at least `1`
   (`OperationParams.one_le_depth`).
@@ -98,6 +100,12 @@ theorem historyStepSum_le {L : ℕ} (hL : 3 ≤ L) {ε : ℕ → ℝ} {j k : ℕ
     _ ≤ (∑' s, StepPlaquettesArith.term L c s) * ε j :=
         mul_le_mul_of_nonneg_right (hsum.sum_le_tsum _ fun s _ ↦ hterm s) hεj
     _ ≤ 5 * ε j := mul_le_mul_of_nonneg_right hle hεj
+
+/-- The sum over the steps grows with the last order, for nonnegative thresholds. -/
+theorem historyStepSum_mono (L : ℕ) {ε : ℕ → ℝ} (hε : ∀ n, 0 ≤ ε n) (j : ℕ) :
+    Monotone (historyStepSum L ε j) := fun _ _ hk ↦
+  sum_le_sum_of_subset_of_nonneg (Ico_subset_Ico_right hk) fun n _ _ ↦
+    mul_nonneg (oldLayerDecay_nonneg L n j) (hε n)
 
 /-! ### The sum over the operations -/
 
@@ -171,11 +179,11 @@ theorem sum_Icc_historyJoinTerm_le {L : ℕ} (hL : 2 ≤ L) (k : ℕ) :
 
 /-- **The sum over the operations in `eq:history-induction`** without the factor `ε_j` (Core, the
 proof of `prop:history-regular`), with the depths `N(n)` and `h(n) = n - N(n)`:
-`∑_n L^{-16 max {h(n)-j-2, 0}} (1 + (h(n)-j)^{1/2}) / (2 N(n)²)` over all the orders `n ≤ k` with
+`∑_n L^{-16 max {h(n)-j-2, 0}} (1 + (h(n)-j)^{1/2}) / (2 N(n)²)` over all the orders `n < k` with
 `h(n) > j`.  The Core sums over the orders of the operations of a formation only; this sum is at
 least that one. -/
 def historyJoinSum (L : ℕ) (N : ℕ → ℕ) (j k : ℕ) : ℝ :=
-  ∑ n ∈ (range (k + 1)).filter (fun n ↦ j < n - N n),
+  ∑ n ∈ (range k).filter (fun n ↦ j < n - N n),
     historyJoinTerm L (n - N n - j) / (2 * (N n : ℝ) ^ 2)
 
 /-- **The sum over the operations is at most `5`** (Core, the proof of `prop:history-regular`):
@@ -185,7 +193,7 @@ the orders `n` with one value `h₀` of `h(n) = n - N(n)` have distinct depths, 
 The map `n ↦ (h(n) - j, N(n))` is injective on the orders with `h(n) > j`. -/
 theorem historyJoinSum_le {L : ℕ} (hL : 2 ≤ L) (N : ℕ → ℕ) (j k : ℕ) :
     historyJoinSum L N j k ≤ 5 := by
-  set S := (range (k + 1)).filter (fun n ↦ j < n - N n)
+  set S := (range k).filter (fun n ↦ j < n - N n)
   let f : ℕ → ℕ × ℕ := fun n ↦ (n - N n - j, N n)
   have hinj : Set.InjOn f S := by
     intro n hn n' hn' h
@@ -227,6 +235,11 @@ theorem historyJoinSum_le {L : ℕ} (hL : 2 ≤ L) (N : ℕ → ℕ) (j k : ℕ)
     _ ≤ 5 * 1 := mul_le_mul (sum_Icc_historyJoinTerm_le hL k) hN
         (sum_nonneg fun n _ ↦ by positivity) (by norm_num)
     _ = 5 := mul_one 5
+
+/-- The sum over the operations grows with the last order. -/
+theorem historyJoinSum_mono (L : ℕ) (N : ℕ → ℕ) (j : ℕ) : Monotone (historyJoinSum L N j) :=
+  fun _ _ hk ↦ sum_le_sum_of_subset_of_nonneg (filter_subset_filter _ (range_subset_range.2 hk))
+    fun _ _ _ ↦ div_nonneg (historyJoinTerm_nonneg _ _) (by positivity)
 
 end WilsonLoop
 

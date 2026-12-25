@@ -430,7 +430,7 @@ def MinimiserConstants.IsHistoryInductionConstants {r : ℝ} {L : ℕ} (K : Mini
     𝔇.c.historyNumbers.HistoryLayerPlaquettes fun j ↦
       K.B₃ * PC.admissibleConstants.cascadeBackgroundThreshold L S.ref j +
         Hc.C₃₄ * historyStepSum L (fun n ↦ (𝔇.c.ε n).toReal) j S.k +
-          historyJoinSum L (fun n ↦ (𝔇.op n).depth) j S.k * (𝔇.c.ε j).toReal
+          historyJoinSum L (fun n ↦ (𝔇.op n).depth) j (S.k + 1) * (𝔇.c.ε j).toReal
 
 /-- **`eq:history-induction` gives `eq:layer-plaquettes-all`** (Core, the proof of
 `prop:history-regular`(ii)): the sum over the steps is at most `5 ε_j` (`historyStepSum_le`, by
@@ -461,7 +461,7 @@ theorem MinimiserConstants.IsHistoryInductionConstants.isHistoryPlaquetteConstan
       simp only [hR.toReal_ε]
       exact S.couplingThreshold_ref_le_mul_sqrt PC.A₀_pos.le PC.p₀_nonneg hjn hnk.le
     have hjoin := historyJoinSum_le (by linarith [PC.three_le_L] : 2 ≤ L)
-      (fun n ↦ (𝔇.op n).depth) j S.k
+      (fun n ↦ (𝔇.op n).depth) j (S.k + 1)
     have h₁ := mul_le_mul_of_nonneg_left hstep hC₃₄
     have h₂ := mul_le_mul_of_nonneg_right hjoin (hε j)
     linarith
