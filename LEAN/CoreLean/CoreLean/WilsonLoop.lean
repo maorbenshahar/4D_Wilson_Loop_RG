@@ -236,6 +236,7 @@ public import CoreLean.WilsonLoop.Core.BoxIntegralSmallness
 public import CoreLean.WilsonLoop.Core.BoxLandauGauge
 public import CoreLean.WilsonLoop.Core.BoxNormaliserChart
 public import CoreLean.WilsonLoop.Core.BoxPair
+public import CoreLean.WilsonLoop.Core.BoxPairBackgroundNear
 public import CoreLean.WilsonLoop.Core.BoxPairCentreExists
 public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
 public import CoreLean.WilsonLoop.Core.BoxPairLabel
@@ -2504,6 +2505,7 @@ public import CoreLean.WilsonLoop.Lattice.DifferenceBound
 public import CoreLean.WilsonLoop.Lattice.FieldVariation
 public import CoreLean.WilsonLoop.Lattice.FieldVariationGauge
 public import CoreLean.WilsonLoop.Lattice.ForestGaugeMove
+public import CoreLean.WilsonLoop.Lattice.ForestGaugeMoveGauge
 public import CoreLean.WilsonLoop.Lattice.Form1RestrictOnValues
 public import CoreLean.WilsonLoop.Lattice.Form1Single
 public import CoreLean.WilsonLoop.Lattice.Form1SupNorm
