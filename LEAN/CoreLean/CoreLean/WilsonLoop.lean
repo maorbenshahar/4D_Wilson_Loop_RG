@@ -1582,6 +1582,7 @@ public import CoreLean.WilsonLoop.Core.SupportLayerData
 public import CoreLean.WilsonLoop.Core.SupportMovedMinimiser
 public import CoreLean.WilsonLoop.Core.SupportNumbers
 public import CoreLean.WilsonLoop.Core.SupportNumbersHessian
+public import CoreLean.WilsonLoop.Core.SupportPlusNeighbourhood
 public import CoreLean.WilsonLoop.Core.SupportReach
 public import CoreLean.WilsonLoop.Core.SupportReferenceFamily
 public import CoreLean.WilsonLoop.Core.SupportedConfigBridge
