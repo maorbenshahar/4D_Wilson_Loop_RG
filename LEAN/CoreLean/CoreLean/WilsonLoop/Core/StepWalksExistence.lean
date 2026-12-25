@@ -277,7 +277,7 @@ Upstream's `WalkFamilies.unit_second_entry_T''`(ii) uses the family of
 `WalkFamilies.unit_lattice_v_T'`. The walk sequence has upstream's `WalkSetting`
 (`IsWalkStep.exists_walkSetting`), and `USEBody` gives the mapping property `PresLie` required
 by `IsSecondEntryWalks.of_isWalkFamily`. The pair property for the same terms and every
-choice of bounds follows from `isPairFunction_useAtFams`.
+choice of bounds is upstream's `WalkFamilies.seProper_stFU`.
 
 One point remains: upstream chooses `δ_I = 2^{-24}min{δ_D, θ_U}` after `β`, whereas the Core chooses
 the rate from `L` and `G` (`lem:unit-second-entry`).  Upstream's
@@ -297,7 +297,7 @@ theorem exists_walkNumbers_isSecondEntryWalks :
         Set.univ), ∀ Sb ⊆ bStarO S n, ∃ F : DataFamily hD (200 * S.L) N,
         IsSecondEntryWalks hG Sb (d₀.qGamX G hM hR n γ β) d₀.aw rM (CI * γ) δ F := by
   -- At the constants and radius of the step, use (ii) of `USEBody` with these same terms.
-  have _ := @isPairFunction_useAtFams
+  have _ := @WalkFamilies.seProper_stFU
   have _ := @WalkFamilies.unit_second_entry_T''
   have _ := @WalkFamilies.unit_inverse_walks_T3
   have _ := @WalkFamilies.unit_lattice_v_T'

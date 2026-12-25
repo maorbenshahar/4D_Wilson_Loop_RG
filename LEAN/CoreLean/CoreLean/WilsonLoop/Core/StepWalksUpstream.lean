@@ -50,7 +50,8 @@ family given at numbers chosen by upstream serves all numbers below them.
   `IsSecondEntryWalks.of_isWalkFamily`, `IsResolventWalks.of_isWalkFamily`: upstream's families of
   walk terms `(ω, b, K)`, with the conclusions of upstream's statements, as our families.
 * `IsWalkQuad.mono`, `IsDataFamilyOn.mono`, `IsDataFamilyOn.mono_rate`, `IsUnitFormWalks.mono`,
-  `IsSecondEntryWalks.mono`, `IsDataParamFamilyOn.mono`, `IsShiftedResolventWalksOn.mono`: the
+  `IsSecondEntryWalks.mono`, `IsDataParamFamilyOn.mono`, `IsShiftedResolventWalksOn.mono`,
+  `IsInvSqrtWalks.mono`, `IsLogWalks.mono`: the
   families on smaller local domains, with a smaller `a_w` and with a smaller rate;
   `IsDataParamFamilyOn.mono_set`, `IsShiftedResolventWalksOn.mono_set`: the families on a
   smaller set of parameters; `IsDataFamilyOn.mono_const`, `IsDataParamFamilyOn.mono_const`,
@@ -555,9 +556,9 @@ theorem IsUnitFormWalks.of_isWalkFamily {RX : ℕ} {rM CU δU : ℝ}
 
 /-- **Upstream's family of `Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)` is a family of `lem:unit-second-entry`(ii)**.
 In `WalkFamilies.USEBody`, `PresLie` gives the mapping property
-even before imposing admissibility. For the quadruples of the Core, `isPairFunction_useAtFams`
-in `WalkFamilySecondEntry` supplies `hpair`. The expansion holds at good quadruples and settings
-(`isWalkQuad_iff`, `isStepCoord_iff`). -/
+even before imposing admissibility. For the quadruples of the Core, upstream's
+`WalkFamilies.seProper_stFU` supplies `hpair` (`WalkTermFamily.isPairFunction_iff_seProper`). The
+expansion holds at good quadruples and settings (`isWalkQuad_iff`, `isStepCoord_iff`). -/
 theorem IsSecondEntryWalks.of_isWalkFamily {rM B δ : ℝ}
     (hF : IsWalkFamily G (dataKind _) (dataKind _) 𝔔 B 0 δ ω b K)
     (hR : ∀ ι Φ, (restrS S n Sb).comp (K ι Φ) = K ι Φ ∧ (K ι Φ).comp (restrS S n Sb) = K ι Φ)
@@ -743,6 +744,24 @@ theorem IsShiftedResolventWalksOn.mono_set {rM δ : ℝ} {s t : Set ℝ} {c : �
     (hts : t ⊆ s) : IsShiftedResolventWalksOn hG Sb 𝔔 aw rM t c B δ F where
   toIsDataParamFamilyOn := h.toIsDataParamFamilyOn.mono_set hG hts
   isExpansion x hx := h.isExpansion x (hts hx)
+
+/-- **A family of `lem:square-root-walks` is one on smaller local domains, with a smaller `a_w` and
+with a smaller rate**, with the same constant. -/
+theorem IsInvSqrtWalks.mono {rM B δ δ' : ℝ} (h : IsInvSqrtWalks hG Sb 𝔔' aw' rM B δ F)
+    (h𝔔 : ∀ q r, 𝔔 q r ⊆ 𝔔' q r) (haw : aw ≤ aw') (hδ : δ' ≤ δ) :
+    IsInvSqrtWalks hG Sb 𝔔 aw rM B δ' F where
+  toIsDataFamilyOn := (h.toIsDataFamilyOn.mono hG h𝔔).mono_rate hG hδ
+  isPairFunction := h.isPairFunction.mono h𝔔
+  isExpansion Φ hΦ := h.isExpansion Φ (hΦ.mono h𝔔 haw)
+
+/-- **A family of `lem:logarithm-walks` is one on smaller local domains, with a smaller `a_w` and
+with a smaller rate**, with the same constant. -/
+theorem IsLogWalks.mono {rM γr B δ δ' : ℝ} (h : IsLogWalks hG Sb 𝔔' aw' rM γr B δ F)
+    (h𝔔 : ∀ q r, 𝔔 q r ⊆ 𝔔' q r) (haw : aw ≤ aw') (hδ : δ' ≤ δ) :
+    IsLogWalks hG Sb 𝔔 aw rM γr B δ' F where
+  toIsDataFamilyOn := (h.toIsDataFamilyOn.mono hG h𝔔).mono_rate hG hδ
+  isPairFunction := h.isPairFunction.mono h𝔔
+  isExpansion Φ hΦ := h.isExpansion Φ (hΦ.mono h𝔔 haw)
 
 /-! ### Larger constants -/
 

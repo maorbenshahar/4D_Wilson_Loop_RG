@@ -31,6 +31,8 @@ spectrum lies in `(0, ∞)`, and by the spectral decomposition and `eq:logarithm
 
 * `Real.log_div_eq_neg_integral_sub_integral`: the identity of numbers `eq:logarithm-resolvent`,
   from `Real.integral_Ioc_inv_add` and `Real.integral_Ioi_inv_add_sub_inv`.
+* `ContinuousLinearMap.IsSymmPosDefOn.isLogOn_of_forall_apply_eq_smul`: an operator which acts on
+  the eigenvectors of `A` by `log(t/γ)` is a logarithm of `A/γ`.
 * `ContinuousLinearMap.IsSymmPosDefOn.isLogOn_integral`: the integral of the resolvents is a
   logarithm.
 
@@ -138,6 +140,28 @@ theorem comp_comp_eq_of_integrableOn_sub_inv_smul {X : ℝ → E →L[𝕜] E} {
     ← RCLike.real_smul_eq_coe_smul (K := 𝕜)]
   module
 
+omit [NormedSpace ℝ E] [IsScalarTower ℝ 𝕜 E] in
+/-- **The logarithm from its values on the eigenvectors**: in finite dimension, for a form `B` whose
+real part is a scalar product on the elements of `W` fixed by `R` (`IsRealFormOn`), an operator `A`
+symmetric and positive definite there and a number `γ > 0`, an operator `X = R X R` with
+`X μ = log(t/γ) μ` at every `μ` there with `A μ = t μ`, `t > 0`, is a logarithm of `γ^{-1}A` on
+`W ∩ Fix R`. -/
+theorem IsSymmPosDefOn.isLogOn_of_forall_apply_eq_smul [FiniteDimensional 𝕜 E]
+    (hB : IsRealFormOn R W B) {A X : E →L[𝕜] E} (hA : IsSymmPosDefOn R W B A) {γ : ℝ} (hγ : 0 < γ)
+    (hXR : X = R ∘L X ∘L R) (hX : ∀ μ ∈ W ∩ fixedPoints R, ∀ t : ℝ, 0 < t → A μ = (t : 𝕜) • μ →
+      X μ = ((Real.log (t / γ) : ℝ) : 𝕜) • μ) : IsLogOn R W B ((γ : 𝕜)⁻¹ • A) X := by
+  have := FiniteDimensional.completeSpace 𝕜 E
+  obtain ⟨n, v, t, hv, ht⟩ := hA.exists_isOrthonormalEigenbasisOn hB
+  have hXv (i : Fin n) : X (v i) = ((Real.log (t i / γ) : ℝ) : 𝕜) • v i :=
+    hX _ (hv.mem i) _ (ht i) (hv.apply_eq i)
+  refine ⟨hXR, hv.mapsTo_of_apply_eq_smul (hB.isRealSpanClosed.inter_fixedPoints R) hXv,
+    hv.apply_apply_eq_of_apply_eq_smul hA.symm (f := fun s ↦ ((Real.log (s / γ) : ℝ) : 𝕜)) hXv,
+    fun μ hμ ↦ ?_⟩
+  -- `exp X = γ⁻¹ A` on the eigenvectors of `A`, hence on `W ∩ Fix R`
+  refine hv.eqOn_of_forall_apply_eq (T := NormedSpace.exp X) (T' := (γ : 𝕜)⁻¹ • A) (fun i ↦ ?_) hμ
+  rw [exp_apply_of_apply_eq_smul (hXv i), smul_apply, hv.apply_eq i, smul_smul,
+    ← RCLike.ofReal_exp, Real.exp_log (div_pos (ht i) hγ), RCLike.ofReal_div, div_eq_inv_mul]
+
 /-- **`log(A/γ) = -∫_0^γ (x + A)^{-1} dx - ∫_γ^∞ ((x + A)^{-1} - x^{-1}) dx`** (Core,
 `eq:logarithm-resolvent` and the proof of `lem:logarithm-walks`): in finite dimension, for a form
 `B` whose real part is a scalar product on the elements of `W` fixed by `R` (`IsRealFormOn`), an
@@ -156,26 +180,7 @@ theorem IsSymmPosDefOn.isLogOn_integral [FiniteDimensional 𝕜 E] (hB : IsRealF
   have := FiniteDimensional.completeSpace 𝕜 E
   have hR : R ∘L R ∘L R = R := comp_comp_eq_of_integrableOn_sub_inv_smul
     (fun x hx ↦ (hX x (hγ.trans hx)).eq_compress) hint₁
-  set Y := -(∫ x in Ioc 0 γ, X x) - ∫ x in Ioi γ, X x - (x : 𝕜)⁻¹ • R
-  obtain ⟨n, v, t, hv, ht⟩ := hA.exists_isOrthonormalEigenbasisOn hB
-  -- the resolvents and `Y` on the eigenvectors of `A`: `Y (v i) = log (t i / γ) • v i`
-  have hXv (i : Fin n) {x : ℝ} (hx : 0 < x) : X x (v i) = (((x + t i)⁻¹ : ℝ) : 𝕜) • v i :=
-    (hX x hx).apply_eq_inv_add_smul ⟨hWV (hv.mem i), (hv.mem i).2⟩ (hv.apply_eq i)
-      (add_pos hx (ht i)).ne'
-  have hY (i : Fin n) : Y (v i) = ((Real.log (t i / γ) : ℝ) : 𝕜) • v i := by
-    rw [sub_apply, neg_apply,
-      integral_apply_eq_smul_of_ae hint₀ (w := v i) (f := fun x ↦ (((x + t i)⁻¹ : ℝ) : 𝕜)) ?_,
-      integral_apply_eq_smul_of_ae hint₁ (w := v i)
-        (f := fun x ↦ (((x + t i)⁻¹ - x⁻¹ : ℝ) : 𝕜)) ?_,
-      integral_ofReal, integral_ofReal, ← neg_smul, ← sub_smul,
-      Real.log_div_eq_neg_integral_sub_integral hγ (ht i), RCLike.ofReal_sub, RCLike.ofReal_neg]
-    · refine ae_restrict_of_forall_mem measurableSet_Ioi fun x hx ↦ ?_
-      rw [sub_apply, smul_apply, hXv i (hγ.trans hx), (hv.mem i).2, RCLike.ofReal_sub,
-        RCLike.ofReal_inv x, sub_smul]
-    · exact ae_restrict_of_forall_mem measurableSet_Ioc fun x hx ↦ hXv i hx.1
-  refine ⟨?_, hv.mapsTo_of_apply_eq_smul (hB.isRealSpanClosed.inter_fixedPoints R) hY,
-    hv.apply_apply_eq_of_apply_eq_smul hA.symm (f := fun s ↦ ((Real.log (s / γ) : ℝ) : 𝕜)) hY,
-    fun μ hμ ↦ ?_⟩
+  refine hA.isLogOn_of_forall_apply_eq_smul hB hγ ?_ fun μ hμ t ht hμt ↦ ?_
   · -- `Y = R Y R`, since `X(x) = R X(x) R` for `x > 0`, and `R³ = R`
     have h₀ : ∫ x in Ioc 0 γ, X x = R ∘L (∫ x in Ioc 0 γ, X x) ∘L R := by
       rw [← integral_comp_comp R hint₀ R]
@@ -187,10 +192,18 @@ theorem IsSymmPosDefOn.isLogOn_integral [FiniteDimensional 𝕜 E] (hB : IsRealF
       simp only [sub_comp, comp_sub, smul_comp, comp_smul, ← (hX x (hγ.trans hx)).eq_compress,
         hR]
     rw [sub_comp, comp_sub, neg_comp, comp_neg, ← h₀, ← h₁]
-  · -- `exp Y = γ⁻¹ A` on the eigenvectors of `A`, hence on `W ∩ Fix R`
-    refine hv.eqOn_of_forall_apply_eq (T := NormedSpace.exp Y) (T' := (γ : 𝕜)⁻¹ • A)
-      (fun i ↦ ?_) hμ
-    rw [exp_apply_of_apply_eq_smul (hY i), smul_apply, hv.apply_eq i, smul_smul,
-      ← RCLike.ofReal_exp, Real.exp_log (div_pos (ht i) hγ), RCLike.ofReal_div, div_eq_inv_mul]
+  · -- the resolvents and the integral on the eigenvectors of `A`
+    have hXv {x : ℝ} (hx : 0 < x) : X x μ = (((x + t)⁻¹ : ℝ) : 𝕜) • μ :=
+      (hX x hx).apply_eq_inv_add_smul ⟨hWV hμ, hμ.2⟩ hμt (add_pos hx ht).ne'
+    rw [sub_apply, neg_apply,
+      integral_apply_eq_smul_of_ae hint₀ (w := μ) (f := fun x ↦ (((x + t)⁻¹ : ℝ) : 𝕜)) ?_,
+      integral_apply_eq_smul_of_ae hint₁ (w := μ)
+        (f := fun x ↦ (((x + t)⁻¹ - x⁻¹ : ℝ) : 𝕜)) ?_,
+      integral_ofReal, integral_ofReal, ← neg_smul, ← sub_smul,
+      Real.log_div_eq_neg_integral_sub_integral hγ ht, RCLike.ofReal_sub, RCLike.ofReal_neg]
+    · refine ae_restrict_of_forall_mem measurableSet_Ioi fun x hx ↦ ?_
+      rw [sub_apply, smul_apply, hXv (hγ.trans hx), hμ.2, RCLike.ofReal_sub,
+        RCLike.ofReal_inv x, sub_smul]
+    · exact ae_restrict_of_forall_mem measurableSet_Ioc fun x hx ↦ hXv hx.1
 
 end ContinuousLinearMap
