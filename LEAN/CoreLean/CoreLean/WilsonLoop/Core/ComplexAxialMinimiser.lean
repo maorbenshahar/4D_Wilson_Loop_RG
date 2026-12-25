@@ -4,6 +4,8 @@ public import CoreLean.WilsonLoop.Core.GaugedMove
 public import CoreLean.WilsonLoop.Core.MeanChainsRegular
 public import CoreLean.WilsonLoop.Core.MinimiserLocality
 public import CoreLean.WilsonLoop.Core.SupportBackgroundBase
+public import CoreLean.WilsonLoop.Core.SupportFieldRestrict
+public import CoreLean.WilsonLoop.Core.SupportMovedMinimiser
 public import CoreLean.WilsonLoop.Core.SupportedFibreBridge
 
 /-!
@@ -21,6 +23,8 @@ are of this form.
 * `CoreLean.WilsonLoop.DomainSeq.complexAxialForm`: the form `𝓗(𝔟)` by which `U^r` is moved.
 * `CoreLean.WilsonLoop.DomainSeq.complexAxialMinimiser`: `U^{ax}(𝖣)` on a support, if the base is
   in the axial gauge.
+* `CoreLean.WilsonLoop.MinimiserCentre`: the real objects at which it is formed, the regular data
+  `𝖣^r`, the field `U^r` and the numbers of the polydisc.
 * `CoreLean.WilsonLoop.DomainSeq.IsComplexAxialMinimiserDefined`: "the functions which enter it are
   defined at their arguments".
 
@@ -30,6 +34,8 @@ are of this form.
 * `CoreLean.WilsonLoop.DomainSeq.complexAxialMinimiser_base`: at the data `𝖣^r` it is `U^r`.
 * `CoreLean.WilsonLoop.DomainSeq.complexAxialMinimiser_toLayer`: at data with values in `G` it is
   the minimiser `axialMinimiser` on the support; so it does not depend on `𝖣^r` there.
+* `CoreLean.WilsonLoop.DomainSeq.complexAxialMinimiser_toLayer_apply_of_notMem_Ω_one`: on a bond
+  with no end in `Ω₁` it is the moved configuration.
 * `CoreLean.WilsonLoop.DomainSeq.IsComplexAxialMinimiserDefined.analyticAt`: it is a holomorphic
   function of the data.
 
@@ -94,6 +100,28 @@ theorem analyticAt_layerRows {ι E : Type*} [NormedAddCommGroup E] [NormedSpace 
     simp only [Units.val_mul]
     exact hV.fun_mul analyticAt_const
   exact ((analyticOnNhd_LogM _ h).comp_of_eq h₁ rfl).fun_const_smul
+
+/-- **The centre of a minimiser in the axial gauge at complex data** (Core, `def:chain-pair`(ii)):
+the regular data `𝖣^r`, a continuation of their minimal configuration `U^r` to the torus, and the
+radius of the polydisc and the bound of `thm:background-field`(ii), at which `U^{ax}(𝖣)`
+(`DomainSeq.complexAxialMinimiser`) is formed.
+
+The fields are unconstrained: any data, any gauge field and any two numbers form a centre.  That
+the data are regular, that the field continues their minimal configuration and that the two are a
+base of the background field is a hypothesis of the statements which need it
+(`DomainSeq.IsSupportBackgroundBase`, `DomainSeq.IsRegularCentre`).  The centres of the
+configurations of the chain and of the stages of the data of the label are such objects, derived
+from the values of the text at the real part of the pair (`Label.AreSmallOld.firstLink`,
+`Label.IsSmallOld.stageCentre`). -/
+structure MinimiserCentre (G : GaugeGroup N) (S : Scales) where
+  /-- The regular data `𝖣^r`. -/
+  data : Data G S
+  /-- The continuation of the minimal configuration `U^r`. -/
+  field : GField G S.size
+  /-- The radius of the polydisc of `thm:background-field`(ii). -/
+  radius : ℝ
+  /-- The bound `B₆` of `thm:background-field`(ii). -/
+  bound : ℝ
 
 namespace DomainSeq
 
@@ -184,9 +212,9 @@ theorem IsSupportBackgroundBase.exists_isMinimal_complexAxialMinimiser [CompactS
   rw [← hU] at hmin
   refine ⟨U, (supportedMinimalField_toSupported_iff hr hRM (supportCollar_iff.2 hW) hG ha₀ hc).1
     hmin, fun b hb ↦ ?_, hax⟩
-  have := congrFun hU (bondsInEquiv D.toSeqDom D.size_eq_N0 W ⟨b, hb⟩)
-  rw [SupportField.toSupported_bondsInEquiv] at this
-  exact this.trans (Config.cast_apply_cast _ _ _ _)
+  have := SupportField.eqOnBondsIn_of_toSupported_eq hU 1 b hb
+  rwa [Config.cast_cast, Config.cast_rfl, GField.toConfig_apply,
+    SupportField.extend_of_mem 1 U hb] at this
 
 /-- **At data with values in `G` it is the minimiser in the axial gauge** (Core, the remark after
 `def:chain-pair`: "for data with values in `G` the configuration of (ii) is the minimal
@@ -241,6 +269,22 @@ theorem complexAxialMinimiser_toLayer [CompactSpace G.carrier] {r : ℝ} {hr : G
   exact congrArg (fun U : SupportField G W ↦ (U ⟨b, hb⟩ : GLN))
     (H.eq_axialMinimiser _ hV hminU
       ((isAxialGauge_congr hΩ fun c hc ↦ SupportField.extend_congr _ _ U hc).1 hF))
+
+/-- **On a bond with no end in `Ω₁` the gauged move is the move** (Core, `def:gauged-move`): there
+the gauge transformation is trivial (`admissibleTransformationWith_eq_one_of_not_mem`), so that
+`U^{ax}(V)` is the moved configuration `e^{ia₀𝓗(𝔟)}U₀` (`DomainSeq.supportMovedConfig`). -/
+theorem complexAxialMinimiser_toLayer_apply_of_notMem_Ω_one {μ : Fin 4} {y : Site S.size}
+    (hy : y ∉ D.Ω 1) (hye : y + unit _ μ ∉ D.Ω 1) :
+    D.complexAxialMinimiser hG W V₀ U₀ ρ B₆ (V.toLayer D) μ y =
+      D.supportMovedConfig hG W V V₀ U₀ ρ B₆ μ (y.cast D.size_eq_N0) := by
+  set M := D.supportMovedConfig hG W V V₀ U₀ ρ B₆
+  set p := principalAdmissibleTransformation D.toSeqDom .mean (U₀.toConfig.cast D.size_eq_N0) M
+  have h1 : ∀ z : Site S.size, z ∉ D.Ω 1 → p (z.cast D.size_eq_N0) = 1 := fun z hz ↦
+    admissibleTransformationWith_eq_one_of_not_mem _ _ _ _ _
+      (by rwa [ef_mem_toSeqDom_Ω, Site.cast_symm_cast])
+  rw [complexAxialMinimiser, gaugedMove_apply, cast_complexAxialForm, layerRows_toLayer]
+  change M.gauge p μ (y.cast D.size_eq_N0) = _
+  rw [Config.gauge, h1 y hy, ← Site.cast_add_unit, h1 _ hye, one_mul, inv_one, mul_one]
 
 variable (D) in
 /-- **The minimiser in the axial gauge is defined at the data `V`** (Core, `def:chain-pair`: "the
