@@ -108,9 +108,10 @@ of the definition.
   attached groups are data of the form: [WL] defines them from the regions of the term and the
   members of the groups, which `InsertionGroup` does not record; the clause constrains them only
   by the fields of `IsDressed` (a debt of the gate).  The collar of the marks has `2𝗊_k` layers,
-  with the range `𝗊_k` of the step (`DressedLoopBounds.collarRange`), a number of the bounds at
-  the step since `𝗊_k = ⌈(r_m + R_K + 1)/M⌉` (`stepRange`, `lem:regions`(iii)) grows with the
-  range `r_m` of the mean of the step as the coupling tends to `0`.
+  with [WL]'s range `𝗊_k` of the step or a bound of it (`DressedLoopBounds.collarRange`; the run
+  takes `⌊R_k/8⌋ + 1`, `cubeRange`), a number of the bounds at the step since
+  `𝗊_k = ⌈(r_m + R_K + 1)/M⌉` (`stepRange`, `lem:regions`(iii)) grows with the range `r_m` of
+  the mean of the step as the coupling tends to `0`.
 * **The gate.**  Until the open clauses are formalised (the remaining bounds of (ii), the
   holomorphy of (iii), the torus consistency (vi) and the bounds of (vii)), no analytic conclusion
   (a bound on a dressed loop, on the numerator or on the step factors) may take `IsDressedLoop`,
@@ -280,7 +281,8 @@ structure DressedLoopForm where
   attached : Set (TermGroup C γ t.label.ord_le)
   /-- The atoms first attached in the ordinary step `m` ([WL] `sec:old-regions`: an attached group
   none of whose members was attached, whose domain had a cube of `𝒩_m` when it was made at the step
-  `m`, or one of whose comparison regions left the small-field region of the step `m`). -/
+  `m`, or one of whose comparison regions left the small-field region of the step `m`) (data of
+  the form; see `IsDressed`). -/
   atoms : ℕ → Set (TermGroup C γ t.label.ord_le)
 
 namespace DressedLoopForm
@@ -425,7 +427,8 @@ chord–arc constants of the loops (`Λ_*`; [WL] Appendix `app:constants`): the 
 (fixed with `Λ_*`, Appendix `app:conditions`), the rate `c_att ≤ ν_e/8` of the attached and of the
 wrapping insertions and the rate `c'_* ≤ ν_e/4` of the marks, with the extent rate
 `ν_e = ν/(2 C_box Λ_*)` (`extentRate`).  The rate of the tail weights is `η_w = 5ν/(16 Λ_*)`
-(`tailRate`).  [WL] fixes them with `Λ_*`, before the representations (`app:constants`).
+(`tailRate`).  [WL] fixes `ν` with `Λ_*` (`app:conditions`); the statements about the run take
+the rates independent of the representations as well (`DressedRunConstants.AmplitudeLE`).
 The constants of the clauses which are not yet formalised (`C_c`, `C_{S'}` of `eq:sup-clause`, …)
 are to be added with them; those of the bounds enter through the numbers of the bounds
 (`DressedLoopBounds`), which the statements about the run form from them. -/
@@ -485,8 +488,9 @@ structure DressedLoopBounds where
   attCoeff : ℝ
   /-- The coefficient `C ρ_{t,k}` of the marks `𝔪_k(𝔫)` in `eq:insertion-bound`. -/
   markCoeff : ℝ
-  /-- The range `𝗊_k` of the step ([WL] `lem:regions`(iii), `stepRange`): the collar of the marks
-  `𝔪_k(𝔫)` has `2𝗊_k` layers (`eq:marks`). -/
+  /-- The number `q` of the collar of `2q` layers of the marks `𝔪_k(𝔫)` (`eq:marks`): [WL]'s
+  range `𝗊_k` of the step (`lem:regions`(iii), `stepRange`), or a bound of it (the run takes
+  `⌊R_k/8⌋ + 1`, `cubeRange`). -/
   collarRange : ℕ
   /-- The last term `Σ_{j=1}^{k} 2 C_{S'} L^{k-j} ρ_j e^{-c_att N^{(j)}_min/M}` of
   `eq:insertion-bound`. -/
@@ -510,8 +514,8 @@ the step `k` of the loops `γ`, for the background `U = U_k` of a term with the 
 
 with the deviation `δ*_𝔫` over the plaquettes of `Ω_k` (`deviationQuantity`, the radii
 `C_box M (t + 1)` in units of the scale `k`), the distance `d_k(𝔫)` from `𝔫` to `Z_k` in units of
-the scale `k` (no decay if `Z_k = ∅`), and the marks of the cubes of `π_k` in the collar of `2𝗊_k`
-layers about `Z_k` (`markSum`, with the range `𝗊_k = b.collarRange` of the step). -/
+the scale `k` (no decay if `Z_k = ∅`), and the marks of the cubes of `π_k` in the collar of `2q`
+layers about `Z_k` (`markSum`, with `q = b.collarRange`, [WL]'s `𝗊_k` or a bound of it). -/
 def insertionBound (c : DressedLoopConstants Λ) (b : DressedLoopBounds) {k : ℕ}
     (ℓ : Label C k) {κ : Type*} (γ : κ → List (Bond C.size)) (U : GField G C.size)
     (𝔫 : κ × ℕ) : ℝ :=

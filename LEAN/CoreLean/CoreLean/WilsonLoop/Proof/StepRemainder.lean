@@ -135,8 +135,9 @@ theorem amplitude_nonneg (g : ℕ → ℝ) (j : ℕ) : 0 ≤ P.amplitude g j :=
 
 /-- **The order of the constants by their amplitudes**: `P'` has the same rate `c_τ` as `P`,
 and constants `C_τ`, `C_ρ`, `C_t` and those of `ρ̂_k`, `τ̂_k²` at least those of `P`, so that its
-small parameters are larger.  [WL] fixes the rates with `Λ_*` and asks the other constants to be
-nondecreasing functions of `c_𝒞` (`def:dressed-loop`(v), `app:constants`). -/
+small parameters are larger.  [WL] asks the constants to be nondecreasing functions of `c_𝒞`
+(`def:dressed-loop`(v), `app:constants`); a rate independent of `c_𝒞` is our reading, implied by
+[WL] since the bounds weaken as the rates decrease. -/
 structure AmplitudeLE (P P' : ClassParameterConstants A₁ p₀) : Prop where
   cτ_eq : P.cτ = P'.cτ
   Cτ_le : P.Cτ ≤ P'.Cτ
@@ -151,7 +152,7 @@ instance : Preorder (ClassParameterConstants A₁ p₀) where
   le_trans _ _ _ h h' := ⟨h.cτ_eq.trans h'.cτ_eq, h.Cτ_le.trans h'.Cτ_le, h.Cρ_le.trans h'.Cρ_le,
     h.Ct_le.trans h'.Ct_le, h.Cρhat_le.trans h'.Cρhat_le, h.Cτhat_le.trans h'.Cτhat_le⟩
 
-theorem le_iff {P P' : ClassParameterConstants A₁ p₀} : P ≤ P' ↔ AmplitudeLE P P' := Iff.rfl
+theorem le_def {P P' : ClassParameterConstants A₁ p₀} : P ≤ P' ↔ AmplitudeLE P P' := Iff.rfl
 
 end ClassParameterConstants
 
@@ -306,7 +307,7 @@ instance : Preorder StepRemainderConstants where
     h.CEK_le.trans h'.CEK_le, h.CZ_le.trans h'.CZ_le, h.Ccr_le.trans h'.Ccr_le,
     h.CER_le.trans h'.CER_le, h.CERx_le.trans h'.CERx_le⟩
 
-theorem le_iff {c c' : StepRemainderConstants} : c ≤ c' ↔ AmplitudeLE c c' := Iff.rfl
+theorem le_def {c c' : StepRemainderConstants} : c ≤ c' ↔ AmplitudeLE c c' := Iff.rfl
 
 end StepRemainderConstants
 

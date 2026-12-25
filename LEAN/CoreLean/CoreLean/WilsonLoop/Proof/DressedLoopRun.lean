@@ -102,11 +102,12 @@ remainders `eq:step-remainder`), and the insertion bound `eq:insertion-bound`, f
 * **Quantifiers** ([WL] `def:dressed-loop`(v), `app:constants`, `cor:dressed-every-step`): the
   constants of the class are chosen after the constants `PC` of the construction and `Λ_*`, as a
   function of `c_𝒞`, before the RG construction `rg`, the tube, the cutoff, the run, the level, the
-  number of loops and the loops.  [WL] fixes the reserve and the rates with `Λ_*`
-  (`app:constants`) and asks the other constants nondecreasing in `c_𝒞` ((v)): the function
-  `c_𝒞 ↦ c` is monotone on `[0, ∞)` for the order which compares the amplitudes of constants with
-  the same reserve and rates (`DressedRunConstants.AmplitudeLE`), so that the reserve and the
-  rates are the same for every `c_𝒞 ≥ 0`.
+  number of loops and the loops.  [WL] fixes the reserve `ν` with `Λ_*` and asks the other
+  constants of the class nondecreasing in `c_𝒞` (`app:constants`, (v)).  The statements take the
+  rates independent of `c_𝒞` as well, which is our reading and is implied by [WL], since the
+  bounds weaken as the rates decrease (take the rates at `c_𝒞 = 0`): the function `c_𝒞 ↦ c` is
+  monotone on `[0, ∞)` for the order which compares the amplitudes of constants with the same
+  reserve and rates (`DressedRunConstants.AmplitudeLE`).
 * **The collar of the marks** at the step `n` of the run has `2(⌊R_n/8⌋ + 1)` layers, with the
   cube size `R_n` of the step (`cubeRange`): [WL]'s collar has `2𝗊_n` layers with the range
   `𝗊_n = ⌈(r_m + R_K + 1)/M⌉ ≤ ⌊R_n/8⌋ + 1` of the step (`lem:regions`(iii),
@@ -224,10 +225,10 @@ variable {Λ A₁ p₀ : ℝ}
 /-- **The order of the constants of the class by their amplitudes** ([WL] `def:dressed-loop`(v),
 `app:constants`): `c'` has the same reserve `ν` and rates (`c_att`, `c'_*`, and those of the small
 parameters and of the remainders) as `c`, and its other constants are at least those of `c`, so
-that its bounds are weaker.  [WL] fixes the reserve and the rates with `Λ_*` (for instance
-`c^T_E = ν/(128 M L)` and `c^Z = ν/(512 M)`), before the representations, and asks the other
-constants to be nondecreasing functions of `c_𝒞`: that is a function of `c_𝒞` monotone for this
-order. -/
+that its bounds are weaker.  [WL] fixes the reserve `ν` with `Λ_*` and asks the other constants
+to be nondecreasing functions of `c_𝒞`.  Rates independent of `c_𝒞` (some are formulas in `ν`,
+such as `c^T_E = ν/(128 M L)` and `c^Z = ν/(512 M)`) are our reading, implied by [WL] since the
+bounds weaken as the rates decrease: a function of `c_𝒞` monotone for this order. -/
 structure AmplitudeLE (c c' : DressedRunConstants Λ A₁ p₀) : Prop where
   toDressedLoopConstants_eq : c.toDressedLoopConstants = c'.toDressedLoopConstants
   params_le : c.params ≤ c'.params
@@ -246,7 +247,7 @@ instance : Preorder (DressedRunConstants Λ A₁ p₀) where
     h.Cχ_le.trans h'.Cχ_le, h.Catt_le.trans h'.Catt_le, h.Cmark_le.trans h'.Cmark_le,
     h.CS'_le.trans h'.CS'_le⟩
 
-theorem le_iff {c c' : DressedRunConstants Λ A₁ p₀} : c ≤ c' ↔ AmplitudeLE c c' := Iff.rfl
+theorem le_def {c c' : DressedRunConstants Λ A₁ p₀} : c ≤ c' ↔ AmplitudeLE c c' := Iff.rfl
 
 end DressedRunConstants
 

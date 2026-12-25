@@ -240,6 +240,11 @@ def collarCubes (g : CubeGrid n) (Z : Finset (Site n)) (w : ℕ) : Finset g.Idx 
 theorem collarCubes_empty (g : CubeGrid n) (w : ℕ) : collarCubes g ∅ w = ∅ := by
   simp [collarCubes, siteNbhd, CubeGrid.meeting]
 
+/-- **The collar grows with its width.** -/
+theorem collarCubes_mono (g : CubeGrid n) (Z : Finset (Site n)) {w w' : ℕ} (h : w ≤ w') :
+    collarCubes g Z w ⊆ collarCubes g Z w' :=
+  g.meeting_mono (siteNbhd_mono le_rfl (Nat.mul_le_mul_right _ h))
+
 /-- **The marks near a set of sites** ([WL] `eq:marks`): `𝔪(S) = Σ_Δ e^{-r dist(Δ, S)}`, the sum
 over the cubes of the collar of `w` layers about `Z`, with the fine distance and the rate `r` per
 fine bond (`r = c'_* / (M L^k)` for the units of the scale `k`). -/
@@ -249,6 +254,13 @@ def markSum (g : CubeGrid n) (Z : Finset (Site n)) (w : ℕ) (r : ℝ) (S : Fins
 theorem markSum_nonneg (g : CubeGrid n) (Z : Finset (Site n)) (w : ℕ) (r : ℝ)
     (S : Finset (Site n)) : 0 ≤ markSum g Z w r S :=
   sum_nonneg fun _ _ ↦ expDecay_nonneg _ _
+
+/-- **The marks grow with the width of the collar**: a wider collar, such as the collar of
+`2(⌊R/8⌋ + 1)` layers of the run, gives larger marks than [WL]'s collar of `2𝗊` layers
+(`stepRange_le_cubeRange`). -/
+theorem markSum_mono (g : CubeGrid n) (Z : Finset (Site n)) {w w' : ℕ} (h : w ≤ w') (r : ℝ)
+    (S : Finset (Site n)) : markSum g Z w r S ≤ markSum g Z w' r S :=
+  sum_le_sum_of_subset_of_nonneg (collarCubes_mono g Z h) fun _ _ _ ↦ expDecay_nonneg _ _
 
 @[simp]
 theorem markSum_empty (g : CubeGrid n) (w : ℕ) (r : ℝ) (S : Finset (Site n)) :
