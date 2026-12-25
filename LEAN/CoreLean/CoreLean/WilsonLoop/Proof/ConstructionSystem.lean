@@ -46,8 +46,9 @@ squares of the couplings are at most `b^* + C_W`; its depth is the depth of [WL]
   system, and have the properties of these.
 * `TubeSetting.log_ref_le_two_mul_log_ref_succ`, `.couplingThreshold_ref_le_two_mul_succ`,
   `.couplingThreshold_ref_succ_le_two_mul`: the logarithms `log ĝ_n⁻²` and the thresholds at two
-  consecutive scales are comparable; `TubeSetting.log_ref_le_two_mul_M₂_mul_R_succ`:
-  `log ĝ_n⁻² ≤ 2 M₂ R_{n+1}`.
+  consecutive scales are comparable; `.couplingThreshold_ref_le_mul_sqrt`: the thresholds at two
+  scales `j < n`, `τ_n ≤ (1 + β₀) (n - j)^{1/2} τ_j`;
+  `TubeSetting.log_ref_le_two_mul_M₂_mul_R_succ`: `log ĝ_n⁻² ≤ 2 M₂ R_{n+1}`.
 * `TubeSetting.isDepthStart_cubeSystem_iff`, `.depthPrime_cubeSystem`: the two numbers of the depth
   of the Core and of [WL] `def:depth`; `TubeSetting.depth_cubeSystem`: the depth of the Core at the
   order `j` is `N_j` of [WL], and `TubeSetting.depth_cubeSystem_le`: it is always at most `N_j`.
@@ -542,21 +543,29 @@ theorem couplingThreshold_ref_le_two_mul_succ {c p : ℝ} (hc : 0 ≤ c) (hp : 0
   exact mul_le_mul_of_nonneg_left (h.trans (mul_le_mul_of_nonneg_right
     ((S.tube.one_add_rpow_le C.isSmallCoupling.bUpp_mul_sq_le _ le_rfl).trans hβ) hpos)) hc
 
+/-- **The thresholds of two scales** ([WL] `lem:tube-thresholds`(ii), the first inequality of
+`eq:tube-two-eight`): `τ_n ≤ (1 + β₀) (n - j)^{1/2} τ_j` for `j < n ≤ k` and a threshold
+`τ = c ĝ (log ĝ⁻²)^p` with `c ≥ 0` and `p ≥ 0` (`Tube.threshold_le_mul_sqrt`). -/
+theorem couplingThreshold_ref_le_mul_sqrt {c p : ℝ} (hc : 0 ≤ c) (hp : 0 ≤ p) {j n : ℕ}
+    (hjn : j < n) (hn : n ≤ S.k) :
+    couplingThreshold c p (S.ref n) ≤
+      (1 + C.β₀) * √((n - j : ℕ) : ℝ) * couplingThreshold c p (S.ref j) := by
+  have h := S.tube.threshold_le_mul_sqrt C.isSmallCoupling.bUpp_mul_sq_le C.γ_lt_one.le hp
+    (S.K - n) (s := n - j) (by omega)
+  rw [ref, ref, show S.K - j = S.K - n + (n - j) by have := S.le_cutoff; omega,
+    Tube.couplingThreshold_ref, Tube.couplingThreshold_ref, mul_left_comm]
+  exact mul_le_mul_of_nonneg_left h hc
+
 /-- **`τ_{n+1} ≤ 2 τ_n`** for `n < k` and a threshold `τ = c ĝ (log ĝ⁻²)^p` with `c ≥ 0` and `p ≥ 0`
 ([WL] `lem:tube-thresholds`(ii), the first inequality of `eq:tube-two-eight` for consecutive
 scales, and `1 + β₀ ≤ 2`). -/
 theorem couplingThreshold_ref_succ_le_two_mul {c p : ℝ} (hc : 0 ≤ c) (hp : 0 ≤ p) {n : ℕ}
     (hn : n < S.k) :
     couplingThreshold c p (S.ref (n + 1)) ≤ 2 * couplingThreshold c p (S.ref n) := by
-  have h := S.tube.threshold_le_mul_sqrt C.isSmallCoupling.bUpp_mul_sq_le C.γ_lt_one.le hp
-    (S.K - (n + 1)) le_rfl
-  rw [Nat.cast_one, Real.sqrt_one, mul_one] at h
-  refine le_trans ?_ (mul_le_mul_of_nonneg_right
-    (by linarith [C.toTubeClass.β₀_le_one] : 1 + C.β₀ ≤ 2)
-    (S.couplingThreshold_ref_nonneg hc p n))
-  rw [ref, ref, show S.K - n = S.K - (n + 1) + 1 by have := S.le_cutoff; omega,
-    Tube.couplingThreshold_ref, Tube.couplingThreshold_ref, mul_left_comm]
-  exact mul_le_mul_of_nonneg_left h hc
+  refine (S.couplingThreshold_ref_le_mul_sqrt hc hp (Nat.lt_add_one n) hn).trans ?_
+  rw [Nat.add_sub_cancel_left, Nat.cast_one, Real.sqrt_one, mul_one]
+  exact mul_le_mul_of_nonneg_right (by linarith [C.toTubeClass.β₀_le_one])
+    (S.couplingThreshold_ref_nonneg hc p n)
 
 /-! ### The depth ([WL] `def:depth`) -/
 

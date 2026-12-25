@@ -21,6 +21,7 @@ gives tube settings with histories for every cutoff and order on sufficiently la
 ## Main definitions
 
 * `ConstructionExponents.IsStageZero` gives the additional inequalities of [WL] at stage 0.
+  `IsStageZero.q₀_pos`: the exponent `q₀` is then positive.
 * `ConstructionExponents.wl` is a choice of exponents satisfying them (`wl_conditions`).
 * `PreCouplingConstants.witness` gives constants for every odd `L ≥ 3`.
 * `PreCouplingConstants.toParameterConstants` adds a choice of `γ` satisfying the bounds.
@@ -117,6 +118,13 @@ structure IsStageZero (E : ConstructionExponents) : Prop where
   q₁_lt_q₀_add_r : E.q₁ < E.q₀ + E.r
   /-- `(1 + β₀)^8 ≤ 3` bounds the ratio in the contraction ([WL] `sec:contraction`). -/
   one_add_β₀_pow_le : (1 + E.β₀) ^ 8 ≤ 3
+
+/-- **The exponent `q₀` of the threshold `α_{0,·}` is positive** at stage 0: `q₀ > p₀ + 3r ≥ 0`
+([WL] `app:constants`, `p₀ + 3r < q₀`). -/
+theorem IsStageZero.q₀_pos {E : ConstructionExponents} (h : E.IsStageZero) : 0 < E.q₀ := by
+  have := E.p₀_nonneg
+  have : (0 : ℝ) ≤ E.r := Nat.cast_nonneg _
+  linarith [h.p₀_add_three_mul_r_lt]
 
 /-- **A choice of the exponents of [WL]** (`app:constants`, stage 0): `β₀ = 1/7` and `r = 2` as
 there, and `p₁ = 19`, `p₀ = 20`, `q₀ = q₁ = 53`, which satisfy the inequalities which [WL] asks of
