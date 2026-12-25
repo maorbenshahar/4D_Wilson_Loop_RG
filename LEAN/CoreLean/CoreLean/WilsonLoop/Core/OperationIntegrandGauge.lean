@@ -8,7 +8,7 @@ public import CoreLean.WilsonLoop.Core.RIntegratedFactor
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.AEInvariantOfIntegral
 
 /-!
-# The integrand of the new term of an operation is gauge invariant (Core, `lem:r-term`)
+# The integrand of the new term of an operation is gauge invariant (Core, `thm:r-operation`)
 
 An operation `𝐑` integrates the old fields of the components of the first class out and resamples
 the field `V_n` in the boxes `Λ_X` of the treated components (`eq:r-term`).  This file proves that
@@ -41,6 +41,11 @@ every gauge transformation of `T^{(n)}`.
 
 ## Implementation notes
 
+* **Not in the Core.**  The groups `𝒢(ℓ)`, `𝒢(ℓ⁺)` of the labels are not in the Core, which proves
+  the invariance of a term for the transformations `ũ` of a step (`lem:step-term`) and for the
+  groups `𝒢_j` of the stages (`lem:stage-invariance`) only.  They are the groups for which the
+  invariance can be carried along the construction (`Core/LabelGaugeGroup.lean`).  From
+  `lem:r-term` the file takes the integral formula `eq:r-term`.
 * **Almost every field.**  The new integrand is an integral over the old fields, known through its
   integrals against functions of the new fields.  So the invariance is obtained for each `w` at
   almost every field, and only that of the old integrand is used (`IsAEInvariant`).
@@ -199,8 +204,8 @@ theorem operationAverageFactor_fieldAct (hℓ : t.label.Separated) (R : SignedPe
       (Label.mem_gaugeGroup.1 w.2).1 hA R s V) x
 
 /-- **The factors of the operation in the terms `τ_{t,𝒳}` are invariant under a transformation of
-the label which is constant on the cells of the components `𝒳`** (Core, `def:r-operation`(ii),
-`lem:r-term`), for a separated label. -/
+the label which is constant on the cells of the components `𝒳`** (Core, `def:r-operation`(ii)), for
+a separated label. -/
 theorem rDecompositionWeight_fieldAct (hℓ : t.label.Separated)
     {S 𝒳 : Finset (Finset (C.pi n t.label.ord_le).Idx)}
     (hw : ∀ X ∈ 𝒳, ∀ j (hj : j < n), ∀ x ∈ (C.pi n t.label.ord_le).unionSites X,
@@ -500,7 +505,7 @@ variable (hS : 𝔫.toHistoryTests.MinimiserSetting K hr hG eMc) (hst : a.StateC
   (hρ : ρ.TreatsSmallOld P.toOperationParams)
 include hS hst hℓ
 
-/-- **The integrand of `eq:r-term` is invariant under `resampleAct`** (Core, `lem:r-term`), where
+/-- **The integrand of `eq:r-term` is invariant under `resampleAct`** (not in the Core), where
 that of the old fields is: the factors of the operation at the old field, the parts of the
 operation and the densities of the boxes at the new field `V_n`. -/
 theorem boxIntegrand_resampleAct (w : ℓ⁺.gaugeGroup G)
@@ -529,9 +534,9 @@ variable (hc : D.IsConstruction hL 𝔫 s) (hT : t.IsIntegratedOutSetting P 𝔫
 include hiso hρ hc hT
 
 /-- **The integrand of the new term of an operation is invariant under the group of the new label at
-almost every field** (Core, `lem:r-term`, `def:density`(iv), `thm:r-operation`(v)), if that of the
-old term is under the group of the old label, for the integrals of the construction and a term of a
-fresh density. -/
+almost every field**, for the operation of Core `def:r-operation`, `thm:r-operation`(v), if that of
+the old term is under the group of the old label, for the integrals of the construction and a term
+of a fresh density.  The Core has neither group. -/
 theorem IsAEInvariant.integrand_rCoreTerm (hinv : a.IsAEInvariant t.integrand) :
     (a.rCoreForm D hL 𝔫 r s c 𝔱 ρ).IsAEInvariant (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).integrand := by
   intro (w : ℓ⁺.gaugeGroup G)

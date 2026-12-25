@@ -7,12 +7,12 @@ public import CoreLean.WilsonLoop.Core.RIntegratedCoreTerm
 public import CoreLean.WilsonLoop.Core.StageCellGauge
 
 /-!
-# The operation `𝐑` keeps the action of the gauge transformations — `lem:r-term`
+# The operation `𝐑` keeps the action of the gauge transformations — `def:r-operation`
 
 If the gauge transformations of the label of a term act on the product structure of the term
 (`DensityTerm.ComponentForm.GaugeAction`), then those of the new label act on that of the new term
 of an operation `𝐑`, whose first class is integrated out (Core,
-`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:r-operation`, `lem:r-term`, `thm:r-operation`).
+`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:r-operation`, `thm:r-operation`).
 
 A transformation `w` of the new label need not belong to the group of the old one: near the
 components of the first class the new label asks less.  It is therefore cut off the set `firstNbhd`,
@@ -38,24 +38,26 @@ variables of the new term do not see the difference to `w`; the outer variables 
   transform by the cut.
 * `GaugeAction.StateCovariant.rCoreForm`: the state of the new term transforms with its fields, if
   that of the old one does, reads the fields of the components only and has no outer variables near
-  the first class; `StateCovariant.rCoreForm_of_outerVariables_eq_zero`: for a term without outer
-  variables.
-* `CoreTerm.outerVariables_rCoreTerm_eq_zero`: an operation keeps the property that all outer
-  variables are `0`, which the term of `ϱ₀` has (`Density.outerVariables_initialTerm`).
+  the first class.
+* `CoreTerm.outerVariables_newStepTerm_eq_zero`, `CoreTerm.outerVariables_rCoreTerm_eq_zero`: a step
+  and an operation keep the property that all outer variables are `0`, which the term of `ϱ₀` has
+  (`Density.outerVariables_initialTerm`).
 
 ## Implementation notes
 
-* **Not in the Core**, which reads the invariance of a term off the closed formula of its
-  integrand.
+* **Not in the Core**, which has no name for the group `𝒢(ℓ)` of a label (`Label.gaugeGroup`) and no
+  action of it on the fields of a term: it reads the invariance of a term, under the transformations
+  `ũ` of a step and under the groups `𝒢_j` of the stages, off the closed formula of its integrand.
 * **The outer variables near the first class.**  `StateCovariant` asks that the outer variables
   transform by `w` at all the bonds.  In the new term they transform by the cut, so the statement
   has the hypothesis that they vanish at the bonds which start in `firstNbhd`.  It holds for the
-  terms of a run, whose outer variables are `0` as long as no step writes them; when a step does,
+  terms of a run, whose outer variables are `0` as long as no step writes them
+  (`RunData.outerVariables_run_eq_zero`); when a step does,
   the covariance is to be asked only at the bonds which meet the region `Z_n` of the label.
 
 ## References
 
-* Core `def:r-operation`, `lem:r-term`, `thm:r-operation`(i), (v), `def:density`(iv),
+* Core `def:r-operation`, `thm:r-operation`(i), (v), `def:density`(iv),
   `lem:stage-invariance`.
 -/
 
@@ -304,8 +306,8 @@ variable [NeZero N] {t : CoreTerm C G n} {f : t.ComponentForm} (a : f.GaugeActio
 /-- The new label of the operation. -/
 local notation "ℓ⁺" => Label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)
 
-/-- **The action on the component form of the new term with its state** (Core, `lem:r-term`,
-`thm:r-operation`). -/
+/-- **The action on the component form of the new term with its state**, for the operation of Core
+`def:r-operation`, `thm:r-operation`.  The construction of the action is not in the Core. -/
 protected def rCoreForm : (D.rCoreForm hL 𝔫 r s c 𝔱 ρ).GaugeAction where
   act := a.rAct hL ρ
   measurable_act := measurable_rAct P
@@ -334,8 +336,8 @@ namespace StateCovariant
 variable (h : a.StateCovariant) (hf : f.StateLocal)
 include h hf
 
-/-- **The outer variables of the new term transform by the cut off the first class** (Core,
-`lem:r-term`), with no condition on them. -/
+/-- **The outer variables of the new term transform by the cut off the first class**, with no
+condition on them, for the operation of Core `def:r-operation`.  Not in the Core. -/
 theorem outerVariables_rCoreForm (w : ℓ⁺.gaugeGroup G) (y : f.RSpace P hL ρ) :
     (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).outerVariables (a.rFieldAct w y) =
       C.adLatticeForms (fun x ↦ ((ρ.cutGauge w).1 x : (Matrix (Fin N) (Fin N) ℂ)ˣ))
@@ -395,8 +397,9 @@ The hypothesis `h₀`, that the old outer variables vanish at the bonds which st
 class, is not in the Core.  It is needed because the statement asks that the outer variables
 transform by `w` at all the bonds, and they transform by the cut (`outerVariables_rCoreForm`).  It
 holds along the run, where they are `0` (`CoreTerm.outerVariables_newStepTerm_eq_zero`,
-`CoreTerm.outerVariables_rCoreTerm_eq_zero`); once a step writes them, the covariance is to be
-asked at the bonds which meet the region `Z_n` of the label only (debt #920). -/
+`CoreTerm.outerVariables_rCoreTerm_eq_zero`, `RunData.outerVariables_run_eq_zero`);
+once a step writes them, the covariance is to be asked at the bonds which meet the region `Z_n` of
+the label only (debt #920). -/
 theorem rCoreForm (hρ : ρ.TreatsSmallOld P.toOperationParams)
     (h₀ : ∀ (y : f.RSpace P hL ρ) j (hj : j ≤ C.k) μ z, (C.cells j hj).centre z ∈ ρ.firstNbhd →
       t.outerVariables (D.basePoint y) j μ z = 0) :
@@ -410,24 +413,42 @@ theorem rCoreForm (hρ : ρ.TreatsSmallOld P.toOperationParams)
     · exact .inl (congrArg _ (Label.RChoice.cutGauge_apply_of_notMem hz))
   pending_fieldAct := h.pending_rCoreForm hf
 
-/-- **The state of the new term of an operation transforms with its fields, for a term without outer
-variables**, as the terms of a run are now, no step writing them (ledger #920;
-`CoreTerm.outerVariables_rCoreTerm_eq_zero`). -/
-theorem rCoreForm_of_outerVariables_eq_zero (hρ : ρ.TreatsSmallOld P.toOperationParams)
-    (h₀ : ∀ x, t.outerVariables x = 0) : (a.rCoreForm D hL 𝔫 r s c 𝔱 ρ).StateCovariant :=
-  h.rCoreForm hf hρ fun y j _ μ z _ ↦ by rw [h₀]; rfl
-
 end StateCovariant
 
 end CoreTerm
 
 end DensityTerm.ComponentForm.GaugeAction
 
-/-! ### The outer variables after an operation -/
+/-! ### The outer variables after a step and after an operation -/
 
 namespace CoreTerm
 
-variable [CompactSpace G.carrier] [NeZero N] {t : CoreTerm C G n}
+variable [CompactSpace G.carrier] [NeZero N] (t : CoreTerm C G n)
+
+/-- **The outer variables of a new term of a step are those of the old term**, at the point of the
+fibre at which the fluctuation is `0`: the step does not write its own variable `A'^out` into the
+state yet (debt #920; Core, `def:step-operation`). -/
+theorem outerVariables_newStepTerm (c : DensityConstants C G) (f : t.ComponentForm)
+    {r : ℝ} {L : ℕ} {O : OldTestsConstants} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
+    {hG : G.LieInput} {eMc : ℕ} {hk : n < C.k}
+    (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk) (hT : T.HasReferenceFamilies)
+    (Ω : t.label.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx) (t' : ℝ≥0∞)
+    (Λ : Finset (C.r (n + 1) hk).Idx) (y : (t.newStepTerm c f T hT Ω R t' Λ).Field) :
+    (t.newStepTerm c f T hT Ω R t' Λ).outerVariables y =
+      t.outerVariables (t.stepTermBase c f T Ω R Λ y) :=
+  rfl
+
+variable {t}
+
+/-- **A step keeps terms without outer variables** (`outerVariables_newStepTerm`). -/
+theorem outerVariables_newStepTerm_eq_zero (h : ∀ x, t.outerVariables x = 0)
+    (c : DensityConstants C G) (f : t.ComponentForm) {r : ℝ} {L : ℕ} {O : OldTestsConstants}
+    {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {hk : n < C.k}
+    (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk) (hT : T.HasReferenceFamilies)
+    (Ω : t.label.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx) (t' : ℝ≥0∞)
+    (Λ : Finset (C.r (n + 1) hk).Idx) (y : (t.newStepTerm c f T hT Ω R t' Λ).Field) :
+    (t.newStepTerm c f T hT Ω R t' Λ).outerVariables y = 0 :=
+  (t.outerVariables_newStepTerm c f T hT Ω R t' Λ y).trans (h _)
 
 /-- **An operation `𝐑` keeps terms without outer variables**: the new term has those of the old
 one. -/
