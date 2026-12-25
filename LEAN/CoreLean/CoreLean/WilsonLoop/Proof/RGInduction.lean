@@ -30,6 +30,7 @@ public import CoreLean.WilsonLoop.Core.StepGluing
 public import CoreLean.WilsonLoop.Core.StepLocality
 public import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
 public import CoreLean.WilsonLoop.Core.StepZetaComponents
+public import CoreLean.WilsonLoop.Core.TreatedCoupling
 public import CoreLean.WilsonLoop.Core.ZoneRootConditions
 public import CoreLean.WilsonLoop.Proof.ConditionalWord
 public import CoreLean.WilsonLoop.Proof.ConstructionSystem
@@ -524,6 +525,10 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- increase (`lem:component-factor-monotone`(ii))
   have _ := @Label.componentFactorExponent_le_of_separated
   have _ := @Label.sum_componentFactorExponent_add_le_step
+  -- lem:treated-coupling: the coupling function of a term in a treated component
+  have _ := @Label.invCouplingSq_le_oldCouplingBound
+  have _ := @Label.IsSmallOld.sum_card_oldLayerPoints_mul_le
+  have _ := @Label.IsSmallOld.abs_invCouplingSq_sub_le
   -- the terms which a treated component leaves behind are holomorphic functions of the pair
   -- (`prop:r-local-terms`(ii), and with it the analyticity of the new terms in `thm:r-operation`):
   -- the logarithm of the denominator of a box extends to the averages of the pairs
