@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.Core.CollectedFamily
 public import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
+public import CoreLean.WilsonLoop.Core.CubeUnionTwoGrids
 
 /-!
 # The enlargements of a cube lie in those of the cube which contains it
@@ -14,8 +14,6 @@ of `𝗆_i` (Core, the proof of `lem:old-tests`(i), "The cubes": "`□^{∼4} �
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.CubeGrid.unionSites_enlargeIter_refine_subset`: an enlargement formed with
-  a finer grid lies in the enlargement formed with the grid itself.
 * `CoreLean.WilsonLoop.CubeSystem.s_side_dvd_s_of_le`, `CubeSystem.m_side_dvd_m_of_le`: the grids
   `𝗌_j` and `𝗆_j` refine `𝗌_i` and `𝗆_i` for `j ≤ i`.
 * `CoreLean.WilsonLoop.CubeSystem.cubeSupport_subset_cubeSupport_parent`: `□^{∼l} ⊆ □'^{∼l}`.
@@ -36,15 +34,6 @@ namespace CoreLean
 namespace WilsonLoop
 
 open Cubes CubeGrid
-
-/-- **The enlargement of a union `X` of cubes in a finer grid lies in the enlargement in the grid
-itself**: `X^{∼k}`, formed with a grid `g` finer than `F`, lies in `X^{∼k}` formed with `F`. -/
-theorem CubeGrid.unionSites_enlargeIter_refine_subset {m : ℕ} [NeZero m] {g F : CubeGrid m}
-    (h : g.side ∣ F.side) (X : Finset F.Idx) (k : ℕ) :
-    g.unionSites (enlargeIter k (refine g F X)) ⊆ F.unionSites (enlargeIter k X) := by
-  rw [unionSites_enlargeIter_refine h, unionSites_enlargeIter]
-  exact biUnion_mono fun Q _ ↦ siteBox_mono _
-    (Nat.add_le_add_left (Nat.mul_le_mul_left k (Nat.le_of_dvd F.side_pos h)) _)
 
 namespace CubeSystem
 
@@ -71,7 +60,8 @@ theorem cubeSupport_subset_cubeSupport_parent (hji : j ≤ i) (hi : i ≤ C.k)
       cubeSupport C i hi (CubeGrid.parent (C.s j (hji.trans hi)) (C.s i hi) c) l := by
   have hm := m_side_dvd_m_of_le hji hi
   refine (unionSites_mono (enlargeIter_mono (fun q hq ↦ ?_) l)).trans
-    (unionSites_enlargeIter_refine_subset hm _ l)
+    (unionSites_enlargeIter_refine_subset hm
+      (Nat.mul_le_mul_left l (Nat.le_of_dvd (C.m i hi).side_pos hm)) _)
   rw [mem_refine, mem_singleton] at hq
   rw [mem_refine, mem_refine, mem_singleton, ← hq,
     ← cubeOf_centre_eq_parent hm, parent_cubeOf (C.m_side_dvd_s hi),

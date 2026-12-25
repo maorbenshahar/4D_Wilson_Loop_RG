@@ -353,6 +353,7 @@ public import CoreLean.WilsonLoop.Core.CubeTest
 public import CoreLean.WilsonLoop.Core.CubeTestLocality
 public import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
 public import CoreLean.WilsonLoop.Core.CubeUnion
+public import CoreLean.WilsonLoop.Core.CubeUnionTwoGrids
 public import CoreLean.WilsonLoop.Core.CurrentAverageSymbol
 public import CoreLean.WilsonLoop.Core.CurrentBilinearSplit
 public import CoreLean.WilsonLoop.Core.CurrentBondLocal
@@ -1293,6 +1294,7 @@ public import CoreLean.WilsonLoop.Core.StepLocalisationRows
 public import CoreLean.WilsonLoop.Core.StepLocalisationSolution
 public import CoreLean.WilsonLoop.Core.StepLocalisationWords
 public import CoreLean.WilsonLoop.Core.StepLocalisationZero
+public import CoreLean.WilsonLoop.Core.StepLocality
 public import CoreLean.WilsonLoop.Core.StepMeanTransports
 public import CoreLean.WilsonLoop.Core.StepMoment
 public import CoreLean.WilsonLoop.Core.StepMomentDilation
