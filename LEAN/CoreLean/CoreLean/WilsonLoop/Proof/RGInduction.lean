@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ConnectedPieces
 public import CoreLean.WilsonLoop.Core.DeepMembership
 public import CoreLean.WilsonLoop.Core.DensityStep
 public import CoreLean.WilsonLoop.Core.EvaluationRoots
@@ -480,6 +481,13 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- increase (`lem:component-factor-monotone`(ii))
   have _ := @Label.componentFactorExponent_le_of_separated
   have _ := @Label.sum_componentFactorExponent_add_le_step
+  -- (β) the exponentiation of an operation over its seeds (Core `prop:seed-exponentiation`): unions
+  -- of connected pieces (`lem:piece-union`) and the sums over the connected sets of pieces which
+  -- contain a given one (`lem:piece-sum`)
+  have _ := @CubeGrid.linSize_union_le
+  have _ := @Cubes.connected_pieceGraph_induce.{0}
+  have _ := @CubeGrid.linSize_biUnion_le.{0}
+  have _ := @Cubes.sum_connected_pieces_le.{0}
   sorry
 
 end WilsonLoop

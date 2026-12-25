@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.ClusterGrid
 public import CoreLean.WilsonLoop.Core.LinearSize
 public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
@@ -19,7 +20,8 @@ the cubes of a grid which meet a connected set of sites.
 
 * `CoreLean.WilsonLoop.Cubes.isConn_iff_linked`: connectedness through chains of cubes.
 * `CoreLean.WilsonLoop.Cubes.IsConn.union`, `CoreLean.WilsonLoop.Cubes.IsConn.union_biUnion`,
-  `CoreLean.WilsonLoop.Cubes.isConn_biUnion_of_isChain`: unions of connected sets which meet.
+  `CoreLean.WilsonLoop.Cubes.isConn_biUnion_of_isChain`: unions of connected sets which meet;
+  `CoreLean.WilsonLoop.Cubes.IsConn.union_of_notSim`: of two which share a cube or a wall.
 * `CoreLean.WilsonLoop.Cubes.isConn_of_descent`: connectedness by descent of a potential.
 * `CoreLean.WilsonLoop.isConn_valMinAbs_box`, `CoreLean.WilsonLoop.isConn_siteBox`,
   `CoreLean.WilsonLoop.Cubes.IsConn.siteNbhd`: boxes and balls of sites, and the neighbourhoods
@@ -72,6 +74,17 @@ theorem IsConn.union (hX : IsConn X) (hY : IsConn Y) (hXY : (X ∩ Y).Nonempty) 
   rw [coe_union]
   exact SimpleGraph.induce_union_connected hX.preconnected hY.preconnected
     (by rw [← coe_inter]; exact coe_nonempty.2 hXY)
+
+omit [NeZero m] in
+/-- **The union of two connected unions `X ≁ Y` is connected** (Core, `lem:piece-union`(i)): they
+share a cube or a wall of a cube (upstream's `CoreLean.PolymerGrid.NotSim`). -/
+theorem IsConn.union_of_notSim (hX : IsConn X) (hY : IsConn Y) (h : PolymerGrid.NotSim X Y) :
+    IsConn (X ∪ Y) := by
+  obtain ⟨a, ha, b, hb, rfl | hab⟩ := h
+  · exact hX.union hY ⟨a, mem_inter.2 ⟨ha, hb⟩⟩
+  · unfold IsConn at *
+    rw [coe_union]
+    exact SimpleGraph.connected_induce_union hX.preconnected hY.preconnected ha hb hab
 
 omit [NeZero m] in
 /-- **A connected hub with connected sets meeting it has a connected union.** -/
