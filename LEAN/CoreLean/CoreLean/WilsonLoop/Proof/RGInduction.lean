@@ -19,6 +19,7 @@ public import CoreLean.WilsonLoop.Core.LargeFieldFactors
 public import CoreLean.WilsonLoop.Core.LowerScaleDomains
 public import CoreLean.WilsonLoop.Core.LowerCells
 public import CoreLean.WilsonLoop.Core.MinimiserPairs
+public import CoreLean.WilsonLoop.Core.OldOperationComponents
 public import CoreLean.WilsonLoop.Core.OldOperationMarks
 public import CoreLean.WilsonLoop.Core.OneLoopWindow
 public import CoreLean.WilsonLoop.Core.OperationGluing
@@ -702,6 +703,12 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.isRemaining_operationIndex_iff
   have _ := @Density.HistoryIndexing.IsSeedTerm.hasNoRemainingMarks
   have _ := @CubeSystem.HasNoRemainingMarks.congr
+  -- and as the condition on the remaining components of the earlier orders
+  have _ := @Label.mem_components_remainingCubes_operationIndex
+  have _ := @Label.remainingMarksIn_operationIndex
+  have _ := @Label.StepTermIndex.remainingMarksIn_index
+  have _ := @CubeSystem.remainingMarksIn_zero
+  have _ := @CubeSystem.RemainingMarksIn.hasNoRemainingMarks_iff
   sorry
 
 end WilsonLoop
