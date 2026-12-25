@@ -268,6 +268,13 @@ theorem not_notSim_iff_separated {X Y : Finset (Fin 4 → ZMod m)} :
   simp only [NotSim, SimpleGraph.Separated, mem_coe, not_exists, not_and, not_or]
 
 omit [NeZero m] in
+/-- Sets in two separated unions of cubes are not `≁`. -/
+theorem not_notSim_of_separated {Z₁ Z₂ X Y : Finset (Fin 4 → ZMod m)}
+    (hZ : (wallGraph (ZMod m)).Separated (Z₁ : Set (Fin 4 → ZMod m)) Z₂) (hX : X ⊆ Z₁)
+    (hY : Y ⊆ Z₂) : ¬NotSim X Y :=
+  not_notSim_iff_separated.2 (hZ.mono le_rfl (coe_subset.2 hX) (coe_subset.2 hY))
+
+omit [NeZero m] in
 /-- **A set of polymers is pairwise compatible** (`def:polymers`) iff it is a family of components
 in the graph of the walls. -/
 theorem compat_notSim_iff_isComponentFamily {S : Finset (Finset (Fin 4 → ZMod m))}
