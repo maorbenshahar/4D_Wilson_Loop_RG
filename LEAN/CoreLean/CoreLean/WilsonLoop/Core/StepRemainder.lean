@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.LocalQuadraticSum
 public import CoreLean.WilsonLoop.Core.MinimiserLocality
 public import CoreLean.WilsonLoop.Core.SequenceTruncate
 public import CoreLean.WilsonLoop.Core.TorusFluctIntegral
@@ -31,12 +32,18 @@ In the namespace `DomainSeq`, for a sequence `D`, a transport rule `𝔱` and da
   itself at `p = 0`); `D.stepOldBackground g A`: `U_n(e^{iB'}V^{(n)})`;
 * `D.stepGaugeFixing g A`, `D.stepJacobianRatio g A`, `D.stepGaussForm`;
 * `D.stepActionRemainder g A`: `𝐏_g`; `D.stepRemainder g A`: `𝐏^{(n)}(g; A)`.
+* `D.stepFluctGeometry n hn`: the domains `Y ∈ 𝐃_n` of the step, the connected unions of cubes of
+  `π_n`, on the bonds `𝖻^*(𝒪)` (`Scales.stepGeometry` through `D.stepStarBond`), a geometry of the
+  Core's estimates with the block size `M` (`isCoreGeometry_stepFluctGeometry`).
 
 ## Main statements
 
 * `DomainSeq.neg_half_stepGaussForm_add_stepRemainder`: `eq:fluctuation-weight`.
 * `DomainSeq.sq_mul_stepActionRemainder`, `DomainSeq.stepJacobianRatio_eq_one_smul`:
   `lem:remainder-local`(iv), `g² 𝐏_g(g; A) = 𝐏_g(1; gA)` and `𝒥` reads `gA` only.
+* `DomainSeq.exists_stepActionRemainder_eq_sum_quadratic`: `lem:remainder-local`(i), (iii), (v) at
+  real `A` and `g = 1`, `𝐏_g(1; A) = Σ_Y ½ ⟨A, 𝒬(Y; A) A⟩` with the kernels of
+  `eq:remainder-local-bounds` (stated, not proved).
 * `DomainSeq.exists_abs_stepActionRemainder_one_le`: a consequence of `lem:remainder-local`(i),
   (iii), (v) with `eq:domain-sum`, at `g = 1`: `|𝐏_g(1; A)| ≤ C_V ‖A‖_∞ Σ_b |A(b)|²` for
   `‖A‖_∞ ≤ r₀`; `DomainSeq.exists_abs_stepActionRemainder_le` at every `g > 0`.
@@ -55,7 +62,10 @@ In the namespace `DomainSeq`, for a sequence `D`, a transport rule `𝔱` and da
   is not yet connected to it.
 * **The bound.**  `exists_abs_stepActionRemainder_one_le` is the consequence of
   `lem:remainder-local` which the Core uses at the background (the proof of
-  `lem:deviation-test-action`): the summed bound for real `A`, with no local terms.  It is not a
+  `lem:deviation-test-action`): the summed bound for real `A`.  It is proved from the local
+  terms (`exists_stepActionRemainder_eq_sum_quadratic`, the open step) by the sum of local
+  quadratic forms (`FluctuationGeometry.IsCoreGeometry.norm_sum_quadratic_le`,
+  `Core/LocalQuadraticSum.lean`), at `κ₁ = κ_c + 3`.  The local terms are not a
   bridge to upstream's `WalkFamilies.remainder_local` (`RemLocalWrap.lean`): that lemma is
   conditional, on `prop:parameter-field` (`PFConclusions`), on the expansion
   `eq:fluctuation-weight` itself (`hreal`), on `hgood`, on the admissibility of the background and
@@ -249,6 +259,55 @@ theorem sq_mul_stepActionRemainder {g : ℝ} (hg : g ≠ 0) (A : D.StepFluct hG 
     one_mul]
   field_simp
 
+/-! ### The domains of a step -/
+
+omit [NeZero R] in
+/-- A star bond of the coordinates of a step is a bond of `𝖻^*(𝒪)` (`stepStarBonds`) of `T^{(n)}`
+(`starBonds_stepCoordinateSets`). -/
+theorem unitBond_symm_mem_stepStarBonds (b : (D.stepCoordinateSets n hn).starBonds) :
+    (S.unitBond n hn).symm b ∈ S.stepStarBonds n hn (D.Ω (n + 1)) := by
+  rw [← Scales.mem_unitStarBonds, Equiv.apply_symm_apply, ← starBonds_stepCoordinateSets]
+  exact b.2
+
+/-- **The bond of `T^{(n)}` of a star bond of the coordinates of a step**: the star bonds of the
+unit lattice of `T^{(n+1)}` are the bonds `𝖻^*(𝒪)` of `T^{(n)}` (`Scales.unitBond`). -/
+def stepStarBond (b : (D.stepCoordinateSets n hn).starBonds) :
+    S.stepStarBonds n hn (D.Ω (n + 1)) :=
+  ⟨(S.unitBond n hn).symm b, D.unitBond_symm_mem_stepStarBonds n hn b⟩
+
+omit [NeZero R] in
+theorem stepStarBond_injective : Function.Injective (D.stepStarBond n hn) :=
+  fun _ _ h ↦ Subtype.ext ((S.unitBond n hn).symm.injective (congrArg Subtype.val h))
+
+/-- **The domains of a step** (Core, `def:step-setting`, `lem:remainder-local`): the cube geometry
+of a step (`Scales.stepGeometry`) on the star bonds `𝖻^*(𝒪)` of the coordinates, with the domains
+`Y ∈ 𝐃_n`, the connected unions of cubes of the grid `π_n` of side `M a_n`, their linear sizes, and
+no marked sets; a bond lies in a domain if its two ends do. -/
+def stepFluctGeometry :
+    FluctuationGeometry (D.stepCoordinateSets n hn).starBonds
+      (Cubes.domains (S.grid (e + n) (by omega)).num) Empty (S.grid (e + n) (by omega)).Idx :=
+  (S.stepGeometry n (by omega) (S.grid (e + n) (by omega)) (S.stepStarBonds n hn (D.Ω (n + 1)))
+    isEmptyElim).comapBonds (D.stepStarBond n hn)
+
+omit [NeZero R] in
+/-- **The domains of a step are a geometry of the Core's estimates with the block size `M`**
+(`CubeSystem.isCoreGeometry_stepGeometry_pi`): a union of `k` cubes of `π_n` carries at most
+`8M⁴k` bonds of `𝖻^*(𝒪)`, and for `κ ≥ κ_c` the sum of `e^{-κ d_n(Y)}` over the domains through a
+cube is at most `c_dom` (`eq:domain-sum`). -/
+theorem isCoreGeometry_stepFluctGeometry {κ : ℝ} (hκ : kappaC ≤ κ) :
+    (D.stepFluctGeometry n hn).IsCoreGeometry ((S.L ^ e : ℕ) : ℝ) κ PolymerGrid.D7 :=
+  (Scales.isCoreGeometry_stepGeometry (pow_dvd_pow S.L (Nat.le_add_left n e)) (by
+    rw [show (S.grid (e + n) (by omega)).side = S.L ^ (e + n) from rfl,
+      Nat.pow_div (by omega) S.L_pos, Nat.add_sub_cancel]) hκ).comapBonds
+    (D.stepStarBond_injective n hn)
+
+omit [NeZero R] in
+/-- The linear size of a domain of a step is at most its number of cubes. -/
+theorem size_stepFluctGeometry_le_card (Y : Cubes.domains (S.grid (e + n) (by omega)).num) :
+    (D.stepFluctGeometry n hn).size Y ≤ #((D.stepFluctGeometry n hn).domainCubes Y) :=
+  Scales.size_stepGeometry_le_card (hj := by omega) (B₀ := S.stepStarBonds n hn (D.Ω (n + 1)))
+    (markedCubes := (isEmptyElim : Empty → _)) Y
+
 end Objects
 
 /-! ### The bound of `lem:remainder-local` -/
@@ -256,6 +315,64 @@ end Objects
 section Bound
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
+
+/-- **The remainder of the action and the gauge fixing as a sum of local quadratic forms** (Core,
+`lem:remainder-local`(i), (iii), (v) at real `A`, `g = 1` and the background
+`(U_{n+1}, 0, 0, J(U_{n+1}))`, with the identity `Σ_Y 𝐕_g(Y; A) = E_g - T₂E_g` of the proof of (i)):
+for a connected `G` and `L ≥ 28` there is a least block size `M_*(κ₁)` for each parameter
+`κ₁ ≥ 1` of `def:block-size`, depending on `L` and `G` only, and for the logarithm radius `r_G` and
+the numbers `a^v_0, a^v_1, B₃` of `thm:minimiser` numbers `c_rl > 0` and `C_rl ≥ 0` such that, for
+every `κ₁ ≥ 1` and every block size `M = L^e ≥ M_*(κ₁)`, there is a bound `ε₀ > 0` on `ε₁`
+(`eq:background-admissible`) with the following property.  In the setting of a step of the order
+`n` (`DomainSeq.IsStepSetting`) with `ε₁ ≤ ε₀`, in which `thm:minimiser` holds for the old sequence
+(the remark after `def:step-setting`), for the mean rule, and for every `𝔤`-valued `A` on
+`𝖻^*(𝒪)` with `‖A‖_∞ ≤ ½ r_*`, `r_* = c_rl e^{-128 κ₁}`, there are kernels `𝒬(Y; A)(b, b')` for the
+domains `Y ∈ 𝐃_n` (the connected unions of cubes of `π_n`, `DomainSeq.stepFluctGeometry`) with
+`‖𝒬(Y; A)(b, b')(X, X')‖ ≤ C_rl e^{640 κ₁} M⁴ ‖A‖_∞ e^{-(κ₁ - 2) #(Y)} ‖X‖ ‖X'‖`
+(`eq:remainder-local-bounds`) and
+`𝐏_g(1; A) = Σ_Y ½ ⟨A, 𝒬(Y; A) A⟩ = Σ_Y ½ Σ_{b, b' ∈ Y} 𝒬(Y; A)(b, b')(A(b), A(b'))`.
+
+The departures from the Core's statement:
+* **The part of the action.**  `lem:remainder-local`(i) states
+  `𝐏^{(n)} = Σ_Y (𝐕_g(Y; A) + 𝐕_J(Y; A))`; its proof shows `Σ_Y 𝐕_g(Y) = E_g - T₂E_g` and
+  `Σ_Y 𝐕_J(Y) = E_J = log(𝒥/𝒥|_{A=0})` separately, and `E_g - T₂E_g` is `𝐏_g`
+  (`stepActionRemainder`), since `T₂E_g = -½⟨A, C^*Δ^{(n)}CA⟩`.  This statement is the first of
+  the two identities.
+* **Weaker in what it keeps**: only real `A` and `g = 1`, the kernels at the given `A` (no
+  holomorphy, locality, gauge covariance or symmetry of `𝒬(Y; ·)`, (ii)), and the bound of an entry
+  as a real bilinear map in the operator norm of `𝔤` (the Core's entries are complex linear maps
+  paired by the normalised trace, `|tr X Z X'| ≤ ‖X‖ ‖Z‖ ‖X'‖`, as in `FluctuationData.IsData`).
+* **The constants**: the Core's `c_rl`, `C_rl` depend on `L`, `G` and `β` only; here they may also
+  depend on the logarithm radius and on the numbers of `thm:minimiser`, which the Core fixes with
+  `G` and `L`.
+
+The proof is the Core's proof of `lem:remainder-local`: the walk expansions and the field with
+parameters of `prop:parameter-field`, Cauchy's estimates, and `T₂`; upstream's
+`WalkFamilies.remainder_local` (`RemLocalWrap.lean`) proves it in its setting conditionally on
+these (see `exists_abs_stepActionRemainder_one_le`). -/
+theorem exists_stepActionRemainder_eq_sum_quadratic [ConnectedSpace G.carrier] (hG : G.LieInput)
+    {L : ℕ} (hL : 28 ≤ L) :
+    ∃ Mstar : ℝ → ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₁v →
+      ∃ crl > (0 : ℝ), ∃ Crl ≥ (0 : ℝ), ∀ κ₁ : ℝ, 1 ≤ κ₁ → ∀ e : ℕ, Mstar κ₁ ≤ L ^ e →
+      ∃ ε₀ > (0 : ℝ),
+      ∀ {S : Scales}, S.L = L → ∀ {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
+        {n : ℕ} (hn : n + 1 ≤ S.k) {V : Data G S} {ε₁ : ℝ},
+        D.IsStepSetting hr hG a₀v a₁v B₃ (Mstar κ₁) n V ε₁ →
+        MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃ → ε₁ ≤ ε₀ →
+        ∀ A : D.StepFluct hG n hn, ‖lieForm hG _ A‖ ≤ crl * Real.exp (-(128 * κ₁)) / 2 →
+          ∃ Q : Cubes.domains (S.grid (e + n) (by omega)).num →
+              (D.stepCoordinateSets n hn).starBonds → (D.stepCoordinateSets n hn).starBonds →
+              LinearMap.BilinMap ℝ (LieSpace hG) ℂ,
+            (∀ Y b b' X X', ‖Q Y b b' X X'‖ ≤
+              Crl * Real.exp (640 * κ₁) * ((L ^ e : ℕ) : ℝ) ^ 4 * ‖lieForm hG _ A‖ *
+                Real.exp (-((κ₁ - 2) * #(Y : Finset (S.grid (e + n) (by omega)).Idx))) *
+                ‖LieSpace.val X‖ * ‖LieSpace.val X'‖) ∧
+            ((D.stepActionRemainder hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1 A : ℝ) :
+                ℂ) =
+              ∑ Y : Cubes.domains (S.grid (e + n) (by omega)).num,
+                (1 / 2 : ℂ) * ∑ b ∈ (D.stepFluctGeometry n hn).bondsIn Y,
+                  ∑ b' ∈ (D.stepFluctGeometry n hn).bondsIn Y, Q Y b b' (A b) (A b') := by
+  sorry
 
 /-- **The remainder of the action and the gauge fixing at `g = 1`** (Core, a consequence of
 `lem:remainder-local`(i), (iii), (v) with `eq:remainder-local-bounds` and `eq:domain-sum`, as the
@@ -284,7 +401,14 @@ Upstream's `WalkFamilies.remainder_local` (`RemLocalWrap.lean`; `RemSumLocal`, `
 `DomainSeq.IsStepSetting.toStepData`), but conditional: it takes `prop:parameter-field`
 (`PFConclusions`), the expansion `eq:fluctuation-weight` (`hreal`), `hgood`, the admissibility of
 the background and the walk expansions as hypotheses, so that it does not give this statement by
-a bridge. -/
+a bridge.
+
+The proof here: the local terms of `lem:remainder-local` at `κ₁ = κ_c + 3`
+(`exists_stepActionRemainder_eq_sum_quadratic`), summed by
+`FluctuationGeometry.IsCoreGeometry.norm_sum_quadratic_le` on the domains of the step
+(`isCoreGeometry_stepFluctGeometry`, `eq:domain-sum` at the rate `κ₁ - 3 = κ_c`), with
+`‖X‖_op ≤ √N ‖X‖` (`LieSpace.norm_val_le`): `C_V = 4 N c_dom C_rl e^{640 κ₁} M⁸` and
+`r₀ = ½ r_*`. -/
 theorem exists_abs_stepActionRemainder_one_le [ConnectedSpace G.carrier] (hG : G.LieInput)
     {L : ℕ} (hL : 28 ≤ L) :
     ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ) (e : ℕ), 0 < a₁v → Mc ≤ L ^ e →
@@ -296,7 +420,45 @@ theorem exists_abs_stepActionRemainder_one_le [ConnectedSpace G.carrier] (hG : G
         ∀ A : D.StepFluct hG n hn, ‖lieForm hG _ A‖ ≤ r₀ →
           |D.stepActionRemainder hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1 A| ≤
             CV * ‖lieForm hG _ A‖ * fluctPairing _ (LieSpace hG) A A := by
-  sorry
+  obtain ⟨Mstar, h⟩ := exists_stepActionRemainder_eq_sum_quadratic (N := N) hG hL
+  -- the parameter `κ₁ = κ_c + 3`, for which `eq:domain-sum` applies at the rate `κ₁ - 3 = κ_c`
+  refine ⟨Mstar (kappaC + 3), fun hr a₀v a₁v B₃ e ha₁ hMc ↦ ?_⟩
+  obtain ⟨crl, hcrl, Crl, hCrl, h⟩ := h hr a₀v a₁v B₃ ha₁
+  obtain ⟨ε₀, hε₀, h⟩ := h (kappaC + 3) (by linarith [kappaC_pos]) e hMc
+  set M : ℝ := ((L ^ e : ℕ) : ℝ)
+  refine ⟨4 * M ^ 8 * PolymerGrid.D7 * Crl * Real.exp (640 * (kappaC + 3)) * N,
+    by have := PolymerGrid.D7_pos; positivity, ε₀, hε₀, crl * Real.exp (-(128 * (kappaC + 3))) / 2,
+    by positivity, fun {S} hS {he R} _ {D n} hn {V ε₁} hset hold hε A hA ↦ ?_⟩
+  obtain ⟨Q, hQ, hsum⟩ := h hS hn hset hold hε A hA
+  have hS' : ((S.L ^ e : ℕ) : ℝ) = M := by rw [hS]
+  -- `eq:remainder-local-bounds` with `eq:domain-sum`
+  have key := (D.isCoreGeometry_stepFluctGeometry n hn le_rfl).norm_sum_quadratic_le
+    kappaC_pos.le (D.size_stepFluctGeometry_le_card n hn) (κ' := kappaC + 3 - 2) (by linarith)
+    (by positivity) (k := fun Y b b' ↦ Q Y b b' (A b) (A b'))
+    (x := fun b ↦ ‖LieSpace.val (A b)‖) fun Y b _ b' _ ↦ hQ Y b b' (A b) (A b')
+  -- `‖X‖_op² ≤ N ‖X‖²`
+  have hval : ∑ b, ‖LieSpace.val (A b)‖ ^ 2 ≤ N * fluctPairing _ (LieSpace hG) A A := by
+    rw [fluctPairing_self_eq_sum_norm_sq, mul_sum]
+    refine sum_le_sum fun b _ ↦ ?_
+    calc ‖LieSpace.val (A b)‖ ^ 2 ≤ (Real.sqrt N * ‖A b‖) ^ 2 :=
+          pow_le_pow_left₀ (norm_nonneg _) (LieSpace.norm_val_le _) 2
+      _ = N * ‖A b‖ ^ 2 := by rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg N)]
+  rw [← Real.norm_eq_abs, ← Complex.norm_real, hsum, ← mul_sum, norm_mul,
+    show ‖(1 / 2 : ℂ)‖ = 1 / 2 by norm_num]
+  rw [hS'] at key
+  have hq : 0 ≤ 8 * M ^ 4 * PolymerGrid.D7 *
+      (Crl * Real.exp (640 * (kappaC + 3)) * M ^ 4 * ‖lieForm hG _ A‖) := by
+    have := PolymerGrid.D7_pos; positivity
+  calc 1 / 2 * ‖∑ Y : Cubes.domains (S.grid (e + n) (by omega)).num,
+        ∑ b ∈ (D.stepFluctGeometry n hn).bondsIn Y,
+          ∑ b' ∈ (D.stepFluctGeometry n hn).bondsIn Y, Q Y b b' (A b) (A b')‖
+      ≤ 1 / 2 * (8 * M ^ 4 * PolymerGrid.D7 *
+          (Crl * Real.exp (640 * (kappaC + 3)) * M ^ 4 * ‖lieForm hG _ A‖) *
+          ∑ b, ‖LieSpace.val (A b)‖ ^ 2) := by gcongr; exact key
+    _ ≤ 1 / 2 * (8 * M ^ 4 * PolymerGrid.D7 *
+          (Crl * Real.exp (640 * (kappaC + 3)) * M ^ 4 * ‖lieForm hG _ A‖) *
+          (N * fluctPairing _ (LieSpace hG) A A)) := by gcongr
+    _ = _ := by ring
 
 /-- **The remainder of the action and the gauge fixing at every coupling** (Core,
 `lem:remainder-local`(i), (iii), (iv), (v)): with the numbers of
