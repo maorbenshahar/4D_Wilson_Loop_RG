@@ -230,7 +230,12 @@ structure DressedLoopForm where
   /-- The number `c_W` subtracted from the insertion of a group at its production ([WL]
   `def:dressed-loop`(vii), `sec:small-field-map`; `0` if nothing was subtracted), which enters the
   bounds `eq:production-clause`.  [WL] defines it by the construction of the step at which `W` was
-  made; here it is data of the form, constrained only by the clauses of `IsDressed` (a debt). -/
+  made; here it is data of the form, constrained only by the clauses of `IsDressed` (a debt).  It
+  is not yet tied to the reference gas: [WL] takes the numbers `c_W` as the activities of the
+  reference gas, whose cluster numbers are `clusterNumber`, and reads `|c_W| ≤ S_W` with
+  `eq:production-clause` to check its Kotecký–Preiss condition (`sec:reference-gas`, (i) and
+  (iii)).  Since the clauses only get harder as `|c_W|` grows, a form may take `c_W = 0` until
+  that tie is a clause. -/
   subtracted : TermGroup C γ t.label.ord_le → ℂ
   /-- The space of the step `k` ([WL] (vii), (iii)): the pairs `(𝐔, 𝐉)` on the whole torus, with
   the outer variables, at which the insertions are bounded in `eq:sup-clause`.  [WL] defines it

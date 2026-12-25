@@ -604,12 +604,19 @@ theorem exists_isEnsembleDressedAt_succ [NeZero L] (PC : ParameterConstants L)
   have _ := @DressedLoopForm.isDeviationSpecies_or_isWrappingSpecies.{0}
   -- Clause (vii): `eq:sup-clause` bounds the insertions at the backgrounds of the term.
   have _ := @DressedLoopForm.IsDressed.enorm_insertionAt_le_stepNorm.{0}
-  -- Clause (vii): `eq:production-clause` at the step `n + 1` gives `eq:sup-clause` there
-  -- (`prop:carried-real`), and `eq:species-production` at the steps `j ≤ n` gives the last term
-  -- of `eq:insertion-bound` and the cross bound (`lem:cross-wrapping`(ii)).
+  -- Clause (vii): `eq:production-clause` and `eq:species-production` bound the groups made at a
+  -- step.  [WL] reads them at the step `j ≤ n` at which each carried group was made
+  -- (`prop:carried-real`, `lem:cross-wrapping`(ii)); the hypothesis here is the class at the step
+  -- `n` alone, which binds only the groups made at `n`, so carrying the production bounds of the
+  -- earlier steps to the step `n + 1` (with the history of the run) is a debt.
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_made_le.{0}
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_cross_made_le.{0}
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_wrapping_made_le.{0}
+  -- `lem:space-inclusion`: the supremum over a larger set of pairs bounds `‖Y_W‖_{(k)}`, which
+  -- compares `‖Y_W‖_{(n+1)}` with `‖Y_W‖_{(j)}` (`lem:cross-wrapping`(ii)).
+  have _ := @DressedLoopForm.stepNorm_mono.{0}
+  -- `lem:cross-wrapping`(ii): `x ≥ 2` through `d_k ≥ a_k ≥ 1` in the units of the scale `k`.
+  have _ := @Ensemble.one_le_loopDist
   sorry
 
 /-- **[WL] `cor:dressed-every-step`, dressed loops at every step, structural part**: under the

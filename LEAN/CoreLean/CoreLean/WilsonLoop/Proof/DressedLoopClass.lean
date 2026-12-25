@@ -201,6 +201,17 @@ def IsMadeAt (p : (κ × ℕ) ⊕ (C.pi k hk).Idx) : Prop :=
   (W.1 : ℕ) + 1 = k ∧ p.elim (fun 𝔫 ↦ 𝔫 ∈ W.2.traversalsAt (C.L ^ k))
     fun q ↦ (C.pi k hk).sites q ⊆ (C.groupGrid hk W.1).unionSites W.2.domain
 
+@[simp]
+theorem isMadeAt_inl_iff (𝔫 : κ × ℕ) :
+    W.IsMadeAt (.inl 𝔫) ↔ (W.1 : ℕ) + 1 = k ∧ 𝔫 ∈ W.2.traversalsAt (C.L ^ k) :=
+  Iff.rfl
+
+@[simp]
+theorem isMadeAt_inr_iff (q : (C.pi k hk).Idx) :
+    W.IsMadeAt (.inr q) ↔
+      (W.1 : ℕ) + 1 = k ∧ (C.pi k hk).sites q ⊆ (C.groupGrid hk W.1).unionSites W.2.domain :=
+  Iff.rfl
+
 /-- **The reach decreases from a step to the next** ([WL] `def:dressed-loop`(ii)): a traversal
 `𝔫'` of the step `m + 1` in an interval of `W`, made at a step `j ≤ m`, contains a traversal `𝔫`
 of the step `m` in an interval of `W` with `t^{(m+1)}_{𝔫'}(W) ≤ t^{(m)}_𝔫(W)`
