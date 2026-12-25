@@ -191,6 +191,10 @@ variable (ϱ : Density C G n)
 abbrev totalMass : ℝ≥0∞ :=
   ϱ.toDensityExpansion.totalMass
 
+/-- The measure of a density has the total mass of its terms. -/
+theorem toMeasure_apply_univ_eq_totalMass : ϱ.toMeasure Set.univ = ϱ.totalMass :=
+  ϱ.toDensityExpansion.toMeasure_apply_univ_eq_totalMass
+
 /-- The labels of the terms of a density and the label of `ℓ₀` (`DensityExpansion.labels`). -/
 abbrev labels : Set (Label C n) :=
   ϱ.toDensityExpansion.labels

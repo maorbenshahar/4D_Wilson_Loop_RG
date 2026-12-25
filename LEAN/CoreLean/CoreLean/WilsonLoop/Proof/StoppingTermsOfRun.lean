@@ -59,7 +59,8 @@ them into the labelled terms at the stopping step (`StoppingTerms`) of the numbe
 * **The number.**  The identity is proved for the number `∫ N_n / (∑_ℓ Z_ℓ · κ)`.  That it is the
   renormalised expectation `W_K(𝒞)` at `n = K'` is [WL] `eq:two-integrals` with
   `eq:numerator-integral` and the conservation of the total mass along the run (the proof of
-  `thm:stopping-identity`, first paragraph); `stoppingValue_eq_of_isFlow` does the numerator.
+  `thm:stopping-identity`, first paragraph); `stoppingValue_eq_of_isFlow` does the numerator, and
+  `stoppingValue_eq_expect_div_of_isFlow` (`Proof/RunTotalMass.lean`) the quotient, along a flow.
 
 ## References
 

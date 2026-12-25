@@ -53,7 +53,8 @@ included (`stepData_factorHyp_historyDensity`).
   `ParameterConstants.TubeSetting.norm_carriedLoop_le`: the step data of the run carry bounded
   factors at every order, and the carried loop is bounded by the bound of `W_𝒞`.
 * `ParameterConstants.TubeSetting.stepData_hyp_historyDensity`: the hypotheses of `lem:step-term`
-  for the step data of the run at the orders `n ≥ 1`, from the clauses, `HasTermHistories` and
+  for the step data of the run at every order; at the orders `n ≥ 1`
+  (`stepData_hyp_historyDensity_of_one_le`) from the clauses, `HasTermHistories` and
   `prop:history-regular` (`HasRegularHistories`).
 * `ParameterConstants.TubeSetting.isStepGaugeInvariant_carriedLoop`,
   `isRIntegralsSetting_step_numeratorDensity`: the hypotheses of `prop:step-identity` and of
@@ -475,8 +476,8 @@ hypotheses of the steps up to the order `n` and those of `prop:history-regular`
 (`stepData_factorHyp_historyDensity`), the clauses of the terms of the run, and the regularity of
 the data from `prop:history-regular`(i) with `δ̄_j ≤ δ̄_n` (`lem:cascade-factor`(i),
 `HasRegularHistories.δ_le`).  The clauses of the terms of the run are stated at the orders `n ≥ 1`;
-the order `0` is treated by `complexIntegral_step_numeratorDensity_zero`. -/
-theorem stepData_hyp_historyDensity (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
+every order is `stepData_hyp_historyDensity`. -/
+theorem stepData_hyp_historyDensity_of_one_le (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
     (hx : S.tube.IsHistory S.K S.k x)
     (hreg : S.HasRegularHistories 𝔇) (hth : S.HasTermHistories 𝔇 β x) {n : ℕ} (hn : n < S.k)
     (h1 : 1 ≤ n)
@@ -490,6 +491,19 @@ theorem stepData_hyp_historyDensity (hR : S.IsRunData 𝔇) (hop : S.IsOperation
     (S.isStepGaugeInvariant_componentForm_historyDensity 𝔇 β x hR hx hn h1 hnum σ hσ)
     (hth.hasHistory n hn.le h1 hnum') (hreg.historyRegular hR)
     fun _ hj ↦ hreg.δ_le hR hj
+
+/-- **The step data of the run of a history satisfy the hypotheses of `lem:step-term`** (Core,
+`thm:inductive`, `lem:step-term`; [WL] `thm:densities`), at every order `n < k`: at the order `0`
+for the term of `ϱ₀` (`RunData.IsStepNumbers.stepData_hyp_initial`), at the orders `n ≥ 1` by
+`stepData_hyp_historyDensity_of_one_le`. -/
+theorem stepData_hyp_historyDensity (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
+    (hx : S.tube.IsHistory S.K S.k x)
+    (hreg : S.HasRegularHistories 𝔇) (hth : S.HasTermHistories 𝔇 β x) {n : ℕ} (hn : n < S.k)
+    (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
+    ∀ σ ∈ 𝔇.stepData (S.historyForm 𝔇 β x n hn.le) hn, σ.Hyp := by
+  rcases Nat.eq_zero_or_pos n with rfl | h1
+  · exact (hnum 0 le_rfl).stepData_hyp_initial
+  · exact S.stepData_hyp_historyDensity_of_one_le 𝔇 β x hR hop hx hreg hth hn h1 hnum
 
 /-- **The carried loop is bounded by the bound of `W_𝒞`** along the run of a history whose numbers
 satisfy the Core's hypotheses of the steps below the order `n` ([WL] `prop:step-identity`;
@@ -727,8 +741,8 @@ after `prop:step-identity`: "the proposition gives `∫ (T N_k) dV_{k+1} = ∫ N
 flow, for the step data of the run of a history, a bounded gauge-invariant `W`, and a bounded Borel
 `F`: at the order `0` `complexIntegral_step_numeratorDensity_zero`; at the orders `n ≥ 1`
 `Density.StepData.Hyp.complexIntegral_step` for the density with the factor
-(`Density.StepData.Hyp.mulIntegrand`), from `stepData_hyp_historyDensity`, the bounded carried loop
-(`norm_carriedLoop_le`) and `isStepGaugeInvariant_carriedLoop`. -/
+(`Density.StepData.Hyp.mulIntegrand`), from `stepData_hyp_historyDensity_of_one_le`, the bounded
+carried loop (`norm_carriedLoop_le`) and `isStepGaugeInvariant_carriedLoop`. -/
 theorem complexIntegral_step_numeratorDensity (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) (hreg : S.HasRegularHistories 𝔇)
     (hth : S.HasTermHistories 𝔇 β x) {n : ℕ} (hn : n < S.k)
@@ -749,7 +763,7 @@ theorem complexIntegral_step_numeratorDensity (hR : S.IsRunData 𝔇) (hop : S.I
       hF hFb
   obtain ⟨B, hB⟩ := hWb
   exact (Density.StepData.Hyp.mulIntegrand σ
-    (S.stepData_hyp_historyDensity 𝔇 β x hR hop hx hreg hth hn h1 hnum σ hσ)
+    (S.stepData_hyp_historyDensity_of_one_le 𝔇 β x hR hop hx hreg hth hn h1 hnum σ hσ)
     (fun i ↦ ⟨B, S.norm_carriedLoop_le 𝔇 β x W hW hR hop hx hn.le
       (fun j hj ↦ hnum j hj.le) hB i⟩)
     (S.isStepGaugeInvariant_carriedLoop 𝔇 β x W hW hR hx hn hnum hflow hWu σ

@@ -25,6 +25,7 @@ public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 public import CoreLean.WilsonLoop.Proof.Reduction
 public import CoreLean.WilsonLoop.Proof.ReferenceGas
+public import CoreLean.WilsonLoop.Proof.RunTotalMass
 public import CoreLean.WilsonLoop.Proof.SoftShells
 public import CoreLean.WilsonLoop.Proof.StepFactor
 public import CoreLean.WilsonLoop.Proof.StoppingShells
@@ -186,18 +187,24 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- ([WL] `thm:stopping-identity`).  The labelled terms at the stopping step of the run of a
   -- history are defined (`TubeSetting.stoppingTerms`: the terms of `ϱ^h_{K'}` regrouped by their
   -- labels, the carried loops over `κ`), with `eq_tsum` proved for `∫ N_{K'} / (Z_{K'} κ)`, and
-  -- `stoppingTermsOfRun` supplies their finite mass and bounded loop from the run.  What remains
-  -- for `exists_stoppingTerms`:
-  -- * that number is `W_K(𝒞)` at `n = K'` with `κ = ∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)` (`eq:two-integrals`, the
-  --   conservation of the total mass; `stoppingValue_eq_of_isFlow` does the numerator);
-  -- * the terms `T` of `exists_stoppingTerms` pinned to `stoppingTerms` (they are existential now);
+  -- `stoppingTermsOfRun` supplies their finite mass and bounded loop from the run.  Along a flow
+  -- that number is `𝔼[W] / κ` (`stoppingValue_eq_expect_div_of_isFlow`: `eq:two-integrals`, the
+  -- numerator `∫ N_{K'} = ∫ W ϱ₀`, the conservation of the total mass `∫ ϱ^h_{K'} = ∫ ϱ₀`, and
+  -- `ϱ₀` the bare measure at `β = x₀`).  What remains for `exists_stoppingTerms`:
+  -- * the run of the construction at `(ḡ, K, m_T, q)`: a tube setting with `k = K'` on the torus
+  --   of `W_K(𝒞)` (side `2 L^{m_T + K}`, which `TubeSetting.fits` constrains), the history
+  --   `x = rg.invSq K ḡ` (a flow by `IsWLConstruction.invSq_succ`), `W = W_𝒞` transported to
+  --   that torus, `κ = ∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)`, and the hypotheses of the run (`IsRunData`,
+  --   `HasRegularHistories`, `HasTermHistories`, `HasRIntegralsSteps`);
+  -- * the terms `T` of `exists_stoppingTerms` pinned to `stoppingTermsOfRun` of that run (they are
+  --   existential now; the predicate of `ExistsWLConstruction` sees `rg` only, not `𝔇`, `β^c`);
   -- * the form of the loop on `ℓ₀`: the leading words of `sec:coarse-loop`, `E_const`, `Q`
   --   (`def:dressed-loop`, `thm:inductive-step`), and the costs `C_{A,n} ≤ C_w L⁴ (M R_n)⁴` of the
   --   attached weights (`eq:attached-weight`, `eq:attached-condition`);
   -- * the estimates `TermBound`, `LargeFieldWeight` and `LeadingWordBound` for these terms.
   have _ := @TermExpansion.hasSum_weight_smul_expect.{0, 0, 0, 0}
   have _ := @ParameterConstants.TubeSetting.stoppingTermsOfRun
-  have _ := @ParameterConstants.TubeSetting.stoppingValue_eq_of_isFlow
+  have _ := @ParameterConstants.TubeSetting.stoppingValue_eq_expect_div_of_isFlow
   have _ := @Density.IsDensity.toMeasure_step -- T ϱ = M_* ϱ (thm:step-density, eq:step-term)
   have _ := @Density.StepData.exists_isConstruction -- the step data of def:construction exist
   -- Item 9: the character of the holonomy of a nearly flat field ([WL] `lem:flat-holonomy`), the
