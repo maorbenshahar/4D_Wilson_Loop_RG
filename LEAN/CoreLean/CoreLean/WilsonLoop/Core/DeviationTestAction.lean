@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.DeviationSize
+public import CoreLean.WilsonLoop.Core.DeviationLower
 
 /-!
 # The action of a failed deviation test — `lem:deviation-test-action`
@@ -16,7 +16,8 @@ and data agree with those of the term near the cube.
 
 The setting of the lemma, the place of `𝒪`, the sequence `𝒮` of the cube and the neighbourhood `N`
 are in `Core/DeviationTestSetting.lean`, the bounds on the blocks of `𝒪` in
-`Core/DeviationBlockBounds.lean`, the size of `B̃` in `Core/DeviationSize.lean`.
+`Core/DeviationBlockBounds.lean`, the size of `B̃` in `Core/DeviationSize.lean`, the action and the
+gauge fixing (`eq:deviation-lower`) in `Core/DeviationLower.lean`.
 
 ## Main statements
 
@@ -37,10 +38,15 @@ are in `Core/DeviationTestSetting.lean`, the bounds on the blocks of `𝒪` in
   of `U` and of `Ũ`.  The steps up to the coordinates (`blockBounds`, `sq_vartheta_div_lt`) take
   the explicit conditions of `eq:deviation-a-star` (`DeviationExplicitConstants`), by which the
   data of `𝒮` are regular and `Ũ` exists.
-* **`γ₀`** is the number of `thm:unit-lattice`(i), which is not formalised: the statement asserts a
-  number `γ₀ > 0` chosen before the numbers of the minimiser, the constant `a_⋆`, the order and the
-  configuration, as in the Core ("depend on `L` and `G` only").  So does
+* **`γ₀`** is the number of `thm:unit-lattice`(i) (`DomainSeq.exists_unitLattice_positivity`): the
+  statement asserts a number `γ₀ > 0` chosen before the numbers of the minimiser, the constant
+  `a_⋆`, the order and the configuration, as in the Core ("depend on `L` and `G` only").  So does
   `exists_mul_deviationSq_le`.
+* **The block size.**  The Core takes the block size `M ≥ M_*` of `def:block-size` once and for all
+  ("from here on"), and `thm:unit-lattice` and `lem:remainder-local` use it; `M_*` is not
+  formalised, and the statement quantifies a bound `M_c ≤ M` depending on `L` and `G` only, chosen
+  with `γ₀`, as `DomainSeq.exists_unitLattice_positivity` does.  The group is connected
+  (`[ConnectedSpace G.carrier]`) and `L ≥ 28` (`sec:small-field`), the Core's standing assumptions.
 * **The coordinates** `B̃(b) = (1/i) log(V_n(b) V^{(n)}(b)⁻¹)` are the series `bondLog`, which is
   `0` where it diverges, so that a bound on `‖B̃(b)‖` does not make `B̃(b)` a logarithm.  The
   steps after the coordinates take the closeness `‖V_n(b) V^{(n)}(b)⁻¹ - id‖ ≤ b_⋆/2 < 1` on
@@ -150,36 +156,6 @@ theorem exists_norm_bondLog_le :
     ha.bStar_nonneg ha.bStar_le_one
     ((bondDeviation_le_bondsDeviation hb).trans (hcl hS h𝒮 ha hη))⟩
 
-/-- **`eq:deviation-lower`** (Core, the proof of `lem:deviation-test-action`, "The action and the
-gauge fixing"): there is a number `γ₀ > 0` (that of `thm:unit-lattice`(i)) and, for the numbers of
-the minimiser and the block size `M = L^{eM}`, an upper bound `b_lower > 0` on `b_⋆` (the bounds
-`b_⋆ ≤ ¼ a₈`, `b_⋆ ≤ ½ r_*`, `C_V b_⋆ ≤ ¼ γ₀` and the conditions on `ε₁ = b_⋆` of
-`eq:deviation-a-star`; `C_V = 64 √N c_dom C_rl e^{640 κ₁} M⁸` and the condition `M ε₁ ≤ a₉` of
-`thm:unit-lattice` depend on `M`) such that, in the setting of the lemma with the block size `M`,
-if `‖V_n(b) V^{(n)}(b)⁻¹ - id‖ ≤ b_⋆/2` on `𝖻(𝒪)` (`exists_bondsDeviation_le`), so that the
-coordinates `B̃` are the logarithms of `V_n V^{(n)}⁻¹` with `‖B̃‖ ≤ b_⋆`,
-`A(U) - A(Ũ) + 𝐆(𝖯_𝒪, V_n) ≥ ¼ γ₀ β̃²`: by `eq:deviation-expansion`, `thm:unit-lattice`(i) and the
-bounds of `lem:remainder-local` on the remainder. -/
-theorem exists_mul_deviationSq_le :
-    ∃ γ₀ > 0, ∀ (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants) (eM : ℕ),
-      ∃ bLower > 0,
-      ∀ {C : CubeSystem} {H : HistoryTests C G} {eMc n : ℕ} {ℓ : Label C n} {hk : n < C.k}
-      {a : ℝ} {P Q' : Finset (C.s (n + 1) hk).Idx} {c : (C.s (n + 1) hk).Idx}
-      {Vn : GField G (C.cellNum n)} {D : DomainSeq C.toScales C.eM C.eM_le_mT 27}
-      {V' : Data G C.toScales} {U' : SupportField G (univ : Finset (Site C.size))}
-      {𝒮 : DomainSeq C.toScales C.eM C.eM_le_mT 27}, C.eM = eM →
-      H.DeviationTestSetting ℓ K hr hG eMc Q a P Q' c Vn D V' U' → IsDeviationSeq K D 𝒮 c →
-      deviationBStar N L K.B₃ a ≤ bLower →
-      bondsDeviation (C.bondsMeeting n hk.le (deviationDomain hk c)) Vn
-          (H.deviationField hk hr hG K 𝒮 (U'.extend V'.background)) ≤
-        ENNReal.ofReal (deviationBStar N L K.B₃ a / 2) →
-      γ₀ / 4 * deviationSq c Vn (H.deviationField hk hr hG K 𝒮 (U'.extend V'.background)) ≤
-        regionAction 1 (plaquettesIn univ) (U'.extend V'.background).toConfig -
-          regionAction 1 (plaquettesIn univ)
-            (H.deviationBackground hr hG K 𝒮 (U'.extend V'.background)).toConfig +
-          H.𝔱.gaugeFixingFunction n hk (cubeGaugePoints hk c) Vn := by
-  sorry
-
 /-- **The plaquettes outside `N`** (Core, the proof of `lem:deviation-test-action`): for the numbers
 of the minimiser there are numbers `C₄ ≥ 0` (`360 B₆ c₁(½, δ₂)(√N B₃ + 80 B₆ c₁(½, δ₂))`) and an
 upper bound `b_outer > 0` on `b_⋆` (`b_⋆ ≤ 1/(4096 B₆ c₁(½, δ₂))`) such that, in the setting of the
@@ -217,7 +193,8 @@ theorem exists_abs_regionAction_compl_sub_le :
 
 /-- **`lem:deviation-test-action`** (Core): there is a number `γ₀ > 0` (that of
 `thm:unit-lattice`(i)) and, for the numbers `K` of the minimiser and `Q` of
-`lem:localised-background`, a number `C₄ ≥ 0` and, for every block size `M = L^{eM}`, thresholds `T`
+`lem:localised-background`, a number `C₄ ≥ 0` and, for every block size `M = L^{eM} ≥ M_c`, `M_c`
+depending on `L` and `G` only (`def:block-size`), thresholds `T`
 (`eq:deviation-a-star`), such that for every `a = a_⋆` with the conditions
 `DeviationActionConstants K Q T a`, in the setting of the lemma with the block size `M`
 (`DeviationTestSetting`: a term of a step, a cube `□' ∈ 𝖰` at which the deviation test fails,
@@ -232,9 +209,11 @@ coordinates (`exists_bondsDeviation_le`, from `lem:block-bond-comparison`), the 
 outside `N` (`exists_abs_regionAction_compl_sub_le`) and `𝖯_𝒪 ⊂ 𝖯_N` (`cubeGaugePoints_subset`),
 with the nonnegativity of the actions and of the summands of `𝐆`, and the choice of `r_𝖰`
 (`mul_exp_neg_deviationRadius_le`). -/
-theorem exists_mul_sq_le_regionAction_add_gaugeFixingFunction :
-    ∃ γ₀ > 0, ∀ (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants), ∃ C₄, 0 ≤ C₄ ∧
-      ∀ eM : ℕ, ∃ T : DeviationThresholds, ∀ a, DeviationActionConstants K Q T a →
+theorem exists_mul_sq_le_regionAction_add_gaugeFixingFunction [ConnectedSpace G.carrier]
+    (hL : 28 ≤ L) :
+    ∃ γ₀ > 0, ∃ Mc : ℕ, ∀ (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants),
+      ∃ C₄, 0 ≤ C₄ ∧ ∀ eM : ℕ, Mc ≤ L ^ eM → ∃ T : DeviationThresholds,
+      ∀ a, DeviationActionConstants K Q T a →
       ∀ {C : CubeSystem} {H : HistoryTests C G} {eMc n : ℕ} {ℓ : Label C n} {hk : n < C.k}
       {P Q' : Finset (C.s (n + 1) hk).Idx} {c : (C.s (n + 1) hk).Idx}
       {Vn : GField G (C.cellNum n)} {D : DomainSeq C.toScales C.eM C.eM_le_mT 27}
@@ -251,11 +230,11 @@ theorem exists_mul_sq_le_regionAction_add_gaugeFixingFunction :
             (deviationRadius N Q.δ₂ C₄ γ₀ (deviationBondCount L C.M (C.R (n + 1)))
               (deviationBStar N L K.B₃ a) (H.ϑ n).toReal))) Vn := by
   obtain ⟨η₀, hη₀, hcoord⟩ := exists_bondsDeviation_le hr hG
-  obtain ⟨γ₀, hγ₀, hlow⟩ := exists_mul_deviationSq_le hr hG
-  refine ⟨γ₀, hγ₀, fun K Q ↦ ?_⟩
+  obtain ⟨γ₀, hγ₀, Mc, hlow⟩ := exists_mul_deviationSq_le hr hG hL
+  refine ⟨γ₀, hγ₀, Mc, fun K Q ↦ ?_⟩
   obtain ⟨C₄, hC₄, bOuter, hbO, hout⟩ := exists_abs_regionAction_compl_sub_le hr hG K Q
-  refine ⟨C₄, hC₄, fun eM ↦ ?_⟩
-  obtain ⟨bLower, hbL, hlow⟩ := hlow K Q eM
+  refine ⟨C₄, hC₄, fun eM hM ↦ ?_⟩
+  obtain ⟨bLower, hbL, hlow⟩ := hlow K Q eM hM
   refine ⟨⟨η₀, bLower, bOuter, hη₀, hbL, hbO⟩,
     fun a ha {C H eMc n ℓ hk P Q' c Vn D V' U'} heM hS ↦ ?_⟩
   set ρ := deviationRadius N Q.δ₂ C₄ γ₀ (deviationBondCount L C.M (C.R (n + 1)))
@@ -264,7 +243,7 @@ theorem exists_mul_sq_le_regionAction_add_gaugeFixingFunction :
   obtain ⟨𝒮, h𝒮⟩ := hS.exists_isDeviationSeq
   have hN : (0 : ℝ) < N := by exact_mod_cast NeZero.pos N
   have hcl := hcoord hS h𝒮 ha.toDeviationExplicitConstants ha.blockBond
-  have hlo := hlow heM hS h𝒮 ha.bStar_le_lower hcl
+  have hlo := hlow heM hS h𝒮 ha.toDeviationExplicitConstants ha.bStar_le_lower hcl
   have hou := (le_abs_self _).trans (hout hS h𝒮 ha.bStar_le_outer hcl ρ)
   have hsz := hS.sq_vartheta_div_lt ha.toDeviationExplicitConstants h𝒮 hcl
   have hsplit (V : GField G C.size) := regionAction_plaquettesBasedIn_add_compl X 1 V.toConfig
