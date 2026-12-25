@@ -57,6 +57,7 @@ public import CoreLean.WilsonLoop.Core.PlaquetteTestAction
 public import CoreLean.WilsonLoop.Core.SupportBackgroundField
 public import CoreLean.WilsonLoop.Proof.TwoRunTerms
 public import CoreLean.WilsonLoop.Proof.WLConstruction
+public import CoreLean.WilsonLoop.Core.DeviationTestAction
 
 /-!
 # The RG induction of [WL]: the construction with its labelled terms at the stopping step
@@ -512,6 +513,12 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @TransportRule.lintegral_gaugeFixingWeight_mul_axialCutoff_le
   have _ := @exists_isHaarDensityRadius
   have _ := @gaugeNormalisation_le
+  -- the action and the weight of the gauge fixing at a failed deviation test
+  -- (`lem:deviation-test-action`), with the constant `a_𝖰` (`eq:deviation-a-star`) and the radius
+  -- `r_𝖰` (`eq:deviation-radius`)
+  have _ := @HistoryTests.exists_mul_sq_le_regionAction_add_gaugeFixingFunction
+  have _ := @HistoryTests.DeviationTestSetting.exists_d1_le_of_mem_deviationNbhd
+  have _ := @exists_pos_deviationActionConstants
   -- the factor `e^{-a_Z}` of a component (`def:component-factor`), which the backgrounds of the
   -- later labels do not undercut (`lem:component-factor-monotone`(i)) and which a step does not
   -- increase (`lem:component-factor-monotone`(ii))
