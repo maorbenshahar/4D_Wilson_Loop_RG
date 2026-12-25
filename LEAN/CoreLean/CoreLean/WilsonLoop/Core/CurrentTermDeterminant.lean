@@ -258,6 +258,11 @@ near `0`.  With the Gaussian integral of the block, `Z_𝒪[Δ^{(j)}(U(B), 0)]` 
 up to a constant factor; every gauge-fixed parametrisation of the block then has a constant
 Jacobian (`eventually_exists_isGaugeFixedParametrisation_levelBlochStepGamma`).
 
+This is the source's sentence itself, per Bloch block and in logs: `Z^{(k)}(U) = 𝔧(U)
+det(𝒫^* Δ^{(k)} 𝒫)^{-1/2}` with `𝔧(U) = (2π)^{N/2} ∏_c |det(L q_c)|⁻¹`, and the integral at the
+current `0`, "which carries the same Jacobian `𝔧(U)`, is `Z^{(k)}[h]` up to a constant", reads
+`-log |det (L q)_O| - ½ log det Γ_O = log Z^{(j)}[h]_𝒪 + const` on the block.
+
 This is the open part of step (b).  It is to be proved in the plain linear setting of §2.1 of the
 Supplement, `(D̄_j, Δ_j, L² Q^{pl}, restriction, D̄_{j+1})`, in which the source's argument takes
 place, and compared with the setting `(D̄_j, Δ_j, Q̃_j, P̃_j, D̄_{j+1})` of the one-loop factor:
@@ -447,6 +452,8 @@ theorem eventuallyConst_levelStepBlochLogNormalisation_sub_log_levelBlochOneLoop
                 (P.levelTranslationHom n m j) (planeWave q) (P.windowConfig n m q B) O -
               Real.log (P.levelBlochOneLoopFactor n m (P.towerTranslationHom n m) (planeWave q)
                 (P.windowConfig n m q B) j O)) (𝓝 0) := by
+  -- The statement also follows from (★) and `log_blochGaussianIntegral_eq_of_isBlochPosDef`
+  -- directly; the proof goes through the gauge-fixed parametrisation of the block, as the source.
   filter_upwards [eventually_exists_isGaugeFixedParametrisation_levelBlochStepGamma,
     eventually_isBlochPosDef_stepGamma_zero_levelUnitData_windowConfig,
     eventually_isLinearGaugeSetting_levelBlochStep_windowConfig]

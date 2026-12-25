@@ -139,9 +139,11 @@ theorem oneLoopFactor_pos (hS : IsLinearGaugeSetting D h Q P Dbar) :
 
 /-- **Two settings with the same coarse gauge action whose averages differ by coarse gauge
 directions have the same one-loop factor** (Supplement `S-sec:symbols`, (ii)), whatever their
-coarse gauge averages: the plain average with the restriction to the coarse sites and the
-linear part of the relative average with the block average
-(`log_oneLoopFactor_sub_log_oneLoopFactor`). -/
+coarse gauge averages `P`, `P₂` (`log_oneLoopFactor_sub_log_oneLoopFactor`).  The coarse gauge
+action `D̄` must be the same: where the two settings have different coarse gauge actions of the
+same range (for instance multiples of each other, as the normalisations of the plain and the
+relative averages may make them), `log_oneLoopFactor_sub_log_oneLoopFactor` gives the difference.
+-/
 theorem oneLoopFactor_eq_of_sub_mem_range {P₂ : Y →ₗ[ℝ] Ybar}
     (hS : IsLinearGaugeSetting D h Q P Dbar) (hS' : IsLinearGaugeSetting D h Q' P₂ Dbar)
     (hQ : ∀ x, Q x - Q' x ∈ range Dbar) :

@@ -418,8 +418,10 @@ theorem norm_unitGaugeFixingMap_covariantDerivative_sq_eq_sum [NeZero (L * m)]
         (lam.ofLp (ofs (scaleSite L y) (offP (L / 2) x))) - lam.ofLp (scaleSite L y)‖ ^ 2]
 
 /-- **The Gram form of the gauge fixing on the kernel of the block average** (Supplement
-`S-prop:current-terms`(b), item (v) of the reduction of
-`eventually_exists_isGaugeFixedParametrisation_levelBlochStepGamma`): at a field `V` with values in
+`S-prop:current-terms`(b), for the gauge fixing of the residual gauge directions `ker P̃_j` of the
+relative setting; library content off the path of `boundAndLimit`, which goes through the axial
+slice of the plain setting, `norm_unitGaugeFixingMap_covariantDerivative_sq_of_centre_eq_zero`):
+at a field `V` with values in
 `G` whose transports `V(y, x)` from the points `L y`, `y ∈ ys`, are holomorphic and covariant and
 lie in `G`, for the covariant derivative `D_a` at `V` at the real spacing `a` and a `𝔤`-valued
 `0`-form `λ` whose block average `Q'(V)λ` (Core `eq:block-average`, upstream's

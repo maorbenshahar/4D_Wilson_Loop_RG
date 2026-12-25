@@ -57,7 +57,6 @@ theorem finrank_blochBlock_siteTranslationRep_mul_card [Fintype H] [NeZero n]
   exact Representation.finrank_blochBlock_translationL2_mul_card
     (stabilizer_siteAddAction_eq_bot hφ) ψ₀ O
 
-
 /-- **The translations of the bonds act freely** when `φ` is injective: a bond moves with its
 base point. -/
 theorem stabilizer_bondAddAction_eq_bot {φ : H →+ Site n} (hφ : Function.Injective φ)

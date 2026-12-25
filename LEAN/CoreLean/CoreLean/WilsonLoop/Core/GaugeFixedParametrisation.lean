@@ -182,7 +182,6 @@ theorem log_oneLoopFactor_of_isGaugeFixedParametrisation
   rw [hS.log_oneLoopFactor_eq_log_det]
   linarith
 
-
 omit [FiniteDimensional ℝ Z] in
 /-- **The gauge-fixed form is positive definite on the constraint** (Supplement
 `S-prop:current-terms`(b)): `0 < ⟪x, (h + Aᵀ A) x⟫` for `0 ≠ x ∈ ker Q` when `A D_0` is
@@ -196,9 +195,8 @@ theorem inner_add_adjoint_comp_self_pos (hS : IsLinearGaugeSetting D h Q P Dbar)
   rw [LinearMap.add_apply, inner_add_right, LinearMap.comp_apply, adjoint_inner_right,
     real_inner_self_eq_norm_sq]
   refine (add_nonneg hh (sq_nonneg _)).lt_of_ne fun h0 ↦ hx0 ?_
-  have hx' : ⟪x, h x⟫ = 0 := by nlinarith [sq_nonneg ‖A x‖]
-  have hAx : A x = 0 := by
-    rw [← norm_eq_zero]; nlinarith [sq_nonneg ‖A x‖, norm_nonneg (A x)]
+  obtain ⟨hx', hAx⟩ := (add_eq_zero_iff_of_nonneg hh (sq_nonneg _)).1 h0.symm
+  rw [sq_eq_zero_iff, norm_eq_zero] at hAx
   obtain ⟨ω, rfl⟩ := hS.mem_range_D_of_inner_eq_zero hx'
   have hω : ω ∈ ker P := by
     refine mem_ker.2 (hS.injective_Dbar ?_)
@@ -215,7 +213,7 @@ fixing `A` with `A D_0` injective and `Γ` symmetric and positive definite on a 
 dimension of `ker Q`, there is `C : S → X`, injective with range `ker Q`, with
 `Γ = Cᵀ (h + Aᵀ A) C`: the gauge-fixed form is positive definite on `ker Q`
 (`inner_add_adjoint_comp_self_pos`), and positive definite forms of the same dimension are
-congruent (`LinearMap.IsSymmetric.exists_adjoint_comp_comp_eq_of_range_eq`).  With `C`
+congruent (`LinearMap.IsSymmetric.exists_eq_adjoint_comp_comp_of_range_eq`).  With `C`
 existential, `Γ = Cᵀ (h + Aᵀ A) C` is therefore no constraint beyond positivity; the content of a
 parametrisation is its Jacobian `det(Cᵀ C)`, which
 `log_oneLoopFactor_of_isGaugeFixedParametrisation` fixes. -/
@@ -223,7 +221,7 @@ theorem exists_eq_adjoint_comp_comp (hS : IsLinearGaugeSetting D h Q P Dbar)
     (hA : Injective (A ∘ₗ residualGauge D P)) (hΓ : Γ.IsSymmetric)
     (hΓ' : ∀ s, s ≠ 0 → 0 < ⟪s, Γ s⟫) (hd : finrank ℝ S = finrank ℝ (ker Q)) :
     ∃ C : S →ₗ[ℝ] X, Injective C ∧ range C = ker Q ∧ Γ = C.adjoint ∘ₗ (h + A.adjoint ∘ₗ A) ∘ₗ C :=
-  hΓ.exists_adjoint_comp_comp_eq_of_range_eq hΓ'
+  hΓ.exists_eq_adjoint_comp_comp_of_range_eq hΓ'
     (hS.isPositive_h.isSymmetric.add (isPositive_adjoint_comp_self A).isSymmetric)
     (fun _ hx hx0 ↦ hS.inner_add_adjoint_comp_self_pos hA hx hx0) hd
 

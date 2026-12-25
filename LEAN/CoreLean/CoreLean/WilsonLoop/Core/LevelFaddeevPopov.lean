@@ -38,6 +38,19 @@ the Gram form of the gauge fixing at `U` to that at `U'`
 (`norm_unitGaugeFixingMap_covariantDerivative_blockRotation_symm`), so that the Gram determinants
 are equal (`LinearMap.det_adjoint_comp_self_eq_of_norm_eq`).
 
+**Status: library content, off the path of `boundAndLimit`.**  The residual gauge directions here
+are those of the relative setting, `ker P̃_{j,𝒪}`, on which the gauge fixing of the Core is not an
+isometry up to a constant (`norm_unitGaugeFixingMap_covariantDerivative_sq_eq_sum`), whence the
+block rotations.  The proof of the open step (b)
+(`ZeroCouplingSetting.eventuallyConst_levelBlochConstraintJacobian_windowConfig`) follows the
+source in the plain setting instead, whose residual gauge directions are the axial ones, the `ω`
+which vanish at the sites of `T^{(j+1)}`, on which `|A D_a ω|² = a⁻² |ω|²`
+(`norm_unitGaugeFixingMap_covariantDerivative_sq_of_centre_eq_zero`): its Faddeev–Popov
+determinant is a constant without this file.  The first definitions and statements below
+(`levelGaugeFixingMap`, `isKerIntertwining_levelGaugeFixingMap`,
+`IsTopTranslationInvariant.translate_levelUnitData_config`,
+`eventually_isTopTranslationInvariant_windowConfig`) are on the path.
+
 ## Main definitions
 
 * `ZeroCouplingSetting.levelGaugeFixingMap`: the gauge-fixing map `A` of the level `j` at `U`, on
