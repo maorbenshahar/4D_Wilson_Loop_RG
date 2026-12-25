@@ -1301,6 +1301,7 @@ public import CoreLean.WilsonLoop.Core.StepChangeMeasurability
 public import CoreLean.WilsonLoop.Core.StepChangeOfVariables
 public import CoreLean.WilsonLoop.Core.StepComponentForm
 public import CoreLean.WilsonLoop.Core.StepComponents
+public import CoreLean.WilsonLoop.Core.StepConstantLocality
 public import CoreLean.WilsonLoop.Core.StepConstants
 public import CoreLean.WilsonLoop.Core.StepCoordinatePoint
 public import CoreLean.WilsonLoop.Core.StepCoordinatePointDefs

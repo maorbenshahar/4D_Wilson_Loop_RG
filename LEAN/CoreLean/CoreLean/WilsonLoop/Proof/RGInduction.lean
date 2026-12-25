@@ -21,6 +21,7 @@ public import CoreLean.WilsonLoop.Core.SeedExponentiation
 public import CoreLean.WilsonLoop.Core.SpacePairsNear
 public import CoreLean.WilsonLoop.Core.SpaceStabilityII
 public import CoreLean.WilsonLoop.Core.StepBeta
+public import CoreLean.WilsonLoop.Core.StepConstantLocality
 public import CoreLean.WilsonLoop.Core.StepFluctIntegrable
 public import CoreLean.WilsonLoop.Core.StepGluing
 public import CoreLean.WilsonLoop.Core.StepLocality
@@ -534,7 +535,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- step component by component (lem:region-components, lem:step-weight-components)
   -- prop:step-locality: the region and the weight of a step component by component
   -- (lem:region-components, lem:step-weight-components), the gluing of the labels of a step
-  -- (lem:step-gluing), and the widths of the densities
+  -- (lem:step-gluing), the widths of the densities, and the constant of a step as a sum over the
+  -- cubes (lem:step-constant-locality)
   have _ := @CubeSystem.cascadeRegion_eq_iff_touchComponents
   have _ := @CubeSystem.pieceRegion_eq_iff_of_agree
   have _ := @HistoryTests.stepZeta_eq_prod_touchComponents
@@ -544,6 +546,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Density.HistoryIndexing.labelsLocal_initialIndexing
   have _ := @CubeSystem.stepWidth_le_of_R_eq
   have _ := @CubeSystem.stepWidth_of_R_eq_mul
+  have _ := @sum_stepConstantAt
+  have _ := @stepConstantAt_congr
   sorry
 
 end WilsonLoop
