@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.EvaluationRoots
 public import CoreLean.WilsonLoop.Core.MovedPairConfig
 public import CoreLean.WilsonLoop.Core.MovedPairForms
 public import CoreLean.WilsonLoop.Core.PairQuadAdmissible
+public import CoreLean.WilsonLoop.Core.SupportFieldRestrict
 
 /-!
 # Pairs with fixed radii on a domain of a finer scale — `prop:deep-membership`
@@ -568,9 +569,9 @@ theorem IsEvaluationPair.exists_restrict [NeZero N] [CompactSpace G.carrier]
     rw [SupportField.restrict_restrict_extend hXY] at E ⊢
     obtain ⟨A, ψ, hmv⟩ := hm
     have hU : EqOnBondsIn X ((SupportField.restrict Y (U'.extend 1)).extend 1).toConfig
-        ((SupportField.restrict X (U'.extend 1)).extend 1).toConfig := fun b hb ↦ by
-      rw [SupportField.toConfig_extend_restrict_of_mem U' (bondsIn_mono hXY hb),
-        SupportField.toConfig_extend_restrict_of_mem U' hb]
+        ((SupportField.restrict X (U'.extend 1)).extend 1).toConfig :=
+      ((SupportField.eqOnBondsIn_toConfig_extend_restrict Y _ 1).mono hXY).trans
+        (SupportField.eqOnBondsIn_toConfig_extend_restrict X _ 1).symm
     set q'' := (q'.restrict (hXY.trans hYX')).move (C.spacing 0) P.setting.hG A ψ
     have hqU : ∀ b, q''.U b = (q.restrict hXY).U b := fun b ↦ by
       rw [hmv.eq, PairOn.restrict_move_U, PairOn.restrict_restrict]
@@ -600,9 +601,9 @@ theorem IsEvaluationPair.exists_restrict [NeZero N] [CompactSpace G.carrier]
     have E := hE.deepRestrict hXY (hij.trans hik) hY hΩ hjm h₀ h₁
     rw [SupportField.restrict_restrict_extend hXY] at E ⊢
     have hU : EqOnBondsIn X ((SupportField.restrict Y (U'.extend 1)).extend 1).toConfig
-        ((SupportField.restrict X (U'.extend 1)).extend 1).toConfig := fun b hb ↦ by
-      rw [SupportField.toConfig_extend_restrict_of_mem U' (bondsIn_mono hXY hb),
-        SupportField.toConfig_extend_restrict_of_mem U' hb]
+        ((SupportField.restrict X (U'.extend 1)).extend 1).toConfig :=
+      ((SupportField.eqOnBondsIn_toConfig_extend_restrict Y _ 1).mono hXY).trans
+        (SupportField.eqOnBondsIn_toConfig_extend_restrict X _ 1).symm
     refine ⟨q.restrict hXY, .freeField A (hjm.le.trans hij) (hXY.trans hYX') hXD hXint h' hr
       ⟨fun b ↦ hf.U_eq ⟨b.1, bondsIn_mono hXY b.2⟩,
         fun b hb ↦ hf.A_mem b (bondsIn_mono hXY hb), (hf.field_size.mono hXY).congr hU,
