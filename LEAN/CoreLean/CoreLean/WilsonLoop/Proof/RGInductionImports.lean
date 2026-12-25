@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.BoxDenominatorExtension
 public import CoreLean.WilsonLoop.Core.BoxGeneralLandau
 public import CoreLean.WilsonLoop.Core.BoxPairBackgroundNear
 public import CoreLean.WilsonLoop.Core.BoxPairCentreExists
+public import CoreLean.WilsonLoop.Core.BoxPairConfigNear
 public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
 public import CoreLean.WilsonLoop.Core.BoxPairLabel
 public import CoreLean.WilsonLoop.Core.CascadeComponents
