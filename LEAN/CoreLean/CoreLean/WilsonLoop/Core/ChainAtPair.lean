@@ -34,7 +34,8 @@ of the gauged move of the configuration before it on the outer ones.
 ## Implementation notes
 
 * **The objects of the boxes** `V^r_Λ[𝐔]`, `V_0[𝐔]` (`def:box-pair`) and the data `𝖵^{(0)}_X[𝐔]` of
-  the components (`def:label-data`, `IsSmallOld.pairLabelData`) are arguments, as `V^r_Λ` and `W₀`
+  the components (`def:label-data`, `IsSmallOld.pairLabelData`; the predicates `HasLabelData` of
+  `Core/ChainLabelData.lean` say that they are these) are arguments, as `V^r_Λ` and `W₀`
   are for the members (`Label.chainBoxData`, `Label.chainCutData`).
 * **The domains.**  The conditions of the Core on `Y₁, Y₂, Y₃` are not needed to form the
   configurations; they enter the statements on them.
@@ -66,12 +67,9 @@ def ComplexData.ofLayer {S : Scales} (j : ℕ) (V : Config N (S.cellNum j)) : Co
 
 theorem Data.toComplex_ofLayer {S : Scales} {G : GaugeGroup N} (j : ℕ)
     (V : GField G (S.cellNum j)) :
-    (Data.ofLayer j V).toComplex = ComplexData.ofLayer j V.toConfig := by
-  funext i
-  rcases eq_or_ne i j with rfl | hij
-  · rw [ComplexData.ofLayer, Pi.mulSingle_eq_same, Data.toComplex, Data.ofLayer_same]
-  · rw [ComplexData.ofLayer, Pi.mulSingle_eq_of_ne hij, Data.toComplex, Data.ofLayer_of_ne _ hij]
-    rfl
+    (Data.ofLayer j V).toComplex = ComplexData.ofLayer j V.toConfig :=
+  funext fun i ↦ Pi.apply_mulSingle (M := fun j ↦ GField G (S.cellNum j))
+    (N := fun j ↦ Config N (S.cellNum j)) (fun _ V ↦ V.toConfig) (fun _ ↦ rfl) j V i
 
 namespace Label
 
@@ -196,9 +194,7 @@ theorem pairBoxData_toConfig_apply (VΛ : GField G (C.cellNum n))
     ℓ.pairBoxData P 𝒳 VΛ.toConfig U.toConfig i b.1 b.2 =
       ℓ.chainBoxData P 𝒳 (Data.averages hr U) VΛ i b.1 b.2 := by
   rw [← Data.toComplex_apply, chainBoxData, Data.toComplex_piecewise, Data.toComplex_ofLayer]
-  exact ComplexData.piecewise_apply_congr hi fun _ ↦ by
-    rw [Scales.complexAverages_of_le _ hi, h, Data.toComplex_apply,
-      Data.averages_apply_of_le _ _ hi]
+  exact ComplexData.piecewise_apply_congr hi fun _ ↦ Scales.complexAverages_toConfig_apply h
 
 /-- **At a real pair `𝖵^c[𝐔]` is `𝖵^c`** (`chainCutData`) for the averages of `U`, at a bond at
 which these are the holomorphic averages. -/
@@ -208,9 +204,8 @@ theorem pairCutData_toConfig_apply (W₀ : Data G C.toScales)
     ℓ.pairCutData P 𝒳 W₀.toComplex U.toConfig i b.1 b.2 =
       ℓ.chainCutData P 𝒳 (Data.averages hr U) W₀ i b.1 b.2 := by
   rw [← Data.toComplex_apply, chainCutData, Data.toComplex_piecewise, Data.toComplex_piecewise]
-  exact ComplexData.piecewise_apply_congr hi fun _ ↦ ComplexData.piecewise_apply_congr hi fun _ ↦ by
-    rw [Scales.complexAverages_of_le _ hi, h, Data.toComplex_apply,
-      Data.averages_apply_of_le _ _ hi]
+  exact ComplexData.piecewise_apply_congr hi fun _ ↦ ComplexData.piecewise_apply_congr hi fun _ ↦
+    Scales.complexAverages_toConfig_apply h
 
 end Centre
 
@@ -293,8 +288,7 @@ theorem ChainCentre.pairLabelData_arguments_apply {G : GaugeGroup N} [CompactSpa
       (fieldAverage C.toScales hr i hi Z.base b.1 b.2 : GLN)) :
     Z.pairLabelData P 𝒳 Z.arguments Y₁ i b.1 b.2 = Z.realLabelData P 𝒳 hr Y₁ i b.1 b.2 := by
   refine Eq.trans ?_ (map_gluedLabelData (Subtype.val : G.carrier → GLN) b.1 b.2).symm
-  refine gluedLabelData_congr ?_
-  rw [arguments, Scales.complexAverages_of_le _ hi, h, Data.averages_apply_of_le _ _ hi]
+  exact gluedLabelData_congr (Scales.complexAverages_toConfig_apply h)
 
 namespace AreSmallOld
 
@@ -322,7 +316,7 @@ variable (P 𝒳) in
 /-- The centre of the third link: the regular data of `c₁`, those of the link at `c₂` and
 `𝖵^{(0)}`. -/
 def thirdLink {G : GaugeGroup N} [CompactSpace G.carrier] (𝔟 : BoundaryParams C G)
-    (Y₁ : Finset (Site C.size)) (Z : ℓ.ChainCentre G) : LinkCentre G C.toScales where
+    (Y₁ : Finset (Site C.size)) (Z : ℓ.ChainCentre G) : MinimiserCentre G C.toScales where
   data := ℓ.toDomainSeq.realLinkData 𝔟.hr (Z.realLabelData P 𝒳 𝔟.hr Y₁) Z.field₂
   field := Z.field₁
   radius := Z.radius
@@ -335,7 +329,7 @@ variable (h𝒳 : ℓ.AreSmallOld P 𝒳) {G : GaugeGroup N} [CompactSpace G.car
   (Z : ℓ.ChainCentre G) (A : ℓ.ChainArguments N)
 
 /-- The centre of the first link: the regular data of `c₃`, those of the link at `U` and `𝖵^Λ`. -/
-def firstLink : LinkCentre G C.toScales where
+def firstLink : MinimiserCentre G C.toScales where
   data := (h𝒳.chainNewSeq hL).realLinkData 𝔟.hr
     (ℓ.chainBoxData P 𝒳 (Data.averages 𝔟.hr Z.base) Z.boxField) Z.base
   field := Z.field₃
@@ -343,7 +337,7 @@ def firstLink : LinkCentre G C.toScales where
   bound := Z.bound
 
 /-- The centre of the second link: the regular data of `c₂`, those of the link at `c₃` and `𝖵^c`. -/
-def secondLink : LinkCentre G C.toScales where
+def secondLink : MinimiserCentre G C.toScales where
   data := (h𝒳.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).realLinkData 𝔟.hr
     (ℓ.chainCutData P 𝒳 (Data.averages 𝔟.hr Z.base) Z.cutReference) Z.field₃
   field := Z.field₂
