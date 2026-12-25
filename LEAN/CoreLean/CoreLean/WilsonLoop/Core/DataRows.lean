@@ -26,6 +26,7 @@ layers and proves their basic properties.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.layerRows_eq_of_eq_expU_mul`: the rows of `e^{iB}V₀` against `V₀` are `B`.
 * `CoreLean.WilsonLoop.bondLog_swap`: near `1`, the logarithm of the deviation is antisymmetric.
 * `CoreLean.WilsonLoop.DomainSeq.dataRows_apply`, `dataRows_toLBond`: at a bond of a layer they are
   the field `bondLog` of the two data.
@@ -64,6 +65,13 @@ def layerRows {ι : Type*} (V V₀ : ι → Matˣ) (c : ι) : Mat :=
 theorem layerRows_self {ι : Type*} (V : ι → Matˣ) : layerRows V V = 0 := by
   funext c
   simp [layerRows]
+
+/-- **The rows of `e^{iB}V₀` against `V₀` are `B`**, at an index where `‖B‖ < log 2`. -/
+theorem layerRows_eq_of_eq_expU_mul {ι : Type*} {V V₀ : ι → Matˣ} {c : ι} {B : Mat}
+    (hB : ‖B‖ < Real.log 2) (hV : V c = expU (Complex.I • B) * V₀ c) : layerRows V V₀ c = B := by
+  rw [layerRows, hV, mul_inv_cancel_right, Average.logU, expU_val, LogM_exp (by
+    rwa [norm_smul, Complex.norm_I, one_mul]), smul_smul]
+  simp
 
 /-- **The logarithm of the deviation is antisymmetric near `1`** (Core, `lem:logarithm`(i)): if
 `V(b)W(b)⁻¹` lies in the ball of radius `r_G` about `1`, then
