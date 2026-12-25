@@ -57,9 +57,9 @@ These are the data of a link of the chain at a pair (`DomainSeq.linkData`), at r
   is formed on `W⁺` only, so that it is `Y' ∩ (𝒴 ∩ W⁺)`, and `Y' ∩ (W⁺ ∪ 𝒵)` for the new sequence.
   For `Y' ⊆ W⁺` these are `Y' ∩ 𝒴` and `Y'`.  The sets `Y' ∈ 𝐃_n` enter through the hypotheses of
   `thm:minimiser` on this support, the uniqueness (`DomainSeq.MinimiserUniquenessHyp`) and the
-  collar (`DomainSeq.HasCollar`).  They hold at the numbers of the theorem where the set is a
-  support (`MinimiserConstants.IsMinimalOrbit.minimiserHyp` and `DomainSeq.Support.hasCollar`, with
-  `DomainSeq.localisedSeqSupport` and `DomainSeq.Support.inter`).
+  collar (`DomainSeq.HasCollar`).  They hold at the numbers of the theorem for a union `Y'` of cubes
+  of `π_n` (`Core/ChainMinimiserSetting.lean`,
+  `BoundaryParams.IsOfMinimiser.minimiserHyp_outerSeqOn` and `.minimiserHyp_newSeqOn`).
 * **The constant** of the averages, in the Core "a constant for which `thm:background-field` holds",
   is any `ε` with `0 ≤ ε ≤ a^v_1`: the minimality needs no more.
 * **The next member** enters (iii) through a continuation to the torus, a base of the background
