@@ -199,32 +199,6 @@ theorem mem_piecePairs {p : Finset (C.s (ord + 1) hk).Idx × Finset (C.s (ord + 
     p ∈ ℓ.piecePairs hk X ↔ ℓ.IsPiecePair hk X p.1 p.2 := by
   simp [piecePairs]
 
-variable (Ω) in
-/-- The cubes of `𝗌_{n+1}` in the components of the complement of `Ω` are pairwise disjoint sets. -/
-theorem pairwiseDisjoint_refine_touchComponents :
-    (touchComponents Ωᶜ : Set (Finset (C.r (ord + 1) hk).Idx)).PairwiseDisjoint
-      (refine (C.s (ord + 1) hk) (C.r (ord + 1) hk)) := fun _ hX _ hX' hne ↦
-  disjoint_left.2 fun _ hc hc' ↦ disjoint_left.1 (disjoint_of_mem_touchComponents hX hX' hne)
-    (mem_refine.1 hc) (mem_refine.1 hc')
-
-variable (Ω) in
-/-- The cubes of `𝗌_{n+1}` in the components of the complement of `Ω` are those in the
-complement. -/
-theorem biUnion_refine_touchComponents :
-    (touchComponents Ωᶜ).biUnion (refine (C.s (ord + 1) hk) (C.r (ord + 1) hk)) = rf Ωᶜ := by
-  ext c
-  conv_rhs => rw [← biUnion_touchComponents Ωᶜ]
-  simp only [mem_biUnion, mem_refine, id]
-
-variable (Ω) in
-/-- **The cubes of `𝗌_{n+1}` in a union `D`, off the region `Ω`, divide into those of the
-components** of the complement of `Ω`. -/
-theorem refine_sdiff_refine_eq_biUnion (D : Finset (C.r (ord + 1) hk).Idx) :
-    rf D \ rf Ω = (touchComponents Ωᶜ).biUnion fun X ↦ rf (D ∩ X) := by
-  simp only [refine_inter, ← inter_biUnion, biUnion_refine_touchComponents]
-  ext c
-  simp
-
 /-- The points of `𝖯¹ \ Ω` in the cubes of a component of the complement of `Ω`. -/
 theorem gaugePointsOff_eq_biUnion :
     ℓ.gaugePointsOff hk P Ω = (touchComponents Ωᶜ).biUnion fun X ↦
@@ -291,7 +265,7 @@ theorem zetaTerm_eq_prod {P Q : Finset (C.s (n + 1) hk).Idx}
   have hdisj : ∀ D : Finset (C.r (n + 1) hk).Idx,
       (touchComponents Ωᶜ : Set (Finset (C.r (n + 1) hk).Idx)).PairwiseDisjoint fun X ↦
         refine (C.s (n + 1) hk) (C.r (n + 1) hk) (D ∩ X) := fun D ↦
-    (Label.pairwiseDisjoint_refine_touchComponents Ω).mono_on fun _ _ ↦
+    (pairwiseDisjoint_refine_touchComponents Ωᶜ).mono_on fun _ _ ↦
       refine_mono inter_subset_right
   have hoff : ∀ {Y D}, Y ⊆ refine (C.s (n + 1) hk) (C.r (n + 1) hk) D →
       Y ⊆ refine (C.s (n + 1) hk) (C.r (n + 1) hk) Ωᶜ →
@@ -301,12 +275,12 @@ theorem zetaTerm_eq_prod {P Q : Finset (C.s (n + 1) hk).Idx}
     have hd : ∀ c ∈ _, c ∉ refine (C.s (n + 1) hk) (C.r (n + 1) hk) Ω := fun c hc hcΩ ↦
       mem_compl.1 (mem_refine.1 (hΩ' hc)) (mem_refine.1 hcΩ)
     exact ⟨sdiff_eq_self_of_disjoint (disjoint_left.2 hd), fun c hc ↦ mem_sdiff.2 ⟨hD hc, hd c hc⟩⟩
-  rw [zetaTerm_eq, (hoff hP hPΩ).1, (hoff hQ hQΩ).1, Label.refine_sdiff_refine_eq_biUnion,
-    Label.refine_sdiff_refine_eq_biUnion, Label.gaugePointsOff_eq_biUnion,
+  rw [zetaTerm_eq, (hoff hP hPΩ).1, (hoff hQ hQΩ).1, refine_sdiff_refine_eq_biUnion,
+    refine_sdiff_refine_eq_biUnion, Label.gaugePointsOff_eq_biUnion,
     softTerm_biUnion _ _ _ (hdisj _)
-      ((hoff hP hPΩ).2.trans (Label.refine_sdiff_refine_eq_biUnion Ω _).subset),
+      ((hoff hP hPΩ).2.trans (refine_sdiff_refine_eq_biUnion Ω _).subset),
     softTerm_biUnion _ _ _ (hdisj _)
-      ((hoff hQ hQΩ).2.trans (Label.refine_sdiff_refine_eq_biUnion Ω _).subset),
+      ((hoff hQ hQΩ).2.trans (refine_sdiff_refine_eq_biUnion Ω _).subset),
     TransportRule.gaugeFixingWeight_biUnion _ _ _ _ _ fun X hX X' hX' hne ↦
       disjoint_pointsIn hk ((disjoint_of_mem_touchComponents hX hX' hne).mono inter_subset_right
         inter_subset_right),
@@ -332,8 +306,8 @@ theorem stepZeta_eq_prod_touchComponents (hΩ : Ω ∈ ℓ.newRegions hk) (V : G
     have h := Label.mem_piecePairs.1 hp
     ⟨h.subset_left.trans (refine_mono inter_subset_right),
       h.subset_right.trans (refine_mono inter_subset_right)⟩
-  have hd := Label.pairwiseDisjoint_refine_touchComponents (hk := hk) Ω
-  rw [prod_sum_eq_sum_powerset_biUnion hd hd hsub, stepZeta, Label.biUnion_refine_touchComponents]
+  have hd := pairwiseDisjoint_refine_touchComponents (g := C.s (n + 1) hk) Ωᶜ
+  rw [prod_sum_eq_sum_powerset_biUnion hd hd hsub, stepZeta, biUnion_refine_touchComponents]
   -- the pairs with the region `Ω` are those whose parts are pairs of the components
   have hmem : ∀ P Q : Finset (C.s (n + 1) hk).Idx,
       ((P ⊆ refine (C.s (n + 1) hk) (C.r (n + 1) hk) Ωᶜ ∧

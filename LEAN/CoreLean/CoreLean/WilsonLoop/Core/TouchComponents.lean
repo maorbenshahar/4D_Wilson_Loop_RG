@@ -37,6 +37,9 @@ wall.
 * `IsTouchClosed.box_subset`: a box of cubes in `U` which meets `X` lies in `X`.
 * `IsTouchClosed.component_inter`: the wall components of a union `A ⊆ U` in `X` are those of
   `A ∩ X`.
+* `CubeGrid.biUnion_refine_touchComponents`, `CubeGrid.refine_sdiff_refine_eq_biUnion`: the cubes of
+  a finer grid in a union `U`, and those in a union `D` off a union `Ω`, divide into those in the
+  components of `U`, and of the complement of `Ω`.
 
 ## References
 
@@ -224,6 +227,38 @@ theorem IsTouchClosed.meet_inter {X U : Finset G.Idx}
       (hqQ ▸ (Touch.parent hgG hcq).symm)⟩, hcq⟩
 
 end Cubes
+
+/-! ### The cubes of another grid in the components -/
+
+namespace CubeGrid
+
+open Cubes
+
+variable {n : ℕ} [NeZero n] {g G : CubeGrid n}
+
+/-- The cubes of a grid `g` in the components of a union `U` of cubes of a grid `G` are pairwise
+disjoint sets. -/
+theorem pairwiseDisjoint_refine_touchComponents (U : Finset G.Idx) :
+    (touchComponents U : Set (Finset G.Idx)).PairwiseDisjoint (refine g G) := fun _ hX _ hX' hne ↦
+  disjoint_left.2 fun _ hc hc' ↦ disjoint_left.1 (disjoint_of_mem_touchComponents hX hX' hne)
+    (mem_refine.1 hc) (mem_refine.1 hc')
+
+/-- The cubes of `g` in the components of a union `U` are those in `U`. -/
+theorem biUnion_refine_touchComponents (U : Finset G.Idx) :
+    (touchComponents U).biUnion (refine g G) = refine g G U := by
+  ext c
+  conv_rhs => rw [← biUnion_touchComponents U]
+  simp only [mem_biUnion, mem_refine, id]
+
+/-- **The cubes of `g` in a union `D`, off a union `Ω`, divide into those in the components** of the
+complement of `Ω` (Core, the proof of `lem:step-weight-components`). -/
+theorem refine_sdiff_refine_eq_biUnion (Ω D : Finset G.Idx) :
+    refine g G D \ refine g G Ω = (touchComponents Ωᶜ).biUnion fun X ↦ refine g G (D ∩ X) := by
+  simp only [refine_inter, ← inter_biUnion, biUnion_refine_touchComponents]
+  ext c
+  simp
+
+end CubeGrid
 
 end WilsonLoop
 

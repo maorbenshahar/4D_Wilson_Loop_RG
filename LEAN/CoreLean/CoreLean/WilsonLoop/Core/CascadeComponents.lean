@@ -29,8 +29,6 @@ under touching (`Cubes.IsTouchClosed`).
 
 ## Main statements
 
-* `Scales.touch_of_mem_endCubes_singleton`: the cubes which contain the ends of a bond of `T^{(j)}`
-  (`Scales.endCubes`) touch each other.
 * `Cubes.cascadeLimit_eq_compl_iff`: for a family of touch-closed parts which cover `U`, the cascade
   ends at the complement of `U` iff its start contains it and the iteration in each part ends at the
   part.
@@ -298,41 +296,6 @@ theorem cascadeLimit_boundaryCubes_eq_compl_iff_of_agree {E' : Finset (Finset (F
 
 end Cubes
 
-/-! ### The cubes of the ends of a bond -/
-
-namespace Scales
-
-variable {S : Scales} {j : ℕ} {hj : j ≤ S.k} {g : CubeGrid S.size}
-
-/-- The cubes which contain an end of a bond of `T^{(j)}` are the cubes of its two ends. -/
-theorem mem_endCubes_singleton {b : Fin 4 × Site (S.cellNum j)} {c : g.Idx} :
-    c ∈ S.endCubes j hj g {b} ↔
-      S.pointCube j hj g b.2 = c ∨ S.pointCube j hj g (b.2 + unit _ b.1) = c := by
-  rw [mem_endCubes]
-  simp only [mem_singleton, exists_eq_left]
-  rfl
-
-/-- **The cubes of two neighbouring points touch** (or are equal), in a grid whose side is a
-multiple of that of the cells. -/
-theorem touch_pointCube_add_unit (hg : (S.cells j hj).side ∣ g.side) (y : (S.cells j hj).Idx)
-    (μ : Fin 4) :
-    Touch (S.pointCube j hj g y) (S.pointCube j hj g (y + unit (S.cells j hj).num μ)) := by
-  rw [pointCube_eq_parent hg, pointCube_eq_parent hg]
-  exact Touch.parent hg (touch_of_adj (wallGraph_adj_add_unit
-    (add_unit_ne (S.two_le_cellNum j) y μ)))
-
-/-- **The cubes of the ends of a bond of `T^{(j)}` touch each other**, in a grid whose side is a
-multiple of that of the cells: the ends lie in one cube or in two which touch. -/
-theorem touch_of_mem_endCubes_singleton (hg : (S.cells j hj).side ∣ g.side)
-    {b : Fin 4 × Site (S.cellNum j)} {c c' : g.Idx} (hc : c ∈ S.endCubes j hj g {b})
-    (hc' : c' ∈ S.endCubes j hj g {b}) : Touch c c' := by
-  have h := touch_pointCube_add_unit hg b.2 b.1
-  rcases mem_endCubes_singleton.1 hc with rfl | rfl <;>
-    rcases mem_endCubes_singleton.1 hc' with rfl | rfl
-  exacts [near_refl _ _, h, h.symm, near_refl _ _]
-
-end Scales
-
 /-! ### The region of a step -/
 
 namespace CubeSystem
@@ -342,8 +305,8 @@ variable {C : CubeSystem} {ord : ℕ} {hk : ord < C.k} {Ω Ω' : Finset (C.r (or
   {X Λ : Finset (C.r (ord + 1) hk).Idx}
 
 /-- The side of the cells of `T^{(n)}` divides that of the cubes of `𝗋_{n+1}`. -/
-theorem cells_side_dvd_r_succ (hk : ord + 1 ≤ C.k) :
-    (C.cells ord (Nat.le_of_succ_le hk)).side ∣ (C.r (ord + 1) hk).side :=
+theorem cells_side_dvd_r_succ (hk : ord < C.k) :
+    (C.cells ord hk.le).side ∣ (C.r (ord + 1) hk).side :=
   (C.cells_side_dvd_pi_succ hk).trans (C.pi_side_dvd_r hk)
 
 /-- A bond of `T^{(n)}` has an end in a union of cubes of `𝗋_{n+1}` iff one of the cubes of its ends
