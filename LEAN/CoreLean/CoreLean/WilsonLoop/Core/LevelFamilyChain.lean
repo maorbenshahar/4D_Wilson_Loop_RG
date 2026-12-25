@@ -13,6 +13,7 @@ public import CoreLean.WilsonLoop.Core.LevelCubeSystem
 public import CoreLean.WilsonLoop.Core.LevelFamilyIdentity
 public import CoreLean.WilsonLoop.Core.LinearisedFormBridge
 public import CoreLean.WilsonLoop.Core.LogNormalisation
+public import CoreLean.WilsonLoop.Core.MovedMinimiserBridge
 public import CoreLean.WilsonLoop.Core.OldActionTotals
 public import CoreLean.WilsonLoop.Core.OldFamilyChain
 public import CoreLean.WilsonLoop.Core.OldFamilyCoefficient
@@ -387,6 +388,9 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   have _ := @eventually_exists_stepData_of_mem_chainRegularLevel
   -- where the total of the old families is the sum over upstream's old terms (`def:old-terms`)
   have _ := @ZeroCouplingSetting.finsum_oldTerm_value_sub_eq_levelOldTotal_sub
+  -- the moved minimiser `U_j(A)` is a minimal field for upstream's moved data, and upstream's
+  -- gauge-fixing function is ours (`def:step-setting`(iii), `eq:gauge-fixing-function`)
+  have _ := @eventually_minimalField_movedData_and_gaugeFix_eq
   sorry
 
 /-- **The families of the levels on the regular minimal configurations** (Core
