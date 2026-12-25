@@ -26,6 +26,8 @@ of domains and every support, from upstream's theorem on the critical configurat
 
 ## Main statements
 
+* `CoreLean.WalkLocal.retainedNestedDirichletPairData_iff_of_eq`: the pair data as conditions on
+  named operators, by which the next two results transport them.
 * `CoreLean.WalkLocal.RetainedNestedDirichletPairData.congr_base`: the pair data read the
   configuration and the current near the support.
 * `CoreLean.WalkLocal.current_retainedBaseGaugeExtension`: the current of a base near the support is
@@ -60,6 +62,36 @@ local notation "logM" => fun W : Matˣ ↦ LogM (W : Mat)
 
 namespace WalkLocal
 
+/-- **Two sets of operators which agree have the pair data together.**  The pair data are conditions
+on the compressed operators, on the kernels on the retained layers and on the averages.  The lemma
+names these objects for one pair; with the equations of a second pair, of the same or of another
+sequence with the same index sets, it transports the pair data. -/
+theorem retainedNestedDirichletPairData_iff_of_eq {S : SeqDom} {Ω : Set (Tor (ellT S.L S.mT))}
+    {U : Config N (SequenceAverages.N0 S)} {J : Form1 N (SequenceAverages.N0 S)}
+    {F₁ F₂ K₀ K₁ K₂ B Qs Qv}
+    (h₁ : ckern (piF1 hG (S.ef ⁻¹' Ω))
+      (DeltaAD S hG (fun _ ↦ True) logM U 1 (S.ef ⁻¹' Ω) (aC_ne S) -
+        dirichletDeltaPi S hG (retainedFunctionalData Ω U J)) = F₁)
+    (h₂ : ckern (piF1 hG (S.ef ⁻¹' Ω)) (dirichletGcOperator hG Ω U J) = F₂)
+    (hK₀ : retainedLayerGreenKernel hG (ΩD := Ω) U
+      (GsD S hG (fun _ ↦ True) logM U 1 (S.ef ⁻¹' Ω) (aC_ne S)) = K₀)
+    (hK₁ : retainedLayerGreenKernel hG (ΩD := Ω) U
+      (dirichletGpi S hG (retainedFunctionalData Ω U J)) = K₁)
+    (hK₂ : retainedLayerGreenKernel hG (ΩD := Ω) U (dirichletGc hG Ω U J) = K₂)
+    (hB : piB S hG (S.ef ⁻¹' Ω) = B) (hQs : Qpseq S (fun _ ↦ True) logM U = Qs)
+    (hQv : Qseq S (fun _ ↦ True) logM U = Qv) :
+    RetainedNestedDirichletPairData hG Ω U J ↔ RetainedPropagatorInvertible hG Ω U ∧
+      IsUnit F₁ ∧ IsUnit F₂ ∧ IsUnit (kerLin (ι := retainedLayerBonds S Ω) (V := lieCE hG) K₀) ∧
+      IsUnit (kerLin (ι := retainedLayerBonds S Ω) (V := lieCE hG) K₁) ∧
+      IsUnit (kerLin (ι := retainedLayerBonds S Ω) (V := lieCE hG) K₂) ∧
+      (∀ f, piF0 hG (S.ef ⁻¹' Ω) f = f → B (Qs f) = Qs f) ∧
+      ∀ A, piF1 hG (S.ef ⁻¹' Ω) A = A → ∀ c : retainedLayerBonds S Ω, Qv A c.val ∈ G.lieC := by
+  subst h₁ h₂ hK₀ hK₁ hK₂ hB hQs hQv
+  exact ⟨fun h ↦ ⟨h.base, h.first, h.second, h.baseLayer, h.firstLayer, h.secondLayer,
+    h.scalarAverage, h.vectorAverage⟩, fun ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈⟩ ↦
+      { base := h₁, first := h₂, second := h₃, baseLayer := h₄, firstLayer := h₅, secondLayer := h₆
+        scalarAverage := h₇, vectorAverage := h₈ }⟩
+
 section Reblock
 
 variable (S : SeqDom) {m : ℕ} (hm : m ≤ S.mM) (hC : RetainedBaseCells S m) (hG : G.LieInput)
@@ -88,31 +120,23 @@ theorem retainedNestedDirichletPairData_retainedBaseReblock_iff
     {J : Form1 N (SequenceAverages.N0 S)} :
     RetainedNestedDirichletPairData (S := T) hG ΩD U J ↔
       RetainedNestedDirichletPairData (S := S) hG ΩD U J := by
-  have e₁ := congrFun₂ (retainedPropagatorInvertible_retainedBaseReblock (N := N) S hm hC hG) ΩD U
-  have fine {F F' : Module.End ℂ (Form1 N (SequenceAverages.N0 S))} (h : F = F') :=
-    congrArg (fun F ↦ IsUnit (ckern (piF1 hG (S.ef ⁻¹' ΩD)) F)) h
-  have layer {F F' : Module.End ℂ (Form1 N (SequenceAverages.N0 S))} (h : F = F') :=
-    congrArg (fun F ↦ IsUnit (kerLin (ι := retainedLayerBonds S ΩD) (V := lieCE hG)
-      (retainedLayerGreenKernel (S := S) hG (ΩD := ΩD) U F))) h
-  have e₂ := fine <| congrArg₂ (· - ·)
-    (congrFun (congrFun₃ (DeltaAD_retainedBaseReblock (N := N) S hm hC hG) (fun _ ↦ True) logM U)
-      1 |> fun h ↦ congrFun₂ h (S.ef ⁻¹' ΩD) (aC_ne S))
-    (congrFun (dirichletDeltaPi_retainedBaseReblock (N := N) S hm hC hG)
-      (retainedFunctionalData (S := T) ΩD U J))
-  have e₃ := fine (congrFun₃ (dirichletGcOperator_retainedBaseReblock (N := N) S hm hC hG) ΩD U J)
-  have e₄ := layer (congrFun (congrFun₃ (GsD_retainedBaseReblock (N := N) S hm hC hG)
-    (fun _ ↦ True) logM U) 1 |> fun h ↦ congrFun₂ h (S.ef ⁻¹' ΩD) (aC_ne S))
-  have e₅ := layer (congrFun (dirichletGpi_retainedBaseReblock (N := N) S hm hC hG)
-    (retainedFunctionalData (S := T) ΩD U J))
-  have e₆ := layer (congrFun₃ (dirichletGc_retainedBaseReblock (N := N) S hm hC hG) ΩD U J)
-  have e₇ := congrArg (fun P : Module.End ℂ (BPt S → Mat) ↦
-    ∀ f : Form0 N (SequenceAverages.N0 S), piF0 hG (S.ef ⁻¹' ΩD) f = f →
-      P (Qpseq S (fun _ ↦ True) logM U f) = Qpseq S (fun _ ↦ True) logM U f)
-    (congrFun (piB_retainedBaseReblock (N := N) S hm hC hG) (S.ef ⁻¹' ΩD))
-  exact ⟨fun h ↦ ⟨e₁.mp h.base, e₂.mp h.first, e₃.mp h.second, e₄.mp h.baseLayer,
-      e₅.mp h.firstLayer, e₆.mp h.secondLayer, e₇.mp h.scalarAverage, h.vectorAverage⟩,
-    fun h ↦ ⟨e₁.mpr h.base, e₂.mpr h.first, e₃.mpr h.second, e₄.mpr h.baseLayer,
-      e₅.mpr h.firstLayer, e₆.mpr h.secondLayer, e₇.mpr h.scalarAverage, h.vectorAverage⟩⟩
+  have hG₀ := congrFun (congrFun₃ (GsD_retainedBaseReblock (N := N) S hm hC hG)
+    (fun _ ↦ True) logM U) 1 |> fun h ↦ congrFun₂ h (S.ef ⁻¹' ΩD) (aC_ne S)
+  have hΔ := congrFun (congrFun₃ (DeltaAD_retainedBaseReblock (N := N) S hm hC hG) (fun _ ↦ True)
+    logM U) 1 |> fun h ↦ congrFun₂ h (S.ef ⁻¹' ΩD) (aC_ne S)
+  refine (retainedNestedDirichletPairData_iff_of_eq (S := T)
+    (congrArg (ckern _) (congrArg₂ (· - ·) hΔ (congrFun
+      (dirichletDeltaPi_retainedBaseReblock (N := N) S hm hC hG) (retainedFunctionalData ΩD U J))))
+    (congrArg (ckern _) (congrFun₃ (dirichletGcOperator_retainedBaseReblock S hm hC hG) ΩD U J))
+    (congrArg (retainedLayerGreenKernel (S := S) hG (ΩD := ΩD) U) hG₀)
+    (congrArg (retainedLayerGreenKernel (S := S) hG (ΩD := ΩD) U) (congrFun
+      (dirichletGpi_retainedBaseReblock (N := N) S hm hC hG) (retainedFunctionalData ΩD U J)))
+    (congrArg (retainedLayerGreenKernel (S := S) hG (ΩD := ΩD) U)
+      (congrFun₃ (dirichletGc_retainedBaseReblock S hm hC hG) ΩD U J))
+    (congrFun (piB_retainedBaseReblock (N := N) S hm hC hG) (S.ef ⁻¹' ΩD)) rfl rfl).trans <|
+    (and_congr_left' (iff_of_eq (congrFun₂
+      (retainedPropagatorInvertible_retainedBaseReblock (N := N) S hm hC hG) ΩD U))).trans
+      (retainedNestedDirichletPairData_iff_of_eq (S := S) rfl rfl rfl rfl rfl rfl rfl rfl).symm
 
 end Reblock
 
@@ -151,8 +175,12 @@ theorem RetainedNestedDirichletPairData.congr_base
         ckern (piF1 hG (S.ef ⁻¹' ΩD))
           (DeltaAD S hG (fun _ ↦ True) logM U' 1 (S.ef ⁻¹' ΩD) (aC_ne S) - C) := by
     simp only [ckern, mul_sub, sub_mul, hT]
-  obtain ⟨⟨h1, h2, h3⟩, h4, h5, h6, h7, h8, h9, h10⟩ := h
-  refine ⟨⟨?_, ?_, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  obtain ⟨⟨h1, h2, h3⟩, hrest⟩ := (retainedNestedDirichletPairData_iff_of_eq
+    (by rw [hcomp, hπ]) (by unfold dirichletGcOperator; rw [hcomp, hΔ])
+    (by rw [hker, GsD_local hG hU hQp hQ 1 (aC_ne S)]) (by rw [hker, hGπ]) (by rw [hker, hGc])
+    rfl hQp hQ).1 h
+  refine (retainedNestedDirichletPairData_iff_of_eq rfl rfl rfl rfl rfl rfl rfl rfl).2
+    ⟨⟨?_, ?_, ?_⟩, hrest⟩
   · have := DeltaP_local hG hU hQp 1
     simp only [SequenceSymmetry.UnitG', ckern] at h1 ⊢
     rw [this] at h1
@@ -162,19 +190,6 @@ theorem RetainedNestedDirichletPairData.congr_base
     exact this ▸ h2
   · simp only [ckern, hT] at h3 ⊢
     exact h3
-  · rw [hcomp, hπ] at h4
-    exact h4
-  · unfold dirichletGcOperator at h5 ⊢
-    rw [hcomp, hΔ] at h5
-    exact h5
-  · rw [hker, GsD_local hG hU hQp hQ 1 (aC_ne S)] at h6
-    exact h6
-  · rw [hker, hGπ] at h7
-    exact h7
-  · rw [hker, hGc] at h8
-    exact h8
-  · rwa [hQp] at h9
-  · rwa [hQ] at h10
 
 omit [NeZero N] in
 /-- **The current of a base near the support is that of its extension** by `1` off the set `𝒩` of

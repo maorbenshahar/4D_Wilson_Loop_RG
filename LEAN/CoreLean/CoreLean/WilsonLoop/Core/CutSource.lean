@@ -19,9 +19,12 @@ statement; the Core applies it to the sequence of the label and the outer part o
 
 ## Main statements
 
-* `SequenceOperators.Qseq_congr_Bc`, `SequenceOperators.QseqStar_apply_eq_zero`: the average at a
-  bond `c` of a layer reads a `1`-form on the bonds `𝖡_c` in or between the blocks of `c`, and
-  `Q^*μ` is supported there for `μ` supported on `c`.
+* `SequenceOperators.Qseq_congr_Bc`, `SequenceOperators.Qseq_congr_config_Bc`,
+  `SequenceOperators.QseqStar_apply_eq_zero`: the average at a bond `c` of a layer reads the
+  `1`-form and the configuration on the bonds `𝖡_c` in or between the blocks of `c`, and `Q^*μ` is
+  supported there for `μ` supported on `c`.
+* `SequenceOperators.cutSource_congr_config`: so the source at the cut reads the configuration in
+  and between the blocks which meet the bonds with `θ ≠ 1`.
 * `WalkLocal.piF1_dirichletH0`, `WalkLocal.dirichletH0_averages`: the lift `H₀` is supported in the
   domain, and `QH₀ = I`.
 * `WalkLocal.piF1_eq_piF1_QseqStar_transpose`: a `1`-form `J` which annihilates the forms with zero
@@ -39,8 +42,13 @@ statement; the Core applies it to the sequence of the label and the outer part o
   layer `j`, has no end in the domain `Ω_{j+1}` of the first sequence
   (`DomainSeq.retainedSecondProjectedGreen_QseqStar`).  So it applies to the outer part itself, and
   the old sequence does not occur here; in the chain it serves to verify the condition.
-* **The lift `H_c`** enters only as a left inverse: `H_c^*Q_c^* = I`.  Here it is formed at `U`, in
-  the Core at the pair `(U₁, J₁)` of the outer member; for the identity this is immaterial.
+* **The configurations.**  The Core forms `G̃` at `U_{1,2}`, and `Q_c` and `H_c` at `(U₁, J₁)`; here
+  all are formed at one configuration `U`.  For the lift `H_c` this is immaterial: it enters only as
+  a left inverse, `H_c^*Q_c^* = I`, and any would do.  For `Q_c` it is not: the identity at `U` is
+  the Core's because `(1 - θ)Q_c^*θ₁μ` reads the configuration only on the bonds in and between the
+  blocks which meet the bonds with `θ ≠ 1`, and there `U₁` and `U_{1,2}` agree.  The first is
+  `SequenceOperators.cutSource_congr_config`, for given data `μ`; the second is a property of the
+  chain, and is proved with the instance for the chain.
 * **The current `J₁`** is any `1`-form which annihilates the forms supported in the domain of the
   second sequence with `Q_cA = 0`, and agrees with `J` where `θ ≠ 1`.
 
@@ -69,6 +77,17 @@ namespace SequenceOperators
 
 variable {S : SeqDom} {U : Config N (SequenceAverages.N0 S)}
 
+/-- The bonds of upstream's box of a bond `c` of a layer lie in or between the blocks of `c`. -/
+theorem mem_Bc_of_mem_Bq (c : LBond S) {b : Site (SequenceAverages.N0 S) × Fin 4}
+    (hb : b ∈ SFBounds.Bq S c.scale (initialFine S c) c.1.2.2) :
+    (S.ef b.1, b.2) ∈ S.Bc c.1.1 c.1.2.1 c.1.2.2 := by
+  have hb := (Finset.mem_filter.1 hb).2
+  refine ⟨?_, ?_⟩
+  · have := (SFBounds.mem_Xc_iff S c.2.1 (initialFine_inLat S c) _ _).1 hb.1
+    rwa [ef_initialFine] at this
+  · have := (SFBounds.mem_Xc_iff S c.2.1 (initialFine_inLat S c) _ _).1 hb.2
+    rwa [ef_initialFine, SFBounds.ef_add_unit] at this
+
 /-- **The average at a bond of a layer reads the form in or between the blocks of the bond**: `QA`
 at `c` depends on `A` only through its values on the bonds `𝖡_c` of `T^{(0)}` with both ends in the
 blocks of the ends of `c`. -/
@@ -76,15 +95,25 @@ theorem Qseq_congr_Bc {A B : Form1 N (SequenceAverages.N0 S)} (c : LBond S)
     (h : ∀ i x, (S.ef x, i) ∈ S.Bc c.1.1 c.1.2.1 c.1.2.2 → A i x = B i x) :
     Qseq S (fun _ ↦ True) logM U A c = Qseq S (fun _ ↦ True) logM U B c := by
   rw [qseq_rowIndex, qseq_rowIndex]
-  refine SFBounds.Qat_congrB_active S
-    (fun _ hl ↦ RetainedInteriorAveragesStep.level_size S hl) U A B (rowIndex_mem S c) fun b hb ↦ ?_
-  have hb := (Finset.mem_filter.1 hb).2
-  refine h _ _ ⟨?_, ?_⟩
-  · have := (SFBounds.mem_Xc_iff S c.2.1 (initialFine_inLat S c) _ _).1 hb.1
-    rwa [ef_initialFine] at this
-  · have := (SFBounds.mem_Xc_iff S c.2.1 (initialFine_inLat S c) _ _).1 hb.2
-    rwa [ef_initialFine, SFBounds.ef_add_unit] at this
+  exact SFBounds.Qat_congrB_active S
+    (fun _ hl ↦ RetainedInteriorAveragesStep.level_size S hl) U A B (rowIndex_mem S c)
+    fun _ hb ↦ h _ _ (mem_Bc_of_mem_Bq c hb)
 
+omit [NeZero N] in
+/-- **The average at a bond of a layer reads the configuration in or between the blocks of the
+bond** (Core, the proof of `lem:cut-source`: "it is formed with the configuration on them"). -/
+theorem Qseq_congr_config_Bc {U U' : Config N (SequenceAverages.N0 S)}
+    (A : Form1 N (SequenceAverages.N0 S)) (c : LBond S)
+    (h : ∀ i x, (S.ef x, i) ∈ S.Bc c.1.1 c.1.2.1 c.1.2.2 → U i x = U' i x) :
+    Qseq S (fun _ ↦ True) logM U A c = Qseq S (fun _ ↦ True) logM U' A c := by
+  rw [qseq_rowIndex, qseq_rowIndex]
+  exact Qat_congr_config_active S
+    (fun _ hl ↦ RetainedInteriorAveragesStep.level_size S hl) A (rowIndex_mem S c)
+    fun _ hb ↦ h _ _ (mem_Bc_of_mem_Bq c hb)
+
+-- TODO(move): upstream's `WalkFamilies.qseqStar_zero_of` (`LocalUnitsStar`) is the case
+-- `2 ≤ S.mT`, which its condition on the sizes of the levels asks for; it should be derived from
+-- this one there.
 /-- **`Q^*μ` is supported in and between the blocks of the bonds on which `μ` does not vanish.** -/
 theorem QseqStar_apply_eq_zero {μ : LBond S → Mat} {i : Fin 4} {x : Site (SequenceAverages.N0 S)}
     (h : ∀ c, μ c ≠ 0 → (S.ef x, i) ∉ S.Bc c.1.1 c.1.2.1 c.1.2.2) :
@@ -103,15 +132,53 @@ theorem QseqStar_apply_eq_zero {μ : LBond S → Mat} {i : Fin 4} {x : Site (Seq
       exact h c hc hz
     simp [SFBounds.sgl, this]
 
+/-- **`Q^*μ` at a bond `b` reads the configuration in and between the blocks of the bonds `c`** with
+`b ∈ 𝖡_c` on which `μ` does not vanish. -/
+theorem QseqStar_apply_congr_config {U U' : Config N (SequenceAverages.N0 S)} {μ : LBond S → Mat}
+    {i : Fin 4} {x : Site (SequenceAverages.N0 S)}
+    (h : ∀ c, μ c ≠ 0 → (S.ef x, i) ∈ S.Bc c.1.1 c.1.2.1 c.1.2.2 →
+      ∀ j z, (S.ef z, j) ∈ S.Bc c.1.1 c.1.2.1 c.1.2.2 → U j z = U' j z) :
+    QseqStar S (fun _ ↦ True) logM U μ i x = QseqStar S (fun _ ↦ True) logM U' μ i x := by
+  classical
+  -- the part of `μ` on the bonds `c` with `b ∈ 𝖡_c`; the rest does not contribute at `b`
+  set μ' : LBond S → Mat := fun c ↦ if (S.ef x, i) ∈ S.Bc c.1.1 c.1.2.1 c.1.2.2 then μ c else 0
+  have key (V : Config N (SequenceAverages.N0 S)) :
+      QseqStar S (fun _ ↦ True) logM V μ i x = QseqStar S (fun _ ↦ True) logM V μ' i x := by
+    rw [← sub_eq_zero, ← Pi.sub_apply, ← Pi.sub_apply, ← map_sub]
+    refine QseqStar_apply_eq_zero fun c hc hx ↦ hc ?_
+    simp [μ', hx]
+  rw [key, key, WalkFamilies.QseqStar_congr_of (U' := U') μ' fun c hc A ↦
+    Qseq_congr_config_Bc A c ?_]
+  by_cases hx : (S.ef x, i) ∈ S.Bc c.1.1 c.1.2.1 c.1.2.2
+  · exact h c (by simpa [μ', hx] using hc) hx
+  · exact absurd (by simp [μ', hx]) hc
+
 variable (S) in
 /-- **The source at the cut** `θJ + (1 - θ)Q^*θ₁μ` (Core `eq:cut-source`), for functions `θ` on the
 bonds of `T^{(0)}` and `θ₁`, `μ` on the bonds of the layers of the sequence, with the averages `Q`
-at the configuration `U`. -/
+at the configuration `U`.  The Core forms these averages at `U₁` and the operator `G̃`, to which the
+source is given, at `U_{1,2}`.  Here `U` is any configuration; two which agree near the bonds with
+`θ ≠ 1` give the same source (`cutSource_congr_config`). -/
 def cutSource (U : Config N (SequenceAverages.N0 S))
     (θ : Fin 4 → Site (SequenceAverages.N0 S) → ℝ) (θ₁ : LBond S → ℝ)
     (J : Form1 N (SequenceAverages.N0 S)) (μ : LBond S → Mat) : Form1 N (SequenceAverages.N0 S) :=
   fun i x ↦ (θ i x : ℂ) • J i x +
     (1 - θ i x : ℂ) • QseqStar S (fun _ ↦ True) logM U (fun c ↦ (θ₁ c : ℂ) • μ c) i x
+
+/-- **The source at the cut reads the configuration near the bonds with `θ ≠ 1`**, for given `J` and
+`μ` (Core, the proof of `lem:cut-source`: the averages `Q_c` at `U₁` and at `U_{1,2}` agree where
+they matter): in and between the blocks of the bonds with `θ₁ ≠ 0` which contain such a bond. -/
+theorem cutSource_congr_config {U U' : Config N (SequenceAverages.N0 S)}
+    {θ : Fin 4 → Site (SequenceAverages.N0 S) → ℝ} {θ₁ : LBond S → ℝ}
+    (h : ∀ i x, θ i x ≠ 1 → ∀ c, θ₁ c ≠ 0 → (S.ef x, i) ∈ S.Bc c.1.1 c.1.2.1 c.1.2.2 →
+      ∀ j z, (S.ef z, j) ∈ S.Bc c.1.1 c.1.2.1 c.1.2.2 → U j z = U' j z)
+    (J : Form1 N (SequenceAverages.N0 S)) (μ : LBond S → Mat) :
+    cutSource S U θ θ₁ J μ = cutSource S U' θ θ₁ J μ := by
+  funext i x
+  by_cases hx : θ i x = 1
+  · simp [cutSource, hx]
+  · exact congrArg (_ + _ • ·) (QseqStar_apply_congr_config fun c hc ↦
+      h i x hx c fun h₁ ↦ hc (by simp [h₁]))
 
 /-- **The part of `μ` cut off by `θ₁`**: if `θ` vanishes in and between the blocks of the bonds with
 `θ₁ ≠ 1`, then `θJ + (1 - θ)Q^*θ₁μ = θJ + (1 - θ)Q^*μ - Q^*(1 - θ₁)μ`. -/
