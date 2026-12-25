@@ -34,6 +34,7 @@ public import CoreLean.WilsonLoop.Core.OuterExpansion
 public import CoreLean.WilsonLoop.Core.PieceClusters
 public import CoreLean.WilsonLoop.Core.PieceDomains
 public import CoreLean.WilsonLoop.Core.PieceExpansion
+public import CoreLean.WilsonLoop.Core.PieceLinking
 public import CoreLean.WilsonLoop.Core.ROperationMean
 public import CoreLean.WilsonLoop.Core.RegionIndicatorComponents
 public import CoreLean.WilsonLoop.Core.SeedData
@@ -642,6 +643,11 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Cubes.IsMinimalJoin.lt_card.{0}
   have _ := @SimpleGraph.linkings_nonempty_and_card_le.{0}
   have _ := @SimpleGraph.map_mem_linkings_iff.{0}
+  -- the domains of the linkings of a piece (`lem:piece-domain`(i)–(iii))
+  have _ := @Cubes.PieceGeometry.linkedUnion_spec.{0}
+  have _ := @Cubes.PieceGeometry.exists_near_component.{0}
+  have _ := @CubeGrid.linSize_linkedUnion_le.{0}
+  have _ := @CubeGrid.lt_pieceCount.{0}
   -- Core §15.1, the chain from the old background to the new one (lem:chain-sequences): the
   -- cut sequence, made minimal on the two sides of `∂𝒲₂`, and its outer and inner parts with
   -- their supports `𝒴` and `𝒲₂`, on which the members `U_{1,2}`, `U_1`, `U_2` of
