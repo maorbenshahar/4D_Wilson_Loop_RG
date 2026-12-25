@@ -6,13 +6,12 @@ public import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
 public import CoreLean.WilsonLoop.Core.CoverGridMap
 public import CoreLean.WilsonLoop.Core.FluctuationIntegralTheorem
 public import CoreLean.WilsonLoop.Core.JacobianRatioBridge
-public import CoreLean.WilsonLoop.Core.JacobianTermBridge
 public import CoreLean.WilsonLoop.Core.LevelFamilyIdentity
+public import CoreLean.WilsonLoop.Core.LevelNormalisationStep
 public import CoreLean.WilsonLoop.Core.LevelOrderZeroStep
 public import CoreLean.WilsonLoop.Core.LevelSmallFieldStep
 public import CoreLean.WilsonLoop.Core.LevelStepData
 public import CoreLean.WilsonLoop.Core.LinearisedFormBridge
-public import CoreLean.WilsonLoop.Core.LogNormalisation
 public import CoreLean.WilsonLoop.Core.MovedMinimiserBridge
 public import CoreLean.WilsonLoop.Core.OldActionTotals
 public import CoreLean.WilsonLoop.Core.OldFamilyChain
@@ -240,8 +239,8 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   -- the input for choosing the numbers `A` with `m_c` large: pair settings of every size `m_c`
   -- with a chart at the trivial pair on the tori of the chain
   have _ := @exists_good_eventually_pairSetting_zoneChart
-  -- the numbers `𝗓_c` of the step are the real numbers of `log Z^{(j)}`
-  have _ := @RetainedUnit.CoordSetting.CastsTo.zJ_eq_realJacobianTerm
+  -- the same sum is `log Z^{(j)}` less the explicit constant of the level
+  have _ := @exists_levelNormalisationStep
   -- ### The families of the fluctuation integral
   -- For Γ(s) in `def:fluctuation-activities`(iii), take the real version of the union of
   -- the zero-current form and the difference. This supplies (W1)–(W3) and the pair property

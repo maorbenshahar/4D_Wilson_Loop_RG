@@ -899,6 +899,7 @@ public import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
 public import CoreLean.WilsonLoop.Core.LevelMinimiserData
 public import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
 public import CoreLean.WilsonLoop.Core.LevelNormalisationFibreIntegrand
+public import CoreLean.WilsonLoop.Core.LevelNormalisationStep
 public import CoreLean.WilsonLoop.Core.LevelNormalisationVertexFamilies
 public import CoreLean.WilsonLoop.Core.LevelNormalisationVertices
 public import CoreLean.WilsonLoop.Core.LevelOperatorBounds
@@ -1461,6 +1462,7 @@ public import CoreLean.WilsonLoop.Core.StepGammaAnalytic
 public import CoreLean.WilsonLoop.Core.StepGammaCosets
 public import CoreLean.WilsonLoop.Core.StepGaugeFixing
 public import CoreLean.WilsonLoop.Core.StepGaussian
+public import CoreLean.WilsonLoop.Core.StepGaussianCoordinates
 public import CoreLean.WilsonLoop.Core.StepGaussianWeight
 public import CoreLean.WilsonLoop.Core.StepGluing
 public import CoreLean.WilsonLoop.Core.StepGrid
