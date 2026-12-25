@@ -35,6 +35,7 @@ public import CoreLean.WilsonLoop.Core.PieceClusters
 public import CoreLean.WilsonLoop.Core.PieceDomains
 public import CoreLean.WilsonLoop.Core.PieceExpansion
 public import CoreLean.WilsonLoop.Core.PieceLinking
+public import CoreLean.WilsonLoop.Core.PieceSymmetry
 public import CoreLean.WilsonLoop.Core.ROperationMean
 public import CoreLean.WilsonLoop.Core.RegionIndicatorComponents
 public import CoreLean.WilsonLoop.Core.SeedData
@@ -648,6 +649,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Cubes.PieceGeometry.inter_linkedUnion_nonempty.{0}
   have _ := @CubeGrid.linSize_linkedUnion_le.{0}
   have _ := @CubeGrid.lt_pieceCount.{0}
+  -- and their covariance under the symmetries of the torus (`lem:piece-domain`(iv))
+  have _ := @Cubes.isMinimalJoin_image_site_iff.{0}
+  have _ := @Cubes.image_mem_pieceLinkings_iff.{0}
   -- Core §15.1, the chain from the old background to the new one (lem:chain-sequences): the
   -- cut sequence, made minimal on the two sides of `∂𝒲₂`, and its outer and inner parts with
   -- their supports `𝒴` and `𝒲₂`, on which the members `U_{1,2}`, `U_1`, `U_2` of
