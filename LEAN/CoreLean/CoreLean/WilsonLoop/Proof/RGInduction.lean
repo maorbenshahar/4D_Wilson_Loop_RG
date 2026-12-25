@@ -643,6 +643,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- configuration at the rows `(1/i) log(V V₀⁻¹)` of two data is minimal for `V`
   have _ := @HasSupportBackgroundField
   have _ := @HasSupportBackgroundField.isSupportBackgroundBase
+  -- a continuation with the bounds of lem:base-setting, by a field close to the base in the
+  -- layer `0` (lem:support-continuation)
+  have _ := @SupportField.restrict_extend_mem_regularFields_of_close
   have _ := @DomainSeq.IsSupportBackgroundBase.supportedMinimalField_dataRows
   -- the transformation `w_B` of the moved minimiser is real at the real rows
   -- (thm:background-field(iii)), from upstream's gauge chart on the blocks
