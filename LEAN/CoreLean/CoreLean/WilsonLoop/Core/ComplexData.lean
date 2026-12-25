@@ -306,6 +306,25 @@ theorem complexStraightData_apply {j : ℕ} (hj : j ≤ n) (V : Config N (S.cell
   exact (congrFun₂ (complexStraightData_of_le hn hj V) μ y).trans <| if_congr
     (iff_of_eq (congrArg₂ Eq h (cubeOf_cellsOn hj hn (y + unit _ μ)))) rfl (congrArg (V μ) h)
 
+/-- **The bond of `T^{(n)}` which the data `M^j(Q^{s*}_n V)` read** (Core,
+`lem:chain-transport`(iii)): if the ends of a bond of `T^{(j)}` in a union `Z` of cells of
+`T^{(n)}`, `j ≤ n`, lie in different cells, the bond of `T^{(n)}` between these cells lies in `Z`.
+-/
+theorem mem_bondsWithin_of_cubeOf_ne {Z : Finset (Site S.size)} (hZ : (S.cells n hn).IsUnion Z)
+    {j : ℕ} (hj : j ≤ n) {b : Fin 4 × Site (S.cellNum j)}
+    (hb : b ∈ S.bondsWithin j (hj.trans hn) Z)
+    (h : (S.cells n hn).cubeOf ((S.cells j (hj.trans hn)).centre b.2) ≠
+      (S.cells n hn).cubeOf ((S.cells j (hj.trans hn)).centre (b.2 + unit _ b.1))) :
+    (b.1, (S.cells n hn).cubeOf ((S.cells j (hj.trans hn)).centre b.2)) ∈
+      S.bondsWithin n hn Z := by
+  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
+  refine Scales.mem_bondsWithin.2 ⟨(hZ.mem_iff_centre _).1 h₁, ?_⟩
+  have e := ((S.cellsOn hj hn).cubeOf_add_unit b.2 b.1).resolve_left fun h' ↦ h <| by
+    exact ((Scales.cubeOf_cellsOn hj hn _).symm.trans h'.symm).trans
+      (Scales.cubeOf_cellsOn hj hn _)
+  rw [Scales.cubeOf_cellsOn hj hn, Scales.cubeOf_cellsOn hj hn] at e
+  exact (congrArg (fun z ↦ (S.cells n hn).centre z ∈ Z) e).mp ((hZ.mem_iff_centre _).1 h₂)
+
 /-- **The data `M^j(Q^{s*}_n V)` on the bonds in a union `Z` of cells of `T^{(n)}` are holomorphic
 in `V` on the bonds of `T^{(n)}` in `Z`** (Core, `def:cube-minimiser`(i)). -/
 theorem analyticAt_complexStraightData_of_mem_bondsWithin
@@ -315,16 +334,10 @@ theorem analyticAt_complexStraightData_of_mem_bondsWithin
     (hV : ∀ b ∈ S.bondsWithin n hn Z, AnalyticAt ℂ (fun e ↦ (V e b.1 b.2 : Mat)) e₀) {j : ℕ}
     (hj : j ≤ n) {b : Fin 4 × Site (S.cellNum j)} (hb : b ∈ S.bondsWithin j (hj.trans hn) Z) :
     AnalyticAt ℂ (fun e ↦ (S.complexStraightData n hn (V e) j b.1 b.2 : Mat)) e₀ := by
-  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
   simp only [complexStraightData_apply hn hj]
   split_ifs with h
   · exact analyticAt_const
-  · refine hV (b.1, _) (Scales.mem_bondsWithin.2 ⟨(hZ.mem_iff_centre _).1 h₁, ?_⟩)
-    have e := ((S.cellsOn hj hn).cubeOf_add_unit b.2 b.1).resolve_left fun h' ↦ h <| by
-      exact ((Scales.cubeOf_cellsOn hj hn _).symm.trans h'.symm).trans
-        (Scales.cubeOf_cellsOn hj hn _)
-    rw [Scales.cubeOf_cellsOn hj hn, Scales.cubeOf_cellsOn hj hn] at e
-    exact (congrArg (fun z ↦ (S.cells n hn).centre z ∈ Z) e).mp ((hZ.mem_iff_centre _).1 h₂)
+  · exact hV (b.1, _) (mem_bondsWithin_of_cubeOf_ne hn hZ hj hb h)
 
 /-- **The data `M^j(Q^{s*}_n V)` are holomorphic in `V`** on the scales `j ≤ n`. -/
 theorem analyticAt_complexStraightData {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]

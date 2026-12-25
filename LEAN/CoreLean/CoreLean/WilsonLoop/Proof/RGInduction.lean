@@ -82,10 +82,10 @@ public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.TermPolarisation
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.BoxGeneralLandau
-public import CoreLean.WilsonLoop.Core.BoxPairBackgroundNear
 public import CoreLean.WilsonLoop.Core.BoxPairCentreExists
 public import CoreLean.WilsonLoop.Core.BoxPairLabel
 public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
+public import CoreLean.WilsonLoop.Core.BoxPairNear
 public import CoreLean.WilsonLoop.Core.ChainDomains
 public import CoreLean.WilsonLoop.Core.ChainGauged
 public import CoreLean.WilsonLoop.Core.ChainHypotheses
@@ -742,6 +742,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- configuration at the rows `(1/i) log(V V₀⁻¹)` of two data is minimal for `V`
   have _ := @HasSupportBackgroundField
   have _ := @HasSupportBackgroundField.isSupportBackgroundBase
+  -- a continuation with the bounds of lem:base-setting, by a field close to the base in the
+  -- layer `0` (lem:support-continuation)
+  have _ := @SupportField.restrict_extend_mem_regularFields_of_close
   have _ := @DomainSeq.IsSupportBackgroundBase.supportedMinimalField_dataRows
   -- the transformation `w_B` of the moved minimiser is real at the real rows
   -- (thm:background-field(iii)), from upstream's gauge chart on the blocks
@@ -984,9 +987,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.IsSmallOld.exists_boxPairReference_eq_averages
   -- its centre exists for the numbers of prop:free-data and prop:box-general, and the gauge
   -- transformation of the move has values in G
-  have _ := @HasSupportBackgroundField.exists_isBoxPairCentreAt
-  -- the background of the box at a pair near a gauge field is near 1 (prop:box-pair(i))
-  have _ := @MinimiserConstants.IsBoxGeneralConstants.exists_boxPairBackground_near
+  have _ := @HasSupportMovedMinimiser.exists_isBoxPairCentreAt
+  -- the box at a pair: its four objects are defined and near those of the box (prop:box-pair)
+  have _ := @HasSupportMovedMinimiser.exists_boxPairProperty
   -- the four objects of the box at a pair are holomorphic
   have _ := @CubeTestParams.IsBoxPairDefined.analyticAt_boxPairReference.{0}
   sorry

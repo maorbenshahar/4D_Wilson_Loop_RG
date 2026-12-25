@@ -73,14 +73,14 @@ def CubeTestParams.freeBracket [NeZero N] [CompactSpace G.carrier] {C : CubeSyst
   (P.freeSeq n hn Z).dataActionBracket P.hG
     (retainedSupportInner (P.freeSeq n hn Z).toSeqDom m R₁ (C.toScales.toTorus Z)) U J n δ
 
-/-- **The neighbours of the box in `T^{(n)}` lie in `Ω_n`** (Core `def:minimal-sequence`). The step
-costs `a_n` of the margin `M a_n` between `Λ` and `Zᶜ`. The depth estimate costs at most
-`20 M_c a_n`, covered since `M ≥ L² M_c` and `L ≥ 28` (`def:walk-cubes`). -/
-theorem CubeSystem.IsFreeDataRegion.siteNbhd_subset_freeSeq_Ω
-    {C : CubeSystem} {hn : n ≤ C.k} {Z Λ : Finset (Site C.size)}
-    (h : C.IsFreeDataRegion n hn Z Λ) (P : CubeTestParams C G)
-    (hL : 28 ≤ C.L) (hMc : P.eMc ≤ C.eM₂) (hM₁ : P.M₁ ≤ C.L ^ P.eMc) :
-    siteNbhd Λ (C.L ^ n) ⊆ (P.freeSeq n hn Z).Ω n := by
+/-- **The sites within `a_n` of a set at the distance `M a_n` from the complement of `Λ` lie in the
+last domain** `Ω_n` of the minimal sequence of `Λ` (Core, `def:minimal-sequence`, and the proof of
+`prop:box-background`(iv)). The step costs `a_n` of the margin `M a_n`. The depth estimate costs at
+most `20 M_c a_n`, covered since `M ≥ L² M_c` and `L ≥ 28` (`def:walk-cubes`). -/
+theorem CubeTestParams.siteNbhd_subset_freeSeq_Ω_of_distGE {C : CubeSystem}
+    (P : CubeTestParams C G) {hn : n ≤ C.k} {T Λ : Finset (Site C.size)}
+    (h : DistGE (C.M * C.L ^ n) T Λᶜ) (hL : 28 ≤ C.L) (hMc : P.eMc ≤ C.eM₂)
+    (hM₁ : P.M₁ ≤ C.L ^ P.eMc) : siteNbhd T (C.L ^ n) ⊆ (P.freeSeq n hn Λ).Ω n := by
   have hsize : 21 * C.L ^ P.eMc ≤ C.M := calc
     _ ≤ C.L ^ 2 * C.L ^ P.eMc := Nat.mul_le_mul_right _ (by nlinarith)
     _ = C.L ^ (P.eMc + 2) := by ring
@@ -92,7 +92,16 @@ theorem CubeSystem.IsFreeDataRegion.siteNbhd_subset_freeSeq_Ω
     rw [← Nat.succ_mul]
     exact Nat.mul_le_mul_right _ (by omega)
   exact subset_minimalSeq_Ω_of_distGE le_rfl
-    ((h.distGE.mono hdepth Subset.rfl Subset.rfl).siteNbhd.symm)
+    ((h.mono hdepth Subset.rfl Subset.rfl).siteNbhd.symm)
+
+/-- **The neighbours of the box in `T^{(n)}` lie in `Ω_n`** (Core `def:minimal-sequence`): the
+margin between `Λ` and `Zᶜ` is `M a_n` (`CubeTestParams.siteNbhd_subset_freeSeq_Ω_of_distGE`). -/
+theorem CubeSystem.IsFreeDataRegion.siteNbhd_subset_freeSeq_Ω
+    {C : CubeSystem} {hn : n ≤ C.k} {Z Λ : Finset (Site C.size)}
+    (h : C.IsFreeDataRegion n hn Z Λ) (P : CubeTestParams C G)
+    (hL : 28 ≤ C.L) (hMc : P.eMc ≤ C.eM₂) (hM₁ : P.M₁ ≤ C.L ^ P.eMc) :
+    siteNbhd Λ (C.L ^ n) ⊆ (P.freeSeq n hn Z).Ω n :=
+  P.siteNbhd_subset_freeSeq_Ω_of_distGE h.distGE hL hMc hM₁
 
 /-- **The bonds of the plaquettes incident to the box are in layer `n`** (Core
 `lem:free-hessian`, `def:minimal-sequence`), by `siteNbhd_subset_freeSeq_Ω`. -/

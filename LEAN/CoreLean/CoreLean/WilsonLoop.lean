@@ -40,6 +40,7 @@ public import CoreLean.WilsonLoop.Core.AngularCoefficient
 public import CoreLean.WilsonLoop.Core.ArcIndex
 public import CoreLean.WilsonLoop.Core.AverageChainRule
 public import CoreLean.WilsonLoop.Core.AverageCovariance
+public import CoreLean.WilsonLoop.Core.AverageDefinedGauge
 public import CoreLean.WilsonLoop.Core.AverageDomain
 public import CoreLean.WilsonLoop.Core.AverageLatticeSymm
 public import CoreLean.WilsonLoop.Core.AverageLatticeSymmComplex
@@ -204,7 +205,6 @@ public import CoreLean.WilsonLoop.Core.BoxBackgroundFamily
 public import CoreLean.WilsonLoop.Core.BoxChartCritical
 public import CoreLean.WilsonLoop.Core.BoxChartData
 public import CoreLean.WilsonLoop.Core.BoxChartDefined
-public import CoreLean.WilsonLoop.Core.BoxContinuation
 public import CoreLean.WilsonLoop.Core.BoxCurvatureSymbol
 public import CoreLean.WilsonLoop.Core.BoxDenominator
 public import CoreLean.WilsonLoop.Core.BoxDenominatorDefs
@@ -239,8 +239,11 @@ public import CoreLean.WilsonLoop.Core.BoxNormaliserChart
 public import CoreLean.WilsonLoop.Core.BoxPair
 public import CoreLean.WilsonLoop.Core.BoxPairBackgroundNear
 public import CoreLean.WilsonLoop.Core.BoxPairCentreExists
+public import CoreLean.WilsonLoop.Core.BoxPairConfigNear
+public import CoreLean.WilsonLoop.Core.BoxPairFormNear
 public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
 public import CoreLean.WilsonLoop.Core.BoxPairLabel
+public import CoreLean.WilsonLoop.Core.BoxPairNear
 public import CoreLean.WilsonLoop.Core.BoxPairReal
 public import CoreLean.WilsonLoop.Core.BoxPoincare
 public import CoreLean.WilsonLoop.Core.BoxPoincareCrossing
@@ -335,6 +338,9 @@ public import CoreLean.WilsonLoop.Core.ComplexGaussianBound
 public import CoreLean.WilsonLoop.Core.ComplexGaussianContinuous
 public import CoreLean.WilsonLoop.Core.ComplexGaussianCutoff
 public import CoreLean.WilsonLoop.Core.ComplexGaussianHolomorphic
+public import CoreLean.WilsonLoop.Core.ComplexMinimiserDefined
+public import CoreLean.WilsonLoop.Core.ComplexMinimiserNear
+public import CoreLean.WilsonLoop.Core.ComplexMove
 public import CoreLean.WilsonLoop.Core.ComplexSecondOrderForm
 public import CoreLean.WilsonLoop.Core.ComplexStageData
 public import CoreLean.WilsonLoop.Core.ComponentCubes
@@ -1076,6 +1082,7 @@ public import CoreLean.WilsonLoop.Core.MomentumShift
 public import CoreLean.WilsonLoop.Core.MomentumSigma
 public import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
 public import CoreLean.WilsonLoop.Core.MoveExcess
+public import CoreLean.WilsonLoop.Core.MoveGaugeBound
 public import CoreLean.WilsonLoop.Core.MovedAverageBond
 public import CoreLean.WilsonLoop.Core.MovedAverageDeviation
 public import CoreLean.WilsonLoop.Core.MovedAverageLevels
@@ -1579,6 +1586,7 @@ public import CoreLean.WilsonLoop.Core.SupportFieldCast
 public import CoreLean.WilsonLoop.Core.SupportFieldRestrict
 public import CoreLean.WilsonLoop.Core.SupportInner
 public import CoreLean.WilsonLoop.Core.SupportLayerData
+public import CoreLean.WilsonLoop.Core.SupportMovedBase
 public import CoreLean.WilsonLoop.Core.SupportMovedMinimiser
 public import CoreLean.WilsonLoop.Core.SupportNumbers
 public import CoreLean.WilsonLoop.Core.SupportNumbersHessian

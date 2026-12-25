@@ -77,8 +77,13 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (P : CubeT
   (𝔱 : TransportRule G C.toScales) (n : ℕ) (hn : n ≤ C.k) (Z Λ : Finset (Site C.size)) (s : ℝ)
   (h : LatticeSymm (C.cellNum n)) (z : BoxPairCentre C n G) [NeZero N]
 
-/-- **The four objects of the box at a pair are defined** at `W = M^n(𝐔)` (Core, `def:box-pair`:
-"Each object is defined when the functions which enter it are defined at their arguments"). -/
+/-- **The objects of the box at a pair are defined** at `W = M^n(𝐔)` (Core, `def:box-pair`:
+"Each object is defined when the functions which enter it are defined at their arguments"):
+`V^r_Λ[𝐔]`, `U^r_0[𝐔]`, `𝔸_0[𝐔]` and `u_0[𝐔]`, that is (i)–(iii).  With them `V_0[𝐔]` of (iv) is
+defined on the bonds of the layer `n`.  On a bond of `𝐁_0` of a layer `i < n` it is an average of
+`e^{ia₀𝔸_0[𝐔]}`, which has to be defined there; this condition is not here, as a pair of regions
+does not know `𝐁_0`: it is a hypothesis of `analyticAt_boxPairReference`, and
+belongs to the conclusion of `prop:box-pair`(iv). -/
 structure IsBoxPairDefined (W : Config N (C.cellNum n)) : Prop where
   /-- `X` and `Λ_X` are regions of `prop:free-data`. -/
   isFreeDataRegion : C.IsFreeDataRegion n hn Z Λ
@@ -107,10 +112,6 @@ structure IsBoxPairDefined (W : Config N (C.cellNum n)) : Prop where
   form : (P.freeSeq n hn Λ).IsComplexAxialMinimiserDefined P.hG Λ P.a₀v 1 1 z.boxRadius z.bound
     ((ComplexData.piecewise (fun i hi ↦ C.bondsWithin i hi Λ)
       (C.complexAverages (P.boxPairConfig 𝔱 n hn Z Λ s h z W)) 1).toLayer _)
-  /-- (iv): the averages of `e^{ia₀𝔸_0[𝐔]}` in `Λ_X` are defined. -/
-  average_form : ∀ i hi, i < n → ∀ b ∈ C.bondsWithin i hi Λ,
-    C.IsAverageDefined i hi (moveC 1 (((C.spacing 0 : ℝ) : ℂ) •
-      P.boxPairForm 𝔱 n hn Z Λ s h z W)) b
 
 variable {P 𝔱 n hn Z Λ s h z}
 
@@ -230,12 +231,14 @@ theorem analyticAt_boxPairGauge (H : P.IsBoxPairDefined 𝔱 n hn Z Λ s h z (W 
     simp only [e]
     exact analyticAt_const
 
-/-- **`V_0[𝐔]` is holomorphic** on the bonds of `𝐁_0`: the bonds of the scale `n` in `X`, and those
-of a lower scale in `Λ_X`. -/
+/-- **`V_0[𝐔]` is holomorphic** where it is defined: on the bonds of the scale `n` in `X`, and on a
+bond of a lower scale at which the average of `e^{ia₀𝔸_0[𝐔]}` is defined. -/
 theorem analyticAt_boxPairReference (H : P.IsBoxPairDefined 𝔱 n hn Z Λ s h z (W e₀))
     (hW : ∀ b ∈ C.bondsWithin n hn Z, AnalyticAt ℂ (fun e ↦ (W e b.1 b.2 : Mat)) e₀)
     {i : ℕ} (hi : i ≤ C.k) (hin : i ≤ n) {b : Fin 4 × Site (C.cellNum i)}
-    (hb : b ∈ C.bondsWithin i hi Z) (hb' : i < n → b ∈ C.bondsWithin i hi Λ) :
+    (hb : b ∈ C.bondsWithin i hi Z)
+    (hb' : i < n → C.IsAverageDefined i hi (moveC 1 (((C.spacing 0 : ℝ) : ℂ) •
+      P.boxPairForm 𝔱 n hn Z Λ s h z (W e₀))) b) :
     AnalyticAt ℂ (fun e ↦ (P.boxPairReference 𝔱 n hn Z Λ s h z (W e) i b.1 b.2 : Mat)) e₀ := by
   obtain rfl | hin := hin.eq_or_lt
   · simp only [boxPairReference, Function.update_self, GaugeTransform.smul_apply, Units.val_mul]
@@ -243,7 +246,7 @@ theorem analyticAt_boxPairReference (H : P.IsBoxPairDefined 𝔱 n hn Z Λ s h z
       (H.analyticAt_boxPairBackground hW hb)).fun_mul
         (inv_analyticAt (H.analyticAt_boxPairGauge hW _))
   · simp only [boxPairReference, Function.update_of_ne hin.ne, Scales.complexAverages_of_le _ hi]
-    refine (H.average_form i hi hin b (hb' hin)).analyticAt (U := fun e ↦ moveC 1
+    refine (hb' hin).analyticAt (U := fun e ↦ moveC 1
       (((C.spacing 0 : ℝ) : ℂ) • P.boxPairForm 𝔱 n hn Z Λ s h z (W e))) fun c _ ↦ ?_
     have hA := analyticAt_pi_iff.1 (analyticAt_pi_iff.1
       (H.analyticAt_boxPairForm hW) c.1) c.2
