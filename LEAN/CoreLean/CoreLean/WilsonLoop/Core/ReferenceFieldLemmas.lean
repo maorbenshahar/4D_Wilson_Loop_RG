@@ -278,20 +278,17 @@ end DomainSeq
 /-! ### The gauge transforms of reference fields and bases -/
 
 variable {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ} {G : GaugeGroup N}
-  {D : DomainSeq S e he R} {D' : DomainSeq S e' he' R'} {hG : G.LieInput} {βd : ℝ}
-  {Y X : Finset (Site S.size)} {t τ : ℝ}
+  {𝔖 : LocalisedSetting he R he' R'} {hG : G.LieInput} {βd t τ : ℝ}
 
-/-- **The gauge transforms of a reference field are reference fields** with the same constant, for a
-set `X` which contains the cubes `Q(x)` of the sites of `Y`. -/
-theorem IsReferenceField.gauge {U : SupportField G X} (h : IsReferenceField D D' hG Y t U)
-    (hQ : ∀ x ∈ Y, D.unitCube x ⊆ X) (u : Site S.size → G.carrier) :
-    IsReferenceField D D' hG Y t (U.gauge u) where
+/-- **The gauge transforms of a reference field are reference fields** with the same constant. -/
+theorem IsReferenceField.gauge {U : SupportField G 𝔖.X} (h : IsReferenceField 𝔖 hG t U)
+    (u : Site S.size → G.carrier) : IsReferenceField 𝔖 hG t (U.gauge u) where
   mem_regularFields := gauge_mem_regularFields h.mem_regularFields u
   regClass := h.regClass.of_eq_gauge (fun x _ ↦ (u x).2) fun μ x hx hx' ↦
     SupportField.eqOnBondsIn_extend_gauge U u (μ, x) (mem_bondsIn.2
-      ⟨hQ x hx (DomainSeq.self_mem_unitCube x), hQ _ hx' (DomainSeq.self_mem_unitCube _)⟩)
+      ⟨𝔖.Y_subset_X hx, 𝔖.Y_subset_X hx'⟩)
   unitGauge x hx := (h.unitGauge x hx).of_eqOnBondsIn_gauge u
-    ((SupportField.eqOnBondsIn_extend_gauge U u).mono (hQ x hx))
+    ((SupportField.eqOnBondsIn_extend_gauge U u).mono (𝔖.unitCube_subset x hx))
 
 /-- **The Hölder condition of `eq:base` is one of `def:local-divergence-form`** at each site `x` of
 `Y`: the first differences of `𝐒` satisfy `HolderBoundOn` for the pairs with the first site `x`, at
@@ -299,13 +296,13 @@ the scale of `b(x)`, with the constant `τ / (a(x) b(x))` and the exponent `½ (
 choice of the cells.  The converse fails in general, as `HolderBoundOn` counts only the pairs whose
 box of cells lies in `X`, and `eq:base` all pairs of sites of `X`. -/
 theorem IsBaseRep.holderBoundOn {U W : Config N S.size} {A : Form1 N S.size}
-    (h : IsBaseRep D D' hG βd Y X τ U A W) {x : Site S.size} (hx : x ∈ Y)
+    (h : IsBaseRep 𝔖 hG βd τ U A W) {x : Site S.size} (hx : x ∈ 𝔖.Y)
     (cell : Fin 4 × Fin 4 → Set (Fin 4 → ℤ)) :
-    HolderBoundOn U X {x} (S.L ^ D'.toDomSeq.sc x) cell (gradU (S.spacing 0 : ℂ) U A)
-      (τ / (D.spacingAt x * D'.spacingAt x)) ((1 + βd) / 2) := by
+    HolderBoundOn U 𝔖.X {x} (S.L ^ 𝔖.D'.toDomSeq.sc x) cell (gradU (S.spacing 0 : ℂ) U A)
+      (τ / (𝔖.D.spacingAt x * 𝔖.D'.spacingAt x)) ((1 + βd) / 2) := by
   intro i y z γ hy hz hγ _ hd _
   obtain rfl := mem_singleton.1 hy
-  have hab := mul_pos (D.spacingAt_pos y) (D'.spacingAt_pos y)
+  have hab := mul_pos (𝔖.D.spacingAt_pos y) (𝔖.D'.spacingAt_pos y)
   rw [div_mul_eq_mul_div, le_div_iff₀' hab, Nat.cast_pow]
   exact (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun i ↦ Ad (U.hol γ)
     (gradU (S.spacing 0 : ℂ) U A i z) - gradU (S.spacing 0 : ℂ) U A i y) i) hab.le).trans
@@ -314,8 +311,8 @@ theorem IsBaseRep.holderBoundOn {U W : Config N S.size} {A : Form1 N S.size}
 /-- **The gauge transforms of a base are bases** with the same constant, over the transformed field
 and with the form `Ad_u 𝐒`, for a gauge transformation with values in `G`. -/
 theorem IsBaseRep.gauge {U W : Config N S.size} {A : Form1 N S.size}
-    (h : IsBaseRep D D' hG βd Y X τ U A W) {u : Site S.size → GLN} (hu : ∀ x, u x ∈ G.carrier) :
-    IsBaseRep D D' hG βd Y X τ (U.gauge u) (AdF1 u A) (W.gauge u) where
+    (h : IsBaseRep 𝔖 hG βd τ U A W) {u : Site S.size → GLN} (hu : ∀ x, u x ∈ G.carrier) :
+    IsBaseRep 𝔖 hG βd τ (U.gauge u) (AdF1 u A) (W.gauge u) where
   eq b hb := by
     simp only [Config.gauge, h.eq b hb, expMul, AdF1]
     rw [← Ad_smul, ← expU_conj]
@@ -335,13 +332,12 @@ theorem IsBaseRep.gauge {U W : Config N S.size} {A : Form1 N S.size}
 
 /-- **The gauge transforms of a base are bases** over the transformed field, with the same constant,
 for a gauge transformation with values in `G`. -/
-theorem IsBase.gauge {U : SupportField G X} {W : Config N S.size}
-    (h : IsBase D D' hG βd Y τ U W) (hΩ : ∀ i, D'.Ω i ⊆ D.Ω i)
-    (hQ : ∀ x ∈ Y, D.unitCube x ⊆ X) (u : Site S.size → G.carrier) :
-    IsBase D D' hG βd Y τ (U.gauge u) (W.gauge fun x ↦ (u x : GLN)) :=
+theorem IsBase.gauge {U : SupportField G 𝔖.X} {W : Config N S.size} (h : IsBase 𝔖 hG βd τ U W)
+    (u : Site S.size → G.carrier) :
+    IsBase 𝔖 hG βd τ (U.gauge u) (W.gauge fun x ↦ (u x : GLN)) :=
   let ⟨_, hA⟩ := h
   ⟨_, (hA.gauge fun x ↦ (u x).2).congr (SupportField.eqOnBondsIn_extend_gauge U u).symm
-    (.refl _ _) hΩ hQ⟩
+    (.refl _ _)⟩
 
 end WilsonLoop
 
