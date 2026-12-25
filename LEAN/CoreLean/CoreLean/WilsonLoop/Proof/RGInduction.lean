@@ -20,6 +20,7 @@ public import CoreLean.WilsonLoop.Core.MinimiserPairs
 public import CoreLean.WilsonLoop.Core.OldRegionField
 public import CoreLean.WilsonLoop.Core.OneLoopWindow
 public import CoreLean.WilsonLoop.Core.ROperationMean
+public import CoreLean.WilsonLoop.Core.RegionIndicatorComponents
 public import CoreLean.WilsonLoop.Core.SeedData
 public import CoreLean.WilsonLoop.Core.SeedExponentiation
 public import CoreLean.WilsonLoop.Core.SpacePairsNear
@@ -574,6 +575,10 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- cubes (lem:step-constant-locality)
   have _ := @CubeSystem.cascadeRegion_eq_iff_touchComponents
   have _ := @CubeSystem.pieceRegion_eq_iff_of_agree
+  -- the indicator of the region as a product over the components, and over the treated components
+  -- of a label (lem:region-components, def:component-measure)
+  have _ := @CubeSystem.regionIndicator_eq_mul_prod_touchComponents
+  have _ := @Label.AreSmallOld.regionIndicator_eq_mul_prod
   have _ := @HistoryTests.stepZeta_eq_prod_touchComponents
   have _ := @Label.glue_mem_newRegions
   have _ := @Density.HistoryIndexing.glues_step_of_le

@@ -1193,6 +1193,7 @@ public import CoreLean.WilsonLoop.Core.RegOnCube
 public import CoreLean.WilsonLoop.Core.RegionBounds
 public import CoreLean.WilsonLoop.Core.RegionBoxBonds
 public import CoreLean.WilsonLoop.Core.RegionCells
+public import CoreLean.WilsonLoop.Core.RegionIndicatorComponents
 public import CoreLean.WilsonLoop.Core.RegularDataBridge
 public import CoreLean.WilsonLoop.Core.RegularDataClosed
 public import CoreLean.WilsonLoop.Core.RegularDataLayers
