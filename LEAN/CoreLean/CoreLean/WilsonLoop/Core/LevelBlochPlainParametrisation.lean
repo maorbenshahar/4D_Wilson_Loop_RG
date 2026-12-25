@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ConstraintJacobian
 public import CoreLean.WilsonLoop.Core.GaugeFixedParametrisation
 public import CoreLean.WilsonLoop.Core.LevelBlochGaugeFixing
 public import CoreLean.WilsonLoop.Core.LevelBlochParametrisation
+public import CoreLean.WilsonLoop.Core.LevelBlochPlainKernel
 public import CoreLean.WilsonLoop.Core.LevelBlochPlainSetting
 public import CoreLean.WilsonLoop.Core.LevelOperatorsCast
 public import CoreLean.WilsonLoop.Core.StepGammaCosets
@@ -46,15 +47,15 @@ there.  This file states, near `B = 0` at the fields `U(B)` of the window
   "the axial slice has the Faddeev–Popov determinant one").
 
 The covariance is proved from the identity at a fixed field
-(`levelBlochPlainStep_comp_levelBlochGaugeAction`, in `PlainCovariance`), and so is the difference
-of the constraints (`levelBlochStep_sub_levelBlochPlainStep`, in `LevelTwoLinearParts`); the
-invertibility of
-`(L q)_O` from the value `L⁻³` of `L q` at `B = 0` and its continuity; the norm of the axial gauge
-fixing from the identity at a fixed field
-(`norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction`, in `LevelBlochPlainSetting`).  The
-others are sorried.  From them the file proves that the plain setting is a linear setting on the
-block (`eventually_isLinearGaugeSetting_levelBlochPlain_windowConfig`) and that `𝒫_O`, `t A_O` are a
-gauge-fixed parametrisation of it
+(`levelBlochPlainStep_comp_levelBlochGaugeAction`, in `PlainCovariance`), and so are the difference
+of the constraints (`levelBlochStep_sub_levelBlochPlainStep`, in `LevelTwoLinearParts`) and the
+range of `𝒫_O` (`range_levelBlochPlainParametrisation`, in `LevelBlochPlainKernel`); the
+invertibility of `(L q)_O` from the value `L⁻³` of `L q` at `B = 0` and its continuity; the norm of
+the axial gauge fixing from the identity at a fixed field
+(`norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction`, in `LevelBlochPlainSetting`).  The top
+representation is sorried.  From them the file proves that the plain setting is a linear setting
+on the block (`eventually_isLinearGaugeSetting_levelBlochPlain_windowConfig`) and that `𝒫_O`,
+`t A_O` are a gauge-fixed parametrisation of it
 (`eventually_exists_isGaugeFixedParametrisation_levelBlochPlainParametrisation`); with the
 identities of `LevelBlochPlainSetting` they give the plain parametrisation of the blocks
 (`eventually_exists_hasBlochPlainParametrisation_windowConfig`, in
@@ -326,22 +327,19 @@ theorem eventually_isLinearGaugeSetting_levelBlochPlain_windowConfig [ConnectedS
       inner_pos := hSB.inner_pos
       surjective_Q := hsurjB }
 
-/-! ### The top representation on the block -/
-
 /-- **The parametrisation covers the kernel of the plain constraint on the block** (Core
 `def:unit-average`(iii): `C` maps the functions on the star bonds onto the solutions of the linear
 constraint; Supplement `S-prop:current-terms`(b)): in the regime, on every torus of the chain, at
 every level `j ≤ n`, every label `q` of `T^{(n+1)}` and every coset `𝒪 ≠ ℤp` of `q`, near
 `B = 0`, `range 𝒫_O = ker M_O`.
 
-`M 𝒫 = 0` at a real average (`levelPlainStep_comp_levelPlainParametrisation`), and the average of
-the data of the level at `U(B)` is real near `B = 0`
-(`eventually_isRealRegime_levelUnitData_chainLandauConfig`, its field `isRealUnitAverage`); the
-identity passes to the block where `𝒫` commutes with `T_p`; `𝒫_O` is injective
-(`adjoint_levelBlochStarInclusion_comp_levelBlochPlainParametrisation`), and the dimensions agree:
-`M_O` is onto (`eventually_surjective_levelBlochPlainStep_windowConfig`) and `ι_O ⊕ k_O` splits the
-block of the bonds of `T^{(j)}`, `k_O` being relabelled by `e_O` as the block of the bonds of
-`T^{(j+1)}`. -/
+Near `B = 0` the field `U(B)` of the window is invariant under `T_p`
+(`eventually_isTopTranslationInvariant_windowConfig`) and has its values in `G`
+(`eventually_isGField_levelLandauConfig`), and the average of the data of the level at `U(B)` is
+real (`eventually_isRealRegime_levelUnitData_chainLandauConfig`, its field `isRealUnitAverage`); at
+such a field `range 𝒫_O = ker M_O` (`range_levelBlochPlainParametrisation`: `M_O 𝒫_O = 0`, `𝒫_O` is
+a graph over the star bonds, and `M_O` is injective on the central bonds, where it is the invertible
+block `(L q)_O`). -/
 theorem eventually_range_levelBlochPlainParametrisation_windowConfig [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
         ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
@@ -350,12 +348,16 @@ theorem eventually_range_levelBlochPlainParametrisation_windowConfig [ConnectedS
                 (P.windowConfig n m q B)) =
               LinearMap.ker (P.levelBlochPlainStep n m j hj (planeWave q) O
                 (P.windowConfig n m q B)) := by
-  have _ := @levelPlainStep_comp_levelPlainParametrisation
-  have _ := @adjoint_levelBlochStarInclusion_comp_levelBlochPlainParametrisation
-  have _ := @levelBlochStarInclusion_comp_adjoint_add_levelBlochCentralInclusion_comp_adjoint
-  have _ := @eventually_surjective_levelBlochPlainStep_windowConfig
-  have _ := @eventually_isRealRegime_levelUnitData_chainLandauConfig
-  sorry
+  filter_upwards [eventually_isTopTranslationInvariant_windowConfig,
+    eventually_isRealRegime_levelUnitData_chainLandauConfig] with P hinv hR n m j hj q O _
+  filter_upwards [hinv n m q,
+    (tendsto_planeWaveAverage_nhds_zero _ q).eventually
+      (P.eventually_isGField_levelLandauConfig n m n le_rfl),
+    (tendsto_planeWaveAverage_nhds_zero _ q).eventually (hR n m ⟨j, Nat.lt_succ_of_le hj⟩)]
+    with B hU hGB hRB
+  exact range_levelBlochPlainParametrisation O hGB hU hRB.isRealUnitAverage
+
+/-! ### The top representation on the block -/
 
 /-- **The top representation on the block** (Supplement `S-lem:top-representation`,
 `S-prop:current-terms`(b): "`⟨B', Δ^{(k)}(U, 0) B'⟩ = ⟨B', Δ_k B'⟩ + 𝐆^{(2)}(B')`"; Core

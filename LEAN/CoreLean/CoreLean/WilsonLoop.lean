@@ -874,6 +874,7 @@ public import CoreLean.WilsonLoop.Core.LevelBlochFunctional
 public import CoreLean.WilsonLoop.Core.LevelBlochGaugeFixing
 public import CoreLean.WilsonLoop.Core.LevelBlochNormalisationAnalytic
 public import CoreLean.WilsonLoop.Core.LevelBlochParametrisation
+public import CoreLean.WilsonLoop.Core.LevelBlochPlainKernel
 public import CoreLean.WilsonLoop.Core.LevelBlochPlainParametrisation
 public import CoreLean.WilsonLoop.Core.LevelBlochPlainSetting
 public import CoreLean.WilsonLoop.Core.LevelBlochTranslations
@@ -2285,6 +2286,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.ExtendByZeroSplitting
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiberChart
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Ker
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.GraphParametrisation
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Intertwine
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Annihilates
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Charpoly.Eigs
