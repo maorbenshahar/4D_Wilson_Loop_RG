@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.ParamLocR
+public import CoreLean.RetainedContinuationIndependence
 public import CoreLean.RetainedCubePairOperatorLocality
 public import CoreLean.RetainedSupportContinuedBackgroundOfGrid
 public import CoreLean.WilsonLoop.Core.ExpansionFamily
@@ -17,15 +18,22 @@ same: they read the base only on the bonds from the sites within one fine spacin
 
 ## Main statements
 
+For two bases which agree on the bonds of a domain:
+
+* `CoreLean.RetainedVariational.LandauCriticalFieldOn.congr_of_eqOn_bondsOf`,
+  `inLandauGauge_congr_of_eqOn_bondsOf`: they have the same Landau critical fields, also for two
+  reference data which agree on the layers of the domain, and the same forms in the Landau gauge.
+* `CoreLean.RetainedVariational.retainedLinearisingConstraint_congr`: they have the same relative
+  average `𝖷(A)`.
+
 For two bases which agree at the sites of `nearD S (S.ef ⁻¹' ΩD)`:
 
 * `CoreLean.RetainedVariational.LandauCriticalFieldOn.congr_base`, `IsExpansionFamilyOn.congr_base`,
   `IsExpansionUniqueOn.congr_base`: they have the same Landau critical fields and expansion
   families.
 * `CoreLean.RetainedVariational.inLandauGauge_congr_of_nearD`, `landauFieldNorm_congr_of_nearD`,
-  `retainedLinearisingConstraint_congr`, `dfw_congr_of_nearD`, `ds2_d1_congr_of_nearD`,
-  `lap_congr_of_nearD`: the same for the Landau gauge, the norm `‖A‖_{∞,*}`, the relative average
-  `𝖷(A)` and the derivatives of a form on the support.
+  `dfw_congr_of_nearD`, `ds2_d1_congr_of_nearD`, `lap_congr_of_nearD`: the same for the Landau
+  gauge, the norm `‖A‖_{∞,*}` and the derivatives of a form on the support.
 
 For two bases which agree on the blocks of the determining set:
 
@@ -133,32 +141,39 @@ theorem landauFieldNorm_congr_of_nearD (hU : ∀ i x, x ∈ nearD S (S.ef ⁻¹'
     landauFieldNorm U w A = landauFieldNorm U' w A := by
   simp only [landauFieldNorm, dfw_congr_of_nearD hU fun x hx ↦ eq_zero_of_piF1_eq hA hx]
 
+omit [NeZero N] in
+/-- The divergence `D^*_U A` of a form reads the configuration on the bonds where the form is not
+`0`. -/
+theorem Ds1_congr_of_eqOn_support {n : ℕ} {a : ℂ} {U U' : Config N n} {A : Form1 N n}
+    (h : ∀ i x, A i x ≠ 0 → U i x = U' i x) : Ds1 a U A = Ds1 a U' A := by
+  funext x
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  by_cases hA : A i (x - unit n i) = 0
+  · simp [Dbw, hA, Ad]
+  · simp only [Dbw, Config.val, Bool.false_eq_true, ite_false, h _ _ hA]
+
+/-- **The Landau gauge of a form on a domain reads the base on the bonds of the domain** (Core,
+`def:landau-gauge`(ii), `lem:continuation-independence`), by upstream's
+`retained_continuation_scalar_operators`. -/
+theorem inLandauGauge_congr_of_eqOn_bondsOf (hΩ : S.IsWide ΩD) (hm : 2 ≤ S.mM)
+    (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    (hU : ∀ i, ∀ x ∈ bondsOf (S.ef ⁻¹' ΩD) i, U i x = U' i x)
+    (hA : piF1 hG (S.ef ⁻¹' ΩD) A = A) :
+    InLandauGauge S hG ΩD U A ↔ InLandauGauge S hG ΩD U' A := by
+  have hR := (retained_continuation_scalar_operators hG ΩD
+    (retained_landau_wide_domain_conditions ΩD hΩ).1 hRM hm U U' hU).2.2.2.1
+  have hD : Ds1 (aC S) U A = Ds1 (aC S) U' A := Ds1_congr_of_eqOn_support fun i x h ↦
+    hU i x (by_contra fun hx ↦ h (eq_zero_of_piF1_eq_of_not_bondOf hA hx))
+  simp only [InLandauGauge, hR, hD]
+
 /-- **The Landau gauge of a form on the support reads the base near the support** (Core,
 `def:landau-gauge`(ii) with the Dirichlet domain). -/
 theorem inLandauGauge_congr_of_nearD (hΩ : S.IsWide ΩD) (hm : 2 ≤ S.mM)
     (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
     (hU : ∀ i x, x ∈ nearD S (S.ef ⁻¹' ΩD) → U i x = U' i x)
     (hA : piF1 hG (S.ef ⁻¹' ΩD) A = A) :
-    InLandauGauge S hG ΩD U A ↔ InLandauGauge S hG ΩD U' A := by
-  have hW := (retained_landau_wide_domain_conditions ΩD hΩ).1
-  have hQp := Qpseq_local' (by exact_mod_cast hRM) (hn_of_mM S hm)
-    (fun x hx ↦ hW x x hx (by rw [dinf_self'']; omega)) hW
-    fun i x hx _ ↦ hU i x (mem_nearD_of_mem hx)
-  have hD : retainedFluctuationDs hG ΩD U A = retainedFluctuationDs hG ΩD U' A := by
-    simp only [retainedFluctuationDs, LinearMap.comp_apply, hA]
-    funext x
-    by_cases hx : x ∈ S.ef ⁻¹' ΩD
-    · have h : Ds1L (aC S) U A x = Ds1L (aC S) U' A x := by
-        simp only [Ds1L_apply, Ds1, Dbw, Config.val, Bool.false_eq_true, ite_false,
-          hU _ _ (sub_unit_mem_nearD hx _)]
-      change (S.ef ⁻¹' ΩD).indicator (fun y ↦ piProj hG (Ds1L (aC S) U A y)) x =
-        (S.ef ⁻¹' ΩD).indicator (fun y ↦ piProj hG (Ds1L (aC S) U' A y)) x
-      rw [Set.indicator_of_mem hx, Set.indicator_of_mem hx, h]
-    · change (S.ef ⁻¹' ΩD).indicator (fun y ↦ piProj hG (Ds1L (aC S) U A y)) x =
-        (S.ef ⁻¹' ΩD).indicator (fun y ↦ piProj hG (Ds1L (aC S) U' A y)) x
-      rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem hx]
-  rw [inLandauGauge_iff_retainedFluctuationDs hA, inLandauGauge_iff_retainedFluctuationDs hA,
-    LinearMap.comp_apply, LinearMap.comp_apply, hD, RsD_local hG hU hQp 1]
+    InLandauGauge S hG ΩD U A ↔ InLandauGauge S hG ΩD U' A :=
+  inLandauGauge_congr_of_eqOn_bondsOf hΩ hm hRM (fun i x hx ↦ hU i x (mem_nearD_of_mem hx.1)) hA
 
 /-- **The relative average `𝖷(A)` on the layers of the support reads the base on the bonds of the
 support** (Core, `eq:landau-constraint`, `lem:average`(ii)). -/
@@ -178,25 +193,35 @@ theorem retainedLinearisingConstraint_congr (hΩ : S.IsWide ΩD) (hm : 2 ≤ S.m
       (c.val.ac : ℂ) • Qseq S _ _ U' A c.val)
   rw [hQ, hR c.val]
 
+/-- **The Landau critical fields of a domain read the base on the bonds of the domain**, and the
+reference data on the layers of the domain (Core, `thm:critical`(ii),
+`lem:continuation-independence`, `thm:support`). -/
+theorem LandauCriticalFieldOn.congr_of_eqOn_bondsOf {V V' : LBond S → GLN} (hΩ : S.IsWide ΩD)
+    (hm : 2 ≤ S.mM) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    (hU : ∀ i, ∀ x ∈ bondsOf (S.ef ⁻¹' ΩD) i, U i x = U' i x)
+    (hV : ∀ c ∈ retainedLayerBonds S ΩD, V c = V' c) (h : LandauCriticalFieldOn S hG ΩD V U B A) :
+    LandauCriticalFieldOn S hG ΩD V' U' B A where
+  piF1_eq := h.piF1_eq
+  mem_lie := h.mem_lie
+  inLandauGauge := (inLandauGauge_congr_of_eqOn_bondsOf hΩ hm hRM hU h.piF1_eq).1 h.inLandauGauge
+  supportedCriticalField := by
+    rw [← restrictSupport_congr (U := AverageHolo.moveC U (aC S • A))]
+    · exact h.supportedCriticalField
+    · intro μ x hx
+      change _ * U μ x = _ * U' μ x
+      rw [hU μ x hx]
+  constraint_eq := by
+    rw [← retainedLinearisingConstraint_congr hΩ hm hRM fun i x hx hx' ↦ hU i x ⟨hx, hx'⟩,
+      h.constraint_eq, retained_supported_principal_constraint_congr_base ΩD hΩ hRM V V' hV]
+
 /-- **The Landau critical fields read the base near the support**, and the reference data on the
 layers of the support (Core, `thm:support`, `thm:critical`). -/
 theorem LandauCriticalFieldOn.congr_base {V V' : LBond S → GLN} (hΩ : S.IsWide ΩD) (hm : 2 ≤ S.mM)
     (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
     (hU : ∀ i x, x ∈ nearD S (S.ef ⁻¹' ΩD) → U i x = U' i x)
     (hV : ∀ c ∈ retainedLayerBonds S ΩD, V c = V' c) (h : LandauCriticalFieldOn S hG ΩD V U B A) :
-    LandauCriticalFieldOn S hG ΩD V' U' B A where
-  piF1_eq := h.piF1_eq
-  mem_lie := h.mem_lie
-  inLandauGauge := (inLandauGauge_congr_of_nearD hΩ hm hRM hU h.piF1_eq).1 h.inLandauGauge
-  supportedCriticalField := by
-    rw [← restrictSupport_congr (U := AverageHolo.moveC U (aC S • A))]
-    · exact h.supportedCriticalField
-    · intro μ x hx
-      change _ * U μ x = _ * U' μ x
-      rw [hU μ x (mem_nearD_of_mem hx.1)]
-  constraint_eq := by
-    rw [← retainedLinearisingConstraint_congr hΩ hm hRM fun i x hx _ ↦ hU i x (mem_nearD_of_mem hx),
-      h.constraint_eq, retained_supported_principal_constraint_congr_base ΩD hΩ hRM V V' hV]
+    LandauCriticalFieldOn S hG ΩD V' U' B A :=
+  h.congr_of_eqOn_bondsOf hΩ hm hRM (fun i x hx ↦ hU i x (mem_nearD_of_mem hx.1)) hV
 
 /-- The expansion families read the base near the support, and the reference data on its layers. -/
 theorem IsExpansionFamilyOn.congr_base {V V' : LBond S → GLN} (hΩ : S.IsWide ΩD) (hm : 2 ≤ S.mM)

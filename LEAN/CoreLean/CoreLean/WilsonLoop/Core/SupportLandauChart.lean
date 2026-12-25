@@ -123,9 +123,13 @@ structure IsSupportLandauChart (S : SeqDom) (hG : G.LieInput) (W Ω : Set Torus[
     (hΩ : S.IsWide Ω) (V₀ : LBond S → Matˣ) (U₀ : Cfg[S])
     (D : Forms[S] → retainedLayerBonds S Ω → Mat)
     (F₀ : lieForms (n := SequenceAverages.N0 S) hG → Forms[S]) (r a C a₅ : ℝ) : Prop where
+  /-- `Ω` is a part of the support. -/
   subset : Ω ⊆ W
+  /-- The block size is at least `L²`. -/
   two_le_mM : 2 ≤ S.mM
+  /-- The separation `R M` of the domains is at least `2L`. -/
   two_mul_L_le : 2 * S.L ≤ S.R * S.L ^ S.mM
+  /-- `U₀` has values in `G`. -/
   isGField : IsGField G U₀
   /-- The projections `R` of the two domains are equal. -/
   rsD_eq : RsD S hG (fun _ ↦ True) logM U₀ 1 (S.ef ⁻¹' Ω) =
@@ -137,7 +141,9 @@ structure IsSupportLandauChart (S : SeqDom) (hG : G.LieInput) (W Ω : Set Torus[
     (retainedSupportedComparisonSolution (S := S) hG Ω U₀ V₀ D F₀ B)
   /-- The background field of the inner domain is its Landau critical field. -/
   landau : IsInnerLandauChart hG a₅ S Ω U₀ V₀ D F₀ r
+  /-- The constant of the bounds is not negative. -/
   nonneg : 0 ≤ C
+  /-- The radius of the rows is in the domain where `e^{iB}` has the logarithm `B`. -/
   le_log_two : r ≤ Real.log 2
 
 namespace IsSupportLandauChart
@@ -242,7 +248,7 @@ theorem isLandauFamilyOn (hUG : IsGField G U) (hρ : ρ < r) :
         (retained_landau_wide_domain_conditions W h.isWide).1 hUG hU _).trans
           (mul_le_mul_of_nonneg_left hn (by norm_num))
   real B hB := (h.landauCriticalFieldOn hB.1 (hB.2.trans_lt hρ)).congr_of_eqOn_bondsOf h.isWide
-    h.two_le_mM h.two_mul_L_le fun i x hx ↦ (hU i x hx).symm
+    h.two_le_mM h.two_mul_L_le (fun i x hx ↦ (hU i x hx).symm) fun _ _ ↦ rfl
 
 /-- **A small Landau critical field of the support is the moved form** (Core, `thm:critical`(ii) on
 a support), at every continuation. -/
@@ -252,7 +258,7 @@ theorem eq_movedForm (hρ : ρ < r) (hB₆ : 0 ≤ B₆) (hs : (50 * B₆ + 2 * 
   have hr := hB.2.trans_lt hρ
   have hBc := fun c ↦ G.lie_subset_lieC (hB.1 c)
   have hC := h.nonneg
-  have hA₀ := hA'.congr_of_eqOn_bondsOf h.isWide h.two_le_mM h.two_mul_L_le hU
+  have hA₀ := hA'.congr_of_eqOn_bondsOf h.isWide h.two_le_mM h.two_mul_L_le hU fun _ _ ↦ rfl
   rw [← sub_add_cancel A (ℰ B), h.landauCriticalFieldOn_add_iff hB.1 hr] at hA₀
   have h₀ := (h.landauCriticalFieldOn_add_iff hB.1 hr).1 (h.landauCriticalFieldOn hB.1 hr)
   have hsm : (50 * B₆ + 2 * C) * ‖B‖ ≤ a₅ :=

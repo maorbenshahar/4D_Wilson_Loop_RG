@@ -25,9 +25,6 @@ these bonds.
 * `CoreLean.RetainedVariational.relativeAverage_congr`: the relative average `𝖷(A)` on a layer bond
   of a wide domain reads the configuration and the form on the bonds of the domain only.
 * `CoreLean.RetainedVariational.landauCriticalFieldOn_add_exterior_iff`: the equivalence.
-* `CoreLean.RetainedVariational.LandauCriticalFieldOn.congr_of_eqOn_bondsOf`,
-  `inLandauGauge_congr_of_eqOn_bondsOf`: the Landau critical fields of a domain read the
-  configuration on the bonds of the domain only.
 
 ## Implementation notes
 
@@ -121,52 +118,6 @@ theorem relativeAverage_congr (hΩ : S.IsWide Ω) (hm : 2 ≤ S.mM)
     (fun x hx ↦ hW x x hx (by rw [dinf_self'']; omega)) hW hrow hpos
   exact Bseq_congr_of_coneB hn j i _ (ConeB_mono (fun μ z hz ↦
     ⟨hU μ z hz, congrArg (aC S • ·) (hA μ z hz)⟩) _ _ _ hcone)
-
-/-! ### The Landau critical fields read the domain -/
-
-omit [NeZero N] in
-/-- The divergence `D^*_U A` of a form reads the configuration on the bonds where the form is not
-`0`. -/
-theorem Ds1_congr_of_eqOn_support {n : ℕ} {a : ℂ} {U U' : Config N n} {A : Form1 N n}
-    (h : ∀ i x, A i x ≠ 0 → U i x = U' i x) : Ds1 a U A = Ds1 a U' A := by
-  funext x
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  by_cases hA : A i (x - unit n i) = 0
-  · simp [Dbw, hA, Ad]
-  · simp only [Dbw, Config.val, Bool.false_eq_true, ite_false, h _ _ hA]
-
-/-- **The Landau gauge of a form supported on a domain reads the configuration on the bonds of the
-domain** (Core, `def:landau-gauge`(ii), `lem:continuation-independence`), by upstream's
-`retained_continuation_scalar_operators`. -/
-theorem inLandauGauge_congr_of_eqOn_bondsOf (hW : S.IsWide W) (hm : 2 ≤ S.mM)
-    (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM) (hU : ∀ i, ∀ x ∈ bondsOf (S.ef ⁻¹' W) i, U i x = U' i x)
-    (hA : piF1 hG (S.ef ⁻¹' W) A = A) :
-    InLandauGauge S hG W U A ↔ InLandauGauge S hG W U' A := by
-  have hR := (retained_continuation_scalar_operators hG W
-    (retained_landau_wide_domain_conditions W hW).1 hRM hm U U' hU).2.2.2.1
-  have hD : Ds1 (aC S) U A = Ds1 (aC S) U' A := Ds1_congr_of_eqOn_support fun i x h ↦
-    hU i x (by_contra fun hx ↦ h (eq_zero_of_piF1_eq_of_not_bondOf hA hx))
-  simp only [InLandauGauge, hR, hD]
-
-/-- **The Landau critical fields of a domain read the configuration on the bonds of the domain**
-(Core, `thm:critical`(ii), `lem:continuation-independence`).  Compare
-`LandauCriticalFieldOn.congr_base`, which asks for equality at all bonds from the sites next to the
-domain. -/
-theorem LandauCriticalFieldOn.congr_of_eqOn_bondsOf (hW : S.IsWide W) (hm : 2 ≤ S.mM)
-    (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM) (hU : ∀ i, ∀ x ∈ bondsOf (S.ef ⁻¹' W) i, U i x = U' i x)
-    (h : LandauCriticalFieldOn S hG W V₀ U B A) : LandauCriticalFieldOn S hG W V₀ U' B A where
-  piF1_eq := h.piF1_eq
-  mem_lie := h.mem_lie
-  inLandauGauge := (inLandauGauge_congr_of_eqOn_bondsOf hW hm hRM hU h.piF1_eq).1 h.inLandauGauge
-  supportedCriticalField := by
-    rw [← restrictSupport_congr (U := AverageHolo.moveC U (aC S • A))]
-    · exact h.supportedCriticalField
-    · intro i x hx
-      change _ * U i x = _ * U' i x
-      rw [hU i x hx]
-  constraint_eq := by
-    rw [← retainedLinearisingConstraint_congr hW hm hRM fun i x hx hx' ↦ hU i x ⟨hx, hx'⟩,
-      h.constraint_eq]
 
 /-! ### The rows of the bonds off the inner domain -/
 

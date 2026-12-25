@@ -36,7 +36,8 @@ given on the bonds of `W` only.  For `R` less is needed, and it holds there:
 * `CoreLean.BlockFormDirichlet.RsD_eq_of_subset_of_ne_univ`: `R` is the same for two nested domains,
   neither of which is the torus, at a gauge field with unitary averaging transports in `G^c`.
 * `CoreLean.BlockFormDirichlet.exists_RsD_eq_of_fieldBounds`: `R` is the same for two nested domains
-  at every gauge field which is regular with a small constant on the larger one.
+  at every gauge field which is regular with a small constant on the larger one, unless only the
+  larger one is the torus.
 
 ## References
 
@@ -231,7 +232,11 @@ theorem _root_.CoreLean.Lattices.SeqDom.IsWide.mono {S : SeqDom}
 
 /-- **The projection `R` of two nested domains at a field regular on the larger one** (Core,
 `lem:nested-dirichlet`): for wide domains `Ω ⊆ Ω'` and a gauge field with the bounds
-`eq:base-setting` on `Ω'` with a small constant.  Nothing is asked of the field beyond `Ω'`. -/
+`eq:base-setting` on `Ω'` with a small constant.  Nothing is asked of the field beyond `Ω'`.
+
+The case where `Ω'` is the torus and `Ω` is not is excluded by hypothesis, as the invertibility of
+`Δ'` on the torus needs another argument (`unitG'_of_ne_univ`).  If both are the torus, there is
+nothing to prove. -/
 theorem exists_RsD_eq_of_fieldBounds {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set Matˣ)) {L : ℕ} (hL : 3 ≤ L) :
     ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, S.L = L → 2 ≤ S.mM → 2 * S.L ≤ S.R * S.L ^ S.mM →
