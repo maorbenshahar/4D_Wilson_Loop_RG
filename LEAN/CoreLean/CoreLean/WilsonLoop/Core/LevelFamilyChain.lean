@@ -3,6 +3,7 @@ module
 public import CoreLean.ZoneFull
 public import CoreLean.WilsonLoop.Core.ActivityTermConstants
 public import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
+public import CoreLean.WilsonLoop.Core.CoverGridMap
 public import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
 public import CoreLean.WilsonLoop.Core.FluctuationIntegralTheorem
 public import CoreLean.WilsonLoop.Core.JacobianDomainTerms
@@ -361,6 +362,13 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   -- cut-off, and the integral is the one of these terms (`eq:localised-action`)
   have _ := @eventually_exp_torusExponent_eq
   have _ := @eventually_ofReal_levelFluctIntegral_eq
+  -- the agreement of two tori on the small domains is the invariance under a grid map (Core
+  -- `def:grid-maps`, `thm:small-field-step`(ii)): the covering of the tori is one on such a domain,
+  -- and a pair corresponds to its pull-back
+  have _ := @Cover.IsCover.exists_gridMap
+  have _ := @Cover.IsCover.isLocDomain_image
+  have _ := @Cover.fineSet_cover
+  have _ := @Cover.pairCorr_pullPair
   sorry
 
 /-- **The families of the levels on the regular minimal configurations** (Core
