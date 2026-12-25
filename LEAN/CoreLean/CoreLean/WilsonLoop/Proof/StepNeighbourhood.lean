@@ -78,7 +78,9 @@ transformations with values in `G`.
 * **The second entry** is of a size `γ ∈ [0, 𝖺_n)` in divergence form at the scale `n`
   (`HasDivergenceSize`): the five numbers are less than `𝖺_n`.  It is measured in the units of
   the fine spacing `a₀` of the scales: the current of a configuration enters as `current a₀`
-  (`ofCurrent_mem_stepNbhd`); the current at the spacing `1` is `a₀³` times it.
+  (`ofCurrent_mem_stepNbhd`), as in the dressed loops of the run (`IsEnsembleDressedAt`).  [WL]
+  writes the same conditions in the units of the fine lattice, in which the current is
+  `a₀³ current a₀`.
 * The configuration `U` is any configuration on the torus; [WL] takes the real configurations of
   the step.
 
@@ -555,6 +557,17 @@ theorem mk_mem_stepNbhdPoints {βd cF a : ℝ} {V : GField G C.size}
     (hq : q ∈ stepNbhd G C.toScales βd cF k a V.toConfig univ) :
     (q, o) ∈ t.stepNbhdPoints βd cF a :=
   ⟨V, hV, hq⟩
+
+/-- **The pair of a background with its current, with the outer variables, is a pair of
+`stepNbhdPoints`** when it lies in `𝒮_k(U)` about the background ([WL] `sec:carried-complex`(b)):
+the background at a field of the support is a real configuration of the step. -/
+theorem ofCurrent_mem_stepNbhdPoints {βd cF a : ℝ} {c : ℂ} (hG : G.LieInput) {x : t.Field}
+    (hx : t.integrand x ≠ 0)
+    (h : PairOn.ofCurrent c hG univ (t.backgroundConfig x) ∈
+      stepNbhd G C.toScales βd cF k a (t.backgroundConfig x) univ) :
+    (PairOn.ofCurrent c hG univ (t.backgroundConfig x), t.outerVariables x) ∈
+      t.stepNbhdPoints βd cF a :=
+  t.mk_mem_stepNbhdPoints (t.mem_realPoints_of_integrand_ne_zero hx) h
 
 /-- **The reference data is a point of `𝒮_k(1)`** ([WL] `def:dressed-loop`(iii)), for a positive
 radius and `c_F > 0`. -/

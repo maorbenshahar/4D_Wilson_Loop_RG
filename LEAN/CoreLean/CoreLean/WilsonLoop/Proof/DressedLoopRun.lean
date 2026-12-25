@@ -120,9 +120,13 @@ remainders `eq:step-remainder`), and the insertion bound `eq:insertion-bound`, f
   run data whose numbers satisfy the Core's hypotheses at every step (`RunData.IsStepNumbers`), the
   setting of `isStepGaugeInvariant_carriedLoop_of_pos` (`Proof/NumeratorIntegral.lean`).
 * **The spacing of the current.**  The insertions are evaluated at the pair of the background with
-  its current in the units of the fine lattice (`a = 1`): [WL] `def:dressed-loop`(iii) gives the
-  domain and the functions "in the units of the fine lattice", and the insertions at the later steps
-  are "the same function of the configuration and of the current, both in fine units".
+  its current at the fine spacing `a₀ = L^{-k}` of the scales of the run (`Scales.spacing 0`), the
+  physical units in which the Core's sets of pairs measure the second entry (`HasDivergenceSize`,
+  and the sets `𝒮_n(U)` of `eq:space-of-step`, `stepNbhd`).  [WL] `def:dressed-loop`(iii) gives
+  the domain and the functions "in the units of the fine lattice", where the current is
+  `J_fine = a₀³ J`; the two descriptions differ by the dilation by `a₀`, which is the same at all
+  the steps of the run, so that the insertions at the later steps are "the same function of the
+  configuration and of the current" in either.
 * **The unit constant** `u_⋆` of the remainders is [WL]'s `2⁸ K_D Λ_*` (`unitConstant`).
 
 ## References
@@ -590,8 +594,9 @@ variable {tube : Tube PC.toTubeClass} {K : ℕ}
 chain run `R` on the torus of the setting `S`: the loop carried to every term of `ϱ^h_n` is a
 dressed loop of the step `n` for the loops of the ensemble `𝒞` on the lattice `𝕋_q` of the order
 `K - q` read on the fine lattice, with their representations, the constants `c`, the bounds of the
-run (`runBounds`), the current in the units of the fine lattice (the spacing `1`; [WL]
-`def:dressed-loop`(iii): "in the units of the fine lattice"), and the normalisation
+run (`runBounds`), the current at the fine spacing `a₀` of the scales of the run (the units of
+`stepNbhd`; [WL] `def:dressed-loop`(iii) writes it in the units of the fine lattice, a dilation of
+these), and the normalisation
 `Π_i Π_{j ≤ n} κ_j(C_i, χ_i)` of the step factors of the construction `rg`. -/
 def IsEnsembleDressedAt (rg : RGConstruction G L) (R : PC.ChainRun G tube K)
     (hS : S.tube = tube ∧ S.K = K) {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (q : ℕ)
@@ -599,7 +604,7 @@ def IsEnsembleDressedAt (rg : RGConstruction G L) (R : PC.ChainRun G tube K)
     (hG : G.LieInput) (n : ℕ) (hn : n ≤ S.k) : Prop :=
   S.IsDressedAt (R.runData ⟨S, hS⟩) R.β R.x (S.ensembleObservable hq E)
     (S.measurable_ensembleObservable hq E) (fun c ↦ E.loops[c].2.toUnitaryRep) (S.loopPath hq E)
-    c.toDressedLoopConstants (S.runBounds c R.x E n) 1 hG
+    c.toDressedLoopConstants (S.runBounds c R.x E n) (S.cubeSystem.toScales.spacing 0 : ℂ) hG
     (rg.ensembleStepFactor S.K q S.tube.gbar E n) n hn
 
 /-- **The ensemble is dressed at the step `0`** ([WL], the remark after `def:dressed-loop`), with
@@ -611,7 +616,7 @@ theorem isEnsembleDressedAt_zero (rg : RGConstruction G L) (R : PC.ChainRun G tu
   unfold IsEnsembleDressedAt
   rw [RGConstruction.ensembleStepFactor_zero]
   exact S.isDressedAt_zero _ _ _ _ (S.ensembleObservable_eq_leadingWord hq E) _
-    (S.runBounds_nonneg c R.x E h) 1 hG h
+    (S.runBounds_nonneg c R.x E h) _ hG h
 
 /-- **The background with its current lies in its own set `𝒮_n(U_n)`** ([WL]
 `sec:carried-complex`(b), its last sentence: "for `γ` small the pair of `U_{k+1}` and its current
@@ -623,10 +628,14 @@ support, the pair of the background `U_n` with its current lies in `𝒮_n(U_n)`
 torus, with the radius `𝖺_n = ½ c_𝖿 min(α_{0,n}, α_{1,n})`.
 
 The current is taken at the fine spacing `a₀` of the scales of the run, the units in which
-`stepNbhd` measures the second entry.  [WL] works on the term without large-field regions
-(`sec:carried-complex`).  Its proof: `|U_n(∂p) - 1| ≤ 2 B₃ ε_n L^{-2n}` at every fine plaquette
-(Core `lem:old-tests`(ii)) and `a_n³ |J_n| ≤ C_J K_b ε̄_n` (Core `lem:critical-current`), and
-`ε_n / 𝖺_n → 0` as `γ → 0`; then `ofCurrent_mem_stepNbhd` (with `α = 0`, `K = 0`, `ψ = 0`). -/
+`stepNbhd` measures the second entry and in which the dressed loops of the run evaluate their
+insertions (`IsEnsembleDressedAt`): with `CoreTerm.ofCurrent_mem_stepNbhdPoints` it puts the pair
+of the clause `ofCurrent_mem_stepSpace` of `DressedLoopForm.IsDressed` among the pairs of
+`stepNbhdPoints`, on the terms without large-field regions.  [WL] works on the term without
+large-field regions (`sec:carried-complex`).  Its proof: `|U_n(∂p) - 1| ≤ 2 B₃ ε_n L^{-2n}` at
+every fine plaquette (Core `lem:old-tests`(ii)) and `a_n³ |J_n| ≤ C_J K_b ε̄_n` (Core
+`lem:critical-current`), and `ε_n / 𝖺_n → 0` as `γ → 0`; then `ofCurrent_mem_stepNbhd` (with
+`α = 0`, `K = 0`, `ψ = 0`). -/
 theorem exists_ofCurrent_mem_stepNbhd [NeZero L] (PC : ParameterConstants L) {cf cF : ℝ}
     (hcf : 0 < cf) (hcF : 0 < cF) (βd : ℝ) :
     ∃ γ₀ : ℝ, 0 < γ₀ ∧
@@ -735,6 +744,7 @@ theorem exists_isEnsembleDressedAt_succ [NeZero L] (PC : ParameterConstants L)
   have _ := @smul_stepNbhd
   have _ := @CoreTerm.smul_mem_stepNbhdPoints
   have _ := @exists_ofCurrent_mem_stepNbhd
+  have _ := @CoreTerm.ofCurrent_mem_stepNbhdPoints
   sorry
 
 /-- **[WL] `cor:dressed-every-step`, dressed loops at every step, structural part**: under the
