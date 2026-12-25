@@ -23,6 +23,7 @@ public import CoreLean.WilsonLoop.Core.SeedData
 public import CoreLean.WilsonLoop.Core.SeedExponentiation
 public import CoreLean.WilsonLoop.Core.SpacePairsNear
 public import CoreLean.WilsonLoop.Core.SpaceStabilityII
+public import CoreLean.WilsonLoop.Core.SpacingsWeightedDistance
 public import CoreLean.WilsonLoop.Core.StepBeta
 public import CoreLean.WilsonLoop.Core.StepConstantLocality
 public import CoreLean.WilsonLoop.Core.StepFluctIntegrable
@@ -668,6 +669,17 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.RChoice.ChainHyp.exists_chainOuterMember_eq_of_hasSupportBackgroundField
   have _ := @Label.RChoice.ChainHyp.exists_chainOuterMember_eq
   have _ := @Label.RChoice.ChainHyp.exists_chainBoxMember_eq
+  -- the comparison of the members of the chain (sec:chain-estimates): the setting of the text for a
+  -- localised sequence, in which the spacing and the unit change slowly in the weighted distance,
+  -- the weighted sums compose, and the exponential pays for the ratio of the spacing and the unit
+  -- (lem:collar-geometry (i), (ii), (iv)), for lem:chain-link
+  have _ := @DomainSeq.localisedSetting
+  have _ := @LocalisedSetting.spacingAt_le_mul_exp
+  have _ := @LocalisedSetting.unitAt_le_mul_exp
+  have _ := @DomainSeq.localisedSeq_sep_le
+  have _ := @DomainSeq.sum_one_add_siteDist_pow_mul_exp_le
+  have _ := @DomainSeq.weightedSum_weightedSum_le
+  have _ := @LocalisedSetting.exp_neg_siteDist_le
   sorry
 
 end WilsonLoop
