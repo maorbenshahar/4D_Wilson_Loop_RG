@@ -1,21 +1,28 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ComponentLocality
 public import CoreLean.WilsonLoop.Core.ConstructionROperation
+public import CoreLean.WilsonLoop.Core.HistoryFactorGauge
 public import CoreLean.WilsonLoop.Core.OperationIntegrandGauge
 public import CoreLean.WilsonLoop.Core.RIntegratedMean
+public import CoreLean.WilsonLoop.Core.StepRunInvariance
 
 /-!
-# The operation `𝐑` keeps the gauge invariance of the terms of a density — `thm:r-operation`
+# The step and the operation `𝐑` keep the gauge invariance of the terms — `thm:r-operation`
 
 The property `GaugeAction.IsRunInvariant` (`Core/GaugeActionAE.lean`) is what an induction along the
 run carries for the proof of Core `lem:step-term` (`Continuum Limit Drafts/BALABAN_CORE.tex`,
 "The identity of the step"): the state of a term transforms with its fields under the gauge
 transformations of its label, and its integrand, and the integrand times a further factor, are
 invariant at almost every field.  This file proves that the operation `𝐑` of the construction, which
-integrates the old fields of the first class out, keeps it.
+integrates the old fields of the first class out, keeps it, and that the step `F T` with the factor
+of the history does, from the statement that the step `T` keeps it
+(`Density.exists_isRunInvariant_stepComponentForm`, `sorry`).
 
 ## Main statements
 
+* `Density.exists_isRunInvariant_stepOptComponentForm`: the terms of `F T ϱ` have the property, with
+  the factor which the step carries, if those of `ϱ` have it.
 * `Density.exists_isRunInvariant_rCoreMeanForm`: the terms of `𝐑ϱ` have the property, with the
   factor which the operation carries, if those of `ϱ` have it.
 
@@ -31,7 +38,8 @@ integrates the old fields of the first class out, keeps it.
 
 ## References
 
-* Core, `lem:step-term`, `def:r-operation`, `thm:r-operation`, `def:density`(iv), `thm:inductive`.
+* Core, `lem:step-term`, `thm:step-density`, `def:r-operation`, `thm:r-operation`,
+  `def:density`(iv), `thm:inductive`.
 * [WL], `prop:step-identity`, `eq:carried-step`.
 -/
 
@@ -53,6 +61,32 @@ open DensityTerm.ComponentForm
 
 variable [NeZero N] {ϱ : Density C G n} {c : DensityConstants C G}
   {F : ∀ i, (ϱ.term i).ComponentForm} {W : ∀ i, (ϱ.term i).Field → ℂ}
+
+/-- **The step with the factor of the history keeps the gauge invariance of the terms** (Core,
+`lem:step-term`, `thm:step-density`; [WL] `prop:step-identity`, `eq:history-factor`): if the terms
+of `ϱ` have actions with which they are invariant, together with the factors `W`, the terms of
+`F T ϱ` have such actions, together with the factors which the step carries.  The labels are
+separated, the step data carry the forms `F` of the terms and bounded factors
+(`StepData.FactorHyp`), and the setting is that of `thm:minimiser`.  The step `T` keeps the property
+(`exists_isRunInvariant_stepComponentForm`, `sorry`), and the factor of the history is invariant
+(`CoreTerm.isInvariant_historyFactor`). -/
+theorem exists_isRunInvariant_stepOptComponentForm {hk : n < C.k}
+    (hF : ∀ i, ∃ a : (F i).GaugeAction, a.IsRunInvariant (W i)) (hW : ∀ i, Measurable (W i))
+    (hl : ∀ i, (F i).StateLocal) (hℓ : ∀ i, (ϱ.term i).label.Separated)
+    (hS : c.historyTests.MinimiserSetting c.minimiser c.hr c.hG c.eMc) (s : ℝ)
+    {σ : Option (ϱ.StepData c hk)} (hσ : ∀ τ ∈ σ, τ.FactorHyp)
+    (hσF : ∀ τ ∈ σ, ∀ i, τ.componentForm i = F i) (p : ((ϱ.stepOpt σ).mulFactor s).Index) :
+    ∃ a : (stepOptComponentForm s σ p).GaugeAction, a.IsRunInvariant (stepOptFactor W σ p) := by
+  refine forall_stepOpt (p := fun σ p ↦ ∃ a : (stepOptComponentForm s σ p).GaugeAction,
+    a.IsRunInvariant (stepOptFactor W σ p)) (fun σ h p ↦ ?_) p
+  obtain ⟨_, ha⟩ := hσF σ h p.1 ▸ hF p.1
+  obtain ⟨-, ⟨_, hB, hN⟩, hΩ, hϑ⟩ := hσ σ h p.1
+  obtain ⟨_, h⟩ := exists_isRunInvariant_stepComponentForm σ p hB hN hϑ (hΩ _) (hℓ p.1)
+    (hσF σ h p.1 ▸ hl p.1) (hW p.1) ha
+  exact ⟨_, h.mulIntegrand _ (CoreTerm.isInvariant_historyFactor h.stateCovariant
+    ((ϱ.term p.1).hasAxialBackground_newStepTerm c _ _ _ _ _ _ _) n.succ_pos
+    (Label.step_separated _ (σ.setting p.1).hLR (hℓ p.1)) hS
+    ((ϱ.term p.1).isCutoff_newStepTerm c _ _ _ _ _ _ _).eq_zero s).isAEInvariant⟩
 
 /-- **The operation `𝐑` keeps the gauge invariance of a term** (for the operation of Core
 `def:r-operation`, `thm:r-operation`; [WL] `eq:carried-step`): if a positive term of a fresh density
