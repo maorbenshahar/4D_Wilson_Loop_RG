@@ -1627,6 +1627,7 @@ public import CoreLean.WilsonLoop.Core.SuccessiveSequences
 public import CoreLean.WilsonLoop.Core.SummationNumbers
 public import CoreLean.WilsonLoop.Core.SupportBackgroundBase
 public import CoreLean.WilsonLoop.Core.SupportBackgroundField
+public import CoreLean.WilsonLoop.Core.SupportBackgroundReblock
 public import CoreLean.WilsonLoop.Core.SupportBridge
 public import CoreLean.WilsonLoop.Core.SupportComparisonCritical
 public import CoreLean.WilsonLoop.Core.SupportContinuation
@@ -1640,6 +1641,7 @@ public import CoreLean.WilsonLoop.Core.SupportLandauChartExists
 public import CoreLean.WilsonLoop.Core.SupportLayerData
 public import CoreLean.WilsonLoop.Core.SupportMovedBase
 public import CoreLean.WilsonLoop.Core.SupportMovedMinimiser
+public import CoreLean.WilsonLoop.Core.SupportMovedMinimiserExists
 public import CoreLean.WilsonLoop.Core.SupportNumbers
 public import CoreLean.WilsonLoop.Core.SupportNumbersHessian
 public import CoreLean.WilsonLoop.Core.SupportPlusNeighbourhood
