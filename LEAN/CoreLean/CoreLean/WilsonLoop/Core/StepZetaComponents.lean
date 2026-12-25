@@ -216,6 +216,15 @@ theorem biUnion_refine_touchComponents :
   conv_rhs => rw [← biUnion_touchComponents Ωᶜ]
   simp only [mem_biUnion, mem_refine, id]
 
+variable (Ω) in
+/-- **The cubes of `𝗌_{n+1}` in a union `D`, off the region `Ω`, divide into those of the
+components** of the complement of `Ω`. -/
+theorem refine_sdiff_refine_eq_biUnion (D : Finset (C.r (ord + 1) hk).Idx) :
+    rf D \ rf Ω = (touchComponents Ωᶜ).biUnion fun X ↦ rf (D ∩ X) := by
+  simp only [refine_inter, ← inter_biUnion, biUnion_refine_touchComponents]
+  ext c
+  simp
+
 /-- The points of `𝖯¹ \ Ω` in the cubes of a component of the complement of `Ω`. -/
 theorem gaugePointsOff_eq_biUnion :
     ℓ.gaugePointsOff hk P Ω = (touchComponents Ωᶜ).biUnion fun X ↦
@@ -279,19 +288,6 @@ theorem zetaTerm_eq_prod {P Q : Finset (C.s (n + 1) hk).Idx}
   have hP4 : enlargeIter 4 (meet (C.s (n + 1) hk) (C.r (n + 1) hk) P) ⊆ Ωᶜ := by
     rw [← h, Label.compl_newΩ]
     exact subset_union_left.trans subset_union_right
-  -- the cubes of `𝗌_{n+1}` in a union `D`, off the region, divide into those of the components
-  have hdiv : ∀ D : Finset (C.r (n + 1) hk).Idx,
-      refine (C.s (n + 1) hk) (C.r (n + 1) hk) D \ refine (C.s (n + 1) hk) (C.r (n + 1) hk) Ω =
-        (touchComponents Ωᶜ).biUnion fun X ↦
-          refine (C.s (n + 1) hk) (C.r (n + 1) hk) (D ∩ X) := fun D ↦ by
-    ext c
-    simp only [mem_sdiff, mem_refine, mem_biUnion, mem_inter]
-    constructor
-    · rintro ⟨hc, hc'⟩
-      obtain ⟨X, hX, hcX⟩ := exists_mem_touchComponents (mem_compl.2 hc')
-      exact ⟨X, hX, hc, hcX⟩
-    · rintro ⟨X, hX, hc, hcX⟩
-      exact ⟨hc, mem_compl.1 ((isTouchClosed_of_mem_touchComponents hX).subset hcX)⟩
   have hdisj : ∀ D : Finset (C.r (n + 1) hk).Idx,
       (touchComponents Ωᶜ : Set (Finset (C.r (n + 1) hk).Idx)).PairwiseDisjoint fun X ↦
         refine (C.s (n + 1) hk) (C.r (n + 1) hk) (D ∩ X) := fun D ↦
@@ -305,9 +301,12 @@ theorem zetaTerm_eq_prod {P Q : Finset (C.s (n + 1) hk).Idx}
     have hd : ∀ c ∈ _, c ∉ refine (C.s (n + 1) hk) (C.r (n + 1) hk) Ω := fun c hc hcΩ ↦
       mem_compl.1 (mem_refine.1 (hΩ' hc)) (mem_refine.1 hcΩ)
     exact ⟨sdiff_eq_self_of_disjoint (disjoint_left.2 hd), fun c hc ↦ mem_sdiff.2 ⟨hD hc, hd c hc⟩⟩
-  rw [zetaTerm_eq, (hoff hP hPΩ).1, (hoff hQ hQΩ).1, hdiv, hdiv, Label.gaugePointsOff_eq_biUnion,
-    softTerm_biUnion _ _ _ (hdisj _) ((hoff hP hPΩ).2.trans (hdiv _).subset),
-    softTerm_biUnion _ _ _ (hdisj _) ((hoff hQ hQΩ).2.trans (hdiv _).subset),
+  rw [zetaTerm_eq, (hoff hP hPΩ).1, (hoff hQ hQΩ).1, Label.refine_sdiff_refine_eq_biUnion,
+    Label.refine_sdiff_refine_eq_biUnion, Label.gaugePointsOff_eq_biUnion,
+    softTerm_biUnion _ _ _ (hdisj _)
+      ((hoff hP hPΩ).2.trans (Label.refine_sdiff_refine_eq_biUnion Ω _).subset),
+    softTerm_biUnion _ _ _ (hdisj _)
+      ((hoff hQ hQΩ).2.trans (Label.refine_sdiff_refine_eq_biUnion Ω _).subset),
     TransportRule.gaugeFixingWeight_biUnion _ _ _ _ _ fun X hX X' hX' hne ↦
       disjoint_pointsIn hk ((disjoint_of_mem_touchComponents hX hX' hne).mono inter_subset_right
         inter_subset_right),

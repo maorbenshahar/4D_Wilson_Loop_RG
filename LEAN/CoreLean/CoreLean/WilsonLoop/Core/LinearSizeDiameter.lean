@@ -73,36 +73,6 @@ theorem dist_centre_le_size {s : ℝ} (hs : 0 < s) {N : ℕ} [NeZero N] {X : Fin
   rw [div_le_iff₀ hs] at h
   linarith
 
-/-- The distance of the centres of two cubes on the torus is at least the side times the distance of
-their indices on the circle, in every coordinate. -/
-theorem side_mul_cd_le_dist_centre {s : ℝ} (hs : 0 < s) {N : ℕ} [NeZero N] (c c' : Fin 4 → ZMod N)
-    (μ : Fin 4) : s * Blocks.cd (c μ - c' μ) ≤ dist (centre s N c) (centre s N c') := by
-  refine le_trans ?_ (dist_le_pi_dist (centre s N c) (centre s N c') μ)
-  have hsN : s * N ≠ 0 := mul_ne_zero hs.ne' (Nat.cast_ne_zero.2 (NeZero.ne N))
-  -- the difference of the centres is `s t` with the integer `t` of the class of `c μ - c' μ`
-  set t : ℤ := (c μ).val - (c' μ).val with ht
-  have hsub : centre s N c μ - centre s N c' μ = ((s * t : ℝ) : AddCircle (s * N)) := by
-    change ((s * (c μ).val : ℝ) : AddCircle (s * N)) -
-      ((s * (c' μ).val : ℝ) : AddCircle (s * N)) = _
-    rw [← AddCircle.coe_sub, ht]
-    push_cast
-    ring_nf
-  set k : ℤ := round ((s * N)⁻¹ * (s * t)) with hk
-  have hclass : c μ - c' μ = ((t - k * N : ℤ) : ZMod N) := by
-    rw [ht]
-    push_cast
-    simp
-  rw [dist_eq_norm, hsub, AddCircle.norm_eq, ← hk, hclass]
-  have hcd : (Blocks.cd ((t - k * N : ℤ) : ZMod N) : ℝ) ≤ |((t - k * N : ℤ) : ℝ)| := by
-    have := Blocks.cd_intCast_le (N := N) (t - k * N)
-    rw [← Int.cast_abs, Int.abs_eq_natAbs]
-    exact_mod_cast this
-  calc s * (Blocks.cd ((t - k * N : ℤ) : ZMod N) : ℝ) ≤ s * |((t - k * N : ℤ) : ℝ)| := by gcongr
-    _ = |s * t - k * (s * N)| := by
-      rw [← abs_of_pos hs, ← abs_mul, abs_of_pos hs]
-      push_cast
-      ring_nf
-
 namespace WilsonLoop.CubeGrid
 
 variable {n : ℕ} [NeZero n] {g : CubeGrid n} {X : Finset g.Idx} {c c' : g.Idx} {D : ℕ}
@@ -112,7 +82,8 @@ variable {n : ℕ} [NeZero n] {g : CubeGrid n} {X : Finset g.Idx} {c c' : g.Idx}
 theorem near_of_linSize_le (hX : Cubes.IsConn X) (hD : g.linSize X ≤ D) (hc : c ∈ X)
     (hc' : c' ∈ X) : Cubes.Near (D + 1) c c' := Cubes.near_iff.2 fun μ ↦ by
   have hs : (0 : ℝ) < g.side := by exact_mod_cast g.side_pos
-  have h := (side_mul_cd_le_dist_centre hs c c' μ).trans (dist_centre_le_size hs hX hc hc')
+  have h := ((dist_centre_apply hs c c' μ).symm.trans_le
+    (dist_le_pi_dist _ _ μ)).trans (dist_centre_le_size hs hX hc hc')
   rw [← linSize_eq_size g hX] at h
   have := (le_of_mul_le_mul_left h hs).trans (add_le_add_left hD 1)
   exact_mod_cast this
