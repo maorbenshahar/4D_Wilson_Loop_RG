@@ -43,6 +43,8 @@ This file proves (b)–(e) and assembles them with `HasSupportBackgroundField` i
   (c).
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.retainedBaseFieldBounds_chainOuterSeq_supportPlus`:
   (d).
+* `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.hasCollar_chainOuterInter`: `𝒴 ∩ W` has the collar of
+  `def:support` for the outer part.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.isMinimal_restrict_chainOuter`: (e).
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.isSupportBackgroundBase_chainOuter`: a continuation of
   `U_{n,Λ}` is a base of the background field of the outer part on `𝒴 ∩ W`.
@@ -215,6 +217,22 @@ theorem retainedBaseFieldBounds_chainOuterSeq_supportPlus
     hU ▸ (H.isMinimal_chainBoxMember HUn).1.1
   exact restrict_mem_regularFields_of_subset subset_union_left h
 
+/-- **`𝒴 ∩ W` has the collar of `def:support` for the outer part** (Core, the remark after
+`def:chain-members`): `𝒴 ∩ W` is the support `chainOuterInterSupport` of the outer part at the
+support `W` of the sequence of the label at the numbers of `thm:minimiser`
+(`BoundaryParams.IsOfMinimiser.exists_support_toDomainSeq_eq_support`), and a support has the
+collar since `R₂ M₁ ≥ 2`. -/
+theorem hasCollar_chainOuterInter (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn) :
+    (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).HasCollar
+      (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) := by
+  have h𝔟 := H.isOfMinimiser
+  obtain ⟨W, hW⟩ := h𝔟.exists_support_toDomainSeq_eq_support ℓ
+  have hc : (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).HasCollar
+      (ℓ.chainOuterRegion P ρ.treated ∩ W.sites) :=
+    (hρ.chainOuterInterSupport hL 𝔟.M₁_le 𝔟.eMc_add_two_le (h𝔟.M₁_eq ▸ K'.M₁_pos)
+      h𝔟.eM₁_le_eM h𝔟.R₂_mul_M₁_le W).hasCollar K'.two_le_R₂_mul_M₁
+  rwa [hW] at hc
+
 /-- **The restriction of `U_{n,Λ}` to `𝒴 ∩ W` is a minimal configuration of the outer part for
 `𝖵^Λ_𝒴`** (Core, the proof of `prop:chain-identities`(i): `prop:comparison` "applies with the new
 sequence as the first, the outer part of the cut sequence as the second, with the support `𝒴`,
@@ -241,26 +259,12 @@ theorem isMinimal_restrict_chainOuter (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁
     IsMinimal 𝔟.hr (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le)
       (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) 𝔟.hG 𝔟.a₀v (hρ.chainOuterAverages 𝔟 hL V VΛ)
       (SupportField.restrict (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) U) := by
-  have h𝔟 := H.isOfMinimiser
-  have hM₁ := h𝔟.M₁_eq
-  have hRM := h𝔟.R₂_mul_M₁_le
-  have he₁ := h𝔟.eM₁_le_eM
-  have hM₂ : 2 ≤ K'.R₂ * C.L ^ K'.eM₁ := K'.two_le_R₂_mul_M₁
-  obtain ⟨W, hW⟩ := h𝔟.exists_support_toDomainSeq_eq_support ℓ
   -- `U_{n,Λ}` continued by its datum, whose averages are `𝖵^Λ_𝒴`
   set X := (hρ.chainBoxMember 𝔟 hL V VΛ).extend (ℓ.chainBoxData P ρ.treated V VΛ).background
   have hYW₁ : ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support ⊆ ℓ.chainNewSupport ρ.treated :=
     inter_subset_right.trans (ℓ.support_subset_supportPlus.trans subset_union_left)
   rw [SupportField.restrict_congr_of_subset hYW₁ (V' := X)
     (hU.trans (SupportField.restrict_extend _ _).symm)]
-  -- the collar of `𝒴 ∩ W` (that of `W⁺ ∪ 𝒵` is `hasCollar_chainNewSupport`)
-  have hWY : (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).HasCollar
-      (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) := by
-    have hc : (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).HasCollar
-        (ℓ.chainOuterRegion P ρ.treated ∩ W.sites) :=
-      (hρ.chainOuterInterSupport hL 𝔟.M₁_le 𝔟.eMc_add_two_le (hM₁ ▸ K'.M₁_pos) he₁ hRM
-        W).hasCollar hM₂
-    rwa [hW] at hc
   -- `U_{n,Λ}` is critical for the new sequence
   have hcrit : IsCritical 𝔟.hr (hρ.chainNewSeq hL) (ℓ.chainNewSupport ρ.treated) 𝔟.hG 𝔟.a₀v
       (ℓ.chainBoxData P ρ.treated V VΛ)
@@ -270,7 +274,8 @@ theorem isMinimal_restrict_chainOuter (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁
       (H.isMinimal_chainBoxMember HUn)
   exact HU.minimalOrbit.criticalOrbit.isMinimal_restrict_of_Ω_subset
     (hρ.chainOuterSeq_Ω_subset_chainNewSeq_Ω hL 𝔟.M₁_le 𝔟.eMc_add_two_le) HUn.two_mul_L_le
-    HU.two_mul_L_le H.hasCollar_chainNewSupport hWY hYW₁ HU.containsLayerBlocks hcrit
+    HU.two_mul_L_le H.hasCollar_chainNewSupport H.hasCollar_chainOuterInter hYW₁
+    HU.containsLayerBlocks hcrit
     (restrict_mem_fieldsWithData_averages 𝔟.hr _ _ X) H.ε₁_pos.le H.ε₁_le_a₁v
     (H.isRegularData_outer.mono_set (inter_subset_inter subset_rfl ℓ.support_subset_supportPlus))
 

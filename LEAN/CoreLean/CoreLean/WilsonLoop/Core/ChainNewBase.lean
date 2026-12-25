@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.Core.HistoryRegular
 public import CoreLean.WilsonLoop.Core.RegularFieldsRestrict
 public import CoreLean.WilsonLoop.Core.SupportBackgroundBase
 public import CoreLean.WilsonLoop.Core.SupportComparisonCritical
+public import CoreLean.WilsonLoop.Core.SupportMovedMinimiser
 
 /-!
 # The base of the identity (ii) of the chain — `prop:chain-identities`(ii) on `W ∪ 𝒵`
@@ -42,8 +43,9 @@ Here (ii) is formed with the Dirichlet domain `W ∪ 𝒵` (a support of the new
   `ChainHyp.hasCollar_chainNewSupport`: `W ∪ 𝒵` and `W⁺ ∪ 𝒵` have the collar of `def:support`.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.retainedBaseFieldBounds_chainNewSeq_chainNewSupport`:
   the bounds `eq:base-setting` of a continuation of `U_n` on `W⁺ ∪ 𝒵`.
-* `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.isMinimal_restrict_chainNew`: the restriction of
-  `U_n` to `W ∪ 𝒵` is minimal for `𝖵^n`.
+* `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.isMinimal_restrict_chainNew`,
+  `ChainHyp.isMinimal_restrict_chainBoxMember`: the restrictions of `U_n` and `U_{n,Λ}` to `W ∪ 𝒵`
+  are minimal for `𝖵^n` and `𝖵^Λ`.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.isSupportBackgroundBase_chainNew`: a continuation of
   `U_n` is a base of the background field of the new sequence on `W ∪ 𝒵`.
 
@@ -221,23 +223,33 @@ theorem isMinimal_restrict_chainNew (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ �
     IsMinimal 𝔟.hr (hρ.chainNewSeq hL) (ℓ.support ∪ ℓ.treatedRegion ρ.treated) 𝔟.hG 𝔟.a₀v
       (ρ.newData V Vn)
       (SupportField.restrict (ℓ.support ∪ ℓ.treatedRegion ρ.treated) U) := by
-  -- `U_n` continued by its datum
-  set X := (ρ.chainNewMember 𝔟 hL hρ V Vn).extend (ρ.newData V Vn).background
   have hYW : ℓ.support ∪ ℓ.treatedRegion ρ.treated ⊆ ℓ.chainNewSupport ρ.treated :=
     union_subset_union_left ℓ.support_subset_supportPlus
-  rw [SupportField.restrict_congr_of_subset hYW (V' := X)
+  rw [SupportField.restrict_congr_of_subset hYW
+    (V' := (ρ.chainNewMember 𝔟 hL hρ V Vn).extend (ρ.newData V Vn).background)
     (hU.trans (SupportField.restrict_extend _ _).symm)]
-  have hmin := H.isMinimal_chainNewMember HUn
-  have hcrit : IsCritical 𝔟.hr (hρ.chainNewSeq hL) (ℓ.chainNewSupport ρ.treated) 𝔟.hG 𝔟.a₀v
-      (ρ.newData V Vn) (SupportField.restrict (ℓ.chainNewSupport ρ.treated) X) := by
-    rw [SupportField.restrict_extend]
-    exact HUn.minimalOrbit.isCritical_of_isMinimal H.ε₁_pos.le H.ε₁_le_a₁v H.isRegularData_new
-      hmin
-  exact HU.minimalOrbit.criticalOrbit.isMinimal_restrict_of_Ω_subset (fun _ ↦ subset_rfl)
-    HUn.two_mul_L_le HU.two_mul_L_le H.hasCollar_chainNewSupport H.hasCollar_chainNewUnion hYW
-    HU.containsLayerBlocks hcrit
-    (HU.containsLayerBlocks.restrict_extend_mem_fieldsWithData 𝔟.hr hYW hmin.1.2)
-    H.ε₁_pos.le H.ε₁_le_a₁v (H.isRegularData_new.mono_set hYW)
+  exact HUn.minimalOrbit.isMinimal_restrict_extend HU.minimalOrbit.criticalOrbit HUn.two_mul_L_le
+    H.hasCollar_chainNewSupport H.hasCollar_chainNewUnion hYW HU.containsLayerBlocks H.ε₁_pos.le
+    H.ε₁_le_a₁v H.isRegularData_new (H.isMinimal_chainNewMember HUn)
+
+/-- **The restriction of `U_{n,Λ}` to `W ∪ 𝒵` is minimal for `𝖵^Λ`** (Core, `lem:support` for the
+new sequence and the supports `W ∪ 𝒵 ⊂ W⁺ ∪ 𝒵`, as in `isMinimal_restrict_chainNew`):
+`U_{n,Λ}` is minimal on `W⁺ ∪ 𝒵` (`isMinimal_chainBoxMember`, `HUn`), and its restriction to
+`W ∪ 𝒵`, continued by the datum, is minimal by `thm:minimiser`(ii) on `W ∪ 𝒵` (`HU`), the data
+`𝖵^Λ` being regular there with `ε₁ ≤ a^v_1` (H1). -/
+theorem isMinimal_restrict_chainBoxMember (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+    (HU : (hρ.chainNewSeq hL).MinimiserUniquenessHyp 𝔟.hr
+      (ℓ.support ∪ ℓ.treatedRegion ρ.treated) 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
+    (HUn : (hρ.chainNewSeq hL).MinimiserUniquenessHyp 𝔟.hr (ℓ.chainNewSupport ρ.treated) 𝔟.hG
+      𝔟.a₀v 𝔟.a₁v B₃) :
+    IsMinimal 𝔟.hr (hρ.chainNewSeq hL) (ℓ.support ∪ ℓ.treatedRegion ρ.treated) 𝔟.hG 𝔟.a₀v
+      (ℓ.chainBoxData P ρ.treated V VΛ)
+      (SupportField.restrict (ℓ.support ∪ ℓ.treatedRegion ρ.treated)
+        ((hρ.chainBoxMember 𝔟 hL V VΛ).extend (ℓ.chainBoxData P ρ.treated V VΛ).background)) :=
+  HUn.minimalOrbit.isMinimal_restrict_extend HU.minimalOrbit.criticalOrbit HUn.two_mul_L_le
+    H.hasCollar_chainNewSupport H.hasCollar_chainNewUnion
+    (union_subset_union_left ℓ.support_subset_supportPlus) HU.containsLayerBlocks H.ε₁_pos.le
+    H.ε₁_le_a₁v H.isRegularData_box (H.isMinimal_chainBoxMember HUn)
 
 /-- **A continuation of `U_n` is a base of the background field of the new sequence on `W ∪ 𝒵`**
 (Core, the proof of `prop:chain-identities`(ii), "`thm:background-field` applies to the new
