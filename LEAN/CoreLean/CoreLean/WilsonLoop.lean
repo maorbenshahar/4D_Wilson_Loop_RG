@@ -878,6 +878,7 @@ public import CoreLean.WilsonLoop.Core.LevelOperatorsNearOne
 public import CoreLean.WilsonLoop.Core.LevelOperatorsOne
 public import CoreLean.WilsonLoop.Core.LevelOperatorsSpacing
 public import CoreLean.WilsonLoop.Core.LevelOrderZeroFamily
+public import CoreLean.WilsonLoop.Core.LevelOrderZeroStep
 public import CoreLean.WilsonLoop.Core.LevelPolarisation
 public import CoreLean.WilsonLoop.Core.LevelRegularFamily
 public import CoreLean.WilsonLoop.Core.LevelRegularTerms

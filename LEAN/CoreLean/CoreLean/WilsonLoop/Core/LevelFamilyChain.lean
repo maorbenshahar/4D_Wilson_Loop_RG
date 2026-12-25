@@ -11,6 +11,7 @@ public import CoreLean.WilsonLoop.Core.JacobianLevelPassage
 public import CoreLean.WilsonLoop.Core.JacobianRatioBridge
 public import CoreLean.WilsonLoop.Core.LevelCubeSystem
 public import CoreLean.WilsonLoop.Core.LevelFamilyIdentity
+public import CoreLean.WilsonLoop.Core.LevelOrderZeroStep
 public import CoreLean.WilsonLoop.Core.LevelSmallFieldStep
 public import CoreLean.WilsonLoop.Core.LevelStepData
 public import CoreLean.WilsonLoop.Core.LinearisedFormBridge
@@ -437,6 +438,8 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   have _ := @ZeroCouplingSetting.IsLevelStep.exists_fluctStep
   have _ := @ZeroCouplingSetting.eventually_exists_stepData_one
   have _ := @ZeroCouplingSetting.levelStepCouplings_withD
+  -- the statement on the order zero for the same step, with the same constants and the bound `E₀`
+  have _ := @ZeroCouplingSetting.exists_levelStep
   -- and the hypotheses of the continuity in the couplings (`thm:small-field-step`(v))
   have _ := @ZeroCouplingSetting.cont_levelStepCouplings
   have _ := @ZeroCouplingSetting.continuousAt_stepCutoff
