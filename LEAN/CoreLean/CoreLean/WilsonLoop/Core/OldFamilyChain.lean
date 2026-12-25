@@ -35,6 +35,8 @@ difference `𝐄_fl = 𝐄 - 𝐄_0` of the whole family and the family of order
 * `ZeroCouplingSetting.HasStepFamilyChainOn.hasFluctFamilyChainOn`: the differences of the whole
   families and the families of order zero, on the regular minimal configurations of a level, are
   families of regular terms which give the fluctuation integral there.
+* `ZeroCouplingSetting.hasStepFamilyChainOver_iff`: over a discrete space of parameters the families
+  are those of `HasStepFamilyChainOn` at each of its points.
 * `ZeroCouplingSetting.exists_isOldFamilyChain`: **the old families of a step exist** for small
   radii `α₀`, `α₁`, with the bound `E₀` of the given families, and are continuous in the parameter.
 * `ZeroCouplingSetting.IsStepFamilyOn.exp_levelTotal_sub`: the differences of the totals of an old
@@ -263,7 +265,8 @@ are on the tori `𝕋_m, 𝕋_{m+1}, …` families `𝐄_h` of regular terms of 
 constants `α`, which for every `h` give the step functional at `g(h)`, `β(h)`, on the set `𝒰` of
 each torus (`IsStepFamilyOn`) and near `B = 0` (`IsFamilyOf`), and agree on the small domains; and
 they are continuous in `h` at the real pairs.  At one `h` it is `HasStepFamilyChainOn`
-(`HasStepFamilyChainOver.at_point`). -/
+(`HasStepFamilyChainOver.at_point`), and for a discrete space of parameters it says no more than
+this at every `h` (`hasStepFamilyChainOver_iff`). -/
 def HasStepFamilyChainOver (P : ZeroCouplingSetting G L) (K : RegularFamilyNumbers G L)
     (α : RegularFamilyConstants) {Pm : Type*} [TopologicalSpace Pm] (g β : Pm → ℕ → ℝ)
     (χ : ℕ → ℝ → ℝ) {n : ℕ} (j : Fin (n + 1))
@@ -290,6 +293,19 @@ theorem HasStepFamilyChainOver.at_point {P : ZeroCouplingSetting G L}
     P.HasStepFamilyChainOn K α (g h) (β h) χ j 𝒰 := fun hM m ↦
   let ⟨T, hT, hag, _⟩ := H hM m
   ⟨fun i ↦ (T h i).toLocalRegularTerms, fun i ↦ ⟨(T h i).sumCovariant, hT h i⟩, hag h⟩
+
+/-- **For a discrete space of parameters the families over it are families at each of its points**:
+only the continuity relates the values of the parameter. -/
+theorem hasStepFamilyChainOver_iff {P : ZeroCouplingSetting G L}
+    {K : RegularFamilyNumbers G L} {α : RegularFamilyConstants} {Pm : Type*} [TopologicalSpace Pm]
+    [DiscreteTopology Pm] {g β : Pm → ℕ → ℝ} {χ : ℕ → ℝ → ℝ} {n : ℕ} {j : Fin (n + 1)}
+    {𝒰 : ∀ m, Set (GField G (P.chainScales n m).size)} :
+    P.HasStepFamilyChainOver K α g β χ j 𝒰 ↔
+      ∀ h, P.HasStepFamilyChainOn K α (g h) (β h) χ j 𝒰 := by
+  refine ⟨fun H h ↦ H.at_point h, fun H hM m ↦ ?_⟩
+  choose T hT hag using fun h ↦ H h hM m
+  exact ⟨fun h i ↦ (T h i).toRegularTerms (hT h i).1, fun h i ↦ (hT h i).2, hag,
+    fun _ _ _ _ _ _ _ _ _ ↦ continuous_of_discreteTopology⟩
 
 /-- **The families of a level in the pair settings of another level** (Core `def:old-terms`): if the
 pair spaces of the order `i + 1` are the same for the levels `i + 1` and `j + 1`
