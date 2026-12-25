@@ -801,6 +801,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- condition (iv) is that of the Core, and prop:operation-locality for the operation on them
   have _ := @RunData.hasRemainingMarksIn_run
   have _ := @ParameterConstants.TubeSetting.IsRunData.mem_oldComponents_historyDensity_iff
+  have _ := @RunData.IsConstructionSetting.mem_oldComponents_run_iff
   have _ := @Density.HistoryIndexing.index_step_eq
   have _ := @Density.HistoryIndexing.index_operation_eq
   have _ := @Density.HistoryIndexing.operation_locality_markedOldComponents

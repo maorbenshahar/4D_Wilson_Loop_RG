@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.AdmissibleDepth
 public import CoreLean.WilsonLoop.Proof.HistoryDensity
 
 /-!
@@ -16,7 +17,8 @@ The proof needs that the components which the earlier operations have left lie i
 large fields of the later terms.  An operation of the order `n` keeps those of the orders `j ≥ H`
 there if its order `h = n - N_n` is at most `H`.  So the orders `h` of the operations must not
 decrease along the run.  For run data of a tube this is the monotonicity of the depths, [WL]
-`lem:depth`(i).
+`lem:depth`(i); for the run data of an admissible system of parameters it is
+`RunData.IsConstructionSetting.oldOrder_mono` (`Proof/StepDensity.lean`).
 
 ## Main statements
 
@@ -85,7 +87,8 @@ has (i)–(iii) and (v) (`Label.IsSmallOld`) and no component which the operatio
 `h ≤ j < n + 1` has left untreated or made a component of the second class
 (`CubeSystem.remainingCubes`, `Label.mem_components_remainingCubes_operationIndex`) lies in it.  The
 order `h` of the operation is at least those of the earlier operations, which for a tube is
-`ParameterConstants.TubeSetting.IsRunData.oldOrder_mono`. -/
+`ParameterConstants.TubeSetting.IsRunData.oldOrder_mono` and for the setting of the construction
+`RunData.IsConstructionSetting.oldOrder_mono`. -/
 theorem mem_oldComponents_run_iff (h : n + 1 ≤ C.k)
     (hh : (𝔇.op (n + 1)).IsActive C (n + 1) → ∀ j ≤ n, (𝔇.op j).IsActive C j →
       (𝔇.op j).oldOrder j ≤ (𝔇.op (n + 1)).oldOrder (n + 1)) (b : ℝ)
@@ -122,10 +125,7 @@ theorem IsRunData.oldOrder_mono (hR : S.IsRunData 𝔇) {j j' : ℕ} (hjj' : j �
   have key : ∀ i ≤ S.k, (𝔇.op i).IsActive S.cubeSystem i →
       (𝔇.op i).depth = (PC.stoppingDataOf S.tube).depth S.tube.gbar PC.ν (S.K - i) := by
     intro i hi hact
-    obtain ⟨N₀, h2, hlt, hpow⟩ := hact.2
-    have hd := hact.depth_lt
-    have hstart : S.cubeSystem.IsDepthStart i N₀ :=
-      ⟨h2, by omega, by rwa [show i + 1 - N₀ = i - N₀ + 1 by omega]⟩
+    have hstart := hact.isDepthStart
     rw [hR.depth_eq, S.depth_cubeSystem hi
       ((depthZero_le_of_isDepthStart hi hstart).trans hstart.2.1)]
   have hN : (𝔇.op j').depth ≤ (𝔇.op j).depth := by
