@@ -20,6 +20,8 @@ public import CoreLean.WilsonLoop.GaugeGroup.Connected
   in `𝔤ᶜ`.
 * `exists_dataActionSlices_of_grid`: on a fixed grid the chart of the moved minimiser has the
   slices of all its inner data lines.
+* `RetainedVariationalProblemOnSupportAt.exists_closedChart_of_grid`: the chart of the moved
+  minimiser with any property of the inner charts which holds on the grid.
 * `exists_closedChart_dataActionSlices`: above a threshold for the block size, the slices at the
   numbers of every variational problem on a grid with the two theorems of upstream.
 * `exists_retainedVariationalProblemOnSupportAt_with_grid`: `thm:support` with the theorems on
@@ -283,6 +285,29 @@ private theorem retainedVariationalProblemOnSupportAt_of_not_exists (hG : G.LieI
   · exact ⟨a₁, 1, 1, 1, 0, 0, 0, 0, ha₁, le_rfl, one_pos, one_pos, one_pos, le_rfl, le_rfl,
       le_rfl, h⟩
 
+/-- **The chart of the moved minimiser with a property of its reconstruction** (Core `thm:support`,
+`lem:support-moved-minimiser`), at the numbers of every variational problem on a grid: a property of
+the inner charts which holds on the grid and persists at smaller radii holds for the chart of the
+moved minimiser. -/
+theorem RetainedVariationalProblemOnSupportAt.exists_closedChart_of_grid (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set Matˣ)) {L m₁ R₁ R₂ : ℕ}
+    {ρ cBox BBox aV0 aV1 B₃ βb : ℝ} (hL : 3 ≤ L) (hm₁ : 2 ≤ m₁) (hR₁₂ : R₁ ≤ R₂)
+    (hgeom : L * (20 + 5 * R₁) + 6 ≤ R₂) (haV0 : 0 < aV0) (haV1 : 0 < aV1) (hB₃ : 1 ≤ B₃)
+    (h : RetainedVariationalProblemOnSupportAt hG L m₁ R₁ R₂ ρ cBox BBox aV0 aV1 B₃ βb)
+    (Q : RetainedSupportInnerChartProperty hG)
+    (hQ : ∀ T Ω U V₀ D F₀ {r r' : ℝ}, r' ≤ r → Q T Ω U V₀ D F₀ r → Q T Ω U V₀ D F₀ r')
+    (hgrid : RetainedSupportedMovedBackgroundOnGridWithProperty hG L m₁ R₁ βb Q) :
+    ∃ Cd Cd' δMax : ℝ, 1 ≤ Cd ∧ 1 + 4 * Cd ≤ Cd' ∧
+      RetainedSupportMovedClosedChartAtScales hG L m₁ R₁ R₂ aV0 aV1 Cd Cd' βb δMax Q := by
+  obtain ⟨Cd, Cd', -, -, hCd, hCd', -, -, hmoved, -⟩ := h.background
+  have hCd₀ : 0 < Cd' := by linarith
+  obtain ⟨δMax, -, hinner⟩ := retained_support_moved_minimiser_from_background_grid_with hG hGc
+    hconn hL hm₁ hR₁₂ hgeom Q hQ haV0 haV1 hB₃ hCd hCd₀
+    (fun S hSL hSM hSR hWalk W hW V ε hε hε₁ hV hData ↦
+      (h.core.minimalOrbit S hSL hSM hSR hWalk W hW V hV ε hε hε₁ hData).orbit hG S W) hgrid
+  exact ⟨Cd, Cd', δMax, hCd, hCd', retained_support_moved_closed_chart hG
+    (by nlinarith) (one_pos.trans_le hCd) hCd₀ _ hmoved hinner⟩
+
 /-- **The slices at the numbers of a given problem** (Core `lem:data-action`(iii),
 `thm:critical`, `thm:support`). There is a threshold for the block size with the following
 property. On every grid above it at which the plaquette fields theorem and the critical
@@ -318,15 +343,9 @@ theorem exists_closedChart_dataActionSlices (hG : G.LieInput) (hGc : IsClosed G.
     hfields hcritical
     (retained_supported_moved_background_on_critical_grid_with_reconstruction_at_exponent
       R hG hGc hconn hm₂ hR₁ hcritical)
-  obtain ⟨Cd, Cd', -, -, hCd, hCd', -, -, hmoved, -⟩ := h.background
-  have hCd₀ : 0 < Cd' := by linarith
-  obtain ⟨δMax, -, hinner⟩ := retained_support_moved_minimiser_from_background_grid_with hG hGc
-    hconn hL hm₂ hR₁₂ hgeom (DataActionSlices hG Ccf) (DataActionSlices.mono hG Ccf)
-    haV0 haV1 hB₃ hCd hCd₀
-    (fun S hSL hSM hSR hWalk W hW V ε hε hε₁ hV hData ↦
-      (h.core.minimalOrbit S hSL hSM hSR hWalk W hW V hV ε hε hε₁ hData).orbit hG S W) hchart
-  exact ⟨Cd, Cd', δMax, Ccf, hCd, hCd', hCcf, retained_support_moved_closed_chart hG
-    (by have := R.Lpos; nlinarith) (one_pos.trans_le hCd) hCd₀ _ hmoved hinner⟩
+  obtain ⟨Cd, Cd', δMax, hCd, hCd', hclosed⟩ := h.exists_closedChart_of_grid hGc hconn hL hm₂ hR₁₂
+    hgeom haV0 haV1 hB₃ _ (DataActionSlices.mono hG Ccf) hchart
+  exact ⟨Cd, Cd', δMax, Ccf, hCd, hCd', hCcf, hclosed⟩
 
 /-- **The variational problem on the supports with its grid** (Core `thm:support`). This is
 upstream's `retained_support`, by its own proof, which also returns the two theorems on the
