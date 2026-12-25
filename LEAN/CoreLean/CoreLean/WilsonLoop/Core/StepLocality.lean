@@ -414,7 +414,7 @@ theorem glues_step {w w' : ℕ} (hG : I.Glues w) (hL : I.LabelsLocal w) (hw1 : 1
     refine fun t p h ↦ disjoint_right.2 fun Q hQ ↦ ?_
     obtain ⟨b, rfl⟩ := parent_surjective hs Q
     obtain ⟨hb, hb'⟩ := mem_sdiff.1 hQ
-    have hb := h b ((sites_subset_unionSites_iff hs).2 (mem_sdiff.2
+    have hb := h b (CubeSystem.HistorySlot.sites_subset_iff.2 (mem_sdiff.2
       ⟨enlargeIter_mono_left hw' K hb, fun h ↦ hb' (shrink_anti_left hw' K h)⟩))
     rw [stepIndex_last] at hb
     simpa using (Prod.mk.inj (Prod.mk.inj (m.mark.injective (hb.trans m.mark_trivial.symm))).2).2
@@ -424,7 +424,7 @@ theorem glues_step {w w' : ℕ} (hG : I.Glues w) (hL : I.LabelsLocal w) (hw1 : 1
   · rw [index_step, stepIndex_castSucc, stepIndex_castSucc, stepIndex_castSucc, ht]
     rfl
   · have hiff : (CubeSystem.HistorySlot.last hk b).sites ⊆ (C.r (n + 1) hk).unionSites K ↔
-        parent (C.s (n + 1) hk) (C.r (n + 1) hk) b ∈ K := sites_subset_unionSites_iff hs
+        parent (C.s (n + 1) hk) (C.r (n + 1) hk) b ∈ K := CubeSystem.HistorySlot.sites_subset_iff
     rw [index_step]
     by_cases hb : parent (C.s (n + 1) hk) (C.r (n + 1) hk) b ∈ K
     · rw [ite_eq_left (hiff.2 hb), stepIndex_last_eq_iff, hΩ, hR, hΛ, mem_glueOn_of_mem hb,
@@ -475,7 +475,7 @@ theorem labelsLocal_step {w : ℕ} (hL : I.LabelsLocal w) (hw : 1 ≤ w) :
       exact enlargeIter_mono_left (by omega) K
   -- the sets of the step agree in `K^{∼w'}`
   have hnew := fun b (hb : parent (C.s (n + 1) hk) (C.r (n + 1) hk) b ∈ enlargeIter w' K) ↦
-    (I.stepIndex_last_eq_iff m).1 (h₂ b ((sites_subset_unionSites_iff hs).2 hb))
+    (I.stepIndex_last_eq_iff m).1 (h₂ b (CubeSystem.HistorySlot.sites_subset_iff.2 hb))
   have hΩ : ∀ Q ∈ enlargeIter w' K, (Q ∈ (p.region : Finset (C.r (n + 1) hk).Idx) ↔
       Q ∈ (p'.region : Finset (C.r (n + 1) hk).Idx)) := fun Q hQ ↦ by
     obtain ⟨b, rfl⟩ := parent_surjective hs Q

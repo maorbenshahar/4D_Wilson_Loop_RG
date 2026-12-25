@@ -726,12 +726,12 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- local density are the seeds of the exponentiation of an operation (def:seed-data), and the
   -- indices of the terms of the families agree near the components and away from the bodies
   have _ := @Label.IsSmallOld.refine_cover
-  have _ := @Density.HistoryIndexing.IsSeedTerm.eq
+  have _ := @Density.HistoryIndexing.IsSeedTerm.unique
   have _ := @Density.HistoryIndexing.isSeedFamily_empty
   have _ := @Density.HistoryIndexing.isSeedFamily_union_iff
-  have _ := @Density.HistoryIndexing.IsSeedTerm.agreeOn_component
-  have _ := @Density.HistoryIndexing.IsSeedTerm.exists_agreeOn_base
-  have _ := @Density.HistoryIndexing.IsSeedTerm.agreeOn_cover
+  have _ := @Density.HistoryIndexing.IsSeedTerm.nonempty_sameOn_component
+  have _ := @Density.HistoryIndexing.IsSeedTerm.nonempty_sameOn_base
+  have _ := @Density.HistoryIndexing.IsSeedTerm.mem_rDomains_and_sameTermAt
   sorry
 
 end WilsonLoop

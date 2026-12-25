@@ -31,20 +31,24 @@ region of large fields of `t₀` enlarged by `w` layers.
   `F` and of the region of `t₀`.
 * `IsSeedTerm.glue`: the gluing of the terms of two families along the bodies of a third one.
 * `isSeedFamily_union_iff`: `lem:local-density-seeds`(i).
-* `IsSeedTerm.agreeOn_component`, `IsSeedTerm.exists_agreeOn_base`: `lem:local-density-seeds`(ii).
-* `IsSeedTerm.agreeOn_cover`: `lem:local-density-seeds`(iii).
+* `IsSeedTerm.nonempty_sameOn_component`, `IsSeedTerm.nonempty_sameOn_base`:
+  `lem:local-density-seeds`(ii).
+* `IsSeedTerm.mem_rDomains_and_sameTermAt`: `lem:local-density-seeds`(iii) for the `𝐑`-terms.
+* `IsSeedTerm.agreeOn_component`, `IsSeedTerm.exists_agreeOn_base`, `IsSeedTerm.agreeOn_cover`: the
+  indices agree on the sets to which the proof applies (L).
 
 ## Implementation notes
 
-* **The hypotheses.**  The condition (L) of `def:local-density` is stated only in part in
-  `Density.HistoryIndexing.SatisfiesL`, which no theorem takes as a hypothesis until it is complete.
-  Part (i) uses of it the clause on the sets of the labels only, `LabelsLocal`.  The parts (ii)
-  and (iii) are the agreement of the indices of the terms on the sets `K^{∼w}` to which the Core
-  applies (L); the equality of the measures and of the functions of the terms is the conclusion of
-  (L) for these sets `K`.
+* **The hypotheses.**  Part (i) uses of the condition (L) of `def:local-density` the clause on the
+  sets of the labels only, `LabelsLocal`.  The parts (ii) and (iii) take (L) in the form
+  `Density.HistoryIndexing.SatisfiesL`, of which they use the clauses on the measures of the
+  components and on the `𝐑`-terms.  Those on the boundary terms, the relic terms and the collected
+  boundary terms are not complete there (ledger #112, #113), and this part of (iii) is not stated.
 * **Condition (iv)** of `def:treated-components`, on the operations of the lower orders, is not part
   of `Label.IsSmallOld`.  It is decided by the marks at the cubes of the component, so it is here
-  the membership of a seed in a given set `𝒮` of seeds.
+  the membership of a seed in a set `𝒮` of seeds.  This set is fixed by the caller, as the set of
+  the seeds which satisfy (iv).  A statement which quantifies over it existentially would lose the
+  condition: `𝒮 = Set.univ` admits components which do not satisfy it.
 * **The components** of a family are given as unions of cubes of `𝗋_n`, which small and old
   components are (`Label.IsSmallOld.refine_cover`).
 
@@ -70,19 +74,6 @@ variable {N : ℕ}
 namespace CubeSystem
 
 variable {C : CubeSystem} {n : ℕ} {hn : n ≤ C.k} {A : Type*}
-
-/-- The cube of `𝗋_n` which contains the cube `□` of a slot `(i, □)`. -/
-def HistorySlot.parent (q : C.HistorySlot n hn) : (C.r n hn).Idx :=
-  CubeGrid.parent (C.s ((q.1 : ℕ) + 1) q.succ_le) (C.r n hn) q.2
-
-/-- The cube of a slot lies in a union `K` of cubes of `𝗋_n` iff its parent is a cube of `K`. -/
-theorem HistorySlot.sites_subset_iff {q : C.HistorySlot n hn} {K : Finset (C.r n hn).Idx} :
-    q.sites ⊆ (C.r n hn).unionSites K ↔ q.parent ∈ K :=
-  sites_subset_unionSites_iff q.side_dvd
-
-theorem agreeOn_unionSites_iff {K : Finset (C.r n hn).Idx} {𝔥 𝔥' : C.HistorySlot n hn → A} :
-    C.AgreeOn ((C.r n hn).unionSites K) 𝔥 𝔥' ↔ ∀ q, q.parent ∈ K → 𝔥 q = 𝔥' q :=
-  forall_congr' fun _ ↦ imp_congr_left HistorySlot.sites_subset_iff
 
 variable (C n hn A) in
 /-- **A component with its history** (Core, `lem:local-density-seeds`): a union of cubes of `𝗋_n`
@@ -136,7 +127,8 @@ variable {C : CubeSystem} {G : GaugeGroup N} {n : ℕ} {ϱ : Density C G n} {hn 
 
 /-- **The term `t = t_F` of a family `F` of seeds over a term `t₀`** (Core,
 `lem:local-density-seeds`), for the data `P` of the operation, whose width is the Core's `c`, and a
-set `𝒮` of seeds, those which satisfy the condition (iv) of `def:treated-components`. -/
+set `𝒮` of seeds, those which satisfy the condition (iv) of `def:treated-components`.  The caller
+fixes `𝒮`; it is never to be quantified existentially, since `𝒮 = Set.univ` drops the condition. -/
 structure IsSeedTerm (P : OperationParams) (𝒮 : Set (C.HistorySeed n hn A)) (t₀ : ϱ.Index)
     (F : Finset (C.HistorySeed n hn A)) (t : ϱ.Index) : Prop where
   /-- The seeds belong to `𝒮`. -/
@@ -180,18 +172,10 @@ variable (I P 𝒮 t₀) in
 /-- The empty family is admissible (Core, `lem:local-density-seeds`(i)). -/
 theorem isSeedFamily_empty : I.IsSeedFamily P 𝒮 t₀ ∅ := ⟨t₀, I.isSeedTerm_empty P 𝒮 t₀⟩
 
-/-- Labels agree on `K` if the indices of the terms agree on `K^{∼w}`. -/
-theorem LabelsLocal.agreeIn_of_enlargeIter {w : ℕ} (hL : I.LabelsLocal w)
-    {K : Finset (C.r n hn).Idx}
-    (h : ∀ q : C.HistorySlot n hn, q.parent ∈ enlargeIter w K → I.index t q = I.index t' q) :
-    (ϱ.term t).label.AgreeIn (ϱ.term t').label ((C.r n hn).unionSites K) :=
-  (hL K t t' (CubeSystem.agreeOn_unionSites_iff.2 h)).mono
-    (unionSites_mono (subset_enlargeIter _ _))
-
 namespace IsSeedTerm
 
 /-- **The term `t_F` is determined by the family**, different terms having different indices. -/
-theorem eq (h : I.IsSeedTerm P 𝒮 t₀ F t) (h' : I.IsSeedTerm P 𝒮 t₀ F t') : t = t' := by
+theorem unique (h : I.IsSeedTerm P 𝒮 t₀ F t) (h' : I.IsSeedTerm P 𝒮 t₀ F t') : t = t' := by
   refine I.injective_index (funext fun q ↦ ?_)
   by_cases hq : ∃ σ ∈ F, q.sites ⊆ (C.r n hn).unionSites σ.cubes
   · obtain ⟨σ, hσ, hq⟩ := hq
@@ -259,158 +243,215 @@ theorem mem_largeCubes_iff (hL : I.LabelsLocal P.width) (h : I.IsSeedTerm P 𝒮
 
 /-! ### The gluing -/
 
-open Classical in
-/-- **The gluing of terms** (Core, the proof of `lem:local-density-seeds`(i)): if `F₁ ∪ E` and `E'`
-are admissible and the bodies of `F₁` are disjoint from those of `E` and of `E'`, the family
-`F₁ ∪ E'` is admissible. -/
-theorem glue (hL : I.LabelsLocal P.width) (hG : I.Glues P.width)
-    {E E' : Finset (C.HistorySeed n hn A)} (h : I.IsSeedTerm P 𝒮 t₀ (F₁ ∪ E) t)
-    (h' : I.IsSeedTerm P 𝒮 t₀ E' t')
+section Glue
+
+variable [DecidableEq (C.HistorySeed n hn A)] {E E' : Finset (C.HistorySeed n hn A)} {u : ϱ.Index}
+
+/-- **The set `K`** of the Core's proof of `lem:local-density-seeds`(i): the cubes within `w + 1`
+layers of the components of `F`. -/
+def gluingSet (w : ℕ) (F : Finset (C.HistorySeed n hn A)) : Finset (C.r n hn).Idx :=
+  F.biUnion fun σ ↦ enlargeIter (w + 1) σ.cubes
+
+omit [DecidableEq (C.HistorySeed n hn A)] in
+theorem enlargeIter_subset_gluingSet {w : ℕ} (hσ : σ ∈ F) :
+    enlargeIter (w + 1) σ.cubes ⊆ gluingSet w F :=
+  subset_biUnion_of_mem (fun σ : C.HistorySeed n hn A ↦ enlargeIter (w + 1) σ.cubes) hσ
+
+omit [DecidableEq (C.HistorySeed n hn A)] in
+/-- The enlargement `K^{∼w}` lies in the bodies of the family. -/
+theorem exists_mem_body_of_mem_gluingSet {w : ℕ} {Q : (C.r n hn).Idx}
+    (hQ : Q ∈ enlargeIter w (gluingSet w F)) : ∃ σ ∈ F, Q ∈ enlargeIter (2 * w + 2) σ.cubes := by
+  obtain ⟨R, hR, hRQ⟩ := mem_enlargeIter.1 hQ
+  obtain ⟨σ, hσ, hR⟩ := mem_biUnion.1 hR
+  obtain ⟨S, hS, hSR⟩ := mem_enlargeIter.1 hR
+  exact ⟨σ, hσ, mem_enlargeIter.2 ⟨S, hS, (hSR.trans hRQ).mono (by omega)⟩⟩
+
+omit [DecidableEq (C.HistorySeed n hn A)] in
+/-- A cube within `w` steps of the complement of `K` is in no component of the family. -/
+theorem notMem_of_near_compl_gluingSet {w : ℕ} {Q R : (C.r n hn).Idx} (hR : R ∉ gluingSet w F)
+    (hQR : Near w Q R) (hσ : σ ∈ F) : Q ∉ σ.cubes := fun hQ ↦
+  hR (enlargeIter_subset_gluingSet hσ (mem_enlargeIter.2 ⟨_, hQ, hQR.mono (by omega)⟩))
+
+/-- **The glued term** (Core, the proof of `lem:local-density-seeds`(i)): if `F₁ ∪ E` and `E'` are
+admissible with the terms `t` and `t'`, and the bodies of `F₁` are disjoint from those of `E` and of
+`E'`, there is a term `u` whose index is that of `t` in `K` and that of `t'` outside.  Its label
+agrees with that of `t` in `K` and with that of `t'` outside. -/
+theorem exists_glued (hL : I.LabelsLocal P.width) (hG : I.Glues P.width)
+    (h : I.IsSeedTerm P 𝒮 t₀ (F₁ ∪ E) t) (h' : I.IsSeedTerm P 𝒮 t₀ E' t')
     (hd : ∀ σ ∈ F₁, ∀ ρ ∈ E ∪ E', Disjoint (enlargeIter (2 * P.width + 2) σ.cubes)
-      (enlargeIter (2 * P.width + 2) ρ.cubes)) : I.IsSeedFamily P 𝒮 t₀ (F₁ ∪ E') := by
+      (enlargeIter (2 * P.width + 2) ρ.cubes)) : ∃ u,
+    (∀ q : C.HistorySlot n hn, q.parent ∈ gluingSet P.width F₁ → I.index u q = I.index t q) ∧
+    (∀ q : C.HistorySlot n hn, q.parent ∉ gluingSet P.width F₁ → I.index u q = I.index t' q) ∧
+    (ϱ.term t).label.AgreeIn (ϱ.term u).label ((C.r n hn).unionSites (gluingSet P.width F₁)) ∧
+    (ϱ.term t').label.AgreeIn (ϱ.term u).label
+      ((C.r n hn).unionSites (gluingSet P.width F₁)ᶜ) := by
   set w := P.width
-  have hw := P.three_le_width
-  set K : Finset (C.r n hn).Idx := F₁.biUnion fun σ ↦ enlargeIter (w + 1) σ.cubes with hKdef
-  have hFK : ∀ σ ∈ F₁, enlargeIter (w + 1) σ.cubes ⊆ K := fun σ hσ ↦
-    subset_biUnion_of_mem (fun σ : C.HistorySeed n hn A ↦ enlargeIter (w + 1) σ.cubes) hσ
-  -- the enlargement of `K` lies in the bodies of `F₁`
-  have hKb : ∀ Q ∈ enlargeIter w K, ∃ σ ∈ F₁, Q ∈ enlargeIter (2 * w + 2) σ.cubes := by
-    intro Q hQ
-    obtain ⟨R, hR, hRQ⟩ := mem_enlargeIter.1 hQ
-    obtain ⟨σ, hσ, hR⟩ := mem_biUnion.1 hR
-    obtain ⟨S, hS, hSR⟩ := mem_enlargeIter.1 hR
-    exact ⟨σ, hσ, mem_enlargeIter.2 ⟨S, hS, (hSR.trans hRQ).mono (by omega)⟩⟩
-  have hKE : ∀ Q ∈ enlargeIter w K, ∀ ρ ∈ E ∪ E', Q ∉ enlargeIter (2 * w + 2) ρ.cubes := by
-    intro Q hQ ρ hρ hQρ
-    obtain ⟨σ, hσ, hQσ⟩ := hKb Q hQ
-    exact disjoint_left.1 (hd σ hσ ρ hρ) hQσ hQρ
-  have hKE' : ∀ Q ∈ enlargeIter w K, ∀ ρ ∈ E ∪ E', Q ∉ ρ.cubes := fun Q hQ ρ hρ hQρ ↦
-    hKE Q hQ ρ hρ (subset_enlargeIter _ _ hQρ)
+  set K : Finset (C.r n hn).Idx := gluingSet w F₁
+  have hKE : ∀ Q ∈ enlargeIter w K, ∀ ρ ∈ E ∪ E', Q ∉ ρ.cubes := fun Q hQ ρ hρ hQρ ↦ by
+    obtain ⟨σ, hσ, hQσ⟩ := exists_mem_body_of_mem_gluingSet hQ
+    exact disjoint_left.1 (hd σ hσ ρ hρ) hQσ (subset_enlargeIter _ _ hQρ)
   have hKK : K ⊆ enlargeIter w K := subset_enlargeIter w K
-  -- a cube within `w` steps of the complement of `K` is not in a component of `F₁`
-  have hF₁ : ∀ {Q R : (C.r n hn).Idx}, R ∉ K → Near w Q R → ∀ σ ∈ F₁, Q ∉ σ.cubes :=
-    fun hR hQR σ hσ hQ ↦
-      hR (hFK σ hσ (mem_enlargeIter.2 ⟨_, hQ, hQR.mono (by omega)⟩))
   have ht : ∀ q : C.HistorySlot n hn, q.parent ∈ enlargeIter w K →
       (∀ σ ∈ F₁, q.parent ∉ σ.cubes) → I.index t q = I.index t₀ q := fun q hq hqF ↦
     h.index_eq fun σ hσ ↦ (mem_union.1 hσ).elim (hqF σ)
-      fun hσ ↦ hKE' _ hq σ (mem_union_left _ hσ)
+      fun hσ ↦ hKE _ hq σ (mem_union_left _ hσ)
   have ht' : ∀ q : C.HistorySlot n hn, q.parent ∈ enlargeIter w K → I.index t' q = I.index t₀ q :=
-    fun q hq ↦ h'.index_eq fun σ hσ ↦ hKE' _ hq σ (mem_union_right _ hσ)
+    fun q hq ↦ h'.index_eq fun σ hσ ↦ hKE _ hq σ (mem_union_right _ hσ)
   obtain ⟨u, hu⟩ := hG t t' K fun q hq ↦ by
     obtain ⟨hq, hqs⟩ := mem_sdiff.1 (CubeSystem.HistorySlot.sites_subset_iff.1 hq)
-    obtain ⟨σ, hσ, hqσ⟩ := hKb _ hq
+    obtain ⟨σ, hσ, hqσ⟩ := exists_mem_body_of_mem_gluingSet hq
     have h0 := h.index_eq_trivialMark_of_parent_mem (mem_union_left _ hσ) hqσ
     rw [mem_shrink] at hqs
     push Not at hqs
     obtain ⟨R, hqR, hR⟩ := hqs
-    exact ⟨(ht q hq (hF₁ hR hqR)).trans h0, (ht' q hq).trans h0⟩
+    exact ⟨(ht q hq fun _ ↦ notMem_of_near_compl_gluingSet hR hqR).trans h0,
+      (ht' q hq).trans h0⟩
   have hin : ∀ q : C.HistorySlot n hn, q.parent ∈ K → I.index u q = I.index t q := fun q hq ↦ by
     simp only [hu, CubeSystem.HistorySlot.sites_subset_iff, hq, ↓reduceIte]
   have hout : ∀ q : C.HistorySlot n hn, q.parent ∉ K → I.index u q = I.index t' q := fun q hq ↦ by
     simp only [hu, CubeSystem.HistorySlot.sites_subset_iff, hq, ↓reduceIte]
-  -- the labels of `u` and `t` agree in `K`, those of `u` and `t'` in the complement
-  have hagK : (ϱ.term t).label.AgreeIn (ϱ.term u).label ((C.r n hn).unionSites K) :=
-    hL.agreeIn_of_enlargeIter fun q hq ↦ by
-      by_cases hqK : q.parent ∈ K
-      · exact (hin q hqK).symm
-      · rw [hout q hqK, ht' q hq, ht q hq (hF₁ hqK (near_refl _ _))]
-  have hagK' : (ϱ.term t').label.AgreeIn (ϱ.term u).label ((C.r n hn).unionSites Kᶜ) :=
-    hL.agreeIn_of_enlargeIter fun q hq ↦ by
-      by_cases hqK : q.parent ∈ K
-      · obtain ⟨R, hR, hRq⟩ := mem_enlargeIter.1 hq
-        rw [hin q hqK, ht' q (hKK hqK), ht q (hKK hqK) (hF₁ (mem_compl.1 hR) hRq.symm)]
-      · exact (hout q hqK).symm
-  -- the region of large fields of `u`
-  have hreg : ∀ c : (C.pi n hn).Idx, c ∈ (ϱ.term u).label.largeCubes n hn →
-      c ∈ (ϱ.term t₀).label.largeCubes n hn ∨
-        ∃ σ ∈ F₁ ∪ E', parent (C.pi n hn) (C.r n hn) c ∈ σ.cubes := by
-    intro c hc
-    by_cases hcK : parent (C.pi n hn) (C.r n hn) c ∈ K
-    · refine ((h.mem_largeCubes_iff hL c).1 ((hagK.mem_largeCubes_iff
-        ((sites_subset_unionSites_iff (C.pi_side_dvd_r hn)).2 hcK)).2 hc)).imp_right ?_
-      rintro ⟨σ, hσ, hcσ⟩
-      rcases mem_union.1 hσ with hσ | hσ
-      · exact ⟨σ, mem_union_left _ hσ, hcσ⟩
-      · exact absurd hcσ (hKE' _ (hKK hcK) σ (mem_union_left _ hσ))
-    · refine ((h'.mem_largeCubes_iff hL c).1
-        ((hagK'.mem_largeCubes_iff ((sites_subset_unionSites_iff
-          (C.pi_side_dvd_r hn)).2 (mem_compl.2 hcK))).2 hc)).imp_right ?_
-      exact fun ⟨σ, hσ, hcσ⟩ ↦ ⟨σ, mem_union_right _ hσ, hcσ⟩
-  -- every seed is a small and old component of `t` or of `t'`, whose label agrees with that of `u`
-  have hold : ∀ σ ∈ F₁ ∪ E', ∃ s, (ϱ.term s).label.IsSmallOld P σ.component ∧
+  refine ⟨u, hin, hout, hL.agreeIn_of_enlargeIter fun q hq ↦ ?_,
+    hL.agreeIn_of_enlargeIter fun q hq ↦ ?_⟩ <;> by_cases hqK : q.parent ∈ K
+  · exact (hin q hqK).symm
+  · rw [hout q hqK, ht' q hq,
+      ht q hq fun _ ↦ notMem_of_near_compl_gluingSet hqK (near_refl _ _)]
+  · obtain ⟨R, hR, hRq⟩ := mem_enlargeIter.1 hq
+    rw [hin q hqK, ht' q (hKK hqK),
+      ht q (hKK hqK) fun _ ↦ notMem_of_near_compl_gluingSet (mem_compl.1 hR) hRq.symm]
+  · exact (hout q hqK).symm
+
+variable (h : I.IsSeedTerm P 𝒮 t₀ (F₁ ∪ E) t) (h' : I.IsSeedTerm P 𝒮 t₀ E' t')
+  (hd : ∀ σ ∈ F₁, ∀ ρ ∈ E ∪ E', Disjoint (enlargeIter (2 * P.width + 2) σ.cubes)
+    (enlargeIter (2 * P.width + 2) ρ.cubes))
+  (hagK : (ϱ.term t).label.AgreeIn (ϱ.term u).label
+    ((C.r n hn).unionSites (gluingSet P.width F₁)))
+  (hagK' : (ϱ.term t').label.AgreeIn (ϱ.term u).label
+    ((C.r n hn).unionSites (gluingSet P.width F₁)ᶜ))
+
+include h h' hd hagK hagK'
+
+/-- **The region of large fields of the glued term** lies in the union of the components of
+`F₁ ∪ E'` and of the region of `t₀` (Core, the proof of `lem:local-density-seeds`(i)). -/
+theorem mem_largeCubes_glued (hL : I.LabelsLocal P.width) {c : (C.pi n hn).Idx}
+    (hc : c ∈ (ϱ.term u).label.largeCubes n hn) : c ∈ (ϱ.term t₀).label.largeCubes n hn ∨
+      ∃ σ ∈ F₁ ∪ E', parent (C.pi n hn) (C.r n hn) c ∈ σ.cubes := by
+  have hs {X : Finset (C.r n hn).Idx} := (sites_subset_unionSites_iff (C.pi_side_dvd_r hn) (c := c)
+    (X := X)).2
+  by_cases hcK : parent (C.pi n hn) (C.r n hn) c ∈ gluingSet P.width F₁
+  · refine ((h.mem_largeCubes_iff hL c).1
+      ((hagK.mem_largeCubes_iff (hs hcK)).2 hc)).imp_right ?_
+    rintro ⟨σ, hσ, hcσ⟩
+    rcases mem_union.1 hσ with hσ | hσ
+    · exact ⟨σ, mem_union_left _ hσ, hcσ⟩
+    · obtain ⟨ρ, hρ, hcρ⟩ := exists_mem_body_of_mem_gluingSet (subset_enlargeIter P.width _ hcK)
+      exact absurd (subset_enlargeIter _ _ hcσ)
+        (disjoint_left.1 (hd ρ hρ σ (mem_union_left _ hσ)) hcρ)
+  · refine ((h'.mem_largeCubes_iff hL c).1
+      ((hagK'.mem_largeCubes_iff (hs (mem_compl.2 hcK))).2 hc)).imp_right ?_
+    exact fun ⟨σ, hσ, hcσ⟩ ↦ ⟨σ, mem_union_right _ hσ, hcσ⟩
+
+/-- **The components of `F₁ ∪ E'` are small and old** in the term `t` or in the term `t'`, and near
+them the label of this term agrees with that of the glued term (Core, the proof of
+`lem:local-density-seeds`(i)). -/
+theorem exists_isSmallOld_agreeIn_glued (hσ : σ ∈ F₁ ∪ E') :
+    ∃ s, (ϱ.term s).label.IsSmallOld P σ.component ∧
       (ϱ.term s).label.AgreeIn (ϱ.term u).label ((C.r n hn).unionSites (enlargeIter 1
         (cover (C.pi n hn) (C.r n hn) σ.component))) := by
-    intro σ hσ
-    rw [CubeSystem.HistorySeed.cover_component]
-    rcases mem_union.1 hσ with hσ | hσ
-    · exact ⟨t, h.isSmallOld σ (mem_union_left _ hσ), hagK.mono (unionSites_mono
-        ((enlargeIter_mono_left (by omega) _).trans (hFK σ hσ)))⟩
-    · refine ⟨t', h'.isSmallOld σ hσ, hagK'.mono (unionSites_mono fun Q hQ ↦ mem_compl.2
-        fun hQK ↦ ?_)⟩
-      exact hKE Q (hKK hQK) σ (mem_union_right _ hσ) (enlargeIter_mono_left (by omega) _ hQ)
-  have hcomp : ∀ σ ∈ F₁ ∪ E', σ.component ∈ (ϱ.term u).label.largeComponents := fun σ hσ ↦ by
-    obtain ⟨s, hs, hsu⟩ := hold σ hσ
+  have hw := P.three_le_width
+  rw [CubeSystem.HistorySeed.cover_component]
+  rcases mem_union.1 hσ with hσ | hσ
+  · exact ⟨t, h.isSmallOld σ (mem_union_left _ hσ), hagK.mono (unionSites_mono
+      ((enlargeIter_mono_left (by omega) _).trans (enlargeIter_subset_gluingSet hσ)))⟩
+  · refine ⟨t', h'.isSmallOld σ hσ, hagK'.mono (unionSites_mono fun Q hQ ↦ mem_compl.2
+      fun hQK ↦ ?_)⟩
+    obtain ⟨ρ, hρ, hQρ⟩ := exists_mem_body_of_mem_gluingSet (subset_enlargeIter P.width _ hQK)
+    exact disjoint_left.1 (hd ρ hρ σ (mem_union_right _ hσ)) hQρ
+      (enlargeIter_mono_left (by omega) _ hQ)
+
+omit hagK hagK' in
+/-- **The components of `F₁ ∪ E'` are free from one another** (Core, the proof of
+`lem:local-density-seeds`(i)). -/
+theorem disjoint_enlargeIter_glued (hσ : σ ∈ F₁ ∪ E') (hρ : ρ ∈ F₁ ∪ E')
+    (hne : ρ.component ≠ σ.component) :
+    Disjoint (enlargeIter (2 * P.width + 2) σ.cubes) (enlargeIter P.width ρ.cubes) := by
+  have hle : enlargeIter P.width ρ.cubes ⊆ enlargeIter (2 * P.width + 2) ρ.cubes :=
+    enlargeIter_mono_left (by omega) _
+  rcases mem_union.1 hσ with hσ | hσ <;> rcases mem_union.1 hρ with hρ | hρ
+  · exact h.disjoint_enlargeIter (mem_union_left _ hσ) (mem_union_left _ hρ) hne
+  · exact (hd σ hσ ρ (mem_union_right _ hρ)).mono_right hle
+  · exact (hd ρ hρ σ (mem_union_right _ hσ)).symm.mono_right hle
+  · exact h'.disjoint_enlargeIter hσ hρ hne
+
+/-- The components of `F₁ ∪ E'` are small and old components of the glued term. -/
+theorem isSmallOld_glued (hL : I.LabelsLocal P.width) (hσ : σ ∈ F₁ ∪ E') :
+    (ϱ.term u).label.IsSmallOld P σ.component := by
+  have hcomp : ∀ ρ ∈ F₁ ∪ E', ρ.component ∈ (ϱ.term u).label.largeComponents := fun ρ hρ ↦ by
+    obtain ⟨s, hs, hsu⟩ := exists_isSmallOld_agreeIn_glued h h' hd hagK hagK' hρ
     exact hsu.mem_largeComponents hs.mem_largeComponents
-  have hpair : ∀ σ ∈ F₁ ∪ E', ∀ ρ ∈ F₁ ∪ E', ρ.component ≠ σ.component →
-      Disjoint (enlargeIter (2 * w + 2) σ.cubes) (enlargeIter w ρ.cubes) := by
-    intro σ hσ ρ hρ hne
-    have hle : enlargeIter w ρ.cubes ⊆ enlargeIter (2 * w + 2) ρ.cubes :=
-      enlargeIter_mono_left (by omega) _
-    rcases mem_union.1 hσ with hσ | hσ <;> rcases mem_union.1 hρ with hρ | hρ
-    · exact h.disjoint_enlargeIter (mem_union_left _ hσ) (mem_union_left _ hρ) hne
-    · exact (hd σ hσ ρ (mem_union_right _ hρ)).mono_right hle
-    · exact (hd ρ hρ σ (mem_union_right _ hσ)).symm.mono_right hle
-    · exact h'.disjoint_enlargeIter hσ hρ hne
+  obtain ⟨s, hs, hsu⟩ := exists_isSmallOld_agreeIn_glued h h' hd hagK hagK' hσ
+  refine hs.of_agreeIn hsu fun X' hX' hne ↦ ?_
+  rw [CubeSystem.HistorySeed.cover_component]
+  refine disjoint_left.2 fun Q hQσ hQX ↦ ?_
+  obtain ⟨R, hR, hRQ⟩ := mem_enlargeIter.1 hQX
+  obtain ⟨c, hc, rfl⟩ := mem_cover.1 hR
+  rcases mem_largeCubes_glued h h' hd hagK hagK' hL (subset_of_mem_components hX' hc) with
+    hc₀ | ⟨ρ, hρ, hcρ⟩
+  · exact (mem_union.1 hσ).elim (fun hσ ↦ h.notMem_of_near (mem_union_left _ hσ) hc₀ hRQ hQσ)
+      fun hσ ↦ h'.notMem_of_near hσ hc₀ hRQ hQσ
+  · have hXρ : X' = ρ.component := by
+      by_contra hXρ
+      exact disjoint_left.1 (disjoint_of_mem_components hX' (hcomp ρ hρ) hXρ) hc
+        (CubeSystem.HistorySeed.mem_component.2 hcρ)
+    exact disjoint_left.1 (disjoint_enlargeIter_glued h h' hd hσ hρ (hXρ ▸ hne)) hQσ
+      (mem_enlargeIter.2 ⟨_, hcρ, hRQ⟩)
+
+omit hagK hagK' in
+/-- **The gluing of terms** (Core, the proof of `lem:local-density-seeds`(i)): if `F₁ ∪ E` and `E'`
+are admissible and the bodies of `F₁` are disjoint from those of `E` and of `E'`, the family
+`F₁ ∪ E'` is admissible. -/
+theorem glue (hL : I.LabelsLocal P.width) (hG : I.Glues P.width) :
+    I.IsSeedFamily P 𝒮 t₀ (F₁ ∪ E') := by
+  obtain ⟨u, hin, hout, hagK, hagK'⟩ := exists_glued hL hG h h' hd
+  have hKE : ∀ Q ∈ gluingSet P.width F₁, ∀ ρ ∈ E ∪ E', Q ∉ ρ.cubes := fun Q hQ ρ hρ hQρ ↦ by
+    obtain ⟨σ, hσ, hQσ⟩ := exists_mem_body_of_mem_gluingSet (subset_enlargeIter P.width _ hQ)
+    exact disjoint_left.1 (hd σ hσ ρ hρ) hQσ (subset_enlargeIter _ _ hQρ)
   have hlarge : ∀ σ ∈ F₁ ∪ E', ∃ s F, I.IsSeedTerm P 𝒮 t₀ F s ∧ σ ∈ F := fun σ hσ ↦
     (mem_union.1 hσ).elim (fun hσ ↦ ⟨t, _, h, mem_union_left _ hσ⟩) fun hσ ↦ ⟨t', _, h', hσ⟩
-  refine ⟨u, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro σ hσ
-    obtain ⟨s, F, hs, hσF⟩ := hlarge σ hσ
-    exact hs.mem_seeds σ hσF
-  · intro σ hσ q hq
-    have hq' := CubeSystem.HistorySlot.sites_subset_iff.1 hq
-    rcases mem_union.1 hσ with hσ | hσ
-    · rw [hin q (hFK σ hσ (subset_enlargeIter _ _ hq')),
-        h.index_of_mem σ (mem_union_left _ hσ) q hq]
-    · rw [hout q fun hqK ↦ hKE' _ (hKK hqK) σ (mem_union_right _ hσ) hq',
-        h'.index_of_mem σ hσ q hq]
-  · intro q hq
-    have hq' : ∀ σ ∈ F₁ ∪ E', q.parent ∉ σ.cubes := fun σ hσ hs ↦
-      hq σ hσ (CubeSystem.HistorySlot.sites_subset_iff.2 hs)
-    by_cases hqK : q.parent ∈ K
-    · rw [hin q hqK, ht q (hKK hqK) fun σ hσ ↦ hq' σ (mem_union_left _ hσ)]
-    · rw [hout q hqK, h'.index_eq fun σ hσ ↦ hq' σ (mem_union_right _ hσ)]
-  · intro σ hσ
-    obtain ⟨s, hs, hsu⟩ := hold σ hσ
-    refine hs.of_agreeIn hsu fun X' hX' hne ↦ ?_
-    rw [CubeSystem.HistorySeed.cover_component]
-    refine disjoint_left.2 fun Q hQσ hQX ↦ ?_
-    obtain ⟨R, hR, hRQ⟩ := mem_enlargeIter.1 hQX
-    obtain ⟨c, hc, rfl⟩ := mem_cover.1 hR
-    rcases hreg c (subset_of_mem_components hX' hc) with hc₀ | ⟨ρ, hρ, hcρ⟩
-    · obtain ⟨s', F, hs', hσF⟩ := hlarge σ hσ
-      exact hs'.notMem_of_near hσF hc₀ hRQ hQσ
-    · have hXρ : X' = ρ.component := by
-        by_contra hXρ
-        exact disjoint_left.1 (disjoint_of_mem_components hX' (hcomp ρ hρ) hXρ) hc
-          (CubeSystem.HistorySeed.mem_component.2 hcρ)
-      exact disjoint_left.1 (hpair σ hσ ρ hρ (hXρ ▸ hne)) hQσ (mem_enlargeIter.2 ⟨_, hcρ, hRQ⟩)
-  · intro σ hσ
-    obtain ⟨s, F, hs, hσF⟩ := hlarge σ hσ
-    exact hs.index_eq_trivialMark σ hσF
-  · intro σ hσ
-    obtain ⟨s, F, hs, hσF⟩ := hlarge σ hσ
-    exact hs.disjoint_large σ hσF
+  exact ⟨u,
+    { mem_seeds := fun σ hσ ↦
+        let ⟨_, _, hs, hσF⟩ := hlarge σ hσ
+        hs.mem_seeds σ hσF
+      index_of_mem := fun σ hσ q hq ↦ by
+        have hq' := CubeSystem.HistorySlot.sites_subset_iff.1 hq
+        rcases mem_union.1 hσ with hσ | hσ
+        · rw [hin q (enlargeIter_subset_gluingSet hσ (subset_enlargeIter _ _ hq')),
+            h.index_of_mem σ (mem_union_left _ hσ) q hq]
+        · rw [hout q fun hqK ↦ hKE _ hqK σ (mem_union_right _ hσ) hq', h'.index_of_mem σ hσ q hq]
+      index_of_notMem := fun q hq ↦ by
+        have hq' : ∀ σ ∈ F₁ ∪ E', q.parent ∉ σ.cubes := fun σ hσ hs ↦
+          hq σ hσ (CubeSystem.HistorySlot.sites_subset_iff.2 hs)
+        by_cases hqK : q.parent ∈ gluingSet P.width F₁
+        · rw [hin q hqK, h.index_eq fun σ hσ ↦ (mem_union.1 hσ).elim
+            (fun hσ ↦ hq' σ (mem_union_left _ hσ)) fun hσ ↦ hKE _ hqK σ (mem_union_left _ hσ)]
+        · rw [hout q hqK, h'.index_eq fun σ hσ ↦ hq' σ (mem_union_right _ hσ)]
+      isSmallOld := fun σ hσ ↦ isSmallOld_glued h h' hd hagK hagK' hL hσ
+      index_eq_trivialMark := fun σ hσ ↦
+        let ⟨_, _, hs, hσF⟩ := hlarge σ hσ
+        hs.index_eq_trivialMark σ hσF
+      disjoint_large := fun σ hσ ↦
+        let ⟨_, _, hs, hσF⟩ := hlarge σ hσ
+        hs.disjoint_large σ hσF }⟩
+
+end Glue
 
 end IsSeedTerm
 
-open Classical in
 /-- **The admissible families over a term of a local density** (Core,
 `lem:local-density-seeds`(i)): the condition (ii) of `def:seed-data`.
 If no body of `F₁` is `≁` a body of `F₂`, the family `F₁ ∪ F₂` is admissible iff `F₁` and `F₂`
 are. -/
-theorem isSeedFamily_union_iff (hL : I.LabelsLocal P.width) (hG : I.Glues P.width)
+theorem isSeedFamily_union_iff [DecidableEq (C.HistorySeed n hn A)]
+    (hL : I.LabelsLocal P.width) (hG : I.Glues P.width)
     (hF : ∀ σ ∈ F₁, ∀ ρ ∈ F₂, ¬NotSim (σ.body P.width) (ρ.body P.width)) :
     I.IsSeedFamily P 𝒮 t₀ (F₁ ∪ F₂) ↔ I.IsSeedFamily P 𝒮 t₀ F₁ ∧ I.IsSeedFamily P 𝒮 t₀ F₂ := by
   have hd : ∀ σ ∈ F₁, ∀ ρ ∈ F₂, Disjoint (enlargeIter (2 * P.width + 2) σ.cubes)
@@ -419,21 +460,21 @@ theorem isSeedFamily_union_iff (hL : I.LabelsLocal P.width) (hG : I.Glues P.widt
     rwa [CubeSystem.HistorySeed.body, cover_refine (C.pi_side_dvd_r hn)] at this
   have h₀ := I.isSeedTerm_empty P 𝒮 t₀
   refine ⟨fun ⟨t, h⟩ ↦ ⟨?_, ?_⟩, fun ⟨⟨t, h⟩, ⟨t', h'⟩⟩ ↦ ?_⟩
-  · simpa only [union_empty] using h.glue hL hG h₀ (by simpa only [union_empty] using hd)
+  · simpa only [union_empty] using h.glue h₀ (by simpa only [union_empty] using hd) hL hG
   · rw [union_comm] at h
-    simpa only [union_empty] using h.glue hL hG h₀
-      (by simpa only [union_empty] using fun ρ hρ σ hσ ↦ (hd σ hσ ρ hρ).symm)
+    simpa only [union_empty] using h.glue h₀
+      (by simpa only [union_empty] using fun ρ hρ σ hσ ↦ (hd σ hσ ρ hρ).symm) hL hG
   · rw [← union_empty F₁] at h
-    exact h.glue hL hG h' (by simpa only [empty_union] using hd)
+    exact h.glue h' (by simpa only [empty_union] using hd) hL hG
 
 /-! ### The agreement of the terms of the families -/
 
 namespace IsSeedTerm
 
-open Classical in
 /-- The indices of `t_F` and `t_{F₁}`, `F = F₁ ∪ F₂`, agree on every union of cubes of `𝗋_n` which
 is disjoint from the components of `F₂`. -/
-theorem agreeOn_of_disjoint (h : I.IsSeedTerm P 𝒮 t₀ (F₁ ∪ F₂) t)
+theorem agreeOn_of_disjoint [DecidableEq (C.HistorySeed n hn A)]
+    (h : I.IsSeedTerm P 𝒮 t₀ (F₁ ∪ F₂) t)
     (h₁ : I.IsSeedTerm P 𝒮 t₀ F₁ t') {K : Finset (C.r n hn).Idx}
     (hK : ∀ ρ ∈ F₂, Disjoint K ρ.cubes) :
     C.AgreeOn ((C.r n hn).unionSites K) (I.index t) (I.index t') := by
@@ -446,11 +487,11 @@ theorem agreeOn_of_disjoint (h : I.IsSeedTerm P 𝒮 t₀ (F₁ ∪ F₂) t)
     rw [h₁.index_eq hqF, h.index_eq fun σ hσ ↦ (mem_union.1 hσ).elim (hqF σ)
       fun hσ ↦ disjoint_left.1 (hK σ hσ) hq]
 
-open Classical in
 /-- **The terms of `F₁ ∪ F₂` and of `F₁` near a component of `F₁`** (Core,
 `lem:local-density-seeds`(ii), first claim): their indices agree on `(X^{∼1})^{∼w}`, so that (L)
 for `X^{∼1}` gives the same measure `τ_X`. -/
-theorem agreeOn_component (h : I.IsSeedTerm P 𝒮 t₀ (F₁ ∪ F₂) t) (h₁ : I.IsSeedTerm P 𝒮 t₀ F₁ t')
+theorem agreeOn_component [DecidableEq (C.HistorySeed n hn A)]
+    (h : I.IsSeedTerm P 𝒮 t₀ (F₁ ∪ F₂) t) (h₁ : I.IsSeedTerm P 𝒮 t₀ F₁ t')
     (hF : ∀ σ ∈ F₁, ∀ ρ ∈ F₂, ¬NotSim (σ.body P.width) (ρ.body P.width)) (hσ : σ ∈ F₁) :
     C.AgreeOn ((C.r n hn).unionSites (enlargeIter P.width (enlargeIter 1 σ.cubes)))
       (I.index t) (I.index t') := by
@@ -478,11 +519,11 @@ theorem exists_agreeOn_base (h : I.IsSeedTerm P 𝒮 t₀ F t) : ∃ K : Finset 
     obtain ⟨Q, hQ, hQq⟩ := mem_enlargeIter.1 hq
     exact (mem_filter.1 hQ).2 σ hσ (mem_enlargeIter.2 ⟨_, hqσ, hQq.symm⟩)
 
-open Classical in
 /-- **The terms of `F₁ ∪ F₂` and of `F₁` near a union `Y` which is not `≁` a body of `F₂`** (Core,
 `lem:local-density-seeds`(iii)): their indices agree on `K^{∼w}` for the union `K` of the cubes of
 `𝗋_n` which contain a cube of `Y`, so that (L) for `K` gives the same terms with support in `Y`. -/
-theorem agreeOn_cover (h : I.IsSeedTerm P 𝒮 t₀ (F₁ ∪ F₂) t) (h₁ : I.IsSeedTerm P 𝒮 t₀ F₁ t')
+theorem agreeOn_cover [DecidableEq (C.HistorySeed n hn A)]
+    (h : I.IsSeedTerm P 𝒮 t₀ (F₁ ∪ F₂) t) (h₁ : I.IsSeedTerm P 𝒮 t₀ F₁ t')
     {Y : Finset (C.pi n hn).Idx} (hY : ∀ ρ ∈ F₂, ¬NotSim Y (ρ.body P.width)) :
     C.AgreeOn ((C.r n hn).unionSites (enlargeIter P.width (cover (C.pi n hn) (C.r n hn) Y)))
       (I.index t) (I.index t') := by
@@ -490,6 +531,56 @@ theorem agreeOn_cover (h : I.IsSeedTerm P 𝒮 t₀ (F₁ ∪ F₂) t) (h₁ : I
   obtain ⟨R, hR, hRQ⟩ := mem_enlargeIter.1 hQ
   exact disjoint_left.1 (CubeSystem.HistorySeed.disjoint_cover_of_not_notSim (hY ρ hρ)) hR
     (mem_enlargeIter.2 ⟨Q, hQρ, hRQ.symm.mono (by omega)⟩)
+
+/-! ### The measures and the terms near the components -/
+
+section Local
+
+variable [CompactSpace G.carrier] [NeZero N] {c : DensityConstants C G}
+  {f : ∀ t, (ϱ.term t).ComponentForm} (hL : I.SatisfiesL c f P.width)
+
+include hL
+
+/-- **`lem:local-density-seeds`(ii)** (Core), the first claim: if no body of `F₁` is `≁` a body of
+`F₂`, the measure `τ_X` of a component `X` of `F₁` is the same in `t_F`, `F = F₁ ∪ F₂`, and in
+`t_{F₁}`.  For a component of `F₂` exchange the two families. -/
+theorem nonempty_sameOn_component [DecidableEq (C.HistorySeed n hn A)]
+    (h : I.IsSeedTerm P 𝒮 t₀ (F₁ ∪ F₂) t) (h₁ : I.IsSeedTerm P 𝒮 t₀ F₁ t')
+    (hF : ∀ σ ∈ F₁, ∀ ρ ∈ F₂, ¬NotSim (σ.body P.width) (ρ.body P.width)) (hσ : σ ∈ F₁) :
+    Nonempty ((f t).SameOn (f t') σ.component) := by
+  refine hL.nonempty_sameOn (h.agreeOn_component h₁ hF hσ)
+    (h.isSmallOld σ (mem_union_left _ hσ)).mem_largeComponents ?_
+  rw [CubeSystem.HistorySeed.component, unionSites_refine (C.pi_side_dvd_r hn)]
+  exact unionSites_mono (subset_enlargeIter _ _)
+
+/-- **`lem:local-density-seeds`(ii)** (Core), the second claim: the measures of the components of
+`Z_n` of `t₀` are the same in `t_F` and in `t₀`. -/
+theorem nonempty_sameOn_base (h : I.IsSeedTerm P 𝒮 t₀ F t) {X : Finset (C.pi n hn).Idx}
+    (hX : X ∈ (ϱ.term t₀).label.largeComponents) : Nonempty ((f t₀).SameOn (f t) X) :=
+  let ⟨_, hK, hKt⟩ := h.exists_agreeOn_base
+  hL.nonempty_sameOn hKt.symm hX (hK X hX)
+
+/-- **`lem:local-density-seeds`(iii)** (Core) for the `𝐑`-terms: if no body of `F₂` is `≁` a union
+`Y` of cubes of `π_n`, every `𝐑`-term of `t_F`, `F = F₁ ∪ F₂`, whose support `X^{∼w}` lies in `Y` is
+a term of `t_{F₁}`, with the same function.  The Core takes `Y` connected, which is not needed.
+
+**Debt**: the Core states this also for the boundary terms, the relic terms and the collected
+boundary terms.  The condition (L) here (`Density.HistoryIndexing.SatisfiesL`) compares the first
+two by their supports only and has no clause on the last (ledger #112, #113).  The agreement of the
+indices, to which (L) is applied, is `agreeOn_cover`, so that this part follows when (L) is
+complete. -/
+theorem mem_rDomains_and_sameTermAt [DecidableEq (C.HistorySeed n hn A)]
+    (h : I.IsSeedTerm P 𝒮 t₀ (F₁ ∪ F₂) t) (h₁ : I.IsSeedTerm P 𝒮 t₀ F₁ t')
+    {Y : Finset (C.pi n hn).Idx} (hY : ∀ ρ ∈ F₂, ¬NotSim Y (ρ.body P.width)) {j : Fin n}
+    {X : Finset (C.pi ((j : ℕ) + 1) ((ϱ.term t).label.succ_le_k j)).Idx}
+    (hX : X ∈ (ϱ.term t).action.rDomains (ϱ.term t).label j)
+    (hXY : ((ϱ.term t).rFamily j).sites X ⊆ (C.pi n hn).unionSites Y) :
+    X ∈ (ϱ.term t').action.rDomains (ϱ.term t').label j ∧
+      ((ϱ.term t).rFamily j).SameTermAt ((ϱ.term t').rFamily j) X :=
+  hL.mem_rDomains_and_sameTermAt (h.agreeOn_cover h₁ hY) hX
+    (hXY.trans (unionSites_subset_cover (C.pi_side_dvd_r hn) Y))
+
+end Local
 
 end IsSeedTerm
 
