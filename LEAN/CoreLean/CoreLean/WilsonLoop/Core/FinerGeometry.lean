@@ -130,7 +130,8 @@ include hs
 
 /-- In a cube, from the centre to a point at which the bond of the direction `ν` lies in the cube. -/
 theorem bondPathIn_in_cube {c : g.Idx} (hc : c ∈ X) (ν : Fin 4) :
-    ∀ (m : ℕ) (k : Fin 4 → ℤ), ∑ μ, (k μ).natAbs = m → (∀ μ, (k μ).natAbs ≤ (g.side - 1) / 2) → k ν + 1 ≤ ((g.side - 1) / 2 : ℕ) →
+    ∀ (m : ℕ) (k : Fin 4 → ℤ), ∑ μ, (k μ).natAbs = m → (∀ μ, (k μ).natAbs ≤ (g.side - 1) / 2) →
+      k ν + 1 ≤ ((g.side - 1) / 2 : ℕ) →
     BondPathIn (· ∈ bondsOf (cubeSet g X) ν) m (g.centre c) (pt g c k) := by
   intro m
   induction m with
