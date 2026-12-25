@@ -22,6 +22,8 @@ the chain, where it gives the covariance `M D̄_j = L² D̄_{j+1} P'` of the pla
   the ball of radius `r ≤ 1`.
 * `UnitFormData.unitConstraintL2_covariantDerivative`: the same for the constraint `L Q̃` of the
   data of a unit lattice on the `ℓ²` forms, on the torus.
+* `UnitFormData.ofLp_unitConstraintL2_apply_of_fine_eq_univ`: on the torus the constraint `L Q̃`
+  reads the whole form.
 * `ZeroCouplingSetting.levelCoarseForm1L2_symm_chainLevelGaugeAction_succ`: `D̄_{j+1}` read on the
   block lattice of the level `j` is the covariant derivative at the block average of `V^{(j)}`.
 * `ZeroCouplingSetting.levelPlainStep_comp_chainLevelGaugeAction`: **`M D̄_j = L² D̄_{j+1} P'`**.
@@ -69,6 +71,22 @@ theorem unitQ_D0L (hL : Odd L) (hr : r ≤ 1) {V : Config N (L * m)} {μ : Fin 4
 
 variable {G : GaugeGroup N} (hG : G.LieInput)
 
+omit [NeZero m] in
+variable {hG} in
+/-- **The constraint on the torus reads the whole form** (Core `def:unit-average`(i)): where `𝖻'`
+is all the bonds of the unit lattice, the value of `L Q̃ B` at a bond `c` of `𝖼'` is the projection
+onto `𝔤` of `L Q̃` at the form `B` (`lieForm_apply_of_mem`). -/
+theorem UnitFormData.ofLp_unitConstraintL2_apply_of_fine_eq_univ
+    {d : UnitFormData N L m} (hf : d.sets.fine = univ) (B : LieSpace.L2 hG (Fin 4 × Site (L * m)))
+    (c : d.sets.coarse) :
+    (d.unitConstraintL2 hG B).ofLp c = LieSpace.proj hG (((L : ℂ) • unitQ d.r L d.config)
+      (LieSpace.valForm1L2 hG _ B) c.1.1 c.1.2) := by
+  have hB : lieForm hG d.sets.fine (fun b ↦ B.ofLp b.1) = LieSpace.valForm1L2 hG _ B := by
+    funext μ x
+    rw [lieForm_apply_of_mem _ (hf ▸ mem_univ (μ, x))]
+    rfl
+  rw [UnitFormData.ofLp_unitConstraintL2_apply, unitConstraint_apply, hB]
+
 variable {hG} in
 /-- **`L Q̃ D_{a, V} = L D_{a L, M(V)} P'`** on the `ℓ²` forms of the unit lattice (Core
 `prop:relative-average`(iv), third identity): for data on the torus (`𝖻'` all the bonds of the
@@ -84,17 +102,12 @@ theorem UnitFormData.unitConstraintL2_covariantDerivative {d : UnitFormData N L 
       (L : ℝ) • LieSpace.funLeftL2 hG ((↑) : d.sets.coarse → Fin 4 × Site m)
         (covariantDerivative hG ((a * L : ℝ) : ℂ) (d.config.blockAverage d.r L)
           (LieSpace.funLeftL2 hG (scaleSite L) ω)) := by
-  have hD : lieForm hG d.sets.fine
-      (fun b ↦ (covariantDerivative hG (a : ℂ) d.config ω).ofLp b.1) =
-        D0L (a : ℂ) d.config (LieSpace.valL2 hG _ ω) := by
-    funext μ x
-    rw [lieForm_apply_of_mem _ (hf ▸ mem_univ (μ, x))]
-    exact congrFun₂ (LieSpace.valForm1L2_projForm1L2_of_mem
-      (D0L_mem_lie hG hGV a (LieSpace.valL2_apply_mem ω))) μ x
   refine PiLp.ext fun c ↦ ?_
-  rw [UnitFormData.ofLp_unitConstraintL2_apply, unitConstraint_apply, hD,
-    smul_apply, Pi.smul_apply, Pi.smul_apply,
-    unitQ_D0L hL hr (hV c.1.1 c.1.2),
+  rw [UnitFormData.ofLp_unitConstraintL2_apply_of_fine_eq_univ hf, covariantDerivative,
+    LieSpace.compressForm01L2, LinearMap.comp_apply, LinearMap.comp_apply,
+    LinearMap.coe_restrictScalars,
+    LieSpace.valForm1L2_projForm1L2_of_mem (D0L_mem_lie hG hGV a (LieSpace.valL2_apply_mem ω)),
+    smul_apply, Pi.smul_apply, Pi.smul_apply, unitQ_D0L hL hr (hV c.1.1 c.1.2),
     show ((L : ℂ) • _ : Matrix (Fin N) (Fin N) ℂ) = (L : ℝ) • _ from
       (Nat.cast_smul_eq_nsmul ℂ _ _).trans (Nat.cast_smul_eq_nsmul ℝ _ _).symm, map_smul,
     PiLp.smul_apply, Complex.ofReal_mul, Complex.ofReal_natCast]

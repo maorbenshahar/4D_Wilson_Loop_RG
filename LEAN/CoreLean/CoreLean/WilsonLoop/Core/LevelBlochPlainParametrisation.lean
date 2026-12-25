@@ -14,6 +14,7 @@ public import CoreLean.WilsonLoop.Core.LevelLandauInvertible
 public import CoreLean.WilsonLoop.Core.LevelUnitGaugeAverage
 public import CoreLean.WilsonLoop.Core.LevelUnitLattice
 public import CoreLean.WilsonLoop.Core.OneLoopFactorComparison
+public import CoreLean.WilsonLoop.Core.LevelTwoLinearParts
 public import CoreLean.WilsonLoop.Core.PlainCovariance
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
 
@@ -45,7 +46,9 @@ there.  This file states, near `B = 0` at the fields `U(B)` of the window
   "the axial slice has the Faddeev–Popov determinant one").
 
 The covariance is proved from the identity at a fixed field
-(`levelBlochPlainStep_comp_levelBlochGaugeAction`, in `PlainCovariance`); the invertibility of
+(`levelBlochPlainStep_comp_levelBlochGaugeAction`, in `PlainCovariance`), and so is the difference
+of the constraints (`levelBlochStep_sub_levelBlochPlainStep`, in `LevelTwoLinearParts`); the
+invertibility of
 `(L q)_O` from the value `L⁻³` of `L q` at `B = 0` and its continuity; the norm of the axial gauge
 fixing from the identity at a fixed field
 (`norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction`, in `LevelBlochPlainSetting`).  The
@@ -190,9 +193,15 @@ theorem eventually_levelBlochPlainStep_comp_levelBlochGaugeAction_windowConfig
 regime, on every torus of the chain, at every level `j ≤ n`, every label `q` of `T^{(n+1)}` and
 every coset `𝒪 ≠ ℤp` of `q`, near `B = 0`, `Q̃_{j,O} x - M_O x ∈ ran D̄_{j+1,O}` for every `x`.
 
-On the whole torus this is `RelativeAverage.two_linear_parts`, with `Q^{pl}` the derivative of the
-plain average (`unitConstraint`) and `Q̃_j` the step of the level, read on the averages of the pair
-(`eventually_surjective_seqComp_chainLevelStep_chainLandauConfig`). -/
+At a fixed field this is `levelBlochStep_sub_levelBlochPlainStep`: on the whole torus
+`Q̃_j - M = D̄_{j+1} (L^{j+2} Λ(M^j(U)))` (`chainLevelStep_sub_levelPlainStep`, from
+`RelativeAverage.two_linear_parts`), and `D̄_{j+1}` commutes with `T_p`.  Its conditions hold near
+`B = 0`: `U(B)` is invariant under `T_p` (`eventually_isTopTranslationInvariant_windowConfig`),
+its averaged configurations are regular at their steps
+(`eventually_isRegularStep_Mpow_chainLandauConfig`) and have their loops strictly inside the ball of
+radius `r` (`eventually_isRealRegime_levelUnitData_chainLandauConfig`), and it has its values in `G`
+(`eventually_isGField_levelLandauConfig`), hence so do its averages
+(`MultiscaleAverages.isGField_Mpow_inBall`). -/
 theorem eventually_levelBlochStep_sub_levelBlochPlainStep_mem_range_windowConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
@@ -203,10 +212,19 @@ theorem eventually_levelBlochStep_sub_levelBlochPlainStep_mem_range_windowConfig
               P.levelBlochPlainStep n m j hj (planeWave q) O (P.windowConfig n m q B) x ∈
               LinearMap.range (P.levelBlochGaugeAction n m (P.towerTranslationHom n m)
                 (planeWave q) (P.windowConfig n m q B) (j + 1) O) := by
-  have _ := @RelativeAverage.two_linear_parts
-  have _ := @unitConstraint
-  have _ := @eventually_surjective_seqComp_chainLevelStep_chainLandauConfig
-  sorry
+  filter_upwards [eventually_isTopTranslationInvariant_windowConfig,
+    eventually_isRealRegime_levelUnitData_chainLandauConfig,
+    eventually_isRegularStep_Mpow_chainLandauConfig] with P hinv hR hreg n m j hj q O _
+  filter_upwards [hinv n m q,
+    (tendsto_planeWaveAverage_nhds_zero _ q).eventually (hR n m ⟨j, Nat.lt_succ_of_le hj⟩),
+    (tendsto_planeWaveAverage_nhds_zero _ q).eventually (hreg n m),
+    (tendsto_planeWaveAverage_nhds_zero _ q).eventually
+      (P.eventually_isGField_levelLandauConfig n m n le_rfl)]
+    with B hU hRB hregB hGB x
+  exact ⟨_, (LinearMap.congr_fun (levelBlochStep_sub_levelBlochPlainStep hU (hregB j hj)
+    hRB.avgLoopsLtIn (MultiscaleAverages.isGField_Mpow_inBall P.isLogRadius
+      (P.le_chainScales_k m (Nat.succ_le_succ hj)) ((LatticeKappa.isGField_cast _).2 hGB)) O)
+    x).symm⟩
 
 /-- **The block `(L q)_O` of the map of the central bonds is invertible near `B = 0`**
 (Supplement `S-sec:symbols`, "Cosets": the plain constraint is onto on the block): in the regime,

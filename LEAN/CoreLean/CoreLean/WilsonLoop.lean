@@ -1005,6 +1005,7 @@ public import CoreLean.WilsonLoop.Core.LevelStepTranslation
 public import CoreLean.WilsonLoop.Core.LevelSums
 public import CoreLean.WilsonLoop.Core.LevelTopSplit
 public import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
+public import CoreLean.WilsonLoop.Core.LevelTwoLinearParts
 public import CoreLean.WilsonLoop.Core.LevelUniformLandau
 public import CoreLean.WilsonLoop.Core.LevelUnitGaugeAverage
 public import CoreLean.WilsonLoop.Core.LevelUnitLattice
