@@ -16,6 +16,8 @@ them if `b side_G ≤ a side_g`.
   parent is a cube of `X`.
 * `CubeGrid.parent_surjective`, `CubeGrid.refine_injective`: every cube of `G` contains one of `g`,
   and `X` is determined by its cubes in `g`.
+* `CubeGrid.cover_refine`, `CubeGrid.IsUnion.refine_cover`: the cubes of `G` with a cube in a union
+  of cubes, for unions of cubes of `G`.
 * `CubeGrid.unionSites_enlargeIter_refine_subset`, `CubeGrid.unionSites_enlargeIter_subset_refine`:
   the comparison of the enlargements.
 
@@ -48,6 +50,21 @@ theorem refine_injective (h : g.side ∣ G.side) : Function.Injective (refine g 
   ext Q
   obtain ⟨c, rfl⟩ := parent_surjective h Q
   rw [← mem_refine, hX, mem_refine]
+
+/-- The cubes of the coarser grid with a cube in a union `X` of its cubes are the cubes of `X`. -/
+theorem cover_refine (h : g.side ∣ G.side) (X : Finset G.Idx) : cover g G (refine g G X) = X := by
+  refine (cover_subset_iff.2 Subset.rfl).antisymm fun Q hQ ↦ ?_
+  obtain ⟨c, rfl⟩ := parent_surjective h Q
+  exact mem_cover.2 ⟨c, mem_refine.2 hQ, rfl⟩
+
+/-- A union of cubes of the finer grid which is a union of cubes of the coarser one consists of the
+cubes in the cubes of the coarser grid which meet it. -/
+theorem IsUnion.refine_cover (h : g.side ∣ G.side) {X : Finset g.Idx}
+    (hX : G.IsUnion (g.unionSites X)) : refine g G (cover g G X) = X := by
+  refine Subset.antisymm ?_ (subset_refine_cover X)
+  rw [← unionSites_subset_unionSites, unionSites_refine h, ← hX.unionSites_inner]
+  refine unionSites_mono ?_
+  rw [cover_subset_iff_unionSites h, hX.unionSites_inner]
 
 /-- **The enlargements of a union `X` of cubes of a grid, in a finer grid and in its own**: `a`
 layers of cubes of the finer grid lie in `b` layers of cubes of the grid of `X`, if
