@@ -1,8 +1,9 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ActivitySumGeometry
 public import CoreLean.WilsonLoop.Core.AxialSmallnessBetween
-public import CoreLean.WilsonLoop.Core.MeanTransport
+public import CoreLean.WilsonLoop.Core.AxialSmallnessOp
+public import CoreLean.WilsonLoop.Core.AxialSmallTransports
+public import CoreLean.WilsonLoop.Lattice.BondEnds
 
 /-!
 # A field on the two blocks of a coarse bond, with small plaquettes and small transports
@@ -20,35 +21,43 @@ where `R = 1` if both ends of `b` lie in one block and `R = M(V)(c)` if `b` runs
 is then the triangle inequality (`exists_norm_mul_inv_sub_one_le_of_stepAverage_eq`,
 `Core/LargeFieldFactors.lean`).
 
-This file states the two cases of that bound, with a number `η₀ > 0` which depends only on the
-group and the radius `r_G` of its logarithm, and proves the geometry of the bonds of `B¹(c)`.
+This file proves the case of a bond in one block, where the Core's bound is
+`2η'' + 36 L² η = 2η' + 420 L² η`, states the case of a bond between the blocks, with a number
+`η₀ > 0` which depends only on the group and the radius `r_G` of its logarithm, and proves the
+geometry of the bonds of `B¹(c)`.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.Scales.blockPts_subset_bondPts`: the blocks of the ends of `c` lie in
+  `B¹(c)`.
 * `CoreLean.WilsonLoop.Scales.parent_add_unit_eq_or_of_mem_bondPts`: a bond of `T^{(n)}` with both
   ends in `B¹(c)` lies in one block or runs from the block of `c₋` to that of `c₊` along `c`.
-* `CoreLean.WilsonLoop.Scales.exists_mem_plaquettesIn_bondPts`: `B¹(c)` contains a plaquette.
-* `CoreLean.WilsonLoop.exists_norm_sub_one_le_of_parent_eq`: "A bond" in one block,
-  `‖V(b) - 1‖ ≤ 2η' + 564 L² η`.
+* `CoreLean.WilsonLoop.Scales.plaquettesIn_blockPts_nonempty`: a block contains a plaquette.
+* `CoreLean.WilsonLoop.exists_norm_sub_one_le_of_parent_eq`: "A bond" in one block `B¹(y)`,
+  `‖V(b) - 1‖ ≤ 2η' + 420 L² η`.
 * `CoreLean.WilsonLoop.exists_norm_sub_stepAverage_le_of_parent_eq`: "A bond" between the
   blocks, `‖V(b) - M(V)(c)‖ ≤ 2η' + 564 L² η`.
 
 ## Implementation notes
 
-* **The two cases are stated, not proved.**  The `CoreLean` and `WilsonLoop` estimates of this
-  kind (`lem:axial-smallness`: `RetainedAxialSmallness.retained_axial_smallness`,
-  `exists_norm_sub_one_le_of_transport_eq_one`,
+* **A bond in one block** is proved by the gauge transformation by the transports, which makes
+  them trivial, and `lem:axial-smallness` in the operator norm with a constant uniform in `L`
+  (`exists_norm_mul_inv_sub_one_le_of_transport_eq_of_norm_le`, `Core/AxialSmallnessOp.lean`),
+  against the trivial field.  This gives `2η' + 59 L² η`; the Core's own route through the closed
+  paths of the block gives `2η' + 420 L² η`, the statement.
+* **A bond between the blocks is stated, not proved.**  The estimates of this kind for the bonds
+  between two blocks (`lem:axial-smallness`: `RetainedAxialSmallness.retained_axial_smallness`,
   `exists_norm_sub_stepAverage_le_of_transport_eq_one`) bound the plaquettes in the
   Hilbert–Schmidt norm and lose a factor `√N`, and their smallness constants depend on `L`
   (through `RelativeAverage.avgM_eq_avgB` and the index types of the averages of
-  `MeanTransports.GaugeGroup'.avg_path_factor`).  The Core's bound has neither: its constants are
-  numbers and its `η₀` depends on `G` only.  The lattice estimates underneath
-  (`LatticeKappa.axial_one_block_lattice`, `LatticeKappa.axial_between_lattice`) are in the operator
-  norm with constants `59 L²` uniform in `L`, so the two cases follow from them by the gauge
-  transformation by the transports once the smallness constant of the chart average is chosen
-  uniformly in the index types.
-* The fields are gauge fields on the torus `T^{(n)}`, read on `B¹(c)` (`Scales.bondPts`), and the
-  rules are the Core's `ax` and `m` (`TransportRule.eq_ax_or_eq_mean_iff`).
+  `MeanTransports.GaugeGroup'.avg_path_factor`).  The Core's bound has neither.  The lattice
+  estimate underneath, `LatticeKappa.axial_between_lattice`, is in the operator norm with a
+  constant `O(L²)` and a radius `r` uniform in `L`, but the radius `rG` of the chart average is
+  chosen after its index types; once it is chosen uniformly, the case follows as the one-block
+  case does.
+* The fields are gauge fields on the torus `T^{(n)}`, read on `B¹(y)` (`Scales.blockPts`) or on
+  `B¹(c)` (`Scales.bondPts`), and the rules are the Core's `ax` and `m`
+  (`TransportRule.eq_ax_or_eq_mean_iff`).
 
 ## References
 
@@ -77,45 +86,24 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 /-! ### The bonds of the two blocks of a coarse bond -/
 
-/-- **The steps between the two points of a pair**: on a torus with at least three points on a
-side, if `y` and `y + e_μ` both lie in `{z, z + e_ρ}`, then `y = z` and `μ = ρ`. -/
-theorem eq_and_eq_of_add_unit_mem_pair {m : ℕ} [NeZero m] (hm : 3 ≤ m) {y z : Site m}
-    {μ ρ : Fin 4} (hy : y = z ∨ y = z + unit m ρ)
-    (hy' : y + unit m μ = z ∨ y + unit m μ = z + unit m ρ) : y = z ∧ μ = ρ := by
-  have : Fact (1 < m) := ⟨by omega⟩
-  rcases hy with rfl | rfl <;> rcases hy' with h | h
-  · exact absurd h (add_unit_ne (by omega) _ _)
-  · refine ⟨rfl, by_contra fun hne ↦ ?_⟩
-    have hμ := congrFun (add_left_cancel h) μ
-    simp only [unit, Pi.single_eq_same, Pi.single_eq_of_ne hne] at hμ
-    exact one_ne_zero hμ
-  · exfalso
-    have hρ := congrFun (add_eq_left.1 ((add_assoc _ _ _).symm.trans h)) ρ
-    by_cases hne : μ = ρ
-    · rw [hne] at hρ
-      simp only [unit, Pi.add_apply, Pi.single_eq_same, Pi.zero_apply, one_add_one_eq_two]
-        at hρ
-      have h2 : ((2 : ℕ) : ZMod m) ≠ 0 := by
-        rw [Ne, ZMod.natCast_eq_zero_iff]
-        intro hd
-        have := Nat.le_of_dvd (by norm_num) hd
-        omega
-      exact h2 (by exact_mod_cast hρ)
-    · simp only [unit, Pi.add_apply, Pi.single_eq_same, Pi.zero_apply,
-        Pi.single_eq_of_ne (Ne.symm hne), add_zero] at hρ
-      exact one_ne_zero hρ
-  · exact absurd h (add_unit_ne (by omega) _ _)
-
 namespace Scales
 
 variable {S : Scales} {n : ℕ} (hn : n + 1 ≤ S.k)
+
+variable {hn} in
+/-- **The block of an end of a coarse bond lies in the two blocks of the bond**: `B¹(c₋)` and
+`B¹(c₊)` are contained in `B¹(c)`. -/
+theorem blockPts_subset_bondPts {c : Fin 4 × Site (S.cellNum (n + 1))}
+    {y : Site (S.cellNum (n + 1))} (hy : y = c.2 ∨ y = c.2 + unit _ c.1) :
+    S.blockPts hn y ⊆ S.bondPts hn c := fun _ hz ↦
+  mem_bondPts.2 (hy.imp (mem_blockPts.1 hz).trans (mem_blockPts.1 hz).trans)
 
 /-- **The bonds of the two blocks of a coarse bond** (Core, `def:bonds`, `B¹_c`): a bond
 `(x, x + e_μ)` of `T^{(n)}` with both ends in `B¹(c)`, `c = (ρ, c₋)` a bond of `T^{(n+1)}`, has
 both ends in one block of order one, or runs from the block of `c₋` to that of `c₊ = c₋ + e_ρ`
 in the direction `μ = ρ`: a step `e_μ` moves the parent by `0` or `e_μ`
-(`CubeGrid.parent_add_unit`), and `T^{(n+1)}` has at least three points on a side
-(`eq_and_eq_of_add_unit_mem_pair`). -/
+(`CubeGrid.parent_add_unit`), and a bond of `T^{(n+1)}`, which has at least three points on a
+side, is determined by its ends (`bond_eq_of_ends_eq`). -/
 theorem parent_add_unit_eq_or_of_mem_bondPts {c : Fin 4 × Site (S.cellNum (n + 1))}
     {μ : Fin 4} {x : Site (S.cellNum n)} (hx : x ∈ S.bondPts hn c)
     (hx' : x + unit _ μ ∈ S.bondPts hn c) :
@@ -131,22 +119,24 @@ theorem parent_add_unit_eq_or_of_mem_bondPts {c : Fin 4 × Site (S.cellNum (n + 
         parent (S.cells n (by omega)) (S.cells (n + 1) hn) (x + unit _ μ)) =
       (show Site (S.cellNum (n + 1)) from
         parent (S.cells n (by omega)) (S.cells (n + 1) hn) x) + unit (S.cellNum (n + 1)) μ := h
-  have hx₂ := (mem_bondPts.1 hx').imp h'.symm.trans h'.symm.trans
-  obtain ⟨h1, rfl⟩ := eq_and_eq_of_add_unit_mem_pair (S.three_le_cellNum_succ hn)
-    (mem_bondPts.1 hx) hx₂
+  have hb := bond_eq_of_ends_eq (S.three_le_cellNum_succ hn) (c := c)
+    (c' := (μ, show Site (S.cellNum (n + 1)) from
+      parent (S.cells n (by omega)) (S.cells (n + 1) hn) x))
+    (mem_bondPts.1 hx) ((mem_bondPts.1 hx').imp h'.symm.trans h'.symm.trans)
+  obtain ⟨rfl, h1⟩ := Prod.ext_iff.1 hb
   exact .inr ⟨rfl, h1, h'.trans (congrArg (· + unit (S.cellNum (n + 1)) c.1) h1)⟩
 
-/-- **The two blocks of a coarse bond contain a plaquette**: the plaquette `p_{01}` at the centre
-of the block of `c₋`, whose corners lie within the distance `1 ≤ (L - 1)/2` of the centre. -/
-theorem exists_mem_plaquettesIn_bondPts (c : Fin 4 × Site (S.cellNum (n + 1))) :
-    ∃ p, p ∈ plaquettesIn (S.bondPts hn c) := by
-  set z := S.centreChild n hn c.2
-  have hz : S.blockCentre n hn z = z := S.blockCentre_centreChild hn c.2
+/-- **A block of order one contains a plaquette**: the plaquette `p_{01}` at the centre of the
+block, whose corners lie within the distance `1 ≤ (L - 1)/2` of the centre. -/
+theorem plaquettesIn_blockPts_nonempty (y : Site (S.cellNum (n + 1))) :
+    (plaquettesIn (S.blockPts hn y)).Nonempty := by
+  set z := S.centreChild n hn y
+  have hz : S.blockCentre n hn z = z := S.blockCentre_centreChild hn y
   have hL : 1 ≤ (S.L - 1) / 2 := by have := S.three_le_L; omega
-  have hmem : ∀ m : Fin 4 → ℤ, (∀ σ, (m σ).natAbs ≤ 1) → ofs z m ∈ S.bondPts hn c :=
-    fun m hm ↦ mem_bondPts.2 (.inl ((congrArg _ (congrArg (ofs · m) hz.symm)).trans
+  have hmem : ∀ m : Fin 4 → ℤ, (∀ σ, (m σ).natAbs ≤ 1) → ofs z m ∈ S.blockPts hn y :=
+    fun m hm ↦ mem_blockPts.2 ((congrArg _ (congrArg (ofs · m) hz.symm)).trans
       ((S.parent_ofs_blockCentre hn fun σ ↦ (hm σ).trans hL).trans
-        (S.parent_centreChild hn c.2))))
+        (S.parent_centreChild hn y)))
   have e : ∀ (w : Fin 4 → ℤ) (σ : Fin 4), ofs z (w + Pi.single σ 1) = ofs z w + unit _ σ :=
     fun w σ ↦ RegularAverages.ofs1 z w σ
   refine ⟨(z, 0, 1), mem_plaquettesIn.2 ⟨Fin.zero_lt_one, fun w hw ↦ ?_⟩⟩
@@ -168,25 +158,76 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadi
 
 /-- **A bond in one block** (Core, the proof of `lem:block-bond-comparison`, "A bond", with
 `y = y'`): there is a number `η₀ > 0`, depending only on the group and on the radius `r_G` of its
-logarithm, with the following property.  Let `𝔱` be one of the Core's rules `ax`, `m`, `c` a bond
-of `T^{(n+1)}`, and `V` a gauge field on `T^{(n)}` whose plaquettes in `B¹(c)` are at most `η` in
-the operator norm and whose transports from the centres of the two blocks to their points are
-within `η'` of `1`.  If `1200 L² η ≤ η₀`, then `‖V(b) - 1‖ ≤ 2η' + 564 L² η` on the bonds `b` of
-`B¹(c)` with both ends in one block: the Core's `2η'' + 180 L² η` with `η'' = η' + 192 L² η`
-(its bound for both kinds of bonds; for a bond in one block the proof gives `2η'' + 36 L² η`). -/
+logarithm, with the following property.  Let `𝔱` be one of the Core's rules `ax`, `m`, `y` a point
+of `T^{(n+1)}`, and `V` a gauge field on `T^{(n)}` whose plaquettes in the block `B¹(y)` are at
+most `η` in the operator norm and whose transports from the centre of the block to its points are
+within `η'` of `1`.  If `1200 L² η ≤ η₀`, then `‖V(b) - 1‖ ≤ 2η' + 420 L² η` on the bonds `b` of
+`B¹(y)`: the Core's `2η'' + 36 L² η`, `η'' = η' + 192 L² η`.
+
+The proof makes the transports trivial by the gauge transformation `u(z) = V_𝔱(y, z)`, which
+moves the bond by at most `2η'` and keeps the plaquettes, and compares the transform with the
+trivial field by `lem:axial-smallness` in the operator norm
+(`exists_norm_mul_inv_sub_one_le_of_transport_eq_of_norm_le`), which gives `59 L² η`. -/
 theorem exists_norm_sub_one_le_of_parent_eq (hG : G.LieInput) :
     ∃ η₀ : ℝ, 0 < η₀ ∧ ∀ (S : Scales) (𝔱 : TransportRule G S),
       (𝔱 = TransportRule.ax G S ∨ 𝔱 = TransportRule.mean S hr hG) →
-      ∀ (n : ℕ) (hn : n + 1 ≤ S.k) (c : Fin 4 × Site (S.cellNum (n + 1)))
+      ∀ (n : ℕ) (hn : n + 1 ≤ S.k) (y : Site (S.cellNum (n + 1)))
         (V : GField G (S.cellNum n)) (η η' : ℝ), 1200 * (S.L : ℝ) ^ 2 * η ≤ η₀ →
-      (∀ p ∈ plaquettesIn (S.bondPts hn c),
+      (∀ p ∈ plaquettesIn (S.blockPts hn y),
         ‖((plaq V.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1‖ ≤ η) →
-      (∀ z ∈ S.bondPts hn c, ‖(((𝔱.transport n hn V z : G.carrier) : GLN) : Mat) - 1‖ ≤ η') →
-      ∀ (μ : Fin 4) (x : Site (S.cellNum n)), x ∈ S.bondPts hn c →
-        parent (S.cells n (by omega)) (S.cells (n + 1) hn) (x + unit _ μ) =
-          parent (S.cells n (by omega)) (S.cells (n + 1) hn) x →
-        ‖(((V μ x : G.carrier) : GLN) : Mat) - 1‖ ≤ 2 * η' + 564 * S.L ^ 2 * η := by
-  sorry
+      (∀ z ∈ S.blockPts hn y, ‖(((𝔱.transport n hn V z : G.carrier) : GLN) : Mat) - 1‖ ≤ η') →
+      ∀ (μ : Fin 4) (x : Site (S.cellNum n)),
+        parent (S.cells n (by omega)) (S.cells (n + 1) hn) x = y →
+        parent (S.cells n (by omega)) (S.cells (n + 1) hn) (x + unit _ μ) = y →
+        ‖(((V μ x : G.carrier) : GLN) : Mat) - 1‖ ≤ 2 * η' + 420 * S.L ^ 2 * η := by
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · -- no matrices of size `0` differ
+    refine ⟨1, one_pos, fun S 𝔱 _ n hn y V η η' _ hP hT μ x hx _ ↦ ?_⟩
+    obtain ⟨p, hp⟩ := S.plaquettesIn_blockPts_nonempty hn y
+    have hη : 0 ≤ η := (norm_nonneg _).trans (hP p hp)
+    have hη' : 0 ≤ η' := (norm_nonneg _).trans (hT x (Scales.mem_blockPts.2 hx))
+    have h0 : ∀ M : Matrix (Fin 0) (Fin 0) ℂ, ‖M‖ = 0 := fun M ↦ by
+      rw [Subsingleton.elim M 0, norm_zero]
+    rw [h0]
+    positivity
+  have : NeZero N := ⟨hN.ne'⟩
+  obtain ⟨c, hc, H⟩ := exists_norm_mul_inv_sub_one_le_of_transport_eq_of_norm_le hr hG
+  refine ⟨1200 * c, by positivity, fun S 𝔱 h𝔱 n hn y V η η' hη hP hT μ x hx hx' ↦ ?_⟩
+  obtain ⟨t, rfl⟩ := (TransportRule.eq_ax_or_eq_mean_iff hr hG).1 h𝔱
+  set 𝔱 := TransportRule.ofRetained S hr hG t
+  obtain ⟨p, hp⟩ := S.plaquettesIn_blockPts_nonempty hn y
+  have hη0 : 0 ≤ η := (norm_nonneg _).trans (hP p hp)
+  set u := 𝔱.transport n hn V
+  -- the transform by the transports against the trivial field
+  have key := H S t n hn 1 (V.gauge u) η hη0 (by linarith) y
+    (fun q _ ↦ by simp [hη0])
+    (fun q hq ↦ by
+      rw [GField.toConfig_gauge, plaq_gauge]
+      exact (norm_conj_sub_one' (G.unitary _ (u q.1).2)).trans_le (hP q hq))
+    (fun z _ ↦ by
+      rw [𝔱.transport_gauge_transport hn V z, TransportRule.ofRetained_transportsOne hr hG t])
+    μ x hx hx'
+  simp only [Pi.one_apply, inv_one, mul_one] at key
+  -- the transform moves the bond by at most `2η'`
+  have hu : ‖(((V μ x * (V.gauge u μ x)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤ 2 * η' := by
+    have hη' : 0 ≤ η' := (norm_nonneg _).trans (hT x (Scales.mem_blockPts.2 hx))
+    refine (bondDeviation_le_ofReal_iff (V := V) (W := V.gauge u) (b := (μ, x))
+      (by positivity)).1 ?_
+    rw [bondDeviation_comm]
+    refine (bondDeviation_gauge_self_le V u (μ, x)).trans (ENNReal.ofReal_le_ofReal ?_)
+    rw [two_mul]
+    exact add_le_add (hT x (Scales.mem_blockPts.2 hx)) (hT _ (Scales.mem_blockPts.2 hx'))
+  have e : V μ x = V μ x * (V.gauge u μ x)⁻¹ * V.gauge u μ x := (inv_mul_cancel_right _ _).symm
+  have hL : 0 ≤ (S.L : ℝ) ^ 2 * η := by positivity
+  calc ‖(((V μ x : G.carrier) : GLN) : Mat) - 1‖
+      = ‖(((V μ x * (V.gauge u μ x)⁻¹ * V.gauge u μ x : G.carrier) : GLN) : Mat) - 1‖ := by
+        rw [← e]
+    _ ≤ ‖(((V μ x * (V.gauge u μ x)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ +
+        ‖(((V.gauge u μ x : G.carrier) : GLN) : Mat) - 1‖ := by
+      rw [Subgroup.coe_mul]
+      exact norm_mul_sub_one_le (G.unitary _ (Subtype.prop _))
+    _ ≤ 2 * η' + 59 * S.L ^ 2 * η := add_le_add hu key
+    _ ≤ 2 * η' + 420 * S.L ^ 2 * η := by linarith
 
 /-- **A bond between the two blocks** (Core, the proof of `lem:block-bond-comparison`, "A bond",
 with `y = c₋`, `y' = c₊`): there is a number `η₀ > 0`, depending only on the group and on the

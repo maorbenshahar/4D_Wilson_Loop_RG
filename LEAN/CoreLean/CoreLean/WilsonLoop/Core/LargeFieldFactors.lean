@@ -39,8 +39,9 @@ on one field of `Core/BlockBondFields.lean`.
   `TransportRule.ax` and `TransportRule.mean`, equivalently the rules `TransportRule.ofRetained t`
   of upstream's names (`TransportRule.eq_ax_or_eq_mean_iff`): the abstract `TransportRule` does
   not say that a transport is a mean of holonomies of paths in the block, which the proof uses.
-  It is proved from the two cases of the Core's bound on one field ("A bond" of its proof), which
-  are stated in `Core/BlockBondFields.lean`.
+  It is proved from the two cases of the Core's bound on one field ("A bond" of its proof) of
+  `Core/BlockBondFields.lean`, where the case of a bond in one block is proved and the case of a
+  bond between the blocks is stated.
   The Core's "`1200 L² η` small enough for the means of `lem:group-mean`" is a number `η₀ > 0`
   which depends only on the group and on the radius `r_G` of its logarithm chosen for the
   averages (`hr`), not on the scales.  The fields are gauge fields on the whole torus
@@ -203,7 +204,8 @@ of the two blocks to their points are within `η'` of `1`.  If `1200 L² η ≤ 
 The proof is the Core's last step: a bond of `B¹(c)` lies in one block or runs from the block of
 `c₋` to that of `c₊` (`Scales.parent_add_unit_eq_or_of_mem_bondPts`); each field is within
 `2η' + 564 L² η` of `R = 1`, respectively of `R = M(V)(c) = M(V')(c)`, there
-(`exists_norm_sub_one_le_of_parent_eq`, `exists_norm_sub_stepAverage_le_of_parent_eq`), and
+(`exists_norm_sub_one_le_of_parent_eq` on the block of the end, which gives `2η' + 420 L² η`,
+`exists_norm_sub_stepAverage_le_of_parent_eq`), and
 `‖V(b) V'(b)⁻¹ - 1‖ = ‖V(b) - V'(b)‖ ≤ 4η' + 1128 L² η`. -/
 theorem exists_norm_mul_inv_sub_one_le_of_stepAverage_eq (hG : G.LieInput) :
     ∃ η₀ : ℝ, 0 < η₀ ∧ ∀ (S : Scales) (𝔱 : TransportRule G S),
@@ -226,8 +228,9 @@ theorem exists_norm_mul_inv_sub_one_le_of_stepAverage_eq (hG : G.LieInput) :
     fun S 𝔱 h𝔱 n hn c V V' η η' hη hM hP hP' hT hT' μ x hx hx' ↦ ?_⟩
   have hη₁' := hη.trans (min_le_left _ _)
   have hη₂' := hη.trans (min_le_right _ _)
-  obtain ⟨p, hp⟩ := S.exists_mem_plaquettesIn_bondPts hn c
-  have hη0 : 0 ≤ η := (norm_nonneg _).trans (hP p hp)
+  obtain ⟨p, hp⟩ := S.plaquettesIn_blockPts_nonempty hn c.2
+  have hη0 : 0 ≤ η :=
+    (norm_nonneg _).trans (hP p (plaquettesIn_mono (S.blockPts_subset_bondPts (.inl rfl)) hp))
   -- `‖V(b) V'(b)⁻¹ - 1‖ = ‖V(b) - V'(b)‖`, and both are within `2η' + 564 L² η` of one `R`
   rw [Subgroup.coe_mul, Subgroup.coe_inv,
     LatticeKappa.norm_mul_inv_sub_one'' (G.unitary _ (Subtype.prop _))]
@@ -240,8 +243,19 @@ theorem exists_norm_mul_inv_sub_one_le_of_stepAverage_eq (hG : G.LieInput) :
     have : 0 ≤ (S.L : ℝ) ^ 2 * η := by positivity
     linarith
   rcases S.parent_add_unit_eq_or_of_mem_bondPts hn hx hx' with h | ⟨rfl, h₁, h₂⟩
-  · exact key 1 (H₁ S 𝔱 h𝔱 n hn c V η η' hη₁' hP hT μ x hx h)
-      (H₁ S 𝔱 h𝔱 n hn c V' η η' hη₁' hP' hT' μ x hx h)
+  · -- a bond in the block of an end `y` of `c`
+    have hy := S.blockPts_subset_bondPts (hn := hn) (y := CubeGrid.parent (S.cells n (by omega))
+      (S.cells (n + 1) hn) x) (Scales.mem_bondPts.1 hx)
+    have hL : 0 ≤ (S.L : ℝ) ^ 2 * η := by positivity
+    have one : ∀ W : GField G (S.cellNum n),
+        (∀ p ∈ plaquettesIn (S.bondPts hn c),
+          ‖((plaq W.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1‖ ≤ η) →
+        (∀ z ∈ S.bondPts hn c,
+          ‖(((𝔱.transport n hn W z : G.carrier) : GLN) : Mat) - 1‖ ≤ η') →
+        ‖(((W μ x : G.carrier) : GLN) : Mat) - 1‖ ≤ 2 * η' + 564 * S.L ^ 2 * η :=
+      fun W hWP hWT ↦ (H₁ S 𝔱 h𝔱 n hn _ W η η' hη₁' (fun p hp ↦ hWP p (plaquettesIn_mono hy hp))
+        (fun z hz ↦ hWT z (hy hz)) μ x rfl h).trans (by linarith)
+    exact key 1 (one V hP hT) (one V' hP' hT')
   · refine key _ (H₂ S 𝔱 h𝔱 n hn c V η η' hη₂' hP hT x h₁ h₂) ?_
     rw [hM]
     exact H₂ S 𝔱 h𝔱 n hn c V' η η' hη₂' hP' hT' x h₁ h₂
