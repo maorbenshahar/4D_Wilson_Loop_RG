@@ -21,6 +21,7 @@ public import CoreLean.WilsonLoop.Core.OldFamilyChain
 public import CoreLean.WilsonLoop.Core.OldFamilyCoefficient
 public import CoreLean.WilsonLoop.Core.OldTermData
 public import CoreLean.WilsonLoop.Core.OldTermSum
+public import CoreLean.WilsonLoop.Core.OrderZeroStep
 public import CoreLean.WilsonLoop.Core.PairQuadAdmissible
 public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
 public import CoreLean.WilsonLoop.Core.RegularTermsAdd
@@ -239,6 +240,8 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
               P.HasStepFamilyChainOver K α g β (stepCutoff ϑ) i (P.regularLevelSets ρ i)) →
               P.HasStepFamilyChainOver K α g β (stepCutoff ϑ) j (P.regularLevelSets ρ j) := by
   -- ### The families of order zero
+  -- Local regularity, agreement and the real logarithmic identity in step coordinates.
+  have _ := @WalkFamilies.zero_order_step
   -- the input for choosing the numbers `A` with `m_c` large: pair settings of every size `m_c`
   -- with a chart at the trivial pair on the tori of the chain
   have _ := @exists_good_eventually_pairSetting_zoneChart
