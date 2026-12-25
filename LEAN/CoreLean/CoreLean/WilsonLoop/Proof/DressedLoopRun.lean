@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.DressedLoopTail
+public import CoreLean.WilsonLoop.Proof.RunBackgroundPair
 public import CoreLean.WilsonLoop.Proof.StepRemainder
 public import CoreLean.WilsonLoop.Proof.ConditionalWord
 public import CoreLean.WilsonLoop.Core.InitialDensity
@@ -586,53 +587,6 @@ theorem isEnsembleDressedAt_zero (rg : RGConstruction G L) (R : PC.ChainRun G tu
   rw [RGConstruction.ensembleStepFactor_zero]
   exact S.isDressedAt_zero _ _ _ _ (S.ensembleObservable_eq_leadingWord hq E) _
     (S.runBounds_nonneg c R.x E h) _ hG h
-
-/-- **The background with its current lies in its own set `𝒮_n(U_n)`** ([WL]
-`sec:carried-complex`(b), its last sentence: "for `γ` small the pair of `U_{k+1}` and its current
-`J_{k+1}` is a point of `𝒮_{k+1}(U_{k+1})`") (`sorry`): for the constants `PC`, the constants
-`c_𝖿, c_F > 0` of the radius `𝖺_n` and of the plaquettes, and every Hölder exponent `β_d`, there
-is a bound `γ₀ > 0` such that on the run of every chain run along a flow with `ḡ ≤ γ₀`, at every
-step `1 ≤ n ≤ k`, on every term of `ϱ^h_n` without large-field regions and at every field of its
-support, the pair of the background `U_n` with its current lies in `𝒮_n(U_n)` on the whole
-torus, with the radius `𝖺_n = ½ c_𝖿 min(α_{0,n}, α_{1,n})`.
-
-The current is taken at the fine spacing `a₀` of the scales of the run, the units in which
-`stepNbhd` measures the second entry and in which the dressed loops of the run evaluate their
-insertions (`IsEnsembleDressedAt`): with `CoreTerm.ofCurrent_mem_stepNbhdPoints` it puts the pair
-of the clause `ofCurrent_mem_stepSpace` of `DressedLoopForm.IsDressed` among the pairs of
-`stepNbhdPoints`, on the terms without large-field regions.  [WL] works on the term without
-large-field regions (`sec:carried-complex`).  Its proof: `|U_n(∂p) - 1| ≤ 2 B₃ ε_n L^{-2n}` at
-every fine plaquette (Core `lem:old-tests`(ii)) and `a_n³ |J_n| ≤ C_J K_b ε̄_n` (Core
-`lem:critical-current`, with `prop:chain-membership`), and `ε_n / 𝖺_n → 0` and `ε̄_n / 𝖺_n → 0`
-as `γ → 0`; then `ofCurrent_mem_stepNbhd` (with `α = 0`, `K = 0`, `ψ = 0`).  The constants are
-those of [WL] `app:constants`, with the conditions of its stage 0 on the exponents
-(`ConstructionExponents.IsStageZero`).  Among them is [WL]'s `p₀ + 3r < q₀`, which implies the
-Core's `q₀ > p₀ + r_F + 1`, `r_F = r log 4 / log L` (the proof of `prop:chain-membership`(i),
-applying `prop:membership-background`), under which `ε̄_n / α_{0,n} → 0`: the current is bounded
-by `ε̄_n = (log ĝ_n⁻²) δ̄_n`, the threshold `ĝ_n (log ĝ_n⁻²)^{p₀ + r_F + 1}` up to a constant, and
-not by `ε_n`. -/
-theorem exists_ofCurrent_mem_stepNbhd [NeZero L] (PC : ParameterConstants L)
-    (hPC : PC.toConstructionExponents.IsStageZero) {cf cF : ℝ} (hcf : 0 < cf) (hcF : 0 < cF)
-    (βd : ℝ) :
-    ∃ γ₀ : ℝ, 0 < γ₀ ∧
-      ∀ (tube : Tube PC.toTubeClass) (K : ℕ) (R : PC.ChainRun G tube K) (S : PC.TubeSetting)
-        (hS : S.tube = tube ∧ S.K = K),
-      S.tube.gbar ≤ γ₀ →
-      S.tube.IsHistory S.K S.k R.x →
-      (∀ j < S.k, (R.runData ⟨S, hS⟩).IsStepNumbers (S.parameterSystem R.x).coupling j) →
-      (∀ j < S.k, historyCoeff R.β R.x j = 0) →
-      ∀ (hG : G.LieInput) (n : ℕ) (hn : n ≤ S.k), 1 ≤ n →
-      ∀ i, ((S.historyDensity (R.runData ⟨S, hS⟩) R.β R.x n hn).term i).label.NoLargeFields →
-      ∀ y, ((S.historyDensity (R.runData ⟨S, hS⟩) R.β R.x n hn).term i).integrand y ≠ 0 →
-        PairOn.ofCurrent (S.cubeSystem.toScales.spacing 0 : ℂ) hG univ
-            (((S.historyDensity (R.runData ⟨S, hS⟩) R.β R.x n hn).term i).backgroundConfig y) ∈
-          stepNbhd G S.cubeSystem.toScales βd cF n
-            (stepRadius cf ((S.parameterSystem R.x).α₀ n) ((S.parameterSystem R.x).α₁ n))
-            (((S.historyDensity (R.runData ⟨S, hS⟩) R.β R.x n hn).term i).backgroundConfig y)
-            univ := by
-  -- The pair of a background with small plaquettes and a small current lies in its own set.
-  have _ := @ofCurrent_mem_stepNbhd
-  sorry
 
 /-- **[WL] `thm:inductive-step`, the inductive step, structural part** (`sorry`): for the constants
 `PC` of the construction whose exponents satisfy the conditions of stage 0 of [WL] `app:constants`

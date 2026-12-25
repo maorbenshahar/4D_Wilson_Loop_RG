@@ -57,6 +57,7 @@ shows that the system of a tube is admissible (`Proof/ConstructionSystem.lean`).
   `l < n`, for a threshold `τ = c g (log g⁻²)^p` (`lem:cascade-factor`(i)).
 * `AdmissibleConstants.one_le_cascadeFactor`: the factor of the cascade is at least one.
 * `AdmissibleConstants.four_pow_le`: `4^m ≤ 4 x^{r_F}` if `L^m ≤ L x^r`.
+* `AdmissibleConstants.cascadeExponent_lt_two_mul`: `r_F < 2r` for `L ≥ 3`.
 * `AdmissibleConstants.cascadeThreshold_eq_couplingThreshold`,
   `.cascadeBackgroundThreshold_eq_couplingThreshold`: `δ̄_l` and `ε̄_l` are thresholds.
 * `AdmissibleConstants.couplingThreshold_le_cascadeThreshold`,
@@ -120,6 +121,12 @@ namespace WilsonLoop
 `ε_j`, `δ'_j`, of the radii `α_{0,j}`, `α_{1,j}` (Core, `def:admissible`(iv) and the remark after
 it, with `g = ĝ_j`), and of the function `τ` of [WL] `lem:tube-thresholds`. -/
 def couplingThreshold (c p g : ℝ) : ℝ := c * g * Real.log (g ^ (-2 : ℤ)) ^ p
+
+/-- A constant factor of a threshold is a factor of its constant. -/
+theorem mul_couplingThreshold (a c p g : ℝ) :
+    a * couplingThreshold c p g = couplingThreshold (a * c) p g := by
+  simp only [couplingThreshold]
+  ring
 
 /-- A threshold with a positive constant is positive at a coupling in `(0, 1)`. -/
 theorem couplingThreshold_pos {c p g : ℝ} (hc : 0 < c) (hg : 0 < g) (hg1 : g < 1) :
@@ -380,6 +387,15 @@ theorem cascadeExponent_nonneg (L : ℕ) : 0 ≤ a.cascadeExponent L :=
   div_nonneg (mul_nonneg (by linarith [a.two_le_r]) (Real.log_nonneg (by norm_num)))
     (Real.log_natCast_nonneg L)
 
+/-- `r_F < 2r` for `L ≥ 3`, since `4 < L²`. -/
+theorem cascadeExponent_lt_two_mul {L : ℕ} (hL : 3 ≤ L) : a.cascadeExponent L < 2 * a.r := by
+  have hL' : (3 : ℝ) ≤ L := by exact_mod_cast hL
+  have h4 : Real.log 4 < 2 * Real.log L := by
+    rw [← Nat.cast_ofNat (R := ℝ) (n := 2), ← Real.log_pow]
+    exact Real.log_lt_log (by norm_num) (by nlinarith)
+  rw [cascadeExponent, div_lt_iff₀ (Real.log_pos (by linarith))]
+  nlinarith [a.two_le_r]
+
 /-- `r_F ≤ r` for `L ≥ 4` (Core, the proof of `lem:cascade-factor`(ii)). -/
 theorem cascadeExponent_le {L : ℕ} (hL : 4 ≤ L) : a.cascadeExponent L ≤ a.r := by
   have hL' : (4 : ℝ) ≤ L := by exact_mod_cast hL
@@ -441,6 +457,11 @@ theorem cascadeThreshold_pos (hL : 1 ≤ L) (hg : 0 < ĝ l) (hg1 : ĝ l < 1) :
   rw [cascadeThreshold_eq_couplingThreshold hg hg1]
   exact couplingThreshold_pos (mul_pos (zero_lt_one.trans_le (a.one_le_cascadeCoeff hL)) a.A₀_pos)
     hg hg1
+
+/-- `ε̄_l > 0` at a coupling in `(0, 1)`, for `L ≥ 1`. -/
+theorem cascadeBackgroundThreshold_pos (hL : 1 ≤ L) (hg : 0 < ĝ l) (hg1 : ĝ l < 1) :
+    0 < a.cascadeBackgroundThreshold L ĝ l :=
+  mul_pos (Real.log_zpow_neg_two_pos hg hg1) (a.cascadeThreshold_pos hL hg hg1)
 
 /-- **`ε_l ≤ δ̄_l`** (Core `lem:cascade-factor`(i)), for `L ≥ 1` and `log ĝ_l⁻² ≥ 1`. -/
 theorem couplingThreshold_le_cascadeThreshold (hL : 1 ≤ L) (hg : 0 < ĝ l)
