@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.EvaluationRoots
+public import CoreLean.WilsonLoop.Core.InteriorReading
 public import CoreLean.WilsonLoop.Core.MovedPairConfig
 public import CoreLean.WilsonLoop.Core.MovedPairForms
 public import CoreLean.WilsonLoop.Core.PairQuadAdmissible
@@ -445,21 +446,21 @@ variable {C : CubeSystem} {G : GaugeGroup N}
 
 /-- **The explicit conditions read the second entry at the interior bonds only**: a pair which
 agrees with a pair with the explicit conditions in the first entry and in the second entry at the
-interior bonds, and whose second entry has its values in `𝔤^c`, satisfies them with the same
-representative. -/
+interior bonds (`PairOn.EqOnInterior`), and whose second entry has its values in `𝔤^c`, satisfies
+them with the same representative. -/
 theorem IsLayerPairRep.congr_pair {βd Br : ℝ} {Ω : ℕ → Finset (Site C.size)} {j : ℕ}
     {bd : LayerBounds} {X : Finset (Site C.size)} {q q' : PairOn N X} {U : SupportField G X}
     {A' : Form1 N C.size} {F : SecondEntryForms N C.size}
-    (h : IsLayerPairRep C G βd Br Ω j bd q U A' F) (hU : ∀ b, q'.U b = q.U b)
-    (hJ : ∀ b : bondsIn X, b.1 ∈ innerBondsIn X → q'.J b = q.J b) (hJm : ∀ b, q'.J b ∈ G.lieC) :
+    (h : IsLayerPairRep C G βd Br Ω j bd q U A' F) (hq : q'.EqOnInterior q)
+    (hJm : ∀ b, q'.J b ∈ G.lieC) :
     IsLayerPairRep C G βd Br Ω j bd q' U A' F := by
   have hc : q'.toConfig = q.toConfig := by
     funext μ x
-    simp only [PairOn.toConfig, hU]
+    simp only [PairOn.toConfig, hq.1]
   exact
     { h with
-      eq := fun b ↦ (hU b).trans (h.eq b)
-      forms := { h.forms with eq := fun b hb ↦ (hJ _ hb).trans (h.forms.eq b hb) }
+      eq := fun b ↦ (congrFun hq.1 b).trans (h.eq b)
+      forms := { h.forms with eq := fun b hb ↦ (hq.2 _ hb).trans (h.forms.eq b hb) }
       J_mem := hJm
       plaq_pair_le := by rw [hc]; exact h.plaq_pair_le }
 
@@ -528,18 +529,6 @@ theorem HasExplicitConditions.deepRestrict [NeZero N] {P : PairSpaceParams N C G
   ⟨A', F, (hA.restrict hXY hm).deepRestrict P.β_pos.le P.β_lt_one.le P.βd_pos.le P.Br_nonneg hΩ
     hjm (hY.mono hXY) h₀ h₁⟩
 
-/-- **Agreement with a restriction up to the second entry at the bonds which are not interior is
-preserved by the gauge transformations.** -/
-theorem PairOn.gauge_agree_restrict {X Y : Finset (Site C.size)} (hXY : X ⊆ Y) {q₀ : PairOn N X}
-    {q : PairOn N Y} (hU : ∀ b, q₀.U b = (q.restrict hXY).U b)
-    (hJ : ∀ b : bondsIn X, b.1 ∈ innerBondsIn X → q₀.J b = (q.restrict hXY).J b)
-    (u : Site C.size → GLN) :
-    (∀ b, (q₀.gauge u).U b = ((q.gauge u).restrict hXY).U b) ∧
-      ∀ b : bondsIn X, b.1 ∈ innerBondsIn X →
-        (q₀.gauge u).J b = ((q.gauge u).restrict hXY).J b :=
-  ⟨fun b ↦ by rw [PairOn.restrict_gauge, PairOn.gauge_U, PairOn.gauge_U, hU b],
-    fun b hb ↦ by rw [PairOn.restrict_gauge, PairOn.gauge_J, PairOn.gauge_J, hJ b hb]⟩
-
 /-- The configurations of the gauge field of a base restricted to `Y` and to `X ⊆ Y` agree on the
 bonds of `X`. -/
 theorem SupportField.eqOnBondsIn_toConfig_extend_restrict {X Y Z : Finset (Site C.size)}
@@ -567,8 +556,8 @@ theorem PairOn.IsFreeFieldPair.restrict_of_subset {βd ρ γ : ℝ} {i : ℕ}
 pairs"): if `q` is the move of the restriction to `Y` of a complex pair `q'` by `𝐀` and `ψ'`,
 then the move of its restriction to `X ⊆ Y` by the same field and function is a move with the
 restricted gauge field of the base; it agrees with the restriction of `q` in the first entry, and
-in the second entry at the interior bonds of `X`, and satisfies the explicit conditions which the
-restriction of `q` satisfies. -/
+in the second entry at the interior bonds of `X` (`PairOn.EqOnInterior`), and satisfies the
+explicit conditions which the restriction of `q` satisfies. -/
 theorem PairOn.IsMoveBy.restrict_of_subset [NeZero N] {P : PairSpaceParams N C G}
     {Ω : ℕ → Finset (Site C.size)} {bd : LayerBounds} {ρ : ℝ} {i j : ℕ}
     {X Y X' : Finset (Site C.size)} (hXY : X ⊆ Y) (hYX' : Y ⊆ X') {q' : PairOn N X'}
@@ -583,30 +572,26 @@ theorem PairOn.IsMoveBy.restrict_of_subset [NeZero N] {P : PairSpaceParams N C G
       HasExplicitConditions P Ω bd j
         ((q'.restrict (hXY.trans hYX')).move (C.spacing 0) P.setting.hG A ψ)
         (SupportField.restrict X (U'.extend 1)) ∧
-      (∀ b, ((q'.restrict (hXY.trans hYX')).move (C.spacing 0) P.setting.hG A ψ).U b =
-        (q.restrict hXY).U b) ∧
-      ∀ b : bondsIn X, b.1 ∈ innerBondsIn X →
-        ((q'.restrict (hXY.trans hYX')).move (C.spacing 0) P.setting.hG A ψ).J b =
-          (q.restrict hXY).J b := by
+      ((q'.restrict (hXY.trans hYX')).move (C.spacing 0) P.setting.hG A ψ).EqOnInterior
+        (q.restrict hXY) := by
   set q'' := (q'.restrict (hXY.trans hYX')).move (C.spacing 0) P.setting.hG A ψ
-  have hqU : ∀ b, q''.U b = (q.restrict hXY).U b := fun b ↦ by
-    rw [hmv.eq, PairOn.restrict_move_U, PairOn.restrict_restrict]
-  have hqJ : ∀ b : bondsIn X, b.1 ∈ innerBondsIn X → q''.J b = (q.restrict hXY).J b :=
-    fun b hb ↦ by rw [hmv.eq, PairOn.restrict_move_J _ _ _ _ _ hb, PairOn.restrict_restrict]
+  have hq : q''.EqOnInterior (q.restrict hXY) :=
+    ⟨funext fun b ↦ by rw [hmv.eq, PairOn.restrict_move_U, PairOn.restrict_restrict],
+      fun b hb ↦ by rw [hmv.eq, PairOn.restrict_move_J _ _ _ _ _ hb, PairOn.restrict_restrict]⟩
   have hr := hq'.restrict (hXY.trans hYX')
   have hJm : ∀ b, q''.J b ∈ G.lieC :=
     PairOn.move_J_mem P.setting.hG (fun b ↦ (hr b).2) hr.toConfig_mem hmv.A_mem hmv.ψ_mem
   obtain ⟨A₁, F₁, hE₁⟩ := E
   exact ⟨⟨hmv.A_mem, hmv.ψ_mem, (hmv.size.mono hXY).congr
     (SupportField.eqOnBondsIn_toConfig_extend_restrict hXY U') hik, rfl⟩,
-    ⟨A₁, F₁, hE₁.congr_pair hqU hqJ hJm⟩, hqU, hqJ⟩
+    ⟨A₁, F₁, hE₁.congr_pair hq hJm⟩, hq⟩
 
 /-- **`prop:deep-membership`: the restriction of a pair of `𝔈°_m(X̂; ρ̄)` to a finer scale is a pair
 of `𝔈°_j(X; θρ̄)`** (Core `prop:deep-membership`, with `lem:deep-restriction`), for radii with
 `eq:deep-restriction` and a connected group: the restriction to an admissible domain `X ⊆ X̂` of a
 pair `q` of `𝔈°_m(X̂; ρ̄)` with the gauge field `U` of its base agrees with a pair of
 `𝔈°_j(X; θρ̄)` with the restricted gauge field, in the first entry, and in the second entry at the
-interior bonds of `X`.
+interior bonds of `X` (`PairOn.EqOnInterior`).
 
 By induction on the formation, with the same formations and scales (`i ≥ m > j`): the explicit
 conditions restrict (`HasExplicitConditions.deepRestrict`), the roots restrict to roots
@@ -631,45 +616,42 @@ theorem IsEvaluationPair.exists_restrict [NeZero N] [CompactSpace G.carrier]
       IsEvaluationPair P Ω D R ρ j X q' (SupportField.restrict X (U.extend 1)) ∧
       HasExplicitConditions P Ω (R.scaledBounds P.β j) j q'
         (SupportField.restrict X (U.extend 1)) ∧
-      (∀ b, q'.U b = (q.restrict hXY).U b) ∧
-      ∀ b : bondsIn X, b.1 ∈ innerBondsIn X → q'.J b = (q.restrict hXY).J b := by
+      q'.EqOnInterior (q.restrict hXY) := by
   have hXint : IsInteriorDomain C Ω j X := (h.isInteriorDomain.mono hXY).anti hΩ hjm.le
   have hjk : j ≤ C.k := hjm.le.trans h.le_k
   induction h with
   | trivial hYD hY hk =>
-    refine ⟨PairOn.trivial, ?_, ?_, fun _ ↦ rfl, fun _ _ ↦ rfl⟩ <;>
+    refine ⟨PairOn.trivial, ?_, ?_, .refl _⟩ <;>
       rw [SupportField.restrict_extend_one]
     · exact .trivial hXD hXint hjk
     · exact ⟨0, 0, isLayerPairRep_trivial_scaledBounds P.β_lt_one.le P.Br_nonneg⟩
   | minimiser hYD hY hk hr hE =>
     have E := hE.deepRestrict hXY hk hY hΩ hjm h₀ h₁
     exact ⟨_, .minimiser hXD hXint hjk (ρ.minimiser_restrict hXY hjm.le hr)
-      E.plusBounds_of_scaledBounds, E, fun _ ↦ rfl, fun _ _ ↦ rfl⟩
+      E.plusBounds_of_scaledBounds, E, .refl _⟩
   | chainRoot hYD hY hk hr hE =>
     have E := hE.deepRestrict hXY hk hY hΩ hjm h₀ h₁
     exact ⟨_, .chainRoot hXD hXint hjk (ρ.chainRestrict_restrict hXY hjm.le hr)
-      E.plusBounds_of_scaledBounds, E, fun _ ↦ rfl, fun _ _ ↦ rfl⟩
+      E.plusBounds_of_scaledBounds, E, .refl _⟩
   | @move m i Y X' q' U' q hij hYX' hYD hY h' hm hE _ =>
     have hik : i ≤ C.k := by have := h'.le_k; omega
     have E := hE.deepRestrict hXY (hij.trans hik) hY hΩ hjm h₀ h₁
     rw [SupportField.restrict_restrict_extend hXY] at E ⊢
     obtain ⟨A, ψ, hmv⟩ := hm
-    obtain ⟨hmv', E'', hqU, hqJ⟩ :=
+    obtain ⟨hmv', E'', hq⟩ :=
       hmv.restrict_of_subset hXY hYX' h'.hasExplicitConditions.memComplexified hik E
     exact ⟨_, .move (hjm.le.trans hij) (hXY.trans hYX') hXD hXint h' ⟨A, ψ, hmv'⟩
-      E''.plusBounds_of_scaledBounds, E'', hqU, hqJ⟩
+      E''.plusBounds_of_scaledBounds, E'', hq⟩
   | @freeField m i Y X' q' U' q A hij hYX' hYD hY h' hr hf hE _ =>
     have hik : i ≤ C.k := h'.le_k
     have E := hE.deepRestrict hXY (hij.trans hik) hY hΩ hjm h₀ h₁
     rw [SupportField.restrict_restrict_extend hXY] at E ⊢
     exact ⟨q.restrict hXY, .freeField A (hjm.le.trans hij) (hXY.trans hYX') hXD hXint h' hr
-      (hf.restrict_of_subset hXY hYX' hik) E.plusBounds_of_scaledBounds, E, fun _ ↦ rfl,
-      fun _ _ ↦ rfl⟩
+      (hf.restrict_of_subset hXY hYX' hik) E.plusBounds_of_scaledBounds, E, .refl _⟩
   | @gauge m Y q U h u ih =>
-    obtain ⟨q₀, h₀', E, hU, hJ⟩ := ih hjm h₀ h₁ hXY
+    obtain ⟨q₀, h₀', E, hq⟩ := ih hjm h₀ h₁ hXY
     rw [SupportField.restrict_gauge_extend hXY]
-    exact ⟨q₀.gauge fun x ↦ (u x : GLN), h₀'.gauge u, E.gauge hjk u,
-      PairOn.gauge_agree_restrict hXY hU hJ _⟩
+    exact ⟨q₀.gauge fun x ↦ (u x : GLN), h₀'.gauge u, E.gauge hjk u, hq.gauge _⟩
 
 end Membership
 

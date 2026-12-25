@@ -64,7 +64,7 @@ with the explicit conditions with the radii `ρ̄⁺`.  For an admissible domain
 scale `j < m`, the moves of the restrictions of the same family `φ'` to `X` by the same fields `𝐀`
 and functions `ψ'` are a family of `𝔈°_j(X; ρ̄)` with the restricted gauge field of the same base,
 which satisfies the explicit conditions with the radii `θρ̄` and agrees with the restrictions of `φ`
-in the first entry, and in the second entry at the interior bonds of `X`. -/
+in the first entry, and in the second entry at the interior bonds of `X` (`PairOn.EqOnInterior`). -/
 theorem IsEvaluationFamily.restrict_move {ι : Type*} [Finite ι] {F : FormationDomain ι}
     (hΩ : Antitone Ω) {j m i : ℕ} (hjm : j < m) (hmi : m ≤ i)
     (h₀ : ((C.L : ℝ) ^ (m - j))⁻¹ * R.ρ₀ m ≤ R.θ * R.ρ₀ j)
@@ -85,11 +85,8 @@ theorem IsEvaluationFamily.restrict_move {ι : Type*} [Finite ι] {F : Formation
       (∀ z ∈ F, HasExplicitConditions P Ω (R.scaledBounds P.β j) j
         (((φ' z).restrict (hXY.trans hYX')).move (C.spacing 0) P.setting.hG (A z) (ψ z))
         (SupportField.restrict X (U'.extend 1))) ∧
-      (∀ z ∈ F, ∀ b, (((φ' z).restrict (hXY.trans hYX')).move (C.spacing 0) P.setting.hG (A z)
-        (ψ z)).U b = ((φ z).restrict hXY).U b) ∧
-      ∀ z ∈ F, ∀ b : bondsIn X, b.1 ∈ innerBondsIn X →
-        (((φ' z).restrict (hXY.trans hYX')).move (C.spacing 0) P.setting.hG (A z) (ψ z)).J b =
-          ((φ z).restrict hXY).J b := by
+      ∀ z ∈ F, (((φ' z).restrict (hXY.trans hYX')).move (C.spacing 0) P.setting.hG (A z)
+        (ψ z)).EqOnInterior ((φ z).restrict hXY) := by
   have hik : i ≤ C.k := by have := h'.le_k; omega
   have E z (hz : z ∈ F) := (hE z hz).deepRestrict hXY (hmi.trans hik) hY hΩ hjm h₀ h₁
   simp only [SupportField.restrict_restrict_extend hXY] at E
@@ -98,7 +95,7 @@ theorem IsEvaluationFamily.restrict_move {ι : Type*} [Finite ι] {F : Formation
   exact ⟨.move A ψ (hjm.le.trans hmi) (hXY.trans hYX') hXD ((hY.mono hXY).anti hΩ hjm.le) h' hA hψ
       hAr hψr ((h'.isFormationFamily.restrict (hXY.trans hYX')).move P.setting.hG _ hA hAr hψ hψr)
       (fun z hz ↦ (H z hz).1) (fun z hz ↦ (H z hz).2.1.plusBounds_of_scaledBounds),
-    fun z hz ↦ (H z hz).2.1, fun z hz ↦ (H z hz).2.2.1, fun z hz ↦ (H z hz).2.2.2⟩
+    fun z hz ↦ (H z hz).2.1, fun z hz ↦ (H z hz).2.2⟩
 
 omit [CompactSpace G.carrier] [ConnectedSpace G.carrier] in
 /-- **The restriction of a family of pairs with a free field** (Core, the proof of
@@ -141,7 +138,7 @@ restriction of a family of such pairs is a family of such pairs"), for radii wit
 domain `F`, with the gauge field `U` of its base, and an admissible domain `X ⊆ X̂`, there is a
 family of `𝔈°_j(X; ρ̄)` along `F`, with the restricted gauge field, which satisfies the explicit
 conditions with the radii `θρ̄` throughout and agrees with the restrictions of `φ` in the first
-entry, and in the second entry at the interior bonds of `X`.
+entry, and in the second entry at the interior bonds of `X` (`PairOn.EqOnInterior`).
 
 By induction on the formation, with the same formations, scales, fields and functions: the roots
 and the pairs with a free field restrict to their restrictions, and the moved pairs to the moves of
@@ -157,13 +154,12 @@ theorem IsEvaluationFamily.exists_restrict {ι : Type*} [Finite ι] {F : Formati
       IsEvaluationFamily P Ω D R ρ F j X φ' (SupportField.restrict X (U.extend 1)) ∧
       (∀ z ∈ F, HasExplicitConditions P Ω (R.scaledBounds P.β j) j (φ' z)
         (SupportField.restrict X (U.extend 1))) ∧
-      (∀ z ∈ F, ∀ b, (φ' z).U b = ((φ z).restrict hXY).U b) ∧
-      ∀ z ∈ F, ∀ b : bondsIn X, b.1 ∈ innerBondsIn X → (φ' z).J b = ((φ z).restrict hXY).J b := by
+      ∀ z ∈ F, (φ' z).EqOnInterior ((φ z).restrict hXY) := by
   have hXint : IsInteriorDomain C Ω j X := (h.isInteriorDomain.mono hXY).anti hΩ hjm.le
   have hjk : j ≤ C.k := hjm.le.trans h.le_k
   induction h with
   | trivial hYD hY hk =>
-    refine ⟨fun _ ↦ PairOn.trivial, ?_, ?_, fun _ _ _ ↦ rfl, fun _ _ _ _ ↦ rfl⟩ <;>
+    refine ⟨fun _ ↦ PairOn.trivial, ?_, ?_, fun _ _ ↦ .refl _⟩ <;>
       rw [SupportField.restrict_extend_one]
     · exact .trivial hXD hXint hjk
     · exact fun _ _ ↦ ⟨0, 0, isLayerPairRep_trivial_scaledBounds P.β_lt_one.le P.Br_nonneg⟩
@@ -171,41 +167,39 @@ theorem IsEvaluationFamily.exists_restrict {ι : Type*} [Finite ι] {F : Formati
     have E z (hz : z ∈ F) := (hE z hz).deepRestrict hXY hk hY hΩ hjm h₀ h₁
     exact ⟨_, .minimiser hXD hXint hjk (hφ.restrict hXY)
       (fun z hz ↦ ρ.minimiser_restrict hXY hjm.le (hr z hz))
-      (fun z hz ↦ (E z hz).plusBounds_of_scaledBounds), E, fun _ _ _ ↦ rfl, fun _ _ _ _ ↦ rfl⟩
+      (fun z hz ↦ (E z hz).plusBounds_of_scaledBounds), E, fun _ _ ↦ .refl _⟩
   | chainRoot hYD hY hk hφ hr hE =>
     have E z (hz : z ∈ F) := (hE z hz).deepRestrict hXY hk hY hΩ hjm h₀ h₁
     exact ⟨_, .chainRoot hXD hXint hjk (hφ.restrict hXY)
       (fun z hz ↦ ρ.chainRestrict_restrict hXY hjm.le (hr z hz))
-      (fun z hz ↦ (E z hz).plusBounds_of_scaledBounds), E, fun _ _ _ ↦ rfl, fun _ _ _ _ ↦ rfl⟩
+      (fun z hz ↦ (E z hz).plusBounds_of_scaledBounds), E, fun _ _ ↦ .refl _⟩
   | @move m i Y X' φ' U' φ A ψ hij hYX' hYD hY h' hA hψ hAr hψr _ hm hE _ =>
     rw [SupportField.restrict_restrict_extend hXY]
     exact ⟨_, restrict_move hΩ hjm hij h₀ h₁ hXY hYX' hXD hY h' hA hψ hAr hψr hm hE⟩
   | @freeField m i Y X' φ' U' φ A hij hYX' hYD hY h' hr hA hAr hφ hf hE _ =>
     rw [SupportField.restrict_restrict_extend hXY]
     obtain ⟨h, E⟩ := restrict_freeField hΩ hjm hij h₀ h₁ hXY hYX' hXD hY h' hr hA hAr hφ hf hE
-    exact ⟨_, h, E, fun _ _ _ ↦ rfl, fun _ _ _ _ ↦ rfl⟩
+    exact ⟨_, h, E, fun _ _ ↦ .refl _⟩
   | @gauge m Y φ U h u ih =>
-    obtain ⟨φ₀, h₀', E, hU, hJ⟩ := ih hjm h₀ h₁ hXY
+    obtain ⟨φ₀, h₀', E, hφ₀⟩ := ih hjm h₀ h₁ hXY
     rw [SupportField.restrict_gauge_extend hXY]
     exact ⟨fun z ↦ (φ₀ z).gauge fun x ↦ (u x : GLN), h₀'.gauge u,
       fun z hz ↦ (E z hz).gauge hjk u,
-      fun z hz ↦ (PairOn.gauge_agree_restrict hXY (hU z hz) (hJ z hz) _).1,
-      fun z hz ↦ (PairOn.gauge_agree_restrict hXY (hU z hz) (hJ z hz) _).2⟩
+      fun z hz ↦ (hφ₀ z hz).gauge _⟩
 
 /-- **`prop:deep-membership` for the sets of the families**: the restriction to an admissible
 domain `X ⊆ X̂` of a finer scale `j < m` of a pair of `𝔈°_m(X̂; ρ̄)` agrees with a pair of
-`𝔈°_j(X; θρ̄)` in the first entry, and in the second entry at the interior bonds of `X`, for radii
-with `eq:deep-restriction` and a connected group. -/
+`𝔈°_j(X; θρ̄)` in the first entry, and in the second entry at the interior bonds of `X`
+(`PairOn.EqOnInterior`), for radii with `eq:deep-restriction` and a connected group. -/
 theorem exists_mem_scaledEvaluationFamilyPairs_restrict (hΩ : Antitone Ω) {j m : ℕ} (hjm : j < m)
     (h₀ : ((C.L : ℝ) ^ (m - j))⁻¹ * R.ρ₀ m ≤ R.θ * R.ρ₀ j)
     (h₁ : ((C.L : ℝ) ^ (m - j))⁻¹ * R.ρ₁ m ≤ R.θ * R.ρ₁ j)
     {X Y : Finset (Site C.size)} (hXY : X ⊆ Y) (hXD : X ∈ D j) {q : PairOn N Y}
     (hq : q ∈ evaluationFamilyPairs P Ω D R ρ m Y) :
-    ∃ q' ∈ scaledEvaluationFamilyPairs P Ω D R ρ j X, (∀ b, q'.U b = (q.restrict hXY).U b) ∧
-      ∀ b : bondsIn X, b.1 ∈ innerBondsIn X → q'.J b = (q.restrict hXY).J b := by
+    ∃ q' ∈ scaledEvaluationFamilyPairs P Ω D R ρ j X, q'.EqOnInterior (q.restrict hXY) := by
   obtain ⟨ι, hι, F, φ, U, h, z, hz, rfl⟩ := hq
-  obtain ⟨φ', h', E, hU, hJ⟩ := h.exists_restrict hΩ hjm h₀ h₁ hXY hXD
-  exact ⟨φ' z, ⟨ι, hι, F, φ', _, h', E, z, hz, rfl⟩, hU z hz, hJ z hz⟩
+  obtain ⟨φ', h', E, hφ'⟩ := h.exists_restrict hΩ hjm h₀ h₁ hXY hXD
+  exact ⟨φ' z, ⟨ι, hι, F, φ', _, h', E, z, hz, rfl⟩, hφ' z hz⟩
 
 end WilsonLoop
 
