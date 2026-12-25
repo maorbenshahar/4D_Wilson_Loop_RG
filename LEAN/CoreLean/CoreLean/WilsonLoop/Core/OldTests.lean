@@ -399,6 +399,15 @@ theorem OldTestsNumbers.ε_succ_ne_top {n : ℕ} (h : H.OldTestsNumbers O n) :
   ne_top_of_le_ne_top ENNReal.ofReal_ne_top (h.ε_succ_le.trans h.two_mul_ε_le)
 
 omit [CompactSpace G.carrier] in
+/-- Under the hypotheses on the numbers, `ε_{n+1}` does not vanish: `0 < ε_n ≤ 2 ε_{n+1}`. -/
+theorem OldTestsNumbers.ε_succ_ne_zero {n : ℕ} (h : H.OldTestsNumbers O n) :
+    H.ε (n + 1) ≠ 0 := by
+  intro h0
+  have := h.ε_le_two_mul_succ
+  rw [h0, mul_zero, nonpos_iff_eq_zero] at this
+  exact h.ε_pos.ne' this
+
+omit [CompactSpace G.carrier] in
 /-- Under the hypotheses on the numbers, `ε_n` is finite. -/
 theorem OldTestsNumbers.ε_ne_top {n : ℕ} (h : H.OldTestsNumbers O n) : H.ε n ≠ ⊤ :=
   ne_top_of_le_ne_top ENNReal.ofReal_ne_top (le_mul_of_one_le_left' one_le_two |>.trans

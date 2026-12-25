@@ -23,8 +23,6 @@ the step give regularity of `V₀` by `lem:old-tests`(i).
   Core's hypotheses on the numbers.
 * `Density.StepData.IsConstruction.support_eq_empty`: at the order `0` the support of the region
   `Ω₁ = ∅` is empty, for all such step data.
-* `Density.StepData.IsConstruction.isRegularData_term_step`: the data of the terms of `T ϱ_n` are
-  regular on the supports `W⁺` of their labels, at the fields of their history sets.
 * `Density.IsDensity.stepData_hyp`, `Density.IsDensity.toMeasure_step`: the hypotheses of
   `lem:step-term` and the image measure in `thm:step-density` for a density, with `Φ` bounded
   (`IsDensity.exists_norm_expExponent_le`) and the regularity of the data (`prop:history-regular`(i)
@@ -193,27 +191,6 @@ theorem StepData.IsConstruction.δ_le_newDataConstant (hσ : σ.IsConstruction �
   have hκ : 0 < c.historyTests.κs := (σ.setting i).hyp.numbers.κs_pos
   have h0 : 0 ≤ max (c.ε n).toReal (δ n) := le_max_of_le_left ENNReal.toReal_nonneg
   exact (le_max_right _ _).trans (c.historyTests.self_le_newDataConstant hκ.le h0)
-
-/-- **The data of the new terms are regular on the supports `W⁺` of their labels** with the constant
-`ε' = 2 L² (1 + κ_s) ε̂`, `ε̂ = max {ε_n, δ̄_n}`, at the fields of their history sets (Core, the
-proof of `prop:history-regular`, "The first step"), for the step data of the construction, at every
-order. The history set asks the regularity on the support of the step (`CoreTerm.stepTermHistory`),
-which contains `W⁺` (`Label.supportPlus_step_subset_stepSupport`; `R_{n+1} ≥ 50` is a hypothesis of
-`lem:old-tests`), where the background of the new term lives. -/
-theorem StepData.IsConstruction.isRegularData_term_step (hσ : σ.IsConstruction δ form)
-    (p : (ϱ.step σ).Index) {y : ((ϱ.step σ).term p).Field}
-    (hy : y ∈ ((ϱ.step σ).term p).history) :
-    IsRegularData c.hr ((ϱ.step σ).term p).label.toDomainSeq
-      ((ϱ.step σ).term p).label.supportPlus (((ϱ.step σ).term p).data y)
-      (c.historyTests.newDataConstant (max (c.ε n).toReal (δ n))) := by
-  obtain ⟨i, q⟩ := p
-  have hR : 2 ≤ C.R (n + 1) := le_trans (by norm_num) (σ.setting i).hyp.numbers.fifty_le_R
-  rw [← hσ.ε_eq i]
-  simp only [term_step, CoreTerm.history_newStepTerm] at hy
-  have hreg := CoreTerm.isRegularData_of_mem_stepTermHistory hy
-  exact hreg.mono_set <| ((ϱ.term i).label.supportPlus_step_subset_stepSupport
-    (hLR := (σ.setting i).hLR) hR (.ofCascade q.region q.R q.newΛ)).trans
-      (hσ.support_eq i q.region).superset
 
 /-- **The hypotheses of `lem:step-term` for the step data of the construction whose data are regular
 where the step reads them** (Core, `lem:step-term` and its proof), from:

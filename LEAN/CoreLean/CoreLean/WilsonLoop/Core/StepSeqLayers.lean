@@ -27,7 +27,8 @@ sequence.  These lemmas are the three-way split of the regularity of the data of
   `n` of the sequence of a step are plaquettes of the label.
 * `CoreLean.WilsonLoop.Label.notMem_unionSites_of_mem_layerPlaquettes_stepSeq`: those of the layer
   `n` have no corner in `Ω_{n+1}`.
-* `CoreLean.WilsonLoop.Label.layerPlaquettes_stepSeq_eq_empty`: there are none above `n + 1`.
+* `CoreLean.WilsonLoop.Label.layerPlaquettes_stepSeq_eq_empty`: there are none above `n + 1`;
+  `CoreLean.WilsonLoop.Label.layerPlaquettes_toDomainSeq_eq_empty`: nor above the order of a label.
 * `CoreLean.WilsonLoop.Label.dataPlaqField_stepSeq_of_le`: up to the order `n`, the data on the
   plaquettes of a layer are read on the domains of the label.
 * `CoreLean.WilsonLoop.Data.dataPlaqField_afterStep_of_le`,
@@ -89,6 +90,12 @@ theorem notMem_unionSites_of_mem_layerPlaquettes_stepSeq {p : Site (C.cellNum n)
     (hx : x ∈ DomainSeq.plaqCornerSites n hk.le p) : x ∉ (C.r (n + 1) hk).unionSites Ω := by
   rw [← stepSeq_Ω_succ Ω (hLR := hLR)]
   exact ((ℓ.stepSeq hLR Ω).mem_layerPlaquettes.1 hp).2.2 x hx
+
+/-- **The sequence of a label of the order `n` has no plaquettes of the data above the layer `n`**:
+its domains above `n` are empty (`DomainSeq.layerPlaquettes_eq_empty_of_Ω_eq_empty`). -/
+theorem layerPlaquettes_toDomainSeq_eq_empty (ℓ : Label C n) {j : ℕ} (hjn : n < j) (hj : j ≤ C.k) :
+    ℓ.toDomainSeq.layerPlaquettes j hj = ∅ :=
+  DomainSeq.layerPlaquettes_eq_empty_of_Ω_eq_empty _ hj (ℓ.Ω_of_lt j hjn)
 
 /-- **The sequence of a step has no plaquettes of the data above the layer `n + 1`**: its domains
 above `n + 1` are empty (`DomainSeq.layerPlaquettes_eq_empty_of_Ω_eq_empty`). -/

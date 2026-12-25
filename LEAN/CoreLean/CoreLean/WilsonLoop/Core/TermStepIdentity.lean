@@ -77,8 +77,8 @@ at the fibre.
   `IsDensityTerm` does not ask (ledger, `ours/assumed`).  The history set is free up to a `τ`-null
   set, which does no harm: the invariance is asked at almost every field
   (`Label.IsStepGaugeInvariant`), as the Core means it.
-* **`prop:history-regular`(i)** is the named property `HistoryNumbers.HistoryRegular`
-  (`Core/HistoryRegular.lean`); its hypotheses are not formalised.  The proposition is stated for
+* **`prop:history-regular`(i)** is taken as the named property `HistoryNumbers.HistoryRegular`
+  (`Core/HistoryRegular.lean`), which holds along the runs.  The proposition is stated for
   the orders `m ≥ 1`.  At `n = 0` the data `V₀` need not be regular on `W⁺ = 𝕋`; there the Core
   takes the support `Ω₁^∼`, formed with the cubes of `𝗋₁`, on which they are regular by
   `lem:old-tests`(i) (the third remark after that lemma; `CoreTerm.stepDataRegular_of_ord_zero`).

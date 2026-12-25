@@ -101,7 +101,7 @@ The run data of the tubes (`ParameterConstants.RunFamily`) and the conditions on
     identity.
   * The run data are pinned by `TubeSetting.IsRunData`, by `RunFamily.IsWLRun` (the numbers of
     `thm:minimiser`, the log radius and the transport rule of `P`, the Core's hypotheses of the
-    steps, the numbers `s`, `M₀`, `β` of the operation, the hypotheses of `prop:history-regular`
+    steps, the numbers `s`, `M₀`, `β` of the operation, the hypotheses of `prop:history-regular`(i)
     and, on the tori which admit the step, those of `thm:r-operation` on the numbers) and
     by `RunFamily.HasTermBounds` (`E₀`, `E^c_j`, `ϱ_j`). In particular `0 < a_⋆ ≤ a_∘` at
     every order (Core `eq:a-star`). The further bound `a_⋆ ≤ c_⋆ e^{-224 κ₁}` of [WL]

@@ -54,7 +54,8 @@ set off which `def:history`(iii)(b) asks the new data to be the old ones.
   its `W_{n-1}^{∼4}`; `Label.RChoice.TreatsSmallOld.disjoint_cubeSupport_treatedBox(_of_mem_sdiff)`:
   the same for all the boxes of an operation, and `Label.RChoice.eqOnBondsIn_cubeSupport`: the
   fields before and after the operation agree where these tests read them.
-* `Label.IsSmallOld.oldNbhd_subset_shrinkSites`: `W_{n-1}^{∼4} ⊂ X^{∼-6}` for every component.
+* `Label.IsSmallOld.oldNbhd_subset_shrinkSites_of_add_eq`: `W_{n-1}^{∼k} ⊂ X^{∼-l}` for every
+  component and `k + l = 10`; `Label.IsSmallOld.oldNbhd_subset_shrinkSites`: the case `k = 4`.
 * `Label.IsSmallOld.inter_enlargeIter_Ω_subset`: `X ∩ Ω_n^{∼4} ⊂ X \ W_{n-1}^{∼4}`.
 * The regions of the last step in `X` (the proof of `lem:box-tests`):
   `Label.mem_oldNbhd_iff`: a site lies in `W_j^{∼k}` exactly when its cube of `𝗋_{j+1}` lies in
@@ -233,20 +234,25 @@ theorem isUnion_s_oldNbhd (k : ℕ) : (C.s n ℓ.ord_le).IsUnion (ℓ.oldNbhd X 
 theorem isUnion_s : (C.s n ℓ.ord_le).IsUnion ((C.pi n ℓ.ord_le).unionSites X) :=
   hX.isUnion_r.of_dvd (C.s_side_dvd_r _)
 
-/-- **`W_{n-1}^{∼4} ⊂ X^{∼-6}`** (Core, the proof of `lem:box-tests`), the operations `∼` being
-those of `𝗋_n`: `X = W_{n-1}^{∼10}` (`unionSites_eq_oldNbhd`), and removing six layers from the
-enlargement of `W_{n-1}^{∼4}` by six layers leaves at least `W_{n-1}^{∼4}`
-(`Cubes.subset_shrink_enlargeIter`).  Equality is `shrinkSites_eq_oldNbhd`; the inclusion needs no
-short box. -/
-theorem oldNbhd_subset_shrinkSites :
-    ℓ.oldNbhd X (n - 1) 4 ⊆ (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 6 := by
+/-- **`W_{n-1}^{∼k} ⊂ X^{∼-l}` for `k + l = 10`**, the operations `∼` being those of `𝗋_n`:
+`X = W_{n-1}^{∼10}` (`unionSites_eq_oldNbhd`), and removing `l` layers from the enlargement of
+`W_{n-1}^{∼k}` by `l` layers leaves at least `W_{n-1}^{∼k}` (`Cubes.subset_shrink_enlargeIter`). -/
+theorem oldNbhd_subset_shrinkSites_of_add_eq {k l : ℕ} (hkl : k + l = 10) :
+    ℓ.oldNbhd X (n - 1) k ⊆ (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) l := by
   have h := hX.oldOrder_lt
   rw [hX.unionSites_eq_oldNbhd]
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   simp only [Nat.add_sub_cancel]
   rw [oldNbhd_of_lt (Nat.lt_succ_self m), oldNbhd_of_lt (Nat.lt_succ_self m),
-    CubeGrid.shrinkSites, inner_unionSites, ← enlargeIter_enlargeIter 4 6]
-  exact unionSites_mono (subset_shrink_enlargeIter 6 _)
+    CubeGrid.shrinkSites, inner_unionSites, ← hkl, ← enlargeIter_enlargeIter k l]
+  exact unionSites_mono (subset_shrink_enlargeIter l _)
+
+/-- **`W_{n-1}^{∼4} ⊂ X^{∼-6}`** (Core, the proof of `lem:box-tests`), the operations `∼` being
+those of `𝗋_n` (`oldNbhd_subset_shrinkSites_of_add_eq`).  Equality is `shrinkSites_eq_oldNbhd`; the
+inclusion needs no short box. -/
+theorem oldNbhd_subset_shrinkSites :
+    ℓ.oldNbhd X (n - 1) 4 ⊆ (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 6 :=
+  hX.oldNbhd_subset_shrinkSites_of_add_eq (by norm_num)
 
 /-- **The box lies in `𝒵^{∼-2}`** (Core, `def:history`(iii)(b) with `lem:reduced-regions`(ii)):
 `Λ_X` is at the distance `10 M R_n a_n` from the complement of `X ⊂ 𝒵`, more than the three sides

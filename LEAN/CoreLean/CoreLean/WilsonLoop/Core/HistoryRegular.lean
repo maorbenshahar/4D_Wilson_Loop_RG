@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.Density
+public import CoreLean.WilsonLoop.Core.LayerRegularData
 
 /-!
 # Data with a history are regular in the layers — `prop:history-regular`(i)
@@ -15,6 +16,8 @@ support `W⁺`.
 
 ## Main definitions
 
+* `CoreLean.WilsonLoop.HistoryNumbers.ForallHistories`: a property holds for all data with a history
+  at which the test function of the label does not vanish, the data of `prop:history-regular`.
 * `CoreLean.WilsonLoop.HistoryNumbers.HistoryRegular`: the conclusion of `prop:history-regular`(i)
   for the tests `H` and numbers `δ̄_j`, as a named property.
 * `CoreLean.WilsonLoop.CoreTerm.DataRegular`: the data of a term are regular on `W⁺` with a
@@ -31,16 +34,15 @@ support `W⁺`.
 
 ## Implementation notes
 
-* **`prop:history-regular` is a named property, not a theorem.**  Its hypotheses are conditions on
-  an admissible system of parameters (`def:admissible`) with the numbers `δ̄_l`, `ε̄_l` of
-  `lem:cascade-factor`, the depths `N(n)`, and the conditions `eq:join-room`,
-  `eq:relic-data-room` and those of `prop:box-background`, none of which is formalised yet.
-  Stated over free numbers they would be placeholders.  So the conclusion of (i), with the numbers
-  `δ̄_j` as a parameter, is the property `HistoryNumbers.HistoryRegular`, which the users of the
-  proposition take as a hypothesis.  Along the run of a tube, whose system of parameters exists,
-  the hypotheses are stated and the proposition is the existence of its numbers
-  (`MinimiserConstants.eventually_hasHistoryRegularConstants`,
-  `Proof/HistoryRegularRun.lean`).
+* **The conclusion of (i) is a named property.**  The users of the proposition read its conclusion
+  only, for numbers `δ̄_j` which they do not choose; they take `HistoryNumbers.HistoryRegular` as a
+  hypothesis.  The hypotheses of the proposition are conditions on an admissible system of
+  parameters (`def:admissible`); they are stated along the run of a tube, whose system of parameters
+  exists, and the proposition is the existence of its numbers there
+  (`MinimiserConstants.eventually_hasHistoryRegularConstants`, `Proof/HistoryRegularRun.lean`).
+* **The layers.**  The bound is asked in every layer of the lattice (`IsLayerRegularData`); a label
+  of the order `m` has no plaquettes of the data above the layer `m`
+  (`Label.layerPlaquettes_toDomainSeq_eq_empty`), so this is the bound for `j ≤ m` of the Core.
 * **The region.**  The data of a label are the data on `W⁺` (`def:history`); the layer `0` is the
   whole torus, where the data need not be regular, so the bound is asked at the plaquettes with
   their corners in `W⁺` (`Label.supportPlus`), as the Core reads it in `lem:step-term` ("regular
@@ -73,23 +75,28 @@ namespace HistoryNumbers
 
 variable (H : HistoryNumbers C G)
 
-/-- **Data with a history are regular in the layers** (Core, `prop:history-regular`(i)), with the
-numbers `δ̄_j` given by `δ`: for every label `ℓ` of an order `m ≥ 1` with a formation, and every
-datum `V` of the label which has a history (`Label.Formation.HasHistory`) and at which `χ_m(Ω_m)`
-(`HistoryTests.labelTest`) does not vanish, for every `j ≤ m` the plaquettes of the data of the
-layer `j` (`DomainSeq.layerPlaquettes`, with the averages `M(V)` on the bonds with no end in
-`Ω_j`, `dataPlaqField`) with their corners in `W⁺` are at most `δ̄_j`.
-
-The Core proves this under hypotheses on an admissible system of parameters which are not
-formalised (see the module docstring); here it is a named property, a hypothesis of its users
-(ledger, `ours/assumed`).  The Core's last sentence (a label whose last formation is an operation,
-with only some factors of `χ_m` nonvanishing) is not included. -/
-def HistoryRegular (δ : ℕ → ℝ) : Prop :=
+/-- **A property holds for all data with a history at which the test function does not vanish**, the
+data of `prop:history-regular` (Core): for every label `ℓ` of an order `m ≥ 1` with a formation, and
+every datum `V` of the label which has a history (`Label.Formation.HasHistory`) and at which
+`χ_m(Ω_m)` (`HistoryTests.labelTest`) does not vanish. -/
+def ForallHistories (p : ∀ ⦃m : ℕ⦄, Label C m → Data G C.toScales → Prop) : Prop :=
   ∀ ⦃m : ℕ⦄ (ℓ : Label C m) (F : ℓ.Formation) (V : Data G C.toScales), 1 ≤ m →
-    F.HasHistory H V → H.labelTest ℓ (V m) ≠ 0 →
-      ∀ j (hj : j ≤ C.k), j ≤ m → ∀ p ∈ ℓ.toDomainSeq.layerPlaquettes j hj,
-        DomainSeq.plaqCornerSites j hj p ⊆ ℓ.supportPlus →
-          (plaqDev (dataPlaqField H.cubeTest.hr ℓ.toDomainSeq V j hj) p : ℝ) ≤ δ j
+    F.HasHistory H V → H.labelTest ℓ (V m) ≠ 0 → p ℓ V
+
+/-- **Data with a history are regular in the layers** (Core, `prop:history-regular`(i)), with the
+numbers `δ̄_j` given by `δ`: for every label of an order `m ≥ 1` and all its data with a history at
+which `χ_m(Ω_m)` does not vanish (`ForallHistories`), the plaquettes of the data of the layer `j`
+(`DomainSeq.layerPlaquettes`, with the averages `M(V)` on the bonds with no end in `Ω_j`,
+`dataPlaqField`) with their corners in `W⁺` are at most `δ̄_j`, for every `j` (`IsLayerRegularData`;
+there are none for `j > m`).
+
+The proposition is proved along the runs of the construction
+(`MinimiserConstants.eventually_hasHistoryRegularConstants`).  The Core's last sentence (a label
+whose last formation is an operation, with only some factors of `χ_m` nonvanishing) is not
+included. -/
+def HistoryRegular (δ : ℕ → ℝ) : Prop :=
+  H.ForallHistories fun _ ℓ V ↦
+    IsLayerRegularData H.cubeTest.hr ℓ.toDomainSeq ℓ.supportPlus V δ
 
 variable {H}
 
@@ -99,12 +106,9 @@ The layers above `m` have no plaquettes, `Ω_j` being empty there. -/
 theorem HistoryRegular.isRegularData {δ : ℕ → ℝ} (h : H.HistoryRegular δ) {m : ℕ}
     (hm : 1 ≤ m) (hδ : ∀ j ≤ m, δ j ≤ δ m) {ℓ : Label C m} (F : ℓ.Formation)
     {V : Data G C.toScales} (hV : F.HasHistory H V) (hχ : H.labelTest ℓ (V m) ≠ 0) :
-    IsRegularData H.cubeTest.hr ℓ.toDomainSeq ℓ.supportPlus V (δ m) := by
-  intro j hj p hp hpW
-  rcases le_or_gt j m with hjm | hjm
-  · exact (h ℓ F V hm hV hχ j hj hjm p hp hpW).trans (hδ j hjm)
-  · obtain ⟨x, -, hx⟩ := (ℓ.toDomainSeq.mem_layerPlaquettes.1 hp).2.1
-    exact absurd hx (by simp [Label.toDomainSeq, ℓ.Ω_of_lt j hjm])
+    IsRegularData H.cubeTest.hr ℓ.toDomainSeq ℓ.supportPlus V (δ m) :=
+  (h ℓ F V hm hV hχ).isRegularData fun j _ hΩ ↦ hδ j <| not_lt.1 fun hjm ↦
+    hΩ.ne_empty (ℓ.Ω_of_lt j hjm)
 
 end HistoryNumbers
 
