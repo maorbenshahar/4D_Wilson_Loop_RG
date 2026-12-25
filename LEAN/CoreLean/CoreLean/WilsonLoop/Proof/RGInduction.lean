@@ -650,6 +650,11 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.AreSmallOld.mem_layerBonds_chainOldSeq_of_chainNewSeq
   have _ := @Label.AreSmallOld.mem_layerBonds_chainOldSeq_of_chainNewSeq_self
   have _ := @Label.AreSmallOld.mem_layerBonds_chainOldSeq_of_chainNewSeq_self_of_notMem
+  -- the backgrounds of the labels, of which `U_n` is one, are regular in the layers, which the
+  -- membership of the chain's pairs in their spaces reads (`prop:history-regular`(ii), open; its
+  -- hypotheses on the numbers hold along the runs for small `γ`)
+  have _ := @MinimiserConstants.eventually_exists_isHistoryPlaquetteConstants
+  have _ := @PreCouplingConstants.eventually_isHistoryPlaquetteNumbers
   -- prop:chain-identities: the hypotheses (H1)-(H3), under which the members are minimal
   -- configurations of their data, and part (iii): off `Λ_𝒳` the averages `𝖵^Λ_𝒴` of `U_{n,Λ}` are
   -- the data `𝖵^c`, so that `B_1` vanishes there

@@ -22,7 +22,7 @@ the conditions under which they are the run data of the construction of [WL]
   data have the numbers of `thm:minimiser` and the transport rule of the setting `P`, satisfy the
   Core's hypotheses of the steps, and (`IsWLRun`) have the Core's numbers of the operation
   `s = c₉ M^{-10}` (for an admissible `c₉`), `M₀`, `β = 3/80` (`RunData.HasCoreNumbers`) and the
-  hypotheses of `prop:history-regular` including `a_⋆ ≤ a_∘` (`TubeSetting.HasRegularHistories`),
+  hypotheses of `prop:history-regular`(i) including `a_⋆ ≤ a_∘` (`TubeSetting.HasRegularHistories`),
   and those of `thm:r-operation` on the numbers, on the tori which admit the step `k`
   (`TubeSetting.IsOperationNumbers`).
 * `ParameterConstants.RunFamily.withCoreNumbers`: the run data with the Core's numbers of the
@@ -37,7 +37,7 @@ the conditions under which they are the run data of the construction of [WL]
 * `ParameterConstants.RunFamily.IsWLRun.layerCondition`: run data of the construction force the
   layer condition `L³ (R₂ + 1) M₁ ≤ M` on the setting.
 * `ParameterConstants.RunFamily.IsSettingRun.isWLRun_withCoreNumbers_iff`: after inserting the
-  numbers of the box, it remains to check the hypotheses of `prop:history-regular` and those of
+  numbers of the box, it remains to check the hypotheses of `prop:history-regular`(i) and those of
   `thm:r-operation` on the numbers.
 * `ParameterConstants.RunFamily.HasTermBounds.Ec_le_E₀`: `E^c_j ≤ E₀` on every tube setting if
   `E^c_0 γ^{κ₀ - 4} ≤ E₀` (Core `eq:collected-constant`).
@@ -48,7 +48,7 @@ the conditions under which they are the run data of the construction of [WL]
   the numbers of the Core, and all prescribed values of the numbers which enter the densities, with
   `a_⋆` at most a bound `a_∘` chosen before them (Core `eq:a-star`), run data of the construction
   with these numbers, the bounds of the families of terms and the hypotheses of
-  `prop:history-regular` and `thm:r-operation` exist for all small `γ`.
+  `prop:history-regular`(i) and `thm:r-operation` exist for all small `γ`.
 
 ## References
 
@@ -171,7 +171,7 @@ theorem RunFamily.IsSettingRun.hasPreCouplingNumbers {P : ZeroCouplingSetting G 
 (`RunData.HasCoreNumbers`): the smallness `s = c₉ M^{-10}` of the box measures,
 `M₀ = max {4 C₁₄ M⁷, 4.4 · 10⁸ √𝗇 B₈ M⁹}` and the constant `β = 3/80` of the cascade, for numbers
 `c₉`, `B₈`, `c₁₀`, `C₁₄` of the box at the numbers of `thm:minimiser` of `P`. They satisfy the
-hypotheses of Core `prop:history-regular` on every tube setting, including `eq:relic-data-room`
+hypotheses of Core `prop:history-regular`(i) on every tube setting, including `eq:relic-data-room`
 with this `M₀` and `0 < a_⋆ ≤ a_∘` at every order of the run (the remark after `eq:a-star`), and
 those of Core `thm:r-operation` on the numbers on the tori which admit the step `k`
 (`TubeSetting.Admits`, `TubeSetting.IsOperationNumbers`).  On a torus which only holds the grids the
@@ -189,7 +189,7 @@ structure RunFamily.IsWLRun (𝔇 : PC.RunFamily G) (P : ZeroCouplingSetting G L
     extends 𝔇.IsSettingRun P where
   /-- The Core's numbers of the operation. -/
   hasCoreNumbers : ∀ S : PC.TubeSetting, (𝔇.runData S).HasCoreNumbers
-  /-- The hypotheses of Core `prop:history-regular` for the actual operations of this family. -/
+  /-- The hypotheses of Core `prop:history-regular`(i) for the actual operations of this family. -/
   hasRegularHistories : ∀ S : PC.TubeSetting, S.HasRegularHistories (𝔇.runData S)
   /-- The hypotheses of Core `thm:r-operation` on the numbers, on the tori which admit the step
   `k` ([WL] `sec:flow-coefficients`). -/
@@ -277,7 +277,7 @@ theorem isMinimalOrbit (S : PC.TubeSetting) :
     (h.minimiser_eq S) P.isMinimalOrbit _
 
 /-- **The remaining condition after inserting the numbers of the box** ([WL]
-`prop:construction-admissible`, Core `prop:history-regular`). The step hypotheses are unchanged,
+`prop:construction-admissible`, Core `prop:history-regular`(i)). The step hypotheses are unchanged,
 whereas `eq:relic-data-room` must hold for the new `M₀`, and so must the hypotheses of Core
 `thm:r-operation` on the tori which admit the step `k`. -/
 theorem isWLRun_withCoreNumbers_iff (b : ∀ S, (𝔇.runData S).BoxConstants) :
@@ -461,7 +461,7 @@ may depend on the tube setting (`RunNumbers`), there are run data of the tubes s
 
 * they are run data of the construction (`RunFamily.IsWLRun`: the numbers and the transport rule of
   `P`, the Core's hypotheses of the steps at every order of every history, and the Core's numbers of
-  the operation, with the hypotheses of `prop:history-regular` and `thm:r-operation`);
+  the operation, with the hypotheses of `prop:history-regular`(i) and `thm:r-operation`);
 * their families of terms have the bounds of `T` (`RunFamily.HasTermBounds`);
 * on every tube setting they have the numbers which are given: `M_c` and the numbers `Q.O` of
   `lem:old-tests` (`RunData.HasPreCouplingNumbers`), those of `R` (`RunData.HasRunNumbers`), and

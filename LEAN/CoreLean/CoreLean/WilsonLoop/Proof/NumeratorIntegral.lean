@@ -58,7 +58,7 @@ included (`stepData_factorHyp_historyDensity`).
   carried by their history sets, and their data have a history on them (`def:density`(iv)).
 * `ParameterConstants.TubeSetting.stepData_hyp_historyDensity`: the hypotheses of `lem:step-term`
   for the step data of the run, from the clauses, the history sets and
-  `prop:history-regular` (`HasRegularHistories`).
+  `prop:history-regular`(i) (`HasRegularHistories`).
 * `ParameterConstants.TubeSetting.isStepGaugeInvariant_carriedLoop`,
   `isRIntegralsSetting_step_numeratorDensity`: the hypotheses of `prop:step-identity` and of
   `lem:r-integrals` (from those of the terms of `T ϱ^h_n`) along the run, from the invariance of the
@@ -785,7 +785,7 @@ theorem complexIntegral_numeratorDensity_succ_of_isFlow [ConnectedSpace G.carrie
 does … and the `𝐑`-operation does, for complex measures as well, by Core `lem:r-integrals`"): for
 a history of the tube which is a flow up to the order `n` (the factors `F_{j+1}` are one, [WL]
 `def:construction`), run data of the tube whose numbers satisfy the hypotheses of the steps and
-those of `prop:history-regular` (`HasRegularHistories`) and whose steps satisfy the hypotheses of
+those of `prop:history-regular`(i) (`HasRegularHistories`) and whose steps satisfy the hypotheses of
 `lem:r-integrals` (`HasRIntegralsSteps`), and a bounded gauge-invariant observable `W`, the integral
 of the numerator of the order `n` is that of `W ϱ₀`.  The construction supplies
 `HasRegularHistories` through `RunFamily.IsWLRun.hasRegularHistories` (Core `prop:history-regular`,
