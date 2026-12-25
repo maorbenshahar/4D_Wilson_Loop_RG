@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.GaussianNormalisationReparam
 public import CoreLean.WilsonLoop.Core.MeanTransport
 public import CoreLean.WilsonLoop.Core.Minimiser
 public import CoreLean.WilsonLoop.Core.Polarisation
+public import CoreLean.WilsonLoop.Core.TorusBackgroundSetting
 public import CoreLean.WilsonLoop.Core.TorusChain
 
 /-!
@@ -79,8 +80,9 @@ the axial gauge (Core `eq:moved-minimiser` at the trivial base, `def:polarisatio
 * `CoreLean.WilsonLoop.zeroCouplingFunction_congr_params`, `zeroCouplingMoment_congr`,
   `zeroCouplingCoeff_congr`: `F_m`, its moments and `b` do not depend on the block size `L^e` and
   the separation `R` of the setting ([WL] `eq:beta-split`).
-* Sorried, about the defined objects: `eventuallyConst_zeroCouplingCoeff`, `b` does not depend on
-  the setting ([WL] `eq:beta-split`).
+* `CoreLean.WilsonLoop.zeroCouplingMoment_eq`, `zeroCouplingCoeff_eq`,
+  `eventuallyConst_zeroCouplingCoeff`: for a connected group the moments and `b` do not depend on
+  the setting at all ([WL] `eq:beta-split`).
 
 The statements below are proved at every level `j + 1 ≤ n + 1` of the torus of the step `n + 1`,
 those about `F_m` being their last level.  That `Z^{(j)}(U_{j+1}(e^{iB})) > 0` for `B` near `0`
@@ -114,7 +116,7 @@ constant gauge transformations and the lattice symmetries of `T^{(j+1)}`,
   the radius `r_G`, the numbers of `thm:minimiser` (`MinimiserConstants`), the block size `L^e`
   and the separation `R`; the transport rule is the mean rule of the step
   (`TransportRule.mean`).  [WL] says that `b_{k+1}` is determined by `L`, `G`, the averages and
-  `k`; that it does not depend on the setting is `eventuallyConst_zeroCouplingCoeff` (owed).  The
+  `k`; that it does not depend on the setting is `eventuallyConst_zeroCouplingCoeff`.  The
   statements hold for the settings with `a^v_1` small and `M` large (`regime`), in the form of the
   statements about the steps (`StepPoint.blockSmallSteps`).
 * **Total definitions.**  `F` is total: the minimiser is `1` off regular data, `Z = 0` off the
@@ -317,8 +319,8 @@ variable [NeZero N]
 its conclusion holds (`IsMinimalOrbit`), and a block size `M = L^e` and a separation `R` of the
 sequences of domains which fit `K` (`MinimiserConstants.Fits`, except the size of the torus, which
 the chain makes large) with `R ≥ 27` (Core, `def:step-setting`).  The transport rule is the mean
-rule.  [WL] fixes these numbers once for the construction; `b` should not depend on them
-(`eventuallyConst_zeroCouplingCoeff`).
+rule.  [WL] fixes these numbers once for the construction; `b` does not depend on them
+(`zeroCouplingCoeff_eq`).
 
 The bound `L ≥ 49` is the Core's from `sec:cluster-expansion` on (`lem:activity-sum`), under
 which it states `lem:pair-terms`; the Core assumes `L ≥ 28` from `sec:small-field` on, where the
@@ -720,26 +722,58 @@ theorem zeroCouplingMoment_congr {P P' : ZeroCouplingSetting G L} (hr : P.r = P'
         polarisationBeta_zeroCouplingFunction_congr _ _ _ _ _ _ _
           (ZeroCouplingSetting.chainScales_congr hm) P'.isLogRadius hr _ _
 
+/-- **Two settings with the same moments on the tori of the same size have the same `b`**: the
+moments agree along the chains up to a shift of the tori, which does not change the limit. -/
+theorem zeroCouplingCoeff_eq_of_moment_eq {P P' : ZeroCouplingSetting G L}
+    (h : ∀ {n m m' : ℕ}, P.e + m = P'.e + m' →
+      zeroCouplingMoment P n m = zeroCouplingMoment P' n m') :
+    zeroCouplingCoeff P = zeroCouplingCoeff P' := by
+  funext n
+  -- Each chain, shifted by the exponent of the block size of the other setting.
+  have hm : zeroCouplingMoment P n ∘ (· + P'.e) = zeroCouplingMoment P' n ∘ (· + P.e) :=
+    funext fun m ↦ h (by dsimp only; omega)
+  have hmap := congrArg (fun f ↦ map f atTop) hm
+  simp only [← map_map, map_add_atTop_eq_nat] at hmap
+  exact congrArg lim hmap
+
 /-- **`b` does not depend on the block size and the separation of a setting** ([WL]
 `eq:beta-split`, for the numbers `M = L^e` and `R`): two settings with the same radius `r_G` and
-the same numbers `a^v_0`, `a^v_1` of `thm:minimiser` have the same coefficients at zero coupling.
-The moments agree along the chains up to the shift `m ↦ m + e - e'` of the tori
-(`zeroCouplingMoment_congr`), which does not change the limit. -/
+the same numbers `a^v_0`, `a^v_1` of `thm:minimiser` have the same coefficients at zero coupling
+(`zeroCouplingMoment_congr`). -/
 theorem zeroCouplingCoeff_congr {P P' : ZeroCouplingSetting G L} (hr : P.r = P'.r)
     (ha₀ : P.K.a₀v = P'.K.a₀v) (ha₁ : P.K.a₁v = P'.K.a₁v) :
-    zeroCouplingCoeff P = zeroCouplingCoeff P' := by
-  -- The chain of the setting with the larger `e` against the other one, shifted.
-  have key : ∀ {Q Q' : ZeroCouplingSetting G L}, Q.r = Q'.r → Q.K.a₀v = Q'.K.a₀v →
-      Q.K.a₁v = Q'.K.a₁v → Q'.e ≤ Q.e → zeroCouplingCoeff Q = zeroCouplingCoeff Q' := by
-    intro Q Q' hr ha₀ ha₁ he
-    funext n
-    have h : zeroCouplingMoment Q n = zeroCouplingMoment Q' n ∘ (· + (Q.e - Q'.e)) :=
-      funext fun m ↦ zeroCouplingMoment_congr hr ha₀ ha₁ (m' := m + (Q.e - Q'.e)) (by omega)
-    rw [zeroCouplingCoeff, zeroCouplingCoeff, h, limUnder, limUnder, ← map_map,
-      map_add_atTop_eq_nat]
-  rcases le_total P'.e P.e with he | he
-  · exact key hr ha₀ ha₁ he
-  · exact (key hr.symm ha₀.symm ha₁.symm he).symm
+    zeroCouplingCoeff P = zeroCouplingCoeff P' :=
+  zeroCouplingCoeff_eq_of_moment_eq (zeroCouplingMoment_congr hr ha₀ ha₁)
+
+/-! ### All the numbers of a setting -/
+
+/-- **The moments `β(F_m)` of any two settings agree on the tori of the same size** ([WL]
+`eq:beta-split`, `lem:zero-coupling-family`), for a connected group.  The functions `F_m` of the
+two settings have the same germ at `0`: near the trivial data the two minimisers are one orbit, and
+`Z^{(n)}` is gauge invariant and depends neither on `M`, `R` nor on `r_G` there
+(`polarisationBeta_log_gaussianNormalisation_stepBackground_eq`).  For settings with the same
+`r_G`, `a^v_0`, `a^v_1` the functions agree everywhere, and the group need not be connected
+(`zeroCouplingMoment_congr`). -/
+theorem zeroCouplingMoment_eq [ConnectedSpace G.carrier] {P P' : ZeroCouplingSetting G L}
+    {n m m' : ℕ} (hm : P.e + m = P'.e + m') :
+    zeroCouplingMoment P n m = zeroCouplingMoment P' n m' := by
+  have hP : P.K.Fits (P.chainTorus n m) :=
+    P.fitsBlock_of_admitsStep (P.admitsStep_chainScales _ _) _
+  have hP' : P'.K.Fits (P'.chainTorus n m') :=
+    P'.fitsBlock_of_admitsStep (P'.admitsStep_chainScales _ _) _
+  have h := polarisationBeta_log_gaussianNormalisation_stepBackground_eq
+    (ZeroCouplingSetting.chainScales_congr hm) (n := n)
+    (e := P.e) (e' := P'.e) (he := Scales.le_mT_torusChain) (he' := Scales.le_mT_torusChain)
+    (R := P.R) (R' := P'.R) (hn := le_rfl) (hn' := le_rfl) P.isMinimalOrbit P'.isMinimalOrbit hP hP'
+    (TransportRule.mean _ P.isLogRadius G.lieInput_of_compactSpace)
+    (TransportRule.mean _ P'.isLogRadius G.lieInput_of_compactSpace)
+  simp only [← Data.expLayer_eq_ofLayer] at h
+  exact h
+
+/-- **`b` is the same at all settings** ([WL] `eq:beta-split`), for a connected group. -/
+theorem zeroCouplingCoeff_eq [ConnectedSpace G.carrier] (P P' : ZeroCouplingSetting G L) :
+    zeroCouplingCoeff P = zeroCouplingCoeff P' :=
+  zeroCouplingCoeff_eq_of_moment_eq zeroCouplingMoment_eq
 
 /-! ### The results of [WL] about the coefficients -/
 
@@ -747,13 +781,10 @@ theorem zeroCouplingCoeff_congr {P P' : ZeroCouplingSetting G L} (hr : P.r = P'.
 are "determined by `L`, `G`, the averaging operations, and `k`, and they involve no coupling,
 threshold, tube, or torus"): in the regime, `b = (b_1, b_2, …)` is the same at all settings, that
 is it does not depend on the numbers `r_G`, `a^v_0`, `a^v_1`, `B₃`, `M₁`, `R₂`, `M = L^e`, `R`.
-For `M` and `R`, and for `B₃`, `M₁`, `R₂`, which `b` does not read, this is
-`zeroCouplingCoeff_congr`: settings with the same `r_G`, `a^v_0`, `a^v_1` have the same `b`.  The
-independence of `r_G`, `a^v_0`, `a^v_1` in the regime is owed. -/
+This holds at every setting (`zeroCouplingCoeff_eq`). -/
 theorem eventuallyConst_zeroCouplingCoeff [ConnectedSpace G.carrier] :
-    (ZeroCouplingSetting.regime G L).EventuallyConst zeroCouplingCoeff := by
-  -- The block size and the separation: `zeroCouplingCoeff_congr`; the rest is owed.
-  have _ := @zeroCouplingCoeff_congr
-  sorry
+    (ZeroCouplingSetting.regime G L).EventuallyConst zeroCouplingCoeff :=
+  (ZeroCouplingSetting.hasBasis_regime G L).eventuallyConst_iff.2
+    ⟨(1, 0), one_pos, fun P _ P' _ ↦ zeroCouplingCoeff_eq P P'⟩
 
 end CoreLean.WilsonLoop

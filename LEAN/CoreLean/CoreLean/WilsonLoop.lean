@@ -632,6 +632,7 @@ public import CoreLean.WilsonLoop.Core.GaussianNormalisationCovariance
 public import CoreLean.WilsonLoop.Core.GaussianNormalisationDilation
 public import CoreLean.WilsonLoop.Core.GaussianNormalisationLatticeSymm
 public import CoreLean.WilsonLoop.Core.GaussianNormalisationReparam
+public import CoreLean.WilsonLoop.Core.GaussianNormalisationSetting
 public import CoreLean.WilsonLoop.Core.GaussianTotal
 public import CoreLean.WilsonLoop.Core.Grid
 public import CoreLean.WilsonLoop.Core.GridCentresTorus
@@ -1539,6 +1540,7 @@ public import CoreLean.WilsonLoop.Core.TopVertexBoundsSum
 public import CoreLean.WilsonLoop.Core.TopVertexSymbols
 public import CoreLean.WilsonLoop.Core.TorusBackground
 public import CoreLean.WilsonLoop.Core.TorusBackgroundAnalytic
+public import CoreLean.WilsonLoop.Core.TorusBackgroundSetting
 public import CoreLean.WilsonLoop.Core.TorusChain
 public import CoreLean.WilsonLoop.Core.TorusCharacters
 public import CoreLean.WilsonLoop.Core.TorusComparison

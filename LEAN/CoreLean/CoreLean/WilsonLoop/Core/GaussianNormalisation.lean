@@ -48,9 +48,9 @@ This file specialises it to the torus and proves positivity at step backgrounds.
 
 * **The torus.**  [WL] takes `Z^{(k)}` on the tori of the chain `𝔗_∞`; here it is defined on the
   torus of any `Scales` with `n + 1 ≤ k` steps.  The block size `M = L^e` and the separation `R`
-  of the sequence are parameters of the Core's torus setting and are kept as parameters.  That
-  `Z^{(n)}` does not depend on them is not proved: the data of the step reads the old sequence of
-  upstream (`RetainedUnit.oldSeq D.toSeqDom n`), which records them.
+  of the sequence are parameters of the Core's torus setting and are kept as parameters, since the
+  old sequence of upstream (`RetainedUnit.oldSeq D.toSeqDom n`) records them.  `Z^{(n)}` does not
+  depend on them (`gaussianNormalisation_congr_params`, `Core/GaussianNormalisationReparam.lean`).
 * **Not here.**  The identification of `log Z^{(k)}(U)` with the sum of the family of order zero
   (the rest of `lem:zero-coupling-family`) needs `lem:jacobian-factor`(iv) and
   `lem:determinant-polymers`(iii).
@@ -107,8 +107,8 @@ theorem sets_torusUnitData (U : Config N S.size) :
 normalisation of the step from the scale `n` to the scale `n + 1` ([WL]'s step `n + 1`), at a
 configuration `U` of the fine lattice of the torus:
 `∫ δ(L Q̃ B) exp[-½ ⟨B, Δ^{(n)}(U) B⟩] dB` over the functions `B` on `𝖻(𝕋)` with values in `𝔤`
-(`unitGaussianNormalisation` at `torusUnitData`).  It should not depend on the block size
-`M = L^e` and the separation `R` of the torus sequence; that is not proved here (owed). -/
+(`unitGaussianNormalisation` at `torusUnitData`).  It does not depend on the block size
+`M = L^e` and the separation `R` of the torus sequence (`gaussianNormalisation_congr_params`). -/
 def gaussianNormalisation (U : Config N S.size) : ℝ :=
   unitGaussianNormalisation hG (torusUnitData hG S e he R r n hn U)
 
