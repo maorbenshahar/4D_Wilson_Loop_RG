@@ -61,6 +61,7 @@ open Lattices SeqDom SequenceIndex MultiscaleAverages LatticePaths AxialReferenc
 
 namespace MultiscaleAverages
 
+-- TODO(move): next to `exists_inM_ofs_up_add_single`, in `Core/SequenceBlockMeanOne.lean`.
 /-- **The sites of the box of an average**: a site of `T^{(j)}` in the blocks of the ends of the
 bond `(y, y + e_μ)` of `T^{(j+1)}` is `Ly + d` or `L(y + e_μ) + d` with `|d|_∞ ≤ h`. -/
 theorem exists_inM_of_inBoxB {h m k j : ℕ} (hj : j < k) {y : Site (nn h m k (j + 1))} {μ : Fin 4}
@@ -87,6 +88,8 @@ namespace SequenceAverages
 
 variable (S : SeqDom)
 
+-- TODO(move): the lemmas of this section are general facts on upstream's `Qseq`; next to
+-- `SequenceAverages.QseqStar_spec`, in `SequenceAverages`.
 /-- **The bonds of the layers in or between the blocks of a bond**: the bonds of the layers of the
 sequence with both ends in the blocks `B^m(x) ∪ B^m(x + e_μ)` of the bond `(x, x + e_μ)` of
 `T^{(m)}` (Core `lem:average-chain-rule`). -/
@@ -210,6 +213,7 @@ end SequenceAverages
 
 namespace SequenceIndex
 
+-- TODO(move): next to upstream's `SequenceIndex.IsLayerBond`, in `SequenceIndex`.
 /-- A bond `(y, y + a_je_μ)`, given with its scale `j`, has no end in the domain `Ω_{j+1}` of the
 sequence.  The bonds of the layers of a coarser sequence are such bonds
 (`WilsonLoop.DomainSeq.hasNoEndAbove_of_subset`). -/
@@ -231,6 +235,8 @@ variable [NeZero N] {S : SeqDom} {G : GaugeGroup N} {hG : G.LieInput}
 local notation "logM" => fun W : Matˣ ↦ LogM (W : Mat)
 local notation "⟪" A ", " B "⟫" => pairForm1 (aC S) A B
 
+-- TODO(move): the lemmas of this section are facts on upstream's operator `G̃`; next to
+-- `retainedNestedConstrainedResponse`, in `RetainedNestedDirichlet`.
 /-- `G̃f` is the constrained response to the source `f` with the data zero. -/
 theorem retainedSecondProjectedGreen_apply_eq_response (f : Form1 N (SequenceAverages.N0 S)) :
     retainedSecondProjectedGreen hG Ω U J f =

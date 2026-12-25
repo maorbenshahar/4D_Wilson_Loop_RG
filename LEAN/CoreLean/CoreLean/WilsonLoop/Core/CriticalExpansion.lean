@@ -46,9 +46,12 @@ operation `𝐑` uses it at the base `U_{1,2}`, which is not critical for the se
   is given on the bonds of `𝒩`, satisfies `eq:base-setting` there with the constant `α₀`, and equals
   `U₀` on the bonds of `𝒩` which are not bonds of `W`".
 * **The numbers.**  The smallness is `CriticalExpansionNumbers.IsSmall`, for any `M_c`.  The numbers
-  `Kc` depend on `L` and `G` only.  The Core's `c'₄` enters through `α₀ ≤ L⁻²c'₄ ≤ c₂`, the
-  condition under which critical fields are defined; the smallness `(20L + 3R₁)M₁L³α₀ ≤ c'₅` of
-  `lem:plaquette-fields` is one of the bounds by which `c₅` is chosen here.
+  `Kc` depend on `L` and `G` only.  The Core's `c'₄ ≤ min{c₂, c₄}` enters through
+  `α₀ ≤ L⁻²c'₄ ≤ c₂` only, the condition under which critical fields are defined.  So `c'₄ = c₂`
+  serves here, and the statements record `c'₄ ≤ c₂`; the bound `c'₄ ≤ c₄` is used by the averages of
+  complex configurations (`prop:relative-average-order`), which do not occur.  The smallness
+  `(20L + 3R₁)M₁L³α₀ ≤ c'₅` of `lem:plaquette-fields` is one of the bounds by which `c₅` is chosen
+  here.
 * **The block size.**  Upstream's theorems hold on one grid `L^{m₁}`.  A sequence for the numbers
   `K` with `M₁ ≥ L^{m₁}` is one for this grid, a support is a support and a set `𝒩` is a set `𝒩`
   (`DomainSeq.FitsBlock.mono`, `DomainSeq.Support.mono`, `RetainedBaseNeighbourhood.mono`), and the
@@ -109,6 +112,15 @@ variable [NeZero N] [CompactSpace G.carrier] {r : ℝ}
 
 /-! ### The lemma -/
 
+/-- For numbers with `c'₄ ≤ c₂` (`prop:relative-average-order`) the condition `α₀ ≤ L⁻²c'₄` of
+`eq:critical-expansion-smallness` puts `α₀` in the range of the domain of the averages. -/
+theorem CriticalExpansionNumbers.IsSmall.α₀_le_regAvgSmallConst {K : CriticalExpansionNumbers}
+    {α₀ α₁ : ℝ} {L Mc M₁ : ℕ} (hs : K.IsSmall L Mc M₁ α₀ α₁) (hr : 0 < r) (hL : 0 < L)
+    (hK : K.c₄' ≤ regAvgSmallConst G r L) : α₀ ≤ regAvgSmallConst G r L := by
+  have hL' : (1 : ℝ) ≤ (L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast hL)
+  refine hs.2.1.trans <| (mul_le_mul_of_nonneg_left hK (by positivity)).trans ?_
+  exact mul_le_of_le_one_left (regAvgSmallConst_pos G hr hL).le (inv_le_one_of_one_le₀ hL')
+
 /-- **`lem:critical-expansion` at fixed numbers** (Core): on every sequence of domains `D` for the
 numbers `M₁`, `R₂` of `K` and every support `W` of it (the torus included,
 `DomainSeq.Support.univ`), for all `α₀ > 0`, `α₁ ≥ 0` with `eq:critical-expansion-smallness`, let
@@ -161,16 +173,16 @@ theorem exists_hasCriticalExpansion_of_grid (hr : G.IsLogRadius r) (hG : G.LieIn
     (hF : RetainedPlaquetteFieldsTheorem hG L m₁ R₁ ϱF cBox BBox)
     (hB : RetainedSupportedCriticalBackgroundOnGrid hG L m₁ R₁ β) :
     ∃ (ϱ : ℝ) (Kc : CriticalExpansionNumbers), 0 < Kc.a₅ ∧ 0 < Kc.c₄' ∧
-      Kc.c₄' ≤ (L : ℝ) ^ 2 * regAvgSmallConst G r L ∧ 0 < Kc.c₅ ∧ 1 ≤ Kc.Cpf ∧ 0 ≤ Kc.B₂ ∧
+      Kc.c₄' ≤ regAvgSmallConst G r L ∧ 0 < Kc.c₅ ∧ 1 ≤ Kc.Cpf ∧ 0 ≤ Kc.B₂ ∧
       ∀ K : MinimiserConstants G r L, m₁ ≤ K.eM₁ → ϱ ≤ (K.R₂ : ℝ) →
         ∀ P : PropagatorNumbers L K.R₂, R₁ ≤ P.R₁ → HasCriticalExpansion K hr hG P Kc := by
   obtain ⟨ϱ, c, a, B₂, Cpf, hc, ha, hB₂, hCpf, hgrid⟩ :=
     exists_criticalExpansion_onGrid hG hGc hconn hL hm₂ hcBox hF hB
   have hL0 : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
   have hc₂ : 0 < regAvgSmallConst G r L := regAvgSmallConst_pos G hr.pos (by omega)
-  refine ⟨ϱ, ⟨a, (L : ℝ) ^ 2 * regAvgSmallConst G r L, min (c / 2) (min r (1 / 2)), Cpf, B₂⟩, ha,
-    by positivity, le_rfl, lt_min (by positivity) (lt_min hr.pos (by norm_num)), hCpf, hB₂, ?_⟩
-  rintro K hKm hKϱ P hP S e he R _ D hDK heM₁K WK Mc α₀ α₁ hα₀ hα₁ ⟨-, hs2, hs3, hs4⟩ U₀ 𝒩 h𝒩 hU₀
+  refine ⟨ϱ, ⟨a, regAvgSmallConst G r L, min (c / 2) (min r (1 / 2)), Cpf, B₂⟩, ha,
+    hc₂, le_rfl, lt_min (by positivity) (lt_min hr.pos (by norm_num)), hCpf, hB₂, ?_⟩
+  rintro K hKm hKϱ P hP S e he R _ D hDK heM₁K WK Mc α₀ α₁ hα₀ hα₁ hs U₀ 𝒩 h𝒩 hU₀
   -- the sequence and the support for the block size `L^{m₁}` of the grid
   have hD := hDK.mono hKm le_rfl
   have heM₁ : m₁ ≤ S.mT + S.k := hKm.trans heM₁K
@@ -179,8 +191,11 @@ theorem exists_hasCriticalExpansion_of_grid (hr : G.IsLogRadius r) (hG : G.LieIn
   rw [hWs] at h𝒩 ⊢
   replace h𝒩 := h𝒩.mono hKm hP
   have hSL : S.L = L := hD.L_eq
-  simp only at hs2 hs3 hs4
   -- the smallness
+  have hα₀2 : α₀ ≤ regAvgSmallConst G r S.L :=
+    hSL ▸ hs.α₀_le_regAvgSmallConst hr.pos (by omega) le_rfl
+  obtain ⟨-, -, hs3, hs4⟩ := hs
+  simp only at hs3 hs4
   have hM₁ : (1 : ℝ) ≤ (K.M₁ : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) K.M₁]
   have hα₀3 : α₀ ≤ ((K.M₁ : ℝ) + 1) * Cpf * α₀ :=
     le_mul_of_one_le_left hα₀.le (one_le_mul_of_one_le_of_one_le hM₁ hCpf)
@@ -189,8 +204,6 @@ theorem exists_hasCriticalExpansion_of_grid (hr : G.IsLogRadius r) (hG : G.LieIn
   have hα₁c : α₁ ≤ c / 2 := hα₁'.trans (min_le_left _ _)
   have hα₁r : α₁ ≤ r := hα₁'.trans ((min_le_right _ _).trans (min_le_left _ _))
   have hα₁2 : α₁ ≤ 1 / 2 := hα₁'.trans ((min_le_right _ _).trans (min_le_right _ _))
-  have hα₀2 : α₀ ≤ regAvgSmallConst G r S.L := by
-    rwa [inv_mul_cancel_left₀ (by positivity), ← hSL] at hs2
   set T := (D.reblock m₁ hD.eM₁_le).toSeqDom with hTdef
   have hTRM : T.R * T.L ^ T.mM = R * S.L ^ e := DomainSeq.reblock_mul_pow S hD.eM₁_le R
   have hR₂ := K.twentyOne_mul_le_R₂
@@ -256,23 +269,22 @@ theorem exists_hasCriticalExpansion_of_grid (hr : G.IsLogRadius r) (hG : G.LieIn
 
 /-- **A critical configuration about a field of a set `𝔘(α₀)`** (Core, `lem:critical-expansion`):
 for `L ≥ 3` there are numbers `a₅, c'₄, c₅ > 0`, `C_pf ≥ 1`, `B₂ ≥ 0`, which depend on `L` and `G`
-only, with `L⁻²c'₄` in the range `regAvgSmallConst` of the domain of the averages
-(`prop:relative-average-order`: `c'₄ ≤ c₂`), thresholds `T` on the numbers of `thm:minimiser` and a
-range `R₁` such that `HasCriticalExpansion` holds for all numbers `K` beyond `T` and every range
-`P.R₁ ≥ R₁` of `thm:propagators`; such ranges exist for every such `K`. -/
+only, with `c'₄ ≤ c₂` as in `prop:relative-average-order` (`regAvgSmallConst`), thresholds `T` on
+the numbers of `thm:minimiser` and a range `R₁` such that `HasCriticalExpansion` holds for all
+numbers `K` beyond `T` and every range `P.R₁ ≥ R₁` of `thm:propagators`; such ranges exist for every
+such `K`. -/
 theorem exists_hasCriticalExpansion [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
     (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
     ∃ (T : MinimiserThresholds) (R₁ : ℕ) (Kc : CriticalExpansionNumbers),
-      0 < Kc.a₅ ∧ 0 < Kc.c₄' ∧ Kc.c₄' ≤ (L : ℝ) ^ 2 * regAvgSmallConst G r L ∧ 0 < Kc.c₅ ∧
+      0 < Kc.a₅ ∧ 0 < Kc.c₄' ∧ Kc.c₄' ≤ regAvgSmallConst G r L ∧ 0 < Kc.c₅ ∧
         1 ≤ Kc.Cpf ∧ 0 ≤ Kc.B₂ ∧ ∀ K : MinimiserConstants G r L, T.Holds K →
           (∃ P : PropagatorNumbers L K.R₂, R₁ ≤ P.R₁) ∧
             ∀ P : PropagatorNumbers L K.R₂, R₁ ≤ P.R₁ → HasCriticalExpansion K hr hG P Kc := by
   have hc₂ : 0 < regAvgSmallConst G r L := regAvgSmallConst_pos G hr.pos (by omega)
-  have hL0 : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
   by_cases hodd : Odd L
   swap
   · refine ⟨⟨0, L * (20 + 5 * (21 * L)) + 6, 1, fun _ _ ↦ one_pos⟩, 21 * L,
-      ⟨1, (L : ℝ) ^ 2 * regAvgSmallConst G r L, 1, 1, 0⟩, one_pos, by positivity, le_rfl, one_pos,
+      ⟨1, regAvgSmallConst G r L, 1, 1, 0⟩, one_pos, hc₂, le_rfl, one_pos,
       le_rfl, le_rfl, fun K hK ↦ ⟨⟨⟨_, le_rfl, hK.R₀_le⟩, le_rfl⟩,
         fun P _ S e he R _ D hD ↦ absurd (hD.L_eq ▸ S.odd_L) hodd⟩⟩
   obtain ⟨m₁, R₁, -, _, cBox, BBox, -, -, -, -, hm₂, hR₁, -, -, -, -, -, -, hcBox, hF, hB, -⟩ :=
