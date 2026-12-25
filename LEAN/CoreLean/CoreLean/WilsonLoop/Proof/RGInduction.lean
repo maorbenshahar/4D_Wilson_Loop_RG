@@ -866,6 +866,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Density.HistoryIndexing.isSeedFamily_union_iff
   have _ := @Density.HistoryIndexing.seedFamilies
   have _ := @Density.HistoryIndexing.IsSeedFamily.exists_map_eq
+  have _ := @Density.HistoryIndexing.Seed.card_body_le
   have _ := @Density.HistoryIndexing.isSeedTerm_oldSeeds_iff
   have _ := @Label.isRemaining_operationIndex_iff_notMem_plain
   have _ := @CubeSystem.hasNoRemainingMarks_iff_plain

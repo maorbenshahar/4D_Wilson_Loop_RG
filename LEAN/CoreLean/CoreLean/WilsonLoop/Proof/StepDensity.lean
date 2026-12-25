@@ -693,8 +693,23 @@ the same constants and spaces, whose boundary terms are countable.
 The theorem of the Core is about "the fresh density of order `n` of the construction".  The
 construction enters through the condition (iv) of `def:treated-components`: it speaks of the
 earlier operations, which the run records in the marks of its terms (`RunData.runMarks`) and which a
-density alone does not determine.  The operation of the run acts on exactly the small and old
-components of the Core (`RunData.IsConstructionSetting.mem_oldComponents_run_iff`, for `γ` small).
+density alone does not determine.
+
+**The number `γ`.**  The Core has "for `γ` small".  This is not a premise here: the constants `a`,
+with `a.γ`, are an argument, and the statement is asked for the given ones.  The condition
+`a.γ ≤ e^{-1/2}` enters in one place, where our operation is compared with the Core's: under it the
+components on which the operation of the run acts are exactly the small and old components (i)–(v)
+of the Core (`RunData.IsConstructionSetting.mem_oldComponents_run_iff`, by
+`ParameterSystem.IsAdmissible.depth_le_add`).  Without it the operation still reads the condition
+(iv) from the marks, but that this is the Core's condition is not proved.
+
+**The terms are not summed over the first class.**  The conclusion `Density.IsDensity` is asked at
+every order for the terms of `RunData.next`, one for each set `𝒳₁` of components of the first class,
+and from the second operation on `ϱ_n` is such a density too.  The Core's proof (of
+`thm:r-operation`(iii), (iv), jointly with `thm:inductive`) is for the density in which the terms
+with components of the first class are summed into those with `𝒳₁ = ∅`; it does not give the present
+statement where the operation treats a component (see the module docstring and `Proof/RunData.lean`,
+implementation notes).
 
 This is a proposition, not a theorem: the operation is ours (ledger #2520, #2521, #2526), and the
 hypotheses on `ϱ_n` which are not carried make it stronger than the Core's theorem (see the module

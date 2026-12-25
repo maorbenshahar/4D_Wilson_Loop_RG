@@ -90,6 +90,15 @@ theorem isConn_cover (hX : ℓ.IsSmallOld P X) :
     Cubes.IsConn (cover (C.pi n ℓ.ord_le) (C.r n ℓ.ord_le) X) :=
   IsConn.cover (C.pi_side_dvd_r ℓ.ord_le) (isConn_of_mem_largeComponents hX.mem_largeComponents)
 
+/-- **A small and old component lies in a cube of `100` cubes of `𝗋_n` per side** (Core,
+`def:treated-components`(i)), as a union of cubes of `𝗋_n`. -/
+theorem isSmall_cover (hX : ℓ.IsSmallOld P X) :
+    IsSmall 100 (cover (C.pi n ℓ.ord_le) (C.r n ℓ.ord_le) X) := by
+  have h := hX.inCube
+  rw [← hX.unionSites_cover,
+    CubeSystem.inCube_iff_isSmall ℓ.ord_le (isUnion_unionSites _)] at h
+  rwa [inner_unionSites] at h
+
 /-- **A small and old component is a component in the grid `𝗋_n`** of every union of cubes between
 it and the cover of `Z_n`, by the freeness (v). -/
 theorem cover_mem_components (hX : ℓ.IsSmallOld P X) {W : Finset (C.r n ℓ.ord_le).Idx}
