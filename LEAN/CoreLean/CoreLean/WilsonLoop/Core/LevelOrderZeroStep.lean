@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.CoverStepTerms
 public import CoreLean.WilsonLoop.Core.LevelSmallFieldStep
 public import CoreLean.WilsonLoop.Core.OrderZeroStep
 
@@ -9,8 +10,10 @@ public import CoreLean.WilsonLoop.Core.OrderZeroStep
 The first family of a step has a part of order zero, whose total is the logarithm of the
 normalisation of the fluctuation measure ([WL] `lem:zero-coupling-family`).  The statement on it
 holds for the step of Core `thm:small-field-step` if `c_Γ` and `γ` are small enough
-(`WalkFamilies.zero_order_step`).  This file chooses the numbers of the levels of the chain below
-these thresholds too, so that both statements hold for the same step, with the same constants.
+(`WalkFamilies.zero_order_step`).  That the steps on two tori agree on the small domains needs one
+more threshold for `γ` (`WalkFamilies.old_space_region`).  This file chooses the numbers of the
+levels of the chain below these thresholds too, so that all the statements hold for the same step,
+with the same constants.
 
 ## Main statements
 
@@ -59,7 +62,9 @@ there is a step with the cut-off `stepCutoff ϑ j` at every bond for which
 * the bound of the new family is `E₀`,
 * the statement on the order zero holds (`FluctStep.ZeroOrderStep`): of [WL]
   `lem:zero-coupling-family` it has the identity with the Gaussian integral and the numbers `𝗓_c` of
-  the step in place of `Z^{(j)}`, and not the covariance of the sum (`def:regular-terms`(iv)), and
+  the step in place of `Z^{(j)}`, and not the covariance of the sum (`def:regular-terms`(iv)),
+* grid maps carry the pairs of the spaces at the old scales to such pairs
+  (`FluctStep.OldSpaceRegion`, for the agreement of two tori), and
 * the conclusions of `thm:small-field-step` hold if the data have `ε₁ = 0` (`StepTheorem`). -/
 theorem exists_levelStep [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L)
     (hsimple : G.IsSimple) {Br : ℝ} (hBr : 1 ≤ Br) :
@@ -77,25 +82,29 @@ theorem exists_levelStep [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L
                 α.α₀ α.α₁ α.E₀) {g : ℕ → ℝ}, IsStepRegime γ C ϑ g → 𝒞.g = g j →
               ∃ X : FluctStep 𝔫 _ 𝒞, (∀ b, X.cut.χ b = stepCutoff ϑ j) ∧
                 (∀ {B : ℝ} (hB : 1 ≤ B), X.E₀new B hB = α.E₀) ∧ X.ZeroOrderStep ∧
-                (D.ε₁ = 0 → StepTheorem X 𝒱) := by
+                X.OldSpaceRegion ∧ (D.ε₁ = 0 → StepTheorem X 𝒱) := by
   have h3 : 3 ≤ L := by omega
   obtain ⟨P₀, hβ, hP₀, hgrid⟩ := exists_good_gridGood (G := G) (refSeqDom L hL h3)
     (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)
   obtain ⟨c₀, hc₀, γ₀, hγ₀, hzero⟩ := zero_order_step G.lieInput_of_compactSpace G.isClosed_mats
     G.isConnected_carrier (hsimple.simpleLie _) NeZero.one_le (refSeqDom L hL h3)
     (show 28 ≤ L by omega) P₀ hP₀ (SFBounds.one_le_hS _ (SeqDom.three_le_L _)) hgrid
+  obtain ⟨γ₁, hγ₁, hold⟩ := old_space_region G.lieInput_of_compactSpace G.isClosed_mats
+    G.isConnected_carrier (refSeqDom L hL h3) P₀ hP₀
+    (SFBounds.one_le_hS _ (SeqDom.three_le_L _)) hgrid
   obtain ⟨𝔰, rfl, hBr', H⟩ := exists_levelStepNumbers hL h49 hsimple hP₀ (by rw [hβ]; norm_num)
-    hgrid hBr hc₀ hγ₀
+    hgrid hBr hc₀ (lt_min hγ₀ hγ₁)
   refine ⟨𝔰, hBr', fun c hc ↦ ?_⟩
   filter_upwards [H c hc] with P ⟨hM, α, cloc, γ, C, hα, hP⟩
   refine ⟨hM, α, cloc, γ, C, hα, hP.cloc_pos, hP.γ_pos, hP.C_pos, fun {ϑ n j} hj hϑ hϑγ ↦ ?_⟩
   obtain ⟨𝔫, 𝒱, hε, hr, hF, hγ, hX⟩ := hP.exists_fluctStep hj hϑ hϑγ
   refine ⟨𝔫, 𝒱, hε, hr, fun m D hD 𝒞 g hg hgj ↦ ?_⟩
   obtain ⟨X, hχ, hR, hE, hthm⟩ := hX m D hD 𝒞 hg hgj
-  refine ⟨X, hχ, hE, hzero X 𝒱 𝔰.Ct_pos.le (zero_le_one.trans 𝔰.one_le_Cs) hF hγ
-    (𝔰.hasNumbers.layer_eq ▸ 𝔰.K.isAdmissible.ϱ_le)
-    (𝔰.hasNumbers.mc_eq ▸ 𝔰.K.A.two_mul_pow_mc_le_blockThreshold.trans hM) rfl hR
-    (half_le_self α.α₀_pos.le), hthm⟩
+  have hϱ := 𝔰.hasNumbers.layer_eq ▸ 𝔰.K.isAdmissible.ϱ_le
+  have hmc := 𝔰.hasNumbers.mc_eq ▸ 𝔰.K.A.two_mul_pow_mc_le_blockThreshold.trans hM
+  exact ⟨X, hχ, hE, hzero X 𝒱 𝔰.Ct_pos.le (zero_le_one.trans 𝔰.one_le_Cs) hF
+    (hγ.trans (min_le_left _ _)) hϱ hmc rfl hR (half_le_self α.α₀_pos.le),
+    hold X (hγ.trans (min_le_right _ _)) hϱ hmc rfl hR, hthm⟩
 
 end ZeroCouplingSetting
 

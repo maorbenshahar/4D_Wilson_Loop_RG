@@ -381,6 +381,7 @@ public import CoreLean.WilsonLoop.Core.CoverBoxHull
 public import CoreLean.WilsonLoop.Core.CoverChains
 public import CoreLean.WilsonLoop.Core.CoverGridBox
 public import CoreLean.WilsonLoop.Core.CoverGridMap
+public import CoreLean.WilsonLoop.Core.CoverStepTerms
 public import CoreLean.WilsonLoop.Core.CreatedConstants
 public import CoreLean.WilsonLoop.Core.CreatedInvariance
 public import CoreLean.WilsonLoop.Core.CreatedTerms
