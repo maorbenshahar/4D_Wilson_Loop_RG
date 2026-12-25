@@ -13,6 +13,7 @@ public import CoreLean.WilsonLoop.Core.MinimiserPairs
 public import CoreLean.WilsonLoop.Core.OneLoopWindow
 public import CoreLean.WilsonLoop.Core.ROperationMean
 public import CoreLean.WilsonLoop.Core.SeedData
+public import CoreLean.WilsonLoop.Core.SeedExponentiation
 public import CoreLean.WilsonLoop.Core.SpacePairsNear
 public import CoreLean.WilsonLoop.Core.SpaceStabilityII
 public import CoreLean.WilsonLoop.Core.StepBeta
@@ -492,6 +493,10 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- the sum over the admissible families of seeds is the polymer sum of the activities
   -- (`prop:seed-exponentiation`(i))
   have _ := @Cubes.SeedSystem.IsLocalData.partitionFunction_eq_polymerSum.{0, 0}
+  -- the bound of the activities, the logarithm of the sum over the seeds and its holomorphic
+  -- dependence on parameters (`prop:seed-exponentiation`(ii)-(iv))
+  have _ := @CubeGrid.seed_exponentiation.{0, 0}
+  have _ := @CubeGrid.seed_exponentiation_holomorphic.{0, 0, 0}
   sorry
 
 end WilsonLoop

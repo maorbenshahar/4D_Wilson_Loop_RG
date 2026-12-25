@@ -299,19 +299,35 @@ theorem polymerSum_eq_sum_isComponentFamily
     fun Z hZ ↦ hP Z (mem_powerset.1 hS hZ)) fun _ _ ↦ rfl
 
 omit [NeZero m] in
+/-- **`𝖤(X) = 0` if every sequence of polymers with the union `X` has a polymer with the activity
+`0`**, in particular if there is no such sequence. -/
+theorem polymerLog_eq_zero_of_forall_exists {P : Finset (Finset (Fin 4 → ZMod m))} {H : P → ℂ}
+    {X : Finset (Fin 4 → ZMod m)}
+    (h : ∀ (k : ℕ) (Z : Fin (k + 1) → P), unionOf Subtype.val Z = X → ∃ i, H (Z i) = 0) :
+    polymerLog P H X = 0 := by
+  refine (tsum_congr fun k ↦ mul_eq_zero_of_right _ (sum_eq_zero fun Z _ ↦ ?_)).trans tsum_zero
+  rw [ite_eq_right_iff]
+  intro hZ
+  obtain ⟨i, hi⟩ := h k Z hZ
+  exact mul_eq_zero_of_right _ (prod_eq_zero (mem_univ i) hi)
+
+omit [NeZero m] in
+/-- **A union with `𝖤(X) ≠ 0` contains a polymer with a nonzero activity**: it is the union of a
+sequence of polymers whose activities do not vanish. -/
+theorem exists_ne_zero_of_polymerLog_ne_zero {P : Finset (Finset (Fin 4 → ZMod m))} {H : P → ℂ}
+    {X : Finset (Fin 4 → ZMod m)} (h : polymerLog P H X ≠ 0) : ∃ Z : P, Z.1 ⊆ X ∧ H Z ≠ 0 := by
+  by_contra! hno
+  exact h (polymerLog_eq_zero_of_forall_exists fun k Z hZ ↦
+    ⟨0, hno _ (hZ ▸ le_sup (f := fun i ↦ (Z i).1) (mem_univ 0))⟩)
+
+omit [NeZero m] in
 open Classical in
 /-- **`𝖤(X) = 0` unless `X` is a union of cubes of the polymers**: `X ⊆ ⋃ P`. -/
 theorem polymerLog_eq_zero_of_not_subset (P : Finset (Finset (Fin 4 → ZMod m))) (H : P → ℂ)
     {X : Finset (Fin 4 → ZMod m)} (hX : ¬X ⊆ (univ : Finset P).sup Subtype.val) :
-    polymerLog P H X = 0 := by
-  unfold polymerLog EX
-  convert tsum_zero with k
-  unfold unionTerm
-  rw [sum_eq_zero, mul_zero]
-  intro Z _
-  rw [ite_eq_right_iff]
-  intro h
-  exact absurd (mem_powerset.1 (h ▸ unionOf_mem Subtype.val Z)) hX
+    polymerLog P H X = 0 :=
+  polymerLog_eq_zero_of_forall_exists fun _ Z h ↦
+    absurd (mem_powerset.1 (h ▸ unionOf_mem Subtype.val Z)) hX
 
 end Cubes
 
