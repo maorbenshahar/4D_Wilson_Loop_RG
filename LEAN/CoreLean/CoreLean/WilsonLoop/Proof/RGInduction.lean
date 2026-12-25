@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.ComponentCubes
 public import CoreLean.WilsonLoop.Core.ConnectedPieces
 public import CoreLean.WilsonLoop.Core.CascadeComponents
 public import CoreLean.WilsonLoop.Core.ComponentFactor
+public import CoreLean.WilsonLoop.Core.ComplexStageData
 public import CoreLean.WilsonLoop.Core.DeepMembership
 public import CoreLean.WilsonLoop.Core.DensitySeedFamilies
 public import CoreLean.WilsonLoop.Core.DensitySeeds
@@ -720,6 +721,13 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @DomainSeq.complexAxialMinimiser_toLayer
   have _ := @DomainSeq.IsComplexAxialMinimiserDefined.analyticAt.{0}
   have _ := @Label.RChoice.ChainHyp.chainBoxMember_eq_complexAxialMinimiser
+  -- def:label-data, of which the third configuration of the chain at a pair is formed: the outer
+  -- bonds of the localisation in (i), and the data of a stage at a complex reference field in (iii)
+  have _ := @ComplexData.toLayer_eq_toLayer_iff
+  have _ := @toComplex_cubeData_apply
+  have _ := @Scales.analyticAt_complexStraightData.{0}
+  have _ := @Label.complexStageData_congr
+  have _ := @Label.IsSmallOld.toComplex_stageFieldData
   -- the comparison of the members of the chain (sec:chain-estimates): the setting of the text for a
   -- localised sequence, in which the spacing and the unit change slowly in the weighted distance,
   -- the weighted sums compose, a path of bonds of the length `r(d)` joins two sites, near the
