@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BoxDenominatorExtension
 public import CoreLean.WilsonLoop.Core.DeepMembership
 public import CoreLean.WilsonLoop.Core.DensityStep
 public import CoreLean.WilsonLoop.Core.EvaluationRoots
@@ -480,6 +481,11 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- increase (`lem:component-factor-monotone`(ii))
   have _ := @Label.componentFactorExponent_le_of_separated
   have _ := @Label.sum_componentFactorExponent_add_le_step
+  -- the terms which a treated component leaves behind are holomorphic functions of the pair
+  -- (`prop:r-local-terms`(ii), and with it the analyticity of the new terms in `thm:r-operation`):
+  -- the logarithm of the denominator of a box extends to the averages of the pairs
+  -- (`prop:box-denominator`, the last clause)
+  have _ := @box_denominator_extension
   sorry
 
 end WilsonLoop
