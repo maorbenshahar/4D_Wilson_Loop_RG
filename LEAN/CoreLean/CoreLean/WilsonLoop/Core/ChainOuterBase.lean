@@ -39,12 +39,15 @@ This file proves (b)–(e) and assembles them with `HasSupportBackgroundField` i
 ## Main statements
 
 * `CoreLean.WilsonLoop.Label.AreSmallOld.chainOuterSeq_Ω_subset_chainNewSeq_Ω`: `Ω^𝒴_j ⊂ Ω^n_j`.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.chainOuterSeq_Ω_subset_chainCutSeq_Ω`,
+  `.mem_chainOuterSeq_Ω_iff_mem_chainCutSeq_Ω`: `Ω^𝒴_j ⊂ Ω^c_j`, with equality on `𝒴`.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.retainedBaseNeighbourhood_chainOuterSeq_supportPlus`:
   (c).
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.retainedBaseFieldBounds_chainOuterSeq_supportPlus`:
   (d).
-* `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.hasCollar_chainOuterInter`: `𝒴 ∩ W` has the collar of
-  `def:support` for the outer part.
+* `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.hasCollar_chainCutSupportPlus`,
+  `.hasCollar_chainOuterInter`: `W⁺` and `𝒴 ∩ W` have the collar of `def:support` for the cut
+  sequence and for the outer part.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.isMinimal_restrict_chainOuter`: (e).
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.isSupportBackgroundBase_chainOuter`: a continuation of
   `U_{n,Λ}` is a base of the background field of the outer part on `𝒴 ∩ W`.
@@ -108,6 +111,25 @@ theorem chainOuterSeq_Ω_subset_chainNewSeq_Ω (j : ℕ) :
   rw [h𝒳.chainOuterSeq_Ω hL hM₁ heMc hj, chainNewSeq_Ω]
   exact inter_subset_left.trans
     ((chainCutΩ_subset_chainOldΩ j).trans (chainOldΩ_subset_chainNewΩ j))
+
+/-- **The domains of the outer part lie in those of the cut sequence** (Core,
+`def:chain-sequences`(iii)): `Ω^𝒴_j = Ω^c_j ∩ 𝒴 ⊂ Ω^c_j` for `j ≥ 1`, and both are the torus for
+`j = 0`. -/
+theorem chainOuterSeq_Ω_subset_chainCutSeq_Ω (j : ℕ) :
+    (h𝒳.chainOuterSeq hL M₁ hM₁ heMc).Ω j ⊆ (h𝒳.chainCutSeq hL M₁ hM₁ heMc).Ω j := by
+  rcases Nat.eq_zero_or_pos j with rfl | hj
+  · simp only [DomainSeq.Ω_zero, subset_refl]
+  rw [h𝒳.chainOuterSeq_Ω hL hM₁ heMc hj, chainCutSeq_Ω]
+  exact inter_subset_left
+
+/-- **On `𝒴` the outer part and the cut sequence have the same domains** (Core,
+`def:chain-sequences`(iii)): `Ω^𝒴_j ∩ 𝒴 = Ω^c_j ∩ 𝒴`. -/
+theorem mem_chainOuterSeq_Ω_iff_mem_chainCutSeq_Ω {x : Site C.size}
+    (hx : x ∈ ℓ.chainOuterRegion P 𝒳) (j : ℕ) :
+    x ∈ (h𝒳.chainOuterSeq hL M₁ hM₁ heMc).Ω j ↔ x ∈ (h𝒳.chainCutSeq hL M₁ hM₁ heMc).Ω j := by
+  rcases Nat.eq_zero_or_pos j with rfl | hj
+  · simp only [DomainSeq.Ω_zero]
+  rw [h𝒳.chainOuterSeq_Ω hL hM₁ heMc hj, chainCutSeq_Ω, mem_inter, and_iff_left hx]
 
 /-- **`W⁺` is a set `𝒩` as in `lem:base-setting` for the outer part with the Dirichlet domain
 `𝒴 ∩ W`** (Core, the remark after `def:chain-members`), for the numbers `M₁ = L^{eM₁}`, `R₂` and
@@ -217,6 +239,17 @@ theorem retainedBaseFieldBounds_chainOuterSeq_supportPlus
     hU ▸ (H.isMinimal_chainBoxMember HUn).1.1
   exact restrict_mem_regularFields_of_subset subset_union_left h
 
+/-- **`W⁺` has the collar of `def:support` for the cut sequence** (Core, the remark after
+`def:chain-members`): `W⁺` is a support of the sequence of the label at the numbers of
+`thm:minimiser` (`BoundaryParams.IsOfMinimiser.exists_support_toDomainSeq_eq_supportPlus`), hence of
+the cut sequence (`chainCutSupport`), and a support has the collar since `R₂ M₁ ≥ 2`. -/
+theorem hasCollar_chainCutSupportPlus (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn) :
+    (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).HasCollar ℓ.supportPlus := by
+  obtain ⟨W, hW⟩ := H.isOfMinimiser.exists_support_toDomainSeq_eq_supportPlus ℓ
+  have hc := (hρ.chainCutSupport hL 𝔟.M₁_le 𝔟.eMc_add_two_le W).hasCollar K'.two_le_R₂_mul_M₁
+  rw [← hW]
+  exact hc
+
 /-- **`𝒴 ∩ W` has the collar of `def:support` for the outer part** (Core, the remark after
 `def:chain-members`): `𝒴 ∩ W` is the support `chainOuterInterSupport` of the outer part at the
 support `W` of the sequence of the label at the numbers of `thm:minimiser`
@@ -278,6 +311,54 @@ theorem isMinimal_restrict_chainOuter (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁
     HU.containsLayerBlocks hcrit
     (restrict_mem_fieldsWithData_averages 𝔟.hr _ _ X) H.ε₁_pos.le H.ε₁_le_a₁v
     (H.isRegularData_outer.mono_set (inter_subset_inter subset_rfl ℓ.support_subset_supportPlus))
+
+/-- **`𝖵^c` is regular on `𝒴 ∩ W` for the outer part** (Core, (H1) of `prop:chain-identities`):
+`𝖵^c` is regular with `ε₁` on `W⁺` for the cut sequence (H1), and the domains of the outer part
+are those of the cut sequence on `𝒴` (`mem_chainOuterSeq_Ω_iff_mem_chainCutSeq_Ω`;
+`IsRegularData.of_forall_mem_Ω_iff`). -/
+theorem isRegularData_chainCutData_chainOuter (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn) :
+    IsRegularData 𝔟.hr (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le)
+      (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) (ℓ.chainCutData P ρ.treated V W₀) ε₁ :=
+  H.isRegularData_cut.of_forall_mem_Ω_iff
+    (fun j _ hx ↦ hρ.mem_chainOuterSeq_Ω_iff_mem_chainCutSeq_Ω hL _ _ (mem_inter.1 hx).1 j)
+    (inter_subset_right.trans ℓ.support_subset_supportPlus)
+
+/-- **The restriction of `U_{1,2}` to `𝒴 ∩ W` is a minimal configuration of the outer part for
+`𝖵^c`** (Core, the proof of `prop:chain-identities`(i): `lem:chain-sequences`(iii), the outer part
+being the cut sequence made minimal on `𝒴` alone, with `lem:support` for `𝒴 ∩ W ⊂ W⁺`).
+`U_{1,2}` is minimal, hence critical, on `W⁺` for the cut sequence (`isMinimal_chainCutMember`,
+`thm:minimiser`(ii) and (i′): `HUc`); its restriction to `𝒴 ∩ W` is critical for the outer part,
+whose domains lie in those of the cut sequence (`IsCritical.restrict_of_Ω_subset`), with the data
+`𝖵^c`, which it has there since the two sequences have the same domains on `𝒴`
+(`DomainSeq.ContainsLayerBlocks.restrict_extend_mem_fieldsWithData_of_forall_mem_Ω_iff`); and a
+critical field is minimal by `thm:minimiser`(ii) for the outer part on `𝒴 ∩ W` (`HU`), `𝖵^c` being
+regular there with `ε₁ ≤ a^v_1` (`isRegularData_chainCutData_chainOuter`). -/
+theorem isMinimal_restrict_chainCutMember (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+    (HUc : (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
+      ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
+    (HU : (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
+      (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃) :
+    IsMinimal 𝔟.hr (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le)
+      (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) 𝔟.hG 𝔟.a₀v (ℓ.chainCutData P ρ.treated V W₀)
+      (SupportField.restrict (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support)
+        ((hρ.chainCutMember 𝔟 hL V W₀).extend (ℓ.chainCutData P ρ.treated V W₀).background)) := by
+  have hmin := H.isMinimal_chainCutMember HUc
+  have hYW : ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support ⊆ ℓ.supportPlus :=
+    inter_subset_right.trans ℓ.support_subset_supportPlus
+  have hcrit : IsCritical 𝔟.hr (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le) ℓ.supportPlus
+      𝔟.hG 𝔟.a₀v (ℓ.chainCutData P ρ.treated V W₀)
+      (SupportField.restrict ℓ.supportPlus
+        ((hρ.chainCutMember 𝔟 hL V W₀).extend (ℓ.chainCutData P ρ.treated V W₀).background)) := by
+    rw [SupportField.restrict_extend]
+    exact HUc.minimalOrbit.isCritical_of_isMinimal H.ε₁_pos.le H.ε₁_le_a₁v H.isRegularData_cut hmin
+  exact HU.minimalOrbit.criticalOrbit.isMinimal_restrict_of_Ω_subset
+    (hρ.chainOuterSeq_Ω_subset_chainCutSeq_Ω hL 𝔟.M₁_le 𝔟.eMc_add_two_le) HUc.two_mul_L_le
+    HU.two_mul_L_le H.hasCollar_chainCutSupportPlus H.hasCollar_chainOuterInter hYW
+    HU.containsLayerBlocks hcrit
+    (HU.containsLayerBlocks.restrict_extend_mem_fieldsWithData_of_forall_mem_Ω_iff 𝔟.hr hYW
+      (fun j _ hx ↦ hρ.mem_chainOuterSeq_Ω_iff_mem_chainCutSeq_Ω hL _ _ (mem_inter.1 hx).1 j)
+      hmin.1.2)
+    H.ε₁_pos.le H.ε₁_le_a₁v H.isRegularData_chainCutData_chainOuter
 
 /-- **A continuation of `U_{n,Λ}` is a base of the background field of the outer part on
 `𝒴 ∩ W`** (Core, the remark after `def:chain-members` with `thm:support` and

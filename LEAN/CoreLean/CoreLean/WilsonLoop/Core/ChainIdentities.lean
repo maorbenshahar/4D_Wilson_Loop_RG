@@ -24,10 +24,8 @@ This file states (i) and (ii), with `𝓗` the background field on a support
 `thm:background-field` on the support (`DomainSeq.IsSupportBackgroundBase`), on the polydisc
 `‖B‖_∞ ≤ C_dε₁` of (H2).  Both follow the Core's proof: the member on the left, restricted to the
 support, and the moved configuration transformed by `w_B` are minimal for the same data, hence in
-one orbit of `𝒢_𝐁` (`DomainSeq.IsSupportBackgroundBase.exists_toSupported_eq_gauge`).  (ii) is
-proved; in (i) two steps are open: the regularity of `𝖵^c` on `𝒴 ∩ W` for the outer part (a clause
-of `thm:background-field`(iii) which `IsSupportBackgroundBase` does not carry) and the minimality of
-the restriction of `U_{1,2}` to `𝒴 ∩ W` (`lem:chain-sequences`(iii) with `lem:support`).  The base
+one orbit of `𝒢_𝐁` (`DomainSeq.IsSupportBackgroundBase.exists_toSupported_eq_gauge`).  Both are
+proved from `thm:minimiser` on the supports (`DomainSeq.MinimiserUniquenessHyp`).  The base
 is provided by `HasSupportBackgroundField`
 (`HasSupportBackgroundField.isSupportBackgroundBase`) at every continuation with the bounds
 `eq:base-setting` on a set `𝒩` as in `lem:base-setting`: for (i) on the support `𝒴 ∩ W` of
@@ -294,13 +292,15 @@ theorem exists_chainBoxMember_eq (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α�
     (fun c ↦ (hdev c).trans_lt 𝔟.hr.lt_one) (H.isMinimal_restrict_chainBoxMember HU HUn)
 
 /-- **The identity (i) of the chain** (Core, `prop:chain-identities`(i)): under (H1)–(H3), for a
-continuation `U` of `U_{n,Λ}` off `W⁺ ∪ 𝒵` which is a base of the background field of the outer
-part of the cut sequence on `𝒴 ∩ W` for the averages `𝖵^Λ_𝒴` of `U_{n,Λ}` on the polydisc
-`‖B‖_∞ ≤ C_dε₁`, there is a gauge transformation `w_1` with values in `G` such that
-`U_1 = (e^{ia₀𝓗_𝒴(𝔟_1)}U)^{w_1}` on the bonds of `𝒴 ∩ W`, with `𝓗_𝒴` the background field with
-the Dirichlet domain `𝒴 ∩ W` (the remark after `def:chain-members`) at the restriction of
-`(U, J(U))` and `𝔟_1` the constraint of `𝖵^c` and `𝖵^Λ_𝒴`.  `U_1` is the restriction of `U_{1,2}`,
-continued off `W⁺` by its datum (`AreSmallOld.chainOuterMember`).
+field `U` which is a base of the background field of the outer part of the cut sequence on `𝒴 ∩ W`
+for the averages `𝖵^Λ_𝒴` of `U_{n,Λ}` on the polydisc `‖B‖_∞ ≤ C_dε₁` (in the Core a continuation
+of `U_{n,Λ}` off `W⁺ ∪ 𝒵`, which is such a base by
+`exists_chainOuterMember_eq_of_hasSupportBackgroundField`), there is a gauge transformation `w_1`
+with values in `G` such that `U_1 = (e^{ia₀𝓗_𝒴(𝔟_1)}U)^{w_1}` on the bonds of `𝒴 ∩ W`, with
+`𝓗_𝒴` the background field with the Dirichlet domain `𝒴 ∩ W` (the remark after
+`def:chain-members`) at the restriction of `(U, J(U))` and `𝔟_1` the constraint of `𝖵^c` and
+`𝖵^Λ_𝒴`.  `U_1` is the restriction of `U_{1,2}`, continued off `W⁺` by its datum
+(`AreSmallOld.chainOuterMember`).
 
 The base is provided by `thm:background-field` on the supports
 (`ChainHyp.isSupportBackgroundBase_chainOuter`,
@@ -309,7 +309,12 @@ The rows `𝔟_1 = B_1` lie in the polydisc (`norm_dataRows_chainCutData_chainOu
 read with the logarithm of the Core in the ball of radius `r_G` about `1` (H2).
 
 `U_{1,2}` is the axial minimiser of the cut sequence on `W⁺` (`chainCutMember`), which is minimal
-there by `thm:minimiser` on that support (`HUc`, `ChainHyp.isMinimal_chainCutMember`).  As in (ii),
+there by `thm:minimiser` on that support (`HUc`, `ChainHyp.isMinimal_chainCutMember`); its
+restriction to `𝒴 ∩ W` is minimal for `𝖵^c` for the outer part
+(`ChainHyp.isMinimal_restrict_chainCutMember`, with `HU`), and `𝖵^c` is regular there with `ε₁`
+(`ChainHyp.isRegularData_chainCutData_chainOuter`).  The moved configuration transformed by `w_B`
+is minimal on `𝒴 ∩ W` for `e^{i𝔟_1}𝖵^Λ_𝒴 = 𝖵^c` (`thm:background-field`(iii) at the base), and the
+two lie in one orbit of `𝒢_𝐁` by `thm:minimiser`(ii) on `𝒴 ∩ W` (`HU`).  As in (ii),
 the identity is stated on the bonds of `𝒴 ∩ W` rather than of all of `𝒴` (weaker than the Core's
 (i), and not extended to `𝒴` by this statement, `w` being only `G`-valued), and `w` is the
 composite of the admissible transformation of the move and an element of `𝒢_𝐁`, with values in
@@ -320,7 +325,6 @@ theorem exists_chainOuterMember_eq (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α
     (HU : (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
       (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
     {U : GField G C.size}
-    (hU : SupportField.restrict (ℓ.chainNewSupport ρ.treated) U = hρ.chainBoxMember 𝔟 hL V VΛ)
     (hbase : (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).IsSupportBackgroundBase 𝔟.hG
       (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) 𝔟.a₀v (hρ.chainOuterAverages 𝔟 hL V VΛ) U
       (Kd.Cd * ε₁) Kd.B₆) :
@@ -340,27 +344,11 @@ theorem exists_chainOuterMember_eq (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α
             (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) (ℓ.chainCutData P ρ.treated V W₀)
             (hρ.chainOuterAverages 𝔟 hL V VΛ) U (Kd.Cd * ε₁) Kd.B₆).gauge w) := by
   have hdev := H.norm_toLayer_chainCutData_chainOuterAverages_sub_one_le
-  have hCd' : 0 ≤ Kd.Cd' * ε₁ :=
-    mul_nonneg (by linarith [Kd.one_add_four_mul_Cd_le, Kd.one_le_Cd]) H.ε₁_pos.le
-  -- Open: `𝖵^c` is regular on `𝒴 ∩ W` for the outer part with the constant `C'_dε₁`, as the moved
-  -- data `e^{iB_1}𝖵^Λ_𝒴` of `thm:background-field`(iii); this clause of the theorem is not in
-  -- `IsSupportBackgroundBase`.
-  have hreg : IsRegularData 𝔟.hr (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le)
-      (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) (ℓ.chainCutData P ρ.treated V W₀)
-      (Kd.Cd' * ε₁) := by
-    sorry
-  -- Open: the restriction of `U_{1,2}` to `𝒴 ∩ W` is minimal for `𝖵^c` (the Core: by
-  -- `lem:chain-sequences`(iii) and the argument of `lem:support` on `𝒴`, then on `𝒴 ∩ W`).
-  have hmin : IsMinimal 𝔟.hr (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le)
-      (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) 𝔟.hG 𝔟.a₀v (ℓ.chainCutData P ρ.treated V W₀)
-      (SupportField.restrict (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support)
-        ((hρ.chainCutMember 𝔟 hL V W₀).extend (ℓ.chainCutData P ρ.treated V W₀).background)) := by
-    have _ := H.isMinimal_chainCutMember HUc
-    sorry
-  exact hbase.exists_toSupported_eq_gauge HU H.hasCollar_chainOuterInter hCd' H.Cd'_mul_le hreg
+  exact hbase.exists_toSupported_eq_gauge HU H.hasCollar_chainOuterInter H.ε₁_pos.le
+    H.ε₁_le_a₁v H.isRegularData_chainCutData_chainOuter
     (DomainSeq.dataRows_mem_rowPolydisc 𝔟.hr H.Cd_mul_ε₁_nonneg hdev
       H.norm_dataRows_chainCutData_chainOuterAverages_le)
-    (fun c ↦ (hdev c).trans_lt 𝔟.hr.lt_one) hmin
+    (fun c ↦ (hdev c).trans_lt 𝔟.hr.lt_one) (H.isMinimal_restrict_chainCutMember HUc HU)
 
 /-- **The identity (i) of the chain under `thm:background-field` on the supports** (Core,
 `prop:chain-identities`(i) with `thm:support` and the remark after `def:chain-members`): at the
@@ -398,7 +386,7 @@ theorem exists_chainOuterMember_eq_of_hasSupportBackgroundField
           (((hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).supportMovedConfig 𝔟.hG
             (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) (ℓ.chainCutData P ρ.treated V W₀)
             (hρ.chainOuterAverages 𝔟 hL V VΛ) U (Kd.Cd * ε₁) Kd.B₆).gauge w) :=
-  H.exists_chainOuterMember_eq HUc HU hU
+  H.exists_chainOuterMember_eq HUc HU
     (H.isSupportBackgroundBase_chainOuter hS HU HUn hU)
 
 /-- **The identity (ii) of the chain under `thm:background-field` on the supports** (Core,
