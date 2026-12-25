@@ -14,9 +14,18 @@ these thresholds too, so that both statements hold for the same step, with the s
 
 ## Main statements
 
-* `ZeroCouplingSetting.exists_levelStep`: **`thm:small-field-step` and `lem:zero-coupling-family` at
-  all the levels of the chain**, for the cut-off of the construction and couplings and thresholds of
-  a small step.
+* `ZeroCouplingSetting.exists_levelStep`: **`thm:small-field-step` at all the levels of the chain,
+  with the families of order zero of its steps**, for the cut-off of the construction and couplings
+  and thresholds of a small step.
+
+## Implementation notes
+
+* **The order zero is in the coordinates of the step.**  `FluctStep.ZeroOrderStep` gives the sum of
+  the family through the Gaussian integral of the step and the numbers `𝗓_c`, not through the
+  normalisation `Z^{(j)}` of [WL] `eq:zero-coupling-family`, and it does not contain the covariance
+  of the sum (`def:regular-terms`(iv)).  The identity with `log Z^{(j)}` on the regular minimal
+  configurations is `exists_levelNormalisationStep` (`Core/LevelNormalisationStep.lean`), and the
+  covariance follows from it (`HasNormalisationFamilyChainOn.sumCovariant`).
 
 ## References
 
@@ -39,16 +48,18 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 
 namespace ZeroCouplingSetting
 
-/-- **Core `thm:small-field-step` and [WL] `lem:zero-coupling-family` at the levels of the chain**,
-for a compact connected group with simple Lie algebra and odd `L ≥ 49`. There are numbers `𝔰`, with
-any `B_r ≥ 1`, such that for every `c > 0`, in every setting of the regime, there are constants `α`
-with `M (ᾱ₀ + ᾱ₁) ≤ c`, and `c_loc, γ, C > 0`, with the following property. For every threshold `0 <
-ϑ_j ≤ γ` and every level `j + 1` there are numbers `𝔫` with `ε^f = ϑ_j` and the radius `r_M` of `𝔰`,
-and potentials `𝒱`, the same for all the tori `𝕋_m`, such that for all data with `B₃ ε₁ ≤ c_loc` and
-all couplings of a small step (`IsStepRegime`) there is a step with the cut-off `stepCutoff ϑ j` at
-every bond for which
+/-- **Core `thm:small-field-step` at the levels of the chain, with the families of order zero in the
+coordinates of the step**, for a compact connected group with simple Lie algebra and odd `L ≥ 49`.
+There are numbers `𝔰`, with any `B_r ≥ 1`, such that for every `c > 0`, in every setting of the
+regime, there are constants `α` with `M (ᾱ₀ + ᾱ₁) ≤ c`, and `c_loc, γ, C > 0`, with the following
+property. For every threshold `0 < ϑ_j ≤ γ` and every level `j + 1` there are numbers `𝔫` with
+`ε^f = ϑ_j` and the radius `r_M` of `𝔰`, and potentials `𝒱`, the same for all the tori `𝕋_m`,
+such that for all data with `B₃ ε₁ ≤ c_loc` and all couplings of a small step (`IsStepRegime`)
+there is a step with the cut-off `stepCutoff ϑ j` at every bond for which
 * the bound of the new family is `E₀`,
-* the statement on the order zero holds (`FluctStep.ZeroOrderStep`), and
+* the statement on the order zero holds (`FluctStep.ZeroOrderStep`): of [WL]
+  `lem:zero-coupling-family` it has the identity with the Gaussian integral and the numbers `𝗓_c` of
+  the step in place of `Z^{(j)}`, and not the covariance of the sum (`def:regular-terms`(iv)), and
 * the conclusions of `thm:small-field-step` hold if the data have `ε₁ = 0` (`StepTheorem`). -/
 theorem exists_levelStep [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L)
     (hsimple : G.IsSimple) {Br : ℝ} (hBr : 1 ≤ Br) :

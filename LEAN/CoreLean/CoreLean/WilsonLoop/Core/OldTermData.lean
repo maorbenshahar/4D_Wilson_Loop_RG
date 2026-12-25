@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.LocalisedActionStatement
 public import CoreLean.OldTerms
 public import CoreLean.StepBeta
 public import CoreLean.StepOldSum
@@ -28,13 +29,14 @@ This file gives these data on the torus of a level of the chain, for the old fam
 * `RegularTerms.zero`: the family of regular terms with all terms `0`.
 * `oldRegularTerms`: the families of the orders `1, …, j`, and the zero families at the orders
   which are not used.
+* `ZeroCouplingSetting.HasRefCoefficients`: the numbers `β_i/N` are reference coefficients of the
+  old families of a step, with the numbers `ρ` and the reference length `32 M a_j`.
 
 ## Main statements
 
 * `ZeroCouplingSetting.isTorus_levelOldTermData`: they are data of a step on the torus.
-* `ZeroCouplingSetting.exists_isRefCoefficient_oldRegularTerms`: **the numbers `β_i/N`,
-  `1 ≤ i ≤ j`, are coefficients of the families `oldRegularTerms`** with the reference length
-  `32 M a_j`.
+* `ZeroCouplingSetting.exists_hasRefCoefficients`: **the limits of the moments are reference
+  coefficients of the old families along the chain** (`HasRefCoefficients`).
 
 ## Implementation notes
 
@@ -179,38 +181,48 @@ theorem thirtyTwo_mul_gridSide_le_ellT_div_two {n j i : ℕ} (m : ℕ) (hj : j �
     _ ≤ _ := h
 
 /-- **The coefficients of the old terms are reference coefficients of the old families** (Core
+`def:old-terms`, `def:reference-coefficient`): for `1 ≤ i ≤ j` and every chart at the trivial pair,
+`β_i/N` is a coefficient of the family of the order `i` (`oldRegularTerms`), in the pair setting of
+the level `j + 1` on the torus `𝕋_m`, with the numbers `ρ` and the reference length `32 M a_j`.  It
+is the hypothesis of upstream's `StepCouplings` on the old families. -/
+def HasRefCoefficients (P : ZeroCouplingSetting G L) (ρ : RetainedUnit.RefNumbers)
+    {K : RegularFamilyNumbers G L} {hM : K.A.blockThreshold ≤ L ^ P.e} {n m j : ℕ} {hj : j ≤ n}
+    {α₀ α₁ E₀ : ℝ} (hE₀ : 0 ≤ E₀)
+    (T : ∀ i : Fin j, RegularTerms (P.levelPairSetting K.A hM n m j hj) (i + 1) α₀ α₁ E₀ K.κ)
+    (β : ℕ → ℝ) : Prop :=
+  ∀ i, 1 ≤ i → i ≤ j → ∀ (hi : i ≤ (P.levelSeqDom n m j hj).k)
+    (c : ZoneChart (P.levelSeqDom n m j hj) (P.levelPairSetting K.A hM n m j hj) univ i hi),
+    IsRefCoefficient ρ.a₆ ρ.C₂₀ ρ.δ₆ ρ.Ct ρ.Cs (P.levelSeqDom n m j hj)
+      (P.levelPairSetting K.A hM n m j hj) hi c (oldRegularTerms hE₀ T i) (β i / N)
+      (32 * gridSide (P.levelSeqDom n m j hj) (L ^ P.e) j)
+
+/-- **The limits of the moments are reference coefficients of the old families** (Core
 `def:old-terms`, `def:reference-coefficient`, `cor:infinite-volume-coefficient`; the hypotheses of
 upstream's `StepCouplings` on the families and their coefficients): for good constants `P₀` and `𝔤`
-simple there are positive numbers `a₆`, `C₂₀`, `δ`, `C_t` and `C_* ≥ 1` of `prop:polarisation` with
-the following property for all numbers `K` with the constants `P₀`.  Let `T` be old families of the
-step `j + 1` along the chain (`IsOldFamilyChain`), with any constants `α₀, α₁, E₀ > 0`, and let
+simple there are positive numbers `ρ = (a₆, C₂₀, δ₆, C_t, C_*)`, `C_* ≥ 1`, of `prop:polarisation`
+with the following property for all numbers `K` with the constants `P₀`.  Let `T` be old families of
+the step `j + 1` along the chain (`IsOldFamilyChain`), with any constants `α₀, α₁, E₀ > 0`, and let
 `β_1, …, β_j` be the limits of the moments of the earlier steps (`HasLimitCoefficients`).  Then on
-every torus `𝕋_{m+l}`, for `1 ≤ i ≤ j` and every chart at the trivial pair, the number `β_i/N` is a
-coefficient of the family `oldRegularTerms` of the order `i`, with the reference length `32 M a_j`.
--/
-theorem exists_isRefCoefficient_oldRegularTerms [ConnectedSpace G.carrier] (hL : Odd L)
+every torus `𝕋_{m+l}` the numbers `β_i/N` are reference coefficients of the families
+(`HasRefCoefficients`). -/
+theorem exists_hasRefCoefficients [ConnectedSpace G.carrier] (hL : Odd L)
     (h3 : 3 ≤ L) (hsimple : G.IsSimple) {P₀ : DerivedConstants G.lieInput_of_compactSpace L}
     (hP₀ : P₀.Good) :
-    ∃ a₆ C₂₀ δ Ct Cs : ℝ, 0 < a₆ ∧ 0 < C₂₀ ∧ 0 < δ ∧ 0 < Ct ∧ 1 ≤ Cs ∧
-      PolarisationProperty G G.lieInput_of_compactSpace (refSeqDom L hL h3) P₀ a₆ C₂₀ δ Ct ∧
+    ∃ ρ : RetainedUnit.RefNumbers, 0 < ρ.a₆ ∧ 0 < ρ.C₂₀ ∧ 0 < ρ.δ₆ ∧ 0 < ρ.Ct ∧ 1 ≤ ρ.Cs ∧
+      PolarisationProperty G G.lieInput_of_compactSpace (refSeqDom L hL h3) P₀
+        ρ.a₆ ρ.C₂₀ ρ.δ₆ ρ.Ct ∧
       ∀ {K : RegularFamilyNumbers G L}, K.P₀ = P₀ →
       ∀ {P : ZeroCouplingSetting G L} {hM : K.A.blockThreshold ≤ L ^ P.e} {n m : ℕ}
-        {j : Fin (n + 1)} {α₀ α₁ E₀ ρ : ℝ} {ϑ g β : ℕ → ℝ}
+        {j : Fin (n + 1)} {α₀ α₁ E₀ r : ℝ} {ϑ g β : ℕ → ℝ}
         {T : ∀ (i : Fin j) (l : ℕ),
           RegularTerms (P.levelPairSetting K.A hM n (m + l) j j.is_le) (i + 1) α₀ α₁ E₀ K.κ},
-        0 < α₀ → 0 < α₁ → ∀ hE₀ : 0 < E₀, IsOldFamilyChain ρ g β (stepCutoff ϑ) T →
+        0 < α₀ → 0 < α₁ → ∀ hE₀ : 0 < E₀, IsOldFamilyChain r g β (stepCutoff ϑ) T →
         P.HasLimitCoefficients ϑ g β j →
-          ∀ (l i : ℕ), 1 ≤ i → i ≤ j → ∀ (hi : i ≤ (P.levelSeqDom n (m + l) j j.is_le).k)
-            (c : ZoneChart (P.levelSeqDom n (m + l) j j.is_le)
-              (P.levelPairSetting K.A hM n (m + l) j j.is_le) univ i hi),
-            IsRefCoefficient a₆ C₂₀ δ Ct Cs (P.levelSeqDom n (m + l) j j.is_le)
-              (P.levelPairSetting K.A hM n (m + l) j j.is_le) hi c
-              (oldRegularTerms hE₀.le (fun i ↦ T i l) i) (β i / N)
-              (32 * gridSide (P.levelSeqDom n (m + l) j j.is_le) (L ^ P.e) j) := by
+          ∀ l, P.HasRefCoefficients ρ hE₀.le (fun i ↦ T i l) β := by
   obtain ⟨a₆, C₂₀, δ, Ct, Cs, ha₆, hC₂₀, hδ, hCt, hCs, hpol, href⟩ :=
     exists_isRefCoefficient_isOldFamilyChain hL h3 hsimple hP₀
-  refine ⟨a₆, C₂₀, δ, Ct, Cs, ha₆, hC₂₀, hδ, hCt, hCs, hpol, ?_⟩
-  intro K hK P hM n m j α₀ α₁ E₀ ρ ϑ g β T hα₀ hα₁ hE₀ hT hβ l i h1 hij hi c
+  refine ⟨⟨a₆, C₂₀, δ, Ct, Cs⟩, ha₆, hC₂₀, hδ, hCt, hCs, hpol, ?_⟩
+  intro K hK P hM n m j α₀ α₁ E₀ r ϑ g β T hα₀ hα₁ hE₀ hT hβ l i h1 hij hi c
   obtain ⟨i, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.one_le_iff_ne_zero.1 h1)
   rw [show oldRegularTerms hE₀.le (fun i ↦ T i l) i.succ = T ⟨i, hij⟩ l from
     oldRegularTerms_succ ⟨i, hij⟩]

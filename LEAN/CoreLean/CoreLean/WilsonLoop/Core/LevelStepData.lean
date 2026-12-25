@@ -203,19 +203,15 @@ theorem eventually_exists_stepData_one
 /-- **The coupling, the old families and their coefficients at the step `j → j + 1`** (Core
 `def:old-terms`, `def:reference-coefficient`): the coupling `g_j`, the families `T` of the orders
 `1, …, j` in the pair setting of the level (`oldRegularTerms`), and the coefficients `β`, with the
-reference length `32 M a_j`.  That `β_i/N` is a coefficient of the family of the order `i` is a
-hypothesis, at every chart; `exists_isRefCoefficient_oldRegularTerms` gives it for the old families
-along the chain. -/
+reference length `32 M a_j`.  That the `β_i/N` are coefficients of the families is a hypothesis
+(`HasRefCoefficients`); `exists_hasRefCoefficients` gives it for the old families along the
+chain. -/
 def levelStepCouplings (hν : K.A.HasNumbers ν K.κ) (hM : K.A.blockThreshold ≤ L ^ P.e)
     (hmm : 0 < mm) (n m j : ℕ) (hj : j ≤ n)
     (D : StepData G.lieInput_of_compactSpace (P.levelSeqDom n m j hj) aV0 aV1 B₃ εBF)
     (hD : B₃ * D.ε₁ ≤ cloc) {g β : ℕ → ℝ} (hg : 0 < g j) (hE₀ : 0 ≤ E₀)
     (T : ∀ i : Fin j, RegularTerms (P.levelPairSetting K.A hM n m j hj) (i + 1) α₀ α₁ E₀ K.κ)
-    (href : ∀ i, 1 ≤ i → i ≤ j → ∀ (hi : i ≤ (P.levelSeqDom n m j hj).k)
-      (c : ZoneChart (P.levelSeqDom n m j hj) (P.levelPairSetting K.A hM n m j hj) univ i hi),
-      IsRefCoefficient ρ.a₆ ρ.C₂₀ ρ.δ₆ ρ.Ct ρ.Cs (P.levelSeqDom n m j hj)
-        (P.levelPairSetting K.A hM n m j hj) hi c (oldRegularTerms hE₀ T i) (β i / N)
-        (32 * gridSide (P.levelSeqDom n m j hj) (L ^ P.e) j)) :
+    (href : P.HasRefCoefficients ρ hE₀ T β) :
     StepCouplings ρ (P.levelStepGeometry hν hM hmm n m j hj D hD) α₀ α₁ E₀ where
   g := g j
   g_pos := hg
@@ -236,11 +232,7 @@ theorem levelStepCouplings_withD (hν : K.A.HasNumbers ν K.κ) (hM : K.A.blockT
     (D D' : StepData G.lieInput_of_compactSpace (P.levelSeqDom n m j hj) aV0 aV1 B₃ εBF)
     (hD : B₃ * D.ε₁ ≤ cloc) (hD' : B₃ * D'.ε₁ ≤ cloc) {g β : ℕ → ℝ} (hg : 0 < g j) (hE₀ : 0 ≤ E₀)
     (T : ∀ i : Fin j, RegularTerms (P.levelPairSetting K.A hM n m j hj) (i + 1) α₀ α₁ E₀ K.κ)
-    (href : ∀ i, 1 ≤ i → i ≤ j → ∀ (hi : i ≤ (P.levelSeqDom n m j hj).k)
-      (c : ZoneChart (P.levelSeqDom n m j hj) (P.levelPairSetting K.A hM n m j hj) univ i hi),
-      IsRefCoefficient ρ.a₆ ρ.C₂₀ ρ.δ₆ ρ.Ct ρ.Cs (P.levelSeqDom n m j hj)
-        (P.levelPairSetting K.A hM n m j hj) hi c (oldRegularTerms hE₀ T i) (β i / N)
-        (32 * gridSide (P.levelSeqDom n m j hj) (L ^ P.e) j)) :
+    (href : P.HasRefCoefficients ρ hE₀ T β) :
     (P.levelStepCouplings hν hM hmm n m j hj D hD hg hE₀ T href).withD D' hD' =
       P.levelStepCouplings hν hM hmm n m j hj D' hD' hg hE₀ T href :=
   rfl
@@ -256,11 +248,7 @@ theorem cont_levelStepCouplings (hν : K.A.HasNumbers ν K.κ) (hM : K.A.blockTh
     (hg : ∀ h, 0 < g h j) (hE₀ : 0 ≤ E₀)
     (T : Pm → ∀ i : Fin j,
       RegularTerms (P.levelPairSetting K.A hM n m j hj) (i + 1) α₀ α₁ E₀ K.κ)
-    (href : ∀ h i, 1 ≤ i → i ≤ j → ∀ (hi : i ≤ (P.levelSeqDom n m j hj).k)
-      (c : ZoneChart (P.levelSeqDom n m j hj) (P.levelPairSetting K.A hM n m j hj) univ i hi),
-      IsRefCoefficient ρ.a₆ ρ.C₂₀ ρ.δ₆ ρ.Ct ρ.Cs (P.levelSeqDom n m j hj)
-        (P.levelPairSetting K.A hM n m j hj) hi c (oldRegularTerms hE₀ (T h) i) (β h i / N)
-        (32 * gridSide (P.levelSeqDom n m j hj) (L ^ P.e) j))
+    (href : ∀ h, P.HasRefCoefficients ρ hE₀ (T h) (β h))
     (hgc : Continuous fun h ↦ g h j) (hβc : ∀ i ≤ j, 1 ≤ i → Continuous fun h ↦ β h i)
     (hT : ∀ i : Fin j, ContinuousAtRealPairs (P.levelPairSetting K.A hM n m j hj) (i + 1) α₀ α₁
       fun h ↦ (T h i).E) :

@@ -6,13 +6,26 @@ public import CoreLean.WilsonLoop.Core.OrderZeroGrid
 /-!
 # Local regularity of the order-zero family
 
-[WL] `lem:zero-coupling-family`, Supplement `S-lem:zero-order-family`. For the family obtained
-by keeping the determinant and Jacobian in Core `eq:step-family`, `zero_terms` gives the six
-local clauses of Core `def:regular-terms` and agreement in a region.
+The family of order zero of a step, which keeps the determinant and the Jacobian in Core
+`eq:step-family` (`FluctStep.zeroE`), has the local clauses of Core `def:regular-terms`.
+
+## Main statements
+
+* `zero_terms`: the six local clauses of `def:regular-terms`, those other than the covariance of the
+  sum, and the agreement in a region, below thresholds which are chosen before the setting.
+* `pairCorr_translatePair`, `pairCorr_permutePair`: the translate of a pair and its transport under
+  a permutation of the coordinates correspond to the pair under the grid map.
+
+## Implementation notes
 
 The estimate is `FluctStep.three_le` with zero fluctuation term. The grid maps of translations
 and unsigned permutations are both covered by `zero_region`. The old terms need no covariance
 hypotheses for this argument.
+
+## References
+
+* [WL] `lem:zero-coupling-family`, Supplement `S-lem:zero-order-family`.
+* Core `def:regular-terms`, `lem:pair-terms`, `eq:step-family`.
 -/
 
 @[expose] public section
