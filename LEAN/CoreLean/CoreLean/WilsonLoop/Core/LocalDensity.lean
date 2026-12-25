@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BoundarySupport
 public import CoreLean.WilsonLoop.Core.InitialDensity
 
 /-!
@@ -104,6 +105,19 @@ def HistorySlot.nbhd (q : C.HistorySlot n hn) (w : ℕ) : Finset (Site C.size) :
   (C.m ((q.1 : ℕ) + 1) q.succ_le).unionSites
     (Cubes.enlargeIter w (CubeGrid.refine (C.m ((q.1 : ℕ) + 1) q.succ_le)
       (C.s ((q.1 : ℕ) + 1) q.succ_le) {q.2}))
+
+/-- **The set `□^{∼1}` contains the sites within the side `L^i` of a cell of `T^{(i)}` of `□`**, for
+a slot `(i, □)`. -/
+theorem HistorySlot.mem_nbhd_one_of_dinf_le {q : C.HistorySlot n hn} {x y : Site C.size}
+    (hx : x ∈ q.sites) (h : Blocks.dinf y x ≤ C.L ^ ((q.1 : ℕ) + 1)) : y ∈ q.nbhd 1 := by
+  have hside : C.L ^ ((q.1 : ℕ) + 1) ≤ (C.m ((q.1 : ℕ) + 1) q.succ_le).side :=
+    Nat.pow_le_pow_right C.L_pos (by omega)
+  refine CubeGrid.mem_unionSites.2 (Cubes.mem_enlargeIter.2
+    ⟨(C.m ((q.1 : ℕ) + 1) q.succ_le).cubeOf x, ?_, ?_⟩)
+  · rw [CubeGrid.mem_refine, mem_singleton, CubeGrid.parent_cubeOf (C.m_side_dvd_s q.succ_le)]
+    exact CubeGrid.mem_sites.1 hx
+  · exact Cubes.Near.symm (CubeGrid.near_of_dinf_le (r := 1)
+      (h.trans (hside.trans (one_mul _).ge)))
 
 /-- The slot of the order `n + 1` of a slot of the order `n`. -/
 def HistorySlot.castSucc {hk : n + 1 ≤ C.k} (q : C.HistorySlot n (Nat.le_of_succ_le hk)) :
