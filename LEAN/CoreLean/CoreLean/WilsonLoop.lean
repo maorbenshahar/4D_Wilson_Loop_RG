@@ -691,6 +691,7 @@ public import CoreLean.WilsonLoop.Core.JacobianLevelPassage
 public import CoreLean.WilsonLoop.Core.JacobianLevelTerm
 public import CoreLean.WilsonLoop.Core.JacobianLevelUnitLocalField
 public import CoreLean.WilsonLoop.Core.JacobianPolymer
+public import CoreLean.WilsonLoop.Core.JacobianRatioBridge
 public import CoreLean.WilsonLoop.Core.JacobianTerm
 public import CoreLean.WilsonLoop.Core.JacobianTermHolomorphy
 public import CoreLean.WilsonLoop.Core.KernelSymbol
@@ -2324,6 +2325,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.GroupMean
 public import CoreLean.WilsonLoop.GaugeGroup.HSDist
 public import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 public import CoreLean.WilsonLoop.GaugeGroup.HaarDensityAnalytic
+public import CoreLean.WilsonLoop.GaugeGroup.HaarDensityDet
 public import CoreLean.WilsonLoop.GaugeGroup.HaarDensityGroupLaw
 public import CoreLean.WilsonLoop.GaugeGroup.HaarDensityIntegral
 public import CoreLean.WilsonLoop.GaugeGroup.HaarDensityLog

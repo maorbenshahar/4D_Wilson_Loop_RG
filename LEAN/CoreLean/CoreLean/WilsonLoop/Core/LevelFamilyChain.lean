@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
 public import CoreLean.WilsonLoop.Core.FluctuationIntegralTheorem
 public import CoreLean.WilsonLoop.Core.JacobianDomainTerms
 public import CoreLean.WilsonLoop.Core.JacobianLevelPassage
+public import CoreLean.WilsonLoop.Core.JacobianRatioBridge
 public import CoreLean.WilsonLoop.Core.LevelCubeSystem
 public import CoreLean.WilsonLoop.Core.LevelFamilyIdentity
 public import CoreLean.WilsonLoop.Core.LinearisedFormBridge
@@ -341,6 +342,8 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   have _ := @RetainedUnit.CoordSetting.CastsTo.unitD_apply_eq_Dset
   have _ := @norm_Cmap_ofReal_smul_le
   have _ := @movedData_Bprime_eq_oldData_torusMovedField
+  -- the Jacobian terms of upstream's exponent are the logarithm of our Jacobian ratio
+  have _ := @sum_Jc_add_sum_log_detC_eq_log_torusJacobianRatio
   -- the set of the induction on the level: the regular minimal configurations with one constant for
   -- all the levels are kept by the moves of small fluctuations, and by passing to the minimal
   -- configurations of the averages at the lower levels, at which the old action is read
