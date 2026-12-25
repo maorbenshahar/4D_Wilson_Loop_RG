@@ -310,7 +310,7 @@ the conditions of every stage hold at the substituted parameters, and the famili
 and of the fields stay holomorphic and real at the real parameters. -/
 theorem comp [Finite ι] [Finite κ] (h : IsEvaluationFamily P Ω D R ρ F j X φ U)
     {F' : FormationDomain κ} (g : FormationMap F' F) :
-    IsEvaluationFamily P Ω D R ρ F' j X (φ ∘ g.toFun) U := by
+    IsEvaluationFamily P Ω D R ρ F' j X (φ ∘ g) U := by
   have := Fintype.ofFinite ι
   have := Fintype.ofFinite κ
   have hd := g.differentiableOn
@@ -323,13 +323,13 @@ theorem comp [Finite ι] [Finite κ] (h : IsEvaluationFamily P Ω D R ρ F j X �
     exact .chainRoot hXD hX hj (hφ.comp g) (fun z hz ↦ hr _ (g.mapsTo hz))
       fun z hz ↦ h _ (g.mapsTo hz)
   | move hij hXX' hXD hX _ A ψ hA hψ hAr hψr hφ hm h ih =>
-    exact .move hij hXX' hXD hX ih (A ∘ g.toFun) (ψ ∘ g.toFun) (hA.comp hd g.mapsTo)
-      (hψ.comp hd g.mapsTo) (fun z hz hzr ↦ hAr _ (g.mapsTo hz) (g.star_eq z hz hzr))
-      (fun z hz hzr ↦ hψr _ (g.mapsTo hz) (g.star_eq z hz hzr)) (hφ.comp g)
+    exact .move hij hXX' hXD hX ih (A ∘ g) (ψ ∘ g) (hA.comp hd g.mapsTo)
+      (hψ.comp hd g.mapsTo) (fun z hz hzr ↦ hAr _ (g.mapsTo hz) (g.star_eq hz hzr))
+      (fun z hz hzr ↦ hψr _ (g.mapsTo hz) (g.star_eq hz hzr)) (hφ.comp g)
       (fun z hz ↦ hm _ (g.mapsTo hz)) fun z hz ↦ h _ (g.mapsTo hz)
   | freeField hij hXX' hXD hX _ hr A hA hAr hφ hf h ih =>
-    exact .freeField hij hXX' hXD hX ih (fun z hz ↦ hr _ (g.mapsTo hz)) (A ∘ g.toFun)
-      (hA.comp hd g.mapsTo) (fun z hz hzr ↦ hAr _ (g.mapsTo hz) (g.star_eq z hz hzr))
+    exact .freeField hij hXX' hXD hX ih (fun z hz ↦ hr _ (g.mapsTo hz)) (A ∘ g)
+      (hA.comp hd g.mapsTo) (fun z hz hzr ↦ hAr _ (g.mapsTo hz) (g.star_eq hz hzr))
       (hφ.comp g) (fun z hz ↦ hf _ (g.mapsTo hz)) fun z hz ↦ h _ (g.mapsTo hz)
   | gauge _ u ih => exact .gauge ih u
 

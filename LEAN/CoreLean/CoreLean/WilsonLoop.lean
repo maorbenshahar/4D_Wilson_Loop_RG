@@ -1734,6 +1734,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.ParametricIntegral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Piecewise
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.QuadraticFormFamily
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.RealPoints
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Uniqueness
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Units
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Asymptotics.AffinePart

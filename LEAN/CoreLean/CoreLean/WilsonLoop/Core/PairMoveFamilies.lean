@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.EvaluationFamilies
+public import CoreLean.WilsonLoop.Core.FinerSecondOrder
 public import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
 public import CoreLean.WilsonLoop.Lattice.CurrentLie
 
@@ -177,9 +178,9 @@ theorem IsFormationFamily.move [NeZero N] {ι : Type*} [Finite ι] {F : Formatio
   have := Fintype.ofFinite ι
   refine ⟨fun z hz ↦ ?_, fun z hz hzr ↦ (hq.mem_of_star_eq z hz hzr).move hG (hAr z hz hzr)
     (hψr z hz hzr)⟩
-  have hqa := HoloOsgood.analyticOnNhd_of_differentiableOn F.isOpen hq.differentiableOn z hz
-  have hAa := HoloOsgood.analyticOnNhd_of_differentiableOn F.isOpen hA z hz
-  have hψa := HoloOsgood.analyticOnNhd_of_differentiableOn F.isOpen hψ z hz
+  have hqa := hq.differentiableOn.analyticOnNhd_of_finiteDimensional F.isOpen z hz
+  have hAa := hA.analyticOnNhd_of_finiteDimensional F.isOpen z hz
+  have hψa := hψ.analyticOnNhd_of_finiteDimensional F.isOpen z hz
   exact (analyticAt_toAmbient_move (a : ℂ) hG hqa
     (fun μ x ↦ analyticAt_pi_iff.1 (analyticAt_pi_iff.1 hAa μ) x)
     (analyticAt_pi_iff.1 hψa)).differentiableAt.differentiableWithinAt

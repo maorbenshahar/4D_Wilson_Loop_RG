@@ -1,7 +1,9 @@
 module
 
-public import CoreLean.HoloOsgood5
-public import CoreLean.WilsonLoop.Core.FinerSecondOrder
+public import Mathlib.Analysis.Calculus.FDeriv.Pi
+public import Mathlib.Topology.Homeomorph.Lemmas
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.RealPoints
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
 
 /-!
 # Formations: holomorphic families on connected domains meeting the real points
@@ -15,24 +17,22 @@ take the constant family. Holomorphic prescriptions which agree at real paramete
 by the identity theorem."
 
 This file sets up the parameter domains of the formations and their maps, for any finite index type
-`ι` in place of `Fin m`, and proves the identity theorem which the continuation uses.  The families
+`ι` in place of `Fin m`, and the identity theorem which the continuation uses.  The families
 of the pairs of the constructions are in `Core/EvaluationFamilies.lean`.
 
 ## Main definitions
 
 * `CoreLean.WilsonLoop.FormationDomain ι`: a connected open set of `ℂ^ι` meeting the real points
-  `{z | star z = z}`.
+  `{z | star z = z}`; `FormationDomain.prod`: the product of two, over `ι ⊕ κ`.
 * `CoreLean.WilsonLoop.FormationMap F' F`: a holomorphic substitution of the parameters, from a
-  formation domain `F'` into `F`, real at the real points.
+  formation domain `F'` into `F`, real at the real points; `FormationMap.fst`, `FormationMap.snd`
+  and `FormationMap.prodMk` for the products.
 * `CoreLean.WilsonLoop.IsFormationFamily e S F φ`: a map `φ` from `F` to a set `P` is holomorphic
   through the embedding `e : P → E` and takes its values in `S` (the real points of `P`) at the real
   points of `F`.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.eq_zero_of_real_points_of_convex`: a holomorphic map on an open convex set
-  of `ℂ^ι` which is invariant under the conjugation and vanishes at its real points vanishes
-  (upstream's `eq_zero_of_real_points`, for maps with values in a normed space).
 * `CoreLean.WilsonLoop.FormationDomain.eqOn_of_analyticOnNhd`,
   `CoreLean.WilsonLoop.FormationDomain.eqOn_of_differentiableOn`: **the identity theorem** on a
   formation domain: two holomorphic maps which agree at the real points agree on the domain.
@@ -43,11 +43,12 @@ of the pairs of the constructions are in `Core/EvaluationFamilies.lean`.
 
 * The domain is asked to be preconnected; it is connected, since it meets the real points.
 * Holomorphy is complex differentiability on the open domain (`DifferentiableOn ℂ`), as in
-  `PolydiscFamily.IsHolomorphic`; it gives analyticity by upstream's
-  `HoloOsgood.analyticOnNhd_of_differentiableOn`.
-* The identity theorem rests on upstream's `eq_zero_of_real_points` (`Core/FinerSecondOrder.lean`,
-  for scalar maps on convex domains), whence the import of that module; the rest of the file needs
-  only Mathlib.
+  `PolydiscFamily.IsHolomorphic`; it gives analyticity by
+  `DifferentiableOn.analyticOnNhd_of_finiteDimensional`.  The identity theorem from the real points
+  is `AnalyticOnNhd.eqOn_of_preconnected_of_real` (`ForMathlib/Analysis/Analytic/RealPoints.lean`).
+* Finiteness of the index types: the statements whose type needs the norm of `ι → ℂ` (analyticity,
+  balls) take `[Fintype ι]`; all the others take `[Finite ι]`, and the proofs choose a `Fintype`
+  instance.  The definitions of the structures need neither.
 -/
 
 @[expose] public section
@@ -57,38 +58,6 @@ open Set Filter Topology
 noncomputable section
 
 namespace CoreLean.WilsonLoop
-
-/-! ### The identity theorem from the real points -/
-
-section RealPoints
-
-variable {ι : Type*} [Fintype ι] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-
-/-- **A holomorphic map on an open convex set `Ω ⊂ ℂ^ι`, invariant under the complex conjugation,
-which vanishes at the real points of `Ω` vanishes on `Ω`**: upstream's `eq_zero_of_real_points`
-for scalar maps, applied to the continuous linear functionals, which separate the points. -/
-theorem eq_zero_of_real_points_of_convex {Ω : Set (ι → ℂ)} (ho : IsOpen Ω) (hc : Convex ℝ Ω)
-    (hs : ∀ w ∈ Ω, star w ∈ Ω) {F : (ι → ℂ) → E} (hF : AnalyticOnNhd ℂ F Ω)
-    (h0 : ∀ w ∈ Ω, star w = w → F w = 0) {w : ι → ℂ} (hw : w ∈ Ω) : F w = 0 :=
-  SeparatingDual.eq_zero_of_forall_dual_eq_zero fun ℓ ↦
-    eq_zero_of_real_points ho hc hs (fun v hv ↦ ℓ.analyticAt _ |>.comp (hF v hv))
-      (fun v hv hvr ↦ by simp [h0 v hv hvr]) hw
-
-/-- **A holomorphic map near a real point which vanishes at the real points vanishes near it**:
-`eq_zero_of_real_points` on a ball about the point, which is convex and invariant under the
-conjugation. -/
-theorem eventuallyEq_zero_of_real_points {U : Set (ι → ℂ)} (ho : IsOpen U) {F : (ι → ℂ) → E}
-    (hF : AnalyticOnNhd ℂ F U) (h0 : ∀ w ∈ U, star w = w → F w = 0) {x : ι → ℂ} (hx : x ∈ U)
-    (hxr : star x = x) : F =ᶠ[𝓝 x] 0 := by
-  obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.1 ho x hx
-  have hs : ∀ w ∈ Metric.ball x r, star w ∈ Metric.ball x r := fun w hw ↦ by
-    rw [Metric.mem_ball, dist_eq_norm] at hw ⊢
-    rwa [← hxr, ← star_sub, norm_star]
-  filter_upwards [Metric.ball_mem_nhds x hr] with w hw
-  exact eq_zero_of_real_points_of_convex Metric.isOpen_ball (convex_ball x r) hs (hF.mono hball)
-    (fun v hv hvr ↦ h0 v (hball hv) hvr) hw
-
-end RealPoints
 
 /-! ### Formation domains -/
 
@@ -113,9 +82,20 @@ instance : SetLike (FormationDomain ι) (ι → ℂ) where
   coe := carrier
   coe_injective F F' h := by cases F; cases F'; congr
 
+/-- Membership in the carrier is membership in the domain. -/
 @[simp]
 theorem mem_carrier {F : FormationDomain ι} {z : ι → ℂ} : z ∈ F.carrier ↔ z ∈ F :=
   Iff.rfl
+
+/-- The set of a domain built from its fields is its carrier. -/
+@[simp]
+theorem coe_mk (s : Set (ι → ℂ)) (h₁ h₂ h₃) : ((⟨s, h₁, h₂, h₃⟩ : FormationDomain ι) : Set _) = s :=
+  rfl
+
+/-- Two formation domains with the same points are equal. -/
+@[ext]
+theorem ext {F F' : FormationDomain ι} (h : ∀ z, z ∈ F ↔ z ∈ F') : F = F' :=
+  SetLike.ext h
 
 variable (F : FormationDomain ι)
 
@@ -133,6 +113,7 @@ theorem isConnected : IsConnected (F : Set (ι → ℂ)) :=
 protected def univ (ι : Type*) : FormationDomain ι :=
   ⟨univ, isOpen_univ, isPreconnected_univ, 0, mem_univ _, star_zero _⟩
 
+/-- Every point lies in the whole space. -/
 @[simp]
 theorem mem_univ (z : ι → ℂ) : z ∈ FormationDomain.univ ι :=
   Set.mem_univ z
@@ -143,10 +124,34 @@ protected def ball [Fintype ι] (x : ι → ℂ) (hx : star x = x) {r : ℝ} (hr
   ⟨Metric.ball x r, Metric.isOpen_ball, (convex_ball x r).isPreconnected, x,
     Metric.mem_ball_self hr, hx⟩
 
+/-- The set of the ball domain is the ball. -/
 @[simp]
 theorem coe_ball [Fintype ι] (x : ι → ℂ) (hx : star x = x) {r : ℝ} (hr : 0 < r) :
     (FormationDomain.ball x hx hr : Set (ι → ℂ)) = Metric.ball x r :=
   rfl
+
+/-- **The product of two formation domains**, a domain of the parameters `ι ⊕ κ`: a family of the
+first parameters in `F` and of the last ones in `F'`. -/
+protected def prod (F : FormationDomain ι) (F' : FormationDomain κ) : FormationDomain (ι ⊕ κ) where
+  carrier := Homeomorph.sumArrowHomeomorphProdArrow ⁻¹' ((F : Set (ι → ℂ)) ×ˢ (F' : Set (κ → ℂ)))
+  isOpen' := (F.isOpen.prod F'.isOpen).preimage (Homeomorph.continuous _)
+  isPreconnected' :=
+    (Homeomorph.isPreconnected_preimage _).2 (F.isPreconnected.prod F'.isPreconnected)
+  exists_real' := by
+    obtain ⟨x, hx, hxr⟩ := F.exists_real
+    obtain ⟨x', hx', hxr'⟩ := F'.exists_real
+    refine ⟨Sum.elim x x', ⟨?_, ?_⟩, funext fun i ↦ ?_⟩
+    · simpa [Function.comp_def] using hx
+    · simpa [Function.comp_def] using hx'
+    · cases i
+      · exact congrFun hxr _
+      · exact congrFun hxr' _
+
+/-- A point lies in a product domain iff its two blocks of parameters lie in the factors. -/
+@[simp]
+theorem mem_prod {F : FormationDomain ι} {F' : FormationDomain κ} {z : ι ⊕ κ → ℂ} :
+    z ∈ F.prod F' ↔ (fun i ↦ z (.inl i)) ∈ F ∧ (fun j ↦ z (.inr j)) ∈ F' :=
+  Iff.rfl
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
@@ -155,15 +160,14 @@ analytic on the domain which vanishes at its real points vanishes on it. -/
 theorem eqOn_zero_of_analyticOnNhd [Fintype ι] {f : (ι → ℂ) → E} (hf : AnalyticOnNhd ℂ f F)
     (h0 : ∀ z ∈ F, star z = z → f z = 0) : EqOn f 0 F :=
   let ⟨_, hx, hxr⟩ := F.exists_real
-  hf.eqOn_zero_of_preconnected_of_eventuallyEq_zero F.isPreconnected hx
-    (eventuallyEq_zero_of_real_points F.isOpen hf h0 hx hxr)
+  hf.eqOn_zero_of_preconnected_of_real F.isOpen F.isPreconnected hx hxr h0
 
 /-- **The identity theorem on a formation domain**: two maps analytic on the domain which agree at
 its real points agree on it. -/
 theorem eqOn_of_analyticOnNhd [Fintype ι] {f g : (ι → ℂ) → E} (hf : AnalyticOnNhd ℂ f F)
     (hg : AnalyticOnNhd ℂ g F) (h : ∀ z ∈ F, star z = z → f z = g z) : EqOn f g F :=
-  fun _ hz ↦ sub_eq_zero.1 <|
-    F.eqOn_zero_of_analyticOnNhd (hf.sub hg) (fun w hw hwr ↦ sub_eq_zero.2 (h w hw hwr)) hz
+  let ⟨_, hx, hxr⟩ := F.exists_real
+  hf.eqOn_of_preconnected_of_real hg F.isOpen F.isPreconnected hx hxr h
 
 /-- **The identity theorem on a formation domain, for holomorphic maps** (Core, "Continuation
 along a formation": "holomorphic prescriptions which agree at real parameters agree throughout by
@@ -173,8 +177,8 @@ theorem eqOn_of_differentiableOn [Finite ι] [CompleteSpace E] {f g : (ι → �
     (hf : DifferentiableOn ℂ f F) (hg : DifferentiableOn ℂ g F)
     (h : ∀ z ∈ F, star z = z → f z = g z) : EqOn f g F :=
   have := Fintype.ofFinite ι
-  F.eqOn_of_analyticOnNhd (HoloOsgood.analyticOnNhd_of_differentiableOn F.isOpen hf)
-    (HoloOsgood.analyticOnNhd_of_differentiableOn F.isOpen hg) h
+  F.eqOn_of_analyticOnNhd (hf.analyticOnNhd_of_finiteDimensional F.isOpen)
+    (hg.analyticOnNhd_of_finiteDimensional F.isOpen) h
 
 end FormationDomain
 
@@ -189,26 +193,68 @@ structure FormationMap {ι κ : Type*} (F' : FormationDomain κ)
   /-- The substitution. -/
   toFun : (κ → ℂ) → ι → ℂ
   /-- The substitution is holomorphic on `F'`. -/
-  differentiableOn : DifferentiableOn ℂ toFun F'
+  differentiableOn' : DifferentiableOn ℂ toFun F'
   /-- The substitution maps `F'` into `F`. -/
-  mapsTo : MapsTo toFun F' F
+  mapsTo' : MapsTo toFun F' F
   /-- The substitution is real at the real points. -/
-  star_eq : ∀ z ∈ F', star z = z → star (toFun z) = toFun z
+  star_eq' : ∀ z ∈ F', star z = z → star (toFun z) = toFun z
 
 namespace FormationMap
 
-variable {ι κ ν : Type*} [Finite ι] [Finite κ] [Finite ν] {F : FormationDomain ι}
-  {F' : FormationDomain κ} {F'' : FormationDomain ν}
+variable {ι κ ν : Type*} {F : FormationDomain ι} {F' : FormationDomain κ}
+  {F'' : FormationDomain ν}
+
+instance : FunLike (FormationMap F' F) (κ → ℂ) (ι → ℂ) where
+  coe := toFun
+  coe_injective g g' h := by cases g; cases g'; congr
+
+/-- The field `toFun` is the coercion to a function. -/
+@[simp]
+theorem toFun_eq_coe (g : FormationMap F' F) : g.toFun = g :=
+  rfl
+
+/-- The function of a substitution built from its fields. -/
+@[simp]
+theorem coe_mk (f : (κ → ℂ) → ι → ℂ) (h₁ h₂ h₃) :
+    ((⟨f, h₁, h₂, h₃⟩ : FormationMap F' F) : (κ → ℂ) → ι → ℂ) = f :=
+  rfl
+
+/-- Two substitutions with the same values are equal. -/
+@[ext]
+theorem ext {g g' : FormationMap F' F} (h : ∀ z, g z = g' z) : g = g' :=
+  DFunLike.ext _ _ h
+
+variable (g : FormationMap F' F)
+
+theorem differentiableOn : DifferentiableOn ℂ g F' := g.differentiableOn'
+
+theorem mapsTo : MapsTo g F' F := g.mapsTo'
+
+theorem star_eq {z : κ → ℂ} (hz : z ∈ F') (hzr : star z = z) : star (g z) = g z :=
+  g.star_eq' z hz hzr
+
+variable [Finite ι] [Finite κ] [Finite ν]
 
 /-- The identity substitution. -/
 protected def id (F : FormationDomain ι) : FormationMap F F :=
   have := Fintype.ofFinite ι
   ⟨id, differentiableOn_id, mapsTo_id _, fun _ _ h ↦ h⟩
 
+/-- The identity substitution is the identity. -/
+@[simp]
+theorem id_apply (F : FormationDomain ι) (z : ι → ℂ) : FormationMap.id F z = z :=
+  rfl
+
 /-- **The restriction of the parameters** to a smaller formation domain. -/
 def inclusion {F₀ F : FormationDomain ι} (h : (F₀ : Set (ι → ℂ)) ⊆ F) : FormationMap F₀ F :=
   have := Fintype.ofFinite ι
   ⟨id, differentiableOn_id, fun _ hz ↦ h hz, fun _ _ h ↦ h⟩
+
+/-- The restriction of the parameters is the identity. -/
+@[simp]
+theorem inclusion_apply {F₀ F : FormationDomain ι} (h : (F₀ : Set (ι → ℂ)) ⊆ F) (z : ι → ℂ) :
+    inclusion h z = z :=
+  rfl
 
 /-- **The constant substitution** at a real point of `F` (Core: "at real arguments […] we may
 take the constant family"). -/
@@ -218,13 +264,91 @@ def const (F' : FormationDomain κ) {x : ι → ℂ} (hx : x ∈ F) (hxr : star 
   have := Fintype.ofFinite ι
   ⟨fun _ ↦ x, differentiableOn_const x, fun _ _ ↦ hx, fun _ _ _ ↦ hxr⟩
 
+/-- The constant substitution is constant. -/
+@[simp]
+theorem const_apply (F' : FormationDomain κ) {x : ι → ℂ} (hx : x ∈ F) (hxr : star x = x)
+    (z : κ → ℂ) : const F' hx hxr z = x :=
+  rfl
+
 /-- The composition of two substitutions. -/
 def comp (g : FormationMap F' F) (g' : FormationMap F'' F') : FormationMap F'' F :=
   have := Fintype.ofFinite ι
   have := Fintype.ofFinite κ
   have := Fintype.ofFinite ν
-  ⟨g.toFun ∘ g'.toFun, g.differentiableOn.comp g'.differentiableOn g'.mapsTo,
-    g.mapsTo.comp g'.mapsTo, fun z hz hzr ↦ g.star_eq _ (g'.mapsTo hz) (g'.star_eq z hz hzr)⟩
+  ⟨g ∘ g', g.differentiableOn.comp g'.differentiableOn g'.mapsTo,
+    g.mapsTo.comp g'.mapsTo, fun _ hz hzr ↦ g.star_eq (g'.mapsTo hz) (g'.star_eq hz hzr)⟩
+
+/-- The composition of substitutions is the composition of the maps. -/
+@[simp]
+theorem comp_apply (g' : FormationMap F'' F') (z : ν → ℂ) : g.comp g' z = g (g' z) :=
+  rfl
+
+/-- The composition with the identity on the right. -/
+@[simp]
+theorem comp_id : g.comp (FormationMap.id F') = g :=
+  rfl
+
+/-- The composition with the identity on the left. -/
+@[simp]
+theorem id_comp : (FormationMap.id F).comp g = g :=
+  rfl
+
+/-- **The first block of the parameters** of a product domain. -/
+def fst (F : FormationDomain ι) (F' : FormationDomain κ) : FormationMap (F.prod F') F :=
+  have := Fintype.ofFinite ι
+  have := Fintype.ofFinite κ
+  ⟨fun z i ↦ z (.inl i), by fun_prop, fun _ hz ↦ hz.1, fun _ _ hzr ↦ funext fun i ↦
+    congrFun hzr (.inl i)⟩
+
+/-- **The last block of the parameters** of a product domain. -/
+def snd (F : FormationDomain ι) (F' : FormationDomain κ) : FormationMap (F.prod F') F' :=
+  have := Fintype.ofFinite ι
+  have := Fintype.ofFinite κ
+  ⟨fun z j ↦ z (.inr j), by fun_prop, fun _ hz ↦ hz.2, fun _ _ hzr ↦ funext fun j ↦
+    congrFun hzr (.inr j)⟩
+
+/-- The first block of the parameters. -/
+@[simp]
+theorem fst_apply (F : FormationDomain ι) (F' : FormationDomain κ) (z : ι ⊕ κ → ℂ) (i : ι) :
+    fst F F' z i = z (.inl i) :=
+  rfl
+
+/-- The last block of the parameters. -/
+@[simp]
+theorem snd_apply (F : FormationDomain ι) (F' : FormationDomain κ) (z : ι ⊕ κ → ℂ) (j : κ) :
+    snd F F' z j = z (.inr j) :=
+  rfl
+
+/-- **The pairing of two substitutions**, into the product domain. -/
+def prodMk (g : FormationMap F'' F) (g' : FormationMap F'' F') : FormationMap F'' (F.prod F') :=
+  have := Fintype.ofFinite ι
+  have := Fintype.ofFinite κ
+  have := Fintype.ofFinite ν
+  ⟨fun z ↦ Sum.elim (g z) (g' z),
+    differentiableOn_pi.2 fun i ↦ match i with
+      | .inl i => differentiableOn_pi.1 g.differentiableOn i
+      | .inr j => differentiableOn_pi.1 g'.differentiableOn j,
+    fun _ hz ↦ ⟨g.mapsTo hz, g'.mapsTo hz⟩, fun _ hz hzr ↦ funext fun i ↦ match i with
+      | .inl i => congrFun (g.star_eq hz hzr) i
+      | .inr j => congrFun (g'.star_eq hz hzr) j⟩
+
+/-- The pairing of two substitutions. -/
+@[simp]
+theorem prodMk_apply (g : FormationMap F'' F) (g' : FormationMap F'' F') (z : ν → ℂ) :
+    prodMk g g' z = Sum.elim (g z) (g' z) :=
+  rfl
+
+/-- The first block of a pairing. -/
+@[simp]
+theorem fst_comp_prodMk (g : FormationMap F'' F) (g' : FormationMap F'' F') :
+    (fst F F').comp (prodMk g g') = g :=
+  rfl
+
+/-- The last block of a pairing. -/
+@[simp]
+theorem snd_comp_prodMk (g : FormationMap F'' F) (g' : FormationMap F'' F') :
+    (snd F F').comp (prodMk g g') = g' :=
+  rfl
 
 end FormationMap
 
@@ -251,11 +375,11 @@ variable {e : P → E} {S : Set P} {F : FormationDomain ι} {F' : FormationDomai
 /-- **Substitutions retain the families** (Core, "Continuation along a formation"). -/
 theorem IsFormationFamily.comp [Finite ι] [Finite κ] (hφ : IsFormationFamily e S F φ)
     (g : FormationMap F' F) :
-    IsFormationFamily e S F' (φ ∘ g.toFun) :=
+    IsFormationFamily e S F' (φ ∘ g) :=
   have := Fintype.ofFinite ι
   have := Fintype.ofFinite κ
   ⟨hφ.differentiableOn.comp g.differentiableOn g.mapsTo,
-    fun z hz hzr ↦ hφ.mem_of_star_eq _ (g.mapsTo hz) (g.star_eq z hz hzr)⟩
+    fun _ hz hzr ↦ hφ.mem_of_star_eq _ (g.mapsTo hz) (g.star_eq hz hzr)⟩
 
 /-- **The constant family** at a real point. -/
 theorem isFormationFamily_const [Finite ι] {p : P} (hp : p ∈ S) :
