@@ -50,6 +50,7 @@ public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.ChainSequences
 public import CoreLean.WilsonLoop.Core.ComponentFactor
 public import CoreLean.WilsonLoop.Core.PlaquetteTestAction
+public import CoreLean.WilsonLoop.Core.SupportBackgroundField
 public import CoreLean.WilsonLoop.Proof.TwoRunTerms
 public import CoreLean.WilsonLoop.Proof.WLConstruction
 
@@ -594,6 +595,11 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.RChoice.ChainHyp.isMinimal_chainBoxMember
   have _ := @Label.RChoice.ChainHyp.isMinimal_chainNewMember
   have _ := @Label.AreSmallOld.chainOuterField_eq_zero
+  -- prop:chain-identities (i), (ii): the background field `𝓗` of def:background-field on the
+  -- supports `𝒴 ∩ W⁺` and `W⁺ ∪ 𝒵` (thm:background-field with thm:support), with upstream's
+  -- supported background as one; the identities are to be stated with it
+  have _ := @RetainedVariational.isSupportLandauFamilyOn_retainedSupportedComparisonSolution
+  have _ := @DomainSeq.supportMovedConfig
   sorry
 
 end WilsonLoop
