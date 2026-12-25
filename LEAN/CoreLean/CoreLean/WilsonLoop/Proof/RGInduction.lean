@@ -678,7 +678,6 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @DomainSeq.localisedSetting
   have _ := @LocalisedSetting.spacingAt_le_mul_exp
   have _ := @LocalisedSetting.unitAt_le_mul_exp
-  have _ := @DomainSeq.localisedSeq_sep_le
   have _ := @DomainSeq.sum_one_add_siteDist_pow_mul_exp_le
   have _ := @DomainSeq.weightedSum_weightedSum_le
   have _ := @LocalisedSetting.exp_neg_siteDist_le

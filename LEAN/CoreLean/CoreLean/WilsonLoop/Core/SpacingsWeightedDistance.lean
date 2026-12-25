@@ -2,6 +2,7 @@ module
 
 public import CoreLean.CollarGeometry
 public import CoreLean.WilsonLoop.Core.SequenceSpacingDistance
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpPolynomial
 
 /-!
 # The spacings, the units and the weighted distance of a localised sequence
@@ -37,8 +38,8 @@ determining set `𝐁'` and the weighted distance `d'`.  The number `δ` is the 
 * The Core takes the sites in `Y'^+`; the statements here hold for all sites.
 * The conditions on the numbers are the second and the third one of `eq:layer-condition`, for the
   separation `R'` and the block size `L^{e'}` of the localised sequence in the place of `27` and
-  `M_c`.  For the units the given sequence has to satisfy `R' L^{e'} ≤ R L^e`, as in the proof in
-  the Core ("whose block size is at least `M_c` and whose separation is at least `27`").
+  `M_c`.  The bound of the units has the second one for `R` and `L^e` of the given sequence, whose
+  block size is at least `M_c` and whose separation is at least `27` in the Core.
 * `|z - x|₁ ≤ r(d)` does not need the path of bonds of (iii): it follows from the Lipschitz paths of
   the weighted distance (`DomainSeq.spacing_zero_mul_d1_le`).
 
@@ -71,18 +72,8 @@ def polyExpSup (p : ℕ) (ε : ℝ) : ℝ :=
 theorem bddAbove_one_add_pow_mul_exp (p : ℕ) {ε : ℝ} (hε : 0 < ε) :
     BddAbove (Set.range fun s : Set.Ici (0 : ℝ) ↦ (1 + (s : ℝ)) ^ p * Real.exp (-(ε * s))) := by
   refine ⟨p.factorial / ε ^ p * Real.exp ε, ?_⟩
-  rintro _ ⟨⟨s, hs⟩, rfl⟩
-  have hs' : (0 : ℝ) ≤ s := hs
-  have h := Real.pow_div_factorial_le_exp (ε * (1 + s)) (by positivity) p
-  rw [div_le_iff₀ (by positivity), mul_pow] at h
-  have h' : (1 + s) ^ p ≤ p.factorial / ε ^ p * Real.exp (ε * (1 + s)) := by
-    rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
-    linarith
-  calc (1 + s) ^ p * Real.exp (-(ε * s))
-      ≤ p.factorial / ε ^ p * Real.exp (ε * (1 + s)) * Real.exp (-(ε * s)) := by gcongr
-    _ = p.factorial / ε ^ p * Real.exp ε := by
-        rw [mul_assoc, ← Real.exp_add]
-        ring_nf
+  rintro _ ⟨s, rfl⟩
+  exact Real.one_add_pow_mul_exp_neg_le p hε s.2
 
 /-- `(1 + s)^p e^{-εs} ≤ sup_{s ≥ 0} (1 + s)^p e^{-εs}`. -/
 theorem one_add_pow_mul_exp_le_polyExpSup (p : ℕ) {ε s : ℝ} (hε : 0 < ε) (hs : 0 ≤ s) :
@@ -226,14 +217,6 @@ theorem weightedSum_weightedSum_le (hδ : 0 < δ)
         gcongr
     _ = _ := by ring
 
-omit [NeZero R] in
-/-- In the setting of the text (`DomainSeq.localisedSetting`) the condition on the given sequence in
-`LocalisedSetting.unitAt_le_mul_exp` holds: its block size is at least `M_c` and its separation at
-least `27`, the numbers of the localised sequence (Core, the proof of `lem:collar-geometry`(i)). -/
-theorem localisedSeq_sep_le {eMc : ℕ} (heMc_le : eMc ≤ e) (hR : 27 ≤ R) :
-    27 * S.L ^ eMc ≤ R * S.L ^ e :=
-  Nat.mul_le_mul hR (Nat.pow_le_pow_right S.L_pos heMc_le)
-
 end DomainSeq
 
 /-! ### The lemma in the setting of the localised sequences -/
@@ -251,18 +234,16 @@ theorem spacingAt_le_mul_exp (hlog : 8 * Real.log S.L ≤ δ * (R' * (S.L : ℝ)
   DomainSeq.spacingAt_le_mul_exp (by linarith) x z
 
 /-- **`a(z) ≤ L e^{⅛δ d'(x, z)} a(x)`** (Core, `lem:collar-geometry`(i)), for the units of the given
-sequence and the weighted distance of the localised one, which is the larger one, if
-`8 log L ≤ δ R' L^{e'}` and `R' L^{e'} ≤ R L^e`.  The last condition holds in the setting
-of the text (`DomainSeq.localisedSeq_sep_le`). -/
+sequence and the weighted distance of the localised one, which is the larger one.  The condition
+`8 log L ≤ δ R L^e` is that of `eq:layer-condition` for the separation and the block size of the
+given sequence, which are at least `27` and `M_c` in the text. -/
 theorem unitAt_le_mul_exp [NeZero R] (hδ : 0 ≤ δ)
-    (hlog : 8 * Real.log S.L ≤ δ * (R' * (S.L : ℝ) ^ e'))
-    (hR : R' * S.L ^ e' ≤ R * S.L ^ e) (x z : Site S.size) :
+    (hlog : 8 * Real.log S.L ≤ δ * (R * (S.L : ℝ) ^ e)) (x z : Site S.size) :
     𝔖.D.spacingAt z ≤ S.L * Real.exp (δ / 8 * 𝔖.D'.siteDist x z) * 𝔖.D.spacingAt x := by
-  have hR' : (R' : ℝ) * (S.L : ℝ) ^ e' ≤ R * (S.L : ℝ) ^ e := by exact_mod_cast hR
   have hx := (𝔖.D.spacingAt_pos x).le
   have hd := DomainSeq.siteDist_le_of_Ω_subset 𝔖.Ω_subset x z
-  refine (DomainSeq.spacingAt_le_mul_exp (D := 𝔖.D) (ε := δ / 8) ?_ x z).trans (by gcongr)
-  linarith [mul_le_mul_of_nonneg_left hR' hδ]
+  exact (DomainSeq.spacingAt_le_mul_exp (D := 𝔖.D) (ε := δ / 8) (by linarith) x z).trans
+    (by gcongr)
 
 variable (𝔖) in
 /-- **`r(d) = C_γ b(x) (1 + d) e^{⅛δd}`** (Core, `eq:path-length`), for the site `x`. -/

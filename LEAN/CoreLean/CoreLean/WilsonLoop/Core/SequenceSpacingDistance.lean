@@ -3,6 +3,7 @@ module
 public import CoreLean.WalkDistance
 public import CoreLean.WilsonLoop.Core.DeterminingSet
 public import CoreLean.WilsonLoop.Core.LocalisedSetting
+public import CoreLean.WilsonLoop.Core.ScaleTorusDistance
 public import CoreLean.WilsonLoop.Core.SequenceSiteDistance
 public import CoreLean.WilsonLoop.Core.SummationNumbers
 
@@ -41,19 +42,6 @@ namespace CoreLean
 namespace WilsonLoop
 
 open Blocks Lattices
-
-/-- `|x a₀ - y a₀|₁ = |x - y|₁ a₀`: the `ℓ¹`-distance of the torus at the fine sites. -/
-theorem Scales.dist1_emb {S : Scales} (x y : Site S.size) :
-    dist1 (S.emb x) (S.emb y) = d1 x y * S.spacing 0 := by
-  rw [← S.eta_eq_spacing_zero, d1, Nat.cast_sum, Finset.sum_mul]
-  exact Finset.sum_congr rfl fun ν _ ↦ Lattices.norm_emb_coord S.L_pos rfl (x ν) (y ν)
-
-/-- `a_j = e^{(j - k) log L}`. -/
-theorem Scales.spacing_eq_exp (S : Scales) (j : ℕ) :
-    S.spacing j = Real.exp (Real.log S.L * ((j : ℝ) - S.k)) := by
-  rw [← Real.rpow_def_of_pos (by exact_mod_cast S.L_pos), spacing, ← Real.rpow_intCast]
-  push_cast
-  rfl
 
 namespace DomainSeq
 
