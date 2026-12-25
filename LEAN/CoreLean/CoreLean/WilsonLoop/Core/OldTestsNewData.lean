@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
+public import CoreLean.WilsonLoop.Core.LayerRegularData
 public import CoreLean.WilsonLoop.Core.NewDataConstant
 public import CoreLean.WilsonLoop.Core.OldTestsParts
 public import CoreLean.WilsonLoop.Core.StepSeqLayers
@@ -31,7 +32,9 @@ of `□''` the plaquette of `V_{n+1}` is at most `2 (1 + κ_s) ε_{n+1} ≤ 2 L�
   the plaquettes of `M(V_n)` with a corner in `Ω_{n+1}` are small.
 * `CoreLean.WilsonLoop.HistoryTests.plaqDev_stepAverage_le_of_plaquetteTestProduct_ne_zero`: at a
   cube whose plaquette test of the step does not vanish, the plaquettes of `V_{n+1}` with corners
-  in `□^∼` are at most `2 (1 + κ_s) ε_{n+1}`.
+  in `□^∼` are at most `2 (1 + κ_s) ε_{n+1}`;
+  `HistoryTests.plaqDev_stepAverage_le_of_mem_layerPlaquettes`: so are the plaquettes of the data
+  of the layer `n + 1` of the sequence of the step.
 * `CoreLean.WilsonLoop.OldTestsConstants.newDataRegular_of_c₈_le`: the first assertion of (ii)
   (`OldTestsConstants.NewDataRegular`) at numbers with `(5/4) c₈ ≤ c₂`.
 * `CoreLean.WilsonLoop.MinimiserConstants.eventually_newDataRegular`: it holds at all small
@@ -86,30 +89,15 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadi
 with the constant `ε₁` on the sequence of the label, and the plaquettes of the data of the layer
 `n + 1` of the sequence of the step are at most `ε₁` for the field `V_{n+1} = M(V_n)`, then the
 data after the step (`Data.afterStep`) are regular with the constant `ε₁` on the sequence of the
-step.  The layers below `n` are those of the label with the same data; the plaquettes of the data
-of the layer `n` of the step, with no corner in `Ω_{n+1}`, are plaquettes of the data of the layer
-`n` of the label, the top layer, with the same datum `V_n`; on the layer `n + 1` the data read
-`V_{n+1}` on the bonds with an end in `Ω_{n+1}` and the average `M(V_n) = V_{n+1}` on the others;
-and there are no layers above. -/
+step.  The case of one constant of `isLayerRegularData_stepSeq_afterStep`. -/
 theorem isRegularData_stepSeq_afterStep (Ω : ℓ.newRegions hk) {W : Finset (Site C.size)}
     {V : Data G C.toScales} {Vn : GField G (C.cellNum n)} {ε₁ : ℝ}
     (hold : IsRegularData hr ℓ.toDomainSeq W (Function.update V n Vn) ε₁)
     (hnew : ∀ p ∈ (ℓ.stepSeq hLR Ω).layerPlaquettes (n + 1) hk,
       DomainSeq.plaqCornerSites (n + 1) hk p ⊆ W →
         (plaqDev (stepAverage C.toScales hr n hk Vn) p : ℝ) ≤ ε₁) :
-    IsRegularData hr (ℓ.stepSeq hLR Ω) W (Data.afterStep hr n hk V Vn) ε₁ := by
-  intro j hj p hp hpW
-  rcases lt_trichotomy j (n + 1) with hjn | rfl | hjn
-  · -- the layers up to `n`: the plaquettes and the data of the label
-    rw [Data.dataPlaqField_afterStep_of_le hr _ (Nat.le_of_lt_succ hjn),
-      Label.dataPlaqField_stepSeq_of_le Ω hr _ (Nat.le_of_lt_succ hjn)]
-    exact hold j hj p (layerPlaquettes_stepSeq_subset Ω (Nat.le_of_lt_succ hjn) hj hp) hpW
-  · -- the layer `n + 1`: the data are `M(V_n)`
-    rw [Data.dataPlaqField_afterStep_succ]
-    exact hnew p hp hpW
-  · -- no layers above `n + 1`
-    rw [layerPlaquettes_stepSeq_eq_empty Ω hjn] at hp
-    exact absurd hp (notMem_empty p)
+    IsRegularData hr (ℓ.stepSeq hLR Ω) W (Data.afterStep hr n hk V Vn) ε₁ :=
+  isLayerRegularData_stepSeq_afterStep (δ := fun _ ↦ ε₁) Ω hold hnew
 
 end Label
 
@@ -143,19 +131,39 @@ theorem plaqDev_stepAverage_le_of_plaquetteTestProduct_ne_zero
   CubeTestParams.plaqDev_le_of_testProduct_ne_zero hM₁ hM₂ (by omega) hκ hε₀ hε
     (.inl hc) htest hcX hp
 
+/-- **The plaquettes of the data of the new layer of a step whose plaquette tests pass** (Core, the
+proof of `lem:old-tests`(ii), "The data", and of `prop:history-regular`(i), "The top layer"): if the
+plaquette tests of a step to the region `Ω_{n+1}` do not vanish at `V_n` on the cubes of
+`Ω^{∼2}_{n+1}`, the plaquettes of `V_{n+1} = M(V_n)` of the data of the layer `n + 1` of the
+sequence of the step are at most `2 (1 + κ_s) ε_{n+1}`.  Such a plaquette has a corner `z` in
+`Ω_{n+1}`; the cube `□''` of `𝗌_{n+1}` of `z` is a tested cube, and the corners of the plaquette lie
+in `□''^∼`.  `prop:regular-averages`(ii) is applied with the smallness of the threshold of the
+tests or with that of the regularity constant `a^v_0` of the minimisers of the cubes
+(`CubeTestParams.plaqDev_le_of_testProduct_ne_zero`). -/
+theorem plaqDev_stepAverage_le_of_mem_layerPlaquettes
+    (hM₁ : H.cubeTest.M₁ ≤ C.L ^ H.cubeTest.eMc) (hM₂ : H.cubeTest.eMc ≤ C.eM₂)
+    (hR : 7 ≤ C.R (n + 1)) (hκ : 0 < H.κs) (hε₀ : H.ε (n + 1) ≠ 0) (hε : H.ε (n + 1) ≠ ⊤)
+    (hc : (1 + H.κs) * (H.ε (n + 1)).toReal ≤ regAvgSmallConst G H.cubeTest.r C.L ∨
+      0 ≤ H.cubeTest.a₀v ∧ H.cubeTest.a₀v ≤ regAvgSmallConst G H.cubeTest.r C.L)
+    {ℓ : Label C n} {hLR : 27 < 8 * C.L * C.R (n + 1)} (Ω : ℓ.newRegions hk)
+    {Vn : GField G (C.cellNum n)}
+    (htest : H.plaquetteTestProduct n hk (ℓ.stepTestRegion Ω) Vn ≠ 0)
+    {p : Site (C.cellNum (n + 1)) × Fin 4 × Fin 4}
+    (hp : p ∈ (ℓ.stepSeq hLR Ω).layerPlaquettes (n + 1) hk) :
+    (plaqDev (stepAverage C.toScales H.cubeTest.hr n hk Vn) p : ℝ) ≤
+      2 * ((1 + H.κs) * (H.ε (n + 1)).toReal) := by
+  obtain ⟨hlt, ⟨z, hz, hzΩ⟩, -⟩ := (ℓ.stepSeq hLR Ω).mem_layerPlaquettes.1 hp
+  rw [Label.stepSeq_Ω_succ] at hzΩ
+  exact CubeTestParams.plaqDev_le_of_testProduct_ne_zero hM₁ hM₂ hR hκ hε₀ hε hc htest
+    (cubeOf_mem_inner_unionSites (C.s_side_dvd_r hk)
+      (Label.unionSites_region_subset_stepTestRegion ℓ Ω hzΩ))
+    (C.plaqCornerSites_subset_cubeSupport_cubeOf hlt.ne hz)
+
 end HistoryTests
 
 namespace HistoryTests
 
 variable {G : GaugeGroup N} {C : CubeSystem} {H : HistoryTests C G}
-
-/-- Under the hypotheses on the numbers, `ε_{n+1}` does not vanish: `0 < ε_n ≤ 2 ε_{n+1}`. -/
-theorem OldTestsNumbers.ε_succ_ne_zero {O : OldTestsConstants} {n : ℕ}
-    (h : H.OldTestsNumbers O n) : H.ε (n + 1) ≠ 0 := by
-  intro h0
-  have := h.ε_le_two_mul_succ
-  rw [h0, mul_zero, nonpos_iff_eq_zero] at this
-  exact h.ε_pos.ne' this
 
 /-- **The threshold of the plaquette tests is small**: `(1 + κ_s) ε_{n+1} ≤ (5/4) c₈`, by
 `ε_{n+1} ≤ 2 ε_n ≤ c₈` and `κ_s ≤ ¼`. -/
@@ -195,17 +203,9 @@ theorem newDataRegular_of_c₈_le (hM₁ : H.cubeTest.M₁ ≤ C.L ^ H.cubeTest.
   generalize W.sites = Ws at hold ⊢
   rw [Label.toDomainSeq_step]
   refine Label.isRegularData_stepSeq_afterStep σ.region hold fun p hp _ ↦ ?_
-  obtain ⟨hlt, ⟨z, hz, hzΩ⟩, -⟩ := (ℓ.stepSeq hLR σ.region).mem_layerPlaquettes.1 hp
-  rw [Label.stepSeq_Ω_succ] at hzΩ
-  have hα := hnum.one_add_κs_mul_ε_succ_le.trans hc
-  -- the tested cube of the corner
-  have hcX : (C.s (n + 1) hk).cubeOf z ∈ (C.s (n + 1) hk).inner (ℓ.stepTestRegion σ.region) :=
-    cubeOf_mem_inner_unionSites (C.s_side_dvd_r hk)
-      (Label.unionSites_region_subset_stepTestRegion ℓ σ.region hzΩ)
-  exact (H.plaqDev_stepAverage_le_of_plaquetteTestProduct_ne_zero hM₁ hnum.eMc_le_eM₂
-    (by have := hnum.fifty_le_R; omega) hnum.κs_pos hnum.ε_succ_ne_zero hnum.ε_succ_ne_top hα
-    htest hcX
-    (C.plaqCornerSites_subset_cubeSupport_cubeOf hlt.ne hz)).trans
+  exact (H.plaqDev_stepAverage_le_of_mem_layerPlaquettes hM₁ hnum.eMc_le_eM₂
+    (by have := hnum.fifty_le_R; omega) hnum.κs_pos hnum.ε_succ_ne_zero hnum.ε_succ_ne_top
+    (.inl (hnum.one_add_κs_mul_ε_succ_le.trans hc)) σ.region htest hp).trans
     (hreg.toOldTestsParams.two_mul_ε_succ_le_newDataConstant hnum)
 
 end OldTestsConstants
