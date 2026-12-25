@@ -321,6 +321,7 @@ public import CoreLean.WilsonLoop.Core.ConeAveragesInBall
 public import CoreLean.WilsonLoop.Core.ConeMeanTransports
 public import CoreLean.WilsonLoop.Core.ConfigFamily
 public import CoreLean.WilsonLoop.Core.ConfigLog
+public import CoreLean.WilsonLoop.Core.ConnectedPieces
 public import CoreLean.WilsonLoop.Core.ConstantFieldsOne
 public import CoreLean.WilsonLoop.Core.ConstantShift
 public import CoreLean.WilsonLoop.Core.ConstituentPot
@@ -1674,6 +1675,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.SpecialLinear
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.Indicator
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.RestrictScalars
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.SignedPerm
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Group.FinsetCover
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Group.StepSum
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.PosPart
@@ -1932,6 +1934,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Component
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamiliesMeeting
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsIn
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsInCount
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
 public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Image
 public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Lattice.Fold
