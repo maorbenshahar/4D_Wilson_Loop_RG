@@ -129,6 +129,33 @@ theorem eqOnBlock_of_forall_mem_bondsMeeting {Y : Finset (Site S.size)}
 
 end Scales
 
+/-! ### The gauge fixing of a step -/
+
+namespace DomainSeq
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {S : Scales}
+  {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} {hG : G.LieInput}
+  {𝔱 : TransportRule G S} {a₀v a₁v : ℝ} {n : ℕ} {hn : n + 1 ≤ S.k} {V : Data G S}
+
+/-- **The gauge fixing of a step reads the moved field on the bonds meeting `Ω_{n+1}` only**
+(Core, `eq:fluctuation-weight`; the proof of `lem:deviation-test-action`: "The transports of `V_n`
+in the blocks of the points of `𝖯_𝒪` are formed with bonds of `𝖻(𝒪)`"): if a field `F` agrees
+with the moved field `e^{iB'}V^{(n)}` there, then `𝐆(Γ_{n+1}, e^{iB'}V^{(n)}) = 𝐆(Γ_{n+1}, F)`,
+`Γ_{n+1}` the points of `T^{(n+1)}` in `Ω_{n+1}`: the transports at these points read the bonds of
+their blocks (`TransportRule.transport_congr`), which meet `Ω_{n+1}`. -/
+theorem stepGaugeFixing_eq_of_forall_mem_bondsMeeting {g : ℝ} {A : D.StepFluct hG n hn}
+    {F : GField G (S.cellNum n)}
+    (h : ∀ b ∈ S.bondsMeeting n (by omega) (D.Ω (n + 1)),
+      D.stepMovedField hr hG 𝔱 a₀v a₁v n hn V g A b.1 b.2 = F b.1 b.2) :
+    D.stepGaugeFixing hr hG 𝔱 a₀v a₁v n hn V g A =
+      𝔱.gaugeFixingFunction n hn ((S.cells (n + 1) hn).pointsIn (D.Ω (n + 1))) F :=
+  TransportRule.gaugeFixingFunction_congr _ _ fun z hz ↦
+    TransportRule.transport_congr _ n hn _ _ z
+      (Scales.eqOnBlock_of_forall_mem_bondsMeeting (D.isUnion_cells hn)
+        (CubeGrid.mem_pointsIn.1 (Scales.mem_offCentrePoints.1 hz).1) h)
+
+end DomainSeq
+
 /-! ### The moved field at the coordinates of a field -/
 
 namespace MinimiserConstants
@@ -284,7 +311,8 @@ blocks of the points of `𝖯_𝒪` are formed with bonds of `𝖻(𝒪)`"): wit
 `exists_stepMovedField_unitBondLog_eq` and in its setting,
 `𝐆(Γ_{n+1}, e^{iB'}V^{(n)}) = 𝐆(Γ_{n+1}, V')` at the coordinates `B̃` of `V'`, `Γ_{n+1}` the points
 of `T^{(n+1)}` in `𝒪 = Ω_{n+1}`: the mean transports at these points read the bonds of their
-blocks (`TransportRule.transport_congr`), which meet `𝒪`, where the two fields agree. -/
+blocks, which meet `𝒪`, where the two fields agree
+(`DomainSeq.stepGaugeFixing_eq_of_forall_mem_bondsMeeting`). -/
 theorem IsMinimalOrbit.exists_stepGaugeFixing_unitBondLog_eq (h : K.IsMinimalOrbit hr hG) :
     ∃ c > (0 : ℝ), ∀ ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R]
       (D : DomainSeq S e he R), K.Fits D → K.eM₁ ≤ S.mT + S.k → ∀ ⦃n : ℕ⦄ (hn : n + 1 ≤ S.k),
@@ -305,11 +333,8 @@ theorem IsMinimalOrbit.exists_stepGaugeFixing_unitBondLog_eq (h : K.IsMinimalOrb
           ((S.cells (n + 1) hn).pointsIn (D.Ω (n + 1))) V' := by
   obtain ⟨c, hc, hmove⟩ := h.exists_stepMovedField_unitBondLog_eq
   refine ⟨c, hc, fun S e he R _ D hK heM₁ n hn hΩ V hV V' hfix havg hclose ↦ ?_⟩
-  have hmv := hmove D hK heM₁ hn hΩ hV hfix havg hclose
-  refine TransportRule.gaugeFixingFunction_congr _ _ fun z hz ↦
-    TransportRule.transport_congr _ n hn _ _ z
-      (Scales.eqOnBlock_of_forall_mem_bondsMeeting (D.isUnion_cells hn) ?_ hmv)
-  exact (CubeGrid.mem_pointsIn.1 (Scales.mem_offCentrePoints.1 hz).1)
+  exact DomainSeq.stepGaugeFixing_eq_of_forall_mem_bondsMeeting
+    (hmove D hK heM₁ hn hΩ hV hfix havg hclose)
 
 end MinimiserConstants
 

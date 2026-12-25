@@ -19,7 +19,9 @@ In the setting of `lem:deviation-test-action` (`HistoryTests.DeviationTestSettin
   in the blocks of a bond `c' ∈ 𝖼(𝒪)`, where `M(V_n) = M(V^{(n)})` at `c'`, the plaquettes of both
   fields are at most `2 √N B₃ ε''` and their transports within `ε_n` of `id`.
 * Its named steps: `DeviationTestSetting.mem_regularFields` (`U ∈ 𝔘(2 B₃ a)`),
-  `DeviationTestSetting.isRegularData_deviationSeq_averages` (the data of `𝒮` are regular),
+  `DeviationTestSetting.isRegularData_averages_of_Ω_subset` (the averages of `U` are regular for
+  every sequence inside `Σ_1 ⊃ ⋯ ⊃ Σ_n ⊃ 𝒪`) and `isRegularData_deviationSeq_averages` (for `𝒮`),
+  `bondsMeeting_deviationDomain_subset_bondsWithin` (`𝖻(𝒪)` lies in `H`),
   `DeviationTestSetting.isStepSetting` and `DeviationTestSetting.isStepSetting_bStar` (the sequence
   of the cube is the setting of a step, with `ε₁ = ε''` and `ε₁ = b_⋆`),
   `DeviationTestSetting.averages_succ_apply`, `DeviationTestSetting.stepAverage_eq`,
@@ -224,6 +226,21 @@ theorem bondCells_subset_deviationCubes {c : (C.s (n + 1) hk).Idx} (hR : 8 ≤ C
   rcases Scales.mem_bondCells.1 hx with h | h <;> rw [h]
   exacts [hends.1, hends.2]
 
+/-- **The bonds of `T^{(n)}` meeting `𝒪` lie in `H`** (Core, the proof of
+`lem:deviation-test-action`, "The coordinates": "Every bond of `𝖻(𝒪)` lies in such a set `B¹(c)`"),
+for `R_{n+1} ≥ 8`: a bond of `𝖻(𝒪)` lies in the two blocks of the bond of `T^{(n+1)}` at its first
+end (`Scales.mem_bondPts_parent`), a bond of `𝖼(𝒪)` (`Scales.mem_bondsMeeting_succ_parent`), whose
+blocks lie in `H` (`bondCells_subset_deviationCubes`). -/
+theorem bondsMeeting_deviationDomain_subset_bondsWithin {c : (C.s (n + 1) hk).Idx}
+    (hR : 8 ≤ C.R (n + 1)) :
+    C.bondsMeeting n hk.le (deviationDomain hk c) ⊆ C.bondsWithin n hk.le (deviationHull hk c) := by
+  intro b hb
+  have hc' := Scales.mem_bondsMeeting_succ_parent (hn := hk) (isUnion_deviationDomain hk c) hb
+  have hH :=
+    (bondCells_subset_deviationCubes hR hc').trans (deviationCubes_subset_deviationHull hk c)
+  obtain ⟨h₁, h₂⟩ := Scales.mem_bondPts_parent hk b
+  exact Scales.mem_bondsWithin.2 ⟨hH (CubeGrid.mem_pointsIn.1 h₁), hH (CubeGrid.mem_pointsIn.1 h₂)⟩
+
 end HistoryTests
 
 namespace HistoryTests
@@ -323,13 +340,16 @@ theorem eqOnBondsIn_fieldAverage :
 
 /-! #### The configuration `Ũ` of the sequence of the cube -/
 
-/-- **The data of `𝒮` are regular with the constant `ε''`** (Core, the proof of
-`lem:deviation-test-action`, "The sequence of the cube", `lem:two-minimisers`(i)): the plaquettes of
-`U` are at most `2 B₃ a (a₀/a_j)²` in the layers `j ≤ n` of `Σ`, so at most
-`2 L² B₃ a (a₀/a_j)²` in the domain of every index `j` of `𝒮`, `𝒪` lying in `Σ_n`; and
-`L² · 2 L² B₃ a ≤ c₂`. -/
-theorem isRegularData_deviationSeq_averages (ha : DeviationExplicitConstants K Q a)
-    (h𝒮 : IsDeviationSeq K D 𝒮 c) :
+/-- **The averages of `U` are regular with the constant `ε''` for every sequence inside
+`Σ_1 ⊃ ⋯ ⊃ Σ_n ⊃ 𝒪`** (Core, the proof of `lem:deviation-test-action`, "The sequence of the cube",
+`lem:two-minimisers`(i)): for a sequence `𝒮'` with `𝒮'_j ⊆ Σ_j` for `j ≤ n`, `𝒮'_{n+1} ⊆ 𝒪` and
+`𝒮'_{n+2} = ∅`, the plaquettes of `U` are at most `2 B₃ a (a₀/a_j)²` in the layers `j ≤ n` of
+`Σ`, so at most `2 L² B₃ a (a₀/a_j)²` in the domain of every index `j` of `𝒮'`, `𝒪` lying in
+`Σ_n`; and `L² · 2 L² B₃ a ≤ c₂`.  The sequence `𝒮` of the cube and its old sequence
+`Σ_1 ⊃ ⋯ ⊃ Σ_n` are two such. -/
+theorem isRegularData_averages_of_Ω_subset (ha : DeviationExplicitConstants K Q a)
+    {𝒮 : DomainSeq C.toScales C.eM C.eM_le_mT 27} (h₁ : ∀ j ≤ n, 𝒮.Ω j ⊆ D.Ω j)
+    (h₂ : 𝒮.Ω (n + 1) ⊆ deviationDomain hk c) (h₃ : 𝒮.Ω (n + 2) = ∅) :
     IsRegularData hr 𝒮 univ (Data.averages hr (U'.extend V'.background))
       (deviationEps L K.B₃ a) := by
   have hL : C.L = L := hS.fits.L_eq
@@ -348,23 +368,32 @@ theorem isRegularData_deviationSeq_averages (ha : DeviationExplicitConstants K Q
     (by have := ha.two_mul_le_c₂; nlinarith) fun j hj x ν ρ hx ↦ by
       have hx' := hx.trans inter_subset_right
       rcases lt_trichotomy j (n + 1) with hj' | rfl | hj'
-      · rw [h𝒮.Ω_eq j (by omega)] at hx'
-        refine (hbound j (by omega) x ν ρ hx').trans ?_
+      · refine (hbound j (by omega) x ν ρ (hx'.trans (h₁ j (by omega)))).trans ?_
         calc K.B₃ * (2 * a) * (C.spacing 0 / C.spacing j) ^ 2
             = 1 * (2 * K.B₃ * a * (C.spacing 0 / C.spacing j) ^ 2) := by ring
           _ ≤ (C.L : ℝ) ^ 2 * (2 * K.B₃ * a * (C.spacing 0 / C.spacing j) ^ 2) :=
             mul_le_mul_of_nonneg_right hL1 (by positivity)
           _ = _ := by ring
-      · rw [h𝒮.Ω_succ] at hx'
-        refine (hbound n le_rfl x ν ρ (hx'.trans ((deviationDomain_subset_deviationHull hk c).trans
-          (hS.hull_subset n le_rfl)))).trans (le_of_eq ?_)
+      · refine (hbound n le_rfl x ν ρ ((hx'.trans h₂).trans
+          ((deviationDomain_subset_deviationHull hk c).trans (hS.hull_subset n le_rfl)))).trans
+          (le_of_eq ?_)
         rw [← C.toScales.spacing_zero_div_succ_sq_mul n]
         ring
       · have hx'' := hx' (mem_plaqCorners_self x ν ρ)
-        exact absurd (𝒮.Ω_anti (show n + 2 ≤ j by omega) hx'') (by simp [h𝒮.Ω_succ_succ])
+        exact absurd (𝒮.Ω_anti (show n + 2 ≤ j by omega) hx'') (by simp [h₃])
   convert h using 1
   rw [deviationEps]
   ring
+
+/-- **The data of `𝒮` are regular with the constant `ε''`** (Core, the proof of
+`lem:deviation-test-action`, "The sequence of the cube", `lem:two-minimisers`(i)):
+`isRegularData_averages_of_Ω_subset` for the sequence of the cube. -/
+theorem isRegularData_deviationSeq_averages (ha : DeviationExplicitConstants K Q a)
+    (h𝒮 : IsDeviationSeq K D 𝒮 c) :
+    IsRegularData hr 𝒮 univ (Data.averages hr (U'.extend V'.background))
+      (deviationEps L K.B₃ a) :=
+  hS.isRegularData_averages_of_Ω_subset ha (fun j hj ↦ (h𝒮.Ω_eq j hj).le)
+    h𝒮.Ω_succ.le h𝒮.Ω_succ_succ
 
 /-- **The sequence of the cube with its data is the setting of a step** (Core, the proof of
 `lem:deviation-test-action`, "The sequence of the cube": "with the old sequence

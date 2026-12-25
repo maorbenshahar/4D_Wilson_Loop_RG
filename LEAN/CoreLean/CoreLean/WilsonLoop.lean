@@ -1485,6 +1485,7 @@ public import CoreLean.WilsonLoop.Core.StepMoveField
 public import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
 public import CoreLean.WilsonLoop.Core.StepMovedFieldLog
 public import CoreLean.WilsonLoop.Core.StepNumbersBound
+public import CoreLean.WilsonLoop.Core.StepOldBackground
 public import CoreLean.WilsonLoop.Core.StepOperators
 public import CoreLean.WilsonLoop.Core.StepOperatorsTransport
 public import CoreLean.WilsonLoop.Core.StepOperatorsWithAnalytic

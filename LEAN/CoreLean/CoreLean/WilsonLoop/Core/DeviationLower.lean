@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.DeviationSize
-public import CoreLean.WilsonLoop.Core.StepMovedFieldLog
+public import CoreLean.WilsonLoop.Core.StepOldBackground
 public import CoreLean.WilsonLoop.Core.UnitLattice
 
 /-!
@@ -42,7 +42,10 @@ at most `C_V ‖B̃‖_∞ β̃² ≤ ¼ γ₀ β̃²` by `lem:remainder-local`,
   `HistoryTests.exists_action_stepOldBackground_eq`,
   `HistoryTests.exists_gaugeFixingFunction_eq_stepGaugeFixing`: the three terms of
   `eq:deviation-expansion` are those of the remainder `DomainSeq.stepActionRemainder` of the step
-  of `𝒮` at `g = 1` and `A = B̃` (the second not yet proved).
+  of `𝒮` at `g = 1` and `A = B̃`; the last two through
+  `HistoryTests.exists_stepMovedField_deviationFluct_eq`, `e^{iB'}V^{(n)} = V_n` on `𝖻(𝒪)`
+  (`thm:fluctuation-coordinates`(ii)), and `DomainSeq.IsStepSetting.action_stepOldBackground_eq`
+  (`Core/StepOldBackground.lean`).
 * `HistoryTests.exists_abs_deviationRemainder_le`: `|Σ_Y ½ ⟨B̃, 𝒬(Y; B̃) B̃⟩| ≤ C_V b_⋆ β̃²`
   (`eq:deviation-expansion` with `lem:remainder-local`,
   `DomainSeq.exists_abs_stepActionRemainder_one_le`).
@@ -310,24 +313,18 @@ theorem deviationUnitForm_eq_stepGaussForm {H : HistoryTests C G} {K : Minimiser
   · rw [DomainSeq.stepGaussForm]
     congr 1
 
-/-- **The action of `U` is that of `U_n(e^{iB'}V^{(n)})`** (Core, the proof of
-`lem:deviation-test-action`, "The action and the gauge fixing": "The configuration `U` is a minimal
-configuration of the sequence `Σ_1 ⊃ ⋯ ⊃ Σ_n` for the data with the field `e^{iB'}V^{(n)}` on
-`𝖻(𝒪)` and `V^{(n)}` on the other bonds of the layer `n`, and all the minimal configurations for
-given data have the same action"): for the numbers `K` of the minimiser there is an upper bound
-`b₁ > 0` on `b_⋆` such that in the setting of the lemma, if `‖V_n(b) V^{(n)}(b)⁻¹ - id‖ ≤ b_⋆/2` on
-`𝖻(𝒪)`, then `A(U) = A(U_n(e^{iB'}V^{(n)}))`, `U_n` the minimal configuration of the old sequence
-of the step of `𝒮` (`DomainSeq.stepOldBackground`) at the coordinates `B̃` and the coupling `1`.
-
-The Core's argument: `U` is a minimal configuration of `Σ_1 ⊃ ⋯ ⊃ Σ_n` for its own averages
-(`prop:comparison`(i)), which are the data of the old sequence of `𝒮` on the layers `j < n`; on
-the layer `n` they are `V_n = e^{iB'}V^{(n)}` on `𝖻(𝒪)` (`thm:fluctuation-coordinates`(ii),
-`eq:deviation-coordinates`, `exists_fluctCoord_logChartAt_eq`) and `V^{(n)} = V_n` on the other
-bonds of the layer `n` of `𝒮` (`DeviationTestSetting.deviationField_apply_of_mem_bondsWithin`);
-the minimal configurations of given data have the same action (`thm:minimiser`). -/
-theorem exists_action_stepOldBackground_eq [ConnectedSpace G.carrier]
-    (K : MinimiserConstants G r L) :
-    ∃ b₁ > 0,
+/-- **The field `e^{iB'}V^{(n)}` is `V_n` on `𝖻(𝒪)`** (Core, the proof of
+`lem:deviation-test-action`, "The coordinates": "`Theorem thm:fluctuation-coordinates`(ii), in the
+case of a step with `W = M(V_n)` on `𝖼(𝒪)`, gives a function `B̃` on `𝖻^*(𝒪)` with values in `𝔤` and
+`V_n = Ψ(W, B̃) = e^{iB'}V^{(n)}` on `𝖻(𝒪)`"): for the numbers `K` of the minimiser there is an
+upper bound `b₀ > 0` on `b_⋆` such that in the setting of the lemma, if
+`‖V_n(b) V^{(n)}(b)⁻¹ - id‖ ≤ b_⋆/2` on `𝖻(𝒪)`, the moved field of the step of `𝒮` at the
+coordinates `B̃` of `eq:deviation-coordinates` and the coupling `1` is `V_n` on `𝖻(𝒪)`
+(`MinimiserConstants.IsMinimalOrbit.exists_stepMovedField_unitBondLog_eq` with `V' = V_n`): `V_n`
+is `M^n(U)`, the data of `𝒮`, on the fixed bonds, which lie in `H`, `M(V_n) = M^{n+1}(U)` on
+`𝖼(𝒪)`, and `V_n` is within `b_⋆/2` of `V^{(n)}` on `𝖻^*(𝒪)`. -/
+theorem exists_stepMovedField_deviationFluct_eq (K : MinimiserConstants G r L) :
+    ∃ b₀ > 0,
       ∀ {C : CubeSystem} {H : HistoryTests C G} {eMc n : ℕ} {ℓ : Label C n} {hk : n < C.k}
       {Q : LocalisedBackgroundConstants} {a : ℝ} {P Q' : Finset (C.s (n + 1) hk).Idx}
       {c : (C.s (n + 1) hk).Idx} {Vn : GField G (C.cellNum n)}
@@ -335,57 +332,27 @@ theorem exists_action_stepOldBackground_eq [ConnectedSpace G.carrier]
       {U' : SupportField G (univ : Finset (Site C.size))}
       {𝒮 : DomainSeq C.toScales C.eM C.eM_le_mT 27},
       H.DeviationTestSetting ℓ K hr hG eMc Q a P Q' c Vn D V' U' → IsDeviationSeq K D 𝒮 c →
-      DeviationExplicitConstants K Q a → deviationBStar N L K.B₃ a ≤ b₁ →
+      DeviationExplicitConstants K Q a → deviationBStar N L K.B₃ a ≤ b₀ →
       bondsDeviation (C.bondsMeeting n hk.le (deviationDomain hk c)) Vn
           (H.deviationField hk hr hG K 𝒮 (U'.extend V'.background)) ≤
         ENNReal.ofReal (deviationBStar N L K.B₃ a / 2) →
-      (action (𝒮.stepOldBackground hr hG H.𝔱 K.a₀v K.a₁v n hk
-          (Data.averages hr (U'.extend V'.background)) 1
-          (H.deviationFluct hk hr hG K 𝒮 Vn (U'.extend V'.background))).toConfig).re =
-        regionAction 1 (plaquettesIn univ) (U'.extend V'.background).toConfig := by
-  sorry
-
-/-- **`𝐆(𝖯_𝒪, V_n) = 𝐆(Γ_{n+1}, e^{iB'}V^{(n)})`** (Core, the proof of
-`lem:deviation-test-action`, "The action and the gauge fixing": "The transports of `V_n` in the
-blocks of the points of `𝖯_𝒪` are formed with bonds of `𝖻(𝒪)`"): for the numbers `K` of the
-minimiser there is an upper bound `b₂ > 0` on `b_⋆` such that in the setting of the lemma, if
-`‖V_n(b) V^{(n)}(b)⁻¹ - id‖ ≤ b_⋆/2` on `𝖻(𝒪)`, the gauge-fixing function of `V_n` at the points
-`𝖯_𝒪 = Γ_{n+1}` of `T^{(n+1)}` in `𝒪` is that of the field `e^{iB'}V^{(n)}` of the step of `𝒮` at
-the coordinates `B̃` and the coupling `1` (`DomainSeq.stepGaugeFixing`).
-
-The Core's argument: the field `e^{iB'}V^{(n)}` is `V_n` on `𝖻(𝒪)`
-(`thm:fluctuation-coordinates`(ii), `exists_fluctCoord_logChartAt_eq`, with `B̃` the logarithms
-`eq:deviation-coordinates`), and the transports of the mean rule at the points of `𝖯_𝒪` read the
-bonds of their blocks only, which lie in `𝖻(𝒪)`. -/
-theorem exists_gaugeFixingFunction_eq_stepGaugeFixing (K : MinimiserConstants G r L) :
-    ∃ b₂ > 0,
-      ∀ {C : CubeSystem} {H : HistoryTests C G} {eMc n : ℕ} {ℓ : Label C n} {hk : n < C.k}
-      {Q : LocalisedBackgroundConstants} {a : ℝ} {P Q' : Finset (C.s (n + 1) hk).Idx}
-      {c : (C.s (n + 1) hk).Idx} {Vn : GField G (C.cellNum n)}
-      {D : DomainSeq C.toScales C.eM C.eM_le_mT 27} {V' : Data G C.toScales}
-      {U' : SupportField G (univ : Finset (Site C.size))}
-      {𝒮 : DomainSeq C.toScales C.eM C.eM_le_mT 27},
-      H.DeviationTestSetting ℓ K hr hG eMc Q a P Q' c Vn D V' U' → IsDeviationSeq K D 𝒮 c →
-      DeviationExplicitConstants K Q a → deviationBStar N L K.B₃ a ≤ b₂ →
-      bondsDeviation (C.bondsMeeting n hk.le (deviationDomain hk c)) Vn
-          (H.deviationField hk hr hG K 𝒮 (U'.extend V'.background)) ≤
-        ENNReal.ofReal (deviationBStar N L K.B₃ a / 2) →
-      H.𝔱.gaugeFixingFunction n hk (cubeGaugePoints hk c) Vn =
-        𝒮.stepGaugeFixing hr hG H.𝔱 K.a₀v K.a₁v n hk (Data.averages hr (U'.extend V'.background)) 1
-          (H.deviationFluct hk hr hG K 𝒮 Vn (U'.extend V'.background)) := by
+      ∀ b ∈ C.bondsMeeting n hk.le (deviationDomain hk c),
+        𝒮.stepMovedField hr hG H.𝔱 K.a₀v K.a₁v n hk (Data.averages hr (U'.extend V'.background)) 1
+          (H.deviationFluct hk hr hG K 𝒮 Vn (U'.extend V'.background)) b.1 b.2 = Vn b.1 b.2 := by
   by_cases hK : K.IsMinimalOrbit hr hG
   swap
   · exact ⟨1, one_pos, fun hS ↦ absurd hS.minimiserSetting.isMinimalOrbit hK⟩
-  obtain ⟨b₂, hb₂, hgf⟩ := hK.exists_stepGaugeFixing_unitBondLog_eq
-  refine ⟨b₂, hb₂, fun {C H eMc n ℓ hk Q a P Q' c Vn D V' U' 𝒮} hS h𝒮 ha hb hcl ↦ ?_⟩
+  obtain ⟨b₀, hb₀', hmove⟩ := hK.exists_stepMovedField_unitBondLog_eq
+  refine ⟨b₀, hb₀', fun {C H eMc n ℓ hk Q a P Q' c Vn D V' U' 𝒮} hS h𝒮 ha hb hcl ↦ ?_⟩
   have hset := hS.isStepSetting_bStar ha h𝒮
   have hb₀ := ha.bStar_nonneg
   unfold deviationFluct
   simp only [deviationField] at hcl ⊢
   rw [hS.𝔱_eq] at hcl ⊢
-  rw [hgf 𝒮 h𝒮.fits hS.minimiserSetting.eM₁_le hk h𝒮.Ω_succ_succ
-    (hset.isRegularData.mono hb) ?_ ?_ ?_, h𝒮.Ω_succ]
-  · rfl
+  intro x hx
+  rw [← h𝒮.Ω_succ] at hx
+  refine hmove 𝒮 h𝒮.fits hS.minimiserSetting.eM₁_le hk h𝒮.Ω_succ_succ
+    (hset.isRegularData.mono hb) ?_ ?_ ?_ x hx
   · -- `V_n = M^n(U)` on the bonds within the blocks of `𝖼(𝒪)`, which lie in `H`
     intro c' hc' b hb' _
     rw [h𝒮.Ω_succ] at hc'
@@ -406,6 +373,113 @@ theorem exists_gaugeFixingFunction_eq_stepGaugeFixing (K : MinimiserConstants G 
       ((bondDeviation_le_bondsDeviation (Scales.stepStarBonds_subset _ _ _ hb')).trans
         (hcl.trans (ENNReal.ofReal_le_ofReal ?_)))
     linarith
+
+/-- **The action of `U` is that of `U_n(e^{iB'}V^{(n)})`** (Core, the proof of
+`lem:deviation-test-action`, "The action and the gauge fixing": "The configuration `U` is a minimal
+configuration of the sequence `Σ_1 ⊃ ⋯ ⊃ Σ_n` for the data with the field `e^{iB'}V^{(n)}` on
+`𝖻(𝒪)` and `V^{(n)}` on the other bonds of the layer `n`, and all the minimal configurations for
+given data have the same action"): for the numbers `K` of the minimiser there is an upper bound
+`b₁ > 0` on `b_⋆` such that in the setting of the lemma, if `‖V_n(b) V^{(n)}(b)⁻¹ - id‖ ≤ b_⋆/2` on
+`𝖻(𝒪)`, then `A(U) = A(U_n(e^{iB'}V^{(n)}))`, `U_n` the minimal configuration of the old sequence
+of the step of `𝒮` (`DomainSeq.stepOldBackground`) at the coordinates `B̃` and the coupling `1`.
+
+The Core's argument: `U` is a minimal configuration of `Σ_1 ⊃ ⋯ ⊃ Σ_n` for its own averages
+(`prop:comparison`(i)), which are the data of the old sequence of `𝒮` on the layers `j < n`; on
+the layer `n` they are `V_n = e^{iB'}V^{(n)}` on `𝖻(𝒪)` (`thm:fluctuation-coordinates`(ii),
+`eq:deviation-coordinates`, `exists_fluctCoord_logChartAt_eq`) and `V^{(n)} = V_n` on the other
+bonds of the layer `n` of `𝒮` (`DeviationTestSetting.deviationField_apply_of_mem_bondsWithin`);
+the minimal configurations of given data have the same action (`thm:minimiser`).
+
+The proof here: `U` is critical for `Σ` and its data (`thm:minimiser`(ii)), hence for the old
+sequence `𝒮.truncate n` and its own averages (`IsCritical.of_Ω_subset`, `prop:comparison`(i)),
+which are regular for it (`DeviationTestSetting.isRegularData_averages_of_Ω_subset`);
+`thm:minimiser` holds for the old sequence (`IsMinimalOrbit.minimalOrbit_truncate`); and the moved
+field is `V_n = M^n(U)` on `𝖻(𝒪)` (`exists_stepMovedField_deviationFluct_eq`), so that
+`DomainSeq.IsStepSetting.action_stepOldBackground_eq` applies at the step of `𝒮`. -/
+theorem exists_action_stepOldBackground_eq (K : MinimiserConstants G r L) :
+    ∃ b₁ > 0,
+      ∀ {C : CubeSystem} {H : HistoryTests C G} {eMc n : ℕ} {ℓ : Label C n} {hk : n < C.k}
+      {Q : LocalisedBackgroundConstants} {a : ℝ} {P Q' : Finset (C.s (n + 1) hk).Idx}
+      {c : (C.s (n + 1) hk).Idx} {Vn : GField G (C.cellNum n)}
+      {D : DomainSeq C.toScales C.eM C.eM_le_mT 27} {V' : Data G C.toScales}
+      {U' : SupportField G (univ : Finset (Site C.size))}
+      {𝒮 : DomainSeq C.toScales C.eM C.eM_le_mT 27},
+      H.DeviationTestSetting ℓ K hr hG eMc Q a P Q' c Vn D V' U' → IsDeviationSeq K D 𝒮 c →
+      DeviationExplicitConstants K Q a → deviationBStar N L K.B₃ a ≤ b₁ →
+      bondsDeviation (C.bondsMeeting n hk.le (deviationDomain hk c)) Vn
+          (H.deviationField hk hr hG K 𝒮 (U'.extend V'.background)) ≤
+        ENNReal.ofReal (deviationBStar N L K.B₃ a / 2) →
+      (action (𝒮.stepOldBackground hr hG H.𝔱 K.a₀v K.a₁v n hk
+          (Data.averages hr (U'.extend V'.background)) 1
+          (H.deviationFluct hk hr hG K 𝒮 Vn (U'.extend V'.background))).toConfig).re =
+        regionAction 1 (plaquettesIn univ) (U'.extend V'.background).toConfig := by
+  by_cases hK : K.IsMinimalOrbit hr hG
+  swap
+  · exact ⟨1, one_pos, fun hS ↦ absurd hS.minimiserSetting.isMinimalOrbit hK⟩
+  obtain ⟨b₁, hb₁, hmv⟩ := exists_stepMovedField_deviationFluct_eq hr hG K
+  refine ⟨b₁, hb₁, fun {C H eMc n ℓ hk Q a P Q' c Vn D V' U' 𝒮} hS h𝒮 ha hb hcl ↦ ?_⟩
+  set U := U'.extend V'.background with hU
+  have hRM := hS.two_mul_L_le
+  -- `U` is critical for `Σ` and its data `V'` (`thm:minimiser`(ii))
+  have hcritD : IsCritical hr D univ hG K.a₀v V' (SupportField.restrict univ U) := by
+    rw [hU, SupportField.restrict_extend]
+    exact (hS.minimiserSetting.isMinimalOrbit.minimalOrbit_univ hS.fits).isCritical_of_isMinimal
+      (by linarith [ha.pos]) ha.two_mul_le_a₁v hS.isRegularData hS.isMinimal
+  -- `prop:comparison`(i): so it is for the old sequence `Σ_1 ⊃ ⋯ ⊃ Σ_n` of `𝒮` and its own averages
+  have hΩ : ∀ j, (𝒮.truncate n).Ω j ⊆ D.Ω j := fun j ↦ by
+    by_cases hj : j ≤ n
+    · simpa [DomainSeq.truncate, hj] using (h𝒮.Ω_eq j hj).le
+    · simp [DomainSeq.truncate, hj]
+  have hcrit := hcritD.of_Ω_subset hΩ hRM hRM
+    ((𝒮.truncate n).restrict_univ_mem_fieldsWithData_averages hr U)
+  -- whose averages are regular for it with the constant `ε''`
+  have hreg := hS.isRegularData_averages_of_Ω_subset ha (𝒮 := 𝒮.truncate n)
+    (fun j _ ↦ hΩ j) (by simp [DomainSeq.truncate]) (by simp [DomainSeq.truncate])
+  rw [regionAction_plaquettesIn_univ, weightedAction_one]
+  refine (hS.isStepSetting ha h𝒮).action_stepOldBackground_eq hS.L_le_pow_eMc
+    ha.deviationEps_le_a₁v (hS.minimiserSetting.isMinimalOrbit.minimalOrbit_truncate h𝒮.fits n)
+    (deviationEps_nonneg K.B₃_nonneg ha.pos.le) ha.deviationEps_le_a₁v hreg hcrit H.𝔱 ?_
+  -- the moved field is `V_n = M^n(U)` on `𝖻(𝒪)`
+  intro x hx
+  rw [h𝒮.Ω_succ] at hx
+  rw [hmv hS h𝒮 ha hb hcl x hx, Data.averages_apply_of_le hr _ hk.le]
+  exact (hS.fieldAverage_apply_of_mem_bondsWithin
+    (bondsMeeting_deviationDomain_subset_bondsWithin hS.eight_le_R hx)).symm
+
+/-- **`𝐆(𝖯_𝒪, V_n) = 𝐆(Γ_{n+1}, e^{iB'}V^{(n)})`** (Core, the proof of
+`lem:deviation-test-action`, "The action and the gauge fixing": "The transports of `V_n` in the
+blocks of the points of `𝖯_𝒪` are formed with bonds of `𝖻(𝒪)`"): for the numbers `K` of the
+minimiser there is an upper bound `b₂ > 0` on `b_⋆` such that in the setting of the lemma, if
+`‖V_n(b) V^{(n)}(b)⁻¹ - id‖ ≤ b_⋆/2` on `𝖻(𝒪)`, the gauge-fixing function of `V_n` at the points
+`𝖯_𝒪 = Γ_{n+1}` of `T^{(n+1)}` in `𝒪` is that of the field `e^{iB'}V^{(n)}` of the step of `𝒮` at
+the coordinates `B̃` and the coupling `1` (`DomainSeq.stepGaugeFixing`).
+
+The Core's argument: the field `e^{iB'}V^{(n)}` is `V_n` on `𝖻(𝒪)`
+(`thm:fluctuation-coordinates`(ii), `exists_stepMovedField_deviationFluct_eq`, with `B̃` the
+logarithms `eq:deviation-coordinates`), and the transports at the points of `𝖯_𝒪` read the bonds
+of their blocks only, which lie in `𝖻(𝒪)`
+(`DomainSeq.stepGaugeFixing_eq_of_forall_mem_bondsMeeting`). -/
+theorem exists_gaugeFixingFunction_eq_stepGaugeFixing (K : MinimiserConstants G r L) :
+    ∃ b₂ > 0,
+      ∀ {C : CubeSystem} {H : HistoryTests C G} {eMc n : ℕ} {ℓ : Label C n} {hk : n < C.k}
+      {Q : LocalisedBackgroundConstants} {a : ℝ} {P Q' : Finset (C.s (n + 1) hk).Idx}
+      {c : (C.s (n + 1) hk).Idx} {Vn : GField G (C.cellNum n)}
+      {D : DomainSeq C.toScales C.eM C.eM_le_mT 27} {V' : Data G C.toScales}
+      {U' : SupportField G (univ : Finset (Site C.size))}
+      {𝒮 : DomainSeq C.toScales C.eM C.eM_le_mT 27},
+      H.DeviationTestSetting ℓ K hr hG eMc Q a P Q' c Vn D V' U' → IsDeviationSeq K D 𝒮 c →
+      DeviationExplicitConstants K Q a → deviationBStar N L K.B₃ a ≤ b₂ →
+      bondsDeviation (C.bondsMeeting n hk.le (deviationDomain hk c)) Vn
+          (H.deviationField hk hr hG K 𝒮 (U'.extend V'.background)) ≤
+        ENNReal.ofReal (deviationBStar N L K.B₃ a / 2) →
+      H.𝔱.gaugeFixingFunction n hk (cubeGaugePoints hk c) Vn =
+        𝒮.stepGaugeFixing hr hG H.𝔱 K.a₀v K.a₁v n hk (Data.averages hr (U'.extend V'.background)) 1
+          (H.deviationFluct hk hr hG K 𝒮 Vn (U'.extend V'.background)) := by
+  obtain ⟨b₂, hb₂, hmv⟩ := exists_stepMovedField_deviationFluct_eq hr hG K
+  refine ⟨b₂, hb₂, fun {C H eMc n ℓ hk Q a P Q' c Vn D V' U' 𝒮} hS h𝒮 ha hb hcl ↦ ?_⟩
+  rw [DomainSeq.stepGaugeFixing_eq_of_forall_mem_bondsMeeting (F := Vn)
+    (by rw [h𝒮.Ω_succ]; exact hmv hS h𝒮 ha hb hcl), h𝒮.Ω_succ]
+  rfl
 
 /-- **The remainder of the expansion** (Core, the proof of `lem:deviation-test-action`, "The action
 and the gauge fixing", `eq:deviation-expansion` with `lem:remainder-local`(i), (iii), (v) and
