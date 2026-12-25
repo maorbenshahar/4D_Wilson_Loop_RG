@@ -275,6 +275,7 @@ public import CoreLean.WilsonLoop.Core.ComplexGaussian
 public import CoreLean.WilsonLoop.Core.ComplexGaussianBound
 public import CoreLean.WilsonLoop.Core.ComplexGaussianContinuous
 public import CoreLean.WilsonLoop.Core.ComplexGaussianHolomorphic
+public import CoreLean.WilsonLoop.Core.ComponentCubes
 public import CoreLean.WilsonLoop.Core.ComponentFactor
 public import CoreLean.WilsonLoop.Core.ComponentForm
 public import CoreLean.WilsonLoop.Core.ComponentGaugeAction
