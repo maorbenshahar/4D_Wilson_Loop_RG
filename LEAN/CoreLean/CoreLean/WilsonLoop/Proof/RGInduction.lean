@@ -702,6 +702,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- lem:third-link-identity: `U_{1,2}` at the sequence of the label, and the support of the
   -- constraint field `𝔟^{(0)}_{1,2}`
   have _ := @Label.RChoice.ChainHyp.principalConstraintField_label_eq_zero
+  -- the background of the term before the operation is a move of `U_{1,2}` by the expansion field
+  have _ := @Label.RChoice.ChainHyp.exists_background_eq_gauge
   -- def:gauged-move: the members of the chain at a pair are gauged moves (cor:chain-gauged,
   -- def:chain-pair): the axial gauge, the locality, the holomorphy, and the averages on the layers
   have _ := @DomainSeq.axialOnBlock_gaugedMove
