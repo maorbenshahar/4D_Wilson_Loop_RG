@@ -1429,6 +1429,7 @@ public import CoreLean.WilsonLoop.Core.TorusSymbolOn
 public import CoreLean.WilsonLoop.Core.TorusSymbolUnique
 public import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
 public import CoreLean.WilsonLoop.Core.TorusUnitDataTranslation
+public import CoreLean.WilsonLoop.Core.TouchComponents
 public import CoreLean.WilsonLoop.Core.TowerAverageSymbol
 public import CoreLean.WilsonLoop.Core.TowerChart
 public import CoreLean.WilsonLoop.Core.TowerChartAffine
@@ -1861,6 +1862,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Component
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamiliesMeeting
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsIn
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsInCount
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsInInter
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
 public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Image
 public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Lattice.Fold
