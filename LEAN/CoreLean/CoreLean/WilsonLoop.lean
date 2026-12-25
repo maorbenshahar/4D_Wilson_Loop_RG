@@ -1219,6 +1219,7 @@ public import CoreLean.WilsonLoop.Core.StageCoordinates
 public import CoreLean.WilsonLoop.Core.StageCovariance
 public import CoreLean.WilsonLoop.Core.StageData
 public import CoreLean.WilsonLoop.Core.StageGaugeAction
+public import CoreLean.WilsonLoop.Core.StageGaugeActionOfLabel
 public import CoreLean.WilsonLoop.Core.StageGaugeGroups
 public import CoreLean.WilsonLoop.Core.StageInvariance
 public import CoreLean.WilsonLoop.Core.StageLocality

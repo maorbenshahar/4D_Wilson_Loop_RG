@@ -65,7 +65,8 @@ component (`CoreTerm.integral_operationGaugeProduct_smul_eq`).
   which the action of `𝒢_j` is not defined in Lean; the chain which constructs the terms will define
   it, by `ũ` on every field (`Label.stageGaugeTransform` on the data of the label,
   `Label.stageOuterTransform` on the outer variables).  Until then (ii) enters as the named
-  hypothesis `IsStagesGaugeInvariant` (deviation ledger #477, assumed).  `StageGaugeAction` holds
+  hypothesis `IsStagesGaugeInvariant` (deviation ledger #477, assumed).  An action of the group of
+  the label on the fields gives it (`Core/StageGaugeActionOfLabel.lean`).  `StageGaugeAction` holds
   the first clause of (ii) and the facts of transport which the Core takes from the definition of
   `𝒢_j`; the second clause, on the effective action at the background, is not needed and not
   included.
