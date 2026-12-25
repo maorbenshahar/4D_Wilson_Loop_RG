@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.StepGaugeFixing
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.NormSq
 public import CoreLean.WilsonLoop.GaugeGroup.HaarChartVolume
 
 /-!
@@ -31,10 +32,10 @@ after a step uses (`lem:step-component-factor`).
   `lem:gauge-fixing-weight`(ii), `eq:gauge-fixing-weight`.
 * `CoreLean.WilsonLoop.exists_isHaarDensityRadius`: the radius `r_σ` exists.
 * `CoreLean.WilsonLoop.gaugeNormalisation_ge`, `CoreLean.WilsonLoop.gaugeNormalisation_le`:
-  the two bounds of `z(g, ε)` of `lem:gauge-fixing-weight`(i) (the upper bound is stated, its
-  proof is open), and `CoreLean.WilsonLoop.gaugeBallVolume_le`: the bound
-  `v(ε) ≤ 2σ₀ω_d(πε/2)^d` of its proof; `CoreLean.WilsonLoop.gaugeNormalisation_ge_of_le`: the
-  lower bound for `0 < g ≤ ε`, `g ≤ r_σ`.
+  the two bounds of `z(g, ε)` of `lem:gauge-fixing-weight`(i), and
+  `CoreLean.WilsonLoop.gaugeBallVolume_le`: the bound `v(ε) ≤ 2σ₀ω_d(πε/2)^d` of its proof;
+  `CoreLean.WilsonLoop.gaugeNormalisation_ge_of_le`: the lower bound for `0 < g ≤ ε`,
+  `g ≤ r_σ`.
 * `CoreLean.WilsonLoop.gaugeBallVolume_div_gaugeNormalisation_le`: `v(ε)/z(g, ε) ≤ C_v (ε/g)^d`,
   `lem:gauge-fixing-weight`(i), from the two bounds.
 * `CoreLean.WilsonLoop.TransportRule.lintegral_gaugeFixingWeight_mul_axialCutoff_le`: the step
@@ -65,7 +66,8 @@ after a step uses (`lem:step-component-factor`).
 * The bounds of (i) compare the Haar measure with the Lebesgue measure of `𝔤` in the exponential
   chart, through the API of `GaugeGroup/HaarChartVolume.lean` (`gaugeBall_subset_image_expChart`,
   `haar_image_expChart_le`, `le_haar_image_expChart`, `one_sub_re_ntr_expChart_le` and the volumes
-  of the operator-norm balls of `𝔤`).
+  of the operator-norm balls of `𝔤`), and the Gaussian integral of `(𝔤, |·|)`
+  (`GaussianFourier.lintegral_ofReal_rexp_neg_mul_sq_norm`).
 * `tr` is the normalised trace, `|X|` the norm of `LieSpace hG` (`|X|² = tr X²`), `‖·‖` the operator
   norm, and `dX` the Lebesgue measure `volume` of `LieSpace hG`, the measure of `lem:haar-density`.
 
@@ -392,6 +394,29 @@ theorem exists_isHaarDensityRadius : ∃ r, IsHaarDensityRadius hG r := by
   · have := abs_lt.1 (hX X h')
     linarith
 
+namespace IsHaarDensityRadius
+
+variable {hG} {r : ℝ}
+
+/-- The ball `‖X‖ ≤ r_σ` lies in the ball `‖X‖ < log 2` of the exponential chart. -/
+theorem mem_chartBall (hr : IsHaarDensityRadius hG r) {X : GaugeGroup.LieSpace hG}
+    (hX : ‖GaugeGroup.LieSpace.val X‖ ≤ r) : X ∈ chartBall hG :=
+  hX.trans_lt hr.lt_log_two
+
+/-- On the ball `‖X‖ ≤ r_σ`, `‖X‖ ≤ π`. -/
+theorem norm_val_le_pi (hr : IsHaarDensityRadius hG r) {X : GaugeGroup.LieSpace hG}
+    (hX : ‖GaugeGroup.LieSpace.val X‖ ≤ r) : ‖GaugeGroup.LieSpace.val X‖ ≤ Real.pi :=
+  (norm_val_lt_pi_of_mem_chartBall (hr.mem_chartBall hX)).le
+
+omit [CompactSpace G.carrier] in
+/-- For `ε ≤ 2r_σ/π`, the ball `‖X‖ < πε/2` lies in the ball `‖X‖ ≤ r_σ`. -/
+theorem norm_val_le_of_lt {ε : ℝ} (hε : ε ≤ 2 * r / Real.pi) {X : GaugeGroup.LieSpace hG}
+    (hX : ‖GaugeGroup.LieSpace.val X‖ < Real.pi * ε / 2) : ‖GaugeGroup.LieSpace.val X‖ ≤ r := by
+  rw [le_div_iff₀ Real.pi_pos] at hε
+  linarith
+
+end IsHaarDensityRadius
+
 variable {hG} {rG rσ g ε : ℝ}
 
 /-- **The lower bound of `z(g, ε)` for `g ≤ r_σ`** (Core, the proof of
@@ -410,7 +435,7 @@ theorem gaugeNormalisation_ge_of_le [NeZero N] (hrσ : IsHaarDensityRadius hG r�
   have hε₀ : 0 < ε := hg.trans_le hgε
   set S := {X : GaugeGroup.LieSpace hG | ‖GaugeGroup.LieSpace.val X‖ < g}
   have hSr (X) (hX : X ∈ S) : ‖GaugeGroup.LieSpace.val X‖ ≤ rσ := hX.le.trans hgr
-  have hSB : S ⊆ chartBall hG := fun X hX ↦ (hSr X hX).trans_lt hrσ.lt_log_two
+  have hSB : S ⊆ chartBall hG := fun X hX ↦ hrσ.mem_chartBall (hSr X hX)
   have hS := GaugeGroup.LieSpace.measurableSet_setOf_norm_val_lt (hG := hG) g
   have hT := measurableSet_image_expChart hS hSB
   -- on `e^{iS}` the integrand of `z(g, ε)` is at least `e^{-1/2}`
@@ -422,8 +447,7 @@ theorem gaugeNormalisation_ge_of_le [NeZero N] (hrσ : IsHaarDensityRadius hG r�
     · obtain ⟨X, hX, rfl⟩ := hv
       rw [Set.indicator_of_mem (Set.mem_image_of_mem _ hX), Set.indicator_of_mem
         (image_expChart_subset_gaugeBall ε (Set.mem_image_of_mem _ (hX.trans_le hgε)))]
-      have h₁ := one_sub_re_ntr_expChart_le ((hSr X hX).trans
-        (hrσ.lt_log_two.le.trans (Real.log_two_lt_d9.le.trans (by linarith [Real.pi_gt_three]))))
+      have h₁ := one_sub_re_ntr_expChart_le (hrσ.norm_val_le_pi (hSr X hX))
       have h₂ := (GaugeGroup.LieSpace.norm_le_norm_val X).trans hX.le
       refine Real.exp_le_exp.2 ?_
       rw [neg_mul, neg_le_neg_iff, one_div_mul_eq_div, div_le_iff₀ (by positivity)]
@@ -473,14 +497,74 @@ theorem gaugeNormalisation_ge [NeZero N] (hrσ : IsHaarDensityRadius hG rσ) (hg
   nlinarith [Real.pi_gt_three, hrσ.pos]
 
 /-- **The upper bound of `z(g, ε)`** (Core, `lem:gauge-fixing-weight`(i)): for `0 < g ≤ ε ≤ ε_z`,
-`z(g, ε) ≤ 2σ₀ (π³/2)^{d/2} g^d`, `d = dim 𝔤`. -/
+`z(g, ε) ≤ 2σ₀ (π³/2)^{d/2} g^d`, `d = dim 𝔤`: the neighbourhood `{‖v - id‖ < ε}` lies in the image
+of `{‖X‖ < πε/2}`, where the density of the Haar measure is at most `2σ₀` and the integrand of
+`z(g, ε)` at most `e^{-2|X|²/(πg)²}` (`1 - re tr e^{iX} ≥ (2/π²)|X|²`), and the Gaussian integral
+is `∫ e^{-2|X|²/(πg)²} dX = (π³g²/2)^{d/2}`. -/
 theorem gaugeNormalisation_le [NeZero N] (hrG : G.IsLogRadius rG) (hrσ : IsHaarDensityRadius hG rσ)
     (hg : 0 < g) (hgε : g ≤ ε) (hε : ε ≤ min rG (2 * rσ / Real.pi)) :
     gaugeNormalisation G g ε ≤
       2 * haarDensityZero hG *
         Real.sqrt (Real.pi ^ 3 / 2) ^ Module.finrank ℝ (GaugeGroup.LieSpace hG) *
         g ^ Module.finrank ℝ (GaugeGroup.LieSpace hG) := by
-  sorry
+  have hε₀ : 0 < ε := hg.trans_le hgε
+  have hσ₀ := haarDensityZero_pos hG
+  set S := {X : GaugeGroup.LieSpace hG | ‖GaugeGroup.LieSpace.val X‖ < Real.pi * ε / 2}
+  have hSr (X) (hX : X ∈ S) : ‖GaugeGroup.LieSpace.val X‖ ≤ rσ :=
+    IsHaarDensityRadius.norm_val_le_of_lt (hε.trans (min_le_right _ _)) hX
+  have hSB : S ⊆ chartBall hG := fun X hX ↦ hrσ.mem_chartBall (hSr X hX)
+  have hS := GaugeGroup.LieSpace.measurableSet_setOf_norm_val_lt (hG := hG) (Real.pi * ε / 2)
+  set b := 2 / (Real.pi * g) ^ 2
+  have hb : 0 < b := by positivity
+  set h : G.carrier → ℝ := fun v ↦ Real.exp (-(1 / g ^ 2) * (1 - (ntr ((v : GLN) : Mat)).re))
+  -- on `e^{iS}`, `σ(X) ≤ 2σ₀` and the integrand is at most `e^{-2|X|²/(πg)²}`
+  have hpt (X) (hX : X ∈ S) : ENNReal.ofReal (haarDensity hG X) *
+      ENNReal.ofReal (h (GaugeGroup.LieSpace.expChart X)) ≤
+      ENNReal.ofReal (2 * haarDensityZero hG) * ENNReal.ofReal (Real.exp (-b * ‖X‖ ^ 2)) := by
+    have h₁ := le_one_sub_re_ntr_expChart (hrσ.norm_val_le_pi (hSr X hX))
+    have hbX : b * ‖X‖ ^ 2 = 1 / g ^ 2 * (2 / Real.pi ^ 2 * ‖X‖ ^ 2) := by
+      simp only [b]
+      ring
+    gcongr
+    · exact hrσ.le_two_mul X (hSr X hX)
+    · refine Real.exp_le_exp.2 ?_
+      rw [neg_mul, neg_mul, neg_le_neg_iff, hbX]
+      exact mul_le_mul_of_nonneg_left h₁ (by positivity)
+  -- the lower integral of the integrand of `z(g, ε)`
+  have hz : ENNReal.ofReal (gaugeNormalisation G g ε) ≤
+      ENNReal.ofReal (2 * haarDensityZero hG) *
+        ENNReal.ofReal (Real.sqrt (Real.pi / b) ^ Module.finrank ℝ (GaugeGroup.LieSpace hG)) := by
+    rw [gaugeNormalisation_eq_integral, ofReal_integral_eq_lintegral_ofReal
+      (Integrable.of_integral_ne_zero (f := (gaugeBall G ε).indicator h)
+        (gaugeNormalisation_pos G g hε₀).ne')
+      (.of_forall fun _ ↦ Set.indicator_nonneg (fun _ _ ↦ (Real.exp_pos _).le) _)]
+    calc ∫⁻ v, ENNReal.ofReal ((gaugeBall G ε).indicator h v) ∂haar G
+        ≤ ∫⁻ v in GaugeGroup.LieSpace.expChart '' S, ENNReal.ofReal (h v) ∂haar G := by
+          rw [← lintegral_indicator (measurableSet_image_expChart hS hSB)]
+          refine lintegral_mono fun v ↦ ?_
+          by_cases hv : v ∈ gaugeBall G ε
+          · rw [Set.indicator_of_mem hv, Set.indicator_of_mem
+              (gaugeBall_subset_image_expChart hrG (hε.trans (min_le_left _ _)) hv)]
+          · rw [Set.indicator_of_notMem hv, ENNReal.ofReal_zero]
+            exact zero_le
+      _ = ∫⁻ X in S, ENNReal.ofReal (haarDensity hG X) *
+            ENNReal.ofReal (h (GaugeGroup.LieSpace.expChart X)) :=
+          setLIntegral_image_expChart hS hSB _
+      _ ≤ ∫⁻ X in S, ENNReal.ofReal (2 * haarDensityZero hG) *
+            ENNReal.ofReal (Real.exp (-b * ‖X‖ ^ 2)) := setLIntegral_mono' hS hpt
+      _ ≤ ∫⁻ X, ENNReal.ofReal (2 * haarDensityZero hG) *
+            ENNReal.ofReal (Real.exp (-b * ‖X‖ ^ 2)) := setLIntegral_le_lintegral _ _
+      _ = _ := by
+          rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+            GaussianFourier.lintegral_ofReal_rexp_neg_mul_sq_norm hb]
+  rw [← ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_le_ofReal_iff (by positivity)] at hz
+  refine hz.trans_eq ?_
+  -- `√(π/b) = √(π³/2) g`
+  have hπb : Real.pi / b = Real.pi ^ 3 / 2 * g ^ 2 := by
+    simp only [b]
+    field_simp
+  rw [hπb, Real.sqrt_mul (by positivity), Real.sqrt_sq hg.le, mul_pow]
+  ring
 
 /-- **The volume of the neighbourhood of `id`** (Core, the proof of `lem:gauge-fixing-weight`(i)):
 for `0 ≤ ε ≤ ε_z`, `ε_z = min {r_G, 2r_σ/π}`, `v(ε) ≤ 2σ₀ ω_d (πε/2)^d`, with `d = dim 𝔤` and the
@@ -493,11 +577,9 @@ theorem gaugeBallVolume_le (hrG : G.IsLogRadius rG) (hrσ : IsHaarDensityRadius 
       2 * haarDensityZero hG * (volume (Metric.ball (0 : GaugeGroup.LieSpace hG) 1)).toReal *
         (Real.pi * ε / 2) ^ Module.finrank ℝ (GaugeGroup.LieSpace hG) := by
   set S := {X : GaugeGroup.LieSpace hG | ‖GaugeGroup.LieSpace.val X‖ < Real.pi * ε / 2}
-  have hSr (X) (hX : X ∈ S) : ‖GaugeGroup.LieSpace.val X‖ ≤ rσ := by
-    have h := hε.trans (min_le_right _ _)
-    rw [le_div_iff₀ Real.pi_pos] at h
-    exact hX.le.trans (by linarith)
-  have hSB : S ⊆ chartBall hG := fun X hX ↦ (hSr X hX).trans_lt hrσ.lt_log_two
+  have hSr (X) (hX : X ∈ S) : ‖GaugeGroup.LieSpace.val X‖ ≤ rσ :=
+    IsHaarDensityRadius.norm_val_le_of_lt (hε.trans (min_le_right _ _)) hX
+  have hSB : S ⊆ chartBall hG := fun X hX ↦ hrσ.mem_chartBall (hSr X hX)
   -- `{‖v - id‖ < ε} ⊆ e^{iS}`, on which the density is at most `2σ₀`
   have h := (measure_mono (gaugeBall_subset_image_expChart (hG := hG) hrG
     (hε.trans (min_le_left _ _)))).trans ((haar_image_expChart_le

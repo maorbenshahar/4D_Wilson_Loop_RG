@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.NormSq
 public import Mathlib.MeasureTheory.Integral.Pi
 
 /-!
@@ -67,13 +67,9 @@ theorem integral_prod_indicator_mul_exp_neg_le (S : Finset B) (Q : (B → E) →
   set φ : E → ℝ := fun X ↦ Real.exp (-(γ₀ / 8) * ‖X‖ ^ 2)
   -- the Gaussian of rate `γ₀/8` on `E` has the integral `√(8π/γ₀)^{dim E}`
   have hφ : ∫ X, φ X = Real.sqrt (8 * Real.pi / γ₀) ^ Module.finrank ℝ E := by
-    rw [GaussianFourier.integral_rexp_neg_mul_sq_norm (by positivity), Real.sqrt_eq_rpow,
-      ← Real.rpow_natCast, ← Real.rpow_mul (by positivity), div_div_eq_mul_div, mul_comm Real.pi 8,
-      one_div_mul_eq_div]
-  have hφi : Integrable φ := by
-    refine Integrable.of_integral_ne_zero ?_
-    rw [hφ]
-    exact pow_ne_zero _ (Real.sqrt_pos.2 (by positivity)).ne'
+    rw [GaussianFourier.integral_rexp_neg_mul_sq_norm_eq_sqrt_pow (by positivity),
+      div_div_eq_mul_div, mul_comm Real.pi 8]
+  have hφi : Integrable φ := GaussianFourier.integrable_rexp_neg_mul_sq_norm (by positivity)
   have hg : Integrable (fun A : B → E ↦ c * ∏ b, φ (A b)) :=
     (Integrable.fintype_prod (f := fun _ ↦ φ) fun _ ↦ hφi).const_mul c
   calc ∫ A : B → E, (∏ b ∈ S, T.indicator 1 (A b)) * Real.exp (-(1 / 2) * Q A)
