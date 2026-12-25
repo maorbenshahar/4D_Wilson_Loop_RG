@@ -150,6 +150,56 @@ theorem DeviationExplicitConstants.bStar_le_one {K : MinimiserConstants G r L}
   have : 1 ≤ 512 * Real.sqrt N * K.B₃ := by nlinarith
   exact ha.bStar_le_inv.trans ((div_le_one (by linarith)).2 this)
 
+/-- `2a ≤ ε''`, for `L ≥ 1`, `B₃ ≥ 1` and `a ≥ 0`. -/
+theorem two_mul_le_deviationEps {L : ℕ} {B₃ a : ℝ} (hL : 1 ≤ L) (hB : 1 ≤ B₃) (ha : 0 ≤ a) :
+    2 * a ≤ deviationEps L B₃ a := by
+  have hL' : (1 : ℝ) ≤ (L : ℝ) ^ 4 := one_le_pow₀ (by exact_mod_cast hL)
+  rw [deviationEps_eq]
+  nlinarith [mul_le_mul hL' hB zero_le_one (by positivity)]
+
+/-- `ε'' ≤ b_⋆`, for `N ≥ 1`, `L ≥ 1`, `B₃ ≥ 1` and `a ≥ 0`. -/
+theorem deviationEps_le_deviationBStar {N L : ℕ} [NeZero N] {B₃ a : ℝ} (hL : 1 ≤ L) (hB : 1 ≤ B₃)
+    (ha : 0 ≤ a) : deviationEps L B₃ a ≤ deviationBStar N L B₃ a := by
+  have hN := Real.one_le_sqrt.2 (show (1 : ℝ) ≤ N by exact_mod_cast NeZero.one_le)
+  have hL' : (1 : ℝ) ≤ (L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast hL)
+  have h1 : 1 ≤ 5800 * Real.sqrt N * (L : ℝ) ^ 2 * B₃ := by
+    have := mul_le_mul hN hL' zero_le_one (by positivity)
+    nlinarith [mul_le_mul this hB zero_le_one (by positivity)]
+  exact le_mul_of_one_le_left (deviationEps_nonneg (by linarith) ha) h1
+
+namespace DeviationExplicitConstants
+
+variable {K : MinimiserConstants G r L} {Q : LocalisedBackgroundConstants} {a : ℝ}
+  (ha : DeviationExplicitConstants K Q a)
+include ha
+
+/-- `4 B₃ ε'' ≤ a^v_1`, by `ε'' ≤ b_⋆` and `4 B₃ b_⋆ ≤ a^v_1`: the data regular with `ε''` are
+those of a setting of a step (`def:step-setting`(iii)). -/
+theorem four_mul_deviationEps_le : 4 * K.B₃ * deviationEps L K.B₃ a ≤ K.a₁v :=
+  le_trans (mul_le_mul_of_nonneg_left (deviationEps_le_deviationBStar (N := N) K.L_pos K.one_le_B₃
+    ha.pos.le) (by linarith [K.one_le_B₃])) ha.four_mul_bStar_le
+
+/-- `ε'' ≤ a^v_1`. -/
+theorem deviationEps_le_a₁v : deviationEps L K.B₃ a ≤ K.a₁v := by
+  have h := ha.four_mul_deviationEps_le
+  have := deviationEps_nonneg (L := L) K.B₃_pos.le ha.pos.le
+  nlinarith [K.one_le_B₃]
+
+/-- `2a ≤ a^v_1`: the data regular with the constant `2a` are regular with `a^v_1`. -/
+theorem two_mul_le_a₁v : 2 * a ≤ K.a₁v :=
+  (two_mul_le_deviationEps K.L_pos K.one_le_B₃ ha.pos.le).trans ha.deviationEps_le_a₁v
+
+/-- `B₃ ε'' ≤ c₂`: by `4 B₃ ε'' ≤ a^v_1`, `2 B₃ a^v_1 ≤ a^v_0` and `a^v_0 ≤ c₂`; the threshold of
+`prop:regular-averages`(ii) for the plaquettes of the minimiser of `𝒮`. -/
+theorem B₃_mul_deviationEps_le : K.B₃ * deviationEps L K.B₃ a ≤ regAvgSmallConst G r L := by
+  have h := ha.four_mul_deviationEps_le
+  have h₁ := K.two_mul_B₃_mul_a₁v_le
+  have h₂ := K.a₀v_le_regAvgSmallConst
+  have := deviationEps_nonneg (L := L) K.B₃_pos.le ha.pos.le
+  nlinarith [K.one_le_B₃, K.a₁v_pos]
+
+end DeviationExplicitConstants
+
 /-- **The conditions `eq:deviation-a-star` on `a`** (Core): the explicit conditions
 (`DeviationExplicitConstants`) and the bounds of the thresholds `T` which other results choose
 (`DeviationThresholds`). -/
