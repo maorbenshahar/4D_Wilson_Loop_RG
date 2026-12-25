@@ -112,12 +112,14 @@ theorem norm_torusMoment_le (h : T.HasPolarisationDecay a hG U c 𝒜 𝔓 κ)
   exact IsPolarisationConstants.norm_torusMoment_le h T.δ₄_pos hE
 
 /-- **The constants serve for the families of regular terms** on spaces `𝔘` which contain the sets
-`𝔓` (Core, the remark after `def:derived-terms`), such as the first family of a step. -/
+`𝔓` (Core, the remark after `def:derived-terms`), such as the first family of a step; membership
+in the spaces depends on the second entry at the interior bonds only, as in the Core's spaces. -/
 theorem isPolarisationConstants_isRegular (h : T.HasPolarisationDecay a hG U c 𝒜 𝔓 κ)
-    {𝔘 : PairSets N π} (h𝔓 : ∀ X, 𝔓 X ⊆ 𝔘 X) :
+    {𝔘 : PairSets N π} (h𝔘 : ∀ X ∈ Cubes.domains π.num, PairOn.InteriorSaturated G (𝔘 X))
+    (h𝔓 : ∀ X, 𝔓 X ⊆ 𝔘 X) :
     IsPolarisationConstants a hG U
       (fun (E : RegularFamily N π c) E₀ ↦ E.IsRegular G 𝔘 E₀ κ) T.C₉ T.δ₄ :=
-  IsPolarisationConstants.of_isRegularAlong h h𝔓
+  IsPolarisationConstants.of_isRegularAlong h h𝔘 h𝔓
 
 end HasPolarisationDecay
 

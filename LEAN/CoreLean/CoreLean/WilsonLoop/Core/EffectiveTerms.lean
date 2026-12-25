@@ -1,8 +1,8 @@
 module
 
+public import CoreLean.WilsonLoop.Core.InteriorReading
 public import CoreLean.WilsonLoop.Core.LatticeTransport
 public import CoreLean.WilsonLoop.Core.LinearSize
-public import CoreLean.WilsonLoop.Core.PairFamilies
 public import CoreLean.WilsonLoop.Core.SiteSets
 
 /-!
@@ -247,13 +247,25 @@ structure IsRegular (𝔘 : PairSets N π) (E₀ κ : ℝ) : Prop where
 
 /-- **A family of regular terms on the pairs of the constructions** (Core, `def:derived-terms`),
 with the sets `𝔓 X = 𝔓_j(X)` and the classes `𝒜 X` of the families of the pairs of
-`𝔈°_j(X; ρ̄)`: at every domain and point, the term is (i) holomorphic along the families of
-`𝒜 X` in `𝔓 X`, (ii) equal at two pairs of `𝔓 X` which are transforms of each other by a gauge
-transformation with values in `G`, (iii) bounded on `𝔓 X` by `E₀ e^{-κ d_j(X)}`, (v) covariant
-under the translations of the grid and (vi) under the signed permutations of the coordinates, at
-the real pairs.  Core clause (iv) is stated separately, as for `IsRegular` (ledger #85). -/
+`𝔈°_j(X; ρ̄)`: at every domain and point, the term (i) reads the second entry at the interior
+bonds of `X` only, at the pairs of `𝔓 X` (`PairOn.InteriorLocalOn`), and is holomorphic along the
+families of `𝒜 X` in `𝔓 X`, (ii) is equal at two pairs of `𝔓 X` which are transforms of each other
+by a gauge transformation with values in `G`, (iii) is bounded on `𝔓 X` by `E₀ e^{-κ d_j(X)}`,
+(v) is covariant under the translations of the grid and (vi) under the signed permutations of the
+coordinates, at the real pairs.  Core clause (iv) is stated separately, as for `IsRegular` (ledger
+#85).
+
+The term is a total function of the pairs on `X`; the Core's domain, a set of pairs which contains
+`𝔓_j(X)` and on which membership and value depend on the second entry at the interior bonds only,
+is the saturation of `𝔓 X` (`PairOn.InteriorSaturated`), and clause (i) asks the value there. -/
 structure IsRegularAlong (𝒜 : (X : Finset π.Idx) → Set (PolydiscFamily (PairOn N (π.unionSites X))))
     (𝔓 : PairSets N π) (E₀ κ : ℝ) : Prop where
+  /-- (i) The domain and the value depend on the second entry only at the interior bonds of `X`:
+  at every pair with values in `G^c` and `𝔤^c` which agrees with a pair of `𝔓_j(X)` at the
+  interior bonds the term takes the value there
+  (`PairOn.interiorLocalOn_iff_exists_interiorSaturated`). -/
+  interiorLocalOn : ∀ X ∈ Cubes.domains π.num, ∀ z ∈ c.pointsIn (π.unionSites X),
+    PairOn.InteriorLocalOn G (𝔓 X) fun q ↦ E X q z
   /-- (i) Holomorphic along the families of the constructions in `𝔓_j(X)`. -/
   holomorphicAlong : ∀ X ∈ Cubes.domains π.num, ∀ z ∈ c.pointsIn (π.unionSites X),
     PairOn.HolomorphicAlong G (𝒜 X) (𝔓 X) fun q ↦ E X q z
@@ -290,13 +302,28 @@ theorem permutationCovariant_zero (𝔘 : PairSets N π) :
     (0 : RegularFamily N π c).PermutationCovariant G 𝔘 :=
   fun _ _ _ _ _ _ _ _ _ _ _ ↦ rfl
 
+/-- **A family of regular terms reads the second entry at the interior bonds only** (Core, the
+remark after `def:regular-terms`), on spaces `𝔘` whose membership depends on the second entry at
+the interior bonds only, as that of the spaces `𝔘^c_j(X; α₀, α₁)` of the Core does: by holomorphy,
+the bound and Liouville's theorem (`PairOn.HolomorphicOn.interiorLocalOn`). -/
+theorem IsRegular.interiorLocalOn (hG : G.LieInput) {𝔘 : PairSets N π} {E₀ κ : ℝ}
+    (hE : E.IsRegular G 𝔘 E₀ κ) (h𝔘 : ∀ X ∈ Cubes.domains π.num, PairOn.InteriorSaturated G (𝔘 X))
+    {X : Finset π.Idx} (hX : X ∈ Cubes.domains π.num) {z : c.Idx}
+    (hz : z ∈ c.pointsIn (π.unionSites X)) : PairOn.InteriorLocalOn G (𝔘 X) fun q ↦ E X q z :=
+  (hE.holomorphicOn X hX z hz).interiorLocalOn hG (h𝔘 X hX) (hE.norm_le X hX z hz)
+
 /-- **A family of regular terms is a family of regular terms on the pairs of the constructions**
 for every family of sets inside its spaces and every class of families (Core, the remark after
 `def:derived-terms`: "a family of regular terms with the constants `(α₀, α₁, E'₀, κ)` is such a
-family for every `ρ̄`"). -/
-theorem IsRegular.isRegularAlong {𝔘 𝔓 : PairSets N π} {E₀ κ : ℝ} (hE : E.IsRegular G 𝔘 E₀ κ)
+family for every `ρ̄`"), on spaces `𝔘` whose membership depends on the second entry at the
+interior bonds only, as that of the spaces `𝔘^c_j(X; α₀, α₁)` of the Core does
+(`IsRegular.interiorLocalOn`). -/
+theorem IsRegular.isRegularAlong (hG : G.LieInput) {𝔘 𝔓 : PairSets N π} {E₀ κ : ℝ}
+    (hE : E.IsRegular G 𝔘 E₀ κ)
+    (h𝔘 : ∀ X ∈ Cubes.domains π.num, PairOn.InteriorSaturated G (𝔘 X))
     (𝒜 : (X : Finset π.Idx) → Set (PolydiscFamily (PairOn N (π.unionSites X))))
     (h𝔓 : ∀ X, 𝔓 X ⊆ 𝔘 X) : E.IsRegularAlong G 𝒜 𝔓 E₀ κ where
+  interiorLocalOn X hX _ hz := (hE.interiorLocalOn hG h𝔘 hX hz).mono (h𝔓 X)
   holomorphicAlong X hX z hz := ((hE.holomorphicOn X hX z hz).mono (h𝔓 X)).holomorphicAlong
   gauge_invariant X hX z hz q hq w hw _ := hE.gauge_invariant X hX z hz q (h𝔓 X hq) w hw
   norm_le X hX z hz q hq := hE.norm_le X hX z hz q (h𝔓 X hq)

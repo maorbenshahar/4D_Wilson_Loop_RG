@@ -205,15 +205,17 @@ theorem mono (h : IsPolarisationConstants a hG U 𝒦 C₉ δ₄) (h𝒦 : ∀ E
 families of regular terms** (Core, the remark after `def:derived-terms`: "a family of regular
 terms with the constants `(α₀, α₁, E'₀, κ)` is such a family for every `ρ̄`"): if the sets `𝔓_j(X)`
 lie in the spaces `𝔘`, every family of regular terms on `𝔘` is a family on the pairs of the
-constructions with the same bound (`RegularFamily.IsRegular.isRegularAlong`). -/
+constructions with the same bound (`RegularFamily.IsRegular.isRegularAlong`), the membership in
+the spaces depending on the second entry at the interior bonds only. -/
 theorem of_isRegularAlong {𝔘 𝔓 : PairSets N π}
     {𝒜 : (X : Finset π.Idx) → Set (PolydiscFamily (PairOn N (π.unionSites X)))} {κ : ℝ}
     (h : IsPolarisationConstants a hG U
       (fun (E : RegularFamily N π c) E₀ ↦ E.IsRegularAlong G 𝒜 𝔓 E₀ κ) C₉ δ₄)
+    (h𝔘 : ∀ X ∈ Cubes.domains π.num, PairOn.InteriorSaturated G (𝔘 X))
     (h𝔓 : ∀ X, 𝔓 X ⊆ 𝔘 X) :
     IsPolarisationConstants a hG U
       (fun (E : RegularFamily N π c) E₀ ↦ E.IsRegular G 𝔘 E₀ κ) C₉ δ₄ :=
-  h.anti fun _ _ hE ↦ hE.isRegularAlong 𝒜 h𝔓
+  h.anti fun _ _ hE ↦ hE.isRegularAlong hG h𝔘 𝒜 h𝔓
 
 end IsPolarisationConstants
 

@@ -592,6 +592,7 @@ public import CoreLean.WilsonLoop.Core.InsertionCovariance
 public import CoreLean.WilsonLoop.Core.InsertionGroups
 public import CoreLean.WilsonLoop.Core.IntegrandTestBound
 public import CoreLean.WilsonLoop.Core.InteriorEvaluationPairs
+public import CoreLean.WilsonLoop.Core.InteriorReading
 public import CoreLean.WilsonLoop.Core.InvariantGaugeTransform
 public import CoreLean.WilsonLoop.Core.IsBlockClosed
 public import CoreLean.WilsonLoop.Core.IsScalingIntCast
@@ -982,6 +983,7 @@ public import CoreLean.WilsonLoop.Core.PairSpace
 public import CoreLean.WilsonLoop.Core.PairSpaceBridge
 public import CoreLean.WilsonLoop.Core.PairSpaceChart
 public import CoreLean.WilsonLoop.Core.PairSpaceGauge
+public import CoreLean.WilsonLoop.Core.PairSpaceInterior
 public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
 public import CoreLean.WilsonLoop.Core.PairingReindex
 public import CoreLean.WilsonLoop.Core.Pairs
