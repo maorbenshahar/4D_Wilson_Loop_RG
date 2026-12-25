@@ -25,8 +25,8 @@ The sets `𝔈°_j(X; ρ̄)` of the Core (`Continuum Limit Drafts/BALABAN_CORE.t
   `𝔈°_j(X; θρ̄)` up to the second entry at the bonds which are not interior: `X` lies in a domain of
   `𝐃_m` in `Λ`, the union of the cubes of `π_m` which meet it.  This is the `𝔈°` analogue of the
   geometric step of [WL] `lem:space-inclusion`(ii), whose space of a step (`def:dressed-loop`(vii))
-  is formed with the full sets `𝔈_n`; the form for the full sets waits for their kinds (ii) and
-  (v).
+  is formed with the full sets `𝔈_n`; the form for the full sets is
+  `CoreLean.WilsonLoop.restrict_mem_scaledConstructionPairs_of_isUnion`.
 
 ## References
 
@@ -68,7 +68,8 @@ Then for every finer scale `j < m` whose radii satisfy `eq:deep-restriction`, th
 interior to `X`, with a pair of `𝔈°_j(X; θρ̄)`.  The domain `X` lies in the domain of `𝐃_m` in `Λ`
 formed by the cubes of `π_m` which meet it (`CubeSystem.exists_superset_mem_domainSites_subset`).
 This is the `𝔈°` analogue of the geometric step of [WL] `lem:space-inclusion`(ii); the space of a
-step of [WL] is formed with the full sets `𝔈_n`, whose form waits for their kinds (ii) and (v). -/
+step of [WL] is formed with the full sets `𝔈_n`, whose form is
+`restrict_mem_scaledConstructionPairs_of_isUnion`. -/
 theorem exists_mem_scaledEvaluationFamilyPairs_restrict_of_isUnion (hΩ : Antitone Ω)
     (hjm : j < m) (hm : m ≤ C.k) (h₀ : ((C.L : ℝ) ^ (m - j))⁻¹ * R.ρ₀ m ≤ R.θ * R.ρ₀ j)
     (h₁ : ((C.L : ℝ) ^ (m - j))⁻¹ * R.ρ₁ m ≤ R.θ * R.ρ₁ j) {Λ X : Finset (Site C.size)}

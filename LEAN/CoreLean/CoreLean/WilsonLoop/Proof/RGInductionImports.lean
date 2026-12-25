@@ -106,6 +106,7 @@ public import CoreLean.WilsonLoop.Proof.StoppingShells
 public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.TermPolarisation
 public import CoreLean.WilsonLoop.Core.DomainEvaluationPairs
+public import CoreLean.WilsonLoop.Core.ConstructionPairRestrict
 
 /-!
 # The modules cited in the proof of the RG induction of [WL]

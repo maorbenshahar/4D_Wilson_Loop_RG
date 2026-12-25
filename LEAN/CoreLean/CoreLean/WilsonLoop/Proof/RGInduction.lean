@@ -519,6 +519,18 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @CubeSystem.mem_domainSites_iff_isLocDomain
   have _ := @exists_mem_scaledEvaluationFamilyPairs_self_of_lt
   have _ := @exists_mem_scaledEvaluationFamilyPairs_restrict_of_isUnion
+  -- the full sets `𝔈_j(X; ρ)`, `𝔈_j(X; θρ)` of def:evaluation-pairs (the five kinds, with the
+  -- field of the move of eq:anchor-move and the current of the base of lem:base-current), over the
+  -- classes of the minimisers, the chain configurations and the twists; the restriction to a
+  -- domain of a finer scale is a moved pair (the remark after prop:membership-step), whence the
+  -- geometric step of [WL] lem:space-inclusion(ii) for the space of a step; the roots of the
+  -- third form of the sets `𝔈°` are the restrictions of their pairs
+  have _ := @IsConstructionPair
+  have _ := @scaledConstructionPairs
+  have _ := @IsConstructionPair.moveField_eq_zero
+  have _ := @IsConstructionPair.restrict_of_le
+  have _ := @restrict_mem_scaledConstructionPairs_of_isUnion
+  have _ := @EvaluationRoots.withConstructionPairs
   have _ := @PairOn.IsMoveBy.isHalfRepMove
   -- the roots of the sets `𝔈°`: the first representatives of the minimisers over the trivial gauge
   -- field of upstream's charts (`ZoneChart`), with the weighted supremum of `eq:weighted-data`,
