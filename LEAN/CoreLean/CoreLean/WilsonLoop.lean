@@ -441,6 +441,7 @@ public import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
 public import CoreLean.WilsonLoop.Core.DeterminantPolymers
 public import CoreLean.WilsonLoop.Core.DeterminingSet
 public import CoreLean.WilsonLoop.Core.DeterminingSetBridge
+public import CoreLean.WilsonLoop.Core.DeviationActionConstants
 public import CoreLean.WilsonLoop.Core.DeviationTest
 public import CoreLean.WilsonLoop.Core.DifferencesOneMap
 public import CoreLean.WilsonLoop.Core.DifferencesPlaneWave
