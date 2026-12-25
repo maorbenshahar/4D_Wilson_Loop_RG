@@ -42,8 +42,9 @@ there.  This file states, near `B = 0` at the fields `U(B)` of the window
   gauge parameters (`eventually_norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction_windowConfig`;
   "the axial slice has the Faddeev–Popov determinant one").
 
-The last is proved, from the identity at a fixed field
-(`norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction`, in `LevelBlochPlainSetting`); the others
+The invertibility of `(L q)_O` is proved from the value `L⁻³` of `L q` at `B = 0` and its
+continuity; the norm of the axial gauge fixing from the identity at a fixed field
+(`norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction`, in `LevelBlochPlainSetting`).  The others
 are sorried.  From them the file proves that the plain setting is a linear setting on the
 block (`eventually_isLinearGaugeSetting_levelBlochPlain_windowConfig`) and that `𝒫_O`, `t A_O` are a
 gauge-fixed parametrisation of it
@@ -202,18 +203,36 @@ theorem eventually_levelBlochStep_sub_levelBlochPlainStep_mem_range_windowConfig
 on every torus of the chain, at every level `j ≤ n`, every label `q` of `T^{(n+1)}` and every
 coset `𝒪 ≠ ℤp` of `q`, the block `(L q)_O` (`levelBlochCentralMap`) is bijective near `B = 0`.
 
-At `B = 0` the average is trivial and `L q = L⁻³` (`UnitFormData.centralMap_eq_smul_one`); near
-`B = 0` the map commutes with `T_p` (`UnitFormData.isKerIntertwining_centralMap`) and depends
-continuously on `B`. -/
+At `B = 0` the average is trivial and `L q = L⁻³` (`eventually_levelCentralOperator_zero`), which
+is invertible and commutes with `T_p`; `L q` is analytic, hence continuous, in the field
+(`eventually_analyticAt_levelCentralOperator`), and so are the averages over `T_p`, so that near
+`B = 0` the blocks of `L q` at the fields of the window are invertible
+(`Representation.eventually_isUnit_blochBlockMapL`). -/
 theorem eventually_bijective_levelBlochCentralMap_windowConfig [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
         ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
           ∀ O ∈ (planeWave q).nonzeroBlochPairs, ∀ᶠ B in 𝓝 0,
             Bijective (P.levelBlochCentralMap n m j hj (P.levelTranslationHom n m j) (planeWave q)
               (P.windowConfig n m q B) O) := by
-  have _ := @UnitFormData.centralMap_eq_smul_one
-  have _ := @UnitFormData.isKerIntertwining_centralMap.{0}
-  sorry
+  filter_upwards [eventually_analyticAt_levelCentralOperator, eventually_levelCentralOperator_zero]
+    with P hA h0 n m j hj q O _
+  let j' : Fin (n + 1) := ⟨j, Nat.lt_succ_of_le hj⟩
+  let ρ := P.levelCoarseRep n m j hj (P.levelTranslationHom n m j)
+  have hc : ContinuousAt (fun B ↦ P.levelCentralOperator n m j' (planeWaveAverage _ q B)) 0 :=
+    (hA n m j').continuousAt.comp_of_eq (planeWaveAverage _ q).continuous.continuousAt
+      (map_zero _)
+  have hL : ((L : ℝ) ^ 3)⁻¹ ≠ 0 :=
+    inv_ne_zero (pow_ne_zero _ (Nat.cast_ne_zero.2 (P.chainScales n m).odd_L.pos.ne'))
+  have hk : ρ.IsKerIntertwining ρ (planeWave q)
+      (P.levelCentralOperator n m j' (planeWaveAverage _ q 0) : _ →ₗ[ℝ] _) := by
+    rw [map_zero, h0 n m j', ContinuousLinearMap.toLinearMap_smul,
+      ContinuousLinearMap.toLinearMap_one]
+    exact isKerIntertwining_iff_commute.2 fun y _ ↦ (Commute.one_left _).smul_left _
+  have hu : IsUnit (P.levelCentralOperator n m j' (planeWaveAverage _ q 0)) := by
+    rw [map_zero, h0 n m j', ← Algebra.algebraMap_eq_smul_one]
+    exact (isUnit_iff_ne_zero.2 hL).map _
+  filter_upwards [eventually_isUnit_blochBlockMapL hc hk hu O] with B hB
+  exact (Module.End.isUnit_iff _).1 (hB.map (Module.End.toContinuousLinearMap _).symm)
 
 /-! ### The plain setting on the block -/
 
