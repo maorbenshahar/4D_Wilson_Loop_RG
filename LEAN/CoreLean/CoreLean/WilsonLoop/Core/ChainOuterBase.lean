@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.EnlargeSitesDistance
 public import CoreLean.WilsonLoop.Core.HistoryRegular
 public import CoreLean.WilsonLoop.Core.RegularFieldsRestrict
 public import CoreLean.WilsonLoop.Core.SupportBackgroundBase
+public import CoreLean.WilsonLoop.Core.SupportComparisonCritical
 
 /-!
 # The base of the identity (i) of the chain — the remark after `def:chain-members`
@@ -31,8 +32,8 @@ label, at the continuation `U_{n,Λ}` on `W⁺`; `thm:background-field` on the s
   averages `𝖵^Λ_𝒴` (`prop:comparison`(i), with the new sequence as the first and the outer part as
   the second, and `lem:support` for `𝒴 ∩ W ⊂ 𝒴`).
 
-This file proves (b), (c) and (d), states (e) as a named theorem, and assembles them with
-`HasSupportBackgroundField` into the base of (i) (`ChainHyp.isSupportBackgroundBase_chainOuter`).
+This file proves (b)–(e) and assembles them with `HasSupportBackgroundField` into the base of (i)
+(`ChainHyp.isSupportBackgroundBase_chainOuter`); (a) is the field `ChainHyp.isOfMinimiser`.
 
 ## Main statements
 
@@ -48,13 +49,17 @@ This file proves (b), (c) and (d), states (e) as a named theorem, and assembles 
 ## Implementation notes
 
 * **The numbers.**  `BoundaryParams` carries the numbers `r_G`, `M_c`, `M₁`, `a^v_0`, `a^v_1` of the
-  members, not the numbers `K` of `thm:minimiser` from which they come.  The statements here take
-  `K` with the hypothesis that the numbers of the members are those of `K`
-  (`MinimiserConstants.cubeTestParams`, as `DensityConstants.boundaryParams` makes them) and the
-  condition `M_c ≥ L R₂ M₁` of `eq:layer-condition` (`DensityConstants.L_mul_R₂_mul_M₁_le`).
-  TODO(api): bundle the pair as a predicate such as `BoundaryParams.IsOfMinimiser 𝔟 K'`, with the
-  projections `M₁_eq`, `a₀v_eq`, `a₁v_eq` and `L_mul_R₂_mul_M₁_le`; the pattern recurs
-  (`LocalisedBackground`, `BoundaryChangeStep`).
+  members, not the numbers `K'` of `thm:minimiser` from which they come; `ChainHyp` takes `K'` with
+  `BoundaryParams.IsOfMinimiser` (the numbers of the members are those of `K'`, as
+  `DensityConstants.boundaryParams` makes them, and `M_c ≥ L R₂ M₁` of `eq:layer-condition`).
+  TODO(api): the pattern recurs (`LocalisedBackground`, `BoundaryChangeStep`), which could take
+  the predicate too.
+* **The minimality (e)** is shown in the class `𝔘(a^v_0)` of the numbers of `thm:minimiser`, as
+  the Core's `prop:comparison`(i) is: the restriction is critical
+  (`IsCritical.restrict_of_Ω_subset`, upstream's `retained_comparison_restrict_critical`), and
+  minimal by `thm:minimiser`(ii) for the outer part (`CriticalOrbit.isMinimal_of_isCritical`).
+  The numbers of `prop:comparison` (`HasRestrictionComparison`), whose class `𝔘(a₀)` is not that
+  of the members, are not used.
 * **The support `W`** of the label enters as a support of the sequence of the label with the sites
   `ℓ.support` (`Label.exists_support_toDomainSeq_eq_support`), from which `𝒴 ∩ W` is a support of
   the outer part (`Label.AreSmallOld.chainOuterInterSupport`).
@@ -213,15 +218,22 @@ theorem retainedBaseFieldBounds_chainOuterSeq_supportPlus
 `𝖵^Λ_𝒴`** (Core, the proof of `prop:chain-identities`(i): `prop:comparison` "applies with the new
 sequence as the first, the outer part of the cut sequence as the second, with the support `𝒴`,
 and `U ≔ U_{n,Λ}`", whose part (i) makes the restriction to `𝒴` minimal for its averages, and
-`lem:support` for the supports `𝒴 ∩ W ⊂ 𝒴`).  The restriction does not read the continuation `U`
-off `W⁺ ∪ 𝒵`.
+`lem:support` for the supports `𝒴 ∩ W ⊂ 𝒴`), for a support `W` of the sequence of the label with
+the sites `ℓ.support` (`Label.exists_support_toDomainSeq_eq_support`).  The restriction does not
+read the continuation `U` off `W⁺ ∪ 𝒵`.
 
-`prop:comparison`(i) shows the restriction critical, with the averages `𝖵^Λ_𝒴` (continued off
-`𝒴 ∩ W` by the datum) and in `𝔘_{𝒴∩W}(a^v_0)` (as in
-`retainedBaseFieldBounds_chainOuterSeq_supportPlus`), and gets minimality from `thm:minimiser`(ii)
-and `thm:support` for the outer part on `𝒴 ∩ W`: the hypothesis `HU`, with the smallness
-`ε₁ ≤ ε_⋆` of (H1).  The proof in Lean is open. -/
+`U_{n,Λ}` is minimal, hence critical, on `W⁺ ∪ 𝒵` for the new sequence (`isMinimal_chainBoxMember`,
+`thm:minimiser`(ii) and (i′): `HUn`); its restriction to `𝒴 ∩ W` is critical for the outer part,
+whose domains lie in those of the new sequence, for its averages `𝖵^Λ_𝒴`, both sets having the
+collar of `def:support` (`IsCritical.restrict_of_Ω_subset`: `W⁺ ∪ 𝒵` contains the support
+`W ∪ 𝒵` of the new sequence, `chainNewUnionSupport`, and `𝒴 ∩ W` is a support of the outer part,
+`chainOuterInterSupport`); and a critical field is minimal by `thm:minimiser`(ii) for the outer
+part on `𝒴 ∩ W` (`HU`), since `𝖵^Λ_𝒴` is regular there with `ε₁ ≤ a^v_1` (H1).  The criticality
+is the Core's, in the class `𝔘(a^v_0)` of the numbers of `thm:minimiser`; the numbers of
+`prop:comparison` are not needed. -/
 theorem isMinimal_restrict_chainOuter (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+    {heM₁ : K'.eM₁ ≤ C.mT + C.k} (W : ℓ.toDomainSeq.Support K'.eM₁ heM₁ K'.R₂)
+    (hW : W.sites = ℓ.support)
     (HU : (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
       (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
     (HUn : (hρ.chainNewSeq hL).MinimiserUniquenessHyp 𝔟.hr (ℓ.chainNewSupport ρ.treated) 𝔟.hG
@@ -230,7 +242,44 @@ theorem isMinimal_restrict_chainOuter (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁
     IsMinimal 𝔟.hr (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le)
       (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) 𝔟.hG 𝔟.a₀v (hρ.chainOuterAverages 𝔟 hL V VΛ)
       (SupportField.restrict (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) U) := by
-  sorry
+  have h𝔟 := H.isOfMinimiser
+  have hM₁ := h𝔟.M₁_eq
+  have hRM := h𝔟.R₂_mul_M₁_le
+  have he₁ := h𝔟.eM₁_le_eM
+  have hM₂ : 2 ≤ K'.R₂ * C.L ^ K'.eM₁ := K'.two_le_R₂_mul_M₁
+  -- `U_{n,Λ}` continued by its datum, whose averages are `𝖵^Λ_𝒴`
+  set X := (hρ.chainBoxMember 𝔟 hL V VΛ).extend (ℓ.chainBoxData P ρ.treated V VΛ).background
+  have hYW₁ : ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support ⊆ ℓ.chainNewSupport ρ.treated :=
+    inter_subset_right.trans (ℓ.support_subset_supportPlus.trans subset_union_left)
+  rw [SupportField.restrict_congr_of_subset hYW₁ (V' := X)
+    (hU.trans (SupportField.restrict_extend _ _).symm)]
+  -- the collars of `W⁺ ∪ 𝒵` and of `𝒴 ∩ W`
+  have hWn : (hρ.chainNewSeq hL).HasCollar (ℓ.chainNewSupport ρ.treated) := by
+    have hc : (hρ.chainNewSeq hL).HasCollar (W.sites ∪ ℓ.treatedRegion ρ.treated) :=
+      (hρ.chainNewUnionSupport hL he₁
+        (hRM.trans (Nat.pow_le_pow_right C.L_pos 𝔟.eMc_le_eM)) W).hasCollar hM₂
+    rw [hW] at hc
+    exact fun x y hy hxy ↦
+      union_subset_union_left ℓ.support_subset_supportPlus (hc x y hy hxy)
+  have hWY : (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).HasCollar
+      (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) := by
+    have hc : (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).HasCollar
+        (ℓ.chainOuterRegion P ρ.treated ∩ W.sites) :=
+      (hρ.chainOuterInterSupport hL 𝔟.M₁_le 𝔟.eMc_add_two_le (hM₁ ▸ K'.M₁_pos) he₁ hRM
+        W).hasCollar hM₂
+    rwa [hW] at hc
+  -- `U_{n,Λ}` is critical for the new sequence
+  have hcrit : IsCritical 𝔟.hr (hρ.chainNewSeq hL) (ℓ.chainNewSupport ρ.treated) 𝔟.hG 𝔟.a₀v
+      (ℓ.chainBoxData P ρ.treated V VΛ)
+      (SupportField.restrict (ℓ.chainNewSupport ρ.treated) X) := by
+    rw [SupportField.restrict_extend]
+    exact HUn.minimalOrbit.isCritical_of_isMinimal H.ε₁_pos.le H.ε₁_le_a₁v H.isRegularData_box
+      (H.isMinimal_chainBoxMember HUn)
+  exact HU.minimalOrbit.criticalOrbit.isMinimal_restrict_of_Ω_subset
+    (hρ.chainOuterSeq_Ω_subset_chainNewSeq_Ω hL 𝔟.M₁_le 𝔟.eMc_add_two_le) HUn.two_mul_L_le
+    HU.two_mul_L_le hWn hWY hYW₁ HU.containsLayerBlocks hcrit
+    (restrict_mem_fieldsWithData_averages 𝔟.hr _ _ X) H.ε₁_pos.le H.ε₁_le_a₁v
+    (H.isRegularData_outer.mono_set (inter_subset_inter subset_rfl ℓ.support_subset_supportPlus))
 
 /-- **A continuation of `U_{n,Λ}` is a base of the background field of the outer part on
 `𝒴 ∩ W`** (Core, the remark after `def:chain-members` with `thm:support` and
@@ -277,7 +326,7 @@ theorem isSupportBackgroundBase_chainOuter
   have hmin : IsMinimal 𝔟.hr (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le) Y.sites 𝔟.hG
       K'.a₀v (hρ.chainOuterAverages 𝔟 hL V VΛ) (SupportField.restrict Y.sites U) := by
     rw [hYs, ← ha₀]
-    exact H.isMinimal_restrict_chainOuter HU HUn hU
+    exact H.isMinimal_restrict_chainOuter W hW HU HUn hU
   have h𝒩 :=
     hρ.retainedBaseNeighbourhood_chainOuterSeq_supportPlus hL 𝔟.M₁_le 𝔟.eMc_add_two_le PN
       h𝔟.mul_le

@@ -1,0 +1,134 @@
+module
+
+public import CoreLean.WilsonLoop.Core.RegularFieldsRestrict
+public import CoreLean.WilsonLoop.Core.SupportedFibreBridge
+public import CoreLean.WilsonLoop.Core.TorusComparison
+
+/-!
+# `prop:comparison`(i) on supports: the criticality and the minimality of a restriction
+
+Core `prop:comparison`(i) (`Continuum Limit Drafts/BALABAN_CORE.tex`) compares the variational
+problems of two sequences of domains `D`, `D'` with the same scales and `Ω'_j ⊂ Ω_j`, on a set `W₁`
+for the first and a smaller set `W ⊂ W₁` for the second: the restriction to `W` of a field critical
+on `W₁` for `D` is critical on `W` for `D'`, for its averages on the layers of `D'` (the kernel of
+the averages of `D'` lies in that of `D`), and it is then minimal by `thm:minimiser`(ii) for `D'`.
+The proof of `prop:chain-identities`(i) applies it with the new sequence of the chain as the
+first, the outer part of the cut sequence as the second, and the restriction of `U_{n,Λ}` to
+`𝒴 ∩ W`.  Upstream proves the criticality for its sequences on supports
+(`RetainedVariational.retained_comparison_restrict_critical`); `TorusComparison.lean` states it for
+the torus problems (`IsCritical.of_Ω_subset`), and this file on sets with the collar of
+`def:support`.
+
+## Main statements
+
+* `CoreLean.WilsonLoop.SupportField.restrict_congr_of_subset`: the restrictions of two fields to
+  a set agree on its subsets.
+* `CoreLean.WilsonLoop.Data.background_averages`: the averages of a field have the field as their
+  datum of the order `0`.
+* `CoreLean.WilsonLoop.restrict_mem_fieldsWithData_averages`: the restriction of a field lies in
+  `𝔙_W` of its averages.
+* `CoreLean.WilsonLoop.IsCritical.restrict_of_Ω_subset`: `prop:comparison`(i), the criticality, on
+  sets with the collar.
+* `CoreLean.WilsonLoop.CriticalOrbit.isMinimal_restrict_of_Ω_subset`: the restriction is minimal
+  when `thm:minimiser`(i), (ii) holds for the second sequence on `W`.
+
+## References
+
+* Core, `prop:comparison`(i), `thm:minimiser`(ii), `def:support`, `def:minimal`,
+  `def:regular-fields`.
+-/
+
+@[expose] public section
+
+open Finset
+
+namespace CoreLean.WilsonLoop
+
+variable {N : ℕ}
+
+open Lattices SequenceIndex RetainedGauge RetainedVariational SupportField
+
+/-! ### The averages of a field as its data -/
+
+/-- **The restriction to a smaller set reads the field on the larger one**: two fields with the
+same restriction to `D` have the same restriction to every `D' ⊆ D`. -/
+theorem SupportField.restrict_congr_of_subset {G : GaugeGroup N} {n : ℕ} [NeZero n]
+    {D D' : Finset (Site n)} (hD : D' ⊆ D) {V V' : GField G n} (h : restrict D V = restrict D V') :
+    restrict D' V = restrict D' V' :=
+  funext fun b ↦ congrFun h ⟨b.1, bondsIn_mono hD b.2⟩
+
+section Averages
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) {S : Scales}
+
+/-- **The datum of the order `0` of the averages of a field is the field**: `M^0 = id`. -/
+@[simp]
+theorem Data.background_averages (U : GField G S.size) : (Data.averages hr U).background = U := by
+  funext μ x
+  rw [Data.background, GField.cast_apply_eq, Data.averages_apply_of_le hr U (Nat.zero_le _)]
+  exact (GField.cast_apply_eq (S.fineSize_cellNum (j := 0) (Nat.zero_le _)) U μ _).trans
+    (congrArg (U μ) (by simp))
+
+variable {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R) (W : Finset (Site S.size))
+
+/-- **A field has its averages as data on every set** (Core, `def:regular-fields`(ii),
+`def:support`(ii)): the restriction of `U` to `W`, continued by the datum `M^0(U) = U`, has the
+averages `M^j(U)` at the bonds of the layers. -/
+theorem restrict_mem_fieldsWithData_averages (U : GField G S.size) :
+    restrict W U ∈ fieldsWithData hr D W (Data.averages hr U) := by
+  intro j hj b _ _ _
+  rw [Data.background_averages, extend_restrict, Data.averages_apply_of_le hr U hj]
+
+end Averages
+
+/-! ### The restriction to a smaller set of a smaller sequence -/
+
+section Comparison
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {hr : G.IsLogRadius r}
+  {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ} [NeZero R] [NeZero R']
+  {D : DomainSeq S e he R} {D' : DomainSeq S e' he' R'} {hG : G.LieInput} {α : ℝ}
+  {V V' : Data G S} {W₁ W : Finset (Site S.size)} {U : GField G S.size}
+
+/-- **`prop:comparison`(i), the criticality, on sets with the collar** (Core): let `D'` have the
+same scales as `D` and smaller domains, `Ω'_j ⊂ Ω_j`, both with `2L ≤ RM`, and let `W ⊂ W₁` have
+the collar of `def:support` for `D'` and `D` (`DomainSeq.HasCollar`).  If the restriction of `U`
+to `W₁` is critical in `𝔘_{W₁}(α) ∩ 𝔙_{W₁}(V)` for `D`, its restriction to `W` is critical in
+`𝔘'_W(α) ∩ 𝔙'_W(V')` for `D'`, for every data `V'` of `D'` which it has (in the Core, its
+averages on the layers of `D'`, `restrict_mem_fieldsWithData_averages`): the forms of the kernel
+of the averages of `D'` lie in that of `D` (upstream's `retained_comparison_restrict_critical`),
+and the bounds of `D'` on `W` are read on fewer plaquettes and bonds
+(`restrict_mem_regularFields_of_subset`, `regularFields_subset_of_Ω_subset`). -/
+theorem IsCritical.restrict_of_Ω_subset (hΩ : ∀ j, D'.Ω j ⊆ D.Ω j)
+    (hRM : 2 * S.L ≤ R * S.L ^ e) (hRM' : 2 * S.L ≤ R' * S.L ^ e') (hW₁ : D.HasCollar W₁)
+    (hW : D'.HasCollar W) (hWW : W ⊆ W₁) (h : IsCritical hr D W₁ hG α V (restrict W₁ U))
+    (hV' : restrict W U ∈ fieldsWithData hr D' W V') :
+    IsCritical hr D' W hG α V' (restrict W U) := by
+  refine ⟨⟨regularFields_subset_of_Ω_subset hΩ (restrict_mem_regularFields_of_subset hWW h.1.1),
+    hV'⟩, ?_⟩
+  have hc := h.2
+  rw [toSupported_restrict] at hc ⊢
+  exact retained_comparison_restrict_critical D.toSeqDom D'.toSeqDom hG rfl rfl rfl _ _ _
+    (DomainSeq.supportCollar_iff.2 hW₁) (DomainSeq.supportCollar_iff.2 hW) hRM hRM'
+    (fun j _ hx ↦ Scales.toTorus_mono (hΩ j) hx) hc
+
+/-- **`prop:comparison`(i) on sets with the collar: the restriction is minimal** (Core, with
+`thm:minimiser`(ii) for the second sequence): in the setting of `IsCritical.restrict_of_Ω_subset`,
+if `W` contains the blocks of the bonds of the layers of `D'` which it reads, the data `V'` are
+regular on `W` with a constant `0 ≤ ε₁ ≤ a^v_1`, and the critical fields of `D'` on `W` form the
+orbit of a minimal one (`CriticalOrbit`), then the restriction of `U` to `W` is minimal in
+`𝔘'_W(a^v_0) ∩ 𝔙'_W(V')` (`CriticalOrbit.isMinimal_of_isCritical`). -/
+theorem CriticalOrbit.isMinimal_restrict_of_Ω_subset {a₀v a₁v B₃ ε₁ : ℝ}
+    (H : CriticalOrbit hr D' W hG a₀v a₁v B₃) (hΩ : ∀ j, D'.Ω j ⊆ D.Ω j)
+    (hRM : 2 * S.L ≤ R * S.L ^ e) (hRM' : 2 * S.L ≤ R' * S.L ^ e') (hW₁ : D.HasCollar W₁)
+    (hW : D'.HasCollar W) (hWW : W ⊆ W₁) (hWL : D'.ContainsLayerBlocks W)
+    (h : IsCritical hr D W₁ hG a₀v V (restrict W₁ U))
+    (hV' : restrict W U ∈ fieldsWithData hr D' W V') (hε₁₀ : 0 ≤ ε₁) (hε₁ : ε₁ ≤ a₁v)
+    (hreg : IsRegularData hr D' W V' ε₁) :
+    IsMinimal hr D' W hG a₀v V' (restrict W U) :=
+  H.isMinimal_of_isCritical hRM' hWL hε₁₀ hε₁ hreg
+    (h.restrict_of_Ω_subset hΩ hRM hRM' hW₁ hW hWW hV')
+
+end Comparison
+
+end CoreLean.WilsonLoop
