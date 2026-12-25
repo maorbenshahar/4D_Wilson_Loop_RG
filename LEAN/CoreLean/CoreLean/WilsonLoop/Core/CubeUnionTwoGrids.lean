@@ -41,6 +41,12 @@ theorem sites_subset_unionSites_iff (h : g.side ∣ G.side) {c : g.Idx} {X : Fin
     g.sites c ⊆ G.unionSites X ↔ parent g G c ∈ X := by
   rw [← mem_inner, inner_unionSites_of_dvd h, mem_refine]
 
+/-- A cube of a grid lies in the complement of a union of cubes of a coarser grid iff it does not
+lie in the union. -/
+theorem sites_subset_unionSites_compl_iff (h : g.side ∣ G.side) {c : g.Idx} {X : Finset G.Idx} :
+    g.sites c ⊆ G.unionSites Xᶜ ↔ ¬g.sites c ⊆ G.unionSites X := by
+  rw [sites_subset_unionSites_iff h, sites_subset_unionSites_iff h, mem_compl]
+
 /-- Every cube of the coarser grid contains a cube of the finer one. -/
 theorem parent_surjective (h : g.side ∣ G.side) : Function.Surjective (parent g G) := fun Q ↦
   ⟨g.cubeOf (G.centre Q), by rw [parent_cubeOf h, cubeOf_centre]⟩

@@ -21,6 +21,7 @@ public import CoreLean.WilsonLoop.Core.LowerCells
 public import CoreLean.WilsonLoop.Core.MinimiserPairs
 public import CoreLean.WilsonLoop.Core.OldRegionField
 public import CoreLean.WilsonLoop.Core.OneLoopWindow
+public import CoreLean.WilsonLoop.Core.OperationGluing
 public import CoreLean.WilsonLoop.Core.OperationIndex
 public import CoreLean.WilsonLoop.Core.PlaquetteTestAction
 public import CoreLean.WilsonLoop.Core.ROperationMean
@@ -742,6 +743,13 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- the old index and the choice, and the treated regions are read from it
   have _ := @Label.eq_of_operationIndex_eq
   have _ := @Label.mem_region_iff_of_operationIndex_eq
+  -- prop:operation-locality: the indices of the terms after an operation can be glued
+  -- (lem:operation-gluing), and the sets of their labels are local; the density after a step has
+  -- the hypothesis on the marks; the widths stay bounded
+  have _ := @Density.HistoryIndexing.operation_locality
+  have _ := @Density.HistoryIndexing.isFresh_step
+  have _ := @Density.StepMarks.historyMark_mem_plain
+  have _ := @CubeSystem.width_le
   sorry
 
 end WilsonLoop
