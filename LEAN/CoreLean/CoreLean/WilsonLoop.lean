@@ -1338,6 +1338,7 @@ public import CoreLean.WilsonLoop.Core.StepWalksTransfer
 public import CoreLean.WilsonLoop.Core.StepWalksUpstream
 public import CoreLean.WilsonLoop.Core.StepWeights
 public import CoreLean.WilsonLoop.Core.StepWordExpansion
+public import CoreLean.WilsonLoop.Core.StepZetaComponents
 public import CoreLean.WilsonLoop.Core.StraightAverages
 public import CoreLean.WilsonLoop.Core.StraightPlaquettes
 public import CoreLean.WilsonLoop.Core.SuccessiveSequences
@@ -1593,6 +1594,7 @@ public import CoreLean.WilsonLoop.Core.ZoneRootConditions
 public import CoreLean.WilsonLoop.Counterexamples.BlockMeanTransportsPermute
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.Group.List.Telescope
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.List
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetBiUnion
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.RangeMul
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.SumTranslate
