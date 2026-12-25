@@ -28,6 +28,7 @@ with four quantities of the background `U_k` and of the label of the term:
 * `CoreLean.WilsonLoop.traversalSites`: the fine sites of a traversal of a step.
 * `CoreLean.WilsonLoop.InsertionGroup.traversalsAt`: the traversals of a step which meet the
   intervals of a group (`𝔫 ∈ W`).
+* `CoreLean.WilsonLoop.TraversalLiesIn`: a traversal lies in a traversal of a later step.
 * `CoreLean.WilsonLoop.plaquettesMeeting`: the plaquettes of a set, those which meet it.
 * `CoreLean.WilsonLoop.maxPlaqDev`, `CoreLean.WilsonLoop.nearPlaquettes`,
   `CoreLean.WilsonLoop.deviationQuantity`: `max_p |U(∂p) - 1|`, `𝒫_t(𝔫)` and `δ*_𝔫(U)`.
@@ -112,6 +113,106 @@ theorem InsertionGroup.traversals_eq_traversalsAt {g : CubeGrid n} {κ : Type*} 
     W.traversals M = W.traversalsAt (g.side / M) :=
   rfl
 
+/-- A traversal which contains a position of a loop has a site. -/
+theorem traversalSites_nonempty {κ : Type*} {γ : κ → List (Bond n)} {s : ℕ} {c : κ}
+    (p : Fin (γ c).length) : (traversalSites γ s (c, p.1 / s)).Nonempty :=
+  ⟨((γ c).get p).site, mem_biUnion.2 ⟨p, by simp, by simp⟩⟩
+
+/-- A traversal which meets a group has a site. -/
+theorem InsertionGroup.traversalSites_nonempty_of_mem_traversalsAt {g : CubeGrid n} {κ : Type*}
+    [DecidableEq κ] {γ : κ → List (Bond n)} {W : InsertionGroup g γ} {s : ℕ} {𝔫 : κ × ℕ}
+    (h𝔫 : 𝔫 ∈ W.traversalsAt s) : (traversalSites γ s 𝔫).Nonempty := by
+  obtain ⟨p, -, rfl⟩ := mem_image.1 h𝔫
+  exact traversalSites_nonempty p.2
+
+/-- **A traversal lies in a traversal of a later step** ([WL] `def:dressed-loop`(ii), "the
+traversals of the step `j` contained in `𝔫`"): the traversal `𝔪 = (c, m)` of `s` fine bonds lies in
+the traversal `𝔫 = (c', m')` of `s'` fine bonds if `c = c'` and `⌊m s / s'⌋ = m'`; for `s ∣ s'` its
+bonds are then bonds of `𝔫` (`traversalSites_subset_of_liesIn`). -/
+def TraversalLiesIn {κ : Type*} (s s' : ℕ) (𝔪 𝔫 : κ × ℕ) : Prop :=
+  𝔪.1 = 𝔫.1 ∧ 𝔪.2 * s / s' = 𝔫.2
+
+instance {κ : Type*} [DecidableEq κ] (s s' : ℕ) (𝔪 𝔫 : κ × ℕ) :
+    Decidable (TraversalLiesIn s s' 𝔪 𝔫) :=
+  inferInstanceAs (Decidable (_ ∧ _))
+
+namespace TraversalLiesIn
+
+variable {κ : Type*} {s s' s'' : ℕ} {𝔪 𝔫 𝔬 : κ × ℕ}
+
+/-- A traversal lies in itself. -/
+theorem refl (hs : 0 < s) (𝔪 : κ × ℕ) : TraversalLiesIn s s 𝔪 𝔪 :=
+  ⟨rfl, Nat.mul_div_cancel _ hs⟩
+
+/-- A traversal lies in the traversal of a later step which contains its positions. -/
+theorem mk (hs : 0 < s) (hss' : s ∣ s') (c : κ) (p : ℕ) :
+    TraversalLiesIn s s' (c, p / s) (c, p / s') := by
+  obtain ⟨r, rfl⟩ := hss'
+  refine ⟨rfl, ?_⟩
+  simp only
+  rw [← Nat.div_div_eq_div_mul, Nat.mul_div_cancel _ hs, Nat.div_div_eq_div_mul]
+
+theorem trans (hs : 0 < s) (hss' : s ∣ s') (hs's'' : s' ∣ s'') (h : TraversalLiesIn s s' 𝔪 𝔫)
+    (h' : TraversalLiesIn s' s'' 𝔫 𝔬) : TraversalLiesIn s s'' 𝔪 𝔬 := by
+  obtain ⟨a, rfl⟩ := hss'
+  obtain ⟨b, rfl⟩ := hs's''
+  refine ⟨h.1.trans h'.1, ?_⟩
+  rcases Nat.eq_zero_or_pos a with rfl | ha
+  · simp [← h'.2]
+  rw [← h'.2, ← h.2]
+  calc 𝔪.2 * s / (s * a * b) = 𝔪.2 / (a * b) := by
+        rw [mul_comm 𝔪.2 s, mul_assoc, Nat.mul_div_mul_left _ _ hs]
+    _ = 𝔪.2 / a / b := (Nat.div_div_eq_div_mul _ _ _).symm
+    _ = 𝔪.2 * s / (s * a) * (s * a) / (s * a * b) := by
+        rw [mul_comm 𝔪.2 s, Nat.mul_div_mul_left _ _ hs, mul_comm (𝔪.2 / a),
+          Nat.mul_div_mul_left _ _ (Nat.mul_pos hs ha)]
+
+/-- A traversal lies in one traversal of a later step: the one of `⌊m s / s'⌋`. -/
+theorem eq_mk (h : TraversalLiesIn s s' 𝔪 𝔫) : 𝔫 = (𝔪.1, 𝔪.2 * s / s') :=
+  Prod.ext h.1.symm h.2.symm
+
+theorem eq_right (h : TraversalLiesIn s s' 𝔪 𝔫) (h' : TraversalLiesIn s s' 𝔪 𝔬) : 𝔫 = 𝔬 :=
+  h.eq_mk.trans h'.eq_mk.symm
+
+end TraversalLiesIn
+
+/-- **A traversal which lies in another has its sites among those of the other**, for `s ∣ s'`. -/
+theorem traversalSites_subset_of_liesIn {κ : Type*} (γ : κ → List (Bond n)) {s s' : ℕ}
+    (hs : 0 < s) (hss' : s ∣ s') {𝔪 𝔫 : κ × ℕ} (h : TraversalLiesIn s s' 𝔪 𝔫) :
+    traversalSites γ s 𝔪 ⊆ traversalSites γ s' 𝔫 := by
+  obtain ⟨c, m⟩ := 𝔪
+  obtain ⟨c', m'⟩ := 𝔫
+  obtain ⟨h1, h2⟩ := h
+  simp only at h1 h2
+  subst h1 h2
+  intro x hx
+  simp only [traversalSites, mem_biUnion, mem_filter, mem_univ, true_and] at hx ⊢
+  obtain ⟨p, hp, hx⟩ := hx
+  refine ⟨p, ?_, hx⟩
+  rw [← hp]
+  exact ((TraversalLiesIn.mk hs hss' c p.1).2).symm
+
+/-- **A traversal of a later step which meets a group contains a traversal of the step of the
+group which meets it**: for `s ∣ s'`, if `𝔫` (of `s'` fine bonds) meets `W`, a traversal of `s`
+fine bonds which meets `W` lies in `𝔫`. -/
+theorem InsertionGroup.exists_mem_traversalsAt_liesIn {g : CubeGrid n} {κ : Type*}
+    [DecidableEq κ] {γ : κ → List (Bond n)} (W : InsertionGroup g γ) {s s' : ℕ} (hs : 0 < s)
+    (hss' : s ∣ s') {𝔫 : κ × ℕ} (h𝔫 : 𝔫 ∈ W.traversalsAt s') :
+    ∃ 𝔪 ∈ W.traversalsAt s, TraversalLiesIn s s' 𝔪 𝔫 := by
+  obtain ⟨p, hp, rfl⟩ := mem_image.1 h𝔫
+  exact ⟨(p.1, p.2 / s), mem_image.2 ⟨p, hp, rfl⟩, TraversalLiesIn.mk hs hss' p.1 p.2⟩
+
+/-- **The traversal of a later step which contains a traversal of a group meets the group.** -/
+theorem InsertionGroup.mem_traversalsAt_of_liesIn {g : CubeGrid n} {κ : Type*}
+    [DecidableEq κ] {γ : κ → List (Bond n)} (W : InsertionGroup g γ) {s s' : ℕ} (hs : 0 < s)
+    (hss' : s ∣ s') {𝔪 𝔫 : κ × ℕ} (h𝔪 : 𝔪 ∈ W.traversalsAt s) (h : TraversalLiesIn s s' 𝔪 𝔫) :
+    𝔫 ∈ W.traversalsAt s' := by
+  obtain ⟨p, hp, rfl⟩ := mem_image.1 h𝔪
+  obtain ⟨h1, h2⟩ := h
+  refine mem_image.2 ⟨p, hp, Prod.ext h1 ?_⟩
+  rw [← h2]
+  exact (TraversalLiesIn.mk hs hss' p.1 p.2).2.symm
+
 /-! ### The deviation -/
 
 variable {G : GaugeGroup N}
@@ -154,6 +255,17 @@ def nearPlaquettes (Ω S : Finset (Site n)) (R : ℕ) : Finset (Site n × Fin 4 
 theorem nearPlaquettes_subset (Ω S : Finset (Site n)) (R : ℕ) :
     nearPlaquettes Ω S R ⊆ plaquettesIn univ :=
   inter_subset_left.trans (plaquettesMeeting_subset_univ Ω)
+
+/-- **The plaquettes meeting a set grow with the set.** -/
+theorem plaquettesMeeting_mono {D D' : Finset (Site n)} (h : D ⊆ D') :
+    plaquettesMeeting D ⊆ plaquettesMeeting D' := fun p hp ↦ by
+  rw [mem_plaquettesMeeting] at hp ⊢
+  exact ⟨hp.1, fun hd ↦ hp.2 (hd.mono_right h)⟩
+
+/-- The plaquettes `𝒫_t(𝔫)` grow with the region `Ω`, the set `S` and the radius. -/
+theorem nearPlaquettes_mono {Ω Ω' S S' : Finset (Site n)} {R R' : ℕ} (hΩ : Ω ⊆ Ω')
+    (hS : S ⊆ S') (hR : R ≤ R') : nearPlaquettes Ω S R ⊆ nearPlaquettes Ω' S' R' :=
+  inter_subset_inter (plaquettesMeeting_mono hΩ) (plaquettesMeeting_mono (siteNbhd_mono hS hR))
 
 /-- **The deviation of the background near a traversal** ([WL] `eq:deviation-quantity`):
 `δ*_𝔫(U) = L^{2k} Σ_{t ≥ 1} w_t max{|U(∂p) - 1| : p ∈ 𝒫_t(𝔫)}`, for the traversal with the fine

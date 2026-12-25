@@ -294,8 +294,10 @@ structure DressedLoopForm where
   the form; see `IsDressed`). -/
   atoms : ℕ → Set (TermGroup C γ t.label.ord_le)
   /-- The coefficients `b_W ≥ 0` of the bounds of the insertions of the deviation species by the
-  deviation of the background at the group ([WL] (ii) `eq:per-insertion`), fixed at the step at
-  which the group was made. -/
+  deviation of the background at the group ([WL] (ii) `eq:per-insertion`).  [WL] fixes `b_W` at
+  the step at which `W` was made; here it is free data of the form at the step `k`, constrained
+  only by the clauses of `IsDressed` (the carrying of the groups from a step to the next is not
+  formalised: a debt). -/
   perInsertionCoeff : TermGroup C γ t.label.ord_le → ℝ
 
 namespace DressedLoopForm
@@ -565,6 +567,55 @@ theorem insertionBound_of_Z_eq_empty (c : DressedLoopConstants Λ) (b : DressedL
       (traversalSites γ (C.L ^ k) 𝔫) (C.L ^ k) (boxConstant * C.M) U + b.wrapBound := by
   simp [insertionBound, hZ]
 
+/-! ### The comparison regions of the groups of a term -/
+
+namespace TermGroup
+
+variable {κ : Type*} {γ : κ → List (Bond C.size)} {k : ℕ} {hk : k ≤ C.k} (W : TermGroup C γ hk)
+
+/-- The fine length `L^j` of a traversal of the step of a group is the side `M L^j` of its grid
+divided by `M`. -/
+theorem termGroupScale_eq_side_div : termGroupScale W = (C.groupGrid hk W.1).side / C.M := by
+  rw [CubeSystem.pi_side, CubeSystem.M, Nat.mul_div_cancel_left _ (pow_pos C.L_pos _)]
+
+variable [DecidableEq κ]
+
+/-- The traversals of the step of a group which meet it are those of `L^j` fine bonds. -/
+theorem traversals_eq_traversalsAt : W.2.traversals C.M = W.2.traversalsAt (termGroupScale W) := by
+  rw [termGroupScale_eq_side_div, InsertionGroup.traversals_eq_traversalsAt]
+
+/-- **The comparison region of a group** at a traversal of its step
+(`InsertionGroup.comparisonRegion`), with the radii `R_t = C_box M (t + 1)` of [WL]. -/
+def comparisonRegion (𝔪 : κ × ℕ) : Finset (Site C.size) :=
+  W.2.comparisonRegion C.M (boxConstant * C.M) 𝔪
+
+/-- **The deviation of the background at a group** `Dev_𝔪(W; U)` ([WL] `eq:insertion-deviation`;
+`InsertionGroup.insertionDeviation`). -/
+def insertionDeviation (𝔪 : κ × ℕ) (U : GField G C.size) : ℝ :=
+  W.2.insertionDeviation C.M (boxConstant * C.M) 𝔪 U
+
+/-- **The reach of a group at a traversal of a later step** `t^{(k)}_𝔫(W)`, for a traversal of
+`s'` fine bonds (`InsertionGroup.stepReachIndex`). -/
+def stepReachIndex (s' : ℕ) (𝔫 : κ × ℕ) : ℕ :=
+  W.2.stepReachIndex C.M (boxConstant * C.M) s' 𝔫
+
+/-- **The extent of a group** `ext(W)` (`InsertionGroup.extent`). -/
+def extent : ℝ :=
+  W.2.extent C.M (boxConstant * C.M)
+
+/-- **A group embeds in the torus** (`InsertionGroup.Embeds`), with the smallest period `N^{(j)}`
+of the torus in the units of the step `j` of the group. -/
+def Embeds : Prop :=
+  W.2.Embeds C.M (boxConstant * C.M) (C.cellNum ((W.1 : ℕ) + 1))
+
+/-- **The weight of the size and the extent of a group** `ν σ(W) + ν_e ext(W)` ([WL]
+`def:dressed-loop`(ii)), with the extent rate `ν_e = ν/(2 C_box Λ_*)`, both taken at the step at
+which `W` was made. -/
+def sizeWeight (ν Λ : ℝ) : ℝ :=
+  ν * W.2.size C.M + extentRate ν Λ * W.extent
+
+end TermGroup
+
 namespace DressedLoopForm
 
 variable {t π γ} (F : DressedLoopForm t γ (d := d))
@@ -574,8 +625,7 @@ term with one interval which embeds in the torus (`InsertionGroup.Embeds`, with 
 `C_box M (t + 1)` and the smallest period `N^{(j)}` of the torus in the units of the step `j` of
 the group). -/
 def IsDeviationSpecies (W : TermGroup C γ t.label.ord_le) : Prop :=
-  W ∈ F.groups ∧ W ∉ F.attached ∧
-    W.2.Embeds (termGroupScale W) (boxConstant * C.M) (C.cellNum ((W.1 : ℕ) + 1))
+  W ∈ F.groups ∧ W ∉ F.attached ∧ W.Embeds
 
 /-- **The groups of the deviation species at a traversal** `𝔫` of the step `k` of the term: those
 with `𝔫` in an interval. -/
@@ -586,8 +636,7 @@ def deviationGroups (𝔫 : κ × ℕ) : Set (TermGroup C γ t.label.ord_le) :=
 `e^{ν σ(W) + ν_e ext(W)} β_W` with `β_W = b_W ℓ_W L^{2j}`, the size `σ(W)`, the extent `ext(W)`
 and the number `ℓ_W` of the cubes of the domain taken at the step `j` at which `W` was made. -/
 def tailCoeff {Λ : ℝ} (c : DressedLoopConstants Λ) (W : TermGroup C γ t.label.ord_le) : ℝ :=
-  Real.exp (c.ν * W.2.size C.M +
-      extentRate c.ν Λ * W.2.extent (termGroupScale W) (boxConstant * C.M) C.M) *
+  Real.exp (W.sizeWeight c.ν Λ) *
     (F.perInsertionCoeff W * W.2.domain.card * (termGroupScale W : ℝ) ^ 2)
 
 variable [Fintype κ]
@@ -643,16 +692,15 @@ structure IsDressed (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : �
   made_le_of_mem_atoms : ∀ m, ∀ W ∈ F.atoms m, (W.1 : ℕ) + 1 ≤ m
   eq_of_mem_atoms : ∀ m m', ∀ W ∈ F.atoms m, W ∈ F.atoms m' → m = m'
   perInsertionCoeff_nonneg : ∀ W, F.IsDeviationSpecies W → 0 ≤ F.perInsertionCoeff W
-  comparisonRegion_subset : ∀ W, F.IsDeviationSpecies W → ∀ 𝔪 ∈ W.2.traversalsAt (termGroupScale W),
-    W.2.comparisonRegion (termGroupScale W) (boxConstant * C.M) 𝔪 ⊆ t.label.Ω k
+  comparisonRegion_subset : ∀ W, F.IsDeviationSpecies W → ∀ 𝔪 ∈ W.2.traversals C.M,
+    W.comparisonRegion 𝔪 ⊆ t.label.Ω k
   perInsertion_le : ∀ x, t.integrand x ≠ 0 → ∀ W, F.IsDeviationSpecies W →
-    ∀ 𝔪 ∈ W.2.traversalsAt (termGroupScale W),
-      Real.exp (F.θ W) * ‖F.insertionAt a hG x W‖ ≤ F.perInsertionCoeff W *
-        W.2.insertionDeviation (termGroupScale W) (boxConstant * C.M) 𝔪 (t.backgroundField x)
+    ∀ 𝔪 ∈ W.2.traversals C.M, Real.exp (F.θ W) * ‖F.insertionAt a hG x W‖ ≤
+      F.perInsertionCoeff W * W.insertionDeviation 𝔪 (t.backgroundField x)
   summable_tailCoeff : ∀ 𝔫 : κ × ℕ, Summable ((F.deviationGroups 𝔫).indicator (F.tailCoeff c))
   tsum_tailCoeff_le : ∀ (𝔫 : κ × ℕ) (r : ℕ), 1 ≤ r →
     ∑' W, {W | W ∈ F.deviationGroups 𝔫 ∧
-        r ≤ W.2.stepReachIndex (termGroupScale W) (boxConstant * C.M) (C.L ^ k) 𝔫}.indicator
+        r ≤ W.stepReachIndex (C.L ^ k) 𝔫}.indicator
       (F.tailCoeff c) W ≤ b.devCoeff * ((C.L ^ k : ℕ) : ℝ) ^ 2 * tailSum c.tailRate r
   isGaugeInvariant_domain : ∀ W ∈ F.groups, PairOn.IsGaugeInvariant G (F.domain W)
   ofCurrent_mem_domain : ∀ W ∈ F.groups, ∀ x, t.integrand x ≠ 0 →

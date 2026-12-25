@@ -2340,6 +2340,7 @@ public import CoreLean.WilsonLoop.ForMathlib.RingTheory.TensorProduct.IsBaseChan
 public import CoreLean.WilsonLoop.ForMathlib.Tactic.PhaseRing
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.ContinuousMonoidHom
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Group.Connected
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.ByParts
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Comparison
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Multiset
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Order
