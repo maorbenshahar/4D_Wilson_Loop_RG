@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.CascadeComponents
 public import CoreLean.WilsonLoop.Core.DeepMembership
 public import CoreLean.WilsonLoop.Core.DensityStep
 public import CoreLean.WilsonLoop.Core.EvaluationRoots
+public import CoreLean.WilsonLoop.Core.EvaluationFamilies
 public import CoreLean.WilsonLoop.Core.ExplicitLayerBounds
 public import CoreLean.WilsonLoop.Core.FluctuationFactor
 public import CoreLean.WilsonLoop.Core.GaugeFixingWeight
@@ -463,6 +464,15 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @evaluationPairs_subset_layerPairSpace
   have _ := @IsEvaluationPair.mono
   have _ := @IsEvaluationPair.exists_restrict
+  -- the Core forms these sets along holomorphic families on connected domains meeting the real
+  -- points (`def:evaluation-pairs`, "Continuation along a formation"): the pairs of the families
+  -- lie in the pointwise sets, the families are holomorphic and real at real parameters, survive
+  -- the substitutions of the parameters, and agree when they agree at the real parameters
+  have _ := @evaluationFamilyPairs_subset_evaluationPairs
+  have _ := @scaledEvaluationFamilyPairs_subset_scaledEvaluationPairs
+  have _ := @IsEvaluationFamily.isFormationFamily.{0}
+  have _ := @IsEvaluationFamily.comp.{0, 0}
+  have _ := @IsFormationFamily.eqOn.{0, 0, 0}
   have _ := @PairOn.IsMoveBy.isHalfRepMove
   -- the roots of the sets `𝔈°`: the first representatives of the minimisers over the trivial gauge
   -- field of upstream's charts (`ZoneChart`), with the weighted supremum of `eq:weighted-data`,
