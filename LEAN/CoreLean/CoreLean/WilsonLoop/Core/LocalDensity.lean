@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoundarySupport
+public import CoreLean.WilsonLoop.Core.CubeUnionTwoGrids
 public import CoreLean.WilsonLoop.Core.InitialDensity
 
 /-!
@@ -46,9 +47,10 @@ from `def:density`:
 
 ## Implementation notes
 
-* **The condition (L) is partial** (ledger #112, with a gate: no theorem takes `SatisfiesL` or
-  `IsLocal` as a hypothesis until it is complete, except to read a clause off it, as
-  `SatisfiesL.labelsLocal`).  Stated: the sets `Ω_j`, `Λ_j`, `S_j` agree in
+* **The condition (L) is partial** (ledger #112, with a gate: until it is complete, a theorem takes
+  `SatisfiesL` or `IsLocal` as a hypothesis only to read off it one of the clauses which are stated
+  in full: `SatisfiesL.labelsLocal`, `SatisfiesL.nonempty_sameOn`,
+  `SatisfiesL.mem_rDomains_and_sameTermAt`).  Stated: the sets `Ω_j`, `Λ_j`, `S_j` agree in
   `K^{∼(w-1)}`; the components of `Z_n` in `K` are components of both terms with the same measures
   on the same fields (`DensityTerm.ComponentForm.SameOn`); the `𝐑`-terms with support in `K` are
   terms of the other, with the same function; the boundary and relic terms with support in `K` are
@@ -150,9 +152,27 @@ theorem HistorySlot.side_dvd (q : C.HistorySlot n hn) :
 def AgreeOn {A : Type*} (S : Finset (Site C.size)) (𝔥 𝔥' : C.HistorySlot n hn → A) : Prop :=
   Set.EqOn 𝔥 𝔥' {q | q.sites ⊆ S}
 
+theorem AgreeOn.symm {A : Type*} {S : Finset (Site C.size)} {𝔥 𝔥' : C.HistorySlot n hn → A}
+    (h : C.AgreeOn S 𝔥 𝔥') : C.AgreeOn S 𝔥' 𝔥 :=
+  Set.EqOn.symm h
+
 theorem AgreeOn.mono {A : Type*} {S S' : Finset (Site C.size)} {𝔥 𝔥' : C.HistorySlot n hn → A}
     (h : C.AgreeOn S 𝔥 𝔥') (hS : S' ⊆ S) : C.AgreeOn S' 𝔥 𝔥' :=
   Set.EqOn.mono (fun _ hq ↦ Set.mem_ofPred.2 ((Set.mem_ofPred.1 hq).trans hS)) h
+
+/-- The cube of `𝗋_n` which contains the cube `□` of a slot `(i, □)`. -/
+def HistorySlot.parent (q : C.HistorySlot n hn) : (C.r n hn).Idx :=
+  CubeGrid.parent (C.s ((q.1 : ℕ) + 1) q.succ_le) (C.r n hn) q.2
+
+/-- The cube of a slot lies in a union `K` of cubes of `𝗋_n` iff its parent is a cube of `K`. -/
+theorem HistorySlot.sites_subset_iff {q : C.HistorySlot n hn} {K : Finset (C.r n hn).Idx} :
+    q.sites ⊆ (C.r n hn).unionSites K ↔ q.parent ∈ K :=
+  CubeGrid.sites_subset_unionSites_iff q.side_dvd
+
+theorem agreeOn_unionSites_iff {K : Finset (C.r n hn).Idx} {A : Type*}
+    {𝔥 𝔥' : C.HistorySlot n hn → A} :
+    C.AgreeOn ((C.r n hn).unionSites K) 𝔥 𝔥' ↔ ∀ q, q.parent ∈ K → 𝔥 q = 𝔥' q :=
+  forall_congr' fun _ ↦ imp_congr_left HistorySlot.sites_subset_iff
 
 end CubeSystem
 
@@ -297,6 +317,15 @@ def LabelsLocal (w : ℕ) : Prop :=
       (ϱ.term t).label.AgreeIn (ϱ.term t').label
         ((C.r n hn).unionSites (Cubes.enlargeIter (w - 1) K))
 
+variable {I} in
+/-- Labels agree on `K` if the indices of the terms agree on `K^{∼w}`. -/
+theorem LabelsLocal.agreeIn_of_enlargeIter {w : ℕ} (hL : I.LabelsLocal w)
+    {t t' : ϱ.Index} {K : Finset (C.r n hn).Idx}
+    (h : ∀ q : C.HistorySlot n hn, q.parent ∈ Cubes.enlargeIter w K → I.index t q = I.index t' q) :
+    (ϱ.term t).label.AgreeIn (ϱ.term t').label ((C.r n hn).unionSites K) :=
+  (hL K t t' (CubeSystem.agreeOn_unionSites_iff.2 h)).mono
+    (CubeGrid.unionSites_mono (Cubes.subset_enlargeIter _ _))
+
 variable [CompactSpace G.carrier] [NeZero N]
 
 open Classical in
@@ -365,8 +394,8 @@ indices agree on `K^{∼w}`, for a union `K` of cubes of `𝗋_n`, agree near `K
 
 **Partial** (ledger #112): the boundary and relic terms with support in `K` are compared by their
 supports only, not by their functions, and the clause on the collected boundary terms is missing
-(ledger #113; see the module docstring).  Gate: no theorem takes `SatisfiesL` as a hypothesis
-until it is complete. -/
+(ledger #113; see the module docstring).  Gate: until it is complete, a theorem takes `SatisfiesL`
+as a hypothesis only to read off it a clause which is stated in full. -/
 def SatisfiesL (c : DensityConstants C G) (f : ∀ t, (ϱ.term t).ComponentForm) (w : ℕ) : Prop :=
   ∃ e : C.HistorySlot n hn → (C.HistorySlot n hn → A) → ℂ,
     (∀ q 𝔥 𝔥', C.AgreeOn (q.nbhd w) 𝔥 𝔥' → e q 𝔥 = e q 𝔥') ∧
@@ -380,6 +409,36 @@ theorem SatisfiesL.labelsLocal {c : DensityConstants C G} {f : ∀ t, (ϱ.term t
     {w : ℕ} (h : I.SatisfiesL c f w) : I.LabelsLocal w := by
   obtain ⟨_, -, h⟩ := h
   exact fun K t t' hK ↦ (h K t t' hK).labelSets
+
+section Clauses
+
+variable {I} {c : DensityConstants C G} {f : ∀ t, (ϱ.term t).ComponentForm} {w : ℕ}
+  {K : Finset (C.r n hn).Idx} {t t' : ϱ.Index}
+
+/-- **The condition (L) for the measures of the components**: the components of `Z_n` in `K` of a
+term are components, with the same measures on the same fields, of every term whose index agrees
+with that of the first on `K^{∼w}`. -/
+theorem SatisfiesL.nonempty_sameOn (h : I.SatisfiesL c f w)
+    (hK : C.AgreeOn ((C.r n hn).unionSites (Cubes.enlargeIter w K)) (I.index t) (I.index t'))
+    {X : Finset (C.pi n hn).Idx} (hX : X ∈ (ϱ.term t).label.largeComponents)
+    (hXK : (C.pi n hn).unionSites X ⊆ (C.r n hn).unionSites K) :
+    Nonempty ((f t).SameOn (f t') X) :=
+  let ⟨_, _, h⟩ := h
+  (h K t t' hK).components X hX hXK
+
+/-- **The condition (L) for the `𝐑`-terms**: the `𝐑`-terms with support in `K` of a term are terms,
+with the same function, of every term whose index agrees with that of the first on `K^{∼w}`. -/
+theorem SatisfiesL.mem_rDomains_and_sameTermAt (h : I.SatisfiesL c f w)
+    (hK : C.AgreeOn ((C.r n hn).unionSites (Cubes.enlargeIter w K)) (I.index t) (I.index t'))
+    {j : Fin n} {X : Finset (C.pi ((j : ℕ) + 1) ((ϱ.term t).label.succ_le_k j)).Idx}
+    (hX : X ∈ (ϱ.term t).action.rDomains (ϱ.term t).label j)
+    (hXK : ((ϱ.term t).rFamily j).sites X ⊆ (C.r n hn).unionSites K) :
+    X ∈ (ϱ.term t').action.rDomains (ϱ.term t').label j ∧
+      ((ϱ.term t).rFamily j).SameTermAt ((ϱ.term t').rFamily j) X :=
+  let ⟨_, _, h⟩ := h
+  (h K t t' hK).rTerm j X hX hXK
+
+end Clauses
 
 /-- **The density is local with the width `w`** (Core, `def:local-density`): `w ≥ 1`, and the
 conditions (L) (`SatisfiesL`, partial: boundary and relic terms compared by their supports only,

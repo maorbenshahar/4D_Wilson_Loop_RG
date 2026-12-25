@@ -435,6 +435,7 @@ public import CoreLean.WilsonLoop.Core.DensityExpansion
 public import CoreLean.WilsonLoop.Core.DensityExponentBound
 public import CoreLean.WilsonLoop.Core.DensityGaugeAction
 public import CoreLean.WilsonLoop.Core.DensityIntegrable
+public import CoreLean.WilsonLoop.Core.DensitySeeds
 public import CoreLean.WilsonLoop.Core.DensityStep
 public import CoreLean.WilsonLoop.Core.DensityStepConstruction
 public import CoreLean.WilsonLoop.Core.DensityWithCouplings
