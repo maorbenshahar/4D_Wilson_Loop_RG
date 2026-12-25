@@ -1036,6 +1036,7 @@ public import CoreLean.WilsonLoop.Core.LocalDeviationTest
 public import CoreLean.WilsonLoop.Core.LocalFactor
 public import CoreLean.WilsonLoop.Core.LocalFamilyChain
 public import CoreLean.WilsonLoop.Core.LocalFormulaSymbol
+public import CoreLean.WilsonLoop.Core.LocalQuadraticSum
 public import CoreLean.WilsonLoop.Core.LocalRegularTerms
 public import CoreLean.WilsonLoop.Core.Localisation
 public import CoreLean.WilsonLoop.Core.LocalisationAdmissible
