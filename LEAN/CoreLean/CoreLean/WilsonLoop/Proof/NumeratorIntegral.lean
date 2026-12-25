@@ -138,11 +138,12 @@ namespace RunData
 
 variable (𝔇 : RunData C G) {ϱ₀ : Density C G 0} (f₀ : ∀ i, (ϱ₀.term i).ComponentForm) (a : ℕ → ℝ)
 
-/-- One step of the construction keeps finitely many terms (`Density.instFiniteIndexRCoreMean`). -/
+/-- One step of the construction keeps finitely many terms
+(`Density.instFiniteIndexRCoreMeanOn`). -/
 instance instFiniteIndexNext {n : ℕ} {ϱ : Density C G n} [Finite ϱ.Index]
     (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k) (a : ℝ) :
     Finite (𝔇.next f hk a).Index :=
-  Density.instFiniteIndexRCoreMean (𝔇.nextData f hk a) _ _ _ _ _
+  Density.instFiniteIndexRCoreMeanOn (𝔇.nextData f hk a) _ _ _ _ _ _
 
 /-- **The densities of a run from a density with finitely many terms have finitely many terms**
 (`instFiniteIndexNext` at every step). -/
