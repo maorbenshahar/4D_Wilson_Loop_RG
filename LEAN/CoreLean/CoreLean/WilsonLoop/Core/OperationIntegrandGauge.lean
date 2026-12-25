@@ -386,17 +386,18 @@ variable [NeZero N] {t : CoreTerm C G n} {f : t.ComponentForm} {a : f.GaugeActio
   {r : Finset (C.pi n t.label.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
   {c : DensityConstants C G} {𝔱 : TransportRule G C.toScales} {ρ : t.label.RChoice}
   {R : ℝ} {L : ℕ} {K : MinimiserConstants G R L} {hr : G.IsLogRadius R} {hG : G.LieInput}
-  {eMc : ℕ}
+  {eMc : ℕ} {S : Finset (Finset (C.pi n t.label.ord_le).Idx)}
 
 /-- The new label of the operation. -/
 local notation "ℓ⁺" => Label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)
 
 /-- Where the density of the integrals does not vanish, a field of the new term is the one over its
 own values on the boxes and its old field. -/
-theorem newPoint_restrict_oldPoint (hc : D.IsConstruction ρ.treatable hL 𝔫 s)
+theorem newPoint_restrict_oldPoint (hc : D.IsConstruction S hL 𝔫 s)
+    (hρS : ρ.treated ⊆ S) (hρ : ρ.TreatsSmallOld P.toOperationParams)
     {y : f.RSpace P hL ρ} {β : D.RCoord ρ} (hβ : D.density (D.rBlock y) β ≠ 0) :
     newPoint f P hL ρ (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock y), D.oldPoint y β) = y := by
-  have hW := hc.glue_restrict_toBlock_oldPoint hβ
+  have hW := hc.glue_restrict_toBlock_oldPoint hρS hρ hβ
   refine Prod.ext ?_ (funext fun Y ↦ Prod.ext ?_ (funext fun b ↦ ?_))
   · refine (congrArg (GField.restrict ℓ⁺.haarBonds) hW).trans (funext fun b ↦ ?_)
     exact GField.glue_of_mem b.2
@@ -411,10 +412,10 @@ theorem newPoint_restrict_oldPoint (hc : D.IsConstruction ρ.treatable hL 𝔫 s
 
 section Construction
 
-variable (hc : D.IsConstruction ρ.treatable hL 𝔫 s) (hρ : ρ.TreatsSmallOld P.toOperationParams)
-  (hT : t.IsIntegratedOutSetting P ρ.treatable 𝔫 r s c)
+variable (hc : D.IsConstruction S hL 𝔫 s) (hρS : ρ.treated ⊆ S)
+  (hρ : ρ.TreatsSmallOld P.toOperationParams) (hT : t.IsIntegratedOutSetting P S 𝔫 r s c)
 
-include hc hρ hT
+include hc hρS hρ hT
 
 /-- **The change of variables of `eq:r-term` for a function of all the fields of the new term**
 (Core, `lem:stage-coordinates`, `lem:box-slice`): the integrand of `eq:r-term` over the old fields
@@ -428,9 +429,9 @@ theorem integral_density_smul_boxIntegrand_mul {g : f.RSpace P hL ρ → ℂ} (h
       ∫ q, t.boxIntegrand P hL 𝔫 r s ρ (fun _ ↦ (1 : ℂ)) q * g (newPoint f P hL ρ q)
         ∂(Measure.pi fun b : ρ.treatedBoxBonds P ↦ bondLaw P ρ r b).prod t.measure := by
   have h1 : ∃ k : ℝ, ∀ _ : GField G (C.cellNum n), ‖(1 : ℂ)‖ ≤ k := ⟨1, fun _ ↦ norm_one.le⟩
-  have hI := hc.integrable_density_smul_boxIntegrand (g := fun _ ↦ (1 : ℂ)) hρ hT
+  have hI := hc.integrable_density_smul_boxIntegrand (g := fun _ ↦ (1 : ℂ)) hρS hρ hT
     stronglyMeasurable_const h1
-  have hB₀ := hT.integrable_boxIntegrand (hL := hL) (g := fun _ ↦ (1 : ℂ)) hρ
+  have hB₀ := hT.integrable_boxIntegrand (hL := hL) (g := fun _ ↦ (1 : ℂ)) hρS hρ
     stronglyMeasurable_const h1
   have hB₁ (q : (ρ.treatedBoxBonds P → G.carrier) × t.Field)
       (hq : t.integrand q.2 *
@@ -438,7 +439,7 @@ theorem integral_density_smul_boxIntegrand_mul {g : f.RSpace P hL ρ → ℂ} (h
       t.boxIntegrand P hL 𝔫 r s ρ (fun _ ↦ (1 : ℂ)) q = 0 := by
     rw [CoreTerm.boxIntegrand, hq, zero_smul]
   generalize t.boxIntegrand P hL 𝔫 r s ρ (fun _ ↦ (1 : ℂ)) = B at hI hB₀ hB₁ ⊢
-  obtain ⟨A, hJ, hA₀⟩ := hc.exists_map_restrict_oldPoint (r := r) hρ
+  obtain ⟨A, hJ, hA₀⟩ := hc.exists_map_restrict_oldPoint (r := r) hρS hρ
   have hJm := D.measurable_restrict_oldPoint hL ρ
   have hd := D.measurable_density_rBlock hL ρ
   have hB : Integrable (fun q ↦ B q * g (newPoint f P hL ρ q))
@@ -470,7 +471,7 @@ theorem integral_density_smul_boxIntegrand_mul {g : f.RSpace P hL ρ → ℂ} (h
         B (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock y), D.oldPoint y β) * g y := by
     by_cases hβ : D.density (D.rBlock y) β = 0
     · simp [hβ]
-    · rw [newPoint_restrict_oldPoint hc hβ, smul_mul_assoc]
+    · rw [newPoint_restrict_oldPoint hc hρS hρ hβ, smul_mul_assoc]
   rw [← hJ']
   simp only [hp]
   have hIg : Integrable (fun p : f.RSpace P hL ρ × D.RCoord ρ ↦ D.density (D.rBlock p.1) p.2 •
@@ -488,12 +489,13 @@ theorem integral_rIntegrand_mul_eq {g : f.RSpace P hL ρ → ℂ} (hg : Measurab
     ∫ y, D.rIntegrand hL 𝔫 r s t.integrand y * g y ∂D.rMeasure hL 𝔫 r s ρ =
       ∫ q, t.boxIntegrand P hL 𝔫 r s ρ (fun _ ↦ (1 : ℂ)) q * g (newPoint f P hL ρ q)
         ∂(Measure.pi fun b : ρ.treatedBoxBonds P ↦ bondLaw P ρ r b).prod t.measure := by
-  rw [← integral_density_smul_boxIntegrand_mul hc hρ hT hg hgk]
+  rw [← integral_density_smul_boxIntegrand_mul hc hρS hρ hT hg hgk]
   refine (ROperationData.integral_rIntegrand_smul hT.toHistoryTests_eq hρ hT.hasStageField
-    hc.isOverSlab_first (fun Y hY ↦ hT.isBoxWeightMeasurable_of_mem hρ Y (mem_sdiff.1 hY).1)
+    (hc.isOverSlab_first hρS hρ)
+    (fun Y hY ↦ hT.isBoxWeightMeasurable_of_mem hρS hρ Y (mem_sdiff.1 hY).1)
     hT.freshTest_ne_zero (fun _ h ↦ h) g).trans (integral_congr_ae (.of_forall fun y ↦ ?_))
   refine congrArg (· * g y) (integral_congr_ae (.of_forall fun β ↦ ?_))
-  exact ((hc.density_smul_boxIntegrand y β).trans (mul_one _)).symm
+  exact ((hc.density_smul_boxIntegrand hρS hρ y β).trans (mul_one _)).symm
 
 end Construction
 
@@ -529,9 +531,9 @@ theorem boxIntegrand_resampleAct (w : ℓ⁺.gaugeGroup G)
       (a.fieldAct (Label.RChoice.boxCut hρ hiso w) q.2) : ℂ)) • _ = _
   rw [hq, hdec]
 
-variable (hc : D.IsConstruction ρ.treatable hL 𝔫 s)
-  (hT : t.IsIntegratedOutSetting P ρ.treatable 𝔫 r s c)
-include hiso hρ hc hT
+variable (hc : D.IsConstruction S hL 𝔫 s) (hρS : ρ.treated ⊆ S)
+  (hT : t.IsIntegratedOutSetting P S 𝔫 r s c)
+include hiso hρ hc hρS hT
 
 /-- **The integrand of the new term of an operation is invariant under the group of the new label at
 almost every field**, for the operation of Core `def:r-operation`, `thm:r-operation`(v), if that of
@@ -542,10 +544,10 @@ theorem IsAEInvariant.integrand_rCoreTerm (hinv : a.IsAEInvariant t.integrand) :
   intro (w : ℓ⁺.gaugeGroup G)
   have hΦ (w : ℓ⁺.gaugeGroup G) : MeasurePreserving (a.rFieldAct w) (D.rMeasure hL 𝔫 r s ρ)
       (D.rMeasure hL 𝔫 r s ρ) := (a.rCoreForm D hL 𝔫 r s c 𝔱 ρ).measurePreserving_fieldAct w
-  have hB := hT.integrable_boxIntegrand (hL := hL) (g := fun _ ↦ (1 : ℂ)) hρ
+  have hB := hT.integrable_boxIntegrand (hL := hL) (g := fun _ ↦ (1 : ℂ)) hρS hρ
     stronglyMeasurable_const ⟨1, fun _ ↦ norm_one.le⟩
-  exact (hc.integrable_rIntegrand hρ hT).ae_comp_eq_of_forall_integral_mul_comp hB
-    measurable_newPoint (fun _ hg hg₁ ↦ integral_rIntegrand_mul_eq hc hρ hT hg.measurable hg₁)
+  exact (hc.integrable_rIntegrand hρS hρ hT).ae_comp_eq_of_forall_integral_mul_comp hB
+    measurable_newPoint (fun _ hg hg₁ ↦ integral_rIntegrand_mul_eq hc hρS hρ hT hg.measurable hg₁)
     (hΦ w) (hΦ w⁻¹).measurable ((a.rCoreForm D hL 𝔫 r s c 𝔱 ρ).fieldAct_inv_fieldAct w)
     (a.measurePreserving_resampleAct (hρ := hρ) (hℓ := hiso) w) (newPoint_resampleAct w)
     ((Measure.quasiMeasurePreserving_snd.ae (hinv (Label.RChoice.boxCut hρ hiso w))).mono
@@ -561,7 +563,7 @@ theorem IsAEInvariant.integrand_mul_rCarried (hpos : t.IsPositive) {W : t.Field 
       (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).integrand y * D.rCarried hL 𝔫 r s W y := by
   have h := IsAEInvariant.integrand_rCoreTerm (t := t.mulIntegrand W hW) (r := r) (c := c)
     (ρ := ρ) (a := a.mulIntegrand W hW) (D := D.mulIntegrand W hW) (𝔱 := 𝔱) hS
-    (hst.mulIntegrand hW) hℓ hiso hρ (hc.mulIntegrand hW) (hT.mulIntegrand hW hint) hinv
+    (hst.mulIntegrand hW) hℓ hiso hρ (hc.mulIntegrand hW) hρS (hT.mulIntegrand hW hint) hinv
   have h' : (a.rCoreForm D hL 𝔫 r s c 𝔱 ρ).IsAEInvariant
       (D.rIntegrand hL 𝔫 r s fun x ↦ t.integrand x * W x) := by
     intro (w : ℓ⁺.gaugeGroup G)
@@ -569,7 +571,7 @@ theorem IsAEInvariant.integrand_mul_rCarried (hpos : t.IsPositive) {W : t.Field 
     have h1 : ∀ᵐ y ∂D.rMeasure hL 𝔫 r s ρ, (D.rIntegrand hL 𝔫 r s fun x ↦ t.integrand x * W x)
         (a.rFieldAct w y) = (D.rIntegrand hL 𝔫 r s fun x ↦ t.integrand x * W x) y := h w
     exact h1
-  exact h'.congr_ae ((hc.ae_integrand_mul_rCarried hρ hT hpos W).mono fun _ ↦ Eq.symm)
+  exact h'.congr_ae ((hc.ae_integrand_mul_rCarried hρS hρ hT hpos W).mono fun _ ↦ Eq.symm)
 
 end Invariance
 

@@ -113,15 +113,14 @@ theorem exists_isRunInvariant_rCoreMeanFormOn {P : ROperationParams} {J : Set ϱ
     ∃ b : (rCoreMeanFormOn D S hL 𝔫 s c 𝔱 p).GaugeAction,
       b.IsRunInvariant (rCoreMeanFactorOn D S hL 𝔫 s c 𝔱 W p) := by
   have hρ := p.2.2.treatsSmallOld
-  have hD := hD.choice p.2.2
-  have hT := hT.choice p.2.2
+  have hρS := p.2.2.treated_subset
   have h : (a.rCoreForm (D p.1) hL 𝔫 p.2.1.extend s c 𝔱 p.2.2.choice).IsRunInvariant
       ((D p.1).rCarried hL 𝔫 p.2.1.extend s (ρ := p.2.2.choice) (W p.1)) :=
     { stateCovariant := ha.stateCovariant.rCoreForm hl hρ h₀
       integrand := ha.integrand.integrand_rCoreTerm hS ha.stateCovariant hℓ.separated
-        hℓ.isolatedRelics hρ hD hT
+        hℓ.isolatedRelics hρ hD hρS hT
       integrand_mul := GaugeAction.IsAEInvariant.integrand_mul_rCarried hS ha.stateCovariant
-        hℓ.separated hℓ.isolatedRelics hρ hD hT hpos hW ha.integrand_mul hint }
+        hℓ.separated hℓ.isolatedRelics hρ hD hρS hT hpos hW ha.integrand_mul hint }
   exact ⟨_, h.mulIntegrand measurable_const fun _ ↦ .of_forall fun _ ↦ rfl⟩
 
 end Density

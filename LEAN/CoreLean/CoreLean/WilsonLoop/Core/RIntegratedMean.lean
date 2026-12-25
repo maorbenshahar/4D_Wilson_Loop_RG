@@ -66,32 +66,6 @@ namespace WilsonLoop
 
 variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {n : ℕ}
 
-/-! ### The hypotheses in the components which a choice of the operation may treat -/
-
-section Choice
-
-variable {t : CoreTerm C G n} {f : t.ComponentForm} {P : ROperationParams}
-  {S : Finset (Finset (C.pi n t.label.ord_le).Idx)} {𝔫 : StageNumbers C G} {s : ℝ}
-
-/-- Integrals of the construction in the components `S` are such integrals for every choice of an
-operation on `S`. -/
-theorem DensityTerm.ComponentForm.ROperationData.IsConstruction.choice {D : f.ROperationData P}
-    {hL : 28 ≤ C.L} (h : D.IsConstruction S hL 𝔫 s)
-    (ρ : t.label.SmallOldChoice P.toOperationParams S) :
-    D.IsConstruction ρ.choice.treatable hL 𝔫 s :=
-  ρ.treatable_eq.symm ▸ h
-
-/-- The hypotheses on a term of a fresh density in the components `S` hold for every choice of an
-operation on `S`. -/
-theorem CoreTerm.IsIntegratedOutSetting.choice
-    {r : Finset (C.pi n t.label.ord_le).Idx → SignedPerm (Fin 4)} {c : DensityConstants C G}
-    (h : t.IsIntegratedOutSetting P S 𝔫 r s c)
-    (ρ : t.label.SmallOldChoice P.toOperationParams S) :
-    t.IsIntegratedOutSetting P ρ.choice.treatable 𝔫 r s c :=
-  ρ.treatable_eq.symm ▸ h
-
-end Choice
-
 namespace Density
 
 variable {ϱ : Density C G n} {P : ROperationParams} {F : ∀ i, (ϱ.term i).ComponentForm}
@@ -215,7 +189,7 @@ theorem hasHistorySupport_term_rCoreMeanOn (hD : ∀ i : J, (D i).IsConstruction
     (hb : ∀ i, (ϱ.term i).HasBoxTests c P.toOperationParams)
     (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (p : (rCoreMeanOn D S hL 𝔫 s c 𝔱).Index) :
     ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).HasHistorySupport c :=
-  (((hD p.1).choice p.2.2).hasHistorySupport_rCoreTerm (h p.1) (hb p.1) h𝔫
+  ((hD p.1).hasHistorySupport_rCoreTerm p.2.2.treated_subset (h p.1) (hb p.1) h𝔫
     p.2.2.treatsSmallOld).mulIntegrand _ measurable_const
 
 /-- **The data of the new terms have a history at the points of their history sets** (Core,
@@ -232,8 +206,8 @@ theorem hasHistories_term_rCoreMeanOn (hD : ∀ i : J, (D i).IsConstruction (S i
     ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).HasHistories c :=
   have hρ := p.2.2.treatsSmallOld
   (DensityTerm.ComponentForm.ROperationData.hasHistories_rCoreTerm h𝔫 hP hs hρ
-    ((hD p.1).choice p.2.2).isOverSlab_first (hF p.1) (hhist p.1) (hdata p.1)).mulIntegrand _
-      measurable_const
+    ((hD p.1).isOverSlab_first p.2.2.treated_subset hρ) (hF p.1) (hhist p.1)
+      (hdata p.1)).mulIntegrand _ measurable_const
 
 /-- **The new terms are dominated by their test functions** (Core, `lem:box-tests`,
 `thm:r-operation`(v), `def:density`(iv)), for the integrals of the construction, terms dominated by
@@ -247,7 +221,7 @@ theorem isBigO_integrand_term_rCoreMeanOn (hD : ∀ i : J, (D i).IsConstruction 
     ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).integrand =O[⊤]
       ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).testFunction c := by
   obtain ⟨k, hk⟩ := hk
-  have h := ((hD p.1).choice p.2.2).isBigO_integrand_rCoreTerm (𝔱 := 𝔱) (h p.1) h𝔫
+  have h := (hD p.1).isBigO_integrand_rCoreTerm (𝔱 := 𝔱) p.2.2.treated_subset (h p.1) h𝔫
     p.2.2.treatsSmallOld (ht p.1) hk
   exact h.mul_of_norm_le (h := fun _ ↦
     ((ϱ.term p.1).label.orientationWeight (S p.1) : ℂ)) fun _ ↦ le_rfl
@@ -291,8 +265,8 @@ integrals of the construction and the terms of a fresh density. -/
 theorem integrable_integrand_term_rCoreMeanOn (p : (rCoreMeanOn D S hL 𝔫 s c 𝔱).Index) :
     Integrable ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).integrand
       ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).measure :=
-  (((hD p.1).choice p.2.2).integrable_rIntegrand p.2.2.treatsSmallOld
-    ((hset p.1 p.2.1).choice p.2.2)).mul_const _
+  ((hD p.1).integrable_rIntegrand p.2.2.treated_subset p.2.2.treatsSmallOld
+    (hset p.1 p.2.1)).mul_const _
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
@@ -311,8 +285,8 @@ theorem complexIntegral_rCoreMeanOn_mulIntegrand (hpos : ϱ.toDensityExpansion.I
       ((rCoreMeanOn D S hL 𝔫 s c 𝔱).mulIntegrand (rCoreMeanFactorOn D S hL 𝔫 s c 𝔱 W)
         (measurable_rCoreMeanFactorOn D S hL 𝔫 s c 𝔱 hW)).complexIntegral f := by
   refine tsum_congr fun p ↦ ?_
-  have h := ((hD p.1).choice p.2.2).complexIntegral_rCoreTerm_mulIntegrand
-    p.2.2.treatsSmallOld ((hset p.1.1 p.2.1).choice p.2.2) 𝔱 (hpos p.1.1) (hW p.1.1) f
+  have h := (hD p.1).complexIntegral_rCoreTerm_mulIntegrand p.2.2.treated_subset
+    p.2.2.treatsSmallOld (hset p.1.1 p.2.1) 𝔱 (hpos p.1.1) (hW p.1.1) f
   exact ((ExpansionTerm.complexIntegral_mulIntegrand_const _ _ f).trans (congrArg _ h)).trans
     (ExpansionTerm.complexIntegral_mulIntegrand_const_mulIntegrand _ _
       ((D p.1).measurable_rCarried (hW p.1.1)) f).symm
@@ -324,8 +298,8 @@ functions of the field `V_n` as the term of `Density.rOperationMean` of the same
 theorem sameComplexIntegrals_term_rCoreMeanOn (p : (rCoreMeanOn D S hL 𝔫 s c 𝔱).Index) :
     ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).SameComplexIntegrals E
       ((ϱ.rOperationMean P S hL 𝔫 s c 𝔱).term ⟨p.1, p.2⟩).toExpansionTerm :=
-  (((hD p.1).choice p.2.2).sameComplexIntegrals_rCoreTerm p.2.2.treatsSmallOld
-    ((hset p.1 p.2.1).choice p.2.2) 𝔱).mulIntegrand_const _
+  ((hD p.1).sameComplexIntegrals_rCoreTerm p.2.2.treated_subset p.2.2.treatsSmallOld
+    (hset p.1 p.2.1) 𝔱).mulIntegrand_const _
 
 variable [ConnectedSpace G.carrier] {f : GField G (C.cellNum n) → E}
 

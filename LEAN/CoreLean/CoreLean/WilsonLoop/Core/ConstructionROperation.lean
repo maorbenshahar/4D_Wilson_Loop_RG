@@ -102,9 +102,9 @@ integrate, and the properties of the construction speak of the components of the
 theorem HasROperationData.of_eq_empty [Nonempty t.Field] (f : t.ComponentForm) (h : S = ∅) :
     f.HasROperationData P S hL 𝔫 s :=
   ⟨{ integral := fun _ ↦ default, base := Classical.choice f.nonempty_fields },
-    { exists_isChangeOfVariables := fun X hX ↦ by simp [h] at hX
-      isOverSlab := fun X hX ↦ by simp [h] at hX
-      exists_mass_le := fun X hX ↦ by simp [h] at hX
+    { exists_isChangeOfVariables := fun X hX _ ↦ by simp [h] at hX
+      isOverSlab := fun X hX _ ↦ by simp [h] at hX
+      exists_mass_le := fun X hX _ ↦ by simp [h] at hX
       mass_ne_zero := fun ρ _ hρ X hX ↦ by simpa [h] using hρ (ρ.first_subset hX) }⟩
 
 end DensityTerm.ComponentForm
