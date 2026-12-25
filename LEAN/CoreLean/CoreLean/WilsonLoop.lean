@@ -2283,6 +2283,7 @@ public import CoreLean.WilsonLoop.Proof.LatticeInvariance
 public import CoreLean.WilsonLoop.Proof.LatticeSymmetry
 public import CoreLean.WilsonLoop.Proof.LengthsAtStep
 public import CoreLean.WilsonLoop.Proof.LevelThreshold
+public import CoreLean.WilsonLoop.Proof.LevelTubeSetting
 public import CoreLean.WilsonLoop.Proof.Lift
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.LogBound
@@ -2294,6 +2295,7 @@ public import CoreLean.WilsonLoop.Proof.MatchedLabelComparison
 public import CoreLean.WilsonLoop.Proof.Normalisation
 public import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 public import CoreLean.WilsonLoop.Proof.Observable
+public import CoreLean.WilsonLoop.Proof.ObservableCast
 public import CoreLean.WilsonLoop.Proof.OperationData
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
 public import CoreLean.WilsonLoop.Proof.ParameterConstantsExist
@@ -2328,6 +2330,7 @@ public import CoreLean.WilsonLoop.Proof.StepFactor
 public import CoreLean.WilsonLoop.Proof.StepNumbers
 public import CoreLean.WilsonLoop.Proof.StoppingEstimates
 public import CoreLean.WilsonLoop.Proof.StoppingIndex
+public import CoreLean.WilsonLoop.Proof.StoppingRun
 public import CoreLean.WilsonLoop.Proof.StoppingShells
 public import CoreLean.WilsonLoop.Proof.StoppingTerms
 public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun

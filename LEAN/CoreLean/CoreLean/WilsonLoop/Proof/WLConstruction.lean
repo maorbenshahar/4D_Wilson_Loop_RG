@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.OneLoopWindow
 public import CoreLean.WilsonLoop.Core.RTerm
 public import CoreLean.WilsonLoop.Core.StepBeta
 public import CoreLean.WilsonLoop.Proof.HistoryDensityIsDensity
+public import CoreLean.WilsonLoop.Proof.LevelTubeSetting
 public import CoreLean.WilsonLoop.Proof.RunFamily
 public import CoreLean.WilsonLoop.Statement
 
@@ -463,47 +464,19 @@ theorem stepFactor_eq_of_runningCoupling_eq {rg' : RGConstruction G L}
 /-- **The steps of the loops of the theorem have tube settings** ([WL] `lem:infinite-volume`: "`𝕋`
 admits the steps up to `K'`"): for a loop of the lattice of the level `q` of the torus of side
 `2 L^{m_T + q}`, read on the lattice of the step `j + 1 ≤ K - j_q`, there is a tube setting of the
-order `j + 1` on that torus, of side `2 L^{m_T + K - j}`.  Its grids fit because
-`j_q ≥ q + 3 + m + log_L R^{[j_q+1]}` ([WL] `def:stopping-index`) and the cube exponents grow by at
-most one per step ([WL] `lem:tube-cubes`(ii)).  For `m_T + q ≥ 1` the torus admits the step in the
-sense of [WL], `ℓ ≥ 2 L⁴ M R` (`TubeSetting.Admits`); this is the condition under which [WL] proves
-it. -/
+order `j + 1` on that torus, of side `2 L^{m_T + K - j}` (`ParameterConstants.levelTubeSetting`).
+For `m_T + q ≥ 1` the torus admits the step in the sense of [WL], `ℓ ≥ 2 L⁴ M R`
+(`TubeSetting.Admits`, `ParameterConstants.admits_levelTubeSetting`); this is the condition under
+which [WL] proves it. -/
 theorem exists_isStepSetting (K q mT : ℕ) {j : ℕ} (hj : j < K - rg.stoppingIndex gbar q) :
     ∃ S : PC.TubeSetting,
       ParameterConstants.IsStepSetting (tube hg hle) K j (L ^ (K - q - j) * (2 * L ^ (mT + q))) S ∧
         (1 ≤ mT + q → S.Admits) := by
   rw [h.stoppingIndex_eq] at hj
-  set jq := PC.stoppingData.stoppingIndex gbar q
-  have hjq : q + PC.stoppingData.qbar gbar jq ≤ jq :=
-    StoppingData.add_qbar_stoppingIndex_le hg (lt_one hle).le q
-  unfold StoppingData.qbar at hjq
-  clear_value jq
-  -- the cube exponent of the order `i ≤ j + 1`, against that of the stopping index
-  have hexp : ∀ i ≤ j + 1, PC.stoppingData.cubeExp gbar (K - i) ≤
-      PC.stoppingData.cubeExp gbar (jq + 1) + (K - i - jq) := fun i hi ↦
-    (StoppingData.cubeExp_mono hg (lt_one hle).le (by omega)).trans
-      (cubeExp_add_le (C := PC.toConstructionConstants) hg hle (jq + 1) (K - i - jq))
-  have hlast : PC.stoppingData.cubeExp gbar (K - (j + 1)) ≤
-      PC.stoppingData.cubeExp gbar (jq + 1) + (K - (j + 1) - (jq + 1)) :=
-    (StoppingData.cubeExp_mono hg (lt_one hle).le (by omega)).trans
-      (cubeExp_add_le (C := PC.toConstructionConstants) hg hle (jq + 1) (K - (j + 1) - (jq + 1)))
-  let S : PC.TubeSetting :=
-    { tube := tube hg hle
-      K := K
-      k := j + 1
-      mT := K - j + mT - 1
-      le_cutoff := by omega
-      one_le_mT := by omega
-      fits := fun i hi ↦ by
-        have := hexp i hi
-        change PC.stoppingData.m + PC.stoppingData.cubeExp gbar (K - i) + i ≤ _
-        omega }
-  refine ⟨S, ⟨rfl, rfl, rfl, ?_⟩, fun hT ↦ S.admits_iff.2 ?_⟩
-  · change 2 * L ^ (K - j + mT - 1 + (j + 1) - j) = L ^ (K - q - j) * (2 * L ^ (mT + q))
-    rw [show K - j + mT - 1 + (j + 1) - j = (K - q - j) + (mT + q) by omega, pow_add]
-    ring
-  · change PC.stoppingData.m + PC.stoppingData.cubeExp gbar (K - (j + 1)) + 4 ≤ K - j + mT - 1
-    omega
+  have hk : j + 1 + PC.stoppingData.stoppingIndex gbar q ≤ K := by omega
+  exact ⟨PC.levelTubeSetting hg hle K q mT (j + 1) hk,
+    ⟨rfl, rfl, rfl, ParameterConstants.cellNum_levelTubeSetting hk (Nat.le_succ j)⟩,
+    ParameterConstants.admits_levelTubeSetting hk⟩
 
 /-- **The loops of the theorem are loops of the chain**: a loop of the lattice of the level `q` of
 the torus of side `2 L^{m_T + q}` (the loops of the ensembles of [WL] `thm:main`), read on the

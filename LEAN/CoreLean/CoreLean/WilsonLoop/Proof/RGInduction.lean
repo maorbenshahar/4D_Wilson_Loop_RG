@@ -28,6 +28,7 @@ public import CoreLean.WilsonLoop.Proof.ReferenceGas
 public import CoreLean.WilsonLoop.Proof.RunTotalMass
 public import CoreLean.WilsonLoop.Proof.SoftShells
 public import CoreLean.WilsonLoop.Proof.StepFactor
+public import CoreLean.WilsonLoop.Proof.StoppingRun
 public import CoreLean.WilsonLoop.Proof.StoppingShells
 public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.TermPolarisation
@@ -192,12 +193,15 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- `stoppingTermsOfRun` supplies their finite mass and bounded loop from the run.  Along a flow
   -- that number is `𝔼[W] / κ` (`stoppingValue_eq_expect_div_of_isFlow`: `eq:two-integrals`, the
   -- numerator `∫ N_{K'} = ∫ W ϱ₀`, the conservation of the total mass `∫ ϱ^h_{K'} = ∫ ϱ₀`, and
-  -- `ϱ₀` the bare measure at `β = x₀`).  What remains for `exists_stoppingTerms`:
-  -- * the run of the construction at `(ḡ, K, m_T, q)`: a tube setting with `k = K'` on the torus
-  --   of `W_K(𝒞)` (side `2 L^{m_T + K}`, which `TubeSetting.fits` constrains), the history
-  --   `x = rg.invSq K ḡ` (a flow by `IsWLConstruction.invSq_succ`), `W = W_𝒞` transported to
-  --   that torus, `κ = ∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)`, and the hypotheses of the run (`IsRunData`,
-  --   `HasRegularHistories`, `HasTermHistories`, `HasRIntegralsSteps`);
+  -- `ϱ₀` the bare measure at `β = x₀`).  The run of the construction at `(ḡ, K, m_T, q)` is
+  -- `WLConstruction.stoppingTubeSetting` (the order `K'` on the torus of `W_K(𝒞)`, which admits the
+  -- steps for `m_T + q ≥ 1`), with the history `x = rg.invSq K ḡ` (a flow,
+  -- `WLConstruction.historyCoeff_flowCoeff_eq_zero`), `W = W_𝒞` read on its fine lattice and
+  -- `κ = ∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)`; its number is `W_K(𝒞)` under `HasTermHistories` and
+  -- `HasRIntegralsSteps` (`WLConstruction.stoppingValue_eq_renormExpect`).
+  have _ := @ZeroCouplingSetting.WLConstruction.stoppingValue_eq_renormExpect
+  -- What remains for `exists_stoppingTerms`:
+  -- * the hypotheses `HasTermHistories` and `HasRIntegralsSteps` of that run;
   -- * the terms `T` of `exists_stoppingTerms` pinned to `stoppingTermsOfRun` of that run (they are
   --   existential now; the predicate of `ExistsWLConstruction` sees the whole construction
   --   `ZeroCouplingSetting.WLConstruction`, with its `PC`, `β^c` and `𝔇`);
