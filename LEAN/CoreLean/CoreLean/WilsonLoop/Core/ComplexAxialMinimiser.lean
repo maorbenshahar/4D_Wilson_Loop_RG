@@ -26,6 +26,7 @@ are of this form.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.layerRows_eq_of_eq_expU_mul`: the rows of `e^{iB}V₀` against `V₀` are `B`.
 * `CoreLean.WilsonLoop.DomainSeq.complexAxialMinimiser_base`: at the data `𝖣^r` it is `U^r`.
 * `CoreLean.WilsonLoop.DomainSeq.complexAxialMinimiser_toLayer`: at data with values in `G` it is
   the minimiser `axialMinimiser` on the support; so it does not depend on `𝖣^r` there.
@@ -75,6 +76,21 @@ def layerRows {ι : Type*} (V V₀ : ι → GLN) (c : ι) : Mat :=
 theorem layerRows_self {ι : Type*} (V : ι → GLN) : layerRows V V = 0 := by
   funext c
   simp [layerRows]
+
+/-- `‖e^{iB} - 1‖ ≤ 2‖B‖` for a complex matrix with `‖B‖ ≤ 1`. -/
+theorem norm_expU_I_smul_sub_one_le_two_mul {B : Mat} (hB : ‖B‖ ≤ 1) :
+    ‖((expU (Complex.I • B) : GLN) : Mat) - 1‖ ≤ 2 * ‖B‖ := by
+  have h : ‖Complex.I • B‖ = ‖B‖ := by rw [norm_smul, Complex.norm_I, one_mul]
+  rw [expU_val, ← h]
+  exact (BakerCampbellHausdorff.norm_exp_sub_one_le ℂ _).trans
+    (exp_sub_one_le_two_mul' (norm_nonneg _) (h ▸ hB))
+
+/-- **The rows of `e^{iB}V₀` against `V₀` are `B`**, at an index where `‖B‖ < log 2`. -/
+theorem layerRows_eq_of_eq_expU_mul {ι : Type*} {V V₀ : ι → GLN} {c : ι} {B : Mat}
+    (hB : ‖B‖ < Real.log 2) (hV : V c = expU (Complex.I • B) * V₀ c) : layerRows V V₀ c = B := by
+  rw [layerRows, hV, mul_inv_cancel_right, Average.logU, expU_val, LogM_exp (by
+    rwa [norm_smul, Complex.norm_I, one_mul]), smul_smul]
+  simp
 
 /-- The rows are holomorphic in the data near `V₀`. -/
 theorem analyticAt_layerRows {ι E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]

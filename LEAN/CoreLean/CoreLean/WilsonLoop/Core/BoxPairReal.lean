@@ -43,6 +43,8 @@ points of `T^{(n)}` in `Λ_X` belong, `g` is the inverse of the site factor
 * `CoreLean.WilsonLoop.CubeTestParams.IsLandauSetting.exists_gauge`: the gauge transformation.
 * `CoreLean.WilsonLoop.CubeTestParams.boxPairBackground_of_rows_eq`: `V^r_Λ[𝐔]` is the background
   of the box at every real field `e^{iB'}V` in the polydisc, not at `V` only.
+* `CoreLean.WilsonLoop.CubeTestParams.boxPairRows_of_eq_expU`: `B'` is the exponent of the outer
+  field, for complex `B'` too.
 * `CoreLean.WilsonLoop.CubeTestParams.IsBoxPairCentre.boxPairBackground_eq`, `boxPairConfig_eq`,
   `boxPairForm_eq`, `exists_boxGauge`, `boxPairReference_eq`: the four objects at `U`.
 
@@ -189,28 +191,60 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {P : CubeT
   {h : LatticeSymm (C.cellNum n)} {z : BoxPairCentre C n G}
 
 omit [CompactSpace G.carrier] in
+/-- **The rows of a small move of `V` on the outer bonds are its exponent** (Core, before
+`def:box-pair`): at `W = e^{iB'}V` on the bonds of `T^{(n)}` in `Z` with no end in `Λ`, for `B'`
+with values in `𝔤^c` and `‖B'‖_∞ < log 2`. -/
+theorem boxPairRows_of_eq_expU {W : Config N (C.cellNum n)}
+    {B' : C.outerBonds n hn Z Λ → lieCSubmodule P.hG} (hB' : ∀ c, ‖(B' c : Mat)‖ < Real.log 2)
+    (hW : ∀ c : C.outerBonds n hn Z Λ, W c.1.1 c.1.2 =
+      expU (Complex.I • (B' c : Mat)) * z.outer c.1.1 c.1.2) :
+    P.boxPairRows n hn Z Λ z W = B' := by
+  funext c
+  have e : layerRows (fun b : Fin 4 × Site (C.cellNum n) ↦ W b.1 b.2)
+        (fun b ↦ (z.outer b.1 b.2 : GLN)) c = (B' c : Mat) :=
+    layerRows_eq_of_eq_expU_mul (hB' c) (hW c)
+  rw [boxPairRows, e]
+  exact Subtype.ext (RetainedSmallField.lieCProj_coe P.hG (B' c).2)
+
+omit [CompactSpace G.carrier] in
 /-- The rows of a real variation of `V` on the outer bonds are the variation. -/
 theorem boxPairRows_vary {B' : C.outerBonds n hn Z Λ → G.lie}
     (hB' : ∀ c, ‖(B' c : Mat)‖ < Real.log 2) :
     P.boxPairRows n hn Z Λ z (GField.vary _ B' 1 z.outer).toConfig =
-      fun c ↦ ⟨B' c, lie_subset_lieC (B' c).2⟩ := by
-  funext c
-  have e : layerRows (fun b : Fin 4 × Site (C.cellNum n) ↦
-      (GField.vary _ B' 1 z.outer).toConfig b.1 b.2)
-        (fun b ↦ (z.outer b.1 b.2 : GLN)) c = (B' c : Mat) := by
-    have hv : (GField.vary _ B' 1 z.outer).toConfig c.1.1 c.1.2 * (z.outer c.1.1 c.1.2 : GLN)⁻¹ =
-        expU (Complex.I • (B' c : Mat)) := by
-      rw [GField.toConfig, GField.vary_of_mem _ _ _ c.2]
+      fun c ↦ ⟨B' c, lie_subset_lieC (B' c).2⟩ :=
+  boxPairRows_of_eq_expU hB' fun c ↦ by
+    rw [GField.toConfig, GField.vary_of_mem _ _ _ c.2]
+    refine Units.ext ?_
+    simp
+
+/-- **At a real outer field near `V` the field before the gauge transformation is the critical
+field** (Core, `def:box-pair`(i), `prop:free-data`(iii)). -/
+theorem exists_boxPairField_eq
+    (hf : ∃ Bf, P.IsFreeDataFamily 𝔱 n hn Z Λ s z.outer z.outer z.outerRadius z.outerBound Bf)
+    {B' : C.outerBonds n hn Z Λ → G.lie} (hB' : ∀ c, ‖(B' c : Mat)‖ ≤ z.outerRadius)
+    (hrows : P.boxPairRows n hn Z Λ z (GField.vary _ B' 1 z.outer).toConfig =
+      fun c ↦ ⟨B' c, lie_subset_lieC (B' c).2⟩) :
+    ∃ B : C.bondsMeeting n hn Λ → G.lie,
+      (∀ c, (B c : Mat) = P.freeDataFamily 𝔱 n hn Z Λ s z.outer z.outer z.outerRadius z.outerBound
+        (fun c ↦ ⟨B' c, lie_subset_lieC (B' c).2⟩) c) ∧
+      GField.vary _ B 1 (GField.vary _ B' 1 z.outer) ∈
+        P.freeCriticalSet 𝔱 n hn Z Λ s (GField.vary _ B' 1 z.outer) ∧
+      P.boxPairField 𝔱 n hn Z Λ s z (GField.vary _ B' 1 z.outer).toConfig =
+        (GField.vary _ B 1 (GField.vary _ B' 1 z.outer)).toConfig := by
+  obtain ⟨B, hB, hmem⟩ := (isFreeDataFamily_freeDataFamily hf).mem_freeCriticalSet B' hB'
+  refine ⟨B, hB, hmem, ?_⟩
+  set Y := GField.vary _ B 1 (GField.vary _ B' 1 z.outer) with hY
+  funext μ x
+  by_cases hb : (μ, x) ∈ C.bondsMeeting n hn Λ
+  · have hb' : (μ, x) ∉ C.outerBonds n hn Z Λ :=
+      disjoint_right.1 (Scales.disjoint_outerBonds_bondsMeeting Z Λ) hb
+    have hYb : (Y μ x : GLN) = expU (Complex.I • (B ⟨(μ, x), hb⟩ : Mat)) * z.outer μ x := by
+      rw [hY, GField.vary_of_mem _ _ _ hb, GField.vary_of_notMem _ _ _ hb']
       refine Units.ext ?_
       simp
-    rw [layerRows, hv]
-    refine (congrArg _ (LogM_exp ?_)).trans ?_
-    · rw [norm_smul, Complex.norm_I, one_mul]
-      exact hB' c
-    · rw [smul_smul]
-      simp
-  rw [boxPairRows, e]
-  exact Subtype.ext (RetainedSmallField.lieCProj_coe P.hG (lie_subset_lieC (B' c).2))
+    rw [boxPairField, dite_eq_left hb, hrows, GField.toConfig, hYb, hB]
+  · rw [boxPairField, dite_eq_right hb, GField.toConfig, GField.toConfig, hY,
+      GField.vary_of_notMem _ _ _ hb]
 
 /-- **At a real outer field near `V` the background of the box at a pair is the background of the
 box** (Core, `def:box-pair`(i), `prop:free-data`(iii)): for `B'` with values in `𝔤` in the polydisc,
@@ -224,21 +258,8 @@ theorem boxPairBackground_of_rows_eq (hR : C.IsFreeDataRegion n hn Z Λ)
       fun c ↦ ⟨B' c, lie_subset_lieC (B' c).2⟩) :
     P.boxPairBackground 𝔱 n hn Z Λ s h z (GField.vary _ B' 1 z.outer).toConfig =
       (P.boxBackground 𝔱 n hn Z Λ s h (GField.vary _ B' 1 z.outer)).toConfig := by
-  obtain ⟨B, hB, hmem⟩ := (isFreeDataFamily_freeDataFamily hf).mem_freeCriticalSet B' hB'
+  obtain ⟨B, -, hmem, hfield⟩ := exists_boxPairField_eq hf hB' hrows
   set Y := GField.vary _ B 1 (GField.vary _ B' 1 z.outer) with hY
-  have hfield : P.boxPairField 𝔱 n hn Z Λ s z (GField.vary _ B' 1 z.outer).toConfig =
-      Y.toConfig := by
-    funext μ x
-    by_cases hb : (μ, x) ∈ C.bondsMeeting n hn Λ
-    · have hb' : (μ, x) ∉ C.outerBonds n hn Z Λ :=
-        disjoint_right.1 (Scales.disjoint_outerBonds_bondsMeeting Z Λ) hb
-      have hYb : (Y μ x : GLN) = expU (Complex.I • (B ⟨(μ, x), hb⟩ : Mat)) * z.outer μ x := by
-        rw [hY, GField.vary_of_mem _ _ _ hb, GField.vary_of_notMem _ _ _ hb']
-        refine Units.ext ?_
-        simp
-      rw [boxPairField, dite_eq_left hb, hrows, GField.toConfig, hYb, hB]
-    · rw [boxPairField, dite_eq_right hb, GField.toConfig, GField.toConfig, hY,
-        GField.vary_of_notMem _ _ _ hb]
   obtain ⟨x₀, ℓv, hℓ, hbox⟩ := hR.exists_pointsIn_eq_box
   let F := gaugeTreeForestOfEqBox h hℓ hbox
   have hbg : P.boxBackground 𝔱 n hn Z Λ s h (GField.vary _ B' 1 z.outer) = F.transform Y • Y := by
@@ -252,6 +273,19 @@ theorem boxPairBackground_of_rows_eq (hR : C.IsFreeDataRegion n hn Z Λ)
   rw [boxPairBackground, hfield, hbg, GField.toConfig_smul]
   exact congrArg (· • Y.toConfig) ((forestGauge_eq F Y.toConfig).trans
     (F.transform_map G.carrier.subtype Y))
+
+/-- **`V^r_Λ[U]` is the background `V^r_Λ` of the box** (Core, the remark after `def:box-pair`). -/
+theorem boxPairBackground_outer (hR : C.IsFreeDataRegion n hn Z Λ)
+    (hf : ∃ Bf, P.IsFreeDataFamily 𝔱 n hn Z Λ s z.outer z.outer z.outerRadius z.outerBound Bf)
+    (hε : 0 ≤ z.outerRadius) (hO : P.HasFreeCriticalOrbit 𝔱 n hn Z Λ s z.outer) :
+    P.boxPairBackground 𝔱 n hn Z Λ s h z z.outer.toConfig =
+      (P.boxBackground 𝔱 n hn Z Λ s h z.outer).toConfig := by
+  have h₀ : GField.vary (C.outerBonds n hn Z Λ) (fun _ ↦ (⟨0, G.zero_mem_lie⟩ : G.lie)) 1 z.outer =
+      z.outer := vary_const_zero _ _
+  have h₁ := boxPairBackground_of_rows_eq (h := h) (B' := fun _ ↦ ⟨0, G.zero_mem_lie⟩) hR hf
+    (fun _ ↦ by simpa using hε) (h₀.symm ▸ hO) (boxPairRows_vary fun _ ↦ by
+      simpa using Real.log_pos one_lt_two)
+  rwa [h₀] at h₁
 
 omit [CompactSpace G.carrier] in
 /-- The scales of the minimal sequence of the order `n` are at most `n`. -/
@@ -388,14 +422,9 @@ variable {B₃ : ℝ}
 /-- **`V^r_Λ[U]` is the background `V^r_Λ` of the box** (Core, the remark after `def:box-pair`). -/
 theorem boxPairBackground_eq (H : P.IsBoxPairCentre 𝔱 n hn Z Λ s h z B₃) :
     P.boxPairBackground 𝔱 n hn Z Λ s h z z.outer.toConfig =
-      (P.boxBackground 𝔱 n hn Z Λ s h z.outer).toConfig := by
-  have h₀ : GField.vary (C.outerBonds n hn Z Λ) (fun _ ↦ (⟨0, G.zero_mem_lie⟩ : G.lie)) 1 z.outer =
-      z.outer := vary_const_zero _ _
-  have h₁ := boxPairBackground_of_rows_eq (h := h) (B' := fun _ ↦ ⟨0, G.zero_mem_lie⟩)
-    H.isFreeDataRegion H.exists_isFreeDataFamily (fun _ ↦ by simpa using H.outerRadius_nonneg)
-    (h₀.symm ▸ H.hasFreeCriticalOrbit) (boxPairRows_vary fun _ ↦ by
-      simpa using Real.log_pos one_lt_two)
-  rwa [h₀] at h₁
+      (P.boxBackground 𝔱 n hn Z Λ s h z.outer).toConfig :=
+  boxPairBackground_outer H.isFreeDataRegion H.exists_isFreeDataFamily H.outerRadius_nonneg
+    H.hasFreeCriticalOrbit
 
 /-- **`U^r_0[U]` is the configuration `U^r_0`** (Core, the remark after `def:box-pair`). -/
 theorem boxPairConfig_eq (H : P.IsBoxPairCentre 𝔱 n hn Z Λ s h z B₃) :
