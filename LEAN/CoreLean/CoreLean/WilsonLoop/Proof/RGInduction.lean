@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoxDenominatorExtension
+public import CoreLean.WilsonLoop.Core.ComponentCubes
 public import CoreLean.WilsonLoop.Core.ConnectedPieces
 public import CoreLean.WilsonLoop.Core.DeepMembership
 public import CoreLean.WilsonLoop.Core.DensityStep
@@ -518,6 +519,11 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @CubeSystem.exists_dinf_le_of_mem_scaleDomain
   have _ := @CubeSystem.scaleRatio_inv_pow_mul_le
   have _ := @CubeSystem.sum_sum_exp_neg_linSize_scaleDomain_le
+  -- the numbers of the cubes and of the components about a component (`lem:component-geometry`)
+  have _ := @CubeGrid.card_refine_enlargeIter_le
+  have _ := @CubeGrid.side_div_side_le_linSize_of_notMem_enlargeIter
+  have _ := @CubeGrid.card_isSmall_mem_enlargeIter_le
+  have _ := @CubeGrid.card_isBox_isSmall_mem_enlargeIter_le
   sorry
 
 end WilsonLoop

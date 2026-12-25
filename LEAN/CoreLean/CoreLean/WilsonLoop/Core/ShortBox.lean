@@ -192,6 +192,21 @@ theorem enlargeIter_box {c : Fin 4 → ZMod m} {l : Fin 4 → ℕ} (hl : ∀ μ,
     push_cast
     ring
 
+/-- The enlargement by `i` layers of a set of cubes in a cube of `w` cubes per side lies in a cube
+of `w + 2i` cubes per side. -/
+theorem IsSmall.exists_enlargeIter_subset_box {w : ℕ} {X : Finset (Fin 4 → ZMod m)}
+    (hX : IsSmall w X) (i : ℕ) :
+    ∃ c, enlargeIter i X ⊆ box c fun _ ↦ w + 2 * i := by
+  obtain ⟨c, hc⟩ := isSmall_iff_exists_subset_box.1 hX
+  rcases Nat.eq_zero_or_pos w with rfl | hw
+  · have : X = ∅ := by
+      rw [← subset_empty, ← box_eq_empty (c := c) (l := fun _ ↦ 0) (μ := 0) rfl]
+      exact hc
+    refine ⟨c, fun x hx ↦ ?_⟩
+    obtain ⟨y, hy, -⟩ := mem_enlargeIter.1 hx
+    simp [this] at hy
+  · exact ⟨_, (enlargeIter_mono hc i).trans (enlargeIter_box (fun _ ↦ hw) i).subset⟩
+
 /-- **A point of the enlargement `A^{∼t}` of a box outside `A^{∼s}` is within `d` of a point of
 `A^{∼t}` outside `A^{∼(s+d)}`**, for `s + d < t`, if `A^{∼t}` lies in a short box: in a direction
 in which the point lies outside `A^{∼s}`, move it outwards to the layer `s + d + 1` of `A`, or

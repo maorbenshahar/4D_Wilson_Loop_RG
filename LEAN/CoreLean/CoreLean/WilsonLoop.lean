@@ -294,6 +294,7 @@ public import CoreLean.WilsonLoop.Core.ComplexGaussianContinuous
 public import CoreLean.WilsonLoop.Core.ComplexGaussianCutoff
 public import CoreLean.WilsonLoop.Core.ComplexGaussianHolomorphic
 public import CoreLean.WilsonLoop.Core.ComplexSecondOrderForm
+public import CoreLean.WilsonLoop.Core.ComponentCubes
 public import CoreLean.WilsonLoop.Core.ComponentFactor
 public import CoreLean.WilsonLoop.Core.ComponentField
 public import CoreLean.WilsonLoop.Core.ComponentForm

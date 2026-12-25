@@ -180,6 +180,18 @@ theorem inShortBox_iff_isSmall {X : Finset (Fin 4 → ZMod m)} :
     obtain ⟨c, hc⟩ := isSmall_iff_exists_subset_box.1 h
     exact ⟨c, _, fun _ ↦ Nat.sub_one_lt hm.ne', hc⟩
 
+/-- Two points of a box with at most `w` points per side are within the distance `w - 1`. -/
+theorem near_of_mem_box {a : Fin 4 → ZMod m} {l : Fin 4 → ℕ} {w : ℕ}
+    (hl : ∀ μ, l μ ≤ w) {c d : Fin 4 → ZMod m} (hc : c ∈ box a l) (hd : d ∈ box a l) :
+    Near (w - 1) c d := near_iff.2 fun μ ↦ by
+  have hcμ : (c μ - a μ).val < w := lt_of_lt_of_le (mem_arc.1 (mem_box.1 hc μ)) (hl μ)
+  have hdμ : (d μ - a μ).val < w := lt_of_lt_of_le (mem_arc.1 (mem_box.1 hd μ)) (hl μ)
+  set t : ℤ := ((c μ - a μ).val : ℤ) - ((d μ - a μ).val : ℤ)
+  have heq : c μ - d μ = (t : ZMod m) := by
+    simp only [t, Int.cast_sub, Int.cast_natCast, ZMod.natCast_zmod_val, sub_sub_sub_cancel_right]
+  rw [heq]
+  exact (cd_intCast_le t).trans (by omega)
+
 /-! ### Arcs by integer representatives, and their neighbourhoods -/
 
 /-- The points of an arc are `a + k`, `0 ≤ k < l`. -/

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.AxialTransport
+public import CoreLean.WilsonLoop.Core.CubeLayers
 public import CoreLean.WilsonLoop.Core.DeviationTest
 public import CoreLean.WilsonLoop.Core.StepRegions
 
@@ -418,17 +419,6 @@ private theorem linked_box_to_origin {m : ℕ} [NeZero m] {a : Fin 4 → ZMod m}
 private theorem linked_box {m : ℕ} [NeZero m] {a : Fin 4 → ZMod m} {l : Fin 4 → ℕ}
     {c d : Fin 4 → ZMod m} (hc : c ∈ box a l) (hd : d ∈ box a l) : Linked (box a l) c d :=
   (linked_box_to_origin hc).trans (linked_box_to_origin hd).symm
-
-private theorem near_of_mem_box {m : ℕ} [NeZero m] {a : Fin 4 → ZMod m} {l : Fin 4 → ℕ} {w : ℕ}
-    (hl : ∀ μ, l μ ≤ w) {c d : Fin 4 → ZMod m} (hc : c ∈ box a l) (hd : d ∈ box a l) :
-    Near (w - 1) c d := near_iff.2 fun μ ↦ by
-  have hcμ : (c μ - a μ).val < w := lt_of_lt_of_le (mem_arc.1 (mem_box.1 hc μ)) (hl μ)
-  have hdμ : (d μ - a μ).val < w := lt_of_lt_of_le (mem_arc.1 (mem_box.1 hd μ)) (hl μ)
-  set t : ℤ := ((c μ - a μ).val : ℤ) - ((d μ - a μ).val : ℤ)
-  have heq : c μ - d μ = (t : ZMod m) := by
-    simp only [t, Int.cast_sub, Int.cast_natCast, ZMod.natCast_zmod_val, sub_sub_sub_cancel_right]
-  rw [heq]
-  exact (Blocks.cd_intCast_le t).trans (by omega)
 
 private theorem exists_linked_cascade_sdiff {m : ℕ} [NeZero m] (w : ℕ)
     (bad : Finset (Fin 4 → ZMod m) → Finset (Fin 4 → ZMod m))
