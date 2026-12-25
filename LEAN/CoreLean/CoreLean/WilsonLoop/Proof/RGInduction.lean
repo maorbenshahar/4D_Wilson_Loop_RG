@@ -19,7 +19,7 @@ public import CoreLean.WilsonLoop.Core.LargeFieldFactors
 public import CoreLean.WilsonLoop.Core.LowerScaleDomains
 public import CoreLean.WilsonLoop.Core.LowerCells
 public import CoreLean.WilsonLoop.Core.MinimiserPairs
-public import CoreLean.WilsonLoop.Core.OldOperationComponents
+public import CoreLean.WilsonLoop.Core.MarkedOldComponents
 public import CoreLean.WilsonLoop.Core.OldOperationMarks
 public import CoreLean.WilsonLoop.Core.OneLoopWindow
 public import CoreLean.WilsonLoop.Core.OperationGluing
@@ -709,6 +709,16 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.StepTermIndex.remainingMarksIn_index
   have _ := @CubeSystem.remainingMarksIn_zero
   have _ := @CubeSystem.RemainingMarksIn.hasNoRemainingMarks_iff
+  -- the small and old components (i)-(v) of a term with an index; their condition (iv) is that of
+  -- the Core along a run of densities, and prop:operation-locality for the operation on them
+  have _ := @Label.mem_markedOldComponents_iff
+  have _ := @Density.hasRemainingMarksIn_zero
+  have _ := @Density.HasRemainingMarksIn.stepOptIndex
+  have _ := @Density.HasRemainingMarksIn.rCoreMeanOnIndex
+  have _ := @Density.plainAt_stepOptIndex
+  have _ := @Density.HistoryIndexing.index_step_eq
+  have _ := @Density.HistoryIndexing.index_operation_eq
+  have _ := @Density.HistoryIndexing.operation_locality_markedOldComponents
   sorry
 
 end WilsonLoop
