@@ -191,12 +191,19 @@ extension": "`B₈ M^{16} ε'`, `M⁵ R_n ε'` being small for small couplings")
 `lem:free-hessian`, the bound `ε₂` for the functions of the exponent, and those of the exponent of
 the background and of the size of the base, in terms of the radius `q` of the polydisc. -/
 structure BoxRadiusConditions (M R ε₁ c₉ B₈ κ ε₂ q A : ℝ) : Prop where
+  /-- The first condition of `prop:free-data` at `5 ε₁`. -/
   pow_sixteen_le : B₈ * M ^ 16 * (5 * ε₁) ≤ c₉
+  /-- The second condition of `prop:free-data` at `5 ε₁`. -/
   pow_five_le : M ^ 5 * R * (5 * ε₁) ≤ c₉
+  /-- The background is continued to the outer fields of size `ε₁`. -/
   pow_seven_le : 512 * 801 * (B₈ * M ^ 7 * ε₁) ≤ 1
+  /-- The condition of `lem:free-hessian`. -/
   pow_six_le : M ^ 6 * R * ε₁ ≤ κ
+  /-- The functions of the exponent are holomorphic at the outer fields of size `ε₁`. -/
   le_radius : ε₁ ≤ ε₂
+  /-- The exponent of the background takes at most half of the radius of the polydisc. -/
   exponent_le : 1602 * (B₈ * M ^ 7 * ε₁) ≤ q / 2
+  /-- The size of the base is at most half of the radius of the polydisc. -/
   size_le : A * M ^ 7 * ε₁ ≤ q / 2
 
 /-- One bound gives all conditions on the radius. -/
@@ -281,7 +288,7 @@ theorem MinimiserConstants.eventually_exists_box_expansionFamily {r : ℝ} [Conn
   have hT : 0 < T := lt_min (lt_min hd.pos hκq) (lt_min (lt_min hε₂ hε₃) (by positivity))
   have hDM : 0 ≤ D M := le_trans (by positivity) (hD M)
   let q : ℝ := Cb * (5 * (1600 * M) ^ 4) / (q₀ / 18) * N
-  obtain ⟨γ₁, hγ₁, H₁⟩ := a.exists_pairRadius_bound L 
+  obtain ⟨γ₁, hγ₁, H₁⟩ := a.exists_pairRadius_bound L
     (D := (512 * 801 * B₈ + A) * (M : ℝ) ^ 16 * D M) (by positivity) hT
   obtain ⟨γ₂, hγ₂, H₂⟩ := a.exists_box_expansion_bound L hM (c := 0) (q := q) hδ₂ le_rfl
     (by positivity) one_pos (e₂ := (16 * (1600 * (M : ℝ)) ^ 5)⁻¹) (by positivity)

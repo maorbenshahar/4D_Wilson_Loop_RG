@@ -157,14 +157,15 @@ theorem HoldsInBoxRegime.mono {Mmin Mmin' : ℕ} {ρmin ρmin' : ℕ → ℝ}
 `Cd` (the Core's `C₁₄`), and `Mmin`, `ρmin`, such that in the regime of the proposition `I^r_X` has
 a holomorphic extension to `𝔘^c_n(X; α_{0,n}, α_{1,n})` with the bound `Cd M⁵` and with
 `|Im I| ≤ π/3` (`Label.IsBoxRemainderExtension`).  The numbers `Q` of the spaces of pairs (`β_d`,
-`B_r`, …) are arbitrary, and `γ₀` does not depend on them.
+`B_r`, …) are arbitrary, and neither `γ₀` nor the extension depends on them: one function of `𝐔`
+serves all these spaces.
 
 The third radius of the space is `α_{0,n}`, by the convention of `def:pair-space`: "We write
 `𝔘^c_j(X; α₀, α₁) := 𝔘^c_j(X; α₀, α₁, α₀)`". -/
 structure IsBoxExtensionConstants (c₉ Cd : ℝ) (Mmin : ℕ) (ρmin : ℕ → ℝ) : Prop where
   /-- `I^r_X` has a holomorphic extension with the bound `Cd M⁵` in the regime. -/
   property : K.HoldsInBoxRegime hr hG eMc Mmin ρmin fun S 𝔫 n ℓ P X R ↦
-    ∀ Q : PairSpaceParams N S.toCubeSystem G, ∃ I,
+    ∃ I, ∀ Q : PairSpaceParams N S.toCubeSystem G,
       ℓ.IsBoxRemainderExtension P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hr hG
         (pairSpace Q n ((S.pi n ℓ.ord_le).unionSites X) (S.α₀ n) (S.α₁ n) (S.α₀ n))
         (Cd * (S.M : ℝ) ^ 5) I
@@ -175,8 +176,8 @@ variable {K hr hG eMc} {c₉ Cd Cd' : ℝ} {Mmin Mmin' : ℕ} {ρmin ρmin' : �
 theorem IsBoxExtensionConstants.mono (h : K.IsBoxExtensionConstants hr hG eMc c₉ Cd Mmin ρmin)
     (hC : Cd ≤ Cd') (hM : Mmin ≤ Mmin') (hρ : ρmin ≤ ρmin') :
     K.IsBoxExtensionConstants hr hG eMc c₉ Cd' Mmin' ρmin' :=
-  ⟨h.property.mono hM hρ fun _ _ _ _ _ _ _ H Q ↦ (H Q).imp fun _ hI ↦
-    hI.mono subset_rfl (by gcongr)⟩
+  ⟨h.property.mono hM hρ fun _ _ _ _ _ _ _ H ↦ H.imp fun _ hI Q ↦
+    (hI Q).mono subset_rfl (by gcongr)⟩
 
 /-- The numbers of the bound of `I^r_X` may be enlarged. -/
 theorem IsBoxDenominatorConstants.mono (h : K.IsBoxDenominatorConstants hr hG eMc c₉ Cd Mmin ρmin)

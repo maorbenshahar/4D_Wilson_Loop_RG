@@ -32,9 +32,11 @@ In the namespace `CoreLean.WilsonLoop.IsExponentSplitting`, with `F = Φ - Ψ`:
 ## Implementation notes
 
 The functions are defined on `ι → E` with the sup norm, `ι` the set of the bonds and `E = 𝔤^c`.  The
-norm `‖δ‖₂² = ∑_b ‖δ(b)‖²` is that of Core `def:norms`(iv), without a volume factor, but with the
-norm of `E`.  For `E = 𝔤^c` this is the operator norm, on `𝔤` at most `√N` times the norm of the
-Core (`GaugeGroup.LieSpace.norm_val_le`), a factor which goes into the constants.
+norm is `‖δ‖₂² = ∑_b ‖δ(b)‖²`.  It has no volume factor `ε⁴`, which the norms of Core
+`def:norms`(iv) have for functions on a lattice `ε ℤ⁴`, but not for data and their variations; and
+it is formed with the norm of `E`.  For `E = 𝔤^c` this is the operator norm, on `𝔤` at most `√N`
+times the norm of the Core (`GaugeGroup.LieSpace.norm_val_le`), a factor which goes into the
+constants.
 
 ## References
 

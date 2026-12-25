@@ -237,7 +237,7 @@ theorem box_remainder_extension {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsL
   obtain ⟨γ₁, hγ₁, h₁⟩ := hE D (fun _ ↦ le_max_left _ _) M M.zero_le M₀ hM₀ a
     (ha.imp_right fun h ↦ ⟨h.1, (mul_pos hM₀ a.A₀_pos).le⟩)
   obtain ⟨γ₂, hγ₂, h₂⟩ := hnum D hD M hM M₀ hM₀ a ha
-  refine ⟨min γ₁ γ₂, lt_min hγ₁ hγ₂, fun S ĝ 𝔫 n ℓ P X hSM hP hS hX R Q ↦ ?_⟩
+  refine ⟨min γ₁ γ₂, lt_min hγ₁ hγ₂, fun S ĝ 𝔫 n ℓ P X hSM hP hS hX R ↦ ?_⟩
   have hSL : S.L = L := hS.minimiserSetting.L_eq
   have H₁ := h₁ S ĝ 𝔫 n ℓ P X hSM hP { hS with ref_le := hS.ref_le.trans (min_le_left _ _) } hX R
   have H₂ := h₂ hS.isAdmissible hSM hSL hS.κs_le (hS.ref_le.trans (min_le_right _ _)) n ℓ.ord_le _
@@ -287,6 +287,7 @@ theorem box_remainder_extension {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsL
     exact mul_le_mul hD₂ (le_add_of_nonneg_right hα₁.le) hα₀.le (hD _)
   choose! F hF hFb using hchart
   obtain ⟨I, hI⟩ := HI rfl hXu subset_rfl hα₀.le (by linarith) hα₁.le (by linarith) hr₀ hF
+  refine ⟨I, fun Q ↦ ?_⟩
   obtain ⟨hhol, heq, hval⟩ := hI (D := pairSpace Q n ((S.pi n ℓ.ord_le).unionSites X) (S.α₀ n)
     (S.α₁ n) (S.α₀ n)) Q.Br_nonneg
     (fun q hq ↦ let ⟨U, A, hq, _⟩ := mem_pairSpace.1 hq; ⟨U, A, hq.toIsPairSpaceConfigRep⟩)
@@ -296,7 +297,7 @@ theorem box_remainder_extension {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsL
     obtain ⟨V, hV, B, hB, hIB⟩ := hval q hq
     rw [hIB]
     exact hFb V hV B (hB.trans_lt (by linarith [mul_nonneg hK₂ hα₁.le]))
-  exact ⟨I, hhol, fun q hq U hU ↦ (heq q hq U hU).trans
+  exact ⟨hhol, fun q hq U hU ↦ (heq q hq U hU).trans
     (congrArg _ hX.remainderOn_restrict), fun q hq ↦ (hbd q hq).1.trans_eq (one_mul _).symm,
     fun q hq ↦ (hbd q hq).2⟩
 
