@@ -1,12 +1,11 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BoxWeight
-public import CoreLean.WilsonLoop.Core.ComponentIntegral
+public import CoreLean.WilsonLoop.Core.OldRegionFields
 public import CoreLean.WilsonLoop.Core.RegionIndicatorComponents
 public import CoreLean.WilsonLoop.Core.StepComponentForm
-public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiWithDensity
-public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableSpace.Sigma
-public import CoreLean.WilsonLoop.GaugeGroup.HaarDensityIntegral
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Sigma
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ExtendByZero
+public import CoreLean.WilsonLoop.GaugeGroup.SmallFieldVolume
 
 /-!
 # The measure of a treated component
@@ -16,6 +15,10 @@ The integral `𝐓'_n(X)` over the old fields of a small and old component `X` o
 `μ_X` on the variables `f = (B', (B_j), (A'_j), F)` (`def:component-measure`), which does not read
 the new field.  This file defines the measure clause by clause and relates its variables to the
 component forms of the terms.
+
+**Debt.**  The fields of the old region are an argument `O : Label.OldRegionFields`, which must be
+`Label.OldRegionFields.ofComponentForm` of the ancestor of the order `h`.  A statement about `μ_X`
+must not take `O` existentially (see `Core/OldRegionFields.lean`).
 
 ## The definition of the Core
 
@@ -34,7 +37,8 @@ permutations, with the measure `dμ^r_X/384` on each.
 ## Main definitions
 
 * `Label.IsSmallOld.boxVariableMeasure`, `Label.stageVariableMeasure`, `Label.outerVariableMeasure`
-  (`ν^{(j)}_X`), `Label.cplVariableMeasure`, `Label.OldRegionFields.measure`: the factors.
+  (`ν^{(j)}_X`), `Label.cplVariableMeasure`: the factors; that of the old region is
+  `Label.OldRegionFields.measure` (`Core/OldRegionFields.lean`).
 * `Label.OldRegionFields`: the fields `F` of the old region with the measure `τ⁰`, and
   `Label.OldRegionFields.ofComponentForm`: those of a term of the order `h`.
 * `Label.IsSmallOld.treatedMeasure`: **the measure `μ^r_X`**;
@@ -45,12 +49,12 @@ permutations, with the measure `dμ^r_X/384` on each.
 ## Main results
 
 * The measures are σ-finite.  `boxVariableMeasure_univ_le_one`, `stageVariableMeasure_univ`,
-  `cplVariableMeasure_le`, `OldRegionFields.measure_le`: the masses of the factors, whose densities
-  are measurable (`measurable_outerVariableWeight` and the lemmas after it);
+  `cplVariableMeasure_le`: the masses of the factors, whose densities are measurable
+  (`measurable_outerVariableWeight`, `measurable_stageOuterTest_extendByZero`);
   `ae_treatedMeasure`: the bounds on `B'` and `B_j` in the support of `μ^r_X`.
 * `Label.IsSmallOld.lintegral_treatedMeasureMean`: the integral over the disjoint union is the mean
   over `r`.
-* `Label.AreSmallOld.regionIndicator_eq_mul_prod_outerVariableAt`: the indicator `𝟏_{Λ_{j+1}}` is
+* `Label.AreSmallOld.regionIndicator_eq_mul_prod_extendByZero`: the indicator `𝟏_{Λ_{j+1}}` is
   the product of the condition on the label, of the factor of `Z_{j+1}` off the treated components,
   and of the factors in the measures of the treated components.
 * `Label.mem_componentOuterBonds_step`,
@@ -67,21 +71,13 @@ permutations, with the measure `dμ^r_X/384` on each.
   of `Z_{j+1}`.  By `lem:region-components` it is the product of a condition on the label and of one
   function for each component (`CubeSystem.regionIndicator_eq_mul_prod`).  The factor of
   `Z_{j+1} ∩ X` is the one here, with `𝖱 = ∅`: by `eq:old-component` the set `𝖱` of the step `j + 1`
-  is empty in `X`.  `Label.AreSmallOld.regionIndicator_eq_mul_prod_outerVariableAt` proves that the
+  is empty in `X`.  `Label.AreSmallOld.regionIndicator_eq_mul_prod_extendByZero` proves that the
   indicator is the product of these factors and of that of the rest of `Z_{j+1}`.
 * **The threshold `ϑ_j/K_m`** of the cascade is the argument `t`, as in
   `CubeSystem.regionIndicator`.
-* **The outer variables are extended by zero** (`outerVariableAt`) off `𝖡^out_{Z_{j+1} ∩ X}` in the
-  factors which read them, as `def:step-operation` says: the factors of the cubes outside
-  `Λ_{j+1}` are read at the bonds which are not in `𝖻^*(Λ_{j+1})`.
-* **The old region is data** (`OldRegionFields`).  The label of the order `h` of the Core is a label
-  of an earlier density, whose term carries `τ⁰`; a label of the order `n` does not contain it.
-  `ofComponentForm` takes it from the component form of a term of the order `h`, in which the
-  measures `τ_Z` are free of the relic terms already (`Core/ComponentForm.lean`).  It takes the
-  product over the components of `Z_h` in `X`; for a small and old `X` this is one component, since
-  `Z_h ∩ X` is a box (`def:treated-components`(ii)).
-* **The gauge of `F`.**  `F` is the field in the gauge of `def:box-fluctuation`(iv).  The test
-  `χ_{h,1/2}` is therefore read at `F` itself (`boxHalfFactorAt`), not at its gauge transform.
+* **The outer variables are extended by zero** (`ContinuousLinearMap.extendByZero`) off
+  `𝖡^out_{Z_{j+1} ∩ X}` in the factors which read them, as `def:step-operation` says: the
+  factors of the cubes outside `Λ_{j+1}` are read at the bonds which are not in `𝖻^*(Λ_{j+1})`.
 
 ## References
 
@@ -103,19 +99,16 @@ namespace WilsonLoop
 
 open Cubes CubeGrid GaugeGroup
 
+open ContinuousLinearMap (extendByZero extendByZero_apply_apply)
+
 variable {N : ℕ} {C : CubeSystem} {n : ℕ} {G : GaugeGroup N}
 
 /-! ### The bonds of the variables -/
 
 namespace Label
 
-variable (ℓ : Label C n)
-
-/-- The order `h = n - N` is at most the number of scales. -/
-theorem oldOrder_le_k (ℓ : Label C n) (P : OperationParams) : P.oldOrder n ≤ C.k :=
-  (Nat.sub_le _ _).trans ℓ.ord_le
-
-variable (P : OperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) (j : ℕ) (hj : j < n)
+variable (ℓ : Label C n) (P : OperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) (j : ℕ)
+  (hj : j < n)
 
 /-- **The bonds `𝖡^out_{Z_{j+1} ∩ X}` of the outer variable `A'_j` of the step `j + 1` in `X`**
 (Core, `def:step-operation`, `def:component-weight`): the bonds of `𝖻^*(Ω_{j+1})` with an end in
@@ -134,14 +127,6 @@ theorem disjoint_componentOuterBonds_bondsWithin :
   · exact mem_compl.1 (mem_inter.1 h).1 h₁
   · exact mem_compl.1 (mem_inter.1 h).1 h₂
 
-/-- **The bonds of `T^{(h)}` on which the field `F` of `λ_h` is Haar distributed** (Core,
-`def:component-measure`): those with an end in `Ω_h ∩ W_h^{∼1}` (operations of `𝗋_{h+1}`) which meet
-no relic region of the scale `h`.  As in `Label.haarBonds`, the field on the bonds of a relic region
-`(Y, h)` belongs to the fields of the component of `Z_h`. -/
-def oldHaarBonds : Finset (Fin 4 × Site (C.cellNum (P.oldOrder n))) :=
-  C.bondsMeeting _ (ℓ.oldOrder_le_k P) (ℓ.Ω (P.oldOrder n) ∩ ℓ.oldNbhd X (P.oldOrder n) 1) \
-    (ℓ.relicsAt (P.oldOrder n)).biUnion fun r ↦ C.bondsMeeting _ (ℓ.oldOrder_le_k P) r.2
-
 variable {ℓ P X} in
 /-- **The bonds of `𝐁₀ \ T^r_0`** (Core, `def:box-fluctuation`(i), (iii)), with their scales: the
 bonds of the variable `B'` of the box of `X`. -/
@@ -154,63 +139,13 @@ end Label
 
 /-! ### The factors of the measure -/
 
-section Factors
-
-/-- The fields with `c ‖B(b)‖ < δ` at every bond form a measurable set. -/
-theorem measurableSet_forall_norm_val_lt (hG : G.LieInput) (ι : Type*) [Countable ι] (c δ : ℝ) :
-    MeasurableSet {B : ι → LieSpace hG | ∀ b, c * ‖LieSpace.val (B b)‖ < δ} := by
-  rw [Set.ofPred_forall]
-  exact .iInter fun b ↦ measurableSet_lt (measurable_const.mul
-    (LieSpace.continuous_val.measurable.comp (measurable_pi_apply b)).norm) measurable_const
-
-/-- The volume of the fields with `g ‖B(b)‖ < δ` at every bond. -/
-theorem volume_forall_mul_norm_val_lt {hG : G.LieInput} {ι : Type*} [Fintype ι] {g : ℝ} (hg : 0 < g)
-    (δ : ℝ) : volume {B : ι → LieSpace hG | ∀ b, g * ‖LieSpace.val (B b)‖ < δ} =
-      ENNReal.ofReal (g ^ (Module.finrank ℝ (LieSpace hG) * Fintype.card ι))⁻¹ *
-        volume {Y : LieSpace hG | ‖LieSpace.val Y‖ < δ} ^ Fintype.card ι := by
-  have h : {B : ι → LieSpace hG | ∀ b, g * ‖LieSpace.val (B b)‖ < δ} =
-      Set.univ.pi fun _ ↦ g⁻¹ • {Y : LieSpace hG | ‖LieSpace.val Y‖ < δ} := by
-    ext B
-    rw [Set.mem_univ_pi]
-    refine forall_congr' fun b ↦ ?_
-    rw [Set.mem_inv_smul_set_iff₀ hg.ne', Set.mem_ofPred_eq, map_smul, norm_smul,
-      Real.norm_of_nonneg hg.le]
-  rw [h, volume_pi_pi, prod_const, card_univ, Measure.addHaar_smul, mul_pow,
-    abs_of_pos (by positivity),
-    ← ENNReal.ofReal_pow (by positivity), inv_pow, inv_pow, pow_mul]
-
-variable [CompactSpace G.carrier]
-
-/-- The density `∏_b σ(B'(b))` of the Haar measure in the exponential coordinates: the product
-measure `∏_b σ(B'(b)) dB'(b)` is the product of the measures `chartHaar`. -/
-theorem withDensity_prod_haarDensity (hG : G.LieInput) (ι : Type*) [Fintype ι] :
-    ((volume : Measure (ι → LieSpace hG)).withDensity
-      fun B ↦ ∏ b, ENNReal.ofReal (haarDensity hG (B b))) = Measure.pi fun _ ↦ chartHaar hG := by
-  have h : (volume : Measure (LieSpace hG)).withDensity
-      (fun x ↦ ENNReal.ofReal (haarDensity hG x)) = chartHaar hG := by
-    rw [chartHaar_eq_withDensity, ← withDensity_indicator (measurableSet_chartBall hG)]
-    congr 1
-    funext x
-    by_cases hx : x ∈ chartBall hG
-    · rw [Set.indicator_of_mem hx]
-    · rw [Set.indicator_of_notMem hx, haarDensity_eq_zero_of_notMem hG hx, ENNReal.ofReal_zero]
-  rw [← h, Measure.pi_withDensity fun _ ↦ (measurable_haarDensity hG).ennreal_ofReal]
-  rfl
-
-theorem chartHaar_univ_le_one (hG : G.LieInput) : chartHaar hG Set.univ ≤ 1 := by
-  rw [chartHaar_apply hG MeasurableSet.univ]
-  exact prob_le_one
-
-instance (hG : G.LieInput) : IsFiniteMeasure (chartHaar hG) :=
-  ⟨(chartHaar_univ_le_one hG).trans_lt ENNReal.one_lt_top⟩
-
 namespace Label
 
 variable (ℓ : Label C n)
 
 section Box
 
-variable {ℓ} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+variable [CompactSpace G.carrier] {ℓ} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
   (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (hG : G.LieInput)
   (R : SignedPerm (Fin 4))
 
@@ -249,19 +184,14 @@ def stageVariableMeasure :
       #(ℓ.stageStarBonds P.toOperationParams X j hj))) •
     volume.restrict {B | ∀ b, 𝔫.g j * ‖LieSpace.val (B b)‖ < P.δ' j}
 
-/-- **The outer variable `A'_j` at the bonds of `T^{(j)}`**, extended by zero. -/
-def outerVariableAt (A : ℓ.componentOuterBonds X j hj → LieSpace 𝔫.cubeTest.hG) :
-    Fin 4 × Site (C.cellNum j) → LieSpace 𝔫.cubeTest.hG :=
-  Function.extend Subtype.val A 0
-
 /-- **The factors of the measure `ν^{(j)}_X`** (Core, `def:component-measure`,
 `def:step-operation`): the factor of `Z_{j+1} ∩ X` in the indicator `𝟏_{Λ_{j+1}}`
-(`AreSmallOld.regionIndicator_eq_mul_prod_outerVariableAt`) and the factors of `χ^{(j)}` of the
+(`AreSmallOld.regionIndicator_eq_mul_prod_extendByZero`) and the factors of `χ^{(j)}` of the
 cubes of `𝗌_{j+1}` in `X`, in `Ω_{j+1}^{∼-1} \ Λ_{j+1}`, functions of the outer variable. -/
 def outerVariableWeight (t : ℝ≥0∞) (A : ℓ.componentOuterBonds X j hj → LieSpace 𝔫.cubeTest.hG) :
     ℝ :=
   let hk := hj.trans_le ℓ.ord_le
-  let a := fluctMagnitude (𝔫.g j) (ℓ.outerVariableAt X 𝔫 j hj A)
+  let a := fluctMagnitude (𝔫.g j) (extendByZero ℝ _ Subtype.val A)
   C.pieceIndicator hk ((C.r (j + 1) hk).inner (ℓ.Ω (j + 1))) ∅ t (ℓ.stepLargeCubes X j hj) a *
     fluctPassProduct hk (𝔫.ϑ j) a ((C.s (j + 1) hk).inner ((C.pi n ℓ.ord_le).unionSites X ∩
       ((C.r (j + 1) hk).shrinkSites (ℓ.Ω (j + 1)) 1 \ ℓ.Λ (j + 1))))
@@ -276,7 +206,7 @@ def outerVariableMeasure (t : ℝ≥0∞) :
 def cplVariableMeasure (t : ℝ≥0∞) :
     Measure (ℓ.componentOuterBonds X j hj → LieSpace 𝔫.cubeTest.hG) :=
   (ℓ.outerVariableMeasure X 𝔫 j hj t).withDensity fun A ↦ ENNReal.ofReal
-    (ℓ.stageOuterTest X 𝔫 j hj fun μ y ↦ LieSpace.val (ℓ.outerVariableAt X 𝔫 j hj A (μ, y)))
+    (ℓ.stageOuterTest X 𝔫 j hj fun μ y ↦ LieSpace.val (extendByZero ℝ _ Subtype.val A (μ, y)))
 
 instance : SigmaFinite (ℓ.stageVariableMeasure P X 𝔫 j hj) := by
   unfold stageVariableMeasure
@@ -290,37 +220,23 @@ instance (t : ℝ≥0∞) : SigmaFinite (ℓ.cplVariableMeasure X 𝔫 j hj t) :
 
 variable {ℓ P X 𝔫 j hj}
 
-omit [CompactSpace G.carrier] in
-theorem outerVariableAt_apply (A : ℓ.componentOuterBonds X j hj → LieSpace 𝔫.cubeTest.hG)
-    (b : ℓ.componentOuterBonds X j hj) : ℓ.outerVariableAt X 𝔫 j hj A b = A b :=
-  Subtype.val_injective.extend_apply A 0 b
-
-omit [CompactSpace G.carrier] in
-/-- The extension by zero is continuous. -/
-theorem continuous_outerVariableAt : Continuous (ℓ.outerVariableAt X 𝔫 j hj) := by
-  refine continuous_pi fun b ↦ ?_
-  by_cases h : ∃ a : ℓ.componentOuterBonds X j hj, a.1 = b
-  · obtain ⟨a, rfl⟩ := h
-    simpa only [outerVariableAt, Subtype.val_injective.extend_apply] using continuous_apply a
-  · simpa only [outerVariableAt, Function.extend_apply' _ _ _ h] using continuous_const
-
-omit [CompactSpace G.carrier] in
 /-- The factors of `ν^{(j)}_X` are Borel functions of the outer variable. -/
 theorem measurable_outerVariableWeight (t : ℝ≥0∞) :
     Measurable (ℓ.outerVariableWeight X 𝔫 j hj t) := by
-  have ha (b) : Measurable fun A ↦ fluctMagnitude (𝔫.g j) (ℓ.outerVariableAt X 𝔫 j hj A) b :=
-    ((continuous_fluctMagnitude_apply _ b).comp continuous_outerVariableAt).measurable
+  have ha (b) : Measurable fun A : ℓ.componentOuterBonds X j hj → LieSpace 𝔫.cubeTest.hG ↦
+      fluctMagnitude (𝔫.g j) (extendByZero ℝ _ Subtype.val A) b :=
+    ((continuous_fluctMagnitude_apply _ b).comp
+      (extendByZero ℝ _ Subtype.val).continuous).measurable
   unfold outerVariableWeight
   exact (CubeSystem.measurable_pieceIndicator ha).mul (measurable_fluctPassProduct ha _ _)
 
-omit [CompactSpace G.carrier] in
 /-- **The indicator `𝟏_{Λ_{j+1}}` in the measures of the treated components** (Core,
 `def:component-measure`, `lem:region-components`): for a set `𝒳` of small and old components and a
 step `j + 1`, `h ≤ j < n`, whose set `𝖱` has no cube in them, the indicator at a field `A` is the
 product of the condition on the label, of the factor of the cubes of `Z_{j+1}` off `𝒳`, and for
 every `X ∈ 𝒳` of the first factor of `outerVariableWeight` at the outer variable of `X`, the
 restriction of `A` to `𝖡^out_{Z_{j+1} ∩ X}`. -/
-theorem AreSmallOld.regionIndicator_eq_mul_prod_outerVariableAt
+theorem AreSmallOld.regionIndicator_eq_mul_prod_extendByZero
     {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
     (hP : P.oldOrder n ≤ j) (hΩ : ℓ.RegionsOfCubes) (hℓ : ℓ.ConfinedRelics)
     {R : Finset (C.s (j + 1) (hj.trans_le ℓ.ord_le)).Idx}
@@ -335,30 +251,30 @@ theorem AreSmallOld.regionIndicator_eq_mul_prod_outerVariableAt
       (if (C.cascadeStart hk Ω R)ᶜ ⊆ Z then 1 else 0) *
         (C.pieceIndicator hk Ω R t (Z \ 𝒳.biUnion fun X ↦ ℓ.stepLargeCubes X j hj) a *
           ∏ X ∈ 𝒳, C.pieceIndicator hk Ω ∅ t (ℓ.stepLargeCubes X j hj)
-            (fluctMagnitude (𝔫.g j) (ℓ.outerVariableAt X 𝔫 j hj fun b ↦ A b))) :=
+            (fluctMagnitude (𝔫.g j) (extendByZero ℝ _ Subtype.val
+              fun b : ℓ.componentOuterBonds X j hj ↦ A b))) :=
   h𝒳.regionIndicator_eq_mul_prod hP hj hΩ hℓ hR fun X _ b hb hbX ↦ by
-    rw [fluctMagnitude, fluctMagnitude,
-      outerVariableAt_apply (X := X) (fun b ↦ A b) ⟨b, mem_inter.2 ⟨hb, hbX⟩⟩]
+    rw [fluctMagnitude, fluctMagnitude, extendByZero_apply_apply Subtype.val_injective
+      (fun b : ℓ.componentOuterBonds X j hj ↦ A b) ⟨b, mem_inter.2 ⟨hb, hbX⟩⟩]
 
-omit [CompactSpace G.carrier] in
 /-- `χ^{(j)}_cpl` is a Borel function of the outer variable. -/
-theorem measurable_stageOuterTest_outerVariableAt : Measurable fun A ↦
-    ℓ.stageOuterTest X 𝔫 j hj fun μ y ↦ LieSpace.val (ℓ.outerVariableAt X 𝔫 j hj A (μ, y)) :=
+theorem measurable_stageOuterTest_extendByZero :
+    Measurable fun A : ℓ.componentOuterBonds X j hj → LieSpace 𝔫.cubeTest.hG ↦
+      ℓ.stageOuterTest X 𝔫 j hj fun μ y ↦ LieSpace.val (extendByZero ℝ _ Subtype.val A (μ, y)) :=
   (measurable_stageOuterTest j hj).comp <| Continuous.measurable <| continuous_pi fun μ ↦
     continuous_pi fun y ↦ LieSpace.continuous_val.comp
-      ((continuous_apply (μ, y)).comp (continuous_outerVariableAt (𝔫 := 𝔫)))
+      ((continuous_apply (μ, y)).comp
+        (extendByZero ℝ (LieSpace 𝔫.cubeTest.hG) Subtype.val).continuous)
 
-omit [CompactSpace G.carrier] in
 /-- The factors of `ν^{(j)}_X` have values in `[0, 1]`. -/
 theorem outerVariableWeight_mem_Icc (t : ℝ≥0∞)
     (A : ℓ.componentOuterBonds X j hj → LieSpace 𝔫.cubeTest.hG) :
     ℓ.outerVariableWeight X 𝔫 j hj t A ∈ Set.Icc 0 1 := by
   have h := fluctPassProduct_mem_Icc (hk := hj.trans_le ℓ.ord_le) (𝔫.ϑ j)
-    (fluctMagnitude (𝔫.g j) (ℓ.outerVariableAt X 𝔫 j hj A))
+    (fluctMagnitude (𝔫.g j) (extendByZero ℝ _ Subtype.val A))
   unfold outerVariableWeight
   exact unitInterval.mul_mem CubeSystem.pieceIndicator_mem_Icc (h _)
 
-omit [CompactSpace G.carrier] in
 /-- **`χ^{(j)}_cpl ν^{(j)}_X` is at most the Lebesgue measure**: its factors have values in
 `[0, 1]`. -/
 theorem cplVariableMeasure_le (t : ℝ≥0∞) : ℓ.cplVariableMeasure X 𝔫 j hj t ≤ volume :=
@@ -367,7 +283,6 @@ theorem cplVariableMeasure_le (t : ℝ≥0∞) : ℓ.cplVariableMeasure X 𝔫 j
     (withDensity_mono (ae_of_all _ fun A ↦
       ENNReal.ofReal_le_one.2 (outerVariableWeight_mem_Icc t A).2)).trans withDensity_one.le
 
-omit [CompactSpace G.carrier] in
 /-- **The mass of the coordinates of a stage** is the Lebesgue measure of the ball `‖Y‖ < δ'_j` of
 `𝔤` to the power `#D*_j`: the factor `g_j^{𝖽 #D*_j}` is the Jacobian of `Y = g_j B_j`. -/
 theorem stageVariableMeasure_univ (hg : 0 < 𝔫.g j) :
@@ -381,84 +296,11 @@ theorem stageVariableMeasure_univ (hg : 0 < 𝔫.g j) :
 
 end Stage
 
-/-! ### The old region -/
-
-section Old
-
-variable (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) (𝔫 : StageNumbers C G)
-
-variable (G) in
-/-- **The fields of the old region of a component** (Core, `def:component-measure`): the fields of
-the component `Z_h ∩ X` of the region of large fields of the label of the order `h`, with the
-measure `τ⁰`, and the data which they and the field at scale `h` on the bonds `oldHaarBonds` give
-(the variable `F`, `def:box-fluctuation`(v)).  They come from a term of the order `h`
-(`OldRegionFields.ofComponentForm`). -/
-structure OldRegionFields where
-  /-- The fields of the component `Z_h ∩ X`. -/
-  Φ : Type
-  [measurableSpace : MeasurableSpace Φ]
-  /-- The measure `τ⁰_{Z_h ∩ X}`, without the exponentials of relic terms. -/
-  τ : Measure Φ
-  [sigmaFinite : SigmaFinite τ]
-  /-- The data `F` of the label of the order `h` near the old region, in the gauge of
-  `def:box-fluctuation`(iv). -/
-  data : (ℓ.oldHaarBonds P.toOperationParams X → G.carrier) × Φ → Data G C.toScales
-  measurable_data : Measurable data
-  /-- On the Haar distributed bonds the data at scale `h` are the field at scale `h`. -/
-  data_apply : ∀ p (b : ℓ.oldHaarBonds P.toOperationParams X),
-    data p (P.oldOrder n) b.1.1 b.1.2 = p.1 b
-
-attribute [instance] OldRegionFields.measurableSpace OldRegionFields.sigmaFinite
-
-/-- **The test function `χ_{h,1/2}(F)`** (Core, `def:box-fluctuation`(v)) as a function of the data
-`F` in the gauge of (iv); `Label.boxHalfFactor` is this function of the gauged data
-(`boxHalfFactor_eq_boxHalfFactorAt`). -/
-def boxHalfFactorAt (F : Data G C.toScales) : ℝ :=
-  softChi 𝔫.κs (2 * ℓ.boxHalfTest P X 𝔫 F / 𝔫.ε (P.oldOrder n))
-
-theorem boxHalfFactor_eq_boxHalfFactorAt (R : SignedPerm (Fin 4)) (W₀ W : Data G C.toScales) :
-    ℓ.boxHalfFactor P X 𝔫 R W₀ W =
-      ℓ.boxHalfFactorAt P X 𝔫 (ℓ.boxGaugedData P.toOperationParams X R W₀ W) :=
-  rfl
-
-theorem measurable_boxHalfFactorAt : Measurable (ℓ.boxHalfFactorAt P X 𝔫) :=
-  (measurable_softChi _).comp (((ℓ.measurable_boxHalfTest P X 𝔫).const_mul 2).div_const _)
-
-variable {ℓ P X}
-
-/-- **The measure `λ_h`** (Core, `def:component-measure`): the product of the Haar measure of the
-field at scale `h` on the bonds `oldHaarBonds` and of `τ⁰`. -/
-def OldRegionFields.lam (O : ℓ.OldRegionFields G P X) :
-    Measure ((ℓ.oldHaarBonds P.toOperationParams X → G.carrier) × O.Φ) :=
-  (Measure.pi fun _ ↦ haar G).prod O.τ
-
-/-- **The measure `χ_{h,1/2}(F) λ_h(dF)` of the old region** (Core, `def:component-measure`). -/
-def OldRegionFields.measure (O : ℓ.OldRegionFields G P X) :
-    Measure ((ℓ.oldHaarBonds P.toOperationParams X → G.carrier) × O.Φ) :=
-  O.lam.withDensity fun F ↦ ENNReal.ofReal (ℓ.boxHalfFactorAt P X 𝔫 (O.data F))
-
-instance (O : ℓ.OldRegionFields G P X) : SigmaFinite O.lam :=
-  inferInstanceAs (SigmaFinite (Measure.prod _ _))
-
-instance (O : ℓ.OldRegionFields G P X) : SigmaFinite (O.measure 𝔫) :=
-  SigmaFinite.withDensity_ofReal _
-
-theorem OldRegionFields.measurable_boxHalfFactorAt_data (O : ℓ.OldRegionFields G P X) :
-    Measurable fun F ↦ ℓ.boxHalfFactorAt P X 𝔫 (O.data F) :=
-  (ℓ.measurable_boxHalfFactorAt P X 𝔫).comp O.measurable_data
-
-/-- **`χ_{h,1/2} λ_h ≤ λ_h`**: the test function takes its values in `[0, 1]`. -/
-theorem OldRegionFields.measure_le (O : ℓ.OldRegionFields G P X) : O.measure 𝔫 ≤ O.lam := by
-  refine (withDensity_mono (ae_of_all _ fun F ↦ ?_)).trans withDensity_one.le
-  exact ENNReal.ofReal_le_one.2 (softChi_mem_Icc _ _).2
-
-end Old
-
 /-! ### The measure of the component -/
 
 namespace IsSmallOld
 
-variable {ℓ} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+variable [CompactSpace G.carrier] {ℓ} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
   (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
   (t : ℕ → ℝ≥0∞) (O : ℓ.OldRegionFields G P X) (R : SignedPerm (Fin 4))
 
@@ -519,29 +361,27 @@ theorem ae_treatedMeasure : ∀ᵐ f ∂hX.treatedMeasure hL 𝔫 t O R,
 /-! ### The disjoint union over the signed permutations -/
 
 /-- **The measure of the integral over a component** (Core, `def:component-measure`): on the
-disjoint union of the spaces for the signed permutations `r`, the measure `dμ^r_X/384` on each. -/
+disjoint union of the spaces for the signed permutations `r`, the measure `dμ^r_X/384` on each
+(`card_signedPerm`). -/
 def treatedMeasureMean : Measure (Σ R, hX.TreatedVariables hL 𝔫 O R) :=
-  Measure.sum fun R ↦ (384 : ℝ≥0)⁻¹ • (hX.treatedMeasure hL 𝔫 t O R).map (Sigma.mk R)
+  Measure.sigma fun R ↦
+    (Fintype.card (SignedPerm (Fin 4)) : ℝ≥0)⁻¹ • hX.treatedMeasure hL 𝔫 t O R
 
 theorem lintegral_treatedMeasureMean (f : (Σ R, hX.TreatedVariables hL 𝔫 O R) → ℝ≥0∞) :
     ∫⁻ x, f x ∂hX.treatedMeasureMean hL 𝔫 t O =
       ∑ R, (384 : ℝ≥0∞)⁻¹ * ∫⁻ x, f ⟨R, x⟩ ∂hX.treatedMeasure hL 𝔫 t O R := by
-  rw [treatedMeasureMean, lintegral_sum_measure, tsum_fintype]
+  rw [treatedMeasureMean, Measure.lintegral_sigma, tsum_fintype]
   refine sum_congr rfl fun R _ ↦ ?_
-  rw [lintegral_smul_measure, (MeasurableEmbedding.sigmaMk R).lintegral_map]
-  rw [ENNReal.smul_def, smul_eq_mul, ENNReal.coe_inv (by norm_num), ENNReal.coe_ofNat]
+  rw [lintegral_smul_measure, card_signedPerm, ENNReal.smul_def, smul_eq_mul,
+    ENNReal.coe_inv (by norm_num), Nat.cast_ofNat, ENNReal.coe_ofNat]
 
 instance : SigmaFinite (hX.treatedMeasureMean hL 𝔫 t O) := by
-  have (R : SignedPerm (Fin 4)) :
-      SigmaFinite ((hX.treatedMeasure hL 𝔫 t O R).map (Sigma.mk R)) :=
-    (MeasurableEmbedding.sigmaMk R).sigmaFinite_map
-  exact @sum.sigmaFinite _ _ _ _ _ fun R ↦ SMul.sigmaFinite _
+  unfold treatedMeasureMean
+  infer_instance
 
 end IsSmallOld
 
 end Label
-
-end Factors
 
 /-! ### The relation to the component forms of the terms -/
 
@@ -601,42 +441,6 @@ section Relation
 
 variable [CompactSpace G.carrier] {ℓ : Label C n} {P : ROperationParams}
   {X : Finset (C.pi n ℓ.ord_le).Idx}
-
-/-- **The fields of the old region from a term of the order `h`** (Core, `def:component-measure`):
-the fields of the components of its region `Z_h` of large fields in `X` with the measures `τ` of its
-component form (`DensityTerm.ComponentForm`), and the data of the term.  The data are read at the
-field `1` on the other Haar distributed bonds and at the values `base` of the fields of the other
-components. -/
-def Label.OldRegionFields.ofComponentForm {t : CoreTerm C G (P.oldOrder n)} (f : t.ComponentForm)
-    (hf : f.StateLocal) (hB : ℓ.oldHaarBonds P.toOperationParams X ⊆ t.haarBonds)
-    (base : f.Fields) : ℓ.OldRegionFields G P X where
-  Φ := ∀ Z : {Z : t.label.largeComponents //
-    (C.pi _ t.label.ord_le).unionSites Z ⊆ (C.pi n ℓ.ord_le).unionSites X}, f.Φ Z.1
-  τ := Measure.pi fun Z ↦ f.τ Z.1
-  data p := t.data (f.fibrePoint
-    (fun Z ↦ if h : (C.pi _ t.label.ord_le).unionSites Z ⊆ (C.pi n ℓ.ord_le).unionSites X
-      then p.2 ⟨Z, h⟩ else base Z)
-    fun b ↦ if h : b.1 ∈ ℓ.oldHaarBonds P.toOperationParams X then p.1 ⟨b, h⟩ else 1)
-  measurable_data := by
-    have h₁ : Measurable fun (φ : ∀ Z : {Z : t.label.largeComponents //
-        (C.pi _ t.label.ord_le).unionSites Z ⊆ (C.pi n ℓ.ord_le).unionSites X}, f.Φ Z.1)
-        (Z : t.label.largeComponents) ↦
-        if h : (C.pi _ t.label.ord_le).unionSites Z ⊆ (C.pi n ℓ.ord_le).unionSites X
-        then φ ⟨Z, h⟩ else base Z := by
-      refine .of_eval fun Z ↦ ?_
-      split_ifs with h
-      exacts [measurable_pi_apply _, measurable_const]
-    have h₂ : Measurable fun (V : ℓ.oldHaarBonds P.toOperationParams X → G.carrier)
-        (b : t.haarBonds) ↦
-        if h : b.1 ∈ ℓ.oldHaarBonds P.toOperationParams X then V ⟨b, h⟩ else 1 := by
-      refine .of_eval fun b ↦ ?_
-      split_ifs with h
-      exacts [measurable_pi_apply _, measurable_const]
-    exact t.measurable_data.comp (f.measurable_fibrePoint.comp
-      ((h₁.comp measurable_snd).prodMk (h₂.comp measurable_fst)))
-  data_apply p b := by
-    rw [hf.data_self, DensityTerm.ComponentForm.toBlock_fibrePoint, GField.glue_of_mem (hB b.2),
-      dite_eq_left b.2]
 
 variable {t : DensityTerm C G n} {f : t.ComponentForm} {X : t.label.largeComponents}
 

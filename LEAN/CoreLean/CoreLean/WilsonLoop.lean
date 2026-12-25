@@ -689,6 +689,7 @@ public import CoreLean.WilsonLoop.Core.LabelBoundarySetting
 public import CoreLean.WilsonLoop.Core.LabelBoundaryTerm
 public import CoreLean.WilsonLoop.Core.LabelComponents
 public import CoreLean.WilsonLoop.Core.LabelCutoff
+public import CoreLean.WilsonLoop.Core.LabelExtension
 public import CoreLean.WilsonLoop.Core.LabelGaugeCut
 public import CoreLean.WilsonLoop.Core.LabelGaugeGroup
 public import CoreLean.WilsonLoop.Core.LabelNoLargeFields
@@ -1005,6 +1006,7 @@ public import CoreLean.WilsonLoop.Core.NearTrivialOpen
 public import CoreLean.WilsonLoop.Core.NewDataConstant
 public import CoreLean.WilsonLoop.Core.NormalisedWeight
 public import CoreLean.WilsonLoop.Core.NormsContinuous
+public import CoreLean.WilsonLoop.Core.OldRegionFields
 public import CoreLean.WilsonLoop.Core.OldTests
 public import CoreLean.WilsonLoop.Core.OldTestsComparison
 public import CoreLean.WilsonLoop.Core.OldTestsCubes
@@ -2110,7 +2112,6 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.WithDensityI
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConstNe
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableSpace.Constructions
-public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableSpace.Sigma
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.NormedSpace
@@ -2319,6 +2320,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.PsiDeriv
 public import CoreLean.WilsonLoop.GaugeGroup.Representation
 public import CoreLean.WilsonLoop.GaugeGroup.Schur
 public import CoreLean.WilsonLoop.GaugeGroup.SchurOrthogonality
+public import CoreLean.WilsonLoop.GaugeGroup.SmallFieldVolume
 public import CoreLean.WilsonLoop.GaugeGroup.SpecialUnitary
 public import CoreLean.WilsonLoop.GaugeGroup.Trace
 public import CoreLean.WilsonLoop.GaugeGroup.TraceOpNorm

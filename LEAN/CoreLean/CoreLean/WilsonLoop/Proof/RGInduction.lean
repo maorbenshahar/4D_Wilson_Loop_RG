@@ -679,10 +679,14 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.cplVariableMeasure_le
   have _ := @Label.OldRegionFields.measure_le
   have _ := @Label.OldRegionFields.ofComponentForm
+  have _ := @Label.extendsIn_step
+  have _ := @Label.extendsIn_rLabel
+  have _ := @Label.ExtendsIn.trans
+  have _ := @Label.ExtendsIn.mono
   have _ := @Label.IsSmallOld.ae_treatedMeasure
   have _ := @DensityTerm.ComponentForm.ComponentIntegral.mass_ofTreatedMeasure
   have _ := @CoreTerm.stepVarComponent_outer_eq_iff_mem_componentOuterBonds
-  have _ := @Label.AreSmallOld.regionIndicator_eq_mul_prod_outerVariableAt
+  have _ := @Label.AreSmallOld.regionIndicator_eq_mul_prod_extendByZero
   sorry
 
 end WilsonLoop
