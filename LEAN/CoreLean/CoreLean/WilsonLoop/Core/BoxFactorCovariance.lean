@@ -158,12 +158,12 @@ theorem le_and_mem_bondsWithin_of_mem (hb : b ∈ ℓ.boxTree P X R i hi ∨ b �
   exact ⟨key.1, hX.bondsMeeting_treatedBox_subset_bondsWithin hi key.1 key.2⟩
 
 include hX in
-/-- **The bonds of `T^r_0` and of `𝐁₀` of the scales `i < n` have both ends in `Λ_X`** (Core,
-`def:box-fluctuation`(i), (iii), `lem:reduced-regions`): they have no end in `Ω''_{i+1}`, whose
-complement in `X` lies in `Λ_X`. -/
-theorem centre_mem_treatedBox_of_mem (hb : b ∈ ℓ.boxTree P X R i hi ∨ b ∈ hX.boxBonds hL i hi)
+/-- **The bonds of `T^r_0` and of `𝐁₀` of the scales `i < n` have both ends in `P_1 = Z''_n`**
+(Core, `def:box-fluctuation`(i), (iii), `lem:reduced-regions`): they have no end in
+`Ω''_{i+1}`, whose complement in `X` lies in `Z''_n`. -/
+theorem centre_mem_boxShell_one_of_mem (hb : b ∈ ℓ.boxTree P X R i hi ∨ b ∈ hX.boxBonds hL i hi)
     (hin : i < n) {z : Site (C.cellNum i)} (hz : z ∈ bondEnds b) :
-    (C.cells i hi).centre z ∈ ℓ.treatedBox P X := by
+    (C.cells i hi).centre z ∈ ℓ.boxShell P X 1 := by
   have hN := hX.isActive.depth_lt.le
   have hlayer : b ∈ (hX.stageSeq hL P.depth).layerBonds i hi :=
     hb.elim (fun h ↦ hX.boxTree_subset_layerBonds hL R i hi h) fun h ↦
@@ -176,16 +176,24 @@ theorem centre_mem_treatedBox_of_mem (hb : b ∈ ℓ.boxTree P X R i hi ∨ b �
   have hzΩ : (C.cells i hi).centre z ∉ ℓ.reducedΩ P X (i + 1) := by
     rcases Sym2.mem_iff.1 hz with rfl | rfl
     exacts [hlayer.2.1, hlayer.2.2]
-  rw [← boxShell_zero ℓ P X]
   rcases lt_or_ge (P.oldOrder n) (i + 1) with h | h
   · have hzZ := not_not.1 (mt (mem_reducedΩ_iff_of_mem_unionSites h hzX).2 hzΩ)
     rw [← boxShell_succ_sub_eq_reducedRegion h hin] at hzZ
-    exact hX.boxShell_subset_of_le (Nat.zero_le _) hzZ
+    exact hX.boxShell_subset_of_le (by omega) hzZ
   · rw [reducedΩ_of_le_oldOrder h] at hzΩ
     have hzW := oldNbhd_mono (Nat.zero_le 1) (hX.sdiff_Ω_oldOrder_subset
       (mem_sdiff.2 ⟨hzX, fun h' ↦ hzΩ (ℓ.toDomainSeq.Ω_anti h h')⟩))
     rw [← boxShell_of_depth_lt ℓ X (Nat.lt_succ_self _)] at hzW
-    exact hX.boxShell_subset_of_le (Nat.zero_le _) hzW
+    exact hX.boxShell_subset_of_le (by omega) hzW
+
+include hX in
+/-- The bonds of `T^r_0` and of `𝐁₀` of the scales `i < n` have both ends in `Λ_X`
+(`centre_mem_boxShell_one_of_mem`, `Z''_n ⊆ Λ_X`). -/
+theorem centre_mem_treatedBox_of_mem (hb : b ∈ ℓ.boxTree P X R i hi ∨ b ∈ hX.boxBonds hL i hi)
+    (hin : i < n) {z : Site (C.cellNum i)} (hz : z ∈ bondEnds b) :
+    (C.cells i hi).centre z ∈ ℓ.treatedBox P X := by
+  rw [← boxShell_zero ℓ P X]
+  exact hX.boxShell_subset_of_le (Nat.zero_le _) (hX.centre_mem_boxShell_one_of_mem hL hb hin hz)
 
 end Bonds
 

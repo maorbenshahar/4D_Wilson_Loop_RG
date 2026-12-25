@@ -887,13 +887,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- its centre exists for the numbers of prop:free-data and prop:box-general, and the gauge
   -- transformation of the move has values in G
   have _ := @HasSupportBackgroundField.exists_isBoxPairCentreAt
-  -- the background of the box at a pair near a gauge field is near 1 (prop:box-pair(i))
-  have _ := @MinimiserConstants.IsBoxGeneralConstants.exists_boxPairBackground_near
-  -- the minimiser of the box at a pair is near that of the box (prop:box-pair(ii))
-  have _ := @MinimiserConstants.IsBoxLandauConstants.exists_boxPairConfig_near
-  -- the form and the gauge transformation at a pair are small, and the objects are defined
-  -- (prop:box-pair(iii))
-  have _ := @MinimiserConstants.IsBoxLandauConstants.exists_boxPairForm_near
+  -- the box at a pair: its four objects are defined and near those of the box (prop:box-pair)
+  have _ := @HasSupportBackgroundField.exists_boxPairProperty
   -- the four objects of the box at a pair are holomorphic
   have _ := @CubeTestParams.IsBoxPairDefined.analyticAt_boxPairReference.{0}
   sorry

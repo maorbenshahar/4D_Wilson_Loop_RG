@@ -244,6 +244,7 @@ public import CoreLean.WilsonLoop.Core.BoxPairConfigNear
 public import CoreLean.WilsonLoop.Core.BoxPairFormNear
 public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
 public import CoreLean.WilsonLoop.Core.BoxPairLabel
+public import CoreLean.WilsonLoop.Core.BoxPairNear
 public import CoreLean.WilsonLoop.Core.BoxPairReal
 public import CoreLean.WilsonLoop.Core.BoxPoincare
 public import CoreLean.WilsonLoop.Core.BoxPoincareCrossing
