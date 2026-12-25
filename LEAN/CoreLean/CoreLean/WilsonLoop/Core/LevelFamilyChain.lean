@@ -3,7 +3,7 @@ module
 public import CoreLean.ZoneFull
 public import CoreLean.WilsonLoop.Core.ActivityTermConstants
 public import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
-public import CoreLean.WilsonLoop.Core.CoverGridMap
+public import CoreLean.WilsonLoop.Core.CoverStepTerms
 public import CoreLean.WilsonLoop.Core.FluctuationIntegralTheorem
 public import CoreLean.WilsonLoop.Core.JacobianRatioBridge
 public import CoreLean.WilsonLoop.Core.LevelFamilyIdentity
@@ -138,9 +138,10 @@ What remains is
   families of `exists_isOldFamilyChain` and the coefficients `β_1, …, β_j` as their reference
   coefficients (`exists_isRefCoefficient_isOldFamilyChain`);
 * its integral as the one of the step functional, on the regular minimal configurations and near
-  `B = 0`;
-* the agreement of two tori of the chain from the correspondence under grid maps
-  (`Cover.IsCover.exists_gridMap`).
+  `B = 0`.
+
+The agreement of two tori of the chain is proved from the correspondence under grid maps
+(`WalkFamilies.StepTheorem.agreeOnSmallDomains`).
 
 The change of units is proved: the step functionals, the old actions and the moments of the earlier
 levels on the tori of the step `n + 1` are those of their own chains
@@ -316,13 +317,6 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   -- cut-off, and the integral is the one of these terms (`eq:localised-action`)
   have _ := @eventually_exp_torusExponent_eq
   have _ := @eventually_ofReal_levelFluctIntegral_eq
-  -- the agreement of two tori on the small domains is the invariance under a grid map (Core
-  -- `def:grid-maps`, `thm:small-field-step`(ii)): the covering of the tori is one on such a domain,
-  -- and a pair corresponds to its pull-back
-  have _ := @Cover.IsCover.exists_gridMap
-  have _ := @Cover.IsCover.isLocDomain_image
-  have _ := @Cover.fineSet_cover
-  have _ := @Cover.pairCorr_pullPair
   -- each of them is the configuration `U_{j+1}` of upstream's data of a step
   -- (`def:step-setting`(iii)), at the numbers at which upstream proves `thm:small-field-step`
   have _ := @eventually_exists_stepData_of_mem_chainRegularLevel
@@ -348,6 +342,10 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   have _ := @ZeroCouplingSetting.levelStepCouplings_withD
   -- the statement on the order zero for the same step, with the same constants and the bound `E₀`
   have _ := @ZeroCouplingSetting.exists_levelStep
+  -- the agreement of the families of the steps on two tori: the whole ones by induction from the
+  -- old families (`thm:small-field-step`(ii)), and those of order zero
+  have _ := @WalkFamilies.StepTheorem.agreeOnSmallDomains
+  have _ := @WalkFamilies.FluctStep.ZeroRegion.agreeOnSmallDomains
   -- and the hypotheses of the continuity in the couplings (`thm:small-field-step`(v))
   have _ := @ZeroCouplingSetting.cont_levelStepCouplings
   have _ := @ZeroCouplingSetting.continuousAt_stepCutoff
