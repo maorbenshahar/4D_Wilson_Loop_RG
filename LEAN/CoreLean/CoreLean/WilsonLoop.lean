@@ -284,6 +284,7 @@ public import CoreLean.WilsonLoop.Core.ChainLabelData
 public import CoreLean.WilsonLoop.Core.ChainLandauOperatorsOne
 public import CoreLean.WilsonLoop.Core.ChainLink
 public import CoreLean.WilsonLoop.Core.ChainMembers
+public import CoreLean.WilsonLoop.Core.ChainMinimiserSetting
 public import CoreLean.WilsonLoop.Core.ChainNewBase
 public import CoreLean.WilsonLoop.Core.ChainOldActionAnalytic
 public import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable

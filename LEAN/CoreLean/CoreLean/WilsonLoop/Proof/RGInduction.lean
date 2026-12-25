@@ -87,6 +87,7 @@ public import CoreLean.WilsonLoop.Core.ChainIdentities
 public import CoreLean.WilsonLoop.Core.ChainLabelData
 public import CoreLean.WilsonLoop.Core.ChainLink
 public import CoreLean.WilsonLoop.Core.ChainMembers
+public import CoreLean.WilsonLoop.Core.ChainMinimiserSetting
 public import CoreLean.WilsonLoop.Core.ChainSequences
 public import CoreLean.WilsonLoop.Core.SupportBackgroundField
 public import CoreLean.WilsonLoop.Proof.TwoRunTerms
@@ -830,6 +831,14 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @DomainSeq.bondsWithin_siteNbhd_of_notMem_layerBonds
   have _ := @Label.RChoice.ChainHyp.isMinimal_restrict_chainCutField
   have _ := @Label.RChoice.ChainHyp.isMinimal_restrict_chainBoxField
+  -- the hypotheses of thm:minimiser on the supports of the members, on those of the identities and
+  -- on the parts of the former in a domain
+  have _ := @BoundaryParams.IsOfMinimiser.minimiserHyp_chainCutSeq
+  have _ := @BoundaryParams.IsOfMinimiser.minimiserHyp_chainOuterSeq
+  have _ := @BoundaryParams.IsOfMinimiser.minimiserHyp_chainNewSeq
+  have _ := @BoundaryParams.IsOfMinimiser.minimiserHyp_chainNewSeq_union
+  have _ := @BoundaryParams.IsOfMinimiser.minimiserHyp_outerSeqOn
+  have _ := @BoundaryParams.IsOfMinimiser.minimiserHyp_newSeqOn
   have _ := @Label.RChoice.ChainHyp.averages_chainCutField_of_mem
   have _ := @Label.RChoice.ChainHyp.averages_chainBoxField_of_mem
   have _ := @Label.RChoice.ChainHyp.exists_averages_chainCutField_of_notMem
