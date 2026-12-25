@@ -24,7 +24,11 @@ of a cube this is the hypothesis `hO` of `CoreLean.WilsonLoop.cubeTest_eq_of_isM
 
 ## Main results
 
-* `CoreLean.WilsonLoop.plaqDev_blockAverage_le`: `prop:regular-averages`(i) for `blockAverage`.
+* `CoreLean.WilsonLoop.plaqDev_blockAverage_le`, `CoreLean.WilsonLoop.plaqDev_blockAverage_le_mean`:
+  `prop:regular-averages`(i) for `blockAverage`, the outer and the middle bound of
+  `eq:averaged-plaquette`.
+* `CoreLean.WilsonLoop.Scales.plaqCornerSites_zero_cast`: the corners of a plaquette of `T^{(0)}`
+  are those of the plaquette of the fine lattice.
 * `CoreLean.WilsonLoop.plaqDev_fieldAverage_succ_le`: (i) on `T^{(i)}`, for the plaquettes of
   `M^{i+1}(V)` with corners in a union of cells.
 * `CoreLean.WilsonLoop.plaqDev_fieldAverage_le_of_cells`,
@@ -65,9 +69,9 @@ of a cube this is the hypothesis `hO` of `CoreLean.WilsonLoop.cubeTest_eq_of_isM
   family `𝐆` of `def:block-paths`, in the Hilbert–Schmidt norm, for any closed `G ≤ U(N)`, with an
   unspecified positive constant depending on `G` only, named here `regAvgConst`; it plays the
   role of the Core's `c_*` (`= r_G/(2¹⁴√N)` in the Core's proof), but is not that value.
-  Only the outer bound `L²α + C₀L⁴α²` of `eq:averaged-plaquette` is carried here; the middle
-  bound by the mean of the fine plaquettes (the first conjunct of `regular_averages_i_G`) is
-  dropped.  When
+  Both bounds of `eq:averaged-plaquette` are carried: the middle one, by the mean of the fine
+  plaquettes of the translates of the plaquette (the first conjunct of `regular_averages_i_G`,
+  `regAvgConst_spec_mean`), and the outer one `L²α + C₀L⁴α²` (`regAvgConst_spec`).  When
   `√N · 4L² α ≤ r_G` the loops of the four bonds of the plaquette lie in the ball
   (`lem:average-domain`(i)), so that `blockAverage` agrees with the chart average there
   (`CoreLean.Config.blockAverage_eq_avgG_chart`).
@@ -137,6 +141,23 @@ theorem regAvgConst_spec {m : ℕ} [NeZero m] (U : Config N m) (hU : LatticeKapp
     (Nat.one_le_iff_ne_zero.2 (NeZero.ne N))).choose_spec.2 U hU h hm y₀ μ ν hμν α hα hc hP
   linarith [H.1, H.2]
 
+/-- `prop:regular-averages`(i), the middle bound of `eq:averaged-plaquette`, with the constant
+`regAvgConst G` (the first conjunct of `CoreLean.BlockPaths.regular_averages_i_G`): the averaged
+plaquette is at most `L⁻⁴` times the sum of the fine plaquettes of the translates `p'_x`,
+`x ∈ B(y₀)`, of the plaquette, plus `2²⁷ N L⁴ α²`. -/
+theorem regAvgConst_spec_mean {m : ℕ} [NeZero m] (U : Config N m)
+    (hU : LatticeKappa.IsGField G U) (h : ℕ) (hm : 4 * h + 4 ≤ m) (y₀ : Site m) {μ ν : Fin 4}
+    (hμν : μ ≠ ν) {α : ℝ} (hα : 0 ≤ α) (hc : α * ((2 * h + 1 : ℕ) : ℝ) ^ 2 ≤ regAvgConst G)
+    (hP : ∀ μ' ν' z, PlaqIn (boxR y₀ (loD h) (hiD h μ ν)) μ' ν' z →
+      hs (((plaq U μ' ν' z : GLN) : Mat) - 1) ≤ α) :
+    hs (((plaqAvg G U y₀ μ ν (2 * h + 1) (offP h) (ordG h) : GLN) : Mat) - 1) ≤
+      (((2 * h + 1 : ℕ) : ℝ) ^ 4)⁻¹ * ∑ x : Pts h, ∑ i ∈ Finset.range (2 * h + 1),
+        ∑ j ∈ Finset.range (2 * h + 1),
+          hs (((plaq U μ ν (ofs y₀ (offP h x) + i • unit m μ + j • unit m ν) : GLN) : Mat) - 1) +
+        2 ^ 27 * N * ((2 * h + 1 : ℕ) : ℝ) ^ 4 * α ^ 2 :=
+  ((regular_averages_i_G G G.isClosed_mats
+    (Nat.one_le_iff_ne_zero.2 (NeZero.ne N))).choose_spec.2 U hU h hm y₀ μ ν hμν α hα hc hP).1
+
 end Constant
 
 /-! ### One step -/
@@ -165,28 +186,20 @@ theorem blockAverage_eq_avgB {h : ℕ} [NeZero n] [NeZero ((2 * h + 1) * n)]
   rw [coe_blockAverage_apply, Config.blockAverage_eq_avgG_chart hr _ hX κ y hloops, hh]
   rfl
 
-/-- **`prop:regular-averages`(i) for the average `blockAverage`** (Core,
-`eq:averaged-plaquette`, its outer bound): for an odd `L`, if the plaquettes of a gauge field `X`
-of the fine lattice with corners in the box `Δ(p')` of the plaquette `p' = p_{μν}(y)` of the
-coarse lattice (the union of the blocks of its four corners) are at most `α` in the
-Hilbert–Schmidt norm, with `α L² ≤ c_*` (`c_* = regAvgConst G`) and `√N · 4L² α ≤ r_G`, then
-`|M(X)(∂p') - 1| ≤ L² α + 2²⁷ N L⁴ α²`.  The middle bound of `eq:averaged-plaquette`, by
-`L⁻⁴` times the sum of the fine plaquettes in the translates of `p'` plus `C₀L⁴α²`, is the first
-conjunct of `CoreLean.BlockPaths.regular_averages_i_G` and is not carried here. -/
-theorem plaqDev_blockAverage_le [NeZero N] {L : ℕ} [NeZero n] [NeZero (L * n)] (hL : Odd L)
-    (hn : 2 * L + 2 ≤ L * n) (X : GField G (L * n)) {α : ℝ} (hα : 0 ≤ α)
-    (hc : α * (L : ℝ) ^ 2 ≤ regAvgConst G)
-    (hsmall : Real.sqrt N * (4 * (L : ℝ) ^ 2 * α) ≤ r) (y : Site n) (μ ν : Fin 4)
-    (hP : ∀ μ' ν' z, PlaqIn (boxR (scaleSite L y) (loD (L / 2)) (hiD (L / 2) μ ν)) μ' ν' z →
+/-- **The averaged plaquette is the chart average of upstream** (`CoreLean.RegularAverages`): for
+`L = 2h + 1`, if the plaquettes of a gauge field `X` of the fine lattice with corners in the box
+`Δ(p')` of the plaquette `p' = p_{μν}(y)`, `μ ≠ ν`, of the coarse lattice are at most `α` in the
+Hilbert–Schmidt norm, with `√N · 4L² α ≤ r_G`, then the holonomy of `M(X)` around `p'` is
+`CoreLean.RegularAverages.plaqAvg` for the family `𝐆` of `def:block-paths`
+(`blockAverage_eq_avgB` on the four bonds of `p'`). -/
+theorem plaq_blockAverage_eq_plaqAvg {h : ℕ} [NeZero n] [NeZero ((2 * h + 1) * n)]
+    (X : GField G ((2 * h + 1) * n)) {α : ℝ} (hα : 0 ≤ α)
+    (hsmall : Real.sqrt N * (4 * ((2 * h + 1 : ℕ) : ℝ) ^ 2 * α) ≤ r) (y : Site n) {μ ν : Fin 4}
+    (hμν : μ ≠ ν)
+    (hP : ∀ μ' ν' z, PlaqIn (boxR (scaleSite (2 * h + 1) y) (loD h) (hiD h μ ν)) μ' ν' z →
       hs (((plaq X.toConfig μ' ν' z : GLN) : Mat) - 1) ≤ α) :
-    (plaqDev (blockAverage G hr L X) (y, μ, ν) : ℝ) ≤
-      (L : ℝ) ^ 2 * α + 2 ^ 27 * N * (L : ℝ) ^ 4 * α ^ 2 := by
-  obtain ⟨h, rfl⟩ := hL
-  have hh : (2 * h + 1) / 2 = h := by omega
-  rw [hh] at hP
-  rcases eq_or_ne μ ν with rfl | hμν
-  · simp only [coe_plaqDev, plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
-    positivity
+    plaq (blockAverage G hr (2 * h + 1) X).toConfig μ ν y =
+      plaqAvg G X.toConfig (scaleSite (2 * h + 1) y) μ ν (2 * h + 1) (offP h) (ordG h) := by
   set y₀ := scaleSite (2 * h + 1) y with hy₀
   have hbox : ∀ c, IsCorner (2 * h + 1) μ ν c →
       RegB (ofs y₀ c) h ⊆ boxR y₀ (loD h) (hiD h μ ν) := by
@@ -209,7 +222,6 @@ theorem plaqDev_blockAverage_le [NeZero N] {L : ℕ} [NeZero n] [NeZero (L * n)]
       fun σ h1 h2 ↦ by simp [sμ, sν, Pi.single_eq_of_ne h1, Pi.single_eq_of_ne h2]⟩
   have h0 : RegB y₀ h ⊆ boxR y₀ (loD h) (hiD h μ ν) := by
     simpa only [ofs_zero] using hbox 0 c0
-  have hX := X.isGField_toConfig
   have e1 := blockAverage_eq_avgB hr X hα hsmall hP μ y (Set.union_subset h0 (hbox _ cμ))
   have e2 := blockAverage_eq_avgB hr X hα hsmall hP ν (y + unit n μ) (by
     rw [scaleSite_add_unit, ofs_ofs]
@@ -219,13 +231,58 @@ theorem plaqDev_blockAverage_le [NeZero N] {L : ℕ} [NeZero n] [NeZero (L * n)]
     exact Set.union_subset (hbox _ cν) (hbox _ (add_comm sμ sν ▸ cμν)))
   have e4 := blockAverage_eq_avgB hr X hα hsmall hP ν y (Set.union_subset h0 (hbox _ cν))
   rw [scaleSite_add_unit] at e2 e3
-  have e : plaq (blockAverage G hr (2 * h + 1) X).toConfig μ ν y =
-      plaqAvg G X.toConfig y₀ μ ν (2 * h + 1) (offP h) (ordG h) := by
-    rw [plaq_eq, plaqAvg]
-    exact congr_arg₂ (· * ·) (congr_arg₂ (· * ·) (congr_arg₂ (· * ·) e1 e2)
-      (congrArg _ e3)) (congrArg _ e4)
-  rw [coe_plaqDev, e]
-  exact regAvgConst_spec G X.toConfig hX h (by omega) y₀ hμν hα hc hP
+  rw [plaq_eq, plaqAvg]
+  exact congr_arg₂ (· * ·) (congr_arg₂ (· * ·) (congr_arg₂ (· * ·) e1 e2)
+    (congrArg _ e3)) (congrArg _ e4)
+
+/-- **`prop:regular-averages`(i) for the average `blockAverage`** (Core,
+`eq:averaged-plaquette`, its outer bound): for an odd `L`, if the plaquettes of a gauge field `X`
+of the fine lattice with corners in the box `Δ(p')` of the plaquette `p' = p_{μν}(y)` of the
+coarse lattice (the union of the blocks of its four corners) are at most `α` in the
+Hilbert–Schmidt norm, with `α L² ≤ c_*` (`c_* = regAvgConst G`) and `√N · 4L² α ≤ r_G`, then
+`|M(X)(∂p') - 1| ≤ L² α + 2²⁷ N L⁴ α²`.  The middle bound is `plaqDev_blockAverage_le_mean`. -/
+theorem plaqDev_blockAverage_le [NeZero N] {L : ℕ} [NeZero n] [NeZero (L * n)] (hL : Odd L)
+    (hn : 2 * L + 2 ≤ L * n) (X : GField G (L * n)) {α : ℝ} (hα : 0 ≤ α)
+    (hc : α * (L : ℝ) ^ 2 ≤ regAvgConst G)
+    (hsmall : Real.sqrt N * (4 * (L : ℝ) ^ 2 * α) ≤ r) (y : Site n) (μ ν : Fin 4)
+    (hP : ∀ μ' ν' z, PlaqIn (boxR (scaleSite L y) (loD (L / 2)) (hiD (L / 2) μ ν)) μ' ν' z →
+      hs (((plaq X.toConfig μ' ν' z : GLN) : Mat) - 1) ≤ α) :
+    (plaqDev (blockAverage G hr L X) (y, μ, ν) : ℝ) ≤
+      (L : ℝ) ^ 2 * α + 2 ^ 27 * N * (L : ℝ) ^ 4 * α ^ 2 := by
+  obtain ⟨h, rfl⟩ := hL
+  have hh : (2 * h + 1) / 2 = h := by omega
+  rw [hh] at hP
+  rcases eq_or_ne μ ν with rfl | hμν
+  · simp only [coe_plaqDev, plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
+    positivity
+  rw [coe_plaqDev, plaq_blockAverage_eq_plaqAvg hr X hα hsmall y hμν hP]
+  exact regAvgConst_spec G X.toConfig X.isGField_toConfig h (by omega) _ hμν hα hc hP
+
+/-- **`prop:regular-averages`(i) for the average `blockAverage`, the middle bound** (Core,
+`eq:averaged-plaquette`): under the hypotheses of `plaqDev_blockAverage_le`,
+`|M(X)(∂p') - 1| ≤ L⁻⁴ Σ_{x ∈ B(Ly)} Σ_{p ⊂ p'_x} |X(∂p) - 1| + 2²⁷ N L⁴ α²`, where `p'_x` is the
+translate of `p'` (read on the fine lattice) by `x - Ly`, the union of the `L²` fine plaquettes
+`p_{μν}(x + a e_μ + b e_ν)`, `0 ≤ a, b < L`, and the sum is over the `L⁴` points `x` of the block
+of `Ly` (`CoreLean.BlockPaths.Pts`, `CoreLean.BlockPaths.offP`). -/
+theorem plaqDev_blockAverage_le_mean [NeZero N] {L : ℕ} [NeZero n] [NeZero (L * n)] (hL : Odd L)
+    (hn : 2 * L + 2 ≤ L * n) (X : GField G (L * n)) {α : ℝ} (hα : 0 ≤ α)
+    (hc : α * (L : ℝ) ^ 2 ≤ regAvgConst G)
+    (hsmall : Real.sqrt N * (4 * (L : ℝ) ^ 2 * α) ≤ r) (y : Site n) (μ ν : Fin 4)
+    (hP : ∀ μ' ν' z, PlaqIn (boxR (scaleSite L y) (loD (L / 2)) (hiD (L / 2) μ ν)) μ' ν' z →
+      hs (((plaq X.toConfig μ' ν' z : GLN) : Mat) - 1) ≤ α) :
+    (plaqDev (blockAverage G hr L X) (y, μ, ν) : ℝ) ≤
+      ((L : ℝ) ^ 4)⁻¹ * ∑ x : Pts (L / 2), ∑ a ∈ Finset.range L, ∑ b ∈ Finset.range L,
+        (plaqDev X (ofs (scaleSite L y) (offP (L / 2) x) + a • unit _ μ + b • unit _ ν, μ, ν) :
+          ℝ) +
+        2 ^ 27 * N * (L : ℝ) ^ 4 * α ^ 2 := by
+  obtain ⟨h, rfl⟩ := hL
+  have hh : (2 * h + 1) / 2 = h := by omega
+  rw [hh] at hP ⊢
+  rcases eq_or_ne μ ν with rfl | hμν
+  · simp only [coe_plaqDev, plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
+    positivity
+  rw [coe_plaqDev, plaq_blockAverage_eq_plaqAvg hr X hα hsmall y hμν hP]
+  exact regAvgConst_spec_mean G X.toConfig X.isGField_toConfig h (by omega) _ hμν hα hc hP
 
 omit [CompactSpace G.carrier] in
 /-- The box `Δ(p')` of the plaquette `p' = p_{μν}(y)` of the coarse lattice lies in the blocks
@@ -289,6 +346,67 @@ theorem Scales.centre_mem_of_mem_boxR {W : Finset (Site S.size)} {j : ℕ} (hj :
     convert h4 using 2
     exact add_right_comm _ _ _
 
+omit [CompactSpace G.carrier] in
+/-- The plaquettes of `T^{(i)}` in the box of a plaquette `p'` of `T^{(i+1)}`, `i + 1 ≤ j`, read on
+`T^{(i)}`, have their corners as centres in a union `W` of cells of `T^{(j)}` if those of `p'`
+are. -/
+theorem Scales.plaqCornerSites_subset_of_plaqIn_boxR {W : Finset (Site S.size)} {j : ℕ}
+    (hj : j ≤ S.k) (hW : (S.cells j hj).IsUnion W) {i : ℕ} (hij : i + 1 ≤ j)
+    {y : Site (S.cellNum (i + 1))} {μ ν : Fin 4} (hμν : μ ≠ ν)
+    (hp : DomainSeq.plaqCornerSites (i + 1) (by omega) (y, μ, ν) ⊆ W) {μ' ν' : Fin 4}
+    {z : Site (S.L * S.cellNum (i + 1))}
+    (hz : PlaqIn (boxR (scaleSite S.L y) (loD (S.L / 2)) (hiD (S.L / 2) μ ν)) μ' ν' z) :
+    DomainSeq.plaqCornerSites i (by omega) ((fun σ ↦ ((z σ).val : ZMod (S.cellNum i))), μ', ν') ⊆
+      W := by
+  have h2 : S.L * S.cellNum (i + 1) = S.cellNum i := S.L_mul_cellNum_succ (by omega)
+  have hc' : ∀ w, w ∈ boxR (scaleSite S.L y) (loD (S.L / 2)) (hiD (S.L / 2) μ ν) →
+      (S.cells i (by omega)).centre (fun σ ↦ ((w σ).val : ZMod (S.cellNum i))) ∈ W :=
+    fun w hw ↦ S.centre_mem_of_mem_boxR hj hW hij hμν hp hw
+  obtain ⟨h1, h2', h3, h4⟩ := hz
+  intro w hw
+  simp only [DomainSeq.plaqCornerSites, Finset.mem_insert, Finset.mem_singleton] at hw
+  rcases hw with rfl | rfl | rfl | rfl
+  · exact hc' z h1
+  · convert hc' _ h2' using 2
+    exact congrArg _ (natCast_val_add_unit h2 z μ').symm
+  · convert hc' _ h3 using 2
+    exact congrArg _ (natCast_val_add_unit h2 z ν').symm
+  · convert hc' _ h4 using 2
+    refine congrArg _ ?_
+    rw [natCast_val_add_unit h2, natCast_val_add_unit h2]
+    rfl
+
+omit [CompactSpace G.carrier] in
+/-- If the plaquettes of a field `V` of `T^{(i)}` whose corners are centres in a union `W` of cells
+of `T^{(j)}`, `i + 1 ≤ j`, are at most `α`, so are those of `V`, read on the refinement of
+`T^{(i+1)}`, in the box of a plaquette of `T^{(i+1)}` whose corners are centres in `W`: the
+hypothesis of `plaqDev_blockAverage_le` for the average `M^{i+1} = M ∘ M^i`. -/
+theorem Scales.hs_plaq_cast_le_of_plaqIn_boxR {W : Finset (Site S.size)} {j : ℕ}
+    (hj : j ≤ S.k) (hW : (S.cells j hj).IsUnion W) {i : ℕ} (hij : i + 1 ≤ j)
+    {V : GField G (S.cellNum i)} {α : ℝ}
+    (hP : ∀ p : Site (S.cellNum i) × Fin 4 × Fin 4,
+      DomainSeq.plaqCornerSites i (by omega) p ⊆ W → (plaqDev V p : ℝ) ≤ α)
+    {y : Site (S.cellNum (i + 1))} {μ ν : Fin 4} (hμν : μ ≠ ν)
+    (hp : DomainSeq.plaqCornerSites (i + 1) (by omega) (y, μ, ν) ⊆ W) (μ' ν' : Fin 4)
+    (z : Site (S.L * S.cellNum (i + 1)))
+    (hz : PlaqIn (boxR (scaleSite S.L y) (loD (S.L / 2)) (hiD (S.L / 2) μ ν)) μ' ν' z) :
+    hs (((plaq (V.cast (S.L_mul_cellNum_succ (by omega)).symm).toConfig μ' ν' z : GLN) : Mat) -
+      1) ≤ α := by
+  change (plaqDev _ (z, μ', ν') : ℝ) ≤ α
+  rw [plaqDev_cast]
+  exact hP _ (S.plaqCornerSites_subset_of_plaqIn_boxR hj hW hij hμν hp hz)
+
+/-- **The corners of a plaquette of `T^{(0)}`**, as sites of the fine torus: the corners of
+`p_{μν}(x)` for the point of `T^{(0)}` with the coordinates of the fine site `x`. -/
+theorem Scales.plaqCornerSites_zero_cast (hj : 0 ≤ S.k) (x : Site S.size)
+    (μ ν : Fin 4) : DomainSeq.plaqCornerSites (S := S) 0 hj (x.cast S.cellNum_zero.symm, μ, ν) =
+      plaqCorners x μ ν :=
+  have h₁ := S.centre_cells_zero_cast_add_unit x
+  congrArg₂ insert (S.centre_cells_zero_cast x) <| congrArg₂ insert (h₁ μ) <|
+    congrArg₂ insert (h₁ ν) <| congrArg singleton <| by
+      rw [← Site.cast_add_unit]
+      exact S.centre_cells_zero_cast_add_unit (x + unit _ μ) ν
+
 /-- **The order `0`**: if the plaquettes of a fine field with corners in `W` are at most `α`, so
 are the plaquettes of `M⁰(V)` whose corners are centres in `W`. -/
 theorem plaqDev_fieldAverage_zero_le {W : Finset (Site S.size)} {V : GField G S.size} {α : ℝ}
@@ -334,32 +452,12 @@ theorem plaqDev_fieldAverage_succ_le {W : Finset (Site S.size)} {j : ℕ} (hj : 
     (plaqDev (fieldAverage S hr (i + 1) (by omega) V) p : ℝ) ≤
       (S.L : ℝ) ^ 2 * α + 2 ^ 27 * N * (S.L : ℝ) ^ 4 * α ^ 2 := by
   obtain ⟨y, μ, ν⟩ := p
-  have hik : i + 1 ≤ S.k := by omega
-  have hn := S.two_mul_L_add_two_le hik
-  have h2 : S.L * S.cellNum (i + 1) = S.cellNum i := S.L_mul_cellNum_succ (by omega)
   rcases eq_or_ne μ ν with rfl | hμν
   · simp only [coe_plaqDev, plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
     positivity
   rw [fieldAverage_succ]
-  refine plaqDev_blockAverage_le hr S.odd_L hn _ hα hc hsmall y μ ν fun μ' ν' z hz ↦ ?_
-  have hc' : ∀ w, w ∈ boxR (scaleSite S.L y) (loD (S.L / 2)) (hiD (S.L / 2) μ ν) →
-      (S.cells i (by omega)).centre (fun σ ↦ ((w σ).val : ZMod (S.cellNum i))) ∈ W :=
-    fun w hw ↦ S.centre_mem_of_mem_boxR hj hW hij hμν hp hw
-  obtain ⟨h1, h2', h3, h4⟩ := hz
-  change (plaqDev _ (z, μ', ν') : ℝ) ≤ α
-  rw [plaqDev_cast h2.symm]
-  refine hP _ fun w hw ↦ ?_
-  simp only [DomainSeq.plaqCornerSites, Finset.mem_insert, Finset.mem_singleton] at hw
-  rcases hw with rfl | rfl | rfl | rfl
-  · exact hc' z h1
-  · convert hc' _ h2' using 2
-    exact congrArg _ (natCast_val_add_unit h2 z μ').symm
-  · convert hc' _ h3 using 2
-    exact congrArg _ (natCast_val_add_unit h2 z ν').symm
-  · convert hc' _ h4 using 2
-    refine congrArg _ ?_
-    rw [natCast_val_add_unit h2, natCast_val_add_unit h2]
-    rfl
+  exact plaqDev_blockAverage_le hr S.odd_L (S.two_mul_L_add_two_le (by omega)) _ hα hc hsmall y μ
+    ν (S.hs_plaq_cast_le_of_plaqIn_boxR hj hW hij hP hμν hp)
 
 end Orders
 

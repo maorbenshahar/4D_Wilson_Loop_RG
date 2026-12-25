@@ -28,8 +28,6 @@ whose blocks lie in `□''^∼` are therefore at most `2 (1 + κ_s) ε_{n+1}`"),
   either orientation.
 * `CoreLean.WilsonLoop.DomainSeq.dinf_le_of_mem_plaqCornerSites`: the corners of a plaquette of
   `T^{(j)}` are at the `ℓ^∞`-distance `a_j`.
-* `CoreLean.WilsonLoop.Scales.plaqCornerSites_zero_cast`: the corners of a plaquette of `T^{(0)}`
-  are those of the plaquette of the fine lattice.
 * `CoreLean.WilsonLoop.CubeSystem.plaqCornerSites_subset_cubeSupport_cubeOf`: the corners of a
   plaquette of `T^{(j)}` lie in `□^∼` for the cube `□` of `𝗌_j` of any one of them;
   `CubeGrid.cubeOf_mem_inner_unionSites`, `CubeGrid.parent_mem_inner_unionSites`: the cube of a
@@ -165,17 +163,6 @@ theorem dinf_le_of_mem_plaqCornerSites {S : Scales} {j : ℕ} {hj : j ≤ S.k}
   simpa using Nat.mul_le_mul_left (S.L ^ j) h
 
 end DomainSeq
-
-/-- **The corners of a plaquette of `T^{(0)}`**, as sites of the fine torus: the corners of
-`p_{μν}(x)` for the point of `T^{(0)}` with the coordinates of the fine site `x`. -/
-theorem Scales.plaqCornerSites_zero_cast (S : Scales) (hj : 0 ≤ S.k) (x : Site S.size)
-    (μ ν : Fin 4) : DomainSeq.plaqCornerSites (S := S) 0 hj (x.cast S.cellNum_zero.symm, μ, ν) =
-      plaqCorners x μ ν :=
-  have h₁ := S.centre_cells_zero_cast_add_unit x
-  congrArg₂ insert (S.centre_cells_zero_cast x) <| congrArg₂ insert (h₁ μ) <|
-    congrArg₂ insert (h₁ ν) <| congrArg singleton <| by
-      rw [← Site.cast_add_unit]
-      exact S.centre_cells_zero_cast_add_unit (x + unit _ μ) ν
 
 namespace CubeGrid
 
