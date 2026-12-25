@@ -38,6 +38,8 @@ from `def:density`:
 
 * `CoreLean.WilsonLoop.Density.HistoryIndexing.label_eq_of_index_eq`: the label of a term is a
   function of its index; `Density.HistoryIndexing.agreeNear_self`.
+* `CoreLean.WilsonLoop.Label.AgreeIn.mem_largeCubes_iff`: labels which agree in a set have the same
+  cubes of their regions of large fields in it.
 * `CoreLean.WilsonLoop.Density.hasCountableBoundaryTerms_initial`,
   `Density.glues_initialIndexing`: the density `ϱ₀` has countable boundary terms, and its
   indexing by the empty history satisfies (G₀).
@@ -160,6 +162,46 @@ theorem Label.AgreeIn.mono {C : CubeSystem} {n : ℕ} {ℓ ℓ' : Label C n} {S 
   have key : ∀ {A B : Finset (Site C.size)}, A ∩ S = B ∩ S → A ∩ S' = B ∩ S' := fun {A B} h ↦ by
     rw [← inter_eq_right.2 hS, ← inter_assoc, h, inter_assoc]
   exact fun j ↦ ⟨key (h j).1, key (h j).2.1, key (h j).2.2⟩
+
+namespace Label
+
+variable {C : CubeSystem} {n : ℕ} {ℓ ℓ' : Label C n}
+
+section
+
+variable {S : Finset (Site C.size)} (h : ℓ.AgreeIn ℓ' S) {x : Site C.size} (hx : x ∈ S) (j : ℕ)
+
+include h hx
+
+/-- The domains of labels which agree in `S` have the same sites in `S`. -/
+theorem AgreeIn.mem_Ω_iff : x ∈ ℓ.Ω j ↔ x ∈ ℓ'.Ω j := by
+  simpa [hx] using Finset.ext_iff.1 (h j).1 x
+
+/-- The regions of small fields of labels which agree in `S` have the same sites in `S`. -/
+theorem AgreeIn.mem_Λ_iff : x ∈ ℓ.Λ j ↔ x ∈ ℓ'.Λ j := by
+  simpa [hx] using Finset.ext_iff.1 (h j).2.1 x
+
+/-- The sets `S_j` of labels which agree in `S` have the same sites in `S`. -/
+theorem AgreeIn.mem_S_iff : x ∈ ℓ.S j ↔ x ∈ ℓ'.S j := by
+  simpa [hx] using Finset.ext_iff.1 (h j).2.2 x
+
+end
+
+/-- The regions of large fields of labels which agree in `S` agree in the subsets of `S`. -/
+theorem AgreeIn.Z_inter_eq {S T : Finset (Site C.size)} (h : ℓ.AgreeIn ℓ' S) (hT : T ⊆ S) (j : ℕ) :
+    ℓ.Z j ∩ T = ℓ'.Z j ∩ T := by
+  ext x
+  simp only [Z, mem_inter, mem_compl]
+  exact and_congr_left fun hx ↦ not_congr (h.mem_Λ_iff (hT hx) j)
+
+/-- **The cubes in the regions of large fields of labels which agree in `S`** are the same among the
+cubes which lie in `S`. -/
+theorem AgreeIn.mem_largeCubes_iff {S : Finset (Site C.size)} (h : ℓ.AgreeIn ℓ' S) {j : ℕ}
+    {hj : j ≤ C.k} {c : (C.pi j hj).Idx} (hc : (C.pi j hj).sites c ⊆ S) :
+    c ∈ ℓ.largeCubes j hj ↔ c ∈ ℓ'.largeCubes j hj := by
+  rw [mem_largeCubes, mem_largeCubes, ← inter_eq_right, ← inter_eq_right, h.Z_inter_eq hc]
+
+end Label
 
 /-! ### Indices of the terms of a density -/
 
