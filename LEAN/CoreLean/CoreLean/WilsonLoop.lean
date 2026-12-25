@@ -133,6 +133,7 @@ public import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 public import CoreLean.WilsonLoop.Core.BlockAverageContinuousAt
 public import CoreLean.WilsonLoop.Core.BlockAverageLocality
 public import CoreLean.WilsonLoop.Core.BlockAverageNearOne
+public import CoreLean.WilsonLoop.Core.BlockBondFields
 public import CoreLean.WilsonLoop.Core.BlockCentre
 public import CoreLean.WilsonLoop.Core.BlockClosedAverages
 public import CoreLean.WilsonLoop.Core.BlockFormInverseCompression

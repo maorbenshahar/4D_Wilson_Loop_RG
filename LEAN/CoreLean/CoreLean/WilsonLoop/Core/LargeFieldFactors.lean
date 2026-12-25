@@ -1,8 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.AveragePlaquetteEnergy
-public import CoreLean.WilsonLoop.Core.AxialSmallnessBetween
-public import CoreLean.WilsonLoop.Core.MeanTransport
+public import CoreLean.WilsonLoop.Core.BlockBondFields
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Ring.GeomSum
 
 /-!
@@ -14,8 +13,9 @@ action of the background, which is not smaller than the action of its averages o
 lattice up to a small error (`lem:coarse-plaquette-action`), and a failed test of the deviation
 is read in the coordinates of the fluctuation, which need the two fields compared to agree up to
 small errors on every bond of the two blocks of a coarse bond (`lem:block-bond-comparison`).
-This file states these two estimates of the geometry of the averages and proves the first, from
-the energy of the plaquettes of the averages (`Core/AveragePlaquetteEnergy.lean`).
+This file proves these two estimates of the geometry of the averages: the first from the energy
+of the plaquettes of the averages (`Core/AveragePlaquetteEnergy.lean`), the second from the bounds
+on one field of `Core/BlockBondFields.lean`.
 
 ## Main statements
 
@@ -39,6 +39,8 @@ the energy of the plaquettes of the averages (`Core/AveragePlaquetteEnergy.lean`
   `TransportRule.ax` and `TransportRule.mean`, equivalently the rules `TransportRule.ofRetained t`
   of upstream's names (`TransportRule.eq_ax_or_eq_mean_iff`): the abstract `TransportRule` does
   not say that a transport is a mean of holonomies of paths in the block, which the proof uses.
+  It is proved from the two cases of the Core's bound on one field ("A bond" of its proof), which
+  are stated in `Core/BlockBondFields.lean`.
   The Core's "`1200 L² η` small enough for the means of `lem:group-mean`" is a number `η₀ > 0`
   which depends only on the group and on the radius `r_G` of its logarithm chosen for the
   averages (`hr`), not on the scales.  The fields are gauge fields on the whole torus
@@ -196,7 +198,13 @@ logarithm (`hr`, which the averages use), with the following property.  Let
 gauge fields on `T^{(n)}` with the same average `M(V)(c) = M(V')(c)` on `c`, whose plaquettes in
 the two blocks `B¹(c)` are at most `η` in the operator norm and whose transports from the centres
 of the two blocks to their points are within `η'` of `1`.  If `1200 L² η ≤ η₀`, then
-`‖V(b) V'(b)⁻¹ - 1‖ ≤ 4η' + 1400 L² η` on the bonds `b` of `B¹(c)`. -/
+`‖V(b) V'(b)⁻¹ - 1‖ ≤ 4η' + 1400 L² η` on the bonds `b` of `B¹(c)`.
+
+The proof is the Core's last step: a bond of `B¹(c)` lies in one block or runs from the block of
+`c₋` to that of `c₊` (`Scales.parent_add_unit_eq_or_of_mem_bondPts`); each field is within
+`2η' + 564 L² η` of `R = 1`, respectively of `R = M(V)(c) = M(V')(c)`, there
+(`exists_norm_sub_one_le_of_parent_eq`, `exists_norm_sub_stepAverage_le_of_parent_eq`), and
+`‖V(b) V'(b)⁻¹ - 1‖ = ‖V(b) - V'(b)‖ ≤ 4η' + 1128 L² η`. -/
 theorem exists_norm_mul_inv_sub_one_le_of_stepAverage_eq (hG : G.LieInput) :
     ∃ η₀ : ℝ, 0 < η₀ ∧ ∀ (S : Scales) (𝔱 : TransportRule G S),
       (𝔱 = TransportRule.ax G S ∨ 𝔱 = TransportRule.mean S hr hG) →
@@ -212,7 +220,31 @@ theorem exists_norm_mul_inv_sub_one_le_of_stepAverage_eq (hG : G.LieInput) :
       ∀ (μ : Fin 4) (x : Site (S.cellNum n)), x ∈ S.bondPts hn c →
         x + unit _ μ ∈ S.bondPts hn c →
         ‖(((V μ x * (V' μ x)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤ 4 * η' + 1400 * S.L ^ 2 * η := by
-  sorry
+  obtain ⟨η₁, hη₁, H₁⟩ := exists_norm_sub_one_le_of_parent_eq hr hG
+  obtain ⟨η₂, hη₂, H₂⟩ := exists_norm_sub_stepAverage_le_of_parent_eq hr hG
+  refine ⟨min η₁ η₂, lt_min hη₁ hη₂,
+    fun S 𝔱 h𝔱 n hn c V V' η η' hη hM hP hP' hT hT' μ x hx hx' ↦ ?_⟩
+  have hη₁' := hη.trans (min_le_left _ _)
+  have hη₂' := hη.trans (min_le_right _ _)
+  obtain ⟨p, hp⟩ := S.exists_mem_plaquettesIn_bondPts hn c
+  have hη0 : 0 ≤ η := (norm_nonneg _).trans (hP p hp)
+  -- `‖V(b) V'(b)⁻¹ - 1‖ = ‖V(b) - V'(b)‖`, and both are within `2η' + 564 L² η` of one `R`
+  rw [Subgroup.coe_mul, Subgroup.coe_inv,
+    LatticeKappa.norm_mul_inv_sub_one'' (G.unitary _ (Subtype.prop _))]
+  have key : ∀ R : Mat, ‖(((V μ x : G.carrier) : GLN) : Mat) - R‖ ≤ 2 * η' + 564 * S.L ^ 2 * η →
+      ‖(((V' μ x : G.carrier) : GLN) : Mat) - R‖ ≤ 2 * η' + 564 * S.L ^ 2 * η →
+      ‖(((V μ x : G.carrier) : GLN) : Mat) - (((V' μ x : G.carrier) : GLN) : Mat)‖ ≤
+        4 * η' + 1400 * S.L ^ 2 * η := fun R h h' ↦ by
+    rw [← sub_sub_sub_cancel_right _ _ R]
+    refine (norm_sub_le _ _).trans ?_
+    have : 0 ≤ (S.L : ℝ) ^ 2 * η := by positivity
+    linarith
+  rcases S.parent_add_unit_eq_or_of_mem_bondPts hn hx hx' with h | ⟨rfl, h₁, h₂⟩
+  · exact key 1 (H₁ S 𝔱 h𝔱 n hn c V η η' hη₁' hP hT μ x hx h)
+      (H₁ S 𝔱 h𝔱 n hn c V' η η' hη₁' hP' hT' μ x hx h)
+  · refine key _ (H₂ S 𝔱 h𝔱 n hn c V η η' hη₂' hP hT x h₁ h₂) ?_
+    rw [hM]
+    exact H₂ S 𝔱 h𝔱 n hn c V' η η' hη₂' hP' hT' x h₁ h₂
 
 end WilsonLoop
 
