@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ChainHypotheses
+public import CoreLean.WilsonLoop.Core.ChainSupports
 public import CoreLean.WilsonLoop.Core.SupportBackgroundBase
 
 /-!
@@ -18,9 +19,11 @@ of the chain (`def:chain-members`) through the next, under the hypotheses (H1)�
 
 This file states (i) and (ii), with `𝓗` the background field on a support
 (`DomainSeq.supportMovedConfig`) at a continuation of the member which is a base of
-`thm:background-field` on the support (`DomainSeq.IsSupportBackgroundBase`, provided by
-`HasSupportBackgroundField` once the supports of the chain are supports of `def:support`), on the
-polydisc `‖B‖_∞ ≤ C_dε₁` of (H2).  The proofs are open.
+`thm:background-field` on the support (`DomainSeq.IsSupportBackgroundBase`), on the polydisc
+`‖B‖_∞ ≤ C_dε₁` of (H2).  The proofs are open.  The base is provided by `HasSupportBackgroundField`
+(`HasSupportBackgroundField.isSupportBackgroundBase`) at every continuation with the bounds
+`eq:base-setting` on a set `𝒩` as in `lem:base-setting`; the support `𝒴 ∩ W⁺` of (i) is one of
+`def:support` (`Label.AreSmallOld.chainOuterInterSupport`).
 
 ## Main statements
 

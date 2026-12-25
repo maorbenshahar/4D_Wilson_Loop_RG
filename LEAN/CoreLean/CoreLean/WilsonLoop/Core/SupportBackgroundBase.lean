@@ -33,6 +33,8 @@ configuration of the chosen field at the rows of data `V` is minimal for `V`.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.HasSupportBackgroundField.isSupportBackgroundBase`: under the theorem, a
+  continuation of a minimal configuration with the bounds `eq:base-setting` is a base.
 * `CoreLean.WilsonLoop.DomainSeq.IsSupportBackgroundBase.supportedMinimalField`: at such a base, for
   data `V` near `V₀` whose rows lie in the polydisc, the moved configuration of the chosen field
   (`supportBackgroundField`) at these rows is minimal on `W` for `V`, in the axial gauge of `U₀`.
@@ -225,5 +227,22 @@ def HasSupportBackgroundField [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
         WalkLocal.RetainedBaseNeighbourhood D.toSeqDom K.eM₁ R₁ (S.toTorus W) 𝒩 →
         WalkLocal.RetainedBaseFieldBounds hG 𝒩 (U.toConfig.cast D.size_eq_N0) K.a₀v →
         D.IsSupportBackgroundBase hG W K.a₀v V₀ U (Kd.Cd * ε) Kd.B₆
+
+/-- **A continuation with the bounds `eq:base-setting` is a base** (Core, `thm:support` with
+`thm:background-field`): the theorem `HasSupportBackgroundField` read at one sequence, support,
+data, minimal configuration and continuation. -/
+theorem HasSupportBackgroundField.isSupportBackgroundBase [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
+    {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {R₁ : ℕ}
+    {Kd : BackgroundFieldNumbers} (h : HasSupportBackgroundField K hr hG R₁ Kd)
+    {D : DomainSeq S e he R} (hD : D.FitsBlock L K.eM₁ K.R₂) (hM : L * K.R₂ * K.M₁ ≤ S.L ^ e)
+    (hR : 27 ≤ R) {heM₁ : K.eM₁ ≤ S.mT + S.k} (W : D.Support K.eM₁ heM₁ K.R₂) {V₀ : Data G S}
+    {ε : ℝ} (hε : 0 ≤ ε) (hCd' : Kd.Cd' * ε ≤ K.a₁v) (hV₀ : IsRegularData hr D W.sites V₀ ε)
+    {U : GField G S.size}
+    (hU : IsMinimal hr D W.sites hG K.a₀v V₀ (SupportField.restrict W.sites U))
+    {𝒩 : Set (Site (SequenceAverages.N0 D.toSeqDom))}
+    (h𝒩 : WalkLocal.RetainedBaseNeighbourhood D.toSeqDom K.eM₁ R₁ (S.toTorus W.sites) 𝒩)
+    (hb : WalkLocal.RetainedBaseFieldBounds hG 𝒩 (U.toConfig.cast D.size_eq_N0) K.a₀v) :
+    D.IsSupportBackgroundBase hG W.sites K.a₀v V₀ U (Kd.Cd * ε) Kd.B₆ :=
+  h D hD heM₁ W hM hR V₀ _ ε hε hCd' hV₀ hU U 𝒩 rfl h𝒩 hb
 
 end CoreLean.WilsonLoop

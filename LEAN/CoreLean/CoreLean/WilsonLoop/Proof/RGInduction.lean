@@ -607,7 +607,13 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- the theorem on the supports of the sequences with its numbers, and at one base the moved
   -- configuration at the rows `(1/i) log(V V₀⁻¹)` of two data is minimal for `V`
   have _ := @HasSupportBackgroundField
+  have _ := @HasSupportBackgroundField.isSupportBackgroundBase
   have _ := @DomainSeq.IsSupportBackgroundBase.supportedMinimalField_dataRows
+  -- the supports at which it is read: `W` (or `W⁺`) for the old and the cut sequence, `𝒴 ∩ W`
+  -- (or `𝒴 ∩ W⁺`, the support of (i)) for the outer part (the remark after def:chain-members)
+  have _ := @Label.AreSmallOld.chainOldSupport
+  have _ := @Label.AreSmallOld.chainCutSupport
+  have _ := @Label.AreSmallOld.chainOuterInterSupport
   have _ := @DomainSeq.dataRows_mem_rowPolydisc
   -- the rows of (i) and (ii) lie in the polydisc `‖B‖_∞ ≤ C_dε₁` of (H2)
   have _ := @Label.RChoice.ChainHyp.norm_dataRows_chainBoxData_newData_le
