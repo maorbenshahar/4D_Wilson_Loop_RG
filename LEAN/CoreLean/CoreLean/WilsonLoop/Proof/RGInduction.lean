@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.BoxDenominatorExtension
 public import CoreLean.WilsonLoop.Core.ComponentCubes
 public import CoreLean.WilsonLoop.Core.ConnectedPieces
 public import CoreLean.WilsonLoop.Core.CascadeComponents
+public import CoreLean.WilsonLoop.Core.ComponentFactor
 public import CoreLean.WilsonLoop.Core.DeepMembership
 public import CoreLean.WilsonLoop.Core.DensitySeeds
 public import CoreLean.WilsonLoop.Core.DensityStep
@@ -19,9 +20,11 @@ public import CoreLean.WilsonLoop.Core.LowerScaleDomains
 public import CoreLean.WilsonLoop.Core.LowerCells
 public import CoreLean.WilsonLoop.Core.MinimiserPairs
 public import CoreLean.WilsonLoop.Core.OneLoopWindow
+public import CoreLean.WilsonLoop.Core.PlaquetteTestAction
 public import CoreLean.WilsonLoop.Core.ROperationMean
 public import CoreLean.WilsonLoop.Core.SeedData
 public import CoreLean.WilsonLoop.Core.SeedExponentiation
+public import CoreLean.WilsonLoop.Core.SmallOldLocality
 public import CoreLean.WilsonLoop.Core.SpacePairsNear
 public import CoreLean.WilsonLoop.Core.SpaceStabilityII
 public import CoreLean.WilsonLoop.Core.StepBeta
@@ -53,8 +56,6 @@ public import CoreLean.WilsonLoop.Core.ChainHypotheses
 public import CoreLean.WilsonLoop.Core.ChainIdentities
 public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.ChainSequences
-public import CoreLean.WilsonLoop.Core.ComponentFactor
-public import CoreLean.WilsonLoop.Core.PlaquetteTestAction
 public import CoreLean.WilsonLoop.Core.SupportBackgroundField
 public import CoreLean.WilsonLoop.Proof.TwoRunTerms
 public import CoreLean.WilsonLoop.Proof.WLConstruction
@@ -679,6 +680,10 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Density.HistoryIndexing.IsSeedTerm.nonempty_sameOn_component
   have _ := @Density.HistoryIndexing.IsSeedTerm.nonempty_sameOn_base
   have _ := @Density.HistoryIndexing.IsSeedTerm.mem_rDomains_and_sameTermAt
+  -- lem:operation-gluing: the small and old components are decided near them, and the labels which
+  -- an operation forms agree where the old ones and the treated regions do
+  have _ := @Label.AgreeIn.isSmallOld_iff_of_freeCollar
+  have _ := @Label.AgreeIn.rLabel
   sorry
 
 end WilsonLoop
