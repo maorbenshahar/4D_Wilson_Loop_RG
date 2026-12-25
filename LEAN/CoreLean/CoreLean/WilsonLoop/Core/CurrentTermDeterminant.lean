@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.GaugeFixedParametrisation
 public import CoreLean.WilsonLoop.Core.LevelBlochGaugeFixing
+public import CoreLean.WilsonLoop.Core.LevelBlochParametrisation
 public import CoreLean.WilsonLoop.Core.LevelOperatorsCast
 public import CoreLean.WilsonLoop.Core.StepGammaCosets
 public import CoreLean.WilsonLoop.Core.StepHessianBridge
@@ -9,6 +10,7 @@ public import CoreLean.WilsonLoop.Core.LevelCurrents
 public import CoreLean.WilsonLoop.Core.LevelLandauInvertible
 public import CoreLean.WilsonLoop.Core.LevelUnitGaugeAverage
 public import CoreLean.WilsonLoop.Core.LevelUnitLattice
+public import CoreLean.WilsonLoop.Core.OneLoopFactorComparison
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
 
 /-!
@@ -44,23 +46,19 @@ upstream's current of the configuration, `levelUnitData_U_mem_complexified`, `le
   blocks of `Γ^{(j)}(U, 0)` and of the central map `L q`.
 * `ZeroCouplingSetting.HasBlochGaugeFixedParametrisation`: `Γ^{(j)}(U, 0)_O` is the gauge-fixed
   form of the level `j` on the block, with the Jacobian `c`.
-* `ZeroCouplingSetting.HasBlochConstraintJacobian`: `Γ^{(j)}(U, 0)_O = Cᵀ (Δ_{j,O} + A_Oᵀ A_O) C`
-  with `A_O` the block of the gauge-fixing map of the level, and the Jacobian of the constraint
-  `c`; with `C` existential, this is an identity of Jacobians.
 
 ## Main statements
 
 * `ZeroCouplingSetting.eventually_isBlochPosDef_stepGamma_zero_levelUnitData_windowConfig`:
   the form of `Γ^{(j)}(U(B), 0)` is positive definite on the blocks of the cosets `𝒪 ≠ ℤp` near
   `B = 0`, from the regularity of these blocks in `B` (`Core/StepGammaCosets.lean`, sorried there).
-* `ZeroCouplingSetting.eventually_hasBlochConstraintJacobian_windowConfig`: near `B = 0` the
-  block of `Γ^{(j)}(U(B), 0)` factors through the level form and the gauge fixing with a Jacobian
-  `c` of the constraint which does not depend on `B`; **sorried**.
+* `ZeroCouplingSetting.eventuallyConst_levelBlochConstraintJacobian_windowConfig`:
+  `2 log |det (L q)_O| + log det Γ^{(j)}(U(B), 0)_O + 2 log Z^{(j)}[h]_𝒪(U(B))` is constant near
+  `B = 0`; **sorried**, to be proved in the plain linear setting of the source.
 * `ZeroCouplingSetting.eventually_exists_isGaugeFixedParametrisation_levelBlochStepGamma`: near
   `B = 0` the block of `Γ^{(j)}(U(B), 0)` is the gauge-fixed form of the level with a Jacobian
-  `c` which does not depend on `B`, from the previous statement, the gauge fixing of the blocks
-  (`ZeroCouplingSetting.exists_levelBlochGaugeFixing`) and the constancy of the Faddeev–Popov
-  determinant (`eventually_levelBlochFaddeevPopovDet_windowConfig`).
+  `c` which does not depend on `B`, from the previous statement and the congruence of positive
+  definite forms (`IsLinearGaugeSetting.exists_isGaugeFixedParametrisation`).
 * `eventuallyConst_levelStepBlochLogNormalisation_sub_log_levelBlochOneLoopFactor`
   (in `ZeroCouplingSetting`):
   `log Z_𝒪[Δ^{(j)}(U(B), 0)] - log Z^{(j)}[h]_𝒪(U(B))` is constant near `B = 0`, from the two
@@ -210,46 +208,6 @@ def HasBlochGaugeFixedParametrisation (n m j : ℕ) (hj : j ≤ n) {H : Type*} [
         Real.log (LinearMap.det (P.levelBlochStep n m ψ ψ₀ U j O ∘ₗ
           (P.levelBlochStep n m ψ ψ₀ U j O).adjoint)) = c
 
-/-- **The Jacobian of the constraint of the step on a block** (Supplement
-`S-prop:current-terms`(b): the integral `∫ δ(Q̃B') exp[-½ ⟨B', Δ^{(k)}(U, 0) B'⟩] dB'` "carries
-the same Jacobian `𝔧(U)`"): there is a map `C` from the functions of the coset `O` on the star
-bonds onto the kernel of the block `Q̃_{j,O}` of the step with
-`Γ^{(j)}(U, 0)_O = Cᵀ (Δ_{j,O} + A_Oᵀ A_O) C`, `A_O` the block of the gauge-fixing map of the level
-(`levelBlochGaugeFixingMap`), the operator of the gauge-fixing form `𝐆^{(2)}` on the block, and
-the Jacobian `2 log |det (L q)_O| + log det(Cᵀ C) - log det(Q̃_{j,O} Q̃_{j,O}ᵀ)` of the
-constraint is `c`.  The translations of the level `i` are indexed through `ψ i`, and those of
-`T^{(j+1)}` on the coordinates of the step and on the pairs through `φ`, as in
-`HasBlochGaugeFixedParametrisation`.
-
-With `C` existential, the identity of the forms is no constraint beyond positivity, and the
-property is an identity of Jacobians: where `Γ_O` is positive definite and
-`M = Δ_{j,O} + A_Oᵀ A_O` is positive definite on `ker Q̃_{j,O}`, a `C` with `Γ_O = Cᵀ M C` exists
-(any parametrisation of the kernel, corrected by square roots), and every such `C` has
-`det(Cᵀ C) = det Γ_O / det M_{ker}`, `M_{ker}` the compression of `M` to `ker Q̃_{j,O}`
-(`LinearMap.det_adjoint_comp_self_eq_of_norm_eq` and the Sylvester identities of
-`LinearMap.det_comp_adjoint_eq_mul_det_adjoint_comp_self`).  So the property says
-`2 log |det (L q)_O| + log det Γ_O - log det M_{ker} - log det(Q̃_{j,O} Q̃_{j,O}ᵀ) = c`.  It is
-not the top representation of `S-lem:top-representation`, whose parametrisation `𝒫` is that of
-the kernel of the plain constraint, not of `ker Q̃_{j,O}`. -/
-def HasBlochConstraintJacobian (n m j : ℕ) (hj : j ≤ n) {H : Type*} [AddCommGroup H] [Fintype H]
-    (ψ : ∀ i, H →+ Site (P.levelSize n m i))
-    (φ : H →+ Site ((P.chainScales n m).cellNum (j + 1))) (ψ₀ : AddChar H ℂ)
-    (U : Config N (P.chainScales n m).size)
-    (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) (c : ℝ) : Prop :=
-  ∃ C : ((P.levelUnitData n m j hj U).sets.starRep
-      (isTranslationInvariant_sets_torusUnitData _ U) φ
-      (LieSpace G.lieInput_of_compactSpace)).blochBlock ψ₀ O →ₗ[ℝ]
-      (bondTranslationRep (ψ j) G.lieInput_of_compactSpace).blochBlock ψ₀ O,
-    Function.Injective C ∧ LinearMap.range C = LinearMap.ker (P.levelBlochStep n m ψ ψ₀ U j O) ∧
-    P.levelBlochStepGamma n m j hj φ ψ₀ U O =
-      C.adjoint ∘ₗ (P.levelBlochForm n m ψ ψ₀ U j O +
-        (P.levelBlochGaugeFixingMap hj ψ φ ψ₀ U O).adjoint ∘ₗ
-          P.levelBlochGaugeFixingMap hj ψ φ ψ₀ U O) ∘ₗ C ∧
-    2 * Real.log |LinearMap.det (P.levelBlochCentralMap n m j hj φ ψ₀ U O)| +
-        Real.log (LinearMap.det (C.adjoint ∘ₗ C)) -
-        Real.log (LinearMap.det (P.levelBlochStep n m ψ ψ₀ U j O ∘ₗ
-          (P.levelBlochStep n m ψ ψ₀ U j O).adjoint)) = c
-
 /-- **The form of the step at the current `0` is positive definite on the cosets near `B = 0`**
 (Supplement `S-sec:symbols`, "Cosets": "On a nonzero fibre at `U = 1`, `D` and `D̄` are
 injective … for `T_p`-invariant `U` near `1` these properties persist", with
@@ -289,36 +247,43 @@ theorem eventually_isBlochPosDef_stepGamma_zero_levelUnitData_windowConfig
   exact h n m (planeWaveAverage _ q) (AddMonoidHom.id _) (planeWave q)
     (fun B _ hy ↦ fieldEquiv_translation_planeWaveAverage hy B) O hO j hj
 
-/-- **The form of the step at the current `0` is, on a block, the level form plus the gauge-fixing
-form on the kernel of the step, with a constant Jacobian of the constraint** (Supplement
-`S-prop:current-terms`(b): "At `j = 0` the argument of `S-lem:top-representation` gives
-`⟨B', Δ^{(k)}(U, 0) B'⟩ = ⟨B', Δ_k B'⟩ + 𝐆^{(2)}(B')` … the integral
-`∫ δ(Q̃B') exp[-½ ⟨B', Δ^{(k)}(U, 0) B'⟩] dB'`, which carries the same Jacobian `𝔧(U)`"): in the
-regime, on every torus of the chain, at every level `j ≤ n`, every label `q` of `T^{(n+1)}` and
-every coset `𝒪 ≠ ℤp` of `q`, there is a number `c` such that for the fields `U(B)` of the cosets
-of `q` near `B = 0` the block `Γ^{(j)}(U(B), 0)_O` factors through the level form and the gauge
-fixing (`HasBlochConstraintJacobian`): `Γ_O = Cᵀ (Δ_{j,O} + A_Oᵀ A_O) C` for a map `C` from
-the functions of the coset on the star bonds onto `ker Q̃_{j,O}`, `A_O` the block of the
-gauge-fixing map of the level, with the Jacobian
-`2 log |det (L q)_O| + log det(Cᵀ C) - log det(Q̃_{j,O} Q̃_{j,O}ᵀ)` equal to `c`.  With `C`
-existential this is an identity of Jacobians, see `HasBlochConstraintJacobian`.
+/-- **The Jacobian of the constraint of the step against the one-loop factor is constant near
+`B = 0`** (Supplement `S-prop:current-terms`(b): "the integral
+`∫ δ(Q̃B') exp[-½ ⟨B', Δ^{(k)}(U, 0) B'⟩] dB'`, which carries the same Jacobian `𝔧(U)`, is
+`Z^{(k)}[h]` up to a constant"): in the regime, on every torus of the chain, at every level
+`j ≤ n`, every label `q` of `T^{(n+1)}` and every coset `𝒪 ≠ ℤp` of `q`,
+`2 log |det (L q)_O| + log det Γ^{(j)}(U(B), 0)_O + 2 log Z^{(j)}[h]_𝒪(U(B))`
+(`levelBlochCentralMap`, `levelBlochStepGamma`, `levelBlochOneLoopFactor`) does not depend on `B`
+near `0`.  With the Gaussian integral of the block, `Z_𝒪[Δ^{(j)}(U(B), 0)]` is `Z^{(j)}[h]_𝒪(U(B))`
+up to a constant factor; every gauge-fixed parametrisation of the block then has a constant
+Jacobian (`eventually_exists_isGaugeFixedParametrisation_levelBlochStepGamma`).
 
-This is the open part of step (b); the gauge fixing (v) is done
-(`eventually_exists_isGaugeFixedParametrisation_levelBlochStepGamma`).  It is to be proved through
-the bridges between the form of the unit lattice and the operators of the levels, on the block:
+This is the open part of step (b).  It is to be proved in the plain linear setting of §2.1 of the
+Supplement, `(D̄_j, Δ_j, L² Q^{pl}, restriction, D̄_{j+1})`, in which the source's argument takes
+place, and compared with the setting `(D̄_j, Δ_j, Q̃_j, P̃_j, D̄_{j+1})` of the one-loop factor:
 
-* (i) the source's parametrisation `𝒫` (`unitProjLie`) is that of the kernel of the plain
-  constraint `L Q^{pl}` (`unitConstraint`), while `Q̃_{j,O}` is the block of `L² Q'`, the
-  relative linear part of the average; `Q^{pl} = Q - D̄ Λ` (`RelativeAverage.two_linear_parts`),
-  so `range 𝒫 = ker Q^{pl} ≠ ker Q̃_{j,O}` and `𝒫` is not a `C` of the statement.  The route is
-  to split `log det Γ_O` through `𝒫` on `ker Q^{pl}`, with the Jacobian of a graph
-  parametrisation, `det(M Mᵀ) = det(M k)² det(Cᵀ C)` for `C` a graph parametrisation of `ker M`
-  over the star bonds and `k` the inclusion of the central bonds
-  (`LinearMap.det_comp_adjoint_eq_sq_det_mul_det_adjoint_comp_self`), and to use the
-  Faddeev–Popov identity in the two linear settings `(Δ_j, Q^{pl}, restriction)` and
-  `(Δ_j, Q, L² Q')`: the statement then holds iff the one-loop factors of the two settings have a
-  ratio which does not depend on `B` (the two coarse gauge averages of `S-eq:linear-setting` and
-  `S-sec:symbols`);
+* (i) the top representation (`S-lem:top-representation`): `Γ_O = 𝒫_Oᵀ (Δ_{j,O} + A_Oᵀ A_O) 𝒫_O`,
+  `𝒫` (`unitProjLie`) the parametrisation of the kernel of the plain constraint `L Q^{pl}`
+  (`unitConstraint`) by the star bonds and `A` the gauge-fixing map of the unit lattice
+  (`unitGaugeFixingMap`), through the bridges (ii)–(iv), (vi) below;
+* the residual gauge directions of the plain setting are the axial ones, the `ω` which vanish at
+  the sites of `T^{(j+1)}`, on which `|A D_a ω|² = a⁻² |ω|²`
+  (`norm_unitGaugeFixingMap_covariantDerivative_sq_of_centre_eq_zero`): "the axial slice has the
+  Faddeev–Popov determinant one", up to the constant `a⁻²`.  The source's shift
+  `-i Ad(V^{(k)}(y, x)) ω(x)` has a spurious factor `i` (`RetainedUnit.Btil_Dfine`: the shift is
+  `-t Ad_{V(y, x)} ω(x)`), which does not affect this;
+* the one-loop factor from the gauge-fixed parametrisation `𝒫` in the plain setting
+  (`IsLinearGaugeSetting.log_oneLoopFactor_of_isGaugeFixedParametrisation`), with the Jacobian of
+  the graph parametrisation `𝒫` of the constraint over the star bonds,
+  `det(M Mᵀ) = det(M k)² det(𝒫ᵀ 𝒫)` for `M = L Q^{pl}` and `k` the inclusion of the central bonds,
+  `M k = L q` (`LinearMap.det_comp_adjoint_eq_sq_det_mul_det_adjoint_comp_self`);
+* the comparison of the one-loop factors of the two settings: `Q^{pl} = Q - D̄ Λ`
+  (`RelativeAverage.two_linear_parts`) takes values in `ran D̄`, so that they differ by the
+  normalisations of their coarse gauge actions, which differ by constant factors
+  (`IsLinearGaugeSetting.log_oneLoopFactor_sub_log_oneLoopFactor`).
+
+The bridges between the form of the unit lattice and the operators of the levels, on the block:
+
 * (ii) the complex operators of the step, built with the Drazin inverse `φ`, and the real ones,
   built with the pseudo-inverse `D⁺`, agree on the `𝔤`-valued forms up to powers of the spacing:
   `φ`, `Π_D`, `h` and `K(U, j)` do on the whole torus at a configuration with values in `G`
@@ -335,20 +300,26 @@ the bridges between the form of the unit lattice and the operators of the levels
   `unitFormOf` at `G₁(U, 0)` and `0` by `stepUnitForm_zero`) is the level form
   `Δ_j` (`levelForm`), with `G₁⁻¹ = h + D R D^* + 𝖺 Q^* Q`; the gauge-fixing form `𝐆^{(2)}`
   (`unitGaugeForm`, the sites of the block lattice being all of `T^{(j+1)}`,
-  `gaugeSites_torusUnitData`) is `|A B'|²`, with `A` the gauge-fixing map `unitGaugeFixingMap`
-  where the transports preserve `𝔤` (`unitGaugeForm_valForm1L2_self`, `UnitTransportsPreserveLie`;
-  at the averaged field of a step near `𝒪`, `exists_unitTransportsPreserveLie_of_regularField`),
-  read on the fields of the level through `levelUnitForm1L2`;
+  `gaugeSites_torusUnitData`) is `|A B'|²` where the transports preserve `𝔤`
+  (`unitGaugeForm_valForm1L2_self`, `UnitTransportsPreserveLie`; at the averaged field of a step
+  near `𝒪`, `exists_unitTransportsPreserveLie_of_regularField`), read on the fields of the level
+  through `levelUnitForm1L2`;
 * (vi) `Γ(U, 0)` and the parametrisation commute with the translations of `T_p`
   (`PairConcrete.Data.Transport.compress_gaugeInvariantHessian_map`, `Transport.stepG1_eq`,
   `Transport.stepH1_eq`), so that the blocks of the composites are the composites of the blocks. -/
-theorem eventually_hasBlochConstraintJacobian_windowConfig [ConnectedSpace G.carrier] :
+theorem eventuallyConst_levelBlochConstraintJacobian_windowConfig [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
         ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
-          ∀ O ∈ (planeWave q).nonzeroBlochPairs, ∃ c : ℝ, ∀ᶠ B in 𝓝 0,
-            P.HasBlochConstraintJacobian n m j hj (P.towerTranslationHom n m)
-              (P.levelTranslationHom n m j) (planeWave q) (P.windowConfig n m q B) O c := by
+          ∀ O ∈ (planeWave q).nonzeroBlochPairs,
+            EventuallyConst (fun B ↦
+              2 * Real.log |LinearMap.det (P.levelBlochCentralMap n m j hj
+                  (P.levelTranslationHom n m j) (planeWave q) (P.windowConfig n m q B) O)| +
+                Real.log (LinearMap.det (P.levelBlochStepGamma n m j hj
+                  (P.levelTranslationHom n m j) (planeWave q) (P.windowConfig n m q B) O)) +
+                2 * Real.log (P.levelBlochOneLoopFactor n m (P.towerTranslationHom n m)
+                  (planeWave q) (P.windowConfig n m q B) j O)) (𝓝 0) := by
   have _ := @unitProjLie
+  have _ := @unitConstraint
   have _ := @eventually_surjective_seqComp_chainLevelStep_chainLandauConfig
   have _ := @stepUnitForm_zero
   -- (ii): the complex and the real operators of the step, and their transport to the level
@@ -367,8 +338,11 @@ theorem eventually_hasBlochConstraintJacobian_windowConfig [ConnectedSpace G.car
   -- (iv): `𝐆^{(2)} = |A B'|²` where the transports preserve `𝔤`
   have _ := @unitGaugeForm_valForm1L2_self
   have _ := @exists_unitTransportsPreserveLie_of_regularField
-  -- (i): the Jacobian of the parametrisation of the constraint by the star bonds
+  -- the plain setting: the axial Faddeev–Popov determinant, the graph Jacobian, the comparison
+  have _ := @norm_unitGaugeFixingMap_covariantDerivative_sq_of_centre_eq_zero
   have _ := @LinearMap.det_comp_adjoint_eq_sq_det_mul_det_adjoint_comp_self.{0, 0, 0}
+  have _ := @RelativeAverage.two_linear_parts
+  have _ := @IsLinearGaugeSetting.log_oneLoopFactor_sub_log_oneLoopFactor.{0, 0, 0, 0, 0}
   sorry
 
 /-- **The form of the step at the current `0` is the gauge-fixed form of the level on the kernel
@@ -379,7 +353,8 @@ On `{Q̃ B' = 0}` the gauge directions of `Δ_k` are the `ω` which vanish at th
 at real `V^{(k)}`; so the Gaussian integral over these directions against `e^{-½ 𝐆^{(2)}}` is a
 constant, the axial slice has the Faddeev–Popov determinant one, and the integral
 `∫ δ(Q̃B') exp[-½ ⟨B', Δ^{(k)}(U, 0) B'⟩] dB'`, which carries the same Jacobian `𝔧(U)`, is
-`Z^{(k)}[h]` up to a constant"; the factor `i` of the shift is a source error, see (v) below):
+`Z^{(k)}[h]` up to a constant"; the factor `i` of the shift is a source error, see
+`eventuallyConst_levelBlochConstraintJacobian_windowConfig`):
 in the regime, on every torus of the chain, at every level `j ≤ n`,
 every label `q` of `T^{(n+1)}` and every coset `𝒪 ≠ ℤp` of `q`,
 there is a number `c` such that for the fields `U(B)` of the cosets of `q` near `B = 0`, the block
@@ -392,54 +367,25 @@ Jacobians
 `2 log |det (L q)_O| + log det(Cᵀ C) + log det((A D_0)ᵀ (A D_0)) - log det(Q̃_{j,O} Q̃_{j,O}ᵀ)`
 are `c` (`faddeevPopovOperator`).
 
-**Status: proved from the Jacobian of the constraint**
-(`eventually_hasBlochConstraintJacobian_windowConfig`,
-the bridges (i)–(iv) and (vi) between the form of the unit lattice and the operators of the
-levels, open), with `A` the gauge-fixing map of the level moved to `ker P̃_{j,O}` by an isometry
-(`ZeroCouplingSetting.exists_levelBlochGaugeFixing`), which changes neither `Aᵀ A` nor the
-Faddeev–Popov operator, and with the constancy of the Faddeev–Popov determinant (v):
-
-* (v) `det((A D_0)ᵀ (A D_0))` on `ker P̃_{j,O}` does not depend on `B`.  In the source the
-  residual gauge directions are the axial ones, the `ω` which vanish at the sites of `T^{(k+1)}`,
-  on which `A D_0 ω = -i Ad(V) ω` is orthogonal at real `V` ("the axial slice has the
-  Faddeev–Popov determinant one").  **The factor `i` is a source error**: the expression drops
-  the `1/i` of Core `def:unit-form`(i), which the same sentence quotes; it is settled by
-  `RetainedUnit.Btil_Dfine`: `B̃(y, x)(D_V ω) = Ad_{V(y, x)} ω(x) - ω(y)`, so that on the axial
-  slice the shift along `u_t = e^{itω}` (`B_t = -t D_V ω + O(t²)`) is `-t Ad_{V(y, x)} ω(x)`, with
-  no factor `i`, and `A D_a ω (y, x) = a⁻¹ Ad_{V(y, x)} ω(x)`
-  (`unitGaugeFixingMap_covariantDerivative`); the orthogonality is
-  `|A D_a ω|² = a⁻² Σ_y Σ_{x ≠ y} |ω(x)|²`
-  (`norm_unitGaugeFixingMap_covariantDerivative_sq_of_centre_eq_zero`).  Here `ker P̃_j` is the
-  kernel of the average over the balls, not the axial directions, and `A D_0` is not an isometry
-  up to a constant there: at `U = 1` and on one ball `B¹(y)` of `b` sites,
-  `|A D_0 ω|² = Σ_{x ≠ y} |ω(x) - ω(y)|² = |ω|² + b |ω(y)|²` for the `ω` of mean
-  zero on the ball, up to the factor `a⁻²` of the spacing `a = L^j` of `D̄_j`
-  (`unitGaugeFixingMap_oneC_covariantDerivative`,
-  `norm_unitGaugeFixingMap_oneC_covariantDerivative_sq`,
-  `levelUnitForm1L2_symm_chainLevelGaugeAction`).  At a field `V` regular on the blocks
-  (`Config.IsBlockRegular`: values and transports in `G`, transports holomorphic means) the same
-  holds covariantly: `A D_V ω (y, x) = a⁻¹ (Ad_{V(y, x)} ω(x) - ω(y))`
-  (`unitGaugeFixingMap_covariantDerivative`), and on the kernel of the block average `Q'(V)`
-  (`RelativeAverage.blockAvg`, of which `P̃_j` is a multiple) the Gram form is the same expression
-  `a⁻² Σ_y (Σ_x |ω(x)|² + |B| |ω(y)|²)`, independent of `V`
-  (`norm_unitGaugeFixingMap_covariantDerivative_sq`).  The transports of `P̃_j` are those of the
-  data of the level, so that `ker P̃_j` is the kernel of `Q'(V^{(j)})` on the unit lattice of the
-  level (`chainLevelGaugeAverage_apply`, `mem_ker_chainLevelGaugeAverage_iff`), and at `U(B)` near
-  `B = 0` the configuration `V^{(j)}` is regular on the blocks
-  (`eventually_isBlockRegular_levelUnitData_windowConfig`).  The constancy in `B` is then that of
-  the determinant of this Gram operator on the block.  It is settled by the block rotation
-  `R_V ω (L y + x) = Ad_{V(y, x)} ω(L y + x)` (`blockRotation`): `R_V` is an isometry which fixes
-  the centres, maps the kernel of `Q'(V)` onto that of `Q'(1)` (`blockAvg_oneC_blockRotation`) and
-  commutes with the translations which fix `V` (`blockTransportGauge_scaleSite_add`), and
-  `|A_V D_{a,V} ω| = |A_1 D_{a,1} (R_V ω)|` there
-  (`norm_unitGaugeFixingMap_covariantDerivative_blockRotation`), so that the determinants of the
-  Gram operators are equal (`LinearMap.det_adjoint_comp_self_eq_of_norm_eq`).  On the levels,
-  `R_{V'}⁻¹ R_V` read on `T^{(j)}` (`ZeroCouplingSetting.levelBlockRotation`) commutes with `T_p`
-  and maps `ker P̃_{j,O}(U)` onto `ker P̃_{j,O}(U')` isometrically, so that every gauge fixing
-  with the norms of the gauge-fixing map of the level (`ZeroCouplingSetting.levelGaugeFixingMap`)
-  has the same Faddeev–Popov determinant at all the fields `U(B)` near `B = 0`
-  (`ZeroCouplingSetting.det_faddeevPopovOperator_levelBloch_eq`,
-  `eventually_levelBlochFaddeevPopovDet_windowConfig`). -/
+**Status: proved from the constancy of the Jacobian against the one-loop factor**
+(`eventuallyConst_levelBlochConstraintJacobian_windowConfig`, open).  With `C` existential, the
+identity `Γ_O = Cᵀ (Δ_{j,O} + Aᵀ A) C` is no constraint beyond positivity: the step of the blocks
+is a linear setting (`eventually_isLinearGaugeSetting_levelBlochStep_windowConfig`), its
+gauge-fixed form is positive definite on `ker Q̃_{j,O}` for every gauge fixing `A` of the residual
+gauge directions (`ZeroCouplingSetting.exists_levelBlochGaugeFixing`), `Γ_O` is positive definite
+(`eventually_isBlochPosDef_stepGamma_zero_levelUnitData_windowConfig`), and the block of the star
+bonds has the dimension of `ker Q̃_{j,O}` (`finrank_blochBlock_levelSets_starRep_add`), so that a
+`C` exists by the congruence of positive definite forms
+(`IsLinearGaugeSetting.exists_isGaugeFixedParametrisation`).  The Jacobians of every such pair
+are then forced by the one-loop factor
+(`IsLinearGaugeSetting.log_oneLoopFactor_of_isGaugeFixedParametrisation`):
+`log det(Cᵀ C) + log det((A D_0)ᵀ (A D_0)) - log det(Q̃_{j,O} Q̃_{j,O}ᵀ) =
+log det Γ_O + 2 log Z^{(j)}[h]_𝒪`, and their constancy in `B` is that of
+`2 log |det (L q)_O| + log det Γ_O + 2 log Z^{(j)}[h]_𝒪`.  In particular the constancy of the
+Faddeev–Popov determinant of the gauge fixing on `ker P̃_{j,O}`
+(`eventually_levelBlochFaddeevPopovDet_windowConfig`) is not needed here: the Faddeev–Popov
+determinant of the source, that of the axial slice, enters the plain setting in which the open
+statement is to be proved. -/
 theorem eventually_exists_isGaugeFixedParametrisation_levelBlochStepGamma
     [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
@@ -447,39 +393,32 @@ theorem eventually_exists_isGaugeFixedParametrisation_levelBlochStepGamma
           ∀ O ∈ (planeWave q).nonzeroBlochPairs, ∃ c : ℝ, ∀ᶠ B in 𝓝 0,
             P.HasBlochGaugeFixedParametrisation n m j hj (P.towerTranslationHom n m)
               (P.levelTranslationHom n m j) (planeWave q) (P.windowConfig n m q B) O c := by
-  filter_upwards [eventually_hasBlochConstraintJacobian_windowConfig,
-    eventually_levelBlochFaddeevPopovDet_windowConfig,
+  filter_upwards [eventuallyConst_levelBlochConstraintJacobian_windowConfig,
+    eventually_isLinearGaugeSetting_levelBlochStep_windowConfig,
+    eventually_isBlochPosDef_stepGamma_zero_levelUnitData_windowConfig,
     eventually_isTopTranslationInvariant_windowConfig,
-    eventually_isBlockRegular_levelUnitData_windowConfig] with P hT hFP hinv hreg n m j hj q O hO
-  obtain ⟨c, hc⟩ := hT n m j hj q O hO
-  refine ⟨c + Real.log (P.levelBlochFaddeevPopovDet hj (P.towerTranslationHom n m) (planeWave q)
-    (P.windowConfig n m q 0) O), ?_⟩
-  filter_upwards [hc, hFP n m j hj q O, hinv n m q, hreg n m q] with B hB hdet hU hV
-  obtain ⟨C, hCi, hCr, hΓ, hJ⟩ := hB
-  obtain ⟨A, hAn, hAb⟩ := exists_levelBlochGaugeFixing (θ := AddMonoidHom.id _) hj
-    Function.injective_id hU (hV j hj) O
-  have hF := coe_levelBlochGaugeFixingMap_apply (θ := AddMonoidHom.id _) hj hU (O := O)
-  have hAF (x : (bondTranslationRep (P.towerTranslationHom n m j)
-      G.lieInput_of_compactSpace).blochBlock (planeWave q) O) :
-      ‖A x‖ = ‖P.levelBlochGaugeFixingMap hj (P.towerTranslationHom n m)
-        (P.levelTranslationHom n m j) (planeWave q) (P.windowConfig n m q B) O x‖ := by
-    rw [hAn, ← hF]
-    rfl
-  refine ⟨C, A, ⟨hCi, hCr, hAb, hΓ.trans ?_⟩, ?_⟩
-  · congr 3
-    exact LinearMap.adjoint_comp_self_eq_of_norm_eq fun x ↦ (hAF x).symm
-  · have hFPA : LinearMap.det (faddeevPopovOperator (V := LinearMap.ker
-        (P.levelBlochGaugeAverage n m (P.towerTranslationHom n m) (planeWave q)
-          (P.windowConfig n m q B) j O))
-        (P.levelBlochGaugeAction n m (P.towerTranslationHom n m) (planeWave q)
-          (P.windowConfig n m q B) j O)
-        (P.levelBlochGaugeAverage n m (P.towerTranslationHom n m) (planeWave q)
-          (P.windowConfig n m q B) j O) A) =
-        P.levelBlochFaddeevPopovDet hj (P.towerTranslationHom n m) (planeWave q)
-          (P.windowConfig n m q B) O :=
-      congrArg LinearMap.det (faddeevPopovOperator_eq_of_norm_eq _ _ fun ω ↦ hAn ω)
-    simp only [hFPA, hdet]
-    linarith
+    eventually_isBlockRegular_levelUnitData_windowConfig]
+    with P hJ hset hpos hinv hreg n m j hj q O hO
+  obtain ⟨c, hc⟩ := eventuallyConst_iff_exists_eventuallyEq.1 (hJ n m j hj q O hO)
+  refine ⟨c, ?_⟩
+  filter_upwards [hc, hset n m j hj q O hO, hpos n m j hj q O hO, hinv n m q, hreg n m q]
+    with B hB hS hposB hU hV
+  obtain ⟨A, -, hAb⟩ := P.exists_levelBlochGaugeFixing_towerTranslationHom hj hU (hV j hj) O
+  have hd := P.finrank_blochBlock_levelSets_starRep_towerTranslationHom_add hj (planeWave q) O
+  have hr := LinearMap.finrank_range_add_finrank_ker
+    (P.levelBlochStep n m (P.towerTranslationHom n m) (planeWave q) (P.windowConfig n m q B) j O)
+  rw [LinearMap.range_eq_top.2 hS.surjective_Q, finrank_top] at hr
+  -- `V` is given: unified from the type of `A`, it carries the `Module` instance of a submodule
+  obtain ⟨C, hC⟩ := hS.exists_isGaugeFixedParametrisation (V := LinearMap.ker
+      (P.levelBlochGaugeAverage n m (P.towerTranslationHom n m) (planeWave q)
+        (P.windowConfig n m q B) j O)) hAb
+    ((UnitFormData.isSymmetric_stepGamma _).blochBlockMap O)
+    (fun _ hx ↦ Representation.inner_blochBlockMap_apply_self_pos hposB hx)
+    (by rw [CoordinateSets.finrank_blochBlock_starRep_congr (P.levelUnitData_sets n m j hj _) _
+      (P.isTranslationInvariant_levelSets n m j hj)]; omega)
+  refine ⟨C, A, hC, ?_⟩
+  rw [levelBlochOneLoopFactor, hS.log_oneLoopFactor_of_isGaugeFixedParametrisation hC] at hB
+  linarith
 
 /-- **The normalisation of the form at the current `0` is the one-loop factor up to a constant**
 (Supplement `S-prop:current-terms`(b): "At `j = 0` the argument of `S-lem:top-representation`
@@ -497,9 +436,8 @@ The Gaussian integral of the block of `Γ(U, 0)` (`log_blochGaussianIntegral_eq_
 (`eventually_exists_isGaugeFixedParametrisation_levelBlochStepGamma`,
 `IsLinearGaugeSetting.log_oneLoopFactor_of_isGaugeFixedParametrisation`): the two differ by
 `d/2 log 2π - c/2`, where the dimension `d` of the block does not depend on `B`.  The step is a
-linear gauge setting on the block (`eventually_isLinearGaugeSetting_chainLandauConfig`,
-`isLinearGaugeSetting_levelForm_blochBlockMap`) at the fields `U(B)`, which are invariant under the
-translations of the kernel of the plane wave (`eventually_act_levelLandauConfig_eq_self`). -/
+linear gauge setting on the block at the fields `U(B)`
+(`eventually_isLinearGaugeSetting_levelBlochStep_windowConfig`). -/
 theorem eventuallyConst_levelStepBlochLogNormalisation_sub_log_levelBlochOneLoopFactor
     [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
@@ -511,44 +449,16 @@ theorem eventuallyConst_levelStepBlochLogNormalisation_sub_log_levelBlochOneLoop
                 (P.windowConfig n m q B) j O)) (𝓝 0) := by
   filter_upwards [eventually_exists_isGaugeFixedParametrisation_levelBlochStepGamma,
     eventually_isBlochPosDef_stepGamma_zero_levelUnitData_windowConfig,
-    eventually_act_levelLandauConfig_eq_self,
-    eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig.{0},
-    eventually_isLinearGaugeSetting_chainLandauConfig.{0}]
-    with P hgap hpos hinv hint hset n m j hj q O hO
+    eventually_isLinearGaugeSetting_levelBlochStep_windowConfig]
+    with P hgap hpos hset n m j hj q O hO
   obtain ⟨c, hc⟩ := hgap n m j hj q O hO
-  have ht : Tendsto (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q) (𝓝 0) (𝓝 0) := by
-    simpa using (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q).continuous.tendsto 0
   refine eventuallyConst_iff_exists_eventuallyEq.2 ⟨(Module.finrank ℝ
       (((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj)
         (P.levelTranslationHom n m j) (LieSpace G.lieInput_of_compactSpace)).blochBlock
           (planeWave q) O) : ℝ) / 2 *
       Real.log (2 * Real.pi) - c / 2, ?_⟩
-  filter_upwards [hc, hpos n m j hj q O hO, ht.eventually (hinv n m n le_rfl),
-    ht.eventually (hint n m), ht.eventually (hset n m)]
-    with B hcB hposB hinvB hintB hsetB
+  filter_upwards [hc, hpos n m j hj q O hO, hset n m j hj q O hO] with B hcB hposB hstep
   obtain ⟨C, A, hC, hJ⟩ := hcB
-  have hθ (y) (hy : y ∈ (planeWave q).ker) :
-      (LatticeSymm.translation ((AddMonoidHom.id _) y)).fieldEquiv _
-        (planeWaveAverage _ q B) = planeWaveAverage _ q B :=
-    fieldEquiv_translation_planeWaveAverage hy B
-  -- the step `(Z_j, Δ_j, Ȳ_j, D̄_j, Q̃_j, P̃_j, D̄_{j+1})` on the block is a setting
-  have hstep : IsLinearGaugeSetting
-      (P.levelBlochGaugeAction n m (P.towerTranslationHom n m) (planeWave q)
-        (P.windowConfig n m q B) j O)
-      (P.levelBlochForm n m (P.towerTranslationHom n m) (planeWave q) (P.windowConfig n m q B) j O)
-      (P.levelBlochStep n m (P.towerTranslationHom n m) (planeWave q) (P.windowConfig n m q B) j O)
-      (P.levelBlochGaugeAverage n m (P.towerTranslationHom n m) (planeWave q)
-        (P.windowConfig n m q B) j O)
-      (Representation.blochBlockMap (siteTranslationRep (P.towerTranslationHom n m (j + 1)) _)
-        (bondTranslationRep (P.towerTranslationHom n m (j + 1)) _) (planeWave q)
-        (P.chainLevelGaugeAction n m (P.windowConfig n m q B) (j + 1)) O) :=
-    isLinearGaugeSetting_levelForm_blochBlockMap
-      (Ps := P.chainLevelGaugeAverage n m (P.windowConfig n m q B))
-      (fun i hi ↦ (hintB (AddMonoidHom.id _) (planeWave q) hθ).2.1 i (by omega))
-      (fun i hi ↦ isKerIntertwining_chainLevelGaugeAverage (θ := AddMonoidHom.id _)
-        (fun y hy ↦ hinvB y (hθ y hy)) (by omega))
-      (hsetB (AddMonoidHom.id _) (planeWave q) hθ O hO j (by omega))
-      (hsetB (AddMonoidHom.id _) (planeWave q) hθ O hO (j + 1) (by omega))
   -- the Gaussian integral of the block, and the one-loop factor from the parametrisation
   rw [levelStepBlochLogNormalisation, UnitFormData.stepBlochLogNormalisation,
     Representation.log_blochGaussianIntegral_eq_of_isBlochPosDef
