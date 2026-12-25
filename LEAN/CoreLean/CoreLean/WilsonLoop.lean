@@ -1086,6 +1086,7 @@ public import CoreLean.WilsonLoop.Core.MovedPairForms
 public import CoreLean.WilsonLoop.Core.MovedPairs
 public import CoreLean.WilsonLoop.Core.MultiscaleBridge
 public import CoreLean.WilsonLoop.Core.NearTrivialOpen
+public import CoreLean.WilsonLoop.Core.NestedScalarProjection
 public import CoreLean.WilsonLoop.Core.NewDataConstant
 public import CoreLean.WilsonLoop.Core.NormalisedWeight
 public import CoreLean.WilsonLoop.Core.NormsContinuous
@@ -2149,6 +2150,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
 public import CoreLean.WilsonLoop.ForMathlib.GroupTheory.GroupAction.Quotient
 public import CoreLean.WilsonLoop.ForMathlib.GroupTheory.GroupAction.StabilizerEqBot
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.IsMinOn
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Projection
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Re
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.RelativeTrace
