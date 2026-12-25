@@ -44,6 +44,7 @@ exponential charts of compact groups (`RetainedUnit.lem_haar_density`,
 * `continuousOn_haarDensity`, `haarDensity_nonneg`, `haarDensityZero_pos`, `haarDensity_pos`: `σ`
   is continuous on the ball, nonnegative, `σ₀ > 0` and `σ > 0` on the ball;
   `measurable_haarDensity`, `haarDensity_eq_zero_of_notMem`.
+* `abs_haarBondConstant_le`: the bound of the constant of a bond.
 * `eqOn_haarDensity_of_integral_eq`: the uniqueness of the continuous density.
 * `haarDensity_eq_mul_abs_det`: `σ(X) = σ₀ |det φ(ad_X)|` (`eq:haar-density`), where `φ(ad_X)`
   maps `𝔤` to itself (`mapsTo_phiAd`).
@@ -347,6 +348,19 @@ theorem exp_haarBondConstant {g : ℝ} (hg : 0 < g) :
       g ^ Module.finrank ℝ (LieSpace hG) * haarDensityZero hG := by
   rw [haarBondConstant, Real.exp_add, Real.exp_nat_mul, Real.exp_log hg,
     Real.exp_log (haarDensityZero_pos hG)]
+
+/-- **The constant of a bond**, `dim 𝔤 log g + log σ₀`, is at most `(dim 𝔤 + |log σ₀|)
+(1 + log g⁻¹)` in absolute value, for `0 < g ≤ 1`. -/
+theorem abs_haarBondConstant_le {g : ℝ} (hg : 0 < g) (hg₁ : g ≤ 1) :
+    |haarBondConstant hG g| ≤
+      (Module.finrank ℝ (LieSpace hG) + |Real.log (haarDensityZero hG)|) *
+        (1 + Real.log g⁻¹) := by
+  have hlog : 0 ≤ Real.log g⁻¹ := Real.log_nonneg ((one_le_inv₀ hg).2 hg₁)
+  rw [haarBondConstant]
+  refine (abs_add_le _ _).trans ?_
+  rw [abs_mul, Nat.abs_cast, ← abs_neg (Real.log g), ← Real.log_inv, abs_of_nonneg hlog]
+  nlinarith [mul_nonneg (abs_nonneg (Real.log (haarDensityZero hG))) hlog,
+    (Nat.cast_nonneg _ : (0 : ℝ) ≤ Module.finrank ℝ (LieSpace hG))]
 
 variable {hG} in
 /-- **`σ` is positive on the ball `‖X‖ < log 2`** (Core, `lem:haar-density`), from the library's

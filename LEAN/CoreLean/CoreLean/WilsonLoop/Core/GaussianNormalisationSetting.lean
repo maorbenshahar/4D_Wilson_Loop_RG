@@ -49,24 +49,15 @@ theorem unitGaussianNormalisation_eq_of_changeRadius (hL : Odd L) (d : UnitFormD
     (hcfg : ({ d with r := r } : UnitFormData N L m).config = d.config)
     (hv : d.config.AvgLoopsLtIn d.r L) (hv' : d.config.AvgLoopsLtIn r L) :
     unitGaussianNormalisation hG { d with r := r } = unitGaussianNormalisation hG d := by
-  let d' := { d with r := r }
-  have hb : blockOperator hG d.S d'.pair = blockOperator hG d.S d.pair :=
-    (blockOperator_withAverages hG hd').symm.trans (blockOperator_withAverages hG hd)
-  have h₁ : H1 d.S hG d'.pair = H1 d.S hG d.pair :=
-    (H1_withAverages hG hd').symm.trans (H1_withAverages hG hd)
   have hq : unitQ r L d.config = unitQ d.r L d.config := by
     refine ContinuousLinearMap.ext fun B ↦ funext fun μ ↦ funext fun y ↦ ?_
     rw [unitQ_apply_eq_Qpl hL (hv' μ y), unitQ_apply_eq_Qpl hL (hv μ y)]
   have hc : unitC2Bilin r L d.config = unitC2Bilin d.r L d.config := by
     refine LinearMap.ext fun B ↦ LinearMap.ext fun B' ↦ funext fun μ ↦ funext fun y ↦ ?_
     rw [unitC2Bilin_apply_eq_Ct2bil hL (hv' μ y), unitC2Bilin_apply_eq_Ct2bil hL (hv μ y)]
-  have hf : unitForm hG d' = unitForm hG d := by
-    simp only [unitForm, unitFormSum, unitFormBlock, unitFormCurrent, d', hcfg, hb, h₁,
-      hc, unitH, unitQc, hq]
-    rfl
-  unfold unitGaussianNormalisation unitConstraint unitFineForm
-  rw [hf, hcfg]
-  simp only [hq]
+  exact unitGaussianNormalisation_congr_radius hcfg hq (unitForm_congr_radius hcfg
+    ((blockOperator_withAverages hG hd').symm.trans (blockOperator_withAverages hG hd))
+    ((H1_withAverages hG hd').symm.trans (H1_withAverages hG hd)) hq hc)
 
 end Radius
 

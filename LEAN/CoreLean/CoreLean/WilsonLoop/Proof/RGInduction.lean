@@ -873,6 +873,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Density.HistoryIndexing.IsSeedTerm.nonempty_sameOn_component
   have _ := @Density.HistoryIndexing.IsSeedTerm.nonempty_sameOn_base
   have _ := @Density.HistoryIndexing.IsSeedTerm.mem_rDomains_and_sameTermAt
+  have _ := @Density.HistoryIndexing.IsSeedTerm.mem_boundaryDomains_and_support_eq
+  have _ := @Density.HistoryIndexing.IsSeedTerm.exists_relicTerm_support_eq
   -- lem:operation-gluing: the small and old components are decided near them, and the labels which
   -- an operation forms agree where the old ones and the treated regions do
   have _ := @Label.AgreeIn.isSmallOld_iff_of_freeCollar
@@ -888,6 +890,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Density.HistoryIndexing.isFresh_step
   have _ := @Density.StepMarks.historyMark_mem_plain
   have _ := @CubeSystem.width_le
+  have _ := @CubeSystem.stepWidth_le_stepWidth_succ
   -- lem:numbers-form: the numbers of a label after a step and after an operation, their values away
   -- from the large fields, and the term of small fields
   have _ := @Label.numberAt_eq_of_disjoint_Z

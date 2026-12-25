@@ -50,7 +50,9 @@ from `def:density`:
 * **The condition (L) is partial** (ledger #112, with a gate: until it is complete, a theorem takes
   `SatisfiesL` or `IsLocal` as a hypothesis only to read off it one of the clauses which are stated
   in full: `SatisfiesL.labelsLocal`, `SatisfiesL.nonempty_sameOn`,
-  `SatisfiesL.mem_rDomains_and_sameTermAt`).  Stated: the sets `Ω_j`, `Λ_j`, `S_j` agree in
+  `SatisfiesL.mem_rDomains_and_sameTermAt`, or the supports in the partial ones:
+  `SatisfiesL.mem_boundaryDomains_and_support_eq`, `SatisfiesL.exists_relicTerm_support_eq`).
+  Stated: the sets `Ω_j`, `Λ_j`, `S_j` agree in
   `K^{∼(w-1)}`; the components of `Z_n` in `K` are components of both terms with the same measures
   on the same fields (`DensityTerm.ComponentForm.SameOn`); the `𝐑`-terms with support in `K` are
   terms of the other, with the same function; the boundary and relic terms with support in `K` are
@@ -187,6 +189,8 @@ theorem exists_slot_of_site (hn : n ≤ C.k) (h1 : 1 ≤ n) (x : Site C.size) :
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' h1
   exact ⟨.last hn ((C.s (k + 1) hn).cubeOf x), rfl, CubeGrid.mem_sites_cubeOf x⟩
 
+/-- Two indices agree on a union of cubes of `𝗋_n` iff they agree at the slots whose cubes have
+their parents among these cubes. -/
 theorem agreeOn_unionSites_iff {K : Finset (C.r n hn).Idx} {A : Type*}
     {𝔥 𝔥' : C.HistorySlot n hn → A} :
     C.AgreeOn ((C.r n hn).unionSites K) 𝔥 𝔥' ↔ ∀ q, q.parent ∈ K → 𝔥 q = 𝔥' q :=
@@ -344,6 +348,22 @@ theorem LabelsLocal.agreeIn_of_enlargeIter {w : ℕ} (hL : I.LabelsLocal w)
   (hL K t t' (CubeSystem.agreeOn_unionSites_iff.2 h)).mono
     (CubeGrid.unionSites_mono (Cubes.subset_enlargeIter _ _))
 
+variable {I} in
+/-- **The label of a glued term**: the label of a term whose index is that of `t'` in `K` and
+trivial, as that of `t'`, on the `w` layers outside agrees with the label of `t'` in `K`. -/
+theorem LabelsLocal.agreeIn {w : ℕ} (hL : I.LabelsLocal w) {t t' : ϱ.Index}
+    {K : Finset (C.r n hn).Idx}
+    (hin : ∀ q : C.HistorySlot n hn, q.sites ⊆ (C.r n hn).unionSites K → I.index t q = I.index t' q)
+    (hout : ∀ q : C.HistorySlot n hn,
+      q.sites ⊆ (C.r n hn).unionSites (Cubes.enlargeIter w K \ K) →
+        I.index t q = I.trivialMark ∧ I.index t' q = I.trivialMark) :
+    (ϱ.term t).label.AgreeIn (ϱ.term t').label ((C.r n hn).unionSites K) :=
+  hL.agreeIn_of_enlargeIter fun q hq ↦ by
+    by_cases h : q.parent ∈ K
+    · exact hin q (CubeSystem.HistorySlot.sites_subset_iff.2 h)
+    · obtain ⟨h₁, h₂⟩ := hout q (CubeSystem.HistorySlot.sites_subset_iff.2 (mem_sdiff.2 ⟨hq, h⟩))
+      rw [h₁, h₂]
+
 variable [CompactSpace G.carrier] [NeZero N]
 
 open Classical in
@@ -413,7 +433,8 @@ indices agree on `K^{∼w}`, for a union `K` of cubes of `𝗋_n`, agree near `K
 **Partial** (ledger #112): the boundary and relic terms with support in `K` are compared by their
 supports only, not by their functions, and the clause on the collected boundary terms is missing
 (ledger #113; see the module docstring).  Gate: until it is complete, a theorem takes `SatisfiesL`
-as a hypothesis only to read off it a clause which is stated in full. -/
+as a hypothesis only to read off it a clause which is stated in full, or what a partial clause does
+state, the supports. -/
 def SatisfiesL (c : DensityConstants C G) (f : ∀ t, (ϱ.term t).ComponentForm) (w : ℕ) : Prop :=
   ∃ e : C.HistorySlot n hn → (C.HistorySlot n hn → A) → ℂ,
     (∀ q 𝔥 𝔥', C.AgreeOn (q.nbhd w) 𝔥 𝔥' → e q 𝔥 = e q 𝔥') ∧
@@ -455,6 +476,34 @@ theorem SatisfiesL.mem_rDomains_and_sameTermAt (h : I.SatisfiesL c f w)
       ((ϱ.term t).rFamily j).SameTermAt ((ϱ.term t').rFamily j) X :=
   let ⟨_, _, h⟩ := h
   (h K t t' hK).rTerm j X hX hXK
+
+/-- **The condition (L) for the supports of the boundary terms**: the boundary terms with support in
+`K` of a term are boundary terms, with the same support, of every term whose index agrees with that
+of the first on `K^{∼w}`.  The functions are not compared (ledger #112). -/
+theorem SatisfiesL.mem_boundaryDomains_and_support_eq (h : I.SatisfiesL c f w)
+    (hK : C.AgreeOn ((C.r n hn).unionSites (Cubes.enlargeIter w K)) (I.index t) (I.index t'))
+    {j : Fin n} {X : Finset (C.pi ((j : ℕ) + 1) ((ϱ.term t).label.succ_le_k j)).Idx}
+    (hX : X ∈ (ϱ.term t).label.boundaryDomains j)
+    (hXK : ((ϱ.term t).bFamily j).support X ⊆ (C.r n hn).unionSites K) :
+    X ∈ (ϱ.term t').label.boundaryDomains j ∧
+      ((ϱ.term t').bFamily j).support X = ((ϱ.term t).bFamily j).support X :=
+  let ⟨_, _, h⟩ := h
+  (h K t t' hK).boundary j X hX hXK
+
+/-- **The condition (L) for the supports of the relic terms**: the relic terms with support in `K`
+of a term are relic terms, with the same marked cube and support, of every term whose index agrees
+with that of the first on `K^{∼w}`.  The functions are not compared (ledger #112). -/
+theorem SatisfiesL.exists_relicTerm_support_eq (h : I.SatisfiesL c f w)
+    (hK : C.AgreeOn ((C.r n hn).unionSites (Cubes.enlargeIter w K)) (I.index t) (I.index t'))
+    {r : ℕ × Finset (Site C.size)} (hr : r ∈ (ϱ.term t).label.relics)
+    (hrK : ((ϱ.term t).relicTerm r hr).term.support {((ϱ.term t).relicTerm r hr).cube} ⊆
+      (C.r n hn).unionSites K) :
+    ∃ hr' : r ∈ (ϱ.term t').label.relics,
+      ((ϱ.term t').relicTerm r hr').cube = ((ϱ.term t).relicTerm r hr).cube ∧
+        ((ϱ.term t').relicTerm r hr').term.support {((ϱ.term t').relicTerm r hr').cube} =
+          ((ϱ.term t).relicTerm r hr).term.support {((ϱ.term t).relicTerm r hr).cube} :=
+  let ⟨_, _, h⟩ := h
+  (h K t t' hK).relic r hr hrK
 
 end Clauses
 

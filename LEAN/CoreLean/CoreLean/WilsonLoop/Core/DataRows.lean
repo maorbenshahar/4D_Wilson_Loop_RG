@@ -19,8 +19,10 @@ layers and proves their basic properties.
 
 ## Main definitions
 
+* `CoreLean.WilsonLoop.layerRows V V₀`: the rows `(1/i) log(V(c) V₀(c)⁻¹)` of two complex data, for
+  any index set of the bonds.
 * `CoreLean.WilsonLoop.DomainSeq.dataRows D V V₀`: the rows `(1/i) log(V(c) V₀(c)⁻¹)` on the bonds
-  `c` of the layers of `D`.
+  `c` of the layers of `D`, the `layerRows` of the two data on the layers.
 
 ## Main statements
 
@@ -51,6 +53,18 @@ variable {N : ℕ} {G : GaugeGroup N} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
+/-- **The rows of two complex data** `(1/i) log(V(c) V₀(c)⁻¹)` (Core, `thm:background-field`: the
+`B` with `V = e^{iB}V₀`); at data with values in `G` they are `DomainSeq.dataRows`
+(`DomainSeq.layerRows_toLayer`).  `DomainSeq.layerRows` of `Core/BackgroundFieldAnalytic.lean` is
+another notion, the rows of a field of `𝔤` on one layer. -/
+def layerRows {ι : Type*} (V V₀ : ι → Matˣ) (c : ι) : Mat :=
+  (-Complex.I) • Average.logU (V c * (V₀ c)⁻¹)
+
+@[simp]
+theorem layerRows_self {ι : Type*} (V : ι → Matˣ) : layerRows V V = 0 := by
+  funext c
+  simp [layerRows]
+
 /-- **The logarithm of the deviation is antisymmetric near `1`** (Core, `lem:logarithm`(i)): if
 `V(b)W(b)⁻¹` lies in the ball of radius `r_G` about `1`, then
 `(1/i) log(W(b)V(b)⁻¹) = -(1/i) log(V(b)W(b)⁻¹)` (`Average.logU_inv_of_mem`). -/
@@ -77,10 +91,14 @@ variable (D : DomainSeq S e he R)
 
 /-- **The rows of two data** `(1/i) log(V(c) V₀(c)⁻¹)` on the bonds `c` of the layers of `D`
 (Core, `thm:background-field`: the `B` with `V = e^{iB}V₀` for data close to each other, with the
-logarithm of the Core), as upstream's rows: at a bond of a layer, the field `bondLog` of the two
-data (`dataRows_toLBond`). -/
+logarithm of the Core), as upstream's rows (`layerRows`): at a bond of a layer, the field `bondLog`
+of the two data (`dataRows_toLBond`). -/
 def dataRows (V V₀ : Data G S) (c : LBond D.toSeqDom) : Mat :=
-  (-Complex.I) • Average.logU (V.toLayer D c * (V₀.toLayer D c)⁻¹)
+  WilsonLoop.layerRows (V.toLayer D) (V₀.toLayer D) c
+
+theorem layerRows_toLayer (V V₀ : Data G S) :
+    WilsonLoop.layerRows (V.toLayer D) (V₀.toLayer D) = D.dataRows V V₀ :=
+  rfl
 
 variable {D} {V V₀ : Data G S}
 
@@ -88,7 +106,7 @@ variable {D} {V V₀ : Data G S}
 at its scale, at the bond `(μ, y)` of `T^{(j)}` which it is (`lbondSite`). -/
 theorem dataRows_apply (c : LBond D.toSeqDom) :
     D.dataRows V V₀ c = bondLog (V c.scale) (V₀ c.scale) (c.1.2.2, D.lbondSite c) := by
-  simp [dataRows, bondLog, Data.toLayer]
+  simp [dataRows, layerRows, bondLog, Data.toLayer]
 
 /-- **The rows at a bond of a layer are the logarithm of the deviation** `bondLog` of the data of
 the layer. -/
@@ -96,12 +114,12 @@ the layer. -/
 theorem dataRows_toLBond {j : ℕ} (hj : j ≤ S.k) (b : Fin 4 × Site (S.cellNum j))
     (hb : b ∈ D.layerBonds j hj) :
     D.dataRows V V₀ (D.toLBond hj b hb) = bondLog (V j) (V₀ j) b := by
-  simp [dataRows, bondLog]
+  simp [dataRows, layerRows, bondLog]
 
 /-- The rows vanish at the bonds where the two data agree. -/
 theorem dataRows_eq_zero {c : LBond D.toSeqDom} (h : V.toLayer D c = V₀.toLayer D c) :
     D.dataRows V V₀ c = 0 := by
-  simp [dataRows, h]
+  simp [dataRows, layerRows, h]
 
 /-- The rows of data with themselves vanish. -/
 @[simp]
@@ -137,8 +155,8 @@ theorem retainedBackgroundMovedData_dataRows {c : LBond D.toSeqDom}
       Average.logU (V.toLayer D c * (V₀.toLayer D c)⁻¹) := by
     rw [smul_smul, mul_neg, Complex.I_mul_I, neg_neg, one_smul]
   ext1
-  rw [RetainedVariational.retainedBackgroundMovedData, Units.val_mul, dataRows, hI, expU_val,
-    Average.logU, exp_LogM hc, ← Units.val_mul, inv_mul_cancel_right]
+  rw [RetainedVariational.retainedBackgroundMovedData, Units.val_mul, dataRows, layerRows, hI,
+    expU_val, Average.logU, exp_LogM hc, ← Units.val_mul, inv_mul_cancel_right]
 
 end DomainSeq
 

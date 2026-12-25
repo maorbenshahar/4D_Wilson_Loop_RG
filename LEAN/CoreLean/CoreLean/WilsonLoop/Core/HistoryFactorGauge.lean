@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.HistoryFactor
 public import CoreLean.WilsonLoop.Core.LabelGaugeGroup
 public import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
 public import CoreLean.WilsonLoop.Core.StepSupport
+public import CoreLean.WilsonLoop.Core.WeightedActionCongr
 
 /-!
 # The factor of a history is invariant — `eq:history-factor`, `thm:step-density`
@@ -26,7 +27,6 @@ actions agree there too, and no history set is needed.
 
 ## Main statements
 
-* `weightedAction_congr_of_plaq`: the weighted action reads the plaquettes of nonzero weight.
 * `Label.isAxialGauge_gauge`: the group of a separated label preserves the axial gauge of its
   sequence of domains.
 * `CoreTerm.isInvariant_historyFactor`: the factor of a history is invariant, for a term of an order
@@ -51,18 +51,6 @@ namespace WilsonLoop
 open Blocks
 
 variable {N : ℕ}
-
-/-- **The weighted action reads the configuration through the plaquettes of nonzero weight.** Its
-home is `Lattice/WeightedAction.lean`; it is here because of the downstream count of that file. -/
-theorem weightedAction_congr_of_plaq {n : ℕ} [NeZero n] {w : Site n → ℝ} {U U' : Config N n}
-    (h : ∀ x, w x ≠ 0 → ∀ μ ν, μ < ν → plaq U μ ν x = plaq U' μ ν x) :
-    weightedAction w U = weightedAction w U' := by
-  refine sum_congr rfl fun x _ ↦ sum_congr rfl fun μ _ ↦ sum_congr rfl fun ν _ ↦ ?_
-  split_ifs with hμν
-  · by_cases hx : w x = 0
-    · simp only [hx, Complex.ofReal_zero, zero_mul]
-    · simp only [actionTerm, h x hx μ ν hμν]
-  · rfl
 
 variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] {n : ℕ}
 

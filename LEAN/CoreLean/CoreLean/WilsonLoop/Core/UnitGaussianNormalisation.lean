@@ -25,6 +25,8 @@ real average at the central bonds. The torus specialisation is in `Core/Gaussian
   `Z = ∏_{c ∈ 𝖼'} |det(L q_c)|⁻¹ ∫ e^{-⟨C B̃, Δ C B̃⟩/2} dB̃` (`centralFactor`, `unitRealForm`).
 * `CoreLean.WilsonLoop.unitGaussianNormalisation_pos`,
   `CoreLean.WilsonLoop.unitGaussianNormalisation_pos_of_posDef`: `Z > 0`.
+* `CoreLean.WilsonLoop.unitGaussianNormalisation_congr_radius`: what `Z` reads of the radius of the
+  logarithm.
 
 ## Implementation notes
 
@@ -113,6 +115,17 @@ theorem unitFineForm_apply (B : d.sets.fine → LieSpace hG) :
     unitFineForm hG d B =
       (unitForm hG d (lieForm hG d.sets.fine B) (lieForm hG d.sets.fine B)).re :=
   rfl
+
+/-- **The Gaussian normalisation at another radius of the logarithm**: it reads the radius through
+the configuration of the unit lattice, `Q̃` and the form only (`unitForm_congr_radius`). -/
+theorem unitGaussianNormalisation_congr_radius {r : ℝ}
+    (hcfg : ({ d with r := r } : UnitFormData N L m).config = d.config)
+    (hQ : unitQ r L d.config = unitQ d.r L d.config)
+    (hf : unitForm hG { d with r := r } = unitForm hG d) :
+    unitGaussianNormalisation hG { d with r := r } = unitGaussianNormalisation hG d := by
+  unfold unitGaussianNormalisation unitConstraint unitFineForm
+  rw [hf, hcfg]
+  simp only [hQ]
 
 /-- **`Z > 0`** when the constraint is surjective and the form is positive definite on its
 kernel (`LinearMap.constrainedGaussianIntegral_pos`). -/

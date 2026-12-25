@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BoxFreeBonds
 public import CoreLean.WilsonLoop.Core.GaugeFixingWeight
 public import CoreLean.WilsonLoop.Core.StepConstantLocality
 
@@ -15,9 +14,8 @@ the term of small fields, `ε_i(□; 𝕋, 𝕋)`, by at most `C_ε (1 + log g_{
 `|log z(g, ε)| ≤ dim 𝔤 log g⁻¹ + C_z` by `lem:gauge-fixing-weight`(i).
 
 The constant `c_Y` of a component `Y` of the second class (`Label.boxGaussianLog`), which an
-operation subtracts from the number of a term, has a bound of the same form: "the modulus of `c_Y` …
-is at most `C_ε (1 + log g_n⁻¹)` times the number of the bonds with an end in its box" (the remark
-after `eq:step-numbers-bound`).
+operation subtracts from the number of a term, has a bound of the same form
+(`Label.IsSmallOld.abs_boxGaussianLog_le`, `Core/BoxFreeBonds.lean`).
 
 ## Main statements
 
@@ -25,8 +23,6 @@ after `eq:step-numbers-bound`).
 * `CoreLean.WilsonLoop.abs_stepConstantAt_sub_le`: the difference of the numbers of a cube for two
   pairs of regions, with the explicit counts.
 * `CoreLean.WilsonLoop.exists_abs_stepConstantAt_sub_le`: **`eq:step-numbers-bound`**.
-* `CoreLean.WilsonLoop.Label.abs_boxGaussianLog_le`: the bound of `c_Y`;
-  `CoreLean.WilsonLoop.Label.IsSmallOld.abs_boxGaussianLog_le`: with at most `8 (100 M)⁴` bonds.
 
 ## Implementation notes
 
@@ -36,16 +32,10 @@ after `eq:step-numbers-bound`).
   of the whole torus.
 * The couplings `g ≤ ε ≤ ε_z = min {r_G, 2 r_σ/π}` of `lem:gauge-fixing-weight`(i) are less than
   one, since `r_σ < log 2` (`IsHaarDensityRadius.two_mul_div_pi_lt_one`), so `log g⁻¹ > 0`.
-* The bound of `c_Y` holds with the explicit number `dim 𝔤 + |log σ₀|`, which depends on the group
-  only.  Unlike `eq:step-numbers-bound` it does not contain `z(g, ε)`.
-* **The coupling of the bound of `c_Y`.**  `Label.IsSmallOld.abs_boxGaussianLog_le` has the
-  hypothesis `g_n ≤ 1`.  The Core has it from "`γ` small"; nothing else in that statement gives it,
-  since neither the parameter `ε` nor the radii of the chart enter.
 
 ## References
 
-* Core, `eq:step-numbers`, `eq:step-numbers-bound` and the remark after it,
-  `lem:gauge-fixing-weight`(i), `eq:box-density`, `lem:reduced-regions`(ii).
+* Core, `eq:step-numbers`, `eq:step-numbers-bound`, `lem:gauge-fixing-weight`(i).
 -/
 
 @[expose] public section
@@ -105,19 +95,6 @@ theorem exists_abs_log_gaugeNormalisation_le [NeZero N] {rG rσ : ℝ} (hrG : G.
   constructor
   · linarith [neg_abs_le (Real.log A), abs_nonneg (Real.log B)]
   · linarith [le_abs_self (Real.log B), abs_nonneg (Real.log A)]
-
-/-- **The constant of a bond**, `dim 𝔤 log g + log σ₀`, is at most `(dim 𝔤 + |log σ₀|)
-(1 + log g⁻¹)` in absolute value, for `0 < g ≤ 1`. -/
-theorem abs_haarBondConstant_le (hG : G.LieInput) {g : ℝ} (hg : 0 < g) (hg₁ : g ≤ 1) :
-    |haarBondConstant hG g| ≤
-      (Module.finrank ℝ (LieSpace hG) + |Real.log (haarDensityZero hG)|) *
-        (1 + Real.log g⁻¹) := by
-  have hlog : 0 ≤ Real.log g⁻¹ := Real.log_nonneg ((one_le_inv₀ hg).2 hg₁)
-  rw [haarBondConstant]
-  refine (abs_add_le _ _).trans ?_
-  rw [abs_mul, Nat.abs_cast, ← abs_neg (Real.log g), ← Real.log_inv, abs_of_nonneg hlog]
-  nlinarith [mul_nonneg (abs_nonneg (Real.log (haarDensityZero hG))) hlog,
-    (Nat.cast_nonneg _ : (0 : ℝ) ≤ Module.finrank ℝ (LieSpace hG))]
 
 namespace Scales
 
@@ -246,43 +223,6 @@ theorem exists_abs_stepConstantAt_sub_le [NeZero N] {rG rσ : ℝ} (hrG : G.IsLo
         (C.L : ℝ) ^ 4 * ((d + Cz) * (1 + Real.log g⁻¹)) + 4 * (|b| * (1 + Real.log g⁻¹)) := by
         gcongr
     _ = _ := by ring
-
-/-! ### The constant of a component of the second class -/
-
-namespace Label
-
-variable {ℓ : Label C n} {P : ROperationParams} {Y : Finset (C.pi n ℓ.ord_le).Idx}
-
-/-- **The bound of the constant `c_Y`** (Core, the remark after `eq:step-numbers-bound`): for
-`0 < g_n ≤ 1` the modulus of `c_Y = #(Λ_Y ∖ G_r) (½ dim 𝔤 log g_n⁻² - log σ₀)` is at most
-`C (1 + log g_n⁻¹)` times the number of the bonds with an end in the box `Λ_Y`, with
-`C = dim 𝔤 + |log σ₀|`.  The hypothesis `g_n ≤ 1` is a real one: the Core has it from "`γ` small",
-and nothing else in the statement gives it. -/
-theorem abs_boxGaussianLog_le (hG : G.LieInput) {𝔫 : StageNumbers C G} (hg : 0 < 𝔫.g n)
-    (hg₁ : 𝔫.g n ≤ 1) (R : SignedPerm (Fin 4)) :
-    |ℓ.boxGaussianLog P Y 𝔫 R hG| ≤
-      (Module.finrank ℝ (LieSpace hG) + |Real.log (haarDensityZero hG)|) *
-        (1 + Real.log (𝔫.g n)⁻¹) * #(ℓ.treatedBoxBonds P Y) := by
-  have h := abs_haarBondConstant_le hG hg hg₁
-  rw [boxGaussianLog, abs_neg, abs_mul, Nat.abs_cast, mul_comm]
-  exact mul_le_mul h (Nat.cast_le.2 (card_le_card sdiff_subset)) (Nat.cast_nonneg _)
-    ((abs_nonneg _).trans h)
-
-/-- **The bound of the constant `c_Y` of a small and old component** (Core, `lem:reduced-regions`
-(ii) and the remark after `eq:step-numbers-bound`): at most `8 (100 M)⁴` bonds have an end in the
-box. -/
-theorem IsSmallOld.abs_boxGaussianLog_le (hY : ℓ.IsSmallOld P.toOperationParams Y)
-    (hG : G.LieInput) {𝔫 : StageNumbers C G} (hg : 0 < 𝔫.g n) (hg₁ : 𝔫.g n ≤ 1)
-    (R : SignedPerm (Fin 4)) :
-    |ℓ.boxGaussianLog P Y 𝔫 R hG| ≤
-      (Module.finrank ℝ (LieSpace hG) + |Real.log (haarDensityZero hG)|) *
-        (1 + Real.log (𝔫.g n)⁻¹) * (8 * (100 * C.M) ^ 4) := by
-  have hlog : 0 ≤ Real.log (𝔫.g n)⁻¹ := Real.log_nonneg ((one_le_inv₀ hg).2 hg₁)
-  refine (Label.abs_boxGaussianLog_le hG hg hg₁ R).trans ?_
-  gcongr
-  exact_mod_cast hY.isFreeDataRegion.card_bondsMeeting_le
-
-end Label
 
 end WilsonLoop
 

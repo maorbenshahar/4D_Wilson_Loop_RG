@@ -162,7 +162,7 @@ public import CoreLean.WilsonLoop.Core.BondLocalMapOffsets
 public import CoreLean.WilsonLoop.Core.BondLogDeviation
 public import CoreLean.WilsonLoop.Core.BondLoops
 public import CoreLean.WilsonLoop.Core.BondPathFollowing
-public import CoreLean.WilsonLoop.Core.BondPathReach
+public import CoreLean.WilsonLoop.Core.BondPathIn
 public import CoreLean.WilsonLoop.Core.BondRegion
 public import CoreLean.WilsonLoop.Core.BondStencilConstantField
 public import CoreLean.WilsonLoop.Core.BondStencilCovariance
@@ -1788,6 +1788,7 @@ public import CoreLean.WilsonLoop.Core.WalkTermFamilyReal
 public import CoreLean.WilsonLoop.Core.WallConnectedSets
 public import CoreLean.WilsonLoop.Core.WallGraph
 public import CoreLean.WilsonLoop.Core.WeightedAction
+public import CoreLean.WilsonLoop.Core.WeightedActionCongr
 public import CoreLean.WilsonLoop.Core.WeightedActionGradient
 public import CoreLean.WilsonLoop.Core.WeightedDistancePaths
 public import CoreLean.WilsonLoop.Core.WeightedPairingStar
@@ -1844,6 +1845,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Fin
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.PosPart
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.SumSq
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Field.Slack
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Group.Pointwise.Interval
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.GroupWithZero.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Ring.GeomSum
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Round
