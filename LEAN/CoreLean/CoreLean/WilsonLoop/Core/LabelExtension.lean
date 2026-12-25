@@ -15,8 +15,8 @@ keeps the others; an operation changes the sets in the components which it treat
 to the scale `h`.  This file names this relation, `Label.ExtendsIn`, and proves that it holds along
 the steps and the operations.
 
-It compares two labels of different orders.  For two labels of one order `Label.AgreeIn` compares
-the sets at all scales.
+The two orders may be different.  For two labels of one order `Label.AgreeIn` compares the sets
+only; `ExtendsIn` says besides that the same relic regions meet the set (`extendsIn_iff_agreeIn`).
 
 ## Main definitions
 
@@ -25,6 +25,9 @@ the sets at all scales.
 ## Main statements
 
 * `CoreLean.WilsonLoop.Label.ExtendsIn.refl`, `ExtendsIn.trans`, `ExtendsIn.mono`.
+* `CoreLean.WilsonLoop.Label.extendsIn_iff_agreeIn`: for labels of one order it is `Label.AgreeIn`
+  and the equality of the relic regions which meet the set; so it is symmetric
+  (`ExtendsIn.symm`).
 * `CoreLean.WilsonLoop.Label.extendsIn_step`: the label of a step extends the old label, in every
   set.
 * `CoreLean.WilsonLoop.Label.extendsIn_rLabel`: the label of an operation extends the old label in
@@ -93,6 +96,26 @@ theorem mem_Ω_iff (h : ℓ.ExtendsIn ℓ₀ S) {j : ℕ} (hj : j ≤ m) {x : Si
   simpa [hx] using this
 
 end ExtendsIn
+
+/-- **For labels of one order** `ExtendsIn` is the agreement of the sets (`Label.AgreeIn`, Core,
+`def:local-density`(L)) and of the relic regions which meet `S`: above the order all sets are
+empty. -/
+theorem extendsIn_iff_agreeIn {ℓ ℓ' : Label C n} : ℓ.ExtendsIn ℓ' S ↔
+    ℓ.AgreeIn ℓ' S ∧ ∀ r : ℕ × Finset (Site C.size), ¬ Disjoint r.2 S →
+      (r ∈ ℓ.relics ↔ r ∈ ℓ'.relics) := by
+  refine ⟨fun h ↦ ⟨fun j ↦ ?_, fun r hrS ↦ ?_⟩, fun h ↦ ⟨le_rfl, fun j _ ↦ h.1 j, fun r _ ↦ h.2 r⟩⟩
+  · rcases le_or_gt j n with hj | hj
+    · exact h.sets j hj
+    · simp only [Ω_of_lt _ j hj, Λ_of_lt _ j hj, S_of_lt _ j hj, and_self]
+  · by_cases hr : r.1 ≤ n
+    · exact h.relics r hr hrS
+    · exact iff_of_false (fun h' ↦ hr (ℓ.relic_scale r h').2) fun h' ↦ hr (ℓ'.relic_scale r h').2
+
+theorem ExtendsIn.agreeIn {ℓ ℓ' : Label C n} (h : ℓ.ExtendsIn ℓ' S) : ℓ.AgreeIn ℓ' S :=
+  (extendsIn_iff_agreeIn.1 h).1
+
+theorem ExtendsIn.symm {ℓ ℓ' : Label C n} (h : ℓ.ExtendsIn ℓ' S) : ℓ'.ExtendsIn ℓ S :=
+  extendsIn_iff_agreeIn.2 ⟨h.agreeIn.symm, fun r hrS ↦ ((extendsIn_iff_agreeIn.1 h).2 r hrS).symm⟩
 
 /-- **A step extends its label**, in every set: it adds the sets of the order `n + 1` and no relic
 region. -/

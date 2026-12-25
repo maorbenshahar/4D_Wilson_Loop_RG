@@ -55,7 +55,7 @@ public import CoreLean.WilsonLoop.Core.StepLocality
 public import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
 public import CoreLean.WilsonLoop.Core.StepNumbersBound
 public import CoreLean.WilsonLoop.Core.StepZetaComponents
-public import CoreLean.WilsonLoop.Core.TreatedMeasure
+public import CoreLean.WilsonLoop.Core.TreatedMeasureLocality
 public import CoreLean.WilsonLoop.Core.WeightedDistancePaths
 public import CoreLean.WilsonLoop.Core.ZoneRootConditions
 public import CoreLean.WilsonLoop.Proof.ConditionalWord
@@ -835,6 +835,13 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @DensityTerm.ComponentForm.ComponentIntegral.mass_ofTreatedMeasure
   have _ := @CoreTerm.stepVarComponent_outer_eq_iff_mem_componentOuterBonds
   have _ := @Label.AreSmallOld.regionIndicator_eq_mul_prod_extendByZero
+  -- def:component-measure, lem:operation-seeds: the measure depends on the label in the component
+  -- only, and the fields of the old region from one ancestor are the same for two labels
+  have _ := @Label.IsSmallOld.measurePreserving_treatedVariablesEquivSigma
+  have _ := @Label.IsSmallOld.treatedVariablesEquiv_apply
+  have _ := @Label.OldRegionFields.sameFields_ofComponentForm
+  have _ := @Label.ExtendsIn.symm
+  have _ := @Label.regionsOfCubes_top
   -- lem:local-density-seeds: the admissible families of small and old components over a term of a
   -- local density are the seeds of the exponentiation of an operation (def:seed-data), and the
   -- indices of the terms of the families agree near the components and away from the bodies

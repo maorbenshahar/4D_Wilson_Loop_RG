@@ -73,6 +73,9 @@ permutations, with the measure `dμ^r_X/384` on each.
   `Z_{j+1} ∩ X` is the one here, with `𝖱 = ∅`: by `eq:old-component` the set `𝖱` of the step `j + 1`
   is empty in `X`.  `Label.AreSmallOld.regionIndicator_eq_mul_prod_extendByZero` proves that the
   indicator is the product of these factors and of that of the rest of `Z_{j+1}`.
+* **The label in `X` only.**  That `μ_X` depends on the label in `X` only is a theorem on two
+  labels, `Label.IsSmallOld.measurePreserving_treatedVariablesEquiv`
+  (`Core/TreatedMeasureLocality.lean`).
 * **The threshold `ϑ_j/K_m`** of the cascade is the argument `t`, as in
   `CubeSystem.regionIndicator`.
 * **The outer variables are extended by zero** (`ContinuousLinearMap.extendByZero`) off
@@ -367,13 +370,16 @@ def treatedMeasureMean : Measure (Σ R, hX.TreatedVariables hL 𝔫 O R) :=
   Measure.sigma fun R ↦
     (Fintype.card (SignedPerm (Fin 4)) : ℝ≥0)⁻¹ • hX.treatedMeasure hL 𝔫 t O R
 
+/-- **The integral over the disjoint union is the mean over the signed permutations** `r` of the
+integrals with respect to `μ^r_X`. -/
 theorem lintegral_treatedMeasureMean (f : (Σ R, hX.TreatedVariables hL 𝔫 O R) → ℝ≥0∞) :
     ∫⁻ x, f x ∂hX.treatedMeasureMean hL 𝔫 t O =
-      ∑ R, (384 : ℝ≥0∞)⁻¹ * ∫⁻ x, f ⟨R, x⟩ ∂hX.treatedMeasure hL 𝔫 t O R := by
-  rw [treatedMeasureMean, Measure.lintegral_sigma, tsum_fintype]
+      (Fintype.card (SignedPerm (Fin 4)) : ℝ≥0∞)⁻¹ *
+        ∑ R, ∫⁻ x, f ⟨R, x⟩ ∂hX.treatedMeasure hL 𝔫 t O R := by
+  rw [treatedMeasureMean, Measure.lintegral_sigma, tsum_fintype, mul_sum]
   refine sum_congr rfl fun R _ ↦ ?_
-  rw [lintegral_smul_measure, card_signedPerm, ENNReal.smul_def, smul_eq_mul,
-    ENNReal.coe_inv (by norm_num), Nat.cast_ofNat, ENNReal.coe_ofNat]
+  rw [lintegral_smul_measure, ENNReal.smul_def, smul_eq_mul,
+    ENNReal.coe_inv (Nat.cast_ne_zero.2 Fintype.card_ne_zero), ENNReal.coe_natCast]
 
 instance : SigmaFinite (hX.treatedMeasureMean hL 𝔫 t O) := by
   unfold treatedMeasureMean
@@ -472,7 +478,8 @@ theorem DensityTerm.ComponentForm.ComponentIntegral.mass_ofTreatedMeasure
     {dens : (t.label.offBoxBonds P X → G.carrier) × (Σ R, hX.TreatedVariables hL 𝔫 O R) → ℝ≥0}
     {measurable_dens : Measurable dens} (W : t.label.offBoxBonds P X → G.carrier) :
     (ofTreatedMeasure hX hL 𝔫 T O point measurable_point dens measurable_dens).mass W =
-      ∑ R, (384 : ℝ≥0∞)⁻¹ * ∫⁻ x, dens (W, ⟨R, x⟩) ∂hX.treatedMeasure hL 𝔫 T O R :=
+      (Fintype.card (SignedPerm (Fin 4)) : ℝ≥0∞)⁻¹ *
+        ∑ R, ∫⁻ x, dens (W, ⟨R, x⟩) ∂hX.treatedMeasure hL 𝔫 T O R :=
   hX.lintegral_treatedMeasureMean hL 𝔫 T O fun x ↦ (dens (W, x) : ℝ≥0∞)
 
 end Relation

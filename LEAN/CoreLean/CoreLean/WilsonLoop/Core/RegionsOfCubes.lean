@@ -20,9 +20,10 @@ the steps and the operations keep it.  For the sets `Λ_j` the same property is 
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Label.regionsOfCubes_zero`, `CoreLean.WilsonLoop.Label.RegionsOfCubes.step`,
-  `CoreLean.WilsonLoop.Label.RegionsOfCubes.rLabel`: the label of the order `0` has the property,
-  and the steps and the operations keep it.
+* `CoreLean.WilsonLoop.Label.regionsOfCubes_zero`, `CoreLean.WilsonLoop.Label.regionsOfCubes_top`,
+  `CoreLean.WilsonLoop.Label.RegionsOfCubes.step`,
+  `CoreLean.WilsonLoop.Label.RegionsOfCubes.rLabel`: the label of the order `0` and the label
+  without large fields have the property, and the steps and the operations keep it.
 
 ## References
 
@@ -50,6 +51,10 @@ def RegionsOfCubes : Prop :=
   ∀ j (hj : j ≤ n), 1 ≤ j → (C.r j (hj.trans ℓ.ord_le)).IsUnion (ℓ.Ω j)
 
 theorem regionsOfCubes_zero : (zero C).RegionsOfCubes := fun j hj hj1 ↦ by omega
+
+/-- The label without large fields has the property (as `confinedRelics_top`). -/
+theorem regionsOfCubes_top (hn : n ≤ C.k) : (top C n hn).RegionsOfCubes := fun j hj _ ↦ by
+  simpa [top, hj] using isUnion_univ
 
 /-- **A step keeps the domains unions of cubes of their scale**: the new domain is given by a set of
 cubes of `𝗋_{n+1}`. -/
