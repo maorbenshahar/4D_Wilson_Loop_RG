@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.ComponentCubes
 public import CoreLean.WilsonLoop.Core.ConnectedPieces
 public import CoreLean.WilsonLoop.Core.CascadeComponents
 public import CoreLean.WilsonLoop.Core.DeepMembership
+public import CoreLean.WilsonLoop.Core.DensitySeedFamilies
 public import CoreLean.WilsonLoop.Core.DensitySeeds
 public import CoreLean.WilsonLoop.Core.DensityStep
 public import CoreLean.WilsonLoop.Core.EvaluationRoots
@@ -676,6 +677,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Density.HistoryIndexing.IsSeedTerm.unique
   have _ := @Density.HistoryIndexing.isSeedFamily_empty
   have _ := @Density.HistoryIndexing.isSeedFamily_union_iff
+  have _ := @Density.HistoryIndexing.seedFamilies
+  have _ := @Density.HistoryIndexing.IsSeedFamily.exists_map_eq
   have _ := @Density.HistoryIndexing.IsSeedTerm.nonempty_sameOn_component
   have _ := @Density.HistoryIndexing.IsSeedTerm.nonempty_sameOn_base
   have _ := @Density.HistoryIndexing.IsSeedTerm.mem_rDomains_and_sameTermAt

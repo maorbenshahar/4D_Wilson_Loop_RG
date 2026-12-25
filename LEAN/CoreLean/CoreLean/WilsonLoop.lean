@@ -334,6 +334,7 @@ public import CoreLean.WilsonLoop.Core.ConeMeanTransports
 public import CoreLean.WilsonLoop.Core.ConfigFamily
 public import CoreLean.WilsonLoop.Core.ConfigLog
 public import CoreLean.WilsonLoop.Core.ConnectedPieces
+public import CoreLean.WilsonLoop.Core.ConnectedRefinement
 public import CoreLean.WilsonLoop.Core.ConstantFieldsOne
 public import CoreLean.WilsonLoop.Core.ConstantShift
 public import CoreLean.WilsonLoop.Core.ConstituentPot
@@ -435,6 +436,7 @@ public import CoreLean.WilsonLoop.Core.DensityExpansion
 public import CoreLean.WilsonLoop.Core.DensityExponentBound
 public import CoreLean.WilsonLoop.Core.DensityGaugeAction
 public import CoreLean.WilsonLoop.Core.DensityIntegrable
+public import CoreLean.WilsonLoop.Core.DensitySeedFamilies
 public import CoreLean.WilsonLoop.Core.DensitySeeds
 public import CoreLean.WilsonLoop.Core.DensityStep
 public import CoreLean.WilsonLoop.Core.DensityStepConstruction
