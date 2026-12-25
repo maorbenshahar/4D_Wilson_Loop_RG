@@ -1230,6 +1230,7 @@ public import CoreLean.WilsonLoop.Core.RegularGaugeParameterOne
 public import CoreLean.WilsonLoop.Core.RegularGaugeParameterReal
 public import CoreLean.WilsonLoop.Core.RegularStepNearOne
 public import CoreLean.WilsonLoop.Core.RegularTermsAdd
+public import CoreLean.WilsonLoop.Core.RegularTermsChangeLevel
 public import CoreLean.WilsonLoop.Core.RegularTermsPolarisation
 public import CoreLean.WilsonLoop.Core.RelativeAverageBondLocal
 public import CoreLean.WilsonLoop.Core.RelativeAverageContinuous

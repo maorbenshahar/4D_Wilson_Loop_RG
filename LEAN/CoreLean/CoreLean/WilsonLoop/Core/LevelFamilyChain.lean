@@ -13,6 +13,7 @@ public import CoreLean.WilsonLoop.Core.LogNormalisation
 public import CoreLean.WilsonLoop.Core.PairQuadAdmissible
 public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
 public import CoreLean.WilsonLoop.Core.RegularTermsAdd
+public import CoreLean.WilsonLoop.Core.RegularTermsChangeLevel
 public import CoreLean.WilsonLoop.Core.StepMomentDilation
 public import CoreLean.WilsonLoop.Core.StepWalksActStep
 public import CoreLean.WilsonLoop.Core.WalkFamilySecondEntry
@@ -334,6 +335,9 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   have _ := @exists_chainAverageMinimiser_mem_chainRegularLevel
   -- the pairs of the configurations of the set lie in the pair spaces (`lem:critical-membership`)
   have _ := @eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel
+  -- the old families (Core `def:old-terms`): at small radii a family of an earlier level is one in
+  -- the pair setting of the present level
+  have _ := @ZeroCouplingSetting.exists_regularTerms_changeLevel
   sorry
 
 /-- **The families of the levels on the regular minimal configurations** (Core
