@@ -197,8 +197,7 @@ theorem levelPlainStep_eq_compressForm1L2_QplStep {U : Config N (P.chainScales n
     P.levelPlainStep n m j hj U = LieSpace.compressForm1L2 _
       ((((2 * (P.chainScales n m).blockRadius + 1 : ℕ) : ℂ) ^ 2 •
         QplStep (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k j
-          (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
-            (Average.InBall P.r) Average.logU (P.towerConfig n m U) j)).restrictScalars ℝ) := by
+          (P.chainLevelConfig n m U j)).restrictScalars ℝ) := by
   have hk : j < (P.chainScales n m).k := P.le_chainScales_k m (Nat.succ_le_succ hj)
   have e : P.levelSize n m (j + 1) = (P.chainScales n m).cellNum (j + 1) :=
     P.levelSize_eq_cellNum (Nat.succ_le_succ hj)
@@ -218,8 +217,7 @@ theorem levelPlainStep_eq_compressForm1L2_QplStep {U : Config N (P.chainScales n
   rw [smul_apply, Pi.smul_apply, Pi.smul_apply, levelUnitData_config, levelUnitData_r,
     MultiscaleAverages.unitQ_cast_apply_eq_QplStep hL hk _
       ((P.chainScales n m).cellNum_eq_nn (Nat.succ_le_of_lt hk))
-      (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
-        (Average.InBall P.r) Average.logU (P.towerConfig n m U) j) (hV κ (y.cast e)),
+      (P.chainLevelConfig n m U j) (hV κ (y.cast e)),
     Site.cast_cast, Site.cast_rfl, LieSpace.compressForm1L2, LinearMap.comp_apply,
     LinearMap.comp_apply, LieSpace.ofLp_projForm1L2_apply, LinearMap.coe_restrictScalars,
     LinearMap.smul_apply, Pi.smul_apply, Pi.smul_apply, ← hL, ← map_smul, ← Complex.coe_smul,
@@ -239,18 +237,14 @@ compression of `L^{j+2} Λ(M^j(U))` (`levelStepAt_sub_compressForm1L2_QplStep`,
 `levelPlainStep_eq_compressForm1L2_QplStep`). -/
 theorem chainLevelStep_sub_levelPlainStep {U : Config N (P.chainScales n m).size}
     (hR : IsRegularStep G (Average.InBall P.r) (P.chainScales n m).blockRadius j
-      (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
-        (Average.InBall P.r) Average.logU (P.towerConfig n m U) j))
+      (P.chainLevelConfig n m U j))
     (hV : (P.levelUnitData n m j hj U).config.AvgLoopsLtIn P.r (P.chainScales n m).L)
-    (hM : LatticeKappa.IsGField G
-      (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
-        (Average.InBall P.r) Average.logU (P.towerConfig n m U) (j + 1))) :
+    (hM : LatticeKappa.IsGField G (P.chainLevelConfig n m U (j + 1))) :
     P.chainLevelStep n m U j - P.levelPlainStep n m j hj U =
       P.chainLevelGaugeAction n m U (j + 1) ∘ₗ ((L : ℝ) ^ (j + 2) •
         (LieSpace.projL2 _ _ ∘ₗ
           (LamStep (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k j
-            (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
-              (Average.InBall P.r) Average.logU (P.towerConfig n m U) j)).restrictScalars ℝ ∘ₗ
+            (P.chainLevelConfig n m U j)).restrictScalars ℝ ∘ₗ
           LieSpace.valForm1L2 _ _)) := by
   have hL : (((2 * (P.chainScales n m).blockRadius + 1 : ℕ) : ℝ)) = L :=
     congrArg Nat.cast (P.chainScales n m).L_eq_two_mul_blockRadius_add_one.symm
@@ -269,12 +263,9 @@ theorem levelBlochStep_sub_levelBlochPlainStep
     {ψ₀ : AddChar (Site ((P.chainScales n m).cellNum (n + 1))) ℂ}
     {U : Config N (P.chainScales n m).size} (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U y)
     (hR : IsRegularStep G (Average.InBall P.r) (P.chainScales n m).blockRadius j
-      (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
-        (Average.InBall P.r) Average.logU (P.towerConfig n m U) j))
+      (P.chainLevelConfig n m U j))
     (hV : (P.levelUnitData n m j hj U).config.AvgLoopsLtIn P.r (P.chainScales n m).L)
-    (hM : LatticeKappa.IsGField G
-      (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
-        (Average.InBall P.r) Average.logU (P.towerConfig n m U) (j + 1)))
+    (hM : LatticeKappa.IsGField G (P.chainLevelConfig n m U (j + 1)))
     (O : Finset (AddChar (Site ((P.chainScales n m).cellNum (n + 1))) ℂ ⧸
       AddSubgroup.zmultiples ψ₀)) :
     P.levelBlochStep n m (P.towerTranslationHom n m) ψ₀ U j O -
@@ -283,8 +274,7 @@ theorem levelBlochStep_sub_levelBlochPlainStep
         blochBlockMap _ _ ψ₀ ((L : ℝ) ^ (j + 2) •
           (LieSpace.projL2 _ _ ∘ₗ
             (LamStep (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k j
-              (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
-                (Average.InBall P.r) Average.logU (P.towerConfig n m U) j)).restrictScalars ℝ ∘ₗ
+              (P.chainLevelConfig n m U j)).restrictScalars ℝ ∘ₗ
             LieSpace.valForm1L2 _ _)) O := by
   have hD : (siteTranslationRep (P.towerTranslationHom n m (j + 1))
       G.lieInput_of_compactSpace).IsKerIntertwining
