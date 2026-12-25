@@ -82,6 +82,25 @@ theorem currentRemainder_mem [NeZero N] (μ : Fin 4) (x : Site n) :
 
 end Mem
 
+/-- `e^{iaA} ∈ G^c` for `A ∈ 𝔤^c` and every complex number `a`: a generator of `G^c`. -/
+theorem expU_I_mul_smul_mem_complexified (hG : G.LieInput) (a : ℂ) {A : Mat} (hA : A ∈ G.lieC) :
+    expU ((I * a) • A) ∈ G.complexified :=
+  Subgroup.subset_closure ⟨a • A, (G.lieCSubmodule hG).smul_mem _ hA, by rw [mul_smul]⟩
+
+/-- **The configuration of a pair has its values in a subgroup** which contains the first entries
+of the pair: it is continued by `1` off the bonds of `X`.
+
+TODO(move): next to `PairOn.toConfig` (`Core/PairSpace.lean`), which upstream's library imports. -/
+theorem PairOn.toConfig_mem {X : Finset (Site n)} {q : PairOn N X}
+    {S : Subgroup (Matrix (Fin N) (Fin N) ℂ)ˣ} (h : ∀ b, q.U b ∈ S) (μ : Fin 4) (x : Site n) :
+    q.toConfig μ x ∈ S := by
+  by_cases hb : (μ, x) ∈ bondsIn X
+  · rw [PairOn.toConfig_of_mem q hb]
+    exact h _
+  · have h1 : q.toConfig μ x = 1 := by simp [PairOn.toConfig, hb]
+    rw [h1]
+    exact S.one_mem
+
 /-- **The configuration of a representative has its values in `G^c`** (Core, `def:pair-space`,
 `𝐔 = e^{ia₀A'}U` with `A'` in `𝔤^c`), for `G ⊂ G^c` (a connected `G`,
 `GaugeGroup.carrier_le_complexified`); it is `1` off the bonds of `X`. -/
@@ -89,15 +108,11 @@ theorem IsPairSpaceConfigRep.toConfig_mem_complexified {C : CubeSystem} {Br : �
     {X : Finset (Site C.size)} {α₀ α₁ : ℝ} {q : PairOn N X} {U : SupportField G X}
     {A' : Form1 N C.size} (hq : IsPairSpaceConfigRep C G Br j α₀ α₁ q U A') (hG : G.LieInput)
     (hComplex : G.carrier ≤ G.complexified) (μ : Fin 4) (x : Site C.size) :
-    q.toConfig μ x ∈ G.complexified := by
-  by_cases hb : (μ, x) ∈ bondsIn X
-  · rw [hq.toConfig_eq hb]
-    exact G.complexified.mul_mem (Subgroup.subset_closure ⟨(C.spacing 0 : ℂ) • A' μ x,
-      (G.lieCSubmodule hG).smul_mem _ (hq.form_mem _ hb), by rw [mul_smul]⟩)
-      (hComplex ((U.extend 1) μ x).2)
-  · have h1 : q.toConfig μ x = 1 := by simp [PairOn.toConfig, hb]
-    rw [h1]
-    exact G.complexified.one_mem
+    q.toConfig μ x ∈ G.complexified :=
+  PairOn.toConfig_mem (fun b ↦ by
+    rw [← PairOn.toConfig_of_mem q b.2, hq.toConfig_eq b.2]
+    exact G.complexified.mul_mem (expU_I_mul_smul_mem_complexified hG _ (hq.form_mem _ b.2))
+      (hComplex ((U.extend 1) b.1.1 b.1.2).2)) μ x
 
 /-- **Every second entry on the empty set is of every size**, with the zero forms: the conditions
 of `def:local-divergence-form` are at the sites, plaquettes and interior bonds of `X`. -/

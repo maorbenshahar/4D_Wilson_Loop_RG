@@ -465,21 +465,15 @@ theorem IsLayerPairRep.congr_pair {βd Br : ℝ} {Ω : ℕ → Finset (Site C.si
 
 /-- **The configuration `𝐔 = e^{iaA'}U` has its values in `G^c`** (Core, `def:pair-space`,
 `def:evaluation-pairs`), for `A'` with values in `𝔤^c` on the bonds of `X`, a gauge field `U`, and
-`G ⊂ G^c`; it is `1` off the bonds of `X`.  (`IsPairSpaceConfigRep.toConfig_mem_complexified` is
-the same argument for the representatives of `def:pair-space`.) -/
+`G ⊂ G^c`; it is `1` off the bonds of `X` (`PairOn.toConfig_mem`). -/
 theorem PairOn.toConfig_mem_complexified_of_eq {n : ℕ} [NeZero n] {X : Finset (Site n)}
     {q : PairOn N X} {U : SupportField G X} {A' : Form1 N n} {a : ℝ} (hG : G.LieInput)
     (hComplex : G.carrier ≤ G.complexified)
     (heq : ∀ b, q.U b = expU ((I * a) • A' b.1.1 b.1.2) * (U b : GLN))
     (hA : ∀ b ∈ bondsIn X, A' b.1 b.2 ∈ G.lieC) (μ : Fin 4) (x : Site n) :
-    q.toConfig μ x ∈ G.complexified := by
-  by_cases hb : (μ, x) ∈ bondsIn X
-  · rw [PairOn.toConfig_of_mem _ hb, heq]
-    exact G.complexified.mul_mem (Subgroup.subset_closure ⟨(a : ℂ) • A' μ x,
-      (G.lieCSubmodule hG).smul_mem _ (hA _ hb), by rw [mul_smul]⟩) (hComplex (U ⟨(μ, x), hb⟩).2)
-  · have h1 : q.toConfig μ x = 1 := by simp [PairOn.toConfig, hb]
-    rw [h1]
-    exact G.complexified.one_mem
+    q.toConfig μ x ∈ G.complexified :=
+  PairOn.toConfig_mem (fun b ↦ heq b ▸ G.complexified.mul_mem
+    (expU_I_mul_smul_mem_complexified hG _ (hA _ b.2)) (hComplex (U b).2)) μ x
 
 /-- **The configuration of a pair with the explicit conditions has its values in `G^c`**, for a
 connected group (`def:evaluation-pairs`: `𝐔 = e^{ia₀A'}U` with `A'` in `𝔤^c`). -/
@@ -495,13 +489,8 @@ theorem IsLayerPairRep.toConfig_mem_complexified [CompactSpace G.carrier]
 /-- **The configuration of a complex pair has its values in `G^c`**, as it is continued by `1`. -/
 theorem PairOn.MemComplexified.toConfig_mem {n : ℕ} [NeZero n] {X : Finset (Site n)}
     {q : PairOn N X} (hq : q.MemComplexified G) (μ : Fin 4) (x : Site n) :
-    q.toConfig μ x ∈ G.complexified := by
-  by_cases hb : (μ, x) ∈ bondsIn X
-  · rw [PairOn.toConfig_of_mem _ hb]
-    exact (hq _).1
-  · have h1 : q.toConfig μ x = 1 := by simp [PairOn.toConfig, hb]
-    rw [h1]
-    exact G.complexified.one_mem
+    q.toConfig μ x ∈ G.complexified :=
+  PairOn.toConfig_mem (fun b ↦ (hq b).1) μ x
 
 /-- **A pair with the explicit conditions is complex**, for a connected group
 (`def:evaluation-pairs`: `𝐔 = e^{ia₀A'}U` with `A'` in `𝔤^c`, and `𝐉` in `𝔤^c`). -/
