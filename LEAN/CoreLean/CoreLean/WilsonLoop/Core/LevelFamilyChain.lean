@@ -11,6 +11,7 @@ public import CoreLean.WilsonLoop.Core.JacobianLevelPassage
 public import CoreLean.WilsonLoop.Core.JacobianRatioBridge
 public import CoreLean.WilsonLoop.Core.LevelCubeSystem
 public import CoreLean.WilsonLoop.Core.LevelFamilyIdentity
+public import CoreLean.WilsonLoop.Core.LevelSmallFieldStep
 public import CoreLean.WilsonLoop.Core.LevelStepData
 public import CoreLean.WilsonLoop.Core.LinearisedFormBridge
 public import CoreLean.WilsonLoop.Core.LogNormalisation
@@ -424,8 +425,13 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   have _ := @exists_good_gridGood
   have _ := @exists_regularFamilyNumbers
   have _ := @ZeroCouplingSetting.hasNumbers_levelPairSetting
-  -- the step on the torus of the level as upstream's, at the trivial data for the families and at
-  -- the regular minimal configurations for the identity
+  -- upstream's `thm:small-field-step` at the levels of the tori of the chain, with one choice of
+  -- the numbers before the regime and of the constants in it: the step with the cut-off of the
+  -- construction for couplings and thresholds of a small step, whose potentials do not depend on
+  -- the torus; its couplings are formed with the old families, at the trivial data for the families
+  -- and at the regular minimal configurations for the identity
+  have _ := @ZeroCouplingSetting.exists_levelStepNumbers
+  have _ := @ZeroCouplingSetting.IsLevelStep.exists_fluctStep
   have _ := @ZeroCouplingSetting.eventually_exists_stepData_one
   have _ := @ZeroCouplingSetting.levelStepCouplings_withD
   -- and the hypotheses of the continuity in the couplings (`thm:small-field-step`(v))
