@@ -90,7 +90,7 @@ theorem cell_of_mem_Δy (D' : DomainSeq C.toScales C.eM C.eM_le_mT R₀) (p : BP
   let z : Site (C.toScales.cellNum 0) := (C.cells 0 (Nat.zero_le _)).cubeOf x
   have e : (C.cells 0 (Nat.zero_le _)).centre z = x := C.toScales.centre_cubeOf_zero x
   have hz : levelPoint D'.toSeqDom 0 (z.cast (D'.cellNum_eq_nn (Nat.zero_le _))) ∈ D'.toSeqDom.Δy p.val := by
-    rw [D'.levelPoint_cast (Nat.zero_le _), e, ← ef_cast D' x]
+    rw [D'.levelPoint_cast (Nat.zero_le _), e, ← D'.ef_cast_eq_emb x]
     exact hx
   have h1 := D'.sc_centre_of_levelPoint_mem_Δy p (Nat.zero_le _) z hz
   have h2 := D'.centre_mem_sites_of_levelPoint_mem_Δy p (Nat.zero_le _) z hz
@@ -133,7 +133,7 @@ theorem oldScale_le_topLayer {mw : ℕ} (hmw' : mw ≤ (oldSeq D.toSeqDom n).mM)
   by_cases hin : i ≤ n
   · rw [truncate_Ω_of_le hin]
     have h5 : (oldSeq D.toSeqDom n).Ω i = D.toSeqDom.Ω i := ite_eq_left hin
-    rw [h5, ef_cast] at h4
+    rw [h5, DomainSeq.ef_cast_eq_emb] at h4
     exact D.emb_mem_toSeqDom_Ω.1 h4
   · have h5 : (oldSeq D.toSeqDom n).Ω i = ∅ := ite_eq_right hin
     rw [h5] at h4

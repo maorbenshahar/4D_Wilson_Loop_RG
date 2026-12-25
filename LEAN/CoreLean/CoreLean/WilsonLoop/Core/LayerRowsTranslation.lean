@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
 public import CoreLean.WilsonLoop.Core.FormPullback
+public import CoreLean.WilsonLoop.Core.SequenceSiteDistance
 public import CoreLean.WilsonLoop.Core.SequenceTranslation
 public import CoreLean.WilsonLoop.Core.TorusSequenceIsoData
 
@@ -84,7 +85,7 @@ variable {N : ℕ} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
 theorem ef_cast_centre_mem_TL (D : DomainSeq S e he R) {j : ℕ} (hj : j ≤ S.k)
     (a : Site (S.cellNum j)) :
     D.toSeqDom.ef (((S.cells j hj).centre a).cast D.size_eq_N0) ∈ D.toSeqDom.TL j := by
-  rw [ef_eq_emb, Site.cast_cast, Site.cast_rfl]
+  rw [ef_cast_eq_emb]
   exact Scales.emb_mem_T_iff.2 (CubeGrid.inLat_centre (g := S.cells j hj) rfl a)
 
 /-- **The translation of the level `j` of the centre of a cell `a` of `T^{(j)}` is `a`**
@@ -93,7 +94,7 @@ theorem levelTrans_cast_centre (D : DomainSeq S e he R) {j : ℕ} (hj : j ≤ S.
     (a : Site (S.cellNum j)) :
     levelTrans D.toSeqDom j (((S.cells j hj).centre a).cast D.size_eq_N0) =
       a.cast (Scales.cellNum_eq_nn hj) := by
-  rw [levelTrans, ef_eq_emb, Site.cast_cast, Site.cast_rfl, D.crd_emb_centre hj]
+  rw [levelTrans, ef_cast_eq_emb, D.crd_emb_centre hj]
 
 variable {D : DomainSeq S e he R}
 

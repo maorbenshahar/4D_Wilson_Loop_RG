@@ -4,16 +4,22 @@ public import CoreLean.SFIMSBounds
 public import CoreLean.WilsonLoop.Core.SequenceSiteDistance
 
 /-!
-# The distance of a sequence of domains across its layers — `lem:distance`(ii)
+# The weighted distance out of a set and through the layers below it
 
 The weighted distance of a sequence of domains (Core, `def:distance`) is at least the distance in
 the unit `a_n` of the last scale `n` of the sequence, and at least `RM` for every layer which a path
-has to cross (`lem:distance`(ii)).  This file adds the two bounds: a path from a site of a set `A`
-of a small scale to a site outside `A`, where the sites next to `A` lie in the last domain `Ω_n`,
-crosses the layers before it leaves `A`, and in these layers its length is measured in the units
-`a_i ≤ a_n / L`, so that the crossing costs `(1 - L⁻¹) RM` for every layer in addition to the
-distance in the unit `a_n`.  The Core uses the sum in the proof of `lem:old-region-configuration`
-("`d'(y, S) ≥ LMR_{h+1} - 2 + 27 M_c max {h - j - 2, 0}` by Lemma `lem:distance`(ii)").
+has to cross (`lem:distance`(ii), upstream's `wdist_ge_layers`). This file adds the two bounds: a
+path from a site of a set `A` of a small scale to a site outside `A`, where the sites next to `A`
+lie in the last domain `Ω_n`, crosses the layers before it leaves `A`, and in these layers its
+length is measured in the units `a_i ≤ a_n / L`, so that the crossing costs `(1 - L⁻¹) RM` for every
+layer in addition to the distance in the unit `a_n`. The Core uses the sum in the proof of
+`lem:old-region-configuration` ("`d'(y, S) ≥ LMR_{h+1} - 2 + 27 M_c max {h - j - 2, 0}` by Lemma
+`lem:distance`(ii)").
+
+`wdist_ge_ball_add_layers` (`Core/LayerDistance.lean`) is the other combined bound: there the path
+starts in the layer `n`, at the centre of a ball in `Ω_n`, so that the two parts of its length lie
+one after the other and nothing is lost.  Here the path starts in the lower layers and the two
+parts overlap, which costs the factor `1 - L⁻¹` of the layers.
 
 ## Main statements
 
@@ -203,10 +209,8 @@ theorem dinf_div_pow_add_le_siteDist {A : Finset (Site S.size)} {j n : ℕ} (hnk
       exact Scales.mem_toTorus.2 ⟨v, hA u hu v hv huv, hvt⟩
   have hdist : (T.D.a n)⁻¹ * dist1 (S.emb x) (S.emb y) +
       (1 - (S.L : ℝ)⁻¹) * (T.RM * 1 * ((n : ℝ) - j - 1)) ≤ D.siteDist x y := by
-    have hcast : ∀ z : Site S.size, D.toSeqDom.ef (z.cast D.size_eq_N0) = S.emb z := fun z ↦ by
-      rw [D.ef_eq_emb, Site.cast_cast, Site.cast_rfl]
     have hd : D.siteDist x y = (wdist T.D (S.emb x) (S.emb y)).toReal := by
-      rw [siteDist, SeqDom.dF, hcast, hcast]
+      rw [siteDist, SeqDom.dF, ef_cast_eq_emb, ef_cast_eq_emb]
     rw [hd]
     exact (ENNReal.ofReal_le_iff_le_toReal (wdist_ne_top _ _ _)).1 (le_iInf hpath)
   refine le_trans (add_le_add ?_ ?_) hdist

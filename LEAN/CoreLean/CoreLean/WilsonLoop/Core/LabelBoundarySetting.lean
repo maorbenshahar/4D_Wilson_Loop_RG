@@ -146,7 +146,7 @@ theorem boundarySetting (ℓ : Label C n) (hL : 15 ≤ C.L) (hR : ∀ i ≤ n + 
   pair := hpair
   layer i _ x hx := by
     obtain ⟨y, rfl⟩ := exists_cast_eq D x
-    have h1 : y ∈ (τ i).dom := Scales.emb_mem_toTorus.1 (ef_cast D y ▸ hx)
+    have h1 : y ∈ (τ i).dom := Scales.emb_mem_toTorus.1 (D.ef_cast_eq_emb y ▸ hx)
     exact DomainSeq.oldScale_le_topLayer hmw' hC h1
   term := hterm
   w_nonneg := hw
