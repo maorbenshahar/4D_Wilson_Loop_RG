@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.AdmissibleSystem
 public import CoreLean.WilsonLoop.Geometry
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
@@ -81,6 +82,7 @@ structure ClassParameterConstants (A₁ p₀ : ℝ) where
   /-- The constant `C` of `τ̂_k² = max(τ_k², C ρ̂_k)`. -/
   Cτhat : ℝ
   Cτ_nonneg : 0 ≤ Cτ
+  cτ_pos : 0 < cτ
   Cρ_nonneg : 0 ≤ Cρ
   Ct_nonneg : 0 ≤ Ct
   Cρhat_nonneg : 0 ≤ Cρhat
@@ -89,6 +91,12 @@ structure ClassParameterConstants (A₁ p₀ : ℝ) where
 /-- **The radius of the fluctuation cutoff in units of the coupling** ([WL], before
 `eq:class-parameters`): `r(g) = A₁ (log g⁻²)^{p₀}`. -/
 def cutoffRadius (A₁ p₀ g : ℝ) : ℝ := A₁ * Real.log (g ^ 2)⁻¹ ^ p₀
+
+/-- **The cutoff in units of the coupling is the threshold of the construction**: `g r(g)` is the
+threshold `A₁ g (log g⁻²)^{p₀}` (`couplingThreshold`, the threshold `ϑ` of the construction). -/
+theorem mul_cutoffRadius (A₁ p₀ g : ℝ) : g * cutoffRadius A₁ p₀ g = couplingThreshold A₁ p₀ g := by
+  rw [cutoffRadius, couplingThreshold, zpow_neg, zpow_ofNat]
+  ring
 
 namespace ClassParameterConstants
 
@@ -111,7 +119,8 @@ def rhoHat (g : ℝ) : ℝ := P.Cρhat * P.rho g
 def tauHatSq (g : ℝ) : ℝ := max (P.tau g ^ 2) (P.Cτhat * P.rhoHat g)
 
 /-- **The amplitude of the step `j ≥ 1`** ([WL] `def:amplitude`, `eq:amplitude`):
-`𝔞_j = max(τ_{j-1}², 2 ρ_j)`, for the couplings `g_j` of the run. -/
+`𝔞_j = max(τ_{j-1}², 2 ρ_j)`, for the couplings `g_j` of the run.  The value at `j = 0` (where
+`j - 1 = 0`) is not used: the remainders are those of the steps `j ≥ 1`. -/
 def amplitude (g : ℕ → ℝ) (j : ℕ) : ℝ := max (P.tau (g (j - 1)) ^ 2) (2 * P.rho (g j))
 
 theorem rho_nonneg (g : ℝ) : 0 ≤ P.rho g :=
@@ -140,7 +149,9 @@ theorem rAmplitude_nonneg (cstar pstar g : ℝ) : 0 ≤ rAmplitude cstar pstar g
 comparison of two tori, `eq:torus-limit`), `C_cr` and `ν_×` (the cross exponent,
 `eq:cross-exponent`), `C^R_E`, `c^R_E` and `C^{𝐑×}_E` (`prop:r-flat-part`), the unit constant `u_⋆`
 of the groups which the `𝐑`-operation makes, and the constant `c_⋆` of `𝔢̄(g)`; its exponent
-`p_⋆ = 2 p₁ - 14 r` is that of the construction. -/
+`p_⋆ = 2 p₁ - 14 r` is that of the construction.  The rates are positive and `u_⋆ ≥ 1`, as in
+[WL]; for the groups of the term the bound of `def:dressed-loop`(vii) holds with `u_⋆ = 1`
+(`Proof/DressedLoop.lean`), and a fortiori with any `u_⋆ ≥ 1`. -/
 structure StepRemainderConstants where
   /-- `C^𝒦_E`. -/
   CEK : ℝ
@@ -169,6 +180,12 @@ structure StepRemainderConstants where
   Ccr_nonneg : 0 ≤ Ccr
   CER_nonneg : 0 ≤ CER
   CERx_nonneg : 0 ≤ CERx
+  cET_pos : 0 < cET
+  cZ_pos : 0 < cZ
+  νx_pos : 0 < νx
+  cER_pos : 0 < cER
+  cstar_pos : 0 < cstar
+  one_le_uStar : 1 ≤ uStar
 
 /-- **The numbers of the step `j` which enter its remainder** ([WL] `eq:step-remainder`): the
 amplitude `𝔞_j`, the perimeters `P_{j-1}(𝒞)` and `P_j(𝒞)` and the corner isolations `r_{j-1}(𝒞)`,
