@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.AxialTransport
 public import CoreLean.WilsonLoop.Core.CubeLayers
 public import CoreLean.WilsonLoop.Core.DeviationTest
 public import CoreLean.WilsonLoop.Core.StepRegions
+public import CoreLean.WilsonLoop.Core.WallConnectedSets
 
 /-!
 # The region of small fields of a step as a function of the fluctuation field
@@ -360,66 +361,6 @@ theorem cascadeRegion_failingBonds_eq_of_forall_fluctTestBonds
     · simp [e]
     · simp [h₁, h₂]
 
-private theorem linked_box_to_origin {m : ℕ} [NeZero m] {a : Fin 4 → ZMod m} {l : Fin 4 → ℕ}
-    {c : Fin 4 → ZMod m} (hc : c ∈ box a l) : Linked (box a l) c a := by
-  suffices ∀ k, ∀ c ∈ box a l, (∑ μ : Fin 4, (c μ - a μ).val) = k → Linked (box a l) c a from
-    this _ c hc rfl
-  intro k
-  induction k with
-  | zero =>
-    intro c _ hk
-    have hca : c = a := funext fun μ ↦ by
-      have h0 : (c μ - a μ).val = 0 :=
-        (Finset.sum_eq_zero_iff.1 hk) μ (Finset.mem_univ μ)
-      exact sub_eq_zero.1 ((ZMod.val_eq_zero _).1 h0)
-    subst hca
-    exact Relation.ReflTransGen.refl
-  | succ k ih =>
-    intro c hc hk
-    obtain ⟨μ, hμ⟩ : ∃ μ : Fin 4, 0 < (c μ - a μ).val := by
-      by_contra! h
-      have h0 : ∑ μ : Fin 4, (c μ - a μ).val = 0 :=
-        Finset.sum_eq_zero fun μ _ ↦ Nat.eq_zero_of_le_zero (h μ)
-      omega
-    let c' : Fin 4 → ZMod m := c - Pi.single μ 1
-    have hsub_eq : c' μ - a μ = (((c μ - a μ).val - 1 : ℕ) : ZMod m) := by
-      rw [Nat.cast_sub (Nat.succ_le_of_lt hμ), Nat.cast_one, ZMod.natCast_zmod_val]
-      simp [c']
-      ring
-    have hval_lt : (c μ - a μ).val - 1 < m := Nat.lt_of_le_of_lt (Nat.sub_le _ _) (ZMod.val_lt _)
-    have hval' : (c' μ - a μ).val = (c μ - a μ).val - 1 := by
-      rw [hsub_eq, ZMod.val_natCast_of_lt hval_lt]
-    have hc' : c' ∈ box a l := mem_box.2 fun ν ↦ by
-      by_cases hν : ν = μ
-      · subst hν
-        rw [mem_arc, hval']
-        exact lt_of_lt_of_le (Nat.sub_lt hμ Nat.one_pos) (mem_arc.1 (mem_box.1 hc ν)).le
-      · have : c' ν = c ν := by simp [c', Pi.single_eq_of_ne hν]
-        rw [this]
-        exact mem_box.1 hc ν
-    have hne : c ≠ c' := fun h ↦ by
-      have h1 := congrArg (fun f ↦ (f μ - a μ).val) h
-      rw [hval'] at h1
-      omega
-    have hadj : (wallGraph (ZMod m)).Adj c c' := ⟨hne, (μ, false), rfl⟩
-    have hsum : (∑ ν : Fin 4, (c' ν - a ν).val) = k := by
-      have hsplit : ∀ f : Fin 4 → ℕ,
-          (∑ ν : Fin 4, f ν) = f μ + ∑ ν ∈ Finset.univ.erase μ, f ν := fun f ↦
-        (Finset.add_sum_erase Finset.univ f (Finset.mem_univ μ)).symm
-      rw [hsplit] at hk
-      rw [hsplit]
-      have herase : ∑ ν ∈ Finset.univ.erase μ, (c' ν - a ν).val =
-          ∑ ν ∈ Finset.univ.erase μ, (c ν - a ν).val :=
-        Finset.sum_congr rfl fun ν hν ↦ by
-          simp [c', Pi.single_eq_of_ne (Finset.ne_of_mem_erase hν)]
-      rw [herase, hval']
-      omega
-    exact Relation.ReflTransGen.head ⟨hadj, hc, hc'⟩ (ih c' hc' hsum)
-
-private theorem linked_box {m : ℕ} [NeZero m] {a : Fin 4 → ZMod m} {l : Fin 4 → ℕ}
-    {c d : Fin 4 → ZMod m} (hc : c ∈ box a l) (hd : d ∈ box a l) : Linked (box a l) c d :=
-  (linked_box_to_origin hc).trans (linked_box_to_origin hd).symm
-
 private theorem exists_linked_cascade_sdiff {m : ℕ} [NeZero m] (w : ℕ)
     (bad : Finset (Fin 4 → ZMod m) → Finset (Fin 4 → ZMod m))
     (Λ0 : Finset (Fin 4 → ZMod m)) :
@@ -470,7 +411,7 @@ private theorem exists_linked_cascade_sdiff {m : ℕ} [NeZero m] (w : ℕ)
           rw [mem_compl, fill, mem_sdiff]
           exact fun ⟨_, hnr⟩ ↦ hnr (mem_biUnion.2 ⟨_, hKf, hr⟩)
         obtain ⟨d, hd, hqd⟩ := hA q hqA
-        exact ⟨d, hd, ((linked_box hpK hqK).mono hhull_sub).trans (hqd.mono hAf)⟩
+        exact ⟨d, hd, (((isConn_box ⟨p, hpK⟩).linked hpK hqK).mono hhull_sub).trans (hqd.mono hAf)⟩
   intro k q hq
   by_cases hqe : q ∈ enlarge (bad (cascade w bad Λ0 k))
   · exact ⟨q, Or.inr ⟨k, le_rfl, hqe⟩, Relation.ReflTransGen.refl⟩
