@@ -891,6 +891,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @MinimiserConstants.IsBoxGeneralConstants.exists_boxPairBackground_near
   -- the minimiser of the box at a pair is near that of the box (prop:box-pair(ii))
   have _ := @MinimiserConstants.IsBoxLandauConstants.exists_boxPairConfig_near
+  -- the form and the gauge transformation at a pair are small, and the objects are defined
+  -- (prop:box-pair(iii))
+  have _ := @MinimiserConstants.IsBoxLandauConstants.exists_boxPairForm_near
   -- the four objects of the box at a pair are holomorphic
   have _ := @CubeTestParams.IsBoxPairDefined.analyticAt_boxPairReference.{0}
   sorry
