@@ -81,6 +81,20 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
+-- TODO(move): next to `DomainSeq.MinimiserUniquenessHyp.isMinimal_axialMinimiser`, in
+-- `Core/AxialMinimiser.lean`.
+/-- **The measurable minimiser is minimal** for regular data (`thm:minimiser`(i)): it is the axial
+minimiser (`measurableAxialMinimiser_eq`), which is minimal (`isMinimal_axialMinimiser`). -/
+theorem DomainSeq.MinimiserUniquenessHyp.isMinimal_measurableAxialMinimiser [NeZero N]
+    {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {S : Scales}
+    {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
+    {W : Finset (Site S.size)} {hG : G.LieInput} {a₀v a₁v B₃ : ℝ}
+    (H : D.MinimiserUniquenessHyp hr W hG a₀v a₁v B₃) (𝔱 : TransportRule G S) {V : Data G S}
+    (hV : IsRegularData hr D W V a₁v) :
+    IsMinimal hr D W hG a₀v V (measurableAxialMinimiser hr D W hG 𝔱 a₀v a₁v V) := by
+  rw [H.measurableAxialMinimiser_eq]
+  exact H.isMinimal_axialMinimiser 𝔱 hV
+
 /-! ### The smallness of the critical expansion -/
 
 /-- **The numbers of `lem:critical-expansion`** (Core): `a₅` of `thm:critical`, `c'₄` of
@@ -195,22 +209,36 @@ variable {ρ : ℓ.RChoice} (hρ : ρ.TreatsSmallOld P)
 
 /-- **The hypotheses (H1)–(H3) of the identities of the chain** (Core, before
 `prop:chain-identities`), for the operation `ρ` whose treated components `𝒳` are small and old,
-the data `V = V''` of the term, the reference data `W₀` of the boxes, the box background `V^r_Λ`
-and the field `V_n` after the operation; with the number `ε_⋆` of `lem:two-minimisers`, the number
-`C_d` of `thm:background-field` and the numbers `K` of `lem:critical-expansion`.
+the data `V = V''` of the term, data `W₀` (to be the reference data of the boxes), the box
+background `V^r_Λ` and the field `V_n` after the operation; with the number `ε_⋆` of
+`lem:two-minimisers`, the number `C_d` of `thm:background-field` and the numbers `K` of
+`lem:critical-expansion`.
 * (H1) `0 < ε₁ ≤ ε_⋆`; the data `𝖵^c`, `𝖵^Λ`, `𝖵^n` are regular with `ε₁` for the cut and the new
   sequence on their supports `W⁺` and `W⁺ ∪ 𝒵`; the averages `𝖵^Λ_𝒴` of `U_{n,Λ}` are regular with
-  `ε₁` for the outer part of the cut sequence on `𝒴`.
+  `ε₁` for the outer part of the cut sequence on `𝒴 ∩ W⁺`.
 * (H2) `‖B_Λ(c)‖ ≤ C_d ε₁` on the bonds of `T^{(n)}` with an end in `Λ_𝒳`, and `‖B_1(c)‖ ≤ C_d ε₁`
   on the bonds of the layers of the outer part.
 * (H3) `α₀`, `α₁` satisfy `eq:critical-expansion-smallness`, and `U_{1,2}` lies in the set `𝔘(α₀)`
-  of the old sequence on `W⁺`. -/
+  of the old sequence on `W⁺`.
+
+**The constants.**  `ε_⋆`, `C_d` and `K` are parameters here, and `ε_⋆ ≤ a^v_1` (a property of the
+number of `lem:two-minimisers`) is a field.  The identities (i), (ii) take them from named
+properties of the constants of `lem:two-minimisers`, `thm:background-field` and
+`lem:critical-expansion`, never as numbers quantified over all values.
+
+**The data on `𝒴`.**  (H1) calls `𝖵^Λ_𝒴` "data on `𝒴`"; `U_{n,Λ}` is formed on `W⁺ ∪ 𝒵` only, the
+data are not regular in the regions of large fields outside the first domain (`def:chain-members`),
+and the remark after `def:chain-members` gives the outer part the Dirichlet domain `𝒴 ∩ W`.  The
+regularity is asked on `𝒴 ∩ W⁺`. -/
 structure ChainHyp (εStar Cd : ℝ) (K : CriticalExpansionNumbers) (ε₁ α₀ α₁ : ℝ)
     (V W₀ : Data G C.toScales) (VΛ Vn : GField G (C.cellNum n)) : Prop where
   /-- (H1) `ε₁ > 0`. -/
   ε₁_pos : 0 < ε₁
   /-- (H1) `ε₁ ≤ ε_⋆`, so that `thm:background-field` holds with `ε₁`. -/
   ε₁_le : ε₁ ≤ εStar
+  /-- `ε_⋆ ≤ a^v_1`: the number `ε_⋆ = a^v_1 R₂M₁/(40 M_c C'_d)` of `lem:two-minimisers`, with
+  `R₂M₁ ≤ 40 M_c C'_d`. -/
+  εStar_le : εStar ≤ 𝔟.a₁v
   /-- (H1) `𝖵^c` is regular with `ε₁` for the cut sequence on `W⁺`. -/
   isRegularData_cut : IsRegularData 𝔟.hr (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le)
     ℓ.supportPlus (ℓ.chainCutData P ρ.treated V W₀) ε₁
@@ -220,9 +248,9 @@ structure ChainHyp (εStar Cd : ℝ) (K : CriticalExpansionNumbers) (ε₁ α₀
   /-- (H1) `𝖵^n` is regular with `ε₁` for the new sequence on `W⁺ ∪ 𝒵`. -/
   isRegularData_new : IsRegularData 𝔟.hr (hρ.chainNewSeq hL) (ℓ.chainNewSupport ρ.treated)
     (ρ.newData V Vn) ε₁
-  /-- (H1) `𝖵^Λ_𝒴` is regular with `ε₁` for the outer part of the cut sequence on `𝒴`. -/
+  /-- (H1) `𝖵^Λ_𝒴` is regular with `ε₁` for the outer part of the cut sequence on `𝒴 ∩ W⁺`. -/
   isRegularData_outer : IsRegularData 𝔟.hr (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le)
-    (ℓ.chainOuterRegion P ρ.treated) (hρ.chainOuterAverages 𝔟 hL V VΛ) ε₁
+    (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus) (hρ.chainOuterAverages 𝔟 hL V VΛ) ε₁
   /-- (H2) `‖B_Λ(c)‖ ≤ C_d ε₁` on the bonds of `T^{(n)}` with an end in `Λ_𝒳`. -/
   norm_boxField_le : ∀ b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P ρ.treated),
     ‖bondLog Vn VΛ b‖ ≤ Cd * ε₁
@@ -241,43 +269,43 @@ variable {hρ 𝔟 hL} {εStar Cd : ℝ} {K : CriticalExpansionNumbers} {ε₁ �
 
 namespace ChainHyp
 
-variable [NeZero N] (H : ρ.ChainHyp 𝔟 hL hρ εStar Cd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+variable (H : ρ.ChainHyp 𝔟 hL hρ εStar Cd K ε₁ α₀ α₁ V W₀ VΛ Vn)
 include H
 
+/-- `ε₁ ≤ a^v_1`, as `ε₁ ≤ ε_⋆ ≤ a^v_1`. -/
+theorem ε₁_le_a₁v : ε₁ ≤ 𝔟.a₁v :=
+  H.ε₁_le.trans H.εStar_le
+
+variable [NeZero N]
+
 /-- **`U_{1,2}` is a minimal configuration of the cut sequence for `𝖵^c`** (Core,
-`prop:chain-identities`, "the three members are defined"), by (H1) and `thm:minimiser` on `W⁺`,
-for `ε₁ ≤ a^v_1`. -/
+`prop:chain-identities`, "the three members are defined"), by (H1) and `thm:minimiser` on `W⁺`. -/
 theorem isMinimal_chainCutMember
     (HU : (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
-      ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃) (hε₁ : ε₁ ≤ 𝔟.a₁v) :
+      ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃) :
     IsMinimal 𝔟.hr (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le) ℓ.supportPlus 𝔟.hG 𝔟.a₀v
-      (ℓ.chainCutData P ρ.treated V W₀) (hρ.chainCutMember 𝔟 hL V W₀) := by
-  unfold AreSmallOld.chainCutMember
-  rw [HU.measurableAxialMinimiser_eq]
-  exact HU.isMinimal_axialMinimiser _ (H.isRegularData_cut.mono hε₁)
+      (ℓ.chainCutData P ρ.treated V W₀) (hρ.chainCutMember 𝔟 hL V W₀) :=
+  HU.isMinimal_measurableAxialMinimiser _ (H.isRegularData_cut.mono H.ε₁_le_a₁v)
 
 /-- **`U_{n,Λ}` is a minimal configuration of the new sequence for `𝖵^Λ`** (Core,
 `prop:chain-identities`, "the three members are defined"), by (H1) and `thm:minimiser` on
-`W⁺ ∪ 𝒵`, for `ε₁ ≤ a^v_1`. -/
+`W⁺ ∪ 𝒵`. -/
 theorem isMinimal_chainBoxMember
     (HU : (hρ.chainNewSeq hL).MinimiserUniquenessHyp 𝔟.hr (ℓ.chainNewSupport ρ.treated) 𝔟.hG
-      𝔟.a₀v 𝔟.a₁v B₃) (hε₁ : ε₁ ≤ 𝔟.a₁v) :
+      𝔟.a₀v 𝔟.a₁v B₃) :
     IsMinimal 𝔟.hr (hρ.chainNewSeq hL) (ℓ.chainNewSupport ρ.treated) 𝔟.hG 𝔟.a₀v
-      (ℓ.chainBoxData P ρ.treated V VΛ) (hρ.chainBoxMember 𝔟 hL V VΛ) := by
-  unfold AreSmallOld.chainBoxMember
-  rw [HU.measurableAxialMinimiser_eq]
-  exact HU.isMinimal_axialMinimiser _ (H.isRegularData_box.mono hε₁)
+      (ℓ.chainBoxData P ρ.treated V VΛ) (hρ.chainBoxMember 𝔟 hL V VΛ) :=
+  HU.isMinimal_measurableAxialMinimiser _ (H.isRegularData_box.mono H.ε₁_le_a₁v)
 
 /-- **`U_n` is a minimal configuration of the new sequence for `𝖵^n`** (Core,
 `prop:chain-identities`, "the three members are defined"), by (H1) and `thm:minimiser` on
-`W⁺ ∪ 𝒵`, for `ε₁ ≤ a^v_1`. -/
+`W⁺ ∪ 𝒵`. -/
 theorem isMinimal_chainNewMember
     (HU : (hρ.chainNewSeq hL).MinimiserUniquenessHyp 𝔟.hr (ℓ.chainNewSupport ρ.treated) 𝔟.hG
-      𝔟.a₀v 𝔟.a₁v B₃) (hε₁ : ε₁ ≤ 𝔟.a₁v) :
+      𝔟.a₀v 𝔟.a₁v B₃) :
     IsMinimal 𝔟.hr (hρ.chainNewSeq hL) (ℓ.chainNewSupport ρ.treated) 𝔟.hG 𝔟.a₀v
-      (ρ.newData V Vn) (ρ.chainNewMember 𝔟 hL hρ V Vn) := by
-  rw [RChoice.chainNewMember, HU.measurableAxialMinimiser_eq]
-  exact HU.isMinimal_axialMinimiser _ (H.isRegularData_new.mono hε₁)
+      (ρ.newData V Vn) (ρ.chainNewMember 𝔟 hL hρ V Vn) :=
+  HU.isMinimal_measurableAxialMinimiser _ (H.isRegularData_new.mono H.ε₁_le_a₁v)
 
 end ChainHyp
 
