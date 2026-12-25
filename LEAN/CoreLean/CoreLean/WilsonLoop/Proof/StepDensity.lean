@@ -81,8 +81,9 @@ construction (`RunData`): they are interfaces to the Core's sections "The Step o
   (`Density.IsStepFamilies.add_ofPolymer`), and does not determine its coefficient.  The statements
   which read that coefficient take it from the family which the step gives.  Both families are
   real, as in the proof of `thm:inductive` ("Real terms"): the total of the first is the real step
-  functional up to a constant, and that of the second is real at the minimal configurations by a
-  clause of the characterisation; so both coefficients are real
+  functional up to a constant, and that of the second is real at the minimal configurations up to
+  a constant by a clause of the characterisation (`thm:collected-step`(iii)); so both
+  coefficients are real
   (`Density.IsStepFamilies.im_familyCoeff_first`, `Density.IsStepFamilies.im_familyCoeff_second`).
 * **The coefficients of the new scale are free.**  The factor `F_{n+1}` compensates exactly the
   term `−(β_{n+1} + β^c_{n+1}) A(φ_{n+1}, U_{n+1})` of the effective action of `F_{n+1} T ϱ_n`, so
@@ -458,10 +459,13 @@ structure IsConstructionDensity (c : DensityConstants C G) (S : DensitySpaces N 
   divided equally among the points, plus the collected families of the `𝐑`-terms of the scales
   `j` with `m_j = n + 1`, for the radii of the collection of `c` and the families of `𝐑`-terms of
   every term of `ϱ_n` (the Core takes them the same for all labels);
-* `𝐄^{(n+1)}_c` is real: its total at the minimal configurations `U_{n+1}(e^{iB})` is real for `B`
-  near `0`.  The proof of `thm:inductive` ("Real terms") takes the real version
-  `F_r(q) = ½(F(q) + conj F(q̄))` of every new term, which is real at the real pairs, among them the
-  pairs of the minimal configurations of real data; so `β(𝐄^{(n+1)}_c)` is real
+* `𝐄^{(n+1)}_c` is real up to a constant: its total `s(B)` at the minimal configurations
+  `U_{n+1}(e^{iB})` has `s(B) − s(0)` real for the real `B` near `0` (`thm:collected-step`(iii),
+  "Reality"; the remark after `def:polarisation`).  The pairs of the minimal configurations of
+  small real data are real pairs in the domains of the terms (`lem:minimal-sums`(i), (ii)), and
+  the proof of `thm:inductive` ("Real terms") takes the real version
+  `F_r(q) = ½(F(q) + conj F(q̄))` of every new term, which is real at the real pairs; so the
+  hypotheses of `thm:collected-step`(iii) hold at every order.  Hence `β(𝐄^{(n+1)}_c)` is real
   (`im_familyCoeff_second`), as the remark after `def:reference-coefficient` needs for its real part
   to be a coefficient (`isRefCoeff_re_second`).
 
@@ -480,13 +484,13 @@ structure IsStepFamilies (c : DensityConstants C G) (ϱ : Density C G n)
       =ᶠ[𝓝 0] fun B ↦ (c.stepFunctional D₀.coupling D₀.β n hk B : ℂ) + a
   /-- `eq:collected-step`: `𝐄^{(n+1)}_c` is the second family of the step. -/
   secondFamily_eq : ∀ i, ∃ inc, Ec = CubeSystem.secondFamily c.collection (ϱ.term i).action.R hk inc
-  /-- The proof of `thm:inductive`, "Real terms": the total of `𝐄^{(n+1)}_c` at the minimal
-  configurations of real data near `0` is real. -/
-  secondTotal_real : ∀ᶠ B in 𝓝 0,
+  /-- `thm:collected-step`(iii), with the proof of `thm:inductive` ("Real terms"): the total of
+  `𝐄^{(n+1)}_c` at the minimal configurations of real data near `0` is real up to a constant. -/
+  secondTotal_real : ∃ a : ℂ, ∀ᶠ B in 𝓝 0,
     (haveI : NeZero c.minimiser.R₂ := ⟨c.minimiser.R₂_pos.ne'⟩
      Ec.torusTotal (C.spacing 0 : ℂ) c.hG
       (torusMovedMinimiser c.hr c.hG C.toScales c.eMc c.heMc c.minimiser.R₂ c.a₀v c.a₁v n hk)
-      B).im = 0
+      B - a).im = 0
 
 namespace IsStepFamilies
 
@@ -520,11 +524,15 @@ theorem im_familyCoeff_first (h : ϱ.IsStepFamilies c D₀ hk E Ec) : (c.familyC
 
 /-- **The coefficient of the second family of the step is real** (Core, the proof of
 `thm:inductive`, "Real terms": "Theorems `small-field-step`(iv) and `collected-step`(iii) now give
-real moments"): its total at the minimal configurations is real near `0` (`secondTotal_real`,
+real moments"): its total at the minimal configurations is real near `0` up to a constant
+(`secondTotal_real`), which the coefficient does not see (`polarisationBeta_add_const`,
 `im_polarisationBeta_eq_zero`). -/
 theorem im_familyCoeff_second (h : ϱ.IsStepFamilies c D₀ hk E Ec) :
-    (c.familyCoeff hk Ec).im = 0 :=
-  im_polarisationBeta_eq_zero h.secondTotal_real
+    (c.familyCoeff hk Ec).im = 0 := by
+  obtain ⟨a, ha⟩ := h.secondTotal_real
+  rw [DensityConstants.familyCoeff, RegularFamily.minimalCoeff, RegularFamily.torusMoment,
+    ← polarisationBeta_add_const _ (-a)]
+  exact im_polarisationBeta_eq_zero (ha.mono fun B hB ↦ by rwa [← sub_eq_add_neg])
 
 /-- **The real part of the coefficient of the second family of the step is a coefficient of it with
 every reference length** (Core, the remark after `def:reference-coefficient`), for a nonnegative
@@ -553,8 +561,11 @@ theorem add_ofPolymer (h : ϱ.IsStepFamilies c D₀ hk E Ec)
     (hF : ∀ X q, (F X q).im = 0) :
     ϱ.IsStepFamilies c D₀ hk E (Ec + RegularFamily.ofPolymer _ F) where
   torusTotal_eq := h.torusTotal_eq
-  secondTotal_real := h.secondTotal_real.mono fun B hB ↦ by
-    rw [RegularFamily.torusTotal_add, Pi.add_apply, Complex.add_im, hB, zero_add]
+  secondTotal_real := by
+    obtain ⟨a, ha⟩ := h.secondTotal_real
+    refine ⟨a, ha.mono fun B hB ↦ ?_⟩
+    rw [RegularFamily.torusTotal_add, Pi.add_apply, add_sub_right_comm, Complex.add_im, hB,
+      zero_add]
     simp [RegularFamily.torusTotal, RegularFamily.sumIn, Complex.im_sum, hF]
   secondFamily_eq i := by
     obtain ⟨inc, hinc⟩ := h.secondFamily_eq i
