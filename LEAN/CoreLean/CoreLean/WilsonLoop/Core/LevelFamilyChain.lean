@@ -12,6 +12,7 @@ public import CoreLean.WilsonLoop.Core.LevelFamilyIdentity
 public import CoreLean.WilsonLoop.Core.LogNormalisation
 public import CoreLean.WilsonLoop.Core.OldFamilyChain
 public import CoreLean.WilsonLoop.Core.OldFamilyCoefficient
+public import CoreLean.WilsonLoop.Core.OldTermData
 public import CoreLean.WilsonLoop.Core.PairQuadAdmissible
 public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
 public import CoreLean.WilsonLoop.Core.RegularTermsAdd
@@ -350,6 +351,10 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   -- the coefficients `β_{i+1}` of the counterterms are coefficients of these old families (Core
   -- `def:reference-coefficient`) with the reference length `ℓ_𝕋/2`
   have _ := @exists_isRefCoefficient_isOldFamilyChain
+  -- the old terms of the step on the torus of the level as the data of upstream's
+  -- `thm:small-field-step`: the index set, the families of all orders and their coefficients
+  have _ := @ZeroCouplingSetting.isTorus_levelOldTermData
+  have _ := @ZeroCouplingSetting.exists_isRefCoefficient_oldRegularTerms
   sorry
 
 /-- **The families of the levels on the regular minimal configurations** (Core
