@@ -34,6 +34,7 @@ public import CoreLean.WilsonLoop.Core.StepLocality
 public import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
 public import CoreLean.WilsonLoop.Core.StepNumbersBound
 public import CoreLean.WilsonLoop.Core.StepZetaComponents
+public import CoreLean.WilsonLoop.Core.TreatedMeasure
 public import CoreLean.WilsonLoop.Core.ZoneRootConditions
 public import CoreLean.WilsonLoop.Proof.ConditionalWord
 public import CoreLean.WilsonLoop.Proof.ConstructionSystem
@@ -362,7 +363,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.rPrimeAt_apply_univ
   -- the gauge of the fluctuation field of the box exists, and the gauge transformations at the
   -- points of the layers do not change `χ'` (`def:box-fluctuation`(iv)): inputs of
-  -- `lem:box-tree-values`, `lem:box-test-action` and `def:component-measure`, not yet stated
+  -- `lem:box-tree-values` and `lem:box-test-action`, not yet stated
   have _ := @Label.IsSmallOld.isBoxTreeGauge_boxTreeGauge
   have _ := @Label.IsSmallOld.boxFluctuationTest_gauge_reference
   -- (β) eq:beta-definition: the moment of the step functional on the tori of the chain, from which
@@ -575,8 +576,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- cubes (lem:step-constant-locality)
   have _ := @CubeSystem.cascadeRegion_eq_iff_touchComponents
   have _ := @CubeSystem.pieceRegion_eq_iff_of_agree
-  -- the indicator of the region as a product over the components, and over the treated components
-  -- of a label (lem:region-components, def:component-measure)
+  -- the indicator of the region as a product over the components (lem:region-components)
   have _ := @CubeSystem.regionIndicator_eq_mul_prod_touchComponents
   have _ := @Label.AreSmallOld.regionIndicator_eq_mul_prod
   have _ := @Label.RegionsOfCubes.step
@@ -700,6 +700,19 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @DomainSeq.sum_one_add_siteDist_pow_mul_exp_le
   have _ := @DomainSeq.weightedSum_weightedSum_le
   have _ := @LocalisedSetting.exp_neg_siteDist_le
+  -- def:component-measure: the measure of a treated component, the masses of its factors, its
+  -- support, the integral over the disjoint union of the signed permutations, the integrals over
+  -- the old fields which are formed with it, its outer variables in the new terms of a step, and
+  -- its factors of the indicator of the region of a step
+  have _ := @Label.IsSmallOld.boxVariableMeasure_univ_le_one
+  have _ := @Label.stageVariableMeasure_univ
+  have _ := @Label.cplVariableMeasure_le
+  have _ := @Label.OldRegionFields.measure_le
+  have _ := @Label.OldRegionFields.ofComponentForm
+  have _ := @Label.IsSmallOld.ae_treatedMeasure
+  have _ := @DensityTerm.ComponentForm.ComponentIntegral.mass_ofTreatedMeasure
+  have _ := @CoreTerm.stepVarComponent_outer_eq_iff_mem_componentOuterBonds
+  have _ := @Label.AreSmallOld.regionIndicator_eq_mul_prod_outerVariableAt
   sorry
 
 end WilsonLoop
