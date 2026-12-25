@@ -26,6 +26,14 @@ the term of small fields, `ε_i(□; 𝕋, 𝕋)`, by at most `C_ε (1 + log g_{
   `stepConstantAt`; `C_ε` depends on them.
 * The regions `Ω`, `Λ` are arbitrary, and compared with any others: the counts are bounded by those
   of the whole torus.
+* The couplings `g ≤ ε ≤ ε_z = min {r_G, 2 r_σ/π}` of `lem:gauge-fixing-weight`(i) are less than
+  one, since `r_σ < log 2` (`IsHaarDensityRadius.two_mul_div_pi_lt_one`), so `log g⁻¹ > 0`.
+* **Debt: the last clause of the paragraph in the Core is not stated**, "the modulus of `c_Y` for a
+  second-class component `Y` is at most `C_ε (1 + log g_n⁻¹)` times the number of the bonds with an
+  end in its box".  `c_Y` is the constant which an operation subtracts from the number of a term
+  (`prop:operation-locality`), and the numbers of the terms after an operation are not formed yet;
+  the clause is to be stated once `c_Y` is defined with them.  The Core gives it the value of the
+  constant in `eq:box-density`, which is `Label.boxGaussianLog` here.
 
 ## References
 
@@ -46,12 +54,20 @@ open Cubes CubeGrid GaugeGroup
 
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {hG : G.LieInput}
 
+/-- The upper bound `2 r_σ/π` of the numbers `ε` of `lem:gauge-fixing-weight`(i) (Core) is less than
+one, as `r_σ < log 2`. -/
+theorem IsHaarDensityRadius.two_mul_div_pi_lt_one {r : ℝ} (hr : IsHaarDensityRadius hG r) :
+    2 * r / Real.pi < 1 := by
+  rw [div_lt_one Real.pi_pos]
+  linarith [hr.lt_log_two, Real.log_two_lt_d9, Real.pi_gt_three]
+
 /-- **`|log z(g, ε)| ≤ dim 𝔤 log g⁻¹ + C_z`** (Core, before `eq:step-numbers-bound`), with a number
-`C_z` which depends on the group only, for `0 < g ≤ 1` and `g ≤ ε ≤ ε_z`: both bounds of
-`lem:gauge-fixing-weight`(i) are a constant times `g^{dim 𝔤}`. -/
+`C_z` which depends on the group and the radii `r_G`, `r_σ` only, for `0 < g ≤ ε ≤ ε_z`,
+`ε_z = min {r_G, 2 r_σ/π}`: both bounds of `lem:gauge-fixing-weight`(i) are a constant times
+`g^{dim 𝔤}`. -/
 theorem exists_abs_log_gaugeNormalisation_le [NeZero N] {rG rσ : ℝ} (hrG : G.IsLogRadius rG)
     (hrσ : IsHaarDensityRadius hG rσ) :
-    ∃ Cz : ℝ, 0 ≤ Cz ∧ ∀ ⦃g ε : ℝ⦄, 0 < g → g ≤ 1 → g ≤ ε → ε ≤ min rG (2 * rσ / Real.pi) →
+    ∃ Cz : ℝ, 0 ≤ Cz ∧ ∀ ⦃g ε : ℝ⦄, 0 < g → g ≤ ε → ε ≤ min rG (2 * rσ / Real.pi) →
       |Real.log (gaugeNormalisation G g ε)| ≤
         Module.finrank ℝ (LieSpace hG) * Real.log g⁻¹ + Cz := by
   set d := Module.finrank ℝ (LieSpace hG)
@@ -65,7 +81,8 @@ theorem exists_abs_log_gaugeNormalisation_le [NeZero N] {rG rσ : ℝ} (hrG : G.
   set B := 2 * haarDensityZero hG * Real.sqrt (Real.pi ^ 3 / 2) ^ d with hB
   have hA₀ : 0 < A := by positivity
   have hB₀ : 0 < B := by positivity
-  refine ⟨|Real.log A| + |Real.log B|, by positivity, fun g ε hg hg₁ hgε hε ↦ ?_⟩
+  refine ⟨|Real.log A| + |Real.log B|, by positivity, fun g ε hg hgε hε ↦ ?_⟩
+  have hg₁ : g ≤ 1 := hgε.trans ((hε.trans (min_le_right _ _)).trans hrσ.two_mul_div_pi_lt_one.le)
   have h₁ : A * g ^ d ≤ gaugeNormalisation G g ε := gaugeNormalisation_ge hrG hrσ hg hgε hε
   have h₂ : gaugeNormalisation G g ε ≤ B * g ^ d := gaugeNormalisation_le hrG hrσ hg hgε hε
   have hgd : 0 < g ^ d := pow_pos hg d
@@ -81,32 +98,38 @@ theorem exists_abs_log_gaugeNormalisation_le [NeZero N] {rG rσ : ℝ} (hrG : G.
   · linarith [neg_abs_le (Real.log A), abs_nonneg (Real.log B)]
   · linarith [le_abs_self (Real.log B), abs_nonneg (Real.log A)]
 
-variable {C : CubeSystem} {n : ℕ} (hk : n < C.k)
+namespace Scales
 
-/-- **The points of `T^{(n)}` in a cube of `𝗌_{n+1}`** are `L⁴` times those of `T^{(n+1)}`. -/
-theorem card_pointsIn_sites_s (c : (C.s (n + 1) hk).Idx) :
-    #((C.cells n hk.le).pointsIn ((C.s (n + 1) hk).sites c)) =
-      C.L ^ 4 * #((C.cells (n + 1) hk).pointsIn ((C.s (n + 1) hk).sites c)) := by
-  have h₁ : (C.cells (n + 1) hk).side ∣ (C.s (n + 1) hk).side :=
-    ⟨C.L * C.M₂ * C.R (n + 1), by rw [C.s_side, Scales.cells_side, mul_comm]⟩
-  have h₀ : (C.cells n hk.le).side ∣ (C.cells (n + 1) hk).side :=
-    Scales.cells_side_dvd_cells _ _ n.le_succ
-  obtain ⟨q, hq⟩ := h₁
-  have hL : 0 < C.L ^ n := pow_pos C.L_pos n
+variable {S : Scales}
+
+/-- **The points of `T^{(n)}` in a cube** of a grid which the cells of `T^{(n+1)}` divide are `L⁴`
+times those of `T^{(n+1)}`. -/
+theorem card_pointsIn_sites_succ {n : ℕ} (hn : n + 1 ≤ S.k) {g : CubeGrid S.size}
+    (hg : (S.cells (n + 1) hn).side ∣ g.side) (c : g.Idx) :
+    #((S.cells n (n.le_succ.trans hn)).pointsIn (g.sites c)) =
+      S.L ^ 4 * #((S.cells (n + 1) hn).pointsIn (g.sites c)) := by
+  have h₀ : (S.cells n (n.le_succ.trans hn)).side ∣ (S.cells (n + 1) hn).side :=
+    cells_side_dvd_cells _ _ n.le_succ
+  obtain ⟨q, hq⟩ := hg
+  have hL : 0 < S.L ^ n := pow_pos S.L_pos n
   rw [← unionSites_singleton, card_pointsIn_unionSites (h₀.trans ⟨q, hq⟩),
-    card_pointsIn_unionSites ⟨q, hq⟩, hq, Nat.mul_div_cancel_left _ (C.cells (n + 1) hk).side_pos,
-    Scales.cells_side, Scales.cells_side,
-    show C.L ^ (n + 1) * q = C.L ^ n * (C.L * q) by ring, Nat.mul_div_cancel_left _ hL]
+    card_pointsIn_unionSites ⟨q, hq⟩, hq, Nat.mul_div_cancel_left _ (S.cells (n + 1) hn).side_pos,
+    cells_side, cells_side, show S.L ^ (n + 1) * q = S.L ^ n * (S.L * q) by ring,
+    Nat.mul_div_cancel_left _ hL]
   ring
 
 /-- The bonds of `T^{(j)}` with the first end in a set are four for each of its points. -/
-theorem card_filter_centre_snd_mem {S : Scales} {j : ℕ} (hj : j ≤ S.k) (X : Finset (Site S.size)) :
+theorem card_filter_centre_snd_mem {j : ℕ} (hj : j ≤ S.k) (X : Finset (Site S.size)) :
     #(univ.filter fun e : Fin 4 × Site (S.cellNum j) ↦ (S.cells j hj).centre e.2 ∈ X) =
       4 * #((S.cells j hj).pointsIn X) := by
   have h : ∀ {α : Type} [Fintype α] (p : α → Prop) [DecidablePred p],
       #(univ.filter fun e : Fin 4 × α ↦ p e.2) = 4 * #(univ.filter p) := fun p _ ↦ by
     rw [← univ_product_univ, filter_product_right, card_product, card_univ, Fintype.card_fin]
   exact h fun y ↦ (S.cells j hj).centre y ∈ X
+
+end Scales
+
+variable {C : CubeSystem} {n : ℕ} (hk : n < C.k)
 
 /-- **The difference of the numbers of a cube for two pairs of regions** (Core, before
 `eq:step-numbers-bound`): the cube `□` of `𝗌_{n+1}` contains `P = #(T^{(n+1)} ∩ □)` points of
@@ -120,13 +143,15 @@ theorem abs_stepConstantAt_sub_le (g ε a b : ℝ) (c : (C.s (n + 1) hk).Idx)
           #((C.cells (n + 1) hk).pointsIn ((C.s (n + 1) hk).sites c)) := by
   set Q := #((C.cells (n + 1) hk).pointsIn ((C.s (n + 1) hk).sites c)) with hQ
   -- the counts
+  have hdvd : (C.cells (n + 1) hk).side ∣ (C.s (n + 1) hk).side :=
+    ⟨C.L * C.M₂ * C.R (n + 1), by rw [C.s_side, Scales.cells_side, mul_comm]⟩
   have hbond : ∀ s : Finset (Fin 4 × Site (C.cellNum n)), #(s.filter fun e ↦
       C.pointCube n hk.le (C.s (n + 1) hk) e.2 = c) ≤ 4 * (C.L ^ 4 * Q) := fun s ↦ by
-    rw [hQ, ← card_pointsIn_sites_s, ← card_filter_centre_snd_mem]
+    rw [hQ, ← Scales.card_pointsIn_sites_succ _ hdvd, ← Scales.card_filter_centre_snd_mem]
     refine card_le_card fun e he ↦ mem_filter.2 ⟨mem_univ _, mem_sites.2 (mem_filter.1 he).2⟩
   have hbond' : ∀ s : Finset (Fin 4 × Site (C.cellNum (n + 1))), #(s.filter fun e ↦
       C.pointCube (n + 1) hk (C.s (n + 1) hk) e.2 = c) ≤ 4 * Q := fun s ↦ by
-    rw [hQ, ← card_filter_centre_snd_mem]
+    rw [hQ, ← Scales.card_filter_centre_snd_mem]
     refine card_le_card fun e he ↦ mem_filter.2 ⟨mem_univ _, mem_sites.2 (mem_filter.1 he).2⟩
   have hpt : ∀ s : Finset (Site (C.cellNum (n + 1))), #(s.filter fun y ↦
       C.pointCube (n + 1) hk (C.s (n + 1) hk) y = c) ≤ Q := fun s ↦
@@ -166,13 +191,13 @@ theorem abs_stepConstantAt_sub_le (g ε a b : ℝ) (c : (C.s (n + 1) hk).Idx)
   exact key h₁ h₂ h₃ h₄
 
 /-- **`eq:step-numbers-bound`** (Core): for every scale factor `L` and numbers `a`, `b` there is a
-number `C_ε`, which depends on `L`, the group, `a` and `b` only, such that for `0 < g ≤ 1`,
-`g ≤ ε ≤ ε_z`, and for all regions `Ω`, `Λ`,
+number `C_ε`, which depends on `L`, the group, the radii `r_G`, `r_σ`, `a` and `b` only, such that
+for `0 < g ≤ ε ≤ ε_z`, `ε_z = min {r_G, 2 r_σ/π}`, and for all regions `Ω`, `Λ`,
 `|ε_{n+1}(□; Ω, Λ) - ε_{n+1}(□; 𝕋, 𝕋)| ≤ C_ε (1 + log g⁻¹) #(T^{(n+1)} ∩ □)`. -/
 theorem exists_abs_stepConstantAt_sub_le [NeZero N] {rG rσ : ℝ} (hrG : G.IsLogRadius rG)
     (hrσ : IsHaarDensityRadius hG rσ) (L : ℕ) (a b : ℝ) :
     ∃ Cε : ℝ, 0 ≤ Cε ∧ ∀ ⦃C : CubeSystem⦄, C.L = L → ∀ ⦃n : ℕ⦄ (hk : n < C.k) ⦃g ε : ℝ⦄,
-      0 < g → g ≤ 1 → g ≤ ε → ε ≤ min rG (2 * rσ / Real.pi) →
+      0 < g → g ≤ ε → ε ≤ min rG (2 * rσ / Real.pi) →
       ∀ (c : (C.s (n + 1) hk).Idx) (Ω Λ : Finset (Site C.size)),
         |stepConstantAt hG hk g ε a b c Ω Λ - stepConstantAt hG hk g ε a b c univ univ| ≤
           Cε * (1 + Real.log g⁻¹) *
@@ -181,7 +206,8 @@ theorem exists_abs_stepConstantAt_sub_le [NeZero N] {rG rσ : ℝ} (hrG : G.IsLo
   set d : ℝ := ((Module.finrank ℝ (LieSpace hG) : ℕ) : ℝ) with hd
   set s := |Real.log (haarDensityZero hG)|
   refine ⟨4 * (L : ℝ) ^ 4 * (d + s + |a|) + (L : ℝ) ^ 4 * (d + Cz) + 4 * |b|, by positivity, ?_⟩
-  rintro C rfl n hk g ε hg hg₁ hgε hε c Ω Λ
+  rintro C rfl n hk g ε hg hgε hε c Ω Λ
+  have hg₁ : g ≤ 1 := hgε.trans ((hε.trans (min_le_right _ _)).trans hrσ.two_mul_div_pi_lt_one.le)
   refine (abs_stepConstantAt_sub_le hk g ε a b c Ω Λ univ univ).trans
     (mul_le_mul_of_nonneg_right ?_ (Nat.cast_nonneg _))
   have hd₀ : 0 ≤ d := Nat.cast_nonneg _
@@ -192,7 +218,7 @@ theorem exists_abs_stepConstantAt_sub_le [NeZero N] {rG rσ : ℝ} (hrG : G.IsLo
     rw [abs_mul, abs_of_nonneg hd₀, ← abs_neg (Real.log g), ← Real.log_inv, abs_of_nonneg hlog]
     nlinarith [mul_nonneg (abs_nonneg (Real.log (haarDensityZero hG))) hlog]
   have hz' : |Real.log (gaugeNormalisation G g ε)| ≤ (d + Cz) * (1 + Real.log g⁻¹) := by
-    refine (hz hg hg₁ hgε hε).trans ?_
+    refine (hz hg hgε hε).trans ?_
     nlinarith [mul_nonneg hCz hlog]
   have ha : |a| ≤ |a| * (1 + Real.log g⁻¹) := le_mul_of_one_le_right (abs_nonneg a) (by linarith)
   have hb : |b| ≤ |b| * (1 + Real.log g⁻¹) := le_mul_of_one_le_right (abs_nonneg b) (by linarith)
