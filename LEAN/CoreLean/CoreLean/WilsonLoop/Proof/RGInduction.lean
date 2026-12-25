@@ -25,6 +25,7 @@ public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair
 public import CoreLean.WilsonLoop.Core.LabelDataBackground
 public import CoreLean.WilsonLoop.Core.LandauFamilyGauge
 public import CoreLean.WilsonLoop.Core.LargeFieldFactors
+public import CoreLean.WilsonLoop.Core.LinkRestriction
 public import CoreLean.WilsonLoop.Core.LowerScaleDomains
 public import CoreLean.WilsonLoop.Core.LowerCells
 public import CoreLean.WilsonLoop.Core.MinimiserPairs
@@ -85,11 +86,15 @@ public import CoreLean.WilsonLoop.Core.BoxPairBackgroundNear
 public import CoreLean.WilsonLoop.Core.BoxPairCentreExists
 public import CoreLean.WilsonLoop.Core.BoxPairLabel
 public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
+public import CoreLean.WilsonLoop.Core.ChainDomains
 public import CoreLean.WilsonLoop.Core.ChainGauged
 public import CoreLean.WilsonLoop.Core.ChainHypotheses
 public import CoreLean.WilsonLoop.Core.ChainIdentities
+public import CoreLean.WilsonLoop.Core.ChainLabelData
 public import CoreLean.WilsonLoop.Core.ChainLink
 public import CoreLean.WilsonLoop.Core.ChainMembers
+public import CoreLean.WilsonLoop.Core.ChainMinimiserSetting
+public import CoreLean.WilsonLoop.Core.ChainReal
 public import CoreLean.WilsonLoop.Core.ChainSequences
 public import CoreLean.WilsonLoop.Core.CutSource
 public import CoreLean.WilsonLoop.Core.SupportBackgroundField
@@ -835,12 +840,39 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @DomainSeq.exists_averagesAgree
   have _ := @DomainSeq.linkMinimiser_zero
   have _ := @DomainSeq.exists_linkMinimiser_eq
+  -- the restriction of a member is the minimiser in the axial gauge of a localised sequence
+  have _ := @DomainSeq.MinimiserUniquenessHyp.restrict_eq_axialMinimiser
   -- the chain at a pair (def:chain-pair): the data of the label on its bonds, and the three
-  -- configurations at the centre
+  -- configurations at the centre and, for a pair on the torus, on the supports of the text
   have _ := @Label.gluedLabelData_of_mem_chainNbhd.{0}
   have _ := @Label.AreSmallOld.gluedLabelData_of_mem_componentInterior.{0}
   have _ := @Label.gluedLabelData_of_notMem.{0}
   have _ := @Label.AreSmallOld.thirdConfig_centre
+  have _ := @Label.AreSmallOld.firstConfig_univ
+  have _ := @Label.AreSmallOld.secondConfig_univ
+  have _ := @Label.AreSmallOld.thirdConfig_univ
+  -- the first configuration at the new background is the member (prop:chain-real)
+  have _ := @Label.RChoice.ChainHyp.exists_firstConfig_eq
+  -- the data of the label in the components are those of the recursion of def:label-data
+  have _ := @Label.ChainCentre.HasLabelData.exists_arguments
+  -- the members of the chain on a domain (prop:chain-domains), the regular data of the links: the
+  -- restrictions are minimal for their averages, which are the data of the member on the inner
+  -- bonds and the averages of the next member, moved and gauged, near the boundary
+  have _ := @DomainSeq.bondsWithin_siteNbhd_of_notMem_layerBonds
+  have _ := @Label.RChoice.ChainHyp.isMinimal_restrict_chainCutField
+  have _ := @Label.RChoice.ChainHyp.isMinimal_restrict_chainBoxField
+  -- the hypotheses of thm:minimiser on the supports of the members, on those of the identities and
+  -- on the parts of the former in a domain
+  have _ := @BoundaryParams.IsOfMinimiser.minimiserHyp_chainCutSeq
+  have _ := @BoundaryParams.IsOfMinimiser.minimiserHyp_chainOuterSeq
+  have _ := @BoundaryParams.IsOfMinimiser.minimiserHyp_chainNewSeq
+  have _ := @BoundaryParams.IsOfMinimiser.minimiserHyp_chainNewSeq_union
+  have _ := @BoundaryParams.IsOfMinimiser.minimiserHyp_outerSeqOn
+  have _ := @BoundaryParams.IsOfMinimiser.minimiserHyp_newSeqOn
+  have _ := @Label.RChoice.ChainHyp.averages_chainCutField_of_mem
+  have _ := @Label.RChoice.ChainHyp.averages_chainBoxField_of_mem
+  have _ := @Label.RChoice.ChainHyp.exists_averages_chainCutField_of_notMem
+  have _ := @Label.RChoice.ChainHyp.exists_averages_chainBoxField_of_notMem
   -- the comparison of the members of the chain (sec:chain-estimates): the setting of the text for a
   -- localised sequence, in which the spacing and the unit change slowly in the weighted distance,
   -- the weighted sums compose, a path of bonds of the length `r(d)` joins two sites, near the

@@ -174,12 +174,12 @@ end Real
 /-! ### The recursion at a complex pair -/
 
 /-- **The minimiser of the sequence `𝒮^X_m` at complex data `W`** (Core, `def:chain-pair`(ii),
-`def:label-data`(ii)): the gauged move of the base `U₀` by the background field at the rows of `W`
-relative to the regular data `V₀`, on the polydisc of radius `ρ` with the bound `B₆`. -/
-def complexLocalMinimiser [NeZero N] (m : ℕ) (V₀ : Data G C.toScales) (U₀ : GField G C.size)
-    (ρ B₆ : ℝ) (W : ComplexData N C.toScales) : Config N C.size :=
+`def:label-data`(ii)): the gauged move of the field of the centre `Z` by the background field at the
+rows of `W` relative to the regular data of `Z`, with the numbers of `Z`. -/
+def complexLocalMinimiser [NeZero N] (m : ℕ) (Z : MinimiserCentre G C.toScales)
+    (W : ComplexData N C.toScales) : Config N C.size :=
   (hX.stageLocalSeq hL 𝔫 m).complexAxialMinimiser 𝔫.cubeTest.hG ((C.pi n ℓ.ord_le).unionSites X)
-    V₀ U₀ ρ B₆ (W.toLayer (hX.stageLocalSeq hL 𝔫 m))
+    Z.data Z.field Z.radius Z.bound (W.toLayer (hX.stageLocalSeq hL 𝔫 m))
 
 end IsSmallOld
 
@@ -187,7 +187,9 @@ end IsSmallOld
 `lem:label-data-complex`): the data `𝖵^{(N)}_X` and the coordinates `g_jB_j` at the centre, with
 values in `G` and `𝔤`, which give the regular data `𝖵^{(m)}_X[U]`; for every stage a field of the
 torus, the continuation of the configuration `c^{(m)}_X[U]` at which the operators of the stage are
-formed (`thm:support`); and the radius of the polydisc and the bound of `thm:background-field`. -/
+formed (`thm:support`); and the radius of the polydisc and the bound of `thm:background-field`.  It
+gives the centre of the minimiser of every stage (`IsSmallOld.stageCentre`).  The fields are
+unconstrained, as in `MinimiserCentre`; `IsSmallOld.IsBackgroundCentre` relates them. -/
 structure RealCentre (ℓ : Label C n) (P : OperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
     {G : GaugeGroup N} (hG : G.LieInput) where
   /-- The data `𝖵^{(N)}_X[U]`. -/
@@ -207,11 +209,19 @@ variable [NeZero N] {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
   (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) {G : GaugeGroup N} [CompactSpace G.carrier]
   (𝔫 : StageNumbers C G) (Z : ℓ.RealCentre P X 𝔫.cubeTest.hG)
 
+omit [NeZero N] in
+/-- **The centre of the stage `m`** (Core, `def:label-data`(ii)): the regular data `𝖵^{(m)}_X[U]`,
+which the recursion gives, and the continuation of `c^{(m)}_X[U]`. -/
+def stageCentre (m : ℕ) : MinimiserCentre G C.toScales where
+  data := hX.realLabelData hL 𝔫 Z.data Z.coord m
+  field := Z.field m
+  radius := Z.radius
+  bound := Z.bound
+
 /-- **`U^{ax}_X(W)` for the sequence `𝒮^X_m` and the centre `Z`** (Core, `def:label-data`(ii)), with
 the regular data `𝖵^{(m)}_X[U]`. -/
 def pairMinimiser (m : ℕ) (W : ComplexData N C.toScales) : Config N C.size :=
-  hX.complexLocalMinimiser hL 𝔫 m (hX.realLabelData hL 𝔫 Z.data Z.coord m) (Z.field m) Z.radius
-    Z.bound W
+  hX.complexLocalMinimiser hL 𝔫 m (hX.stageCentre hL 𝔫 Z m) W
 
 /-- **The data `𝖵^{(m)}_X[𝐔]` of the label in a component at a pair** (Core, `def:label-data`), from
 data `W = 𝖵^{(N)}_X[𝐔]` with values in `GL_N(ℂ)` and coordinates `A = (g_jB_j)_j` with values in the

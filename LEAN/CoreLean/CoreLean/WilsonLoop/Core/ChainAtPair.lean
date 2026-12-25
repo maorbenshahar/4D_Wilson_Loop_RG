@@ -34,12 +34,21 @@ of the gauged move of the configuration before it on the outer ones.
 ## Implementation notes
 
 * **The objects of the boxes** `V^r_Λ[𝐔]`, `V_0[𝐔]` (`def:box-pair`) and the data `𝖵^{(0)}_X[𝐔]` of
-  the components (`def:label-data`, `IsSmallOld.pairLabelData`) are arguments, as `V^r_Λ` and `W₀`
+  the components (`def:label-data`, `IsSmallOld.pairLabelData`; the predicates `HasLabelData` of
+  `Core/ChainLabelData.lean` say that they are these) are arguments, as `V^r_Λ` and `W₀`
   are for the members (`Label.chainBoxData`, `Label.chainCutData`).
 * **The domains.**  The conditions of the Core on `Y₁, Y₂, Y₃` are not needed to form the
   configurations; they enter the statements on them.
-* **The support of `c₂`** is `Y₂ ∩ 𝒴`, the part of `Y₂` in the outer region, on which the outer part
-  of the cut sequence lives (`prop:chain-domains`).
+* **The supports.**  The Core writes `Y₃`, `Y₂ ∩ 𝒴` (the part of `Y₂` in the outer region, on which
+  the outer part of the cut sequence lives, `prop:chain-domains`) and `Y₁`.  The pair of a term is
+  given on the support `W⁺` of its background only: off `W⁺` and off the components the data are
+  the bare field and no background is formed (the remark after `def:label`), and the objects on a
+  set `X` are those on `X ∩ W` (`def:label`).  So the configurations take a set `Wp` on which the
+  pair is given (`W⁺`, `Label.supportPlus`, in the use), and are formed on `Y₃ ∩ (Wp ∪ 𝒵)`,
+  `Y₂ ∩ (𝒴 ∩ Wp)` and `Y₁ ∩ (Wp ∪ 𝒵)`.  The treated components `𝒵` (`Label.treatedRegion`) are in
+  the support since the data of the boxes and of the label are given there: `prop:third-inside` uses
+  the third configuration on `W_h^{∼3} ⊂ X`.  For `Wp = univ` the supports are those of the text
+  (`firstConfig_univ`, `secondConfig_univ`, `thirdConfig_univ`).
 
 ## References
 
@@ -66,12 +75,9 @@ def ComplexData.ofLayer {S : Scales} (j : ℕ) (V : Config N (S.cellNum j)) : Co
 
 theorem Data.toComplex_ofLayer {S : Scales} {G : GaugeGroup N} (j : ℕ)
     (V : GField G (S.cellNum j)) :
-    (Data.ofLayer j V).toComplex = ComplexData.ofLayer j V.toConfig := by
-  funext i
-  rcases eq_or_ne i j with rfl | hij
-  · rw [ComplexData.ofLayer, Pi.mulSingle_eq_same, Data.toComplex, Data.ofLayer_same]
-  · rw [ComplexData.ofLayer, Pi.mulSingle_eq_of_ne hij, Data.toComplex, Data.ofLayer_of_ne _ hij]
-    rfl
+    (Data.ofLayer j V).toComplex = ComplexData.ofLayer j V.toConfig :=
+  funext fun i ↦ Pi.apply_mulSingle (M := fun j ↦ GField G (S.cellNum j))
+    (N := fun j ↦ Config N (S.cellNum j)) (fun _ V ↦ V.toConfig) (fun _ ↦ rfl) j V i
 
 namespace Label
 
@@ -196,9 +202,7 @@ theorem pairBoxData_toConfig_apply (VΛ : GField G (C.cellNum n))
     ℓ.pairBoxData P 𝒳 VΛ.toConfig U.toConfig i b.1 b.2 =
       ℓ.chainBoxData P 𝒳 (Data.averages hr U) VΛ i b.1 b.2 := by
   rw [← Data.toComplex_apply, chainBoxData, Data.toComplex_piecewise, Data.toComplex_ofLayer]
-  exact ComplexData.piecewise_apply_congr hi fun _ ↦ by
-    rw [Scales.complexAverages_of_le _ hi, h, Data.toComplex_apply,
-      Data.averages_apply_of_le _ _ hi]
+  exact ComplexData.piecewise_apply_congr hi fun _ ↦ Scales.complexAverages_toConfig_apply h
 
 /-- **At a real pair `𝖵^c[𝐔]` is `𝖵^c`** (`chainCutData`) for the averages of `U`, at a bond at
 which these are the holomorphic averages. -/
@@ -208,9 +212,8 @@ theorem pairCutData_toConfig_apply (W₀ : Data G C.toScales)
     ℓ.pairCutData P 𝒳 W₀.toComplex U.toConfig i b.1 b.2 =
       ℓ.chainCutData P 𝒳 (Data.averages hr U) W₀ i b.1 b.2 := by
   rw [← Data.toComplex_apply, chainCutData, Data.toComplex_piecewise, Data.toComplex_piecewise]
-  exact ComplexData.piecewise_apply_congr hi fun _ ↦ ComplexData.piecewise_apply_congr hi fun _ ↦ by
-    rw [Scales.complexAverages_of_le _ hi, h, Data.toComplex_apply,
-      Data.averages_apply_of_le _ _ hi]
+  exact ComplexData.piecewise_apply_congr hi fun _ ↦ ComplexData.piecewise_apply_congr hi fun _ ↦
+    Scales.complexAverages_toConfig_apply h
 
 end Centre
 
@@ -293,8 +296,7 @@ theorem ChainCentre.pairLabelData_arguments_apply {G : GaugeGroup N} [CompactSpa
       (fieldAverage C.toScales hr i hi Z.base b.1 b.2 : GLN)) :
     Z.pairLabelData P 𝒳 Z.arguments Y₁ i b.1 b.2 = Z.realLabelData P 𝒳 hr Y₁ i b.1 b.2 := by
   refine Eq.trans ?_ (map_gluedLabelData (Subtype.val : G.carrier → GLN) b.1 b.2).symm
-  refine gluedLabelData_congr ?_
-  rw [arguments, Scales.complexAverages_of_le _ hi, h, Data.averages_apply_of_le _ _ hi]
+  exact gluedLabelData_congr (Scales.complexAverages_toConfig_apply h)
 
 namespace AreSmallOld
 
@@ -322,7 +324,7 @@ variable (P 𝒳) in
 /-- The centre of the third link: the regular data of `c₁`, those of the link at `c₂` and
 `𝖵^{(0)}`. -/
 def thirdLink {G : GaugeGroup N} [CompactSpace G.carrier] (𝔟 : BoundaryParams C G)
-    (Y₁ : Finset (Site C.size)) (Z : ℓ.ChainCentre G) : LinkCentre G C.toScales where
+    (Y₁ : Finset (Site C.size)) (Z : ℓ.ChainCentre G) : MinimiserCentre G C.toScales where
   data := ℓ.toDomainSeq.realLinkData 𝔟.hr (Z.realLabelData P 𝒳 𝔟.hr Y₁) Z.field₂
   field := Z.field₁
   radius := Z.radius
@@ -331,11 +333,11 @@ def thirdLink {G : GaugeGroup N} [CompactSpace G.carrier] (𝔟 : BoundaryParams
 namespace AreSmallOld
 
 variable (h𝒳 : ℓ.AreSmallOld P 𝒳) {G : GaugeGroup N} [CompactSpace G.carrier]
-  (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L) (Y₁ Y₂ Y₃ : Finset (Site C.size))
+  (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L) (Wp Y₁ Y₂ Y₃ : Finset (Site C.size))
   (Z : ℓ.ChainCentre G) (A : ℓ.ChainArguments N)
 
 /-- The centre of the first link: the regular data of `c₃`, those of the link at `U` and `𝖵^Λ`. -/
-def firstLink : LinkCentre G C.toScales where
+def firstLink : MinimiserCentre G C.toScales where
   data := (h𝒳.chainNewSeq hL).realLinkData 𝔟.hr
     (ℓ.chainBoxData P 𝒳 (Data.averages 𝔟.hr Z.base) Z.boxField) Z.base
   field := Z.field₃
@@ -343,7 +345,7 @@ def firstLink : LinkCentre G C.toScales where
   bound := Z.bound
 
 /-- The centre of the second link: the regular data of `c₂`, those of the link at `c₃` and `𝖵^c`. -/
-def secondLink : LinkCentre G C.toScales where
+def secondLink : MinimiserCentre G C.toScales where
   data := (h𝒳.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).realLinkData 𝔟.hr
     (ℓ.chainCutData P 𝒳 (Data.averages 𝔟.hr Z.base) Z.cutReference) Z.field₃
   field := Z.field₂
@@ -354,72 +356,99 @@ variable [NeZero N]
 
 /-- **The first configuration** `c₃ = U^{ax}_{Y₃}(𝖣₃)` of the chain at a pair (Core,
 `def:chain-pair`(iii)): the link of the new sequence, with `𝖵^Λ[𝐔]` on the inner bonds and the
-averages of the gauged move `𝒢(𝐇₃; 𝐔)` on the outer ones. -/
+averages of the gauged move `𝒢(𝐇₃; 𝐔)` on the outer ones; on the support `Y₃ ∩ (W⁺ ∪ 𝒵)`, for the
+set `Wp` of the pair (`W⁺` in the use). -/
 def firstConfig : Config N C.size :=
-  (h𝒳.chainNewSeq hL).linkMinimiser (h𝒳.newSeqOn 𝔟 hL Y₃) 𝔟.hG Y₃ (h𝒳.firstLink 𝔟 hL Z)
+  (h𝒳.chainNewSeq hL).linkMinimiser (h𝒳.newSeqOn 𝔟 hL Y₃) 𝔟.hG
+    (Y₃ ∩ (Wp ∪ ℓ.treatedRegion 𝒳)) (h𝒳.firstLink 𝔟 hL Z)
     (ℓ.pairBoxData P 𝒳 A.boxField A.config) A.form₃ A.config
 
 /-- **The second configuration** `c₂ = U^{ax}_{Y₂}(𝖣₂)` of the chain at a pair (Core,
-`def:chain-pair`(iv)): the link of the outer part of the cut sequence, on `Y₂ ∩ 𝒴`, with `𝖵^c[𝐔]` on
-the inner bonds and the averages of the gauged move `𝒢(𝐇₂; c₃)` on the outer ones. -/
+`def:chain-pair`(iv)): the link of the outer part of the cut sequence, on `Y₂ ∩ (𝒴 ∩ W⁺)`, with
+`𝖵^c[𝐔]` on the inner bonds and the averages of the gauged move `𝒢(𝐇₂; c₃)` on the outer ones. -/
 def secondConfig : Config N C.size :=
   (h𝒳.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).linkMinimiser (h𝒳.outerSeqOn 𝔟 hL Y₂) 𝔟.hG
-    (Y₂ ∩ ℓ.chainOuterRegion P 𝒳) (h𝒳.secondLink 𝔟 hL Z)
-    (ℓ.pairCutData P 𝒳 A.cutReference A.config) A.form₂ (h𝒳.firstConfig 𝔟 hL Y₃ Z A)
+    (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ Wp)) (h𝒳.secondLink 𝔟 hL Z)
+    (ℓ.pairCutData P 𝒳 A.cutReference A.config) A.form₂ (h𝒳.firstConfig 𝔟 hL Wp Y₃ Z A)
 
 /-- **The third configuration** `c₁ = U^{ax}_{Y₁}(𝖣₁)` of the chain at a pair (Core,
 `def:chain-pair`(v)): the link of the sequence of the label, with `𝖵^{(0)}[𝐔]` on the inner bonds
-and the averages of the gauged move `𝒢(𝐇₁; c₂)` on the outer ones. -/
+and the averages of the gauged move `𝒢(𝐇₁; c₂)` on the outer ones; on the support `Y₁ ∩ (W⁺ ∪ 𝒵)`.
+The treated components belong to it, as `prop:third-inside` describes `c₁` on the bonds of
+`W_h^{∼3} ⊂ X`, and a component `X` may leave `W⁺`. -/
 def thirdConfig : Config N C.size :=
-  ℓ.toDomainSeq.linkMinimiser (ℓ.labelSeqOn 𝔟 Y₁) 𝔟.hG Y₁ (ℓ.thirdLink P 𝒳 𝔟 Y₁ Z)
-    (Z.pairLabelData P 𝒳 A Y₁) A.form₁ (h𝒳.secondConfig 𝔟 hL Y₂ Y₃ Z A)
+  ℓ.toDomainSeq.linkMinimiser (ℓ.labelSeqOn 𝔟 Y₁) 𝔟.hG (Y₁ ∩ (Wp ∪ ℓ.treatedRegion 𝒳))
+    (ℓ.thirdLink P 𝒳 𝔟 Y₁ Z)
+    (Z.pairLabelData P 𝒳 A Y₁) A.form₁ (h𝒳.secondConfig 𝔟 hL Wp Y₂ Y₃ Z A)
+
+/-- For a pair on the torus `c₃` is formed on `Y₃`, as the Core writes it. -/
+theorem firstConfig_univ : h𝒳.firstConfig 𝔟 hL univ Y₃ Z A =
+    (h𝒳.chainNewSeq hL).linkMinimiser (h𝒳.newSeqOn 𝔟 hL Y₃) 𝔟.hG Y₃ (h𝒳.firstLink 𝔟 hL Z)
+      (ℓ.pairBoxData P 𝒳 A.boxField A.config) A.form₃ A.config := by
+  simp [firstConfig]
+
+/-- For a pair on the torus `c₂` is formed on `Y₂ ∩ 𝒴`, as the Core writes it. -/
+theorem secondConfig_univ : h𝒳.secondConfig 𝔟 hL univ Y₂ Y₃ Z A =
+    (h𝒳.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).linkMinimiser (h𝒳.outerSeqOn 𝔟 hL Y₂) 𝔟.hG
+      (Y₂ ∩ ℓ.chainOuterRegion P 𝒳) (h𝒳.secondLink 𝔟 hL Z)
+      (ℓ.pairCutData P 𝒳 A.cutReference A.config) A.form₂ (h𝒳.firstConfig 𝔟 hL univ Y₃ Z A) := by
+  simp [secondConfig]
+
+/-- For a pair on the torus `c₁` is formed on `Y₁`, as the Core writes it. -/
+theorem thirdConfig_univ : h𝒳.thirdConfig 𝔟 hL univ Y₁ Y₂ Y₃ Z A =
+    ℓ.toDomainSeq.linkMinimiser (ℓ.labelSeqOn 𝔟 Y₁) 𝔟.hG Y₁ (ℓ.thirdLink P 𝒳 𝔟 Y₁ Z)
+      (Z.pairLabelData P 𝒳 A Y₁) A.form₁ (h𝒳.secondConfig 𝔟 hL univ Y₂ Y₃ Z A) := by
+  simp [thirdConfig]
 
 /-! ### The chain at its centre -/
 
 /-- **The data of the centre are regular** (Core, the last sentence of `def:chain-pair`): on each of
 the three domains the regular data and the continuation of its minimal configuration are a base of
 the background field, and the averages of the gauge fields which the data read are the holomorphic
-averages. -/
+averages.  The supports are those of the configurations, for the set `Wp` of the pair; for
+`Wp = univ` they are `Y₃`, `Y₂ ∩ 𝒴` and `Y₁`. -/
 structure IsChainCentre : Prop where
   /-- The base of the first configuration. -/
-  base₃ : (h𝒳.newSeqOn 𝔟 hL Y₃).IsSupportBackgroundBase 𝔟.hG Y₃ 𝔟.a₀v (h𝒳.firstLink 𝔟 hL Z).data
-    Z.field₃ Z.radius Z.bound
+  base₃ : (h𝒳.newSeqOn 𝔟 hL Y₃).IsSupportBackgroundBase 𝔟.hG (Y₃ ∩ (Wp ∪ ℓ.treatedRegion 𝒳))
+    𝔟.a₀v (h𝒳.firstLink 𝔟 hL Z).data Z.field₃ Z.radius Z.bound
   /-- The base of the second configuration. -/
-  base₂ : (h𝒳.outerSeqOn 𝔟 hL Y₂).IsSupportBackgroundBase 𝔟.hG (Y₂ ∩ ℓ.chainOuterRegion P 𝒳) 𝔟.a₀v
-    (h𝒳.secondLink 𝔟 hL Z).data Z.field₂ Z.radius Z.bound
+  base₂ : (h𝒳.outerSeqOn 𝔟 hL Y₂).IsSupportBackgroundBase 𝔟.hG
+    (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ Wp)) 𝔟.a₀v (h𝒳.secondLink 𝔟 hL Z).data Z.field₂ Z.radius Z.bound
   /-- The base of the third configuration. -/
-  base₁ : (ℓ.labelSeqOn 𝔟 Y₁).IsSupportBackgroundBase 𝔟.hG Y₁ 𝔟.a₀v (ℓ.thirdLink P 𝒳 𝔟 Y₁ Z).data
-    Z.field₁ Z.radius Z.bound
-  /-- The averages of `U` on `Y₃`. -/
-  averages₃ : (h𝒳.newSeqOn 𝔟 hL Y₃).AveragesAgree 𝔟.hr Y₃ Z.base
-  /-- The averages of `U` on `Y₂ ∩ 𝒴`. -/
-  averages₂ : (h𝒳.outerSeqOn 𝔟 hL Y₂).AveragesAgree 𝔟.hr (Y₂ ∩ ℓ.chainOuterRegion P 𝒳) Z.base
-  /-- The averages of `U` on `Y₁`. -/
-  averages₁ : (ℓ.labelSeqOn 𝔟 Y₁).AveragesAgree 𝔟.hr Y₁ Z.base
-  /-- The averages of `c₃` on `Y₂ ∩ 𝒴`. -/
+  base₁ : (ℓ.labelSeqOn 𝔟 Y₁).IsSupportBackgroundBase 𝔟.hG (Y₁ ∩ (Wp ∪ ℓ.treatedRegion 𝒳))
+    𝔟.a₀v (ℓ.thirdLink P 𝒳 𝔟 Y₁ Z).data Z.field₁ Z.radius Z.bound
+  /-- The averages of `U` on the support of `c₃`. -/
+  averages₃ : (h𝒳.newSeqOn 𝔟 hL Y₃).AveragesAgree 𝔟.hr (Y₃ ∩ (Wp ∪ ℓ.treatedRegion 𝒳)) Z.base
+  /-- The averages of `U` on the support of `c₂`. -/
+  averages₂ :
+    (h𝒳.outerSeqOn 𝔟 hL Y₂).AveragesAgree 𝔟.hr (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ Wp)) Z.base
+  /-- The averages of `U` on the support of `c₁`. -/
+  averages₁ : (ℓ.labelSeqOn 𝔟 Y₁).AveragesAgree 𝔟.hr (Y₁ ∩ (Wp ∪ ℓ.treatedRegion 𝒳)) Z.base
+  /-- The averages of `c₃` on the support of `c₂`. -/
   averages_field₃ :
-    (h𝒳.outerSeqOn 𝔟 hL Y₂).AveragesAgree 𝔟.hr (Y₂ ∩ ℓ.chainOuterRegion P 𝒳) Z.field₃
-  /-- The averages of `c₂` on `Y₁`. -/
-  averages_field₂ : (ℓ.labelSeqOn 𝔟 Y₁).AveragesAgree 𝔟.hr Y₁ Z.field₂
+    (h𝒳.outerSeqOn 𝔟 hL Y₂).AveragesAgree 𝔟.hr (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ Wp)) Z.field₃
+  /-- The averages of `c₂` on the support of `c₁`. -/
+  averages_field₂ :
+    (ℓ.labelSeqOn 𝔟 Y₁).AveragesAgree 𝔟.hr (Y₁ ∩ (Wp ∪ ℓ.treatedRegion 𝒳)) Z.field₂
 
-variable {h𝒳 𝔟 hL Y₁ Y₂ Y₃ Z}
+variable {h𝒳 𝔟 hL Wp Y₁ Y₂ Y₃ Z}
 
 /-- **The first configuration at the centre** is the minimal configuration of its regular data. -/
-theorem firstConfig_centre (H : h𝒳.IsChainCentre 𝔟 hL Y₁ Y₂ Y₃ Z) :
-    h𝒳.firstConfig 𝔟 hL Y₃ Z Z.arguments = Z.field₃.toConfig :=
+theorem firstConfig_centre (H : h𝒳.IsChainCentre 𝔟 hL Wp Y₁ Y₂ Y₃ Z) :
+    h𝒳.firstConfig 𝔟 hL Wp Y₃ Z Z.arguments = Z.field₃.toConfig :=
   DomainSeq.linkMinimiser_zero H.base₃ rfl H.averages₃ fun i hi b hb hbY _ ↦
     pairBoxData_toConfig_apply _ (H.averages₃ i hi b hb hbY)
 
 /-- **The second configuration at the centre** is the minimal configuration of its regular data. -/
-theorem secondConfig_centre (H : h𝒳.IsChainCentre 𝔟 hL Y₁ Y₂ Y₃ Z) :
-    h𝒳.secondConfig 𝔟 hL Y₂ Y₃ Z Z.arguments = Z.field₂.toConfig := by
+theorem secondConfig_centre (H : h𝒳.IsChainCentre 𝔟 hL Wp Y₁ Y₂ Y₃ Z) :
+    h𝒳.secondConfig 𝔟 hL Wp Y₂ Y₃ Z Z.arguments = Z.field₂.toConfig := by
   rw [secondConfig, firstConfig_centre H]
   exact DomainSeq.linkMinimiser_zero H.base₂ rfl H.averages_field₃ fun i hi b hb hbY _ ↦
     pairCutData_toConfig_apply _ (H.averages₂ i hi b hb hbY)
 
 /-- **The third configuration at the centre** is the minimal configuration of its regular data. -/
-theorem thirdConfig_centre (H : h𝒳.IsChainCentre 𝔟 hL Y₁ Y₂ Y₃ Z) :
-    h𝒳.thirdConfig 𝔟 hL Y₁ Y₂ Y₃ Z Z.arguments = Z.field₁.toConfig := by
+theorem thirdConfig_centre (H : h𝒳.IsChainCentre 𝔟 hL Wp Y₁ Y₂ Y₃ Z) :
+    h𝒳.thirdConfig 𝔟 hL Wp Y₁ Y₂ Y₃ Z Z.arguments = Z.field₁.toConfig := by
   rw [thirdConfig, secondConfig_centre H]
   exact DomainSeq.linkMinimiser_zero H.base₁ rfl H.averages_field₂ fun i hi b hb hbY _ ↦
     Z.pairLabelData_arguments_apply (H.averages₁ i hi b hb hbY)
