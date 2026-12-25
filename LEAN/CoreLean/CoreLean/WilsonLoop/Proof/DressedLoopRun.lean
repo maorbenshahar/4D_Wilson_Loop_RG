@@ -60,10 +60,17 @@ the remainders `eq:step-remainder`), for the clauses of `def:dressed-loop` which
 
 ## Implementation notes
 
-* **The gate.**  The class is that of `IsDressedLoop`, without the clauses (ii)–(vii) of
-  `def:dressed-loop` which are not yet formalised (see `Proof/DressedLoop.lean`).  No analytic
+* **The gate.**  The class is that of `IsDressedLoop`, without the clauses of `def:dressed-loop`
+  which are not yet formalised: the bounds (ii) of the insertions, the holomorphy of (iii), the
+  torus consistency (vi) and the bounds of (vii) (see `Proof/DressedLoop.lean`).  No analytic
   conclusion may take `IsDressedAt` or `IsEnsembleDressedAt` as a hypothesis until those clauses
   are in.
+* **Debts to repair with clause (ii).**  While the class admits a group whose domain holds every
+  pair, the statements here are stronger than [WL]'s in three harmless ways, to be undone together
+  with (ii): the hypothesis `ḡ ≤ γ_q` of `thm:main` for the ensemble is missing; the constants are
+  chosen before the RG construction, `Λ_⋆` and the characters, where (v) lets them depend on the
+  constants of the construction, on `Λ_⋆` and on `c_𝒞`; and the spacing `a` of the current is
+  arbitrary, where [WL] uses that of the run.
 * **The ensemble.**  The loops are those of an ensemble `𝒞` on the lattice of the order
   `j₀ = K - q` of the torus (the lattice `𝕋_q` of the loops at the level `q`), read on the fine
   lattice by `refinePath` (`loopPath`), with the representations of the ensemble; the observable
@@ -74,7 +81,9 @@ the remainders `eq:step-remainder`), for the clauses of `def:dressed-loop` which
   the words of the run (`RGConstruction.HasRunRecoveredStepFactorsAt`, [WL] `eq:recover-step`) on
   the loops of the ensemble, which lie on tori of the chain (`RGConstruction.IsChainLoopAt`).  The
   run is that of a chain run (`ParameterConstants.ChainRun`) on the torus of the setting; the
-  steps are those up to `K' = K - j_q`.
+  steps are those up to `K' = K - j_q`, with `j_q = rg.stoppingIndex ḡ q` the stopping index of
+  the construction, which for the construction of [WL] is that of its stopping data
+  (`IsWLConstruction.stoppingIndex_eq`).
 * **The scalar bounds.**  `E_const,n` is bounded by `Σ_{1 ≤ j ≤ n} ε_j(𝒞, T)` with the remainders
   `eq:step-remainder` of the step `j` of the run: the perimeters and corner isolations of the
   ensemble at the step `j` are those on `𝕋_q` times `a_j = L^{j₀ - j}`, the torus margin is
@@ -258,7 +267,8 @@ ensemble `𝒞` on the lattice `𝕋_q` of the order `j₀ = K - q` and the hist
 `𝔞_j`, the perimeters `P_{j-1}(𝒞)`, `P_j(𝒞)` and the corner isolations `r_{j-1}(𝒞)`, `r_j(𝒞)`
 (those on `𝕋_q` times `a_{j-1}`, `a_j`, with `a_j = L^{j₀ - j}`), the number of corners, the torus
 margin `ι_{T,j} = N^{(j)}/4`, `a_j`, `M`, `R_j`, `𝔢̄(g_j)` with `p_⋆ = 2 p₁ - 14 r`, and the
-indicator of an `𝐑`-step. -/
+indicator of an `𝐑`-step.  Only the steps `j ≥ 1` are used; at `j = 0` the numbers of the step
+`j - 1` are those of the step `0`. -/
 def stepRemainderData (c : DressedRunConstants PC.A₁ PC.p₀) (x : ℕ → ℝ) {j₀ : ℕ}
     (E : Ensemble (S.cubeSystem.cellNum j₀) G) (j : ℕ) : StepRemainderData where
   amplitude := c.params.amplitude (S.parameterSystem x).coupling j
@@ -337,7 +347,8 @@ The Lean inputs proved so far are the expansion of the words at the step
 `lem:word-expansion`) and the carried factor of a step (`carriedLoop_succ`).  The part "and
 `eq:numerator-integral` holds at `k + 1`" is `complexIntegral_numeratorDensity`
 (`Proof/NumeratorIntegral.lean`).  The class is that of `IsDressedLoop`, without the clauses
-(ii)–(vii) which are not yet formalised (see the module docstring for the gate). -/
+which are not yet formalised (see the module docstring for the gate and for the three ways in which
+the statement is stronger than [WL]'s, debts to repair with clause (ii)). -/
 theorem exists_isEnsembleDressedAt_succ [NeZero L] (PC : ParameterConstants L) :
     ∃ c : DressedRunConstants PC.A₁ PC.p₀, ∀ (rg : RGConstruction G L) (tube : Tube PC.toTubeClass)
       (K : ℕ) (R : PC.ChainRun G tube K) (S : PC.TubeSetting) (hS : S.tube = tube ∧ S.K = K),

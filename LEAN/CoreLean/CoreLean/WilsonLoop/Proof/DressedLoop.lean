@@ -55,8 +55,6 @@ of the definition.
 * `DressedLoopForm.interaction_empty`, `DressedLoopForm.word_empty`: `Q_k(∅) = 1`, and the word of
   the empty family is the product of the leading words (`w_k(∅) = Π_i f^{(i)}_k`).
 * `DressedLoopForm.value_eq_tsum`: the value is the sum over all the families.
-* `DressedLoopForm.IsDressed.localTerm_eq_zero`: no local terms on a term without large-field
-  regions ([WL] (iv): none on `ℓ₀`).
 * `DressedLoopForm.IsDressed.norm_interaction_le`: **[WL] `def:dressed-loop`(i)**,
   `|Q_k(𝔅)| ≤ Π_{W ∈ 𝔅} e^{θ(W)}`, from the bound of the clusters incompatible with each member.
 * `CoreLean.WilsonLoop.isDressedLoop_leadingWord`: the normalised product of the leading words is a
@@ -83,15 +81,19 @@ of the definition.
   the order of the quantifiers in the statements which use the class (`Proof/DressedLoopRun.lean`).
   The bound `#_j(X_W) + n_j(W)/M ≤ u_⋆ σ(W)` of (vii) holds with `u_⋆ = 1` by the definition of
   the size (`InsertionGroup.size`), and is not a clause.
-* **The gate.**  Until the clauses (ii)–(vii) are formalised, no analytic conclusion (a bound on a
-  dressed loop, on the numerator or on the step factors) may take `IsDressedLoop` or
-  `ParameterConstants.TubeSetting.IsDressedAt` as a hypothesis: it would rest on a class which
-  does not yet carry the bounds which make [WL]'s conclusions true.
-* **The local terms near the large-field region** ([WL] (iv): the local terms are indexed by the
-  clusters of the reference gas of the step `j` near the large-field region): a local term of the
-  step `j + 1` vanishes unless the dependence set of a member of its index meets the large-field
-  region `Z_{j+1}` of the label of the term (`Label.Z`).  The clusters themselves are not
-  tied to the reference gas of the step, whose groups are not among the groups of the term.
+* **The gate.**  Until the open clauses are formalised (the bounds (ii) of the insertions, the
+  holomorphy of (iii), the torus consistency (vi) and the bounds of (vii)), no analytic conclusion
+  (a bound on a dressed loop, on the numerator or on the step factors) may take `IsDressedLoop`,
+  `ParameterConstants.TubeSetting.IsDressedAt` or
+  `ParameterConstants.TubeSetting.IsEnsembleDressedAt` as a hypothesis: it would rest on a class
+  which does not yet carry the bounds which make [WL]'s conclusions true.
+* **The local terms** ([WL] (iv)) are indexed by the clusters of the reference gas of the step `j`
+  which contain a group that is not interior on the term (`sec:old-regions`: a domain cube in the
+  collar `𝒩_m` of `2 q_m` layers of cubes of `π_m` about `Λ_m^c`, or a member of an earlier
+  generation not interior at its own step; the regions have lifetimes).  Interior groups are not
+  yet defined in Lean, so the clause asks only that there be no local terms on the term without
+  large-field regions (`IsDressed.localTerm_eq_zero`); the indexing "near the large-field region"
+  is a debt.  The indices are multisets of groups of the step, not tied to the reference gas.
 * **The groups** are the `TermGroup`s, groups `InsertionGroup (π_{j+1}) γ` made at the steps
   `j + 1 ∈ {1, …, k}` (at the step `0` no group is made), with the loops `γ_c` read on the fine
   lattice.  The groups of a term are a set of them; a family is a finite subset with pairwise
@@ -405,10 +407,9 @@ for the clauses not yet formalised):
   the fields of its support and the reference pair, and the insertions are covariant on them
   (`eq:covariance-law`, with the outer variables rotated by the adjoint action);
 * (iv) `eq:scalar-bounds`: `|E_const,k| ≤ Σ_{j ≤ k} ε_j` (`b.constBound`); the local terms of the
-  step `j + 1` converge absolutely, vanish unless a member of their index comes near the
-  large-field region `Z_{j+1}` of that step (its dependence set meets it), and at every traversal
-  `𝔫` of the step those whose index has a member with `𝔫` in an interval sum to at most
-  `C_lt τ̂_{j+1}²` (`b.localBound (j + 1)`);
+  step `j + 1` converge absolutely, there are none on the term without large-field regions, and
+  at every traversal `𝔫` of the step those whose index has a member with `𝔫` in an interval sum
+  to at most `C_lt τ̂_{j+1}²` (`b.localBound (j + 1)`);
 * (vii) the domain of every group is connected through cubes which touch, and the domains of two
   incompatible groups have a point in common (their sites are within distance one). -/
 structure IsDressed (c : DressedLoopConstants) (b : DressedLoopBounds) (a : ℂ) (hG : G.LieInput) :
@@ -432,9 +433,7 @@ structure IsDressed (c : DressedLoopConstants) (b : DressedLoopBounds) (a : ℂ)
       insertionConj ℂ γ (v.repUnits fun c ↦ (π c).toGL) W.2.intervals (F.insertion W q o)
   norm_constant_le : ‖F.constant‖ ≤ b.constBound
   summable_localTerm : ∀ j, Summable fun X ↦ ‖F.localTerm j X‖
-  localTerm_eq_zero_of_disjoint : ∀ (j : Fin k) X,
-    (∀ W ∈ X, Disjoint (W.dependenceSet (8 * C.M)) (t.label.Z (j + 1 : ℕ))) →
-      F.localTerm j X = 0
+  localTerm_eq_zero : (∀ j ≤ k, t.label.Z j = ∅) → ∀ j X, F.localTerm j X = 0
   tsum_localTerm_le : ∀ (j : Fin k) (𝔫 : κ × ℕ),
     ∑' X, {X : Multiset _ | ∃ W ∈ X, 𝔫 ∈ W.traversals C.M}.indicator
       (fun X ↦ ‖F.localTerm j X‖) X ≤ b.localBound (j + 1 : ℕ)
@@ -447,13 +446,6 @@ structure IsDressed (c : DressedLoopConstants) (b : DressedLoopBounds) (a : ℂ)
 namespace IsDressed
 
 variable {F} {c : DressedLoopConstants} {b : DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
-
-/-- **On the term without large-field regions there are no local terms** ([WL]
-`def:dressed-loop`(iv)). -/
-theorem localTerm_eq_zero (h : F.IsDressed π c b a hG) (hZ : ∀ j ≤ k, t.label.Z j = ∅)
-    (j : Fin k) (X : Multiset (InsertionGroup (C.groupGrid t.label.ord_le j) γ)) :
-    F.localTerm j X = 0 :=
-  h.localTerm_eq_zero_of_disjoint j X fun _ _ ↦ by rw [hZ _ (by omega)]; exact disjoint_bot_right
 
 /-- **The numbers of the clusters incompatible with a set of groups** are bounded by the sum of the
 weights of the groups ([WL] `def:dressed-loop`(i)): a cluster incompatible with a member of `𝔅` is
@@ -566,7 +558,7 @@ theorem isDressed_leading (hb₀ : 0 ≤ b.constBound) (hb : ∀ j, 0 ≤ b.loca
   insertion_gauge _ h := (Set.notMem_empty _ h).elim
   norm_constant_le := by simpa [leading] using hb₀
   summable_localTerm _ := by simp [leading]
-  localTerm_eq_zero_of_disjoint _ _ _ := rfl
+  localTerm_eq_zero _ _ _ := rfl
   tsum_localTerm_le j _ := by simpa [leading] using hb (j + 1 : ℕ)
   isConnected_domain _ h := (Set.notMem_empty _ h).elim
   domains_meet _ h := (Set.notMem_empty _ h).elim
