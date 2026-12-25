@@ -4,7 +4,6 @@ public import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
 public import CoreLean.WilsonLoop.Core.LevelMinimiserData
 public import CoreLean.WilsonLoop.Core.StepMovedFieldLog
 public import CoreLean.WilsonLoop.Core.StepUnitFormBridge
-public import CoreLean.WilsonLoop.Core.TorusComparison
 
 /-!
 # The minimal configuration of the old sequence at the moved field — `eq:fluctuation-weight`
@@ -26,10 +25,10 @@ fixing"):
 
 * `CoreLean.WilsonLoop.DomainSeq.action_eq_of_mem_orbit_detGauges`: the action is constant on the
   orbits of `𝒢_𝐁` (`lem:action`(ii)).
-* `CoreLean.WilsonLoop.IsCritical.restrict_stepBackgroundField_mem_orbit`,
-  `CoreLean.WilsonLoop.IsCritical.action_stepBackgroundField_eq`: under `thm:minimiser`, a critical
-  configuration of the torus is in the `𝒢_𝐁`-orbit of the minimal configuration in the axial gauge,
-  and has its action.
+* `CoreLean.WilsonLoop.IsCritical.action_stepBackgroundField_eq`: under `thm:minimiser`, a
+  critical configuration of the torus has the action of the minimal configuration in the axial
+  gauge, being in its `𝒢_𝐁`-orbit (`IsCritical.restrict_stepBackgroundField_mem_orbit`,
+  `Core/TorusComparison.lean`).
 * `CoreLean.WilsonLoop.DomainSeq.stepMovedField_apply_of_notMem`: off the bonds meeting
   `Ω_{n+1}` the moved field is `V^{(n)}`.
 * `CoreLean.WilsonLoop.DomainSeq.orderBackground_update_eq`: `U_p(V)` reads the datum of the
@@ -70,8 +69,9 @@ theorem DomainSeq.action_eq_of_mem_orbit_detGauges {U U' : SupportField G W}
 
 variable [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
 
-/-- **A field has its averages as data, on the torus**: the restriction of `U` to the torus lies
-in `𝔙(M(U))` for every sequence, the data `Data.averages` being `M^j(U)` on every layer. -/
+/-- **A field has its averages as data, on the torus** (Core, `def:regular-fields`; the data
+`V'_0 = M^j(U)` of `prop:comparison`(i)): the restriction of `U` to the torus lies in `𝔙(M(U))` for
+every sequence, the data `Data.averages` being `M^j(U)` on every layer. -/
 theorem DomainSeq.restrict_univ_mem_fieldsWithData_averages (D : DomainSeq S e he R)
     (U : GField G S.size) :
     SupportField.restrict univ U ∈ fieldsWithData hr D univ (Data.averages hr U) := by
@@ -79,21 +79,6 @@ theorem DomainSeq.restrict_univ_mem_fieldsWithData_averages (D : DomainSeq S e h
   rw [SupportField.extend_restrict_univ, Data.averages_apply_of_le hr U hj]
 
 variable {hr} [NeZero R] {hG : G.LieInput} {a₀v a₁v B₃ : ℝ}
-
-/-- **A critical configuration is in the orbit of the minimiser** (Core, `thm:minimiser`(ii)):
-under `MinimalOrbit` on the torus, for data regular with a constant `0 ≤ ε₁ ≤ a^v_1`, the minimal
-configuration in the axial gauge of a rule `𝔱` (`stepBackgroundField`) lies in the `𝒢_𝐁`-orbit of
-every field critical in `𝔘(a^v_0) ∩ 𝔙(V)`. -/
-theorem IsCritical.restrict_stepBackgroundField_mem_orbit (hRM : 2 * S.L ≤ R * S.L ^ e)
-    (H : MinimalOrbit hr D univ hG a₀v a₁v B₃) {V : Data G S} {ε₁ : ℝ} (hε₁₀ : 0 ≤ ε₁)
-    (hε₁ : ε₁ ≤ a₁v) (hV : IsRegularData hr D univ V ε₁) {U : GField G S.size}
-    (hU : IsCritical hr D univ hG a₀v V (SupportField.restrict univ U)) (𝔱 : TransportRule G S) :
-    SupportField.restrict univ (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V) ∈
-      MulAction.orbit (D.detGauges G) (SupportField.restrict univ U) := by
-  have hmin := isMinimal_axialMinimiser (𝔱 := 𝔱) hRM D.containsLayerBlocks_univ
-    D.containsΩOneBonds_univ H (hε₁₀.trans hε₁) (hV.mono hε₁)
-  rw [stepBackgroundField, SupportField.restrict_extend]
-  exact MulAction.mem_orbit_symm.1 ((H.isCritical_iff_mem_orbit hε₁₀ hε₁ hV hmin _).1 hU)
 
 /-- **A critical configuration has the action of the minimiser** (Core, `thm:minimiser`(ii) with
 `lem:action`(ii)): `restrict_stepBackgroundField_mem_orbit`, the action being constant on the

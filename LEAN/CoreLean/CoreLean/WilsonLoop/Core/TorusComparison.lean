@@ -38,6 +38,9 @@ configuration `U_p(V)` itself (`restrict_stepBackgroundField_torus_fieldAverage_
 * `CoreLean.WilsonLoop.DomainSeq.isRegularData_torus_ofLayer_fieldAverage`: the averages of the
   order `j` of a field of `𝔘(α)`, `α ≤ c₂`, are data of the torus sequence of the order `j`
   regular with the constant `2α` (`prop:regular-averages`(ii)).
+* `CoreLean.WilsonLoop.IsCritical.restrict_stepBackgroundField_mem_orbit`: under
+  `thm:minimiser`, a critical configuration of the torus is in the `𝒢_𝐁`-orbit of the minimal
+  configuration in the axial gauge (`thm:minimiser`(ii)).
 * `CoreLean.WilsonLoop.IsCritical.restrict_stepBackgroundField_torus_mem_orbit`,
   `CoreLean.WilsonLoop.restrict_stepBackgroundField_torus_fieldAverage_mem_orbit`: the minimal
   configuration of the averages of the order `j` is in the `𝒢_𝐁`-orbit of the configuration.
@@ -262,6 +265,23 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {hr : 
   {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {hG : G.LieInput}
   {𝔱 𝔱' : TransportRule G S} {a₀v a₁v B₃ : ℝ} {p j : ℕ} {hp : p ≤ S.k} {hj : j ≤ S.k}
 
+omit [NeZero N] in
+/-- **A critical configuration is in the orbit of the minimiser** (Core, `thm:minimiser`(ii)):
+under `MinimalOrbit` on the torus, for data regular with a constant `0 ≤ ε₁ ≤ a^v_1`, the minimal
+configuration in the axial gauge of a rule `𝔱` (`stepBackgroundField`) lies in the `𝒢_𝐁`-orbit of
+every field critical in `𝔘(a^v_0) ∩ 𝔙(V)`. -/
+theorem IsCritical.restrict_stepBackgroundField_mem_orbit {D : DomainSeq S e he R}
+    (hRM : 2 * S.L ≤ R * S.L ^ e) (H : MinimalOrbit hr D Finset.univ hG a₀v a₁v B₃) {V : Data G S}
+    {ε₁ : ℝ} (hε₁₀ : 0 ≤ ε₁) (hε₁ : ε₁ ≤ a₁v) (hV : IsRegularData hr D Finset.univ V ε₁)
+    {U : GField G S.size} (hU : IsCritical hr D Finset.univ hG a₀v V (restrict Finset.univ U))
+    (𝔱 : TransportRule G S) :
+    restrict Finset.univ (stepBackgroundField hr D Finset.univ hG 𝔱 a₀v a₁v V) ∈
+      MulAction.orbit (D.detGauges G) (restrict Finset.univ U) := by
+  have hmin := isMinimal_axialMinimiser (𝔱 := 𝔱) hRM D.containsLayerBlocks_univ
+    D.containsΩOneBonds_univ H (hε₁₀.trans hε₁) (hV.mono hε₁)
+  rw [stepBackgroundField, restrict_extend]
+  exact MulAction.mem_orbit_symm.1 ((H.isCritical_iff_mem_orbit hε₁₀ hε₁ hV hmin _).1 hU)
+
 /-- **A critical configuration of the torus sequence of the order `p` is, up to `𝒢_𝐁`, the minimal
 configuration of its averages of every order `j ≤ p`** (Core `prop:comparison`(i) with
 `thm:minimiser`(ii); the argument of the Core in the proof of `prop:r-local-terms`(i)): let `U` be
@@ -272,7 +292,7 @@ lies in the orbit of `U` under the group `𝒢_𝐁` of that sequence, when `thm
 (`MinimalOrbit`).  `U` is critical for the sequence of the order `j` with the data `M^j U`
 (`IsCritical.of_Ω_subset`), these data are regular with the constant `2α`
 (`DomainSeq.isRegularData_torus_ofLayer_fieldAverage`), and the critical fields form the orbit of
-the minimal one (`MinimalOrbit.isCritical_iff_mem_orbit`). -/
+the minimal one (`IsCritical.restrict_stepBackgroundField_mem_orbit`). -/
 theorem IsCritical.restrict_stepBackgroundField_torus_mem_orbit (hRM : 2 * S.L ≤ R * S.L ^ e)
     (H : MinimalOrbit hr (DomainSeq.torus S e he R j hj) Finset.univ hG a₀v a₁v B₃)
     (hjp : j ≤ p) {U : GField G S.size} {V : Data G S} {α : ℝ} (hα : 0 ≤ α)
@@ -287,15 +307,9 @@ theorem IsCritical.restrict_stepBackgroundField_torus_mem_orbit (hRM : 2 * S.L �
     (hq := hp) hjp
   have hreg := DomainSeq.isRegularData_torus_ofLayer_fieldAverage (hr := hr) hj hα hc
     (DomainSeq.regularFields_subset_of_Ω_subset _ _ hΩ _ hG α hU)
-  have hcrit' := hcrit.of_Ω_subset hΩ hRM hRM
-    (DomainSeq.restrict_univ_mem_fieldsWithData_torus_ofLayer hr hj U)
-  have h2α₀ : 0 ≤ 2 * α := by positivity
-  have hmin := isMinimal_axialMinimiser (𝔱 := 𝔱) hRM
-    (DomainSeq.torus S e he R j hj).containsLayerBlocks_univ
-    (DomainSeq.torus S e he R j hj).containsΩOneBonds_univ H (h2α₀.trans h2α) (hreg.mono h2α)
-  rw [stepBackgroundField, restrict_extend]
-  exact MulAction.mem_orbit_symm.1
-    ((H.isCritical_iff_mem_orbit h2α₀ h2α hreg hmin _).1 hcrit')
+  exact IsCritical.restrict_stepBackgroundField_mem_orbit hRM H (by positivity) h2α hreg
+    (hcrit.of_Ω_subset hΩ hRM hRM
+      (DomainSeq.restrict_univ_mem_fieldsWithData_torus_ofLayer hr hj U)) 𝔱
 
 /-- **The minimal configuration of the averages of `U_p(V)` is a `𝒢_𝐁`-transform of `U_p(V)`**
 (Core `prop:comparison`(i) with `thm:minimiser`(ii), the argument of the Core in the proof of
