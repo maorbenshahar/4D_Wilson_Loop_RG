@@ -372,13 +372,13 @@ theorem HasReferenceCoefficients.of_eqUpTo {D D' : DensityCouplings N C} {c : De
 `thm:inductive`, `def:reference-coefficient`): if `D` has coefficients with the reference length
 `ℓ_r` up to the scale `n`, and `b`, `bc` are coefficients with `ℓ_r` of the families `E`, `Ec` of
 the scale `n + 1`, with the bounds `E₀` and `E^c_{n+1}`, then `D` with these data at the scale
-`n + 1` (`DensityCouplings.setScale`) has coefficients with `ℓ_r` up to the scale `n + 1`. -/
-theorem HasReferenceCoefficients.setScale {D : DensityCouplings N C} {c : DensityConstants C G}
+`n + 1` (`DensityCouplings.updateScale`) has coefficients with `ℓ_r` up to the scale `n + 1`. -/
+theorem HasReferenceCoefficients.updateScale {D : DensityCouplings N C} {c : DensityConstants C G}
     {K₉ ℓr : ℝ} {n : ℕ} (h : D.HasReferenceCoefficients c K₉ ℓr n) (hk : n + 1 ≤ C.k)
     {E Ec : RegularFamily N (C.pi (n + 1) hk) (C.cells (n + 1) hk)} {b bc : ℝ}
     (hb : c.IsRefCoeff K₉ ℓr hk E c.E₀ b) (hbc : c.IsRefCoeff K₉ ℓr hk Ec (c.Ec (n + 1)) bc) :
-    (D.setScale hk E Ec b bc).HasReferenceCoefficients c K₉ ℓr (n + 1) := by
-  have h' := h.of_eqUpTo (D.eqUpTo_setScale hk E Ec b bc n.lt_succ_self).symm
+    (D.updateScale hk E Ec b bc).HasReferenceCoefficients c K₉ ℓr (n + 1) := by
+  have h' := h.of_eqUpTo (D.eqUpTo_updateScale hk E Ec b bc n.lt_succ_self).symm
   refine ⟨fun j hj hjn ↦ ?_, fun j hj hjn ↦ ?_⟩ <;>
     obtain hjn | rfl : j + 1 ≤ n ∨ j = n := by omega
   · exact h'.β_le j hj hjn

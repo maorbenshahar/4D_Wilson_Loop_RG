@@ -13,6 +13,11 @@ the coefficients `β_{j+1}(h)` of the steps `j < n` only.  The induction of Core
 uses it: the shared data of the order `n` fix the coefficients of the steps before `n`, and those
 of the later steps are chosen afterwards (`Proof/HistoryDensityIsDensity.lean`).
 
+## Main definitions
+
+* `ParameterConstants.TubeSetting.historyWithForms`: `ϱ^h_n` with the component forms and the
+  marks of its terms.
+
 ## Main statements
 
 * `RunData.runWithForms_congr`, `RunData.run_congr`: the run of the order `n`, with the component
@@ -69,12 +74,32 @@ theorem historyCoeff_congr {j : ℕ} (h : β j x = β' j x) :
     historyCoeff β x j = historyCoeff β' x j := by
   rw [historyCoeff, historyCoeff, h]
 
+variable (β) in
+/-- **`ϱ^h_n` with the component forms and the marks of its terms** ([WL] `def:construction`): the
+run of the construction with forms and marks (`RunData.runWithForms`), whose projections are
+`historyDensity`, `historyForm` and `historyMarks`. -/
+def historyWithForms (n : ℕ) (hn : n ≤ S.k) :
+    Σ ϱ : Density S.cubeSystem G n, (∀ i, (ϱ.term i).ComponentForm) × ϱ.TermMarks hn :=
+  𝔇.runWithForms (Density.initialForm (S.parameterSystem x).coupling) (historyCoeff β x) n hn
+
+variable (β) in
+/-- `ϱ^h_n` with its forms and marks is made of `historyDensity`, `historyForm` and
+`historyMarks`. -/
+theorem historyWithForms_eq_mk (n : ℕ) (hn : n ≤ S.k) :
+    S.historyWithForms 𝔇 β x n hn =
+      ⟨S.historyDensity 𝔇 β x n hn, S.historyForm 𝔇 β x n hn, S.historyMarks 𝔇 β x n hn⟩ :=
+  rfl
+
+variable (β) in
+@[simp]
+theorem fst_historyWithForms (n : ℕ) (hn : n ≤ S.k) :
+    (S.historyWithForms 𝔇 β x n hn).1 = S.historyDensity 𝔇 β x n hn :=
+  rfl
+
 /-- **`ϱ^h_n`, with the forms and marks of its terms, reads the coefficients `β_{j+1}(h)` of the
 steps `j < n` only** (`RunData.runWithForms_congr`). -/
 theorem historyWithForms_congr {n : ℕ} (hn : n ≤ S.k) (h : ∀ j < n, β j x = β' j x) :
-    (⟨S.historyDensity 𝔇 β x n hn, S.historyForm 𝔇 β x n hn, S.historyMarks 𝔇 β x n hn⟩ :
-        Σ ϱ : Density S.cubeSystem G n, (∀ i, (ϱ.term i).ComponentForm) × ϱ.TermMarks hn) =
-      ⟨S.historyDensity 𝔇 β' x n hn, S.historyForm 𝔇 β' x n hn, S.historyMarks 𝔇 β' x n hn⟩ :=
+    S.historyWithForms 𝔇 β x n hn = S.historyWithForms 𝔇 β' x n hn :=
   𝔇.runWithForms_congr _ hn fun j hj ↦ historyCoeff_congr x (h j hj)
 
 /-- **`ϱ^h_n` reads the coefficients `β_{j+1}(h)` of the steps `j < n` only.** -/

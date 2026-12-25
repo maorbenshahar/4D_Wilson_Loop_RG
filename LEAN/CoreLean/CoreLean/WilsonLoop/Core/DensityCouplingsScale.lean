@@ -14,15 +14,17 @@ agreement up to a scale fixes.
 
 ## Main definitions
 
-* `DensityCouplings.setScale`: the shared data `D` with the families and coefficients of the scale
-  `m` replaced.
+* `DensityCouplings.updateScale`: the shared data `D` with the families and coefficients of the
+  scale `m` replaced (`Function.update`).
 
 ## Main statements
 
-* `DensityCouplings.eqUpTo_setScale`: `D` with the data of the scale `m` replaced agrees with `D`
+* `DensityCouplings.eqUpTo_updateScale`: `D` with the data of the scale `m` replaced agrees with `D`
   up to every scale `n < m`.
 * `DensityCouplings.EqUpTo.couplingDefect_eq`: the coefficient `c_{n+1}` of a step reads the shared
   data up to the scale `n + 1` only.
+* `DensityCouplings.EqUpTo.add_βc_succ_eq`: the coefficients `β₁_i + β^c_{i+1}` of the steps
+  `i < n` read the shared data up to the scale `n` only.
 
 ## References
 
@@ -47,62 +49,77 @@ variable (D : DensityCouplings N C) {m : ℕ} (hm : m ≤ C.k)
 /-- **The shared data `D` with the data of the scale `m` replaced** (Core `thm:step-density`,
 `thm:inductive`: a step adds the families `𝐄^{(m)}`, `𝐄^{(m)}_c` and the coefficients `β_m`,
 `β^c_m` of the new scale `m`): the couplings of `D`, the families `E`, `Ec` and the coefficients
-`b`, `bc` at the scale `m`, and those of `D` at the other scales. -/
-def setScale : DensityCouplings N C where
+`b`, `bc` at the scale `m`, and those of `D` at the other scales (`Function.update`). -/
+def updateScale : DensityCouplings N C where
   coupling := D.coupling
   β := Function.update D.β m b
   βc := Function.update D.βc m bc
-  E j hj := if h : j = m then by subst h; exact E else D.E j hj
-  Ec j hj := if h : j = m then by subst h; exact Ec else D.Ec j hj
+  E := Function.update D.E m fun _ ↦ E
+  Ec := Function.update D.Ec m fun _ ↦ Ec
 
 @[simp]
-theorem coupling_setScale : (D.setScale hm E Ec b bc).coupling = D.coupling :=
+theorem coupling_updateScale : (D.updateScale hm E Ec b bc).coupling = D.coupling :=
+  rfl
+
+theorem β_updateScale : (D.updateScale hm E Ec b bc).β = Function.update D.β m b :=
+  rfl
+
+theorem βc_updateScale : (D.updateScale hm E Ec b bc).βc = Function.update D.βc m bc :=
+  rfl
+
+theorem E_updateScale : (D.updateScale hm E Ec b bc).E = Function.update D.E m fun _ ↦ E :=
+  rfl
+
+theorem Ec_updateScale : (D.updateScale hm E Ec b bc).Ec = Function.update D.Ec m fun _ ↦ Ec :=
   rfl
 
 @[simp]
-theorem β_setScale_self : (D.setScale hm E Ec b bc).β m = b :=
+theorem β_updateScale_self : (D.updateScale hm E Ec b bc).β m = b :=
   Function.update_self _ _ _
 
 @[simp]
-theorem βc_setScale_self : (D.setScale hm E Ec b bc).βc m = bc :=
+theorem βc_updateScale_self : (D.updateScale hm E Ec b bc).βc m = bc :=
   Function.update_self _ _ _
 
 @[simp]
-theorem E_setScale_self : (D.setScale hm E Ec b bc).E m hm = E :=
-  dite_eq_left rfl
+theorem E_updateScale_self : (D.updateScale hm E Ec b bc).E m hm = E := by
+  rw [E_updateScale, Function.update_self]
 
 @[simp]
-theorem Ec_setScale_self : (D.setScale hm E Ec b bc).Ec m hm = Ec :=
-  dite_eq_left rfl
+theorem Ec_updateScale_self : (D.updateScale hm E Ec b bc).Ec m hm = Ec := by
+  rw [Ec_updateScale, Function.update_self]
 
-theorem β_setScale_of_ne {j : ℕ} (h : j ≠ m) : (D.setScale hm E Ec b bc).β j = D.β j :=
+@[simp]
+theorem β_updateScale_of_ne {j : ℕ} (h : j ≠ m) : (D.updateScale hm E Ec b bc).β j = D.β j :=
   Function.update_of_ne h _ _
 
-theorem βc_setScale_of_ne {j : ℕ} (h : j ≠ m) : (D.setScale hm E Ec b bc).βc j = D.βc j :=
+@[simp]
+theorem βc_updateScale_of_ne {j : ℕ} (h : j ≠ m) : (D.updateScale hm E Ec b bc).βc j = D.βc j :=
   Function.update_of_ne h _ _
 
-theorem E_setScale_of_ne {j : ℕ} (hj : j ≤ C.k) (h : j ≠ m) :
-    (D.setScale hm E Ec b bc).E j hj = D.E j hj :=
-  dite_eq_right h
+@[simp]
+theorem E_updateScale_of_ne {j : ℕ} (hj : j ≤ C.k) (h : j ≠ m) :
+    (D.updateScale hm E Ec b bc).E j hj = D.E j hj :=
+  congrFun (Function.update_of_ne h _ _) hj
 
-theorem Ec_setScale_of_ne {j : ℕ} (hj : j ≤ C.k) (h : j ≠ m) :
-    (D.setScale hm E Ec b bc).Ec j hj = D.Ec j hj :=
-  dite_eq_right h
+@[simp]
+theorem Ec_updateScale_of_ne {j : ℕ} (hj : j ≤ C.k) (h : j ≠ m) :
+    (D.updateScale hm E Ec b bc).Ec j hj = D.Ec j hj :=
+  congrFun (Function.update_of_ne h _ _) hj
 
 /-- **Replacing the data of the scale `m` keeps the shared data up to every lower scale.** -/
-theorem eqUpTo_setScale {n : ℕ} (hn : n < m) : (D.setScale hm E Ec b bc).EqUpTo D n where
+theorem eqUpTo_updateScale {n : ℕ} (hn : n < m) : (D.updateScale hm E Ec b bc).EqUpTo D n where
   coupling_eq := rfl
-  E_eq j hj hjn := D.E_setScale_of_ne hm E Ec b bc hj (by omega)
-  Ec_eq j hj hjn := D.Ec_setScale_of_ne hm E Ec b bc hj (by omega)
-  β_eq j hjn := D.β_setScale_of_ne hm E Ec b bc (by omega)
-  βc_eq j hjn := D.βc_setScale_of_ne hm E Ec b bc (by omega)
+  E_eq j hj hjn := D.E_updateScale_of_ne hm E Ec b bc hj (by omega)
+  Ec_eq j hj hjn := D.Ec_updateScale_of_ne hm E Ec b bc hj (by omega)
+  β_eq j hjn := D.β_updateScale_of_ne hm E Ec b bc (by omega)
+  βc_eq j hjn := D.βc_updateScale_of_ne hm E Ec b bc (by omega)
 
 /-- Replacing the data of a scale by those of `D` gives `D`. -/
 @[simp]
-theorem setScale_eq_self : D.setScale hm (D.E m hm) (D.Ec m hm) (D.β m) (D.βc m) = D := by
+theorem updateScale_eq_self : D.updateScale hm (D.E m hm) (D.Ec m hm) (D.β m) (D.βc m) = D := by
   obtain ⟨g, β, βc, E, Ec⟩ := D
-  simp only [setScale, Function.update_eq_self, mk.injEq, true_and]
-  constructor <;> funext j hj <;> split_ifs with h <;> (try subst h) <;> rfl
+  simp only [updateScale, Function.update_eq_self]
 
 variable {D} {D' : DensityCouplings N C}
 
@@ -112,6 +129,14 @@ variable {D} {D' : DensityCouplings N C}
 theorem EqUpTo.couplingDefect_eq {n : ℕ} (h : D.EqUpTo D' (n + 1)) :
     D.couplingDefect n = D'.couplingDefect n := by
   rw [couplingDefect, couplingDefect, h.coupling_eq, h.β_eq _ le_rfl, h.βc_eq _ le_rfl]
+
+/-- **The coefficients `β₁_i(h) + β^c_{i+1}` of the steps `i < n` read the second coefficients up to
+the scale `n` only** ([WL] `def:construction`: the history density `ϱ^h_n` is formed with the
+coefficients `β_{i+1}(h) + β^c_{i+1}(h)` of the steps `i < n`). -/
+theorem EqUpTo.add_βc_succ_eq {n : ℕ} (h : D.EqUpTo D' n) (β₁ : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ) :
+    ∀ i < n, (β₁ + fun i _ ↦ D.βc (i + 1) : ℕ → (ℕ → ℝ) → ℝ) i x =
+      (β₁ + fun i _ ↦ D'.βc (i + 1) : ℕ → (ℕ → ℝ) → ℝ) i x :=
+  fun i hi ↦ by simp only [Pi.add_apply, h.βc_eq (i + 1) hi]
 
 end DensityCouplings
 
