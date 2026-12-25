@@ -87,23 +87,14 @@ variable (h : LatticeSymm m) {κ : Type*} [Fintype κ] {X J A : κ → Finset (F
   {B D P₀ S : Finset (Fin 4 → ZMod m)} {σ T : ℕ → Finset (Fin 4 → ZMod m)} {i r R : ℕ}
 
 omit [NeZero m] in
-theorem mem_image_site_iff {c : Fin 4 → ZMod m} : h.site c ∈ B.image h.site ↔ c ∈ B := by
-  rw [h.mem_image_site, h.invSite_site]
-
-omit [NeZero m] in
-theorem inter_image_site_nonempty_iff :
-    (B.image h.site ∩ D.image h.site).Nonempty ↔ (B ∩ D).Nonempty := by
-  have : Function.Injective h.site := h.siteEquiv.injective
-  rw [← image_inter _ _ this, image_nonempty]
-
-omit [NeZero m] in
 theorem meetingUnion_image_site :
     meetingUnion (fun k ↦ (X k).image h.site) (fun k ↦ (A k).image h.site) (B.image h.site) =
       (meetingUnion X A B).image h.site := by
+  have hinj : Function.Injective h.site := h.siteEquiv.injective
   ext c
   obtain ⟨c, rfl⟩ := h.siteEquiv.surjective c
-  simp only [LatticeSymm.siteEquiv_apply, mem_image_site_iff, mem_meetingUnion,
-    inter_image_site_nonempty_iff]
+  simp only [LatticeSymm.siteEquiv_apply, LatticeSymm.site_mem_image_site, mem_meetingUnion,
+    ← image_inter _ _ hinj, image_nonempty]
 
 /-- The domains of a piece are carried along by a symmetry. -/
 theorem pieceDomain_image_site :
@@ -136,8 +127,8 @@ theorem besideSources_image_site :
   have hinj : ∀ d, h.site c = h.site d ↔ c = d := fun d ↦ h.siteEquiv.injective.eq_iff
   have hadj : ∀ d, (wallGraph (ZMod m)).Adj (h.site c) (h.site d) ↔
       (wallGraph (ZMod m)).Adj c d := fun d ↦ h.wallIso.map_rel_iff
-  simp only [LatticeSymm.siteEquiv_apply, mem_image_site_iff, mem_besideSources, exists_mem_image,
-    hinj, hadj]
+  simp only [LatticeSymm.siteEquiv_apply, LatticeSymm.site_mem_image_site, mem_besideSources,
+    exists_mem_image, hinj, hadj]
 
 omit [NeZero m] in
 theorem components_image_site :
@@ -152,10 +143,6 @@ theorem touchingPart_image_site :
   SimpleGraph.touchingPart_image h.wallIso
 
 omit [NeZero m] in
-theorem subset_image_site_iff : B.image h.site ⊆ D.image h.site ↔ B ⊆ D :=
-  image_subset_image_iff h.siteEquiv.injective
-
-omit [NeZero m] in
 theorem joinNumber_image_site {N : Finset (Fin 4 → ZMod m)} :
     ParamExp.joinNumber (wallGraph (ZMod m)) (D.image h.site) (N.image h.site) (B.image h.site) =
       ParamExp.joinNumber (wallGraph (ZMod m)) D N B :=
@@ -165,16 +152,17 @@ theorem joinNumber_image_site {N : Finset (Fin 4 → ZMod m)} :
 theorem isMinimalJoin_image_site_iff {σ T : Finset (Fin 4 → ZMod m)} :
     IsMinimalJoin (fun k ↦ (X k).image h.site) (fun k ↦ (J k).image h.site) (σ.image h.site)
       (T.image h.site) ↔ IsMinimalJoin X J σ T := by
-  have hcard : #(T.image h.site) = #T := card_image_of_injective _ h.siteEquiv.injective
+  have hinj : Function.Injective h.site := h.siteEquiv.injective
+  have hcard : #(T.image h.site) = #T := card_image_of_injective _ hinj
   constructor <;> intro hT <;> refine ⟨?_, ?_, ?_⟩
-  · simpa only [innerCubes_image_site, subset_image_site_iff] using hT.subset
+  · simpa only [innerCubes_image_site, image_subset_image_iff hinj] using hT.subset
   · simpa only [← image_union, besideSources_image_site, touchingPart_image_site,
-      subset_image_site_iff] using hT.joins
+      image_subset_image_iff hinj] using hT.joins
   · simpa only [hcard, besideSources_image_site, innerCubes_image_site, joinNumber_image_site]
       using hT.card_eq
-  · simpa only [innerCubes_image_site, subset_image_site_iff] using hT.subset
+  · simpa only [innerCubes_image_site, image_subset_image_iff hinj] using hT.subset
   · simpa only [← image_union, besideSources_image_site, touchingPart_image_site,
-      subset_image_site_iff] using hT.joins
+      image_subset_image_iff hinj] using hT.joins
   · simpa only [hcard, besideSources_image_site, innerCubes_image_site, joinNumber_image_site]
       using hT.card_eq
 
