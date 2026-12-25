@@ -428,6 +428,45 @@ theorem isNearReference_of_stepReducedWeight_smul_ne_zero
   exact T.isNearReference σ hVn (stepTestsPass_of_stepRegionWeight_ne_zero hw)
     (hreg' (smul_ne_zero hl hΦ0) hw)
 
+/-- **The constants of the change of variables, on the factors of the integrand** (Core, the proof
+of `thm:step-identity`, "The change of variables"): at a field `V^{out}_n`, a field `W ∈ 𝒲` and a
+fluctuation `A` of the domain, with `V_n` the field `eq:step-field`,
+
+`χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)} χ'_n(Ω_{n+1}) ·
+    ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1}) e^{-g_n^{-2} 𝐆(Γ_{n+1}, V_n)} (𝒥 / 𝒥|_{A=0}) Φ(V_n) =
+  g_n^{dim 𝔤 #𝖻^*(Ω_{n+1})} 𝒥(W, g_n A) (reduced weight of Ω_{n+1})(V_n) Φ(V_n)`,
+
+for every function `Φ`: the average of `V_n` is `(W, M(V^{out}_n))` (`stepAverage_stepField`), and
+`exp_stepConstant_mul_centralFactor_mul_stepJacobianRatio`. -/
+theorem stepOuterWeight_smul_deviationTestProduct_smul_fluctFactor (Φ : GField G (C.cellNum n) → E)
+    (Ω : ℓ.newRegions hk) {Vout : ℓ.stepOutBonds Ω → G.carrier}
+    {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier} (hw : w ∈ T.regularSet Ω Vout)
+    {A : ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG}
+    (hA : A ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)) :
+    H.stepOuterWeight ℓ T.hLR Ω (T.W Ω).sites T.V T.g w (T.outField Ω Vout) •
+        H.deviationTestProduct n hk ((C.r (n + 1) hk).unionSites Ω)
+            (H.stepField ℓ T.hLR Ω (T.W Ω).sites T.V T.g A w (T.outField Ω Vout)) •
+          T.fluctFactor Ω Φ A w (T.outField Ω Vout) =
+      (T.g ^ (#(C.stepStarBonds n hk ((C.r (n + 1) hk).unionSites Ω)) *
+            Module.finrank ℝ (LieSpace H.cubeTest.hG)) *
+          fluctJacobian H.cubeTest.hG H.cubeTest.r C.L (ℓ.stepCoordinateSets T.hLR Ω)
+            (H.stepReference ℓ T.hLR Ω (T.W Ω).sites T.V w (T.outField Ω Vout)).toConfig
+              (H.stepScaledFluct ℓ T.hLR Ω T.g A)) •
+        H.stepReducedWeight ℓ Ω T.g
+            (H.stepField ℓ T.hLR Ω (T.W Ω).sites T.V T.g A w (T.outField Ω Vout)) •
+          Φ (H.stepField ℓ T.hLR Ω (T.W Ω).sites T.V T.g A w (T.outField Ω Vout)) := by
+  have hp := T.isStepCoordinatePoint_stepRadius hw
+  have hM := H.stepAverage_stepField hp (T.norm_lieForm_stepScaledFluct_le Ω hA)
+  have hc := H.exp_stepConstant_mul_centralFactor_mul_stepJacobianRatio hp T.hyp.g_pos
+    (ENNReal.toReal_pos T.hyp.numbers.ε_pos.ne' T.hyp.numbers.ε_ne_top) A
+  simp only [stepReducedWeight, stepFluctFactor, stepOuterWeight, smul_smul, hM]
+  set Vn := H.stepField ℓ T.hLR Ω (T.W Ω).sites T.V T.g A w (T.outField Ω Vout)
+  set Vn' := H.stepNewField ℓ T.hLR Ω w (T.outField Ω Vout)
+  congr 1
+  linear_combination (H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) Vn' *
+    H.deviationTestProduct n hk ((C.r (n + 1) hk).unionSites Ω) Vn *
+    H.stepFieldWeight ℓ Ω T.g Vn Vn') * hc
+
 /-- **The change of variables on `𝖻(Ω_{n+1})`** (Core, the proof of `thm:step-identity`, "The
 change of variables"; `thm:fluctuation-coordinates`(ii), (iii), `lem:old-tests`(ii),
 `eq:step-constant`), at a fixed region `Ω_{n+1}` and a fixed field `V^{out}_n`: for bounded Borel
@@ -451,7 +490,7 @@ variables with `B̃ = g_n A` gives the Jacobian `𝒥(W, g_n A) g_n^{dim 𝔤 #�
 integrand vanishes unless `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n` (`StepIdentitySetting.integral_stepBonds_eq`,
 for functions with values in `E`); and `𝒥|_{A=0} = σ₀^{#𝖻^*(Ω_{n+1})} z^{(n)}` with the factor
 `z_n^{-(L⁴-1)#Γ_{n+1}}` of the reduced weight gives `e^{E₀} z^{(n)} 𝒥 / 𝒥|_{A=0}`
-(`exp_stepConstant_mul_centralFactor_mul_stepJacobianRatio`). -/
+(`stepOuterWeight_smul_deviationTestProduct_smul_fluctFactor`). -/
 theorem integral_stepReducedWeight_smul_eq (hΦ : StronglyMeasurable Φ)
     (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
     (hreg : T.StepRegionRegular Φ)
@@ -478,17 +517,11 @@ theorem integral_stepReducedWeight_smul_eq (hΦ : StronglyMeasurable Φ)
     refine setIntegral_congr_fun (T.isStepReferenceFamily Ω Vout).measurableSet fun w hw ↦
       Eq.trans ?_ (integral_smul _ _)
     refine setIntegral_congr_fun (measurableSet_fluctDomain _ _) fun A hA ↦ ?_
-    have hp := T.isStepCoordinatePoint_stepRadius hw
-    have hM := H.stepAverage_stepField hp (T.norm_lieForm_stepScaledFluct_le Ω hA)
-    have hc := H.exp_stepConstant_mul_centralFactor_mul_stepJacobianRatio hp T.hyp.g_pos
-      (ENNReal.toReal_pos T.hyp.numbers.ε_pos.ne' T.hyp.numbers.ε_ne_top) A
-    simp only [stepReducedWeight, stepFluctFactor, stepOuterFactor, stepOuterWeight, smul_smul, hM]
-    set Vn := H.stepField ℓ T.hLR Ω (T.W Ω).sites T.V T.g A w (T.outField Ω Vout)
-    set Vn' := H.stepNewField ℓ T.hLR Ω w (T.outField Ω Vout)
-    congr 1
-    linear_combination (-(f Vn' * H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) Vn' *
-      H.deviationTestProduct n hk ((C.r (n + 1) hk).unionSites Ω) Vn *
-      H.stepFieldWeight ℓ Ω T.g Vn Vn')) * hc
+    have hM := H.stepAverage_stepField (T.isStepCoordinatePoint_stepRadius hw)
+      (T.norm_lieForm_stepScaledFluct_le Ω hA)
+    simp only [hM, stepOuterFactor, mul_smul]
+    rw [T.stepOuterWeight_smul_deviationTestProduct_smul_fluctFactor Φ Ω hw hA]
+    module
   · -- where the integrand does not vanish the field is near the reference field
     rw [mul_smul] at hne
     exact T.isNearReference_of_stepReducedWeight_smul_ne_zero hreg hVn (right_ne_zero_of_smul hne)

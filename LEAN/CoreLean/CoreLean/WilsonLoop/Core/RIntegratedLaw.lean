@@ -31,7 +31,8 @@ the integrals of `thm:r-operation`(v) add: the boxes are treated by `lem:box-sli
 
 * `DensityTerm.ComponentForm.ROperationData.measurePreserving_rBlock_comp`: on a family of bonds
   with variables the new field `V_n` has independent values with the laws `bondLaw`, the Haar
-  measure off the boxes of the second class, and is independent of the kept old fields.
+  measure off the sets `G_r` of the boxes of the second class, and is independent of the kept old
+  fields.
 * `DensityTerm.ComponentForm.ROperationData.map_restrict_oldPoint`: the law of the old fields and of
   the new field on the boxes of the treated components, which are independent.
 * `DensityTerm.ComponentForm.ROperationData.map_oldPoint`: the law of the old fields.
@@ -139,7 +140,8 @@ theorem rBlock_eq (y : f.RSpace P hL ρ) {b : Fin 4 × Site (C.cellNum n)}
 /-- **The new field `V_n` on a family of bonds**, together with the old fields of the components
 which the new label keeps: on a family `κ` of different bonds on which `V_n` is a variable, the new
 field is independent of the kept old fields and has independent values with the laws `bondLaw`, the
-Haar measure on the bonds with no end in a box of the second class. -/
+Haar measure off the sets `G_r` of the boxes of the second class and the Dirac mass at `1` on
+them. -/
 theorem measurePreserving_rBlock_comp (hρ : ρ.TreatsSmallOld P.toOperationParams) {K : Type*}
     [Fintype K] {κ : K → Fin 4 × Site (C.cellNum n)} (hκ : κ.Injective)
     (h : ∀ k, ρ.IsFieldBond P hL (κ k)) :
@@ -180,19 +182,21 @@ the boxes of the treated components has independent values with the laws `bondLa
 the bonds off the boxes of the components of the first class are Haar distributed; and independent
 of them are the coordinates and the rest of the field of `τ_t`. -/
 theorem measurePreserving_restrict_lawArgs (hρ : ρ.TreatsSmallOld P.toOperationParams) :
-    MeasurePreserving (fun p ↦ (GField.restrict (ρ.boxBonds P) (D.rBlock p.1), D.lawArgs hL p))
+    MeasurePreserving
+      (fun p ↦ (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.lawArgs hL p))
       ((f.rRefMeasure P hL ρ r).prod (D.coordMeasure ρ))
-      ((Measure.pi fun b : ρ.boxBonds P ↦ bondLaw P ρ r b).prod
+      ((Measure.pi fun b : ρ.treatedBoxBonds P ↦ bondLaw P ρ r b).prod
         ((Measure.pi fun X : ρ.first ↦
           (Measure.pi fun _ ↦ haar G).prod (D.firstIntegral X.2).ν).prod
             ((Measure.pi fun _ ↦ haar G).prod
               (Measure.pi fun Y : ℓ⁺.largeComponents ↦ f.τ Y)))) := by
-  have h₀ := D.measurePreserving_rBlock_comp (hL := hL) (r := r) hρ hρ.injective_sumElim_boxBonds
-    (Sum.rec (fun b ↦ hρ.isFieldBond_of_mem_boxBonds b.2) Label.RChoice.isFieldBond_readBond)
+  have h₀ := D.measurePreserving_rBlock_comp (hL := hL) (r := r) hρ
+    hρ.injective_sumElim_treatedBoxBonds (Sum.rec
+      (fun b ↦ hρ.isFieldBond_of_mem_treatedBoxBonds b.2) Label.RChoice.isFieldBond_readBond)
   have hhaar (k) : bondLaw (G := G) P ρ r (ρ.readBond P k) = haar G :=
     Label.boxBondLaw_of_forall_notMem_treatedBoxBonds fun Y hY ↦
       hρ.readBond_notMem_treatedBoxBonds k (mem_sdiff.1 hY).1
-  have hs := measurePreserving_sumPiEquivProdPi fun k : ρ.boxBonds P ⊕ _ ↦
+  have hs := measurePreserving_sumPiEquivProdPi fun k : ρ.treatedBoxBonds P ⊕ _ ↦
     bondLaw (G := G) P ρ r (Sum.elim (↑) (ρ.readBond P) k)
   simp only [Sum.elim_inl, Sum.elim_inr, hhaar] at hs
   have h₁ := (measurePreserving_prodAssoc _ _ _).comp ((hs.prod (.id _)).comp h₀)
@@ -297,7 +301,7 @@ variable (hL ρ) in
 /-- The new field `V_n` on the boxes and the old field are measurable functions of the field of the
 new term and of the coordinates. -/
 theorem measurable_restrict_oldPoint : Measurable fun p : f.RSpace P hL ρ × D.RCoord ρ ↦
-    (GField.restrict (ρ.boxBonds P) (D.rBlock p.1), D.oldPoint p.1 p.2) :=
+    (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.oldPoint p.1 p.2) :=
   (((GField.measurable_restrict _).comp (D.measurable_rBlock hL ρ)).comp measurable_fst).prodMk
     (D.measurable_oldPoint hL ρ)
 
@@ -314,8 +318,8 @@ theorem map_restrict_oldPoint (hρ : ρ.TreatsSmallOld P.toOperationParams)
     (hS : ∀ X : ρ.first, (D.firstIntegral X.2).IsChangeOfVariables (S X)) :
     (((f.rRefMeasure P hL ρ r).prod (D.coordMeasure ρ)).withDensity fun p ↦
         (D.density (D.rBlock p.1) p.2 : ℝ≥0∞)).map
-          (fun p ↦ (GField.restrict (ρ.boxBonds P) (D.rBlock p.1), D.oldPoint p.1 p.2)) =
-      (Measure.pi fun b : ρ.boxBonds P ↦ bondLaw P ρ r b).prod (t.measure.restrict
+          (fun p ↦ (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.oldPoint p.1 p.2)) =
+      (Measure.pi fun b : ρ.treatedBoxBonds P ↦ bondLaw P ρ r b).prod (t.measure.restrict
         {x | ∀ X : ρ.first, f.nearFields P ⟨X, ρ.first_subset_largeComponents X.2⟩ x ∈ S X}) := by
   have hE := f.measurePreserving_firstSplit (hL := hL) hρ
   have hA := D.measurePreserving_restrict_lawArgs (hL := hL) (r := r) hρ
@@ -341,13 +345,13 @@ theorem map_restrict_oldPoint (hρ : ρ.TreatsSmallOld P.toOperationParams)
     simp [firstSplit_fst]
   have hcomp : ((MeasurableEquiv.refl _).prodCongr (f.firstSplit P hL ρ hρ) ∘
         fun p : f.RSpace P hL ρ × D.RCoord ρ ↦
-          (GField.restrict (ρ.boxBonds P) (D.rBlock p.1), D.oldPoint p.1 p.2)) =
+          (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.oldPoint p.1 p.2)) =
       Prod.map id (Prod.map (D.lawOldFields (ρ := ρ)) id) ∘
-        fun p ↦ (GField.restrict (ρ.boxBonds P) (D.rBlock p.1), D.lawArgs hL p) :=
+        fun p ↦ (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.lawArgs hL p) :=
     funext fun p ↦ Prod.ext rfl (D.firstSplit_oldPoint hρ p)
   have hdens : (fun p : f.RSpace P hL ρ × D.RCoord ρ ↦ (D.density (D.rBlock p.1) p.2 : ℝ≥0∞)) =
       (fun q ↦ k q.2) ∘
-        fun p ↦ (GField.restrict (ρ.boxBonds P) (D.rBlock p.1), D.lawArgs hL p) :=
+        fun p ↦ (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.lawArgs hL p) :=
     funext fun p ↦ ENNReal.ofNNReal_finsetProd _ _
   have hmap (X : ρ.first) := (hS X).map_oldFields
   have hfin (X : ρ.first) : SigmaFinite ((((Measure.pi fun _ ↦ haar G).prod

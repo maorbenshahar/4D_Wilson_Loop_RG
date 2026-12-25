@@ -17,6 +17,10 @@ In Supplement `S-prop:top-level` (d) the coarse derivative, at unit spacing, is 
 bond-local stencil on a one-site cell. The first and second derivatives of any such stencil
 are bounded in terms of the cell amplitudes, uniformly in both momenta. The phases in
 the readings of the field and in the slots of the coefficients have modulus one.
+
+## References
+
+Supplement `S-prop:top-level` (d), `S-eq:top-vertices`.
 -/
 
 @[expose] public section

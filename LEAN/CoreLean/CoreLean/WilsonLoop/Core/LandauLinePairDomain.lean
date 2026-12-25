@@ -24,6 +24,8 @@ configuration, on the old sequence of the step of the level, with the constants 
   top domain.
 * `CoreLean.WalkLocal.landauValueNorm_le_of_pow_mul_le`: the value norm of the order `-k` from the
   bounds at the sites.
+* `CoreLean.WalkLocal.landauFieldNorm_le_of_mul_le`: the field norm from the bounds in the weights
+  of a larger spacing.
 * `CoreLean.RetainedUnit.landauValueNorm_current_moveC_oneC_le`: for a form `A` with values in
   `𝔤^c` whose values, differences and `D^*DA` are bounded by `ε` in the weights of a spacing `W`
   above those of the sequence, the current of `e^{ia₀A}` has the norm of the order `-3` at most
@@ -34,7 +36,10 @@ configuration, on the old sequence of the step of the level, with the constants 
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.IsLandauLine.mem_pairDomain`: the pair
   `(A(τ), J(e^{ia₀A(τ)}))` of a complex line lies in `PairDomain 1 a` of the old sequence of the
   step of every level `j + 1 ≤ n + 1`, as soon as `ε = B₆|τ|‖B‖_∞` is so small that
-  `ε + 512N(2ε² + ε³) < a`.
+  `ε + 512N(2ε² + ε³) < a`; `exists_radius_landauLine` gives a disc on which it is.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.IsLandauLine.top_mul_norm_le`, `top_sq_mul_norm_Dfw_le`,
+  `top_pow_mul_norm_Ds2_D1_le`: the values, the differences and `D^*DA` of a line in the units of
+  the top level.
 
 ## Implementation notes
 
@@ -104,6 +109,25 @@ theorem landauValueNorm_le_of_pow_mul_le [NeZero N] {S : SeqDom} {ι : Type*} [N
     landauValueNorm (S := S) (fun _ ↦ 1) (-k) f ≤ M :=
   landauValueNorm_le _ _ f fun i x ↦ by
     simpa [landauSiteWeight, Real.rpow_natCast] using h i x
+
+/-- **The field norm from the bounds in the weights of a larger spacing**: if `W` is at least the
+spacing of every site, and `W ‖A(x)‖ ≤ ε`, `W² ‖D_ν A_μ(x)‖ ≤ ε` at every site, the field norm of
+`A` (`sup a(x)|A(x)|` and `sup a(x)²|∇_U A(x)|`) is at most `ε`. -/
+theorem landauFieldNorm_le_of_mul_le [NeZero N] {S : SeqDom} {U : Config N (SequenceAverages.N0 S)}
+    {A : Form1 N (SequenceAverages.N0 S)} {W ε : ℝ} (hW : ∀ x, vectorBlockSpacing S x ≤ W)
+    (h₀ : ∀ μ x, W * ‖A μ x‖ ≤ ε)
+    (h₁ : ∀ ν μ x, W ^ 2 * ‖Dfw (PairConcrete.aC S) U ν (A μ) x‖ ≤ ε) :
+    landauFieldNorm U (fun _ ↦ 1) A ≤ ε := by
+  refine max_le ?_ ?_
+  · have h := landauValueNorm_le_of_pow_mul_le (S := S) 1 A fun μ x ↦ by
+      rw [pow_one]
+      exact (mul_le_mul_of_nonneg_right (hW x) (norm_nonneg _)).trans (h₀ μ x)
+    simpa using h
+  · have h := landauValueNorm_le_of_pow_mul_le (S := S) 2
+      (fun p : Fin 4 × Fin 4 ↦ Dfw (PairConcrete.aC S) U p.1 (A p.2)) fun p x ↦
+        (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (vectorBlockSpacing_pos S x).le (hW x) 2)
+          (norm_nonneg _)).trans (h₁ p.1 p.2 x)
+    simpa using h
 
 end WalkLocal
 
@@ -185,17 +209,7 @@ theorem mem_pairDomain_oneC_moveC (hA : A ∈ lieForms hG) {a : ℝ}
       (h₀ 0 x)
   have hR : 0 ≤ 512 * (N : ℝ) * (2 * ε ^ 2 + ε ^ 3) := by positivity
   -- the field norm of `A`
-  have hF : landauFieldNorm oneC (fun _ ↦ 1) A ≤ ε := by
-    refine max_le ?_ ?_
-    · have h := landauValueNorm_le_of_pow_mul_le (S := S) 1 A fun μ x ↦ by
-        rw [pow_one]
-        exact (mul_le_mul_of_nonneg_right (hW x) (norm_nonneg _)).trans (h₀ μ x)
-      simpa using h
-    · have h := landauValueNorm_le_of_pow_mul_le (S := S) 2
-        (fun p : Fin 4 × Fin 4 ↦ Dfw (PairConcrete.aC S) oneC p.1 (A p.2)) fun p x ↦
-          (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (vectorBlockSpacing_pos S x).le (hW x) 2)
-            (norm_nonneg _)).trans (h₁ p.1 p.2 x)
-      simpa using h
+  have hF : landauFieldNorm oneC (fun _ ↦ 1) A ≤ ε := landauFieldNorm_le_of_mul_le hW h₀ h₁
   refine mem_pairDomain_of_landauFieldNorm_lt hG (fun μ x ↦ ⟨hA' μ x, current_mem_lieC _ hG
     (AverageHolo.moveC_mem_complexified hG (fun _ _ ↦ G.complexified.one_mem)
       (fun ν y ↦ (G.lieCSubmodule hG).smul_mem _ (hA' ν y))) μ x⟩) (hF.trans_lt (by linarith)) ?_
@@ -223,6 +237,55 @@ theorem mem_toDomSeq_Ω_levelSeqDom_top
   unfold levelTorus DomainSeq.torus
   simp
 
+/-- At every site of the sequence of the top level the spacing is that of the top level. -/
+theorem vectorBlockSpacing_levelSeqDom_top_eq_mul
+    (x : Site (SequenceAverages.N0 (P.levelSeqDom n m n le_rfl))) :
+    WalkLocal.vectorBlockSpacing (P.levelSeqDom n m n le_rfl) x =
+      SequenceAverages.a0 (P.levelSeqDom n m n le_rfl) *
+        ((P.levelSeqDom n m n le_rfl).L : ℝ) ^ (P.levelSeqDom n m n le_rfl).k :=
+  WalkLocal.vectorBlockSpacing_eq_top _ (mem_toDomSeq_Ω_levelSeqDom_top x)
+
+/-- **The line in the units of the top level** (Supplement `S-lem:top-taylor`(i)):
+`a_{n+1} ‖A(τ)‖_∞ ≤ B₆|τ|‖B‖_∞`. -/
+theorem IsLandauLine.top_mul_norm_le (h : P.IsLandauLine n m B ρ B₆ A) {τ : ℂ}
+    (hτ : τ ∈ ball (0 : ℂ) ρ) (μ : Fin 4)
+    (x : Site (SequenceAverages.N0 (P.levelSeqDom n m n le_rfl))) :
+    SequenceAverages.a0 (P.levelSeqDom n m n le_rfl) *
+        ((P.levelSeqDom n m n le_rfl).L : ℝ) ^ (P.levelSeqDom n m n le_rfl).k * ‖A τ μ x‖ ≤
+      B₆ * ‖τ‖ * ‖B‖ := by
+  rw [← vectorBlockSpacing_levelSeqDom_top_eq_mul x]
+  exact ((WalkLocal.vectorBlockSpacing_mul_norm_le_landauFieldNorm oneC (A τ) μ x).trans
+    (RetainedVariational.landauFieldNorm_le_backgroundFieldNorm _ _)).trans (h.norm_le τ hτ)
+
+/-- **The differences of the line in the units of the top level** (Supplement
+`S-lem:top-taylor`(i)): `a_{n+1}² ‖∇A(τ)‖_∞ ≤ B₆|τ|‖B‖_∞`. -/
+theorem IsLandauLine.top_sq_mul_norm_Dfw_le (h : P.IsLandauLine n m B ρ B₆ A) {τ : ℂ}
+    (hτ : τ ∈ ball (0 : ℂ) ρ) (ν μ : Fin 4)
+    (x : Site (SequenceAverages.N0 (P.levelSeqDom n m n le_rfl))) :
+    (SequenceAverages.a0 (P.levelSeqDom n m n le_rfl) *
+        ((P.levelSeqDom n m n le_rfl).L : ℝ) ^ (P.levelSeqDom n m n le_rfl).k) ^ 2 *
+        ‖Dfw (PairConcrete.aC (P.levelSeqDom n m n le_rfl)) oneC ν (A τ μ) x‖ ≤
+      B₆ * ‖τ‖ * ‖B‖ := by
+  rw [← vectorBlockSpacing_levelSeqDom_top_eq_mul x]
+  exact ((WalkLocal.vectorBlockSpacing_sq_mul_norm_Dfw_le_landauFieldNorm oneC (A τ) ν μ x).trans
+    (RetainedVariational.landauFieldNorm_le_backgroundFieldNorm _ _)).trans (h.norm_le τ hτ)
+
+/-- **`D^*D` of the line in the units of the top level** (Supplement `S-lem:top-taylor`(i)):
+`a_{n+1}³ ‖D^*DA(τ)‖_∞ ≤ B₆|τ|‖B‖_∞`. -/
+theorem IsLandauLine.top_pow_mul_norm_Ds2_D1_le (h : P.IsLandauLine n m B ρ B₆ A) {τ : ℂ}
+    (hτ : τ ∈ ball (0 : ℂ) ρ) (μ : Fin 4)
+    (x : Site (SequenceAverages.N0 (P.levelSeqDom n m n le_rfl))) :
+    (SequenceAverages.a0 (P.levelSeqDom n m n le_rfl) *
+        ((P.levelSeqDom n m n le_rfl).L : ℝ) ^ (P.levelSeqDom n m n le_rfl).k) ^ 3 *
+        ‖Ds2 (PairConcrete.aC (P.levelSeqDom n m n le_rfl)) oneC
+          (D1 (PairConcrete.aC (P.levelSeqDom n m n le_rfl)) oneC (A τ)) μ x‖ ≤
+      B₆ * ‖τ‖ * ‖B‖ := by
+  rw [← vectorBlockSpacing_levelSeqDom_top_eq_mul x]
+  exact ((WalkLocal.vectorBlockSpacing_pow_mul_norm_le_landauValueNorm
+    (S := P.levelSeqDom n m n le_rfl) 3 (Ds2 (PairConcrete.aC (P.levelSeqDom n m n le_rfl)) oneC
+      (D1 (PairConcrete.aC (P.levelSeqDom n m n le_rfl)) oneC (A τ))) μ x).trans
+    (RetainedVariational.landauValueNorm_Ds2_D1_le_backgroundFieldNorm _ _)).trans (h.norm_le τ hτ)
+
 /-- **The pair of a complex line lies in the domain of `thm:unit-lattice`(iii) at every level**
 (Supplement `S-lem:top-taylor`(ii): "by (i) the pair `(U(τ), J(τ))` ... is regular on the wide
 class with the constants `(0, α₁, γ)`"; Core `def:regular-pairs`, `lem:current-expansion`): for a
@@ -239,32 +302,48 @@ theorem IsLandauLine.mem_pairDomain (h : P.IsLandauLine n m B ρ B₆ A) {j : �
         (PairConcrete.aC (RetainedUnit.oldSeq (P.levelSeqDom n m j hj) j) • A τ))) ∈
       RetainedUnit.PairDomain G.lieInput_of_compactSpace
         (RetainedUnit.oldSeq (P.levelSeqDom n m j hj) j) oneC a := by
-  obtain ⟨W, hWd⟩ : ∃ W : ℝ, SequenceAverages.a0 (P.levelSeqDom n m n le_rfl) *
-      ((P.levelSeqDom n m n le_rfl).L : ℝ) ^ (P.levelSeqDom n m n le_rfl).k = W := ⟨_, rfl⟩
-  have hS : ∀ x, WalkLocal.vectorBlockSpacing (P.levelSeqDom n m n le_rfl) x = W := fun x ↦
-    (WalkLocal.vectorBlockSpacing_eq_top _ (mem_toDomSeq_Ω_levelSeqDom_top x)).trans hWd
-  have hW : ∀ x, WalkLocal.vectorBlockSpacing (RetainedUnit.oldSeq (P.levelSeqDom n m j hj) j) x ≤
-      W := fun x ↦ ((RetainedUnit.vectorBlockSpacing_oldSeq_le (P.levelSeqDom n m j hj) j x).trans
-        (WalkLocal.vectorBlockSpacing_le_top (P.levelSeqDom n m j hj) x)).trans_eq hWd
-  have hF := h.norm_le τ hτ
-  refine RetainedUnit.mem_pairDomain_oneC_moveC
+  have hW := fun x ↦ (RetainedUnit.vectorBlockSpacing_oldSeq_le (P.levelSeqDom n m j hj) j x).trans
+    (WalkLocal.vectorBlockSpacing_le_top (P.levelSeqDom n m j hj) x)
+  exact RetainedUnit.mem_pairDomain_oneC_moveC
     (S := RetainedUnit.oldSeq (P.levelSeqDom n m j hj) j) _ (h.mem_lieForms τ hτ) hW
-    (fun μ x ↦ ?_) (fun ν μ x ↦ ?_) (fun μ x ↦ ?_) hε ha
-  · refine (congrArg (· * ‖A τ μ x‖) (hS x)).symm.trans_le ?_
-    exact ((WalkLocal.vectorBlockSpacing_mul_norm_le_landauFieldNorm oneC (A τ) μ x).trans
-      (RetainedVariational.landauFieldNorm_le_backgroundFieldNorm _ _)).trans hF
-  · refine (congrArg (· ^ 2 * ‖Dfw _ oneC ν (A τ μ) x‖) (hS x)).symm.trans_le ?_
-    exact ((WalkLocal.vectorBlockSpacing_sq_mul_norm_Dfw_le_landauFieldNorm oneC (A τ) ν μ x).trans
-      (RetainedVariational.landauFieldNorm_le_backgroundFieldNorm _ _)).trans hF
-  · have hw : WalkLocal.vectorBlockSpacing (RetainedUnit.oldSeq (P.levelSeqDom n m j hj) j) x ≤
-        WalkLocal.vectorBlockSpacing (P.levelSeqDom n m n le_rfl) x := (hW x).trans_eq (hS x).symm
-    refine (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (WalkLocal.vectorBlockSpacing_pos
-      (RetainedUnit.oldSeq (P.levelSeqDom n m j hj) j) x).le hw 3) (norm_nonneg _)).trans ?_
-    exact ((WalkLocal.vectorBlockSpacing_pow_mul_norm_le_landauValueNorm
-      (S := P.levelSeqDom n m n le_rfl) 3 (Ds2 (PairConcrete.aC (P.levelSeqDom n m n le_rfl)) oneC
-        (D1 (PairConcrete.aC (P.levelSeqDom n m n le_rfl)) oneC (A τ))) μ x).trans
-      (RetainedVariational.landauValueNorm_Ds2_D1_le_backgroundFieldNorm _ _)).trans hF
+    (h.top_mul_norm_le hτ) (h.top_sq_mul_norm_Dfw_le hτ) (fun μ x ↦
+      (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (WalkLocal.vectorBlockSpacing_pos _ x).le
+        (hW x) 3) (norm_nonneg _)).trans (h.top_pow_mul_norm_Ds2_D1_le hτ μ x)) hε ha
 
+/-- **A disc on which the pairs of the complex lines are small** (Supplement `S-lem:top-taylor`(ii),
+"we choose `ρ₀` so small that"): for `ρ₀ > 0`, `B₆ ≥ 0` and `a > 0` there is a radius `0 < ρ ≤ ρ₀`,
+depending on them and on `N` only, such that `ε = B₆|τ|b`, `0 ≤ b ≤ 1`, satisfies for `|τ| < ρ` the
+two conditions `ε ≤ (48√N)⁻¹` and `ε + 512N(2ε² + ε³) < a` of `IsLandauLine.mem_pairDomain`. -/
+theorem exists_radius_landauLine (N : ℕ) [NeZero N] {ρ₀ B₆ a : ℝ} (hρ₀ : 0 < ρ₀) (hB₆ : 0 ≤ B₆)
+    (ha : 0 < a) :
+    ∃ ρ > (0 : ℝ), ρ ≤ ρ₀ ∧ ∀ τ ∈ ball (0 : ℂ) ρ, ∀ b : ℝ, 0 ≤ b → b ≤ 1 →
+      B₆ * ‖τ‖ * b ≤ 1 / (48 * Real.sqrt N) ∧
+        B₆ * ‖τ‖ * b + 512 * N * (2 * (B₆ * ‖τ‖ * b) ^ 2 + (B₆ * ‖τ‖ * b) ^ 3) < a := by
+  have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)
+  set δ := min (1 / (48 * Real.sqrt N)) (min 1 (a / (2 * (1 + 1536 * N))))
+  have hδ : 0 < δ := lt_min (by positivity) (lt_min one_pos (by positivity))
+  -- every `ε ∈ [0, δ]` satisfies the conditions of `IsLandauLine.mem_pairDomain`
+  have hsmall : ∀ ε : ℝ, 0 ≤ ε → ε ≤ δ →
+      ε ≤ 1 / (48 * Real.sqrt N) ∧ ε + 512 * N * (2 * ε ^ 2 + ε ^ 3) < a := fun ε hε₀ hεδ ↦ by
+    have h1 : ε ≤ 1 := hεδ.trans ((min_le_right _ _).trans (min_le_left _ _))
+    have h2 : ε * (2 * (1 + 1536 * N)) ≤ a :=
+      (le_div_iff₀ (by positivity)).1 (hεδ.trans ((min_le_right _ _).trans (min_le_right _ _)))
+    refine ⟨hεδ.trans (min_le_left _ _), ?_⟩
+    have h3 : 2 * ε ^ 2 + ε ^ 3 ≤ 3 * ε := by nlinarith [mul_le_mul_of_nonneg_left h1 hε₀]
+    have hN : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+    nlinarith [mul_le_mul_of_nonneg_left h3 (by positivity : (0 : ℝ) ≤ 512 * N)]
+  refine ⟨min ρ₀ (δ / (B₆ + 1)), lt_min hρ₀ (div_pos hδ (by linarith)), min_le_left _ _,
+    fun τ hτ b hb₀ hb ↦ ?_⟩
+  have hτρ := mem_ball_zero_iff.1 hτ
+  have h₀ : 0 ≤ B₆ * ‖τ‖ * b := by positivity
+  have h₁ : B₆ * ‖τ‖ * b ≤ δ := by
+    refine (mul_le_of_le_one_right (by positivity) hb).trans ?_
+    calc B₆ * ‖τ‖ ≤ B₆ * (δ / (B₆ + 1)) :=
+          mul_le_mul_of_nonneg_left (hτρ.le.trans (min_le_right _ _)) hB₆
+      _ ≤ δ := by
+          rw [mul_div_assoc', div_le_iff₀ (by linarith)]
+          nlinarith
+  exact hsmall _ h₀ h₁
 end WilsonLoop.ZeroCouplingSetting
 
 end CoreLean

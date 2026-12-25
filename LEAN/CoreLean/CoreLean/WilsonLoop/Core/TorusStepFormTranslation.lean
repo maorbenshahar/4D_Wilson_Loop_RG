@@ -31,6 +31,10 @@ the background".
 * `CoreLean.WilsonLoop.isoData_torusFineSymm_translation`, `torusFinePullback_translation`,
   `torusLayerPullback_translation`, `translate_shift_inv_torusFineSymm_translation`: the lift of a
   translation acts by plain translations.
+* `CoreLean.WilsonLoop.unitFormBlockWith_torusUnitData_formPullback_translation`,
+  `CoreLean.WilsonLoop.unitFormCurrentWith_torusUnitData_formPullback_translation`,
+  `CoreLean.WilsonLoop.unitFormWith_torusUnitData_formPullback_translation`: the terms of the form
+  and the form are covariant, for any operators with the covariance; the current need not be fixed.
 * `CoreLean.WilsonLoop.stepUnitForm_torusUnitData_formPullback_translation`: the form of the step
   is invariant.
 
@@ -133,6 +137,131 @@ theorem translate_shift_inv_torusFineSymm_translation {b : Site (S.cellNum (n + 
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] (hG : G.LieInput)
 
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- **The first term of the form of the unit lattice under a translation which fixes the
+configuration** (Core `eq:unit-form`; Supplement `S-sec:symbols`): along the pull-back of the forms
+it carries the form of an operator to that of its conjugate by the translation of the rows of the
+layers. -/
+theorem unitFormBlockWith_torusUnitData_formPullback_translation {U : Config N S.size}
+    {b : Site (S.cellNum (n + 1))}
+    (hinv : AverageHolo.act ((S.cells (n + 1) hn).liftSymm
+      (LatticeSymm.translation b : LatticeSymm (S.cellNum (n + 1)))).bond U = U)
+    {Bop Bop' : Module.End ℂ (LBond (torusOldSeq S e he R n hn) → Matrix (Fin N) (Fin N) ℂ)}
+    (hB : Bop' = (rowsTranslate
+      (isoData_torusFineSymm_translation S e he R n hn b)).toLinearEquiv.conj Bop)
+    (X X' : Form1 N (S.L * S.cellNum (n + 1))) :
+    unitFormBlockWith (torusUnitData hG S e he R r n hn U) Bop'
+        (((LatticeSymm.translation b).scale S.L).formPullback
+          (torusUnitData hG S e he R r n hn U).config X)
+        (((LatticeSymm.translation b).scale S.L).formPullback
+          (torusUnitData hG S e he R r n hn U).config X') =
+      unitFormBlockWith (torusUnitData hG S e he R r n hn U) Bop X X' := by
+  rw [← torusLayerPullback_translation (r := r) b U] at hB
+  refine unitFormBlockWith_apply_map (d := torusUnitData hG S e he R r n hn U)
+    (d' := torusUnitData hG S e he R r n hn U) _
+    (torusLayerPullback S e he R r n hn (LatticeSymm.translation b) U) (c₁ := 1) (c₂ := 1)
+    (c₃ := 1) (fun f g ↦ ?_) ?_ (fun B ↦ ?_) (by norm_num) X X'
+  · rw [one_mul]
+    exact pairLB_torusLayerPullback (LatticeSymm.translation b) U f g
+  · rw [one_smul]
+    exact hB
+  · rw [one_smul]
+    have hE := embed_torusUnitData_act (e := e) (he := he) (R := R) (r := r) (hn := hn) hG
+      (LatticeSymm.translation b) U B
+    rwa [hinv] at hE
+
+omit [NeZero N] in
+/-- **The second term of the form of the unit lattice under a translation which fixes the
+configuration** (Core `eq:unit-form`; Supplement `S-sec:symbols`): the pull-back of the forms
+carries the term at the current `c` to that at the translated current, for an operator `H₁` which
+commutes with the translation. -/
+theorem unitFormCurrentWith_torusUnitData_formPullback_translation (hr : G.IsLogRadius r)
+    {U : Config N S.size} (hU : LatticeKappa.IsGField G U)
+    {b : Site (S.cellNum (n + 1))}
+    (hinv : AverageHolo.act ((S.cells (n + 1) hn).liftSymm
+      (LatticeSymm.translation b : LatticeSymm (S.cellNum (n + 1)))).bond U = U)
+    {H₁ : (LBond (torusOldSeq S e he R n hn) → Matrix (Fin N) (Fin N) ℂ) →ₗ[ℂ]
+      Form1 N (SequenceAverages.N0 (torusOldSeq S e he R n hn))}
+    (hH : H₁ = (rowsTranslate
+      (isoData_torusFineSymm_translation S e he R n hn b)).toLinearEquiv.arrowCongr
+        (translateForm
+          (torusFineSymm S e he R n hn (LatticeSymm.translation b))⁻¹.shift).toLinearEquiv H₁)
+    (c : Form1 N (SequenceAverages.N0 (torusOldSeq S e he R n hn)))
+    (X X' : Form1 N (S.L * S.cellNum (n + 1))) :
+    unitFormCurrentWith (torusUnitData hG S e he R r n hn U) H₁
+        (translateForm (torusFineSymm S e he R n hn (LatticeSymm.translation b))⁻¹.shift c)
+        (((LatticeSymm.translation b).scale S.L).formPullback
+          (torusUnitData hG S e he R r n hn U).config X)
+        (((LatticeSymm.translation b).scale S.L).formPullback
+          (torusUnitData hG S e he R r n hn U).config X') =
+      unitFormCurrentWith (torusUnitData hG S e he R r n hn U) H₁ c X X' := by
+  rw [← torusLayerPullback_translation (r := r) b U] at hH
+  refine unitFormCurrentWith_apply_map (d := torusUnitData hG S e he R r n hn U)
+    (d' := torusUnitData hG S e he R r n hn U) _
+    (torusLayerPullback S e he R r n hn (LatticeSymm.translation b) U)
+    (translateForm (torusFineSymm S e he R n hn (LatticeSymm.translation b))⁻¹.shift).toLinearEquiv
+    (c₁ := 1) (c₂ := 1) (fun A ↦ ?_) ?_ (fun B B' ↦ ?_) (by norm_num) X X'
+  · rw [one_mul]
+    exact pairForm1_translateForm _ _ A c
+  · exact hH
+  · rw [one_smul]
+    have hC := unitC2H_torusUnitData_act (e := e) (he := he) (R := R) (hn := hn) hG hr hU
+      (isUnitAvgLogCovariant_translation _ _ b) B B'
+    rw [hinv] at hC
+    rwa [show (torusUnitData hG S e he R r n hn U).sets.coarse = univ from
+      coarse_torusUnitData hG _]
+
+/-- **The form of the unit lattice under a translation which fixes the configuration** (Core
+`eq:unit-form`; Supplement `S-sec:symbols`, `S-eq:step-form`): along the pull-back of the forms it
+carries the form at the current `c` of an operator on the bonds of the layers to that of the
+conjugate operator at the translated current, with `H₁` that of the current of the configuration.
+The three terms are carried separately (`unitFormWith_apply_map`): the first two by
+`unitFormBlockWith_torusUnitData_formPullback_translation` and
+`unitFormCurrentWith_torusUnitData_formPullback_translation`, and `𝐆^{(2)}` is invariant at every
+configuration (`unitGaugeForm_pullback_translation`). -/
+theorem unitFormWith_torusUnitData_formPullback_translation (hr : G.IsLogRadius r)
+    {U : Config N S.size} (hU : LatticeKappa.IsGField G U)
+    {b : Site (S.cellNum (n + 1))}
+    (hinv : AverageHolo.act ((S.cells (n + 1) hn).liftSymm
+      (LatticeSymm.translation b : LatticeSymm (S.cellNum (n + 1)))).bond U = U)
+    {Bop Bop' : Module.End ℂ (LBond (torusOldSeq S e he R n hn) → Matrix (Fin N) (Fin N) ℂ)}
+    (hB : Bop' = (rowsTranslate
+      (isoData_torusFineSymm_translation S e he R n hn b)).toLinearEquiv.conj Bop)
+    (c : Form1 N (SequenceAverages.N0 (torusOldSeq S e he R n hn)))
+    (X X' : Form1 N (S.L * S.cellNum (n + 1))) :
+    unitFormWith (torusUnitData hG S e he R r n hn U) Bop'
+        ((torusUnitData hG S e he R r n hn U).pair.stepH1 hG (torusUnitData hG S e he R r n hn U).J)
+        (translateForm (torusFineSymm S e he R n hn (LatticeSymm.translation b))⁻¹.shift c)
+        (((LatticeSymm.translation b).scale S.L).formPullback
+          (torusUnitData hG S e he R r n hn U).config X)
+        (((LatticeSymm.translation b).scale S.L).formPullback
+          (torusUnitData hG S e he R r n hn U).config X') =
+      unitFormWith (torusUnitData hG S e he R r n hn U) Bop
+        ((torusUnitData hG S e he R r n hn U).pair.stepH1 hG (torusUnitData hG S e he R r n hn U).J)
+        c X X' := by
+  have hJ := J_torusUnitData_act (S := S) (e := e) (he := he) (R := R) (r := r) (n := n) (hn := hn)
+    hG hU (LatticeSymm.translation b)
+  rw [hinv, torusFinePullback_translation] at hJ
+  have hcfg := config_torusUnitData_act (e := e) (he := he) (R := R) (hn := hn) hG hr hU
+    (LatticeSymm.translation b)
+  rw [hinv] at hcfg
+  have hH := stepH1_torusUnitData_translate_of_eq (hG := hG) (r := r)
+    (isoData_torusFineSymm_translation S e he R n hn b)
+    (translate_shift_inv_torusFineSymm_translation (e := e) (he := he) (R := R) hinv) hJ.symm
+  refine unitFormWith_apply_map (d := torusUnitData hG S e he R r n hn U)
+    (d' := torusUnitData hG S e he R r n hn U) (((LatticeSymm.translation b).scale S.L).formPullback
+      (torusUnitData hG S e he R r n hn U).config) (fun B B' ↦ ?_)
+    (fun B B' ↦ ?_) (fun B B' ↦ ?_) X X'
+  · exact unitFormBlockWith_torusUnitData_formPullback_translation hG hinv hB B B'
+  · refine unitFormCurrentWith_torusUnitData_formPullback_translation hG hr hU hinv ?_ c B B'
+    exact hH
+  · -- the third term: `𝐆^{(2)}` is invariant under the translations at every configuration
+    set d := torusUnitData hG S e he R r n hn U
+    set φ := ((LatticeSymm.translation b).scale S.L).formPullback d.config
+    rw [show d.gaugeSites = univ from gaugeSites_torusUnitData hG _]
+    conv_lhs => rw [hcfg]
+    exact unitGaugeForm_pullback_translation _ b (fun _ ↦ by simp only [mem_univ]) B B'
+
 /-- **The form of the step is invariant under the translations which fix the configuration and
 the current** (Supplement `S-sec:symbols`, "Cosets"; `S-prop:current-terms`(b), `S-eq:step-form`;
 Core `def:unit-form`, `lem:permuted-grid-maps`): at a gauge field `U` with values in `G` fixed by
@@ -140,16 +269,9 @@ the lift of the translation `h` by `b ∈ T^{(n+1)}`, and a current `c` fixed by
 `1`-forms along the lift, the form `Δ^{(n)}(U, c)` is invariant under the pull-back `k^*_V`,
 `k = h.scale L`: `Δ(U, c)(k^*_V X, k^*_V X') = Δ(U, c)(X, X')`.
 
-The three terms of `S-eq:step-form` are carried to themselves (`unitFormWith_apply_map`) by `k^*_V`,
-the translation of the rows of the layers and the translation of the fine `1`-forms
-(`torusLayerPullback_translation`, `torusFinePullback_translation`): the operators
-`(Q G₁(U, c) Q^*)ᴰ - 𝖺` and `H₁(U, J(U))` commute with the translations, `J(U)` being fixed with `U`
-(`blockOperatorOf_stepG1_torusUnitData_translate_of_eq`, `J_torusUnitData_act`,
-`stepH1_torusUnitData_translate_of_eq`),
-the embedding and `h C̃^{(2)}` are covariant (`embed_torusUnitData_act`,
-`unitC2H_torusUnitData_act`; a translation carries the left side of `eq:unit-average` at every
-configuration, `isUnitAvgLogCovariant_translation`), the pairings are invariant, and so is `𝐆^{(2)}`
-(`unitGaugeForm_pullback_translation`, at every configuration). -/
+This is `unitFormWith_torusUnitData_formPullback_translation` at the operator
+`(Q G₁(U, c) Q^*)ᴰ - 𝖺`, which commutes with the translations that fix `U` and `c`
+(`blockOperatorOf_stepG1_torusUnitData_translate_of_eq`). -/
 theorem stepUnitForm_torusUnitData_formPullback_translation (hr : G.IsLogRadius r)
     {U : Config N S.size} (hU : LatticeKappa.IsGField G U)
     {b : Site (S.cellNum (n + 1))}
@@ -164,58 +286,17 @@ theorem stepUnitForm_torusUnitData_formPullback_translation (hr : G.IsLogRadius 
         (((LatticeSymm.translation b).scale S.L).formPullback
           (torusUnitData hG S e he R r n hn U).config X') =
       stepUnitForm hG (torusUnitData hG S e he R r n hn U) c X X' := by
-  have hd₀ := isoData_torusFineSymm_translation S e he R n hn b
-  have hU₀ := translate_shift_inv_torusFineSymm_translation (e := e) (he := he) (R := R) hinv
   rw [torusFinePullback_translation] at hc
-  have hB := blockOperatorOf_stepG1_torusUnitData_translate_of_eq (hG := hG) (r := r) hd₀ hU₀ hc
-  have hJ := J_torusUnitData_act (S := S) (e := e) (he := he) (R := R) (r := r) (n := n) (hn := hn)
-    hG hU (LatticeSymm.translation b)
-  rw [hinv, torusFinePullback_translation] at hJ
-  have hH := stepH1_torusUnitData_translate_of_eq (hG := hG) (r := r) hd₀ hU₀ hJ.symm
-  rw [← torusLayerPullback_translation (r := r) b U] at hB hH
-  rw [← torusFinePullback_translation b U] at hH hc
-  have hcfg := config_torusUnitData_act (e := e) (he := he) (R := R) (hn := hn) hG hr hU
-    (LatticeSymm.translation b)
-  rw [hinv] at hcfg
-  set d := torusUnitData hG S e he R r n hn U
-  set φ := ((LatticeSymm.translation b).scale S.L).formPullback d.config
+  have hB := blockOperatorOf_stepG1_torusUnitData_translate_of_eq (hG := hG) (r := r)
+    (isoData_torusFineSymm_translation S e he R n hn b)
+    (translate_shift_inv_torusFineSymm_translation (e := e) (he := he) (R := R) hinv) hc
+  have h := unitFormWith_torusUnitData_formPullback_translation (e := e) (he := he) (R := R)
+    (hn := hn) hG hr hU hinv (Bop := PairConcrete.blockOperatorOf hG
+      (torusUnitData hG S e he R r n hn U).S (torusUnitData hG S e he R r n hn U).pair
+      ((torusUnitData hG S e he R r n hn U).pair.stepG1 hG c)) (by exact hB) c X X'
+  rw [hc] at h
   unfold stepUnitForm
-  refine unitFormWith_apply_map (d := d) (d' := d) φ (fun B B' ↦ ?_) (fun B B' ↦ ?_)
-    (fun B B' ↦ ?_) X X'
-  · -- the first term: the pairing, the operator and the embedding are carried by the translations
-    refine unitFormBlockWith_apply_map (d := d) (d' := d) φ
-      (torusLayerPullback S e he R r n hn (LatticeSymm.translation b) U) (c₁ := 1) (c₂ := 1)
-      (c₃ := 1) (fun f g ↦ ?_) ?_ (fun B ↦ ?_) (by norm_num) B B'
-    · rw [one_mul]
-      exact pairLB_torusLayerPullback (LatticeSymm.translation b) U f g
-    · rw [one_smul]
-      exact hB
-    · rw [one_smul]
-      have hE := embed_torusUnitData_act (e := e) (he := he) (R := R) (r := r) (hn := hn) hG
-        (LatticeSymm.translation b) U B
-      rwa [hinv] at hE
-  · -- the second term: the current pairing, `H₁` and `h C̃^{(2)}` are carried by the translations
-    refine unitFormCurrentWith_apply_map (d := d) (d' := d) φ
-      (torusLayerPullback S e he R r n hn (LatticeSymm.translation b) U)
-      (torusFinePullback S e he R n hn (LatticeSymm.translation b) U).toLinearEquiv
-      (c₁ := 1) (c₂ := 1) (fun A ↦ ?_) ?_ (fun B B' ↦ ?_) (by norm_num) B B'
-    · rw [one_mul]
-      change pairForm1 (aC (torusOldSeq S e he R n hn))
-        (torusFinePullback S e he R n hn (LatticeSymm.translation b) U A) c =
-          pairForm1 (aC (torusOldSeq S e he R n hn)) A c
-      conv_lhs => rw [← hc]
-      rw [torusFinePullback_translation]
-      exact pairForm1_translateForm _ _ A c
-    · exact hH
-    · rw [one_smul]
-      have hC := unitC2H_torusUnitData_act (e := e) (he := he) (R := R) (hn := hn) hG hr hU
-        (isUnitAvgLogCovariant_translation _ _ b) B B'
-      rw [hinv] at hC
-      rwa [show d.sets.coarse = univ from coarse_torusUnitData hG _]
-  · -- the third term: `𝐆^{(2)}` is invariant under the translations at every configuration
-    rw [show d.gaugeSites = univ from gaugeSites_torusUnitData hG _]
-    conv_lhs => rw [hcfg]
-    exact unitGaugeForm_pullback_translation _ b (fun _ ↦ by simp only [mem_univ]) B B'
+  with_reducible exact h
 
 end Torus
 

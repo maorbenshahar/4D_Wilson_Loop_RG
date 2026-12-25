@@ -73,6 +73,15 @@ theorem dataActionForm_eq_sub_sum (μ : LBond S → Mat) :
   rw [dataActionForm, pairLB_constraintMul]
   simp only [Complex.ofReal_one, one_mul]
 
+/-- Two brackets of the same variation differ by their inverse terms, as the term with `𝖺` of
+Core `eq:data-expansion` does not depend on the pair (`lem:free-hessian`). -/
+theorem dataActionForm_sub_dataActionForm (U U' : Config N (SequenceAverages.N0 S))
+    (J J' : Form1 N (SequenceAverages.N0 S)) (μ : LBond S → Mat) :
+    dataActionForm hG ΩD U J μ - dataActionForm hG ΩD U' J' μ =
+      pairLB S N μ (retainedLayerInverseL hG ΩD U (dirichletG1 hG ΩD U J) μ) -
+        pairLB S N μ (retainedLayerInverseL hG ΩD U' (dirichletG1 hG ΩD U' J') μ) := by
+  rw [dataActionForm_eq_sub_sum, dataActionForm_eq_sub_sum, sub_sub_sub_cancel_right]
+
 end Rows
 
 namespace DomainSeq
@@ -93,6 +102,14 @@ theorem layerConstraint_toLBond {j : ℕ} (hj : j ≤ S.k)
     D.layerConstraint hG j δ (D.toLBond hj b hb) = (S.spacing j)⁻¹ • LieSpace.val (δ b) := by
   simp only [layerConstraint, smul_apply, Pi.smul_apply, layerRows_apply,
     lieRows_toLBond, Pi.single_eq_same]
+
+/-- The rows of `𝔟 = a_j⁻¹ δ` on the other layers are zero by definition. The constraint field of
+the variation `e^{itδ} V₀` of the data in Core `lem:data-action`(iii) need not vanish there
+(`constraintField_next_layer_ne_zero`). -/
+theorem layerConstraint_eq_zero {j : ℕ} (δ : Fin 4 × Site (S.cellNum j) → LieSpace hG)
+    {c : LBond D.toSeqDom} (h : c.scale ≠ j) : D.layerConstraint hG j δ c = 0 := by
+  simp only [layerConstraint, smul_apply, Pi.smul_apply, layerRows_apply, lieRows_apply,
+    Pi.single_eq_of_ne h, Pi.zero_apply, map_zero, smul_zero]
 
 /-- **The bracket of `eq:data-expansion` at a base configuration and a layer** (Core
 `lem:data-action`(iii)). Take `J = J(U)` for the least action and `J = 0` for the pure

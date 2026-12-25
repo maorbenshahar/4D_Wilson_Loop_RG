@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.MinimiserRegime
 public import CoreLean.WilsonLoop.Core.ZeroCoupling
 
 /-!
@@ -45,6 +46,10 @@ setting: in every set of it there are settings whose `R₂` exceeds `M`
   `wlRegime`, `eventually_le_eM₁`, `eventually_le_R₂`, `eventually_a₀v_le`.
 * `ZeroCouplingSetting.eventually_of_exists_minimiserThresholds`: a property of the numbers which
   holds beyond some thresholds, for every log radius, holds eventually in `wlRegime`.
+* `ZeroCouplingSetting.minimiserThresholds_eq_comap`: the settings with numbers beyond the
+  thresholds are the preimage of these numbers; `ZeroCouplingSetting.eventually_of_orbitRegime`:
+  what holds eventually in `MinimiserConstants.orbitRegime` holds eventually in `wlRegime`, with a
+  large block size `M_c` in `ZeroCouplingSetting.exists_eventually_of_orbitRegime`.
 * `ZeroCouplingSetting.wlRegime_neBot`: there are such settings, for a compact connected group and
   an odd `L ≥ 49`.
 * `ZeroCouplingSetting.eventually_layerCondition`: the layer condition holds in the refinement.
@@ -125,9 +130,9 @@ variable {P} {e : ℕ} {he : P.e ≤ e}
 variable (G L)
 
 /-- **The settings whose numbers `M₁ = L^{eM₁}`, `R₂`, `a^v_0` of `thm:minimiser` are beyond
-thresholds**: the infimum, over the floors `e₀`, `R₀` and the positive ceilings `ā₀`, of the sets of
-the settings with `e₀(r_G) ≤ eM₁`, `R₀(r_G) ≤ R₂` and `a^v_0 ≤ ā₀(r_G, eM₁, R₂)`.  These are the
-thresholds of `exists_isMinimalOrbit`.
+thresholds** (`MinimiserThresholds`): the infimum, over the functions `T` of the log radius with
+values the thresholds, of the sets of the settings whose numbers are beyond `T(r_G)`, that is
+`e₀ ≤ eM₁`, `R₀ ≤ R₂` and `a^v_0 ≤ ā₀(eM₁, R₂)`.
 
 This is the order in which the Core chooses these numbers, among those which depend on `L` and `G`
 only (Core `sec:constants`; [WL] `app:constants`, stage 2):
@@ -148,26 +153,33 @@ takes it smaller at the same `M₁`, `R₂`, `a^v_0`.  The bound `r_⋆` of `eq:
 formed with the numbers of `thm:background-field`, is one on `B₃ ε₁` for the
 regularity `ε₁` of the data, which is chosen after `a^v_1`. -/
 def minimiserThresholds : Filter (ZeroCouplingSetting G L) :=
-  ⨅ (e₀ : ℝ → ℕ) (R₀ : ℝ → ℕ) (ā₀ : ℝ → ℕ → ℕ → ℝ) (_ : ∀ r e R, 0 < ā₀ r e R),
-    𝓟 {P | e₀ P.r ≤ P.K.eM₁ ∧ R₀ P.r ≤ P.K.R₂ ∧ P.K.a₀v ≤ ā₀ P.r P.K.eM₁ P.K.R₂}
+  ⨅ T : ℝ → MinimiserThresholds, 𝓟 {P | (T P.r).Holds P.K}
 
-/-- The basis of `minimiserThresholds`: the settings with `e₀(r_G) ≤ eM₁`, `R₀(r_G) ≤ R₂` and
-`a^v_0 ≤ ā₀(r_G, eM₁, R₂)`, for `ā₀ > 0`. -/
+/-- The basis of `minimiserThresholds`: the settings with numbers beyond `T(r_G)`. -/
 theorem hasBasis_minimiserThresholds :
-    (minimiserThresholds G L).HasBasis
-      (fun t : (ℝ → ℕ) × (ℝ → ℕ) × (ℝ → ℕ → ℕ → ℝ) ↦ ∀ r e R, 0 < t.2.2 r e R)
-      fun t ↦ {P | t.1 P.r ≤ P.K.eM₁ ∧ t.2.1 P.r ≤ P.K.R₂ ∧
-        P.K.a₀v ≤ t.2.2 P.r P.K.eM₁ P.K.R₂} := by
-  have h := hasBasis_biInf_principal'
-    (p := fun t : (ℝ → ℕ) × (ℝ → ℕ) × (ℝ → ℕ → ℕ → ℝ) ↦ ∀ r e R, 0 < t.2.2 r e R)
-    (s := fun t ↦ {P : ZeroCouplingSetting G L | t.1 P.r ≤ P.K.eM₁ ∧ t.2.1 P.r ≤ P.K.R₂ ∧
-      P.K.a₀v ≤ t.2.2 P.r P.K.eM₁ P.K.R₂})
-    (fun t ht t' ht' ↦ ⟨(t.1 ⊔ t'.1, t.2.1 ⊔ t'.2.1, t.2.2 ⊓ t'.2.2),
-      fun r e R ↦ lt_min (ht r e R) (ht' r e R),
-      fun _ h ↦ ⟨le_sup_left.trans h.1, le_sup_left.trans h.2.1, h.2.2.trans inf_le_left⟩,
-      fun _ h ↦ ⟨le_sup_right.trans h.1, le_sup_right.trans h.2.1, h.2.2.trans inf_le_right⟩⟩)
-    ⟨(0, 0, 1), fun _ _ _ ↦ one_pos⟩
-  simpa only [minimiserThresholds, iInf_prod] using h
+    (minimiserThresholds G L).HasBasis (fun _ : ℝ → MinimiserThresholds ↦ True)
+      fun T ↦ {P | (T P.r).Holds P.K} :=
+  hasBasis_iInf_principal fun T T' ↦ ⟨fun r ↦ T r ⊔ T' r,
+    fun _ h ↦ (MinimiserThresholds.holds_sup.1 h).1,
+    fun _ h ↦ (MinimiserThresholds.holds_sup.1 h).2⟩
+
+/-- **The settings with numbers beyond the thresholds are the preimage of these numbers**: the
+filter of the settings is the preimage of `MinimiserConstants.beyondThresholds`, taken at every log
+radius, under `P ↦ (r_G, K)`. -/
+theorem minimiserThresholds_eq_comap :
+    minimiserThresholds G L = comap (fun P ↦ (⟨P.r, P.K⟩ : Σ r, MinimiserConstants G r L))
+      (⨆ r, map (Sigma.mk r) (MinimiserConstants.beyondThresholds G L r)) := by
+  ext s
+  rw [(hasBasis_minimiserThresholds G L).mem_iff, mem_comap]
+  constructor
+  · rintro ⟨T, -, hT⟩
+    refine ⟨{σ | (T σ.1).Holds σ.2}, mem_iSup.2 fun r ↦ ?_, hT⟩
+    exact (MinimiserConstants.hasBasis_beyondThresholds G L r).mem_of_mem (i := T r) trivial
+  · rintro ⟨t, ht, hs⟩
+    have h (r : ℝ) := (MinimiserConstants.hasBasis_beyondThresholds G L r).mem_iff.1
+      (mem_iSup.1 ht r)
+    choose T _ hT using h
+    exact ⟨T, trivial, fun P hP ↦ hs (hT P.r hP)⟩
 
 /-- **The settings whose block exponent is large depending on the numbers of `thm:minimiser`**:
 the infimum, over the functions `B` of the log radius and the numbers of `thm:minimiser`, of the
@@ -201,69 +213,101 @@ theorem wlRegime_le_regime : wlRegime G L ≤ regime G L :=
 theorem wlRegime_le_largeBlock : wlRegime G L ≤ largeBlock G L :=
   inf_le_right
 
-/-- The basis of `wlRegime`: the settings with `e₀(r_G) ≤ eM₁`, `R₀(r_G) ≤ R₂`,
-`a^v_0 ≤ ā₀(r_G, eM₁, R₂)`, `2 B₃ a^v_1 ≤ α`, `M_c ≤ L^e` and `B(r_G, K) ≤ e`, for `ā₀ > 0` and
-`α > 0`. -/
+/-- The basis of `wlRegime`: the settings with numbers beyond `T(r_G)`, `2 B₃ a^v_1 ≤ α`,
+`M_c ≤ L^e` and `B(r_G, K) ≤ e`, for `α > 0`. -/
 theorem hasBasis_wlRegime :
     (wlRegime G L).HasBasis
-      (fun i : (((ℝ → ℕ) × (ℝ → ℕ) × (ℝ → ℕ → ℕ → ℝ)) × (ℝ × ℕ)) ×
-          ((Σ r, MinimiserConstants G r L) → ℕ) ↦
-        (∀ r e R, 0 < i.1.1.2.2 r e R) ∧ 0 < i.1.2.1)
-      fun i ↦ {P | (i.1.1.1 P.r ≤ P.K.eM₁ ∧ i.1.1.2.1 P.r ≤ P.K.R₂ ∧
-          P.K.a₀v ≤ i.1.1.2.2 P.r P.K.eM₁ P.K.R₂) ∧
+      (fun i : ((ℝ → MinimiserThresholds) × (ℝ × ℕ)) × ((Σ r, MinimiserConstants G r L) → ℕ) ↦
+        0 < i.1.2.1)
+      fun i ↦ {P | (i.1.1 P.r).Holds P.K ∧
         (2 * P.K.B₃ * P.K.a₁v ≤ i.1.2.1 ∧ i.1.2.2 ≤ L ^ P.e) ∧ i.2 ⟨P.r, P.K⟩ ≤ P.e} :=
   (((hasBasis_minimiserThresholds G L).inf (hasBasis_regime G L)).inf
-    (hasBasis_largeBlock G L)).congr (fun _ ↦ and_iff_left trivial)
+    (hasBasis_largeBlock G L)).congr (fun _ ↦ by simp)
       fun _ _ ↦ Set.ext fun _ ↦ and_assoc
 
 variable {G L}
 
-/-- A property holds in `wlRegime` iff for some floors `e₀(r_G)`, `R₀(r_G)`, positive ceiling
-`ā₀(r_G, eM₁, R₂)`, `α > 0`, `M_c` and bound `B(r_G, K)` it holds at every setting with `e₀ ≤ eM₁`,
-`R₀ ≤ R₂`, `a^v_0 ≤ ā₀`, `2 B₃ a^v_1 ≤ α`, `M_c ≤ L^e` and `B(r_G, K) ≤ e`. -/
+/-- A property holds in `wlRegime` iff for some thresholds `T(r_G)`, `α > 0`, `M_c` and bound
+`B(r_G, K)` it holds at every setting with numbers beyond `T(r_G)`, `2 B₃ a^v_1 ≤ α`, `M_c ≤ L^e`
+and `B(r_G, K) ≤ e`. -/
 theorem eventually_wlRegime_iff {Q : ZeroCouplingSetting G L → Prop} :
-    (∀ᶠ P in wlRegime G L, Q P) ↔ ∃ (e₀ R₀ : ℝ → ℕ) (ā₀ : ℝ → ℕ → ℕ → ℝ),
-      (∀ r e R, 0 < ā₀ r e R) ∧ ∃ α > (0 : ℝ), ∃ (Mc : ℕ)
+    (∀ᶠ P in wlRegime G L, Q P) ↔ ∃ T : ℝ → MinimiserThresholds, ∃ α > (0 : ℝ), ∃ (Mc : ℕ)
       (B : (Σ r, MinimiserConstants G r L) → ℕ), ∀ P : ZeroCouplingSetting G L,
-        e₀ P.r ≤ P.K.eM₁ → R₀ P.r ≤ P.K.R₂ → P.K.a₀v ≤ ā₀ P.r P.K.eM₁ P.K.R₂ →
-        2 * P.K.B₃ * P.K.a₁v ≤ α → Mc ≤ L ^ P.e → B ⟨P.r, P.K⟩ ≤ P.e → Q P := by
-  refine (hasBasis_wlRegime G L).eventually_iff.trans ⟨?_, ?_⟩
-  · rintro ⟨⟨⟨t, i⟩, B⟩, ⟨ht, hi⟩, h⟩
-    exact ⟨t.1, t.2.1, t.2.2, ht, i.1, hi, i.2, B,
-      fun _ h₁ h₂ h₃ h₄ h₅ h₆ ↦ h ⟨⟨h₁, h₂, h₃⟩, ⟨h₄, h₅⟩, h₆⟩⟩
-  · rintro ⟨e₀, R₀, ā₀, hā₀, α, hα, Mc, B, h⟩
-    exact ⟨(((e₀, R₀, ā₀), (α, Mc)), B), ⟨hā₀, hα⟩,
-      fun P ⟨⟨h₁, h₂, h₃⟩, ⟨h₄, h₅⟩, h₆⟩ ↦ h P h₁ h₂ h₃ h₄ h₅ h₆⟩
+        (T P.r).Holds P.K → 2 * P.K.B₃ * P.K.a₁v ≤ α → Mc ≤ L ^ P.e → B ⟨P.r, P.K⟩ ≤ P.e →
+          Q P :=
+  (hasBasis_wlRegime G L).eventually_iff.trans
+    ⟨fun ⟨i, hi, h⟩ ↦ ⟨i.1.1, i.1.2.1, hi, i.1.2.2, i.2,
+        fun _ h₁ h₂ h₃ h₄ ↦ h ⟨h₁, ⟨h₂, h₃⟩, h₄⟩⟩,
+      fun ⟨T, α, hα, Mc, B, h⟩ ↦ ⟨((T, (α, Mc)), B), hα,
+        fun P ⟨h₁, ⟨h₂, h₃⟩, h₄⟩ ↦ h P h₁ h₂ h₃ h₄⟩⟩
 
 /-- **The numbers `eM₁`, `R₂`, `a^v_0` are eventually beyond given thresholds** (Core
-`thm:minimiser`, "Constants"): `e₀(r_G) ≤ eM₁`, `R₀(r_G) ≤ R₂` and `a^v_0 ≤ ā₀(r_G, eM₁, R₂)`.  The
-ceiling is asked to be positive at the log radii of `G` only, less than in the definition of
-`minimiserThresholds`, on purpose: a setting has a log radius, and the theorems which give the
-ceilings suppose one. -/
-theorem eventually_minimiserThresholds (e₀ R₀ : ℝ → ℕ) {ā₀ : ℝ → ℕ → ℕ → ℝ}
-    (hā₀ : ∀ r, G.IsLogRadius r → ∀ e R, 0 < ā₀ r e R) :
-    ∀ᶠ P in minimiserThresholds G L,
-      e₀ P.r ≤ P.K.eM₁ ∧ R₀ P.r ≤ P.K.R₂ ∧ P.K.a₀v ≤ ā₀ P.r P.K.eM₁ P.K.R₂ := by
-  classical
-  -- the ceiling is `1` where it is not positive
-  refine (hasBasis_minimiserThresholds G L).mem_iff.2
-    ⟨(e₀, R₀, fun r e R ↦ if 0 < ā₀ r e R then ā₀ r e R else 1), fun r e R ↦ ?_,
-      fun P ⟨h₁, h₂, h₃⟩ ↦ ⟨h₁, h₂, ?_⟩⟩
-  · dsimp only
-    split_ifs with h
-    exacts [h, one_pos]
-  · simpa only [ite_eq_left (hā₀ P.r P.isLogRadius _ _)] using h₃
+`thm:minimiser`, "Constants"), which may depend on the log radius. -/
+theorem eventually_minimiserThresholds (T : ℝ → MinimiserThresholds) :
+    ∀ᶠ P in minimiserThresholds G L, (T P.r).Holds P.K :=
+  (hasBasis_minimiserThresholds G L).mem_of_mem (i := T) trivial
+
+/-- **A property of the log radius and the numbers of `thm:minimiser` which holds beyond some
+thresholds holds eventually in `wlRegime`**: for every log radius `r` of `G` there are floors `e₀`,
+`R₀` and a positive ceiling `ā₀` such that it holds at all numbers with `e₀ ≤ eM₁`, `R₀ ≤ R₂` and
+`a^v_0 ≤ ā₀(eM₁, R₂)`.  The thresholds are asked for at the log radii of `G` only, on purpose: a
+setting has a log radius, and the theorems which give thresholds suppose one. -/
+theorem eventually_of_exists_minimiserThresholds {Q : ∀ r, MinimiserConstants G r L → Prop}
+    (h : ∀ r, G.IsLogRadius r → ∃ (e₀ R₀ : ℕ) (ā₀ : ℕ → ℕ → ℝ), (∀ e R, 0 < ā₀ e R) ∧
+      ∀ K : MinimiserConstants G r L, e₀ ≤ K.eM₁ → R₀ ≤ K.R₂ → K.a₀v ≤ ā₀ K.eM₁ K.R₂ → Q r K) :
+    ∀ᶠ P in wlRegime G L, Q P.r P.K := by
+  have h' (r : ℝ) (hr : G.IsLogRadius r) :
+      ∃ T : MinimiserThresholds, ∀ K : MinimiserConstants G r L, T.Holds K → Q r K :=
+    let ⟨e₀, R₀, ā₀, hā₀, hQ⟩ := h r hr
+    ⟨⟨e₀, R₀, ā₀, hā₀⟩, fun K hK ↦ hQ K hK.e₀_le hK.R₀_le hK.a₀v_le⟩
+  choose! T hT using h'
+  filter_upwards [wlRegime_le_minimiserThresholds G L (eventually_minimiserThresholds T)] with P hP
+  exact hT P.r P.isLogRadius P.K hP
+
+/-- **What holds eventually at the numbers of `thm:minimiser` holds at the settings of the
+construction**: a property of the log radius and of the numbers `K` which holds, for every log
+radius, eventually in `MinimiserConstants.orbitRegime` holds eventually in `wlRegime`. -/
+theorem eventually_of_orbitRegime
+    {Q : ∀ r, G.IsLogRadius r → MinimiserConstants G r L → Prop}
+    (h : ∀ r (hr : G.IsLogRadius r), ∀ᶠ K in MinimiserConstants.orbitRegime L hr
+      G.lieInput_of_compactSpace, Q r hr K) :
+    ∀ᶠ P in wlRegime G L, Q P.r P.isLogRadius P.K := by
+  have h' := eventually_of_exists_minimiserThresholds (G := G) (L := L)
+    (Q := fun r K ↦ ∀ hr : G.IsLogRadius r, K.IsMinimalOrbit hr G.lieInput_of_compactSpace →
+      Q r hr K) fun r hr ↦
+    let ⟨T, hT⟩ := MinimiserConstants.eventually_orbitRegime_iff.1 (h r hr)
+    ⟨T.e₀, T.R₀, T.ā₀, T.ā₀_pos, fun K h₁ h₂ h₃ _ hK ↦ hT K ⟨h₁, h₂, h₃⟩ hK⟩
+  exact h'.mono fun P hP ↦ hP P.isLogRadius P.isMinimalOrbit
+
+/-- **What holds eventually at the numbers of `thm:minimiser` and then for every large block size
+`M_c` holds at the settings of the construction**, for every `M_c = L^{eMc}` beyond a function `f`
+of the log radius and the numbers `K`. The block size of a step can be chosen beyond `f`
+(`exists_eventually_isStepConstants`). -/
+theorem exists_eventually_of_orbitRegime
+    {Q : ∀ r, G.IsLogRadius r → MinimiserConstants G r L → ℕ → Prop}
+    (h : ∀ r (hr : G.IsLogRadius r), ∀ᶠ K in MinimiserConstants.orbitRegime L hr
+      G.lieInput_of_compactSpace, ∀ᶠ eMc in atTop, Q r hr K eMc) :
+    ∃ f : (Σ r, MinimiserConstants G r L) → ℕ, ∀ᶠ P in wlRegime G L,
+      ∀ eMc ≥ f ⟨P.r, P.K⟩, Q P.r P.isLogRadius P.K eMc := by
+  have key (σ : Σ r, MinimiserConstants G r L) : ∃ e₀ : ℕ, ∀ hr : G.IsLogRadius σ.1,
+      (∀ᶠ eMc in atTop, Q σ.1 hr σ.2 eMc) → ∀ eMc ≥ e₀, Q σ.1 hr σ.2 eMc := by
+    by_cases h : ∃ hr : G.IsLogRadius σ.1, ∀ᶠ eMc in atTop, Q σ.1 hr σ.2 eMc
+    · obtain ⟨hr, h⟩ := h
+      exact (eventually_atTop.1 h).imp fun _ h _ _ ↦ h
+    · exact ⟨0, fun hr h' ↦ absurd ⟨hr, h'⟩ h⟩
+  choose f hf using key
+  exact ⟨f, (eventually_of_orbitRegime h).mono fun P hP ↦ hf ⟨P.r, P.K⟩ P.isLogRadius hP⟩
 
 /-- **`eM₁` is eventually large**: `e₀(r_G) ≤ eM₁`, for `M₁ = L^{eM₁}` "increased if necessary"
 (Core `thm:minimiser`, `cor:propagators`). -/
 theorem eventually_le_eM₁ (e₀ : ℝ → ℕ) : ∀ᶠ P in wlRegime G L, e₀ P.r ≤ P.K.eM₁ :=
-  wlRegime_le_minimiserThresholds G L <|
-    (eventually_minimiserThresholds e₀ 0 fun _ _ _ _ ↦ one_pos).mono fun _ h ↦ h.1
+  eventually_of_exists_minimiserThresholds (Q := fun r K ↦ e₀ r ≤ K.eM₁)
+    fun r _ ↦ ⟨e₀ r, 0, 1, fun _ _ ↦ one_pos, fun _ h _ _ ↦ h⟩
 
 /-- **`R₂` is eventually large**: `R₀(r_G) ≤ R₂` (Core `thm:minimiser`, "Constants"). -/
 theorem eventually_le_R₂ (R₀ : ℝ → ℕ) : ∀ᶠ P in wlRegime G L, R₀ P.r ≤ P.K.R₂ :=
-  wlRegime_le_minimiserThresholds G L <|
-    (eventually_minimiserThresholds 0 R₀ fun _ _ _ _ ↦ one_pos).mono fun _ h ↦ h.2.1
+  eventually_of_exists_minimiserThresholds (Q := fun r K ↦ R₀ r ≤ K.R₂)
+    fun r _ ↦ ⟨0, R₀ r, 1, fun _ _ ↦ one_pos, fun _ _ h _ ↦ h⟩
 
 /-- **`a^v_0` is eventually small depending on `eM₁` and `R₂`**: `a^v_0 ≤ ā₀(r_G, eM₁, R₂)`, for a
 ceiling which is positive at the log radii of `G` (Core `thm:minimiser` and its "Constants": the
@@ -271,21 +315,8 @@ bounds of `a^v_0` in terms of `M₁` and `R₁`). -/
 theorem eventually_a₀v_le {ā₀ : ℝ → ℕ → ℕ → ℝ}
     (hā₀ : ∀ r, G.IsLogRadius r → ∀ e R, 0 < ā₀ r e R) :
     ∀ᶠ P in wlRegime G L, P.K.a₀v ≤ ā₀ P.r P.K.eM₁ P.K.R₂ :=
-  wlRegime_le_minimiserThresholds G L <|
-    (eventually_minimiserThresholds 0 0 hā₀).mono fun _ h ↦ h.2.2
-
-/-- **A property of the log radius and the numbers of `thm:minimiser` which holds beyond some
-thresholds holds eventually in `wlRegime`**: for every log radius `r` of `G` there are floors `e₀`,
-`R₀` and a positive ceiling `ā₀` such that it holds at all numbers with `e₀ ≤ eM₁`, `R₀ ≤ R₂` and
-`a^v_0 ≤ ā₀(eM₁, R₂)`. -/
-theorem eventually_of_exists_minimiserThresholds {Q : ∀ r, MinimiserConstants G r L → Prop}
-    (h : ∀ r, G.IsLogRadius r → ∃ (e₀ R₀ : ℕ) (ā₀ : ℕ → ℕ → ℝ), (∀ e R, 0 < ā₀ e R) ∧
-      ∀ K : MinimiserConstants G r L, e₀ ≤ K.eM₁ → R₀ ≤ K.R₂ → K.a₀v ≤ ā₀ K.eM₁ K.R₂ → Q r K) :
-    ∀ᶠ P in wlRegime G L, Q P.r P.K := by
-  choose! e₀ R₀ ā₀ hā₀ h using h
-  filter_upwards [wlRegime_le_minimiserThresholds G L (eventually_minimiserThresholds e₀ R₀ hā₀)]
-    with P hP
-  exact h P.r P.isLogRadius P.K hP.1 hP.2.1 hP.2.2
+  eventually_of_exists_minimiserThresholds (Q := fun r K ↦ K.a₀v ≤ ā₀ r K.eM₁ K.R₂)
+    fun r hr ↦ ⟨0, 0, ā₀ r, hā₀ r hr, fun _ _ _ h ↦ h⟩
 
 /-- **The block exponent is eventually beyond every bound in terms of `r_G` and `K`.** -/
 theorem eventually_le_blockExp (B : (Σ r, MinimiserConstants G r L) → ℕ) :
@@ -307,10 +338,11 @@ the bound in terms of these numbers (`withBlockExp`). -/
 theorem wlRegime_neBot [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L) :
     (wlRegime G L).NeBot := by
   refine (hasBasis_wlRegime G L).neBot_iff.2 ?_
-  rintro ⟨⟨t, i⟩, B⟩ ⟨ht, hi⟩
-  obtain ⟨P, h₀, h₁, h₂⟩ := exists_minimiserThresholds_regime G hL h49 t.1 t.2.1 ht hi i.2
-  refine ⟨P.withBlockExp (P.e + B ⟨P.r, P.K⟩) (Nat.le_add_right _ _), h₀, ⟨h₁, h₂.trans ?_⟩,
-    Nat.le_add_left _ _⟩
+  rintro ⟨⟨T, i⟩, B⟩ hi
+  obtain ⟨P, ⟨he, hR, ha⟩, h₁, h₂⟩ := exists_minimiserThresholds_regime G hL h49
+    (fun r ↦ (T r).e₀) (fun r ↦ (T r).R₀) (fun r ↦ (T r).ā₀_pos) hi i.2
+  refine ⟨P.withBlockExp (P.e + B ⟨P.r, P.K⟩) (Nat.le_add_right _ _), ⟨he, hR, ha⟩,
+    ⟨h₁, h₂.trans ?_⟩, Nat.le_add_left _ _⟩
   exact Nat.pow_le_pow_right (by omega) (Nat.le_add_right _ _)
 
 variable (G) in

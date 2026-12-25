@@ -14,6 +14,9 @@ public import CoreLean.WilsonLoop.Core.FreeHessianPair
 
 * `freeHessianCurrent_first_end_le` converts regularity on bonds to an estimate
   with the spacing of the first end.
+* `retainedLayerInverseL_dirichletG1_congr`: the inverse reads the pair only near the
+  Dirichlet domain. `freeHessianPairing_zero` and `IsFreeHessianBase.freeHessianPairing_one`
+  evaluate the ends of the line.
 * `exists_freeHessianDisc` gives analyticity and the uniform quadratic bound
   for the inverse pairing on the complex line.
 
@@ -87,6 +90,32 @@ def freeHessianPairing (hG : G.LieInput) (ΩD : Set Torus) (U : Cfg) (A J : Form
   pairLB S N μ (retainedLayerInverseL hG ΩD (retainedPairDiscField S U A z)
     (dirichletG1 hG ΩD (retainedPairDiscField S U A z) (z • J)) μ)
 
+/-- **Locality of the inverse of the block form** (Core
+`def:landau-operators`(iv)): the inverse `(Q G₁ Q*)⁻¹` on the retained rows depends on the
+pair only through its values within one step of the Dirichlet domain. -/
+theorem retainedLayerInverseL_dirichletG1_congr (hG : G.LieInput) {ΩD : Set Torus}
+    (hΩ : S.IsWide ΩD) (hm : 2 ≤ S.mM)
+    (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ)) {V V' : Cfg} {J J' : Forms}
+    (hV : ∀ i, ∀ x ∈ nearD S (S.ef ⁻¹' ΩD), V i x = V' i x)
+    (hJ : ∀ i, ∀ x ∈ nearD S (S.ef ⁻¹' ΩD), J i x = J' i x) :
+    retainedLayerInverseL hG ΩD V (dirichletG1 hG ΩD V J) =
+      retainedLayerInverseL hG ΩD V' (dirichletG1 hG ΩD V' J') := by
+  have hW := (retained_landau_wide_domain_conditions ΩD hΩ).1
+  have hF : dirichletG1 hG ΩD V J = dirichletG1 hG ΩD V' J' :=
+    (retained_pair_operator_locality hG ΩD V V' J J' hW hm hRM hV hJ).2.2.2.2.2.2.2.2.1
+  have hd (x : Fine) (hx : S.ef x ∈ S.Ω 1) : x ∈ S.ef ⁻¹' ΩD :=
+    hW x x hx (by rw [dinf_self'']; omega)
+  have hQ := Qseq_local' hRM (hn_of_mM S hm) hd hW (U := V) (U' := V')
+    (fun i x hx _ ↦ hV i x (mem_nearD_of_mem hx))
+  have hk (F : Module.End ℂ Forms) : retainedLayerGreenKernel hG (ΩD := ΩD) V F =
+      retainedLayerGreenKernel hG (ΩD := ΩD) V' F := by
+    funext c p
+    unfold retainedLayerGreenKernel
+    rw [hQ, QseqStar_local hQ]
+  rw [hF]
+  unfold retainedLayerInverseL retainedLayerGreenSolve
+  rw [hk]
+
 /-- The Dirichlet chart and the full line give the same scalar pairing (Core
 `lem:free-hessian`, `thm:landau-operators`(i)). -/
 theorem freeHessianPairing_eq_truncD (hG : G.LieInput) {ΩD : Set Torus} (hΩ : S.IsWide ΩD)
@@ -98,31 +127,43 @@ theorem freeHessianPairing_eq_truncD (hG : G.LieInput) {ΩD : Set Torus} (hΩ : 
         (dirichletG1 hG ΩD
           (AverageHolo.moveC U (truncD S (S.ef ⁻¹' ΩD) (retainedPairDiscRelative S A z)))
           (z • J)) μ) := by
-  let D := S.ef ⁻¹' ΩD
-  let V := retainedPairDiscField S U A z
-  let V' := AverageHolo.moveC U (truncD S D (retainedPairDiscRelative S A z))
-  have hW := (retained_landau_wide_domain_conditions ΩD hΩ).1
-  have he (i x) (hx : x ∈ nearD S D) : V i x = V' i x := by
-    simp only [V, V', retainedPairDiscField, AverageHolo.moveC, truncD_of_mem hx]
-  have hop := retained_pair_operator_locality hG ΩD V V' (z • J) (z • J) hW hm hRM he
-    (fun _ _ _ ↦ rfl)
-  have hF : dirichletG1 hG ΩD V (z • J) = dirichletG1 hG ΩD V' (z • J) :=
-    hop.2.2.2.2.2.2.2.2.1
-  have hd (x : Fine) (hx : S.ef x ∈ S.Ω 1) : x ∈ D :=
-    hW x x hx (by rw [dinf_self'']; omega)
-  have hQ := Qseq_local' hRM (hn_of_mM S hm) hd hW (U := V) (U' := V')
-    (fun i x hx _ ↦ he i x (mem_nearD_of_mem hx))
-  let F := dirichletG1 hG ΩD V' (z • J)
-  have hk : retainedLayerGreenKernel hG (ΩD := ΩD) V F =
-      retainedLayerGreenKernel hG (ΩD := ΩD) V' F := by
-    funext c p
-    unfold retainedLayerGreenKernel
-    rw [hQ, QseqStar_local hQ]
-  change pairLB S N μ (retainedLayerInverseL hG ΩD V (dirichletG1 hG ΩD V (z • J)) μ) =
-    pairLB S N μ (retainedLayerInverseL hG ΩD V' F μ)
-  rw [hF]
-  unfold retainedLayerInverseL retainedLayerGreenSolve
-  rw [hk]
+  rw [freeHessianPairing, retainedLayerInverseL_dirichletG1_congr hG hΩ hm hRM (J' := z • J)
+    (fun i x hx ↦ ?_) fun _ _ _ ↦ rfl]
+  simp only [retainedPairDiscField, AverageHolo.moveC, truncD_of_mem hx]
+
+/-- At zero the line is at the pure gauge with zero current (Core `lem:free-hessian`). -/
+theorem freeHessianPairing_zero (hG : G.LieInput) (ΩD : Set Torus) (U : Cfg) (A J : Forms)
+    (μ : LBond S → Mat) :
+    freeHessianPairing hG ΩD U A J μ 0 =
+      pairLB S N μ (retainedLayerInverseL hG ΩD U (dirichletG1 hG ΩD U 0) μ) := by
+  simp only [freeHessianPairing, retainedPairDiscField, retainedPairDiscRelative,
+    zero_smul, smul_zero, AverageHolo.moveC_zero]
+
+/-- **At one the line is at the pair `(U^e, J(U^e))`** (Core `lem:free-hessian`). The operators
+read the pair only near the Dirichlet domain. If the support contains the six plaquettes of
+every bond there, the move of the pure gauge is `U^e` on these bonds, and the current
+continued by zero is the current of `U^e`. So neither continuation outside the support
+enters. -/
+theorem IsFreeHessianBase.freeHessianPairing_one {hG : G.LieInput} {ΩD : Set Torus}
+    {W : Set Fine} {Ue : SupportedConfig S W N} {α : ℝ} {w : Fine → Matˣ} {A : Forms}
+    (h : IsFreeHessianBase G S W Ue α w A) (hΩ : S.IsWide ΩD) (hm : 2 ≤ S.mM)
+    (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
+    (hW : ∀ x ∈ nearD S (S.ef ⁻¹' ΩD), ∀ i, SupportCont.Six (LatticePaths.PlaqIn W) i x)
+    (μ : LBond S → Mat) :
+    freeHessianPairing hG ΩD (oneC.gauge w) A (freeHessianCurrent hG Ue) μ 1 =
+      pairLB S N μ (retainedLayerInverseL hG ΩD (supportedConfigValue S W Ue)
+        (dirichletG1 hG ΩD (supportedConfigValue S W Ue)
+          (current (aC S) hG (supportedConfigValue S W Ue))) μ) := by
+  have he := retainedLayerInverseL_dirichletG1_congr hG hΩ hm hRM
+    (V := retainedPairDiscField S (oneC.gauge w) A 1) (V' := supportedConfigValue S W Ue)
+    (J := freeHessianCurrent hG Ue) (J' := current (aC S) hG (supportedConfigValue S W Ue))
+    (fun i x hx ↦ ?_) fun i x hx ↦ freeHessianCurrent_eq hG Ue (hW x hx i)
+  · rw [freeHessianPairing, one_smul, he]
+  obtain ⟨ν, hν⟩ := exists_ne i
+  have hp := (hW x hx i ν hν).1
+  have hb : (i, x) ∈ supportBondSet S W := ⟨hp.1, hp.2.2.1⟩
+  rw [supportedConfigValue, dite_eq_left hb]
+  exact (congrFun h.eq_restrictSupport_one ⟨(i, x), hb⟩).symm
 
 /-- Analyticity and the uniform bound on the closed disc in `lem:free-hessian`.
 The product condition also describes the entire line when `σ = 0`. -/
@@ -173,11 +214,12 @@ private theorem analyticAt_layerPairing (hG : G.LieInput) (ΩD : Set Torus) (V :
 /-- **The comparison disc of Core `lem:free-hessian`**. The Landau constants and
 the analyticity radius of the averages are chosen before the sequence. For
 `α = α'₁`, `β = B₃ ε`, the pairing is holomorphic through the disc of radius
-`a₂ / (α + β)`, with bound `C_K ‖b‖₂²` from `eq:block-form-inverse`. -/
+`a₂ / (α + β)`, with bound `C_K ‖b‖₂²` from `eq:block-form-inverse`. The kernel
+constant may be taken at least one, so that `C_K ≥ 1` (used in `sub_le_of_small`). -/
 theorem exists_freeHessianDisc [CompactSpace G.carrier] {hG : G.LieInput}
     {L M₁ R₁ : ℕ} {ϱ ā₀ cPair c₄ cRS cDiv : ℝ} (hL : 28 ≤ L) (hR : 21 * L ≤ R₁)
     (hT : RetainedLandauOperatorsLargeTorusTheorem hG L M₁ R₁ ϱ ā₀ cPair c₄ cRS cDiv) :
-    ∃ a₂ δ B : ℝ, 0 < a₂ ∧ 0 < δ ∧ 0 ≤ B ∧
+    ∃ a₂ δ B : ℝ, 0 < a₂ ∧ 0 < δ ∧ 1 ≤ B ∧
     ∀ S : SeqDom, S.L = L → 2 ≤ S.mM → M₁ ≤ S.L ^ S.mM → R₁ ≤ S.R →
     ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → 10 * S.L ^ S.mM < S.L ^ S.mT →
     summationR1 S.L (1 / 2) δ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
@@ -194,7 +236,7 @@ theorem exists_freeHessianDisc [CompactSpace G.carrier] {hG : G.LieInput}
   obtain ⟨aL, δ, B, haL, hδ, hB, _, hLandau⟩ := RetainedUnit.landau_kernels_at hG hT
   have hLp : 0 < (L : ℝ) := by exact_mod_cast (show 0 < L by omega)
   let a₂ := min aQ (aL / (L : ℝ) ^ 3)
-  refine ⟨a₂, δ, B, by unfold a₂; positivity, hδ, hB, ?_⟩
+  refine ⟨a₂, δ, max B 1, by unfold a₂; positivity, hδ, le_max_right _ _, ?_⟩
   intro S hSL hm hM hR' hϱ htor hsum ΩD hΩ hgrid W Ue α β w A h hreg hβ a ha b hb hscale
   subst L
   have hR₀ := hR.trans hR'
@@ -242,6 +284,9 @@ theorem exists_freeHessianDisc [CompactSpace G.carrier] {hG : G.LieInput}
             (hz.trans (min_le_left _ _)))
     exact analyticAt_layerPairing hG ΩD
       (fun p ↦ AverageHolo.moveC U (truncD S (S.ef ⁻¹' ΩD) p)) A J μ z hQz hF hunit
-  · exact norm_pairLB_retainedLayerInverseL_le hK hB (by omega) hδ hsum ha b hb hscale
+  · refine (norm_pairLB_retainedLayerInverseL_le hK hB (by omega) hδ hsum ha b hb hscale).trans ?_
+    have := summationC1_nonneg S.L (1 / 2) δ
+    gcongr
+    exact le_max_left _ _
 
 end CoreLean.WilsonLoop

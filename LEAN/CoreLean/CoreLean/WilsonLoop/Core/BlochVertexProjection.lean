@@ -117,9 +117,7 @@ theorem HasBlochVertexSymbolsOn.id_sub_adjoint_comp_inverse_comp (hR : IsShiftRe
   have hQt := hQ.mono fun a ha q ↦
     (ha q).adjoint (hρ a).isUnitary_of_translation (hσ a).isUnitary_of_translation
   have hQt₂ : ∀ᶠ a in l, ∀ q, ContDiffAt ℝ 2 (fun z ↦ ContinuousLinearMap.adjoint (Q a q z)) 0 :=
-    hQ₂.mono fun a ha q ↦
-      (ContinuousLinearMap.realAdjoint (V := PiLp 2 fun _ : Y a ↦ E₀)
-        (W := PiLp 2 fun _ : Y' a ↦ E₀')).contDiff.contDiffAt.comp _ (ha q)
+    hQ₂.mono fun a ha q ↦ ContDiffAt.adjoint (ha q)
   have hqt := hq₀.blochFibre_extendHom_adjoint_zero hρ hσ hQ
   have hvt := hv.adjoint hR hζ hρ hσ hQ hQ₂
   -- the Gram operators `QQᵀ` and their inverses

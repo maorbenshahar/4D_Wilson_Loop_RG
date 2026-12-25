@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.CarriedFactor
+public import CoreLean.WilsonLoop.Core.ROperationMean
 
 /-!
 # The complex integral of a density under the operations — [WL] `sec:two-integrals`

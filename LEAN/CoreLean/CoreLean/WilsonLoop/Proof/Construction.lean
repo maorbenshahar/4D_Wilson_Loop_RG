@@ -83,7 +83,7 @@ construction once the objects it speaks of are defined; the Lean which exists fo
    * The densities `ϱ^h_n` of a history `h` of the tube (`def:construction`, `eq:history-factor`:
      `ϱ^h_{j+1} = 𝐑 F_{j+1} T ϱ^h_j` on the tori of `𝔗_∞`).  Lean: the class `Density`,
      `Density.IsDensity`; `ϱ₀` (`Density.initial`, `Density.isDensity_initial`); the operation `𝐑`
-     (`Density.rOperation`, `Density.rOperationDensity`; Core `lem:r-integrals` at a term,
+     (`Density.rOperation`, `Density.rCoreMean`; Core `lem:r-integrals` at a term,
      `Label.sum_mass_rComponentsTerm`); the identity of the step
      (`HistoryTests.integral_labelTest_eq_sum_step`, Core `thm:step-identity`) and the new term of
      a region (`CoreTerm.stepTerm`, Core `lem:step-term`); the factor `F_{j+1}`

@@ -50,7 +50,7 @@ formed the term.  This file names these tests and shows that the weight carries 
 
 The cubes of `X \ W_{n-1}^{∼4}` in `Ω_n` are tested by `χ_n(Ω_n)` and are left out of
 `freshTestCubes`, so that no cube is tested twice.  The quantitative form of the tests, the
-domination of the integrand by them, is `CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm`
+domination of the integrand by them, is `CoreTerm.StepFactorHyp.hasFreshTests_newStepTerm`
 (`Core/IntegrandTestBound.lean`).
 
 ## References
@@ -372,7 +372,8 @@ old component `X` of the label.  The Core takes the factors of the cubes in `Ω_
 `χ_n(Ω_n)` and those of the cubes in `X \ Ω_n = W_{n-1}^{∼8}` from the weight `ζ(Ω^c_n)` of the
 step which formed the term (`hasBoxTests_newStepTerm`); a term which has passed through an
 operation of its order need not carry them.  The operation `𝐑` needs them to carry the new terms
-by their test function (`HasHistorySupport.rOperationCoreTerm`). -/
+by their test function
+(`DensityTerm.ComponentForm.ROperationData.hasHistorySupport_rCoreTerm`). -/
 def HasBoxTests : Prop :=
   ∀ x, t.integrand x ≠ 0 → ∀ X, t.label.IsSmallOld P X →
     c.historyTests.regionTest n t.label.ord_le

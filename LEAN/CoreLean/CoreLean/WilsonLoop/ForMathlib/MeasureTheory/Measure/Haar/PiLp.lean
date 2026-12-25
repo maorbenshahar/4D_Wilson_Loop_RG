@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
 
@@ -21,6 +22,7 @@ are computed by determinants (`LinearMap.IsPositive.integral_exp_neg_inner_div_t
 ## Main statements
 
 * `PiLp.volume_preserving_ofLp_pi`, `PiLp.volume_preserving_toLp_pi`.
+* `PiLp.integral_eq_integral_ofLp`: an integral over `Π i, E i` as an integral over `PiLp 2 E`.
 
 ## Implementation notes
 
@@ -64,5 +66,12 @@ preserves the measures. -/
 theorem volume_preserving_toLp_pi :
     MeasurePreserving (@toLp 2 (∀ i, E i)) volume volume :=
   volume_preserving_ofLp_pi.symm (MeasurableEquiv.toLp 2 (∀ i, E i)).symm
+
+/-- An integral against the product of the volumes is the integral over `PiLp 2 E`, without a
+Jacobian factor. -/
+theorem integral_eq_integral_ofLp {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (f : (∀ i, E i) → F) : (∫ x, f x) = ∫ x : PiLp 2 E, f x.ofLp :=
+  volume_preserving_toLp_pi.integral_comp
+    (MeasurableEquiv.toLp 2 (∀ i, E i)).measurableEmbedding (fun x ↦ f x.ofLp)
 
 end PiLp

@@ -8,20 +8,23 @@ public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockConj
 
 Let `ρ`, `σ` be unitary representations on finite-dimensional inner product spaces.  If an operator
 `T` and a map `Q` intertwine them, so do the covariance of the average `Q T⁻¹ Q^*`
-(`LinearMap.averageCovariance`) and the average of the squared inverse `Q T⁻² Q^*`
-(`LinearMap.averageInverseSq`).  For orthogonal representations of a finite abelian group `H`, the
-translations of a torus, the same holds for the maps which commute with the translations
-`T_p = ker ψ₀` only, and for `T` invertible the blocks of the two operators on the real Bloch
-blocks are the operators of the blocks of `T` and `Q`.
+(`LinearMap.averageCovariance`), its inverse (`LinearMap.blockFormInverse`) and the average of the
+squared inverse `Q T⁻² Q^*` (`LinearMap.averageInverseSq`).  For orthogonal representations of a
+finite abelian group `H`, the translations of a torus, the same holds for the maps which commute
+with the translations `T_p = ker ψ₀` only, and where the inverses exist the blocks of the operators
+on the real Bloch blocks are the operators of the blocks of `T` and `Q`.
 
 ## Main statements
 
 * `Representation.IsIntertwiningMap.averageCovariance`,
-  `Representation.IsIntertwiningMap.averageInverseSq`;
+  `Representation.IsIntertwiningMap.averageInverseSq`,
+  `Representation.IsIntertwiningMap.blockFormInverse`;
   `Representation.IsKerIntertwining.averageCovariance`,
-  `Representation.IsKerIntertwining.averageInverseSq`.
+  `Representation.IsKerIntertwining.averageInverseSq`,
+  `Representation.IsKerIntertwining.blockFormInverse`.
 * `Representation.IsKerIntertwining.blochBlockMap_averageCovariance`,
-  `Representation.IsKerIntertwining.blochBlockMap_averageInverseSq`: the blocks.
+  `Representation.IsKerIntertwining.blochBlockMap_averageInverseSq`,
+  `Representation.IsKerIntertwining.blochBlockMap_blockFormInverse`: the blocks.
 
 ## References
 
@@ -55,6 +58,13 @@ theorem IsIntertwiningMap.averageInverseSq (hT : ρ.IsIntertwiningMap ρ T)
     σ.IsIntertwiningMap σ (T.averageInverseSq Q) :=
   T.averageInverseSq_eq_averageCovariance Q ▸ (hT.comp hT).averageCovariance hQ hρ hσ
 
+/-- **The inverse of the covariance of the average `(Q T⁻¹ Q^*)⁻¹` of intertwining maps is
+intertwining**, for unitary representations. -/
+theorem IsIntertwiningMap.blockFormInverse (hT : ρ.IsIntertwiningMap ρ T)
+    (hQ : ρ.IsIntertwiningMap σ Q) (hρ : ρ.IsUnitary) (hσ : σ.IsUnitary) :
+    σ.IsIntertwiningMap σ (T.blockFormInverse Q) :=
+  (hT.averageCovariance hQ hρ hσ).ringInverse
+
 end Unitary
 
 section Bloch
@@ -78,6 +88,13 @@ theorem IsKerIntertwining.averageInverseSq (hT : ρ.IsKerIntertwining ρ ψ₀ T
     (hQ : ρ.IsKerIntertwining σ ψ₀ Q) (hρ : ρ.IsUnitary) (hσ : σ.IsUnitary) :
     σ.IsKerIntertwining σ ψ₀ (T.averageInverseSq Q) :=
   IsIntertwiningMap.averageInverseSq hT hQ (hρ.comp _) (hσ.comp _)
+
+/-- **The inverse of the covariance of the average of maps which commute with `T_p` commutes with
+`T_p`**, for orthogonal representations. -/
+theorem IsKerIntertwining.blockFormInverse (hT : ρ.IsKerIntertwining ρ ψ₀ T)
+    (hQ : ρ.IsKerIntertwining σ ψ₀ Q) (hρ : ρ.IsUnitary) (hσ : σ.IsUnitary) :
+    σ.IsKerIntertwining σ ψ₀ (T.blockFormInverse Q) :=
+  IsIntertwiningMap.blockFormInverse hT hQ (hρ.comp _) (hσ.comp _)
 
 variable [Fintype H]
 
@@ -105,6 +122,18 @@ theorem IsKerIntertwining.blochBlockMap_averageInverseSq (hT : ρ.IsKerIntertwin
   rw [LinearMap.averageInverseSq_eq_averageCovariance,
     hTT.blochBlockMap_averageCovariance (hu.mul hu) hQ hρ hσ, hT.blochBlockMap_comp,
     LinearMap.averageInverseSq_eq_averageCovariance]
+
+/-- **The block of the inverse of the covariance of the average is that of the blocks**,
+`((Q T⁻¹ Qᵀ)⁻¹)_𝒪 = (Q_𝒪 T_𝒪⁻¹ Q_𝒪ᵀ)⁻¹`, for maps `T` and `Q` which commute with `T_p` between
+orthogonal representations, `T` and `Q T⁻¹ Qᵀ` invertible. -/
+theorem IsKerIntertwining.blochBlockMap_blockFormInverse (hT : ρ.IsKerIntertwining ρ ψ₀ T)
+    (hu : IsUnit T) (hQ : ρ.IsKerIntertwining σ ψ₀ Q) (hS : IsUnit (T.averageCovariance Q))
+    (hρ : ρ.IsUnitary) (hσ : σ.IsUnitary)
+    (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
+    blochBlockMap σ σ ψ₀ (T.blockFormInverse Q) j =
+      (blochBlockMap ρ ρ ψ₀ T j).blockFormInverse (blochBlockMap ρ σ ψ₀ Q j) := by
+  rw [LinearMap.blockFormInverse, (hT.averageCovariance hQ hρ hσ).blochBlockMap_ringInverse hS,
+    hT.blochBlockMap_averageCovariance hu hQ hρ hσ, LinearMap.blockFormInverse]
 
 end Bloch
 

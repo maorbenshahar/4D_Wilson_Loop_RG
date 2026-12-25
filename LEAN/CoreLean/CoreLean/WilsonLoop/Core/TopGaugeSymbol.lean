@@ -10,7 +10,8 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.RealFormBo
 
 ## Main statements
 
-* `adjoint_comp_boxGradientSymbol_of_one` computes the Gram matrix.
+* `adjoint_comp_boxGradientSymbol_of_one` computes the Gram matrix, and
+  `levelLaplacianSymbol_top` reads it on the top level of the chain.
 * `norm_ringInverse_levelLaplacianSymbol_top_le` and `norm_one_sub_levelRangeProjSymbol_top_le`
   give the bounds in Supplement `S-prop:top-level` (d).
 
@@ -74,7 +75,8 @@ theorem adjoint_comp_boxGradientSymbol_of_one (hs : s = 1) (a : ℝ)
   intro μ _
   rw [Complex.ofReal_pow, Complex.ofReal_inv, Complex.sq_norm,
     Complex.normSq_eq_conj_mul_self]
-  simp
+  simp only [map_mul, map_inv₀, Complex.conj_ofReal, RingHom.id_apply, map_pow,
+    RingHomCompTriple.comp_apply]
   ring
 
 end Cell
@@ -107,6 +109,12 @@ theorem norm_levelGaugeSymbol_top_le (p : EuclideanSpace ℝ (Fin 4)) :
     (inv_nonneg.mpr ha.le)) (norm_le_pi_norm w t) (norm_nonneg _)
     (mul_nonneg (by positivity) (momentumDist_nonneg p))
 
+/-- The symbol of the Laplacian of the top level is the scalar `a⁻² s(p)`, `a = L^(n+1)`. -/
+theorem levelLaplacianSymbol_top (p : EuclideanSpace ℝ (Fin 4)) :
+    P.levelLaplacianSymbol n (n + 1) p = ((spacing⁻¹ ^ 2 * Del0 p.ofLp : ℝ) : ℂ) • 1 := by
+  have := P.neZero_pow (n + 1 - (n + 1))
+  exact adjoint_comp_boxGradientSymbol_of_one _ (by simp) _ p
+
 /-- The coarse ghost propagator in fine-lattice units (`S-prop:top-level` (d)). -/
 theorem norm_ringInverse_levelLaplacianSymbol_top_le {p : EuclideanSpace ℝ (Fin 4)}
     (hp : 0 < momentumDist p) :
@@ -114,9 +122,7 @@ theorem norm_ringInverse_levelLaplacianSymbol_top_le {p : EuclideanSpace ℝ (Fi
       (spacing ^ 2 * (π ^ 2 / 4)) * momentumDist p ^ (-2 : ℝ) := by
   have ha : 0 < spacing := pow_pos (Nat.cast_pos.mpr P.odd_L.pos) _
   have hd := Del0_ofLp_pos hp
-  have := P.neZero_pow (n + 1 - (n + 1))
-  unfold levelLaplacianSymbol levelGaugeSymbol
-  rw [adjoint_comp_boxGradientSymbol_of_one _ (by simp)]
+  rw [levelLaplacianSymbol_top]
   have hn : (↑(spacing⁻¹ ^ 2 * Del0 p.ofLp) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by positivity)
   rw [Ring.inverse_smul hn, Ring.inverse_one]
   refine (LinearMap.norm_toContinuousLinearMap_smul_one_le _).trans ?_
@@ -125,16 +131,16 @@ theorem norm_ringInverse_levelLaplacianSymbol_top_le {p : EuclideanSpace ℝ (Fi
   exact mul_le_mul_of_nonneg_left (inv_Del0_ofLp_le p) (by positivity)
 
 local notation "site" k:max => (Fin 4 → Fin (L ^ (k + 1 - (k + 1))))
-local notation "cell" D:max =>
+local notation "lieCell" D:max =>
   RealForm.piLp (fun _ : D ↦ LieSpace.realForm G.lieInput_of_compactSpace) 2
 
 omit [NeZero N] in
 /-- The adjoint on the top cells has a common bound since the cell always has one site. -/
 theorem exists_norm_adjoint_top_le :
     ∃ A : ℝ, 0 ≤ A ∧ ∀ n : ℕ, ∀ T,
-      ‖op ((cell (site n)).adjoint (cell (Fin 4 × site n)) T)‖ ≤ A * ‖op T‖ := by
-  obtain ⟨A, hA, h⟩ := RealForm.exists_norm_adjoint_le (cell (Fin 4 → Fin 1))
-    (cell (Fin 4 × (Fin 4 → Fin 1)))
+      ‖op ((lieCell (site n)).adjoint (lieCell (Fin 4 × site n)) T)‖ ≤ A * ‖op T‖ := by
+  obtain ⟨A, hA, h⟩ := RealForm.exists_norm_adjoint_le (lieCell (Fin 4 → Fin 1))
+    (lieCell (Fin 4 × (Fin 4 → Fin 1)))
   refine ⟨A, hA, fun n ↦ ?_⟩
   rw [Nat.sub_self, pow_zero]
   exact h
@@ -153,7 +159,7 @@ theorem norm_one_sub_levelRangeProjSymbol_top_le {A : ℝ} (hA : 0 ≤ A)
   refine (norm_sub_le _ _).trans (add_le_add ?_ ?_)
   · exact ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v ↦ by simp
   have hD := P.norm_levelGaugeSymbol_top_le n p
-  refine (LinearMap.norm_comp_le_of_bounds hD (LinearMap.norm_comp_le_of_bounds
+  refine (LinearMap.norm_toCLM_comp_le hD (LinearMap.norm_toCLM_comp_le
     (P.norm_ringInverse_levelLaplacianSymbol_top_le n hp)
     ((hadj _).trans (mul_le_mul_of_nonneg_left hD hA)))).trans_eq ?_
   rw [Real.rpow_neg hp.le, Real.rpow_two]

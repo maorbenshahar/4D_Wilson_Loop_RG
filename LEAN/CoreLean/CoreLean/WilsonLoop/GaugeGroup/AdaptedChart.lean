@@ -3,7 +3,7 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.WithDensityImage
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
-public import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
+public import CoreLean.WilsonLoop.GaugeGroup.HaarDensityIntegral
 public import CoreLean.WilsonLoop.GaugeGroup.Polish
 public import HaarChartDensity.ChangeOfVariables
 
@@ -70,7 +70,7 @@ formula `eq:jacobian` nor `eq:central-change` of the Core, and on the lattice it
   (`LinearMap.det_eq_of_fst_comp_eq_fst`); the image of the Haar measure under `Φ` is then
   written in the coordinates `(W, B)` by the splitting of the product measure
   (`MeasureTheory.measurePreserving_piSumSplit`) and the exponential chart on `σ`
-  (`setLIntegral_pi_image_chartBall`).  This follows upstream's proof on the multiscale lattices
+  (`lintegral_pi_haar_eq_setLIntegral_chart`). This follows upstream's multiscale proof
   (`CoreLean.RetainedUnit.CoordFamily.lintegral_image_Phi`, `lintegral_PhiImg`,
   `lintegral_fluctuation`, `map_rho`, `integral_fluctuation`), which it states for any `M` and
   with the coordinates in the Euclidean space `GaugeGroup.LieSpace hG`.
@@ -428,7 +428,7 @@ variable [Fintype β] [Fintype σ] [Fintype κ]
 /-- **The integral over `Φ(Ψ(𝒲 × 𝔅))` in the coordinates `(W, B)`**: the product of the Haar
 measures on `β` splits into those on `σ` and on `κ` (`measurePreserving_piSumSplit`); `W` runs over
 `𝒲`, and for fixed `W` the values on `σ` are `e^{iB} Ψ(W, 0)` with `B ∈ 𝔅`, in which coordinates
-the Haar measure is `∏_s haarDensity(B(s)) dB` (`setLIntegral_pi_image_chartBall`). -/
+the Haar measure is `∏_s haarDensity(B(s)) dB` (`lintegral_pi_haar_eq_setLIntegral_chart`). -/
 private theorem lintegral_image_adaptedMap_eq {g : (β → G.carrier) → ℝ≥0∞} (hg : Measurable g) :
     ∫⁻ Y in adaptedMap e M '' (uncurry Ψ '' 𝒲 ×ˢ 𝔅), g Y ∂(Measure.pi fun _ ↦ haar G) =
       ∫⁻ W in 𝒲, ∫⁻ B in 𝔅, (∏ s, ENNReal.ofReal (haarDensity hG (B s))) *
@@ -454,13 +454,14 @@ private theorem lintegral_image_adaptedMap_eq {g : (β → G.carrier) → ℝ≥
   set a : σ → G.carrier := fun s ↦ Ψ W 0 (e (.inl s))
   have hf : Measurable fun v ↦ S.indicator g (Sp.symm (v, W)) :=
     hgS.comp (Sp.symm.measurable.comp (measurable_id.prodMk measurable_const))
-  -- the integrand vanishes off the image of the chart centred at `a`
-  have hsupp : ∀ v, v ∉ Set.univ.pi (fun s ↦ (fun X ↦ LieSpace.expChart X * a s) '' chartBall hG) →
-      S.indicator g (Sp.symm (v, W)) = 0 := fun v hv ↦ Set.indicator_of_notMem (fun hmem ↦ by
+  have hsupp : Function.support (fun v ↦ S.indicator g (Sp.symm (v, W))) ⊆
+      Set.univ.pi (fun s ↦ (fun X ↦ LieSpace.expChart X * a s) '' chartBall hG) := by
+    intro v hv
+    have hmem : Sp.symm (v, W) ∈ S := Set.mem_of_indicator_ne_zero hv
     obtain ⟨-, B, hB, rfl⟩ := hΨ.piSumSplit_symm_mem_image_adaptedMap_iff.1 hmem
-    exact hv fun s _ ↦ ⟨B s, hΨ.fiber_subset hB s trivial, rfl⟩) _
-  rw [← setLIntegral_eq_of_support_subset fun v hv ↦ by_contra fun hn ↦ hv (hsupp v hn),
-    setLIntegral_pi_image_chartBall hG a hf, ← inter_eq_left.2 hΨ.fiber_subset,
+    exact fun s _ ↦ ⟨B s, hΨ.fiber_subset hB s trivial, rfl⟩
+  rw [lintegral_pi_haar_eq_setLIntegral_chart hG a hf hsupp,
+    ← inter_eq_left.2 hΨ.fiber_subset,
     ← setLIntegral_indicator hΨ.measurableSet_fiber]
   refine setLIntegral_congr_fun (MeasurableSet.univ_pi fun _ ↦ measurableSet_chartBall hG)
     fun B hB ↦ ?_

@@ -3,6 +3,8 @@ module
 public import CoreLean.WilsonLoop.Core.LevelGaugeVertexFamilies
 public import CoreLean.WilsonLoop.Core.StencilBlochBounds
 public import CoreLean.WilsonLoop.Core.TopGaugeSymbol
+public import CoreLean.WilsonLoop.Core.TopLogField
+public import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Bounds on the coarse gauge action along the chain
@@ -11,7 +13,7 @@ public import CoreLean.WilsonLoop.Core.TopGaugeSymbol
 
 * `VertexSymbols.HasUniformBounds` bounds all three variations and the constant coefficient.
 * `eventually_exists_hasUniformBounds_levelGaugeActionFamily` gives the uniform estimate
-  up to the inverse spacing, using the open bound `eventually_norm_chainLevelLogField_top_le`.
+  up to the inverse spacing, using `eventually_norm_chainLevelLogField_top_le`.
 
 ## Implementation notes
 
@@ -94,20 +96,6 @@ local notation "sites" n:max => (Fin 4 → Fin (side n))
 local notation "bonds" n:max => (Fin 4 × sites n)
 local notation "scale" n:max => ((L : ℝ) ^ (n + 1))
 
-/-- The coarse-field part of `S-lem:top-taylor` (i), in the plane-wave coordinates used
-by the chain rule. Only the values on one cell, away from zero external momentum, are
-needed. The mixed coefficient is obtained by polarising the quadratic estimate. Passing
-from the tori to the symbols uses density at each fixed amplitude, as for the vertices.
-Existence of Taylor symbols alone gives no uniform bound in the level. -/
-theorem eventually_norm_chainLevelLogField_top_le [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, ∀ φ₁ φ₁' φ₂,
-      HasTaylorCellSymbolsAlong atTop (fun m ↦ P.towerBondChart n m (n + 1) le_rfl)
-        (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m (n + 1)) ↦
-          LieSpace.realForm lie) (fun m ↦ P.chainLevelLogField n m (n + 1)) φ₁ φ₁' φ₂ →
-      ∀ p, 0 < momentumDist p → ∀ μ ν X,
-        ‖φ₁ p ν X‖ ≤ C * ‖X‖ ∧ ‖φ₁' p μ X‖ ≤ C * ‖X‖ ∧ ‖φ₂ p μ ν X‖ ≤ C * ‖X‖ ^ 2 := by
-  sorry
-
 local notation "offS" n:max =>
   fun (t : sites n) (μ : Fin 4) ↦ blockOffset (side n) (t μ)
 local notation "offB" n:max =>
@@ -154,7 +142,7 @@ theorem eventually_exists_hasUniformBounds_levelGaugeActionFamily [ConnectedSpac
     eventually_norm_chainLevelLogField_top_le] with P hD hT hid han hb
   obtain ⟨B, hB, hb⟩ := hb
   obtain ⟨K, hK, hk⟩ := exists_norm_top_stencil_le (G := G) (L := L)
-  let C := π * √(Fintype.card (Fin 4)) + K * B + K * B ^ 2
+  let C := π * 2 + K * B + K * B ^ 2
   refine ⟨C, by unfold C; positivity, fun n ↦ ?_⟩
   obtain ⟨s, hs, hv⟩ := hD n (n + 1) le_rfl
   obtain ⟨φ, ψ, χ, ht⟩ := hT n (n + 1) le_rfl
@@ -192,6 +180,7 @@ theorem eventually_exists_hasUniformBounds_levelGaugeActionFamily [ConnectedSpac
     rw [VertexSymbols.withVertexSymbols_f₀, hs]
     refine (P.norm_levelGaugeSymbol_top_le n q).trans
       (mul_le_mul_of_nonneg_left ((momentumDist_le q).trans ?_) ha)
+    rw [Fintype.card_fin, Nat.cast_ofNat, show √4 = 2 by norm_num]
     unfold C
     exact (le_add_of_nonneg_right (by positivity)).trans (le_add_of_nonneg_right (by positivity))
   · intro q p hp ν X

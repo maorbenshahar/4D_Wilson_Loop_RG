@@ -15,7 +15,8 @@ public import CoreLean.WilsonLoop.Core.StepDataBridge
 ## Main statements
 
 * `LocalisationWalkConstants.Supplies.exists_chart` constructs the analytic chart of one step.
-* `exists_analyticLocalisationChart` chooses its numbers uniformly in the step.
+* `exists_analyticLocalisationChart` chooses its numbers uniformly in the step, at every walk
+  exponent above a cutoff.
 
 ## Implementation notes
 
@@ -217,7 +218,7 @@ theorem LocalisationWalkConstants.Supplies.exists_chart [ConnectedSpace G.carrie
 /-- Choose the numbers of the analytic chart at every sufficiently large walk
 exponent, in particular at the common scale of Core `lem:nearby-critical`.
 The threshold on the data may then depend on `K`, as in Core `eq:background-admissible`. -/
-theorem exists_analyticLocalisationChart_at [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
+theorem exists_analyticLocalisationChart [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
     (hG : G.LieInput) (R₀ : SeqDom) (hL : 28 ≤ R₀.L) :
     ∃ w₀ : ℕ, ∀ w, w₀ ≤ w →
     ∃ (W : LocalisationWalkConstants R₀.L) (c : ℝ), W.w = w ∧ 0 < c ∧
@@ -227,26 +228,12 @@ theorem exists_analyticLocalisationChart_at [ConnectedSpace G.carrier] (hr : G.I
         ∀ h : S.IsLocalisationSetting K hr hG eMc (W.data eMc) (W.threshold c K) κ ε₁,
           ∃ D : StepLocalisationChart S hG κ, D.AtBackground W h.noLargeFields := by
   obtain ⟨w₁, ha⟩ := exists_admitsBackground hG R₀ hL
-  obtain ⟨m, hm⟩ := exists_localisationWalks_at hG R₀ hL
+  obtain ⟨m, hm⟩ := exists_localisationWalkConstants_supplies hG R₀ hL
   refine ⟨max m w₁, fun w hw ↦ ?_⟩
   obtain ⟨W, rfl, hf⟩ := hm w ((le_max_left _ _).trans hw)
   obtain ⟨c, hc, hadm⟩ := ha W ((le_max_right _ _).trans hw)
   refine ⟨W, c, rfl, hc, ?_⟩
   intro K eMc C H n ℓ hk σ S κ ε₁ hn h
   exact hf.exists_chart hadm hc hn h
-
-/-- Choose the exponent of the analytic chart above a prescribed lower bound
-(Core `prop:parameter-field`). -/
-theorem exists_analyticLocalisationChart [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (R₀ : SeqDom) (hL : 28 ≤ R₀.L) (w₀ : ℕ) :
-    ∃ (W : LocalisationWalkConstants R₀.L) (c : ℝ), w₀ ≤ W.w ∧ 0 < c ∧
-      ∀ (K : MinimiserConstants G r R₀.L) (eMc : ℕ) {C : CubeSystem} {H : HistoryTests C G}
-        {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
-        (S : H.BoundaryChangeStep K.eM₁ K.R₂ σ) {κ ε₁ : ℝ}, 1 ≤ n →
-        ∀ h : S.IsLocalisationSetting K hr hG eMc (W.data eMc) (W.threshold c K) κ ε₁,
-          ∃ D : StepLocalisationChart S hG κ, D.AtBackground W h.noLargeFields := by
-  obtain ⟨m, hm⟩ := exists_analyticLocalisationChart_at hr hG R₀ hL
-  obtain ⟨W, c, hw, hc, hW⟩ := hm (max m w₀) (le_max_left _ _)
-  exact ⟨W, c, (le_max_right _ _).trans hw.ge, hc, hW⟩
 
 end CoreLean.WilsonLoop

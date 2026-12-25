@@ -293,11 +293,13 @@ theorem StepData.threshold_mulIntegrand : (σ.mulIntegrand W hW).threshold = σ.
   rfl
 
 /-- The step data of the construction stay those of the construction for the density with a
-factor: the settings and the couplings are the same, and the component forms with the factor read
-the same state (`DensityTerm.ComponentForm.StateLocal.mulIntegrand`). -/
-theorem StepData.IsConstruction.mulIntegrand {δ : ℕ → ℝ} (h : σ.IsConstruction δ) :
-    (σ.mulIntegrand W hW).IsConstruction δ :=
-  ⟨h.coupling_eq, h.support_eq, h.ε_eq, fun i ↦ (h.stateLocal i).mulIntegrand _ _⟩
+factor: the settings and the couplings are the same, and the component forms are the given ones with
+the factor. -/
+theorem StepData.IsConstruction.mulIntegrand {δ : ℕ → ℝ} {form : ∀ i, (ϱ.term i).ComponentForm}
+    (h : σ.IsConstruction δ form) :
+    (σ.mulIntegrand W hW).IsConstruction δ fun i ↦ (form i).mulIntegrand (W i) (hW i) :=
+  ⟨h.coupling_eq, h.support_eq, h.ε_eq, fun i ↦
+    congrArg (fun f ↦ f.mulIntegrand (W i) (hW i)) (h.componentForm_eq i)⟩
 
 /-- **The hypotheses of `lem:step-term` for every term of the density with a factor**
 (`CoreTerm.StepTermHyp.mulIntegrand` at every term), for bounded factors whose products with `Φ`

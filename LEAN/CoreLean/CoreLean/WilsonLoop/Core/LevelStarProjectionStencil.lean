@@ -1,9 +1,8 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BlockOffsetDecomposition
+public import CoreLean.WilsonLoop.Core.ChainReferenceStencil
 public import CoreLean.WilsonLoop.Core.LevelBondProjSymbol
 public import CoreLean.WilsonLoop.Core.LevelConfigAgreement
-public import CoreLean.WilsonLoop.Core.ReferenceBondStencil
 public import CoreLean.WilsonLoop.Core.UnitProjectionTransfer
 
 /-!
@@ -46,24 +45,6 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 
 local notation "𝔤" => LieSpace G.lieInput_of_compactSpace
 
-/-- The cell at the integer displacement `p` from `a` reads the offset `s p + o(t)`
-from its centre (Supplement `S-sec:symbols`, "Cosets"). -/
-theorem levelBondChart_equiv_ofs (hj : j ≤ n)
-    (a : Site ((P.chainScales n m).cellNum (n + 1))) (p : Fin 4 → ℤ)
-    (d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j)))) :
-    (P.levelBondChart n m j hj).equiv (ofs a p, d) =
-      (d.1, ofs (P.levelFineSiteHom n m j a)
-        fun i ↦ ((L ^ (n + 1 - j) : ℕ) : ℤ) * p i + blockOffset _ (d.2 i)) := by
-  rw [levelBondChart_equiv_apply]
-  refine Prod.ext rfl ?_
-  change P.levelFineSiteHom n m j (ofs a p) + _ = _
-  unfold ofs
-  rw [map_add, ← P.cast_towerTranslationHom hj (fun i ↦ (p i : ZMod _)),
-    P.towerTranslationHom_intCast (hj.trans n.le_succ), Site.cast_intCast, add_assoc]
-  congr 1
-  funext i
-  simp only [Pi.add_apply, Int.cast_add, Nat.cast_pow]
-
 /-- **The extension by zero in the cell coordinates** (Core `def:unit-average`(iii)).
 The star indices are independent of the torus and the values at central indices vanish. -/
 theorem lieForm_levelBondChart (hj : j ≤ n)
@@ -84,8 +65,9 @@ theorem lieForm_levelBondChart (hj : j ≤ n)
   · exact lieForm_apply_of_notMem f (mt hb.mp ‹_›)
 
 /-- **The extension of a star field agrees on a whole box** (Core `def:unit-average`(iii)).
-Read the reference cells at their signed integer representatives from the centre `a`.
-The side bound ensures that all the cells meeting the box use these representatives. -/
+Read the reference cells at their signed integer representatives from the centre `a`.  The
+extensions are related in the charts of the cells (`lieForm_levelBondChart`), so they agree on the
+box (`towerBondChart_reference_agree`). -/
 theorem lieForm_levelStarChart_agree (hj : j ≤ n) {R : ℕ}
     (hR : 2 * (R + L ^ (n + 1 - j)) < (P.chainScales n m').cellNum (n + 1))
     {a : Site ((P.chainScales n m).cellNum (n + 1))}
@@ -95,16 +77,24 @@ theorem lieForm_levelStarChart_agree (hj : j ≤ n) {R : ℕ}
     (z : Fin 4 → ℤ) (hz : ∀ i, |z i| ≤ R) (μ : Fin 4) :
     lieForm G.lieInput_of_compactSpace _ f μ (ofs (P.levelFineSiteHom n m j a) z) =
       lieForm G.lieInput_of_compactSpace _ g μ (ofs (P.levelFineSiteHom n m' j 0) z) := by
-  obtain ⟨p, t, hp, he⟩ :=
-    exists_piValMinAbs_mul_add_blockOffset (pow_pos P.odd_L.pos _) hR z hz
-  have e := P.lieForm_levelBondChart hj f (ofs a p) (μ, t)
-  have e' := P.lieForm_levelBondChart hj g (ofs 0 p) (μ, t)
-  simp only [levelBondChart_equiv_ofs, ← hp] at e e'
-  rw [e, e']
-  split
-  · rw [hg, show ofs (0 : Site ((P.chainScales n m').cellNum (n + 1))) p =
-      (fun i ↦ (p i : ZMod _)) by exact zero_add _, he]
-  · rfl
+  have hcast (l : ℕ) (x : Site ((P.chainScales n l).cellNum (n + 1))) :
+      (ofs (P.towerTranslationHom n l j x) z).cast (P.levelSize_eq_L_mul_cellNum n l j hj) =
+        ofs (P.levelFineSiteHom n l j x) z := by
+    unfold ofs
+    rw [Site.cast_add, P.cast_towerTranslationHom hj, Site.cast_intCast]
+  have h := P.towerBondChart_reference_agree (hj.trans n.le_succ) hR (a := a)
+    (f := fun b ↦ lieForm G.lieInput_of_compactSpace _ f b.1
+      (b.2.cast (P.levelSize_eq_L_mul_cellNum n m j hj)))
+    (g := fun b ↦ lieForm G.lieInput_of_compactSpace _ g b.1
+      (b.2.cast (P.levelSize_eq_L_mul_cellNum n m' j hj))) (fun p d ↦ ?_) hz μ
+  · simpa only [hcast] using h.symm
+  · have e := P.lieForm_levelBondChart hj f (ofs a (ZMod.piValMinAbs p)) d
+    have e' := P.lieForm_levelBondChart hj g p d
+    rw [levelBondChart_eq_map_towerBondChart] at e e'
+    refine e'.trans (Eq.trans ?_ e.symm)
+    split
+    · rw [hg]
+    · rfl
 
 /-- The base point of the frame lies within `s + L` of the centre of a cell of side `s`
 (Core `def:unit-average`(iii), Supplement `S-sec:symbols`, "Cosets"). -/
@@ -156,15 +146,7 @@ theorem isDecimatedBondLocalStencil_lieFormProj (hj : j ≤ n) {R : ℕ}
           (P.levelSets n m j hj).starBonds) := by
   apply isDecimatedBondLocalStencil_of_reference
   intro b f a d g hg
-  let b' := fun x : Fin 4 × Site (P.levelSize n m' 0) ↦
-    b (x.1, ofs (P.towerTranslationHom n m 0 a) (ZMod.piValMinAbs x.2))
-  have hV := P.levelUnitDataAt_config_agree hj (m' := m') (R := R) (a := a) (a' := 0)
-    (U := (expField G.lieInput_of_compactSpace 1 b).toConfig)
-    (U' := (expField G.lieInput_of_compactSpace 1 b').toConfig) (by
-      intro v hv μ
-      have he : ZMod.piValMinAbs (fun i ↦ (v i : ZMod (P.levelSize n m' 0))) = v :=
-        ZMod.piValMinAbs_intCast_of_two_mul_abs_lt fun i ↦ by have := hv i; omega
-      simp [b', ofs, he, expField_apply, GField.toConfig_apply])
+  have hV := P.levelUnitDataAt_config_agree hj (P.agreeOn_expField_reference hf b a)
   simp only [bareMapFamily, LinearMap.coe_toContinuousLinearMap', lieFormProj_levelUnitDataAt_apply]
   apply congrArg (LieSpace.proj _)
   have : NeZero L := ⟨P.odd_L.pos.ne'⟩

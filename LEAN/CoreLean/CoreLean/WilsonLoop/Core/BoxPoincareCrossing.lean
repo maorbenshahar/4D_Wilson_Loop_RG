@@ -3,6 +3,7 @@ module
 public import CoreLean.CochainPair
 public import CoreLean.WilsonLoop.Core.BoxPoincare
 public import CoreLean.WilsonLoop.Core.CirculationPullback
+public import CoreLean.WilsonLoop.Core.CubeBoxCard
 
 /-!
 # The axial Poincaré inequality including crossing bonds
@@ -135,14 +136,8 @@ include hℓm hsupp htree in
 private theorem sum_faceValue_sq_le [NormedSpace ℝ E] (hk : ∀ i, ℓv i ≤ k) :
     ∑ y, ‖faceValue x₀ ℓv B y‖ ^ 2 ≤ 4 * (k : ℝ) ^ 5 * curvatureEnergy B := by
   let Q := Cubes.box x₀ ℓv
-  have hcard : #Q ≤ k ^ 4 := by
-    have hsub : Q ⊆ Fintype.piFinset (fun i ↦ Cubes.arc (x₀ i) (ℓv i)) :=
-      fun _ hy ↦ Fintype.mem_piFinset.mpr (Cubes.mem_box.mp hy)
-    refine (card_le_card hsub).trans ?_
-    rw [Fintype.card_piFinset]
-    refine (prod_le_prod fun i _ ↦ (Cubes.card_arc _ _).le.trans
-      ((min_le_left _ _).trans (hk i))).trans ?_
-    simp
+  have hcard : #Q ≤ k ^ 4 :=
+    (Cubes.card_box_le _ _).trans ((prod_le_prod fun i _ ↦ hk i).trans_eq (by simp))
   have hD := curvatureEnergy_nonneg B
   rw [← sum_subset (subset_univ Q) (f := fun y ↦ ‖faceValue x₀ ℓv B y‖ ^ 2)
     (fun y _ hy ↦ by simp [faceValue, show y ∉ Cubes.box x₀ ℓv from hy])]

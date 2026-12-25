@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BoxSlice
 public import CoreLean.WilsonLoop.Core.MinimiserLocality
 public import CoreLean.WilsonLoop.Core.TreatedBoxRegion
 public import CoreLean.WilsonLoop.Lattice.ResampleComm
@@ -41,6 +42,8 @@ only (`CubeTestParams.IsFreeLocal.boxBackground_congr`), and so do `w^r_X`, `ν^
   `Label.boxMeasureGaugeAt_congr`, `Label.boxKernelAt_congr` (Core, `def:box-weight`(ii)): the
   measures of the box, at two outer fields which agree on the bonds of `X` with no end in `Λ_X`,
   are equal.
+* `Label.boxDensity_congr` (Core, `lem:box-slice`): the density `w^r_X/𝒩^r_X` of the box reads the
+  field on the bonds in `X` only.
 * `Label.boxKernelAt_glue_of_disjoint`: hence the kernels `ν̄^r_X`, `ν^r_X` of the box do not read
   the field on a set of bonds disjoint from the bonds in `X`, as the commutation of the operations
   of different components asks (`GField.resampleKernel_comp_comm`).
@@ -425,6 +428,20 @@ theorem boxMeasureAt_congr :
     ℓ.boxMeasureAt P X 𝔫 R s V = ℓ.boxMeasureAt P X 𝔫 R s V' := by
   rw [boxMeasureAt, boxWeightedHaar_congr hX hV, boxNormaliser_congr hX hV,
     boxMeasureAt]
+
+omit hV in
+/-- **The density `w^r_X/𝒩^r_X` reads the field on the bonds in `X` only** (Core, `lem:box-slice`),
+as the weight `w^r_X` does. -/
+theorem boxDensity_congr (h : EqOnBondsIn (n := C.cellNum n)
+      ((C.cells n ℓ.ord_le).pointsIn ((C.pi n ℓ.ord_le).unionSites X)) V V') :
+    ℓ.boxDensity P X 𝔫 R s V = ℓ.boxDensity P X 𝔫 R s V' := by
+  have hb {b : Fin 4 × Site (C.cellNum n)}
+      (hb : b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)) :
+      V b.1 b.2 = V' b.1 b.2 := Scales.apply_eq_of_eqOnBondsIn h hb
+  rw [boxDensity, boxDensity, boxNormaliser_congr hX fun b h ↦ hb (Scales.mem_outerBonds.1 h).1,
+    boxGauge_congr (hX.boxGaugeForest R) fun b h ↦ hb <| hX.treatedBoxBonds_subset_bondsWithin
+      (C.gaugeTree_pointsIn_subset_bondsMeeting _ _ h),
+    boxWeight_congr hX fun b hb ↦ (GaugeTransform.smul_apply_eq_iff _ V V' b.1 b.2).2 (h b hb)]
 
 end Weight
 

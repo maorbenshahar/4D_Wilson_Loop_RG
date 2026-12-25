@@ -5,47 +5,40 @@ public import CoreLean.RetainedUnitForm
 public import CoreLean.WilsonLoop.Core.LieCCompression
 public import CoreLean.WilsonLoop.Core.DifferencesOneMap
 public import CoreLean.WilsonLoop.Core.SequenceBondAverageOne
+public import CoreLean.WilsonLoop.Core.SequenceOperatorsLie
 
 /-!
-# The operators of a sequence at the trivial configuration preserve the `𝔤`-valued functions
+# The operators of the `1`-forms of a sequence at the trivial configuration preserve `𝔤`
 
-At the trivial configuration `U = 1` the averages `Q'(1)`, `Q(1)`, the differences `D(1)`, `D^*(1)`
-and the Hessian `Δ(1)` of a sequence (Core `def:operators`, `def:differences`, `def:hessian`) act
-on the values only through real coefficients: they commute with the pointwise real linear maps
-(`Qpseq_one_map`, `Qseq_one_map`, `D0L_one_map`, `Ds1L_one_map`, `hessLin_one_map`).  So they
-preserve the `𝔤`-valued functions (`GaugeGroup.preservesLie_of_comp_comm`), the `1`-forms being
-read through the currying `Form1 N n = Fin 4 → Site n → M_N(ℂ) ≃ (Fin 4 × Site n → M_N(ℂ))`
-(`LinearEquiv.curry`, `GaugeGroup.preservesLie_uncurry_comp_of_comp_comm`,
-`GaugeGroup.preservesLie_comp_curry_of_comp_comm`).
+At the trivial configuration `U = 1` the average `Q(1)` and the Hessian `Δ(1)` of a sequence (Core
+`def:operators`, `def:hessian`) act on the values only through real coefficients: they commute with
+the pointwise real linear maps (`Qseq_one_map`, `hessLin_one_map`).  So they preserve the `𝔤`-valued
+functions (`GaugeGroup.preservesLie_of_comp_comm`), the `1`-forms being read through the currying
+`Form1 N n = Fin 4 → Site n → M_N(ℂ) ≃ (Fin 4 × Site n → M_N(ℂ))` (`LinearEquiv.curry`,
+`GaugeGroup.preservesLie_uncurry_of_comp_comm`, `GaugeGroup.preservesLie_comp_curry_of_comp_comm`).
 
-Their transposes for the real trace pairings commute with `π` (`π` is symmetric for the pairings,
-`ConcretePairing.transpose_map_of_symm`) and with the conjugate transpose
-(`ConcretePairing.transpose_star`), so they preserve `𝔤` too
+The transpose `Q(1)^*` for the real trace pairings commutes with `π` (`π` is symmetric for the
+pairings, `ConcretePairing.transpose_map_of_symm`) and with the conjugate transpose
+(`ConcretePairing.transpose_star`), so it preserves `𝔤` too
 (`GaugeGroup.LieSpace.preservesLie_of_piFun_star`: `𝔤` is the set of the Hermitian elements of
-`𝔤^c`).  The operators of the old sequence on the torus, `Δ'_𝖺(1)`, `G'(1) = (Δ'_𝖺(1))⁻¹`,
-`R(1)`, `Δ_𝖺(1)` and `G(1) = (Δ_𝖺(1))⁻¹` (Core `def:operators`(ii)–(iv)), are formed from these by
-sums, composites and compressed inverses for `π`, under which the property is closed
-(`GaugeGroup.PreservesLie.cinv_piFun`, `GaugeGroup.PreservesLie.rop`).  This is the hypothesis
+`𝔤^c`).  With the operators of the `0`-forms (`Core/SequenceOperatorsLie.lean`, at every
+configuration with values in `G` whose averages have transports in `G`) this gives the same for
+`Δ_𝖺(1)` and `G(1) = (Δ_𝖺(1))⁻¹` on the torus (Core `def:operators`(iv)).  This is the hypothesis
 under which the compressed inverses are the inverses of the real compressions
 (`GaugeGroup.LieSpace.compressL2_cinv_piFun`).
 
 ## Main statements
 
-* `ConcretePairing.preservesLie_mulW`: the multiplication by real weights preserves `𝔤`.
-* `SequenceOperators.preservesLie_Qpseq_one`, `SequenceOperators.preservesLie_QpseqStar_one`,
-  `SequenceAverages.preservesLie_Qseq_one`, `SequenceAverages.preservesLie_QseqStar_one`: the
-  averages `Q'(1)`, `Q(1)` and their transposes preserve `𝔤`.
-* `SequenceOperators.preservesLie_D0L_one`, `SequenceOperators.preservesLie_Ds1L_one`,
-  `SequenceOperators.preservesLie_hessLin_one`: so do the differences and the Hessian at a real
-  spacing.
-* `SequenceOperators.preservesLie_DeltaP_one`, `preservesLie_Gp_one`, `preservesLie_Rs_one`,
-  `preservesLie_DeltaA_one`, `preservesLie_Gs_one`: so do the operators of the sequence on the
-  torus at `U = 1`; `G = (Δ_𝖺)⁻¹` is the compressed inverse of `Δ_𝖺` for `π` through the currying
-  (`SequenceOperators.conj_Gs_univ`).
+* `SequenceAverages.preservesLie_Qseq_one`, `SequenceAverages.preservesLie_QseqStar_one`: the
+  average `Q(1)` and its transpose preserve `𝔤`.
+* `SequenceOperators.preservesLie_hessLin_one`: so does the Hessian at a real spacing.
+* `SequenceOperators.preservesLie_DeltaA_one`, `SequenceOperators.preservesLie_Gs_one`: so do the
+  operators of the `1`-forms on the torus at `U = 1`; `G = (Δ_𝖺)⁻¹` is the compressed inverse of
+  `Δ_𝖺` for `π` through the currying (`SequenceOperators.conj_Gs_univ`).
 
 ## References
 
-* Core `def:operators`, `def:differences`, `def:hessian`, `def:landau-operators`(ii).
+* Core `def:operators`, `def:hessian`, `def:landau-operators`(ii).
 -/
 
 @[expose] public section
@@ -65,42 +58,12 @@ local notation "curryF" n => LinearEquiv.curry ℂ (Matrix (Fin N) (Fin N) ℂ) 
 
 variable {G : GaugeGroup N} (hG : G.LieInput)
 
-include hG in
-/-- **The multiplication by real weights preserves the `𝔤`-valued functions** (the weights of the
-constraint forms, Core `def:operators`(i)). -/
-theorem ConcretePairing.preservesLie_mulW {ι : Type*} {v : ι → ℂ} (hv : ∀ i, star (v i) = v i) :
-    PreservesLie G (mulW (N := N) v) :=
-  preservesLie_of_comp_comm hG fun f A ↦ funext fun i ↦ by
-    change v i • f (A i) = f (v i • A i)
-    rw [← Complex.conj_eq_iff_re.1 (hv i), Complex.coe_smul, Complex.coe_smul, map_smul]
-
 namespace SequenceOperators
 
 variable (S : SeqDom) {inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop}
   {log : (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin N) (Fin N) ℂ}
 
-/-! ### The averages and the differences -/
-
-include hG in
-/-- **`Q'(1)` preserves the `𝔤`-valued `0`-forms** (Core `def:operators`(i); `Qpseq_one_map`). -/
-theorem preservesLie_Qpseq_one (hlog : log 1 = 0) : PreservesLie G (Qpseq S inN log 1) :=
-  preservesLie_of_comp_comm hG fun f l ↦ Qpseq_one_map S hlog f l
-
 variable {n : ℕ}
-
-include hG in
-/-- **`D(1)` preserves the `𝔤`-valued forms** at a real spacing (Core `def:differences`(i);
-`D0L_one_map`), the `1`-forms read through the currying. -/
-theorem preservesLie_D0L_one (a : ℝ) :
-    PreservesLie G ((curryF n).symm.toLinearMap ∘ₗ D0L (N := N) (a : ℂ) 1) :=
-  preservesLie_uncurry_comp_of_comp_comm hG fun f l ↦ D0L_one_map a f l
-
-include hG in
-/-- **`D^*(1)` preserves the `𝔤`-valued forms** at a real spacing (Core `def:differences`(i);
-`Ds1L_one_map`), the `1`-forms read through the currying. -/
-theorem preservesLie_Ds1L_one (a : ℝ) :
-    PreservesLie G (Ds1L (N := N) (a : ℂ) 1 ∘ₗ (curryF n).toLinearMap) :=
-  preservesLie_comp_curry_of_comp_comm hG fun f A ↦ Ds1L_one_map a f A
 
 /-! ### The Hessian -/
 
@@ -109,62 +72,6 @@ theorem preservesLie_Ds1L_one (a : ℝ) :
 theorem preservesLie_hessLin_one [NeZero N] [NeZero n] (a : ℝ) (ha : (a : ℂ) ≠ 0) :
     PreservesLie G ((curryF n).symm.conj (hessLin (a : ℂ) hG ha (1 : Config N n))) :=
   preservesLie_uncurry_of_comp_comm hG fun f A ↦ hessLin_one_map hG ha f A
-
-/-! ### The transposes of the averages -/
-
-/-- **`Q'(1)^*` commutes with `π`** (Core `def:operators`(iii)): `Q'(1)` does (`Qpseq_one_piF0`)
-and `π` is symmetric for the pairings (`SequenceSymmetry.piF0_symm`,
-`CriticalSequence.piFun_symm`). -/
-theorem QpseqStar_one_piFun [NeZero N] (hlog : log 1 = 0) (μ : BPt S → Mat) :
-    QpseqStar S inN log 1 (piFun hG (BPt S) μ) =
-      piFun hG (Site (SequenceAverages.N0 S)) (QpseqStar S inN log 1 μ) := by
-  rw [← piF0_univ_eq_piFun]
-  exact transpose_map_of_symm _ (SequenceSymmetry.piF0_symm hG Set.univ _)
-    (CriticalSequence.piFun_symm hG _) (Qpseq_one_piF0 S hG hlog) μ
-
-include hG in
-/-- **`Q'(1)^*` preserves the `𝔤`-valued functions** (Core `def:operators`(iii)): it commutes with
-`π` (`QpseqStar_one_piFun`) and with the conjugate transpose (`QpseqStar_one_star`). -/
-theorem preservesLie_QpseqStar_one [NeZero N] (hlog : log 1 = 0) :
-    PreservesLie G (QpseqStar S inN log 1) :=
-  LieSpace.preservesLie_of_piFun_star hG (QpseqStar_one_piFun hG S hlog)
-    (QpseqStar_one_star S hlog)
-
-/-! ### The operators of the `0`-forms -/
-
-include hG in
-/-- **`Q'^*𝖺Q'` at `U = 1` preserves the `𝔤`-valued `0`-forms** (Core `def:operators`(i)): the
-weights `𝖺_{j(y)} a_y^{-2}` are real (`ConcretePairing.preservesLie_mulW`). -/
-theorem preservesLie_constraintOp0_one [NeZero N] (hlog : log 1 = 0) (aa : ℝ) :
-    PreservesLie G (constraintOp0 S inN log 1 aa) :=
-  (preservesLie_QpseqStar_one hG S hlog).comp <|
-    (ConcretePairing.preservesLie_mulW hG fun _ ↦ by simp).comp
-      (preservesLie_Qpseq_one hG S hlog)
-
-include hG in
-/-- **`Δ'_𝖺(1) = D^*(1)D(1) + Q'^*𝖺Q'` preserves the `𝔤`-valued `0`-forms** (Core
-`def:operators`(ii)). -/
-theorem preservesLie_DeltaP_one [NeZero N] (hlog : log 1 = 0) (aa : ℝ) :
-    PreservesLie G (DeltaP S inN log 1 aa) :=
-  ((preservesLie_Ds1L_one hG _).comp (preservesLie_D0L_one hG _)).add hG
-    (preservesLie_constraintOp0_one hG S hlog aa)
-
-/-- **`G'(1) = (Δ'_𝖺(1))⁻¹` preserves the `𝔤`-valued `0`-forms** on the torus (Core
-`def:operators`(ii)): on the torus the
-compression is `π` (`piF0_univ_eq_piFun`), and the compressed inverse of a map preserving `𝔤`
-does too (`PreservesLie.cinv_piFun`). -/
-theorem preservesLie_Gp_one [NeZero N] (hlog : log 1 = 0) (aa : ℝ) :
-    PreservesLie G (Gp S hG inN log 1 aa Set.univ) := by
-  rw [Gp, piF0_univ_eq_piFun]
-  exact (preservesLie_DeltaP_one hG S hlog aa).cinv_piFun hG
-
-/-- **`R(1) = 1 - P(1)` preserves the `𝔤`-valued `0`-forms** on the torus (Core
-`def:operators`(iii); `PreservesLie.rop`). -/
-theorem preservesLie_Rs_one [NeZero N] (hlog : log 1 = 0) (aa : ℝ) :
-    PreservesLie G (Rs S hG inN log 1 aa Set.univ) := by
-  rw [Rs, piF0_univ_eq_piFun]
-  exact (preservesLie_Gp_one hG S hlog aa).rop hG (preservesLie_Qpseq_one hG S hlog)
-    (preservesLie_QpseqStar_one hG S hlog)
 
 end SequenceOperators
 
@@ -233,10 +140,11 @@ theorem preservesLie_DeltaA_one [NeZero N] (hlog : log 1 = 0) (aa : ℝ)
     (ha : ((SequenceAverages.a0 S : ℝ) : ℂ) ≠ 0) :
     PreservesLie G
       ((curryF (SequenceAverages.N0 S)).symm.conj (DeltaA S hG inN log 1 aa Set.univ ha)) := by
+  have h1 := LatticeKappa.isGField_one (G := G) (n := SequenceAverages.N0 S)
   rw [DeltaA, map_add, map_add]
-  exact ((preservesLie_hessLin_one hG _ ha).add hG ((preservesLie_D0L_one hG _).comp
-    ((preservesLie_Rs_one hG S hlog aa).comp (preservesLie_Ds1L_one hG _)))).add hG
-    (preservesLie_constraintOp_one hG S hlog aa)
+  exact ((preservesLie_hessLin_one hG _ ha).add hG ((preservesLie_D0L hG h1 _).comp
+    ((preservesLie_Rs hG h1 (hasTransportsIn_one hlog) aa).comp (preservesLie_Ds1L hG h1 _)))).add
+    hG (preservesLie_constraintOp_one hG S hlog aa)
 
 /-- **`G(U) = (Δ_𝖺(U))⁻¹` on the torus, read through the currying**, is the compressed inverse of
 `Δ_𝖺(U)` for the projection `π` onto `𝔤^c` (Core `def:operators`(iv); `cinv_piF1_univ`). -/

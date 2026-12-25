@@ -16,14 +16,16 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
 
 ## Main statements
 
-* `AdmissibleConstants.eventually_forall_ref` transfers a condition at small coupling to
-  the reference couplings at every order of every admissible system.
-* `AdmissibleConstants.exists_box_background_conditions` proves the box part of
+* `CoreLean.WilsonLoop.AdmissibleConstants.eventually_forall_ref` transfers a condition at small
+  coupling to the reference couplings at every order of every admissible system.
+* `CoreLean.WilsonLoop.AdmissibleConstants.exists_box_chart_radius` puts the cut-offs of
+  `prop:box-denominator` inside any prescribed positive radius at every order.
+* `CoreLean.WilsonLoop.AdmissibleConstants.exists_box_background_conditions` proves the box part of
   `lem:last-tests-conditions`. A single positive bound on the last reference coupling gives
   `7 ≤ R_n`, `eq:box-smallness` and the exponential condition of `prop:box-background`(ii)
   simultaneously for every order of every admissible system with the given `L` and `M`.
-* `ParameterSystem.IsAdmissible.box_smallness` gives the three bounds for part (i) alone,
-  at the positive cutoff `AdmissibleConstants.boxCouplingBound`.
+* `CoreLean.WilsonLoop.ParameterSystem.IsAdmissible.box_smallness` gives the three bounds for
+  part (i) alone at the positive cutoff `AdmissibleConstants.boxCouplingBound`.
 
 ## Implementation notes
 
@@ -40,7 +42,7 @@ hold for every real `p₀`, without the restriction `0 ≤ p₀` used for the ot
 ## References
 
 Core, `def:admissible`(iii)–(iv), `prop:box-background`, `eq:box-smallness`,
-`lem:last-tests-conditions`.
+`lem:last-tests-conditions`, `prop:box-denominator`.
 -/
 
 @[expose] public section
@@ -219,6 +221,24 @@ theorem _root_.CoreLean.WilsonLoop.ParameterSystem.IsAdmissible.box_smallness
     S.IsBoxSmall c₁₀ n := by
   rw [boxCouplingBound, dite_eq_left hc] at hγ
   exact (a.exists_box_smallness S.L S.M hc).choose_spec.2 h rfl rfl hγ n hn
+
+/-- A single coupling bound puts the entire cut-off inside any prescribed radius
+at every order (Core, `prop:box-denominator`, “The variable”, `lem:last-tests-conditions`).
+The bound is uniform in all admissible systems with `κ_s ≤ 1/4`. -/
+theorem exists_box_chart_radius {M₀ ρ : ℝ}
+    (hM₀ : 0 < M₀) (hρ : 0 < ρ) :
+    ∃ γ > (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ →
+      S.κs ≤ 1 / 4 → ĝ S.k ≤ γ → ∀ n ≤ S.k, (1 + S.κs) * (M₀ * S.ε n) ≤ ρ := by
+  have ht := ((tendsto_couplingThreshold a.A₀ a.p₀).const_mul M₀).const_mul (1 + 1 / 4 : ℝ)
+  rw [mul_zero, mul_zero] at ht
+  obtain ⟨γ, hγ, hsmall⟩ := eventually_nhdsGT_iff_exists_forall_le.mp
+    (ht.eventually (ge_mem_nhds hρ))
+  refine ⟨γ, hγ, ?_⟩
+  intro S ĝ h hκ hg n hn
+  refine (mul_le_mul_of_nonneg_right (add_le_add_right hκ 1)
+    (mul_pos hM₀ (S.ε_pos n hn)).le).trans ?_
+  rw [h.ε_eq n hn]
+  exact hsmall (ĝ n) (h.ref_pos hn) ((h.ref_mono hn le_rfl).trans hg)
 
 /-- **The box conditions of Core `lem:last-tests-conditions`**, including the additional
 condition of `prop:box-background`(ii). The Core uses `C = C_p C_c C_s a_⋆` and `δ = δ₂ M₂`.

@@ -140,7 +140,8 @@ variable (P : ZeroCouplingSetting G L)
 
 /-- The transpose `Q_{n+1}ᵀ` for the pairing of currents (`S-eq:current-leg`). The chain
 operator is `a₀⁻² Q` on unweighted `ℓ²`, so one further factor `a₀⁻²` gives the transpose
-from the unit lattice to the fine lattice with volume element `a₀⁴`. -/
+from the unit lattice to the fine lattice with volume element `a₀⁴`. With values in the plain
+functions on the bonds it is `currentAverageField` (`toLp_currentAverageField`). -/
 def currentAverageTranspose (n m : ℕ) :
     (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace)
       →ₗ[ℝ] P.LevelCurrents n m n le_rfl :=

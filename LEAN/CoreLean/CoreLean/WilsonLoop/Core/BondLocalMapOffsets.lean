@@ -106,9 +106,12 @@ variable {E W : Type*}
 
 /-- **The stencil of a map of the fields of the torus `(ℤ/s)^4`, read at the origin**: its slots
 are the bonds `(κ, y)` of the torus, at the offsets `ỹ = (valMinAbs y_i)_i ∈ (-s/2, s/2]^4` of
-their signed representatives, and its coefficient `C_μ` is the value of `F` at the bond `(μ, 0)`. -/
+their signed representatives, and its coefficient `C_μ` is the value of `F` at the bond `(μ, 0)`.
+The values of `F` are the fields of a torus `(ℤ/s')^4`, which may be another one: the averages go
+to a coarser lattice. -/
 @[simps]
-def ofTorus {s : ℕ} [NeZero s] (F : (Fin 4 × Site s → E) → PiLp 2 (fun _ : Fin 4 × Site s ↦ W)) :
+def ofTorus {s s' : ℕ} [NeZero s]
+    (F : (Fin 4 × Site s → E) → PiLp 2 (fun _ : Fin 4 × Site s' ↦ W)) :
     BondLocalMapStencil (Fin 4 × Unit) E W where
   J := Fin 4 × Site s
   κ := Prod.fst
@@ -121,12 +124,13 @@ attribute [local instance] AddAction.prodSnd in
 if the value of `F(X)` at the bond `(μ, y)` of the torus `(ℤ/n')^4` is `G_μ` of the values
 `X(κ, ι(y) + w)` of the field of `(ℤ/n)^4` at the integer offsets `w`, `G_μ` reading the offsets in
 `[-R, R]^4` only, `ι` scaling the offsets by `k` and fixing the origin, and the map `F_s` of the
-torus of side `s = 2R + 1` is given at the origin by the same formula, then `F` has the stencil of
-`F_s` (`ofTorus`), decimated by `k`: the signed representatives of the offsets in the box on
-`(ℤ/s)^4` are the offsets themselves (`piValMinAbs_intCast_of_abs_le`). -/
+fields of the torus of side `s = 2R + 1`, with values on any torus `(ℤ/s')^4`, is given at the
+origin by the same formula, then `F` has the stencil of `F_s` (`ofTorus`), decimated by `k`: the
+signed representatives of the offsets in the box on `(ℤ/s)^4` are the offsets themselves
+(`piValMinAbs_intCast_of_abs_le`). -/
 theorem isStencilOf_ofTorus {R : ℕ} {G : Fin 4 → (Fin 4 × (Fin 4 → ℤ) → E) → W}
     (hG : ∀ μ, DependsOn (G μ) (offsetBox (Fin 4) R))
-    {Fs : (Fin 4 × Site (2 * R + 1) → E) → PiLp 2 (fun _ : Fin 4 × Site (2 * R + 1) ↦ W)}
+    {s' : ℕ} {Fs : (Fin 4 × Site (2 * R + 1) → E) → PiLp 2 (fun _ : Fin 4 × Site s' ↦ W)}
     (hFs : ∀ X μ, (Fs X).ofLp (μ, 0) =
       G μ fun b ↦ X (b.1, fun i ↦ (b.2 i : ZMod (2 * R + 1))))
     {k : ℤ} {n n' : ℕ} {ι : Site n' → Site n} (hι : IsScaling k ι) (hι₀ : ι 0 = 0)
@@ -144,7 +148,7 @@ theorem isStencilOf_ofTorus {R : ℕ} {G : Fin 4 → (Fin 4 × (Fin 4 → ℤ) �
 undecimated: the case `k = 1`, `ι = id` of `isStencilOf_ofTorus`. -/
 theorem isStencilOf_one_ofTorus {R : ℕ} {G : Fin 4 → (Fin 4 × (Fin 4 → ℤ) → E) → W}
     (hG : ∀ μ, DependsOn (G μ) (offsetBox (Fin 4) R))
-    {Fs : (Fin 4 × Site (2 * R + 1) → E) → PiLp 2 (fun _ : Fin 4 × Site (2 * R + 1) ↦ W)}
+    {s' : ℕ} {Fs : (Fin 4 × Site (2 * R + 1) → E) → PiLp 2 (fun _ : Fin 4 × Site s' ↦ W)}
     (hFs : ∀ X μ, (Fs X).ofLp (μ, 0) =
       G μ fun b ↦ X (b.1, fun i ↦ (b.2 i : ZMod (2 * R + 1))))
     {n : ℕ} {F : (Fin 4 × Site n → E) → PiLp 2 (fun _ : Fin 4 × Site n ↦ W)}
@@ -155,12 +159,12 @@ theorem isStencilOf_one_ofTorus {R : ℕ} {G : Fin 4 → (Fin 4 × (Fin 4 → �
 /-- **The stencil of a map on a small torus is as regular as the map**: its coefficients are the
 values of `F` at the bonds `(μ, 0)`. -/
 theorem isRegular_ofTorus [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup W]
-    [NormedSpace ℝ W] {s : ℕ} [NeZero s] {k : WithTop ℕ∞}
-    {F : (Fin 4 × Site s → E) → PiLp 2 (fun _ : Fin 4 × Site s ↦ W)} (hF : ContDiffAt ℝ k F 0)
+    [NormedSpace ℝ W] {s s' : ℕ} [NeZero s] [NeZero s'] {k : WithTop ℕ∞}
+    {F : (Fin 4 × Site s → E) → PiLp 2 (fun _ : Fin 4 × Site s' ↦ W)} (hF : ContDiffAt ℝ k F 0)
     (h₀ : F 0 = 0) : (ofTorus F).IsRegular k where
   contDiffAt d :=
-    (PiLp.proj (𝕜 := ℝ) 2 (fun _ : Fin 4 × Site s ↦ W) (d.1, 0)).contDiff.contDiffAt.comp 0 hF
-  map_zero d := congrArg (fun f : PiLp 2 (fun _ : Fin 4 × Site s ↦ W) ↦ f.ofLp (d.1, 0)) h₀
+    (PiLp.proj (𝕜 := ℝ) 2 (fun _ : Fin 4 × Site s' ↦ W) (d.1, 0)).contDiff.contDiffAt.comp 0 hF
+  map_zero d := congrArg (fun f : PiLp 2 (fun _ : Fin 4 × Site s' ↦ W) ↦ f.ofLp (d.1, 0)) h₀
 
 end BondLocalMapStencil
 

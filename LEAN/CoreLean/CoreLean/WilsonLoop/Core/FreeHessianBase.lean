@@ -5,6 +5,7 @@ public import CoreLean.RetainedSupportComplete
 public import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
 public import CoreLean.WilsonLoop.Core.FreeDataLog
 public import CoreLean.WilsonLoop.Core.RetainedSupportTrivial
+public import CoreLean.WilsonLoop.Core.SupportInner
 public import CoreLean.WilsonLoop.Core.SupportedGaugeBridge
 public import CoreLean.WilsonLoop.Core.SupportedMinimalOrbit
 public import CoreLean.WilsonLoop.Core.TreatedBoxRegion
@@ -224,6 +225,15 @@ structure IsFreeHessianBase (G : GaugeGroup N) (S : SeqDom) (W : Set Fine[S])
   /-- On the support `U^e = e^{i a₀ A} U`, with the pure gauge `U` of `w`. -/
   eq_move : Ue = restrictSupport S W (AverageHolo.moveC (oneC.gauge w) (aC S • A))
 
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- The base does not depend on the block size of the sequence (Core `lem:free-hessian`,
+where the sequence is read with the block size `M₁`). -/
+theorem IsFreeHessianBase.reblock {S : SeqDom} {W : Set Fine[S]} {Ue : SupportedConfig S W N}
+    {α : ℝ} {w : Fine[S] → Matˣ} {A : Forms[S]} (h : IsFreeHessianBase G S W Ue α w A)
+    {m : ℕ} (hm : m ≤ S.mM) :
+    IsFreeHessianBase G (retainedBaseReblock S m hm (retained_base_cells hm)) W Ue α w A :=
+  { h with }
+
 namespace CubeSystem.IsFreeDataRegion
 
 variable {C : CubeSystem} {P : CubeTestParams C G} {𝔱 : TransportRule G C.toScales}
@@ -247,8 +257,7 @@ theorem supportedRegularField_freeMinimiser
     (hB : 0 ≤ B₃) (hV : C.PlaqSmallOn n hn Z ε V) (hε : ε ≤ P.a₁v) :
     SupportedRegularField (P.freeSeq n hn Z).toSeqDom P.hG
       (Site.cast (P.freeSeq n hn Z).size_eq_N0 '' (Z : Set (Site C.size)))
-      ((P.freeMinimiser 𝔱 n hn Z V).toSupported (P.freeSeq n hn Z).toSeqDom
-        (P.freeSeq n hn Z).size_eq_N0) (B₃ * ε) := by
+      (P.freeSupported 𝔱 n hn Z V) (B₃ * ε) := by
   have hd : P.IsFreeDefined 𝔱 n hn Z V :=
     h.isFreeDefined_of_plaqSmallOn H.toMinimiserUniquenessHyp hV hε
   have h₀ := h.plaqSmallOn_nonneg hV
@@ -263,7 +272,9 @@ and `thm:support`, choose the radius before the box. The support theorem may hav
 been chosen at a smaller block size. The first and last conditions of `eq:free-hessian-smallness`
 suffice. In the tree gauge, the specified free minimiser is the move of a pure
 gauge by `Ad_w A₀`, with the bound
-`α'₁ = 500 √N B₆ M R_n ε` of `eq:background-bounds`.
+`α'₁ = 500 √N B₆ M R_n ε` of `eq:background-bounds`. The Core cites that inequality
+for `B₆`. Here `B₆` is the constant of the closed chart of `thm:support` for the full
+supported move, which includes the exterior term.
 
 Choose the support constants first by `retained_support`. Apply `exists_isMinimalOrbit`
 with lower bounds `m, R₂` and the constant upper bound `a₀` to get `m ≤ K.eM₁`,
@@ -285,8 +296,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_free_hessian_base [ConnectedSpa
     500 * Real.sqrt N * C.M * C.R n * ε ≤ min (Cd * εs) r → ε ≤ εs →
     let D := (K.cubeTestParams hr hG C eMc heMc).freeSeq n hn Z
     ∃ w A₀, IsFreeHessianBase G D.toSeqDom (Site.cast D.size_eq_N0 '' (Z : Set (Site C.size)))
-      (((K.cubeTestParams hr hG C eMc heMc).freeMinimiser 𝔱 n hn Z V).toSupported
-        D.toSeqDom D.size_eq_N0)
+      ((K.cubeTestParams hr hG C eMc heMc).freeSupported 𝔱 n hn Z V)
       (500 * Real.sqrt N * B₆ * C.M * C.R n * ε) w (AdF1 w A₀) := by
   obtain ⟨Cd, εs, B₆, ϱ, hd, he, h6, H⟩ := hbg.exists_supported_move_one hB₃ K.a₀v_pos ha
   refine ⟨Cd, min εs K.a₁v, B₆, ϱ, hd, lt_min he K.a₁v_pos, min_le_right _ _, h6, ?_⟩
@@ -310,11 +320,8 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_free_hessian_base [ConnectedSpa
   have hcol : R₂ + 1 ≤ C.L * K.R₂ :=
     (show R₂ + 1 ≤ 3 * K.R₂ by have := K.R₂_pos; omega).trans
       (Nat.mul_le_mul_right _ C.three_le_L)
-  let hS := P.freeSeqSupport (eM₁ := m) (heM₁ := by omega) (Nat.succ_pos R₂)
-    K.M₁_pos ((Nat.mul_le_mul hcol hpow).trans hMc) hM₂ hZ
-  have hW := hS.retainedSupportWideCollar (Nat.lt_succ_self R₂)
-  unfold hS at hW
-  erw [CubeTestParams.freeSeqSupport_sites] at hW
+  have hW := P.retainedSupportWideCollar_freeSeq K.M₁_pos
+    ((Nat.mul_le_mul hcol hpow).trans hMc) hM₂ hZ
   have hwalk : 10 * C.L ^ eMc < C.L ^ C.mT := calc
     _ < C.L ^ 2 * C.L ^ eMc := Nat.mul_lt_mul_of_pos_right (by nlinarith) (pow_pos C.L_pos _)
     _ = C.L ^ (eMc + 2) := by ring

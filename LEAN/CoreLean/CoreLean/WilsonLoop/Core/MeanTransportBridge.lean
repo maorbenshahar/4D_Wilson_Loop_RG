@@ -77,7 +77,7 @@ fields for which the Core's averages and mean transports are defined along the c
   the same as that of the averages and of the rule `TransportRule.mean S hr hG`.
 * **Homes.**  `CoreLean.RetainedGauge.inAxialGauge_iff_transportFromParent` is a statement on
   upstream's definitions, and belongs to `CoreLean/RetainedStepMinimiser.lean`, next to
-  `child_mem_block`; it is here so as not to change upstream's file.
+  `axialOnBlock_of_inAxialGauge_oneC`; it is here so as not to change upstream's file.
 
 ## References
 
@@ -106,7 +106,8 @@ open LatticePaths BlockPaths RelativeAverage MultiscaleAverages SequenceIndex Se
 a level `j < j(y)` in a determining block `Δ(y)`, the transports of the averages of order `j` of
 `U` and of `U₀` from the parent of `x` to `x` agree.  Upstream's `InAxialGauge` states this at the
 children of the points of the level `j + 1` in the block, which are the points of the level `j`
-in it (`child_mem_block`, `parent_mem_determining_block`). -/
+in it (`RetainedAxialRepresentative.child_in_determining_block`,
+`parent_mem_determining_block`). -/
 theorem RetainedGauge.inAxialGauge_iff_transportFromParent {S : Lattices.SeqDom}
     {t : RetainedGauge.TransportRule} {U₀ U : Config N (SequenceAverages.N0 S)} :
     InAxialGauge S t U₀ U ↔ ∀ (p : BPt S) (j : ℕ), j < p.val.1 →

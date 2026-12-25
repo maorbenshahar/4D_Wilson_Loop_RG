@@ -272,7 +272,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @TorusGasSequence.rootBounded_of_KP.{0, 0, 0}
   have _ := @TorusGasSequence.summable_and_tsum_rootNorm_torusGas_mul_le.{0, 0, 0}
   have _ := @TorusGasSequence.TorusConsistent.summable_and_tsum_rootNorm_sub_le.{0, 0, 0}
-  have _ := @Density.toMeasure_rOperationMean_apply_univ
+  have _ := @Density.toMeasure_rCoreMean_apply_univ
   have _ := @Label.rPrimeAt_apply_univ
   -- the gauge of the fluctuation field of the box exists, and the gauge transformations at the
   -- points of the layers do not change `χ'` (`def:box-fluctuation`(iv)): inputs of
@@ -298,6 +298,14 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- iterating the step needs the terms of `𝐑 F T ϱ` carried by their history sets (`StepTermHyp`),
   -- from those of `T ϱ` and the tests of `lem:box-tests` which the step leaves in them
   have _ := @RunData.hasHistorySupport_term_next
+  -- the terms of `𝐑` are terms of a density (Core `def:density`(iv), `thm:r-operation`(i)): their
+  -- data have a history on the history set, in which almost every field lies at which the test
+  -- function does not vanish; for the first the state has to be local component by component
+  have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.hasHistory_of_mem_rCoreTerm
+  have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.ae_history_rCoreTerm
+  have _ := @ParameterConstants.TubeSetting.componentLocal_historyForm
+  -- they have the complex measures of the parts which keep the old fields (`eq:r-term`)
+  have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.complexMeasure_rCoreTerm
   have _ := @Density.historyFactor_term_step
   have _ := @ParameterConstants.TubeSetting.complexIntegral_numeratorDensity_succ.{0}
   have _ := @ParameterConstants.TubeSetting.complexIntegral_numeratorDensity

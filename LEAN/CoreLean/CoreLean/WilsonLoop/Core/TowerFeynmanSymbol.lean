@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.CosetFeynmanGauge
 public import CoreLean.WilsonLoop.Core.FibreSymbolUnique
 public import CoreLean.WilsonLoop.Core.HessianNearOne
 public import CoreLean.WilsonLoop.Core.LaplacianFibreSymbol
+public import CoreLean.WilsonLoop.Core.LevelOperatorsSpacing
 public import CoreLean.WilsonLoop.Core.TowerPropagatorSymbol
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormProdSnd
 
@@ -40,8 +41,12 @@ of the divergence at `p ≢ 0` vanishes.
 ## Main statements
 
 * `extend_levelHessian_one_add_covariantDerivative_comp_adjoint_one`: `𝐇(1) + D(1) D(1)ᵀ` is the
-  Laplacian of the components, on every torus.
+  Laplacian of the components, on every torus;
+  `extend_smul_levelHessian_one_add_covariantDerivative_comp_adjoint_one`, at the spacing `a`.
 * `ZeroCouplingSetting.isPosDef_levelFeynmanSymbol`: the symbol is positive definite at `p ≢ 0`.
+* `ZeroCouplingSetting.hasFibreSymbol_smul_levelHessian_add_chainLevelGaugeAction_comp_adjoint_one`:
+  at every level `j ≤ n + 1`, `σ(p)^* σ(p)` on each component is the symbol of
+  `a_j⁻² 𝐇(1) + D̄_j(1) D̄_j(1)ᵀ`, `a_j = L^j`.
 * `ZeroCouplingSetting.hasFibreSymbol_chainGaugeInvariantHessian_one_add_comp_adjoint`,
   `ZeroCouplingSetting.add_comp_adjoint_levelGaugeSymbol_eq_levelFeynmanSymbol`: it is the symbol
   of `𝐇(1) + D(1) D(1)ᵀ` along the chain, and `h(p) + σ(p) σ(p)^*` for every continuous periodic
@@ -131,6 +136,25 @@ theorem extend_levelHessian_one_add_covariantDerivative_comp_adjoint_one :
   rw [h1, RetainedUnit.hessLin_oneC hG one_ne_zero, ← h1]
   exact hK
 
+/-- **The Hodge Laplacian at the spacing `a`** (Supplement `S-eq:feynman-functional`): the complex
+extension of `a⁻² 𝐇(1) + D(1) D(1)ᵀ`, `D` the covariant derivative at the spacing `a`, is
+`D(1)ᵀ D(1)` acting on each component: both sides are `a⁻²` times those of
+`extend_levelHessian_one_add_covariantDerivative_comp_adjoint_one`
+(`covariantDerivative_ofReal_eq_inv_smul`). -/
+theorem extend_smul_levelHessian_one_add_covariantDerivative_comp_adjoint_one (a : ℝ) :
+    (RealForm.piLp (fun _ : Fin 4 × Site n ↦ LieSpace.realForm hG) 2).extend
+        (a⁻¹ ^ 2 • levelHessian hG (1 : Config N n) +
+          covariantDerivative hG (a : ℂ) (1 : Config N n) ∘ₗ
+            (covariantDerivative hG (a : ℂ) (1 : Config N n)).adjoint) =
+      LinearMap.prodSndMap ℂ (Fin 4)
+        ((RealForm.piLp (fun _ : Site n ↦ LieSpace.realForm hG) 2).extend
+          ((covariantDerivative hG (a : ℂ) (1 : Config N n)).adjoint ∘ₗ
+            covariantDerivative hG (a : ℂ) (1 : Config N n))) := by
+  rw [covariantDerivative_ofReal_eq_inv_smul, map_smulₛₗ, conj_trivial, LinearMap.smul_comp,
+    LinearMap.comp_smul, smul_smul, LinearMap.smul_comp, LinearMap.comp_smul, smul_smul, ← sq,
+    ← smul_add, RealForm.extend_smul, RealForm.extend_smul, map_smul,
+    extend_levelHessian_one_add_covariantDerivative_comp_adjoint_one]
+
 end Torus
 
 /-! ### The symbol along the chain -/
@@ -202,14 +226,32 @@ theorem continuous_levelFeynmanSymbol (n : ℕ)
   exact (IsModuleTopology.continuous_of_linearMap (LinearMap.prodSndMap ℂ (Fin 4))).comp
     (P.continuous_levelLaplacianSymbol n 0)
 
-/-- **The symbol of `𝐇(1) + D(1) D(1)ᵀ` is the Laplacian of the components** (Supplement
+/-- **The symbol of the Hodge Laplacian of a level is the Laplacian of the components** (Supplement
 `S-eq:feynman-functional`: "At `U = 1` both `𝐇 + D_U D_Uᵀ` and `D_Uᵀ D_U` are the lattice
-Laplacian"; `S-sec:symbols`, "Symbols"): along the chain, the fibres of the complex extension of
-`h(1) + D̄_0(1) D̄_0(1)ᵀ` in the charts of the bonds are eventually `levelFeynmanSymbol`.  It is the
-Laplacian `D(1)ᵀ D(1)` of the components
-(`extend_levelHessian_one_add_covariantDerivative_comp_adjoint_one`), whose fibres are those of
-`D(1)ᵀ D(1)` on each component (`blochFibre_prodSndMap`), namely `σ(p)^* σ(p)`
-(`hasFibreSymbol_adjoint_comp_chainLevelGaugeAction_one`). -/
+Laplacian"; `S-sec:symbols`, "Symbols"): at every level `j ≤ n + 1` of the chain, the fibres of
+the complex extension of `a_j⁻² 𝐇(1) + D̄_j(1) D̄_j(1)ᵀ`, `a_j = L^j`, in the charts of the bonds
+are eventually `σ(p)^* σ(p)` (`levelLaplacianSymbol`) on each component.  The operator is
+`D̄_j(1)ᵀ D̄_j(1)` on the components
+(`extend_smul_levelHessian_one_add_covariantDerivative_comp_adjoint_one`), whose fibres are those of
+`D̄_j(1)ᵀ D̄_j(1)` on each component (`blochFibre_prodSndMap`,
+`hasFibreSymbol_adjoint_comp_chainLevelGaugeAction_one`). -/
+theorem hasFibreSymbol_smul_levelHessian_add_chainLevelGaugeAction_comp_adjoint_one (n j : ℕ)
+    (hj : j ≤ n + 1) :
+    HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m j hj) (fun m ↦ P.towerBondChart n m j hj)
+      (fun m ↦ (cellForm (Fin 4 × Site (P.levelSize n m j))).extend
+        (((L : ℝ) ^ j)⁻¹ ^ 2 • levelHessian G.lieInput_of_compactSpace 1 +
+          P.chainLevelGaugeAction n m 1 j ∘ₗ (P.chainLevelGaugeAction n m 1 j).adjoint))
+      fun p ↦ LinearMap.prodSndMap ℂ (Fin 4) (P.levelLaplacianSymbol n j p) := by
+  filter_upwards [P.hasFibreSymbol_adjoint_comp_chainLevelGaugeAction_one n j hj] with m hm q
+  rw [P.chainLevelGaugeAction_one hj,
+    extend_smul_levelHessian_one_add_covariantDerivative_comp_adjoint_one,
+    ← P.chainLevelGaugeAction_one hj, towerBondChart, blochFibre_prodSndMap, hm q]
+  rfl
+
+/-- **The symbol of `𝐇(1) + D(1) D(1)ᵀ` on the fine lattice**: along the chain, the fibres of the
+complex extension of `h(1) + D̄_0(1) D̄_0(1)ᵀ` in the charts of the bonds are eventually
+`levelFeynmanSymbol`, the case `j = 0` of
+`hasFibreSymbol_smul_levelHessian_add_chainLevelGaugeAction_comp_adjoint_one`. -/
 theorem hasFibreSymbol_chainGaugeInvariantHessian_one_add_comp_adjoint (n : ℕ) :
     HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
       (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
@@ -217,16 +259,11 @@ theorem hasFibreSymbol_chainGaugeInvariantHessian_one_add_comp_adjoint (n : ℕ)
         (P.chainGaugeInvariantHessian n m 1 +
           P.chainLevelGaugeAction n m 1 0 ∘ₗ (P.chainLevelGaugeAction n m 1 0).adjoint))
       (P.levelFeynmanSymbol n) := by
-  filter_upwards [P.hasFibreSymbol_adjoint_comp_chainLevelGaugeAction_one n 0 (Nat.zero_le _)]
-    with m hm q
-  have hD : P.chainLevelGaugeAction n m 1 0 =
-      covariantDerivative G.lieInput_of_compactSpace 1 1 := by
-    rw [P.chainLevelGaugeAction_one (Nat.zero_le _)]
-    simp
-  rw [P.chainGaugeInvariantHessian_one_eq_levelHessian, hD,
-    extend_levelHessian_one_add_covariantDerivative_comp_adjoint_one, ← hD, towerBondChart,
-    blochFibre_prodSndMap, hm q]
-  rfl
+  have h := P.hasFibreSymbol_smul_levelHessian_add_chainLevelGaugeAction_comp_adjoint_one n 0
+    (Nat.zero_le _)
+  simp only [pow_zero, inv_one, one_pow, one_smul,
+    ← P.chainGaugeInvariantHessian_one_eq_levelHessian] at h
+  exact h
 
 /-- **`h(p) + σ(p) σ(p)^*` is the Laplacian of the components** at every momentum (Supplement
 `S-eq:feynman-functional`, `S-sec:symbols`, "Symbols"): for a continuous periodic symbol `h` of

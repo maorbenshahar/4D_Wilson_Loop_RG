@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.MinimalSequence
 public import CoreLean.WilsonLoop.Proof.ConstructionConstants
 public import CoreLean.WilsonLoop.Proof.TubeThresholds
 
@@ -11,10 +12,10 @@ depth fixed by the target `(K, ḡ)`: they are the functions of the coupling of 
 `def:admissible`, evaluated at the reference couplings `ĝ_j = u_j^{-1/2}` of the tube
 ([WL] `def:tube-parameters`, `def:depth`, `def:construction`), while the running couplings
 `g_j = x_j^{-1/2}` of a history `(x₀, …, x_k)` enter only as the couplings of the system.  This
-file defines that system of parameters (`ParameterSystem`) on a torus which admits the orders
-through `k`, and proves [WL] `prop:construction-admissible`: it is an admissible system of the
-Core (`ParameterSystem.IsAdmissible`), with `c_g = b_*`, and the decrements of the inverse squares
-of the couplings are at most `b^* + C_W`; its depth is the depth of [WL] `def:depth`.
+file defines that system of parameters (`ParameterSystem`) on a torus into which the grids of the
+scales `0, …, k` fit, and proves [WL] `prop:construction-admissible`: it is an admissible system
+of the Core (`ParameterSystem.IsAdmissible`), with `c_g = b_*`, and the decrements of the inverse
+squares of the couplings are at most `b^* + C_W`; its depth is the depth of [WL] `def:depth`.
 
 ## Main definitions
 
@@ -33,6 +34,8 @@ of the couplings are at most `b^* + C_W`; its depth is the depth of [WL] `def:de
 * `TubeSetting.cubeSystem`: the cubes, with `R_j = R^{[K-j]}` ([WL] `def:tube-parameters`(i)).
 * `TubeSetting.parameterSystem x`: the system of parameters of the history `x`
   ([WL] `def:tube-parameters`, `def:construction`).
+* `TubeSetting.Admits`: the torus admits the step `k`, `ℓ ≥ 2 L⁴ M R_k` ([WL]
+  `sec:flow-coefficients`).
 
 ## Main statements
 
@@ -48,6 +51,8 @@ of the couplings are at most `b^* + C_W`; its depth is the depth of [WL] `def:de
 * `TubeSetting.isDepthStart_cubeSystem_iff`, `.depthPrime_cubeSystem`: the two numbers of the depth
   of the Core and of [WL] `def:depth`; `TubeSetting.depth_cubeSystem`: the depth of the Core at the
   order `j` is `N_j` of [WL], and `TubeSetting.depth_cubeSystem_le`: it is always at most `N_j`.
+* `TubeSetting.admits_iff`, `TubeSetting.Admits.le_cellNum`: the condition in the exponents, and
+  that a torus which admits the step `k` admits every earlier one.
 * `TubeSetting.pow_stoppingIndex_sub_eq`: the stopping index in the cubes of the system
   ([WL] `eq:stopping-identity-index`).
 
@@ -61,8 +66,10 @@ of the couplings are at most `b^* + C_W`; its depth is the depth of [WL] `def:de
   [WL] `prop:construction-admissible` ("for every tube"); the tube of the coupling flow is
   `ConstructionConstants.tube`.
 * The torus is a parameter of the setting: the grids of the scales `0, …, k` must fit into it
-  (`CubeSystem.fits`), which is the condition "on a torus admitting the steps through `k`" of
-  [WL] `thm:densities`.
+  (`CubeSystem.fits`), `M R_j a_j ≤ L^{m_𝕋} a_k`.  This is weaker than the condition of [WL]
+  `thm:densities` and `sec:flow-coefficients` that the torus admit the step `k`, `ℓ ≥ 2 L⁴ M R_k` in
+  the units of the step, by the factor `L⁴`.  The stronger condition is `TubeSetting.Admits`; a
+  statement which needs it takes it as a hypothesis on the torus.
 * The second half of [WL] `prop:construction-admissible` ("Consequently the densities … satisfy
   `thm:densities`") is Core `thm:inductive` for this system, which is not yet stated in Lean.
 * The depth of the Core reads the cube size of the scale `j - N₀ + 1`, which the system has only
@@ -616,6 +623,53 @@ theorem depth_cubeSystem_le {j : ℕ} (hj : j ≤ S.k) :
       h₀ ((depthZero_le_of_isDepthStart hj hN₀).trans hN₀.2.1)))
   rw [CubeSystem.depth_eq_max, StoppingData.depth, S.depthPrime_cubeSystem, hstart]
   exact max_le_max (Nat.succ_le_succ (Nat.zero_le _)) le_rfl
+
+/-! ### The tori which admit the step -/
+
+/-- **The torus admits the step `k`** ([WL] `sec:flow-coefficients`: "it *admits the step `n`* if
+`ℓ_m^{(n)} ≥ 2 L⁴ M R_n`"), where the side of the torus is measured in the units of the step.  It is
+stronger than `TubeSetting.fits`, which asks for `2 M R_j` only, by the factor `L⁴`.  The tori on
+which [WL] forms the densities have it, and that of the theorem up to the step `K'`
+(`lem:infinite-volume`). -/
+def Admits : Prop :=
+  2 * L ^ 4 * S.cubeSystem.M * S.cubeSystem.R S.k ≤ S.cubeSystem.cellNum S.k
+
+/-- The condition in the exponents of `L`. -/
+theorem admits_iff : S.Admits ↔
+    C.m + (C.stoppingDataOf S.tube).cubeExp S.tube.gbar (S.K - S.k) + 4 ≤ S.mT := by
+  have h : S.Admits ↔ 2 * L ^ (C.m + S.cubeSystem.eR S.k + 4) ≤ 2 * L ^ S.mT := by
+    unfold Admits
+    refine iff_of_eq (congrArg₂ (· ≤ ·) ?_ ?_)
+    · change 2 * L ^ 4 * L ^ C.m * L ^ S.cubeSystem.eR S.k = _
+      ring
+    · change 2 * L ^ (S.mT + S.k - S.k) = _
+      rw [Nat.add_sub_cancel]
+  rw [h, Nat.mul_le_mul_left_iff two_pos,
+    Nat.pow_le_pow_iff_right (by have := C.three_le_L; omega)]
+  rfl
+
+variable {S} in
+/-- **A torus which admits the step `k` admits every earlier step** ([WL] `sec:flow-coefficients`),
+since `R_j ≤ L^{k - j} R_k`. -/
+theorem Admits.le_cellNum (h : S.Admits) {j : ℕ} (hj : j ≤ S.k) :
+    2 * L ^ 4 * S.cubeSystem.M * S.cubeSystem.R j ≤ S.cubeSystem.cellNum j := by
+  have h' := S.admits_iff.1 h
+  have hR : S.cubeSystem.eR j + j ≤ S.cubeSystem.eR S.k + S.k :=
+    CubeSystem.eR_add_le_of_le (C := S.cubeSystem) hj le_rfl
+  change C.m + S.cubeSystem.eR S.k + 4 ≤ S.mT at h'
+  change 2 * L ^ 4 * L ^ C.m * L ^ S.cubeSystem.eR j ≤ 2 * L ^ (S.mT + S.k - j)
+  calc 2 * L ^ 4 * L ^ C.m * L ^ S.cubeSystem.eR j
+      = 2 * L ^ (4 + C.m + S.cubeSystem.eR j) := by ring
+    _ ≤ _ := Nat.mul_le_mul_left _ (Nat.pow_le_pow_right C.odd_L.pos (by omega))
+
+variable {S} in
+/-- The condition at every step `j ≤ k` in the units of the fine lattice:
+`2 L⁴ M R_j a_j ≤ ℓ_𝕋`. -/
+theorem Admits.mul_pow_le_size (h : S.Admits) {j : ℕ} (hj : j ≤ S.k) :
+    2 * L ^ 4 * (S.cubeSystem.M * S.cubeSystem.R j * L ^ j) ≤ S.cubeSystem.size := by
+  rw [← S.cubeSystem.L_pow_mul_cellNum (hj.trans (Nat.le_add_left _ _))]
+  calc _ = L ^ j * (2 * L ^ 4 * S.cubeSystem.M * S.cubeSystem.R j) := by ring
+    _ ≤ _ := Nat.mul_le_mul_left _ (h.le_cellNum hj)
 
 end TubeSetting
 

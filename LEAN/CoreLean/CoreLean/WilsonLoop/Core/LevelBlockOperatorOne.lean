@@ -14,7 +14,7 @@ bonds of the layer `T^{(j)}`, is `(Q̃ (Δ_𝖺)_ℝ⁻¹ Q̃ᵀ)⁻¹ - a_j^{-2
 `Q̃ = Q̃_{j-1}(1) ⋯ Q̃_0(1)` of the steps of the levels
 (`Lattices.SeqDom.IsFull.compressL2_blockOperator_one`), and
 `Δ_𝖺(1) = a₀⁻² 𝐇(1) + a₀⁻² D R(1) Dᵀ + a_j⁻² Q̃ᵀQ̃`
-(`Lattices.SeqDom.IsFull.compressL2_DeltaA_one_eq_levels`).
+(`Lattices.SeqDom.IsFull.compressL2_DeltaA_eq`, `Lattices.SeqDom.IsFull.bondAverageL2_one`).
 
 ## Main statements
 

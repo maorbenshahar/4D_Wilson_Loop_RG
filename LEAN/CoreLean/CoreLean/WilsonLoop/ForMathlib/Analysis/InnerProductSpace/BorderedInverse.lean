@@ -2,8 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.BorderedInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
-public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
-public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.InvertibleRestrictScalars
 
 /-!
 # The constrained minimum as a block of the inverse of a bordered operator
@@ -28,9 +27,9 @@ positivity and the variational formulas need the inner product.
   `LinearMap.toContinuousLinearMap_constrainedMinimiser`,
   `LinearMap.toContinuousLinearMap_adjoint_constrainedMinimiser`,
   `LinearMap.toContinuousLinearMap_schurLift`: the identifications.
-* `LinearMap.isInvertible_toContinuousLinearMap`,
-  `LinearMap.isInvertible_averageCovariance_toContinuousLinearMap`: the hypotheses of the
-  statements on bordered operators.
+* `LinearMap.isInvertible_averageCovariance_toContinuousLinearMap`: the hypothesis of the
+  statements on bordered operators on the Schur complement; that on `T` is
+  `LinearMap.isInvertible_toContinuousLinearMap`.
 * `LinearMap.schurLift_eq_comp_blockFormInverse`: `Δ.schurLift B = Δ⁻¹ B (B^* Δ⁻¹ B)⁻¹`.
 
 ## References
@@ -55,12 +54,6 @@ variable {𝕜 E F : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSp
   [FiniteDimensional 𝕜 E] [NormedAddCommGroup F] [InnerProductSpace 𝕜 F] [FiniteDimensional 𝕜 F]
   {T : E →ₗ[𝕜] E} {Q : E →ₗ[𝕜] F}
 
-/-- The inverse of an endomorphism, `0` if there is none, does not depend on the form in which the
-endomorphism is given. -/
-theorem toContinuousLinearMap_ringInverse_eq_inverse (T : E →ₗ[𝕜] E) :
-    clm T⁻¹ʳ = (clm T).inverse := by
-  rw [toContinuousLinearMap_ringInverse, ContinuousLinearMap.ringInverse_eq_inverse]
-
 /-- `Q T⁻¹ Q^*` is the Schur complement of `T` in `[[T, Q^*], [Q, 0]]`, up to sign. -/
 theorem toContinuousLinearMap_averageCovariance (T : E →ₗ[𝕜] E) (Q : E →ₗ[𝕜] F) :
     clm (T.averageCovariance Q) = 0 + clm Q ∘L (clm T).inverse ∘L clm Q.adjoint := by
@@ -73,10 +66,6 @@ theorem toContinuousLinearMap_blockFormInverse (T : E →ₗ[𝕜] E) (Q : E →
   rw [blockFormInverse, toContinuousLinearMap_ringInverse_eq_inverse,
     toContinuousLinearMap_averageCovariance]
   rfl
-
-/-- An invertible endomorphism is invertible as a continuous linear map. -/
-theorem isInvertible_toContinuousLinearMap (hT : IsUnit T) : (clm T).IsInvertible :=
-  IsUnit.isInvertible (hT.map (Module.End.toContinuousLinearMap (𝕜 := 𝕜) E))
 
 /-- The Schur complement of `T` in `[[T, Q^*], [Q, 0]]` is invertible if `Q T⁻¹ Q^*` is. -/
 theorem isInvertible_averageCovariance_toContinuousLinearMap

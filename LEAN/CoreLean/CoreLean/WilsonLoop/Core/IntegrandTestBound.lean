@@ -22,7 +22,7 @@ operations of the construction carry from one order to the next:
   (`CoreTerm.freshTest`), those of `χ_{n+1}(Ω_{n+1})` and, from the weight `ζ(Ω^c_{n+1})`
   (Core `def:step-weights`(i)), those of the cubes of `𝗌_{n+1}` in `X \ W_n^{∼4}` outside
   `Ω_{n+1}` for the small and old components `X` (Core `lem:box-tests`;
-  `CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm`).  It splits into a combinatorial part,
+  `CoreTerm.StepFactorHyp.hasFreshTests_newStepTerm`).  It splits into a combinatorial part,
   that `ζ(Ω^c_{n+1})` is at most a constant times these tests
   (`HistoryTests.exists_stepZeta_le_mul_regionTest_freshTestRegion`, `Core/StepBoxTests.lean`),
   and an analytic part, that
@@ -31,12 +31,14 @@ operations of the construction carry from one order to the next:
   in `Core/StepTermBound.lean`, which rests on the bound of `|det DΨ_{n+1}|`,
   `BoundaryChangeConstants.Holds.exists_abs_det_fderiv_change_le`, and through it on the bound of
   the derivatives of the maps of the bonds, `exists_norm_val_fderiv_boundaryBondMap_sub_le`);
-* the operation `𝐑` (Core `def:r-operation`, `lem:box-tests`): a part of `𝐑` on a term dominated
+* the operation `𝐑` (Core `def:r-operation`, `lem:box-tests`): a new term of `𝐑` on a term dominated
   by these tests is dominated by its test function `χ_n(Ω'_n)`
-  (`CoreTerm.isBigO_integrand_rOperationCoreTerm`, in `Core/ROperationTestBound.lean`).
+  (`DensityTerm.ComponentForm.ROperationData.isBigO_integrand_rCoreTerm`, in
+  `Core/RIntegratedBound.lean`).
 
 ## Main definitions
 
+* `CoreTerm.HasFreshTests`: the integrand is dominated by the tests `CoreTerm.freshTest`.
 * `CoreTerm.freshTest`: the tests `χ_n(Ω_n) χ_n(freshTestRegion)` which the integrand of a term of
   a fresh density carries (Core `lem:box-tests`).
 
@@ -46,9 +48,9 @@ operations of the construction carry from one order to the next:
 * `CoreTerm.norm_historyFactor_le`, `CoreTerm.isBigO_integrand_mulFactor`: the factor of a history
   is bounded and keeps the domination.
 * `CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le`,
-  `CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm`: the new terms of a step are dominated by
+  `CoreTerm.StepFactorHyp.hasFreshTests_newStepTerm`: the new terms of a step are dominated by
   the tests of a fresh density.
-* `Density.isBigO_integrand_term_stepOpt`: so are the terms of `T ϱ`, for step data with which the
+* `Density.hasFreshTests_term_stepOpt`: so are the terms of `T ϱ`, for step data with which the
   step carries a bounded factor.
 
 ## Implementation notes
@@ -163,6 +165,29 @@ theorem freshTest_mulFactor (P : OperationParams) (a : ℝ) :
     (t.mulFactor a).freshTest c P = t.freshTest c P :=
   rfl
 
+variable (t c) in
+/-- **A term of a fresh density carries its tests** (Core, `lem:box-tests`; "`Φ` is bounded",
+`def:density`(iv)): the integrand is at most a constant times the tests `CoreTerm.freshTest`.  This
+is the quantitative form of `CoreTerm.HasBoxTests`.  The new terms of a step have it
+(`Density.hasFreshTests_term_stepOpt`). -/
+def HasFreshTests (P : OperationParams) : Prop :=
+  t.integrand =O[⊤] t.freshTest c P
+
+/-- `HasFreshTests` as a domination, for the lemmas on `=O[⊤]`. -/
+theorem HasFreshTests.isBigO {P : OperationParams} (h : t.HasFreshTests c P) :
+    t.integrand =O[⊤] t.freshTest c P :=
+  h
+
+/-- The integrand of a term which carries the tests of a fresh density vanishes where they do. -/
+theorem HasFreshTests.freshTest_ne_zero {P : OperationParams} (h : t.HasFreshTests c P)
+    (x : t.Field) (hx : t.integrand x ≠ 0) : t.freshTest c P x ≠ 0 := fun h0 ↦
+  hx (Filter.eventually_top.1 h.isBigO.eq_zero_imp x h0)
+
+/-- The factor of a history keeps the tests of a fresh density (`isBigO_integrand_mulFactor`). -/
+theorem HasFreshTests.mulFactor {P : OperationParams} (h : t.HasFreshTests c P) (a : ℝ) :
+    (t.mulFactor a).HasFreshTests c P :=
+  isBigO_integrand_mulFactor h.isBigO a
+
 /-! ### The step -/
 
 /-- **The new terms of a step are dominated by their test function and by the bounds of the weight
@@ -242,14 +267,13 @@ the cubes of `𝗌_{n+1}` in `X \ W_n^{∼4}` outside `Ω_{n+1}` for the small a
 the new label (`freshTest`): `ζ(Ω^c_{n+1})` carries these tests
 (`HistoryTests.exists_stepZeta_le_mul_regionTest_freshTestRegion`), and the integrand is dominated
 by `χ_{n+1}(Ω_{n+1})` times any bound of `ζ` (`isBigO_integrand_newStepTerm_of_stepZeta_le`). -/
-theorem StepFactorHyp.isBigO_integrand_newStepTerm {r : ℝ} {L : ℕ} {O : OldTestsConstants}
+theorem StepFactorHyp.hasFreshTests_newStepTerm {r : ℝ} {L : ℕ} {O : OldTestsConstants}
     {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
     {hk : n < C.k} {T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk}
     (h : t.StepFactorHyp c T) (f : t.ComponentForm) (hT : T.HasReferenceFamilies)
     (Ω : t.label.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx) (t' : ℝ≥0∞)
     (Λ : Finset (C.r (n + 1) hk).Idx) (P : OperationParams) :
-    (t.newStepTerm c f T hT Ω R t' Λ).integrand =O[⊤]
-      (t.newStepTerm c f T hT Ω R t' Λ).freshTest c P := by
+    (t.newStepTerm c f T hT Ω R t' Λ).HasFreshTests c P := by
   obtain ⟨M, hM⟩ := c.historyTests.exists_stepZeta_le_mul_regionTest_freshTestRegion
     (Label.StepChoice.ofCascade Ω R Λ) T.hLR P T.g
   refine (h.isBigO_integrand_newStepTerm_of_stepZeta_le f hT Ω R t' Λ hM).trans
@@ -264,14 +288,14 @@ namespace Density
 variable {ϱ : Density C G n} {c : DensityConstants C G} {hk : n < C.k}
 
 /-- **The terms of `T ϱ` are dominated by the tests of a fresh density** when the step carries a
-bounded factor (`CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm`); the density without terms
+bounded factor (`CoreTerm.StepFactorHyp.hasFreshTests_newStepTerm`); the density without terms
 has none. -/
-theorem isBigO_integrand_term_stepOpt {σ : Option (ϱ.StepData c hk)}
+theorem hasFreshTests_term_stepOpt {σ : Option (ϱ.StepData c hk)}
     (hσ : ∀ σ' ∈ σ, σ'.FactorHyp) (P : OperationParams) (p : (ϱ.stepOpt σ).Index) :
-    ((ϱ.stepOpt σ).term p).integrand =O[⊤] ((ϱ.stepOpt σ).term p).freshTest c P := by
+    ((ϱ.stepOpt σ).term p).HasFreshTests c P := by
   cases σ with
   | none => exact p.elim
-  | some σ => exact (hσ σ rfl p.1).isBigO_integrand_newStepTerm _ _ _ _ _ _ P
+  | some σ => exact (hσ σ rfl p.1).hasFreshTests_newStepTerm _ _ _ _ _ _ P
 
 end Density
 

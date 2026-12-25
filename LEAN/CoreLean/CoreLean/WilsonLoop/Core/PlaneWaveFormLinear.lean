@@ -11,6 +11,11 @@ public import CoreLean.WilsonLoop.Core.BlochFibreIntegrandFibres
   `W_q^* [Φ] W_q` of a bilinear form `Φ` at the plane waves of `q` (`planeWaveForm`) is linear
   in `Φ`.
 
+## Implementation notes
+
+These belong with `planeWaveForm`; they are stated here because that module has about two hundred
+and fifty modules downstream, which an addition there would rebuild.
+
 ## References
 
 Supplement `S-sec:symbols` ("Symbols").

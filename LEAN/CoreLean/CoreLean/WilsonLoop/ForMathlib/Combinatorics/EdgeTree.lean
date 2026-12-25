@@ -25,7 +25,8 @@ public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 The ends `e : β → Sym2 V` are fixed and the two sets vary, as for `EdgeForest`. Connectivity
 uses the underlying simple graph, but we count the labels in `T`. A loop or an extra parallel edge
 therefore counts towards the edge budget even though it adds no connectivity. This is the criterion
-in `CoreLean.TreeGraph.tau` for finite sets, expressed here for sets in arbitrary ambient types.
+in `CoreLean.TreeGraph.tau` for finite sets, expressed here for sets in arbitrary ambient types;
+`CoreLean.TreeGraph.tau_eq_card_isEdgeTree` (`Cluster/EdgeTreeCount.lean`) says so.
 `SimpleGraph.IsTree` alone would forget the labels. A separate `Graph V β` would require converting
 between its incidence relation and the end map used by the forest.
 

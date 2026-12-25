@@ -70,11 +70,7 @@ theorem IsVertexFamilyAlong.hasTopFibreBoundsAlong (h : IsVertexFamilyAlong l c 
     refine ⟨momentumDist_torusMomentum_pos_iff.mpr (fun e ↦ hq (by rw [e, smul_zero])), ?_⟩
     intro i _
     simpa only [add_smul, add_assoc] using momentumDist_torusMomentum_add_zsmul_pos hq' (k + i)
-  constructor
-  · have h₀ := h.isTorusSymbolAlong_blochFibre_extend_ringInverse_zero hU hs
-    filter_upwards [h₀.eventually_apply_torusMomentum] with a ha q hq q' hq'
-    rw [← ha q q' ⟨fun e ↦ hq (by rw [e, smul_zero]), hq'⟩]
-    exact hi _ (by simpa using momentumDist_torusMomentum_add_zsmul_pos hq' 0)
+  refine { toHasTopFibreVertexBoundsAlong := ⟨?_, ?_, ?_⟩, propagator := ?_ }
   · intro ν X
     filter_upwards [(h.hasVertexSymbols.vertex ν X).eventually_apply_torusMomentum]
       with a ha q hq q' hq'
@@ -90,5 +86,10 @@ theorem IsVertexFamilyAlong.hasTopFibreBoundsAlong (h : IsVertexFamilyAlong l c 
       with a ha q hq q' hq'
     rw [← ha q q' ⟨fun e ↦ hq (by rw [e, smul_zero]), hq'⟩]
     exact (hv _ _ (by simpa using reg hq hq' 0)).vertex₂ μ ν X
+  · unfold HasTopFibrePropagatorBoundAlong
+    have h₀ := h.isTorusSymbolAlong_blochFibre_extend_ringInverse_zero hU hs
+    filter_upwards [h₀.eventually_apply_torusMomentum] with a ha q hq q' hq'
+    rw [← ha q q' ⟨fun e ↦ hq (by rw [e, smul_zero]), hq'⟩]
+    exact hi _ (by simpa using momentumDist_torusMomentum_add_zsmul_pos hq' 0)
 
 end CoreLean.WilsonLoop

@@ -3,7 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.FibreSymbolSubtype
 public import CoreLean.WilsonLoop.Core.LevelFormOperatorsAnalytic
 public import CoreLean.WilsonLoop.Core.LevelStarProjectionStencil
-public import CoreLean.WilsonLoop.Core.StencilBlochVertices
 
 /-!
 # The symbols of the bare star projection
@@ -105,17 +104,10 @@ theorem exists_hasBlochVertexSymbolsAlong_lieFormProj :
   obtain ⟨m', hc, hf⟩ := ((hK.eventually_gt_atTop (2 * (R + L ^ (n + 1 - j)))).and
     (hN.eventually_gt_atTop (2 * GridMaps.radL ((L - 1) / 2) j R))).exists
   have hS := P.isDecimatedBondLocalStencil_lieFormProj hj le_rfl hc hf
-  refine ⟨_, _, _, _, hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil
-    (s := 1) (s' := 1) (L₀ := 1) (L := L ^ (n + 1))
-    (ι₀ := fun _ ↦ id) (ι := fun m ↦ P.towerTranslationHom n m 0)
-    hK (fun _ ↦ one_mul _) (fun m ↦ P.pow_mul_cellNum_eq_levelSize n m 0 (Nat.zero_le _))
-    (fun _ ↦ AddAction.FundamentalChart.isAffineIntOver_refl _)
-    (fun _ ↦ AddAction.FundamentalChart.isAffineIntOver_refl _)
-    (fun m ↦ (P.towerChart_isAffineIntChart n m 0 _).prodSnd_isAffineIntOver _)
-    ?_ ?_ ?_ (.of_forall fun m _ ↦ hS m) _ _ _⟩
-  · exact .of_forall fun _ z ↦ by simp
-  · exact .of_forall fun _ z ↦ P.towerTranslationHom_intCast (Nat.zero_le _) z
-  · exact contDiffAt_referenceStencilCoeff _ _
-      (P.analyticAt_bareMapFamily_lieFormProj n m' j hj _).contDiffAt
+  exact ⟨_, _, _, _, P.hasStencilBlochVertexSymbolsAlong_of_reference
+    (fun m ↦ bareMapFamily G.lieInput_of_compactSpace fun U ↦
+      lieFormProj G.lieInput_of_compactSpace (P.levelUnitDataAt n m j hj U).proj
+        (P.levelSets n m j hj).starBonds) (.of_forall hS)
+    (P.analyticAt_bareMapFamily_lieFormProj n m' j hj _).contDiffAt _ _⟩
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting

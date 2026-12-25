@@ -70,7 +70,7 @@ theorem agreeAt_oldPoint_basePoint (y : f.RSpace P hL ρ) (β : D.RCoord ρ) {j 
 bonds with no end in `Ω'_{j+1} = Ω_{j+1} ∪ 𝒵` (Core, the text after `lem:r-integrals`). -/
 theorem data_oldPoint_eq (hf : f.ComponentLocal) (y : f.RSpace P hL ρ) (β : D.RCoord ρ) {j : ℕ}
     (hj : j < n) {b : Fin 4 × Site (C.cellNum j)}
-    (hb : b ∉ C.bondsMeeting j (hj.le.trans t.label.ord_le) (t.label.Ω (j + 1)))
+    (hb : (⟨j, b⟩ : C.toScales.Bond) ∈ t.label.termDataBonds)
     (hbZ : b ∉ C.bondsMeeting j (hj.le.trans t.label.ord_le) ρ.region) :
     t.data (D.oldPoint y β) j b.1 b.2 = t.data (D.basePoint y) j b.1 b.2 :=
   hf.data_eq _ _ j hj b hb (agreeAt_oldPoint_basePoint y β hbZ)
@@ -102,11 +102,13 @@ theorem componentLocal_rCoreForm (hf : f.ComponentLocal) :
     (D.rCoreForm hL 𝔫 r s c 𝔱 ρ).ComponentLocal := by
   refine ⟨fun (y y' : f.RSpace P hL ρ) j hj b hb h ↦ ?_,
     fun (y y' : f.RSpace P hL ρ) j hj b h ↦ ?_⟩
-  · rw [label_rCoreTerm, Label.rLabel_Ω_of_le _ _ hj, Scales.bondsMeeting_union, mem_union,
+  · replace hb := (Label.mk_mem_termDataBonds_iff hj.le).1 hb
+    rw [label_rCoreTerm, Label.rLabel_Ω_of_le _ _ hj, Scales.bondsMeeting_union, mem_union,
       not_or] at hb
     rw [data_rCoreTerm, data_rCoreTerm, Label.RChoice.newData_of_ne hj.ne,
       Label.RChoice.newData_of_ne hj.ne]
-    exact hf.data_eq _ _ j hj b hb.1 (agreeAt_basePoint h)
+    exact hf.data_eq _ _ j hj b ((Label.mk_mem_termDataBonds_iff hj.le).2 hb.1)
+      (agreeAt_basePoint h)
   · rw [outerVariables_rCoreTerm, outerVariables_rCoreTerm]
     exact hf.outerVariables_eq _ _ j hj b (agreeAt_basePoint h)
 
@@ -156,7 +158,8 @@ theorem hasHistory_of_mem_rCoreTerm (h𝔫 : 𝔫.toHistoryTests = c.historyTest
         (mem_sdiff.1 hb).2 (Scales.bondsMeeting_mono (Label.rLabel_Ω_of_le _ _ hjn).ge h)
       rw [Scales.bondsMeeting_union, mem_union, not_or] at hbΩ
       rw [data_rCoreTerm, Label.RChoice.newData_of_ne hjn.ne, Function.update_of_ne hjn.ne]
-      exact (data_oldPoint_eq hf y β hjn hbΩ.1 hbΩ.2).symm
+      exact (data_oldPoint_eq hf y β hjn ((Label.mk_mem_termDataBonds_iff hjn.le).2 hbΩ.1)
+        hbΩ.2).symm
     · rw [Function.update_self]
       rw [DomainSeq.layerBonds_eq_sdiff] at hb
       refine (data_eq_toBlock_rCoreTerm y hρ hdata (mem_sdiff.1 hb).1).trans

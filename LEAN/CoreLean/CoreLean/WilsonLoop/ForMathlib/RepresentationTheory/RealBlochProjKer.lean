@@ -10,6 +10,12 @@ public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInve
 * `Representation.isKerIntertwining_realBlochProj`: the projection onto the block of a pair of
   cosets of `ℤψ₀` commutes with the translations by the kernel of `ψ₀`, as it commutes with all of
   them (`Representation.isIntertwiningMap_realBlochProj`).
+
+## Implementation notes
+
+The statement belongs with `Representation.isIntertwiningMap_realBlochProj`; it is stated here
+because that module has more than three hundred modules downstream, which an addition there would
+rebuild.
 -/
 
 @[expose] public section

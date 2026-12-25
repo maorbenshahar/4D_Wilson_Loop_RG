@@ -34,6 +34,8 @@ sizes `cellNum n` and `L · cellNum (n + 1)` are equal only propositionally.
 * `CoreLean.WilsonLoop.GField.integral_glue_cast`,
   `CoreLean.WilsonLoop.GField.integrable_glue_cast_iff`: the integral over the values on a set of
   bonds, and the integrability, along an equality of sizes.
+* `CoreLean.WilsonLoop.GField.lintegral_glue_eq_lintegral_sdiff`,
+  `CoreLean.WilsonLoop.GField.lintegral_glue_cast`: the same for lower integrals.
 
 ## References
 
@@ -101,6 +103,20 @@ theorem integral_glue_eq_integral_sdiff {B B' : Finset (Fin 4 × Site m)} (hB : 
   exact integral_updateFinset_eq_integral_sdiff μ hB (fun W ↦ Φ (Function.curry W))
     (Function.uncurry V) hΦ
 
+/-- **Tonelli's theorem for the values on a set `B` of bonds and a subset `B'`**, the companion of
+`integral_glue_eq_integral_sdiff` for lower integrals (`MeasureTheory.lmarginal_union`). -/
+theorem lintegral_glue_eq_lintegral_sdiff {B B' : Finset (Fin 4 × Site m)} (hB : B' ⊆ B)
+    (V : GField G m) {Φ : GField G m → ℝ≥0∞} (hΦ : Measurable Φ) :
+    ∫⁻ v, Φ (glue B v V) ∂(Measure.pi fun b : B ↦ μ b) =
+      ∫⁻ v₁, ∫⁻ v₂, Φ (glue B' v₂ (glue (B \ B') v₁ V)) ∂(Measure.pi fun b : B' ↦ μ b)
+        ∂(Measure.pi fun b : ↥(B \ B') ↦ μ b) := by
+  have h := congrFun (lmarginal_union μ (s := B \ B') (t := B')
+    (fun W : Fin 4 × Site m → G.carrier ↦ Φ (Function.curry W))
+    (hΦ.comp (MeasurableEquiv.curry (Fin 4) (Site m) G.carrier).measurable)
+    Finset.sdiff_disjoint) (Function.uncurry V)
+  rw [Finset.sdiff_union_of_subset hB] at h
+  exact h
+
 section Cast
 
 variable {n n' : ℕ} (h : n = n') {B : Finset (Fin 4 × Site n)} {B' : Finset (Fin 4 × Site n')}
@@ -124,6 +140,16 @@ in the situation of `integral_glue_cast`. -/
 theorem integrable_glue_cast_iff (Φ : GField G n → E) (V : GField G n) :
     Integrable (fun v ↦ Φ (glue B v V)) (Measure.pi fun _ ↦ μ) ↔
       Integrable (fun v ↦ Φ ((glue B' v (V.cast h)).cast h.symm)) (Measure.pi fun _ ↦ μ) := by
+  subst h
+  obtain rfl : B' = B := Finset.ext fun b ↦ hB b
+  rfl
+
+omit [NormedAddCommGroup E] in
+/-- **The lower integral over the values on a set of bonds along an equality of sizes**, in the
+situation of `integral_glue_cast`. -/
+theorem lintegral_glue_cast (Φ : GField G n → ℝ≥0∞) (V : GField G n) :
+    ∫⁻ v, Φ (glue B v V) ∂(Measure.pi fun _ ↦ μ) =
+      ∫⁻ v, Φ ((glue B' v (V.cast h)).cast h.symm) ∂(Measure.pi fun _ ↦ μ) := by
   subst h
   obtain rfl : B' = B := Finset.ext fun b ↦ hB b
   rfl

@@ -18,6 +18,8 @@ Core passes between the two freely: `lem:axial-smallness` and `lem:localised-bac
   `CoreLean.WilsonLoop.bondDeviation_le_ofReal_iff_norm_sub_le`: the deviation at a bond is
   `‖V(b) - W(b)‖`.
 * `CoreLean.WilsonLoop.bondDeviation_comm`: the deviation at a bond is symmetric in the two fields.
+* `CoreLean.WilsonLoop.norm_bondLog_eq_norm_logM`: the norm of the logarithm at a bond is that of
+  the logarithm series.
 
 ## Implementation notes
 
@@ -67,6 +69,12 @@ matrices being unitary (Core, `lem:average`(i): "`‖W⁻¹ - 1‖ = ‖W - 1‖
 theorem bondDeviation_comm (V W : GField G m) (b : Fin 4 × Site m) :
     bondDeviation V W b = bondDeviation W V b := by
   rw [bondDeviation_eq_ofReal_norm_sub, bondDeviation_eq_ofReal_norm_sub, norm_sub_rev]
+
+/-- **The norm of the logarithm at a bond** `(1/i) log(V(b) W(b)⁻¹)` (`bondLog`) is that of the
+series `log(V(b) W(b)⁻¹)` (Core, `def:logarithm`, `eq:box-weight`). -/
+theorem norm_bondLog_eq_norm_logM (V W : GField G m) (b : Fin 4 × Site m) :
+    ‖bondLog V W b‖ = ‖LogM (((V b.1 b.2 * (W b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat)‖ := by
+  rw [bondLog, Average.logU, ← Complex.inv_I, ← one_div, norm_smul_logM]
 
 end WilsonLoop
 

@@ -24,7 +24,8 @@ text after `lem:r-integrals`), whatever the fields integrated over are.
   which a bond meets.
 * `DensityTerm.ComponentForm.ComponentLocal`: the data on the layers below `n` and the outer
   variables at a bond read the fields of the components which the bond meets only.
-* `Density.stepOptComponentForm`: the component form of a term of `F T ϱ`.
+* `Density.initialForm`, `Density.stepOptComponentForm`: the component forms of the term of `ϱ₀` and
+  of a term of `F T ϱ`.
 
 ## Main statements
 
@@ -32,9 +33,8 @@ text after `lem:r-integrals`), whatever the fields integrated over are.
 * `DensityTerm.ComponentForm.ComponentLocal.mulIntegrand`,
   `CoreTerm.componentLocal_stepTermComponentForm`, `Density.componentLocal_stepComponentForm`: a
   factor of the integrand and a step keep the property.
-* `Density.stateLocal_stepOptComponentForm`, `Density.componentLocal_stepOptComponentForm`,
-  `Density.exists_componentLocal_mulFactor_stepOpt`: the forms of the terms of `F T ϱ` are local on
-  the fibres and component by component.
+* `Density.stateLocal_stepOptComponentForm`, `Density.componentLocal_stepOptComponentForm`: the
+  forms of the terms of `F T ϱ` are local on the fibres and component by component.
 
 ## Implementation notes
 
@@ -107,29 +107,23 @@ variable {t : CoreTerm C G n} (f : t.ComponentForm)
 after `def:preparatory-tests`): at two fields of the term with the same fields of the components
 which a bond `b` of `T^{(j)}` meets,
 
-* the data of the layer `j < n` agree at `b`, if `b` has no end in `Ω_{j+1}`;
+* the data of the layer `j < n` agree at `b`, if `b` has no end in `Ω_{j+1}`
+  (`Label.termDataBonds`);
 * the outer variables `A'_j` agree at `b`.
 
 It is **an assumption** on the terms of a density, as `StateLocal` is, which the Core takes tacitly.
 It holds for the term of `ϱ₀` (`Density.componentLocal_initialTerm`); a step keeps it
 (`Density.componentLocal_stepComponentForm`), and so does the term of `𝐑` with the first class
-integrated out (`ROperationData.componentLocal_rCoreForm`, `Core/RIntegratedHistory.lean`).  The
-present `CoreTerm.rOperationCoreTerm` is not shown to keep it.
+integrated out (`ROperationData.componentLocal_rCoreForm`, `Core/RIntegratedHistory.lean`).
 
-**It is a debt**: along the run of a history nothing supplies it, since the component forms of the
-step data are asked to be `StateLocal` only (`Density.StepData.IsConstruction.stateLocal`), and the
-terms of the run are shown to have forms with that property only
-(`exists_stateLocal_componentForm_historyDensity`, `Proof/HistoryDensity.lean`).  The way to remove
-it, once the operation is defined through `ROperationData.rCoreTerm`: a field `componentLocal` of
-`Density.StepData.IsConstruction` next to `stateLocal`; the statement along the run with
-`∃ f, f.StateLocal ∧ f.ComponentLocal`, which supplies the field; and for `𝐑` the statement
-`CoreTerm.RKeepsStateLocal` with both properties. -/
+Along the run of a history it is a theorem about the component forms which the run carries
+(`ParameterConstants.TubeSetting.componentLocal_historyForm`, `Proof/HistoryDensity.lean`). -/
 structure ComponentLocal : Prop where
   /-- The datum of the layer `j < n` at a bond off `Ω_{j+1}` reads the fields of the component which
   the bond meets only. -/
-  data_eq : ∀ x y j (hj : j < n), ∀ b ∉ C.bondsMeeting j (hj.le.trans t.label.ord_le)
-    (t.label.Ω (j + 1)), f.AgreeAt x y (hj.le.trans t.label.ord_le) b →
-      t.data x j b.1 b.2 = t.data y j b.1 b.2
+  data_eq : ∀ x y j (hj : j < n) (b : Fin 4 × Site (C.cellNum j)),
+    (⟨j, b⟩ : C.toScales.Bond) ∈ t.label.termDataBonds →
+      f.AgreeAt x y (hj.le.trans t.label.ord_le) b → t.data x j b.1 b.2 = t.data y j b.1 b.2
   /-- The outer variables at a bond read the fields of the components which the bond meets only. -/
   outerVariables_eq : ∀ x y j (hj : j ≤ C.k) (b : Fin 4 × Site (C.cellNum j)), f.AgreeAt x y hj b →
     t.outerVariables x j b.1 b.2 = t.outerVariables y j b.1 b.2
@@ -154,6 +148,21 @@ theorem componentLocal_initialTerm (g₀ : ℝ) :
       (MeasurableEquiv.refl _) (MeasurePreserving.id _) fun _ ↦ rfl).ComponentLocal where
   data_eq _ _ _ hj := absurd hj (Nat.not_lt_zero _)
   outerVariables_eq _ _ _ _ _ _ := rfl
+
+/-- **The component form of the term of `ϱ₀`** (Core, `def:density`(iv) at the order `0`): there are
+no components, and every bond is Haar distributed. -/
+def initialForm (g : ℕ → ℝ) (i : (initial (C := C) (G := G) g).Index) :
+    ((initial (C := C) (G := G) g).term i).ComponentForm :=
+  DensityTerm.ComponentForm.ofOrdZero (initialTerm (g 0)).toDensityTerm
+    (MeasurableEquiv.refl _) (MeasurePreserving.id _) fun _ ↦ rfl
+
+theorem stateLocal_initialForm (g : ℕ → ℝ) (i : (initial (C := C) (G := G) g).Index) :
+    (initialForm g i).StateLocal :=
+  stateLocal_initialTerm (g 0)
+
+theorem componentLocal_initialForm (g : ℕ → ℝ) (i : (initial (C := C) (G := G) g).Index) :
+    (initialForm g i).ComponentLocal :=
+  componentLocal_initialTerm (g 0)
 
 end Density
 
@@ -193,7 +202,8 @@ theorem componentLocal_stepTermComponentForm (hf : f.ComponentLocal) :
     (t.stepTermComponentForm c f T hΛ F hF).ComponentLocal := by
   refine ⟨fun x y j hj b hb h ↦ ?_, fun x y j hj b h ↦ ?_⟩
   · change t.stepTermData c f T Ω R Λ x j b.1 b.2 = t.stepTermData c f T Ω R Λ y j b.1 b.2
-    change b ∉ C.bondsMeeting j _ ((t.label.step (.ofCascade Ω R Λ) T.hLR).Ω (j + 1)) at hb
+    replace hb : b ∉ C.bondsMeeting j _ ((t.label.step (.ofCascade Ω R Λ) T.hLR).Ω (j + 1)) :=
+      (Label.mk_mem_termDataBonds_iff hj.le).1 hb
     rcases (Nat.lt_succ_iff.1 hj).eq_or_lt with rfl | hj'
     · rw [Label.step_Ω_succ] at hb
       simp only [stepTermData, stepNewData, Data.withStep_self]
@@ -212,7 +222,8 @@ theorem componentLocal_stepTermComponentForm (hf : f.ComponentLocal) :
           (mem_sdiff.2 ⟨hbY, hbh⟩)).trans (GField.glue_of_notMem hbo).symm)
     · rw [Label.step_Ω_of_ne _ _ (by omega)] at hb
       simp only [stepTermData, stepNewData, Data.withStep_of_lt hj']
-      exact hf.data_eq _ _ j hj' b hb (agreeAt_stepTermBase h)
+      exact hf.data_eq _ _ j hj' b ((Label.mk_mem_termDataBonds_iff hj'.le).2 hb)
+        (agreeAt_stepTermBase h)
   · exact hf.outerVariables_eq _ _ j hj b (agreeAt_stepTermBase h)
 
 end CoreTerm
@@ -249,14 +260,6 @@ theorem componentLocal_stepOptComponentForm (a : ℝ) : ∀ (σ : Option (ϱ.Ste
       ∀ i : ((ϱ.stepOpt σ).mulFactor a).Index, (stepOptComponentForm a σ i).ComponentLocal
   | none, _, i => i.elim
   | some σ, h, i => (componentLocal_stepComponentForm σ i (h σ rfl i.1)).mulIntegrand _ _
-
-/-- **The terms of `F T ϱ` have component forms whose state is local, on the fibres and component by
-component** (Core, `def:density`(iv), `lem:step-term`), for optional step data whose forms of the
-terms of `ϱ` are local component by component. -/
-theorem exists_componentLocal_mulFactor_stepOpt (σ : Option (ϱ.StepData c hk)) (a : ℝ)
-    (h : ∀ τ ∈ σ, ∀ i, (τ.componentForm i).ComponentLocal) (i : ((ϱ.stepOpt σ).mulFactor a).Index) :
-    ∃ f : (((ϱ.stepOpt σ).mulFactor a).term i).ComponentForm, f.StateLocal ∧ f.ComponentLocal :=
-  ⟨_, stateLocal_stepOptComponentForm a σ i, componentLocal_stepOptComponentForm a σ h i⟩
 
 end Density
 

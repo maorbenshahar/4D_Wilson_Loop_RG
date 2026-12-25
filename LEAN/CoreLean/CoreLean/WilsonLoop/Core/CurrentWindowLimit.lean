@@ -157,8 +157,9 @@ because the leg does, and the leg is bounded on compact sets so it preserves the
 of the singularities. We enlarge the singular set from `0, -p` to `0, ∓p` by inclusion.
 
 The summands come from `windowVertexTrace` and `windowLoopTrace` by reindexing one order
-of the internal lines on each coset. Their symbol estimates are open
-(`exists_oneLoopFibreSymbol_windowCurrentTrace`). Only the sums of `g` and of
+of the internal lines on each coset (`exists_oneLoopFibreSymbol_windowCurrentTrace`). Their symbol
+estimates are open (`exists_oneLoopFibreSymbol_windowVertexTrace`,
+`exists_oneLoopFibreSymbol_blochFibreIntegrand_windowLoopFamily`). Only the sums of `g` and of
 `levelCurrentFibreIntegrand` are identified. -/
 theorem exists_isTorusSymbolAlong_sum_eq_sum_levelCurrentFibreIntegrand
     [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :

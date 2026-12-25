@@ -38,6 +38,7 @@ at the plane wave of a label `q` of momentum `p`, on every torus `(ℤ/K)^4`:
 
 ## Main definitions
 
+* `planeWaveForm Φ q`: the matrix `W_q^* [Φ] W_q` of a bilinear form at the plane waves of `q`.
 * `blochFibreIntegrand σ e b A q χ`: the one-loop integrand of the Bloch form of `A` at the
   fibre `χ` and the plane wave of `q`, for a block inverse `b` of `A(0)`.
 * `HasPlaneWaveFibreSum F q g`: `F` has the sum `g` over the fibres at the plane wave of `q`.
@@ -47,6 +48,8 @@ at the plane wave of a label `q` of momentum `p`, on every torus `(ℤ/K)^4`:
 * `ofReal_polarisation_sum_log_det_blochBlockMap`: `Π_G = Σ_χ Φ_χ` over the characters of the pairs
   of the coset sum `G` (for the pairs `𝒪 ≠ ℤψ₀`, over the `χ ∉ ℤψ₀`), on any space of backgrounds.
 * `planeWaveSymbol_sum_log_det_blochBlockMap`: `Π̂_G(q) = K⁻⁴ Σ_χ 𝓜(χ)`, over the same characters.
+* `planeWaveForm_bilinearComp_planeWaveAverage`: the form at the plane waves of `q` sees only the
+  averages `P_q B`.
 * `blochFibreIntegrand_comp_planeWaveAverage`: the integrand of `A ∘ P_q` is that of `A`.
 * `HasPlaneWaveFibreSum.add`, `.sum`, `.zero`, `.neg`, `.sub`, `.const_mul`, `.add_const`,
   `.congr`: the sums over the fibres are stable under sums, differences, multiples, constants and
@@ -157,7 +160,28 @@ end General
 /-! ### The one-loop integrand at a plane wave -/
 
 variable {K : ℕ} [NeZero K] {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] {V W : Type*} [NormedAddCommGroup V]
+  [FiniteDimensional ℝ E]
+
+/-- **The form of a bilinear map at the plane waves of `q`**: `W_q^* [Φ] W_q`, with the
+coefficients `[Φ]` of `Φ` (`bilinearCoeff`) and the plane waves `W_q` (`planeWaveMatrix`).  The
+one-loop integrand of the Bloch form is that of the one-loop form
+(`blochFibreIntegrand_eq_planeWaveForm`). -/
+def planeWaveForm (Φ : (Fin 4 × Site K → E) →L[ℝ] (Fin 4 × Site K → E) →L[ℝ] ℂ) (q : Site K) :
+    Matrix (Fin 4) (Fin 4) ℂ :=
+  (planeWaveMatrix q)ᴴ * Matrix.of (bilinearCoeff Φ) * planeWaveMatrix q
+
+/-- **The form at the plane waves of `q` is that of its restriction to the averages over `T_p`**
+(`planeWaveAverage`), which fix the plane waves of `q` (Supplement `S-sec:symbols`, "Cosets"). -/
+theorem planeWaveForm_bilinearComp_planeWaveAverage
+    (Φ : (Fin 4 × Site K → E) →L[ℝ] (Fin 4 × Site K → E) →L[ℝ] ℂ) (q : Site K) :
+    planeWaveForm (Φ.bilinearComp (planeWaveAverage E q) (planeWaveAverage E q)) q =
+      planeWaveForm Φ q := by
+  rw [planeWaveForm, planeWaveForm, planeWaveAverage,
+    matrixOf_bilinearCoeff_bilinearComp_fieldMatrixMap,
+    conjTranspose_planeWaveMatrix_mul_transpose_mul_mul_planeWaveMatrix
+      (translationAverage_mulVec_planeWaveField _ fun _ hs ↦ AddChar.mem_ker.1 hs)]
+
+variable {V W : Type*} [NormedAddCommGroup V]
   [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [AddCommGroup W] [Module ℂ W]
   [FiniteDimensional ℂ W] {ρ : Representation ℝ (Multiplicative (Site K)) V}
   {σ : Representation ℂ (Multiplicative (Site K)) W} {e : RealForm V W}
@@ -235,10 +259,8 @@ theorem blochFibreIntegrand_comp_planeWaveAverage {A : (Fin 4 × Site K → E) �
       polarisation_continuousLinearMap _
     ext x y
     simp [fderiv_fderiv_comp_apply hA0 (planeWaveAverage E q).contDiff.contDiffAt, hP2]
-  rw [blochFibreIntegrand, blochFibreIntegrand, h1, h2, fibreOneLoopForm_bilinearComp,
-    planeWaveAverage, matrixOf_bilinearCoeff_bilinearComp_fieldMatrixMap,
-    conjTranspose_planeWaveMatrix_mul_transpose_mul_mul_planeWaveMatrix
-      (translationAverage_mulVec_planeWaveField _ fun _ hs ↦ AddChar.mem_ker.1 hs)]
+  rw [blochFibreIntegrand, h1, h2, fibreOneLoopForm_bilinearComp]
+  exact planeWaveForm_bilinearComp_planeWaveAverage _ q
 
 /-! ### Functions with a sum over the fibres -/
 

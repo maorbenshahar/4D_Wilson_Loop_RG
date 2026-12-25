@@ -39,7 +39,7 @@ support `W⁺`.
   `δ̄_j` as a parameter, is the property `HistoryNumbers.HistoryRegular`, which the users of the
   proposition take as a hypothesis.  Along the run of a tube, whose system of parameters exists,
   the hypotheses are stated and the proposition is the existence of its numbers
-  (`MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants`,
+  (`MinimiserConstants.eventually_hasHistoryRegularConstants`,
   `Proof/HistoryRegularRun.lean`).
 * **The region.**  The data of a label are the data on `W⁺` (`def:history`); the layer `0` is the
   whole torus, where the data need not be regular, so the bound is asked at the plaquettes with

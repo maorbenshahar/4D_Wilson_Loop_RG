@@ -321,9 +321,7 @@ theorem nonempty_of_reachable [Nonempty β] (hT : T.Finite)
     Set.eq_of_subset_of_ncard_le (Set.image_subset_iff.2 hmem) (hcard.trans F.ncard_eq.ge) hT
   exact ⟨hT' ▸ F⟩
 
-/-! ### Images and unions of forests -/
-
-/-! ### Changing the vertex and edge sets -/
+/-! ### Changing the vertex and edge sets, images and unions of forests -/
 
 /-- A forest on equal sets with the same parents and heights (Core, `def:box-background`(ii)). -/
 @[simps parent parentEdge height]

@@ -139,7 +139,7 @@ theorem relicDensity_congr (hY : ℓ.IsSmallOld P.toOperationParams Y)
     fun b hb ↦ h b (Scales.mem_bondsWithin_iff_mem_bondsIn.2 hb)
   refine measurableOrConst_apply_congr ?_
   have hχ : ℓ.boxTestFactorAt P Y 𝔫 V = ℓ.boxTestFactorAt P Y 𝔫 V' :=
-    boxTestFactorAt_congr hY fun b hb _ ↦ h b hb
+    boxTestFactorAt_congr hY h'
   have hw : ℓ.boxWeight P Y 𝔫 R s V = ℓ.boxWeight P Y 𝔫 R s V' := boxWeight_congr hY h'
   have hN : ℓ.boxNormaliser P Y 𝔫 R s V = ℓ.boxNormaliser P Y 𝔫 R s V' :=
     boxNormaliser_congr hY fun b hb ↦ h b (Scales.mem_outerBonds.1 hb).1

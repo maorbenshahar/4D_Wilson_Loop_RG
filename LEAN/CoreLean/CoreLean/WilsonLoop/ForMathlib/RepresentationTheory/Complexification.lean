@@ -27,7 +27,7 @@ Bloch blocks are sums of complex fibre traces (`Representation.fibreTrace`,
 * `RealForm.IsComplexification.ofLinearEquiv`: a complexification along `e` is one along
   `e.ofLinearEquiv f`, for the representation transported along `f`.
 * `RealForm.IsComplexification.isIntertwiningMap_extendHom`: the complex extension of an
-  intertwining map is intertwining.
+  intertwining map is intertwining, and `isIntertwiningMap_extendHom_iff` is the equivalence.
 * `RealForm.isComplexification_translation`, `RealForm.isComplexification_translationL2`: the
   translations of the complex functions complexify those of the real functions, and those of the
   real `ℓ²` functions.
@@ -81,11 +81,28 @@ theorem IsComplexification.isIntertwiningMap_extendHom {E' V' : Type*} [AddCommG
   refine Representation.isIntertwiningMap_iff_comp.2 fun g ↦ e.ext_incl fun a ↦ ?_
   simp only [LinearMap.comp_apply, ← h g a, extendHom_incl, ← h' g, hf.isIntertwining]
 
+/-- **A real map intertwines exactly when its complex extension does**, for complexified
+representations: the inclusion is injective. -/
+theorem IsComplexification.isIntertwiningMap_extendHom_iff {E' V' : Type*} [AddCommGroup E']
+    [Module ℝ E'] [AddCommGroup V'] [Module ℂ V'] {e' : RealForm E' V'}
+    {ρ' : Representation ℝ G E'} {σ' : Representation ℂ G V'} (h : e.IsComplexification ρ σ)
+    (h' : e'.IsComplexification ρ' σ') {f : E →ₗ[ℝ] E'} :
+    σ.IsIntertwiningMap σ' (e.extendHom e' f) ↔ ρ.IsIntertwiningMap ρ' f :=
+  ⟨fun hf ↦ ⟨fun g v ↦ e'.incl_injective (by
+    rw [← extendHom_incl e, h, hf.isIntertwining, extendHom_incl, h'])⟩,
+    h.isIntertwiningMap_extendHom h'⟩
+
 /-- **The complex extension of an operator which commutes with `ρ` commutes with `σ`**
 (`IsComplexification.isIntertwiningMap_extendHom`). -/
 theorem IsComplexification.isIntertwiningMap_extend (h : e.IsComplexification ρ σ)
     {f : E →ₗ[ℝ] E} (hf : ρ.IsIntertwiningMap ρ f) : σ.IsIntertwiningMap σ (e.extend f) := by
   simpa using h.isIntertwiningMap_extendHom h hf
+
+/-- **A real operator commutes with `ρ` exactly when its complex extension commutes with `σ`**
+(`IsComplexification.isIntertwiningMap_extendHom_iff`). -/
+theorem IsComplexification.isIntertwiningMap_extend_iff (h : e.IsComplexification ρ σ)
+    {f : E →ₗ[ℝ] E} : σ.IsIntertwiningMap σ (e.extend f) ↔ ρ.IsIntertwiningMap ρ f := by
+  simpa using h.isIntertwiningMap_extendHom_iff h
 
 /-- **A complex representation complexifies at most one real representation** along a given real
 form: the inclusion is injective. -/

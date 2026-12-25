@@ -14,8 +14,8 @@ the step give regularity of `V₀` by `lem:old-tests`(i).
 
 ## Main definitions
 
-* `Density.StepData.IsConstruction` specifies these choices and locality of the state on
-  each fibre (Core `def:density`(iv), [WL] `def:construction`).
+* `Density.StepData.IsConstruction` specifies these choices and the component form of each term,
+  which is given with the density (Core `def:density`(iv), [WL] `def:construction`).
 
 ## Main statements
 
@@ -65,12 +65,11 @@ field `V₀` regular, the third remark after `lem:old-tests`), and its number `�
 `max {ε_n, δ̄_n}`.  The measure of `T ϱ_n` does not depend on these choices (`Hyp.toMeasure_step`);
 its split into terms does, and the statements about single terms (`thm:densities`(i), the
 conditional words, `thm:stopping-identity`) are about the step with these data.  The component form
-of the measure of each term is one whose state off the Haar block reads the fields of the
-components (`DensityTerm.ComponentForm.StateLocal`; Core `def:density`(iv), and `lem:step-term`,
-whose exponent is formed "the fluctuation fields of the label being fixed"), and otherwise a
-choice; the measure of `T ϱ_n` does not depend on it.  Such data exist under the Core's hypotheses
-on the numbers (`StepData.exists_isConstruction`). -/
-structure IsConstruction (δ : ℕ → ℝ) : Prop where
+of the measure of each term is the given one, `form`: in Core `def:density`(iv) the form of a term
+is part of the construction (`def:step-operation`, `def:r-operation`), not a choice.  The measure of
+`T ϱ_n` does not depend on it.  Such data exist for all forms, under the Core's hypotheses on the
+numbers (`StepData.exists_isConstruction`). -/
+structure IsConstruction (δ : ℕ → ℝ) (form : ∀ i, (ϱ.term i).ComponentForm) : Prop where
   /-- The coupling of every setting is `g_n`. -/
   coupling_eq : ∀ i, (σ.setting i).g = ϱ.couplings.coupling n
   /-- The supports of every setting are those of the step: `Ω₁^∼` at the order `0`, and `W⁺` of the
@@ -78,14 +77,22 @@ structure IsConstruction (δ : ℕ → ℝ) : Prop where
   support_eq : ∀ i Ω, ((σ.setting i).W Ω).sites = (ϱ.term i).label.stepSupport Ω
   /-- The number `ε̂` of every setting is `max {ε_n, δ̄_n}`. -/
   ε_eq : ∀ i, (σ.setting i).ε = max (c.ε n).toReal (δ n)
-  /-- The component form of every term reads the state off the Haar block from the fields of the
-  components (Core `def:density`(iv), `lem:step-term`). -/
-  stateLocal : ∀ i, (σ.componentForm i).StateLocal
+  /-- The component form of every term is the given one (Core `def:density`(iv)). -/
+  componentForm_eq : ∀ i, σ.componentForm i = form i
+
+/-- **The state off the Haar block reads the fields of the components** in the component forms of
+the step data of the construction (Core `def:density`(iv), `lem:step-term`, whose exponent is formed
+"the fluctuation fields of the label being fixed"), if it does in the given forms. -/
+theorem IsConstruction.stateLocal {σ : ϱ.StepData c hk} {δ : ℕ → ℝ}
+    {form : ∀ i, (ϱ.term i).ComponentForm} (hσ : σ.IsConstruction δ form)
+    (h : ∀ i, (form i).StateLocal) (i : ϱ.Index) : (σ.componentForm i).StateLocal :=
+  hσ.componentForm_eq i ▸ h i
 
 /-- **The supports of the construction contain the boundary hull** required by
 `prop:boundary-change` at every order. -/
 theorem IsConstruction.containsBoundaryHull {σ : ϱ.StepData c hk} {δ : ℕ → ℝ}
-    (hσ : σ.IsConstruction δ) (i : ϱ.Index) (Ω : (ϱ.term i).label.newRegions hk) :
+    {form : ∀ i, (ϱ.term i).ComponentForm} (hσ : σ.IsConstruction δ form)
+    (i : ϱ.Index) (Ω : (ϱ.term i).label.newRegions hk) :
     (σ.setting i).ContainsBoundaryHull Ω := by
   rw [(σ.setting i).containsBoundaryHull_iff, hσ.support_eq]
   exact (ϱ.term i).label.boundaryHull_subset_stepSupport Ω
@@ -94,7 +101,8 @@ theorem IsConstruction.containsBoundaryHull {σ : ϱ.StepData c hk} {δ : ℕ �
 (`Label.stepSupport_zero_eq_empty`), for all step data of the construction: the step reads nothing
 of the field `V₀` at the region of the fields none of whose tests need pass. -/
 theorem IsConstruction.support_eq_empty {ϱ : Density C G 0} {hk : 0 < C.k} {σ : ϱ.StepData c hk}
-    {δ : ℕ → ℝ} (hσ : σ.IsConstruction δ) (i : ϱ.Index) {Ω : (ϱ.term i).label.newRegions hk}
+    {δ : ℕ → ℝ} {form : ∀ i, (ϱ.term i).ComponentForm} (hσ : σ.IsConstruction δ form)
+    (i : ϱ.Index) {Ω : (ϱ.term i).label.newRegions hk}
     (hΩ : (Ω : Finset (C.r (0 + 1) hk).Idx) = ∅) : ((σ.setting i).W Ω).sites = ∅ :=
   (hσ.support_eq i Ω).trans (Label.stepSupport_zero_eq_empty _ hΩ)
 
@@ -106,17 +114,15 @@ variable (ϱ c hk) in
 `ε̂ = max {ε_n, δ̄_n}`): the setting of `thm:minimiser` and the numbers `O` of `lem:old-tests`,
 the hypotheses of `thm:step-identity` at `g_n`, `ε̂ ≤ c₈`, `C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂ ≤ ϑ_n`, the
 mean transports, and the reference families of `thm:fluctuation-coordinates` on the supports (which
-hold for `ε'` small, `HistoryTests.StepIdentitySetting.exists_forall_hasReferenceFamilies`), with a
-component form for each term whose state off the Haar block reads the fields of the components
-(`DensityTerm.ComponentForm.StateLocal`, which the Core takes tacitly, ledger #877; it holds for
-the term of `ϱ₀`, `Density.stateLocal_initialTerm`).  The supports are `Label.stepSupport`
+hold for `ε'` small, `HistoryTests.StepIdentitySetting.exists_forall_hasReferenceFamilies`), for any
+component forms of the terms.  The supports are `Label.stepSupport`
 (`Label.exists_support_stepSeq_eq_stepSupport`); `ε_n ≤ ε̂` and
 `Ω^∼_{n+1} ⊆ W(Ω_{n+1})` (`Label.unionSites_enlarge_subset_stepSupport`) are proved.  So
 `StepData.IsConstruction` is not vacuous; for the run of the construction the hypotheses are the
 numbers of the step (`RunData.IsStepNumbers.exists_isConstruction`), at the order `0` with the
 empty region included (`RunData.IsStepNumbers.exists_isConstruction_initial`). -/
 theorem StepData.exists_isConstruction
-    (hcf : ∀ i, ∃ f : (ϱ.term i).ComponentForm, f.StateLocal)
+    (form : ∀ i, (ϱ.term i).ComponentForm)
     (O : OldTestsConstants) {Km : ℝ≥0∞} (hKm : 1 ≤ Km) (δ : ℕ → ℝ)
     (hS : c.historyTests.MinimiserSetting c.minimiser c.hr c.hG c.eMc)
     (hO : c.minimiser.IsOldTestsConstants c.hr c.hG c.eMc O) {a₈ : ℝ}
@@ -130,7 +136,7 @@ theorem StepData.exists_isConstruction
       c.historyTests.IsStepReferenceFamily (ϱ.term i).label hyp.numbers.lt_eight_mul_L_mul_R Ω
         ((ϱ.term i).label.stepSupport Ω) V (max (c.ε n).toReal (δ n))
         (GField.glue ((ϱ.term i).label.stepOutBonds Ω) Vout F)) :
-    ∃ σ : ϱ.StepData c hk, σ.O = O ∧ σ.Km = Km ∧ σ.IsConstruction δ := by
+    ∃ σ : ϱ.StepData c hk, σ.O = O ∧ σ.Km = Km ∧ σ.IsConstruction δ form := by
   classical
   choose W hW using fun i (Ω : (ϱ.term i).label.newRegions hk) ↦
     (ϱ.term i).label.exists_support_stepSeq_eq_stepSupport c hyp.numbers.lt_eight_mul_L_mul_R Ω
@@ -163,10 +169,10 @@ theorem StepData.exists_isConstruction
     { O := O
       Km := Km
       one_le_Km := hKm
-      componentForm := fun i ↦ (hcf i).choose
+      componentForm := form
       setting := T
       hasReferenceFamilies := fun i V F Ω Vout ↦ ?_ },
-    rfl, rfl, ⟨fun _ ↦ rfl, fun i Ω ↦ hW i Ω, fun _ ↦ rfl, fun i ↦ (hcf i).choose_spec⟩⟩
+    rfl, rfl, ⟨fun _ ↦ rfl, fun i Ω ↦ hW i Ω, fun _ ↦ rfl, fun _ ↦ rfl⟩⟩
   change c.historyTests.IsStepReferenceFamily _ _ Ω (W i Ω).sites V _ _
   rw [hW]
   exact hRef i V F Ω Vout
@@ -175,12 +181,13 @@ variable {σ : ϱ.StepData c hk}
 
 /-! ### The step on a density of the Core -/
 
-variable {δ : ℕ → ℝ}
+variable {δ : ℕ → ℝ} {form : ∀ i, (ϱ.term i).ComponentForm}
 
 /-- **`δ̄_n ≤ ε' = 2 L² (1 + κ_s) ε̂`** for the step data of the construction, whose settings have
 `ε̂ = max {ε_n, δ̄_n}` (the Core, the proof of `lem:step-term`: "regular with the constant
 `δ̄_n ≤ 2 L² (1 + κ_s) ε̂`"), from `κ_s > 0` and `L ≥ 1`. -/
-theorem StepData.IsConstruction.δ_le_newDataConstant (hσ : σ.IsConstruction δ) (i : ϱ.Index) :
+theorem StepData.IsConstruction.δ_le_newDataConstant (hσ : σ.IsConstruction δ form)
+    (i : ϱ.Index) :
     δ n ≤ c.historyTests.newDataConstant (σ.setting i).ε := by
   rw [hσ.ε_eq i]
   have hκ : 0 < c.historyTests.κs := (σ.setting i).hyp.numbers.κs_pos
@@ -193,7 +200,7 @@ proof of `prop:history-regular`, "The first step"), for the step data of the con
 order. The history set asks the regularity on the support of the step (`CoreTerm.stepTermHistory`),
 which contains `W⁺` (`Label.supportPlus_step_subset_stepSupport`; `R_{n+1} ≥ 50` is a hypothesis of
 `lem:old-tests`), where the background of the new term lives. -/
-theorem StepData.IsConstruction.isRegularData_term_step (hσ : σ.IsConstruction δ)
+theorem StepData.IsConstruction.isRegularData_term_step (hσ : σ.IsConstruction δ form)
     (p : (ϱ.step σ).Index) {y : ((ϱ.step σ).term p).Field}
     (hy : y ∈ ((ϱ.step σ).term p).history) :
     IsRegularData c.hr ((ϱ.step σ).term p).label.toDomainSeq
@@ -216,8 +223,10 @@ where the step reads them** (Core, `lem:step-term` and its proof), from:
   integrable, `Φ` is invariant on the fibres under the gauge transformations of the step (ledger
   #888), and its data are regular on the support of every region whose weight does not vanish
   (`CoreTerm.StepDataRegular`).
-The state off the Haar block reads the fields of the components by `IsConstruction.stateLocal`. -/
-theorem StepData.IsConstruction.hyp_of_stepDataRegular (hσ : σ.IsConstruction δ)
+The state off the Haar block reads the fields of the components in the given forms
+(`IsConstruction.stateLocal`). -/
+theorem StepData.IsConstruction.hyp_of_stepDataRegular (hσ : σ.IsConstruction δ form)
+    (hl : ∀ i, (form i).StateLocal)
     (hf : ∀ i, (ϱ.term i).StepFactorHyp c (σ.setting i))
     (hs : ∀ i, (ϱ.term i).HasHistorySupport c)
     (hint : ∀ i, Integrable (ϱ.term i).integrand (ϱ.term i).measure)
@@ -225,7 +234,7 @@ theorem StepData.IsConstruction.hyp_of_stepDataRegular (hσ : σ.IsConstruction 
     (hreg : ∀ i, (ϱ.term i).StepDataRegular c (σ.setting i)) : σ.Hyp := fun i ↦
   { hf i with
     hasHistorySupport := hs i
-    stateLocal := hσ.stateLocal i
+    stateLocal := hσ.stateLocal hl i
     integrable := hint i
     gaugeInvariant := hΦu i
     dataRegular := hreg i
@@ -235,9 +244,10 @@ theorem StepData.IsConstruction.hyp_of_stepDataRegular (hσ : σ.IsConstruction 
 for the step data of the construction, whose supports are `Ω₁^∼` (`Label.stepSupport_zero`), and any
 field `V₀` (`CoreTerm.stepDataRegular_of_ord_zero`). -/
 theorem StepData.IsConstruction.stepDataRegular_of_ord_zero {ϱ : Density C G 0} {hk : 0 < C.k}
-    {σ : ϱ.StepData c hk} (hσ : σ.IsConstruction δ) (i : ϱ.Index) :
+    {σ : ϱ.StepData c hk} {form : ∀ i, (ϱ.term i).ComponentForm} (hσ : σ.IsConstruction δ form)
+    (hl : ∀ i, (form i).StateLocal) (i : ϱ.Index) :
     (ϱ.term i).StepDataRegular c (σ.setting i) :=
-  CoreTerm.stepDataRegular_of_ord_zero (hσ.stateLocal i) fun Ω ↦
+  CoreTerm.stepDataRegular_of_ord_zero (hσ.stateLocal hl i) fun Ω ↦
     ((hσ.support_eq i Ω).trans ((ϱ.term i).label.stepSupport_zero Ω)).subset
 
 /-- **The hypotheses of `lem:step-term` for the step data of the construction** (Core,
@@ -250,7 +260,8 @@ the data
 * at the order `0` from `lem:old-tests`(i): the supports are `Ω₁^∼`, on which the data `V₀` are
   regular where the tests of the step pass (`stepDataRegular_of_ord_zero`).  The last three
   hypotheses are not used there. -/
-theorem StepData.IsConstruction.hyp (hσ : σ.IsConstruction δ)
+theorem StepData.IsConstruction.hyp (hσ : σ.IsConstruction δ form)
+    (hl : ∀ i, (form i).StateLocal)
     (hf : ∀ i, (ϱ.term i).StepFactorHyp c (σ.setting i))
     (hs : ∀ i, (ϱ.term i).HasHistorySupport c)
     (hint : ∀ i, Integrable (ϱ.term i).integrand (ϱ.term i).measure)
@@ -259,10 +270,10 @@ theorem StepData.IsConstruction.hyp (hσ : σ.IsConstruction δ)
       (ϱ.term i).formation.HasHistory c.historyNumbers ((ϱ.term i).data x))
     (hH : c.historyNumbers.HistoryRegular δ) (hδ : ∀ j ≤ n, δ j ≤ δ n) :
     σ.Hyp := by
-  refine hσ.hyp_of_stepDataRegular hf hs hint hΦu fun i ↦ ?_
+  refine hσ.hyp_of_stepDataRegular hl hf hs hint hΦu fun i ↦ ?_
   rcases Nat.eq_zero_or_pos n with rfl | hn
-  · exact hσ.stepDataRegular_of_ord_zero i
-  · exact ((CoreTerm.dataRegular_of_hasHistory (hσ.stateLocal i) (hhist i) hH hn hδ).mono
+  · exact hσ.stepDataRegular_of_ord_zero hl i
+  · exact ((CoreTerm.dataRegular_of_hasHistory (hσ.stateLocal hl i) (hhist i) hH hn hδ).mono
       (hσ.δ_le_newDataConstant i)).stepDataRegular fun Ω ↦
         (hσ.support_eq i Ω).subset.trans ((ϱ.term i).label.stepSupport_subset_supportPlus Ω)
 
@@ -273,11 +284,12 @@ theorem StepData.IsConstruction.hyp (hσ : σ.IsConstruction δ)
 * the hypotheses of `prop:boundary-change` on the numbers and `ϑ_n ≤ (π/2) C₁₂ ε_n`
   (`Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})` holds for every label, `Label.boundaryHull_subset_stepSupport`);
 * for each term: the integrand is integrable, and `Φ` is invariant on the fibres under the gauge
-  transformations of the step.  The last is assumed (ledger #888); the Core proves it.
+  transformations of the step.  The last is assumed (ledger #888); the Core proves it;
+* the state of the terms is local in the given forms, which the Core takes tacitly (ledger #877).
 `Φ` bounded is `IsDensity.exists_norm_expExponent_le`, and the data have a
 history by `IsDensityTerm.hasHistory_of_mem`. -/
 theorem IsDensity.stepData_hyp {S : DensitySpaces N C} (hϱ : ϱ.IsDensity c S)
-    (hσ : σ.IsConstruction δ)
+    (hσ : σ.IsConstruction δ form) (hl : ∀ i, (form i).StateLocal)
     (hH : c.historyNumbers.HistoryRegular δ) (hδ : ∀ j ≤ n, δ j ≤ δ n)
     {B : BoundaryChangeConstants} (hB : c.minimiser.IsBoundaryChangeConstants c.hr c.hG c.eMc σ.O B)
     (hN : c.historyTests.BoundaryChangeNumbers B σ.O n (max (c.ε n).toReal (δ n)))
@@ -285,7 +297,7 @@ theorem IsDensity.stepData_hyp {S : DensitySpaces N C} (hϱ : ϱ.IsDensity c S)
     (hint : ∀ i, Integrable (ϱ.term i).integrand (ϱ.term i).measure)
     (hΦu : ∀ i, (σ.componentForm i).IsStepGaugeInvariant c hk) :
     σ.Hyp :=
-  hσ.hyp (fun i ↦ ⟨hϱ.exists_norm_reducedIntegrand_le i, ⟨B, hB, by rwa [hσ.ε_eq i]⟩,
+  hσ.hyp hl (fun i ↦ ⟨hϱ.exists_norm_reducedIntegrand_le i, ⟨B, hB, by rwa [hσ.ε_eq i]⟩,
       hσ.containsBoundaryHull i, hϑ⟩)
     (fun i ↦ (hϱ.term i).hasHistorySupport) hint hΦu (fun i ↦ (hϱ.term i).hasHistory_of_mem) hH hδ
 
@@ -294,7 +306,7 @@ theorem IsDensity.stepData_hyp {S : DensitySpaces N C} (hϱ : ϱ.IsDensity c S)
 under the hypotheses of `IsDensity.stepData_hyp`; the gauge invariance of `Φ` on the fibres is
 assumed (ledger #888). -/
 theorem IsDensity.toMeasure_step {S : DensitySpaces N C} (hϱ : ϱ.IsDensity c S)
-    (hσ : σ.IsConstruction δ)
+    (hσ : σ.IsConstruction δ form) (hl : ∀ i, (form i).StateLocal)
     (hH : c.historyNumbers.HistoryRegular δ) (hδ : ∀ j ≤ n, δ j ≤ δ n)
     {B : BoundaryChangeConstants} (hB : c.minimiser.IsBoundaryChangeConstants c.hr c.hG c.eMc σ.O B)
     (hN : c.historyTests.BoundaryChangeNumbers B σ.O n (max (c.ε n).toReal (δ n)))
@@ -302,7 +314,7 @@ theorem IsDensity.toMeasure_step {S : DensitySpaces N C} (hϱ : ϱ.IsDensity c S
     (hint : ∀ i, Integrable (ϱ.term i).integrand (ϱ.term i).measure)
     (hΦu : ∀ i, (σ.componentForm i).IsStepGaugeInvariant c hk) :
     (ϱ.step σ).toMeasure = ϱ.toMeasure.map (stepAverage C.toScales c.hr n hk) :=
-  (hϱ.stepData_hyp hσ hH hδ hB hN hϑ hint hΦu).toMeasure_step hϱ.isPositive
+  (hϱ.stepData_hyp hσ hl hH hδ hB hN hϑ hint hΦu).toMeasure_step hϱ.isPositive
 
 end Density
 

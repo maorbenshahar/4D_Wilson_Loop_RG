@@ -30,9 +30,10 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : �
   {hr : G.IsLogRadius r} {D : DomainSeq S e he R} {W : Finset (Site S.size)}
   {hG : G.LieInput} {a₀v a₁v B₃ : ℝ}
 
-/-- Assemble the hypotheses of `thm:minimiser` on any set `W` containing the `2 a₁` collar of
-`Ω₁`. Since `4L ≤ RM` implies `2L ≤ RM`, `W` contains the blocks of the layer bonds it
-reads. It also contains every bond with an end in `Ω₁`. -/
+/-- Assemble the hypotheses `MinimiserHyp` of uniqueness and continuity in `thm:minimiser` from
+those of continuity up to gauge, on any set `W` containing the `2 a₁` collar of `Ω₁`. Since
+`4L ≤ RM` implies `2L ≤ RM`, `W` contains the blocks of the layer bonds it reads. It also
+contains every bond with an end in `Ω₁`. -/
 theorem MinimiserHyp.of_collar (hRM : 4 * S.L ≤ R * S.L ^ e)
     (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W)
     (hO : MinimalOrbit hr D W hG a₀v a₁v B₃) (ha₁ : 0 ≤ a₁v) (ha₀ : 0 ≤ a₀v)

@@ -23,6 +23,7 @@ Supplement `S-prop:current-terms`(c): `⟨j₁, Θ₁ B⟩ + ½ 𝓕_{jj}[j₁, 
 * `fderiv_fderiv_clm_apply_apply`: the second-order Leibniz rule for `y ↦ Φ y (a y)`.
 * `fderiv_fderiv_clm_comp_apply`: the second-order Leibniz rule for `y ↦ (Γ y).comp (Φ y)`.
 * `fderiv_fderiv_add`, `fderiv_fderiv_sum`: the second derivative of a sum.
+* `ContinuousLinearMap.fderiv_comp_left_apply`: `D(L ∘ f) = L ∘ Df`, on a vector.
 * `ContinuousLinearMap.fderiv_fderiv_comp_left_apply`,
   `ContinuousLinearMap.fderiv_fderiv_comp_right_apply`: `D²(L ∘ f) = L ∘ D²f` and
   `D²(g ∘ L)(x)[u, v] = D²g(L x)[L u, L v]`; `ContinuousLinearMap.fderiv_fderiv_comp_left`,
@@ -91,6 +92,13 @@ theorem fderiv_fderiv_sum {ι : Type*} (s : Finset ι) {f : ι → E → F} {x :
     fderiv 𝕜 (fderiv 𝕜 fun y ↦ ∑ i ∈ s, f i y) x = ∑ i ∈ s, fderiv 𝕜 (fderiv 𝕜 (f i)) x := by
   ext u v
   simpa [iteratedFDeriv_two_apply] using congr($(iteratedFDeriv_fun_sum_apply hf) ![u, v])
+
+/-- The derivative of a continuous linear map applied to a differentiable function, on a vector:
+`ContinuousLinearMap.fderiv_comp_left` for the application `y ↦ L (f y)`. -/
+theorem ContinuousLinearMap.fderiv_comp_left_apply (L : F →L[𝕜] G) {f : E → F} {x : E}
+    (hf : DifferentiableAt 𝕜 f x) (u : E) :
+    fderiv 𝕜 (fun y ↦ L (f y)) x u = L (fderiv 𝕜 f x u) :=
+  congr($(L.fderiv_comp_left hf) u)
 
 /-- The second derivative of a continuous linear map applied to a function of class `C²`:
 `ContinuousLinearMap.iteratedFDeriv_comp_left` in the order `2`. -/

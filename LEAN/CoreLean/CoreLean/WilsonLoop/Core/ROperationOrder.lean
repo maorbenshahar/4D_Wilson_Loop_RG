@@ -22,7 +22,8 @@ boxes.  It adds the bonds of the domain `Ω_n` of the new label (the text after 
 
 * `ExpansionTerm.SameComplexIntegrals E t t'`: two terms integrate every bounded strongly
   measurable function alike against their complex measures; for integrable integrands they have
-  the same complex measure (`SameComplexIntegrals.complexMeasure_eq`).
+  the same complex measure (`SameComplexIntegrals.complexMeasure_eq`), and if they are positive the
+  same mass (`SameComplexIntegrals.mass_eq`).
 * `Label.rComponentsTermBase l 𝒳₁ t`: the projection of the fields of a part of `Π_{X ∈ l} 𝐑_X`
   on `t` to the fields of `t`.
 
@@ -128,6 +129,25 @@ theorem SameComplexIntegrals.complexMeasure_eq {t : ExpansionTerm.{u} V}
   rw [← t.complexIntegral_indicator hF hs, ← t'.complexIntegral_indicator hF' hs]
   refine h _ (stronglyMeasurable_const.indicator hs) ⟨1, fun W ↦ ?_⟩
   by_cases hW : W ∈ s <;> simp [hW]
+
+/-- **Two positive terms with integrable integrands which integrate alike have the same mass**: test
+on `1` (`IsPositive.complexIntegral_one`). -/
+theorem SameComplexIntegrals.mass_eq {t : ExpansionTerm.{u} V} {t' : ExpansionTerm.{u'} V}
+    (h : t.SameComplexIntegrals ℂ t') (ht : t.IsPositive) (ht' : t'.IsPositive)
+    (hF : Integrable t.integrand t.measure) (hF' : Integrable t'.integrand t'.measure) :
+    t.mass = t'.mass := by
+  have h₁ := h _ (stronglyMeasurable_const (b := (1 : ℂ))) ⟨1, fun _ ↦ norm_one.le⟩
+  rw [ht.complexIntegral_one, ht'.complexIntegral_one] at h₁
+  exact (ENNReal.toReal_eq_toReal_iff' (ht.integrable_iff.1 hF) (ht'.integrable_iff.1 hF')).1
+    (Complex.ofReal_injective h₁)
+
+/-- **Multiplying two integrands by the same constant keeps the terms integrating alike**
+(`complexIntegral_mulIntegrand_const`). -/
+theorem SameComplexIntegrals.mulIntegrand_const {t : ExpansionTerm.{u} V}
+    {t' : ExpansionTerm.{u'} V} (h : t.SameComplexIntegrals E t') (a : ℂ) :
+    (t.mulIntegrand (fun _ ↦ a) measurable_const).SameComplexIntegrals E
+      (t'.mulIntegrand (fun _ ↦ a) measurable_const) := fun f hf hfc ↦ by
+  rw [complexIntegral_mulIntegrand_const, complexIntegral_mulIntegrand_const, h f hf hfc]
 
 /-- **Multiplying by a bounded function of the block field keeps two terms integrating alike**
 (`complexIntegral_mulBlock`). -/

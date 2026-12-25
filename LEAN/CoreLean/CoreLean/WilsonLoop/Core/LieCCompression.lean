@@ -70,6 +70,10 @@ real operators and of their inverses, whose symbols are composites and inverses 
   `𝔤^c`-valued functions, and on the `𝔤^c`-valued `1`-forms.
 * `GaugeGroup.LieSpace.cinv_piFun_valL2`, `GaugeGroup.LieSpace.compressL2_cinv_piFun`: for such a
   map `T`, `cinv π T` is the inverse of the real compression of `T` on the `𝔤`-valued functions.
+* `GaugeGroup.LieSpace.preservesLie_piFun_comp_of_cinv`,
+  `GaugeGroup.LieSpace.compressL2_cinv_piFun_of_mem`: the same if only the compressed inverse is
+  known to have values in `𝔤`; `GaugeGroup.LieSpace.compressForm1L2_cinv_piF1` for the `1`-forms
+  on the torus.
 * `GaugeGroup.LieSpace.compressL2_Mop_cinv_piFun`, `compressL2_Xop_piFun`, `compressL2_Rop_piFun`:
   the real compressions of upstream's composites `Q'G'²Q'^*`, `P` and `R` of maps preserving `𝔤`
   are the same composites of the real compressions and of their inverses.
@@ -198,6 +202,18 @@ theorem compressL2_restrictScalars_ofReal_smul (r : ℝ) (T : (ι → Mat) →�
 theorem compressForm1L2_smul {n n' : ℕ} (r : ℝ) (T : Form1 N n →ₗ[ℝ] Form1 N n') :
     compressForm1L2 hG (r • T) = r • compressForm1L2 hG T := by
   rw [compressForm1L2, compressForm1L2, LinearMap.smul_comp, LinearMap.comp_smul]
+
+/-- **The real compression of the `1`-forms is additive.** -/
+theorem compressForm1L2_add {n n' : ℕ} (T T' : Form1 N n →ₗ[ℝ] Form1 N n') :
+    compressForm1L2 hG (T + T') = compressForm1L2 hG T + compressForm1L2 hG T' := by
+  rw [compressForm1L2, LinearMap.add_comp, LinearMap.comp_add]
+  rfl
+
+/-- **The real compression of the `1`-forms of a difference** is the difference. -/
+theorem compressForm1L2_sub {n n' : ℕ} (T T' : Form1 N n →ₗ[ℝ] Form1 N n') :
+    compressForm1L2 hG (T - T') = compressForm1L2 hG T - compressForm1L2 hG T' := by
+  rw [compressForm1L2, LinearMap.sub_comp, LinearMap.comp_sub]
+  rfl
 
 /-- **The real compression of the `1`-forms of a real multiple of a complex linear map** is the
 real multiple of its real compression. -/
@@ -499,14 +515,52 @@ theorem compressL2_cinv_piFun {T : Module.End ℂ (ι → Mat)} (hT : PreservesL
     rw [compressL2_apply, LinearMap.restrictScalars_apply, cinv_piFun_valL2 hT, projL2_valL2]
 
 omit [Finite ι] in
+/-- `π` fixes the `𝔤`-valued functions. -/
+@[simp]
+theorem piFun_valL2 (f : L2 hG ι) : piFun hG ι (valL2 hG ι f) = valL2 hG ι f :=
+  funext fun i ↦ RelativeAverage.piProj_self hG (G.lie_subset_lieC (valL2_apply_mem f i))
+
+omit [Finite ι] in
 /-- **The real compression of `π` is the identity**: `π` fixes the `𝔤`-valued functions. -/
 @[simp]
 theorem compressL2_piFun : compressL2 hG ((piFun hG ι).restrictScalars ℝ) = LinearMap.id :=
   LinearMap.ext fun f ↦ by
-    rw [compressL2_apply, LinearMap.restrictScalars_apply,
-      show piFun hG ι (valL2 hG ι f) = valL2 hG ι f from funext fun i ↦
-        RelativeAverage.piProj_self hG (G.lie_subset_lieC (valL2_apply_mem f i)),
-      projL2_valL2, LinearMap.id_apply]
+    rw [compressL2_apply, LinearMap.restrictScalars_apply, piFun_valL2, projL2_valL2,
+      LinearMap.id_apply]
+
+/-- **A map whose compressed inverse preserves `𝔤` preserves `𝔤` up to `π`.** The compressed
+inverse is injective on the `𝔤`-valued functions, hence onto them in finite dimension, and `π ∘ T`
+undoes it. Without invertibility this fails, the compressed inverse then being `0`. -/
+theorem preservesLie_piFun_comp_of_cinv {T : Module.End ℂ (ι → Mat)}
+    (hK : IsUnit (ckern (piFun hG ι) T)) (h : PreservesLie G (cinv (piFun hG ι) T)) :
+    PreservesLie G (piFun hG ι ∘ₗ T) := by
+  have : Fintype ι := Fintype.ofFinite ι
+  let F := compressL2 hG ((cinv (piFun hG ι) T).restrictScalars ℝ)
+  have hF (f) : piFun hG ι (T (valL2 hG ι (F f))) = valL2 hG ι f := by
+    rw [show valL2 hG ι (F f) = cinv (piFun hG ι) T (valL2 hG ι f) from
+      valL2_projL2_of_mem ((preservesLie_iff_valL2 hG).1 h f), P_T_cinv (piFun_idem hG ι) hK,
+      piFun_valL2]
+  have hs : Function.Surjective F := LinearMap.injective_iff_surjective.1 fun f g hfg ↦ by
+    rw [← projL2_valL2 (hG := hG) f, ← hF f, hfg, hF, projL2_valL2]
+  refine (preservesLie_iff_valL2 hG).2 fun f k ↦ ?_
+  obtain ⟨g, rfl⟩ := hs f
+  rw [LinearMap.comp_apply, hF]
+  exact valL2_apply_mem g k
+
+/-- **The real compression of a compressed inverse with real values** is the inverse of the real
+compression of `π ∘ T` (Core `def:landau-operators`(iv)). Only the values of the inverse need to
+be real, not those of `T`, which is the case where the reality of a Green operator is known. -/
+theorem compressL2_cinv_piFun_of_mem {T : Module.End ℂ (ι → Mat)}
+    (hK : IsUnit (ckern (piFun hG ι) T))
+    (hr : ∀ f i, cinv (piFun hG ι) T (valL2 hG ι f) i ∈ G.lie) :
+    compressL2 hG ((cinv (piFun hG ι) T).restrictScalars ℝ) =
+      Ring.inverse (compressL2 hG ((piFun hG ι ∘ₗ T).restrictScalars ℝ)) := by
+  have hP : piFun hG ι * piFun hG ι = piFun hG ι := LinearMap.ext (piFun_idem hG ι)
+  have he : cinv (piFun hG ι) (piFun hG ι ∘ₗ T) = cinv (piFun hG ι) T := by
+    change cinv _ (piFun hG ι * T) = _
+    rw [cinv, cinv, ckern, ckern, ← mul_assoc, hP]
+  rw [← he, compressL2_cinv_piFun hG
+    (preservesLie_piFun_comp_of_cinv hG hK ((preservesLie_iff_valL2 hG).2 hr))]
 
 section RealComposites
 
@@ -619,5 +673,25 @@ theorem cinv_piF1_univ (T : Module.End ℂ (Form1 N n)) :
   congr 1
 
 end SequenceOperators
+
+/-- **The real compression of a compressed inverse of the `1`-forms on the torus** is the inverse of
+the real compression, if its values on the real forms are real (Core `def:landau-operators`(iv)):
+`GaugeGroup.LieSpace.compressL2_cinv_piFun_of_mem` read through the currying. -/
+theorem GaugeGroup.LieSpace.compressForm1L2_cinv_piF1 {G : GaugeGroup N} (hG : G.LieInput)
+    {n : ℕ} [NeZero n] {T : Module.End ℂ (Form1 N n)} (hK : IsUnit (ckern (piF1 hG Set.univ) T))
+    (hr : ∀ (f : L2 hG (Fin 4 × Site n)) μ x,
+      cinv (piF1 hG Set.univ) T (valForm1L2 hG n f) μ x ∈ G.lie) :
+    compressForm1L2 hG ((cinv (piF1 hG Set.univ) T).restrictScalars ℝ) =
+      Ring.inverse (compressForm1L2 hG ((piF1 hG Set.univ ∘ₗ T).restrictScalars ℝ)) := by
+  let e := LinearEquiv.curry ℂ (Matrix (Fin N) (Fin N) ℂ) (Fin 4) (Site n)
+  have hk : ckern (piFun hG (Fin 4 × Site n)) (e.symm.conj T) =
+      e.symm.conjRingEquiv (ckern (piF1 hG Set.univ) T) := by
+    rw [piF1_univ_eq_conj]
+    simp only [ckern, map_add, map_sub, map_mul, map_one]
+    rfl
+  rw [cinv_piF1_univ] at hr ⊢
+  rw [piF1_univ_eq_conj]
+  exact compressL2_cinv_piFun_of_mem hG (T := e.symm.conj T)
+    (hk ▸ hK.map e.symm.conjRingEquiv) fun f i ↦ hr f i.1 i.2
 
 end CoreLean

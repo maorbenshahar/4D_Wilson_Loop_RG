@@ -1,8 +1,13 @@
 module
 
-public import CoreLean.WilsonLoop.Core.CarriedRIntegrals
-public import CoreLean.WilsonLoop.Core.ROperationTestBound
-public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
+public import CoreLean.WilsonLoop.Core.ComponentGaugeAction
+public import CoreLean.WilsonLoop.Core.DensityIntegrable
+public import CoreLean.WilsonLoop.Core.FluctuationCoordinateGauge
+public import CoreLean.WilsonLoop.Core.LabelGaugeCut
+public import CoreLean.WilsonLoop.Core.LabelGaugeGroup
+public import CoreLean.WilsonLoop.Core.OperationGauge
+public import CoreLean.WilsonLoop.Proof.OperationData
+public import CoreLean.WilsonLoop.Proof.RunLabels
 
 /-!
 # The integral of the numerator along a flow — [WL] `eq:numerator-integral`
@@ -18,7 +23,7 @@ This file proves `eq:numerator-integral` for the numerator `N_n` of a history of
 (`ParameterConstants.TubeSetting.numeratorDensity`) which is a flow up to the order `n`, by
 induction on `n`: one step is `N_{n+1} = 𝐑 T N_n` (`complexIntegral_numeratorDensity_succ`, the
 factor `F_{n+1}` being one along a flow), the operation `𝐑` preserves the integral
-(`Density.complexIntegral_rOperationMean`) and so does the step (`eq:step-term` for the density
+(`Density.complexIntegral_rCoreMean`) and so does the step (`eq:step-term` for the density
 with the factor: `Density.StepData.Hyp.complexIntegral_step`).  The carried loop stays bounded by
 the bound of `W_𝒞` along the run (`RunData.norm_carriedFactor_le`: the factor which a step carries
 is an expectation of the factor, `Density.norm_stepFactor_le`), at every order, the order `0`
@@ -39,10 +44,11 @@ included (`stepData_factorHyp_historyDensity`).
   initial factor.
 * `RunData.isBigO_integrand_run`, `ParameterConstants.TubeSetting.isBigO_integrand_historyDensity`:
   the integrands of the terms of a run are dominated by their test functions.
+* `RunData.integrable_integrand_run`: they are integrable.
 * `ParameterConstants.TubeSetting.exists_norm_reducedIntegrand_historyDensity_le`,
   `integrable_historyDensity`, `isStepGaugeInvariant_componentForm_historyDensity`: the clauses of
-  `lem:step-term` for the terms of the run (the last two `sorry` at the orders `n ≥ 1`; the first
-  from the domination, proved).
+  `lem:step-term` for the terms of the run (the last `sorry` at the orders `n ≥ 1`; the first two
+  proved, from the domination).
 * `ParameterConstants.TubeSetting.stepData_factorHyp_historyDensity`,
   `ParameterConstants.TubeSetting.norm_carriedLoop_le`: the step data of the run carry bounded
   factors at every order, and the carried loop is bounded by the bound of `W_𝒞`.
@@ -54,7 +60,8 @@ included (`stepData_factorHyp_historyDensity`).
   `lem:r-integrals` (from those of the terms of `T ϱ^h_n`) along the run, from the named `sorry`s
   `isStepGaugeInvariant_carriedLoop_of_pos` (the orders `n ≥ 1`) and
   `isStagesGaugeInvariant_step_numeratorDensity_of_isActive` (the orders at which a component can be
-  small and old); see the warnings in their docstrings.
+  small and old); what is missing is the covariance of the operations of the run (see
+  their docstrings).
 * `RunData.IsStepNumbers.stepData_hyp_initial`: the hypotheses of `lem:step-term` for the step data
   of `ϱ₀`, for every field `V₀`.
 * `ParameterConstants.TubeSetting.complexIntegral_step_numeratorDensity_zero`,
@@ -69,7 +76,7 @@ included (`stepData_factorHyp_historyDensity`).
 ## Implementation notes
 
 * **The gauge group is connected.**  `lem:r-integrals`
-  (`Density.sum_complexIntegral_rOperationMean_term`) asks `[ConnectedSpace G.carrier]`, as the
+  (`Density.complexIntegral_rCoreMean`) asks `[ConnectedSpace G.carrier]`, as the
   main theorem does; [WL] takes `G` compact and connected.
 * **The hypotheses along the run.**  The named `sorry`s are the facts which [WL] and the Core
   prove about the terms of the construction and which are not yet derived here: the clauses of
@@ -84,9 +91,10 @@ included (`stepData_factorHyp_historyDensity`).
   - the regularity of the data of the terms comes from `prop:history-regular`, with the numbers of
     the run (`HasRegularHistories`, ledger #889), a field of `RunFamily.IsWLRun`;
   - the history sets of the terms (`HasTermHistories`, ledgers #921 and #887): the new terms of a
-    step have the history set `{W ∈ 𝒲}`, for which the clauses fail (#921), and the history sets
-    of the terms of the operation do not yet carry the tests (iii)(c) of the relic regions, which
-    `CoreTerm.hasHistory_of_mem_rOperationCoreTerm` takes at the field (#887);
+    step have the history set `{W ∈ 𝒲}`, for which the clauses fail (#921); the operation keeps the
+    clauses for a term whose state is local component by component
+    (`ROperationData.hasHistory_of_mem_rCoreTerm`), as in the forms which the run carries
+    (`componentLocal_historyForm`);
   - the hypotheses of `lem:r-integrals` for the terms of `T ϱ^h_n` (`HasRIntegralsSteps`, ledger
     #675): they depend on the smallness `s` of the box measures and on the data of the operation,
     which the run data leave free.
@@ -122,52 +130,139 @@ variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] 
 
 namespace RunData
 
-variable (𝔇 : RunData C G) (ϱ₀ : Density C G 0) (a : ℕ → ℝ)
+variable (𝔇 : RunData C G) {ϱ₀ : Density C G 0} (f₀ : ∀ i, (ϱ₀.term i).ComponentForm) (a : ℕ → ℝ)
+
+/-- One step of the construction keeps finitely many terms (`Density.instFiniteIndexRCoreMean`). -/
+instance instFiniteIndexNext {n : ℕ} {ϱ : Density C G n} [Finite ϱ.Index]
+    (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k) (a : ℝ) :
+    Finite (𝔇.next f hk a).Index :=
+  Density.instFiniteIndexRCoreMean (𝔇.nextData f hk a) _ _ _ _ _
 
 /-- **The densities of a run from a density with finitely many terms have finitely many terms**
-(`Density.instFiniteIndexROperationMean` and the instances of the other operations). -/
+(`instFiniteIndexNext` at every step). -/
 theorem finite_index_run [Finite ϱ₀.Index] :
-    ∀ (n : ℕ) (h : n ≤ C.k), Finite (𝔇.run ϱ₀ a n h).Index
+    ∀ (n : ℕ) (h : n ≤ C.k), Finite (𝔇.run f₀ a n h).Index
   | 0, _ => ‹_›
   | n + 1, h =>
     have := finite_index_run n (Nat.le_of_succ_le h)
-    Density.instFiniteIndexROperationMean _ _ _ _ _ _ _
+    𝔇.instFiniteIndexNext (𝔇.runForm f₀ a n (Nat.le_of_succ_le h)) h (a n)
 
-variable {ϱ₀} in
+variable {f₀} in
 /-- **The factor carried along a run is bounded by the bound of the initial factor** ([WL]
 `prop:step-identity`: `⟨F⟩` is an expectation of `F`), for a positive `ϱ₀`, as long as the step
-data of the run carry bounded factors (`Density.StepData.FactorHyp`; `Density.norm_stepOptFactor_le`
-at every step; the operation carries the factor through the base point). -/
+data of the run carry bounded factors (`Density.StepData.FactorHyp`; `RunData.norm_nextFactor_le`
+at every step). -/
 theorem norm_carriedFactor_le (h₀ : ϱ₀.toDensityExpansion.IsPositive)
     {W₀ : ∀ i, (ϱ₀.term i).Field → ℂ} (hW₀ : ∀ i, Measurable (W₀ i)) {B : ℝ}
     (hB : ∀ i x, ‖W₀ i x‖ ≤ B) :
     ∀ (n : ℕ) (h : n ≤ C.k),
-      (∀ j (hj : j < n), ∀ σ ∈ 𝔇.stepData (𝔇.run ϱ₀ a j (hj.le.trans h)) (hj.trans_le h),
+      (∀ j (hj : j < n), ∀ σ ∈ 𝔇.stepData (𝔇.runForm f₀ a j (hj.le.trans h)) (hj.trans_le h),
         σ.FactorHyp) →
-      ∀ i x, ‖(𝔇.carriedFactor ϱ₀ a W₀ hW₀ n h).1 i x‖ ≤ B
+      ∀ i x, ‖(𝔇.carriedFactor f₀ a W₀ hW₀ n h).1 i x‖ ≤ B
   | 0, _, _ => hB
-  | n + 1, _, hyp => fun p _ ↦
-    Density.norm_stepOptFactor_le _ (hyp n n.lt_succ_self) (𝔇.isPositive_run ϱ₀ a h₀ n _)
-      (norm_carriedFactor_le h₀ hW₀ hB n _ fun j hj ↦ hyp j (hj.trans n.lt_succ_self)) p.1 _
+  | n + 1, _, hyp =>
+    𝔇.norm_nextFactor_le (hyp n n.lt_succ_self) (𝔇.isPositive_run f₀ a h₀ n _)
+      (norm_carriedFactor_le h₀ hW₀ hB n _ fun j hj ↦ hyp j (hj.trans n.lt_succ_self)) _
 
-variable {ϱ₀} in
+variable {𝔇} in
+/-- **The terms of `𝐑 F T ϱ` are dominated by their test functions** (Core, `lem:box-tests`,
+`def:density`(iv), at the next order) when the step carries bounded factors, the data of the terms
+of `ϱ` are averages off the domains, and the densities of the boxes are bounded
+(`prop:box-denominator`): the terms of `F T ϱ` are dominated by the tests of a fresh density
+(`Density.hasFreshTests_term_stepOpt`), and the operation turns this into the domination by the
+new test functions (`Density.isBigO_integrand_term_rCoreMean`). -/
+theorem isBigO_integrand_term_next {n : ℕ} {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).ComponentForm}
+    {hk : n < C.k}
+    (hσ : ∀ σ ∈ 𝔇.stepData f hk, σ.FactorHyp)
+    (hd : ∀ i, (ϱ.term i).HasAveragedData 𝔇.c.cubeTest.hr)
+    (hbox : 𝔇.HasBoxDensityBounds ϱ.couplings.coupling (n + 1)) (a : ℝ)
+    (p : (𝔇.next f hk a).Index) :
+    ((𝔇.next f hk a).term p).integrand =O[⊤] ((𝔇.next f hk a).term p).testFunction 𝔇.c :=
+  Density.isBigO_integrand_term_rCoreMean
+    (Density.isConstruction_constructionROperationData _ _ _ _ _)
+    (𝔇.hasFreshTests_fresh hσ a) rfl (𝔇.hasStageField_fresh hd a _ _) p
+    (hbox _ _ _ fun X hX ↦ p.2.2.treatsSmallOld X (p.2.2.choice.first_subset hX))
+
+variable {f₀} in
 /-- **The integrands of the terms of a run are dominated by their test functions** (Core, the
-proof of `lem:step-term`, "It is bounded", at every order), if those of `ϱ₀` are and the numbers of
-the steps below `n` satisfy the Core's hypotheses (`IsStepNumbers`): at each order the step
-carries a bounded factor (`IsStepNumbers.factorHyp`, `Φ` being bounded by the domination,
+proof of `lem:step-term`, "It is bounded", at every order), if those of `ϱ₀` are, its data are
+averages off the domains, the numbers of the steps below `n` satisfy the Core's hypotheses
+(`IsStepNumbers`), and the densities of the boxes of the operations up to the order `n` are bounded
+(`HasBoxDensityBounds`): at each order the step carries a bounded factor
+(`IsStepNumbers.factorHyp`, `Φ` being bounded by the domination,
 `CoreTerm.exists_norm_reducedIntegrand_le_of_isBigO`), and `𝐑 F T` keeps the domination
-(`Density.isBigO_integrand_term_rOperationMean_mulFactor_stepOpt`). -/
+(`isBigO_integrand_term_next`). -/
 theorem isBigO_integrand_run
-    (h₀ : ∀ i, (ϱ₀.term i).integrand =O[⊤] (ϱ₀.term i).testFunction 𝔇.c) {g : ℕ → ℝ} :
+    (h₀ : ∀ i, (ϱ₀.term i).integrand =O[⊤] (ϱ₀.term i).testFunction 𝔇.c)
+    (hd : ∀ i, (ϱ₀.term i).HasAveragedData 𝔇.c.cubeTest.hr) {g : ℕ → ℝ} :
     ∀ (n : ℕ) (h : n ≤ C.k), (∀ j < n, 𝔇.IsStepNumbers g j) →
-      ∀ i, ((𝔇.run ϱ₀ a n h).term i).integrand =O[⊤] ((𝔇.run ϱ₀ a n h).term i).testFunction 𝔇.c
-  | 0, _, _ => h₀
-  | n + 1, _, hnum => fun p ↦
-    Density.isBigO_integrand_term_rOperationMean_mulFactor_stepOpt
+      (∀ j < n, 𝔇.HasBoxDensityBounds ϱ₀.couplings.coupling (j + 1)) →
+      ∀ i, ((𝔇.run f₀ a n h).term i).integrand =O[⊤] ((𝔇.run f₀ a n h).term i).testFunction 𝔇.c
+  | 0, _, _, _ => h₀
+  | n + 1, _, hnum, hbox => fun p ↦
+    isBigO_integrand_term_next
       (fun _ hσ ↦ (hnum n n.lt_succ_self).factorHyp hσ fun i ↦
         CoreTerm.exists_norm_reducedIntegrand_le_of_isBigO
-          (isBigO_integrand_run h₀ n _ (fun j hj ↦ hnum j (hj.trans n.lt_succ_self)) i))
-      _ _ _ _ _ _ p
+          (isBigO_integrand_run h₀ hd n _ (fun j hj ↦ hnum j (hj.trans n.lt_succ_self))
+            (fun j hj ↦ hbox j (hj.trans n.lt_succ_self)) i))
+      (𝔇.hasAveragedData_run f₀ a hd n _)
+      (by rw [couplings_run]; exact hbox n n.lt_succ_self) _ p
+
+variable {𝔇} in
+/-- **The terms of `F T ϱ` are terms of a fresh density** (`Density.IsIntegratedOutSetting`; Core,
+`lem:box-tests`, `lem:stage-coordinates`(iii), `def:box-weight`), for run data with the Core's
+numbers of the operation, in the setting of `thm:minimiser`: they carry the tests of a fresh density
+(`hasFreshTests_fresh`) and form their block field from the data (`hasStageField_fresh`) if the step
+carries bounded factors and the data of `ϱ` are averages off the domains, the weights of the boxes
+are Borel (`HasCoreNumbers.isBoxWeightMeasurable`), and they are integrable if the terms of `ϱ` are
+(`Density.integrable_integrand_mulFactor_stepOpt`). -/
+theorem isIntegratedOutSetting_fresh {n : ℕ} {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).ComponentForm}
+    {hk : n < C.k}
+    (hN : 𝔇.HasCoreNumbers)
+    (hS : 𝔇.c.historyTests.MinimiserSetting 𝔇.c.minimiser 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc)
+    (hσ : ∀ σ ∈ 𝔇.stepData f hk, σ.FactorHyp)
+    (hd : ∀ i, (ϱ.term i).HasAveragedData 𝔇.c.cubeTest.hr)
+    (hint : ∀ i, Integrable (ϱ.term i).integrand (ϱ.term i).measure) (a : ℝ) :
+    (𝔇.fresh f hk a).IsIntegratedOutSetting (𝔇.op (n + 1))
+      (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s 𝔇.c := fun i _ ↦
+  { toHistoryTests_eq := rfl
+    hasStageField := 𝔇.hasStageField_fresh hd a _ _ i
+    freshTest_ne_zero := (𝔇.hasFreshTests_fresh hσ a i).freshTest_ne_zero
+    isBoxWeightMeasurable := fun _ hX ↦ hN.isBoxWeightMeasurable hS hX _ _
+    integrable := Density.integrable_integrand_mulFactor_stepOpt hσ hint a i }
+
+variable {f₀} in
+/-- **The integrands of the terms of a run are integrable** (Core `def:density`(iv),
+`thm:inductive`(i): the terms of a density are finite measures), if those of `ϱ₀` are and are
+dominated by their test functions, its data are averages off the domains, the numbers of the steps
+below `n` satisfy the Core's hypotheses (`IsStepNumbers`), the densities of the boxes are bounded
+(`HasBoxDensityBounds`) and the run data have the Core's numbers of the operation
+(`HasCoreNumbers`): at each order the step carries a bounded factor (`IsStepNumbers.factorHyp`, by
+the domination `isBigO_integrand_run`), so that the terms of `F T ϱ` are integrable terms of a fresh
+density (`isIntegratedOutSetting_fresh`), and the integrals over the old fields, being changes of
+variables, keep the integrability (`Density.integrable_integrand_term_rCoreMean`).  A term without
+such integrals is dropped (`next`), so their existence is not asked. -/
+theorem integrable_integrand_run
+    (h₀ : ∀ i, (ϱ₀.term i).integrand =O[⊤] (ϱ₀.term i).testFunction 𝔇.c)
+    (hd : ∀ i, (ϱ₀.term i).HasAveragedData 𝔇.c.cubeTest.hr)
+    (hint : ∀ i, Integrable (ϱ₀.term i).integrand (ϱ₀.term i).measure)
+    (hN : 𝔇.HasCoreNumbers) {g : ℕ → ℝ} :
+    ∀ (n : ℕ) (h : n ≤ C.k), (∀ j < n, 𝔇.IsStepNumbers g j) →
+      (∀ j < n, 𝔇.HasBoxDensityBounds ϱ₀.couplings.coupling (j + 1)) →
+      ∀ i, Integrable ((𝔇.run f₀ a n h).term i).integrand ((𝔇.run f₀ a n h).term i).measure
+  | 0, _, _, _ => hint
+  | n + 1, _, hnum, hbox => fun p ↦
+    have hnum' : ∀ j < n, 𝔇.IsStepNumbers g j := fun j hj ↦ hnum j (hj.trans n.lt_succ_self)
+    have hbox' : ∀ j < n, 𝔇.HasBoxDensityBounds ϱ₀.couplings.coupling (j + 1) :=
+      fun j hj ↦ hbox j (hj.trans n.lt_succ_self)
+    Density.integrable_integrand_term_rCoreMean
+      (Density.isConstruction_constructionROperationData _ _ _ _ _)
+      (isIntegratedOutSetting_fresh hN (hnum n n.lt_succ_self).minimiserSetting
+        (fun _ hσ ↦ (hnum n n.lt_succ_self).factorHyp hσ fun i ↦
+          CoreTerm.exists_norm_reducedIntegrand_le_of_isBigO
+            (𝔇.isBigO_integrand_run a h₀ hd n _ hnum' hbox' i))
+        (𝔇.hasAveragedData_run f₀ a hd n _)
+        (integrable_integrand_run h₀ hd hint hN n _ hnum' hbox') _) p
 
 /-! #### The first step -/
 
@@ -180,14 +275,14 @@ the data `V₀` are regular where the step reads them, by `lem:old-tests`(i)
 (`CoreTerm.stepDataRegular_of_ord_zero`).  Such step data exist
 (`IsStepNumbers.exists_isConstruction_initial`). -/
 theorem IsStepNumbers.stepData_hyp_initial {g : ℕ → ℝ} (hnum : 𝔇.IsStepNumbers g 0)
-    {hk : 0 < C.k} : ∀ σ ∈ 𝔇.stepData (Density.initial g) hk, σ.Hyp := fun σ hσ ↦
+    {hk : 0 < C.k} : ∀ σ ∈ 𝔇.stepData (Density.initialForm g) hk, σ.Hyp := fun σ hσ ↦
   have hc := (𝔇.isConstruction_of_mem_stepData hσ).2.2
-  hc.hyp_of_stepDataRegular
+  hc.hyp_of_stepDataRegular (Density.stateLocal_initialForm g)
     (hnum.factorHyp hσ fun _ ↦ ⟨1, Density.norm_reducedIntegrand_initialTerm_le_one _ _⟩)
     (fun _ ↦ Density.hasHistorySupport_initialTerm (g 0) 𝔇.c)
     (fun _ ↦ Density.integrable_initialWeight _)
     (fun i ↦ Density.isStepGaugeInvariant_initialTerm (g 0) 𝔇.c hk (σ.componentForm i))
-    hc.stepDataRegular_of_ord_zero
+    (hc.stepDataRegular_of_ord_zero (Density.stateLocal_initialForm g))
 
 end RunData
 
@@ -212,8 +307,10 @@ instance instFiniteIndexNumeratorDensity (n : ℕ) (hn : n ≤ S.k) :
 /-- **The integrands of the terms of the run of a history are dominated by their test functions**
 (Core, the proof of `lem:step-term`, "It is bounded"), at every order: at the order `0`
 `|F| ≤ 1 = χ_0` for the term of `ϱ₀` (`Density.norm_reducedIntegrand_initialTerm_le_one`), and
-along the run `RunData.isBigO_integrand_run`. -/
-theorem isBigO_integrand_historyDensity {n : ℕ} (hn : n ≤ S.k)
+along the run `RunData.isBigO_integrand_run`, the densities of the boxes being bounded by
+`prop:box-denominator` (`IsOperationNumbers.hasBoxDensityBounds`). -/
+theorem isBigO_integrand_historyDensity (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
+    (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (i : (S.historyDensity 𝔇 β x n hn).Index) :
     ((S.historyDensity 𝔇 β x n hn).term i).integrand =O[⊤]
@@ -221,15 +318,16 @@ theorem isBigO_integrand_historyDensity {n : ℕ} (hn : n ≤ S.k)
   𝔇.isBigO_integrand_run _ (fun _ ↦ isBigO_top.2 ⟨1, fun y ↦ by
     rw [CoreTerm.testFunction_of_ord_zero, norm_one, one_mul]
     exact Density.norm_initialWeight_le_one _ y⟩)
-    n hn hnum i
+    (Density.hasAveragedData_initial _ _) n hn hnum
+    (fun _ hj ↦ hop.hasBoxDensityBounds hR hx ((Nat.succ_le_of_lt hj).trans hn)) i
 
 /-- **`Φ` is bounded on the terms of the run of a history** (Core, the proof of `lem:step-term`,
 "The identity of the step"; for a density, `Density.IsDensity.exists_norm_reducedIntegrand_le`),
 at every order: the integrand is dominated by the test function
 (`isBigO_integrand_historyDensity`).  At the orders `n ≥ 1` this rests on the domination of the new
 terms of a step by the tests of a fresh density
-(`CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm`) and its transport by the operation `𝐑`
-(`CoreTerm.isBigO_integrand_rOperationCoreTerm`, proved), with the geometry of the proof of
+(`CoreTerm.StepFactorHyp.hasFreshTests_newStepTerm`) and its transport by the operation `𝐑`
+(`Density.isBigO_integrand_term_rCoreMean`, proved), with the geometry of the proof of
 `lem:box-tests` (`Label.mem_refine_D₁_of_mem_freshTestCubes_step`, proved).  In the step, the
 bound `‖Dψ_b - 1‖ ≤ C ‖𝐇^{(n)}(b)‖/ϑ_n` of the derivatives of the maps of the bonds
 (`exists_norm_val_fderiv_boundaryBondMap_sub_le`, from the proofs of `lem:change-terms`(i) and
@@ -237,12 +335,13 @@ bound `‖Dψ_b - 1‖ ≤ C ‖𝐇^{(n)}(b)‖/ϑ_n` of the derivatives of the
 (`BoundaryChangeConstants.Holds.exists_abs_det_fderiv_change_le`) and with it the factors of the
 measure of a new term (`CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le`; the
 Core keeps them in the operation `𝐓_{n+1}`). -/
-theorem exists_norm_reducedIntegrand_historyDensity_le {n : ℕ} (hn : n ≤ S.k)
+theorem exists_norm_reducedIntegrand_historyDensity_le (hR : S.IsRunData 𝔇)
+    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (i : (S.historyDensity 𝔇 β x n hn).Index) :
     ∃ M, ∀ y, ‖((S.historyDensity 𝔇 β x n hn).term i).reducedIntegrand 𝔇.c y‖ ≤ M :=
   CoreTerm.exists_norm_reducedIntegrand_le_of_isBigO
-    (S.isBigO_integrand_historyDensity 𝔇 β x hn hnum i)
+    (S.isBigO_integrand_historyDensity 𝔇 β x hR hop hx hn hnum i)
 
 /-- **The terms of the run of a history have their history sets** (Core `def:density`(iv),
 `def:history`(ii)(b),(c), `thm:inductive`): at the orders `1 ≤ n ≤ k`, whenever the numbers of
@@ -251,15 +350,15 @@ set and the supports of its test functions (`CoreTerm.HasHistorySupport`; for a 
 `CoreTerm.IsDensityTerm.hasHistorySupport`, and from one order to the next
 `RunData.hasHistorySupport_term_next`, Core `lem:box-tests`), and its data have a history at the
 points of its history set (`Label.Formation.HasHistory`; `CoreTerm.IsDensityTerm.hasHistory_of_mem`,
-kept by the operation, `CoreTerm.IsDensityTerm.hasHistory_of_mem_rOperationCoreTerm`).
+kept by the operation, `ROperationData.IsConstruction.hasHistory_of_mem_rCoreTerm`).
 
-A named hypothesis, a debt with two blockers.  Ledger #921: the terms of the run are formed with
-the new terms of `Core/StepTermDensity.lean`, whose history set is `{W ∈ 𝒲}`
+A named hypothesis, a debt, blocked by the history sets.  Ledger #921: the terms of the run are
+formed with the new terms of `Core/StepTermDensity.lean`, whose history set is `{W ∈ 𝒲}`
 (`CoreTerm.stepTermHistory`) and does not ask `def:history`(ii)(b),(c); with it the clauses are
-false, and they hold for the history set `B′` which #921 owes.  Ledger #887: the history set of
-the terms of the operation does not carry the tests `def:history`(iii)(c) of the relic regions,
-which `CoreTerm.hasHistory_of_mem_rOperationCoreTerm` takes as a premise at the field, so the
-clause `hasHistory` is not derived for them either. -/
+false, and they hold for the history set `B′` which #921 owes.  The operation keeps the clause
+`hasHistory` for a term whose state is local component by component
+(`DensityTerm.ComponentForm.ComponentLocal`), which the terms of the run are
+(`componentLocal_historyForm`); the induction with it is still to be made. -/
 structure HasTermHistories : Prop where
   /-- The terms are carried by their history sets and the supports of their test functions. -/
   hasHistorySupport : ∀ n (hn : n ≤ S.k), 1 ≤ n →
@@ -272,38 +371,87 @@ structure HasTermHistories : Prop where
       ((S.historyDensity 𝔇 β x n hn).term i).formation.HasHistory 𝔇.c.historyNumbers
         (((S.historyDensity 𝔇 β x n hn).term i).data y)
 
-/-- **The integrands of the terms of the run of a history are integrable** (Core `thm:inductive`:
-the terms of a density are finite measures), at the orders `n ≥ 1`.  `sorry`: [WL]
-`thm:densities`; the run is formed with the new terms of `Core/StepTermDensity.lean` (debt #920).
-Tentative. -/
-theorem integrable_historyDensity (hR : S.IsRunData 𝔇) (hx : S.tube.IsHistory S.K S.k x)
-    {n : ℕ} (hn : n ≤ S.k) (h1 : 1 ≤ n)
+/-- **The integrands of the terms of the run of a history are integrable** (Core `thm:inductive`(i),
+`def:density`(iv): the terms of a density are finite measures; [WL] `thm:densities`), at every
+order: `RunData.integrable_integrand_run`, for the bounded weight of `ϱ₀`
+(`Density.integrable_initialWeight`).  The hypotheses on the constants of the operation
+(`IsRunData`, `IsOperationNumbers`) and on the history are those of the bound of the box densities
+(`IsOperationNumbers.hasBoxDensityBounds`) and of the Borel weights of the boxes
+(`RunData.HasCoreNumbers.isBoxWeightMeasurable`).  It holds for every component form which the step
+data choose and for all integrals of the construction over the old fields: neither the invariance of
+`Φ` on the fibres, nor the regularity of the data, nor the existence of these integrals
+(`hasROperationData_historyDensity`) is used. -/
+theorem integrable_historyDensity (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
+    (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (i : (S.historyDensity 𝔇 β x n hn).Index) :
     Integrable ((S.historyDensity 𝔇 β x n hn).term i).integrand
-      ((S.historyDensity 𝔇 β x n hn).term i).measure := by
-  sorry
+      ((S.historyDensity 𝔇 β x n hn).term i).measure :=
+  𝔇.integrable_integrand_run _
+    (S.isBigO_integrand_historyDensity 𝔇 β x hR hop hx (Nat.zero_le _)
+      fun _ hj ↦ absurd hj (Nat.not_lt_zero _))
+    (Density.hasAveragedData_initial _ _) (fun _ ↦ Density.integrable_initialWeight _)
+    hop.hasCoreNumbers n hn hnum
+    (fun _ hj ↦ hop.hasBoxDensityBounds hR hx ((Nat.succ_le_of_lt hj).trans hn)) i
 
 /-- **`Φ` is invariant on the fibres under the gauge transformations of the step** (Core, the proof
 of `lem:step-term`; `DensityTerm.ComponentForm.IsStepGaugeInvariant`), for the component forms of
 the step data of the run of a history, at the orders `n ≥ 1`.  `sorry`: the Core proves it for the
 terms of a density, for the axial background and the fields whose data have a history (ledger
-#888, #893: the claim is tentative for the component forms which the step data choose); the run is
-formed with the new terms of `Core/StepTermDensity.lean` (debt #920).  Tentative.
+#888, #893); the run is formed with the new terms of `Core/StepTermDensity.lean` (debt #920).
+Tentative.
 
-**Warning: this statement is not decided by its hypotheses** (by an argument on paper, not
-formalised).  The component form of the step data is an arbitrary choice, restricted, beyond the
-structure `DensityTerm.ComponentForm`, only by `DensityTerm.ComponentForm.StateLocal`
-(`Density.StepData.IsConstruction`).  `StateLocal` does not see the outer variable `A'^out` of a
-step, which is not in the state (ledger #877, #920).  So a shift of `A'^out` by a Borel function of
-the field on the Haar bonds turns a component form into another admissible one, and if that function
-is not gauge invariant, `Φ` need not be invariant on the fibres of the new form.  The component form
-has to be pinned before this can be proved. -/
+The component forms are those which the run carries (`historyForm`,
+`Density.StepData.IsConstruction.componentForm_eq`), in which a gauge transformation of the step
+acts on the Haar bonds and fixes the fields of the components.  What is missing is the covariance:
+that the operations of the run keep the invariance of the integrands under the gauge transformations
+of the label, acting on `V_n` and on the fields of the components together.
+
+**The integrals over the old fields are still a choice** among those of the construction
+(`Density.constructionROperationData`).  Two choices give new integrands which agree at almost every
+field, while the invariance is asked at every field of a fibre.  So the covariance of the forms is
+not enough after an operation with a small and old component: the old fields and the densities of
+these integrals have to be covariant too, which `ROperationData.IsConstruction` does not ask.  Until
+then the statement is not decided by its hypotheses there (an argument on paper, not formalised). -/
 theorem isStepGaugeInvariant_componentForm_historyDensity (hR : S.IsRunData 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n < S.k) (h1 : 1 ≤ n)
     (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
-    ∀ σ ∈ 𝔇.stepData (S.historyDensity 𝔇 β x n hn.le) hn, ∀ i,
+    ∀ σ ∈ 𝔇.stepData (S.historyForm 𝔇 β x n hn.le) hn, ∀ i,
       (σ.componentForm i).IsStepGaugeInvariant 𝔇.c hn := by
+  -- Planned route, once the run carries the forms which the construction gives: by induction along
+  -- the run, `Φ` is invariant under the action of the group `𝒢(ℓ)` of the label of the term
+  -- (`Label.gaugeGroup`), which contains the transformations of the step by the first theorem and
+  -- does not grow in a step by the second.  The induction starts at the term of `ϱ₀`, whose
+  -- fields have an action; in the integrals over the old fields one substitutes by the maps of the
+  -- action, which are Borel and preserve the measure; and an integrand invariant under the action
+  -- gives the invariance on the fibres.
+  have _ := @Label.blockConst_mem_gaugeGroup
+  have _ := @Label.gaugeGroup_step_le
+  have _ := @DensityTerm.ComponentForm.GaugeAction.ofOrdZero
+  have _ := @Density.isInvariant_initialTerm
+  have _ := @Density.stateCovariant_initialTerm
+  have _ := @DensityTerm.ComponentForm.GaugeAction.measurable_fieldAct
+  have _ := @DensityTerm.ComponentForm.GaugeAction.measurePreserving_fieldAct
+  have _ := @DensityTerm.ComponentForm.GaugeAction.IsInvariant.isStepGaugeInvariant
+  -- In a step, the integral over the fluctuation is covariant: its coordinates and their Jacobian
+  -- are, under `V^ref ↦ (V^ref)^u`, `B̃ ↦ Ad_u B̃`, which preserves the Lebesgue measure.
+  have _ := @fluctCoord_gauge
+  have _ := @fluctJacobian_gauge
+  -- In an operation `𝐑`, a transformation of the new label is cut off a neighbourhood of the first
+  -- class, for the state of the new term, which has data outside it only, and off the boxes `Λ_X`,
+  -- for its integrand: so it belongs to the group of the old label, and it is constant on the cells
+  -- in the slabs of the treated components.
+  have _ := @Label.RChoice.mulIndicator_compl_firstNbhd_mem_gaugeGroup
+  have _ := @Label.RChoice.disjoint_firstNbhd_siteNbhd
+  have _ := @Label.RChoice.notMem_firstNbhd_of_notMem_Ω
+  have _ := @Label.RChoice.mulIndicator_compl_treatedBox_mem_gaugeGroup
+  have _ := @Label.Separated.gaugeGroup_rLabel_apply_centre
+  -- The factors of the operation `𝐑` in the terms of the run: the averaged density of the boxes is
+  -- invariant, `1 - P_X` of an untreated small and old component under the group of the old label,
+  -- and `Π^Θ_X` of a treated component, of either class, under the group of the new one.
+  have _ := @Label.rBoxDensity_gauge
+  have _ := @Label.IsSmallOld.operationAverageProduct_gauge
+  have _ := @Label.IsSmallOld.operationGaugeProduct_gauge_of_rLabel
   sorry
 
 /-! #### The hypotheses of `lem:step-term` for the step data of the run -/
@@ -311,11 +459,12 @@ theorem isStepGaugeInvariant_componentForm_historyDensity (hR : S.IsRunData 𝔇
 /-- **The step data of the run of a history carry bounded factors** (`Density.StepData.FactorHyp`),
 at every order: the numbers of the step (`RunData.IsStepNumbers.factorHyp`) and `Φ` bounded
 (`exists_norm_reducedIntegrand_historyDensity_le`).  No regularity of the data is asked. -/
-theorem stepData_factorHyp_historyDensity {n : ℕ} (hn : n < S.k)
+theorem stepData_factorHyp_historyDensity (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
+    (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n < S.k)
     (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
-    ∀ σ ∈ 𝔇.stepData (S.historyDensity 𝔇 β x n hn.le) hn, σ.FactorHyp := fun _ hσ ↦
-  (hnum n le_rfl).factorHyp hσ (S.exists_norm_reducedIntegrand_historyDensity_le 𝔇 β x hn.le
-    fun j hj ↦ hnum j hj.le)
+    ∀ σ ∈ 𝔇.stepData (S.historyForm 𝔇 β x n hn.le) hn, σ.FactorHyp := fun _ hσ ↦
+  (hnum n le_rfl).factorHyp hσ (S.exists_norm_reducedIntegrand_historyDensity_le 𝔇 β x hR hop hx
+    hn.le fun j hj ↦ hnum j hj.le)
 
 /-- **The step data of the run of a history satisfy the hypotheses of `lem:step-term` at the orders
 `n ≥ 1`** (Core, `thm:inductive`, `lem:step-term` and its proof; [WL] `thm:densities`,
@@ -327,16 +476,17 @@ hypotheses of the steps up to the order `n` and those of `prop:history-regular`
 the data from `prop:history-regular`(i) with `δ̄_j ≤ δ̄_n` (`lem:cascade-factor`(i),
 `HasRegularHistories.δ_le`).  The clauses of the terms of the run are stated at the orders `n ≥ 1`;
 the order `0` is treated by `complexIntegral_step_numeratorDensity_zero`. -/
-theorem stepData_hyp_historyDensity (hR : S.IsRunData 𝔇) (hx : S.tube.IsHistory S.K S.k x)
+theorem stepData_hyp_historyDensity (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
+    (hx : S.tube.IsHistory S.K S.k x)
     (hreg : S.HasRegularHistories 𝔇) (hth : S.HasTermHistories 𝔇 β x) {n : ℕ} (hn : n < S.k)
     (h1 : 1 ≤ n)
     (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
-    ∀ σ ∈ 𝔇.stepData (S.historyDensity 𝔇 β x n hn.le) hn, σ.Hyp := fun σ hσ ↦
+    ∀ σ ∈ 𝔇.stepData (S.historyForm 𝔇 β x n hn.le) hn, σ.Hyp := fun σ hσ ↦
   have hnum' : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j := fun j hj ↦ hnum j hj.le
-  (𝔇.isConstruction_of_mem_stepData hσ).2.2.hyp
-    (S.stepData_factorHyp_historyDensity 𝔇 β x hn hnum σ hσ)
+  (𝔇.isConstruction_of_mem_stepData hσ).2.2.hyp (S.stateLocal_historyForm 𝔇 β x n hn.le)
+    (S.stepData_factorHyp_historyDensity 𝔇 β x hR hop hx hn hnum σ hσ)
     (hth.hasHistorySupport n hn.le h1 hnum')
-    (S.integrable_historyDensity 𝔇 β x hR hx hn.le h1 hnum')
+    (S.integrable_historyDensity 𝔇 β x hR hop hx hn.le hnum')
     (S.isStepGaugeInvariant_componentForm_historyDensity 𝔇 β x hR hx hn h1 hnum σ hσ)
     (hth.hasHistory n hn.le h1 hnum') (hreg.historyRegular hR)
     fun _ hj ↦ hreg.δ_le hR hj
@@ -344,13 +494,14 @@ theorem stepData_hyp_historyDensity (hR : S.IsRunData 𝔇) (hx : S.tube.IsHisto
 /-- **The carried loop is bounded by the bound of `W_𝒞`** along the run of a history whose numbers
 satisfy the Core's hypotheses of the steps below the order `n` ([WL] `prop:step-identity`;
 `RunData.norm_carriedFactor_le`, `stepData_factorHyp_historyDensity`). -/
-theorem norm_carriedLoop_le {n : ℕ} (hn : n ≤ S.k)
+theorem norm_carriedLoop_le (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
+    (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) {B : ℝ}
     (hB : ∀ V, ‖W V‖ ≤ B) (i : (S.historyDensity 𝔇 β x n hn).Index)
     (y : ((S.historyDensity 𝔇 β x n hn).term i).Field) :
     ‖S.carriedLoop 𝔇 β x W hW n hn i y‖ ≤ B :=
   𝔇.norm_carriedFactor_le _ (Density.isPositive_initial _) _ (fun _ _ ↦ hB _) n hn
-    (fun _ hj ↦ S.stepData_factorHyp_historyDensity 𝔇 β x (hj.trans_le hn) fun l hl ↦
+    (fun _ hj ↦ S.stepData_factorHyp_historyDensity 𝔇 β x hR hop hx (hj.trans_le hn) fun l hl ↦
       hnum l (hl.trans_lt hj)) i y
 
 /-- **`Φ` times the carried loop is invariant on the fibres under the gauge transformations of the
@@ -361,25 +512,27 @@ loop (`def:dressed-loop`(iii)); that the carried loop is a dressed loop is [WL]
 `thm:inductive-step`, and the invariance of `Φ` is Core `lem:step-term`, "The identity of the step"
 (ledger #888).
 
-**Warning: this statement is not decided by its hypotheses** (by an argument on paper, not
-formalised), for the reason given at `isStepGaugeInvariant_componentForm_historyDensity`: the
-component form of the step data is an arbitrary choice, restricted, beyond the structure
-`DensityTerm.ComponentForm`, only by `DensityTerm.ComponentForm.StateLocal`, which does not see the
-outer variable of a step.  The component form has to be pinned before this can be proved.
+The component forms are those which the run carries (`historyForm`).  What is missing is the
+covariance of the operations of the run, for the integrand times the carried loop, with the
+reservation on the choice of the integrals over the old fields which is made at
+`isStepGaugeInvariant_componentForm_historyDensity`.
 
-The warning is about the construction once the index `Label.StepTermIndex` of the new terms is
-restricted to the regions which some failing bonds give (ledger debt).  Under the present
-definitions the statement looks vacuous: for `𝔤 ≠ 0` a term of `ϱ^h_1` has no component form, so
-`ϱ^h_1` has no step data, and the densities of the orders `n ≥ 2` have no terms.  It must not be
-closed in this way. -/
+The statement is not vacuous: the densities of a history have step data at every order
+(`exists_isConstruction_historyDensity`). -/
 theorem isStepGaugeInvariant_carriedLoop_of_pos (hR : S.IsRunData 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n < S.k) (h1 : 1 ≤ n)
     (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (hflow : ∀ j < n, historyCoeff β x j = 0)
     (hWu : ∀ (u : GaugeTransform G.carrier (S.cubeSystem.cellNum 0)) V, W (u • V) = W V) :
-    ∀ σ ∈ 𝔇.stepData (S.historyDensity 𝔇 β x n hn.le) hn, ∀ i,
+    ∀ σ ∈ 𝔇.stepData (S.historyForm 𝔇 β x n hn.le) hn, ∀ i,
       ((σ.componentForm i).mulIntegrand (S.carriedLoop 𝔇 β x W hW n hn.le i)
         (S.measurable_carriedLoop 𝔇 β x W hW n hn.le i)).IsStepGaugeInvariant 𝔇.c hn := by
+  -- Planned route: that of `isStepGaugeInvariant_componentForm_historyDensity`, for the group of
+  -- the label, which is constant on the blocks where a separated label determines the background.
+  -- The labels of the run are separated.
+  have _ := fun i ↦ (S.isSpaced_label_historyDensity 𝔇 β x n hn.le i).separated
+  have _ := @Label.gaugeGroup_apply_centre_of_Ω
+  have _ := @DensityTerm.ComponentForm.GaugeAction.IsInvariant.mulIntegrand
   sorry
 
 /-- **`W` times `Φ` is invariant on the fibres under the gauge transformations of the first step**
@@ -409,7 +562,7 @@ theorem isStepGaugeInvariant_carriedLoop (hR : S.IsRunData 𝔇) (hx : S.tube.Is
     {n : ℕ} (hn : n < S.k) (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (hflow : ∀ j < n, historyCoeff β x j = 0)
     (hWu : ∀ (u : GaugeTransform G.carrier (S.cubeSystem.cellNum 0)) V, W (u • V) = W V) :
-    ∀ σ ∈ 𝔇.stepData (S.historyDensity 𝔇 β x n hn.le) hn, ∀ i,
+    ∀ σ ∈ 𝔇.stepData (S.historyForm 𝔇 β x n hn.le) hn, ∀ i,
       ((σ.componentForm i).mulIntegrand (S.carriedLoop 𝔇 β x W hW n hn.le i)
         (S.measurable_carriedLoop 𝔇 β x W hW n hn.le i)).IsStepGaugeInvariant 𝔇.c hn := by
   rcases Nat.eq_zero_or_pos n with rfl | h1
@@ -443,7 +596,7 @@ argued on paper only, for the terms of the Core (`lem:stage-invariance`(ii)), an
 the terms of the run as they are defined here. -/
 def HasRIntegralsSteps : Prop :=
   ∀ n (hn : n < S.k), (∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) →
-    ∀ σ ∈ 𝔇.stepData (S.historyDensity 𝔇 β x n hn.le) hn,
+    ∀ σ ∈ 𝔇.stepData (S.historyForm 𝔇 β x n hn.le) hn,
       ((S.historyDensity 𝔇 β x n hn.le).step σ).IsRIntegralsSetting (𝔇.op (n + 1)) 𝔇.hL
         (𝔇.c.stageNumbers (S.historyDensity 𝔇 β x n hn.le).couplings.coupling) 𝔇.s
 
@@ -457,38 +610,46 @@ proved; at the other orders there are no stages
 the fields which preserve the terms of `T ϱ^h_n` (ledger #477), not that they preserve the factor
 `⟨W⟩` of the terms of `T N_n`.
 
-**Warning: the Core's argument does not prove this statement, and it may not be decided by its
-hypotheses.**  The conclusion is only the existence of maps of the fields with the properties of
+The conclusion is the existence of maps of the fields with the properties of
 `CoreTerm.StageGaugeAction`.  The Core takes the gauge transformations of the fields of the term and
-uses that every factor of the density is covariant.  Here the new terms are formed with the
-component form of the step data, an arbitrary choice which need not be compatible with these
-transformations (see `isStepGaugeInvariant_componentForm_historyDensity`), so they need not preserve
-the integrand; whether other maps do is not known.  The component form has to be pinned before the
-Core's argument applies.
+uses that every factor of the density is covariant.  The new terms are formed with the component
+forms which the run carries (`historyForm`), on whose fields these transformations act; what is
+missing is the covariance of the operations of the run, with the reservation on the choice of the
+integrals over the old fields which is made at `isStepGaugeInvariant_componentForm_historyDensity`.
 
-As for `isStepGaugeInvariant_carriedLoop_of_pos`, the warning is about the construction once
-`Label.StepTermIndex` is restricted (ledger debt).  Under the present definitions the statement
-looks vacuous at the orders `n ≥ 1`, for the reason given there, and must not be closed in this
-way. -/
+The statement is not vacuous: the densities of a history have step data at every order
+(`exists_isConstruction_historyDensity`). -/
 theorem isStagesGaugeInvariant_step_numeratorDensity_of_isActive (hR : S.IsRunData 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) (hrun : S.HasRIntegralsSteps 𝔇 β x) {n : ℕ} (hn : n < S.k)
     (hact : (𝔇.op (n + 1)).IsActive S.cubeSystem (n + 1))
     (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (hflow : ∀ j < n, historyCoeff β x j = 0) (hWb : ∃ B, ∀ V, ‖W V‖ ≤ B)
     (hWu : ∀ (u : GaugeTransform G.carrier (S.cubeSystem.cellNum 0)) V, W (u • V) = W V) :
-    ∀ σ ∈ 𝔇.stepData (S.historyDensity 𝔇 β x n hn.le) hn, ∀ p,
+    ∀ σ ∈ 𝔇.stepData (S.historyForm 𝔇 β x n hn.le) hn, ∀ p,
       (((S.numeratorDensity 𝔇 β x W hW n hn.le).step
         (σ.mulIntegrand _ (S.measurable_carriedLoop 𝔇 β x W hW n hn.le))).term
           p).IsStagesGaugeInvariant (𝔇.op (n + 1)) := by
   -- The terms of `T N_n` are those of `T ϱ^h_n` with the factor `⟨W⟩`
   -- (`Density.step_mulIntegrand`), so the statement follows from the first theorem below once maps
-  -- of the terms of `T ϱ^h_n` are constructed which preserve `⟨W⟩`, which needs the component form
-  -- to be pinned; and with `hrun` from the second, if `⟨W⟩` is a function of the data and the outer
-  -- variables invariant under the joint action. Neither is stated as a step: `hrun` says nothing
-  -- about what its maps do to `⟨W⟩`, and `⟨W⟩` reads the variable `A'^out` of the new step, which
-  -- the state of the new term does not record (ledger #920).
+  -- of the terms of `T ϱ^h_n` are constructed which preserve `⟨W⟩`, which needs the
+  -- covariance of the operations of the run; and with `hrun` from the second, if `⟨W⟩` is a
+  -- function of the data on the bonds `Label.termDataBonds` and the outer variables, invariant
+  -- under the joint action. Neither is stated as a step: `hrun` says nothing about what its maps
+  -- do to `⟨W⟩`, and `⟨W⟩` reads the variable `A'^out` of the new step, which the state of the new
+  -- term does not record (ledger #920).
   have _ := @CoreTerm.isStagesGaugeInvariant_mulIntegrand
   have _ := @CoreTerm.IsStagesGaugeInvariant.mulIntegrand_of_eq_comp
+  -- The transformations of the stages belong to the group of the label, under which the terms of
+  -- the run are to be shown invariant, and this group fixes the data on the bonds of the relic
+  -- regions.
+  intro σ _ p
+  have hp : ((((S.numeratorDensity 𝔇 β x W hW n hn.le).step
+      (σ.mulIntegrand _ (S.measurable_carriedLoop 𝔇 β x W hW n hn.le))).term p).label).IsSpaced :=
+    Density.isSpaced_label_step (S.isSpaced_label_numeratorDensity 𝔇 β x W hW n hn.le) _ p
+  have _ := fun X (hX : Label.IsSmallOld _ (𝔇.op (n + 1)).toOperationParams X) (j : ℕ)
+      (hj : j < n + 1) ↦
+    hX.stageBlockGauge_mem_gaugeGroup_of_isolatedRelics (G := G) (hj := hj) hp.isolatedRelics
+  have _ := @Label.gauge_apply_of_mem_bondsMeeting_relic
   sorry
 
 /-- **The terms of `T N_n` satisfy the hypotheses of `lem:r-integrals`** (Core, `lem:r-integrals`;
@@ -503,11 +664,12 @@ the orders at which no component can be small and old
 (`CoreTerm.isStagesGaugeInvariant_of_not_isActive`); at the others it rests on the tentative named
 `sorry` `isStagesGaugeInvariant_step_numeratorDensity_of_isActive`. -/
 theorem isRIntegralsSetting_step_numeratorDensity (hR : S.IsRunData 𝔇)
+    (hop : S.IsOperationNumbers 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) (hrun : S.HasRIntegralsSteps 𝔇 β x) {n : ℕ} (hn : n < S.k)
     (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (hflow : ∀ j < n, historyCoeff β x j = 0) (hWb : ∃ B, ∀ V, ‖W V‖ ≤ B)
     (hWu : ∀ (u : GaugeTransform G.carrier (S.cubeSystem.cellNum 0)) V, W (u • V) = W V) :
-    ∀ σ ∈ 𝔇.stepData (S.historyDensity 𝔇 β x n hn.le) hn,
+    ∀ σ ∈ 𝔇.stepData (S.historyForm 𝔇 β x n hn.le) hn,
       ((S.numeratorDensity 𝔇 β x W hW n hn.le).step
         (σ.mulIntegrand _ (S.measurable_carriedLoop 𝔇 β x W hW n hn.le))).IsRIntegralsSetting
         (𝔇.op (n + 1)) 𝔇.hL
@@ -515,9 +677,10 @@ theorem isRIntegralsSetting_step_numeratorDensity (hR : S.IsRunData 𝔇)
   intro σ hσ
   have ⟨B, hB⟩ := hWb
   refine (hrun n hn hnum σ hσ).step_mulIntegrand
-    (S.stepData_factorHyp_historyDensity 𝔇 β x hn hnum σ hσ)
+    (S.stepData_factorHyp_historyDensity 𝔇 β x hR hop hx hn hnum σ hσ)
     (S.isPositive_historyDensity 𝔇 β x n hn.le) _
-    (fun i ↦ ⟨B, S.norm_carriedLoop_le 𝔇 β x W hW hn.le (fun j hj ↦ hnum j hj.le) hB i⟩)
+    (fun i ↦
+      ⟨B, S.norm_carriedLoop_le 𝔇 β x W hW hR hop hx hn.le (fun j hj ↦ hnum j hj.le) hB i⟩)
     fun p ↦ ?_
   by_cases hact : (𝔇.op (n + 1)).IsActive S.cubeSystem (n + 1)
   · exact S.isStagesGaugeInvariant_step_numeratorDensity_of_isActive 𝔇 β x W hW hR hx hrun hn hact
@@ -546,7 +709,7 @@ fields with large plaquettes everywhere. -/
 theorem complexIntegral_step_numeratorDensity_zero (hk : 0 < S.k)
     (hnum : 𝔇.IsStepNumbers (S.parameterSystem x).coupling 0) (hWb : ∃ B, ∀ V, ‖W V‖ ≤ B)
     (hWu : ∀ (u : GaugeTransform G.carrier (S.cubeSystem.cellNum 0)) V, W (u • V) = W V) :
-    ∀ σ ∈ 𝔇.stepData (S.historyDensity 𝔇 β x 0 hk.le) hk,
+    ∀ σ ∈ 𝔇.stepData (S.historyForm 𝔇 β x 0 hk.le) hk,
       ∀ {F : GField G (S.cubeSystem.cellNum 1) → ℝ}, Measurable F → (∃ c, ∀ V, |F V| ≤ c) →
         ((S.numeratorDensity 𝔇 β x W hW 0 hk.le).step
           (σ.mulIntegrand _ (S.measurable_carriedLoop 𝔇 β x W hW 0 hk.le))).complexIntegral
@@ -566,13 +729,13 @@ flow, for the step data of the run of a history, a bounded gauge-invariant `W`, 
 `Density.StepData.Hyp.complexIntegral_step` for the density with the factor
 (`Density.StepData.Hyp.mulIntegrand`), from `stepData_hyp_historyDensity`, the bounded carried loop
 (`norm_carriedLoop_le`) and `isStepGaugeInvariant_carriedLoop`. -/
-theorem complexIntegral_step_numeratorDensity (hR : S.IsRunData 𝔇)
+theorem complexIntegral_step_numeratorDensity (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) (hreg : S.HasRegularHistories 𝔇)
     (hth : S.HasTermHistories 𝔇 β x) {n : ℕ} (hn : n < S.k)
     (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (hflow : ∀ j < n, historyCoeff β x j = 0) (hWb : ∃ B, ∀ V, ‖W V‖ ≤ B)
     (hWu : ∀ (u : GaugeTransform G.carrier (S.cubeSystem.cellNum 0)) V, W (u • V) = W V) :
-    ∀ σ ∈ 𝔇.stepData (S.historyDensity 𝔇 β x n hn.le) hn,
+    ∀ σ ∈ 𝔇.stepData (S.historyForm 𝔇 β x n hn.le) hn,
       ∀ {F : GField G (S.cubeSystem.cellNum (n + 1)) → ℝ}, Measurable F →
         (∃ c, ∀ V, |F V| ≤ c) →
         ((S.numeratorDensity 𝔇 β x W hW n hn.le).step
@@ -586,25 +749,49 @@ theorem complexIntegral_step_numeratorDensity (hR : S.IsRunData 𝔇)
       hF hFb
   obtain ⟨B, hB⟩ := hWb
   exact (Density.StepData.Hyp.mulIntegrand σ
-    (S.stepData_hyp_historyDensity 𝔇 β x hR hx hreg hth hn h1 hnum σ hσ)
-    (fun i ↦ ⟨B, S.norm_carriedLoop_le 𝔇 β x W hW hn.le
+    (S.stepData_hyp_historyDensity 𝔇 β x hR hop hx hreg hth hn h1 hnum σ hσ)
+    (fun i ↦ ⟨B, S.norm_carriedLoop_le 𝔇 β x W hW hR hop hx hn.le
       (fun j hj ↦ hnum j hj.le) hB i⟩)
     (S.isStepGaugeInvariant_carriedLoop 𝔇 β x W hW hR hx hn hnum hflow hWu σ
       hσ)).complexIntegral_step hF hFb
 
 /-! ### The integral of the numerator -/
 
+/-- **The terms of `F_{n+1} T ϱ^h_n` are terms of a fresh density**
+(`Density.IsIntegratedOutSetting`; Core, `lem:box-tests`, `lem:r-integrals`), for every history:
+`RunData.isIntegratedOutSetting_fresh`, with the bounded factors of the step
+(`stepData_factorHyp_historyDensity`) and the integrable terms of `ϱ^h_n`
+(`integrable_historyDensity`). -/
+theorem isIntegratedOutSetting_fresh_historyDensity (hR : S.IsRunData 𝔇)
+    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n < S.k)
+    (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
+    (𝔇.fresh (S.historyForm 𝔇 β x n hn.le) hn (historyCoeff β x n)).IsIntegratedOutSetting
+      (𝔇.op (n + 1)) (𝔇.c.stageNumbers (S.historyDensity 𝔇 β x n hn.le).couplings.coupling)
+      𝔇.s 𝔇.c :=
+  RunData.isIntegratedOutSetting_fresh hop.hasCoreNumbers (hnum n le_rfl).minimiserSetting
+    (S.stepData_factorHyp_historyDensity 𝔇 β x hR hop hx hn hnum)
+    (S.hasAveragedData_historyDensity 𝔇 β x n hn.le)
+    (S.integrable_historyDensity 𝔇 β x hR hop hx hn.le fun j hj ↦ hnum j hj.le) _
+
 /-- **`∫ N_{n+1} = ∫ N_n` at a step of a flow** ([WL] `sec:two-integrals`, after
 `prop:step-identity`: "the proposition gives `∫ (T N_k) dV_{k+1} = ∫ N_k dV_k`", and the
 `𝐑`-operation preserves the integral), for step data of `ϱ^h_n` which carry a bounded carried loop,
-when the step preserves the integral of `N_n` and the terms of `T N_n` satisfy the hypotheses of
-`lem:r-integrals`: `N_{n+1} = 𝐑 T N_n` (`complexIntegral_numeratorDensity_succ`, `F_{n+1} = 1`),
-and `𝐑` preserves the integral (`Density.complexIntegral_rOperationMean`). -/
+when the step preserves the integral of `N_n`, the terms of `T ϱ^h_n` are terms of a fresh density
+and have integrals over the old fields (Core `thm:r-operation`(i)), and those of `T N_n` satisfy the
+hypotheses of `lem:r-integrals`: `N_{n+1} = 𝐑 T N_n` (`complexIntegral_numeratorDensity_succ`,
+`F_{n+1} = 1`), and `𝐑` preserves the integral
+(`Density.complexIntegral_constructionROperationMul`). -/
 theorem complexIntegral_numeratorDensity_succ_of_isFlow [ConnectedSpace G.carrier] (n : ℕ)
     (h : n + 1 ≤ S.k) {σ : (S.historyDensity 𝔇 β x n (Nat.le_of_succ_le h)).StepData 𝔇.c h}
-    (hσ : 𝔇.stepData (S.historyDensity 𝔇 β x n (Nat.le_of_succ_le h)) h = some σ)
+    (hσ : 𝔇.stepData (S.historyForm 𝔇 β x n (Nat.le_of_succ_le h)) h = some σ)
     (hσf : σ.FactorHyp) {B : ℝ}
     (hWb : ∀ i y, ‖S.carriedLoop 𝔇 β x W hW n (Nat.le_of_succ_le h) i y‖ ≤ B)
+    (hD : 𝔇.HasROperationData (S.historyForm 𝔇 β x n (Nat.le_of_succ_le h)) h
+      (historyCoeff β x n))
+    (hS : (𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le h)) h
+      (historyCoeff β x n)).IsIntegratedOutSetting (𝔇.op (n + 1))
+        (𝔇.c.stageNumbers (S.historyDensity 𝔇 β x n (Nat.le_of_succ_le h)).couplings.coupling)
+        𝔇.s 𝔇.c)
     (hT : ((S.numeratorDensity 𝔇 β x W hW n (Nat.le_of_succ_le h)).step
         (σ.mulIntegrand _ (S.measurable_carriedLoop 𝔇 β x W hW n _))).complexIntegral
           (fun _ ↦ (1 : ℂ)) =
@@ -617,13 +804,22 @@ theorem complexIntegral_numeratorDensity_succ_of_isFlow [ConnectedSpace G.carrie
     (S.numeratorDensity 𝔇 β x W hW (n + 1) h).complexIntegral (fun _ ↦ (1 : ℂ)) =
       (S.numeratorDensity 𝔇 β x W hW n (Nat.le_of_succ_le h)).complexIntegral
         (fun _ ↦ (1 : ℂ)) := by
-  have : Finite ((S.numeratorDensity 𝔇 β x W hW n (Nat.le_of_succ_le h)).step
-      (σ.mulIntegrand _ (S.measurable_carriedLoop 𝔇 β x W hW n (Nat.le_of_succ_le h)))).Index :=
-    Density.instFiniteIndexStep _ _
-  rw [S.complexIntegral_numeratorDensity_succ 𝔇 β x W hW n h hσ hσf (fun i ↦ ⟨B, hWb i⟩), hflow,
-    Density.mulFactor_zero]
-  exact (Density.complexIntegral_rOperationMean hr
-    fun _ ↦ Label.isRIntegralsTest_const _ G _ _ (1 : ℂ)).trans hT
+  have e := S.mulFactor_step_numeratorDensity 𝔇 β x W hW n h hσ hσf (fun i ↦ ⟨B, hWb i⟩)
+    (historyCoeff β x n)
+  have e' : ((S.numeratorDensity 𝔇 β x W hW n (Nat.le_of_succ_le h)).step
+      (σ.mulIntegrand _ (S.measurable_carriedLoop 𝔇 β x W hW n _))).mulFactor
+        (historyCoeff β x n) =
+      (S.numeratorDensity 𝔇 β x W hW n (Nat.le_of_succ_le h)).step
+        (σ.mulIntegrand _ (S.measurable_carriedLoop 𝔇 β x W hW n _)) := by
+    rw [hflow, Density.mulFactor_zero]
+  rw [S.complexIntegral_numeratorDensity_succ 𝔇 β x W hW n h hS, ← hT, ← e', e]
+  have : Finite (𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le h)) h
+      (historyCoeff β x n)).Index :=
+    have := Density.instFiniteIndexStepOpt _
+      (𝔇.stepData (S.historyForm 𝔇 β x n (Nat.le_of_succ_le h)) h)
+    Density.instFiniteIndexMulFactor _ _
+  exact Density.complexIntegral_constructionROperationMul hD hS _ (e ▸ e'.symm ▸ hr) fun _ ↦
+    Label.isRIntegralsTest_const _ G _ _ (1 : ℂ)
 
 /-- **[WL] `eq:numerator-integral`: `∫ N_n = ∫ W_𝒞 ϱ₀ = Z_K(𝒞)` along a flow** (`sec:two-integrals`:
 "Each operation of the construction preserves the integral of a density: the block averaging `T`
@@ -639,11 +835,13 @@ The remaining hypotheses are `HasTermHistories` (ledger #921, the history set `B
 `HasRIntegralsSteps` (ledger #675, the smallness `s` and the data of the operation).
 By induction on `n` (`complexIntegral_numeratorDensity_succ_of_isFlow`), with the step data of
 `exists_isConstruction_historyDensity`, which carry bounded factors
-(`stepData_factorHyp_historyDensity`), the carried loop bounded by the bound of `W`
+(`stepData_factorHyp_historyDensity`), the integrals over the old fields of
+`hasROperationData_historyDensity`, the carried loop bounded by the bound of `W`
 (`norm_carriedLoop_le`), the step preserving the integral (`complexIntegral_step_numeratorDensity`)
 and the hypotheses of `lem:r-integrals` (`isRIntegralsSetting_step_numeratorDensity`).  The gauge
 group is connected, as in the main theorem: `lem:r-integrals` asks it. -/
 theorem complexIntegral_numeratorDensity [ConnectedSpace G.carrier] (hR : S.IsRunData 𝔇)
+    (hop : S.IsOperationNumbers 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) (hreg : S.HasRegularHistories 𝔇)
     (hth : S.HasTermHistories 𝔇 β x) (hrun : S.HasRIntegralsSteps 𝔇 β x) {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
@@ -667,16 +865,18 @@ theorem complexIntegral_numeratorDensity [ConnectedSpace G.carrier] (hR : S.IsRu
       fun j hj ↦ hnum j (Nat.lt_succ_of_le hj)
     have hflow' : ∀ j < n, historyCoeff β x j = 0 := fun j hj ↦ hflow j (hj.trans n.lt_succ_self)
     obtain ⟨σ, -, hσ⟩ := 𝔇.exists_stepData_eq_some
-      (S.exists_isConstruction_historyDensity 𝔇 β x hR hx hn' (hnum n n.lt_succ_self))
-    have hT := S.complexIntegral_step_numeratorDensity 𝔇 β x W hW hR hx hreg hth hn' hnum' hflow'
-      hWb hWu σ hσ (F := fun _ ↦ 1) measurable_const ⟨1, fun _ ↦ by simp⟩
+      (S.exists_isConstruction_historyDensity 𝔇 β x hR hn' (hnum n n.lt_succ_self))
+    have hT := S.complexIntegral_step_numeratorDensity 𝔇 β x W hW hR hop hx hreg hth hn' hnum'
+      hflow' hWb hWu σ hσ (F := fun _ ↦ 1) measurable_const ⟨1, fun _ ↦ by simp⟩
     simp only [Complex.ofReal_one] at hT
     obtain ⟨B, hB⟩ := hWb
     rw [S.complexIntegral_numeratorDensity_succ_of_isFlow 𝔇 β x W hW n hn hσ
-      (S.stepData_factorHyp_historyDensity 𝔇 β x hn' hnum' σ hσ)
-      (S.norm_carriedLoop_le 𝔇 β x W hW hn'.le (fun j hj ↦ hnum' j hj.le) hB) hT
-      (S.isRIntegralsSetting_step_numeratorDensity 𝔇 β x W hW hR hx hrun hn' hnum' hflow' ⟨B, hB⟩
-        hWu σ hσ) (hflow n n.lt_succ_self)]
+      (S.stepData_factorHyp_historyDensity 𝔇 β x hR hop hx hn' hnum' σ hσ)
+      (S.norm_carriedLoop_le 𝔇 β x W hW hR hop hx hn'.le (fun j hj ↦ hnum' j hj.le) hB)
+      (S.hasROperationData_historyDensity 𝔇 β x hR hop hx hreg hn hnum')
+      (S.isIntegratedOutSetting_fresh_historyDensity 𝔇 β x hR hop hx hn' hnum') hT
+      (S.isRIntegralsSetting_step_numeratorDensity 𝔇 β x W hW hR hop hx hrun hn' hnum' hflow'
+        ⟨B, hB⟩ hWu σ hσ) (hflow n n.lt_succ_self)]
     exact ih hn'.le (fun j hj ↦ hnum j (hj.trans n.lt_succ_self)) hflow'
 
 end ParameterConstants.TubeSetting

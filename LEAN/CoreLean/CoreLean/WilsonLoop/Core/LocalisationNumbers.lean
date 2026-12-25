@@ -103,10 +103,7 @@ rates and a threshold `c(K, eMc) > 0` for `HistoryTests.BoundaryChangeStep.IsLoc
 `LocalisationNumbers.Holds` asserts that the field exists for these numbers. -/
 structure LocalisationNumbers (G : GaugeGroup N) [CompactSpace G.carrier] [NeZero N] (r : ℝ)
     (L : ℕ) where
-  /-- Rates for the localisation field in Core `def:block-size`. The walk construction
-  uses the walk-family rate `δ` for every entry except `δ_D = 2¹⁸δ` and `δ₅ = δ/8`.
-  The witness guarantees the conditions for the localisation field alone. The rates
-  of the other theorems cited in `def:block-size` require separate choices. -/
+  /-- Rates for the localisation field in Core `def:block-size`. -/
   rates : RetainedSmallField.BlockSizeRates
   /-- The radius coefficient of Core `prop:parameter-field`, divided by `√N` in
   `forMatrices` for the projection onto `𝔤^c`. -/
@@ -294,7 +291,7 @@ theorem exists_realisesBlockField [NeZero N] {r : ℝ}
         ∀ D : StepLocalisationChart S hG κ, D.AtBackground W h.noLargeFields →
           D.RealisesBlockField (min (W.c₁₂ / Real.sqrt N * Real.exp (-(112 * κ))) a₈) := by
   obtain ⟨a, ha, ball⟩ := hs K.a₀v K.a₀v_pos
-  let a₈ := min a (min (Real.log 2) (K.a₁v / (16 * Real.sqrt N)))
+  let a₈ := min a (min (Real.log 2) (K.a₁v / 16))
   let c := min a (K.a₁v / 4) / K.B₃
   have hN := NeZero.pos N
   have hp : 0 < Real.sqrt N := by positivity
@@ -307,9 +304,8 @@ theorem exists_realisesBlockField [NeZero N] {r : ℝ}
   have he := (le_div_iff₀ K.B₃_pos).mp (h.le_threshold hc.le)
   rw [mul_comm ε₁] at he
   obtain ⟨A⟩ := hd.criticalBall ball h hn (he.trans (min_le_left _ _))
-  have hb : 16 * Real.sqrt N * a₈ ≤ K.a₁v := by
-    rw [mul_comm, ← le_div_iff₀ (by positivity : 0 < 16 * Real.sqrt N)]
-    exact (min_le_right _ _).trans (min_le_right _ _)
+  have hb : 16 * a₈ ≤ K.a₁v :=
+    (le_div_iff₀' (by norm_num)).1 ((min_le_right _ _).trans (min_le_right _ _))
   refine realisesBlockField_of_criticalBall h hn (by linarith [(le_min_iff.mp he).2]) hb
     ((min_le_right _ _).trans (min_le_left _ _)) (min_le_left _ _) hd A ?_
   intro B hB hb'
@@ -322,7 +318,7 @@ theorem exists_realisesBlockField [NeZero N] {r : ℝ}
 /-- **The chart at positive order** ([WL] `sec:localisation-expansion` (a′),
 Core `prop:parameter-field`, `prop:action-fluctuation`, `thm:background-field`(iii)).
 Upstream's `parameter_field` gives `c₁₂`, `C₁₉` only after the walk exponent `mM` is fixed.
-Choose the critical exponent above the cutoff of `exists_analyticLocalisationChart_at`
+Choose the critical exponent above the cutoff of `exists_analyticLocalisationChart`
 before `K`, `eMc` and the step. The data also ensure the separation for that exponent.
 The block-size data and threshold may depend on `K` and `eMc`.
 
@@ -341,8 +337,8 @@ theorem exists_stepLocalisationChart [NeZero N] [ConnectedSpace G.carrier] {r : 
             D.C₁₉ ≤ P.C₁₉ ∧ D.RealisesBlockField (P.forMatrices.moveRadius K κ₁) := by
   by_cases hodd : Odd L
   · let R₀ := Lattices.SeqDom.torus L hodd (by omega)
-    obtain ⟨w₀, hw₀⟩ := exists_analyticLocalisationChart_at hr hG R₀ hL
-    obtain ⟨w, ρ, hw, hs⟩ := exists_criticalBall hG R₀ w₀
+    obtain ⟨w₀, hw₀⟩ := exists_analyticLocalisationChart hr hG R₀ hL
+    obtain ⟨w, ρ, hw, hs⟩ := exists_criticalBall hG L w₀
     obtain ⟨W, c, rfl, hc, hchart⟩ := hw₀ w hw
     choose a₈ d ha₈ hd hrealise using exists_realisesBlockField hr hG W hs
     let P : LocalisationNumbers G r L := {

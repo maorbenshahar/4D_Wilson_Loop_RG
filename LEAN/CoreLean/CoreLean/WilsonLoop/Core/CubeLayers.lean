@@ -36,6 +36,8 @@ fields uses (`def:treated-components`, `def:reduced-regions`, `lem:reduced-regio
   which contain or meet a cube of a box are boxes.
 * `CoreLean.WilsonLoop.Cubes.isSmall_iff_exists_subset_box`: `Cubes.IsSmall w` is lying in a box
   of side `w`; `Cubes.inShortBox_iff_isSmall`: lying in a short box is `Cubes.IsSmall (m - 1)`.
+* `CoreLean.WilsonLoop.Cubes.Near.exists_mem_enlarge_notMem`: a chain of cubes which leaves a set
+  passes the layer of cubes around it.
 * `CoreLean.WilsonLoop.CubeGrid.distGE_unionSites_enlargeIter`,
   `CoreLean.WilsonLoop.CubeGrid.distGE_unionSites_shrink`: `r` layers of cubes of side `s`
   separate by the distance `r s`.
@@ -292,6 +294,22 @@ theorem IsBox.shrink {X : Finset (Fin 4 → ZMod m)} (hX : IsBox X) : IsBox (shr
     simpa using mem_box.1 (h _ hnear) μ
   · intro h c' hc'
     exact mem_box.2 fun μ ↦ (hbt μ (y μ)).2 (h μ) _ (near_iff'.1 hc' μ)
+
+/-! ### The layer of cubes around a set -/
+
+/-- **A chain of cubes which leaves a set `S` passes a cube of `S^∼ \ S`**: if `c ∈ S` and `c' ∉ S`
+are at distance at most `r`, there is one at distance at most `r` from `c'`. -/
+theorem Near.exists_mem_enlarge_notMem {r : ℕ} {c c' : Fin 4 → ZMod m}
+    {S : Finset (Fin 4 → ZMod m)} (h : Near r c c') (hc : c ∈ S) (hc' : c' ∉ S) :
+    ∃ q ∈ enlarge S, q ∉ S ∧ Near r q c' := by
+  induction r generalizing c' with
+  | zero => exact absurd (near_zero.1 h ▸ hc) hc'
+  | succ r ih =>
+    obtain ⟨d, hcd, hd⟩ := h.exists_mid
+    by_cases hdS : d ∈ S
+    · exact ⟨c', mem_enlarge.2 ⟨d, hdS, hd⟩, hc', near_refl _ _⟩
+    · obtain ⟨q, hq, hqS, hqd⟩ := ih hcd hdS
+      exact ⟨q, hq, hqS, hqd.trans hd⟩
 
 end Cubes
 

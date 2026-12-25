@@ -38,6 +38,8 @@ the critical fields of `𝔘_W(B₃ a^v_1)` form a closed set (`isClosed_regular
   deviations of `U_{n,Z}` are continuous where it is defined.
 * `CoreLean.WilsonLoop.CubeTestParams.isFreeMinimiserContinuous`: `U_{n,Z}` is continuous up to
   gauge where it is defined, from `isClosed_setOf_isFreeDefined` and the last statement.
+* `CoreLean.WilsonLoop.DomainSeq.MinimiserUniquenessHyp.measurable_freeMinimiser`: `U_{n,Z}` is a
+  Borel function of the field.
 
 ## Implementation notes
 
@@ -187,6 +189,17 @@ theorem isFreeMinimiserContinuous {B₃ : ℝ}
   continuousOn_plaqDev := P.continuousOn_plaqDev_freeMinimiser 𝔱 n hn Z H
 
 end CubeTestParams
+
+/-- **`U_{n,Z}` is a Borel function of the field** (`CubeTestParams.measurable_freeMinimiser`) under
+the uniqueness hypotheses of `thm:minimiser` on `Z` (Core, `sec:free-data`). -/
+theorem DomainSeq.MinimiserUniquenessHyp.measurable_freeMinimiser [NeZero N] {G : GaugeGroup N}
+    [CompactSpace G.carrier] {C : CubeSystem} {P : CubeTestParams C G} {n : ℕ} {hn : n ≤ C.k}
+    {Z : Finset (Site C.size)} {B₃ : ℝ}
+    (H : (P.freeSeq n hn Z).MinimiserUniquenessHyp P.hr Z P.hG P.a₀v P.a₁v B₃)
+    (𝔱 : TransportRule G C.toScales) : Measurable (P.freeMinimiser 𝔱 n hn Z) :=
+  P.measurable_freeMinimiser 𝔱 n hn Z H.two_mul_L_le H.containsLayerBlocks H.containsΩOneBonds
+    H.minimalOrbit H.a₁v_nonneg fun W ↦
+      constraintSet_subset_avgDomainOn H.two_mul_L_le H.containsLayerBlocks H.a₀v_nonneg H.a₀v_le W
 
 end WilsonLoop
 

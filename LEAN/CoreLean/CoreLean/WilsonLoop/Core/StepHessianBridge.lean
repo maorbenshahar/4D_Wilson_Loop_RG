@@ -44,6 +44,8 @@ have the same compression to the `𝔤^c`-valued forms as soon as their pairings
   in `G` and a real spacing.
 * `WilsonLoop.pair1_valForm1L2_hessLin`: `⟨val f, Δ(U) val g⟩_a = a² ⟪f, 𝐇 g⟫` at a configuration
   in `G`.
+* `WilsonLoop.half_pairForm1_defect1_valForm1L2`: `½ ⟨X_λ(A), j⟩_a = a⁴ T(j, λ, A)` for `𝔤`-valued
+  forms at a configuration in `G`.
 * `PairConcrete.Data.piF1_gaugeInvariantHessian_valForm1L2`: **the complex `h` is `a₀⁻² h`** on
   the `𝔤`-valued forms.
 * `PairConcrete.Data.piF1_hessianDifference_valForm1L2`: **the complex `K(U, j)` is
@@ -213,6 +215,24 @@ theorem pair1_valForm1L2_hessLin (hU : LatticeKappa.IsGField G U) (a : ℝ) (ha 
   rw [← mul_one (a : ℂ), pair1_mul_spacing, hessOp_mul_spacing, pair1_smul_right, h1, mul_one]
   field_simp
 
+omit [NeZero N] in
+/-- **The complex form `½ ⟨X_λ(A), j⟩_a` is `a⁴` times the real form `T(j, λ, A)`** on the
+`𝔤`-valued forms (Supplement `S-eq:hessian-defect`), at a configuration with values in `G` on any
+lattice: the gauge defect of `𝔤`-valued forms is `𝔤`-valued (`defect1_mem_lie`). -/
+theorem half_pairForm1_defect1_valForm1L2 (hU : LatticeKappa.IsGField G U) (a : ℂ)
+    (j : LieSpace.L2 hG (Fin 4 × Site n)) (l : LieSpace.L2 hG (Site n))
+    (A : LieSpace.L2 hG (Fin 4 × Site n)) :
+    2⁻¹ * ConcretePairing.pairForm1 a
+        (PairConcrete.defect1 U (LieSpace.valL2 hG _ l) (LieSpace.valForm1L2 hG _ A))
+        (LieSpace.valForm1L2 hG _ j) =
+      a ^ 4 * (hessianDefectForm hG U j l A : ℂ) := by
+  have hX := LieSpace.valForm1L2_projForm1L2_of_mem (hG := hG) (PairConcrete.defect1_mem_lie hG hU
+    (LieSpace.valL2_apply_mem l) (LieSpace.valForm1L2_apply_mem A))
+  rw [ConcretePairing.pairForm1_apply, ← hX, LieSpace.pair1_valForm1L2, hessianDefectForm_apply,
+    inner_hessianDefect, gaugeDefectL2_apply]
+  push_cast
+  ring
+
 end WilsonLoop
 
 namespace PairConcrete.Data
@@ -292,12 +312,8 @@ theorem hessianDefectForm_valForm1L2 (hU : LatticeKappa.IsGField G d.U)
     d.hessianDefectForm (LieSpace.valForm1L2 hG _ j) (LieSpace.valL2 hG _ l)
         (LieSpace.valForm1L2 hG _ A) =
       aC S ^ 4 * (WilsonLoop.hessianDefectForm hG d.U j l A : ℂ) := by
-  have hX := LieSpace.valForm1L2_projForm1L2_of_mem (hG := hG)
-    (defect1_mem_lie hG hU (LieSpace.valL2_apply_mem l) (LieSpace.valForm1L2_apply_mem A))
-  rw [hessianDefectForm_apply, pairForm1_apply, ← hX, LieSpace.pair1_valForm1L2,
-    WilsonLoop.hessianDefectForm_apply, inner_hessianDefect, gaugeDefectL2_apply]
-  push_cast
-  ring
+  rw [hessianDefectForm_apply]
+  exact half_pairForm1_defect1_valForm1L2 hG hU _ j l A
 
 omit [NeZero N] in
 /-- **The form of `S-eq:hessian-difference` of the step is `a₀⁵` times the real one** on the

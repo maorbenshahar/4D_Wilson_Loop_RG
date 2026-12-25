@@ -1,0 +1,177 @@
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.ConstrainedPseudoInverse
+
+/-!
+# Families with a bounded derivative at a point
+
+`HasFDerivBound f K x` says that `f` is differentiable at `x`, over `ℝ`, with a derivative of norm
+at most `K`. For families of operators depending on a parameter the rules of this file bound the
+derivatives of composites, adjoints, pseudo-inverses and of the operators of a constrained
+minimisation by those of the factors: a bound which is uniform in the dimensions passes to the
+operators built from the factors, without a new computation for each.
+
+## Main definitions
+
+* `HasFDerivBound f K x`.
+
+## Main statements
+
+* `HasFDerivBound.add`, `.sub`, `.neg`, `.const_smul`, `.clm_comp`, `.adjoint`: the algebraic
+  rules; `.clm_comp` uses bounds of the norms of the two factors at the point.
+* `HasFDerivBound.pinv`, `.dualConstraint`, `.pinv_comp_adjoint_pinv`, `.constrainedCov`,
+  `.ringInverse_adjoint_comp_self`: the rules for coercive families.
+-/
+
+@[expose] public section
+
+open ContinuousLinearMap
+
+noncomputable section
+
+variable {V F : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedAddCommGroup F]
+  [NormedSpace ℝ F]
+
+/-- **`f` is differentiable at `x`, with a derivative of norm at most `K`.** -/
+structure HasFDerivBound (f : V → F) (K : ℝ) (x : V) : Prop where
+  differentiableAt : DifferentiableAt ℝ f x
+  norm_fderiv_le : ‖fderiv ℝ f x‖ ≤ K
+
+namespace HasFDerivBound
+
+variable {f g : V → F} {K K' : ℝ} {x : V}
+
+theorem nonneg (hf : HasFDerivBound f K x) : 0 ≤ K :=
+  (norm_nonneg _).trans hf.norm_fderiv_le
+
+theorem norm_fderiv_apply_le (hf : HasFDerivBound f K x) (v : V) :
+    ‖fderiv ℝ f x v‖ ≤ K * ‖v‖ :=
+  (fderiv ℝ f x).le_of_opNorm_le hf.norm_fderiv_le v
+
+/-- The bound from that of the values of the derivative. -/
+theorem of_forall_norm_le (hK : 0 ≤ K) (hf : DifferentiableAt ℝ f x)
+    (h : ∀ v, ‖fderiv ℝ f x v‖ ≤ K * ‖v‖) : HasFDerivBound f K x :=
+  ⟨hf, ContinuousLinearMap.opNorm_le_bound _ hK h⟩
+
+theorem mono (hf : HasFDerivBound f K x) (h : K ≤ K') : HasFDerivBound f K' x :=
+  ⟨hf.differentiableAt, hf.norm_fderiv_le.trans h⟩
+
+theorem congr (hf : HasFDerivBound f K x) (h : g =ᶠ[nhds x] f) : HasFDerivBound g K x :=
+  ⟨hf.differentiableAt.congr_of_eventuallyEq h, by rw [h.fderiv_eq]; exact hf.norm_fderiv_le⟩
+
+theorem const (c : F) (x : V) : HasFDerivBound (fun _ ↦ c) 0 x :=
+  ⟨differentiableAt_const c, by simp⟩
+
+theorem add (hf : HasFDerivBound f K x) (hg : HasFDerivBound g K' x) :
+    HasFDerivBound (fun y ↦ f y + g y) (K + K') x :=
+  ⟨hf.differentiableAt.add hg.differentiableAt, by
+    rw [fderiv_fun_add hf.differentiableAt hg.differentiableAt]
+    exact (norm_add_le _ _).trans (add_le_add hf.norm_fderiv_le hg.norm_fderiv_le)⟩
+
+theorem sub (hf : HasFDerivBound f K x) (hg : HasFDerivBound g K' x) :
+    HasFDerivBound (fun y ↦ f y - g y) (K + K') x :=
+  ⟨hf.differentiableAt.sub hg.differentiableAt, by
+    rw [fderiv_fun_sub hf.differentiableAt hg.differentiableAt]
+    exact (norm_sub_le _ _).trans (add_le_add hf.norm_fderiv_le hg.norm_fderiv_le)⟩
+
+theorem const_smul {R : Type*} [NormedField R] [NormedSpace R F] [SMulCommClass ℝ R F]
+    (hf : HasFDerivBound f K x) (c : R) : HasFDerivBound (fun y ↦ c • f y) (‖c‖ * K) x :=
+  ⟨hf.differentiableAt.const_smul c, by
+    rw [fderiv_fun_const_smul hf.differentiableAt, norm_smul]
+    exact mul_le_mul_of_nonneg_left hf.norm_fderiv_le (norm_nonneg c)⟩
+
+section Operators
+
+variable {𝕜 E G H : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
+  [NormedAddCommGroup G] [InnerProductSpace 𝕜 G] [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+  [NormedSpace ℝ G] [IsScalarTower ℝ 𝕜 G] [NormedSpace ℝ H] [IsScalarTower ℝ 𝕜 H]
+
+/-- **The product rule**: `‖(A B)'‖ ≤ ‖A‖ ‖B'‖ + ‖A'‖ ‖B‖`. -/
+theorem clm_comp {A : V → G →L[𝕜] H} {B : V → E →L[𝕜] G} {a b : ℝ} (hA : HasFDerivBound A K x)
+    (hB : HasFDerivBound B K' x) (ha : ‖A x‖ ≤ a) (hb : ‖B x‖ ≤ b) :
+    HasFDerivBound (fun y ↦ A y ∘L B y) (a * K' + K * b) x := by
+  have ha0 := (norm_nonneg _).trans ha
+  have hb0 := (norm_nonneg _).trans hb
+  refine of_forall_norm_le (add_nonneg (mul_nonneg ha0 hB.nonneg) (mul_nonneg hA.nonneg hb0))
+    (hA.differentiableAt.clm_comp_restrictScalars hB.differentiableAt) fun v ↦ ?_
+  refine (norm_fderiv_clm_comp_restrictScalars_apply_le hA.differentiableAt hB.differentiableAt
+    v).trans ?_
+  have h₁ := mul_le_mul ha (hB.norm_fderiv_apply_le v) (norm_nonneg _) ha0
+  have h₂ := mul_le_mul (hA.norm_fderiv_apply_le v) hb (norm_nonneg _)
+    (mul_nonneg hA.nonneg (norm_nonneg v))
+  linarith
+
+variable [NormedSpace ℝ E] [IsScalarTower ℝ 𝕜 E]
+
+theorem adjoint [CompleteSpace E] [CompleteSpace G] {A : V → E →L[𝕜] G}
+    (hA : HasFDerivBound A K x) :
+    HasFDerivBound (fun y ↦ ContinuousLinearMap.adjoint (A y)) K x :=
+  of_forall_norm_le hA.nonneg hA.differentiableAt.adjoint fun v ↦ by
+    rw [fderiv_adjoint_apply, LinearIsometryEquiv.norm_map]
+    exact hA.norm_fderiv_apply_le v
+
+variable [FiniteDimensional 𝕜 E] [CompleteSpace E] [FiniteDimensional 𝕜 G] [CompleteSpace G]
+  [FiniteDimensional 𝕜 H] [CompleteSpace H]
+
+/-- `‖(A⁺)'‖ ≤ 2 c⁻² ‖A'‖` for a coercive `A`. -/
+theorem pinv {A : V → E →L[𝕜] G} (hA : HasFDerivBound A K x) {c : ℝ} (hc : 0 < c)
+    (hAc : ∀ y, c * ‖y‖ ≤ ‖A x y‖) : HasFDerivBound (fun y ↦ (A y).pinv) (2 * c⁻¹ ^ 2 * K) x :=
+  of_forall_norm_le (mul_nonneg (by positivity) hA.nonneg)
+    (hA.differentiableAt.pinv (injective_of_forall_mul_norm_le hc hAc)) fun v ↦ by
+      refine (norm_fderiv_pinv_le hc hA.differentiableAt hAc v).trans ?_
+      rw [mul_assoc _ K]
+      exact mul_le_mul_of_nonneg_left (hA.norm_fderiv_apply_le v) (by positivity)
+
+/-- `‖((A^* A)⁻¹)'‖ ≤ 4 c⁻³ ‖A'‖` for a coercive `A`. -/
+theorem ringInverse_adjoint_comp_self {A : V → E →L[𝕜] G} (hA : HasFDerivBound A K x) {c : ℝ}
+    (hc : 0 < c) (hAc : ∀ y, c * ‖y‖ ≤ ‖A x y‖) :
+    HasFDerivBound (fun y ↦ Ring.inverse (ContinuousLinearMap.adjoint (A y) ∘L A y))
+      (4 * c⁻¹ ^ 3 * K) x := by
+  have hi := injective_of_forall_mul_norm_le hc hAc
+  have h : (fun s ↦ Ring.inverse (ContinuousLinearMap.adjoint (A s) ∘L A s)) =ᶠ[nhds x]
+      fun s ↦ (A s).pinv ∘L ContinuousLinearMap.adjoint (A s).pinv := by
+    filter_upwards [hA.differentiableAt.continuousAt.eventually_mem (isOpen_injective.mem_nhds hi)]
+      with s hs
+    exact ContinuousLinearMap.ringInverse_adjoint_comp_self hs
+  have hp := hA.pinv hc hAc
+  exact ((hp.clm_comp hp.adjoint (norm_pinv_le hc hAc) (norm_adjoint_pinv_le hc hAc)).congr
+    h).mono (le_of_eq (by ring))
+
+/-- `‖(B⁺ (S⁺)^*)'‖ ≤ 2 c⁻² κ⁻¹ ‖B'‖ + 2 c⁻¹ κ⁻² ‖S'‖` for coercive `B` and `S`. -/
+theorem pinv_comp_adjoint_pinv {B : V → E →L[𝕜] G} {S : V → H →L[𝕜] G}
+    (hB : HasFDerivBound B K x) (hS : HasFDerivBound S K' x) {c κ : ℝ} (hc : 0 < c)
+    (hBc : ∀ y, c * ‖y‖ ≤ ‖B x y‖) (hκ : 0 < κ) (hSc : ∀ z, κ * ‖z‖ ≤ ‖S x z‖) :
+    HasFDerivBound (fun y ↦ (B y).pinv ∘L ContinuousLinearMap.adjoint (S y).pinv)
+      (2 * c⁻¹ ^ 2 * κ⁻¹ * K + 2 * c⁻¹ * κ⁻¹ ^ 2 * K') x :=
+  ((hB.pinv hc hBc).clm_comp (hS.pinv hκ hSc).adjoint (norm_pinv_le hc hBc)
+    (norm_adjoint_pinv_le hκ hSc)).mono (le_of_eq (by ring))
+
+/-- `‖C'‖ ≤ 4 c⁻³ ‖B'‖ + 2 c⁻² κ⁻¹ ‖S'‖` for `C = B⁺ (1 - S S⁺) (B⁺)^*`. -/
+theorem constrainedCov {B : V → E →L[𝕜] G} {S : V → H →L[𝕜] G}
+    (hB : HasFDerivBound B K x) (hS : HasFDerivBound S K' x) {c κ : ℝ} (hc : 0 < c)
+    (hBc : ∀ y, c * ‖y‖ ≤ ‖B x y‖) (hκ : 0 < κ) (hSc : ∀ z, κ * ‖z‖ ≤ ‖S x z‖) :
+    HasFDerivBound (fun y ↦ (B y).constrainedCov (S y))
+      (4 * c⁻¹ ^ 3 * K + 2 * c⁻¹ ^ 2 * κ⁻¹ * K') x := by
+  have hP := (hS.differentiableAt.hasFDerivAt.comp_pinv
+    (injective_of_forall_mul_norm_le hκ hSc)).differentiableAt.const_sub (.id 𝕜 G)
+  have hB' := hB.differentiableAt.pinv (injective_of_forall_mul_norm_le hc hBc)
+  refine of_forall_norm_le (add_nonneg (mul_nonneg (by positivity) hB.nonneg)
+    (mul_nonneg (by positivity) hS.nonneg))
+    (hB'.clm_comp_restrictScalars (hP.clm_comp_restrictScalars hB'.adjoint)) fun v ↦ ?_
+  refine (norm_fderiv_constrainedCov_le hc hB.differentiableAt hBc hκ hS.differentiableAt hSc
+    v).trans ?_
+  rw [add_mul, mul_assoc _ K, mul_assoc _ K']
+  exact add_le_add (mul_le_mul_of_nonneg_left (hB.norm_fderiv_apply_le v) (by positivity))
+    (mul_le_mul_of_nonneg_left (hS.norm_fderiv_apply_le v) (by positivity))
+
+omit [FiniteDimensional 𝕜 H] in
+/-- `‖S'‖ ≤ 2 c⁻² q ‖B'‖ + c⁻¹ ‖Q'‖` for the dual constraint `S = (Q B⁺)^*`, `‖Q‖ ≤ q`. -/
+theorem dualConstraint {B : V → E →L[𝕜] G} {Q : V → E →L[𝕜] H} (hB : HasFDerivBound B K x)
+    (hQ : HasFDerivBound Q K' x) {c q : ℝ} (hc : 0 < c) (hBc : ∀ y, c * ‖y‖ ≤ ‖B x y‖)
+    (hq : ‖Q x‖ ≤ q) :
+    HasFDerivBound (fun y ↦ (B y).dualConstraint (Q y)) (2 * c⁻¹ ^ 2 * q * K + c⁻¹ * K') x :=
+  (hQ.clm_comp (hB.pinv hc hBc) hq (norm_pinv_le hc hBc)).adjoint.mono (le_of_eq (by ring))
+
+end Operators
+
+end HasFDerivBound

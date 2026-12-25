@@ -17,7 +17,8 @@ with `Δ_j` the form of the level on the transverse fields, the Schur complement
 fixed transverse space `T₀ = (ran D̄₀)^⊥` of `U = 1`.  At the top level the transverse form at
 the trivial background has a lower bound proportional to `|p̂'|²` on the transverse fields
 (`S-prop:top-level` (c)). The resulting inverse-square bound on the propagator is part of
-`ZeroCouplingSetting.eventually_hasTopLevelBounds` in `Core/LevelSplitBounds.lean`.
+`ZeroCouplingSetting.eventually_hasTopFibreProductBoundAlong_levelSplitFormFamily` in
+`Core/LevelSplitBounds.lean`.
 The symbol itself is constructed in `Core/LevelSplitSymbol.lean` by
 `ZeroCouplingSetting.eventually_exists_isTorusSymbolAlong_levelSplitIntegrand`.
 

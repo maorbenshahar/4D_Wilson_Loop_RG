@@ -178,7 +178,7 @@ theorem eventually_hasTopFibreProductBoundAlong_levelSplitProjFamily [ConnectedS
   obtain ⟨C, hC, hD⟩ := hD
   obtain ⟨A, ha, hadj⟩ := exists_norm_adjoint_top_le (G := G) (L := L)
   let H := 1 + A * (π ^ 2 / 4)
-  let B := (π * √(Fintype.card (Fin 4))) ^ (2 : ℝ)
+  let B := (π * 2) ^ (2 : ℝ)
   refine ⟨B * (H ^ 2 * C ^ 2 * A * (π ^ 2 / 4)), fun n ↦ ?_⟩
   obtain ⟨d, hd, hb, hv⟩ := hD n
   have ht := hb.adjoint ha (hadj n)
@@ -194,7 +194,8 @@ theorem eventually_hasTopFibreProductBoundAlong_levelSplitProjFamily [ConnectedS
     rw [Ring.inverse_one]
     refine le_trans (b := (1 : ℝ)) (ContinuousLinearMap.opNorm_le_bound _ zero_le_one
       fun v ↦ by simp) ?_
-    simpa [B] using rpow_neg_momentumDist_le_mul_rpow_neg hq (show (0 : ℝ) ≤ 2 by norm_num)
+    simpa [B, show √4 = 2 by norm_num] using
+      rpow_neg_momentumDist_le_mul_rpow_neg hq (show (0 : ℝ) ≤ 2 by norm_num)
   · intro q p hx
     refine VertexSymbols.hasTopVertexBoundsAt_compressedProjection hb ht ?_
       (fun _ hq ↦ P.norm_one_sub_levelRangeProjSymbol_top_le n ha (hadj n) hq)

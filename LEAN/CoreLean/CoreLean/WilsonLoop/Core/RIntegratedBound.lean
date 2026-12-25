@@ -10,11 +10,12 @@ public import CoreLean.WilsonLoop.Core.ROperationTestBound
 A part of the operation `𝐑` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`,
 `def:r-operation`) on a term `τ_t`, with the old fields of the first class integrated out, is the
 term `rCoreTerm` of `Core/RIntegratedCoreTerm.lean`.  If the integrand of `τ_t` is dominated by the
-tests of a fresh density (`CoreTerm.freshTest`), the new integrand is dominated by the new test
+tests of a fresh density (`CoreTerm.HasFreshTests`), the new integrand is dominated by the new test
 function `χ_n(Ω'_n)` ("`Φ` is bounded" at the next order, `def:density`(iv)).  The new integrand
 contains the densities `w^r_X/𝒩^r_X` of the boxes of the first class, which are bounded only at the
-fields of `prop:box-denominator` (`Label.HasBoxDensityBound`, `exists_hasBoxDensityBound`); where
-the old integrand and the factors `Π^Θ_X` do not vanish, the new field is such a field.
+fields of `prop:box-denominator` (`Label.HasBoxDensityBound`,
+`MinimiserConstants.HasBoxDensityThresholds`); where the old integrand and the factors `Π^Θ_X` do
+not vanish, the new field is such a field.
 
 ## Main statements
 
@@ -90,14 +91,14 @@ dominated by the tests of a fresh density, a choice which treats small and old c
 reading the tests of the constants, a bound `k` of the densities of the boxes of the first class at
 the fields of `prop:box-denominator`, and a bound `m` of the masses of the integrals over the first
 class. -/
-theorem isBigO_integrand_rCoreTerm (h : t.integrand =O[⊤] t.freshTest c P.toOperationParams)
+theorem isBigO_integrand_rCoreTerm (h : t.HasFreshTests c P.toOperationParams)
     (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (hρ : ρ.TreatsSmallOld P.toOperationParams)
     (ht : t.HasStageField P 𝔫) (hD : ∀ X : ρ.first, (D.firstIntegral X.2).IsOverSlab)
     (hk : t.label.HasBoxDensityBound P 𝔫 r s ρ.first k) {m : ℝ≥0}
     (hm : ∀ X : ρ.first, ∀ W, (D.firstIntegral X.2).mass W ≤ m) :
     (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).integrand =O[⊤]
       (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).testFunction c := by
-  obtain ⟨M, hM₀, hM⟩ := h.exists_pos
+  obtain ⟨M, hM₀, hM⟩ := h.isBigO.exists_pos
   rw [isBigOWith_top] at hM
   obtain ⟨B, hB⟩ := t.bddAbove_range_rDecompositionWeight P hL 𝔫 r s ρ.treated
   set K := max k 0 ^ #ρ.first
@@ -120,11 +121,10 @@ theorem isBigO_integrand_rCoreTerm (h : t.integrand =O[⊤] t.freshTest c P.toOp
   have hfresh := t.freshTest_mem_Icc (c := c) P.toOperationParams x
   have hMx := hM x
   rw [Real.norm_of_nonneg hfresh.1] at hMx
-  have htest : t.freshTest c P.toOperationParams x ≠ 0 := fun h0 ↦
-    hΦ (norm_le_zero_iff.1 (by simpa [h0] using hMx))
   have hbox : t.label.rBoxDensity P 𝔫 r s ρ.first (D.rBlock y) ≤ K :=
     Label.rBoxDensity_le (le_max_right k 0) fun X hX ↦ (hk X hX _
-      (isBoxTested_rBlock h𝔫 hρ ht hD hβ hΦ htest hw₁ (ρ.first_subset hX))).trans (le_max_left _ _)
+      (isBoxTested_rBlock h𝔫 hρ ht hD hβ hΦ (h.freshTest_ne_zero x hΦ) hw₁
+        (ρ.first_subset hX))).trans (le_max_left _ _)
   have hnew := c.historyTests.le_labelTest_rLabel hρ (C.lt_L_mul_R_of_le_L hL n)
     (V := D.rBlock y) (V' := t.toBlock x) fun b hb ↦ (D.toBlock_oldPoint_eq hD y β hβ
       fun X hX hbX ↦ hb (Scales.bondsMeeting_mono (subset_biUnion_of_mem _ hX) hbX)).symm
@@ -166,7 +166,7 @@ theorem IsConstruction.exists_forall_mass_le (h : D.IsConstruction hL 𝔫 s)
 `thm:r-operation`(v), `lem:box-tests`, `def:density`(iv)): `isBigO_integrand_rCoreTerm` for the
 integrals of the construction. -/
 theorem IsConstruction.isBigO_integrand_rCoreTerm (hc : D.IsConstruction hL 𝔫 s)
-    (h : t.integrand =O[⊤] t.freshTest c P.toOperationParams)
+    (h : t.HasFreshTests c P.toOperationParams)
     (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (hρ : ρ.TreatsSmallOld P.toOperationParams)
     (ht : t.HasStageField P 𝔫) (hk : t.label.HasBoxDensityBound P 𝔫 r s ρ.first k) :
     (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).integrand =O[⊤]

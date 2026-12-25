@@ -216,6 +216,20 @@ theorem eventually_tendsto_Mpow_chainLandauConfig [ConnectedSpace G.carrier] :
   have h := (hM σ w).tendsto.comp ht
   rwa [hM1] at h
 
+omit [NeZero N] in
+/-- **The plaquettes of the configurations near `1` are near `1`**: they are continuous functions
+of the configuration, on the finitely many plaquettes of the torus. -/
+theorem eventually_hs_plaq_sub_one_le_nhds_one {n : ℕ} [NeZero n] {c : ℝ} (hc : 0 < c) :
+    ∀ᶠ V in 𝓝 (1 : Config N n), ∀ μ ν z, hs (((plaq V μ ν z : GLN) : Mat) - 1) ≤ c := by
+  have hcont : ∀ μ ν z, Continuous fun V : Config N n ↦
+      hs (((plaq V μ ν z : GLN) : Mat) - 1) := fun μ ν z ↦
+    continuous_hs.comp ((Units.continuous_val.comp (RetainedUnit.continuous_hol _)).sub
+      continuous_const)
+  exact eventually_all.2 fun μ ↦ eventually_all.2 fun ν ↦ eventually_all.2 fun z ↦
+    ((hcont μ ν z).continuousAt.eventually (gt_mem_nhds (by
+      simpa only [plaq_one, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero] using hc))).mono
+        fun _ ↦ le_of_lt
+
 open SequenceIndex RetainedVariational in
 /-- **The plaquettes of the averaged configurations of `U(B)` tend to `1` as `B → 0`** (the
 paragraph before Supplement `S-lem:top-taylor`; Core `lem:average-domain`(ii)): in the regime, on
@@ -223,22 +237,14 @@ every torus of the chain for the step `n + 1`, for every level `i ≤ n + 1` and
 plaquettes of the averaged configuration `M^i(U(B))` are within `c` of `1` for the real fields
 `B` of `T^{(n+1)}` near `0`: the averaged configurations tend to `1`
 (`eventually_tendsto_Mpow_chainLandauConfig`) and the plaquettes are continuous in the
-configuration. -/
+configuration (`eventually_hs_plaq_sub_one_le_nhds_one`). -/
 theorem eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ, ∀ i ≤ n + 1, ∀ c > (0 : ℝ),
       ∀ᶠ B in 𝓝 0, ∀ μ ν z, hs (((plaq (Mpow (P.chainScales n m).blockRadius
         (P.chainScales n m).mT (P.chainScales n m).k (Average.InBall P.r) Average.logU
           (P.towerConfig n m (P.chainLandauConfig n m B)) i) μ ν z : GLN) : Mat) - 1) ≤ c := by
   filter_upwards [eventually_tendsto_Mpow_chainLandauConfig] with P hM n m i hi c hc
-  have hcont : ∀ μ ν z, Continuous fun V : Config N (P.levelSize n m i) ↦
-      hs (((plaq V μ ν z : GLN) : Mat) - 1) := fun μ ν z ↦
-    continuous_hs.comp ((Units.continuous_val.comp (RetainedUnit.continuous_hol _)).sub
-      continuous_const)
-  filter_upwards [(hM n m i hi).eventually (eventually_all.2 fun μ ↦ eventually_all.2 fun ν ↦
-    eventually_all.2 fun z ↦ (hcont μ ν z).continuousAt.eventually (gt_mem_nhds (by
-      simpa only [plaq_one, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero] using hc)))]
-    with B hB μ ν z
-  exact (hB μ ν z).le
+  exact (hM n m i hi).eventually (eventually_hs_plaq_sub_one_le_nhds_one hc)
 
 /-- **The composite of the steps of the levels at `U(B)` is the compression of `L^{2j} Q_j(U(B))`,
 for `B` near `0`** (Core `eq:composite-linear-part`, Supplement `S-sec:symbols`, "The operators", at

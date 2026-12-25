@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BlockFormInverseCompression
-public import CoreLean.WilsonLoop.Core.FullSeqOperatorsOne
+public import CoreLean.WilsonLoop.Core.FullSeqOperators
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
 
 /-!
@@ -12,7 +12,7 @@ At `U = 1`, the current `0` and on the torus, the real compression of the invers
 `(Q_ℝ (Δ_𝖺)_ℝ⁻¹ Q^*_ℝ)⁻¹` (`PairConcrete.Data.compressL2_blockFormInverse_one`).  On a full
 sequence of the order `p` (`Lattices.SeqDom.IsFull`) the average is that of the levels read on the
 bonds of the layers, `Q_ℝ = L^{-2p} Q̃` and `Q^*_ℝ = L^{2p} Q̃ᵀ` with the composite
-`Q̃ = Q̃_{p-1}(1) ⋯ Q̃_0(1)` of the steps of the levels (`Core/FullSeqOperatorsOne.lean`): the
+`Q̃ = Q̃_{p-1}(1) ⋯ Q̃_0(1)` of the steps of the levels (`Core/FullSeqOperators.lean`): the
 scalars cancel, and `(Q G_1 Q^*)⁻¹` is `(Q̃ (Δ_𝖺)_ℝ⁻¹ Q̃ᵀ)⁻¹` read on the bonds of the layers.  The
 weights `𝖺 a_c^{-2}` of the constraint are the constant `𝖺 a_p^{-2}`, so the operator
 `(Q G_1 Q^*)⁻¹ - 𝖺` of the first term of `eq:unit-form` is `(Q̃ (Δ_𝖺)_ℝ⁻¹ Q̃ᵀ)⁻¹ - 𝖺 a_p^{-2}`.
@@ -25,6 +25,8 @@ weights `𝖺 a_c^{-2}` of the constraint are the constant `𝖺 a_p^{-2}`, so t
   at `U = 1`, the current `0`, on the torus.
 * `Lattices.SeqDom.IsFull.compressL2_constraintMul`: **`𝖺 a_c^{-2} = 𝖺 a_p^{-2}`** on a full
   sequence.
+* `Lattices.SeqDom.IsFull.compressL2_blockOperator_eq_sub`: **the operator of the block term is
+  `(Q G_1 Q^*)⁻¹ - 𝖺 a_p^{-2}`** on a full sequence, at every pair.
 * `Lattices.SeqDom.IsFull.compressL2_blockOperator_one`:
   **`(Q G_1 Q^*)⁻¹ - 𝖺 = (Q̃ Δ_𝖺⁻¹ Q̃ᵀ)⁻¹ - 𝖺 a_p^{-2}`**.
 
@@ -77,7 +79,7 @@ include h
 full sequence of the order `p` (Core `def:landau-operators`(ii), (iv)), read on the bonds of the
 layers (`lbondL2`), with the composite `Q̃ = Q̃_{p-1}(1) ⋯ Q̃_0(1)` of the steps of the levels:
 `PairConcrete.Data.compressL2_blockFormInverse_one`, `Q_ℝ = L^{-2p} Q̃` and `Q^*_ℝ = L^{2p} Q̃ᵀ`
-(`compressL2_Qseq_one`, `compressL2_QseqStar_one_eq_smul_adjoint_comp`), and the inverse of a
+(`compressL2_Qseq_one`, `compressL2_QseqStar_eq`, `bondAverageL2_one`), and the inverse of a
 conjugate is the conjugate of the inverse (`LinearEquiv.ringInverse_conj`). -/
 theorem compressL2_blockFormInverse_one (hU : d.U = 1) (hJ : d.J = 0) (hΩ : d.ΩD = Set.univ)
     (hlog : d.log 1 = 0) :
@@ -87,7 +89,7 @@ theorem compressL2_blockFormInverse_one (hU : d.U = 1) (hJ : d.J = 0) (hΩ : d.�
             (DeltaA S hG d.inN d.log 1 d.aa Set.univ (aC_ne S))).restrictScalars ℝ))
           (seqComp (levelStep hG (hS S) S.mT S.k d.inN d.log 1) p)) := by
   rw [PairConcrete.Data.compressL2_blockFormInverse_one hG hU hJ hΩ hlog,
-    h.compressL2_Qseq_one hG hlog, h.compressL2_QseqStar_one_eq_smul_adjoint_comp hG hlog,
+    h.compressL2_Qseq_one hG hlog, h.compressL2_QseqStar_eq hG, h.bondAverageL2_one hG hlog,
     LinearMap.blockFormInverse, LinearMap.averageCovariance, ← LinearEquiv.ringInverse_conj]
   simp only [LinearMap.smul_comp, LinearMap.comp_smul, smul_smul,
     mul_inv_cancel₀ (L_pow_ne_zero S _), one_smul]
@@ -110,6 +112,17 @@ theorem compressL2_constraintMul :
     rfl
   rw [e, compressL2_mulW_const]
 
+/-- **The operator `(Q G_1 Q^*)⁻¹ - 𝖺` of the first term of Core `eq:unit-form` has the real
+compression `((Q G_1 Q^*)⁻¹)_ℝ - 𝖺 a_p^{-2}`** on a full sequence of the order `p`, at every pair
+(`compressL2_constraintMul`): the constraint subtracts a scalar. -/
+theorem compressL2_blockOperator_eq_sub :
+    compressL2 hG ((blockOperator hG S d).restrictScalars ℝ) =
+      compressL2 hG ((blockFormInverse hG S d).restrictScalars ℝ) -
+        (d.aa / sp S.L S.k p ^ 2) • LinearMap.id := by
+  rw [blockOperator, show (blockFormInverse hG S d - constraintMul S d).restrictScalars ℝ =
+      (blockFormInverse hG S d).restrictScalars ℝ - (constraintMul S d).restrictScalars ℝ from rfl,
+    compressL2_sub, h.compressL2_constraintMul hG]
+
 /-- **`(Q G_1 Q^*)⁻¹ - 𝖺 = (Q̃ (Δ_𝖺)_ℝ⁻¹ Q̃ᵀ)⁻¹ - 𝖺 a_p^{-2}`**, the operator of the first term of
 Core `eq:unit-form`, at `U = 1`, the current `0` and on the torus, on a full sequence of the order
 `p`, read on the bonds of the layers (`compressL2_blockFormInverse_one`,
@@ -122,11 +135,8 @@ theorem compressL2_blockOperator_one (hU : d.U = 1) (hJ : d.J = 0) (hΩ : d.ΩD 
             (DeltaA S hG d.inN d.log 1 d.aa Set.univ (aC_ne S))).restrictScalars ℝ))
           (seqComp (levelStep hG (hS S) S.mT S.k d.inN d.log 1) p) -
           (d.aa / sp S.L S.k p ^ 2) • LinearMap.id) := by
-  rw [blockOperator, show (blockFormInverse hG S d - constraintMul S d).restrictScalars ℝ =
-      (blockFormInverse hG S d).restrictScalars ℝ - (constraintMul S d).restrictScalars ℝ from rfl,
-    compressL2_sub,
-    h.compressL2_blockFormInverse_one hG hU hJ hΩ hlog, h.compressL2_constraintMul hG, map_sub,
-    map_smul, LinearEquiv.conj_id]
+  rw [h.compressL2_blockOperator_eq_sub hG, h.compressL2_blockFormInverse_one hG hU hJ hΩ hlog,
+    map_sub, map_smul, LinearEquiv.conj_id]
 
 end Lattices.SeqDom.IsFull
 

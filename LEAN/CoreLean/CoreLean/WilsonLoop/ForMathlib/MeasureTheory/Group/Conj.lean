@@ -20,10 +20,11 @@ Both have additive versions (`x ↦ g + x + -g`), as Mathlib's `integral_mul_lef
 ## Implementation notes
 
 A Mathlib candidate, for `Mathlib/MeasureTheory/Group/Integral.lean` (next to
-`MeasureTheory.integral_mul_left_eq_self`).  It is used for the normalisation of the group of the
-gauge transformations of one stage by the group of a later stage (Balaban Core,
-`lem:r-decomposition`, proof; `Label.integral_stageGaugeConj`).  The names avoid `conj`, which in
-Mathlib's `MeasureTheory.integral_conj` is the complex conjugation.
+`MeasureTheory.integral_mul_left_eq_self`).  It is the fact behind "conjugation by `ũ_j` preserves
+the lifted group at `i` and its Haar measure" in the proof of `lem:r-decomposition` of the Balaban
+Core; the present proof (`Core/StageAverageGauge.lean`) multiplies on the two sides by different
+elements and does not use it.  The names avoid `conj`, which in Mathlib's
+`MeasureTheory.integral_conj` is the complex conjugation.
 -/
 
 @[expose] public section

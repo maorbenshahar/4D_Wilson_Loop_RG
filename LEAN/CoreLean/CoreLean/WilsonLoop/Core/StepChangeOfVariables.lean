@@ -28,7 +28,9 @@ the reference field (`lem:old-tests`(ii)), and the constants are `e^{E₀} z^{(n
 
 * `CoreLean.WilsonLoop.HistoryTests.exp_stepConstant_mul_centralFactor_mul_stepJacobianRatio`:
   `e^{E₀} z^{(n)} 𝒥/𝒥|_{A=0} = g_n^{dim 𝔤 #𝖻^*} z_n^{-(L⁴-1)#Γ} 𝒥`.
-* `HistoryTests.setIntegral_eq_smul_setIntegral_stepScaledFluct`: the substitution `B̃ = g_n A`.
+* `HistoryTests.setIntegral_eq_smul_setIntegral_stepScaledFluct`,
+  `HistoryTests.setLIntegral_eq_mul_setLIntegral_stepScaledFluct`: the substitution `B̃ = g_n A`,
+  for integrals and for lower integrals.
 * `HistoryTests.StepIdentitySetting.isNearReference`: `lem:old-tests`(ii).
 * `StepIdentitySetting.IsNearReference.norm_val_logChart_le`: the logarithm of the deviation of a
   field near the reference field is at most `(π/2) C₁₂ ε_n`.
@@ -93,6 +95,20 @@ theorem setIntegral_eq_smul_setIntegral_stepScaledFluct {E : Type*} [NormedAddCo
         ∫ A in H.stepScaledFluct ℓ hLR Ω g ⁻¹' s, F (H.stepScaledFluct ℓ hLR Ω g A) := by
   rw [← ℓ.card_starBonds_stepCoordinateSets hLR Ω]
   exact setIntegral_eq_smul_setIntegral_smul_comp_equiv volume
+    (Equiv.subtypeEquivRight fun b ↦ by rw [ℓ.starBonds_stepCoordinateSets hLR Ω]) hg s F
+
+omit [CompactSpace G.carrier] in
+/-- **The substitution `B̃ = g_n A` for lower integrals**
+(`setIntegral_eq_smul_setIntegral_stepScaledFluct`). -/
+theorem setLIntegral_eq_mul_setLIntegral_stepScaledFluct {g : ℝ} (hg : 0 < g)
+    (s : Set ((ℓ.stepCoordinateSets hLR Ω).starBonds → LieSpace H.cubeTest.hG))
+    (F : ((ℓ.stepCoordinateSets hLR Ω).starBonds → LieSpace H.cubeTest.hG) → ℝ≥0∞) :
+    ∫⁻ B in s, F B =
+      ENNReal.ofReal (g ^ (#(C.stepStarBonds n hk ((C.r (n + 1) hk).unionSites Ω)) *
+          Module.finrank ℝ (LieSpace H.cubeTest.hG))) *
+        ∫⁻ A in H.stepScaledFluct ℓ hLR Ω g ⁻¹' s, F (H.stepScaledFluct ℓ hLR Ω g A) := by
+  rw [← ℓ.card_starBonds_stepCoordinateSets hLR Ω]
+  exact setLIntegral_eq_mul_setLIntegral_smul_comp_equiv volume
     (Equiv.subtypeEquivRight fun b ↦ by rw [ℓ.starBonds_stepCoordinateSets hLR Ω]) hg s F
 
 variable {W : Finset (Site C.size)} {V : Data G C.toScales} {ε a g : ℝ}

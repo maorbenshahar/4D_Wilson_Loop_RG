@@ -77,12 +77,12 @@ theorem curvatureNormSq_single_zero_single_one (t : ℝ) :
 `½ Σ_{μν} σ_{μν}(p) w̄^{μν} (w^{μν})ᵀ` of the curvature vectors `w^{μν}` (`curvatureVector`), with
 upstream's `σ_{μν}` (`MomentumSymbols.sigma r`) for `2r + 1 = L^k`, so that
 `star c ⬝ᵥ Δ̂_k(p) c = ½ Σ_{μν} σ_{μν}(p) |∂¹_μ c_ν - ∂¹_ν c_μ|²` (`minimalSymbol_form`).  This is
-the minimum of `MomentumSymbols.fibre_minimum` over one fibre.  That
-`⟨B^*, Δ_k B⟩ = |T^{(k)}| star b ⬝ᵥ Δ̂_k(p) b` for the plane wave `B = b e^{ip·y}`, the minimal form
-being that of our lattice, is owed: upstream's `MomentumTorus.minimal_form` proves Core
-`eq:minimal-form` on upstream's torus `Tor (NN r K)`, and the bridge to our lattice and the
-identification with the polarisation of the action (Core `lem:action-coefficient`(i)) are not yet
-Lean theorems. -/
+the minimum of `MomentumSymbols.fibre_minimum` over one fibre.  On a torus its form
+`symbolForm` is upstream's right side `MomentumTorus.rhs` of Core `eq:minimal-form`, and it is a
+lower bound of the action of every lift (`re_symbolForm_minimalSymbol_eq_rhs`,
+`Scales.re_symbolForm_minimalSymbol_levelAverage_le`, `Core/FineMinimiser.lean`).  The
+identification with the polarisation of the action (Core `lem:action-coefficient`(i)) is not yet a
+Lean theorem. -/
 def minimalSymbol (r : ℕ) (p : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 4) ℂ :=
   ∑ μ, ∑ ν, (sigma r μ ν p / 2) •
     vecMulVec (star (curvatureVector p μ ν)) (curvatureVector p μ ν)

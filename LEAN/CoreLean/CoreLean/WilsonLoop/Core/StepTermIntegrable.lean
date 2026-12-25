@@ -32,8 +32,9 @@ over the regions of the integrals of the norms of the new integrands by `∫ ‖
 * **Over the fields of the components** (Tonelli's theorem, `lintegral_prod_le`, and
   `DensityTerm.ComponentForm.lintegral_eq_lintegral_fibrePoint`), the new integrands of a term of a
   density have lower integrals of their norms summing to at most `∫⁻ ‖t.integrand‖`
-  (`CoreTerm.HasHistorySupport.sum_lintegral_enorm_stepTermIntegrand_le`), and each is integrable
-  when the old integrand is (`CoreTerm.HasHistorySupport.integrable_stepTermIntegrand`).
+  (`CoreTerm.HasHistorySupport.sum_lintegral_enorm_stepTermIntegrand_le`).  That each is integrable
+  when the old integrand is needs less, and is `CoreTerm.integrable_stepTermIntegrand`
+  (`Core/StepTermLintegral.lean`).
 
 ## Main statements
 
@@ -48,9 +49,8 @@ over the regions of the integrals of the norms of the new integrands by `∫ ‖
   region is the integral over the outer variable of the integrand of the new term.
 * `HistoryTests.StepIdentitySetting.sum_lintegral_enorm_stepTermIntegrand_le`: the bound at a
   fibre.
-* `CoreTerm.HasHistorySupport.sum_lintegral_enorm_stepTermIntegrand_le`,
-  `CoreTerm.HasHistorySupport.integrable_stepTermIntegrand`: the bound and the integrability for the
-  terms whose integrand is carried by the history set and the support of `χ_n(Ω_n)` (the terms of a
+* `CoreTerm.HasHistorySupport.sum_lintegral_enorm_stepTermIntegrand_le`: the bound for the terms
+  whose integrand is carried by the history set and the support of `χ_n(Ω_n)` (the terms of a
   density and those of the numerator).
 
 ## Implementation notes
@@ -556,35 +556,6 @@ theorem HasHistorySupport.sum_lintegral_enorm_stepTermIntegrand_le (hs : t.HasHi
   exact (T.componentFibre hT f φ).sum_lintegral_enorm_stepTermIntegrand_le hB hN hΛ hϑ ht'
     (f.measurable_fibreReducedIntegrand_right c φ).stronglyMeasurable ⟨M, fun _ ↦ hM _⟩ hφ
     (hreg.stepRegionRegular_componentFibre hs hf hT φ)
-
-/-- **The integrand of each new term is integrable** (Core, `lem:step-term`, `def:density`(iv) and
-`thm:inductive`(i) with its proof, "The positivity of the terms": the new terms are terms of
-`ϱ_{n+1}`, whose measures `F 𝐓_{n+1}` are finite for bounded Borel `F`), under the
-hypotheses of the identity of the step for a term
-(`HasHistorySupport.complexIntegral_eq_sum_complexIntegral_stepTerm`), for a set `𝖱` of cubes of
-`Ω^{∼-1}_{n+1}`: it is Borel (`measurable_stepTermIntegrand`), and the lower integral of its norm is
-at most that of the old integrand (`HasHistorySupport.sum_lintegral_enorm_stepTermIntegrand_le`),
-which is finite (`hint`). -/
-theorem HasHistorySupport.integrable_stepTermIntegrand (hs : t.HasHistorySupport c)
-    (hf : f.StateLocal) (hint : Integrable t.integrand t.measure)
-    (hΦb : ∃ M, ∀ x, ‖t.reducedIntegrand c x‖ ≤ M) (hΦu : f.IsStepGaugeInvariant c hk)
-    (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk)
-    (hT : T.HasReferenceFamilies) (hreg : t.StepDataRegular c T) {B : BoundaryChangeConstants}
-    (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
-    (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
-    (hΛ : ∀ Ω, T.ContainsBoundaryHull Ω)
-    (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)) {t' : ℝ≥0∞}
-    (ht' : t' ≤ c.historyTests.ϑ n) (Ω : t.label.newRegions hk) {R : Finset (C.s (n + 1) hk).Idx}
-    (hR : R ∈ (t.label.regionInnerCubes Ω).powerset) (Λ : Finset (C.r (n + 1) hk).Idx) :
-    Integrable (t.stepTermIntegrand c f T hT Ω R t' Λ) (t.stepTermMeasure c f T Ω R Λ) := by
-  refine ⟨(t.measurable_stepTermIntegrand c f T hT Ω R t' Λ hB hN (hΛ Ω)).aestronglyMeasurable,
-    lt_of_le_of_lt ?_ hint.2⟩
-  refine le_trans ?_
-    (hs.sum_lintegral_enorm_stepTermIntegrand_le hf hΦb hΦu T hT hreg hB hN hΛ hϑ ht')
-  refine le_trans ?_ (single_le_sum (fun _ _ ↦ (zero_le : (0 : ℝ≥0∞) ≤ _)) (mem_univ Ω))
-  refine le_trans ?_ (single_le_sum (fun _ _ ↦ (zero_le : (0 : ℝ≥0∞) ≤ _)) hR)
-  exact single_le_sum (f := fun Λ ↦ ∫⁻ y, ‖t.stepTermIntegrand c f T hT Ω R t' Λ y‖ₑ
-    ∂(t.stepTermMeasure c f T Ω R Λ)) (fun _ _ ↦ zero_le) (mem_univ Λ)
 
 end CoreTerm
 

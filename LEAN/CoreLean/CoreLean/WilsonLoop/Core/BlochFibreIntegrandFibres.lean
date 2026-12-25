@@ -33,7 +33,6 @@ integrand to functions of the momenta `p'` and `p' + p`.
 
 ## Main definitions
 
-* `planeWaveForm Φ q`: the matrix `W_q^* [Φ] W_q` of a bilinear form at the plane waves of `q`.
 * `complexVertex e e' A X w`, `complexVertex₂ e e' A X w w'`: the vertices `Ã₁[w ⊗ X]` and
   `Ã₂[w ⊗ X, w' ⊗ X]` of a family at the complex fields, between real forms `e` and `e'`.
 
@@ -93,14 +92,6 @@ theorem star_planeWaveField_mem_isotypic (q : Site K) (c : Fin 4 → ℂ) :
 section PlaneWaveForm
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-
-/-- **The form of a bilinear map at the plane waves of `q`**: `W_q^* [Φ] W_q`, with the
-coefficients `[Φ]` of `Φ` (`bilinearCoeff`) and the plane waves `W_q` (`planeWaveMatrix`).  The
-one-loop integrand of the Bloch form is that of the one-loop form
-(`blochFibreIntegrand_eq_planeWaveForm`). -/
-def planeWaveForm (Φ : (Fin 4 × Site K → E) →L[ℝ] (Fin 4 × Site K → E) →L[ℝ] ℂ) (q : Site K) :
-    Matrix (Fin 4) (Fin 4) ℂ :=
-  (planeWaveMatrix q)ᴴ * Matrix.of (bilinearCoeff Φ) * planeWaveMatrix q
 
 /-- **The entries of the form at the plane waves**: `(dim E)⁻¹ Σ_a Φ̃(B̄_{μa}, B_{νa})` at the
 complex plane waves `B_{νa} = e_ν e^{ip·y} T_a`, `T_a` the orthonormal basis of `E` of

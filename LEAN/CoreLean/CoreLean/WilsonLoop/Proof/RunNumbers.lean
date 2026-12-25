@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoxBackground
+public import CoreLean.WilsonLoop.Core.FreeDataExistence
 public import CoreLean.WilsonLoop.Core.StepConstants
 public import CoreLean.WilsonLoop.Core.TreatedBoxRegion
 public import CoreLean.WilsonLoop.Proof.HistoryDensity
@@ -42,10 +43,11 @@ This file names these numbers and the predicate which pins them in run data.
 
 ## Main statements
 
-* `MinimiserConstants.IsMinimalOrbit.nonempty_boxConstants`: the numbers of the box exist
-  (from `exists_isFreeDataConstants_isCriticalClosedConstants` and `box_general`);
-  `MinimiserConstants.IsStepConstants.nonempty_boxConstants`: so they do at the block size `M_c` of
-  the results of the Core on a step.
+* `MinimiserConstants.eventually_nonempty_boxConstants`: the numbers of the box exist
+  (from `exists_isFreeDataConstants_isCriticalClosedConstants` and `box_general`) for the numbers of
+  `thm:minimiser` beyond some thresholds and every large block size `M_c`;
+  `ZeroCouplingSetting.exists_eventually_nonempty_boxConstants`: so they do at the settings of the
+  construction, for `M_c` beyond a function of these numbers.
 * `RunData.hasCoreNumbers_withCoreNumbers`,
   `ParameterConstants.TubeSetting.IsRunData.withCoreNumbers`,
   `RunData.isStepNumbers_withCoreNumbers_iff`: the run data with these numbers have them, and are
@@ -124,24 +126,17 @@ structure BoxConstants where
 
 variable {K hr hG eMc}
 
-/-- **The numbers of the box exist** for numbers of `thm:minimiser` at which its conclusion holds
-and a block size `M_c ≥ R₂ M₁` (`exists_isFreeDataConstants_isCriticalClosedConstants`,
-`box_general`). -/
-theorem IsMinimalOrbit.nonempty_boxConstants [ConnectedSpace G.carrier]
-    (hK : K.IsMinimalOrbit hr hG) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) :
-    Nonempty (K.BoxConstants hr hG eMc) :=
-  let ⟨_, _, h₁, h₂⟩ := exists_isFreeDataConstants_isCriticalClosedConstants hr hG K hK eMc hMc
-  let ⟨_, _, h₃⟩ := box_general hr hG K hK eMc hMc h₁
-  ⟨⟨_, _, _, _, h₁, h₂, h₃⟩⟩
-
-/-- **The numbers of the box exist** for the numbers of `thm:minimiser` and the block size `M_c` of
-the results of the Core on a step (`MinimiserConstants.IsStepConstants`), which has
-`M_c ≥ L (R₂ + 1) M₁`. -/
-theorem IsStepConstants.nonempty_boxConstants [ConnectedSpace G.carrier] {Q : StepConstants}
-    (hQ : K.IsStepConstants hr hG eMc Q) : Nonempty (K.BoxConstants hr hG eMc) := by
-  refine hQ.isMinimalOrbit.nonempty_boxConstants (le_trans ?_ hQ.L_mul_R₂_add_one_mul_M₁_le)
-  exact Nat.mul_le_mul_right _ ((Nat.le_succ _).trans
-    (Nat.le_mul_of_pos_left _ (zero_lt_one.trans K.one_lt_L)))
+/-- **The numbers of the box exist** for the numbers `K` of `thm:minimiser` beyond some thresholds
+(`orbitRegime`) and every block size `M_c` which is large in terms of `K`
+(`exists_isFreeDataConstants_isCriticalClosedConstants`, `box_general`). -/
+theorem eventually_nonempty_boxConstants [ConnectedSpace G.carrier] (hL : 28 ≤ L) :
+    ∀ᶠ K in orbitRegime L hr hG, ∀ᶠ eMc in Filter.atTop,
+      Nonempty (K.BoxConstants hr hG eMc) := by
+  filter_upwards [exists_isFreeDataConstants_isCriticalClosedConstants hr hG hL,
+    eventually_isMinimalOrbit] with K h hK
+  filter_upwards [h, K.eventually_le_blockSize (K.R₂ * K.M₁)] with eMc ⟨_, _, h₁, h₂⟩ hMc
+  obtain ⟨_, _, h₃⟩ := box_general hr hG K hK eMc hMc h₁
+  exact ⟨⟨_, _, _, _, h₁, h₂, h₃⟩⟩
 
 namespace BoxConstants
 
@@ -188,6 +183,19 @@ theorem cutoffScale_pos {n : ℕ} (hn : 0 < n) {M : ℝ} (hM : 0 < M) : 0 < b.cu
 end BoxConstants
 
 end MinimiserConstants
+
+/-- **The numbers of the box exist at the settings of the construction** ([WL] `app:constants`,
+stage 2) for every block size `M_c` beyond a function `f` of the log radius and the numbers of
+`thm:minimiser`. The block size of the results of the Core on a step can be chosen beyond `f`
+(`ZeroCouplingSetting.eventually_exists_fitsStepConstants`). -/
+theorem ZeroCouplingSetting.exists_eventually_nonempty_boxConstants (G : GaugeGroup N)
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (L : ℕ) :
+    ∃ f : (Σ r, MinimiserConstants G r L) → ℕ, ∀ᶠ P in wlRegime G L, ∀ eMc ≥ f ⟨P.r, P.K⟩,
+      Nonempty (P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc) := by
+  by_cases hL : 28 ≤ L
+  · exact exists_eventually_of_orbitRegime fun _ _ ↦
+      MinimiserConstants.eventually_nonempty_boxConstants hL
+  · exact ⟨0, .of_forall fun P ↦ absurd P.twentyEight_le_L hL⟩
 
 /-! ### The constant of the cascade -/
 
@@ -367,13 +375,6 @@ theorem isStepNumbers_withCoreNumbers_iff {g : ℕ → ℝ} {n : ℕ} :
       h.boundaryChange, h.ϑ_le, h.referenceFamily⟩,
     fun h ↦ ⟨h.minimiserSetting, h.stepIdentityHyp, h.le_c₈, h.tail_le, h.usesMeanTransports,
       h.boundaryChange, h.ϑ_le, h.referenceFamily⟩⟩
-
-/-- **Run data with the Core's numbers of the operation exist** for run data whose numbers of
-`thm:minimiser` have its conclusion: the numbers of the box exist
-(`MinimiserConstants.IsMinimalOrbit.nonempty_boxConstants`). -/
-theorem nonempty_boxConstants [ConnectedSpace G.carrier]
-    (hK : 𝔇.c.minimiser.IsMinimalOrbit 𝔇.c.hr 𝔇.c.hG) : Nonempty 𝔇.BoxConstants :=
-  hK.nonempty_boxConstants 𝔇.c.R₂_mul_M₁_le
 
 variable {𝔇}
 

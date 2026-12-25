@@ -65,8 +65,8 @@ characterising properties: its measure is the image of the measure of `ϱ_n` und
   (`StepTermHyp.complexIntegral_eq_sum`), not the unfolding of `Density.step`.
 * **The data of the step.**  The numbers of `thm:minimiser` are those of the density constants;
   the threshold is `ϑ_n / K_m`.  The setting of `thm:step-identity` of a term and the component
-  form of its measure are chosen per term, as in `Density.rOperationDensity`; the coupling, the
-  supports and `ε̂` of the settings are pinned to the Core's by `StepData.IsConstruction`.  The
+  form of its measure are given per term; the coupling, the supports and `ε̂` of the settings are
+  pinned to the Core's, and the component forms to given ones, by `StepData.IsConstruction`.  The
   measure of `T ϱ_n` does not depend on these choices (`toMeasure_step`), but its split into terms
   does, and the statements about single terms are about the step with the data of the
   construction.
@@ -446,16 +446,15 @@ include hpos
 
 /-- **The new terms have finite masses** under the hypotheses of `lem:step-term`, for a positive
 term: they are positive (`isPositive_newStepTerm`) and their integrands are integrable
-(`HasHistorySupport.integrable_stepTermIntegrand`). -/
+(`integrable_stepTermIntegrand`). -/
 theorem mass_newStepTerm_ne_top (q : t.label.StepTermIndex hk) :
     (t.newStepTerm c f T hT q.region q.R t' q.newΛ).mass ≠ ∞ := by
   obtain ⟨B, hB, hN⟩ := h.boundaryChange
   have hp := isPositive_newStepTerm (c := c) (f := f) (T := T) (hT := hT) (Ω := q.region)
     (R := q.R) (t' := t') (Λ := q.newΛ) hpos
   rw [h.newStepTerm_eq hT] at hp ⊢
-  exact hp.integrable_iff.1 (h.hasHistorySupport.integrable_stepTermIntegrand h.stateLocal
-    h.integrable h.bounded h.gaugeInvariant T hT h.dataRegular hB hN h.boundaryHull_subset h.ϑ_le
-    h.threshold_le q.region (mem_powerset.2 q.R_subset) q.newΛ)
+  exact hp.integrable_iff.1 (integrable_stepTermIntegrand h.integrable h.bounded T hT hB hN
+    (h.boundaryHull_subset q.region) h.ϑ_le h.threshold_le q.R_subset q.newΛ)
 
 /-- **`eq:step-term`, measure form: the image of a positive term under the average is the sum of
 the measures of its new terms** (Core, `lem:step-term`): `M_*(𝐓_n[χ_n(Ω_n) e^{𝒲(U_n) − E}]) =

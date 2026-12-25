@@ -11,6 +11,8 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.FiniteDime
 ## Main definitions
 
 * `HasTopFibreProductBoundAlong` bounds the product of the propagator and vertex constants.
+* `HasTopFibreVertexBoundsAlong` gives the bounds `S-eq:top-vertices` in finite volume.
+* `HasTopFibrePropagatorBoundAlong` bounds the inverse on an internal line.
 * `HasTopFibreBoundsAlong` gives the finite-volume estimates in `S-prop:top-level`
   (b)–(d) for the four blocks of a determinant. It only tests labels with `2q ≠ 0`.
 
@@ -66,18 +68,15 @@ variable {D E V' : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [∀ a, NormedSpace ℝ (V a)]
 
 variable (l : Filter α) in
-/-- The finite-volume estimates of `S-prop:top-level` (b)–(d) before passing to symbols.
-All norms are per cell. The hypothesis `2q ≠ 0` separates the two parts of the real wave
-as in `S-lem:top-taylor` (iii). The propagator constant `B` and the vertex constant `C`
-transform inversely under a change of units. -/
-structure HasTopFibreBoundsAlong (c : ∀ a, AddAction.FundamentalChart (Site (K a)) D (Y a))
+/-- **The bounds `S-eq:top-vertices` on the fibres of the vertices of a family** (Supplement
+`S-prop:top-level` (c)), on the labels with `2q ≠ 0` and the fibres off `ℤq`, with a constant which
+does not depend on the label.  The vertices are complex linear in the wave, so the two modes `±q` of
+a real wave are separate from the start; the restriction `2q ≠ 0` is that of
+`S-lem:top-taylor` (iii) and `S-prop:top-level`. -/
+structure HasTopFibreVertexBoundsAlong
+    (c : ∀ a, AddAction.FundamentalChart (Site (K a)) D (Y a))
     (e : ∀ a, RealForm (V a) (Y a → V'))
-    (A : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) → V a →L[ℝ] V a) (B C : ℝ) : Prop where
-  /-- The inverse on an internal line. -/
-  propagator : ∀ᶠ a in l, ∀ q : Site (K a), (2 : ℤ) • q ≠ 0 → ∀ q' ∉ AddSubgroup.zmultiples q,
-    ‖LinearMap.toContinuousLinearMap (blochFibre (c a) (c a) (planeWave q')
-      ((e a).extend (Ring.inverse (A a q 0) : V a →L[ℝ] V a)))‖ ≤
-      B * momentumDist (torusMomentum q') ^ (-2 : ℝ)
+    (A : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) → V a →L[ℝ] V a) (C : ℝ) : Prop where
   /-- The first vertex at the positive frequency. -/
   vertex (ν : Fin 4) (X : E) : ∀ᶠ a in l, ∀ q : Site (K a), (2 : ℤ) • q ≠ 0 →
     ∀ q' ∉ AddSubgroup.zmultiples q,
@@ -89,13 +88,38 @@ structure HasTopFibreBoundsAlong (c : ∀ a, AddAction.FundamentalChart (Site (K
       ‖LinearMap.toContinuousLinearMap (blochFibre (c a) (c a) (planeWave q')
         (complexVertex (e a) (e a) (A a q) X (star (planeWaveField q (Pi.single μ 1)))))‖ ≤
         C * ‖X‖
-  /-- The mixed second vertex has an inverse square for each shifted line. -/
+  /-- The mixed second vertex, with the weight of `S-eq:top-vertices`. -/
   vertex₂ (μ ν : Fin 4) (X : E) : ∀ᶠ a in l, ∀ q : Site (K a), (2 : ℤ) • q ≠ 0 →
     ∀ q' ∉ AddSubgroup.zmultiples q,
       ‖LinearMap.toContinuousLinearMap (blochFibre (c a) (c a) (planeWave q')
         (complexVertex₂ (e a) (e a) (A a q) X (star (planeWaveField q (Pi.single μ 1)))
           (planeWaveField q (Pi.single ν 1))))‖ ≤
         C * topVertexWeight (torusMomentum q') (torusMomentum q) * ‖X‖ ^ 2
+
+variable (l : Filter α) in
+/-- **The bound of the propagator** (Supplement `S-prop:top-level` (c), (d)): on the labels with
+`2q ≠ 0` and the fibres off `ℤq`, the inverse at the zero field is at most `B d(q')⁻²`. -/
+def HasTopFibrePropagatorBoundAlong
+    (c : ∀ a, AddAction.FundamentalChart (Site (K a)) D (Y a))
+    (e : ∀ a, RealForm (V a) (Y a → V'))
+    (A : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) → V a →L[ℝ] V a) (B : ℝ) : Prop :=
+  ∀ᶠ a in l, ∀ q : Site (K a), (2 : ℤ) • q ≠ 0 → ∀ q' ∉ AddSubgroup.zmultiples q,
+    ‖LinearMap.toContinuousLinearMap (blochFibre (c a) (c a) (planeWave q')
+      ((e a).extend (Ring.inverse (A a q 0) : V a →L[ℝ] V a)))‖ ≤
+      B * momentumDist (torusMomentum q') ^ (-2 : ℝ)
+
+variable (l : Filter α) in
+/-- The finite-volume estimates of `S-prop:top-level` (b)–(d) before passing to symbols: those of
+the vertices (`HasTopFibreVertexBoundsAlong`) and that of the propagator
+(`HasTopFibrePropagatorBoundAlong`). All norms are per cell.
+The propagator constant `B` and the vertex constant `C` transform inversely under a change of
+units. -/
+structure HasTopFibreBoundsAlong (c : ∀ a, AddAction.FundamentalChart (Site (K a)) D (Y a))
+    (e : ∀ a, RealForm (V a) (Y a → V'))
+    (A : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) → V a →L[ℝ] V a) (B C : ℝ) : Prop
+    extends HasTopFibreVertexBoundsAlong l c e A C where
+  /-- The inverse on an internal line. -/
+  propagator : HasTopFibrePropagatorBoundAlong l c e A B
 
 variable (l : Filter α) in
 /-- The product of the two constants controls a determinant in `S-eq:top-integral`.

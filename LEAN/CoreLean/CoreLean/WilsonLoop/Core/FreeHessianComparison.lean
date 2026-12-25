@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.DataActionBracket
 public import CoreLean.WilsonLoop.Core.FreeHessianDisc
 public import CoreLean.WilsonLoop.Core.LayerRowsTranslation
 public import CoreLean.WilsonLoop.Core.ReblockInvariance
@@ -65,12 +66,17 @@ theorem IsFreeHessianDisc.sub_le {f : ℂ → ℂ} {σ a₂ M : ℝ}
     (fun z hz ↦ h.norm_le z (hball z hz))).trans_eq (by field_simp)
 
 /-- The error allowed in the comparison by the second inequality of
-`eq:free-hessian-smallness`. As in the Schwarz estimate, `1` must be in
-the disc. This follows from the same inequality when `1 ≤ 16 K ℓ⁴`. -/
+`eq:free-hessian-smallness`. It also puts `1` in the disc, as `16 K ℓ⁴ ≥ 1`
+for `K = C_K` (`B₁ ≥ 1`, `c₁ ≥ 1`) and `ℓ = 100 M`. -/
 theorem IsFreeHessianDisc.sub_le_of_small {f : ℂ → ℂ} {σ a₂ K d ℓ : ℝ}
     (h : IsFreeHessianDisc f σ a₂ (K * d)) (ha : 0 < a₂) (hσ : 0 ≤ σ)
-    (h₁ : σ ≤ a₂) (hd : 0 ≤ d) (hℓ : 0 < ℓ) (hsmall : 16 * K * σ * ℓ ^ 4 ≤ a₂) :
+    (hK : 1 ≤ 16 * K * ℓ ^ 4) (hd : 0 ≤ d) (hsmall : 16 * K * σ * ℓ ^ 4 ≤ a₂) :
     ‖f 1 - f 0‖ ≤ (8 * ℓ ^ 4)⁻¹ * d := by
+  have hℓ : 0 < ℓ ^ 4 := by
+    refine lt_of_le_of_ne (by positivity) fun h ↦ ?_
+    rw [← h] at hK
+    norm_num at hK
+  have h₁ : σ ≤ a₂ := (le_mul_of_one_le_left hσ hK).trans (le_trans (le_of_eq (by ring)) hsmall)
   refine (h.sub_le ha hσ h₁).trans ?_
   rw [div_le_iff₀ ha, mul_assoc _ d a₂, le_inv_mul_iff₀ (by positivity : 0 < 8 * ℓ ^ 4)]
   exact le_trans (le_of_eq (by ring)) (mul_le_mul_of_nonneg_left hsmall hd)
@@ -132,26 +138,15 @@ theorem freeHessianPairing_retainedBaseReblock {T : SeqDom} {m : ℕ}
   rw [retainedLayerInverseL_retainedBaseReblock, dirichletG1_retainedBaseReblock]
   rfl
 
-/-- **The endpoint estimate in Core `lem:free-hessian`**. The contribution
-of the inverse at the perturbed configuration differs from its contribution
-at the pure gauge by at most `2 M σ / a₂`. -/
-theorem IsFreeHessianDisc.pairing_sub_le {T : SeqDom} {ΩD : Set (Tor (ellT T.L T.mT))}
-    {U : Config N (SequenceAverages.N0 T)} {A J : Form1 N (SequenceAverages.N0 T)}
-    {μ : LBond T → Mat} {σ a₂ M : ℝ}
-    (h : IsFreeHessianDisc (freeHessianPairing hG ΩD U A J μ) σ a₂ M)
-    (ha : 0 < a₂) (hσ : 0 ≤ σ) (h₁ : σ ≤ a₂) :
-    ‖pairLB T N μ (retainedLayerInverseL hG ΩD (AverageHolo.moveC U (aC T • A))
-        (dirichletG1 hG ΩD (AverageHolo.moveC U (aC T • A)) J) μ) -
-      pairLB T N μ (retainedLayerInverseL hG ΩD U (dirichletG1 hG ΩD U 0) μ)‖ ≤
-      2 * M * σ / a₂ := by
-  simpa only [freeHessianPairing, retainedPairDiscField, retainedPairDiscRelative,
-    zero_smul, smul_zero, AverageHolo.moveC_zero, one_smul] using h.sub_le ha hσ h₁
-
 /-- **The comparison of Core `lem:free-hessian` on a layer of the support.**
 The constants are chosen before the block size, sequence and variation. Use
-`IsFreeHessianDisc.pairing_sub_le` with `σ = α + β` to compare the inverse
-term of `eq:data-expansion` at `1` and `0`. The field `δ` is measured on all
-positive bonds of the lattice of the layer, with no spacing factor.
+`IsFreeHessianDisc.sub_le_of_small` with `σ = α + β` to compare the inverse
+term of `eq:data-expansion` at `1` and `0` (`IsFreeHessianBase.freeHessianPairing_one`,
+`freeHessianPairing_zero`). The field `δ` is measured on all
+positive bonds of the lattice of the layer, with no spacing factor. The statement
+of `lem:free-hessian` cites `def:norms`(iv), whose sum has the weights `a_n⁴`; its
+proof (`|f(z)| ≤ C_K ‖δ‖₂²`, `lem:box-gauges`(iii)) and `prop:free-data` use the
+sum without them, and so do we.
 
 Here `m` is the exponent of the smaller block size and `R L^(e-m)` its
 separation. In the free sequence `R = 27` and `e = eMc`. The support `Z`
@@ -162,7 +157,7 @@ The estimate holds for any wide union of the same grid cells. -/
 theorem exists_freeHessianComparison [CompactSpace G.carrier]
     {L M₁ R₁ : ℕ} {ϱ ā₀ cPair c₄ cRS cDiv : ℝ} (hL : 28 ≤ L) (hR : 21 * L ≤ R₁)
     (hT : RetainedLandauOperatorsLargeTorusTheorem hG L M₁ R₁ ϱ ā₀ cPair c₄ cRS cDiv) :
-    ∃ a₂ δ₁ B₁ : ℝ, 0 < a₂ ∧ 0 < δ₁ ∧ 0 ≤ B₁ ∧
+    ∃ a₂ δ₁ B₁ : ℝ, 0 < a₂ ∧ 0 < δ₁ ∧ 1 ≤ B₁ ∧
     ∀ (m : ℕ), 2 ≤ m → M₁ ≤ L ^ m →
     ∀ (S : Scales), S.L = L → ∀ (e : ℕ) (he : e ≤ S.mT) (R : ℕ) [NeZero R],
     m ≤ e → R₁ ≤ R * L ^ (e - m) → ϱ ≤ ((R * L ^ e : ℕ) : ℝ) →
@@ -178,8 +173,7 @@ theorem exists_freeHessianComparison [CompactSpace G.carrier]
     ∀ j ≤ S.k, ∀ δ : Fin 4 × Site (S.cellNum j) → LieSpace hG,
     IsFreeHessianDisc
       (freeHessianPairing (S := D.toSeqDom) hG ΩD (oneC.gauge w) A
-        (freeHessianCurrent (S := D.toSeqDom) hG Ue)
-        ((S.spacing j)⁻¹ • D.layerRows hG j δ))
+        (freeHessianCurrent (S := D.toSeqDom) hG Ue) (D.layerConstraint hG j δ))
       (α + β) a₂ (8 * Real.sqrt N * B₁ * summationC1 L (1 / 2) δ₁ * ∑ b, ‖δ b‖ ^ 2) := by
   obtain ⟨a₂, δ₁, B₁, ha, hδ, hB, H⟩ := exists_freeHessianDisc hL hR hT
   refine ⟨a₂, δ₁, B₁, ha, hδ, hB, ?_⟩
@@ -190,8 +184,6 @@ theorem exists_freeHessianComparison [CompactSpace G.carrier]
   have hRM : T.R * T.L ^ T.mM = R * S.L ^ e := by
     change R * S.L ^ (e - m) * S.L ^ m = _
     rw [mul_assoc, ← pow_add, Nat.sub_add_cancel hme]
-  have ht : IsFreeHessianBase G T _ Ue α w A :=
-    ⟨hbase.gauge_mem, hbase.gauge_one, hbase.real, hbase.supported, hbase.norm_le, hbase.eq_move⟩
   have hb (c) : D.layerRows hG j δ c ∈ G.lieC := by
     rw [DomainSeq.layerRows_apply]
     exact G.lie_subset_lieC (D.lieRows_mem_lie _ c)
@@ -202,8 +194,8 @@ theorem exists_freeHessianComparison [CompactSpace G.carrier]
     exact (congrArg (sp S.L S.k) hsj).trans (S.sp_eq_spacing j)
   have h := H T rfl hm hM hsep (by rw [hRM]; exact hϱ) htor
     (by rw [hRM]; exact hsum) ΩD hw
-    (gridDirichlet_of_cells D hme ΩD hg) _ Ue α β w A ht hreg hβ _ (S.spacing_pos j)
-    (D.layerRows hG j δ) hb hscale
+    (gridDirichlet_of_cells D hme ΩD hg) _ Ue α β w A (hbase.reblock hme) hreg hβ _
+    (S.spacing_pos j) (D.layerRows hG j δ) hb hscale
   rw [freeHessianPairing_retainedBaseReblock (T := D.toSeqDom) hme hG] at h
   refine ⟨h.analyticAt, fun z hz ↦ (h.norm_le z hz).trans ?_⟩
   have := summationC1_nonneg S.L (1 / 2) δ₁

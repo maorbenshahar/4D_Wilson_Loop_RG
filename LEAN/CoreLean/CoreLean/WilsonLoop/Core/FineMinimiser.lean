@@ -49,6 +49,10 @@ two minimisers differ by a gradient (`Core/BondCurvature.lean`).
   `Q_k A = c e^{ip·y}`.
 * `Scales.exists_eq_add_bondGradient_of_isMinOn`: two minimisers under `Q_k A = B` differ by a
   gradient.
+* `re_symbolForm_minimalSymbol_eq_rhs`: the form of the minimal symbol `Δ̂_k` is upstream's right
+  side of Core `eq:minimal-form`; `Scales.re_symbolForm_minimalSymbol_levelAverage_le`,
+  `minimalFormLowerConst_mul_curvatureEnergy_le_re_symbolForm`: it is at most the energy of every
+  `A` with `Q_k A = B`, and at least `γ'_0 ⟨∂¹B, ∂¹B⟩` for a real `B`.
 
 ## References
 
@@ -225,6 +229,32 @@ theorem Fq_smul_single_zero (z : ℂ) (c : Fin 4 → ℂ) :
   · simp [hl, wedgeNormSq_zero_right]
 
 end Fibre
+
+/-! ### The form of the minimal symbol on a torus -/
+
+/-- The Fourier sum for the minimal symbol is upstream's right side of
+Core `eq:minimal-form`, with zero momentum omitted on both sides. -/
+theorem re_symbolForm_minimalSymbol_eq_rhs {K : ℕ} [NeZero K] (r : ℕ)
+    (B : Fin 4 × Site K → ℂ) :
+    (symbolForm (fun q ↦ minimalSymbol r (momentum q)) (bondTransform B)).re =
+      MomentumTorus.rhs r K (fun μ y ↦ B (μ, y)) := by
+  rw [MomentumTorus.rhs_spec, symbolForm, ← Complex.ofReal_natCast,
+    ← Complex.ofReal_pow, ← Complex.ofReal_inv, Complex.re_ofReal_mul, Complex.re_sum]
+  simp only [re_minimalSymbol_form]
+  rfl
+
+/-- **The lower bound of `S-eq:coarse-action-bounds`** for a real field on the torus:
+`γ'_0 ⟨∂¹B, ∂¹B⟩ ≤ ⟨B, Δ_k B⟩`, the sum of `minimalFormLowerConst_mul_curvatureNormSq_le` over the
+momenta (upstream's `MomentumTorus.minimal_comparison`). -/
+theorem minimalFormLowerConst_mul_curvatureEnergy_le_re_symbolForm
+    {K : ℕ} [NeZero K] (r : ℕ) (B : Fin 4 × Site K → ℝ) :
+    minimalFormLowerConst * curvatureEnergy B ≤
+      (symbolForm (fun q ↦ minimalSymbol r (momentum q))
+        (bondTransform (fun b ↦ (B b : ℂ)))).re := by
+  rw [re_symbolForm_minimalSymbol_eq_rhs]
+  have h := (MomentumTorus.minimal_comparison r K (fun μ y ↦ (B (μ, y) : ℂ))).1
+  simpa only [MomentumTorus.energy1, MomentumTorus.d1, ← Complex.ofReal_sub,
+    Complex.norm_real, curvatureEnergy, bondCurvature_apply, minimalFormLowerConst] using h
 
 namespace Scales
 
@@ -473,6 +503,20 @@ theorem exists_eq_add_bondGradient_of_isMinOn (hk : k ≤ S.mT + S.k)
   have := S.sum_eq_zero_of_levelAverage_eq_zero hk (A := A₂ - A₁)
     (by rw [map_sub, h₁, h₂, sub_self]) μ
   simpa only [Pi.sub_apply, sum_sub_distrib, sub_eq_zero] using this
+
+/-- Core `eq:minimal-form` as a bound on an arbitrary lift. The alias minimiser
+of `isMinOn_curvatureEnergy_aliasMinimiserField` is one possible lift of a wave. -/
+theorem re_symbolForm_minimalSymbol_levelAverage_le (hk : k ≤ S.mT + S.k)
+    (A : Fin 4 × Site S.size → ℂ) :
+    (symbolForm (fun q ↦ minimalSymbol (Blocks.half S.L k) (momentum q))
+      (bondTransform (S.levelAverage ℂ k hk A))).re ≤
+        (((S.L : ℝ) ^ k) ^ 2)⁻¹ * curvatureEnergy A := by
+  rw [re_symbolForm_minimalSymbol_eq_rhs]
+  have h := MomentumTorus.minimal_lower (Blocks.half S.L k) (S.cellNum k)
+    (fun μ y ↦ S.levelAverage ℂ k hk A (μ, y))
+    (fun μ z ↦ A (μ, Site.cast (S.nn_half_cellNum hk) z))
+    (fun μ ↦ funext fun y ↦ (S.levelAverage_complex_apply hk A (μ, y)).symm)
+  rwa [MomentumTorus.energy0_cast, Blocks.two_half_add_one S.odd_L, Nat.cast_pow] at h
 
 end Scales
 

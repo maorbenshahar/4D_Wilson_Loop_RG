@@ -47,8 +47,8 @@ the box is then shorter than the torus.
 * **No hypothesis in the definitions.**  `boxGauge` is `1` where `G_r` is not a forest which spans
   the points of the box, and `boxDensity` is `0` where `𝒩^r_X = 0`.  The density is measurable
   under the hypotheses which make the weight measurable (`IsBoxWeightMeasurable`).
-* The density is meant for the operation `𝐑` on the components of the first class
-  (`def:r-operation`(iv)); the present `CoreTerm.rOperationCoreTerm` does not read it.
+* The density is read by the operation `𝐑` on the components of the first class
+  (`def:r-operation`(iv), `ROperationData.rWeight`, `Core/RIntegratedTerm.lean`).
 
 ## References
 
@@ -118,6 +118,14 @@ theorem boxGauge_eq_transform (V : GField G (C.cellNum n)) :
   forestGauge_eq F V
 
 include F in
+/-- `u_V` reads the field `V` on `G_r` only. -/
+theorem boxGauge_congr {V V' : GField G (C.cellNum n)}
+    (h : ∀ b ∈ ℓ.boxGaugeTreeAt P X R, V b.1 b.2 = V' b.1 b.2) :
+    ℓ.boxGauge P X R V = ℓ.boxGauge P X R V' := by
+  rw [boxGauge_eq_transform F, boxGauge_eq_transform F]
+  exact F.transform_congr h
+
+include F in
 /-- `V^{u_V} = 1` on `G_r`. -/
 theorem boxGauge_smul_apply_eq_one (V : GField G (C.cellNum n)) {b : Fin 4 × Site (C.cellNum n)}
     (hb : b ∈ ℓ.boxGaugeTreeAt P X R) : (ℓ.boxGauge P X R V • V) b.1 b.2 = 1 :=
@@ -164,7 +172,7 @@ theorem boxDensity_of_boxNormaliser_eq_zero {V : GField G (C.cellNum n)}
 
 /-- **`𝒩^r_X` is invariant under the gauge transformations of the points in `Λ_X`**: it reads the
 field on the other bonds only. -/
-theorem boxNormaliser_smul {u : GaugeTransform G.carrier (C.cellNum n)}
+theorem boxNormaliser_smul_of_mem_trivialOff {u : GaugeTransform G.carrier (C.cellNum n)}
     (hu : u ∈ GaugeTransform.trivialOff (ℓ.treatedBoxPoints P X : Set (Site (C.cellNum n))))
     (V : GField G (C.cellNum n)) :
     ℓ.boxNormaliser P X 𝔫 R s (u • V) = ℓ.boxNormaliser P X 𝔫 R s V :=
@@ -172,11 +180,11 @@ theorem boxNormaliser_smul {u : GaugeTransform G.carrier (C.cellNum n)}
 
 include F in
 /-- **The density is invariant under the gauge transformations of the points in `Λ_X`.** -/
-theorem boxDensity_smul {u : GaugeTransform G.carrier (C.cellNum n)}
+theorem boxDensity_smul_of_mem_trivialOff {u : GaugeTransform G.carrier (C.cellNum n)}
     (hu : u ∈ GaugeTransform.trivialOff (ℓ.treatedBoxPoints P X : Set (Site (C.cellNum n))))
     (V : GField G (C.cellNum n)) :
     ℓ.boxDensity P X 𝔫 R s (u • V) = ℓ.boxDensity P X 𝔫 R s V := by
-  rw [boxDensity, boxDensity, boxNormaliser_smul hu, boxGauge_eq_transform F,
+  rw [boxDensity, boxDensity, boxNormaliser_smul_of_mem_trivialOff hu, boxGauge_eq_transform F,
     boxGauge_eq_transform F, F.transform_smul_smul hu]
 
 include F in

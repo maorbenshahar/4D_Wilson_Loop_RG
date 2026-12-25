@@ -21,7 +21,7 @@ the new term (`Core/RIntegratedLaw.lean`).
 * `Label.RChoice.farHaarBonds`: the old Haar distributed bonds which meet no component of `𝒳₁`.
 * `Label.RChoice.readBond`: the bonds which the integrals over the first class and the rest of the
   old field read.
-* `Label.RChoice.boxBonds`: the bonds of the boxes of the treated components.
+* `Label.RChoice.treatedBoxBonds`: the bonds of the boxes of the treated components.
 
 ## Main statements
 
@@ -168,16 +168,18 @@ theorem TreatsSmallOld.readBond_notMem_treatedBoxBonds (hρ : ρ.TreatsSmallOld 
 variable (ρ P) in
 /-- **The bonds of the boxes of the treated components**, on which the operation resamples the field
 `V_n` (Core, `def:box-weight`(iv), `eq:r-term`). -/
-def boxBonds : Finset (Fin 4 × Site (C.cellNum n)) :=
+def treatedBoxBonds : Finset (Fin 4 × Site (C.cellNum n)) :=
   ρ.treated.biUnion (ℓ.treatedBoxBonds P)
 
-theorem mem_boxBonds : b ∈ ρ.boxBonds P ↔ ∃ X ∈ ρ.treated, b ∈ ℓ.treatedBoxBonds P X :=
+theorem mem_treatedBoxBonds :
+    b ∈ ρ.treatedBoxBonds P ↔ ∃ X ∈ ρ.treated, b ∈ ℓ.treatedBoxBonds P X :=
   mem_biUnion
 
 /-- The new field `V_n` is a variable on the bonds of the boxes. -/
-theorem TreatsSmallOld.isFieldBond_of_mem_boxBonds (hρ : ρ.TreatsSmallOld P.toOperationParams)
-    (hb : b ∈ ρ.boxBonds P) : ρ.IsFieldBond P hL b := by
-  obtain ⟨X, hX, hbX⟩ := mem_boxBonds.1 hb
+theorem TreatsSmallOld.isFieldBond_of_mem_treatedBoxBonds
+    (hρ : ρ.TreatsSmallOld P.toOperationParams) (hb : b ∈ ρ.treatedBoxBonds P) :
+    ρ.IsFieldBond P hL b := by
+  obtain ⟨X, hX, hbX⟩ := mem_treatedBoxBonds.1 hb
   have hbr := (hρ X hX).treatedBoxBonds_subset_regionBonds hbX
   by_cases hXf : X ∈ ρ.first
   · exact isFieldBond_of_mem_first hXf hbr
@@ -185,10 +187,11 @@ theorem TreatsSmallOld.isFieldBond_of_mem_boxBonds (hρ : ρ.TreatsSmallOld P.to
       mem_fieldBonds.2 ⟨hX, hbr, fun h ↦ (mem_offBoxBonds.1 (mem_slabBonds.1 h).1).2 hbX⟩⟩
 
 /-- The bonds of the boxes and the bonds `readBond` are different. -/
-theorem TreatsSmallOld.injective_sumElim_boxBonds (hρ : ρ.TreatsSmallOld P.toOperationParams) :
-    (Sum.elim ((↑) : ρ.boxBonds P → _) (ρ.readBond P)).Injective :=
+theorem TreatsSmallOld.injective_sumElim_treatedBoxBonds
+    (hρ : ρ.TreatsSmallOld P.toOperationParams) :
+    (Sum.elim ((↑) : ρ.treatedBoxBonds P → _) (ρ.readBond P)).Injective :=
   Subtype.val_injective.sumElim readBond_injective fun b k h ↦ by
-    obtain ⟨X, hX, hbX⟩ := mem_boxBonds.1 b.2
+    obtain ⟨X, hX, hbX⟩ := mem_treatedBoxBonds.1 b.2
     exact hρ.readBond_notMem_treatedBoxBonds k hX (h ▸ hbX)
 
 /-- **The old Haar distributed bonds** are those near a component of the first class, and the far

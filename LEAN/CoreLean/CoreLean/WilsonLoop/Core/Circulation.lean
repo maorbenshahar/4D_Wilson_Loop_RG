@@ -41,16 +41,19 @@ noncomputable def curvatureEnergyOn (A : Fin 4 × Site m → E)
     (P : Finset (Site m × Fin 4 × Fin 4)) : ℝ :=
   ∑ p ∈ P, ‖bondCurvature A p.2.1 p.2.2 p.1‖ ^ 2
 
+/-- The curvature energy on a set of plaquettes is nonnegative. -/
 theorem curvatureEnergyOn_nonneg (A : Fin 4 × Site m → E)
     (P : Finset (Site m × Fin 4 × Fin 4)) : 0 ≤ curvatureEnergyOn A P :=
   sum_nonneg fun _ _ ↦ sq_nonneg _
 
+/-- The curvature energy grows with the set of plaquettes. -/
 theorem curvatureEnergyOn_mono (A : Fin 4 × Site m → E) {P P' : Finset (Site m × Fin 4 × Fin 4)}
     (h : P ⊆ P') : curvatureEnergyOn A P ≤ curvatureEnergyOn A P' :=
   sum_le_sum_of_subset_of_nonneg h fun _ _ _ ↦ sq_nonneg _
 
 variable [NeZero m]
 
+/-- The curvature energy on a set of plaquettes in terms of upstream's circulations. -/
 theorem curvatureEnergyOn_eq_sum_circG (A : Fin 4 × Site m → E)
     (P : Finset (Site m × Fin 4 × Fin 4)) : curvatureEnergyOn A P =
       ∑ p ∈ P, ‖RetainedUnit.circG (Function.curry A) p.2.1 p.2.2 p.1‖ ^ 2 := by
@@ -78,6 +81,7 @@ theorem curvatureEnergyOn_univ (A : Fin 4 × Site m → E) :
   rw [sum_comm]
   exact sum_congr rfl fun ν _ ↦ by split_ifs <;> simp
 
+omit [NeZero m] in
 /-- Only plaquettes incident to `Q` contribute when every nonzero bond has an end in `Q`
 (Core, second assertion of `lem:axial-poincare`). -/
 theorem curvatureEnergyOn_filter_of_support {A : Fin 4 × Site m → E} {Q : Finset (Site m)}
@@ -85,7 +89,6 @@ theorem curvatureEnergyOn_filter_of_support {A : Fin 4 × Site m → E} {Q : Fin
     (P : Finset (Site m × Fin 4 × Fin 4)) :
     curvatureEnergyOn A (P.filter fun p ↦ ¬Disjoint (plaqCorners p.1 p.2.1 p.2.2) Q) =
       curvatureEnergyOn A P := by
-  simp only [curvatureEnergyOn_eq_sum_circG]
   refine sum_filter_of_ne ?_
   rintro ⟨x, μ, ν⟩ _ hn hd
   have hz (i : Fin 4) (y : Site m) (hy : y ∈ plaqCorners x μ ν)
@@ -93,11 +96,11 @@ theorem curvatureEnergyOn_filter_of_support {A : Fin 4 × Site m → E} {Q : Fin
     by_contra h
     exact (hsupp _ h).elim (disjoint_left.mp hd hy) (disjoint_left.mp hd hy')
   apply hn
-  simp only [RetainedUnit.circG, Function.curry_apply,
-    hz μ x (by simp [plaqCorners]) (by simp [plaqCorners]),
+  change ‖A (ν, x + unit m μ) - A (ν, x) - (A (μ, x + unit m ν) - A (μ, x))‖ ^ 2 = 0
+  rw [hz μ x (by simp [plaqCorners]) (by simp [plaqCorners]),
     hz ν x (by simp [plaqCorners]) (by simp [plaqCorners]),
     hz ν (x + unit m μ) (by simp [plaqCorners]) (by simp [plaqCorners]),
-    hz μ (x + unit m ν) (by simp [plaqCorners]) (by rw [add_right_comm]; simp [plaqCorners]),
-    add_zero, sub_zero, norm_zero, zero_pow (by decide : 2 ≠ 0)]
+    hz μ (x + unit m ν) (by simp [plaqCorners]) (by rw [add_right_comm]; simp [plaqCorners])]
+  simp
 
 end CoreLean.WilsonLoop

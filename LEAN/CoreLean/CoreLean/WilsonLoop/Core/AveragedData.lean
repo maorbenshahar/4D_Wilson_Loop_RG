@@ -23,13 +23,12 @@ put the averages of the stages on such bonds only, so they do not change these d
 
 * `Label.HasAveragedData.stepNewData`, `Label.HasAveragedData.newData`: a step and an operation keep
   the property of the data.
-* `CoreTerm.HasAveragedData.newStepTerm`, `.mulIntegrand`, `.rOperationCoreTerm`, `.rCoreTerm`: so
-  do a step, a factor of the integrand and the operation `𝐑` on a term.
+* `CoreTerm.HasAveragedData.newStepTerm`, `.mulIntegrand`, `.rCoreTerm`: so do a step, a
+  factor of the integrand and the operation `𝐑` on a term.
 * `CoreTerm.HasAveragedData.hasStageField`: such a term has `CoreTerm.HasStageField`, the hypothesis
   of the bound of the new integrand by the density of a box.
-* `Density.hasAveragedData_initial`, `Density.hasAveragedData_term_mulFactor_stepOpt`,
-  `Density.hasAveragedData_term_rOperationMean`: the terms of `ϱ₀`, `F T ϱ` and `𝐑ϱ` have averaged
-  data.
+* `Density.hasAveragedData_initial`, `Density.hasAveragedData_term_mulFactor_stepOpt`: the terms of
+  `ϱ₀` and `F T ϱ` have averaged data.
 
 ## References
 
@@ -57,7 +56,11 @@ variable (ℓ : Label C n) {κ : ℝ} (hr : G.IsLogRadius κ)
 
 /-- **The data of a label are averages off the domains**: on the bonds of `T^{(j+1)}`, `j < n`, with
 no end in `Ω_{j+1}` the field of the layer `j + 1` is the average `M(V_j)` of the field of the layer
-`j`. -/
+`j`.
+
+These bonds lie in the set `𝖣` on which the label has its data (`Label.termDataBonds`, the bonds of
+`T^{(j+1)}` with no end in `Ω_{j+2}`), but are fewer: at the bonds of `𝖣` with an end in `Ω_{j+1}`,
+those of the layer `j + 1`, the datum is a field of its own and no average. -/
 def HasAveragedData (V : Data G C.toScales) : Prop :=
   ∀ j (hj : j < n), ∀ b ∉ C.bondsMeeting (j + 1) (hj.trans_le ℓ.ord_le) (ℓ.Ω (j + 1)),
     V (j + 1) b.1 b.2 = stepAverage C.toScales hr j (hj.trans_le ℓ.ord_le) (V j) b.1 b.2
@@ -161,19 +164,6 @@ theorem HasAveragedData.newStepTerm [NeZero N] {c : DensityConstants C G} {hk : 
   rw [f.toBlock_fibrePoint, GField.glue_of_notMem hb']
   exact GField.glue_of_notMem fun h' ↦ hb' (mem_sdiff.1 h').1
 
-/-- **The parts of the operation have averaged data** (Core, `thm:r-operation`(i)), if the old term
-has, for a choice which treats small and old components. -/
-theorem HasAveragedData.rOperationCoreTerm [NeZero N] (h : t.HasAveragedData hr)
-    {P : ROperationParams} (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
-    (r : Finset (C.pi n t.label.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
-    (c : DensityConstants C G) (𝔱 : TransportRule G C.toScales) {ρ : t.label.RChoice}
-    (hρ : ρ.TreatsSmallOld P.toOperationParams) :
-    (t.rOperationCoreTerm P hL 𝔫 r s c 𝔱 ρ).HasAveragedData hr := by
-  refine ⟨fun x ↦ (h.hasAveragedData _).newData ρ (C.lt_L_mul_R_of_le_L hL n) _, fun x ↦ ?_⟩
-  rw [data_rOperationCoreTerm]
-  exact Label.RChoice.newData_self_eq fun b hb ↦ (congrFun₂ (h.data_self _) b.1 b.2).trans
-    (toBlock_rOperationTerm_of_notMem hρ x hb).symm
-
 /-- **The parts of the operation with the first class integrated out have averaged data** (Core,
 `thm:r-operation`(i), (v)), if the old term has, for a choice which treats small and old
 components. -/
@@ -215,15 +205,6 @@ theorem hasAveragedData_term_mulFactor_stepOpt {hk : n < C.k}
   | some σ, p => ((h p.1).newStepTerm (σ.componentForm p.1) (σ.setting p.1)
       (σ.hasReferenceFamilies p.1) p.2.region p.2.R σ.threshold p.2.newΛ).mulIntegrand _
         (CoreTerm.measurable_historyFactor _ a)
-
-/-- **The terms of `𝐑ϱ` have averaged data** if those of `ϱ` have (Core, `thm:r-operation`(i)). -/
-theorem hasAveragedData_term_rOperationMean {κ : ℝ} {hr : G.IsLogRadius κ}
-    (h : ∀ i, (ϱ.term i).HasAveragedData hr) (P : ROperationParams) (hL : 28 ≤ C.L)
-    (𝔫 : StageNumbers C G) (s : ℝ) (𝔱 : TransportRule G C.toScales)
-    (p : (ϱ.rOperationMean P hL 𝔫 s c 𝔱).Index) :
-    ((ϱ.rOperationMean P hL 𝔫 s c 𝔱).term p).HasAveragedData hr :=
-  ((h p.1).rOperationCoreTerm hL 𝔫 _ s c 𝔱 p.2.2.treatsSmallOld).mulIntegrand _
-    measurable_const
 
 end Density
 

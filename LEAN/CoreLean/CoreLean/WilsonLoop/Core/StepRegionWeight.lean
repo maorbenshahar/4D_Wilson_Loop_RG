@@ -92,6 +92,13 @@ def stepRegionWeight (Ω : Finset (C.r (n + 1) hk).Idx) (g : ℝ) (Vn : GField G
       ((C.cells (n + 1) hk).pointsIn ((C.r (n + 1) hk).unionSites Ω)) Vn *
     H.stepZeta ℓ hk g Ω Vn (stepAverage C.toScales H.cubeTest.hr n hk Vn)
 
+/-- The weight of a region is nonnegative. -/
+theorem stepRegionWeight_nonneg (Ω : Finset (C.r (n + 1) hk).Idx) (g : ℝ)
+    (Vn : GField G (C.cellNum n)) : 0 ≤ H.stepRegionWeight ℓ Ω g Vn :=
+  mul_nonneg (mul_nonneg (mul_nonneg (H.regionTest_mem_Icc ..).1
+    (H.deviationTestProduct_mem_Icc ..).1) (H.𝔱.gaugeFixingWeight_nonneg ..))
+    (H.stepZeta_nonneg ..)
+
 variable {H ℓ} in
 /-- **The tests of the step pass where the weight of the region does not vanish**: the tests
 `χ_{n+1}(Ω)` and `χ'_n(Ω)` and the factor `ζ(Ω^c)`, which has the tests of the cubes off `Ω`, are

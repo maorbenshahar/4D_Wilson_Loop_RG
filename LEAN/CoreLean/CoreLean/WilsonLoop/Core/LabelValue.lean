@@ -22,8 +22,7 @@ these notions for the densities of the Core.
   follow.
 * `Label.step_eq_top_iff`, `Label.rLabel_eq_top`: the label of `ℓ₀` comes by a step only from the
   label of `ℓ₀` with `Λ_{n+1} = 𝕋`, and the `𝐑`-operation keeps it.
-* `Density.label_term_step_eq_top_iff`, `Density.label_term_rOperationMean_of_eq_top`: the terms of
-  `T ϱ` and of `𝐑ϱ` with the label of `ℓ₀`.
+* `Density.label_term_step_eq_top_iff`: the terms of `T ϱ` with the label of `ℓ₀`.
 * `Density.labelPart ϱ ℓ`: the part of `ϱ` which carries the label `ℓ`, as a set function (the sum
   of the complex measures of the terms with the label `ℓ`).
 * `Density.HasLabelValue ϱ ℓ V v`: that part has the density `v` with respect to the Haar measure
@@ -169,17 +168,6 @@ theorem label_term_step_eq_top_iff {c : DensityConstants C G} {hk : n < C.k}
       (ϱ.term i).label = Label.top C n (ϱ.term i).label.ord_le ∧
         q.newΛ = univ := by
   rw [label_term_step, Label.step_eq_top_iff, Label.StepTermIndex.newΛ_choice]
-
-/-- **The terms of `𝐑ϱ` of a term with the label of `ℓ₀` have that label** (`Label.rLabel_eq_top`),
-at every choice of the orientations. -/
-theorem label_term_rOperationMean_of_eq_top (P : ROperationParams) (hL : 28 ≤ C.L)
-    (𝔫 : StageNumbers C G) (s : ℝ) (c : DensityConstants C G) (𝔱 : TransportRule G C.toScales)
-    {hn : n ≤ C.k} {i : ϱ.Index} (h : (ϱ.term i).label = Label.top C n hn)
-    (r : (ϱ.term i).label.Orientations P.toOperationParams)
-    (ρ : (ϱ.term i).label.SmallOldChoice P.toOperationParams) :
-    ((ϱ.rOperationMean P hL 𝔫 s c 𝔱).term ⟨i, r, ρ⟩).label = Label.top C n hn := by
-  rw [rOperationMean_term, CoreTerm.label_mulIntegrand, CoreTerm.label_rOperationCoreTerm]
-  exact Label.rLabel_eq_top h _ _
 
 /-! ### The part with a label and its value at a block field -/
 

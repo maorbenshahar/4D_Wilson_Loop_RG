@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.InteriorEvaluationPairs
 public import CoreLean.WilsonLoop.Core.MinimiserPairs
 public import CoreLean.WilsonLoop.Core.CubeSystemSeqDom
 public import CoreLean.WilsonLoop.Core.SeqDomBridge
+public import CoreLean.WilsonLoop.Lattice.ConfigCastMove
 
 /-!
 # The roots of the minimisers over the trivial gauge field — the first form of the roots of `𝔈°`
@@ -234,13 +235,6 @@ theorem aC_zoneT (P : PairSpaceParams N C G) {Z : Set (Tor (ellT C.seqDom.L C.se
   change ((SequenceAverages.a0 C.seqDom : ℝ) : ℂ) = _
   exact congrArg _ (DomainSeq.a0_toSeqDom _)
 
-omit [NeZero N] in
-/-- The cast of a configuration `e^{ia𝐀}` is `e^{ia𝐀}` of the cast field. -/
-theorem Config.cast_expMul_one {n n' : ℕ} (e : n = n') (a : ℂ) (A : Form1 N n) :
-    (expMul a A (1 : Config N n)).cast e = expMul a (Form1.cast e A) 1 := by
-  subst e
-  rfl
-
 /-- The fine lattice of the cube system is that of the minimal sequences of its charts. -/
 theorem size_eq_N0_zoneT (P : PairSpaceParams N C G) {Z : Set (Tor (ellT C.seqDom.L C.seqDom.mT))}
     {j : ℕ} (hj : j ≤ C.seqDom.k) :
@@ -271,7 +265,7 @@ theorem ofCurrent_zoneE_eq_trivial_move {P : PairSpaceParams N C G}
       expMul (C.spacing 0 : ℂ) H 1 := by
     rw [← aC_zoneT P hj]
     exact zoneE_eq_expMul c B
-  rw [hE, Config.cast_expMul_one]
+  rw [hE, expMul_cast, Config.cast_one]
   rfl
 
 /-- The field of a chart has its values in `𝔤^c` in the polydisc of the chart. -/

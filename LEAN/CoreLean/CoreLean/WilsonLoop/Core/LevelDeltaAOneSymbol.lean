@@ -26,6 +26,8 @@ operators at every momentum (`isLandauGaugeSetting_levelSymbols`).
   on the kernels are `ZeroCouplingSetting.landauKernelConditions_levelSymbols_zero`.
 * `ZeroCouplingSetting.isIntertwiningMap_translation_extend_levelDeltaAOne`: the complex
   extension of `Δ_𝖺(1)` commutes with the translations of the top lattice.
+* `ZeroCouplingSetting.hasFibreSymbol_levelDeltaAOne_of_symbols`: the symbol of `Δ_𝖺(1)` is `Δ_𝖺`
+  of the symbols.
 * `ZeroCouplingSetting.exists_hasFibreSymbol_levelDeltaAOne`: the fibres of the complex extension
   of `Δ_𝖺(1)` have a continuous periodic symbol, positive definite at every momentum.
 
@@ -45,7 +47,7 @@ namespace CoreLean.WilsonLoop
 
 namespace ZeroCouplingSetting
 
-open GaugeGroup
+open GaugeGroup SequenceOperators
 open scoped TowerAction LinearMap.ModuleTopology
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
@@ -243,6 +245,54 @@ theorem isIntertwiningMap_translation_extend_levelDeltaAOne {n m j : ℕ} (hj : 
     (P.isIntertwiningMap_translation_complexSeqComp_chainLevelStep_one hj)
     ((P.isIntertwiningMap_seqComp_chainLevelGaugeAverage_one hj).extendHom_translationL2 _ _) _ _
 
+/-- **The symbol of `Δ_𝖺(1)` of the level `j` is `Δ_𝖺` of the symbols** (Supplement
+`S-sec:symbols`, "Symbols"; Core `def:operators`(iv)) of `h(1)`, `D = D̄_0(1)`, `Q_j(1)` and
+`P_j(1)`: the inverses of `Δ'_𝖺(1)` and `P_j G'² P_jᵀ`, invertible on every torus
+(`isUnit_levelDeltaPOne`, `LinearMap.IsSymmetric.isUnit_averageInverseSq`), have the inverse symbols
+(`HasFibreSymbol.realFormLandauOperator`). -/
+theorem hasFibreSymbol_levelDeltaAOne_of_symbols {n j : ℕ} (hj : j ≤ n + 1)
+    {sh : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ)}
+    {sQ : EuclideanSpace ℝ (Fin 4) → (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
+      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)}
+    {sP : EuclideanSpace ℝ (Fin 4) → ((Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
+      ((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)}
+    (hh : HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      (fun m ↦ P.complexChainGaugeInvariantHessian n m 1) sh)
+    (hQ : HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      (fun m ↦ P.towerBondChart n m j hj)
+      (fun m ↦ (cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
+        (cellForm (Fin 4 × Site (P.levelSize n m j))) (seqComp (P.chainLevelStep n m 1) j)) sQ)
+    (hP : HasFibreSymbol atTop (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
+      (fun m ↦ P.towerChart n m j hj)
+      (fun m ↦ (cellForm (Site (P.levelSize n m 0))).extendHom
+        (cellForm (Site (P.levelSize n m j))) (seqComp (P.chainLevelGaugeAverage n m 1) j)) sP) :
+    HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      (fun m ↦ (cellForm (Fin 4 × Site (P.levelSize n m 0))).extend (P.levelDeltaAOne n m j))
+      fun p ↦ (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).landauOperator
+        (cellForm (Fin 4 → Fin (L ^ (n + 1)))) (cellForm (Fin 4 → Fin (L ^ (n + 1 - j))))
+        (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))) (sh p) (P.levelGaugeSymbol n 0 p)
+        (sQ p) (sP p) (aseq 1 L j / (L : ℝ) ^ (2 * j)) ((L : ℝ) ^ (2 * j))⁻¹ := by
+  set e₀ := LieSpace.realForm G.lieInput_of_compactSpace
+  convert HasFibreSymbol.realFormLandauOperator e₀ hh
+    (P.hasFibreSymbol_chainLevelGaugeAction_one n 0 (Nat.zero_le _)) hQ hP
+    (.of_forall fun _ ↦ P.isIntertwiningMap_translation_complexChainLevelGaugeAction_one
+      (Nat.zero_le _))
+    (.of_forall fun _ ↦ P.isIntertwiningMap_translation_complexSeqComp_chainLevelStep_one hj)
+    (.of_forall fun _ ↦
+      (P.isIntertwiningMap_seqComp_chainLevelGaugeAverage_one hj).extendHom_translationL2 e₀ e₀)
+    (.of_forall fun m ↦ by
+      rw [← RealForm.extend_constraintLaplacian, ← RealForm.extendAlgHom_apply]
+      exact (P.isUnit_levelDeltaPOne n m j).map _)
+    (.of_forall fun m ↦ by
+      rw [← RealForm.extend_constraintLaplacian, ← RealForm.extend_averageInverseSq,
+        ← RealForm.extendAlgHom_apply]
+      exact (isSymmetric_constraintLaplacian.isUnit_averageInverseSq
+        (P.isUnit_levelDeltaPOne n m j)
+        (P.isLandauGaugeSetting_one (m := m) hj).surjective_P).map _) _ using 2 with m
+  exact RealForm.extend_landauOperator _ _ _ _ _ _ _ _ _ _
+
 /-- **The symbol of `Δ_𝖺(1)` of the level `j` is continuous and positive definite at every
 momentum** (Supplement `S-sec:symbols`, "Symbols": "inverses ... are taken fibrewise"; Core
 `thm:propagators`(i) at `U = 1`): for every step `n + 1` and level `j ≤ n + 1`, the fibres on the
@@ -256,10 +306,8 @@ The symbol is `Δ_𝖺` of the symbols (`RealForm.landauOperator`): `h(1)`, `D =
 `P_j(1)` have the symbols of kernels of finite range
 (`exists_hasFibreSymbol_chainGaugeInvariantHessian_one`,
 `hasFibreSymbol_chainLevelGaugeAction_one`, `exists_hasFibreSymbol_seqComp_chainLevelStep_one`,
-`exists_hasFibreSymbol_seqComp_chainLevelGaugeAverage_one`), and the inverses of `Δ'_𝖺(1)` and
-`P_j G'² P_jᵀ`, invertible on every torus (`isUnit_levelDeltaPOne`,
-`LinearMap.IsSymmetric.isUnit_averageInverseSq`), have the inverse symbols
-(`HasFibreSymbol.realFormLandauOperator`).  At every momentum the symbols form a setting of the
+`exists_hasFibreSymbol_seqComp_chainLevelGaugeAverage_one`), and so has `Δ_𝖺`
+(`hasFibreSymbol_levelDeltaAOne_of_symbols`).  At every momentum the symbols form a setting of the
 Landau operators (`isLandauGaugeSetting_levelSymbols`), so the inverses of the symbols are taken
 at units, continuously (`Continuous.realFormLandauOperator`), and `g(p)` is positive definite
 (`RealForm.IsLandauGaugeSetting.isPosDef_landauOperator`).
@@ -291,24 +339,7 @@ theorem exists_hasFibreSymbol_levelDeltaAOne (n j : ℕ) (hj : j ≤ n + 1) :
     fun ℓ hℓ p ↦ ?_, fun p ↦ (hS p).isPosDef_landauOperator ha hb, ?_⟩
   · simp only [hhp ℓ hℓ p, P.levelGaugeSymbol_add_of_mem_cubicLattice n 0 p hℓ, hQp ℓ hℓ p,
       hPp ℓ hℓ p]
-  -- the symbol of `Δ_𝖺(1)`, by the symbols of the operators
-  convert HasFibreSymbol.realFormLandauOperator e₀ hh
-    (P.hasFibreSymbol_chainLevelGaugeAction_one n 0 (Nat.zero_le _)) hQ hP
-    (.of_forall fun _ ↦ P.isIntertwiningMap_translation_complexChainLevelGaugeAction_one
-      (Nat.zero_le _))
-    (.of_forall fun _ ↦ P.isIntertwiningMap_translation_complexSeqComp_chainLevelStep_one hj)
-    (.of_forall fun _ ↦
-      (P.isIntertwiningMap_seqComp_chainLevelGaugeAverage_one hj).extendHom_translationL2 e₀ e₀)
-    (.of_forall fun m ↦ by
-      rw [← RealForm.extend_constraintLaplacian, ← RealForm.extendAlgHom_apply]
-      exact (P.isUnit_levelDeltaPOne n m j).map _)
-    (.of_forall fun m ↦ by
-      rw [← RealForm.extend_constraintLaplacian, ← RealForm.extend_averageInverseSq,
-        ← RealForm.extendAlgHom_apply]
-      exact (isSymmetric_constraintLaplacian.isUnit_averageInverseSq
-        (P.isUnit_levelDeltaPOne n m j)
-        (P.isLandauGaugeSetting_one (m := m) hj).surjective_P).map _) _ using 2 with m
-  exact RealForm.extend_landauOperator _ _ _ _ _ _ _ _ _ _
+  exact P.hasFibreSymbol_levelDeltaAOne_of_symbols hj hh hQ hP
 
 end ZeroCouplingSetting
 
