@@ -455,15 +455,7 @@ theorem measurableSet_stepTermSupport : MeasurableSet (t.stepTermSupport c f T h
         (t.stepTermFibreField c f T Ω R Λ y.1)).outerPreDomain Λ} :=
     (T.toBoundaryChangeStep (.ofCascade Ω R Λ) 1).measurableSet_outerPreDomain_comp
       T.minimiserSetting hV hVn (measurable_stepTermAout.comp measurable_subtype_coe)
-  have e : t.stepTermSupport c f T hT Ω R Λ = Subtype.val '' ({y : Q |
-      c.historyTests.plaquetteTestProduct n hk (t.label.stepTestRegion Ω)
-        (t.stepTermFibreField c f T Ω R Λ y.1) ≠ 0} ∩ {y : Q | stepTermAout y.1 ∈
-      ((T.toBoundaryChangeStep (.ofCascade Ω R Λ) 1).withData (f.fibreData (stepTermFibre y.1))
-        (t.stepTermFibreField c f T Ω R Λ y.1)).outerPreDomain Λ}) := by
-    ext y
-    exact ⟨fun h ↦ ⟨⟨y, h.1⟩, ⟨h.2.1, h.2.2⟩, rfl⟩, fun ⟨z, hz, e⟩ ↦ e ▸ ⟨z.2, hz.1, hz.2⟩⟩
-  rw [e]
-  exact (measurableSet_stepTermRegular t c f T Ω R Λ).subtype_image (hP.inter hA)
+  exact (measurableSet_stepTermRegular t c f T Ω R Λ).setOf_mem_and (hP.inter hA)
 
 variable {t c f T hT Ω R t' Λ} in
 /-- **The factors of the integrand over `A` of the old term, on the domain and extended by `0`, are
