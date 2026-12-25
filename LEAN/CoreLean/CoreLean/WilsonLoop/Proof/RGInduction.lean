@@ -626,10 +626,10 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @CubeGrid.hat_le_one
   -- the terms of the lower scales read in pieces (Core `def:term-pieces`, `lem:term-pieces`): the
   -- domains of a piece and its index domain, which is connected up to gaps of two layers
-  have _ := @Cubes.indexDomain_mono.{0}
-  have _ := @Cubes.subset_indexDomain_of_lt.{0}
+  have _ := @Cubes.enlarge_pieceDomain_subset.{0}
+  have _ := @Cubes.subset_pieceDomain_of_nonempty_inter.{0}
+  have _ := @Cubes.enlarge_pieceBase_subset.{0}
   have _ := @Cubes.pieceDomain_subset_enlargeIter_indexDomain.{0}
-  have _ := @Cubes.connected_nearGraph_indexDomain.{0}
   -- the expansion of one stage in the outer parameters, the inner ones kept equal to one
   have _ := @ParamExp.apply_one_eq_sum_outerCoeff.{0, 0}
   have _ := @ParamExp.outerCoeff_one_eq_sum.{0, 0}

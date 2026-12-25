@@ -286,14 +286,17 @@ variable {m : ℕ} [NeZero m] {κ : Type*} [Fintype κ] {X : κ → Finset (Fin 
 (Core, `lem:term-pieces`(ii), (iv)).  The inner cubes are those of the sets `X^{∼3}` of the
 components, `J` (a union of inner cubes) is the union of the sets `J_X` of the sources and centres,
 and the function reads, at the parameters of the expansion `j` which vanish outside `S`, only the
-components of `S ∪ J` which meet the domain of this expansion. -/
+components of `S ∪ J` which meet the domain of this expansion, enlarged by one layer: the first
+configuration is read on `Y_1 = D_*^⊛ ⊆ D_*^∼`, the others on the domains themselves
+(`ParamExp.DependsOnReached.mono`). -/
 theorem connected_nearGraph_indexDomain_of_stagesCoeff_ne_zero (hr : 1 < r)
     (hsep : Pairwise fun k l ↦ Disjoint (enlarge (enlargeIter 3 (X k))) (enlargeIter 3 (X l)))
     (hD : IsConn D) (hX : ∀ k, IsConn (X k))
     (hJ : J ⊆ innerCubes X) (hf : AnalyticOnNhd ℂ f (ball 0 r))
     (hdep : ∀ j : Fin k, ∀ s ∈ admissibleParams (innerCubes X)
         (fun j : Fin k ↦ σ j) r,
-      DependsOnReached (fun S ↦ (wallGraph (ZMod m)).touchingPart (S ∪ J) (pieceDomain X D σ j))
+      DependsOnReached
+        (fun S ↦ (wallGraph (ZMod m)).touchingPart (S ∪ J) (enlarge (pieceDomain X D σ j)))
         (σ j ∪ innerCubes X) r fun t ↦ f (update s j t))
     (h : stagesCoeff (innerCubes X) k (fun j ↦ σ j) f ≠ 0) :
     ((nearGraph m (max k 1)).induce (indexDomain X D σ k : Set (Fin 4 → ZMod m))).Connected := by

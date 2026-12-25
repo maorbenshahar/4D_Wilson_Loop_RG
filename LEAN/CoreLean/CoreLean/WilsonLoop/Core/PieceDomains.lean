@@ -45,7 +45,9 @@ the index domain is connected up to small gaps.  Everything is about the cubes o
   for the triples of the pieces which do not vanish by (ii), and its proof uses this: for an
   arbitrary `σ` a cube of `σ` far from the reading set is a component of its own.  The condition is
   the hypothesis `hσ`: with some inner cubes, every wall-connected group of the cubes of an
-  expansion meets the domain before it.
+  expansion meets the domain before it, enlarged by one layer.  The layer is needed for the first
+  expansion, whose configuration is read on `Y_1 = D_*^⊛ ⊆ D_*^∼` and not on `D_*`; it costs
+  nothing in the gaps.
 * **The gaps.**  The Core bridges gaps of at most three layers of cubes; the proof gives gaps of at
   most two, the graph `nearGraph m 3`.
 
@@ -128,6 +130,13 @@ theorem mem_indexDomain : c ∈ indexDomain X D σ r ↔ c ∈ D ∨ (∃ i < r,
     ∃ k, (X k ∩ pieceDomain X D σ r).Nonempty ∧ c ∈ enlargeIter 3 (X k) := by
   simp only [indexDomain, mem_union, mem_biUnion, mem_range, mem_meetingUnion, or_assoc]
 
+theorem mem_innerCubes : c ∈ innerCubes X ↔ ∃ k, c ∈ enlargeIter 3 (X k) := by
+  simp [innerCubes]
+
+theorem mem_pieceBase :
+    c ∈ pieceBase X D ↔ c ∈ D ∨ ∃ k, (X k ∩ enlarge D).Nonempty ∧ c ∈ X k := by
+  rw [pieceBase, mem_union, mem_meetingUnion]
+
 /-! ### The domains of a chain -/
 
 theorem subset_pieceBase : D ⊆ pieceBase X D := subset_union_left
@@ -175,6 +184,12 @@ theorem pieceBase_subset_indexDomain : pieceBase X D ⊆ indexDomain X D σ r :=
   refine enlargeIter_three_subset_indexDomain ⟨c, mem_inter.2 ⟨hc, ?_⟩⟩ (subset_enlargeIter 3 _ hc)
   exact pieceDomain_mono r.zero_le (mem_union_right _ (mem_meetingUnion.2 ⟨k, hk, hc⟩))
 
+/-- **`Y_1 ⊆ Y_ι^∼`** (Core, `lem:term-pieces`(ii)), for the enlargement `D_*^∼`, which contains the
+first domain `Y_1 = D_*^⊛` of the chain. -/
+theorem enlarge_pieceBase_subset :
+    enlarge (pieceBase X D) ⊆ enlarge (indexDomain X D σ r) :=
+  enlarge_mono pieceBase_subset_indexDomain
+
 /-- **`D°_{i+1} ⊆ Y_ι^{∼i}`** (Core, `lem:term-pieces`(ii)): the domains `Y_2 ⊆ Y_ι^∼`,
 `Y_3 ⊆ Y_ι^{∼2}` and `Y ⊆ Y_ι^{∼3}` of the three expansions. -/
 theorem pieceDomain_subset_enlargeIter_indexDomain (h : i ≤ r) :
@@ -221,10 +236,9 @@ theorem nonempty_inter_enlarge_of_pieceBase (h : (X k ∩ pieceBase X D).Nonempt
     (X k ∩ enlarge D).Nonempty := by
   obtain ⟨c, hc⟩ := h
   obtain ⟨hcX, hc⟩ := mem_inter.1 hc
-  obtain hc | hc := mem_union.1 hc
+  obtain hc | ⟨l, hl, hc⟩ := mem_pieceBase.1 hc
   · exact ⟨c, mem_inter.2 ⟨hcX, subset_enlarge _ hc⟩⟩
-  · obtain ⟨l, hl, hc⟩ := mem_meetingUnion.1 hc
-    obtain rfl : l = k := by
+  · obtain rfl : l = k := by
       by_contra hlk
       exact disjoint_left.1 (hsep hlk) (subset_enlarge _ (subset_enlargeIter 3 _ hc))
         (subset_enlargeIter 3 _ hcX)
@@ -277,18 +291,79 @@ theorem IsConn.reachableIn_nearGraph {Z : Finset (Fin 4 → ZMod m)} {s : Set (F
 
 section Connected
 
+/-- `c` is joined to the reading set by a chain of cubes of the index domain of `r` expansions with
+steps of at most `max r 1`. -/
+private def IsJoinedToReading (X : κ → Finset (Fin 4 → ZMod m)) (D : Finset (Fin 4 → ZMod m))
+    (σ : ℕ → Finset (Fin 4 → ZMod m)) (r : ℕ) (c : Fin 4 → ZMod m) : Prop :=
+  ∃ d ∈ D, (nearGraph m (max r 1)).ReachableIn ↑(indexDomain X D σ r) c d
+
+private theorem IsJoinedToReading.succ (h : IsJoinedToReading X D σ r c) :
+    IsJoinedToReading X D σ (r + 1) c :=
+  let ⟨d, hd, hcd⟩ := h
+  ⟨d, hd, hcd.mono (nearGraph_mono (by omega)) (coe_subset.2 (indexDomain_mono r.le_succ))⟩
+
+private theorem IsJoinedToReading.of_reachableIn (h : IsJoinedToReading X D σ r d)
+    (hcd : (nearGraph m (max r 1)).ReachableIn ↑(indexDomain X D σ r) c d) :
+    IsJoinedToReading X D σ r c :=
+  let ⟨e, he, hde⟩ := h
+  ⟨e, he, hcd.trans hde⟩
+
+/-- A cube of an index domain next to a cube of the domain before the last expansion is joined to
+the reading set, if the cubes of the index domain before it are. -/
+private theorem isJoinedToReading_of_near
+    (ih : ∀ q ∈ indexDomain X D σ r, IsJoinedToReading X D σ r q)
+    (hc : c ∈ indexDomain X D σ (r + 1)) (hd : d ∈ pieceDomain X D σ r) (hcd : Near 1 c d) :
+    IsJoinedToReading X D σ (r + 1) c := by
+  obtain ⟨q, hq, hqd⟩ := mem_enlargeIter.1 (pieceDomain_subset_enlargeIter_indexDomain le_rfl hd)
+  exact (ih q hq).succ.of_reachableIn (Near.reachableIn
+    ((hcd.trans hqd.symm).mono (by omega)) hc (indexDomain_mono r.le_succ hq))
+
 variable (hsep : Pairwise fun k l ↦ Disjoint (enlarge (enlargeIter 3 (X k))) (enlargeIter 3 (X l)))
   (hD : IsConn D) (hX : ∀ k, IsConn (X k))
 
 include hsep hD hX
+
+omit hD hX in
+/-- The cubes of the parameters of the last expansion are joined to the reading set, if they are
+joined, with some inner cubes, to the domain before them. -/
+private theorem isJoinedToReading_of_mem
+    (ih : ∀ q ∈ indexDomain X D σ r, IsJoinedToReading X D σ r q)
+    (hσ : ∃ S ⊆ innerCubes X, ∀ c ∈ σ r, ∃ d ∈ enlarge (pieceDomain X D σ r),
+      (wallGraph (ZMod m)).ReachableIn ↑(σ r ∪ S) c d)
+    (hc : c ∈ σ r) : IsJoinedToReading X D σ (r + 1) c := by
+  obtain ⟨S, hS, hreach⟩ := hσ
+  obtain ⟨e, he, hce⟩ := hreach c hc
+  -- the cubes of the chain are cubes of the parameters or of reached inner sets
+  set T : Set (Fin 4 → ZMod m) := {u | u ∈ σ r ∨ ∃ k, u ∈ enlargeIter 3 (X k) ∧
+    (enlargeIter 3 (X k) ∩ enlarge (pieceDomain X D σ r ∪ σ r)).Nonempty} with hT
+  have hclosed : ∀ u ∈ T, ∀ v ∈ (↑(σ r ∪ S) : Set (Fin 4 → ZMod m)),
+      (wallGraph (ZMod m)).Adj u v → v ∈ T := fun u hu v hv huv ↦ by
+    obtain hv | hv := mem_union.1 (mem_coe.1 hv)
+    · exact .inl hv
+    obtain ⟨l, hl⟩ := mem_innerCubes.1 (hS hv)
+    obtain hu | ⟨k, hk, hk'⟩ := hu
+    · exact .inr ⟨l, hl, v, mem_inter.2 ⟨hl, mem_enlarge.2
+        ⟨u, mem_union_right _ hu, touch_of_adj huv⟩⟩⟩
+    · obtain rfl : k = l := by
+        by_contra hkl
+        exact disjoint_left.1 (hsep hkl) (mem_enlarge.2 ⟨u, hk, touch_of_adj huv⟩) hl
+      exact .inr ⟨k, hl, hk'⟩
+  have hTY : T ⊆ ↑(indexDomain X D σ (r + 1)) := fun u hu ↦ by
+    obtain hu | ⟨k, hk, hk'⟩ := hu
+    · exact subset_indexDomain_of_lt (Nat.lt_succ_self r) hu
+    · exact enlargeIter_three_subset_indexDomain (nonempty_inter_pieceDomain_succ hk') hk
+  have hceT : (wallGraph (ZMod m)).ReachableIn T c e := hce.of_closed (.inl hc) hclosed
+  obtain ⟨d, hd, hde⟩ := mem_enlarge.1 he
+  exact (isJoinedToReading_of_near ih (hTY (hceT.mem (.inl hc))) hd hde.symm).of_reachableIn
+    (hceT.mono (wallGraph_le_nearGraph (le_max_right _ _)) hTY)
 
 omit hD in
 /-- **Every cube of the index domain is joined to the reading set** by a chain of cubes of the index
 domain with steps of at most `max r 1` (Core, the proof of `lem:term-pieces`(iv)), by induction on
 the number of the expansions. -/
 theorem exists_reachableIn_nearGraph_indexDomain
-    (hσ : ∀ i < r, ∃ S ⊆ innerCubes X,
-      ∀ c ∈ σ i, ∃ d ∈ pieceDomain X D σ i, (wallGraph (ZMod m)).ReachableIn ↑(σ i ∪ S) c d) :
+    (hσ : ∀ i < r, ∃ S ⊆ innerCubes X, ∀ c ∈ σ i, ∃ d ∈ enlarge (pieceDomain X D σ i),
+      (wallGraph (ZMod m)).ReachableIn ↑(σ i ∪ S) c d) :
     ∀ c ∈ indexDomain X D σ r, ∃ d ∈ D,
       (nearGraph m (max r 1)).ReachableIn ↑(indexDomain X D σ r) c d := by
   induction r with
@@ -306,74 +381,34 @@ theorem exists_reachableIn_nearGraph_indexDomain
       exact Near.reachableIn (hde.symm.mono (le_max_right _ _))
         (hsub (subset_enlargeIter 3 _ heX)) (subset_indexDomain 0 hd)
   | succ r ih =>
-    -- the cubes of the previous index domain, and those near a cube of the previous domain
-    have hold : ∀ c ∈ indexDomain X D σ r, ∃ d ∈ D,
-        (nearGraph m (max (r + 1) 1)).ReachableIn ↑(indexDomain X D σ (r + 1)) c d := fun c hc ↦ by
-      obtain ⟨d, hd, hcd⟩ := ih (fun i hi ↦ hσ i (hi.trans (Nat.lt_succ_self r))) c hc
-      exact ⟨d, hd, hcd.mono (nearGraph_mono (by omega))
-        (coe_subset.2 (indexDomain_mono r.le_succ))⟩
-    have hnear : ∀ c ∈ indexDomain X D σ (r + 1), ∀ e ∈ pieceDomain X D σ r, Near 1 c e →
-        ∃ d ∈ D, (nearGraph m (max (r + 1) 1)).ReachableIn ↑(indexDomain X D σ (r + 1)) c d :=
-      fun c hc e he hce ↦ by
-        obtain ⟨q, hq, hqe⟩ := mem_enlargeIter.1
-          (pieceDomain_subset_enlargeIter_indexDomain le_rfl he)
-        obtain ⟨d, hd, hqd⟩ := hold q hq
-        refine ⟨d, hd, (Near.reachableIn ?_ hc (indexDomain_mono r.le_succ hq)).trans hqd⟩
-        exact (hce.trans hqe.symm).mono (by omega)
-    -- the cubes of the new parameters
-    have hpar : ∀ c ∈ σ r, ∃ d ∈ D,
-        (nearGraph m (max (r + 1) 1)).ReachableIn ↑(indexDomain X D σ (r + 1)) c d := fun c hc ↦ by
-      obtain ⟨S, hS, hreach⟩ := hσ r (Nat.lt_succ_self r)
-      obtain ⟨e, he, hce⟩ := hreach c hc
-      -- the cubes of the chain are cubes of the parameters or of reached inner sets
-      set T : Set (Fin 4 → ZMod m) := {u | u ∈ σ r ∨ ∃ k, u ∈ enlargeIter 3 (X k) ∧
-        (enlargeIter 3 (X k) ∩ enlarge (pieceDomain X D σ r ∪ σ r)).Nonempty} with hT
-      have hclosed : ∀ u ∈ T, ∀ v ∈ (↑(σ r ∪ S) : Set (Fin 4 → ZMod m)),
-          (wallGraph (ZMod m)).Adj u v → v ∈ T := fun u hu v hv huv ↦ by
-        obtain hv | hv := mem_union.1 (mem_coe.1 hv)
-        · exact .inl hv
-        obtain ⟨l, -, hl⟩ := mem_biUnion.1 (hS hv)
-        obtain hu | ⟨k, hk, hk'⟩ := hu
-        · exact .inr ⟨l, hl, v, mem_inter.2 ⟨hl, mem_enlarge.2
-            ⟨u, mem_union_right _ hu, touch_of_adj huv⟩⟩⟩
-        · obtain rfl : k = l := by
-            by_contra hkl
-            exact disjoint_left.1 (hsep hkl) (mem_enlarge.2 ⟨u, hk, touch_of_adj huv⟩) hl
-          exact .inr ⟨k, hl, hk'⟩
-      have hTY : T ⊆ ↑(indexDomain X D σ (r + 1)) := fun u hu ↦ by
-        obtain hu | ⟨k, hk, hk'⟩ := hu
-        · exact subset_indexDomain_of_lt (Nat.lt_succ_self r) hu
-        · exact enlargeIter_three_subset_indexDomain (nonempty_inter_pieceDomain_succ hk') hk
-      have hceT : (wallGraph (ZMod m)).ReachableIn T c e :=
-        hce.of_closed (.inl hc) hclosed
-      obtain ⟨d, hd, hed⟩ := hnear e (hTY (hceT.mem (.inl hc))) e he (near_refl 1 e)
-      exact ⟨d, hd, (hceT.mono (wallGraph_le_nearGraph (le_max_right _ _)) hTY).trans hed⟩
+    replace ih : ∀ q ∈ indexDomain X D σ r, IsJoinedToReading X D σ r q :=
+      ih fun i hi ↦ hσ i (hi.trans (Nat.lt_succ_self r))
+    have hpar : ∀ c ∈ σ r, IsJoinedToReading X D σ (r + 1) c := fun c hc ↦
+      isJoinedToReading_of_mem hsep ih (hσ r (Nat.lt_succ_self r)) hc
     intro c hc
     obtain hc' | ⟨i, hi, hc'⟩ | ⟨k, hk, hc'⟩ := mem_indexDomain.1 hc
     · exact ⟨c, hc', .refl _⟩
     · obtain hi | rfl := Nat.lt_succ_iff_lt_or_eq.1 hi
-      · exact hold c (subset_indexDomain_of_lt hi hc')
+      · exact (ih c (subset_indexDomain_of_lt hi hc')).succ
       · exact hpar c hc'
     · have hsub := enlargeIter_three_subset_indexDomain hk
       obtain ⟨e, he⟩ := nonempty_enlargeIter_inter_of_pieceDomain_succ hsep hk
       obtain ⟨heI, heB⟩ := mem_inter.1 he
       obtain ⟨f, hf, hfe⟩ := mem_enlarge.1 heB
-      have hce := ((hX k).enlargeIter 3).reachableIn_nearGraph (le_max_right (r + 1) 1)
-        (coe_subset.2 hsub) hc' heI
+      refine IsJoinedToReading.of_reachableIn ?_ (((hX k).enlargeIter 3).reachableIn_nearGraph
+        (le_max_right (r + 1) 1) (coe_subset.2 hsub) hc' heI)
       obtain hf | hf := mem_union.1 hf
-      · obtain ⟨d, hd, hed⟩ := hnear e (hsub heI) f hf hfe.symm
-        exact ⟨d, hd, hce.trans hed⟩
-      · obtain ⟨d, hd, hfd⟩ := hpar f hf
-        refine ⟨d, hd, hce.trans ((Near.reachableIn (hfe.symm.mono (le_max_right _ _))
-          (hsub heI) (subset_indexDomain_of_lt (Nat.lt_succ_self r) hf)).trans hfd)⟩
+      · exact isJoinedToReading_of_near ih (hsub heI) hf hfe.symm
+      · exact (hpar f hf).of_reachableIn (Near.reachableIn (hfe.symm.mono (le_max_right _ _))
+          (hsub heI) (subset_indexDomain_of_lt (Nat.lt_succ_self r) hf))
 
 /-- **The index domain is connected after bridging small gaps** (Core, `lem:term-pieces`(iv)): for a
 connected reading set, connected and separated components, and sets `σ i` of parameters whose
 groups, with some inner cubes, reach the domain before them, any two cubes of the index domain are
 joined by a chain of its cubes with steps of at most `max r 1`. -/
 theorem reachableIn_nearGraph_indexDomain
-    (hσ : ∀ i < r, ∃ S ⊆ innerCubes X,
-      ∀ c ∈ σ i, ∃ d ∈ pieceDomain X D σ i, (wallGraph (ZMod m)).ReachableIn ↑(σ i ∪ S) c d)
+    (hσ : ∀ i < r, ∃ S ⊆ innerCubes X, ∀ c ∈ σ i, ∃ d ∈ enlarge (pieceDomain X D σ i),
+      (wallGraph (ZMod m)).ReachableIn ↑(σ i ∪ S) c d)
     (hc : c ∈ indexDomain X D σ r) (hd : d ∈ indexDomain X D σ r) :
     (nearGraph m (max r 1)).ReachableIn ↑(indexDomain X D σ r) c d := by
   obtain ⟨c', hc', hcc'⟩ := exists_reachableIn_nearGraph_indexDomain hsep hX hσ c hc
@@ -385,8 +420,8 @@ theorem reachableIn_nearGraph_indexDomain
 `lem:term-pieces`(iv)), as a statement on the graph `nearGraph`; for the three expansions of the
 Core the steps are of at most three cubes, over gaps of at most two layers. -/
 theorem connected_nearGraph_indexDomain
-    (hσ : ∀ i < r, ∃ S ⊆ innerCubes X,
-      ∀ c ∈ σ i, ∃ d ∈ pieceDomain X D σ i, (wallGraph (ZMod m)).ReachableIn ↑(σ i ∪ S) c d) :
+    (hσ : ∀ i < r, ∃ S ⊆ innerCubes X, ∀ c ∈ σ i, ∃ d ∈ enlarge (pieceDomain X D σ i),
+      (wallGraph (ZMod m)).ReachableIn ↑(σ i ∪ S) c d) :
     ((nearGraph m (max r 1)).induce (indexDomain X D σ r : Set (Fin 4 → ZMod m))).Connected :=
   SimpleGraph.connected_induce_iff_reachableIn.2
     ⟨hD.nonempty.mono (subset_indexDomain r), fun _ hc _ hd ↦
