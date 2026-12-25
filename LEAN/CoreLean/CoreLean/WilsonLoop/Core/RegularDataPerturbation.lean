@@ -238,6 +238,14 @@ theorem Data.deviationOnLayersLe_expMul (hG : G.LieInput)
   exact hB j hj b hb h₁ h₂
 
 omit [CompactSpace G.carrier] [NeZero N] in
+/-- Data which agree on the layers agree there after the multiplication with `e^{iB}`. -/
+theorem Data.EqOnLayers.expMul {V' : Data G S} (h : V.EqOnLayers D W V') (hG : G.LieInput)
+    (B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG) :
+    (Data.expMul hG B V).EqOnLayers D W (Data.expMul hG B V') :=
+  ⟨fun j hj b hb h₁ h₂ ↦ by
+    rw [Data.expMul_apply, Data.expMul_apply, h.layer j hj b hb h₁ h₂]⟩
+
+omit [CompactSpace G.carrier] [NeZero N] in
 /-- **The function `B` may be taken `0` where the data agree** (Core, the proof of
 `lem:localised-background`, "so `B = 0` there"): if `V = e^{iB}V₀` on the layers in `W`, and
 `V = V₀` at the bonds without the property `P`, then `V = e^{iB'}V₀` with `B' = B` at the bonds with

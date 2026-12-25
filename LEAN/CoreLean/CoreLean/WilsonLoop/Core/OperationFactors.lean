@@ -119,6 +119,11 @@ def boxHalfSeq : DomainSeq C.toScales 𝔫.cubeTest.eMc 𝔫.cubeTest.heMc 27 :=
   ℓ.toDomainSeq.localisedSeq 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁ (ℓ.oldNbhd X (P.oldOrder n) 3)
     𝔫.cubeTest.heMc 𝔫.eMc_le_eM le_rfl (P.oldOrder n) ((P.oldOrder_le n).trans ℓ.ord_le)
 
+omit [CompactSpace G.carrier] in
+/-- The domains of the sequence of the box above the order `h` are empty. -/
+theorem boxHalfSeq_Ω_succ_oldOrder : (ℓ.boxHalfSeq P X 𝔫).Ω (P.oldOrder n + 1) = ∅ :=
+  DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self _)
+
 /-- **The data `D_h`** (Core, `def:box-fluctuation`(v)) of the data `W'` (`V^{(N)}` in the gauge
 of (iv)): `W'` on the bonds with an end in `W_h^{∼1}` (operations of `𝗋_{h+1}`), and `1` on the
 other bonds (`Data.piecewise`). -/

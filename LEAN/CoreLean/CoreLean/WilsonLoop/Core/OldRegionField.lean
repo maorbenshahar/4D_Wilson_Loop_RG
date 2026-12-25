@@ -1,11 +1,12 @@
 module
 
-public import CoreLean.WilsonLoop.Core.AveragesRegularData
 public import CoreLean.WilsonLoop.Core.BoxDensityCovariance
 public import CoreLean.WilsonLoop.Core.MinimiserComparison
 public import CoreLean.WilsonLoop.Core.OldRegionAction
 public import CoreLean.WilsonLoop.Core.OperationLocality
 public import CoreLean.WilsonLoop.Core.PlaquetteComparison
+public import CoreLean.WilsonLoop.Core.RegularDataLayers
+public import CoreLean.WilsonLoop.Core.RegularDataPerturbation
 public import CoreLean.WilsonLoop.Core.SequenceSiteDistanceLayers
 public import CoreLean.WilsonLoop.Core.SmallerSupportExistence
 public import CoreLean.WilsonLoop.Core.StageInvariance
@@ -26,7 +27,15 @@ The averages of `U` on the layers of the sequence `𝒮` localised to `Y_h` are 
 gauge transform of the move of `U_{h,1/2}` for `B`, and the form of the move is of the size
 `e^{-δ₂d'/2}‖B‖`, `d'` the weighted distance to the bonds with `B ≠ 0`.  From a site of `W_h` in the
 layer `j`, a path to these bonds crosses the layers `j < i < h`, and then the layer of cubes of
-`𝗋_{h+1}` between `W_h` and `(W_h^{∼1})ᶜ`.
+`𝗋_{h+1}` between `W_h` and `(W_h^{∼1})ᶜ`.  With `eq:old-region-action` for a field with this form
+(`Core/OldRegionAction.lean`) the weighted actions of `U` and `U_{h,1/2}` in `W_h` are close.
+
+## Main definitions
+
+* `Label.IsOldRegionConfig`: the three properties of `U` in the lemma.
+* `Label.HasOldRegionForm`: `U` is on `Y_h` a gauge transform of `e^{ia₀𝓗''}V`, with the bounds of
+  `eq:old-region-field`.
+* `Label.HasOldRegionActionBounds`: the bounds of `eq:old-region-action` for `U` and `V`.
 
 ## Main statements
 
@@ -34,12 +43,22 @@ layer `j`, a path to these bonds crosses the layers `j < i < h`, and then the la
   label.
 * `Label.IsSmallOld.rowDistGE_boxHalfSeq`: the distance `d'` from `W_h`.
 * `Label.IsSmallOld.plaqDev_le_of_mem_oldLayer`: the plaquettes in `W_h` of a field of `𝔘_{Y_h}(α)`.
-* `Label.IsSmallOld.weightedAction_eq_of_restrict_eq`: `eq:old-region-action` for a field of this
+* `Label.HasOldRegionForm.hasOldRegionActionBounds`: `eq:old-region-action` for a field of this
   form.
 * `MinimiserConstants.IsMinimalOrbit.exists_oldRegionField`: **`eq:old-region-field`**.
+* `MinimiserConstants.IsMinimalOrbit.exists_oldRegionAction`: **`eq:old-region-field` and
+  `eq:old-region-action`** at the same numbers.
 
 ## Implementation notes
 
+* The class of `U`.  The Core takes `U ∈ 𝔘(a^v_0)`.  Here `U` is critical in the class `𝔘(a₀)` of
+  `prop:comparison` as it is in Lean (`ComparisonConstants.a₀`), a number which depends on the group
+  and `L` only.  The regularity of the averages of `U` comes from that of `D_h`, as in the Core:
+  they are `e^{iB}D_h` (`exists_isRegularData_expMul`), so that the class is not made smaller.  The
+  theorems have `2 B₃ a ≤ a₀`, so that the configurations of the class `𝔘(2 B₃ a_⋆)`, which the last
+  sentence of the lemma uses, belong to `𝔘(a₀)`.
+* **Not here (debt):** the last sentence of the lemma, that the configurations `c^{(m)}_X[U]` of
+  `def:label-data` have the three properties; `def:label-data` is not in Lean.
 * The constants.  The Core has `‖B‖ ≤ 4 C_d L² B₃ a_⋆` and
   `ω_o = 64 B₆ c₁(½, δ₂) C_d L² B₃ a_⋆ e^{-½δ₂(LMR_{h+1}-2)}`.  Here `‖B‖ ≤ β` for any `β` below a
   threshold, and `ω_o = C β e^{-δ LMR_{h+1}}` with numbers `C`, `δ` which depend on the group and
@@ -53,7 +72,8 @@ layer `j`, a path to these bonds crosses the layers `j < i < h`, and then the la
 ## References
 
 * Core, `lem:old-region-configuration`, `eq:old-region-field`, `def:box-fluctuation`(v),
-  `prop:comparison`, `eq:comparison`, `lem:distance`(ii), `lem:two-minimisers`(i).
+  `eq:old-region-action`, `prop:comparison`, `eq:comparison`, `lem:distance`(ii),
+  `thm:background-field`(iii).
 -/
 
 @[expose] public section
@@ -69,21 +89,6 @@ namespace WilsonLoop
 
 open _root_.CoreLean.GaugeGroup CubeGrid
 
-/-- **The decay across the layers** (Core, the proof of `lem:old-region-configuration`:
-"`e^{-½δ₂·27M_c} ≤ L^{-16}`"): `e^{-κ(h-j-1)} ≤ λ_j` if `κ ≥ 16 log L`. -/
-theorem exp_neg_mul_le_oldLayerDecay {L : ℕ} (hL : 1 ≤ L) {κ : ℝ} (hκ : 16 * Real.log L ≤ κ)
-    (h j : ℕ) : Real.exp (-(κ * ((h - j - 1 : ℕ) : ℝ))) ≤ oldLayerDecay L h j := by
-  have hL₀ : (0 : ℝ) < L := by exact_mod_cast hL
-  have hlog : 0 ≤ Real.log L := Real.log_nonneg (by exact_mod_cast hL)
-  have hle : ((h - j - 2 : ℕ) : ℝ) ≤ ((h - j - 1 : ℕ) : ℝ) := by
-    exact_mod_cast (by omega : h - j - 2 ≤ h - j - 1)
-  have hκ₀ : 0 ≤ κ := (mul_nonneg (by norm_num) hlog).trans hκ
-  rw [oldLayerDecay, ← Real.exp_log (pow_pos hL₀ (16 * (h - j - 2))), ← Real.exp_neg, Real.log_pow,
-    Real.exp_le_exp, neg_le_neg_iff]
-  push_cast
-  calc 16 * ((h - j - 2 : ℕ) : ℝ) * Real.log L = 16 * Real.log L * ((h - j - 2 : ℕ) : ℝ) := by ring
-    _ ≤ κ * ((h - j - 1 : ℕ) : ℝ) := by gcongr
-
 /-! ### The sequence of the box in the old region -/
 
 namespace Label
@@ -91,11 +96,6 @@ namespace Label
 variable {N : ℕ} {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {G : GaugeGroup N}
   {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
   (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) {𝔫 : StageNumbers C G}
-
-variable (ℓ P X 𝔫) in
-/-- The domains of the sequence of the box above the order `h` are empty. -/
-theorem boxHalfSeq_Ω_succ_oldOrder : (ℓ.boxHalfSeq P X 𝔫).Ω (P.oldOrder n + 1) = ∅ :=
-  DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self _)
 
 include hX
 
@@ -272,18 +272,120 @@ theorem weightedAction_eq_of_restrict_eq [NeZero N] {U V : GField G C.size} {H :
 
 end IsSmallOld
 
+/-! ### The form of a configuration in the old region -/
+
+section Form
+
+omit hX
+
+variable (ℓ) in
+/-- **The form of `eq:old-region-field`** (Core, `lem:old-region-configuration`): on the bonds of
+`Y_h = W_h^{∼3}` the field `U` is `(e^{ia₀𝓗''}V)^{w''}`, with a gauge transformation `w''` and a
+form `𝓗''` with values in `𝔤`, and in `W_h` the field `V` and the form have the bounds
+`Label.HasOldRegionBounds`, with the number `α` for the plaquettes of `V` and `ω` for the form. -/
+def HasOldRegionForm (P : OperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
+    (U V : GField G C.size) (α ω : ℝ) : Prop :=
+  ∃ (H : Form1 N C.size) (hH : ∀ μ x, H μ x ∈ G.lie) (w : Site C.size → G.carrier),
+    SupportField.restrict (ℓ.oldNbhd X (P.oldOrder n) 3) U =
+        SupportField.restrict (ℓ.oldNbhd X (P.oldOrder n) 3) (V.spacingMove hH w) ∧
+      ℓ.HasOldRegionBounds P X V.toConfig H α ω
+
+variable (ℓ) in
+/-- **The bounds of `eq:old-region-action`** (Core, `lem:old-region-configuration`) for two fields
+`U` and `V`, with the number `α` for the plaquettes of `V` and `ω` for the form of
+`eq:old-region-field`: the weighted actions of `U` and `V` in `W_h` are close.  `N_j` is the number
+of the blocks of the layer `j` of `W_h` and `λ_j` the decay `oldLayerDecay`. -/
+structure HasOldRegionActionBounds [NeZero N] (P : OperationParams)
+    (X : Finset (C.pi n ℓ.ord_le).Idx) (U V : GField G C.size) (α ω : ℝ) : Prop where
+  /-- For a weight with `|w| ≤ w_j` on the layer `j`:
+  `|A(w χ_{W_h}, U) - A(w χ_{W_h}, V)| ≤ 360 ∑_{j ≤ h} N_j λ_j w_j ω (√𝗇 α + 20 ω)`. -/
+  weight : ∀ ⦃w : Site C.size → ℝ⦄ ⦃w₀ : ℕ → ℝ⦄, (∀ j ≤ P.oldOrder n, 0 ≤ w₀ j) →
+    (∀ j ≤ P.oldOrder n, ∀ x ∈ ℓ.oldLayer P X j, |w x| ≤ w₀ j) →
+    ‖weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site C.size)).indicator w) U.toConfig -
+      weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site C.size)).indicator w) V.toConfig‖ ≤
+      360 * (∑ j : Fin (P.oldOrder n + 1), (#(ℓ.oldLayerPoints P X j) : ℝ) *
+        oldLayerDecay C.L (P.oldOrder n) j * w₀ j) * ω * (Real.sqrt N * α + 20 * ω)
+  /-- For the weight `g''(·)⁻²`, the coupling function of the term, at an admissible system of
+  parameters: the difference is at most `360 C_cp N g_n⁻² (L M R_{h+1})⁴ ω (√𝗇 α + 20 ω)`. -/
+  coupling : ∀ ⦃φ : ℕ → Site C.size → ℝ⦄ ⦃s : StepNumbers⦄ ⦃D : ThresholdData⦄, ℓ.Separated →
+    ℓ.AreCutoffs φ → s.IsAdmissible D C →
+    ‖weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site C.size)).indicator
+          (invCouplingSq s.g φ n)) U.toConfig -
+      weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site C.size)).indicator
+          (invCouplingSq s.g φ n)) V.toConfig‖ ≤
+      360 * (treatedCouplingConst C.L * P.depth * (s.g n ^ 2)⁻¹ *
+        (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4) * ω * (Real.sqrt N * α + 20 * ω)
+  /-- For the weight `1`: the difference is at most `C (L M R_{h+1})⁴ ω (√𝗇 α + 20 ω)`, with a
+  number `C` which depends on `L` only. -/
+  one :
+    ‖weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site C.size)).indicator 1) U.toConfig -
+      weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site C.size)).indicator 1) V.toConfig‖ ≤
+      360 * (16 * 100 ^ 4 * (C.L : ℝ) ^ 8 * (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4) * ω *
+        (Real.sqrt N * α + 20 * ω)
+
+include hX in
+/-- **`eq:old-region-action`** (Core, `lem:old-region-configuration`) for a field with the form of
+`eq:old-region-field`: the bounds for `(e^{ia₀𝓗''}V)^{w''}` (`IsSmallOld.norm_weightedAction_sub_le`
+and its two cases), carried to `U` by `IsSmallOld.weightedAction_eq_of_restrict_eq`. -/
+theorem HasOldRegionForm.hasOldRegionActionBounds [NeZero N] {U V : GField G C.size} {α ω : ℝ}
+    (h : ℓ.HasOldRegionForm P.toOperationParams X U V α ω) (hα : 0 ≤ α) (hω : 0 ≤ ω)
+    (hsm : Real.sqrt N * α ≤ 1 / 512) (hωs : 2 * ω ≤ 1 / 512) :
+    ℓ.HasOldRegionActionBounds P.toOperationParams X U V α ω := by
+  obtain ⟨H, hH, u, hU, hb⟩ := h
+  have hV := V.isGField_toConfig
+  constructor
+  · intro w w₀ hw₀ hw
+    rw [hX.weightedAction_eq_of_restrict_eq hU]
+    exact hX.norm_weightedAction_sub_le hV hα hω hsm hωs hb _ hw₀ hw
+  · intro φ s D hℓ hφ hs
+    rw [hX.weightedAction_eq_of_restrict_eq hU]
+    exact hX.norm_weightedAction_coupling_sub_le hV hα hω hsm hωs hb _ hℓ hφ hs
+  · rw [hX.weightedAction_eq_of_restrict_eq hU]
+    exact hX.norm_weightedAction_one_sub_le hV hα hω hsm hωs hb _
+
+end Form
+
+/-! ### The configurations of the lemma -/
+
+/-- **The three properties of a configuration `U` in `lem:old-region-configuration`** (Core), with
+the sequence `𝒮` of the label localised to `Y_h = W_h^{∼3}` (`Label.boxHalfSeq`), its data `D_h`
+(`Label.boxHalfData`) and a function `B` on the bonds of the layers with `‖B‖ ≤ β`:
+
+* `U` is a field on a set `W₁ ⊇ Y_h`, critical in the class `𝔘(a₀)` for a sequence `D` of domains
+  which contain those of `𝒮`;
+* the averages of `U` on the layers of `𝒮` are `e^{iB}D_h`, and `B = 0` at the bonds with the first
+  end in `W_h^{∼1}`.
+
+That `U` is in the axial gauge, the Core's second property, is not asked. -/
+structure IsOldRegionConfig [CompactSpace G.carrier] [NeZero N] (ℓ : Label C n)
+    (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) (𝔫 : StageNumbers C G)
+    (V : Data G C.toScales) {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R]
+    (D : DomainSeq C.toScales e he R) {W₁ : Finset (Site C.size)} (V₁ : Data G C.toScales)
+    (a₀ : ℝ) (U : SupportField G W₁)
+    (B : (j : ℕ) → Fin 4 × Site (C.cellNum j) → LieSpace 𝔫.cubeTest.hG) (β : ℝ) : Prop where
+  /-- `2L ≤ RM` for the sequence of `U`. -/
+  two_mul_L_le : 2 * C.L ≤ R * C.L ^ e
+  /-- The domains contain those of `𝒮`. -/
+  Ω_subset : ∀ j, (ℓ.boxHalfSeq P X 𝔫).Ω j ⊆ D.Ω j
+  /-- `W₁` contains the sites near the first domain. -/
+  hasCollar : D.HasCollar W₁
+  /-- `Y_h ⊆ W₁`. -/
+  oldNbhd_subset : ℓ.oldNbhd X (P.oldOrder n) 3 ⊆ W₁
+  /-- `U` is critical in the class `𝔘(a₀)`. -/
+  isCritical : IsCritical 𝔫.cubeTest.hr D W₁ 𝔫.cubeTest.hG a₀ V₁ U
+  /-- `‖B‖ ≤ β`. -/
+  norm_le : ∀ j b, ‖LieSpace.val (B j b)‖ ≤ β
+  /-- `B = 0` near `W_h`. -/
+  eq_zero : ∀ j (hj : j ≤ C.k), ∀ b ∈ (ℓ.boxHalfSeq P X 𝔫).layerBonds j hj,
+    (C.cells j hj).centre b.2 ∈ ℓ.oldNbhd X (P.oldOrder n) 1 → B j b = 0
+  /-- The averages of `U` are `e^{iB}D_h`. -/
+  averages_eqOnLayers : (Data.averages 𝔫.cubeTest.hr (U.extend 1)).EqOnLayers
+    (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+    (Data.expMul 𝔫.cubeTest.hG B (ℓ.boxHalfData P X V))
+
 end Label
 
 /-! ### The comparison -/
-
-/-- Data which agree on the layers agree after the multiplication with `e^{iB}`. -/
-theorem Data.EqOnLayers.expMul {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {S : Scales}
-    {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} {W : Finset (Site S.size)}
-    {V V' : Data G S} (h : V.EqOnLayers D W V') (hG : G.LieInput)
-    (B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG) :
-    (Data.expMul hG B V).EqOnLayers D W (Data.expMul hG B V') :=
-  ⟨fun j hj b hb h₁ h₂ ↦ by
-    rw [Data.expMul_apply, Data.expMul_apply, h.layer j hj b hb h₁ h₂]⟩
 
 namespace MinimiserConstants
 
@@ -296,60 +398,63 @@ a bound `eMc₀` of the exponent of the block size `M_c`, with the following pro
 
 Let `X` be a small and old component of a label, `h` its order, `Y_h = W_h^{∼3}`, `𝒮` the sequence
 of the label localised to `Y_h`, and let the data `D_h` be regular on `Y_h` with the constant
-`a_⋆ ≤ a`, so that `U_{h,1/2}` is defined.  Let `U` be a critical configuration of the class
-`𝔘(a₀)` of a sequence of domains which contain those of `𝒮`, on a set `W₁ ⊇ Y_h`, whose averages at
-the bonds of the layers of `𝒮` are `e^{iB}D_h`, where `‖B‖ ≤ β ≤ ρ`, and `B = 0` at the bonds with
-the first end in `W_h^{∼1}`.  Then on `Y_h`
+`a_⋆ ≤ a`, so that `U_{h,1/2}` is defined.  Let `U` have the properties of the lemma
+(`Label.IsOldRegionConfig`): it is critical in the class `𝔘(a₀)` of a sequence of domains which
+contain those of `𝒮`, on a set `W₁ ⊇ Y_h`, and its averages on the layers of `𝒮` are `e^{iB}D_h`,
+where `‖B‖ ≤ β ≤ ρ`, and `B = 0` at the bonds with the first end in `W_h^{∼1}`.  Then on `Y_h`
 
 `U = (e^{ia₀𝓗''}U_{h,1/2})^{w''}`,
 
 and in the layer `j ≤ h` of `W_h` one has
 `a_j‖𝓗''‖ + a_j²‖∇𝓗''‖ ≤ λ_j ω_o`, `λ_j = L^{-16 max{h-j-2, 0}}`, `ω_o = C β e^{-δ L M R_{h+1}}`,
-and `|U_{h,1/2}(∂p) - 1| ≤ L² B₃ a_⋆ (a₀/a_j)²` (`Label.HasOldRegionBounds`). -/
+and `|U_{h,1/2}(∂p) - 1| ≤ L² B₃ a_⋆ (a₀/a_j)²` (`Label.HasOldRegionForm`).
+
+`a₀` is the number of `prop:comparison`.  By `2 B₃ a ≤ a₀` the class `𝔘(2 B₃ a_⋆)` lies in `𝔘(a₀)`,
+and by the two bounds after it `eq:old-region-action` applies (`exists_oldRegionAction`). -/
 theorem IsMinimalOrbit.exists_oldRegionField [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
-    ∃ (a₀ a ρ C δ : ℝ) (eMc₀ : ℕ), 0 < a₀ ∧ 0 < a ∧ a ≤ K.a₁v ∧ 0 < ρ ∧ 0 ≤ C ∧ 0 < δ ∧
+    ∃ (a₀ a ρ C δ : ℝ) (eMc₀ : ℕ), 0 < a₀ ∧ 0 < a ∧ a ≤ K.a₁v ∧ 2 * (K.B₃ * a) ≤ a₀ ∧
+      Real.sqrt N * ((L : ℝ) ^ 2 * (K.B₃ * a)) ≤ 1 / 512 ∧ 0 < ρ ∧ 0 ≤ C ∧
+      2 * (C * ρ) ≤ 1 / 512 ∧ 0 < δ ∧
       ∀ ⦃T : CubeSystem⦄ ⦃n : ℕ⦄ ⦃ℓ : Label T n⦄ ⦃P : ROperationParams⦄
         ⦃X : Finset (T.pi n ℓ.ord_le).Idx⦄ ⦃𝔫 : StageNumbers T G⦄ ⦃eMc : ℕ⦄,
         eMc₀ ≤ eMc → 𝔫.MinimiserSetting K hr hG eMc → 28 ≤ T.L →
         ℓ.IsSmallOld P.toOperationParams X → P.aStar ≤ a →
         ∀ ⦃V : Data G T.toScales⦄, ℓ.IsBoxHalfRegular P X 𝔫 V →
         ∀ ⦃e : ℕ⦄ ⦃he : e ≤ T.mT⦄ ⦃R : ℕ⦄ [NeZero R] ⦃D : DomainSeq T.toScales e he R⦄
-          ⦃W₁ : Finset (Site T.size)⦄ ⦃V₁ : Data G T.toScales⦄ ⦃U : SupportField G W₁⦄,
-          2 * T.L ≤ R * T.L ^ e → (∀ j, (ℓ.boxHalfSeq P X 𝔫).Ω j ⊆ D.Ω j) → D.HasCollar W₁ →
-          ℓ.oldNbhd X (P.oldOrder n) 3 ⊆ W₁ → IsCritical hr D W₁ hG a₀ V₁ U →
-        ∀ ⦃B : (j : ℕ) → Fin 4 × Site (T.cellNum j) → LieSpace hG⦄ ⦃β : ℝ⦄,
-          (∀ j b, ‖LieSpace.val (B j b)‖ ≤ β) → β ≤ ρ →
-          (∀ j (hj : j ≤ T.k), ∀ b ∈ (ℓ.boxHalfSeq P X 𝔫).layerBonds j hj,
-            (T.cells j hj).centre b.2 ∈ ℓ.oldNbhd X (P.oldOrder n) 1 → B j b = 0) →
-          (Data.averages hr (U.extend 1)).EqOnLayers (ℓ.boxHalfSeq P X 𝔫)
-            (ℓ.oldNbhd X (P.oldOrder n) 3) (Data.expMul hG B (ℓ.boxHalfData P X V)) →
-          ∃ (H : Form1 N T.size) (hH : ∀ μ x, H μ x ∈ G.lie) (w : Site T.size → G.carrier),
-            SupportField.restrict (ℓ.oldNbhd X (P.oldOrder n) 3) (U.extend 1) =
-              SupportField.restrict (ℓ.oldNbhd X (P.oldOrder n) 3)
-                (((ℓ.boxHalfMinimiser P X 𝔫 V).extend 1).spacingMove hH w) ∧
-            ℓ.HasOldRegionBounds P.toOperationParams X
-              ((ℓ.boxHalfMinimiser P X 𝔫 V).extend 1).toConfig H ((L : ℝ) ^ 2 * (K.B₃ * P.aStar))
-              (C * β * Real.exp (-(δ * (L * T.M * T.R (P.oldOrder n + 1))))) := by
+          ⦃W₁ : Finset (Site T.size)⦄ ⦃V₁ : Data G T.toScales⦄ ⦃U : SupportField G W₁⦄
+          ⦃B : (j : ℕ) → Fin 4 × Site (T.cellNum j) → LieSpace 𝔫.cubeTest.hG⦄ ⦃β : ℝ⦄,
+          ℓ.IsOldRegionConfig P X 𝔫 V D V₁ a₀ U B β → β ≤ ρ →
+          ℓ.HasOldRegionForm P.toOperationParams X (U.extend 1)
+            ((ℓ.boxHalfMinimiser P X 𝔫 V).extend 1) ((L : ℝ) ^ 2 * (K.B₃ * P.aStar))
+            (C * β * Real.exp (-(δ * (L * T.M * T.R (P.oldOrder n + 1))))) := by
   have hL := K.one_lt_L
   have hL₁ : (1 : ℝ) < L := by exact_mod_cast hL
   have hB₃ := K.B₃_pos
   obtain ⟨Q, C, hC, hcomp⟩ :=
     (K.hasRestrictionComparison hG hr).exists_isComparisonMove_and_mem_orbit
       (by have := K.twentyOne_mul_le_R₂; omega)
+  obtain ⟨c, C', hc, hC', hdata⟩ := exists_isRegularData_expMul hr hG L
+  have hC'₀ : 0 < C' := by linarith
   have hδ := half_pos Q.δ₂_pos
-  -- the class `𝔘(t)`
-  obtain ⟨t, ht, ht₁, ht₂, ht₃⟩ : ∃ t : ℝ, 0 < t ∧ t ≤ Q.a₀ ∧
-      (L : ℝ) ^ 2 * t ≤ regAvgSmallConst G r L ∧ 2 * ((L : ℝ) ^ 2 * t) ≤ Q.εMax := by
+  -- the bound `t` of `B₃ a_⋆`
+  obtain ⟨t, ht, ht₁, ht₂, ht₃, ht₄⟩ : ∃ t : ℝ, 0 < t ∧ 2 * t ≤ Q.a₀ ∧
+      (L : ℝ) ^ 2 * t ≤ regAvgSmallConst G r L ∧ 2 * ((L : ℝ) ^ 2 * t) ≤ Q.εMax ∧
+      Real.sqrt N * ((L : ℝ) ^ 2 * t) ≤ 1 / 512 := by
     have hc₂ := regAvgSmallConst_pos G hr.pos (zero_lt_one.trans hL)
-    have hL₂ : (0 : ℝ) < (L : ℝ) ^ 2 := by positivity
-    refine ⟨min Q.a₀ (min (regAvgSmallConst G r L / L ^ 2) (Q.εMax / (2 * L ^ 2))),
-      lt_min Q.a₀_pos (lt_min (by positivity) (div_pos Q.εMax_pos (by positivity))),
-      min_le_left _ _, ?_, ?_⟩
-    · rw [← le_div_iff₀' hL₂]
-      exact (min_le_right _ _).trans (min_le_left _ _)
-    · rw [← mul_assoc, ← le_div_iff₀' (by positivity)]
-      exact (min_le_right _ _).trans (min_le_right _ _)
+    have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)
+    have hev : ∀ᶠ t : ℝ in nhdsWithin 0 (Set.Ioi 0), 2 * t < Q.a₀ ∧
+        (L : ℝ) ^ 2 * t < regAvgSmallConst G r L ∧ 2 * ((L : ℝ) ^ 2 * t) < Q.εMax ∧
+        Real.sqrt N * ((L : ℝ) ^ 2 * t) < 1 / 512 := by
+      have key : ∀ (f : ℝ → ℝ) {b : ℝ}, Continuous f → f 0 = 0 → 0 < b →
+          ∀ᶠ t in nhdsWithin 0 (Set.Ioi 0), f t < b := fun f b hf h₀ hb ↦
+        (hf.tendsto' 0 0 h₀).mono_left nhdsWithin_le_nhds |>.eventually (gt_mem_nhds hb)
+      exact (key (2 * ·) (by fun_prop) (by simp) Q.a₀_pos).and
+        ((key ((L : ℝ) ^ 2 * ·) (by fun_prop) (by simp) hc₂).and
+        ((key (fun t ↦ 2 * ((L : ℝ) ^ 2 * t)) (by fun_prop) (by simp) Q.εMax_pos).and
+        (key (fun t ↦ Real.sqrt N * ((L : ℝ) ^ 2 * t)) (by fun_prop) (by simp) (by norm_num))))
+    obtain ⟨t, ⟨h₁, h₂, h₃, h₄⟩, ht⟩ := (hev.and self_mem_nhdsWithin).exists
+    exact ⟨t, ht, h₁.le, h₂.le, h₃.le, h₄.le⟩
   -- the block size
   have hθ : 0 < 1 - (L : ℝ)⁻¹ := sub_pos.2 (inv_lt_one_of_one_lt₀ hL₁)
   obtain ⟨eMc₀, heMc₀⟩ : ∃ m : ℕ, max Q.ϱ (16 * Real.log L / (Q.δ₂ / 2 * (1 - (L : ℝ)⁻¹))) ≤
@@ -357,10 +462,23 @@ theorem IsMinimalOrbit.exists_oldRegionField [ConnectedSpace G.carrier]
     obtain ⟨m, hm⟩ := exists_nat_ge (max Q.ϱ (16 * Real.log L / (Q.δ₂ / 2 * (1 - (L : ℝ)⁻¹))))
     refine ⟨m, hm.trans ?_⟩
     exact_mod_cast (Nat.lt_pow_self hL).le.trans (Nat.le_mul_of_pos_left _ (by omega))
-  refine ⟨t, min K.a₁v (t / K.B₃), Q.ρ, C, Q.δ₂ / 2, eMc₀, ht,
-    lt_min K.a₁v_pos (div_pos ht hB₃), min_le_left _ _, Q.ρ_pos, hC, hδ, ?_⟩
-  intro T n ℓ P X 𝔫 eMc heMc hS hTL hX haS V hV e he R _ D W₁ V₁ U hRM hΩ hcol hYW hU B β hBn hβ hB₀
-    hBeq
+  -- the bound `c'` of `a_⋆` and `‖B‖`, for the regularity of `e^{iB}D_h`
+  obtain ⟨c', hc', hc'₁, hc'₂⟩ : ∃ c' : ℝ, 0 < c' ∧ c' ≤ c ∧ C' * c' ≤ Q.εMax :=
+    ⟨min c (Q.εMax / C'), lt_min hc (div_pos Q.εMax_pos hC'₀), min_le_left _ _,
+      (le_div_iff₀' hC'₀).1 (min_le_right _ _)⟩
+  have hBa' : K.B₃ * min (min K.a₁v (t / K.B₃)) c' ≤ t :=
+    (le_div_iff₀' hB₃).1 ((min_le_left _ _).trans (min_le_right _ _))
+  refine ⟨Q.a₀, min (min K.a₁v (t / K.B₃)) c', min (min Q.ρ c') (1 / (1024 * (C + 1))), C,
+    Q.δ₂ / 2, eMc₀, Q.a₀_pos, lt_min (lt_min K.a₁v_pos (div_pos ht hB₃)) hc',
+    (min_le_left _ _).trans (min_le_left _ _),
+    (mul_le_mul_of_nonneg_left hBa' zero_le_two).trans ht₁, le_trans (by gcongr) ht₄,
+    lt_min (lt_min Q.ρ_pos hc') (by positivity), hC, ?_, hδ, ?_⟩
+  · calc 2 * (C * min (min Q.ρ c') (1 / (1024 * (C + 1))))
+        ≤ 2 * ((C + 1) * (1 / (1024 * (C + 1)))) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul (le_add_of_nonneg_right zero_le_one)
+            (min_le_right _ _) (by have := Q.ρ_pos; positivity) (by positivity)) zero_le_two
+      _ = 1 / 512 := by field_simp; norm_num
+  intro T n ℓ P X 𝔫 eMc heMc hS hTL hX haS V hV e he R _ D W₁ V₁ U B β hU hβ
   -- the tests have the numbers of `K`
   obtain rfl : T.L = L := hS.L_eq
   obtain rfl : 𝔫.cubeTest.r = r := hS.r_eq
@@ -373,12 +491,12 @@ theorem IsMinimalOrbit.exists_oldRegionField [ConnectedSpace G.carrier]
   have hfit : K.Fits S := hS.fits le_rfl (by norm_num) S
   have hmin := hS.boxHalfMinimal hX
   have haS₀ := P.aStar_pos.le
-  have haS₁ : P.aStar ≤ K.a₁v := haS.trans (min_le_left _ _)
-  have hBa : K.B₃ * P.aStar ≤ t := by
-    rw [← le_div_iff₀' hB₃]
-    exact haS.trans (min_le_right _ _)
+  have haS₁ : P.aStar ≤ K.a₁v := haS.trans ((min_le_left _ _).trans (min_le_left _ _))
+  have hBa : K.B₃ * P.aStar ≤ t := (mul_le_mul_of_nonneg_left haS hB₃.le).trans hBa'
   have hBa₀ : 0 ≤ K.B₃ * P.aStar := by positivity
-  have hLt : ∀ {s : ℝ}, s ≤ t → (T.L : ℝ) ^ 2 * s ≤ (T.L : ℝ) ^ 2 * t := fun h ↦ by gcongr
+  have hLt : (T.L : ℝ) ^ 2 * (K.B₃ * P.aStar) ≤ (T.L : ℝ) ^ 2 * t := by gcongr
+  have hβ₀ : 0 ≤ β := (norm_nonneg _).trans (hU.norm_le 0 (0, 0))
+  have hβρ : β ≤ Q.ρ := hβ.trans ((min_le_left _ _).trans (min_le_left _ _))
   -- the configuration `U_{h,1/2}`
   have hU₀eq : U₀ = axialMinimiser hr S (ℓ.oldNbhd X (P.oldOrder n) 3) hG 𝔫.𝔱 K.a₀v K.a₁v
       (ℓ.boxHalfData P X V) := by
@@ -391,22 +509,31 @@ theorem IsMinimalOrbit.exists_oldRegionField [ConnectedSpace G.carrier]
       (2 * ((T.L : ℝ) ^ 2 * (K.B₃ * P.aStar))) := by
     rw [hU₀eq]
     exact hK.isComparisonSetting_axialMinimiser hfit hfit (hS.boxHalfSupport hX)
-      (hS.boxHalfSupport hX) (fun _ ↦ Subset.rfl) Subset.rfl 𝔫.𝔱 haS₀ haS₁ (hBa.trans ht₁)
-      ((hLt hBa).trans ht₂) ((mul_le_mul_of_nonneg_left (hLt hBa) zero_le_two).trans ht₃) hV.1
-  -- the configuration `U`
+      (hS.boxHalfSupport hX) (fun _ ↦ Subset.rfl) Subset.rfl 𝔫.𝔱 haS₀ haS₁
+      (by linarith) (hLt.trans ht₂) ((mul_le_mul_of_nonneg_left hLt zero_le_two).trans ht₃) hV.1
+  -- the averages `e^{iB}D_h` of `U` are regular, since `D_h` is
   have hcolY : S.HasCollar (ℓ.oldNbhd X (P.oldOrder n) 3) :=
     (hS.boxHalfSupport hX).hasCollar hfit.two_le_R₂_mul
+  have hmax : max P.aStar β ≤ c' :=
+    max_le (haS.trans (min_le_right _ _)) (hβ.trans ((min_le_left _ _).trans (min_le_right _ _)))
+  have hmax₀ : 0 ≤ max P.aStar β := haS₀.trans (le_max_left _ _)
+  have hreg : IsRegularData hr S (ℓ.oldNbhd X (P.oldOrder n) 3)
+      (Data.averages hr (U.extend 1)) (C' * max P.aStar β) := by
+    refine (hU.averages_eqOnLayers.isRegularData_iff hfit.two_mul_L_le hcolY).2 ?_
+    exact hdata rfl S hfit.two_mul_L_le (hS.boxHalfSupport hX)
+      (one_le_two.trans K.two_le_eM₁) (by have := K.twentyOne_mul_le_R₂; omega) hmax₀
+      (hmax.trans hc'₁) (hV.1.mono (le_max_left _ _)) B
+      fun j _ b _ _ _ ↦ (hU.norm_le j b).trans (le_max_right _ _)
   have hX₂ : IsComparisonSetting hG hr D W₁ S (ℓ.oldNbhd X (P.oldOrder n) 3) V₁ U Q
-      (2 * ((T.L : ℝ) ^ 2 * t)) :=
-    { two_mul_L_le := hRM
-      Ω_subset := hΩ
-      hasCollar := hcol
-      W_subset := hYW
-      isCritical := hU.mono ht₁
+      (C' * max P.aStar β) :=
+    { two_mul_L_le := hU.two_mul_L_le
+      Ω_subset := hU.Ω_subset
+      hasCollar := hU.hasCollar
+      W_subset := hU.oldNbhd_subset
+      isCritical := hU.isCritical
       ε_nonneg := by positivity
-      ε_le_εMax := ht₃
-      isRegularData := isRegularData_averages_extend_of_mem_regularFields hr S hfit.two_mul_L_le
-        hcolY D hΩ hYW hG ht.le ht₂ hU.mem_constraintSet.1 1 }
+      ε_le_εMax := (mul_le_mul_of_nonneg_left hmax hC'₀.le).trans hc'₂
+      isRegularData := hreg }
   -- the averages of `U_{h,1/2}` on the layers are the data `D_h`
   have hlay : S.ContainsLayerBlocks (ℓ.oldNbhd X (P.oldOrder n) 3) := hmin.containsLayerBlocks
   have hU₀avg : (Data.averages hr (U₀.extend 1)).EqOnLayers S (ℓ.oldNbhd X (P.oldOrder n) 3)
@@ -416,8 +543,8 @@ theorem IsMinimalOrbit.exists_oldRegionField [ConnectedSpace G.carrier]
         rw [Data.averages_apply_of_le hr _ hj]
         exact hX₁.isCritical.mem_constraintSet.2 j hj b hb h₁ h₂⟩
   obtain ⟨H, hH, w, hmove, horb⟩ := hcomp S hfit hS.eM₁_le (hS.boxHalfSupport hX)
-    ((le_max_left _ _).trans heMc₀) hX₁ hX₂ (fun j b ↦ (hBn j b).trans hβ)
-    (hBeq.trans (hU₀avg.symm.expMul hG B))
+    ((le_max_left _ _).trans heMc₀) hX₁ hX₂ (fun j b ↦ (hU.norm_le j b).trans hβρ)
+    (hU.averages_eqOnLayers.trans (hU₀avg.symm.expMul hG B))
   obtain ⟨u, -, hu⟩ := DomainSeq.mem_orbit_detGauges_iff.1 horb
   refine ⟨H, hH, GaugeTransform.coeHom u * w, ?_, ?_, ?_⟩
   · rw [← GField.gauge_spacingMove, SupportField.restrict_gauge]
@@ -429,9 +556,9 @@ theorem IsMinimalOrbit.exists_oldRegionField [ConnectedSpace G.carrier]
       haS₀ haS₁ hV.1
   · intro j hj x hx μ ν
     have hsc := hX.sc_boxHalfSeq_of_mem_oldLayer hTL (𝔫 := 𝔫) hj hx
-    have hsize := hmove.size_le_of_rowDistGE (hX.rowDistGE_boxHalfSeq hTL hB₀ hj hx) hBn
+    have hsize := hmove.size_le_of_rowDistGE (hX.rowDistGE_boxHalfSeq hTL hU.eq_zero hj hx)
+      hU.norm_le
     rw [hsc] at hsize
-    have hβ₀ : 0 ≤ β := (norm_nonneg _).trans (hBn 0 (0, 0))
     have hκ : 16 * Real.log T.L ≤ Q.δ₂ / 2 * (1 - (T.L : ℝ)⁻¹) *
         ((27 * T.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ) := by
       rw [← div_le_iff₀' (by positivity)]
@@ -450,6 +577,48 @@ theorem IsMinimalOrbit.exists_oldRegionField [ConnectedSpace G.carrier]
         ≤ C * (Real.exp (-(Q.δ₂ / 2 * (T.L * T.M * T.R (P.oldOrder n + 1)))) *
           oldLayerDecay T.L (P.oldOrder n) j) * β := by gcongr
       _ = _ := by ring
+
+/-- **`lem:old-region-configuration`** (Core) without its last sentence: `eq:old-region-field` and
+its consequence `eq:old-region-action`, at the same numbers.  In the setting of
+`exists_oldRegionField`, with `α = L² B₃ a_⋆` and `ω_o = C β e^{-δ L M R_{h+1}}`, the configuration
+`U` has the form of `eq:old-region-field` on `Y_h` (`Label.HasOldRegionForm`), and its weighted
+actions in `W_h` differ from those of `U_{h,1/2}` by the bounds of `eq:old-region-action`
+(`Label.HasOldRegionActionBounds`): for every weight, for the coupling function of the term and for
+the weight `1`.
+
+The last sentence of the lemma, that the configurations `c^{(m)}_X[U]` of the label have the
+properties `Label.IsOldRegionConfig`, is a debt: `def:label-data` is not in Lean. -/
+theorem IsMinimalOrbit.exists_oldRegionAction [ConnectedSpace G.carrier]
+    (hK : K.IsMinimalOrbit hr hG) :
+    ∃ (a₀ a ρ C δ : ℝ) (eMc₀ : ℕ), 0 < a₀ ∧ 0 < a ∧ a ≤ K.a₁v ∧ 2 * (K.B₃ * a) ≤ a₀ ∧ 0 < ρ ∧
+      0 ≤ C ∧ 0 < δ ∧
+      ∀ ⦃T : CubeSystem⦄ ⦃n : ℕ⦄ ⦃ℓ : Label T n⦄ ⦃P : ROperationParams⦄
+        ⦃X : Finset (T.pi n ℓ.ord_le).Idx⦄ ⦃𝔫 : StageNumbers T G⦄ ⦃eMc : ℕ⦄,
+        eMc₀ ≤ eMc → 𝔫.MinimiserSetting K hr hG eMc → 28 ≤ T.L →
+        ℓ.IsSmallOld P.toOperationParams X → P.aStar ≤ a →
+        ∀ ⦃V : Data G T.toScales⦄, ℓ.IsBoxHalfRegular P X 𝔫 V →
+        ∀ ⦃e : ℕ⦄ ⦃he : e ≤ T.mT⦄ ⦃R : ℕ⦄ [NeZero R] ⦃D : DomainSeq T.toScales e he R⦄
+          ⦃W₁ : Finset (Site T.size)⦄ ⦃V₁ : Data G T.toScales⦄ ⦃U : SupportField G W₁⦄
+          ⦃B : (j : ℕ) → Fin 4 × Site (T.cellNum j) → LieSpace 𝔫.cubeTest.hG⦄ ⦃β : ℝ⦄,
+          ℓ.IsOldRegionConfig P X 𝔫 V D V₁ a₀ U B β → β ≤ ρ →
+          ℓ.HasOldRegionForm P.toOperationParams X (U.extend 1)
+              ((ℓ.boxHalfMinimiser P X 𝔫 V).extend 1) ((L : ℝ) ^ 2 * (K.B₃ * P.aStar))
+              (C * β * Real.exp (-(δ * (L * T.M * T.R (P.oldOrder n + 1))))) ∧
+            ℓ.HasOldRegionActionBounds P.toOperationParams X (U.extend 1)
+              ((ℓ.boxHalfMinimiser P X 𝔫 V).extend 1) ((L : ℝ) ^ 2 * (K.B₃ * P.aStar))
+              (C * β * Real.exp (-(δ * (L * T.M * T.R (P.oldOrder n + 1))))) := by
+  obtain ⟨a₀, a, ρ, C, δ, eMc₀, ha₀, ha, ha₁, hBa, hNa, hρ, hC, hCρ, hδ, h⟩ :=
+    hK.exists_oldRegionField
+  refine ⟨a₀, a, ρ, C, δ, eMc₀, ha₀, ha, ha₁, hBa, hρ, hC, hδ, ?_⟩
+  intro T n ℓ P X 𝔫 eMc heMc hS hTL hX haS V hV e he R _ D W₁ V₁ U B β hU hβ
+  have hform := h heMc hS hTL hX haS hV hU hβ
+  have hβ₀ : 0 ≤ β := (norm_nonneg _).trans (hU.norm_le 0 (0, 0))
+  have hB₃ := K.B₃_pos
+  have haS₀ := P.aStar_pos
+  refine ⟨hform, hform.hasOldRegionActionBounds hX (by positivity) (by positivity)
+    (le_trans (by gcongr) hNa) ((mul_le_mul_of_nonneg_left ?_ zero_le_two).trans hCρ)⟩
+  refine (mul_le_of_le_one_right (by positivity) (Real.exp_le_one_iff.2 ?_)).trans (by gcongr)
+  exact neg_nonpos.2 (by positivity)
 
 end MinimiserConstants
 
