@@ -1571,6 +1571,7 @@ public import CoreLean.WilsonLoop.Core.UnitFormDataCast
 public import CoreLean.WilsonLoop.Core.UnitFormLie
 public import CoreLean.WilsonLoop.Core.UnitFormLieLayer
 public import CoreLean.WilsonLoop.Core.UnitFormLieLocal
+public import CoreLean.WilsonLoop.Core.UnitFormReparam
 public import CoreLean.WilsonLoop.Core.UnitFormTermsTransport
 public import CoreLean.WilsonLoop.Core.UnitFormWith
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixing
