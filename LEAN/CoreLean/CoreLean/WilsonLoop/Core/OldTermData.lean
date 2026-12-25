@@ -93,6 +93,13 @@ theorem oldRegularTerms_succ {j : ℕ} {hE₀ : 0 ≤ E₀}
     oldRegularTerms hE₀ T (i + 1) = T i :=
   dite_eq_left i.is_lt
 
+/-- If the old families are `0`, so are the families at all orders. -/
+theorem oldRegularTerms_zero {j : ℕ} (hE₀ : 0 ≤ E₀) :
+    ∀ i, oldRegularTerms (Q := Q) (α₀ := α₀) (α₁ := α₁) (κ := κ) hE₀
+      (fun _ : Fin j ↦ .zero hE₀) i = .zero hE₀
+  | 0 => rfl
+  | i + 1 => by simp [oldRegularTerms]
+
 end RetainedSmallField
 
 /-! ### Reference coefficients -/

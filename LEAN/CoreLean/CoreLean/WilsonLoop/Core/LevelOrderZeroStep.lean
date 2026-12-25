@@ -15,6 +15,11 @@ more threshold for `γ` (`WalkFamilies.old_space_region`).  This file chooses th
 levels of the chain below these thresholds too, so that all the statements hold for the same step,
 with the same constants.
 
+## Main definitions
+
+* `ZeroCouplingSetting.HasLevelSteps`: the steps at a level of all the tori of the chain, with the
+  same numbers and potentials.
+
 ## Main statements
 
 * `ZeroCouplingSetting.exists_levelStep`: **`thm:small-field-step` at all the levels of the chain,
@@ -51,14 +56,10 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 
 namespace ZeroCouplingSetting
 
-/-- **Core `thm:small-field-step` at the levels of the chain, with the families of order zero in the
-coordinates of the step**, for a compact connected group with simple Lie algebra and odd `L ≥ 49`.
-There are numbers `𝔰`, with any `B_r ≥ 1`, such that for every `c > 0`, in every setting of the
-regime, there are constants `α` with `M (ᾱ₀ + ᾱ₁) ≤ c`, and `c_loc, γ, C > 0`, with the following
-property. For every threshold `0 < ϑ_j ≤ γ` and every level `j + 1` there are numbers `𝔫` with
-`ε^f = ϑ_j` and the radius `r_M` of `𝔰`, and potentials `𝒱`, the same for all the tori `𝕋_m`,
-such that for all data with `B₃ ε₁ ≤ c_loc` and all couplings of a small step (`IsStepRegime`)
-there is a step with the cut-off `stepCutoff ϑ j` at every bond for which
+/-- **The steps at a level of all the tori of the chain** (Core `thm:small-field-step`, [WL]
+`lem:zero-coupling-family`), for thresholds `ϑ`, with the numbers `𝔫` and the potentials `𝒱`, which
+are the same for all the tori `𝕋_m`: for all data with `B₃ ε₁ ≤ c_loc` and all couplings of a small
+step (`IsStepRegime γ C`) there is a step with the cut-off `stepCutoff ϑ j` at every bond for which
 * the bound of the new family is `E₀`,
 * the statement on the order zero holds (`FluctStep.ZeroOrderStep`): of [WL]
   `lem:zero-coupling-family` it has the identity with the Gaussian integral and the numbers `𝗓_c` of
@@ -66,6 +67,26 @@ there is a step with the cut-off `stepCutoff ϑ j` at every bond for which
 * grid maps carry the pairs of the spaces at the old scales to such pairs
   (`FluctStep.OldSpaceRegion`, for the agreement of two tori), and
 * the conclusions of `thm:small-field-step` hold if the data have `ε₁ = 0` (`StepTheorem`). -/
+def HasLevelSteps (P : ZeroCouplingSetting G L) (𝔰 : LevelStepNumbers G L)
+    (hM : 𝔰.K.A.blockThreshold ≤ L ^ P.e) (α : RegularFamilyConstants) (cloc γ C : ℝ) (ϑ : ℕ → ℝ)
+    {n j : ℕ} (hj : j ≤ n) (𝔫 : FluctNums)
+    (𝒱 : LAPots 𝔫 G.lieInput_of_compactSpace (refSeqDom L P.odd_L 𝔰.K.A.three_le_L) 𝔰.K.P₀ 𝔰.ν
+      𝔰.K.κ α.α₀ 𝔰.aV0 𝔰.aV1 𝔰.B₃ 𝔰.εBF cloc (n + 1) j P.e 𝔰.ρ α.α₀ α.α₁ α.E₀) : Prop :=
+  ∀ (m : ℕ) (D : StepData G.lieInput_of_compactSpace (P.levelSeqDom n m j hj)
+      𝔰.aV0 𝔰.aV1 𝔰.B₃ 𝔰.εBF) (hD : 𝔰.B₃ * D.ε₁ ≤ cloc)
+    (𝒞 : StepCouplings 𝔰.ρ (P.levelStepGeometry 𝔰.hasNumbers hM α.α₀_pos n m j hj D hD)
+      α.α₀ α.α₁ α.E₀) {g : ℕ → ℝ}, IsStepRegime γ C ϑ g → 𝒞.g = g j →
+    ∃ X : FluctStep 𝔫 _ 𝒞, (∀ b, X.cut.χ b = stepCutoff ϑ j) ∧
+      (∀ {B : ℝ} (hB : 1 ≤ B), X.E₀new B hB = α.E₀) ∧ X.ZeroOrderStep ∧
+      X.OldSpaceRegion ∧ (D.ε₁ = 0 → StepTheorem X 𝒱)
+
+/-- **Core `thm:small-field-step` at the levels of the chain, with the families of order zero in the
+coordinates of the step**, for a compact connected group with simple Lie algebra and odd `L ≥ 49`.
+There are numbers `𝔰`, with any `B_r ≥ 1`, such that for every `c > 0`, in every setting of the
+regime, there are constants `α` with `M (ᾱ₀ + ᾱ₁) ≤ c`, and `c_loc, γ, C > 0`, with the following
+property. For every threshold `0 < ϑ_j ≤ γ` and every level `j + 1` there are numbers `𝔫` with
+`ε^f = ϑ_j` and the radius `r_M` of `𝔰`, and potentials `𝒱`, for which there are steps on all the
+tori `𝕋_m` (`HasLevelSteps`). -/
 theorem exists_levelStep [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L)
     (hsimple : G.IsSimple) {Br : ℝ} (hBr : 1 ≤ Br) :
     ∃ 𝔰 : LevelStepNumbers G L, 𝔰.K.A.Br = Br ∧ ∀ c > (0 : ℝ),
@@ -75,14 +96,8 @@ theorem exists_levelStep [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L
         ∀ {ϑ : ℕ → ℝ} {n j : ℕ} (hj : j ≤ n), 0 < ϑ j → ϑ j ≤ γ →
           ∃ (𝔫 : FluctNums) (𝒱 : LAPots 𝔫 G.lieInput_of_compactSpace
             (refSeqDom L P.odd_L 𝔰.K.A.three_le_L) 𝔰.K.P₀ 𝔰.ν 𝔰.K.κ α.α₀ 𝔰.aV0 𝔰.aV1 𝔰.B₃ 𝔰.εBF
-            cloc (n + 1) j P.e 𝔰.ρ α.α₀ α.α₁ α.E₀), 𝔫.εf = ϑ j ∧ 𝔫.rM = 𝔰.rM ∧
-            ∀ (m : ℕ) (D : StepData G.lieInput_of_compactSpace (P.levelSeqDom n m j hj)
-                𝔰.aV0 𝔰.aV1 𝔰.B₃ 𝔰.εBF) (hD : 𝔰.B₃ * D.ε₁ ≤ cloc)
-              (𝒞 : StepCouplings 𝔰.ρ (P.levelStepGeometry 𝔰.hasNumbers hM α.α₀_pos n m j hj D hD)
-                α.α₀ α.α₁ α.E₀) {g : ℕ → ℝ}, IsStepRegime γ C ϑ g → 𝒞.g = g j →
-              ∃ X : FluctStep 𝔫 _ 𝒞, (∀ b, X.cut.χ b = stepCutoff ϑ j) ∧
-                (∀ {B : ℝ} (hB : 1 ≤ B), X.E₀new B hB = α.E₀) ∧ X.ZeroOrderStep ∧
-                X.OldSpaceRegion ∧ (D.ε₁ = 0 → StepTheorem X 𝒱) := by
+            cloc (n + 1) j P.e 𝔰.ρ α.α₀ α.α₁ α.E₀),
+            𝔫.εf = ϑ j ∧ 𝔫.rM = 𝔰.rM ∧ P.HasLevelSteps 𝔰 hM α cloc γ C ϑ hj 𝔫 𝒱 := by
   have h3 : 3 ≤ L := by omega
   obtain ⟨P₀, hβ, hP₀, hgrid⟩ := exists_good_gridGood (G := G) (refSeqDom L hL h3)
     (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)

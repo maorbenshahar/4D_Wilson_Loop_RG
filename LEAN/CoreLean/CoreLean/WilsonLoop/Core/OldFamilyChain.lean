@@ -41,6 +41,8 @@ difference `𝐄_fl = 𝐄 - 𝐄_0` of the whole family and the family of order
   radii `α₀`, `α₁`, with the bound `E₀` of the given families, and are continuous in the parameter.
 * `ZeroCouplingSetting.IsStepFamilyOn.exp_levelTotal_sub`: the differences of the totals of an old
   family are those of the step functional at the averages, in the exponential.
+* `ZeroCouplingSetting.IsStepFamilyOn.exists_isFamilyOf`: a family which gives the step functional
+  on the regular minimal configurations gives it near `B = 0`, up to a constant.
 
 ## Implementation notes
 
@@ -190,6 +192,29 @@ theorem IsStepFamilyOn.exp_levelTotal_sub {g β : ℕ → ℝ} {χ : ℕ → ℝ
     Complex.ofReal_exp, ← Complex.exp_add]
   push_cast
   ring_nf
+
+/-- **A family which gives the step functional on the regular minimal configurations gives it near
+`B = 0`**, up to a constant (Core `eq:step-torus-identity`): there the total of the family and
+`log Z^{(j)}` are continuous. -/
+theorem IsStepFamilyOn.exists_isFamilyOf [ConnectedSpace G.carrier] (hL : Odd L)
+    {P₀ : DerivedConstants G.lieInput_of_compactSpace L} {A : PairSettingNumbers P₀}
+    (hA : A.IsAdmissible) (hM : A.blockThreshold ≤ L ^ P.e) {j : Fin (n + 1)}
+    {ρ α₀ α₁ E₀ κ : ℝ} (hρ : 0 < ρ) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
+    (hZ : ContinuousAt (P.levelFunction n m j) 0)
+    {g β : ℕ → ℝ} {χ : ℕ → ℝ → ℝ}
+    {T : RegularTerms (P.levelPairSetting A hM n m j j.is_le) (j + 1) α₀ α₁ E₀ κ} {c : ℂ}
+    (hT : P.IsStepFamilyOn g β χ (P.chainRegularLevel n m ρ (j + 1) (Nat.succ_le_succ j.is_le))
+      T.E c) :
+    ∃ const, IsFamilyOf (P.levelStepFunctional g β χ n m j) T.E const := by
+  obtain ⟨k, hk⟩ := eventually_levelFluctFunctional_eq_add
+    (f := fun U ↦ P.levelTotal n m j j.is_le T.E U -
+      (Real.log (P.levelNormalisation n m j j.is_le U) : ℝ)) hρ hT
+    ((continuousAt_levelTotal_levelMinimiser hL hA hM hα₀ hα₁ T).sub
+      (Complex.continuous_ofReal.continuousAt.comp hZ))
+  refine ⟨k, hk.mono fun B hB ↦ ?_⟩
+  rw [levelStepFunctional_eq_add, sum_regularSumAt_levelPoint_eq_levelTotal, Pi.add_apply,
+    Complex.ofReal_add, hB, levelFunction_apply]
+  ring
 
 end OnSet
 

@@ -53,6 +53,18 @@ open scoped Matrix.Norms.L2Operator
 
 noncomputable section
 
+namespace CoreLean.WalkFamilies
+
+/-- Upstream's cut-offs of a step are determined by their functions. -/
+@[ext]
+theorem StepCut.ext {Bn : Type*} {εf : ℝ} :
+    ∀ {c c' : StepCut Bn εf}, (∀ b, c.χ b = c'.χ b) → c = c'
+  | ⟨_, _, _, _, _, _⟩, ⟨_, _, _, _, _, _⟩, h => by
+    obtain rfl := funext h
+    rfl
+
+end CoreLean.WalkFamilies
+
 namespace CoreLean.WilsonLoop
 
 open Lattices SeqDom SequenceAverages SequenceIndex MultiscaleAverages RetainedSmallField
