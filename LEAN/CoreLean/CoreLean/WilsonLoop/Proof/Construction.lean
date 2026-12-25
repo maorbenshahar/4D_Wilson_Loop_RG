@@ -18,9 +18,10 @@ Nonvanishing proposition is
 `CoreLean.WilsonLoop.exists_isWLConstruction_stoppingTermEstimates_of_window`
 (`Proof/RGInduction.lean`): the construction of [WL]
 (`CoreLean.WilsonLoop.RGConstruction.IsWLConstruction`, `def:construction`) with the labelled
-terms at the stopping step with the estimates of [WL] §8
-(`CoreLean.WilsonLoop.RGConstruction.HasStoppingTermEstimates`) and the matched labelled terms of
-two runs with the bounds of [WL] §9–§11 (`CoreLean.WilsonLoop.RGConstruction.HasTwoRunTermBounds`).
+terms of its run at the stopping step with the estimates of [WL] §8
+(`CoreLean.WilsonLoop.ZeroCouplingSetting.WLConstruction.HasStoppingTermEstimates`) and the matched
+labelled terms of two runs with the bounds of [WL] §9–§11
+(`CoreLean.WilsonLoop.RGConstruction.HasTwoRunTermBounds`).
 This file proves from it `CoreLean.WilsonLoop.exists_isWLConstruction_stoppingEstimates_of_window`,
 with the estimates at the stopping step ([WL] §8,
 `CoreLean.WilsonLoop.RGConstruction.HasStoppingEstimates`) and the bounds on two runs from which
@@ -55,8 +56,9 @@ construction, but it does not yet determine the coefficients `β^c` of the secon
 number of the run data.  Of `β^c` it pins the causality, the continuity and the bound
 `C₉ C_δ E^c_0 ĝ^{κ₀-4}`, for constants of the terms (`TermConstants`) chosen before `γ` whose
 `C₉`, `δ₄` and lower bound of `E^c_0` are not formalised; `β^c ≡ 0` satisfies this (ledger #2114,
-gated by #113).  The labelled terms at the stopping step are not tied to the densities either,
-so that
+gated by #113).  The labelled terms at the stopping step are those of the run of the construction
+(`ZeroCouplingSetting.WLConstruction.stoppingTerms`), formed with these data, but the terms of two
+runs are not tied to the densities, so that
 
 * the estimates for every construction with the property would assert more than [WL] proves,
   which is the estimates of its construction, with its own `β^c` and run data;
@@ -147,8 +149,11 @@ construction once the objects it speaks of are defined; the Lean which exists fo
    convex combination (from items 2, 4 and 5).  Lean: the weights of an expansion of a measure into
    terms sum to one, `TermExpansion.hasSum_weight`, and the expectation is their convex
    combination of the term expectations, `TermExpansion.hasSum_weight_smul_expect`.  In the
-   remaining statement it is the field `StoppingTerms.eq_tsum` of the labelled terms of
-   `RGConstruction.StoppingTermEstimates.exists_stoppingTerms`; the convex combination read off
+   remaining statement it is the field `StoppingTerms.eq_tsum` of the labelled terms of the run,
+   **proved** for them (`TubeSetting.stoppingTerms`, used in
+   `ZeroCouplingSetting.WLConstruction.StoppingTermEstimates`), whose number is `W_K(𝒞)` under the
+   open hypotheses of the run (`ZeroCouplingSetting.WLConstruction.stoppingValue_eq_renormExpect`);
+   the convex combination read off
    from them is `StoppingTerms.toStoppingCombination` (**proved**).
 7. `thm:uniform-bound` with `eq:remainder-bound`, from `cor:background-stopping`, `lem:term-bound`
    and `prop:large-field-weight`.  Lean: its last step, `eq:uniform-bound-split`, is
@@ -273,7 +278,7 @@ two runs of [WL] §11.2 (`RGConstruction.HasTwoRunBounds`), which carry the sequ
 It follows from `exists_isWLConstruction_stoppingTermEstimates_of_window`
 (`Proof/RGInduction.lean`), the same statement with the labelled terms at the stopping step ([WL]
 `thm:stopping-identity`, `lem:term-bound`, `prop:large-field-weight`), by
-`RGConstruction.HasStoppingTermEstimates.hasStoppingEstimates`, which proves
+`ZeroCouplingSetting.WLConstruction.HasStoppingTermEstimates.hasStoppingEstimates`, which proves
 `eq:trivial-term-from-below`, and with the matched labelled terms of two runs (`TwoRunTerms`), by
 `RGConstruction.HasTwoRunTermBounds.hasTwoRunBounds`, which proves `lem:old-component`.  The proof
 of that statement goes through [WL] §3.2–§11, along the target proof tree of the module

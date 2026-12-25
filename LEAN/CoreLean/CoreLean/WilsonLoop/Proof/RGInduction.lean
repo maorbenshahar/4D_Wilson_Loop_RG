@@ -30,6 +30,7 @@ public import CoreLean.WilsonLoop.Proof.SoftShells
 public import CoreLean.WilsonLoop.Proof.StepFactor
 public import CoreLean.WilsonLoop.Proof.StoppingRun
 public import CoreLean.WilsonLoop.Proof.StoppingShells
+public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
 public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.TermPolarisation
 public import CoreLean.WilsonLoop.Proof.TwoRunTerms
@@ -44,8 +45,9 @@ This file holds the part of [WL] §3.2–§11 which is not yet formalised, in th
 rest of the proof uses it:
 `CoreLean.WilsonLoop.exists_isWLConstruction_stoppingTermEstimates_of_window`, the existence of the
 construction of [WL] (`RGConstruction.IsWLConstruction`, `def:construction`) which has, at every
-torus size and level, labelled terms at the stopping step with the estimates of [WL] §8
-(`RGConstruction.HasStoppingTermEstimates`: `thm:stopping-identity`, `lem:term-bound`,
+torus size and level, the labelled terms of its run at the stopping step with the estimates of
+[WL] §8 (`ZeroCouplingSetting.WLConstruction.HasStoppingTermEstimates`: `thm:stopping-identity`,
+`eq:two-integrals`, `lem:term-bound`,
 `prop:large-field-weight`, the bound of the leading words of `prop:nonvanishing`,
 `eq:nonvanishing-quantities`), and the matched labelled terms of two runs with the bounds of [WL]
 §9–§11 (`RGConstruction.HasTwoRunTermBounds`: `lem:matched-decomposition`, `cor:unmatched-old`,
@@ -53,7 +55,8 @@ the matched pairs of `sec:cauchy-proof`, the bound of the constants).
 
 From it, `CoreLean.WilsonLoop.exists_isWLConstruction_stoppingEstimates_of_window`
 (`Proof/Construction.lean`) follows by
-`RGConstruction.HasStoppingTermEstimates.hasStoppingEstimates`, which reads off the convex
+`ZeroCouplingSetting.WLConstruction.HasStoppingTermEstimates.hasStoppingEstimates`, which reads
+off the convex
 combination of the stopping identity (`StoppingTerms.toStoppingCombination`) and proves the lower
 bound of the term `ℓ₀`, [WL] `eq:trivial-term-from-below`
 (`StoppingTerms.le_norm_value_trivialTerm`), and by
@@ -65,9 +68,11 @@ physical quotient of the proof of `thm:cauchy` (`TwoRunTerms.toPhysicalQuotient`
 The statement is one theorem, not several, for the reason given in `Proof/Construction.lean` ("Why
 there is one remaining statement and not two"): the construction of [WL] is characterised by its
 defining identities (`RGConstruction.IsWLConstruction`), which do not yet determine the
-coefficients `β^c` of the second family nor all the numbers of the run data, and the labelled
-terms at the stopping step and the terms of two runs are not tied to the densities, so that the
-results of [WL] about them can only be asserted together of one choice of these data.  The
+coefficients `β^c` of the second family nor all the numbers of the run data, and the terms of
+two runs are not tied to the densities, so that the results of [WL] about them can only be
+asserted together of one choice of these data.  The labelled terms at the stopping step are those
+of the run of the construction (`ZeroCouplingSetting.WLConstruction.stoppingTerms`); the objects of
+the form of the loop on `ℓ₀` (`TubeSetting.StoppingTermsData`) are still existential.  The
 statements of [WL] which remain inside it are, in the order of the target proof tree of
 `Proof/Construction.lean`:
 
@@ -78,9 +83,11 @@ statements of [WL] which remain inside it are, in the order of the target proof 
 * (F) `lem:coefficients`, `def:step-factor`, `thm:flat-part`, `prop:r-flat-part`,
   `cor:remainder-sum`: the step factors recovered from the run (`eq:recover-step`) and the bound
   `B_E(𝒞)`;
-* (U) `thm:stopping-identity`, `cor:background-stopping`, `lem:term-bound`,
-  `prop:large-field-weight`, `eq:nonvanishing-quantities`: the fields of `StoppingTerms` and its
-  predicates `StoppingTerms.TermBound`, `StoppingTerms.LargeFieldWeight`,
+* (U) `thm:stopping-identity`, `eq:two-integrals`, `cor:background-stopping`, `lem:term-bound`,
+  `prop:large-field-weight`, `eq:nonvanishing-quantities`: the value `W_K(𝒞)` of the identity of
+  the run (proved under the open hypotheses `HasTermHistories`, `HasRIntegralsSteps` of the run,
+  `ZeroCouplingSetting.WLConstruction.stoppingValue_eq_renormExpect`), the form of the loop on
+  `ℓ₀`, and the predicates `StoppingTerms.TermBound`, `StoppingTerms.LargeFieldWeight`,
   `StoppingTerms.LeadingWordBound` (the derivations of `thm:uniform-bound`,
   `eq:trivial-term-from-below` and `prop:nonvanishing` from them are proved);
 * (C) `thm:walk-difference`, `lem:matched-decomposition`, `lem:old-component`,
@@ -117,11 +124,14 @@ coefficients `β^c`, run data `𝔇` and an RG construction of [WL] with these d
 below. Its existence alone is `exists_isWLConstruction_of_window`.  This is the statement
 `exists_isWLConstruction_stoppingEstimates_of_window` with, in the place of the estimates at the
 stopping step (`RGConstruction.HasStoppingEstimates`), the estimates with the labelled terms
-of the density `ϱ_{K'}` in the form of the source (`RGConstruction.HasStoppingTermEstimates`): at
-every torus size and level with `m_T + q ≥ 1`, for every ensemble `𝒞` at a level `q ≥ q_♯(c_𝒞, ḡ)`
-with admissible loops and every `K > j_q`, the renormalised expectation `W_K(𝒞)` is the convex
+of the density `ϱ_{K'}` of the run of the construction, in the form of the source
+(`ZeroCouplingSetting.WLConstruction.HasStoppingTermEstimates`): at every torus size and level with
+`m_T + q ≥ 1`, for every ensemble `𝒞` at a level `q ≥ q_♯(c_𝒞, ḡ)` with admissible loops and every
+`K > j_q`, the renormalised expectation `W_K(𝒞)` is the number `∫ N_{K'} / (Z_K ∏ᵢ κ)` of the run
+of the target on the torus of the theorem ([WL] `eq:two-integrals`), which is the convex
 combination `∑_ℓ w_ℓ ⟨Ŵ_ℓ⟩_ℓ` of the expectations of the normalised dressed loops on the labelled
-terms (`StoppingTerms`, [WL] `thm:stopping-identity`), with the bounds of `lem:term-bound` and
+terms of the run (`ZeroCouplingSetting.WLConstruction.stoppingTerms`, [WL]
+`thm:stopping-identity`), with the bounds of `lem:term-bound` and
 `prop:large-field-weight` and, for loops of small diameter, the bound of the leading words on `ℓ₀`
 (the proof of `prop:nonvanishing`), and the quantities `B_E(𝒞)`, `I_*(𝒞)`, `δ̄_LF` have the bounds
 of `eq:nonvanishing-quantities`; and, in the place of the bounds on two runs
@@ -141,18 +151,16 @@ numbers of the run data.  [WL] proves the estimates for its construction, not fo
 these data, so the statement for every construction with the property would assert more than the
 source.
 
-The Lean does not pin the labelled terms down: they are existential, not tied to the densities.
-Their components, history volumes and attached weights are defined from their labels (Core
-`def:label`; `StoppingTerms.historyVolume`, `StoppingTerms.attachedWeight`), and the young pairs
-of two runs from the labels of run A (`TwoRunTerms.IsYoung`), but the labels and the matchings of
-two runs, tied to the labels at the shared scales, are data.  For the odd `L ≥ 2^52` of this
-statement every number has a presentation by one term (`StoppingTerms`), and every pair of numbers
-one by one term in each run (`TwoRunTerms`); the presentations need an odd `L ≥ 3`, the blocking
-factor of a cube system.  Hence the two-run half of this statement is equivalent to the old
-conclusion `HasTwoRunBounds` (eventually `|W_K| ≤ C` and `|W_{K+1} - W_K| ≤ 2 C a_K`), and the
-stopping half is slightly stronger than `HasStoppingEstimates`, because
-`StoppingTerms.LeadingWordBound` carries the phase of the term `ℓ₀`.  What the statement adds is
-the form of the source, in which its proof is to be written once the densities are defined. -/
+The labelled terms at the stopping step are those of the run: their indices, masses, labels
+(Core `def:label`) and normalised dressed loops are those of the densities of the run of the target
+(`TubeSetting.stoppingTermsOfRun`).  Existential are the objects of the form of the loop on `ℓ₀`
+which are not yet defined (`TubeSetting.StoppingTermsData`: the costs `C_{A,n}` of the attached
+weights, `E_const`, the leading words and the sum over the families).  The terms of two runs are not
+tied to the densities: the young pairs are defined from the labels of run A
+(`TwoRunTerms.IsYoung`), but the labels and the matchings, tied to the labels at the shared scales,
+are data.  For the odd `L ≥ 2^52` of this statement every pair of numbers has a presentation by one
+term in each run (`TwoRunTerms`), so that the two-run half of this statement is equivalent to the
+old conclusion `HasTwoRunBounds` (eventually `|W_K| ≤ C` and `|W_{K+1} - W_K| ≤ 2 C a_K`). -/
 theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
@@ -162,7 +170,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
       (∀ m n : ℕ, m < n → |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
         2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
       P.ExistsWLConstruction T CW fun w ↦
-        w.rg.HasStoppingTermEstimates Λstar ∧ w.rg.HasTwoRunTermBounds Λstar := by
+        w.HasStoppingTermEstimates Λstar ∧ w.rg.HasTwoRunTermBounds Λstar := by
   -- Proved infrastructure built for this statement, recorded here so that the dependency graph
   -- shows it until the steps that use it are stated (the items refer to the target proof tree of
   -- `Proof/Construction.lean`).
@@ -200,14 +208,17 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- `κ = ∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)`; its number is `W_K(𝒞)` under `HasTermHistories` and
   -- `HasRIntegralsSteps` (`WLConstruction.stoppingValue_eq_renormExpect`).
   have _ := @ZeroCouplingSetting.WLConstruction.stoppingValue_eq_renormExpect
-  -- What remains for `exists_stoppingTerms`:
-  -- * the hypotheses `HasTermHistories` and `HasRIntegralsSteps` of that run;
-  -- * the terms `T` of `exists_stoppingTerms` pinned to `stoppingTermsOfRun` of that run (they are
-  --   existential now; the predicate of `ExistsWLConstruction` sees the whole construction
-  --   `ZeroCouplingSetting.WLConstruction`, with its `PC`, `β^c` and `𝔇`);
-  -- * the form of the loop on `ℓ₀`: the leading words of `sec:coarse-loop`, `E_const`, `Q`
-  --   (`def:dressed-loop`, `thm:inductive-step`), and the costs `C_{A,n} ≤ C_w L⁴ (M R_n)⁴` of the
-  --   attached weights (`eq:attached-weight`, `eq:attached-condition`);
+  -- The labelled terms of `HasStoppingTermEstimates` are those of that run
+  -- (`WLConstruction.stoppingTerms`, `stoppingTermsOfRun`; the graph tools do not see them through
+  -- the field of the structure).
+  have _ := @ZeroCouplingSetting.WLConstruction.stoppingTerms
+  -- What remains for `WLConstruction.StoppingTermEstimates.stoppingTerms_estimates`:
+  -- * the hypotheses `HasTermHistories` and `HasRIntegralsSteps` of that run, which give the
+  --   value `W_K(𝒞)`;
+  -- * the form of the loop on `ℓ₀` (`TubeSetting.StoppingTermsData`): the leading words of
+  --   `sec:coarse-loop`, `E_const`, `Q` (`def:dressed-loop`, `thm:inductive-step`), and the costs
+  --   `C_{A,n} ≤ C_w L⁴ (M R_n)⁴` of the attached weights (`eq:attached-weight`,
+  --   `eq:attached-condition`);
   -- * the estimates `TermBound`, `LargeFieldWeight` and `LeadingWordBound` for these terms.
   have _ := @TermExpansion.hasSum_weight_smul_expect.{0, 0, 0, 0}
   have _ := @ParameterConstants.TubeSetting.stoppingTermsOfRun

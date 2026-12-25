@@ -532,7 +532,8 @@ the estimate for the old volume `m + 1` (`ComparisonScales.oldComponentFactor_le
 The constants are fields, fixed for the sequence as in the source.  They are not yet tied to the
 quantities `StoppingQuantities.remainderSum`, `StoppingQuantities.insertionTotal`,
 `StoppingQuantities.largeFieldWeight` and the constants `LargeFieldConstants` of the stopping
-step: in `RGConstruction.HasStoppingTermEstimates` these are existential for each torus size and
+step: in `ZeroCouplingSetting.WLConstruction.HasStoppingTermEstimates` these are existential for
+each torus size and
 level, and tying them is the next step of the statement (for the constants `C_P`, `C_w`, `B_h`,
 the one equation `B.toLargeFieldConstants = S.toLargeFieldConstants`).
 

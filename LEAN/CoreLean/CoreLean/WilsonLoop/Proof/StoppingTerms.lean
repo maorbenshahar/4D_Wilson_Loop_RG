@@ -28,9 +28,10 @@ writes the renormalised expectation as `W_K(𝒞) = ∑_ℓ w_ℓ ⟨Ŵ_ℓ⟩_�
 
 This file states these for an expansion into terms (`TermExpansion`) and proves what [WL] reads off
 from them: the convex combination with its bounds (`StoppingCombination`; the proof of
-`thm:uniform-bound`) and the lower bound `eq:trivial-term-from-below` of the term `ℓ₀`.  Then
-`RGConstruction.StoppingTermEstimates` is the form of `RGConstruction.StoppingEstimates` with the
-labelled terms, and the latter follows from it.
+`thm:uniform-bound`) and the lower bound `eq:trivial-term-from-below` of the term `ℓ₀`.  The
+estimates of a construction of [WL] with the labelled terms of its run
+(`ZeroCouplingSetting.WLConstruction.StoppingTermEstimates`) are in
+`Proof/StoppingTermEstimates.lean`.
 
 ## Main definitions
 
@@ -50,9 +51,6 @@ labelled terms, and the latter follows from it.
 * `CoreLean.WilsonLoop.LargeFieldConstants`: the constants `C_P`, `C_w`, `B_h` of the large-field
   weights with their inequalities ([WL] `eq:attached-weight`, `app:constants`), shared by the
   estimates at the stopping step and the bounds on two runs.
-* `CoreLean.WilsonLoop.RGConstruction.StoppingTermEstimates`,
-  `CoreLean.WilsonLoop.RGConstruction.HasStoppingTermEstimates`: the estimates at the stopping step
-  of an RG construction with the labelled terms.
 
 ## Main statements
 
@@ -66,23 +64,21 @@ labelled terms, and the latter follows from it.
 * `StoppingTerms.LargeFieldWeight.summable_and_tsum_indicator_le`,
   `StoppingTerms.summable_and_tsum_indicator_norm_le`: **[WL] `lem:old-component`**
   (`eq:old-component`), the first with general weights.
-* `RGConstruction.HasStoppingTermEstimates.hasStoppingEstimates`: the estimates with the labelled
-  terms give `RGConstruction.HasStoppingEstimates`, hence the uniform bound and the nonvanishing.
 
 ## Implementation notes
 
-* The densities of the construction are not yet defined in Lean, so that the labelled terms are
-  existential data, as the presentation of `StoppingCombination` is: nothing ties the expansion to
-  `ϱ_{K'}`.  The labels of the terms are data too, but the components `Z(ℓ)`, their history
-  volumes `P(X)` and their weights `ω_A(X)` are *defined* from them
-  (`Proof/HistoryVolume.lean`), so that `P(X) ≥ L⁴ M⁴ > 0` on every component and
+* The structure does not tie the expansion to `ϱ_{K'}`: the labelled terms are data, as the
+  presentation of `StoppingCombination` is.  The labelled terms of the run of a history are one
+  instance (`TubeSetting.stoppingTerms`), and the estimates of a construction of [WL] are stated for
+  them (`ZeroCouplingSetting.WLConstruction.StoppingTermEstimates`).  The labels of the terms are
+  data of the structure, but the components `Z(ℓ)`, their history volumes `P(X)` and their weights
+  `ω_A(X)` are *defined* from them (`Proof/HistoryVolume.lean`), so that `P(X) ≥ L⁴ M⁴ > 0` on
+  every component and
   `1 ≤ ω_A(X) ≤ e^{C_w P(X)}` is proved (`StoppingTerms.one_le_attachedWeight`,
   `StoppingTerms.TermBound.attachedWeight_le`) from `0 ≤ C_{A,n} ≤ C_w L⁴ (M R_n)⁴`.
   For an odd `L ≥ 3` a presentation by one term still exists for every number (see
   `StoppingTerms`; for other `L` there is no cube system of blocking factor `L`), so that the
-  estimates with the labelled terms are, up to the phase of `ℓ₀`, those of `StoppingEstimates`.
-  Once the densities are defined, the tie is the equality of the measure of the expansion
-  (`TermExpansion.toMeasure`) with `ϱ_{K'}`, the labels being those of its terms.  What the
+  structure alone says, up to the phase of `ℓ₀`, no more than `StoppingCombination`.  What the
   structure adds to `StoppingCombination` is the form of the source: the term values are
   expectations of functions of the variables of the terms, the bounds are bounds of these functions
   on the supports of the terms, the weights of `prop:large-field-weight` are products over the
@@ -180,9 +176,11 @@ has a presentation by one term: one Dirac term, whose
 label is `Label.top` (`Ω_n = Λ_n = 𝕋` for `n ≤ K'`, no components), and `Ŵ_{ℓ₀}` the constant
 `W` with `E_const = 0`, leading word `W` and family sum `0`.  With it, `TermBound B I` says
 `|W| ≤ e^{B + I}` (for `B, I ≥ 0`) and `LeadingWordBound y` says `|W - 1| ≤ y`.  So the content
-of the estimates of `StoppingTermEstimates` beyond `StoppingEstimates` is only the phase that
+of these estimates for arbitrary `StoppingTerms` beyond `StoppingEstimates` is only the phase that
 `LeadingWordBound` carries: `e^{-E_const} Ŵ_{ℓ₀}` is close to `1`, not only `|Ŵ_{ℓ₀}|` bounded
-below. -/
+below.  The estimates of a construction of [WL]
+(`ZeroCouplingSetting.WLConstruction.StoppingTermEstimates`) are stated for the labelled terms of
+its run, `TubeSetting.stoppingTerms`, with the run's grids and labels. -/
 structure StoppingTerms (W : ℂ) (L K' : ℕ) where
   /-- The space `G^𝓑` of the block fields on the positive bonds of `𝕋_{j_q}`. -/
   Space : Type
@@ -694,7 +692,8 @@ end StoppingTerms
 `eq:attached-weight`, Appendix `app:constants`): the constant `C_P ≥ 2` of the history volumes, the
 constant `C_w = C_fam + 1 ≥ 1` of the attached weights `ω_A(X) = e^{C_w P(X)}`, and the coefficient
 `B_h ≥ C_P + C_w + C_fam + 3` of the history volumes in `prop:large-field-weight`.  Both the
-estimates at the stopping step (`RGConstruction.StoppingTermEstimates`) and the bounds on two runs
+estimates at the stopping step (`ZeroCouplingSetting.WLConstruction.StoppingTermEstimates`) and the
+bounds on two runs
 (`TwoRunTermBounds`) carry them. -/
 structure LargeFieldConstants where
   /-- The constant `C_P` of the history volumes ([WL] `prop:large-field-weight`,
@@ -748,72 +747,6 @@ theorem historyCoefficient_nonneg : 0 ≤ C.historyCoefficient :=
   C.weightConstant_nonneg.trans C.weightConstant_le_historyCoefficient
 
 end LargeFieldConstants
-
-/-! ### The estimates at the stopping step with the labelled terms -/
-
-namespace RGConstruction
-
-variable {N : ℕ} {G : GaugeGroup N} {L : ℕ} [NeZero L] [CompactSpace G.carrier]
-  (rg : RGConstruction G L)
-
-/-- **The estimates at the stopping step with the labelled terms** ([WL] §8 and the proof of
-`prop:nonvanishing`) of an RG construction, at the torus size `m_T` and the level `q`: the
-quantities of the stopping step (`StoppingQuantities`) and the constants `C_P`, `C_w`, `B_h` of the
-large-field weights (`LargeFieldConstants`), such that for every ensemble `𝒞` at the level
-`q ≥ q_♯(c_𝒞, ḡ)` with admissible loops and every `K > j_q` the renormalised expectation `W_K(𝒞)`
-has labelled terms at the stopping step (`StoppingTerms`, [WL] `thm:stopping-identity`) with
-
-* the bounds of `lem:term-bound` with `B = B_E(𝒞)`, `I = I_*(𝒞)` and `C_w`
-  (`StoppingTerms.TermBound`);
-* the bound of `prop:large-field-weight` with `B_h` and `δ = δ̄_LF`
-  (`StoppingTerms.LargeFieldWeight`);
-* if the loops have small diameter and `h_y(ḡ) P_q(Cᵢ)² ≤ m_G`, the bound of the leading words on
-  `ℓ₀` by `∑ᵢ c_{πᵢ} h_y(ḡ) P_q(Cᵢ)²` (`StoppingTerms.LeadingWordBound`; `lem:flat-holonomy` at
-  the background with `y(Cᵢ) ≤ c_{πᵢ} h_y(ḡ) P_q(Cᵢ)²`, `eq:nonvanishing-quantities`).
-
-The labelled terms are existential (see `StoppingTerms`); `I_*(𝒞)` is the source's quantity with
-the distance `d_×` replaced by its lower bound `a_{K'}` (`StoppingQuantities`). -/
-structure StoppingTermEstimates (Λstar : ℝ) (mT q : ℕ)
-    extends rg.StoppingQuantities Λstar mT q, LargeFieldConstants where
-  /-- The labelled terms at the stopping step with their estimates ([WL] `thm:stopping-identity`,
-  `lem:term-bound`, `prop:large-field-weight`, and the bound of the leading words in the proof of
-  `prop:nonvanishing`). -/
-  exists_stoppingTerms : ∀ g, 0 < g → g ≤ rg.constants.γ₀ →
-    ∀ E : Ensemble (2 * L ^ (mT + q)) G, E.Admissible Λstar → rg.constants.qsharp E.repConst g ≤ q →
-    ∀ K, rg.stoppingIndex g q < K →
-      ∃ T : StoppingTerms (rg.renormExpect mT q g E K) L (K - rg.stoppingIndex g q),
-        T.TermBound (remainderSum g E.data) (insertionTotal g E.data) weightConstant ∧
-        T.LargeFieldWeight historyCoefficient (largeFieldWeight g) ∧
-        (E.SmallDiameter → (∀ p ∈ E.loops, flatRate g * (p.1.perimeter : ℝ) ^ 2 ≤ flatThreshold) →
-          T.LeadingWordBound
-            (E.loops.map fun p ↦ p.2.repConst * flatRate g * (p.1.perimeter : ℝ) ^ 2).sum)
-
-/-- **The estimates at the stopping step with the labelled terms at every torus size and level**
-(`StoppingTermEstimates`; [WL] §8 and the proof of `prop:nonvanishing`). -/
-def HasStoppingTermEstimates (Λstar : ℝ) : Prop :=
-  ∀ mT q : ℕ, 1 ≤ mT + q → Nonempty (rg.StoppingTermEstimates Λstar mT q)
-
-variable {rg} {Λstar : ℝ} {mT q : ℕ}
-
-/-- The estimates with the labelled terms give the estimates at the stopping step: the
-convex combination is `StoppingTerms.toStoppingCombination`, and the lower bound of its term `ℓ₀`
-is `eq:trivial-term-from-below` (`StoppingTerms.le_norm_value_trivialTerm`). -/
-def StoppingTermEstimates.toStoppingEstimates (S : rg.StoppingTermEstimates Λstar mT q) :
-    rg.StoppingEstimates Λstar mT q where
-  toStoppingQuantities := S.toStoppingQuantities
-  exists_stoppingCombination g hg hg' E hE hlevel K hK := by
-    obtain ⟨T, hT, hLF, hy⟩ := S.exists_stoppingTerms g hg hg' E hE hlevel K hK
-    exact ⟨T.toStoppingCombination hT hLF S.weightConstant_le_historyCoefficient, fun hd hf ↦
-      StoppingTerms.le_norm_value_trivialTerm hT (hy hd hf) hLF.mass_trivialTerm_ne_zero⟩
-
-/-- The estimates with the labelled terms at every torus size and level give
-`HasStoppingEstimates`, hence [WL] `thm:uniform-bound` (`HasStoppingEstimates.uniformBound`) and
-`prop:nonvanishing` (`HasStoppingEstimates.nonvanishing`). -/
-theorem HasStoppingTermEstimates.hasStoppingEstimates (h : rg.HasStoppingTermEstimates Λstar) :
-    rg.HasStoppingEstimates Λstar :=
-  fun mT q hq ↦ (h mT q hq).map StoppingTermEstimates.toStoppingEstimates
-
-end RGConstruction
 
 end WilsonLoop
 

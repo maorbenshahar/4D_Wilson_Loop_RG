@@ -58,9 +58,9 @@ From these, [WL] proves the uniform bound `thm:uniform-bound`
   expectation is that it has *some* presentation with these bounds, and the uniform bound and the
   nonvanishing use nothing else.  The presentation is not tied to the labelled terms of
   `ϱ_{K'}`: a presentation with one term is allowed whenever `‖W_K(𝒞)‖ ≤ e^{B_E + I_*}` (and the
-  lower bound of `ℓ₀` holds).  The form with the labelled terms (`TermExpansion`) is
-  `RGConstruction.StoppingTermEstimates` (`Proof/StoppingTerms.lean`), from which
-  `StoppingEstimates` follows; its terms are tied to `ϱ_{K'}` once the densities are defined.
+  lower bound of `ℓ₀` holds).  The form with the labelled terms of the run of a construction of
+  [WL] is `ZeroCouplingSetting.WLConstruction.StoppingTermEstimates`
+  (`Proof/StoppingTermEstimates.lean`), from which `StoppingEstimates` follows.
 * The quantities `B_E(𝒞)`, `I_*(𝒞)` are functions of the data of the ensemble (`EnsembleData`),
   as in the last sentence of `thm:uniform-bound`.  The source's `I_*(𝒞)` (`eq:insertion-total`)
   contains the total `A^×(𝒞)` of the cross species (`eq:cross-total`), which depends on the least
