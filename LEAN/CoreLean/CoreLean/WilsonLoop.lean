@@ -62,6 +62,7 @@ public import CoreLean.WilsonLoop.Core.AxialMinimiserPlaquettes
 public import CoreLean.WilsonLoop.Core.AxialSmallTransports
 public import CoreLean.WilsonLoop.Core.AxialSmallness
 public import CoreLean.WilsonLoop.Core.AxialSmallnessBetween
+public import CoreLean.WilsonLoop.Core.AxialSmallnessBetweenOp
 public import CoreLean.WilsonLoop.Core.AxialSmallnessOp
 public import CoreLean.WilsonLoop.Core.AxialStraightAverages
 public import CoreLean.WilsonLoop.Core.AxialStraightData

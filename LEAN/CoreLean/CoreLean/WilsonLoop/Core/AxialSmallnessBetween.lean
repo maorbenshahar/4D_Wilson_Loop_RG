@@ -47,7 +47,8 @@ which needs neither (iii) nor the second block, is in `Core/AxialSmallnessOp.lea
   blocks of a bond, the average `stepAverage` at the bond is upstream's `avgM` at the centre of the
   first block.
 * `CoreLean.WilsonLoop.exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage`:
-  **`lem:axial-smallness`**, with the Core's constant `C_ax = 59 √N`.
+  **`lem:axial-smallness`**, with the Core's constant `C_ax = 59 √N`, for a given `L`.  The
+  operator-norm form uniform in `L` is in `Core/AxialSmallnessBetweenOp.lean`.
 
 ## Implementation notes
 
