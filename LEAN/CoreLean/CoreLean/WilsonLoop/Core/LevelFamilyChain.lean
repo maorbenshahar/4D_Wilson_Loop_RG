@@ -25,6 +25,7 @@ public import CoreLean.WilsonLoop.Core.RegularTermsAdd
 public import CoreLean.WilsonLoop.Core.RegularTermsChangeLevel
 public import CoreLean.WilsonLoop.Core.StepDataMonoClass
 public import CoreLean.WilsonLoop.Core.StepMomentDilation
+public import CoreLean.WilsonLoop.Core.StepSettingNumbers
 public import CoreLean.WilsonLoop.Core.StepWalksActStep
 public import CoreLean.WilsonLoop.Core.WalkFamilySecondEntry
 
@@ -416,6 +417,12 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   -- the moved minimiser `U_j(A)` is a minimal field for upstream's moved data, and upstream's
   -- gauge-fixing function is ours (`def:step-setting`(iii), `eq:gauge-fixing-function`)
   have _ := @eventually_minimalField_movedData_and_gaugeFix_eq
+  -- the numbers `K` for upstream's `thm:small-field-step`: constants with the conditions of the
+  -- grid maps, and numbers of the pair setting chosen in the order of that theorem, with
+  -- `κ ≥ 2^{15}`; the pair settings of the levels then have the numbers which it asks
+  have _ := @exists_good_gridGood
+  have _ := @exists_regularFamilyNumbers
+  have _ := @ZeroCouplingSetting.hasNumbers_levelPairSetting
   sorry
 
 /-- **The whole families of the levels on the regular minimal configurations** (Core
