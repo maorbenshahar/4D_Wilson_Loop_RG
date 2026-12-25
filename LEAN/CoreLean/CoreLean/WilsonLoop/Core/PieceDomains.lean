@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LinearSizeBounds
-public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ReachableInClosed
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsIn
 
 /-!
 # The domains of the pieces of a term — the geometry of `def:term-pieces`
