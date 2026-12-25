@@ -1,0 +1,544 @@
+module
+
+public import CoreLean.WilsonLoop.Cluster.Ursell
+public import CoreLean.WilsonLoop.Core.CovariantInsertion
+public import CoreLean.WilsonLoop.Core.FamilyInsertions
+public import CoreLean.WilsonLoop.Core.OuterVariables
+
+/-!
+# Dressed loops — [WL] `def:dressed-loop`
+
+[WL] (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`, `sec:dressed-loops`) carries
+the loops of an ensemble through the construction in the form of a *dressed loop*: on a labelled
+term of `ϱ_k` (Core `def:density`(iv)), a function of the block field `V_k` and of the outer
+variables of the term of the form (`eq:dressed-loop`)
+
+`𝒲_k = Π_i κ^{(k)}(C_i, χ_i) · e^{𝓔_k} [Π_i f^{(i)}_k + Σ_{𝔅 ≠ ∅} Q_k(𝔅) w_k(𝔅)]`,
+
+with the objects (a)–(e) of `sec:dressed-loops`: the *groups* of the term, made at the steps
+`j ≤ k`, with their *insertions*; the *words* `w_k(𝔅)` of the families `𝔅` of pairwise compatible
+groups with disjoint intervals; the *interactions* `Q_k(𝔅) = exp(-Σ_Γ φ_k(Γ))`, the sum over the
+clusters `Γ` of the reference gas of the step incompatible with a member of `𝔅`; and the *scalar
+exponent* `𝓔_k = E_const,k + Σ_{j ≤ k} Σ_X e^{(j)}_X`.  The class is existential in [WL]: a
+function is a dressed loop if it has this form with objects which satisfy the clauses (i)–(vii)
+of the definition.
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.Cubes.IsTouchConn`: a union of cubes connected through cubes which touch.
+* `CoreLean.WilsonLoop.CubeSystem.groupGrid`, `CoreLean.WilsonLoop.TermGroup`: the grid `π_{j+1}`
+  of the step `j + 1 ≤ k`, and a group made at one of the steps `1, …, k` (`InsertionGroup`).
+* `CoreLean.WilsonLoop.GField.leadingWord`: the product `Π_c χ_c(U(γ_c))` of the leading words at
+  a gauge field.
+* `CoreTerm.loopTransport`, `CoreTerm.leadingWord`: the transports `π_c(U_k(b))` of the background
+  of a term along the fine bonds of the loops, and the leading words `Π_i f^{(i)}_k`.
+* `CoreLean.WilsonLoop.DressedLoopForm`: the objects (a)–(e) on a term `t` of the order `k`
+  (`CoreTerm`): the groups with their compatibility, insertions and domains, the numbers of the
+  clusters of the reference gas and the weights `θ(W)`, the constant `E_const,k` and the local
+  terms.
+* `DressedLoopForm.insertionAt`: the insertions at the pair of the background and the outer
+  variables at a field of the term.
+* `DressedLoopForm.IsFamily`, `DressedLoopForm.word`, `DressedLoopForm.interaction`,
+  `DressedLoopForm.exponent`: the families, `w_k(𝔅)` (`IsArcFamily.word` with the normalised
+  traces), `Q_k(𝔅)` and `𝓔_k`.
+* `DressedLoopForm.familySum`, `DressedLoopForm.value`: `Σ_{𝔅 ≠ ∅} Q_k(𝔅) w_k(𝔅)` and the right
+  side of `eq:dressed-loop`.
+* `CoreLean.WilsonLoop.DressedLoopConstants`: the constants of the clauses (the reserve `ν`).
+* `DressedLoopForm.IsDressed`: the clauses of `def:dressed-loop` which are formalised.
+* `CoreLean.WilsonLoop.IsDressedLoop`: a function on the fields of a term is a dressed loop of
+  the step `k`: it is the value of a form with the clauses on the support of the term.
+* `DressedLoopForm.leading`: the form without groups.
+
+## Main statements
+
+* `DressedLoopForm.interaction_empty`, `DressedLoopForm.word_empty`: `Q_k(∅) = 1`, and the word of
+  the empty family is the product of the leading words (`w_k(∅) = Π_i f^{(i)}_k`).
+* `DressedLoopForm.value_eq_tsum`: the value is the sum over all the families.
+* `DressedLoopForm.IsDressed.norm_interaction_le`: **[WL] `def:dressed-loop`(i)**,
+  `|Q_k(𝔅)| ≤ Π_{W ∈ 𝔅} e^{θ(W)}`, from the bound of the clusters incompatible with each member.
+* `CoreLean.WilsonLoop.isDressedLoop_leadingWord`: the normalised product of the leading words is a
+  dressed loop ([WL], the remark after `def:dressed-loop`, at the step `0`).
+
+## Implementation notes
+
+* **What is formalised of the clauses.**  `IsDressed` holds the absolute convergence of the sum
+  over the families, clause (i) (the interactions), the part of clause (iii) which does not refer to
+  the space of the step (the insertion of `W` is a function of the pair `(U, J(U))` on the
+  dependence set `X^+_W` and of the outer variables, defined on a gauge invariant set `𝒟_W` which
+  contains the pairs of the backgrounds of the term and the reference data, and covariant there,
+  `eq:covariance-law`), the structural part of clause (iv) (`Q_k`, `𝓔_k` are numbers; no local
+  terms on the term without large-field regions; the local terms converge absolutely), and the
+  geometric part of clause (vii) (connected domains; incompatible groups have domains which meet).
+  Not yet formalised, each a debt (ledger): the bounds (ii) of the insertions (the deviation
+  quantity `δ*`, the species, the tails `eq:tail-clause`, the cross bound `eq:cross-bound`), the
+  holomorphy of (iii) on the space of the step and on the sets `𝒮_n(U)`, the bounds
+  `eq:scalar-bounds` of (iv), the torus consistency (vi), and the bounds `eq:sup-clause`,
+  `eq:production-clause`, `eq:species-production` of (vii).  They need the small parameters of
+  the steps (`eq:class-parameters`, `def:amplitude`, `eq:step-remainder`), which are not yet
+  defined.  The class formalised here is therefore larger than [WL]'s.  Clause (v) (uniformity) is
+  the order of the quantifiers in the statements which use the class (`Proof/DressedLoopRun.lean`).
+  The bound `#_j(X_W) + n_j(W)/M ≤ u_⋆ σ(W)` of (vii) holds with `u_⋆ = 1` by the definition of
+  the size (`InsertionGroup.size`), and is not a clause.
+* **The groups** are the `TermGroup`s, groups `InsertionGroup (π_{j+1}) γ` made at the steps
+  `j + 1 ∈ {1, …, k}` (at the step `0` no group is made), with the loops `γ_c` read on the fine
+  lattice.  The groups of a term are a set of them; a family is a finite subset with pairwise
+  compatible members whose intervals are disjoint (`IsInsertionFamily`).  The dependence set is
+  `X^+_W`, the closed `ℓ^∞`-neighbourhood of radius `8M` of the domain (`dependenceSet`), and the
+  size `σ(W)` that of the step at which `W` was made (`InsertionGroup.size` on the grid of that
+  step, with the block size `M`).
+* **The reference gas.**  The interactions read numbers `φ_k(Γ)` of the multisets `Γ` of groups of
+  the term which vanish off the clusters (`HardCoreGas.IsCluster` for the incompatibility of the
+  groups): [WL] gives the clusters "with numbers `φ_k(Γ)`".  The local terms `e^{(j)}_X` are numbers
+  of the multisets of groups of the step `j` (the clusters of the reference gas of that step).
+* **Insertions.**  The insertion `Y_W` is a function of the pair on `X^+_W` and of the outer
+  variables of the term (`CoreTerm.outerVariables`; [WL] (b): "a function of the block field `V_k`
+  and of the outer variables of the term"), evaluated at the background of the term
+  (`CoreTerm.backgroundConfig`) with its current at the spacing `a`.  The covariance law rotates
+  the outer variables by the adjoint action (`CubeSystem.adLatticeForms`), as the fields of a term
+  transform (`DensityTerm.ComponentForm.GaugeAction.StateCovariant`).
+* **The transports** of the words are `π_i(U(b))` for the background `U` of the term on the torus
+  (`CoreTerm.backgroundField`: `U_k` on `W⁺`, continued by the datum `V₀` of the layer `0`, so that
+  on a large-field region the transports contain outer variables, as in [WL] (c)).
+* **The form holds on the support.**  `IsDressedLoop` asks the identity `eq:dressed-loop` at the
+  fields at which the integrand of the term does not vanish, where the factor of a term of the
+  numerator is defined (`ParameterConstants.TubeSetting.carriedLoop_eq_div`).
+
+## References
+
+* [WL] `sec:dressed-loops` (a)–(e), `eq:projective-norm`, `lem:word-norm`, `def:dressed-loop`,
+  `eq:dressed-loop`, `eq:covariance-law`, `sec:reference-gas`.
+* Core `def:density`.
+-/
+
+@[expose] public section
+
+open Finset PiTensorProduct
+
+open scoped Matrix.Norms.L2Operator TensorProduct
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N}
+
+/-! ### Unions of cubes connected through touching cubes -/
+
+namespace Cubes
+
+variable {m : ℕ}
+
+/-- **The graph of the touching cubes** of a grid: two cubes are adjacent if they are distinct and
+have a point in common (`Cubes.Touch`). -/
+def touchGraph : SimpleGraph (Fin 4 → ZMod m) :=
+  SimpleGraph.fromRel Touch
+
+/-- **A union of cubes connected through touching cubes** ([WL] `def:dressed-loop`(vii)): any two
+of its cubes are joined by a chain of its cubes in which consecutive ones have a point in common;
+in particular it is nonempty. -/
+def IsTouchConn (X : Finset (Fin 4 → ZMod m)) : Prop :=
+  (touchGraph.induce (X : Set (Fin 4 → ZMod m))).Connected
+
+theorem IsTouchConn.nonempty {X : Finset (Fin 4 → ZMod m)} (h : IsTouchConn X) : X.Nonempty := by
+  obtain ⟨c⟩ := SimpleGraph.Connected.nonempty h
+  exact ⟨c.1, c.2⟩
+
+end Cubes
+
+/-! ### The groups of a term -/
+
+/-- **The grid `π_{j+1}` of the groups of the step `j + 1`**, for `j < k ≤ k_C` (Core
+`def:localisation`(iv); `CubeSystem.pi`): the groups made at the step `j + 1` have their domains in
+it ([WL] `sec:dressed-loops`(a)). -/
+abbrev CubeSystem.groupGrid (C : CubeSystem) {k : ℕ} (hk : k ≤ C.k) (j : Fin k) :
+    CubeGrid C.size :=
+  C.pi (j + 1) (by omega)
+
+variable (C) in
+/-- **A group of a term of the order `k`** ([WL] `sec:dressed-loops`(a)): a group
+`InsertionGroup (π_{j+1}) γ` made at one of the steps `j + 1 = 1, …, k`, on the loops `γ` read on
+the fine lattice. -/
+abbrev TermGroup {κ : Type*} (γ : κ → List (Bond C.size)) {k : ℕ} (hk : k ≤ C.k) : Type _ :=
+  Σ j : Fin k, InsertionGroup (C.groupGrid hk j) γ
+
+/-! ### The leading words -/
+
+namespace GField
+
+variable {κ : Type*} [Fintype κ] {d : κ → ℕ} (π : ∀ c, UnitaryRep G (d c)) {n : ℕ}
+  (γ : κ → List (Bond n))
+
+/-- **The product of the leading words at a gauge field** ([WL] `sec:dressed-loops`(c)):
+`Π_c χ_c(U(γ_c))`, the normalised traces of the transports `π_c(U(b))` of `U` around the paths
+`γ_c`. -/
+def leadingWord (U : GField G n) : ℂ :=
+  ∏ c, ntrL ((γ c).map fun b ↦ (π c (U.val b) : Matrix (Fin (d c)) (Fin (d c)) ℂ)).prod
+
+end GField
+
+/-! ### The transports of the background of a term -/
+
+variable {k : ℕ} (t : CoreTerm C G k) {κ : Type*} [DecidableEq κ] {d : κ → ℕ}
+  (π : ∀ c, UnitaryRep G (d c))
+  (γ : κ → List (Bond C.size))
+
+namespace CoreTerm
+
+/-- **The transports of the background along the bonds** ([WL] `sec:dressed-loops`(c)): `π_c(U(b))`
+for the background `U` of the term on the torus at the field `x` (`CoreTerm.backgroundField`). -/
+def loopTransport (x : t.Field) (c : κ) (b : Bond C.size) : Matrix (Fin (d c)) (Fin (d c)) ℂ :=
+  (π c ((t.backgroundField x).val b) : Matrix (Fin (d c)) (Fin (d c)) ℂ)
+
+/-- **The leading words** ([WL] `sec:dressed-loops`(c)): `Π_i f^{(i)}_k = Π_i χ_i(U_k(C_i))`, the
+product of the leading words at the background of the term on the torus. -/
+def leadingWord [Fintype κ] (x : t.Field) : ℂ :=
+  (t.backgroundField x).leadingWord π γ
+
+end CoreTerm
+
+/-! ### The form of a dressed loop -/
+
+/-- **The objects of a dressed loop on a term** ([WL] `sec:dressed-loops`(a)–(e)), for a term `t`
+of the order `k` and the loops `γ_c` (on the fine lattice) with the representations `π_c`: the
+groups of the term, their compatibility (a symmetric relation under which groups whose intervals
+share a bond are incompatible), the insertions `Y_W` as functions of the pair on the dependence set
+`X^+_W` and of the outer variables of the term, the sets `𝒟_W` of pairs on which they are given,
+the numbers `φ_k(Γ)` of the clusters of the reference gas of the step, the weights `θ(W)` of
+clause (i), the constant `E_const,k` and the local terms `e^{(j)}_X` of the scalar exponent.
+
+The clauses which the objects of a dressed loop satisfy are `DressedLoopForm.IsDressed`. -/
+structure DressedLoopForm where
+  /-- The groups of the term ([WL] (a)). -/
+  groups : Set (TermGroup C γ t.label.ord_le)
+  /-- The incompatibility of the groups of the term ([WL] (a): "The groups of a term carry a
+  symmetric relation, their compatibility"). -/
+  Incompatible : TermGroup C γ t.label.ord_le → TermGroup C γ t.label.ord_le → Prop
+  /-- The incompatibility is symmetric. -/
+  incompatible_symm : ∀ W W', Incompatible W W' → Incompatible W' W
+  /-- "Two groups whose intervals share a bond are incompatible" ([WL] (a)). -/
+  incompatible_of_not_disjoint : ∀ W W', ¬Disjoint W.2.places W'.2.places → Incompatible W W'
+  /-- The insertion `Y_W` of a group ([WL] (b)), a tensor over its intervals, as a function of the
+  pair `(U, J)` on its dependence set `X^+_W` and of the outer variables of the term. -/
+  insertion : ∀ W : TermGroup C γ t.label.ord_le, PairOn N (W.2.dependenceSet (8 * C.M)) →
+    ((j : ℕ) → Form1 N (C.cellNum j)) → ⨂[ℂ] I : W.2.intervals, Matrix (Fin (d I.1.1))
+      (Fin (d I.1.1)) ℂ
+  /-- The set `𝒟_W` of the pairs on `X^+_W` on which the insertion is given ([WL] (iii),
+  `eq:production-space`). -/
+  domain : ∀ W : TermGroup C γ t.label.ord_le, Set (PairOn N (W.2.dependenceSet (8 * C.M)))
+  /-- The numbers `φ_k(Γ)` of the clusters of the reference gas of the step ([WL] (d)). -/
+  clusterNumber : Multiset (TermGroup C γ t.label.ord_le) → ℂ
+  /-- The weights `θ(W)` of the groups ([WL] (i)). -/
+  θ : TermGroup C γ t.label.ord_le → ℝ
+  /-- The constant `E_const,k` of the scalar exponent ([WL] (e)). -/
+  constant : ℂ
+  /-- The local terms `e^{(j)}_X` of the step `j + 1`, indexed by the clusters `X` of its reference
+  gas ([WL] (e), (iv)). -/
+  localTerm : (j : Fin k) → Multiset (InsertionGroup (C.groupGrid t.label.ord_le j) γ) → ℂ
+
+namespace DressedLoopForm
+
+variable {t π γ} (F : DressedLoopForm t γ (d := d))
+
+/-- **The incompatibility of the groups as a hard-core gas** (with the activities `0`, which do
+not enter): its clusters (`HardCoreGas.IsCluster`) are the clusters of [WL] `sec:reference-gas`.
+A group is incompatible with itself, its intervals being nonempty. -/
+def incompatibilityGas : HardCoreGas (TermGroup C γ t.label.ord_le) where
+  Incompatible := F.Incompatible
+  incompatible_refl W := F.incompatible_of_not_disjoint W W fun h ↦
+    W.2.places_nonempty.ne_empty (disjoint_self.1 h)
+  incompatible_symm := F.incompatible_symm
+  activity _ := 0
+
+/-- A group is incompatible with itself ([WL] (a): its intervals share a bond with themselves). -/
+theorem incompatible_refl (W : TermGroup C γ t.label.ord_le) : F.Incompatible W W :=
+  F.incompatibilityGas.incompatible_refl W
+
+/-- **A family of groups of the term** ([WL] (a)): a finite set of groups of the term, pairwise
+compatible, whose intervals are pairwise disjoint. -/
+def IsFamily (𝔅 : Finset (TermGroup C γ t.label.ord_le)) : Prop :=
+  (𝔅 : Set _) ⊆ F.groups ∧ IsInsertionFamily F.Incompatible (fun W ↦ W.2.places) 𝔅
+
+theorem isFamily_empty : F.IsFamily ∅ :=
+  ⟨by simp, isInsertionFamily_empty⟩
+
+/-- The intervals of the members of a family are a family of arcs (`IsArcFamily`). -/
+theorem IsFamily.isArcFamily {F : DressedLoopForm t γ (d := d)}
+    {𝔅 : Finset (TermGroup C γ t.label.ord_le)} (h : F.IsFamily 𝔅) :
+    IsArcFamily (fun W ↦ W.2.intervals) 𝔅 :=
+  h.2.isArcFamily
+
+/-- **The insertions at a field of the term** ([WL] (b), (iii)): `Y_W` at the pair
+`(U|_{X^+_W}, J(U)|_{X^+_W})` of the background `U` of the term, with its current at the spacing
+`a`, and at the outer variables of the term. -/
+def insertionAt (a : ℂ) (hG : G.LieInput) (x : t.Field) (W : TermGroup C γ t.label.ord_le) :
+    ⨂[ℂ] I : W.2.intervals, Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ :=
+  F.insertion W (PairOn.ofCurrent a hG _ (t.backgroundConfig x)) (t.outerVariables x)
+
+/-- **The interaction of a family** ([WL] (d)): `Q_k(𝔅) = exp(-Σ_Γ φ_k(Γ))`, the sum over the
+clusters `Γ` incompatible with a member of `𝔅`. -/
+def interaction (𝔅 : Finset (TermGroup C γ t.label.ord_le)) : ℂ :=
+  Complex.exp (-∑' Γ, {Γ : Multiset _ | ∃ q ∈ Γ, ∃ W ∈ 𝔅, F.Incompatible q W}.indicator
+    F.clusterNumber Γ)
+
+/-- **The scalar exponent** ([WL] (e)): `𝓔_k = E_const,k + Σ_{j ≤ k} Σ_X e^{(j)}_X`. -/
+def exponent : ℂ :=
+  F.constant + ∑ j, ∑' X, F.localTerm j X
+
+/-- **`Q_k(∅) = 1`**: no cluster is incompatible with a member of the empty family. -/
+@[simp]
+theorem interaction_empty : F.interaction ∅ = 1 := by
+  simp [interaction]
+
+variable [Fintype κ]
+
+variable (π) in
+/-- **The word of a family** `w_k(𝔅)` ([WL] (c)): [WL]'s word `IsArcFamily.word` of the family,
+with the normalised traces, the transports of the background and the insertions at the field. -/
+def word (a : ℂ) (hG : G.LieInput) (x : t.Field) {𝔅 : Finset (TermGroup C γ t.label.ord_le)}
+    (h : F.IsFamily 𝔅) : ℂ :=
+  h.isArcFamily.word (fun _ ↦ ntrL) (t.loopTransport π x) fun W ↦ F.insertionAt a hG x W
+
+variable (π) in
+/-- **The term of a family** in `eq:dressed-loop`: `Q_k(𝔅) w_k(𝔅)` for a family, `0` for a set of
+groups which is not a family. -/
+def familyTerm (a : ℂ) (hG : G.LieInput) (x : t.Field) (𝔅 : Finset (TermGroup C γ t.label.ord_le)) :
+    ℂ :=
+  open scoped Classical in
+  if h : F.IsFamily 𝔅 then F.interaction 𝔅 * F.word π a hG x h else 0
+
+variable (π) in
+/-- **The sum over the nonempty families** `Σ_{𝔅 ≠ ∅} Q_k(𝔅) w_k(𝔅)` ([WL] `eq:dressed-loop`). -/
+def familySum (a : ℂ) (hG : G.LieInput) (x : t.Field) : ℂ :=
+  ∑' 𝔅 : Finset (TermGroup C γ t.label.ord_le), {𝔅 | 𝔅.Nonempty}.indicator
+    (F.familyTerm π a hG x) 𝔅
+
+variable (π) in
+/-- **The value of the form** ([WL] `eq:dressed-loop`):
+`κ · e^{𝓔_k} [Π_i f^{(i)}_k + Σ_{𝔅 ≠ ∅} Q_k(𝔅) w_k(𝔅)]`, for the normalisation
+`κ₀ = Π_i κ^{(k)}(C_i, χ_i)`. -/
+def value (a : ℂ) (hG : G.LieInput) (κ₀ : ℂ) (x : t.Field) : ℂ :=
+  κ₀ * Complex.exp F.exponent * (t.leadingWord π γ x + F.familySum π a hG x)
+
+/-! #### The empty family -/
+
+/-- **The word of the empty family is the product of the leading words** ([WL] (c):
+`w_k(∅) = Π_i f^{(i)}_k`). -/
+theorem word_empty (a : ℂ) (hG : G.LieInput) (x : t.Field) :
+    F.word π a hG x F.isFamily_empty = t.leadingWord π γ x :=
+  F.isFamily_empty.isArcFamily.word_empty _ _ _
+
+/-- The term of the empty family is the product of the leading words. -/
+@[simp]
+theorem familyTerm_empty (a : ℂ) (hG : G.LieInput) (x : t.Field) :
+    F.familyTerm π a hG x ∅ = t.leadingWord π γ x := by
+  simp [familyTerm, F.isFamily_empty, word_empty]
+
+/-- **The value as a sum over all the families** ([WL] `eq:dressed-loop`, the empty family carrying
+the leading words), when the sum converges. -/
+theorem value_eq_tsum (a : ℂ) (hG : G.LieInput) (κ₀ : ℂ) (x : t.Field)
+    (hs : Summable (F.familyTerm π a hG x)) :
+    F.value π a hG κ₀ x = κ₀ * Complex.exp F.exponent * ∑' 𝔅, F.familyTerm π a hG x 𝔅 := by
+  classical
+  rw [value, familySum, hs.tsum_eq_add_tsum_ite ∅, familyTerm_empty]
+  congr 3
+  ext 𝔅
+  by_cases h : 𝔅 = ∅
+  · simp [h]
+  · simp [Set.indicator, Finset.nonempty_iff_ne_empty, h]
+
+end DressedLoopForm
+
+/-! ### The clauses -/
+
+/-- **The constants of the class of dressed loops** ([WL] `def:dressed-loop`, clause (v): they
+depend on the constants of the construction, the characters and the shape constants, and not on
+the step, the cutoff, the torus, the term or the number of loops): the reserve `ν ∈ (0, 1]`
+(fixed with `Λ_*`, [WL] Appendix `app:conditions`).  The constants of the clauses which are not yet
+formalised (`C_χ`, `c_att`, `C_{S'}`, `ν_e`, `C_c`, `C_lt`, …) are to be added with them. -/
+structure DressedLoopConstants where
+  /-- The reserve `ν`, the rate with which the sizes of the groups are weighted. -/
+  ν : ℝ
+  ν_pos : 0 < ν
+  ν_le_one : ν ≤ 1
+
+namespace DressedLoopForm
+
+variable [Fintype κ] {t π γ} (F : DressedLoopForm t γ (d := d))
+
+variable (π) in
+/-- **The clauses of [WL] `def:dressed-loop` which are formalised**, for the constants `c`, the
+spacing `a` of the current (see the module docstring for the clauses not yet formalised):
+
+* the sum over the families converges absolutely at the fields of the support of the term;
+* (i) the weights satisfy `0 ≤ θ(W) ≤ ν σ(W)/16`, the numbers of the multisets which are not
+  clusters vanish, and `Σ_{Γ ≁ W} |φ_k(Γ)| ≤ θ(W)` for every group `W`, the sum converging;
+* (iii) the domains `𝒟_W` are gauge invariant, contain the pairs of the backgrounds of the term at
+  the fields of its support and the reference pair, and the insertions are covariant on them
+  (`eq:covariance-law`, with the outer variables rotated by the adjoint action);
+* (iv) the local terms converge absolutely, and vanish on the term without large-field regions;
+* (vii) the domain of every group is connected through cubes which touch, and the domains of two
+  incompatible groups have a point in common (their sites are within distance one). -/
+structure IsDressed (c : DressedLoopConstants) (a : ℂ) (hG : G.LieInput) : Prop where
+  summable_familyTerm : ∀ x, t.integrand x ≠ 0 → Summable fun 𝔅 ↦ ‖F.familyTerm π a hG x 𝔅‖
+  θ_nonneg : ∀ W ∈ F.groups, 0 ≤ F.θ W
+  θ_le : ∀ W ∈ F.groups, F.θ W ≤ c.ν * W.2.size C.M / 16
+  clusterNumber_eq_zero : ∀ Γ, ¬(F.incompatibilityGas.IsCluster Γ ∧ ∀ q ∈ Γ, q ∈ F.groups) →
+    F.clusterNumber Γ = 0
+  summable_clusterNumber : Summable fun Γ ↦ ‖F.clusterNumber Γ‖
+  tsum_incompatible_le : ∀ W ∈ F.groups,
+    ∑' Γ, {Γ : Multiset _ | ∃ q ∈ Γ, F.Incompatible q W}.indicator
+      (fun Γ ↦ ‖F.clusterNumber Γ‖) Γ ≤ F.θ W
+  isGaugeInvariant_domain : ∀ W ∈ F.groups, PairOn.IsGaugeInvariant G (F.domain W)
+  ofCurrent_mem_domain : ∀ W ∈ F.groups, ∀ x, t.integrand x ≠ 0 →
+    PairOn.ofCurrent a hG _ (t.backgroundConfig x) ∈ F.domain W
+  trivial_mem_domain : ∀ W ∈ F.groups, PairOn.trivial ∈ F.domain W
+  insertion_gauge : ∀ W ∈ F.groups, ∀ (v : GaugeTransform G.carrier C.size) q o, q ∈ F.domain W →
+    F.insertion W (GaugeTransform.map G.carrier.subtype v • q)
+        (C.adLatticeForms (fun y ↦ (v y : (Matrix (Fin N) (Fin N) ℂ)ˣ)) o) =
+      insertionConj ℂ γ (v.repUnits fun c ↦ (π c).toGL) W.2.intervals (F.insertion W q o)
+  summable_localTerm : ∀ j, Summable fun X ↦ ‖F.localTerm j X‖
+  localTerm_eq_zero : (∀ j ≤ k, t.label.Z j = ∅) → ∀ j X, F.localTerm j X = 0
+  isConnected_domain : ∀ W ∈ F.groups,
+    Cubes.IsTouchConn W.2.domain
+  domains_meet : ∀ W ∈ F.groups, ∀ W' ∈ F.groups, F.Incompatible W W' →
+    ¬Disjoint (siteNbhd ((C.groupGrid t.label.ord_le W.1).unionSites W.2.domain) 1)
+      ((C.groupGrid t.label.ord_le W'.1).unionSites W'.2.domain)
+
+namespace IsDressed
+
+variable {F} {c : DressedLoopConstants} {a : ℂ} {hG : G.LieInput}
+
+/-- **The numbers of the clusters incompatible with a set of groups** are bounded by the sum of the
+weights of the groups ([WL] `def:dressed-loop`(i)): a cluster incompatible with a member of `𝔅` is
+incompatible with one of them, and the clusters incompatible with `W` carry at most `θ(W)`. -/
+theorem tsum_incompatible_family_le (h : F.IsDressed π c a hG)
+    {𝔅 : Finset (TermGroup C γ t.label.ord_le)} (h𝔅 : (𝔅 : Set _) ⊆ F.groups) :
+    ∑' Γ, {Γ : Multiset _ | ∃ q ∈ Γ, ∃ W ∈ 𝔅, F.Incompatible q W}.indicator
+      (fun Γ ↦ ‖F.clusterNumber Γ‖) Γ ≤ ∑ W ∈ 𝔅, F.θ W := by
+  have hs W : Summable ({Γ : Multiset _ | ∃ q ∈ Γ, F.Incompatible q W}.indicator
+      fun Γ ↦ ‖F.clusterNumber Γ‖) :=
+    h.summable_clusterNumber.indicator _
+  calc _ ≤ ∑' Γ, ∑ W ∈ 𝔅, {Γ : Multiset _ | ∃ q ∈ Γ, F.Incompatible q W}.indicator
+          (fun Γ ↦ ‖F.clusterNumber Γ‖) Γ := by
+        refine (h.summable_clusterNumber.indicator _).tsum_le_tsum (fun Γ ↦ ?_)
+          (summable_sum fun W _ ↦ hs W)
+        by_cases hΓ : ∃ q ∈ Γ, ∃ W ∈ 𝔅, F.Incompatible q W
+        · obtain ⟨q, hq, W, hW, hqW⟩ := hΓ
+          rw [Set.indicator_of_mem (s := {Γ : Multiset _ | ∃ q ∈ Γ, ∃ W ∈ 𝔅, F.Incompatible q W})
+            ⟨q, hq, W, hW, hqW⟩]
+          refine le_trans ?_ (Finset.single_le_sum (f := fun W ↦
+            {Γ : Multiset _ | ∃ q ∈ Γ, F.Incompatible q W}.indicator
+              (fun Γ ↦ ‖F.clusterNumber Γ‖) Γ)
+            (fun W _ ↦ Set.indicator_nonneg (fun _ _ ↦ norm_nonneg _) _) hW)
+          rw [Set.indicator_of_mem (s := {Γ : Multiset _ | ∃ q ∈ Γ, F.Incompatible q W})
+            ⟨q, hq, hqW⟩]
+        · rw [Set.indicator_of_notMem hΓ]
+          exact Finset.sum_nonneg fun W _ ↦ Set.indicator_nonneg (fun _ _ ↦ norm_nonneg _) _
+    _ = ∑ W ∈ 𝔅, ∑' Γ, {Γ : Multiset _ | ∃ q ∈ Γ, F.Incompatible q W}.indicator
+          (fun Γ ↦ ‖F.clusterNumber Γ‖) Γ :=
+        Summable.tsum_finsetSum fun W _ ↦ hs W
+    _ ≤ ∑ W ∈ 𝔅, F.θ W := Finset.sum_le_sum fun W hW ↦ h.tsum_incompatible_le W (h𝔅 hW)
+
+/-- **The bound of the interactions** ([WL] `def:dressed-loop`(i)):
+`|Q_k(𝔅)| ≤ Π_{W ∈ 𝔅} e^{θ(W)}` for a set of groups of the term. -/
+theorem norm_interaction_le (h : F.IsDressed π c a hG)
+    {𝔅 : Finset (TermGroup C γ t.label.ord_le)} (h𝔅 : (𝔅 : Set _) ⊆ F.groups) :
+    ‖F.interaction 𝔅‖ ≤ ∏ W ∈ 𝔅, Real.exp (F.θ W) := by
+  rw [interaction, Complex.norm_exp, ← Real.exp_sum]
+  refine Real.exp_le_exp.2 (((Complex.re_le_norm _).trans_eq (norm_neg _)).trans ?_)
+  refine (norm_tsum_le_tsum_norm ?_).trans ?_
+  · simpa only [norm_indicator_eq_indicator_norm] using h.summable_clusterNumber.indicator _
+  · simpa only [norm_indicator_eq_indicator_norm] using h.tsum_incompatible_family_le h𝔅
+
+end IsDressed
+
+end DressedLoopForm
+
+/-! ### The form without groups -/
+
+namespace DressedLoopForm
+
+/-- **The form without groups**: no groups, no clusters, `𝓔_k = 0`.  Its value is the normalised
+product of the leading words; it is the form of the observable at the step `0` ([WL], the remark
+after `def:dressed-loop`: "At `k = 0` there are no groups, the product `κ^{(0)}` is empty, and
+`𝓔_0 = 0`"). -/
+def leading : DressedLoopForm t γ (d := d) where
+  groups := ∅
+  Incompatible _ _ := True
+  incompatible_symm _ _ h := h
+  incompatible_of_not_disjoint _ _ _ := trivial
+  insertion _ _ _ := 0
+  domain _ := Set.univ
+  clusterNumber _ := 0
+  θ _ := 0
+  constant := 0
+  localTerm _ _ := 0
+
+variable {t γ} [Fintype κ] {c : DressedLoopConstants} {a : ℂ} {hG : G.LieInput}
+
+/-- A nonempty set of groups is not a family of the form without groups. -/
+theorem familyTerm_leading_of_nonempty (x : t.Field) {𝔅 : Finset (TermGroup C γ t.label.ord_le)}
+    (h𝔅 : 𝔅.Nonempty) : (leading t γ).familyTerm π a hG x 𝔅 = 0 := by
+  obtain ⟨W, hW⟩ := h𝔅
+  unfold familyTerm
+  split_ifs with h
+  · exact (Set.notMem_empty W (h.1 hW)).elim
+  · rfl
+
+/-- The form without groups has no nonempty families. -/
+@[simp]
+theorem familySum_leading (x : t.Field) : (leading t γ).familySum π a hG x = 0 := by
+  refine (tsum_congr fun 𝔅 ↦ ?_).trans tsum_zero
+  by_cases h𝔅 : 𝔅.Nonempty
+  · rw [Set.indicator_of_mem h𝔅, familyTerm_leading_of_nonempty π x h𝔅]
+  · exact Set.indicator_of_notMem h𝔅 _
+
+/-- **The value of the form without groups** is the normalised product of the leading words. -/
+@[simp]
+theorem value_leading (κ₀ : ℂ) (x : t.Field) :
+    (leading t γ).value π a hG κ₀ x = κ₀ * t.leadingWord π γ x := by
+  rw [value, familySum_leading]
+  simp [exponent, leading]
+
+/-- **The form without groups satisfies the clauses**, with every constant: all their sums are
+empty ([WL], the remark after `def:dressed-loop`). -/
+theorem isDressed_leading : (leading t γ (d := d)).IsDressed π c a hG where
+  summable_familyTerm x _ := summable_of_ne_finset_zero (s := {∅}) fun 𝔅 h𝔅 ↦ by
+    rw [familyTerm_leading_of_nonempty π x (Finset.nonempty_iff_ne_empty.2
+      (Finset.notMem_singleton.1 h𝔅)), norm_zero]
+  θ_nonneg _ h := (Set.notMem_empty _ h).elim
+  θ_le _ h := (Set.notMem_empty _ h).elim
+  clusterNumber_eq_zero _ _ := rfl
+  summable_clusterNumber := by simp [leading]
+  tsum_incompatible_le _ h := (Set.notMem_empty _ h).elim
+  isGaugeInvariant_domain _ h := (Set.notMem_empty _ h).elim
+  ofCurrent_mem_domain _ h := (Set.notMem_empty _ h).elim
+  trivial_mem_domain _ h := (Set.notMem_empty _ h).elim
+  insertion_gauge _ h := (Set.notMem_empty _ h).elim
+  summable_localTerm _ := by simp [leading]
+  localTerm_eq_zero _ _ _ := rfl
+  isConnected_domain _ h := (Set.notMem_empty _ h).elim
+  domains_meet _ h := (Set.notMem_empty _ h).elim
+
+end DressedLoopForm
+
+variable [Fintype κ] (c : DressedLoopConstants) (a : ℂ) (hG : G.LieInput) (κ₀ : ℂ)
+
+/-- **A dressed loop of the step `k`** on the term `t` ([WL] `def:dressed-loop`), for the loops
+`γ_c` with the representations `π_c`, the constants `c`, the spacing `a` of the current and the
+normalisation `κ₀ = Π_i κ^{(k)}(C_i, χ_i)`: a function of the fields of the term which, at every
+field of the support of the term, is the value `eq:dressed-loop` of objects (a)–(e) satisfying the
+clauses of the definition (`DressedLoopForm.IsDressed`, of which the module docstring lists the
+clauses not yet formalised). -/
+def IsDressedLoop (W : t.Field → ℂ) : Prop :=
+  ∃ F : DressedLoopForm t γ (d := d), F.IsDressed π c a hG ∧
+    ∀ x, t.integrand x ≠ 0 → W x = F.value π a hG κ₀ x
+
+/-- **The normalised product of the leading words is a dressed loop of every step**, with every
+constant: it is the value of the form without groups (`DressedLoopForm.leading`).  At the step `0`
+this is [WL]'s remark after `def:dressed-loop` that the observable is a dressed loop. -/
+theorem isDressedLoop_leadingWord :
+    IsDressedLoop t π γ c a hG κ₀ fun x ↦ κ₀ * t.leadingWord π γ x :=
+  ⟨.leading t γ, DressedLoopForm.isDressed_leading π, fun x _ ↦ by simp⟩
+
+end CoreLean.WilsonLoop
