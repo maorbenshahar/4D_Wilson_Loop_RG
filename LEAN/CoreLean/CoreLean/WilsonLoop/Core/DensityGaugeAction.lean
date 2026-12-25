@@ -5,7 +5,7 @@ public import CoreLean.WilsonLoop.Core.OperationIntegrandGauge
 public import CoreLean.WilsonLoop.Core.RIntegratedMean
 
 /-!
-# The operation `𝐑` keeps the gauge invariance of the terms of a density — `lem:r-term`
+# The operation `𝐑` keeps the gauge invariance of the terms of a density — `thm:r-operation`
 
 The property `GaugeAction.IsRunInvariant` (`Core/GaugeActionAE.lean`) is what an induction along the
 run carries for the proof of Core `lem:step-term` (`Continuum Limit Drafts/BALABAN_CORE.tex`,
@@ -24,12 +24,14 @@ integrates the old fields of the first class out, keeps it.
 * **Almost every field.**  The new integrand of an operation is an integral over old fields in
   coordinates which are chosen, and known up to null sets only.  At every field the invariance is
   false in general.
-* **The outer variables.**  They vanish along the run as it is formed now (debt #920), which the
-  operation uses (`GaugeAction.StateCovariant.rCoreForm_of_outerVariables_eq_zero`).
+* **The outer variables.**  The operation asks that they vanish near the first class
+  (`GaugeAction.StateCovariant.rCoreForm`).  Along the run as it is formed now they vanish
+  everywhere (debt #920; `RunData.outerVariables_run_eq_zero`).
+* **Not in the Core.**  The group of a label is not in the Core (`Core/LabelGaugeGroup.lean`).
 
 ## References
 
-* Core, `lem:r-term`, `lem:step-term`, `thm:r-operation`, `def:density`(iv), `thm:inductive`.
+* Core, `lem:step-term`, `def:r-operation`, `thm:r-operation`, `def:density`(iv), `thm:inductive`.
 * [WL], `prop:step-identity`, `eq:carried-step`.
 -/
 
@@ -52,36 +54,36 @@ open DensityTerm.ComponentForm
 variable [NeZero N] {ϱ : Density C G n} {c : DensityConstants C G}
   {F : ∀ i, (ϱ.term i).ComponentForm} {W : ∀ i, (ϱ.term i).Field → ℂ}
 
-/-- **The operation `𝐑` keeps the gauge invariance of the terms** (Core, `lem:r-term`,
-`thm:r-operation`; [WL] `eq:carried-step`): if the terms of a positive fresh density `ϱ` have
-actions with which they are invariant, together with the factors `W`, the terms of `𝐑ϱ` have such
-actions, together with the factors which the operation carries, for the integrals of the
-construction, spaced labels and an integrable product of the integrand with `W`. -/
+/-- **The operation `𝐑` keeps the gauge invariance of a term** (for the operation of Core
+`def:r-operation`, `thm:r-operation`; [WL] `eq:carried-step`): if a positive term of a fresh density
+`ϱ` has an action with which it is invariant, together with the factor `W`, every term of `𝐑ϱ` which
+the operation makes of it has such an action, together with the factor which the operation carries,
+for the integrals of the construction, a spaced label, a local state, no outer variables near the
+first class (`h₀`, see `GaugeAction.StateCovariant.rCoreForm`) and an integrable product of the
+integrand with `W`.  All the hypotheses are about the one term. -/
 theorem exists_isRunInvariant_rCoreMeanForm {P : ROperationParams} {J : Set ϱ.Index}
     {D : ∀ i : J, (F i).ROperationData P} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {s : ℝ}
     {𝔱 : TransportRule G C.toScales} {R : ℝ} {L : ℕ} {K : MinimiserConstants G R L}
-    {hr : G.IsLogRadius R} {hG : G.LieInput} {eMc : ℕ}
-    (hF : ∀ i, ∃ a : (F i).GaugeAction, a.IsRunInvariant (W i)) (hW : ∀ i, Measurable (W i))
-    (hl : ∀ i, (F i).StateLocal) (hℓ : ∀ i, (ϱ.term i).label.IsSpaced)
-    (hS : 𝔫.toHistoryTests.MinimiserSetting K hr hG eMc)
-    (hD : ∀ i, (D i).IsConstruction hL 𝔫 s) (hT : ϱ.IsIntegratedOutSetting P 𝔫 s c)
-    (hpos : ϱ.toDensityExpansion.IsPositive) (p : (rCoreMean D hL 𝔫 s c 𝔱).Index)
+    {hr : G.IsLogRadius R} {hG : G.LieInput} {eMc : ℕ} (p : (rCoreMean D hL 𝔫 s c 𝔱).Index)
+    {a : (F p.1).GaugeAction} (ha : a.IsRunInvariant (W p.1)) (hW : Measurable (W p.1))
+    (hl : (F p.1).StateLocal) (hℓ : (ϱ.term p.1).label.IsSpaced)
+    (h₀ : ∀ (y : (F p.1).RSpace P hL p.2.2.choice) j (hj : j ≤ C.k) μ z,
+      (C.cells j hj).centre z ∈ p.2.2.choice.firstNbhd →
+        (ϱ.term p.1).outerVariables ((D p.1).basePoint y) j μ z = 0)
+    (hS : 𝔫.toHistoryTests.MinimiserSetting K hr hG eMc) (hD : (D p.1).IsConstruction hL 𝔫 s)
+    (hT : (ϱ.term p.1).IsIntegratedOutSetting P 𝔫 p.2.1.extend s c)
+    (hpos : (ϱ.term p.1).IsPositive)
     (hint : Integrable (fun x ↦ (ϱ.term p.1).integrand x * W p.1 x) (ϱ.term p.1).measure) :
-    ∃ a : (rCoreMeanForm D hL 𝔫 s c 𝔱 p).GaugeAction,
-      a.IsRunInvariant (rCoreMeanFactor D hL 𝔫 s c 𝔱 W p) := by
-  obtain ⟨a, ha⟩ := hF p.1
+    ∃ b : (rCoreMeanForm D hL 𝔫 s c 𝔱 p).GaugeAction,
+      b.IsRunInvariant (rCoreMeanFactor D hL 𝔫 s c 𝔱 W p) := by
   have hρ := p.2.2.treatsSmallOld
   have h : (a.rCoreForm (D p.1) hL 𝔫 p.2.1.extend s c 𝔱 p.2.2.choice).IsRunInvariant
       ((D p.1).rCarried hL 𝔫 p.2.1.extend s (ρ := p.2.2.choice) (W p.1)) :=
-    { stateCovariant := ha.stateCovariant.rCoreForm_of_outerVariables_eq_zero (hl p.1) hρ
-        ha.outerVariables_eq_zero
-      outerVariables_eq_zero := CoreTerm.outerVariables_rCoreTerm_eq_zero
-        ha.outerVariables_eq_zero (D p.1) hL 𝔫 _ s c 𝔱 _
-      integrand := ha.integrand.integrand_rCoreTerm hS ha.stateCovariant (hℓ p.1).separated
-        (hℓ p.1).isolatedRelics hρ (hD p.1) (hT p.1 p.2.1)
+    { stateCovariant := ha.stateCovariant.rCoreForm hl hρ h₀
+      integrand := ha.integrand.integrand_rCoreTerm hS ha.stateCovariant hℓ.separated
+        hℓ.isolatedRelics hρ hD hT
       integrand_mul := GaugeAction.IsAEInvariant.integrand_mul_rCarried hS ha.stateCovariant
-        (hℓ p.1).separated (hℓ p.1).isolatedRelics hρ (hD p.1) (hT p.1 p.2.1) (hpos (p.1 : ϱ.Index))
-        (hW p.1) ha.integrand_mul hint }
+        hℓ.separated hℓ.isolatedRelics hρ hD hT hpos hW ha.integrand_mul hint }
   exact ⟨_, h.mulIntegrand measurable_const fun _ ↦ .of_forall fun _ ↦ rfl⟩
 
 end Density

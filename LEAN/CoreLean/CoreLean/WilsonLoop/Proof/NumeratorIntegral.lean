@@ -16,6 +16,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.OperationData
 public import CoreLean.WilsonLoop.Proof.RunLabels
+public import CoreLean.WilsonLoop.Proof.RunOuterVariables
 public import CoreLean.WilsonLoop.Proof.TermHistories
 
 /-!
@@ -380,13 +381,27 @@ transforms, and for which its integrand, and the integrand times the carried loo
 gauge-invariant `W`, are invariant, for each transformation at almost every field
 (`GaugeAction.IsRunInvariant`).  The numbers of the steps below `n` satisfy the Core's hypotheses.
 
-`sorry`.  The Core has the invariance from the construction, whose operations are formed from
-covariant objects.  Here it is an induction on `n`:
+**The statement goes beyond the Core.**  The Core proves the invariance of a term of the order `n`
+for two families of transformations only: the lifts `ũ` of the next step, which are `id` near `Z_n`
+(the proof of `lem:step-term`), and the groups `𝒢_j` of the stages of a small and old component
+(`lem:stage-invariance`(ii)); it reads it off the closed formula of the integrand.  Here the
+integrand is defined by recursion, so the invariance is carried by an induction on `n`, and these
+families do not suffice for it: a transformation `ũ` of the order `n` moves the points of `T^{(n)}`,
+while those of the step before are `id` there.  The group `𝒢(ℓ)` of the label (`Label.gaugeGroup`)
+contains both families and does not grow in a step.  It contains transformations which move the
+fields near a component with no relic region, hence the action on the fields of the components,
+which the Core needs for the groups `𝒢_j` only.
+
+`sorry`.  In the induction
 
 * the term of `ϱ₀` has the property (`Density.isRunInvariant_initialTerm`);
-* the operation `𝐑` keeps it (`lem:r-term`; `Density.exists_isRunInvariant_rCoreMeanForm`);
-* the step `F T` keeps it: this is the invariance in the proof of `lem:step-term`, and belongs to
-  the section "The Step on a Term" of the Core, which is formalised upstream (ledger #888).
+* the operation `𝐑` keeps it (`Density.exists_isRunInvariant_rCoreMeanForm`);
+* the step `F T` keeps it.  This part is open here: it belongs to the section "The Step on a Term"
+  of the Core, which is formalised upstream (ledger #888).  It is proved in the pull request #289 of
+  the fork, which is set aside for that reason.
+
+**The bound of `W`.**  The operation needs that the integrand times the carried loop is integrable,
+which the bound gives (`RunData.norm_carriedFactor_le`).
 
 **The hypothesis on the numbers.**  `IsOperationNumbers` is the standing assumption of the Core,
 "let the constants of the construction be chosen, let the system of parameters be admissible"
@@ -423,11 +438,11 @@ theorem exists_isRunInvariant_historyForm (hR : S.IsRunData 𝔇) (hop : S.IsOpe
   -- class, for the state of the new term, which has data outside it only, and off the boxes `Λ_X`,
   -- for its integrand: so it belongs to the group of the old label, and it is constant on the cells
   -- in the slabs of the treated components.  With the first cut the action passes to the new term,
-  -- and so does the covariance of the state, for terms without outer variables.  An operation keeps
-  -- this.
-  have _ :=
-    @DensityTerm.ComponentForm.GaugeAction.StateCovariant.rCoreForm_of_outerVariables_eq_zero
-  have _ := @CoreTerm.outerVariables_rCoreTerm_eq_zero
+  -- and so does the covariance of the state, for terms without outer variables near the first
+  -- class.  The terms of the run have none.
+  have _ := @DensityTerm.ComponentForm.GaugeAction.StateCovariant.rCoreForm
+  have _ := @RunData.outerVariables_run_eq_zero
+  have _ := @Density.outerVariables_initialTerm
   have _ := @Label.RChoice.mulIndicator_compl_treatedBox_mem_gaugeGroup
   have _ := @Label.Separated.gaugeGroup_rLabel_apply_centre
   -- The factors of the operation `𝐑` in the terms of the run: the averaged density of the boxes is
@@ -610,9 +625,11 @@ of `lem:r-decomposition` (#826, #817), the stage invariance (#477), the integrab
 smallness conditions read `M₀`).
 
 The stage invariance asks nothing at the orders at which no component can be small and old
-(`CoreTerm.isStagesGaugeInvariant_of_not_isActive`); at the others the existence of the maps is
-argued on paper only, for the terms of the Core (`lem:stage-invariance`(ii)), and is not known for
-the terms of the run as they are defined here. -/
+(`CoreTerm.isStagesGaugeInvariant_of_not_isActive`).  At the others the maps come from an action of
+the group of the label with which the term is invariant
+(`GaugeAction.IsRunInvariant.isStagesGaugeInvariant`): the terms of `T ϱ^h_n` have one once the step
+`T` is known to keep the invariance of the terms of the run (`exists_isRunInvariant_historyForm`).
+The Core has the maps from `lem:stage-invariance`(ii). -/
 def HasRIntegralsSteps : Prop :=
   ∀ n (hn : n < S.k), (∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) →
     ∀ σ ∈ 𝔇.stepData (S.historyForm 𝔇 β x n hn.le) hn,

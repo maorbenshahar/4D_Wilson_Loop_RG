@@ -20,8 +20,8 @@ integrate the function against the measure of the term, so that they use the inv
 
 * `GaugeAction.IsRunInvariant`: **the gauge invariance of a term which an induction along the run
   carries**, for a further factor `W` of the integrand, the carried loop of [WL] `eq:carried-step`:
-  the state transforms with the fields, there are no outer variables, and the integrand and its
-  product with `W` are invariant at almost every field.
+  the state transforms with the fields, and the integrand and its product with `W` are invariant at
+  almost every field.
 
 ## Main statements
 
@@ -166,18 +166,16 @@ theorem IsAEInvariant.isStepGaugeInvariant [NeZero N] {t : CoreTerm C G n} {f : 
 
 /-- **The gauge invariance of a term which the run keeps** (Core, `lem:step-term`, "The identity of
 the step"; [WL] `prop:step-identity`), for an action of the group of the label on the fields of the
-term and a further factor `W` of the integrand.  One action serves for both integrands, and the
+term and a further factor `W` of the integrand.  The Core proves the invariance for two families of
+transformations only, the lifts `ũ` of a step and the groups `𝒢_j` of the stages
+(`lem:stage-invariance`); the group `𝒢(ℓ)` of the label, which contains them, is not in the Core
+(`Core/LabelGaugeGroup.lean`).  One action serves for both integrands, and the
 order of the quantifiers is that of `GaugeAction.IsAEInvariant`: for each transformation `w` the
 integrand agrees with its transform off a null set, which may depend on `w`. -/
 structure IsRunInvariant {t : CoreTerm C G n} {f : t.ComponentForm} (a : f.GaugeAction)
     (W : t.Field → ℂ) : Prop where
   /-- The state transforms with the fields. -/
   stateCovariant : a.StateCovariant
-  /-- The term has no outer variables.  This is a fact about the run as it is formed now, which the
-  Core does not have: once a step writes the variables `A'^out` into the state of its new terms
-  (ledger #920), the clause is to be replaced by the place where they may be nonzero, off the first
-  class (`GaugeAction.StateCovariant.rCoreForm`). -/
-  outerVariables_eq_zero : ∀ x, t.outerVariables x = 0
   /-- The integrand is invariant: for each transformation, at almost every field. -/
   integrand : a.IsAEInvariant t.integrand
   /-- The integrand times the factor `W` is invariant: for each transformation, at almost every
@@ -191,7 +189,6 @@ theorem IsRunInvariant.mulIntegrand {t : CoreTerm C G n} {f : t.ComponentForm}
     {F : t.Field → ℂ} (hF : Measurable F) (hFa : a.IsAEInvariant F) :
     (a.mulIntegrand F hF).IsRunInvariant W where
   stateCovariant := h.stateCovariant.mulIntegrand hF
-  outerVariables_eq_zero := h.outerVariables_eq_zero
   integrand := h.integrand.mulIntegrand hF hFa
   integrand_mul w := by
     filter_upwards [h.integrand_mul.comp₂ hFa (· * ·) w] with x hx
@@ -223,7 +220,6 @@ theorem isRunInvariant_initialTerm {g₀ : ℝ}
     (hW : ∀ (u : GaugeTransform G.carrier (C.cellNum 0)) V, W (u • V) = W V) :
     a.IsRunInvariant fun x ↦ W ((initialTerm (C := C) (G := G) g₀).toBlock x) where
   stateCovariant := stateCovariant_initialTerm a
-  outerVariables_eq_zero := outerVariables_initialTerm g₀
   integrand := (isInvariant_initialTerm a).isAEInvariant
   integrand_mul := (isInvariant_initialTerm a).isAEInvariant.comp₂
     (a.isInvariant_comp_toBlock hW).isAEInvariant (· * ·)
