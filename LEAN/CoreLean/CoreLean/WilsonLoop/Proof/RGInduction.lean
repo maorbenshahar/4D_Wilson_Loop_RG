@@ -571,7 +571,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @CubeSystem.stepWidth_of_R_eq_mul
   have _ := @sum_stepConstantAt
   have _ := @stepConstantAt_congr
-  have _ := @exists_abs_stepConstantAt_sub_le -- eq:step-numbers-bound
+  -- eq:step-numbers-bound, and the bound of the constants of the relic regions
+  have _ := @exists_abs_stepConstantAt_sub_le
+  have _ := @Label.IsSmallOld.abs_boxGaussianLog_le
   -- the terms of the scales `j < n` by cells (`def:lower-cells`): the cell term is a function of
   -- the pair on the cube `Q_*` of the cell, which contains the near domains, and the terms of one
   -- scale of the regular part are the cell terms, the far terms and those of the second family
