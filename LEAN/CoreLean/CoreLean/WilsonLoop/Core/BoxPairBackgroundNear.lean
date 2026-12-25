@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.Core.AverageOrderMoved
 public import CoreLean.WilsonLoop.Core.BoxPairCentreExists
+public import CoreLean.WilsonLoop.Core.ComplexMove
 public import CoreLean.WilsonLoop.Lattice.ForestGaugeMoveGauge
 
 /-!
@@ -22,10 +22,10 @@ the gauge of the tree `G_r` are products along paths of at most `400 M` bonds.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.CubeTestParams.exists_boxPairBackground_eq_expU`: on the bonds in `X` the
+* `CoreLean.WilsonLoop.CubeTestParams.isMoveOn_boxPairBackground`: on the bonds in `X` the
   background at the pair is `e^{iB_r} V^r_Λ`, with `B_r` small and with values in `𝔤^c`.
-* `CoreLean.WilsonLoop.MinimiserConstants.IsBoxGeneralConstants.exists_boxPairBackgroundAt_eq_expU`:
-  the same for a component of a label, with `B_r` of the size `M⁷ ε`.
+* `MinimiserConstants.IsBoxGeneralConstants.exists_isMoveOn_boxPairBackgroundAt`: the same
+  for a component of a label, with `B_r` of the size `M⁷ ε`.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsBoxGeneralConstants.exists_boxPairBackground_near`:
   **`prop:box-pair`(i)**.
 
@@ -61,20 +61,20 @@ variable {C : CubeSystem} {P : CubeTestParams C G} {𝔱 : TransportRule G C.toS
 e^{iB'}V` on the bonds of `T^{(n)}` in `Z` with no end in `Λ`, with values of `B'` in `𝔤^c`, and let
 `a` be at least `‖B'‖_∞` and `4β`, for the bound `β` of the function `B(B')` of
 `prop:free-data`(iii), with `512 (800 M + 1) a ≤ 1`. Then the background at `W` is `e^{iB_r}V^r_Λ`
-on the bonds in `Z`, for a form `B_r` with values in `𝔤^c` which is at most `2 (800 M + 1) a`. -/
-theorem exists_boxPairBackground_eq_expU (hR : C.IsFreeDataRegion n hn Z Λ)
+on the bonds in `Z`, with values of `B_r` in `𝔤^c` and `‖B_r‖ ≤ 2 (800 M + 1) a`. -/
+theorem isMoveOn_boxPairBackground (hR : C.IsFreeDataRegion n hn Z Λ)
     (hf : ∃ Bf, P.IsFreeDataFamily 𝔱 n hn Z Λ s z.outer z.outer z.outerRadius z.outerBound Bf)
-    (hO : P.HasFreeCriticalOrbit 𝔱 n hn Z Λ s z.outer) {W : Config N (C.cellNum n)}
-    {B' : C.outerBonds n hn Z Λ → lieCSubmodule P.hG} (hB' : ‖B'‖ ≤ z.outerRadius)
-    (hW : ∀ c : C.outerBonds n hn Z Λ, W c.1.1 c.1.2 =
-      expU (Complex.I • (B' c : Mat)) * z.outer c.1.1 c.1.2)
-    {a : ℝ} (ha₁ : ‖B'‖ ≤ a) (ha₂ : 4 * z.outerBound ≤ a)
+    (hO : P.HasFreeCriticalOrbit 𝔱 n hn Z Λ s z.outer) {W : Config N (C.cellNum n)} {ε : ℝ}
+    (hε₀ : 0 ≤ ε) (hεr : ε ≤ z.outerRadius)
+    (hW : G.IsMoveOn (C.outerBonds n hn Z Λ) z.outer.toConfig ε W)
+    {a : ℝ} (hεa : ε ≤ a) (ha₂ : 4 * z.outerBound ≤ a)
     (ha : 512 * (2 * ((400 * C.M : ℕ) : ℝ) + 1) * a ≤ 1) :
-    ∃ Br : Form1 N (C.cellNum n), (∀ μ x, Br μ x ∈ G.lieC) ∧
-      (∀ μ x, ‖Br μ x‖ ≤ 2 * (2 * ((400 * C.M : ℕ) : ℝ) + 1) * a) ∧
-      ∀ b ∈ C.bondsWithin n hn Z, P.boxPairBackground 𝔱 n hn Z Λ s h z W b.1 b.2 =
-        expU (Complex.I • Br b.1 b.2) * P.boxBackground 𝔱 n hn Z Λ s h z.outer b.1 b.2 := by
-  have hε : 0 ≤ z.outerRadius := (norm_nonneg _).trans hB'
+    G.IsMoveOn (C.bondsWithin n hn Z) (P.boxBackground 𝔱 n hn Z Λ s h z.outer).toConfig
+      (2 * (2 * ((400 * C.M : ℕ) : ℝ) + 1) * a) (P.boxPairBackground 𝔱 n hn Z Λ s h z W) := by
+  obtain ⟨B', hB'ε, hW⟩ := hW.exists_form P.hG hε₀
+  have hB' := hB'ε.trans hεr
+  have ha₁ := hB'ε.trans hεa
+  have hε : 0 ≤ z.outerRadius := hε₀.trans hεr
   have ha₀ : 0 ≤ a := (norm_nonneg _).trans ha₁
   have ha₅ : 512 * a ≤ 1 := by
     have : 0 ≤ ((400 * C.M : ℕ) : ℝ) * a := by positivity
@@ -143,9 +143,9 @@ theorem exists_boxPairBackground_eq_expU (hR : C.IsFreeDataRegion n hn Z Λ)
         inv_mul_cancel_left]
     · have h₂ : (μ, x) ∈ C.outerBonds n hn Z Λ := mem_sdiff.2 ⟨hb, h₁⟩
       rw [boxPairField, dite_eq_right h₁, dite_eq_right h₁, dite_eq_left h₂, hW ⟨(μ, x), h₂⟩,
-        GField.toConfig, hYdef, GField.vary_of_notMem _ _ _ h₁]
+        GField.toConfig_apply, GField.toConfig_apply, hYdef, GField.vary_of_notMem _ _ _ h₁]
   obtain ⟨Br, hBrC, hBrn, -, hBr⟩ := F.exists_moveC_eq_transform_smul_moveC P.hG Y hD hXC hXn ha
-  refine ⟨Br, hBrC, hBrn, fun b hb ↦ ?_⟩
+  refine fun b hb ↦ ⟨Br b.1 b.2, hBrC _ _, hBrn _ _, ?_⟩
   have htr : F.transform (P.boxPairField 𝔱 n hn Z Λ s z W) = F.transform (moveC Y.toConfig X) :=
     F.transform_congr fun b hb ↦ hfield b (hR.bondsMeeting_subset_bondsWithin
       (C.gaugeTree_pointsIn_subset_bondsMeeting _ _ hb))
@@ -178,8 +178,12 @@ component `X` of a label, `ε > 0` with `eq:box-general-smallness` at `c₁₀'`
 gauge field `V` whose plaquettes in `X` are at most `ε`, and a configuration `W` which is `e^{iB'}V`
 on the bonds of `T^{(n)}` in `X` with no end in `Λ_X`, with values of `B'` in `𝔤^c` and
 `‖B'‖_∞ ≤ ε`, the background at `V` is `V^r_Λ`, and at `W` it is `e^{iB_r}V^r_Λ` on the bonds in
-`X`, for a form `B_r` with values in `𝔤^c` which is at most `D M⁷ ε`. -/
-theorem MinimiserConstants.IsBoxGeneralConstants.exists_boxPairBackgroundAt_eq_expU {eMc : ℕ}
+`X`, with values of `B_r` in `𝔤^c` and `‖B_r‖ ≤ D M⁷ ε`.
+
+The number `c₁₀'` is `min(c₁₀, c₉/(10 B₈))`: the box takes the rows `B(B')` of `prop:free-data` on
+the polydisc of radius `2ε`, so that the smallness conditions of `prop:free-data`, which bound
+`M^{16} ε` and `M⁵ R_n ε`, are needed at `2ε`. -/
+theorem MinimiserConstants.IsBoxGeneralConstants.exists_isMoveOn_boxPairBackgroundAt {eMc : ℕ}
     {c₉ B₈ c₁₀ C₁₄ : ℝ} (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄)
     (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈) :
     ∃ c₁₀' D : ℝ, 0 < c₁₀' ∧ c₁₀' ≤ c₁₀ ∧ 1 ≤ D ∧
@@ -190,30 +194,24 @@ theorem MinimiserConstants.IsBoxGeneralConstants.exists_boxPairBackgroundAt_eq_e
       512 * (D * (C.M : ℝ) ^ 7 * ε) ≤ 1 → ∀ V : GField G (C.cellNum n),
       C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) ε V →
       ∀ (R : SignedPerm (Fin 4)) (ρ B₆ : ℝ)
-        (B' : C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-          (ℓ.treatedBox P.toOperationParams X) → lieCSubmodule 𝔫.cubeTest.hG), ‖B'‖ ≤ ε →
-      ∀ W : Config N (C.cellNum n), (∀ c : C.outerBonds n ℓ.ord_le
-          ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P.toOperationParams X),
-        W c.1.1 c.1.2 = expU (Complex.I • (B' c : Mat)) * V c.1.1 c.1.2) →
+        (W : Config N (C.cellNum n)), G.IsMoveOn (C.outerBonds n ℓ.ord_le
+          ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P.toOperationParams X)) V.toConfig ε W →
       ℓ.boxPairBackgroundAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
           (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ ρ B₆ ε V) V.toConfig =
         (𝔫.cubeTest.boxBackground 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
           (ℓ.treatedBox P.toOperationParams X) (c₉ * (C.M : ℝ)⁻¹ ^ 10)
             (LatticeSymm.ofSignedPerm R) V).toConfig ∧
-      ∃ Br : Form1 N (C.cellNum n), (∀ μ x, Br μ x ∈ G.lieC) ∧
-        (∀ μ x, ‖Br μ x‖ ≤ D * (C.M : ℝ) ^ 7 * ε) ∧
-        ∀ b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X),
-          ℓ.boxPairBackgroundAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-              (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ ρ B₆ ε V) W b.1 b.2 =
-            expU (Complex.I • Br b.1 b.2) *
-              𝔫.cubeTest.boxBackground 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-                (ℓ.treatedBox P.toOperationParams X) (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-                  (LatticeSymm.ofSignedPerm R) V b.1 b.2 := by
+      G.IsMoveOn (C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
+        (𝔫.cubeTest.boxBackground 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+          (ℓ.treatedBox P.toOperationParams X) (c₉ * (C.M : ℝ)⁻¹ ^ 10)
+            (LatticeSymm.ofSignedPerm R) V).toConfig (D * (C.M : ℝ) ^ 7 * ε)
+        (ℓ.boxPairBackgroundAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
+          (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ ρ B₆ ε V) W) := by
   have hB₈ := hc.one_le
   have hc₉ := hc.pos
   have hc₁₀ := hb.pos
   refine ⟨min c₁₀ (c₉ / (10 * B₈)), 12816 * B₈, by positivity, min_le_left _ _, by linarith, ?_⟩
-  intro C 𝔫 h𝔫 hM₂ n ℓ P X hX ε hε h16 h5 hsm V hV R ρ B₆ B' hB' W hW
+  intro C 𝔫 h𝔫 hM₂ n ℓ P X hX ε hε h16 h5 hsm V hV R ρ B₆ W hW
   have h₁ : min c₁₀ (c₉ / (10 * B₈)) ≤ c₁₀ := min_le_left _ _
   have h₂ : min c₁₀ (c₉ / (10 * B₈)) * (10 * B₈) ≤ c₉ :=
     (le_div_iff₀ (by positivity)).1 (min_le_right _ _)
@@ -234,25 +232,29 @@ theorem MinimiserConstants.IsBoxGeneralConstants.exists_boxPairBackgroundAt_eq_e
     refine mul_le_mul_of_nonneg_right ?_ (hε.le.trans hεa)
     push_cast
     linarith
-  obtain ⟨Br, hBrC, hBrn, hBr⟩ := CubeTestParams.exists_boxPairBackground_eq_expU
+  have key := CubeTestParams.isMoveOn_boxPairBackground
     (z := ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ ρ B₆ ε V) (h := LatticeSymm.ofSignedPerm R)
-    hX.isFreeDataRegion hfree hprop.orbit (hB'.trans (by change ε ≤ 2 * ε; linarith)) hW
-    (hB'.trans hεa) le_rfl (by linarith)
+    hX.isFreeDataRegion hfree hprop.orbit hε.le (by change ε ≤ 2 * ε; linarith) hW hεa le_rfl
+    (by linarith)
   exact ⟨CubeTestParams.boxPairBackground_outer hX.isFreeDataRegion hfree
-    (by change 0 ≤ 2 * ε; linarith) hprop.orbit, Br, hBrC, fun μ x ↦ (hBrn μ x).trans ha₇, hBr⟩
+    (by change 0 ≤ 2 * ε; linarith) hprop.orbit, key.mono subset_rfl ha₇⟩
 
 /-- **`prop:box-pair`(i)** (Core): let `c₉`, `B₈` be numbers of `prop:free-data` and `c₁₀`, `C₁₄`
 numbers of `prop:box-general`(i). There are `0 < c₁₀' ≤ c₁₀`, `c₁₄ > 0` and `C₂₄ ≥ 1` such that for
 a small and old component `X` of a label, `ε > 0` with `eq:box-general-smallness` at `c₁₀'` and `C₂₄
 M⁷ ε ≤ c₁₄`, a gauge field `V` whose plaquettes in `X` are at most `ε`, and a configuration `W` (the
 Core's `M^n(𝐔)`) which is `e^{iB'}V` on the bonds of `T^{(n)}` in `X` with no end in `Λ_X`, with
-values of `B'` in `𝔤^c` and `‖B'‖_∞ ≤ ε`, the background `V^r_Λ[𝐔]` satisfies
+values of `B'` in `𝔤^c` and `‖B'‖_∞ ≤ ε` (`GaugeGroup.IsMoveOn`), the background `V^r_Λ[𝐔]`
+satisfies
 
   `‖V^r_Λ[𝐔](b) V^r_Λ[U](b)⁻¹ - 1‖ ≤ C₂₄ M⁷ ε` on the bonds in `X`, and
   `‖V^r_Λ[𝐔](b) - 1‖ ≤ C₂₄ M⁷ ε` on those in `Λ_X`.
 
 The radii and the bound of the background fields, which `Label.boxPairCentreAt` has as arguments,
-play no part in `V^r_Λ[𝐔]`. -/
+play no part in `V^r_Λ[𝐔]`. The Core asks `eq:box-general-smallness` with `c₁₀`; the smaller `c₁₀' =
+min(c₁₀, c₉/(10 B₈))` is needed since the smallness conditions of `prop:free-data` are used at `2ε`,
+the radius of the polydisc of the rows `B(B')`, and `c₁₄` bounds `M⁷ ε` only. It depends on `L` and
+`G` only. -/
 theorem MinimiserConstants.IsBoxGeneralConstants.exists_boxPairBackground_near {eMc : ℕ}
     {c₉ B₈ c₁₀ C₁₄ : ℝ} (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄)
     (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈) :
@@ -264,11 +266,8 @@ theorem MinimiserConstants.IsBoxGeneralConstants.exists_boxPairBackground_near {
       C₂₄ * (C.M : ℝ) ^ 7 * ε ≤ c₁₄ → ∀ V : GField G (C.cellNum n),
       C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) ε V →
       ∀ (R : SignedPerm (Fin 4)) (ρ B₆ : ℝ)
-        (B' : C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-          (ℓ.treatedBox P.toOperationParams X) → lieCSubmodule 𝔫.cubeTest.hG), ‖B'‖ ≤ ε →
-      ∀ W : Config N (C.cellNum n), (∀ c : C.outerBonds n ℓ.ord_le
-          ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P.toOperationParams X),
-        W c.1.1 c.1.2 = expU (Complex.I • (B' c : Mat)) * V c.1.1 c.1.2) →
+        (W : Config N (C.cellNum n)), G.IsMoveOn (C.outerBonds n ℓ.ord_le
+          ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P.toOperationParams X)) V.toConfig ε W →
       (∀ b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X),
         ‖((ℓ.boxPairBackgroundAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
               (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ ρ B₆ ε V) W b.1 b.2 *
@@ -280,11 +279,11 @@ theorem MinimiserConstants.IsBoxGeneralConstants.exists_boxPairBackground_near {
             (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ ρ B₆ ε V) W b.1 b.2 : Mat) - 1‖ ≤
           C₂₄ * (C.M : ℝ) ^ 7 * ε := by
   have hc₁₀ := hb.pos
-  obtain ⟨c, D, hc₀, hcle, hD, H⟩ := hb.exists_boxPairBackgroundAt_eq_expU hc
+  obtain ⟨c, D, hc₀, hcle, hD, H⟩ := hb.exists_isMoveOn_boxPairBackgroundAt hc
   set C₀ := max C₁₄ 0 with hC₀
   have hC₀' : 0 ≤ C₀ := le_max_right _ _
   refine ⟨c, 1 / 512, 2 * D + C₀, hc₀, hcle, by norm_num, by linarith, ?_⟩
-  intro C 𝔫 h𝔫 hM₂ n ℓ P X hX ε hε h16 h5 hsm V hV R ρ B₆ B' hB' W hW
+  intro C 𝔫 h𝔫 hM₂ n ℓ P X hX ε hε h16 h5 hsm V hV R ρ B₆ W hW
   have h7 : 0 ≤ (C.M : ℝ) ^ 7 * ε := by positivity
   have h₂₄ : 2 * (D * (C.M : ℝ) ^ 7 * ε) + C₀ * ((C.M : ℝ) ^ 7 * ε) =
     (2 * D + C₀) * (C.M : ℝ) ^ 7 * ε := by ring
@@ -294,29 +293,14 @@ theorem MinimiserConstants.IsBoxGeneralConstants.exists_boxPairBackground_near {
   have hprop := hb.property C h𝔫.L_eq h𝔫.eMc_le_mT hM₂ 𝔫.𝔱 n ℓ P.toOperationParams X hX ε hε
     (h16.trans (by linarith)) (h5.trans (by linarith)) V hV
   rw [← h𝔫.cubeTest_eq] at hprop
-  obtain ⟨hV₀, Br, -, hBrn, hBr⟩ :=
-    H C 𝔫 h𝔫 hM₂ n ℓ P X hX ε hε h16 h5 hsm' V hV R ρ B₆ B' hB' W hW
-  have he (b : Fin 4 × Site (C.cellNum n)) : ‖((expU (Complex.I • Br b.1 b.2) : GLN) : Mat) - 1‖ ≤
-      2 * (D * (C.M : ℝ) ^ 7 * ε) :=
-    (norm_expU_I_smul_sub_one_le_two_mul ((hBrn _ _).trans (by linarith))).trans
-      (mul_le_mul_of_nonneg_left (hBrn _ _) zero_le_two)
+  obtain ⟨hV₀, hBr⟩ := H C 𝔫 h𝔫 hM₂ n ℓ P X hX ε hε h16 h5 hsm' V hV R ρ B₆ W hW
   refine ⟨fun b hb ↦ ?_, fun b hb ↦ ?_⟩
-  · rw [hBr b hb, hV₀, GField.toConfig, mul_inv_cancel_right]
-    exact (he b).trans (by linarith)
-  · rw [hBr b (Scales.bondsWithin_mono hX.isFreeDataRegion.subset hb)]
-    set V₀ := 𝔫.cubeTest.boxBackground 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-      (ℓ.treatedBox P.toOperationParams X) (c₉ * (C.M : ℝ)⁻¹ ^ 10) (LatticeSymm.ofSignedPerm R) V
-        b.1 b.2 with hV₀
-    have e : ((expU (Complex.I • Br b.1 b.2) * (V₀ : GLN) : GLN) : Mat) - 1 =
-        (((expU (Complex.I • Br b.1 b.2) : GLN) : Mat) - 1) * ((V₀ : GLN) : Mat) +
-          (((V₀ : GLN) : Mat) - 1) := by
-      rw [Units.val_mul]
-      noncomm_ring
-    have h₀' : ‖((V₀ : GLN) : Mat) - 1‖ ≤ C₁₄ * (C.M : ℝ) ^ 7 * ε / 5 :=
-      hprop.norm_sub_one_le R.perm (fun μ ↦ decide (R.sign μ = 1)) b hb
-    rw [e]
-    refine (norm_add_le _ _).trans ((add_le_add ((CStarRing.norm_mul_mem_unitary _
-      (G.unitary _ V₀.2)).trans_le (he b)) h₀').trans ?_)
+  · rw [hV₀]
+    exact (hBr.norm_mul_inv_sub_one_le (by linarith) hb).trans (by linarith)
+  · refine (hBr.norm_sub_one_le (by linarith)
+      (Scales.bondsWithin_mono hX.isFreeDataRegion.subset hb) (G.unitary _ (Subtype.prop _))).trans
+      ((add_le_add_right (hprop.norm_sub_one_le R.perm (fun μ ↦ decide (R.sign μ = 1)) b hb)
+        _).trans ?_)
     have : C₁₄ * ((C.M : ℝ) ^ 7 * ε) ≤ C₀ * ((C.M : ℝ) ^ 7 * ε) :=
       mul_le_mul_of_nonneg_right (le_max_left _ _) h7
     linarith

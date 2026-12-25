@@ -3,6 +3,8 @@ module
 public import CoreLean.WilsonLoop.Core.AverageOrderMoved
 public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair
 public import CoreLean.WilsonLoop.Core.ComplexAverageGauge
+public import CoreLean.WilsonLoop.Core.ComplexData
+public import CoreLean.WilsonLoop.Core.ComplexMove
 public import CoreLean.WilsonLoop.Core.MoveGaugeBound
 public import CoreLean.WilsonLoop.Core.TorusMovedBackground
 
@@ -18,6 +20,8 @@ the box.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.ComplexData.layerRows_toLayer_mem_rowPolydiscC`: the rows of data `e^{iB}V'`
+  against `V'` are `B`.
 * `CoreLean.WilsonLoop.DomainSeq.IsSupportBackgroundBase.backgroundFieldNorm_complexAxialForm_le`:
   `eq:background-bounds`.
 * `CoreLean.WilsonLoop.IsAverageExponent.norm_complexAverage_gauge_sub_le`: the averages of a gauge
@@ -102,6 +106,22 @@ theorem IsAverageExponent.norm_complexAverage_gauge_sub_le {G : GaugeGroup N} {S
         · exact (norm_mul_le _ _).trans (mul_le_mul hU hg₂' (norm_nonneg _) zero_le_one)
     _ ≤ 6 * δ := by nlinarith [mul_nonneg hδ₀ hδ₀, mul_nonneg hδ₀ (sub_nonneg.2 hδ)]
 
+/-- **The rows of complex data against data from which they differ by factors `e^{iB}`** (Core,
+`thm:background-field`): if on the bonds of every layer `V = e^{iB}V'` with `B` in `𝔤^c` and
+`‖B‖ ≤ η < log 2`, the rows of `V` against `V'` lie in the complex polydisc of the radius `η`. -/
+theorem ComplexData.layerRows_toLayer_mem_rowPolydiscC {G : GaugeGroup N} {S : Scales} {e : ℕ}
+    {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} {V V' : ComplexData N S} {η : ℝ}
+    (hη₀ : 0 ≤ η) (hη : η < Real.log 2)
+    (h : ∀ (j : ℕ) (hj : j ≤ S.k), G.IsMoveOn (D.layerBonds j hj) (V' j) η (V j)) :
+    layerRows (V.toLayer D) (V'.toLayer D) ∈ rowPolydiscC G (LBond D.toSeqDom) η := by
+  have key (c) : layerRows (V.toLayer D) (V'.toLayer D) c ∈ G.lieC ∧
+      ‖layerRows (V.toLayer D) (V'.toLayer D) c‖ ≤ η := by
+    obtain ⟨B, hB, hBn, hBV⟩ := h _ c.2.1 _ (D.mem_layerBonds_lbondSite c)
+    have e : layerRows (V.toLayer D) (V'.toLayer D) c = B :=
+      layerRows_eq_of_eq_expU_mul (hBn.trans_lt hη) hBV
+    exact ⟨e ▸ hB, e ▸ hBn⟩
+  exact ⟨fun c ↦ (key c).1, (pi_norm_le_iff_of_nonneg hη₀).2 fun c ↦ (key c).2⟩
+
 namespace DomainSeq
 
 variable [NeZero N] {G : GaugeGroup N} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
@@ -130,6 +150,20 @@ theorem IsSupportBackgroundBase.mul_norm_complexAxialForm_le
     a * ‖D.complexAxialForm hG W V₀ U₀ ρ B₆ V μ x‖ ≤ t := by
   rw [← Form1.cast_apply_cast D.size_eq_N0 (D.complexAxialForm hG W V₀ U₀ ρ B₆ V)]
   exact (mul_norm_le_backgroundFieldNorm ha μ).trans
+    ((h.backgroundFieldNorm_complexAxialForm_le hB).trans ht)
+
+/-- `eq:background-bounds` for the covariant derivative of the background field at complex data,
+with a bound `t` of `B₆ ‖B‖_∞` and `a` at most the spacing at the site. -/
+theorem IsSupportBackgroundBase.sq_mul_norm_Dfw_complexAxialForm_le
+    (h : D.IsSupportBackgroundBase hG W a₀v V₀ U₀ ρ B₆)
+    (hB : WilsonLoop.layerRows V (V₀.toLayer D) ∈ rowPolydiscC G (LBond D.toSeqDom) ρ) {t : ℝ}
+    (ht : B₆ * ‖WilsonLoop.layerRows V (V₀.toLayer D)‖ ≤ t) {a : ℝ} (ha₀ : 0 ≤ a) {x : Site S.size}
+    (ha : a ≤ vectorBlockSpacing D.toSeqDom (x.cast D.size_eq_N0)) (ν μ : Fin 4) :
+    a ^ 2 * ‖Dfw ((S.spacing 0 : ℝ) : ℂ) U₀.toConfig ν (D.complexAxialForm hG W V₀ U₀ ρ B₆ V μ) x‖ ≤
+      t := by
+  have e : aC D.toSeqDom = ((S.spacing 0 : ℝ) : ℂ) := by rw [aC, D.a0_toSeqDom]
+  rw [← Dfw_cast D.size_eq_N0, ← e]
+  exact (sq_mul_norm_Dfw_le_backgroundFieldNorm ha₀ ha ν μ).trans
     ((h.backgroundFieldNorm_complexAxialForm_le hB).trans ht)
 
 /-- The form `a₀𝓗` of the minimiser at complex data is at most `t` in the units of `T^{(n)}` on the

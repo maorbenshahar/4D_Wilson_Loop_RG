@@ -82,6 +82,7 @@ public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.BoxGeneralLandau
 public import CoreLean.WilsonLoop.Core.BoxPairBackgroundNear
 public import CoreLean.WilsonLoop.Core.BoxPairCentreExists
+public import CoreLean.WilsonLoop.Core.BoxPairConfigNear
 public import CoreLean.WilsonLoop.Core.BoxPairLabel
 public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
 public import CoreLean.WilsonLoop.Core.ChainGauged
@@ -942,6 +943,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @HasSupportBackgroundField.exists_isBoxPairCentreAt
   -- the background of the box at a pair near a gauge field is near 1 (prop:box-pair(i))
   have _ := @MinimiserConstants.IsBoxGeneralConstants.exists_boxPairBackground_near
+  -- the minimiser of the box at a pair is near that of the box (prop:box-pair(ii))
+  have _ := @MinimiserConstants.IsBoxLandauConstants.exists_boxPairConfig_near
   -- the four objects of the box at a pair are holomorphic
   have _ := @CubeTestParams.IsBoxPairDefined.analyticAt_boxPairReference.{0}
   sorry
