@@ -248,18 +248,18 @@ def stepOptComponentForm (a : ℝ) : ∀ (σ : Option (ϱ.StepData c hk))
 
 /-- **The state of a term of `F T ϱ` is local on the fibres** (Core, `def:density`(iv),
 `lem:step-term`), for every optional step data. -/
-theorem stateLocal_stepOptComponentForm (a : ℝ) : ∀ (σ : Option (ϱ.StepData c hk))
-    (i : ((ϱ.stepOpt σ).mulFactor a).Index), (stepOptComponentForm a σ i).StateLocal
-  | none, i => i.elim
-  | some σ, i => (stateLocal_stepComponentForm σ i).mulIntegrand _ _
+theorem stateLocal_stepOptComponentForm (a : ℝ) (σ : Option (ϱ.StepData c hk))
+    (i : ((ϱ.stepOpt σ).mulFactor a).Index) : (stepOptComponentForm a σ i).StateLocal :=
+  forall_stepOpt (p := fun σ i ↦ (stepOptComponentForm a σ i).StateLocal)
+    (fun σ _ i ↦ (stateLocal_stepComponentForm σ i).mulIntegrand _ _) i
 
 /-- **The state of a term of `F T ϱ` is local component by component** (Core, `def:density`(iv),
 `lem:step-term`), for optional step data whose forms of the terms of `ϱ` are so. -/
-theorem componentLocal_stepOptComponentForm (a : ℝ) : ∀ (σ : Option (ϱ.StepData c hk)),
-    (∀ τ ∈ σ, ∀ i, (τ.componentForm i).ComponentLocal) →
-      ∀ i : ((ϱ.stepOpt σ).mulFactor a).Index, (stepOptComponentForm a σ i).ComponentLocal
-  | none, _, i => i.elim
-  | some σ, h, i => (componentLocal_stepComponentForm σ i (h σ rfl i.1)).mulIntegrand _ _
+theorem componentLocal_stepOptComponentForm (a : ℝ) (σ : Option (ϱ.StepData c hk))
+    (h : ∀ τ ∈ σ, ∀ i, (τ.componentForm i).ComponentLocal)
+    (i : ((ϱ.stepOpt σ).mulFactor a).Index) : (stepOptComponentForm a σ i).ComponentLocal :=
+  forall_stepOpt (p := fun σ i ↦ (stepOptComponentForm a σ i).ComponentLocal)
+    (fun τ hτ i ↦ (componentLocal_stepComponentForm τ i (h τ hτ i.1)).mulIntegrand _ _) i
 
 end Density
 

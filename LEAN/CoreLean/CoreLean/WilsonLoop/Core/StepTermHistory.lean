@@ -192,20 +192,19 @@ theorem hasHistorySupport_term_step (hf : ∀ i, (ϱ.term i).StepFactorHyp c (σ
 /-- **The data of the terms of `T ϱ` have a history at the points of their history sets** (Core,
 `def:density`(iv), `lem:step-term`), if those of the terms of `ϱ` have and the forms of the step
 data are local (`hasHistories_term_step`); without step data `T ϱ` has no terms. -/
-theorem hasHistories_term_stepOpt :
-    ∀ {o : Option (ϱ.StepData c hk)}, (∀ σ ∈ o, ∀ i, (σ.componentForm i).StateLocal) →
-      (∀ i, (ϱ.term i).HasHistories c) → ∀ p, ((ϱ.stepOpt o).term p).HasHistories c
-  | none, _, _, p => p.elim
-  | some σ, hσ, h, p => hasHistories_term_step (hσ σ rfl) h p
+theorem hasHistories_term_stepOpt {o : Option (ϱ.StepData c hk)}
+    (hσ : ∀ σ ∈ o, ∀ i, (σ.componentForm i).StateLocal) (h : ∀ i, (ϱ.term i).HasHistories c) :
+    ∀ p, ((ϱ.stepOpt o).term p).HasHistories c :=
+  forall_term_stepOpt (p := (·.HasHistories c)) fun σ hσ' ↦ hasHistories_term_step (hσ σ hσ') h
 
 /-- **The terms of `T ϱ` are carried by their history sets** (Core `lem:step-term`,
 `def:density`(iv)) and the supports of their test functions, if those of `ϱ` are and the step data
 carry bounded factors (`hasHistorySupport_term_step`); without step data `T ϱ` has no terms. -/
-theorem hasHistorySupport_term_stepOpt :
-    ∀ {o : Option (ϱ.StepData c hk)}, (∀ σ ∈ o, σ.FactorHyp) →
-      (∀ i, (ϱ.term i).HasHistorySupport c) → ∀ p, ((ϱ.stepOpt o).term p).HasHistorySupport c
-  | none, _, _, p => p.elim
-  | some σ, hσ, h, p => hasHistorySupport_term_step (hσ σ rfl) h p
+theorem hasHistorySupport_term_stepOpt {o : Option (ϱ.StepData c hk)}
+    (hσ : ∀ σ ∈ o, σ.FactorHyp) (h : ∀ i, (ϱ.term i).HasHistorySupport c) :
+    ∀ p, ((ϱ.stepOpt o).term p).HasHistorySupport c :=
+  forall_term_stepOpt (p := (·.HasHistorySupport c)) fun σ hσ' ↦
+    hasHistorySupport_term_step (hσ σ hσ') h
 
 end Density
 

@@ -52,6 +52,8 @@ It also chooses the step data of the construction for a density, when there are 
   `T(W ϱ) = ⟨F⟩ Tϱ` term by term.
 * `Density.complexIntegral`: the integral of a function against the complex measure of a density
   ([WL] `eq:numerator-integral`).
+* `Density.forall_term_stepOpt`, `Density.forall_stepOpt`: a property of the terms of the step holds
+  for the step with optional data.
 * `Density.hasBoxTests_term_stepOpt`: the terms of the step with optional data carry the tests of
   `lem:box-tests` (`CoreTerm.hasBoxTests_newStepTerm`, `Core/StepBoxTests.lean`).
 
@@ -293,6 +295,26 @@ theorem couplings_stepOpt (σ : Option (ϱ.StepData c hk)) :
     (ϱ.stepOpt σ).couplings = ϱ.couplings := by
   cases σ <;> rfl
 
+variable {ϱ} in
+/-- **The elimination of optional step data**: a property of the indices of the terms of `T ϱ` holds
+for optional step data if it holds for each of the data; without data there are no terms.  For
+properties which read the data (`stepOptFactor`, `stepOptComponentForm`); for those of the terms
+alone see `forall_term_stepOpt`. -/
+theorem forall_stepOpt {p : ∀ o : Option (ϱ.StepData c hk), (ϱ.stepOpt o).Index → Prop}
+    {o : Option (ϱ.StepData c hk)} (h : ∀ σ ∈ o, ∀ i, p (some σ) i) (i : (ϱ.stepOpt o).Index) :
+    p o i := by
+  cases o with
+  | none => exact i.elim
+  | some σ => exact h σ rfl i
+
+variable {ϱ} in
+/-- **A property of terms holds for the terms of `T ϱ` with optional step data** if it holds for
+those of the step with each of the data (`forall_stepOpt`). -/
+theorem forall_term_stepOpt {p : CoreTerm C G (n + 1) → Prop} {o : Option (ϱ.StepData c hk)}
+    (h : ∀ σ ∈ o, ∀ i, p ((ϱ.step σ).term i)) (i : (ϱ.stepOpt o).Index) :
+    p ((ϱ.stepOpt o).term i) :=
+  forall_stepOpt (p := fun o i ↦ p ((ϱ.stepOpt o).term i)) h i
+
 /-! ### The factor which the step carries -/
 
 variable {ϱ} in
@@ -339,10 +361,10 @@ def stepOptFactor :
   | none => fun p ↦ p.elim
   | some σ => stepFactor W σ
 
-theorem measurable_stepOptFactor :
-    (σ : Option (ϱ.StepData c hk)) → ∀ p, Measurable (stepOptFactor W σ p)
-  | none => fun p ↦ p.elim
-  | some σ => measurable_stepFactor W σ
+theorem measurable_stepOptFactor (σ : Option (ϱ.StepData c hk)) :
+    ∀ p, Measurable (stepOptFactor W σ p) :=
+  forall_stepOpt (p := fun σ p ↦ Measurable (stepOptFactor W σ p))
+    fun σ _ ↦ measurable_stepFactor W σ
 
 @[simp]
 theorem stepOptFactor_some (σ : ϱ.StepData c hk) : stepOptFactor W (some σ) = stepFactor W σ :=
@@ -367,10 +389,9 @@ data satisfy the hypotheses with which the step carries a factor (`norm_stepFact
 theorem norm_stepOptFactor_le {o : Option (ϱ.StepData c hk)} (h : ∀ σ ∈ o, σ.FactorHyp)
     (hpos : ϱ.toDensityExpansion.IsPositive) {B : ℝ} (hWb : ∀ i x, ‖W i x‖ ≤ B)
     (p : (ϱ.stepOpt o).Index) (y : ((ϱ.stepOpt o).term p).Field) :
-    ‖stepOptFactor W o p y‖ ≤ B := by
-  cases o with
-  | none => exact p.elim
-  | some σ => exact norm_stepFactor_le W (h σ rfl) hpos (B := fun _ ↦ B) hWb p y
+    ‖stepOptFactor W o p y‖ ≤ B :=
+  forall_stepOpt (p := fun o p ↦ ∀ y, ‖stepOptFactor W o p y‖ ≤ B)
+    (fun σ hσ ↦ norm_stepFactor_le W (h σ hσ) hpos (B := fun _ ↦ B) hWb) p y
 
 variable {W} (hW : ∀ i, Measurable (W i))
 
@@ -411,10 +432,8 @@ variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
 /-- **The terms of the step with optional data carry the tests of `lem:box-tests`**: those of
 `T ϱ` (`hasBoxTests_term_step`); the density without terms has none. -/
 theorem hasBoxTests_term_stepOpt (σ : Option (ϱ.StepData c hk)) (P : OperationParams)
-    (p : (ϱ.stepOpt σ).Index) : ((ϱ.stepOpt σ).term p).HasBoxTests c P := by
-  cases σ with
-  | none => exact p.elim
-  | some σ => exact hasBoxTests_term_step σ P p
+    (p : (ϱ.stepOpt σ).Index) : ((ϱ.stepOpt σ).term p).HasBoxTests c P :=
+  forall_term_stepOpt (p := (·.HasBoxTests c P)) (fun σ _ ↦ hasBoxTests_term_step σ P) p
 
 end Density
 

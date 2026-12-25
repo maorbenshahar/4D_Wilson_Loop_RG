@@ -125,11 +125,9 @@ theorem nonempty_field_term_rCoreMean {F : ∀ i, (ϱ.term i).ComponentForm} {P 
 
 /-- The terms of `T ϱ` have fields if those of `ϱ` have. -/
 theorem nonempty_field_term_stepOpt {c : DensityConstants C G} {hk : n < C.k}
-    (h : ∀ i, Nonempty (ϱ.term i).Field) :
-    ∀ (σ : Option (ϱ.StepData c hk)) (p : (ϱ.stepOpt σ).Index),
-      Nonempty ((ϱ.stepOpt σ).term p).Field
-  | none, p => p.elim
-  | some σ, p =>
+    (h : ∀ i, Nonempty (ϱ.term i).Field) (σ : Option (ϱ.StepData c hk)) :
+    ∀ p : (ϱ.stepOpt σ).Index, Nonempty ((ϱ.stepOpt σ).term p).Field :=
+  forall_term_stepOpt (p := fun t ↦ Nonempty t.Field) fun σ _ p ↦
     have := h p.1
     ⟨((σ.componentForm p.1).nonempty_fields.some, fun _ ↦ 1, fun _ ↦ 1, fun _ ↦ 0)⟩
 
