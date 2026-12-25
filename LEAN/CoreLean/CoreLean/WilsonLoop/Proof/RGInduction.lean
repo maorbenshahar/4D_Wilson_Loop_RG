@@ -20,6 +20,7 @@ public import CoreLean.WilsonLoop.Core.GaugedMove
 public import CoreLean.WilsonLoop.Core.InteriorEvaluationPairs
 public import CoreLean.WilsonLoop.Core.LabelNumbers
 public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair
+public import CoreLean.WilsonLoop.Core.LabelDataBackground
 public import CoreLean.WilsonLoop.Core.LargeFieldFactors
 public import CoreLean.WilsonLoop.Core.LowerScaleDomains
 public import CoreLean.WilsonLoop.Core.LowerCells
@@ -733,6 +734,10 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.IsSmallOld.pairLabelData_apply_of_mem
   have _ := @Label.IsSmallOld.pairLabelData_apply_of_mem_layerBonds
   have _ := @Label.IsSmallOld.exists_pairLabelData_eq
+  -- lem:label-data-background, from the data of the last stage: at the fields of a term the
+  -- recursion gives the data and the configurations of the stages
+  have _ := @MinimiserConstants.IsStageFieldConstant.realLabelData_eqOnLayers
+  have _ := @MinimiserConstants.IsStageFieldConstant.realLabelConfig_eq
   -- the comparison of the members of the chain (sec:chain-estimates): the setting of the text for a
   -- localised sequence, in which the spacing and the unit change slowly in the weighted distance,
   -- the weighted sums compose, a path of bonds of the length `r(d)` joins two sites, near the
