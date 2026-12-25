@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.EvaluationFamilies
 public import CoreLean.WilsonLoop.Core.FinerSecondOrder
 public import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
 public import CoreLean.WilsonLoop.Lattice.CurrentLie
+public import CoreLean.WilsonLoop.Lattice.GFieldLie
 
 /-!
 # Restrictions and moves of families of pairs
@@ -84,28 +85,6 @@ theorem IsReal.isGField_toConfig {q : PairOn N X} (hq : q.IsReal G) :
   split_ifs
   exacts [(hq _).1, G.carrier.one_mem]
 
-/-- At a real spacing, `e^{iaA}` of a field with values in `𝔤` has its values in `G`. -/
-theorem expU_mem_carrier_of_lie {a : ℝ} {A : Mat} (hA : A ∈ G.lie) :
-    expU ((I * (a : ℂ)) • A) ∈ G.carrier := by
-  rw [mul_smul]
-  exact RetainedSmallField.expU_mem_of_lie (G.smul_mem_lie hA a)
-
-omit [NeZero n] in
-/-- **At a real spacing the moved configuration of a gauge field by a field with values in `𝔤`
-has its values in `G`.** -/
-theorem isGField_expMul {a : ℝ} {A : Form1 N n} (hA : ∀ μ x, A μ x ∈ G.lie) {U : Config N n}
-    (hU : LatticeKappa.IsGField G U) : LatticeKappa.IsGField G (expMul (a : ℂ) A U) :=
-  fun μ x ↦ G.carrier.mul_mem (expU_mem_carrier_of_lie (hA μ x)) (hU μ x)
-
-omit [NeZero n] in
-/-- **At a real spacing the covariant differences of a function with values in `𝔤` by a gauge
-field with values in `G` have their values in `𝔤`** (Core `def:differences`). -/
-theorem D0_mem_lie (hG : G.LieInput) {a : ℝ} {U : Config N n} (hU : LatticeKappa.IsGField G U)
-    {ψ : Form0 N n} (hψ : ∀ x, ψ x ∈ G.lie) (μ : Fin 4) (x : Site n) :
-    D0 (a : ℂ) U ψ μ x ∈ G.lie := by
-  rw [D0, Dfw, ← Complex.ofReal_inv]
-  exact G.smul_mem_lie (hG.sub_mem (GaugeGroup.Ad_mem_lie (hU μ x) (hψ _)) (hψ x)) _
-
 /-- **The moved pair of a real pair is real** (Core `eq:moved-pair`): at a real spacing, by a
 field and a function with values in `𝔤`, the first entry `e^{ia𝐀}𝐔` has its values in `G` and the
 second entry `𝐉 + (J(e^{ia𝐀}𝐔) - J(𝐔)) + D_𝐔ψ'` in `𝔤`. -/
@@ -113,12 +92,12 @@ theorem IsReal.move (hG : G.LieInput) {a : ℝ} {q : PairOn N X} (hq : q.IsReal 
     {A : Form1 N n} (hA : ∀ μ x, A μ x ∈ G.lie) {ψ : Form0 N n} (hψ : ∀ x, ψ x ∈ G.lie) :
     (q.move (a : ℂ) hG A ψ).IsReal G := fun b ↦ by
   have hU := hq.isGField_toConfig
-  refine ⟨G.carrier.mul_mem (expU_mem_carrier_of_lie (hA _ _)) (hq b).1, ?_⟩
+  refine ⟨G.carrier.mul_mem ((hA _ _).2 a) (hq b).1, ?_⟩
   rw [move_J_eq_current]
   have ha : ((a : ℂ)).im = 0 := Complex.ofReal_im a
   exact hG.add_mem _ (hG.add_mem _ (hq b).2 _ (hG.sub_mem
-    (current_mem_lie_of_isGField hG ha (isGField_expMul hA hU) _ _)
-    (current_mem_lie_of_isGField hG ha hU _ _))) _ (D0_mem_lie hG hU hψ _ _)
+    (current_mem_lie_of_isGField hG ha (hU.expMul a hA) _ _)
+    (current_mem_lie_of_isGField hG ha hU _ _))) _ (hU.D0_mem_lie hG a hψ _ _)
 
 /-! ### The moved pairs of analytic families -/
 

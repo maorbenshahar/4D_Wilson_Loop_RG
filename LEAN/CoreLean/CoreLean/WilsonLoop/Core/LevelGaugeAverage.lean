@@ -7,6 +7,7 @@ public import CoreLean.SFCovariance
 public import CoreLean.WilsonLoop.Core.AverageTranslation
 public import CoreLean.WilsonLoop.Core.LevelOperators
 public import CoreLean.WilsonLoop.Core.SequenceMeanTransports
+public import CoreLean.WilsonLoop.Lattice.GFieldLie
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiLpBlockSum
 
 /-!
@@ -154,9 +155,8 @@ theorem smul_QpStep_valL2_mem_lie {G : GaugeGroup N} (hG : G.LieInput)
 theorem D0L_mem_lie {G : GaugeGroup N} (hG : G.LieInput) {n : ℕ} [NeZero n] {V : Config N n}
     (hV : LatticeKappa.IsGField G V) (a : ℝ) {lam : Form0 N n} (hlam : ∀ x, lam x ∈ G.lie)
     (μ : Fin 4) (x : Site n) :
-    D0L (a : ℂ) V lam μ x ∈ G.lie := by
-  rw [D0L_eq_smul_Dfine, Pi.smul_apply, Pi.smul_apply, ← Complex.ofReal_inv]
-  exact G.smul_mem_lie (hG.sub_mem (G.Ad_mem_lie (hV μ x) (hlam _)) (hlam x)) _
+    D0L (a : ℂ) V lam μ x ∈ G.lie :=
+  hV.D0_mem_lie hG a hlam μ x
 
 end MultiscaleAverages
 

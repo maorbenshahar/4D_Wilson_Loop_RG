@@ -2343,6 +2343,7 @@ public import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 public import CoreLean.WilsonLoop.Lattice.GField
 public import CoreLean.WilsonLoop.Lattice.GFieldCast
 public import CoreLean.WilsonLoop.Lattice.GFieldConfig
+public import CoreLean.WilsonLoop.Lattice.GFieldLie
 public import CoreLean.WilsonLoop.Lattice.GaugeHaar
 public import CoreLean.WilsonLoop.Lattice.GaugeTransform
 public import CoreLean.WilsonLoop.Lattice.Glue
