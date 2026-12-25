@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BackgroundBaseBridge
 public import CoreLean.WilsonLoop.Core.FreeDataAction
 public import CoreLean.WilsonLoop.Core.FreeHessianBase
+public import CoreLean.WilsonLoop.Core.SupportFieldRestrict
 public import CoreLean.WilsonLoop.Core.SupportedMinimiserFamily
 public import CoreLean.WilsonLoop.Lattice.ConfigCastMove
 
@@ -65,9 +66,7 @@ theorem SupportField.exists_eqOnBondsIn_gauge {n : ℕ} [NeZero n] {S' : Lattice
       EqOnBondsIn D (A.cast h.symm) ((U.extend 1).toConfig.gauge u) := by
   subst h
   refine ⟨fun x ↦ (w x)⁻¹, fun x ↦ G.carrier.inv_mem (hw x), fun b hb ↦ ?_⟩
-  have hb' := congrFun e (bondsInEquiv S' rfl D ⟨b, hb⟩)
-  rw [SupportField.toSupported_bondsInEquiv] at hb'
-  rw [Config.gauge, GField.toConfig_apply, SupportField.extend_of_mem 1 U hb, hb']
+  rw [Config.gauge, SupportField.eqOnBondsIn_of_toSupported_eq e 1 b hb]
   change A b.1 b.2 = (w b.2)⁻¹ * (w b.2 * A b.1 b.2 * (w (b.2 + unit _ b.1))⁻¹) *
     ((w (b.2 + unit _ b.1))⁻¹)⁻¹
   group
