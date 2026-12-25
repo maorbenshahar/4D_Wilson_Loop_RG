@@ -1268,6 +1268,7 @@ public import CoreLean.WilsonLoop.Core.SequenceOperatorsNearOne
 public import CoreLean.WilsonLoop.Core.SequenceOperatorsOneLie
 public import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
 public import CoreLean.WilsonLoop.Core.SequenceSiteDistance
+public import CoreLean.WilsonLoop.Core.SequenceSpacingDistance
 public import CoreLean.WilsonLoop.Core.SequenceSupport
 public import CoreLean.WilsonLoop.Core.SequenceTorusBridge
 public import CoreLean.WilsonLoop.Core.SequenceTranslation
@@ -1302,6 +1303,7 @@ public import CoreLean.WilsonLoop.Core.SpaceStability
 public import CoreLean.WilsonLoop.Core.SpaceStabilityBridge
 public import CoreLean.WilsonLoop.Core.SpaceStabilityII
 public import CoreLean.WilsonLoop.Core.SpacingRatio
+public import CoreLean.WilsonLoop.Core.SpacingsWeightedDistance
 public import CoreLean.WilsonLoop.Core.StageAverageGauge
 public import CoreLean.WilsonLoop.Core.StageCascade
 public import CoreLean.WilsonLoop.Core.StageCellGauge
