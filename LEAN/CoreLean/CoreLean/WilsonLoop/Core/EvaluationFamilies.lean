@@ -352,6 +352,12 @@ theorem mono (h : IsEvaluationFamily P Ω D R ρ F j X φ U) (hD : ∀ i, D i �
 
 end IsEvaluationFamily
 
+/-- **The domain of a pair of the sets of the families is admissible** at its scale. -/
+theorem mem_domains_of_mem_evaluationFamilyPairs {q : PairOn N X}
+    (hq : q ∈ evaluationFamilyPairs P Ω D R ρ j X) : X ∈ D j :=
+  let ⟨_, _, _, _, _, h, _⟩ := hq
+  h.mem_domains
+
 /-- **The pairs of the families lie in the pointwise sets** `𝔈°_j(X; ρ̄)` of `IsEvaluationPair`. -/
 theorem evaluationFamilyPairs_subset_evaluationPairs :
     evaluationFamilyPairs P Ω D R ρ j X ⊆ evaluationPairs P Ω D R ρ j X :=

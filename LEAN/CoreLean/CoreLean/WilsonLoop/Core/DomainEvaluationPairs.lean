@@ -15,16 +15,18 @@ The sets `𝔈°_j(X; ρ̄)` of the Core (`Continuum Limit Drafts/BALABAN_CORE.t
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.exists_mem_scaledEvaluationFamilyPairs_of_lt`: a pair of `𝔈°_m(Y; ρ̄)` is,
-  up to the second entry at the bonds which are not interior, a pair of `𝔈°_j(Y; θρ̄)` on the same
-  domain at every finer scale `j < m`, a domain of `𝐃_m` being a domain of `𝐃_j`.
+* `CoreLean.WilsonLoop.exists_mem_scaledEvaluationFamilyPairs_self_of_lt`: a pair of
+  `𝔈°_m(Y; ρ̄)` is, up to the second entry at the bonds which are not interior, a pair of
+  `𝔈°_j(Y; θρ̄)` on the same domain at every finer scale `j < m`, a domain of `𝐃_m` being a
+  domain of `𝐃_j`.
 * `CoreLean.WilsonLoop.exists_mem_scaledEvaluationFamilyPairs_restrict_of_isUnion`: for a pair on a
   union `Λ` of cubes of `π_m` whose restrictions to the domains of `𝐃_m` in `Λ` are pairs of the
   sets `𝔈°_m`, the restriction to every domain `X ⊆ Λ` of `𝐃_j`, `j < m`, is a pair of
   `𝔈°_j(X; θρ̄)` up to the second entry at the bonds which are not interior: `X` lies in a domain of
-  `𝐃_m` in `Λ`, the union of the cubes of `π_m` which meet it.  This is the step by which the space
-  of a step of [WL] (`def:dressed-loop`(vii): restrictions to every domain of `𝐃_n` lie in the sets
-  `𝔈_n`) is contained in the spaces of the earlier steps (`lem:space-inclusion`(ii)).
+  `𝐃_m` in `Λ`, the union of the cubes of `π_m` which meet it.  This is the `𝔈°` analogue of the
+  geometric step of [WL] `lem:space-inclusion`(ii), whose space of a step (`def:dressed-loop`(vii))
+  is formed with the full sets `𝔈_n`; the form for the full sets waits for their kinds (ii) and
+  (v).
 
 ## References
 
@@ -50,24 +52,23 @@ variable {C : CubeSystem} {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier]
 `𝔈°_m(Y; ρ̄)` agrees, up to the second entry at the bonds which are not interior to `Y`, with a pair
 of `𝔈°_j(Y; θρ̄)` for every finer scale `j < m` whose radii satisfy `eq:deep-restriction`, since a
 domain of `𝐃_m` is a domain of `𝐃_j` (`CubeSystem.antitone_domainSites`). -/
-theorem exists_mem_scaledEvaluationFamilyPairs_of_lt (hΩ : Antitone Ω) (hjm : j < m)
+theorem exists_mem_scaledEvaluationFamilyPairs_self_of_lt (hΩ : Antitone Ω) (hjm : j < m)
     (h₀ : ((C.L : ℝ) ^ (m - j))⁻¹ * R.ρ₀ m ≤ R.θ * R.ρ₀ j)
     (h₁ : ((C.L : ℝ) ^ (m - j))⁻¹ * R.ρ₁ m ≤ R.θ * R.ρ₁ j) {Y : Finset (Site C.size)}
     {q : PairOn N Y} (hq : q ∈ evaluationFamilyPairs P Ω C.domainSites R ρ m Y) :
-    ∃ q' ∈ scaledEvaluationFamilyPairs P Ω C.domainSites R ρ j Y, q'.EqOnInterior q := by
-  have hY : Y ∈ C.domainSites m := by
-    obtain ⟨_, _, _, _, _, h, _⟩ := hq
-    exact h.mem_domains
-  exact exists_mem_scaledEvaluationFamilyPairs_restrict hΩ hjm h₀ h₁ subset_rfl
-    (C.antitone_domainSites hjm.le hY) hq
+    ∃ q' ∈ scaledEvaluationFamilyPairs P Ω C.domainSites R ρ j Y, q'.EqOnInterior q :=
+  exists_mem_scaledEvaluationFamilyPairs_restrict hΩ hjm h₀ h₁ subset_rfl
+    (C.antitone_domainSites hjm.le (mem_domains_of_mem_evaluationFamilyPairs hq)) hq
 
 /-- **The restrictions to the domains of a finer scale** (Core `prop:deep-membership` at the
-localisation domains; the step of [WL] `lem:space-inclusion`(ii)): let `q` be a pair on a union `Λ`
+localisation domains): let `q` be a pair on a union `Λ`
 of cubes of `π_m` whose restriction to every domain `Y ⊆ Λ` of `𝐃_m` is a pair of `𝔈°_m(Y; ρ̄)`.
 Then for every finer scale `j < m` whose radii satisfy `eq:deep-restriction`, the restriction of
 `q` to every domain `X ⊆ Λ` of `𝐃_j` agrees, up to the second entry at the bonds which are not
 interior to `X`, with a pair of `𝔈°_j(X; θρ̄)`.  The domain `X` lies in the domain of `𝐃_m` in `Λ`
-formed by the cubes of `π_m` which meet it (`CubeSystem.exists_superset_mem_domainSites_subset`). -/
+formed by the cubes of `π_m` which meet it (`CubeSystem.exists_superset_mem_domainSites_subset`).
+This is the `𝔈°` analogue of the geometric step of [WL] `lem:space-inclusion`(ii); the space of a
+step of [WL] is formed with the full sets `𝔈_n`, whose form waits for their kinds (ii) and (v). -/
 theorem exists_mem_scaledEvaluationFamilyPairs_restrict_of_isUnion (hΩ : Antitone Ω)
     (hjm : j < m) (hm : m ≤ C.k) (h₀ : ((C.L : ℝ) ^ (m - j))⁻¹ * R.ρ₀ m ≤ R.θ * R.ρ₀ j)
     (h₁ : ((C.L : ℝ) ^ (m - j))⁻¹ * R.ρ₁ m ≤ R.θ * R.ρ₁ j) {Λ X : Finset (Site C.size)}

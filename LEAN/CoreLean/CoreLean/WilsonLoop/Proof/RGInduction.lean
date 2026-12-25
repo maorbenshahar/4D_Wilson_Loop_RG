@@ -512,11 +512,12 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- the Core forms these sets on the localisation domains `𝐃_j` (`def:localisation`(iv)), the
   -- family `C.domainSites` of the parameter `D`; a domain of `𝐃_m` is a domain of `𝐃_j` for
   -- `j ≤ m`, and a domain of `𝐃_j` lies in a domain of `𝐃_m`, so the restrictions to the domains
-  -- of a finer scale stay in the sets (the step of [WL] lem:space-inclusion(ii))
+  -- of a finer scale stay in the sets (the `𝔈°` analogue of the geometric step of [WL]
+  -- lem:space-inclusion(ii))
   have _ := @CubeSystem.domainSites
   have _ := @CubeSystem.antitone_domainSites
   have _ := @CubeSystem.mem_domainSites_iff_isLocDomain
-  have _ := @exists_mem_scaledEvaluationFamilyPairs_of_lt
+  have _ := @exists_mem_scaledEvaluationFamilyPairs_self_of_lt
   have _ := @exists_mem_scaledEvaluationFamilyPairs_restrict_of_isUnion
   have _ := @PairOn.IsMoveBy.isHalfRepMove
   -- the roots of the sets `𝔈°`: the first representatives of the minimisers over the trivial gauge
