@@ -2284,6 +2284,7 @@ public import CoreLean.WilsonLoop.Proof.StoppingEstimates
 public import CoreLean.WilsonLoop.Proof.StoppingIndex
 public import CoreLean.WilsonLoop.Proof.StoppingShells
 public import CoreLean.WilsonLoop.Proof.StoppingTerms
+public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.Symmetries
 public import CoreLean.WilsonLoop.Proof.TermConstants
 public import CoreLean.WilsonLoop.Proof.TermPolarisation

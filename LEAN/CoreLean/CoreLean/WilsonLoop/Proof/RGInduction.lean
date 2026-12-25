@@ -28,6 +28,7 @@ public import CoreLean.WilsonLoop.Core.ExplicitLayerBounds
 public import CoreLean.WilsonLoop.Core.MinimiserPairs
 public import CoreLean.WilsonLoop.Core.SpaceStabilityII
 public import CoreLean.WilsonLoop.Proof.TermPolarisation
+public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 
 /-!
 # The RG induction of [WL]: the construction with its labelled terms at the stopping step
@@ -179,8 +180,21 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @ClusterGas.norm_cornerCoeff_le.{0, 0, 0, 0}
   -- Item 6: the labelled terms of `ϱ_{K'}` form an expansion of a measure into terms, whose
   -- weights sum to one and whose expectation is the convex combination of the term expectations
-  -- ([WL] `thm:stopping-identity`); `StoppingTerms.eq_tsum` is to be proved from it.
+  -- ([WL] `thm:stopping-identity`).  The labelled terms at the stopping step of the run of a
+  -- history are defined (`TubeSetting.stoppingTerms`: the terms of `ϱ^h_{K'}` regrouped by their
+  -- labels, the carried loops over `κ`), with `eq_tsum` proved for `∫ N_{K'} / (Z_{K'} κ)`.  What
+  -- remains for `exists_stoppingTerms`:
+  -- * that number is `W_K(𝒞)` at `n = K'` with `κ = ∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)` (`eq:two-integrals`, the
+  --   conservation of the total mass; `stoppingValue_eq_of_isFlow` does the numerator);
+  -- * the terms `T` of `exists_stoppingTerms` pinned to `stoppingTerms` (they are existential now);
+  -- * the form of the loop on `ℓ₀`: the leading words of `sec:coarse-loop`, `E_const`, `Q`
+  --   (`def:dressed-loop`, `thm:inductive-step`), and the constants `C_{A,n}` of the attached
+  --   weights (to be brought to `ω_A = e^{C_w P(X)}`, `eq:attached-weight`);
+  -- * the estimates `TermBound`, `LargeFieldWeight` and `LeadingWordBound` for these terms.
   have _ := @TermExpansion.hasSum_weight_smul_expect.{0, 0, 0, 0}
+  have _ := @ParameterConstants.TubeSetting.stoppingTerms
+  have _ := @ParameterConstants.TubeSetting.totalMass_historyDensity_ne_top
+  have _ := @ParameterConstants.TubeSetting.stoppingValue_eq_of_isFlow
   have _ := @Density.IsDensity.toMeasure_step -- T ϱ = M_* ϱ (thm:step-density, eq:step-term)
   have _ := @Density.StepData.exists_isConstruction -- the step data of def:construction exist
   -- Item 9: the character of the holonomy of a nearly flat field ([WL] `lem:flat-holonomy`), the
