@@ -7,7 +7,7 @@ public import CoreLean.WilsonLoop.Core.LevelLayerAverageSymbols
 /-!
 # The minimiser of a level at the trivial configuration
 
-The operator `H = G_π Q^* (Q G_π Q^*)⁻¹` of Core `def:landau-operators`(iii) at the pair `(1, 0)`,
+The operator `H = G_π Q^* (Q G_π Q^*)⁻¹` of Core `def:landau-operators`(ii) at the pair `(1, 0)`,
 where `G_π = Δ_𝖺(1)⁻¹`: the minimiser of the form of `Δ_𝖺(1)` with a given average.  It commutes
 with the translations of the top lattice, and has a continuous periodic fibre symbol on the whole
 torus.
@@ -24,7 +24,7 @@ torus.
 
 ## References
 
-Core `def:landau-operators`(iii), `def:operators`(iv).  Supplement `S-sec:symbols` ("Symbols"),
+Core `def:landau-operators`(ii), `def:operators`(iv).  Supplement `S-sec:symbols` ("Symbols"),
 `S-eq:g-one-inverse`.
 -/
 
@@ -51,7 +51,7 @@ local notation "cellForm " D => RealForm.piLp (fun _ : D ↦ LieSpace.realForm h
 
 variable (n m j) in
 /-- **The operator `H` of the level `j` at the trivial configuration** (Core
-`def:landau-operators`(iii) at `(1, 0)`): `Δ_𝖺(1)⁻¹ Qᵀ (Q Δ_𝖺(1)⁻¹ Qᵀ)⁻¹`, from the fields on the
+`def:landau-operators`(ii) at `(1, 0)`): `Δ_𝖺(1)⁻¹ Qᵀ (Q Δ_𝖺(1)⁻¹ Qᵀ)⁻¹`, from the fields on the
 bonds of the level to the fine `1`-forms. -/
 def levelMinimiserOne (hj : j ≤ n) :
     LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelFineSize n m j)) →ₗ[ℝ]
