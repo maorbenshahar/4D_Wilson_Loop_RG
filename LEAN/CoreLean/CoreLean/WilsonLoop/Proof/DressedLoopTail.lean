@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.DressedLoop
+public import CoreLean.WilsonLoop.Proof.DressedLoopClass
 
 /-!
 # The deviation species of a dressed loop — [WL] `lem:tail-to-sum`
