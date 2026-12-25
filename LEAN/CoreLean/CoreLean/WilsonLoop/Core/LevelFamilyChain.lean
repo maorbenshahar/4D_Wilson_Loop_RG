@@ -10,6 +10,7 @@ public import CoreLean.WilsonLoop.Core.JacobianLevelPassage
 public import CoreLean.WilsonLoop.Core.LevelCubeSystem
 public import CoreLean.WilsonLoop.Core.LevelFamilyIdentity
 public import CoreLean.WilsonLoop.Core.LogNormalisation
+public import CoreLean.WilsonLoop.Core.OldActionTotals
 public import CoreLean.WilsonLoop.Core.OldFamilyChain
 public import CoreLean.WilsonLoop.Core.OldFamilyCoefficient
 public import CoreLean.WilsonLoop.Core.OldTermData
@@ -355,6 +356,11 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   -- `thm:small-field-step`: the index set, the families of all orders and their coefficients
   have _ := @ZeroCouplingSetting.isTorus_levelOldTermData
   have _ := @ZeroCouplingSetting.exists_isRefCoefficient_oldRegularTerms
+  -- so the exponent of the fluctuation integral is that of the old families and of the counterterms
+  -- at the moved minimisers and at the background, for all the real fluctuations of the ball of the
+  -- cut-off, and the integral is the one of these terms (`eq:localised-action`)
+  have _ := @eventually_exp_torusExponent_eq
+  have _ := @eventually_ofReal_levelFluctIntegral_eq
   sorry
 
 /-- **The families of the levels on the regular minimal configurations** (Core

@@ -1024,6 +1024,7 @@ public import CoreLean.WilsonLoop.Core.NearTrivialOpen
 public import CoreLean.WilsonLoop.Core.NewDataConstant
 public import CoreLean.WilsonLoop.Core.NormalisedWeight
 public import CoreLean.WilsonLoop.Core.NormsContinuous
+public import CoreLean.WilsonLoop.Core.OldActionTotals
 public import CoreLean.WilsonLoop.Core.OldFamilyChain
 public import CoreLean.WilsonLoop.Core.OldFamilyCoefficient
 public import CoreLean.WilsonLoop.Core.OldOperationComponents
