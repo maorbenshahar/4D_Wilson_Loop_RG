@@ -99,10 +99,13 @@ theorem ext {F F' : FormationDomain ι} (h : ∀ z, z ∈ F ↔ z ∈ F') : F = 
 
 variable (F : FormationDomain ι)
 
+/-- A formation domain is open. -/
 theorem isOpen : IsOpen (F : Set (ι → ℂ)) := F.isOpen'
 
+/-- A formation domain is preconnected. -/
 theorem isPreconnected : IsPreconnected (F : Set (ι → ℂ)) := F.isPreconnected'
 
+/-- A formation domain has a real point. -/
 theorem exists_real : ∃ z ∈ F, star z = z := F.exists_real'
 
 /-- A formation domain is connected. -/
@@ -226,10 +229,13 @@ theorem ext {g g' : FormationMap F' F} (h : ∀ z, g z = g' z) : g = g' :=
 
 variable (g : FormationMap F' F)
 
+/-- A substitution is holomorphic on its domain. -/
 theorem differentiableOn : DifferentiableOn ℂ g F' := g.differentiableOn'
 
+/-- A substitution maps its domain into the target domain. -/
 theorem mapsTo : MapsTo g F' F := g.mapsTo'
 
+/-- A substitution is real at the real points of its domain. -/
 theorem star_eq {z : κ → ℂ} (hz : z ∈ F') (hzr : star z = z) : star (g z) = g z :=
   g.star_eq' z hz hzr
 
@@ -293,6 +299,11 @@ theorem comp_id : g.comp (FormationMap.id F') = g :=
 theorem id_comp : (FormationMap.id F).comp g = g :=
   rfl
 
+/-- The composition of substitutions is associative. -/
+theorem comp_assoc {ν' : Type*} [Finite ν'] {F''' : FormationDomain ν'} (g' : FormationMap F'' F')
+    (g'' : FormationMap F''' F'') : (g.comp g').comp g'' = g.comp (g'.comp g'') :=
+  rfl
+
 /-- **The first block of the parameters** of a product domain. -/
 def fst (F : FormationDomain ι) (F' : FormationDomain κ) : FormationMap (F.prod F') F :=
   have := Fintype.ofFinite ι
@@ -349,6 +360,19 @@ theorem fst_comp_prodMk (g : FormationMap F'' F) (g' : FormationMap F'' F') :
 theorem snd_comp_prodMk (g : FormationMap F'' F) (g' : FormationMap F'' F') :
     (snd F F').comp (prodMk g g') = g' :=
   rfl
+
+/-- A substitution into a product domain is the pairing of its two blocks. -/
+@[simp]
+theorem prodMk_fst_comp_snd_comp (g : FormationMap F'' (F.prod F')) :
+    prodMk ((fst F F').comp g) ((snd F F').comp g) = g := by
+  ext z i
+  cases i <;> rfl
+
+/-- **Two substitutions into a product domain with the same blocks are equal**: the pairing is
+unique. -/
+theorem prod_ext {g g' : FormationMap F'' (F.prod F')} (h₁ : (fst F F').comp g = (fst F F').comp g')
+    (h₂ : (snd F F').comp g = (snd F F').comp g') : g = g' := by
+  rw [← prodMk_fst_comp_snd_comp g, h₁, h₂, prodMk_fst_comp_snd_comp]
 
 end FormationMap
 
