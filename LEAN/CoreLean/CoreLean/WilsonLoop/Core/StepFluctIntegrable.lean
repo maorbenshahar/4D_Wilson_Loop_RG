@@ -39,9 +39,11 @@ to the existence of a chain of configurations for the old action (`IsOldActionCh
   and bounded above at the moved minimisers, from the chain.
 * `exists_isOldActionChain_torusRegularLevel`: the regular configurations of the levels
   (`torusRegularLevel`) form a chain for the old action, as soon as the moves keep them regular
-  and the moved exponents are Borel; `ZeroCouplingSetting.eventually_exists_isOldActionChain`: so
-  the minimal configuration `U_{n+1}(e^{iB})` lies in a chain near the trivial data, the moves
-  keeping the regular configurations regular (`Core/ChainRegularLevel.lean`).
+  and the moved exponents are Borel;
+  `ZeroCouplingSetting.eventually_isOldActionChain_chainRegularLevel`: so in the regime they form a
+  chain, the moves keeping the regular configurations regular (`Core/ChainRegularLevel.lean`), and
+  `ZeroCouplingSetting.eventually_exists_isOldActionChain`: the minimal configuration
+  `U_{n+1}(e^{iB})` lies in a chain near the trivial data.
 * `ZeroCouplingSetting.eventually_measurable_chainMovedExponent` (`def:regular-terms`): the moved
   exponents are Borel at the regular configurations, along the chain of their data
   (`Core/ChainOldActionMeasurable.lean`), for a connected group.
@@ -446,6 +448,51 @@ theorem eventually_measurable_chainMovedExponent [ConnectedSpace G.carrier] :
     (fun j _ ↦ ⟨(hχ j).1.pos.le, (hχ j).2.trans hεa⟩)
     (fun j _ ↦ (hχ j).1) (hj := hj.trans le_rfl) (P.fieldAverage_mem_chainRegularData hU)
 
+/-- **The regular configurations of the levels form a chain for the old action** (Core,
+`thm:small-field-step`(iii), `def:pair-space`, `prop:space-stability`(ii), `thm:unit-lattice`(i),
+`lem:jacobian-factor`), in the regime: there is `α₀ > 0` such that for every regular constant
+`0 < α ≤ α₀` there is a threshold `ε > 0` for which, for all couplings `g_j > 0`, all coefficients
+`β_j` and all cut-offs `χ_j` of thresholds `t_j ≤ ε`, on every torus of the chain which admits the
+step `n + 1`, the regular configurations of the levels with the constant `α` (`chainRegularLevel`)
+form a chain up to the level `n + 1` (`IsOldActionChain`).
+
+It is `exists_isOldActionChain_torusRegularLevel`, the moves keeping the configurations regular
+(`eventually_mapsTo_chainRegularLevel`) and the moved exponents being Borel
+(`eventually_measurable_chainMovedExponent`). -/
+theorem eventually_isOldActionChain_chainRegularLevel [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
+      ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) (t : ℕ → ℝ), (∀ j, 0 < g j) →
+      (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
+      ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        IsOldActionChain P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+          Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v (n + 1) g β χ t
+          (P.succ_le_k_chainScales n m)
+          fun j ↦ ⋃ hj : j ≤ (P.chainScales n m).k, P.chainRegularLevel n m α j hj := by
+  obtain ⟨Mc, hchain⟩ := exists_isOldActionChain_torusRegularLevel G L
+  filter_upwards [eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩,
+    eventually_mapsTo_chainRegularLevel, eventually_measurable_chainMovedExponent]
+    with P hMc ⟨α₁, hα₁, hmaps⟩ ⟨α₂, hα₂, hmeas⟩
+  obtain ⟨a, ha, ε₀, hε₀, hchain⟩ := hchain P.isLogRadius
+  have hM : (0 : ℝ) < ((L ^ P.e : ℕ) : ℝ) := by exact_mod_cast pow_pos P.odd_L.pos _
+  refine ⟨min (min α₁ α₂) (a / ((L ^ P.e : ℕ) : ℝ)), lt_min (lt_min hα₁ hα₂) (div_pos ha hM),
+    fun α hα hαα₀ ↦ ?_⟩
+  -- a regular constant small for the setting
+  have hMα : ((L ^ P.e : ℕ) : ℝ) * α ≤ a := (le_div_iff₀' hM).1 (hαα₀.trans (min_le_right _ _))
+  obtain ⟨ε₁, hε₁, hmaps⟩ :=
+    hmaps α hα (hαα₀.trans ((min_le_left _ _).trans (min_le_left _ _)))
+  obtain ⟨ε₂, hε₂, hmeas⟩ :=
+    hmeas α hα (hαα₀.trans ((min_le_left _ _).trans (min_le_right _ _)))
+  refine ⟨min ε₀ (min ε₁ ε₂), lt_min hε₀ (lt_min hε₁ hε₂), fun g β χ t hg hχ n m hm ↦ ?_⟩
+  have ht (j : ℕ) : t j ≤ ε₀ ∧ t j ≤ ε₁ ∧ t j ≤ ε₂ :=
+    ⟨(hχ j).2.trans (min_le_left _ _), (hχ j).2.trans ((min_le_right _ _).trans (min_le_left _ _)),
+      (hχ j).2.trans ((min_le_right _ _).trans (min_le_right _ _))⟩
+  have hL : (P.chainScales n m).L = L := rfl
+  exact @hchain (P.chainScales n m) hL P.e Scales.le_mT_torusChain P.R _ P.twentySeven_le_R
+    hMc P.K.a₀v P.K.a₁v α hα.le hMα (n + 1) (P.succ_le_k_chainScales n m) g β χ t
+    (fun j _ ↦ hg j) (fun j _ ↦ ⟨(hχ j).1.pos.le, (ht j).1⟩)
+    (fun j hj U hU A hA ↦ hmaps n m hm j _ (g j) (t j) (hg j).le (ht j).2.1 U hU A hA)
+    (fun j hj U hU ↦ hmeas g β χ t hg (fun j ↦ ⟨(hχ j).1, (ht j).2.2⟩) n m hm j _ U hU)
+
 /-- **The chains of configurations for the old action exist near the trivial data** (Core,
 `thm:small-field-step`(iii), `def:pair-space`, `prop:space-stability`(ii), `thm:unit-lattice`(i),
 `lem:jacobian-factor`): in the regime there is a threshold `ε > 0` such that for all couplings
@@ -457,9 +504,7 @@ data `e^{iB}`, necessarily the minimal configuration `U_{n+1}(e^{iB})`
 `U_n(A)` of the fluctuations with `g_n ‖A(b)‖ ≤ t_n`.
 
 The chain is that of the regular configurations of the levels with a constant `α` small for the
-setting (`exists_isOldActionChain_torusRegularLevel`), the moves keeping them regular
-(`eventually_mapsTo_chainRegularLevel`), the moved exponents Borel
-(`eventually_measurable_chainMovedExponent`) and `U_{n+1}(e^{iB})` regular
+setting (`eventually_isOldActionChain_chainRegularLevel`), and `U_{n+1}(e^{iB})` is regular
 (`eventually_mem_chainRegularLevel_expChart`). -/
 theorem eventually_exists_isOldActionChain [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
@@ -473,32 +518,11 @@ theorem eventually_exists_isOldActionChain [ConnectedSpace G.carrier] :
             (P.succ_le_k_chainScales n m) 𝒰 ∧
           ∃ U ∈ 𝒰 (n + 1), fieldAverage (P.chainScales n m) P.isLogRadius (n + 1)
             (P.succ_le_k_chainScales n m) U = GField.expChart B := by
-  obtain ⟨Mc, hchain⟩ := exists_isOldActionChain_torusRegularLevel G L
-  filter_upwards [eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩,
-    eventually_mapsTo_chainRegularLevel, eventually_measurable_chainMovedExponent]
-    with P hMc ⟨α₁, hα₁, hmaps⟩ ⟨α₂, hα₂, hmeas⟩
-  obtain ⟨a, ha, ε₀, hε₀, hchain⟩ := hchain P.isLogRadius
-  -- a regular constant small for the setting
-  obtain ⟨α, hα, hαα₁, hαα₂, hMα⟩ : ∃ α > (0 : ℝ), α ≤ α₁ ∧ α ≤ α₂ ∧
-      ((L ^ P.e : ℕ) : ℝ) * α ≤ a := by
-    have hM : (0 : ℝ) < ((L ^ P.e : ℕ) : ℝ) := by exact_mod_cast pow_pos P.odd_L.pos _
-    exact ⟨min (min α₁ α₂) (a / ((L ^ P.e : ℕ) : ℝ)), lt_min (lt_min hα₁ hα₂) (div_pos ha hM),
-      (min_le_left _ _).trans (min_le_left _ _), (min_le_left _ _).trans (min_le_right _ _),
-      (le_div_iff₀' hM).1 (min_le_right _ _)⟩
-  obtain ⟨ε₁, hε₁, hmaps⟩ := hmaps α hα hαα₁
-  obtain ⟨ε₂, hε₂, hmeas⟩ := hmeas α hα hαα₂
-  refine ⟨min ε₀ (min ε₁ ε₂), lt_min hε₀ (lt_min hε₁ hε₂), fun g β χ t hg hχ n m hm ↦ ?_⟩
-  have ht (j : ℕ) : t j ≤ ε₀ ∧ t j ≤ ε₁ ∧ t j ≤ ε₂ :=
-    ⟨(hχ j).2.trans (min_le_left _ _), (hχ j).2.trans ((min_le_right _ _).trans (min_le_left _ _)),
-      (hχ j).2.trans ((min_le_right _ _).trans (min_le_right _ _))⟩
+  filter_upwards [eventually_isOldActionChain_chainRegularLevel] with P ⟨α, hα, h⟩
+  obtain ⟨ε, hε, h⟩ := h α hα le_rfl
+  refine ⟨ε, hε, fun g β χ t hg hχ n m hm ↦ ?_⟩
   filter_upwards [P.eventually_mem_chainRegularLevel_expChart hm le_rfl hα] with B hB
-  have hL : (P.chainScales n m).L = L := rfl
-  have hc := @hchain (P.chainScales n m) hL P.e Scales.le_mT_torusChain P.R _ P.twentySeven_le_R
-    hMc P.K.a₀v P.K.a₁v α hα.le hMα (n + 1) (P.succ_le_k_chainScales n m) g β χ t
-    (fun j _ ↦ hg j) (fun j _ ↦ ⟨(hχ j).1.pos.le, (ht j).1⟩)
-    (fun j hj U hU A hA ↦ hmaps n m hm j _ (g j) (t j) (hg j).le (ht j).2.1 U hU A hA)
-    (fun j hj U hU ↦ hmeas g β χ t hg (fun j ↦ ⟨(hχ j).1, (ht j).2.2⟩) n m hm j _ U hU)
-  exact ⟨_, hc, _, Set.mem_iUnion.2 ⟨_, hB.1⟩, hB.2⟩
+  exact ⟨_, h g β χ t hg hχ n m hm, _, Set.mem_iUnion.2 ⟨_, hB.1⟩, hB.2⟩
 
 /-- **The old action is Borel and bounded above at the moved minimisers of the step** (Core,
 `thm:small-field-step`(iii) at the earlier steps: the old terms are the regular terms of the

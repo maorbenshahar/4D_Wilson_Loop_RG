@@ -55,6 +55,8 @@ the fluctuations of the step `j → j + 1`.
   configuration of its averages and at which the fluctuation integral is positive.
 * `IsOldActionChain.bddAbove_image_torusOldAction`: **along a chain the old action of every level
   is bounded above** on the configurations of the level.
+* `IsOldActionChain.torusFluctIntegral_pos`: along a chain the fluctuation integral of every level
+  is positive.
 
 ## Implementation notes
 
@@ -320,14 +322,55 @@ structure IsOldActionChain (hnk : n ≤ S.k) (𝒰 : ℕ → Set (GField G S.siz
 
 variable {hr hG S e he R a₀v a₁v n g β χ t}
 
+/-- **Along a chain, the fluctuation integral of a level is positive** at the averages of the
+configurations of the level, if the old action of the level below is bounded above on the
+configurations of that level (Core, `thm:small-field-step`(iii), `eq:step-torus-identity`): the
+exponent is bounded above by the bounds of the remainder, of `Γ` on a compact set and of the old
+action at the moved minimisers, so the integral converges (`integrable_fluctIntegrand_of_bddAbove`),
+and it is positive (`torusFluctIntegral_pos`).  The bound of the old action holds along the chain,
+`IsOldActionChain.torusFluctIntegral_pos`. -/
+theorem IsOldActionChain.torusFluctIntegral_pos_of_bddAbove {hnk : n ≤ S.k}
+    {𝒰 : ℕ → Set (GField G S.size)}
+    (h𝒰 : IsOldActionChain hr hG S e he R a₀v a₁v n g β χ t hnk 𝒰) {j : ℕ} (hj : j + 1 ≤ n)
+    (hχ : IsStepCutoff (χ j) (t j)) (hg : 0 < g j)
+    (hE : BddAbove (torusOldAction hr hG S e he R a₀v a₁v g β χ j '' 𝒰 j)) {U : GField G S.size}
+    (hU : U ∈ 𝒰 (j + 1)) :
+    0 < torusFluctIntegral hr hG S e he R a₀v a₁v j (hj.trans hnk) (g j) (χ j)
+      (torusOldAction hr hG S e he R a₀v a₁v g β χ j)
+      (fieldAverage S hr (j + 1) (hj.trans hnk) U) := by
+  obtain ⟨Cj, hCj⟩ := hE
+  obtain ⟨CP, hCP⟩ := h𝒰.bddAbove_remainder_sub_half_gaussForm hj
+  have hjk : j + 1 ≤ S.k := hj.trans hnk
+  set D := fluctDomain hG (β := (torusStepSets S e he R j hjk).starBonds) (g j) (t j)
+  set W := fieldAverage S hr (j + 1) hjk U
+  set E := torusOldAction hr hG S e he R a₀v a₁v g β χ j
+  -- `Γ` is bounded on the set `g ‖A(b)‖ ≤ t`
+  obtain ⟨CΓ, hCΓ⟩ := bddAbove_torusGaussForm_image hr hG S e he R a₀v a₁v j hjk hg (t j) W
+  have hE₁ : Measurable (D.domRestrict
+      (torusMovedExponent hr hG S e he R a₀v a₁v j hjk (g j) E W)) := h𝒰.measurable hj hU
+  have hE' : Measurable (D.domRestrict
+      (torusExponent hr hG S e he R a₀v a₁v j hjk (g j) E W)) := by
+    rw [funext (torusExponent_eq_sub hr hG S e he R a₀v a₁v j hjk (g j) E W)]
+    exact hE₁.sub_const _
+  have hint := integrable_fluctIntegrand_of_bddAbove hχ hg.le
+    (μ := gaussianOfForm (torusGaussForm hr hG S e he R a₀v a₁v j hjk W)) hE'
+    ⟨CP + Cj + CΓ / 2 - E (torusBackground hr hG S e he R a₀v a₁v (j + 1) hjk W),
+      Set.forall_mem_image.2 fun A hA ↦ by
+        have h₁ := hCP (Set.mem_image2_of_mem hU hA)
+        have h₂ := hCj (Set.mem_image_of_mem _ (h𝒰.mapsTo hj hU hA))
+        have h₃ := hCΓ (Set.mem_image_of_mem _ hA)
+        rw [torusExponent_eq_sub, torusMovedExponent_eq]
+        linarith⟩
+  exact torusFluctIntegral_pos (h𝒰.posDef hj hU) hχ hg.le hint
+
 /-- **Along a chain, the old action of every level is bounded above on the configurations of the
 level** (Core, `thm:small-field-step`(iii) at the earlier steps, with the bounds of the old
 families on the spaces of pairs, `def:regular-terms`), for cut-offs `χ_j` of the thresholds `t_j`
 and couplings `g_j > 0`: by induction on the levels, through the cancellation
 (`torusOldAction_succ_eq_log`).  At a configuration `U` of `𝒰_{j+1}` the moved exponent is bounded
 by the bounds of the remainder, of `Γ` on a compact set and of `E_j` on `𝒰_j`, so the fluctuation
-integral converges and is positive (`integrable_fluctIntegrand_of_bddAbove`,
-`torusFluctIntegral_pos`); `Z^{(j)}` times the moved integral is at most `z e^C |𝒜|`
+integral converges and is positive (`IsOldActionChain.torusFluctIntegral_pos_of_bddAbove`);
+`Z^{(j)}` times the moved integral is at most `z e^C |𝒜|`
 (`gaussianNormalisation_mul_torusMovedIntegral_le`), `C` the sum of the bounds of `𝐏 - ⟨A, Γ A⟩/2`
 and of `E_j`; and the term `-β_{j+1} A(U)` is bounded, the action being bounded
 (`bddAbove_range_re_action`). -/
@@ -365,22 +408,8 @@ theorem IsOldActionChain.bddAbove_image_torusOldAction {hnk : n ≤ S.k}
       have h₂ := hCj (Set.mem_image_of_mem _ (h𝒰.mapsTo hj hU hA))
       rw [torusMovedExponent_eq]
       linarith
-    -- so the fluctuation integral converges and is positive, `Γ` being bounded on `𝒜`
-    obtain ⟨CΓ, hCΓ⟩ := bddAbove_torusGaussForm_image hr hG S e he R a₀v a₁v j hjk hgj (t j) W
-    have hE' : Measurable (D.domRestrict
-        (torusMovedExponent hr hG S e he R a₀v a₁v j hjk (g j) E W)) := h𝒰.measurable hj hU
-    have hE : Measurable (D.domRestrict
-        (torusExponent hr hG S e he R a₀v a₁v j hjk (g j) E W)) := by
-      rw [funext (torusExponent_eq_sub hr hG S e he R a₀v a₁v j hjk (g j) E W)]
-      exact hE'.sub_const _
-    have hint := integrable_fluctIntegrand_of_bddAbove hχj hgj.le
-      (μ := gaussianOfForm (torusGaussForm hr hG S e he R a₀v a₁v j hjk W)) hE
-      ⟨CP + Cj + CΓ / 2 - E (torusBackground hr hG S e he R a₀v a₁v (j + 1) hjk W),
-        Set.forall_mem_image.2 fun A hA ↦ by
-          rw [torusExponent_eq_sub]
-          linarith [hM A hA, hCΓ (Set.mem_image_of_mem _ hA)]⟩
     have hI : 0 < torusFluctIntegral hr hG S e he R a₀v a₁v j hjk (g j) (χ j) E W :=
-      torusFluctIntegral_pos (h𝒰.posDef hj hU) hχj hgj.le hint
+      h𝒰.torusFluctIntegral_pos_of_bddAbove hj hχj hgj ⟨Cj, hCj⟩ hU
     have hJ : 0 < torusMovedIntegral hr hG S e he R a₀v a₁v j hjk (g j) (χ j) E W := by
       rw [torusFluctIntegral_eq_exp_mul] at hI
       exact pos_of_mul_pos_right hI (Real.exp_pos _).le
@@ -405,6 +434,19 @@ theorem IsOldActionChain.bddAbove_image_torusOldAction {hnk : n ≤ S.k}
         exact mul_le_mul_of_nonneg_left (hCA ⟨U, rfl⟩) (abs_nonneg _))
     rw [torusOldAction_succ_eq_log hr hG S e he R a₀v a₁v g β χ hjk hbg hI]
     linarith
+
+/-- **Along a chain, the fluctuation integral of every level is positive** at the averages of the
+configurations of the level (Core, `thm:small-field-step`(iii), `eq:step-torus-identity`), for
+cut-offs `χ_j` of the thresholds `t_j` and couplings `g_j > 0`. -/
+theorem IsOldActionChain.torusFluctIntegral_pos {hnk : n ≤ S.k} {𝒰 : ℕ → Set (GField G S.size)}
+    (h𝒰 : IsOldActionChain hr hG S e he R a₀v a₁v n g β χ t hnk 𝒰)
+    (hχ : ∀ j < n, IsStepCutoff (χ j) (t j)) (hg : ∀ j < n, 0 < g j) {j : ℕ} (hj : j + 1 ≤ n)
+    {U : GField G S.size} (hU : U ∈ 𝒰 (j + 1)) :
+    0 < torusFluctIntegral hr hG S e he R a₀v a₁v j (hj.trans hnk) (g j) (χ j)
+      (torusOldAction hr hG S e he R a₀v a₁v g β χ j)
+      (fieldAverage S hr (j + 1) (hj.trans hnk) U) :=
+  h𝒰.torusFluctIntegral_pos_of_bddAbove hj (hχ j hj) (hg j hj)
+    (h𝒰.bddAbove_image_torusOldAction hχ hg j (Nat.le_of_succ_le hj)) hU
 
 end Torus
 
