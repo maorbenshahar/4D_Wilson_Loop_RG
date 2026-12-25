@@ -104,6 +104,21 @@ theorem pow_mul_oldLayerDecay_le {L : ℕ} (hL : 2 ≤ L) (h d : ℕ) (hd : d �
       _ ≤ (L : ℝ) ^ 8 * (1 / 2) ^ d := by gcongr
       _ = 4 * (L : ℝ) ^ 8 * (1 / 2) ^ (d + 2) := by ring
 
+/-- **The decay across the layers** (Core, the proof of `lem:old-region-configuration`:
+"`e^{-½δ₂·27M_c} ≤ L^{-16}`"): `e^{-κ(h-j-1)} ≤ λ_j` if `κ ≥ 16 log L`. -/
+theorem exp_neg_mul_le_oldLayerDecay {L : ℕ} (hL : 1 ≤ L) {κ : ℝ} (hκ : 16 * Real.log L ≤ κ)
+    (h j : ℕ) : Real.exp (-(κ * ((h - j - 1 : ℕ) : ℝ))) ≤ oldLayerDecay L h j := by
+  have hL₀ : (0 : ℝ) < L := by exact_mod_cast hL
+  have hlog : 0 ≤ Real.log L := Real.log_nonneg (by exact_mod_cast hL)
+  have hle : ((h - j - 2 : ℕ) : ℝ) ≤ ((h - j - 1 : ℕ) : ℝ) := by
+    exact_mod_cast (by omega : h - j - 2 ≤ h - j - 1)
+  have hκ₀ : 0 ≤ κ := (mul_nonneg (by norm_num) hlog).trans hκ
+  rw [oldLayerDecay, ← Real.exp_log (pow_pos hL₀ (16 * (h - j - 2))), ← Real.exp_neg, Real.log_pow,
+    Real.exp_le_exp, neg_le_neg_iff]
+  push_cast
+  calc 16 * ((h - j - 2 : ℕ) : ℝ) * Real.log L = 16 * Real.log L * ((h - j - 2 : ℕ) : ℝ) := by ring
+    _ ≤ κ * ((h - j - 1 : ℕ) : ℝ) := by gcongr
+
 /-- `∑_{d ≤ h} (d + 1) 2^{-d} ≤ 4`. -/
 private theorem sum_succ_mul_half_pow_le (h : ℕ) :
     ∑ d ∈ range (h + 1), ((d : ℝ) + 1) * (1 / 2) ^ d ≤ 4 := by

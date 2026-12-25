@@ -531,10 +531,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.IsSmallOld.abs_invCouplingSq_sub_le
   -- lem:old-region-configuration: the configurations of a term in the old region
   -- (eq:old-region-field), and the action there (eq:old-region-action)
-  have _ := @MinimiserConstants.IsMinimalOrbit.exists_oldRegionField
-  have _ := @Label.IsSmallOld.weightedAction_eq_of_restrict_eq
-  have _ := @Label.IsSmallOld.norm_weightedAction_coupling_sub_le
-  have _ := @Label.IsSmallOld.norm_weightedAction_one_sub_le
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_oldRegionAction
   -- the terms which a treated component leaves behind are holomorphic functions of the pair
   -- (`prop:r-local-terms`(ii), and with it the analyticity of the new terms in `thm:r-operation`):
   -- the logarithm of the denominator of a box extends to the averages of the pairs
