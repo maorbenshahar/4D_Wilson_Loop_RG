@@ -28,8 +28,6 @@ geometry of the bonds of `B¹(c)`.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Scales.blockPts_subset_bondPts`: the blocks of the ends of `c` lie in
-  `B¹(c)`.
 * `CoreLean.WilsonLoop.Scales.parent_add_unit_eq_or_of_mem_bondPts`: a bond of `T^{(n)}` with both
   ends in `B¹(c)` lies in one block or runs from the block of `c₋` to that of `c₊` along `c`.
 * `CoreLean.WilsonLoop.Scales.plaquettesIn_blockPts_nonempty`: a block contains a plaquette.
@@ -89,14 +87,6 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 namespace Scales
 
 variable {S : Scales} {n : ℕ} (hn : n + 1 ≤ S.k)
-
-variable {hn} in
-/-- **The block of an end of a coarse bond lies in the two blocks of the bond**: `B¹(c₋)` and
-`B¹(c₊)` are contained in `B¹(c)`. -/
-theorem blockPts_subset_bondPts {c : Fin 4 × Site (S.cellNum (n + 1))}
-    {y : Site (S.cellNum (n + 1))} (hy : y = c.2 ∨ y = c.2 + unit _ c.1) :
-    S.blockPts hn y ⊆ S.bondPts hn c := fun _ hz ↦
-  mem_bondPts.2 (hy.imp (mem_blockPts.1 hz).trans (mem_blockPts.1 hz).trans)
 
 /-- **The bonds of the two blocks of a coarse bond** (Core, `def:bonds`, `B¹_c`): a bond
 `(x, x + e_μ)` of `T^{(n)}` with both ends in `B¹(c)`, `c = (ρ, c₋)` a bond of `T^{(n+1)}`, has

@@ -2,7 +2,7 @@ module
 
 public import CoreLean.AxialStraight
 public import CoreLean.WilsonLoop.Core.ActivitySumGeometry
-public import CoreLean.WilsonLoop.Core.AxialSmallnessBetween
+public import CoreLean.WilsonLoop.Core.AxialSmallnessOp
 public import CoreLean.WilsonLoop.Core.BondDeviationNorm
 public import CoreLean.WilsonLoop.Core.GridParentCentre
 public import CoreLean.WilsonLoop.Core.MeanTransport
@@ -44,7 +44,7 @@ has `‖M^i(U)(b) - 1‖ ≤ C_ax α₀`, and a bond from `B¹(ỹ)` to `B¹(ỹ
   `CoreLean.WilsonLoop.exists_norm_sub_stepAverage_le_of_transport_eq_one`:
   **`lem:axial-smallness`** for the rules `ax` and `m`, at the bonds in one block with the
   reference field `1` (from `exists_norm_mul_inv_sub_one_le_of_transport_eq` of
-  `Core/AxialSmallness.lean`), and at the bonds between two blocks with the reference field of
+  `Core/AxialSmallnessOp.lean`), and at the bonds between two blocks with the reference field of
   `cor:axial-straight` (from `exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage` of
   `Core/AxialSmallnessBetween.lean`, with `α₁ = 0`).
 * `CoreLean.WilsonLoop.plaqDev_fieldAverage_straightExt_eq_zero`: the plaquettes of the reference
@@ -345,9 +345,9 @@ theorem exists_norm_sub_one_le_of_transport_eq_one (hr : G.IsLogRadius r) (hG : 
         parent (S.cells i (by omega)) (S.cells (i + 1) hi) (z + unit _ ρ) = y₁ →
         ‖(((V ρ z : G.carrier) : GLN) : Mat) - 1‖ ≤
           59 * Real.sqrt N * α₀ := by
-  obtain ⟨c, hc, H⟩ := exists_norm_mul_inv_sub_one_le_of_transport_eq hr hG L
-  refine ⟨c, hc, fun S hS t i hi V α₀ hα₀ hα y₁ hP htr ρ z hz hz' ↦ ?_⟩
-  have h := H hS t hi 1 V hα₀ hα y₁
+  obtain ⟨c, hc, H⟩ := exists_norm_mul_inv_sub_one_le_of_transport_eq hr hG
+  refine ⟨c, hc, fun S _ t i hi V α₀ hα₀ hα y₁ hP htr ρ z hz hz' ↦ ?_⟩
+  have h := H t hi 1 V hα₀ hα y₁
     (fun z μ ν _ ↦ by rw [plaqDev_one, NNReal.coe_zero]; positivity) hP
     (fun z hz ↦ (htr z hz).trans
       (TransportRule.ofRetained_transportsOne hr hG t i hi z).symm) ρ z hz hz'

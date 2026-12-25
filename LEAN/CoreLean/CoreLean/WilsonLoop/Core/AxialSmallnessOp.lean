@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.Core.AxialSmallness
+public import CoreLean.WilsonLoop.Core.AxialSmallnessBetween
+public import CoreLean.WilsonLoop.Core.PlaquetteBound
 
 /-!
 # `lem:axial-smallness` in the operator norm: the bonds in one block, uniformly in `L`
@@ -18,10 +19,10 @@ argument itself is in the operator norm, which is how the Core uses it in
 `lem:block-bond-comparison`.  Upstream's lattice estimates are in that form with smallness
 constants uniform in the half-width `h` of the block
 (`LatticeKappa.axial_one_block_lattice`, `RetainedCloseTransports.retained_close_transports`);
-upstream's one-block lemma `RetainedAxialSmallness.retained_axial_smallness_one_block` and its
-form `exists_norm_mul_inv_sub_one_le_of_transport_eq` (`Core/AxialSmallness.lean`) read them with
-Hilbert–Schmidt hypotheses and a constant chosen for each `h`.  This file reads them in the
-operator norm with one constant for all `h`, hence for all `L`.
+upstream's one-block lemma `RetainedAxialSmallness.retained_axial_smallness_one_block` reads them
+with Hilbert–Schmidt hypotheses and a constant chosen for each `h`.  This file reads them in the
+operator norm with one constant for all `h`, hence for all `L`, and derives the Core's
+Hilbert–Schmidt form from it.
 
 ## Main statements
 
@@ -34,11 +35,15 @@ operator norm with one constant for all `h`, hence for all `L`.
   operator norm and uniformly in `h`, make the mean transports of a block solve `eq:group-mean`.
 * `CoreLean.RetainedAxialSmallness.exists_norm_mul_inv_sub_one_le_of_plaqBound`: the lattice form
   of the one-block case, uniform in `h`.
-* `CoreLean.WilsonLoop.Scales.plaqBound_regB_blockCentre_of_norm_le`: the plaquettes of a block
+* `CoreLean.WilsonLoop.plaqBound_toConfig_iff`: upstream's operator-norm plaquette bound on a set
+  is the bound on its positive plaquettes;
+  `CoreLean.WilsonLoop.Scales.plaqBound_regB_blockCentre_of_norm_le`: the plaquettes of a block
   of order one in upstream's operator-norm form.
 * `CoreLean.WilsonLoop.exists_norm_mul_inv_sub_one_le_of_transport_eq_of_norm_le`:
   **`lem:axial-smallness` for the bonds in one block**, operator norm, uniform in `L`, for the
   Core's two rules.
+* `CoreLean.WilsonLoop.exists_norm_mul_inv_sub_one_le_of_transport_eq`: the same with the Core's
+  Hilbert–Schmidt hypotheses `α₀ L⁻²` and bound `59 √N α₀`.
 
 ## Implementation notes
 
@@ -128,19 +133,20 @@ namespace RetainedCloseTransports
 
 /-- **Small plaquettes define the mean transports of a block** (Core, `lem:group-mean`, as used in
 `def:transports`): there is a number `c > 0`, depending on `G` only, such that the mean
-transports from `y` to the points of the block of half-width `h ≥ 1` of a field with values in `G`
-solve `eq:group-mean` (`MeanDefined`) whenever its plaquettes in the block are at most `β` in the
-operator norm with `(2h + 1)² β ≤ c`.  It is upstream's `retained_close_transports` for two equal
-fields. -/
+transports from `y` to the points of the block of half-width `h ≥ 1` of a configuration whose
+values on the bonds of the block lie in `G` solve `eq:group-mean` (`MeanDefined`) whenever its
+plaquettes in the block are at most `β` in the operator norm with `(2h + 1)² β ≤ c`.  It is
+upstream's `retained_close_transports` for two equal fields. -/
 theorem exists_meanDefined_of_plaqBound [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats) :
-    ∃ c : ℝ, 0 < c ∧ ∀ {n : ℕ} [NeZero n] (V : Config N n), IsGField G V →
-      ∀ (y : Site n) (h : ℕ) (β : ℝ), 1 ≤ h → 0 ≤ β → ((2 * h + 1 : ℕ) : ℝ) ^ 2 * β ≤ c →
+    ∃ c : ℝ, 0 < c ∧ ∀ {n : ℕ} [NeZero n] (V : Config N n) (y : Site n) (h : ℕ),
+      (∀ b : Bond n, b.site ∈ block y h → b.plus ∈ block y h → V.val b ∈ G.carrier) →
+      ∀ β : ℝ, 1 ≤ h → 0 ≤ β → ((2 * h + 1 : ℕ) : ℝ) ^ 2 * β ≤ c →
       PlaqBound V (block y h) β → ∀ x : Pts h, MeanDefined V y h x := by
   obtain ⟨ρ, hρ, hClose⟩ := retained_close_transports G hG
   have hsN : 0 < Real.sqrt (N : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)
-  refine ⟨ρ / (200 * Real.sqrt N), by positivity, fun V hV y h β hh hβ hβc hP x ↦ ?_⟩
+  refine ⟨ρ / (200 * Real.sqrt N), by positivity, fun V y h hV β hh hβ hβc hP x ↦ ?_⟩
   have hL : (0 : ℝ) < ((2 * h + 1 : ℕ) : ℝ) := by positivity
-  refine ((hClose ρ hρ le_rfl) V V y h 0 hh (fun b _ _ ↦ ⟨hV.val_mem b, hV.val_mem b⟩)
+  refine ((hClose ρ hρ le_rfl) V V y h 0 hh (fun b hb hb' ↦ ⟨hV b hb hb', hV b hb hb'⟩)
     (fun μ ν z hz ↦ ((hP.plaqBoundHS hβ) μ ν z hz).trans ?_) (fun b _ _ ↦ by simp)
     (by positivity) x).1
   rw [le_div_iff₀ (by positivity)]
@@ -199,7 +205,8 @@ theorem exists_norm_mul_inv_sub_one_le_of_plaqBound [NeZero N] (G : GaugeGroup N
   obtain ⟨Pre, Post, hSplit⟩ := AxialStraightLattice.exists_split ν
   have mean (W : Config N n) (hW : IsGField G W)
       (hWP : PlaqBound W (RetainedCloseTransports.block z h) β) (w : Pts h) :=
-    t.isMeanOf_blockTransport W z h w (hdef W hW z h β hh hβ hβ₀ hWP w)
+    t.isMeanOf_blockTransport W z h w
+      (hdef W z h (fun b _ _ ↦ hW.val_mem b) β hh hβ hβ₀ hWP w)
   have hMV := mean V hV hP x
   have hMV' := mean V hV hP x'
   rw [hAx x] at hMV
@@ -229,22 +236,25 @@ theorem norm_plaq_swap_sub_one {G : GaugeGroup N} {n : ℕ} [NeZero n] (V : GFie
   rw [plaq_swap]
   exact norm_inv_sub_one' (hol_isU V.isGaugeField_toConfig _)
 
+/-- **An operator-norm plaquette bound on a set of sites** in upstream's form
+(`LatticePaths.PlaqBound`) holds iff the positive plaquettes `p_{μν}(x)`, `μ < ν`, with corners in
+the set are at most `β`: the plaquettes of the opposite orientation deviate equally from `1`
+(`norm_plaq_swap_sub_one`).  It is the operator-norm form of `plaqBoundHS_toConfig_iff`, whose
+home `Core/PlaquetteBound.lean` has about a thousand dependents. -/
+theorem plaqBound_toConfig_iff {G : GaugeGroup N} {n : ℕ} [NeZero n] {V : GField G n}
+    {D : Finset (Site n)} {β : ℝ} :
+    PlaqBound V.toConfig (D : Set (Site n)) β ↔
+      ∀ p ∈ plaquettesIn D, ‖((plaq V.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1‖ ≤ β := by
+  refine ⟨fun hV p hp ↦ hV _ _ _ (mem_plaquettesIn.1 hp).1.ne
+    (plaqIn_coe_iff.2 (mem_plaquettesIn.1 hp).2), fun hV μ ν x hμν hx ↦ ?_⟩
+  rcases lt_or_gt_of_ne hμν with hlt | hlt
+  · exact hV (x, μ, ν) (mem_plaquettesIn.2 ⟨hlt, plaqIn_coe_iff.1 hx⟩)
+  · rw [← norm_plaq_swap_sub_one]
+    exact hV (x, ν, μ) (mem_plaquettesIn.2 ⟨hlt, plaqIn_coe_iff.1 hx.swap⟩)
+
 namespace Scales
 
 variable {S : Scales} {n : ℕ} (hn : n + 1 ≤ S.k)
-
-variable (S) in
-/-- **The block of order one** `B¹(y)` of a point `y` of `T^{(n+1)}` (Core, `def:bonds`): the
-points of `T^{(n)}` whose parent is `y`, as a set of points of `T^{(n)}`
-(`CubeGrid.children`). -/
-def blockPts (y : Site (S.cellNum (n + 1))) : Finset (Site (S.cellNum n)) :=
-  children (S.cells n (by omega)) (S.cells (n + 1) hn) y
-
-variable {hn} in
-@[simp]
-theorem mem_blockPts {y : Site (S.cellNum (n + 1))} {z : Site (S.cellNum n)} :
-    z ∈ S.blockPts hn y ↔ parent (S.cells n (by omega)) (S.cells (n + 1) hn) z = y :=
-  mem_children
 
 /-- **The plaquettes of a block of order one in upstream's form** (Core, `lem:axial-smallness`(i),
 operator norm): if the plaquettes `p_{μν}(x)`, `μ < ν`, of a gauge field `V` of `T^{(n)}` with
@@ -256,21 +266,8 @@ theorem plaqBound_regB_blockCentre_of_norm_le {G : GaugeGroup N} {V : GField G (
     (hP : ∀ p ∈ plaquettesIn
         (S.blockPts hn (parent (S.cells n (by omega)) (S.cells (n + 1) hn) z)),
       ‖((plaq V.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1‖ ≤ β) :
-    PlaqBound V.toConfig (RegB (S.blockCentre n hn z) ((S.L - 1) / 2)) β := by
-  intro μ ν x hμν ⟨h₁, h₂, h₃, h₄⟩
-  have hc : ∀ {μ ν : Fin 4}, x ∈ RegB (S.blockCentre n hn z) ((S.L - 1) / 2) →
-      x + unit _ μ ∈ RegB (S.blockCentre n hn z) ((S.L - 1) / 2) →
-      x + unit _ ν ∈ RegB (S.blockCentre n hn z) ((S.L - 1) / 2) →
-      x + unit _ μ + unit _ ν ∈ RegB (S.blockCentre n hn z) ((S.L - 1) / 2) →
-      μ < ν → ‖((plaq V.toConfig μ ν x : GLN) : Mat) - 1‖ ≤ β :=
-    fun h₁ h₂ h₃ h₄ hlt ↦ hP (x, _, _) (mem_plaquettesIn.2 ⟨hlt, fun w hw ↦ by
-      simp only [plaqCorners, Finset.mem_insert, Finset.mem_singleton] at hw
-      rcases hw with rfl | rfl | rfl | rfl <;>
-        exact mem_blockPts.2 (S.parent_eq_of_mem_regB_blockCentre hn ‹_›)⟩)
-  rcases lt_or_gt_of_ne hμν with hlt | hlt
-  · exact hc h₁ h₂ h₃ h₄ hlt
-  · rw [← norm_plaq_swap_sub_one]
-    exact hc h₁ h₃ h₂ (by rwa [add_right_comm]) hlt
+    PlaqBound V.toConfig (RegB (S.blockCentre n hn z) ((S.L - 1) / 2)) β :=
+  plaqBound_mono (S.regB_blockCentre_subset_blockPts hn z) (plaqBound_toConfig_iff.2 hP)
 
 end Scales
 
@@ -289,7 +286,7 @@ transports `V_𝔱(ỹ, z) = V₀_𝔱(ỹ, z)` to the points `z` of the block a
 
 With `β = α₀ L⁻²` this is the Core's bound `C_ax α₀` without the factor `√N` of its
 Hilbert–Schmidt hypothesis; `exists_norm_mul_inv_sub_one_le_of_transport_eq` is the
-Hilbert–Schmidt form, with a constant for each `L`. -/
+Hilbert–Schmidt form. -/
 theorem exists_norm_mul_inv_sub_one_le_of_transport_eq_of_norm_le (hr : G.IsLogRadius r)
     (hG : G.LieInput) :
     ∃ c : ℝ, 0 < c ∧ ∀ (S : Scales) (t : RetainedGauge.TransportRule) (i : ℕ)
@@ -348,6 +345,60 @@ theorem exists_norm_mul_inv_sub_one_le_of_transport_eq_of_norm_le (hr : G.IsLogR
     (S.axialOffset hi z) ρ (S.inM_axialOffset hi z) hm'
   rw [S.ofs_axialOffset, hL] at key
   exact key
+
+
+/-- **`lem:axial-smallness` at the bonds in one block** (Core, the case "Bonds in one block" of the
+proof, for the rules `ax` and `m`, with the Core's Hilbert–Schmidt hypotheses): there is a number
+`c_ax > 0`, depending on `G` and `r_G` only, such that for each of the two rules `𝔱`
+(`TransportRule.ofRetained`), all gauge fields `V₀`, `V` of `T^{(i)}`, `i + 1 ≤ k`, every
+`0 ≤ α₀ ≤ c_ax` and every point `ỹ` of `T^{(i+1)}`: if the plaquettes of `V₀` and of `V` with
+corners in the block `B¹(ỹ)` are at most `α₀ L⁻²` (hypothesis (i)) and the transports
+`V_𝔱(ỹ, z) = V₀_𝔱(ỹ, z)` to the points `z` of the block agree (hypothesis (ii)), then
+`‖V(b) V₀(b)⁻¹ - 1‖ ≤ 59 √N α₀` for every bond `b` of `T^{(i)}` with both ends in the block.
+
+For such a bond the Core's proof uses the hypotheses (i) and (ii) on the one block only, and
+neither (iii) (the averages at the bond `c̃`) nor the neighbouring block; the bound is the Core's
+without `α₁`.  It is `exists_norm_mul_inv_sub_one_le_of_transport_eq_of_norm_le` at
+`β = √N α₀ L⁻²`, since `‖X‖ ≤ √N |X|` (`lem:norms`(i)), with `c_ax = c/√N`. -/
+theorem exists_norm_mul_inv_sub_one_le_of_transport_eq (hr : G.IsLogRadius r)
+    (hG : G.LieInput) :
+    ∃ c : ℝ, 0 < c ∧ ∀ ⦃S : Scales⦄ (t : RetainedGauge.TransportRule) ⦃i : ℕ⦄
+      (hi : i + 1 ≤ S.k) (V₀ V : GField G (S.cellNum i)) ⦃α₀ : ℝ⦄, 0 ≤ α₀ → α₀ ≤ c →
+      ∀ y₁ : Site (S.cellNum (i + 1)),
+      (∀ (z : Site (S.cellNum i)) (μ ν : Fin 4), (∀ w ∈ plaqCorners z μ ν,
+          parent (S.cells i (by omega)) (S.cells (i + 1) hi) w = y₁) →
+        (plaqDev V₀ (z, μ, ν) : ℝ) ≤ α₀ * ((S.L : ℝ) ^ 2)⁻¹) →
+      (∀ (z : Site (S.cellNum i)) (μ ν : Fin 4), (∀ w ∈ plaqCorners z μ ν,
+          parent (S.cells i (by omega)) (S.cells (i + 1) hi) w = y₁) →
+        (plaqDev V (z, μ, ν) : ℝ) ≤ α₀ * ((S.L : ℝ) ^ 2)⁻¹) →
+      (∀ z : Site (S.cellNum i),
+          parent (S.cells i (by omega)) (S.cells (i + 1) hi) z = y₁ →
+        (TransportRule.ofRetained S hr hG t).transport i hi V z =
+          (TransportRule.ofRetained S hr hG t).transport i hi V₀ z) →
+      ∀ (ρ : Fin 4) (z : Site (S.cellNum i)),
+        parent (S.cells i (by omega)) (S.cells (i + 1) hi) z = y₁ →
+        parent (S.cells i (by omega)) (S.cells (i + 1) hi) (z + unit _ ρ) = y₁ →
+        ‖(((V ρ z * (V₀ ρ z)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤ 59 * Real.sqrt N * α₀ := by
+  obtain ⟨c, hc, H⟩ := exists_norm_mul_inv_sub_one_le_of_transport_eq_of_norm_le hr hG
+  have hsN : 0 < Real.sqrt (N : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)
+  refine ⟨c / Real.sqrt N, by positivity,
+    fun S t i hi V₀ V α₀ hα₀ hα y₁ hP₀ hP htr ρ z hz hz' ↦ ?_⟩
+  have hL : (S.L : ℝ) ^ 2 ≠ 0 := by have := S.L_pos; positivity
+  have hLβ : (S.L : ℝ) ^ 2 * (Real.sqrt N * (α₀ * ((S.L : ℝ) ^ 2)⁻¹)) = Real.sqrt N * α₀ := by
+    rw [mul_left_comm, mul_left_comm _ α₀, mul_inv_cancel₀ hL, mul_one]
+  -- the Hilbert–Schmidt plaquettes in the operator norm
+  have hB (W : GField G (S.cellNum i))
+      (hW : ∀ (z : Site (S.cellNum i)) (μ ν : Fin 4), (∀ w ∈ plaqCorners z μ ν,
+          parent (S.cells i (by omega)) (S.cells (i + 1) hi) w = y₁) →
+        (plaqDev W (z, μ, ν) : ℝ) ≤ α₀ * ((S.L : ℝ) ^ 2)⁻¹) :
+      ∀ p ∈ plaquettesIn (S.blockPts hi y₁), ‖((plaq W.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1‖ ≤
+        Real.sqrt N * (α₀ * ((S.L : ℝ) ^ 2)⁻¹) := fun p hp ↦
+    (opNorm_le_sqrt_mul_hs _).trans (mul_le_mul_of_nonneg_left
+      (hW p.1 p.2.1 p.2.2 fun w hw ↦ Scales.mem_blockPts.1 ((mem_plaquettesIn.1 hp).2 hw))
+      hsN.le)
+  have key := H S t i hi V₀ V _ (by positivity)
+    (by rw [hLβ]; exact (le_div_iff₀' hsN).1 hα) y₁ (hB V₀ hP₀) (hB V hP) htr ρ z hz hz'
+  rwa [mul_assoc, hLβ, ← mul_assoc] at key
 
 end WilsonLoop
 

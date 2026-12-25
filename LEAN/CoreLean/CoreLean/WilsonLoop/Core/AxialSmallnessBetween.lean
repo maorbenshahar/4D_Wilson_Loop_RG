@@ -27,7 +27,7 @@ the lattices of `Scales`, the rules `TransportRule.ax` and `TransportRule.mean`,
 which is stated on a periodic lattice in the coordinates of the offsets from the centre of the
 first block, for upstream's rules `RetainedGauge.blockTransport` and the average
 `RelativeAverage.avgM` with the series of the logarithm.  The case of the bonds in one block,
-which needs neither (iii) nor the second block, is in `Core/AxialSmallness.lean`.
+which needs neither (iii) nor the second block, is in `Core/AxialSmallnessOp.lean`.
 
 ## Main statements
 
@@ -35,8 +35,12 @@ which needs neither (iii) nor the second block, is in `Core/AxialSmallness.lean`
   lattice along an equality of sizes.
 * `CoreLean.WilsonLoop.Scales.centreChild_add_unit`: the centre of the block of the second end of
   a bond of `T^{(n+1)}` is the centre of the first shifted by `L e_μ`.
+* `CoreLean.WilsonLoop.Scales.blockPts`: the block of order one `B¹(y)` of a point of
+  `T^{(n+1)}`, with `CoreLean.WilsonLoop.Scales.mem_blockPts` and
+  `CoreLean.WilsonLoop.Scales.regB_blockCentre_subset_blockPts`.
 * `CoreLean.WilsonLoop.Scales.bondPts`: the points of `T^{(n)}` in the two blocks of order one of
-  a bond of `T^{(n+1)}`, with `CoreLean.WilsonLoop.Scales.mem_bondPts`.
+  a bond of `T^{(n+1)}`, with `CoreLean.WilsonLoop.Scales.mem_bondPts` and
+  `CoreLean.WilsonLoop.Scales.bondPts_eq_union`, `B¹(c) = B¹(c₋) ∪ B¹(c₊)`.
 * `CoreLean.WilsonLoop.Scales.mem_twoBlocks_centreChild_iff`: **upstream's two blocks of a bond
   are the two blocks of order one of its ends.**
 * `CoreLean.WilsonLoop.Scales.coe_stepAverage_eq_avgM_centreChild`: at small plaquettes in the two
@@ -56,9 +60,9 @@ which needs neither (iii) nor the second block, is in `Core/AxialSmallness.lean`
   they agree at a bond when the loops of the average are near `1`, which the smallness constant
   gives (`Scales.coe_stepAverage_eq_avgM_centreChild`).
 * **Homes.**  `Scales.centreChild_add_unit` belongs to `Core/AxialGauge.lean`,
-  `RelativeAverage.avgM_cast` to `Core/MultiscaleBridge.lean`, and `Scales.bondPts` next to
-  `Scales.bondCells` (`Core/MinimalSequence.lean`); they are here because those files have many
-  dependents.
+  `RelativeAverage.avgM_cast` to `Core/MultiscaleBridge.lean`, `Scales.bondPts` next to
+  `Scales.bondCells` (`Core/MinimalSequence.lean`), and `Scales.blockPts` next to `Scales.EqOnBlock`
+  (`Core/AxialGauge.lean`); they are here because those files have many dependents.
 
 ## References
 
@@ -103,6 +107,27 @@ namespace Scales
 variable {S : Scales} {n : ℕ} (hn : n + 1 ≤ S.k)
 
 variable (S) in
+/-- **The block of order one** `B¹(y)` of a point `y` of `T^{(n+1)}` (Core, `def:bonds`): the
+points of `T^{(n)}` whose parent is `y`, as a set of points of `T^{(n)}`
+(`CubeGrid.children`). -/
+def blockPts (y : Site (S.cellNum (n + 1))) : Finset (Site (S.cellNum n)) :=
+  children (S.cells n (by omega)) (S.cells (n + 1) hn) y
+
+variable {hn} in
+@[simp]
+theorem mem_blockPts {y : Site (S.cellNum (n + 1))} {z : Site (S.cellNum n)} :
+    z ∈ S.blockPts hn y ↔ parent (S.cells n (by omega)) (S.cells (n + 1) hn) z = y :=
+  mem_children
+
+/-- **Upstream's block of the centre of a block of order one lies in the block**: the sites at the
+offsets at most `(L - 1)/2` from the centre of the block of order one of `z` lie in that block. -/
+theorem regB_blockCentre_subset_blockPts (z : Site (S.cellNum n)) :
+    RegB (S.blockCentre n hn z) ((S.L - 1) / 2) ⊆
+      (S.blockPts hn (parent (S.cells n (by omega)) (S.cells (n + 1) hn) z) :
+        Set (Site (S.cellNum n))) :=
+  fun _ hw ↦ mem_blockPts.2 (S.parent_eq_of_mem_regB_blockCentre hn hw)
+
+variable (S) in
 /-- **The two blocks of order one of a bond** (Core, `def:bonds`, `B¹(c)`): the points of `T^{(n)}`
 in the blocks of order one of the two ends `c₋`, `c₊` of a bond `c` of `T^{(n+1)}`, that is, the
 points of `T^{(n)}` in the set `B^{n+1}(c)` of sites of `T_η` (`Scales.bondCells`). -/
@@ -121,6 +146,22 @@ theorem mem_bondPts {c : Fin 4 × Site (S.cellNum (n + 1))} {z : Site (S.cellNum
     (S.cells_side_dvd_cells (Nat.le_of_succ_le hn) hn n.le_succ) z
   exact mem_pointsIn.trans (mem_bondCells.trans
     (or_congr ⟨h.symm.trans, h.trans⟩ ⟨h.symm.trans, h.trans⟩))
+
+/-- **The two blocks of a bond are the blocks of its ends**: `B¹(c) = B¹(c₋) ∪ B¹(c₊)`. -/
+theorem bondPts_eq_union (c : Fin 4 × Site (S.cellNum (n + 1))) :
+    S.bondPts hn c = S.blockPts hn c.2 ∪ S.blockPts hn (c.2 + unit _ c.1) := by
+  ext z
+  rw [Finset.mem_union, mem_bondPts, mem_blockPts, mem_blockPts]
+
+variable {hn} in
+/-- **The block of an end of a bond lies in the two blocks of the bond**: `B¹(c₋)` and `B¹(c₊)`
+are contained in `B¹(c)`. -/
+theorem blockPts_subset_bondPts {c : Fin 4 × Site (S.cellNum (n + 1))}
+    {y : Site (S.cellNum (n + 1))} (hy : y = c.2 ∨ y = c.2 + unit _ c.1) :
+    S.blockPts hn y ⊆ S.bondPts hn c := by
+  rw [bondPts_eq_union]
+  rcases hy with rfl | rfl
+  exacts [Finset.subset_union_left, Finset.subset_union_right]
 
 /-- **The centres of the two blocks of a bond of `T^{(n+1)}`**: the centre of the block of
 `y + e_μ` is the centre of the block of `y` shifted by `L e_μ`. -/
