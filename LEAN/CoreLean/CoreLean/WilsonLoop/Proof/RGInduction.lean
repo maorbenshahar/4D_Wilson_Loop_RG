@@ -31,6 +31,7 @@ public import CoreLean.WilsonLoop.Core.OperationGluing
 public import CoreLean.WilsonLoop.Core.OperationIndex
 public import CoreLean.WilsonLoop.Core.PlaquetteTestAction
 public import CoreLean.WilsonLoop.Core.OuterExpansion
+public import CoreLean.WilsonLoop.Core.PieceClusters
 public import CoreLean.WilsonLoop.Core.PieceDomains
 public import CoreLean.WilsonLoop.Core.PieceExpansion
 public import CoreLean.WilsonLoop.Core.ROperationMean
@@ -78,6 +79,7 @@ public import CoreLean.WilsonLoop.Core.SupportBackgroundField
 public import CoreLean.WilsonLoop.Proof.TwoRunTerms
 public import CoreLean.WilsonLoop.Proof.WLConstruction
 public import CoreLean.WilsonLoop.Core.DeviationTestAction
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Linkings
 
 /-!
 # The RG induction of [WL]: the construction with its labelled terms at the stopping step
@@ -634,6 +636,12 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @ParamExp.exists_card_eq_joinNumber.{0}
   have _ := @ParamExp.joinNumber_empty.{0}
   have _ := @Cubes.connected_nearGraph_indexDomain_of_stagesCoeff_ne_zero.{0, 0}
+  -- the clusters of a piece and the linkings of a finite set of connected sets
+  -- (`lem:piece-domain`)
+  have _ := @Cubes.IsMinimalJoin.sum_card_components.{0}
+  have _ := @Cubes.IsMinimalJoin.lt_card.{0}
+  have _ := @SimpleGraph.linkings_nonempty_and_card_le.{0}
+  have _ := @SimpleGraph.map_mem_linkings_iff.{0}
   -- Core §15.1, the chain from the old background to the new one (lem:chain-sequences): the
   -- cut sequence, made minimal on the two sides of `∂𝒲₂`, and its outer and inner parts with
   -- their supports `𝒴` and `𝒲₂`, on which the members `U_{1,2}`, `U_1`, `U_2` of
