@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.DressedLoop
+public import CoreLean.WilsonLoop.Proof.DressedLoopTail
 public import CoreLean.WilsonLoop.Proof.StepRemainder
 public import CoreLean.WilsonLoop.Proof.ConditionalWord
 public import CoreLean.WilsonLoop.Core.InitialDensity
@@ -365,7 +365,7 @@ theorem isDressedAt_zero (hWγ : ∀ V, W V = (V.cast S.cubeSystem.cellNum_zero)
     (hG : G.LieInput) (h : 0 ≤ S.k) :
     S.IsDressedAt 𝔇 β x W hW π γ c b a hG 1 0 h := fun i ↦ by
   obtain ⟨F, hF, hFW⟩ := isDressedLoop_leadingWord
-    ((S.historyDensity 𝔇 β x 0 h).term i) π γ c b a hG 1 hb₀ hb fun y _ 𝔫 ↦ by
+    ((S.historyDensity 𝔇 β x 0 h).term i) π γ c b a hG 1 hb₀ hb hdev fun y _ 𝔫 ↦ by
       rw [insertionBound_of_Z_eq_empty c b (Label.Z_zero _)]
       exact add_nonneg (mul_nonneg hdev (deviationQuantity_nonneg _ _ _ _ _ _)) hwrap
   refine ⟨F, hF, fun y hy ↦ Eq.trans ?_ (hFW y hy)⟩
@@ -527,6 +527,9 @@ theorem exists_isEnsembleDressedAt_succ [NeZero L] (PC : ParameterConstants L)
   -- The marks of the run are taken in the collar of `2(⌊R_n/8⌋ + 1)` layers, which contains
   -- [WL]'s collar of `2𝗊_n` layers (`lem:regions`(iii)).
   have _ := @stepRange_le_cubeRange
+  -- Clause (ii), first term: `eq:per-insertion` and `eq:tail-clause` at the step `n + 1` give the
+  -- weighted sum of the deviation species (`lem:tail-to-sum`).
+  have _ := @DressedLoopForm.IsDressed.tsum_deviationGroups_le.{0}
   sorry
 
 /-- **[WL] `cor:dressed-every-step`, dressed loops at every step, structural part**: under the

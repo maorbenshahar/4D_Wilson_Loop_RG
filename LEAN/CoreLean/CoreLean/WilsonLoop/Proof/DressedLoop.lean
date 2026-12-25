@@ -6,7 +6,7 @@ public import CoreLean.WilsonLoop.Core.FamilyInsertions
 public import CoreLean.WilsonLoop.Core.LabelNoLargeFields
 public import CoreLean.WilsonLoop.Core.OuterVariables
 public import CoreLean.WilsonLoop.Core.TouchComponents
-public import CoreLean.WilsonLoop.Proof.DeviationQuantity
+public import CoreLean.WilsonLoop.Proof.ComparisonRegion
 
 /-!
 # Dressed loops — [WL] `def:dressed-loop`
@@ -82,13 +82,16 @@ of the definition.
   of clause (vii) (connected domains; incompatible groups have domains which meet).  Of clause
   (ii) it holds `eq:insertion-bound` for the regular groups which are not cross groups (the
   deviation and the wrapping species) and the atoms first attached in the ordinary step `k`, with
-  the four terms of [WL] (`insertionBound`), and that there are no attached groups on the term
-  without large-field regions.  Not yet formalised, each a debt (ledger): of (ii), the definition
-  of the regular, attached and atom groups (interior groups, `𝒩_j`, the comparison regions, the
-  members of a group), of which the form records only the sets, the summed bounds of the attached
-  groups, the weighted bound of the wrapping species, the
-  per-insertion bound `eq:per-insertion` with the tails `eq:tail-clause`, and the cross bound
-  `eq:cross-bound`; the holomorphy of (iii) on the space of the step and on the sets `𝒮_n(U)`, and
+  the four terms of [WL] (`insertionBound`), that there are no attached groups on the term
+  without large-field regions, and, for the deviation species, the per-insertion bound
+  `eq:per-insertion` by the deviation `eq:insertion-deviation` of the background in the comparison
+  regions (`InsertionGroup.comparisonRegion`, `Proof/ComparisonRegion.lean`) with the tails
+  `eq:tail-clause`, from which `lem:tail-to-sum` gives the first term of `eq:insertion-bound` with
+  its weights (`Proof/DressedLoopTail.lean`).  Not yet formalised, each a debt (ledger): of (ii),
+  the definition of the regular, attached and atom groups (interior groups, `𝒩_j`, the members of
+  a group), of which the form records only the sets, the summed bounds of the attached groups,
+  the weighted bound of the wrapping species, and the cross bound `eq:cross-bound`; the
+  holomorphy of (iii) on the space of the step and on the sets `𝒮_n(U)`, and
   `eq:insertion-bound` there; the torus consistency (vi); and the bounds `eq:sup-clause`,
   `eq:production-clause`, `eq:species-production` of (vii).  The class formalised here is
   therefore larger than [WL]'s: a single cross group, or an attached group on a term with a
@@ -202,6 +205,12 @@ the fine lattice. -/
 abbrev TermGroup {κ : Type*} (γ : κ → List (Bond C.size)) {k : ℕ} (hk : k ≤ C.k) : Type _ :=
   Σ j : Fin k, InsertionGroup (C.groupGrid hk j) γ
 
+/-- **The fine length `L^j` of a traversal of the step of a group**, for a group made at the step
+`j = W.1 + 1`. -/
+abbrev termGroupScale {κ : Type*} {γ : κ → List (Bond C.size)} {k : ℕ} {hk : k ≤ C.k}
+    (W : TermGroup C γ hk) : ℕ :=
+  C.L ^ ((W.1 : ℕ) + 1)
+
 /-! ### The leading words -/
 
 namespace GField
@@ -284,6 +293,10 @@ structure DressedLoopForm where
   `m`, or one of whose comparison regions left the small-field region of the step `m`) (data of
   the form; see `IsDressed`). -/
   atoms : ℕ → Set (TermGroup C γ t.label.ord_le)
+  /-- The coefficients `b_W ≥ 0` of the bounds of the insertions of the deviation species by the
+  deviation of the background at the group ([WL] (ii) `eq:per-insertion`), fixed at the step at
+  which the group was made. -/
+  perInsertionCoeff : TermGroup C γ t.label.ord_le → ℝ
 
 namespace DressedLoopForm
 
@@ -554,7 +567,30 @@ theorem insertionBound_of_Z_eq_empty (c : DressedLoopConstants Λ) (b : DressedL
 
 namespace DressedLoopForm
 
-variable [Fintype κ] {t π γ} (F : DressedLoopForm t γ (d := d))
+variable {t π γ} (F : DressedLoopForm t γ (d := d))
+
+/-- **A group of the deviation species** ([WL] `def:dressed-loop`(ii)): a regular group of the
+term with one interval which embeds in the torus (`InsertionGroup.Embeds`, with the radii
+`C_box M (t + 1)` and the smallest period `N^{(j)}` of the torus in the units of the step `j` of
+the group). -/
+def IsDeviationSpecies (W : TermGroup C γ t.label.ord_le) : Prop :=
+  W ∈ F.groups ∧ W ∉ F.attached ∧
+    W.2.Embeds (termGroupScale W) (boxConstant * C.M) (C.cellNum ((W.1 : ℕ) + 1))
+
+/-- **The groups of the deviation species at a traversal** `𝔫` of the step `k` of the term: those
+with `𝔫` in an interval. -/
+def deviationGroups (𝔫 : κ × ℕ) : Set (TermGroup C γ t.label.ord_le) :=
+  {W | F.IsDeviationSpecies W ∧ 𝔫 ∈ W.2.traversalsAt (C.L ^ k)}
+
+/-- **The weighted coefficient of a group in the tail clause** ([WL] `eq:tail-clause`):
+`e^{ν σ(W) + ν_e ext(W)} β_W` with `β_W = b_W ℓ_W L^{2j}`, the size `σ(W)`, the extent `ext(W)`
+and the number `ℓ_W` of the cubes of the domain taken at the step `j` at which `W` was made. -/
+def tailCoeff {Λ : ℝ} (c : DressedLoopConstants Λ) (W : TermGroup C γ t.label.ord_le) : ℝ :=
+  Real.exp (c.ν * W.2.size C.M +
+      extentRate c.ν Λ * W.2.extent (termGroupScale W) (boxConstant * C.M) C.M) *
+    (F.perInsertionCoeff W * W.2.domain.card * (termGroupScale W : ℝ) ^ 2)
+
+variable [Fintype κ]
 
 variable (π) in
 /-- **The clauses of [WL] `def:dressed-loop` which are formalised**, for the constants `c`, the
@@ -569,6 +605,11 @@ for the clauses not yet formalised):
   step, `ν^{(k)}_𝔫 = Σ_{W ∋ 𝔫} e^{θ(W)} ‖Y_W‖` converges and is at most `insertionBound` at the
   background of the term; there are no attached groups on the term without large-field regions; an
   atom is attached, first attached at one step, no earlier than the step at which it was made.
+  The groups of the deviation species satisfy `eq:per-insertion` and `eq:tail-clause`: their
+  comparison regions lie in `Ω_k`, `e^{θ(W)} ‖Y_W‖ ≤ b_W Dev_𝔪(W; U_k)` at every traversal `𝔪`
+  of the step of `W` in its interval, with `b_W ≥ 0`, and for every traversal `𝔫` of the step `k`
+  and every `t ≥ 1`, `Σ_{W ∋ 𝔫, t^{(k)}_𝔫(W) ≥ t} e^{ν σ(W) + ν_e ext(W)} β_W ≤ C_χ ρ̃_k L^{2k} W_t`
+  (`b.devCoeff = C_χ ρ̃_k`), the sum converging.
   The attached groups and the atoms are data of the form, which [WL] defines from the regions of
   the term and the members of the groups: until those are formalised, they are constrained only by
   these fields (a debt of the gate), and the atoms are not required to be attached at an ordinary
@@ -601,6 +642,18 @@ structure IsDressed (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : �
   atoms_subset_attached : ∀ m, F.atoms m ⊆ F.attached
   made_le_of_mem_atoms : ∀ m, ∀ W ∈ F.atoms m, (W.1 : ℕ) + 1 ≤ m
   eq_of_mem_atoms : ∀ m m', ∀ W ∈ F.atoms m, W ∈ F.atoms m' → m = m'
+  perInsertionCoeff_nonneg : ∀ W, F.IsDeviationSpecies W → 0 ≤ F.perInsertionCoeff W
+  comparisonRegion_subset : ∀ W, F.IsDeviationSpecies W → ∀ 𝔪 ∈ W.2.traversalsAt (termGroupScale W),
+    W.2.comparisonRegion (termGroupScale W) (boxConstant * C.M) 𝔪 ⊆ t.label.Ω k
+  perInsertion_le : ∀ x, t.integrand x ≠ 0 → ∀ W, F.IsDeviationSpecies W →
+    ∀ 𝔪 ∈ W.2.traversalsAt (termGroupScale W),
+      Real.exp (F.θ W) * ‖F.insertionAt a hG x W‖ ≤ F.perInsertionCoeff W *
+        W.2.insertionDeviation (termGroupScale W) (boxConstant * C.M) 𝔪 (t.backgroundField x)
+  summable_tailCoeff : ∀ 𝔫 : κ × ℕ, Summable ((F.deviationGroups 𝔫).indicator (F.tailCoeff c))
+  tsum_tailCoeff_le : ∀ (𝔫 : κ × ℕ) (r : ℕ), 1 ≤ r →
+    ∑' W, {W | W ∈ F.deviationGroups 𝔫 ∧
+        r ≤ W.2.stepReachIndex (termGroupScale W) (boxConstant * C.M) (C.L ^ k) 𝔫}.indicator
+      (F.tailCoeff c) W ≤ b.devCoeff * ((C.L ^ k : ℕ) : ℝ) ^ 2 * tailSum c.tailRate r
   isGaugeInvariant_domain : ∀ W ∈ F.groups, PairOn.IsGaugeInvariant G (F.domain W)
   ofCurrent_mem_domain : ∀ W ∈ F.groups, ∀ x, t.integrand x ≠ 0 →
     PairOn.ofCurrent a hG _ (t.backgroundConfig x) ∈ F.domain W
@@ -698,6 +751,7 @@ def leading : DressedLoopForm t γ (d := d) where
   localTerm _ _ := 0
   attached := ∅
   atoms _ := ∅
+  perInsertionCoeff _ := 0
 
 variable {t γ} [Fintype κ] {c : DressedLoopConstants Λ} {b : DressedLoopBounds} {a : ℂ}
   {hG : G.LieInput}
@@ -731,6 +785,7 @@ nonnegative (on the support for the insertion bound): all their sums are empty (
 after `def:dressed-loop`).  `DressedLoopBounds.Nonneg` gives the hypotheses
 (`insertionBound_nonneg`). -/
 theorem isDressed_leading (hb₀ : 0 ≤ b.constBound) (hb : ∀ j, 0 ≤ b.localBound j)
+    (hdev : 0 ≤ b.devCoeff)
     (hins : ∀ x, t.integrand x ≠ 0 → ∀ 𝔫,
       0 ≤ insertionBound c b t.label γ (t.backgroundField x) 𝔫) :
     (leading t γ (d := d)).IsDressed π c b a hG where
@@ -749,6 +804,13 @@ theorem isDressed_leading (hb₀ : 0 ≤ b.constBound) (hb : ∀ j, 0 ≤ b.loca
   atoms_subset_attached _ := le_rfl
   made_le_of_mem_atoms _ _ h := (Set.notMem_empty _ h).elim
   eq_of_mem_atoms _ _ _ h := (Set.notMem_empty _ h).elim
+  perInsertionCoeff_nonneg _ h := (Set.notMem_empty _ h.1).elim
+  comparisonRegion_subset _ h := (Set.notMem_empty _ h.1).elim
+  perInsertion_le _ _ _ h := (Set.notMem_empty _ h.1).elim
+  summable_tailCoeff _ := by simp [deviationGroups, IsDeviationSpecies, leading]
+  tsum_tailCoeff_le _ r _ := by
+    simpa [deviationGroups, IsDeviationSpecies, leading] using
+      mul_nonneg (mul_nonneg hdev (sq_nonneg _)) (tailSum_nonneg c.tailRate r)
   isGaugeInvariant_domain _ h := (Set.notMem_empty _ h).elim
   ofCurrent_mem_domain _ h := (Set.notMem_empty _ h).elim
   trivial_mem_domain _ h := (Set.notMem_empty _ h).elim
@@ -781,9 +843,9 @@ constant and all nonnegative bounds: it is the value of the form without groups
 (`DressedLoopForm.leading`).  At the step `0` this is [WL]'s remark after `def:dressed-loop` that
 the observable is a dressed loop. -/
 theorem isDressedLoop_leadingWord (hb₀ : 0 ≤ b.constBound) (hb : ∀ j, 0 ≤ b.localBound j)
-    (hins : ∀ x, t.integrand x ≠ 0 → ∀ 𝔫,
+    (hdev : 0 ≤ b.devCoeff) (hins : ∀ x, t.integrand x ≠ 0 → ∀ 𝔫,
       0 ≤ insertionBound c b t.label γ (t.backgroundField x) 𝔫) :
     IsDressedLoop t π γ c b a hG κ₀ fun x ↦ κ₀ * t.leadingWord π γ x :=
-  ⟨.leading t γ, DressedLoopForm.isDressed_leading π hb₀ hb hins, fun x _ ↦ by simp⟩
+  ⟨.leading t γ, DressedLoopForm.isDressed_leading π hb₀ hb hdev hins, fun x _ ↦ by simp⟩
 
 end CoreLean.WilsonLoop
