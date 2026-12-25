@@ -531,16 +531,17 @@ the estimate for the old volume `m + 1` (`ComparisonScales.oldComponentFactor_le
 
 The constants are fields, fixed for the sequence as in the source.  They are not yet tied to the
 quantities `StoppingQuantities.remainderSum`, `StoppingQuantities.insertionTotal`,
-`StoppingQuantities.largeFieldWeight` and `StoppingTermEstimates.historyConstant`,
-`StoppingTermEstimates.weightConstant`, `StoppingTermEstimates.historyCoefficient` of the stopping
+`StoppingQuantities.largeFieldWeight` and the constants `LargeFieldConstants` of the stopping
 step: in `RGConstruction.HasStoppingTermEstimates` these are existential for each torus size and
-level, and tying them is the next step of the statement.
+level, and tying them is the next step of the statement (for the constants `C_P`, `C_w`, `B_h`,
+the one equation `B.toLargeFieldConstants = S.toLargeFieldConstants`).
 
 For general stopping steps the pair estimates include every matched pair when `K' ≤ m`.
 As for `StoppingTerms`, the terms are existential.
 With one term per run and odd `L ≥ 3`, the bounds then say only that `|W_K| ≤ C` and
 `|W_{K+1} - W_K| ≤ 2 C a_K` for `K` large (see `TwoRunTerms`), as in `TwoRunBounds`. -/
-structure TwoRunTermBounds (W : ℕ → ℂ) (L : ℕ) (stopStep : ℕ → ℕ) where
+structure TwoRunTermBounds (W : ℕ → ℂ) (L : ℕ) (stopStep : ℕ → ℕ)
+    extends LargeFieldConstants where
   /-- The exponents of the comparison. -/
   scales : ComparisonScales
   /-- The constant `C` of `eq:cauchy-sequence`. -/
@@ -558,20 +559,8 @@ structure TwoRunTermBounds (W : ℕ → ℂ) (L : ℕ) (stopStep : ℕ → ℕ) 
   remainderSum : ℝ
   /-- `I_*(𝒞)` ([WL] `eq:insertion-total`, `lem:term-bound`). -/
   insertionTotal : ℝ
-  /-- The constant `C_P` of the history volumes ([WL] `prop:large-field-weight`). -/
-  historyConstant : ℝ
   /-- `δ̄_LF` ([WL] `prop:large-field-weight`). -/
   largeFieldWeight : ℝ
-  /-- `C_P ≥ 2` ([WL] `sec:large-field-weight`). -/
-  two_le_historyConstant : 2 ≤ historyConstant
-  /-- The constant `C_w = C_fam + 1` of the attached weights ([WL] `eq:attached-weight`). -/
-  weightConstant : ℝ
-  /-- `C_w ≥ 1` ([WL] `eq:attached-weight`). -/
-  one_le_weightConstant : 1 ≤ weightConstant
-  /-- The coefficient `B_h` of the history volumes in [WL] `prop:large-field-weight`. -/
-  historyCoefficient : ℝ
-  /-- `B_h ≥ C_P + C_w + C_fam + 3` with `C_fam = C_w - 1` ([WL] `eq:attached-weight`). -/
-  add_le_historyCoefficient : historyConstant + 2 * weightConstant + 2 ≤ historyCoefficient
   /-- `e^{B_E + I_*} (1 + δ̄_LF) ≤ C`: the bound of `thm:uniform-bound` is at most `C`. -/
   exp_mul_le_const : Real.exp (remainderSum + insertionTotal) * (1 + largeFieldWeight) ≤ const
   /-- Matched terms with the pair bounds of [WL] `sec:cauchy-proof` at `⌊H/2⌋`,
@@ -589,20 +578,6 @@ structure TwoRunTermBounds (W : ℕ → ℂ) (L : ℕ) (stopStep : ℕ → ℕ) 
 namespace TwoRunTermBounds
 
 variable {W : ℕ → ℂ} {L : ℕ} {stopStep : ℕ → ℕ} (B : TwoRunTermBounds W L stopStep)
-
-/-- `C_P ≥ 1`, the form in which `lem:term-bound` and `lem:old-component` use it. -/
-theorem one_le_historyConstant : 1 ≤ B.historyConstant :=
-  one_le_two.trans B.two_le_historyConstant
-
-/-- `C_P ≤ B_h`, for the first bound of [WL] `lem:old-component`. -/
-theorem historyConstant_le_historyCoefficient : B.historyConstant ≤ B.historyCoefficient := by
-  linarith [B.one_le_weightConstant, B.add_le_historyCoefficient]
-
-/-- `C_P + C_w ≤ B_h + 1`, for the second bound of [WL] `lem:old-component`
-(`B_h - C_w ≥ C_P`). -/
-theorem historyConstant_add_weightConstant_le :
-    B.historyConstant + B.weightConstant ≤ B.historyCoefficient + 1 := by
-  linarith [B.one_le_weightConstant, B.add_le_historyCoefficient]
 
 /-- The constant `C` is nonnegative, if `δ̄_LF ≥ 0`. -/
 theorem const_nonneg (hδ : 0 ≤ B.largeFieldWeight) : 0 ≤ B.const :=
@@ -626,8 +601,7 @@ def toTwoRunBounds (k : ℕ) (hk : ∀ K, k ≤ K → B.scales.youngDepth K ≤ 
   physicalQuotient K hK := by
     obtain ⟨R, hTA, hTB, hLA, hLB, h₀, hy, hη⟩ :=
       B.exists_twoRunTerms K (le_trans (le_max_left _ _) hK)
-    have hδ := hLA.nonneg
-      (zero_le_one.trans (B.one_le_historyConstant.trans B.historyConstant_le_historyCoefficient))
+    have hδ := hLA.nonneg B.historyCoefficient_nonneg
     have hC := B.const_nonneg hδ
     let c := min B.decay ((B.historyConstant - 1) / 2)
     have hconst : B.const ≤ 2 * B.const +

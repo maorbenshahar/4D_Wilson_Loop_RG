@@ -47,6 +47,9 @@ labelled terms, and the latter follows from it.
 * `StoppingTerms.totalMass`, `StoppingTerms.numerator`: the mass `Z = ∑_ℓ Z_ℓ` and the numerator
   `N = ∑_ℓ Z_ℓ ⟨Ŵ_ℓ⟩_ℓ` of the terms ([WL] `sec:large-field-comparison`).
 * `StoppingTerms.oldComponentFactor`: the factor of the two bounds of [WL] `lem:old-component`.
+* `CoreLean.WilsonLoop.LargeFieldConstants`: the constants `C_P`, `C_w`, `B_h` of the large-field
+  weights with their inequalities ([WL] `eq:attached-weight`, `app:constants`), shared by the
+  estimates at the stopping step and the bounds on two runs.
 * `CoreLean.WilsonLoop.RGConstruction.StoppingTermEstimates`,
   `CoreLean.WilsonLoop.RGConstruction.HasStoppingTermEstimates`: the estimates at the stopping step
   of an RG construction with the labelled terms.
@@ -685,34 +688,16 @@ theorem summable_and_tsum_indicator_norm_le {B I Cw Bh CP δ p : ℝ} (hT : T.Te
 
 end StoppingTerms
 
-/-! ### The estimates at the stopping step with the labelled terms -/
+/-! ### The constants of the large-field weights -/
 
-namespace RGConstruction
-
-variable {N : ℕ} {G : GaugeGroup N} {L : ℕ} [NeZero L] [CompactSpace G.carrier]
-  (rg : RGConstruction G L)
-
-/-- **The estimates at the stopping step with the labelled terms** ([WL] §8 and the proof of
-`prop:nonvanishing`) of an RG construction, at the torus size `m_T` and the level `q`: the
-quantities of the stopping step (`StoppingQuantities`), the constant `C_P` of the history volumes,
-the constant `C_w` of the attached weights (`eq:attached-weight`) and the coefficient `B_h` of
-`prop:large-field-weight`, such that for every ensemble `𝒞` at the level `q ≥ q_♯(c_𝒞, ḡ)` with
-admissible loops and every `K > j_q` the renormalised expectation `W_K(𝒞)` has labelled terms at the
-stopping step (`StoppingTerms`, [WL] `thm:stopping-identity`) with
-
-* the bounds of `lem:term-bound` with `B = B_E(𝒞)`, `I = I_*(𝒞)` and `C_w`
-  (`StoppingTerms.TermBound`);
-* the bound of `prop:large-field-weight` with `B_h` and `δ = δ̄_LF`
-  (`StoppingTerms.LargeFieldWeight`);
-* if the loops have small diameter and `h_y(ḡ) P_q(Cᵢ)² ≤ m_G`, the bound of the leading words on
-  `ℓ₀` by `∑ᵢ c_{πᵢ} h_y(ḡ) P_q(Cᵢ)²` (`StoppingTerms.LeadingWordBound`; `lem:flat-holonomy` at
-  the background with `y(Cᵢ) ≤ c_{πᵢ} h_y(ḡ) P_q(Cᵢ)²`, `eq:nonvanishing-quantities`).
-
-The labelled terms are existential (see `StoppingTerms`); `I_*(𝒞)` is the source's quantity with
-the distance `d_×` replaced by its lower bound `a_{K'}` (`StoppingQuantities`). -/
-structure StoppingTermEstimates (Λstar : ℝ) (mT q : ℕ)
-    extends rg.StoppingQuantities Λstar mT q where
-  /-- The constant `C_P ≥ 2` of the history volumes ([WL] `prop:large-field-weight`,
+/-- **The constants of the large-field weights** ([WL] `sec:large-field-weight`,
+`eq:attached-weight`, Appendix `app:constants`): the constant `C_P ≥ 2` of the history volumes, the
+constant `C_w = C_fam + 1 ≥ 1` of the attached weights `ω_A(X) = e^{C_w P(X)}`, and the coefficient
+`B_h ≥ C_P + C_w + C_fam + 3` of the history volumes in `prop:large-field-weight`.  Both the
+estimates at the stopping step (`RGConstruction.StoppingTermEstimates`) and the bounds on two runs
+(`TwoRunTermBounds`) carry them. -/
+structure LargeFieldConstants where
+  /-- The constant `C_P` of the history volumes ([WL] `prop:large-field-weight`,
   Appendix `app:constants`). -/
   historyConstant : ℝ
   /-- `C_P ≥ 2` ([WL] `sec:large-field-weight`). -/
@@ -727,6 +712,69 @@ structure StoppingTermEstimates (Λstar : ℝ) (mT q : ℕ)
   /-- `B_h ≥ C_P + C_w + C_fam + 3` with `C_fam = C_w - 1` ([WL] `eq:attached-weight`: "We use
   `B_h ≥ C_P + C_w + C_fam + 3` in Proposition `prop:large-field-weight`"). -/
   add_le_historyCoefficient : historyConstant + 2 * weightConstant + 2 ≤ historyCoefficient
+
+namespace LargeFieldConstants
+
+variable (C : LargeFieldConstants)
+
+/-- `C_P ≥ 1`, the form in which `lem:term-bound` and `lem:old-component` use it. -/
+theorem one_le_historyConstant : 1 ≤ C.historyConstant :=
+  one_le_two.trans C.two_le_historyConstant
+
+/-- `C_w ≥ 0`. -/
+theorem weightConstant_nonneg : 0 ≤ C.weightConstant :=
+  zero_le_one.trans C.one_le_weightConstant
+
+/-- `B_h - C_w ≥ C_P`, the inequality of [WL] `lem:old-component`. -/
+theorem historyConstant_add_weightConstant_le_historyCoefficient :
+    C.historyConstant + C.weightConstant ≤ C.historyCoefficient := by
+  linarith [C.one_le_weightConstant, C.add_le_historyCoefficient]
+
+/-- `C_w ≤ B_h`: the attached weights are admissible in [WL] `prop:large-field-weight`. -/
+theorem weightConstant_le_historyCoefficient : C.weightConstant ≤ C.historyCoefficient := by
+  linarith [C.historyConstant_add_weightConstant_le_historyCoefficient, C.two_le_historyConstant]
+
+/-- `C_P ≤ B_h`, for the first bound of [WL] `lem:old-component`. -/
+theorem historyConstant_le_historyCoefficient : C.historyConstant ≤ C.historyCoefficient := by
+  linarith [C.historyConstant_add_weightConstant_le_historyCoefficient, C.weightConstant_nonneg]
+
+/-- `C_P + C_w ≤ B_h + 1`, for the second bound of [WL] `lem:old-component`. -/
+theorem historyConstant_add_weightConstant_le :
+    C.historyConstant + C.weightConstant ≤ C.historyCoefficient + 1 := by
+  linarith [C.historyConstant_add_weightConstant_le_historyCoefficient]
+
+/-- `B_h ≥ 0`. -/
+theorem historyCoefficient_nonneg : 0 ≤ C.historyCoefficient :=
+  C.weightConstant_nonneg.trans C.weightConstant_le_historyCoefficient
+
+end LargeFieldConstants
+
+/-! ### The estimates at the stopping step with the labelled terms -/
+
+namespace RGConstruction
+
+variable {N : ℕ} {G : GaugeGroup N} {L : ℕ} [NeZero L] [CompactSpace G.carrier]
+  (rg : RGConstruction G L)
+
+/-- **The estimates at the stopping step with the labelled terms** ([WL] §8 and the proof of
+`prop:nonvanishing`) of an RG construction, at the torus size `m_T` and the level `q`: the
+quantities of the stopping step (`StoppingQuantities`) and the constants `C_P`, `C_w`, `B_h` of the
+large-field weights (`LargeFieldConstants`), such that for every ensemble `𝒞` at the level
+`q ≥ q_♯(c_𝒞, ḡ)` with admissible loops and every `K > j_q` the renormalised expectation `W_K(𝒞)`
+has labelled terms at the stopping step (`StoppingTerms`, [WL] `thm:stopping-identity`) with
+
+* the bounds of `lem:term-bound` with `B = B_E(𝒞)`, `I = I_*(𝒞)` and `C_w`
+  (`StoppingTerms.TermBound`);
+* the bound of `prop:large-field-weight` with `B_h` and `δ = δ̄_LF`
+  (`StoppingTerms.LargeFieldWeight`);
+* if the loops have small diameter and `h_y(ḡ) P_q(Cᵢ)² ≤ m_G`, the bound of the leading words on
+  `ℓ₀` by `∑ᵢ c_{πᵢ} h_y(ḡ) P_q(Cᵢ)²` (`StoppingTerms.LeadingWordBound`; `lem:flat-holonomy` at
+  the background with `y(Cᵢ) ≤ c_{πᵢ} h_y(ḡ) P_q(Cᵢ)²`, `eq:nonvanishing-quantities`).
+
+The labelled terms are existential (see `StoppingTerms`); `I_*(𝒞)` is the source's quantity with
+the distance `d_×` replaced by its lower bound `a_{K'}` (`StoppingQuantities`). -/
+structure StoppingTermEstimates (Λstar : ℝ) (mT q : ℕ)
+    extends rg.StoppingQuantities Λstar mT q, LargeFieldConstants where
   /-- The labelled terms at the stopping step with their estimates ([WL] `thm:stopping-identity`,
   `lem:term-bound`, `prop:large-field-weight`, and the bound of the leading words in the proof of
   `prop:nonvanishing`). -/
@@ -746,11 +794,6 @@ def HasStoppingTermEstimates (Λstar : ℝ) : Prop :=
   ∀ mT q : ℕ, 1 ≤ mT + q → Nonempty (rg.StoppingTermEstimates Λstar mT q)
 
 variable {rg} {Λstar : ℝ} {mT q : ℕ}
-
-/-- `C_w ≤ B_h`: the attached weights are admissible in [WL] `prop:large-field-weight`. -/
-theorem StoppingTermEstimates.weightConstant_le_historyCoefficient
-    (S : rg.StoppingTermEstimates Λstar mT q) : S.weightConstant ≤ S.historyCoefficient := by
-  linarith [S.two_le_historyConstant, S.one_le_weightConstant, S.add_le_historyCoefficient]
 
 /-- The estimates with the labelled terms give the estimates at the stopping step: the
 convex combination is `StoppingTerms.toStoppingCombination`, and the lower bound of its term `ℓ₀`
