@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BondLogDeviation
 public import CoreLean.WilsonLoop.Core.DeviationBlockBounds
 public import CoreLean.WilsonLoop.GaugeGroup.UnitaryLogarithm
 
@@ -20,8 +21,9 @@ these bonds, hence farther than `ϑ_n` from `V^{(n)}`, and the coordinates `B̃`
 * `HistoryTests.DeviationTestSetting.exists_lt_bondDeviation`: a bond of `(□'^{∼2})^*` at which
   `‖V_n(b) V^{(n)}(b)⁻¹ - id‖ > ϑ_n`.
 * `HistoryTests.DeviationTestSetting.sq_vartheta_div_lt`: `eq:deviation-size`.
-* General lemmas: `isSelfAdjoint_bondLog`, `bondDeviation_le_ofReal_norm_bondLog` (below the
-  radius `1` the coordinate `B̃(b)` is a self-adjoint logarithm, with `‖e^{iB̃(b)} - 1‖ ≤ ‖B̃(b)‖`),
+* General lemmas: `isSelfAdjoint_bondLog` (with `bondDeviation_le_ofReal_norm_bondLog` of
+  `Core/BondLogDeviation`, below the radius `1` the coordinate `B̃(b)` is a self-adjoint
+  logarithm, with `‖e^{iB̃(b)} - 1‖ ≤ ‖B̃(b)‖`),
   `norm_sq_le_mul_hs2` and `hs2_eq_re_ntr_mul_self` (`|X|² = tr X² ≥ ‖X‖² / N` for `X`
   self-adjoint).
 
@@ -85,15 +87,6 @@ skew-adjoint (`isSelfAdjoint_neg_I_smul_logM`). -/
 theorem isSelfAdjoint_bondLog (h : bondDeviation V W b < 1) : IsSelfAdjoint (bondLog V W b) := by
   rw [bondDeviation_eq_ofReal, ENNReal.ofReal_lt_one] at h
   exact isSelfAdjoint_neg_I_smul_logM (G.unitary _ (Subtype.prop _)) h
-
-/-- **The deviation at a bond is at most the norm of its coordinate, below the deviation `1`**
-(Core, `lem:logarithm`(i), (iii): `‖e^{iX} - 1‖ ≤ ‖X‖` for `X` self-adjoint): there `bondLog` is a
-logarithm of `V(b) W(b)⁻¹` (`norm_sub_one_le_norm_logM`). -/
-theorem bondDeviation_le_ofReal_norm_bondLog (h : bondDeviation V W b < 1) :
-    bondDeviation V W b ≤ ENNReal.ofReal ‖bondLog V W b‖ := by
-  rw [bondDeviation_eq_ofReal, ENNReal.ofReal_lt_one] at h
-  rw [bondDeviation_eq_ofReal, norm_bondLog_eq_norm_logM]
-  exact ENNReal.ofReal_le_ofReal (norm_sub_one_le_norm_logM (G.unitary _ (Subtype.prop _)) h)
 
 end BondLog
 
