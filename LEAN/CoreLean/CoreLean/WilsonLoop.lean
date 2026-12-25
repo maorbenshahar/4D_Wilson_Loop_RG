@@ -283,6 +283,7 @@ public import CoreLean.WilsonLoop.Core.CentralJacobian
 public import CoreLean.WilsonLoop.Core.ChainAtMomentum
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.ChainAverageStencil
+public import CoreLean.WilsonLoop.Core.ChainCutSource
 public import CoreLean.WilsonLoop.Core.ChainDomains
 public import CoreLean.WilsonLoop.Core.ChainGaugeParameter
 public import CoreLean.WilsonLoop.Core.ChainGauged
@@ -966,6 +967,7 @@ public import CoreLean.WilsonLoop.Core.LieCCompression
 public import CoreLean.WilsonLoop.Core.LieForm
 public import CoreLean.WilsonLoop.Core.LieFormAnalytic
 public import CoreLean.WilsonLoop.Core.LieFormExtendByZero
+public import CoreLean.WilsonLoop.Core.LieValuedAverages
 public import CoreLean.WilsonLoop.Core.LinearAverageOne
 public import CoreLean.WilsonLoop.Core.LinearGauge
 public import CoreLean.WilsonLoop.Core.LinearGaugeIdentities
