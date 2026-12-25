@@ -24,11 +24,9 @@ when `B₆r` is.
   `B₆r ≤ c/4` has a principal admissible transformation with values in `G` at the real rows.  This
   discharges `DomainSeq.IsSupportBackgroundBase.principalAdmissibleTransformation_mem` at the bases
   which have upstream's chart condition at `α` with `L²α ≤ c`, on the polydisc `‖B‖_∞ ≤ r` with
-  `B₆r ≤ c/4`; not at every base of `HasSupportBackgroundField`.  At the bases of the members the
-  chart condition is to come from the bounds of `𝔘_W(a^v_0)` (upstream's
-  `determiningBlock_chart_plaquettes_local`: the plaquettes which it reads lie in
-  `W ∩ Ω_{j-1}`), with `L²a^v_0 ≤ c`; and `B₆r ≤ c/4` with `r = C_dε`, `C'_dε ≤ a^v_1`, from
-  `B₆C_d a^v_1 ≤ C'_d c/4`.
+  `B₆r ≤ c/4`; not at every base of `HasSupportBackgroundField`.  There the field is proved
+  from upstream's moved minimiser (`IsSupportLandauChart.principalAdmissibleTransformation_mem`),
+  in the proof of `MinimiserConstants.eventually_hasSupportBackgroundField`.
 
 ## References
 

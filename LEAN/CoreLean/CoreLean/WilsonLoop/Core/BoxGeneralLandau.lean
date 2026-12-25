@@ -26,8 +26,10 @@ to `e^{ia₀𝔸_0}` there, with the bounds `eq:box-landau` of `𝔸_0` on `Z''_
 * **The numbers.**  The numbers of the part (i) (`MinimiserConstants.IsBoxGeneralConstants`) remain
   such when `c₁₀` is made smaller and `C₁₄` larger (`IsBoxGeneralConstants.mono`), so that one pair
   serves both parts, as in the Core.
-* **The background field on a support** is a hypothesis, `HasSupportBackgroundField`
-  (`thm:background-field` with `thm:support`), as in the other uses of the theorem.
+* **The background field on a support** enters as `HasSupportBackgroundField`
+  (`thm:background-field` with `thm:support`) at the given numbers, as in the other uses of the
+  theorem.  It is proved for the numbers of `thm:minimiser` beyond thresholds
+  (`MinimiserConstants.eventually_hasSupportBackgroundField` in `SupportMovedMinimiserExists`).
 * **The continuation.**  `U^r_0` is a field on `X`.  The statement is about every field of the torus
   which continues it: the averages on the bonds in `Λ_X`, the gauge transformation and `𝔸_0` read
   `U^r_0` in `Λ_X` only.

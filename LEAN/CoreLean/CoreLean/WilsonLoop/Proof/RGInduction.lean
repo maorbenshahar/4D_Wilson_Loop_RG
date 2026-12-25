@@ -731,9 +731,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @RetainedVariational.isLandauUniqueOn_of_retainedPlaquetteCriticalSupportedConclusion
   have _ := @RetainedVariational.IsLandauFamilyOn.supportedMinimalField
   have _ := @DomainSeq.supportMovedConfig_eq
-  -- the theorem on the supports of the sequences with its numbers, and at one base the moved
+  -- the theorem on the supports of the sequences for its numbers, and at one base the moved
   -- configuration at the rows `(1/i) log(V V₀⁻¹)` of two data is minimal for `V`
-  have _ := @HasSupportBackgroundField
+  have _ := @MinimiserConstants.eventually_hasSupportBackgroundField
   have _ := @HasSupportBackgroundField.isSupportBackgroundBase
   -- a continuation with the bounds of lem:base-setting, by a field close to the base in the
   -- layer `0` (lem:support-continuation)

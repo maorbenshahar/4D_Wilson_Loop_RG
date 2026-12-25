@@ -21,7 +21,9 @@ sequences of domains of this folder: there are numbers `K` of `thm:minimiser` an
 * `CoreLean.WilsonLoop.MinimiserConstants.eventually_hasSupportMovedMinimiser`:
   `HasSupportMovedMinimiser` holds in the regime of `thm:minimiser`, for all `Kd` with a large
   constant `B₆` and then a large `C'_d`.
-* `CoreLean.WilsonLoop.MinimiserConstants.eventually_exists_hasSupportMovedMinimiser`: so there are
+* `CoreLean.WilsonLoop.MinimiserConstants.eventually_hasSupportBackgroundField`: so does
+  `HasSupportBackgroundField` (`thm:background-field` on the supports), for the same `Kd`.
+* `CoreLean.WilsonLoop.MinimiserConstants.eventually_exists_hasSupportMovedMinimiser`: there are
   such `Kd`, for every `C_d ≥ 1`.
 
 ## Implementation notes
@@ -179,6 +181,21 @@ theorem exists_isSupportBackgroundBase [ConnectedSpace G.carrier] (hr : G.IsLogR
     · exact (mul_nonpos_of_nonneg_of_nonpos (by linarith) h₀).trans ha₅.le
     · nlinarith
 
+/-- There are numbers of `thm:background-field` with given `C_d ≥ 1` and `B₆ ≥ 0` and with `C'_d`
+beyond a given bound. -/
+theorem BackgroundFieldNumbers.exists_le_Cd' {Cd B₆ : ℝ} (hCd : 1 ≤ Cd) (hB₆ : 0 ≤ B₆) (c : ℝ) :
+    ∃ Kd : BackgroundFieldNumbers, Kd.Cd = Cd ∧ Kd.B₆ = B₆ ∧ c ≤ Kd.Cd' :=
+  ⟨{  Cd := Cd
+      Cd' := max (1 + 4 * Cd) c
+      Ccf := 1
+      B₆ := B₆
+      B₆' := 0
+      one_le_Cd := hCd
+      one_add_four_mul_Cd_le := le_max_left _ _
+      Ccf_pos := one_pos
+      B₆_nonneg := hB₆
+      B₆'_nonneg := le_rfl }, rfl, rfl, le_max_right _ _⟩
+
 namespace MinimiserConstants
 
 /-- **`HasSupportMovedMinimiser` holds in the regime of `thm:minimiser`** (Core,
@@ -204,9 +221,22 @@ theorem eventually_hasSupportMovedMinimiser [ConnectedSpace G.carrier] (hr : G.I
     _ ≤ |Cd| * K.a₁v := mul_le_mul (hCd.trans (le_abs_self _)) hε' (by positivity) (abs_nonneg _)
     _ ≤ _ := h2
 
+/-- **`thm:background-field` holds on the supports in the regime of `thm:minimiser`** (Core,
+`thm:background-field`(ii), (iii), `thm:support`): `HasSupportBackgroundField` for the same numbers
+`Kd` as in `eventually_hasSupportMovedMinimiser` and all numbers of `thm:propagators`.  So it is not
+a hypothesis at these numbers. -/
+theorem eventually_hasSupportBackgroundField [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
+    (hG : G.LieInput) (hL : 3 ≤ L) :
+    ∃ B₀ : ℝ, ∀ᶠ K in orbitRegime L hr hG, ∀ Cd B : ℝ, ∃ c : ℝ,
+      ∀ Kd : BackgroundFieldNumbers, Kd.Cd ≤ Cd → B₀ ≤ Kd.B₆ → Kd.B₆ ≤ B → c ≤ Kd.Cd' →
+        ∀ Pn : PropagatorNumbers L K.R₂, HasSupportBackgroundField K hr hG Pn Kd :=
+  (eventually_hasSupportMovedMinimiser hr hG hL).imp fun _ h ↦ h.mono fun _ hK Cd B ↦
+    (hK Cd B).imp fun _ hc Kd h₁ h₂ h₃ h₄ ↦ (hc Kd h₁ h₂ h₃ h₄).hasSupportBackgroundField
+
 /-- **The numbers of `lem:support-moved-minimiser` exist** (Core): for every `C_d ≥ 1` and the
 numbers `K` of the regime of `thm:minimiser`, there are numbers `Kd` with this `C_d` at which
-`HasSupportMovedMinimiser` holds. -/
+`HasSupportMovedMinimiser` holds.  Where `Kd` is shared with other results, use
+`eventually_hasSupportMovedMinimiser`, which is about all `Kd` in a range. -/
 theorem eventually_exists_hasSupportMovedMinimiser [ConnectedSpace G.carrier]
     (hr : G.IsLogRadius r) (hG : G.LieInput) (hL : 3 ≤ L) {Cd : ℝ} (hCd : 1 ≤ Cd) :
     ∀ᶠ K in orbitRegime L hr hG,
@@ -214,18 +244,8 @@ theorem eventually_exists_hasSupportMovedMinimiser [ConnectedSpace G.carrier]
   obtain ⟨B₀, h⟩ := eventually_hasSupportMovedMinimiser (G := G) hr hG hL
   refine h.mono fun K hK ↦ ?_
   obtain ⟨c, hc⟩ := hK Cd (max B₀ 0)
-  let Kd : BackgroundFieldNumbers :=
-    { Cd := Cd
-      Cd' := max (1 + 4 * Cd) c
-      Ccf := 1
-      B₆ := max B₀ 0
-      B₆' := 0
-      one_le_Cd := hCd
-      one_add_four_mul_Cd_le := le_max_left _ _
-      Ccf_pos := one_pos
-      B₆_nonneg := le_max_right _ _
-      B₆'_nonneg := le_rfl }
-  exact ⟨Kd, rfl, hc Kd le_rfl (le_max_left _ _) le_rfl (le_max_right _ _)⟩
+  obtain ⟨Kd, h₁, h₂, h₃⟩ := BackgroundFieldNumbers.exists_le_Cd' hCd (le_max_right B₀ 0) c
+  exact ⟨Kd, h₁, hc Kd h₁.le (h₂ ▸ le_max_left _ _) h₂.le h₃⟩
 
 end MinimiserConstants
 

@@ -26,7 +26,8 @@ Dirichlet domain `W°`, the inner domain of `W`, at the gauge field `U₀` on `W
 Here (ii) is formed with the Dirichlet domain `W ∪ 𝒵` (a support of the new sequence,
 `Label.AreSmallOld.chainNewUnionSupport`) and the set `𝒩 = W⁺ ∪ 𝒵`, on which `U_n` is given, as
 (i) is with the Dirichlet domain `𝒴 ∩ W` and `𝒩 = W⁺`.  `thm:background-field` on the support
-(`HasSupportBackgroundField`) then applies once
+(`HasSupportBackgroundField`, proved in the regime of `thm:minimiser` by
+`MinimiserConstants.eventually_hasSupportBackgroundField`) then applies once
 
 * the new sequence fits the numbers of `thm:minimiser`, with the block size `M ≥ M_c` and the
   separation `27`;

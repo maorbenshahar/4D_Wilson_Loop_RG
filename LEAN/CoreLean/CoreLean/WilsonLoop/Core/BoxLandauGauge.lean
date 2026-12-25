@@ -37,6 +37,10 @@ with `(U^r_0)^{u_0} = e^{ia₀𝔸_0}` on the bonds in `Λ` (`thm:minimiser`(ii)
 * `CoreLean.WilsonLoop.HasSupportBackgroundField.exists_boxLandauProperty`: `prop:box-general`(iii)
   for a pair of regions.
 
+Both are about numbers at which `HasSupportBackgroundField` holds.  It is proved for the numbers of
+`thm:minimiser` beyond thresholds (`MinimiserConstants.eventually_hasSupportBackgroundField` in
+`SupportMovedMinimiserExists`).
+
 ## References
 
 * Core, `prop:box-general`(iii), `eq:box-landau`, `prop:comparison`(i), `lem:two-minimisers`(i),

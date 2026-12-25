@@ -13,12 +13,18 @@ of `thm:propagators`, numbers `Kd` at which `lem:support-moved-minimiser` holds,
 and numbers of `prop:free-data` and `prop:box-general`.  Each of these hypotheses holds at some
 numbers.  Here they hold at the same numbers, so the proposition holds without them.
 
+The Core has one tuple of numbers `Kd` for the chain, `prop:box-general` and `prop:box-pair`.  So
+the main theorem is about all `Kd` in a range, and all the numbers of the box.
+
 ## Main statements
 
-* `CoreLean.WilsonLoop.MinimiserConstants.eventually_exists_boxPairNumbers`: the hypotheses hold
-  together in the regime of `thm:minimiser`, for every large block size `M_c`.
-* `CoreLean.WilsonLoop.MinimiserConstants.eventually_exists_boxPairProperty`: **`prop:box-pair`**
-  in this regime.
+* `CoreLean.WilsonLoop.MinimiserConstants.eventually_exists_boxPairNumbers`: the hypotheses on `K`
+  and `M_c` hold together in the regime of `thm:minimiser`, for every large block size `M_c`.
+* `CoreLean.WilsonLoop.MinimiserConstants.eventually_exists_isBoxPairConstants`:
+  **`prop:box-pair`** in this regime, for all `Kd` with a large `B₆` and then a large `C'_d`, all
+  large block sizes and all numbers of the box.
+* `CoreLean.WilsonLoop.MinimiserConstants.eventually_exists_boxPairProperty`: so there are numbers
+  for which it holds.
 
 ## References
 
@@ -36,45 +42,54 @@ namespace CoreLean.WilsonLoop.MinimiserConstants
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
   [ConnectedSpace G.carrier] {L : ℕ} {r : ℝ}
 
-/-- **The hypotheses of `prop:box-pair` on the numbers hold together** (Core): for the numbers `K`
+/-- **The hypotheses of `prop:box-pair` on `K` and `M_c` hold together** (Core): for the numbers `K`
 of `thm:minimiser` beyond thresholds, the conclusion of that theorem holds, there are numbers of
-`thm:propagators` and numbers `Kd` at which `lem:support-moved-minimiser` holds, and for every large
-block size `M_c` there are numbers of `prop:free-data` and `prop:box-general`. -/
+`thm:propagators`, and for every large block size `M_c` there are numbers of `prop:free-data` and
+`prop:box-general`. -/
 theorem eventually_exists_boxPairNumbers (hr : G.IsLogRadius r) (hG : G.LieInput) (hL : 28 ≤ L) :
     ∀ᶠ K in orbitRegime L hr hG, K.IsMinimalOrbit hr hG ∧ Nonempty (PropagatorNumbers L K.R₂) ∧
-      (∃ Kd, HasSupportMovedMinimiser K hr hG Kd) ∧
       ∀ᶠ eMc in atTop, L * K.R₂ * K.M₁ ≤ L ^ eMc ∧ Nonempty (K.BoxConstants hr hG eMc) := by
-  filter_upwards [eventually_isMinimalOrbit,
-    eventually_exists_hasSupportMovedMinimiser hr hG (by omega) le_rfl,
-    eventually_nonempty_boxConstants hL,
-    eventually_holds ⟨0, L * (20 + 5 * (21 * L)) + 6, 1, fun _ _ ↦ one_pos⟩]
-    with K h₁ ⟨Kd, _, h₂⟩ h₃ h₄
-  exact ⟨h₁, ⟨⟨21 * L, le_rfl, h₄.R₀_le⟩⟩, ⟨Kd, h₂⟩, (K.eventually_le_blockSize _).and h₃⟩
+  filter_upwards [eventually_isMinimalOrbit, eventually_nonempty_boxConstants hL,
+    eventually_holds ⟨0, L * (20 + 5 * (21 * L)) + 6, 1, fun _ _ ↦ one_pos⟩] with K h₁ h₂ h₃
+  exact ⟨h₁, ⟨⟨21 * L, le_rfl, h₃.R₀_le⟩⟩, (K.eventually_le_blockSize _).and h₂⟩
 
-/-- **`prop:box-pair` in the regime of `thm:minimiser`** (Core, the box at a pair): for the numbers
-`K` of `thm:minimiser` beyond thresholds there are numbers `Kd` of `lem:support-moved-minimiser`,
-and for every large block size `M_c` there are numbers `b` of the box, such that the conclusion of
-`prop:box-pair` holds with constants `c₁₀'`, `c₁₄` and `C₂₄`
+/-- **`prop:box-pair` in the regime of `thm:minimiser`** (Core, the box at a pair): there is a
+constant `B₀` such that for the numbers `K` of `thm:minimiser` beyond thresholds and all `Kd` with
+bounded `C_d` and `B₀ ≤ B₆ ≤ B` and with a large enough `C'_d`, the numbers at which
+`lem:support-moved-minimiser` holds (`eventually_hasSupportMovedMinimiser`), the conclusion of
+`prop:box-pair` holds for every block size `M_c ≥ L R₂ M₁` and all numbers `b` of the box, with
+constants `c₁₀'`, `c₁₄` and `C₂₄`
 (`HasSupportMovedMinimiser.exists_boxPairProperty`, which explains the conditions). -/
-theorem eventually_exists_boxPairProperty (hr : G.IsLogRadius r) (hG : G.LieInput) (hL28 : 28 ≤ L) :
+theorem eventually_exists_isBoxPairConstants (hr : G.IsLogRadius r) (hG : G.LieInput)
+    (hL : 28 ≤ L) :
+    ∃ B₀ : ℝ, ∀ᶠ K in orbitRegime L hr hG, ∀ Cd B : ℝ, ∃ c : ℝ,
+      ∀ Kd : BackgroundFieldNumbers, Kd.Cd ≤ Cd → B₀ ≤ Kd.B₆ → Kd.B₆ ≤ B → c ≤ Kd.Cd' →
+        HasSupportMovedMinimiser K hr hG Kd ∧
+          ∀ eMc : ℕ, L * K.R₂ * K.M₁ ≤ L ^ eMc → ∀ b : K.BoxConstants hr hG eMc,
+            ∃ c₁₀' c₁₄ C₂₄ : ℝ, 0 < c₁₀' ∧ c₁₀' ≤ b.c₁₀ ∧ 0 < c₁₄ ∧ 1 ≤ C₂₄ ∧
+              K.IsBoxPairConstants hr hG Kd eMc b.c₉ b.B₈ c₁₀' c₁₄ C₂₄ := by
+  obtain ⟨B₀, h⟩ := eventually_hasSupportMovedMinimiser (G := G) hr hG (L := L) (by omega)
+  refine ⟨B₀, ?_⟩
+  filter_upwards [h, eventually_exists_boxPairNumbers hr hG hL] with K h ⟨hK, ⟨Pn⟩, _⟩ Cd B
+  refine (h Cd B).imp fun c hc Kd h₁ h₂ h₃ h₄ ↦ ⟨hc Kd h₁ h₂ h₃ h₄, fun eMc hMc b ↦ ?_⟩
+  exact (hc Kd h₁ h₂ h₃ h₄).exists_boxPairProperty hL hK Pn hMc b.isFreeDataConstants
+    b.isBoxGeneralConstants
+
+/-- **There are numbers for which `prop:box-pair` holds** (Core): for the numbers `K` of
+`thm:minimiser` beyond thresholds there are numbers `Kd` of `lem:support-moved-minimiser`, and for
+every large block size `M_c` there are numbers `b` of the box, such that the conclusion of
+`prop:box-pair` holds.  Where `Kd` is shared with other results, use
+`eventually_exists_isBoxPairConstants`. -/
+theorem eventually_exists_boxPairProperty (hr : G.IsLogRadius r) (hG : G.LieInput) (hL : 28 ≤ L) :
     ∀ᶠ K in orbitRegime L hr hG, ∃ Kd : BackgroundFieldNumbers,
       HasSupportMovedMinimiser K hr hG Kd ∧ ∀ᶠ eMc in atTop, ∃ (b : K.BoxConstants hr hG eMc)
-      (c₁₀' c₁₄ C₂₄ : ℝ), 0 < c₁₀' ∧ c₁₀' ≤ b.c₁₀ ∧ 0 < c₁₄ ∧ 1 ≤ C₂₄ ∧
-      ∀ (C : CubeSystem) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G),
-      𝔫.UsesMinimiserConstants K hr hG eMc → eMc ≤ C.eM₂ →
-      ∀ t : RetainedGauge.TransportRule, 𝔫.𝔱 = TransportRule.ofRetained C.toScales hr hG t →
-      ∀ (n : ℕ) (ℓ : Label C n) (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
-        (hX : ℓ.IsSmallOld P.toOperationParams X),
-      ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ 5 * c₁₀' → (C.M : ℝ) ^ 5 * C.R n * ε ≤ 5 * c₁₀' →
-      C₂₄ * (C.M : ℝ) ^ 7 * ε ≤ c₁₄ → ∀ V : GField G (C.cellNum n),
-      C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) ε V →
-      ∀ (R : SignedPerm (Fin 4)) (W : Config N (C.cellNum n)), G.IsMoveOn (C.outerBonds n ℓ.ord_le
-        ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P.toOperationParams X)) V.toConfig ε W →
-      hX.BoxPairProperty hL 𝔫 R (b.c₉ * (C.M : ℝ)⁻¹ ^ 10)
-        (ℓ.boxPairCentreAt P X 𝔫 R b.c₉ b.B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) W
-          (C₂₄ * (C.M : ℝ) ^ 7 * ε) := by
-  filter_upwards [eventually_exists_boxPairNumbers hr hG hL28] with K ⟨hK, ⟨Pn⟩, ⟨Kd, hS⟩, h⟩
-  refine ⟨Kd, hS, h.mono fun eMc ⟨hMc, ⟨b⟩⟩ ↦ ⟨b, ?_⟩⟩
-  exact hS.exists_boxPairProperty hL28 hK Pn hMc b.isFreeDataConstants b.isBoxGeneralConstants
+        (c₁₀' c₁₄ C₂₄ : ℝ), 0 < c₁₀' ∧ c₁₀' ≤ b.c₁₀ ∧ 0 < c₁₄ ∧ 1 ≤ C₂₄ ∧
+          K.IsBoxPairConstants hr hG Kd eMc b.c₉ b.B₈ c₁₀' c₁₄ C₂₄ := by
+  obtain ⟨B₀, h⟩ := eventually_exists_isBoxPairConstants hr hG hL
+  filter_upwards [h, eventually_exists_boxPairNumbers hr hG hL] with K h ⟨_, _, hb⟩
+  obtain ⟨c, hc⟩ := h 1 (max B₀ 0)
+  obtain ⟨Kd, h₁, h₂, h₃⟩ := BackgroundFieldNumbers.exists_le_Cd' le_rfl (le_max_right B₀ 0) c
+  obtain ⟨hS, hc⟩ := hc Kd h₁.le (h₂ ▸ le_max_left _ _) h₂.le h₃
+  exact ⟨Kd, hS, hb.mono fun eMc ⟨hMc, ⟨b⟩⟩ ↦ ⟨b, hc eMc hMc b⟩⟩
 
 end CoreLean.WilsonLoop.MinimiserConstants
