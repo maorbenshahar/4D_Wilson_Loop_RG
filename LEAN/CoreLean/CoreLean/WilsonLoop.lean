@@ -969,6 +969,7 @@ public import CoreLean.WilsonLoop.Core.PairConeAverages
 public import CoreLean.WilsonLoop.Core.PairCurrentAnalytic
 public import CoreLean.WilsonLoop.Core.PairDirichletAverages
 public import CoreLean.WilsonLoop.Core.PairFamilies
+public import CoreLean.WilsonLoop.Core.PairFamiliesOpen
 public import CoreLean.WilsonLoop.Core.PairInvariance
 public import CoreLean.WilsonLoop.Core.PairMeanTransports
 public import CoreLean.WilsonLoop.Core.PairMove
