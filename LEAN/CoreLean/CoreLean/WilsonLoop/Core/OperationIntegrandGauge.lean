@@ -202,13 +202,13 @@ theorem operationAverageFactor_fieldAct (hℓ : t.label.Separated) (R : SignedPe
 the label which is constant on the cells of the components `𝒳`** (Core, `def:r-operation`(ii),
 `lem:r-term`), for a separated label. -/
 theorem rDecompositionWeight_fieldAct (hℓ : t.label.Separated)
-    {𝒳 : Finset (Finset (C.pi n t.label.ord_le).Idx)}
+    {S 𝒳 : Finset (Finset (C.pi n t.label.ord_le).Idx)}
     (hw : ∀ X ∈ 𝒳, ∀ j (hj : j < n), ∀ x ∈ (C.pi n t.label.ord_le).unionSites X,
       w.1 ((C.cells (j + 1) (hj.trans_le t.label.ord_le)).centre
         ((C.cells (j + 1) (hj.trans_le t.label.ord_le)).cubeOf x)) = w.1 x)
     (r : Finset (C.pi n t.label.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ) (x : t.Field) :
-    t.rDecompositionWeight P hL 𝔫 r s 𝒳 (a.fieldAct w x) =
-      t.rDecompositionWeight P hL 𝔫 r s 𝒳 x := by
+    t.rDecompositionWeight P hL 𝔫 r s S 𝒳 (a.fieldAct w x) =
+      t.rDecompositionWeight P hL 𝔫 r s S 𝒳 x := by
   unfold rDecompositionWeight
   refine congrArg₂ (· * ·) (prod_congr rfl fun X hX ↦ ?_) (prod_congr rfl fun X _ ↦ ?_)
   · exact operationGaugeFactor_fieldAct hS h (hw X hX) (r X) s x
@@ -429,7 +429,8 @@ theorem integral_density_smul_boxIntegrand_mul {g : f.RSpace P hL ρ → ℂ} (h
   have hB₀ := hT.integrable_boxIntegrand (hL := hL) (g := fun _ ↦ (1 : ℂ)) hρ
     stronglyMeasurable_const h1
   have hB₁ (q : (ρ.treatedBoxBonds P → G.carrier) × t.Field)
-      (hq : t.integrand q.2 * (t.rDecompositionWeight P hL 𝔫 r s ρ.treated q.2 : ℂ) = 0) :
+      (hq : t.integrand q.2 *
+        (t.rDecompositionWeight P hL 𝔫 r s ρ.treatable ρ.treated q.2 : ℂ) = 0) :
       t.boxIntegrand P hL 𝔫 r s ρ (fun _ ↦ (1 : ℂ)) q = 0 := by
     rw [CoreTerm.boxIntegrand, hq, zero_smul]
   generalize t.boxIntegrand P hL 𝔫 r s ρ (fun _ ↦ (1 : ℂ)) = B at hI hB₀ hB₁ ⊢
@@ -507,9 +508,9 @@ theorem boxIntegrand_resampleAct (w : ℓ⁺.gaugeGroup G)
     (hq : t.integrand (a.fieldAct (Label.RChoice.boxCut hρ hiso w) q.2) = t.integrand q.2) :
     t.boxIntegrand P hL 𝔫 r s ρ (fun _ ↦ (1 : ℂ)) (a.resampleAct hL hρ hiso w q) =
       t.boxIntegrand P hL 𝔫 r s ρ (fun _ ↦ (1 : ℂ)) q := by
-  have hdec : t.rDecompositionWeight P hL 𝔫 r s ρ.treated
+  have hdec : t.rDecompositionWeight P hL 𝔫 r s ρ.treatable ρ.treated
       (a.fieldAct (Label.RChoice.boxCut hρ hiso w) q.2) =
-        t.rDecompositionWeight P hL 𝔫 r s ρ.treated q.2 :=
+        t.rDecompositionWeight P hL 𝔫 r s ρ.treatable ρ.treated q.2 :=
     CoreTerm.rDecompositionWeight_fieldAct hS hst hℓ (fun X hX j hj x hx ↦
       Label.RChoice.boxCut_apply_centre hℓ hj (ρ.mem_region.2 ⟨X, hX, hx⟩)) r s q.2
   have hbox := Label.rBoxDensity_smul (𝔫 := 𝔫) (r := r) (s := s) hρ (fun X hX ↦
@@ -520,7 +521,7 @@ theorem boxIntegrand_resampleAct (w : ℓ⁺.gaugeGroup G)
   dsimp only
   rw [glue_resampleAct, Label.componentsWeight_smul, hbox]
   change (t.integrand (a.fieldAct (Label.RChoice.boxCut hρ hiso w) q.2) *
-    (t.rDecompositionWeight P hL 𝔫 r s ρ.treated
+    (t.rDecompositionWeight P hL 𝔫 r s ρ.treatable ρ.treated
       (a.fieldAct (Label.RChoice.boxCut hρ hiso w) q.2) : ℂ)) • _ = _
   rw [hq, hdec]
 

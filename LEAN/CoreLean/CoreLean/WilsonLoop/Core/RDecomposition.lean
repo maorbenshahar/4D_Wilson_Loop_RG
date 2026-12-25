@@ -7,10 +7,13 @@ public import CoreLean.WilsonLoop.Core.TermResample
 # The decomposition of a term: `lem:r-decomposition`
 
 For every term `τ_t` of a density of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) and every
-set `𝒳` of small and old components of its label, the operation `𝐑` forms the term `τ_{t,𝒳}`,
-the density of `τ_t` times `Π^Θ_X` for `X ∈ 𝒳` and `1 - P_X` for the small and old components
-`X ∉ 𝒳` (`CoreTerm.rDecompositionTerm`).  `lem:r-decomposition` states that `τ_t` and
-`∑_𝒳 τ_{t,𝒳}` have the same image under the map to the field `V_n`.
+set `𝒳` of small and old components of its label, the operation `𝐑` forms the term `τ_{t,𝒳}`, the
+density of `τ_t` times `Π^Θ_X` for `X ∈ 𝒳` and `1 - P_X` for the small and old components `X ∉ 𝒳`
+(`CoreTerm.rDecompositionTerm`). The set of the components which the operation may treat is a
+parameter `S` here: any set of components with the conditions (i)–(iii), (v) of
+`def:treated-components` (`CoreTerm.smallOldComponents`), in the Core those with (iv) as well, which
+reads the history of the term. `lem:r-decomposition` states that `τ_t` and `∑_𝒳 τ_{t,𝒳}` have the
+same image under the map to the field `V_n`.
 
 Its proof replaces, in each component, `Π^Θ_X` by `P_X` under the integral, which is
 `CoreTerm.integral_operationGaugeProduct_smul_eq` (`Core/StageGaugeAction.lean`), also with a
@@ -315,22 +318,24 @@ theorem integral_prod_operationGaugeFactor_add_one_sub_smul [NeZero N]
 
 /-- **The integral against the complex measure of `τ_{t,𝒳}`** is that of its factor times `F f`
 against `τ_t`. -/
-theorem complexIntegral_rDecompositionTerm (𝒳 : Finset (Finset (C.pi n t.label.ord_le).Idx))
+theorem complexIntegral_rDecompositionTerm (S 𝒳 : Finset (Finset (C.pi n t.label.ord_le).Idx))
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (f : GField G (C.cellNum n) → E) :
-    (t.rDecompositionTerm P hL 𝔫 r s 𝒳).complexIntegral f =
-      ∫ x, t.rDecompositionWeight P hL 𝔫 r s 𝒳 x • (t.integrand x • f (t.toBlock x))
+    (t.rDecompositionTerm P hL 𝔫 r s S 𝒳).complexIntegral f =
+      ∫ x, t.rDecompositionWeight P hL 𝔫 r s S 𝒳 x • (t.integrand x • f (t.toBlock x))
         ∂t.measure := by
-  change ∫ x : t.Field, (t.integrand x * (t.rDecompositionWeight P hL 𝔫 r s 𝒳 x : ℂ)) •
+  change ∫ x : t.Field, (t.integrand x * (t.rDecompositionWeight P hL 𝔫 r s S 𝒳 x : ℂ)) •
     f (t.toBlock x) ∂t.measure = _
   refine integral_congr_ae (.of_forall fun x ↦ ?_)
   dsimp only
   rw [mul_comm, mul_smul, Complex.coe_smul]
 
 
-/-- **`lem:r-decomposition`** (Core): the terms `τ_{t,𝒳}`, `𝒳` running over the sets of small and
-old components of the label of `τ_t`, sum to `τ_t` under the map to the field `V_n`, in the form of
-the integrals against their complex measures: `∑_𝒳 ∫ f d𝐓[τ_{t,𝒳}] = ∫ f d𝐓[τ_t]` for every `f`
-for which `F · f(V_n)` is integrable (every bounded strongly measurable `f` for an integrable `F`,
+/-- **`lem:r-decomposition`** (Core): the terms `τ_{t,𝒳}`, `𝒳` running over the subsets of the set
+`S` of the small and old components of the label of `τ_t` which the operation may treat (in the
+Core, those with the condition (iv) of `def:treated-components`), sum to `τ_t` under the map to the
+field `V_n`, in the form of the integrals against their complex measures:
+`∑_𝒳 ∫ f d𝐓[τ_{t,𝒳}] = ∫ f d𝐓[τ_t]` for every `f` for which
+`F · f(V_n)` is integrable (every bounded strongly measurable `f` for an integrable `F`,
 `ExpansionTerm.integrable_smul_comp_toBlock`).
 
 The hypotheses: (ii) of `lem:stage-invariance` (`IsStagesGaugeInvariant`) and those of
@@ -341,32 +346,34 @@ factors of a component under the groups of another is proved
 (`Label.IsSmallOld.isStageInvariant_operationProduct`). -/
 theorem sum_complexIntegral_rDecompositionTerm [NeZero N] [ConnectedSpace G.carrier] {B₃ : ℝ}
     (hset : t.label.IsRDecompositionSetting P hL 𝔫 r s B₃) (hG : t.IsStagesGaugeInvariant P)
+    {S : Finset (Finset (C.pi n t.label.ord_le).Idx)} (hS : S ⊆ t.smallOldComponents P)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {f : GField G (C.cellNum n) → E}
     (hFf : Integrable (fun x ↦ t.integrand x • f (t.toBlock x)) t.measure) :
-    ∑ 𝒳 ∈ (t.smallOldComponents P).powerset,
-      (t.rDecompositionTerm P hL 𝔫 r s 𝒳).complexIntegral f = t.complexIntegral f := by
-  rw [sum_congr rfl fun 𝒳 _ ↦ t.complexIntegral_rDecompositionTerm P hL 𝔫 r s 𝒳 f,
-    ← integral_finsetSum _ fun 𝒳 _ ↦ t.integrable_rDecompositionWeight_smul P hL 𝔫 r s 𝒳 hFf,
+    ∑ 𝒳 ∈ S.powerset,
+      (t.rDecompositionTerm P hL 𝔫 r s S 𝒳).complexIntegral f = t.complexIntegral f := by
+  rw [sum_congr rfl fun 𝒳 _ ↦ t.complexIntegral_rDecompositionTerm P hL 𝔫 r s S 𝒳 f,
+    ← integral_finsetSum _ fun 𝒳 _ ↦ t.integrable_rDecompositionWeight_smul P hL 𝔫 r s S 𝒳 hFf,
     ExpansionTerm.complexIntegral,
     ← t.integral_prod_operationGaugeFactor_add_one_sub_smul P hL 𝔫 r s hset
       (fun X hX m hm ↦ (hG X hX m hm).some)
-      (fun X hX m hm ↦ (hG X hX m hm).some.integrand_smul_toBlock_act f) hFf subset_rfl]
+      (fun X hX m hm ↦ (hG X hX m hm).some.integrand_smul_toBlock_act f) hFf hS]
   refine integral_congr_ae (.of_forall fun x ↦ ?_)
-  simp only [← sum_smul, t.sum_rDecompositionWeight P hL 𝔫 r s x]
+  simp only [← sum_smul, t.sum_rDecompositionWeight P hL 𝔫 r s S x]
 
 /-- **`lem:r-decomposition` for the complex measures** (Core): `∑_𝒳 𝐓[τ_{t,𝒳}] = 𝐓[τ_t]`, for an
 integrable density `F` (`sum_complexIntegral_rDecompositionTerm` at the indicators). -/
 theorem sum_complexMeasure_rDecompositionTerm [NeZero N] [ConnectedSpace G.carrier] {B₃ : ℝ}
     (hset : t.label.IsRDecompositionSetting P hL 𝔫 r s B₃) (hG : t.IsStagesGaugeInvariant P)
+    {S : Finset (Finset (C.pi n t.label.ord_le).Idx)} (hS : S ⊆ t.smallOldComponents P)
     (hF : Integrable t.integrand t.measure) :
-    ∑ 𝒳 ∈ (t.smallOldComponents P).powerset, (t.rDecompositionTerm P hL 𝔫 r s 𝒳).complexMeasure =
+    ∑ 𝒳 ∈ S.powerset, (t.rDecompositionTerm P hL 𝔫 r s S 𝒳).complexMeasure =
       t.complexMeasure := by
   ext A hA
   simp only [FunLike.coe_sum, Finset.sum_apply]
   rw [← t.complexIntegral_indicator hF hA, sum_congr rfl fun 𝒳 _ ↦
-    ((t.rDecompositionTerm P hL 𝔫 r s 𝒳).complexIntegral_indicator
-      (t.integrable_integrand_rDecompositionTerm P hL 𝔫 r s 𝒳 hF) hA).symm]
-  refine t.sum_complexIntegral_rDecompositionTerm P hL 𝔫 r s hset hG
+    ((t.rDecompositionTerm P hL 𝔫 r s S 𝒳).complexIntegral_indicator
+      (t.integrable_integrand_rDecompositionTerm P hL 𝔫 r s S 𝒳 hF) hA).symm]
+  refine t.sum_complexIntegral_rDecompositionTerm P hL 𝔫 r s hset hG hS
     (t.integrable_smul_comp_toBlock hF (measurable_const.indicator hA).stronglyMeasurable
       (c := 1) fun W ↦ ?_)
   by_cases hW : W ∈ A <;> simp [hW]
@@ -376,19 +383,20 @@ finite mass: the measures `τ_t` and `∑_𝒳 τ_{t,𝒳}` have the same image 
 `V_n`.  For every term it is `sum_complexMeasure_rDecompositionTerm`. -/
 theorem sum_toMeasure_rDecompositionTerm [NeZero N] [ConnectedSpace G.carrier] {B₃ : ℝ}
     (hset : t.label.IsRDecompositionSetting P hL 𝔫 r s B₃) (hG : t.IsStagesGaugeInvariant P)
+    {S : Finset (Finset (C.pi n t.label.ord_le).Idx)} (hS : S ⊆ t.smallOldComponents P)
     (ht : t.IsPositive) (hm : t.mass ≠ ∞) :
-    ∑ 𝒳 ∈ (t.smallOldComponents P).powerset, (t.rDecompositionTerm P hL 𝔫 r s 𝒳).toMeasure =
+    ∑ 𝒳 ∈ S.powerset, (t.rDecompositionTerm P hL 𝔫 r s S 𝒳).toMeasure =
       t.toMeasure := by
   have hF : Integrable t.integrand t.measure := ht.integrable_iff.2 hm
-  have hτ : ∀ 𝒳, (t.rDecompositionTerm P hL 𝔫 r s 𝒳).IsPositive :=
-    fun 𝒳 ↦ t.isPositive_rDecompositionTerm P hL 𝔫 r s 𝒳 ht
-  have hτm : ∀ 𝒳, (t.rDecompositionTerm P hL 𝔫 r s 𝒳).mass ≠ ∞ := fun 𝒳 ↦
-    (hτ 𝒳).integrable_iff.1 (t.integrable_integrand_rDecompositionTerm P hL 𝔫 r s 𝒳 hF)
+  have hτ : ∀ 𝒳, (t.rDecompositionTerm P hL 𝔫 r s S 𝒳).IsPositive :=
+    fun 𝒳 ↦ t.isPositive_rDecompositionTerm P hL 𝔫 r s S 𝒳 ht
+  have hτm : ∀ 𝒳, (t.rDecompositionTerm P hL 𝔫 r s S 𝒳).mass ≠ ∞ := fun 𝒳 ↦
+    (hτ 𝒳).integrable_iff.1 (t.integrable_integrand_rDecompositionTerm P hL 𝔫 r s S 𝒳 hF)
   have := t.isFiniteMeasure_toMeasure hm
   have (𝒳 : Finset (Finset (C.pi n t.label.ord_le).Idx)) :=
-    (t.rDecompositionTerm P hL 𝔫 r s 𝒳).isFiniteMeasure_toMeasure (hτm 𝒳)
+    (t.rDecompositionTerm P hL 𝔫 r s S 𝒳).isFiniteMeasure_toMeasure (hτm 𝒳)
   ext A hA
-  have key := congrArg (· A) (t.sum_complexMeasure_rDecompositionTerm P hL 𝔫 r s hset hG hF)
+  have key := congrArg (· A) (t.sum_complexMeasure_rDecompositionTerm P hL 𝔫 r s hset hG hS hF)
   simp only [FunLike.coe_sum, Finset.sum_apply, (hτ _).complexMeasure_apply (hτm _) hA,
     ht.complexMeasure_apply hm hA, ← Complex.ofReal_sum, Complex.ofReal_inj, Measure.real] at key
   rw [FunLike.coe_sum, Finset.sum_apply, ← ENNReal.toReal_eq_toReal_iff'
@@ -400,10 +408,11 @@ uses for the total mass of `𝐑ϱ`): for a positive term `τ_t` of finite mass,
 `∑_𝒳 mass τ_{t,𝒳} = mass τ_t`. -/
 theorem sum_mass_rDecompositionTerm [NeZero N] [ConnectedSpace G.carrier] {B₃ : ℝ}
     (hset : t.label.IsRDecompositionSetting P hL 𝔫 r s B₃) (hG : t.IsStagesGaugeInvariant P)
+    {S : Finset (Finset (C.pi n t.label.ord_le).Idx)} (hS : S ⊆ t.smallOldComponents P)
     (ht : t.IsPositive) (hm : t.mass ≠ ∞) :
-    ∑ 𝒳 ∈ (t.smallOldComponents P).powerset, (t.rDecompositionTerm P hL 𝔫 r s 𝒳).mass =
+    ∑ 𝒳 ∈ S.powerset, (t.rDecompositionTerm P hL 𝔫 r s S 𝒳).mass =
       t.mass := by
-  have := congrArg (· Set.univ) (t.sum_toMeasure_rDecompositionTerm P hL 𝔫 r s hset hG ht hm)
+  have := congrArg (· Set.univ) (t.sum_toMeasure_rDecompositionTerm P hL 𝔫 r s hset hG hS ht hm)
   simpa only [FunLike.coe_sum, Finset.sum_apply, ExpansionTerm.toMeasure_apply_univ] using this
 
 end CoreTerm

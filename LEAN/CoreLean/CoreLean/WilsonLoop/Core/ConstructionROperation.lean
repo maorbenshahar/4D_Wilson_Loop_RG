@@ -209,14 +209,15 @@ variable {F : ∀ i, (ϱ.term i).ComponentForm} {P : ROperationParams} {hL : 28 
 /-- **`𝐑(W ϱ)` is `𝐑ϱ` with the carried factor, as complex measures** ([WL] `eq:carried-step`;
 Supplement `S-prop:ensemble-operation`(ii)), for a positive density whose terms are terms of a fresh
 density (`Density.complexIntegral_rCoreMean_mulIntegrand`). -/
-theorem complexIntegral_constructionROperationMul_eq (hS : ϱ.IsIntegratedOutSetting P 𝔫 s c)
+theorem complexIntegral_constructionROperationMul_eq (hset : ϱ.IsIntegratedOutSetting P 𝔫 s c)
     (hpos : ϱ.toDensityExpansion.IsPositive) (hW : ∀ i, Measurable (W i))
     (f : GField G (C.cellNum n) → E) :
     (constructionROperationMul F P hL 𝔫 s c 𝔱 W hW).complexIntegral f =
       ((constructionROperation F P hL 𝔫 s c 𝔱).mulIntegrand
         (rCoreMeanFactor (constructionROperationData F P hL 𝔫 s) hL 𝔫 s c 𝔱 W)
         (measurable_rCoreMeanFactor _ hL 𝔫 s c 𝔱 hW)).complexIntegral f :=
-  complexIntegral_rCoreMean_mulIntegrand (isConstruction_constructionROperationData F P hL 𝔫 s) hS
+  complexIntegral_rCoreMean_mulIntegrand (isConstruction_constructionROperationData F P hL 𝔫 s)
+    hset
     hpos hW f
 
 /-- **Core `lem:r-integrals` for a density with a factor: `∫ f d𝐑(W ϱ) = ∫ f d(W ϱ)`** ([WL]
@@ -224,7 +225,7 @@ theorem complexIntegral_constructionROperationMul_eq (hS : ϱ.IsIntegratedOutSet
 density with finitely many terms, all of which have integrals of the construction and are terms of a
 fresh density, when the terms with the factor satisfy the hypotheses of `lem:r-integrals`. -/
 theorem complexIntegral_constructionROperationMul [ConnectedSpace G.carrier] [Finite ϱ.Index]
-    (hF : ∀ i, (F i).HasROperationData P hL 𝔫 s) (hS : ϱ.IsIntegratedOutSetting P 𝔫 s c)
+    (hF : ∀ i, (F i).HasROperationData P hL 𝔫 s) (hset : ϱ.IsIntegratedOutSetting P 𝔫 s c)
     (hW : ∀ i, Measurable (W i)) (h : (ϱ.mulIntegrand W hW).IsRIntegralsSetting P hL 𝔫 s)
     {f : GField G (C.cellNum n) → E}
     (hf : ∀ i, (ϱ.term i).label.IsRIntegralsTest P ((ϱ.term i).smallOldComponents P) f) :
@@ -234,7 +235,7 @@ theorem complexIntegral_constructionROperationMul [ConnectedSpace G.carrier] [Fi
     (F := fun i ↦ (F i).mulIntegrand (W i) (hW i))
     (D := fun i ↦ (constructionROperationData F P hL 𝔫 s i).mulIntegrand (W i.1) (hW i.1))
     (fun i ↦ (isConstruction_constructionROperationData F P hL 𝔫 s i).mulIntegrand (hW i.1))
-    (hS.mulIntegrand hW fun i ↦ ((h i).choose_spec 1).integrable) hF h hf
+    (hset.mulIntegrand hW fun i ↦ ((h i).choose_spec 1).integrable) hF h hf
 
 end Density
 

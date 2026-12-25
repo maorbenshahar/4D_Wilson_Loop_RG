@@ -107,13 +107,22 @@ side, and every component of `𝒳` lies at an `ℓ^∞`-distance of at least `M
 of `Z_n`.  Both properties hold for the small and old components of `def:treated-components`
 (`Label.IsSmallOld.isRelicBox`, `Label.IsSmallOld.distGE_Z_sdiff`); that the components are small
 and old is the predicate `Label.RChoice.TreatsSmallOld`, and `Label.RChoice.ofSmallOld` forms the
-choice from them. -/
+choice from them.
+
+The choice records the set of the components which the operation may treat (`treatable`): the
+factor `1 - P_X` of `def:r-operation`(ii) belongs to its components outside `𝒳`
+(`CoreTerm.rDecompositionWeight`), and the new label does not read it.  So one pair `𝒳₁ ⊆ 𝒳`
+belongs to several choices, and the operation sums over those with one given set
+(`Label.SmallOldChoice`). -/
 @[ext]
 structure RChoice where
+  /-- The components which the operation may treat, those outside `𝒳` being left untreated. -/
+  treatable : Finset (Finset (C.pi n ℓ.ord_le).Idx)
   /-- The treated components `𝒳`. -/
   treated : Finset (Finset (C.pi n ℓ.ord_le).Idx)
   /-- The components `𝒳₁ ⊂ 𝒳` of the first class. -/
   first : Finset (Finset (C.pi n ℓ.ord_le).Idx)
+  subset_treatable : treated ⊆ treatable
   treated_subset : treated ⊆ ℓ.largeComponents
   first_subset : first ⊆ treated
   /-- A treated component of the second class is a box of at most `100` cubes of `𝗋_n` per
@@ -124,11 +133,13 @@ structure RChoice where
   distGE : ∀ X ∈ treated, DistGE (C.M * C.R n * C.L ^ n) ((C.pi n ℓ.ord_le).unionSites X)
     (ℓ.Z n \ (C.pi n ℓ.ord_le).unionSites X)
 
-/-- The operation which treats no component. -/
+/-- The operation which may treat no component. -/
 @[simps]
 def RChoice.empty : ℓ.RChoice where
+  treatable := ∅
   treated := ∅
   first := ∅
+  subset_treatable := Subset.rfl
   treated_subset := empty_subset _
   first_subset := Subset.rfl
   isRelicBox _ h := absurd h (notMem_empty _)
