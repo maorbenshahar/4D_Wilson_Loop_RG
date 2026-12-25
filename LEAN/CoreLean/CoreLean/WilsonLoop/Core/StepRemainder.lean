@@ -1,9 +1,12 @@
 module
 
+public import CoreLean.WilsonLoop.Core.LieFormComplex
 public import CoreLean.WilsonLoop.Core.LocalQuadraticSum
 public import CoreLean.WilsonLoop.Core.MinimiserLocality
 public import CoreLean.WilsonLoop.Core.SequenceTruncate
 public import CoreLean.WilsonLoop.Core.TorusFluctIntegral
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegralDependsOn
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
 
 /-!
 # The remainder of the fluctuation in the setting of a step
@@ -41,10 +44,13 @@ In the namespace `DomainSeq`, for a sequence `D`, a transport rule `𝔱` and da
 * `DomainSeq.neg_half_stepGaussForm_add_stepRemainder`: `eq:fluctuation-weight`.
 * `DomainSeq.sq_mul_stepActionRemainder`, `DomainSeq.stepJacobianRatio_eq_one_smul`:
   `lem:remainder-local`(iv), `g² 𝐏_g(g; A) = 𝐏_g(1; gA)` and `𝒥` reads `gA` only.
+* `DomainSeq.exists_stepActionRemainder_eq_sum_sub_taylor`: `lem:remainder-local`(i), (ii) and
+  the construction of `𝐕_g` in its proof, `𝐏_g(1; A) = Σ_Y (F_Y(A) - T₂F_Y(A))` with functions
+  `F_Y` holomorphic on a polydisc, local and bounded (stated, not proved).
 * `DomainSeq.exists_stepActionRemainder_eq_sum_quadratic`: `lem:remainder-local`(i), (ii), (iii),
   (v) at real `A` and `g = 1`, `𝐏_g(1; A) = Σ_Y ½ ⟨A, 𝒬(Y; A) A⟩` with symmetric kernels
-  `𝒬(Y; ·)` which read the field in `Y` only and satisfy `eq:remainder-local-bounds` (stated, not
-  proved).
+  `𝒬(Y; ·)` which read the field in `Y` only and satisfy `eq:remainder-local-bounds`, from the
+  former by Taylor's formula and Cauchy's estimates.
 * `DomainSeq.exists_abs_stepActionRemainder_one_le`: a consequence of `lem:remainder-local`(i),
   (iii), (v) with `eq:domain-sum`, at `g = 1`: `|𝐏_g(1; A)| ≤ C_V ‖A‖_∞ Σ_b |A(b)|²` for
   `‖A‖_∞ ≤ r₀`; `DomainSeq.exists_abs_stepActionRemainder_le` at every `g > 0`.
@@ -64,9 +70,11 @@ In the namespace `DomainSeq`, for a sequence `D`, a transport rule `𝔱` and da
 * **The bound.**  `exists_abs_stepActionRemainder_one_le` is the consequence of
   `lem:remainder-local` which the Core uses at the background (the proof of
   `lem:deviation-test-action`): the summed bound for real `A`.  It is proved from the local
-  terms (`exists_stepActionRemainder_eq_sum_quadratic`, the open step) by the sum of local
+  terms (`exists_stepActionRemainder_eq_sum_quadratic`) by the sum of local
   quadratic forms (`FluctuationGeometry.IsCoreGeometry.norm_sum_quadratic_le`,
-  `Core/LocalQuadraticSum.lean`), at `κ₁ = κ_c + 3`.  The local terms are not a
+  `Core/LocalQuadraticSum.lean`), at `κ₁ = κ_c + 3`.  The local terms are proved from the local
+  functions `F_Y` of `exists_stepActionRemainder_eq_sum_sub_taylor` (the open step) by Taylor's
+  formula and Cauchy's estimates.  The local terms are not a
   bridge to upstream's `WalkFamilies.remainder_local` (`RemLocalWrap.lean`): that lemma is
   conditional, on `prop:parameter-field` (`PFConclusions`), on the expansion
   `eq:fluctuation-weight` itself (`hreal`), on `hgood`, on the admissibility of the background and
@@ -317,6 +325,64 @@ section Bound
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
+/-- **The remainder of the action and the gauge fixing as a sum of local remainders of order
+three** (Core, `lem:remainder-local`(i), (ii) and the construction of `𝐕_g` in its proof, at real
+`A` and `g = 1`, at the background `(U_{n+1}, 0, 0, J(U_{n+1}))`): for a connected `G` and
+`L ≥ 28` there is a block size `M_*(κ₁)` for each parameter `κ₁ ≥ 1` of `def:block-size`, and for
+the logarithm radius `r_G` and the numbers `a^v_0, a^v_1, B₃` of `thm:minimiser` numbers
+`c_rl > 0` and `C_F ≥ 0` such that, for every `κ₁ ≥ 1` and every block size `M = L^e ≥ M_*(κ₁)`,
+there is a bound `ε₀ > 0` on `ε₁` (`eq:background-admissible`) with the following property.  In
+the setting of a step of the order `n` (`DomainSeq.IsStepSetting`) with `ε₁ ≤ ε₀`, in which
+`thm:minimiser` holds for the old sequence, and for the mean rule, there are functions `F_Y` of the
+`𝔤^c`-valued functions `A` on `𝖻^*(𝒪)`, for the domains `Y ∈ 𝐃_n`, such that, with
+`r_* = c_rl e^{-128 κ₁}`:
+* (ii) `F_Y` depends on the values of `A` at the bonds in `Y` only (`DependsOn`);
+* (ii) `F_Y` is holomorphic on the polydisc `‖A‖_∞ < r_*` (`AnalyticOnNhd ℂ` on the ball of the
+  supremum norm);
+* `|F_Y(A)| ≤ C_F e^{256 κ₁} M⁴ e^{-(κ₁ - 2) #(Y)}` there;
+* (i) for real `A` with `‖A‖_∞ < r_*`, `𝐏_g(1; A) = Σ_Y (F_Y(A) - T₂F_Y(A))`, with the Taylor
+  polynomial `T₂F_Y(A) = F_Y(0) + DF_Y(0) A + ½ D²F_Y(0)(A, A)` of the degree `2` at `0`.
+
+In the Core, `F_Y = -(Σ_{□ : Y_c(□) ⊂ Y} f_{□,Y} + Σ_{y : Y_y = Y} G_y)`, the terms of the cubes
+of the step (the action as a sum over the cubes, with the parameters of `prop:parameter-field` and
+`eq:parameter-localisation`) and of the blocks of the gauge fixing, and
+`𝐕_g(Y; A) = F_Y(A) - T₂F_Y(A)`; (i) is `Σ_Y 𝐕_g(Y) = E_g - T₂E_g = 𝐏_g` of the proof of (i).
+The bound of `F_Y` is the one of the proof of (iii): `C' M⁴ e^{-(κ₁ - 1)(#(Y) - 4⁴)}` for each of
+the at most `2⁴ #(Y)` cubes, with `#(Y) e^{-#(Y)} ≤ 1`, and `C L⁴ r_*²` for each of the at most
+`C M⁴ #(Y)` blocks, which occur for `#(Y) ≤ 2⁴` only.  The rest of the proof of (iii), Cauchy's
+estimates and Taylor's formula, is proved: `exists_stepActionRemainder_eq_sum_quadratic`.
+
+The departures from the Core's statement are those of `exists_stepActionRemainder_eq_sum_quadratic`
+(real `A` and `g = 1` in (i), no gauge covariance and no support condition of (ii), constants which
+may depend on `r_G` and on the numbers of `thm:minimiser`), and `F_Y` is a total function of the
+`𝔤^c`-valued functions on all of `𝖻^*(𝒪)`, local by `DependsOn` (the Core's function of the values
+in `Y`, extended to the other bonds by locality). -/
+theorem exists_stepActionRemainder_eq_sum_sub_taylor [ConnectedSpace G.carrier]
+    (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
+    ∃ Mstar : ℝ → ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₁v →
+      ∃ crl > (0 : ℝ), ∃ CF ≥ (0 : ℝ), ∀ κ₁ : ℝ, 1 ≤ κ₁ → ∀ e : ℕ, Mstar κ₁ ≤ L ^ e →
+      ∃ ε₀ > (0 : ℝ),
+      ∀ {S : Scales}, S.L = L → ∀ {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
+        {n : ℕ} (hn : n + 1 ≤ S.k) {V : Data G S} {ε₁ : ℝ},
+        D.IsStepSetting hr hG a₀v a₁v B₃ (Mstar κ₁) n V ε₁ →
+        MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃ → ε₁ ≤ ε₀ →
+        ∃ F : Cubes.domains (S.grid (e + n) (by omega)).num →
+            ((D.stepCoordinateSets n hn).starBonds → G.lieCSubmodule hG) → ℂ,
+          (∀ Y, DependsOn (F Y) ((D.stepFluctGeometry n hn).bondsIn Y : Set _)) ∧
+          (∀ Y, AnalyticOnNhd ℂ (F Y) (Metric.ball 0 (crl * Real.exp (-(128 * κ₁))))) ∧
+          (∀ Y, ∀ A ∈ Metric.ball 0 (crl * Real.exp (-(128 * κ₁))), ‖F Y A‖ ≤
+            CF * Real.exp (256 * κ₁) * ((L ^ e : ℕ) : ℝ) ^ 4 *
+              Real.exp (-((κ₁ - 2) * #(Y : Finset (S.grid (e + n) (by omega)).Idx)))) ∧
+          (∀ A : D.StepFluct hG n hn, ‖lieForm hG _ A‖ < crl * Real.exp (-(128 * κ₁)) →
+            ((D.stepActionRemainder hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1 A : ℝ) :
+                ℂ) =
+              ∑ Y : Cubes.domains (S.grid (e + n) (by omega)).num,
+                (F Y (fun b ↦ LieSpace.toLieC hG (A b)) - F Y 0 -
+                  fderiv ℂ (F Y) 0 (fun b ↦ LieSpace.toLieC hG (A b)) -
+                  (2 : ℝ)⁻¹ • fderiv ℂ (fderiv ℂ (F Y)) 0 (fun b ↦ LieSpace.toLieC hG (A b))
+                    (fun b ↦ LieSpace.toLieC hG (A b)))) := by
+  sorry
+
 /-- **The remainder of the action and the gauge fixing as a sum of local quadratic forms** (Core,
 `lem:remainder-local`(i), (ii), (iii), (v) for real `A`, at `g = 1` and the background
 `(U_{n+1}, 0, 0, J(U_{n+1}))`, with the identity `Σ_Y 𝐕_g(Y; A) = E_g - T₂E_g` of the proof of
@@ -339,10 +405,11 @@ the `𝔤`-valued functions `A` on `𝖻^*(𝒪)` and the bonds `b, b'` of `𝖻
   `𝐏_g(1; A) = Σ_Y ½ ⟨A, 𝒬(Y; A) A⟩ = Σ_Y ½ Σ_{b, b' ∈ Y} 𝒬(Y; A)(b, b')(A(b), A(b'))`.
 
 The kernels are chosen before `A`: they are the functions `𝒬(Y; ·)` of the Core, and the locality
-makes the terms local (without it a single kernel on the bonds proportional to `𝐏_g(1; A)` would
-do).  The domains of (i) and (iii) are the Core's, `‖A‖_∞ < r_*` and `‖A‖_∞ ≤ ½ r_*`; the norm is
-that of the field on all bonds, which by the locality gives the same statement as the norm of its
-values in `Y`.  A bond is in `Y` if its two ends are (`FluctuationGeometry.bondsIn`).
+makes the terms local.  The domains of (i) and (iii) are the Core's, `‖A‖_∞ < r_*` and
+`‖A‖_∞ ≤ ½ r_*`; the norm is that of the field on all bonds, which by the locality gives the same
+statement as the norm of its values in `Y`: the norm is the supremum norm of the extension by `0`,
+so the field which is `A` on the bonds in `Y` and `0` elsewhere has the norm of `A` on `Y`.  A
+bond is in `Y` if its two ends are (`FluctuationGeometry.bondsIn`).
 
 The departures from the Core's statement:
 * **The part of the action.**  `lem:remainder-local`(i) states
@@ -358,10 +425,16 @@ The departures from the Core's statement:
   depend on the logarithm radius and on the numbers of `thm:minimiser`, which the Core fixes with
   `G` and `L`.  `M_*(κ₁)` is some block size, not the least power of `L` of `def:block-size`.
 
-The proof is the Core's proof of `lem:remainder-local`: the walk expansions and the field with
-parameters of `prop:parameter-field`, Cauchy's estimates, and `T₂`; upstream's
-`WalkFamilies.remainder_local` (`RemLocalWrap.lean`) proves it in its setting conditionally on
-these (see `exists_abs_stepActionRemainder_one_le`). -/
+The proof is the Core's proof of (iii), from the local functions `F_Y` with
+`𝐕_g(Y; A) = F_Y(A) - T₂F_Y(A)` of `exists_stepActionRemainder_eq_sum_sub_taylor` (the open step:
+the walk expansions and the field with parameters of `prop:parameter-field`): `𝒬(Y; A)` is the
+remainder form `𝒬_{F_Y}(0, A)` of Taylor's formula (`quadraticRemainderForm`), its entries at
+real values symmetrised (`LieSpace.symmEntry`); it reads the bonds in `Y` only, and its entries
+vanish off `Y` (`taylor_remainder_two_eq_sum_quadraticRemainderForm_of_dependsOn`); Cauchy's
+estimates (`AnalyticOnNhd.norm_quadraticRemainderForm_le`) give the bound with
+`C_rl = 512/9 C_F / c_rl³`.  Upstream's `WalkFamilies.remainder_local` (`RemLocalWrap.lean`) proves
+the lemma in its setting conditionally on the walk expansions and `prop:parameter-field` (see
+`exists_abs_stepActionRemainder_one_le`). -/
 theorem exists_stepActionRemainder_eq_sum_quadratic [ConnectedSpace G.carrier] (hG : G.LieInput)
     {L : ℕ} (hL : 28 ≤ L) :
     ∃ Mstar : ℝ → ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₁v →
@@ -387,7 +460,59 @@ theorem exists_stepActionRemainder_eq_sum_quadratic [ConnectedSpace G.carrier] (
               ∑ Y : Cubes.domains (S.grid (e + n) (by omega)).num,
                 (1 / 2 : ℂ) * ∑ b ∈ (D.stepFluctGeometry n hn).bondsIn Y,
                   ∑ b' ∈ (D.stepFluctGeometry n hn).bondsIn Y, Q Y A b b' (A b) (A b')) := by
-  sorry
+  obtain ⟨Mstar, h⟩ := exists_stepActionRemainder_eq_sum_sub_taylor (N := N) hG hL
+  refine ⟨Mstar, fun hr a₀v a₁v B₃ ha₁ ↦ ?_⟩
+  obtain ⟨crl, hcrl, CF, hCF, h⟩ := h hr a₀v a₁v B₃ ha₁
+  refine ⟨crl, hcrl, 512 / 9 * CF / crl ^ 3, by positivity, fun κ₁ hκ₁ e hM ↦ ?_⟩
+  obtain ⟨ε₀, hε₀, h⟩ := h κ₁ hκ₁ e hM
+  refine ⟨ε₀, hε₀, fun {S} hS {he R} _ {D n} hn {V ε₁} hset hold hε ↦ ?_⟩
+  obtain ⟨F, hloc, han, hbd, hsum⟩ := h hS hn hset hold hε
+  set rs := crl * Real.exp (-(128 * κ₁)) with hrs
+  have hrs0 : 0 < rs := by positivity
+  -- the field `A` read as a `𝔤^c`-valued field, and the remainder form `𝒬_{F_Y}(0, A)`
+  set ι : D.StepFluct hG n hn → (D.stepCoordinateSets n hn).starBonds → G.lieCSubmodule hG :=
+    fun A b ↦ LieSpace.toLieC hG (A b) with hι
+  set B := fun Y (A : D.StepFluct hG n hn) ↦ quadraticRemainderForm ℂ (F Y) 0 (ι A) with hB
+  have hιA : ∀ A : D.StepFluct hG n hn, ‖ι A‖ = ‖lieForm hG _ A‖ := fun A ↦ norm_toLieC_comp A
+  -- the kernel: the entries of `𝒬_{F_Y}(0, A)` at real values, symmetrised
+  refine ⟨fun Y A ↦ LieSpace.symmEntry (B Y A), fun Y ↦ ?_,
+    fun Y A b b' X X' ↦ LieSpace.symmEntry_apply_comm _ b b' X X', fun A hA Y b b' X X' ↦ ?_,
+    fun A hA ↦ ?_⟩
+  · -- (ii) the locality
+    exact ((dependsOn_quadraticRemainderForm (𝕜 := ℂ) (hloc Y) 0).precomp
+      fun _ ↦ LieSpace.toLieC hG).comp LieSpace.symmEntry
+  · -- (iii) the bound, by Cauchy's estimates
+    have hB : ‖B Y A‖ ≤ 512 / 9 * (CF * Real.exp (256 * κ₁) * ((L ^ e : ℕ) : ℝ) ^ 4 *
+        Real.exp (-((κ₁ - 2) * #(Y : Finset (S.grid (e + n) (by omega)).Idx)))) *
+          ‖lieForm hG _ A‖ / rs ^ 3 := by
+      rw [← hιA]
+      exact (han Y).norm_quadraticRemainderForm_le (hbd Y) (by rw [hιA]; exact hA)
+    have hexp : Real.exp (640 * κ₁) * Real.exp (-(128 * κ₁)) ^ 3 = Real.exp (256 * κ₁) := by
+      rw [← Real.exp_nat_mul, ← Real.exp_add]
+      congr 1
+      push_cast
+      ring
+    calc ‖LieSpace.symmEntry (B Y A) b b' X X'‖ ≤ ‖B Y A‖ * ‖LieSpace.val X‖ * ‖LieSpace.val X'‖ :=
+          LieSpace.norm_symmEntry_apply_le _ b b' X X'
+      _ ≤ 512 / 9 * (CF * Real.exp (256 * κ₁) * ((L ^ e : ℕ) : ℝ) ^ 4 *
+          Real.exp (-((κ₁ - 2) * #(Y : Finset (S.grid (e + n) (by omega)).Idx)))) *
+            ‖lieForm hG _ A‖ / rs ^ 3 * ‖LieSpace.val X‖ * ‖LieSpace.val X'‖ := by gcongr
+      _ = _ := by
+        rw [← hexp, hrs]
+        field_simp
+  · -- (i) the identity, by Taylor's formula
+    rw [hsum A hA]
+    refine Finset.sum_congr rfl fun Y _ ↦ ?_
+    have hT := taylor_remainder_two_eq_sum_quadraticRemainderForm_of_dependsOn (hloc Y) (x := 0)
+      (h := ι A) fun t ht ↦ ((han Y) _ ?_).contDiffAt
+    · rw [zero_add] at hT
+      rw [hT, LieSpace.sum_sum_symmEntry_apply, Complex.real_smul]
+      norm_num
+      rfl
+    · rw [zero_add, Metric.mem_ball, dist_zero_right, norm_smul, RCLike.norm_ofReal,
+        abs_of_nonneg ht.1, hιA]
+      calc t * ‖lieForm hG _ A‖ ≤ 1 * ‖lieForm hG _ A‖ := by gcongr; exact ht.2
+        _ < rs := by rw [one_mul]; exact hA
 
 /-- **The remainder of the action and the gauge fixing at `g = 1`** (Core, a consequence of
 `lem:remainder-local`(i), (iii), (v) with `eq:remainder-local-bounds` and `eq:domain-sum`, as the
