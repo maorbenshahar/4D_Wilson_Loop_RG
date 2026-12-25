@@ -91,8 +91,8 @@ theorem exists_abs_log_gaugeNormalisation_le [NeZero N] {rG rσ : ℝ} (hrG : G.
   have hB₀ : 0 < B := by positivity
   refine ⟨|Real.log A| + |Real.log B|, by positivity, fun g ε hg hgε hε ↦ ?_⟩
   have hg₁ : g ≤ 1 := hgε.trans ((hε.trans (min_le_right _ _)).trans hrσ.two_mul_div_pi_lt_one.le)
-  have h₁ : A * g ^ d ≤ gaugeNormalisation G g ε := gaugeNormalisation_ge hrG hrσ hg hgε hε
-  have h₂ : gaugeNormalisation G g ε ≤ B * g ^ d := gaugeNormalisation_le hrG hrσ hg hgε hε
+  have h₁ : A * g ^ d ≤ gaugeNormalisation G g ε := gaugeNormalisation_ge hrσ hg hgε hε
+  have h₂ : gaugeNormalisation G g ε ≤ B * g ^ d := gaugeNormalisation_le hrG hrσ hg hε
   have hgd : 0 < g ^ d := pow_pos hg d
   have h₁' := Real.log_le_log (mul_pos hA₀ hgd) h₁
   have h₂' := Real.log_le_log ((mul_pos hA₀ hgd).trans_le h₁) h₂
