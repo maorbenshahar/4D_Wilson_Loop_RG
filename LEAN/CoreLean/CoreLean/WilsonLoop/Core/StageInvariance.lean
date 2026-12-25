@@ -585,18 +585,33 @@ theorem stagesMinimal {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx
     (hL : 28 ≤ C.L) : hX.StagesMinimal hL 𝔫 K.B₃ :=
   fun m ↦ (hS.minimiserHyp_stageLocalSeq hX hL m).toMinimiserUniquenessHyp
 
+/-- **`Y_h = W_h^{∼3}` as a support of the sequence of the box** (Core, `def:box-fluctuation`(v)):
+in the setting of `thm:minimiser` for the tests, `Y_h`, a union of cubes of `𝗋_{h+1}`, is a support
+of the sequence localised to it (`MinimiserSetting.localisedSupport`), for the numbers `M₁`, `R₂` of
+`K`. -/
+def boxHalfSupport {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hS : 𝔫.MinimiserSetting K hr hG eMc) (hX : ℓ.IsSmallOld P.toOperationParams X) :
+    (ℓ.boxHalfSeq P X 𝔫).Support K.eM₁ hS.eM₁_le K.R₂ :=
+  have hg : 𝔫.cubeTest.eMc + 1 ≤ C.eM := (Nat.le_succ _).trans 𝔫.eMc_add_two_le
+  hS.localisedSupport hS.eMc_eq.ge hS.cubeTest_M₁_pos
+    (hg := hg.trans (C.eM_le_mT.trans (Nat.le_add_right ..)))
+    (((Label.isUnion_oldNbhd hX.oldOrder_lt 3).of_dvd (C.pi_side_dvd_r _)).of_dvd
+      (Scales.grid_side_dvd _ _ (hg.trans (Nat.le_add_right ..))))
+
+/-- The sites of the support `boxHalfSupport` are those of `W_h^{∼3}`. -/
+@[simp]
+theorem boxHalfSupport_sites {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hS : 𝔫.MinimiserSetting K hr hG eMc) (hX : ℓ.IsSmallOld P.toOperationParams X) :
+    (hS.boxHalfSupport hX).sites = ℓ.oldNbhd X (P.oldOrder n) 3 :=
+  rfl
+
 /-- **The test setting gives the uniqueness and covariance hypotheses for the sequence of the box**
 (Core, `def:box-fluctuation`(v), `thm:minimiser`, `thm:support`), with the number `B₃` of the
-theorem: `Y_h = W_h^{∼3}`, a union of cubes of `𝗋_{h+1}`, is a support of the sequence localised to
-it (`MinimiserSetting.minimiserHyp_localisedSeq`). -/
+theorem, on the support `Y_h = W_h^{∼3}` (`MinimiserSetting.boxHalfSupport`). -/
 theorem boxHalfMinimal {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
     (hS : 𝔫.MinimiserSetting K hr hG eMc) (hX : ℓ.IsSmallOld P.toOperationParams X) :
     ℓ.BoxHalfMinimal P X 𝔫 K.B₃ :=
-  have hg : 𝔫.cubeTest.eMc + 1 ≤ C.eM := (Nat.le_succ _).trans 𝔫.eMc_add_two_le
-  (hS.minimiserHyp_localisedSeq hS.eMc_eq.ge hS.cubeTest_M₁_pos
-    (hg := hg.trans (C.eM_le_mT.trans (Nat.le_add_right ..)))
-    (((Label.isUnion_oldNbhd hX.oldOrder_lt 3).of_dvd (C.pi_side_dvd_r _)).of_dvd
-      (Scales.grid_side_dvd _ _ (hg.trans (Nat.le_add_right ..))))).toMinimiserUniquenessHyp
+  (hS.minimiserHyp hS.eMc_eq.ge _ (hS.boxHalfSupport hX)).toMinimiserUniquenessHyp
 
 end HistoryTests.MinimiserSetting
 
