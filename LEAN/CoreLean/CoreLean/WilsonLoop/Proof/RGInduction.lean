@@ -45,6 +45,7 @@ public import CoreLean.WilsonLoop.Proof.StoppingShells
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
 public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.TermPolarisation
+public import CoreLean.WilsonLoop.Core.ChainHypotheses
 public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.ChainSequences
 public import CoreLean.WilsonLoop.Core.ComponentFactor
@@ -585,6 +586,14 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.AreSmallOld.mem_layerBonds_chainOldSeq_of_chainNewSeq
   have _ := @Label.AreSmallOld.mem_layerBonds_chainOldSeq_of_chainNewSeq_self
   have _ := @Label.AreSmallOld.mem_layerBonds_chainOldSeq_of_chainNewSeq_self_of_notMem
+  -- prop:chain-identities: the hypotheses (H1)-(H3), under which the members are minimal
+  -- configurations of their data, and part (iii): off `Λ_𝒳` the averages `𝖵^Λ_𝒴` of `U_{n,Λ}` are
+  -- the data `𝖵^c`, so that `B_1` vanishes there
+  have _ := @Label.RChoice.ChainHyp
+  have _ := @Label.RChoice.ChainHyp.isMinimal_chainCutMember
+  have _ := @Label.RChoice.ChainHyp.isMinimal_chainBoxMember
+  have _ := @Label.RChoice.ChainHyp.isMinimal_chainNewMember
+  have _ := @Label.AreSmallOld.chainOuterField_eq_zero
   sorry
 
 end WilsonLoop

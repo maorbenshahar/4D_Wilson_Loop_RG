@@ -1,0 +1,332 @@
+module
+
+public import CoreLean.WilsonLoop.Core.ChainMembers
+public import CoreLean.WilsonLoop.Core.DeviationTest
+
+/-!
+# The hypotheses of the identities of the chain — (H1)–(H3) and `prop:chain-identities`(iii)
+
+The identities of the chain (Core `prop:chain-identities`, in
+`Continuum Limit Drafts/BALABAN_CORE.tex`) express each member of the chain (`def:chain-members`)
+through the next.  They are stated under three hypotheses on the fields: (H1) the data of the
+members, and the averages `𝖵^Λ_𝒴` of `U_{n,Λ}` on the layers of the outer part of the cut
+sequence, are regular with a constant `ε₁ ≤ ε_⋆`; (H2) the fields `B_Λ = (1/i) log(V_n (V^r_Λ)⁻¹)`
+and `B_1 = (1/i) log(𝖵^c (𝖵^Λ_𝒴)⁻¹)` by which the data of consecutive members differ are at most
+`C_d ε₁`; (H3) the numbers `α₀`, `α₁` satisfy the smallness `eq:critical-expansion-smallness` of
+`lem:critical-expansion`, and `U_{1,2}` lies in the set `𝔘(α₀)` of the old sequence on `W⁺`.
+This file states them, proves that under them the members are the minimal configurations of their
+data (the first assertion of the proposition), and proves the part of its assertion (iii) which
+concerns the data: off the bonds with an end in `Λ_𝒳`, the averages `𝖵^Λ_𝒴` of `U_{n,Λ}` are the
+data `𝖵^c`, so that `B_1` vanishes there (the data `𝖵^Λ` and `𝖵^n` agree there by
+`Label.newData_self_eq_chainBoxData_self` and `Label.chainBoxData_of_ne`).
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.CriticalExpansionNumbers`, `.IsSmall`: the numbers `a₅`, `c'₄`, `c₅`, `C_pf`,
+  `B₂` of `thm:landau-gauge`, `thm:critical`, `lem:plaquette-fields`, and the conditions
+  `eq:critical-expansion-smallness` on `α₀`, `α₁`.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.chainOuterAverages`: the averages `𝖵^Λ_𝒴` of `U_{n,Λ}`.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.chainOuterField`: the field `B_1`.
+* `CoreLean.WilsonLoop.Label.RChoice.ChainHyp`: the hypotheses (H1)–(H3).
+
+## Main statements
+
+* `CoreLean.WilsonLoop.Label.AreSmallOld.mem_chainOuterSeq_Ω_iff`,
+  `.mem_layerBonds_chainNewSeq_of_chainOuterSeq`: off `Λ_𝒳` the outer part of the cut sequence and
+  the new sequence have the same domains, hence the same bonds in their layers.
+* `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.isMinimal_chainCutMember`,
+  `.isMinimal_chainBoxMember`, `.isMinimal_chainNewMember`: the members are defined
+  (`prop:chain-identities`, first assertion).
+* `CoreLean.WilsonLoop.Label.AreSmallOld.chainOuterAverages_eq_chainCutData`,
+  `.chainOuterField_eq_zero`: `𝖵^Λ_𝒴 = 𝖵^c` and `B_1 = 0` on the bonds of the layers of the outer
+  part with no end in `Λ_𝒳` (`prop:chain-identities`(iii)).
+
+## Implementation notes
+
+* **The numbers** `ε_⋆` (`lem:two-minimisers`), `C_d` (`thm:background-field`) and those of
+  `CriticalExpansionNumbers` are parameters, as the numbers of `thm:minimiser` are in
+  `MinimiserExists`; the theorems which provide them instantiate them.
+* **The identities (i), (ii)** read the function `𝓗` of `def:background-field` on a support (the
+  outer part on `𝒴`, the new sequence on `W⁺ ∪ 𝒵`), at the pairs `(U_{n,Λ}, J(U_{n,Λ}))` and
+  `(U_n, J(U_n))`.  Upstream has the moved minimiser on a support for its sequences `SeqDom`
+  (`lem:support-moved-minimiser`, `RetainedSupportMovedMinimiserAt`); its bridge to the sequences
+  `DomainSeq` and the fields `SupportField` is to be made before (i) and (ii) are stated.
+* **The constraint fields.**  The last clause of (iii), that `𝔟_1 = 𝖻(𝖵^c, 𝖵^Λ_𝒴)` and
+  `𝔟_Λ = 𝖻(𝖵^Λ, 𝖵^n)` vanish on the bonds with no end in `Λ_𝒳`, follows from the agreement of the
+  two pairs of data on these bonds (`chainOuterAverages_eq_chainCutData`,
+  `Label.newData_self_eq_chainBoxData_self`) and from `thm:background-field`(i); the constraint
+  field `𝖻` is not defined for the data `CoreLean.WilsonLoop.Data` yet.
+* **The norm** of the fields `B_Λ`, `B_1` is the operator norm of matrices, as for the fluctuation
+  field of the boxes (`Label.boxFluctuation`).
+
+## References
+
+* Core, `prop:chain-identities`, (H1)–(H3), `eq:critical-expansion-smallness`, `def:chain-members`,
+  `eq:chain-box-field`, `thm:background-field`(i), `lem:two-minimisers`.
+-/
+
+@[expose] public section
+
+open Finset
+
+open scoped Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+variable {N : ℕ}
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+
+/-! ### The smallness of the critical expansion -/
+
+/-- **The numbers of `lem:critical-expansion`** (Core): `a₅` of `thm:critical`, `c'₄` of
+`thm:landau-gauge`, and `c₅`, `C_pf`, `B₂` of `thm:landau-gauge` and `lem:plaquette-fields`. -/
+structure CriticalExpansionNumbers where
+  /-- The number `a₅` of `thm:critical`. -/
+  a₅ : ℝ
+  /-- The number `c'₄` of `thm:landau-gauge`. -/
+  c₄' : ℝ
+  /-- The number `c₅` of `thm:landau-gauge`. -/
+  c₅ : ℝ
+  /-- The number `C_pf` of `lem:plaquette-fields`. -/
+  Cpf : ℝ
+  /-- The number `B₂` of `thm:landau-gauge`. -/
+  B₂ : ℝ
+
+/-- **The smallness `eq:critical-expansion-smallness`** of `α₀`, `α₁` (Core,
+`lem:critical-expansion`), for the side `L` of the blocks and the block sizes `M_c` and `M₁`:
+`(M_c + 1) α₀ ≤ a₅`, `α₀ ≤ L⁻² c'₄`, `(M₁ + 1) C_pf α₀ + α₁ ≤ c₅` and
+`B₂ (C_pf α₀ + α₁) ≤ a₅`. -/
+def CriticalExpansionNumbers.IsSmall (K : CriticalExpansionNumbers) (L Mc M₁ : ℕ) (α₀ α₁ : ℝ) :
+    Prop :=
+  ((Mc : ℝ) + 1) * α₀ ≤ K.a₅ ∧ α₀ ≤ ((L : ℝ) ^ 2)⁻¹ * K.c₄' ∧
+    ((M₁ : ℝ) + 1) * K.Cpf * α₀ + α₁ ≤ K.c₅ ∧ K.B₂ * (K.Cpf * α₀ + α₁) ≤ K.a₅
+
+namespace Label
+
+variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
+  {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
+
+/-! ### The outer part of the cut sequence and the new sequence off the boxes -/
+
+namespace AreSmallOld
+
+variable (h𝒳 : ℓ.AreSmallOld P 𝒳)
+include h𝒳
+
+/-- **The points of `𝒵` outside the boxes lie in the old domains `Ω''_j`, `j ≤ n`**: they lie in
+`Ω''_n` (`treatedRegion_sdiff_subset_chainOldΩ`), and the old domains decrease. -/
+theorem treatedRegion_sdiff_subset_chainOldΩ_of_le {j : ℕ} (hj : j ≤ n) :
+    ℓ.treatedRegion 𝒳 \ ℓ.treatedBoxRegion P 𝒳 ⊆ ℓ.chainOldΩ P 𝒳 j :=
+  h𝒳.treatedRegion_sdiff_subset_chainOldΩ.trans
+    (antitone_nat_of_succ_le h𝒳.chainOldΩ_succ_subset hj)
+
+variable {eMc M₁ : ℕ} (hL : 28 ≤ C.L) (hM₁ : M₁ ≤ C.L ^ eMc) (heMc : eMc + 2 ≤ C.eM)
+
+/-- **Off the boxes the outer part of the cut sequence is the new sequence** (Core, the proof of
+`prop:chain-identities`(iii)): at a point outside `Λ_𝒳`, hence outside `𝒲₃ ⊂ Λ_𝒳`, the cut
+sequence is the old one (`mem_chainCutΩ_iff`), the point lies in `𝒴`, and the new sequence is the
+old one, or contains the point together with the old one if it lies in `𝒵 \ Λ_𝒳`. -/
+theorem mem_chainOuterSeq_Ω_iff {x : Site C.size} (hx : x ∉ ℓ.treatedBoxRegion P 𝒳) (i : ℕ) :
+    x ∈ (h𝒳.chainOuterSeq hL M₁ hM₁ heMc).Ω i ↔ x ∈ (h𝒳.chainNewSeq hL).Ω i := by
+  rcases Nat.eq_zero_or_pos i with rfl | hi
+  · simp only [DomainSeq.Ω_zero]
+  have hx3 : x ∉ ℓ.chainNbhd P 𝒳 3 := fun h ↦
+    hx (h𝒳.chainReducedRegion_subset_treatedBoxRegion
+      (h𝒳.chainNbhd_three_subset_chainReducedRegion h))
+  have hY : x ∈ ℓ.chainOuterRegion P 𝒳 :=
+    mem_compl.2 fun h ↦ hx3 (chainNbhd_mono (by norm_num) h)
+  rw [h𝒳.chainOuterSeq_Ω hL hM₁ heMc hi, chainNewSeq_Ω, chainNewΩ, mem_inter,
+    h𝒳.mem_chainCutΩ_iff hL hM₁ heMc (Or.inr hx3) i]
+  split_ifs with hin
+  · rw [mem_union]
+    refine ⟨fun h ↦ Or.inl h.1, fun h ↦ ⟨h.elim id fun hZ ↦ ?_, hY⟩⟩
+    exact h𝒳.treatedRegion_sdiff_subset_chainOldΩ_of_le hin (mem_sdiff.2 ⟨hZ, hx⟩)
+  · rw [chainOldΩ_of_gt (by omega)]
+    simp
+
+/-- **A bond of a layer of the outer part with no end in `Λ_𝒳` is a bond of the same layer of the
+new sequence** (Core, the proof of `prop:chain-identities`(iii)). -/
+theorem mem_layerBonds_chainNewSeq_of_chainOuterSeq {j : ℕ} {hj : j ≤ C.k}
+    {b : Fin 4 × Site (C.cellNum j)} (hb : b ∈ (h𝒳.chainOuterSeq hL M₁ hM₁ heMc).layerBonds j hj)
+    (hΛ : b ∉ C.bondsMeeting j hj (ℓ.treatedBoxRegion P 𝒳)) :
+    b ∈ (h𝒳.chainNewSeq hL).layerBonds j hj := by
+  refine (DomainSeq.mem_layerBonds_congr fun i x _ hx ↦ h𝒳.mem_chainOuterSeq_Ω_iff hL hM₁ heMc
+    ?_ i).1 hb
+  rcases hx with rfl | rfl
+  · exact fun h ↦ hΛ (Scales.mem_bondsMeeting.2 (Or.inl h))
+  · exact fun h ↦ hΛ (Scales.mem_bondsMeeting.2 (Or.inr h))
+
+end AreSmallOld
+
+/-! ### The averages `𝖵^Λ_𝒴` and the field `B_1` -/
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L)
+
+namespace AreSmallOld
+
+variable (h𝒳 : ℓ.AreSmallOld P 𝒳)
+
+/-- **The averages `𝖵^Λ_𝒴` of `U_{n,Λ}`** (Core, (H1)): the averages of all orders of `U_{n,Λ}`,
+continued off `W⁺ ∪ 𝒵` by its datum; only their values on the bonds of the layers of the outer
+part of the cut sequence are read. -/
+def chainOuterAverages (V : Data G C.toScales) (VΛ : GField G (C.cellNum n)) :
+    Data G C.toScales :=
+  Data.averages 𝔟.hr
+    ((h𝒳.chainBoxMember 𝔟 hL V VΛ).extend (ℓ.chainBoxData P 𝒳 V VΛ).background)
+
+/-- **The field `B_1 = (1/i) log(𝖵^c (𝖵^Λ_𝒴)⁻¹)`** (Core, (H2)), at a bond of the lattice
+`T^{(j)}`; it is read on the bonds of the layers of the outer part of the cut sequence. -/
+def chainOuterField (V W₀ : Data G C.toScales) (VΛ : GField G (C.cellNum n)) (j : ℕ)
+    (b : Fin 4 × Site (C.cellNum j)) : Mat :=
+  bondLog (ℓ.chainCutData P 𝒳 V W₀ j) (h𝒳.chainOuterAverages 𝔟 hL V VΛ j) b
+
+end AreSmallOld
+
+/-! ### The hypotheses (H1)–(H3) -/
+
+namespace RChoice
+
+variable {ρ : ℓ.RChoice} (hρ : ρ.TreatsSmallOld P)
+
+/-- **The hypotheses (H1)–(H3) of the identities of the chain** (Core, before
+`prop:chain-identities`), for the operation `ρ` whose treated components `𝒳` are small and old,
+the data `V = V''` of the term, the reference data `W₀` of the boxes, the box background `V^r_Λ`
+and the field `V_n` after the operation; with the number `ε_⋆` of `lem:two-minimisers`, the number
+`C_d` of `thm:background-field` and the numbers `K` of `lem:critical-expansion`.
+* (H1) `0 < ε₁ ≤ ε_⋆`; the data `𝖵^c`, `𝖵^Λ`, `𝖵^n` are regular with `ε₁` for the cut and the new
+  sequence on their supports `W⁺` and `W⁺ ∪ 𝒵`; the averages `𝖵^Λ_𝒴` of `U_{n,Λ}` are regular with
+  `ε₁` for the outer part of the cut sequence on `𝒴`.
+* (H2) `‖B_Λ(c)‖ ≤ C_d ε₁` on the bonds of `T^{(n)}` with an end in `Λ_𝒳`, and `‖B_1(c)‖ ≤ C_d ε₁`
+  on the bonds of the layers of the outer part.
+* (H3) `α₀`, `α₁` satisfy `eq:critical-expansion-smallness`, and `U_{1,2}` lies in the set `𝔘(α₀)`
+  of the old sequence on `W⁺`. -/
+structure ChainHyp (εStar Cd : ℝ) (K : CriticalExpansionNumbers) (ε₁ α₀ α₁ : ℝ)
+    (V W₀ : Data G C.toScales) (VΛ Vn : GField G (C.cellNum n)) : Prop where
+  /-- (H1) `ε₁ > 0`. -/
+  ε₁_pos : 0 < ε₁
+  /-- (H1) `ε₁ ≤ ε_⋆`, so that `thm:background-field` holds with `ε₁`. -/
+  ε₁_le : ε₁ ≤ εStar
+  /-- (H1) `𝖵^c` is regular with `ε₁` for the cut sequence on `W⁺`. -/
+  isRegularData_cut : IsRegularData 𝔟.hr (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le)
+    ℓ.supportPlus (ℓ.chainCutData P ρ.treated V W₀) ε₁
+  /-- (H1) `𝖵^Λ` is regular with `ε₁` for the new sequence on `W⁺ ∪ 𝒵`. -/
+  isRegularData_box : IsRegularData 𝔟.hr (hρ.chainNewSeq hL) (ℓ.chainNewSupport ρ.treated)
+    (ℓ.chainBoxData P ρ.treated V VΛ) ε₁
+  /-- (H1) `𝖵^n` is regular with `ε₁` for the new sequence on `W⁺ ∪ 𝒵`. -/
+  isRegularData_new : IsRegularData 𝔟.hr (hρ.chainNewSeq hL) (ℓ.chainNewSupport ρ.treated)
+    (ρ.newData V Vn) ε₁
+  /-- (H1) `𝖵^Λ_𝒴` is regular with `ε₁` for the outer part of the cut sequence on `𝒴`. -/
+  isRegularData_outer : IsRegularData 𝔟.hr (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le)
+    (ℓ.chainOuterRegion P ρ.treated) (hρ.chainOuterAverages 𝔟 hL V VΛ) ε₁
+  /-- (H2) `‖B_Λ(c)‖ ≤ C_d ε₁` on the bonds of `T^{(n)}` with an end in `Λ_𝒳`. -/
+  norm_boxField_le : ∀ b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P ρ.treated),
+    ‖bondLog Vn VΛ b‖ ≤ Cd * ε₁
+  /-- (H2) `‖B_1(c)‖ ≤ C_d ε₁` on the bonds of the layers of the outer part. -/
+  norm_outerField_le : ∀ j (hj : j ≤ C.k),
+    ∀ b ∈ (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).layerBonds j hj,
+      ‖hρ.chainOuterField 𝔟 hL V W₀ VΛ j b‖ ≤ Cd * ε₁
+  /-- (H3) the smallness `eq:critical-expansion-smallness`. -/
+  isSmall : K.IsSmall C.L (C.L ^ 𝔟.eMc) 𝔟.M₁ α₀ α₁
+  /-- (H3) `U_{1,2}` lies in the set `𝔘(α₀)` of the old sequence on `W⁺`. -/
+  chainCutMember_mem : hρ.chainCutMember 𝔟 hL V W₀ ∈
+    regularFields (hρ.chainOldSeq hL) ℓ.supportPlus 𝔟.hG α₀
+
+variable {hρ 𝔟 hL} {εStar Cd : ℝ} {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ : ℝ}
+  {V W₀ : Data G C.toScales} {VΛ Vn : GField G (C.cellNum n)} {B₃ : ℝ}
+
+namespace ChainHyp
+
+variable [NeZero N] (H : ρ.ChainHyp 𝔟 hL hρ εStar Cd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+include H
+
+/-- **`U_{1,2}` is a minimal configuration of the cut sequence for `𝖵^c`** (Core,
+`prop:chain-identities`, "the three members are defined"), by (H1) and `thm:minimiser` on `W⁺`,
+for `ε₁ ≤ a^v_1`. -/
+theorem isMinimal_chainCutMember
+    (HU : (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
+      ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃) (hε₁ : ε₁ ≤ 𝔟.a₁v) :
+    IsMinimal 𝔟.hr (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le) ℓ.supportPlus 𝔟.hG 𝔟.a₀v
+      (ℓ.chainCutData P ρ.treated V W₀) (hρ.chainCutMember 𝔟 hL V W₀) := by
+  unfold AreSmallOld.chainCutMember
+  rw [HU.measurableAxialMinimiser_eq]
+  exact HU.isMinimal_axialMinimiser _ (H.isRegularData_cut.mono hε₁)
+
+/-- **`U_{n,Λ}` is a minimal configuration of the new sequence for `𝖵^Λ`** (Core,
+`prop:chain-identities`, "the three members are defined"), by (H1) and `thm:minimiser` on
+`W⁺ ∪ 𝒵`, for `ε₁ ≤ a^v_1`. -/
+theorem isMinimal_chainBoxMember
+    (HU : (hρ.chainNewSeq hL).MinimiserUniquenessHyp 𝔟.hr (ℓ.chainNewSupport ρ.treated) 𝔟.hG
+      𝔟.a₀v 𝔟.a₁v B₃) (hε₁ : ε₁ ≤ 𝔟.a₁v) :
+    IsMinimal 𝔟.hr (hρ.chainNewSeq hL) (ℓ.chainNewSupport ρ.treated) 𝔟.hG 𝔟.a₀v
+      (ℓ.chainBoxData P ρ.treated V VΛ) (hρ.chainBoxMember 𝔟 hL V VΛ) := by
+  unfold AreSmallOld.chainBoxMember
+  rw [HU.measurableAxialMinimiser_eq]
+  exact HU.isMinimal_axialMinimiser _ (H.isRegularData_box.mono hε₁)
+
+/-- **`U_n` is a minimal configuration of the new sequence for `𝖵^n`** (Core,
+`prop:chain-identities`, "the three members are defined"), by (H1) and `thm:minimiser` on
+`W⁺ ∪ 𝒵`, for `ε₁ ≤ a^v_1`. -/
+theorem isMinimal_chainNewMember
+    (HU : (hρ.chainNewSeq hL).MinimiserUniquenessHyp 𝔟.hr (ℓ.chainNewSupport ρ.treated) 𝔟.hG
+      𝔟.a₀v 𝔟.a₁v B₃) (hε₁ : ε₁ ≤ 𝔟.a₁v) :
+    IsMinimal 𝔟.hr (hρ.chainNewSeq hL) (ℓ.chainNewSupport ρ.treated) 𝔟.hG 𝔟.a₀v
+      (ρ.newData V Vn) (ρ.chainNewMember 𝔟 hL hρ V Vn) := by
+  rw [RChoice.chainNewMember, HU.measurableAxialMinimiser_eq]
+  exact HU.isMinimal_axialMinimiser _ (H.isRegularData_new.mono hε₁)
+
+end ChainHyp
+
+end RChoice
+
+/-! ### The data of the identities off the boxes (`prop:chain-identities`(iii)) -/
+
+namespace AreSmallOld
+
+variable (h𝒳 : ℓ.AreSmallOld P 𝒳) {V W₀ : Data G C.toScales} {VΛ : GField G (C.cellNum n)}
+
+/-- **`𝖵^Λ_𝒴 = 𝖵^c` off the boxes** (Core, the proof of `prop:chain-identities`(iii)): a bond of a
+layer of the outer part with no end in `Λ_𝒳` is a bond of the same layer of the new sequence
+(`mem_layerBonds_chainNewSeq_of_chainOuterSeq`), at which the average of `U_{n,Λ}` is its datum
+`𝖵^Λ = V''`, if `U_{n,Λ}` has the data `𝖵^Λ` and both ends of the bond lie in its support; and
+`𝖵^c = V''` there. -/
+theorem chainOuterAverages_eq_chainCutData
+    (hU : h𝒳.chainBoxMember 𝔟 hL V VΛ ∈
+      fieldsWithData 𝔟.hr (h𝒳.chainNewSeq hL) (ℓ.chainNewSupport 𝒳) (ℓ.chainBoxData P 𝒳 V VΛ))
+    {j : ℕ} (hj : j ≤ C.k) {b : Fin 4 × Site (C.cellNum j)}
+    (hb : b ∈ (h𝒳.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).layerBonds j hj)
+    (hΛ : b ∉ C.bondsMeeting j hj (ℓ.treatedBoxRegion P 𝒳))
+    (h₁ : (C.cells j hj).centre b.2 ∈ ℓ.chainNewSupport 𝒳)
+    (h₂ : (C.cells j hj).centre (b.2 + unit _ b.1) ∈ ℓ.chainNewSupport 𝒳) :
+    h𝒳.chainOuterAverages 𝔟 hL V VΛ j b.1 b.2 = ℓ.chainCutData P 𝒳 V W₀ j b.1 b.2 := by
+  have hnew := h𝒳.mem_layerBonds_chainNewSeq_of_chainOuterSeq hL 𝔟.M₁_le 𝔟.eMc_add_two_le hb hΛ
+  rw [chainOuterAverages, Data.averages_apply_of_le _ _ hj, hU j hj b hnew h₁ h₂,
+    chainBoxData_of_notMem hj hΛ, h𝒳.chainCutData_of_notMem hj hΛ]
+
+/-- **`B_1` vanishes off the boxes** (Core, `prop:chain-identities`(iii)): on a bond of a layer of
+the outer part with no end in `Λ_𝒳` and both ends in the support of `U_{n,Λ}`, if `U_{n,Λ}` has
+the data `𝖵^Λ` (`chainOuterAverages_eq_chainCutData`). -/
+theorem chainOuterField_eq_zero
+    (hU : h𝒳.chainBoxMember 𝔟 hL V VΛ ∈
+      fieldsWithData 𝔟.hr (h𝒳.chainNewSeq hL) (ℓ.chainNewSupport 𝒳) (ℓ.chainBoxData P 𝒳 V VΛ))
+    {j : ℕ} (hj : j ≤ C.k) {b : Fin 4 × Site (C.cellNum j)}
+    (hb : b ∈ (h𝒳.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).layerBonds j hj)
+    (hΛ : b ∉ C.bondsMeeting j hj (ℓ.treatedBoxRegion P 𝒳))
+    (h₁ : (C.cells j hj).centre b.2 ∈ ℓ.chainNewSupport 𝒳)
+    (h₂ : (C.cells j hj).centre (b.2 + unit _ b.1) ∈ ℓ.chainNewSupport 𝒳) :
+    h𝒳.chainOuterField 𝔟 hL V W₀ VΛ j b = 0 := by
+  unfold chainOuterField bondLog
+  rw [h𝒳.chainOuterAverages_eq_chainCutData 𝔟 hL hU hj hb hΛ h₁ h₂]
+  exact bondLog_self (ℓ.chainCutData P 𝒳 V W₀ j) b
+
+end AreSmallOld
+
+end Label
+
+end WilsonLoop
+
+end CoreLean
