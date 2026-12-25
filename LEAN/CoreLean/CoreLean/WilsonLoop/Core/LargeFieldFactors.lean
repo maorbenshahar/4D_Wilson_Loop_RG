@@ -38,8 +38,10 @@ This file states these two estimates of the geometry of the averages.
   of upstream's names (`TransportRule.eq_ax_or_eq_mean_iff`): the abstract `TransportRule` does
   not say that a transport is a mean of holonomies of paths in the block, which the proof uses.
   The Core's "`1200 L² η` small enough for the means of `lem:group-mean`" is a number `η₀ > 0`
-  which depends on the group only.  The fields are gauge fields on the whole torus `T^{(n)}`, read
-  on the bonds of `B¹(c)` (`Scales.bondPts`); the Core's fields on `B¹_c` are their restrictions.
+  which depends only on the group and on the radius `r_G` of its logarithm chosen for the
+  averages (`hr`), not on the scales.  The fields are gauge fields on the whole torus
+  `T^{(n)}`, read on the bonds of `B¹(c)` (`Scales.bondPts`); the Core's fields on `B¹_c` are their
+  restrictions.
 
 ## References
 
@@ -90,7 +92,8 @@ end Scales
 variable (hr : G.IsLogRadius r)
 
 /-- **Two fields with the same average on a coarse bond** (Core, `lem:block-bond-comparison`):
-there is a number `η₀ > 0`, which depends on the group only, with the following property.  Let
+there is a number `η₀ > 0`, which depends only on the group and on the radius `r_G` of its
+logarithm (`hr`, which the averages use), with the following property.  Let
 `𝔱` be one of the Core's transport rules `ax`, `m` (`def:transports`,
 `TransportRule.eq_ax_or_eq_mean_iff`), `c` a bond of `T^{(n+1)}`, and `V`, `V'` (the Core's `V̂`)
 gauge fields on `T^{(n)}` with the same average `M(V)(c) = M(V')(c)` on `c`, whose plaquettes in

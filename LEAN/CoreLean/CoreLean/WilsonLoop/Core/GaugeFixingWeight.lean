@@ -30,9 +30,15 @@ after a step uses (`lem:step-component-factor`).
 * `CoreLean.WilsonLoop.TransportRule.lintegral_mul_gaugeFixingWeight_mul_axialCutoff`:
   `lem:gauge-fixing-weight`(ii), `eq:gauge-fixing-weight`.
 * `CoreLean.WilsonLoop.exists_isHaarDensityRadius`: the radius `r_σ` exists.
-* `CoreLean.WilsonLoop.gaugeNormalisation_ge`, `CoreLean.WilsonLoop.gaugeNormalisation_le`,
-  `CoreLean.WilsonLoop.gaugeBallVolume_div_gaugeNormalisation_le`: `lem:gauge-fixing-weight`(i)
-  (stated; the proof is open).
+* `CoreLean.WilsonLoop.gaugeNormalisation_ge`, `CoreLean.WilsonLoop.gaugeNormalisation_le`:
+  the two bounds of `z(g, ε)` of `lem:gauge-fixing-weight`(i), and
+  `CoreLean.WilsonLoop.gaugeBallVolume_le`: the bound `v(ε) ≤ 2σ₀ω_d(πε/2)^d` of its proof
+  (stated; the proofs are open).
+* `CoreLean.WilsonLoop.gaugeBallVolume_div_gaugeNormalisation_le`: `v(ε)/z(g, ε) ≤ C_v (ε/g)^d`,
+  `lem:gauge-fixing-weight`(i), from the two bounds.
+* `CoreLean.WilsonLoop.TransportRule.lintegral_gaugeFixingWeight_mul_axialCutoff_le`: the step
+  "the field of the layer `n` and the gauge fixing" of the proof of `lem:step-component-factor`,
+  from both parts of `lem:gauge-fixing-weight`.
 
 ## Implementation notes
 
@@ -426,9 +432,23 @@ theorem gaugeNormalisation_le [NeZero N] (hrG : G.IsLogRadius rG) (hrσ : IsHaar
         g ^ Module.finrank ℝ (GaugeGroup.LieSpace hG) := by
   sorry
 
+/-- **The volume of the neighbourhood of `id`** (Core, the proof of `lem:gauge-fixing-weight`(i)):
+for `0 ≤ ε ≤ ε_z`, `ε_z = min {r_G, 2r_σ/π}`, `v(ε) ≤ 2σ₀ ω_d (πε/2)^d`, with `d = dim 𝔤` and the
+volume `ω_d` of the unit ball of `(𝔤, |·|)`: an element `v` with `‖v - id‖ < ε` is `e^{iX}` with
+`‖X‖ < πε/2 ≤ r_σ`, where the density of the Haar measure is at most `2σ₀`, and `|X| ≤ ‖X‖`.
+Unlike its neighbours it needs no `N ≥ 1`: for `N = 0` the group and its Lie algebra are trivial. -/
+theorem gaugeBallVolume_le (hrG : G.IsLogRadius rG) (hrσ : IsHaarDensityRadius hG rσ)
+    (hε₀ : 0 ≤ ε) (hε : ε ≤ min rG (2 * rσ / Real.pi)) :
+    gaugeBallVolume G ε ≤
+      2 * haarDensityZero hG * (volume (Metric.ball (0 : GaugeGroup.LieSpace hG) 1)).toReal *
+        (Real.pi * ε / 2) ^ Module.finrank ℝ (GaugeGroup.LieSpace hG) := by
+  sorry
+
 /-- **The volume of the neighbourhood of `id` against `z(g, ε)`** (Core,
 `lem:gauge-fixing-weight`(i)): for `0 < g ≤ ε ≤ ε_z`, `v(ε)/z(g, ε) ≤ C_v (ε/g)^d` with
-`C_v = 4e^{1/2} (π√N/2)^d`, `d = dim 𝔤`. -/
+`C_v = 4e^{1/2} (π√N/2)^d`, `d = dim 𝔤`: the bound `v(ε) ≤ 2σ₀ ω_d (πε/2)^d`
+(`gaugeBallVolume_le`) divided by `z(g, ε) ≥ ½ e^{-1/2} σ₀ ω_d N^{-d/2} g^d`
+(`gaugeNormalisation_ge`). -/
 theorem gaugeBallVolume_div_gaugeNormalisation_le [NeZero N] (hrG : G.IsLogRadius rG)
     (hrσ : IsHaarDensityRadius hG rσ) (hg : 0 < g) (hgε : g ≤ ε)
     (hε : ε ≤ min rG (2 * rσ / Real.pi)) :
@@ -436,9 +456,58 @@ theorem gaugeBallVolume_div_gaugeNormalisation_le [NeZero N] (hrG : G.IsLogRadiu
       4 * Real.exp (1 / 2) *
         (Real.pi * Real.sqrt N / 2) ^ Module.finrank ℝ (GaugeGroup.LieSpace hG) *
         (ε / g) ^ Module.finrank ℝ (GaugeGroup.LieSpace hG) := by
-  sorry
+  have hω : 0 < (volume (Metric.ball (0 : GaugeGroup.LieSpace hG) 1)).toReal :=
+    ENNReal.toReal_pos (Metric.measure_ball_pos _ _ one_pos).ne' measure_ball_lt_top.ne
+  have hσ₀ := haarDensityZero_pos hG
+  have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (Nat.cast_pos.2 (NeZero.pos N))
+  have hε₀ : 0 < ε := hg.trans_le hgε
+  have hz := gaugeNormalisation_ge hrG hrσ hg hgε hε
+  rw [div_le_iff₀ (lt_of_lt_of_le (by positivity) hz)]
+  refine (gaugeBallVolume_le hrG hrσ hε₀.le hε).trans (le_trans (le_of_eq ?_)
+    (mul_le_mul_of_nonneg_left hz (mul_nonneg (by positivity)
+      (pow_nonneg (div_nonneg hε₀.le hg.le) _))))
+  simp only [div_pow, mul_pow, Real.exp_neg]
+  field_simp
+  ring
 
 end Normalisation
+
+/-! ### The factor of the gauge fixing in a step -/
+
+namespace TransportRule
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {hG : G.LieInput} {S : Scales}
+  (𝔱 : TransportRule G S) {n : ℕ} {hn : n + 1 ≤ S.k} {rG rσ g ε : ℝ}
+
+/-- **The factor of the gauge fixing at the points of a failed test** (Core, the proof of
+`lem:step-component-factor`, "the field of the layer `n` and the gauge fixing"): for
+`0 < g ≤ ε ≤ ε_z`, sets `𝖯₀ ⊆ 𝖯` of points of `T^{(n+1)}` and a set `B` of bonds of `T^{(n)}`
+which contains the bonds at the points of `𝖯'`, the integral over the field on `B` of the weight
+`∏_{y ∈ 𝖯 \ 𝖯₀} θ_y` of the gauge fixing times `z^{-(L⁴-1)#𝖯₀} χ_Ax(𝖯₀, ·)` is at most
+`(C_v (ε/g)^d)^{(L⁴-1)#𝖯₀}`, `C_v = 4e^{1/2} (π√N/2)^d`, `d = dim 𝔤`:
+`lem:gauge-fixing-weight`(ii) with `H = 1`, and its part (i). -/
+theorem lintegral_gaugeFixingWeight_mul_axialCutoff_le [NeZero N] (hrG : G.IsLogRadius rG)
+    (hrσ : IsHaarDensityRadius hG rσ) (hg : 0 < g) (hgε : g ≤ ε)
+    (hε : ε ≤ min rG (2 * rσ / Real.pi)) {P P₀ : Finset (S.cells (n + 1) hn).Idx} (hP₀ : P₀ ⊆ P)
+    {B : Finset (Fin 4 × Site (S.cellNum n))}
+    (hB : GField.ContainsBondsAt B (S.offCentrePoints n hn P : Set (Site (S.cellNum n))))
+    (V : GField G (S.cellNum n)) :
+    ∫⁻ v, ENNReal.ofReal (𝔱.gaugeFixingWeight n hn g ε (P \ P₀) (GField.glue B v V) *
+        ((gaugeNormalisation G g ε ^ ((S.L ^ 4 - 1) * #P₀))⁻¹ *
+          𝔱.axialCutoff n hn ε P₀ (GField.glue B v V)))
+        ∂(Measure.pi fun _ ↦ haar G) ≤
+      ENNReal.ofReal ((4 * Real.exp (1 / 2) *
+        (Real.pi * Real.sqrt N / 2) ^ Module.finrank ℝ (GaugeGroup.LieSpace hG) *
+        (ε / g) ^ Module.finrank ℝ (GaugeGroup.LieSpace hG)) ^ ((S.L ^ 4 - 1) * #P₀)) := by
+  have h := 𝔱.lintegral_mul_gaugeFixingWeight_mul_axialCutoff g (hg.trans_le hgε) hP₀ hB V
+    (H := fun _ ↦ 1) measurable_const fun _ _ _ ↦ rfl
+  simp only [one_mul, lintegral_const, measure_univ, mul_one] at h
+  rw [h]
+  exact ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (div_nonneg (gaugeBallVolume_nonneg G ε)
+    (gaugeNormalisation_nonneg G g ε)) (gaugeBallVolume_div_gaugeNormalisation_le hrG hrσ hg hgε hε)
+    _)
+
+end TransportRule
 
 end WilsonLoop
 

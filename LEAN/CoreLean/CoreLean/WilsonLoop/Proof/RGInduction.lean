@@ -436,16 +436,17 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- the large-field factors of Core §14.6, from which `lem:step-component-factor` and
   -- `prop:large-field-factors` bound the factors of the components after a step: the factor of a
   -- large fluctuation (`lem:fluctuation-factor`), the action above a coarse plaquette
-  -- (`lem:coarse-plaquette-action`), two fields with the same average on a coarse bond
-  -- (`lem:block-bond-comparison`), and the weight of the gauge fixing (`lem:gauge-fixing-weight`)
+  -- (`lem:coarse-plaquette-action`, for `lem:plaquette-test-action`), two fields with the same
+  -- average on a coarse bond (`lem:block-bond-comparison`, for `lem:deviation-test-action`), the
+  -- step "the field of the layer `n` and the gauge fixing" of `lem:step-component-factor`, from
+  -- both parts of `lem:gauge-fixing-weight`, with a radius `r_σ` of the Haar density, and the
+  -- upper bound of `z(g, ε)` of `lem:gauge-fixing-weight`(i)
   have _ := @GaugeGroup.LieSpace.integral_prod_indicator_mul_exp_neg_le.{0}
   have _ := @Scales.half_sq_plaqDev_fieldAverage_sub_le_sum_sq
   have _ := @exists_norm_mul_inv_sub_one_le_of_stepAverage_eq
-  have _ := @TransportRule.lintegral_mul_gaugeFixingWeight_mul_axialCutoff
+  have _ := @TransportRule.lintegral_gaugeFixingWeight_mul_axialCutoff_le
   have _ := @exists_isHaarDensityRadius
-  have _ := @gaugeNormalisation_ge
   have _ := @gaugeNormalisation_le
-  have _ := @gaugeBallVolume_div_gaugeNormalisation_le
   -- the factor `e^{-a_Z}` of a component (`def:component-factor`), which the backgrounds of the
   -- later labels do not undercut (`lem:component-factor-monotone`(i)) and which a step does not
   -- increase (`lem:component-factor-monotone`(ii))
