@@ -580,6 +580,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.AreSmallOld.chainCutData_of_notMem
   have _ := @Label.chainBoxData_of_notMem
   have _ := @Label.newData_self_eq_chainBoxData_self
+  have _ := @Label.RChoice.treatedBoxBonds_eq_chainBoxBonds
   have _ := @Label.AreSmallOld.mem_layerBonds_chainOldSeq_of_chainCutSeq
   have _ := @Label.AreSmallOld.mem_layerBonds_chainOldSeq_of_chainNewSeq
   have _ := @Label.AreSmallOld.mem_layerBonds_chainOldSeq_of_chainNewSeq_self

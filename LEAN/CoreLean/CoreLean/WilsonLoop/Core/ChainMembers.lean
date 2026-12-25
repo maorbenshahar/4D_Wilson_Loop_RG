@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ChainSequences
 public import CoreLean.WilsonLoop.Core.LabelBoundaryField
 public import CoreLean.WilsonLoop.Core.ROperationLift
+public import CoreLean.WilsonLoop.Core.RLabelVariables
 
 /-!
 # The members of the chain from the old background to the new one
@@ -90,9 +91,9 @@ namespace DomainSeq
 
 variable {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ}
 
+-- TODO(move): next to `DomainSeq.mem_layerBonds`, in `Core/MinimalSequence.lean`.
 /-- **Two sequences have the same bond in their layer `j`** if their domains of the indices `j`
-and `j + 1` agree at the two ends of the bond.  (This belongs next to `DomainSeq.mem_layerBonds`,
-in `Core/MinimalSequence.lean`.) -/
+and `j + 1` agree at the two ends of the bond. -/
 theorem mem_layerBonds_congr {D : DomainSeq S e he R} {D' : DomainSeq S e' he' R'} {j : ℕ}
     {hj : j ≤ S.k} {b : Fin 4 × Site (S.cellNum j)}
     (h : ∀ i x, (i = j ∨ i = j + 1) →
@@ -104,6 +105,19 @@ theorem mem_layerBonds_congr {D : DomainSeq S e he R} {D' : DomainSeq S e' he' R
     h (j + 1) _ (Or.inr rfl) (Or.inl rfl), h (j + 1) _ (Or.inr rfl) (Or.inr rfl)]
 
 end DomainSeq
+
+-- TODO(move): next to `Scales.bondsMeeting_union`, in `Core/MinimalSequence.lean`.
+/-- The bonds with an end in a union of sets are the union of the bonds with an end in each. -/
+theorem Scales.bondsMeeting_biUnion {S : Scales} {j : ℕ} {hj : j ≤ S.k} {ι : Type*}
+    (s : Finset ι) (f : ι → Finset (Site S.size)) :
+    S.bondsMeeting j hj (s.biUnion f) = s.biUnion fun i ↦ S.bondsMeeting j hj (f i) := by
+  ext b
+  simp only [Scales.mem_bondsMeeting, mem_biUnion]
+  constructor
+  · rintro (⟨i, hi, h⟩ | ⟨i, hi, h⟩)
+    exacts [⟨i, hi, Or.inl h⟩, ⟨i, hi, Or.inr h⟩]
+  · rintro ⟨i, hi, h | h⟩
+    exacts [Or.inl ⟨i, hi, h⟩, Or.inr ⟨i, hi, h⟩]
 
 namespace Label
 
@@ -191,9 +205,9 @@ def chainCutTrivialBonds (i : ℕ) (hi : i ≤ C.k) : Finset (Fin 4 × Site (C.c
 variable {G : GaugeGroup N}
 
 /-- **The data `𝖵^c` of `U_{1,2}`** (Core, `def:chain-members`(i)), for the data `V = V''` of the
-term and the reference data `W₀` of the boxes: `W₀` on the bonds of `T^{(n)}` with an end in
-`Λ_𝒳` (the field `V₀` of `def:box-fluctuation`(i)), `1` on the bonds of the scales below `n` with
-an end in `𝒵''` and no end in `𝒲₁`, and `V` on the other bonds. -/
+term and data `W₀` (to be the reference data of the boxes): `W₀` on the bonds of `T^{(n)}` with
+an end in `Λ_𝒳` (the field `V₀` of `def:box-fluctuation`(i)), `1` on the bonds of the scales below
+`n` with an end in `𝒵''` and no end in `𝒲₁`, and `V` on the other bonds. -/
 def chainCutData (V W₀ : Data G C.toScales) : Data G C.toScales :=
   Data.piecewise (ℓ.chainBoxBonds P 𝒳) W₀ (Data.piecewise (ℓ.chainCutTrivialBonds P 𝒳) 1 V)
 
@@ -209,6 +223,24 @@ theorem mem_chainBoxBonds {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellN
     b ∈ ℓ.chainBoxBonds P 𝒳 i hi ↔ i = n ∧ b ∈ C.bondsMeeting i hi (ℓ.treatedBoxRegion P 𝒳) := by
   unfold chainBoxBonds
   split_ifs with h <;> simp [h]
+
+/-- At the scale `n`, the bonds of the boxes are the bonds of `T^{(n)}` with an end in `Λ_𝒳`. -/
+theorem chainBoxBonds_self (hn : n ≤ C.k) :
+    ℓ.chainBoxBonds P 𝒳 n hn = C.bondsMeeting n hn (ℓ.treatedBoxRegion P 𝒳) :=
+  ite_eq_left_iff.2 fun h ↦ absurd rfl h
+
+/-- **The bonds with an end in `Λ_𝒳` are the bonds of the boxes `Λ_X`, `X ∈ 𝒳`**, those of
+`def:box-weight` (`Label.treatedBoxBonds`). -/
+theorem bondsMeeting_treatedBoxRegion (P : ROperationParams) :
+    C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P.toOperationParams 𝒳) =
+      𝒳.biUnion (ℓ.treatedBoxBonds P) :=
+  Scales.bondsMeeting_biUnion _ _
+
+/-- **The bonds of the boxes of an operation** (`RChoice.treatedBoxBonds`) are the bonds of the
+boxes of the chain at the scale `n`. -/
+theorem RChoice.treatedBoxBonds_eq_chainBoxBonds (ρ : ℓ.RChoice) (P : ROperationParams) :
+    ρ.treatedBoxBonds P = ℓ.chainBoxBonds P.toOperationParams ρ.treated n ℓ.ord_le := by
+  rw [chainBoxBonds_self, bondsMeeting_treatedBoxRegion, RChoice.treatedBoxBonds]
 
 theorem mem_chainCutTrivialBonds {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)} :
     b ∈ ℓ.chainCutTrivialBonds P 𝒳 i hi ↔ i < n ∧
@@ -350,7 +382,7 @@ layer of the old sequence** (Core, the remark after `def:chain-members`): below 
 a bond has no end in `𝒵''`, hence both ends outside `𝒲₃`, or an end in `𝒲₁`, hence both ends
 within `a_h` of `𝒲₁`; at these points the two sequences agree (`mem_chainCutΩ_iff`).  Above `h` the
 two sequences are the same.  So `𝖵^c` reads `V''` on it. -/
-theorem mem_layerBonds_chainOldSeq_of_chainCutSeq (hn : P.oldOrder n < n) {i : ℕ}
+theorem mem_layerBonds_chainOldSeq_of_chainCutSeq {i : ℕ}
     (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)}
     (hb : b ∈ (h𝒳.chainCutSeq hL M₁ hM₁ heMc).layerBonds i hi)
     (h₂ : b ∉ ℓ.chainCutTrivialBonds P 𝒳 i hi) :
@@ -360,7 +392,12 @@ theorem mem_layerBonds_chainOldSeq_of_chainCutSeq (hn : P.oldOrder n < n) {i : �
   rcases le_or_gt i (P.oldOrder n) with hih | hih
   · refine h𝒳.mem_chainCutΩ_iff hL hM₁ heMc ?_ j
     by_cases hZ : b ∈ C.bondsMeeting i hi (ℓ.chainReducedRegion P 𝒳)
-    · have hW : b ∈ C.bondsMeeting i hi (ℓ.chainNbhd P 𝒳 1) := by
+    · have hn : P.oldOrder n < n := by
+        obtain ⟨X, hX⟩ : ∃ X, X ∈ 𝒳 := by
+          rcases Scales.mem_bondsMeeting.1 hZ with hy | hy <;>
+            exact (mem_chainReducedRegion.1 hy).imp fun _ h ↦ h.1
+        exact (h𝒳 X hX).oldOrder_lt
+      have hW : b ∈ C.bondsMeeting i hi (ℓ.chainNbhd P 𝒳 1) := by
         by_contra hW
         exact h₂ (mem_chainCutTrivialBonds.2 ⟨hih.trans_lt hn, hZ, hW⟩)
       have hside : Blocks.dinf ((C.cells i hi).centre b.2)
@@ -394,7 +431,7 @@ variable (h𝒳 : ℓ.AreSmallOld P 𝒳)
 
 /-- **The member `U_{1,2}`** (Core, `def:chain-members`(i)): the minimal configuration of the cut
 sequence on the support `W⁺` of the background for the data `𝖵^c`, in the axial gauge, for the
-data `V = V''` of the term and the reference data `W₀` of the boxes. -/
+data `V = V''` of the term and data `W₀` (to be the reference data of the boxes). -/
 def chainCutMember (V W₀ : Data G C.toScales) : SupportField G ℓ.supportPlus :=
   measurableAxialMinimiser 𝔟.hr (h𝒳.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le)
     ℓ.supportPlus 𝔟.hG 𝔟.𝔱 𝔟.a₀v 𝔟.a₁v (ℓ.chainCutData P 𝒳 V W₀)
@@ -425,11 +462,11 @@ end AreSmallOld
 configuration of the new sequence on `W⁺ ∪ 𝒵` for the new data `𝖵^n` of the operation `ρ`
 (`RChoice.newData`), in the axial gauge, for the data `V = V''` of the term and the field `V_n`
 after the operation. -/
-def RChoice.chainNewMember (ρ : ℓ.RChoice) (hρ : ℓ.AreSmallOld P ρ.treated)
+def RChoice.chainNewMember (ρ : ℓ.RChoice) (hρ : ρ.TreatsSmallOld P)
     (V : Data G C.toScales) (Vn : GField G (C.cellNum n)) :
     SupportField G (ℓ.chainNewSupport ρ.treated) :=
-  measurableAxialMinimiser 𝔟.hr (hρ.chainNewSeq hL) (ℓ.chainNewSupport ρ.treated) 𝔟.hG 𝔟.𝔱 𝔟.a₀v
-    𝔟.a₁v (ρ.newData V Vn)
+  measurableAxialMinimiser 𝔟.hr (AreSmallOld.chainNewSeq hρ hL) (ℓ.chainNewSupport ρ.treated)
+    𝔟.hG 𝔟.𝔱 𝔟.a₀v 𝔟.a₁v (ρ.newData V Vn)
 
 end Label
 
