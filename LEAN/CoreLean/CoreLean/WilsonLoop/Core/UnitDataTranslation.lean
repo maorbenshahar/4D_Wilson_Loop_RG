@@ -444,6 +444,17 @@ theorem centralFactor_eq_inv_abs_det_centralMap :
     LinearMap.det_conj, centralFactor, ← Finset.prod_coe_sort, Finset.prod_inv_distrib,
     ← Finset.abs_prod, ← LinearMap.det_pi]
 
+omit [NeZero N] in
+variable (hG) in
+/-- **The map of the central bonds is invertible at a real average** (Core
+`lem:unit-average-bond`(i): each `L q_c` is invertible): its determinant `∏_c det(L q_c)` does not
+vanish (`IsRealUnitAverage.centralFactor_pos`, `centralFactor_eq_inv_abs_det_centralMap`). -/
+theorem _root_.CoreLean.WilsonLoop.IsRealUnitAverage.isUnit_centralMap
+    (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse) : IsUnit (d.centralMap hG) := by
+  have h := hV.centralFactor_pos hG
+  rw [centralFactor_eq_inv_abs_det_centralMap] at h
+  exact (LinearMap.isUnit_iff_isUnit_det _).2 (abs_pos.1 (inv_pos.1 h)).isUnit
+
 end UnitFormData
 
 /-! ### The constraint and the chart commute with the translations -/

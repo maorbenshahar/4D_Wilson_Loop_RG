@@ -159,10 +159,8 @@ theorem analyticAt_levelBlochLogNormalisation [ConnectedSpace G.carrier] :
       fun y _ ↦ isInvariant_torusUnitData _ P.isLogRadius hU₁ hR₀.avgLoopsLtIn
         hR₀.hasMeanTransports (by rw [h1]; funext μ x; simp [AverageHolo.act])
   have hunit :
-      IsUnit ((P.levelUnitData n m j hj (U p₀)).centralMap G.lieInput_of_compactSpace) := by
-    have h := hR₀.isRealUnitAverage.centralFactor_pos G.lieInput_of_compactSpace
-    rw [UnitFormData.centralFactor_eq_inv_abs_det_centralMap] at h
-    exact (LinearMap.isUnit_iff_isUnit_det _).2 (abs_pos.1 (inv_pos.1 h)).isUnit
+      IsUnit ((P.levelUnitData n m j hj (U p₀)).centralMap G.lieInput_of_compactSpace) :=
+    hR₀.isRealUnitAverage.isUnit_centralMap _
   have hne := ((LinearMap.isUnit_iff_isUnit_det _).1 (hD.isUnit_blochBlockMap hunit O)).ne_zero
   exact ((analyticAt_log (abs_pos.2 hne)).comp_of_eq (hdet.abs hne) rfl).neg.add
     ((analyticAt_log hIpos).comp_of_eq hI rfl)

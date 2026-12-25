@@ -97,10 +97,7 @@ theorem blochLogNormalisation_comp_eq_sum (hr : G.IsLogRadius d.r)
       ∑ O' ∈ AddChar.blochPairsAbove φ' ψ₀ {O}, d.blochLogNormalisation hG hS φ ψ₀ O' := by
   have hD := isKerIntertwining_centralMap (hS := hS) hr hVG hL hinv
   have hΓ' := isKerIntertwining_starGamma (hS := hS) hL hinv
-  have hdet : IsUnit (d.centralMap hG) := by
-    have h := hV.centralFactor_pos hG
-    rw [centralFactor_eq_inv_abs_det_centralMap] at h
-    exact (LinearMap.isUnit_iff_isUnit_det _).2 (abs_pos.1 (inv_pos.1 h)).isUnit
+  have hdet : IsUnit (d.centralMap hG) := hV.isUnit_centralMap hG
   have hC (O' : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
       LinearMap.det (blochBlockMap (d.sets.coarseRep hS φ (LieSpace hG))
         (d.sets.coarseRep hS φ (LieSpace hG)) ψ₀ (d.centralMap hG) O') ≠ 0 :=
