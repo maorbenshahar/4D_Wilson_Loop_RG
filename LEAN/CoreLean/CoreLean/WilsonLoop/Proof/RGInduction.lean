@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.CascadeComponents
 public import CoreLean.WilsonLoop.Core.DeepMembership
 public import CoreLean.WilsonLoop.Core.DensityStep
 public import CoreLean.WilsonLoop.Core.EvaluationRoots
@@ -480,6 +481,10 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- increase (`lem:component-factor-monotone`(ii))
   have _ := @Label.componentFactorExponent_le_of_separated
   have _ := @Label.sum_componentFactorExponent_add_le_step
+  -- prop:step-locality, on the way to the locality of the densities: the region of a step component
+  -- by component (lem:region-components)
+  have _ := @CubeSystem.cascadeRegion_eq_iff_touchComponents
+  have _ := @CubeSystem.pieceRegion_eq_iff_of_agree
   sorry
 
 end WilsonLoop
