@@ -69,6 +69,7 @@ public import CoreLean.WilsonLoop.Proof.StoppingShells
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
 public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.TermPolarisation
+public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.ChainGauged
 public import CoreLean.WilsonLoop.Core.ChainHypotheses
 public import CoreLean.WilsonLoop.Core.ChainIdentities
@@ -744,6 +745,12 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @DomainSeq.exists_averagesAgree
   have _ := @DomainSeq.linkMinimiser_zero
   have _ := @DomainSeq.exists_linkMinimiser_eq
+  -- the chain at a pair (def:chain-pair): the data of the label on its bonds, and the three
+  -- configurations at the centre
+  have _ := @Label.gluedLabelData_of_mem_chainNbhd.{0}
+  have _ := @Label.AreSmallOld.gluedLabelData_of_mem_componentInterior.{0}
+  have _ := @Label.gluedLabelData_of_notMem.{0}
+  have _ := @Label.AreSmallOld.thirdConfig_centre
   -- the comparison of the members of the chain (sec:chain-estimates): the setting of the text for a
   -- localised sequence, in which the spacing and the unit change slowly in the weighted distance,
   -- the weighted sums compose, a path of bonds of the length `r(d)` joins two sites, near the
