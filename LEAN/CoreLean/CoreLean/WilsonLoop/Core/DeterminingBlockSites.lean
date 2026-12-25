@@ -15,7 +15,7 @@ blocks is described on both lattices.
   the layer of `p` and lies in its cell.
 * `CoreLean.RetainedGauge.IsBlockUnion`: a set of fine sites of upstream's lattice is a union of
   blocks; `CoreLean.WilsonLoop.DomainSeq.IsBlockUnion`: the same for our sequences;
-  `DomainSeq.isBlockUnion_image_cast`: the two agree.
+  `DomainSeq.isBlockUnion_image_cast_iff`: the two agree.
 * `CoreLean.WilsonLoop.DomainSeq.isBlockUnion_of_isUnion`: a union of cells of `T^{(j)}` which meets
   only layers of index at most `j` is a union of blocks; `isBlockUnion_of_Ω_one_subset`: so is
   every set which contains `Ω₁`, in particular a support.
@@ -80,7 +80,7 @@ variable {D}
 
 /-- **The two notions of a union of blocks agree**: the one of the sequence and the one on
 upstream's lattice. -/
-theorem isBlockUnion_image_cast {Y : Finset (Site S.size)} :
+theorem isBlockUnion_image_cast_iff {Y : Finset (Site S.size)} :
     RetainedGauge.IsBlockUnion D.toSeqDom (Site.cast D.size_eq_N0 '' (Y : Set (Site S.size))) ↔
       D.IsBlockUnion Y := by
   have key : ∀ (p : BPt D.toSeqDom) {x : Site S.size} (i) (hi : i ≤ S.k), i = p.val.1 →

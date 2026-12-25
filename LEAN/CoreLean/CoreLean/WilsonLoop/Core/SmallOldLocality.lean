@@ -1,6 +1,8 @@
 module
 
+public import CoreLean.WilsonLoop.Core.Collar
 public import CoreLean.WilsonLoop.Core.CubeUnion
+public import CoreLean.WilsonLoop.Core.LabelComponents
 public import CoreLean.WilsonLoop.Core.SmallOldAgreement
 public import CoreLean.WilsonLoop.Core.StepLocality
 public import CoreLean.WilsonLoop.Core.WallConnectedSets
@@ -46,18 +48,6 @@ namespace WilsonLoop
 
 open Cubes CubeGrid
 
-/-- The collar of `w` layers on both sides of the boundary is that of the complement. -/
-theorem Cubes.collar_compl {m : ℕ} [NeZero m] (w : ℕ) (K : Finset (Fin 4 → ZMod m)) :
-    enlargeIter w Kᶜ \ shrink w Kᶜ = enlargeIter w K \ shrink w K := by
-  rw [← compl_shrink, shrink_compl, sdiff_eq_inter_compl, compl_compl, sdiff_eq_inter_compl,
-    inter_comm]
-
-/-- The collar grows with the number of its layers. -/
-theorem Cubes.collar_mono {m : ℕ} [NeZero m] {w w' : ℕ} (h : w ≤ w')
-    (K : Finset (Fin 4 → ZMod m)) :
-    enlargeIter w K \ shrink w K ⊆ enlargeIter w' K \ shrink w' K :=
-  sdiff_subset_sdiff (enlargeIter_mono_left h K) (shrink_anti_left h K)
-
 namespace Label
 
 variable {C : CubeSystem} {n : ℕ} {ℓ ℓ' : Label C n}
@@ -102,12 +92,12 @@ end AgreeIn
 
 variable {P : OperationParams} {X X' : Finset (C.pi n ℓ.ord_le).Idx}
 
-/-- Two small and old components which contain a common site are equal. -/
+/-- Two small and old components which contain a common site are equal
+(`eq_of_mem_unionSites_of_mem_largeComponents`). -/
 theorem IsSmallOld.eq_of_mem (hX : ℓ.IsSmallOld P X) (hX' : ℓ.IsSmallOld P X') {x : Site C.size}
     (hx : x ∈ (C.pi n ℓ.ord_le).unionSites X) (hx' : x ∈ (C.pi n ℓ.ord_le).unionSites X') :
     X = X' :=
-  by_contra fun h ↦ disjoint_left.1 (disjoint_unionSites_of_mem_largeComponents
-    hX.mem_largeComponents hX'.mem_largeComponents h) hx hx'
+  eq_of_mem_unionSites_of_mem_largeComponents hX.mem_largeComponents hX'.mem_largeComponents hx hx'
 
 variable {K : Finset (C.r n ℓ.ord_le).Idx} {w : ℕ}
 

@@ -311,6 +311,7 @@ public import CoreLean.WilsonLoop.Core.CoarseCosetFunctional
 public import CoreLean.WilsonLoop.Core.CoarseLevelBlocks
 public import CoreLean.WilsonLoop.Core.CoarsePlaneWave
 public import CoreLean.WilsonLoop.Core.CoarseVertexBounds
+public import CoreLean.WilsonLoop.Core.Collar
 public import CoreLean.WilsonLoop.Core.CollectedFamily
 public import CoreLean.WilsonLoop.Core.CollectedTerms
 public import CoreLean.WilsonLoop.Core.Collection
@@ -1829,6 +1830,7 @@ public import CoreLean.WilsonLoop.Core.ZoneChartOrbit
 public import CoreLean.WilsonLoop.Core.ZoneFullOrbit
 public import CoreLean.WilsonLoop.Core.ZoneRootConditions
 public import CoreLean.WilsonLoop.Counterexamples.BlockMeanTransportsPermute
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.Fin
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.Group.List.Telescope
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.List
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetBiUnion

@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.PieceExpansion
-public import Mathlib.Data.Fin.Tuple.Finset
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.Fin
 
 /-!
 # The sum of the pieces of a term — `lem:term-pieces`(i)
@@ -55,16 +55,6 @@ condition: if the parameters of the new expansion are one, the new function is t
 open Function Finset Metric
 
 noncomputable section
-
-/-- The sum over a product of `k + 1` finite sets, by the last coordinate. -/
-theorem Fin.sum_piFinset_snoc {k : ℕ} {α : Fin (k + 1) → Type*} {M : Type*} [AddCommMonoid M]
-    (S : ∀ i, Finset (α i)) (g : (∀ i, α i) → M) :
-    ∑ σ ∈ Fintype.piFinset S, g σ =
-      ∑ σ ∈ Fintype.piFinset fun i : Fin k ↦ S i.castSucc, ∑ τ ∈ S (Fin.last k),
-        g (Fin.snoc σ τ) := by
-  rw [← sum_product']
-  refine (sum_nbij' (fun x ↦ Fin.snoc x.1 x.2) (fun σ ↦ (Fin.init σ, σ (Fin.last k)))
-    ?_ ?_ ?_ ?_ ?_).symm <;> simp +contextual [Fin.forall_fin_succ', Fin.init]
 
 namespace CoreLean.ParamExp
 
