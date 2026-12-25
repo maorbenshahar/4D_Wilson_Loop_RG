@@ -265,6 +265,50 @@ theorem isIntertwiningMap_axialExtendL2 (hL : Odd L) {H : Type*} [AddCommGroup H
     scaleSite L (φ g) + ofs (scaleSite L p.1.1) (offP (L / 2) p.2.1)
   rw [scaleSite_add, ofs, ofs, add_assoc]
 
+/-- **The axial parametrisation preserves the norms** (`LieSpace.norm_extendL2`). -/
+theorem norm_axialExtendL2 (hL : Odd L) {ys : Finset (Site m)}
+    (g : LieSpace.L2 hG (ys × blockPtsNonCentre L)) : ‖axialExtendL2 hG L ys g‖ = ‖g‖ :=
+  norm_extendL2 hG (injective_axialPoint hL ys) g
+
+/-- **The axial parametrisation is onto the `0`-forms which vanish at the centres**: such a
+`0`-form is the extension by zero of its values at the points `L y + x`, `x ≠ 0`
+(`isCompl_range_axialPoint_range_scaleSite`). -/
+theorem axialExtendL2_funLeftL2_axialPoint (hL : Odd L) {ω : LieSpace.L2 hG (Site (L * m))}
+    (hω : funLeftL2 hG (scaleSite L) ω = 0) :
+    axialExtendL2 hG L univ (funLeftL2 hG (axialPoint L univ) ω) = ω := by
+  have h := LinearMap.congr_fun (extendL2_comp_funLeftL2_add_extendL2_comp_funLeftL2 hG
+    (isCompl_range_axialPoint_range_scaleSite hL)) ω
+  rwa [LinearMap.add_apply, LinearMap.comp_apply, LinearMap.comp_apply, hω, map_zero, add_zero]
+    at h
+
+/-- **The values at the points `L y + x`, `x ≠ 0`, of a `0`-form which vanishes at the centres
+have its norm.** -/
+theorem norm_funLeftL2_axialPoint (hL : Odd L) {ω : LieSpace.L2 hG (Site (L * m))}
+    (hω : funLeftL2 hG (scaleSite L) ω = 0) : ‖funLeftL2 hG (axialPoint L univ) ω‖ = ‖ω‖ := by
+  conv_rhs => rw [← axialExtendL2_funLeftL2_axialPoint hG hL hω]
+  exact (norm_axialExtendL2 hG hL _).symm
+
+/-- **The gauge fixing is `|a|⁻¹` times an isometry on the axial slice** (Supplement
+`S-prop:current-terms`(b): "the axial slice has the Faddeev–Popov determinant one"): at a field
+`V` whose transports from all the centres are holomorphic and covariant and lie in `G`, for the
+covariant derivative `D_a` at the real spacing `a` and a `0`-form `ω` which vanishes at the
+centres `L y`, `|A D_a ω| = |a|⁻¹ |ω|`, the gauge fixing read as a `0`-form by the axial
+parametrisation (`norm_unitGaugeFixingMap_covariantDerivative_sq_of_centre_eq_zero`,
+`norm_funLeftL2_axialPoint`). -/
+theorem norm_axialExtendL2_unitGaugeFixingMap_covariantDerivative (hL : Odd L)
+    {V : Config N (L * m)} (hV : V.IsBlockRegular G L univ) (a : ℝ)
+    {ω : LieSpace.L2 hG (Site (L * m))} (hω : funLeftL2 hG (scaleSite L) ω = 0) :
+    ‖axialExtendL2 hG L univ
+        (unitGaugeFixingMap hG L V univ (covariantDerivative hG (a : ℂ) V ω))‖ =
+      |a|⁻¹ * ‖ω‖ := by
+  rw [norm_axialExtendL2 hG hL, ← norm_funLeftL2_axialPoint hG hL hω,
+    ← sq_eq_sq₀ (norm_nonneg _) (by positivity),
+    norm_unitGaugeFixingMap_covariantDerivative_sq_of_centre_eq_zero hG hV a ω
+      fun y _ ↦ congrArg (fun f : LieSpace.L2 hG (Site m) ↦ f.ofLp y) hω,
+    mul_pow, inv_pow, sq_abs, PiLp.norm_sq_eq_of_L2, Fintype.sum_prod_type,
+    ← Finset.sum_coe_sort univ]
+  exact congrArg _ (sum_congr rfl fun y _ ↦ (Finset.sum_coe_sort _ _).symm)
+
 end Axial
 
 end CoreLean.WilsonLoop

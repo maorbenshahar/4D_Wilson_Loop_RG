@@ -179,6 +179,49 @@ theorem coe_levelBlochAxialGaugeFixing_apply {U : Config N (P.chainScales n m).s
     rfl
   exact congrArg Subtype.val (Submodule.orthogonalProjectionOnto_mem_subspace_eq_self ⟨_, hmem⟩)
 
+variable {P n m j hj ψ₀ O} in
+/-- **The axial gauge fixing is `L^{-j}` times an isometry on the residual gauge parameters of a
+block** (Supplement `S-prop:current-terms`(b), on the blocks of `S-sec:symbols`, "Cosets"): at a
+configuration invariant under the translations `T_p` of the kernel of `ψ₀` whose data of the level
+`j` are block-regular, `|A_O D̄_{j,O} ω| = L^{-j} |ω|` for `ω ∈ ker P'_O`.  The maps commute with
+`T_p` (`isKerIntertwining_chainLevelGaugeAction`, `isKerIntertwining_levelRestriction`), so that
+their blocks are their restrictions, and the projection onto `ker P'_O` does not change the block
+of `A` (`coe_levelBlochAxialGaugeFixing_apply`); on the whole torus
+`|A D̄_j ω| = L^{-j} |ω|` for `P' ω = 0` (`norm_levelAxialGaugeFixing_chainLevelGaugeAction`). -/
+theorem norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction
+    {U : Config N (P.chainScales n m).size}
+    (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U y)
+    (hV : (P.levelUnitData n m j hj U).config.IsBlockRegular G (P.chainScales n m).L univ)
+    {ω : (siteTranslationRep (P.towerTranslationHom n m j)
+      G.lieInput_of_compactSpace).blochBlock ψ₀ O}
+    (hω : ω ∈ LinearMap.ker (P.levelBlochRestriction n m j hj ψ₀ O)) :
+    ‖P.levelBlochAxialGaugeFixing n m j hj ψ₀ O U
+        (P.levelBlochGaugeAction n m (P.towerTranslationHom n m) ψ₀ U j O ω)‖ =
+      ((L : ℝ) ^ j)⁻¹ * ‖ω‖ := by
+  have hD : (siteTranslationRep (P.towerTranslationHom n m j)
+      G.lieInput_of_compactSpace).IsKerIntertwining
+        (bondTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace) ψ₀
+        (P.chainLevelGaugeAction n m U j) :=
+    P.isKerIntertwining_chainLevelGaugeAction (θ := AddMonoidHom.id _) hU (by omega)
+  have hA : (bondTranslationRep (P.towerTranslationHom n m j)
+      G.lieInput_of_compactSpace).IsKerIntertwining
+        (siteTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace) ψ₀
+        (P.levelAxialGaugeFixing n m j hj U) :=
+    P.isKerIntertwining_levelAxialGaugeFixing n m j hj (θ := AddMonoidHom.id _) hU
+  have hR := P.isKerIntertwining_levelRestriction n m j hj ψ₀
+  have hω' : P.levelRestriction n m j hj ω = 0 := by
+    rw [← hR.coe_blochBlockMap_apply, LinearMap.mem_ker.1 hω]
+    rfl
+  calc _ = ‖((P.levelBlochAxialGaugeFixing n m j hj ψ₀ O U
+          (P.levelBlochGaugeAction n m (P.towerTranslationHom n m) ψ₀ U j O ω) :
+        (siteTranslationRep (P.towerTranslationHom n m j)
+          G.lieInput_of_compactSpace).blochBlock ψ₀ O) :
+        LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m j)))‖ := rfl
+    _ = ‖P.levelAxialGaugeFixing n m j hj U (P.chainLevelGaugeAction n m U j ω)‖ := by
+      rw [coe_levelBlochAxialGaugeFixing_apply hU, hA.coe_blochBlockMap_apply,
+        hD.coe_blochBlockMap_apply]
+    _ = _ := P.norm_levelAxialGaugeFixing_chainLevelGaugeAction n m j hj hV hω'
+
 /-! ### The identities on the block -/
 
 /-- **`ι_Oᵀ ι_O = 1`** (`adjoint_levelStarInclusion_comp_levelStarInclusion`). -/

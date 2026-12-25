@@ -42,7 +42,9 @@ there.  This file states, near `B = 0` at the fields `U(B)` of the window
   gauge parameters (`eventually_norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction_windowConfig`;
   "the axial slice has the Faddeev–Popov determinant one").
 
-These are sorried.  From them the file proves that the plain setting is a linear setting on the
+The last is proved, from the identity at a fixed field
+(`norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction`, in `LevelBlochPlainSetting`); the others
+are sorried.  From them the file proves that the plain setting is a linear setting on the
 block (`eventually_isLinearGaugeSetting_levelBlochPlain_windowConfig`) and that `𝒫_O`, `t A_O` are a
 gauge-fixed parametrisation of it
 (`eventually_exists_isGaugeFixedParametrisation_levelBlochPlainParametrisation`); with the
@@ -370,14 +372,12 @@ on every torus of the chain, at every level `j ≤ n`, every label `q` of `T^{(n
 coset `𝒪 ≠ ℤp` of `q`, near `B = 0`, `|A_O D̄_{j,O} ω| = L^{-j} |ω|` for `ω ∈ ker P'_O`, `L^j` the
 spacing of the level.
 
-`A D̄_j ω` is the gauge fixing of the unit lattice at `D_{L^j} ω`
-(`levelGaugeFixingMap_chainLevelGaugeAction`), whose norm on the gauge parameters which vanish at
-the centres is `L^{-j} |ω|` at a block-regular field
-(`norm_unitGaugeFixingMap_covariantDerivative_sq_of_centre_eq_zero`,
-`eventually_isBlockRegular_levelUnitData_windowConfig`); on the block, the maps commute with `T_p`
-(`isKerIntertwining_levelGaugeFixingMap`, `isKerIntertwining_levelRestriction`), and the values
-of the axial gauge fixing vanish at the centres, so that the projection onto `ker P'_O` does not
-change them. -/
+The fields of the window are block-regular and invariant under the translations of the top lattice
+(`eventually_isBlockRegular_levelUnitData_windowConfig`,
+`eventually_isTopTranslationInvariant_windowConfig`), and at such a field the identity holds on
+every block (`norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction`): on the block the maps are
+restrictions of the maps of the torus, and there `A D̄_j ω` is the gauge fixing of the unit lattice
+at `D_{L^j} ω`, whose norm on the gauge parameters which vanish at the centres is `L^{-j} |ω|`. -/
 theorem eventually_norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction_windowConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
@@ -387,14 +387,10 @@ theorem eventually_norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction_windowC
               ‖P.levelBlochAxialGaugeFixing n m j hj (planeWave q) O (P.windowConfig n m q B)
                   (P.levelBlochGaugeAction n m (P.towerTranslationHom n m) (planeWave q)
                     (P.windowConfig n m q B) j O ω)‖ = ((L : ℝ) ^ j)⁻¹ * ‖ω‖ := by
-  have _ := @levelGaugeFixingMap_chainLevelGaugeAction
-  have _ := @norm_unitGaugeFixingMap_covariantDerivative_sq_of_centre_eq_zero
-  have _ := @eventually_isBlockRegular_levelUnitData_windowConfig
-  have _ := @isKerIntertwining_levelGaugeFixingMap.{0}
-  have _ := @LieSpace.norm_extendL2.{0, 0}
-  have _ := @isCompl_range_axialPoint_range_scaleSite
-  have _ := @coe_levelBlochAxialGaugeFixing_apply
-  sorry
+  filter_upwards [eventually_isTopTranslationInvariant_windowConfig,
+    eventually_isBlockRegular_levelUnitData_windowConfig] with P hinv hreg n m j hj q O _
+  filter_upwards [hinv n m q, hreg n m q] with B hU hV ω hω
+  exact norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction hU (hV j hj) hω
 
 /-- **The gauge-fixed parametrisation of the plain constraint on the block** (Supplement
 `S-lem:top-representation`, `S-prop:current-terms`(b); Core `def:unit-average`(iii),

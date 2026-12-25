@@ -300,6 +300,34 @@ theorem levelRestriction_comp_levelAxialGaugeFixing (U : Config N (P.chainScales
     funLeftL2_scaleSite_comp_axialExtendL2 _ (P.chainScales n m).odd_L, LinearMap.zero_apply,
     map_zero]
 
+/-- **The kernel of the restriction**: `P' ω = 0` iff `ω`, read on the unit lattice of the level,
+vanishes at the centres `L y` of the blocks. -/
+theorem levelRestriction_eq_zero_iff
+    {ω : LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m j))} :
+    P.levelRestriction n m j hj ω = 0 ↔
+      LieSpace.funLeftL2 _ (scaleSite (P.chainScales n m).L)
+        ((P.levelUnitL2 n m j hj).symm ω) = 0 :=
+  (P.levelCoarseL2 n m j hj).map_eq_zero_iff
+
+/-- **The axial gauge fixing is `L^{-j}` times an isometry on the residual gauge parameters**
+(Supplement `S-prop:current-terms`(b): "the axial slice has the Faddeev–Popov determinant one"):
+at a configuration whose data of the level `j` are block-regular, `|A D̄_j ω| = L^{-j} |ω|` for
+the gauge parameters `ω` of `T^{(j)}` which vanish at the sites of `T^{(j+1)}`, `L^j` the
+spacing of the level (`levelGaugeFixingMap_chainLevelGaugeAction`,
+`norm_axialExtendL2_unitGaugeFixingMap_covariantDerivative`). -/
+theorem norm_levelAxialGaugeFixing_chainLevelGaugeAction {U : Config N (P.chainScales n m).size}
+    (hV : (P.levelUnitData n m j hj U).config.IsBlockRegular G (P.chainScales n m).L univ)
+    {ω : LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m j))}
+    (hω : P.levelRestriction n m j hj ω = 0) :
+    ‖P.levelAxialGaugeFixing n m j hj U (P.chainLevelGaugeAction n m U j ω)‖ =
+      ((L : ℝ) ^ j)⁻¹ * ‖ω‖ := by
+  change ‖P.levelUnitL2 n m j hj (axialExtendL2 _ _ univ
+    (P.levelGaugeFixingMap hj U (P.chainLevelGaugeAction n m U j ω)))‖ = _
+  rw [LinearIsometryEquiv.norm_map, levelGaugeFixingMap_chainLevelGaugeAction,
+    norm_axialExtendL2_unitGaugeFixingMap_covariantDerivative _ (P.chainScales n m).odd_L hV _
+      ((P.levelRestriction_eq_zero_iff n m j hj).1 hω),
+    LinearIsometryEquiv.norm_map, abs_of_nonneg (by positivity)]
+
 /-- `M` at a `1`-form: `L` times the constraint of the unit lattice, relabelled. -/
 theorem levelPlainStep_apply (U : Config N (P.chainScales n m).size)
     (x : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m j))) :
