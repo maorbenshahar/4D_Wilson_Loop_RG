@@ -61,8 +61,8 @@ theorem IsSmallOld.exists_boxPairReference_eq_averages (hX : ℓ.IsSmallOld P.to
     (H : ℓ.IsBoxPairCentreAt P X 𝔫 R s z B₃)
     (hG : ∀ x ∈ ℓ.treatedBox P.toOperationParams X,
       (𝔫.cubeTest.freeSeq n ℓ.ord_le (ℓ.treatedBox P.toOperationParams X)).moveGauge
-        (𝔫.cubeTest.boxForm 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-          (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) z) 1 x ∈ G.carrier) :
+        (𝔫.cubeTest.boxForm n ℓ.ord_le (ℓ.treatedBox P.toOperationParams X) z.field z.boxRadius
+          z.bound) 1 x ∈ G.carrier) :
     ∃ u : Site C.size → G.carrier, (∀ x ∉ ℓ.treatedBox P.toOperationParams X, u x = 1) ∧
       (∀ y, (u ((C.cells n ℓ.ord_le).centre y) : (Matrix (Fin N) (Fin N) ℂ)ˣ) =
         𝔫.cubeTest.boxPairGauge 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)

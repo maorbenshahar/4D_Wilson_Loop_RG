@@ -4,6 +4,7 @@ public import CoreLean.RetainedAdmissiblePrincipalHolomorphy
 public import CoreLean.RetainedVariationalConstraintChart
 public import CoreLean.WilsonLoop.Core.DeterminingBlockSites
 public import CoreLean.WilsonLoop.Core.MeanTransportBridge
+public import CoreLean.WilsonLoop.Core.TorusDeterminingSet
 public import CoreLean.WilsonLoop.Lattice.ConfigCastMove
 
 /-!
@@ -25,6 +26,8 @@ file states what the chain uses of it, and transports it to the fine lattice of 
   block are defined.
 * `CoreLean.RetainedVariational.moveEndFactor`: the factors `ρ` of `eq:gauged-averages`.
 * `CoreLean.WilsonLoop.DomainSeq.gaugedMove`: the gauged move of a sequence of domains.
+* `CoreLean.WilsonLoop.DomainSeq.moveGauge`, `siteFactor`: its gauge transformation and its site
+  factors.
 
 ## Main statements
 
@@ -458,6 +461,124 @@ theorem layerData_gaugedMove [NeZero N] (hRM : 2 * S.L ≤ R * S.L ^ e) (c : LBo
           (D.toSeqDom.bend c.scale c.val.2.1 c.val.2.2))⁻¹ := by
   rw [cast_gaugedMove]
   exact layerData_constraintChartMove hRM c
+
+/-! ### The gauge transformation and the site factors -/
+
+section MoveGauge
+
+variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
+
+variable (D) in
+/-- **The gauge transformation of a gauged move** (Core, `eq:gauged-move`), on the fine lattice of
+the scales: `𝒢(A; W) = (e^{ia₀A}W)^g`. -/
+def moveGauge (A : Form1 N S.size) (W : Config N S.size) (x : Site S.size) : GLN :=
+  principalAdmissibleTransformation D.toSeqDom .mean (W.cast D.size_eq_N0)
+    (AverageHolo.moveC (W.cast D.size_eq_N0) (aC D.toSeqDom • Form1.cast D.size_eq_N0 A))
+    (x.cast D.size_eq_N0)
+
+variable (D) in
+/-- **The site factors `v_j(y)` of a move of `W` by `A`** (Core, `eq:site-factors`), read at a fine
+site `x`: the value at the point `y` of the determining set in whose block `x` lies, `j` the scale
+of `y`. -/
+def siteFactor (A : Form1 N S.size) (W : Config N S.size) (x : Site S.size) : GLN :=
+  let p := determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0)
+  (principalAdmissibleFactorData D.toSeqDom .mean (W.cast D.size_eq_N0)
+    (AverageHolo.moveC (W.cast D.size_eq_N0) (aC D.toSeqDom • Form1.cast D.size_eq_N0 A)) p.val.1).2
+      (SequenceAverages.crd D.toSeqDom p.val.1 p.val.2)
+
+/-- **A gauged move is a gauge transform of the move** (Core, `eq:gauged-move`). -/
+theorem gaugedMove_eq_gauge (A : Form1 N S.size) (W : Config N S.size) :
+    D.gaugedMove A W =
+      (AverageHolo.moveC W (((S.spacing 0 : ℝ) : ℂ) • A)).gauge (D.moveGauge A W) := by
+  funext μ x
+  have hx : x.cast D.size_eq_N0 + unit _ μ = (x + unit _ μ).cast D.size_eq_N0 :=
+    (Site.cast_add_unit _ _ _).symm
+  rw [gaugedMove_apply, constraintChartMove, Config.gauge, Config.gauge, hx]
+  simp only [moveGauge, AverageHolo.moveC, Config.cast_apply_cast, Pi.smul_apply,
+    Form1.cast_apply_cast, aC, D.a0_toSeqDom]
+
+/-- **The points of `T^{(n)}` whose scale is at most `n` belong to the determining set** (Core,
+`def:lattices`(iii), `def:regular-fields`): such a point, read on the fine lattice, is the point of
+`𝐁` in whose block it lies. -/
+theorem centre_bptSite_determiningBlockOfFine {n : ℕ} (hn : n ≤ S.k) (y : (S.cells n hn).Idx)
+    (hy : D.toDomSeq.sc ((S.cells n hn).centre y) ≤ n) :
+    let p := determiningBlockOfFine D.toSeqDom (((S.cells n hn).centre y).cast D.size_eq_N0)
+    (S.cells p.val.1 p.2.1).centre (D.bptSite p) = (S.cells n hn).centre y := by
+  intro p
+  set x := (S.cells n hn).centre y with hx
+  obtain ⟨hs, hxp⟩ := D.sc_eq_and_mem_sites_of_ef_mem_Δy p
+    (mem_determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0))
+  rw [← CubeGrid.mem_sites.1 hxp]
+  refine CubeGrid.centre_cubeOf_eq_self_iff.2 fun μ ↦ ?_
+  obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_le (hs ▸ hy)
+  refine Blocks.IsMul.of_mul (l := S.L ^ m) ?_
+  change Blocks.IsMul (S.L ^ p.val.1 * S.L ^ m) _
+  rw [← pow_add, ← hm]
+  exact (S.cells n hn).isMul_centre y μ
+
+/-- **At a point of the determining set the gauge transformation of a gauged move is the inverse of
+the site factor** (Core, `lem:admissible-explicit`(iii)): at the centre of a cell of `T^{(n)}` whose
+scale is at most `n`. -/
+theorem moveGauge_mul_siteFactor (A : Form1 N S.size) (W : Config N S.size) {n : ℕ} (hn : n ≤ S.k)
+    (y : (S.cells n hn).Idx) (hy : D.toDomSeq.sc ((S.cells n hn).centre y) ≤ n) :
+    D.moveGauge A W ((S.cells n hn).centre y) * D.siteFactor A W ((S.cells n hn).centre y) = 1 := by
+  set x := (S.cells n hn).centre y with hx
+  set p := determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0) with hp
+  have hc : (S.cells p.val.1 p.2.1).centre (D.bptSite p) = x :=
+    D.centre_bptSite_determiningBlockOfFine hn y hy
+  have h := principalAdmissibleTransformation_mul_factor (U := W.cast D.size_eq_N0) p.2.1 p.2.2
+    (AverageHolo.moveC (W.cast D.size_eq_N0) (aC D.toSeqDom • Form1.cast D.size_eq_N0 A))
+  have he : crd D.toSeqDom 0 p.val.2 = x.cast D.size_eq_N0 := by
+    rw [← D.emb_centre_bptSite p, hc]
+    exact D.crd_zero_emb x
+  rw [he] at h
+  exact h
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+
+/-- **The gauge transformation of a gauged move is holomorphic in the form** (Core,
+`def:gauged-move`, `lem:admissible-explicit`) at the sites of a union of blocks, where the averages,
+transports and logarithms of the blocks are in their charts. -/
+theorem analyticAt_moveGauge {Y : Finset (Site S.size)} (hY : D.IsBlockUnion Y)
+    {W : Config N S.size} {H : E → Form1 N S.size} {e₀ : E}
+    (hH : ∀ b ∈ bondsIn Y, AnalyticAt ℂ (fun e ↦ H e b.1 b.2) e₀)
+    (hchart : ∀ p : BPt D.toSeqDom,
+      (∃ x ∈ Y, D.toSeqDom.ef (x.cast D.size_eq_N0) ∈ D.toSeqDom.Δy p.val) →
+        PrincipalAdmissibleTransformationAnalyticChart D.toSeqDom .mean (W.cast D.size_eq_N0)
+          (AverageHolo.moveC (W.cast D.size_eq_N0)
+            (aC D.toSeqDom • Form1.cast D.size_eq_N0 (H e₀))) p)
+    {x : Site S.size} (hx : x ∈ Y) :
+    AnalyticAt ℂ (fun e ↦ (D.moveGauge (H e) W x : Mat)) e₀ := by
+  have hp := mem_determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0)
+  have hb : ∀ w, D.toSeqDom.ef w ∈
+      D.toSeqDom.Δy (determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0)).val →
+        w ∈ Site.cast D.size_eq_N0 '' (Y : Set (Site S.size)) := fun w hw ↦
+    isBlockUnion_image_cast.2 hY _ (x.cast D.size_eq_N0) w hp hw ⟨x, hx, rfl⟩
+  refine principalAdmissibleTransformation_move_analyticAt_on_determining_block D.toSeqDom .mean _
+    (fun j hj ↦ (by omega : 4 * hS D.toSeqDom + 2 ≤ 4 * hS D.toSeqDom + 4).trans
+      (RetainedInteriorAveragesStep.level_size D.toSeqDom (hj.trans_le
+        (determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0)).property.1)))
+    (fun _ ↦ W.cast D.size_eq_N0) (fun e ↦ Form1.cast D.size_eq_N0 (H e)) e₀
+    (fun _ _ _ _ ↦ analyticAt_const) (fun μ w hw hw' ↦ ?_) (hchart _ ⟨x, hx, hp⟩) _ hp
+  obtain ⟨w, hwY, rfl⟩ := hb w hw
+  replace hw' := hb _ hw'
+  rw [← Site.cast_add_unit, Site.cast_mem_image_cast] at hw'
+  simpa only [Form1.cast_apply_cast] using hH (μ, w) (mem_bondsIn.2 ⟨hwY, hw'⟩)
+
+/-- **The site factors are holomorphic in the form** at the points of the determining set, where the
+gauge transformation of the gauged move is. -/
+theorem analyticAt_siteFactor {W : Config N S.size} {H : E → Form1 N S.size} {e₀ : E} {n : ℕ}
+    (hn : n ≤ S.k) (y : (S.cells n hn).Idx)
+    (hy : D.toDomSeq.sc ((S.cells n hn).centre y) ≤ n)
+    (h : AnalyticAt ℂ (fun e ↦ (D.moveGauge (H e) W ((S.cells n hn).centre y) : Mat)) e₀) :
+    AnalyticAt ℂ (fun e ↦ (D.siteFactor (H e) W ((S.cells n hn).centre y) : Mat)) e₀ := by
+  have e (e : E) : D.siteFactor (H e) W ((S.cells n hn).centre y) =
+      (D.moveGauge (H e) W ((S.cells n hn).centre y))⁻¹ :=
+    (inv_eq_of_mul_eq_one_right (D.moveGauge_mul_siteFactor (H e) W hn y hy)).symm
+  simp only [e]
+  exact inv_analyticAt h
+
+end MoveGauge
 
 end WilsonLoop.DomainSeq
 

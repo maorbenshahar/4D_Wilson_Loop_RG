@@ -194,6 +194,7 @@ public import CoreLean.WilsonLoop.Core.BoundarySupport
 public import CoreLean.WilsonLoop.Core.BoundaryTransport
 public import CoreLean.WilsonLoop.Core.BoundaryTransportField
 public import CoreLean.WilsonLoop.Core.BoundaryTransportLie
+public import CoreLean.WilsonLoop.Core.BoxAverages
 public import CoreLean.WilsonLoop.Core.BoxBackground
 public import CoreLean.WilsonLoop.Core.BoxBackgroundCovariance
 public import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
@@ -201,6 +202,7 @@ public import CoreLean.WilsonLoop.Core.BoxBackgroundFamily
 public import CoreLean.WilsonLoop.Core.BoxChartCritical
 public import CoreLean.WilsonLoop.Core.BoxChartData
 public import CoreLean.WilsonLoop.Core.BoxChartDefined
+public import CoreLean.WilsonLoop.Core.BoxContinuation
 public import CoreLean.WilsonLoop.Core.BoxCurvatureSymbol
 public import CoreLean.WilsonLoop.Core.BoxDenominator
 public import CoreLean.WilsonLoop.Core.BoxDenominatorDefs
@@ -225,12 +227,16 @@ public import CoreLean.WilsonLoop.Core.BoxFluctuation
 public import CoreLean.WilsonLoop.Core.BoxFluctuationEnds
 public import CoreLean.WilsonLoop.Core.BoxFreeBonds
 public import CoreLean.WilsonLoop.Core.BoxGaussianBounds
+public import CoreLean.WilsonLoop.Core.BoxGeneralLandau
 public import CoreLean.WilsonLoop.Core.BoxGradientLower
 public import CoreLean.WilsonLoop.Core.BoxHessianBackground
 public import CoreLean.WilsonLoop.Core.BoxHessianPureGauge
 public import CoreLean.WilsonLoop.Core.BoxIntegralSmallness
+public import CoreLean.WilsonLoop.Core.BoxLandauGauge
 public import CoreLean.WilsonLoop.Core.BoxNormaliserChart
 public import CoreLean.WilsonLoop.Core.BoxPair
+public import CoreLean.WilsonLoop.Core.BoxPairBackgroundNear
+public import CoreLean.WilsonLoop.Core.BoxPairCentreExists
 public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
 public import CoreLean.WilsonLoop.Core.BoxPairLabel
 public import CoreLean.WilsonLoop.Core.BoxPairReal
@@ -310,7 +316,6 @@ public import CoreLean.WilsonLoop.Core.Collection
 public import CoreLean.WilsonLoop.Core.CollectionDepths
 public import CoreLean.WilsonLoop.Core.ComparisonMove
 public import CoreLean.WilsonLoop.Core.ComplexAverage
-public import CoreLean.WilsonLoop.Core.ComplexAverageDomain
 public import CoreLean.WilsonLoop.Core.ComplexAverageGauge
 public import CoreLean.WilsonLoop.Core.ComplexAxialMinimiser
 public import CoreLean.WilsonLoop.Core.ComplexData
@@ -1551,6 +1556,7 @@ public import CoreLean.WilsonLoop.Core.SupportBackgroundBase
 public import CoreLean.WilsonLoop.Core.SupportBackgroundField
 public import CoreLean.WilsonLoop.Core.SupportBridge
 public import CoreLean.WilsonLoop.Core.SupportComparisonCritical
+public import CoreLean.WilsonLoop.Core.SupportContinuation
 public import CoreLean.WilsonLoop.Core.SupportEnlarge
 public import CoreLean.WilsonLoop.Core.SupportFieldCast
 public import CoreLean.WilsonLoop.Core.SupportFieldRestrict
@@ -1669,6 +1675,7 @@ public import CoreLean.WilsonLoop.Core.TreatedMeasureLocality
 public import CoreLean.WilsonLoop.Core.TrivialBackgroundField
 public import CoreLean.WilsonLoop.Core.TrivialCoordinates
 public import CoreLean.WilsonLoop.Core.TrivialFieldTests
+public import CoreLean.WilsonLoop.Core.TrivialLandauBase
 public import CoreLean.WilsonLoop.Core.TrivialMoveConditions
 public import CoreLean.WilsonLoop.Core.TrivialTerm
 public import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
@@ -2478,6 +2485,7 @@ public import CoreLean.WilsonLoop.Lattice.DifferenceBound
 public import CoreLean.WilsonLoop.Lattice.FieldVariation
 public import CoreLean.WilsonLoop.Lattice.FieldVariationGauge
 public import CoreLean.WilsonLoop.Lattice.ForestGaugeMove
+public import CoreLean.WilsonLoop.Lattice.ForestGaugeMoveGauge
 public import CoreLean.WilsonLoop.Lattice.Form1RestrictOnValues
 public import CoreLean.WilsonLoop.Lattice.Form1Single
 public import CoreLean.WilsonLoop.Lattice.Form1SupNorm

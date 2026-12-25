@@ -78,6 +78,9 @@ public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
 public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.TermPolarisation
 public import CoreLean.WilsonLoop.Core.ChainAtPair
+public import CoreLean.WilsonLoop.Core.BoxGeneralLandau
+public import CoreLean.WilsonLoop.Core.BoxPairBackgroundNear
+public import CoreLean.WilsonLoop.Core.BoxPairCentreExists
 public import CoreLean.WilsonLoop.Core.BoxPairLabel
 public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
 public import CoreLean.WilsonLoop.Core.ChainGauged
@@ -920,10 +923,20 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Density.HistoryIndexing.index_operation_eq
   have _ := @Density.HistoryIndexing.operation_locality_markedOldComponents
   -- the box of a small and old component at a pair (`def:box-pair`), at a gauge field
-  have _ := @CubeTestParams.FreeDataProperty.isFreeDataFamily_freeDataFamily
+  have _ := @CubeTestParams.isFreeDataFamily_freeDataFamily
+  have _ := @CubeTestParams.IsFreeDataFamily.eq
+  -- the background of the box in the Landau gauge (prop:box-general(iii)): for the
+  -- numbers of the box, and the values in G of the gauge transformation of the move
+  have _ := @HasSupportBackgroundField.exists_isBoxLandauConstants
+  have _ := @CubeTestParams.IsLandauSetting.moveGauge_boxForm_mem
   have _ := @CubeTestParams.boxPairBackground_of_rows_eq
   have _ := @CubeTestParams.IsBoxPairCentre.boxPairConfig_eq
   have _ := @Label.IsSmallOld.exists_boxPairReference_eq_averages
+  -- its centre exists for the numbers of prop:free-data and prop:box-general, and the gauge
+  -- transformation of the move has values in G
+  have _ := @HasSupportBackgroundField.exists_isBoxPairCentreAt
+  -- the background of the box at a pair near a gauge field is near 1 (prop:box-pair(i))
+  have _ := @MinimiserConstants.IsBoxGeneralConstants.exists_boxPairBackground_near
   -- the four objects of the box at a pair are holomorphic
   have _ := @CubeTestParams.IsBoxPairDefined.analyticAt_boxPairReference.{0}
   sorry
