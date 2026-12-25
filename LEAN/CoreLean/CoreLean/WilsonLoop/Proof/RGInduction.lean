@@ -21,6 +21,7 @@ public import CoreLean.WilsonLoop.Core.LowerCells
 public import CoreLean.WilsonLoop.Core.MinimiserPairs
 public import CoreLean.WilsonLoop.Core.OldRegionField
 public import CoreLean.WilsonLoop.Core.OneLoopWindow
+public import CoreLean.WilsonLoop.Core.OperationIndex
 public import CoreLean.WilsonLoop.Core.PlaquetteTestAction
 public import CoreLean.WilsonLoop.Core.ROperationMean
 public import CoreLean.WilsonLoop.Core.RegionIndicatorComponents
@@ -737,6 +738,10 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- an operation forms agree where the old ones and the treated regions do
   have _ := @Label.AgreeIn.isSmallOld_iff_of_freeCollar
   have _ := @Label.AgreeIn.rLabel
+  -- def:local-density, lem:operation-gluing: the index of one term after an operation determines
+  -- the old index and the choice, and the treated regions are read from it
+  have _ := @Label.eq_of_operationIndex_eq
+  have _ := @Label.mem_region_iff_of_operationIndex_eq
   sorry
 
 end WilsonLoop

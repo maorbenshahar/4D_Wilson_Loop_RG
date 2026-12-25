@@ -169,6 +169,24 @@ theorem HistorySlot.sites_subset_iff {q : C.HistorySlot n hn} {K : Finset (C.r n
     q.sites ⊆ (C.r n hn).unionSites K ↔ q.parent ∈ K :=
   CubeGrid.sites_subset_unionSites_iff q.side_dvd
 
+/-- The cube of a slot lies in a union of cubes of `𝗋_n` iff one of its sites does. -/
+theorem HistorySlot.sites_subset_iff_of_mem {q : C.HistorySlot n hn} {x : Site C.size}
+    (hx : x ∈ q.sites) {A : Finset (Site C.size)} (hA : (C.r n hn).IsUnion A) :
+    q.sites ⊆ A ↔ x ∈ A := by
+  refine ⟨fun h ↦ h hx, fun h ↦ ?_⟩
+  rw [← hA.unionSites_inner, HistorySlot.sites, CubeGrid.sites_subset_unionSites_iff q.side_dvd,
+    CubeGrid.mem_inner, ← CubeGrid.mem_sites.1 hx, CubeGrid.parent_cubeOf q.side_dvd]
+  exact hA x h
+
+theorem HistorySlot.sites_nonempty (q : C.HistorySlot n hn) : q.sites.Nonempty :=
+  ⟨_, CubeGrid.centre_mem_sites _⟩
+
+/-- Every site lies in the cube of a slot of the order `n ≥ 1`. -/
+theorem exists_slot_of_site (hn : n ≤ C.k) (h1 : 1 ≤ n) (x : Site C.size) :
+    ∃ q : C.HistorySlot n hn, (q.1 : ℕ) + 1 = n ∧ x ∈ q.sites := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' h1
+  exact ⟨.last hn ((C.s (k + 1) hn).cubeOf x), rfl, CubeGrid.mem_sites_cubeOf x⟩
+
 theorem agreeOn_unionSites_iff {K : Finset (C.r n hn).Idx} {A : Type*}
     {𝔥 𝔥' : C.HistorySlot n hn → A} :
     C.AgreeOn ((C.r n hn).unionSites K) 𝔥 𝔥' ↔ ∀ q, q.parent ∈ K → 𝔥 q = 𝔥' q :=
