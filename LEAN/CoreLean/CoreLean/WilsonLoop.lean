@@ -1682,6 +1682,7 @@ public import CoreLean.WilsonLoop.Core.WallConnectedSets
 public import CoreLean.WilsonLoop.Core.WallGraph
 public import CoreLean.WilsonLoop.Core.WeightedAction
 public import CoreLean.WilsonLoop.Core.WeightedActionGradient
+public import CoreLean.WilsonLoop.Core.WeightedDistancePaths
 public import CoreLean.WilsonLoop.Core.WeightedPairingStar
 public import CoreLean.WilsonLoop.Core.WeightedPotentials
 public import CoreLean.WilsonLoop.Core.WindowCosetTerm

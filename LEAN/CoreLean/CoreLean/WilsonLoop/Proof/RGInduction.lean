@@ -31,6 +31,7 @@ public import CoreLean.WilsonLoop.Core.StepGluing
 public import CoreLean.WilsonLoop.Core.StepLocality
 public import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
 public import CoreLean.WilsonLoop.Core.StepZetaComponents
+public import CoreLean.WilsonLoop.Core.WeightedDistancePaths
 public import CoreLean.WilsonLoop.Core.ZoneRootConditions
 public import CoreLean.WilsonLoop.Proof.ConditionalWord
 public import CoreLean.WilsonLoop.Proof.ConstructionSystem
@@ -671,13 +672,16 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.RChoice.ChainHyp.exists_chainBoxMember_eq
   -- the comparison of the members of the chain (sec:chain-estimates): the setting of the text for a
   -- localised sequence, in which the spacing and the unit change slowly in the weighted distance,
-  -- the weighted sums compose, and the exponential pays for the ratio of the spacing and the unit
-  -- (lem:collar-geometry (i), (ii), (iv)), for lem:chain-link
+  -- the weighted sums compose, a path of bonds of the length `r(d)` joins two sites, near the
+  -- support for sites of the support, and the exponential pays for the ratio of the spacing and the
+  -- unit (lem:collar-geometry), for lem:chain-link
   have _ := @DomainSeq.localisedSetting
   have _ := @LocalisedSetting.spacingAt_le_mul_exp
   have _ := @LocalisedSetting.unitAt_le_mul_exp
   have _ := @DomainSeq.sum_one_add_siteDist_pow_mul_exp_le
   have _ := @DomainSeq.weightedSum_weightedSum_le
+  have _ := @LocalisedSetting.exists_bondPathIn_pathBound
+  have _ := @LocalisedSetting.exists_bondPathIn_plusSites
   have _ := @LocalisedSetting.exp_neg_siteDist_le
   sorry
 
