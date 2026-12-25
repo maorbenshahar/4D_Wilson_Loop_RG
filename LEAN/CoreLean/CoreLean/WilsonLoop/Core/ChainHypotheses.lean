@@ -3,7 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BondLogDeviation
 public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.DeviationTest
-public import CoreLean.WilsonLoop.Core.MinimiserSmallness
+public import CoreLean.WilsonLoop.Core.MinimiserBoundaryParams
 public import CoreLean.WilsonLoop.Core.SupportBackgroundBase
 
 /-!
@@ -47,10 +47,12 @@ data `𝖵^c`, so that `B_1` vanishes there (the data `𝖵^Λ` and `𝖵^n` agr
 
 ## Implementation notes
 
-* **The numbers** `ε_⋆` (`lem:two-minimisers`), those of `thm:background-field`
-  (`BackgroundFieldNumbers`, with `C_d ≥ 1` and `C'_d ≥ 1 + 4C_d`) and those of
+* **The numbers** of `thm:minimiser` (`MinimiserConstants`), of `thm:background-field`
+  (`BackgroundFieldNumbers`, with `C_d ≥ 1` and `C'_d ≥ 1 + 4C_d`) and of
   `CriticalExpansionNumbers` are parameters, as the numbers of `thm:minimiser` are in
-  `MinimiserExists`; the theorems which provide them instantiate them.
+  `MinimiserExists`; the theorems which provide them instantiate them.  The numbers of the members
+  are those of `thm:minimiser`, with `M_c ≥ L R₂ M₁` (`BoundaryParams.IsOfMinimiser`), and `ε_⋆` is
+  the number of `lem:two-minimisers` at them (`MinimiserConstants.εStar`).
 * **The logarithm of (H2)** is the series `bondLog`, which is `0` off its domain of convergence;
   (H2) therefore states, with the bounds of `B_Λ` and `B_1`, that their arguments lie in that
   domain (`lem:logarithm`(i)).  Since `C_dε₁ ≤ C'_dε₁ ≤ a^v_1 ≤ r_G` (H1 and `thm:minimiser`,
@@ -225,13 +227,16 @@ variable {ρ : ℓ.RChoice} (hρ : ρ.TreatsSmallOld P)
 /-- **The hypotheses (H1)–(H3) of the identities of the chain** (Core, before
 `prop:chain-identities`), for the operation `ρ` whose treated components `𝒳` are small and old,
 the data `V = V''` of the term, data `W₀` (to be the reference data of the boxes), the box
-background `V^r_Λ` and the field `V_n` after the operation; with the number `ε_⋆` of
-`lem:two-minimisers`, the numbers `Kd` of `thm:background-field` and the numbers `K` of
+background `V^r_Λ` and the field `V_n` after the operation; with the numbers `K'` of
+`thm:minimiser`, the numbers `Kd` of `thm:background-field` and the numbers `K` of
 `lem:critical-expansion`.
 * The field after the operation (the paragraph before `eq:chain-box-field`): `V_n = V''` on the
   bonds of `T^{(n)}` with an end in `𝒵` and none in `Λ_𝒳`.
-* The numbers of `𝔟`: `a^v_1 ≤ r_G`, as at the numbers of `thm:minimiser`.
-* (H1) `0 < ε₁ ≤ ε_⋆` and `C'_dε₁ ≤ a^v_1`, so that `thm:background-field` holds with `ε₁`; the data
+* The numbers of `𝔟` are those of `thm:minimiser` at `K'`, with `M_c ≥ L R₂ M₁`
+  (`BoundaryParams.IsOfMinimiser`).
+* (H1) `0 < ε₁ ≤ ε_⋆`, with `ε_⋆ = a^v_1 R₂ M₁ / (40 M_c C'_d)` of `lem:two-minimisers`
+  (`MinimiserConstants.εStar`), so that `thm:background-field` holds with `ε₁`
+  (`C'_dε₁ ≤ a^v_1`, `ChainHyp.Cd'_mul_le`); the data
   `𝖵^c`, `𝖵^Λ`, `𝖵^n` are regular with `ε₁` for the cut and the new sequence on their supports `W⁺`
   and `W⁺ ∪ 𝒵`; the averages `𝖵^Λ_𝒴` of `U_{n,Λ}` are regular with `ε₁` for the outer part of the
   cut sequence on `𝒴 ∩ W⁺`.
@@ -250,34 +255,31 @@ bonds of the bounds (`bondDeviation_box_lt_one`, `bondDeviation_outer_lt_one`). 
 transformations with values in `G` of the identities need).  The smallness `C_dε₁ ≤ r_G` which this
 needs follows from (H1) and `thm:minimiser`:
 `C_dε₁ ≤ C'_dε₁ ≤ a^v_1 ≤ ½a^v_0 ≤ ½L⁻²c'_4 ≤ ½c₂ ≤ r_G/(16√N L²)` (`ChainHyp.Cd_mul_ε₁_le_r`,
-`MinimiserConstants.a₁v_le_r`).  The structure does not see the numbers `K` of `thm:minimiser` from
-which those of `𝔟` come (`MinimiserConstants.cubeTestParams` sets `r = r_G` and `a^v_1 = K.a₁v`),
-so it asks `a^v_1 ≤ r_G` of the numbers of `𝔟` (`a₁v_le_r`), which `MinimiserConstants.a₁v_le_r`
-discharges at those numbers; the ball is then derived (`ChainHyp.norm_box_sub_one_le`,
-`ChainHyp.norm_outer_sub_one_le`).
+`MinimiserConstants.a₁v_le_r` at the numbers `K'` of `𝔟`); the ball is then derived
+(`ChainHyp.norm_box_sub_one_le`, `ChainHyp.norm_outer_sub_one_le`).
 
-**The constants.**  `ε_⋆`, `Kd` and `K` are parameters here; `C_d ≥ 1` and `C'_d ≥ 1 + 4C_d` are
-fields of `Kd` (`BackgroundFieldNumbers`).  The identities (i), (ii) take them from named
-properties of the constants of `lem:two-minimisers`, `thm:background-field` and
-`lem:critical-expansion`, never as numbers quantified over all values.
+**The constants.**  `K'`, `Kd` and `K` are parameters here; `C_d ≥ 1` and `C'_d ≥ 1 + 4C_d` are
+fields of `Kd` (`BackgroundFieldNumbers`), and `ε_⋆` is the number `K'.εStar Kd M_c` of
+`lem:two-minimisers`.  The identities (i), (ii) take them from named properties of the constants of
+`thm:minimiser`, `thm:background-field` and `lem:critical-expansion`, never as numbers quantified
+over all values.
 
 **The data on `𝒴`.**  (H1) calls `𝖵^Λ_𝒴` "data on `𝒴`"; `U_{n,Λ}` is formed on `W⁺ ∪ 𝒵` only, the
 data are not regular in the regions of large fields outside the first domain (`def:chain-members`),
 and the remark after `def:chain-members` gives the outer part the Dirichlet domain `𝒴 ∩ W`.  The
 regularity is asked on `𝒴 ∩ W⁺`. -/
-structure ChainHyp (εStar : ℝ) (Kd : BackgroundFieldNumbers) (K : CriticalExpansionNumbers)
+structure ChainHyp [NeZero N] (K' : MinimiserConstants G 𝔟.r C.L) (Kd : BackgroundFieldNumbers)
+    (K : CriticalExpansionNumbers)
     (ε₁ α₀ α₁ : ℝ) (V W₀ : Data G C.toScales) (VΛ Vn : GField G (C.cellNum n)) : Prop where
   /-- The field `V_n` after the operation equals `V''` on the bonds of `T^{(n)}` with an end in
   `𝒵` and none in `Λ_𝒳` (Core, the paragraph before `eq:chain-box-field`). -/
   newField_eq : ℓ.EqOffTreatedBoxes P ρ.treated V Vn
+  /-- The numbers of `𝔟` are those of `thm:minimiser` at `K'`, with `M_c ≥ L R₂ M₁`. -/
+  isOfMinimiser : 𝔟.IsOfMinimiser K'
   /-- (H1) `ε₁ > 0`. -/
   ε₁_pos : 0 < ε₁
-  /-- (H1) `ε₁ ≤ ε_⋆`.  The number `ε_⋆` of `lem:two-minimisers` is not defined in Lean yet, so
-  that `εStar` is a free parameter, unconstrained until it is. -/
-  ε₁_le : ε₁ ≤ εStar
-  /-- (H1) `C'_dε₁ ≤ a^v_1`, the condition on the constant of the data under which
-  `thm:background-field` holds with `ε₁`. -/
-  Cd'_mul_le : Kd.Cd' * ε₁ ≤ 𝔟.a₁v
+  /-- (H1) `ε₁ ≤ ε_⋆ = a^v_1 R₂ M₁ / (40 M_c C'_d)`, the number of `lem:two-minimisers`. -/
+  ε₁_le : ε₁ ≤ K'.εStar Kd 𝔟.eMc
   /-- (H1) `𝖵^c` is regular with `ε₁` for the cut sequence on `W⁺`. -/
   isRegularData_cut : IsRegularData 𝔟.hr (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le)
     ℓ.supportPlus (ℓ.chainCutData P ρ.treated V W₀) ε₁
@@ -306,25 +308,31 @@ structure ChainHyp (εStar : ℝ) (Kd : BackgroundFieldNumbers) (K : CriticalExp
   norm_outerField_le : ∀ j (hj : j ≤ C.k),
     ∀ b ∈ (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).layerBonds j hj,
       ‖hρ.chainOuterField 𝔟 hL V W₀ VΛ j b‖ ≤ Kd.Cd * ε₁
-  /-- The bound `a^v_1` of the numbers of `𝔟` is at most `r_G`: a property of the numbers, not of
-  the fields, which holds at the numbers of `thm:minimiser` (`MinimiserConstants.a₁v_le_r`:
-  `a^v_1 ≤ ½a^v_0 ≤ ½c₂ ≤ r_G/(16√N L²)`), from which those of `𝔟` come
-  (`MinimiserConstants.cubeTestParams`). -/
-  a₁v_le_r : 𝔟.a₁v ≤ 𝔟.r
   /-- (H3) the smallness `eq:critical-expansion-smallness`. -/
   isSmall : K.IsSmall C.L (C.L ^ 𝔟.eMc) 𝔟.M₁ α₀ α₁
   /-- (H3) `U_{1,2}` lies in the set `𝔘(α₀)` of the old sequence on `W⁺`. -/
   chainCutMember_mem : hρ.chainCutMember 𝔟 hL V W₀ ∈
     regularFields (hρ.chainOldSeq hL) ℓ.supportPlus 𝔟.hG α₀
 
-variable {hρ 𝔟 hL} {εStar : ℝ} {Kd : BackgroundFieldNumbers} {K : CriticalExpansionNumbers}
-  {ε₁ α₀ α₁ : ℝ}
+variable {hρ 𝔟 hL} [NeZero N] {K' : MinimiserConstants G 𝔟.r C.L} {Kd : BackgroundFieldNumbers}
+  {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ : ℝ}
   {V W₀ : Data G C.toScales} {VΛ Vn : GField G (C.cellNum n)} {B₃ : ℝ}
 
 namespace ChainHyp
 
-variable (H : ρ.ChainHyp 𝔟 hL hρ εStar Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+variable (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
 include H
+
+/-- (H1) `C'_dε₁ ≤ a^v_1`, the condition on the constant of the data under which
+`thm:background-field` holds with `ε₁`: `ε₁ ≤ ε_⋆` and `R₂ M₁ ≤ 40 M_c`
+(`BoundaryParams.IsOfMinimiser.Cd'_mul_le_of_le_εStar`). -/
+theorem Cd'_mul_le : Kd.Cd' * ε₁ ≤ 𝔟.a₁v :=
+  H.isOfMinimiser.Cd'_mul_le_of_le_εStar H.ε₁_le
+
+/-- The bound `a^v_1` of the numbers of `𝔟` is at most `r_G` (`MinimiserConstants.a₁v_le_r`:
+`a^v_1 ≤ ½a^v_0 ≤ ½c₂ ≤ r_G/(16√N L²)`). -/
+theorem a₁v_le_r : 𝔟.a₁v ≤ 𝔟.r :=
+  H.isOfMinimiser.a₁v_le_r
 
 /-- `ε₁ ≤ a^v_1`, as `ε₁ ≤ C'_dε₁ ≤ a^v_1`. -/
 theorem ε₁_le_a₁v : ε₁ ≤ 𝔟.a₁v :=
@@ -363,8 +371,6 @@ theorem norm_outer_sub_one_le {j : ℕ} (hj : j ≤ C.k) {b : Fin 4 × Site (C.c
   (bondDeviation_le_ofReal_iff 𝔟.hr.pos.le).1 <| bondDeviation_le_of_norm_bondLog_le
     (H.bondDeviation_outer_lt_one j hj b hb)
     ((H.norm_outerField_le j hj b hb).trans H.Cd_mul_ε₁_le_r)
-
-variable [NeZero N]
 
 /-- **`U_{1,2}` is a minimal configuration of the cut sequence for `𝖵^c`** (Core,
 `prop:chain-identities`, "the three members are defined"), by (H1) and `thm:minimiser` on `W⁺`. -/

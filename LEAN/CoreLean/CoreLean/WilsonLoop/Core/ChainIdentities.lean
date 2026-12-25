@@ -80,7 +80,7 @@ variable {N : ℕ} {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationPa
 
 namespace RChoice
 
-variable {ρ : ℓ.RChoice} {hρ : ρ.TreatsSmallOld P} {εStar : ℝ} {Kd : BackgroundFieldNumbers}
+variable {ρ : ℓ.RChoice} {hρ : ρ.TreatsSmallOld P} {Kd : BackgroundFieldNumbers}
   {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ : ℝ} {V W₀ : Data G C.toScales}
   {VΛ Vn : GField G (C.cellNum n)} {B₃ : ℝ}
 
@@ -118,12 +118,14 @@ theorem dataRows_chainBoxData_newData_toLBond_self_of_mem {b : Fin 4 × Site (C.
   exact bondLog_congr (chainBoxData_self_of_mem hΛ) (newData_self_of_mem
     (Scales.bondsMeeting_mono (AreSmallOld.treatedBoxRegion_subset_treatedRegion hρ) hΛ))
 
+variable [NeZero N] {K' : MinimiserConstants G 𝔟.r C.L}
+
 /-- **The rows of (ii) are bounded by `C_dε₁`** (Core, (H2) and `prop:chain-identities`(ii)): under
 (H1)–(H3) the rows of `𝖵^Λ` and `𝖵^n` are bounded by `C_dε₁`: they vanish off the boxes, where
 `V_n = V''`, and are `-B_Λ` on them, where `V_n(V^r_Λ)⁻¹` lies in the ball of radius `r_G` about
 `1` (H2). -/
 theorem ChainHyp.norm_dataRows_chainBoxData_newData_le
-    (H : ρ.ChainHyp 𝔟 hL hρ εStar Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+    (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
     (c : SequenceIndex.LBond (hρ.chainNewSeq hL).toSeqDom) :
     ‖(hρ.chainNewSeq hL).dataRows (ℓ.chainBoxData P ρ.treated V VΛ) (ρ.newData V Vn) c‖ ≤
       Kd.Cd * ε₁ := by
@@ -148,7 +150,7 @@ theorem ChainHyp.norm_dataRows_chainBoxData_newData_le
 bonds of the layers of the outer part of the cut sequence are the field `B_1`
 (`AreSmallOld.chainOuterField`), which (H2) bounds by `C_dε₁`. -/
 theorem ChainHyp.norm_dataRows_chainCutData_chainOuterAverages_le
-    (H : ρ.ChainHyp 𝔟 hL hρ εStar Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+    (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
     (c : SequenceIndex.LBond (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).toSeqDom) :
     ‖(hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).dataRows
       (ℓ.chainCutData P ρ.treated V W₀) (hρ.chainOuterAverages 𝔟 hL V VΛ) c‖ ≤ Kd.Cd * ε₁ := by
@@ -156,8 +158,6 @@ theorem ChainHyp.norm_dataRows_chainCutData_chainOuterAverages_le
     (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).layerBondEquiv.surjective c
   rw [DomainSeq.layerBondEquiv_apply, DomainSeq.dataRows_toLBond]
   exact H.norm_outerField_le j _ b hb
-
-variable [NeZero N]
 
 namespace ChainHyp
 
@@ -171,7 +171,7 @@ gauge transformation `w_2` with values in `G` such that
 The rows `𝔟_Λ` lie in the polydisc (`norm_dataRows_chainBoxData_newData_le`): they vanish off the
 boxes, where `V_n = V''`, and are `-B_Λ` on them, read with the logarithm of the Core in the ball
 of radius `r_G` about `1` (H2). -/
-theorem exists_chainBoxMember_eq (H : ρ.ChainHyp 𝔟 hL hρ εStar Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+theorem exists_chainBoxMember_eq (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
     (HU : (hρ.chainNewSeq hL).MinimiserUniquenessHyp 𝔟.hr (ℓ.chainNewSupport ρ.treated) 𝔟.hG
       𝔟.a₀v 𝔟.a₁v B₃)
     {U : GField G C.size}
@@ -208,7 +208,7 @@ The base is provided by `thm:background-field` on the supports
 `exists_chainOuterMember_eq_of_hasSupportBackgroundField`).
 The rows `𝔟_1 = B_1` lie in the polydisc (`norm_dataRows_chainCutData_chainOuterAverages_le`),
 read with the logarithm of the Core in the ball of radius `r_G` about `1` (H2). -/
-theorem exists_chainOuterMember_eq (H : ρ.ChainHyp 𝔟 hL hρ εStar Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+theorem exists_chainOuterMember_eq (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
     (HU : (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
       (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
     {U : GField G C.size}
@@ -241,16 +241,14 @@ theorem exists_chainOuterMember_eq (H : ρ.ChainHyp 𝔟 hL hρ εStar Kd K ε�
 /-- **The identity (i) of the chain under `thm:background-field` on the supports** (Core,
 `prop:chain-identities`(i) with `thm:support` and the remark after `def:chain-members`): at the
 numbers `K'` of `thm:minimiser` from which the numbers of the members come, with
-`M_c ≥ L R₂ M₁` (`eq:layer-condition`), the range `R₁` of `thm:propagators` (`PN`) and the numbers
-`Kd` of `thm:background-field`, under `HasSupportBackgroundField` at these numbers, (i) holds at
-every continuation `U` of `U_{n,Λ}` off `W⁺ ∪ 𝒵`: `U` is a base of the background field of the outer
-part on `𝒴 ∩ W` (`ChainHyp.isSupportBackgroundBase_chainOuter`), and `exists_chainOuterMember_eq`
-applies.  `W` is a support of the sequence of the label with the sites `ℓ.support`
+`M_c ≥ L R₂ M₁` (`eq:layer-condition`; `ChainHyp.isOfMinimiser`), the range `R₁` of
+`thm:propagators` (`PN`) and the numbers `Kd` of `thm:background-field`, under
+`HasSupportBackgroundField` at these numbers, (i) holds at every continuation `U` of `U_{n,Λ}`
+off `W⁺ ∪ 𝒵`: `U` is a base of the background field of the outer part on `𝒴 ∩ W`
+(`ChainHyp.isSupportBackgroundBase_chainOuter`), and `exists_chainOuterMember_eq` applies.  `W` is a support of the sequence of the label with the sites `ℓ.support`
 (`Label.exists_support_toDomainSeq_eq_support`). -/
 theorem exists_chainOuterMember_eq_of_hasSupportBackgroundField
-    (H : ρ.ChainHyp 𝔟 hL hρ εStar Kd K ε₁ α₀ α₁ V W₀ VΛ Vn) {K' : MinimiserConstants G 𝔟.r C.L}
-    (h𝔟 : 𝔟.toCubeTestParams = K'.cubeTestParams 𝔟.hr 𝔟.hG C 𝔟.eMc 𝔟.heMc)
-    (hMc : C.L * K'.R₂ * K'.M₁ ≤ C.L ^ 𝔟.eMc) {PN : PropagatorNumbers C.L K'.R₂}
+    (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn) {PN : PropagatorNumbers C.L K'.R₂}
     (hS : HasSupportBackgroundField K' 𝔟.hr 𝔟.hG PN Kd) {heM₁ : K'.eM₁ ≤ C.mT + C.k}
     (W : ℓ.toDomainSeq.Support K'.eM₁ heM₁ K'.R₂) (hW : W.sites = ℓ.support)
     (HUn : (hρ.chainNewSeq hL).MinimiserUniquenessHyp 𝔟.hr (ℓ.chainNewSupport ρ.treated) 𝔟.hG
@@ -275,7 +273,7 @@ theorem exists_chainOuterMember_eq_of_hasSupportBackgroundField
             (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) (ℓ.chainCutData P ρ.treated V W₀)
             (hρ.chainOuterAverages 𝔟 hL V VΛ) U (Kd.Cd * ε₁) Kd.B₆).gauge w) :=
   H.exists_chainOuterMember_eq HU hU
-    (H.isSupportBackgroundBase_chainOuter h𝔟 hMc hS W hW HU HUn hU)
+    (H.isSupportBackgroundBase_chainOuter hS W hW HU HUn hU)
 
 end ChainHyp
 

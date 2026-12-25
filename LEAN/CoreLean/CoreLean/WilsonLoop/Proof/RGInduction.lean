@@ -652,9 +652,12 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.AreSmallOld.chainCutSupport
   have _ := @Label.AreSmallOld.chainOuterInterSupport
   have _ := @DomainSeq.dataRows_mem_rowPolydisc
-  -- the rows of (i) and (ii) lie in the polydisc `‖B‖_∞ ≤ C_dε₁` of (H2); `a^v_1 ≤ r_G` at the
-  -- numbers of thm:minimiser discharges `ChainHyp.a₁v_le_r`, so that `C_dε₁ ≤ r_G`
-  have _ := @MinimiserConstants.a₁v_le_r
+  -- the rows of (i) and (ii) lie in the polydisc `‖B‖_∞ ≤ C_dε₁` of (H2); the members have the
+  -- numbers of thm:minimiser (`BoundaryParams.IsOfMinimiser`), so that `a^v_1 ≤ r_G` and
+  -- `C_dε₁ ≤ r_G`, and `ε₁ ≤ ε_⋆` of lem:two-minimisers gives `C'_dε₁ ≤ a^v_1`
+  have _ := @BoundaryParams.IsOfMinimiser.a₁v_le_r
+  have _ := @MinimiserConstants.le_εStar_iff
+  have _ := @BoundaryParams.IsOfMinimiser.Cd'_mul_le_of_le_εStar
   have _ := @Label.RChoice.ChainHyp.norm_dataRows_chainBoxData_newData_le
   have _ := @Label.RChoice.ChainHyp.norm_dataRows_chainCutData_chainOuterAverages_le
   -- the base of (i) (the remark after def:chain-members): `W⁺` is a set `𝒩` for the Dirichlet

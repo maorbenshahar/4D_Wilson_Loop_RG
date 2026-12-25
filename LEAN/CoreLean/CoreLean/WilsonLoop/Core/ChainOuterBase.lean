@@ -180,13 +180,12 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {𝔟 : BoundaryParams C G}
 
 namespace RChoice
 
-variable {ρ : ℓ.RChoice} {hρ : ρ.TreatsSmallOld P} {εStar : ℝ} {Kd : BackgroundFieldNumbers}
+variable [NeZero N] {ρ : ℓ.RChoice} {hρ : ρ.TreatsSmallOld P}
+  {K' : MinimiserConstants G 𝔟.r C.L} {Kd : BackgroundFieldNumbers}
   {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ : ℝ} {V W₀ : Data G C.toScales}
   {VΛ Vn : GField G (C.cellNum n)} {B₃ : ℝ}
 
 namespace ChainHyp
-
-variable [NeZero N]
 
 /-- **A continuation of `U_{n,Λ}` has the bounds `eq:base-setting` on `W⁺` for the outer part**
 (Core, the remark after `def:chain-members`): `U_{n,Λ}` lies in `𝔘_{W⁺ ∪ 𝒵}(a^v_0)` of the new
@@ -195,7 +194,7 @@ sequence (`isMinimal_chainBoxMember`), so its restriction to `W⁺` lies in `�
 those of the new sequence (`regularFields_subset_of_Ω_subset`); these are upstream's bounds
 (`retainedBaseFieldBounds_iff_restrict_mem_regularFields`). -/
 theorem retainedBaseFieldBounds_chainOuterSeq_supportPlus
-    (H : ρ.ChainHyp 𝔟 hL hρ εStar Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+    (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
     (HUn : (hρ.chainNewSeq hL).MinimiserUniquenessHyp 𝔟.hr (ℓ.chainNewSupport ρ.treated) 𝔟.hG
       𝔟.a₀v 𝔟.a₁v B₃) {U : GField G C.size}
     (hU : SupportField.restrict (ℓ.chainNewSupport ρ.treated) U = hρ.chainBoxMember 𝔟 hL V VΛ) :
@@ -220,9 +219,9 @@ off `W⁺ ∪ 𝒵`.
 `prop:comparison`(i) shows the restriction critical, with the averages `𝖵^Λ_𝒴` (continued off
 `𝒴 ∩ W` by the datum) and in `𝔘_{𝒴∩W}(a^v_0)` (as in
 `retainedBaseFieldBounds_chainOuterSeq_supportPlus`), and gets minimality from `thm:minimiser`(ii)
-and `thm:support` for the outer part on `𝒴 ∩ W`: the hypothesis `HU`.  Its smallness `ε₁ ≤ ε_⋆`
-is recorded in `ChainHyp` with a free `εStar` until `ε_⋆` is defined.  The proof in Lean is open. -/
-theorem isMinimal_restrict_chainOuter (H : ρ.ChainHyp 𝔟 hL hρ εStar Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+and `thm:support` for the outer part on `𝒴 ∩ W`: the hypothesis `HU`, with the smallness
+`ε₁ ≤ ε_⋆` of (H1).  The proof in Lean is open. -/
+theorem isMinimal_restrict_chainOuter (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
     (HU : (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
       (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
     (HUn : (hρ.chainNewSeq hL).MinimiserUniquenessHyp 𝔟.hr (ℓ.chainNewSupport ρ.treated) 𝔟.hG
@@ -236,10 +235,10 @@ theorem isMinimal_restrict_chainOuter (H : ρ.ChainHyp 𝔟 hL hρ εStar Kd K �
 /-- **A continuation of `U_{n,Λ}` is a base of the background field of the outer part on
 `𝒴 ∩ W`** (Core, the remark after `def:chain-members` with `thm:support` and
 `thm:background-field`): at the numbers `K'` of `thm:minimiser` from which the numbers of the
-members come, with `M_c ≥ L R₂ M₁`, the range `R₁` of `thm:propagators` (`PN`) and the numbers `Kd`
-of `thm:background-field`, under the theorem `HasSupportBackgroundField` at these numbers, every
-continuation `U` of `U_{n,Λ}` off `W⁺ ∪ 𝒵` is a base of the background field of the outer part on
-the support `𝒴 ∩ W` for the averages `𝖵^Λ_𝒴`, on the polydisc `‖B‖_∞ ≤ C_dε₁`.
+members come (`ChainHyp.isOfMinimiser`), the range `R₁` of `thm:propagators` (`PN`) and the
+numbers `Kd` of `thm:background-field`, under the theorem `HasSupportBackgroundField` at these
+numbers, every continuation `U` of `U_{n,Λ}` off `W⁺ ∪ 𝒵` is a base of the background field of the
+outer part on the support `𝒴 ∩ W` for the averages `𝖵^Λ_𝒴`, on the polydisc `‖B‖_∞ ≤ C_dε₁`.
 
 The support `𝒴 ∩ W` is `chainOuterInterSupport` at a support `W` of the sequence of the label with
 the sites `ℓ.support`; the outer part fits the numbers (`MinimiserConstants.fits_of_le`); the data
@@ -248,10 +247,8 @@ the sites `ℓ.support`; the outer part fits the numbers (`MinimiserConstants.fi
 `𝒩` (`retainedBaseNeighbourhood_chainOuterSeq_supportPlus`) on which `U` has the bounds
 `eq:base-setting` (`retainedBaseFieldBounds_chainOuterSeq_supportPlus`). -/
 theorem isSupportBackgroundBase_chainOuter
-    (H : ρ.ChainHyp 𝔟 hL hρ εStar Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
-    {K' : MinimiserConstants G 𝔟.r C.L}
-    (h𝔟 : 𝔟.toCubeTestParams = K'.cubeTestParams 𝔟.hr 𝔟.hG C 𝔟.eMc 𝔟.heMc)
-    (hMc : C.L * K'.R₂ * K'.M₁ ≤ C.L ^ 𝔟.eMc) {PN : PropagatorNumbers C.L K'.R₂}
+    (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+    {PN : PropagatorNumbers C.L K'.R₂}
     (hS : HasSupportBackgroundField K' 𝔟.hr 𝔟.hG PN Kd) {heM₁ : K'.eM₁ ≤ C.mT + C.k}
     (W : ℓ.toDomainSeq.Support K'.eM₁ heM₁ K'.R₂) (hW : W.sites = ℓ.support)
     (HU : (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
@@ -262,13 +259,11 @@ theorem isSupportBackgroundBase_chainOuter
     (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).IsSupportBackgroundBase 𝔟.hG
       (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) 𝔟.a₀v (hρ.chainOuterAverages 𝔟 hL V VΛ) U
       (Kd.Cd * ε₁) Kd.B₆ := by
-  obtain ⟨-, -, hM₁, ha₀, ha₁⟩ := (K'.eq_cubeTestParams_iff).1 h𝔟
-  have hRM : K'.R₂ * K'.M₁ ≤ C.L ^ 𝔟.eMc :=
-    (Nat.le_mul_of_pos_left _ C.L_pos).trans (by rw [← mul_assoc]; exact hMc)
-  have he₁ : K'.eM₁ ≤ C.eM := by
-    have := K'.eM₁_le_of_mul_le hRM
-    have := 𝔟.eMc_add_two_le
-    omega
+  have h𝔟 := H.isOfMinimiser
+  have hM₁ := h𝔟.M₁_eq
+  have ha₀ := h𝔟.a₀v_eq
+  have hRM := h𝔟.R₂_mul_M₁_le
+  have he₁ := h𝔟.eM₁_le_eM
   -- the support `𝒴 ∩ W` of the outer part
   set Y := hρ.chainOuterInterSupport hL 𝔟.M₁_le 𝔟.eMc_add_two_le (hM₁ ▸ K'.M₁_pos) he₁ hRM W
   have hYs : Y.sites = ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support := by
@@ -284,13 +279,14 @@ theorem isSupportBackgroundBase_chainOuter
     rw [hYs, ← ha₀]
     exact H.isMinimal_restrict_chainOuter HU HUn hU
   have h𝒩 :=
-    hρ.retainedBaseNeighbourhood_chainOuterSeq_supportPlus hL 𝔟.M₁_le 𝔟.eMc_add_two_le PN hMc
+    hρ.retainedBaseNeighbourhood_chainOuterSeq_supportPlus hL 𝔟.M₁_le 𝔟.eMc_add_two_le PN
+      h𝔟.mul_le
   rw [← hYs] at h𝒩
   have hb := H.retainedBaseFieldBounds_chainOuterSeq_supportPlus HUn hU
   rw [ha₀] at hb
   rw [← hYs, ha₀]
-  exact hS.isSupportBackgroundBase (K'.fits_of_le rfl 𝔟.heMc hRM (by norm_num) le_rfl _) hMc
-    le_rfl Y H.ε₁_pos.le (ha₁ ▸ H.Cd'_mul_le) hreg hmin h𝒩 hb
+  exact hS.isSupportBackgroundBase (K'.fits_of_le rfl 𝔟.heMc hRM (by norm_num) le_rfl _)
+    h𝔟.mul_le le_rfl Y H.ε₁_pos.le (h𝔟.a₁v_eq ▸ H.Cd'_mul_le) hreg hmin h𝒩 hb
 
 end ChainHyp
 
