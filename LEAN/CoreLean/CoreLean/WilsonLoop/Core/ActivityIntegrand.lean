@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ActivityTerm
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.DoubleSum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpSubOne
 
 /-!
@@ -72,17 +73,11 @@ theorem FluctuationData.IsData.norm_potential_le_sum_norm_sq {T F P ι 𝔊 : Ty
   set c := εV * Real.exp (-(2 * κ * (Y.size y + Y.numCubes y)))
   have hc : 0 ≤ c := by positivity
   have hsum : ‖∑ b ∈ Y.bonds y, ∑ b' ∈ Y.bonds y, K b b' (A b) (A b')‖ ≤
-      c * (#(Y.bonds y) * ∑ b ∈ Y.bonds y, ‖A b‖ ^ 2) := by
-    calc _ ≤ ∑ b ∈ Y.bonds y, ∑ b' ∈ Y.bonds y, c * (‖A b‖ * ‖A b'‖) :=
-          (norm_sum_le _ _).trans <| sum_le_sum fun b _ ↦ (norm_sum_le _ _).trans <|
-            sum_le_sum fun b' _ ↦ (hK b b' _ _).trans <| by
-              rw [mul_assoc]
-              exact mul_le_mul_of_nonneg_left (mul_le_mul (hν _) (hν _) (apply_nonneg ν _)
-                (norm_nonneg _)) hc
-      _ = c * (∑ b ∈ Y.bonds y, ‖A b‖) ^ 2 := by
-          simp_rw [← mul_sum]
-          rw [← sum_mul, sq]
-      _ ≤ _ := mul_le_mul_of_nonneg_left sq_sum_le_card_mul_sum_sq hc
+      c * (#(Y.bonds y) * ∑ b ∈ Y.bonds y, ‖A b‖ ^ 2) :=
+    norm_sum_sum_le_card_mul_sum_sq _ hc fun b _ b' _ ↦ (hK b b' _ _).trans <| by
+      rw [mul_assoc c, mul_assoc c]
+      exact mul_le_mul_of_nonneg_left (mul_le_mul (hν _) (hν _) (apply_nonneg ν _)
+        (norm_nonneg _)) hc
   refine (norm_le_insert' _ ((1 / 2 : ℂ) * ∑ b ∈ Y.bonds y, ∑ b' ∈ Y.bonds y,
     K b b' (A b) (A b'))).trans (add_le_add ?_ hV)
   rw [norm_mul, show ‖(1 / 2 : ℂ)‖ = 1 / 2 by norm_num]

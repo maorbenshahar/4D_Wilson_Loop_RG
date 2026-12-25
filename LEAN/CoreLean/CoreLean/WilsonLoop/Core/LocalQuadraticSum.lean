@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ActivityIntegrand
 public import CoreLean.WilsonLoop.Core.LinearSizeCard
 public import CoreLean.WilsonLoop.Core.StepFluctuationGeometry
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MulExpNeg
 
 /-!
 # Sums of local quadratic forms — `eq:remainder-local-bounds` with `eq:domain-sum`
@@ -20,8 +21,6 @@ and the sum over `Y` is bounded by `eq:domain-sum`").
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.norm_sum_sum_le_card_mul_sum_sq`: a double sum over a set `B` of terms
-  bounded by `c x_b x_{b'}` is at most `c #B Σ_{b ∈ B} x_b²` (Cauchy–Schwarz).
 * `CoreLean.WilsonLoop.FluctuationGeometry.IsCoreGeometry.norm_sum_quadratic_le`: in a geometry of
   the Core's estimates (`IsCoreGeometry M κ C`) whose sizes are at most the numbers of cubes, a sum
   over the domains of double sums over their bonds of terms bounded by
@@ -46,21 +45,6 @@ and the sum over `Y` is bounded by `eq:domain-sum`").
 open Finset
 
 namespace CoreLean.WilsonLoop
-
-/-- **A double sum of terms bounded by a product** (Cauchy–Schwarz): if `‖k b b'‖ ≤ c x_b x_{b'}`
-for `b, b' ∈ B` and `c ≥ 0`, then `‖Σ_{b, b' ∈ B} k b b'‖ ≤ c #B Σ_{b ∈ B} x_b²`.  The bound of a
-quadratic form `⟨A, 𝒬 A⟩` of a domain by the squares of the field on its bonds. -/
-theorem norm_sum_sum_le_card_mul_sum_sq {T E : Type*} [SeminormedAddCommGroup E] (B : Finset T)
-    {k : T → T → E} {x : T → ℝ} {c : ℝ} (hc : 0 ≤ c)
-    (hk : ∀ b ∈ B, ∀ b' ∈ B, ‖k b b'‖ ≤ c * x b * x b') :
-    ‖∑ b ∈ B, ∑ b' ∈ B, k b b'‖ ≤ c * (#B * ∑ b ∈ B, x b ^ 2) :=
-  calc ‖∑ b ∈ B, ∑ b' ∈ B, k b b'‖ ≤ ∑ b ∈ B, ∑ b' ∈ B, c * x b * x b' :=
-        (norm_sum_le _ _).trans <| sum_le_sum fun b hb ↦ (norm_sum_le _ _).trans <|
-          sum_le_sum fun b' hb' ↦ hk b hb b' hb'
-    _ = c * (∑ b ∈ B, x b) ^ 2 := by
-        rw [sq, sum_mul_sum, mul_sum]
-        simp_rw [mul_sum, mul_assoc]
-    _ ≤ c * (#B * ∑ b ∈ B, x b ^ 2) := mul_le_mul_of_nonneg_left sq_sum_le_card_mul_sum_sq hc
 
 namespace FluctuationGeometry
 
@@ -109,18 +93,6 @@ theorem IsCoreGeometry.comapBonds [Fintype ι] {M κ C : ℝ} (h : K.IsCoreGeome
 
 /-! ### The sum of local quadratic forms -/
 
-/-- **`#(Y) e^{-κ' #(Y)} ≤ e^{-κ d(Y)}`** for `κ' ≥ κ + 1`, `κ ≥ 0` and `d(Y) ≤ #(Y)`: the factor of
-the number of the bonds of a domain is absorbed by one unit of the rate. -/
-theorem card_mul_exp_neg_le {κ κ' d : ℝ} {k : ℕ} (hκ : 0 ≤ κ) (hκ' : κ + 1 ≤ κ')
-    (hd : d ≤ k) : k * Real.exp (-(κ' * k)) ≤ Real.exp (-(κ * d)) := by
-  have hk : (k : ℝ) ≤ Real.exp k := by linarith [Real.add_one_le_exp (k : ℝ)]
-  calc (k : ℝ) * Real.exp (-(κ' * k)) ≤ Real.exp k * Real.exp (-(κ' * k)) :=
-        mul_le_mul_of_nonneg_right hk (Real.exp_pos _).le
-    _ = Real.exp (-((κ' - 1) * k)) := by rw [← Real.exp_add]; ring_nf
-    _ ≤ Real.exp (-(κ * d)) := Real.exp_le_exp.2 <| neg_le_neg <|
-        (mul_le_mul_of_nonneg_left hd hκ).trans <|
-          mul_le_mul_of_nonneg_right (by linarith) (Nat.cast_nonneg k)
-
 /-- **The sum of local quadratic forms** (Core, the proof of `lem:deviation-test-action`, from
 `eq:remainder-local-bounds` and `eq:domain-sum`): in a geometry of the Core's estimates
 (`IsCoreGeometry M κ C`, `κ ≥ 0`) whose sizes `d(Y)` are at most the numbers of cubes `#(Y)`, if the
@@ -129,8 +101,8 @@ terms `k(Y; b, b')` of the domain `Y` at its bonds are bounded by `q e^{-κ' #(Y
 most `8 M⁴ C q Σ_b x_b²`.  For `x_b = ‖A(b)‖` and the terms `𝒬(Y; A)(b, b')(A(b), A(b'))` of the
 forms `⟨A, 𝒬(Y; A) A⟩`, the bound by the square of the field with a constant independent of the
 volume: a domain carries at most `8M⁴#(Y)` bonds, `#(Y) e^{-κ' #(Y)} ≤ e^{-κ d(Y)}`
-(`card_mul_exp_neg_le`), and `eq:domain-sum` sums over the domains through a cube of the ends of a
-bond (`IsCoreGeometry.sum_exp_mul_sum_bondsIn_le`). -/
+(`Real.mul_exp_neg_mul_le_exp_neg_mul`), and `eq:domain-sum` sums over the domains through a cube
+of the ends of a bond (`IsCoreGeometry.sum_exp_mul_sum_bondsIn_le`). -/
 theorem IsCoreGeometry.norm_sum_quadratic_le [Fintype ι] [Finite Q] {M κ C : ℝ}
     (h : K.IsCoreGeometry M κ C) (hκ : 0 ≤ κ) (hsize : ∀ y, K.size y ≤ #(K.domainCubes y))
     {κ' q : ℝ} (hκ' : κ + 1 ≤ κ') (hq : 0 ≤ q) {E : Type*} [SeminormedAddCommGroup E]
@@ -149,7 +121,8 @@ theorem IsCoreGeometry.norm_sum_quadratic_le [Fintype ι] [Finite Q] {M κ C : �
           ∑ b ∈ K.bondsIn (K.domainCubes y), x b ^ 2) := sum_le_sum fun y _ ↦ by
         have hb := h.isBondBounded (K.domainCubes y)
         have hs : 0 ≤ ∑ b ∈ K.bondsIn (K.domainCubes y), x b ^ 2 := by positivity
-        have he := card_mul_exp_neg_le hκ hκ' (hsize y)
+        have he :=
+          Real.mul_exp_neg_mul_le_exp_neg_mul (Nat.cast_nonneg _) hκ hκ' (hsize y)
         calc q * Real.exp (-(κ' * #(K.domainCubes y))) *
               (#(K.bondsIn (K.domainCubes y)) * ∑ b ∈ K.bondsIn (K.domainCubes y), x b ^ 2)
             ≤ q * Real.exp (-(κ' * #(K.domainCubes y))) *
