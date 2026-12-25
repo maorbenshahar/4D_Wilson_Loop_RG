@@ -707,6 +707,8 @@ public import CoreLean.WilsonLoop.Core.LabelBoundarySetting
 public import CoreLean.WilsonLoop.Core.LabelBoundaryTerm
 public import CoreLean.WilsonLoop.Core.LabelComponents
 public import CoreLean.WilsonLoop.Core.LabelCutoff
+public import CoreLean.WilsonLoop.Core.LabelDataAtPair
+public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair
 public import CoreLean.WilsonLoop.Core.LabelExtension
 public import CoreLean.WilsonLoop.Core.LabelGaugeCut
 public import CoreLean.WilsonLoop.Core.LabelGaugeGroup
