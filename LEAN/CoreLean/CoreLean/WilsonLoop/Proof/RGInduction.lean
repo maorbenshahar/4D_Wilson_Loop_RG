@@ -15,6 +15,7 @@ public import CoreLean.WilsonLoop.Core.DeepMembershipFamilies
 public import CoreLean.WilsonLoop.Core.ExplicitLayerBounds
 public import CoreLean.WilsonLoop.Core.FluctuationFactor
 public import CoreLean.WilsonLoop.Core.GaugeFixingWeight
+public import CoreLean.WilsonLoop.Core.GaugedMove
 public import CoreLean.WilsonLoop.Core.InteriorEvaluationPairs
 public import CoreLean.WilsonLoop.Core.LabelNumbers
 public import CoreLean.WilsonLoop.Core.LargeFieldFactors
@@ -700,6 +701,17 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.RChoice.ChainHyp.exists_chainOuterMember_eq_of_hasSupportBackgroundField
   have _ := @Label.RChoice.ChainHyp.exists_chainOuterMember_eq
   have _ := @Label.RChoice.ChainHyp.exists_chainBoxMember_eq
+  -- def:gauged-move: the members of the chain at a pair are gauged moves (cor:chain-gauged,
+  -- def:chain-pair): the axial gauge, the locality, the holomorphy, and the averages on the layers
+  have _ := @DomainSeq.axialOnBlock_gaugedMove
+  have _ := @RetainedVariational.inAxialGauge_constraintChartMove
+  have _ := @RetainedVariational.principalAdmissibleTransformation_chain
+  have _ := @DomainSeq.gaugedMove_zero
+  have _ := @DomainSeq.gaugedMove_congr
+  have _ := @DomainSeq.analyticAt_gaugedMove.{0}
+  have _ := @DomainSeq.layerData_gaugedMove
+  have _ := @RetainedVariational.principalRelativeRatio_eq_expU
+  have _ := @DomainSeq.isBlockUnion_of_isUnion
   -- the comparison of the members of the chain (sec:chain-estimates): the setting of the text for a
   -- localised sequence, in which the spacing and the unit change slowly in the weighted distance,
   -- the weighted sums compose, a path of bonds of the length `r(d)` joins two sites, near the
