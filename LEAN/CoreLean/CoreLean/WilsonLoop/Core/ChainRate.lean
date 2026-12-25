@@ -50,6 +50,9 @@ of the torus `𝕋_m` of the chain for the step `n + 1`. -/
 def chainRate (n m i : ℕ) : ℝ :=
   Real.exp (-((P.chainScales n m).cellNum i : ℝ) / (16 * L ^ P.e))
 
+/-- The rate of the chain is positive. -/
+theorem chainRate_pos (n m i : ℕ) : 0 < P.chainRate n m i := Real.exp_pos _
+
 /-- **The rate depends on the torus only**: the torus `𝕋_m` of the chain for the step `n + 1` is
 the torus `𝕋_{m+n-j}` of the chain for the step `j + 1` (`Scales.cellNum_torusChain_add_sub`). -/
 theorem chainRate_add_sub {n j : ℕ} (hj : j ≤ n) (m i : ℕ) :
