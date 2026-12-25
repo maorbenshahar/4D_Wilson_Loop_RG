@@ -21,6 +21,7 @@ public import CoreLean.WilsonLoop.Core.PairQuadAdmissible
 public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
 public import CoreLean.WilsonLoop.Core.RegularTermsAdd
 public import CoreLean.WilsonLoop.Core.RegularTermsChangeLevel
+public import CoreLean.WilsonLoop.Core.StepDataMonoClass
 public import CoreLean.WilsonLoop.Core.StepMomentDilation
 public import CoreLean.WilsonLoop.Core.StepWalksActStep
 public import CoreLean.WilsonLoop.Core.WalkFamilySecondEntry
@@ -380,6 +381,9 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   have _ := @Cover.IsCover.isLocDomain_image
   have _ := @Cover.fineSet_cover
   have _ := @Cover.pairCorr_pullPair
+  -- each of them is the configuration `U_{j+1}` of upstream's data of a step
+  -- (`def:step-setting`(iii)), at the numbers at which upstream proves `thm:small-field-step`
+  have _ := @eventually_exists_stepData_of_mem_chainRegularLevel
   sorry
 
 /-- **The families of the levels on the regular minimal configurations** (Core

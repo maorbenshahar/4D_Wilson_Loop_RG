@@ -1386,6 +1386,7 @@ public import CoreLean.WilsonLoop.Core.StepCriticalScale
 public import CoreLean.WilsonLoop.Core.StepData
 public import CoreLean.WilsonLoop.Core.StepDataBridge
 public import CoreLean.WilsonLoop.Core.StepDataMeasurability
+public import CoreLean.WilsonLoop.Core.StepDataMonoClass
 public import CoreLean.WilsonLoop.Core.StepDataRadius
 public import CoreLean.WilsonLoop.Core.StepFibre
 public import CoreLean.WilsonLoop.Core.StepFibreFactors
