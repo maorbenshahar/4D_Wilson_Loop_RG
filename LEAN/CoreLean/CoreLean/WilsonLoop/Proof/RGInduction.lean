@@ -33,6 +33,7 @@ public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.TermPolarisation
 public import CoreLean.WilsonLoop.Proof.TwoRunTerms
 public import CoreLean.WilsonLoop.Proof.WLConstruction
+public import CoreLean.WilsonLoop.Core.ComponentFactor
 
 /-!
 # The RG induction of [WL]: the construction with its labelled terms at the stopping step
@@ -445,6 +446,11 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @gaugeNormalisation_ge
   have _ := @gaugeNormalisation_le
   have _ := @gaugeBallVolume_div_gaugeNormalisation_le
+  -- the factor `e^{-a_Z}` of a component (`def:component-factor`), which the backgrounds of the
+  -- later labels do not undercut (`lem:component-factor-monotone`(i)) and which a step does not
+  -- increase (`lem:component-factor-monotone`(ii))
+  have _ := @Label.componentFactorExponent_le_of_separated
+  have _ := @Label.sum_componentFactorExponent_add_le_step
   sorry
 
 end WilsonLoop
