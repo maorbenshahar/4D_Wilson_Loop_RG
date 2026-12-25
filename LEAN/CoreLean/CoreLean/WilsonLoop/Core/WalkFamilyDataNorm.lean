@@ -13,7 +13,7 @@ which it expands in the norm `‖μ‖₂² = Σ_c |μ(c)|²` of the data (`data
 write the data on the bonds of one layer only.  This is the end of the proof of
 `lem:unit-second-entry`(ii): the entries of `X` are at most `N_𝒟Be^{-δd(c₋, c'₋)}`
 (upstream's `WalkFamilies.expansion_entry_le`), and the test of Schur for one layer
-(`sum_hs2_apply_le`) gives `‖X‖₂ ≤ 4√N N_𝒟 B c₁(½, 2δ)`.
+(`LayerSchur.sum_hs2_apply_le`) gives `‖X‖₂ ≤ 4√N N_𝒟 B c₁(½, 2δ)`.
 
 The norm in which (W1) bounds the terms is a supremum over blocks, so the bound of the operator
 norm on `LBond T → M_N(ℂ)` which upstream states with `lem:unit-second-entry`(ii)
@@ -67,7 +67,7 @@ theorem dataNorm₂_le {B δ : ℝ} (h : F.IsFamily G (dataKind T) (dataKind T) 
   have hND : 0 ≤ countND RW := by unfold countND; positivity
   have hc1 := summationC1_nonneg T.L (1 / 2) (2 * δ)
   have hXμ : X (restrBonds A μ) = X μ := by rw [← ContinuousLinearMap.comp_apply, hr']
-  have key := sum_hs2_apply_le (μ := restrBonds A μ) hA hA (L_le_RM hR) hδ hr
+  have key := LayerSchur.sum_hs2_apply_le (μ := restrBonds A μ) hA hA (L_le_RM hR) hδ hr
     (mul_nonneg hND hB) (fun c _ c' _ Z ↦ by
       have := expansion_entry_le hsep hδ.le hB h Φ hΦ X hX c c' Z
       rwa [zpow_zero, mul_one] at this)
@@ -77,7 +77,9 @@ theorem dataNorm₂_le {B δ : ℝ} (h : F.IsFamily G (dataKind T) (dataKind T) 
   have hin : ∑ c, hs2 (restrBonds A μ c) ≤ ∑ c, hs2 (μ c) := Finset.sum_le_sum fun c _ ↦ by
     rw [restr_apply]
     split_ifs
-    exacts [le_rfl, by simpa [hs2, ntr] using hs2_nonneg (μ c)]
+    · exact le_rfl
+    · rw [hs2_zero0]
+      exact hs2_nonneg _
   refine Real.sqrt_le_iff.2 ⟨by have := dataNorm₂_nonneg μ; positivity, ?_⟩
   calc ∑ c, hs2 (X μ c)
       ≤ N * (4 * (countND RW * B) * summationC1 T.L (1 / 2) (2 * δ)) ^ 2 * ∑ c, hs2 (μ c) :=
