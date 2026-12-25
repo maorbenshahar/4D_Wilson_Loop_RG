@@ -393,6 +393,7 @@ public import CoreLean.WilsonLoop.Core.CreatedTerms
 public import CoreLean.WilsonLoop.Core.CriticalBall
 public import CoreLean.WilsonLoop.Core.CriticalCovariance
 public import CoreLean.WilsonLoop.Core.CriticalExistence
+public import CoreLean.WilsonLoop.Core.CriticalExpansion
 public import CoreLean.WilsonLoop.Core.CriticalExpansionGrid
 public import CoreLean.WilsonLoop.Core.CriticalFields
 public import CoreLean.WilsonLoop.Core.CriticalFieldsClosed
