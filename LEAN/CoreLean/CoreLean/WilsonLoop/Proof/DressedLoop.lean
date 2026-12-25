@@ -227,6 +227,11 @@ structure DressedLoopForm where
   only by the clauses of `IsDressed` (the carrying of the groups from a step to the next is not
   formalised: a debt). -/
   perInsertionCoeff : TermGroup C γ t.label.ord_le → ℝ
+  /-- The number `c_W` subtracted from the insertion of a group at its production ([WL]
+  `def:dressed-loop`(vii), `sec:small-field-map`; `0` if nothing was subtracted), which enters the
+  bounds `eq:production-clause`.  [WL] defines it by the construction of the step at which `W` was
+  made; here it is data of the form, constrained only by the clauses of `IsDressed` (a debt). -/
+  subtracted : TermGroup C γ t.label.ord_le → ℂ
   /-- The space of the step `k` ([WL] (vii), (iii)): the pairs `(𝐔, 𝐉)` on the whole torus, with
   the outer variables, at which the insertions are bounded in `eq:sup-clause`.  [WL] defines it
   as the set of the points of the constructions of the term; here it is data of the form, which

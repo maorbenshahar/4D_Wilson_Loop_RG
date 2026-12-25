@@ -10,8 +10,9 @@ The class of dressed loops ([WL] `def:dressed-loop`, `Proof/DressedLoop.lean`) i
 constants which do not depend on the step (clause (v)) and with bounds which do, which the
 statements about the run form from the parameters of the steps (`Proof/DressedLoopRun.lean`):
 the numbers of `eq:scalar-bounds`, the four terms of the insertion bound `eq:insertion-bound`, the
-bounds `A^×_j` of the cross species (`eq:cross-bound`) and the bound `C_c ρ_k` of the supremum
-form `eq:sup-clause`.
+bounds `A^×_j` of the cross species (`eq:cross-bound`), the bound `C_c ρ_k` of the supremum
+form `eq:sup-clause` and the bounds of the groups made at the step (`eq:production-clause`,
+`eq:species-production`).
 
 ## Main definitions
 
@@ -27,7 +28,8 @@ form `eq:sup-clause`.
 ## References
 
 * [WL] `def:dressed-loop`, `eq:insertion-bound`, `eq:marks`, `eq:scalar-bounds`,
-  `eq:cross-bound`, `eq:sup-clause`, `app:constants`.
+  `eq:cross-bound`, `eq:sup-clause`, `eq:production-clause`, `eq:species-production`,
+  `app:constants`.
 -/
 
 @[expose] public section
@@ -106,8 +108,9 @@ the step, the run, the ensemble and the torus, and which the statements about th
 the parameters of the steps: the bound `Σ_{j ≤ k} ε_j(𝒞, T)` of the constant `E_const,k`, the
 bounds `C_lt τ̂_j²` of the local terms of the steps `j` at a traversal (`eq:scalar-bounds`), and the
 coefficients of the four terms of the insertion bound `eq:insertion-bound` with the range of the
-collar of its marks, the bounds `A^×_j` of `eq:cross-bound` and the bound `C_c ρ_k` of
-`eq:sup-clause`. -/
+collar of its marks, the bounds `A^×_j` of `eq:cross-bound`, the bound `C_c ρ_k` of
+`eq:sup-clause` and the bounds `2 C_{S'} ρ_k`, with the factors of the cross and of the wrapping
+species, of `eq:production-clause` and `eq:species-production`. -/
 structure DressedLoopBounds where
   /-- The bound `Σ_{j ≤ k} ε_j(𝒞, T)` of `|E_const,k|` ([WL] `eq:scalar-bounds`,
   `eq:step-remainder`). -/
@@ -133,6 +136,15 @@ structure DressedLoopBounds where
   crossBound : ℕ → ℝ
   /-- The bound `C_c ρ_k` of the supremum form `eq:sup-clause` of the deviation species. -/
   supBound : ℝ
+  /-- The bound `2 C_{S'} ρ_k` of the groups made at the step at a traversal or a cube
+  (`eq:production-clause`). -/
+  productionBound : ℝ
+  /-- The bound `2 C_{S'} ρ_k e^{-ν_× d_k/M}` of the groups of the cross species made at the step
+  at a traversal or a cube (`eq:species-production`). -/
+  crossProductionBound : ℝ
+  /-- The bound `2 C_{S'} ρ_k e^{-c_att N^{(k)}_min/M}` of the groups of the wrapping species made
+  at the step at a traversal or a cube (`eq:species-production`). -/
+  wrapProductionBound : ℝ
 
 /-- **The numbers of the bounds are nonnegative**, except the coefficients `C ρ̂_k` and `C ρ_{t,k}`
 of the two terms of `eq:insertion-bound` which vanish without a large-field region (the run forms
@@ -145,6 +157,9 @@ structure DressedLoopBounds.Nonneg (b : DressedLoopBounds) : Prop where
   wrapBound : 0 ≤ b.wrapBound
   crossBound : ∀ j, 0 ≤ b.crossBound j
   supBound : 0 ≤ b.supBound
+  productionBound : 0 ≤ b.productionBound
+  crossProductionBound : 0 ≤ b.crossProductionBound
+  wrapProductionBound : 0 ≤ b.wrapProductionBound
 
 variable {Λ : ℝ}
 

@@ -23,6 +23,10 @@ satisfy the clauses.
   species.
 * `DressedLoopForm.insertionSup`, `DressedLoopForm.stepNorm`: the supremum of an insertion over a
   set of pairs, and `‖Y_W‖_{(k)}`, that over the space of the step ([WL] (vii)).
+* `TermGroup.IsMadeAt`, `DressedLoopForm.productionSize`, `DressedLoopForm.productionWeight`: a
+  group made at the step `k` at a traversal of the step or a cube of `π_k`, the size
+  `S_W = ‖Y_W‖_{(k)} + |c_W|` at the production and `e^{θ + ν σ + ν_e ext} S_W ℓ_W`
+  ([WL] (vii)).
 * `DressedLoopForm.IsDressed`: the clauses of `def:dressed-loop` which are formalised, with the
   constants `DressedLoopConstants` and the bounds at the step `DressedLoopBounds` of
   `Proof/DressedLoopBounds.lean`.
@@ -38,6 +42,11 @@ satisfy the clauses.
   `|Q_k(𝔅)| ≤ Π_{W ∈ 𝔅} e^{θ(W)}`, from the bound of the clusters incompatible with each member.
 * `DressedLoopForm.IsDressed.enorm_insertionAt_le_stepNorm`: the supremum over the space of the
   step bounds the insertions at the backgrounds.
+* `DressedLoopForm.IsDressed.tsum_stepNorm_made_le`,
+  `DressedLoopForm.IsDressed.tsum_stepNorm_cross_made_le`,
+  `DressedLoopForm.IsDressed.tsum_stepNorm_wrapping_made_le`: `eq:production-clause` and
+  `eq:species-production` read with `ℓ_W ≥ 1` and `S_W ≥ ‖Y_W‖_{(k)}`, the form in which the proofs
+  of `prop:carried-real` and `lem:cross-wrapping` use them.
 * `CoreLean.WilsonLoop.isDressedLoop_leadingWord`: the normalised product of the leading words is a
   dressed loop ([WL], the remark after `def:dressed-loop`, at the step `0`).
 
@@ -64,14 +73,18 @@ satisfy the clauses.
   at each step `j ≤ k` (with the rate `λ = 15/16`, `crossSizeRate`).  Of (vii) it holds
   `eq:sup-clause` for the deviation species on the term without large-field regions, with the
   supremum over a space of the step which is data of the form (`DressedLoopForm.stepSpace`),
-  required to contain the backgrounds of the term and the reference data.  Not yet formalised,
+  required to contain the backgrounds of the term and the reference data, and the bounds
+  `eq:production-clause`, `eq:species-production` of the groups made at the step `k`, with the
+  numbers `c_W` subtracted at the production which are data of the form
+  (`DressedLoopForm.subtracted`).  Not yet formalised,
   each a debt (ledger): of (ii), the definition of the regular, attached and atom groups (interior
   groups, `𝒩_j`, the members of a group), of which the form records only the sets, the descent of
   the groups (the cross bound is stated for the cross groups made at the step `j`, which [WL]
   states for those which descend from them), and the summed bounds of the attached groups; the
   definition of the space of the step (the points of the constructions of the term), the
-  holomorphy of (iii) on it and on the sets `𝒮_n(U)`, and `eq:insertion-bound` there; the torus
-  consistency (vi); and the bounds `eq:production-clause`, `eq:species-production` of (vii).  The
+  holomorphy of (iii) on it and on the sets `𝒮_n(U)`, and `eq:insertion-bound` there; the
+  definition of the numbers `c_W` by the small-field map of the step (`sec:small-field-map`); and
+  the torus consistency (vi).  The
   class formalised here is therefore larger than [WL]'s: an attached group on a term with a
   large-field region whose domain holds every pair absorbs any gauge covariant function, so that
   the class does not yet bound the size of the dressed loop.  Clause (v) (uniformity) is the order
@@ -113,7 +126,8 @@ satisfy the clauses.
 ## References
 
 * [WL] `def:dressed-loop`, `eq:insertion-bound`, `eq:per-insertion`, `eq:tail-clause`,
-  `eq:cross-bound`, `eq:sup-clause`, `prop:carried-real`.
+  `eq:cross-bound`, `eq:sup-clause`, `eq:production-clause`, `eq:species-production`,
+  `prop:carried-real`, `lem:cross-wrapping`.
 -/
 
 @[expose] public section
@@ -178,6 +192,14 @@ def Embeds : Prop :=
 which `W` was made. -/
 def sizeWeight (ν Λ : ℝ) : ℝ :=
   ν * W.2.size C.M + extentRate ν Λ * W.extent
+
+/-- **A group made at the step `k` is at a place** `p` ([WL] `def:dressed-loop`(vii)): the places
+are the traversals `𝔫` of the step `k` (`Sum.inl 𝔫`) and the cubes `q` of `π_k` (`Sum.inr q`); a
+group made at the step `k` is at a traversal in one of its intervals, and at a cube contained in
+its domain `X_W`. -/
+def IsMadeAt (p : (κ × ℕ) ⊕ (C.pi k hk).Idx) : Prop :=
+  (W.1 : ℕ) + 1 = k ∧ p.elim (fun 𝔫 ↦ 𝔫 ∈ W.2.traversalsAt (C.L ^ k))
+    fun q ↦ (C.pi k hk).sites q ⊆ (C.groupGrid hk W.1).unionSites W.2.domain
 
 /-- **The reach decreases from a step to the next** ([WL] `def:dressed-loop`(ii)): a traversal
 `𝔫'` of the step `m + 1` in an interval of `W`, made at a step `j ≤ m`, contains a traversal `𝔫`
@@ -291,6 +313,37 @@ def crossWeight {Λ : ℝ} (c : DressedLoopConstants Λ) (a : ℂ) (hG : G.LieIn
     (W : TermGroup C γ t.label.ord_le) : ℝ :=
   Real.exp (F.θ W + crossSizeRate * c.ν * W.2.size C.M) * ‖F.insertionAt a hG x W‖
 
+/-- **The size of a group at its production** `S_W = ‖Y_W‖_{(k)} + |c_W|` ([WL]
+`def:dressed-loop`(vii)), with the number `c_W` subtracted from its insertion at its production. -/
+def productionSize (W : TermGroup C γ t.label.ord_le) : ℝ≥0∞ :=
+  F.stepNorm W + ‖F.subtracted W‖ₑ
+
+/-- **The weighted size of a group at its production** ([WL] `eq:production-clause`):
+`e^{θ(W) + ν σ(W) + ν_e ext(W)} S_W ℓ_W`, with the number `ℓ_W = #_j(X_W)` of the cubes of the
+domain. -/
+def productionWeight {Λ : ℝ} (c : DressedLoopConstants Λ) (W : TermGroup C γ t.label.ord_le) :
+    ℝ≥0∞ :=
+  ENNReal.ofReal (Real.exp (F.θ W + W.sizeWeight c.ν Λ) * W.2.domain.card) * F.productionSize W
+
+/-- **The weighted size at the production bounds the weighted supremum** ([WL], the proofs of
+`prop:carried-real` and `lem:cross-wrapping`: "with `ℓ_W ≥ 1` and `S_W ≥ ‖Y_W‖_{(k)}`"):
+`e^{θ(W) + ν σ(W) + ν_e ext(W)} ‖Y_W‖_{(k)} ≤ e^{θ(W) + ν σ(W) + ν_e ext(W)} S_W ℓ_W`. -/
+theorem stepNorm_le_productionWeight {Λ : ℝ} (c : DressedLoopConstants Λ)
+    (W : TermGroup C γ t.label.ord_le) :
+    ENNReal.ofReal (Real.exp (F.θ W + W.sizeWeight c.ν Λ)) * F.stepNorm W ≤
+      F.productionWeight c W := by
+  have hℓ : (1 : ℝ) ≤ W.2.domain.card := by exact_mod_cast W.2.domain_nonempty.card_pos
+  refine mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) le_self_add
+  exact le_mul_of_one_le_right (Real.exp_pos _).le hℓ
+
+/-- **The weighted suprema of a set of groups at a place are bounded by their weighted sizes at
+the production**: the summed form of `stepNorm_le_productionWeight`. -/
+theorem tsum_stepNorm_le_tsum_productionWeight {Λ : ℝ} (c : DressedLoopConstants Λ)
+    (s : Set (TermGroup C γ t.label.ord_le)) :
+    ∑' W, s.indicator (fun W ↦ ENNReal.ofReal (Real.exp (F.θ W + W.sizeWeight c.ν Λ)) *
+        F.stepNorm W) W ≤ ∑' W, s.indicator (F.productionWeight c) W :=
+  tsum_le_tsum fun _ ↦ Set.indicator_le_indicator (F.stepNorm_le_productionWeight c _)
+
 variable [Fintype κ]
 
 variable (π) in
@@ -333,7 +386,13 @@ for the clauses not yet formalised):
   the step contains the pairs of the backgrounds of the term, with its outer variables, and the
   reference data, and on the term without large-field regions the groups of the deviation species
   satisfy `eq:sup-clause`:
-  `Σ_{W ∋ 𝔫} e^{θ(W) + λ_c ν σ(W) + ν_e ext(W)} ‖Y_W‖_{(k)} ≤ C_c ρ_k` (`b.supBound`). -/
+  `Σ_{W ∋ 𝔫} e^{θ(W) + λ_c ν σ(W) + ν_e ext(W)} ‖Y_W‖_{(k)} ≤ C_c ρ_k` (`b.supBound`), and the
+  groups made at the step `k` satisfy `eq:production-clause` and `eq:species-production`: at every
+  traversal of the step `k` and every cube of `π_k` (`TermGroup.IsMadeAt`), the sum of
+  `e^{θ(W) + ν σ(W) + ν_e ext(W)} S_W ℓ_W` (`productionWeight`) over the groups made at the step
+  `k` at it is at most `2 C_{S'} ρ_k` (`b.productionBound`), over those of the cross species at most
+  `2 C_{S'} ρ_k e^{-ν_× d_k/M}` (`b.crossProductionBound`), and over those of the wrapping species
+  at most `2 C_{S'} ρ_k e^{-c_att N^{(k)}_min/M}` (`b.wrapProductionBound`). -/
 structure IsDressed (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : ℂ)
     (hG : G.LieInput) : Prop where
   summable_familyTerm : ∀ x, t.integrand x ≠ 0 → Summable fun 𝔅 ↦ ‖F.familyTerm π a hG x 𝔅‖
@@ -401,6 +460,15 @@ structure IsDressed (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : �
     ∑' W, (F.deviationGroups 𝔫).indicator (fun W ↦ ENNReal.ofReal
       (Real.exp (F.θ W + supSizeRate * c.ν * W.2.size C.M + extentRate c.ν Λ * W.extent)) *
         F.stepNorm W) W ≤ ENNReal.ofReal b.supBound
+  tsum_productionWeight_le : t.label.NoLargeFields → ∀ p,
+    ∑' W, {W | W ∈ F.groups ∧ W.IsMadeAt p}.indicator (F.productionWeight c) W ≤
+      ENNReal.ofReal b.productionBound
+  tsum_productionWeight_cross_le : t.label.NoLargeFields → ∀ p,
+    ∑' W, {W | F.IsCrossSpecies W ∧ W.IsMadeAt p}.indicator (F.productionWeight c) W ≤
+      ENNReal.ofReal b.crossProductionBound
+  tsum_productionWeight_wrapping_le : t.label.NoLargeFields → ∀ p,
+    ∑' W, {W | F.IsWrappingSpecies W ∧ W.IsMadeAt p}.indicator (F.productionWeight c) W ≤
+      ENNReal.ofReal b.wrapProductionBound
 
 namespace IsDressed
 
@@ -421,6 +489,37 @@ theorem enorm_insertionAt_le_stepNorm (h : F.IsDressed π c b a hG) {x : t.Field
   have := le_iSup₂ (f := fun p (_ : p ∈ F.stepSpace) ↦
     ‖F.insertion W (p.1.restrict (subset_univ _)) p.2‖ₑ) _ (h.ofCurrent_mem_stepSpace x hx)
   rwa [PairOn.restrict_ofCurrent] at this
+
+/-- **The weighted suprema of the groups made at the step** ([WL] `eq:production-clause`, read
+with `ℓ_W ≥ 1` and `S_W ≥ ‖Y_W‖_{(k)}` as in the proof of `prop:carried-real`): on the term without
+large-field regions, at a traversal of the step `k` or a cube of `π_k`,
+`Σ_{W at p} e^{θ(W) + ν σ(W) + ν_e ext(W)} ‖Y_W‖_{(k)} ≤ 2 C_{S'} ρ_k`. -/
+theorem tsum_stepNorm_made_le (h : F.IsDressed π c b a hG) (hZ : t.label.NoLargeFields) (p) :
+    ∑' W, {W | W ∈ F.groups ∧ W.IsMadeAt p}.indicator
+      (fun W ↦ ENNReal.ofReal (Real.exp (F.θ W + W.sizeWeight c.ν Λ)) * F.stepNorm W) W ≤
+        ENNReal.ofReal b.productionBound :=
+  (F.tsum_stepNorm_le_tsum_productionWeight c _).trans (h.tsum_productionWeight_le hZ p)
+
+/-- **The weighted suprema of the cross species made at the step** ([WL] `eq:species-production`,
+read as in the proof of `lem:cross-wrapping`(ii)): on the term without large-field regions,
+`Σ_{W at p} e^{θ(W) + ν σ(W) + ν_e ext(W)} ‖Y_W‖_{(k)} ≤ 2 C_{S'} ρ_k e^{-ν_× d_k/M}`. -/
+theorem tsum_stepNorm_cross_made_le (h : F.IsDressed π c b a hG) (hZ : t.label.NoLargeFields)
+    (p) :
+    ∑' W, {W | F.IsCrossSpecies W ∧ W.IsMadeAt p}.indicator
+      (fun W ↦ ENNReal.ofReal (Real.exp (F.θ W + W.sizeWeight c.ν Λ)) * F.stepNorm W) W ≤
+        ENNReal.ofReal b.crossProductionBound :=
+  (F.tsum_stepNorm_le_tsum_productionWeight c _).trans (h.tsum_productionWeight_cross_le hZ p)
+
+/-- **The weighted suprema of the wrapping species made at the step** ([WL]
+`eq:species-production`, read as in the proof of `lem:cross-wrapping`(ii)): on the term without
+large-field regions,
+`Σ_{W at p} e^{θ(W) + ν σ(W) + ν_e ext(W)} ‖Y_W‖_{(k)} ≤ 2 C_{S'} ρ_k e^{-c_att N^{(k)}_min/M}`. -/
+theorem tsum_stepNorm_wrapping_made_le (h : F.IsDressed π c b a hG)
+    (hZ : t.label.NoLargeFields) (p) :
+    ∑' W, {W | F.IsWrappingSpecies W ∧ W.IsMadeAt p}.indicator
+      (fun W ↦ ENNReal.ofReal (Real.exp (F.θ W + W.sizeWeight c.ν Λ)) * F.stepNorm W) W ≤
+        ENNReal.ofReal b.wrapProductionBound :=
+  (F.tsum_stepNorm_le_tsum_productionWeight c _).trans (h.tsum_productionWeight_wrapping_le hZ p)
 
 /-- **The numbers of the clusters incompatible with a set of groups** are bounded by the sum of the
 weights of the groups ([WL] `def:dressed-loop`(i)): a cluster incompatible with a member of `𝔅` is
@@ -490,6 +589,7 @@ def leading : DressedLoopForm t γ (d := d) where
   attached := ∅
   atoms _ := ∅
   perInsertionCoeff _ := 0
+  subtracted _ := 0
   stepSpace := Set.univ
 
 variable {t γ} [Fintype κ] {c : DressedLoopConstants Λ} {b : DressedLoopBounds} {a : ℂ}
@@ -570,6 +670,9 @@ theorem isDressed_leading (hb : b.Nonneg)
     simpa [crossGroups, IsCrossSpecies, leading] using hb.crossBound j
   tsum_crossWeight_le_of_noLargeFields _ _ _ j _ := by
     simpa [crossGroups, IsCrossSpecies, leading] using hb.crossBound j
+  tsum_productionWeight_le _ _ := by simp [leading]
+  tsum_productionWeight_cross_le _ _ := by simp [IsCrossSpecies, leading]
+  tsum_productionWeight_wrapping_le _ _ := by simp [IsWrappingSpecies, leading]
 
 end DressedLoopForm
 
