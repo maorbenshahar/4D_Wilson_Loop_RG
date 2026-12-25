@@ -773,6 +773,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- the identities (i) and (ii), and both under `HasSupportBackgroundField`
   have _ := @Label.RChoice.ChainHyp.exists_chainOuterMember_eq_of_hasSupportBackgroundField
   have _ := @Label.RChoice.ChainHyp.exists_chainOuterMember_eq
+  have _ := @Label.RChoice.ChainHyp.exists_restrict_chainCutMember_eq_of_restrict_eq
   have _ := @Label.RChoice.ChainHyp.exists_chainBoxMember_eq_of_hasSupportBackgroundField
   have _ := @Label.RChoice.ChainHyp.exists_chainBoxMember_eq
   -- def:gauged-move: the members of the chain at a pair are gauged moves (cor:chain-gauged,
