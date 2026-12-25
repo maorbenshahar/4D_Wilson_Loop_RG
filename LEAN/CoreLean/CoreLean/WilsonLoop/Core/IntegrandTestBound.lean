@@ -292,10 +292,9 @@ bounded factor (`CoreTerm.StepFactorHyp.hasFreshTests_newStepTerm`); the density
 has none. -/
 theorem hasFreshTests_term_stepOpt {σ : Option (ϱ.StepData c hk)}
     (hσ : ∀ σ' ∈ σ, σ'.FactorHyp) (P : OperationParams) (p : (ϱ.stepOpt σ).Index) :
-    ((ϱ.stepOpt σ).term p).HasFreshTests c P := by
-  cases σ with
-  | none => exact p.elim
-  | some σ => exact (hσ σ rfl p.1).hasFreshTests_newStepTerm _ _ _ _ _ _ P
+    ((ϱ.stepOpt σ).term p).HasFreshTests c P :=
+  forall_term_stepOpt (p := (·.HasFreshTests c P))
+    (fun σ' h i ↦ (hσ σ' h i.1).hasFreshTests_newStepTerm _ _ _ _ _ _ P) p
 
 end Density
 

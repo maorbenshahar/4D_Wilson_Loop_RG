@@ -101,11 +101,10 @@ theorem integrable_integrand_mulFactor_stepOpt {σ : Option (ϱ.StepData c hk)}
     (h : ∀ i, Integrable (ϱ.term i).integrand (ϱ.term i).measure) (a : ℝ)
     (i : ((ϱ.stepOpt σ).mulFactor a).Index) :
     Integrable (((ϱ.stepOpt σ).mulFactor a).term i).integrand
-      (((ϱ.stepOpt σ).mulFactor a).term i).measure := by
-  refine CoreTerm.integrable_integrand_mulFactor ?_ a
-  cases σ with
-  | none => exact i.elim
-  | some σ => exact (hσ σ rfl).integrable_integrand_step h i
+      (((ϱ.stepOpt σ).mulFactor a).term i).measure :=
+  CoreTerm.integrable_integrand_mulFactor
+    (forall_term_stepOpt (p := fun t ↦ Integrable t.integrand t.measure)
+      (fun σ' h' ↦ (hσ σ' h').integrable_integrand_step h) i) a
 
 end Density
 

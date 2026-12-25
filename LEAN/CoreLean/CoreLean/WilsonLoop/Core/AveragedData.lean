@@ -198,13 +198,13 @@ theorem hasAveragedData_initial {κ : ℝ} (hr : G.IsLogRadius κ) (g : ℕ → 
 
 /-- **The terms of `F T ϱ` have averaged data** if those of `ϱ` have (Core, `lem:step-term`). -/
 theorem hasAveragedData_term_mulFactor_stepOpt {hk : n < C.k}
-    (h : ∀ i, (ϱ.term i).HasAveragedData c.cubeTest.hr) (a : ℝ) :
-    ∀ (σ : Option (ϱ.StepData c hk)) (p : ((ϱ.stepOpt σ).mulFactor a).Index),
-      (((ϱ.stepOpt σ).mulFactor a).term p).HasAveragedData c.cubeTest.hr
-  | none, p => p.elim
-  | some σ, p => ((h p.1).newStepTerm (σ.componentForm p.1) (σ.setting p.1)
-      (σ.hasReferenceFamilies p.1) p.2.region p.2.R σ.threshold p.2.newΛ).mulIntegrand _
-        (CoreTerm.measurable_historyFactor _ a)
+    (h : ∀ i, (ϱ.term i).HasAveragedData c.cubeTest.hr) (a : ℝ) (σ : Option (ϱ.StepData c hk))
+    (p : ((ϱ.stepOpt σ).mulFactor a).Index) :
+    (((ϱ.stepOpt σ).mulFactor a).term p).HasAveragedData c.cubeTest.hr :=
+  (forall_term_stepOpt (p := (·.HasAveragedData c.cubeTest.hr)) (fun σ _ i ↦
+    (h i.1).newStepTerm (σ.componentForm i.1) (σ.setting i.1) (σ.hasReferenceFamilies i.1)
+      i.2.region i.2.R σ.threshold i.2.newΛ) p).mulIntegrand _
+    (CoreTerm.measurable_historyFactor _ a)
 
 end Density
 

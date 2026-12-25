@@ -47,11 +47,10 @@ theorem isSpaced_label_step {hk : n < C.k} (h : ∀ i, (ϱ.term i).label.IsSpace
   (h p.1).step _ (σ.setting p.1).hLR
 
 /-- The same for step data which need not exist (`Density.stepOpt`). -/
-theorem isSpaced_label_stepOpt {hk : n < C.k} (h : ∀ i, (ϱ.term i).label.IsSpaced) :
-    ∀ (σ : Option (ϱ.StepData c hk)) (p : (ϱ.stepOpt σ).Index),
-      ((ϱ.stepOpt σ).term p).label.IsSpaced
-  | none => fun p ↦ p.elim
-  | some σ => isSpaced_label_step h σ
+theorem isSpaced_label_stepOpt {hk : n < C.k} (h : ∀ i, (ϱ.term i).label.IsSpaced)
+    (σ : Option (ϱ.StepData c hk)) :
+    ∀ p : (ϱ.stepOpt σ).Index, ((ϱ.stepOpt σ).term p).label.IsSpaced :=
+  forall_term_stepOpt (p := (·.label.IsSpaced)) fun σ _ ↦ isSpaced_label_step h σ
 
 /-- **The labels of the terms of `𝐑ϱ` are spaced if those of `ϱ` are** (Core,
 `lem:labels-separated`), for the operation which integrates the old fields of the first class. -/
