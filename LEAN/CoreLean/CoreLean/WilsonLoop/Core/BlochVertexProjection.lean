@@ -182,7 +182,8 @@ theorem IsCovariantFamilyOn.starProjection_ker
       (fun a q z ↦ (Q a q z).ker.starProjection)
       fun p' ↦ 1 - (RealForm.piLp (fun _ : D ↦ e₀) 2).adjoint
         (RealForm.piLp (fun _ : D' ↦ e₀') 2) (q₀ p') ∘ₗ g₀ p' ∘ₗ q₀ p' :=
-  (hQ.one_sub_adjoint_comp_inverse_comp hG hg₀).congr_of_eventuallyEq <|
+  (hQ.one_sub_adjoint_comp_inverse_comp hG hg₀).congr_of_eventuallyEq
+    (.of_forall fun _ _ ↦ (LinearMap.continuous_of_finiteDimensional _).continuousAt) <|
     (hQ.contDiffAt.and hG).mono fun _ ha q ↦ (ha.1 q).continuousAt
       |>.starProjection_ker_eventuallyEq_one_sub_adjoint_comp_inverse_comp (ha.2 q)
 

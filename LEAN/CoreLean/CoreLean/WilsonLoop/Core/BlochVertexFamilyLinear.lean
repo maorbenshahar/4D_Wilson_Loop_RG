@@ -25,7 +25,7 @@ these are the rules of the Bloch vertex families for real linear combinations.
 
 ## Main statements
 
-* `IsBlochVertexFamilyAlong.add`, `.neg`, `.sub`, `.const_smul`, `.add_const`, `.const_sub`: the
+* `IsBlochVertexFamilyOn.add`, `.neg`, `.sub`, `.const_smul`, `.add_const`, `.const_sub`: the
   rules of the Bloch vertex families.
 * `BlochVertexSymbols.toVertexSymbols_add`, `…_neg`, `…_sub`, `…_smul`, `…_const`: on the one-point
   cell, compatibly with the symbols of the vertex families.
@@ -211,37 +211,39 @@ variable {D D' Dz V' W' Z' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGr
   {ρ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (V a)}
   {σ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (W a)}
   {A B : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a} {s t : BlochVertexSymbols Dz Z' D V' D' W'}
+  {R : Finset ℤ → Set (EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))}
+  {L : ∀ a, Site (K a) → Site (K a) → Prop}
 
-namespace IsBlochVertexFamilyAlong
+namespace IsBlochVertexFamilyOn
 
 /-- **The rule for sums** (Supplement `S-eq:vertex-symbols`, `S-sec:symbols`): if `A` and `B` are
 Bloch vertex families with the symbols `s` and `t`, then `z ↦ A(z) + B(z)` is a Bloch vertex
 family with the symbols `s + t` (`IsCovariantFamilyOn.add`,
 `HasBlochVertexSymbolsOn.add`). -/
-theorem add (hA : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s)
-    (hB : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ B t) :
-    IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ (fun a q z ↦ A a q z + B a q z) (s + t) :=
+theorem add (hA : IsBlochVertexFamilyOn R L l c c' cz e e' ez ζ ρ σ A s)
+    (hB : IsBlochVertexFamilyOn R L l c c' cz e e' ez ζ ρ σ B t) :
+    IsBlochVertexFamilyOn R L l c c' cz e e' ez ζ ρ σ (fun a q z ↦ A a q z + B a q z) (s + t) :=
   have := IsModuleTopology.toContinuousAdd ℂ ((D → V') →ₗ[ℂ] (D' → W'))
-  { toIsCovariantFamilyAlong := hA.toIsCovariantFamilyAlong.add hB.toIsCovariantFamilyAlong
+  { toIsCovariantFamilyOn := hA.toIsCovariantFamilyOn.add hB.toIsCovariantFamilyOn
     isComplexification_field := hA.isComplexification_field
     hasBlochVertexSymbols :=
       hA.hasBlochVertexSymbols.add hA.contDiffAt hB.contDiffAt hB.hasBlochVertexSymbols }
 
 /-- **The rule for negatives**: if `A` is a Bloch vertex family with the symbols `s`, then
 `z ↦ -A(z)` is a Bloch vertex family with the symbols `-s`. -/
-theorem neg (h : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s) :
-    IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ (fun a q z ↦ -A a q z) (-s) :=
+theorem neg (h : IsBlochVertexFamilyOn R L l c c' cz e e' ez ζ ρ σ A s) :
+    IsBlochVertexFamilyOn R L l c c' cz e e' ez ζ ρ σ (fun a q z ↦ -A a q z) (-s) :=
   have := IsModuleTopology.continuousNeg ℂ ((D → V') →ₗ[ℂ] (D' → W'))
-  { toIsCovariantFamilyAlong := h.toIsCovariantFamilyAlong.neg
+  { toIsCovariantFamilyOn := h.toIsCovariantFamilyOn.neg
     isComplexification_field := h.isComplexification_field
     hasBlochVertexSymbols := h.hasBlochVertexSymbols.neg }
 
-/-- **The rule for differences** (`IsBlochVertexFamilyAlong.add`, `IsBlochVertexFamilyAlong.neg`):
+/-- **The rule for differences** (`IsBlochVertexFamilyOn.add`, `IsBlochVertexFamilyOn.neg`):
 if `A` and `B` are Bloch vertex families with the symbols `s` and `t`, then `z ↦ A(z) - B(z)` is a
 Bloch vertex family with the symbols `s - t`. -/
-theorem sub (hA : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s)
-    (hB : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ B t) :
-    IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ (fun a q z ↦ A a q z - B a q z) (s - t) := by
+theorem sub (hA : IsBlochVertexFamilyOn R L l c c' cz e e' ez ζ ρ σ A s)
+    (hB : IsBlochVertexFamilyOn R L l c c' cz e e' ez ζ ρ σ B t) :
+    IsBlochVertexFamilyOn R L l c c' cz e e' ez ζ ρ σ (fun a q z ↦ A a q z - B a q z) (s - t) := by
   simpa only [sub_eq_add_neg] using hA.add hB.neg
 
 omit [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D' → W'))] in
@@ -250,9 +252,9 @@ a Bloch vertex family with the symbols `s`, then `z ↦ r A(z)` is a Bloch verte
 symbols `(r : ℂ) s` (`IsCovariantFamilyOn.const_smul`,
 `HasBlochVertexSymbolsOn.const_smul`). -/
 theorem const_smul [ContinuousConstSMul ℂ ((D → V') →ₗ[ℂ] (D' → W'))]
-    (h : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s) (r : ℝ) :
-    IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ (fun a q z ↦ r • A a q z) ((r : ℂ) • s) where
-  toIsCovariantFamilyAlong := h.toIsCovariantFamilyAlong.const_smul r
+    (h : IsBlochVertexFamilyOn R L l c c' cz e e' ez ζ ρ σ A s) (r : ℝ) :
+    IsBlochVertexFamilyOn R L l c c' cz e e' ez ζ ρ σ (fun a q z ↦ r • A a q z) ((r : ℂ) • s) where
+  toIsCovariantFamilyOn := h.toIsCovariantFamilyOn.const_smul r
   isComplexification_field := h.isComplexification_field
   hasBlochVertexSymbols := h.hasBlochVertexSymbols.const_smul r
 
@@ -261,15 +263,15 @@ theorem const_smul [ContinuousConstSMul ℂ ((D → V') →ₗ[ℂ] (D' → W'))
 Bloch vertex family with the symbols `s + const c₀`: the symbol `s.f₀(p') + c₀(p')` at `0`
 (`IsCovariantFamilyOn.add_const`) and the same symbols of the vertices
 (`HasBlochVertexSymbolsOn.add_const`). -/
-theorem add_const (h : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s)
+theorem add_const (h : IsBlochVertexFamilyOn R L l c c' cz e e' ez ζ ρ σ A s)
     {C : ∀ a, Site (K a) → V a →L[ℝ] W a}
     (hC : ∀ a q, (ρ a).IsIntertwiningMap (σ a) (C a q : V a →ₗ[ℝ] W a))
     {c₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')}
-    (hc₀ : IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')
+    (hc₀ : IsTorusSymbolOn l K (R {0}) L (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')
       ((e a).extendHom (e' a) (C a q : V a →ₗ[ℝ] W a))) fun p' _ ↦ c₀ p') :
-    IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ (fun a q z ↦ A a q z + C a q)
+    IsBlochVertexFamilyOn R L l c c' cz e e' ez ζ ρ σ (fun a q z ↦ A a q z + C a q)
       (s + BlochVertexSymbols.const c₀) where
-  toIsCovariantFamilyAlong := h.toIsCovariantFamilyAlong.add_const hC hc₀
+  toIsCovariantFamilyOn := h.toIsCovariantFamilyOn.add_const hC hc₀
   isComplexification_field := h.isComplexification_field
   hasBlochVertexSymbols := by
     simpa only [BlochVertexSymbols.add_g₁, BlochVertexSymbols.add_g₁',
@@ -277,19 +279,19 @@ theorem add_const (h : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s)
       BlochVertexSymbols.const_g₁', BlochVertexSymbols.const_g₁₀, BlochVertexSymbols.const_g₂,
       add_zero] using h.hasBlochVertexSymbols.add_const C
 
-/-- **The rule for a constant minus a family** (`IsBlochVertexFamilyAlong.neg`,
-`IsBlochVertexFamilyAlong.add_const`): `z ↦ C - A(z)` has the symbols `const c₀ - s`. -/
-theorem const_sub (h : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s)
+/-- **The rule for a constant minus a family** (`IsBlochVertexFamilyOn.neg`,
+`IsBlochVertexFamilyOn.add_const`): `z ↦ C - A(z)` has the symbols `const c₀ - s`. -/
+theorem const_sub (h : IsBlochVertexFamilyOn R L l c c' cz e e' ez ζ ρ σ A s)
     {C : ∀ a, Site (K a) → V a →L[ℝ] W a}
     (hC : ∀ a q, (ρ a).IsIntertwiningMap (σ a) (C a q : V a →ₗ[ℝ] W a))
     {c₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')}
-    (hc₀ : IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')
+    (hc₀ : IsTorusSymbolOn l K (R {0}) L (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')
       ((e a).extendHom (e' a) (C a q : V a →ₗ[ℝ] W a))) fun p' _ ↦ c₀ p') :
-    IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ (fun a q z ↦ C a q - A a q z)
+    IsBlochVertexFamilyOn R L l c c' cz e e' ez ζ ρ σ (fun a q z ↦ C a q - A a q z)
       (BlochVertexSymbols.const c₀ - s) := by
   simpa only [neg_add_eq_sub] using h.neg.add_const hC hc₀
 
-end IsBlochVertexFamilyAlong
+end IsBlochVertexFamilyOn
 
 end Family
 

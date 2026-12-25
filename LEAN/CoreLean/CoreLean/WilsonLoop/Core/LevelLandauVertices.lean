@@ -415,7 +415,7 @@ theorem exists_isBlochVertexFamilyAlong_bareLevelGp (n j : ℕ) (hj : j ≤ n) :
   rw [P.chainScales_spacing_eq n 0 m 0]
   exact ((P.bareMapFamily_eventuallyEq_of_hasTransportsIn hj
     (.of_forall fun _ ↦ P.compressL2_Gp_levelSeq hj)).trans
-      (.of_eq (bareMapFamily_smul _ _ _))).symm
+      (.of_eq (bareMapFamily_smul _ _ _)))
 
 /-- **The family of the projection `R(e^{iz})`** of the old sequence of the level `j` on the torus
 (Core `def:operators`(iii), Supplement `S-eq:vertex-symbols`). -/
@@ -436,7 +436,7 @@ theorem exists_isBlochVertexFamilyAlong_bareLevelRs (n j : ℕ) (hj : j ≤ n) :
   exact ⟨_, h.landauOperators.2.1.congr_of_eventuallyEq
     (.of_forall fun _ _ ↦ (LinearMap.continuous_of_finiteDimensional _).continuousAt)
     (.of_forall fun m _ ↦ (P.bareMapFamily_eventuallyEq_of_hasTransportsIn hj
-      (.of_forall fun _ ↦ P.compressL2_Rs_levelSeq hj)).symm)⟩
+      (.of_forall fun _ ↦ P.compressL2_Rs_levelSeq hj)))⟩
 
 /-- **The family of `Δ_𝖺(e^{iz}) = 𝐇 + D R D^* + Q^*𝖺Q`** of the old sequence of the level `j` on
 the torus (Core `def:operators`(iv), Supplement `S-eq:vertex-symbols`), the `1`-forms read through

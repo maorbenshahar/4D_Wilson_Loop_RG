@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BlochVertexComap
 public import CoreLean.WilsonLoop.Core.BlochVertexFamily
 
 /-!
@@ -8,8 +7,10 @@ public import CoreLean.WilsonLoop.Core.BlochVertexFamily
 
 ## Main statements
 
-* `IsBlochVertexFamilyAlong.congr_of_eventuallyEq` allows the neighbourhood
-  where two families agree to depend on the torus and the momentum.
+* `IsBlochVertexFamilyOn.congr_of_eventuallyEq`: a Bloch vertex family depends only on the germs
+  at `0` of its maps, on each large torus and at each momentum, when the translations of the
+  fields are continuous at `0` (`IsCovariantFamilyOn.congr_of_eventuallyEq`,
+  `HasBlochVertexSymbolsOn.congr_of_eventuallyEq`).
 
 ## References
 
@@ -18,7 +19,7 @@ Supplement `S-eq:vertex-symbols`.
 
 @[expose] public section
 
-open Filter Representation AddAction Topology
+open Filter AddAction Topology
 
 namespace CoreLean.WilsonLoop
 
@@ -38,28 +39,22 @@ variable {D D' Dz V' W' Z' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGr
   {ρ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (V a)}
   {σ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (W a)}
   {A B : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a} {s : BlochVertexSymbols Dz Z' D V' D' W'}
+  {R : Finset ℤ → Set (EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))}
+  {L : ∀ a, Site (K a) → Site (K a) → Prop}
 
-/-- **The Bloch data depend only on the germs at zero** (Supplement `S-eq:vertex-symbols`): they are
-unchanged if the two families agree near the zero field on each sufficiently large torus, at each
-momentum `q` of the torus.  The translates of a field near zero are near zero as well. -/
-theorem IsBlochVertexFamilyAlong.congr_of_eventuallyEq
-    (h : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s)
+/-- **A Bloch vertex family depends only on the germs at `0` of its maps** (Supplement
+`S-eq:vertex-symbols`): the family is unchanged if its maps are replaced by maps with the same
+germs at the zero field on each sufficiently large torus, at each momentum `q` of the torus, when
+the translations of the fields are continuous at `0`, so that the translates of a field near `0`
+are near `0` (`IsCovariantFamilyOn.congr_of_eventuallyEq`,
+`HasBlochVertexSymbolsOn.congr_of_eventuallyEq`). -/
+theorem IsBlochVertexFamilyOn.congr_of_eventuallyEq
+    (h : IsBlochVertexFamilyOn R L l c c' cz e e' ez ζ ρ σ A s)
     (hζ : ∀ᶠ a in l, ∀ g, ContinuousAt (ζ a g) 0)
-    (he : ∀ᶠ a in l, ∀ q, A a q =ᶠ[𝓝 0] B a q) :
-    IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ B s where
-  isComplexification_left := h.isComplexification_left
-  isComplexification_right := h.isComplexification_right
+    (hBA : ∀ᶠ a in l, ∀ q, B a q =ᶠ[𝓝 0] A a q) :
+    IsBlochVertexFamilyOn R L l c c' cz e e' ez ζ ρ σ B s where
+  toIsCovariantFamilyOn := h.toIsCovariantFamilyOn.congr_of_eventuallyEq hζ hBA
   isComplexification_field := h.isComplexification_field
-  isCovariantNear := by
-    filter_upwards [h.isCovariantNear, hζ, he] with a ha hc heq q g
-    have ht : Tendsto (ζ a g) (𝓝 0) (𝓝 0) := by simpa using (hc g).tendsto
-    filter_upwards [ha q g, heq q, ht.eventually (heq q)] with z hz h₀ h₁
-    rw [← h₁, ← h₀, hz]
-  contDiffAt := (h.contDiffAt.and he).mono fun _ ha q ↦
-    (ha.1 q).congr_of_eventuallyEq (ha.2 q).symm
-  symbol_zero := h.symbol_zero.congr'
-    (he.mono fun a ha _ q _ ↦ by rw [(ha q).eq_of_nhds]) fun _ _ ↦ rfl
-  hasBlochVertexSymbols :=
-    h.hasBlochVertexSymbols.congr_of_eventuallyEq (he.mono fun _ ha q ↦ (ha q).symm)
+  hasBlochVertexSymbols := h.hasBlochVertexSymbols.congr_of_eventuallyEq hBA
 
 end CoreLean.WilsonLoop

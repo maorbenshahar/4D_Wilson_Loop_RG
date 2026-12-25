@@ -169,17 +169,18 @@ theorem filter_mono (h : IsCovariantFamilyOn R L l c c' e e' ζ ρ σ A f₀) {l
   contDiffAt := h.contDiffAt.filter_mono hl
   symbol_zero := h.symbol_zero.filter_mono hl
 
-/-- **A covariant family depends only on the germs at `0` of its maps**, eventually along `l`:
-the covariance near `0`, the class `C²` at `0` and the value at `0` are those of the germ
+/-- **A covariant family depends only on the germs at `0` of its maps**, eventually along `l`,
+when the translations `ζ` of the fields are continuous at `0` (automatic on finite-dimensional
+fields): the covariance near `0`, the class `C²` at `0` and the value at `0` are those of the germ
 (`Representation.IsCovariantNear.congr_of_eventuallyEq`). -/
-theorem congr_of_eventuallyEq [∀ a, FiniteDimensional ℝ (Z a)]
-    (h : IsCovariantFamilyOn R L l c c' e e' ζ ρ σ A f₀)
+theorem congr_of_eventuallyEq (h : IsCovariantFamilyOn R L l c c' e e' ζ ρ σ A f₀)
+    (hζ : ∀ᶠ a in l, ∀ g, ContinuousAt (ζ a g) 0)
     (hBA : ∀ᶠ a in l, ∀ q, B a q =ᶠ[nhds 0] A a q) :
     IsCovariantFamilyOn R L l c c' e e' ζ ρ σ B f₀ where
   isComplexification_left := h.isComplexification_left
   isComplexification_right := h.isComplexification_right
-  isCovariantNear := (h.isCovariantNear.and hBA).mono fun _ ha q ↦
-    (ha.1 q).congr_of_eventuallyEq (ha.2 q)
+  isCovariantNear := (h.isCovariantNear.and (hζ.and hBA)).mono fun _ ha q ↦
+    (ha.1 q).congr_of_eventuallyEq ha.2.1 (ha.2.2 q)
   contDiffAt := (h.contDiffAt.and hBA).mono fun _ ha q ↦
     (ha.1 q).congr_of_eventuallyEq (ha.2 q)
   symbol_zero := h.symbol_zero.congr' (hBA.mono fun _ ha q' q _ ↦ by rw [(ha q).eq_of_nhds])

@@ -8,7 +8,7 @@ public import CoreLean.WilsonLoop.Core.BareFibreIntegrand
 Supplement `S-sec:symbols` ("Symbols"): the family `b ↦ A(e^{ib})` of a map `A` of the
 configurations (`bareMapFamily`) is real linear in `A`, and the family of the adjoints is the
 family of the adjoints.  The rules of the Bloch vertex families for sums, real multiples and
-transposes (`IsBlochVertexFamilyAlong.add`, `IsBlochVertexFamilyAlong.const_smul`,
+transposes (`IsBlochVertexFamilyOn.add`, `IsBlochVertexFamilyOn.const_smul`,
 `IsBlochVertexFamilyAlong.adjoint`) then apply to the families of linear combinations of maps.
 
 ## Main statements

@@ -16,7 +16,7 @@ symmetrisation `½(β + βᵀ)` of the sum `β` of its three terms (`unitForm`, 
 (`reFormL2Operator_unitForm`, `reFormL2Operator_unitFormSum`): the operator `M_Δ` is a real
 linear combination of the operators of the terms and their transposes, and the symbols of its
 vertices follow from those of the terms by the rules of the Bloch vertex families for linear
-combinations and transposes (`IsBlochVertexFamilyAlong.add`, `IsBlochVertexFamilyAlong.const_smul`,
+combinations and transposes (`IsBlochVertexFamilyOn.add`, `IsBlochVertexFamilyOn.const_smul`,
 `IsBlochVertexFamilyAlong.adjoint`).
 
 ## Main statements

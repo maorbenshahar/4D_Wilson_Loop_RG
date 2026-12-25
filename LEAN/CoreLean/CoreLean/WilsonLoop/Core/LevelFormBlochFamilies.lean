@@ -365,7 +365,7 @@ theorem IsLevelBlochForm.congr (h : P.IsLevelBlochForm β)
   intro n j
   simpa only [P.levelReFormOperatorAt_congr hβ] using h n j
 
-/-- **The rule for sums** (`IsBlochVertexFamilyAlong.add`). -/
+/-- **The rule for sums** (`IsBlochVertexFamilyOn.add`). -/
 theorem IsLevelBlochForm.add (h : P.IsLevelBlochForm β) (h' : P.IsLevelBlochForm β') :
     P.IsLevelBlochForm fun d ↦ β d + β' d := by
   intro n j
@@ -375,7 +375,7 @@ theorem IsLevelBlochForm.add (h : P.IsLevelBlochForm β) (h' : P.IsLevelBlochFor
   simp only [levelReFormOperatorAt_add, bareMapFamily_add]
   exact hs.add ht
 
-/-- **The rule for differences** (`IsBlochVertexFamilyAlong.sub`). -/
+/-- **The rule for differences** (`IsBlochVertexFamilyOn.sub`). -/
 theorem IsLevelBlochForm.sub (h : P.IsLevelBlochForm β) (h' : P.IsLevelBlochForm β') :
     P.IsLevelBlochForm fun d ↦ β d - β' d := by
   intro n j
@@ -385,7 +385,7 @@ theorem IsLevelBlochForm.sub (h : P.IsLevelBlochForm β) (h' : P.IsLevelBlochFor
   simp only [levelReFormOperatorAt_sub, bareMapFamily_sub]
   exact hs.sub ht
 
-/-- **The rule for real multiples** (`IsBlochVertexFamilyAlong.const_smul`). -/
+/-- **The rule for real multiples** (`IsBlochVertexFamilyOn.const_smul`). -/
 theorem IsLevelBlochForm.const_smul (h : P.IsLevelBlochForm β) (r : ℝ) :
     P.IsLevelBlochForm fun d ↦ (r : ℂ) • β d := by
   intro n j

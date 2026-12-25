@@ -265,15 +265,15 @@ variable {P} {n : ℕ}
 namespace HasFineBondBlochFamily
 
 /-- **The predicate depends only on the germs at zero** on the large tori of the chain
-(`IsBlochVertexFamilyAlong.congr_of_eventuallyEq`). -/
+(`IsBlochVertexFamilyOn.congr_of_eventuallyEq`). -/
 theorem congr (hA : P.HasFineBondBlochFamily n A) (h : ∀ᶠ m in atTop, A m =ᶠ[𝓝 0] B m) :
     P.HasFineBondBlochFamily n B :=
   let ⟨s, hs⟩ := hA
   ⟨s, hs.congr_of_eventuallyEq
     (.of_forall fun _ _ ↦ (LinearMap.continuous_of_finiteDimensional _).continuousAt)
-    (h.mono fun _ hm _ ↦ hm)⟩
+    (h.mono fun _ hm _ ↦ hm.symm)⟩
 
-/-- **The rule for differences** (`IsBlochVertexFamilyAlong.sub`). -/
+/-- **The rule for differences** (`IsBlochVertexFamilyOn.sub`). -/
 theorem sub (hA : P.HasFineBondBlochFamily n A) (hB : P.HasFineBondBlochFamily n B) :
     P.HasFineBondBlochFamily n fun m z ↦ A m z - B m z :=
   let ⟨_, hs⟩ := hA

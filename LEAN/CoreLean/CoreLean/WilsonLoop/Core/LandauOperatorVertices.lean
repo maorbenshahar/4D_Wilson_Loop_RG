@@ -85,7 +85,7 @@ variable {D Dz V' Z' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGroup Z'
 
 namespace IsBlochVertexFamilyAlong
 
-/-- **The rule for `1` minus a family of operators** (`IsBlochVertexFamilyAlong.const_sub`): if `A`
+/-- **The rule for `1` minus a family of operators** (`IsBlochVertexFamilyOn.const_sub`): if `A`
 is a Bloch vertex family with the symbols `s`, then `z ↦ 1 - A(z)` has the symbols `const 1 - s`. -/
 theorem one_sub (h : IsBlochVertexFamilyAlong l c c cz e e ez ζ ρ ρ A s) :
     IsBlochVertexFamilyAlong l c c cz e e ez ζ ρ ρ (fun a q z ↦ 1 - A a q z)

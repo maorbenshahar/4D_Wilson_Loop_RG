@@ -71,7 +71,7 @@ theorem zero (hζ : ∀ a, (ez a).IsComplexification (ζ a) (translation ℂ Z' 
     (hρ : ∀ a, (e a).IsComplexification (ρ a) (translation ℂ V' (Site (K a)) (Y a)))
     (hσ : ∀ a, (e' a).IsComplexification (σ a) (translation ℂ W' (Site (K a)) (Y' a))) :
     IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ (fun _ _ _ ↦ 0) 0 where
-  toIsCovariantFamilyAlong := .zero hρ hσ
+  toIsCovariantFamilyOn := .zero hρ hσ
   isComplexification_field := hζ
   hasBlochVertexSymbols := HasBlochVertexSymbolsAlong.const fun _ _ ↦ 0
 
@@ -79,7 +79,7 @@ variable [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D' → W'))]
 
 /-- **The rule for families constant in the fields**: if the maps `C_a(q)` commute with the
 translations and have the fibre symbol `c₀`, then `z ↦ C_a(q)` is a Bloch vertex family with the
-symbols `const c₀`: the symbol `c₀` at `0` (`IsCovariantFamilyAlong.const`), and no vertices
+symbols `const c₀`: the symbol `c₀` at `0` (`IsCovariantFamilyOn.const`), and no vertices
 (`HasBlochVertexSymbolsAlong.const`). -/
 theorem const (hζ : ∀ a, (ez a).IsComplexification (ζ a) (translation ℂ Z' (Site (K a)) (Yz a)))
     (hρ : ∀ a, (e a).IsComplexification (ρ a) (translation ℂ V' (Site (K a)) (Y a)))
@@ -91,7 +91,7 @@ theorem const (hζ : ∀ a, (ez a).IsComplexification (ζ a) (translation ℂ Z'
       ((e a).extendHom (e' a) (C a q : V a →ₗ[ℝ] W a))) fun p' _ ↦ c₀ p') :
     IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ (fun a q _ ↦ C a q)
       (BlochVertexSymbols.const c₀) where
-  toIsCovariantFamilyAlong := .const hρ hσ hC hc₀
+  toIsCovariantFamilyOn := .const hρ hσ hC hc₀
   isComplexification_field := hζ
   hasBlochVertexSymbols := HasBlochVertexSymbolsAlong.const C
 

@@ -422,7 +422,7 @@ families `C` and `M_Δ` (`eventually_exists_isBlochVertexFamilyAlong_bareLevelSt
 `eventually_isLevelBlochForm_unitForm`) and of the transpose of `C`:
 its symbols are given by the rules for composites and transposes
 (`IsBlochVertexFamilyAlong.comp`, `IsBlochVertexFamilyAlong.adjoint`), and the symbols depend only
-on the germs at `0` (`HasBlochVertexSymbolsAlong.congr_of_eventuallyEq`). The vertex symbols of
+on the germs at `0` (`HasBlochVertexSymbolsOn.congr_of_eventuallyEq`). The vertex symbols of
 `Cᵀ` are the adjoints of those of `C` at the conjugate cell values. In `𝔤^c` this conjugation
 is the matrix adjoint (`GaugeGroup.LieSpace.coe_realForm_conjₛₗ_apply`). -/
 theorem eventually_exists_hasBlochVertexSymbolsAlong_bareLevelGamma [ConnectedSpace G.carrier] :

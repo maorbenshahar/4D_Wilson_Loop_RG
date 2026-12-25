@@ -154,13 +154,14 @@ theorem IsCovariantNear.sub {B : E → V →L[𝕜] W} (hA : τ.IsCovariantNear 
     (hB : τ.IsCovariantNear ρ σ B x₀) : τ.IsCovariantNear ρ σ (fun x ↦ A x - B x) x₀ := by
   simpa only [sub_eq_add_neg] using hA.add hB.neg
 
-omit [FiniteDimensional 𝕜 V] [FiniteDimensional 𝕜 W] in
-/-- **Covariance near `0` depends only on the germ at `0`**: the representation `τ` fixes `0` and
-is continuous, so `B(τ_g x) = A(τ_g x)` for `x` near `0` when `B = A` near `0`. -/
+omit [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 V]
+  [FiniteDimensional 𝕜 W] in
+/-- **Covariance near `0` depends only on the germ at `0`**: the representation `τ` fixes `0`, so
+when it is continuous at `0`, `B(τ_g x) = A(τ_g x)` for `x` near `0` when `B = A` near `0`.  On a
+finite-dimensional `E` the continuity is automatic (`LinearMap.continuous_of_finiteDimensional`). -/
 theorem IsCovariantNear.congr_of_eventuallyEq {B : E → V →L[𝕜] W} (hA : τ.IsCovariantNear ρ σ A 0)
-    (h : B =ᶠ[𝓝 0] A) : τ.IsCovariantNear ρ σ B 0 := fun g ↦ by
-  have hτ : Filter.Tendsto (τ g) (𝓝 0) (𝓝 0) := by
-    simpa only [map_zero] using (LinearMap.continuous_of_finiteDimensional (τ g)).tendsto 0
+    (hτ : ∀ g, ContinuousAt (τ g) 0) (h : B =ᶠ[𝓝 0] A) : τ.IsCovariantNear ρ σ B 0 := fun g ↦ by
+  have hτ : Filter.Tendsto (τ g) (𝓝 0) (𝓝 0) := by simpa only [map_zero] using (hτ g).tendsto
   filter_upwards [hA g, h, hτ.eventually h] with x hx hBA hτBA
   rw [hτBA, hx, hBA]
 

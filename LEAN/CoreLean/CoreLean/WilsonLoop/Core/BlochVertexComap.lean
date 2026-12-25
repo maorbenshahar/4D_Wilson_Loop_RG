@@ -1,25 +1,23 @@
 module
 
-public import CoreLean.WilsonLoop.Core.TorusSymbolComap
 public import CoreLean.WilsonLoop.Core.VertexChainRule
 
 /-!
 # Symbols of the vertices along a reindexing of the tori
 
-The symbols of a family of tori indexed along a filter `l` (`IsTorusSymbolAlong`,
-`HasBlochVertexSymbolsAlong`) only speak of the tori eventually along `l`.  So they are the same
-on the family reindexed along any map `f : β → α` (along `l.comap f`), and conversely they come
-back from such a reindexing when the range of `f` is in `l`.
+The symbols of a family of tori indexed along a filter `l`, on any reading of the singular shifts
+(`IsTorusSymbolOn`, `HasBlochVertexSymbolsOn`), only speak of the tori eventually along `l`.  So
+they are the same on the family reindexed along any map `f : β → α` (along `l.comap f`), and
+conversely they come back from such a reindexing when the range of `f` is in `l`.
 
 ## Main statements
 
-* `HasBlochVertexSymbolsAlong.filter_mono`: the symbols of the vertices along `l` are symbols
+* `HasBlochVertexSymbolsOn.filter_mono`: the symbols of the vertices along `l` are symbols
   along every `l' ≤ l`.
-* `HasBlochVertexSymbolsAlong.comap`, `HasBlochVertexSymbolsAlong.of_comap`: the symbols of the
+* `HasBlochVertexSymbolsOn.comap`, `HasBlochVertexSymbolsOn.of_comap`: the symbols of the
   vertices at the Bloch waves of a family are those of its reindexings, and conversely when the
-  range of the reindexing is in the filter (`IsTorusSymbolAlong.comap`,
-  `IsTorusSymbolAlong.of_comap`; `HasVertexSymbolsAlong.comap` for the vertices of the top
-  lattice, `Core/VertexFamily.lean`).
+  range of the reindexing is in the filter (`IsTorusSymbolOn.comap`, `IsTorusSymbolOn.of_comap`;
+  `HasVertexSymbolsAlong.comap` for the vertices of the top lattice, `Core/VertexFamily.lean`).
 
 ## References
 
@@ -57,43 +55,45 @@ variable {D D' Dz V' W' Z' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGr
   {g₁₀ : EuclideanSpace ℝ (Fin 4) → (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')}
   {g₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
     (Dz → Z') →ₗ[ℂ] (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')}
+  {R : Finset ℤ → Set (EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))}
+  {L : ∀ a, Site (K a) → Site (K a) → Prop}
 
-namespace HasBlochVertexSymbolsAlong
+namespace HasBlochVertexSymbolsOn
 
 /-- **The symbols of the vertices along a filter are symbols along every finer filter**
-(`IsTorusSymbolAlong.filter_mono`). -/
-theorem filter_mono (h : HasBlochVertexSymbolsAlong l c c' cz e e' ez G g₁ g₁' g₁₀ g₂)
+(`IsTorusSymbolOn.filter_mono`). -/
+theorem filter_mono (h : HasBlochVertexSymbolsOn R L l c c' cz e e' ez G g₁ g₁' g₁₀ g₂)
     {l' : Filter α} (hl : l' ≤ l) :
-    HasBlochVertexSymbolsAlong l' c c' cz e e' ez G g₁ g₁' g₁₀ g₂ where
+    HasBlochVertexSymbolsOn R L l' c c' cz e e' ez G g₁ g₁' g₁₀ g₂ where
   vertex u := (h.vertex u).filter_mono hl
   vertex' u := (h.vertex' u).filter_mono hl
   vertex₀ u := (h.vertex₀ u).filter_mono hl
   vertex₂ u u' := (h.vertex₂ u u').filter_mono hl
 
 /-- **The symbols of the vertices of a family of tori are those of every reindexing of the
-family**, along the filter `l.comap f` (`IsTorusSymbolAlong.comap`). -/
-theorem comap (h : HasBlochVertexSymbolsAlong l c c' cz e e' ez G g₁ g₁' g₁₀ g₂) (f : β → α) :
-    HasBlochVertexSymbolsAlong (l.comap f) (fun b ↦ c (f b)) (fun b ↦ c' (f b))
-      (fun b ↦ cz (f b)) (fun b ↦ e (f b)) (fun b ↦ e' (f b)) (fun b ↦ ez (f b))
-      (fun b ↦ G (f b)) g₁ g₁' g₁₀ g₂ where
+family**, along the filter `l.comap f` (`IsTorusSymbolOn.comap`). -/
+theorem comap (h : HasBlochVertexSymbolsOn R L l c c' cz e e' ez G g₁ g₁' g₁₀ g₂) (f : β → α) :
+    HasBlochVertexSymbolsOn R (fun b ↦ L (f b)) (l.comap f) (fun b ↦ c (f b))
+      (fun b ↦ c' (f b)) (fun b ↦ cz (f b)) (fun b ↦ e (f b)) (fun b ↦ e' (f b))
+      (fun b ↦ ez (f b)) (fun b ↦ G (f b)) g₁ g₁' g₁₀ g₂ where
   vertex u := (h.vertex u).comap f
   vertex' u := (h.vertex' u).comap f
   vertex₀ u := (h.vertex₀ u).comap f
   vertex₂ u u' := (h.vertex₂ u u').comap f
 
 /-- **The symbols of the vertices of a reindexing whose range is in the filter are those of the
-family** (`IsTorusSymbolAlong.of_comap`). -/
+family** (`IsTorusSymbolOn.of_comap`). -/
 theorem of_comap {f : β → α} (hf : Set.range f ∈ l)
-    (h : HasBlochVertexSymbolsAlong (l.comap f) (fun b ↦ c (f b)) (fun b ↦ c' (f b))
-      (fun b ↦ cz (f b)) (fun b ↦ e (f b)) (fun b ↦ e' (f b)) (fun b ↦ ez (f b))
-      (fun b ↦ G (f b)) g₁ g₁' g₁₀ g₂) :
-    HasBlochVertexSymbolsAlong l c c' cz e e' ez G g₁ g₁' g₁₀ g₂ where
+    (h : HasBlochVertexSymbolsOn R (fun b ↦ L (f b)) (l.comap f) (fun b ↦ c (f b))
+      (fun b ↦ c' (f b)) (fun b ↦ cz (f b)) (fun b ↦ e (f b)) (fun b ↦ e' (f b))
+      (fun b ↦ ez (f b)) (fun b ↦ G (f b)) g₁ g₁' g₁₀ g₂) :
+    HasBlochVertexSymbolsOn R L l c c' cz e e' ez G g₁ g₁' g₁₀ g₂ where
   vertex u := (h.vertex u).of_comap hf
   vertex' u := (h.vertex' u).of_comap hf
   vertex₀ u := (h.vertex₀ u).of_comap hf
   vertex₂ u u' := (h.vertex₂ u u').of_comap hf
 
-end HasBlochVertexSymbolsAlong
+end HasBlochVertexSymbolsOn
 
 end Vertices
 
