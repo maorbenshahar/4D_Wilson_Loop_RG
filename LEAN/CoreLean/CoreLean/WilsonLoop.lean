@@ -1221,6 +1221,7 @@ public import CoreLean.WilsonLoop.Core.RetainedVariationalData
 public import CoreLean.WilsonLoop.Core.SFCovBridge
 public import CoreLean.WilsonLoop.Core.SFOneLayerFibreAPI
 public import CoreLean.WilsonLoop.Core.ScaleSite
+public import CoreLean.WilsonLoop.Core.ScaleTorusDistance
 public import CoreLean.WilsonLoop.Core.Scales
 public import CoreLean.WilsonLoop.Core.ScalesCellCentres
 public import CoreLean.WilsonLoop.Core.ScalesDilation
@@ -1947,6 +1948,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.PSeries
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Complex.LogNearOne
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Complex.LogOfExp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Exp
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpPolynomial
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpSub
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpSubOne
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
