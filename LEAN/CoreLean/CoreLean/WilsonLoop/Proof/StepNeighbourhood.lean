@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.Core.PairSpace
+public import CoreLean.WilsonLoop.Core.PairAction
+public import CoreLean.WilsonLoop.Core.PairSpaceGauge
 public import CoreLean.WilsonLoop.Core.OuterVariables
 
 /-!
@@ -40,6 +41,17 @@ transformations with values in `G`.
   `𝒮_k(U) ⊂ 𝒮_j(U)` for `j ≤ k` when the radii satisfy `𝖺_k L^{-k} ≤ 𝖺_j L^{-j}`.
 * `CoreLean.WilsonLoop.stepRadius_le_mul`: the radii inherit `𝖺_n ≤ ϰ 𝖺_{n'}` from
   `α_{i,n} ≤ ϰ α_{i,n'}` ([WL] `sec:carried-complex`(d)).
+* `CoreLean.WilsonLoop.stepNbhd_subset_of_le_mul_sqrt`,
+  `CoreLean.WilsonLoop.stepNbhd_stepRadius_subset`: `lem:space-inclusion`(i) with the radii of
+  [WL], `𝖺_k ≤ κ (k - j)^{1/2} 𝖺_j` and `κ ≤ L` (`sec:carried-complex`(d),
+  `eq:carried-blocking-condition`; `mul_spacing_div_le_of_le_mul_sqrt`).
+* `CoreLean.WilsonLoop.IsStepNbhdRep.gauge`, `CoreLean.WilsonLoop.PairOn.smul_mem_stepNbhd_iff`,
+  `CoreLean.WilsonLoop.smul_stepNbhd`: a gauge transformation `v` with values in `G` maps
+  `𝒮_n(U)|_X` onto `𝒮_n(U^v)|_X` ([WL] `sec:carried-complex`);
+  `CoreTerm.smul_mem_stepNbhdPoints`: the pairs about the real configurations are gauge invariant.
+* `CoreLean.WilsonLoop.isStepNbhdRep_ofCurrent`, `CoreLean.WilsonLoop.ofCurrent_mem_stepNbhd`: the
+  pair of a configuration with small plaquettes and a small current lies in its own set `𝒮_n(U)`
+  ([WL] `sec:carried-complex`(b)).
 * `CoreLean.WilsonLoop.trivial_mem_stepNbhd`, `CoreLean.WilsonLoop.PairOn.restrict_mem_stepNbhd`,
   `CoreLean.WilsonLoop.stepNbhd_mono`: the trivial pair lies in `𝒮_n(1)`, the sets restrict to
   smaller sets of sites and grow with the radius.
@@ -53,13 +65,20 @@ transformations with values in `G`.
   `α` is `a₀²` times the forward difference `Dfw` of `A'`, and `|(δ_e α)(b)| < 𝖺_n (a₀/a_n)²` reads
   `a_n² ‖D_{U,μ} A'_ν(x)‖ < 𝖺_n`; the plaquettes are measured by the Hilbert–Schmidt norm `hs` and
   the forms by operator norms, as in `IsLayerPairRep`.
+* **The norm of the form.**  The form and its covariant differences are measured by the operator
+  norm, as in Core (E3).  [WL] `eq:space-of-step` writes the norm `|·|` of the paper and restates
+  the conditions, after `eq:space-of-step`, as `√N |A'|, √N |∇^ξ_U A'| < 𝖺_n`.  The set here lies
+  between the two readings, within a factor `√N` in the radius, which the constant `c_𝖿` of
+  `eq:step-radius` absorbs.
 * **The covariant differences** are those `δ_{e_μ}` of the forward directions, at the bonds `b`
   of the plaquettes `p_{μν}(x)` in `X` (both orientations).  For a configuration `U` with values in
   `G` the difference in the backward direction at `b` is the conjugate by `U` of the forward one
   at `b - e`, and the norms are invariant under that conjugation, so that the conditions agree
   with [WL]'s.
 * **The second entry** is of a size `γ ∈ [0, 𝖺_n)` in divergence form at the scale `n`
-  (`HasDivergenceSize`): the five numbers are less than `𝖺_n`.
+  (`HasDivergenceSize`): the five numbers are less than `𝖺_n`.  It is measured in the units of
+  the fine spacing `a₀` of the scales: the current of a configuration enters as `current a₀`
+  (`ofCurrent_mem_stepNbhd`); the current at the spacing `1` is `a₀³` times it.
 * The configuration `U` is any configuration on the torus; [WL] takes the real configurations of
   the step.
 
@@ -121,7 +140,8 @@ the bonds of `X`, at the scale `n`, the radius `a` (the radius `𝖺_n` of the s
 `c_F`, about the configuration `U`, with the form `A'` (`α = a₀ A'`) and the Hölder exponent `β_d`
 of the second entries:
 
-* `𝐔 = e^{i a₀ A'} U` on the bonds of `X`, `A'` with values in `𝔤^c`;
+* `𝐔 = e^{i a₀ A'} U` on the bonds of `X`, `A'` with values in `𝔤^c`, measured by the operator
+  norm as in Core (E3) ([WL] reads `√N |A'|`; see the module docstring);
 * `a_n ‖A'(b)‖ < a` on the bonds of `X` (`|α(b)| < 𝖺_n L^{-n}`);
 * `a_n² ‖D_{U,μ} A'_ν(x)‖ < a` at the plaquettes in `X` (`|(δ_e α)(b)| < 𝖺_n L^{-2n}`);
 * `|𝐔(∂p) - 1| < c_F a (a₀/a_n)²` at the plaquettes `p_{μν}(x)`, `μ ≠ ν`, in `X`;
@@ -275,6 +295,74 @@ theorem stepNbhd_subset_of_le {j k : ℕ} (hjk : j ≤ k) (ha' : 0 ≤ a') (hβ 
     stepNbhd G S βd cF k a' U X ⊆ stepNbhd G S βd cF j a U X :=
   fun _ ⟨A', h⟩ ↦ ⟨A', h.of_scale_le hjk ha' hβ hcF ha⟩
 
+/-! ### The radii of two steps -/
+
+/-- `κ √m ≤ L^m` for `κ ≤ L` and `L ≥ 2`: the bound `ϰ_m L^{-m} ≤ 1` of [WL] `sec:carried-complex`,
+after `eq:carried-blocking-condition`, which uses `m^{1/2} L^{-(m-1)} ≤ 1` for `L ≥ 2`. -/
+theorem mul_sqrt_le_pow {L κ : ℝ} (hL : 2 ≤ L) (hκ : κ ≤ L) (m : ℕ) : κ * √(m : ℝ) ≤ L ^ m := by
+  rcases m with _ | m
+  · simp
+  have hm : (1 : ℝ) ≤ ((m + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.le_add_left 1 m
+  have hs : √((m + 1 : ℕ) : ℝ) ≤ L ^ m := by
+    calc √((m + 1 : ℕ) : ℝ) ≤ ((m + 1 : ℕ) : ℝ) := by
+          rw [Real.sqrt_le_iff]; constructor <;> nlinarith
+      _ ≤ 2 ^ m := by exact_mod_cast Nat.lt_two_pow_self
+      _ ≤ L ^ m := pow_le_pow_left₀ zero_le_two hL m
+  calc κ * √((m + 1 : ℕ) : ℝ) ≤ L * √((m + 1 : ℕ) : ℝ) :=
+        mul_le_mul_of_nonneg_right hκ (Real.sqrt_nonneg _)
+    _ ≤ L * L ^ m := mul_le_mul_of_nonneg_left hs (by linarith)
+    _ = L ^ (m + 1) := by ring
+
+/-- **The radii of two scales in the units of the fine lattice** ([WL] `lem:space-inclusion`(i),
+its proof): if `𝖺_k ≤ κ (k - j)^{1/2} 𝖺_j` with `κ ≤ L` (`sec:carried-complex`(d), with
+`κ = (1 + β₀)²` and `eq:carried-blocking-condition`, `L ≥ 20 (1 + β₀)²`), then
+`𝖺_k L^{-k} ≤ 𝖺_j L^{-j}`, written `𝖺_k a₀/a_k ≤ 𝖺_j a₀/a_j`. -/
+theorem mul_spacing_div_le_of_le_mul_sqrt {j k : ℕ} (hjk : j ≤ k) {κ : ℝ} (hκ : κ ≤ S.L)
+    (ha : 0 ≤ a) (h : a' ≤ κ * √((k - j : ℕ) : ℝ) * a) :
+    a' * (S.spacing 0 / S.spacing k) ≤ a * (S.spacing 0 / S.spacing j) := by
+  have hL : (2 : ℝ) ≤ S.L := by exact_mod_cast S.one_lt_L
+  have hLm : (0 : ℝ) < (S.L : ℝ) ^ (k - j) := pow_pos (by linarith) _
+  -- `a_k = L^{k - j} a_j`
+  have hk : S.spacing k = (S.L : ℝ) ^ (k - j) * S.spacing j := by
+    rw [← div_eq_iff (S.spacing_pos j).ne', S.spacing_div_spacing, ← zpow_natCast,
+      Nat.cast_sub hjk]
+  have hr : 0 ≤ a * (S.spacing 0 / S.spacing j) / (S.L : ℝ) ^ (k - j) :=
+    div_nonneg (mul_nonneg ha (div_nonneg (S.spacing_pos 0).le (S.spacing_pos j).le)) hLm.le
+  have e : S.spacing 0 / S.spacing k =
+      S.spacing 0 / S.spacing j / (S.L : ℝ) ^ (k - j) := by
+    rw [hk, div_div, mul_comm]
+  calc a' * (S.spacing 0 / S.spacing k)
+      ≤ κ * √((k - j : ℕ) : ℝ) * a * (S.spacing 0 / S.spacing k) :=
+        mul_le_mul_of_nonneg_right h (div_nonneg (S.spacing_pos 0).le (S.spacing_pos k).le)
+    _ = κ * √((k - j : ℕ) : ℝ) * (a * (S.spacing 0 / S.spacing j) / (S.L : ℝ) ^ (k - j)) := by
+        rw [e]; ring
+    _ ≤ (S.L : ℝ) ^ (k - j) * (a * (S.spacing 0 / S.spacing j) / (S.L : ℝ) ^ (k - j)) :=
+        mul_le_mul_of_nonneg_right (mul_sqrt_le_pow hL hκ _) hr
+    _ = a * (S.spacing 0 / S.spacing j) := by field_simp
+
+/-- **[WL] `lem:space-inclusion`(i), with the radii of [WL]**: `𝒮_k(U) ⊂ 𝒮_j(U)` for `j ≤ k` when
+`𝖺_k ≤ κ (k - j)^{1/2} 𝖺_j` with `κ ≤ L` (`sec:carried-complex`(d) with
+`eq:carried-blocking-condition`; `mul_spacing_div_le_of_le_mul_sqrt`). -/
+theorem stepNbhd_subset_of_le_mul_sqrt {j k : ℕ} (hjk : j ≤ k) {κ : ℝ} (hκ : κ ≤ S.L)
+    (ha : 0 ≤ a) (ha' : 0 ≤ a') (hβ : 0 ≤ βd) (hcF : 0 ≤ cF)
+    (h : a' ≤ κ * √((k - j : ℕ) : ℝ) * a) :
+    stepNbhd G S βd cF k a' U X ⊆ stepNbhd G S βd cF j a U X :=
+  stepNbhd_subset_of_le hjk ha' hβ hcF (mul_spacing_div_le_of_le_mul_sqrt hjk hκ ha h)
+
+/-- **[WL] `lem:space-inclusion`(i) for the radii `eq:step-radius`**: if
+`α_{i,k} ≤ κ (k - j)^{1/2} α_{i,j}` for `i = 0, 1` (`sec:carried-complex`(d), by
+`eq:tube-two-eight`) with `0 ≤ κ ≤ L` (`eq:carried-blocking-condition` for
+`κ = (1 + β₀)²`), then `𝒮_k(U) ⊂ 𝒮_j(U)` for the radii `𝖺_k` and `𝖺_j`. -/
+theorem stepNbhd_stepRadius_subset {j k : ℕ} (hjk : j ≤ k) {κ cf α₀ α₁ α₀' α₁' : ℝ}
+    (hκ₀ : 0 ≤ κ) (hκ : κ ≤ S.L) (hcf : 0 ≤ cf) (h₀' : 0 ≤ α₀') (h₁' : 0 ≤ α₁')
+    (hk₀ : 0 ≤ α₀) (hk₁ : 0 ≤ α₁) (hβ : 0 ≤ βd) (hcF : 0 ≤ cF)
+    (h₀ : α₀ ≤ κ * √((k - j : ℕ) : ℝ) * α₀') (h₁ : α₁ ≤ κ * √((k - j : ℕ) : ℝ) * α₁') :
+    stepNbhd G S βd cF k (stepRadius cf α₀ α₁) U X ⊆
+      stepNbhd G S βd cF j (stepRadius cf α₀' α₁') U X :=
+  stepNbhd_subset_of_le_mul_sqrt hjk hκ (stepRadius_nonneg hcf h₀' h₁')
+    (stepRadius_nonneg hcf hk₀ hk₁) hβ hcF
+    (stepRadius_le_mul hcf (mul_nonneg hκ₀ (Real.sqrt_nonneg _)) h₀ h₁)
+
 /-- **The trivial pair lies in `𝒮_n(1)`** ([WL] `def:dressed-loop`(iii): the reference data is a
 point of the space of the step), for a positive radius and `c_F > 0`: the form is `A' = 0`, the
 plaquettes of `1` are `1`, and the second entry `0` is of the size `0`. -/
@@ -298,6 +386,117 @@ theorem isStepNbhdRep_trivial (ha : 0 < a) (hcF : 0 < cF) :
 theorem trivial_mem_stepNbhd (ha : 0 < a) (hcF : 0 < cF) :
     (PairOn.trivial : PairOn N X) ∈ stepNbhd G S βd cF n a 1 X :=
   ⟨0, isStepNbhdRep_trivial ha hcF⟩
+
+/-! ### Gauge covariance -/
+
+namespace IsStepNbhdRep
+
+/-- **The conditions `eq:space-of-step` are gauge covariant** ([WL] `sec:carried-complex`: "a gauge
+transformation `v` with values in `G` maps `𝒮_n(U)|_X` onto `𝒮_n(U^v)|_X`, by the invariance of
+the norm"): if the form `A'` represents `q` about `U`, then `Ad_u A'` represents `q^u` about `U^u`,
+for a gauge transformation `u` with values in `G`.  The norms of the form, of its covariant
+differences (`lem:covariance`) and of the plaquettes are invariant, and so is the size of the
+second entry (`HasDivergenceSize.gauge`). -/
+theorem gauge (h : IsStepNbhdRep G S βd cF n a U q A') (u : Site S.size → G.carrier) :
+    IsStepNbhdRep G S βd cF n a (U.gauge fun x ↦ (u x : GLN)) (q.gauge fun x ↦ (u x : GLN))
+      (AdF1 (fun x ↦ (u x : GLN)) A') where
+  eq b := by
+    rw [PairOn.gauge_U, h.eq, AdF1, ← Ad_smul, ← expU_conj]
+    simp only [Config.gauge]
+    group
+  form_mem b hb := GaugeGroup.Ad_mem_lieC_of_mem (u _).2 (h.form_mem b hb)
+  form_lt b hb := by
+    rw [norm_AdF1_apply]
+    exact h.form_lt b hb
+  grad_lt x μ ν hp := by
+    rw [show AdF1 (fun x ↦ (u x : GLN)) A' ν = AdF0 (fun x ↦ (u x : GLN)) (A' ν) from rfl,
+      Dfw_gauge, AdF0, G.opNorm_Ad (u x).2]
+    exact h.grad_lt x μ ν hp
+  plaq_lt x μ ν hμν hp := by
+    rw [hs_plaq_toConfig_gauge_sub_one (p := (x, μ, ν)) u hp]
+    exact h.plaq_lt x μ ν hμν hp
+  J_mem b := GaugeGroup.Ad_mem_lieC_of_mem (u _).2 (h.J_mem b)
+  size := let ⟨γ, hγ, hγa, hJ⟩ := h.size; ⟨γ, hγ, hγa, hJ.gauge fun x _ ↦ (u x).2⟩
+
+/-- **The conditions in the form of the gauge action**: if `A'` represents `q` about `U`, then
+`Ad_v A'` represents `v • q` about `v • U`, for a gauge transformation `v` with values in `G`
+(acting through `GaugeTransform.map G.carrier.subtype`). -/
+theorem smul (h : IsStepNbhdRep G S βd cF n a U q A') (v : GaugeTransform G.carrier S.size) :
+    IsStepNbhdRep G S βd cF n a (GaugeTransform.map G.carrier.subtype v • U)
+      (GaugeTransform.map G.carrier.subtype v • q) (AdF1 (fun x ↦ (v x : GLN)) A') :=
+  h.gauge v
+
+end IsStepNbhdRep
+
+/-- **A gauge transformation with values in `G` maps `𝒮_n(U)|_X` into `𝒮_n(U^v)|_X`** ([WL]
+`sec:carried-complex`). -/
+theorem PairOn.smul_mem_stepNbhd (hq : q ∈ stepNbhd G S βd cF n a U X)
+    (v : GaugeTransform G.carrier S.size) :
+    GaugeTransform.map G.carrier.subtype v • q ∈
+      stepNbhd G S βd cF n a (GaugeTransform.map G.carrier.subtype v • U) X :=
+  let ⟨_, h⟩ := hq
+  ⟨_, h.smul v⟩
+
+/-- **A pair lies in `𝒮_n(U)|_X` iff its transform lies in `𝒮_n(U^v)|_X`**, for a gauge
+transformation `v` with values in `G`. -/
+theorem PairOn.smul_mem_stepNbhd_iff (v : GaugeTransform G.carrier S.size) :
+    GaugeTransform.map G.carrier.subtype v • q ∈
+        stepNbhd G S βd cF n a (GaugeTransform.map G.carrier.subtype v • U) X ↔
+      q ∈ stepNbhd G S βd cF n a U X := by
+  refine ⟨fun h ↦ ?_, fun h ↦ PairOn.smul_mem_stepNbhd h v⟩
+  have := PairOn.smul_mem_stepNbhd h v⁻¹
+  rwa [← mul_smul, ← mul_smul, ← map_mul, inv_mul_cancel, map_one, one_smul, one_smul] at this
+
+open scoped Pointwise in
+/-- **A gauge transformation with values in `G` maps `𝒮_n(U)|_X` onto `𝒮_n(U^v)|_X`** ([WL]
+`sec:carried-complex`: "a gauge transformation `v` with values in `G` maps `𝒮_n(U)|_X` onto
+`𝒮_n(U^v)|_X`, by the invariance of the norm"). -/
+theorem smul_stepNbhd (v : GaugeTransform G.carrier S.size) :
+    GaugeTransform.map G.carrier.subtype v • stepNbhd G S βd cF n a U X =
+      stepNbhd G S βd cF n a (GaugeTransform.map G.carrier.subtype v • U) X := by
+  ext q
+  rw [Set.mem_smul_set_iff_inv_smul_mem, ← PairOn.smul_mem_stepNbhd_iff v, smul_inv_smul]
+
+/-! ### The pair of a configuration with its current -/
+
+/-- **The pair of a configuration with its current lies in its own set `𝒮_n(U)|_X`** ([WL]
+`sec:carried-complex`(b): "the pair of `U_{k+1}` and its current `J_{k+1}` is a point of
+`𝒮_{k+1}(U_{k+1})`"), with the form `A' = 0`, for a configuration with values in `G`, a current at
+a real spacing `c`, a positive radius, plaquettes of `X` with `|U(∂p) - 1| < c_F 𝖺_n L^{-2n}`, and
+a current of a size less than `𝖺_n` in divergence form on `X`.  These are the four conditions of
+`eq:space-of-step` at `α = 0`; [WL] obtains the last two for the backgrounds of the run from Core
+`lem:old-tests`(ii) and `lem:critical-current`, for `γ` small. -/
+theorem isStepNbhdRep_ofCurrent {c : ℂ} (hc : c.im = 0) (hG : G.LieInput)
+    (hU : LatticeKappa.IsGField G U) (ha : 0 < a)
+    (hplaq : ∀ x μ ν, μ ≠ ν → plaqCorners x μ ν ⊆ X →
+      hs (((plaq U μ ν x : GLN) : Mat) - 1) < cF * a * (S.spacing 0 / S.spacing n) ^ 2)
+    (hJ : ∃ γ, 0 ≤ γ ∧ γ < a ∧ HasDivergenceSize G S U X n βd γ (PairOn.ofCurrent c hG X U).J) :
+    IsStepNbhdRep G S βd cF n a U (PairOn.ofCurrent c hG X U) 0 where
+  eq b := by simp [PairOn.ofCurrent]
+  form_mem _ _ := GaugeGroup.lie_subset_lieC G.zero_mem_lie
+  form_lt _ _ := by simpa using ha
+  grad_lt _ _ _ _ := by simpa [Dfw, Ad] using ha
+  plaq_lt x μ ν hμν hp := by
+    rw [plaq_congr_of_bondsIn (U := (PairOn.ofCurrent c hG X U).toConfig)
+      (PairOn.toConfig_ofConfig U _) hp]
+    exact hplaq x μ ν hμν hp
+  J_mem b := GaugeGroup.lie_subset_lieC (current_mem_lie_of_isGField hG hc hU _ _)
+  size := hJ
+
+/-- **The pair of a configuration with a small current lies in its own set `𝒮_n(U)|_X`**
+(`isStepNbhdRep_ofCurrent`), for a current with `a_n³ |J(U)(b)| ≤ γ < 𝖺_n` at the interior bonds
+of `X`: [WL]'s "a second entry with `√N |𝐉(b)| < 𝖺_n L^{-3n}` at every bond is the case `K = 0`,
+`ψ = 0`" (`HasDivergenceSize.of_norm_le`). -/
+theorem ofCurrent_mem_stepNbhd {c : ℂ} (hc : c.im = 0) (hG : G.LieInput)
+    (hU : LatticeKappa.IsGField G U) (ha : 0 < a)
+    (hplaq : ∀ x μ ν, μ ≠ ν → plaqCorners x μ ν ⊆ X →
+      hs (((plaq U μ ν x : GLN) : Mat) - 1) < cF * a * (S.spacing 0 / S.spacing n) ^ 2)
+    {γ : ℝ} (hγ : 0 ≤ γ) (hγa : γ < a)
+    (hJ : ∀ b ∈ innerBondsIn X, S.spacing n ^ 3 * ‖current c hG U b.1 b.2‖ ≤ γ) :
+    PairOn.ofCurrent c hG X U ∈ stepNbhd G S βd cF n a U X :=
+  ⟨0, isStepNbhdRep_ofCurrent hc hG hU ha hplaq ⟨γ, hγ, hγa,
+    HasDivergenceSize.of_norm_le hγ fun b hb ↦
+      ⟨GaugeGroup.lie_subset_lieC (current_mem_lie_of_isGField hG hc hU _ _), hJ b hb⟩⟩⟩
 
 /-! ### The real configurations of the step of a term -/
 
@@ -336,17 +535,7 @@ theorem smul_mem_realPoints {p : GField G C.size × ((j : ℕ) → Form1 N (C.ce
   have hmul (v : GaugeTransform G.carrier C.size) :
       (fun y ↦ ((w * v) y : GLN)) = (fun y ↦ (w y : GLN)) * fun y ↦ (v y : GLN) := rfl
   obtain ⟨v, rfl | ⟨x, hx, rfl⟩⟩ := hp
-  · refine ⟨w * v, .inl ?_⟩
-    have h0 : C.adLatticeForms (fun y ↦ (w y : GLN)) (0 : (j : ℕ) → Form1 N (C.cellNum j)) =
-        0 := by
-      funext j
-      rcases le_or_gt j C.k with hj | hj
-      · rw [Scales.adLatticeForms_of_le _ _ hj]
-        funext μ y
-        change _ * (0 : Mat) * _ = 0
-        simp
-      · rw [Scales.adLatticeForms_of_lt _ _ hj]
-    rw [mul_smul, h0]
+  · exact ⟨w * v, .inl (by rw [mul_smul, Scales.adLatticeForms_zero])⟩
   · exact ⟨w * v, .inr ⟨x, hx, by rw [mul_smul, hmul, C.adLatticeForms_adLatticeForms]⟩⟩
 
 /-- **The pairs of the sets `𝒮_k(U)` about the real configurations of the step** ([WL]
@@ -374,6 +563,20 @@ theorem trivial_mem_stepNbhdPoints {βd cF a : ℝ} (ha : 0 < a) (hcF : 0 < cF) 
   t.mk_mem_stepNbhdPoints t.one_mem_realPoints (by
     rw [GField.toConfig_one]
     exact trivial_mem_stepNbhd ha hcF)
+
+/-- **The pairs of the sets `𝒮_k(U)` about the real configurations are gauge invariant** ([WL]
+`sec:carried-complex`: a gauge transformation with values in `G` maps `𝒮_k(U)` onto `𝒮_k(U^v)`,
+and the real configurations are invariant, `smul_mem_realPoints`), the outer variables rotating by
+the adjoint action. -/
+theorem smul_mem_stepNbhdPoints {βd cF a : ℝ}
+    {p : PairOn N (univ : Finset (Site C.size)) × ((j : ℕ) → Form1 N (C.cellNum j))}
+    (hp : p ∈ t.stepNbhdPoints βd cF a) (w : GaugeTransform G.carrier C.size) :
+    (GaugeTransform.map G.carrier.subtype w • p.1,
+      C.adLatticeForms (fun y ↦ (w y : GLN)) p.2) ∈ t.stepNbhdPoints βd cF a := by
+  obtain ⟨V, hV, hq⟩ := hp
+  refine ⟨w • V, t.smul_mem_realPoints hV w, ?_⟩
+  rw [GField.toConfig_smul]
+  exact PairOn.smul_mem_stepNbhd hq w
 
 end CoreTerm
 

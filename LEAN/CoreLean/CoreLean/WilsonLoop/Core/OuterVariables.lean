@@ -180,6 +180,18 @@ theorem adLatticeForms_one (A : (j : ℕ) → Form1 N (S.cellNum j)) : S.adLatti
     exact adLatticeForms_apply_of_eq_one A hj rfl
   · exact adLatticeForms_of_lt _ _ hj
 
+/-- The action fixes the outer variables `0`. -/
+@[simp]
+theorem adLatticeForms_zero (u : Site S.size → GLN) :
+    S.adLatticeForms u (0 : (j : ℕ) → Form1 N (S.cellNum j)) = 0 := by
+  funext j
+  rcases le_or_gt j S.k with hj | hj
+  · rw [adLatticeForms_of_le _ _ hj]
+    funext μ y
+    change _ * (0 : Matrix (Fin N) (Fin N) ℂ) * _ = 0
+    simp
+  · exact adLatticeForms_of_lt _ _ hj
+
 /-- The transformations act: `(A^v)^u = A^{u v}`. -/
 theorem adLatticeForms_adLatticeForms (u v : Site S.size → GLN)
     (A : (j : ℕ) → Form1 N (S.cellNum j)) :

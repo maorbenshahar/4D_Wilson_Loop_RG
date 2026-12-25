@@ -406,8 +406,11 @@ for the clauses not yet formalised):
   the step contains the pairs of the backgrounds of the term, with its outer variables, the
   reference data, and the sets `𝒮_k(U)` of `eq:space-of-step` of the radius `𝖺_k`
   (`b.stepRadius`) about the real configurations `(U, o)` of the step, with their outer variables
-  (`CoreTerm.stepNbhdPoints`), and on the term without large-field regions the groups of the
-  deviation species satisfy `eq:sup-clause`:
+  (`CoreTerm.stepNbhdPoints`; the first two are separate clauses: the pair of a background with
+  its current lies in `𝒮_k(U)` only on the terms without large-field regions and for `γ` small,
+  `ParameterConstants.TubeSetting.exists_ofCurrent_mem_stepNbhd`, and the reference data only
+  for a positive radius, `CoreTerm.trivial_mem_stepNbhdPoints`), and on the term without
+  large-field regions the groups of the deviation species satisfy `eq:sup-clause`:
   `Σ_{W ∋ 𝔫} e^{θ(W) + λ_c ν σ(W) + ν_e ext(W)} ‖Y_W‖_{(k)} ≤ C_c ρ_k` (`b.supBound`), and the
   groups made at the step `k` satisfy `eq:production-clause` and `eq:species-production`: at every
   traversal of the step `k` and every cube of `π_k` (`TermGroup.IsMadeAt`), the sum of

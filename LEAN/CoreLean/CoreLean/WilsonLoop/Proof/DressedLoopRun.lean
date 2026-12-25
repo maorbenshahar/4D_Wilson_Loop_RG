@@ -515,6 +515,73 @@ theorem runBounds_nonneg {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀)
     simp only [runBounds]
     positivity
 
+/-! ### The radii of the steps of the run -/
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- **The thresholds of two scales of the run** ([WL] `lem:tube-thresholds`(ii), the first
+inequality of `eq:tube-two-eight`): `τ_n ≤ (1 + β₀) (n - j)^{1/2} τ_j` for `j < n ≤ k`, for a
+threshold `τ = c ĝ (log ĝ⁻²)^p` with `c, p ≥ 0` at the reference couplings
+(`Tube.threshold_le_mul_sqrt`). -/
+theorem couplingThreshold_ref_le_mul_sqrt {c p : ℝ} (hc : 0 ≤ c) (hp : 0 ≤ p) {j n : ℕ}
+    (hjn : j < n) (hn : n ≤ S.k) :
+    couplingThreshold c p (S.ref n) ≤
+      (1 + PC.β₀) * √((n - j : ℕ) : ℝ) * couplingThreshold c p (S.ref j) := by
+  have h := S.tube.threshold_le_mul_sqrt PC.isSmallCoupling.bUpp_mul_sq_le PC.γ_lt_one.le hp
+    (S.K - n) (s := n - j) (by omega)
+  rw [ref, ref, show S.K - j = S.K - n + (n - j) by have := S.le_cutoff; omega,
+    Tube.couplingThreshold_ref, Tube.couplingThreshold_ref]
+  calc c * S.tube.threshold p (S.K - n)
+      ≤ c * ((1 + PC.β₀) * √((n - j : ℕ) : ℝ) * S.tube.threshold p (S.K - n + (n - j))) :=
+        mul_le_mul_of_nonneg_left h hc
+    _ = (1 + PC.β₀) * √((n - j : ℕ) : ℝ) * (c * S.tube.threshold p (S.K - n + (n - j))) := by
+        ring
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- **The radius `𝖺_n` of the space of the step is positive** at the steps `n ≤ k` of the run. -/
+theorem runBounds_stepRadius_pos {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) {j₀ : ℕ}
+    (E : Ensemble (S.cubeSystem.cellNum j₀) G) {n : ℕ} (hn : n ≤ S.k) :
+    0 < (S.runBounds c x E n).stepRadius :=
+  stepRadius_pos c.cf_pos ((S.parameterSystem x).α₀_pos n hn) ((S.parameterSystem x).α₁_pos n hn)
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- **The radii of two steps of the run** ([WL] `sec:carried-complex`(d)):
+`𝖺_n ≤ (1 + β₀) (n - j)^{1/2} 𝖺_j` for `j < n ≤ k`, from `eq:tube-two-eight` for `α_{0,·}` and
+`α_{1,·}` (`couplingThreshold_ref_le_mul_sqrt`, `stepRadius_le_mul`), for an exponent `q₀ ≥ 0`.
+[WL] states it with `ϰ_m = (1 + β₀)² m^{1/2}`, which is larger. -/
+theorem runBounds_stepRadius_le_mul_sqrt {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀)
+    {j₀ : ℕ} (E : Ensemble (S.cubeSystem.cellNum j₀) G) (hq₀ : 0 ≤ PC.q₀) {j n : ℕ}
+    (hjn : j < n) (hn : n ≤ S.k) :
+    (S.runBounds c x E n).stepRadius ≤
+      (1 + PC.β₀) * √((n - j : ℕ) : ℝ) * (S.runBounds c x E j).stepRadius :=
+  stepRadius_le_mul c.cf_pos.le
+    (mul_nonneg (by linarith [PC.β₀_pos]) (Real.sqrt_nonneg _))
+    (S.couplingThreshold_ref_le_mul_sqrt PC.Cα₀_pos.le hq₀ hjn hn)
+    (S.couplingThreshold_ref_le_mul_sqrt PC.Cα₁_pos.le PC.q₁_nonneg hjn hn)
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- **[WL] `lem:space-inclusion`(i) along the run**: `𝒮_n(U) ⊂ 𝒮_j(U)` for `j ≤ n ≤ k`, with the
+radii `𝖺_n`, `𝖺_j` of the steps of the run (`runBounds_stepRadius_le_mul_sqrt`,
+`stepNbhd_subset_of_le_mul_sqrt`).  [WL] uses `eq:carried-blocking-condition`,
+`L ≥ 20 (1 + β₀)²`, for `ϰ_m L^{-m} ≤ 1`; with the factor `1 + β₀ ≤ 2` of
+`eq:tube-two-eight` the bound `L ≥ 2` suffices.  The exponent `q₀` of `α_{0,·}` is taken
+nonnegative, which [WL] uses without stating it (the thresholds of `lem:tube-thresholds` have
+nonnegative exponents). -/
+theorem stepNbhd_runBounds_subset {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) {j₀ : ℕ}
+    (E : Ensemble (S.cubeSystem.cellNum j₀) G) (hq₀ : 0 ≤ PC.q₀) {j n : ℕ} (hjn : j ≤ n)
+    (hn : n ≤ S.k) (U : Config N S.cubeSystem.size) (X : Finset (Site S.cubeSystem.size)) :
+    stepNbhd G S.cubeSystem.toScales c.βd c.cF n (S.runBounds c x E n).stepRadius U X ⊆
+      stepNbhd G S.cubeSystem.toScales c.βd c.cF j (S.runBounds c x E j).stepRadius U X := by
+  rcases hjn.eq_or_lt with rfl | hjn
+  · exact subset_rfl
+  have hL : 1 + PC.β₀ ≤ (S.cubeSystem.toScales.L : ℝ) := by
+    have h3 : (3 : ℝ) ≤ S.cubeSystem.toScales.L := by
+      exact_mod_cast S.cubeSystem.toScales.three_le_L
+    linarith [PC.toTubeClass.β₀_le_one]
+  exact stepNbhd_subset_of_le_mul_sqrt hjn.le hL
+    (S.runBounds_stepRadius_pos x c E (hjn.le.trans hn)).le
+    (S.runBounds_stepRadius_pos x c E hn).le c.βd_pos.le c.cF_pos.le
+    (S.runBounds_stepRadius_le_mul_sqrt x c E hq₀ hjn hn)
+
 /-! ### The ensemble along a chain run -/
 
 variable {tube : Tube PC.toTubeClass} {K : ℕ}
@@ -545,6 +612,42 @@ theorem isEnsembleDressedAt_zero (rg : RGConstruction G L) (R : PC.ChainRun G tu
   rw [RGConstruction.ensembleStepFactor_zero]
   exact S.isDressedAt_zero _ _ _ _ (S.ensembleObservable_eq_leadingWord hq E) _
     (S.runBounds_nonneg c R.x E h) 1 hG h
+
+/-- **The background with its current lies in its own set `𝒮_n(U_n)`** ([WL]
+`sec:carried-complex`(b), its last sentence: "for `γ` small the pair of `U_{k+1}` and its current
+`J_{k+1}` is a point of `𝒮_{k+1}(U_{k+1})`") (`sorry`): for the constants `PC`, the constants
+`c_𝖿, c_F > 0` of the radius `𝖺_n` and of the plaquettes, and every Hölder exponent `β_d`, there
+is a bound `γ₀ > 0` such that on the run of every chain run along a flow with `ḡ ≤ γ₀`, at every
+step `1 ≤ n ≤ k`, on every term of `ϱ^h_n` without large-field regions and at every field of its
+support, the pair of the background `U_n` with its current lies in `𝒮_n(U_n)` on the whole
+torus, with the radius `𝖺_n = ½ c_𝖿 min(α_{0,n}, α_{1,n})`.
+
+The current is taken at the fine spacing `a₀` of the scales of the run, the units in which
+`stepNbhd` measures the second entry.  [WL] works on the term without large-field regions
+(`sec:carried-complex`).  Its proof: `|U_n(∂p) - 1| ≤ 2 B₃ ε_n L^{-2n}` at every fine plaquette
+(Core `lem:old-tests`(ii)) and `a_n³ |J_n| ≤ C_J K_b ε̄_n` (Core `lem:critical-current`), and
+`ε_n / 𝖺_n → 0` as `γ → 0`; then `ofCurrent_mem_stepNbhd` (with `α = 0`, `K = 0`, `ψ = 0`). -/
+theorem exists_ofCurrent_mem_stepNbhd [NeZero L] (PC : ParameterConstants L) {cf cF : ℝ}
+    (hcf : 0 < cf) (hcF : 0 < cF) (βd : ℝ) :
+    ∃ γ₀ : ℝ, 0 < γ₀ ∧
+      ∀ (tube : Tube PC.toTubeClass) (K : ℕ) (R : PC.ChainRun G tube K) (S : PC.TubeSetting)
+        (hS : S.tube = tube ∧ S.K = K),
+      S.tube.gbar ≤ γ₀ →
+      S.tube.IsHistory S.K S.k R.x →
+      (∀ j < S.k, (R.runData ⟨S, hS⟩).IsStepNumbers (S.parameterSystem R.x).coupling j) →
+      (∀ j < S.k, historyCoeff R.β R.x j = 0) →
+      ∀ (hG : G.LieInput) (n : ℕ) (hn : n ≤ S.k), 1 ≤ n →
+      ∀ i, ((S.historyDensity (R.runData ⟨S, hS⟩) R.β R.x n hn).term i).label.NoLargeFields →
+      ∀ y, ((S.historyDensity (R.runData ⟨S, hS⟩) R.β R.x n hn).term i).integrand y ≠ 0 →
+        PairOn.ofCurrent (S.cubeSystem.toScales.spacing 0 : ℂ) hG univ
+            (((S.historyDensity (R.runData ⟨S, hS⟩) R.β R.x n hn).term i).backgroundConfig y) ∈
+          stepNbhd G S.cubeSystem.toScales βd cF n
+            (stepRadius cf ((S.parameterSystem R.x).α₀ n) ((S.parameterSystem R.x).α₁ n))
+            (((S.historyDensity (R.runData ⟨S, hS⟩) R.β R.x n hn).term i).backgroundConfig y)
+            univ := by
+  -- The pair of a background with small plaquettes and a small current lies in its own set.
+  have _ := @ofCurrent_mem_stepNbhd
+  sorry
 
 /-- **[WL] `thm:inductive-step`, the inductive step, structural part** (`sorry`): for the constants
 `PC` of the construction and every `Λ_* ≥ 2` with `L ≥ L₀(Λ_*)`, there are a bound `γ₀ > 0` on the
@@ -625,8 +728,13 @@ theorem exists_isEnsembleDressedAt_succ [NeZero L] (PC : ParameterConstants L)
   -- `𝒮_{n+1}(U)` in `𝒮_j(U)` (`sec:carried-complex`), with the radii compared through
   -- `eq:tube-two-eight`.
   have _ := @DressedLoopForm.IsDressed.enorm_insertion_le_stepNorm_of_mem_stepNbhd.{0}
-  have _ := @stepNbhd_subset_of_le
-  have _ := @stepRadius_le_mul
+  have _ := @stepNbhd_runBounds_subset
+  -- `sec:carried-complex`: the sets `𝒮_n(U)` are gauge covariant, so are the pairs of the space
+  -- of the step about the real configurations (`lem:complexified-covariance` starts from it), and
+  -- `(b)`: the background with its current is a point of `𝒮_{n+1}(U_{n+1})` for `γ` small.
+  have _ := @smul_stepNbhd
+  have _ := @CoreTerm.smul_mem_stepNbhdPoints
+  have _ := @exists_ofCurrent_mem_stepNbhd
   sorry
 
 /-- **[WL] `cor:dressed-every-step`, dressed loops at every step, structural part**: under the
