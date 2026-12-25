@@ -22,6 +22,8 @@ reference field is the transform of `V^r_Λ[𝐔]` by `u_0[𝐔]`.
 ## Main definitions
 
 * `CoreLean.WilsonLoop.Label.IsSmallOld.BoxPairProperty`: the conclusion of `prop:box-pair`.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsBoxPairConstants`: the numbers `c₁₀`, `c₁₄`, `C₂₄` with
+  which it holds.
 
 ## Main statements
 
@@ -293,16 +295,37 @@ theorem boxPairProperty_of_near {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P 
 
 end Label.IsSmallOld
 
+/-- **The numbers `c₁₀`, `c₁₄`, `C₂₄` of `prop:box-pair`** (Core), at the numbers `K` of
+`thm:minimiser` and `Kd` of `lem:support-moved-minimiser`, the block size `M_c = L^{eMc}` of the
+minimal sequences and the numbers `c₉`, `B₈` of `prop:free-data`: for a small and old component `X`
+of a label, `ε > 0` with `eq:box-general-smallness` at `c₁₀` and `C₂₄ M⁷ ε ≤ c₁₄`, a gauge field `V`
+whose plaquettes in `X` are at most `ε`, and a configuration `W` (the Core's `M^n(𝐔)`) which is
+`e^{iB'}V` on the bonds of `T^{(n)}` in `X` with no end in `Λ_X`, with values of `B'` in `𝔤^c` and
+`‖B'‖_∞ ≤ ε` (`GaugeGroup.IsMoveOn`), the four objects of the box at a pair are defined and have the
+bounds (i)–(iv) with `ϑ = C₂₄ M⁷ ε` (`Label.IsSmallOld.BoxPairProperty`). -/
+def MinimiserConstants.IsBoxPairConstants {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L)
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (Kd : BackgroundFieldNumbers) (eMc : ℕ)
+    (c₉ B₈ c₁₀ c₁₄ C₂₄ : ℝ) : Prop :=
+  ∀ (C : CubeSystem) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G),
+  𝔫.UsesMinimiserConstants K hr hG eMc → eMc ≤ C.eM₂ →
+  ∀ t : RetainedGauge.TransportRule, 𝔫.𝔱 = TransportRule.ofRetained C.toScales hr hG t →
+  ∀ (n : ℕ) (ℓ : Label C n) (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
+    (hX : ℓ.IsSmallOld P.toOperationParams X),
+  ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ 5 * c₁₀ → (C.M : ℝ) ^ 5 * C.R n * ε ≤ 5 * c₁₀ →
+  C₂₄ * (C.M : ℝ) ^ 7 * ε ≤ c₁₄ → ∀ V : GField G (C.cellNum n),
+  C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) ε V →
+  ∀ (R : SignedPerm (Fin 4)) (W : Config N (C.cellNum n)), G.IsMoveOn (C.outerBonds n ℓ.ord_le
+    ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P.toOperationParams X)) V.toConfig ε W →
+  hX.BoxPairProperty hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
+    (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) W
+      (C₂₄ * (C.M : ℝ) ^ 7 * ε)
+
 /-- **`prop:box-pair`** (Core, the box at a pair): let `K` be numbers of `thm:minimiser` at which
 its conclusion holds, `Kd` numbers at which `lem:support-moved-minimiser` holds
 (`HasSupportMovedMinimiser`), `Pn` numbers of `thm:propagators`, `M_c ≥ L R₂ M₁`, `c₉`, `B₈` numbers
 of `prop:free-data`, and `c₁₀`, `C₁₄` numbers of `prop:box-general`(i). There are `0 < c₁₀' ≤ c₁₀`,
-`c₁₄ > 0` and `C₂₄ ≥ 1` such that for a small and old component `X` of a label, `ε > 0` with
-`eq:box-general-smallness` at `c₁₀'` and `C₂₄ M⁷ ε ≤ c₁₄`, a gauge field `V` whose plaquettes in `X`
-are at most `ε`, and a configuration `W` (the Core's `M^n(𝐔)`) which is `e^{iB'}V` on the bonds of
-`T^{(n)}` in `X` with no end in `Λ_X`, with values of `B'` in `𝔤^c` and `‖B'‖_∞ ≤ ε`
-(`GaugeGroup.IsMoveOn`), the four objects of the box at a pair are defined and have the bounds
-(i)–(iv) with `ϑ = C₂₄ M⁷ ε` (`Label.IsSmallOld.BoxPairProperty`).
+`c₁₄ > 0` and `C₂₄ ≥ 1` with the conclusion of the proposition
+(`MinimiserConstants.IsBoxPairConstants`).
 
 * The transports are `ax` or `m`; the Core has `m`.
 * The Core asks `eq:box-general-smallness` with `c₁₀`. The smaller `c₁₀'`, which depends on `L` and
@@ -317,19 +340,7 @@ theorem HasSupportMovedMinimiser.exists_boxPairProperty {r : ℝ} {hr : G.IsLogR
     {c₉ B₈ c₁₀ C₁₄ : ℝ} (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) :
     ∃ c₁₀' c₁₄ C₂₄ : ℝ, 0 < c₁₀' ∧ c₁₀' ≤ c₁₀ ∧ 0 < c₁₄ ∧ 1 ≤ C₂₄ ∧
-      ∀ (C : CubeSystem) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G),
-      𝔫.UsesMinimiserConstants K hr hG eMc → eMc ≤ C.eM₂ →
-      ∀ t : RetainedGauge.TransportRule, 𝔫.𝔱 = TransportRule.ofRetained C.toScales hr hG t →
-      ∀ (n : ℕ) (ℓ : Label C n) (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
-        (hX : ℓ.IsSmallOld P.toOperationParams X),
-      ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ 5 * c₁₀' → (C.M : ℝ) ^ 5 * C.R n * ε ≤ 5 * c₁₀' →
-      C₂₄ * (C.M : ℝ) ^ 7 * ε ≤ c₁₄ → ∀ V : GField G (C.cellNum n),
-      C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) ε V →
-      ∀ (R : SignedPerm (Fin 4)) (W : Config N (C.cellNum n)), G.IsMoveOn (C.outerBonds n ℓ.ord_le
-        ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P.toOperationParams X)) V.toConfig ε W →
-      hX.BoxPairProperty hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-        (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) W
-          (C₂₄ * (C.M : ℝ) ^ 7 * ε) := by
+      K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀' c₁₄ C₂₄ := by
   obtain ⟨c, C', hcle, -, hb', hl⟩ :=
     (hS.hasSupportBackgroundField Pn).exists_isBoxLandauConstants hL28 hK hMc hc.one_le hb
   obtain ⟨a₀, ha₀, ha₀', H₀⟩ := hS.exists_isBoxPairCentreAt hL28 hK Pn hMc hc hb'

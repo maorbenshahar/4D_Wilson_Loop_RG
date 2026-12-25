@@ -15,8 +15,8 @@ one theorem at fixed numbers.
 
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser K hr hG Kd`: `lem:support-moved-minimiser` at the
   numbers `K` of `thm:minimiser` and `Kd` of `thm:background-field`.  It holds for the numbers `K`
-  beyond thresholds and suitable `Kd`, by
-  `MinimiserConstants.eventually_exists_hasSupportMovedMinimiser` in `SupportMovedMinimiserExists`.
+  beyond thresholds and all `Kd` in a range, by
+  `MinimiserConstants.eventually_hasSupportMovedMinimiser` in `SupportMovedMinimiserExists`.
 
 ## Main statements
 
