@@ -238,17 +238,6 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   --   `sec:coarse-loop`, `E_const`, `Q` (`def:dressed-loop`, `thm:inductive-step`), and the costs
   --   `C_{A,n} ≤ C_w L⁴ (M R_n)⁴` of the attached weights (`eq:attached-weight`,
   --   `eq:attached-condition`);
-  -- `ϱ₀` the bare measure at `β = x₀`).  What remains for `exists_stoppingTerms`:
-  -- * the run of the construction at `(ḡ, K, m_T, q)`: a tube setting with `k = K'` on the torus
-  --   of `W_K(𝒞)` (side `2 L^{m_T + K}`, which `TubeSetting.fits` constrains), the history
-  --   `x = rg.invSq K ḡ` (a flow by `IsWLConstruction.invSq_succ`), `W = W_𝒞` transported to
-  --   that torus, `κ = ∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)`, and the hypotheses of the run (`IsRunData`,
-  --   `HasRegularHistories`, `HasRIntegralsSteps`);
-  -- * the terms `T` of `exists_stoppingTerms` pinned to `stoppingTermsOfRun` of that run (they are
-  --   existential now; the predicate of `ExistsWLConstruction` sees `rg` only, not `𝔇`, `β^c`);
-  -- * the form of the loop on `ℓ₀`: the leading words of `sec:coarse-loop`, `E_const`, `Q`
-  --   (`def:dressed-loop`, `thm:inductive-step`), and the costs `C_{A,n} ≤ C_w L⁴ (M R_n)⁴` of the
-  --   attached weights (`eq:attached-weight`, `eq:attached-condition`);
   -- * the estimates `TermBound`, `LargeFieldWeight` and `LeadingWordBound` for these terms.
   have _ := @TermExpansion.hasSum_weight_smul_expect.{0, 0, 0, 0}
   have _ := @ParameterConstants.TubeSetting.stoppingTermsOfRun
