@@ -21,8 +21,8 @@ operation can be iterated along a run.
 
 * `DensityTerm.ComponentForm.HasROperationData`: a term, in a component form, has integrals over the
   old fields of its small and old components with the properties of the construction;
-  `HasROperationData.data`: such integrals.  A term without small and old components has them
-  (`HasROperationData.of_forall_not_isSmallOld`).
+  `HasROperationData.data`: such integrals.  An operation on no component has them
+  (`HasROperationData.of_eq_empty`).
 * `Density.constructionROperationOn`: `𝐑ϱ` with these integrals, averaged over the orientations.
 * `Density.constructionROperationMulOn`: `𝐑(W ϱ)`, for a factor `W` of the terms, with the integrals
   of `ϱ` ([WL] `eq:carried-step`).
@@ -74,21 +74,22 @@ namespace DensityTerm.ComponentForm
 
 variable {t : CoreTerm C G n} {P : ROperationParams} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {s : ℝ}
 
-/-- **The term has integrals over the old fields of its small and old components** (Core,
-`lem:stage-coordinates`, `thm:r-operation`(i), (v)) in the component form `f`: data of the operation
-with the properties of the construction (`ROperationData.IsConstruction`). -/
-def HasROperationData (f : t.ComponentForm) (P : ROperationParams) (hL : 28 ≤ C.L)
-    (𝔫 : StageNumbers C G) (s : ℝ) : Prop :=
-  ∃ D : f.ROperationData P, D.IsConstruction hL 𝔫 s
+/-- **The term has integrals over the old fields of the components `S`** on which the operation acts
+(Core, `lem:stage-coordinates`, `thm:r-operation`(i), (v)) in the component form `f`: data of the
+operation with the properties of the construction (`ROperationData.IsConstruction`). -/
+def HasROperationData (f : t.ComponentForm) (P : ROperationParams)
+    (S : Finset (Finset (C.pi n t.label.ord_le).Idx)) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
+    (s : ℝ) : Prop :=
+  ∃ D : f.ROperationData P, D.IsConstruction S hL 𝔫 s
 
-variable {f : t.ComponentForm}
+variable {f : t.ComponentForm} {S : Finset (Finset (C.pi n t.label.ord_le).Idx)}
 
 /-- The data of the operation for a term, chosen among those of the construction. -/
-def HasROperationData.data (h : f.HasROperationData P hL 𝔫 s) : f.ROperationData P :=
+def HasROperationData.data (h : f.HasROperationData P S hL 𝔫 s) : f.ROperationData P :=
   h.choose
 
-theorem HasROperationData.isConstruction_data (h : f.HasROperationData P hL 𝔫 s) :
-    h.data.IsConstruction hL 𝔫 s :=
+theorem HasROperationData.isConstruction_data (h : f.HasROperationData P S hL 𝔫 s) :
+    h.data.IsConstruction S hL 𝔫 s :=
   h.choose_spec
 
 omit [NeZero N] in
@@ -96,16 +97,15 @@ omit [NeZero N] in
 theorem nonempty_fields [Nonempty t.Field] (f : t.ComponentForm) : Nonempty f.Fields :=
   ⟨(f.split (Classical.arbitrary t.Field)).2⟩
 
-/-- **A term without small and old components has integrals over their old fields**: there is
-nothing to integrate, and the properties of the construction speak of these components only. -/
-theorem HasROperationData.of_forall_not_isSmallOld [Nonempty t.Field] (f : t.ComponentForm)
-    (h : ∀ X : t.label.largeComponents, ¬t.label.IsSmallOld P.toOperationParams X) :
-    f.HasROperationData P hL 𝔫 s :=
+/-- **An operation on no component has integrals over the old fields**: there is nothing to
+integrate, and the properties of the construction speak of the components of the operation only. -/
+theorem HasROperationData.of_eq_empty [Nonempty t.Field] (f : t.ComponentForm) (h : S = ∅) :
+    f.HasROperationData P S hL 𝔫 s :=
   ⟨{ integral := fun _ ↦ default, base := Classical.choice f.nonempty_fields },
-    { exists_isChangeOfVariables := fun X hX ↦ (h X hX).elim
-      isOverSlab := fun X hX ↦ (h X hX).elim
-      exists_mass_le := fun X hX ↦ (h X hX).elim
-      mass_ne_zero := fun ρ hρ X hX ↦ (h X (hρ X (ρ.first_subset hX))).elim }⟩
+    { exists_isChangeOfVariables := fun X hX ↦ by simp [h] at hX
+      isOverSlab := fun X hX ↦ by simp [h] at hX
+      exists_mass_le := fun X hX ↦ by simp [h] at hX
+      mass_ne_zero := fun ρ _ hρ X hX ↦ by simpa [h] using hρ (ρ.first_subset hX) }⟩
 
 end DensityTerm.ComponentForm
 
@@ -178,12 +178,13 @@ variable (F : ∀ i, (ϱ.term i).ComponentForm) (P : ROperationParams) (S : ϱ.C
 
 /-- The chosen integrals over the old fields, for the terms of `ϱ` which have integrals of the
 construction. -/
-def constructionROperationData (i : {i | (F i).HasROperationData P hL 𝔫 s}) :
+def constructionROperationData (i : {i | (F i).HasROperationData P (S i) hL 𝔫 s}) :
     (F i).ROperationData P :=
   DensityTerm.ComponentForm.HasROperationData.data i.2
 
-theorem isConstruction_constructionROperationData (i : {i | (F i).HasROperationData P hL 𝔫 s}) :
-    (constructionROperationData F P hL 𝔫 s i).IsConstruction hL 𝔫 s :=
+theorem isConstruction_constructionROperationData
+    (i : {i | (F i).HasROperationData P (S i) hL 𝔫 s}) :
+    (constructionROperationData F P S hL 𝔫 s i).IsConstruction (S i) hL 𝔫 s :=
   DensityTerm.ComponentForm.HasROperationData.isConstruction_data i.2
 
 /-- **The operation `𝐑ϱ` with the integrals of the construction** (Core, `def:r-operation`,
@@ -192,7 +193,7 @@ whose terms have the component forms `F`: `Density.rCoreMeanOn` with the integra
 `HasROperationData.data`.  A term of `ϱ` without integrals of the construction is dropped; by
 `thm:r-operation`(i) a fresh density of the construction has no such term. -/
 abbrev constructionROperationOn : Density C G n :=
-  rCoreMeanOn (constructionROperationData F P hL 𝔫 s) S hL 𝔫 s c 𝔱
+  rCoreMeanOn (constructionROperationData F P S hL 𝔫 s) S hL 𝔫 s c 𝔱
 
 variable (W : ∀ i, (ϱ.term i).Field → ℂ) (hW : ∀ i, Measurable (W i))
 
@@ -201,9 +202,9 @@ variable (W : ∀ i, (ϱ.term i).Field → ℂ) (hW : ∀ i, Measurable (W i))
 fields do not read the integrand (`ROperationData.mulIntegrand`), and the numerator is formed by the
 operations of the density. -/
 abbrev constructionROperationMulOn : Density C G n :=
-  rCoreMeanOn (ϱ := ϱ.mulIntegrand W hW) (J := {i | (F i).HasROperationData P hL 𝔫 s})
+  rCoreMeanOn (ϱ := ϱ.mulIntegrand W hW) (J := {i | (F i).HasROperationData P (S i) hL 𝔫 s})
     (F := fun i ↦ (F i).mulIntegrand (W i) (hW i))
-    (fun i ↦ (constructionROperationData F P hL 𝔫 s i).mulIntegrand (W i.1) (hW i.1)) S hL 𝔫 s c 𝔱
+    (fun i ↦ (constructionROperationData F P S hL 𝔫 s i).mulIntegrand (W i.1) (hW i.1)) S hL 𝔫 s c 𝔱
 
 end Definition
 
@@ -217,34 +218,34 @@ variable {F : ∀ i, (ϱ.term i).ComponentForm} {P : ROperationParams} {S : ϱ.C
 /-- **`𝐑(W ϱ)` is `𝐑ϱ` with the carried factor, as complex measures** ([WL] `eq:carried-step`;
 Supplement `S-prop:ensemble-operation`(ii)), for a positive density whose terms are terms of a fresh
 density (`Density.complexIntegral_rCoreMeanOn_mulIntegrand`). -/
-theorem complexIntegral_constructionROperationMulOn_eq (hset : ϱ.IsIntegratedOutSetting P 𝔫 s c)
-    (hS : ∀ i, S i ⊆ (ϱ.term i).smallOldComponents P)
+theorem complexIntegral_constructionROperationMulOn_eq (hset : ϱ.IsIntegratedOutSetting P S 𝔫 s c)
     (hpos : ϱ.toDensityExpansion.IsPositive) (hW : ∀ i, Measurable (W i))
     (f : GField G (C.cellNum n) → E) :
     (constructionROperationMulOn F P S hL 𝔫 s c 𝔱 W hW).complexIntegral f =
       ((constructionROperationOn F P S hL 𝔫 s c 𝔱).mulIntegrand
-        (rCoreMeanFactorOn (constructionROperationData F P hL 𝔫 s) S hL 𝔫 s c 𝔱 W)
+        (rCoreMeanFactorOn (constructionROperationData F P S hL 𝔫 s) S hL 𝔫 s c 𝔱 W)
         (measurable_rCoreMeanFactorOn _ S hL 𝔫 s c 𝔱 hW)).complexIntegral f :=
-  complexIntegral_rCoreMeanOn_mulIntegrand (isConstruction_constructionROperationData F P hL 𝔫 s)
-    hset hS hpos hW f
+  complexIntegral_rCoreMeanOn_mulIntegrand (isConstruction_constructionROperationData F P S hL 𝔫 s)
+    hset hpos hW f
 
 /-- **Core `lem:r-integrals` for a density with a factor: `∫ f d𝐑(W ϱ) = ∫ f d(W ϱ)`** ([WL]
 `sec:two-integrals`: the operation preserves the integral "for complex measures as well"), for a
 density with finitely many terms, all of which have integrals of the construction and are terms of a
 fresh density, when the terms with the factor satisfy the hypotheses of `lem:r-integrals`. -/
 theorem complexIntegral_constructionROperationMulOn [ConnectedSpace G.carrier] [Finite ϱ.Index]
-    (hF : ∀ i, (F i).HasROperationData P hL 𝔫 s) (hset : ϱ.IsIntegratedOutSetting P 𝔫 s c)
+    (hF : ∀ i, (F i).HasROperationData P (S i) hL 𝔫 s)
+    (hset : ϱ.IsIntegratedOutSetting P S 𝔫 s c)
     (hS : ∀ i, S i ⊆ (ϱ.term i).smallOldComponents P)
-    (hW : ∀ i, Measurable (W i)) (h : (ϱ.mulIntegrand W hW).IsRIntegralsSetting P hL 𝔫 s)
+    (hW : ∀ i, Measurable (W i)) (h : (ϱ.mulIntegrand W hW).IsRIntegralsSetting P S hL 𝔫 s)
     {f : GField G (C.cellNum n) → E}
     (hf : ∀ i, (ϱ.term i).label.IsRIntegralsTest P (S i) f) :
     (constructionROperationMulOn F P S hL 𝔫 s c 𝔱 W hW).complexIntegral f =
       (ϱ.mulIntegrand W hW).complexIntegral f :=
   complexIntegral_rCoreMeanOn (ϱ := ϱ.mulIntegrand W hW)
     (F := fun i ↦ (F i).mulIntegrand (W i) (hW i))
-    (D := fun i ↦ (constructionROperationData F P hL 𝔫 s i).mulIntegrand (W i.1) (hW i.1))
-    (fun i ↦ (isConstruction_constructionROperationData F P hL 𝔫 s i).mulIntegrand (hW i.1))
-    (hset.mulIntegrand hW fun i ↦ ((h i).choose_spec 1).integrable) hS hF h hf
+    (D := fun i ↦ (constructionROperationData F P S hL 𝔫 s i).mulIntegrand (W i.1) (hW i.1))
+    (fun i ↦ (isConstruction_constructionROperationData F P S hL 𝔫 s i).mulIntegrand (hW i.1))
+    (hset.mulIntegrand hW fun i ↦ ((h i).choose_spec 1).integrable) hF hS h hf
 
 end Density
 

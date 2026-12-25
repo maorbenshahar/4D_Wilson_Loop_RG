@@ -97,15 +97,16 @@ namespace Label
 
 variable {C : CubeSystem} {n : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
 
-/-- **The hypotheses of `lem:r-decomposition` on the small and old components of a label** (Core):
-`IsSmallOld.RDecompositionSetting` in every small and old component `X`, with the isometry `r X`
-and the number `s` of its box, and one constant `B₃` of `thm:minimiser`. This requires
-`IsSmallOld.StagesMinimal` for uniqueness and covariance (deviation ledger #817) and
+/-- **The hypotheses of `lem:r-decomposition` on the components of a set `S`** (Core):
+`IsSmallOld.RDecompositionSetting` in every small and old component `X ∈ S` of the label, with the
+isometry `r X` and the number `s` of its box, and one constant `B₃` of `thm:minimiser`. This
+requires `IsSmallOld.StagesMinimal` for uniqueness and covariance (deviation ledger #817) and
 measurability of the box factor (#629). -/
-def IsRDecompositionSetting (ℓ : Label C n) (P : ROperationParams) (hL : 28 ≤ C.L)
+def IsRDecompositionSetting (ℓ : Label C n) (P : ROperationParams)
+    (S : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (hL : 28 ≤ C.L)
     (𝔫 : StageNumbers C G) (r : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
     (B₃ : ℝ) : Prop :=
-  ∀ X (hX : ℓ.IsSmallOld P.toOperationParams X), hX.RDecompositionSetting hL 𝔫 (r X) s B₃
+  ∀ X ∈ S, ∀ hX : ℓ.IsSmallOld P.toOperationParams X, hX.RDecompositionSetting hL 𝔫 (r X) s B₃
 
 end Label
 
@@ -117,9 +118,10 @@ theorem HistoryTests.MinimiserSetting.isRDecompositionSetting {G : GaugeGroup N}
     {K : MinimiserConstants G r₀ L} {hr : G.IsLogRadius r₀} {hG : G.LieInput} {eMc : ℕ}
     (hS : 𝔫.MinimiserSetting K hr hG eMc) {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
     (hL : 28 ≤ C.L) {r : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
-    (hB : ∀ X, ℓ.IsSmallOld P.toOperationParams X → ℓ.IsBoxMeasurable P X 𝔫 (r X) s) :
-    ℓ.IsRDecompositionSetting P hL 𝔫 r s K.B₃ :=
-  fun X hX ↦ hS.rDecompositionSetting hX hL (hB X hX)
+    {S : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
+    (hB : ∀ X ∈ S, ℓ.IsSmallOld P.toOperationParams X → ℓ.IsBoxMeasurable P X 𝔫 (r X) s) :
+    ℓ.IsRDecompositionSetting P S hL 𝔫 r s K.B₃ :=
+  fun X hXS hX ↦ hS.rDecompositionSetting hX hL (hB X hXS hX)
 
 namespace CoreTerm
 
@@ -269,12 +271,12 @@ small and old components and every integrable function `Φ` of the fields invari
 under the groups of `X` (`StageGaugeAction.operationGaugeFactor_act_of_ne`), and
 `P_X + (1 - P_X) = 1`. -/
 theorem integral_prod_operationGaugeFactor_add_one_sub_smul [NeZero N]
-    [ConnectedSpace G.carrier] {B₃ : ℝ} (hset : t.label.IsRDecompositionSetting P hL 𝔫 r s B₃)
-    (a : ∀ X (_ : t.label.IsSmallOld P.toOperationParams X) m (hm : P.oldOrder n + m < n),
+    [ConnectedSpace G.carrier] {B₃ : ℝ} {S : Finset (Finset (C.pi n t.label.ord_le).Idx)}
+    (hset : t.label.IsRDecompositionSetting P S hL 𝔫 r s B₃)
+    (a : ∀ X ∈ S, t.label.IsSmallOld P.toOperationParams X → ∀ m (hm : P.oldOrder n + m < n),
       t.StageGaugeAction P.toOperationParams X (P.oldOrder n + m) hm)
-    {Φ : t.Field → E} (hΦ : ∀ X hX m hm u, ∀ᵐ x ∂t.measure, Φ ((a X hX m hm).act u x) = Φ x)
-    (hΦi : Integrable Φ t.measure) {S : Finset (Finset (C.pi n t.label.ord_le).Idx)}
-    (hS : S ⊆ t.smallOldComponents P) :
+    {Φ : t.Field → E} (hΦ : ∀ X hXS hX m hm u, ∀ᵐ x ∂t.measure, Φ ((a X hXS hX m hm).act u x) = Φ x)
+    (hΦi : Integrable Φ t.measure) (hS : S ⊆ t.smallOldComponents P) :
     ∫ x, (∏ X ∈ S, (t.operationGaugeFactor P hL 𝔫 X (r X) s x +
       (1 - t.operationAverageFactor P hL 𝔫 X (r X) s x))) • Φ x ∂t.measure =
       ∫ x, Φ x ∂t.measure := by
@@ -284,20 +286,23 @@ theorem integral_prod_operationGaugeFactor_add_one_sub_smul [NeZero N]
   | insert X S hXS ih =>
     have hX : t.label.IsSmallOld P.toOperationParams X :=
       Label.mem_smallOldComponents.1 (hS (mem_insert_self X S))
-    have hS' : S ⊆ t.smallOldComponents P := (subset_insert X S).trans hS
+    have hXS' : X ∈ insert X S := mem_insert_self X S
+    have hS' : S ⊆ insert X S := subset_insert X S
+    have ih := ih (fun Y hY ↦ hset Y (hS' hY)) (fun Y hY ↦ a Y (hS' hY))
+      (fun Y hY ↦ hΦ Y (hS' hY)) (hS'.trans hS)
     set Ψ : t.Field → E := fun x ↦ (∏ Y ∈ S, (t.operationGaugeFactor P hL 𝔫 Y (r Y) s x +
       (1 - t.operationAverageFactor P hL 𝔫 Y (r Y) s x))) • Φ x with hΨ
     have hΨi : Integrable Ψ t.measure :=
       t.integrable_prod_operationGaugeFactor_add_one_sub_smul P hL 𝔫 r s S hΦi
     -- `Ψ` is invariant under the groups of `X`: the factors of `S ∌ X` and `Φ` are
-    have hΨ_act : ∀ m hm u, ∀ᵐ x ∂t.measure, Ψ ((a X hX m hm).act u x) = Ψ x := fun m hm u ↦ by
+    have hΨ_act : ∀ m hm u, ∀ᵐ x ∂t.measure, Ψ ((a X hXS' hX m hm).act u x) = Ψ x := fun m hm u ↦ by
       have hne : ∀ Y ∈ S, X ≠ Y := fun Y hY hXY ↦ hXS (hXY ▸ hY)
-      filter_upwards [hΦ X hX m hm u] with x hx
+      filter_upwards [hΦ X hXS' hX m hm u] with x hx
       simp only [hΨ, hx]
       congr 1
       refine prod_congr rfl fun Y hY ↦ ?_
-      rw [(a X hX m hm).operationGaugeFactor_act_of_ne hL 𝔫 hX (hne Y hY),
-        (a X hX m hm).operationAverageFactor_act_of_ne hL 𝔫 hX (hne Y hY)]
+      rw [(a X hXS' hX m hm).operationGaugeFactor_act_of_ne hL 𝔫 hX (hne Y hY),
+        (a X hXS' hX m hm).operationAverageFactor_act_of_ne hL 𝔫 hX (hne Y hY)]
     calc ∫ x, (∏ Y ∈ insert X S, (t.operationGaugeFactor P hL 𝔫 Y (r Y) s x +
           (1 - t.operationAverageFactor P hL 𝔫 Y (r Y) s x))) • Φ x ∂t.measure
         = ∫ x, t.operationGaugeFactor P hL 𝔫 X (r X) s x • Ψ x +
@@ -307,12 +312,13 @@ theorem integral_prod_operationGaugeFactor_add_one_sub_smul [NeZero N]
           ∫ x, (1 - t.operationAverageFactor P hL 𝔫 X (r X) s x) • Ψ x ∂t.measure := by
           rw [integral_add (t.integrable_operationGaugeFactor_smul P hL 𝔫 hΨi)
             (t.integrable_one_sub_operationAverageFactor_smul P hL 𝔫 hΨi),
-            t.integral_operationGaugeFactor_smul_eq P hL 𝔫 hX (hset X hX) (a X hX) hΨ_act hΨi]
+            t.integral_operationGaugeFactor_smul_eq P hL 𝔫 hX (hset X hXS' hX) (a X hXS' hX)
+              hΨ_act hΨi]
       _ = ∫ x, Ψ x ∂t.measure := by
           rw [← integral_add (t.integrable_operationAverageFactor_smul P hL 𝔫 hΨi)
             (t.integrable_one_sub_operationAverageFactor_smul P hL 𝔫 hΨi)]
           simp only [← add_smul, add_sub_cancel, one_smul]
-      _ = ∫ x, Φ x ∂t.measure := ih hS'
+      _ = ∫ x, Φ x ∂t.measure := ih
 
 /-! ### `lem:r-decomposition` -/
 
@@ -345,8 +351,9 @@ factors of a component under the groups of another is proved
 `lem:stage-invariance`(iii) for the factors of the component itself
 (`Label.IsSmallOld.isStageInvariant_operationProduct`). -/
 theorem sum_complexIntegral_rDecompositionTerm [NeZero N] [ConnectedSpace G.carrier] {B₃ : ℝ}
-    (hset : t.label.IsRDecompositionSetting P hL 𝔫 r s B₃) (hG : t.IsStagesGaugeInvariant P)
-    {S : Finset (Finset (C.pi n t.label.ord_le).Idx)} (hS : S ⊆ t.smallOldComponents P)
+    {S : Finset (Finset (C.pi n t.label.ord_le).Idx)}
+    (hset : t.label.IsRDecompositionSetting P S hL 𝔫 r s B₃) (hG : t.IsStagesGaugeInvariant P S)
+    (hS : S ⊆ t.smallOldComponents P)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {f : GField G (C.cellNum n) → E}
     (hFf : Integrable (fun x ↦ t.integrand x • f (t.toBlock x)) t.measure) :
     ∑ 𝒳 ∈ S.powerset,
@@ -355,16 +362,17 @@ theorem sum_complexIntegral_rDecompositionTerm [NeZero N] [ConnectedSpace G.carr
     ← integral_finsetSum _ fun 𝒳 _ ↦ t.integrable_rDecompositionWeight_smul P hL 𝔫 r s S 𝒳 hFf,
     ExpansionTerm.complexIntegral,
     ← t.integral_prod_operationGaugeFactor_add_one_sub_smul P hL 𝔫 r s hset
-      (fun X hX m hm ↦ (hG X hX m hm).some)
-      (fun X hX m hm ↦ (hG X hX m hm).some.integrand_smul_toBlock_act f) hFf hS]
+      (fun X hXS hX m hm ↦ (hG X hXS hX m hm).some)
+      (fun X hXS hX m hm ↦ (hG X hXS hX m hm).some.integrand_smul_toBlock_act f) hFf hS]
   refine integral_congr_ae (.of_forall fun x ↦ ?_)
   simp only [← sum_smul, t.sum_rDecompositionWeight P hL 𝔫 r s S x]
 
 /-- **`lem:r-decomposition` for the complex measures** (Core): `∑_𝒳 𝐓[τ_{t,𝒳}] = 𝐓[τ_t]`, for an
 integrable density `F` (`sum_complexIntegral_rDecompositionTerm` at the indicators). -/
 theorem sum_complexMeasure_rDecompositionTerm [NeZero N] [ConnectedSpace G.carrier] {B₃ : ℝ}
-    (hset : t.label.IsRDecompositionSetting P hL 𝔫 r s B₃) (hG : t.IsStagesGaugeInvariant P)
-    {S : Finset (Finset (C.pi n t.label.ord_le).Idx)} (hS : S ⊆ t.smallOldComponents P)
+    {S : Finset (Finset (C.pi n t.label.ord_le).Idx)}
+    (hset : t.label.IsRDecompositionSetting P S hL 𝔫 r s B₃) (hG : t.IsStagesGaugeInvariant P S)
+    (hS : S ⊆ t.smallOldComponents P)
     (hF : Integrable t.integrand t.measure) :
     ∑ 𝒳 ∈ S.powerset, (t.rDecompositionTerm P hL 𝔫 r s S 𝒳).complexMeasure =
       t.complexMeasure := by
@@ -382,8 +390,9 @@ theorem sum_complexMeasure_rDecompositionTerm [NeZero N] [ConnectedSpace G.carri
 finite mass: the measures `τ_t` and `∑_𝒳 τ_{t,𝒳}` have the same image under the map to the field
 `V_n`.  For every term it is `sum_complexMeasure_rDecompositionTerm`. -/
 theorem sum_toMeasure_rDecompositionTerm [NeZero N] [ConnectedSpace G.carrier] {B₃ : ℝ}
-    (hset : t.label.IsRDecompositionSetting P hL 𝔫 r s B₃) (hG : t.IsStagesGaugeInvariant P)
-    {S : Finset (Finset (C.pi n t.label.ord_le).Idx)} (hS : S ⊆ t.smallOldComponents P)
+    {S : Finset (Finset (C.pi n t.label.ord_le).Idx)}
+    (hset : t.label.IsRDecompositionSetting P S hL 𝔫 r s B₃) (hG : t.IsStagesGaugeInvariant P S)
+    (hS : S ⊆ t.smallOldComponents P)
     (ht : t.IsPositive) (hm : t.mass ≠ ∞) :
     ∑ 𝒳 ∈ S.powerset, (t.rDecompositionTerm P hL 𝔫 r s S 𝒳).toMeasure =
       t.toMeasure := by
@@ -407,8 +416,9 @@ theorem sum_toMeasure_rDecompositionTerm [NeZero N] [ConnectedSpace G.carrier] {
 uses for the total mass of `𝐑ϱ`): for a positive term `τ_t` of finite mass,
 `∑_𝒳 mass τ_{t,𝒳} = mass τ_t`. -/
 theorem sum_mass_rDecompositionTerm [NeZero N] [ConnectedSpace G.carrier] {B₃ : ℝ}
-    (hset : t.label.IsRDecompositionSetting P hL 𝔫 r s B₃) (hG : t.IsStagesGaugeInvariant P)
-    {S : Finset (Finset (C.pi n t.label.ord_le).Idx)} (hS : S ⊆ t.smallOldComponents P)
+    {S : Finset (Finset (C.pi n t.label.ord_le).Idx)}
+    (hset : t.label.IsRDecompositionSetting P S hL 𝔫 r s B₃) (hG : t.IsStagesGaugeInvariant P S)
+    (hS : S ⊆ t.smallOldComponents P)
     (ht : t.IsPositive) (hm : t.mass ≠ ∞) :
     ∑ 𝒳 ∈ S.powerset, (t.rDecompositionTerm P hL 𝔫 r s S 𝒳).mass =
       t.mass := by

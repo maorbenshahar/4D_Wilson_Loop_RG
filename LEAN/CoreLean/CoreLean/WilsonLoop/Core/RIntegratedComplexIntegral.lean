@@ -62,15 +62,17 @@ variable {t : CoreTerm C G n} {P : ROperationParams} {hL : 28 ≤ C.L} {𝔫 : S
 
 /-! ### The hypotheses on the term -/
 
-variable (t P 𝔫 r s c) in
 /-- **The hypotheses under which the new term with the first class integrated out has the integrals
 of the operation** (Core, `lem:r-term`, `thm:r-operation`(i), (v)), for the stages `𝔫`, the
-orientations `r`, the smallness `s` and the constants `c`: those of `lem:r-integrals` on the
-integrability and on the boxes, and that `τ_t` is a term of a fresh density.  Unlike
-`lem:r-integrals` it asks nothing of the normalisations `𝒩^r_X`.  That the choice `(𝒳, 𝒳₁)` treats
-small and old components (`Label.RChoice.TreatsSmallOld`) is about the choice, not the term, and
-stays a hypothesis of its own. -/
-structure IsIntegratedOutSetting : Prop where
+components `S` on which the operation acts, their orientations `r`, the smallness `s` and the
+constants `c`: those of `lem:r-integrals` on the integrability and on the boxes, and that `τ_t` is a
+term of a fresh density.  Unlike `lem:r-integrals` it asks nothing of the normalisations `𝒩^r_X`.
+That the choice `(𝒳, 𝒳₁)` treats small and old components (`Label.RChoice.TreatsSmallOld`) is about
+the choice, not the term, and stays a hypothesis of its own. -/
+structure IsIntegratedOutSetting (t : CoreTerm C G n) (P : ROperationParams)
+    (S : Finset (Finset (C.pi n t.label.ord_le).Idx)) (𝔫 : StageNumbers C G)
+    (r : Finset (C.pi n t.label.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
+    (c : DensityConstants C G) : Prop where
   /-- The tests of the stages are those of the constants.  This is not about the term either; it is
   here since `𝔫` and `c` are the same for all the terms of a density and all the choices. -/
   toHistoryTests_eq : 𝔫.toHistoryTests = c.historyTests
@@ -83,23 +85,26 @@ structure IsIntegratedOutSetting : Prop where
   /-- The weights of the boxes, at the orientations `r`, are Borel in the field, which
   `def:box-weight` uses in its integrals without saying so. -/
   isBoxWeightMeasurable :
-    ∀ X, t.label.IsSmallOld P.toOperationParams X → t.label.IsBoxWeightMeasurable P X 𝔫 (r X) s
+    ∀ X ∈ S, t.label.IsSmallOld P.toOperationParams X →
+      t.label.IsBoxWeightMeasurable P X 𝔫 (r X) s
   /-- The term is a finite measure (`def:density`(iv)). -/
   integrable : Integrable t.integrand t.measure
 
 /-- The hypotheses of `lem:r-integrals` give those on the integrability and on the boxes. -/
 theorem IsRIntegralsSetting.isIntegratedOutSetting {B₃ : ℝ}
-    (h : t.IsRIntegralsSetting P hL 𝔫 r s B₃) (h𝔫 : 𝔫.toHistoryTests = c.historyTests)
+    {S : Finset (Finset (C.pi n t.label.ord_le).Idx)} (h : t.IsRIntegralsSetting P S hL 𝔫 r s B₃)
+    (h𝔫 : 𝔫.toHistoryTests = c.historyTests)
     (ht : t.HasStageField P 𝔫)
     (hO : ∀ x, t.integrand x ≠ 0 → t.freshTest c P.toOperationParams x ≠ 0) :
-    t.IsIntegratedOutSetting P 𝔫 r s c :=
+    t.IsIntegratedOutSetting P S 𝔫 r s c :=
   ⟨h𝔫, ht, hO, h.isBoxWeightMeasurable, h.integrable⟩
 
 /-- The weights of the boxes of the treated components are Borel in the field. -/
 theorem IsIntegratedOutSetting.isBoxWeightMeasurable_of_mem
-    (hS : t.IsIntegratedOutSetting P 𝔫 r s c) (hρ : ρ.TreatsSmallOld P.toOperationParams) :
+    (hS : t.IsIntegratedOutSetting P ρ.treatable 𝔫 r s c)
+    (hρ : ρ.TreatsSmallOld P.toOperationParams) :
     ∀ X ∈ ρ.treated, t.label.IsBoxWeightMeasurable P X 𝔫 (r X) s := fun X hX ↦
-  hS.isBoxWeightMeasurable X (hρ X hX)
+  hS.isBoxWeightMeasurable X (ρ.subset_treatable hX) (hρ X hX)
 
 /-! ### The integrand over the new values on the boxes -/
 
@@ -117,7 +122,8 @@ def boxIntegrand (q : (ρ.treatedBoxBonds P → G.carrier) × t.Field) : E :=
 /-- The integrand of `eq:r-term` is integrable over the new values on the boxes and the old fields,
 for a bounded strongly measurable `g`: the densities of the boxes have integrals which are at most
 the masses of the laws of the boxes. -/
-theorem IsIntegratedOutSetting.integrable_boxIntegrand (hS : t.IsIntegratedOutSetting P 𝔫 r s c)
+theorem IsIntegratedOutSetting.integrable_boxIntegrand
+    (hS : t.IsIntegratedOutSetting P ρ.treatable 𝔫 r s c)
     (hρ : ρ.TreatsSmallOld P.toOperationParams) (hg : StronglyMeasurable g)
     (hgk : ∃ k, ∀ W, ‖g W‖ ≤ k) :
     Integrable (t.boxIntegrand P hL 𝔫 r s ρ g)
@@ -177,7 +183,8 @@ theorem IsIntegratedOutSetting.integrable_boxIntegrand (hS : t.IsIntegratedOutSe
 
 /-- **The integral over the new values on the boxes is that against the laws of the boxes** (Core,
 `lem:box-slice`, `eq:r-term`), at an old field. -/
-theorem IsIntegratedOutSetting.integral_boxIntegrand (hS : t.IsIntegratedOutSetting P 𝔫 r s c)
+theorem IsIntegratedOutSetting.integral_boxIntegrand
+    (hS : t.IsIntegratedOutSetting P ρ.treatable 𝔫 r s c)
     (hρ : ρ.TreatsSmallOld P.toOperationParams) (hg : StronglyMeasurable g) (x : t.Field) :
     ∫ v, t.boxIntegrand P hL 𝔫 r s ρ g (v, x)
         ∂(Measure.pi fun b : ρ.treatedBoxBonds P ↦ bondLaw P ρ r b) =
@@ -208,7 +215,7 @@ variable {t : CoreTerm C G n} {f : t.ComponentForm} {P : ROperationParams}
 
 section Construction
 
-variable (hc : D.IsConstruction hL 𝔫 s) (hρ : ρ.TreatsSmallOld P.toOperationParams)
+variable (hc : D.IsConstruction ρ.treatable hL 𝔫 s) (hρ : ρ.TreatsSmallOld P.toOperationParams)
 
 include hc hρ
 
@@ -226,7 +233,7 @@ theorem IsConstruction.exists_map_restrict_oldPoint :
       ∀ x ∉ A, t.integrand x *
         (t.rDecompositionWeight P hL 𝔫 r s ρ.treatable ρ.treated x : ℂ) = 0 := by
   choose S hS hS' using fun X : ρ.first ↦ hc.exists_isChangeOfVariables
-    ⟨X, ρ.first_subset_largeComponents X.2⟩ (hρ X (ρ.first_subset X.2))
+    ⟨X, ρ.first_subset_largeComponents X.2⟩ (ρ.subset_treatable (ρ.first_subset X.2))
   refine ⟨_, D.map_restrict_oldPoint hρ hS, fun x hx ↦ ?_⟩
   obtain ⟨X, hX⟩ := not_forall.1 hx
   by_contra h
@@ -235,6 +242,7 @@ theorem IsConstruction.exists_map_restrict_oldPoint :
     (t.operationGaugeFactor_ne_zero_of_rDecompositionWeight_ne_zero P hL 𝔫 (ρ.first_subset X.2)
       (Complex.ofReal_ne_zero.1 h₂)))
 
+omit hρ in
 /-- Over a field of the new term and coordinates at which the density of the integrals does not
 vanish, the new field `V_n` is glued from its values on the boxes and the old field `V_n` (Core,
 `lem:stage-coordinates`(iii), `eq:preparatory-field`: the operation changes `V_n` in the boxes
@@ -246,9 +254,10 @@ theorem IsConstruction.glue_restrict_toBlock_oldPoint {y : f.RSpace P hL ρ} {β
   refine funext₂ fun μ x ↦ ?_
   by_cases hb : (μ, x) ∈ ρ.treatedBoxBonds P
   · exact GField.glue_of_mem hb
-  · exact (GField.glue_of_notMem hb).trans (D.toBlock_oldPoint_eq (hc.isOverSlab_first hρ) y β hβ
+  · exact (GField.glue_of_notMem hb).trans (D.toBlock_oldPoint_eq hc.isOverSlab_first y β hβ
       (b := (μ, x)) fun X hX hbX ↦ hb (Label.RChoice.mem_treatedBoxBonds.2 ⟨X, hX, hbX⟩))
 
+omit hρ in
 /-- The integrand of `eq:r-term` over a field of the new term and coordinates, in the new field. -/
 theorem IsConstruction.density_smul_boxIntegrand (y : f.RSpace P hL ρ) (β : D.RCoord ρ) :
     D.density (D.rBlock y) β • t.boxIntegrand P hL 𝔫 r s ρ g
@@ -260,13 +269,13 @@ theorem IsConstruction.density_smul_boxIntegrand (y : f.RSpace P hL ρ) (β : D.
               D.density (D.rBlock y) β : ℝ) : ℂ)) • g (D.rBlock y) := by
   by_cases hβ : D.density (D.rBlock y) β = 0
   · simp [hβ]
-  simp only [CoreTerm.boxIntegrand, hc.glue_restrict_toBlock_oldPoint hρ hβ]
+  simp only [CoreTerm.boxIntegrand, hc.glue_restrict_toBlock_oldPoint hβ]
   rw [NNReal.smul_def, ← Complex.coe_smul, smul_smul, smul_smul]
   congr 1
   push_cast
   ring
 
-variable (hS : t.IsIntegratedOutSetting P 𝔫 r s c)
+variable (hS : t.IsIntegratedOutSetting P ρ.treatable 𝔫 r s c)
 
 include hS
 
@@ -314,10 +323,10 @@ theorem IsConstruction.integrable_rIntegrand :
   rw [rMeasure_eq_withDensity, integrable_withDensity_iff_integrable_smul
     measurable_prod_fieldDensity]
   refine h.congr ((ae_prod_fieldDensity_smul_rIntegrand hS.toHistoryTests_eq hρ hS.hasStageField
-    (hc.isOverSlab_first hρ) (fun Y hY ↦ hS.isBoxWeightMeasurable_of_mem hρ Y (mem_sdiff.1 hY).1)
+    hc.isOverSlab_first (fun Y hY ↦ hS.isBoxWeightMeasurable_of_mem hρ Y (mem_sdiff.1 hY).1)
     hS.freshTest_ne_zero fun _ h ↦ h).mono fun y hy ↦ ?_)
   refine Eq.trans (integral_congr_ae (.of_forall fun β ↦ ?_)) hy.symm
-  exact (hc.density_smul_boxIntegrand hρ y β).trans (mul_one _)
+  exact (hc.density_smul_boxIntegrand y β).trans (mul_one _)
 
 /-- **The integrals of a function of the new field `V_n` against the new term** (Core,
 `lem:r-term`, `eq:r-term`, `lem:box-slice`, `thm:r-operation`(i), (v)), for the integrals of the
@@ -334,13 +343,13 @@ theorem IsConstruction.integral_rIntegrand_smul_comp_rBlock (hg : StronglyMeasur
   by_cases hE : CompleteSpace E
   · rw [← hc.integral_density_smul_boxIntegrand hρ hS hg hgk,
       integral_prod _ (hc.integrable_density_smul_boxIntegrand hρ hS hg hgk),
-      integral_rIntegrand_smul hS.toHistoryTests_eq hρ hS.hasStageField (hc.isOverSlab_first hρ)
+      integral_rIntegrand_smul hS.toHistoryTests_eq hρ hS.hasStageField hc.isOverSlab_first
         (fun Y hY ↦ hS.isBoxWeightMeasurable_of_mem hρ Y (mem_sdiff.1 hY).1)
         hS.freshTest_ne_zero fun _ h ↦ h]
     refine integral_congr_ae (.of_forall fun y ↦ ?_)
     dsimp only
     rw [← integral_smul_const]
-    exact integral_congr_ae (.of_forall fun β ↦ (hc.density_smul_boxIntegrand hρ y β).symm)
+    exact integral_congr_ae (.of_forall fun β ↦ (hc.density_smul_boxIntegrand y β).symm)
   · simp [integral_of_not_completeSpace hE]
 
 /-- **The part of `𝐑` with the first class integrated out has the integrals of the part** (Core,
@@ -382,10 +391,10 @@ theorem IsConstruction.ae_integrable_mul_rWeight :
     stronglyMeasurable_const ⟨1, fun _ ↦ norm_one.le⟩).prod_right_ae
   rw [rMeasure_eq_withDensity, ae_withDensity_iff measurable_prod_fieldDensity.coe_nnreal_ennreal]
   filter_upwards [h, ae_forall_prod_fieldDensity_mul hS.toHistoryTests_eq hρ hS.hasStageField
-    (hc.isOverSlab_first hρ) (fun Y hY ↦ hS.isBoxWeightMeasurable_of_mem hρ Y (mem_sdiff.1 hY).1)
+    hc.isOverSlab_first (fun Y hY ↦ hS.isBoxWeightMeasurable_of_mem hρ Y (mem_sdiff.1 hY).1)
     hS.freshTest_ne_zero fun _ h ↦ h] with y h₁ h₂ hκ
   refine (integrable_const_mul_iff (IsUnit.mk0 _ ?_) _).1 (h₁.congr (.of_forall fun β ↦
-    ((hc.density_smul_boxIntegrand hρ y β).trans (mul_one _)).trans (h₂ β).symm))
+    ((hc.density_smul_boxIntegrand y β).trans (mul_one _)).trans (h₂ β).symm))
   exact Complex.ofReal_ne_zero.2 (NNReal.coe_ne_zero.2 (ENNReal.coe_ne_zero.1 hκ))
 
 /-- **At almost every new field the new integrand times the carried factor is the integral over the

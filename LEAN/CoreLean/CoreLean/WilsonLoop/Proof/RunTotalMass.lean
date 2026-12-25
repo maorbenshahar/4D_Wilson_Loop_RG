@@ -141,17 +141,17 @@ variable [CompactSpace G.carrier] [NeZero N] [ConnectedSpace G.carrier] (𝔇 : 
 `lem:r-integrals`, `𝐑 F T ϱ` has the total mass of `F T ϱ`
 (`Density.toMeasure_rCoreMeanOn_apply_univ`). -/
 theorem totalMass_next (hpos : ϱ.toDensityExpansion.IsPositive)
-    (hD : 𝔇.HasROperationData f hk a)
-    (hS : (𝔇.fresh f hk a).IsIntegratedOutSetting (𝔇.op (n + 1))
+    (hD : 𝔇.HasROperationData f hk 𝔥 a)
+    (hS : (𝔇.fresh f hk a).IsIntegratedOutSetting (𝔇.op (n + 1)) (𝔇.oldComponents f hk 𝔥 a)
       (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s 𝔇.c)
-    (h : (𝔇.fresh f hk a).IsRIntegralsSetting (𝔇.op (n + 1)) 𝔇.hL
+    (h : (𝔇.fresh f hk a).IsRIntegralsSetting (𝔇.op (n + 1)) (𝔇.oldComponents f hk 𝔥 a) 𝔇.hL
       (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s) :
     (𝔇.next f hk 𝔥 a).totalMass = (𝔇.fresh f hk a).totalMass := by
   rw [← Density.toMeasure_apply_univ_eq_totalMass,
     ← Density.toMeasure_apply_univ_eq_totalMass]
   exact Density.toMeasure_rCoreMeanOn_apply_univ
-    (Density.isConstruction_constructionROperationData _ _ _ _ _) hS
-    Density.markedOldComponents_subset hD (𝔇.isPositive_fresh hpos hk a) h
+    (Density.isConstruction_constructionROperationData _ _ _ _ _ _) hS
+    hD Density.markedOldComponents_subset (𝔇.isPositive_fresh hpos hk a) h
 
 /-- **One step of the construction with the factor one keeps the total mass** ([WL]
 `sec:two-integrals`: "Each operation of the construction preserves the integral of a density";
@@ -160,16 +160,16 @@ hypotheses of `lem:step-term`, `T ϱ` has the total mass of `ϱ`
 (`Density.StepData.Hyp.toMeasure_step_apply_univ`), and `𝐑` keeps it (`totalMass_next`). -/
 theorem totalMass_next_of_eq_zero (ha : a = 0) {σ : ϱ.StepData 𝔇.c hk}
     (hσ : 𝔇.stepData f hk = some σ) (hhyp : σ.Hyp) (hpos : ϱ.toDensityExpansion.IsPositive)
-    (hD : 𝔇.HasROperationData f hk a)
-    (hS : (𝔇.fresh f hk a).IsIntegratedOutSetting (𝔇.op (n + 1))
+    (hD : 𝔇.HasROperationData f hk 𝔥 a)
+    (hS : (𝔇.fresh f hk a).IsIntegratedOutSetting (𝔇.op (n + 1)) (𝔇.oldComponents f hk 𝔥 a)
       (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s 𝔇.c)
-    (h : (ϱ.step σ).IsRIntegralsSetting (𝔇.op (n + 1)) 𝔇.hL
+    (h : (𝔇.fresh f hk a).IsRIntegralsSetting (𝔇.op (n + 1)) (𝔇.oldComponents f hk 𝔥 a) 𝔇.hL
       (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s) :
     (𝔇.next f hk 𝔥 a).totalMass = ϱ.totalMass := by
   subst ha
   have e : 𝔇.fresh f hk 0 = ϱ.step σ := by
     rw [𝔇.fresh_of_stepData_eq_some hσ, Density.mulFactor_zero]
-  rw [𝔇.totalMass_next hpos hD hS (e ▸ h), e, ← Density.toMeasure_apply_univ_eq_totalMass,
+  rw [𝔇.totalMass_next hpos hD hS h, e, ← Density.toMeasure_apply_univ_eq_totalMass,
     ← Density.toMeasure_apply_univ_eq_totalMass]
   exact hhyp.toMeasure_step_apply_univ hpos
 
@@ -192,8 +192,8 @@ on `n` with `RunData.totalMass_next_of_eq_zero`:
 the step data of `exists_isConstruction_historyDensity` satisfy the hypotheses of `lem:step-term`
 (`stepData_hyp_historyDensity`), the terms of `F T ϱ^h_n` have integrals over the old fields
 (`hasROperationData_historyDensity`) and are terms of a fresh density
-(`isIntegratedOutSetting_fresh_historyDensity`), and those of `T ϱ^h_n` satisfy the hypotheses of
-`lem:r-integrals` (`HasRIntegralsSteps`). -/
+(`isIntegratedOutSetting_fresh_historyDensity`) and satisfy the hypotheses of `lem:r-integrals`
+ (`HasRIntegralsSteps`). -/
 theorem totalMass_historyDensity_of_isFlow [ConnectedSpace G.carrier] (hR : S.IsRunData 𝔇)
     (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
     (hreg : S.HasRegularHistories 𝔇) (hrun : S.HasRIntegralsSteps 𝔇 β x) {n : ℕ} (hn : n ≤ S.k)
@@ -214,7 +214,7 @@ theorem totalMass_historyDensity_of_isFlow [ConnectedSpace G.carrier] (hR : S.Is
       (S.isPositive_historyDensity 𝔇 β x n hn'.le)
       (S.hasROperationData_historyDensity 𝔇 β x hR hop hx hreg hn hnum')
       (S.isIntegratedOutSetting_fresh_historyDensity 𝔇 β x hR hop hx hn' hnum')
-      (hrun n hn' hnum' σ hσ)]
+      (hrun n hn' hnum')]
     exact ih hn'.le (fun j hj ↦ hnum j (hj.trans n.lt_succ_self))
       (fun j hj ↦ hflow j (hj.trans n.lt_succ_self))
 

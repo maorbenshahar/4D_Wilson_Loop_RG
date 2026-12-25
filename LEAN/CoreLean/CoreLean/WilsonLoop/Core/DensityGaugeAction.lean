@@ -105,13 +105,16 @@ theorem exists_isRunInvariant_rCoreMeanFormOn {P : ROperationParams} {J : Set ϱ
     (h₀ : ∀ (y : (F p.1).RSpace P hL p.2.2.choice) j (hj : j ≤ C.k) μ z,
       (C.cells j hj).centre z ∈ p.2.2.choice.firstNbhd →
         (ϱ.term p.1).outerVariables ((D p.1).basePoint y) j μ z = 0)
-    (hS : 𝔫.toHistoryTests.MinimiserSetting K hr hG eMc) (hD : (D p.1).IsConstruction hL 𝔫 s)
-    (hT : (ϱ.term p.1).IsIntegratedOutSetting P 𝔫 p.2.1.extend s c)
+    (hS : 𝔫.toHistoryTests.MinimiserSetting K hr hG eMc)
+    (hD : (D p.1).IsConstruction (S p.1) hL 𝔫 s)
+    (hT : (ϱ.term p.1).IsIntegratedOutSetting P (S p.1) 𝔫 p.2.1.extend s c)
     (hpos : (ϱ.term p.1).IsPositive)
     (hint : Integrable (fun x ↦ (ϱ.term p.1).integrand x * W p.1 x) (ϱ.term p.1).measure) :
     ∃ b : (rCoreMeanFormOn D S hL 𝔫 s c 𝔱 p).GaugeAction,
       b.IsRunInvariant (rCoreMeanFactorOn D S hL 𝔫 s c 𝔱 W p) := by
   have hρ := p.2.2.treatsSmallOld
+  have hD := hD.choice p.2.2
+  have hT := hT.choice p.2.2
   have h : (a.rCoreForm (D p.1) hL 𝔫 p.2.1.extend s c 𝔱 p.2.2.choice).IsRunInvariant
       ((D p.1).rCarried hL 𝔫 p.2.1.extend s (ρ := p.2.2.choice) (W p.1)) :=
     { stateCovariant := ha.stateCovariant.rCoreForm hl hρ h₀

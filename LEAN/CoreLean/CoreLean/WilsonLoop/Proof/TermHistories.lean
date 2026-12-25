@@ -57,8 +57,8 @@ theorem hasHistories_term_next {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).Comp
     (hd : ∀ i, (ϱ.term i).HasAveragedData 𝔇.c.cubeTest.hr)
     (h : ∀ i, (ϱ.term i).HasHistories 𝔇.c) (a : ℝ) (p : (𝔇.next f hk 𝔥 a).Index) :
     ((𝔇.next f hk 𝔥 a).term p).HasHistories 𝔇.c :=
-  Density.hasHistories_term_rCoreMeanOn (ϱ := 𝔇.fresh f hk a) (D := 𝔇.nextData f hk a)
-    (Density.isConstruction_constructionROperationData _ _ _ _ _) rfl rfl rfl
+  Density.hasHistories_term_rCoreMeanOn (ϱ := 𝔇.fresh f hk a) (D := 𝔇.nextData f hk 𝔥 a)
+    (Density.isConstruction_constructionROperationData _ _ _ _ _ _) rfl rfl rfl
     (Density.componentLocal_stepOptComponentForm a _ fun _ hσ i ↦
       (𝔇.isConstruction_of_mem_stepData hσ).2.2.componentForm_eq i ▸ hf' i)
     (fun i ↦ (Density.hasHistories_term_stepOpt (fun _ hσ i ↦

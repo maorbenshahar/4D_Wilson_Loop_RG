@@ -393,11 +393,10 @@ local notation "ℓ⁺" => Label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)
 
 /-- Where the density of the integrals does not vanish, a field of the new term is the one over its
 own values on the boxes and its old field. -/
-theorem newPoint_restrict_oldPoint (hc : D.IsConstruction hL 𝔫 s)
-    (hρ : ρ.TreatsSmallOld P.toOperationParams) {y : f.RSpace P hL ρ} {β : D.RCoord ρ}
-    (hβ : D.density (D.rBlock y) β ≠ 0) :
+theorem newPoint_restrict_oldPoint (hc : D.IsConstruction ρ.treatable hL 𝔫 s)
+    {y : f.RSpace P hL ρ} {β : D.RCoord ρ} (hβ : D.density (D.rBlock y) β ≠ 0) :
     newPoint f P hL ρ (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock y), D.oldPoint y β) = y := by
-  have hW := hc.glue_restrict_toBlock_oldPoint hρ hβ
+  have hW := hc.glue_restrict_toBlock_oldPoint hβ
   refine Prod.ext ?_ (funext fun Y ↦ Prod.ext ?_ (funext fun b ↦ ?_))
   · refine (congrArg (GField.restrict ℓ⁺.haarBonds) hW).trans (funext fun b ↦ ?_)
     exact GField.glue_of_mem b.2
@@ -412,8 +411,8 @@ theorem newPoint_restrict_oldPoint (hc : D.IsConstruction hL 𝔫 s)
 
 section Construction
 
-variable (hc : D.IsConstruction hL 𝔫 s) (hρ : ρ.TreatsSmallOld P.toOperationParams)
-  (hT : t.IsIntegratedOutSetting P 𝔫 r s c)
+variable (hc : D.IsConstruction ρ.treatable hL 𝔫 s) (hρ : ρ.TreatsSmallOld P.toOperationParams)
+  (hT : t.IsIntegratedOutSetting P ρ.treatable 𝔫 r s c)
 
 include hc hρ hT
 
@@ -471,7 +470,7 @@ theorem integral_density_smul_boxIntegrand_mul {g : f.RSpace P hL ρ → ℂ} (h
         B (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock y), D.oldPoint y β) * g y := by
     by_cases hβ : D.density (D.rBlock y) β = 0
     · simp [hβ]
-    · rw [newPoint_restrict_oldPoint hc hρ hβ, smul_mul_assoc]
+    · rw [newPoint_restrict_oldPoint hc hβ, smul_mul_assoc]
   rw [← hJ']
   simp only [hp]
   have hIg : Integrable (fun p : f.RSpace P hL ρ × D.RCoord ρ ↦ D.density (D.rBlock p.1) p.2 •
@@ -491,10 +490,10 @@ theorem integral_rIntegrand_mul_eq {g : f.RSpace P hL ρ → ℂ} (hg : Measurab
         ∂(Measure.pi fun b : ρ.treatedBoxBonds P ↦ bondLaw P ρ r b).prod t.measure := by
   rw [← integral_density_smul_boxIntegrand_mul hc hρ hT hg hgk]
   refine (ROperationData.integral_rIntegrand_smul hT.toHistoryTests_eq hρ hT.hasStageField
-    (hc.isOverSlab_first hρ) (fun Y hY ↦ hT.isBoxWeightMeasurable_of_mem hρ Y (mem_sdiff.1 hY).1)
+    hc.isOverSlab_first (fun Y hY ↦ hT.isBoxWeightMeasurable_of_mem hρ Y (mem_sdiff.1 hY).1)
     hT.freshTest_ne_zero (fun _ h ↦ h) g).trans (integral_congr_ae (.of_forall fun y ↦ ?_))
   refine congrArg (· * g y) (integral_congr_ae (.of_forall fun β ↦ ?_))
-  exact ((hc.density_smul_boxIntegrand hρ y β).trans (mul_one _)).symm
+  exact ((hc.density_smul_boxIntegrand y β).trans (mul_one _)).symm
 
 end Construction
 
@@ -530,7 +529,8 @@ theorem boxIntegrand_resampleAct (w : ℓ⁺.gaugeGroup G)
       (a.fieldAct (Label.RChoice.boxCut hρ hiso w) q.2) : ℂ)) • _ = _
   rw [hq, hdec]
 
-variable (hc : D.IsConstruction hL 𝔫 s) (hT : t.IsIntegratedOutSetting P 𝔫 r s c)
+variable (hc : D.IsConstruction ρ.treatable hL 𝔫 s)
+  (hT : t.IsIntegratedOutSetting P ρ.treatable 𝔫 r s c)
 include hiso hρ hc hT
 
 /-- **The integrand of the new term of an operation is invariant under the group of the new label at

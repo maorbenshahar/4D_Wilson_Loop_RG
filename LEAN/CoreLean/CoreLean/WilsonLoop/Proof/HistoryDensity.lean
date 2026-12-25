@@ -20,10 +20,8 @@ Core for the system of parameters of a tube and a history `h = (x₀, …, x_k)`
 with the step `T` of the Core, the factor `F_{j+1}` of `eq:history-factor` with the coefficient
 `c_{j+1}(h) = x_j − x_{j+1} − β_{j+1}(h) − β^c_{j+1}(h)`, and the `𝐑`-operation of the order
 `j + 1`, the mean `𝔼_r` over the orientations (Core `def:r-operation`, `eq:joint-operation`).  The
-numerator `N_k` of `eq:numerator-integral` is formed by the same operations from `N₀ = W_𝒞 ϱ₀`;
-"the point of the construction is the form of `N_k`, which is that of `ϱ_k` with one more factor
-in each term" (`sec:two-integrals`; the proof of `prop:step-identity`:
-`N_k = Σ χ_k(Ω_k) 𝐓_k[𝒲_k exp A_k]`).
+numerator `N_k` of `eq:numerator-integral` is formed by the same operations from `N₀ = W_𝒞 ϱ₀`; its
+form is "that of `ϱ_k` with one more factor in each term" (`sec:two-integrals`).
 
 This file defines the run of the operations on a cube system with given data (`RunData`), the
 densities of a history of a tube (`historyDensity`), the factor which the operations carry from
@@ -42,7 +40,7 @@ identity `N_{n+1} = 𝐑 F T N_n` (`complexIntegral_numeratorDensity_succ`); tha
   `Proof/HistoryRegularRun.lean`).
 * `RunData.stepData`, `RunData.fresh`, `RunData.next`, `RunData.run`: the step data of the
   construction, `ϱ ↦ F T ϱ`, `ϱ ↦ 𝐑 F T ϱ` and its iteration; `RunData.HasROperationData`: the terms
-  of `F T ϱ` have the integrals over the old fields with which `𝐑` is formed;
+  of `F T ϱ` have the integrals over the old fields of the components on which `𝐑` acts;
   `RunData.nextFactor`, `RunData.carriedFactor`: the factor carried along; `RunData.nextMul`: the
   operation on `F T(W ϱ)`.
 * `RunData.nextForm`, `RunData.runForm`: the component forms of the terms of `𝐑 F T ϱ` and of the
@@ -62,9 +60,8 @@ identity `N_{n+1} = 𝐑 F T N_n` (`complexIntegral_numeratorDensity_succ`); tha
   `ϱ^h_{n+1} = 𝐑 F_{n+1} T ϱ^h_n`; `fresh_historyDensity_of_isFlow`: for a flow the factor is one;
   `isPositive_historyDensity`: `ϱ^h_n` is positive.
 * `RunData.hasAveragedData_run`, `RunData.hasStageField_fresh`: the data of the terms of a run are
-  averages off the domains, so the block field of a term of `F T ϱ` is that of the last stage (Core
-  `def:successive-sequences`(ii)); `RunData.hasFreshTests_fresh`: the terms of `F T ϱ` are
-  dominated by the tests of a fresh density (Core `lem:box-tests`).
+  averages off the domains (Core `def:successive-sequences`(ii)); `RunData.hasFreshTests_fresh`: the
+  terms of `F T ϱ` are dominated by the tests of a fresh density (Core `lem:box-tests`).
 * `RunData.hasHistorySupport_term_next`: the terms of `𝐑 F T ϱ` are carried by their history sets
   if those of `T ϱ` are (Core `lem:box-tests`).
 * `stateLocal_historyForm`, `componentLocal_historyForm`: the state of the terms of the run is
@@ -79,8 +76,7 @@ identity `N_{n+1} = 𝐑 F T N_n` (`complexIntegral_numeratorDensity_succ`); tha
   by the run are of the construction, and carry bounded factors at a step with such numbers.
 * `RunData.fresh_mulIntegrand`, `RunData.complexIntegral_nextMul`,
   `mulFactor_step_numeratorDensity`, `complexIntegral_numeratorDensity_succ`: **[WL]
-  `eq:carried-step` with the operation**, `N_{n+1} = 𝐑 F_{n+1} T N_n` as complex measures, the step
-  and the operation made with the data of `ϱ^h_n`.
+  `eq:carried-step` with the operation**, `N_{n+1} = 𝐑 F_{n+1} T N_n` as complex measures.
 
 ## Implementation notes
 
@@ -111,22 +107,18 @@ identity `N_{n+1} = 𝐑 F T N_n` (`complexIntegral_numeratorDensity_succ`); tha
 * **No step data.**  Where a density has no step data of the construction, the step gives the
   density without terms (`Density.stepOpt`), so that the run is defined for every history; along
   the run of a history of the tube there are step data (`exists_isConstruction_historyDensity`).
-  In the same way the operation drops a term without integrals over the old fields
-  (`Density.constructionROperationOn`); a density of a history has no such term
-  (`hasROperationData_historyDensity`, `Proof/OperationData.lean`).
+  So does the operation drop a term without integrals over the old fields; a density of a history
+  has none (`hasROperationData_historyDensity`, `Proof/OperationData.lean`).
 * **The numerator.**  Its terms are those of `ϱ^h_n` times the carried loop, as in [WL]
   (`N_k = Σ χ_k(Ω_k) 𝐓_k[𝒲_k exp A_k]`).  The carried loop of the order `n + 1` is the factor
   `⟨F⟩` which the step carries (`Density.stepFactor`, the quotient of the new term of the term
   with the factor by the new term), then its mean over the old fields which the operation
   integrates out (`Density.rCoreMeanFactorOn`).  That this is `𝐑 F T N_n` is
-  `complexIntegral_numeratorDensity_succ`: it rests on the new terms of a positive term with a
-  bounded factor vanishing where those of the term do
-  (`CoreTerm.StepFactorHyp.newStepIntegrandMul_eq_zero`).  `N_n` is defined for every history; [WL]
+  `complexIntegral_numeratorDensity_succ`, by `CoreTerm.StepFactorHyp.newStepIntegrandMul_eq_zero`.
+  `N_n` is defined for every history; [WL]
   forms it along the flow, where `∫ N_n = ∫ W_𝒞 ϱ₀`.
-* **The carried loop is not yet the dressed loop.**  That the factor `carriedLoop` of the terms of
-  `N_n` has the form `eq:dressed-loop` of [WL] `def:dressed-loop` (`IsDressedLoop`) is [WL]
-  `thm:inductive-step`.  `StoppingTerms.dressedLoop` is `𝒲_{K'}` divided by
-  `∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)`.
+* **The carried loop is not yet the dressed loop.**  That `carriedLoop` has the form
+  `eq:dressed-loop` of [WL] `def:dressed-loop` (`IsDressedLoop`) is [WL] `thm:inductive-step`.
 
 ## References
 
@@ -227,22 +219,6 @@ abbrev freshForm {ϱ : Density C G n} (f : ∀ i, (ϱ.term i).ComponentForm)
     ((𝔇.fresh f hk a).term i).ComponentForm :=
   Density.stepOptComponentForm a (𝔇.stepData f hk) i
 
-/-- **The terms of `F T ϱ` have integrals over the old fields** of their small and old components
-(Core, `thm:r-operation`(i), (v), `lem:stage-coordinates`), for the operation of the order `n + 1`
-with the stages of the couplings of `ϱ`.  For the densities of a history this is
-`ParameterConstants.TubeSetting.hasROperationData_historyDensity`
-(`Proof/OperationData.lean`). -/
-def HasROperationData {ϱ : Density C G n} (f : ∀ i, (ϱ.term i).ComponentForm)
-    (hk : n < C.k) (a : ℝ) : Prop :=
-  ∀ i, (𝔇.freshForm f hk a i).HasROperationData (𝔇.op (n + 1)) 𝔇.hL
-    (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s
-
-/-- The integrals over the old fields of the terms of `F T ϱ`, for the terms which have them
-(`Density.constructionROperationData`). -/
-abbrev nextData {ϱ : Density C G n} (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k) (a : ℝ) :=
-  Density.constructionROperationData (𝔇.freshForm f hk a) (𝔇.op (n + 1)) 𝔇.hL
-    (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s
-
 /-- **The marks of the terms of `F T ϱ`** (Core, `def:local-density`): those of the terms of `ϱ` and
 the marks of the step `n + 1` (`Density.stepOptIndex`). -/
 abbrev freshMarks {ϱ : Density C G n} (f : ∀ i, (ϱ.term i).ComponentForm)
@@ -259,6 +235,23 @@ abbrev oldComponents {ϱ : Density C G n} (f : ∀ i, (ϱ.term i).ComponentForm)
   (𝔇.fresh f hk a).markedOldComponents .historyMark (𝔇.op (n + 1)).toOperationParams
     (𝔇.freshMarks f hk 𝔥 a)
 
+/-- **The terms of `F T ϱ` have integrals over the old fields** of the components on which the
+operation acts (`oldComponents`; Core, `thm:r-operation`(i), (v), `lem:stage-coordinates`), for the
+operation of the order `n + 1` with the stages of the couplings of `ϱ`.  For the densities of a
+history this is `ParameterConstants.TubeSetting.hasROperationData_historyDensity`
+(`Proof/OperationData.lean`). -/
+def HasROperationData {ϱ : Density C G n} (f : ∀ i, (ϱ.term i).ComponentForm)
+    (hk : n < C.k) (𝔥 : ϱ.TermMarks hk.le) (a : ℝ) : Prop :=
+  ∀ i, (𝔇.freshForm f hk a i).HasROperationData (𝔇.op (n + 1)) (𝔇.oldComponents f hk 𝔥 a i) 𝔇.hL
+    (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s
+
+/-- The integrals over the old fields of the terms of `F T ϱ`, for the terms which have them
+(`Density.constructionROperationData`). -/
+abbrev nextData {ϱ : Density C G n} (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k)
+    (𝔥 : ϱ.TermMarks hk.le) (a : ℝ) :=
+  Density.constructionROperationData (𝔇.freshForm f hk a) (𝔇.op (n + 1)) (𝔇.oldComponents f hk 𝔥 a)
+    𝔇.hL (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s
+
 /-- **One step of the construction, `ϱ ↦ 𝐑 F T ϱ`** (Core, `thm:inductive`; [WL] `thm:densities`,
 `def:construction`): the operation of the order `n + 1` on the small and old components of the
 terms of the fresh density `F T ϱ` (`fresh`, `oldComponents`), the mean `𝔼_r` over the orientations
@@ -271,14 +264,14 @@ the step is defined for every density.  No term of the densities of a history is
 (`ParameterConstants.TubeSetting.hasROperationData_historyDensity`, Core `thm:r-operation`(i)). -/
 def next {ϱ : Density C G n} (f : ∀ i, (ϱ.term i).ComponentForm)
     (hk : n < C.k) (𝔥 : ϱ.TermMarks hk.le) (a : ℝ) : Density C G (n + 1) :=
-  Density.rCoreMeanOn (𝔇.nextData f hk a) (𝔇.oldComponents f hk 𝔥 a) 𝔇.hL
+  Density.rCoreMeanOn (𝔇.nextData f hk 𝔥 a) (𝔇.oldComponents f hk 𝔥 a) 𝔇.hL
     (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s 𝔇.c 𝔇.c.𝔱
 
 /-- **The marks of the terms of `𝐑 F T ϱ`** (Core, `lem:operation-gluing`): those of the terms of
 `F T ϱ` and the marks of the operation (`Density.rCoreMeanOnIndex`). -/
 def nextMarks {ϱ : Density C G n} (f : ∀ i, (ϱ.term i).ComponentForm)
     (hk : n < C.k) (𝔥 : ϱ.TermMarks hk.le) (a : ℝ) : (𝔇.next f hk 𝔥 a).TermMarks hk :=
-  Density.rCoreMeanOnIndex (𝔇.nextData f hk a) (𝔇.oldComponents f hk 𝔥 a) 𝔇.hL
+  Density.rCoreMeanOnIndex (𝔇.nextData f hk 𝔥 a) (𝔇.oldComponents f hk 𝔥 a) 𝔇.hL
     (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s 𝔇.c 𝔇.c.𝔱 .historyMark (𝔇.freshMarks f hk 𝔥 a)
 
 /-- **The fresh density with given step data of the construction.** -/
@@ -316,7 +309,7 @@ terms"): the fresh density is (`isPositive_fresh`), and the operation keeps posi
 theorem isPositive_next {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).ComponentForm}
     (h : ϱ.toDensityExpansion.IsPositive) (hk : n < C.k) (𝔥 : ϱ.TermMarks hk.le) (a : ℝ) :
     (𝔇.next f hk 𝔥 a).toDensityExpansion.IsPositive :=
-  Density.isPositive_rCoreMeanOn (𝔇.nextData f hk a) _ _ _ _ _ _ (𝔇.isPositive_fresh h hk a)
+  Density.isPositive_rCoreMeanOn (𝔇.nextData f hk 𝔥 a) _ _ _ _ _ _ (𝔇.isPositive_fresh h hk a)
 
 /-- **The terms of `𝐑 F T ϱ` are carried by their history sets and the supports of their test
 functions if those of `T ϱ` are** (Core, `thm:inductive`, `def:density`(iv), `lem:box-tests`): the
@@ -327,8 +320,8 @@ theorem hasHistorySupport_term_next {ϱ : Density C G n} {f : ∀ i, (ϱ.term i)
     {hk : n < C.k} {𝔥 : ϱ.TermMarks hk.le}
     (h : ∀ p, ((ϱ.stepOpt (𝔇.stepData f hk)).term p).HasHistorySupport 𝔇.c) (a : ℝ)
     (p : (𝔇.next f hk 𝔥 a).Index) : ((𝔇.next f hk 𝔥 a).term p).HasHistorySupport 𝔇.c :=
-  Density.hasHistorySupport_term_rCoreMeanOn (ϱ := 𝔇.fresh f hk a) (D := 𝔇.nextData f hk a)
-    (Density.isConstruction_constructionROperationData _ _ _ _ _)
+  Density.hasHistorySupport_term_rCoreMeanOn (ϱ := 𝔇.fresh f hk a) (D := 𝔇.nextData f hk 𝔥 a)
+    (Density.isConstruction_constructionROperationData _ _ _ _ _ _)
     (fun i ↦ (h i).mulIntegrand _ (CoreTerm.measurable_historyFactor _ a))
     (fun i ↦ (Density.hasBoxTests_term_stepOpt _ _ i).mulFactor a) rfl p
 
@@ -338,7 +331,7 @@ theorem hasAveragedData_term_next {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).C
     {hk : n < C.k} {𝔥 : ϱ.TermMarks hk.le}
     (h : ∀ i, (ϱ.term i).HasAveragedData 𝔇.c.cubeTest.hr) (a : ℝ) (p : (𝔇.next f hk 𝔥 a).Index) :
     ((𝔇.next f hk 𝔥 a).term p).HasAveragedData 𝔇.c.cubeTest.hr :=
-  Density.hasAveragedData_term_rCoreMeanOn (𝔇.nextData f hk a) _ _ _ _ _ _
+  Density.hasAveragedData_term_rCoreMeanOn (𝔇.nextData f hk 𝔥 a) _ _ _ _ _ _
     (Density.hasAveragedData_term_mulFactor_stepOpt h _ _) p
 
 /-- **The block field of the terms of `F T ϱ` is that of the last stage** near their small and old
@@ -366,7 +359,7 @@ theorem hasFreshTests_fresh {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).Compone
 def nextForm {ϱ : Density C G n} (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k)
     (𝔥 : ϱ.TermMarks hk.le) (a : ℝ) (p : (𝔇.next f hk 𝔥 a).Index) :
     ((𝔇.next f hk 𝔥 a).term p).ComponentForm :=
-  Density.rCoreMeanFormOn (𝔇.nextData f hk a) _ _ _ _ _ _ p
+  Density.rCoreMeanFormOn (𝔇.nextData f hk 𝔥 a) _ _ _ _ _ _ p
 
 /-- **The state of the terms of `𝐑 F T ϱ` is local on the fibres** (Core `def:density`(iv),
 `thm:r-operation`(i), (v)), for all forms of the terms of `ϱ`: a new term of the step reads the old
@@ -393,14 +386,14 @@ which multiplies the terms of the density and of the numerator alike
 def nextFactor {ϱ : Density C G n} (f : ∀ i, (ϱ.term i).ComponentForm)
     (W : ∀ i, (ϱ.term i).Field → ℂ) (hk : n < C.k) (𝔥 : ϱ.TermMarks hk.le) (a : ℝ)
     (p : (𝔇.next f hk 𝔥 a).Index) : ((𝔇.next f hk 𝔥 a).term p).Field → ℂ :=
-  Density.rCoreMeanFactorOn (𝔇.nextData f hk a) (𝔇.oldComponents f hk 𝔥 a) 𝔇.hL
+  Density.rCoreMeanFactorOn (𝔇.nextData f hk 𝔥 a) (𝔇.oldComponents f hk 𝔥 a) 𝔇.hL
     (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s 𝔇.c 𝔇.c.𝔱
     (Density.stepOptFactor W (𝔇.stepData f hk)) p
 
 theorem measurable_nextFactor {ϱ : Density C G n} (f : ∀ i, (ϱ.term i).ComponentForm)
     (W : ∀ i, (ϱ.term i).Field → ℂ) (hk : n < C.k) (𝔥 : ϱ.TermMarks hk.le)
     (a : ℝ) (p : (𝔇.next f hk 𝔥 a).Index) : Measurable (𝔇.nextFactor f W hk 𝔥 a p) :=
-  Density.measurable_rCoreMeanFactorOn (𝔇.nextData f hk a) _ _ _ _ _ _
+  Density.measurable_rCoreMeanFactorOn (𝔇.nextData f hk 𝔥 a) _ _ _ _ _ _
     (Density.measurable_stepOptFactor W _) p
 
 /-- **The factor which one step carries keeps its bound** ([WL] `prop:step-identity`,
@@ -414,8 +407,8 @@ theorem norm_nextFactor_le {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).Componen
     (y : ((𝔇.next f hk 𝔥 a).term p).Field) :
     ‖𝔇.nextFactor f W hk 𝔥 a p y‖ ≤ B :=
   have hb := Density.norm_stepOptFactor_le _ h hpos hB p.1.1
-  Density.norm_rCoreMeanFactorOn_le (𝔇.nextData f hk a) _ _ _ _ _ _ (𝔇.isPositive_fresh hpos hk a)
-    ((norm_nonneg _).trans (hb ((𝔇.nextData f hk a p.1).basePoint y))) hb y
+  Density.norm_rCoreMeanFactorOn_le (𝔇.nextData f hk 𝔥 a) _ _ _ _ _ _ (𝔇.isPositive_fresh hpos hk a)
+    ((norm_nonneg _).trans (hb ((𝔇.nextData f hk 𝔥 a p.1).basePoint y))) hb y
 
 /-- **The operation on `F T(W ϱ)`, with the data of `ϱ`** ([WL] `eq:numerator-integral`,
 `eq:carried-step`): the density `F T(W ϱ)` is `F T ϱ` with the factor which the step carries
@@ -459,14 +452,14 @@ terms of `F T ϱ` are terms of a fresh density (`Density.IsIntegratedOutSetting`
 on which the operation `nextMul` acts is `F T(W ϱ)` is `fresh_mulIntegrand`. -/
 theorem complexIntegral_nextMul {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).ComponentForm}
     {hk : n < C.k} {𝔥 : ϱ.TermMarks hk.le} {a : ℝ}
-    (hS : (𝔇.fresh f hk a).IsIntegratedOutSetting (𝔇.op (n + 1))
+    (hS : (𝔇.fresh f hk a).IsIntegratedOutSetting (𝔇.op (n + 1)) (𝔇.oldComponents f hk 𝔥 a)
       (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s 𝔇.c)
     (hpos : ϱ.toDensityExpansion.IsPositive) (W : ∀ i, (ϱ.term i).Field → ℂ)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (F : GField G (C.cellNum (n + 1)) → E) :
     (𝔇.nextMul f hk 𝔥 a W).complexIntegral F =
       ((𝔇.next f hk 𝔥 a).mulIntegrand (𝔇.nextFactor f W hk 𝔥 a)
         (𝔇.measurable_nextFactor f W hk 𝔥 a)).complexIntegral F :=
-  Density.complexIntegral_constructionROperationMulOn_eq hS Density.markedOldComponents_subset
+  Density.complexIntegral_constructionROperationMulOn_eq hS
     (𝔇.isPositive_fresh hpos hk a) _ F
 
 variable {ϱ₀ : Density C G 0} (f₀ : ∀ i, (ϱ₀.term i).ComponentForm) (a : ℕ → ℝ)
@@ -798,6 +791,12 @@ which the operations of the run read the condition (iv) of `def:treated-componen
 def historyMarks (n : ℕ) (hn : n ≤ S.k) : (S.historyDensity 𝔇 β x n hn).TermMarks hn :=
   𝔇.runMarks (Density.initialForm (S.parameterSystem x).coupling) (historyCoeff β x) n hn
 
+/-- **The components of the terms of `F_{n+1} T ϱ^h_n` on which the operation acts** (Core,
+`def:treated-components`; `RunData.oldComponents`). -/
+abbrev historyOldComponents (n : ℕ) (h : n + 1 ≤ S.k) :=
+  𝔇.oldComponents (S.historyForm 𝔇 β x n (Nat.le_of_succ_le h)) h
+    (S.historyMarks 𝔇 β x n (Nat.le_of_succ_le h)) (historyCoeff β x n)
+
 /-- `ϱ^h_0 = e^{−x₀ A}` with the couplings of the history. -/
 @[simp]
 theorem historyDensity_zero (h : 0 ≤ S.k) :
@@ -981,6 +980,7 @@ operation, made with the integrals over the old fields of the terms of `F_{n+1} 
 theorem complexIntegral_numeratorDensity_succ (n : ℕ) (h : n + 1 ≤ S.k)
     (hS : (𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le h)) h
       (historyCoeff β x n)).IsIntegratedOutSetting (𝔇.op (n + 1))
+        (S.historyOldComponents 𝔇 β x n h)
         (𝔇.c.stageNumbers (S.historyDensity 𝔇 β x n (Nat.le_of_succ_le h)).couplings.coupling)
         𝔇.s 𝔇.c)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]

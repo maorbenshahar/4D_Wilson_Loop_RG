@@ -30,9 +30,8 @@ invariant, gives the maps of `𝒢_j`: `u` acts by `ũ`.  This is
   vanish, if `F` and `F W` are invariant.
 * `GaugeAction.IsRunInvariant.isStagesGaugeInvariant`, `.isStagesGaugeInvariant_mulIntegrand`: a
   term with the property which the run keeps (`GaugeAction.IsRunInvariant`), and its product with
-  the factor `W`, are invariant under the groups of the stages of all small and old components.
-* `Density.isStagesGaugeInvariant_step_mulIntegrand`: the terms of the step `T (W ϱ)` are, if the
-  terms of `T ϱ` have that property with the factor `⟨W⟩` which the step carries.
+  the factor `W`, are invariant under the groups of the stages of every set of small and old
+  components.
 
 ## Implementation notes
 
@@ -141,59 +140,27 @@ def StateCovariant.stageGaugeAction (h : a.StateCovariant) (ha : a.IsAEInvariant
 namespace IsRunInvariant
 
 variable {W : t.Field → ℂ} (h : a.IsRunInvariant W) (hℓ : t.label.IsolatedRelics)
-  (P : ROperationParams)
+  (P : ROperationParams) (S : Finset (Finset (C.pi n t.label.ord_le).Idx))
 
 include h hℓ
 
 /-- **A term with the property which the run keeps is invariant under the groups of its stages**
 (Core, `lem:stage-invariance`(ii)), if the relic regions of its label are isolated. -/
-theorem isStagesGaugeInvariant : t.IsStagesGaugeInvariant P :=
-  fun _ hX _ hm ↦ ⟨h.stateCovariant.stageGaugeAction h.integrand hX hℓ _ hm⟩
+theorem isStagesGaugeInvariant : t.IsStagesGaugeInvariant P S :=
+  fun _ _ hX _ hm ↦ ⟨h.stateCovariant.stageGaugeAction h.integrand hX hℓ _ hm⟩
 
 /-- **The product of such a term with the factor `W` is invariant under the groups of its stages**
 (Core, `lem:stage-invariance`(ii), "for complex measures as well"): the maps of the stages preserve
 `W` where the integrand does not vanish (`IsAEInvariant.factor`). -/
 theorem isStagesGaugeInvariant_mulIntegrand (hW : Measurable W) :
-    (t.mulIntegrand W hW).IsStagesGaugeInvariant P :=
-  CoreTerm.isStagesGaugeInvariant_mulIntegrand hW fun _ hX _ hm ↦
+    (t.mulIntegrand W hW).IsStagesGaugeInvariant P S :=
+  CoreTerm.isStagesGaugeInvariant_mulIntegrand hW fun _ _ hX _ hm ↦
     ⟨h.stateCovariant.stageGaugeAction h.integrand hX hℓ _ hm,
       fun _ ↦ h.integrand.factor h.integrand_mul _⟩
 
 end IsRunInvariant
 
 end DensityTerm.ComponentForm.GaugeAction
-
-/-! ### The terms of a step with a further factor -/
-
-namespace Density
-
-variable [CompactSpace G.carrier] [NeZero N] {ϱ : Density C G n} {c : DensityConstants C G}
-  {hk : n < C.k} {W : ∀ i, (ϱ.term i).Field → ℂ}
-
-/-- **The terms of the step of a density with a further factor are invariant under the groups of
-their stages** (Core, `lem:stage-invariance`(ii); [WL] `eq:carried-step`), if the terms of `T ϱ`
-have actions of the groups of their labels with the property which the run keeps, for the factor
-`⟨W⟩` which the step carries: for a positive density with isolated relic regions, bounded factors
-`W`, and step data which carry them (`StepData.FactorHyp`).  For `T (W ϱ)` is `T ϱ` times `⟨W⟩`
-(`Density.step_mulIntegrand`).  The component forms of the terms of `T ϱ` are arbitrary. -/
-theorem isStagesGaugeInvariant_step_mulIntegrand {σ : ϱ.StepData c hk} (hσ : σ.FactorHyp)
-    (hpos : ϱ.toDensityExpansion.IsPositive) (hW : ∀ i, Measurable (W i))
-    (hWb : ∀ i, ∃ B, ∀ x, ‖W i x‖ ≤ B) (hℓ : ∀ i, (ϱ.term i).label.IsolatedRelics)
-    (P : ROperationParams)
-    (h : ∀ p, ∃ (f : ((ϱ.step σ).term p).ComponentForm) (a : f.GaugeAction),
-      a.IsRunInvariant (stepFactor W σ p)) (p) :
-    (((ϱ.mulIntegrand W hW).step (σ.mulIntegrand W hW)).term p).IsStagesGaugeInvariant P := by
-  suffices ∀ p, (((ϱ.step σ).mulIntegrand (stepFactor W σ)
-      (measurable_stepFactor W σ)).term p).IsStagesGaugeInvariant P by
-    rw [← step_mulIntegrand hW hσ hpos hWb] at this
-    exact this p
-  intro p
-  obtain ⟨_, _, ha⟩ := h p
-  exact ha.isStagesGaugeInvariant_mulIntegrand
-    ((ϱ.term p.1).label.step_isolatedRelics _ (σ.setting p.1).hLR (hℓ p.1)) P
-    (measurable_stepFactor W σ p)
-
-end Density
 
 end WilsonLoop
 

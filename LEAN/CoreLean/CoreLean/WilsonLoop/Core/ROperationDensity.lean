@@ -278,9 +278,9 @@ theorem BoxNormaliserNeZero.of_forall {X : Finset (C.pi n t.label.ord_le).Idx}
   Filter.Eventually.of_forall fun x _ ↦ h x
 
 /-- **The hypothesis of `lem:r-integrals` on a term** (Core): `BoxNormaliserNeZero` in every small
-and old component `X` of the label, with its isometry `r X`. -/
-def BoxNormalisersNeZero : Prop :=
-  ∀ X, t.label.IsSmallOld P.toOperationParams X → t.BoxNormaliserNeZero P hL 𝔫 X (r X) s
+and old component `X ∈ S` of the label, with its isometry `r X`. -/
+def BoxNormalisersNeZero (S : Finset (Finset (C.pi n t.label.ord_le).Idx)) : Prop :=
+  ∀ X ∈ S, t.label.IsSmallOld P.toOperationParams X → t.BoxNormaliserNeZero P hL 𝔫 X (r X) s
 
 variable {t P hL 𝔫 r s} in
 /-- **The hypothesis of `lem:r-integrals` gives `𝒩^{r_X}_X ≠ 0` on the carrier of `τ_{t,𝒳}`** for
@@ -297,30 +297,32 @@ theorem BoxNormaliserNeZero.aeOnSupport_rDecompositionTerm
     hx (left_ne_zero_of_mul (t.integrand_rDecompositionTerm P hL 𝔫 r s S 𝒳 x ▸ h0))
     (t.operationTestFactor_ne_zero_of_integrand_rDecompositionTerm_ne_zero P hL 𝔫 hX𝒳 hB h0)
 
-/-- **The hypotheses of `lem:r-integrals` on a term** (Core), with those of `lem:r-decomposition`
+/-- **The hypotheses of `lem:r-integrals` on a term** (Core), for an operation on the small and old
+components in `S`, with those of `lem:r-decomposition`
 which the total mass needs.  The total mass (`sum_mass_rOperationTerm`,
 `sum_complexIntegral_rOperationTerm`) needs all of them.  `eq:r-integrals`
 (`sum_complexIntegral_rComponentsTerm_rDecompositionTerm`) needs only the measurability of the
 boxes (`IsBoxMeasurable` and `IsBoxWeightMeasurable`), `integrable` and `BoxNormaliserNeZero` in the
 components of `𝒳`, and is stated with these. -/
 structure IsRIntegralsSetting [NeZero N] (t : CoreTerm C G n) (P : ROperationParams)
-    (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
+    (S : Finset (Finset (C.pi n t.label.ord_le).Idx)) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
     (r : Finset (C.pi n t.label.ord_le).Idx → SignedPerm (Fin 4)) (s B₃ : ℝ) : Prop where
-  /-- The hypotheses of `lem:r-decomposition` in every small and old component
+  /-- The hypotheses of `lem:r-decomposition` in every component of `S`
   (`Label.IsRDecompositionSetting`, ledger #826) combine the uniqueness and covariance hypotheses
   on the stages (#817) with measurability of the box factor (#629). -/
-  rDecompositionSetting : t.label.IsRDecompositionSetting P hL 𝔫 r s B₃
-  /-- `lem:stage-invariance`(ii) for the groups of every small and old component, assumed (ledger
+  rDecompositionSetting : t.label.IsRDecompositionSetting P S hL 𝔫 r s B₃
+  /-- `lem:stage-invariance`(ii) for the groups of every component of `S`, assumed (ledger
   #477). -/
-  isStagesGaugeInvariant : t.IsStagesGaugeInvariant P
+  isStagesGaugeInvariant : t.IsStagesGaugeInvariant P S
   /-- The measures of the boxes, at the orientations `r`, are Borel in the field (ledger #669). -/
   isBoxWeightMeasurable :
-    ∀ X, t.label.IsSmallOld P.toOperationParams X → t.label.IsBoxWeightMeasurable P X 𝔫 (r X) s
+    ∀ X ∈ S, t.label.IsSmallOld P.toOperationParams X →
+      t.label.IsBoxWeightMeasurable P X 𝔫 (r X) s
   /-- The density is integrable, the terms of the Core being finite measures (ledger #825). -/
   integrable : Integrable t.integrand t.measure
   /-- The hypothesis of `lem:r-integrals`, "`𝒩^r_X > 0` wherever `Π_X` does not vanish"
   (`BoxNormalisersNeZero`, ledger #818). -/
-  boxNormalisersNeZero : t.BoxNormalisersNeZero P hL 𝔫 r s
+  boxNormalisersNeZero : t.BoxNormalisersNeZero P hL 𝔫 r s S
 
 /-! ### `lem:r-integrals` on a term -/
 
@@ -377,7 +379,7 @@ components which the operation may treat (in the Core, those with the condition 
 (`sum_complexIntegral_rDecompositionTerm`). The case `f = 1` is the total mass
 (`sum_complexMeasure_univ_rOperationTerm`). -/
 theorem sum_complexIntegral_rOperationTerm [ConnectedSpace G.carrier] {B₃ : ℝ}
-    (h : t.IsRIntegralsSetting P hL 𝔫 r s B₃) {S : Finset (Finset (C.pi n t.label.ord_le).Idx)}
+    {S : Finset (Finset (C.pi n t.label.ord_le).Idx)} (h : t.IsRIntegralsSetting P S hL 𝔫 r s B₃)
     (hS : S ⊆ t.smallOldComponents P)
     {f : GField G (C.cellNum n) → E} (hf : t.label.IsRIntegralsTest P S f) :
     ∑ ρ : t.label.SmallOldChoice P.toOperationParams S,
@@ -388,18 +390,19 @@ theorem sum_complexIntegral_rOperationTerm [ConnectedSpace G.carrier] {B₃ : �
     h.isStagesGaugeInvariant hS
     (t.integrable_smul_comp_toBlock h.integrable hf.stronglyMeasurable hfc)]
   refine sum_congr rfl fun 𝒳 h𝒳 ↦ ?_
-  have hX (X) (hX𝒳 : X ∈ 𝒳) := Label.mem_smallOldComponents.1 (hS (mem_powerset.1 h𝒳 hX𝒳))
+  have hX𝒳S := mem_powerset.1 h𝒳
+  have hX (X) (hX𝒳 : X ∈ 𝒳) := Label.mem_smallOldComponents.1 (hS (hX𝒳S hX𝒳))
   exact t.sum_complexIntegral_rComponentsTerm_rDecompositionTerm P hL 𝔫 r s hX
-    (fun X hX𝒳 ↦ (h.rDecompositionSetting X (hX X hX𝒳)).isBoxMeasurable)
-    (fun X hX𝒳 ↦ h.isBoxWeightMeasurable X (hX X hX𝒳))
-    (fun X hX𝒳 ↦ h.boxNormalisersNeZero X (hX X hX𝒳)) h.integrable
+    (fun X hX𝒳 ↦ (h.rDecompositionSetting X (hX𝒳S hX𝒳) (hX X hX𝒳)).isBoxMeasurable)
+    (fun X hX𝒳 ↦ h.isBoxWeightMeasurable X (hX𝒳S hX𝒳) (hX X hX𝒳))
+    (fun X hX𝒳 ↦ h.boxNormalisersNeZero X (hX𝒳S hX𝒳) (hX X hX𝒳)) h.integrable
     (hf.mono (mem_powerset.1 h𝒳))
 
 /-- **The parts of `𝐑` on a term have its total mass, for complex measures** (Core,
 `lem:r-integrals`, the total mass, at one term; "the lemmata below hold for [complex measures]"):
 `∑_ρ 𝐓[part ρ](V_n) = 𝐓[τ_t](V_n)`, `sum_complexIntegral_rOperationTerm` at `f = 1`. -/
 theorem sum_complexMeasure_univ_rOperationTerm [ConnectedSpace G.carrier] {B₃ : ℝ}
-    (h : t.IsRIntegralsSetting P hL 𝔫 r s B₃) {S : Finset (Finset (C.pi n t.label.ord_le).Idx)}
+    {S : Finset (Finset (C.pi n t.label.ord_le).Idx)} (h : t.IsRIntegralsSetting P S hL 𝔫 r s B₃)
     (hS : S ⊆ t.smallOldComponents P) :
     ∑ ρ : t.label.SmallOldChoice P.toOperationParams S,
       (t.rOperationTerm P hL 𝔫 r s ρ.choice).complexMeasure Set.univ =
@@ -418,7 +421,7 @@ mass, at one term): `eq:r-integrals` at `f = 1` for each `𝒳`
 (`Label.sum_mass_rComponentsTerm_toList`), then `lem:r-decomposition`
 (`sum_mass_rDecompositionTerm`). -/
 theorem sum_mass_rOperationTerm [ConnectedSpace G.carrier] {B₃ : ℝ} (ht : t.IsPositive)
-    (h : t.IsRIntegralsSetting P hL 𝔫 r s B₃) {S : Finset (Finset (C.pi n t.label.ord_le).Idx)}
+    {S : Finset (Finset (C.pi n t.label.ord_le).Idx)} (h : t.IsRIntegralsSetting P S hL 𝔫 r s B₃)
     (hS : S ⊆ t.smallOldComponents P) :
     ∑ ρ : t.label.SmallOldChoice P.toOperationParams S,
       (t.rOperationTerm P hL 𝔫 r s ρ.choice).mass = t.mass := by
@@ -426,16 +429,17 @@ theorem sum_mass_rOperationTerm [ConnectedSpace G.carrier] {B₃ : ℝ} (ht : t.
   rw [← t.sum_mass_rDecompositionTerm P hL 𝔫 r s h.rDecompositionSetting h.isStagesGaugeInvariant
     hS ht (ht.integrable_iff.1 h.integrable)]
   refine sum_congr rfl fun 𝒳 h𝒳 ↦ ?_
-  have hX (X) (hX𝒳 : X ∈ 𝒳) := Label.mem_smallOldComponents.1 (hS (mem_powerset.1 h𝒳 hX𝒳))
+  have hX𝒳S := mem_powerset.1 h𝒳
+  have hX (X) (hX𝒳 : X ∈ 𝒳) := Label.mem_smallOldComponents.1 (hS (hX𝒳S hX𝒳))
   exact Label.sum_mass_rComponentsTerm_toList _ 𝒳 hX
-    (fun X hX𝒳 ↦ h.isBoxWeightMeasurable X (hX X hX𝒳)) fun X hX𝒳 ↦
-      (h.boxNormalisersNeZero X (hX X hX𝒳)).aeOnSupport_rDecompositionTerm hX𝒳
-        (h.rDecompositionSetting X (hX X hX𝒳)).isBoxMeasurable
+    (fun X hX𝒳 ↦ h.isBoxWeightMeasurable X (hX𝒳S hX𝒳) (hX X hX𝒳)) fun X hX𝒳 ↦
+      (h.boxNormalisersNeZero X (hX𝒳S hX𝒳) (hX X hX𝒳)).aeOnSupport_rDecompositionTerm hX𝒳
+        (h.rDecompositionSetting X (hX𝒳S hX𝒳) (hX X hX𝒳)).isBoxMeasurable
 
 /-- **`𝐑` on a positive term has its total mass** (Core, `lem:r-integrals`, the total mass, at one
 term): `∑_𝒳 (Π_{X ∈ 𝒳} 𝐑_X) τ_{t,𝒳}` has the mass of `τ_t` (`sum_mass_rOperationTerm`). -/
 theorem rOperationMeasure_apply_univ [ConnectedSpace G.carrier] {B₃ : ℝ} (ht : t.IsPositive)
-    (h : t.IsRIntegralsSetting P hL 𝔫 r s B₃) {S : Finset (Finset (C.pi n t.label.ord_le).Idx)}
+    {S : Finset (Finset (C.pi n t.label.ord_le).Idx)} (h : t.IsRIntegralsSetting P S hL 𝔫 r s B₃)
     (hS : S ⊆ t.smallOldComponents P) :
     t.rOperationMeasure P hL 𝔫 r s hS Set.univ = t.mass := by
   rw [← t.sum_toMeasure_rOperationTerm, FunLike.coe_sum, Finset.sum_apply,
@@ -516,7 +520,7 @@ terms satisfy the hypotheses `CoreTerm.IsRIntegralsSetting` (with constants `B�
 theorem toMeasure_rOperation_apply_univ [NeZero N] [ConnectedSpace G.carrier]
     (hS : ∀ i, S i ⊆ (ϱ.term i).smallOldComponents P) {B₃ : ϱ.Index → ℝ}
     (hϱ : ϱ.toDensityExpansion.IsPositive)
-    (h : ∀ i, (ϱ.term i).IsRIntegralsSetting P hL 𝔫 (r i) s (B₃ i)) :
+    (h : ∀ i, (ϱ.term i).IsRIntegralsSetting P (S i) hL 𝔫 (r i) s (B₃ i)) :
     (ϱ.rOperation P S hL 𝔫 r s).toMeasure Set.univ = ϱ.toMeasure Set.univ := by
   rw [toMeasure_rOperation _ _ _ _ _ _ _ hS, Measure.sum_apply _ MeasurableSet.univ,
     DensityExpansion.toMeasure_apply_univ]

@@ -169,12 +169,12 @@ theorem hasHistories_rCoreTerm (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (h
 /-- **The data of the part of `𝐑` on a term of the construction have a history on its history set**
 (Core, `def:history`(iii), `def:density`(iv)): `hasHistories_rCoreTerm` for the integrals of
 the construction and a term of a density. -/
-theorem IsConstruction.hasHistories_rCoreTerm (hc : D.IsConstruction hL 𝔫 s)
+theorem IsConstruction.hasHistories_rCoreTerm (hc : D.IsConstruction ρ.treatable hL 𝔫 s)
     {g : DensityCouplings N C} {Sp : DensitySpaces N C} (ht : t.IsDensityTerm c g Sp)
     (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (hP : c.op n = P) (hs : c.boxSmallness = s)
     (hρ : ρ.TreatsSmallOld P.toOperationParams) (hf : f.ComponentLocal) :
     (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).HasHistories c :=
-  ROperationData.hasHistories_rCoreTerm h𝔫 hP hs hρ (hc.isOverSlab_first hρ) hf
+  ROperationData.hasHistories_rCoreTerm h𝔫 hP hs hρ hc.isOverSlab_first hf
     ht.hasHistories ht.data_eq_toBlock
 
 end DensityTerm.ComponentForm.ROperationData

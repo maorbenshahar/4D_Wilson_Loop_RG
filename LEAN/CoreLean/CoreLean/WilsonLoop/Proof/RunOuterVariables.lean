@@ -66,7 +66,7 @@ theorem outerVariables_next_eq_zero (h : ∀ i x, (ϱ.term i).outerVariables x =
     (𝔥 : ϱ.TermMarks hk.le) (p : (𝔇.next f hk 𝔥 a).Index) (x) :
     ((𝔇.next f hk 𝔥 a).term p).outerVariables x = 0 :=
   CoreTerm.outerVariables_rCoreTerm_eq_zero (𝔇.outerVariables_fresh_eq_zero (f := f) h a p.1)
-    (𝔇.nextData f hk a p.1) 𝔇.hL _ _ 𝔇.s 𝔇.c 𝔇.c.𝔱 p.2.2.choice x
+    (𝔇.nextData f hk 𝔥 a p.1) 𝔇.hL _ _ 𝔇.s 𝔇.c 𝔇.c.𝔱 p.2.2.choice x
 
 /-- **The terms of the densities of a run have no outer variables** if those of `ϱ₀` have none, as
 the term of the construction has (`Density.outerVariables_initialTerm`). -/
