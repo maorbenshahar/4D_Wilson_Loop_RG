@@ -344,7 +344,7 @@ theorem StepDataRegular.stepRegionRegular_componentFibre
 /-- **The data of a term of an order `n ≥ 1` whose data have a history are regular on `W⁺` with
 the constant `δ̄_n`** (Core, the proof of `lem:step-term`, "The identity of the step", from
 `prop:history-regular`(i)): at the fields of the history set the data have a history (for a term
-of a density, `IsDensityTerm.hasHistory_of_mem`), and the datum of the layer `n` is the block field
+of a density, `IsDensityTerm.hasHistories`), and the datum of the layer `n` is the block field
 (`DensityTerm.ComponentForm.StateLocal.data_self`), at which `χ_n(Ω_n)` does not vanish. -/
 theorem dataRegular_of_hasHistory {f : t.ComponentForm} (hf : f.StateLocal)
     (hhist : t.HasHistories c) {δ : ℕ → ℝ} (h : c.historyNumbers.HistoryRegular δ) (hn : 1 ≤ n)
@@ -359,7 +359,7 @@ theorem IsDensityTerm.dataRegular (ht : t.IsDensityTerm c D S) {f : t.ComponentF
     (hf : f.StateLocal) {δ : ℕ → ℝ}
     (h : c.historyNumbers.HistoryRegular δ) (hn : 1 ≤ n) (hδ : ∀ j ≤ n, δ j ≤ δ n) :
     t.DataRegular c (δ n) :=
-  dataRegular_of_hasHistory hf ht.hasHistory_of_mem h hn hδ
+  dataRegular_of_hasHistory hf ht.hasHistories h hn hδ
 
 /-- **The identity of the step for a term of a density** (Core, `lem:step-term` and its proof,
 "The integrand as a function of `V_n`", "The identity of the step", "The change of variables"):

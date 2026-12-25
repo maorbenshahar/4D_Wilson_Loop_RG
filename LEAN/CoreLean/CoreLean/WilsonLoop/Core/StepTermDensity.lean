@@ -69,7 +69,8 @@ step, its formation, and the data and background of the new sequence.
 * **The history set** is the set of the fields at which `W ∈ 𝒲` (the factor `𝟏_reg` of the Core's
   `𝐓_{n+1}`) and the inner fields `A^in` at which `V_n(A^in + A^out)` satisfies `def:history`(ii)(b)
   and (c) have positive measure (`StepIdentitySetting.historyInnerFields`).  It is a Borel set, as
-  `def:density`(iv) asks, of fields whose data have a history
+  `CoreTerm.history` is in this library (Core `def:density`(iv) speaks of all the fields whose data
+  have a history and does not ask that they form a Borel set), of fields whose data have a history
   (`hasHistory_of_mem_stepTermHistory`, `Core/StepTermHistory.lean`), and the integrand is carried
   on it (`HasHistorySupport.newStepTerm`).  The set of all the fields whose data have a history is a
   projection along `V_n` and need not be Borel.  The clause of `def:density`(iv) that almost every
@@ -693,8 +694,8 @@ fluctuation fields and the pending variables are the old term's values at the ba
 `stepTermBase`; the Core's new term adds the outer variable to the fluctuation fields of the label
 and carries the boundary field `𝐇^{(n)}`.
 
-Of the clauses of `IsDensityTerm` on the history, the new term has `hasHistory_of_mem`
-(`hasHistory_of_mem_stepTermHistory`) and carries its integrand on the history set
+Of the clauses of `IsDensityTerm` on the history, the new term has `hasHistories`
+(`HasHistories.newStepTerm`) and carries its integrand on the history set
 (`HasHistorySupport.newStepTerm`); `eq:step-term` does not read them
 (`HasHistorySupport.complexIntegral_eq_sum_complexIntegral_stepTerm`). -/
 def stepTerm (hm : Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ)) : CoreTerm C G (n + 1) :=

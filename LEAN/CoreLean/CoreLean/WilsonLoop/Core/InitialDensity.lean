@@ -207,7 +207,7 @@ theorem isDensityTerm_initialTerm (g : ℕ → ℝ) (c : DensityConstants C G)
   data_eq_toBlock V b _ := by
     rw [initialTerm_data, initialTerm_toBlock]
     exact congrFun (congrFun (Data.ofZero_zero V) b.1) b.2
-  hasHistory_of_mem _ _ := trivial
+  hasHistories _ _ := trivial
   boundaryField_eq _ := rfl
   componentForm := ⟨DensityTerm.ComponentForm.ofOrdZero _ (MeasurableEquiv.refl _)
     (MeasurePreserving.id _) fun _ ↦ rfl⟩

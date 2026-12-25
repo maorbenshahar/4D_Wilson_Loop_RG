@@ -286,7 +286,7 @@ theorem StepData.IsConstruction.hyp (hσ : σ.IsConstruction δ form)
   transformations of the step.  The last is assumed (ledger #888); the Core proves it;
 * the state of the terms is local in the given forms, which the Core takes tacitly (ledger #877).
 `Φ` bounded is `IsDensity.exists_norm_expExponent_le`, and the data have a
-history by `IsDensityTerm.hasHistory_of_mem`. -/
+history by `IsDensityTerm.hasHistories`. -/
 theorem IsDensity.stepData_hyp {S : DensitySpaces N C} (hϱ : ϱ.IsDensity c S)
     (hσ : σ.IsConstruction δ form) (hl : ∀ i, (form i).StateLocal)
     (hH : c.historyNumbers.HistoryRegular δ) (hδ : ∀ j ≤ n, δ j ≤ δ n)
@@ -298,7 +298,7 @@ theorem IsDensity.stepData_hyp {S : DensitySpaces N C} (hϱ : ϱ.IsDensity c S)
     σ.Hyp :=
   hσ.hyp hl (fun i ↦ ⟨hϱ.exists_norm_reducedIntegrand_le i, ⟨B, hB, by rwa [hσ.ε_eq i]⟩,
       hσ.containsBoundaryHull i, hϑ⟩)
-    (fun i ↦ (hϱ.term i).hasHistorySupport) hint hΦu (fun i ↦ (hϱ.term i).hasHistory_of_mem) hH hδ
+    (fun i ↦ (hϱ.term i).hasHistorySupport) hint hΦu (fun i ↦ (hϱ.term i).hasHistories) hH hδ
 
 /-- **`T ϱ_n` is the image of `ϱ_n` under the average, for a density of the Core** (Core,
 `thm:step-density`, `lem:step-term`, `eq:step-term`), for the step data of the construction,

@@ -175,7 +175,7 @@ theorem IsConstruction.hasHistories_rCoreTerm (hc : D.IsConstruction hL 𝔫 s)
     (hρ : ρ.TreatsSmallOld P.toOperationParams) (hf : f.ComponentLocal) :
     (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).HasHistories c :=
   ROperationData.hasHistories_rCoreTerm h𝔫 hP hs hρ (hc.isOverSlab_first hρ) hf
-    ht.hasHistory_of_mem ht.data_eq_toBlock
+    ht.hasHistories ht.data_eq_toBlock
 
 end DensityTerm.ComponentForm.ROperationData
 

@@ -46,6 +46,7 @@ statement about a measure.  The density `ϱ₀` of the order `0` is in
   `def:density`, of the minimisers and of the test functions, and the spaces of pairs and classes
   of families on which the terms are defined.
 * `CoreTerm.testFunction` (`χ_n(Ω_n)`, concrete), `CoreTerm.exponent`.
+* `CoreTerm.HasHistories`: at the fields of the history set the data have a history.
 * `CoreTerm.IsDensityTerm`, `Density.IsDensity`: Core `def:density`.
 
 ## Main results
@@ -102,7 +103,7 @@ statement about a measure.  The density `ϱ₀` of the order `0` is in
   clauses give only an analytic set, a suspected gap of the Core (tentative, ledger #499).  The
   design here holds either way.  A term carries a **Borel** set of fields, its *history set*
   `CoreTerm.history` (`CoreTerm.measurableSet_history`): its fields have a history
-  (`IsDensityTerm.hasHistory_of_mem`), and it contains almost every field at which `χ_n(Ω_n)` does
+  (`IsDensityTerm.hasHistories`), and it contains almost every field at which `χ_n(Ω_n)` does
   not vanish (`IsDensityTerm.ae_history`, the last sentence of `def:density`(iv)).  The integrand
   is `χ_n(Ω_n) exp(exponent)` on the history set and zero off it (`IsDensityTerm.integrand_eq`).
   The *fields of the term*, in the sense of the Core, are the fields of the history set at which
@@ -218,9 +219,10 @@ structure CoreTerm extends DensityTerm C G n where
   measurable_state : Measurable state
   /-- The formation of the label by steps and operations (Core, `def:history`). -/
   formation : label.Formation
-  /-- The history set of the term: a Borel set of fields whose data have a history for the
-  formation, containing almost every field at which `χ_n(Ω_n)` does not vanish
-  (`IsDensityTerm.hasHistory_of_mem`, `IsDensityTerm.ae_history`). -/
+  /-- The history set of the term, a Borel set of fields.  For a term of a density the data have a
+  history for the formation at its fields (`HasHistories`), and it contains almost every field at
+  which `χ_n(Ω_n)` does not vanish (`IsDensityTerm.ae_history`).  The structure asks for neither;
+  the second is not claimed for the new terms of a step (`CoreTerm.stepTerm`). -/
   history : Set Field
   /-- The history set is measurable.  The step needs this: the preimage of the history set under
   the map `(x′, A_in) ↦ V_n(x′, A_in)` from the new fields and the inner fields must be measurable
@@ -672,6 +674,14 @@ def exponent (D : DensityCouplings N C) (x : t.Field) : ℂ :=
 
 /-! ### The density predicate -/
 
+/-- **The data of a term have histories** (Core, `def:density`(iv), `def:history`): at every field
+of the history set of the term its data have a history for the formation of its label, with the
+tests of `c` (`Label.Formation.HasHistory`).  A term of a density has this
+(`IsDensityTerm.hasHistories`), and so has every term obtained from one by multiplying its
+integrand (`HasHistories.mulIntegrand`), since the condition does not read the integrand. -/
+def HasHistories : Prop :=
+  ∀ x ∈ t.history, t.formation.HasHistory c.historyNumbers (t.data x)
+
 /-- **A term of a density of the order `n`** (Core, `def:density`) with the data `D` shared by the
 terms of the density, the numbers `c` and the spaces `S`:
 
@@ -745,7 +755,7 @@ structure IsDensityTerm (D : DensityCouplings N C) (S : DensitySpaces N C) : Pro
   componentForm : Nonempty t.ComponentForm
   /-- (`def:density`(iv), `def:history`) On the history set the data of the label have a history
   for the formation of the label, with the tests of `c`. -/
-  hasHistory_of_mem : ∀ x ∈ t.history, t.formation.HasHistory c.historyNumbers (t.data x)
+  hasHistories : t.HasHistories c
   /-- (`def:other-terms`(ii), last sentence) The boundary fields are `h_i = 𝐇^{(i-1)}(U_n)`, the
   fields `eq:covariant-boundary-field` of the steps which formed the label, at the background;
   formed with the numbers `c.boundaryParams`, which carry the Core's conditions `M ≥ L² M_c` and
@@ -827,7 +837,7 @@ theorem IsDensityTerm.integrand_eq_zero_of_notMem {D : DensityCouplings N C}
 theorem IsDensityTerm.integrand_eq_zero_of_not_hasHistory {D : DensityCouplings N C}
     {S : DensitySpaces N C} (ht : t.IsDensityTerm c D S) {x : t.Field}
     (hx : ¬t.formation.HasHistory c.historyNumbers (t.data x)) : t.integrand x = 0 :=
-  ht.integrand_eq_zero_of_notMem fun hm ↦ hx (ht.hasHistory_of_mem x hm)
+  ht.integrand_eq_zero_of_notMem fun hm ↦ hx (ht.hasHistories x hm)
 
 /-- **The integrand vanishes exactly off the fields of the term**, the fields of the history set
 at which `χ_n(Ω_n)` does not vanish (Core, `def:density`(iv)). -/
@@ -857,7 +867,7 @@ theorem IsDensityTerm.integrand_ae_eq {D : DensityCouplings N C} {S : DensitySpa
       fun x ↦ coreIntegrand (t.testFunction c x) (t.exponent c D x) := by
   filter_upwards [ht.ae_history] with x hx
   by_cases hm : x ∈ t.history
-  · rw [ht.integrand_eq_of_mem hm, Set.indicator_of_mem (ht.hasHistory_of_mem x hm)]
+  · rw [ht.integrand_eq_of_mem hm, Set.indicator_of_mem (ht.hasHistories x hm)]
   · have hχ : t.testFunction c x = 0 := not_ne_iff.1 (mt hx hm)
     rw [ht.integrand_eq_zero_of_notMem hm, eq_comm, Set.indicator_apply_eq_zero]
     exact fun _ ↦ by rw [hχ, coreIntegrand_zero_left]
