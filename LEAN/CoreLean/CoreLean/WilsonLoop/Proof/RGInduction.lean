@@ -96,6 +96,7 @@ public import CoreLean.WilsonLoop.Core.SupportBackgroundField
 public import CoreLean.WilsonLoop.Proof.TwoRunTerms
 public import CoreLean.WilsonLoop.Proof.WLConstruction
 public import CoreLean.WilsonLoop.Core.DeviationTestAction
+public import CoreLean.WilsonLoop.Core.PairData
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Linkings
 
 /-!
@@ -794,6 +795,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @DomainSeq.retainedSecondProjectedGreen_QseqStar
   -- lem:cut-source: the source `θJ + (1 - θ)Q_c^*θ₁H_c^*J₁` for two sequences
   have _ := @DomainSeq.retainedSecondProjectedGreen_cutSource
+  -- the pair data which it assumes hold at every regular base, on every support
+  have _ := @exists_hasPairData
   -- def:gauged-move: the members of the chain at a pair are gauged moves (cor:chain-gauged,
   -- def:chain-pair): the axial gauge, the locality, the holomorphy, and the averages on the layers
   have _ := @DomainSeq.axialOnBlock_gaugedMove

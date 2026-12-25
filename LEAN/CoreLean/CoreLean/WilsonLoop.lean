@@ -1162,6 +1162,7 @@ public import CoreLean.WilsonLoop.Core.PairConcreteBridge
 public import CoreLean.WilsonLoop.Core.PairConcreteCongr
 public import CoreLean.WilsonLoop.Core.PairConeAverages
 public import CoreLean.WilsonLoop.Core.PairCurrentAnalytic
+public import CoreLean.WilsonLoop.Core.PairData
 public import CoreLean.WilsonLoop.Core.PairDirichletAverages
 public import CoreLean.WilsonLoop.Core.PairExtension
 public import CoreLean.WilsonLoop.Core.PairFamilies
