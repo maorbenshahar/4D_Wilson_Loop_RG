@@ -160,8 +160,8 @@ construction once the objects it speaks of are defined; the Lean which exists fo
    `RGConstruction.UniformBound`.  The components of the terms, their history volumes
    (`eq:history-quantities`) and their attached weights (`eq:attached-weight`) are defined from
    the labels of the terms (`Label.historyVolume`, `Label.attachedWeight`,
-   `Proof/HistoryVolume.lean`), and `1 ≤ ω_A(X) ≤ e^{P(X)}` under `eq:attached-condition` is
-   `Label.attachedWeight_le_exp_historyVolume` (**proved**).
+   `Proof/HistoryVolume.lean`), and `1 ≤ ω_A(X) ≤ e^{C_w P(X)}` if the costs are at most
+   `C_w L⁴ (M R_n)⁴` per cube is `Label.attachedWeight_le_exp_mul_historyVolume` (**proved**).
 8. `thm:cauchy` (`RGConstruction.CutoffComparison`; in the remaining statement, the matched
    labelled terms of two runs `RGConstruction.HasTwoRunTermBounds` from which it follows), by two
    runs on common lattices

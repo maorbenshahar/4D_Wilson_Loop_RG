@@ -50,10 +50,10 @@ them into the labelled terms at the stopping step (`StoppingTerms`) of the numbe
   `E_const` of the exponent (`def:dressed-loop`(iv)) and the interactions `Q(𝔅)` with their weights
   `w(𝔅)`, the objects which the construction carries.  They are not yet defined in Lean, and that
   the carried loop on `ℓ₀` has this form is `thm:inductive-step`; so they and the identity are
-  arguments of `stoppingTerms`.  So are the constants `C_{A,n}` of the attached weights of
-  `StoppingTerms` (the source now has `ω_A(X) = e^{C_w P(X)}` with `C_w = C_fam + 1`, [WL]
-  `eq:attached-weight`), the normalisation
-  `κ`, which [WL] takes to be `∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)`, and the finiteness of the masses and the
+  arguments of `stoppingTerms`.  So are the costs `C_{A,n}` of the attached weights of
+  `StoppingTerms` (per cube of side `M R_n`; `StoppingTerms.TermBound` bounds them by
+  `C_w L⁴ (M R_n)⁴`, [WL] `eq:attached-weight`), the normalisation `κ`, which [WL] takes to be
+  `∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)`, and the finiteness of the masses and the
   bound of the carried loop, which `totalMass_historyDensity_ne_top` and `norm_carriedLoop_le`
   supply under the hypotheses of the run (`stoppingTermsOfRun`).
 * **The number.**  The identity is proved for the number `∫ N_n / (∑_ℓ Z_ℓ · κ)`.  That it is the

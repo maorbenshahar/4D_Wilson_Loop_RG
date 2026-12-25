@@ -11,16 +11,19 @@ parts `Z_n ∩ X` of the regions of large fields of the earlier scales `n ≤ K'
 
 * the *history volume* `P(X) = ∑_{n ≤ K'} L⁴ |Z_n ∩ X|_n` (`eq:history-quantities`), with
   `|Y|_n` the number of the points of the lattice `T^{(n)}` in `Y`;
-* the *attached weight* `ω_A(X) = exp(∑_{n ≤ K'} C_{A,n} #_n(Z_n ∩ X))` (`eq:attached-weight`),
-  with `#_n(Y)` the number of the cubes of side `M R_n` (of the grid `𝗋_n`) in `Y`;
+* the *attached weight* `ω_A(X) = exp(∑_{n ≤ K'} C_{A,n} #_n(Z_n ∩ X))`, with `#_n(Y)` the number
+  of the cubes of side `M R_n` (of the grid `𝗋_n`) in `Y`: the costs of the history collected per
+  cube with constants `C_{A,n}`.  [WL] `eq:attached-weight` takes `ω_A(X) = e^{C_w P(X)}`, with
+  `C_w = C_fam + 1`; this is the weight with `C_{A,n} = C_w L⁴ (M R_n)⁴` when the sets `Z_n ∩ X`
+  are unions of cubes of `𝗋_n`, and every weight with `C_{A,n} ≤ C_w L⁴ (M R_n)⁴` is at most it;
 * the *birth scale* `b(X)`, the least scale at which the region of large fields meets `X`
   (Supplement `S-def:matched-terms`(iii), [WL] `eq:young-old`), from which a matched pair is
   *young* or *old*.
 
 This file defines these quantities for the labels of the Core (`CoreLean.WilsonLoop.Label`,
 Core `def:label`), whose regions of large fields `Label.Z` increase with the scale, and proves
-what [WL] reads off from them: `1 ≤ ω_A(X) ≤ e^{P(X)}` under `eq:attached-condition` (the end of
-the proof of `lem:term-bound`), and the count of `cor:unmatched-old`: a component whose history
+what [WL] reads off from them: `1 ≤ ω_A(X) ≤ e^{C_w P(X)}` if `C_{A,n} ≤ C_w L⁴ (M R_n)⁴` (the end
+of the proof of `lem:term-bound`), and the count of `cor:unmatched-old`: a component whose history
 begins at the scale `b` meets the region of large fields at every scale from `b` to the stopping
 step, so that its history volume is at least the number `K' + 1 - b` of these scales (indeed at
 least `L⁴ M⁴` times it).
@@ -42,8 +45,8 @@ least `L⁴ M⁴` times it).
 
 ## Main statements
 
-* `Label.one_le_attachedWeight`, `Label.attachedWeight_le_exp_historyVolume`: `1 ≤ ω_A(X)`, and
-  `ω_A(X) ≤ e^{P(X)}` under `eq:attached-condition` (the proof of [WL] `lem:term-bound`).
+* `Label.one_le_attachedWeight`, `Label.attachedWeight_le_exp_mul_historyVolume`: `1 ≤ ω_A(X)`,
+  and `ω_A(X) ≤ e^{C_w P(X)}` if `C_{A,n} ≤ C_w L⁴ (M R_n)⁴` (the proof of [WL] `lem:term-bound`).
 * `Label.nonempty_inter_Z_iff`: a nonempty set meets the region of large fields exactly at the
   scales from its birth scale on, since the regions grow.
 * `Label.mul_le_historyVolume`, `Label.sub_birthScale_le_historyVolume`: **the count of [WL]
@@ -63,7 +66,7 @@ least `L⁴ M⁴` times it).
   which a region consists; for the labels of the construction, which have confined relic regions
   (`Label.ConfinedRelics`, a field of `StoppingTerms`), `Z_n` is a union of cubes of `𝗋_n` for
   `1 ≤ n` (`Label.ConfinedRelics.isUnion_r_Z`), and the two counts agree.  The bound
-  `ω_A(X) ≤ e^{P(X)}` uses only `#_n(Y) (M R_n)⁴ ≤ |Y|_n`
+  `ω_A(X) ≤ e^{C_w P(X)}` uses only `#_n(Y) (M R_n)⁴ ≤ |Y|_n`
   (`CubeSystem.rCubeCount_mul_le_pointCount`), which holds for the inner count of every set.
 * The birth scale is an infimum over all scales; it is the source's least scale for every
   nonempty set, because `Z_n = 𝕋` above the order of the label.
@@ -186,8 +189,9 @@ def attachedExponent (c : ℕ → ℝ) (X : Finset (Site C.size)) : ℝ :=
   ∑ n ∈ range (ord + 1), c n * C.rCubeCount n (ℓ.Z n ∩ X)
 
 /-- **The attached weight** `ω_A(X) = exp(∑_{n ≤ ord} C_{A,n} #_n(Z_n ∩ X))` of a set `X` of fine
-sites ([WL] `eq:attached-weight`), for given constants `C_{A,n} = c n`: the costs of the history of
-a component, collected per cube of side `M R_n` of its regions of large fields. -/
+sites, for given constants `C_{A,n} = c n`: the costs of the history of a component, collected per
+cube of side `M R_n` of its regions of large fields.  [WL] `eq:attached-weight` bounds these costs
+by `e^{C_w P(X)}` (`attachedWeight_le_exp_mul_historyVolume`). -/
 noncomputable def attachedWeight (c : ℕ → ℝ) (X : Finset (Site C.size)) : ℝ :=
   Real.exp (ℓ.attachedExponent c X)
 
@@ -211,30 +215,31 @@ theorem one_le_attachedWeight {c : ℕ → ℝ} (hc : ∀ n, 0 ≤ c n) (X : Fin
     1 ≤ ℓ.attachedWeight c X :=
   Real.one_le_exp (sum_nonneg fun n _ ↦ mul_nonneg (hc n) (Nat.cast_nonneg _))
 
-/-- **`∑_n C_{A,n} #_n(Z_n ∩ X) ≤ P(X)` under [WL] `eq:attached-condition`**, `C_{A,n} ≤
-L⁴ (M R_n)⁴` for `n ≤ ord` (the end of the proof of `lem:term-bound`). -/
-theorem attachedExponent_le_historyVolume {c : ℕ → ℝ}
-    (hc : ∀ n ≤ ord, c n ≤ C.L ^ 4 * (C.M * C.R n) ^ 4) (X : Finset (Site C.size)) :
-    ℓ.attachedExponent c X ≤ ℓ.historyVolume X := by
-  rw [attachedExponent, historyVolume, Nat.cast_sum]
+/-- **`∑_n C_{A,n} #_n(Z_n ∩ X) ≤ w P(X)` if `C_{A,n} ≤ w L⁴ (M R_n)⁴`** for `n ≤ ord` and a number
+`w ≥ 0` (the end of the proof of [WL] `lem:term-bound`, with `w = C_w`): each cube of side `M R_n`
+contains `(M R_n)⁴` points of the scale `n`, which `P(X)` weights by `L⁴`. -/
+theorem attachedExponent_le_mul_historyVolume {c : ℕ → ℝ} {w : ℝ} (hw : 0 ≤ w)
+    (hc : ∀ n ≤ ord, c n ≤ w * (C.L ^ 4 * (C.M * C.R n) ^ 4)) (X : Finset (Site C.size)) :
+    ℓ.attachedExponent c X ≤ w * ℓ.historyVolume X := by
+  rw [attachedExponent, historyVolume, Nat.cast_sum, mul_sum]
   refine sum_le_sum fun n hn ↦ ?_
   have hcount : (C.rCubeCount n (ℓ.Z n ∩ X) : ℝ) * (C.M * C.R n) ^ 4 ≤
       C.pointCount n (ℓ.Z n ∩ X) := by
     exact_mod_cast C.rCubeCount_mul_le_pointCount n _
   calc c n * C.rCubeCount n (ℓ.Z n ∩ X)
-      ≤ C.L ^ 4 * (C.M * C.R n) ^ 4 * C.rCubeCount n (ℓ.Z n ∩ X) :=
+      ≤ w * (C.L ^ 4 * (C.M * C.R n) ^ 4) * C.rCubeCount n (ℓ.Z n ∩ X) :=
         mul_le_mul_of_nonneg_right (hc n (Nat.lt_succ_iff.1 (mem_range.1 hn))) (Nat.cast_nonneg _)
-    _ ≤ C.L ^ 4 * C.pointCount n (ℓ.Z n ∩ X) := by
-        rw [mul_assoc]
-        exact mul_le_mul_of_nonneg_left (by rw [mul_comm]; exact_mod_cast hcount) (by positivity)
-    _ = ((C.L ^ 4 * C.pointCount n (ℓ.Z n ∩ X) : ℕ) : ℝ) := by push_cast; ring
+    _ = w * (C.L ^ 4 * (C.rCubeCount n (ℓ.Z n ∩ X) * (C.M * C.R n) ^ 4)) := by ring
+    _ ≤ w * (C.L ^ 4 * C.pointCount n (ℓ.Z n ∩ X)) := by gcongr
+    _ = w * ((C.L ^ 4 * C.pointCount n (ℓ.Z n ∩ X) : ℕ) : ℝ) := by push_cast; ring
 
-/-- **`ω_A(X) ≤ e^{P(X)}` under [WL] `eq:attached-condition`** (the end of the proof of
-`lem:term-bound`, used in `lem:old-component`). -/
-theorem attachedWeight_le_exp_historyVolume {c : ℕ → ℝ}
-    (hc : ∀ n ≤ ord, c n ≤ C.L ^ 4 * (C.M * C.R n) ^ 4) (X : Finset (Site C.size)) :
-    ℓ.attachedWeight c X ≤ Real.exp (ℓ.historyVolume X) :=
-  Real.exp_le_exp.2 (attachedExponent_le_historyVolume hc X)
+/-- **`ω_A(X) ≤ e^{w P(X)}` if `C_{A,n} ≤ w L⁴ (M R_n)⁴`** for `n ≤ ord` and `w ≥ 0` (the end of
+the proof of [WL] `lem:term-bound`: the attached weight is at most `e^{C_w P(X)}`, the weight of
+`eq:attached-weight`). -/
+theorem attachedWeight_le_exp_mul_historyVolume {c : ℕ → ℝ} {w : ℝ} (hw : 0 ≤ w)
+    (hc : ∀ n ≤ ord, c n ≤ w * (C.L ^ 4 * (C.M * C.R n) ^ 4)) (X : Finset (Site C.size)) :
+    ℓ.attachedWeight c X ≤ Real.exp (w * ℓ.historyVolume X) :=
+  Real.exp_le_exp.2 (attachedExponent_le_mul_historyVolume hw hc X)
 
 end Label
 

@@ -341,11 +341,13 @@ masses and of the numerators of the two runs is at most the bound of the all-sma
 and that of the other young pairs (`sec:cauchy-proof`), plus the sums over the old pairs
 and the unmatched terms of run B (`cor:unmatched-old`, by `lem:old-component` in each run).
 Only the one-run estimates use the trivial masses. The resulting bound is relative to
-the sum `Z_A + Z_B` of the total masses. -/
-theorem abs_sub_add_norm_sub_le {m : ℕ} {B I CP δ r₀ r : ℝ}
-    (hTA : R.runA.TermBound B I) (hTB : R.runB.TermBound B I)
-    (hLA : R.runA.LargeFieldWeight CP δ) (hLB : R.runB.LargeFieldWeight CP δ) (hCP : 1 ≤ CP)
-    (h₀ : R.TrivialPairBound r₀) (hy : R.YoungPairBound m r) :
+the sum `Z_A + Z_B` of the total masses.  The constants are those of `lem:old-component`
+(`StoppingTerms.summable_and_tsum_indicator_norm_le`). -/
+theorem abs_sub_add_norm_sub_le {m : ℕ} {B I Cw Bh CP δ r₀ r : ℝ}
+    (hTA : R.runA.TermBound B I Cw) (hTB : R.runB.TermBound B I Cw)
+    (hLA : R.runA.LargeFieldWeight Bh δ) (hLB : R.runB.LargeFieldWeight Bh δ) (hCP : 1 ≤ CP)
+    (hBh : CP ≤ Bh) (hCw : CP + Cw ≤ Bh + 1) (h₀ : R.TrivialPairBound r₀)
+    (hy : R.YoungPairBound m r) :
     |R.runB.totalMass - R.runA.totalMass| + ‖R.runB.numerator - R.runA.numerator‖ ≤
       (r₀ + r + δ * (2 * oldComponentFactor B I CP (oldVolume m) +
         oldComponentFactor B I CP (unmatchedVolume K'))) *
@@ -355,23 +357,24 @@ theorem abs_sub_add_norm_sub_le {m : ℕ} {B I CP δ r₀ r : ℝ}
   have hm := R.matching_injective
   have hm₀ := R.matching_trivialTerm
   -- the old pairs and the unmatched terms, by `lem:old-component`
-  have hOA := R.runA.summable_and_tsum_indicator_norm_le hTA hLA hCP
+  have hOA := R.runA.summable_and_tsum_indicator_norm_le hTA hLA hCP hBh hCw
     (S := {R.runA.trivialTerm}ᶜ \ {ℓ | R.IsYoung m ℓ}) (p := oldVolume m) (fun h ↦ h.1 rfl)
     fun _ hℓ ↦ (R.exists_le_historyVolume_of_not_isYoung hℓ.2).1
-  have hOB := R.runB.summable_and_tsum_indicator_norm_le hTB hLB hCP
+  have hOB := R.runB.summable_and_tsum_indicator_norm_le hTB hLB hCP hBh hCw
     (S := R.matching '' ({R.runA.trivialTerm}ᶜ \ {ℓ | R.IsYoung m ℓ})) (p := oldVolume m)
     (fun ⟨ℓ, hℓ, he⟩ ↦ hℓ.1 (hm (he.trans hm₀.symm)))
     (by
       rintro _ ⟨ℓ, hℓ, rfl⟩
       exact (R.exists_le_historyVolume_of_not_isYoung hℓ.2).2)
-  have hU := R.runB.summable_and_tsum_indicator_norm_le hTB hLB hCP (S := (range R.matching)ᶜ)
-    (p := unmatchedVolume K') (fun h ↦ h ⟨_, hm₀⟩)
+  have hU := R.runB.summable_and_tsum_indicator_norm_le hTB hLB hCP hBh hCw
+    (S := (range R.matching)ᶜ) (p := unmatchedVolume K') (fun h ↦ h ⟨_, hm₀⟩)
     fun _ hℓ ↦ R.exists_le_historyVolume_of_notMem_range hℓ
   -- the masses and the numerators are absolutely summable
   have hsZ : ∀ {W L n} (T : StoppingTerms W L n), Summable fun ℓ ↦ ‖T.mass ℓ‖ := fun T ↦
     T.hasSum_mass.summable.congr fun ℓ ↦ (Real.norm_of_nonneg (mass_nonneg ℓ)).symm
-  have hsNA := R.runA.summable_norm_termNumerator hTA hLA hCP
-  have hsNB := R.runB.summable_norm_termNumerator hTB hLB hCP
+  have hCwBh : Cw ≤ Bh := by linarith
+  have hsNA := R.runA.summable_norm_termNumerator hTA hLA hCwBh
+  have hsNB := R.runB.summable_norm_termNumerator hTB hLB hCwBh
   have hdZ : Summable fun ℓ ↦ ‖R.runB.mass (R.matching ℓ) - R.runA.mass ℓ‖ :=
     (((hsZ _).comp_injective hm).add (hsZ _)).of_nonneg_of_le (fun _ ↦ norm_nonneg _)
       fun _ ↦ norm_sub_le _ _
@@ -408,9 +411,9 @@ theorem abs_sub_add_norm_sub_le {m : ℕ} {B I CP δ r₀ r : ℝ}
   -- Only the discarded terms still carry a factor of the trivial mass.
   have hA₀ := mass_le_totalMass (T := R.runA) R.runA.trivialTerm
   have hB₀ := mass_le_totalMass (T := R.runB) R.runB.trivialTerm
-  have hδo := mul_nonneg (hLA.nonneg (zero_le_one.trans hCP))
-    (oldComponentFactor_nonneg B I CP (oldVolume m))
-  have hδu := mul_nonneg (hLA.nonneg (zero_le_one.trans hCP))
+  have hδ := hLA.nonneg (zero_le_one.trans (hCP.trans hBh))
+  have hδo := mul_nonneg hδ (oldComponentFactor_nonneg B I CP (oldVolume m))
+  have hδu := mul_nonneg hδ
     (oldComponentFactor_nonneg B I CP (unmatchedVolume K'))
   have hZA := totalMass_nonneg (T := R.runA)
   have hZB := totalMass_nonneg (T := R.runB)
@@ -424,10 +427,11 @@ theorem abs_sub_add_norm_sub_le {m : ℕ} {B I CP δ r₀ r : ℝ}
 `W' = e^{E^B - E^A} N^B / Z^B` (`thm:stopping-identity`, `eq:constant-swap`), with the numerator
 bounds `|N| ≤ e^{B + I} (1 + δ_LF) Z` (`lem:term-bound`, `prop:large-field-weight`) and the
 two-run bound `abs_sub_add_norm_sub_le` relative to `Z_A + Z_B`. -/
-def toPhysicalQuotient {m : ℕ} {B I CP δ r₀ r η : ℝ}
-    (hTA : R.runA.TermBound B I) (hTB : R.runB.TermBound B I)
-    (hLA : R.runA.LargeFieldWeight CP δ) (hLB : R.runB.LargeFieldWeight CP δ) (hCP : 1 ≤ CP)
-    (h₀ : R.TrivialPairBound r₀) (hy : R.YoungPairBound m r) (hη : ‖R.constSwap‖ ≤ η) :
+def toPhysicalQuotient {m : ℕ} {B I Cw Bh CP δ r₀ r η : ℝ}
+    (hTA : R.runA.TermBound B I Cw) (hTB : R.runB.TermBound B I Cw)
+    (hLA : R.runA.LargeFieldWeight Bh δ) (hLB : R.runB.LargeFieldWeight Bh δ) (hCP : 1 ≤ CP)
+    (hBh : CP ≤ Bh) (hCw : CP + Cw ≤ Bh + 1) (h₀ : R.TrivialPairBound r₀)
+    (hy : R.YoungPairBound m r) (hη : ‖R.constSwap‖ ≤ η) :
     PhysicalQuotient W W' (Real.exp (B + I) * (1 + δ))
       (r₀ + r + δ * (2 * oldComponentFactor B I CP (oldVolume m) +
         oldComponentFactor B I CP (unmatchedVolume K'))) η where
@@ -445,9 +449,9 @@ def toPhysicalQuotient {m : ℕ} {B I CP δ r₀ r η : ℝ}
     refine R.eq_exp_constSwap_mul.trans
       ((congrArg (Complex.exp R.constSwap * ·) R.runB.eq_numerator_div).trans ?_)
     rw [Complex.real_smul, Complex.ofReal_inv, smul_eq_mul, div_eq_inv_mul]
-  norm_numA_le := R.runA.norm_numerator_le hTA hLA hCP
-  norm_numB_le := R.runB.norm_numerator_le hTB hLB hCP
-  abs_sub_add_norm_sub_le := R.abs_sub_add_norm_sub_le hTA hTB hLA hLB hCP h₀ hy
+  norm_numA_le := R.runA.norm_numerator_le hTA hLA (by linarith)
+  norm_numB_le := R.runB.norm_numerator_le hTB hLB (by linarith)
+  abs_sub_add_norm_sub_le := R.abs_sub_add_norm_sub_le hTA hTB hLA hLB hCP hBh hCw h₀ hy
   norm_constSwap_le := hη
 
 end TwoRunTerms
@@ -527,7 +531,8 @@ the estimate for the old volume `m + 1` (`ComparisonScales.oldComponentFactor_le
 
 The constants are fields, fixed for the sequence as in the source.  They are not yet tied to the
 quantities `StoppingQuantities.remainderSum`, `StoppingQuantities.insertionTotal`,
-`StoppingQuantities.largeFieldWeight` and `StoppingTermEstimates.historyConstant` of the stopping
+`StoppingQuantities.largeFieldWeight` and `StoppingTermEstimates.historyConstant`,
+`StoppingTermEstimates.weightConstant`, `StoppingTermEstimates.historyCoefficient` of the stopping
 step: in `RGConstruction.HasStoppingTermEstimates` these are existential for each torus size and
 level, and tying them is the next step of the statement.
 
@@ -559,15 +564,24 @@ structure TwoRunTermBounds (W : ℕ → ℂ) (L : ℕ) (stopStep : ℕ → ℕ) 
   largeFieldWeight : ℝ
   /-- `C_P ≥ 2` ([WL] `sec:large-field-weight`). -/
   two_le_historyConstant : 2 ≤ historyConstant
+  /-- The constant `C_w = C_fam + 1` of the attached weights ([WL] `eq:attached-weight`). -/
+  weightConstant : ℝ
+  /-- `C_w ≥ 1` ([WL] `eq:attached-weight`). -/
+  one_le_weightConstant : 1 ≤ weightConstant
+  /-- The coefficient `B_h` of the history volumes in [WL] `prop:large-field-weight`. -/
+  historyCoefficient : ℝ
+  /-- `B_h ≥ C_P + C_w + C_fam + 3` with `C_fam = C_w - 1` ([WL] `eq:attached-weight`). -/
+  add_le_historyCoefficient : historyConstant + 2 * weightConstant + 2 ≤ historyCoefficient
   /-- `e^{B_E + I_*} (1 + δ̄_LF) ≤ C`: the bound of `thm:uniform-bound` is at most `C`. -/
   exp_mul_le_const : Real.exp (remainderSum + insertionTotal) * (1 + largeFieldWeight) ≤ const
   /-- Matched terms with the pair bounds of [WL] `sec:cauchy-proof` at `⌊H/2⌋`,
   relative to the total masses, from the index `start` on. -/
   exists_twoRunTerms : ∀ K, start ≤ K →
     ∃ R : TwoRunTerms (W K) (W (K + 1)) L (stopStep K),
-      R.runA.TermBound remainderSum insertionTotal ∧ R.runB.TermBound remainderSum insertionTotal ∧
-      R.runA.LargeFieldWeight historyConstant largeFieldWeight ∧
-      R.runB.LargeFieldWeight historyConstant largeFieldWeight ∧
+      R.runA.TermBound remainderSum insertionTotal weightConstant ∧
+      R.runB.TermBound remainderSum insertionTotal weightConstant ∧
+      R.runA.LargeFieldWeight historyCoefficient largeFieldWeight ∧
+      R.runB.LargeFieldWeight historyCoefficient largeFieldWeight ∧
       R.TrivialPairBound (const * scales.cauchyRate decay ratio K) ∧
       R.YoungPairBound (scales.youngDepth K) (const * scales.cauchyRate decay ratio K) ∧
       ‖R.constSwap‖ ≤ const * scales.loopNumber K
@@ -579,6 +593,16 @@ variable {W : ℕ → ℂ} {L : ℕ} {stopStep : ℕ → ℕ} (B : TwoRunTermBou
 /-- `C_P ≥ 1`, the form in which `lem:term-bound` and `lem:old-component` use it. -/
 theorem one_le_historyConstant : 1 ≤ B.historyConstant :=
   one_le_two.trans B.two_le_historyConstant
+
+/-- `C_P ≤ B_h`, for the first bound of [WL] `lem:old-component`. -/
+theorem historyConstant_le_historyCoefficient : B.historyConstant ≤ B.historyCoefficient := by
+  linarith [B.one_le_weightConstant, B.add_le_historyCoefficient]
+
+/-- `C_P + C_w ≤ B_h + 1`, for the second bound of [WL] `lem:old-component`
+(`B_h - C_w ≥ C_P`). -/
+theorem historyConstant_add_weightConstant_le :
+    B.historyConstant + B.weightConstant ≤ B.historyCoefficient + 1 := by
+  linarith [B.one_le_weightConstant, B.add_le_historyCoefficient]
 
 /-- The constant `C` is nonnegative, if `δ̄_LF ≥ 0`. -/
 theorem const_nonneg (hδ : 0 ≤ B.largeFieldWeight) : 0 ≤ B.const :=
@@ -602,13 +626,15 @@ def toTwoRunBounds (k : ℕ) (hk : ∀ K, k ≤ K → B.scales.youngDepth K ≤ 
   physicalQuotient K hK := by
     obtain ⟨R, hTA, hTB, hLA, hLB, h₀, hy, hη⟩ :=
       B.exists_twoRunTerms K (le_trans (le_max_left _ _) hK)
-    have hδ := hLA.nonneg (zero_le_one.trans B.one_le_historyConstant)
+    have hδ := hLA.nonneg
+      (zero_le_one.trans (B.one_le_historyConstant.trans B.historyConstant_le_historyCoefficient))
     have hC := B.const_nonneg hδ
     let c := min B.decay ((B.historyConstant - 1) / 2)
     have hconst : B.const ≤ 2 * B.const +
         3 * B.largeFieldWeight * (1 + Real.exp (B.remainderSum + B.insertionTotal)) :=
       le_add_of_le_of_nonneg (by linarith) (by positivity)
-    refine ⟨(R.toPhysicalQuotient hTA hTB hLA hLB B.one_le_historyConstant h₀ hy hη).mono
+    refine ⟨(R.toPhysicalQuotient hTA hTB hLA hLB B.one_le_historyConstant
+      B.historyConstant_le_historyCoefficient B.historyConstant_add_weightConstant_le h₀ hy hη).mono
       (B.exp_mul_le_const.trans hconst) ?_
       (mul_le_mul_of_nonneg_right hconst (B.scales.loopNumber_nonneg K))⟩
     have hrate : B.const * B.scales.cauchyRate B.decay B.ratio K ≤

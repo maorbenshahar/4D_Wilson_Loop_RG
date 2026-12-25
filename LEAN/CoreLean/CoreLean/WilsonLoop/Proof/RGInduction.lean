@@ -192,8 +192,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   --   conservation of the total mass; `stoppingValue_eq_of_isFlow` does the numerator);
   -- * the terms `T` of `exists_stoppingTerms` pinned to `stoppingTerms` (they are existential now);
   -- * the form of the loop on `ℓ₀`: the leading words of `sec:coarse-loop`, `E_const`, `Q`
-  --   (`def:dressed-loop`, `thm:inductive-step`), and the constants `C_{A,n}` of the attached
-  --   weights (to be brought to `ω_A = e^{C_w P(X)}`, `eq:attached-weight`);
+  --   (`def:dressed-loop`, `thm:inductive-step`), and the costs `C_{A,n} ≤ C_w L⁴ (M R_n)⁴` of the
+  --   attached weights (`eq:attached-weight`, `eq:attached-condition`);
   -- * the estimates `TermBound`, `LargeFieldWeight` and `LeadingWordBound` for these terms.
   have _ := @TermExpansion.hasSum_weight_smul_expect.{0, 0, 0, 0}
   have _ := @ParameterConstants.TubeSetting.stoppingTermsOfRun
@@ -204,8 +204,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- input of the bound of the leading words on `ℓ₀`, `StoppingTerms.LeadingWordBound`.
   have _ := @LatticeBox.norm_character_hol_sub_one_le
   -- Item 7: the history volumes and the attached weights of the components are defined from the
-  -- labels of the terms, and `1 ≤ ω_A(X) ≤ e^{P(X)}` follows from eq:attached-condition (the end of
-  -- the proof of lem:term-bound), so that `TermBound` keeps only the analytic bounds.
+  -- labels of the terms, and `1 ≤ ω_A(X) ≤ e^{C_w P(X)}` follows from `C_{A,n} ≤ C_w L⁴ (M R_n)⁴`
+  -- (eq:attached-weight, the end of the proof of lem:term-bound), so that `TermBound` keeps only
+  -- the analytic bounds and this condition on the costs.
   -- (β) prop:construction-admissible: the cubes, thresholds, radii and depth of a tube form an
   -- admissible system of the Core for every history, the system on which the densities `ϱ^h_n` of
   -- def:construction (`Density.step`, the `𝐑`-operation, the history densities) are to be built.
