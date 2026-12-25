@@ -1439,6 +1439,7 @@ public import CoreLean.WilsonLoop.Core.StepRegionDistance
 public import CoreLean.WilsonLoop.Core.StepRegionWeight
 public import CoreLean.WilsonLoop.Core.StepRegions
 public import CoreLean.WilsonLoop.Core.StepRemainderAnalytic
+public import CoreLean.WilsonLoop.Core.StepRunInvariance
 public import CoreLean.WilsonLoop.Core.StepSeqLayers
 public import CoreLean.WilsonLoop.Core.StepSetting
 public import CoreLean.WilsonLoop.Core.StepStencil
@@ -2490,6 +2491,7 @@ public import CoreLean.WilsonLoop.Proof.RefineLift
 public import CoreLean.WilsonLoop.Proof.ReflectionPositivity
 public import CoreLean.WilsonLoop.Proof.RunDataExist
 public import CoreLean.WilsonLoop.Proof.RunFamily
+public import CoreLean.WilsonLoop.Proof.RunGaugeAction
 public import CoreLean.WilsonLoop.Proof.RunLabels
 public import CoreLean.WilsonLoop.Proof.RunNumbers
 public import CoreLean.WilsonLoop.Proof.RunOuterVariables
