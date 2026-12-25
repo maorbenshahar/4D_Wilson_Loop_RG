@@ -95,17 +95,6 @@ theorem norm_straightRows_le : ‖D.straightRows n hn B‖ ≤ ‖B‖ :=
     · rw [straightRows_of_not_isCrossing h, norm_zero]
       exact norm_nonneg _
 
-/-- The two ends of a bond of `T^{(j)}`, `j ≤ k`, are different points. -/
-theorem _root_.CoreLean.WilsonLoop.Scales.add_unit_ne {S : Scales} {j : ℕ} (hj : j ≤ S.k)
-    (y : Site (S.cellNum j)) (μ : Fin 4) : y + unit _ μ ≠ y := fun h ↦ by
-  have hj' : 1 < S.cellNum j := by
-    have h₁ := S.two_mul_L_add_two_le hj
-    by_contra h₂
-    have h₃ := Nat.mul_le_mul_left S.L (not_lt.1 h₂)
-    omega
-  have : Fact (1 < S.cellNum j) := ⟨hj'⟩
-  simpa [unit] using congrFun h μ
-
 /-- The bonds of the layer `n` lie between two cells of `T^{(n)}`, and their cell is their first
 end. -/
 theorem lbondCell_toLBond {b : Fin 4 × Site (S.cellNum n)} (hb : b ∈ D.layerBonds n hn) :
@@ -117,7 +106,7 @@ theorem lbondCell_toLBond {b : Fin 4 × Site (S.cellNum n)} (hb : b ∈ D.layerB
     exact hc _
   refine ⟨hs, ?_⟩
   rw [IsCrossing, hs, lbondSite_toLBond]
-  exact fun h ↦ S.add_unit_ne hn b.2 b.1 (h.trans (hc _)).symm
+  exact fun h ↦ add_unit_ne (S.two_le_cellNum _) b.2 b.1 (h.trans (hc _)).symm
 
 /-- On the layer `n` the rows are the field. -/
 theorem straightRows_toLBond (B : Fin 4 × Site (S.cellNum n) → Mat)

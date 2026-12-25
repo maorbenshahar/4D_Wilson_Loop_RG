@@ -90,17 +90,6 @@ def pairAverageExponent (hG : G.LieInput) (hn : n ≤ C.k)
     s → G.lieCSubmodule hG :=
   projL hG fun b ↦ C.averageExponent n hn U.toConfig ((C.spacing 0 : ℂ) • A) b.1
 
-/-- The plaquettes in a union of cells of `T^{(n)}` bound those on the blocks of its bonds. -/
-theorem Scales.PlaqLeOnBlocks.of_forall_mem_plaquettesIn {S : Scales} {hn : n ≤ S.k}
-    {X : Finset (Site S.size)} (hX : (S.cells n hn).IsUnion X) {U : GField G S.size} {α : ℝ}
-    (hα : 0 ≤ α) (hU : ∀ p ∈ plaquettesIn X,
-      (plaqDev U p : ℝ) ≤ α * (S.spacing 0 / S.spacing n) ^ 2) {b : Fin 4 × Site (S.cellNum n)}
-    (hb : b ∈ S.bondsWithin n hn X) : S.PlaqLeOnBlocks hn b U α := by
-  have hbX := Scales.bondCells_subset _ hn hX (Scales.mem_bondsWithin.1 hb).1
-    (Scales.mem_bondsWithin.1 hb).2
-  exact (Scales.plaqLeOnBlocks_iff_forall_mem_plaquettesIn hα).2 fun p hp ↦
-    hU p (mem_plaquettesIn.2 ⟨(mem_plaquettesIn.1 hp).1, (mem_plaquettesIn.1 hp).2.trans hbX⟩)
-
 variable [NeZero N] [CompactSpace G.carrier]
 
 /-- **The averages of the configuration of a representative** (Core, `prop:box-denominator`, "The

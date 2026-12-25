@@ -37,17 +37,6 @@ namespace CoreLean.WilsonLoop
 
 open GaugeGroup GaugeGroup.LieSpace RetainedVariational
 
-/-- The variation by `0` does not change the field. -/
-theorem GField.vary_zero_left {N m : ℕ} {G : GaugeGroup N} (T : Finset (Fin 4 × Site m)) (t : ℝ)
-    (V : GField G m) : GField.vary T (fun _ ↦ ⟨0, G.zero_mem_lie⟩) t V = V := by
-  funext μ x
-  by_cases h : (μ, x) ∈ T
-  · rw [GField.vary_of_mem _ _ _ h]
-    refine (congrArg (· * V μ x) (Subtype.ext ?_)).trans (one_mul _)
-    rw [GaugeGroup.coe_oneParam, smul_zero]
-    exact Units.ext (by simp)
-  · exact GField.vary_of_notMem _ _ _ h
-
 variable {N : ℕ} {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier] {C : CubeSystem}
   {P : CubeTestParams C G} {𝔱 : TransportRule G C.toScales} {n : ℕ} {hn : n ≤ C.k}
   {Z Λ : Finset (Site C.size)} {m R₁ : ℕ} {V₀ V : GField G (C.cellNum n)}
@@ -136,7 +125,7 @@ theorem freeDataProperty (h : P.IsFreeDataAction 𝔱 n hn Z Λ m R₁ V α r Cg
         ⟨hcrit₀, fun b hb ↦ boxField_apply_of_mem_entryBonds hb⟩
     refine ⟨fun c ↦ ⟨_, LieSpace.val_mem (glueLie b₀ (fun _ : C.outerBonds n hn Z Λ ↦
       (⟨0, G.zero_mem_lie⟩ : G.lie)) c)⟩, fun c ↦ hsize b₀ hb₀ c, e.trans ?_⟩
-    exact boxField_eq_vary.trans (congrArg _ (GField.vary_zero_left _ _ _))
+    exact boxField_eq_vary.trans (congrArg _ (GField.vary_zero_left _ _))
   · rw [horb₀] at hW
     obtain ⟨u, -, rfl⟩ := Scales.mem_boxOrbit_iff.1 hW
     exact (Scales.plaqSmallOn_smul_iff u).2

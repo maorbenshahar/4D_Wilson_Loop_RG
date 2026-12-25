@@ -137,7 +137,7 @@ theorem MinimiserConstants.exists_box_hessian_of_plaqSmallOn [ConnectedSpace G.c
   have hs : 1 ≤ 2 * (1600 * (C.M : ℝ)) ^ 5 :=
     one_le_mul_of_one_le_of_one_le one_le_two (one_le_pow₀ (by linarith))
   refine ⟨hupper C hCL heMc hM₂ 𝔱 n ℓ.ord_le _ _ hZ V ε hV hs₁ hε _ hs hs₂, fun R δ hδ ↦ ?_⟩
-  refine le_trans (le_of_eq ?_) (le_re_of_norm_sub_le (H _ hs hs₂ δ)
+  refine le_trans (le_of_eq ?_) (Complex.sub_le_re_of_norm_sub_le (H _ hs hs₂ δ)
     (hpure C hCL heMc hM₂ n ℓ P X hX w hw R δ hδ))
   field_simp
   ring

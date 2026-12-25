@@ -109,12 +109,6 @@ theorem containsBondsAt_bondsMeeting (Λ : Finset (Site S.size)) :
       (↑((S.cells n hn).pointsIn Λ) : Set (S.cells n hn).Idx) :=
   fun _ hb ↦ notMem_pointsIn_of_notMem_bondsMeeting hb
 
-/-- The plaquettes of a field in `Z` are gauge invariant. -/
-theorem plaqSmallOn_smul_iff {Z : Finset (Site S.size)} {s : ℝ}
-    (u : GaugeTransform G.carrier (S.cellNum n)) {V : GField G (S.cellNum n)} :
-    S.PlaqSmallOn n hn Z s (u • V) ↔ S.PlaqSmallOn n hn Z s V :=
-  forall₂_congr fun p _ ↦ iff_of_eq (congrArg (fun t : NNReal ↦ (t : ℝ) ≤ s) (plaqDev_gauge V u p))
-
 /-- **A gauge transformation carries the small extensions of `V` to those of `V^u`.** -/
 theorem smul_mem_smallExtensions_smul_iff {Z Λ : Finset (Site S.size)} {s : ℝ}
     (u : GaugeTransform G.carrier (S.cellNum n)) {V W : GField G (S.cellNum n)} :

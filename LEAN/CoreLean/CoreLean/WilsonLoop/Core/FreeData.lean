@@ -293,6 +293,23 @@ theorem plaqSmallOn_iff {Z : Finset (Site S.size)} {s : ℝ} {V : GField G (S.ce
   rw [mem_plaquettesIn, and_imp]
   exact imp_congr_right fun _ ↦ imp_congr plaqCorners_subset_pointsIn_iff Iff.rfl
 
+/-- The bound of the plaquettes of a field in `Z` is gauge invariant. -/
+theorem plaqSmallOn_smul_iff {Z : Finset (Site S.size)} {s : ℝ}
+    (u : GaugeTransform G.carrier (S.cellNum n)) {V : GField G (S.cellNum n)} :
+    S.PlaqSmallOn n hn Z s (u • V) ↔ S.PlaqSmallOn n hn Z s V :=
+  forall₂_congr fun p _ ↦ iff_of_eq (congrArg (fun t : NNReal ↦ (t : ℝ) ≤ s) (plaqDev_gauge V u p))
+
+/-- **The averages of the order `n` of a gauge field with plaquettes at most `α₀ (a₀/a_n)²` in `X`
+have plaquettes at most `2 α₀`** (Core `prop:regular-averages`(ii)), on a union `X` of cells. -/
+theorem plaqSmallOn_fieldAverage [CompactSpace G.carrier] [NeZero N] {r : ℝ}
+    (hr : G.IsLogRadius r) (hn : n ≤ S.k) {X : Finset (Site S.size)}
+    (hX : (S.cells n hn).IsUnion X) {α₀ : ℝ} (hα₀ : 0 ≤ α₀) (hα : α₀ ≤ regAvgSmallConst G r S.L)
+    {U : GField G S.size}
+    (hU : ∀ p ∈ plaquettesIn X, (plaqDev U p : ℝ) ≤ α₀ * (S.spacing 0 / S.spacing n) ^ 2) :
+    S.PlaqSmallOn n hn X (2 * α₀) (fieldAverage S hr n hn U) :=
+  plaqSmallOn_iff.2 fun p _ hp ↦ plaqDev_fieldAverage_le_two_mul_of_cells S hr hn hX le_rfl
+    hα₀ hα (fun _ _ _ hx ↦ plaqDev_le_of_forall_mem_plaquettesIn (by positivity) hU hx) p hp
+
 /-! ### The gauge transformations of the points of a box -/
 
 variable (S n hn G)

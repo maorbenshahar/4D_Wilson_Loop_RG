@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.FreeDataHessian
 public import CoreLean.WilsonLoop.Core.FreeHessianComparison
 public import CoreLean.WilsonLoop.Core.FreeHessianGauge
 public import CoreLean.WilsonLoop.Core.MinimiserRegime
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Norm
 
 /-!
 # The second derivative on the fields of the box
@@ -88,14 +89,6 @@ theorem DomainSeq.norm_dataActionBracket_sub_le {S : Scales} {e : ℕ} {he : e �
   exact (dataActionForm_sub_dataActionForm (S := D.toSeqDom) hG ΩD _ _ _ _ _).trans
     (congrArg₂ (· - ·) (h.freeHessianPairing_one hΩ hm (by exact_mod_cast hRM) hW _).symm
       (freeHessianPairing_zero (S := D.toSeqDom) _ _ _ _ _ _).symm)
-
-/-- The bound below at the pure gauge and the comparison give the bound at the background (Core
-`lem:free-hessian`, `prop:box-denominator`). -/
-theorem le_re_of_norm_sub_le {q q₀ : ℂ} {a b : ℝ} (h : ‖q - q₀‖ ≤ b) (h₀ : a ≤ q₀.re) :
-    a - b ≤ q.re := by
-  have := (abs_le.mp ((Complex.abs_re_le_norm _).trans h)).1
-  rw [Complex.sub_re] at this
-  linarith
 
 namespace CubeTestParams
 
@@ -273,7 +266,8 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isHessianComparisonNumbers
     P.isWide_retainedSupportInner_freeSeq (by omega) hR K.M₁_pos hcol hM₂ hZ
   have hO := hk.minimiserHyp_freeSeq (C := C) rfl heMc hMK' hM₂ hn hZ
   obtain ⟨u, hu⟩ := h.exists_smul_eq_one_on_axialTree V
-  obtain ⟨_, _, hb'⟩ := Hbase eMc hMK hϱ C rfl heMc hM₂ 𝔱 n hn Z Λ h _ ε (hV.smul u) hu hs₁ hε
+  obtain ⟨_, _, hb'⟩ := Hbase eMc hMK hϱ C rfl heMc hM₂ 𝔱 n hn Z Λ h _ ε
+    ((Scales.plaqSmallOn_smul_iff u).2 hV) hu hs₁ hε
   obtain ⟨w, A₀, hb⟩ :=
     h.exists_isFreeHessianBase_of_smul (P := P) hO hV (hε.trans hea) u hb'
   have hε₀ := h.plaqSmallOn_nonneg hV
@@ -339,7 +333,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_free_hessian [ConnectedSpace G.
     rw [mul_inv, mul_inv 8]
     ring
   rw [hsplit, mul_assoc] at hpure
-  have := le_re_of_norm_sub_le hdiff hpure
+  have := Complex.sub_le_re_of_norm_sub_le hdiff hpure
   linarith
 
 end CoreLean.WilsonLoop

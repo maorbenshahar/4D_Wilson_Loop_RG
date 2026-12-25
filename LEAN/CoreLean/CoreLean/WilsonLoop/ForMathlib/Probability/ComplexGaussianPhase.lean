@@ -1,8 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SymmetricEigenspaces
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.ComplexDiagonal
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 public import Mathlib.MeasureTheory.Integral.Pi
@@ -13,10 +12,10 @@ public import Mathlib.MeasureTheory.Integral.Pi
 For a symmetric complex form `Q` on a finite-dimensional real space with positive definite real
 part, `det(Q/2π)^{1/2} = (∫ e^{-Q(x, x)/2} dx)⁻¹` (`ProbabilityTheory.complexGaussianRoot`) is the
 root which is continuous in `Q` and positive at the real forms.  In a basis which is orthonormal
-for `Re Q` and orthogonal for `Im Q` the form is diagonal with the entries `1 + i t_k`, so that the
-root is a positive multiple of `∏_k (1 + i t_k)^{1/2}`, with the principal roots, and its argument
-is at most `½ ∑_k |t_k|`.  Hence, if `|Im Q(x, x)| ≤ τ Re Q(x, x)`, the argument of the root is at
-most `½ τ dim E`.
+for `Re Q` and orthogonal for `Im Q` the form is diagonal with the entries `1 + i t_k`
+(`ContinuousLinearMap.IsSymmForm.exists_basis_diagonal`), so that the root is a positive multiple
+of `∏_k (1 + i t_k)^{1/2}`, with the principal roots, and its argument is at most `½ ∑_k |t_k|`.
+Hence, if `|Im Q(x, x)| ≤ τ Re Q(x, x)`, the argument of the root is at most `½ τ dim E`.
 
 The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `prop:box-denominator`, "The extension") uses
 this for the Gaussian integral of the box at a complex background, where `Q` is a small
@@ -24,8 +23,6 @@ perturbation of a real form.
 
 ## Main statements
 
-* `ContinuousLinearMap.IsSymmForm.exists_basis_diagonal`: a basis in which `Q` is diagonal with the
-  entries `1 + i t_k`.
 * `ProbabilityTheory.exists_complexGaussianRoot_eq_norm_mul_cexp`,
   `ProbabilityTheory.abs_arg_complexGaussianRoot_le`: the bound of the argument of the root.
 * `Complex.abs_im_le_mul_re_of_norm_sub_ofReal_le`: a complex number near a real number `m ≥ κ s`
@@ -79,52 +76,6 @@ theorem abs_im_le_mul_re_of_norm_sub_ofReal_le {z : ℂ} {m s κ η : ℝ} (hκ 
     _ ≤ 2 * η / κ * z.re := by gcongr
 
 end Complex
-
-/-! ### The diagonal form -/
-
-namespace ContinuousLinearMap
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  {Q : E →L[ℝ] E →L[ℝ] ℂ}
-
-/-- **A symmetric complex form with positive definite real part is diagonal in a real basis**, with
-the entries `1 + i t_k`: the basis is orthonormal for `Re Q` and orthogonal for `Im Q` (the spectral
-theorem for `(Re Q)⁻¹ Im Q`). -/
-theorem IsSymmForm.exists_basis_diagonal (hs : Q.IsSymmForm) (hp : Q.IsRePosDef) :
-    ∃ (b : Basis (Fin (finrank ℝ E)) ℝ E) (t : Fin (finrank ℝ E) → ℝ),
-      ∀ i j, Q (b i) (b j) = if i = j then 1 + t i * I else 0 := by
-  let R : LinearMap.BilinForm ℝ E := QuadraticMap.associated Q.reForm
-  let J : LinearMap.BilinForm ℝ E := (compL ℝ E ℂ ℝ imCLM ∘L Q).toBilinForm
-  have hR : ∀ x y, R x y = (Q x y).re := hs.associated_reForm
-  have hJ : ∀ x y, J x y = (Q x y).im := fun _ _ ↦ rfl
-  have hRs : R.IsSymm := ⟨QuadraticMap.associated_isSymm ℝ Q.reForm⟩
-  have hRp : R.toQuadraticMap.PosDef := by
-    rw [QuadraticMap.toQuadraticMap_associated]
-    exact hp.posDef_reForm
-  have hRn : R.Nondegenerate := hp.posDef_reForm.nondegenerate_associated
-  -- the map `T = (Re Q)⁻¹ Im Q`, self-adjoint for `Re Q`
-  let T : E →ₗ[ℝ] E := (R.toDual hRn).symm ∘ₗ J
-  have hT : ∀ x y, R (T x) y = J x y := fun x y ↦
-    LinearMap.BilinForm.apply_toDual_symm_apply (hB := hRn) _ _
-  obtain ⟨m, v, t, hv, hvo, hvs⟩ := LinearMap.IsSelfAdjoint.exists_orthonormal_eigenbasis hRs hRp
-    (T := T) fun x y ↦ by rw [hT, hR, hs, ← hR, hT, hJ, hJ, hs]
-  have hli : LinearIndependent ℝ v := by
-    refine Fintype.linearIndependent_iff.2 fun g hg i ↦ ?_
-    simpa [hvo] using congrArg (R (v i)) hg
-  have hsp : ⊤ ≤ Submodule.span ℝ (Set.range v) := fun x _ ↦ by
-    rw [← hvs x]
-    exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _
-      (Submodule.subset_span (Set.mem_range_self i))
-  let b := Basis.mk hli hsp
-  obtain rfl : finrank ℝ E = m := by rw [finrank_eq_card_basis b, Fintype.card_fin]
-  refine ⟨b, t, fun i j ↦ ?_⟩
-  have h₁ : (Q (v i) (v j)).re = if i = j then 1 else 0 := (hR _ _).symm.trans (hvo i j)
-  have h₂ : (Q (v i) (v j)).im = t i * if i = j then 1 else 0 := by
-    rw [← hvo i j, ← hJ, ← hT, hv, LinearMap.map_smul₂, smul_eq_mul]
-  rw [Basis.mk_apply, Basis.mk_apply]
-  split_ifs at h₁ h₂ ⊢ <;> apply Complex.ext <;> simp [h₁, h₂]
-
-end ContinuousLinearMap
 
 /-! ### The argument of the root -/
 
