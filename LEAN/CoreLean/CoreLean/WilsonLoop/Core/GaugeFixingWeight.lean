@@ -411,9 +411,10 @@ theorem norm_val_le_pi (hr : IsHaarDensityRadius hG r) {X : GaugeGroup.LieSpace 
 omit [CompactSpace G.carrier] in
 /-- For `ε ≤ 2r_σ/π`, the ball `‖X‖ < πε/2` lies in the ball `‖X‖ ≤ r_σ`. -/
 theorem norm_val_le_of_lt {ε : ℝ} (hε : ε ≤ 2 * r / Real.pi) {X : GaugeGroup.LieSpace hG}
-    (hX : ‖GaugeGroup.LieSpace.val X‖ < Real.pi * ε / 2) : ‖GaugeGroup.LieSpace.val X‖ ≤ r := by
+    (hX : X ∈ GaugeGroup.LieSpace.opBall hG (Real.pi * ε / 2)) :
+    ‖GaugeGroup.LieSpace.val X‖ ≤ r := by
   rw [le_div_iff₀ Real.pi_pos] at hε
-  linarith
+  linarith [GaugeGroup.LieSpace.mem_opBall.1 hX]
 
 end IsHaarDensityRadius
 
@@ -433,10 +434,10 @@ theorem gaugeNormalisation_ge_of_le [NeZero N] (hrσ : IsHaarDensityRadius hG r�
         g ^ Module.finrank ℝ (GaugeGroup.LieSpace hG) ≤
       gaugeNormalisation G g ε := by
   have hε₀ : 0 < ε := hg.trans_le hgε
-  set S := {X : GaugeGroup.LieSpace hG | ‖GaugeGroup.LieSpace.val X‖ < g}
+  set S := GaugeGroup.LieSpace.opBall hG g
   have hSr (X) (hX : X ∈ S) : ‖GaugeGroup.LieSpace.val X‖ ≤ rσ := hX.le.trans hgr
   have hSB : S ⊆ chartBall hG := fun X hX ↦ hrσ.mem_chartBall (hSr X hX)
-  have hS := GaugeGroup.LieSpace.measurableSet_setOf_norm_val_lt (hG := hG) g
+  have hS := GaugeGroup.LieSpace.measurableSet_opBall (hG := hG) g
   have hT := measurableSet_image_expChart hS hSB
   -- on `e^{iS}` the integrand of `z(g, ε)` is at least `e^{-1/2}`
   have hlow : (GaugeGroup.LieSpace.expChart '' S).indicator (fun _ ↦ Real.exp (-(1 / 2))) ≤
@@ -459,7 +460,7 @@ theorem gaugeNormalisation_ge_of_le [NeZero N] (hrσ : IsHaarDensityRadius hG r�
     (Integrable.of_integral_ne_zero (gaugeNormalisation_pos G g hε₀).ne') hlow)
   rw [integral_indicator_const _ hT, smul_eq_mul, measureReal_def]
   -- the Haar measure of `e^{iS}` is at least `σ₀/2` times the volume of `S`
-  have hH := (mul_le_mul_right (GaugeGroup.LieSpace.le_volume_setOf_norm_val_lt hg) _).trans
+  have hH := (mul_le_mul_right (GaugeGroup.LieSpace.le_volume_opBall hg) _).trans
     (le_haar_image_expChart hS hSB (c := haarDensityZero hG / 2) fun X hX ↦
       hrσ.half_le X (hSr X hX))
   have hσ₀ := haarDensityZero_pos hG
@@ -509,11 +510,11 @@ theorem gaugeNormalisation_le [NeZero N] (hrG : G.IsLogRadius rG) (hrσ : IsHaar
         g ^ Module.finrank ℝ (GaugeGroup.LieSpace hG) := by
   have hε₀ : 0 < ε := hg.trans_le hgε
   have hσ₀ := haarDensityZero_pos hG
-  set S := {X : GaugeGroup.LieSpace hG | ‖GaugeGroup.LieSpace.val X‖ < Real.pi * ε / 2}
+  set S := GaugeGroup.LieSpace.opBall hG (Real.pi * ε / 2)
   have hSr (X) (hX : X ∈ S) : ‖GaugeGroup.LieSpace.val X‖ ≤ rσ :=
     IsHaarDensityRadius.norm_val_le_of_lt (hε.trans (min_le_right _ _)) hX
   have hSB : S ⊆ chartBall hG := fun X hX ↦ hrσ.mem_chartBall (hSr X hX)
-  have hS := GaugeGroup.LieSpace.measurableSet_setOf_norm_val_lt (hG := hG) (Real.pi * ε / 2)
+  have hS := GaugeGroup.LieSpace.measurableSet_opBall (hG := hG) (Real.pi * ε / 2)
   set b := 2 / (Real.pi * g) ^ 2
   have hb : 0 < b := by positivity
   set h : G.carrier → ℝ := fun v ↦ Real.exp (-(1 / g ^ 2) * (1 - (ntr ((v : GLN) : Mat)).re))
@@ -576,16 +577,16 @@ theorem gaugeBallVolume_le (hrG : G.IsLogRadius rG) (hrσ : IsHaarDensityRadius 
     gaugeBallVolume G ε ≤
       2 * haarDensityZero hG * (volume (Metric.ball (0 : GaugeGroup.LieSpace hG) 1)).toReal *
         (Real.pi * ε / 2) ^ Module.finrank ℝ (GaugeGroup.LieSpace hG) := by
-  set S := {X : GaugeGroup.LieSpace hG | ‖GaugeGroup.LieSpace.val X‖ < Real.pi * ε / 2}
+  set S := GaugeGroup.LieSpace.opBall hG (Real.pi * ε / 2)
   have hSr (X) (hX : X ∈ S) : ‖GaugeGroup.LieSpace.val X‖ ≤ rσ :=
     IsHaarDensityRadius.norm_val_le_of_lt (hε.trans (min_le_right _ _)) hX
   have hSB : S ⊆ chartBall hG := fun X hX ↦ hrσ.mem_chartBall (hSr X hX)
   -- `{‖v - id‖ < ε} ⊆ e^{iS}`, on which the density is at most `2σ₀`
   have h := (measure_mono (gaugeBall_subset_image_expChart (hG := hG) hrG
     (hε.trans (min_le_left _ _)))).trans ((haar_image_expChart_le
-      (GaugeGroup.LieSpace.measurableSet_setOf_norm_val_lt _) hSB
+      (GaugeGroup.LieSpace.measurableSet_opBall _) hSB
       fun X hX ↦ hrσ.le_two_mul X (hSr X hX)).trans
-    (mul_le_mul_right (GaugeGroup.LieSpace.volume_setOf_norm_val_lt_le _) _))
+    (mul_le_mul_right (GaugeGroup.LieSpace.volume_opBall_le _) _))
   have hσ₀ := haarDensityZero_pos hG
   have h' := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
     (ENNReal.mul_ne_top ENNReal.ofReal_ne_top measure_ball_lt_top.ne)) h
