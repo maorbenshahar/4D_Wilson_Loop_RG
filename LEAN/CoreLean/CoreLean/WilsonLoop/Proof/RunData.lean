@@ -63,6 +63,14 @@ terms which it carries.  The densities of a history of a tube are `Proof/History
   Neither happens along the run of a history of a tube
   (`ParameterConstants.TubeSetting.exists_isConstruction_historyDensity`,
   `ParameterConstants.TubeSetting.hasROperationData_historyDensity`).
+* **The first class is not summed.**  The terms of `RunData.next` are those of `𝐑ϱ` as
+  `def:r-operation` writes it, one for every term of `ϱ` and all sets `𝒳₁ ⊆ 𝒳`, each with the first
+  class integrated out.  The density which `thm:inductive` of the Core carries to the next order has
+  fewer terms: the exponentiation (the proof of `thm:r-operation`(iii), (iv)) sums the terms with
+  components of the first class into those with `𝒳₁ = ∅`.  The two are different families of terms
+  of one measure.  The summed density is not formalised.  The bounds along the induction
+  (`prop:summed-factors`, `lem:operation-seeds`(iii)) are for it.  See `Core/OldOperationMarks.lean`
+  for the indices.
 
 ## References
 

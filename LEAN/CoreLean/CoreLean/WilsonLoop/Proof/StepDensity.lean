@@ -105,6 +105,9 @@ construction (`RunData`): they are interfaces to the Core's sections "The Step o
   construction (`RunData.stepData`), not the Core's average `T`; the operation is `RunData.next`
   (`Density.rCoreMeanOn` of the integrals over the old fields), which rests on ledger #2520, #2521
   and #2526 and drops the terms without integrals over the old fields (none exist by (i)).
+  Its terms are those of `𝐑ϱ` before the exponentiation sums the first class; the conclusions
+  `thm:r-operation`(iii), (iv) are about the terms after this sum (`Proof/RunData.lean`,
+  implementation notes).
 
 ## References
 

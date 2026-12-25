@@ -39,6 +39,10 @@ first class, and its orientation `r_X`.
   `Density.rCoreMeanOn` are indexed by the orientations of all the components which the operation
   may treat, the mean over `r` being taken term by term, so `r_X` is recorded in every case;
   otherwise different terms would have the same index.
+* **The components of the first class** keep their marks, as in `lem:operation-gluing`: `𝐑ϱ` has a
+  term for every term of `ϱ` and every choice, and these would have the same index otherwise.  The
+  density after the exponentiation (`thm:r-operation`(iii), (iv)) has other terms, whose index is
+  this one with `𝒳₁ = ∅` (`Core/OldOperationMarks.lean`, implementation notes).
 
 ## References
 

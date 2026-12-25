@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ConnectedRefinement
-public import CoreLean.WilsonLoop.Core.DensitySeeds
+public import CoreLean.WilsonLoop.Core.MarkedOldComponents
 public import CoreLean.WilsonLoop.Core.SeedData
 
 /-!
@@ -27,8 +27,9 @@ marks, their bodies, and the families which may be put into `t₀` satisfy the c
 ## Implementation notes
 
 * **Finite marks.**  The Core's marks are a finite set, which makes the seeds a finite set.
-* **The set `𝒮`** of the seeds with the condition (iv) of `def:treated-components` is an argument
-  which the caller fixes, as in `HistoryIndexing.IsSeedTerm`.
+* **The condition (iv)** of `def:treated-components` is that of the operation of the construction:
+  the seeds are the components on which it acts (`Density.markedOldComponents`) with their marks,
+  and the set `𝒮` of `HistoryIndexing.IsSeedTerm` is `CubeSystem.HistorySeed.oldSeeds`.
 
 ## References
 
@@ -52,14 +53,6 @@ namespace CubeSystem.HistorySeed
 
 variable {C : CubeSystem} {n : ℕ} {hn : n ≤ C.k} {A : Type*}
 
-/-- Finitely many marks give finitely many seeds. -/
-instance [Finite A] : Finite (C.HistorySeed n hn A) :=
-  Finite.of_injective (β := Σ K : Finset (C.r n hn).Idx,
-    {q : C.HistorySlot n hn // q.sites ⊆ (C.r n hn).unionSites K} → A)
-    (fun σ ↦ ⟨σ.cubes, σ.marks⟩) fun _ _ h ↦ by
-      obtain ⟨h₁, h₂⟩ := Sigma.mk.inj_iff.1 h
-      exact HistorySeed.ext h₁ h₂
-
 variable {σ : C.HistorySeed n hn A}
 
 /-- The body of a connected component is connected (Core, `lem:operation-seeds`, the proof of
@@ -69,18 +62,6 @@ theorem isConn_body (h : IsConn σ.cubes) (w : ℕ) : IsConn (σ.body w) :=
 
 end CubeSystem.HistorySeed
 
-namespace Label.IsSmallOld
-
-variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
-  {X : Finset (C.pi n ℓ.ord_le).Idx}
-
-/-- A small and old component as a union of cubes of `𝗋_n` is connected. -/
-theorem isConn_cover (hX : ℓ.IsSmallOld P X) :
-    Cubes.IsConn (cover (C.pi n ℓ.ord_le) (C.r n ℓ.ord_le) X) :=
-  IsConn.cover (C.pi_side_dvd_r ℓ.ord_le) (isConn_of_mem_largeComponents hX.mem_largeComponents)
-
-end Label.IsSmallOld
-
 namespace Density.HistoryIndexing
 
 variable {C : CubeSystem} {G : GaugeGroup N} {n : ℕ} {ϱ : Density C G n} {hn : n ≤ C.k} {A : Type}
@@ -89,40 +70,38 @@ variable {C : CubeSystem} {G : GaugeGroup N} {n : ℕ} {ϱ : Density C G n} {hn 
 /-! ### The seeds -/
 
 /-- **A seed of a density** (Core, `lem:local-density-seeds`, `lem:operation-seeds`): a small and
-old component of a term with the marks of its index at the slots in it, which belongs to the set `𝒮`
-of the seeds with the condition (iv) of `def:treated-components`. -/
-def IsSeed (P : OperationParams) (𝒮 : Set (C.HistorySeed n hn A)) (σ : C.HistorySeed n hn A) :
+old component of a term, (i)–(v) of `def:treated-components`, with the marks of its index at the
+slots in it. -/
+def IsSeed (m : OperationMarks A I.trivialMark) (P : OperationParams) (σ : C.HistorySeed n hn A) :
     Prop :=
-  σ ∈ 𝒮 ∧ ∃ t, (ϱ.term t).label.IsSmallOld P σ.component ∧
+  ∃ t, σ.component ∈ ϱ.markedOldComponents m P I.index t ∧
     ∀ q (hq : q.sites ⊆ (C.r n hn).unionSites σ.cubes), I.index t q = σ.marks ⟨q, hq⟩
 
 /-- The type of the seeds of a density. -/
-def Seed (P : OperationParams) (𝒮 : Set (C.HistorySeed n hn A)) : Type := {σ // I.IsSeed P 𝒮 σ}
+def Seed (m : OperationMarks A I.trivialMark) (P : OperationParams) : Type := {σ // I.IsSeed m P σ}
 
-variable {I} {P : OperationParams} {𝒮 : Set (C.HistorySeed n hn A)} {t₀ t t' : ϱ.Index}
+variable {I} {m : OperationMarks A I.trivialMark} {P : OperationParams} {t₀ t : ϱ.Index}
 
 /-- The seeds of the family of a term `t_F` are seeds. -/
-theorem IsSeedTerm.isSeed {F : Finset (C.HistorySeed n hn A)} (h : I.IsSeedTerm P 𝒮 t₀ F t)
-    {σ : C.HistorySeed n hn A} (hσ : σ ∈ F) : I.IsSeed P 𝒮 σ :=
-  ⟨h.mem_seeds σ hσ, t, h.isSmallOld σ hσ, h.index_of_mem σ hσ⟩
+theorem IsSeedTerm.isSeed {F : Finset (C.HistorySeed n hn A)}
+    (h : I.IsSeedTerm P (CubeSystem.HistorySeed.oldSeeds m P) t₀ F t) {σ : C.HistorySeed n hn A}
+    (hσ : σ ∈ F) : I.IsSeed m P σ :=
+  ⟨t, (isSeedTerm_oldSeeds_iff.1 h).2 σ hσ, h.index_of_mem σ hσ⟩
 
 namespace Seed
 
-noncomputable instance : DecidableEq (I.Seed P 𝒮) := Classical.decEq _
+instance [Finite A] : Finite (I.Seed m P) := Subtype.finite
 
-noncomputable instance [Finite A] : Fintype (I.Seed P 𝒮) :=
-  have : Finite (I.Seed P 𝒮) := Subtype.finite
-  Fintype.ofFinite _
-
-variable (I P 𝒮) in
+variable (I m P) in
 /-- The component with its marks of a seed. -/
-def toHistorySeed : I.Seed P 𝒮 ↪ C.HistorySeed n hn A := Function.Embedding.subtype _
+def toHistorySeed : I.Seed m P ↪ C.HistorySeed n hn A := Function.Embedding.subtype _
 
-variable (σ : I.Seed P 𝒮)
+variable (σ : I.Seed m P)
 
-theorem isConn_cubes : IsConn (toHistorySeed I P 𝒮 σ).cubes := by
-  obtain ⟨-, t, h, -⟩ := σ.2
-  exact CubeSystem.HistorySeed.cover_component (σ := σ.1) ▸ h.isConn_cover
+theorem isConn_cubes : IsConn (toHistorySeed I m P σ).cubes := by
+  obtain ⟨t, h, -⟩ := σ.2
+  exact CubeSystem.HistorySeed.cover_component (σ := σ.1) ▸
+    (Label.mem_markedOldComponents.1 h).1.isConn_cover
 
 end Seed
 
@@ -134,17 +113,24 @@ section Families
 
 variable [Finite A]
 
+/-- The seeds are compared classically. -/
+noncomputable local instance : DecidableEq (I.Seed m P) := Classical.decEq _
+
+/-- The seeds are finitely many. -/
+noncomputable local instance : Fintype (I.Seed m P) := Fintype.ofFinite _
+
 open Classical in
-variable (P 𝒮 t₀) in
+variable (m P t₀) in
 /-- **The seeds of a local density with the admissible families over a term `t₀`** (Core,
 `def:seed-data`(i), (ii), `lem:operation-seeds`), in the grid `π_n`, with the bodies
 `X^{∼(2w+2)}`. -/
 noncomputable def seedFamilies (hL : I.LabelsLocal P.width) (hG : I.Glues P.width) :
-    SeedFamilies (C.pi n hn).num (I.Seed P 𝒮) where
-  body σ := (toHistorySeed I P 𝒮 σ).body P.width
+    SeedFamilies (C.pi n hn).num (I.Seed m P) where
+  body σ := (toHistorySeed I m P σ).body P.width
   isConn_body σ := CubeSystem.HistorySeed.isConn_body σ.isConn_cubes _
-  admissible := univ.filter fun F ↦ I.IsSeedFamily P 𝒮 t₀ (F.map (toHistorySeed I P 𝒮))
-  empty_mem := by simpa using I.isSeedFamily_empty P 𝒮 t₀
+  admissible := univ.filter fun F ↦
+    I.IsSeedFamily P (CubeSystem.HistorySeed.oldSeeds m P) t₀ (F.map (toHistorySeed I m P))
+  empty_mem := by simpa using I.isSeedFamily_empty P _ t₀
   union_mem_iff F₁ F₂ hF := by
     simp only [mem_filter, mem_univ, true_and]
     rw [← isSeedFamily_union_iff hL hG (F₁ := F₁.map _) (F₂ := F₂.map _), ← map_union]
@@ -153,21 +139,21 @@ noncomputable def seedFamilies (hL : I.LabelsLocal P.width) (hG : I.Glues P.widt
 variable {hL : I.LabelsLocal P.width} {hG : I.Glues P.width}
 
 @[simp]
-theorem seedFamilies_body (σ : I.Seed P 𝒮) :
-    (seedFamilies P 𝒮 t₀ hL hG).body σ = (toHistorySeed I P 𝒮 σ).body P.width := rfl
+theorem seedFamilies_body (σ : I.Seed m P) :
+    (seedFamilies m P t₀ hL hG).body σ = (toHistorySeed I m P σ).body P.width := rfl
 
 @[simp]
-theorem mem_admissible {F : Finset (I.Seed P 𝒮)} : F ∈ (seedFamilies P 𝒮 t₀ hL hG).admissible ↔
-    I.IsSeedFamily P 𝒮 t₀ (F.map (toHistorySeed I P 𝒮)) := by
+theorem mem_admissible {F : Finset (I.Seed m P)} : F ∈ (seedFamilies m P t₀ hL hG).admissible ↔
+    I.IsSeedFamily P (CubeSystem.HistorySeed.oldSeeds m P) t₀ (F.map (toHistorySeed I m P)) := by
   simp [seedFamilies]
 
 /-- Every admissible family of `lem:local-density-seeds` is a family of seeds of the density. -/
 theorem IsSeedFamily.exists_map_eq {F : Finset (C.HistorySeed n hn A)}
-    (h : I.IsSeedFamily P 𝒮 t₀ F) :
-    ∃ F' : Finset (I.Seed P 𝒮), F'.map (toHistorySeed I P 𝒮) = F := by
+    (h : I.IsSeedFamily P (CubeSystem.HistorySeed.oldSeeds m P) t₀ F) :
+    ∃ F' : Finset (I.Seed m P), F'.map (toHistorySeed I m P) = F := by
   classical
   obtain ⟨t, h⟩ := h
-  refine ⟨univ.filter fun σ ↦ toHistorySeed I P 𝒮 σ ∈ F, ?_⟩
+  refine ⟨univ.filter fun σ ↦ toHistorySeed I m P σ ∈ F, ?_⟩
   ext σ
   simp only [mem_map, mem_filter, mem_univ, true_and]
   exact ⟨fun ⟨_, hσ, he⟩ ↦ he ▸ hσ, fun hσ ↦ ⟨⟨σ, h.isSeed hσ⟩, hσ, rfl⟩⟩
