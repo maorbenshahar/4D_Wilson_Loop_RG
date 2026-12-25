@@ -38,11 +38,12 @@ remainders `eq:step-remainder`), and the insertion bound `eq:insertion-bound`, f
   dressed loop of the step `n`.
 * `CoreLean.WilsonLoop.DressedRunConstants`: the constants of the class along the run: those of the
   clauses, the constants of the small parameters (`eq:class-parameters`), of the remainders
-  (`eq:step-remainder`), `C_lt`, and the constants of `eq:insertion-bound`.
+  (`eq:step-remainder`), `C_lt`, the constants of `eq:insertion-bound`, the constant `C^𝐑_cr` of
+  `eq:cross-bound` and the constant `C_c` of `eq:sup-clause`.
 * `ParameterConstants.TubeSetting.stepRemainderData`, `ParameterConstants.TubeSetting.runBounds`:
   the numbers of the step `j` of the run for an ensemble, and the bounds
-  `Σ_{1 ≤ j ≤ n} ε_j(𝒞, T)` and `C_lt τ̂_j²` of `eq:scalar-bounds` and the coefficients of
-  `eq:insertion-bound`.
+  `Σ_{1 ≤ j ≤ n} ε_j(𝒞, T)` and `C_lt τ̂_j²` of `eq:scalar-bounds`, the coefficients of
+  `eq:insertion-bound`, the bounds `A^×_j` of `eq:cross-bound` and `C_c ρ_n` of `eq:sup-clause`.
 * `Tube.stoppingCouplingInvSq`: `γ_q⁻² = ḡ⁻² + b j_q - C_W` (`eq:stopping-coupling`).
 * `DressedRunConstants.AmplitudeLE`: the order of the constants of the class by their amplitudes.
 * `ParameterConstants.TubeSetting.IsEnsembleDressedAt`: **the ensemble is dressed at the step `n`**
@@ -193,8 +194,10 @@ theorem RGConstruction.ensembleStepFactor_stop {L : ℕ} (rg : RGConstruction G 
 (`DressedLoopConstants`), the constants of the small parameters of the steps
 (`eq:class-parameters`, with the radius `A₁ (log g⁻²)^{p₀}` of the construction), those of the
 remainders of the steps (`eq:step-remainder`, with the cross rate `ν_× ≤ ν_e`), the constant
-`C_lt` of the local terms (`eq:scalar-bounds`), and the constants `C_χ`, `C`, `C`, `C_{S'}` of the
-four terms of the insertion bound (`eq:insertion-bound`). -/
+`C_lt` of the local terms (`eq:scalar-bounds`), the constants `C_χ`, `C`, `C`, `C_{S'}` of the
+four terms of the insertion bound (`eq:insertion-bound`), the constant `C^𝐑_cr` of the cross groups
+which the `𝐑`-operation makes (`eq:cross-bound`; its `C_cr` is that of `eq:step-remainder`), and the
+constant `C_c` of the supremum clause (`eq:sup-clause`). -/
 structure DressedRunConstants (Λ A₁ p₀ : ℝ) extends DressedLoopConstants Λ where
   /-- The constants of `τ_k`, `ρ_k`, `ρ_{t,k}`, `ρ̂_k`. -/
   params : ClassParameterConstants A₁ p₀
@@ -217,6 +220,12 @@ structure DressedRunConstants (Λ A₁ p₀ : ℝ) extends DressedLoopConstants 
   /-- `C_{S'}`, the constant of the wrapping term. -/
   CS' : ℝ
   CS'_nonneg : 0 ≤ CS'
+  /-- `C^𝐑_cr`, the constant of the cross groups which the `𝐑`-operation makes. -/
+  CRcr : ℝ
+  CRcr_nonneg : 0 ≤ CRcr
+  /-- `C_c`, the constant of the supremum clause. -/
+  Cc : ℝ
+  Cc_nonneg : 0 ≤ Cc
 
 namespace DressedRunConstants
 
@@ -238,14 +247,16 @@ structure AmplitudeLE (c c' : DressedRunConstants Λ A₁ p₀) : Prop where
   Catt_le : c.Catt ≤ c'.Catt
   Cmark_le : c.Cmark ≤ c'.Cmark
   CS'_le : c.CS' ≤ c'.CS'
+  CRcr_le : c.CRcr ≤ c'.CRcr
+  Cc_le : c.Cc ≤ c'.Cc
 
 instance : Preorder (DressedRunConstants Λ A₁ p₀) where
   le := AmplitudeLE
-  le_refl _ := ⟨rfl, le_rfl, le_rfl, le_rfl, le_rfl, le_rfl, le_rfl, le_rfl⟩
+  le_refl _ := ⟨rfl, le_rfl, le_rfl, le_rfl, le_rfl, le_rfl, le_rfl, le_rfl, le_rfl, le_rfl⟩
   le_trans _ _ _ h h' := ⟨h.toDressedLoopConstants_eq.trans h'.toDressedLoopConstants_eq,
     h.params_le.trans h'.params_le, h.remainder_le.trans h'.remainder_le, h.Clt_le.trans h'.Clt_le,
     h.Cχ_le.trans h'.Cχ_le, h.Catt_le.trans h'.Catt_le, h.Cmark_le.trans h'.Cmark_le,
-    h.CS'_le.trans h'.CS'_le⟩
+    h.CS'_le.trans h'.CS'_le, h.CRcr_le.trans h'.CRcr_le, h.Cc_le.trans h'.Cc_le⟩
 
 theorem le_def {c c' : DressedRunConstants Λ A₁ p₀} : c ≤ c' ↔ AmplitudeLE c c' := Iff.rfl
 
@@ -361,11 +372,12 @@ deviation and wrapping terms), for an observable which is the product of the lea
 loops. -/
 theorem isDressedAt_zero (hWγ : ∀ V, W V = (V.cast S.cubeSystem.cellNum_zero).leadingWord π γ)
     {Λ : ℝ} (c : DressedLoopConstants Λ) {b : DressedLoopBounds} (hb₀ : 0 ≤ b.constBound)
-    (hb : ∀ j, 0 ≤ b.localBound j) (hdev : 0 ≤ b.devCoeff) (hwrap : 0 ≤ b.wrapBound) (a : ℂ)
+    (hb : ∀ j, 0 ≤ b.localBound j) (hdev : 0 ≤ b.devCoeff) (hwrap : 0 ≤ b.wrapBound)
+    (hcross : ∀ j, 0 ≤ b.crossBound j) (a : ℂ)
     (hG : G.LieInput) (h : 0 ≤ S.k) :
     S.IsDressedAt 𝔇 β x W hW π γ c b a hG 1 0 h := fun i ↦ by
   obtain ⟨F, hF, hFW⟩ := isDressedLoop_leadingWord
-    ((S.historyDensity 𝔇 β x 0 h).term i) π γ c b a hG 1 hb₀ hb hdev fun y _ 𝔫 ↦ by
+    ((S.historyDensity 𝔇 β x 0 h).term i) π γ c b a hG 1 hb₀ hb hdev hwrap hcross fun y _ 𝔫 ↦ by
       rw [insertionBound_of_Z_eq_empty c b (Label.Z_zero _)]
       exact add_nonneg (mul_nonneg hdev (deviationQuantity_nonneg _ _ _ _ _ _)) hwrap
   refine ⟨F, hF, fun y hy ↦ Eq.trans ?_ (hFW y hy)⟩
@@ -405,7 +417,12 @@ of the step: `|E_const,n| ≤ Σ_{1 ≤ j ≤ n} ε_j(𝒞, T)` (with `u_⋆ = 2
 the local terms of the step `j` at a traversal are at most `C_lt τ̂_j²`, and the coefficients of
 `eq:insertion-bound` are `C_χ ρ̃_n` with `ρ̃_n = ρ_n / min(α_{0,n}, α_{1,n})`, `C ρ̂_n`,
 `C ρ_{t,n}`, and `Σ_{1 ≤ j ≤ n} 2 C_{S'} L^{n-j} ρ_j e^{-c_att N^{(j)}/M}`, with the period
-`N^{(j)}` of the torus in units of the scale `j` (the torus is cubic).  The collar of the marks
+`N^{(j)}` of the torus in units of the scale `j` (the torus is cubic).  The bound of the cross
+species made at the step `j` is
+`A^×_j = P_j(𝒞) [C_cr 𝔞_j e^{-ν_× d_j/M} + 𝟏_𝐑(j) C^𝐑_cr 𝔢̄(g_j) e^{-ν d_j/(2 u_⋆ M)}]`, with the
+least distance `d_j = a_j d(𝒞)` of two loops in units of the scale `j` (`Ensemble.loopDist`, `⊤`
+for a single loop, where the exponentials are `0`), and that of the supremum clause is
+`C_c ρ_n`.  The collar of the marks
 has `2(⌊R_n/8⌋ + 1)` layers, with the cube size `R_n` of the step, which contains [WL]'s collar of
 `2𝗊_n` layers (`stepRange_le_cubeRange`). -/
 def runBounds {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (x : ℕ → ℝ) {j₀ : ℕ}
@@ -421,6 +438,13 @@ def runBounds {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (x : ℕ �
   wrapBound := ∑ j ∈ Icc 1 n, 2 * c.CS' * (L : ℝ) ^ (n - j) *
     c.params.rho ((S.parameterSystem x).coupling j) *
       Real.exp (-(c.catt * S.cubeSystem.cellNum j / S.cubeSystem.M))
+  crossBound j :=
+    let d := S.stepRemainderData c x E j
+    d.perimeter * (c.remainder.Ccr * d.amplitude *
+        expDecay (c.remainder.νx * d.scale / d.blockSize) E.loopDist +
+      d.rIndicator * c.CRcr * d.rAmplitude *
+        expDecay (c.ν * d.scale / (2 * unitConstant Λ * d.blockSize)) E.loopDist)
+  supBound := c.Cc * c.params.rho ((S.parameterSystem x).coupling n)
 
 omit [CompactSpace G.carrier] [NeZero N] in
 theorem runBounds_constBound_zero {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (x : ℕ → ℝ)
@@ -437,6 +461,22 @@ theorem runBounds_localBound_nonneg {Λ : ℝ} (c : DressedRunConstants Λ PC.A�
     {j₀ : ℕ} (E : Ensemble (S.cubeSystem.cellNum j₀) G) (n j : ℕ) :
     0 ≤ (S.runBounds c x E n).localBound j :=
   mul_nonneg c.Clt_nonneg (c.params.tauHatSq_nonneg _)
+
+omit [CompactSpace G.carrier] [NeZero N] in
+theorem runBounds_crossBound_nonneg {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (x : ℕ → ℝ)
+    {j₀ : ℕ} (E : Ensemble (S.cubeSystem.cellNum j₀) G) (n j : ℕ) :
+    0 ≤ (S.runBounds c x E n).crossBound j := by
+  have := c.remainder.Ccr_nonneg
+  have := c.CRcr_nonneg
+  have := c.params.amplitude_nonneg ((S.parameterSystem x).coupling) j
+  have := rAmplitude_nonneg c.remainder.cstar (2 * PC.p₁ - 14 * PC.r)
+    ((S.parameterSystem x).coupling j)
+  have := expDecay_nonneg (c.remainder.νx * (L : ℝ) ^ (j₀ - j) / S.cubeSystem.M) E.loopDist
+  have := expDecay_nonneg (c.ν * (L : ℝ) ^ (j₀ - j) / (2 * unitConstant Λ * S.cubeSystem.M))
+    E.loopDist
+  have : (0 : ℝ) ≤ if PC.IsRStep S.tube.gbar S.K j then 1 else 0 := by split_ifs <;> norm_num
+  simp only [runBounds, stepRemainderData]
+  positivity
 
 omit [CompactSpace G.carrier] [NeZero N] in
 /-- The coefficient `C_χ ρ̃_n` of the deviation is nonnegative at the steps `n ≤ k`, where the
@@ -477,7 +517,8 @@ theorem isEnsembleDressedAt_zero (rg : RGConstruction G L) (R : PC.ChainRun G tu
   rw [RGConstruction.ensembleStepFactor_zero]
   exact S.isDressedAt_zero _ _ _ _ (S.ensembleObservable_eq_leadingWord hq E) _
     (S.runBounds_constBound_zero c R.x E).ge (S.runBounds_localBound_nonneg c R.x E 0)
-    (S.runBounds_devCoeff_nonneg c R.x E h) (S.runBounds_wrapBound_zero c R.x E).ge 1 hG h
+    (S.runBounds_devCoeff_nonneg c R.x E h) (S.runBounds_wrapBound_zero c R.x E).ge
+    (S.runBounds_crossBound_nonneg c R.x E 0) 1 hG h
 
 /-- **[WL] `thm:inductive-step`, the inductive step, structural part** (`sorry`): for the constants
 `PC` of the construction and every `Λ_* ≥ 2` with `L ≥ L₀(Λ_*)`, there are a bound `γ₀ > 0` on the
@@ -533,7 +574,12 @@ theorem exists_isEnsembleDressedAt_succ [NeZero L] (PC : ParameterConstants L)
   -- `prop:carried-real`(ii): a carried group at a traversal `𝔫'` of the step `n + 1` has a
   -- traversal `𝔫 ⊂ 𝔫'` of the step `n` with `t^{(n)}_𝔫(W) ≥ t^{(n+1)}_{𝔫'}(W)`, which carries the
   -- tail clause from a step to the next.
-  have _ := @InsertionGroup.exists_stepReachIndex_le.{0}
+  have _ := @TermGroup.exists_stepReachIndex_le.{0}
+  -- Clause (ii): a regular group with one interval is of the deviation or of the wrapping species,
+  -- whose weighted sums give the first and the last term of `eq:insertion-bound`.
+  have _ := @DressedLoopForm.isDeviationSpecies_or_isWrappingSpecies.{0}
+  -- Clause (vii): `eq:sup-clause` bounds the insertions at the backgrounds of the term.
+  have _ := @DressedLoopForm.IsDressed.enorm_insertionAt_le_stepNorm.{0}
   sorry
 
 /-- **[WL] `cor:dressed-every-step`, dressed loops at every step, structural part**: under the

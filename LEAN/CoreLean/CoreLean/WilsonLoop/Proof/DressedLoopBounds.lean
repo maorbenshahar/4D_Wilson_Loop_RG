@@ -7,13 +7,18 @@ public import CoreLean.WilsonLoop.Proof.ComparisonRegion
 # The constants and the bounds of the class of dressed loops — [WL] `def:dressed-loop`
 
 The class of dressed loops ([WL] `def:dressed-loop`, `Proof/DressedLoop.lean`) is defined with
-constants which do not depend on the step (clause (v)) and with bounds which do: the numbers of
-`eq:scalar-bounds` and the four terms of the insertion bound `eq:insertion-bound`, which the
-statements about the run form from the parameters of the steps (`Proof/DressedLoopRun.lean`).
+constants which do not depend on the step (clause (v)) and with bounds which do, which the
+statements about the run form from the parameters of the steps (`Proof/DressedLoopRun.lean`):
+the numbers of `eq:scalar-bounds`, the four terms of the insertion bound `eq:insertion-bound`, the
+bounds `A^×_j` of the cross species (`eq:cross-bound`) and the bound `C_c ρ_k` of the supremum
+form `eq:sup-clause`.
 
 ## Main definitions
 
 * `CoreLean.WilsonLoop.extentRate`: the extent rate `ν_e = ν/(2 C_box Λ_*)`.
+* `CoreLean.WilsonLoop.crossSizeRate`, `CoreLean.WilsonLoop.supSizeRate`: the fractions
+  `λ = 15/16` and `λ_c = 15/16 - 1/8192` of the reserve with which the sizes are weighted in
+  `eq:cross-bound` and `eq:sup-clause`.
 * `CoreLean.WilsonLoop.DressedLoopConstants`: the constants of the clauses (the reserve `ν`, the
   rates `c_att`, `c'_*`), with the rate `η_w` of the tail weights.
 * `CoreLean.WilsonLoop.DressedLoopBounds`: the numbers of the bounds at a step.
@@ -22,7 +27,7 @@ statements about the run form from the parameters of the steps (`Proof/DressedLo
 ## References
 
 * [WL] `def:dressed-loop`, `eq:insertion-bound`, `eq:marks`, `eq:scalar-bounds`,
-  `app:constants`.
+  `eq:cross-bound`, `eq:sup-clause`, `app:constants`.
 -/
 
 @[expose] public section
@@ -39,6 +44,15 @@ variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N}
 bound `Λ_*` of the chord–arc constants. -/
 def extentRate (ν Λ : ℝ) : ℝ := ν / (2 * boxConstant * Λ)
 
+/-- **The rate of the sizes of the cross species** `λ = 15/16` ([WL] `eq:cross-bound`): [WL] asks
+the bound with rates `λ_k(W) ∈ [15/16, 1]`, which is the bound with `λ = 15/16`, the sizes being
+nonnegative. -/
+def crossSizeRate : ℝ := 15 / 16
+
+/-- **The rate of the sizes in the supremum clause** `λ_c = 15/16 - 1/8192` ([WL]
+`eq:sup-clause`). -/
+def supSizeRate : ℝ := 15 / 16 - 1 / 8192
+
 /-- **The constants of the class of dressed loops** ([WL] `def:dressed-loop`, clause (v): they
 depend on the constants of the construction, `Λ_*`, the characters and the shape constants, and not
 on the step, the cutoff, the torus, the term or the number of loops), for the bound `Λ` of the
@@ -48,8 +62,7 @@ wrapping insertions and the rate `c'_* ≤ ν_e/4` of the marks, with the extent
 `ν_e = ν/(2 C_box Λ_*)` (`extentRate`).  The rate of the tail weights is `η_w = 5ν/(16 Λ_*)`
 (`tailRate`).  [WL] fixes `ν` with `Λ_*` (`app:conditions`); the statements about the run take
 the rates independent of the representations as well (`DressedRunConstants.AmplitudeLE`).
-The constants of the clauses which are not yet formalised (`C_c`, `C_{S'}` of `eq:sup-clause`, …)
-are to be added with them; those of the bounds enter through the numbers of the bounds
+The constants of the bounds (`C_χ`, `C_c`, `C_{S'}`, …) enter through the numbers of the bounds
 (`DressedLoopBounds`), which the statements about the run form from them. -/
 structure DressedLoopConstants (Λ : ℝ) where
   /-- The reserve `ν`, the rate with which the sizes of the groups are weighted. -/
@@ -93,7 +106,8 @@ the step, the run, the ensemble and the torus, and which the statements about th
 the parameters of the steps: the bound `Σ_{j ≤ k} ε_j(𝒞, T)` of the constant `E_const,k`, the
 bounds `C_lt τ̂_j²` of the local terms of the steps `j` at a traversal (`eq:scalar-bounds`), and the
 coefficients of the four terms of the insertion bound `eq:insertion-bound` with the range of the
-collar of its marks. -/
+collar of its marks, the bounds `A^×_j` of `eq:cross-bound` and the bound `C_c ρ_k` of
+`eq:sup-clause`. -/
 structure DressedLoopBounds where
   /-- The bound `Σ_{j ≤ k} ε_j(𝒞, T)` of `|E_const,k|` ([WL] `eq:scalar-bounds`,
   `eq:step-remainder`). -/
@@ -114,6 +128,11 @@ structure DressedLoopBounds where
   /-- The last term `Σ_{j=1}^{k} 2 C_{S'} L^{k-j} ρ_j e^{-c_att N^{(j)}_min/M}` of
   `eq:insertion-bound`. -/
   wrapBound : ℝ
+  /-- The bound `A^×_j = P_j(𝒞) [C_cr 𝔞_j e^{-ν_× d_j/M} + 𝟏_𝐑(j) C^𝐑_cr 𝔢̄(g_j)
+  e^{-ν d_j/(2 u_⋆ M)}]` of the cross species made at the step `j` ([WL] `eq:cross-bound`). -/
+  crossBound : ℕ → ℝ
+  /-- The bound `C_c ρ_k` of the supremum form `eq:sup-clause` of the deviation species. -/
+  supBound : ℝ
 
 /-- **The numbers of the bounds are nonnegative.** -/
 structure DressedLoopBounds.Nonneg (b : DressedLoopBounds) : Prop where
@@ -123,6 +142,8 @@ structure DressedLoopBounds.Nonneg (b : DressedLoopBounds) : Prop where
   attCoeff : 0 ≤ b.attCoeff
   markCoeff : 0 ≤ b.markCoeff
   wrapBound : 0 ≤ b.wrapBound
+  crossBound : ∀ j, 0 ≤ b.crossBound j
+  supBound : 0 ≤ b.supBound
 
 variable {Λ : ℝ}
 

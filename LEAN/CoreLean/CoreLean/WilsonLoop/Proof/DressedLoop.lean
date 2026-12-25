@@ -44,6 +44,11 @@ of the definition.
 * `DressedLoopForm.boundGroups`, `DressedLoopForm.insertionWeight`: the regular groups which are not
   cross groups with a traversal `𝔫` of the step in an interval, and
   `ν^{(k)}_𝔫 = Σ_{W ∋ 𝔫} e^{θ(W)} ‖Y_W‖` ([WL] (ii)).
+* `DressedLoopForm.IsDeviationSpecies`, `DressedLoopForm.IsWrappingSpecies`,
+  `DressedLoopForm.IsCrossSpecies`: the species of the regular groups ([WL] (ii)), with the groups
+  `deviationGroups 𝔫`, `wrappingGroups 𝔫` at a traversal and `crossGroups j` made at a step.
+* `DressedLoopForm.stepNorm`: `‖Y_W‖_{(k)}`, the supremum of an insertion over the space of the
+  step ([WL] (vii)).
 * `DressedLoopForm.IsFamily`, `DressedLoopForm.word`, `DressedLoopForm.interaction`,
   `DressedLoopForm.exponent`: the families, `w_k(𝔅)` (`IsArcFamily.word` with the normalised
   traces), `Q_k(𝔅)` and `𝓔_k`.
@@ -63,6 +68,10 @@ of the definition.
 * `DressedLoopForm.value_eq_tsum`: the value is the sum over all the families.
 * `DressedLoopForm.IsDressed.norm_interaction_le`: **[WL] `def:dressed-loop`(i)**,
   `|Q_k(𝔅)| ≤ Π_{W ∈ 𝔅} e^{θ(W)}`, from the bound of the clusters incompatible with each member.
+* `TermGroup.exists_stepReachIndex_le`: **[WL] `prop:carried-real`(ii)**, the reach of a group
+  decreases from a step to the next.
+* `DressedLoopForm.IsDressed.enorm_insertionAt_le_stepNorm`: the supremum over the space of the
+  step bounds the insertions at the backgrounds.
 * `CoreLean.WilsonLoop.isDressedLoop_leadingWord`: the normalised product of the leading words is a
   dressed loop ([WL], the remark after `def:dressed-loop`, at the step `0`).
 
@@ -84,15 +93,21 @@ of the definition.
   `eq:per-insertion` by the deviation `eq:insertion-deviation` of the background in the comparison
   regions (`InsertionGroup.comparisonRegion`, `Proof/ComparisonRegion.lean`) with the tails
   `eq:tail-clause`, from which `lem:tail-to-sum` gives the first term of `eq:insertion-bound` with
-  its weights (`Proof/DressedLoopTail.lean`).  Not yet formalised, each a debt (ledger): of (ii),
-  the definition of the regular, attached and atom groups (interior groups, `𝒩_j`, the members of
-  a group), of which the form records only the sets, the summed bounds of the attached groups,
-  the weighted bound of the wrapping species, and the cross bound `eq:cross-bound`; the
-  holomorphy of (iii) on the space of the step and on the sets `𝒮_n(U)`, and
-  `eq:insertion-bound` there; the torus consistency (vi); and the bounds `eq:sup-clause`,
-  `eq:production-clause`, `eq:species-production` of (vii).  The class formalised here is
-  therefore larger than [WL]'s: a single cross group, or an attached group on a term with a
-  large-field region, whose domain holds every pair absorbs any gauge covariant function, so that
+  its weights (`Proof/DressedLoopTail.lean`), the weighted bound of the wrapping species by the
+  last term of `eq:insertion-bound`, and the cross bound `eq:cross-bound` of the cross species made
+  at each step `j ≤ k` (with the rate `λ = 15/16`, `crossSizeRate`).  Of (vii) it holds
+  `eq:sup-clause` for the deviation species on the term without large-field regions, with the
+  supremum over a space of the step which is data of the form (`DressedLoopForm.stepSpace`),
+  required to contain the backgrounds of the term and the reference data.  Not yet formalised,
+  each a debt (ledger): of (ii), the definition of the regular, attached and atom groups (interior
+  groups, `𝒩_j`, the members of a group), of which the form records only the sets, the descent of
+  the groups (the cross bound is stated for the cross groups made at the step `j`, which [WL]
+  states for those which descend from them), and the summed bounds of the attached groups; the
+  definition of the space of the step (the points of the constructions of the term), the
+  holomorphy of (iii) on it and on the sets `𝒮_n(U)`, and `eq:insertion-bound` there; the torus
+  consistency (vi); and the bounds `eq:production-clause`, `eq:species-production` of (vii).  The
+  class formalised here is therefore larger than [WL]'s: an attached group on a term with a
+  large-field region whose domain holds every pair absorbs any gauge covariant function, so that
   the class does not yet bound the size of the dressed loop.  Clause (v) (uniformity) is the order
   of the quantifiers in the statements which use the class (`Proof/DressedLoopRun.lean`).  The
   bound `#_j(X_W) + n_j(W)/M ≤ u_⋆ σ(W)` of (vii) holds with `u_⋆ = 1` by the definition of the
@@ -113,9 +128,9 @@ of the definition.
   `𝗊_k = ⌈(r_m + R_K + 1)/M⌉` (`stepRange`, `lem:regions`(iii)) grows with the range `r_m` of
   the mean of the step as the coupling tends to `0`.
 * **The gate.**  Until the open clauses are formalised (the remaining bounds of (ii), the
-  holomorphy of (iii), the torus consistency (vi) and the bounds of (vii)), no analytic conclusion
-  (a bound on a dressed loop, on the numerator or on the step factors) may take `IsDressedLoop`,
-  `ParameterConstants.TubeSetting.IsDressedAt` or
+  holomorphy of (iii), the torus consistency (vi) and the remaining bounds of (vii)), no
+  analytic conclusion (a bound on a dressed loop, on the numerator or on the step factors) may take
+  `IsDressedLoop`, `ParameterConstants.TubeSetting.IsDressedAt` or
   `ParameterConstants.TubeSetting.IsEnsembleDressedAt` as a hypothesis: it would rest on a class
   which does not yet carry the bounds which make [WL]'s conclusions true.
 * **The local terms** ([WL] (iv)) are indexed by the clusters of the reference gas of the step `j`
@@ -160,7 +175,7 @@ of the definition.
 
 open Finset PiTensorProduct
 
-open scoped Matrix.Norms.L2Operator TensorProduct
+open scoped Matrix.Norms.L2Operator TensorProduct ENNReal
 
 noncomputable section
 
@@ -296,6 +311,11 @@ structure DressedLoopForm where
   only by the clauses of `IsDressed` (the carrying of the groups from a step to the next is not
   formalised: a debt). -/
   perInsertionCoeff : TermGroup C γ t.label.ord_le → ℝ
+  /-- The space of the step `k` ([WL] (vii), (iii)): the pairs `(𝐔, 𝐉)` on the whole torus, with
+  the outer variables, at which the insertions are bounded in `eq:sup-clause`.  [WL] defines it
+  as the set of the points of the constructions of the term; here it is data of the form, which
+  `IsDressed` requires to contain the backgrounds of the term and its reference data (a debt). -/
+  stepSpace : Set (PairOn N (univ : Finset (Site C.size)) × ((j : ℕ) → Form1 N (C.cellNum j)))
 
 namespace DressedLoopForm
 
@@ -473,6 +493,23 @@ which `W` was made. -/
 def sizeWeight (ν Λ : ℝ) : ℝ :=
   ν * W.2.size C.M + extentRate ν Λ * W.extent
 
+/-- **The reach decreases from a step to the next** ([WL] `def:dressed-loop`(ii)): a traversal
+`𝔫'` of the step `m + 1` in an interval of `W`, made at a step `j ≤ m`, contains a traversal `𝔫`
+of the step `m` in an interval of `W` with `t^{(m+1)}_{𝔫'}(W) ≤ t^{(m)}_𝔫(W)`
+(`InsertionGroup.exists_stepReachIndex_le`, which says why the inequality is not claimed for
+every `𝔫 ⊂ 𝔫'`). -/
+theorem exists_stepReachIndex_le {m : ℕ} (hm : (W.1 : ℕ) + 1 ≤ m) {𝔫' : κ × ℕ}
+    (h𝔫' : 𝔫' ∈ W.2.traversalsAt (C.L ^ (m + 1))) :
+    ∃ 𝔫 ∈ W.2.traversalsAt (C.L ^ m), TraversalLiesIn (C.L ^ m) (C.L ^ (m + 1)) 𝔫 𝔫' ∧
+      W.stepReachIndex (C.L ^ (m + 1)) 𝔫' ≤ W.stepReachIndex (C.L ^ m) 𝔫 := by
+  have hR : 0 < boxConstant * C.M := by
+    have := C.L_pos
+    unfold boxConstant CubeSystem.M
+    positivity
+  exact W.2.exists_stepReachIndex_le
+    (by rw [← termGroupScale_eq_side_div]; exact pow_dvd_pow _ hm)
+    (pow_dvd_pow _ m.le_succ) (pow_pos C.L_pos _) hR h𝔫'
+
 end TermGroup
 
 /-! ### The clauses -/
@@ -500,6 +537,43 @@ def tailCoeff {Λ : ℝ} (c : DressedLoopConstants Λ) (W : TermGroup C γ t.lab
   Real.exp (W.sizeWeight c.ν Λ) *
     (F.perInsertionCoeff W * W.2.domain.card * (termGroupScale W : ℝ) ^ 2)
 
+/-- **A group of the wrapping species** ([WL] `def:dressed-loop`(ii)): a regular group of the term
+with one interval which does not embed in the torus. -/
+def IsWrappingSpecies (W : TermGroup C γ t.label.ord_le) : Prop :=
+  W ∈ F.groups ∧ W ∉ F.attached ∧ ¬W.2.IsCross ∧ ¬W.Embeds
+
+/-- **The groups of the wrapping species at a traversal** `𝔫` of the step `k` of the term: those
+with `𝔫` in an interval. -/
+def wrappingGroups (𝔫 : κ × ℕ) : Set (TermGroup C γ t.label.ord_le) :=
+  {W | F.IsWrappingSpecies W ∧ 𝔫 ∈ W.2.traversalsAt (C.L ^ k)}
+
+/-- **A regular group with one interval is of the deviation or of the wrapping species** ([WL]
+`def:dressed-loop`(ii): "the groups with one interval which are not attached to a large-field
+region are of two species"). -/
+theorem isDeviationSpecies_or_isWrappingSpecies {W : TermGroup C γ t.label.ord_le}
+    (hW : W ∈ F.groups) (ha : W ∉ F.attached) (hc : ¬W.2.IsCross) :
+    F.IsDeviationSpecies W ∨ F.IsWrappingSpecies W := by
+  by_cases he : W.Embeds
+  · exact .inl ⟨hW, ha, he⟩
+  · exact .inr ⟨hW, ha, hc, he⟩
+
+/-- **A group of the cross species** ([WL] `def:dressed-loop`(ii)): a regular cross group of the
+term (a cross group one of whose constituents is attached is itself attached). -/
+def IsCrossSpecies (W : TermGroup C γ t.label.ord_le) : Prop :=
+  W ∈ F.groups ∧ W ∉ F.attached ∧ W.2.IsCross
+
+/-- **The groups of the cross species made at the step `j`** ([WL] `eq:cross-bound`; the step of
+a group of `π_{i+1}` is `i + 1`). -/
+def crossGroups (j : ℕ) : Set (TermGroup C γ t.label.ord_le) :=
+  {W | F.IsCrossSpecies W ∧ (W.1 : ℕ) + 1 = j}
+
+/-- **The supremum of an insertion over the space of the step** `‖Y_W‖_{(k)}` ([WL]
+`def:dressed-loop`(vii)), in `ℝ≥0∞` (`⊤` if the insertion is unbounded there): the supremum of
+`‖Y_W‖` at the restrictions to `X^+_W` of the pairs of `F.stepSpace`, with their outer
+variables. -/
+def stepNorm (W : TermGroup C γ t.label.ord_le) : ℝ≥0∞ :=
+  ⨆ p ∈ F.stepSpace, ‖F.insertion W (p.1.restrict (subset_univ _)) p.2‖ₑ
+
 variable [Fintype κ]
 
 variable (π) in
@@ -524,6 +598,11 @@ for the clauses not yet formalised):
   the term and the members of the groups: until those are formalised, they are constrained only by
   these fields (a debt of the gate), and the atoms are not required to be attached at an ordinary
   step;
+  The groups of the wrapping species satisfy the last term of `eq:insertion-bound` with weights:
+  `Σ_{W ∋ 𝔫} e^{θ(W) + ν σ(W) + ν_e ext(W)} ‖Y_W‖ ≤ b.wrapBound`, the sum converging.  The groups
+  of the cross species made at a step `j ≤ k` satisfy `eq:cross-bound`:
+  `Σ_W e^{θ(W) + (15/16) ν σ(W)} ‖Y_W‖ ≤ 2^{k-j+1} A^×_j` (`b.crossBound j = A^×_j`), and
+  `≤ A^×_j` on the term without large-field regions, the sum converging;
 * (iii) the domains `𝒟_W` are gauge invariant, contain the pairs of the backgrounds of the term at
   the fields of its support and the reference pair, and the insertions are covariant on them
   (`eq:covariance-law`, with the outer variables rotated by the adjoint action);
@@ -532,7 +611,11 @@ for the clauses not yet formalised):
   at every traversal `𝔫` of the step those whose index has a member with `𝔫` in an interval sum
   to at most `C_lt τ̂_{j+1}²` (`b.localBound (j + 1)`);
 * (vii) the domain of every group is connected through cubes which touch, and the domains of two
-  incompatible groups have a point in common (their sites are within distance one). -/
+  incompatible groups have a point in common (their sites are within distance one); the space of
+  the step contains the pairs of the backgrounds of the term, with its outer variables, and the
+  reference data, and on the term without large-field regions the groups of the deviation species
+  satisfy `eq:sup-clause`:
+  `Σ_{W ∋ 𝔫} e^{θ(W) + λ_c ν σ(W) + ν_e ext(W)} ‖Y_W‖_{(k)} ≤ C_c ρ_k` (`b.supBound`). -/
 structure IsDressed (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : ℂ)
     (hG : G.LieInput) : Prop where
   summable_familyTerm : ∀ x, t.integrand x ≠ 0 → Summable fun 𝔅 ↦ ‖F.familyTerm π a hG x 𝔅‖
@@ -563,6 +646,23 @@ structure IsDressed (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : �
     ∑' W, {W | W ∈ F.deviationGroups 𝔫 ∧
         r ≤ W.stepReachIndex (C.L ^ k) 𝔫}.indicator
       (F.tailCoeff c) W ≤ b.devCoeff * ((C.L ^ k : ℕ) : ℝ) ^ 2 * tailSum c.tailRate r
+  summable_wrappingWeight : ∀ x, t.integrand x ≠ 0 → ∀ 𝔫 : κ × ℕ,
+    Summable ((F.wrappingGroups 𝔫).indicator fun W ↦
+      Real.exp (F.θ W + W.sizeWeight c.ν Λ) * ‖F.insertionAt a hG x W‖)
+  tsum_wrappingWeight_le : ∀ x, t.integrand x ≠ 0 → ∀ 𝔫 : κ × ℕ,
+    ∑' W, (F.wrappingGroups 𝔫).indicator (fun W ↦
+      Real.exp (F.θ W + W.sizeWeight c.ν Λ) * ‖F.insertionAt a hG x W‖) W ≤ b.wrapBound
+  summable_crossWeight : ∀ x, t.integrand x ≠ 0 → ∀ j : ℕ,
+    Summable ((F.crossGroups j).indicator fun W ↦
+      Real.exp (F.θ W + crossSizeRate * c.ν * W.2.size C.M) * ‖F.insertionAt a hG x W‖)
+  tsum_crossWeight_le : ∀ x, t.integrand x ≠ 0 → ∀ j ≤ k,
+    ∑' W, (F.crossGroups j).indicator (fun W ↦
+      Real.exp (F.θ W + crossSizeRate * c.ν * W.2.size C.M) * ‖F.insertionAt a hG x W‖) W ≤
+        2 ^ (k - j + 1) * b.crossBound j
+  tsum_crossWeight_le_of_noLargeFields : t.label.NoLargeFields → ∀ x, t.integrand x ≠ 0 →
+    ∀ j ≤ k, ∑' W, (F.crossGroups j).indicator (fun W ↦
+      Real.exp (F.θ W + crossSizeRate * c.ν * W.2.size C.M) * ‖F.insertionAt a hG x W‖) W ≤
+        b.crossBound j
   isGaugeInvariant_domain : ∀ W ∈ F.groups, PairOn.IsGaugeInvariant G (F.domain W)
   ofCurrent_mem_domain : ∀ W ∈ F.groups, ∀ x, t.integrand x ≠ 0 →
     PairOn.ofCurrent a hG _ (t.backgroundConfig x) ∈ F.domain W
@@ -582,6 +682,13 @@ structure IsDressed (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : �
   domains_meet : ∀ W ∈ F.groups, ∀ W' ∈ F.groups, F.Incompatible W W' →
     ¬Disjoint (siteNbhd ((C.groupGrid t.label.ord_le W.1).unionSites W.2.domain) 1)
       ((C.groupGrid t.label.ord_le W'.1).unionSites W'.2.domain)
+  ofCurrent_mem_stepSpace : ∀ x, t.integrand x ≠ 0 →
+    (PairOn.ofCurrent a hG univ (t.backgroundConfig x), t.outerVariables x) ∈ F.stepSpace
+  reference_mem_stepSpace : (PairOn.trivial, 0) ∈ F.stepSpace
+  tsum_stepNorm_le : t.label.NoLargeFields → ∀ 𝔫 : κ × ℕ,
+    ∑' W, (F.deviationGroups 𝔫).indicator (fun W ↦ ENNReal.ofReal
+      (Real.exp (F.θ W + supSizeRate * c.ν * W.2.size C.M + extentRate c.ν Λ * W.extent)) *
+        F.stepNorm W) W ≤ ENNReal.ofReal b.supBound
 
 namespace IsDressed
 
@@ -592,6 +699,16 @@ groups on the term without large-field regions. -/
 theorem atoms_eq_empty (h : F.IsDressed π c b a hG) (hZ : t.label.NoLargeFields) (m : ℕ) :
     F.atoms m = ∅ :=
   Set.subset_empty_iff.1 ((h.atoms_subset_attached m).trans (h.attached_eq_empty hZ).le)
+
+/-- **The supremum over the space of the step bounds the insertion at the background**: the pair
+of the background of the term at a field of its support, with its outer variables, is a point of
+the space of the step. -/
+theorem enorm_insertionAt_le_stepNorm (h : F.IsDressed π c b a hG) {x : t.Field}
+    (hx : t.integrand x ≠ 0) (W : TermGroup C γ t.label.ord_le) :
+    ‖F.insertionAt a hG x W‖ₑ ≤ F.stepNorm W := by
+  have := le_iSup₂ (f := fun p (_ : p ∈ F.stepSpace) ↦
+    ‖F.insertion W (p.1.restrict (subset_univ _)) p.2‖ₑ) _ (h.ofCurrent_mem_stepSpace x hx)
+  rwa [PairOn.restrict_ofCurrent] at this
 
 /-- **The numbers of the clusters incompatible with a set of groups** are bounded by the sum of the
 weights of the groups ([WL] `def:dressed-loop`(i)): a cluster incompatible with a member of `𝔅` is
@@ -661,6 +778,7 @@ def leading : DressedLoopForm t γ (d := d) where
   attached := ∅
   atoms _ := ∅
   perInsertionCoeff _ := 0
+  stepSpace := Set.univ
 
 variable {t γ} [Fintype κ] {c : DressedLoopConstants Λ} {b : DressedLoopBounds} {a : ℂ}
   {hG : G.LieInput}
@@ -694,7 +812,7 @@ nonnegative (on the support for the insertion bound): all their sums are empty (
 after `def:dressed-loop`).  `DressedLoopBounds.Nonneg` gives the hypotheses
 (`insertionBound_nonneg`). -/
 theorem isDressed_leading (hb₀ : 0 ≤ b.constBound) (hb : ∀ j, 0 ≤ b.localBound j)
-    (hdev : 0 ≤ b.devCoeff)
+    (hdev : 0 ≤ b.devCoeff) (hwrap : 0 ≤ b.wrapBound) (hcross : ∀ j, 0 ≤ b.crossBound j)
     (hins : ∀ x, t.integrand x ≠ 0 → ∀ 𝔫,
       0 ≤ insertionBound c b t.label γ (t.backgroundField x) 𝔫) :
     (leading t γ (d := d)).IsDressed π c b a hG where
@@ -730,6 +848,16 @@ theorem isDressed_leading (hb₀ : 0 ≤ b.constBound) (hb : ∀ j, 0 ≤ b.loca
   tsum_localTerm_le j _ := by simpa [leading] using hb (j + 1 : ℕ)
   isConnected_domain _ h := (Set.notMem_empty _ h).elim
   domains_meet _ h := (Set.notMem_empty _ h).elim
+  ofCurrent_mem_stepSpace _ _ := Set.mem_univ _
+  reference_mem_stepSpace := Set.mem_univ _
+  tsum_stepNorm_le _ _ := by simp [deviationGroups, IsDeviationSpecies, leading]
+  summable_wrappingWeight _ _ _ := by simp [wrappingGroups, IsWrappingSpecies, leading]
+  tsum_wrappingWeight_le _ _ _ := by simpa [wrappingGroups, IsWrappingSpecies, leading] using hwrap
+  summable_crossWeight _ _ _ := by simp [crossGroups, IsCrossSpecies, leading]
+  tsum_crossWeight_le _ _ j _ := by
+    simpa [crossGroups, IsCrossSpecies, leading] using hcross j
+  tsum_crossWeight_le_of_noLargeFields _ _ _ j _ := by
+    simpa [crossGroups, IsCrossSpecies, leading] using hcross j
 
 end DressedLoopForm
 
@@ -752,9 +880,11 @@ constant and all nonnegative bounds: it is the value of the form without groups
 (`DressedLoopForm.leading`).  At the step `0` this is [WL]'s remark after `def:dressed-loop` that
 the observable is a dressed loop. -/
 theorem isDressedLoop_leadingWord (hb₀ : 0 ≤ b.constBound) (hb : ∀ j, 0 ≤ b.localBound j)
-    (hdev : 0 ≤ b.devCoeff) (hins : ∀ x, t.integrand x ≠ 0 → ∀ 𝔫,
+    (hdev : 0 ≤ b.devCoeff) (hwrap : 0 ≤ b.wrapBound) (hcross : ∀ j, 0 ≤ b.crossBound j)
+    (hins : ∀ x, t.integrand x ≠ 0 → ∀ 𝔫,
       0 ≤ insertionBound c b t.label γ (t.backgroundField x) 𝔫) :
     IsDressedLoop t π γ c b a hG κ₀ fun x ↦ κ₀ * t.leadingWord π γ x :=
-  ⟨.leading t γ, DressedLoopForm.isDressed_leading π hb₀ hb hdev hins, fun x _ ↦ by simp⟩
+  ⟨.leading t γ, DressedLoopForm.isDressed_leading π hb₀ hb hdev hwrap hcross hins,
+    fun x _ ↦ by simp⟩
 
 end CoreLean.WilsonLoop

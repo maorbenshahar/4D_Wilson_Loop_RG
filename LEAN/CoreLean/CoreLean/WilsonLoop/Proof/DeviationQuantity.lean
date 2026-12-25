@@ -34,6 +34,7 @@ with four quantities of the background `U_k` and of the label of the term:
   `CoreLean.WilsonLoop.deviationQuantity`: `max_p |U(∂p) - 1|`, `𝒫_t(𝔫)` and `δ*_𝔫(U)`.
 * `CoreLean.WilsonLoop.expDecay`, `CoreLean.WilsonLoop.setDist`: `e^{-r d}` at a distance in `ℕ∞`
   (`0` at `⊤`), and the fine `ℓ^∞`-distance between two sets of sites.
+* `CoreLean.WilsonLoop.Ensemble.loopDist`: the least distance between two loops of an ensemble.
 * `CoreLean.WilsonLoop.stepRange`, `CoreLean.WilsonLoop.cubeRange`: the range
   `𝗊 = ⌈(r_m + R_K + 1)/M⌉` of a step and its bound `⌊R/8⌋ + 1` by the cube size.
 * `CoreLean.WilsonLoop.collarCubes`, `CoreLean.WilsonLoop.markSum`: the cubes of the collar and
@@ -315,6 +316,22 @@ omit [NeZero n] in
 @[simp]
 theorem setDist_empty_right (S : Finset (Site n)) : setDist S ∅ = ⊤ := by
   simp [setDist, infDinf_empty]
+
+/-- **The least distance between two loops of an ensemble** ([WL] `eq:cross-bound`, `d_j` in the
+units of the lattice of the loops): the least `ℓ^∞`-distance on the torus between the sites of
+two distinct loops, `⊤` for a single loop.  (Between lattice loops without a common site the
+least distance of their points is attained at sites.) -/
+def Ensemble.loopDist {G : GaugeGroup N} (E : Ensemble n G) : ℕ∞ :=
+  ⨅ (i : Fin E.loops.length) (i' : Fin E.loops.length) (_ : i ≠ i'),
+    setDist E.loops[i].1.sites.toFinset E.loops[i'].1.sites.toFinset
+
+omit [NeZero n] in
+/-- **A single loop is at the distance `⊤`** from the others. -/
+theorem Ensemble.loopDist_eq_top {G : GaugeGroup N} {E : Ensemble n G}
+    (h : E.loops.length ≤ 1) : E.loopDist = ⊤ := by
+  refine iInf₂_eq_top.2 fun i i' ↦ iInf_eq_top.2 fun hii' ↦ (hii' ?_).elim
+  ext
+  omega
 
 /-! ### The marks -/
 
