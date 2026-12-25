@@ -32,6 +32,8 @@ radii `ρ⁺` at the scale `m` give those with the radii `θρ` at the scale `j`
   their reading of the configuration and of the second entry on the bonds of the set only.
 * `CoreLean.WilsonLoop.EvaluationRoots.chainRestrict_restrict`: the roots of the third form
   restrict to roots.
+* `CoreLean.WilsonLoop.HasExplicitConditions.memComplexified`: a pair with the explicit conditions
+  is complex, for a connected group.
 * `CoreLean.WilsonLoop.PairOn.IsMoveBy.restrict_of_subset`,
   `CoreLean.WilsonLoop.PairOn.IsFreeFieldPair.restrict_of_subset`: the stages of a formation
   restrict, the moved pair up to its second entry at the bonds which are not interior; with
@@ -490,6 +492,27 @@ theorem IsLayerPairRep.toConfig_mem_complexified [CompactSpace G.carrier]
   PairOn.toConfig_mem_complexified_of_eq hG (GaugeGroup.carrier_le_complexified G) h.eq h.form_mem
     μ x
 
+/-- **The configuration of a complex pair has its values in `G^c`**, as it is continued by `1`. -/
+theorem PairOn.MemComplexified.toConfig_mem {n : ℕ} [NeZero n] {X : Finset (Site n)}
+    {q : PairOn N X} (hq : q.MemComplexified G) (μ : Fin 4) (x : Site n) :
+    q.toConfig μ x ∈ G.complexified := by
+  by_cases hb : (μ, x) ∈ bondsIn X
+  · rw [PairOn.toConfig_of_mem _ hb]
+    exact (hq _).1
+  · have h1 : q.toConfig μ x = 1 := by simp [PairOn.toConfig, hb]
+    rw [h1]
+    exact G.complexified.one_mem
+
+/-- **A pair with the explicit conditions is complex**, for a connected group
+(`def:evaluation-pairs`: `𝐔 = e^{ia₀A'}U` with `A'` in `𝔤^c`, and `𝐉` in `𝔤^c`). -/
+theorem HasExplicitConditions.memComplexified [NeZero N] [CompactSpace G.carrier]
+    [ConnectedSpace G.carrier] {P : PairSpaceParams N C G} {Ω : ℕ → Finset (Site C.size)}
+    {bd : LayerBounds} {j : ℕ} {X : Finset (Site C.size)} {q : PairOn N X}
+    {U : SupportField G X} (h : HasExplicitConditions P Ω bd j q U) : q.MemComplexified G :=
+  let ⟨_, _, hA⟩ := h
+  fun b ↦ ⟨PairOn.toConfig_of_mem q b.2 ▸ hA.toConfig_mem_complexified P.setting.hG _ _,
+    hA.J_mem _⟩
+
 /-- **The roots of the third form restrict to roots** on the subsets at the lower scales: they are
 restrictions of pairs of the sets `𝔈_{m'}(Y; ρ)`, `m' ≥ m ≥ j`. -/
 theorem EvaluationRoots.chainRestrict_restrict (ρ : EvaluationRoots C G) :
@@ -552,19 +575,18 @@ theorem PairOn.IsFreeFieldPair.restrict_of_subset {βd ρ γ : ℝ} {i : ℕ}
     (hf.field_size.mono hXY).congr hU, fun _ ↦ hf.J_mem _, (hf.size.restrict hXY).congr hU hik⟩
 
 /-- **The moved pair over the restriction** (Core, the proof of `prop:deep-membership`, "Moved
-pairs"), for a connected group: if `q` is the move of the restriction to `Y` of a pair `q'` with
-the explicit conditions, by `𝐀` and `ψ'`, then the move of its restriction to `X ⊆ Y` by the same
-field and function is a move with the restricted gauge field of the base; it agrees with the
-restriction of `q` in the first entry, and in the second entry at the interior bonds of `X`, and
-satisfies the explicit conditions which the restriction of `q` satisfies. -/
-theorem PairOn.IsMoveBy.restrict_of_subset [NeZero N] [CompactSpace G.carrier]
-    [ConnectedSpace G.carrier] {P : PairSpaceParams N C G} {Ω : ℕ → Finset (Site C.size)}
-    {bd bd' : LayerBounds} {ρ : ℝ} {i i' j : ℕ} {X Y X' : Finset (Site C.size)} (hXY : X ⊆ Y)
-    (hYX' : Y ⊆ X') {q' : PairOn N X'} {U' : SupportField G X'} {q : PairOn N Y}
-    {A : Form1 N C.size} {ψ : Form0 N C.size}
+pairs"): if `q` is the move of the restriction to `Y` of a complex pair `q'` by `𝐀` and `ψ'`,
+then the move of its restriction to `X ⊆ Y` by the same field and function is a move with the
+restricted gauge field of the base; it agrees with the restriction of `q` in the first entry, and
+in the second entry at the interior bonds of `X`, and satisfies the explicit conditions which the
+restriction of `q` satisfies. -/
+theorem PairOn.IsMoveBy.restrict_of_subset [NeZero N] {P : PairSpaceParams N C G}
+    {Ω : ℕ → Finset (Site C.size)} {bd : LayerBounds} {ρ : ℝ} {i j : ℕ}
+    {X Y X' : Finset (Site C.size)} (hXY : X ⊆ Y) (hYX' : Y ⊆ X') {q' : PairOn N X'}
+    {U' : SupportField G X'} {q : PairOn N Y} {A : Form1 N C.size} {ψ : Form0 N C.size}
     (hmv : (q'.restrict hYX').IsMoveBy C P.setting.hG P.βd ρ i
       (SupportField.restrict Y (U'.extend 1)) q A ψ)
-    (h' : HasExplicitConditions P Ω bd' i' q' U') (hik : i ≤ C.k)
+    (hq' : q'.MemComplexified G) (hik : i ≤ C.k)
     (E : HasExplicitConditions P Ω bd j (q.restrict hXY) (SupportField.restrict X (U'.extend 1))) :
     (q'.restrict (hXY.trans hYX')).IsMoveBy C P.setting.hG P.βd ρ i
         (SupportField.restrict X (U'.extend 1))
@@ -582,18 +604,9 @@ theorem PairOn.IsMoveBy.restrict_of_subset [NeZero N] [CompactSpace G.carrier]
     rw [hmv.eq, PairOn.restrict_move_U, PairOn.restrict_restrict]
   have hqJ : ∀ b : bondsIn X, b.1 ∈ innerBondsIn X → q''.J b = (q.restrict hXY).J b :=
     fun b hb ↦ by rw [hmv.eq, PairOn.restrict_move_J _ _ _ _ _ hb, PairOn.restrict_restrict]
-  obtain ⟨A'', F'', hA''⟩ := h'
-  have hJm : ∀ b, q''.J b ∈ G.lieC := PairOn.move_J_mem P.setting.hG
-    (fun b ↦ hA''.J_mem _)
-    (fun μ x ↦ by
-      by_cases hb : (μ, x) ∈ bondsIn X
-      · rw [PairOn.toConfig_restrict _ _ _ hb]
-        exact hA''.toConfig_mem_complexified P.setting.hG μ x
-      · have h1 : (q'.restrict (hXY.trans hYX')).toConfig μ x = 1 := by
-          simp [PairOn.toConfig, hb]
-        rw [h1]
-        exact G.complexified.one_mem)
-    hmv.A_mem hmv.ψ_mem
+  have hr := hq'.restrict (hXY.trans hYX')
+  have hJm : ∀ b, q''.J b ∈ G.lieC :=
+    PairOn.move_J_mem P.setting.hG (fun b ↦ (hr b).2) hr.toConfig_mem hmv.A_mem hmv.ψ_mem
   obtain ⟨A₁, F₁, hE₁⟩ := E
   exact ⟨⟨hmv.A_mem, hmv.ψ_mem, (hmv.size.mono hXY).congr
     (SupportField.eqOnBondsIn_toConfig_extend_restrict hXY U') hik, rfl⟩,
@@ -653,7 +666,7 @@ theorem IsEvaluationPair.exists_restrict [NeZero N] [CompactSpace G.carrier]
     rw [SupportField.restrict_restrict_extend hXY] at E ⊢
     obtain ⟨A, ψ, hmv⟩ := hm
     obtain ⟨hmv', E'', hqU, hqJ⟩ :=
-      hmv.restrict_of_subset hXY hYX' h'.hasExplicitConditions hik E
+      hmv.restrict_of_subset hXY hYX' h'.hasExplicitConditions.memComplexified hik E
     exact ⟨_, .move (hjm.le.trans hij) (hXY.trans hYX') hXD hXint h' ⟨A, ψ, hmv'⟩
       E''.plusBounds_of_scaledBounds, E'', hqU, hqJ⟩
   | @freeField m i Y X' q' U' q A hij hYX' hYD hY h' hr hf hE _ =>
