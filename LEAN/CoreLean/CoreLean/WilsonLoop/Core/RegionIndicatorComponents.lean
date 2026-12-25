@@ -1,7 +1,9 @@
 module
 
 public import CoreLean.WilsonLoop.Core.CascadeComponents
+public import CoreLean.WilsonLoop.Core.RegionsOfCubes
 public import CoreLean.WilsonLoop.Core.SmallOldComponents
+public import CoreLean.WilsonLoop.Core.StepInnerOuter
 
 /-!
 # The indicator of the region of a step is a product over the components
@@ -26,9 +28,9 @@ component `X` contains "the indicator `𝟏_{Λ_{j+1}}`" on the bonds of the out
   `CubeSystem.regionIndicator_eq_mul_prod_touchComponents`: `𝟏_Λ` is the product of the condition on
   the label and of the factors of the parts of the complement of `Λ`, for every division into
   touch-closed parts, and for the components.
-* `CubeSystem.pieceIndicator_congr`: under the condition on the label, the factor of a part `𝒳` does
-  not change if `𝖱` is replaced by a part which contains its cubes in `𝒳`, and the field by one
-  which passes the same tests at the bonds of `𝖻^*(Ω)` with an end in `𝒳`.
+* `CubeSystem.pieceIndicator_congr`: under the condition on the label, the factor of a part `𝒳`
+  depends on the cubes of `Ω` and of `𝖱` in `𝒳` and on the tests of the field at the bonds of
+  `𝖻^*(Ω)` with an end in `𝒳` only.
 * `Label.IsSmallOld.isTouchClosed_stepLargeCubes`: `Z_{j+1} ∩ X` is touch-closed in `Z_{j+1}`, for a
   small and old component `X`.
 * `Label.AreSmallOld.regionIndicator_eq_mul_prod`: `𝟏_{Λ_{j+1}}` is the product of the condition on
@@ -37,7 +39,7 @@ component `X` contains "the indicator `𝟏_{Λ_{j+1}}`" on the bonds of the out
 
 ## Implementation notes
 
-* **The condition on the label stays a factor.**  The factor of a part reads `𝖱` near the part only
+* **The condition on the label stays a factor.**  The factor of a part reads the data near it only
   if `Z^{(0)} ⊆ 𝕋 \ Λ`; without this the last clause of `lem:region-components` is false (see
   `Core/CascadeComponents.lean`).  In the product the condition is a factor, so that the locality of
   the factors may be used where it holds.
@@ -107,8 +109,8 @@ end CubeGrid
 
 namespace CubeSystem
 
-variable {C : CubeSystem} {ord : ℕ} {hk : ord < C.k} {Ω : Finset (C.r (ord + 1) hk).Idx}
-  {R R' : Finset (C.s (ord + 1) hk).Idx} {X Λ : Finset (C.r (ord + 1) hk).Idx} {t : ℝ≥0∞}
+variable {C : CubeSystem} {ord : ℕ} {hk : ord < C.k} {Ω Ω' : Finset (C.r (ord + 1) hk).Idx}
+  {R R' : Finset (C.s (ord + 1) hk).Idx} {X Λ Λ' : Finset (C.r (ord + 1) hk).Idx} {t : ℝ≥0∞}
   {a a' : Fin 4 × Site (C.cellNum ord) → ℝ≥0∞}
 
 variable (C hk Ω R) in
@@ -155,33 +157,46 @@ theorem regionIndicator_eq_mul_prod_touchComponents :
   regionIndicator_eq_mul_prod (𝒳 := id) (fun _ ↦ isTouchClosed_of_mem_touchComponents)
     fun _ ↦ exists_mem_touchComponents
 
-/-- **The factor of a part reads `𝖱` and the field near the part only** (Core, the last clause of
-`lem:region-components`), under the condition `Z^{(0)} ⊆ 𝕋 \ Λ` on the label: it is the same for a
-part `𝖱'` of `𝖱` which contains the cubes of `𝖱` in `𝒳`, and for a field which fails at the same
-bonds of `𝖻^*(Ω)` with an end in `𝒳`. -/
-theorem pieceIndicator_congr (hX : IsTouchClosed X Λᶜ) (hZ : (C.cascadeStart hk Ω R)ᶜ ⊆ Λᶜ)
-    (hR' : R' ⊆ R) (hR : ∀ c ∈ R, parent (C.s (ord + 1) hk) (C.r (ord + 1) hk) c ∈ X → c ∈ R')
+/-- **The factor of a part depends on the data in the part only** (Core, the last clause of
+`lem:region-components`), under the condition `Z^{(0)} ⊆ 𝕋 \ Λ` on the label: for two sets of data
+`(Ω, 𝖱, Λ)`, `(Ω', 𝖱', Λ')` with this condition, whose sets `Ω` have the same cubes in `𝒳` and whose
+sets `𝖱` have the same cubes in `𝒳`, and for two fields which fail at the same bonds of `𝖻^*(Ω)`
+with an end in `𝒳`.
+
+The iteration reads `Ω` and `𝖱` in `𝒳^∼` (`pieceRegion_eq_iff_of_agree`).  A cube of `𝒳^∼` which is
+not in `Ω`, or which contains a cube of `𝖱`, lies in `Z^{(0)}`, so it lies in `𝒳`. -/
+theorem pieceIndicator_congr (hX : IsTouchClosed X Λᶜ) (hX' : IsTouchClosed X Λ'ᶜ)
+    (hZ : (C.cascadeStart hk Ω R)ᶜ ⊆ Λᶜ) (hZ' : (C.cascadeStart hk Ω' R')ᶜ ⊆ Λ'ᶜ)
+    (hΩ : ∀ c ∈ X, c ∈ Ω ↔ c ∈ Ω')
+    (hR : ∀ c, parent (C.s (ord + 1) hk) (C.r (ord + 1) hk) c ∈ X → (c ∈ R ↔ c ∈ R'))
     (ha : ∀ b ∈ C.stepStarBonds ord hk ((C.r (ord + 1) hk).unionSites Ω),
       b ∈ C.bondsMeeting ord hk.le ((C.r (ord + 1) hk).unionSites X) → (t ≤ a b ↔ t ≤ a' b)) :
-    C.pieceIndicator hk Ω R t X a = C.pieceIndicator hk Ω R' t X a' := by
-  -- a cube of the complement of `Λ` in `𝒳^∼` lies in `𝒳`
-  have hnear : ∀ c ∈ enlarge X, c ∈ Λᶜ → c ∈ X := fun c hc hcΛ ↦ by
-    obtain ⟨d, hd, hdc⟩ := mem_enlarge.1 hc
-    exact hX.mem_of_touch hd hcΛ hdc
-  have hZ' : (C.cascadeStart hk Ω R')ᶜ ⊆ Λᶜ := by
-    refine Subset.trans ?_ hZ
-    rw [compl_cascadeStart, compl_cascadeStart]
-    exact union_subset_union_right (enlarge_mono (meet_mono hR'))
-  have hRΛ : ∀ c ∈ R, parent (C.s (ord + 1) hk) (C.r (ord + 1) hk) c ∈ Λᶜ := fun c hc ↦ by
-    refine hZ ?_
+    C.pieceIndicator hk Ω R t X a = C.pieceIndicator hk Ω' R' t X a' := by
+  -- a cube of `Z^{(0)}` in `𝒳^∼` lies in `𝒳`
+  have hnear : ∀ {Ω : Finset (C.r (ord + 1) hk).Idx} {R Λ}, IsTouchClosed X Λᶜ →
+      (C.cascadeStart hk Ω R)ᶜ ⊆ Λᶜ → (C.cascadeStart hk Ω R)ᶜ ∩ enlarge X ⊆ X := by
+    intro Ω R Λ hX hZ c hc
+    obtain ⟨d, hd, hdc⟩ := mem_enlarge.1 (mem_inter.1 hc).2
+    exact hX.mem_of_touch hd (hZ (mem_inter.1 hc).1) hdc
+  have hΩZ : ∀ {Ω : Finset (C.r (ord + 1) hk).Idx} {R c}, c ∉ Ω → c ∈ (C.cascadeStart hk Ω R)ᶜ :=
+    fun hc ↦ by
+      rw [compl_cascadeStart]
+      exact mem_union_left _ (subset_enlargeIter _ _ (mem_compl.2 hc))
+  have hRZ : ∀ {Ω : Finset (C.r (ord + 1) hk).Idx} {R c}, c ∈ R →
+      parent (C.s (ord + 1) hk) (C.r (ord + 1) hk) c ∈ (C.cascadeStart hk Ω R)ᶜ := by
+    intro Ω R c hc
     rw [compl_cascadeStart]
     exact mem_union_right _ (subset_enlarge _ (cover_subset_meet R (mem_cover.2 ⟨c, hc, rfl⟩)))
-  refine if_congr (pieceRegion_eq_iff_of_agree (fun _ _ ↦ Iff.rfl)
-    (fun c hc ↦ ⟨fun h ↦ hR c h (hnear _ hc (hRΛ c h)), fun h ↦ hR' h⟩)
-    (fun b hb hbX ↦ by simpa only [mem_failingBonds] using ha b hb hbX) (fun c hc ↦ ?_)
-    fun c hc ↦ ?_) rfl rfl
-  · exact hnear c (mem_inter.1 hc).2 (hZ (mem_inter.1 hc).1)
-  · exact hnear c (mem_inter.1 hc).2 (hZ' (mem_inter.1 hc).1)
+  have hin := hnear hX hZ
+  have hin' := hnear hX' hZ'
+  refine if_congr (pieceRegion_eq_iff_of_agree (fun c hc ↦ ?_) (fun c hc ↦ ⟨fun h ↦ ?_, fun h ↦ ?_⟩)
+    (fun b hb hbX ↦ by simpa only [mem_failingBonds] using ha b hb hbX) hin hin') rfl rfl
+  · by_cases hcX : c ∈ X
+    · exact hΩ c hcX
+    · exact iff_of_true (by_contra fun h ↦ hcX (hin (mem_inter.2 ⟨hΩZ h, hc⟩)))
+        (by_contra fun h ↦ hcX (hin' (mem_inter.2 ⟨hΩZ h, hc⟩)))
+  · exact (hR c (hin (mem_inter.2 ⟨hRZ h, hc⟩))).1 h
+  · exact (hR c (hin' (mem_inter.2 ⟨hRZ h, hc⟩))).2 h
 
 end CubeSystem
 
@@ -193,7 +208,9 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
 
 variable (ℓ) in
 /-- **The cubes of `𝗋_{j+1}` in `Z_{j+1} ∩ X`**, for a union `X` of cubes of `π_n` (Core,
-`def:component-measure`: `𝖡^out_{Z_{j+1} ∩ X}`). -/
+`def:component-measure`): the part of the region of large fields of the step `j + 1` in `X`, near
+which the outer variable of `X` lives.  The bonds `𝖡^out_{Z_{j+1} ∩ X}` of that variable are the
+bonds of `𝖻^*(Ω_{j+1})` with an end in these cubes. -/
 def stepLargeCubes (X : Finset (C.pi n ℓ.ord_le).Idx) (j : ℕ) (hj : j < n) :
     Finset (C.r (j + 1) (hj.trans_le ℓ.ord_le)).Idx :=
   (C.r (j + 1) (hj.trans_le ℓ.ord_le)).inner (ℓ.Z (j + 1) ∩ (C.pi n ℓ.ord_le).unionSites X)
@@ -236,8 +253,7 @@ end IsSmallOld
   those of `𝖡^out_{Z_{j+1} ∩ X}`. -/
 theorem AreSmallOld.regionIndicator_eq_mul_prod {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
     (h𝒳 : ℓ.AreSmallOld P 𝒳) (hj : P.oldOrder n ≤ j) (hjn : j < n)
-    (hΩ : (C.r (j + 1) (hjn.trans_le ℓ.ord_le)).IsUnion (ℓ.Ω (j + 1)))
-    (hΛ : (C.r (j + 1) (hjn.trans_le ℓ.ord_le)).IsUnion (ℓ.Λ (j + 1)))
+    (hΩ : ℓ.RegionsOfCubes) (hℓ : ℓ.ConfinedRelics)
     {R : Finset (C.s (j + 1) (hjn.trans_le ℓ.ord_le)).Idx}
     (hR : ∀ X ∈ 𝒳, ∀ c ∈ R, parent (C.s (j + 1) (hjn.trans_le ℓ.ord_le))
       (C.r (j + 1) (hjn.trans_le ℓ.ord_le)) c ∉ ℓ.stepLargeCubes X j hjn)
@@ -254,7 +270,8 @@ theorem AreSmallOld.regionIndicator_eq_mul_prod {𝒳 : Finset (Finset (C.pi n �
         (C.pieceIndicator hk Ω R t (Z \ 𝒳.biUnion fun X ↦ ℓ.stepLargeCubes X j hjn) a *
           ∏ X ∈ 𝒳, C.pieceIndicator hk Ω ∅ t (ℓ.stepLargeCubes X j hjn) (a' X)) := by
   intro hk Ω Z
-  have hZ : ((C.r (j + 1) hk).inner (ℓ.Λ (j + 1)))ᶜ = Z := hΛ.inner_compl.symm
+  have hZ : ((C.r (j + 1) hk).inner (ℓ.Λ (j + 1)))ᶜ = Z :=
+    (hℓ.1 (j + 1) hjn j.succ_pos).inner_compl.symm
   have hclosed : ∀ X ∈ 𝒳, IsTouchClosed (ℓ.stepLargeCubes X j hjn) Z := fun X hX ↦
     (h𝒳 X hX).isTouchClosed_stepLargeCubes hj hjn
   rw [CubeSystem.regionIndicator_eq_mul_prod (s := insertNone 𝒳) (𝒳 := fun o ↦
@@ -263,9 +280,12 @@ theorem AreSmallOld.regionIndicator_eq_mul_prod {𝒳 : Finset (Finset (C.pi n �
   · -- the factors of the treated components, where the condition on the label holds
     split_ifs with h
     · refine congrArg _ (congrArg _ (prod_congr rfl fun X hX ↦ ?_))
-      refine CubeSystem.pieceIndicator_congr (hZ ▸ hclosed X hX) (hZ ▸ h)
-        (empty_subset R) (fun c hc hcX ↦ absurd hcX (hR X hX c hc)) fun b hb hbX ↦ ?_
-      rw [hΩ.unionSites_inner] at hb
+      have hX' := hZ.symm ▸ hclosed X hX
+      have h' := hZ.symm ▸ h
+      refine CubeSystem.pieceIndicator_congr hX' hX' h' ((compl_subset_compl.2
+        (CubeSystem.cascadeStart_anti (empty_subset R))).trans h') (fun _ _ ↦ Iff.rfl)
+        (fun c hcX ↦ iff_of_false (fun hc ↦ hR X hX c hc hcX) (notMem_empty c)) fun b hb hbX ↦ ?_
+      rw [(hΩ (j + 1) hjn j.succ_pos).unionSites_inner] at hb
       rw [Option.elim_some, (h𝒳 X hX).unionSites_stepLargeCubes hj hjn] at hbX
       rw [ha X hX b hb hbX]
     · rw [zero_mul, zero_mul]

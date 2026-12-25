@@ -566,6 +566,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- of a label (lem:region-components, def:component-measure)
   have _ := @CubeSystem.regionIndicator_eq_mul_prod_touchComponents
   have _ := @Label.AreSmallOld.regionIndicator_eq_mul_prod
+  have _ := @Label.RegionsOfCubes.step
+  have _ := @Label.RegionsOfCubes.rLabel
   have _ := @HistoryTests.stepZeta_eq_prod_touchComponents
   have _ := @Label.glue_mem_newRegions
   have _ := @Density.HistoryIndexing.glues_step_of_le
