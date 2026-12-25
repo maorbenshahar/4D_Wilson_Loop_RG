@@ -14,7 +14,9 @@ one theorem at fixed numbers.
 ## Main definitions
 
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser K hr hG Kd`: `lem:support-moved-minimiser` at the
-  numbers `K` of `thm:minimiser` and `Kd` of `thm:background-field`, a named hypothesis.
+  numbers `K` of `thm:minimiser` and `Kd` of `thm:background-field`.  It holds for the numbers `K`
+  beyond thresholds and suitable `Kd`, by
+  `MinimiserConstants.eventually_exists_hasSupportMovedMinimiser` in `SupportMovedMinimiserExists`.
 
 ## Main statements
 
@@ -50,30 +52,24 @@ The form `𝒜_B` of the Core is the Landau family of the base, with the Dirichl
 the points of `Γ₀`, so that `R` is the same for `W` and for its inner domain `W°` (upstream's
 `WalkLocal.retained_nested_scalar_remainder`, where the operators of both are invertible).
 
-*A named hypothesis, not proved here.*  As `HasSupportBackgroundField`, it is the Core's claim at
-the Core's numbers only ("with a smaller number `a^v_1` in `thm:minimiser` if necessary"): it is to
-be discharged as `∃ K Kd` with the numbers the Core chooses, never for every `K` with
-`MinimiserConstants.IsMinimalOrbit`.
+*At which numbers it holds.*  As `HasSupportBackgroundField`, it is the Core's claim at the Core's
+numbers only ("with a smaller number `a^v_1` in `thm:minimiser` if necessary"), not for every `K`
+with `MinimiserConstants.IsMinimalOrbit`.  `MinimiserConstants.eventually_hasSupportMovedMinimiser`
+(in `SupportMovedMinimiserExists`) proves it for the numbers `K` of `thm:minimiser` beyond
+thresholds, and all `Kd` with a large `B₆` and then a large `C'_d`, in place of a smaller `a^v_1`.
 
-*Two clauses are not in the Core's lemma.*  Their arguments, on paper only, are these.
+*Two clauses are not in the Core's lemma.*
 * **The uniqueness at real rows** (`IsSupportBackgroundBase.isLandauUniqueOn`).  The bonds of `W`
   which are not bonds of `W°` belong to `Γ₀`, where the relative average of a form is the form; so
   the constraint fixes the form there.  The rest is a critical form of `W°` about the configuration
-  moved on these bonds, and it is unique in the ball by `thm:critical`(ii).
-* **Every continuation `U`.**  The conditions on the form read `U` on the bonds of `W` only.  For
-  `R` this is upstream's `WalkLocal.retained_continuation_scalar_operators`, which holds for any two
-  configurations equal on the bonds of `W`.  The norms read `U` off `W` only through isometries, at
-  points of `Γ₀`, so that the triangle inequality at the spacing `a₀` bounds these terms by the
-  values of the form, with a larger `C_mm`.  The gauge transformation `u_B` is `1` off `Ω₁ ⊂ W`, and
-  on a block of the determining set in `Ω₁` it reads the configurations on the bonds of the block
-  only (upstream's `RetainedGauge.admissibleTransformationWith_congr_on_determining_block`).
+  moved on these bonds, and it is unique in a ball by `thm:critical`(ii).
+* **Every continuation `U`.**  The conditions on the form read `U` on the bonds of `W` only.  The
+  norms read `U` off `W` only through isometries, at points of `Γ₀`, so that the triangle inequality
+  at the spacing `a₀` bounds these terms by the values of the form, with a larger `C_mm`
+  (`backgroundFieldNorm_le_of_eqOn_bondsOf`).  The gauge transformation `u_B` reads the
+  configurations on the bonds of the blocks of the determining set in `Ω₁ ⊂ W` only.
 
-Upstream has the existence of the moved minimiser on its own sequences
-(`RetainedVariational.RetainedSupportMovedMinimiserAt`, with
-`RetainedSupportMovedMinimiserUniformTheoremWith`), for `U₀` continued in one particular way, and
-with the Landau gauge of the inner domain.  To discharge this hypothesis from it one needs the
-transfer to the sequences `DomainSeq`, to every continuation, and from `W°` to `W`, and the
-uniqueness. -/
+Both are proved in `SupportLandauChart` from upstream's moved minimiser of the inner domain. -/
 def HasSupportMovedMinimiser (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (Kd : BackgroundFieldNumbers) : Prop :=
   HoldsOnSupportsAt L K.eM₁ K.R₂ fun {S} {e} {_} {R} _ D W ↦
