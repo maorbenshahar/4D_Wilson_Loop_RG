@@ -485,9 +485,11 @@ theorem exists_gaugeFixingFunction_eq_stepGaugeFixing (K : MinimiserConstants G 
 and the gauge fixing", `eq:deviation-expansion` with `lem:remainder-local`(i), (iii), (v) and
 `eq:remainder-local-bounds`, `eq:domain-sum`): there is a number `M_c`, depending on `L` and `G`
 only (the block size of `def:block-size` under which `lem:remainder-local` holds), and for the
-numbers of the minimiser and the block size `M = L^{eM} ≥ M_c` numbers
-`C_V = 64 √N c_dom C_rl e^{640 κ₁} M⁸ ≥ 0` and an upper bound `b₀ > 0` on `b_⋆` (`b_⋆ ≤ a₈`,
-`b_⋆ ≤ ½ r_*` and the conditions of `lem:remainder-local` on `ε₁ = b_⋆`), such that in the setting
+numbers of the minimiser and the block size `M = L^{eM} ≥ M_c` numbers `C_V ≥ 0` depending on `M`
+(here `4 N c_dom C_rl e^{640 (κ_c + 3)} M⁸`, from `DomainSeq.exists_abs_stepActionRemainder_one_le`;
+the Core's `eq:deviation-a-star` has `64 √N c_dom C_rl e^{640 κ₁} M⁸` at its `κ₁ = 4κ`) and an upper
+bound `b₀ > 0` on `b_⋆` (`b_⋆ ≤ a₈`, `b_⋆ ≤ ½ r_*` and the conditions of `lem:remainder-local` on
+`ε₁ = b_⋆`), such that in the setting
 of the lemma, if `‖V_n(b) V^{(n)}(b)⁻¹ - id‖ ≤ b_⋆/2` on `𝖻(𝒪)`, then
 `|½ ⟨C B̃, Δ^{(n)} C B̃⟩ - (A(U) - A(Ũ) + 𝐆(𝖯_𝒪, V_n))| = |Σ_Y ½ ⟨B̃, 𝒬(Y; B̃) B̃⟩| ≤ C_V b_⋆ β̃²`.
 The Core's standing assumptions under which `lem:remainder-local` is proved are hypotheses: `G`
@@ -584,9 +586,10 @@ theorem exists_abs_deviationRemainder_le [ConnectedSpace G.carrier] (hL : 28 ≤
 gauge fixing"): there are numbers `γ₀ > 0` (that of `thm:unit-lattice`(i)) and `M_c`, depending on
 `L` and `G` only, and for the numbers of the minimiser and the block size `M = L^{eM} ≥ M_c` an
 upper bound `b_lower > 0` on `b_⋆` (the bounds `b_⋆ ≤ ¼ a₈`, `b_⋆ ≤ ½ r_*`, `C_V b_⋆ ≤ ¼ γ₀`,
-`b_⋆ ≤ 2 r_G` and the conditions on `ε₁ = b_⋆` of `eq:deviation-a-star`;
-`C_V = 64 √N c_dom C_rl e^{640 κ₁} M⁸` and the condition `M ε₁ ≤ a₉` of `thm:unit-lattice` depend
-on `M`) such that, in the setting of the lemma with the block size `M`, if
+`b_⋆ ≤ 2 r_G` and the conditions on `ε₁ = b_⋆` of `eq:deviation-a-star`; the number `C_V` of
+`exists_abs_deviationRemainder_le`, `4 N c_dom C_rl e^{640 (κ_c + 3)} M⁸` where the Core has
+`64 √N c_dom C_rl e^{640 κ₁} M⁸`, and the condition `M ε₁ ≤ a₉` of `thm:unit-lattice` depend on
+`M`) such that, in the setting of the lemma with the block size `M`, if
 `‖V_n(b) V^{(n)}(b)⁻¹ - id‖ ≤ b_⋆/2` on `𝖻(𝒪)` (`exists_bondsDeviation_le`), so that the
 coordinates `B̃` are the logarithms of `V_n V^{(n)}⁻¹` with `‖B̃‖ ≤ b_⋆`,
 `A(U) - A(Ũ) + 𝐆(𝖯_𝒪, V_n) ≥ ¼ γ₀ β̃²`: by `eq:deviation-expansion`
