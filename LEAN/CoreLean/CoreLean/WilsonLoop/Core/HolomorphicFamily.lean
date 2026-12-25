@@ -35,6 +35,8 @@ family `holoFamily` is therefore pinned on the whole polydisc.
 * `CoreLean.RetainedVariational.eqOn_rowPolydiscC_of_eqOn_rowPolydisc`: two functions holomorphic on
   the complex polydisc which agree on the real one agree on the complex one (the real rows are a
   totally real form of the complex rows).
+* `CoreLean.RetainedVariational.forall_mem_rowPolydiscC_of_forall_mem_rowPolydisc`: a holomorphic
+  function with values in a complex subspace at the real rows has them at the complex rows.
 * `CoreLean.RetainedVariational.IsHoloFamilyOn.eqOn`, `IsHoloFamilyOn.holoFamily_eqOn`: under the
   pointwise uniqueness, two families agree on the complex polydisc, and the chosen family is any of
   them there.
@@ -183,6 +185,19 @@ theorem eqOn_zero_rowPolydiscC (hG : G.LieInput) {f : (ι → Mat) → F} {r : �
     (convex_closedBall 0 _).isPreconnected (Metric.mem_closedBall_self (by positivity)) hg0
   simpa [g] using hzero (show (1 : ℂ) ∈ Metric.closedBall 0 (r / ‖B‖) by
     rw [mem_closedBall_zero_iff, norm_one, le_div_iff₀ hBn, one_mul]; exact hB.2)
+
+/-- **A holomorphic function of the rows with values in a complex subspace at the real rows of the
+polydisc has them at the complex ones.** -/
+theorem forall_mem_rowPolydiscC_of_forall_mem_rowPolydisc [FiniteDimensional ℂ F]
+    (hG : G.LieInput) {f : (ι → Mat) → F} {r : ℝ} (hf : AnalyticOnNhd ℂ f (rowPolydiscC G ι r))
+    (K : Submodule ℂ F) (h : ∀ B ∈ rowPolydisc G ι r, f B ∈ K) :
+    ∀ B ∈ rowPolydiscC G ι r, f B ∈ K := by
+  intro B hB
+  by_contra hK
+  obtain ⟨L, hL, hKL⟩ := K.exists_le_ker_of_notMem hK
+  exact hL (eqOn_zero_rowPolydiscC hG
+    (fun B hB ↦ (L.toContinuousLinearMap.analyticAt _).comp_of_eq (hf B hB) rfl)
+    (fun B hB ↦ hKL (h B hB)) hB)
 
 /-- **Two functions holomorphic on the complex polydisc which agree on the real one agree on the
 complex one.** -/
