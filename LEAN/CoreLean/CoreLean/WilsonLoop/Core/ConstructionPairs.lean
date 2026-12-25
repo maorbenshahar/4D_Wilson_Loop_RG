@@ -234,7 +234,15 @@ which later sections of the Core construct:
   or `W^p_1`, their field of the move zero);
 * `twist i X U`: the `0`-forms `λ` of the twists `s = e^{iλ}` admitted at the scale `i` on `X` with
   the gauge field `U`, those with the bounds of `lem:twist-interpolation` on each supporting block
-  of the sites of `X`. -/
+  of the sites of `X`.
+
+**No statement may quantify `∃ 𝓚`** (or use `⊥` or `⊤`) in the place of the classes of the Core.
+The classes form a complete lattice whose extremes are degenerate: with `⊥` the kind (i) is only
+the trivial pair and the kinds (ii) and (v) are empty, with `⊤` every pair with the explicit
+conditions is a root.  A statement on the sets
+`𝔈_j(X; ρ)` holds for all classes, or compares them with the classes of the Core: `𝓚_Core ≤ 𝓚` for
+a statement that a domain contains the sets, `𝓚 ≤ 𝓚_Core` for a statement that a pair lies in
+them. -/
 structure ConstructionClasses where
   /-- The roots of the kind (i) other than the trivial pair. -/
   minimiser : (ℕ → Finset (Site C.size)) → (j : ℕ) → (X : Finset (Site C.size)) →
@@ -246,15 +254,89 @@ structure ConstructionClasses where
   /-- The twists admitted at a scale on a domain, with a gauge field. -/
   twist : (i : ℕ) → (X : Finset (Site C.size)) → SupportField G X → Set (Form0 N C.size)
 
-/-- **The order of the classes**: every root, configuration and twist of `𝓚` is one of `𝓚'`. -/
-instance : Preorder (ConstructionClasses C G) where
-  le 𝓚 𝓚' := (∀ Ω j X, 𝓚.minimiser Ω j X ⊆ 𝓚'.minimiser Ω j X) ∧
-    (∀ Ω' n Y q U 𝔄 Y₁, 𝓚.chain Ω' n Y q U 𝔄 Y₁ ⊆ 𝓚'.chain Ω' n Y q U 𝔄 Y₁) ∧
-    ∀ i X U, 𝓚.twist i X U ⊆ 𝓚'.twist i X U
-  le_refl _ := ⟨fun _ _ _ ↦ subset_rfl, fun _ _ _ _ _ _ _ ↦ subset_rfl, fun _ _ _ ↦ subset_rfl⟩
-  le_trans _ _ _ h h' := ⟨fun _ _ _ ↦ (h.1 _ _ _).trans (h'.1 _ _ _),
-    fun _ _ _ _ _ _ _ ↦ (h.2.1 _ _ _ _ _ _ _).trans (h'.2.1 _ _ _ _ _ _ _),
-    fun _ _ _ ↦ (h.2.2 _ _ _).trans (h'.2.2 _ _ _)⟩
+namespace ConstructionClasses
+
+/-- The three classes as a triple of families of sets. -/
+def toTriple (𝓚 : ConstructionClasses C G) :
+    ((Ω : ℕ → Finset (Site C.size)) → (j : ℕ) → (X : Finset (Site C.size)) →
+        Set (PairOn N X × SupportField G X)) ×
+      ((Ω' : ℕ → Finset (Site C.size)) → (n : ℕ) → (Y : Finset (Site C.size)) → PairOn N Y →
+        SupportField G Y → Form1 N C.size → (Y₁ : Finset (Site C.size)) →
+          Set (PairOn N Y₁ × SupportField G Y₁)) ×
+      ((i : ℕ) → (X : Finset (Site C.size)) → SupportField G X → Set (Form0 N C.size)) :=
+  (𝓚.minimiser, 𝓚.chain, 𝓚.twist)
+
+/-- The classes of a triple of families of sets. -/
+def ofTriple
+    (t : ((Ω : ℕ → Finset (Site C.size)) → (j : ℕ) → (X : Finset (Site C.size)) →
+        Set (PairOn N X × SupportField G X)) ×
+      ((Ω' : ℕ → Finset (Site C.size)) → (n : ℕ) → (Y : Finset (Site C.size)) → PairOn N Y →
+        SupportField G Y → Form1 N C.size → (Y₁ : Finset (Site C.size)) →
+          Set (PairOn N Y₁ × SupportField G Y₁)) ×
+      ((i : ℕ) → (X : Finset (Site C.size)) → SupportField G X → Set (Form0 N C.size))) :
+    ConstructionClasses C G :=
+  ⟨t.1, t.2.1, t.2.2⟩
+
+theorem toTriple_injective : Function.Injective (toTriple (C := C) (G := G)) := by
+  rintro ⟨_, _, _⟩ ⟨_, _, _⟩ h
+  simp only [toTriple, Prod.mk.injEq] at h
+  obtain ⟨rfl, rfl, rfl⟩ := h
+  rfl
+
+/-- **The order of the classes**: `𝓚 ≤ 𝓚'` if every root, configuration and twist of `𝓚` is one
+of `𝓚'`. -/
+instance : LE (ConstructionClasses C G) := ⟨fun 𝓚 𝓚' ↦ 𝓚.toTriple ≤ 𝓚'.toTriple⟩
+
+instance : LT (ConstructionClasses C G) := ⟨fun 𝓚 𝓚' ↦ 𝓚 ≤ 𝓚' ∧ ¬𝓚' ≤ 𝓚⟩
+
+instance : Max (ConstructionClasses C G) := ⟨fun 𝓚 𝓚' ↦ ofTriple (𝓚.toTriple ⊔ 𝓚'.toTriple)⟩
+
+instance : Min (ConstructionClasses C G) := ⟨fun 𝓚 𝓚' ↦ ofTriple (𝓚.toTriple ⊓ 𝓚'.toTriple)⟩
+
+instance : SupSet (ConstructionClasses C G) := ⟨fun s ↦ ofTriple (⨆ 𝓚 ∈ s, toTriple 𝓚)⟩
+
+instance : InfSet (ConstructionClasses C G) := ⟨fun s ↦ ofTriple (⨅ 𝓚 ∈ s, toTriple 𝓚)⟩
+
+instance : Top (ConstructionClasses C G) := ⟨ofTriple ⊤⟩
+
+instance : Bot (ConstructionClasses C G) := ⟨ofTriple ⊥⟩
+
+/-- **The classes form a complete lattice**, that of the triples of families of sets.  Its bottom
+`⊥` has no roots other than the trivial pair, no configurations of chains and no twists; its top
+`⊤` has every pair as a root, every pair as a configuration of a chain and every `0`-form as a
+twist.  Both are degenerate: a statement which quantifies over the classes must compare them with
+the classes of the Core (see `ConstructionClasses`). -/
+instance : CompleteLattice (ConstructionClasses C G) :=
+  toTriple_injective.completeLattice _ Iff.rfl lt_iff_le_not_ge (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+    (fun _ ↦ rfl) (fun _ ↦ rfl) rfl rfl
+
+theorem le_def {𝓚 𝓚' : ConstructionClasses C G} :
+    𝓚 ≤ 𝓚' ↔ (∀ Ω j X, 𝓚.minimiser Ω j X ⊆ 𝓚'.minimiser Ω j X) ∧
+      (∀ Ω' n Y q U 𝔄 Y₁, 𝓚.chain Ω' n Y q U 𝔄 Y₁ ⊆ 𝓚'.chain Ω' n Y q U 𝔄 Y₁) ∧
+      ∀ i X U, 𝓚.twist i X U ⊆ 𝓚'.twist i X U :=
+  Iff.rfl
+
+@[simp] theorem bot_minimiser (Ω : ℕ → Finset (Site C.size)) (j : ℕ) (X : Finset (Site C.size)) :
+    (⊥ : ConstructionClasses C G).minimiser Ω j X = ∅ := rfl
+
+@[simp] theorem bot_twist (i : ℕ) (X : Finset (Site C.size)) (U : SupportField G X) :
+    (⊥ : ConstructionClasses C G).twist i X U = ∅ := rfl
+
+@[simp] theorem bot_chain (Ω' : ℕ → Finset (Site C.size)) (n : ℕ) (Y : Finset (Site C.size))
+    (q : PairOn N Y) (U : SupportField G Y) (𝔄 : Form1 N C.size) (Y₁ : Finset (Site C.size)) :
+    (⊥ : ConstructionClasses C G).chain Ω' n Y q U 𝔄 Y₁ = ∅ := rfl
+
+@[simp] theorem top_minimiser (Ω : ℕ → Finset (Site C.size)) (j : ℕ) (X : Finset (Site C.size)) :
+    (⊤ : ConstructionClasses C G).minimiser Ω j X = Set.univ := rfl
+
+@[simp] theorem top_twist (i : ℕ) (X : Finset (Site C.size)) (U : SupportField G X) :
+    (⊤ : ConstructionClasses C G).twist i X U = Set.univ := rfl
+
+@[simp] theorem top_chain (Ω' : ℕ → Finset (Site C.size)) (n : ℕ) (Y : Finset (Site C.size))
+    (q : PairOn N Y) (U : SupportField G Y) (𝔄 : Form1 N C.size) (Y₁ : Finset (Site C.size)) :
+    (⊤ : ConstructionClasses C G).chain Ω' n Y q U 𝔄 Y₁ = Set.univ := rfl
+
+end ConstructionClasses
 
 /-! ### The sets -/
 
