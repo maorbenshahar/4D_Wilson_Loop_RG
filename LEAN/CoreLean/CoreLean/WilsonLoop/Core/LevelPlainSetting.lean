@@ -40,7 +40,11 @@ splitting (`adjoint_levelStarInclusion_comp_levelStarInclusion`,
 `ι` (`adjoint_levelStarInclusion_comp_levelPlainParametrisation`), `P' P'ᵀ = 1`
 (`levelRestriction_comp_adjoint`), the solved block of the constraint is `L q`
 (`levelPlainStep_comp_levelCentralInclusion`), and the values of the axial gauge fixing vanish at
-the sites of `T^{(j+1)}` (`levelRestriction_comp_levelAxialGaugeFixing`).  The maps which do not
+the sites of `T^{(j+1)}` (`levelRestriction_comp_levelAxialGaugeFixing`).  At a configuration
+whose data of the level are block-regular, the axial gauge fixing is `L^{-j}` times an isometry on
+the gauge parameters which vanish at the sites of `T^{(j+1)}`, `|A D̄_j ω| = L^{-j} |ω|`
+(`norm_levelAxialGaugeFixing_chainLevelGaugeAction`; "the axial slice has the Faddeev–Popov
+determinant one").  The maps which do not
 depend on the field commute with the translations of the top lattice
 (`isIntertwiningMap_levelStarInclusion`, …), and the axial gauge fixing does at a configuration
 invariant under them (`isKerIntertwining_levelAxialGaugeFixing`).

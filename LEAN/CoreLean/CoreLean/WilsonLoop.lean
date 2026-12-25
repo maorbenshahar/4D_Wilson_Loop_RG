@@ -1262,6 +1262,7 @@ public import CoreLean.WilsonLoop.Core.PieceExpansion
 public import CoreLean.WilsonLoop.Core.PieceIdentity
 public import CoreLean.WilsonLoop.Core.PieceLinking
 public import CoreLean.WilsonLoop.Core.PieceSymmetry
+public import CoreLean.WilsonLoop.Core.PlainCovariance
 public import CoreLean.WilsonLoop.Core.PlaneWaveCurves
 public import CoreLean.WilsonLoop.Core.PlaneWaveFibreSumAbove
 public import CoreLean.WilsonLoop.Core.PlaneWaveFormAverage

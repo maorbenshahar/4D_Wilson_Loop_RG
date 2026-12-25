@@ -25,7 +25,9 @@ hold on the blocks: `ι_O ⊕ k_O` is an orthogonal splitting
 the block `(L q)_O` of the map of the central bonds, relabelled by `e_O`
 (`levelBlochPlainStep_comp_levelBlochCentralInclusion`).  Where the axial gauge fixing commutes
 with the translations, the projection onto `ker P'_O` does not change the values of its block
-(`coe_levelBlochAxialGaugeFixing_apply`).
+(`coe_levelBlochAxialGaugeFixing_apply`), and at a configuration whose data of the level are
+block-regular, `|A_O D̄_{j,O} ω| = L^{-j} |ω|` on `ker P'_O`
+(`norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction`).
 
 ## Main definitions
 

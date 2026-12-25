@@ -14,6 +14,7 @@ public import CoreLean.WilsonLoop.Core.LevelLandauInvertible
 public import CoreLean.WilsonLoop.Core.LevelUnitGaugeAverage
 public import CoreLean.WilsonLoop.Core.LevelUnitLattice
 public import CoreLean.WilsonLoop.Core.OneLoopFactorComparison
+public import CoreLean.WilsonLoop.Core.PlainCovariance
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
 
 /-!
@@ -43,10 +44,12 @@ there.  This file states, near `B = 0` at the fields `U(B)` of the window
   gauge parameters (`eventually_norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction_windowConfig`;
   "the axial slice has the Faddeev–Popov determinant one").
 
-The invertibility of `(L q)_O` is proved from the value `L⁻³` of `L q` at `B = 0` and its
-continuity; the norm of the axial gauge fixing from the identity at a fixed field
-(`norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction`, in `LevelBlochPlainSetting`).  The others
-are sorried.  From them the file proves that the plain setting is a linear setting on the
+The covariance is proved from the identity at a fixed field
+(`levelBlochPlainStep_comp_levelBlochGaugeAction`, in `PlainCovariance`); the invertibility of
+`(L q)_O` from the value `L⁻³` of `L q` at `B = 0` and its continuity; the norm of the axial gauge
+fixing from the identity at a fixed field
+(`norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction`, in `LevelBlochPlainSetting`).  The
+others are sorried.  From them the file proves that the plain setting is a linear setting on the
 block (`eventually_isLinearGaugeSetting_levelBlochPlain_windowConfig`) and that `𝒫_O`, `t A_O` are a
 gauge-fixed parametrisation of it
 (`eventually_exists_isGaugeFixedParametrisation_levelBlochPlainParametrisation`); with the
@@ -156,10 +159,13 @@ every label `q` of `T^{(n+1)}` and every coset `𝒪 ≠ ℤp` of `q`, near `B =
 `M_O D̄_{j,O} = L² D̄_{j+1,O} P'_O`, the factor `L²` being that of the normalisation `L² Q` of the
 steps of the levels (`levelPlainStep`).
 
-The covariance holds on the whole torus (Core `prop:relative-average`(iv); upstream's
-`RelativeAverage.Qpl_D` on a good loop), and passes to the block as `D̄_j`, `D̄_{j+1}` commute
-with `T_p` near `B = 0` (`eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig`) and
-`P'` does (`isKerIntertwining_levelRestriction`). -/
+The fields of the window are invariant under `T_p`, and the configurations of their levels have
+their values in `G` and the loops of their bonds strictly inside the ball
+(`eventually_isTopTranslationInvariant_windowConfig`,
+`eventually_isBlockRegular_levelUnitData_windowConfig`,
+`eventually_isRealRegime_levelUnitData_chainLandauConfig`); at such a field the covariance holds on
+the whole torus (`levelPlainStep_comp_chainLevelGaugeAction`, from upstream's
+`RelativeAverage.Qpl_D`) and on the blocks (`levelBlochPlainStep_comp_levelBlochGaugeAction`). -/
 theorem eventually_levelBlochPlainStep_comp_levelBlochGaugeAction_windowConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
@@ -172,9 +178,12 @@ theorem eventually_levelBlochPlainStep_comp_levelBlochGaugeAction_windowConfig
                   P.levelBlochGaugeAction n m (P.towerTranslationHom n m) (planeWave q)
                     (P.windowConfig n m q B) (j + 1) O) ∘ₗ
                 P.levelBlochRestriction n m j hj (planeWave q) O := by
-  have _ := @eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig.{0}
-  have _ := @isKerIntertwining_levelRestriction
-  sorry
+  filter_upwards [eventually_isTopTranslationInvariant_windowConfig,
+    eventually_isBlockRegular_levelUnitData_windowConfig,
+    eventually_isRealRegime_levelUnitData_chainLandauConfig] with P hinv hreg hR n m j hj q O _
+  filter_upwards [hinv n m q, hreg n m q, (tendsto_planeWaveAverage_nhds_zero _ q).eventually
+    (hR n m ⟨j, Nat.lt_succ_of_le hj⟩)] with B hU hV hRB
+  exact levelBlochPlainStep_comp_levelBlochGaugeAction hU hRB.avgLoopsLtIn (hV j hj).isGField O
 
 /-- **The plain and the relative constraints differ by coarse gauge directions on the block**
 (Core `prop:relative-average`(iii): `Q^{pl} = Q - D̄ Λ`; Supplement `S-sec:symbols` (ii)): in the

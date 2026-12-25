@@ -49,6 +49,11 @@ with the central bonds `b_0(𝖼')` solved by `L q`.  This file reads these maps
   the axial parametrisation vanish at the centres.
 * `isIntertwiningMap_axialExtendL2`: the axial parametrisation commutes with the translations of
   the block lattice.
+* `norm_axialExtendL2`, `axialExtendL2_funLeftL2_axialPoint`: the axial parametrisation is an
+  isometry onto the `0`-forms which vanish at the centres.
+* `norm_axialExtendL2_unitGaugeFixingMap_covariantDerivative`: **the gauge fixing is `|a|⁻¹` times
+  an isometry on the axial slice**, `|A D_a ω| = |a|⁻¹ |ω|` for `ω` vanishing at the centres
+  (Supplement `S-prop:current-terms`(b): "the axial slice has the Faddeev–Popov determinant one").
 
 ## References
 
