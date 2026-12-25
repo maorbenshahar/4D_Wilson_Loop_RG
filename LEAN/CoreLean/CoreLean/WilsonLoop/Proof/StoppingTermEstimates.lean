@@ -39,12 +39,10 @@ whose number is `W_K(𝒞)` (`WLConstruction.stoppingValue`, [WL] `eq:two-integr
   (`TubeSetting.StoppingTermsData`: the costs `C_{A,n}` of the attached weights, the constant
   `E_const`, the leading words and the sum over the families), as before.
 * **The value.**  The number of the identity of the run is `W_K(𝒞)` under the hypotheses
-  `HasTermHistories` and `HasRIntegralsSteps` of the run
-  (`WLConstruction.stoppingValue_eq_renormExpect`); the estimates assert the equality ([WL]
-  `eq:stopping-identity`, whose left side is `W_K(𝒞)`).  `HasTermHistories` is false for the
-  present history sets of the new terms (`CoreTerm.stepTermHistory`, the set `{W ∈ 𝒲}`, which does
-  not ask Core `def:history`(ii)(b),(c)); it becomes provable when the history set is repaired to
-  the set `B′` of the Core.
+  hypothesis `HasRIntegralsSteps` of the run
+  (`WLConstruction.stoppingValue_eq_renormExpect`; the history sets of the terms are proved,
+  `CoreTerm.HasHistories`); the estimates assert the equality ([WL] `eq:stopping-identity`, whose
+  left side is `W_K(𝒞)`).
 * **Stated for the Lean run.**  The estimates speak of the terms of the run of the construction as
   Lean defines it, not of the Core's terms.  They are the statements of [WL] once the step terms of
   the run are the Core's: the new term of a step takes its action, its fluctuation variable and its
@@ -116,9 +114,7 @@ every ensemble `𝒞` at the level `q ≥ q_♯(c_𝒞, ḡ)` with admissible lo
 
 * the number of the identity of the run at the stopping step is the renormalised expectation:
   `∫ N_{K'} / (Z_K ∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)) = W_K(𝒞)` ([WL] `eq:two-integrals`, `eq:stopping-identity`;
-  `stoppingValue_eq_renormExpect` proves it under `HasTermHistories` and `HasRIntegralsSteps` of
-  the run; the first is false for the present history sets `CoreTerm.stepTermHistory` and becomes
-  provable when they are repaired to the Core's `B′`);
+  `stoppingValue_eq_renormExpect` proves it under `HasRIntegralsSteps` of the run);
 * for some supplied data of the form of the loop on `ℓ₀` (`StoppingTermsData`), the labelled terms
   of the run (`stoppingTerms`) have
   * the bounds of `lem:term-bound` with `B = B_E(𝒞)`, `I = I_*(𝒞)` and `C_w`

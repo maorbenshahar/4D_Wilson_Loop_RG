@@ -85,10 +85,8 @@ statements of [WL] which remain inside it are, in the order of the target proof 
   `B_E(𝒞)`;
 * (U) `thm:stopping-identity`, `eq:two-integrals`, `cor:background-stopping`, `lem:term-bound`,
   `prop:large-field-weight`, `eq:nonvanishing-quantities`: the value `W_K(𝒞)` of the identity of
-  the run (proved under the hypotheses `HasTermHistories`, `HasRIntegralsSteps` of the run,
-  `ZeroCouplingSetting.WLConstruction.stoppingValue_eq_renormExpect`; the first is false for the
-  present history sets `CoreTerm.stepTermHistory` and becomes provable when they are repaired to
-  the Core's `B′`), the form of the loop on
+  the run (proved under the hypothesis `HasRIntegralsSteps` of the run,
+  `ZeroCouplingSetting.WLConstruction.stoppingValue_eq_renormExpect`), the form of the loop on
   `ℓ₀`, and the predicates `StoppingTerms.TermBound`, `StoppingTerms.LargeFieldWeight`,
   `StoppingTerms.LeadingWordBound` (the derivations of `thm:uniform-bound`,
   `eq:trivial-term-from-below` and `prop:nonvanishing` from them are proved);
@@ -168,9 +166,8 @@ old conclusion `HasTwoRunBounds` (eventually `|W_K| ≤ C` and `|W_{K+1} - W_K| 
 its estimates are about the terms of the run as Lean defines it.  It is the Core's statement once
 the step terms of the run are the Core's: the new term of a step (`CoreTerm.stepTerm`) takes its
 action, its fluctuation variable and its pending data at the base point, where Core `lem:step-term`
-adds the outer variable and the boundary field; and its history set (`CoreTerm.stepTermHistory`) is
-`{W ∈ 𝒲}`, for which `TubeSetting.HasTermHistories` is false, instead of the Core's `B′`
-(`def:history`(ii)).  Until both are repaired, this statement may fail for the present
+adds the outer variable and the boundary field (the history sets of the terms are proved,
+`CoreTerm.HasHistories`).  Until this is repaired, this statement may fail for the present
 definitions. -/
 theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
@@ -216,16 +213,15 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- `WLConstruction.stoppingTubeSetting` (the order `K'` on the torus of `W_K(𝒞)`, which admits the
   -- steps for `m_T + q ≥ 1`), with the history `x = rg.invSq K ḡ` (a flow,
   -- `WLConstruction.historyCoeff_flowCoeff_eq_zero`), `W = W_𝒞` read on its fine lattice and
-  -- `κ = ∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)`; its number is `W_K(𝒞)` under `HasTermHistories` and
-  -- `HasRIntegralsSteps` (`WLConstruction.stoppingValue_eq_renormExpect`).
+  -- `κ = ∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)`; its number is `W_K(𝒞)` under `HasRIntegralsSteps`
+  -- (`WLConstruction.stoppingValue_eq_renormExpect`).
   have _ := @ZeroCouplingSetting.WLConstruction.stoppingValue_eq_renormExpect
   -- The labelled terms of `HasStoppingTermEstimates` are those of that run
   -- (`WLConstruction.stoppingTerms`, `stoppingTermsOfRun`; the graph tools do not see them through
   -- the field of the structure).
   have _ := @ZeroCouplingSetting.WLConstruction.stoppingTerms
   -- What remains for `WLConstruction.StoppingTermEstimates.stoppingTerms_estimates`:
-  -- * the hypotheses `HasTermHistories` and `HasRIntegralsSteps` of that run, which give the
-  --   value `W_K(𝒞)`;
+  -- * the hypothesis `HasRIntegralsSteps` of that run, which gives the value `W_K(𝒞)`;
   -- * the form of the loop on `ℓ₀` (`TubeSetting.StoppingTermsData`): the leading words of
   --   `sec:coarse-loop`, `E_const`, `Q` (`def:dressed-loop`, `thm:inductive-step`), and the costs
   --   `C_{A,n} ≤ C_w L⁴ (M R_n)⁴` of the attached weights (`eq:attached-weight`,

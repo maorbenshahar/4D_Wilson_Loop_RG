@@ -152,8 +152,7 @@ construction once the objects it speaks of are defined; the Lean which exists fo
    remaining statement it is the field `StoppingTerms.eq_tsum` of the labelled terms of the run,
    **proved** for them (`TubeSetting.stoppingTerms`, used in
    `ZeroCouplingSetting.WLConstruction.StoppingTermEstimates`), whose number is `W_K(𝒞)` under the
-   hypotheses `HasTermHistories` (false for the present history sets `CoreTerm.stepTermHistory`,
-   provable once they are the Core's `B′`) and `HasRIntegralsSteps` of the run
+   hypothesis `HasRIntegralsSteps` of the run
    (`ZeroCouplingSetting.WLConstruction.stoppingValue_eq_renormExpect`);
    the convex combination read off
    from them is `StoppingTerms.toStoppingCombination` (**proved**).

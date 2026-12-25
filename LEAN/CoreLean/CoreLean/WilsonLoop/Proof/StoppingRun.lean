@@ -22,9 +22,8 @@ the construction on it, the coefficients of the flow and the history `x_k = g_k�
 couplings, and the observable `W_𝒞` read on the fine lattice of the torus.  It proves that the
 hypotheses of the run which the construction provides hold (the history, the numbers of the steps
 and of the operation, the flow), and that the number of the identity at the stopping step is
-`W_K(𝒞)` under two hypotheses on the terms of the run: `HasRIntegralsSteps`, and
-`HasTermHistories`, which is false for the present history sets of the new terms
-(`CoreTerm.stepTermHistory`) and becomes provable when they are repaired to the Core's `B′`.
+`W_K(𝒞)` under one hypothesis on the terms of the run, `HasRIntegralsSteps` (the history sets of
+the terms are proved, `CoreTerm.HasHistories`).
 
 ## Main definitions
 
@@ -47,8 +46,8 @@ and of the operation, the flow), and that the number of the identity at the stop
   `ZeroCouplingSetting.WLConstruction.isOperationNumbers_levelTubeSetting`: the hypotheses of the
   run which the construction provides.
 * `ZeroCouplingSetting.WLConstruction.stoppingValue_eq_renormExpect`: **[WL] `eq:two-integrals` at
-  the stopping step**: the number of the identity is `W_K(𝒞)`, under the hypotheses
-  `HasTermHistories` and `HasRIntegralsSteps` of the run.
+  the stopping step**: the number of the identity is `W_K(𝒞)`, under the hypothesis
+  `HasRIntegralsSteps` of the run.
 
 ## References
 
@@ -209,21 +208,15 @@ def stoppingValue {mT q K : ℕ} (hK : w.rg.stoppingIndex gbar q ≤ K)
 /-- **[WL] `eq:two-integrals` at the stopping step: the number of the identity is `W_K(𝒞)`** ([WL],
 the proof of `thm:stopping-identity`: "`Z_K(𝒞) = ∫ N_{K'}` … `∑_ℓ Z_ℓ = ∫ ϱ_{K'} = Z_K` … Dividing
 by `Z_K` and by this number, and using `eq:two-integrals` and `def:renormalised-expectation`"), for
-`m_T + q ≥ 1`, under two hypotheses on the run: the terms of the run have their history sets
-(`TubeSetting.HasTermHistories`) and the integrals of the `𝐑`-operation
-(`TubeSetting.HasRIntegralsSteps`).  `HasTermHistories` is false for the present history sets of the
-new terms (`CoreTerm.stepTermHistory`, the set `{W ∈ 𝒲}`, which does not ask Core
-`def:history`(ii)(b),(c)), and becomes provable when the history set is repaired to the Core's
-`B′`; until then the hypothesis `hth` cannot be discharged.  The run is the flow of the target
+`m_T + q ≥ 1`, under one hypothesis on the run: the integrals of the `𝐑`-operation
+(`TubeSetting.HasRIntegralsSteps`); the history sets of the terms of the run are proved
+(`CoreTerm.HasHistories`).  The run is the flow of the target
 (`historyCoeff_flowCoeff_eq_zero`), so the numerator is `∫ W_𝒞 ϱ₀` and the total mass `∫ ϱ₀`
 (`stoppingValue_eq_expect_div_of_isFlow`), whose quotient is the expectation `𝔼_K[W_𝒞]` at
 `β = g₀⁻²` on the lattice of the order `0`, which is that of `𝔼_K`
 (`Ensemble.expect_castObservable`). -/
 theorem stoppingValue_eq_renormExpect [ConnectedSpace G.carrier] {mT q K : ℕ} (hmq : 1 ≤ mT + q)
     (hK : w.rg.stoppingIndex gbar q ≤ K) (E : Ensemble (2 * L ^ (mT + q)) G)
-    (hth : (w.stoppingTubeSetting hg hle mT q K hK).HasTermHistories
-      (w.runFamily.runData (w.stoppingTubeSetting hg hle mT q K hK)) (w.flowCoeff hg hle K)
-      (w.rg.invSq K gbar))
     (hrun : (w.stoppingTubeSetting hg hle mT q K hK).HasRIntegralsSteps
       (w.runFamily.runData (w.stoppingTubeSetting hg hle mT q K hK)) (w.flowCoeff hg hle K)
       (w.rg.invSq K gbar)) :
@@ -233,7 +226,7 @@ theorem stoppingValue_eq_renormExpect [ConnectedSpace G.carrier] {mT q K : ℕ} 
     (w.flowCoeff hg hle K) (w.rg.invSq K gbar) (w.stoppingObservable hg hle hK E)
     (measurable_stoppingObservable hK E) (w.runFamily.isRunData S)
     (isOperationNumbers_levelTubeSetting _ hmq) (isHistory_levelTubeSetting _)
-    (w.isWLConstruction.isWLRun.hasRegularHistories S) hth hrun le_rfl
+    (w.isWLConstruction.isWLRun.hasRegularHistories S) hrun le_rfl
     (isStepNumbers_levelTubeSetting _)
     (fun _ hj ↦ historyCoeff_flowCoeff_eq_zero (hj.trans_le (Nat.sub_le K _)))
     ⟨1, E.norm_castObservable_le_one _ _⟩ (E.castObservable_smul _ _),
