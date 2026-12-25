@@ -621,6 +621,7 @@ public import CoreLean.WilsonLoop.Core.LabelGaugeGroup
 public import CoreLean.WilsonLoop.Core.LabelNoLargeFields
 public import CoreLean.WilsonLoop.Core.LabelShift
 public import CoreLean.WilsonLoop.Core.LabelValue
+public import CoreLean.WilsonLoop.Core.LabelledTerms
 public import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 public import CoreLean.WilsonLoop.Core.LandauConfigLine
 public import CoreLean.WilsonLoop.Core.LandauConstrainedMinimiser
@@ -1333,6 +1334,7 @@ public import CoreLean.WilsonLoop.Core.TermExpansion
 public import CoreLean.WilsonLoop.Core.TermExponent
 public import CoreLean.WilsonLoop.Core.TermFibre
 public import CoreLean.WilsonLoop.Core.TermQuotient
+public import CoreLean.WilsonLoop.Core.TermRegroup
 public import CoreLean.WilsonLoop.Core.TermResample
 public import CoreLean.WilsonLoop.Core.TermState
 public import CoreLean.WilsonLoop.Core.TermStepIdentity
@@ -1946,6 +1948,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.PiSMul
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdLeftComm
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdProdProdComm
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Sigma
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Sum
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Tilted
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityBind

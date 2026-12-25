@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.CarriedFactor
+public import CoreLean.WilsonLoop.Core.LabelNoLargeFields
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PointDensity
 
 /-!
@@ -22,6 +23,7 @@ these notions for the densities of the Core.
   follow.
 * `Label.step_eq_top_iff`, `Label.rLabel_eq_top`: the label of `ℓ₀` comes by a step only from the
   label of `ℓ₀` with `Λ_{n+1} = 𝕋`, and the `𝐑`-operation keeps it.
+* `Label.noLargeFields_iff_eq_top`: a label has no large fields iff it is the label of `ℓ₀`.
 * `Density.label_term_step_eq_top_iff`: the terms of `T ϱ` with the label of `ℓ₀`.
 * `Density.labelPart ϱ ℓ`: the part of `ϱ` which carries the label `ℓ`, as a set function (the sum
   of the complex measures of the terms with the label `ℓ`).
@@ -126,6 +128,13 @@ theorem rLabel_eq_top {ℓ : Label C n} {hn : n ≤ C.k} (h : ℓ = top C n hn) 
   have hΛ : ℓ.Λ j = univ := by rw [h]; simp [hj]
   simp only [rLabel]
   split_ifs <;> simp [hΛ]
+
+/-- **A label has no large fields iff it is the label of `ℓ₀`** ([WL] `sec:identity`: "the term
+`ℓ₀` is the one whose large-field region `Z_{K'}` is empty; by the nesting it has
+`Ω_j = Λ_j = 𝕋` for every `j ≤ K'`"; `noLargeFields_iff_Z_eq_empty`). -/
+theorem noLargeFields_iff_eq_top {ℓ : Label C n} : ℓ.NoLargeFields ↔ ℓ = top C n ℓ.ord_le := by
+  rw [eq_top_iff]
+  exact ⟨fun h _ hj ↦ h.Λ_eq_univ hj, fun h ↦ h n le_rfl⟩
 
 end Label
 
