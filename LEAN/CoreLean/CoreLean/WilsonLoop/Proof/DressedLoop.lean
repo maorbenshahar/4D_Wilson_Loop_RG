@@ -240,7 +240,9 @@ structure DressedLoopForm where
   /-- The space of the step `k` ([WL] (vii), (iii)): the pairs `(𝐔, 𝐉)` on the whole torus, with
   the outer variables, at which the insertions are bounded in `eq:sup-clause`.  [WL] defines it
   as the set of the points of the constructions of the term; here it is data of the form, which
-  `IsDressed` requires to contain the backgrounds of the term and its reference data (a debt). -/
+  `IsDressed` requires to contain the backgrounds of the term, its reference data and the sets
+  `𝒮_k(U)` of `eq:space-of-step` about the real configurations of the step
+  (`CoreTerm.stepNbhdPoints`); its definition is a debt. -/
   stepSpace : Set (PairOn N (univ : Finset (Site C.size)) × ((j : ℕ) → Form1 N (C.cellNum j)))
 
 namespace DressedLoopForm

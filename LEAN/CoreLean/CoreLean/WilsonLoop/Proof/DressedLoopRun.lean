@@ -424,9 +424,10 @@ species made at the step `j` is
 `A^×_j = P_j(𝒞) [C_cr 𝔞_j e^{-ν_× d_j/M} + 𝟏_𝐑(j) C^𝐑_cr 𝔢̄(g_j) e^{-ν d_j/(2 u_⋆ M)}]`, with the
 least distance `d_j = a_j d(𝒞)` of two loops in units of the scale `j` (`Ensemble.loopDist`, `⊤`
 for a single loop, where the exponentials are `0`), and that of the supremum clause is
-`C_c ρ_n`; those of the groups made at the step `n` (`eq:production-clause`,
-`eq:species-production`) are `2 C_{S'} ρ_n`, `2 C_{S'} ρ_n e^{-ν_× d_n/M}` and
-`2 C_{S'} ρ_n e^{-c_att N^{(n)}/M}`.  The collar of the marks
+`C_c ρ_n`, over a space of the step which contains the sets `𝒮_n(U)` of the radius
+`𝖺_n = ½ c_𝖿 min(α_{0,n}, α_{1,n})` (`stepRadius`, `eq:step-radius`); those of the groups made
+at the step `n` (`eq:production-clause`, `eq:species-production`) are `2 C_{S'} ρ_n`,
+`2 C_{S'} ρ_n e^{-ν_× d_n/M}` and `2 C_{S'} ρ_n e^{-c_att N^{(n)}/M}`.  The collar of the marks
 has `2(⌊R_n/8⌋ + 1)` layers, with the cube size `R_n` of the step, which contains [WL]'s collar of
 `2𝗊_n` layers (`stepRange_le_cubeRange`). -/
 def runBounds {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (x : ℕ → ℝ) {j₀ : ℕ}
@@ -449,6 +450,7 @@ def runBounds {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (x : ℕ �
       d.rIndicator * c.CRcr * d.rAmplitude *
         expDecay (c.ν * d.scale / (2 * unitConstant Λ * d.blockSize)) E.loopDist)
   supBound := c.Cc * c.params.rho ((S.parameterSystem x).coupling n)
+  stepRadius := stepRadius c.cf ((S.parameterSystem x).α₀ n) ((S.parameterSystem x).α₁ n)
   productionBound := 2 * c.CS' * c.params.rho ((S.parameterSystem x).coupling n)
   crossProductionBound := 2 * c.CS' * c.params.rho ((S.parameterSystem x).coupling n) *
     expDecay (c.remainder.νx * (L : ℝ) ^ (j₀ - n) / S.cubeSystem.M) E.loopDist
@@ -617,6 +619,14 @@ theorem exists_isEnsembleDressedAt_succ [NeZero L] (PC : ParameterConstants L)
   have _ := @DressedLoopForm.stepNorm_mono.{0}
   -- `lem:cross-wrapping`(ii): `x ≥ 2` through `d_k ≥ a_k ≥ 1` in the units of the scale `k`.
   have _ := @Ensemble.one_le_loopDist
+  -- Clause (vii): the space of the step contains the sets `𝒮_{n+1}(U)` of `eq:space-of-step`
+  -- about the real configurations of the step, on which the estimates of Schwarz of
+  -- `prop:new-deviation` and `prop:one-carried` are made; `lem:space-inclusion`(i) puts
+  -- `𝒮_{n+1}(U)` in `𝒮_j(U)` (`sec:carried-complex`), with the radii compared through
+  -- `eq:tube-two-eight`.
+  have _ := @DressedLoopForm.IsDressed.enorm_insertion_le_stepNorm_of_mem_stepNbhd.{0}
+  have _ := @stepNbhd_subset_of_le
+  have _ := @stepRadius_le_mul
   sorry
 
 /-- **[WL] `cor:dressed-every-step`, dressed loops at every step, structural part**: under the

@@ -11,8 +11,8 @@ constants which do not depend on the step (clause (v)) and with bounds which do,
 statements about the run form from the parameters of the steps (`Proof/DressedLoopRun.lean`):
 the numbers of `eq:scalar-bounds`, the four terms of the insertion bound `eq:insertion-bound`, the
 bounds `A^×_j` of the cross species (`eq:cross-bound`), the bound `C_c ρ_k` of the supremum
-form `eq:sup-clause` and the bounds of the groups made at the step (`eq:production-clause`,
-`eq:species-production`).
+form `eq:sup-clause` with the radius `𝖺_k` of the space of the step, and the bounds of the groups
+made at the step (`eq:production-clause`, `eq:species-production`).
 
 ## Main definitions
 
@@ -61,11 +61,16 @@ on the step, the cutoff, the torus, the term or the number of loops), for the bo
 chord–arc constants of the loops (`Λ_*`; [WL] Appendix `app:constants`): the reserve `ν ∈ (0, 1]`
 (fixed with `Λ_*`, Appendix `app:conditions`), the rate `c_att ≤ ν_e/8` of the attached and of the
 wrapping insertions and the rate `c'_* ≤ ν_e/4` of the marks, with the extent rate
-`ν_e = ν/(2 C_box Λ_*)` (`extentRate`).  The rate of the tail weights is `η_w = 5ν/(16 Λ_*)`
-(`tailRate`).  [WL] fixes `ν` with `Λ_*` (`app:conditions`); the statements about the run take
-the rates independent of the representations as well (`DressedRunConstants.AmplitudeLE`).
-The constants of the bounds (`C_χ`, `C_c`, `C_{S'}`, …) enter through the numbers of the bounds
-(`DressedLoopBounds`), which the statements about the run form from them. -/
+`ν_e = ν/(2 C_box Λ_*)` (`extentRate`); and the constants of the sets `𝒮_n(U)` of
+`eq:space-of-step` (`stepNbhd`): `c_𝖿` of the radius `𝖺_n` (`eq:step-radius`), `c_F ∈ (0, 1]`, and
+the Hölder exponent `β_d ∈ (0, 1)` of the Core.  [WL] gives `c_𝖿` as
+`min{c_mv c_a c_𝔈/(16(1 + β₀)), 1/(16 C_J)}/B_♯` from constants of the Core which are not
+formalised; here it is a positive constant.  The rate of the tail weights is
+`η_w = 5ν/(16 Λ_*)` (`tailRate`).  [WL] fixes `ν` with `Λ_*` (`app:conditions`); the statements
+about the run take the rates independent of the representations as well
+(`DressedRunConstants.AmplitudeLE`). The constants of the bounds (`C_χ`, `C_c`, `C_{S'}`, …) enter
+through the numbers of the bounds (`DressedLoopBounds`), which the statements about the run form
+from them. -/
 structure DressedLoopConstants (Λ : ℝ) where
   /-- The reserve `ν`, the rate with which the sizes of the groups are weighted. -/
   ν : ℝ
@@ -79,6 +84,20 @@ structure DressedLoopConstants (Λ : ℝ) where
   cmark : ℝ
   cmark_pos : 0 < cmark
   cmark_le : cmark ≤ extentRate ν Λ / 4
+  /-- The constant `c_𝖿 > 0` of the radius `𝖺_n = ½ c_𝖿 min(α_{0,n}, α_{1,n})` of the space of
+  the step ([WL] `eq:step-radius`). -/
+  cf : ℝ
+  cf_pos : 0 < cf
+  /-- The constant `c_F ∈ (0, 1]` of the plaquettes in the sets `𝒮_n(U)` ([WL]
+  `eq:space-of-step`). -/
+  cF : ℝ
+  cF_pos : 0 < cF
+  cF_le_one : cF ≤ 1
+  /-- The Hölder exponent `β_d ∈ (0, 1)` of the second entries (Core `def:local-divergence-form`),
+  with which the five numbers of `eq:space-of-step` are formed. -/
+  βd : ℝ
+  βd_pos : 0 < βd
+  βd_lt_one : βd < 1
 
 namespace DressedLoopConstants
 
@@ -109,7 +128,8 @@ the parameters of the steps: the bound `Σ_{j ≤ k} ε_j(𝒞, T)` of the const
 bounds `C_lt τ̂_j²` of the local terms of the steps `j` at a traversal (`eq:scalar-bounds`), and the
 coefficients of the four terms of the insertion bound `eq:insertion-bound` with the range of the
 collar of its marks, the bounds `A^×_j` of `eq:cross-bound`, the bound `C_c ρ_k` of
-`eq:sup-clause` and the bounds `2 C_{S'} ρ_k`, with the factors of the cross and of the wrapping
+`eq:sup-clause` with the radius `𝖺_k` of the sets `𝒮_k(U)` of the space of the step
+(`eq:step-radius`), and the bounds `2 C_{S'} ρ_k`, with the factors of the cross and of the wrapping
 species, of `eq:production-clause` and `eq:species-production`. -/
 structure DressedLoopBounds where
   /-- The bound `Σ_{j ≤ k} ε_j(𝒞, T)` of `|E_const,k|` ([WL] `eq:scalar-bounds`,
@@ -136,6 +156,9 @@ structure DressedLoopBounds where
   crossBound : ℕ → ℝ
   /-- The bound `C_c ρ_k` of the supremum form `eq:sup-clause` of the deviation species. -/
   supBound : ℝ
+  /-- The radius `𝖺_k = ½ c_𝖿 min(α_{0,k}, α_{1,k})` of the sets `𝒮_k(U)` of the space of the step
+  ([WL] `eq:step-radius`, `eq:space-of-step`). -/
+  stepRadius : ℝ
   /-- The bound `2 C_{S'} ρ_k` of the groups made at the step at a traversal or a cube
   (`eq:production-clause`). -/
   productionBound : ℝ

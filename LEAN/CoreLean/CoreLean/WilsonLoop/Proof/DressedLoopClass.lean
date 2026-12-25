@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.DressedLoop
+public import CoreLean.WilsonLoop.Proof.StepNeighbourhood
 
 /-!
 # The class of dressed loops — [WL] `def:dressed-loop`
@@ -41,7 +42,9 @@ satisfy the clauses.
 * `DressedLoopForm.IsDressed.norm_interaction_le`: **[WL] `def:dressed-loop`(i)**,
   `|Q_k(𝔅)| ≤ Π_{W ∈ 𝔅} e^{θ(W)}`, from the bound of the clusters incompatible with each member.
 * `DressedLoopForm.IsDressed.enorm_insertionAt_le_stepNorm`: the supremum over the space of the
-  step bounds the insertions at the backgrounds.
+  step bounds the insertions at the backgrounds;
+  `DressedLoopForm.IsDressed.enorm_insertion_le_stepNorm_of_mem_stepNbhd`: and on the sets
+  `𝒮_k(U)` about the real configurations of the step.
 * `DressedLoopForm.IsDressed.tsum_stepNorm_made_le`,
   `DressedLoopForm.IsDressed.tsum_stepNorm_cross_made_le`,
   `DressedLoopForm.IsDressed.tsum_stepNorm_wrapping_made_le`: `eq:production-clause` and
@@ -73,7 +76,9 @@ satisfy the clauses.
   at each step `j ≤ k` (with the rate `λ = 15/16`, `crossSizeRate`).  Of (vii) it holds
   `eq:sup-clause` for the deviation species on the term without large-field regions, with the
   supremum over a space of the step which is data of the form (`DressedLoopForm.stepSpace`),
-  required to contain the backgrounds of the term and the reference data, and the bounds
+  required to contain the backgrounds of the term, the reference data, and the sets `𝒮_k(U)` of
+  `eq:space-of-step` about the real configurations of the step (`CoreTerm.stepNbhdPoints`,
+  `Proof/StepNeighbourhood.lean`), on which the estimates of Schwarz are made, and the bounds
   `eq:production-clause`, `eq:species-production` of the groups made at the step `k`, with the
   numbers `c_W` subtracted at the production which are data of the form
   (`DressedLoopForm.subtracted`).  Not yet formalised,
@@ -81,7 +86,11 @@ satisfy the clauses.
   groups, `𝒩_j`, the members of a group), of which the form records only the sets, the descent of
   the groups (the cross bound is stated for the cross groups made at the step `j`, which [WL]
   states for those which descend from them), and the summed bounds of the attached groups; the
-  definition of the space of the step (the points of the constructions of the term), the
+  definition of the space of the step (the points of the constructions of the term: the pairs
+  whose restrictions to the domains of the term lie in the sets `𝔈_k(Y; θρ^♯)` of Core
+  `def:evaluation-pairs`, with the anchor conditions of the relic regions and the bound
+  `(7/8) 𝔯_k L^{-k}` of the complex part; the Core's roots and admissible domains of these sets are
+  still parameters, ledger #89), so that `lem:space-inclusion`(ii) cannot yet be stated, the
   holomorphy of (iii) on it and on the sets `𝒮_n(U)`, and `eq:insertion-bound` there; the
   definition of the numbers `c_W` by the small-field map of the step (`sec:small-field-map`); and
   the torus consistency (vi).  The
@@ -394,9 +403,11 @@ for the clauses not yet formalised):
   to at most `C_lt τ̂_{j+1}²` (`b.localBound (j + 1)`);
 * (vii) the domain of every group is connected through cubes which touch, and the domains of two
   incompatible groups have a point in common (their sites are within distance one); the space of
-  the step contains the pairs of the backgrounds of the term, with its outer variables, and the
-  reference data, and on the term without large-field regions the groups of the deviation species
-  satisfy `eq:sup-clause`:
+  the step contains the pairs of the backgrounds of the term, with its outer variables, the
+  reference data, and the sets `𝒮_k(U)` of `eq:space-of-step` of the radius `𝖺_k`
+  (`b.stepRadius`) about the real configurations `(U, o)` of the step, with their outer variables
+  (`CoreTerm.stepNbhdPoints`), and on the term without large-field regions the groups of the
+  deviation species satisfy `eq:sup-clause`:
   `Σ_{W ∋ 𝔫} e^{θ(W) + λ_c ν σ(W) + ν_e ext(W)} ‖Y_W‖_{(k)} ≤ C_c ρ_k` (`b.supBound`), and the
   groups made at the step `k` satisfy `eq:production-clause` and `eq:species-production`: at every
   traversal of the step `k` and every cube of `π_k` (`TermGroup.IsMadeAt`), the sum of
@@ -467,6 +478,7 @@ structure IsDressed (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : �
   ofCurrent_mem_stepSpace : ∀ x, t.integrand x ≠ 0 →
     (PairOn.ofCurrent a hG univ (t.backgroundConfig x), t.outerVariables x) ∈ F.stepSpace
   reference_mem_stepSpace : (PairOn.trivial, 0) ∈ F.stepSpace
+  stepNbhdPoints_subset_stepSpace : t.stepNbhdPoints c.βd c.cF b.stepRadius ⊆ F.stepSpace
   tsum_stepNorm_le : t.label.NoLargeFields → ∀ 𝔫 : κ × ℕ,
     ∑' W, (F.deviationGroups 𝔫).indicator (fun W ↦ ENNReal.ofReal
       (Real.exp (F.θ W + supSizeRate * c.ν * W.2.size C.M + extentRate c.ν Λ * W.extent)) *
@@ -500,6 +512,27 @@ theorem enorm_insertionAt_le_stepNorm (h : F.IsDressed π c b a hG) {x : t.Field
   have := le_iSup₂ (f := fun p (_ : p ∈ F.stepSpace) ↦
     ‖F.insertion W (p.1.restrict (subset_univ _)) p.2‖ₑ) _ (h.ofCurrent_mem_stepSpace x hx)
   rwa [PairOn.restrict_ofCurrent] at this
+
+/-- **The supremum over the space of the step bounds the supremum over the sets `𝒮_k(U)`** ([WL]
+`def:dressed-loop`(iii): "The space of the step `k` contains the sets `𝒮_k(U)`"), the sets on which
+the estimates of Schwarz are made (`sec:new-deviation`, `sec:carried-complex`). -/
+theorem insertionSup_stepNbhdPoints_le_stepNorm (h : F.IsDressed π c b a hG)
+    (W : TermGroup C γ t.label.ord_le) :
+    F.insertionSup (t.stepNbhdPoints c.βd c.cF b.stepRadius) W ≤ F.stepNorm W :=
+  F.insertionSup_mono h.stepNbhdPoints_subset_stepSpace W
+
+/-- **The insertions on the sets `𝒮_k(U)` are bounded by `‖Y_W‖_{(k)}`**: at a pair `q` of
+`𝒮_k(U)` about a real configuration `(U, o)` of the step, with the outer variables `o`,
+`‖Y_W(q|_{X^+_W}, o)‖ ≤ ‖Y_W‖_{(k)}` ([WL] `sec:carried-complex`(a), `sec:new-deviation`). -/
+theorem enorm_insertion_le_stepNorm_of_mem_stepNbhd (h : F.IsDressed π c b a hG)
+    {V : GField G C.size} {o : (j : ℕ) → Form1 N (C.cellNum j)} (hV : (V, o) ∈ t.realPoints)
+    {q : PairOn N (univ : Finset (Site C.size))}
+    (hq : q ∈ stepNbhd G C.toScales c.βd c.cF k b.stepRadius V.toConfig univ)
+    (W : TermGroup C γ t.label.ord_le) :
+    ‖F.insertion W (q.restrict (subset_univ _)) o‖ₑ ≤ F.stepNorm W :=
+  le_iSup₂ (f := fun p (_ : p ∈ F.stepSpace) ↦
+    ‖F.insertion W (p.1.restrict (subset_univ _)) p.2‖ₑ) (q, o)
+    (h.stepNbhdPoints_subset_stepSpace (t.mk_mem_stepNbhdPoints hV hq))
 
 /-- **The weighted suprema of the groups made at the step** ([WL] `eq:production-clause`, read
 with `ℓ_W ≥ 1` and `S_W ≥ ‖Y_W‖_{(k)}` as in the proof of `prop:carried-real`): on the term without
@@ -672,6 +705,7 @@ theorem isDressed_leading (hb : b.Nonneg)
   domains_meet _ h := (Set.notMem_empty _ h).elim
   ofCurrent_mem_stepSpace _ _ := Set.mem_univ _
   reference_mem_stepSpace := Set.mem_univ _
+  stepNbhdPoints_subset_stepSpace := Set.subset_univ _
   tsum_stepNorm_le _ _ := by simp [deviationGroups, IsDeviationSpecies, leading]
   summable_wrappingWeight _ _ _ := by simp [wrappingGroups, IsWrappingSpecies, leading]
   tsum_wrappingWeight_le _ _ _ := by
