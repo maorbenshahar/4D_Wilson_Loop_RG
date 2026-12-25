@@ -731,6 +731,7 @@ public import CoreLean.WilsonLoop.Core.HessianVertexBlock
 public import CoreLean.WilsonLoop.Core.History
 public import CoreLean.WilsonLoop.Core.HistoryFactor
 public import CoreLean.WilsonLoop.Core.HistoryFactorGauge
+public import CoreLean.WilsonLoop.Core.HistoryInductionSum
 public import CoreLean.WilsonLoop.Core.HistoryLayerPlaquettes
 public import CoreLean.WilsonLoop.Core.HistoryRegular
 public import CoreLean.WilsonLoop.Core.HistoryRegularInduction

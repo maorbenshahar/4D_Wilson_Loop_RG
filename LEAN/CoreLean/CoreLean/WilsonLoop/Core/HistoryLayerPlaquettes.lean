@@ -17,7 +17,7 @@ file states a bound of `A_j(U)`, `j ≤ m`, as a named property of the tests, as
 
 * `CoreLean.WilsonLoop.HistoryNumbers.HistoryLayerPlaquettes`: `A_j(U) ≤ β_j` for `j ≤ m`, for the
   background `U` of every label of an order `m ≥ 1` at data with a history at which the test
-  function of the label does not vanish.
+  function of the label does not vanish; `HistoryLayerPlaquettes.mono`: with larger numbers.
 
 ## Implementation notes
 
@@ -59,6 +59,14 @@ def HistoryNumbers.HistoryLayerPlaquettes (H : HistoryNumbers C G) (β : ℕ →
       (∀ z ∈ plaqCorners x μ ν, j ≤ ℓ.toDomainSeq.toDomSeq.sc z) →
       (∃ z ∈ plaqCorners x μ ν, ℓ.toDomainSeq.toDomSeq.sc z = j) →
         ((C.L : ℝ) ^ j) ^ 2 * plaqDev (ℓ.backgroundField H.cubeTest H.𝔱 V) (x, μ, ν) ≤ β j
+
+/-- The bound of the plaquettes of the background holds with larger numbers, asked at the layers
+`j ≤ k` only. -/
+theorem HistoryNumbers.HistoryLayerPlaquettes.mono {H : HistoryNumbers C G} {β β' : ℕ → ℝ}
+    (h : H.HistoryLayerPlaquettes β) (hβ : ∀ j ≤ C.k, β j ≤ β' j) :
+    H.HistoryLayerPlaquettes β' :=
+  fun _ ℓ F V hm hV hχ j hj x μ ν hμν hW hj' hj'' ↦
+    (h ℓ F V hm hV hχ j hj x μ ν hμν hW hj' hj'').trans (hβ j (hj.trans ℓ.ord_le))
 
 end WilsonLoop
 
