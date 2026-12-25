@@ -46,6 +46,7 @@ public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
 public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.TermPolarisation
 public import CoreLean.WilsonLoop.Core.ChainHypotheses
+public import CoreLean.WilsonLoop.Core.ChainIdentities
 public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.ChainSequences
 public import CoreLean.WilsonLoop.Core.ComponentFactor
@@ -598,12 +599,22 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- prop:chain-identities (i), (ii): the background field `𝓗` of def:background-field on the
   -- supports `𝒴 ∩ W⁺` and `W⁺ ∪ 𝒵` (thm:background-field with thm:support), with upstream's
   -- supported background as one, pinned on the polydisc by the uniqueness of thm:critical(ii),
-  -- and whose moved configuration is minimal on the support; the identities are to be stated
-  -- with it
+  -- and whose moved configuration is minimal on the support
   have _ := @RetainedVariational.isLandauFamilyOn_retainedSupportedComparisonSolution
   have _ := @RetainedVariational.isLandauUniqueOn_of_retainedPlaquetteCriticalSupportedConclusion
   have _ := @RetainedVariational.IsLandauFamilyOn.supportedMinimalField
   have _ := @DomainSeq.supportMovedConfig_eq
+  -- the theorem on the supports of the sequences with its numbers, and at one base the moved
+  -- configuration at the rows `(1/i) log(V V₀⁻¹)` of two data is minimal for `V`
+  have _ := @HasSupportBackgroundField
+  have _ := @DomainSeq.IsSupportBackgroundBase.supportedMinimalField_dataRows
+  have _ := @DomainSeq.dataRows_mem_rowPolydisc
+  -- the rows of (i) and (ii) lie in the polydisc `‖B‖_∞ ≤ C_dε₁` of (H2)
+  have _ := @Label.RChoice.ChainHyp.norm_dataRows_chainBoxData_newData_le
+  have _ := @Label.RChoice.ChainHyp.norm_dataRows_chainCutData_chainOuterAverages_le
+  -- the identities (i) and (ii)
+  have _ := @Label.RChoice.ChainHyp.exists_chainOuterMember_eq
+  have _ := @Label.RChoice.ChainHyp.exists_chainBoxMember_eq
   sorry
 
 end WilsonLoop

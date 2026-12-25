@@ -8,6 +8,7 @@ public import CoreLean.RetainedSupportedInnerReal
 public import CoreLean.RetainedVariationalConstraintChart
 public import CoreLean.SFPosVec
 public import CoreLean.WilsonLoop.Core.BackgroundField
+public import CoreLean.WilsonLoop.Core.DataRows
 public import CoreLean.WilsonLoop.Core.HolomorphicFamily
 public import CoreLean.WilsonLoop.Core.LayerBondBridge
 public import CoreLean.WilsonLoop.Core.RetainedSupportUniv
@@ -46,8 +47,6 @@ configuration on the support (`thm:background-field`(iii)) is a theorem about ev
 * `CoreLean.RetainedVariational.IsLandauFamilyOn`, `IsLandauUniqueOn`, `backgroundFieldOn`: the
   holomorphic families with these properties on the polydisc `‖B‖_∞ ≤ r`, the pointwise uniqueness,
   and the chosen family `B ↦ 𝓗(𝔟_B)`.
-* `CoreLean.WilsonLoop.DomainSeq.dataRows D V V₀`: the rows `(1/i) log(V(c) V₀(c)⁻¹)` of two data on
-  the bonds of the layers, the `B` with `V = e^{iB}V₀`.
 * `CoreLean.WilsonLoop.DomainSeq.supportBackgroundField`, `DomainSeq.supportMovedConfig`: the field
   and the moved configuration `e^{ia₀𝓗(𝔟)}U₀` on the support `W` for our sequences, data and
   fields.
@@ -360,12 +359,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 namespace DomainSeq
 
 variable (D : DomainSeq S e he R)
-
-/-- **The rows of two data** `(1/i) log(V(c) V₀(c)⁻¹)` on the bonds `c` of the layers of `D`
-(Core, `thm:background-field`: the `B` with `V = e^{iB}V₀` for data close to each other), as
-upstream's rows: at a bond of a layer, the field `bondLog` of the two data. -/
-def dataRows (V V₀ : Data G S) (c : LBond D.toSeqDom) : Mat :=
-  (-Complex.I) • Average.logU (V.toLayer D c * (V₀.toLayer D c)⁻¹)
 
 /-- **The background field on the support `W`** of the data `V₀` at the field `U₀` of the fine
 lattice, on the polydisc `‖B‖_∞ ≤ r` with the constant `B₆` (Core, `def:background-field`,

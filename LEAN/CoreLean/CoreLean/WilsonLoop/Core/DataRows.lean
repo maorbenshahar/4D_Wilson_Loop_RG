@@ -1,0 +1,145 @@
+module
+
+public import CoreLean.ChartLog
+public import CoreLean.RetainedBackgroundFieldStatement
+public import CoreLean.WilsonLoop.Core.AverageCovariance
+public import CoreLean.WilsonLoop.Core.DeviationTest
+public import CoreLean.WilsonLoop.Core.HolomorphicFamily
+public import CoreLean.WilsonLoop.Core.LayerBondBridge
+
+/-!
+# The rows of two data — the `B` with `V = e^{iB}V₀` (`thm:background-field`)
+
+The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `thm:background-field`, `eq:moved-minimiser`)
+moves data `V₀` to `V_B = e^{iB}V₀` by a function `B` on the bonds of the layers.  For two data `V`,
+`V₀` close to each other the rows `B = (1/i) log(V V₀⁻¹)` give `V = e^{iB}V₀`; the identities of
+the chain (`prop:chain-identities`(i), (ii)) read the background field at these rows
+(`B_1 = (1/i) log(𝖵^c (𝖵^Λ_𝒴)⁻¹)`, `-B_Λ`).  This file defines them on upstream's bonds of the
+layers and proves their basic properties.
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.DomainSeq.dataRows D V V₀`: the rows `(1/i) log(V(c) V₀(c)⁻¹)` on the bonds
+  `c` of the layers of `D`.
+
+## Main statements
+
+* `CoreLean.WilsonLoop.bondLog_swap`: near `1`, the logarithm of the deviation is antisymmetric.
+* `CoreLean.WilsonLoop.DomainSeq.dataRows_apply`, `dataRows_toLBond`: at a bond of a layer they are
+  the field `bondLog` of the two data.
+* `CoreLean.WilsonLoop.DomainSeq.dataRows_mem_lie`: near `1` they take their values in `𝔤`.
+* `CoreLean.WilsonLoop.DomainSeq.dataRows_mem_rowPolydisc`: near `1`, with a bound on their norms,
+  they lie in the real polydisc of `thm:background-field`.
+* `CoreLean.WilsonLoop.DomainSeq.retainedBackgroundMovedData_dataRows`: near `1`, `e^{iB}V₀ = V`.
+
+## References
+
+* Core, `thm:background-field`, `eq:moved-minimiser`, `lem:chart`(iv), `prop:chain-identities`.
+-/
+
+@[expose] public section
+
+open scoped Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+open SequenceIndex
+
+variable {N : ℕ} {G : GaugeGroup N} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+
+/-- **The logarithm of the deviation is antisymmetric near `1`** (Core, `lem:logarithm`(i)): if
+`V(b)W(b)⁻¹` lies in the ball of radius `r_G` about `1`, then
+`(1/i) log(W(b)V(b)⁻¹) = -(1/i) log(V(b)W(b)⁻¹)` (`Average.logU_inv_of_mem`). -/
+theorem bondLog_swap {r : ℝ} (hr : G.IsLogRadius r) {m : ℕ} {V W : GField G m}
+    {b : Fin 4 × Site m}
+    (hb : ‖(((V b.1 b.2 * (W b.1 b.2)⁻¹ : G.carrier) : Matˣ) : Mat) - 1‖ ≤ r) :
+    bondLog W V b = -bondLog V W b := by
+  have h := Average.logU_inv_of_mem hr (V b.1 b.2 * (W b.1 b.2)⁻¹).2 hb
+  unfold bondLog
+  rw [show ((W b.1 b.2 * (V b.1 b.2)⁻¹ : G.carrier) : Matˣ) =
+      (((V b.1 b.2 * (W b.1 b.2)⁻¹ : G.carrier) : Matˣ))⁻¹ by
+    rw [← Subgroup.coe_inv, mul_inv_rev, inv_inv], h, smul_neg]
+
+/-- **The norm of the logarithm of the deviation is symmetric near `1`** (`bondLog_swap`). -/
+theorem norm_bondLog_swap {r : ℝ} (hr : G.IsLogRadius r) {m : ℕ} {V W : GField G m}
+    {b : Fin 4 × Site m}
+    (hb : ‖(((V b.1 b.2 * (W b.1 b.2)⁻¹ : G.carrier) : Matˣ) : Mat) - 1‖ ≤ r) :
+    ‖bondLog W V b‖ = ‖bondLog V W b‖ := by
+  rw [bondLog_swap hr hb, norm_neg]
+
+namespace DomainSeq
+
+variable (D : DomainSeq S e he R)
+
+/-- **The rows of two data** `(1/i) log(V(c) V₀(c)⁻¹)` on the bonds `c` of the layers of `D`
+(Core, `thm:background-field`: the `B` with `V = e^{iB}V₀` for data close to each other, with the
+logarithm of the Core), as upstream's rows: at a bond of a layer, the field `bondLog` of the two
+data (`dataRows_toLBond`). -/
+def dataRows (V V₀ : Data G S) (c : LBond D.toSeqDom) : Mat :=
+  (-Complex.I) • Average.logU (V.toLayer D c * (V₀.toLayer D c)⁻¹)
+
+variable {D} {V V₀ : Data G S}
+
+/-- **The rows at a bond of the layers are the logarithm of the deviation** `bondLog` of the data
+at its scale, at the bond `(μ, y)` of `T^{(j)}` which it is (`lbondSite`). -/
+theorem dataRows_apply (c : LBond D.toSeqDom) :
+    D.dataRows V V₀ c = bondLog (V c.scale) (V₀ c.scale) (c.1.2.2, D.lbondSite c) := by
+  simp [dataRows, bondLog, Data.toLayer]
+
+/-- **The rows at a bond of a layer are the logarithm of the deviation** `bondLog` of the data of
+the layer. -/
+@[simp]
+theorem dataRows_toLBond {j : ℕ} (hj : j ≤ S.k) (b : Fin 4 × Site (S.cellNum j))
+    (hb : b ∈ D.layerBonds j hj) :
+    D.dataRows V V₀ (D.toLBond hj b hb) = bondLog (V j) (V₀ j) b := by
+  simp [dataRows, bondLog]
+
+/-- The rows vanish at the bonds where the two data agree. -/
+theorem dataRows_eq_zero {c : LBond D.toSeqDom} (h : V.toLayer D c = V₀.toLayer D c) :
+    D.dataRows V V₀ c = 0 := by
+  simp [dataRows, h]
+
+/-- The rows of data with themselves vanish. -/
+@[simp]
+theorem dataRows_self (c : LBond D.toSeqDom) : D.dataRows V V c = 0 :=
+  dataRows_eq_zero rfl
+
+/-- **Near `1` the rows take their values in `𝔤`** (Core, `lem:logarithm`(ii)): if `V(c)V₀(c)⁻¹`
+lies in the ball of radius `r_G` about `1`, `(1/i) log(V(c)V₀(c)⁻¹) ∈ 𝔤`. -/
+theorem dataRows_mem_lie {r : ℝ} (hr : G.IsLogRadius r) {c : LBond D.toSeqDom}
+    (hc : ‖((V.toLayer D c * (V₀.toLayer D c)⁻¹ : Matˣ) : Mat) - 1‖ ≤ r) :
+    D.dataRows V V₀ c ∈ G.lie := by
+  have hmem : V.toLayer D c * (V₀.toLayer D c)⁻¹ ∈ G.carrier :=
+    G.carrier.mul_mem (Data.toLayer_mem D V c) (G.carrier.inv_mem (Data.toLayer_mem D V₀ c))
+  have h := hr.smul_logM_mem_lie hmem hc
+  rwa [one_div, Complex.inv_I] at h
+
+/-- **Near `1` the rows lie in the real polydisc** `‖B‖_∞ ≤ ρ`, `B(c) ∈ 𝔤`, of
+`thm:background-field`, if their norms are at most `ρ ≥ 0`. -/
+theorem dataRows_mem_rowPolydisc {r ρ : ℝ} (hr : G.IsLogRadius r) (hρ : 0 ≤ ρ)
+    (hc : ∀ c, ‖((V.toLayer D c * (V₀.toLayer D c)⁻¹ : Matˣ) : Mat) - 1‖ ≤ r)
+    (hn : ∀ c, ‖D.dataRows V V₀ c‖ ≤ ρ) :
+    D.dataRows V V₀ ∈ RetainedVariational.rowPolydisc G (LBond D.toSeqDom) ρ :=
+  ⟨fun c ↦ dataRows_mem_lie hr (hc c), (pi_norm_le_iff_of_nonneg hρ).2 hn⟩
+
+/-- **Near `1` the data are the moved data at their rows** (Core, `thm:background-field`,
+`lem:chart`(iv)): if `‖V(c)V₀(c)⁻¹ - 1‖ < 1`, then `e^{iB(c)}V₀(c) = V(c)` for `B = dataRows V V₀`
+(`exp_LogM`). -/
+theorem retainedBackgroundMovedData_dataRows {c : LBond D.toSeqDom}
+    (hc : ‖((V.toLayer D c * (V₀.toLayer D c)⁻¹ : Matˣ) : Mat) - 1‖ < 1) :
+    RetainedVariational.retainedBackgroundMovedData (V₀.toLayer D) (D.dataRows V V₀) c =
+      V.toLayer D c := by
+  have hI : Complex.I • (-Complex.I) • Average.logU (V.toLayer D c * (V₀.toLayer D c)⁻¹) =
+      Average.logU (V.toLayer D c * (V₀.toLayer D c)⁻¹) := by
+    rw [smul_smul, mul_neg, Complex.I_mul_I, neg_neg, one_smul]
+  ext1
+  rw [RetainedVariational.retainedBackgroundMovedData, Units.val_mul, dataRows, hI, expU_val,
+    Average.logU, exp_LogM hc, ← Units.val_mul, inv_mul_cancel_right]
+
+end DomainSeq
+
+end CoreLean.WilsonLoop
