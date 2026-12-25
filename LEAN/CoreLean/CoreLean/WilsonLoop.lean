@@ -1270,6 +1270,7 @@ public import CoreLean.WilsonLoop.Core.StepGammaCosets
 public import CoreLean.WilsonLoop.Core.StepGaugeFixing
 public import CoreLean.WilsonLoop.Core.StepGaussian
 public import CoreLean.WilsonLoop.Core.StepGaussianWeight
+public import CoreLean.WilsonLoop.Core.StepGluing
 public import CoreLean.WilsonLoop.Core.StepGrid
 public import CoreLean.WilsonLoop.Core.StepGrouping
 public import CoreLean.WilsonLoop.Core.StepHessianBridge
@@ -1867,6 +1868,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Component
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsInCount
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsInInter
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
+public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.GlueOn
 public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Image
 public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Lattice.Fold
 public import CoreLean.WilsonLoop.ForMathlib.Data.Fintype.BigOperators

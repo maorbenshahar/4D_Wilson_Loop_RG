@@ -16,6 +16,7 @@ public import CoreLean.WilsonLoop.Core.SpacePairsNear
 public import CoreLean.WilsonLoop.Core.SpaceStabilityII
 public import CoreLean.WilsonLoop.Core.StepBeta
 public import CoreLean.WilsonLoop.Core.StepFluctIntegrable
+public import CoreLean.WilsonLoop.Core.StepGluing
 public import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
 public import CoreLean.WilsonLoop.Core.StepZetaComponents
 public import CoreLean.WilsonLoop.Core.ZoneRootConditions
@@ -482,11 +483,13 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- increase (`lem:component-factor-monotone`(ii))
   have _ := @Label.componentFactorExponent_le_of_separated
   have _ := @Label.sum_componentFactorExponent_add_le_step
-  -- prop:step-locality, on the way to the locality of the densities: the region and the weight of a
-  -- step component by component (lem:region-components, lem:step-weight-components)
+  -- prop:step-locality: the region and the weight of a step component by component
+  -- (lem:region-components, lem:step-weight-components), and the gluing of the regions of two terms
+  -- (lem:step-gluing)
   have _ := @CubeSystem.cascadeRegion_eq_iff_touchComponents
   have _ := @CubeSystem.pieceRegion_eq_iff_of_agree
   have _ := @HistoryTests.stepZeta_eq_prod_touchComponents
+  have _ := @Label.glue_mem_newRegions
   sorry
 
 end WilsonLoop
