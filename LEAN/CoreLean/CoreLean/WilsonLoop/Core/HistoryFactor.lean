@@ -228,6 +228,15 @@ theorem term_mulFactor (c : ℝ) (ℓ : ϱ.Index) : (ϱ.mulFactor c).term ℓ = 
 theorem couplings_mulFactor (c : ℝ) : (ϱ.mulFactor c).couplings = ϱ.couplings :=
   rfl
 
+instance [IsEmpty ϱ.Index] (c : ℝ) : IsEmpty (ϱ.mulFactor c).Index :=
+  ‹IsEmpty ϱ.Index›
+
+/-- The factor commutes with the change of the shared data: the terms do not read them. -/
+@[simp]
+theorem mulFactor_withCouplings (D : DensityCouplings N C) (c : ℝ) :
+    (ϱ.withCouplings D).mulFactor c = (ϱ.mulFactor c).withCouplings D :=
+  rfl
+
 /-- **The factor of the coefficient `0` leaves the density as it is** (Core, `thm:step-density`:
 `F_{n+1}Tϱ_n = Tϱ_n` when `c_{n+1} = 0`). -/
 @[simp]

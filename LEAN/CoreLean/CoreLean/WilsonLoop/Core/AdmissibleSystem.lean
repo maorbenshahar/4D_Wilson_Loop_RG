@@ -94,7 +94,7 @@ shows that the system of a tube is admissible (`Proof/ConstructionSystem.lean`).
   least integer, and the two agree when `(log ĝ_j⁻²)^ν ≥ 1`.
 * The scales of the system are those of a torus; the requirement `516 M R_n a_n ≤ ℓ_𝕋` of the
   Core (after the constants of the construction) is a condition on the torus, not on the system,
-  and is not part of `IsAdmissible`.
+  and is not part of `IsAdmissible`: it is `CubeSystem.IsConstructionTorus`.
 
 ## References
 
@@ -596,9 +596,22 @@ end IsAdmissible
 
 end ParameterSystem
 
-/-! ### The depth of the operation -/
-
 namespace CubeSystem
+
+/-! ### The torus of the construction -/
+
+/-- **The torus is large for the construction** (Core `thm:step-density`, `thm:r-operation`,
+`thm:inductive`, and the requirement after the constants of the construction): `20 M a_k < ℓ_𝕋`
+and `516 M R_i a_i ≤ ℓ_𝕋` for `i ≤ k`, for the block size `M = L^{e_M}` of the labels.  In the
+units of `a₀`, `a_i = L^i` and `ℓ_𝕋` is the number of sites per side.  For the run of a tube this
+is `ParameterConstants.TubeSetting.IsOperationNumbers.isConstructionTorus`. -/
+structure IsConstructionTorus (C : CubeSystem) : Prop where
+  /-- `20 M a_k < ℓ_𝕋`. -/
+  twenty_mul_lt_size : 20 * C.M * C.L ^ C.k < C.size
+  /-- `516 M R_i a_i ≤ ℓ_𝕋` for `i ≤ k`. -/
+  le_size : ∀ i ≤ C.k, 516 * C.M * C.R i * C.L ^ i ≤ C.size
+
+/-! ### The depth of the operation -/
 
 variable (C : CubeSystem)
 

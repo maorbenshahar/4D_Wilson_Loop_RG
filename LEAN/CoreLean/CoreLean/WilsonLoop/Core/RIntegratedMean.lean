@@ -107,6 +107,10 @@ instance instFiniteIndexRCoreMean [Finite ϱ.Index] : Finite (rCoreMean D hL �
     (ϱ.term i).label.Orientations P.toOperationParams ×
       (ϱ.term i).label.SmallOldChoice P.toOperationParams))
 
+/-- The operation on a density without terms has no terms. -/
+instance instIsEmptyIndexRCoreMean [IsEmpty ϱ.Index] : IsEmpty (rCoreMean D hL 𝔫 s c 𝔱).Index :=
+  ⟨fun p ↦ isEmptyElim (p.1 : ϱ.Index)⟩
+
 /-- If every term of `ϱ` has data, the new terms have the indices of the terms of
 `Density.rOperationMean`: the terms of `ϱ`, the orientations and the choices of `𝒳` and `𝒳₁`. -/
 def indexEquivRCoreMean (hJ : ∀ i, i ∈ J) :

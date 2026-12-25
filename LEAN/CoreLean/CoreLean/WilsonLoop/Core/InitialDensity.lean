@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.Density
+public import CoreLean.WilsonLoop.Core.DensityWithCouplings
 
 /-!
 # The density `ϱ₀` of the order `0` — the first density of the Core
@@ -21,7 +21,9 @@ that it is a density of the order `0` (`Core/Density.lean`, `def:density`).
 
 * `CoreLean.WilsonLoop.Density.isDensityTerm_initialTerm`,
   `CoreLean.WilsonLoop.Density.isDensity_initial`: `ϱ₀` is a density of the order `0`, for every
-  choice of numbers and spaces (Core, the proof of `thm:inductive`).
+  choice of numbers and spaces (Core, the proof of `thm:inductive`);
+  `CoreLean.WilsonLoop.Density.isDensity_initial_withCouplings`: so it is with all shared data with
+  the coupling `g₀`.
 * `CoreLean.WilsonLoop.Density.initialWeight_smul`: the weight of `ϱ₀` is gauge invariant.
 -/
 
@@ -226,15 +228,25 @@ theorem isDensityTerm_initialTerm (g : ℕ → ℝ) (c : DensityConstants C G)
   fluct_mem _ _ _ _ _ := G.zero_mem_lie
   boundaryField_mem _ _ _ _ _ := G.zero_mem_lie
 
-/-- **`ϱ₀` is a density of the order `0`** (Core, the proof of `thm:inductive`: "it has one term,
-with the empty label, the background `V₀`, the Haar measure as its operation, and no terms in the
-exponent besides the action"), for every choice of numbers and spaces. -/
-theorem isDensity_initial (g : ℕ → ℝ) (c : DensityConstants C G) (S : DensitySpaces N C) :
-    (initial (C := C) (G := G) g).IsDensity c S where
+/-- **`ϱ₀` is a density of the order `0` for all shared data with its coupling `g₀`** (Core, the
+proof of `thm:inductive`: "it has one term, with the empty label, the background `V₀`, the Haar
+measure as its operation, and no terms in the exponent besides the action"), for every choice of
+numbers and spaces: the families and coefficients are read at the scales `1 ≤ j ≤ 0` only, of
+which there are none. -/
+theorem isDensity_initial_withCouplings (g : ℕ → ℝ) (c : DensityConstants C G)
+    (S : DensitySpaces N C) {D : DensityCouplings N C} (hD : D.coupling 0 = g 0) :
+    ((initial (C := C) (G := G) g).withCouplings D).IsDensity c S where
   regular _ _ h1 h0 := absurd (h1.trans h0) (by norm_num)
   regularC _ _ h1 h0 := absurd (h1.trans h0) (by norm_num)
   real := DensityCouplings.isRealOnReal_zero _ _
-  term _ := isDensityTerm_initialTerm g c S
+  term _ := (isDensityTerm_initialTerm g c S).of_exponent_eq
+    (CoreTerm.exponent_congr_of_ord_zero _ hD.symm)
+
+/-- **`ϱ₀` is a density of the order `0`**, with its own shared data, for every choice of numbers
+and spaces. -/
+theorem isDensity_initial (g : ℕ → ℝ) (c : DensityConstants C G) (S : DensitySpaces N C) :
+    (initial (C := C) (G := G) g).IsDensity c S :=
+  isDensity_initial_withCouplings g c S (D := _) rfl
 
 end Density
 

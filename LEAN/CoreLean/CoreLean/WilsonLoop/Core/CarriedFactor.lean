@@ -232,6 +232,9 @@ theorem couplings_empty (n : ℕ) (D : DensityCouplings N C) :
     (empty (G := G) n D).couplings = D :=
   rfl
 
+instance (n : ℕ) (D : DensityCouplings N C) : IsEmpty (empty (G := G) n D).Index :=
+  inferInstanceAs (IsEmpty Empty)
+
 variable [CompactSpace G.carrier] [NeZero N] {n : ℕ} (ϱ : Density C G n)
   (c : DensityConstants C G) (hk : n < C.k) (O : OldTestsConstants) (Km : ℝ≥0∞) (δ : ℕ → ℝ)
   (form : ∀ i, (ϱ.term i).ComponentForm)
@@ -281,6 +284,9 @@ theorem stepOpt_some (σ : ϱ.StepData c hk) : ϱ.stepOpt (some σ) = ϱ.step σ
 @[simp]
 theorem stepOpt_none : ϱ.stepOpt (c := c) (hk := hk) none = empty (n + 1) ϱ.couplings :=
   rfl
+
+instance : IsEmpty (ϱ.stepOpt (c := c) (hk := hk) none).Index :=
+  inferInstanceAs (IsEmpty Empty)
 
 @[simp]
 theorem couplings_stepOpt (σ : Option (ϱ.StepData c hk)) :

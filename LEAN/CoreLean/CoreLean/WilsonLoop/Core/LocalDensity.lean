@@ -370,6 +370,14 @@ variable {C : CubeSystem} {G : GaugeGroup N} {n : ℕ} [CompactSpace G.carrier]
 def HasCountableBoundaryTerms (ϱ : Density C G n) : Prop :=
   ∀ t, (ϱ.term t).HasCountableBoundaryTerms
 
+omit [CompactSpace G.carrier] in
+/-- The boundary terms of `ϱ` with other shared data are countable iff those of `ϱ` are: the count
+reads the terms only. -/
+@[simp]
+theorem hasCountableBoundaryTerms_withCouplings (ϱ : Density C G n) (D : DensityCouplings N C) :
+    (ϱ.withCouplings D).HasCountableBoundaryTerms ↔ ϱ.HasCountableBoundaryTerms :=
+  Iff.rfl
+
 /-- The boundary terms of the density `ϱ₀` are countable. -/
 theorem hasCountableBoundaryTerms_initial (g : ℕ → ℝ) :
     (initial (C := C) (G := G) g).HasCountableBoundaryTerms :=

@@ -396,6 +396,7 @@ public import CoreLean.WilsonLoop.Core.DensityExponentBound
 public import CoreLean.WilsonLoop.Core.DensityIntegrable
 public import CoreLean.WilsonLoop.Core.DensityStep
 public import CoreLean.WilsonLoop.Core.DensityStepConstruction
+public import CoreLean.WilsonLoop.Core.DensityWithCouplings
 public import CoreLean.WilsonLoop.Core.DerivedCondition
 public import CoreLean.WilsonLoop.Core.DeterminantPolymerCongr
 public import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
