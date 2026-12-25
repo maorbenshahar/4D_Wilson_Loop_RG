@@ -140,6 +140,6 @@ theorem exists_isExpansionFamilyOn_onGrid (hG : G.LieInput) (hGc : IsClosed G.ma
     (h4.trans (min_le_right _ _)) hdata hV).2
   exact ⟨⟨_, isExpansionFamilyOn_retainedSupportedComparisonSolution hfix hconcl hCh hCcf.le
     (fun B hB ↦ hLie B hB.le) (zero_le_one.trans hBd) hB₅ h6 h8 h9 h10⟩,
-    isExpansionUniqueOn hconcl le_rfl, fun B hB ↦ hser B (hB.trans h7)⟩
+    hconcl.isExpansionUniqueOn le_rfl, fun B hB ↦ hser B (hB.trans h7)⟩
 
 end CoreLean.RetainedVariational

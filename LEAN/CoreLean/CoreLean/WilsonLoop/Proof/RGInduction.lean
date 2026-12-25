@@ -784,6 +784,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- critical, for the identity of the third link, whose base `U_{1,2}` is not critical for the
   -- sequence of the label (lem:third-link-identity)
   have _ := @exists_hasCriticalExpansion
+  -- def:background-field: at a critical base the background field is the expansion field
+  have _ := @RetainedVariational.backgroundFieldOn_eqOn_expansionFieldOn
   -- def:gauged-move: the members of the chain at a pair are gauged moves (cor:chain-gauged,
   -- def:chain-pair): the axial gauge, the locality, the holomorphy, and the averages on the layers
   have _ := @DomainSeq.axialOnBlock_gaugedMove

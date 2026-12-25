@@ -27,7 +27,12 @@ in which `thm:critical`(ii) gives the uniqueness.
 
 * `CoreLean.RetainedVariational.isExpansionFamilyOn_retainedSupportedComparisonSolution`: upstream's
   solution of the critical equation is such a family (`thm:critical`(i)).
-* `CoreLean.RetainedVariational.isExpansionUniqueOn`: the uniqueness (`thm:critical`(ii)).
+* `CoreLean.RetainedVariational.RetainedPlaquetteCriticalSupportedConclusion.isExpansionUniqueOn`:
+  the uniqueness (`thm:critical`(ii)).
+* `CoreLean.RetainedVariational.IsLandauFamilyOn.isExpansionFamilyOn`,
+  `CoreLean.RetainedVariational.backgroundFieldOn_eqOn_expansionFieldOn`: at a critical base the
+  Landau families are such families, and the background field of `def:background-field`
+  (`backgroundFieldOn`) is the expansion field.
 * `CoreLean.RetainedVariational.expansionFieldOn_retainedBaseReblock`: the field does not read the
   block size of the sequence.
 
@@ -68,32 +73,46 @@ local notation "Torus[" S "]" => Tor (ellT (SeqDom.L S) (SeqDom.mT S))
 
 /-! ### The definitions -/
 
+/-- **A form on the support in the Landau gauge** (Core, `thm:critical`(ii), `thm:support`), the
+linear conditions on the values of `𝓗`, which hold at the complex rows: `A` is supported on the
+bonds of `ΩD` and is in the Landau gauge of `U₀` there.  They are two of the three conditions of
+`LandauBoundOn`. -/
+abbrev LandauFormOn (S : SeqDom) (hG : G.LieInput) (ΩD : Set Torus[S]) (U₀ : Cfg[S])
+    (A : Forms[S]) : Prop :=
+  piF1 hG (S.ef ⁻¹' ΩD) A = A ∧ InLandauGauge S hG ΩD U₀ A
+
+/-- **A Landau critical field of the moved data `e^{iB}V₀` in the ball of `thm:critical`(ii)**
+(Core): a `LandauCriticalFieldOn` with `‖A‖_{∞,*} ≤ a`. -/
+abbrev LandauCriticalFieldInBallOn (S : SeqDom) (hG : G.LieInput) (ΩD : Set Torus[S])
+    (V₀ : LBond S → GLN) (U₀ : Cfg[S]) (a : ℝ) (B : LBond S → Mat) (A : Forms[S]) : Prop :=
+  LandauCriticalFieldOn S hG ΩD V₀ U₀ B A ∧ landauFieldNorm U₀ (fun _ ↦ 1) A ≤ a
+
 /-- **The families of `lem:critical-expansion`** (Core; `thm:critical`, `def:background-field`), at
 the base `U₀` with the Dirichlet domain `ΩD`, for the reference data `V₀` (in the lemma the averages
 of `U₀`): holomorphic functions `A(B)` of the rows on the complex polydisc `‖B‖_∞ ≤ r`,
-`B(c) ∈ 𝔤^c`, supported on the bonds of `ΩD` and in the Landau gauge of `U₀`, such that at real rows
-`A(B)` is a Landau critical field of the moved data `e^{iB}V₀` (`LandauCriticalFieldOn`) with
-`‖A(B)‖_{∞,*} ≤ a`.  The base is not assumed critical, and `A(0)` need not vanish. -/
+`B(c) ∈ 𝔤^c`, supported on the bonds of `ΩD` and in the Landau gauge of `U₀` (`LandauFormOn`),
+such that at real rows `A(B)` is a Landau critical field of the moved data `e^{iB}V₀` with
+`‖A(B)‖_{∞,*} ≤ a` (`LandauCriticalFieldInBallOn`).  The base is not assumed critical, and `A(0)`
+need not vanish. -/
 abbrev IsExpansionFamilyOn (S : SeqDom) (hG : G.LieInput) (ΩD : Set Torus[S]) (V₀ : LBond S → GLN)
     (U₀ : Cfg[S]) (r a : ℝ) : ((LBond S → Mat) → Forms[S]) → Prop :=
-  IsHoloFamilyOn G (fun _ A ↦ piF1 hG (S.ef ⁻¹' ΩD) A = A ∧ InLandauGauge S hG ΩD U₀ A)
-    (fun B A ↦ LandauCriticalFieldOn S hG ΩD V₀ U₀ B A ∧ landauFieldNorm U₀ (fun _ ↦ 1) A ≤ a) r
+  IsHoloFamilyOn G (fun _ ↦ LandauFormOn S hG ΩD U₀)
+    (LandauCriticalFieldInBallOn S hG ΩD V₀ U₀ a) r
 
 /-- **The uniqueness of `thm:critical`(ii) at the rows of a polydisc** (Core): for each real `B`
 with `‖B‖_∞ ≤ r` the ball `‖A‖_{∞,*} ≤ a` has at most one Landau critical field of the data
 `e^{iB}V₀` about `U₀`. -/
 abbrev IsExpansionUniqueOn (S : SeqDom) (hG : G.LieInput) (ΩD : Set Torus[S]) (V₀ : LBond S → GLN)
     (U₀ : Cfg[S]) (r a : ℝ) : Prop :=
-  HoloUniqueOn G (fun _ A ↦ piF1 hG (S.ef ⁻¹' ΩD) A = A ∧ InLandauGauge S hG ΩD U₀ A)
-    (fun B A ↦ LandauCriticalFieldOn S hG ΩD V₀ U₀ B A ∧ landauFieldNorm U₀ (fun _ ↦ 1) A ≤ a) r
+  HoloUniqueOn G (fun _ ↦ LandauFormOn S hG ΩD U₀)
+    (LandauCriticalFieldInBallOn S hG ΩD V₀ U₀ a) r
 
 /-- **The expansion field** `B ↦ 𝓗(𝔟_B)` at the pair `(U₀, J(U₀))` (Core, `def:background-field`,
 `lem:critical-expansion`): a family as in `IsExpansionFamilyOn`, chosen; `0` if there is none.
 Under the uniqueness it is every such family on the polydisc (`IsHoloFamilyOn.holoFamily_eqOn`). -/
 def expansionFieldOn (S : SeqDom) (hG : G.LieInput) (ΩD : Set Torus[S]) (V₀ : LBond S → GLN)
     (U₀ : Cfg[S]) (r a : ℝ) : (LBond S → Mat) → Forms[S] :=
-  holoFamily G (fun _ A ↦ piF1 hG (S.ef ⁻¹' ΩD) A = A ∧ InLandauGauge S hG ΩD U₀ A)
-    (fun B A ↦ LandauCriticalFieldOn S hG ΩD V₀ U₀ B A ∧ landauFieldNorm U₀ (fun _ ↦ 1) A ≤ a) r
+  holoFamily G (fun _ ↦ LandauFormOn S hG ΩD U₀) (LandauCriticalFieldInBallOn S hG ΩD V₀ U₀ a) r
 
 /-! ### The solution of the critical equation -/
 
@@ -107,12 +126,39 @@ variable {S : SeqDom} {hG : G.LieInput} {ΩD : Set (Tor (ellT S.L S.mT))}
 /-- **The uniqueness of the expansion field** (Core, `thm:critical`(ii) on a support): two Landau
 critical fields of the same moved data in the ball `‖A‖_{∞,*} ≤ a ≤ a₅` are both upstream's solution
 of the critical equation. -/
-theorem isExpansionUniqueOn
+theorem RetainedPlaquetteCriticalSupportedConclusion.isExpansionUniqueOn
     (hd : RetainedPlaquetteCriticalSupportedConclusion hG ΩD U₀ D F₀ F₁ α a₅ B₅) (ha : a ≤ a₅) :
     IsExpansionUniqueOn S hG ΩD V₀ U₀ r a := by
   rintro B - A ⟨-, hA, hAn⟩ A' ⟨-, hA', hAn'⟩
   rw [hA.eq_retainedSupportedComparisonSolution hd (hAn.trans ha),
     hA'.eq_retainedSupportedComparisonSolution hd (hAn'.trans ha)]
+
+/-! ### A critical base
+
+At a critical base both `backgroundFieldOn` (`def:background-field`) and `expansionFieldOn` encode
+the function `𝓗` of the Core: they agree on the polydisc on which both are determined. -/
+
+/-- **A Landau family is an expansion family** (Core, `thm:background-field`(ii) and
+`thm:critical`(ii)): at a critical base the bound `‖A(B)‖ ≤ B₆‖B‖` of `eq:background-bounds` puts
+the family into the ball of radius `a ≥ B₆ r`. -/
+theorem IsLandauFamilyOn.isExpansionFamilyOn {φ : (LBond S → Mat) → Forms[S]} {B₆ : ℝ}
+    (h : IsLandauFamilyOn S hG ΩD V₀ U₀ r B₆ φ) (hB₆ : 0 ≤ B₆) (ha : B₆ * r ≤ a) :
+    IsExpansionFamilyOn S hG ΩD V₀ U₀ r a φ where
+  analyticOnNhd := h.analyticOnNhd
+  complex B hB := ⟨(h.complex B hB).piF1_eq, (h.complex B hB).inLandauGauge⟩
+  real B hB := ⟨h.real B hB, (landauFieldNorm_le_backgroundFieldNorm _ _).trans <|
+    (h.complex B (rowPolydisc_subset_rowPolydiscC hB)).backgroundFieldNorm_le.trans <|
+      (mul_le_mul_of_nonneg_left hB.2 hB₆).trans ha⟩
+
+/-- **At a critical base the background field is the expansion field** (Core,
+`def:background-field`), on the complex polydisc, if there is a Landau family and the Landau
+critical fields in the ball of radius `a ≥ B₆ r` are unique (`thm:critical`(ii)). -/
+theorem backgroundFieldOn_eqOn_expansionFieldOn {B₆ : ℝ}
+    (h : ∃ φ, IsLandauFamilyOn S hG ΩD V₀ U₀ r B₆ φ) (hB₆ : 0 ≤ B₆) (ha : B₆ * r ≤ a)
+    (hu : IsExpansionUniqueOn S hG ΩD V₀ U₀ r a) :
+    EqOn (backgroundFieldOn S hG ΩD V₀ U₀ r B₆) (expansionFieldOn S hG ΩD V₀ U₀ r a)
+      (rowPolydiscC G (LBond S) r) :=
+  (((isLandauFamilyOn_backgroundFieldOn h).isExpansionFamilyOn hB₆ ha).holoFamily_eqOn hG hu).symm
 
 omit [NeZero N] in
 /-- **The constraint field `𝔟_B` at complex rows takes its values in `𝔤^c`** (Core,
