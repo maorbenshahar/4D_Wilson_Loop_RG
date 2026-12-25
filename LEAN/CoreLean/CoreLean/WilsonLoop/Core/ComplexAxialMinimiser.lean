@@ -125,7 +125,8 @@ theorem cast_complexAxialForm (V : LBond D.toSeqDom → GLN) :
 /-- At the regular data of the base the background field vanishes. -/
 theorem complexAxialForm_base (h : D.IsSupportBackgroundBase hG W a₀v V₀ U₀ ρ B₆) :
     D.complexAxialForm hG W V₀ U₀ ρ B₆ (V₀.toLayer D) = 0 := by
-  rw [complexAxialForm, layerRows_self, h.isLandauFamilyOn_supportBackgroundField.map_zero]
+  rw [complexAxialForm, layerRows_self, DomainSeq.supportBackgroundField,
+    backgroundFieldOn_zero h.exists_isLandauFamilyOn]
   exact map_zero (Form1.castₗ D.size_eq_N0.symm)
 
 /-- **The background field is a holomorphic function of the data** (Core,

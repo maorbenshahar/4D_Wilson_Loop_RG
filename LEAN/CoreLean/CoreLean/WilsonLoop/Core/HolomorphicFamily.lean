@@ -11,10 +11,10 @@ public import CoreLean.WilsonLoop.Core.LandauMoveFamily
 The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) builds its fields as holomorphic functions of
 rows `B` on the bonds of the layers, on a polydisc `‖B‖_∞ ≤ r` with values in `𝔤^c`, whose values
 at the real rows (values in `𝔤`) are characterised pointwise: the fluctuation `B ↦ 𝓗(𝔟_B)` of
-`def:background-field` is holomorphic, vanishes at `0`, and at real `B` is the small Landau critical
-field with relative average `𝔟_B` (`thm:background-field`(ii), `thm:critical`(ii)).  This file
-gives the common layer of these families, parameterised by the pointwise properties, so that each
-field (on the torus, on a support with a Dirichlet domain) is one specialisation.
+`def:background-field` is holomorphic, and at real `B` is the small Landau critical field with
+relative average `𝔟_B` (`thm:background-field`(ii), `thm:critical`(ii)).  This file gives the
+common layer of these families, parameterised by the pointwise properties, so that each field (on
+the torus, on a support with a Dirichlet domain) is one specialisation.
 
 A family is a definite object where it is read: if the pointwise properties determine the value at
 each real row of the polydisc (the uniqueness of `thm:critical`(ii)), two families agree on the
@@ -24,10 +24,11 @@ family `holoFamily` is therefore pinned on the whole polydisc.
 ## Main definitions
 
 * `CoreLean.RetainedVariational.IsHoloFamilyOn G Pc P r φ`: `φ` is holomorphic on the complex
-  polydisc, `φ(0) = 0`, `Pc B (φ B)` on the complex polydisc and `P B (φ B)` on the real one.
+  polydisc, `Pc B (φ B)` on the complex polydisc and `P B (φ B)` on the real one.
 * `CoreLean.RetainedVariational.HoloUniqueOn G Pc P r`: at each real row of the polydisc at most one
   value has both properties.
-* `CoreLean.RetainedVariational.holoFamily G Pc P r`: such a family, chosen; `0` if there is none.
+* `CoreLean.RetainedVariational.holoFamily G Pc P r`: such a family, chosen; `0` if there is none or
+  the polydisc is empty.
 
 ## Main statements
 
@@ -44,6 +45,13 @@ family `holoFamily` is therefore pinned on the whole polydisc.
   which the families of moves of `thm:background-field` and `prop:comparison` share.
   TODO(move): they belong to this lighter file, which `Core/LandauMoveFamily.lean` would then
   import; that file is imported by upstream's modules, so the move waits for its next edit.
+
+* **The value at `0`** is no clause of a family: at a base which is not critical the field `𝓗` does
+  not vanish at the rows `0` (the remark after `lem:critical-expansion`).  At a critical base it
+  does (`thm:critical`(iii)); there it follows from the bound among the properties `Pc`
+  (`IsLandauFamilyOn.map_zero`, `Core/SupportBackgroundField.lean`).
+* **The empty polydisc.**  For `r < 0` every function is a family, and the chosen one is `0`, so
+  that the lemmas on the value at `0` need no hypothesis on the radius.
 
 ## References
 
@@ -193,13 +201,11 @@ variable (G) {ι : Type*} [Fintype ι] {F : Type*} [NormedAddCommGroup F] [Norme
 
 /-- **A holomorphic family of the rows on the polydisc `‖B‖_∞ ≤ r`** with the pointwise properties
 `Pc` on the complex polydisc and `P` on the real one (Core, `thm:background-field`(ii): the shape
-of `B ↦ 𝓗(𝔟_B)`): `φ` is holomorphic on the complex polydisc, `φ(0) = 0`, `Pc B (φ B)` for the
-complex rows `B` of the polydisc and `P B (φ B)` for the real ones. -/
+of `B ↦ 𝓗(𝔟_B)`): `φ` is holomorphic on the complex polydisc, `Pc B (φ B)` for the complex rows
+`B` of the polydisc and `P B (φ B)` for the real ones. -/
 structure IsHoloFamilyOn (Pc P : (ι → Mat) → F → Prop) (r : ℝ) (φ : (ι → Mat) → F) : Prop where
   /-- `φ` is holomorphic on the complex polydisc. -/
   analyticOnNhd : AnalyticOnNhd ℂ φ (rowPolydiscC G ι r)
-  /-- `φ(0) = 0`. -/
-  map_zero : φ 0 = 0
   /-- The properties at the complex rows. -/
   complex : ∀ B ∈ rowPolydiscC G ι r, Pc B (φ B)
   /-- The properties at the real rows. -/
@@ -212,10 +218,11 @@ def HoloUniqueOn (Pc P : (ι → Mat) → F → Prop) (r : ℝ) : Prop :=
 
 open scoped Classical in
 /-- **The holomorphic family with the properties `Pc`, `P` on the polydisc `‖B‖_∞ ≤ r`**, chosen;
-`0` if there is none.  Under the pointwise uniqueness it is every such family on the complex
-polydisc (`IsHoloFamilyOn.holoFamily_eqOn`). -/
+`0` if there is none, and also for `r < 0`, where the polydisc is empty and every function is a
+family.  Under the pointwise uniqueness it is every such family on the complex polydisc
+(`IsHoloFamilyOn.holoFamily_eqOn`). -/
 def holoFamily (Pc P : (ι → Mat) → F → Prop) (r : ℝ) : (ι → Mat) → F :=
-  if h : ∃ φ, IsHoloFamilyOn G Pc P r φ then h.choose else 0
+  if h : 0 ≤ r ∧ ∃ φ, IsHoloFamilyOn G Pc P r φ then h.2.choose else 0
 
 variable {G} {Pc P Pc' P' : (ι → Matrix (Fin N) (Fin N) ℂ) → F → Prop} {r r' : ℝ}
   {φ ψ : (ι → Matrix (Fin N) (Fin N) ℂ) → F}
@@ -225,7 +232,6 @@ theorem IsHoloFamilyOn.mono (h : IsHoloFamilyOn G Pc P r φ) (hr : r' ≤ r)
     (hPc : ∀ B ∈ rowPolydiscC G ι r', ∀ A, Pc B A → Pc' B A)
     (hP : ∀ B ∈ rowPolydisc G ι r', ∀ A, P B A → P' B A) : IsHoloFamilyOn G Pc' P' r' φ where
   analyticOnNhd := h.analyticOnNhd.mono (rowPolydiscC_mono hr)
-  map_zero := h.map_zero
   complex B hB := hPc B hB _ (h.complex B (rowPolydiscC_mono hr hB))
   real B hB := hP B hB _ (h.real B (rowPolydisc_mono hr hB))
 
@@ -237,8 +243,15 @@ theorem HoloUniqueOn.mono (h : HoloUniqueOn G Pc P r) (hr : r' ≤ r) : HoloUniq
 /-- **The chosen family is a family** wherever there is one. -/
 theorem isHoloFamilyOn_holoFamily (h : ∃ φ, IsHoloFamilyOn G Pc P r φ) :
     IsHoloFamilyOn G Pc P r (holoFamily G Pc P r) := by
-  rw [holoFamily, dite_eq_left_of_eq_true (eq_true h)]
-  exact h.choose_spec
+  rcases lt_or_ge r 0 with hr | hr
+  · have hB {B : ι → Mat} (hB : ‖B‖ ≤ r) : False := (hr.trans_le (norm_nonneg B)).not_ge hB
+    exact ⟨fun _ h ↦ (hB h.2).elim, fun _ h ↦ (hB h.2).elim, fun _ h ↦ (hB h.2).elim⟩
+  · rw [holoFamily, dite_eq_left_of_eq_true (eq_true ⟨hr, h⟩)]
+    exact Exists.choose_spec _
+
+/-- On the empty polydisc the chosen family is `0`. -/
+theorem holoFamily_of_neg (hr : r < 0) : holoFamily G Pc P r = 0 :=
+  dite_eq_right_of_eq_false (eq_false fun h ↦ h.1.not_gt hr)
 
 /-- **Two families agree on the real polydisc** under the pointwise uniqueness. -/
 theorem IsHoloFamilyOn.eqOn_rowPolydisc (hφ : IsHoloFamilyOn G Pc P r φ)
