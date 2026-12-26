@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.EvalPairRecursion
 public import CoreLean.DT4b
+public import CoreLean.WilsonLoop.Core.SmallFieldNormGauge
 
 /-!
 # The `G`-transforms of upstream's evaluation data
@@ -23,15 +24,19 @@ closed under the transforms with values in `G` over a class `𝓡` closed under 
 
 * `CoreLean.WilsonLoop.PairData.move_gauge`: the moved datum of the transform is the transform of
   the moved datum, by the transformed field and function.
+* `CoreLean.WilsonLoop.LayerGauges.gauge`, `CoreLean.WilsonLoop.ExplicitConditions.gauge`: the
+  conditions (E2) and (E1), (E3), (E4) are invariant under the transforms with values in `G`, with
+  the transformed forms.
 * `CoreLean.WilsonLoop.PairData.IsExplicit.gauge`, `CoreLean.WilsonLoop.IsMoveField.gauge`: the
   explicit conditions and the fields of a move are invariant under the transforms with values in
-  `G` (stated; their proofs are open).
+  `G` (the norms by `Core/SmallFieldNormGauge.lean`).
 * `CoreLean.WilsonLoop.EvalKind.gauge`, `CoreLean.WilsonLoop.PairData.Represents.gauge`: upstream's
   kinds, and the representation of a datum, pass to the transforms.
 
 ## References
 
-* Core `def:evaluation-pairs`, `eq:moved-pair`, `eq:current-covariance`, `cor:direct-terms`(i).
+* Core `def:evaluation-pairs`, `def:pair-space-layers`(ii), `eq:moved-pair`,
+  `eq:current-covariance`, `cor:direct-terms`(i), `lem:covariance`, `lem:norms`(iii).
 -/
 
 @[expose] public section
@@ -113,6 +118,67 @@ theorem PairData.gauge_Ub_mem {P : PairData S N} {u : Fine → GLN}
     (P.gauge u).Ub μ x ∈ G.complexified :=
   G.complexified.mul_mem (G.complexified.mul_mem (hu x) (hP μ x)) (G.complexified.inv_mem (hu _))
 
+/-- **The condition (E2) is invariant under the `G`-transforms** (Core `def:pair-space-layers`(ii),
+the remark after `def:pair-space`): the gauges of the boxes of `U^u` are those of `U` composed
+with `u⁻¹` (`HasGaugeOn.gauge`). -/
+theorem LayerGauges.gauge {G : GaugeGroup N} {Br : ℝ} {Ω : ℕ → Set Torus} {j : ℕ}
+    {X : Set Torus} {r : ℕ → ℝ} {U : Config N (SequenceAverages.N0 S)}
+    (h : LayerGauges S G Br Ω j X r U) {u : Fine → GLN} (hu : ∀ x, u x ∈ G.carrier) :
+    LayerGauges S G Br Ω j X r (U.gauge u) :=
+  ⟨fun i hi B hB ↦ (h.box_class i hi B hB).gauge fun _ _ ↦ hu _,
+    fun B hB hΩ ↦ (h.box_top B hB hΩ).gauge fun _ _ ↦ hu _⟩
+
+/-- **The explicit conditions (E1), (E3), (E4) are invariant under the `G`-transforms** (Core
+`def:evaluation-pairs`(i)): for a gauge transformation `u` with values in `G ⊂ G^c`, the
+transform `(𝐔^u, Ad_u 𝐉)` with the gauge field `U^u` has them with the forms `Ad_u A'`,
+`Ad_u K`, `Ad_u ψ`, `Ad_u p` and the same factors.  `exp` and the differences are covariant
+(`expU_conj`, `Ds2_gauge`, `D0_gauge`, `gradU_gauge`), the transports become `u(x)U(γ)u(x')⁻¹`
+(`Ad_hol_gauge_sub`), and `Ad_{u(x)}` preserves the norms (`lem:norms`(iii)). -/
+theorem ExplicitConditions.gauge [NeZero N] {G : GaugeGroup N} {βd : ℝ} {Ω : ℕ → Set Torus}
+    {j : ℕ} {X : Set Torus} {d ρ₀ ρ₁ : ℕ → ℝ} {CJ : ℝ} {Ub : Config N (SequenceAverages.N0 S)}
+    {J : Forms} {U : Config N (SequenceAverages.N0 S)} {A' : Forms}
+    {K : Form2 N (SequenceAverages.N0 S)} {ψ : Form0 N (SequenceAverages.N0 S)} {p : Forms}
+    (h : ExplicitConditions S G βd Ω j X d ρ₀ ρ₁ CJ Ub J U A' K ψ p)
+    (hComplex : G.carrier ≤ G.complexified) {u : Fine → GLN} (hu : ∀ x, u x ∈ G.carrier) :
+    ExplicitConditions S G βd Ω j X d ρ₀ ρ₁ CJ (Ub.gauge u) (AdF1 u J) (U.gauge u) (AdF1 u A')
+      (AdF2 u K) (AdF0 u ψ) (AdF1 u p) where
+  rep μ x hx := by
+    rw [Config.gauge, Config.gauge, h.rep μ x hx, AdF1, ← Ad_smul, ← expU_conj]
+    group
+  real_mem μ x := G.carrier.mul_mem (G.carrier.mul_mem (hu x) (h.real_mem μ x))
+    (G.carrier.inv_mem (hu _))
+  pair_mem μ x := G.complexified.mul_mem (G.complexified.mul_mem (hComplex (hu x))
+    (h.pair_mem μ x)) (G.complexified.inv_mem (hComplex (hu _)))
+  form_mem μ x hx := G.Ad_mem_lieC_of_mem (hu x) (h.form_mem μ x hx)
+  plaq_real i x hi μ ν hμν hp := by
+    rw [hs_plaq_gauge_sub_one (hu x)]; exact h.plaq_real i x hi μ ν hμν hp
+  plaq_pair i x hi μ ν hμν hp := by
+    rw [hs_plaq_gauge_sub_one (hu x)]; exact h.plaq_pair i x hi μ ν hμν hp
+  form_sup i x hi μ hx := by
+    rw [AdF1, SmallPlaquettes.norm_Ad_unitary G (hu x)]; exact h.form_sup i x hi μ hx
+  form_grad i x hi μ ν hp := by
+    rw [gradU_gauge, SmallPlaquettes.norm_Ad_unitary G (hu x)]
+    exact h.form_grad i x hi μ ν hp
+  K_mem μ ν x hμν hp := G.Ad_mem_lieC_of_mem (hu x) (h.K_mem μ ν x hμν hp)
+  ψ_mem x hx := G.Ad_mem_lieC_of_mem (hu x) (h.ψ_mem x hx)
+  p_mem μ x hx := G.Ad_mem_lieC_of_mem (hu x) (h.p_mem μ x hx)
+  K_skew μ ν x hμν hp := by simp only [AdF2, h.K_skew μ ν x hμν hp, Ad_neg]
+  second μ x hx := by
+    rw [Ds2_gauge, D0_gauge]
+    simp only [AdF1, h.second μ x hx, Ad_add]
+  K_sup i x hi μ ν hμν hp := by
+    rw [AdF2, SmallPlaquettes.norm_Ad_unitary G (hu x)]; exact h.K_sup i x hi μ ν hμν hp
+  K_holder i x hi μ ν x' γ hμν hB hne hd hγ := by
+    rw [AdF2, AdF2, Ad_hol_gauge_sub hγ.isPathFromTo, SmallPlaquettes.norm_Ad_unitary G (hu x)]
+    exact h.K_holder i x hi μ ν x' γ hμν hB hne hd hγ
+  ψ_sup i x hi hx := by
+    rw [AdF0, SmallPlaquettes.norm_Ad_unitary G (hu x)]; exact h.ψ_sup i x hi hx
+  ψ_holder i x hi x' γ hB hne hd hγ := by
+    rw [AdF0, AdF0, Ad_hol_gauge_sub hγ.isPathFromTo, SmallPlaquettes.norm_Ad_unitary G (hu x)]
+    exact h.ψ_holder i x hi x' γ hB hne hd hγ
+  p_sup i x hi μ hx := by
+    rw [AdF1, SmallPlaquettes.norm_Ad_unitary G (hu x)]; exact h.p_sup i x hi μ hx
+
 /-- **The explicit conditions are invariant under the `G`-transforms** (Core
 `def:evaluation-pairs`(i): the sets contain "the simultaneous `G`-transforms of the indicated
 formations"): the transform of a datum with the explicit conditions by a gauge transformation with
@@ -122,8 +188,9 @@ with `u⁻¹`). -/
 theorem PairData.IsExplicit.gauge [NeZero N] {hG : G.LieInput} {Q : PairSetting hG S}
     {ρ : StepRadii} (hComplex : G.carrier ≤ G.complexified) {s : PairSize}
     {P : PairData S N} (h : P.IsExplicit Q ρ s) {u : Fine → GLN} (hu : ∀ x, u x ∈ G.carrier) :
-    (P.gauge u).IsExplicit Q ρ s := by
-  sorry
+    (P.gauge u).IsExplicit Q ρ s :=
+  let ⟨hL, A', K, ψ, p, hE⟩ := h
+  ⟨hL.gauge hu, AdF1 u A', AdF2 u K, AdF0 u ψ, AdF1 u p, hE.gauge hComplex hu⟩
 
 /-- **The fields of a move are invariant under the `G`-transforms** (Core `def:evaluation-pairs`,
 `eq:shift-domain`): for a gauge transformation `u` with values in `G`, `(Ad_u 𝐀, Ad_u ψ')` is a
@@ -132,8 +199,12 @@ formed with unitary conjugations and covariant differences and transports). -/
 theorem IsMoveField.gauge [NeZero N] {hG : G.LieInput} {Q : PairSetting hG S} {n : ℕ}
     {X : Set Torus} {U : Config N (SequenceAverages.N0 S)} {h : ℝ} {A : Forms}
     {ψ' : Form0 N (SequenceAverages.N0 S)} (hm : IsMoveField Q n X U h A ψ') {u : Fine → GLN}
-    (hu : ∀ x, u x ∈ G.carrier) : IsMoveField Q n X (U.gauge u) h (AdF1 u A) (AdF0 u ψ') := by
-  sorry
+    (hu : ∀ x, u x ∈ G.carrier) : IsMoveField Q n X (U.gauge u) h (AdF1 u A) (AdF0 u ψ') :=
+  have hu' : ∀ x, (u x : Matrix (Fin N) (Fin N) ℂ) ∈ Matrix.unitaryGroup (Fin N) ℂ :=
+    fun x ↦ G.unitary _ (hu x)
+  ⟨fun μ x ↦ G.Ad_mem_lieC_of_mem (hu x) (hm.form_mem μ x),
+    fun x ↦ G.Ad_mem_lieC_of_mem (hu x) (hm.fun_mem x), hm.form.gauge hu',
+    by rw [sup0On_AdF0 hu']; exact hm.fun_sup, by rw [holder0On_gauge hu']; exact hm.fun_holder⟩
 
 section Kind
 
