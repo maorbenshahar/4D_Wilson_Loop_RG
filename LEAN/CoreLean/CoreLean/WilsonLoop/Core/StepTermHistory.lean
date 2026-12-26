@@ -30,10 +30,12 @@ off it and where `χ_{n+1}(Ω_{n+1})` does, if the old term has these properties
   integral which does not vanish has an integrand which does not vanish on a set of positive measure
   (`HistoryTests.StepIdentitySetting.volume_historyInnerFields_ne_zero`).
 * **The clause `IsDensityTerm.ae_history` is not proved.**  It asks that almost every field at which
-  `χ_{n+1}(Ω_{n+1})` alone does not vanish lies in the history set.  In the Core the tests of the
-  step are factors of the measures `τ_X`, so that the fields at which they fail are null; here they
-  are factors of the integrand, and the measure of the new term is a product of Haar and Lebesgue
-  measures (ledger).
+  the weight and `χ_{n+1}(Ω_{n+1})` do not vanish lies in the history set.  In the Core the tests of
+  the step are factors of the measures `τ_X`, so that the fields at which they fail are null.  Here
+  the weight of the new term carries the tests which read the new fields only
+  (`CoreTerm.stepTermWeight`), but the factors `ζ(Ω^c_{n+1})` and `χ_n(Ω_n \ Ω^∼_{n+1})` of the
+  operation are read inside the integral over the inner variable, and the old term's weight is
+  read there too (ledger).
 
 ## References
 

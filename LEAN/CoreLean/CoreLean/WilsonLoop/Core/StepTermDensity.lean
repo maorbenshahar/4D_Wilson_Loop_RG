@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.StepInnerHistory
+public import CoreLean.WilsonLoop.Core.StepTermTests
 public import CoreLean.WilsonLoop.Core.LabelCutoff
 public import CoreLean.WilsonLoop.Core.TermConstruction
 
@@ -26,6 +27,7 @@ step, its formation, and the data and background of the new sequence.
 * `CoreTerm.stepTermField`: the fields `(φ, V^{out}_n, W, A'^{out})` of the new term;
   `CoreTerm.stepTermIntegrand`: its integrand, `stepTermIntegrand` at the setting of the fibre of
   `φ` with `Φ` of the fibre, the reduced integrand of the old term (`fibreReducedIntegrand`).
+* `CoreTerm.stepTermWeight`: the weight of the new term, the tests of the step at the fibre.
 * `CoreTerm.stepTerm`: **the new term `T^{(n+1)}` of `(Ω_{n+1}, 𝖱, Λ_{n+1})`**, a `CoreTerm` of the
   order `n + 1` (`CoreTerm.ofComponents`).
 
@@ -34,6 +36,9 @@ step, its formation, and the data and background of the new sequence.
 * `HistoryTests.StepIdentitySetting.stepTermIntegrand_eq_zero_of_notMem_cascadeRegions`,
   `CoreTerm.stepTermIntegrand_eq_zero_of_notMem_cascadeRegions`: the integrand of the new term of a
   union `Λ` which is not a region of the cascade vanishes.
+* `CoreTerm.measurable_stepTermWeight`,
+  `CoreTerm.stepTermIntegrand_eq_zero_of_stepTermWeight_eq_zero`: the weight of the new term is
+  Borel, and a factor of its integrand.
 * `CoreTerm.measurable_stepTermIntegrand`: the integrand of the new term is Borel, under the
   hypotheses of `prop:boundary-change` (which make `Ψ_{n+1}` differentiable on `𝒜'`).
 * `CoreTerm.label_stepTerm`, `formation_stepTerm`, `data_stepTerm`, `background_stepTerm`, ...: the
@@ -73,10 +78,17 @@ step, its formation, and the data and background of the new sequence.
   have a history and does not ask that they form a Borel set), of fields whose data have a history
   (`hasHistory_of_mem_stepTermHistory`, `Core/StepTermHistory.lean`), and the integrand is carried
   on it (`HasHistorySupport.newStepTerm`).  The set of all the fields whose data have a history is a
-  projection along `V_n` and need not be Borel.  The clause of `def:density`(iv) that almost every
-  field at which `χ_{n+1}(Ω_{n+1})` does not vanish has a history (`IsDensityTerm.ae_history`) is
-  not claimed: the tests of the step are factors of the integrand here and factors of the measures
-  `τ_X` in the Core (ledger).
+  projection along `V_n` and need not be Borel.
+* **The weight** (`stepTermWeight`) is the tests of the step which read the new fields only:
+  `𝟏_{W ∈ 𝒲}`, `𝟏_{𝒜'_out}` and the tests of the region at the outer variable
+  (`StepIdentitySetting.stepTermTest`, `Core/StepTermTests.lean`); they are the factors of the
+  Core's measures `τ_X` which "the factors of the operation" of the proof of `lem:step-term` ("The
+  history") name, and a factor of the integrand
+  (`stepTermIntegrand_eq_zero_of_stepTermWeight_eq_zero`).  The clause of `def:density`(iv) that
+  almost every field at which the weight and `χ_{n+1}(Ω_{n+1})` do not vanish has a history
+  (`IsDensityTerm.ae_history`) is not yet claimed: the factors `ζ(Ω^c_{n+1})` and
+  `χ_n(Ω_n \ Ω^∼_{n+1})` of the operation are still read inside the inner integral, and the old
+  term's weight is read there too (ledger).
 * **Comparing with the old term.**  As for `CoreTerm.rOperationCoreTerm`, compare the components
   of the new term with those of `τ_t` through the `simp` lemmas `data_stepTerm`, ..., never by
   `rfl`.
@@ -91,7 +103,7 @@ step, its formation, and the data and background of the new sequence.
 
 open Finset MeasureTheory
 
-open scoped ENNReal
+open scoped ENNReal NNReal
 
 noncomputable section
 
@@ -204,6 +216,23 @@ theorem stepTermIntegrand_eq_zero_of_plaquetteTestProduct_eq_zero
   refine smul_eq_zero_of_right _ (integral_eq_zero_of_ae (ae_of_all _ fun Ain ↦ ?_))
   refine smul_eq_zero_of_right _ (Set.indicator_apply_eq_zero.2 fun hA' ↦ ?_)
   exact T.fluctFactor_eq_zero_of_plaquetteTestProduct_eq_zero Ω hw hP hχ Φ hA'
+
+/-- **The tests of the step are a factor of the function under the operation of the new term**:
+where they vanish, so does `stepTermIntegrand` (its outer factor is the Jacobian times the tests of
+the region, `regionOuterFactor_eq_mul_regionOuterTest`). -/
+theorem stepTermIntegrand_eq_zero_of_stepTermTest_eq_zero
+    (h : T.stepTermTest Ω R t' Λ w Vout Aout = 0) :
+    T.stepTermIntegrand Ω R t' Λ Φ w Vout Aout = 0 := by
+  by_cases hw : w ∈ T.regularSet Ω Vout
+  swap
+  · exact stepTermIntegrand_of_notMem_regularSet hw
+  by_cases hA : Aout ∈ (T.fibreStep (.ofCascade Ω R Λ) w Vout).outerPreDomain Λ
+  swap
+  · exact stepTermIntegrand_of_notMem_outerPreDomain hA
+  rw [stepTermTest_of_mem hw hA] at h
+  rw [stepTermIntegrand_of_mem hw hA,
+    BoundaryChangeStep.regionOuterFactor_eq_zero_of_regionOuterTest_eq_zero _ _ _ _ _ _ _ _ h,
+    mul_zero, zero_smul]
 
 end HistoryTests.StepIdentitySetting
 
@@ -622,15 +651,101 @@ theorem measurable_stepTermIntegrand {B : BoundaryChangeConstants}
         Set _) ↦ (0 : ℂ)) using 2 with y
       exact stepTermIntegrand_eq_zero_of_notMem y.2)
 
+/-! ### The weight -/
+
+/-- **The weight of the new term** (Core, `def:density`(iv) and the remark after it; the proof of
+`lem:step-term`, "The history": "the factors of the operation"): the tests of the step
+(`StepIdentitySetting.stepTermTest`: `𝟏_{W ∈ 𝒲} 𝟏_{𝒜'_out}` times
+`𝟏_Λ χ^{(n)}(X \ Λ) χ^{(n)c}(𝖱) χ'^{loc}_n(S_{n+1})` and the indicator of the domain at the outer
+field) at the setting of the fibre of `φ`, at `(W, V^{out}_n, A'^{out})`.  They take their values in
+`[0, 1]` (`stepTermWeight_le_one`) and are a factor of the integrand
+(`stepTermIntegrand_eq_zero_of_stepTermWeight_eq_zero`).  The other factors of the operation,
+`ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1})`, stay in the integrand (see `Core/StepTermTests.lean`). -/
+def stepTermWeight (y : t.stepTermField c f T Ω R Λ) : ℝ≥0 :=
+  Real.toNNReal ((T.componentFibre hT f (stepTermFibre y)).stepTermTest Ω R t' Λ (stepTermW y)
+    (stepTermVout y) (stepTermAout y))
+
+/-- The weight of the new term is the tests of the step at the fibre. -/
+theorem coe_stepTermWeight (y : t.stepTermField c f T Ω R Λ) :
+    (t.stepTermWeight c f T hT Ω R t' Λ y : ℝ) =
+      (T.componentFibre hT f (stepTermFibre y)).stepTermTest Ω R t' Λ (stepTermW y)
+        (stepTermVout y) (stepTermAout y) :=
+  Real.coe_toNNReal _ (StepIdentitySetting.stepTermTest_mem_Icc ..).1
+
+/-- The weight of the new term is at most `1`. -/
+theorem stepTermWeight_le_one (y : t.stepTermField c f T Ω R Λ) :
+    t.stepTermWeight c f T hT Ω R t' Λ y ≤ 1 := by
+  rw [← NNReal.coe_le_coe, coe_stepTermWeight, NNReal.coe_one]
+  exact (StepIdentitySetting.stepTermTest_mem_Icc ..).2
+
+variable {t c f T hT Ω R t' Λ} in
+/-- **The weight of the new term is a factor of its integrand**: where the tests of the step
+vanish, so does the integrand (`stepTermIntegrand_eq_zero_of_stepTermTest_eq_zero`). -/
+theorem stepTermIntegrand_eq_zero_of_stepTermWeight_eq_zero {y : t.stepTermField c f T Ω R Λ}
+    (h : t.stepTermWeight c f T hT Ω R t' Λ y = 0) :
+    t.stepTermIntegrand c f T hT Ω R t' Λ y = 0 := by
+  have e := t.coe_stepTermWeight c f T hT Ω R t' Λ y
+  rw [h, NNReal.coe_zero] at e
+  exact StepIdentitySetting.stepTermIntegrand_eq_zero_of_stepTermTest_eq_zero e.symm
+
+/-- **The weight of the new term is Borel**: it vanishes off the fields at which `W ∈ 𝒲`
+(`stepTermTest_of_notMem_regularSet`), a Borel set (`measurableSet_stepTermRegular`), and on it
+`𝒜'_out` and the tests of the region are Borel in the data of the fibre and its reference field
+(`measurableSet_outerPreDomain_comp`, `measurable_regionOuterTest_comp`), with no hypothesis on the
+change of variables. -/
+theorem measurable_stepTermWeight : Measurable (t.stepTermWeight c f T hT Ω R t' Λ) := by
+  refine measurable_real_toNNReal.comp ?_
+  set Q := t.stepTermRegular c f T Ω R Λ
+  refine measurable_of_restrict_of_restrict_compl (t.measurableSet_stepTermRegular c f T Ω R Λ)
+    ?_ ?_
+  · have hwt : ∀ y : Q, stepTermW y.1 ∈ c.historyTests.stepRegularSet t.label T.hLR Ω
+        (T.W Ω).sites (f.fibreData (stepTermFibre y.1)) T.ε (stepTermOutField y.1) := fun y ↦ y.2
+    have hfam : ∀ y : Q, c.historyTests.IsStepReferenceFamily t.label T.hLR Ω (T.W Ω).sites
+        (f.fibreData (stepTermFibre y.1)) T.ε (stepTermOutField y.1) :=
+      fun y ↦ hT _ _ Ω (stepTermVout y.1)
+    have hV : Measurable fun y : Q ↦ f.fibreData (stepTermFibre y.1) :=
+      f.measurable_fibreData.comp (measurable_stepTermFibre.comp measurable_subtype_coe)
+    have hVn : Measurable fun y : Q ↦ t.stepTermFibreField c f T Ω R Λ y.1 :=
+      c.historyTests.measurable_stepField_comp T.minimiserSetting (T.W Ω) hfam hwt hV
+        (measurable_stepTermW.comp measurable_subtype_coe)
+        (measurable_stepTermOutField.comp measurable_subtype_coe) measurable_const
+        T.hyp.mul_stepRadius_le T.hyp.g_pos.le (c.historyTests.stepRadius_nonneg O n) le_rfl
+        fun _ ↦ zero_mem_fluctDomain (c.historyTests.stepRadius_nonneg O n)
+    have hAout : Measurable fun y : Q ↦ stepTermAout y.1 :=
+      measurable_stepTermAout.comp measurable_subtype_coe
+    set S₀ := T.toBoundaryChangeStep (.ofCascade Ω R Λ) 1
+    have hA : MeasurableSet {y : Q | stepTermAout y.1 ∈
+        (S₀.withData (f.fibreData (stepTermFibre y.1))
+          (t.stepTermFibreField c f T Ω R Λ y.1)).outerPreDomain Λ} :=
+      S₀.measurableSet_outerPreDomain_comp T.minimiserSetting hV hVn hAout
+    have h₁ := S₀.measurable_regionOuterTest_comp Λ (c.historyTests.ϑ n) t'
+      (t.label.regionInnerCubes Ω \ R) R (c.historyTests.stepRadius O n) T.minimiserSetting hV hVn
+      hAout
+    convert @Measurable.ite _ _ _ _ _ _ _ (Classical.decPred _) hA h₁
+      (measurable_const (a := (0 : ℝ))) using 1
+    funext y
+    by_cases hy : stepTermAout y.1 ∈ (S₀.withData (f.fibreData (stepTermFibre y.1))
+        (t.stepTermFibreField c f T Ω R Λ y.1)).outerPreDomain Λ
+    · rw [ite_eq_left hy]
+      exact StepIdentitySetting.stepTermTest_of_mem (T := T.componentFibre hT f
+        (stepTermFibre y.1)) y.2 hy
+    · rw [ite_eq_right hy]
+      exact StepIdentitySetting.stepTermTest_of_notMem_outerPreDomain (T := T.componentFibre hT f
+        (stepTermFibre y.1)) hy
+  · convert (measurable_const : Measurable fun _ : (Qᶜ : Set _) ↦ (0 : ℝ)) using 2 with y
+    exact StepIdentitySetting.stepTermTest_of_notMem_regularSet y.2
+
 /-! ### The term -/
 
-/-- **The new term of `(Ω_{n+1}, 𝖱, Λ_{n+1})` with the integrand `F`**: every component of
-`stepTerm` (the label of the step, the fields and their measure, the block field, the state, the
-formation and the history set) with `F` in the place of the integrand `stepTermIntegrand`.
-`stepTerm` is this term at `F = stepTermIntegrand`; the step on a density
-(`Density.step`, `Core/DensityStep.lean`) takes it at a Borel modification of `stepTermIntegrand`,
-so that it is defined with no hypothesis. -/
-def stepTermOfIntegrand (F : t.stepTermField c f T Ω R Λ → ℂ) (hF : Measurable F) :
+/-- **The new term of `(Ω_{n+1}, 𝖱, Λ_{n+1})` with the integrand `F` and the weight `w`**: every
+component of `stepTerm` (the label of the step, the fields and their measure, the block field, the
+state, the formation and the history set) with `F` in the place of the integrand
+`stepTermIntegrand` and `w` in the place of the weight `stepTermWeight`.  `stepTerm` is this term
+at `F = stepTermIntegrand` and `w = stepTermWeight`; the step on a density (`Density.step`,
+`Core/DensityStep.lean`) takes it at a Borel modification of `stepTermIntegrand`, so that it is
+defined with no hypothesis. -/
+def stepTermOfIntegrand (F : t.stepTermField c f T Ω R Λ → ℂ) (hF : Measurable F)
+    (w : t.stepTermField c f T Ω R Λ → ℝ≥0) (hw : Measurable w) :
     CoreTerm C G (n + 1) :=
   CoreTerm.ofComponents
     { Field := t.stepTermField c f T Ω R Λ
@@ -657,12 +772,14 @@ def stepTermOfIntegrand (F : t.stepTermField c f T Ω R Λ → ℂ) (hF : Measur
     ((Label.Formation.measurable_boundaryFields _).comp
       ((Label.measurable_backgroundField _ _ _).comp (t.measurable_stepTermData c f T Ω R Λ)))
     (t.formation.step hk (.ofCascade Ω R Λ) T.hLR) (t.stepTermHistory c f T hT Ω R Λ)
-    (t.measurableSet_stepTermHistory c f T hT Ω R Λ)
+    (t.measurableSet_stepTermHistory c f T hT Ω R Λ) w hw
 
 /-- **The new term with equal integrands is the same term.** -/
 theorem stepTermOfIntegrand_congr {F F' : t.stepTermField c f T Ω R Λ → ℂ} (hF : Measurable F)
-    (hF' : Measurable F') (h : F = F') :
-    t.stepTermOfIntegrand c f T hT Ω R Λ F hF = t.stepTermOfIntegrand c f T hT Ω R Λ F' hF' := by
+    (hF' : Measurable F') (h : F = F') (w : t.stepTermField c f T Ω R Λ → ℝ≥0)
+    (hw : Measurable w) :
+    t.stepTermOfIntegrand c f T hT Ω R Λ F hF w hw =
+      t.stepTermOfIntegrand c f T hT Ω R Λ F' hF' w hw := by
   subst h
   rfl
 
@@ -687,7 +804,9 @@ of the region and a union `Λ_{n+1}`, given that its integrand is Borel
   function which the factor `F_{n+1}` of `thm:step-density` reads), and the fluctuation fields and
   the pending variables of `τ_t` at the fibre point `fibrePoint φ 1` (`stepTermBase`);
 * the history set of the fields at which `W ∈ 𝒲` and the inner fields with a history have positive
-  measure (`stepTermHistory`).
+  measure (`stepTermHistory`);
+* the weight of the tests of the step at the outer variable, `W ∈ 𝒲` and `A'^{out} ∈ 𝒜'_out`
+  (`stepTermWeight`).
 
 One component is not yet that of the Core, and is owed (ledger): the action (but for `φ_{n+1}`), the
 fluctuation fields and the pending variables are the old term's values at the base point
@@ -700,6 +819,7 @@ Of the clauses of `IsDensityTerm` on the history, the new term has `hasHistories
 (`HasHistorySupport.complexIntegral_eq_sum_complexIntegral_stepTerm`). -/
 def stepTerm (hm : Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ)) : CoreTerm C G (n + 1) :=
   t.stepTermOfIntegrand c f T hT Ω R Λ (t.stepTermIntegrand c f T hT Ω R t' Λ) hm
+    (t.stepTermWeight c f T hT Ω R t' Λ) (t.measurable_stepTermWeight c f T hT Ω R t' Λ)
 
 variable (hm : Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ))
 
@@ -758,6 +878,12 @@ theorem formation_stepTerm :
 @[simp]
 theorem history_stepTerm :
     (t.stepTerm c f T hT Ω R t' Λ hm).history = t.stepTermHistory c f T hT Ω R Λ :=
+  rfl
+
+/-- The weight of the new term is the tests of the step (`stepTermWeight`). -/
+@[simp]
+theorem weight_stepTerm :
+    (t.stepTerm c f T hT Ω R t' Λ hm).weight = t.stepTermWeight c f T hT Ω R t' Λ :=
   rfl
 
 variable (y : (t.stepTerm c f T hT Ω R t' Λ hm).Field)

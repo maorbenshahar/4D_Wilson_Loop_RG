@@ -75,6 +75,8 @@ the bonds of `X` reads `V_n` in `X` only (`lem:average`(ii)).
 
 open Finset MeasureTheory
 
+open scoped NNReal
+
 noncomputable section
 
 namespace CoreLean
@@ -410,13 +412,14 @@ theorem stepTermRest_congr (X : (t.label.step (.ofCascade Ω R Λ) T.hLR).largeC
 section Form
 
 variable (hT : T.HasReferenceFamilies) (F : t.stepTermField c f T Ω R Λ → ℂ) (hF : Measurable F)
+  (w : t.stepTermField c f T Ω R Λ → ℝ≥0) (hw : Measurable w)
 
 /-- **The component form of the new term of a step** (Core, `def:density`(iv) for the new term of
 `lem:step-term`), made from a form `f` of the old term, for any integrand and for `Λ_{n+1} ⊆ Λ`:
 the fields of a component `X` of `Z_{n+1}` are the fields of the components of `Z_n` in `X` and the
 values of `V^{out}_n` and of `A'^{out}` at the bonds which meet `X` (`stepVarComponent`), with the
 product `τ_X` of the measures `τ_Y`, of Haar measures and of Lebesgue measures. -/
-def stepTermComponentForm : (t.stepTermOfIntegrand c f T hT Ω R Λ F hF).ComponentForm where
+def stepTermComponentForm : (t.stepTermOfIntegrand c f T hT Ω R Λ F hF w hw).ComponentForm where
   Φ X := ∀ i : {i // t.stepVarComponent c T Ω R Λ i = X}, t.StepVar c f Ω R Λ i
   τ X := Measure.pi fun i : {i // t.stepVarComponent c T Ω R Λ i = X} ↦
     t.stepVarMeasure c f Ω R Λ i
@@ -429,15 +432,15 @@ def stepTermComponentForm : (t.stepTermOfIntegrand c f T hT Ω R Λ F hF).Compon
     t.stepTermRest_congr c f T hΛ X hφ (mem_sdiff.1 hb).1 (mem_sdiff.1 hb).2
 
 theorem split_stepTermComponentForm :
-    (t.stepTermComponentForm c f T hΛ hT F hF).split = t.stepTermSplit c f T hΛ :=
+    (t.stepTermComponentForm c f T hΛ hT F hF w hw).split = t.stepTermSplit c f T hΛ :=
   rfl
 
 theorem rest_stepTermComponentForm :
-    (t.stepTermComponentForm c f T hΛ hT F hF).rest = t.stepTermRest c f T hΛ :=
+    (t.stepTermComponentForm c f T hΛ hT F hF w hw).rest = t.stepTermRest c f T hΛ :=
   rfl
 
 theorem τ_stepTermComponentForm (X : (t.label.step (.ofCascade Ω R Λ) T.hLR).largeComponents) :
-    (t.stepTermComponentForm c f T hΛ hT F hF).τ X =
+    (t.stepTermComponentForm c f T hΛ hT F hF w hw).τ X =
       Measure.pi fun i : {i // t.stepVarComponent c T Ω R Λ i = X} ↦
         t.stepVarMeasure c f Ω R Λ i :=
   rfl
@@ -447,7 +450,7 @@ only** (Core, `def:density`(iv), `lem:step-term`): its data below the layer `n +
 `φ` and `V^{out}_n`, and its fluctuation fields and pending variables of `φ` (`stepTermBase`).
 Nothing is asked of the state of the old term. -/
 theorem stateLocal_stepTermComponentForm :
-    (t.stepTermComponentForm c f T hΛ hT F hF).StateLocal := by
+    (t.stepTermComponentForm c f T hΛ hT F hF w hw).StateLocal := by
   have hbase {x y : t.stepTermField c f T Ω R Λ} (h : stepTermFibre x = stepTermFibre y) :
       t.stepTermBase c f T Ω R Λ x = t.stepTermBase c f T Ω R Λ y :=
     congrArg (fun φ ↦ f.fibrePoint φ 1) h
@@ -474,7 +477,7 @@ variable (hT : T.HasReferenceFamilies) (t' : ENNReal)
 /-- **The component form of the new term** `newStepTerm` (Core, `def:density`(iv) for the new term
 of `lem:step-term`): `stepTermComponentForm` at its integrand. -/
 def newStepTermComponentForm : (t.newStepTerm c f T hT Ω R t' Λ).ComponentForm :=
-  t.stepTermComponentForm c f T hΛ hT _ _
+  t.stepTermComponentForm c f T hΛ hT _ _ _ _
 
 theorem split_newStepTermComponentForm :
     (t.newStepTermComponentForm c f T hΛ hT t').split = t.stepTermSplit c f T hΛ :=
@@ -495,7 +498,7 @@ theorem τ_newStepTermComponentForm
 (`stateLocal_stepTermComponentForm`). -/
 theorem stateLocal_newStepTermComponentForm :
     (t.newStepTermComponentForm c f T hΛ hT t').StateLocal :=
-  t.stateLocal_stepTermComponentForm c f T hΛ hT _ _
+  t.stateLocal_stepTermComponentForm c f T hΛ hT _ _ _ _
 
 end CoreTerm
 

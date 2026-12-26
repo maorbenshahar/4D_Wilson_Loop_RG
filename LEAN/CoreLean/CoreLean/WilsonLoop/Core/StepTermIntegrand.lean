@@ -416,13 +416,17 @@ variable [NeZero N] {n : ℕ} {t : CoreTerm C G n} {c : DensityConstants C G}
   {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
   {hk : n < C.k}
 
-/-- **`Φ` of a fibre is `e^{𝒲(U_n(A)) − E}` at the fields of the step where `χ_n(Ω_n) ≠ 0`**
-(Core, the proof of `lem:step-term`, "The Gaussian weight": `Φ(V_n(A)) = e^{𝒲(U_n(A)) − E}`, with
-`U_n(A)` the background of the label at the field `eq:step-field`), for a term of a density whose
-background is that of its label (`HasAxialBackground`) and whose state off the Haar block reads the
-fields of the components (`StateLocal`), at the setting of the fibre of `φ`
+/-- **`Φ` of a fibre is `e^{𝒲(U_n(A)) − E}` at the fields of the step where `χ_n(Ω_n) ≠ 0`** (Core,
+the proof of `lem:step-term`, "The Gaussian weight": `Φ(V_n(A)) = e^{𝒲(U_n(A)) − E}`, with `U_n(A)`
+the background of the label at the field `eq:step-field`), for a term of a density whose background
+is that of its label (`HasAxialBackground`) and whose state off the Haar block reads the fields of
+the components (`StateLocal`), at the setting of the fibre of `φ`
 (`StepIdentitySetting.componentFibre`), if every field of the fibre at which `χ_n(Ω_n)` does not
-vanish lies in the history set of the term.  The field `V_n(A)` is `rest φ` off the Haar bonds
+vanish lies in the history set of the term and the weight of the term is `1` on the fibre.  The
+Core's `Φ` carries the densities `w` of the measures `τ_X` (the weight of the term), which it holds
+unchanged by the change of variables of the step, "since those are supported beyond this
+neighbourhood"; this locality of the weight is not yet formalised (ledger), so the weight is asked
+to be `1` here, as it is for the term of `ϱ₀`.  The field `V_n(A)` is `rest φ` off the Haar bonds
 (`stepField_fibreStep_mem_extensions`), so that the data of the term there are those of the step
 (`StateLocal.data_fibrePoint_restrict`), the background is `U_n(A)`
 (`IsDensityTerm.exponent_eq_exponentAt_oldBackground`), and the fluctuation fields and pending
@@ -440,7 +444,7 @@ theorem IsDensityTerm.isExpExponentAtStepField_componentFibre (ht : t.IsDensityT
     {φ : f.Fields}
     (hhist : ∀ Vj, c.historyTests.labelTest t.label (GField.glue t.haarBonds Vj (f.rest φ)) ≠ 0 →
       f.fibrePoint φ Vj ∈ t.history)
-    (σ : t.label.StepChoice hk)
+    (hw : ∀ Vj, t.weight (f.fibrePoint φ Vj) = 1) (σ : t.label.StepChoice hk)
     (w : (t.label.stepCoordinateSets (T.componentFibre hT f φ).hLR σ.region).coarse → G.carrier)
     (Vout : t.label.stepOutBonds σ.region → G.carrier) (a : ℝ) :
     ((T.componentFibre hT f φ).fibreStep σ w Vout).IsExpExponentAtStepField t c D
@@ -455,7 +459,9 @@ theorem IsDensityTerm.isExpExponentAtStepField_componentFibre (ht : t.IsDensityT
   have hχ : t.testFunction c (f.fibrePoint φ (GField.restrict t.haarBonds
       (((T.componentFibre hT f φ).fibreStep σ w Vout).stepField A))) ≠ 0 := by
     rwa [CoreTerm.testFunction, toBlock_fibrePoint, GField.glue_restrict_of_mem_extensions hext]
-  refine (expExponent_of_mem hmem hχ).trans (congrArg Complex.exp ?_)
+  refine (expExponent_of_mem hmem hχ).trans ?_
+  rw [hw, NNReal.coe_one, Complex.ofReal_one, one_mul]
+  refine congrArg Complex.exp ?_
   exact (ht.exponent_eq_exponentAt_oldBackground
     (S := (T.componentFibre hT f φ).fibreStep σ w Vout) hax rfl rfl
     (hf.data_fibrePoint_restrict φ hext)).trans (hf.exponentAt_fibrePoint c D φ _ 1 _)
@@ -466,7 +472,8 @@ inner integral** (Core, `lem:step-term` and its proof, "The integrand as a funct
 `prop:inner-background` and `lem:change-terms`): under the hypotheses of the identity of the step
 for a term (`HasHistorySupport.complexIntegral_eq_integral_regionChangeSum`), for a term whose
 background is that of its label (`HasAxialBackground`) and whose history set is complete on almost
-every fibre (`IsHistoryComplete`), with `ϑ_n ≤ (π/2) C₁₂ ε_n`, the coupling `g_n` of the density
+every fibre (`IsHistoryComplete`), of weight `1` (the locality of a weight, which the Core uses
+here, is not yet formalised), with `ϑ_n ≤ (π/2) C₁₂ ε_n`, the coupling `g_n` of the density
 in the setting, and `Γ` positive definite on the inner fields at almost every fibre
 (`InnerFormsPosDef`, from `thm:unit-lattice`(i) at backgrounds in `𝔘(α)`:
 `exists_innerFormsPosDef`), for every bounded Borel function `F` of the gauge fields of `T^{(n+1)}`,
@@ -486,7 +493,7 @@ theorem IsDensityTerm.complexIntegral_eq_integral_regionInnerTerm
     (ht : t.IsDensityTerm c D Sp) {f : t.ComponentForm} (hf : f.StateLocal)
     (hint : Integrable t.integrand t.measure) (hΦb : ∃ M, ∀ x, ‖t.expExponent c D x‖ ≤ M)
     (hΦu : f.IsStepGaugeInvariant c hk) (hax : t.HasAxialBackground c c.historyTests.𝔱)
-    (hhist : f.IsHistoryComplete c)
+    (hhist : f.IsHistoryComplete c) (hweight : ∀ x, t.weight x = 1)
     (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk)
     (hT : T.HasReferenceFamilies) (hreg : t.StepDataRegular c T)
     (hΓ : ∀ᵐ φ ∂f.componentMeasure, (T.componentFibre hT f φ).InnerFormsPosDef)
@@ -524,7 +531,8 @@ theorem IsDensityTerm.complexIntegral_eq_integral_regionInnerTerm
     (mem_powerset.1 hR) t' Λ hw hϑ (fun _ ↦ hΓφ (.ofCascade Ω R Λ) Vout w hw Λ)
     (f.fibrePoint φ 1) hg
     (ht.measurable_fibreExpExponent_right f φ).stronglyMeasurable ⟨M, fun _ ↦ hM _⟩
-    (ht.isExpExponentAtStepField_componentFibre hax hf T hT hφ (.ofCascade Ω R Λ) w Vout _) F
+    (ht.isExpExponentAtStepField_componentFibre hax hf T hT hφ (fun _ ↦ hweight _)
+      (.ofCascade Ω R Λ) w Vout _) F
 
 end CoreTerm
 

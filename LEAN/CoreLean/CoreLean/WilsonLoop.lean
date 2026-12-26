@@ -1643,6 +1643,7 @@ public import CoreLean.WilsonLoop.Core.StepTermIntegrand
 public import CoreLean.WilsonLoop.Core.StepTermLintegral
 public import CoreLean.WilsonLoop.Core.StepTermMonotone
 public import CoreLean.WilsonLoop.Core.StepTermSum
+public import CoreLean.WilsonLoop.Core.StepTermTests
 public import CoreLean.WilsonLoop.Core.StepTests
 public import CoreLean.WilsonLoop.Core.StepTestsPass
 public import CoreLean.WilsonLoop.Core.StepTopLayer

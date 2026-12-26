@@ -85,10 +85,10 @@ namespace Density
 
 omit [NeZero N] in
 /-- **The term of the density `ϱ₀`** (Core, the proof of `thm:inductive`): the label of the order
-`0`, the gauge field `V₀` of `T^{(0)}` as its field with the product of the Haar measures, the
-identity map, the integrand `e^{−g₀⁻² A(V₀)}`, the background `V₀`, and no terms besides the
-action. -/
-@[simps -fullyApplied measure toBlock integrand label action state formation history]
+`0`, the gauge field `V₀` of `T^{(0)}` as its field with the product of the Haar measures (the
+weight `CoreTerm.weight` of the measure is `1`), the identity map, the integrand
+`e^{−g₀⁻² A(V₀)}`, the background `V₀`, and no terms besides the action. -/
+@[simps -fullyApplied measure toBlock integrand label action state formation history weight]
 def initialTerm (g₀ : ℝ) : CoreTerm C G 0 where
   Field := GField G (C.cellNum 0)
   measure := haarField G (C.cellNum 0)
@@ -109,6 +109,8 @@ def initialTerm (g₀ : ℝ) : CoreTerm C G 0 where
   formation := .zero
   history := Set.univ
   measurableSet_history := MeasurableSet.univ
+  weight _ := 1
+  measurable_weight := measurable_const
 
 omit [NeZero N] in
 /-- The data of the term of `ϱ₀` at `V₀` are the data `Data.ofZero V₀` of the order `0`. -/
@@ -201,6 +203,7 @@ theorem isDensityTerm_initialTerm (g : ℕ → ℝ) (c : DensityConstants C G)
       CoreTerm.exponent, TermAction.eval_of_ord_zero, TermAction.relicPart_of_ord_zero,
       backgroundConfig_initialTerm]
     simp [initialWeight, coreIntegrand]
+  bddAbove_weight := ⟨1, by rintro _ ⟨V, rfl⟩; simp⟩
   cutoff _ _ h1 h0 := absurd (h1.trans h0) (by norm_num)
   background_isMinimal h := absurd h (by norm_num)
   background_eq_data _ _ := rfl
@@ -211,7 +214,7 @@ theorem isDensityTerm_initialTerm (g : ℕ → ℝ) (c : DensityConstants C G)
   boundaryField_eq _ := rfl
   componentForm := ⟨DensityTerm.ComponentForm.ofOrdZero _ (MeasurableEquiv.refl _)
     (MeasurePreserving.id _) fun _ ↦ rfl⟩
-  ae_history := Filter.Eventually.of_forall fun _ _ ↦ Set.mem_univ _
+  ae_history := Filter.Eventually.of_forall fun _ _ _ ↦ Set.mem_univ _
   collection := TermAction.isCollection_of_ord_zero _ _
   rTerm j := j.elim0
   boundary j := j.elim0

@@ -187,10 +187,11 @@ theorem newStepTerm_mulIntegrand_eq_withIntegrand (hT : T.HasReferenceFamilies)
       (t.newStepTerm c f T hT Ω R t' Λ).withIntegrand (t.newStepIntegrandMul c f T hT Ω R t' Λ W)
         (t.measurable_newStepIntegrandMul c f T hT Ω R t' Λ W) := by
   set u := (t.mulIntegrand W hW).newStepTerm c (f.mulIntegrand W hW) T hT Ω R t' Λ
-  have e : u = t.stepTermOfIntegrand c f T hT Ω R Λ u.integrand u.measurable_integrand := rfl
+  have e : u = t.stepTermOfIntegrand c f T hT Ω R Λ u.integrand u.measurable_integrand u.weight
+    u.measurable_weight := rfl
   rw [e]
   exact t.stepTermOfIntegrand_congr c f T hT Ω R Λ _ _
-    (funext (t.integrand_newStepTerm_mulIntegrand c f T hT Ω R t' Λ W hW))
+    (funext (t.integrand_newStepTerm_mulIntegrand c f T hT Ω R t' Λ W hW)) _ _
 
 variable {t c f T} in
 /-- **[WL] `eq:carried-step` on a term: the new term of the term with the factor `W` is the new

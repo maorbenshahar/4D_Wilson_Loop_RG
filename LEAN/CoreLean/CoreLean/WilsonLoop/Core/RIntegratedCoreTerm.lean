@@ -130,7 +130,9 @@ data and background** (Core, `thm:r-operation`(i), with the text after `lem:r-in
 formation of `def:history`(iii)): the labelled term `rIntegratedTerm`, with the new data
 (`Label.RChoice.newData`) of the data of `τ_t` at `basePoint` and of the new field `V_n`, the
 background of the new label at the new data and the boundary fields of the new formation at it, the
-formation of the new label by the operation, and the history set `rHistory`.  The action, the
+formation of the new label by the operation, the history set `rHistory`, and the weight `1`: the
+factors which the Core places in the measures `τ_X` of the components which the operation leaves
+(the remark after `def:density`) are not singled out as a weight here.  The action, the
 fluctuation fields and the pending variables are those of `τ_t` at `basePoint`, as in
 `CoreTerm.rOperationCoreTerm`: the action of `thm:r-operation`(ii)–(iv) is not formed here.
 
@@ -159,7 +161,7 @@ def rCoreTerm : CoreTerm C G n :=
     ((Label.Formation.measurable_boundaryFields _).comp
       ((T.label.measurable_backgroundField _ _).comp hdata))
     (t.formation.operation ρ (C.lt_L_mul_R_of_le_L hL n))
-    (D.rHistory hL 𝔫 r s c ρ) (D.measurableSet_rHistory hL 𝔫 r s c ρ)
+    (D.rHistory hL 𝔫 r s c ρ) (D.measurableSet_rHistory hL 𝔫 r s c ρ) 1 measurable_one
 
 theorem toDensityTerm_rCoreTerm :
     (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).toDensityTerm = D.rIntegratedTerm hL 𝔫 r s ρ :=

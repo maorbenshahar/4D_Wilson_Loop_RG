@@ -193,12 +193,13 @@ def newStepTerm : CoreTerm C G (n + 1) :=
     (if Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ) then
       t.stepTermIntegrand c f T hT Ω R t' Λ else 0)
     (by split_ifs with h; exacts [h, measurable_const])
+    (t.stepTermWeight c f T hT Ω R t' Λ) (t.measurable_stepTermWeight c f T hT Ω R t' Λ)
 
 variable {t c f T hT Ω R t' Λ} in
 /-- **The new term is `stepTerm` when the integrand of the latter is Borel.** -/
 theorem newStepTerm_eq_stepTerm (hm : Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ)) :
     t.newStepTerm c f T hT Ω R t' Λ = t.stepTerm c f T hT Ω R t' Λ hm :=
-  t.stepTermOfIntegrand_congr c f T hT Ω R Λ _ _ (ite_eq_left hm)
+  t.stepTermOfIntegrand_congr c f T hT Ω R Λ _ _ (ite_eq_left hm) _ _
 
 open scoped Classical in
 /-- The integrand of the new term: `stepTermIntegrand` where it is Borel, `0` otherwise. -/
@@ -251,6 +252,13 @@ theorem complexIntegral_newStepTerm_eq_zero_of_notMem_cascadeRegions {E : Type*}
 @[simp]
 theorem label_newStepTerm :
     (t.newStepTerm c f T hT Ω R t' Λ).label = t.label.step (.ofCascade Ω R Λ) T.hLR :=
+  rfl
+
+/-- The weight of the new term is the tests of the step (`stepTermWeight`), with no
+hypothesis. -/
+@[simp]
+theorem weight_newStepTerm :
+    (t.newStepTerm c f T hT Ω R t' Λ).weight = t.stepTermWeight c f T hT Ω R t' Λ :=
   rfl
 
 /-- The fields of the new term are `(φ, V^{out}_n, W, A'^{out})`. -/

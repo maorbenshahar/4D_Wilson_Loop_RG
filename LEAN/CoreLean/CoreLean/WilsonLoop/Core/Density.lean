@@ -36,7 +36,7 @@ statement about a measure.  The density `ϱ₀` of the order `0` is in
   (`TermAction`), its state (`TermState`: the data of the label, the background on `W⁺`, the
   fluctuation fields, the pending variables and the boundary fields) as a measurable function of
   the fields, the formation of the label and its history set, a measurable set of fields with a
-  history;
+  history, and its weight, the density of the measures `τ_X` (`CoreTerm.weight`);
   `CoreTerm.data`, `CoreTerm.background`, `CoreTerm.fluct`, `CoreTerm.pending`,
   `CoreTerm.boundaryField`: the components of the state, measurable (`CoreTerm.measurable_data`,
   …); `CoreTerm.bFamily`, `CoreTerm.relicTerm`: its boundary families and relic terms.
@@ -57,7 +57,7 @@ statement about a measure.  The density `ϱ₀` of the order `0` is in
   vanishes at every field whose data have no history.
 * `CoreLean.WilsonLoop.CoreTerm.IsDensityTerm.support_integrand`: the support of the integrand is
   the set of the fields of the term, the fields of the history set at which `χ_n(Ω_n)` does not
-  vanish.
+  vanish, where the weight does not vanish.
 * `CoreLean.WilsonLoop.Density.IsDensity.isPositive`: a density is a positive measure
   (ledger #80: reality of the classes of terms gives positivity).
 
@@ -103,17 +103,27 @@ statement about a measure.  The density `ϱ₀` of the order `0` is in
   clauses give only an analytic set, a suspected gap of the Core (tentative, ledger #499).  The
   design here holds either way.  A term carries a **Borel** set of fields, its *history set*
   `CoreTerm.history` (`CoreTerm.measurableSet_history`): its fields have a history
-  (`IsDensityTerm.hasHistories`), and it contains almost every field at which `χ_n(Ω_n)` does
-  not vanish (`IsDensityTerm.ae_history`, the last sentence of `def:density`(iv)).  The integrand
-  is `χ_n(Ω_n) exp(exponent)` on the history set and zero off it (`IsDensityTerm.integrand_eq`).
-  The *fields of the term*, in the sense of the Core, are the fields of the history set at which
-  `χ_n(Ω_n)` does not vanish: the support of the integrand (`IsDensityTerm.support_integrand`).
-  Up to a `τ`-null set the integrand is the Core's function under the operation,
-  `χ_n(Ω_n) exp(exponent)` at the fields with a history and zero elsewhere
+  (`IsDensityTerm.hasHistories`), and it contains almost every field at which the weight and
+  `χ_n(Ω_n)` do not vanish (`IsDensityTerm.ae_history`, the last sentence of `def:density`(iv)).
+  The integrand is `w χ_n(Ω_n) exp(exponent)` on the history set and zero off it
+  (`IsDensityTerm.integrand_eq`).  The *fields of the term*, in the sense of the Core, are the
+  fields of the history set at which `χ_n(Ω_n)` does not vanish; where the weight does not vanish
+  either, they are the support of the integrand (`IsDensityTerm.support_integrand`).  Up to a null
+  set the integrand is the Core's function under the operation times the weight,
+  `w χ_n(Ω_n) exp(exponent)` at the fields with a history and zero elsewhere
   (`IsDensityTerm.integrand_ae_eq`), so that the measure `F τ` is the Core's; at every field
   without a history it vanishes (`IsDensityTerm.integrand_eq_zero_of_not_hasHistory`).  The step
-  will build its history set as the fields whose fibre of good inner fields has positive measure
+  builds its history set as the fields whose fibre of good inner fields has positive measure
   (ledger #500; `lem:step-term`, Core l.15036).
+* **The weight of a term** (`CoreTerm.weight`) is the density of the measures `τ_X` of
+  `def:density`(iv) with respect to the reference measure of the term, a factor of the integrand.
+  The Core's measures `τ_X` may carry factors which read the field near `X` (the remark after
+  `def:density`); among them are the tests of the step which formed the term, which make the last
+  sentence of `def:density`(iv) hold for the new terms (the proof of `lem:step-term`, "The
+  history": "let now the fields of the new label be such that the factors of the operation do not
+  vanish").  So `IsDensityTerm.ae_history` asks for a history at almost every field at which the
+  weight and `χ_n(Ω_n)` do not vanish.  The weight is one function of all the fields, not a product
+  over the components `X` with its locality (ledger); the term of `ϱ₀` has the weight `1`.
 * **The boundary fields** are those of the steps which formed the label, at the background
   (`IsDensityTerm.boundaryField_eq`, `Label.Formation.boundaryFields`, Core `def:other-terms`(ii),
   `eq:covariant-boundary-field`), formed with the numbers `c.boundaryParams`; the bonds `𝖲_i` which
@@ -194,7 +204,9 @@ expansion of a measure on the gauge fields of `T^{(n)}` with a label (`DensityTe
   `def:boundary-field`(ii); `IsDensityTerm.boundaryField_eq` ties them to
   `Label.Formation.boundaryFields`);
 * the formation of its label from the empty label by steps and operations, and its history set,
-  a measurable set of fields whose data have a history for it (Core, `def:history`).
+  a measurable set of fields whose data have a history for it (Core, `def:history`);
+* its weight, a measurable function `≥ 0` of the fields: the density of the measures `τ_X` of
+  `def:density`(iv) with respect to the reference measure of the term.
 
 The components of the state are read through `CoreTerm.data`, `CoreTerm.background`,
 `CoreTerm.fluct`, `CoreTerm.pending` and `CoreTerm.boundaryField`.  That the state is a
@@ -231,9 +243,19 @@ structure CoreTerm extends DensityTerm C G n where
   (`ae_restrict_iff'`) and the clauses `IsDensityTerm.fluct_mem`, `IsDensityTerm.boundaryField_mem`,
   which quantify over the history set, are used at a measurable set. -/
   measurableSet_history : MeasurableSet history
+  /-- The weight of the term: the density of the measures `τ_X` of `def:density`(iv) with respect
+  to the reference measure `measure` of the term (`1` for the term of `ϱ₀`).  The Core lets the
+  measures `τ_X` carry factors, among them the tests of the step which formed the term (the remark
+  after `def:density`, the proof of `lem:step-term`, "The history"); here the measure of a term is
+  a fixed reference measure, and these factors are the weight, a factor of the integrand
+  (`IsDensityTerm.integrand_eq`).  It is one function of the fields, not a product over the
+  components `X` of `Z_n` (ledger). -/
+  weight : Field → ℝ≥0
+  /-- The weight is a measurable function of the fields. -/
+  measurable_weight : Measurable weight
 
 attribute [instance] CoreTerm.measurableSpacePending
-attribute [fun_prop] CoreTerm.measurable_state
+attribute [fun_prop] CoreTerm.measurable_state CoreTerm.measurable_weight
 attribute [measurability] CoreTerm.measurableSet_history
 
 namespace CoreTerm
@@ -685,8 +707,9 @@ def HasHistories : Prop :=
 /-- **A term of a density of the order `n`** (Core, `def:density`) with the data `D` shared by the
 terms of the density, the numbers `c` and the spaces `S`:
 
-* (`eq:density`) the integrand is `χ_n(Ω_n) exp(exponent)` on the history set `t.history` of the
-  term and zero elsewhere;
+* (`eq:density`) the integrand is `w χ_n(Ω_n) exp(exponent)` on the history set `t.history` of the
+  term and zero elsewhere, with the weight `w` of the term, the density of the measures `τ_X` of
+  (iv) with respect to its reference measure; the weight is bounded;
 * (`def:density`(iv), `def:history`) the data of the label have a history, for the formation of
   the label which the term carries, at every field of `t.history`;
 * (i) the cut-off functions `φ_j`, `1 ≤ j ≤ n`, have the properties of `def:density`(i); for
@@ -697,8 +720,9 @@ terms of the density, the numbers `c` and the spaces `S`:
   term is a product over the components of the region `Z_n` of large fields, with the Haar measure
   on the bonds with an end in `Ω_n` off the relic regions of the scale `n`
   (`DensityTerm.ComponentForm`; ledger #81), so that the term is in local form off these relic
-  regions (`IsDensityTerm.hasLocalFormOffRelics`); almost every field at which `χ_n(Ω_n)` does not
-  vanish lies in `t.history`;
+  regions (`IsDensityTerm.hasLocalFormOffRelics`); almost every field at which the weight and
+  `χ_n(Ω_n)` do not vanish lies in `t.history` (almost every field with respect to `τ`, the measure
+  with the density `w`);
 * (iii) the domains of the `𝐑`-terms which carry no term of `𝐑_n` are the collected domains of
   `def:collection`, with the depths of `c.collection` (ledger #90);
 * (iii) the families `𝐑^{(j)}`, `𝐁^{(j)}`, `1 ≤ j ≤ n`, and the relic terms are in their classes
@@ -714,6 +738,12 @@ Departures, each recorded in the ledger:
 * The term carries a Borel history set in place of the Core's set of the fields with a history,
   which may be only analytic (see the implementation note "The history set of a term" of the
   module); the integrand is the Core's function up to a `τ`-null set (`integrand_ae_eq`).
+* The measures `τ_X` are a fixed reference measure (`DensityTerm.ComponentForm`) times one weight
+  `w`, a function of all the fields, not a product over the components `X` with the dependence on
+  the background within half a cube of `X` (the remark after the definition; ledger).  The Core
+  asks nothing of the densities of the `τ_X` in `def:density`; its proof of `lem:step-term` takes
+  them into the function `Φ` as "bounded factors", and so the weight is asked to be bounded
+  (`bddAbove_weight`).
 * At the order `0` the Core's condition (i) asks for the minimal configuration in `𝔘(a^v_0)` with
   the data `V₀`, which does not exist when `V₀` is not regular, while the proof of
   `thm:inductive` takes `V₀` as the background of `ϱ₀`; we follow the latter (tentative).
@@ -734,9 +764,13 @@ Departures, each recorded in the ledger:
   The constructions must set them to the Core's objects before a conclusion about a constructed
   density is faithful. -/
 structure IsDensityTerm (D : DensityCouplings N C) (S : DensitySpaces N C) : Prop where
-  /-- `eq:density`: the function under the operation, zero off the history set. -/
-  integrand_eq : ∀ x, t.integrand x =
-    t.history.indicator (fun x ↦ coreIntegrand (t.testFunction c x) (t.exponent c D x)) x
+  /-- `eq:density`: the function under the operation times the weight, the density of the measures
+  `τ_X` (`def:density`(iv)), zero off the history set. -/
+  integrand_eq : ∀ x, t.integrand x = t.history.indicator
+    (fun x ↦ coreIntegrand (t.weight x * t.testFunction c x) (t.exponent c D x)) x
+  /-- (iv) The densities of the measures `τ_X` are bounded (Core, the proof of `lem:step-term`, "The
+  integrand as a function of `V_n`": "These bounded factors"). -/
+  bddAbove_weight : BddAbove (Set.range t.weight)
   /-- (i) The cut-off functions `φ_j`. -/
   cutoff : t.label.AreCutoffs t.action.cutoff
   /-- (i) The background is minimal on `W⁺` at the fields of the term.  The representative of
@@ -763,9 +797,12 @@ structure IsDensityTerm (D : DensityCouplings N C) (S : DensitySpaces N C) : Pro
   `DensityConstants.L_mul_R₂_add_one_mul_M₁_le`). -/
   boundaryField_eq : ∀ x, t.boundaryField x =
     t.formation.boundaryFields c.boundaryParams (t.backgroundField x)
-  /-- (iv) Almost every field at which `χ_n(Ω_n)` does not vanish lies in the history set, so its
-  data have a history (the last sentence of `def:density`(iv)). -/
-  ae_history : ∀ᵐ x ∂t.measure, t.testFunction c x ≠ 0 → x ∈ t.history
+  /-- (iv) Almost every field at which the weight and `χ_n(Ω_n)` do not vanish lies in the history
+  set, so its data have a history (the last sentence of `def:density`(iv): "for almost every value
+  of the fields of the label, with respect to `τ`, at which `χ_n(Ω_n)` does not vanish"; the
+  `τ`-null sets are the sets on which the weight vanishes up to a null set of the reference
+  measure). -/
+  ae_history : ∀ᵐ x ∂t.measure, t.weight x ≠ 0 → t.testFunction c x ≠ 0 → x ∈ t.history
   /-- (iii) The domains which carry no term of `𝐑_n` are the collected domains (Core,
   `def:collection`; ledger #90). -/
   collection : t.action.IsCollection t.label c.collection
@@ -819,11 +856,11 @@ theorem IsDensityTerm.hasLocalFormOffRelics {D : DensityCouplings N C} {S : Dens
     (ht : t.IsDensityTerm c D S) : t.HasLocalFormOffRelics :=
   ht.componentForm.some.hasLocalFormOffRelics
 
-/-- On the history set of the term, the integrand is `χ_n(Ω_n) exp(exponent)` (Core,
-`eq:density`). -/
+/-- On the history set of the term, the integrand is `w χ_n(Ω_n) exp(exponent)`, with the weight
+`w` of the term (Core, `eq:density`, `def:density`(iv)). -/
 theorem IsDensityTerm.integrand_eq_of_mem {D : DensityCouplings N C} {S : DensitySpaces N C}
     (ht : t.IsDensityTerm c D S) {x : t.Field} (hx : x ∈ t.history) :
-    t.integrand x = coreIntegrand (t.testFunction c x) (t.exponent c D x) := by
+    t.integrand x = coreIntegrand (t.weight x * t.testFunction c x) (t.exponent c D x) := by
   rw [ht.integrand_eq, Set.indicator_of_mem hx]
 
 /-- Off the history set of the term, the integrand vanishes. -/
@@ -840,41 +877,47 @@ theorem IsDensityTerm.integrand_eq_zero_of_not_hasHistory {D : DensityCouplings 
   ht.integrand_eq_zero_of_notMem fun hm ↦ hx (ht.hasHistories x hm)
 
 /-- **The integrand vanishes exactly off the fields of the term**, the fields of the history set
-at which `χ_n(Ω_n)` does not vanish (Core, `def:density`(iv)). -/
+at which `χ_n(Ω_n)` does not vanish (Core, `def:density`(iv)), and off the fields at which the
+weight, the density of the measures `τ_X`, vanishes. -/
 theorem IsDensityTerm.integrand_ne_zero_iff {D : DensityCouplings N C} {S : DensitySpaces N C}
     (ht : t.IsDensityTerm c D S) {x : t.Field} :
-    t.integrand x ≠ 0 ↔ x ∈ t.history ∧ t.testFunction c x ≠ 0 := by
+    t.integrand x ≠ 0 ↔ x ∈ t.history ∧ t.weight x ≠ 0 ∧ t.testFunction c x ≠ 0 := by
   by_cases hm : x ∈ t.history
   · simp [ht.integrand_eq_of_mem hm, hm]
   · simp [ht.integrand_eq_zero_of_notMem hm, hm]
 
 /-- **The support of the integrand is the set of the fields of the term** (Core,
-`def:density`(iv)): the fields of the history set at which `χ_n(Ω_n)` does not vanish. -/
+`def:density`(iv)): the fields of the history set at which `χ_n(Ω_n)` does not vanish, where the
+weight does not vanish. -/
 theorem IsDensityTerm.support_integrand {D : DensityCouplings N C} {S : DensitySpaces N C}
     (ht : t.IsDensityTerm c D S) :
-    Function.support t.integrand = t.history ∩ {x | t.testFunction c x ≠ 0} :=
-  Set.ext fun _ ↦ ht.integrand_ne_zero_iff
+    Function.support t.integrand =
+      t.history ∩ {x | t.weight x ≠ 0} ∩ {x | t.testFunction c x ≠ 0} :=
+  Set.ext fun _ ↦ ht.integrand_ne_zero_iff.trans and_assoc.symm
 
-/-- **The integrand is the Core's function under the operation** (Core, `eq:density` and
-`def:density`(iv)), up to a `τ`-null set: `χ_n(Ω_n) exp(exponent)` at the fields whose data have a
-history, and zero elsewhere.  The history set contains almost every field at which `χ_n(Ω_n)`
-does not vanish (`IsDensityTerm.ae_history`), and `χ_n(Ω_n) exp(exponent)` vanishes where
-`χ_n(Ω_n)` does (`coreIntegrand_zero_left`); see the implementation note "The history set of a
-term" of the module. -/
+/-- **The integrand is the Core's function under the operation times the weight** (Core,
+`eq:density` and `def:density`(iv)), up to a null set of the reference measure:
+`w χ_n(Ω_n) exp(exponent)` at the fields whose data have a history, and zero elsewhere.  The
+history set contains almost every field at which the weight `w` and `χ_n(Ω_n)` do not vanish
+(`IsDensityTerm.ae_history`), and `w χ_n(Ω_n) exp(exponent)` vanishes where `w χ_n(Ω_n)` does
+(`coreIntegrand_zero_left`); see the implementation note "The history set of a term" of the
+module. -/
 theorem IsDensityTerm.integrand_ae_eq {D : DensityCouplings N C} {S : DensitySpaces N C}
     (ht : t.IsDensityTerm c D S) :
     t.integrand =ᵐ[t.measure] {x | t.formation.HasHistory c.historyNumbers (t.data x)}.indicator
-      fun x ↦ coreIntegrand (t.testFunction c x) (t.exponent c D x) := by
+      fun x ↦ coreIntegrand (t.weight x * t.testFunction c x) (t.exponent c D x) := by
   filter_upwards [ht.ae_history] with x hx
   by_cases hm : x ∈ t.history
   · rw [ht.integrand_eq_of_mem hm, Set.indicator_of_mem (ht.hasHistories x hm)]
-  · have hχ : t.testFunction c x = 0 := not_ne_iff.1 (mt hx hm)
+  · have hχ : (t.weight x : ℝ) * t.testFunction c x = 0 := by
+      by_contra h
+      exact hm (hx (by exact_mod_cast left_ne_zero_of_mul h) (right_ne_zero_of_mul h))
     rw [ht.integrand_eq_zero_of_notMem hm, eq_comm, Set.indicator_apply_eq_zero]
     exact fun _ ↦ by rw [hχ, coreIntegrand_zero_left]
 
 /-- **A term of a density is a positive measure** (ledger #80): at a field of `t.history` and a
 nonvanishing test function the exponent is real (`TermAction.im_eval_eq_zero`,
-`TermAction.im_relicPart_eq_zero`), so that `χ exp(exponent) ≥ 0`. -/
+`TermAction.im_relicPart_eq_zero`), so that `w χ exp(exponent) ≥ 0`. -/
 theorem IsDensityTerm.isPositive {D : DensityCouplings N C} {S : DensitySpaces N C}
     (ht : t.IsDensityTerm c D S) (hD : D.IsRealOnReal G (S.regularPairs c) S.derived n) :
     t.IsPositive := by
@@ -883,7 +926,7 @@ theorem IsDensityTerm.isPositive {D : DensityCouplings N C} {S : DensitySpaces N
   · rw [ht.integrand_eq_of_mem hx]
     by_cases hχ : t.testFunction c x = 0
     · simp [hχ]
-    refine coreIntegrand_nonneg (t.testFunction_nonneg c x) ?_
+    refine coreIntegrand_nonneg (mul_nonneg (t.weight x).2 (t.testFunction_nonneg c x)) ?_
     have hb := ht.backgroundIn x hx hχ
     have ha : ((C.spacing 0 : ℝ) : ℂ).im = 0 := Complex.ofReal_im _
     rw [exponent, Complex.add_im,
