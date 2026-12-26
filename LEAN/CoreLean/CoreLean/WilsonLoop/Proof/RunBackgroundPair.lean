@@ -197,15 +197,7 @@ theorem plaq_backgroundConfig_le (hZ : z.term.label.NoLargeFields)
   have h := z.layerPlaquettesLE.plaqDev_le_of_noLargeFields hZ x hμν
   have hB : Z.runData.c.minimiser.B₃ = P.K.B₃ := Z.hasPreCouplingNumbers.B₃_eq
   rw [coe_plaqDev, hB] at h
-  have hL := Z.scales.spacing_zero_div_sq_mul_pow z.n
-  change hs (((plaq (z.term.backgroundField z.y).toConfig μ ν x : GLN) : Mat) - 1) ≤ _
-  set d := hs (((plaq (z.term.backgroundField z.y).toConfig μ ν x : GLN) : Mat) - 1)
-  calc d = (Z.scales.spacing 0 / Z.scales.spacing z.n) ^ 2 *
-        (((Z.scales.L : ℝ) ^ z.n) ^ 2 * d) := by
-        rw [← mul_assoc, ← pow_mul, mul_comm z.n 2, pow_mul, hL, one_mul]
-    _ ≤ _ := by
-      rw [mul_comm _ ((Z.scales.spacing 0 / Z.scales.spacing z.n) ^ 2)]
-      exact mul_le_mul_of_nonneg_left h (sq_nonneg _)
+  exact (Z.scales.le_mul_spacing_zero_div_sq_iff' z.n).2 h
 
 end TermField
 

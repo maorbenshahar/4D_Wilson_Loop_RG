@@ -197,6 +197,16 @@ def MinimiserConstants.IsHistoryPlaquetteConstants {r : ℝ} {L : ℕ} (K : Mini
           (5 * Hc.C₃₄ + 5) * (𝔇.c.ε j).toReal ≤
         Hc.Kb K.B₃ * PC.admissibleConstants.cascadeBackgroundThreshold L S.ref j
 
+/-- Numbers of `prop:history-regular`(ii) for `K`, `M_c` and `O` are numbers of the part (ii) for
+the numbers of run data which have them (`RunData.HasPreCouplingNumbers`). -/
+theorem RunData.HasPreCouplingNumbers.isHistoryPlaquetteConstants {C : CubeSystem}
+    {𝔇 : RunData C G} {r : ℝ} {K : MinimiserConstants G r C.L} {eMc : ℕ} {O : OldTestsConstants}
+    (h : 𝔇.HasPreCouplingNumbers K eMc O) {Hc : HistoryPlaquetteConstants}
+    (hHc : K.IsHistoryPlaquetteConstants eMc O Hc) :
+    𝔇.c.minimiser.IsHistoryPlaquetteConstants 𝔇.c.eMc 𝔇.O Hc :=
+  h.transport (p := fun _ _ K eMc O ↦ K.IsHistoryPlaquetteConstants eMc O Hc)
+    (hr := h.r_eq ▸ 𝔇.c.hr) hHc
+
 /-- **The numbers of the induction of `prop:history-regular`(ii)** (Core, `eq:history-induction`),
 for the numbers `K` of `thm:minimiser`, the block size `M_c = L^{eMc}` and the numbers `O` of
 `lem:old-tests`: for all run data of the tubes with these numbers (`ForallRuns`) which satisfy the

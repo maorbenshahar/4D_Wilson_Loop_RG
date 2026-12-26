@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.AveragePlaquettes
+public import CoreLean.WilsonLoop.Core.ScalesPlaquetteFactor
 
 /-!
 # The averages of a regular field, uniformly in `L` — `prop:regular-averages`(ii)
@@ -196,8 +197,7 @@ theorem plaqDev_fieldAverage_le_of_cells_uniform {W : Finset (Site S.size)} {j :
     (p : Site (S.cellNum n) × Fin 4 × Fin 4)
     (hp : DomainSeq.plaqCornerSites n (by omega) p ⊆ W) :
     (plaqDev (fieldAverage S hr n (by omega) V) p : ℝ) ≤ α + 2 * (2 ^ 27 * N) * α ^ 2 := by
-  have e : α * (S.spacing 0 / S.spacing n) ^ 2 * ((S.L : ℝ) ^ 2) ^ n = α := by
-    rw [mul_assoc, S.spacing_zero_div_sq_mul_pow, mul_one]
+  have e := S.mul_spacing_zero_div_sq_mul_pow α n
   have h := plaqDev_fieldAverage_le_of_le_pow_uniform S hr hj hW hn (by positivity)
     (e.trans_le hc) hV n le_rfl p hp
   rw [e] at h
@@ -220,8 +220,7 @@ theorem plaqDev_fieldAverage_le_two_mul_of_le_uniform {W : Finset (Site S.size)}
     (hp : DomainSeq.plaqCornerSites l (by omega) p ⊆ W) :
     (plaqDev (fieldAverage S hr l (by omega) V) p : ℝ) ≤ 2 * α := by
   set ε := α * (S.spacing 0 / S.spacing n) ^ 2 with hε_def
-  have hεn : ε * ((S.L : ℝ) ^ 2) ^ n = α := by
-    rw [hε_def, mul_assoc, S.spacing_zero_div_sq_mul_pow, mul_one]
+  have hεn : ε * ((S.L : ℝ) ^ 2) ^ n = α := S.mul_spacing_zero_div_sq_mul_pow α n
   have h := plaqDev_fieldAverage_le_of_le_pow_uniform S hr hj hW hn (by positivity)
     (hεn.trans_le hc) hV l hl p hp
   have hL1 : (1 : ℝ) ≤ (S.L : ℝ) ^ 2 := by

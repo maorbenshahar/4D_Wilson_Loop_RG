@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.AveragePlaquettes
+public import CoreLean.WilsonLoop.Core.ScalesPlaquetteFactor
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SquareSums
 
 /-!
@@ -406,7 +407,7 @@ theorem Scales.sqrt_sum_sq_plaqDev_fieldAverage_le_add {W : Finset (Site S.size)
           (plaqDev (fieldAverage S hr l (by omega) V) p : ℝ) ≤ 2 * (ε * ((S.L : ℝ) ^ 2) ^ l) :=
       plaqDev_fieldAverage_le_two_mul_of_le S hr hj hW (n := l) (by omega) (by positivity) hεl'
         (fun x ν ρ hx ↦ by
-          rw [mul_assoc, mul_comm (((S.L : ℝ) ^ 2) ^ l), S.spacing_zero_div_sq_mul_pow, mul_one]
+          rw [mul_right_comm, S.mul_spacing_zero_div_sq_mul_pow]
           exact hV x ν ρ hx) le_rfl
     have hstep := S.sqrt_sum_sq_plaqDev_fieldAverage_succ_le hr hj hW (l := l) hl
       (by positivity)

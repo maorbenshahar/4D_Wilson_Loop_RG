@@ -90,8 +90,7 @@ has `‖M^i(U)(b) - 1‖ ≤ C_ax α₀`, and a bond from `B¹(ỹ)` to `B¹(ỹ
 * **The place of the lemmas.**  The general lemmas of this file are here to spare the dependents
   of their homes a rebuild: `AxialStraight.sigma_nonneg` belongs in upstream's
   `CoreLean/AxialStraight.lean` (it is a step of the proof of `AxialStraight.axial_straight`
-  there); `Scales.spacing_zero_div_sq_eq_pow_mul` next to `Scales.spacing_zero_div_sq_mul_pow`
-  (`Core/Scales.lean`); `Scales.cubeOf_centre_parent` next to `Scales.cubeOf_centre_cubeOf` and
+  there); `Scales.cubeOf_centre_parent` next to `Scales.cubeOf_centre_cubeOf` and
   `TransportRule.chainStep_centre_self` next to `TransportRule.chainStep_of_lt`
   (`Core/AxialGauge.lean`); `plaqDev_fieldAverage_le_two_mul_pow_of_le` next to
   `plaqDev_fieldAverage_le_two_mul_of_le_uniform` (`Core/RegularAveragesUniform.lean`); and the
@@ -131,16 +130,6 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : �
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-- **The scale factor of the plaquettes between two orders**: `(a₀/a_j)² = L^{-2(j-i)} (a₀/a_i)²`
-for `i ≤ j` (Core, `def:regular-fields`(i)). -/
-theorem Scales.spacing_zero_div_sq_eq_pow_mul (S : Scales) {i j : ℕ} (hij : i ≤ j) :
-    (S.spacing 0 / S.spacing j) ^ 2 =
-      (((S.L : ℝ) ^ 2)⁻¹) ^ (j - i) * (S.spacing 0 / S.spacing i) ^ 2 := by
-  have hi := eq_inv_of_mul_eq_one_left (S.spacing_zero_div_sq_mul_pow i)
-  have hj := eq_inv_of_mul_eq_one_left (S.spacing_zero_div_sq_mul_pow j)
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hij
-  rw [hi, hj, Nat.add_sub_cancel_left, pow_add, mul_inv, inv_pow, mul_comm]
 
 /-- The cell of scale `n` of the centre of the point of `T^{(m+1)}` of a point `z` of `T^{(m)}` is
 the cell of scale `n ≥ m + 1` of `z`: the blocks are nested (`CubeGrid.cubeOf_centre_parent` for

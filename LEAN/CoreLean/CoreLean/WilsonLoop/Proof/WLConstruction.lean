@@ -697,8 +697,8 @@ structure WLConstruction (P : ZeroCouplingSetting G L) (T : TermConstants) where
     (runFamily.runData S).HasPreCouplingNumbers P.K eMc O
   /-- The numbers of Core `prop:history-regular`(ii) of the run data. -/
   Hc : HistoryPlaquetteConstants
-  /-- The run data have the hypotheses of Core `prop:history-regular`(ii) with the numbers `Hc` on
-  every tube setting. -/
+  /-- On every tube setting, Core `prop:history-regular`(ii) holds with the numbers `Hc` at the
+  numbers of the run data, and the run data satisfy its hypotheses with `Hc`. -/
   hasPlaquetteHistories : ∀ S : PC.TubeSetting, S.HasPlaquetteHistories (runFamily.runData S) Hc
 
 namespace WLConstruction

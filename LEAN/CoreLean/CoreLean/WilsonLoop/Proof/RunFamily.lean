@@ -189,7 +189,8 @@ structure RunFamily.IsWLRun (𝔇 : PC.RunFamily G) (P : ZeroCouplingSetting G L
     extends 𝔇.IsSettingRun P where
   /-- The Core's numbers of the operation. -/
   hasCoreNumbers : ∀ S : PC.TubeSetting, (𝔇.runData S).HasCoreNumbers
-  /-- The hypotheses of Core `prop:history-regular`(i) for the actual operations of this family. -/
+  /-- On every tube setting, Core `prop:history-regular`(i) holds at the numbers of the run data of
+  this family, and the run data satisfy its hypotheses. -/
   hasRegularHistories : ∀ S : PC.TubeSetting, S.HasRegularHistories (𝔇.runData S)
   /-- The hypotheses of Core `thm:r-operation` on the numbers, on the tori which admit the step
   `k` ([WL] `sec:flow-coefficients`). -/

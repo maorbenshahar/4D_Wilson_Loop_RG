@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.MinimalSequence
 public import CoreLean.WilsonLoop.Core.PlaquetteBound
 public import CoreLean.WilsonLoop.Core.RegionBounds
 public import CoreLean.WilsonLoop.Core.RegionCells
+public import CoreLean.WilsonLoop.Core.ScalesPlaquetteFactor
 public import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
 
 /-!
@@ -244,11 +245,7 @@ theorem plaqLeOnBlocks_iff {G : GaugeGroup N} {U : GField G S.size} {α : ℝ}
     {b : Fin 4 × Site (S.cellNum n)} :
     S.PlaqLeOnBlocks hn b U α ↔ ∀ x ν κ, plaqCorners x ν κ ⊆ S.bondCells hn b →
       (plaqDev U (x, ν, κ) : ℝ) ≤ α * (S.spacing 0 / S.spacing n) ^ 2 := by
-  have hL : (0 : ℝ) < ((S.L : ℝ) ^ 2) ^ n := by
-    have : (0 : ℝ) < S.L := by exact_mod_cast S.L_pos
-    positivity
-  simp only [PlaqLeOnBlocks, eq_inv_of_mul_eq_one_left (S.spacing_zero_div_sq_mul_pow n),
-    ← div_eq_mul_inv, le_div_iff₀ hL]
+  simp only [PlaqLeOnBlocks, S.le_mul_spacing_zero_div_sq_iff, mul_comm (((S.L : ℝ) ^ 2) ^ n)]
 
 /-- The two-block hypothesis of the Core (`prop:regular-averages`, `cor:axial-straight`)
 is upstream's Hilbert–Schmidt bound on the same set of sites, for every real `α`. -/
@@ -341,7 +338,7 @@ theorem PlaqLeOnBlocks.plaqLeOnRegion {G : GaugeGroup N} {U : GField G S.size} {
     PlaqLeOnRegion S.blockRadius S.mT S.k (fun σ ↦ ((y σ).val : ℤ)) n μ
       (U.cast S.size_eq_nn).toConfig (α * ((((2 * S.blockRadius + 1 : ℕ) : ℝ) ^ 2)⁻¹) ^ n) := by
   rw [← S.L_eq_two_mul_blockRadius_add_one, inv_pow,
-    ← eq_inv_of_mul_eq_one_left (S.spacing_zero_div_sq_mul_pow n), GField.toConfig_cast]
+    ← S.spacing_zero_div_sq_eq_inv, GField.toConfig_cast]
   have hp := (BlockHolonomies.plaqBoundHS_cast_iff S.size_eq_nn).2
     (plaqLeOnBlocks_iff_plaqBoundHS.mp hU)
   exact hp.plaqLeOnRegion S.img_mem_image_bondCells

@@ -113,11 +113,13 @@ structure ChainRunSetting (P : ZeroCouplingSetting G L) (eMc : ℕ) (O : OldTest
   /-- The run data have the numbers of `thm:minimiser` of `P`, the block size `L^{eMc}` and the
   numbers `O` of `lem:old-tests`. -/
   hasPreCouplingNumbers : (run.runData ⟨setting, setting_eq⟩).HasPreCouplingNumbers P.K eMc O
-  /-- The run data have the hypotheses of Core `prop:history-regular`(i). -/
+  /-- Core `prop:history-regular`(i) holds at the numbers of the run data, and the run data satisfy
+  its hypotheses. -/
   hasRegularHistories : setting.HasRegularHistories (run.runData ⟨setting, setting_eq⟩)
   /-- The run data have the hypotheses of Core `thm:r-operation` on the numbers. -/
   isOperationNumbers : setting.IsOperationNumbers (run.runData ⟨setting, setting_eq⟩)
-  /-- The run data have the hypotheses of Core `prop:history-regular`(ii) with the numbers `Hc`. -/
+  /-- Core `prop:history-regular`(ii) holds with the numbers `Hc` at the numbers of the run data,
+  and the run data satisfy its hypotheses with `Hc`. -/
   hasPlaquetteHistories : setting.HasPlaquetteHistories (run.runData ⟨setting, setting_eq⟩) Hc
 
 namespace ChainRunSetting

@@ -226,19 +226,7 @@ theorem stepTopLayer {O : OldTestsConstants} {δ : ℕ → ℝ} (h : c.OldTestsA
   have hb := (h.minimiserSetting hk).plaqDev_backgroundField_step_le h.isOldTestsConstants
     h.usesMeanTransports W hn hT hOR ⟨fun j hj b hb _ _ ↦ hVa j hj b hb⟩
     (hW ▸ ℓ.supportPlus_step_subset_stepSupport (hn.fifty_le_R.trans' (by norm_num)) σ) hx hxΩ
-  have hs : (C.toScales.spacing 0 / C.toScales.spacing (n + 1)) ^ 2 * ((C.L : ℝ) ^ 2) ^ (n + 1) =
-      1 :=
-    C.toScales.spacing_zero_div_sq_mul_pow (n + 1)
-  calc ((C.L : ℝ) ^ (n + 1)) ^ 2 *
-        plaqDev ((ℓ.step σ hLR).backgroundField c.historyNumbers.cubeTest c.historyNumbers.𝔱 V)
-          (x, μ, ν)
-      ≤ ((C.L : ℝ) ^ (n + 1)) ^ 2 * (2 * c.minimiser.B₃ * (c.ε (n + 1)).toReal *
-          (C.toScales.spacing 0 / C.toScales.spacing (n + 1)) ^ 2) :=
-        mul_le_mul_of_nonneg_left hb (by positivity)
-    _ = 2 * c.minimiser.B₃ * (c.ε (n + 1)).toReal *
-          ((C.toScales.spacing 0 / C.toScales.spacing (n + 1)) ^ 2 *
-            ((C.L : ℝ) ^ 2) ^ (n + 1)) := by ring
-    _ = 2 * c.minimiser.B₃ * (c.ε (n + 1)).toReal := by rw [hs, mul_one]
+  exact (C.toScales.le_mul_spacing_zero_div_sq_iff' (n + 1)).1 hb
 
 end DensityConstants
 

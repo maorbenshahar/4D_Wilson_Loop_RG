@@ -128,8 +128,7 @@ theorem half_sq_plaqDev_fieldAverage_sub_le_sum_sq [NeZero N] {j : ℕ} (hj : j 
   -- The bound `ε = α (a₀/a_j)²` of the fine plaquettes in `Δ`, with `ε L^{2j} = α`.
   set ε := α * (S.spacing 0 / S.spacing j) ^ 2 with hε_def
   set t : ℝ := (S.L : ℝ) ^ 2 with ht_def
-  have hεj : ε * t ^ j = α := by
-    rw [hε_def, mul_assoc, S.spacing_zero_div_sq_mul_pow, mul_one]
+  have hεj : ε * t ^ j = α := S.mul_spacing_zero_div_sq_mul_pow α j
   have hε0 : 0 ≤ ε := by positivity
   have ht : 9 ≤ t := by
     have : (3 : ℝ) ≤ S.L := by exact_mod_cast S.three_le_L

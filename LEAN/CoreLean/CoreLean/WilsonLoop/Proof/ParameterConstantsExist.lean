@@ -55,7 +55,7 @@ gives tube settings with histories for every cutoff and order on sufficiently la
   | 2 | `r_G`, the numbers of `thm:minimiser` | the setting `P : ZeroCouplingSetting G L` |
   | 2 | `A = 2 c ln L` | `C.A` |
   | 2 | `M_c`, the numbers of the Core on a step | `eMc`, `Q : StepConstants` |
-  | 2 | `c_h`, `C₃₄`, `C₃₅` of Core `prop:history-regular`(ii) | `Hc`, in `ExistsWLConstruction` |
+  | 2 | `B₈`, `a_∘`, `c₁₀`, `c_h`, `C₃₄`, `C₃₅` of Core `prop:history-regular`(ii) | `Hc` |
   | 2 | `K_m` | `RunNumbers.Km` |
   | 3 | `κ`, the radii of the collection | `RunNumbers.κ`, `RunNumbers.collection` |
   | 3 | the ratio `C^α_1 / C^α_0` | `C.Cα₁ / C.Cα₀` |
@@ -68,7 +68,8 @@ gives tube settings with histories for every cutoff and order on sufficiently la
   | 6 | `γ`, last | `C.IsSmallCoupling γ` |
 
   The numbers `s = c₉ M^{-10}` and `M₀` are computed from `M` and the numbers of the box
-  (`MinimiserConstants.BoxConstants`).
+  (`MinimiserConstants.BoxConstants`).  The numbers `Hc` of `prop:history-regular`(ii) are chosen
+  in `ExistsWLConstruction`, with `M_c` and `O` and before `γ_♯`.
 * The bounds `b_* = A / 2` and `b^* = 3 A / 2` ([WL] `eq:tube-class-constants`) are functions of
   `A`, and the conditions `1 ≤ p^*` and `r ≤ p^*` required by the flow follow from `ν_L ≤ p^*`.
 * [WL] calls `p^*` a bound on all the exponents.  As in `ParameterConstants`, `q₀ ≤ p^*` is not
