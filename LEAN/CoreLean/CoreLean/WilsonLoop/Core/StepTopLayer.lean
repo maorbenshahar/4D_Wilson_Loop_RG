@@ -19,6 +19,7 @@ part (i) of the proposition.  This file draws the bound in the setting of `thm:m
 
 ## Main statements
 
+* `HistoryTests.MinimiserSetting.R₂_mul_pow_eM₁_mul_L_le`: `R₂ M₁ a₁ ≤ M a₁` in the setting.
 * `HistoryTests.MinimiserSetting.exists_support_toDomainSeq_eq_supportPlus`: `W⁺` is a support of
   the sequence of a label at the numbers of `thm:minimiser`.
 * `HistoryTests.MinimiserSetting.plaqDev_backgroundField_step_le`: `lem:old-tests`(ii) on the
@@ -48,21 +49,22 @@ variable {H : HistoryTests C G} {r : ℝ} {L : ℕ} {K : MinimiserConstants G r 
   {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} (hS : H.MinimiserSetting K hr hG eMc)
 include hS
 
-/-- **`W⁺` is a support of the sequence of a label** (Core, `def:density`(i)) at the numbers of
-`thm:minimiser` (`Label.exists_support_toDomainSeq_eq_supportPlus_of_le`): `R₂ M₁ L ≤ M_c L ≤ M L`.
--/
-theorem exists_support_toDomainSeq_eq_supportPlus {n : ℕ} (ℓ : Label C n) :
-    ∃ W : ℓ.toDomainSeq.Support K.eM₁ hS.eM₁_le K.R₂, W.sites = ℓ.supportPlus := by
+/-- `R₂ M₁ a₁ ≤ M a₁`, in units of `a₀`, in the setting of `thm:minimiser`: the width of the
+collar of a support (`def:support`) is at most the side of a cube of `π₁`, as
+`R₂ M₁ ≤ M_c ≤ M`. -/
+theorem R₂_mul_pow_eM₁_mul_L_le : K.R₂ * C.L ^ K.eM₁ * C.L ≤ C.L ^ (C.eM + 1) := by
   have hM : K.R₂ * C.L ^ K.eM₁ ≤ C.L ^ eMc := by
-    have := hS.R₂_mul_M₁_le
-    rw [MinimiserConstants.M₁_def] at this
-    simpa only [hS.L_eq] using this
-  have hle := hS.eMc_le_eM
-  refine ℓ.exists_support_toDomainSeq_eq_supportPlus_of_le _
-    ((K.eM₁_le_of_mul_le (hS.L_eq ▸ hS.R₂_mul_M₁_le)).trans (hle.trans (Nat.le_succ _)))
-    ((Nat.mul_le_mul_right _ hM).trans ?_)
-  rw [← pow_succ]
-  exact Nat.pow_le_pow_right C.L_pos (Nat.succ_le_succ hle)
+    simpa only [MinimiserConstants.M₁_def, hS.L_eq] using hS.R₂_mul_M₁_le
+  rw [pow_succ]
+  exact Nat.mul_le_mul_right _ (hM.trans (Nat.pow_le_pow_right C.L_pos hS.eMc_le_eM))
+
+/-- **`W⁺` is a support of the sequence of a label** (Core, `def:density`(i)) at the numbers of
+`thm:minimiser` (`Label.exists_support_toDomainSeq_eq_supportPlus_of_le`). -/
+theorem exists_support_toDomainSeq_eq_supportPlus {n : ℕ} (ℓ : Label C n) :
+    ∃ W : ℓ.toDomainSeq.Support K.eM₁ hS.eM₁_le K.R₂, W.sites = ℓ.supportPlus :=
+  ℓ.exists_support_toDomainSeq_eq_supportPlus_of_le _
+    ((K.eM₁_le_of_mul_le (hS.L_eq ▸ hS.R₂_mul_M₁_le)).trans (hS.eMc_le_eM.trans (Nat.le_succ _)))
+    hS.R₂_mul_pow_eM₁_mul_L_le
 
 /-- **`lem:old-tests`(ii) on the background of the label of a step, in the setting of
 `thm:minimiser`** (Core, the second assertion of (ii) with the last remark after the lemma; the
