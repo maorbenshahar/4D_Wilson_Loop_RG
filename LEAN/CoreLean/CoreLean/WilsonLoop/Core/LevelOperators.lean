@@ -130,7 +130,7 @@ open scoped LieSpace
 (Core `eq:composite-linear-part`, `prop:relative-average`(i)): the hypothesis under which the
 composite `Q_j(U)` preserves `𝔤` (`Qcomp_mem_lie`) and under which the composite of the real steps
 of the levels is its compression (`seqComp_levelStep`).  It holds near `U = 1`
-(`MultiscaleAverages.eventually_Qstep_Mpow_mem_lie_expField`) and at `U = 1`. -/
+(`MultiscaleAverages.eventually_Qstep_Mpow_mem_lie_nhds_one`) and at `U = 1`. -/
 def StepsPreserveLie (G : GaugeGroup N) (h m k : ℕ) (inN : GLN → Prop) (log : GLN → Mat)
     (U : Config N (nn h m k 0)) (j : ℕ) : Prop :=
   ∀ i < j, ∀ B : Form1 N (nn h m k i), (∀ μ x, B μ x ∈ G.lie) →

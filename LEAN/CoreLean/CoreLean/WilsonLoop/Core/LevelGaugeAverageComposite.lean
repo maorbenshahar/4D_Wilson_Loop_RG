@@ -70,7 +70,7 @@ open SequenceOperators in
 `Q'_j(U)` preserves `𝔤` (`SequenceOperators.Qpcomp_mem_lie`) and under which the composite of the
 coarse gauge averages of the levels is its compression (`seqComp_levelGaugeAverage`).  It holds
 where the transports of the blocks lie in `G`, near `U = 1`
-(`MultiscaleAverages.eventually_QpStep_Mpow_mem_lie_expField`) and at `U = 1`
+(`MultiscaleAverages.eventually_QpStep_Mpow_mem_lie_nhds_one`) and at `U = 1`
 (`blockAveragesPreserveLie_one`). -/
 def BlockAveragesPreserveLie (G : GaugeGroup N) (h m k : ℕ)
     (inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop)
