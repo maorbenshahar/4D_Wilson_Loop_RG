@@ -39,10 +39,12 @@ It is then the limit of [WL] `eq:beta-definition` (`TubeSetting.tendsto_familyCo
 * `Density.IsStepFamilies.exists_familyTotal_first_eq`,
   `Density.IsStepFamilies.exists_familyTotal_second_eq`: the totals of both families of a step are
   real functions up to constants (the step functional for the first), as the statement below asks.
-* `TubeSetting.mul_exp_le_refBound_cover`: the rate of the corollary is below our error of a
-  coefficient once the block size is large.
+* `CubeSystem.mul_exp_le_refBound`: the rate of the corollary is below our error of a coefficient
+  once the block size is large.
 * `TubeSetting.exists_familyCoeff_isRefCoeff_cover`: **Core `cor:infinite-volume-coefficient` for
   the families of the covers** ([WL] `lem:infinite-volume`(iii)).
+* `ZeroCouplingSetting.eventually_exists_familyCoeff_isRefCoeff_cover`: the same in the regime, at
+  the rate `C e^{-c/(16 M)}` and without a condition on the block size `M = L^e`.
 
 ## Implementation notes
 
@@ -56,6 +58,9 @@ It is then the limit of [WL] `eq:beta-definition` (`TubeSetting.tendsto_familyCo
   `e^{-ℓ/(32 M a_{j+1})} = e^{-c/(32 M)}` at the reference length `ℓ/2`.  The second is the larger
   once `(2M)⁻¹ ≤ min{δ, M⁻¹}`, that is once `M ≥ 1/(2δ)`: the block size is chosen after `δ`
   (`RegularTermsChain.exists_isRefCoefficient`: the numbers of `prop:polarisation` come first).
+  Our block size is `M = L^e` of a setting in the regime (`ZeroCouplingSetting.regime`), which
+  makes `M` as large as any number fixed before it; the condition holds there
+  (`ZeroCouplingSetting.eventually_exists_familyCoeff_isRefCoeff_cover`).
 
 ## References
 
@@ -159,46 +164,43 @@ theorem exists_familyTotal_second_eq (h : ϱ.IsStepFamilies c D₀ hk E Ec) :
 
 end Density.IsStepFamilies
 
-/-! ### The families of the covers -/
-
-namespace ParameterConstants.TubeSetting
-
-variable {L : ℕ} {PC : ParameterConstants L}
+/-! ### The rate and the error of a coefficient -/
 
 /-- **The rate of Core `cor:infinite-volume-coefficient` is below our error of a coefficient** with
-the reference length of half the side of a cover, for a number `K₉ E` above the constant `C` of the
-rate and a block size `M` with `(2M)⁻¹ ≤ m`, the rate being `C e^{-(m/4) c/4}` in the number `c` of
-sites per side of the level `j + 1`. -/
-theorem mul_exp_le_refBound_cover (S : PC.TubeSetting) {j : ℕ} (hj : j < S.k) (n : ℕ)
-    {C m K₉ Ebound : ℝ} (hC : 0 ≤ C) (hCK : C ≤ K₉ * Ebound)
-    (hm : (2 * S.cubeSystem.M : ℝ)⁻¹ ≤ m) :
-    C * Real.exp (-(m / 4) * ((S.cover n).cubeSystem.cellNum (j + 1) : ℝ) / 4) ≤
-      (S.cover n).cubeSystem.refBound K₉ Ebound ((S.cover n).cubeSystem.size / 2) j := by
-  set T := (S.cover n).cubeSystem
+the reference length of half the side of the torus, for a number `K₉ E` above the constant `C` of
+the rate and a block size `M` with `(2M)⁻¹ ≤ m`, the rate being `C e^{-(m/4) c/4}` in the number `c`
+of sites per side of the level `j + 1`: our error is `K₉ E e^{-c/(32 M)}`. -/
+theorem CubeSystem.mul_exp_le_refBound (T : CubeSystem) {j : ℕ} (hj : j + 1 ≤ T.mT + T.k)
+    {C m K₉ Ebound : ℝ} (hC : 0 ≤ C) (hCK : C ≤ K₉ * Ebound) (hm : (2 * T.M : ℝ)⁻¹ ≤ m) :
+    C * Real.exp (-(m / 4) * (T.cellNum (j + 1) : ℝ) / 4) ≤
+      T.refBound K₉ Ebound (T.size / 2) j := by
   have hL : (0 : ℝ) < T.L := by exact_mod_cast T.toScales.L_pos
-  have hM : (0 : ℝ) < S.cubeSystem.M := by exact_mod_cast pow_pos S.cubeSystem.toScales.L_pos _
+  have hM : (0 : ℝ) < T.M := by exact_mod_cast pow_pos T.toScales.L_pos _
   have hcell : (0 : ℝ) ≤ T.cellNum (j + 1) := Nat.cast_nonneg _
   -- the size is `L^{j+1}` times the number of sites per side of the level `j + 1`
   have hsize : (T.size : ℝ) = (T.L : ℝ) ^ (j + 1) * T.cellNum (j + 1) := by
-    exact_mod_cast (T.toScales.L_pow_mul_cellNum (by
-      change j + 1 ≤ S.mT + n + S.k; omega)).symm
+    exact_mod_cast (T.toScales.L_pow_mul_cellNum hj).symm
   have hexp : -(m / 4) * (T.cellNum (j + 1) : ℝ) / 4 ≤
       -((T.size : ℝ) / 2 / (16 * T.M * T.L ^ (j + 1))) := by
-    have hTM : (T.M : ℝ) = S.cubeSystem.M := rfl
-    rw [hsize, hTM]
-    have hc : (T.cellNum (j + 1) : ℝ) / (32 * S.cubeSystem.M) ≤ m * T.cellNum (j + 1) / 16 := by
+    rw [hsize]
+    have hc : (T.cellNum (j + 1) : ℝ) / (32 * T.M) ≤ m * T.cellNum (j + 1) / 16 := by
       rw [div_le_iff₀ (by positivity)]
-      have : (2 * S.cubeSystem.M : ℝ)⁻¹ * (2 * S.cubeSystem.M) = 1 :=
-        inv_mul_cancel₀ (by positivity)
-      nlinarith [mul_le_mul_of_nonneg_right hm (by positivity : (0 : ℝ) ≤ 2 * S.cubeSystem.M)]
-    have he : (T.L : ℝ) ^ (j + 1) * T.cellNum (j + 1) / 2 /
-        (16 * S.cubeSystem.M * T.L ^ (j + 1)) = T.cellNum (j + 1) / (32 * S.cubeSystem.M) := by
+      have : (2 * T.M : ℝ)⁻¹ * (2 * T.M) = 1 := inv_mul_cancel₀ (by positivity)
+      nlinarith [mul_le_mul_of_nonneg_right hm (by positivity : (0 : ℝ) ≤ 2 * T.M)]
+    have he : (T.L : ℝ) ^ (j + 1) * T.cellNum (j + 1) / 2 / (16 * T.M * T.L ^ (j + 1)) =
+        T.cellNum (j + 1) / (32 * T.M) := by
       field_simp
       ring
     rw [he]
     linarith
   unfold CubeSystem.refBound
   exact mul_le_mul hCK (Real.exp_le_exp.2 hexp) (Real.exp_pos _).le (hC.trans hCK)
+
+/-! ### The families of the covers -/
+
+namespace ParameterConstants.TubeSetting
+
+variable {L : ℕ} {PC : ParameterConstants L}
 
 variable [ConnectedSpace G.carrier]
 
@@ -219,11 +221,18 @@ Then there is a real number `b` with
   `(2M)⁻¹ ≤ min{δ, M₀⁻¹}`.
 
 So `b` is the limit of the `β(𝐄_c)` (`TubeSetting.tendsto_familyCoeff_cover`), and the only
-coefficient of all of them (`TubeSetting.eq_of_isRefCoeff_cover`). -/
+coefficient of all of them (`TubeSetting.eq_of_isRefCoeff_cover`).
+
+The tube setting, hence the block size `M`, is quantified after `δ` and `C`, as in the source
+(`δ₆` depends on `L` and `G` only, and `M` is chosen with `δ₆ M ≥ 1`).  The tori of the
+presentations are not tied to the covers: the chain is linked to the families only through the
+number of sites per side and the totals, which is all that the coefficients read.  So the statement
+is more general than the source's, whose families are those of the covers. -/
 theorem exists_familyCoeff_isRefCoeff_cover (hsimple : G.IsSimple) (R₀ : SeqDom)
     (P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L) (hP₀ : P₀.Good) :
     ∃ δ > (0 : ℝ), ∀ (m₀ : ℕ) {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → 0 < E₀ →
-      polarisationKappa ≤ κ → ∃ C ≥ (0 : ℝ), ∀ (S : PC.TubeSetting) {j : ℕ} (hj : j < S.k)
+      polarisationKappa ≤ κ → ∃ C ≥ (0 : ℝ), ∀ {L : ℕ} {PC : ParameterConstants L}
+        (S : PC.TubeSetting) {j : ℕ} (hj : j < S.k)
         (c : ∀ n, DensityConstants (S.cover n).cubeSystem G)
         (E : ∀ n, RegularFamily N ((S.cover n).cubeSystem.pi (j + 1) hj)
           ((S.cover n).cubeSystem.cells (j + 1) hj))
@@ -243,7 +252,7 @@ theorem exists_familyCoeff_isRefCoeff_cover (hsimple : G.IsSimple) (R₀ : SeqDo
       G.isConnected_carrier hsimple R₀ P₀ hP₀
   refine ⟨δ, hδ, fun m₀ α₀ α₁ E₀ κ hα₀ hα₁ hE₀ hκ ↦ ?_⟩
   obtain ⟨C, hC, hchain⟩ := hinf m₀ hα₀ hα₁ hE₀ hκ
-  refine ⟨C, hC, fun S j hj c E f hf r ↦ ?_⟩
+  refine ⟨C, hC, fun {L PC} S j hj c E f hf r ↦ ?_⟩
   obtain ⟨b, hrate, -⟩ := hchain r
   have hrate' (n : ℕ) : ‖(b : ℂ) - (c n).familyCoeff hj (E n)‖ ≤
       C * Real.exp (-(min δ ((R₀.L : ℝ) ^ m₀)⁻¹ / 4) *
@@ -253,8 +262,71 @@ theorem exists_familyCoeff_isRefCoeff_cover (hsimple : G.IsSimple) (R₀ : SeqDo
       Complex.norm_real, Real.norm_eq_abs, abs_sub_comm]
     exact hrate n
   exact ⟨b, hrate', fun hCK hm n ↦
-    (hrate' n).trans (S.mul_exp_le_refBound_cover hj n hC hCK hm)⟩
+    (hrate' n).trans ((S.cover n).cubeSystem.mul_exp_le_refBound
+      (by change j + 1 ≤ S.mT + n + S.k; omega) hC hCK hm)⟩
 
 end ParameterConstants.TubeSetting
+
+/-! ### In the regime -/
+
+namespace ZeroCouplingSetting
+
+variable {L : ℕ} [ConnectedSpace G.carrier]
+
+/-- **Core `cor:infinite-volume-coefficient` for the families of the covers, in the regime** ([WL]
+`lem:infinite-volume`(iii), `eq:infinite-volume-coefficient` with `δ₄ = (4M)⁻¹`): for a simple
+group, a sequence of domains `R₀` with blocking factor `L` and good derived constants `P₀`, in the
+regime of the settings `P` (`ZeroCouplingSetting.regime`), for all constants `α₀, α₁, E₀ > 0`,
+`κ ≥ polarisationKappa` there is a number `C ≥ 0` with the following property.  Let `𝐄_c` be
+families of the scale `j + 1` on the covers `L^c 𝕋` of the torus of a tube setting whose block size
+is `M = L^e` of `P`, with totals at the minimal configurations which are real functions `f_c` up to
+constants, given by regular terms with these numbers along the chain of the covers
+(`RegularTermsChain`).  Then there is a real number `b` with
+
+* `|β(𝐄_c) - b| ≤ C e^{-c_c/(16 M)}`, `c_c` the number of sites per side of the level `j + 1` of
+  `L^c 𝕋`;
+* `b` is a coefficient of every `𝐄_c` with the reference length `ℓ_{L^c 𝕋}/2`, with every number
+  `K₉` and bound `E` with `C ≤ K₉ E`.
+
+It is `TubeSetting.exists_familyCoeff_isRefCoeff_cover`, whose condition `(2M)⁻¹ ≤ min{δ, M⁻¹}`
+holds in the regime: `δ` depends on `R₀`, `P₀` only, and `M = L^e ≥ δ⁻¹` there, so that
+`min{δ, M⁻¹} = M⁻¹` (as in `RegularTermsChain.eventually_exists_abs_polarisationBeta_sub_le`). -/
+theorem eventually_exists_familyCoeff_isRefCoeff_cover (hsimple : G.IsSimple) {R₀ : SeqDom}
+    (hR₀ : R₀.L = L) {P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L} (hP₀ : P₀.Good) :
+    ∀ᶠ P in regime G L, ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → 0 < E₀ → polarisationKappa ≤ κ →
+      ∃ C ≥ (0 : ℝ), ∀ {L' : ℕ} {PC : ParameterConstants L'} (S : PC.TubeSetting),
+        S.cubeSystem.M = L ^ P.e → ∀ {j : ℕ} (hj : j < S.k)
+        (c : ∀ n, DensityConstants (S.cover n).cubeSystem G)
+        (E : ∀ n, RegularFamily N ((S.cover n).cubeSystem.pi (j + 1) hj)
+          ((S.cover n).cubeSystem.cells (j + 1) hj))
+        (f : ∀ n, (Fin 4 × Site ((S.cover n).cubeSystem.cellNum (j + 1)) →
+          GaugeGroup.LieSpace G.lieInput_of_compactSpace) → ℝ),
+        (∀ n, ∃ a : ℂ, (c n).familyTotal hj (E n) =ᶠ[𝓝 0] fun B ↦ (f n B : ℂ) + a) →
+        RegularTermsChain G.lieInput_of_compactSpace R₀ P₀ P.e α₀ α₁ E₀ κ (j + 1) f →
+        ∃ b : ℝ,
+          (∀ n, ‖(b : ℂ) - (c n).familyCoeff hj (E n)‖ ≤
+            C * Real.exp (-((S.cover n).cubeSystem.cellNum (j + 1) : ℝ) /
+              (16 * S.cubeSystem.M))) ∧
+          ∀ {K₉ Ebound : ℝ}, C ≤ K₉ * Ebound →
+            ∀ n, (c n).IsRefCoeff K₉ ((S.cover n).cubeSystem.size / 2) hj (E n) Ebound b := by
+  obtain ⟨δ, hδ, hcov⟩ :=
+    ParameterConstants.TubeSetting.exists_familyCoeff_isRefCoeff_cover hsimple R₀ P₀ hP₀
+  filter_upwards [eventually_min_inv_pow_e G L hδ] with P hmin α₀ α₁ E₀ κ hα₀ hα₁ hE₀ hκ
+  obtain ⟨C, hC, hcov⟩ := hcov P.e hα₀ hα₁ hE₀ hκ
+  refine ⟨C, hC, fun S hM j hj c E f hf r ↦ ?_⟩
+  obtain ⟨b, hrate, href⟩ := hcov S hj c E f hf r
+  have hM' : (S.cubeSystem.M : ℝ) = (L : ℝ) ^ P.e := by exact_mod_cast hM
+  have hLe : (0 : ℝ) < (L : ℝ) ^ P.e := hM' ▸ by exact_mod_cast pow_pos S.cubeSystem.L_pos _
+  -- `δ₄ = ¼ min{δ, M⁻¹} = (4M)⁻¹`, since `M = L^e ≥ δ⁻¹`
+  replace hmin : min δ ((R₀.L : ℝ) ^ P.e)⁻¹ = (S.cubeSystem.M : ℝ)⁻¹ := by rw [hR₀, hM', hmin]
+  refine ⟨b, fun n ↦ (hrate n).trans_eq ?_, fun hCK ↦ href hCK ?_⟩
+  · rw [hmin]
+    congr 2
+    field_simp
+    ring
+  · rw [hmin, hM']
+    exact inv_anti₀ hLe (by linarith)
+
+end ZeroCouplingSetting
 
 end CoreLean.WilsonLoop
