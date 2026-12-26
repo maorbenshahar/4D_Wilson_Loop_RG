@@ -24,6 +24,8 @@ public import CoreLean.WilsonLoop.Core.ComplexStageData
 public import CoreLean.WilsonLoop.Core.ComponentCubes
 public import CoreLean.WilsonLoop.Core.ComponentFactor
 public import CoreLean.WilsonLoop.Core.ConnectedPieces
+public import CoreLean.WilsonLoop.Core.ConstructionPairKinds
+public import CoreLean.WilsonLoop.Core.ConstructionPairRestrict
 public import CoreLean.WilsonLoop.Core.CriticalExpansion
 public import CoreLean.WilsonLoop.Core.CutSource
 public import CoreLean.WilsonLoop.Core.DeepMembership
@@ -32,6 +34,8 @@ public import CoreLean.WilsonLoop.Core.DensitySeedFamilies
 public import CoreLean.WilsonLoop.Core.DensitySeeds
 public import CoreLean.WilsonLoop.Core.DensityStep
 public import CoreLean.WilsonLoop.Core.DeviationTestAction
+public import CoreLean.WilsonLoop.Core.DomainEvaluationPairs
+public import CoreLean.WilsonLoop.Core.EvalPairBridge
 public import CoreLean.WilsonLoop.Core.EvaluationFamilies
 public import CoreLean.WilsonLoop.Core.EvaluationRoots
 public import CoreLean.WilsonLoop.Core.ExplicitLayerBounds
@@ -93,6 +97,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.FlatHolonomy
 public import CoreLean.WilsonLoop.Proof.FlowData
 public import CoreLean.WilsonLoop.Proof.HistoryPlaquetteRun
+public import CoreLean.WilsonLoop.Proof.LevelChainRun
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 public import CoreLean.WilsonLoop.Proof.Reduction
@@ -105,10 +110,6 @@ public import CoreLean.WilsonLoop.Proof.StoppingRun
 public import CoreLean.WilsonLoop.Proof.StoppingShells
 public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.TermPolarisation
-public import CoreLean.WilsonLoop.Core.DomainEvaluationPairs
-public import CoreLean.WilsonLoop.Core.ConstructionPairRestrict
-public import CoreLean.WilsonLoop.Core.EvalPairBridge
-public import CoreLean.WilsonLoop.Core.ConstructionPairKinds
 
 /-!
 # The modules cited in the proof of the RG induction of [WL]
