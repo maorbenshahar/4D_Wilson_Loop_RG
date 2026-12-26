@@ -48,6 +48,8 @@ other blocks (`cdrazin_apply_eq_of_eqOn`).
   compressed Drazin inverse of any operator which agrees with `T` on the block.
 * `CoreLean.CompressedInverse.hdrazin_eq_Hop_of_isUnit`, `Q_hdrazin_of_mem`: `hdrazin` is `Hop`
   where `(Q G Q^*)⁻¹` exists, and `Q H = I` on every block on which `Q G Q^*` is injective.
+* `CoreLean.CompressedInverse.cdrazin_eq_comp_drazinInverse_comp_of_eq`:
+  `cdrazin Π T = i (r T i)ᴰ r` through an exact model `r i = 1`, `i r = Π` of the range of `Π`.
 * `CoreLean.CompressedInverse.cdrazin_conj_of_compress`, `cdrazin_conj`, `hdrazin_conj`: the
   compressed Drazin inverse and `hdrazin` commute with the conjugation by linear equivalences, as
   `cinv_conj`, `Hop_conj` for upstream's compressed inverse.
@@ -267,6 +269,35 @@ theorem Q_hdrazin_of_mem (hPF : ∀ y, PF (PF y) = PF y) {W : Submodule ℂ F}
   P_apply_cdrazin_apply_of_mem (T := Q ∘ₗ G ∘ₗ Qs) hPF hPW hTW hinj hμ
 
 end Hop
+
+/-! ### Through a model of the range of `Π` -/
+
+section Model
+
+variable {W : Type*} [AddCommGroup W] [Module ℂ W] [FiniteDimensional ℂ W] {r : V →ₗ[ℂ] W}
+  {i : W →ₗ[ℂ] V}
+
+/-- **The compressed Drazin inverse through an exact model of the range of `Π`**: when `r i = 1`
+and `i r = Π`, `cdrazin Π T = i (r T i)ᴰ r` for every operator `T`, the analogue of
+`cinv_eq_comp_ringInverse_comp_of_eq` with no invertibility: `ΠTΠ = i (r T i) r` and the Drazin
+inverse is natural for `i` (`Module.End.drazinInverse_comp_of_comp_eq`). -/
+theorem cdrazin_eq_comp_drazinInverse_comp_of_eq (hri : r ∘ₗ i = LinearMap.id)
+    (hir : i ∘ₗ r = P) (T : Module.End ℂ V) :
+    cdrazin P T = i ∘ₗ Module.End.drazinInverse (r ∘ₗ T ∘ₗ i) ∘ₗ r := by
+  have hr (w : W) : r (i w) = w := LinearMap.congr_fun hri w
+  have hi (v : V) : i (r v) = P v := LinearMap.congr_fun hir v
+  have hP : IsIdempotentElem P := LinearMap.ext fun v ↦ by
+    change P (P v) = P v
+    rw [← hi, ← hi, hr]
+  have hc : (P * T * P) ∘ₗ i = i ∘ₗ (r ∘ₗ T ∘ₗ i) := LinearMap.ext fun w ↦ by
+    change P (T (P (i w))) = i (r (T (i w)))
+    rw [← hi (i w), hr, hi]
+  refine LinearMap.ext fun v ↦ ?_
+  rw [← cdrazin_P (fun x ↦ LinearMap.congr_fun hP.eq x), cdrazin_eq_drazinInverse hP, ← hi,
+    Module.End.drazinInverse_apply_of_comp_eq hc]
+  rfl
+
+end Model
 
 /-! ### Conjugation -/
 

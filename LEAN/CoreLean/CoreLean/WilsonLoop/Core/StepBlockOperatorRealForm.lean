@@ -4,6 +4,7 @@ public import CoreLean.BlockFormDirichletReal
 public import CoreLean.WilsonLoop.Core.CompressedDrazinReal
 public import CoreLean.WilsonLoop.Core.FullSeqBlockFormOne
 public import CoreLean.WilsonLoop.Core.StepForm
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.DrazinBlockFormInverse
 
 /-!
 # The block operator of an operator with a real form, on a full sequence
@@ -12,11 +13,12 @@ Supplement `S-prop:current-terms`(b) writes the first term of the form of a step
 with the operator `G₁(U, 0) = (h + D R D^* + 𝖺 Q^*Q)⁻¹` (`PairConcrete.Data.stepG1`), the compressed
 inverse of an operator which preserves `𝔤` at a configuration with values in `G`, though not the
 operator `G_1` of the pair at the current `J(U) ≠ 0`.  This file computes
-`(Q T^♯ Q^*)⁻¹ - 𝖺` (`PairConcrete.blockOperatorOf`) for the compressed inverse `T^♯` of any
-operator `T` of the `1`-forms of the torus with an invertible real form `T_ℝ`: on a full sequence of
-the order `p`, where the steps of the levels preserve `𝔤` (and then so does `π Q^*`), it is
-`(Q̃ T_ℝ⁻¹ Q̃ᵀ)⁻¹ - 𝖺 a_p^{-2}` read on the bonds of the layers, with the composite
-`Q̃ = Q̃_{p-1}(U) ⋯ Q̃_0(U)` of the steps.  At `U = 1` and the current `0` this is
+`(Q T^♯ Q^*)^♯ - 𝖺` (`PairConcrete.blockOperatorOf`) for the compressed inverse `T^♯` of any
+operator `T` of the `1`-forms of the torus with a real form `T_ℝ`: on a full sequence of the order
+`p`, where the steps of the levels preserve `𝔤` (and then so does `π Q^*`), it is
+`(Q̃ T_ℝᴰ Q̃ᵀ)ᴰ - 𝖺 a_p^{-2}` read on the bonds of the layers, with the composite
+`Q̃ = Q̃_{p-1}(U) ⋯ Q̃_0(U)` of the steps and the Drazin inverses `ᴰ`, which are the inverses where
+these operators are invertible.  At `U = 1` and the current `0` this is
 `Lattices.SeqDom.IsFull.compressL2_blockOperator_one`, with `T = Δ_𝖺`.
 
 ## Main statements
@@ -25,7 +27,7 @@ the order `p`, where the steps of the levels preserve `𝔤` (and then so does `
 * `Lattices.SeqDom.IsFull.preservesLie_Qseq`: `Q(U)` preserves `𝔤` where its steps do.
 * `PairConcrete.Qseq_comp_cdrazin_comp_QseqStar`: `Q T^♯ Q^*` through the currying of the forms.
 * `Lattices.SeqDom.IsFull.compressL2_blockOperatorOf_cdrazin`:
-  **`(Q T^♯ Q^*)⁻¹ - 𝖺 = (Q̃ T_ℝ⁻¹ Q̃ᵀ)⁻¹ - 𝖺 a_p^{-2}`**.
+  **`(Q T^♯ Q^*)^♯ - 𝖺 = (Q̃ T_ℝᴰ Q̃ᵀ)ᴰ - 𝖺 a_p^{-2}`**.
 
 ## References
 
@@ -127,35 +129,27 @@ local notation "curryF" => LinearEquiv.curry ℂ (Matrix (Fin N) (Fin N) ℂ) (F
 
 include h
 
-/-- **`(Q T^♯ Q^*)⁻¹ - 𝖺 = (Q̃ T_ℝ⁻¹ Q̃ᵀ)⁻¹ - 𝖺 a_p^{-2}`** (Core `def:landau-operators`(iv),
+/-- **`(Q T^♯ Q^*)^♯ - 𝖺 = (Q̃ T_ℝᴰ Q̃ᵀ)ᴰ - 𝖺 a_p^{-2}`** (Core `def:landau-operators`(iv),
 `eq:unit-form`; Supplement `S-prop:current-terms`(b)): on a full sequence of the order `p`, for the
-compressed inverse `T^♯` of an operator `T` of the `1`-forms of the torus with the invertible real
-form `T_ℝ`, where the steps `Q̃_i(U)` of the levels preserve `𝔤` (so that `Q` and `π Q^*` do,
-`preservesLie_Qseq`, `SequenceAverages.preservesLie_piFun_QseqStar`) and `Q̃ T_ℝ⁻¹ Q̃ᵀ` is
-invertible, read on the bonds of the layers (`lbondL2`), with the composite
-`Q̃ = Q̃_{p-1}(U) ⋯ Q̃_0(U)`: `Q = L^{-2p} Q̃` and `(π Q^*)_ℝ = L^{2p} Q̃ᵀ`
-(`compressL2_Qseq_comp_comp_QseqStar`), and the compressed inverses have the inverse real
-forms (`GaugeGroup.LieSpace.compressL2_cdrazin_piFun_comp_cdrazin_comp`). -/
+compressed inverse `T^♯` of an operator `T` of the `1`-forms of the torus with the real form `T_ℝ`,
+where the steps `Q̃_i(U)` of the levels preserve `𝔤` (so that `Q` and `π Q^*` do,
+`preservesLie_Qseq`, `SequenceAverages.preservesLie_piFun_QseqStar`), read on the bonds of the
+layers (`lbondL2`), with the composite `Q̃ = Q̃_{p-1}(U) ⋯ Q̃_0(U)` and the Drazin inverses `ᴰ`
+(`LinearMap.drazinBlockFormInverse`): `Q = L^{-2p} Q̃` and `(π Q^*)_ℝ = L^{2p} Q̃ᵀ`
+(`compressL2_Qseq_comp_comp_QseqStar`), and the compressed inverses have the Drazin inverses of
+the real forms as real forms (`GaugeGroup.LieSpace.compressL2_cdrazin_piFun_comp_cdrazin_comp`).
+No invertibility is needed; where `T_ℝ` and `Q̃ T_ℝ⁻¹ Q̃ᵀ` are invertible the Drazin inverses are
+the inverses (`LinearMap.drazinBlockFormInverse_of_isUnit`). -/
 theorem compressL2_blockOperatorOf_cdrazin {T : Module.End ℂ (Form1 N (SequenceAverages.N0 S))}
     {Tr : Module.End ℝ (LieSpace.L2 hG (Fin 4 × Site (SequenceAverages.N0 S)))}
     (hT : ∀ f, piFun hG _ ((curryF).symm.conj T (valL2 hG _ f)) =
       valL2 hG _ (Tr f))
-    (hu : IsUnit Tr) (hQ : StepsPreserveLie G (hS S) S.mT S.k d.inN d.log d.U p)
-    (hu' : IsUnit
-      (Tr.averageCovariance (seqComp (levelStep hG (hS S) S.mT S.k d.inN d.log d.U) p))) :
+    (hQ : StepsPreserveLie G (hS S) S.mT S.k d.inN d.log d.U p) :
     compressL2 hG ((blockOperatorOf hG S d (cdrazin (piF1 hG Set.univ) T)).restrictScalars ℝ) =
       (h.lbondL2 hG).symm.toLinearEquiv.conj
-        (Tr.blockFormInverse (seqComp (levelStep hG (hS S) S.mT S.k d.inN d.log d.U) p) -
+        (Tr.drazinBlockFormInverse (seqComp (levelStep hG (hS S) S.mT S.k d.inN d.log d.U) p) -
           (d.aa / sp S.L S.k p ^ 2) • LinearMap.id) := by
-  set Qt := seqComp (levelStep hG (hS S) S.mT S.k d.inN d.log d.U) p
   have hQs := preservesLie_piFun_QseqStar hG S (h.preservesLie_Qseq hQ)
-  have hE : compressL2 hG ((Qseq S d.inN d.log d.U ∘ₗ
-      (curryF).toLinearMap).restrictScalars ℝ) ∘ₗ Tr⁻¹ʳ ∘ₗ
-      compressL2 hG ((piFun hG _ ∘ₗ (curryF).symm.toLinearMap ∘ₗ
-        QseqStar S d.inN d.log d.U).restrictScalars ℝ) =
-      (h.lbondL2 hG).symm.toLinearEquiv.conj (Tr.averageCovariance Qt) := by
-    rw [compressL2_piFun_comp, h.compressL2_Qseq_comp_comp_QseqStar hG hQ]
-  have hu'' := hE ▸ hu'.map ((h.lbondL2 hG).symm.toLinearEquiv.conjRingEquiv)
   rw [blockOperatorOf, show (cdrazin (piFun hG (LBond S)) (Qseq S d.inN d.log d.U ∘ₗ
       cdrazin (piF1 hG Set.univ) T ∘ₗ QseqStar S d.inN d.log d.U) -
         constraintMul S d).restrictScalars ℝ =
@@ -163,8 +157,9 @@ theorem compressL2_blockOperatorOf_cdrazin {T : Module.End ℂ (Form1 N (Sequenc
         cdrazin (piF1 hG Set.univ) T ∘ₗ QseqStar S d.inN d.log d.U)).restrictScalars ℝ -
         (constraintMul S d).restrictScalars ℝ from rfl,
     compressL2_sub, h.compressL2_constraintMul hG, Qseq_comp_cdrazin_comp_QseqStar,
-    compressL2_cdrazin_piFun_comp_cdrazin_comp hG hT hu (h.preservesLie_Qseq hQ) hQs hu'', hE,
-    LinearEquiv.ringInverse_conj, map_sub, map_smul, LinearEquiv.conj_id]
+    compressL2_cdrazin_piFun_comp_cdrazin_comp hG hT (h.preservesLie_Qseq hQ) hQs,
+    compressL2_piFun_comp, h.compressL2_Qseq_comp_comp_QseqStar hG hQ,
+    Module.End.drazinInverse_conj, map_sub, map_smul, LinearEquiv.conj_id]
   rfl
 
 end Lattices.SeqDom.IsFull
