@@ -1,6 +1,83 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
+public import CoreLean.WilsonLoop.Core.BoxDenominatorExtension
+public import CoreLean.WilsonLoop.Core.ComponentCubes
+public import CoreLean.WilsonLoop.Core.ConnectedPieces
+public import CoreLean.WilsonLoop.Core.CascadeComponents
+public import CoreLean.WilsonLoop.Core.ComponentFactor
+public import CoreLean.WilsonLoop.Core.ComplexStageData
+public import CoreLean.WilsonLoop.Core.CriticalExpansion
+public import CoreLean.WilsonLoop.Core.DeepMembership
+public import CoreLean.WilsonLoop.Core.DensitySeedFamilies
+public import CoreLean.WilsonLoop.Core.DensitySeeds
+public import CoreLean.WilsonLoop.Core.DensityStep
+public import CoreLean.WilsonLoop.Core.EvaluationRoots
+public import CoreLean.WilsonLoop.Core.EvaluationFamilies
+public import CoreLean.WilsonLoop.Core.DeepMembershipFamilies
+public import CoreLean.WilsonLoop.Core.ExplicitLayerBounds
+public import CoreLean.WilsonLoop.Core.FluctuationFactor
+public import CoreLean.WilsonLoop.Core.GaugeFixingWeight
+public import CoreLean.WilsonLoop.Core.GaugedMove
+public import CoreLean.WilsonLoop.Core.InteriorEvaluationPairs
+public import CoreLean.WilsonLoop.Core.LabelNumbers
+public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair
+public import CoreLean.WilsonLoop.Core.LabelDataBackground
+public import CoreLean.WilsonLoop.Core.LandauFamilyGauge
+public import CoreLean.WilsonLoop.Core.LargeFieldFactors
+public import CoreLean.WilsonLoop.Core.LinkRestriction
+public import CoreLean.WilsonLoop.Core.LowerScaleDomains
+public import CoreLean.WilsonLoop.Core.LowerCells
+public import CoreLean.WilsonLoop.Core.MinimiserPairs
+public import CoreLean.WilsonLoop.Core.OldRegionField
+public import CoreLean.WilsonLoop.Core.OldOperationComponents
+public import CoreLean.WilsonLoop.Core.OldOperationMarks
+public import CoreLean.WilsonLoop.Core.OneLoopWindow
+public import CoreLean.WilsonLoop.Core.OperationGluing
+public import CoreLean.WilsonLoop.Core.OperationIndex
+public import CoreLean.WilsonLoop.Core.PlaquetteTestAction
+public import CoreLean.WilsonLoop.Core.OuterExpansion
+public import CoreLean.WilsonLoop.Core.PieceClusters
+public import CoreLean.WilsonLoop.Core.PieceDomains
+public import CoreLean.WilsonLoop.Core.PieceExpansion
+public import CoreLean.WilsonLoop.Core.PieceIdentity
+public import CoreLean.WilsonLoop.Core.PieceLinking
+public import CoreLean.WilsonLoop.Core.PieceSymmetry
+public import CoreLean.WilsonLoop.Core.ROperationMean
+public import CoreLean.WilsonLoop.Core.RegionIndicatorComponents
+public import CoreLean.WilsonLoop.Core.SeedData
+public import CoreLean.WilsonLoop.Core.SeedExponentiation
+public import CoreLean.WilsonLoop.Core.SmallOldLocality
+public import CoreLean.WilsonLoop.Core.SpacePairsNear
+public import CoreLean.WilsonLoop.Core.SpaceStabilityII
+public import CoreLean.WilsonLoop.Core.SpacingsWeightedDistance
+public import CoreLean.WilsonLoop.Core.StepBeta
+public import CoreLean.WilsonLoop.Core.StepConstantLocality
+public import CoreLean.WilsonLoop.Core.StepFluctIntegrable
+public import CoreLean.WilsonLoop.Core.StepGluing
+public import CoreLean.WilsonLoop.Core.StepLocality
+public import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
+public import CoreLean.WilsonLoop.Core.StepNumbersBound
+public import CoreLean.WilsonLoop.Core.StepZetaComponents
+public import CoreLean.WilsonLoop.Core.TreatedMeasureLocality
+public import CoreLean.WilsonLoop.Core.WeightedDistancePaths
+public import CoreLean.WilsonLoop.Core.ZoneRootConditions
+public import CoreLean.WilsonLoop.Proof.ConditionalWord
+public import CoreLean.WilsonLoop.Proof.ConstructionSystem
+public import CoreLean.WilsonLoop.Proof.DressedLoopRun
+public import CoreLean.WilsonLoop.Proof.FlatHolonomy
+public import CoreLean.WilsonLoop.Proof.FlowData
+public import CoreLean.WilsonLoop.Proof.LevelChainRun
+public import CoreLean.WilsonLoop.Proof.LocalisationRun
+public import CoreLean.WilsonLoop.Proof.NumeratorIntegral
+public import CoreLean.WilsonLoop.Proof.Reduction
+public import CoreLean.WilsonLoop.Proof.ReferenceGas
+public import CoreLean.WilsonLoop.Proof.RunMarks
+public import CoreLean.WilsonLoop.Proof.RunTotalMass
+public import CoreLean.WilsonLoop.Proof.SoftShells
+public import CoreLean.WilsonLoop.Proof.StepFactor
+public import CoreLean.WilsonLoop.Proof.StoppingRun
+public import CoreLean.WilsonLoop.Proof.StoppingShells
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
 public import CoreLean.WilsonLoop.Proof.TwoRunTerms
 public import CoreLean.WilsonLoop.Proof.WLConstruction
@@ -170,8 +247,12 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- induction from the step `0` and `thm:inductive-step` (`exists_isEnsembleDressedAt_succ`,
   -- sorried), with the normalisation of the step factors of the construction and the scalar
   -- bounds of `eq:step-remainder`, and the bound `|Q_k(𝔅)| ≤ Π e^{θ(W)}` of the interactions
-  -- (clause (i)).
-  have _ := @ParameterConstants.TubeSetting.exists_isEnsembleDressedAt
+  -- (clause (i)).  On the run of the target `(K, ḡ)` on the torus of the theorem at a level `q`
+  -- (`WLConstruction.levelChainRunSetting`, a chain run of the construction with its `M_c` and `O`,
+  -- whose torus admits the steps up to `K - j_q` by `TubeSetting.admits_of_add_stoppingIndex_le`,
+  -- [WL] `lem:infinite-volume`), with the constants `C` chosen before `γ`: its proof has to choose
+  -- `C`, `M_c` and `O` before `γ` (as `PreCouplingConstants.eventually_exists_isWLRun` does).
+  have _ := @ZeroCouplingSetting.WLConstruction.exists_isEnsembleDressedAt_levelChainRunSetting
   -- For the tube of the target, its hypothesis `γ_q ≤ γ_♯(c_𝒞)` holds at every level
   -- `q ≥ q_♯(c_𝒞, ḡ)` (`eq:level-threshold-consequence`), with the `b`, `C_W` of the statement.
   have _ := @ConstructionConstants.zpow_γsharp_le_stoppingCouplingInvSq_tube
