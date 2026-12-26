@@ -35,6 +35,12 @@ these averages are the composites of the steps of the levels.
 * `SequenceOperators.compressL2_DeltaP`, `SequenceOperators.compressL2_Gp`,
   `SequenceOperators.compressL2_Rs`, `SequenceOperators.compressL2_DeltaA`: the real compressions
   on the torus, for every sequence.
+* `SequenceOperators.preservesLie_D0L_comp_Rs_comp_Ds1L`,
+  `SequenceOperators.compressL2_D0L_comp_Rs_comp_Ds1L`: `D R D^*` preserves `𝔤`, and its real
+  compression is `a₀⁻² D_U R_ℝ D_Uᵀ`.
+* `Lattices.SeqDom.IsFull.inv_a0_sq_smul_landauOperator`: **`a₀⁻² landauOperator` with any
+  Hessian `H` is `a₀⁻² H + (D R D^*)_ℝ + (𝖺 Q^*Q)_ℝ`**, the decomposition shared by `Δ_𝖺` and
+  `G₁(U, 0)⁻¹`.
 * `Lattices.SeqDom.IsFull.siteAverageL2_eq_seqComp`,
   `Lattices.SeqDom.IsFull.bondAverageL2_eq_seqComp`: the averages are the composites of the steps of
   the levels, where these preserve `𝔤`.
@@ -105,22 +111,27 @@ theorem compressL2_Rs (hV : LatticeKappa.IsGField G U) (hU : HasTransportsIn G S
   rw [Rs, Gp, piF0_univ_eq_piFun, compressL2_Rop_piFun hG (preservesLie_DeltaP hG hV hU aa)
     (preservesLie_Qpseq hG hU) (preservesLie_QpseqStar hG hU)]
 
-/-- **`Δ_𝖺(U) = a₀⁻² 𝐇(U) + a₀⁻² D R(U) Dᵀ + (Q^*𝖺Q)_ℝ`** on the `𝔤`-valued `1`-forms (Core
-`def:operators`(iv)), on the torus, the `1`-forms read through the currying: the Hessian at the
-spacing `a₀` is `a₀⁻²` times `𝐇` at the spacing `1` (`compressForm1L2_hessLin_ofReal`), and
-`D_U`, `D^*_U` at the spacing `a₀` are `a₀⁻¹ D`, `a₀⁻¹ Dᵀ`
-(`covariantDerivative_ofReal_eq_inv_smul`, `covariantDivergence_ofReal_eq_inv_smul`); `R(U)` and
-`D^*_U` preserve `𝔤` (`preservesLie_Rs`, `preservesLie_Ds1L`). -/
-theorem compressL2_DeltaA (hV : LatticeKappa.IsGField G U)
-    (hU : HasTransportsIn G S inN log U) (aa : ℝ) (ha : ((a0 S : ℝ) : ℂ) ≠ 0) :
-    compressL2 hG (((curryF (SequenceAverages.N0 S)).symm.conj
-        (DeltaA S hG inN log U aa Set.univ ha)).restrictScalars ℝ) =
-      (a0 S ^ 2)⁻¹ • levelHessian hG U +
-        (a0 S ^ 2)⁻¹ • (covariantDerivative hG 1 U ∘ₗ
-          compressL2 hG ((Rs S hG inN log U aa Set.univ).restrictScalars ℝ) ∘ₗ
-          (covariantDerivative hG 1 U).adjoint) +
-        compressL2 hG (((curryF (SequenceAverages.N0 S)).symm.conj
-          (constraintOp S inN log U (aa : ℂ))).restrictScalars ℝ) := by
+/-- **`D R(U) D^*` preserves the `𝔤`-valued `1`-forms** (Core `def:operators`(iv)), on the
+torus, read through the currying: `D_U`, `R(U)` and `D^*_U` do (`preservesLie_D0L`,
+`preservesLie_Rs`, `preservesLie_Ds1L`). -/
+theorem preservesLie_D0L_comp_Rs_comp_Ds1L (hV : LatticeKappa.IsGField G U)
+    (hU : HasTransportsIn G S inN log U) (aa : ℝ) :
+    PreservesLie G ((curryF (SequenceAverages.N0 S)).symm.conj (D0L ((a0 S : ℝ) : ℂ) U ∘ₗ
+      Rs S hG inN log U aa Set.univ ∘ₗ Ds1L ((a0 S : ℝ) : ℂ) U)) :=
+  (preservesLie_D0L hG hV _).comp ((preservesLie_Rs hG hV hU aa).comp (preservesLie_Ds1L hG hV _))
+
+/-- **`D R(U) D^* = a₀⁻² D R(U) Dᵀ`** on the `𝔤`-valued `1`-forms (Core `def:operators`(iv)), on
+the torus, the `1`-forms read through the currying: `D_U`, `D^*_U` at the spacing `a₀` are
+`a₀⁻¹ D`, `a₀⁻¹ Dᵀ` (`covariantDerivative_ofReal_eq_inv_smul`,
+`covariantDivergence_ofReal_eq_inv_smul`), and `R(U)` and `D^*_U` preserve `𝔤` (`preservesLie_Rs`,
+`preservesLie_Ds1L`). -/
+theorem compressL2_D0L_comp_Rs_comp_Ds1L (hV : LatticeKappa.IsGField G U)
+    (hU : HasTransportsIn G S inN log U) (aa : ℝ) :
+    compressL2 hG (((curryF (SequenceAverages.N0 S)).symm.conj (D0L ((a0 S : ℝ) : ℂ) U ∘ₗ
+      Rs S hG inN log U aa Set.univ ∘ₗ Ds1L ((a0 S : ℝ) : ℂ) U)).restrictScalars ℝ) =
+      (a0 S ^ 2)⁻¹ • (covariantDerivative hG 1 U ∘ₗ
+        compressL2 hG ((Rs S hG inN log U aa Set.univ).restrictScalars ℝ) ∘ₗ
+        (covariantDerivative hG 1 U).adjoint) := by
   have hDs := preservesLie_Ds1L hG hV (a0 S)
   have hRDs : PreservesLie G (Rs S hG inN log U aa Set.univ ∘ₗ
       Ds1L ((a0 S : ℝ) : ℂ) U ∘ₗ (curryF (SequenceAverages.N0 S)).toLinearMap) :=
@@ -131,9 +142,6 @@ theorem compressL2_DeltaA (hV : LatticeKappa.IsGField G U)
   have hDs' : compressL2 hG ((Ds1L ((a0 S : ℝ) : ℂ) U ∘ₗ
       (curryF (SequenceAverages.N0 S)).toLinearMap).restrictScalars ℝ) =
       covariantDivergence hG U ((a0 S : ℝ) : ℂ) := rfl
-  have hH : compressL2 hG (((curryF (SequenceAverages.N0 S)).symm.conj
-      (hessLin ((a0 S : ℝ) : ℂ) hG ha U)).restrictScalars ℝ) =
-      compressForm1L2 hG ((hessLin ((a0 S : ℝ) : ℂ) hG ha U).restrictScalars ℝ) := rfl
   have hDRD : (curryF (SequenceAverages.N0 S)).symm.conj (D0L ((a0 S : ℝ) : ℂ) U ∘ₗ
       Rs S hG inN log U aa Set.univ ∘ₗ Ds1L ((a0 S : ℝ) : ℂ) U) =
       ((curryF (SequenceAverages.N0 S)).symm.toLinearMap ∘ₗ D0L ((a0 S : ℝ) : ℂ) U) ∘ₗ
@@ -141,11 +149,30 @@ theorem compressL2_DeltaA (hV : LatticeKappa.IsGField G U)
         (curryF (SequenceAverages.N0 S)).toLinearMap := by
     rw [LinearEquiv.conj_apply]
     rfl
-  rw [DeltaA, map_add, map_add, LinearMap.restrictScalars_add, LinearMap.restrictScalars_add,
-    compressL2_add, compressL2_add, hH, compressForm1L2_hessLin_ofReal, hDRD,
-    compressL2_restrictScalars_comp hG _ hRDs, compressL2_restrictScalars_comp hG _ hDs, hD, hDs',
-    covariantDerivative_ofReal_eq_inv_smul, covariantDivergence_ofReal_eq_inv_smul,
+  rw [hDRD, compressL2_restrictScalars_comp hG _ hRDs, compressL2_restrictScalars_comp hG _ hDs,
+    hD, hDs', covariantDerivative_ofReal_eq_inv_smul, covariantDivergence_ofReal_eq_inv_smul,
     LinearMap.smul_comp, LinearMap.comp_smul, LinearMap.comp_smul, smul_smul, ← mul_inv, ← sq]
+
+/-- **`Δ_𝖺(U) = a₀⁻² 𝐇(U) + a₀⁻² D R(U) Dᵀ + (Q^*𝖺Q)_ℝ`** on the `𝔤`-valued `1`-forms (Core
+`def:operators`(iv)), on the torus, the `1`-forms read through the currying: the Hessian at the
+spacing `a₀` is `a₀⁻²` times `𝐇` at the spacing `1` (`compressForm1L2_hessLin_ofReal`), and
+`D R(U) D^*` is `a₀⁻² D R(U) Dᵀ` (`compressL2_D0L_comp_Rs_comp_Ds1L`). -/
+theorem compressL2_DeltaA (hV : LatticeKappa.IsGField G U)
+    (hU : HasTransportsIn G S inN log U) (aa : ℝ) (ha : ((a0 S : ℝ) : ℂ) ≠ 0) :
+    compressL2 hG (((curryF (SequenceAverages.N0 S)).symm.conj
+        (DeltaA S hG inN log U aa Set.univ ha)).restrictScalars ℝ) =
+      (a0 S ^ 2)⁻¹ • levelHessian hG U +
+        (a0 S ^ 2)⁻¹ • (covariantDerivative hG 1 U ∘ₗ
+          compressL2 hG ((Rs S hG inN log U aa Set.univ).restrictScalars ℝ) ∘ₗ
+          (covariantDerivative hG 1 U).adjoint) +
+        compressL2 hG (((curryF (SequenceAverages.N0 S)).symm.conj
+          (constraintOp S inN log U (aa : ℂ))).restrictScalars ℝ) := by
+  have hH : compressL2 hG (((curryF (SequenceAverages.N0 S)).symm.conj
+      (hessLin ((a0 S : ℝ) : ℂ) hG ha U)).restrictScalars ℝ) =
+      compressForm1L2 hG ((hessLin ((a0 S : ℝ) : ℂ) hG ha U).restrictScalars ℝ) := rfl
+  rw [DeltaA, map_add, map_add, LinearMap.restrictScalars_add, LinearMap.restrictScalars_add,
+    compressL2_add, compressL2_add, hH, compressForm1L2_hessLin_ofReal,
+    compressL2_D0L_comp_Rs_comp_Ds1L hG hV hU]
 
 end SequenceOperators
 
@@ -242,7 +269,7 @@ theorem layerAverageL2_eq (U : Config N (SequenceAverages.N0 S)) :
 /-- **The average of the `0`-forms is the composite `P̃_{p-1}(U) ⋯ P̃_0(U)`** of the coarse gauge
 averages of the levels, where these preserve `𝔤` (`compressL2_Qpseq_eq_seqComp`). -/
 theorem siteAverageL2_eq_seqComp {U : Config N (SequenceAverages.N0 S)}
-    (hQ : BlockAveragesPreserveLie G (hS S) S.mT S.k inN log U p) :
+    (hQ : WilsonLoop.BlockAveragesPreserveLie G (hS S) S.mT S.k inN log U p) :
     h.siteAverageL2 hG inN log U =
       seqComp (levelGaugeAverage hG (hS S) S.mT S.k inN log U) p := by
   rw [siteAverageL2, h.compressL2_Qpseq_eq_seqComp hG hQ, LinearMap.comp_smul, smul_smul,
@@ -263,16 +290,13 @@ coarse gauge averages of the levels (`siteAverageL2_eq_seqComp`). -/
 theorem siteAverageL2_one (hlog : log 1 = 0) :
     h.siteAverageL2 hG inN log 1 =
       seqComp (levelGaugeAverage hG (hS S) S.mT S.k inN log 1) p :=
-  h.siteAverageL2_eq_seqComp hG fun _ _ _ hl y ↦
-    SequenceOperators.QpStep_Mpow_one_mem_lie hG hlog hl y
+  h.siteAverageL2_eq_seqComp hG (blockAveragesPreserveLie_one hG hlog p)
 
 /-- **At `U = 1` the average of the `1`-forms is the composite `Q̃_{p-1}(1) ⋯ Q̃_0(1)`** of the
 steps of the levels (`bondAverageL2_eq_seqComp`). -/
 theorem bondAverageL2_one (hlog : log 1 = 0) :
     h.bondAverageL2 hG inN log 1 = seqComp (levelStep hG (hS S) S.mT S.k inN log 1) p :=
-  h.bondAverageL2_eq_seqComp hG fun i _ B hB μ y ↦ by
-    rw [Mpow_one hlog]
-    exact Qstep_one_mem_lie hG hB μ y
+  h.bondAverageL2_eq_seqComp hG (stepsPreserveLie_one hG hlog p)
 
 /-- **`Q(U)^* = L^{2p} Q̃ᵀ`** on a full sequence of the order `p` (Core `def:landau-operators`(ii)),
 read on the bonds of the layers, with `Q̃` the average in the units of the levels:
@@ -396,9 +420,32 @@ theorem compressL2_Rs_eq (hV : LatticeKappa.IsGField G U)
   exact congrArg (LinearMap.id - ·)
     (LinearMap.ringInverse_smul_comp_adjoint_comp_ringInverse_averageInverseSq_smul ha _ _)
 
+/-- **`a₀⁻² (h + D R Dᵀ + 𝖺 L^{-2p} Q̃ᵀQ̃) = a₀⁻² h + D R(U) D^* + Q^*𝖺Q`** on a full sequence of
+the order `p` (Core `def:operators`(iv)), for every operator `h` of the `𝔤`-valued `1`-forms in the
+place of the Hessian: `a₀⁻²` times the abstract `landauOperator` of `h`, of `D = D_U` at the
+spacing `1` and of the averages `Q̃`, `P̃` in the units of the levels is `a₀⁻² h` plus the real
+compressions of the operators `D R(U) D^*` and `Q^*𝖺Q` of the sequence
+(`compressL2_D0L_comp_Rs_comp_Ds1L`, `compressL2_Rs_eq`, `compressL2_constraintOp`). -/
+theorem inv_a0_sq_smul_landauOperator (hV : LatticeKappa.IsGField G U)
+    (hU : HasTransportsIn G S inN log U)
+    (hQ : PreservesLie G (Qseq S inN log U ∘ₗ (curryF (SequenceAverages.N0 S)).toLinearMap))
+    (aa : ℝ) (H : Module.End ℝ (LieSpace.L2 hG (Fin 4 × Site (SequenceAverages.N0 S)))) :
+    (a0 S ^ 2)⁻¹ • landauOperator H (covariantDerivative hG 1 U)
+        (h.bondAverageL2 hG inN log U) (h.siteAverageL2 hG inN log U)
+        (aseq aa S.L p / (S.L : ℝ) ^ (2 * p)) (aa / (S.L : ℝ) ^ (2 * p)) =
+      (a0 S ^ 2)⁻¹ • H +
+        compressL2 hG (((curryF (SequenceAverages.N0 S)).symm.conj (D0L ((a0 S : ℝ) : ℂ) U ∘ₗ
+          Rs S hG inN log U aa Set.univ ∘ₗ Ds1L ((a0 S : ℝ) : ℂ) U)).restrictScalars ℝ) +
+        compressL2 hG (((curryF (SequenceAverages.N0 S)).symm.conj
+          (constraintOp S inN log U (aa : ℂ))).restrictScalars ℝ) := by
+  rw [compressL2_D0L_comp_Rs_comp_Ds1L hG hV hU, h.compressL2_Rs_eq hG hV hU,
+    h.compressL2_constraintOp hG hQ, landauOperator, smul_add, smul_add, smul_smul, div_sp_sq]
+  rfl
+
 /-- **`Δ_𝖺(U) = a₀⁻² (𝐇(U) + D R Dᵀ + 𝖺 L^{-2p} Q̃ᵀQ̃)`** on a full sequence of the order `p` (Core
 `def:operators`(iv)), the `1`-forms read through the currying: the abstract `Δ_𝖺` of the Hessian
-`𝐇`, of `D = D_U` at the spacing `1` and of the averages `Q̃`, `P̃` in the units of the levels. -/
+`𝐇`, of `D = D_U` at the spacing `1` and of the averages `Q̃`, `P̃` in the units of the levels
+(`compressL2_DeltaA`, `inv_a0_sq_smul_landauOperator`). -/
 theorem compressL2_DeltaA_eq (hV : LatticeKappa.IsGField G U)
     (hU : HasTransportsIn G S inN log U)
     (hQ : PreservesLie G (Qseq S inN log U ∘ₗ (curryF (SequenceAverages.N0 S)).toLinearMap))
@@ -408,9 +455,8 @@ theorem compressL2_DeltaA_eq (hV : LatticeKappa.IsGField G U)
       (a0 S ^ 2)⁻¹ • landauOperator (levelHessian hG U) (covariantDerivative hG 1 U)
         (h.bondAverageL2 hG inN log U) (h.siteAverageL2 hG inN log U)
         (aseq aa S.L p / (S.L : ℝ) ^ (2 * p)) (aa / (S.L : ℝ) ^ (2 * p)) := by
-  rw [compressL2_DeltaA hG hV hU, h.compressL2_Rs_eq hG hV hU, h.compressL2_constraintOp hG hQ,
-    landauOperator, smul_add, smul_add, smul_smul, div_sp_sq]
-  rfl
+  rw [compressL2_DeltaA hG hV hU, ← compressL2_D0L_comp_Rs_comp_Ds1L hG hV hU,
+    h.inv_a0_sq_smul_landauOperator hG hV hU hQ]
 
 end Lattices.SeqDom.IsFull
 

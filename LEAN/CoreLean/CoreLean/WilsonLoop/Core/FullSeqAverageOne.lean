@@ -131,9 +131,7 @@ theorem compressL2_Qseq_one (hlog : log 1 = 0) :
       ((S.L : ℝ) ^ (2 * p))⁻¹ •
         ((h.lbondL2 hG).symm.toLinearEquiv.toLinearMap ∘ₗ
           seqComp (levelStep hG (hS S) S.mT S.k inN log 1) p) :=
-  h.compressL2_Qseq_eq_seqComp hG fun i _ B hB μ y ↦ by
-    rw [Mpow_one hlog]
-    exact Qstep_one_mem_lie hG hB μ y
+  h.compressL2_Qseq_eq_seqComp hG (stepsPreserveLie_one hG hlog p)
 
 omit [NeZero N] in
 include h in
@@ -144,7 +142,7 @@ real compression of `Q'(U)` is `L^{-2p} P̃_{p-1}(U) ⋯ P̃_0(U)` read on the p
 (`bptL2`): `Q' = Q'_p(U)` (`Qpseq_eq`) and `P̃_{p-1} ⋯ P̃_0` is the compression of `L^{2p} Q'_p(U)`
 (`seqComp_levelGaugeAverage`). -/
 theorem compressL2_Qpseq_eq_seqComp {U : Config N (SequenceAverages.N0 S)}
-    (hQ : SequenceOperators.BlockAveragesPreserveLie G (hS S) S.mT S.k inN log U p) :
+    (hQ : WilsonLoop.BlockAveragesPreserveLie G (hS S) S.mT S.k inN log U p) :
     compressL2 hG ((SequenceOperators.Qpseq S inN log U).restrictScalars ℝ) =
       ((S.L : ℝ) ^ (2 * p))⁻¹ •
         ((h.bptL2 hG).symm.toLinearEquiv.toLinearMap ∘ₗ
@@ -165,8 +163,7 @@ theorem compressL2_Qpseq_one (hlog : log 1 = 0) :
       ((S.L : ℝ) ^ (2 * p))⁻¹ •
         ((h.bptL2 hG).symm.toLinearEquiv.toLinearMap ∘ₗ
           seqComp (levelGaugeAverage hG (hS S) S.mT S.k inN log 1) p) :=
-  h.compressL2_Qpseq_eq_seqComp hG fun _ _ _ hl y ↦
-    SequenceOperators.QpStep_Mpow_one_mem_lie hG hlog hl y
+  h.compressL2_Qpseq_eq_seqComp hG (blockAveragesPreserveLie_one hG hlog p)
 
 end Lattices.SeqDom.IsFull
 

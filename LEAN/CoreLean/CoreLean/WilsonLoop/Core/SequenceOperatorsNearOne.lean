@@ -25,7 +25,7 @@ the vertices use.
   `MultiscaleAverages.eventually_Qstep_Mpow_mem_lie_nhds_one`,
   `MultiscaleAverages.eventually_QpStep_Mpow_mem_lie_nhds_one`: near `1` the steps are regular, and
   they and the block averages preserve the `𝔤`-valued forms (`WilsonLoop.StepsPreserveLie`,
-  `SequenceOperators.BlockAveragesPreserveLie`); `eventually_Qstep_Mpow_mem_lie_expField`,
+  `WilsonLoop.BlockAveragesPreserveLie`); `eventually_Qstep_Mpow_mem_lie_expField`,
   `eventually_QpStep_Mpow_mem_lie_expField` in the exponential chart.
 * `SequenceOperators.eventually_hasTransportsIn_nhds_one`: the transports lie in `G` near `1`;
   `SequenceOperators.eventually_hasTransportsIn_expField` in the exponential chart.
@@ -111,7 +111,7 @@ configurations with values in `G` near `1`** (Core `eq:block-average`): their tr
 theorem MultiscaleAverages.eventually_QpStep_Mpow_mem_lie_nhds_one (hG : G.LieInput)
     (hr : G.IsLogRadius r) (h m k : ℕ) :
     ∀ᶠ U : Config N (nn h m k 0) in 𝓝 1, LatticeKappa.IsGField G U →
-      SequenceOperators.BlockAveragesPreserveLie G h m k (Average.InBall r) Average.logU U k :=
+      WilsonLoop.BlockAveragesPreserveLie G h m k (Average.InBall r) Average.logU U k :=
   (eventually_isRegularStep_Mpow_nhds_one hr h m k).mono fun _ hU hV i hi _ hl y ↦
     QpStep_mem_lie hG (fun y x ↦ (hU hV i hi).trans_mem y x) hl y
 
@@ -132,7 +132,7 @@ hypothesis of `seqComp_levelGaugeAverage` and of
 theorem MultiscaleAverages.eventually_QpStep_Mpow_mem_lie_expField (hG : G.LieInput)
     (hr : G.IsLogRadius r) (h m k : ℕ) :
     ∀ᶠ z : Fin 4 × Site (nn h m k 0) → LieSpace hG in 𝓝 0,
-      SequenceOperators.BlockAveragesPreserveLie G h m k (Average.InBall r) Average.logU
+      WilsonLoop.BlockAveragesPreserveLie G h m k (Average.InBall r) Average.logU
         (expField hG 1 z).toConfig k :=
   ((tendsto_toConfig_expField hG).eventually
     (eventually_QpStep_Mpow_mem_lie_nhds_one hG hr h m k)).mono fun _ h ↦

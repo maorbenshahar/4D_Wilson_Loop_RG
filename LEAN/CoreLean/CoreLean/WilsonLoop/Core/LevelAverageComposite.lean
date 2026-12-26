@@ -29,7 +29,8 @@ normalised by `L²` (`levelStep`), is `L^{2j} Q_j` on the `𝔤`-valued `ℓ²` 
 
 * `MultiscaleAverages.Qstep_one_apply`: the step `Q(1)` is the straight average `blockLineAverage`
   over the blocks of side `L` around the sites `Ly`.
-* `MultiscaleAverages.Qstep_one_mem_lie`: `Q(1)` preserves the `𝔤`-valued forms.
+* `MultiscaleAverages.Qstep_one_mem_lie`, `WilsonLoop.stepsPreserveLie_one`: `Q(1)` preserves
+  the `𝔤`-valued forms, and so do the steps at the averaged configurations of `U = 1`.
 * `Scales.uncurry_Qcomp_one`: **`Q_j(1) = Q_j`**, for every logarithm with `log 1 = 0`.
 * `Scales.seqComp_levelStep_inBall_one_toLp`: `Q̃_{j-1}(1) ⋯ Q̃_0(1) = L^{2j} Q_j` on the `ℓ²`
   fields with values in `𝔤`.
@@ -86,6 +87,15 @@ end MultiscaleAverages
 namespace WilsonLoop
 
 open GaugeGroup MultiscaleAverages
+
+/-- **At the trivial configuration the steps preserve `𝔤`**, for a logarithm with `log 1 = 0`: the
+averaged configurations of `1` are `1` (`Mpow_one`, `MultiscaleAverages.Qstep_one_mem_lie`). -/
+theorem stepsPreserveLie_one {G : GaugeGroup N} (hG : G.LieInput) {h m k : ℕ}
+    {inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop}
+    {log : (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin N) (Fin N) ℂ} (hlog : log 1 = 0) (j : ℕ) :
+    StepsPreserveLie G h m k inN log 1 j := fun _ _ _ hB μ y ↦ by
+  rw [Mpow_one hlog]
+  exact Qstep_one_mem_lie hG hB μ y
 
 /-- The `ℓ²` field of a transported `𝔤`-valued form, read as an upstream form, is the transported
 matrix-valued form: `valForm1L2` commutes with `formCast`. -/

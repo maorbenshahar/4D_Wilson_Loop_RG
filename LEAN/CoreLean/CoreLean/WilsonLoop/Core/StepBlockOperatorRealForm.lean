@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.BlockFormDirichletReal
 public import CoreLean.WilsonLoop.Core.CompressedDrazinReal
 public import CoreLean.WilsonLoop.Core.FullSeqBlockFormOne
 public import CoreLean.WilsonLoop.Core.StepForm
@@ -13,14 +14,14 @@ inverse of an operator which preserves `𝔤` at a configuration with values in 
 operator `G_1` of the pair at the current `J(U) ≠ 0`.  This file computes
 `(Q T^♯ Q^*)⁻¹ - 𝖺` (`PairConcrete.blockOperatorOf`) for the compressed inverse `T^♯` of any
 operator `T` of the `1`-forms of the torus with an invertible real form `T_ℝ`: on a full sequence of
-the order `p`, where the steps of the levels preserve `𝔤` and `π Q^*` does, it is
+the order `p`, where the steps of the levels preserve `𝔤` (and then so does `π Q^*`), it is
 `(Q̃ T_ℝ⁻¹ Q̃ᵀ)⁻¹ - 𝖺 a_p^{-2}` read on the bonds of the layers, with the composite
 `Q̃ = Q̃_{p-1}(U) ⋯ Q̃_0(U)` of the steps.  At `U = 1` and the current `0` this is
 `Lattices.SeqDom.IsFull.compressL2_blockOperator_one`, with `T = Δ_𝖺`.
 
 ## Main statements
 
-* `GaugeGroup.LieSpace.compressL2_piFun_comp`: `π` drops out of a real compression.
+* `SequenceAverages.preservesLie_piFun_QseqStar`: `π Q(U)^*` preserves `𝔤` where `Q(U)` does.
 * `Lattices.SeqDom.IsFull.preservesLie_Qseq`: `Q(U)` preserves `𝔤` where its steps do.
 * `PairConcrete.Qseq_comp_cdrazin_comp_QseqStar`: `Q T^♯ Q^*` through the currying of the forms.
 * `Lattices.SeqDom.IsFull.compressL2_blockOperatorOf_cdrazin`:
@@ -44,24 +45,6 @@ open scoped Ring
 
 variable {N : ℕ}
 
-namespace GaugeGroup.LieSpace
-
-variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {ι κ : Type*}
-
-/-- **`π` drops out of a real compression**: the projection onto `𝔤` factors through `π`
-(`proj_piProj`). -/
-theorem compressL2_piFun_comp (T : (ι → Matrix (Fin N) (Fin N) ℂ) →ₗ[ℂ]
-    (κ → Matrix (Fin N) (Fin N) ℂ)) :
-    compressL2 hG ((piFun hG κ ∘ₗ T).restrictScalars ℝ) = compressL2 hG (T.restrictScalars ℝ) :=
-  LinearMap.ext fun f ↦ by
-    simp only [compressL2_apply, LinearMap.restrictScalars_apply, LinearMap.comp_apply, projL2,
-      LinearMap.compLeft]
-    congr 1
-    funext k
-    exact proj_piProj _
-
-end GaugeGroup.LieSpace
-
 namespace Lattices.SeqDom.IsFull
 
 variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {p : ℕ} (h : S.IsFull p)
@@ -82,6 +65,28 @@ theorem preservesLie_Qseq {inN log} {U : Config N (SequenceAverages.N0 S)}
     exact Qcomp_mem_lie _ _ _ _ _ _ hQ (fun μ x ↦ hA (μ, x)) _ _
 
 end Lattices.SeqDom.IsFull
+
+namespace SequenceAverages
+
+variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom)
+
+/-- The currying `Fin 4 × Site n → M_N(ℂ) ≃ Form1 N n` of the `1`-forms of the fine lattice. -/
+local notation "curryF" => LinearEquiv.curry ℂ (Matrix (Fin N) (Fin N) ℂ) (Fin 4)
+  (Site (SequenceAverages.N0 S))
+
+/-- **`π Q(U)^*` preserves `𝔤` where `Q(U)` does** (Core `def:landau-operators`(ii)), read through
+the currying of the forms, on every sequence and at every configuration: `Q^*` is the transpose of
+`Q` for pairings with real weights, so that the traces of `π Q^* f` against `𝔤` are real for a
+`𝔤`-valued `f` (upstream's `BlockFormDirichlet.compressed_transpose_mem_lie` on the torus). -/
+theorem preservesLie_piFun_QseqStar {inN log} {U : Config N (SequenceAverages.N0 S)}
+    (hQ : PreservesLie G (Qseq S inN log U ∘ₗ (curryF).toLinearMap)) :
+    PreservesLie G (piFun hG _ ∘ₗ (curryF).symm.toLinearMap ∘ₗ QseqStar S inN log U) :=
+  preservesLie_iff.2 fun f hf b ↦ by
+    have := BlockFormDirichlet.compressed_transpose_mem_lie S hG ⟨inN, log, U, 0, 1, Set.univ⟩
+      (fun v _ hv c ↦ hQ.apply_mem (A := Function.uncurry v) (fun b ↦ hv b.1 b.2) c) f hf b.1 b.2
+    simpa [piF1, bondsOf, piFun, Function.uncurry] using this
+
+end SequenceAverages
 
 namespace PairConcrete
 
@@ -125,18 +130,17 @@ include h
 /-- **`(Q T^♯ Q^*)⁻¹ - 𝖺 = (Q̃ T_ℝ⁻¹ Q̃ᵀ)⁻¹ - 𝖺 a_p^{-2}`** (Core `def:landau-operators`(iv),
 `eq:unit-form`; Supplement `S-prop:current-terms`(b)): on a full sequence of the order `p`, for the
 compressed inverse `T^♯` of an operator `T` of the `1`-forms of the torus with the invertible real
-form `T_ℝ`, where the steps `Q̃_i(U)` of the levels preserve `𝔤`, `π Q^*` does and
-`Q̃ T_ℝ⁻¹ Q̃ᵀ` is invertible, read on the bonds of the layers (`lbondL2`), with the composite
+form `T_ℝ`, where the steps `Q̃_i(U)` of the levels preserve `𝔤` (so that `Q` and `π Q^*` do,
+`preservesLie_Qseq`, `SequenceAverages.preservesLie_piFun_QseqStar`) and `Q̃ T_ℝ⁻¹ Q̃ᵀ` is
+invertible, read on the bonds of the layers (`lbondL2`), with the composite
 `Q̃ = Q̃_{p-1}(U) ⋯ Q̃_0(U)`: `Q = L^{-2p} Q̃` and `(π Q^*)_ℝ = L^{2p} Q̃ᵀ`
-(`compressL2_Qseq_eq_seqComp`, `compressL2_QseqStar_eq`), and the compressed inverses have the
-inverse real forms (`GaugeGroup.LieSpace.compressL2_cdrazin_piFun_comp_cdrazin_comp`). -/
+(`compressL2_Qseq_comp_comp_QseqStar`), and the compressed inverses have the inverse real
+forms (`GaugeGroup.LieSpace.compressL2_cdrazin_piFun_comp_cdrazin_comp`). -/
 theorem compressL2_blockOperatorOf_cdrazin {T : Module.End ℂ (Form1 N (SequenceAverages.N0 S))}
     {Tr : Module.End ℝ (LieSpace.L2 hG (Fin 4 × Site (SequenceAverages.N0 S)))}
     (hT : ∀ f, piFun hG _ ((curryF).symm.conj T (valL2 hG _ f)) =
       valL2 hG _ (Tr f))
     (hu : IsUnit Tr) (hQ : StepsPreserveLie G (hS S) S.mT S.k d.inN d.log d.U p)
-    (hQs : PreservesLie G (piFun hG _ ∘ₗ (curryF).symm.toLinearMap ∘ₗ
-      QseqStar S d.inN d.log d.U))
     (hu' : IsUnit
       (Tr.averageCovariance (seqComp (levelStep hG (hS S) S.mT S.k d.inN d.log d.U) p))) :
     compressL2 hG ((blockOperatorOf hG S d (cdrazin (piF1 hG Set.univ) T)).restrictScalars ℝ) =
@@ -144,19 +148,13 @@ theorem compressL2_blockOperatorOf_cdrazin {T : Module.End ℂ (Form1 N (Sequenc
         (Tr.blockFormInverse (seqComp (levelStep hG (hS S) S.mT S.k d.inN d.log d.U) p) -
           (d.aa / sp S.L S.k p ^ 2) • LinearMap.id) := by
   set Qt := seqComp (levelStep hG (hS S) S.mT S.k d.inN d.log d.U) p
-  have hQs' : compressL2 hG ((piFun hG _ ∘ₗ (curryF).symm.toLinearMap ∘ₗ
-      QseqStar S d.inN d.log d.U).restrictScalars ℝ) =
-      ((S.L : ℝ) ^ (2 * p)) • (Qt.adjoint ∘ₗ (h.lbondL2 hG).toLinearEquiv.toLinearMap) := by
-    rw [compressL2_piFun_comp, h.compressL2_QseqStar_eq hG, h.bondAverageL2_eq_seqComp hG hQ]
+  have hQs := preservesLie_piFun_QseqStar hG S (h.preservesLie_Qseq hQ)
   have hE : compressL2 hG ((Qseq S d.inN d.log d.U ∘ₗ
       (curryF).toLinearMap).restrictScalars ℝ) ∘ₗ Tr⁻¹ʳ ∘ₗ
       compressL2 hG ((piFun hG _ ∘ₗ (curryF).symm.toLinearMap ∘ₗ
         QseqStar S d.inN d.log d.U).restrictScalars ℝ) =
       (h.lbondL2 hG).symm.toLinearEquiv.conj (Tr.averageCovariance Qt) := by
-    rw [hQs', h.compressL2_Qseq_eq_seqComp hG hQ, LinearMap.averageCovariance]
-    simp only [LinearMap.smul_comp, LinearMap.comp_smul, smul_smul,
-      mul_inv_cancel₀ (L_pow_ne_zero S _), one_smul]
-    rfl
+    rw [compressL2_piFun_comp, h.compressL2_Qseq_comp_comp_QseqStar hG hQ]
   have hu'' := hE ▸ hu'.map ((h.lbondL2 hG).symm.toLinearEquiv.conjRingEquiv)
   rw [blockOperatorOf, show (cdrazin (piFun hG (LBond S)) (Qseq S d.inN d.log d.U ∘ₗ
       cdrazin (piF1 hG Set.univ) T ∘ₗ QseqStar S d.inN d.log d.U) -

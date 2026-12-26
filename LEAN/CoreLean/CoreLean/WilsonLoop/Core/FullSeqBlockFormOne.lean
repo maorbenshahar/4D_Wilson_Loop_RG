@@ -21,6 +21,8 @@ weights `𝖺 a_c^{-2}` of the constraint are the constant `𝖺 a_p^{-2}`, so t
 
 * `ConcretePairing.mulW_const`, `GaugeGroup.LieSpace.compressL2_mulW_const`: the multiplication by
   a constant weight, and its real compression.
+* `Lattices.SeqDom.IsFull.compressL2_Qseq_comp_comp_QseqStar`: **`Q T⁻¹ Q^* = Q̃ T⁻¹ Q̃ᵀ`** read
+  on the bonds of the layers.
 * `Lattices.SeqDom.IsFull.compressL2_blockFormInverse_one`: **`(Q G_1 Q^*)⁻¹ = (Q̃ Δ_𝖺⁻¹ Q̃ᵀ)⁻¹`**
   at `U = 1`, the current `0`, on the torus.
 * `Lattices.SeqDom.IsFull.compressL2_constraintMul`: **`𝖺 a_c^{-2} = 𝖺 a_p^{-2}`** on a full
@@ -75,12 +77,37 @@ variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {p : ℕ} 
 
 include h
 
+omit [NeZero N] in
+/-- **`Q T⁻¹ Q^* = Q̃ T⁻¹ Q̃ᵀ`** on a full sequence of the order `p` (Core
+`def:landau-operators`(iv)), the covariance `LinearMap.averageCovariance` of every operator `T` of
+the `𝔤`-valued `1`-forms, read on the bonds of the layers (`lbondL2`),
+with the composite `Q̃ = Q̃_{p-1}(U) ⋯ Q̃_0(U)` of the steps of the levels, at a configuration at
+which these preserve `𝔤`: `Q_ℝ = L^{-2p} Q̃` and `Q^*_ℝ = L^{2p} Q̃ᵀ` (`compressL2_Qseq_eq_seqComp`,
+`compressL2_QseqStar_eq`, `bondAverageL2_eq_seqComp`), and the scalars cancel. -/
+theorem compressL2_Qseq_comp_comp_QseqStar {inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop}
+    {log : (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin N) (Fin N) ℂ}
+    {U : Config N (SequenceAverages.N0 S)}
+    (hQ : StepsPreserveLie G (hS S) S.mT S.k inN log U p)
+    (T : Module.End ℝ (LieSpace.L2 hG (Fin 4 × Site (SequenceAverages.N0 S)))) :
+    compressL2 hG ((Qseq S inN log U ∘ₗ
+        (curryF (SequenceAverages.N0 S)).toLinearMap).restrictScalars ℝ) ∘ₗ Ring.inverse T ∘ₗ
+      compressL2 hG (((curryF (SequenceAverages.N0 S)).symm.toLinearMap ∘ₗ
+        QseqStar S inN log U).restrictScalars ℝ) =
+      (h.lbondL2 hG).symm.toLinearEquiv.conj
+        (T.averageCovariance (seqComp (levelStep hG (hS S) S.mT S.k inN log U) p)) := by
+  rw [h.compressL2_Qseq_eq_seqComp hG hQ, h.compressL2_QseqStar_eq hG,
+    h.bondAverageL2_eq_seqComp hG hQ, LinearMap.averageCovariance]
+  simp only [LinearMap.smul_comp, LinearMap.comp_smul, smul_smul,
+    mul_inv_cancel₀ (L_pow_ne_zero S _), one_smul]
+  rfl
+
 /-- **`(Q G_1 Q^*)⁻¹ = (Q̃ (Δ_𝖺)_ℝ⁻¹ Q̃ᵀ)⁻¹`** at `U = 1`, the current `0` and on the torus, on a
 full sequence of the order `p` (Core `def:landau-operators`(ii), (iv)), read on the bonds of the
 layers (`lbondL2`), with the composite `Q̃ = Q̃_{p-1}(1) ⋯ Q̃_0(1)` of the steps of the levels:
 `PairConcrete.Data.compressL2_blockFormInverse_one`, `Q_ℝ = L^{-2p} Q̃` and `Q^*_ℝ = L^{2p} Q̃ᵀ`
 (`compressL2_Qseq_one`, `compressL2_QseqStar_eq`, `bondAverageL2_one`), and the inverse of a
-conjugate is the conjugate of the inverse (`LinearEquiv.ringInverse_conj`). -/
+conjugate is the conjugate of the inverse (`LinearEquiv.ringInverse_conj`);
+`compressL2_Qseq_comp_comp_QseqStar`. -/
 theorem compressL2_blockFormInverse_one (hU : d.U = 1) (hJ : d.J = 0) (hΩ : d.ΩD = Set.univ)
     (hlog : d.log 1 = 0) :
     compressL2 hG ((blockFormInverse hG S d).restrictScalars ℝ) =
@@ -89,11 +116,8 @@ theorem compressL2_blockFormInverse_one (hU : d.U = 1) (hJ : d.J = 0) (hΩ : d.�
             (DeltaA S hG d.inN d.log 1 d.aa Set.univ (aC_ne S))).restrictScalars ℝ))
           (seqComp (levelStep hG (hS S) S.mT S.k d.inN d.log 1) p)) := by
   rw [PairConcrete.Data.compressL2_blockFormInverse_one hG hU hJ hΩ hlog,
-    h.compressL2_Qseq_one hG hlog, h.compressL2_QseqStar_eq hG, h.bondAverageL2_one hG hlog,
-    LinearMap.blockFormInverse, LinearMap.averageCovariance, ← LinearEquiv.ringInverse_conj]
-  simp only [LinearMap.smul_comp, LinearMap.comp_smul, smul_smul,
-    mul_inv_cancel₀ (L_pow_ne_zero S _), one_smul]
-  rfl
+    h.compressL2_Qseq_comp_comp_QseqStar hG (stepsPreserveLie_one hG hlog p),
+    LinearMap.blockFormInverse, LinearEquiv.ringInverse_conj]
 
 omit [NeZero N] in
 /-- **The weights of the constraint are constant on a full sequence**: the operator

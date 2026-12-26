@@ -63,6 +63,9 @@ real operators and of their inverses, whose symbols are composites and inverses 
   `GaugeGroup.PreservesLie.rop`).
 * `GaugeGroup.LieSpace.preservesLie_of_piFun_star`: a map commuting with `π` and with the
   conjugate transpose preserves the `𝔤`-valued functions.
+* `GaugeGroup.LieSpace.compressL2_piFun_comp`,
+  `GaugeGroup.LieSpace.piFun_apply_valL2_of_preservesLie`: the real compression does not see a
+  projection `π` after the map, and `π T val = val T_ℝ` where `π T` preserves `𝔤`.
 * `GaugeGroup.LieSpace.compressL2_comp_of_preservesLie`,
   `GaugeGroup.LieSpace.compressL2_restrictScalars_comp`: the real compressions are multiplicative
   on the maps which preserve `𝔤`.
@@ -530,6 +533,28 @@ theorem compressL2_piFun : compressL2 hG ((piFun hG ι).restrictScalars ℝ) = L
   LinearMap.ext fun f ↦ by
     rw [compressL2_apply, LinearMap.restrictScalars_apply, piFun_valL2, projL2_valL2,
       LinearMap.id_apply]
+
+omit [Finite ι] in
+/-- **`π` drops out of a real compression**: the projection onto `𝔤` factors through `π`
+(`proj_piProj`). -/
+theorem compressL2_piFun_comp [NeZero N] (T : (κ → Mat) →ₗ[ℂ] (ι → Mat)) :
+    compressL2 hG ((piFun hG ι ∘ₗ T).restrictScalars ℝ) = compressL2 hG (T.restrictScalars ℝ) :=
+  LinearMap.ext fun f ↦ by
+    simp only [compressL2_apply, LinearMap.restrictScalars_apply, LinearMap.comp_apply, projL2,
+      LinearMap.compLeft]
+    congr 1
+    funext k
+    exact proj_piProj _
+
+omit [Finite ι] in
+/-- **The real form of an operator which preserves `𝔤` up to `π`**: if `π ∘ T` maps the
+`𝔤`-valued functions to `𝔤`-valued ones, `π T f` is the real compression of `T` applied to `f`
+(`valL2_compressL2_of_mapsTo`, `compressL2_piFun_comp`). -/
+theorem piFun_apply_valL2_of_preservesLie [NeZero N] {T : (κ → Mat) →ₗ[ℂ] (ι → Mat)}
+    (hT : PreservesLie G (piFun hG ι ∘ₗ T)) (f : L2 hG κ) :
+    piFun hG ι (T (valL2 hG κ f)) = valL2 hG ι (compressL2 hG (T.restrictScalars ℝ) f) := by
+  rw [← compressL2_piFun_comp, valL2_compressL2_of_mapsTo ((preservesLie_iff_valL2 hG).1 hT)]
+  rfl
 
 /-- **A map whose compressed inverse preserves `𝔤` preserves `𝔤` up to `π`.** The compressed
 inverse is injective on the `𝔤`-valued functions, hence onto them in finite dimension, and `π ∘ T`

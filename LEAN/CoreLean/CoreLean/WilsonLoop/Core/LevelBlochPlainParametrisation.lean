@@ -399,7 +399,8 @@ The first term `⟨B', ((Q G₁ Q^*)⁻¹ - 𝖺) B'⟩` of the form at the curr
 chain on the whole torus (`eventually_compressL2_blockOperatorOf_stepG1_zero_windowConfig`), whose
 block on `O ≠ ℤp` is the level form `Δ_{j,O}`, the operators being a linear gauge setting there
 (`eventually_levelBlochForm_eq_blochBlockMap_levelBlockOperator_windowConfig`; the source applies
-the representation on the whole torus, where it fails on `ℤp`), through the bridges between the
+the representation on the whole torus, where its hypotheses `S-eq:linear-setting` fail on `ℤp`),
+through the bridges between the
 complex operators of the step and the real ones of the chain
 (`PairConcrete.Data.gaugeParameter_valForm1L2`, …, `gaugeInvariantHessian_levelUnitData`,
 `hessianDifference_cast`), and the gauge-fixing form `𝐆^{(2)}` (`unitGaugeForm`, all the sites of

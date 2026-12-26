@@ -136,7 +136,6 @@ def StepsPreserveLie (G : GaugeGroup N) (h m k : ℕ) (inN : GLN → Prop) (log 
   ∀ i < j, ∀ B : Form1 N (nn h m k i), (∀ μ x, B μ x ∈ G.lie) →
     ∀ μ y, Qstep h m k i (Mpow h m k inN log U i) B μ y ∈ G.lie
 
-
 /-- **Upstream's composite `Q_j(U)` is the composite of its steps** `Q(M^i(U))`, `i < j` (Core
 `eq:composite-linear-part`). -/
 theorem Qcomp_eq_seqComp (h m k : ℕ) (inN : GLN → Prop) (log : GLN → Mat)

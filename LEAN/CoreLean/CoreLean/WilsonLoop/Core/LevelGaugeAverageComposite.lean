@@ -24,7 +24,8 @@ vanishes exactly on the `𝔤`-valued `0`-forms which `Q'_j(1)` annihilates
 * `CoreLean.SequenceOperators.Qpcomp_eq_seqComp`: `Q'_j(U)` is the composite of its steps.
 * `CoreLean.SequenceOperators.Qpcomp_mem_lie`: `Q'_j(U)` preserves the `𝔤`-valued `0`-forms where
   its steps do.
-* `CoreLean.SequenceOperators.QpStep_Mpow_one_mem_lie`: at `U = 1` the block averages preserve `𝔤`.
+* `CoreLean.SequenceOperators.QpStep_Mpow_one_mem_lie`,
+  `CoreLean.WilsonLoop.blockAveragesPreserveLie_one`: at `U = 1` the block averages preserve `𝔤`.
 * `CoreLean.WilsonLoop.seqComp_levelGaugeAverage`: **`P_j = L^{2j} Q'_j(U)`**, compressed to `𝔤`.
 * `CoreLean.WilsonLoop.seqComp_levelGaugeAverage_one_apply_eq_zero_iff`: the kernel of `P_j(1)`.
 
@@ -59,12 +60,18 @@ theorem Qpcomp_eq_seqComp (h m k : ℕ) (inN : (Matrix (Fin N) (Fin N) ℂ)ˣ �
   | 0 => rfl
   | j + 1 => by rw [Qpcomp_succ, WilsonLoop.seqComp_succ, Qpcomp_eq_seqComp h m k inN log U j]
 
+end SequenceOperators
+
+namespace WilsonLoop
+
+open SequenceOperators in
 /-- **The block averages `Q'(M^i(U))`, `i < j`, preserve the `𝔤`-valued `0`-forms** (Core
 `eq:block-average`, `def:relative-average-order`): the hypothesis under which the composite
-`Q'_j(U)` preserves `𝔤` (`Qpcomp_mem_lie`) and under which the composite of the coarse gauge
-averages of the levels is its compression (`WilsonLoop.seqComp_levelGaugeAverage`).  It holds where
-the transports of the blocks lie in `G`, near `U = 1`
-(`MultiscaleAverages.eventually_QpStep_Mpow_mem_lie_expField`) and at `U = 1`. -/
+`Q'_j(U)` preserves `𝔤` (`SequenceOperators.Qpcomp_mem_lie`) and under which the composite of the
+coarse gauge averages of the levels is its compression (`seqComp_levelGaugeAverage`).  It holds
+where the transports of the blocks lie in `G`, near `U = 1`
+(`MultiscaleAverages.eventually_QpStep_Mpow_mem_lie_expField`) and at `U = 1`
+(`blockAveragesPreserveLie_one`). -/
 def BlockAveragesPreserveLie (G : GaugeGroup N) (h m k : ℕ)
     (inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop)
     (log : (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin N) (Fin N) ℂ) (U : Config N (nn h m k 0))
@@ -72,6 +79,14 @@ def BlockAveragesPreserveLie (G : GaugeGroup N) (h m k : ℕ)
   ∀ i < j, ∀ l : Form0 N (nn h m k i), (∀ x, l x ∈ G.lie) →
     ∀ y, QpStep h m k i (Mpow h m k inN log U i) l y ∈ G.lie
 
+end WilsonLoop
+
+namespace SequenceOperators
+
+variable {h m k : ℕ} {inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop}
+  {log : (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin N) (Fin N) ℂ}
+
+open WilsonLoop in
 /-- **The composite `Q'_j(U)` of the block averages preserves the `𝔤`-valued `0`-forms** where its
 steps `Q'(M^i(U))`, `i < j`, do (`WilsonLoop.seqComp_apply_mem`). -/
 theorem Qpcomp_mem_lie {G : GaugeGroup N} (h m k : ℕ) (inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop)
@@ -122,13 +137,22 @@ theorem seqComp_levelGaugeAverage {j : ℕ}
     exact G.natCast_smul_mem_lie (hQ i hi _ (LieSpace.valL2_apply_mem f) y) _
   · rw [seqComp_restrictScalars, seqComp_smul, ← pow_mul, Qpcomp_eq_seqComp]
 
+variable {h m k inN log} in
+include hG in
+/-- **At the trivial configuration the block averages of the steps preserve `𝔤`**, for a logarithm
+with `log 1 = 0` (`SequenceOperators.QpStep_Mpow_one_mem_lie`). -/
+theorem blockAveragesPreserveLie_one (hlog : log 1 = 0) (j : ℕ) :
+    BlockAveragesPreserveLie G h m k inN log 1 j :=
+  fun _ _ _ hl y ↦ QpStep_Mpow_one_mem_lie hG hlog hl y
+
 /-- **The composite of the coarse gauge averages at `U = 1` is `L^{2j} Q'_j(1)`**, compressed to
-`𝔤`, for a logarithm with `log 1 = 0` (`seqComp_levelGaugeAverage`, `QpStep_Mpow_one_mem_lie`). -/
+`𝔤`, for a logarithm with `log 1 = 0` (`seqComp_levelGaugeAverage`,
+`blockAveragesPreserveLie_one`). -/
 theorem seqComp_levelGaugeAverage_one (hlog : log 1 = 0) (j : ℕ) :
     seqComp (levelGaugeAverage hG h m k inN log 1) j =
       LieSpace.compressL2 hG
         ((((2 * h + 1 : ℕ) : ℂ) ^ (2 * j) • Qpcomp h m k inN log 1 j).restrictScalars ℝ) :=
-  seqComp_levelGaugeAverage hG h m k inN log 1 fun _ _ _ hl y ↦ QpStep_Mpow_one_mem_lie hG hlog hl y
+  seqComp_levelGaugeAverage hG h m k inN log 1 (blockAveragesPreserveLie_one hG hlog j)
 
 variable {h m k inN log}
 
@@ -141,7 +165,7 @@ theorem seqComp_levelGaugeAverage_one_apply_eq_zero_iff (hlog : log 1 = 0) {j : 
     seqComp (levelGaugeAverage hG h m k inN log 1) j f = 0 ↔
       Qpcomp h m k inN log 1 j (LieSpace.valL2 hG _ f) = 0 := by
   have hmem : ∀ y, Qpcomp h m k inN log 1 j (LieSpace.valL2 hG _ f) y ∈ G.lie :=
-    Qpcomp_mem_lie h m k inN log 1 (fun _ _ _ hl y ↦ QpStep_Mpow_one_mem_lie hG hlog hl y)
+    Qpcomp_mem_lie h m k inN log 1 (blockAveragesPreserveLie_one hG hlog j)
       (LieSpace.valL2_apply_mem f)
   have hc : (((2 * h + 1 : ℕ) : ℂ) ^ (2 * j)) ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 (by omega))
   have hmem' : ∀ y, ((((2 * h + 1 : ℕ) : ℂ) ^ (2 * j) • Qpcomp h m k inN log 1 j).restrictScalars ℝ
