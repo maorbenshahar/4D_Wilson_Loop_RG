@@ -25,11 +25,14 @@ part (i) of the proposition.  This file draws the bound in the setting of `thm:m
 * `HistoryTests.MinimiserSetting.plaqDev_backgroundField_step_le`: `lem:old-tests`(ii) on the
   background of the label of a step, in the setting, for numbers `O` of the lemma and every support
   `W ⊇ W⁺` of the new sequence at which the hypotheses of the lemma hold.
+* `DensityConstants.OldTestsAlongSteps`: the hypotheses of `lem:old-tests` at every step with
+  `ε̂ = δ_n`, for data with a history regular in the layers with numbers `δ_j`
+  (`HistoryNumbers.HistoryRegular`, `prop:history-regular`(i)); and
+  `DensityConstants.OldTestsAlongSteps.exists_oldTestsRegular`: at a step, a gauge field `V_n`
+  with which the data of the old label are regular on the support `W(Ω_{n+1})` of the step.
 * `DensityConstants.stepTopLayer`: the top layer of the backgrounds after the steps
   (`HistoryNumbers.StepTopLayer`) with `b_{n+1} = 2 B₃ ε_{n+1}`, for the constants of densities
-  in the setting, if data with a history are regular in the layers with numbers `δ_j`
-  (`HistoryNumbers.HistoryRegular`, `prop:history-regular`(i)) such that `ε̂ = δ_n` satisfies the
-  hypotheses of `lem:old-tests` on the numbers.
+  in the setting, under `OldTestsAlongSteps`.
 
 ## References
 
@@ -108,56 +111,120 @@ namespace DensityConstants
 
 variable (c : DensityConstants C G)
 
-/-- **The top layer of the backgrounds after the steps** (Core, the proof of
-`prop:history-regular`(ii), "the top layer", from `lem:old-tests`(ii)): for constants `c` of
-densities at whose numbers `K` `thm:minimiser` holds, numbers `O` of `lem:old-tests` for `K` and
-`M_c`, tests which use the mean transports and satisfy the hypotheses of `lem:old-tests` on the
-numbers at every order `n < k`, and numbers `δ_j` increasing up to every order below `k` with which
-data with a history are regular in the layers (`HistoryNumbers.HistoryRegular`,
-`prop:history-regular`(i)), if `ε̂ = δ_n` satisfies the hypotheses of `lem:old-tests` on `ε̂`
-(`ε_n ≤ δ_n ≤ c₈`, `C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} δ_n ≤ ϑ_n`), then the background after a step from `n`
-has `A_{n+1}(U) ≤ 2 B₃ ε_{n+1}` at the plaquettes of `W⁺` in its layer `n + 1`
-(`HistoryNumbers.StepTopLayer`).
+/-- **The hypotheses of `lem:old-tests` at every step, with `ε̂ = δ_n`** (Core, the proof of
+`prop:history-regular`(ii)), for constants `c` of densities, numbers `O` of the lemma and numbers
+`δ_j` of the part (i) of the proposition: `thm:minimiser` holds at the numbers `K` of `c`, `O` are
+numbers of `lem:old-tests` for `K` and `M_c` (`MinimiserConstants.IsOldTestsConstants`), the tests
+use the mean transports and satisfy the hypotheses of the lemma on the numbers at every order
+`n < k`, data with a history are regular in the layers with the numbers `δ_j`
+(`HistoryNumbers.HistoryRegular`, `prop:history-regular`(i)), increasing up to every order below
+`k`, and `ε̂ = δ_n` satisfies the hypotheses of the lemma on `ε̂`: `ε_n ≤ δ_n ≤ c₈` and
+`C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} δ_n ≤ ϑ_n`. -/
+structure OldTestsAlongSteps (O : OldTestsConstants) (δ : ℕ → ℝ) : Prop where
+  /-- `thm:minimiser` holds at the numbers of the constants. -/
+  isMinimalOrbit : c.minimiser.IsMinimalOrbit c.hr c.hG
+  /-- `O` are numbers of `lem:old-tests` for the numbers `K` and `M_c` of the constants. -/
+  isOldTestsConstants : c.minimiser.IsOldTestsConstants c.hr c.hG c.eMc O
+  /-- The tests use the mean transports. -/
+  usesMeanTransports : c.historyTests.UsesMeanTransports
+  /-- The hypotheses of `lem:old-tests` on the numbers, at every order `n < k`. -/
+  oldTestsNumbers : ∀ n < C.k, c.historyTests.OldTestsNumbers O n
+  /-- Data with a history are regular in the layers with the numbers `δ_j`. -/
+  historyRegular : c.historyNumbers.HistoryRegular δ
+  /-- `δ_j ≤ δ_n` for `j ≤ n < k`. -/
+  δ_mono : ∀ n < C.k, ∀ j ≤ n, δ j ≤ δ n
+  /-- `ε_n ≤ δ_n`. -/
+  ε_le : ∀ n < C.k, c.ε n ≤ ENNReal.ofReal (δ n)
+  /-- `δ_n ≤ c₈`. -/
+  le_c₈ : ∀ n < C.k, δ n ≤ O.c₈
+  /-- `C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} δ_n ≤ ϑ_n`. -/
+  tailBound_le : ∀ n < C.k, ENNReal.ofReal (O.tailBound C (n + 1) * δ n) ≤ c.ϑ n
 
-The support of `lem:old-tests` is that of the step, `W(Ω_{n+1}) ⊇ W⁺` (`Label.stepSupport`); the
-data of the old label with `V_n` on the layer `n` are regular on it with `δ_n ≤ ε'`: for `n ≥ 1`,
+namespace OldTestsAlongSteps
+
+variable {c} {O : OldTestsConstants} {δ : ℕ → ℝ} (h : c.OldTestsAlongSteps O δ)
+include h
+
+/-- The setting of `thm:minimiser` (`HistoryTests.MinimiserSetting`), from the hypotheses of
+`lem:old-tests` at an order `n < k`, which ask `M_c ≤ M₂`. -/
+theorem minimiserSetting {n : ℕ} (hk : n < C.k) :
+    c.historyTests.MinimiserSetting c.minimiser c.hr c.hG c.eMc :=
+  c.minimiserSetting h.isMinimalOrbit (h.oldTestsNumbers n hk).eMc_le_eM₂
+
+/-- **`lem:old-tests` holds** for the tests of the constants, with the numbers `M₁`, `R₂`, `B₃`
+of `thm:minimiser` (`HistoryTests.MinimiserSetting.holds`). -/
+theorem holds {n : ℕ} (hk : n < C.k) :
+    O.Holds c.historyTests c.minimiser.eM₁ c.minimiser.R₂ c.minimiser.B₃ :=
+  (h.minimiserSetting hk).holds h.isOldTestsConstants h.usesMeanTransports.usesAxialOrMeanTransports
+
+/-- `δ_n ≥ 0`, from `0 < ε_n ≤ δ_n`. -/
+theorem δ_nonneg {n : ℕ} (hk : n < C.k) : 0 ≤ δ n :=
+  (ENNReal.ofReal_pos.1 ((h.oldTestsNumbers n hk).ε_pos.trans_le (h.ε_le n hk))).le
+
+/-- **The hypotheses of `lem:old-tests` at a step of a history** (Core, the proof of
+`prop:history-regular`(ii), "a step from an order `n`"): for data `V` with a history along a
+formation by a step from a label `ℓ` of the order `n`, there is a gauge field `V_n` of `T^{(n)}` of
+`def:history`(ii) (the data after the step with `V_n` agree with `V` on the layers of the new
+sequence, the data of `ℓ` with `V_n` on the layer `n` have a history, at which `χ_n(Ω_n)` does
+not vanish, and the tests of the step pass at `V_n`), and a support `W` of the new sequence with
+the sites `W(Ω_{n+1})` of the step (`Label.stepSupport`) on which the hypotheses of
+`lem:old-tests` on the data hold with `ε̂ = δ_n` (`HistoryTests.OldTestsRegular`).
+
+The data of the old label with `V_n` are regular on `W(Ω_{n+1})` with `δ_n ≤ ε'`: for `n ≥ 1`,
 where it is the support `W⁺` of the old label, by `prop:history-regular`(i)
 (`HistoryNumbers.HistoryRegular.isRegularData`), and for `n = 0`, where it is `Ω^∼_1`, by
 `lem:old-tests`(i) (`PlaquetteTestsHold.isRegularData_zero_of_le`). -/
-theorem stepTopLayer (hK : c.minimiser.IsMinimalOrbit c.hr c.hG) {O : OldTestsConstants}
-    (hO : c.minimiser.IsOldTestsConstants c.hr c.hG c.eMc O)
-    (h𝔱 : c.historyTests.UsesMeanTransports)
-    (hnum : ∀ n < C.k, c.historyTests.OldTestsNumbers O n) {δ : ℕ → ℝ}
-    (hreg : c.historyNumbers.HistoryRegular δ) (hδ : ∀ n < C.k, ∀ j ≤ n, δ j ≤ δ n)
-    (hεδ : ∀ n < C.k, c.ε n ≤ ENNReal.ofReal (δ n)) (hc₈ : ∀ n < C.k, δ n ≤ O.c₈)
-    (htail : ∀ n < C.k, ENNReal.ofReal (O.tailBound C (n + 1) * δ n) ≤ c.ϑ n) :
-    c.historyNumbers.StepTopLayer fun m ↦ 2 * c.minimiser.B₃ * (c.ε m).toReal := by
-  intro n ℓ f hk σ hLR V hV _ x μ ν _ hx hsc
+theorem exists_oldTestsRegular {n : ℕ} {ℓ : Label C n} (f : ℓ.Formation) (hk : n < C.k)
+    (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) {V : Data G C.toScales}
+    (hV : (f.step hk σ hLR).HasHistory c.historyNumbers V) :
+    ∃ Vn : GField G (C.cellNum n),
+      (∀ j (hj : j ≤ C.k), ∀ b ∈ (ℓ.step σ hLR).toDomainSeq.layerBonds j hj,
+        Data.afterStep c.historyTests.cubeTest.hr n hk V Vn j b.1 b.2 = V j b.1 b.2) ∧
+      f.HasHistory c.historyNumbers (Function.update V n Vn) ∧
+      c.historyNumbers.labelTest ℓ Vn ≠ 0 ∧ c.historyTests.StepTestsPass ℓ σ Vn ∧
+      ∃ W : (ℓ.step σ hLR).toDomainSeq.Support c.minimiser.eM₁ c.eM₁_le c.minimiser.R₂,
+        W.sites = ℓ.stepSupport σ.region ∧
+          c.historyTests.OldTestsRegular O ℓ σ hLR Vn V W (δ n) := by
   obtain ⟨Vn, hVa, hold, hχ, hT⟩ :=
     (f.hasHistory_step_iff_afterStep (H := c.historyNumbers) hk σ hLR V).1 hV
-  have hn := hnum n hk
-  have hS := c.minimiserSetting hK hn.eMc_le_eM₂
+  have hn := h.oldTestsNumbers n hk
   obtain ⟨W₀, hW₀⟩ := ℓ.exists_support_stepSeq_eq_stepSupport c hLR σ.region
   set W := W₀.congr (Label.toDomainSeq_step σ).symm
   have hW : W.sites = ℓ.stepSupport σ.region := (W₀.congr_sites _).trans hW₀
-  have hδ₀ : 0 ≤ δ n := ENNReal.ofReal_pos.1 (hn.ε_pos.trans_le (hεδ n hk)) |>.le
-  have hδε := c.historyTests.self_le_newDataConstant hn.κs_pos.le hδ₀
+  have hδε := c.historyTests.self_le_newDataConstant hn.κs_pos.le (h.δ_nonneg hk)
   have hregW : IsRegularData c.historyTests.cubeTest.hr ℓ.toDomainSeq W.sites
       (Function.update V n Vn) (c.historyTests.newDataConstant (δ n)) := by
     rw [hW]
     rcases Nat.eq_zero_or_pos n with rfl | hn₁
     · rw [ℓ.stepSupport_zero]
-      exact (hS.holds hO h𝔱.usesAxialOrMeanTransports).toPlaquetteTestsHold.isRegularData_zero_of_le
-        hn (by rwa [Function.update_self]) ((hεδ 0 hk).trans (ENNReal.ofReal_le_ofReal hδε))
+      exact (h.holds hk).toPlaquetteTestsHold.isRegularData_zero_of_le hn
+        (by rwa [Function.update_self]) ((h.ε_le 0 hk).trans (ENNReal.ofReal_le_ofReal hδε))
     · rw [ℓ.stepSupport_of_one_le hn₁]
-      exact (hreg.isRegularData hn₁ (hδ n hk) f hold (by rwa [Function.update_self])).mono hδε
-  have hOR : c.historyTests.OldTestsRegular O ℓ σ hLR Vn V W (δ n) :=
-    ⟨⟨hW ▸ ℓ.unionSites_enlarge_subset_stepSupport σ.region, hεδ n hk, hc₈ n hk, htail n hk, h𝔱⟩,
-      hregW⟩
+      exact (h.historyRegular.isRegularData hn₁ (h.δ_mono n hk) f hold
+        (by rwa [Function.update_self])).mono hδε
+  exact ⟨Vn, hVa, hold, hχ, hT, W, hW,
+    ⟨⟨hW ▸ ℓ.unionSites_enlarge_subset_stepSupport σ.region, h.ε_le n hk, h.le_c₈ n hk,
+      h.tailBound_le n hk, h.usesMeanTransports⟩, hregW⟩⟩
+
+end OldTestsAlongSteps
+
+/-- **The top layer of the backgrounds after the steps** (Core, the proof of
+`prop:history-regular`(ii), "the top layer", from `lem:old-tests`(ii)): under the hypotheses of
+`lem:old-tests` at every step with `ε̂ = δ_n` (`OldTestsAlongSteps`), the background after a step
+from `n` has `A_{n+1}(U) ≤ 2 B₃ ε_{n+1}` at the plaquettes of `W⁺` in its layer `n + 1`
+(`HistoryNumbers.StepTopLayer`).
+
+The support of `lem:old-tests` is that of the step, `W(Ω_{n+1}) ⊇ W⁺` (`Label.stepSupport`), on
+which the hypotheses of the lemma hold (`OldTestsAlongSteps.exists_oldTestsRegular`). -/
+theorem stepTopLayer {O : OldTestsConstants} {δ : ℕ → ℝ} (h : c.OldTestsAlongSteps O δ) :
+    c.historyNumbers.StepTopLayer fun m ↦ 2 * c.minimiser.B₃ * (c.ε m).toReal := by
+  intro n ℓ f hk σ hLR V hV _ x μ ν _ hx hsc
+  obtain ⟨Vn, hVa, -, -, hT, W, hW, hOR⟩ := h.exists_oldTestsRegular f hk σ hLR hV
+  have hn := h.oldTestsNumbers n hk
   have hxΩ : plaqCorners x μ ν ⊆ (ℓ.step σ hLR).toDomainSeq.Ω (n + 1) := fun z hz ↦
     (DomainSeq.mem_toDomSeq_Ω _).1 ((Blocks.DomSeq.mem_iff _ z (n + 1)).2 (hsc z hz))
-  have hb := hS.plaqDev_backgroundField_step_le hO h𝔱 W hn hT hOR
-    ⟨fun j hj b hb _ _ ↦ hVa j hj b hb⟩
+  have hb := (h.minimiserSetting hk).plaqDev_backgroundField_step_le h.isOldTestsConstants
+    h.usesMeanTransports W hn hT hOR ⟨fun j hj b hb _ _ ↦ hVa j hj b hb⟩
     (hW ▸ ℓ.supportPlus_step_subset_stepSupport (hn.fifty_le_R.trans' (by norm_num)) σ) hx hxΩ
   have hs : (C.toScales.spacing 0 / C.toScales.spacing (n + 1)) ^ 2 * ((C.L : ℝ) ^ 2) ^ (n + 1) =
       1 :=

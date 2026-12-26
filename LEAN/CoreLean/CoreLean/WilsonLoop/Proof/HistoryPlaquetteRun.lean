@@ -277,6 +277,37 @@ theorem MinimiserConstants.isHistoryInductionConstants_of_increment {r : ℝ} {L
     (fun m j _ ↦ S.historyInductionBound_mono 𝔇 hC₃₄ le_rfl m.le_succ j)
     fun _ hm j _ ↦ S.historyInductionBound_mono 𝔇 hC₃₄ hm (Nat.succ_le_succ hm) j
 
+/-- **The hypotheses of `lem:old-tests` along the steps of a run** (Core, the proof of
+`prop:history-regular`(ii): "the hypotheses of `lem:old-tests` hold for `V_n` with `ε̂ = δ̄_n`"):
+for run data whose numbers `K` satisfy `thm:minimiser`, whose data with a history are regular in
+the layers with the constants `δ̄_j` (`IsHistoryRegularConstants`, the part (i)), and which satisfy
+the hypotheses of the proposition with `c_h ≤ c₈`, the hypotheses of `lem:old-tests` hold at every
+step with `ε̂ = δ̄_n` (`DensityConstants.OldTestsAlongSteps`): `ε_n ≤ δ̄_n` and `δ̄` increases
+(`lem:cascade-factor`(i)), `δ̄_n ≤ ε̄_n ≤ c_h ≤ c₈` and the tail bound (`eq:join-room`). -/
+theorem MinimiserConstants.IsMinimalOrbit.oldTestsAlongSteps {r : ℝ} {hr : G.IsLogRadius r}
+    {hG : G.LieInput} {L : ℕ} {K : MinimiserConstants G r L} (hK : K.IsMinimalOrbit hr hG)
+    {Hc : HistoryPlaquetteConstants} {PC : ParameterConstants L} {S : PC.TubeSetting}
+    {𝔇 : RunData S.cubeSystem G}
+    (hK' : (⟨𝔇.c.r, 𝔇.c.minimiser⟩ : Σ r, MinimiserConstants G r L) = ⟨r, K⟩)
+    (hHr : K.IsHistoryRegularConstants 𝔇.c.eMc 𝔇.O Hc.toHistoryRegularConstants)
+    (hR : S.IsRunData 𝔇) (hn : S.IsHistoryPlaquetteNumbers 𝔇 Hc) (hc₈ : Hc.ch ≤ 𝔇.O.c₈) :
+    𝔇.c.OldTestsAlongSteps 𝔇.O 𝔇.δ where
+  isMinimalOrbit :=
+    MinimiserConstants.of_sigma_eq (p := fun _ hr K ↦ K.IsMinimalOrbit hr hG) hK' hK _
+  isOldTestsConstants := hR.isOldTestsConstants
+  usesMeanTransports := hn.usesMeanTransports
+  oldTestsNumbers := hn.oldTestsNumbers
+  historyRegular := hHr S 𝔇 hK' rfl rfl hR hn.toIsHistoryRegularNumbers
+  δ_mono _ _ _ hj := hn.δ_le hR hj
+  ε_le n _ := by rw [hR.δ_eq]; exact hR.ε_le_ofReal_cascadeThreshold n
+  le_c₈ n hk := by
+    -- `δ̄_n ≤ ε̄_n ≤ c_h ≤ c₈`
+    rw [hR.δ_eq]
+    exact ((AdmissibleConstants.cascadeThreshold_le_cascadeBackgroundThreshold PC.odd_L.pos
+      (S.ref_pos n) (one_le_two.trans (S.two_le_log_ref n))).trans
+        (hn.join_room_one n hk.le)).trans hc₈
+  tailBound_le n hk := hn.join_room_two n hk
+
 /-- **The lower layers at a step and the first step, along the runs** (Core, the proof of
 `prop:history-regular`(ii), "a step from an order `n ≥ 1`" and "the first step", with
 `lem:step-plaquettes`): for a compact connected group and `L ≥ 28`, the numbers `K` of
@@ -343,21 +374,11 @@ theorem MinimiserConstants.eventually_stepTopLayer
               𝔇.c.historyNumbers.StepTopLayer fun m ↦ 2 * K.B₃ * (𝔇.c.ε m).toReal := by
   filter_upwards [MinimiserConstants.eventually_isMinimalOrbit]
     with K hK eMc O _ ch hch hc₈ C₃₄ C₃₅ Hr hHr PC S 𝔇 hK' he hO hR hn
-  have hKm : 𝔇.c.minimiser.IsMinimalOrbit 𝔇.c.hr 𝔇.c.hG :=
-    MinimiserConstants.of_sigma_eq (p := fun _ hr K ↦ K.IsMinimalOrbit hr hG) hK' hK _
   have hB : 𝔇.c.minimiser.B₃ = K.B₃ :=
     MinimiserConstants.of_sigma_eq (p := fun _ _ K' ↦ K'.B₃ = K.B₃) hK' (hr' := hr) rfl 𝔇.c.hr
   subst he hO
   rw [← hB]
-  refine 𝔇.c.stepTopLayer hKm hR.isOldTestsConstants hn.usesMeanTransports hn.oldTestsNumbers
-    (hHr S 𝔇 hK' rfl rfl hR hn.toIsHistoryRegularNumbers) (fun _ _ _ hj ↦ hn.δ_le hR hj)
-    (fun n _ ↦ by rw [hR.δ_eq]; exact hR.ε_le_ofReal_cascadeThreshold n) (fun n hk ↦ ?_)
-    (fun n hk ↦ hn.join_room_two n hk)
-  -- `δ̄_n ≤ ε̄_n ≤ c_h ≤ c₈`
-  rw [hR.δ_eq]
-  exact ((AdmissibleConstants.cascadeThreshold_le_cascadeBackgroundThreshold PC.odd_L.pos
-    (S.ref_pos n) (one_le_two.trans (S.two_le_log_ref n))).trans
-      (hn.join_room_one n hk.le)).trans hc₈
+  exact 𝔇.c.stepTopLayer (hK.oldTestsAlongSteps hK' hHr hR hn hc₈)
 
 /-- **A step keeps the bound `eq:history-induction`** (Core, the proof of
 `prop:history-regular`(ii), with `lem:step-plaquettes` and `lem:old-tests`(ii)): for a compact
