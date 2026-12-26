@@ -262,8 +262,8 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : CubeSystem}
 
 /-- **Where the tests of a step pass, the cubes of `𝗌_{n+1}` in `Ω^{∼2}_{n+1}` are tested cubes**
 (Core, the first paragraph of the proof of `lem:old-tests`(i)), in the setting of `thm:minimiser`,
-at numbers of the lemma with `(5/4) c₈ ≤ c₂`, the threshold of `prop:regular-averages`(ii), which
-does not depend on `L` (`regAvgUniformConst`).
+at numbers of the lemma with `(5/4) c₈ ≤ c₂ᵘ`, the threshold `regAvgUniformConst G r` of
+`prop:regular-averages`(ii), which does not depend on `L`.
 
 * The factors of the two tests at the cube do not vanish, which gives the bounds of
   `f_{□''}(V_{n+1})` and the deviation (`softProduct_ne_zero_iff`), with `(1 + κ_s) 2 ϑ_n ≤ 3 ϑ_n`.
@@ -331,7 +331,7 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : �
 (`HistoryTests.StepTestsPass.testedCube`), in the form of the parts of `lem:old-tests`: for every
 large block size `M_c = L^{eMc}`, at all small numbers `O` (a small `c₈`), for the tests of every
 cube system with the numbers `K` and `M_c`.  The bound is `R₂ M₁ ≤ M_c`, and the numbers are those
-with `(5/4) c₈ ≤ c₂`. -/
+with `(5/4) c₈ ≤ c₂ᵘ`. -/
 theorem IsMinimalOrbit.eventually_testedCube (hK : K.IsMinimalOrbit hr hG) :
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →

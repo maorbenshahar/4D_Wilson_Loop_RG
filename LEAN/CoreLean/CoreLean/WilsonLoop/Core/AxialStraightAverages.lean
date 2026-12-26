@@ -95,8 +95,7 @@ has `‖M^i(U)(b) - 1‖ ≤ C_ax α₀`, and a bond from `B¹(ỹ)` to `B¹(ỹ
   `TransportRule.chainStep_centre_self` next to `TransportRule.chainStep_of_lt`
   (`Core/AxialGauge.lean`); `plaqDev_fieldAverage_le_two_mul_pow_of_le` next to
   `plaqDev_fieldAverage_le_two_mul_of_le_uniform` (`Core/RegularAveragesUniform.lean`); and the
-  lemmas
-  `fieldAverage_straightExt_*`, `fieldAverage_succ_straightExt_*` next to
+  lemmas `fieldAverage_straightExt_*`, `fieldAverage_succ_straightExt_*` next to
   `fieldAverage_straightExt` (`Core/StraightAverages.lean`, with `Scales.cubeOf_cellsOn` of
   `Core/StraightPlaquettes.lean`).
 

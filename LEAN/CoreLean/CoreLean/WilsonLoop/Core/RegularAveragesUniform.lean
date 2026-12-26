@@ -67,7 +67,7 @@ variable (G)
 `min {r_G/(8√N), c_*/2, 1/(4C₀)}`, with the constant `c_* = regAvgConst G` of
 `prop:regular-averages`(i) and `C₀ = 2²⁷ N`, for a number `r` in the role of `r_G`.  It is the
 Core's `c₂ = min {α_M, c_*/2, 1/(4C₀)}` (`regAvgSmallConst`) with `α_M = r_G/(8√N L²)` replaced by
-`r_G/(8√N)`, and depends on `G` and `r_G` only.
+`r_G/(8√N)`, and depends on `G` and `r_G` only.  We write `c₂ᵘ` for it in prose.
 
 The term `r_G/(8√N)` is there because `regAvgConst G` is the unspecified witness of upstream's
 `regular_averages_i_G`, not the Core's `c_* = r_G/(2¹⁴√N)`; with the Core's `c_*` it would be

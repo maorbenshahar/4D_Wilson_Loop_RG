@@ -31,9 +31,10 @@ them from the parameters of `thm:minimiser`.
 
 The Core uses `c₁₀ ≤ c₂ / 3` from the proof of `prop:box-general`. Here we apply
 `prop:regular-averages`(ii) with the smaller of the test bound and the regularity constant
-`a^v_0` of the constraint set. Both bounds apply on the top domain. The inequality
-`a^v_0 ≤ c₂` is `MinimiserConstants.a₀v_le_regAvgSmallConst` from `thm:minimiser`,
-implied by the Core's `a^v_0 ≤ L⁻² c'₄`.
+`a^v_0` of the constraint set. Both bounds apply on the top domain. `ParameterBounds` asks only
+the `L`-free bound `a^v_0 ≤ c₂ᵘ = regAvgUniformConst G r` of (ii); at the numbers of
+`thm:minimiser` it follows from `a^v_0 ≤ c₂` (`MinimiserConstants.a₀v_le_regAvgSmallConst`, implied
+by the Core's `a^v_0 ≤ L⁻² c'₄`) and `c₂ ≤ c₂ᵘ` (`regAvgSmallConst_le_regAvgUniformConst`).
 
 ## References
 
@@ -115,7 +116,9 @@ structure CubeTestParams.ParameterBounds (P : CubeTestParams C G) : Prop where
 
 /-- **The parameters of the two tests at the numbers of `thm:minimiser`** (Core,
 `prop:box-background`(i)). The layer condition gives `M₁ ≤ M_c`. The regularity constant
-`a^v_0` is positive and at most the constant `c₂` of `prop:regular-averages`(ii). -/
+`a^v_0` is positive and at most `regAvgUniformConst G r`, the `L`-free threshold of
+`prop:regular-averages`(ii), since `a^v_0 ≤ c₂` (`MinimiserConstants.a₀v_le_regAvgSmallConst`) and
+`c₂ ≤ regAvgUniformConst G r` (`regAvgSmallConst_le_regAvgUniformConst`). -/
 theorem MinimiserConstants.parameterBounds_cubeTestParams {r : ℝ} {L : ℕ}
     (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput)
     {eMc : ℕ} {heMc : eMc ≤ C.mT} (hL : C.L = L) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc)

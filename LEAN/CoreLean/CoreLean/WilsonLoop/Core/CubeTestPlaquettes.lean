@@ -49,7 +49,7 @@ whose blocks lie in `□''^∼` are therefore at most `2 (1 + κ_s) ε_{n+1}`"),
   `fieldAverage_extend_eq_of_mem_cubeConstraintSet_of_le`: so it is on the bonds in `□^{∼l}`,
   `(4 - l) R_j ≥ 20`, for any continuation off `□^{∼4}`.
 * `CoreLean.WilsonLoop.plaqDev_le_two_mul_of_cubeTest_le`: **`prop:regular-averages`(ii) at the
-  minimiser of a cube**. For `0 ≤ a^v_0 ≤ c₂` the bound `f_□(V_j) ≤ α` gives `2α` on the
+  minimiser of a cube**. For `0 ≤ a^v_0 ≤ c₂ᵘ` the bound `f_□(V_j) ≤ α` gives `2α` on the
   plaquettes of `V_j` with corners in `□^∼`. The variant
   `plaqDev_le_two_mul_of_cubeTest_le_of_small` also accepts the smallness of `α` alone.
 * `CoreLean.WilsonLoop.CubeSystem.exists_mem_inner_bondsWithin_cubeSupport`: a bond of `𝖻(Ω)` lies
@@ -68,9 +68,9 @@ whose blocks lie in `□''^∼` are therefore at most `2 (1 + κ_s) ε_{n+1}`"),
   `(4 - l) M₂ R_j a_j` from the complement of `□^{∼4}`, and the depth of `Ω_j` is at most
   `20 M_c a_j` (`minimalDepth_le_twenty_mul`) for `M₁ ≤ M_c`. For `M_c ≤ M₂` and `l = 1` it
   suffices that `R_j ≥ 7`. The Core has `R_j ≥ 50` at the steps (`lem:old-tests`).
-* **The constant `c₂`.**  Only `prop:regular-averages`(ii) is used here, at the order of the
-  cube, so the smallness is against `regAvgUniformConst G r`, which does not depend on `L` and
-  is at least the Core's `c₂` (`regAvgSmallConst_le_regAvgUniformConst`).
+* **The constant `c₂ᵘ`.**  Only `prop:regular-averages`(ii) is used here, at the order of the
+  cube, so the smallness is against `c₂ᵘ = regAvgUniformConst G r`, which does not depend on `L`
+  and is at least the Core's `c₂` (`regAvgSmallConst_le_regAvgUniformConst`).
 
 ## References
 
@@ -410,7 +410,7 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {hr : 
 /-- **The test bounds the data of the top layer** (Core, `prop:box-background`(i),
 `prop:regular-averages`(ii)). For any field in the constraint set with data from a straight
 extension, the fine plaquettes on `T` also satisfy the bound of `def:regular-fields`(i).
-Thus the test bound `α` itself need not be smaller than `c₂`. -/
+Thus the test bound `α` itself need not be smaller than `c₂ᵘ`. -/
 theorem plaqDev_le_two_mul_of_mem_constraintSet {e R : ℕ} {he : e ≤ C.mT}
     {D : DomainSeq C.toScales e he R} {Z T : Finset (Site C.size)} {hn : n ≤ C.k}
     {V : GField G (C.cellNum n)} {U : SupportField G Z} {hG : G.LieInput} {a α : ℝ}
@@ -431,8 +431,8 @@ variable {eMc M₁ : ℕ} {heMc : eMc ≤ C.mT} {j : ℕ} {hj : j ≤ C.k}
   {c : (C.s j hj).Idx} {hG : G.LieInput} {a₀v a₁v : ℝ}
 
 /-- **The plaquettes of `V_j` near a tested cube** (Core, `prop:regular-averages`(ii)).
-In `lem:old-tests`(i) the test threshold `α` is at most `c₂`. In `prop:box-background`(i) the
-regularity bound `a^v_0` of `thm:minimiser` is at most `c₂`. Either suffices for the average
+In `lem:old-tests`(i) the test threshold `α` is at most `c₂ᵘ`. In `prop:box-background`(i) the
+regularity bound `a^v_0` of `thm:minimiser` is at most `c₂ᵘ`. Either suffices for the average
 of a minimiser on the cube, which agrees with `V_j` on the bonds of the plaquette. -/
 theorem plaqDev_le_two_mul_of_cubeTest_le_of_small
     (hM₁ : M₁ ≤ C.L ^ eMc) (hM₂ : eMc ≤ C.eM₂)
@@ -455,7 +455,7 @@ theorem plaqDev_le_two_mul_of_cubeTest_le_of_small
       (hφ.trans h) hp
 
 /-- **The plaquettes around a cube at the numbers of the minimiser** (Core,
-`prop:box-background`(i)). For `0 ≤ a^v_0 ≤ c₂` the fine plaquettes satisfy the smaller of
+`prop:box-background`(i)). For `0 ≤ a^v_0 ≤ c₂ᵘ` the fine plaquettes satisfy the smaller of
 `α` and `a^v_0` in the units of order `j`, so `prop:regular-averages`(ii) gives `2α`. -/
 theorem plaqDev_le_two_mul_of_cubeTest_le (hM₁ : M₁ ≤ C.L ^ eMc) (hM₂ : eMc ≤ C.eM₂)
     (hR : 7 ≤ C.R j) {V : GField G (C.cellNum j)} {α : ℝ} (hα : 0 ≤ α)

@@ -36,7 +36,7 @@ of `□''` the plaquette of `V_{n+1}` is at most `2 (1 + κ_s) ε_{n+1} ≤ 2 L�
   `HistoryTests.plaqDev_stepAverage_le_of_mem_layerPlaquettes`: so are the plaquettes of the data
   of the layer `n + 1` of the sequence of the step.
 * `CoreLean.WilsonLoop.OldTestsConstants.newDataRegular_of_c₈_le`: the first assertion of (ii)
-  (`OldTestsConstants.NewDataRegular`) at numbers with `(5/4) c₈ ≤ c₂`.
+  (`OldTestsConstants.NewDataRegular`) at numbers with `(5/4) c₈ ≤ c₂ᵘ`.
 * `CoreLean.WilsonLoop.MinimiserConstants.eventually_newDataRegular`: it holds at all small
   numbers, for every large block size `M_c`.
 
@@ -47,14 +47,15 @@ of `□''` the plaquette of `V_{n+1}` is at most `2 (1 + κ_s) ε_{n+1} ≤ 2 L�
   over all the minimisers of its problem, and any minimiser gives the bound
   (`plaqDev_le_two_mul_of_cubeTest_le_of_small`). So `eventually_newDataRegular` takes numbers
   `K` of `thm:minimiser` for the numbers `M₁`, `a^v_0`, `a^v_1` of the tests, not the theorem.
-* **The numbers.**  `prop:regular-averages`(ii) asks `(1 + κ_s) ε_{n+1} ≤ c₂`; by
-  `ε_{n+1} ≤ 2 ε_n ≤ c₈` and `κ_s ≤ ¼` this is `(5/4) c₈ ≤ c₂`, one of the inequalities "which are
+* **The numbers.**  `prop:regular-averages`(ii) asks `(1 + κ_s) ε_{n+1} ≤ c₂ᵘ`; by
+  `ε_{n+1} ≤ 2 ε_n ≤ c₈` and `κ_s ≤ ¼` this is `(5/4) c₈ ≤ c₂ᵘ`, one of the inequalities "which are
   used" for which the Core takes `c₈` small.  The block size `M_c ≥ M₁` places `□''^∼` in the top
   domain of the minimal sequence of `□''^{∼4}` (`cubeSupport_subset_cubeSeq_Ω`), with `M_c ≤ M₂`
   and `R_{n+1} ≥ 50` of the hypotheses of the lemma.
-* **`c₂` does not depend on `L`.**  Only `prop:regular-averages`(ii) is used, so `c₂` is taken to
-  be `regAvgUniformConst G r`, which is at least the Core's `c₂`
-  (`regAvgSmallConst_le_regAvgUniformConst`): the smallness of `c₈` asked here is uniform in `L`.
+* **`c₂ᵘ` in place of `c₂`.**  Only `prop:regular-averages`(ii) is used, so the Core's threshold
+  `c₂` is replaced by `c₂ᵘ = regAvgUniformConst G r`, which does not depend on `L` and is at least
+  `c₂` (`regAvgSmallConst_le_regAvgUniformConst`): the smallness of `c₈` asked here is uniform in
+  `L`.
 
 ## References
 
@@ -120,7 +121,7 @@ theorem ofReal_one_add_κs_mul (hκ : 0 ≤ H.κs) {t : ℝ≥0∞} (ht : t ≠ 
 `U'' = U_{n+1,□''}(V_{n+1})`): if the plaquette tests of a step on a set `X` do not vanish at
 `V_n`, then for a cube `□''` of `𝗌_{n+1}` in `X` and a plaquette `p'` of `T^{(n+1)}` with its
 corners in `□''^∼`, `|V_{n+1}(∂p') - 1| ≤ 2 (1 + κ_s) ε_{n+1}`, where `V_{n+1} = M(V_n)`. This is
-`CubeTestParams.plaqDev_le_of_testProduct_ne_zero` with `(1 + κ_s) ε_{n+1} ≤ c₂`. -/
+`CubeTestParams.plaqDev_le_of_testProduct_ne_zero` with `(1 + κ_s) ε_{n+1} ≤ c₂ᵘ`. -/
 theorem plaqDev_stepAverage_le_of_plaquetteTestProduct_ne_zero
     (hM₁ : H.cubeTest.M₁ ≤ C.L ^ H.cubeTest.eMc) (hM₂ : H.cubeTest.eMc ≤ C.eM₂)
     (hR : 20 ≤ C.R (n + 1)) (hκ : 0 < H.κs) (hε₀ : H.ε (n + 1) ≠ 0) (hε : H.ε (n + 1) ≠ ⊤)
@@ -184,11 +185,11 @@ namespace OldTestsConstants
 variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : CubeSystem}
   {H : HistoryTests C G} {O : OldTestsConstants}
 
-/-- **`lem:old-tests`(ii), first assertion, at numbers with `(5/4) c₈ ≤ c₂`** (Core, the proof of
+/-- **`lem:old-tests`(ii), first assertion, at numbers with `(5/4) c₈ ≤ c₂ᵘ`** (Core, the proof of
 (ii), "The data"): for tests whose numbers have `M₁ ≤ M_c`, and numbers `O` of the lemma with
-`(5/4) c₈ ≤ c₂` (`regAvgUniformConst`), the data of the new sequence of every step are regular with
-the constant `ε'` on `W` (`OldTestsConstants.NewDataRegular`), wherever the data of the label with
-`V_n` are and the plaquette tests of `def:step-regions`(i) on `Ω^{∼2}_{n+1}` do not vanish.
+`(5/4) c₈ ≤ c₂ᵘ` (`regAvgUniformConst`), the data of the new sequence of every step are regular
+with the constant `ε'` on `W` (`OldTestsConstants.NewDataRegular`), wherever the data of the label
+with `V_n` are and the plaquette tests of `def:step-regions`(i) on `Ω^{∼2}_{n+1}` do not vanish.
 
 The layers up to `n` are those of the label (`Label.isRegularData_stepSeq_afterStep`).  A
 plaquette of the data of the layer `n + 1` has a corner `z` in `Ω_{n+1}`, whose cube `□''` of
@@ -196,7 +197,7 @@ plaquette of the data of the layer `n + 1` has a corner `z` in `Ω_{n+1}`, whose
 the corners of the plaquette in `□''^∼` (`CubeSystem.plaqCornerSites_subset_cubeSupport_cubeOf`),
 so that the plaquette is at most `2 (1 + κ_s) ε_{n+1}`
 (`HistoryTests.plaqDev_stepAverage_le_of_plaquetteTestProduct_ne_zero`, with
-`(1 + κ_s) ε_{n+1} ≤ (5/4) c₈ ≤ c₂`), which is at most `ε'`
+`(1 + κ_s) ε_{n+1} ≤ (5/4) c₈ ≤ c₂ᵘ`), which is at most `ε'`
 (`OldTestsParams.two_mul_ε_succ_le_newDataConstant`). -/
 theorem newDataRegular_of_c₈_le (hM₁ : H.cubeTest.M₁ ≤ C.L ^ H.cubeTest.eMc)
     (hc : 5 / 4 * O.c₈ ≤ regAvgUniformConst G H.cubeTest.r) (eM₁ R₂ : ℕ) :
@@ -225,7 +226,7 @@ every cube system with the numbers `K` and `M_c`, the data of the new sequence o
 regular with the constant `ε' = 2 L² (1 + κ_s) ε̂` on `W`, where the plaquette tests of the step do
 not vanish and the data of the label are regular (`OldTestsConstants.NewDataRegular`).
 
-The bound is `M_c ≥ M₁`, and the numbers are those with `(5/4) c₈ ≤ c₂`
+The bound is `M_c ≥ M₁`, and the numbers are those with `(5/4) c₈ ≤ c₂ᵘ`
 (`OldTestsConstants.newDataRegular_of_c₈_le`): the assertion reads neither `C₁₂` nor `δ₂`.  It
 does not use `thm:minimiser` (`K.IsMinimalOrbit`): the numbers `K` enter through the tests only. -/
 theorem eventually_newDataRegular (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
