@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.BlockWeightedAction
 public import CoreLean.WilsonLoop.Core.BoxFreeBonds
 public import CoreLean.WilsonLoop.Core.DeviationLower
 public import CoreLean.WilsonLoop.Core.FinerGeometry
+public import CoreLean.WilsonLoop.Core.TorusMovedBackground
 
 /-!
 # The plaquettes outside the neighbourhood of a failed deviation test
@@ -28,18 +29,19 @@ segment from `0` to the coordinates `B'` one bond of `𝖻(𝒪)` at a time,
 * `CoreLean.WilsonLoop.HistoryTests.DeviationTestSetting.hs_plaq_deviationBackground_le`: the
   plaquettes of `Ũ` based in a cell of the layer `j`, `thm:minimiser`(i).
 * `CoreLean.WilsonLoop.HistoryTests.exists_abs_regionAction_compl_sub_le`: the bound of the
-  plaquettes outside `N`, for the rates `δ₂` of `lem:localised-background` at most the rate of
-  `thm:background-field`(iv).
+  plaquettes outside `N`, for numbers `Kd` of `thm:background-field` and the rates `δ₂` of
+  `lem:localised-background` at most the rate `Kd.δ₂`.
 
 ## Implementation notes
 
 * **The rate.**  The Core has one rate `δ₂`, that of `thm:background-field`, which
-  `lem:localised-background` uses too.  Here the rate of the statement is the field `Q.δ₂` of the
-  numbers of `lem:localised-background` (`LocalisedBackgroundConstants`), which are existential and
-  may be lowered (`IsLocalisedBackgroundConstants.withδ₂`) but are not tied to the rate of
-  `thm:background-field`(iv).  The bound decays like the derivative of the background field, so it
-  is stated for `Q.δ₂` at most that rate, as `lem:old-tests` is (`OldTestsConstants.δ₂`); at
-  `Q.δ₂ = δ` it is the Core's statement.  An arbitrary `Q.δ₂` was over-general.
+  `lem:localised-background` uses too.  The statements take numbers `Kd` for which
+  `thm:background-field` holds (`BackgroundFieldNumbers.IsTorusBackgroundField`); their field
+  `Kd.δ₂` is the rate.  The numbers `Q` of `lem:localised-background`
+  (`LocalisedBackgroundConstants`) carry a rate `Q.δ₂` of their own, which may be lowered
+  (`IsLocalisedBackgroundConstants.withδ₂`); the bound holds for `Q.δ₂ ≤ Kd.δ₂`, and for a larger
+  `Q.δ₂` it does not follow, since the action outside `N` decays only like the derivative of the
+  background field.  At `Q.δ₂ = Kd.δ₂` it is the Core's statement.
 * **The distance.**  By `prop:action-fluctuation` the field `𝓗` is that of `thm:background-field`
   at the base `Ũ` for the old sequence `Σ_1 ⊃ ⋯ ⊃ Σ_n`, so `h(y)` is read with the weighted
   distance and the cells of `Σ_1 ⊃ ⋯ ⊃ Σ_n` (`D.truncate n`), with which `N` is defined
@@ -49,7 +51,7 @@ segment from `0` to the coordinates `B'` one bond of `𝖻(𝒪)` at a time,
   units of `Σ_1 ⊃ ⋯ ⊃ Σ_n`, not a constant.
 * **The block size.**  `thm:background-field` holds for a connected group and a block size
   `M ≥ M_c` (`exists_isBackgroundFieldOn`), the Core's standing assumptions (`sec:small-field`,
-  `def:block-size`); the statements here take both.
+  `def:block-size`); the statements here take both, `M_c` that of the numbers `Kd`.
 * **The plaquettes.**  A plaquette based in a cell of the layer `j` has its corners in `Σ_{j-1}`,
   not always in `Σ_j`, so that `thm:minimiser`(i) bounds it by `L² B₃ ε'' (a₀/a_j)²`; the constant
   `C₄` carries the factor `L²` in its first term.
@@ -247,13 +249,15 @@ variable (hr : G.IsLogRadius r) (hG : G.LieInput)
 
 /-- **The configuration `U` is a gauge transform of a move of `Ũ`, with the bounds of
 `thm:background-field`(iv)** (Core, the proof of `lem:deviation-test-action`, "The plaquettes
-outside `N`"): for a connected group there are numbers `B₆ ≥ 0`, `δ > 0` and a block size `M_c`,
-depending on `L` and `G` only, and for the numbers `K`, `Q` an upper bound `b₀ > 0` on `b_⋆`, such
-that in the setting of the lemma with a block size `M ≥ M_c`, if
+outside `N`"): for a connected group there is a factor `A ≥ 0`, depending on `N` only, such that
+for all numbers `Kd` of `thm:background-field` with the block size `M_c` (`IsTorusBackgroundField`)
+and the numbers `K`, `Q` there is an upper bound `b₀ > 0` on `b_⋆` such that in the setting of the
+lemma with a block size `M ≥ M_c`, if
 `‖V_n(b) V^{(n)}(b)⁻¹ - id‖ ≤ b_⋆/2` on `𝖻(𝒪)` (`exists_bondsDeviation_le`), then
 `U = (e^{ia₀𝓗}Ũ)^u` for a form `𝓗` and a gauge transformation `u`, and at a site `x` of the block
 of the point `y` of the layer `j` of `Σ_1 ⊃ ⋯ ⊃ Σ_n`,
-`a_j ‖𝓗(x)‖ + a_j² ‖(∇_Ũ 𝓗)(x)‖ ≤ h(y) = B₆ b_⋆ ∑_{c' ∈ 𝖻(𝒪)} e^{-δ d(y, c'_-)}`.
+`a_j ‖𝓗(x)‖ + a_j² ‖(∇_Ũ 𝓗)(x)‖ ≤ h(y) = A B₆ b_⋆ ∑_{c' ∈ 𝖻(𝒪)} e^{-δ₂ d(y, c'_-)}`, with the
+constant `B₆ = Kd.B₆` and the rate `δ₂ = Kd.δ₂`.
 
 The Core: by `prop:action-fluctuation`, `U` and `e^{ia₀𝓗(𝔟)}Ũ` are minimal configurations of the
 same data, `𝓗(𝔟)` the field of `thm:background-field` at the base `Ũ` with the constraint field
@@ -261,13 +265,17 @@ same data, `𝓗(𝔟)` the field of `thm:background-field` at the base `Ũ` wit
 in one orbit of the gauge transformations (`thm:minimiser`(ii)).  The bound is
 `thm:background-field`(iv) integrated along the segment from `0` to `B'`, one bond of `𝖻(𝒪)` at a
 time.  The weighted distance is that of `Σ_1 ⊃ ⋯ ⊃ Σ_n`, not that of `𝒮` (see the module
-docstring).  The connectedness of the group and the block size `M ≥ M_c` are the hypotheses of
-`thm:background-field` (`exists_isBackgroundFieldOn`, `exists_backgroundField_isMinimal`).
+docstring); it is upstream's distance of `eq:background-derivative` (`DomainSeq.siteDist`), so the
+rate is that of `Kd`.  The factor `A` absorbs the conventions of the norms of the matrices and of
+the derivative, which differ from upstream's (`RetainedBackgroundDerivativeBounds`) by factors
+depending on `N` only; the Core has `A = 1`.  The connectedness of the group and the block size
+`M ≥ M_c` are the hypotheses of `thm:background-field`.
 
 This step is to be derived from `prop:action-fluctuation`, stated as its own theorem, and
 `thm:background-field`(iv) (`exists_isBackgroundFieldOn`). -/
 theorem exists_deviationBackground_move [ConnectedSpace G.carrier] :
-    ∃ B₆ ≥ (0 : ℝ), ∃ δ > (0 : ℝ), ∃ Mc : ℕ, ∀ (K : MinimiserConstants G r L)
+    ∃ A ≥ (0 : ℝ), ∀ (βb : ℝ) (Kd : BackgroundFieldNumbers) (Mc : ℕ),
+      Kd.IsTorusBackgroundField hG L βb Mc → ∀ (K : MinimiserConstants G r L)
       (Q : LocalisedBackgroundConstants), ∃ b₀ > (0 : ℝ),
       ∀ {C : CubeSystem} {H : HistoryTests C G} {eMc n : ℕ} {ℓ : Label C n} {hk : n < C.k}
       {a : ℝ} {P Q' : Finset (C.s (n + 1) hk).Idx} {c : (C.s (n + 1) hk).Idx}
@@ -285,20 +293,20 @@ theorem exists_deviationBackground_move [ConnectedSpace G.carrier] :
         ∀ x μ ν, C.spacing ((D.truncate n).toDomSeq.sc x) * ‖𝓗 μ x‖ +
           C.spacing ((D.truncate n).toDomSeq.sc x) ^ 2 * ‖Dfw (C.spacing 0 : ℂ)
             (H.deviationBackground hr hG K 𝒮 (U'.extend V'.background)).toConfig ν (𝓗 μ) x‖ ≤
-          B₆ * deviationBStar N L K.B₃ a *
-            ∑ b ∈ C.bondsMeeting n hk.le (deviationDomain hk c), Real.exp (-(δ *
+          A * Kd.B₆ * deviationBStar N L K.B₃ a *
+            ∑ b ∈ C.bondsMeeting n hk.le (deviationDomain hk c), Real.exp (-(Kd.δ₂ *
               (D.truncate n).siteDist (bc (D.truncate n).toDomSeq x)
                 ((C.cells n hk.le).centre b.2))) := by
   sorry
 
 /-- **The plaquettes outside `N`** (Core, the proof of `lem:deviation-test-action`): for a
-connected group there are a rate `δ > 0` (that of `thm:background-field`(iv)) and a block size
-`M_c`, depending on `L` and `G` only, and for the numbers `K` of the minimiser and `Q` of
-`lem:localised-background` with `Q.δ₂ ≤ δ`, numbers
-`C₄ = 360 B₆ c₁(½, δ₂)(√N L² B₃ + 80 B₆ c₁(½, δ₂))` and
-`b_outer = min(b₀, 1/(4096 B₆ c₁(½, δ₂) + 1)) > 0`, `b₀` the threshold of
-`exists_deviationBackground_move`, such that, in the setting of the lemma with a block size
-`M ≥ M_c` and the conditions of `eq:deviation-a-star` (`DeviationExplicitConstants`), if
+connected group, numbers `Kd` of `thm:background-field` with the block size `M_c`
+(`IsTorusBackgroundField`), and the numbers `K` of the minimiser and `Q` of
+`lem:localised-background` with `Q.δ₂ ≤ Kd.δ₂`, there are numbers
+`C₄ = 360 B₆ c₁(½, δ₂)(√N L² B₃ + 80 B₆ c₁(½, δ₂))`, with `B₆ = A Kd.B₆`, `A` the factor of
+`exists_deviationBackground_move`, and `b_outer = min(b₀, 1/(4096 B₆ c₁(½, δ₂) + 1)) > 0`, `b₀`
+the threshold of `exists_deviationBackground_move`, such that, in the setting of the lemma with a
+block size `M ≥ M_c` and the conditions of `eq:deviation-a-star` (`DeviationExplicitConstants`), if
 `‖V_n(b) V^{(n)}(b)⁻¹ - id‖ ≤ b_⋆/2` on `𝖻(𝒪)` (`exists_bondsDeviation_le`), then for every
 radius `ρ`, with the neighbourhood `N` of the radius `ρ`,
 `|A(1 - χ_N, U) - A(1 - χ_N, Ũ)| ≤ C₄ N_𝒪 e^{-½ δ₂ ρ} b_⋆²`.  The hypothesis
@@ -306,8 +314,9 @@ radius `ρ`, with the neighbourhood `N` of the radius `ρ`,
 and `b_outer` do not depend on `M`.
 
 The Core has one rate `δ₂`, that of `thm:background-field`, which `lem:localised-background` uses
-too; the statement takes the rates `Q.δ₂ ≤ δ`, and at `Q.δ₂ = δ` it is the Core's.  An arbitrary
-`Q.δ₂` was over-general: the bound cannot decay faster than the background field.  The factor `L²`
+too; here it is `Kd.δ₂`, and the statement takes the rates `Q.δ₂ ≤ Kd.δ₂`, at `Q.δ₂ = Kd.δ₂` the
+Core's.  For a larger `Q.δ₂` the bound does not follow: the action outside `N` decays only like
+the background field.  The factor `L²`
 in `C₄` (the Core has `√N B₃`) comes from the plaquettes of a cell of the layer `j` with a corner in
 `Σ_{j-1}` (`hs_plaq_deviationBackground_le`).
 
@@ -317,9 +326,10 @@ union of the blocks `Δ(y)` with `d(y, c'_-) ≥ ρ` for all `c' ∈ 𝖻(𝒪)`
 which `lem:weighted-action` applies (`norm_weightedAction_expMul_sub_le_blocks`) with
 `h(y) ≤ 4 B₆ c₁(½, δ₂) b_⋆` (`sum_exp_neg_siteDist_centre_le`), and `eq:summation`
 (`sum_sum_exp_neg_siteDist_le`) sums `h` over these blocks. -/
-theorem exists_abs_regionAction_compl_sub_le [ConnectedSpace G.carrier] :
-    ∃ δ > (0 : ℝ), ∃ Mc : ℕ, ∀ (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants),
-      Q.δ₂ ≤ δ → ∃ C₄, 0 ≤ C₄ ∧ ∃ bOuter > 0,
+theorem exists_abs_regionAction_compl_sub_le [ConnectedSpace G.carrier] (βb : ℝ)
+    (Kd : BackgroundFieldNumbers) (Mc : ℕ) (hKd : Kd.IsTorusBackgroundField hG L βb Mc)
+    (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants) (hQδ : Q.δ₂ ≤ Kd.δ₂) :
+      ∃ C₄, 0 ≤ C₄ ∧ ∃ bOuter > 0,
       ∀ {C : CubeSystem} {H : HistoryTests C G} {eMc n : ℕ} {ℓ : Label C n} {hk : n < C.k}
       {a : ℝ} {P Q' : Finset (C.s (n + 1) hk).Idx} {c : (C.s (n + 1) hk).Idx}
       {Vn : GField G (C.cellNum n)} {D : DomainSeq C.toScales C.eM C.eM_le_mT 27}
@@ -339,9 +349,11 @@ theorem exists_abs_regionAction_compl_sub_le [ConnectedSpace G.carrier] :
             (H.deviationBackground hr hG K 𝒮 (U'.extend V'.background)).toConfig| ≤
           C₄ * deviationBondCount L C.M (C.R (n + 1)) * Real.exp (-(Q.δ₂ / 2 * ρ)) *
             deviationBStar N L K.B₃ a ^ 2 := by
-  obtain ⟨B₆, hB₆, δ, hδ, Mc, hmove⟩ := exists_deviationBackground_move (L := L) hr hG
-  refine ⟨δ, hδ, Mc, fun K Q hQδ ↦ ?_⟩
-  obtain ⟨b₀, hb₀, hmv⟩ := hmove K Q
+  obtain ⟨A, hA, hmove⟩ := exists_deviationBackground_move (L := L) hr hG
+  obtain ⟨b₀, hb₀, hmv⟩ := hmove βb Kd Mc hKd K Q
+  have hB₆ : 0 ≤ A * Kd.B₆ := mul_nonneg hA Kd.B₆_nonneg
+  set B₆ := A * Kd.B₆
+  set δ := Kd.δ₂
   set c₁ := summationC1 L (1 / 2) Q.δ₂
   have hc₁ : 0 ≤ c₁ := summationC1_nonneg _ _ _
   have hB₃ := K.B₃_pos

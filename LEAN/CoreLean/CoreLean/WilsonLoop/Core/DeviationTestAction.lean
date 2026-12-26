@@ -48,10 +48,11 @@ gauge fixing (`eq:deviation-lower`) in `Core/DeviationLower.lean`, the plaquette
   formalised, and the statement quantifies a bound `M_c ≤ M` depending on `L` and `G` only, chosen
   with `γ₀`, as `DomainSeq.exists_unitLattice_positivity` does.  The group is connected
   (`[ConnectedSpace G.carrier]`) and `L ≥ 28` (`sec:small-field`), the Core's standing assumptions.
-* **The rate.**  The Core has one rate `δ₂`, that of `thm:background-field`; the numbers `Q` of
-  `lem:localised-background` carry a rate `Q.δ₂` of their own, and the statement takes those with
-  `Q.δ₂ ≤ δ`, `δ` the rate of `thm:background-field`(iv) (`exists_abs_regionAction_compl_sub_le`,
-  in `Core/DeviationOutsideAction.lean`).
+* **The rate.**  The Core has one rate `δ₂`, that of `thm:background-field`: here the field
+  `Kd.δ₂` of numbers `Kd` for which the theorem holds (`IsTorusBackgroundField`).  The numbers `Q`
+  of `lem:localised-background` carry a rate `Q.δ₂` of their own, and the statement takes those
+  with `Q.δ₂ ≤ Kd.δ₂` (`exists_abs_regionAction_compl_sub_le`, in
+  `Core/DeviationOutsideAction.lean`).
 * **The coordinates** `B̃(b) = (1/i) log(V_n(b) V^{(n)}(b)⁻¹)` are the series `bondLog`, which is
   `0` where it diverges, so that a bound on `‖B̃(b)‖` does not make `B̃(b)` a logarithm.  The
   steps after the coordinates take the closeness `‖V_n(b) V^{(n)}(b)⁻¹ - id‖ ≤ b_⋆/2 < 1` on
@@ -165,9 +166,10 @@ theorem exists_norm_bondLog_le :
 
 /-- **`lem:deviation-test-action`** (Core): there is a number `γ₀ > 0` (that of
 `thm:unit-lattice`(i)) and, for the numbers `K` of the minimiser and `Q` of
-`lem:localised-background` with the rate `Q.δ₂` at most a rate `δ > 0` (that of
-`thm:background-field`(iv)), a number `C₄ ≥ 0` and, for every block size `M = L^{eM} ≥ M_c`, `M_c`
-depending on `L` and `G` only (`def:block-size`), thresholds `T`
+`lem:localised-background` with the rate `Q.δ₂` at most the rate `Kd.δ₂` of numbers `Kd` of
+`thm:background-field` with a block size `M'_c` (`IsTorusBackgroundField`), a number `C₄ ≥ 0` and,
+for every block size `M = L^{eM} ≥ M_c, M'_c`, `M_c` depending on `L` and `G` only
+(`def:block-size`), thresholds `T`
 (`eq:deviation-a-star`), such that for every `a = a_⋆` with the conditions
 `DeviationActionConstants K Q T a`, in the setting of the lemma with the block size `M`
 (`DeviationTestSetting`: a term of a step, a cube `□' ∈ 𝖰` at which the deviation test fails,
@@ -184,16 +186,19 @@ with the nonnegativity of the actions and of the summands of `𝐆`, and the cho
 (`mul_exp_neg_deviationRadius_le`).
 
 The Core's single rate `δ₂` is the rate of `thm:background-field`, which `lem:localised-background`
-uses too; the statement takes the numbers `Q` with `Q.δ₂ ≤ δ`, `δ` chosen with `γ₀` and `M_c`, and
-keeps the radius `r_𝖰` at `Q.δ₂`.  At `Q.δ₂ = δ` it is the Core's statement; an arbitrary `Q.δ₂`
-was over-general, since the action outside `N` decays only like the background field
-(`exists_abs_regionAction_compl_sub_le`).  Callers may lower the rate of their numbers `Q`
-(`IsLocalisedBackgroundConstants.withδ₂`). -/
+uses too; here it is the field `Kd.δ₂` of the numbers `Kd` of `thm:background-field`, and the
+statement takes the numbers `Q` with `Q.δ₂ ≤ Kd.δ₂` and keeps the radius `r_𝖰` at `Q.δ₂`.  At
+`Q.δ₂ = Kd.δ₂` it is the Core's statement; for a larger `Q.δ₂` it does not follow, since the action
+outside `N` decays only like the background field (`exists_abs_regionAction_compl_sub_le`).
+Callers may lower the rate of their numbers `Q` (`IsLocalisedBackgroundConstants.withδ₂`), and
+numbers `Kd` exist for every bound on their rate (`MinimiserConstants.exists_isBackgroundFieldOn`).
+-/
 theorem exists_mul_sq_le_regionAction_add_gaugeFixingFunction [ConnectedSpace G.carrier]
     (hL : 28 ≤ L) :
-    ∃ γ₀ > 0, ∃ Mc : ℕ, ∃ δ > (0 : ℝ), ∀ (K : MinimiserConstants G r L)
-      (Q : LocalisedBackgroundConstants), Q.δ₂ ≤ δ →
-      ∃ C₄, 0 ≤ C₄ ∧ ∀ eM : ℕ, Mc ≤ L ^ eM → ∃ T : DeviationThresholds,
+    ∃ γ₀ > 0, ∃ Mc : ℕ, ∀ (βb : ℝ) (Kd : BackgroundFieldNumbers) (Mc' : ℕ),
+      Kd.IsTorusBackgroundField hG L βb Mc' → ∀ (K : MinimiserConstants G r L)
+      (Q : LocalisedBackgroundConstants), Q.δ₂ ≤ Kd.δ₂ →
+      ∃ C₄, 0 ≤ C₄ ∧ ∀ eM : ℕ, Mc ≤ L ^ eM → Mc' ≤ L ^ eM → ∃ T : DeviationThresholds,
       ∀ a, DeviationActionConstants K Q T a →
       ∀ {C : CubeSystem} {H : HistoryTests C G} {eMc n : ℕ} {ℓ : Label C n} {hk : n < C.k}
       {P Q' : Finset (C.s (n + 1) hk).Idx} {c : (C.s (n + 1) hk).Idx}
@@ -212,11 +217,11 @@ theorem exists_mul_sq_le_regionAction_add_gaugeFixingFunction [ConnectedSpace G.
               (deviationBStar N L K.B₃ a) (H.ϑ n).toReal))) Vn := by
   obtain ⟨η₀, hη₀, hcoord⟩ := exists_bondsDeviation_le hr hG
   obtain ⟨γ₀, hγ₀, Mc₁, hlow⟩ := exists_mul_deviationSq_le hr hG hL
-  obtain ⟨δ, hδ, Mc₂, hout⟩ := exists_abs_regionAction_compl_sub_le (L := L) hr hG
-  refine ⟨γ₀, hγ₀, max Mc₁ Mc₂, δ, hδ, fun K Q hQ ↦ ?_⟩
-  obtain ⟨C₄, hC₄, bOuter, hbO, hout⟩ := hout K Q hQ
-  refine ⟨C₄, hC₄, fun eM hM ↦ ?_⟩
-  obtain ⟨bLower, hbL, hlow⟩ := hlow K Q eM ((le_max_left _ _).trans hM)
+  refine ⟨γ₀, hγ₀, Mc₁, fun βb Kd Mc₂ hKd K Q hQ ↦ ?_⟩
+  obtain ⟨C₄, hC₄, bOuter, hbO, hout⟩ :=
+    exists_abs_regionAction_compl_sub_le hr hG βb Kd Mc₂ hKd K Q hQ
+  refine ⟨C₄, hC₄, fun eM hM hM' ↦ ?_⟩
+  obtain ⟨bLower, hbL, hlow⟩ := hlow K Q eM hM
   refine ⟨⟨η₀, bLower, bOuter, hη₀, hbL, hbO⟩,
     fun a ha {C H eMc n ℓ hk P Q' c Vn D V' U'} heM hS ↦ ?_⟩
   set ρ := deviationRadius N Q.δ₂ C₄ γ₀ (deviationBondCount L C.M (C.R (n + 1)))
@@ -228,7 +233,7 @@ theorem exists_mul_sq_le_regionAction_add_gaugeFixingFunction [ConnectedSpace G.
   have hlo := hlow heM hS h𝒮 ha.toDeviationExplicitConstants ha.bStar_le_lower hcl
   have hM₂ : Mc₂ ≤ C.M := by
     rw [CubeSystem.M, hS.fits.L_eq, heM]
-    exact (le_max_right _ _).trans hM
+    exact hM'
   have hou := (le_abs_self _).trans
     (hout hM₂ hS h𝒮 ha.toDeviationExplicitConstants ha.bStar_le_outer hcl ρ)
   have hsz := hS.sq_vartheta_div_lt ha.toDeviationExplicitConstants h𝒮 hcl
