@@ -273,7 +273,12 @@ with the tube of the target (`ConstructionConstants.tube`),
   `E₀`, `E^c_j = E^c_0 ĝ_j^{κ₀ - 4}` and `ϱ_j = ĝ_j^{κ₀}` (`RunFamily.HasTermBounds`); and
   `E^c_0 γ^{κ₀ - 4} ≤ E₀` (Core `eq:collected-constant`), a condition on `γ`, which is chosen
   after `T` (`ZeroCouplingSetting.ExistsWLConstruction`);
-* **the run data** are those of the construction with the setting `P` (`RunFamily.IsWLRun`);
+* **the run data** are those of the construction with the setting `P` (`RunFamily.IsWLRun`), with
+  one block size `M_c = L^{eMc}` and one choice `O` of the numbers of `lem:old-tests` on all the
+  tube settings (`RunData.HasPreCouplingNumbers`): [WL] `app:constants` fixes `M_c` at stage 3
+  and the numbers of the Core before `γ`, among the constants of the construction, and the
+  estimates along the run (`ParameterConstants.ChainRunSetting`, `exists_isEnsembleDressedAt`)
+  are stated for them;
 * **the couplings** (`def:construction`, `thm:coupling-flow`): the running couplings
   `g_0, …, g_K` are positive, `g_K = ḡ`, the inverse squares `x_k = g_k⁻²` form a history of the
   tube ("the couplings are defined up to the step `k ≤ K` as long as `(x₀, …, x_k)` is a history"),
@@ -333,6 +338,10 @@ structure IsWLConstruction (PC : ParameterConstants L) (T : TermConstants)
   Ec_γ_le_E₀ : T.Ec PC.γ ≤ T.E₀
   /-- The run data are those of the construction with the setting `P`. -/
   isWLRun : 𝔇.IsWLRun P
+  /-- The run data have one block size `M_c = L^{eMc}` and one choice `O` of the numbers of
+  `lem:old-tests` on all the tube settings ([WL] `app:constants`, stage 3; Core `lem:old-tests`). -/
+  hasPreCouplingNumbers : ∃ (eMc : ℕ) (O : OldTestsConstants), ∀ S : PC.TubeSetting,
+    (𝔇.runData S).HasPreCouplingNumbers P.K eMc O
   /-- The running couplings `g_0, …, g_K` are positive. -/
   runningCoupling_pos : ∀ gbar : ℝ, 0 < gbar → gbar ≤ PC.γ₀ → ∀ K k : ℕ, k ≤ K →
     0 < rg.runningCoupling K gbar k
@@ -523,7 +532,9 @@ variable {L : ℕ} [NeZero L] {G : GaugeGroup N} [NeZero N] [CompactSpace G.carr
 zero coupling are those of the setting `P` (whose block size is that of `PC`), the softness of
 `PC` is `κ_s = β/30`, its coefficients of the flow are `β_{k+1} + β^c_{k+1}` (`flowCoeff`), `β^c`
 and the run data `𝔇` have the properties of the second family and of the run of the construction
-for constants `T` of the terms with `E^c_0 γ^{κ₀ - 4} ≤ E₀`, and on the run of every target, on
+for constants `T` of the terms with `E^c_0 γ^{κ₀ - 4} ≤ E₀` (with one `M_c` and one `O` on all the
+tube settings, which `PreCouplingConstants.eventually_exists_isWLRun` gives), and on the run of
+every target, on
 the run data `𝔇` and on the loops and levels of the range of the recovery, the ratios of the
 conditional words have the exact factorisation with the coefficients of the step coefficients
 `c` ([WL] `thm:flat-part`, `prop:r-flat-part`, `lem:coefficients`).  The window and the flow are
@@ -538,6 +549,8 @@ theorem isWLConstruction_rgConstructionOfSteps {PC : ParameterConstants L}
     (hκs : PC.κs = wlCascadeBeta / 30) {T : TermConstants} (hγ : T.Ec PC.γ ≤ T.E₀)
     {βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ} {𝔇 : PC.RunFamily G} (hβc : PC.IsCollectedCoeff T βc)
     (hT : 𝔇.HasTermBounds T) (h𝔇 : 𝔇.IsWLRun P)
+    (hO : ∃ (eMc : ℕ) (O : OldTestsConstants), ∀ S : PC.TubeSetting,
+      (𝔇.runData S).HasPreCouplingNumbers P.K eMc O)
     (hβ : ∀ (gbar : ℝ) (hg : 0 < gbar) (hle : gbar ≤ PC.γ₀) (K : ℕ),
       F.β K gbar = PC.flowCoeff P βc (tube hg hle) K)
     (c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool))
@@ -579,6 +592,7 @@ theorem isWLConstruction_rgConstructionOfSteps {PC : ParameterConstants L}
       hasTermBounds := hT
       Ec_γ_le_E₀ := hγ
       isWLRun := h𝔇
+      hasPreCouplingNumbers := hO
       runningCoupling_pos := fun gbar hg hle K k hk ↦ ((hflow.2 gbar hg hle K).2 k hk).1
       runningCoupling_self := fun gbar hg hle K ↦ (hflow.2 gbar hg hle K).1
       isHistory := fun gbar hg hle K ↦
@@ -706,7 +720,8 @@ are `β_{k+1} + β^c_{k+1}` ([WL] `prop:coefficients` for them: continuity on th
 `|β_{k+1} + β^c_{k+1} - b_{k+1}| ≤ δ'`), run data of the construction
 (`PreCouplingConstants.eventually_exists_isWLRun`, for every small `γ` and the constants chosen
 before it by `ZeroCouplingSetting.eventually_exists_fitsStepConstants`, which have to satisfy
-`0 < p₀` and `Mmin b ≤ L ^ m` as well), and step coefficients with
+`0 < p₀` and `Mmin b ≤ L ^ m` as well; their numbers `M_c` and `Q.O` on all the tube settings are
+the field `hasPreCouplingNumbers`), and step coefficients with
 which the ratios of the words of the runs factorise ([WL] `thm:flat-part`, `prop:r-flat-part`,
 `lem:coefficients`). -/
 theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.carrier]
