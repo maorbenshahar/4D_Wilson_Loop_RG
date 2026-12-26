@@ -579,7 +579,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @gaugeNormalisation_le
   -- the action and the weight of the gauge fixing at a failed deviation test
   -- (`lem:deviation-test-action`), with the constant `a_𝖰` (`eq:deviation-a-star`) and the radius
-  -- `r_𝖰` (`eq:deviation-radius`)
+  -- `r_𝖰` (`eq:deviation-radius`), for the numbers `Q` whose rate `Q.δ₂` is at most that of
+  -- `thm:background-field`(iv)
   have _ := @HistoryTests.exists_mul_sq_le_regionAction_add_gaugeFixingFunction
   have _ := @DomainSeq.exists_d1_le_of_mem_deviationNbhd
   have _ := @exists_pos_deviationActionConstants

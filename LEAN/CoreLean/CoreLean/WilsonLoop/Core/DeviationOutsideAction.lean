@@ -27,8 +27,8 @@ segment from `0` to the coordinates `B'` one bond of `𝖻(𝒪)` at a time,
   and `thm:background-field`(iv) in the setting of the lemma (`sorry`).
 * `CoreLean.WilsonLoop.HistoryTests.DeviationTestSetting.hs_plaq_deviationBackground_le`: the
   plaquettes of `Ũ` based in a cell of the layer `j`, `thm:minimiser`(i).
-* `CoreLean.WilsonLoop.HistoryTests.exists_abs_regionAction_compl_sub_le_of_δ₂_le`: the bound of
-  the plaquettes outside `N`, for the rates `δ₂` of `lem:localised-background` at most the rate of
+* `CoreLean.WilsonLoop.HistoryTests.exists_abs_regionAction_compl_sub_le`: the bound of the
+  plaquettes outside `N`, for the rates `δ₂` of `lem:localised-background` at most the rate of
   `thm:background-field`(iv).
 
 ## Implementation notes
@@ -38,11 +38,18 @@ segment from `0` to the coordinates `B'` one bond of `𝖻(𝒪)` at a time,
   numbers of `lem:localised-background` (`LocalisedBackgroundConstants`), which are existential and
   may be lowered (`IsLocalisedBackgroundConstants.withδ₂`) but are not tied to the rate of
   `thm:background-field`(iv).  The bound decays like the derivative of the background field, so it
-  is proved for `Q.δ₂` at most that rate, as `lem:old-tests` does (`OldTestsConstants.δ₂`).
-* **The distance.**  `h(y)` is read with the weighted distance of `Σ_1 ⊃ ⋯ ⊃ Σ_n`, with which `N`
-  is defined (`DomainSeq.deviationNbhd`); the Core's `thm:background-field`(iv) has that of the
-  sequence `𝒮` of the base `Ũ`, in which `𝒪` is a domain of the order `n + 1`.  The two agree up
-  to the crossing of `𝒪`, which the sum over all the bonds of `𝖻(𝒪)` absorbs into the constant.
+  is stated for `Q.δ₂` at most that rate, as `lem:old-tests` is (`OldTestsConstants.δ₂`); at
+  `Q.δ₂ = δ` it is the Core's statement.  An arbitrary `Q.δ₂` was over-general.
+* **The distance.**  By `prop:action-fluctuation` the field `𝓗` is that of `thm:background-field`
+  at the base `Ũ` for the old sequence `Σ_1 ⊃ ⋯ ⊃ Σ_n`, so `h(y)` is read with the weighted
+  distance and the cells of `Σ_1 ⊃ ⋯ ⊃ Σ_n` (`D.truncate n`), with which `N` is defined
+  (`DomainSeq.deviationNbhd`).  The Core's proof calls `𝓗` "the field of `thm:background-field`
+  at the base `Ũ`" without naming the sequence.  The distance of the sequence `𝒮` of the cube would
+  not do: crossing `𝒪`, a domain of the order `n + 1` of `𝒮`, costs about `3 M R_{n+1}` in the
+  units of `Σ_1 ⊃ ⋯ ⊃ Σ_n`, not a constant.
+* **The block size.**  `thm:background-field` holds for a connected group and a block size
+  `M ≥ M_c` (`exists_isBackgroundFieldOn`), the Core's standing assumptions (`sec:small-field`,
+  `def:block-size`); the statements here take both.
 * **The plaquettes.**  A plaquette based in a cell of the layer `j` has its corners in `Σ_{j-1}`,
   not always in `Σ_j`, so that `thm:minimiser`(i) bounds it by `L² B₃ ε'' (a₀/a_j)²`; the constant
   `C₄` carries the factor `L²` in its first term.
@@ -240,8 +247,9 @@ variable (hr : G.IsLogRadius r) (hG : G.LieInput)
 
 /-- **The configuration `U` is a gauge transform of a move of `Ũ`, with the bounds of
 `thm:background-field`(iv)** (Core, the proof of `lem:deviation-test-action`, "The plaquettes
-outside `N`"): there are numbers `B₆ ≥ 0` and `δ > 0`, depending on `L` and `G` only, and for the
-numbers `K`, `Q` an upper bound `b₀ > 0` on `b_⋆`, such that in the setting of the lemma, if
+outside `N`"): for a connected group there are numbers `B₆ ≥ 0`, `δ > 0` and a block size `M_c`,
+depending on `L` and `G` only, and for the numbers `K`, `Q` an upper bound `b₀ > 0` on `b_⋆`, such
+that in the setting of the lemma with a block size `M ≥ M_c`, if
 `‖V_n(b) V^{(n)}(b)⁻¹ - id‖ ≤ b_⋆/2` on `𝖻(𝒪)` (`exists_bondsDeviation_le`), then
 `U = (e^{ia₀𝓗}Ũ)^u` for a form `𝓗` and a gauge transformation `u`, and at a site `x` of the block
 of the point `y` of the layer `j` of `Σ_1 ⊃ ⋯ ⊃ Σ_n`,
@@ -253,15 +261,19 @@ same data, `𝓗(𝔟)` the field of `thm:background-field` at the base `Ũ` wit
 in one orbit of the gauge transformations (`thm:minimiser`(ii)).  The bound is
 `thm:background-field`(iv) integrated along the segment from `0` to `B'`, one bond of `𝖻(𝒪)` at a
 time.  The weighted distance is that of `Σ_1 ⊃ ⋯ ⊃ Σ_n`, not that of `𝒮` (see the module
-docstring). -/
-theorem exists_deviationBackground_move :
-    ∃ B₆ ≥ (0 : ℝ), ∃ δ > (0 : ℝ), ∀ (K : MinimiserConstants G r L)
+docstring).  The connectedness of the group and the block size `M ≥ M_c` are the hypotheses of
+`thm:background-field` (`exists_isBackgroundFieldOn`, `exists_backgroundField_isMinimal`).
+
+This step is to be derived from `prop:action-fluctuation`, stated as its own theorem, and
+`thm:background-field`(iv) (`exists_isBackgroundFieldOn`). -/
+theorem exists_deviationBackground_move [ConnectedSpace G.carrier] :
+    ∃ B₆ ≥ (0 : ℝ), ∃ δ > (0 : ℝ), ∃ Mc : ℕ, ∀ (K : MinimiserConstants G r L)
       (Q : LocalisedBackgroundConstants), ∃ b₀ > (0 : ℝ),
       ∀ {C : CubeSystem} {H : HistoryTests C G} {eMc n : ℕ} {ℓ : Label C n} {hk : n < C.k}
       {a : ℝ} {P Q' : Finset (C.s (n + 1) hk).Idx} {c : (C.s (n + 1) hk).Idx}
       {Vn : GField G (C.cellNum n)} {D : DomainSeq C.toScales C.eM C.eM_le_mT 27}
       {V' : Data G C.toScales} {U' : SupportField G (univ : Finset (Site C.size))}
-      {𝒮 : DomainSeq C.toScales C.eM C.eM_le_mT 27},
+      {𝒮 : DomainSeq C.toScales C.eM C.eM_le_mT 27}, Mc ≤ C.M →
       H.DeviationTestSetting ℓ K hr hG eMc Q a P Q' c Vn D V' U' → IsDeviationSeq K D 𝒮 c →
       DeviationExplicitConstants K Q a → deviationBStar N L K.B₃ a ≤ b₀ →
       bondsDeviation (C.bondsMeeting n hk.le (deviationDomain hk c)) Vn
@@ -279,12 +291,25 @@ theorem exists_deviationBackground_move :
                 ((C.cells n hk.le).centre b.2))) := by
   sorry
 
-/-- **The plaquettes outside `N`** (Core, the proof of `lem:deviation-test-action`), for the rates
-`Q.δ₂` at most the rate `δ` of `thm:background-field`(iv) (`exists_deviationBackground_move`):
-there are numbers `C₄ ≥ 0`, `360 B₆ c₁(½, δ₂)(√N L² B₃ + 80 B₆ c₁(½, δ₂))`, and `b_outer > 0` such
-that, in the setting of the lemma with the conditions of `eq:deviation-a-star`, if
-`‖V_n(b) V^{(n)}(b)⁻¹ - id‖ ≤ b_⋆/2` on `𝖻(𝒪)`, then for every radius `ρ`, with the neighbourhood
-`N` of the radius `ρ`, `|A(1 - χ_N, U) - A(1 - χ_N, Ũ)| ≤ C₄ N_𝒪 e^{-½ δ₂ ρ} b_⋆²`.
+/-- **The plaquettes outside `N`** (Core, the proof of `lem:deviation-test-action`): for a
+connected group there are a rate `δ > 0` (that of `thm:background-field`(iv)) and a block size
+`M_c`, depending on `L` and `G` only, and for the numbers `K` of the minimiser and `Q` of
+`lem:localised-background` with `Q.δ₂ ≤ δ`, numbers
+`C₄ = 360 B₆ c₁(½, δ₂)(√N L² B₃ + 80 B₆ c₁(½, δ₂))` and
+`b_outer = min(b₀, 1/(4096 B₆ c₁(½, δ₂) + 1)) > 0`, `b₀` the threshold of
+`exists_deviationBackground_move`, such that, in the setting of the lemma with a block size
+`M ≥ M_c` and the conditions of `eq:deviation-a-star` (`DeviationExplicitConstants`), if
+`‖V_n(b) V^{(n)}(b)⁻¹ - id‖ ≤ b_⋆/2` on `𝖻(𝒪)` (`exists_bondsDeviation_le`), then for every
+radius `ρ`, with the neighbourhood `N` of the radius `ρ`,
+`|A(1 - χ_N, U) - A(1 - χ_N, Ũ)| ≤ C₄ N_𝒪 e^{-½ δ₂ ρ} b_⋆²`.  The hypothesis
+`27 M ≥ r₁(½, δ₂)` of `eq:summation` is the field `summationR1_le` of the setting, so that `C₄`
+and `b_outer` do not depend on `M`.
+
+The Core has one rate `δ₂`, that of `thm:background-field`, which `lem:localised-background` uses
+too; the statement takes the rates `Q.δ₂ ≤ δ`, and at `Q.δ₂ = δ` it is the Core's.  An arbitrary
+`Q.δ₂` was over-general: the bound cannot decay faster than the background field.  The factor `L²`
+in `C₄` (the Core has `√N B₃`) comes from the plaquettes of a cell of the layer `j` with a corner in
+`Σ_{j-1}` (`hs_plaq_deviationBackground_le`).
 
 The proof is the Core's: `U` is a gauge transform of `e^{ia₀𝓗}Ũ`
 (`exists_deviationBackground_move`), the actions are gauge invariant, the complement of `N` is the
@@ -292,14 +317,14 @@ union of the blocks `Δ(y)` with `d(y, c'_-) ≥ ρ` for all `c' ∈ 𝖻(𝒪)`
 which `lem:weighted-action` applies (`norm_weightedAction_expMul_sub_le_blocks`) with
 `h(y) ≤ 4 B₆ c₁(½, δ₂) b_⋆` (`sum_exp_neg_siteDist_centre_le`), and `eq:summation`
 (`sum_sum_exp_neg_siteDist_le`) sums `h` over these blocks. -/
-theorem exists_abs_regionAction_compl_sub_le_of_δ₂_le :
-    ∃ δ > (0 : ℝ), ∀ (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants),
+theorem exists_abs_regionAction_compl_sub_le [ConnectedSpace G.carrier] :
+    ∃ δ > (0 : ℝ), ∃ Mc : ℕ, ∀ (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants),
       Q.δ₂ ≤ δ → ∃ C₄, 0 ≤ C₄ ∧ ∃ bOuter > 0,
       ∀ {C : CubeSystem} {H : HistoryTests C G} {eMc n : ℕ} {ℓ : Label C n} {hk : n < C.k}
       {a : ℝ} {P Q' : Finset (C.s (n + 1) hk).Idx} {c : (C.s (n + 1) hk).Idx}
       {Vn : GField G (C.cellNum n)} {D : DomainSeq C.toScales C.eM C.eM_le_mT 27}
       {V' : Data G C.toScales} {U' : SupportField G (univ : Finset (Site C.size))}
-      {𝒮 : DomainSeq C.toScales C.eM C.eM_le_mT 27},
+      {𝒮 : DomainSeq C.toScales C.eM C.eM_le_mT 27}, Mc ≤ C.M →
       H.DeviationTestSetting ℓ K hr hG eMc Q a P Q' c Vn D V' U' → IsDeviationSeq K D 𝒮 c →
       DeviationExplicitConstants K Q a → deviationBStar N L K.B₃ a ≤ bOuter →
       bondsDeviation (C.bondsMeeting n hk.le (deviationDomain hk c)) Vn
@@ -314,8 +339,8 @@ theorem exists_abs_regionAction_compl_sub_le_of_δ₂_le :
             (H.deviationBackground hr hG K 𝒮 (U'.extend V'.background)).toConfig| ≤
           C₄ * deviationBondCount L C.M (C.R (n + 1)) * Real.exp (-(Q.δ₂ / 2 * ρ)) *
             deviationBStar N L K.B₃ a ^ 2 := by
-  obtain ⟨B₆, hB₆, δ, hδ, hmove⟩ := exists_deviationBackground_move (L := L) hr hG
-  refine ⟨δ, hδ, fun K Q hQδ ↦ ?_⟩
+  obtain ⟨B₆, hB₆, δ, hδ, Mc, hmove⟩ := exists_deviationBackground_move (L := L) hr hG
+  refine ⟨δ, hδ, Mc, fun K Q hQδ ↦ ?_⟩
   obtain ⟨b₀, hb₀, hmv⟩ := hmove K Q
   set c₁ := summationC1 L (1 / 2) Q.δ₂
   have hc₁ : 0 ≤ c₁ := summationC1_nonneg _ _ _
@@ -323,10 +348,9 @@ theorem exists_abs_regionAction_compl_sub_le_of_δ₂_le :
   have hL₀ : (0 : ℝ) < L := by exact_mod_cast K.L_pos
   have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)
   refine ⟨360 * B₆ * c₁ * (Real.sqrt N * (L : ℝ) ^ 2 * K.B₃ + 80 * B₆ * c₁), by positivity,
-    min b₀ (min (1 / (4096 * B₆ * c₁ + 1)) (1 / (512 * Real.sqrt N * (L : ℝ) ^ 2 * K.B₃))),
-    lt_min hb₀ (lt_min (by positivity) (by positivity)),
-    fun {C H eMc n ℓ hk a P Q' c Vn D V' U' 𝒮} hS h𝒮 ha hb hcl ρ ↦ ?_⟩
-  obtain ⟨𝓗, u, hU, hbd⟩ := hmv hS h𝒮 ha (hb.trans (min_le_left _ _)) hcl
+    min b₀ (1 / (4096 * B₆ * c₁ + 1)), lt_min hb₀ (by positivity),
+    fun {C H eMc n ℓ hk a P Q' c Vn D V' U' 𝒮} hM hS h𝒮 ha hb hcl ρ ↦ ?_⟩
+  obtain ⟨𝓗, u, hU, hbd⟩ := hmv hM hS h𝒮 ha (hb.trans (min_le_left _ _)) hcl
   set D' := D.truncate n
   set B := C.bondsMeeting n hk.le (deviationDomain hk c)
   set bS := deviationBStar N L K.B₃ a
@@ -339,9 +363,7 @@ theorem exists_abs_regionAction_compl_sub_le_of_δ₂_le :
   have hbS : 0 ≤ bS := ha.bStar_nonneg
   have hεb : ε'' ≤ bS := deviationEps_le_deviationBStar K.L_pos K.one_le_B₃ ha.pos.le
   have hε : 0 ≤ ε'' := deviationEps_nonneg hB₃.le ha.pos.le
-  have hb₁ : bS ≤ 1 / (4096 * B₆ * c₁ + 1) := hb.trans ((min_le_right _ _).trans (min_le_left _ _))
-  have hb₂ : bS ≤ 1 / (512 * Real.sqrt N * (L : ℝ) ^ 2 * K.B₃) :=
-    hb.trans ((min_le_right _ _).trans (min_le_right _ _))
+  have hb₁ : bS ≤ 1 / (4096 * B₆ * c₁ + 1) := hb.trans (min_le_right _ _)
   have hR : summationR1 C.L (1 / 2) Q.δ₂ ≤ ((27 : ℕ) : ℝ) * (C.L : ℝ) ^ C.eM := by
     have := hS.summationR1_le
     rw [CubeSystem.M] at this
@@ -365,10 +387,12 @@ theorem exists_abs_regionAction_compl_sub_le_of_δ₂_le :
     exact ⟨fun h' ↦ ⟨mem_image_of_mem _ (mem_univ _), h'⟩, fun h' ↦ h'.2⟩
   -- `lem:weighted-action` on the blocks of `Y`
   have hα : 0 ≤ (L : ℝ) ^ 2 * (K.B₃ * ε'') := by positivity
+  -- `√N L² B₃ ε'' = b_⋆/5800 ≤ 1/512`
   have hsm : Real.sqrt N * ((L : ℝ) ^ 2 * (K.B₃ * ε'')) ≤ 1 / 512 := by
-    rw [le_div_iff₀ (by positivity)] at hb₂
-    nlinarith [mul_le_mul_of_nonneg_left hεb (by positivity :
-      (0 : ℝ) ≤ Real.sqrt N * (L : ℝ) ^ 2 * K.B₃)]
+    have h₁ : bS = 5800 * (Real.sqrt N * ((L : ℝ) ^ 2 * (K.B₃ * ε''))) := by
+      simp only [bS, ε'', deviationBStar]
+      ring
+    linarith [ha.bStar_le_one]
   have hhs : ∀ y ∈ Y, 2 * h y ≤ 1 / 512 := fun y hy ↦ by
     have h₁ := hhy y (mem_filter.1 hy).1
     rw [le_div_iff₀ (by positivity)] at hb₁
