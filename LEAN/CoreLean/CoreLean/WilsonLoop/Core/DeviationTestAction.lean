@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.DeviationLower
+public import CoreLean.WilsonLoop.Core.DeviationOutsideAction
 
 /-!
 # The action of a failed deviation test — `lem:deviation-test-action`
@@ -164,7 +164,14 @@ for every radius `ρ`, with the neighbourhood `N` of the
 radius `ρ`, `|A(1 - χ_N, U) - A(1 - χ_N, Ũ)| ≤ C₄ N_𝒪 e^{-½ δ₂ ρ} b_⋆²`: by
 `prop:action-fluctuation`, `thm:background-field`(iv), `lem:weighted-action` and `eq:summation`,
 whose hypothesis `27 M ≥ r₁(½, δ₂)` is the field `summationR1_le` of the setting, so that `C₄` and
-`b_outer` do not depend on `M`. -/
+`b_outer` do not depend on `M`.
+
+The bound is proved, modulo `exists_deviationBackground_move` (`prop:action-fluctuation` and
+`thm:background-field`(iv) in this setting), as `exists_abs_regionAction_compl_sub_le_of_δ₂_le`
+for the rates `Q.δ₂` at most the rate of `thm:background-field`(iv) and under
+`DeviationExplicitConstants K Q a`, with `C₄ = 360 B₆ c₁(½, δ₂)(√N L² B₃ + 80 B₆ c₁(½, δ₂))`.
+The Core has one rate `δ₂`, for both lemmas; here `Q.δ₂` is a free field, and the decay of the
+bound cannot exceed that of the background field (tentative). -/
 theorem exists_abs_regionAction_compl_sub_le :
     ∀ (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants), ∃ C₄, 0 ≤ C₄ ∧
       ∃ bOuter > 0,
@@ -187,6 +194,7 @@ theorem exists_abs_regionAction_compl_sub_le :
             (H.deviationBackground hr hG K 𝒮 (U'.extend V'.background)).toConfig| ≤
           C₄ * deviationBondCount L C.M (C.R (n + 1)) * Real.exp (-(Q.δ₂ / 2 * ρ)) *
             deviationBStar N L K.B₃ a ^ 2 := by
+  have _ := @exists_abs_regionAction_compl_sub_le_of_δ₂_le
   sorry
 
 /-! ### `lem:deviation-test-action` -/
