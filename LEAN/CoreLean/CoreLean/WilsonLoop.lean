@@ -2140,6 +2140,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Constrai
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedPseudoInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CubicLattice
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.DrazinBlockFormInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GaugeFixingDeterminant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GramDeterminant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
@@ -2320,6 +2321,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormCell
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormCoercive
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormConj
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormConjMap
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormDrazin
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormDual
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormEnergy
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
@@ -2465,6 +2467,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Probability.StdGaussianForm
 public import CoreLean.WilsonLoop.ForMathlib.Probability.StdGaussianPi
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Average
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.AverageCovariance
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.AverageCovarianceDrazin
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.AverageMap
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
