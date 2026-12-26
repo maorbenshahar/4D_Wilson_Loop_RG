@@ -21,7 +21,8 @@ local terms (`lem:remainder-local`(i)–(iii), (v)), and is bounded by the cube 
 
 ## Main statements
 
-* `DomainSeq.stepOldBackground_eq_orderBackground`: `U_n(e^{iB'(gA)}V^{(n)})` is the minimal
+* `DomainSeq.stepMovedField_eq_expChart_mul`, `DomainSeq.stepOldBackground_eq_orderBackground`:
+  the moved field is `e^{iB'(gA)}V^{(n)}`, and `U_n(e^{iB'(gA)}V^{(n)})` is the minimal
   configuration of the old sequence for the moved data `oldMovedData` of
   `prop:action-fluctuation`.
 * `DomainSeq.exists_sum_eq_neg_action_expMul`: the construction of the local functions `F_Y` of
@@ -112,13 +113,15 @@ def stepMoveRows (g : ℝ) (A : D.StepFluct hG n hn) : Fin 4 × Site (S.cellNum 
   else 0
 
 /-- **The moved field is `e^{iB'}V^{(n)}`** (Core, `eq:fluctuation-weight`): the field of the
-coordinates (`stepMovedField`) is `V^{(n)}` moved by `B'(gA)` (`stepMoveRows`). -/
-theorem stepMovedField_eq_expMul (g : ℝ) (A : D.StepFluct hG n hn) :
+coordinates (`stepMovedField`) is `e^{iB'(gA)}` (`GField.expChart`, `B'(gA)` the move
+`stepMoveRows`) times `V^{(n)}`. -/
+theorem stepMovedField_eq_expChart_mul (g : ℝ) (A : D.StepFluct hG n hn) :
     D.stepMovedField hr hG 𝔱 a₀v a₁v n hn V g A =
-      (evaluationField hr D univ hG 𝔱 a₀v a₁v n hn V).expMul hG
-        (D.stepMoveRows hr hG 𝔱 a₀v a₁v n hn V g A) := by
+      GField.expChart (D.stepMoveRows hr hG 𝔱 a₀v a₁v n hn V g A) *
+        evaluationField hr D univ hG 𝔱 a₀v a₁v n hn V := by
   funext μ x
-  rw [stepMovedField, GField.cast_apply_eq, GField.expMul_apply, stepMoveRows]
+  rw [stepMovedField, GField.cast_apply_eq, Pi.mul_apply, Pi.mul_apply, GField.expChart_apply,
+    stepMoveRows]
   by_cases h : (μ, x.cast (S.L_mul_cellNum_succ (by omega)).symm) ∈
       (D.stepCoordinateSets n hn).fine
   · rw [GField.glue_of_mem h, dite_eq_left h, fluctCoord_apply, stepReference, GField.cast_apply_eq,
@@ -133,7 +136,7 @@ theorem stepOldBackground_eq_orderBackground (g : ℝ) (A : D.StepFluct hG n hn)
       D.orderBackground hr hG 𝔱 a₀v a₁v n (oldMovedData hr hG n (by omega) V
         (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V)
         (D.stepMoveRows hr hG 𝔱 a₀v a₁v n hn V g A)) := by
-  rw [stepOldBackground, stepMovedField_eq_expMul]
+  rw [stepOldBackground, stepMovedField_eq_expChart_mul]
   rfl
 
 end Moves
@@ -165,10 +168,12 @@ parameters of `prop:parameter-field`, localised by `eq:parameter-localisation` t
 `Y_c(□)` (the terms `f_{□,Y}`), and the gauge fixing a sum over the blocks `y` of `Γ_{n+1}` (the
 terms `G_y`).  The bound is the one of the proof of `lem:remainder-local`(iii).
 
-The left side reads `𝓗` at real moves only, where `A(e^{ia₀𝓗(B')}U_{n+1})` is the least action of
-the old sequence for the moved data (`IsStepMoveField.action_orderBackground_eq`): it is the same
-for every field of the moves.  The departures from the Core's statement are those of
-`exists_stepActionRemainder_eq_sum_sub_taylor`. -/
+The configuration `e^{ia₀𝓗(B')}U_{n+1}` is `CoreLean.expMul`, the move of a configuration by a
+`1`-form with values in `𝔤^c`.  The left side reads `𝓗` at real moves only, where
+`A(e^{ia₀𝓗(B')}U_{n+1})` is the least action of the old sequence for the moved data
+(`IsStepMoveField.action_orderBackground_eq`): it is the same for every field of the moves.  The
+departures from the Core's statement are those of `exists_stepActionRemainder_eq_sum_sub_taylor`.
+-/
 theorem exists_sum_eq_neg_action_expMul [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ}
     (hL : 28 ≤ L) :
     ∃ Mstar : ℝ → ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₁v →
@@ -193,7 +198,7 @@ theorem exists_sum_eq_neg_action_expMul [ConnectedSpace G.carrier] (hG : G.LieIn
               Metric.ball 0 a₈ ∧
             ∑ Y : Cubes.domains (S.grid (e + n) (by omega)).num,
                 F Y (fun b ↦ LieSpace.toLieC hG (A b)) =
-              -(((CoreLean.action (expMul (S.spacing 0 : ℂ)
+              -(((CoreLean.action (CoreLean.expMul (S.spacing 0 : ℂ)
                   (𝓗 fun c ↦ LieSpace.toLieC hG
                     (D.stepMoveRows hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1 A c))
                   (D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V))).re -
@@ -220,7 +225,7 @@ second order is `-½ ⟨A, C^*Δ^{(n)}C A⟩` (`def:unit-form`, `thm:small-field
 `stepGaussForm`. -/
 theorem isBigO_stepActionRemainder_one [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ}
     (hL : 28 ≤ L) :
-    ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₁v → ∃ ε₀ > (0 : ℝ),
+    ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v → ∃ ε₀ > (0 : ℝ),
       ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
         {D : DomainSeq S e he R} {n : ℕ} (hn : n + 1 ≤ S.k) {V : Data G S} {ε₁ : ℝ},
         D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ →
@@ -275,7 +280,8 @@ The departures from the Core's statement:
   (the Core's function of the values in `Y`, extended to the other bonds by locality). -/
 theorem exists_stepActionRemainder_eq_sum_sub_taylor [ConnectedSpace G.carrier]
     (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
-    ∃ Mstar : ℝ → ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₁v →
+    ∃ Mstar : ℝ → ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v →
+      0 < a₁v →
       ∃ crl > (0 : ℝ), ∃ CF ≥ (0 : ℝ), ∀ κ₁ : ℝ, 1 ≤ κ₁ → ∀ e : ℕ, Mstar κ₁ ≤ L ^ e →
       ∃ ε₀ > (0 : ℝ),
       ∀ {S : Scales}, S.L = L → ∀ {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
@@ -300,9 +306,9 @@ theorem exists_stepActionRemainder_eq_sum_sub_taylor [ConnectedSpace G.carrier]
   obtain ⟨Mc, B₆, -, δ, -, hP⟩ := exists_isStepMoveField hG hL
   obtain ⟨MF, hF⟩ := exists_sum_eq_neg_action_expMul hG hL
   obtain ⟨Mb, hb⟩ := isBigO_stepActionRemainder_one hG hL
-  refine ⟨fun κ₁ ↦ max (max Mc Mb) (max (MF κ₁) L), fun {r} hr a₀v a₁v B₃ ha₁ ↦ ?_⟩
-  obtain ⟨a₈, ha₈, ε₀P, hε₀P, hP⟩ := hP hr a₀v a₁v B₃ ha₁
-  obtain ⟨ε₀b, hε₀b, hb⟩ := hb hr a₀v a₁v B₃ ha₁
+  refine ⟨fun κ₁ ↦ max (max Mc Mb) (max (MF κ₁) L), fun {r} hr a₀v a₁v B₃ ha₀ ha₁ ↦ ?_⟩
+  obtain ⟨a₈, ha₈, ε₀P, hε₀P, hP⟩ := hP hr a₀v a₁v B₃ ha₀ ha₁
+  obtain ⟨ε₀b, hε₀b, hb⟩ := hb hr a₀v a₁v B₃ ha₀ ha₁
   obtain ⟨crl, hcrl, CF, hCF, hF⟩ := hF hr a₀v a₁v B₃ ha₁ a₈ ha₈
   refine ⟨crl, hcrl, CF, hCF, fun κ₁ hκ₁ e hMe ↦ ?_⟩
   obtain ⟨ε₀F, hε₀F, hF⟩ := hF κ₁ hκ₁ e ((le_max_left _ _).trans ((le_max_right _ _).trans hMe))
@@ -433,7 +439,8 @@ the lemma in its setting conditionally on the walk expansions and `prop:paramete
 `exists_abs_stepActionRemainder_one_le`). -/
 theorem exists_stepActionRemainder_eq_sum_quadratic [ConnectedSpace G.carrier] (hG : G.LieInput)
     {L : ℕ} (hL : 28 ≤ L) :
-    ∃ Mstar : ℝ → ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₁v →
+    ∃ Mstar : ℝ → ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v →
+      0 < a₁v →
       ∃ crl > (0 : ℝ), ∃ Crl ≥ (0 : ℝ), ∀ κ₁ : ℝ, 1 ≤ κ₁ → ∀ e : ℕ, Mstar κ₁ ≤ L ^ e →
       ∃ ε₀ > (0 : ℝ),
       ∀ {S : Scales}, S.L = L → ∀ {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
@@ -457,8 +464,8 @@ theorem exists_stepActionRemainder_eq_sum_quadratic [ConnectedSpace G.carrier] (
                 (1 / 2 : ℂ) * ∑ b ∈ (D.stepFluctGeometry n hn).bondsIn Y,
                   ∑ b' ∈ (D.stepFluctGeometry n hn).bondsIn Y, Q Y A b b' (A b) (A b')) := by
   obtain ⟨Mstar, h⟩ := exists_stepActionRemainder_eq_sum_sub_taylor (N := N) hG hL
-  refine ⟨Mstar, fun hr a₀v a₁v B₃ ha₁ ↦ ?_⟩
-  obtain ⟨crl, hcrl, CF, hCF, h⟩ := h hr a₀v a₁v B₃ ha₁
+  refine ⟨Mstar, fun hr a₀v a₁v B₃ ha₀ ha₁ ↦ ?_⟩
+  obtain ⟨crl, hcrl, CF, hCF, h⟩ := h hr a₀v a₁v B₃ ha₀ ha₁
   refine ⟨crl, hcrl, 512 / 9 * CF / crl ^ 3, by positivity, fun κ₁ hκ₁ e hM ↦ ?_⟩
   obtain ⟨ε₀, hε₀, h⟩ := h κ₁ hκ₁ e hM
   refine ⟨ε₀, hε₀, fun {S} hS {he R} _ {D n} hn {V ε₁} hset hold hε ↦ ?_⟩
@@ -548,7 +555,8 @@ The proof here: the local terms of `lem:remainder-local` at `κ₁ = κ_c + 3`
 `r₀ = ½ r_*`. -/
 theorem exists_abs_stepActionRemainder_one_le [ConnectedSpace G.carrier] (hG : G.LieInput)
     {L : ℕ} (hL : 28 ≤ L) :
-    ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ) (e : ℕ), 0 < a₁v → Mc ≤ L ^ e →
+    ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ) (e : ℕ), 0 < a₀v →
+      0 < a₁v → Mc ≤ L ^ e →
       ∃ CV ≥ (0 : ℝ), ∃ ε₀ > (0 : ℝ), ∃ r₀ > (0 : ℝ),
       ∀ {S : Scales}, S.L = L → ∀ {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
         {n : ℕ} (hn : n + 1 ≤ S.k) {V : Data G S} {ε₁ : ℝ},
@@ -559,8 +567,8 @@ theorem exists_abs_stepActionRemainder_one_le [ConnectedSpace G.carrier] (hG : G
             CV * ‖lieForm hG _ A‖ * fluctPairing _ (LieSpace hG) A A := by
   obtain ⟨Mstar, h⟩ := exists_stepActionRemainder_eq_sum_quadratic (N := N) hG hL
   -- the parameter `κ₁ = κ_c + 3`, for which `eq:domain-sum` applies at the rate `κ₁ - 3 = κ_c`
-  refine ⟨Mstar (kappaC + 3), fun hr a₀v a₁v B₃ e ha₁ hMc ↦ ?_⟩
-  obtain ⟨crl, hcrl, Crl, hCrl, h⟩ := h hr a₀v a₁v B₃ ha₁
+  refine ⟨Mstar (kappaC + 3), fun hr a₀v a₁v B₃ e ha₀ ha₁ hMc ↦ ?_⟩
+  obtain ⟨crl, hcrl, Crl, hCrl, h⟩ := h hr a₀v a₁v B₃ ha₀ ha₁
   obtain ⟨ε₀, hε₀, h⟩ := h (kappaC + 3) (by linarith [kappaC_pos]) e hMc
   set M : ℝ := ((L ^ e : ℕ) : ℝ)
   refine ⟨4 * M ^ 8 * PolymerGrid.D7 * Crl * Real.exp (640 * (kappaC + 3)) * N,
@@ -609,7 +617,8 @@ orbit of the old sequence, for every
 `g² 𝐏_g(g; A) = 𝐏_g(1; gA)` (`sq_mul_stepActionRemainder`). -/
 theorem exists_abs_stepActionRemainder_le [ConnectedSpace G.carrier] (hG : G.LieInput)
     {L : ℕ} (hL : 28 ≤ L) :
-    ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ) (e : ℕ), 0 < a₁v → Mc ≤ L ^ e →
+    ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ) (e : ℕ), 0 < a₀v →
+      0 < a₁v → Mc ≤ L ^ e →
       ∃ CV ≥ (0 : ℝ), ∃ ε₀ > (0 : ℝ), ∃ r₀ > (0 : ℝ),
       ∀ {S : Scales}, S.L = L → ∀ {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
         {n : ℕ} (hn : n + 1 ≤ S.k) {V : Data G S} {ε₁ : ℝ},
@@ -619,8 +628,8 @@ theorem exists_abs_stepActionRemainder_le [ConnectedSpace G.carrier] (hG : G.Lie
           |D.stepActionRemainder hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V g A| ≤
             CV * g * ‖lieForm hG _ A‖ * fluctPairing _ (LieSpace hG) A A := by
   obtain ⟨Mc, h⟩ := exists_abs_stepActionRemainder_one_le (N := N) hG hL
-  refine ⟨Mc, fun hr a₀v a₁v B₃ e ha₁ hMc ↦ ?_⟩
-  obtain ⟨CV, hCV, ε₀, hε₀, r₀, hr₀, h⟩ := h hr a₀v a₁v B₃ e ha₁ hMc
+  refine ⟨Mc, fun hr a₀v a₁v B₃ e ha₀ ha₁ hMc ↦ ?_⟩
+  obtain ⟨CV, hCV, ε₀, hε₀, r₀, hr₀, h⟩ := h hr a₀v a₁v B₃ e ha₀ ha₁ hMc
   refine ⟨CV, hCV, ε₀, hε₀, r₀, hr₀,
     fun {S} hS {he R} _ {D n} hn {V ε₁} hset hold hε {g} hg A hA ↦ ?_⟩
   have hgA : ‖lieForm hG _ (g • A)‖ = g * ‖lieForm hG _ A‖ := by

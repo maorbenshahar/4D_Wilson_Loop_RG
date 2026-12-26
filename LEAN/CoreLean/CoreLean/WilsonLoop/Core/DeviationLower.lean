@@ -530,7 +530,7 @@ theorem exists_abs_deviationRemainder_le [ConnectedSpace G.carrier] (hL : 28 ≤
           deviationSq c Vn (H.deviationField hk hr hG K 𝒮 (U'.extend V'.background)) := by
   obtain ⟨Mc, hrem⟩ := DomainSeq.exists_abs_stepActionRemainder_one_le (N := N) hG hL
   refine ⟨Mc, fun K Q eM hM ↦ ?_⟩
-  obtain ⟨CV, hCV, ε₀, hε₀, r₀, hr₀, hrem⟩ := hrem hr K.a₀v K.a₁v K.B₃ eM K.a₁v_pos hM
+  obtain ⟨CV, hCV, ε₀, hε₀, r₀, hr₀, hrem⟩ := hrem hr K.a₀v K.a₁v K.B₃ eM K.a₀v_pos K.a₁v_pos hM
   obtain ⟨b₁, hb₁, hact⟩ := exists_action_stepOldBackground_eq hr hG K
   obtain ⟨b₂, hb₂, hgf⟩ := exists_gaugeFixingFunction_eq_stepGaugeFixing hr hG K
   refine ⟨CV, hCV, min (min ε₀ r₀) (min (min b₁ b₂) (min 1 (2 * r))),
