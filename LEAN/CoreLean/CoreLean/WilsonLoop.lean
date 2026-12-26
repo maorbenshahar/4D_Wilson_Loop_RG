@@ -1596,6 +1596,7 @@ public import CoreLean.WilsonLoop.Core.StepLocality
 public import CoreLean.WilsonLoop.Core.StepMeanTransports
 public import CoreLean.WilsonLoop.Core.StepMoment
 public import CoreLean.WilsonLoop.Core.StepMomentDilation
+public import CoreLean.WilsonLoop.Core.StepMomentRate
 public import CoreLean.WilsonLoop.Core.StepMoveField
 public import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
 public import CoreLean.WilsonLoop.Core.StepMovedFieldLog
@@ -1749,6 +1750,7 @@ public import CoreLean.WilsonLoop.Core.TorusGaugeParameter
 public import CoreLean.WilsonLoop.Core.TorusIsometryCells
 public import CoreLean.WilsonLoop.Core.TorusLatticeVectors
 public import CoreLean.WilsonLoop.Core.TorusLatticesPatches
+public import CoreLean.WilsonLoop.Core.TorusLevelFunctionalDilation
 public import CoreLean.WilsonLoop.Core.TorusMinimiserCellGauge
 public import CoreLean.WilsonLoop.Core.TorusMoment
 public import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation

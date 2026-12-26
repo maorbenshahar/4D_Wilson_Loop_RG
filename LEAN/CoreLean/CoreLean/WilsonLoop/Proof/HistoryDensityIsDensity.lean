@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.Core.StepBeta
-public import CoreLean.WilsonLoop.Core.TorusFunctionalReparam
+public import CoreLean.WilsonLoop.Core.StepMomentRate
+public import CoreLean.WilsonLoop.Core.TorusLevelFunctionalDilation
 public import CoreLean.WilsonLoop.Proof.HistoryDensityCongr
 public import CoreLean.WilsonLoop.Proof.RunFamily
 public import CoreLean.WilsonLoop.Proof.RunLabels
@@ -49,9 +49,6 @@ constants of the construction (`RunData.StepDensityHolds`, `RunData.ROperationDe
   `prop:coefficients` for the first family** (Core `cor:infinite-volume-coefficient`):
   `β_{j+1}(h)` is a coefficient of the first family of the step with the reference length `ℓ_𝕋/2`,
   for small `γ`.
-* `polarisationBeta_torusLevelFunctional_eq`: the coefficient of the step functional of the torus
-  does not depend on the block size and the separation of the torus sequence
-  (`torusLevelFunctional_congr_params`).
 
 ## Implementation notes
 
@@ -576,27 +573,6 @@ end ParameterConstants.TubeSetting
 
 /-! ### The coefficients of the first family -/
 
-/-- **The coefficient of the step functional of the torus does not depend on the block size and the
-separation of the torus sequence** (Core `def:polarisation`: the sequence of domains is
-`Ω_1 = ⋯ = Ω_{n+1} = 𝕋`, which has neither).  For two block sizes `L^e`, `L^{e'}` and separations
-`R`, `R'`, the coefficients of the step functionals of the scale `n + 1` agree; the step functionals
-themselves agree (`torusLevelFunctional_congr_params`).
-
-The tube side of the construction uses the block size `M_c` and the separation `R₂` of the minimal
-sequences (`DensityConstants.stepFunctional`), the chain of [WL] those of the setting
-(`ZeroCouplingSetting.stepFunctional`). -/
-theorem polarisationBeta_torusLevelFunctional_eq {r : ℝ} (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (S : Scales) {e e' R R' : ℕ} [NeZero R] [NeZero R'] (he : e ≤ S.mT)
-    (he' : e' ≤ S.mT) (a₀v a₁v : ℝ) (n : ℕ) (hn : n + 1 ≤ S.k) (g β : ℕ → ℝ)
-    (χ : ℕ → ℝ → ℝ) :
-    polarisationBeta (d := 2)
-        (fun B : Fin 4 × Site (S.cellNum (n + 1)) → GaugeGroup.LieSpace hG ↦
-          torusLevelFunctional hr hG S e he R a₀v a₁v n hn g β χ (GField.expChart B)) =
-      polarisationBeta (d := 2)
-        (fun B : Fin 4 × Site (S.cellNum (n + 1)) → GaugeGroup.LieSpace hG ↦
-          torusLevelFunctional hr hG S e' he' R' a₀v a₁v n hn g β χ (GField.expChart B)) := by
-  rw [torusLevelFunctional_congr_params hr hG S he he' (R' := R')]
-
 /-- **The coefficients `β_{j+1}(h)` of [WL] are coefficients of the first families of the steps with
 the reference length `ℓ_𝕋/2`** ([WL] `prop:coefficients` for the first family,
 `lem:infinite-volume`(i), (iii); Core `cor:infinite-volume-coefficient`), in the order of [WL]
@@ -629,7 +605,9 @@ theorem ZeroCouplingSetting.exists_hasFirstFamilyCoefficients_historyStepBeta {L
             S.HasFirstFamilyCoefficients 𝔇 K₉ (S.cubeSystem.size / 2)
               (fun i y ↦ P.historyStepBeta ((S.parameterSystem x).ϑ) i y) x := by
   have _ := @eventually_tendsto_stepMoment
-  have _ := @polarisationBeta_torusLevelFunctional_eq
+  have _ := @eventually_exists_abs_stepMoment_sub_stepBeta_le
+  have _ := @polarisationBeta_torusLevelFunctional_eq_stepMoment
+  have _ := @torusLevelFunctional_congr_succ
   sorry
 
 end WilsonLoop
