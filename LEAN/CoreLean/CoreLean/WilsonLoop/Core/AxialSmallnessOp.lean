@@ -226,6 +226,29 @@ namespace WilsonLoop
 
 open CubeGrid
 
+/-! ### The plaquettes in the two norms -/
+
+/-- **A plaquette in the two norms** (Core, `lem:norms`(i): `‖X‖ ≤ √N |X|` for the normalised
+Hilbert–Schmidt norm `|·|`): the plaquette `p` of a gauge field `W` deviates from `1` by at most
+`√N` times its deviation `plaqDev W p` in the Hilbert–Schmidt norm.  Its home is next to `plaqDev`
+(`Proof/PlaquetteTest.lean`), which has about two thousand dependents. -/
+theorem norm_plaq_sub_one_le_sqrt_mul_plaqDev {G : GaugeGroup N} {n : ℕ} [NeZero n]
+    (W : GField G n) (p : Site n × Fin 4 × Fin 4) :
+    ‖((plaq W.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1‖ ≤ Real.sqrt N * plaqDev W p :=
+  opNorm_le_sqrt_mul_hs _
+
+/-- **Hilbert–Schmidt plaquette bounds on a set of sites in the operator norm** (Core,
+`lem:norms`(i)): if the plaquettes `p_{μν}(z)` of a gauge field `W` with corners in a set `D` are
+at most `a` in the Hilbert–Schmidt norm, the plaquettes of `plaquettesIn D` are at most `√N a` in
+the operator norm (`norm_plaq_sub_one_le_sqrt_mul_plaqDev`). -/
+theorem norm_plaq_sub_one_le_sqrt_mul_of_plaqDev_le {G : GaugeGroup N} {n : ℕ} [NeZero n]
+    {W : GField G n} {D : Finset (Site n)} {a : ℝ}
+    (hW : ∀ (z : Site n) (μ ν : Fin 4), plaqCorners z μ ν ⊆ D → (plaqDev W (z, μ, ν) : ℝ) ≤ a) :
+    ∀ p ∈ plaquettesIn D, ‖((plaq W.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1‖ ≤
+      Real.sqrt N * a := fun p hp ↦
+  (norm_plaq_sub_one_le_sqrt_mul_plaqDev W p).trans (mul_le_mul_of_nonneg_left
+    (hW p.1 p.2.1 p.2.2 (mem_plaquettesIn.1 hp).2) (Real.sqrt_nonneg _))
+
 /-! ### The plaquettes of a block of order one -/
 
 /-- The two orientations of a plaquette deviate equally from `1` in the operator norm
@@ -253,6 +276,13 @@ theorem plaqBound_toConfig_iff {G : GaugeGroup N} {n : ℕ} [NeZero n] {V : GFie
     exact hV (x, ν, μ) (mem_plaquettesIn.2 ⟨hlt, plaqIn_coe_iff.1 hx.swap⟩)
 
 namespace Scales
+
+/-- The scale `L² α L⁻²` of a plaquette bound `α L⁻²` (Core, `lem:axial-smallness`(i)), with a
+factor `a`: `L² (a (α L⁻²)) = a α`. -/
+theorem L_sq_mul_mul_mul_inv_L_sq (S : Scales) (a α : ℝ) :
+    (S.L : ℝ) ^ 2 * (a * (α * ((S.L : ℝ) ^ 2)⁻¹)) = a * α := by
+  have hL : (S.L : ℝ) ^ 2 ≠ 0 := by have := S.L_pos; positivity
+  rw [mul_left_comm, mul_left_comm _ α, mul_inv_cancel₀ hL, mul_one]
 
 variable {S : Scales} {n : ℕ} (hn : n + 1 ≤ S.k)
 
@@ -346,7 +376,6 @@ theorem exists_norm_mul_inv_sub_one_le_of_transport_eq_of_norm_le (hr : G.IsLogR
   rw [S.ofs_axialOffset, hL] at key
   exact key
 
-
 /-- **`lem:axial-smallness` at the bonds in one block** (Core, the case "Bonds in one block" of the
 proof, for the rules `ax` and `m`, with the Core's Hilbert–Schmidt hypotheses): there is a number
 `c_ax > 0`, depending on `G` and `r_G` only, such that for each of the two rules `𝔱`
@@ -365,11 +394,9 @@ theorem exists_norm_mul_inv_sub_one_le_of_transport_eq (hr : G.IsLogRadius r)
     ∃ c : ℝ, 0 < c ∧ ∀ ⦃S : Scales⦄ (t : RetainedGauge.TransportRule) ⦃i : ℕ⦄
       (hi : i + 1 ≤ S.k) (V₀ V : GField G (S.cellNum i)) ⦃α₀ : ℝ⦄, 0 ≤ α₀ → α₀ ≤ c →
       ∀ y₁ : Site (S.cellNum (i + 1)),
-      (∀ (z : Site (S.cellNum i)) (μ ν : Fin 4), (∀ w ∈ plaqCorners z μ ν,
-          parent (S.cells i (by omega)) (S.cells (i + 1) hi) w = y₁) →
+      (∀ (z : Site (S.cellNum i)) (μ ν : Fin 4), plaqCorners z μ ν ⊆ S.blockPts hi y₁ →
         (plaqDev V₀ (z, μ, ν) : ℝ) ≤ α₀ * ((S.L : ℝ) ^ 2)⁻¹) →
-      (∀ (z : Site (S.cellNum i)) (μ ν : Fin 4), (∀ w ∈ plaqCorners z μ ν,
-          parent (S.cells i (by omega)) (S.cells (i + 1) hi) w = y₁) →
+      (∀ (z : Site (S.cellNum i)) (μ ν : Fin 4), plaqCorners z μ ν ⊆ S.blockPts hi y₁ →
         (plaqDev V (z, μ, ν) : ℝ) ≤ α₀ * ((S.L : ℝ) ^ 2)⁻¹) →
       (∀ z : Site (S.cellNum i),
           parent (S.cells i (by omega)) (S.cells (i + 1) hi) z = y₁ →
@@ -383,22 +410,11 @@ theorem exists_norm_mul_inv_sub_one_le_of_transport_eq (hr : G.IsLogRadius r)
   have hsN : 0 < Real.sqrt (N : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)
   refine ⟨c / Real.sqrt N, by positivity,
     fun S t i hi V₀ V α₀ hα₀ hα y₁ hP₀ hP htr ρ z hz hz' ↦ ?_⟩
-  have hL : (S.L : ℝ) ^ 2 ≠ 0 := by have := S.L_pos; positivity
-  have hLβ : (S.L : ℝ) ^ 2 * (Real.sqrt N * (α₀ * ((S.L : ℝ) ^ 2)⁻¹)) = Real.sqrt N * α₀ := by
-    rw [mul_left_comm, mul_left_comm _ α₀, mul_inv_cancel₀ hL, mul_one]
-  -- the Hilbert–Schmidt plaquettes in the operator norm
-  have hB (W : GField G (S.cellNum i))
-      (hW : ∀ (z : Site (S.cellNum i)) (μ ν : Fin 4), (∀ w ∈ plaqCorners z μ ν,
-          parent (S.cells i (by omega)) (S.cells (i + 1) hi) w = y₁) →
-        (plaqDev W (z, μ, ν) : ℝ) ≤ α₀ * ((S.L : ℝ) ^ 2)⁻¹) :
-      ∀ p ∈ plaquettesIn (S.blockPts hi y₁), ‖((plaq W.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1‖ ≤
-        Real.sqrt N * (α₀ * ((S.L : ℝ) ^ 2)⁻¹) := fun p hp ↦
-    (opNorm_le_sqrt_mul_hs _).trans (mul_le_mul_of_nonneg_left
-      (hW p.1 p.2.1 p.2.2 fun w hw ↦ Scales.mem_blockPts.1 ((mem_plaquettesIn.1 hp).2 hw))
-      hsN.le)
   have key := H S t i hi V₀ V _ (by positivity)
-    (by rw [hLβ]; exact (le_div_iff₀' hsN).1 hα) y₁ (hB V₀ hP₀) (hB V hP) htr ρ z hz hz'
-  rwa [mul_assoc, hLβ, ← mul_assoc] at key
+    (by rw [S.L_sq_mul_mul_mul_inv_L_sq]; exact (le_div_iff₀' hsN).1 hα) y₁
+    (norm_plaq_sub_one_le_sqrt_mul_of_plaqDev_le hP₀)
+    (norm_plaq_sub_one_le_sqrt_mul_of_plaqDev_le hP) htr ρ z hz hz'
+  rwa [mul_assoc, S.L_sq_mul_mul_mul_inv_L_sq, ← mul_assoc] at key
 
 end WilsonLoop
 

@@ -109,7 +109,7 @@ theorem exists_bondDeviation_fieldAverage_stepMinimiser_le {r : ℝ} {L : ℕ}
             (H.stepMinimiser ℓ σ hLR W.sites V Vn))
           (fieldAverage C.toScales H.cubeTest.hr i (hin.trans hk.le) (H.stepCubeField n hk q Vn))
           b ≤ ENNReal.ofReal (K₂ * (τ + α + α')) := by
-  obtain ⟨c₁, hc₁, h₁⟩ := WilsonLoop.exists_bondDeviation_le_of_stepAverage hr hG L
+  obtain ⟨c₁, hc₁, h₁⟩ := WilsonLoop.exists_bondDeviation_le_of_stepAverage hr hG
   obtain ⟨Cs, hCs, cs, hcs, h₂⟩ :=
     WilsonLoop.exists_bondDeviation_fieldAverage_le_of_chainStep_eq_one hr hG L
   have hL₀ : (1 : ℝ) ≤ (L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast K.L_pos)
@@ -143,7 +143,7 @@ theorem exists_bondDeviation_fieldAverage_stepMinimiser_le {r : ℝ} {L : ℕ}
       bondDeviation (fieldAverage C.toScales H.cubeTest.hr n hk.le U)
         (fieldAverage C.toScales H.cubeTest.hr n hk.le U') e ≤
         ENNReal.ofReal (2 * τ + 118 * √N * (L : ℝ) ^ 2 * (α + α')) := fun e he ↦ by
-    refine (h₁ hL t hk hRu _ _ (α := 2 * α * (L : ℝ) ^ 2) (α' := 2 * α') (τ := τ)
+    refine (h₁ t hk hRu _ _ (α := 2 * α * (L : ℝ) ^ 2) (α' := 2 * α') (τ := τ)
       (τ' := 0) (by positivity) hα₃ (by positivity) hα₃' ?_ ?_ (fun z hz ↦ ?_) (fun z hz ↦ ?_)
       (d := 0) (fun e he ↦ ?_) e he).trans ?_
     · refine Scales.plaqSmallOn_iff.2 fun p _ hpR ↦ ?_

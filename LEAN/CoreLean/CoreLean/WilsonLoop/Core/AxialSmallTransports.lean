@@ -82,16 +82,16 @@ variable [NeZero N] [CompactSpace G.carrier] {r : ℝ}
 
 /-- **`lem:axial-smallness` for small transports** (Core, for the rules `ax` and `m`, as it is used
 in the proof of `lem:old-tests`(ii), "The function `B`"): there is a number `c > 0`, depending on
-`G`, `r_G` and `L` only, with the following property.  Let `R` be a union of blocks of points of
+`G` and `r_G` only, with the following property.  Let `R` be a union of blocks of points of
 `T^{(i+1)}`, and `V` a field of `T^{(i)}` whose plaquettes in `R` are at most `α L⁻²`,
 `0 ≤ α ≤ c`, and with `‖V_𝔱(y, z) - 1‖ ≤ τ` for the points `z` of `R`, `y` the centre of the block
 of `z`.  Then `V` deviates at the bonds in `R` by at most `2τ + 59 √N α` from the reference field of
 its average, which is `1` at the bonds in one block and `M(V)(c)` at the bonds between the blocks of
 a bond `c` (`fieldAverage_straightExt_apply`). -/
-theorem exists_bondDeviation_straightExt_stepAverage_le (hr : G.IsLogRadius r) (hG : G.LieInput)
-    (L : ℕ) :
-    ∃ c : ℝ, 0 < c ∧ ∀ ⦃S : Scales⦄, S.L = L →
-      ∀ (t : RetainedGauge.TransportRule) ⦃i : ℕ⦄ (hi : i + 1 ≤ S.k) ⦃R : Finset (Site S.size)⦄,
+theorem exists_bondDeviation_straightExt_stepAverage_le (hr : G.IsLogRadius r)
+    (hG : G.LieInput) :
+    ∃ c : ℝ, 0 < c ∧ ∀ ⦃S : Scales⦄ (t : RetainedGauge.TransportRule) ⦃i : ℕ⦄ (hi : i + 1 ≤ S.k)
+      ⦃R : Finset (Site S.size)⦄,
       (S.cells (i + 1) hi).IsUnion R → ∀ (V : GField G (S.cellNum i)) ⦃α τ : ℝ⦄, 0 ≤ α → α ≤ c →
       S.PlaqSmallOn i (Nat.le_of_succ_le hi) R (α * ((S.L : ℝ) ^ 2)⁻¹) V →
       (∀ z, (S.cells i (Nat.le_of_succ_le hi)).centre z ∈ R →
@@ -100,9 +100,9 @@ theorem exists_bondDeviation_straightExt_stepAverage_le (hr : G.IsLogRadius r) (
         bondDeviation V (fieldAverage S hr i (Nat.le_of_succ_le hi)
           (straightExt S (i + 1) hi (stepAverage S hr i hi V))) b ≤
             ENNReal.ofReal (2 * τ + 59 * √N * α) := by
-  obtain ⟨c₁, hc₁, H₁⟩ := exists_norm_sub_one_le_of_transport_eq_one hr hG L
-  obtain ⟨c₂, hc₂, H₂⟩ := exists_norm_sub_stepAverage_le_of_transport_eq_one hr hG L
-  refine ⟨min c₁ c₂, lt_min hc₁ hc₂, fun S hS t i hi R hR V α τ hα hαc hP hτ ⟨ρ, z⟩ hb ↦ ?_⟩
+  obtain ⟨c₁, hc₁, H₁⟩ := exists_norm_sub_one_le_of_transport_eq_one hr hG
+  obtain ⟨c₂, hc₂, H₂⟩ := exists_norm_sub_stepAverage_le_of_transport_eq_one hr hG
+  refine ⟨min c₁ c₂, lt_min hc₁ hc₂, fun S t i hi R hR V α τ hα hαc hP hτ ⟨ρ, z⟩ hb ↦ ?_⟩
   obtain ⟨hz, hz'⟩ := Scales.mem_bondsWithin.1 hb
   set 𝔱 := TransportRule.ofRetained S hr hG t
   set u := 𝔱.transport i hi V with hu
@@ -135,13 +135,13 @@ theorem exists_bondDeviation_straightExt_stepAverage_le (hr : G.IsLogRadius r) (
   · -- a bond in one block
     rw [fieldAverage_straightExt_eq_one_of_parent_eq hr le_rfl hi _ h, OneMemClass.coe_one,
       Units.val_one]
-    exact H₁ hS t hi (V.gauge u) hα (hαc.trans (min_le_left _ _)) _
-      (fun w μ ν hw ↦ hP' w μ ν fun v hv ↦ hblock (hw v hv) hz)
+    exact H₁ t hi (V.gauge u) hα (hαc.trans (min_le_left _ _)) _
+      (fun w μ ν hw ↦ hP' w μ ν fun v hv ↦ hblock (Scales.mem_blockPts.1 (hw hv)) hz)
       (fun w _ ↦ 𝔱.transport_gauge_transport hi V w) ρ z rfl h
   · -- a bond between two blocks
     rw [← fieldAverage_succ_straightExt_eq_of_parent_eq hr le_rfl hi _ rfl h,
       fieldAverage_straightExt_self]
-    have key := H₂ hS t hi (V.gauge u) hα (hαc.trans (min_le_right _ _)) ρ _
+    have key := H₂ t hi (V.gauge u) hα (hαc.trans (min_le_right _ _)) ρ _
       (fun w μ ν hw ↦ hP' w μ ν fun v hv ↦
         (Scales.mem_bondPts.1 (hw hv)).elim (hblock · hz) fun h' ↦ hblock (h'.trans h.symm) hz')
       (fun w _ ↦ 𝔱.transport_gauge_transport hi V w) z rfl h
@@ -154,9 +154,10 @@ plaquettes in a union `R` of blocks of points of `T^{(i+1)}` are at most `α L�
 `0 ≤ α, α' ≤ c`, and whose transports to the points of `R` are within `τ` and `τ'` of `1`.  If
 `M(V)` and `M(V')` deviate by at most `d` at the bonds of `T^{(i+1)}` in `R`, then `V` and `V'`
 deviate by at most `(2τ + 59 √N α) + d + (2τ' + 59 √N α')` at the bonds of `T^{(i)}` in `R`. -/
-theorem exists_bondDeviation_le_of_stepAverage (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
-    ∃ c : ℝ, 0 < c ∧ ∀ ⦃S : Scales⦄, S.L = L →
-      ∀ (t : RetainedGauge.TransportRule) ⦃i : ℕ⦄ (hi : i + 1 ≤ S.k) ⦃R : Finset (Site S.size)⦄,
+theorem exists_bondDeviation_le_of_stepAverage (hr : G.IsLogRadius r)
+    (hG : G.LieInput) :
+    ∃ c : ℝ, 0 < c ∧ ∀ ⦃S : Scales⦄ (t : RetainedGauge.TransportRule) ⦃i : ℕ⦄ (hi : i + 1 ≤ S.k)
+      ⦃R : Finset (Site S.size)⦄,
       (S.cells (i + 1) hi).IsUnion R → ∀ (V V' : GField G (S.cellNum i)) ⦃α α' τ τ' : ℝ⦄,
       0 ≤ α → α ≤ c → 0 ≤ α' → α' ≤ c →
       S.PlaqSmallOn i (Nat.le_of_succ_le hi) R (α * ((S.L : ℝ) ^ 2)⁻¹) V →
@@ -169,10 +170,10 @@ theorem exists_bondDeviation_le_of_stepAverage (hr : G.IsLogRadius r) (hG : G.Li
         bondDeviation (stepAverage S hr i hi V) (stepAverage S hr i hi V') b ≤ d) →
       ∀ b ∈ S.bondsWithin i (Nat.le_of_succ_le hi) R, bondDeviation V V' b ≤
         ENNReal.ofReal (2 * τ + 59 * √N * α) + d + ENNReal.ofReal (2 * τ' + 59 * √N * α') := by
-  obtain ⟨c, hc, H⟩ := exists_bondDeviation_straightExt_stepAverage_le hr hG L
-  refine ⟨c, hc, fun S hS t i hi R hR V V' α α' τ τ' hα hαc hα' hαc' hP hP' hτ hτ' d hd b hb ↦ ?_⟩
-  have h := H hS t hi hR V hα hαc hP hτ b hb
-  have h' := H hS t hi hR V' hα' hαc' hP' hτ' b hb
+  obtain ⟨c, hc, H⟩ := exists_bondDeviation_straightExt_stepAverage_le hr hG
+  refine ⟨c, hc, fun S t i hi R hR V V' α α' τ τ' hα hαc hα' hαc' hP hP' hτ hτ' d hd b hb ↦ ?_⟩
+  have h := H t hi hR V hα hαc hP hτ b hb
+  have h' := H t hi hR V' hα' hαc' hP' hτ' b hb
   obtain ⟨hz, hz'⟩ := Scales.mem_bondsWithin.1 hb
   exact (bondDeviation_le_add_add _ _ _ _ b).trans (add_le_add (add_le_add h
     (bondDeviation_fieldAverage_straightExt_le hr i.le_succ hi hR (fun b hb ↦ hd b
