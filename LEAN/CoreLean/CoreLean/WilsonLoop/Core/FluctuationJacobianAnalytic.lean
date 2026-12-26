@@ -26,10 +26,17 @@ analytic families of settings of the coordinates, and in the fluctuation on the 
 logarithm of the ratio `𝒥(gA)/𝒥(0)` in the remainder of the fluctuation (`eq:fluctuation-weight`)
 is read through it (`ZeroCouplingSetting.eventually_analyticAt_log_stepJacobianRatio`).
 
+## Main definitions
+
+* `CoreLean.WilsonLoop.coordinateRadius`: a radius `a_8` of the coordinates
+  (`eq:coordinates-constant`).
+
 ## Main statements
 
 * `CoreLean.WilsonLoop.IsCoordinateSetting.analyticAt_linearisedForm`: the coordinates
   `B'_W(B̃)` are jointly real analytic in the reference field and the fluctuation.
+* `CoreLean.WilsonLoop.IsCoordinateSetting.analyticFamilyAt_glue_fluctCoord`: the moved field
+  `e^{iB'} V(p)` is a jointly real analytic family.
 * `CoreLean.WilsonLoop.analyticAt_centralFactor_comp`: the factor `z` of the central bonds is real
   analytic along real analytic families of configurations at which `det(L q_c) ≠ 0`.
 * `CoreLean.WilsonLoop.IsCoordinateSetting.analyticAt_fluctJacobian`: **the Jacobian is jointly
@@ -69,6 +76,30 @@ open _root_.CoreLean.GaugeGroup
 
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {hG : G.LieInput} {m : ℕ}
   {r : ℝ} {L : ℕ} [NeZero (L * m)] {S : CoordinateSets L m}
+
+/-! ### The radius of the coordinates -/
+
+variable (r L) in
+/-- **A radius `a_8` of the coordinates of the fluctuation** (Core, the first condition of
+`eq:coordinates-constant`, `(2 + 4L³C_ul) a_8 ≤ a_7`): `a_7 / (2 + 4L³C_ul)`, the largest such
+number.  The coordinates are analytic on the ball `‖B̃‖_∞ < a_8`
+(`IsCoordinateSetting.analyticAt_linearisedForm`). -/
+def coordinateRadius : ℝ :=
+  unitFixedRadius r L / (2 + 4 * L ^ 3 * unitConst r L)
+
+theorem coordinateRadius_pos (hr : 0 < r) (hL : 0 < L) : 0 < coordinateRadius r L := by
+  have := unitConst_pos hr hL
+  have := unitFixedRadius_pos hr hL
+  unfold coordinateRadius
+  positivity
+
+/-- `(2 + 4L³C_ul) a_8 = a_7` at `a_8 = coordinateRadius r L`. -/
+theorem mul_coordinateRadius_le (hr : 0 < r) (hL : 0 < L) :
+    (2 + 4 * L ^ 3 * unitConst r L) * coordinateRadius r L ≤ unitFixedRadius r L := by
+  have := unitConst_pos hr hL
+  rw [coordinateRadius, mul_div_cancel₀ _ (by positivity)]
+
+/-! ### The analyticity of the coordinates and of the Jacobian -/
 
 omit [CompactSpace G.carrier] in
 /-- **The factor of the central bonds is real analytic along real analytic families** (derived; not
@@ -181,6 +212,31 @@ theorem IsCoordinateSetting.analyticAt_linearisedForm (hr : G.IsLogRadius r) (hL
   rw [Config.ofForm_toForm] at hc'
   exact hc'.symm
 
+omit [CompactSpace G.carrier] in
+/-- **The moved field `e^{iB'} V(p)` is a jointly real analytic family** (derived; not stated in
+the Core; from Core `eq:fluctuation-coordinates`, `thm:fluctuation-coordinates`): along a real
+analytic family `V` of gauge fields which form a setting of the coordinates near `p₀`, for `a_8`
+with `(2 + 4L³C_ul) a_8 ≤ a_7` and a fluctuation `B̃₀` with `‖B̃₀‖_∞ < a_8`, the field
+`Ψ(V(p), B̃) ∪ V(p)` of the fluctuation is a real analytic family of `(p, B̃)` at `(p₀, B̃₀)`.  It
+is `e^{iB'} V(p)` (`GField.glue_fluctCoord`), with the coordinates `B'_{V(p)}(B̃)` analytic
+(`IsCoordinateSetting.analyticAt_linearisedForm`), and so is the move
+(`Config.AnalyticFamilyAt.moveC`). -/
+theorem IsCoordinateSetting.analyticFamilyAt_glue_fluctCoord (hr : G.IsLogRadius r) (hL : Odd L)
+    (hm : 3 ≤ m) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {V : E → GField G (L * m)}
+    {p₀ : E} (hV : GField.AnalyticFamilyAt V p₀)
+    (hS : ∀ᶠ p in 𝓝 p₀, IsCoordinateSetting G r S (V p).toConfig (V p).toConfig) {a₈ : ℝ}
+    (ha₈ : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L)
+    {B₀ : S.starBonds → LieSpace hG} (hB₀ : ‖lieForm hG S.starBonds B₀‖ < a₈) :
+    GField.AnalyticFamilyAt (fun q : E × (S.starBonds → LieSpace hG) ↦
+      GField.glue S.fine (fluctCoord hG r L S (V q.1) q.2) (V q.1)) (p₀, B₀) := by
+  have hM := Config.AnalyticFamilyAt.moveC (hV.comp_fst B₀)
+    (AnalyticAt.lieForm (hG := hG) (T := S.fine) (AnalyticAt.lieRestrict (T := S.fine)
+      (analyticAt_linearisedForm hr hL hm hV hS ha₈ hB₀)))
+  intro σ w
+  refine (hM σ w).congr (.of_forall fun q ↦ ?_)
+  simp only [GField.glue_fluctCoord, GField.toConfig_move]
+  rfl
+
 /-- **The Jacobian of the coordinates of the fluctuation is jointly real analytic** (derived; not
 stated in the Core; from Core `eq:jacobian`, `thm:fluctuation-coordinates`(iii),
 `lem:unit-average-bond`(i), `prop:unit-linearising`(ii), `lem:haar-density`): along a real
@@ -206,16 +262,8 @@ theorem IsCoordinateSetting.analyticAt_fluctJacobian (hr : G.IsLogRadius r) (hL 
   have hlie : AnalyticAt ℝ (fun q : E × (S.starBonds → LieSpace hG) ↦
       lieForm hG S.starBonds q.2) (p₀, B₀) := analyticAt_snd.lieForm
   have hB' := hlie.continuousAt.norm.eventually (gt_mem_nhds hB₀)
-  -- `Ψ(V(p), B̃) ∪ V(p) = e^{iB'} V(p)`, an analytic family (`analyticAt_linearisedForm`)
-  have hW : Config.AnalyticFamilyAt (fun q : E × (S.starBonds → LieSpace hG) ↦
-      (GField.glue S.fine (fluctCoord hG r L S (V q.1) q.2) (V q.1)).toConfig) (p₀, B₀) := by
-    have hM := Config.AnalyticFamilyAt.moveC (hV.comp_fst B₀)
-      (AnalyticAt.lieForm (hG := hG) (T := S.fine) (AnalyticAt.lieRestrict (T := S.fine)
-        (analyticAt_linearisedForm hr hL hm hV hS ha₈ hB₀)))
-    intro σ w
-    refine (hM σ w).congr (.of_forall fun q ↦ ?_)
-    simp only [GField.glue_fluctCoord, GField.toConfig_move]
-    rfl
+  -- `Ψ(V(p), B̃) ∪ V(p) = e^{iB'} V(p)`, an analytic family
+  have hW := analyticFamilyAt_glue_fluctCoord hr hL hm hV hS ha₈ hB₀
   -- at the base, the loops lie inside the ball and `z > 0`, so `det(L q_c) ≠ 0`
   have hz := (pow_pos (mul_pos (pow_pos (Nat.cast_pos.2 hL.pos) _) (Real.exp_pos _)) _).trans_le
     (hS₀.le_centralFactor_glue_fluctCoord hr hL (by omega) ha₈ hB₀.le)

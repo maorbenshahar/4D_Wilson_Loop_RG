@@ -128,9 +128,8 @@ data** (derived; not stated in the Core; from Core `thm:fluctuation-coordinates`
 field of the fluctuation (`torusMovedField`) is a real analytic family of `(p, A)` at `(p₀, A)`
 for every `A` with `‖gA‖_∞ < a_8`, `a_8` a radius of the coordinates (`eq:coordinates-constant`).
 
-The field is `e^{iB'} V^{(n)}` (`GField.glue_fluctCoord`), with the coordinates
-`B'_{V^{(n)}(W(p))}(gA)` analytic (`IsCoordinateSetting.analyticAt_linearisedForm`), and so is the
-move (`Config.AnalyticFamilyAt.moveC`). -/
+The field is `e^{iB'} V^{(n)}`, a jointly analytic family of the reference field and the
+fluctuation (`IsCoordinateSetting.analyticFamilyAt_glue_fluctCoord`). -/
 theorem analyticFamilyAt_torusMovedField
     (hV : GField.AnalyticFamilyAt (fun p ↦ torusReference hr hG S e he R a₀v a₁v n hn (W p)) p₀)
     (hS : ∀ᶠ p in 𝓝 p₀, IsCoordinateSetting G r (torusStepSets S e he R n hn)
@@ -141,20 +140,12 @@ theorem analyticFamilyAt_torusMovedField
     (hgA : ‖lieForm hG (torusStepSets S e he R n hn).starBonds (g • A)‖ < a₈) :
     GField.AnalyticFamilyAt (fun q : E × TorusFluct hG S e he R n hn ↦
       torusMovedField hr hG S e he R a₀v a₁v n hn g (W q.1) q.2) (p₀, A) := by
-  -- the coordinates `B'(gA)` at the reference field `V^{(n)}(W(p))` are analytic
-  have hF := (IsCoordinateSetting.analyticAt_linearisedForm hr S.odd_L
-    (S.three_le_cellNum_succ hn) hV hS ha₈ hgA).comp_of_eq
+  have h := (IsCoordinateSetting.analyticFamilyAt_glue_fluctCoord hr S.odd_L
+    (S.three_le_cellNum_succ hn) hV hS ha₈ hgA).comp
+    (f := fun q : E × TorusFluct hG S e he R n hn ↦ (q.1, g • q.2)) (q₀ := (p₀, A))
     (analyticAt_fst.prod (analyticAt_snd.const_smul (c := g)))
-    (x := ((p₀, A) : E × TorusFluct hG S e he R n hn)) rfl
-  have hB : AnalyticAt ℝ (fun q : E × TorusFluct hG S e he R n hn ↦
-      lieForm hG _ (linearisedField hG r S.L _
-        (torusReference hr hG S e he R a₀v a₁v n hn (W q.1)).toConfig (g • q.2))) (p₀, A) :=
-    hF.lieRestrict.lieForm
-  have hM := (Config.AnalyticFamilyAt.moveC (hV.comp_fst A) hB).cast
-    (S.L_mul_cellNum_succ (by omega))
-  intro σ w
-  refine (hM σ w).congr (.of_forall fun q ↦ ?_)
-  simp only [torusMovedField, GField.glue_fluctCoord, GField.toConfig_cast, GField.toConfig_move]
+  simpa only [GField.AnalyticFamilyAt, torusMovedField, GField.toConfig_cast] using
+    Config.AnalyticFamilyAt.cast h (S.L_mul_cellNum_succ (by omega))
 
 omit [NeZero N] [NeZero R] in
 /-- **The logarithm of the Jacobian ratio is analytic along an analytic family of data** (Core,
@@ -334,14 +325,11 @@ theorem exists_coordinateRadius (P : ZeroCouplingSetting G L) :
       (2 + 4 * (P.chainScales n m).L ^ 3 * unitConst P.r (P.chainScales n m).L) * a₈ ≤
         unitFixedRadius P.r (P.chainScales n m).L := by
   have hL0 : 0 < L := by have := P.three_le_L; omega
-  have hK : 0 < 2 + 4 * (L : ℝ) ^ 3 * unitConst P.r L := by
-    have := unitConst_pos P.isLogRadius.pos hL0
-    positivity
-  refine ⟨unitFixedRadius P.r L / (2 + 4 * (L : ℝ) ^ 3 * unitConst P.r L),
-    div_pos (unitFixedRadius_pos P.isLogRadius.pos hL0) hK, fun n m ↦ ?_⟩
+  refine ⟨coordinateRadius P.r L, coordinateRadius_pos P.isLogRadius.pos hL0, fun n m ↦ ?_⟩
   have hfit := P.fitsBlock_chainScales (DomainSeq.torus (P.chainScales n m) P.e
     Scales.le_mT_torusChain P.R n (Nat.le_of_succ_le (P.succ_le_k_chainScales n m)))
-  rw [hfit.L_eq, mul_div_cancel₀ _ hK.ne']
+  rw [hfit.L_eq]
+  exact mul_coordinateRadius_le P.isLogRadius.pos hL0
 
 /-! ### The analytic inputs of the remainder -/
 
