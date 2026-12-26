@@ -334,26 +334,6 @@ theorem IsLayerPairRep.deepRestrict
       form_mem := h.form_mem
       form_le := fun n hn b hb hx ↦ ?_
       grad_le := fun n hn x hx μ ν hp ↦ ?_ }
-  · obtain ⟨rfl, hx'⟩ := hlay n hn x hx
-    refine (h.plaq_le m le_rfl x μ ν hμν hp hx').trans ?_
-    rw [hsq, mul_pow]
-    exact deep_aux hρ₀ ht0 ht1 (sq_nonneg _) e₀
-  · obtain ⟨rfl, hx'⟩ := hlay n hn x hx
-    refine (h.plaq_pair_le m le_rfl x μ ν hμν hp hx').trans ?_
-    rw [hsq, mul_pow]
-    exact deep_aux hρ₀ ht0 ht1 (sq_nonneg _) e₀
-  · rcases hn.lt_or_eq with hn | rfl
-    · rw [hXj.layerOf_eq_empty hΩ hn]
-      exact F.isOfSizeOn_empty _ _ _ _ _
-    · have hs := (h.size m le_rfl).of_scale_le hjm.le
-        (div_nonneg hρ₀ (zero_le_one.trans R.one_le_CJ)) hβd
-      refine (hs.mono subset_rfl (by rw [hXj.layerOf_self, hX.layerOf_self])).mono_const ?_
-      change t ^ 2 * (layerFactorPlus R.θ β m m * R.ρ₀ m / R.CJ) ≤
-        R.θ * layerFactor β n n * R.ρ₀ n / R.CJ
-      rw [mul_div_assoc']
-      refine div_le_div_of_nonneg_right ?_ (zero_le_one.trans R.one_le_CJ)
-      have := deep_aux hρ₀ ht0 ht1 zero_le_one e₀
-      simpa [mul_comm] using this
   · -- the cubes of the classes of the lower indices do not meet `X`
     refine HasGaugeOn.of_eq_empty (Set.eq_empty_of_forall_notMem fun z ⟨hz, hzX⟩ ↦ ?_)
     obtain ⟨⟨-, -, -, hside⟩, -, w, hw, hwΩ⟩ := hB
@@ -417,6 +397,26 @@ theorem IsLayerPairRep.deepRestrict
           mul_le_mul_of_nonneg_left h₀ (mul_nonneg hL hBr)
       _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right key₂ hBr)
           (mul_nonneg R.θ_pos.le (R.ρ₀_pos j).le)
+  · obtain ⟨rfl, hx'⟩ := hlay n hn x hx
+    refine (h.plaq_le m le_rfl x μ ν hμν hp hx').trans ?_
+    rw [hsq, mul_pow]
+    exact deep_aux hρ₀ ht0 ht1 (sq_nonneg _) e₀
+  · obtain ⟨rfl, hx'⟩ := hlay n hn x hx
+    refine (h.plaq_pair_le m le_rfl x μ ν hμν hp hx').trans ?_
+    rw [hsq, mul_pow]
+    exact deep_aux hρ₀ ht0 ht1 (sq_nonneg _) e₀
+  · rcases hn.lt_or_eq with hn | rfl
+    · rw [hXj.layerOf_eq_empty hΩ hn]
+      exact F.isOfSizeOn_empty _ _ _ _ _
+    · have hs := (h.size m le_rfl).of_scale_le hjm.le
+        (div_nonneg hρ₀ (zero_le_one.trans R.one_le_CJ)) hβd
+      refine (hs.mono subset_rfl (by rw [hXj.layerOf_self, hX.layerOf_self])).mono_const ?_
+      change t ^ 2 * (layerFactorPlus R.θ β m m * R.ρ₀ m / R.CJ) ≤
+        R.θ * layerFactor β n n * R.ρ₀ n / R.CJ
+      rw [mul_div_assoc']
+      refine div_le_div_of_nonneg_right ?_ (zero_le_one.trans R.one_le_CJ)
+      have := deep_aux hρ₀ ht0 ht1 zero_le_one e₀
+      simpa [mul_comm] using this
   · obtain ⟨rfl, hx'⟩ := hlay n hn b.2 hx
     change C.spacing n * ‖A' b.1 b.2‖ ≤ R.θ * layerFactor β n n * R.ρ₁ n
     calc C.spacing n * ‖A' b.1 b.2‖ = t * (C.spacing m * ‖A' b.1 b.2‖) := by

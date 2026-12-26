@@ -295,7 +295,7 @@ end LayerBounds
 `X` and the radii `r`: every cube `□` of the class of an index `m < j`, and every cube of side
 between `10 M a_j` and `20 M a_j` which is a union of cubes of `π_j` in `Ω_j`, has on `□ ∩ X` a
 gauge `V^v = e^{i a₀ A}` with `a_m ‖A‖_∞, a_m² ‖∇_{id} A‖_∞ ≤ (s_□/a_m) B_r r_m`.  These are the
-conditions (ii) of `IsLayerPairRep` (`IsLayerPairRep.hasLayerGauges`). -/
+conditions (ii) of `IsLayerPairRep`, which extends it (`IsLayerPairRep.toHasLayerGauges`). -/
 structure HasLayerGauges (C : CubeSystem) (G : GaugeGroup N) (Br : ℝ)
     (Ω : ℕ → Finset (Site C.size)) (j : ℕ) (X : Finset (Site C.size)) (r : ℕ → ℝ)
     (V : Config N C.size) : Prop where
@@ -330,7 +330,8 @@ factors `c_{j,n}` are those with the bounds `LayerBounds.ofRadii β j α̃₀ α
 structure IsLayerPairRep (C : CubeSystem) (G : GaugeGroup N) (βd Br : ℝ)
     (Ω : ℕ → Finset (Site C.size)) (j : ℕ) {X : Finset (Site C.size)} (bd : LayerBounds)
     (q : PairOn N X) (U : SupportField G X) (A' : Form1 N C.size)
-    (F : SecondEntryForms N C.size) : Prop where
+    (F : SecondEntryForms N C.size) : Prop
+    extends HasLayerGauges C G Br Ω j X bd.box (U.extend 1).toConfig where
   /-- `𝐔 = e^{i a₀ A'} U` on the bonds of `X`. -/
   eq : ∀ b, q.U b = expU ((I * C.spacing 0) • A' b.1.1 b.1.2) * (U b : GLN)
   /-- `𝐉 = D^*_U K + D_U ψ + p` on the interior bonds of `X`. -/
@@ -350,14 +351,6 @@ structure IsLayerPairRep (C : CubeSystem) (G : GaugeGroup N) (βd Br : ℝ)
   /-- (i) The five numbers of the forms on the layers. -/
   size : ∀ m ≤ j,
     F.IsOfSizeOn (U.extend 1).toConfig X (layerOf Ω j X m) m βd (bd.size m)
-  /-- (ii) The gauges on the cubes of the classes of the indices `n < j`. -/
-  box_class : ∀ m < j, ∀ B : CoverBox, B.IsClassCube (C.L ^ (C.eM + m)) Ω m →
-    HasGaugeOn G (C.spacing 0) (U.extend 1).toConfig {z | z ∈ B.sites ∧ ofs 0 z ∈ X}
-      (C.spacing m) (B.side * C.spacing 0 / C.spacing m * Br * bd.box m)
-  /-- (ii) The gauges on the cubes of the scale `j` in `Ω_j`. -/
-  box_top : ∀ B : CoverBox, B.IsSizedCube (C.L ^ (C.eM + j)) → (∀ z ∈ B.sites, ofs 0 z ∈ Ω j) →
-    HasGaugeOn G (C.spacing 0) (U.extend 1).toConfig {z | z ∈ B.sites ∧ ofs 0 z ∈ X}
-      (C.spacing j) (B.side * C.spacing 0 / C.spacing j * Br * bd.box j)
   /-- (iii) `A'` has its values in `𝔤^c` on the bonds of `X`. -/
   form_mem : ∀ b ∈ bondsIn X, A' b.1 b.2 ∈ G.lieC
   /-- (iii) `a_n ‖A'‖_∞ ≤ bd.form n` on `X_n` (`c_{j,n} α_{1,n}` for the space of several
@@ -390,11 +383,6 @@ theorem mem_layerPairSpace :
     q ∈ layerPairSpace P Ω j X α₀ α₁ ↔
       ∃ U A' F, IsLayerPairRep C G P.βd P.Br Ω j (LayerBounds.ofRadii P.β j α₀ α₁) q U A' F :=
   Iff.rfl
-
-/-- The gauges on the cubes of the conditions (ii) of a pair on the layers. -/
-theorem IsLayerPairRep.hasLayerGauges (h : IsLayerPairRep C G βd Br Ω j bd q U A' F) :
-    HasLayerGauges C G Br Ω j X bd.box (U.extend 1).toConfig :=
-  ⟨h.box_class, h.box_top⟩
 
 /-- **The conditions weaken as the bounds grow**, for `B_r ≥ 0` (Core, `def:pair-space-layers`). -/
 theorem IsLayerPairRep.mono (h : IsLayerPairRep C G βd Br Ω j bd q U A' F) (hBr : 0 ≤ Br)

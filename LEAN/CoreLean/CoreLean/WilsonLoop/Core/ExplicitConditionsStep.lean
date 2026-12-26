@@ -153,16 +153,21 @@ theorem IsStepSeparated.mono {Ω : ℕ → Finset (Site S.size)} {m n : ℕ}
 
 end Scales
 
-/-- **The labels are separated as in `prop:membership-step`** (Core `def:labels`, `eq:separation`):
-`dist(Ω_i^c, Ω_{i+1}) ≥ (27 M L^i + 1) a₀ > 3 a_{i+1}` for `1 ≤ i < n`, and `Ω_0 = 𝕋`. -/
-theorem Label.isStepSeparated {C : CubeSystem} {ord n : ℕ} (ℓ : Label C ord) (hn : n ≤ ord) :
+/-- **The labels are separated as in `prop:membership-step`**, up to every scale (Core
+`def:labels`, `eq:separation`): `dist(Ω_i^c, Ω_{i+1}) ≥ (27 M L^i + 1) a₀ > 3 a_{i+1}` for
+`1 ≤ i < ord`, `Ω_{i+1} = ∅` for `i ≥ ord`, and `Ω_0 = 𝕋`. -/
+theorem Label.isStepSeparated {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord) {n : ℕ} :
     C.IsStepSeparated ℓ.Ω n := by
-  refine ⟨ℓ.Ω_zero, fun i hi y hy z hz ↦ ?_⟩
+  refine ⟨ℓ.Ω_zero, fun i _ y hy z hz ↦ ?_⟩
   rcases Nat.eq_zero_or_pos i with rfl | hi0
   · rw [ℓ.Ω_zero, Scales.toTorus_univ]
     exact Set.mem_univ z
+  rcases lt_or_ge i ord with hi | hi
+  swap
+  · obtain ⟨x, hx, -⟩ := Scales.mem_toTorus.1 hy
+    simp [ℓ.Ω_of_lt (i + 1) (by omega)] at hx
   by_contra hzΩ
-  have hd := C.le_dist_of_distGE (ℓ.sep i hi0 (by omega)) (C.compl_toTorus_subset _ hzΩ) hy
+  have hd := C.le_dist_of_distGE (ℓ.sep i hi0 hi) (C.compl_toTorus_subset _ hzΩ) hy
   rw [dist_comm, ← C.sp_eq_spacing, sp_eq_natCast_mul_eta] at hz
   have he : 0 < eta C.L C.k := eta_pos C.L_pos
   have hLM : (3 * (C.L ^ (i + 1) : ℕ) : ℝ) < ((27 * C.M * C.L ^ i + 1 : ℕ) : ℝ) := by

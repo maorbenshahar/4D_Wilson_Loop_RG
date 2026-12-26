@@ -131,7 +131,7 @@ theorem IsLayerPairRep.layerGauges {bd : LayerBounds}
     (h : IsLayerPairRep C G βd Br Ω j bd q U A' F) :
     LayerGauges D.toSeqDom G Br (fun l ↦ C.toTorus (Ω l)) j (C.toTorus X) bd.box
       ((U.extend 1).toConfig.cast D.size_eq_N0) :=
-  (layerGauges_toTorus_iff D).2 h.hasLayerGauges
+  (layerGauges_toTorus_iff D).2 h.toHasLayerGauges
 
 /-- The number `a₀` of upstream's differences on `D.toSeqDom` is the spacing of `C`. -/
 theorem DomainSeq.aC_toSeqDom : PairConcrete.aC D.toSeqDom = (C.spacing 0 : ℂ) := by
@@ -349,36 +349,30 @@ theorem IsLayerPairRep.of_explicitConditions
         ← SecondEntryForms.offDiag_K_of_ne _ hμν] at this
   · -- (E4) `a_m² ‖K‖^{(m)}_{β,X}`
     rw [plaqCell_eq_squareOffsets]
-    refine (holderBoundOn_iff_cast e D.toSeqDom.Lpos
-      (O := fun q : Fin 4 × Fin 4 ↦ ((squareOffsets q.1 q.2 : Finset _) : Set (Fin 4 → ℤ)))
+    refine (D.holderBoundOn_iff_holderTerm_le (O := fun q : Fin 4 × Fin 4 ↦ squareOffsets q.1 q.2)
       (fun q ↦ by simp [squareOffsets]) (f := fun q ↦ F.offDiag.K q.1 q.2)
       (g := fun q ↦ (F.cast e).offDiag.K q.1 q.2) (fun q x ↦ hoff q.1 q.2 x)).2 ?_
-    rintro ⟨μ, ν⟩ x x' γ hl hhull hne hd hγ
+    rintro ⟨μ, ν⟩ x x' γ hl hB hne hd hγ
     dsimp only
     by_cases hμν : μ = ν
     · subst hμν
       simpa [Ad] using div_nonneg (hbd m hm).2.1 (pow_pos (C.spacing_pos m) 2).le
     · rw [SecondEntryForms.offDiag_K_of_ne _ hμν, SecondEntryForms.offDiag_K_of_ne _ hμν]
-      have := hE.K_holder m (x.cast e) (hin hm hl) μ ν (x'.cast e) γ hμν
-        ((D.pairBox_subset_toTorus_iff (squareOffsets_nonempty μ ν)).2 hhull)
-        ((Site.cast_injective e).ne hne) (by rwa [d1_cast]) hγ
-      rwa [D.sp_toSeqDom, ← le_div_iff₀' (pow_pos (C.spacing_pos m) 2), ← explicit_size_eq_mul_div,
-      d1_cast] at this
+      have := hE.K_holder m (x.cast e) (hin hm hl) μ ν (x'.cast e) γ hμν hB hne hd hγ
+      rwa [D.sp_toSeqDom, ← le_div_iff₀' (pow_pos (C.spacing_pos m) 2),
+        ← explicit_size_eq_mul_div] at this
   · -- (E4) `a_m² ‖ψ‖_∞`
     have := hE.ψ_sup m (x.cast e) (hin hm hl) (hfine hx)
     rwa [SecondEntryForms.cast_ψ_apply_cast, D.sp_toSeqDom, ← explicit_size_eq_mul_div] at this
   · -- (E4) `a_m² ‖ψ‖^{(m)}_{β,X}`
     rw [siteCell_eq_siteOffsets]
-    refine (holderBoundOn_iff_cast e D.toSeqDom.Lpos
-      (O := fun _ : Unit ↦ ((siteOffsets : Finset _) : Set (Fin 4 → ℤ)))
+    refine (D.holderBoundOn_iff_holderTerm_le (O := fun _ : Unit ↦ siteOffsets)
       (fun _ ↦ by simp [siteOffsets]) (f := fun _ ↦ F.offDiag.ψ) (g := fun _ ↦ (F.cast e).ψ)
       (fun _ x ↦ SecondEntryForms.cast_ψ_apply_cast e F x)).2 ?_
-    rintro - x x' γ hl hhull hne hd hγ
-    have := hE.ψ_holder m (x.cast e) (hin hm hl) (x'.cast e) γ
-      ((D.pairBox_subset_toTorus_iff siteOffsets_nonempty).2 hhull)
-      ((Site.cast_injective e).ne hne) (by rwa [d1_cast]) hγ
-    rwa [D.sp_toSeqDom, ← le_div_iff₀' (pow_pos (C.spacing_pos m) 2), ← explicit_size_eq_mul_div,
-      d1_cast] at this
+    rintro - x x' γ hl hB hne hd hγ
+    have := hE.ψ_holder m (x.cast e) (hin hm hl) (x'.cast e) γ hB hne hd hγ
+    rwa [D.sp_toSeqDom, ← le_div_iff₀' (pow_pos (C.spacing_pos m) 2),
+      ← explicit_size_eq_mul_div] at this
   · -- (E4) `a_m³ ‖p‖_∞`
     have := hE.p_sup m (b.2.cast e) (hin hm hl) b.1 ((isInteriorBond_fineSet_cast_iff hX).2 hb)
     rwa [SecondEntryForms.cast_p_apply_cast, D.sp_toSeqDom, ← explicit_size_eq_mul_div] at this

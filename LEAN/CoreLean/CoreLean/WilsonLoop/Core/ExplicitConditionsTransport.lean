@@ -22,9 +22,9 @@ then proves that the two formalisations agree.
   `eq:holder`, along a transport of the lattice.
 * `CoreLean.WilsonLoop.DomainSeq.pairBox_subset_toTorus_iff`: upstream's box of a pair of sites
   lies in the closed union of the cells of `X` if and only if the sites of our box hull lie in `X`;
-  `CoreLean.WilsonLoop.DomainSeq.holderTerm_le_of_holderBoundOn`: our Hölder bound on `X` bounds
-  the terms of upstream's `eq:holder` over the pairs whose box lies in the closed union of the
-  cells of `X`.
+  `CoreLean.WilsonLoop.DomainSeq.holderBoundOn_iff_holderTerm_le`: our Hölder bound on `X` is a
+  bound of the terms of upstream's `eq:holder` over the pairs whose box lies in the closed union of
+  the cells of `X`.
 * `CoreLean.WilsonLoop.DomainSeq.inLayer_toTorus_iff`: upstream's layers of the closed unions of
   the cells are ours (`layerOf`).
 
@@ -180,11 +180,33 @@ theorem DomainSeq.mem_of_pairBox_subset_toTorus {X : Finset (Site S.size)}
   simpa [ofs_zero] using (D.pairBox_subset_toTorus_iff ⟨0, hO⟩).1 hB 0
     (subset_boxHull _ (Or.inl hO))
 
-/-- **Our Hölder bound gives the terms of upstream's `eq:holder` on the closed union of the
-cells** (Core `eq:holder`, `def:local-divergence-form`): for components `f l` with cells
-`O l ∋ 0`, a bound `c` of our Hölder seminorm on `X` with the first sites in `T`, at the scale
-`L^i`, bounds every term of `eq:holder` of the transported components `g` over the pairs of sites
+/-- **Our Hölder bound is upstream's `eq:holder` on the closed union of the cells** (Core
+`eq:holder`, `def:local-divergence-form`): for components `f l` with cells `O l ∋ 0`, a number `c`
+bounds our Hölder seminorm on `X` with the first sites in `T`, at the scale `L^i`, if and only if
+it bounds every term of `eq:holder` of the transported components `g` over the pairs of sites
 `x ∈ T`, `x'` whose box lies in the closed union of the cells of `X`. -/
+theorem DomainSeq.holderBoundOn_iff_holderTerm_le {V : Config N S.size}
+    {X T : Finset (Site S.size)} {i : ℕ} {ι : Type*} {O : ι → Finset (Fin 4 → ℤ)}
+    (hO : ∀ l, (0 : Fin 4 → ℤ) ∈ O l) {f : ι → Form0 N S.size}
+    {g : ι → Form0 N (SequenceAverages.N0 D.toSeqDom)}
+    (hg : ∀ l x, g l (x.cast D.size_eq_N0) = f l x) {c β : ℝ} :
+    HolderBoundOn V X T (S.L ^ i) (fun l ↦ (O l : Set (Fin 4 → ℤ))) f c β ↔
+      ∀ l (x x' : Site S.size) (γ : List (Bond (SequenceAverages.N0 D.toSeqDom))), x ∈ T →
+        pairBox D.toSeqDom (O l) ⟨0, hO l⟩ (x.cast D.size_eq_N0) (x'.cast D.size_eq_N0) ⊆
+          S.toTorus X → x.cast D.size_eq_N0 ≠ x'.cast D.size_eq_N0 →
+        d1 (x.cast D.size_eq_N0) (x'.cast D.size_eq_N0) ≤ D.toSeqDom.L ^ i →
+        IsShortest (x.cast D.size_eq_N0) (x'.cast D.size_eq_N0) γ →
+        ((d1 (x.cast D.size_eq_N0) (x'.cast D.size_eq_N0) : ℝ) / (D.toSeqDom.L : ℝ) ^ i) ^ (-β) *
+          ‖Ad ((V.cast D.size_eq_N0).hol γ) (g l (x'.cast D.size_eq_N0)) -
+            g l (x.cast D.size_eq_N0)‖ ≤ c := by
+  refine (holderBoundOn_iff_cast D.size_eq_N0 D.toSeqDom.Lpos hO hg).trans <|
+    forall_congr' fun l ↦ forall_congr' fun x ↦ forall_congr' fun x' ↦
+    forall_congr' fun γ ↦ forall_congr' fun _ ↦ imp_congr (D.pairBox_subset_toTorus_iff _).symm <|
+    imp_congr (Site.cast_injective D.size_eq_N0).ne_iff.symm ?_
+  simp only [d1_cast]
+
+/-- **Our Hölder bound gives the terms of upstream's `eq:holder` on the closed union of the
+cells**: the direction `→` of `DomainSeq.holderBoundOn_iff_holderTerm_le`, at one pair. -/
 theorem DomainSeq.holderTerm_le_of_holderBoundOn {V : Config N S.size}
     {X T : Finset (Site S.size)} {i : ℕ} {ι : Type*} {O : ι → Finset (Fin 4 → ℤ)}
     (hO : ∀ l, (0 : Fin 4 → ℤ) ∈ O l) {f : ι → Form0 N S.size}
@@ -198,10 +220,8 @@ theorem DomainSeq.holderTerm_le_of_holderBoundOn {V : Config N S.size}
     (hγ : IsShortest (x.cast D.size_eq_N0) (x'.cast D.size_eq_N0) γ) :
     ((d1 (x.cast D.size_eq_N0) (x'.cast D.size_eq_N0) : ℝ) / (D.toSeqDom.L : ℝ) ^ i) ^ (-β) *
       ‖Ad ((V.cast D.size_eq_N0).hol γ) (g l (x'.cast D.size_eq_N0)) -
-        g l (x.cast D.size_eq_N0)‖ ≤ c := by
-  rw [d1_cast] at hd ⊢
-  exact (holderBoundOn_iff_cast D.size_eq_N0 D.toSeqDom.Lpos hO hg).1 h l x x' γ hx
-    ((D.pairBox_subset_toTorus_iff ⟨0, hO l⟩).1 hB) (fun h' ↦ hne (congrArg _ h')) hd hγ
+        g l (x.cast D.size_eq_N0)‖ ≤ c :=
+  (D.holderBoundOn_iff_holderTerm_le hO hg).1 h l x x' γ hx hB hne hd hγ
 
 /-- **Upstream's layers of the closed unions of the cells are ours** (Core `eq:layer-factor`): a
 site of `X` lies in upstream's layer `i ≤ j` of the sequence `Ω_l` read up to the index `j` if and
