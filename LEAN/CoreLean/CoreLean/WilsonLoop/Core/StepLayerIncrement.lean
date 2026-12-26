@@ -26,6 +26,8 @@ layers of the higher indices being farther away than a plaquette reaches, and in
 
 ## Main statements
 
+* `Blocks.DomSeq.sc_le_succ_of_dinf_le`: the scale of a site within `R M a_{j(x)}` of `x` is at
+  most `j(x) + 1`.
 * `Blocks.DomSeq.sc_le_succ_of_mem_plaqCorners`: the scales of two corners of a plaquette differ by
   at most one.
 * `Label.sc_mem_plaqCorners_of_step`: the corners of a plaquette whose lowest index of a layer of
@@ -37,7 +39,9 @@ layers of the higher indices being farther away than a plaquette reaches, and in
 * `HistoryTests.fieldAverage_backgroundField_step_eq`: on `𝖻(Ω_{n+1})`, they are the field
   `V^{(n)}` of `lem:old-tests`(ii).
 * `DensityConstants.stepLayerIncrement`: the increment of the lower layers at a step from `n ≥ 1`
-  (`HistoryNumbers.StepLayerIncrement`), with `C₃₄ = 40 C_c C₁₂`.
+  (`HistoryNumbers.StepLayerIncrement`), with `C₃₄ = 40 C_c C₁₂` (`40 = 4 C_p`, `C_p = 10`).
+* `Scales.bondsMeetingFamily`: the bonds of all the orders which meet a set, the set `𝖻(Ω_{n+1})`
+  of `lem:step-plaquettes`.
 
 ## References
 
@@ -58,13 +62,25 @@ namespace Blocks.DomSeq
 
 variable {M : ℕ} [NeZero M] (S : DomSeq M)
 
-/-- **The scales of two sites at the `ℓ^∞`-distance `1` differ by at most one** (Core,
-`def:sequence`: the domains are separated by `R M a_j ≥ a_0`), if `RM ≥ 1`. -/
-theorem sc_le_succ_of_dinf_le_one (hRM : 1 ≤ S.RM) {x y : Pt M} (h : dinf x y ≤ 1) :
-    S.sc y ≤ S.sc x + 1 := by
+/-- **The scale of a site near `x` is at most `j(x) + 1`** (Core, `def:sequence`: domains whose
+indices differ by two are separated by `R M a_j`): if `RM ≥ 0` and `y` lies within
+`R M a_{j(x)}` of `x`.  Upstream's `Lattices.SeqDom.sc_le_succ_of_near` is the same statement for
+the sequences `SeqDom`, through `SeqDom.toDomSeq`. -/
+theorem sc_le_succ_of_dinf_le (hRM : 0 ≤ S.RM) {x y : Pt M}
+    (h : (dinf x y : ℝ) ≤ S.RM * (S.L : ℝ) ^ S.sc x) : S.sc y ≤ S.sc x + 1 := by
   by_contra hc
   have hf := S.far (x := x) (x' := y) (by omega)
-  have hL : (1 : ℝ) ≤ (S.L : ℝ) ^ (S.sc y - 1) :=
+  have hp : (S.L : ℝ) ^ S.sc x ≤ (S.L : ℝ) ^ (S.sc y - 1) :=
+    pow_le_pow_right₀ (by exact_mod_cast (show 1 ≤ S.L by have := S.three_le_L; omega))
+      (by omega)
+  nlinarith [mul_le_mul_of_nonneg_left hp hRM]
+
+/-- **The scales of two sites at the `ℓ^∞`-distance `1` differ by at most one**, if `RM ≥ 1`
+(`sc_le_succ_of_dinf_le`). -/
+theorem sc_le_succ_of_dinf_le_one (hRM : 1 ≤ S.RM) {x y : Pt M} (h : dinf x y ≤ 1) :
+    S.sc y ≤ S.sc x + 1 := by
+  refine S.sc_le_succ_of_dinf_le (zero_le_one.trans hRM) ?_
+  have hL : (1 : ℝ) ≤ (S.L : ℝ) ^ S.sc x :=
     one_le_pow₀ (by exact_mod_cast (show 1 ≤ S.L by have := S.three_le_L; omega))
   have h' : (dinf x y : ℝ) ≤ 1 := by exact_mod_cast h
   nlinarith
@@ -81,6 +97,27 @@ theorem sc_le_succ_of_mem_plaqCorners (hRM : 1 ≤ S.RM) {x : Site M} {μ ν : F
 end Blocks.DomSeq
 
 namespace WilsonLoop
+
+/-! ### The bonds of all the orders which meet a set -/
+
+namespace Scales
+
+variable (S : Scales)
+
+/-- **The bonds of the lattices `T^{(i)}` which meet a set `Ω`**, as a family over the orders
+`i` (`bondsMeeting` at `i ≤ k`, and empty above `k`): the set `S₂ = 𝖻(Ω_{n+1})` of
+`lem:two-minimisers`(ii) in the proof of `lem:step-plaquettes` (Core), for `Ω = Ω_{n+1}`. -/
+def bondsMeetingFamily (Ω : Finset (Site S.size)) (i : ℕ) : Set (Fin 4 × Site (S.cellNum i)) :=
+  if hi : i ≤ S.k then (S.bondsMeeting i hi Ω : Set _) else ∅
+
+variable {S}
+
+theorem mem_bondsMeetingFamily {Ω : Finset (Site S.size)} {i : ℕ} (hi : i ≤ S.k)
+    {b : Fin 4 × Site (S.cellNum i)} :
+    b ∈ S.bondsMeetingFamily Ω i ↔ b ∈ S.bondsMeeting i hi Ω := by
+  simp only [bondsMeetingFamily, hi, ↓reduceDIte, mem_coe]
+
+end Scales
 
 variable {N : ℕ} {G : GaugeGroup N} {C : CubeSystem}
 
@@ -349,7 +386,8 @@ hypotheses of `lem:old-tests` at every step with `ε̂ = δ_n` (`OldTestsAlongSt
 the rate `32 log L ≤ 27 δ₂ M_c`, the regularity constant `δ_n ≤ ε_⋆` and `eq:step-plaquettes-data`'s
 smallness `C₁₂ ε_n ≤ r_G`, `4 C₁₂ ε_n ≤ 8 C_s B₃ a_∘` at the orders `1 ≤ n < k`, a step from `n ≥ 1`
 adds at most `C₃₄ L^{-16 max {n-j-2, 0}} ε_n` to the plaquettes of the layers `j ≤ n` whose old
-bound is at most `c_p` (`HistoryNumbers.StepLayerIncrement`), with `C₃₄ = 40 C_c C₁₂`.
+bound is at most `c_p` (`HistoryNumbers.StepLayerIncrement`), with `C₃₄ = 40 C_c C₁₂`, the Core's
+`C₃₄ = 4 C_p C_c C₁₂` with `C_p = 10`.
 
 The old background `U_n` and the new one `U_{n+1}`, restricted to `W⁺` (the same for the two
 labels, `Label.supportPlus_step_of_one_le`), are critical for the old sequence with the data `V^o`
@@ -364,7 +402,7 @@ theorem stepLayerIncrement {O : OldTestsConstants} {δ : ℕ → ℝ} (h : c.Old
     (h₂ : c.minimiser.TwoMinimisersComparison c.hr c.hG c.eMc Kd Q)
     (hδ₂ : 32 * Real.log C.L ≤ 27 * Q.δ₂ * (C.L : ℝ) ^ c.eMc)
     (hεStar : ∀ n < C.k, 1 ≤ n → δ n ≤ c.minimiser.εStar Kd c.eMc)
-    (hr : ∀ n < C.k, 1 ≤ n → O.C₁₂ * (c.ε n).toReal ≤ c.r)
+    (hrG : ∀ n < C.k, 1 ≤ n → O.C₁₂ * (c.ε n).toReal ≤ c.r)
     (hsmall : ∀ n < C.k, 1 ≤ n →
       4 * (O.C₁₂ * (c.ε n).toReal) ≤ 8 * Q.Cs * c.minimiser.B₃ * Q.aCirc) :
     c.historyNumbers.StepLayerIncrement (twoMinimisersThreshold N) (40 * Q.Cc * O.C₁₂) := by
@@ -415,11 +453,10 @@ theorem stepLayerIncrement {O : OldTestsConstants} {δ : ℕ → ℝ} (h : c.Old
   have hp := hfβ hn₁ (Function.update V n Vn) hold (by rwa [Function.update_self]) j hj x μ ν hμν
     hW' (fun z hz ↦ (hj' z hz).1) ⟨y, hy, ℓ.sc_eq_of_sc_step_eq σ hLR hj hyj⟩
   -- the bonds `𝖻(Ω_{n+1})`, the data off them and their deviation on them
-  set 𝒪 : (i : ℕ) → Set (Fin 4 × Site (C.cellNum i)) := fun i ↦
-    if hi : i ≤ C.k then (C.bondsMeeting i hi ((ℓ.step σ hLR).Ω (n + 1)) : Set _) else ∅ with h𝒪
+  set 𝒪 := C.bondsMeetingFamily ((ℓ.step σ hLR).Ω (n + 1))
   have hmem𝒪 {i : ℕ} (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)} :
-      b ∈ 𝒪 i ↔ b ∈ C.bondsMeeting i hi ((ℓ.step σ hLR).Ω (n + 1)) := by
-    simp only [h𝒪, hi, ↓reduceDIte, mem_coe]
+      b ∈ 𝒪 i ↔ b ∈ C.bondsMeeting i hi ((ℓ.step σ hLR).Ω (n + 1)) :=
+    Scales.mem_bondsMeetingFamily hi
   have hO : ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi, b ∈ 𝒪 i →
       ∀ y ∈ bondEnds b, n ≤ ℓ.toDomainSeq.toDomSeq.sc ((C.cells i hi).centre y) := by
     intro i hi b hb hb𝒪 y hy
@@ -457,7 +494,7 @@ theorem stepLayerIncrement {O : OldTestsConstants} {δ : ℕ → ℝ} (h : c.Old
   have hstep := h₂.stepPlaquettes hδ₂ rfl (Wp.copy ℓ.supportPlus hWp.symm)
     (hS.fits hS.eMc_le_eM (by norm_num) _) hS.eMc_le_eM le_rfl hU₁ hU₂
     (hreg₁.mono (hεStar n hk hn₁)) 𝒪 hO hVO
-    (mul_nonneg O.C₁₂_nonneg ENNReal.toReal_nonneg) hdev (hr n hk hn₁) (hsmall n hk hn₁) hW' hj'
+    (mul_nonneg O.C₁₂_nonneg ENNReal.toReal_nonneg) hdev (hrG n hk hn₁) (hsmall n hk hn₁) hW' hj'
     (hp.trans (hβ j hj))
   -- `U_{n+1}` on `W⁺`, continued by the datum of its averages, is `U_{n+1}`
   have hU : (SupportField.restrict ℓ.supportPlus
