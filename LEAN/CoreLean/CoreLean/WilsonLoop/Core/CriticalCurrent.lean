@@ -25,14 +25,20 @@ For `W = 𝕋` the current `J_W(U)` is the current `J(U)`.
   second condition of `IsCritical` (`def:minimal`(i)).
 * `CoreLean.WilsonLoop.CriticalCurrentBound`: the conclusion of `lem:critical-current` on `W`, for
   given numbers `c_b` and `C_J`.
+* `CoreLean.WilsonLoop.DomainSeq.supportCurrent`: the current `J_W(U)` of the plaquettes of `W`.
+* `CoreLean.WilsonLoop.DomainSeq.CriticalCurrentSupport`: the hypothesis of the lemma on `W`, that
+  it contains the blocks of the ends and the test fields of its layer bonds.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.exists_criticalCurrentBound`: **`lem:critical-current`** on every set `W`
-  with upstream's collar (in particular on a support, `DomainSeq.Support.supportCollar`, and on
-  the torus, `supportCollar_univ`), from upstream's
-  `CoreLean.RetainedVariational.retained_supported_regularField_of_critical_plaquettes`, which
-  rests on upstream's proof of the lemma, `CoreLean.RetainedVariational.retained_critical_current`.
+* `CoreLean.WilsonLoop.exists_criticalCurrent_le`: **`lem:critical-current`**, `J_W(U)` bounded
+  at every bond of `W ∩ Ω_j`, from upstream's proof of the lemma,
+  `CoreLean.RetainedVariational.retained_critical_current`.
+* `CoreLean.WilsonLoop.DomainSeq.supportCurrent_eq_current`: at the inner bonds of `W`, `J_W(U)`
+  is the current `J(U)`; on the torus everywhere (`DomainSeq.supportCurrent_univ`).
+* `CoreLean.WilsonLoop.exists_criticalCurrentBound`: the lemma on every set `W` with upstream's
+  collar (in particular on a support, `DomainSeq.Support.supportCollar`, and on the torus,
+  `supportCollar_univ`), at the inner bonds of `W`, in the form of `CriticalCurrentBound`.
 * `CoreLean.WilsonLoop.CriticalCurrentBound.mem_regularFields`: a stationary field with plaquettes
   at most `ε_p (a₀/a_j)²` lies in `𝔘_W(max(1, C_J) ε_p)`.
 
@@ -47,14 +53,17 @@ For `W = 𝕋` the current `J_W(U)` is the current `J(U)`.
   `eq:average-kernels`.  This file reads it on our objects through the bridges of
   `Core/SupportedConfigBridge.lean`; the operator `Q(U)` and the test fields are upstream's
   (`Qseq`, `RetainedTestFieldProof.lean`), as in `IsCritical`.
-* **The bonds.**  The conclusion is stated at the bonds `b` whose plaquettes all have their corners
-  in `W` (`innerBondsIn W`), where `J_W(U)(b) = J(U)(b)` for every continuation of `U` (upstream's
-  `supportCurrent_eq_at_star`), the bonds of the bound of `𝔘_W(α)` (`regularFields`).  The Core
-  bounds `J_W(U)` at every bond of `W`; on the torus the two agree.
+* **The bonds.**  `exists_criticalCurrent_le` bounds `J_W(U)` at every bond of `W ∩ Ω_j`, as the
+  Core does.  `CriticalCurrentBound` states it at the bonds `b` whose plaquettes all have their
+  corners in `W` (`innerBondsIn W`), where `J_W(U)(b) = J(U)(b)` for every continuation of `U`
+  (upstream's `supportCurrent_eq_at_star`), the bonds of the bound of `𝔘_W(α)`
+  (`regularFields`); on the torus the two agree.
 * **The set `W`.**  The Core asks that `W` contain the blocks of the ends of the bonds of `𝐁₁^W`
-  and the supports of their test fields; here `W` has upstream's collar (`SupportCollar`: the
-  sites within `2 a₁` of `Ω₁`), from which upstream derives both (`support_chart_test_support`).
-  Every support of `def:support` has it (`DomainSeq.Support.supportCollar`), and so has the torus.
+  and the supports of their test fields (`DomainSeq.CriticalCurrentSupport`, the hypothesis of
+  `exists_criticalCurrent_le`).  A set with upstream's collar (`SupportCollar`: the sites within
+  `2 a₁` of `Ω₁`) has it (`DomainSeq.criticalCurrentSupport_of_supportCollar`, from upstream's
+  `support_chart_test_support`); every support of `def:support` has the collar
+  (`DomainSeq.Support.supportCollar`), and so has the torus.
 * **`c_b`.**  The Core's `ε_p ≤ c_b` is the threshold of `prop:block-form`; here `c_b` is chosen
   by the theorem (`∃`), for `L` and the group.
 
@@ -149,20 +158,108 @@ theorem DomainSeq.supportCollar_univ {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R
   rw [Finset.coe_univ, Site.image_cast_univ]
   exact fun _ _ _ _ ↦ Set.mem_univ _
 
-/-- **`lem:critical-current`** (Core, and its proof): for a compact group with a Lie input and
-`L ≥ 3` there are numbers `c_b > 0` and `C_J ≥ 0` such that for every sequence of domains with the
-scale factor `L` and `RM ≥ 4L`, and every set `W` of fine sites with upstream's collar (a support of
-`def:support`, `DomainSeq.Support.supportCollar`, or the torus, `DomainSeq.supportCollar_univ`),
-`CriticalCurrentBound D W hG c_b C_J` holds: a stationary field on `W` with plaquettes at most
-`ε_p (a₀/a_j)²` in `W ∩ Ω_j`, `0 ≤ ε_p ≤ c_b`, has `|J(U)(b)| ≤ C_J ε_p a_j^{-3}` at the bonds of
-`Ω_j` whose plaquettes lie in `W`.
+/-! ### The current of the plaquettes of `W` -/
 
-**The proof** is upstream's `retained_supported_regularField_of_critical_plaquettes` (from its
-`lem:critical-current`, `retained_critical_current`) for the sequence `D.toSeqDom` and the support
-transported to upstream's fine lattice: the plaquette bounds are `PlaqBoundHS`
-(`plaqBoundHS_toSupported_iff`), and the regularity it concludes, with the constant
-`(1 + C_J) ε_p`, contains the bound of the current (`mem_regularFields_of_supportedRegularField`).
-The constant `C_J` here is upstream's `1 + C_J`. -/
+section SupportCurrent
+
+variable [NeZero N] {G : GaugeGroup N} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+  (D : DomainSeq S e he R) (W : Finset (Site S.size)) (hG : G.LieInput)
+
+/-- **The current `J_W(U)` of the plaquettes of `W`** (Core, `lem:critical-current`): the current of
+the action of the plaquettes with their corners in `W`, at the fine spacing `a₀`.  It is upstream's
+`supportCurrent` for the sequence `D.toSeqDom`, read on the sites of the scales `S`.  At the inner
+bonds of `W` it is the current `J(U)` (`supportCurrent_eq_current`). -/
+noncomputable def DomainSeq.supportCurrent (U : Config N S.size) (μ : Fin 4) (x : Site S.size) :
+    Matrix (Fin N) (Fin N) ℂ :=
+  RetainedVariational.supportCurrent D.toSeqDom hG
+    (Site.cast D.size_eq_N0 '' (W : Set (Site S.size))) (U.cast D.size_eq_N0) μ
+    (x.cast D.size_eq_N0)
+
+/-- **`W` contains the blocks of the ends and the test fields of its layer bonds** (Core, the
+hypothesis of `lem:critical-current` on `W`): for the bonds of `𝐁₁^W` (the bonds of the layers with
+both ends in `W`), the blocks of their ends and the supports of their test fields at `U` lie in
+`W`.  It is upstream's `CriticalCurrentSupport` for `D.toSeqDom`. -/
+def DomainSeq.CriticalCurrentSupport (U : Config N S.size) : Prop :=
+  RetainedVariational.CriticalCurrentSupport D.toSeqDom
+    (Site.cast D.size_eq_N0 '' (W : Set (Site S.size))) (U.cast D.size_eq_N0)
+
+variable {D W}
+
+/-- **At an inner bond of `W`, `J_W(U)` is the current `J(U)`**: the six plaquettes of the bond
+have their corners in `W` (upstream's `supportCurrent_eq_at_star`). -/
+theorem DomainSeq.supportCurrent_eq_current {b : Fin 4 × Site S.size} (hb : b ∈ innerBondsIn W)
+    (U : Config N S.size) :
+    D.supportCurrent W hG U b.1 b.2 = current (S.spacing 0 : ℂ) hG U b.1 b.2 := by
+  rw [DomainSeq.supportCurrent, supportCurrent_eq_at_star _ hG _ _ _ _
+    ((SupportCont.six_plaqIn_image_cast _).2 (six_plaqIn_coe_iff.2 hb)), PairConcrete.aC,
+    D.a0_toSeqDom, current_cast]
+
+/-- **On the torus `J_W(U)` is the current `J(U)`.** -/
+theorem DomainSeq.supportCurrent_univ (U : Config N S.size) (μ : Fin 4) (x : Site S.size) :
+    D.supportCurrent Finset.univ hG U μ x = current (S.spacing 0 : ℂ) hG U μ x :=
+  D.supportCurrent_eq_current hG (b := (μ, x)) (mem_innerBondsIn.2 fun _ _ ↦
+    ⟨Finset.subset_univ _, Finset.subset_univ _⟩) U
+
+/-- **A set with upstream's collar contains the blocks and the test fields of its layer bonds**
+(upstream's `support_chart_test_support`), for `2L ≤ RM`: a support of `def:support`
+(`DomainSeq.Support.supportCollar`) and the torus (`DomainSeq.supportCollar_univ`) satisfy the
+hypothesis of `lem:critical-current` on `W`. -/
+theorem DomainSeq.criticalCurrentSupport_of_supportCollar (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hW : SupportCollar D.toSeqDom (Site.cast D.size_eq_N0 '' (W : Set (Site S.size))))
+    (U : Config N S.size) : D.CriticalCurrentSupport W U :=
+  support_chart_test_support D.toSeqDom hW hRM _
+
+end SupportCurrent
+
+/-- **`lem:critical-current`** (Core, and its proof): for a compact group with a Lie input and
+`L ≥ 3` there are numbers `0 < c_b`, at most the threshold of `prop:block-form`
+(`blockFormPlaquetteThresholdFor`), and `C_J ≥ 0` such that for every sequence of domains with the
+scale factor `L` and `RM ≥ 4L`, every set `W` of fine sites and every stationary field `U` on `W`
+(`IsStationary`) such that `W` contains the blocks of the ends and the test fields of its layer
+bonds (`DomainSeq.CriticalCurrentSupport`), if the plaquettes of `U` with their corners in
+`W ∩ Ω_j` are at most `ε_p (a₀/a_j)²` for every `j ≤ k`, `0 ≤ ε_p ≤ c_b`, then
+
+`|J_W(U)(b)| ≤ C_J ε_p a_j^{-3}` at every bond `b` of `W ∩ Ω_j`, for every `j ≤ k`.
+
+The field is continued by `1` off `W`; the plaquettes and `J_W(U)` read only `U`.  This is
+upstream's `retained_critical_current` for the sequence `D.toSeqDom`, read on our fields through
+the bridges of `Core/SupportedConfigBridge.lean`. -/
+theorem exists_criticalCurrent_le {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
+    (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
+    ∃ c C : ℝ, 0 < c ∧
+      c ≤ BlockFormDirichlet.LayerBump.blockFormPlaquetteThresholdFor hG G.isClosed_mats L hL ∧
+      0 ≤ C ∧
+      ∀ ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R] (D : DomainSeq S e he R),
+        S.L = L → 4 * S.L ≤ R * S.L ^ e → ∀ (W : Finset (Site S.size)) (U : SupportField G W),
+        D.CriticalCurrentSupport W (U.extend 1).toConfig → IsStationary D W hG U →
+        ∀ εp : ℝ, 0 ≤ εp → εp ≤ c →
+        (∀ j ≤ S.k, ∀ p ∈ plaquettesIn (W ∩ D.Ω j),
+          (plaqDev (U.extend 1) p : ℝ) ≤ εp * (S.spacing 0 / S.spacing j) ^ 2) →
+        ∀ j ≤ S.k, ∀ b ∈ bondsIn (W ∩ D.Ω j),
+          ‖D.supportCurrent W hG (U.extend 1).toConfig b.1 b.2‖ ≤ C * εp / S.spacing j ^ 3 := by
+  obtain ⟨cb, CJ, hcb, hb, hCJ, hup⟩ := retained_critical_current hG G.isClosed_mats L hL
+  refine ⟨cb, CJ, hcb, hb, hCJ, fun S e he R _ D hSL hRM W U hW hU εp hεp hεc hP j hj b hbj ↦ ?_⟩
+  have hU₀ := SupportField.supportedConfigValue_toSupported D.toSeqDom D.size_eq_N0 U
+  have hGroup := supportedConfigValue_isGField D.toSeqDom G _ _
+    (SupportField.toSupported_mem D.toSeqDom D.size_eq_N0 U)
+  rw [hU₀] at hGroup
+  have hcrit := hU
+  rw [IsStationary, SupportedCriticalField, hU₀] at hcrit
+  have h := hup D.toSeqDom hSL hRM _ _ hW (fun μ x _ ↦ hGroup μ x) hεp hεc
+    (fun j hj ↦ (plaqBoundHS_toSupported_iff εp U hεp j).2 (hP j hj)) hcrit j hj b.1
+    (b.2.cast D.size_eq_N0) (by
+      rw [D.image_cast_inter_toDomSeq_Ω, SequenceOperators.cast_mem_bondsOf_image_cast,
+        mem_bondsOf_coe_iff]
+      exact hbj)
+  rwa [D.sp_toSeqDom] at h
+
+/-- **`lem:critical-current` on a set with upstream's collar, at its inner bonds**
+(`exists_criticalCurrent_le`): for every set `W` of fine sites with upstream's collar (a support of
+`def:support`, `DomainSeq.Support.supportCollar`, or the torus, `DomainSeq.supportCollar_univ`),
+which then contains the blocks and the test fields of its layer bonds
+(`DomainSeq.criticalCurrentSupport_of_supportCollar`), `CriticalCurrentBound D W hG c_b C_J`
+holds: at the inner bonds of `W` the current `J_W(U)` is `J(U)`
+(`DomainSeq.supportCurrent_eq_current`). -/
 theorem exists_criticalCurrentBound {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
     (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧
@@ -170,14 +267,13 @@ theorem exists_criticalCurrentBound {G : GaugeGroup N} [CompactSpace G.carrier] 
         S.L = L → 4 * S.L ≤ R * S.L ^ e → ∀ W : Finset (Site S.size),
         SupportCollar D.toSeqDom (Site.cast D.size_eq_N0 '' (W : Set (Site S.size))) →
         CriticalCurrentBound D W hG c C := by
-  obtain ⟨cb, CJ, hcb, hCJ, hup⟩ :=
-    retained_supported_regularField_of_critical_plaquettes hG G.isClosed_mats L hL
-  refine ⟨cb, 1 + CJ, hcb, by positivity, fun S e he R _ D hSL hRM W hW U hU εp hεp hεc hP ↦ ?_⟩
-  have hreg := hup D.toSeqDom hSL hRM _ hW (U.toSupported D.toSeqDom D.size_eq_N0)
-    (SupportField.toSupported_mem _ _ U) hU εp hεp hεc fun j hj ↦ by
-      rw [SupportField.supportedConfigValue_toSupported]
-      exact (plaqBoundHS_toSupported_iff εp U hεp j).2 (hP j hj)
-  exact (mem_regularFields_of_supportedRegularField hG _ U hreg).2
+  obtain ⟨c, C, hc, -, hC, h⟩ := exists_criticalCurrent_le hG hL
+  refine ⟨c, C, hc, hC, fun S e he R _ D hSL hRM W hW U hU εp hεp hεc hP j hj b hb hbj ↦ ?_⟩
+  obtain ⟨hW₁, hW₂⟩ := mem_bondsIn.1 (innerBondsIn_subset_bondsIn W hb)
+  obtain ⟨hΩ₁, hΩ₂⟩ := mem_bondsIn.1 hbj
+  rw [← D.supportCurrent_eq_current hG hb]
+  exact h D hSL hRM W U (D.criticalCurrentSupport_of_supportCollar (by omega) hW _) hU εp hεp hεc
+    hP j hj b (mem_bondsIn.2 ⟨Finset.mem_inter.2 ⟨hW₁, hΩ₁⟩, Finset.mem_inter.2 ⟨hW₂, hΩ₂⟩⟩)
 
 end WilsonLoop
 
