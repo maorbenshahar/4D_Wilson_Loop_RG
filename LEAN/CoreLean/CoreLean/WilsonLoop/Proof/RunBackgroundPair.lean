@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.LastTestsConditions
 public import CoreLean.WilsonLoop.Proof.ConditionalWord
 public import CoreLean.WilsonLoop.Proof.ParameterConstantsExist
 public import CoreLean.WilsonLoop.Proof.StepNeighbourhood
@@ -31,8 +30,6 @@ This file states the two bounds along the run of a tube as named theorems and pr
   the pair of the background with its current lies in `𝒮_n(U_n)` for small `ḡ`.
 * `ParameterConstants.p₀_add_cascadeExponent_add_one_lt_q₀`: [WL]'s `p₀ + 3r < q₀`
   (`app:constants`) gives the Core's `p₀ + r_F + 1 < q₀` (`prop:chain-membership`(i)).
-* `eventually_couplingThreshold_lt_stepRadius`: a threshold of a smaller exponent is small against
-  the radius `𝖺(g) = ½ c_𝖿 min(α_0(g), α_1(g))`.
 
 ## Implementation notes
 
@@ -83,21 +80,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-! ### The comparison of the thresholds with the radius -/
-
-/-- **A threshold of a smaller exponent is small against the radius `𝖺`** (`eq:step-radius`): for
-`c_𝖿, c₀, c₁ > 0` and `p < q₀`, `p < q₁`, the threshold `c g (log g⁻²)^p` is less than
-`𝖺(g) = ½ c_𝖿 min(c₀ g (log g⁻²)^{q₀}, c₁ g (log g⁻²)^{q₁})` for all small `g > 0`
-(`eventually_couplingThreshold_lt`). -/
-theorem eventually_couplingThreshold_lt_stepRadius (c : ℝ) {cf c₀ c₁ p q₀ q₁ : ℝ} (hcf : 0 < cf)
-    (hc₀ : 0 < c₀) (hc₁ : 0 < c₁) (h₀ : p < q₀) (h₁ : p < q₁) :
-    ∀ᶠ g in 𝓝[>] (0 : ℝ), couplingThreshold c p g <
-      stepRadius cf (couplingThreshold c₀ q₀ g) (couplingThreshold c₁ q₁ g) := by
-  have hcf' : 0 < cf / 2 := half_pos hcf
-  filter_upwards [eventually_couplingThreshold_lt c (mul_pos hcf' hc₀) h₀,
-    eventually_couplingThreshold_lt c (mul_pos hcf' hc₁) h₁] with g h₀ h₁
-  rw [stepRadius, mul_min_of_nonneg _ _ hcf'.le, mul_couplingThreshold, mul_couplingThreshold]
-  exact lt_min h₀ h₁
+/-! ### The exponents -/
 
 /-- **[WL]'s exponent condition gives the Core's** for the bound `ε̄_n` of the backgrounds: at
 stage 0 of [WL] `app:constants`, `p₀ + 3r < q₀` (`ConstructionExponents.IsStageZero`), so that
@@ -265,7 +248,7 @@ theorem exists_ofCurrent_mem_stepNbhd [NeZero L] (PC : ParameterConstants L)
   have hP' : B * ε < cF * a := by
     change B * ε < stepRadius (cF * cf) ((S.parameterSystem R.x).α₀ n)
       ((S.parameterSystem R.x).α₁ n) at hP
-    rwa [show stepRadius (cF * cf) _ _ = cF * a by simp only [a, stepRadius]; ring] at hP
+    rwa [← mul_stepRadius] at hP
   exact mul_lt_mul_of_pos_right hP' hr
 
 end ParameterConstants.TubeSetting

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.LastTestsConditions
 public import CoreLean.WilsonLoop.Core.PairAction
 public import CoreLean.WilsonLoop.Core.PairSpaceGauge
 public import CoreLean.WilsonLoop.Core.OuterVariables
@@ -41,6 +42,8 @@ transformations with values in `G`.
   `𝒮_k(U) ⊂ 𝒮_j(U)` for `j ≤ k` when the radii satisfy `𝖺_k L^{-k} ≤ 𝖺_j L^{-j}`.
 * `CoreLean.WilsonLoop.stepRadius_le_mul`: the radii inherit `𝖺_n ≤ ϰ 𝖺_{n'}` from
   `α_{i,n} ≤ ϰ α_{i,n'}` ([WL] `sec:carried-complex`(d)).
+* `CoreLean.WilsonLoop.eventually_couplingThreshold_lt_stepRadius`: a threshold of a smaller
+  exponent is small against the radius `𝖺(g) = ½ c_𝖿 min(α_0(g), α_1(g))` for small couplings.
 * `CoreLean.WilsonLoop.stepNbhd_subset_of_le_mul_sqrt`,
   `CoreLean.WilsonLoop.stepNbhd_stepRadius_subset`: `lem:space-inclusion`(i) with the radii of
   [WL], `𝖺_k ≤ κ (k - j)^{1/2} 𝖺_j` and `κ ≤ L` (`sec:carried-complex`(d),
@@ -95,7 +98,7 @@ transformations with values in `G`.
 
 open Finset Matrix Complex
 
-open scoped Matrix.Norms.L2Operator
+open scoped Matrix.Norms.L2Operator Topology
 
 noncomputable section
 
@@ -132,6 +135,25 @@ theorem stepRadius_le_mul {cf α₀ α₁ α₀' α₁' ϰ : ℝ} (hcf : 0 ≤ c
   unfold stepRadius
   rw [mul_left_comm, mul_min_of_nonneg _ _ hϰ]
   exact mul_le_mul_of_nonneg_left (min_le_min h₀ h₁) (by positivity)
+
+/-- A factor of the radius of the step is a factor of its constant `c_𝖿`. -/
+theorem mul_stepRadius (c cf α₀ α₁ : ℝ) : c * stepRadius cf α₀ α₁ = stepRadius (c * cf) α₀ α₁ := by
+  unfold stepRadius
+  ring
+
+/-- **A threshold of a smaller exponent is small against the radius `𝖺`** (`eq:step-radius`): for
+`c_𝖿, c₀, c₁ > 0` and `p < q₀`, `p < q₁`, the threshold `c g (log g⁻²)^p` is less than
+`𝖺(g) = ½ c_𝖿 min(c₀ g (log g⁻²)^{q₀}, c₁ g (log g⁻²)^{q₁})` for all small `g > 0`
+(`eventually_couplingThreshold_lt`). -/
+theorem eventually_couplingThreshold_lt_stepRadius (c : ℝ) {cf c₀ c₁ p q₀ q₁ : ℝ} (hcf : 0 < cf)
+    (hc₀ : 0 < c₀) (hc₁ : 0 < c₁) (h₀ : p < q₀) (h₁ : p < q₁) :
+    ∀ᶠ g in 𝓝[>] (0 : ℝ), couplingThreshold c p g <
+      stepRadius cf (couplingThreshold c₀ q₀ g) (couplingThreshold c₁ q₁ g) := by
+  have hcf' : 0 < cf / 2 := half_pos hcf
+  filter_upwards [eventually_couplingThreshold_lt c (mul_pos hcf' hc₀) h₀,
+    eventually_couplingThreshold_lt c (mul_pos hcf' hc₁) h₁] with g h₀ h₁
+  rw [stepRadius, mul_min_of_nonneg _ _ hcf'.le, mul_couplingThreshold, mul_couplingThreshold]
+  exact lt_min h₀ h₁
 
 /-! ### The neighbourhoods `𝒮_n(U)` -/
 
