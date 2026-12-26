@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.HistoryInductionSum
 public import CoreLean.WilsonLoop.Core.HistoryLayerPlaquettes
 public import CoreLean.WilsonLoop.Core.HistoryStepLayers
+public import CoreLean.WilsonLoop.Core.StepComparison
 public import CoreLean.WilsonLoop.Core.StepPlaquettes
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 
@@ -290,7 +291,8 @@ whose old bound is at most `c_p` (`HistoryNumbers.StepLayerIncrement`), and the 
 `lem:two-minimisers` (`eventually_exists_twoMinimisersComparison`) and `C₁₂` of `lem:old-tests`, and
 `lem:step-plaquettes` (`TwoMinimisersComparison.stepPlaquettes`) on the support `W⁺` of the labels
 (equal for the old and the new label for `n ≥ 1`), with the old background `U_n` and the new one
-`U_{n+1}`, critical for the old sequence by `prop:comparison`(i); `lem:old-tests`(ii)
+`U_{n+1}`, critical for the old sequence by `prop:comparison`(i)
+(`Label.isCritical_restrict_backgroundField_step`); `lem:old-tests`(ii)
 (`OldTestsConstants.NewBackgroundHolds.bondDeviation_le`) gives `eq:step-plaquettes-data` with
 `ε = ε_n`, and `c_h` small gives its second condition `4 C₁₂ ε_n ≤ 8 C_s B₃ a_∘`, with
 `a_∘ = LocalisedBackgroundConstants.aCirc` of `Q`, and the regularity of the old data with `ε_⋆`
@@ -310,6 +312,8 @@ theorem MinimiserConstants.eventually_exists_stepLayerIncrement
                 𝔇.c.historyNumbers.FirstStepLayer ((1 + C₃₄) * (𝔇.c.ε 0).toReal) := by
   -- lem:step-plaquettes, from lem:two-minimisers(ii) (the maintainers' area)
   have _ := @MinimiserConstants.TwoMinimisersComparison.stepPlaquettes
+  -- the new background is critical for the old sequence (prop:comparison(i))
+  have _ := @Label.isCritical_restrict_backgroundField_step
   have _ := @MinimiserConstants.eventually_exists_twoMinimisersComparison
   -- eq:step-plaquettes-data, from lem:old-tests(ii)
   have _ := @OldTestsConstants.NewBackgroundHolds.bondDeviation_le

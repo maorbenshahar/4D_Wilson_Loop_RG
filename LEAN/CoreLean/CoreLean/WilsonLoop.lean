@@ -1516,6 +1516,7 @@ public import CoreLean.WilsonLoop.Core.StepBoxTests
 public import CoreLean.WilsonLoop.Core.StepCascade
 public import CoreLean.WilsonLoop.Core.StepChangeMeasurability
 public import CoreLean.WilsonLoop.Core.StepChangeOfVariables
+public import CoreLean.WilsonLoop.Core.StepComparison
 public import CoreLean.WilsonLoop.Core.StepComponentForm
 public import CoreLean.WilsonLoop.Core.StepComponents
 public import CoreLean.WilsonLoop.Core.StepConstantLocality
@@ -1659,6 +1660,7 @@ public import CoreLean.WilsonLoop.Core.SupportNumbersHessian
 public import CoreLean.WilsonLoop.Core.SupportPlusNeighbourhood
 public import CoreLean.WilsonLoop.Core.SupportReach
 public import CoreLean.WilsonLoop.Core.SupportReferenceFamily
+public import CoreLean.WilsonLoop.Core.SupportRestrictMinimiser
 public import CoreLean.WilsonLoop.Core.SupportedConfigBridge
 public import CoreLean.WilsonLoop.Core.SupportedCriticalClosed
 public import CoreLean.WilsonLoop.Core.SupportedFibreBridge
