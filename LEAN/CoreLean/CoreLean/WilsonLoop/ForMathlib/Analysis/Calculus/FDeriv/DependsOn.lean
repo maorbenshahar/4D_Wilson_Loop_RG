@@ -34,47 +34,46 @@ A Mathlib candidate, for `Mathlib/Analysis/Calculus/FDeriv/Pi.lean`.
 
 @[expose] public section
 
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {ι : Type*} [Fintype ι] {E : ι → Type*}
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {ι : Type*} [Finite ι] {E : ι → Type*}
   [∀ i, NormedAddCommGroup (E i)] [∀ i, NormedSpace 𝕜 (E i)] {F : Type*} [NormedAddCommGroup F]
   [NormedSpace 𝕜 F] {f : (Π i, E i) → F} {s : Set ι}
 
 namespace DependsOn
 
--- `Fintype ι` is used: the norm of `Π i, E i` needs it, which the linter does not see.
-set_option linter.unusedFintypeInType false in
 variable (𝕜) in
 /-- **The derivative of a map of some of the coordinates is a map of the same coordinates.** -/
 theorem fderiv (hf : DependsOn f s) : DependsOn (_root_.fderiv 𝕜 f) s := by
   intro x y hxy
+  have := Fintype.ofFinite ι
   have h : ∀ z, f (z + (y - x)) = f z + 0 := fun z ↦ by
     rw [add_zero]
     exact hf fun i hi ↦ by simp [hxy i hi]
   simpa using (fderiv_add_eq_of_forall_add (𝕜 := 𝕜) h x).symm
 
-set_option linter.unusedFintypeInType false in
 /-- **A map of some of the coordinates has no derivative in the other directions**:
 `D f(x) v = 0` if `v` vanishes on the coordinates which `f` reads. -/
 theorem fderiv_apply_eq_zero (hf : DependsOn f s) (x : Π i, E i) {v : Π i, E i}
     (hv : ∀ i ∈ s, v i = 0) : _root_.fderiv 𝕜 f x v = 0 := by
+  have := Fintype.ofFinite ι
   by_cases hd : DifferentiableAt 𝕜 f x
   · have hc : (fun t : 𝕜 ↦ f (x + t • v)) = fun _ ↦ f x :=
       funext fun t ↦ hf fun i hi ↦ by simp [hv i hi]
     rw [← hd.lineDeriv_eq_fderiv, lineDeriv, hc, deriv_const]
   · rw [fderiv_zero_of_not_differentiableAt hd, zero_apply]
 
-set_option linter.unusedFintypeInType false in
 /-- **The second derivative of a map of some of the coordinates vanishes in the other directions,
 in its first argument**: `D² f(x)(u, v) = 0` if `u` vanishes on the coordinates which `f` reads. -/
 theorem fderiv_fderiv_apply_eq_zero_left (hf : DependsOn f s) (x : Π i, E i) {u : Π i, E i}
-    (hu : ∀ i ∈ s, u i = 0) : _root_.fderiv 𝕜 (_root_.fderiv 𝕜 f) x u = 0 :=
-  (hf.fderiv 𝕜).fderiv_apply_eq_zero x hu
+    (hu : ∀ i ∈ s, u i = 0) : _root_.fderiv 𝕜 (_root_.fderiv 𝕜 f) x u = 0 := by
+  have := Fintype.ofFinite ι
+  exact (hf.fderiv 𝕜).fderiv_apply_eq_zero x hu
 
-set_option linter.unusedFintypeInType false in
 /-- **The second derivative of a map of some of the coordinates vanishes in the other directions,
 in its second argument**: `D² f(x)(u, v) = 0` if `v` vanishes on the coordinates which `f`
 reads. -/
 theorem fderiv_fderiv_apply_eq_zero_right (hf : DependsOn f s) (x u : Π i, E i) {v : Π i, E i}
     (hv : ∀ i ∈ s, v i = 0) : _root_.fderiv 𝕜 (_root_.fderiv 𝕜 f) x u v = 0 := by
+  have := Fintype.ofFinite ι
   by_cases hd : DifferentiableAt 𝕜 (_root_.fderiv 𝕜 f) x
   · have h0 : (fun y ↦ _root_.fderiv 𝕜 f y v) = fun _ ↦ 0 :=
       funext fun y ↦ hf.fderiv_apply_eq_zero y hv

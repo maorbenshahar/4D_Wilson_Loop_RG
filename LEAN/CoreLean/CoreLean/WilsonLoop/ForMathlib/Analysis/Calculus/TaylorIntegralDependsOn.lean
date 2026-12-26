@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.DependsOn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.BilinearPiSingle
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearPiSingle
 
 /-!
 # The remainder form of a map of some of the coordinates of a product

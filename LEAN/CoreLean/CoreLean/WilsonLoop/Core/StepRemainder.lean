@@ -352,11 +352,15 @@ the at most `2⁴ #(Y)` cubes, with `#(Y) e^{-#(Y)} ≤ 1`, and `C L⁴ r_*²` f
 `C M⁴ #(Y)` blocks, which occur for `#(Y) ≤ 2⁴` only.  The rest of the proof of (iii), Cauchy's
 estimates and Taylor's formula, is proved: `exists_stepActionRemainder_eq_sum_quadratic`.
 
-The departures from the Core's statement are those of `exists_stepActionRemainder_eq_sum_quadratic`
-(real `A` and `g = 1` in (i), no gauge covariance and no support condition of (ii), constants which
-may depend on `r_G` and on the numbers of `thm:minimiser`), and `F_Y` is a total function of the
-`𝔤^c`-valued functions on all of `𝖻^*(𝒪)`, local by `DependsOn` (the Core's function of the values
-in `Y`, extended to the other bonds by locality). -/
+The departures from the Core's statement:
+* **At the background only**: the functions are those at the quadruple
+  `(U_{n+1}, 0, 0, J(U_{n+1}))`; the holomorphy of (ii) in the quadruple is not stated.
+* **The identity at real `A` only**: `F_Y` is holomorphic in the complex field, but (i) is stated
+  for real `A`, at `g = 1` (the Core extends it to the polydisc by `lem:real-points`(i)).
+* No gauge covariance and no support condition of (ii); constants which may depend on `r_G` and on
+  the numbers of `thm:minimiser`, as in `exists_stepActionRemainder_eq_sum_quadratic`.
+* `F_Y` is a total function of the `𝔤^c`-valued functions on all of `𝖻^*(𝒪)`, local by `DependsOn`
+  (the Core's function of the values in `Y`, extended to the other bonds by locality). -/
 theorem exists_stepActionRemainder_eq_sum_sub_taylor [ConnectedSpace G.carrier]
     (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
     ∃ Mstar : ℝ → ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₁v →
@@ -473,7 +477,8 @@ theorem exists_stepActionRemainder_eq_sum_quadratic [ConnectedSpace G.carrier] (
   set ι : D.StepFluct hG n hn → (D.stepCoordinateSets n hn).starBonds → G.lieCSubmodule hG :=
     fun A b ↦ LieSpace.toLieC hG (A b) with hι
   set B := fun Y (A : D.StepFluct hG n hn) ↦ quadraticRemainderForm ℂ (F Y) 0 (ι A) with hB
-  have hιA : ∀ A : D.StepFluct hG n hn, ‖ι A‖ = ‖lieForm hG _ A‖ := fun A ↦ norm_toLieC_comp A
+  have hιA : ∀ A : D.StepFluct hG n hn, ‖ι A‖ = ‖lieForm hG _ A‖ :=
+    norm_toLieC_comp_eq_norm_lieForm
   -- the kernel: the entries of `𝒬_{F_Y}(0, A)` at real values, symmetrised
   refine ⟨fun Y A ↦ LieSpace.symmEntry (B Y A), fun Y ↦ ?_,
     fun Y A b b' X X' ↦ LieSpace.symmEntry_apply_comm _ b b' X X', fun A hA Y b b' X X' ↦ ?_,
@@ -506,8 +511,8 @@ theorem exists_stepActionRemainder_eq_sum_quadratic [ConnectedSpace G.carrier] (
     have hT := taylor_remainder_two_eq_sum_quadraticRemainderForm_of_dependsOn (hloc Y) (x := 0)
       (h := ι A) fun t ht ↦ ((han Y) _ ?_).contDiffAt
     · rw [zero_add] at hT
-      rw [hT, LieSpace.sum_sum_symmEntry_apply, Complex.real_smul]
-      norm_num
+      rw [hT, LieSpace.sum_sum_symmEntry_apply, Complex.real_smul,
+        show (((2 : ℝ)⁻¹ : ℝ) : ℂ) = 1 / 2 by norm_num]
       rfl
     · rw [zero_add, Metric.mem_ball, dist_zero_right, norm_smul, RCLike.norm_ofReal,
         abs_of_nonneg ht.1, hιA]

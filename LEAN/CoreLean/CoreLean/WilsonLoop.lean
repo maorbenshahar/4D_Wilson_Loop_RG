@@ -2160,7 +2160,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticFor
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.SumSMul
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.SymmBilinear
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.MulAction
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.BilinearPiSingle
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.BoundedLinearMaps
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.DetExp
@@ -2257,6 +2256,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Projecti
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Re
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.RelativeTrace
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearPiSingle
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.CommutingClosed
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Complexification
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSelfAdjoint

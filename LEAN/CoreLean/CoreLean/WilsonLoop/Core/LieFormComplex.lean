@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.LieForm
 public import CoreLean.WilsonLoop.GaugeGroup.LieComplexification
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.BilinearPiSingle
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearPiSingle
 
 /-!
 # Real fields as complex fields — `𝔤 ⊂ 𝔤^c`, and the entries of a complex form at real values
@@ -23,8 +23,8 @@ functions on a finite set of bonds (`LieSpace.realEntry`).
 
 ## Main statements
 
-* `LieSpace.norm_toLieC`: `‖X‖_op` is kept; `WilsonLoop.norm_toLieC_comp`: the supremum norm of
-  the complex field of `A` is `‖lieForm A‖_∞`.
+* `LieSpace.norm_toLieC`: `‖X‖_op` is kept; `WilsonLoop.norm_toLieC_comp_eq_norm_lieForm`: the
+  supremum norm of the complex field of `A` is `‖lieForm A‖_∞`.
 * `LieSpace.norm_realEntry_apply_le`: `|B(δ_b X, δ_{b'} X')| ≤ ‖B‖ ‖X‖_op ‖X'‖_op`.
 * `LieSpace.sum_realEntry_apply`: `Σ_{b, b'} B(δ_b A(b), δ_{b'} A(b')) = B(A, A)` for a real field
   `A` read as a complex field.
@@ -141,7 +141,7 @@ open GaugeGroup
 variable {hG : G.LieInput} {n : ℕ} [NeZero n] {T : Finset (Fin 4 × Site n)}
 
 /-- **The complex field of a real field has the supremum norm `‖lieForm A‖_∞`**. -/
-theorem norm_toLieC_comp (A : T → LieSpace hG) :
+theorem norm_toLieC_comp_eq_norm_lieForm (A : T → LieSpace hG) :
     ‖fun b ↦ LieSpace.toLieC hG (A b)‖ = ‖lieForm hG T A‖ :=
   le_antisymm
     ((pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun b ↦
