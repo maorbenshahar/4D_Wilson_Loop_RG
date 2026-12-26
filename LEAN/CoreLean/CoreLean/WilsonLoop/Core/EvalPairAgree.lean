@@ -3,7 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.EvaluationPairs
 public import CoreLean.WilsonLoop.Core.FinerGauge
 public import CoreLean.WilsonLoop.Core.Locality
-public import CoreLean.FieldBoundsCongr
+public import CoreLean.LAFieldConfig
 
 /-!
 # The conditions of the evaluation pairs read the pair on its domain
@@ -27,15 +27,16 @@ move the restriction of a pair to `X` continued by `1` off `X`.
 
 ## Main statements
 
-* `CoreLean.Transports.IsShortest.ef_mem_pairBox`: a shortest path between two sites runs in the
-  box of the pair.
 * `CoreLean.WilsonLoop.hol_congr_of_pairBox_subset`: the transport along a shortest path of a
   pair whose box lies in `X` reads the configuration on the bonds of `X`.
 * `CoreLean.WilsonLoop.ExplicitConditions.congr`, `CoreLean.WilsonLoop.LayerGauges.congr`: the
   explicit conditions and (E2) read the data on `X`.
 * `CoreLean.WilsonLoop.PairData.IsExplicit.congr`: upstream's explicit conditions pass to an
   agreeing datum with the memberships on the whole lattice.
-* `CoreLean.WilsonLoop.PairData.Agree.move`: the moves of two agreeing data agree.
+* `CoreLean.WilsonLoop.PairData.move_agree`, `CoreLean.WilsonLoop.PairData.Agree.move`: the moved
+  pair over a datum reads the datum on the set of the move.
+* `CoreLean.WilsonLoop.IsMoveField.congr_config`: the fields of a move read the gauge field on the
+  bonds of the set of the move.
 
 ## References
 
@@ -55,26 +56,6 @@ variable {N : ℕ}
 open Lattices SeqDom SequenceAverages SequenceOperators RetainedSmallField PairConcrete LatticePaths
   Transports Blocks WilsonLoop
 
-/-! ### The shortest paths in the box of a pair -/
-
-/-- **A shortest path runs in the box of its ends** (Core `eq:holder`): if `4|x - x'|₁ < N₀`, the
-ends of every bond of a shortest path from `x` to `x'` lie in upstream's box `pairBox S O` of the
-pair, for cells `O ∋ 0`. -/
-theorem Transports.IsShortest.ef_mem_pairBox {S : SeqDom} {x x' : Site (SequenceAverages.N0 S)}
-    {γ : List (Bond (SequenceAverages.N0 S))} (hγ : IsShortest x x' γ)
-    (hn : 4 * d1 x x' < SequenceAverages.N0 S) {O : Finset (Fin 4 → ℤ)} (hO : (0 : Fin 4 → ℤ) ∈ O) :
-    ∀ b ∈ γ, S.ef b.site ∈ pairBox S O ⟨0, hO⟩ x x' ∧ S.ef b.plus ∈ pairBox S O ⟨0, hO⟩ x x' := by
-  have key : ∀ p, d1 x p + d1 p x' = d1 x x' → S.ef p ∈ pairBox S O ⟨0, hO⟩ x x' := fun p hp ↦ by
-    have hd := displacement_mem_uIcc hp hn
-    refine mem_pairBox_of' S ⟨0, hO⟩ fun ν ↦ ?_
-    have hinf : O.inf' ⟨0, hO⟩ (fun o ↦ o ν) ≤ 0 := Finset.inf'_le (fun o : Fin 4 → ℤ ↦ o ν) hO
-    have hsup : 0 ≤ O.sup' ⟨0, hO⟩ (fun o ↦ o ν) := Finset.le_sup' (fun o : Fin 4 → ℤ ↦ o ν) hO
-    have h1 := hd.1 ν
-    have h2 := hd.2 ν
-    simp only [Pi.inf_apply, Pi.sup_apply, Pi.zero_apply, displacement] at h1 h2
-    constructor <;> omega
-  exact fun b hb ↦ ⟨key _ (between_of_shortest hγ b hb).1, key _ (between_of_shortest hγ b hb).2⟩
-
 namespace WilsonLoop
 
 variable {S : SeqDom}
@@ -85,16 +66,15 @@ local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Torus" => Tor (ellT S.L S.mT)
 
 /-- **The transport along a shortest path of a pair whose box lies in `X` reads the configuration
-on the bonds of `X`** (Core `eq:holder`), for `4|x - x'|₁ < N₀` and cells `O ∋ 0`. -/
+on the bonds of `X`** (Core `eq:holder`), for `4|x - x'|₁ < N₀` and cells `O ∋ 0`: the path runs
+in the box (`shortest_pairBox`). -/
 theorem hol_congr_of_pairBox_subset {X : Set Torus} {U U' : Cfg}
     (hU : ∀ ν, ∀ y ∈ bondsOf (fineSet S X) ν, U ν y = U' ν y) {O : Finset (Fin 4 → ℤ)}
-    (hO : (0 : Fin 4 → ℤ) ∈ O) {x x' : Fine} (hB : pairBox S O ⟨0, hO⟩ x x' ⊆ X)
+    (hO : O.Nonempty) (h0 : (0 : Fin 4 → ℤ) ∈ O) {x x' : Fine} (hB : pairBox S O hO x x' ⊆ X)
     {γ : List (Bond (SequenceAverages.N0 S))} (hγ : IsShortest x x' γ)
     (hn : 4 * d1 x x' < SequenceAverages.N0 S) : U.hol γ = U'.hol γ :=
-  StraightExtension.hol_congr_of γ fun b hb ↦
-    Config.val_eq_of_forall_pos (P := fun y ↦ y ∈ fineSet S X)
-      (hB (hγ.ef_mem_pairBox hn hO b hb).1) (hB (hγ.ef_mem_pairBox hn hO b hb).2)
-      fun ν y hy hy' ↦ hU ν y ⟨hy, hy'⟩
+  RetainedUnit.hol_congr U U' γ fun b hb ↦ val_congr_of_ends (fun μ x hx ↦ hU μ x hx)
+    ⟨hB (shortest_pairBox S hO h0 hγ hn b hb).1, hB (shortest_pairBox S hO h0 hγ hn b hb).2⟩
 
 /-- The plaquette `p_{μν}(x)` of a configuration, for a plaquette of `W`, reads it on the bonds of
 `W`. -/
@@ -158,11 +138,11 @@ theorem ExplicitConditions.congr {G : GaugeGroup N} {βd : ℝ} {Ω : ℕ → Se
         simp only [D0, Dfw, hU μ x (hb hx)]
       K_sup := h.K_sup
       K_holder := fun i x hi μ ν x' γ hμν hB hne hd hγ ↦ by
-        rw [← hol_congr_of_pairBox_subset hU (by simp [squareOffsets]) hB hγ (hn hi.le hd)]
+        rw [← hol_congr_of_pairBox_subset hU _ (by simp [squareOffsets]) hB hγ (hn hi.le hd)]
         exact h.K_holder i x hi μ ν x' γ hμν hB hne hd hγ
       ψ_sup := h.ψ_sup
       ψ_holder := fun i x hi x' γ hB hne hd hγ ↦ by
-        rw [← hol_congr_of_pairBox_subset hU (by simp [siteOffsets]) hB hγ (hn hi.le hd)]
+        rw [← hol_congr_of_pairBox_subset hU _ (by simp [siteOffsets]) hB hγ (hn hi.le hd)]
         exact h.ψ_holder i x hi x' γ hB hne hd hγ
       p_sup := h.p_sup }
 
@@ -178,6 +158,47 @@ theorem LayerGauges.congr {G : GaugeGroup N} {Br : ℝ} {Ω : ℕ → Set Torus}
     hU μ _ ⟨hz.2, by rw [← ofs_add_single_one]; exact hz'.2⟩
   exact ⟨fun i hi B hB ↦ (h.box_class i hi B hB).congr (hD B),
     fun B hB hΩ ↦ (h.box_top B hB hΩ).congr (hD B)⟩
+
+/-! ### The sizes of the fields of a move read the gauge field on the domain -/
+
+/-- **The terms of a restricted Hölder number read the data at the pairs counted**: two
+configurations with the same transports along the shortest paths of the pairs counted, and
+components with the same values at their ends, give the same terms. -/
+theorem holderTermsOn_congr {n : ℕ} [NeZero n] {ι : Type*} {L j : ℕ} {U U' : Config N n} {β : ℝ}
+    {f f' : ι → Site n → Matrix (Fin N) (Fin N) ℂ} {P : ι → Site n → Site n → Prop}
+    (h : ∀ i x x' γ, P i x x' → d1 x x' ≤ L ^ j → IsShortest x x' γ →
+      U.hol γ = U'.hol γ ∧ f i x = f' i x ∧ f i x' = f' i x') :
+    holderTermsOn L j U β f P = holderTermsOn L j U' β f' P := by
+  ext t
+  constructor <;> rintro ⟨i, x, x', γ, hP, hne, hd, hγ, rfl⟩ <;>
+    obtain ⟨e1, e2, e3⟩ := h i x x' γ hP hd hγ <;>
+    exact ⟨i, x, x', γ, hP, hne, hd, hγ, by rw [e1, e2, e3]⟩
+
+/-- `‖ψ‖^{(j)}_{β,X}` reads the configuration on the bonds of `X`, for `4 L^j < N₀`. -/
+theorem holder0On_congr_config {X : Set Torus} {j : ℕ} {U U' : Cfg} {β : ℝ}
+    (ψ : Form0 N (SequenceAverages.N0 S)) (hN : 4 * S.L ^ j < SequenceAverages.N0 S)
+    (hU : ∀ ν, ∀ y ∈ bondsOf (fineSet S X) ν, U ν y = U' ν y) :
+    holder0On S X j U β ψ = holder0On S X j U' β ψ := by
+  unfold holder0On holderNormOn
+  rw [holderTermsOn_congr fun _ x x' γ hB hd hγ ↦ ⟨hol_congr_of_pairBox_subset hU _
+    (by simp [siteOffsets]) hB hγ ((Nat.mul_le_mul_left 4 hd).trans_lt hN), rfl, rfl⟩]
+
+/-- **The fields of a move read the gauge field on the bonds of `X`** (Core `eq:shift-domain`),
+for `4 (L^n + 2) < N₀` (`FieldBounds.congr_config`). -/
+theorem IsMoveField.congr_config [NeZero N] {G : GaugeGroup N} {hG : G.LieInput}
+    {Q : PairSetting hG S} {n : ℕ} {X : Set Torus} {U U' : Cfg} {h : ℝ} {A : Forms}
+    {ψ' : Form0 N (SequenceAverages.N0 S)} (hm : IsMoveField Q n X U h A ψ')
+    (hN : 4 * (S.L ^ n + 2) < SequenceAverages.N0 S)
+    (hU : ∀ ν, ∀ y ∈ bondsOf (fineSet S X) ν, U ν y = U' ν y) : IsMoveField Q n X U' h A ψ' :=
+  ⟨hm.form_mem, hm.fun_mem, hm.form.congr_config hN hU, hm.fun_sup,
+    holder0On_congr_config (j := n) ψ' (by omega) hU ▸ hm.fun_holder⟩
+
+/-- The fields of a move of a size are fields of a move of every larger size. -/
+theorem IsMoveField.mono [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {Q : PairSetting hG S}
+    {n : ℕ} {X : Set Torus} {U : Cfg} {h h' : ℝ} {A : Forms} {ψ' : Form0 N (SequenceAverages.N0 S)}
+    (hm : IsMoveField Q n X U h A ψ') (hh : h ≤ h') : IsMoveField Q n X U h' A ψ' :=
+  ⟨hm.form_mem, hm.fun_mem, ⟨hm.form.sup.trans hh, hm.form.grad.trans hh, hm.form.holder.trans hh⟩,
+    hm.fun_sup.trans hh, hm.fun_holder.trans hh⟩
 
 /-! ### Agreeing data -/
 
@@ -232,28 +253,35 @@ theorem PairData.IsExplicit.congr [NeZero N] {G : GaugeGroup N} {hG : G.LieInput
   obtain ⟨hE2, A', K, ψ, p, hE⟩ := h
   exact ⟨hE2.congr hU, A', K, ψ, p, hE.congr hN hUb hJ hU hreal hpair⟩
 
-/-- **The moves of two agreeing data agree** (Core `eq:moved-pair`): on a set `X` of the set of the
-data, the moved configurations agree on the bonds of `X`, and the moved second entries on the
-interior bonds of `X` (the current at an interior bond reads the configuration on the bonds of
-`X`). -/
-theorem PairData.Agree.move [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {P P' : PairData S N}
-    (h : P.Agree P') (j : ℕ) (Ω : ℕ → Set Torus) {X : Set Torus} (hX : X ⊆ P.X) (A : Forms)
-    (ψ' : Form0 N (SequenceAverages.N0 S)) :
+/-- **The moved pair over a datum reads the datum on the set of the move** (Core
+`eq:moved-pair`): two data whose configurations and gauge fields agree on the bonds of `X`, and
+whose second entries agree on the interior bonds of `X`, have agreeing moves on `X` (the current at
+an interior bond reads the configuration on the bonds of `X`). -/
+theorem PairData.move_agree [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {P P' : PairData S N}
+    (j : ℕ) (Ω : ℕ → Set Torus) {X : Set Torus} (A : Forms) (ψ' : Form0 N (SequenceAverages.N0 S))
+    (hUb : ∀ ν, ∀ y ∈ bondsOf (fineSet S X) ν, P.Ub ν y = P'.Ub ν y)
+    (hJ : ∀ ν y, IsInteriorBond S (fineSet S X) ν y → P.J ν y = P'.J ν y)
+    (hU : ∀ ν, ∀ y ∈ bondsOf (fineSet S X) ν, P.U ν y = P'.U ν y) :
     (P.move hG j Ω X A ψ').Agree (P'.move hG j Ω X A ψ') := by
-  have hb : ∀ ν, ∀ y ∈ bondsOf (fineSet S X) ν, y ∈ bondsOf (fineSet S P.X) ν :=
-    fun ν y hy ↦ ⟨hX hy.1, hX hy.2⟩
-  have hUb : ∀ ν, ∀ y ∈ bondsOf (fineSet S X) ν, P.Ub ν y = P'.Ub ν y :=
-    fun ν y hy ↦ h.Ub ν y (hb ν y hy)
   have hmove : ∀ ν, ∀ y ∈ bondsOf (fineSet S X) ν,
       expMul (aC S) A P.Ub ν y = expMul (aC S) A P'.Ub ν y := fun ν y hy ↦ by
     simp only [expMul, hUb ν y hy]
-  refine ⟨rfl, rfl, rfl, fun ν y hy ↦ ?_, fun ν y hy ↦ ?_, fun ν y hy ↦ h.U ν y (hb ν y hy)⟩
+  refine ⟨rfl, rfl, rfl, fun ν y hy ↦ ?_, fun ν y hy ↦ ?_, hU⟩
   · simp only [PairData.move, MovedPlaquette.move, hUb ν y hy]
   · simp only [PairData.move]
-    rw [movedSecond_eq, movedSecond_eq,
-      h.J ν y (WalkFamilies.isInteriorBond_mono (preimage_mono hX) hy),
-      current_congr_interior hG hmove hy, current_congr_interior hG hUb hy]
+    rw [movedSecond_eq, movedSecond_eq, hJ ν y hy, current_congr_interior hG hmove hy,
+      current_congr_interior hG hUb hy]
     simp only [D0, Dfw, hUb ν y hy.1]
+
+/-- **The moves of two agreeing data agree** (Core `eq:moved-pair`), on every set `X` of the set
+of the data (`PairData.move_agree`). -/
+theorem PairData.Agree.move [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {P P' : PairData S N}
+    (h : P.Agree P') (j : ℕ) (Ω : ℕ → Set Torus) {X : Set Torus} (hX : X ⊆ P.X) (A : Forms)
+    (ψ' : Form0 N (SequenceAverages.N0 S)) :
+    (P.move hG j Ω X A ψ').Agree (P'.move hG j Ω X A ψ') :=
+  PairData.move_agree hG j Ω A ψ' (fun ν y hy ↦ h.Ub ν y ⟨hX hy.1, hX hy.2⟩)
+    (fun ν y hy ↦ h.J ν y (WalkFamilies.isInteriorBond_mono (preimage_mono hX) hy))
+    fun ν y hy ↦ h.U ν y ⟨hX hy.1, hX hy.2⟩
 
 end WilsonLoop
 
