@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.Polarisation
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CompLeftInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MemSubmodule
 
 /-!
@@ -17,6 +18,8 @@ is real when the function is real near `0`.  No differentiability is assumed.
 
 * `im_polarisation_eq_zero`: the polarisation of a complex function which is real near `0` is real.
 * `im_polarisationBeta_eq_zero`, `im_polarisationBeta_ofReal`: so is its coefficient `β`.
+* `polarisation_ofReal`, `polarisationBeta_ofReal`: the polarisation and the coefficient of the
+  complexification of a real function are those of the function, read in `ℂ`.
 
 ## References
 
@@ -42,6 +45,14 @@ theorem im_polarisation_eq_zero (h : ∀ᶠ B in 𝓝 0, (F B).im = 0) (B₁ B�
     (polarisation F B₁ B₂).im = 0 :=
   Complex.imCLM.map_fderiv_fderiv_apply_eq_zero h B₁ B₂
 
+/-- **The polarisation of the complexification of a real function is the complexification of its
+polarisation**, with no differentiability assumed: the inclusion `ℝ → ℂ` has the continuous left
+inverse `Re` (`ContinuousLinearMap.fderiv_fderiv_comp_left_of_comp_eq_id`). -/
+theorem polarisation_ofReal (f : V → ℝ) (B₁ B₂ : V) :
+    polarisation (fun B ↦ (f B : ℂ)) B₁ B₂ = ((polarisation f B₁ B₂ : ℝ) : ℂ) :=
+  congr($(Complex.ofRealCLM.fderiv_fderiv_comp_left_of_comp_eq_id (P := Complex.reCLM)
+    (by ext; simp) f 0) B₁ B₂)
+
 end Polarisation
 
 section Torus
@@ -61,6 +72,13 @@ theorem im_polarisationBeta_eq_zero (h : ∀ᶠ B in 𝓝 0, (F B).im = 0) :
 theorem im_polarisationBeta_ofReal (f : (Fin (d + 2) × (Fin (d + 2) → ZMod n) → E) → ℝ) :
     (polarisationBeta fun B ↦ (f B : ℂ)).im = 0 :=
   im_polarisationBeta_eq_zero (Eventually.of_forall fun B ↦ Complex.ofReal_im (f B))
+
+/-- **The coefficient `β` of the complexification of a real function is the complexification of its
+coefficient** (`polarisation_ofReal`). -/
+theorem polarisationBeta_ofReal (f : (Fin (d + 2) × (Fin (d + 2) → ZMod n) → E) → ℝ) :
+    (polarisationBeta fun B ↦ (f B : ℂ)) = ((polarisationBeta f : ℝ) : ℂ) := by
+  simp [polarisationBeta, polarisationMoment, polarisationKernel, polarisationCoeff,
+    polarisation_ofReal]
 
 end Torus
 
