@@ -185,6 +185,8 @@ theorem boundaryMoveFn_gauge_guarded {S : SeqDom} {n : ℕ} (K : MoveConst G h�
         analyticAt_pi_iff.1 (analyticAt_id (𝕜 := ℂ) (z := H)) ν
       have h2 : AnalyticAt ℂ (fun H : Form1 N (SequenceAverages.N0 S) => H ν x) H := analyticAt_pi_iff.1 h1 x
       exact SFBounds.Ad_analyticAt analyticAt_const h2
+  have hvu : ∀ x, ((v x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) ∈
+      Matrix.unitaryGroup (Fin N) ℂ := fun x => G.unitary _ (hv x)
   refine eq_of_real_guarded (X := Z) (Xs := Zs) (β := β) (ts := ts) (E := E) hV hE
     (Φ₁ := fun H => boundaryMoveFn (S := oldSeq S n) hG B X F p (U₀.gauge v) (AdF1 v A) (AdF1 v D) W
       (geo.boundaryBondsIn Sb (B.support X)) (v * r) (adForms v h) (AdF1 v H))
@@ -195,15 +197,15 @@ theorem boundaryMoveFn_gauge_guarded {S : SeqDom} {n : ℕ} (K : MoveConst G h�
     exact boundaryMoveFn_analyticAt_of_fieldBounds (α := α) K hSq hG hle hB hX F p
       (fun ν x => GaugeGroup.lie_subset_lieC (G.Ad_mem_lie (hv x) (hD ν x))) (fun x => hle (G.carrier.mul_mem (hv x) (hr x)))
       (fun i μ x hx => ⟨(hb i μ x hx).1, GaugeGroup.lie_subset_lieC (G.Ad_mem_lie (hv x) (hh i μ x)),
-        (SmallPlaquettes.norm_Ad_unitary G (hv x) _).le.trans (hb i μ x hx).2⟩) hE hdom' (hAd hH) ht (fieldBounds_gauge (S := S) hv hb₁)
-          (fieldBounds_gauge (S := S) hv hb₂)
+        (SmallPlaquettes.norm_Ad_unitary G (hv x) _).le.trans (hb i μ x hx).2⟩) hE hdom'
+          (hAd hH) ht (hb₁.gauge hvu) (hb₂.gauge hvu)
   · exact boundaryMoveFn_analyticAt_of_fieldBounds (α := α) K hSq hG hle hB hX F p (fun ν x => GaugeGroup.lie_subset_lieC (hD ν x))
       (fun x => hle (hr x)) (fun i μ x hx => ⟨(hb i μ x hx).1, GaugeGroup.lie_subset_lieC (hh i μ x), (hb i μ x hx).2⟩) hE hdom hH ht
         hb₁ hb₂
   · have hHc : ∀ ν x, H ν x ∈ G.lieC := fun ν x => GaugeGroup.lie_subset_lieC (hH ν x)
     obtain ⟨d1, d2⟩ := hdom H hHc t ht hb₁ hb₂
     exact boundaryMoveFn_gauge (S := oldSeq S n) K hSq hG hB hX hF (by rw [moveForm_of_mem (S := oldSeq S n) hHc]; exact d1) hA hD hH hr hh hv hSb hb d2
-      (hdom' _ (hAd hHc) t ht (fieldBounds_gauge (S := S) hv hb₁) (fieldBounds_gauge (S := S) hv hb₂)).2
+      (hdom' _ (hAd hHc) t ht (hb₁.gauge hvu) (hb₂.gauge hvu)).2
 
 end CoreLean.WilsonLoop
 

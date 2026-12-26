@@ -4,6 +4,7 @@ public import CoreLean.RetainedMinimiserRegularStatement
 public import CoreLean.WilsonLoop.Core.PairSpaceGauge
 public import CoreLean.WilsonLoop.Core.ReferenceField
 public import CoreLean.WilsonLoop.Core.SmallerSupport
+public import CoreLean.WilsonLoop.Core.SmallFieldNormGauge
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.Pi
 
 /-!
@@ -31,7 +32,6 @@ class, `Blocks.DomSeq.RegClass`, with upstream's.
 * `CoreLean.WilsonLoop.unitNorm_le_comparisonFieldSize`: `N(H; x)` is at most the left side of
   `eq:comparison`; `CoreLean.WilsonLoop.DomainSeq.spacingAt_eq_vectorBlockSpacing`: `a_{j(x)}` is
   upstream's spacing of the block of `x`.
-* `CoreLean.WilsonLoop.gradU_gauge`: `∇_{U^u} (Ad_u c) = Ad_u (∇_U c)`.
 * `CoreLean.WilsonLoop.LocalisedSetting.weightedUnitNorm_eq_supOn`, `unitHolder_eq_holderNormOn`:
   the norms in terms of upstream's, and from this `weightedUnitNorm_le_iff`, `unitHolder_le_iff`.
 * `CoreLean.WilsonLoop.unitNorm_gauge`, `gradIncrement_gauge`,
@@ -111,27 +111,6 @@ theorem HasUnitGaugeOn.hasGaugeOn [NeZero n] {G : GaugeGroup N} {a₀ a t : ℝ}
     exact h.trans (by linarith)
 
 /-! ### The invariance of the norms -/
-
-/-- **The first differences are covariant** (Core, `lem:covariance`(ii)):
-`∇_{U^u} (Ad_u c) = Ad_u (∇_U c)`.  Upstream has it for one component (`Dfw_gauge`) and proves it
-for the gradient only within longer proofs. -/
-theorem gradU_gauge [NeZero n] {U : Config N n} {c : Form1 N n} (a : ℂ)
-    (u : Site n → GLN) (i : Fin 4 × Fin 4) (x : Site n) :
-    gradU a (U.gauge u) (AdF1 u c) i x = Ad (u x) (gradU a U c i x) :=
-  congrFun (Dfw_gauge a U u i.1 (c i.2)) x
-
-/-- **The Hölder number `eq:holder` for the pairs with the property `P` is invariant under a gauge
-transformation which is unitary at the first sites of these pairs.**  Upstream's
-`RetainedSmallField.holderNormOn_gauge_unitary` asks this at every site. -/
-theorem holderNormOn_gauge_of_unitary [NeZero n] {ι : Type*} (L j : ℕ) (U : Config N n)
-    {u : Site n → GLN} (β : ℝ) (f : ι → Site n → Mat) {P : ι → Site n → Site n → Prop}
-    (hu : ∀ i x x', P i x x' → (u x : Mat) ∈ unitaryGroup (Fin N) ℂ) :
-    RetainedSmallField.holderNormOn L j (U.gauge u) β (fun i x ↦ Ad (u x) (f i x)) P =
-      RetainedSmallField.holderNormOn L j U β f P := by
-  refine congrArg sSup (Set.ext fun t ↦ exists₄_congr fun i x x' γ ↦
-    and_congr_right fun hP ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦
-      and_congr_right fun hγ ↦ ?_)
-  rw [Ad_hol_gauge_sub hγ.isPathFromTo, SupportCont.opNorm_Ad_unitary (hu i x x' hP)]
 
 section Norms
 
@@ -274,7 +253,7 @@ theorem gradIncrement_le_unitHolder {z : Site S.size} {γ : List (Bond S.size)} 
 theorem unitHolder_gauge (β : ℝ) (hu : (u x : Mat) ∈ unitaryGroup (Fin N) ℂ) :
     𝔖.unitHolder β (U.gauge u) (AdF1 u c) x = 𝔖.unitHolder β U c x := by
   simp only [unitHolder_eq_holderNormOn]
-  rw [← holderNormOn_gauge_of_unitary S.L _ U β _ fun _ _ _ h ↦ h.1 ▸ hu]
+  rw [← RetainedSmallField.holderNormOn_gauge_of_unitary S.L _ U β _ fun _ _ _ h ↦ h.1 ▸ hu]
   congr 2
   exact funext₂ fun i y ↦ gradU_gauge _ u i y
 

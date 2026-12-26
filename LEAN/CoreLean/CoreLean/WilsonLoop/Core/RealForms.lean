@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.PairInvariance
+public import CoreLean.WilsonLoop.Core.SmallFieldNormGauge
 
 /-!
 # The continuation from the real forms, and the invariance of the potentials at a real pair
@@ -9,7 +10,6 @@ The terms of a density are invariant under gauge transformations at real argumen
 them at the complex forms `𝓗°(s)`. Two functions which are holomorphic at the forms with small numbers and agree at the real ones
 agree at all of them.
 
-* `fieldBounds_gauge`: the numbers of a form are invariant.
 * `eq_of_real_guarded`: the continuation, with a second set on which the numbers are smaller by a factor `E`.
 * `PairTerm.pairFn_gauge`: the invariance of a term along the moved pairs over a real pair.
 * `PairPotSetting.pairPot_gauge_real`: `prop:r-potentials-pairs`(i), the invariance at a real pair, from the invariance of the terms at
@@ -34,35 +34,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 variable {hG : G.LieInput} {S : SeqDom} {n : ℕ} {V : Config N (SequenceAverages.N0 S)}
   {u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
-
-/-- **The numbers of a form are invariant** under a gauge transformation with values in `G` of the form and the gauge field. -/
-theorem fieldBounds_gauge {X : Set (Tor (ellT S.L S.mT))} (hu : ∀ x, u x ∈ G.carrier) {β h : ℝ}
-    {H : Form1 N (SequenceAverages.N0 S)} (hF : FieldBounds S X n V β h H) : FieldBounds S X n (V.gauge u) β h (AdF1 u H) := by
-  have hg : ∀ i y, Transports.gradU (aC S) (V.gauge u) (AdF1 u H) i y = Ad (u y) (Transports.gradU (aC S) V H i y) := fun i y =>
-    congrFun (Dfw_gauge (aC S) V u i.1 (H i.2)) y
-  have hs := Lattices.sp_pos (k := S.k) S.Lpos n
-  have h0 : 0 ≤ h := hF.nonneg
-  refine ⟨?_, ?_, ?_⟩
-  · have e : sup1On S X (AdF1 u H) = sup1On S X H := by
-      unfold sup1On
-      exact congrArg _ (funext fun q => SmallPlaquettes.norm_Ad_unitary G (hu q.2) _)
-    rw [e]; exact hF.sup
-  · have e : supGradOn S X (V.gauge u) (AdF1 u H) = supGradOn S X V H := by
-      unfold supGradOn
-      exact congrArg _ (funext fun q => by rw [hg]; exact SmallPlaquettes.norm_Ad_unitary G (hu q.2.2) _)
-    rw [e]; exact hF.grad
-  · rw [mul_comm, ← le_div_iff₀ (pow_pos hs 2)]
-    refine (holderNormOn_le_iff (by positivity)).2 fun q x x' γ hbox hne hd hγ => ?_
-    have h1 := (holderNormOn_le_iff (by positivity)).1 ((le_div_iff₀' (pow_pos hs 2)).2 hF.holder) q x x' γ hbox hne hd hγ
-    have he : endpt x γ = x' := by rw [SFBounds.endpt_eq_pend]; exact hγ.2.1
-    have hh : (V.gauge u).hol γ = u x * V.hol γ * (u x')⁻¹ := by
-      have := RegularAverages.hol_gauge V u γ x (SFBounds.chain_of_isPath γ x hγ.1)
-      rw [he] at this; exact this
-    have e : Ad ((V.gauge u).hol γ) (Transports.gradU (aC S) (V.gauge u) (AdF1 u H) q x') -
-        Transports.gradU (aC S) (V.gauge u) (AdF1 u H) q x =
-          Ad (u x) (Ad (V.hol γ) (Transports.gradU (aC S) V H q x') - Transports.gradU (aC S) V H q x) := by
-      rw [hg, hg, hh, Ad_gauge, Ad_sub]
-    rw [e, SmallPlaquettes.norm_Ad_unitary G (hu x)]; exact h1
 
 /-- **The continuation from the real forms**: two functions of the forms which are holomorphic at the forms with values in `𝔤^c` whose
 numbers on `X` are less than `t_*`, and on `X_s` smaller by the factor `E`, agree there if they agree at the real ones. -/
@@ -216,9 +187,11 @@ theorem PairTerm.pairFn_gauge {q q' : Config N (SequenceAverages.N0 S) × Form1 
         analyticAt_pi_iff.1 (analyticAt_id (𝕜 := ℂ) (z := H)) ν
       have h2 : AnalyticAt ℂ (fun H : Form1 N (SequenceAverages.N0 S) => H ν x) H := analyticAt_pi_iff.1 h1 x
       exact SFBounds.Ad_analyticAt analyticAt_const h2
+  have hu' : ∀ x, (u x : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ := fun x => G.unitary _ (hu x)
   refine eq_of_real_guarded (X := i.dom) (Xs := i.dom) (β := β) (ts := m.ts) (E := 1) hV one_pos
     (Φ₁ := fun H => pairFn hG q' f (AdF1 u H)) (Φ₂ := pairFn hG q f)
-    (fun H hH t ht hb _ => AnalyticAt.comp (g := pairFn hG q' f) (h'.formFam.holo _ (hAd hH) t ht (fieldBounds_gauge hu hb)) (han H))
+    (fun H hH t ht hb _ => AnalyticAt.comp (g := pairFn hG q' f)
+      (h'.formFam.holo _ (hAd hH) t ht (hb.gauge hu')) (han H))
     (fun H hH t ht hb _ => h.formFam.holo H hH t ht hb) (fun H hH t ht hb _ => ?_) hG hH ht hb (by rw [mul_one]; exact hb)
   have hHc : ∀ ν x, H ν x ∈ G.lieC := fun ν x => GaugeGroup.lie_subset_lieC (hH ν x)
   have hH' : ∀ ν x, AdF1 u H ν x ∈ G.lie := fun ν x => G.Ad_mem_lie (hu x) (hH ν x)
@@ -231,7 +204,7 @@ theorem PairTerm.pairFn_gauge {q q' : Config N (SequenceAverages.N0 S) × Form1 
     rw [Complex.ofReal_zero, hP.line_zero] at h0
     exact ⟨by rw [h.pairFn_eq, h.line_I, projF_of_mem fun ν x => GaugeGroup.lie_subset_lieC (hH ν x)], h0⟩
   obtain ⟨e1, d1⟩ := e h hP hH hb
-  obtain ⟨e2, d2⟩ := e h' hP' hH' (fieldBounds_gauge hu hb)
+  obtain ⟨e2, d2⟩ := e h' hP' hH' (hb.gauge hu')
   show pairFn hG q' f (AdF1 u H) = _
   rw [e1, e2]
   have hreal : IsRealPair G (P.cfg V, P.second V) := by
