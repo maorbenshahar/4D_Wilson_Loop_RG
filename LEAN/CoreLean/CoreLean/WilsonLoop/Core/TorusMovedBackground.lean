@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BackgroundBaseBridge
+public import CoreLean.WilsonLoop.Core.BackgroundFieldNumbers
 public import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
 public import CoreLean.WilsonLoop.Core.CellCentreDistance
 public import CoreLean.WilsonLoop.Core.Minimiser
@@ -232,20 +233,72 @@ theorem small_of_le_div_mul_mul {Cd' B₃ B₃' m ε₁ : ℝ} (hCd' : 1 ≤ Cd'
   · simpa [mul_comm, mul_left_comm, mul_assoc] using
       hle (by linarith) zero_le_one (by linarith) le_rfl hB₃ le_rfl
 
+namespace BackgroundFieldNumbers
+
+variable (hG L) in
+/-- **`thm:background-field` holds with the numbers `Kd` on the torus** (Core,
+`thm:background-field`(i)–(iv), `eq:moved-minimiser`, `eq:background-bounds`,
+`eq:background-derivative`): there are numbers `a'_0 > 0` and `B'_3 ≥ 1` such that at numbers `K`
+at which `thm:minimiser` holds (`IsMinimalOrbit`) there is a threshold `c > 0` with the following
+property.  For every sequence `D` which fits `K`, with the block size `M ≥ M_c` and the separation
+`R ≥ 27`, every datum `V` regular on the torus with a constant `ε ≤ c`, every minimal configuration
+`U` of `V` on the torus, and every `0 ≤ ρ ≤ c`, with `ε₁ = max {ε, ρ/C_d}`:
+* the constant `C'_d ε₁` of the regularity of the moved data is small: at most `a^v_1`, at most
+  the radius `avgDomainConst` of the averages, `B₃ C'_d ε₁ ≤ a'_0` and `B'_3 C'_d ε₁ ≤ a^v_0`;
+* the constraint field of the moved data is bounded by `C_cf ‖B‖_∞` on the polydisc
+  `‖B‖_∞ ≤ C_d ε₁` (`thm:background-field`(i),
+  `RetainedVariational.RetainedBackgroundConstraintAt`);
+* there is a background field `(φ, w)` of upstream's sequence `D.toSeqDom` at the base `(V, U)` on
+  that polydisc (`RetainedVariational.IsBackgroundFieldOn`, `thm:background-field`(ii)–(iv)), with
+  the bounds `eq:background-bounds` and `eq:background-derivative` of the numbers `B₆`, `B'_6`, the
+  rate `δ₂` of `Kd` and the exponent `β_b`.
+
+The Core's numbers `C_d`, `C'_d`, `C_cf`, `B₆`, `B'_6` and `δ₂` of `thm:background-field` are the
+fields of `Kd`, so that the statements which read the rate `δ₂` (`lem:background-direction`,
+`prop:comparison`, `lem:deviation-test-action`) take one object, the numbers `Kd` for which this
+holds; they exist for every bound `δ_max` on the rate
+(`MinimiserConstants.exists_isBackgroundFieldOn`). -/
+def IsTorusBackgroundField (βb : ℝ) (Kd : BackgroundFieldNumbers) (Mc : ℕ) : Prop :=
+  ∃ aV0 > (0 : ℝ), ∃ B₃' ≥ (1 : ℝ), ∀ {r : ℝ} (hr : G.IsLogRadius r)
+    {K : MinimiserConstants G r L},
+    K.IsMinimalOrbit hr hG → ∃ c > (0 : ℝ), ∀ {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+    [NeZero R] (D : DomainSeq S e he R), K.Fits D → Mc ≤ S.L ^ e → 27 ≤ R →
+    ∀ {V : Data G S} {ε : ℝ}, ε ≤ c → IsRegularData hr D Finset.univ V ε →
+    ∀ {U : GField G S.size},
+      IsMinimal hr D Finset.univ hG K.a₀v V (SupportField.restrict Finset.univ U) →
+    ∀ {ρ : ℝ}, 0 ≤ ρ → ρ ≤ c →
+      Kd.Cd' * max ε (ρ / Kd.Cd) ≤ K.a₁v ∧
+      Kd.Cd' * max ε (ρ / Kd.Cd) ≤ avgDomainConst N r S.L ∧
+      K.B₃ * (Kd.Cd' * max ε (ρ / Kd.Cd)) ≤ aV0 ∧ B₃' * (Kd.Cd' * max ε (ρ / Kd.Cd)) ≤ K.a₀v ∧
+      RetainedVariational.RetainedBackgroundConstraintAt (V.toLayer D)
+        (Kd.Cd * max ε (ρ / Kd.Cd)) Kd.Ccf ∧
+      ∃ (φ : (SequenceIndex.LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ) →
+          Form1 N (SequenceAverages.N0 D.toSeqDom))
+        (w : (SequenceIndex.LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ) →
+          Site (SequenceAverages.N0 D.toSeqDom) → (Matrix (Fin N) (Fin N) ℂ)ˣ),
+        RetainedVariational.IsBackgroundFieldOn D.toSeqDom hG aV0 (V.toLayer D)
+          (U.toConfig.cast D.size_eq_N0) (Kd.Cd * max ε (ρ / Kd.Cd))
+          (Kd.Cd' * max ε (ρ / Kd.Cd)) B₃' Kd.B₆ Kd.B₆' Kd.δ₂ βb φ w
+
+end BackgroundFieldNumbers
+
 namespace MinimiserConstants
 
 variable (hG L) in
 /-- **The background field at a minimal configuration of regular data** (Core,
 `thm:background-field`(ii)–(iv), `eq:moved-minimiser`, `eq:background-bounds`): for a connected
-group, `β_d ∈ (0, 1)` and `δ_max > 0` there are numbers `M_c`, `a'_0 > 0`, `B'_3 ≥ 1`, `B₆ ≥ 0`,
-`B'_6 ≥ 0`, `δ₂ ∈ (0, δ_max]`, `C_d ≥ 1` and `C'_d ≥ 1 + 4C_d`, depending on `L`, `G`, `β_d` and
-`δ_max` only, such that at numbers `K` at which `thm:minimiser` holds
+group, `β_d ∈ (0, 1)` and `δ_max > 0` there are numbers `Kd` of `thm:background-field`
+(`BackgroundFieldNumbers`: `C_d ≥ 1`, `C'_d ≥ 1 + 4C_d`, `C_cf > 0`, `B₆ ≥ 0`, `B'_6 ≥ 0` and the
+rate `δ₂ ∈ (0, δ_max]`) and a block size `M_c`, depending on `L`, `G`, `β_d` and `δ_max` only, for
+which the theorem holds on the torus (`BackgroundFieldNumbers.IsTorusBackgroundField`): with numbers
+`a'_0 > 0`, `B'_3 ≥ 1`, at numbers `K` at which `thm:minimiser` holds
 (`IsMinimalOrbit`) there is a threshold `c > 0` with the following property.  For every sequence
 `D` which fits `K`, with `M ≥ M_c` and `R ≥ 27`, every datum `V` regular on the torus with a
 constant `ε ≤ c`, every minimal configuration `U` of `V` on the torus (in `𝔘(a^v_0) ∩ 𝔙(V)`), and
 every `0 ≤ ρ ≤ c`, with `ε₁ = max {ε, ρ/C_d}`:
 * the constant `C'_d ε₁` of the regularity of the moved data is small: at most `a^v_1`, at most
   the radius `avgDomainConst` of the averages, `B₃ C'_d ε₁ ≤ a'_0` and `B'_3 C'_d ε₁ ≤ a^v_0`;
+* the constraint field of the moved data is bounded by `C_cf ‖B‖_∞` (`thm:background-field`(i));
 * there is a background field `(φ, w)` of upstream's sequence `D.toSeqDom` at the base `(V, U)`
   on the polydisc `‖B‖_∞ ≤ C_d ε₁` (`RetainedVariational.IsBackgroundFieldOn`): `φ(B) = 𝓗(𝔟_B)`
   and `w_B` are holomorphic in the complex rows `B`, and for real `B` the configuration
@@ -266,30 +319,14 @@ data on `W` does not give it on the torus; `lem:support` moves the minimal confi
 the two, `isMinimal_restrict_univ_iff_restrict`). -/
 theorem exists_isBackgroundFieldOn [ConnectedSpace G.carrier] {βd δMax : ℝ} (hβd : 0 < βd)
     (hβd' : βd < 1) (hδMax : 0 < δMax) :
-    ∃ Mc : ℕ, ∃ aV0 > (0 : ℝ), ∃ B₃' ≥ (1 : ℝ), ∃ B₆ ≥ (0 : ℝ), ∃ B₆' ≥ (0 : ℝ), ∃ δ₂ > (0 : ℝ),
-      δ₂ ≤ δMax ∧ ∃ Cd ≥ (1 : ℝ), ∃ Cd' ≥ 1 + 4 * Cd, ∀ {r : ℝ} (hr : G.IsLogRadius r)
-      {K : MinimiserConstants G r L},
-      K.IsMinimalOrbit hr hG → ∃ c > (0 : ℝ), ∀ {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-      [NeZero R] (D : DomainSeq S e he R), K.Fits D → Mc ≤ S.L ^ e → 27 ≤ R →
-      ∀ {V : Data G S} {ε : ℝ}, ε ≤ c → IsRegularData hr D Finset.univ V ε →
-      ∀ {U : GField G S.size},
-        IsMinimal hr D Finset.univ hG K.a₀v V (SupportField.restrict Finset.univ U) →
-      ∀ {ρ : ℝ}, 0 ≤ ρ → ρ ≤ c →
-        Cd' * max ε (ρ / Cd) ≤ K.a₁v ∧ Cd' * max ε (ρ / Cd) ≤ avgDomainConst N r S.L ∧
-        K.B₃ * (Cd' * max ε (ρ / Cd)) ≤ aV0 ∧ B₃' * (Cd' * max ε (ρ / Cd)) ≤ K.a₀v ∧
-        ∃ (φ : (SequenceIndex.LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ) →
-            Form1 N (SequenceAverages.N0 D.toSeqDom))
-          (w : (SequenceIndex.LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ) →
-            Site (SequenceAverages.N0 D.toSeqDom) → (Matrix (Fin N) (Fin N) ℂ)ˣ),
-          RetainedVariational.IsBackgroundFieldOn D.toSeqDom hG aV0 (V.toLayer D)
-            (U.toConfig.cast D.size_eq_N0) (Cd * max ε (ρ / Cd)) (Cd' * max ε (ρ / Cd)) B₃' B₆
-            B₆' δ₂ ((1 + βd) / 2) φ w := by
-  obtain ⟨Mc, aV0, aV1, B₃', Cd, Cd', _Ccf, B₆, B₆', δ₂, _a₅, haV0, haV1, hB₃', hCd, hCd', -, hB₆,
-    hB₆', hδ₂, hδ₂le, -, hbg⟩ := RetainedVariational.exists_backgroundField hG G.isClosed_mats
-      G.isConnected_carrier L hβd hβd' hδMax
+    ∃ (Kd : BackgroundFieldNumbers) (Mc : ℕ), Kd.δ₂ ≤ δMax ∧
+      Kd.IsTorusBackgroundField hG L ((1 + βd) / 2) Mc := by
+  obtain ⟨Mc, aV0, aV1, B₃', Cd, Cd', Ccf, B₆, B₆', δ₂, _a₅, haV0, haV1, hB₃', hCd, hCd', hCcf,
+    hB₆, hB₆', hδ₂, hδ₂le, -, hbg⟩ := RetainedVariational.exists_backgroundField hG
+      G.isClosed_mats G.isConnected_carrier L hβd hβd' hδMax
   have hCd'1 : 1 ≤ Cd' := by linarith
-  refine ⟨Mc, aV0, haV0, B₃', hB₃', B₆, hB₆, B₆', hB₆', δ₂, hδ₂, hδ₂le, Cd, hCd, Cd', hCd',
-    fun {r} hr {K} h ↦ ?_⟩
+  refine ⟨⟨Cd, Cd', Ccf, B₆, B₆', δ₂, hCd, hCd', hCcf, hB₆, hB₆', hδ₂⟩, Mc, hδ₂le, aV0, haV0, B₃',
+    hB₃', fun {r} hr {K} h ↦ ?_⟩
   -- the threshold
   set m := min (min aV1 K.a₁v) (min (avgDomainConst N r L) (min aV0 K.a₀v))
   have hm : 0 < m := lt_min (lt_min haV1 K.a₁v_pos)
@@ -318,8 +355,8 @@ theorem exists_isBackgroundFieldOn [ConnectedSpace G.carrier] {βd δMax : ℝ} 
   have hbase := hMO.isBackgroundBase_of_isBackgroundBase hRM K.B₃_nonneg K.a₀v_pos.le hc₀
     (h1.trans hma₁) (hM h1) hV₁ hU hU' (h3.trans hmaV0) (h5.trans hma₀) (by linarith)
   -- upstream's background field at the base
-  obtain ⟨-, φ, w, hφ, -⟩ := hmain (h2.trans hmaV1) hbase
-  exact ⟨φ, w, hφ⟩
+  obtain ⟨hcf, φ, w, hφ, -⟩ := hmain (h2.trans hmaV1) hbase
+  exact ⟨hcf, φ, w, hφ⟩
 
 variable (hG L) in
 /-- **The minimal configuration of moved data** (Core, `thm:background-field`(ii), (iii),
@@ -359,13 +396,20 @@ theorem exists_backgroundField_isMinimal [ConnectedSpace G.carrier] :
             IsMinimal hr D Finset.univ hG K.a₀v (Data.expMul hG B V)
               (SupportField.restrict Finset.univ
                 (U.spacingMove hH w)) := by
-  obtain ⟨Mc, aV0, -, B₃', -, B₆, hB₆, B₆', -, δ₂, -, -, Cd, hCd, Cd', hCd', hbg⟩ :=
+  obtain ⟨Kd, Mc, -, hKd⟩ :=
     exists_isBackgroundFieldOn hG L (βd := 1 / 2) (δMax := 1) (by norm_num) (by norm_num) one_pos
+  obtain ⟨aV0, -, B₃', -, hbg⟩ := hKd
+  have hCd := Kd.one_le_Cd
+  have hCd' := Kd.one_add_four_mul_Cd_le
+  have hB₆ := Kd.B₆_nonneg
+  set Cd := Kd.Cd
+  set Cd' := Kd.Cd'
+  set B₆ := Kd.B₆
   refine ⟨Mc, B₆ + 1, by linarith, Cd, hCd, Cd', by linarith, fun {r} hr {K} h ↦ ?_⟩
   obtain ⟨c, hc, hbg⟩ := hbg hr h
   refine ⟨c, hc, fun {S e he R} _ D hfit hMc hR {V ε} hε hV {U} hU B {ρ} hB hρ ↦ ?_⟩
   have hρ0 : 0 ≤ ρ := (norm_nonneg _).trans (hB 0 (0, 0))
-  obtain ⟨ha₁, hM, haV0, ha₀, φ, w, hφ⟩ := hbg D hfit hMc hR hε hV hU hρ0 hρ
+  obtain ⟨ha₁, hM, haV0, ha₀, -, φ, w, hφ⟩ := hbg D hfit hMc hR hε hV hU hρ0 hρ
   have hRM := Fits.two_mul_L_le hfit
   have hMO := h.minimalOrbit_univ hfit
   have hc₀ := Fits.a₀v_le_regAvgSmallConst hfit

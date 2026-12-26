@@ -181,20 +181,23 @@ theorem exists_isSupportBackgroundBase [ConnectedSpace G.carrier] (hr : G.IsLogR
     · exact (mul_nonpos_of_nonneg_of_nonpos (by linarith) h₀).trans ha₅.le
     · nlinarith
 
-/-- There are numbers of `thm:background-field` with given `C_d ≥ 1` and `B₆ ≥ 0` and with `C'_d`
-beyond a given bound. -/
-theorem BackgroundFieldNumbers.exists_le_Cd' {Cd B₆ : ℝ} (hCd : 1 ≤ Cd) (hB₆ : 0 ≤ B₆) (c : ℝ) :
-    ∃ Kd : BackgroundFieldNumbers, Kd.Cd = Cd ∧ Kd.B₆ = B₆ ∧ c ≤ Kd.Cd' :=
+/-- There are numbers of `thm:background-field` with given `C_d ≥ 1`, `B₆ ≥ 0` and rate `δ₂ > 0`,
+and with `C'_d` beyond a given bound. -/
+theorem BackgroundFieldNumbers.exists_le_Cd' {Cd B₆ δ₂ : ℝ} (hCd : 1 ≤ Cd) (hB₆ : 0 ≤ B₆)
+    (hδ₂ : 0 < δ₂) (c : ℝ) :
+    ∃ Kd : BackgroundFieldNumbers, Kd.Cd = Cd ∧ Kd.B₆ = B₆ ∧ Kd.δ₂ = δ₂ ∧ c ≤ Kd.Cd' :=
   ⟨{  Cd := Cd
       Cd' := max (1 + 4 * Cd) c
       Ccf := 1
       B₆ := B₆
       B₆' := 0
+      δ₂ := δ₂
       one_le_Cd := hCd
       one_add_four_mul_Cd_le := le_max_left _ _
       Ccf_pos := one_pos
       B₆_nonneg := hB₆
-      B₆'_nonneg := le_rfl }, rfl, rfl, le_max_right _ _⟩
+      B₆'_nonneg := le_rfl
+      δ₂_pos := hδ₂ }, rfl, rfl, rfl, le_max_right _ _⟩
 
 namespace MinimiserConstants
 
@@ -244,7 +247,8 @@ theorem eventually_exists_hasSupportMovedMinimiser [ConnectedSpace G.carrier]
   obtain ⟨B₀, h⟩ := eventually_hasSupportMovedMinimiser (G := G) hr hG hL
   refine h.mono fun K hK ↦ ?_
   obtain ⟨c, hc⟩ := hK Cd (max B₀ 0)
-  obtain ⟨Kd, h₁, h₂, h₃⟩ := BackgroundFieldNumbers.exists_le_Cd' hCd (le_max_right B₀ 0) c
+  obtain ⟨Kd, h₁, h₂, -, h₃⟩ :=
+    BackgroundFieldNumbers.exists_le_Cd' hCd (le_max_right B₀ 0) one_pos c
   exact ⟨Kd, h₁, hc Kd h₁.le (h₂ ▸ le_max_left _ _) h₂.le h₃⟩
 
 end MinimiserConstants

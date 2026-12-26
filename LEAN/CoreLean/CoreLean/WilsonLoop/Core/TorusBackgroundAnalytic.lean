@@ -181,8 +181,13 @@ theorem exists_analyticFamilyAt_torusBackground [ConnectedSpace G.carrier] (hG :
         {p₀ : E}, GField.AnalyticFamilyAt W p₀ → W p₀ = W₀.move B₀ hB₀ →
         GField.AnalyticFamilyAt
           (fun q ↦ torusBackground hr hG S e he R K.a₀v K.a₁v p hp (W q)) p₀ := by
-  obtain ⟨Mc, aV0, -, B₃', -, B₆, -, B₆', -, δ₂, -, -, Cd, hCd, Cd', hCd', hbg⟩ :=
+  obtain ⟨Kd, Mc, -, hKd⟩ :=
     exists_isBackgroundFieldOn hG L (βd := 1 / 2) (δMax := 1) (by norm_num) (by norm_num) one_pos
+  obtain ⟨aV0, -, B₃', -, hbg⟩ := hKd
+  have hCd := Kd.one_le_Cd
+  have hCd' := Kd.one_add_four_mul_Cd_le
+  set Cd := Kd.Cd
+  set Cd' := Kd.Cd'
   refine ⟨max Mc L, fun {r} hr {K} h ↦ ?_⟩
   obtain ⟨c, hc, hbg⟩ := hbg hr h
   have hB₃ := K.one_le_B₃
@@ -223,7 +228,7 @@ theorem exists_analyticFamilyAt_torusBackground [ConnectedSpace G.carrier] (hG :
     rwa [le_div_iff₀ (by linarith), mul_comm] at h
   -- the background field `(φ, w)` at the base `(W₀, U_p(W₀))` on a polydisc of radius `≥ 2t`
   have hW₀' : IsRegularData hr D Finset.univ (Data.ofLayer p W₀) ε' := hW₀.mono hεε'
-  obtain ⟨-, hM, haV0, -, φ, w, hφ⟩ := hbg D hfit ((le_max_left _ _).trans hMc) hR
+  obtain ⟨-, hM, haV0, -, -, φ, w, hφ⟩ := hbg D hfit ((le_max_left _ _).trans hMc) hR
     (hε.trans (by linarith)) hW₀
     (isMinimal_torusBackground (Fits.two_mul_L_le hfit) hp (h.minimalOrbit_univ hfit)
       K.a₁v_pos.le (hW₀'.mono (by nlinarith [hW₀'.nonneg]))) (ρ := 2 * t) (by linarith)

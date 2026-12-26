@@ -88,7 +88,8 @@ theorem eventually_exists_boxPairProperty (hr : G.IsLogRadius r) (hG : G.LieInpu
   obtain ⟨B₀, h⟩ := eventually_exists_isBoxPairConstants hr hG hL
   filter_upwards [h, eventually_exists_boxPairNumbers hr hG hL] with K h ⟨_, _, hb⟩
   obtain ⟨c, hc⟩ := h 1 (max B₀ 0)
-  obtain ⟨Kd, h₁, h₂, h₃⟩ := BackgroundFieldNumbers.exists_le_Cd' le_rfl (le_max_right B₀ 0) c
+  obtain ⟨Kd, h₁, h₂, -, h₃⟩ :=
+    BackgroundFieldNumbers.exists_le_Cd' le_rfl (le_max_right B₀ 0) one_pos c
   obtain ⟨hS, hc⟩ := hc Kd h₁.le (h₂ ▸ le_max_left _ _) h₂.le h₃
   exact ⟨Kd, hS, hb.mono fun eMc ⟨hMc, ⟨b⟩⟩ ↦ ⟨b, hc eMc hMc b⟩⟩
 
