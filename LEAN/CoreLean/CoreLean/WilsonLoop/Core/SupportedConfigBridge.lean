@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.PlaquetteBound
 public import CoreLean.WilsonLoop.Core.RegularFields
 public import CoreLean.WilsonLoop.Core.SeqDomBridge
 public import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
+public import CoreLean.WilsonLoop.Lattice.GaugeTransformCast
 
 /-!
 # Fields on a support as upstream's supported configurations
@@ -300,10 +301,11 @@ theorem toSupported_smul (u : GaugeTransform G.carrier n) (U : SupportField G D)
     (u • U).toSupported S' h =
       restrictSupport S' (Site.cast h '' (D : Set (Site n)))
         ((supportedConfigValue S' (Site.cast h '' (D : Set (Site n))) (U.toSupported S' h)).gauge
-          fun y ↦ (u (y.cast h.symm) : GLN)) := by
+          (Site.castGauge h u)) := by
   have hu : u • U = restrict D (u • U.extend 1) := by rw [restrict_smul, restrict_extend]
   rw [hu, toSupported_restrict, GField.toConfig_smul_eq_gauge, Config.cast_gauge,
     supportedConfigValue_toSupported]
+  rfl
 
 end SupportField
 

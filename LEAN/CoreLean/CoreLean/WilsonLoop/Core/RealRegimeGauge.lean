@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.MeanTransportsGauge
 public import CoreLean.WilsonLoop.Core.UnitAverageCovariance
 public import CoreLean.WilsonLoop.Core.UnitFormCovariance
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
+public import CoreLean.WilsonLoop.Lattice.GaugeTransformMem
 
 /-!
 # The real regime of the data of a step is gauge invariant
@@ -67,7 +68,7 @@ in `G`, has its values in `G`**: `U^u(b) = u(b₋) U(b) u(b₊)⁻¹`. -/
 theorem LatticeKappa.IsGField.gauge_of_mem {G : GaugeGroup N} {n : ℕ} {U : Config N n}
     (hU : LatticeKappa.IsGField G U) {u : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (hu : ∀ x, u x ∈ G.carrier) : LatticeKappa.IsGField G (U.gauge u) :=
-  fun μ x ↦ G.carrier.mul_mem (G.carrier.mul_mem (hu x) (hU μ x)) (G.carrier.inv_mem (hu _))
+  Config.gauge_mem hU hu
 
 /-! ### The loops of the average -/
 

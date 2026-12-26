@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.EvalPairRecursion
 public import CoreLean.DT4b
 public import CoreLean.WilsonLoop.Core.SmallFieldNormGauge
+public import CoreLean.WilsonLoop.Lattice.GaugeTransformMem
 
 /-!
 # The `G`-transforms of upstream's evaluation data
@@ -22,8 +23,6 @@ closed under the transforms with values in `G` over a class `𝓡` closed under 
 
 ## Main statements
 
-* `CoreLean.Config.gauge_mem`: a gauge transform of a configuration with values in a subgroup, by
-  a transformation with values in it, has its values in it.
 * `CoreLean.WilsonLoop.PairData.gauge_one`, `PairData.gauge_gauge`: the transforms are an action.
 * `CoreLean.WilsonLoop.PairData.move_gauge`: the moved datum of the transform is the transform of
   the moved datum, by the transformed field and function.
@@ -63,15 +62,6 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Torus" => Tor (ellT S.L S.mT)
-
-/-- **A gauge transform stays in a subgroup**: the transform of a configuration with values in a
-subgroup `H` of `GL(N, ℂ)` by a gauge transformation with values in `H` has its values in `H`.
-(Its place is next to `Config.gauge_gauge` in `Lattice/GaugeTransform.lean`, which has some 3,000
-dependent modules.) -/
-theorem _root_.CoreLean.Config.gauge_mem {n : ℕ} {H : Subgroup GLN} {U : Config N n}
-    (hU : ∀ μ x, U μ x ∈ H) {u : Site n → GLN} (hu : ∀ x, u x ∈ H) (μ : Fin 4) (x : Site n) :
-    U.gauge u μ x ∈ H :=
-  H.mul_mem (H.mul_mem (hu x) (hU μ x)) (H.inv_mem (hu _))
 
 /-- **The transform of a datum by a gauge transformation** `u` of the sites (Core
 `def:evaluation-pairs`(i), the `G`-transforms; `def:current`(ii)): `𝐔^u(b) = u(b₋)𝐔(b)u(b₊)⁻¹`,
@@ -131,7 +121,7 @@ theorem PairData.Agree.gauge {P P' : PairData S N} (h : P.Agree P') (u : Fine �
 /-- **The condition (E2) is invariant under the `G`-transforms** (Core `def:pair-space-layers`(ii),
 the remark after `def:pair-space`): the gauges of the boxes of `U^u` are those of `U` composed
 with `u⁻¹` (`HasGaugeOn.gauge`). -/
-theorem LayerGauges.gauge {G : GaugeGroup N} {Br : ℝ} {Ω : ℕ → Set Torus} {j : ℕ}
+theorem LayerGauges.gauge {Br : ℝ} {Ω : ℕ → Set Torus} {j : ℕ}
     {X : Set Torus} {r : ℕ → ℝ} {U : Config N (SequenceAverages.N0 S)}
     (h : LayerGauges S G Br Ω j X r U) {u : Fine → GLN} (hu : ∀ x, u x ∈ G.carrier) :
     LayerGauges S G Br Ω j X r (U.gauge u) :=
@@ -144,7 +134,7 @@ transform `(𝐔^u, Ad_u 𝐉)` with the gauge field `U^u` has them with the for
 `Ad_u K`, `Ad_u ψ`, `Ad_u p` and the same factors.  `exp` and the differences are covariant
 (`expU_conj`, `Ds2_gauge`, `D0_gauge`, `gradU_gauge`), the transports become `u(x)U(γ)u(x')⁻¹`
 (`Ad_hol_gauge_sub`), and `Ad_{u(x)}` preserves the norms (`lem:norms`(iii)). -/
-theorem ExplicitConditions.gauge [NeZero N] {G : GaugeGroup N} {βd : ℝ} {Ω : ℕ → Set Torus}
+theorem ExplicitConditions.gauge [NeZero N] {βd : ℝ} {Ω : ℕ → Set Torus}
     {j : ℕ} {X : Set Torus} {d ρ₀ ρ₁ : ℕ → ℝ} {CJ : ℝ} {Ub : Config N (SequenceAverages.N0 S)}
     {J : Forms} {U : Config N (SequenceAverages.N0 S)} {A' : Forms}
     {K : Form2 N (SequenceAverages.N0 S)} {ψ : Form0 N (SequenceAverages.N0 S)} {p : Forms}

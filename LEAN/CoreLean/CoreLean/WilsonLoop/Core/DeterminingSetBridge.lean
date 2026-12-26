@@ -143,6 +143,12 @@ theorem coe_gaugeOfFine_cast (u : Site (SequenceAverages.N0 D.toSeqDom) → GLN)
     (D.gaugeOfFine u hu (x.cast D.size_eq_N0.symm) : GLN) = u x := by
   rw [gaugeOfFine_apply, Site.cast_cast, Site.cast_rfl]
 
+/-- `gaugeOfFine u` transported back to upstream's fine lattice is `u`. -/
+@[simp]
+theorem castGauge_gaugeOfFine (u : Site (SequenceAverages.N0 D.toSeqDom) → GLN)
+    (hu : ∀ x, u x ∈ G.carrier) : Site.castGauge D.size_eq_N0 (D.gaugeOfFine u hu) = u :=
+  funext (D.coe_gaugeOfFine_cast u hu)
+
 /-- A function on upstream's fine sites with values in `G` which fixes the determining set is an
 element of `𝒢_𝐁`. -/
 theorem gaugeOfFine_mem_detGauges {u : Site (SequenceAverages.N0 D.toSeqDom) → GLN}
@@ -174,7 +180,7 @@ theorem mem_orbit_detGauges_iff_toSupported {U U' : SupportField G W} :
     refine ⟨D.gaugeOfFine u huG, D.gaugeOfFine_mem_detGauges huG hfix,
       SupportField.toSupported_injective D.toSeqDom D.size_eq_N0 ?_⟩
     rw [U.toSupported_gauge D.toSeqDom D.size_eq_N0 (D.gaugeOfFine u huG), h]
-    simp only [coe_gaugeOfFine_cast]
+    rw [castGauge_gaugeOfFine]
 
 end DomainSeq
 

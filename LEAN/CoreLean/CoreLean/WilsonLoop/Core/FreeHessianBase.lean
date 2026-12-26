@@ -191,7 +191,7 @@ theorem MinimalOrbit.exists_supported_minimiser_gauge {S : Scales} {e : ℕ}
   rw [← heq, supportedMinimalField_toSupported_iff hr hRM hc hG ha ha'] at hU'
   obtain ⟨g, -, hg⟩ := DomainSeq.mem_orbit_detGauges_iff.mp
     (h.isMinimal_orbit V ε hε hε' hV U' U hU' hU)
-  let v (x : Fine[D.toSeqDom]) : Matˣ := g (x.cast D.size_eq_N0.symm)
+  let v : Fine[D.toSeqDom] → Matˣ := Site.castGauge D.size_eq_N0 g
   refine ⟨Z.mulIndicator (v * u), fun x ↦ ?_, fun x hx ↦ Set.mulIndicator_of_notMem hx _, ?_⟩
   · by_cases hx : x ∈ Z
     · rw [Set.mulIndicator_of_mem hx]

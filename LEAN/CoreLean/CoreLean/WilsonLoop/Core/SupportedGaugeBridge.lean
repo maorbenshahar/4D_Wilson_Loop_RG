@@ -48,7 +48,7 @@ of `U` by `u`, transported along `h`. -/
 theorem toSupported_gauge (U : SupportField G D) (u : Site n → G.carrier) :
     (U.gauge u).toSupported S' h =
       gaugeSupportedConfig S' (Site.cast h '' (D : Set (Site n)))
-        (fun y ↦ (u (y.cast h.symm) : GLN)) (U.toSupported S' h) := by
+        (Site.castGauge h u) (U.toSupported S' h) := by
   rw [gauge_eq_smul, toSupported_smul]
   rfl
 

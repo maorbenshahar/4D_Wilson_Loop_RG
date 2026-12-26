@@ -74,21 +74,22 @@ variable [NeZero N] {C : CubeSystem} {G : GaugeGroup N}
 
 /-- **A gauge transformation of the sites of `C`, on upstream's fine lattice**: `u` with values in
 `G`, read on the sites of `SequenceAverages.N0 C.seqDom` along `C.size_eq_N0`, with values in
-`GL(N, ℂ)`. -/
+`GL(N, ℂ)` (`Site.castGauge` at `C.size_eq_N0`). -/
 def CubeSystem.fineGauge (C : CubeSystem) (u : Site C.size → G.carrier) :
     Site (SequenceAverages.N0 C.seqDom) → GLN :=
-  fun y ↦ (u (y.cast C.size_eq_N0.symm) : GLN)
+  Site.castGauge C.size_eq_N0 u
 
 omit [NeZero N] in
 @[simp]
 theorem CubeSystem.fineGauge_cast (C : CubeSystem) (u : Site C.size → G.carrier) (x : Site C.size) :
-    C.fineGauge u (x.cast C.size_eq_N0) = u x := by
-  simp only [CubeSystem.fineGauge, Site.cast_symm_cast]
+    C.fineGauge u (x.cast C.size_eq_N0) = u x :=
+  Site.castGauge_cast _ u x
 
 omit [NeZero N] in
+/-- The gauge transformation on upstream's fine lattice has its values in `G`. -/
 theorem CubeSystem.fineGauge_mem (C : CubeSystem) (u : Site C.size → G.carrier)
     (y : Site (SequenceAverages.N0 C.seqDom)) : C.fineGauge u y ∈ G.carrier :=
-  (u _).2
+  Site.castGauge_mem _ u y
 
 omit [NeZero N] in
 /-- **The datum of the `G`-transform of a pair is the transform of its datum** on the bonds of `X`

@@ -2670,6 +2670,8 @@ public import CoreLean.WilsonLoop.Lattice.GFieldConfig
 public import CoreLean.WilsonLoop.Lattice.GFieldLie
 public import CoreLean.WilsonLoop.Lattice.GaugeHaar
 public import CoreLean.WilsonLoop.Lattice.GaugeTransform
+public import CoreLean.WilsonLoop.Lattice.GaugeTransformCast
+public import CoreLean.WilsonLoop.Lattice.GaugeTransformMem
 public import CoreLean.WilsonLoop.Lattice.Glue
 public import CoreLean.WilsonLoop.Lattice.GlueCast
 public import CoreLean.WilsonLoop.Lattice.GlueIntegral
