@@ -608,15 +608,33 @@ The Lean inputs proved so far are the expansion of the words at the step
 `lem:word-expansion`) and the carried factor of a step (`carriedLoop_succ`).  The part "and
 `eq:numerator-integral` holds at `k + 1`" is `complexIntegral_numeratorDensity`
 (`Proof/NumeratorIntegral.lean`).  The class is that of `IsDressedLoop`, without the clauses
-which are not yet formalised (see the module docstring for the gate). -/
+which are not yet formalised (see the module docstring for the gate).
+
+**The chain runs are those of the construction.**  The constants are chosen after the setting `P`
+of the zero coupling, the block size `M_c = L^{eMc}` and the numbers `O` of `lem:old-tests`, and
+the chain run carries these numbers with the hypotheses of the Core on them
+(`ParameterConstants.ChainRunSetting`: `RunData.HasPreCouplingNumbers`,
+`TubeSetting.HasRegularHistories`, `TubeSetting.IsOperationNumbers`), as the run data of the
+construction do (`RunFamily.IsWLRun`).  The estimates of the backgrounds which the step uses (the
+plaquettes, `K_b ≥ B₃`, and the criticality, `δ̄_n ≤ a^v_1`) depend on these numbers, so a
+statement over chain runs with free numbers of `thm:minimiser` and `O` is not available.  The torus
+admits the step `k` (`TubeSetting.Admits`): [WL] forms the densities on such tori only (its
+`def:construction`), and the tori of the loops of `thm:main` admit the steps for `m_T + q ≥ 1`
+(`ParameterConstants.admits_levelTubeSetting`).
+
+Wiring this statement into the construction needs one `O` recorded by the construction
+(`RGConstruction.IsWLConstruction` asks `IsOldTestsConstants` of each tube setting only, while
+`PreCouplingConstants.eventually_exists_isWLRun` chooses one `O`, that of the numbers `Q` of
+`MinimiserConstants.IsStepConstants`) and one `M_c`, and a comparison of `γ₀`, which depends on
+`PC`, with the bound `PC.γ₀` of the couplings of the construction, which `PC` contains. -/
 theorem exists_isEnsembleDressedAt_succ [NeZero L] (PC : ParameterConstants L)
-    (hPC : PC.toConstructionExponents.IsStageZero) (Λstar : ℝ) (hΛ : 2 ≤ Λstar)
-    (hL : blockingThreshold Λstar ≤ L) :
+    (hPC : PC.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
+    (O : OldTestsConstants) (Λstar : ℝ) (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
     ∃ (γ₀ : ℝ) (γsharp : ℝ → ℝ) (c : ℝ → DressedRunConstants Λstar PC.A₁ PC.p₀),
       0 < γ₀ ∧ (∀ x, 0 ≤ x → 0 < γsharp x) ∧
       AntitoneOn γsharp (Set.Ici 0) ∧ MonotoneOn c (Set.Ici 0) ∧
-      ∀ (rg : RGConstruction G L) (Z : PC.ChainRunSetting G),
-      Z.setting.tube.gbar ≤ γ₀ → Z.IsFlow →
+      ∀ (rg : RGConstruction G L) (Z : PC.ChainRunSetting G P eMc O),
+      Z.gbar ≤ γ₀ → Z.IsFlow → Z.setting.Admits →
       ∀ (q : ℕ) (hq : Z.setting.K - q ≤ Z.setting.mT + Z.setting.k),
       Z.setting.k ≤ Z.setting.K - rg.stoppingIndex Z.setting.tube.gbar q →
       ∀ E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G, E.Admissible Λstar →
@@ -679,27 +697,27 @@ theorem exists_isEnsembleDressedAt_succ [NeZero L] (PC : ParameterConstants L)
   have _ := @smul_stepNbhd
   have _ := @CoreTerm.smul_mem_stepNbhdPoints
   have _ := fun cf cF : ℝ ↦
-    ChainRunSetting.exists_ofCurrent_mem_stepNbhd (G := G) PC hPC (cf := cf) (cF := cF)
+    ChainRunSetting.exists_ofCurrent_mem_stepNbhd PC hPC P eMc O (cf := cf) (cF := cF)
   have _ := @CoreTerm.ofCurrent_mem_stepNbhdPoints
   sorry
 
 /-- **[WL] `cor:dressed-every-step`, dressed loops at every step, structural part**: under the
-hypotheses of `exists_isEnsembleDressedAt_succ`, with its thresholds `γ₀`, `γ_♯` and its constants
+hypotheses of `exists_isEnsembleDressedAt_succ` (chain runs of the construction for `P`, `M_c`
+and `O`, on tori which admit the step `k`), with its thresholds `γ₀`, `γ_♯` and its constants
 `c(c_𝒞)`, the ensemble is dressed at every step `n ≤ k`, with the normalisation
 `Π_i Π_{j ≤ n} κ_j(C_i, χ_i)` of the step factors of the construction and the bounds of the run.
-The constants depend on the constants of the construction, `Λ_*` and `c_𝒞` only, and not on the RG
-construction, the tube, the cutoff, the run, the torus, the level, the number of loops or the
-loops.  The proof is [WL]'s: induction on
-`n`, from the step `0` (`isEnsembleDressedAt_zero`) with the inductive step
-(`exists_isEnsembleDressedAt_succ`). -/
+The constants depend on the constants of the construction, `P`, `M_c`, `O`, `Λ_*` and `c_𝒞` only,
+and not on the RG construction, the tube, the cutoff, the run, the torus, the level, the number of
+loops or the loops.  The proof is [WL]'s: induction on `n`, from the step `0`
+(`isEnsembleDressedAt_zero`) with the inductive step (`exists_isEnsembleDressedAt_succ`). -/
 theorem exists_isEnsembleDressedAt [NeZero L] (PC : ParameterConstants L)
-    (hPC : PC.toConstructionExponents.IsStageZero) (Λstar : ℝ) (hΛ : 2 ≤ Λstar)
-    (hL : blockingThreshold Λstar ≤ L) :
+    (hPC : PC.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
+    (O : OldTestsConstants) (Λstar : ℝ) (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
     ∃ (γ₀ : ℝ) (γsharp : ℝ → ℝ) (c : ℝ → DressedRunConstants Λstar PC.A₁ PC.p₀),
       0 < γ₀ ∧ (∀ x, 0 ≤ x → 0 < γsharp x) ∧
       AntitoneOn γsharp (Set.Ici 0) ∧ MonotoneOn c (Set.Ici 0) ∧
-      ∀ (rg : RGConstruction G L) (Z : PC.ChainRunSetting G),
-      Z.setting.tube.gbar ≤ γ₀ → Z.IsFlow →
+      ∀ (rg : RGConstruction G L) (Z : PC.ChainRunSetting G P eMc O),
+      Z.gbar ≤ γ₀ → Z.IsFlow → Z.setting.Admits →
       ∀ (q : ℕ) (hq : Z.setting.K - q ≤ Z.setting.mT + Z.setting.k),
       Z.setting.k ≤ Z.setting.K - rg.stoppingIndex Z.setting.tube.gbar q →
       ∀ E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G, E.Admissible Λstar →
@@ -710,13 +728,13 @@ theorem exists_isEnsembleDressedAt [NeZero L] (PC : ParameterConstants L)
       ∀ (hG : G.LieInput) (n : ℕ) (hn : n ≤ Z.setting.k),
         Z.setting.IsEnsembleDressedAt rg Z.run Z.setting_eq (c E.repConst) q hq E hG n hn := by
   obtain ⟨γ₀, γsharp, c, hγ₀, hpos, hanti, hmono, hc⟩ :=
-    exists_isEnsembleDressedAt_succ (G := G) PC hPC Λstar hΛ hL
+    exists_isEnsembleDressedAt_succ PC hPC P eMc O Λstar hΛ hL
   refine ⟨γ₀, γsharp, c, hγ₀, hpos, hanti, hmono,
-    fun rg Z hg hflow q hq hk E hE hγ hC hκ hG n ↦ ?_⟩
+    fun rg Z hg hflow hA q hq hk E hE hγ hC hκ hG n ↦ ?_⟩
   induction n with
   | zero => exact Z.setting.isEnsembleDressedAt_zero rg Z.run Z.setting_eq _ q hq E hG
   | succ n ih =>
-    exact fun h ↦ hc rg Z hg hflow q hq hk E hE hγ hC hκ hG n h (ih (Nat.le_of_succ_le h))
+    exact fun h ↦ hc rg Z hg hflow hA q hq hk E hE hγ hC hκ hG n h (ih (Nat.le_of_succ_le h))
 
 end ParameterConstants.TubeSetting
 

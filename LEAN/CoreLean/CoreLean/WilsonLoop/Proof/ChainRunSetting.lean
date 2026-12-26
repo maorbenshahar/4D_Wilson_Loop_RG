@@ -1,25 +1,42 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.ConditionalWord
+public import CoreLean.WilsonLoop.Proof.OperationNumbers
 
 /-!
-# A chain run on a tube setting, and the fields of the terms of its densities
+# A chain run of the construction on a tube setting, and the fields of the terms of its densities
 
 The statements along the run of the construction ([WL] `def:construction`, `thm:inductive-step`)
 quantify over a tube, a cutoff `K`, a chain run of the tube and the cutoff (`ChainRun`), a tube
 setting of the tube and the cutoff, and ask that the history of the run be a history of the tube
-whose steps carry the numbers of the run (`IsStepNumbers`).  The statements about the terms of the
-densities `ϱ^h_n` of the run then quantify over a step `1 ≤ n ≤ k`, a term and a field of its
-support.  This file bundles these data.
+whose steps carry the numbers of the run (`IsStepNumbers`).  The run data are those of the
+construction: they have the numbers of `thm:minimiser` of the setting `P` of the zero coupling, a
+block size `M_c` and numbers `O` of `lem:old-tests`, and the Core's hypotheses of
+`prop:history-regular`(i) and of `thm:r-operation` on them, as `RunFamily.IsWLRun` asks.  The
+statements about the terms of the densities `ϱ^h_n` of the run then quantify over a step
+`1 ≤ n ≤ k`, a term and a field of its support.  This file bundles these data.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.ParameterConstants.ChainRunSetting`: a chain run on a tube setting of its
-  tube and cutoff, along a history of the tube with the step numbers of the run.
+* `CoreLean.WilsonLoop.ParameterConstants.ChainRunSetting`: a chain run of the construction on a
+  tube setting of its tube and cutoff, along a history of the tube with the step numbers of the
+  run, for the numbers `P`, `M_c` and `O`.
 * `ChainRunSetting.density`: the density `ϱ^h_n` of the run (`TubeSetting.historyDensity`).
 * `ChainRunSetting.IsFlow`: the run is along a flow (`historyCoeff = 0`).
 * `ChainRunSetting.TermField`: a field of the support of a term of `ϱ^h_n`, `1 ≤ n ≤ k`, at which
   its integrand does not vanish; `TermField.term`, `TermField.backgroundConfig`.
+
+## Main statements
+
+* `ChainRunSetting.isMinimalOrbit`: `thm:minimiser` holds at the numbers of the run data.
+
+## Implementation notes
+
+The numbers of `thm:minimiser`, `M_c` and `O` are parameters, not data of the structure: the
+estimates along the run choose their constants after them, as the Core does (they depend on `L`,
+`G` and these numbers), and a statement uniform over chain runs with free numbers is not
+available.  The hypotheses of `thm:r-operation` are asked on the tori which admit the step `k`
+(`TubeSetting.Admits`), as in `RunFamily.IsWLRun`.
 
 ## References
 
@@ -41,12 +58,27 @@ namespace ParameterConstants
 
 variable {L : ℕ} (PC : ParameterConstants L) (G : GaugeGroup N) [CompactSpace G.carrier] [NeZero N]
 
-/-- **A chain run on a tube setting** ([WL] `def:construction`, `thm:inductive-step`): a chain run
-`run` of a tube and a cutoff `K` (`ChainRun`), a tube setting of the tube and the cutoff, such that
-the history of the run is a history of the tube (`Tube.IsHistory`) whose steps carry the numbers of
-the run (`RunData.IsStepNumbers`).  These are the standing hypotheses of the statements along the
-run. -/
-structure ChainRunSetting where
+/-- **A chain run of the construction on a tube setting** ([WL] `def:construction`,
+`thm:inductive-step`, `app:constants`), for the setting `P` of the zero coupling, the block size
+`M_c = L^{eMc}` and the numbers `O` of `lem:old-tests`: a chain run `run` of a tube and a cutoff
+`K` (`ChainRun`) and a tube setting of the tube and the cutoff, such that
+
+* the history of the run is a history of the tube (`Tube.IsHistory`) whose steps carry the numbers
+  of the run (`RunData.IsStepNumbers`);
+* the run data have the numbers `P.K` of `thm:minimiser`, the block size `M_c` and the numbers `O`
+  (`RunData.HasPreCouplingNumbers`), so that `thm:minimiser` holds at their numbers
+  (`isMinimalOrbit`);
+* they have the hypotheses of Core `prop:history-regular`(i) (`TubeSetting.HasRegularHistories`)
+  and, on a torus which admits the step `k` (`TubeSetting.Admits`), those of Core
+  `thm:r-operation` (`TubeSetting.IsOperationNumbers`).
+
+These are the standing hypotheses of the statements along the run.  The run data of the
+construction have the conditions on the numbers (`RunFamily.IsWLRun`, with one choice of `M_c` and
+`O` in `PreCouplingConstants.eventually_exists_isWLRun`); a chain run alone (`ChainRun`, through
+`TubeSetting.IsRunData`) leaves the numbers of `thm:minimiser` and `O` free, and the estimates
+along the run, whose constants are chosen after `P`, `M_c` and `O`, do not hold uniformly over
+them. -/
+structure ChainRunSetting (P : ZeroCouplingSetting G L) (eMc : ℕ) (O : OldTestsConstants) where
   /-- The tube. -/
   tube : Tube PC.toTubeClass
   /-- The cutoff. -/
@@ -62,14 +94,60 @@ structure ChainRunSetting where
   /-- The steps of the history carry the numbers of the run. -/
   isStepNumbers : ∀ j < setting.k,
     (run.runData ⟨setting, setting_eq⟩).IsStepNumbers (setting.parameterSystem run.x).coupling j
+  /-- The run data have the numbers of `thm:minimiser` of `P`, the block size `L^{eMc}` and the
+  numbers `O` of `lem:old-tests`. -/
+  hasPreCouplingNumbers : (run.runData ⟨setting, setting_eq⟩).HasPreCouplingNumbers P.K eMc O
+  /-- The run data have the hypotheses of Core `prop:history-regular`(i). -/
+  hasRegularHistories : setting.HasRegularHistories (run.runData ⟨setting, setting_eq⟩)
+  /-- On a torus which admits the step `k`, the run data have the hypotheses of Core
+  `thm:r-operation` on the numbers. -/
+  isOperationNumbers :
+    setting.Admits → setting.IsOperationNumbers (run.runData ⟨setting, setting_eq⟩)
 
 namespace ChainRunSetting
 
-variable {PC G} (Z : PC.ChainRunSetting G)
+variable {PC G} {P : ZeroCouplingSetting G L} {eMc : ℕ} {O : OldTestsConstants}
+  (Z : PC.ChainRunSetting G P eMc O)
 
 /-- The run data on the tube setting. -/
 def runData : RunData Z.setting.cubeSystem G :=
   Z.run.runData ⟨Z.setting, Z.setting_eq⟩
+
+/-- The tube of the setting is the tube of the run. -/
+@[simp]
+theorem setting_tube : Z.setting.tube = Z.tube :=
+  Z.setting_eq.1
+
+/-- The cutoff of the setting is the cutoff of the run. -/
+@[simp]
+theorem setting_K : Z.setting.K = Z.K :=
+  Z.setting_eq.2
+
+/-- The order `k` of the tube setting. -/
+abbrev k : ℕ :=
+  Z.setting.k
+
+/-- The coupling `ḡ` of the tube. -/
+abbrev gbar : ℝ :=
+  Z.setting.tube.gbar
+
+/-- The scales of the cube system of the tube setting. -/
+abbrev scales : Scales :=
+  Z.setting.cubeSystem.toScales
+
+/-- The run data of the chain run on the tube setting are run data of the tube. -/
+theorem isRunData : Z.setting.IsRunData Z.runData :=
+  Z.run.isRunData ⟨Z.setting, Z.setting_eq⟩
+
+/-- **`thm:minimiser` holds at the numbers of the run data** (`ZeroCouplingSetting.isMinimalOrbit`),
+which are those of `P`. -/
+theorem isMinimalOrbit : Z.runData.c.minimiser.IsMinimalOrbit Z.runData.c.hr Z.runData.c.hG :=
+  Z.hasPreCouplingNumbers.transport (p := fun _ hr K _ _ ↦ K.IsMinimalOrbit hr Z.runData.c.hG)
+    P.isMinimalOrbit
+
+/-- `a^v_1` of the run data is that of `P`. -/
+theorem a₁v_eq : Z.runData.c.a₁v = P.K.a₁v :=
+  Z.hasPreCouplingNumbers.a₁v_eq
 
 /-- The density `ϱ^h_n` of the run at the order `n ≤ k` (`TubeSetting.historyDensity`). -/
 def density (n : ℕ) (hn : n ≤ Z.setting.k) : Density Z.setting.cubeSystem G n :=
@@ -107,6 +185,11 @@ def term : CoreTerm Z.setting.cubeSystem G z.n :=
 /-- The background of the term at the field, on the torus. -/
 def backgroundConfig : Config N Z.setting.cubeSystem.size :=
   z.term.backgroundConfig z.y
+
+/-- The background of a field of the support on the torus is that of its term
+(`CoreTerm.backgroundField`). -/
+theorem backgroundConfig_eq : z.backgroundConfig = (z.term.backgroundField z.y).toConfig :=
+  rfl
 
 /-- The background of a term is a gauge field with values in `G`. -/
 theorem isGField_backgroundConfig : LatticeKappa.IsGField G z.backgroundConfig :=
