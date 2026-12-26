@@ -105,8 +105,7 @@ through the currying) is `L^{-2p} Q̃_{p-1}(U) ⋯ Q̃_0(U)` read on the bonds o
 (`lbondL2`): `Q = Q_p(U)` (`Qseq_eq`) and `Q̃_{p-1} ⋯ Q̃_0` is the compression of `L^{2p} Q_p(U)`
 (`seqComp_levelStep`). -/
 theorem compressL2_Qseq_eq_seqComp {U : Config N (SequenceAverages.N0 S)}
-    (hQ : ∀ i < p, ∀ B : Form1 N (nn (hS S) S.mT S.k i), (∀ μ x, B μ x ∈ G.lie) →
-      ∀ μ y, Qstep (hS S) S.mT S.k i (Mpow (hS S) S.mT S.k inN log U i) B μ y ∈ G.lie) :
+    (hQ : WilsonLoop.StepsPreserveLie G (hS S) S.mT S.k inN log U p) :
     compressL2 hG ((Qseq S inN log U ∘ₗ
         (LinearEquiv.curry ℂ Mat (Fin 4)
           (Site (SequenceAverages.N0 S))).toLinearMap).restrictScalars ℝ) =
@@ -145,9 +144,7 @@ real compression of `Q'(U)` is `L^{-2p} P̃_{p-1}(U) ⋯ P̃_0(U)` read on the p
 (`bptL2`): `Q' = Q'_p(U)` (`Qpseq_eq`) and `P̃_{p-1} ⋯ P̃_0` is the compression of `L^{2p} Q'_p(U)`
 (`seqComp_levelGaugeAverage`). -/
 theorem compressL2_Qpseq_eq_seqComp {U : Config N (SequenceAverages.N0 S)}
-    (hQ : ∀ i < p, ∀ l : Form0 N (nn (hS S) S.mT S.k i), (∀ x, l x ∈ G.lie) →
-      ∀ y, SequenceOperators.QpStep (hS S) S.mT S.k i
-        (Mpow (hS S) S.mT S.k inN log U i) l y ∈ G.lie) :
+    (hQ : SequenceOperators.BlockAveragesPreserveLie G (hS S) S.mT S.k inN log U p) :
     compressL2 hG ((SequenceOperators.Qpseq S inN log U).restrictScalars ℝ) =
       ((S.L : ℝ) ^ (2 * p))⁻¹ •
         ((h.bptL2 hG).symm.toLinearEquiv.toLinearMap ∘ₗ

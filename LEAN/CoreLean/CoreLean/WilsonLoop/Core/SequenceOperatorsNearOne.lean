@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ExpFieldChart
+public import CoreLean.WilsonLoop.Core.LevelGaugeAverageComposite
 public import CoreLean.WilsonLoop.Core.LevelOperatorsAnalytic
 public import CoreLean.WilsonLoop.Core.LevelStepLie
 public import CoreLean.WilsonLoop.Core.RegularStepNearOne
@@ -21,8 +22,11 @@ the vertices use.
 
 * `MultiscaleAverages.tendsto_Mpow_inBall_one`: `M^j(U) → 1` as `U → 1`.
 * `MultiscaleAverages.eventually_isRegularStep_Mpow_nhds_one`,
-  `MultiscaleAverages.eventually_Qstep_Mpow_mem_lie_nhds_one`: near `1` the steps are regular, and
-  preserve the `𝔤`-valued `1`-forms.
+  `MultiscaleAverages.eventually_Qstep_Mpow_mem_lie_nhds_one`,
+  `MultiscaleAverages.eventually_QpStep_Mpow_mem_lie_nhds_one`: near `1` the steps are regular, and
+  they and the block averages preserve the `𝔤`-valued forms (`WilsonLoop.StepsPreserveLie`,
+  `SequenceOperators.BlockAveragesPreserveLie`); `eventually_Qstep_Mpow_mem_lie_expField`,
+  `eventually_QpStep_Mpow_mem_lie_expField` in the exponential chart.
 * `SequenceOperators.eventually_hasTransportsIn_nhds_one`: the transports lie in `G` near `1`;
   `SequenceOperators.eventually_hasTransportsIn_expField` in the exponential chart.
 * `SequenceAverages.eventually_preservesLie_Qseq_nhds_one`: `Q(U)` preserves the `𝔤`-valued
@@ -93,14 +97,46 @@ values in `G` near `1`** (Core `prop:relative-average`(i); `exists_pos_forall_Qs
 the lattices below the top hold the boxes of the relative averages. -/
 theorem MultiscaleAverages.eventually_Qstep_Mpow_mem_lie_nhds_one (hG : G.LieInput)
     (hr : G.IsLogRadius r) {h m k : ℕ} (hn : ∀ i < k, 4 * h + 4 ≤ nn h m k i) :
-    ∀ᶠ U : Config N (nn h m k 0) in 𝓝 1, LatticeKappa.IsGField G U → ∀ i < k,
-      ∀ B : Form1 N (nn h m k i), (∀ μ x, B μ x ∈ G.lie) →
-        ∀ μ y, Qstep h m k i (Mpow h m k (Average.InBall r) Average.logU U i) B μ y ∈ G.lie := by
+    ∀ᶠ U : Config N (nn h m k 0) in 𝓝 1, LatticeKappa.IsGField G U →
+      StepsPreserveLie G h m k (Average.InBall r) Average.logU U k := by
   obtain ⟨c, hc, hQ⟩ := exists_pos_forall_Qstep_mem_lie hG G.isClosed_mats h
   filter_upwards [eventually_all.2 fun i : Fin k ↦
     (tendsto_Mpow_inBall_one hr.pos hr.lt_one.le i.2.le).eventually
       (eventually_hs_plaq_sub_one_le_nhds_one hc)] with U hU hV i hi
   exact hQ _ (isGField_Mpow_inBall hr hi.le hV) (hn i hi) (hU ⟨i, hi⟩)
+
+/-- **The block averages `Q'(M^i(U))`, `i < k`, preserve the `𝔤`-valued `0`-forms at the
+configurations with values in `G` near `1`** (Core `eq:block-average`): their transports lie in `G`
+(`eventually_isRegularStep_Mpow_nhds_one`, `QpStep_mem_lie`). -/
+theorem MultiscaleAverages.eventually_QpStep_Mpow_mem_lie_nhds_one (hG : G.LieInput)
+    (hr : G.IsLogRadius r) (h m k : ℕ) :
+    ∀ᶠ U : Config N (nn h m k 0) in 𝓝 1, LatticeKappa.IsGField G U →
+      SequenceOperators.BlockAveragesPreserveLie G h m k (Average.InBall r) Average.logU U k :=
+  (eventually_isRegularStep_Mpow_nhds_one hr h m k).mono fun _ hU hV i hi _ hl y ↦
+    QpStep_mem_lie hG (fun y x ↦ (hU hV i hi).trans_mem y x) hl y
+
+/-- `MultiscaleAverages.eventually_Qstep_Mpow_mem_lie_nhds_one` in the exponential chart: the steps
+`Q(M^i(e^{iz}))` preserve the `𝔤`-valued `1`-forms for `z` near `0`.  This is the hypothesis of
+`seqComp_levelStep` and of `Lattices.SeqDom.IsFull.compressL2_Qseq_eq_seqComp`. -/
+theorem MultiscaleAverages.eventually_Qstep_Mpow_mem_lie_expField (hG : G.LieInput)
+    (hr : G.IsLogRadius r) {h m k : ℕ} (hn : ∀ i < k, 4 * h + 4 ≤ nn h m k i) :
+    ∀ᶠ z : Fin 4 × Site (nn h m k 0) → LieSpace hG in 𝓝 0,
+      StepsPreserveLie G h m k (Average.InBall r) Average.logU (expField hG 1 z).toConfig k :=
+  ((tendsto_toConfig_expField hG).eventually
+    (eventually_Qstep_Mpow_mem_lie_nhds_one hG hr hn)).mono fun _ h ↦ h (GField.isGField_toConfig _)
+
+/-- `MultiscaleAverages.eventually_QpStep_Mpow_mem_lie_nhds_one` in the exponential chart: the block
+averages `Q'(M^i(e^{iz}))` preserve the `𝔤`-valued `0`-forms for `z` near `0`.  This is the
+hypothesis of `seqComp_levelGaugeAverage` and of
+`Lattices.SeqDom.IsFull.compressL2_Qpseq_eq_seqComp`. -/
+theorem MultiscaleAverages.eventually_QpStep_Mpow_mem_lie_expField (hG : G.LieInput)
+    (hr : G.IsLogRadius r) (h m k : ℕ) :
+    ∀ᶠ z : Fin 4 × Site (nn h m k 0) → LieSpace hG in 𝓝 0,
+      SequenceOperators.BlockAveragesPreserveLie G h m k (Average.InBall r) Average.logU
+        (expField hG 1 z).toConfig k :=
+  ((tendsto_toConfig_expField hG).eventually
+    (eventually_QpStep_Mpow_mem_lie_nhds_one hG hr h m k)).mono fun _ h ↦
+      h (GField.isGField_toConfig _)
 
 /-- **The transports of the averages `Q'(U)` of a sequence lie in `G` at the configurations with
 values in `G` near `1`** (Core `eq:block-average`, `def:operators`(i)), the hypothesis

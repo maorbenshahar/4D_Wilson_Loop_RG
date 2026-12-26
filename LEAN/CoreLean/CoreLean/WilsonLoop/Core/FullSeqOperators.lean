@@ -242,8 +242,7 @@ theorem layerAverageL2_eq (U : Config N (SequenceAverages.N0 S)) :
 /-- **The average of the `0`-forms is the composite `P̃_{p-1}(U) ⋯ P̃_0(U)`** of the coarse gauge
 averages of the levels, where these preserve `𝔤` (`compressL2_Qpseq_eq_seqComp`). -/
 theorem siteAverageL2_eq_seqComp {U : Config N (SequenceAverages.N0 S)}
-    (hQ : ∀ i < p, ∀ l : Form0 N (nn (hS S) S.mT S.k i), (∀ x, l x ∈ G.lie) →
-      ∀ y, QpStep (hS S) S.mT S.k i (Mpow (hS S) S.mT S.k inN log U i) l y ∈ G.lie) :
+    (hQ : BlockAveragesPreserveLie G (hS S) S.mT S.k inN log U p) :
     h.siteAverageL2 hG inN log U =
       seqComp (levelGaugeAverage hG (hS S) S.mT S.k inN log U) p := by
   rw [siteAverageL2, h.compressL2_Qpseq_eq_seqComp hG hQ, LinearMap.comp_smul, smul_smul,
@@ -253,8 +252,7 @@ theorem siteAverageL2_eq_seqComp {U : Config N (SequenceAverages.N0 S)}
 /-- **The average of the `1`-forms is the composite `Q̃_{p-1}(U) ⋯ Q̃_0(U)`** of the steps of the
 levels, where these preserve `𝔤` (`compressL2_Qseq_eq_seqComp`). -/
 theorem bondAverageL2_eq_seqComp {U : Config N (SequenceAverages.N0 S)}
-    (hQ : ∀ i < p, ∀ B : Form1 N (nn (hS S) S.mT S.k i), (∀ μ x, B μ x ∈ G.lie) →
-      ∀ μ y, Qstep (hS S) S.mT S.k i (Mpow (hS S) S.mT S.k inN log U i) B μ y ∈ G.lie) :
+    (hQ : WilsonLoop.StepsPreserveLie G (hS S) S.mT S.k inN log U p) :
     h.bondAverageL2 hG inN log U = seqComp (levelStep hG (hS S) S.mT S.k inN log U) p := by
   rw [bondAverageL2, layerAverageL2, h.compressL2_Qseq_eq_seqComp hG hQ, LinearMap.comp_smul,
     smul_smul, mul_inv_cancel₀ (L_pow_ne_zero S _), one_smul]

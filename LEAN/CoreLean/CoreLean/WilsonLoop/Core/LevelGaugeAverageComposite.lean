@@ -59,12 +59,24 @@ theorem Qpcomp_eq_seqComp (h m k : ℕ) (inN : (Matrix (Fin N) (Fin N) ℂ)ˣ �
   | 0 => rfl
   | j + 1 => by rw [Qpcomp_succ, WilsonLoop.seqComp_succ, Qpcomp_eq_seqComp h m k inN log U j]
 
+/-- **The block averages `Q'(M^i(U))`, `i < j`, preserve the `𝔤`-valued `0`-forms** (Core
+`eq:block-average`, `def:relative-average-order`): the hypothesis under which the composite
+`Q'_j(U)` preserves `𝔤` (`Qpcomp_mem_lie`) and under which the composite of the coarse gauge
+averages of the levels is its compression (`WilsonLoop.seqComp_levelGaugeAverage`).  It holds where
+the transports of the blocks lie in `G`, near `U = 1`
+(`MultiscaleAverages.eventually_QpStep_Mpow_mem_lie_expField`) and at `U = 1`. -/
+def BlockAveragesPreserveLie (G : GaugeGroup N) (h m k : ℕ)
+    (inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop)
+    (log : (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin N) (Fin N) ℂ) (U : Config N (nn h m k 0))
+    (j : ℕ) : Prop :=
+  ∀ i < j, ∀ l : Form0 N (nn h m k i), (∀ x, l x ∈ G.lie) →
+    ∀ y, QpStep h m k i (Mpow h m k inN log U i) l y ∈ G.lie
+
 /-- **The composite `Q'_j(U)` of the block averages preserves the `𝔤`-valued `0`-forms** where its
 steps `Q'(M^i(U))`, `i < j`, do (`WilsonLoop.seqComp_apply_mem`). -/
 theorem Qpcomp_mem_lie {G : GaugeGroup N} (h m k : ℕ) (inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop)
     (log : (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin N) (Fin N) ℂ) (U : Config N (nn h m k 0))
-    {j : ℕ} (hQ : ∀ i < j, ∀ l : Form0 N (nn h m k i), (∀ x, l x ∈ G.lie) →
-      ∀ y, QpStep h m k i (Mpow h m k inN log U i) l y ∈ G.lie)
+    {j : ℕ} (hQ : BlockAveragesPreserveLie G h m k inN log U j)
     {l : Form0 N (nn h m k 0)} (hl : ∀ x, l x ∈ G.lie) (y : Site (nn h m k j)) :
     Qpcomp h m k inN log U j l y ∈ G.lie := by
   rw [Qpcomp_eq_seqComp]
@@ -101,8 +113,7 @@ variable {G : GaugeGroup N} (hG : G.LieInput) (h m k : ℕ)
 `0`-forms, where the block averages `Q'(M^i(U))`, `i < j`, preserve `𝔤`: the compressions then
 compose (`LieSpace.seqComp_compressL2`), as for the `1`-forms (`seqComp_levelStep`). -/
 theorem seqComp_levelGaugeAverage {j : ℕ}
-    (hQ : ∀ i < j, ∀ l : Form0 N (nn h m k i), (∀ x, l x ∈ G.lie) →
-      ∀ y, QpStep h m k i (Mpow h m k inN log U i) l y ∈ G.lie) :
+    (hQ : BlockAveragesPreserveLie G h m k inN log U j) :
     seqComp (levelGaugeAverage hG h m k inN log U) j =
       LieSpace.compressL2 hG
         ((((2 * h + 1 : ℕ) : ℂ) ^ (2 * j) • Qpcomp h m k inN log U j).restrictScalars ℝ) := by

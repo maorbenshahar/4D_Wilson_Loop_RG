@@ -126,6 +126,17 @@ open scoped LieSpace
 
 /-! ### The composite linear parts -/
 
+/-- **The steps `Q(M^i(U))`, `i < j`, of the composite average preserve the `𝔤`-valued `1`-forms**
+(Core `eq:composite-linear-part`, `prop:relative-average`(i)): the hypothesis under which the
+composite `Q_j(U)` preserves `𝔤` (`Qcomp_mem_lie`) and under which the composite of the real steps
+of the levels is its compression (`seqComp_levelStep`).  It holds near `U = 1`
+(`MultiscaleAverages.eventually_Qstep_Mpow_mem_lie_expField`) and at `U = 1`. -/
+def StepsPreserveLie (G : GaugeGroup N) (h m k : ℕ) (inN : GLN → Prop) (log : GLN → Mat)
+    (U : Config N (nn h m k 0)) (j : ℕ) : Prop :=
+  ∀ i < j, ∀ B : Form1 N (nn h m k i), (∀ μ x, B μ x ∈ G.lie) →
+    ∀ μ y, Qstep h m k i (Mpow h m k inN log U i) B μ y ∈ G.lie
+
+
 /-- **Upstream's composite `Q_j(U)` is the composite of its steps** `Q(M^i(U))`, `i < j` (Core
 `eq:composite-linear-part`). -/
 theorem Qcomp_eq_seqComp (h m k : ℕ) (inN : GLN → Prop) (log : GLN → Mat)
@@ -139,8 +150,7 @@ theorem Qcomp_eq_seqComp (h m k : ℕ) (inN : GLN → Prop) (log : GLN → Mat)
 `𝔤`-valued ones, so does `Q_j(U)` (`seqComp_apply_mem`). -/
 theorem Qcomp_mem_lie {G : GaugeGroup N} (h m k : ℕ) (inN : GLN → Prop)
     (log : GLN → Mat) (U : Config N (nn h m k 0)) {j : ℕ}
-    (hQ : ∀ i < j, ∀ B : Form1 N (nn h m k i), (∀ μ x, B μ x ∈ G.lie) →
-      ∀ μ y, Qstep h m k i (Mpow h m k inN log U i) B μ y ∈ G.lie)
+    (hQ : StepsPreserveLie G h m k inN log U j)
     {B : Form1 N (nn h m k 0)} (hB : ∀ μ x, B μ x ∈ G.lie) (μ : Fin 4) (y : Site (nn h m k j)) :
     Qcomp h m k inN log U j B μ y ∈ G.lie := by
   rw [Qcomp_eq_seqComp]
@@ -354,8 +364,7 @@ being that of the normalisation of the steps (`levelStep`).
 The hypothesis `hQ` holds when the averaged configurations `M^i(U)` have their values in `G` and
 their plaquettes near `1` (`exists_pos_seqComp_levelStep`, `Core/LevelStepLie.lean`). -/
 theorem seqComp_levelStep {j : ℕ}
-    (hQ : ∀ i < j, ∀ B : Form1 N (nn h m k i), (∀ μ x, B μ x ∈ G.lie) →
-      ∀ μ y, Qstep h m k i (Mpow h m k inN log U i) B μ y ∈ G.lie) :
+    (hQ : StepsPreserveLie G h m k inN log U j) :
     seqComp (levelStep hG h m k inN log U) j =
       LieSpace.compressForm1L2 hG
         ((((2 * h + 1 : ℕ) : ℂ) ^ (2 * j) • Qcomp h m k inN log U j).restrictScalars ℝ) := by
