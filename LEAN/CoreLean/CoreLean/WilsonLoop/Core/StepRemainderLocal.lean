@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LieFormComplex
-public import CoreLean.WilsonLoop.Core.StepActionChange
+public import CoreLean.WilsonLoop.Core.StepActionChangeAnalytic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegralDependsOn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorTwoOfIsBigO
@@ -22,7 +22,7 @@ local terms (`lem:remainder-local`(i)–(iii), (v)), and is bounded by the cube 
   the construction of `𝐕_g` in its proof, `𝐏_g(1; A) = Σ_Y (F_Y(A) - T₂F_Y(A))` with functions
   `F_Y` holomorphic on a polydisc, local and bounded: from the former, from
   `𝐏_g(1; A) = O(‖A‖_∞³)` (`DomainSeq.isBigO_stepActionRemainder_one`,
-  `Core/StepActionChange.lean`) and from `prop:action-fluctuation`
+  `Core/StepActionChangeAnalytic.lean`) and from `prop:action-fluctuation`
   (`DomainSeq.exists_isStepMoveField`), by the Taylor polynomial of degree two of an expansion on
   the real fields (`ContDiffAt.taylor_two_eq_of_isBigO`).
 * `DomainSeq.exists_stepActionRemainder_eq_sum_quadratic`: `lem:remainder-local`(i), (ii), (iii),

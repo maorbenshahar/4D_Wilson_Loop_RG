@@ -7,11 +7,10 @@ public import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
 public import CoreLean.WilsonLoop.Core.GridParentCentre
 public import CoreLean.WilsonLoop.Core.StepCoordinateSetting
 public import CoreLean.WilsonLoop.Core.StepRemainder
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.TaylorBigO
 public import CoreLean.WilsonLoop.GaugeGroup.TraceOpNorm
 
 /-!
-# The change of the action and the gauge fixing in a step, and `𝐏_g = O(‖A‖³)`
+# The change of the action and the gauge fixing in a step
 
 In the setting of a step (Core, `Continuum Limit Drafts/BALABAN_CORE.tex`, `def:step-setting`),
 the part `𝐏_g` of the remainder of the fluctuation (`DomainSeq.stepActionRemainder`) is
@@ -19,14 +18,15 @@ the part `𝐏_g` of the remainder of the fluctuation (`DomainSeq.stepActionRema
 
 `E(g; A) = A(U_n(e^{iB'(gA)}V^{(n)})) - A(U_{n+1}) + 𝐆(Γ_{n+1}, e^{iB'(gA)}V^{(n)})`
 
-(`DomainSeq.stepActionChange`, `-g² E_g` in the proof of `lem:remainder-local`).  This file proves
-that `𝐏_g(1; A) = O(‖A‖³)`, the step `T₂E_g = -½ ⟨A, C^*Δ^{(n)}C A⟩` of the proof of
-`lem:remainder-local`(i), from three facts on `E(1; ·)`:
-* it vanishes at `A = 0` (from `B'(0) = 0`, the transports of `V^{(n)}` being trivial, and
+(`DomainSeq.stepActionChange`, `-g² E_g` in the proof of `lem:remainder-local`).  The step
+`T₂E_g = -½ ⟨A, C^*Δ^{(n)}C A⟩` of the proof of `lem:remainder-local`(i), that is
+`𝐏_g(1; A) = O(‖A‖³)` (`DomainSeq.isBigO_stepActionRemainder_one`,
+`Core/StepActionChangeAnalytic.lean`), rests on three facts on `E(1; ·)`:
+* it vanishes at `A = 0` (here: from `B'(0) = 0`, the transports of `V^{(n)}` being trivial, and
   `A(U_n(V^{(n)})) = A(U_{n+1})`, read from the field of the moves of `prop:action-fluctuation`,
   the stated `exists_isStepMoveField`);
-* it is real analytic at `0` (stated);
-* its Taylor polynomial of degree two at `0` is `½ ⟨A, C^*Δ^{(n)}C A⟩` (stated).
+* it is real analytic at `0` (`Core/StepActionChangeAnalytic.lean`);
+* its Taylor polynomial of degree two at `0` is `½ ⟨A, C^*Δ^{(n)}C A⟩` (here, stated).
 
 ## Main definitions
 
@@ -44,14 +44,13 @@ that `𝐏_g(1; A) = O(‖A‖³)`, the step `T₂E_g = -½ ⟨A, C^*Δ^{(n)}C A
   step with small data (`prop:unit-linearising`(iv)).
 * `DomainSeq.stepMoveRows_zero`, `DomainSeq.IsStepSetting.stepGaugeFixing_zero`: `B'(0) = 0` and
   `𝐆(Γ_{n+1}, V^{(n)}) = 0` at a step.
+* `DomainSeq.exists_stepActionChange_regime`: the conditions which the regime of a step with
+  small data provides: a setting of the coordinates, small plaquettes, a field of the moves of
+  `prop:action-fluctuation`.
 * `DomainSeq.exists_stepActionChange_one_zero`: `E(1; 0) = 0` (through the stated
   `exists_isStepMoveField`).
-* `DomainSeq.exists_analyticAt_stepActionChange` (stated, not proved): `E(1; ·)` is real analytic
-  at `0`.
 * `DomainSeq.exists_taylor_two_stepActionChange` (stated, not proved): `T₂E(1; ·)` at `0` is
   `½ ⟨A, C^*Δ^{(n)}C A⟩`.
-* `DomainSeq.isBigO_stepActionRemainder_one`: `𝐏_g(1; A) = O(‖A‖³)`, by the Taylor remainder of an
-  analytic function (`AnalyticAt.isBigO_sub_taylor_two`).
 
 ## Implementation notes
 
@@ -75,7 +74,7 @@ that `𝐏_g(1; A) = O(‖A‖³)`, the step `T₂E_g = -½ ⟨A, C^*Δ^{(n)}C A
 
 @[expose] public section
 
-open Finset Asymptotics
+open Finset
 
 open scoped Matrix.Norms.L2Operator Topology
 
@@ -288,18 +287,63 @@ theorem exists_isStepCoordinateSetting (r : ℝ) (L : ℕ) :
 
 end Setting
 
-/-! ### `𝐏_g(1; A) = O(‖A‖³)` -/
+/-! ### The regime of a step with small data -/
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
+
+/-- **The regime of a step with small data** (Core, `def:step-setting` with `ε₁` small: the
+hypotheses of the proof of `lem:remainder-local`(i)): for a connected `G` and `L ≥ 28` there are a
+block size `M_c` and numbers `B₆`, `δ`, depending on `L` and `G` only, such that for the logarithm
+radius `r_G` and the numbers `a^v_0, a^v_1 > 0` and `B₃` of `thm:minimiser` there are a radius
+`a₈ > 0` and a bound `ε₀ > 0` on `ε₁` with the following property.  In the setting of a step of
+the order `n` with `ε₁ ≤ ε₀`, in which `thm:minimiser` holds for the old sequence, for every rule:
+`L ≤ M_c`, `ε₁ ≤ a^v_1`, `V^{(n)}` is a setting of the coordinates
+(`exists_isStepCoordinateSetting`), `2 max(B₃, 0) ε₁ ≤ c₂` (`regAvgSmallConst`, the smallness of
+`prop:regular-averages`), and there is a field `𝓗` of the moves of `prop:action-fluctuation` at
+`U_{n+1}` on the polydisc of the radius `a₈` (`exists_isStepMoveField`). -/
+theorem exists_stepActionChange_regime [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ}
+    (hL : 28 ≤ L) :
+    ∃ Mc : ℕ, ∃ B₆ δ : ℝ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v →
+      0 < a₁v → ∃ a₈ > (0 : ℝ), ∃ ε₀ > (0 : ℝ),
+      ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+        {D : DomainSeq S e he R} {n : ℕ} (hn : n + 1 ≤ S.k) {V : Data G S} {ε₁ : ℝ},
+        D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ →
+        MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃ → ε₁ ≤ ε₀ → ∀ 𝔱 : TransportRule G S,
+        S.L ≤ Mc ∧ ε₁ ≤ a₁v ∧ D.IsStepCoordinateSetting hr hG 𝔱 a₀v a₁v n hn V ∧
+          2 * (max B₃ 0 * ε₁) ≤ regAvgSmallConst G r S.L ∧
+          ∃ 𝓗, D.IsStepMoveField hr hG a₀v a₁v n (by omega) V
+            (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V) a₈ B₆ δ 𝓗 := by
+  obtain ⟨Mc, B₆, -, δ, -, hP⟩ := exists_isStepMoveField hG hL
+  refine ⟨max Mc L, B₆, δ, fun {r} hr a₀v a₁v B₃ ha₀ ha₁ ↦ ?_⟩
+  obtain ⟨a₈, ha₈, ε₀P, hε₀P, hP⟩ := hP hr a₀v a₁v B₃ ha₀ ha₁
+  obtain ⟨β, hβ, hcs⟩ := exists_isStepCoordinateSetting G r L
+  have hc₂ := regAvgSmallConst_pos (G := G) hr.pos (by omega : 0 < L)
+  set β' := min β (regAvgSmallConst G r L / 2)
+  have hβ'0 : 0 < β' := lt_min hβ (half_pos hc₂)
+  refine ⟨a₈, ha₈, min (min ε₀P a₁v) (β' / (max B₃ 0 + 1)),
+    lt_min (lt_min hε₀P ha₁) (div_pos hβ'0 (by positivity)),
+    fun {S} hSL {e he R} _ {D n} hn {V ε₁} hset hold hε 𝔱 ↦ ?_⟩
+  have hLM : S.L ≤ max Mc L := hSL ▸ le_max_right _ _
+  have hε₁a : ε₁ ≤ a₁v := hε.trans ((min_le_left _ _).trans (min_le_right _ _))
+  have hβ'' : max B₃ 0 * ε₁ ≤ β' := by
+    have h₀ := hset.nonneg
+    have h₁ : ε₁ ≤ β' / (max B₃ 0 + 1) := hε.trans (min_le_right _ _)
+    rw [le_div_iff₀ (by positivity)] at h₁
+    nlinarith [le_max_right B₃ 0]
+  refine ⟨hLM, hε₁a, hcs hr hG hSL hn hset hLM hε₁a (hβ''.trans (min_le_left _ _)) 𝔱, ?_,
+    hP hSL hn (hset.mono_blockSize (le_max_left _ _)) hold
+      (hε.trans ((min_le_left _ _).trans (min_le_left _ _)))
+      (hset.isMinimal_stepBackgroundField hLM hε₁a 𝔱)⟩
+  have := hβ''.trans (min_le_right _ _)
+  rw [hSL]
+  linarith
 
 /-- **`E(1; 0) = 0`** (Core, the proof of `lem:remainder-local`(i): `T₂` removes no constant from
 `E_g`): for a connected `G` and `L ≥ 28` there is a block size `M_c` such that for the logarithm
 radius `r_G` and the numbers `a^v_0, a^v_1 > 0` and `B₃` of `thm:minimiser` there is a bound
 `ε₀ > 0` on `ε₁` with the following property.  In the setting of a step of the order `n` with
 `ε₁ ≤ ε₀`, in which `thm:minimiser` holds for the old sequence, `E(1; 0) = 0` for every rule
-(`IsStepSetting.stepActionChange_zero`, with the field of the moves of `prop:action-fluctuation`,
-`exists_isStepMoveField`, and the setting of the coordinates,
-`exists_isStepCoordinateSetting`). -/
+(`IsStepSetting.stepActionChange_zero` in the regime of `exists_stepActionChange_regime`). -/
 theorem exists_stepActionChange_one_zero [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ}
     (hL : 28 ≤ L) :
     ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v →
@@ -309,48 +353,12 @@ theorem exists_stepActionChange_one_zero [ConnectedSpace G.carrier] (hG : G.LieI
         D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ →
         MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃ → ε₁ ≤ ε₀ →
         ∀ 𝔱 : TransportRule G S, D.stepActionChange hr hG 𝔱 a₀v a₁v n hn V 1 0 = 0 := by
-  obtain ⟨Mc, B₆, -, δ, -, hP⟩ := exists_isStepMoveField hG hL
-  refine ⟨max Mc L, fun {r} hr a₀v a₁v B₃ ha₀ ha₁ ↦ ?_⟩
-  obtain ⟨a₈, ha₈, ε₀P, hε₀P, hP⟩ := hP hr a₀v a₁v B₃ ha₀ ha₁
-  obtain ⟨β, hβ, hcs⟩ := exists_isStepCoordinateSetting G r L
-  refine ⟨min (min ε₀P a₁v) (β / (max B₃ 0 + 1)), lt_min (lt_min hε₀P ha₁)
-    (div_pos hβ (by positivity)), fun {S} hSL {e he R} _ {D n} hn {V ε₁} hset hold hε 𝔱 ↦ ?_⟩
-  have hLM : S.L ≤ max Mc L := hSL ▸ le_max_right _ _
-  have hε₁a : ε₁ ≤ a₁v := hε.trans ((min_le_left _ _).trans (min_le_right _ _))
-  have hβ' : max B₃ 0 * ε₁ ≤ β := by
-    have h₀ := hset.nonneg
-    have h₁ : ε₁ ≤ β / (max B₃ 0 + 1) := hε.trans (min_le_right _ _)
-    rw [le_div_iff₀ (by positivity)] at h₁
-    nlinarith [le_max_right B₃ 0]
-  obtain ⟨𝓗, h𝓗⟩ := hP hSL hn (hset.mono_blockSize (le_max_left _ _)) hold
-    (hε.trans ((min_le_left _ _).trans (min_le_left _ _)))
-    (hset.isMinimal_stepBackgroundField hLM hε₁a 𝔱)
-  exact hset.stepActionChange_zero hLM hε₁a hold (hcs hr hG hSL hn hset hLM hε₁a hβ' 𝔱) ha₈ h𝓗 1
-
-/-- **`E(1; ·)` is real analytic at `0`** (Core, the proof of `lem:remainder-local`(i): "`E_g` is
-real analytic", from `prop:action-fluctuation`, `thm:background-field`(ii),
-`thm:fluctuation-coordinates` and `lem:group-mean`): for a connected `G` and `L ≥ 28` there is a
-block size `M_c` such that for the logarithm radius `r_G` and the numbers `a^v_0, a^v_1, B₃` of
-`thm:minimiser` there is a bound `ε₀ > 0` on `ε₁` with the following property.  In the setting of
-a step of the order `n` with `ε₁ ≤ ε₀`, in which `thm:minimiser` holds for the old sequence, and
-for the mean rule, `A ↦ E(1; A)` is real analytic at `A = 0`.
-
-In the Core: near `0`, `A(U_n(e^{iB'(A)}V^{(n)})) = A(e^{ia₀𝓗(B'(A))}U_{n+1})` with `𝓗`
-holomorphic (`prop:action-fluctuation`), `B'(A)` is real analytic
-(`IsCoordinateSetting.analyticAt_linearisedForm`), the action is real analytic along analytic
-families (`Config.AnalyticFamilyAt.analyticAt_re_action`), and so is the gauge-fixing function of
-the mean rule (`TransportRule.analyticAt_gaugeFixingFunction_mean`). -/
-theorem exists_analyticAt_stepActionChange [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ}
-    (hL : 28 ≤ L) :
-    ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v →
-      ∃ ε₀ > (0 : ℝ),
-      ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
-        {D : DomainSeq S e he R} {n : ℕ} (hn : n + 1 ≤ S.k) {V : Data G S} {ε₁ : ℝ},
-        D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ →
-        MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃ → ε₁ ≤ ε₀ →
-        AnalyticAt ℝ
-          (D.stepActionChange hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1) 0 := by
-  sorry
+  obtain ⟨Mc, B₆, δ, h⟩ := exists_stepActionChange_regime hG hL
+  refine ⟨Mc, fun {r} hr a₀v a₁v B₃ ha₀ ha₁ ↦ ?_⟩
+  obtain ⟨a₈, ha₈, ε₀, hε₀, h⟩ := h hr a₀v a₁v B₃ ha₀ ha₁
+  refine ⟨ε₀, hε₀, fun {S} hSL {e he R} _ {D n} hn {V ε₁} hset hold hε 𝔱 ↦ ?_⟩
+  obtain ⟨hLM, hε₁a, hS, -, 𝓗, h𝓗⟩ := h hSL hn hset hold hε 𝔱
+  exact hset.stepActionChange_zero hLM hε₁a hold hS ha₈ h𝓗 1
 
 /-- **The Taylor polynomial of degree two of `E(1; ·)` at `0` is `½ ⟨A, C^*Δ^{(n)}C A⟩`** (Core, the
 proof of `lem:remainder-local`(i): `T₂E_g = -½ ⟨A, C^*Δ^{(n)}C A⟩`, with `E_g = -g⁻² E(g; ·)`): for
@@ -379,52 +387,6 @@ theorem exists_taylor_two_stepActionChange [ConnectedSpace G.carrier] (hG : G.Li
                 (D.stepActionChange hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1)) 0 A A =
             D.stepGaussForm hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V A / 2 := by
   sorry
-
-/-- **The remainder of the action vanishes to the third order** (Core, the proof of
-`lem:remainder-local`(i): `T₂E_g = -½ ⟨A, C^*Δ^{(n)}C A⟩`, so that `𝐏_g = E_g - T₂E_g`): for a
-connected `G` and `L ≥ 28` there is a block size `M_c` such that for the logarithm radius `r_G`
-and the numbers `a^v_0, a^v_1, B₃` of `thm:minimiser` there is a bound `ε₀ > 0` on `ε₁` with the
-following property.  In the setting of a step of the order `n` with `ε₁ ≤ ε₀`, in which
-`thm:minimiser` holds for the old sequence, and for the mean rule,
-`𝐏_g(1; A) = O(‖A‖_∞³)` as `A → 0`.
-
-`𝐏_g(1; A) = ½ ⟨A, C^*Δ^{(n)}C A⟩ - E(1; A)` (`stepActionRemainder_eq_sub_stepActionChange`), and
-`E(1; ·)` is analytic at `0` (`exists_analyticAt_stepActionChange`), vanishes there
-(`exists_stepActionChange_one_zero`) and has the Taylor polynomial `½ ⟨A, C^*Δ^{(n)}C A⟩` of
-degree two (`exists_taylor_two_stepActionChange`): the remainder is that of the Taylor polynomial
-(`AnalyticAt.isBigO_sub_taylor_two`). -/
-theorem isBigO_stepActionRemainder_one [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ}
-    (hL : 28 ≤ L) :
-    ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v →
-      ∃ ε₀ > (0 : ℝ),
-      ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
-        {D : DomainSeq S e he R} {n : ℕ} (hn : n + 1 ≤ S.k) {V : Data G S} {ε₁ : ℝ},
-        D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ →
-        MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃ → ε₁ ≤ ε₀ →
-        (fun A : D.StepFluct hG n hn ↦
-            D.stepActionRemainder hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1 A) =O[𝓝 0]
-          fun A ↦ ‖A‖ ^ 3 := by
-  obtain ⟨M₀, h₀⟩ := exists_stepActionChange_one_zero hG hL
-  obtain ⟨M₁, h₁⟩ := exists_analyticAt_stepActionChange hG hL
-  obtain ⟨M₂, h₂⟩ := exists_taylor_two_stepActionChange hG hL
-  refine ⟨max M₀ (max M₁ M₂), fun {r} hr a₀v a₁v B₃ ha₀ ha₁ ↦ ?_⟩
-  obtain ⟨ε₀, hε₀, h₀⟩ := h₀ hr a₀v a₁v B₃ ha₀ ha₁
-  obtain ⟨ε₁', hε₁', h₁⟩ := h₁ hr a₀v a₁v B₃ ha₀ ha₁
-  obtain ⟨ε₂, hε₂, h₂⟩ := h₂ hr a₀v a₁v B₃ ha₀ ha₁
-  refine ⟨min ε₀ (min ε₁' ε₂), lt_min hε₀ (lt_min hε₁' hε₂),
-    fun {S} hSL {e he R} _ {D n} hn {V ε₁} hset hold hε ↦ ?_⟩
-  set E := D.stepActionChange hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1
-  have hE₀ : E 0 = 0 := h₀ hSL hn (hset.mono_blockSize (le_max_left _ _)) hold
-    (hε.trans (min_le_left _ _)) _
-  have hEa : AnalyticAt ℝ E 0 := h₁ hSL hn
-    (hset.mono_blockSize ((le_max_left _ _).trans (le_max_right _ _))) hold
-    (hε.trans ((min_le_right _ _).trans (min_le_left _ _)))
-  have hT := h₂ hSL hn (hset.mono_blockSize ((le_max_right _ _).trans (le_max_right _ _))) hold
-    (hε.trans ((min_le_right _ _).trans (min_le_right _ _)))
-  refine hEa.isBigO_sub_taylor_two.neg_left.congr_left fun A ↦ ?_
-  rw [stepActionRemainder_eq_sub_stepActionChange, zero_add, hE₀, smul_eq_mul, one_pow, inv_one,
-    one_mul, ← hT A]
-  ring
 
 end DomainSeq
 
