@@ -51,9 +51,10 @@ This file states the proposition for the runs of the tubes, as the part (i) is s
   `MinimiserConstants.eventually_exists_stepLayerIncrement` (the lower layers and the first step,
   `lem:step-plaquettes`: `DensityConstants.stepLayerIncrement` and
   `DensityConstants.firstStepLayer`) and `MinimiserConstants.eventually_stepTopLayer` (the top
-  layer, `lem:old-tests`(ii), `DensityConstants.stepTopLayer`).  `lem:step-plaquettes` is proved
-  from `lem:two-minimisers`(ii) (`MinimiserConstants.TwoMinimisersComparison.stepPlaquettes`,
-  `Core/StepPlaquettes.lean`).
+  layer, `lem:old-tests`(ii), `DensityConstants.stepTopLayer`; for one `K` at which
+  `thm:minimiser` holds, `MinimiserConstants.IsMinimalOrbit.stepTopLayer`).  `lem:step-plaquettes`
+  is proved from `lem:two-minimisers`(ii)
+  (`MinimiserConstants.TwoMinimisersComparison.stepPlaquettes`, `Core/StepPlaquettes.lean`).
 
 ## Implementation notes
 
@@ -401,19 +402,41 @@ theorem MinimiserConstants.eventually_exists_stepLayerIncrement
       (fun _ hk _ ↦ hsm hk),
     𝔇.c.firstStepLayer hA h₂' hrate' hst (fun hk ↦ (hε hk).trans hcp) hrG hsm⟩
 
+/-- **The top layer after a step, along the runs, for numbers with the conclusion of
+`thm:minimiser`** (Core, the proof of `prop:history-regular`(ii), "the top layer", from
+`lem:old-tests`(ii)): for numbers `K` of `thm:minimiser` at which its conclusion holds
+(`IsMinimalOrbit`), every block size `M_c = L^{eMc}`, every numbers `O` of `lem:old-tests` and every
+numbers `Hc` of the proposition with `c_h ≤ c₈` whose part (i) holds for `K`, `M_c` and `O`
+(`IsHistoryRegularConstants`), along the runs which satisfy the hypotheses of the proposition the
+background after a step from `n` has `A_{n+1}(U) ≤ 2 B₃ ε_{n+1}` (`HistoryNumbers.StepTopLayer`).
+
+The background of the new label agrees on `W⁺` with the minimal configuration `U_{n+1}` of the new
+sequence on the support `W(Ω_{n+1}) ⊇ W⁺` (`Label.stepSupport`, `HistoryTests.stepMinimiser`), and
+`lem:old-tests`(ii) bounds its plaquettes in `Ω_{n+1}` by `2 B₃ ε_{n+1} (a₀/a_{n+1})²`
+(`DensityConstants.stepTopLayer`), the hypotheses of `lem:old-tests` holding with `ε̂ = δ̄_n` by the
+part (i) and `δ̄_n ≤ ε̄_n ≤ c_h ≤ c₈`.  The numbers `O` of the runs are numbers of `lem:old-tests`
+by the hypotheses of the runs (`TubeSetting.IsRunData.isOldTestsConstants`). -/
+theorem MinimiserConstants.IsMinimalOrbit.stepTopLayer {r : ℝ} {hr : G.IsLogRadius r}
+    {hG : G.LieInput} {L : ℕ} {K : MinimiserConstants G r L} (hK : K.IsMinimalOrbit hr hG)
+    (eMc : ℕ) (O : OldTestsConstants) {Hc : HistoryPlaquetteConstants} (hc₈ : Hc.ch ≤ O.c₈)
+    (hHr : K.IsHistoryRegularConstants eMc O Hc.toHistoryRegularConstants) :
+    K.ForallRuns eMc O fun S 𝔇 ↦ S.IsHistoryPlaquetteNumbers 𝔇 Hc →
+      𝔇.c.historyNumbers.StepTopLayer fun m ↦ 2 * K.B₃ * (𝔇.c.ε m).toReal := by
+  intro PC S 𝔇 hK' he hO hR hn
+  have hB : 𝔇.c.minimiser.B₃ = K.B₃ :=
+    MinimiserConstants.of_sigma_eq (p := fun _ _ K' ↦ K'.B₃ = K.B₃) hK' (hr' := hr) rfl 𝔇.c.hr
+  subst he hO
+  rw [← hB]
+  exact 𝔇.c.stepTopLayer (hK.oldTestsAlongSteps hK' hHr hR hn hc₈)
+
 /-- **The top layer after a step, along the runs** (Core, the proof of `prop:history-regular`(ii),
 "the top layer", from `lem:old-tests`(ii)): for a compact group, the numbers `K` of
 `thm:minimiser` beyond some thresholds (those at which the theorem holds), every block size
 `M_c = L^{eMc}` and every numbers `O` of `lem:old-tests`, for all `0 < c_h ≤ c₈` and every numbers
 `C₃₄`, `C₃₅` and numbers of the part (i) of the proposition (`IsHistoryRegularConstants`), along the
 runs which satisfy the hypotheses of the proposition the background after a step from `n` has
-`A_{n+1}(U) ≤ 2 B₃ ε_{n+1}` (`HistoryNumbers.StepTopLayer`).
-
-The background of the new label agrees on `W⁺` with the minimal configuration `U_{n+1}` of the new
-sequence on the support `W(Ω_{n+1}) ⊇ W⁺` (`Label.stepSupport`, `HistoryTests.stepMinimiser`), and
-`lem:old-tests`(ii) bounds its plaquettes in `Ω_{n+1}` by `2 B₃ ε_{n+1} (a₀/a_{n+1})²`
-(`DensityConstants.stepTopLayer`), the hypotheses of `lem:old-tests` holding with `ε̂ = δ̄_n` by the
-part (i) and `δ̄_n ≤ ε̄_n ≤ c_h ≤ c₈`. -/
+`A_{n+1}(U) ≤ 2 B₃ ε_{n+1}` (`HistoryNumbers.StepTopLayer`): `IsMinimalOrbit.stepTopLayer` at the
+numbers at which `thm:minimiser` holds (`eventually_isMinimalOrbit`). -/
 theorem MinimiserConstants.eventually_stepTopLayer
     {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} :
     ∀ᶠ K in orbitRegime L hr hG, ∀ eMc O, K.IsOldTestsConstants hr hG eMc O →
@@ -423,12 +446,9 @@ theorem MinimiserConstants.eventually_stepTopLayer
             { Hr with ch := ch, C₃₄ := C₃₄, C₃₅ := C₃₅, ch_pos := hch } →
               𝔇.c.historyNumbers.StepTopLayer fun m ↦ 2 * K.B₃ * (𝔇.c.ε m).toReal := by
   filter_upwards [MinimiserConstants.eventually_isMinimalOrbit]
-    with K hK eMc O _ ch hch hc₈ C₃₄ C₃₅ Hr hHr PC S 𝔇 hK' he hO hR hn
-  have hB : 𝔇.c.minimiser.B₃ = K.B₃ :=
-    MinimiserConstants.of_sigma_eq (p := fun _ _ K' ↦ K'.B₃ = K.B₃) hK' (hr' := hr) rfl 𝔇.c.hr
-  subst he hO
-  rw [← hB]
-  exact 𝔇.c.stepTopLayer (hK.oldTestsAlongSteps hK' hHr hR hn hc₈)
+    with K hK eMc O _ ch hch hc₈ C₃₄ C₃₅ Hr hHr
+  exact hK.stepTopLayer eMc O (Hc := { Hr with ch := ch, C₃₄ := C₃₄, C₃₅ := C₃₅, ch_pos := hch })
+    hc₈ hHr
 
 /-- **A step keeps the bound `eq:history-induction`** (Core, the proof of
 `prop:history-regular`(ii), with `lem:step-plaquettes` and `lem:old-tests`(ii)): for a compact
