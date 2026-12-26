@@ -157,6 +157,11 @@ theorem spacing_div_spacing (i j : ℕ) :
   congr 1
   ring
 
+/-- `a_{j+1} = L a_j`. -/
+theorem spacing_succ (j : ℕ) : S.spacing (j + 1) = S.L * S.spacing j := by
+  rw [← div_eq_iff (S.spacing_pos j).ne', S.spacing_div_spacing]
+  norm_num
+
 /-- The spacings increase with the scale. -/
 theorem spacing_monotone : Monotone S.spacing :=
   fun _ _ h ↦ zpow_le_zpow_right₀ (by exact_mod_cast S.L_pos) (by omega)

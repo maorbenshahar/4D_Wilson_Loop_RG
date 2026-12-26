@@ -147,12 +147,6 @@ section RegularFields
 
 variable {G : GaugeGroup N} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
 
-/-- `a_{n+1} = L a_n`. -/
-theorem _root_.CoreLean.WilsonLoop.Scales.spacing_succ (S : Scales) (n : ℕ) :
-    S.spacing (n + 1) = S.L * S.spacing n := by
-  rw [← div_eq_iff (S.spacing_pos n).ne', S.spacing_div_spacing]
-  norm_num
-
 /-- **`𝔘(α)` of the old sequence lies in `𝔘(L³α)` of the new one** (Core, the proof of the last
 statement of `prop:action-fluctuation`: "It lies in the set `𝔘(L³ε'_0) ⊂ 𝔘(a^v_0)` of the new
 sequence, because the bounds of the index `n` on `Ω_{n+1}` are `L²` and `L³` times those of the

@@ -190,12 +190,7 @@ theorem regularFields_torus_succ_subset {p : ℕ} (hp : p + 1 ≤ S.k) {W : Fins
   have hL : (0 : ℝ) < S.L := by exact_mod_cast S.L_pos
   have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.L_pos
   have hap := S.spacing_pos p
-  -- `a_{p+1} = L a_p`
-  have hsp : S.spacing (p + 1) = S.L * S.spacing p := by
-    have h := S.spacing_div_spacing (p + 1) p
-    rw [show ((p + 1 : ℕ) : ℤ) - p = 1 by push_cast; ring, zpow_one,
-      div_eq_iff hap.ne'] at h
-    exact h
+  have hsp := S.spacing_succ p
   rintro U ⟨h1, h2⟩
   refine ⟨fun j hj q hq ↦ ?_, fun j hj b hb hbj ↦ ?_⟩
   · rcases le_or_gt j p with hjp | hjp
