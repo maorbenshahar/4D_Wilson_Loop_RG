@@ -542,6 +542,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @PairOn.isExplicit_toPairData_iff
   have _ := @PairOn.isSeparated_toPairData_iff
   have _ := @PairOn.IsMoveBy.isMoveField
+  -- the step of the map from the formations to upstream's evaluation pairs along a moved pair
+  have _ := @PairOn.evalKind_move_of_agree
   have _ := @EvaluationRoots.withConstructionPairs
   have _ := @PairOn.IsMoveBy.isHalfRepMove
   -- the roots of the sets `𝔈°`: the first representatives of the minimisers over the trivial gauge

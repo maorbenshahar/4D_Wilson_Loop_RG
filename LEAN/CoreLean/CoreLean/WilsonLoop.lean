@@ -541,6 +541,7 @@ public import CoreLean.WilsonLoop.Core.EnlargeSitesDistance
 public import CoreLean.WilsonLoop.Core.EqOnBondsIn
 public import CoreLean.WilsonLoop.Core.EvalPairAgree
 public import CoreLean.WilsonLoop.Core.EvalPairBridge
+public import CoreLean.WilsonLoop.Core.EvalPairRecursion
 public import CoreLean.WilsonLoop.Core.EvaluationFamilies
 public import CoreLean.WilsonLoop.Core.EvaluationPairs
 public import CoreLean.WilsonLoop.Core.EvaluationReference
