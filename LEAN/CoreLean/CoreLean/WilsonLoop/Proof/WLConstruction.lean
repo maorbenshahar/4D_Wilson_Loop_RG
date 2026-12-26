@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.StepBeta
 public import CoreLean.WilsonLoop.Proof.ChainCoefficients
 public import CoreLean.WilsonLoop.Proof.HistoryDensityIsDensity
 public import CoreLean.WilsonLoop.Proof.LevelTubeSetting
+public import CoreLean.WilsonLoop.Proof.PlaquetteHistories
 public import CoreLean.WilsonLoop.Proof.RunFamily
 public import CoreLean.WilsonLoop.Statement
 
@@ -664,7 +665,9 @@ two existential clauses of `IsWLConstruction`: the bound `γ_♯` of its level t
 (`exists_constants_eq`), which [WL] derives from the constants of the construction and `Λ_*`
 (`sec:cauchy-proof`), and the block size `M_c = L^{eMc}` and the numbers `O` of `lem:old-tests` of
 its run data (`exists_hasPreCouplingNumbers`), which [WL] fixes before `γ` (`app:constants`, stage
-3).  The estimates along the run are stated for these numbers
+3); and numbers `Hc` of Core `prop:history-regular`(ii) with which its run data have the hypotheses
+of the part (ii) (`TubeSetting.HasPlaquetteHistories`), which the Core chooses after `M_c` and `O`,
+and so before `γ`.  The estimates along the run are stated for these numbers
 (`WLConstruction.levelChainRunSetting`).
 
 The statements about the construction of [WL] are statements about these bundles, not about the
@@ -692,6 +695,11 @@ structure WLConstruction (P : ZeroCouplingSetting G L) (T : TermConstants) where
   /-- The run data have the block size `M_c` and the numbers `O` on every tube setting. -/
   hasPreCouplingNumbers : ∀ S : PC.TubeSetting,
     (runFamily.runData S).HasPreCouplingNumbers P.K eMc O
+  /-- The numbers of Core `prop:history-regular`(ii) of the run data. -/
+  Hc : HistoryPlaquetteConstants
+  /-- The run data have the hypotheses of Core `prop:history-regular`(ii) with the numbers `Hc` on
+  every tube setting. -/
+  hasPlaquetteHistories : ∀ S : PC.TubeSetting, S.HasPlaquetteHistories (runFamily.runData S) Hc
 
 namespace WLConstruction
 
@@ -711,18 +719,23 @@ end WLConstruction
 /-- **Constructions of [WL] at the setting `P` for all small `γ > 0`, with one choice of the
 constants before `γ`.** Given the constants `T` of the terms and the window constant `C_W`,
 choose a single `C` with this `C_W` satisfying `ConstructionExponents.IsStageZero`, a block size
-`M_c = L^{eMc}` and numbers `O` of `lem:old-tests`, and then a bound `γ_♯` on the coupling of the
-stopping scale. For every small `γ > 0` the coupling conditions hold, and there is a construction
-of [WL] at `P` (`ZeroCouplingSetting.WLConstruction`: coefficients `β^c` of the second family, run
-data `𝔇` of the tubes and an RG construction of [WL] with these data,
-`RGConstruction.IsWLConstruction`) with the constants `C` at `γ`, the bound `γ_♯`, run data with
-the numbers `M_c` and `O`, and the property `Q`.  The property sees the whole construction, so
+`M_c = L^{eMc}`, numbers `O` of `lem:old-tests` and numbers `Hc` of Core `prop:history-regular`(ii),
+and then a bound `γ_♯` on the coupling of the stopping scale. For every small `γ > 0` the coupling
+conditions hold, and there is a construction of [WL] at `P` (`ZeroCouplingSetting.WLConstruction`:
+coefficients `β^c` of the second family, run data `𝔇` of the tubes and an RG construction of [WL]
+with these data, `RGConstruction.IsWLConstruction`) with the constants `C` at `γ`, the bound
+`γ_♯`, run data with the numbers `M_c` and `O` and the hypotheses of `prop:history-regular`(ii)
+with `Hc`, and the property `Q`.  The property sees the whole construction, so
 that it can speak of the densities of its run, not only of the RG construction.
 
 Here `C` comes after `T` and `C_W`, so its exponents and `eM₂` may depend on both.
 [WL] `app:constants` fixes the exponents at stage 0 and `M₂ = L^{eM₂}` at stage 3, before `T`
 at stage 4. The predicate leaves these dependencies free. [WL] fixes `M_c` at stage 3 and the
-numbers of the Core with the constants, before `γ`. The proof of `thm:main` determines `γ_♯` from
+numbers of the Core with the constants, before `γ`; the Core chooses the numbers `Hc` of
+`prop:history-regular`(ii) after `M_c` and `O`
+(`PreCouplingConstants.eventually_hasPlaquetteHistories`), for numbers of `thm:minimiser` beyond
+thresholds and `M_c` large, which the settings of `ZeroCouplingSetting.wlRegime` and the choice of
+`M_c` provide. The proof of `thm:main` determines `γ_♯` from
 the constants of the construction and `Λ_*` (`sec:cauchy-proof`): it is chosen after `C`, `M_c`
 and `O`, and before `γ`. The predicate requires the stage 0 inequalities of the chosen `C`, whereas
 `RGConstruction.IsWLConstruction` alone does not require them.
@@ -734,10 +747,12 @@ with `γ` ([WL] `prop:coefficients`(i)). As in `FlowConstants`, `C.δ` is a fixe
 the function `δ'(γ)` of that proposition, valid for all sufficiently small `γ`. -/
 def ExistsWLConstruction (P : ZeroCouplingSetting G L) (T : TermConstants) (CW : ℝ)
     (Q : P.WLConstruction T → Prop) : Prop :=
-  ∃ (C : PreCouplingConstants L) (eMc : ℕ) (O : OldTestsConstants) (γs : StoppingCouplingBound),
+  ∃ (C : PreCouplingConstants L) (eMc : ℕ) (O : OldTestsConstants)
+    (Hc : HistoryPlaquetteConstants) (γs : StoppingCouplingBound),
     C.CW = CW ∧ C.toConstructionExponents.IsStageZero ∧
     ∀ᶠ γ in 𝓝[>] 0, ∃ hγ : C.IsSmallCoupling γ, ∃ w : P.WLConstruction T,
-      w.PC = C.toParameterConstants γ hγ ∧ w.eMc = eMc ∧ w.O = O ∧ w.γsharp = γs ∧ Q w
+      w.PC = C.toParameterConstants γ hγ ∧ w.eMc = eMc ∧ w.O = O ∧ w.Hc = Hc ∧ w.γsharp = γs ∧
+        Q w
 
 namespace ExistsWLConstruction
 
@@ -747,16 +762,16 @@ variable {P : ZeroCouplingSetting G L} {T : TermConstants} {CW : ℝ}
 /-- A property of the constructions of [WL] at `P` which follows from `Q` for them. -/
 theorem mono (h : P.ExistsWLConstruction T CW Q) (hQ : ∀ w, Q w → Q' w) :
     P.ExistsWLConstruction T CW Q' := by
-  obtain ⟨C, eMc, O, γs, hCW, hstage, hC⟩ := h
-  refine ⟨C, eMc, O, γs, hCW, hstage, ?_⟩
-  filter_upwards [hC] with γ ⟨hγ, w, hw, hM, hO, hγs, hQw⟩
-  exact ⟨hγ, w, hw, hM, hO, hγs, hQ w hQw⟩
+  obtain ⟨C, eMc, O, Hc, γs, hCW, hstage, hC⟩ := h
+  refine ⟨C, eMc, O, Hc, γs, hCW, hstage, ?_⟩
+  filter_upwards [hC] with γ ⟨hγ, w, hw, hM, hO, hHc, hγs, hQw⟩
+  exact ⟨hγ, w, hw, hM, hO, hHc, hγs, hQ w hQw⟩
 
 /-- The construction at one `γ`, forgetting the window constant and stage 0 bounds. -/
 theorem exists_wlConstruction (h : P.ExistsWLConstruction T CW Q) :
     ∃ w : P.WLConstruction T, Q w :=
-  let ⟨_, _, _, _, _, _, hC⟩ := h
-  let ⟨_, _, w, _, _, _, _, hQ⟩ := hC.exists
+  let ⟨_, _, _, _, _, _, _, hC⟩ := h
+  let ⟨_, _, w, _, _, _, _, _, hQ⟩ := hC.exists
   ⟨w, hQ⟩
 
 end ExistsWLConstruction
@@ -771,8 +786,8 @@ settings `P` of the construction (`ZeroCouplingSetting.wlRegime`: the numbers of
 `P` beyond thresholds and the block size large after them, [WL] Appendix A) and for every
 `C_W ≥ 0` with which the coefficients at zero coupling of `P` have the one-loop window
 (`thm:one-loop-window`), there is one choice of `C` with this `C_W` and the stage 0 inequalities,
-of `M_c` and `O`, and of a bound `γ_♯`, for all small `γ` ([WL] `app:constants`, stages 0, 3 and
-6).
+of `M_c`, `O` and the numbers `Hc` of Core `prop:history-regular`(ii), and of a bound `γ_♯`, for
+all small `γ` ([WL] `app:constants`, stages 0, 3 and 6).
 The constants `T` of the terms are fixed before `C_W` at stage 4. For every small `γ` there are
 coefficients `β^c` of the second family, run data `𝔇` of the tubes and an RG construction of [WL]
 with these data (`RGConstruction.IsWLConstruction`,
@@ -793,7 +808,10 @@ are `β_{k+1} + β^c_{k+1}` ([WL] `prop:coefficients` for them: continuity on th
 (`PreCouplingConstants.eventually_exists_isWLRun`, for every small `γ` and the constants chosen
 before it by `ZeroCouplingSetting.eventually_exists_fitsStepConstants`, which have to satisfy
 `0 < p₀` and `Mmin b ≤ L ^ m` as well; their numbers `M_c` and `Q.O` on all the tube settings,
-chosen before `γ`, are those of `ExistsWLConstruction`), and step coefficients with
+chosen before `γ`, are those of `ExistsWLConstruction`; the numbers `Hc` of
+`prop:history-regular`(ii) are chosen after them, `P` being in `wlRegime` and `M_c` large, and the
+run data have the hypotheses of the part (ii) for small `γ`,
+`PreCouplingConstants.eventually_hasPlaquetteHistories`), and step coefficients with
 which the ratios of the words of the runs factorise ([WL] `thm:flat-part`, `prop:r-flat-part`,
 `lem:coefficients`). -/
 theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.carrier]
@@ -815,6 +833,10 @@ theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.car
   have := hsimple.neZero
   have _ := ZeroCouplingSetting.exists_eventually_runConstants G L
   have _ := @PreCouplingConstants.eventually_exists_isWLRun
+  -- The numbers `Hc` of `prop:history-regular`(ii) are chosen after `M_c` and `O`, before `γ`, for
+  -- `P.K` in the orbit regime and `M_c` large, and the run data have the hypotheses of the part
+  -- (ii) with them for small `γ` (`WLConstruction.hasPlaquetteHistories`).
+  have _ := @PreCouplingConstants.eventually_hasPlaquetteHistories
   -- At the pinned smallness `s = c₉ M^{-10}` of the run data of the construction, the box measures
   -- are Borel: the clause `isBoxWeightMeasurable` of the hypotheses of `lem:r-integrals`
   -- (`TubeSetting.HasRIntegralsSteps`, ledger #675).

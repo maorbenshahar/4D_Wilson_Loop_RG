@@ -121,7 +121,8 @@ end RunData
 namespace ParameterConstants.ChainRunSetting
 
 variable {L : ℕ} {PC : ParameterConstants L} {P : ZeroCouplingSetting G L} {eMc : ℕ}
-  {O : OldTestsConstants} {Z : PC.ChainRunSetting G P eMc O} (z : Z.TermField)
+  {O : OldTestsConstants} {Hc : HistoryPlaquetteConstants} {Z : PC.ChainRunSetting G P eMc O Hc}
+  (z : Z.TermField)
 
 namespace TermField
 

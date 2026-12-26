@@ -55,6 +55,7 @@ gives tube settings with histories for every cutoff and order on sufficiently la
   | 2 | `r_G`, the numbers of `thm:minimiser` | the setting `P : ZeroCouplingSetting G L` |
   | 2 | `A = 2 c ln L` | `C.A` |
   | 2 | `M_c`, the numbers of the Core on a step | `eMc`, `Q : StepConstants` |
+  | 2 | `c_h`, `C₃₄`, `C₃₅` of Core `prop:history-regular`(ii) | `Hc`, in `ExistsWLConstruction` |
   | 2 | `K_m` | `RunNumbers.Km` |
   | 3 | `κ`, the radii of the collection | `RunNumbers.κ`, `RunNumbers.collection` |
   | 3 | the ratio `C^α_1 / C^α_0` | `C.Cα₁ / C.Cα₀` |

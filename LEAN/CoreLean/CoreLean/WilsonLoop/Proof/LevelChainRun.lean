@@ -18,7 +18,7 @@ and reads `cor:dressed-every-step` on it.
 
 * `ZeroCouplingSetting.WLConstruction.levelChainRunSetting`: the run of the target `(K, ḡ)` on the
   torus of the theorem at the level `q`, at an order `k ≤ K - j_q`, as a chain run of the
-  construction (`ParameterConstants.ChainRunSetting`) with its numbers `M_c` and `O`.
+  construction (`ParameterConstants.ChainRunSetting`) with its numbers `M_c`, `O` and `Hc`.
 
 ## Main statements
 
@@ -26,7 +26,7 @@ and reads `cor:dressed-every-step` on it.
   `ZeroCouplingSetting.WLConstruction.isLevel_levelChainRunSetting`: the run is along a flow, and
   `q` is a level of its torus for `m_T + q ≥ 1`.
 * `ZeroCouplingSetting.WLConstruction.exists_isEnsembleDressedAt_levelChainRunSetting`: **[WL]
-  `cor:dressed-every-step` for the construction**: for the constants `C`, `M_c` and `O` chosen
+  `cor:dressed-every-step` for the construction**: for the constants `C`, `M_c`, `O` and `Hc` chosen
   before `γ`, for all small `γ`, on the run of every target of a construction with the constants
   `C` at `γ` and these numbers, the ensembles are dressed at every step `n ≤ k ≤ K - j_q`.
 
@@ -65,9 +65,11 @@ history `x_k = g_k⁻²` of the running couplings (`RunFamily.chainRun`), on the
 order `k ≤ K - j_q` on the torus of the theorem at the level `q` (`levelTubeSetting`), for
 `m_T + q ≥ 1`.  The torus admits the step `k` (`ParameterConstants.admits_levelTubeSetting`, [WL]
 `lem:infinite-volume`), and the run data carry the numbers `M_c = L^{eMc}` and `O` which the
-construction records (`ZeroCouplingSetting.WLConstruction.hasPreCouplingNumbers`). -/
+construction records (`ZeroCouplingSetting.WLConstruction.hasPreCouplingNumbers`), with the
+hypotheses of Core `prop:history-regular`(ii) with its numbers `Hc`
+(`ZeroCouplingSetting.WLConstruction.hasPlaquetteHistories`). -/
 def levelChainRunSetting (K q mT k : ℕ) (hk : k + w.rg.stoppingIndex gbar q ≤ K)
-    (hmq : 1 ≤ mT + q) : w.PC.ChainRunSetting G P w.eMc w.O where
+    (hmq : 1 ≤ mT + q) : w.PC.ChainRunSetting G P w.eMc w.O w.Hc where
   tube := tube hg (w.le_γ₀ hle)
   K := K
   run := w.runFamily.chainRun _ K (w.flowCoeff hg hle K) (w.rg.invSq K gbar)
@@ -79,6 +81,7 @@ def levelChainRunSetting (K q mT k : ℕ) (hk : k + w.rg.stoppingIndex gbar q �
   hasPreCouplingNumbers := w.hasPreCouplingNumbers _
   hasRegularHistories := w.isWLConstruction.isWLRun.hasRegularHistories _
   isOperationNumbers := isOperationNumbers_levelTubeSetting hk hmq
+  hasPlaquetteHistories := w.hasPlaquetteHistories _
 
 variable {w hg hle} {K q mT k : ℕ} {hk : k + w.rg.stoppingIndex gbar q ≤ K} {hmq : 1 ≤ mT + q}
 
@@ -124,15 +127,16 @@ theorem levelChainRunSetting_k_le_sub_stoppingIndex :
 
 /-- **[WL] `cor:dressed-every-step` for the construction, structural part**: for the constants `C`
 of the construction chosen before `γ` with the conditions of stage 0 of [WL] `app:constants`, the
-block size `M_c = L^{eMc}`, the numbers `O` of `lem:old-tests` and every `Λ_* ≥ 2` with
-`L ≥ L₀(Λ_*)`, there are a positive nonincreasing bound `γ_♯(c)` and constants of the class
-`c(c_𝒞)` (those of `exists_isEnsembleDressedAt`) such that for all small `γ`, for all constants `T`
-of the terms and every construction of [WL] with the constants `C` at `γ` whose run data carry
-`M_c` and `O`, every target `(K, ḡ)`, every level `q` of the torus of the theorem (`m_T + q ≥ 1`)
-and every order `k ≤ K - j_q`, every ensemble of admissible loops on `𝕋_q` with `γ_q ≤ γ_♯(c_𝒞)`
-whose loops lie on the tori of the chain and whose step factors are those recovered from the run is
-dressed at every step `n ≤ k` of the run of the target on the torus of the theorem
-(`levelChainRunSetting`).
+block size `M_c = L^{eMc}`, the numbers `O` of `lem:old-tests`, the numbers `Hc` of Core
+`prop:history-regular`(ii) and every `Λ_* ≥ 2` with `L ≥ L₀(Λ_*)`, there are a positive
+nonincreasing bound `γ_♯(c)` and constants of the class `c(c_𝒞)` (those of
+`exists_isEnsembleDressedAt`) such that for all small `γ`, for all constants `T` of the terms and
+every construction of [WL] with the constants `C` at `γ` whose run data carry `M_c` and `O` and
+have the hypotheses of `prop:history-regular`(ii) with `Hc`, every target `(K, ḡ)`, every level
+`q` of the torus of the theorem (`m_T + q ≥ 1`) and every order `k ≤ K - j_q`, every ensemble of
+admissible loops on `𝕋_q` with `γ_q ≤ γ_♯(c_𝒞)` whose loops lie on the tori of the chain and whose
+step factors are those recovered from the run is dressed at every step `n ≤ k` of the run of the
+target on the torus of the theorem (`levelChainRunSetting`).
 
 This is `exists_isEnsembleDressedAt` on the chain run of the construction: the run is along a flow
 (`isFlow_levelChainRunSetting`), `q` is a level of its torus, the stopping index is that of
@@ -140,7 +144,8 @@ This is `exists_isEnsembleDressedAt` on the chain run of the construction: the r
 is given by its components, so that its constants are `C.toParameterConstants γ hγ` on the nose
 (the constants of the class `c(c_𝒞)` are typed by them). -/
 theorem exists_isEnsembleDressedAt_levelChainRunSetting (C : PreCouplingConstants L)
-    (hC : C.toConstructionExponents.IsStageZero) (eMc : ℕ) (O : OldTestsConstants) (Λstar : ℝ)
+    (hC : C.toConstructionExponents.IsStageZero) (eMc : ℕ) (O : OldTestsConstants)
+    (Hc : HistoryPlaquetteConstants) (Λstar : ℝ)
     (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
     ∃ (γs : StoppingCouplingBound) (c : ℝ → DressedRunConstants Λstar C.A₁ C.p₀),
       MonotoneOn c (Set.Ici 0) ∧
@@ -149,11 +154,13 @@ theorem exists_isEnsembleDressedAt_levelChainRunSetting (C : PreCouplingConstant
         (rg : RGConstruction G L) (h : rg.IsWLConstruction (C.toParameterConstants γ hγ) T P βc 𝔇)
         (γs' : StoppingCouplingBound)
         (hγs' : rg.constants = ((C.toParameterConstants γ hγ).toParameters γs').constants)
-        (hO : ∀ S, (𝔇.runData S).HasPreCouplingNumbers P.K eMc O) {gbar : ℝ} (hg : 0 < gbar)
+        (hO : ∀ S, (𝔇.runData S).HasPreCouplingNumbers P.K eMc O)
+        (hHc : ∀ S : (C.toParameterConstants γ hγ).TubeSetting,
+          S.HasPlaquetteHistories (𝔇.runData S) Hc) {gbar : ℝ} (hg : 0 < gbar)
         (hle : gbar ≤ rg.constants.γ₀) (K q mT k : ℕ) (hk : k + rg.stoppingIndex gbar q ≤ K)
         (hmq : 1 ≤ mT + q),
-      let Z := (⟨_, βc, 𝔇, rg, h, γs', hγs', eMc, O, hO⟩ : P.WLConstruction T).levelChainRunSetting
-        hg hle K q mT k hk hmq
+      let Z := (⟨_, βc, 𝔇, rg, h, γs', hγs', eMc, O, hO, Hc, hHc⟩ :
+        P.WLConstruction T).levelChainRunSetting hg hle K q mT k hk hmq
       ∀ E : Ensemble (Z.setting.cubeSystem.cellNum (K - q)) G, E.Admissible Λstar →
       γs E.repConst ^ (-2 : ℤ) ≤
         Z.setting.tube.stoppingCouplingInvSq (rg.stoppingIndex gbar q) →
@@ -163,11 +170,11 @@ theorem exists_isEnsembleDressedAt_levelChainRunSetting (C : PreCouplingConstant
         Z.setting.IsEnsembleDressedAt rg Z.run Z.setting_eq (c E.repConst) q
           isLevel_levelChainRunSetting.le E hG n hn := by
   obtain ⟨γs, c, hmono, hc⟩ :=
-    ParameterConstants.TubeSetting.exists_isEnsembleDressedAt C hC P eMc O Λstar hΛ hL
+    ParameterConstants.TubeSetting.exists_isEnsembleDressedAt C hC P eMc O Hc Λstar hΛ hL
   refine ⟨γs, c, hmono, ?_⟩
-  filter_upwards [hc] with γ hc hγ T βc 𝔇 rg h γs' hγs' hO gbar hg hle K q mT k hk hmq
+  filter_upwards [hc] with γ hc hγ T βc 𝔇 rg h γs' hγs' hO hHc gbar hg hle K q mT k hk hmq
   intro Z E hE hγq hloop hκ hG n hn
-  let w : P.WLConstruction T := ⟨_, βc, 𝔇, rg, h, γs', hγs', eMc, O, hO⟩
+  let w : P.WLConstruction T := ⟨_, βc, 𝔇, rg, h, γs', hγs', eMc, O, hO, Hc, hHc⟩
   exact hc hγ rg Z isFlow_levelChainRunSetting q isLevel_levelChainRunSetting
     (stoppingIndex_levelChainRunSetting (w := w) (hg := hg) (hle := hle) (hk := hk) (hmq := hmq))
     levelChainRunSetting_k_le_sub_stoppingIndex E hE hγq hloop hκ hG n hn

@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Proof.ConditionalWord
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
+public import CoreLean.WilsonLoop.Proof.PlaquetteHistories
 
 /-!
 # A chain run of the construction on a tube setting, and the fields of the terms of its densities
@@ -12,7 +13,8 @@ setting of the tube and the cutoff, and ask that the history of the run be a his
 whose steps carry the numbers of the run (`IsStepNumbers`).  The run data are those of the
 construction: they have the numbers of `thm:minimiser` of the setting `P` of the zero coupling, a
 block size `M_c` and numbers `O` of `lem:old-tests`, and the Core's hypotheses of
-`prop:history-regular`(i) and of `thm:r-operation` on them, as `RunFamily.IsWLRun` asks.  The
+`prop:history-regular`(i) and of `thm:r-operation` on them, as `RunFamily.IsWLRun` asks, and those
+of `prop:history-regular`(ii) with numbers `Hc` chosen with `M_c` and `O`.  The
 statements about the terms of the densities `ϱ^h_n` of the run then quantify over a step
 `1 ≤ n ≤ k`, a term and a field of its support.  This file bundles these data.
 
@@ -20,7 +22,7 @@ statements about the terms of the densities `ϱ^h_n` of the run then quantify ov
 
 * `CoreLean.WilsonLoop.ParameterConstants.ChainRunSetting`: a chain run of the construction on a
   tube setting of its tube and cutoff, along a history of the tube with the step numbers of the
-  run, for the numbers `P`, `M_c` and `O`.
+  run, for the numbers `P`, `M_c`, `O` and `Hc`.
 * `ChainRunSetting.density`: the density `ϱ^h_n` of the run (`TubeSetting.historyDensity`).
 * `ChainRunSetting.IsFlow`: the run is along a flow (`historyCoeff = 0`).
 * `ChainRunSetting.TermField`: a field of the support of a term of `ϱ^h_n`, `1 ≤ n ≤ k`, at which
@@ -32,10 +34,10 @@ statements about the terms of the densities `ϱ^h_n` of the run then quantify ov
 
 ## Implementation notes
 
-The numbers of `thm:minimiser`, `M_c` and `O` are parameters, not data of the structure: the
-estimates along the run choose their constants after them, as the Core does (they depend on `L`,
-`G` and these numbers), and a statement uniform over chain runs with free numbers is not
-available.
+The numbers of `thm:minimiser`, `M_c`, `O` and the numbers `Hc` of `prop:history-regular`(ii) are
+parameters, not data of the structure: the estimates along the run choose their constants after
+them, as the Core does (they depend on `L`, `G` and these numbers), and a statement uniform over
+chain runs with free numbers is not available.
 
 The torus admits the step `k` (`TubeSetting.Admits`, the field `admits`): [WL] forms the densities
 `ϱ^h_0, …, ϱ^h_k` on the tori which admit the step only (`def:construction`,
@@ -65,7 +67,8 @@ variable {L : ℕ} (PC : ParameterConstants L) (G : GaugeGroup N) [CompactSpace 
 
 /-- **A chain run of the construction on a tube setting** ([WL] `def:construction`,
 `thm:inductive-step`, `app:constants`), for the setting `P` of the zero coupling, the block size
-`M_c = L^{eMc}` and the numbers `O` of `lem:old-tests`: a chain run `run` of a tube and a cutoff
+`M_c = L^{eMc}`, the numbers `O` of `lem:old-tests` and numbers `Hc` of `prop:history-regular`(ii):
+a chain run `run` of a tube and a cutoff
 `K` (`ChainRun`) and a tube setting of the tube and the cutoff whose torus admits the step `k`
 (`TubeSetting.Admits`: [WL] forms the densities on such tori), such that
 
@@ -76,15 +79,20 @@ variable {L : ℕ} (PC : ParameterConstants L) (G : GaugeGroup N) [CompactSpace 
   (`isMinimalOrbit`);
 * they have the hypotheses of Core `prop:history-regular`(i) (`TubeSetting.HasRegularHistories`)
   and those of Core `thm:r-operation` (`TubeSetting.IsOperationNumbers`), which
-  `RunFamily.IsWLRun` gives on the tori which admit the step.
+  `RunFamily.IsWLRun` gives on the tori which admit the step;
+* they have the hypotheses of Core `prop:history-regular`(ii) with the numbers `Hc`
+  (`TubeSetting.HasPlaquetteHistories`), which the construction records with `M_c` and `O`
+  (`ZeroCouplingSetting.WLConstruction.hasPlaquetteHistories`).
 
 These are the standing hypotheses of the statements along the run.  The run data of the
 construction have the conditions on the numbers (`RunFamily.IsWLRun`, with one choice of `M_c` and
-`O` in `PreCouplingConstants.eventually_exists_isWLRun`); a chain run alone (`ChainRun`, through
-`TubeSetting.IsRunData`) leaves the numbers of `thm:minimiser` and `O` free, and the estimates
-along the run, whose constants are chosen after `P`, `M_c` and `O`, do not hold uniformly over
-them. -/
-structure ChainRunSetting (P : ZeroCouplingSetting G L) (eMc : ℕ) (O : OldTestsConstants) where
+`O` in `PreCouplingConstants.eventually_exists_isWLRun`, and of `Hc` in
+`PreCouplingConstants.eventually_hasPlaquetteHistories`); a chain run alone (`ChainRun`, through
+`TubeSetting.IsRunData`) leaves the numbers of `thm:minimiser`, `O` and `Hc` free, and the
+estimates along the run, whose constants are chosen after `P`, `M_c`, `O` and `Hc`, do not hold
+uniformly over them. -/
+structure ChainRunSetting (P : ZeroCouplingSetting G L) (eMc : ℕ) (O : OldTestsConstants)
+    (Hc : HistoryPlaquetteConstants) where
   /-- The tube. -/
   tube : Tube PC.toTubeClass
   /-- The cutoff. -/
@@ -109,11 +117,13 @@ structure ChainRunSetting (P : ZeroCouplingSetting G L) (eMc : ℕ) (O : OldTest
   hasRegularHistories : setting.HasRegularHistories (run.runData ⟨setting, setting_eq⟩)
   /-- The run data have the hypotheses of Core `thm:r-operation` on the numbers. -/
   isOperationNumbers : setting.IsOperationNumbers (run.runData ⟨setting, setting_eq⟩)
+  /-- The run data have the hypotheses of Core `prop:history-regular`(ii) with the numbers `Hc`. -/
+  hasPlaquetteHistories : setting.HasPlaquetteHistories (run.runData ⟨setting, setting_eq⟩) Hc
 
 namespace ChainRunSetting
 
 variable {PC G} {P : ZeroCouplingSetting G L} {eMc : ℕ} {O : OldTestsConstants}
-  (Z : PC.ChainRunSetting G P eMc O)
+  {Hc : HistoryPlaquetteConstants} (Z : PC.ChainRunSetting G P eMc O Hc)
 
 /-- The run data on the tube setting. -/
 def runData : RunData Z.setting.cubeSystem G :=

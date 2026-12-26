@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.CriticalCurrent
+public import CoreLean.WilsonLoop.Core.TermLayerPlaquettes
 public import CoreLean.WilsonLoop.Proof.ChainRunSetting
 public import CoreLean.WilsonLoop.Proof.ParameterConstantsExist
 public import CoreLean.WilsonLoop.Proof.RunBackgroundCritical
@@ -19,18 +20,19 @@ the Core: `|U_n(∂p) - 1| ≤ 2 B₃ ε_n L^{-2n}` (Core `lem:old-tests`(ii)) a
 `a_n³ |J_n| ≤ C_J K_b ε̄_n` (Core `lem:critical-current`, as in `prop:chain-membership`), and both
 are small against the radius `𝖺_n = ½ c_𝖿 min(α_{0,n}, α_{1,n})` for small couplings.
 
-This file states the bound of the plaquettes and the criticality of the background along the run
-of a tube as named theorems, derives the bound of the current from them with `lem:critical-current`
-(`exists_criticalCurrentBound`, upstream's proof read on our fields), and proves the leaf
-`exists_ofCurrent_mem_stepNbhd`.  The statements quantify over a chain run on a tube setting
-(`ParameterConstants.ChainRunSetting`) and a field of a term of its density `ϱ^h_n`
-(`ChainRunSetting.TermField`).
+This file proves the bound of the plaquettes from Core `prop:history-regular`(ii), states the
+criticality of the background along the run of a tube as a named theorem, derives the bound of the
+current from them with `lem:critical-current` (`exists_criticalCurrentBound`, upstream's proof read
+on our fields), and proves the leaf `exists_ofCurrent_mem_stepNbhd`.  The statements quantify over
+a chain run on a tube setting (`ParameterConstants.ChainRunSetting`) and a field of a term of its
+density `ϱ^h_n` (`ChainRunSetting.TermField`).
 
 ## Main statements
 
-* `ParameterConstants.ChainRunSetting.exists_plaq_backgroundConfig_le` (`sorry`): the plaquettes
-  of the backgrounds of the run on the terms without large-field regions are at most
-  `B ε̄_n (a₀/a_n)²`.
+* `ParameterConstants.ChainRunSetting.TermField.plaq_backgroundConfig_le`,
+  `ParameterConstants.ChainRunSetting.exists_plaq_backgroundConfig_le`: the plaquettes of the
+  backgrounds of the run on the terms without large-field regions are at most `K_b ε̄_n (a₀/a_n)²`
+  (Core `prop:history-regular`(ii), `eq:layer-plaquettes-all`).
 * `ParameterConstants.ChainRunSetting.exists_isStationary_background`: the backgrounds of the run
   are stationary (Core `thm:minimiser`, `prop:history-regular`(i)), for small `γ`, from the
   criticality of the backgrounds (`ChainRunSetting.TermField.isStationary_background`,
@@ -57,8 +59,9 @@ of a tube as named theorems, derives the bound of the current from them with `le
   (`prop:history-regular`(i), the constant `δ̄_n ≤ ε̄_n`); it is what the leaf needs.
 * **The constants** `B` and `C_b` of the two bounds are chosen by the theorems (`∃`), for the
   constants `C` of the construction chosen before `γ`, the setting `P` of the zero coupling, the
-  block size `M_c` and the numbers `O` of `lem:old-tests`, which the chain runs carry
-  (`ParameterConstants.ChainRunSetting`); the Core's constants depend on these numbers.  The torus
+  block size `M_c`, the numbers `O` of `lem:old-tests` and the numbers `Hc` of
+  `prop:history-regular`(ii), which the chain runs carry (`ParameterConstants.ChainRunSetting`);
+  the Core's constants depend on these numbers.  The torus
   of a chain run admits the step `k` (`ChainRunSetting.admits`), as [WL] forms the densities on
   such tori only.  `B` and `C_b` absorb the norms: Lean measures the plaquettes in the
   Hilbert–Schmidt norm and the current in the operator norm, [WL] both in the operator norm, and
@@ -68,8 +71,8 @@ of a tube as named theorems, derives the bound of the current from them with `le
   hold for all small `γ` (`∀ᶠ γ in 𝓝[>] 0`), on the chain runs of the constants `C` at `γ`; the
   reference couplings of their tubes are at most `ḡ ≤ γ` (`Tube.ref_le_gamma`,
   `PreCouplingConstants.eventually_forall_chainRunSetting_ref`).  The thresholds read `C`, `P`,
-  `M_c`, `O` and the constants of the radius only, and not `γ`: the exponent and the coefficient
-  of `ε̄_n` are those of `C` (`PreCouplingConstants.cascadeExponent`,
+  `M_c`, `O`, `Hc` and the constants of the radius only, and not `γ`: the exponent and the
+  coefficient of `ε̄_n` are those of `C` (`PreCouplingConstants.cascadeExponent`,
   `PreCouplingConstants.cascadeCoeff`).
 * **The terms with large-field regions.**  [WL] states (b) on the term without large-field regions
   only, and there it is what puts the pair of the background in the space of the step.  On the
@@ -142,9 +145,10 @@ constants `C` at `γ`, for all small `γ`** (`Tube.eventually_forall_ref`): the 
 `ĝ_n` of a tube of the class of `C` at `γ` lie in `(0, γ]`. -/
 theorem eventually_forall_chainRunSetting_ref
     (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L)
-    (eMc : ℕ) (O : OldTestsConstants) {Q : ℝ → Prop} (hQ : ∀ᶠ g in 𝓝[>] (0 : ℝ), Q g) :
+    (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) {Q : ℝ → Prop}
+    (hQ : ∀ᶠ g in 𝓝[>] (0 : ℝ), Q g) :
     ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
-      (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O) (n : ℕ),
+      (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc) (n : ℕ),
         Q (Z.setting.ref n) := by
   filter_upwards [Tube.eventually_forall_ref hQ] with γ h hγ Z n
   exact h (𝔠 := (C.toParameterConstants γ hγ).toTubeClass) le_rfl _ _
@@ -157,53 +161,96 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {L : ℕ}
 
 /-! ### The bounds of the backgrounds of the run -/
 
-/-- **The plaquettes of the backgrounds of the run** (`sorry`; Core `prop:history-regular`(ii),
-`eq:layer-plaquettes-all`, and `lem:old-tests`(ii); [WL] `sec:carried-complex`(b)): for the
-constants `C` of the construction chosen before `γ`, the setting `P` of the zero coupling, the
-block size `M_c = L^{eMc}` and the numbers `O` of `lem:old-tests`, there is a number `B ≥ 0` such
-that for all small `γ`, on every chain run of the construction with these numbers on a tube
-setting of the constants `C` at `γ` (which admits the step `k`), at every field of the support of a
-term of `ϱ^h_n`, `1 ≤ n ≤ k`, without large-field regions, the plaquettes of the background satisfy
+namespace TermField
+
+variable {PC : ParameterConstants L} {P : ZeroCouplingSetting G L} {eMc : ℕ} {O : OldTestsConstants}
+  {Hc : HistoryPlaquetteConstants} {Z : PC.ChainRunSetting G P eMc O Hc} (z : Z.TermField)
+
+/-- **The plaquettes of the background of a field of the support in the layers of its label**
+(Core `prop:history-regular`(ii), `eq:layer-plaquettes-all`): `A_j(U_n) ≤ K_b ε̄_j` for `j ≤ n`,
+with `K_b = 3 B₃ + 5 C₃₄ + 5`.  The run has the hypotheses of the part (ii) with the numbers `Hc`
+(`ChainRunSetting.hasPlaquetteHistories`), the data of the term have a history at the field
+(`TubeSetting.hasHistories_historyDensity`), at which `χ_n(Ω_n)` does not vanish (`mem_history`),
+and the background of the term is that of its label at its data (`hasAxialBackground`). -/
+theorem layerPlaquettesLE :
+    z.term.label.LayerPlaquettesLE (z.term.backgroundField z.y) fun j ↦
+      Hc.Kb Z.runData.c.minimiser.B₃ *
+        PC.admissibleConstants.cascadeBackgroundThreshold L Z.setting.ref j :=
+  z.term.layerPlaquettesLE_backgroundField
+    (Z.runData.stateLocal_runForm _ _ (Density.stateLocal_initialForm _) z.n z.n_le z.i)
+    (Z.setting.hasHistories_historyDensity Z.runData Z.run.β Z.run.x z.n_le z.i)
+    z.hasAxialBackground (Z.hasPlaquetteHistories.historyLayerPlaquettes Z.isRunData) z.one_le
+    z.mem_history.1 z.mem_history.2
+
+/-- **The plaquettes of the background of a field of the support of a term without large-field
+regions** (Core `prop:history-regular`(ii), `eq:layer-plaquettes-all`; [WL]
+`sec:carried-complex`(b)): every plaquette lies in the layer `n` (`Label.NoLargeFields.sc_eq`), so
+
+`|U_n(∂p) - 1| ≤ K_b ε̄_n (a₀/a_n)²`,
+
+with `K_b = 3 B₃ + 5 C₃₄ + 5` for `B₃` of `P` and the numbers `Hc` of the run. -/
+theorem plaq_backgroundConfig_le (hZ : z.term.label.NoLargeFields)
+    (x : Site Z.setting.cubeSystem.size) {μ ν : Fin 4} (hμν : μ ≠ ν) :
+    hs (((plaq z.backgroundConfig μ ν x : GLN) : Mat) - 1) ≤
+      Hc.Kb P.K.B₃ * PC.admissibleConstants.cascadeBackgroundThreshold L Z.setting.ref z.n *
+        (Z.scales.spacing 0 / Z.scales.spacing z.n) ^ 2 := by
+  have h := z.layerPlaquettesLE.plaqDev_le_of_noLargeFields hZ x hμν
+  have hB : Z.runData.c.minimiser.B₃ = P.K.B₃ := Z.hasPreCouplingNumbers.B₃_eq
+  rw [coe_plaqDev, hB] at h
+  have hL := Z.scales.spacing_zero_div_sq_mul_pow z.n
+  change hs (((plaq (z.term.backgroundField z.y).toConfig μ ν x : GLN) : Mat) - 1) ≤ _
+  set d := hs (((plaq (z.term.backgroundField z.y).toConfig μ ν x : GLN) : Mat) - 1)
+  calc d = (Z.scales.spacing 0 / Z.scales.spacing z.n) ^ 2 *
+        (((Z.scales.L : ℝ) ^ z.n) ^ 2 * d) := by
+        rw [← mul_assoc, ← pow_mul, mul_comm z.n 2, pow_mul, hL, one_mul]
+    _ ≤ _ := by
+      rw [mul_comm _ ((Z.scales.spacing 0 / Z.scales.spacing z.n) ^ 2)]
+      exact mul_le_mul_of_nonneg_left h (sq_nonneg _)
+
+end TermField
+
+/-- **The plaquettes of the backgrounds of the run** (Core `prop:history-regular`(ii),
+`eq:layer-plaquettes-all`; [WL] `sec:carried-complex`(b)): for the constants `C` of the
+construction chosen before `γ`, the setting `P` of the zero coupling, the block size
+`M_c = L^{eMc}`, the numbers `O` of `lem:old-tests` and the numbers `Hc` of
+`prop:history-regular`(ii), there is a number `B ≥ 0` such that for all small `γ`, on every chain
+run of the construction with these numbers on a tube setting of the constants `C` at `γ` (which
+admits the step `k`), at every field of the support of a term of `ϱ^h_n`, `1 ≤ n ≤ k`, without
+large-field regions, the plaquettes of the background satisfy
 
 `|U_n(∂p) - 1| ≤ B ε̄_n (a₀/a_n)²`,
 
 with `ε̄_n = (log ĝ_n⁻²) δ̄_n` (`AdmissibleConstants.cascadeBackgroundThreshold`).  The Core's bound
 is `K_b ε̄_j (a₀/a_j)²` in the layer `j` (`prop:history-regular`(ii); without large-field regions
-`Ω_j` is the torus for `j ≤ n`, so every plaquette lies in the layer `n`); [WL] quotes the smaller
-`2 B₃ ε_n L^{-2n}` of `lem:old-tests`(ii).
+`Ω_j` is the torus for `j ≤ n`, so every plaquette lies in the layer `n`), and `B` is
+`K_b = 3 B₃ + 5 C₃₄ + 5` (`TermField.plaq_backgroundConfig_le`); [WL] quotes the smaller
+`2 B₃ ε_n L^{-2n}` of `lem:old-tests`(ii), which bounds the backgrounds of the labels formed by a
+step only (`MinimiserConstants.IsMinimalOrbit.stepTopLayer`).
 
-**The route of the proof, and why it is open.**  The bound of the top layer after a step
-(`MinimiserConstants.eventually_stepTopLayer`, `lem:old-tests`(ii), `2 B₃ ε_{n+1}`, which reads
-`thm:minimiser` at the numbers only and holds for every `M_c` and every `c_h ≤ c₈`) bounds the
-background of a label formed by a *step*.  Without large-field regions every plaquette lies in the
-layer `n`, but the formation of a term of `ϱ^h_n` ends with an operation (the terms of a run are
-those of `𝐑`, `RunData.hasAxialBackground_term_run`), and an operation whose components of the first
-class cover `Z_n` forms a label without large-field regions (`Label.rLabel_Λ_self`) whose data on
-`𝒵^{∼-2}` are not those of the step (`Label.Formation.hasHistory_operation`).  There the Core bounds
-the plaquettes by `lem:join-plaquettes`, inside `prop:history-regular`(ii)
-(`MinimiserConstants.eventually_exists_isHistoryPlaquetteConstants`), which needs a connected
-group, `L ≥ 28`, numbers `K` of `thm:minimiser` beyond some thresholds and `M_c` large in terms
-of `K`; the statement here is for every `M_c` and the numbers of `P`.  The top layer would give the
-bound on the terms whose operations treat no component; the rest needs the quantifiers of the
-statement to be those of `prop:history-regular`(ii) (the block size of the construction is chosen
-large, `PreCouplingConstants.eventually_exists_isWLRun`).
-
-**The order of the choices** ([WL] `app:constants`): `K_b = 3 B₃ + 5 C₃₄ + 5` depends on `B₃` of `P`
-and on the numbers of `prop:history-regular`(ii) chosen for `M_c` and `O`, which come before `γ`, so
-`B` is chosen before `γ`; the coupling `γ` is chosen last, small in terms of `C`, `P`, `M_c` and `O`
-("the requirements `ḡ` sufficiently small", with `ḡ ≤ γ` by `eq:tube-class`).  The chain runs carry
-these numbers (`ParameterConstants.ChainRunSetting`), so no bound uniform in run data with free
-numbers is available.  The torus of the run admits the step `k` (`ChainRunSetting.admits`). -/
+**The quantifiers are those of the Core.**  The part (ii) holds for the numbers `K` of
+`thm:minimiser` beyond some thresholds, `M_c` large in terms of `K`, and numbers `c_h`, `C₃₄`,
+`C₃₅` chosen after `M_c` and `O`, under the conditions `eq:join-room` on the numbers of the run.
+The chain runs carry these hypotheses with the numbers `Hc`
+(`ChainRunSetting.hasPlaquetteHistories`), and the construction chooses `M_c`, `O` and `Hc` before
+`γ` so that its runs have them (`ZeroCouplingSetting.WLConstruction.hasPlaquetteHistories`,
+`PreCouplingConstants.eventually_hasPlaquetteHistories`).  `B` reads `B₃` of `P` and `C₃₄` of `Hc`,
+and is chosen before `γ`; the coupling `γ` is chosen last ([WL] `app:constants`). -/
 theorem exists_plaq_backgroundConfig_le [NeZero L] (C : PreCouplingConstants L)
-    (P : ZeroCouplingSetting G L) (eMc : ℕ) (O : OldTestsConstants) :
+    (P : ZeroCouplingSetting G L) (eMc : ℕ) (O : OldTestsConstants)
+    (Hc : HistoryPlaquetteConstants) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
-      (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O) (z : Z.TermField),
+      (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc) (z : Z.TermField),
       z.term.label.NoLargeFields → ∀ x μ ν, μ ≠ ν →
         hs (((plaq z.backgroundConfig μ ν x : GLN) : Mat) - 1) ≤
           B * (C.toParameterConstants γ hγ).admissibleConstants.cascadeBackgroundThreshold L
               Z.setting.ref z.n *
             (Z.scales.spacing 0 / Z.scales.spacing z.n) ^ 2 := by
-  sorry
+  refine ⟨max (Hc.Kb P.K.B₃) 0, le_max_right _ _,
+    .of_forall fun γ hγ Z z hZ x μ ν hμν ↦ (z.plaq_backgroundConfig_le hZ x hμν).trans ?_⟩
+  have hε := (C.toParameterConstants γ hγ).admissibleConstants.cascadeBackgroundThreshold_pos
+    (le_trans (by norm_num) C.three_le_L) (Z.setting.ref_pos z.n) (Z.setting.ref_lt_one z.n)
+  gcongr
+  exact le_max_left _ _
 
 /-- **The backgrounds of the run are stationary** (Core `def:density`(i), `thm:minimiser`(ii),
 `prop:history-regular`(i), as in `prop:chain-membership`(i); [WL] `sec:carried-complex`(b)): for
@@ -221,19 +268,20 @@ being that of `P` and the exponent and coefficient of `δ̄_n` those of `C`
 (`PreCouplingConstants.cascadeExponent`, `PreCouplingConstants.cascadeCoeff`).  At the orders
 `n < k` no smallness is needed (`ChainRunSetting.TermField.isStationary_background_of_lt`).
 
-The chain runs carry `P`, `M_c` and `O` (`ParameterConstants.ChainRunSetting`): on a chain run with
-free numbers of `thm:minimiser` no bound uniform in them is available.  The torus of the run admits
-the step `k` (`ChainRunSetting.admits`): [WL] forms the densities on such tori only, and the
-hypotheses of the operation, by which the integrand of a term vanishes off its history set, are
+The chain runs carry `P`, `M_c`, `O` and `Hc` (`ParameterConstants.ChainRunSetting`): on a chain
+run with free numbers of `thm:minimiser` no bound uniform in them is available.  The torus of the
+run admits the step `k` (`ChainRunSetting.admits`): [WL] forms the densities on such tori only, and
+the hypotheses of the operation, by which the integrand of a term vanishes off its history set, are
 those of the construction there. -/
 theorem exists_isStationary_background [NeZero L] (C : PreCouplingConstants L)
-    (P : ZeroCouplingSetting G L) (eMc : ℕ) (O : OldTestsConstants) :
+    (P : ZeroCouplingSetting G L) (eMc : ℕ) (O : OldTestsConstants)
+    (Hc : HistoryPlaquetteConstants) :
     ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
-      (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O) (z : Z.TermField)
+      (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc) (z : Z.TermField)
       (hG : G.LieInput),
         IsStationary z.term.label.toDomainSeq z.term.label.supportPlus hG
           (z.term.background z.y) := by
-  filter_upwards [C.eventually_forall_chainRunSetting_ref P eMc O
+  filter_upwards [C.eventually_forall_chainRunSetting_ref P eMc O Hc
     ((tendsto_couplingThreshold (C.cascadeCoeff * C.A₀) (C.p₀ + C.cascadeExponent)).eventually
       (gt_mem_nhds P.K.a₁v_pos))] with γ hsmall hγ Z z _
   refine z.isStationary_background ?_
@@ -262,9 +310,10 @@ hence at most `ε_p (a₀/a_j)²` in every layer `j ≤ n` (the other `Ω_j` are
 upstream's collar (`DomainSeq.supportCollar_univ`), gives `|J(b)| ≤ C_J ε_p a_n^{-3}` at the
 layer `n`, which contains every bond. -/
 theorem exists_current_backgroundConfig_le [NeZero L] (C : PreCouplingConstants L)
-    (P : ZeroCouplingSetting G L) (eMc : ℕ) (O : OldTestsConstants) :
+    (P : ZeroCouplingSetting G L) (eMc : ℕ) (O : OldTestsConstants)
+    (Hc : HistoryPlaquetteConstants) :
     ∃ Cb : ℝ, 0 ≤ Cb ∧ ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
-      (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O) (z : Z.TermField),
+      (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc) (z : Z.TermField),
       z.term.label.NoLargeFields →
       ∀ (hG : G.LieInput) (b : Fin 4 × Site Z.setting.cubeSystem.size),
         Z.scales.spacing z.n ^ 3 *
@@ -274,15 +323,15 @@ theorem exists_current_backgroundConfig_le [NeZero L] (C : PreCouplingConstants 
   by_cases hG : G.LieInput
   swap
   · exact ⟨0, le_rfl, Eventually.of_forall fun _ _ _ _ _ hG' ↦ absurd hG' hG⟩
-  obtain ⟨B, hB, hplaq⟩ := exists_plaq_backgroundConfig_le C P eMc O
+  obtain ⟨B, hB, hplaq⟩ := exists_plaq_backgroundConfig_le C P eMc O Hc
   obtain ⟨c, CJ, hc, hCJ, hJ⟩ := exists_criticalCurrentBound hG C.three_le_L
   -- for small couplings `ε_p = B ε̄_n ≤ c_b`
-  have hsmall := C.eventually_forall_chainRunSetting_ref P eMc O
+  have hsmall := C.eventually_forall_chainRunSetting_ref P eMc O Hc
     ((((tendsto_couplingThreshold (C.cascadeCoeff * C.A₀)
       (C.p₀ + C.cascadeExponent + 1)).const_mul B).eventually
         (ge_mem_nhds (by rwa [mul_zero]))))
   refine ⟨CJ * B, mul_nonneg hCJ hB, ?_⟩
-  filter_upwards [hplaq, exists_isStationary_background C P eMc O, hsmall]
+  filter_upwards [hplaq, exists_isStationary_background C P eMc O Hc, hsmall]
     with γ hplaq hstat hsmall hγ Z z hz hG' b
   set ε := (C.toParameterConstants γ hγ).admissibleConstants.cascadeBackgroundThreshold L
     Z.setting.ref z.n
@@ -368,27 +417,28 @@ conditions of its stage 0 on the exponents (`ConstructionExponents.IsStageZero`)
 proof of `prop:chain-membership`(i), applying `prop:membership-background`;
 `p₀_add_cascadeExponent_add_one_lt_q₀`), under which `ε̄_n / α_{0,n} → 0`: the bounds are in terms
 of `ε̄_n = (log ĝ_n⁻²) δ̄_n`, the threshold `ĝ_n (log ĝ_n⁻²)^{p₀ + r_F + 1}` up to a constant, and
-not of `ε_n` only.  The thresholds read `C`, `P`, `M_c`, `O`, `c_𝖿` and `c_F` only, so that `γ` is
-chosen after them ([WL] `app:constants`, stage 6). -/
+not of `ε_n` only.  The thresholds read `C`, `P`, `M_c`, `O`, `Hc`, `c_𝖿` and `c_F` only, so that
+`γ` is chosen after them ([WL] `app:constants`, stage 6). -/
 theorem exists_ofCurrent_mem_stepNbhd [NeZero L] (C : PreCouplingConstants L)
     (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
-    (O : OldTestsConstants) {cf cF : ℝ} (hcf : 0 < cf) (hcF : 0 < cF) (βd : ℝ) :
+    (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) {cf cF : ℝ} (hcf : 0 < cf)
+    (hcF : 0 < cF) (βd : ℝ) :
     ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
-      (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O) (z : Z.TermField),
+      (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc) (z : Z.TermField),
       z.term.label.NoLargeFields → ∀ hG : G.LieInput,
         PairOn.ofCurrent (Z.scales.spacing 0 : ℂ) hG univ z.backgroundConfig ∈
           stepNbhd G Z.scales βd cF z.n
             (stepRadius cf ((Z.setting.parameterSystem Z.run.x).α₀ z.n)
               ((Z.setting.parameterSystem Z.run.x).α₁ z.n))
             z.backgroundConfig univ := by
-  obtain ⟨B, -, hplaq⟩ := exists_plaq_backgroundConfig_le C P eMc O
-  obtain ⟨Cb, hCb, hcur⟩ := exists_current_backgroundConfig_le C P eMc O
+  obtain ⟨B, -, hplaq⟩ := exists_plaq_backgroundConfig_le C P eMc O Hc
+  obtain ⟨Cb, hCb, hcur⟩ := exists_current_backgroundConfig_le C P eMc O Hc
   -- the exponents: `p₀ + r_F + 1 < q₀ ≤ q₁`
   have hq₀ := C.p₀_add_cascadeExponent_add_one_lt_q₀ hC
   have hq₁ := hq₀.trans_le hC.q₀_le_q₁
   -- for small couplings `B ε̄ < c_F 𝖺` and `C_b ε̄ < 𝖺`
   set c := C.cascadeCoeff * C.A₀
-  have hsmall := C.eventually_forall_chainRunSetting_ref P eMc O
+  have hsmall := C.eventually_forall_chainRunSetting_ref P eMc O Hc
     ((eventually_couplingThreshold_lt_stepRadius (B * c) (mul_pos hcF hcf) C.Cα₀_pos C.Cα₁_pos
       hq₀ hq₁).and
       (eventually_couplingThreshold_lt_stepRadius (Cb * c) hcf C.Cα₀_pos C.Cα₁_pos hq₀ hq₁))
