@@ -35,8 +35,13 @@ statements about the terms of the densities `ϱ^h_n` of the run then quantify ov
 The numbers of `thm:minimiser`, `M_c` and `O` are parameters, not data of the structure: the
 estimates along the run choose their constants after them, as the Core does (they depend on `L`,
 `G` and these numbers), and a statement uniform over chain runs with free numbers is not
-available.  The hypotheses of `thm:r-operation` are asked on the tori which admit the step `k`
-(`TubeSetting.Admits`), as in `RunFamily.IsWLRun`.
+available.
+
+The torus admits the step `k` (`TubeSetting.Admits`, the field `admits`): [WL] forms the densities
+`ϱ^h_0, …, ϱ^h_k` on the tori which admit the step only (`def:construction`,
+`sec:flow-coefficients`), and the Core's operation needs it (`RunFamily.IsWLRun.isOperationNumbers`
+asks `thm:r-operation` there).  For the torus of the theorem it follows from the level and
+`k ≤ K - j_q` (`TubeSetting.admits_of_add_stoppingIndex_le`, [WL] `lem:infinite-volume`).
 
 ## References
 
@@ -61,7 +66,8 @@ variable {L : ℕ} (PC : ParameterConstants L) (G : GaugeGroup N) [CompactSpace 
 /-- **A chain run of the construction on a tube setting** ([WL] `def:construction`,
 `thm:inductive-step`, `app:constants`), for the setting `P` of the zero coupling, the block size
 `M_c = L^{eMc}` and the numbers `O` of `lem:old-tests`: a chain run `run` of a tube and a cutoff
-`K` (`ChainRun`) and a tube setting of the tube and the cutoff, such that
+`K` (`ChainRun`) and a tube setting of the tube and the cutoff whose torus admits the step `k`
+(`TubeSetting.Admits`: [WL] forms the densities on such tori), such that
 
 * the history of the run is a history of the tube (`Tube.IsHistory`) whose steps carry the numbers
   of the run (`RunData.IsStepNumbers`);
@@ -69,8 +75,8 @@ variable {L : ℕ} (PC : ParameterConstants L) (G : GaugeGroup N) [CompactSpace 
   (`RunData.HasPreCouplingNumbers`), so that `thm:minimiser` holds at their numbers
   (`isMinimalOrbit`);
 * they have the hypotheses of Core `prop:history-regular`(i) (`TubeSetting.HasRegularHistories`)
-  and, on a torus which admits the step `k` (`TubeSetting.Admits`), those of Core
-  `thm:r-operation` (`TubeSetting.IsOperationNumbers`).
+  and those of Core `thm:r-operation` (`TubeSetting.IsOperationNumbers`), which
+  `RunFamily.IsWLRun` gives on the tori which admit the step.
 
 These are the standing hypotheses of the statements along the run.  The run data of the
 construction have the conditions on the numbers (`RunFamily.IsWLRun`, with one choice of `M_c` and
@@ -89,6 +95,8 @@ structure ChainRunSetting (P : ZeroCouplingSetting G L) (eMc : ℕ) (O : OldTest
   setting : PC.TubeSetting
   /-- The tube setting is one of the tube and the cutoff. -/
   setting_eq : setting.tube = tube ∧ setting.K = K
+  /-- The torus admits the step `k` ([WL] `sec:flow-coefficients`). -/
+  admits : setting.Admits
   /-- The history of the run is a history of the tube. -/
   isHistory : setting.tube.IsHistory setting.K setting.k run.x
   /-- The steps of the history carry the numbers of the run. -/
@@ -99,10 +107,8 @@ structure ChainRunSetting (P : ZeroCouplingSetting G L) (eMc : ℕ) (O : OldTest
   hasPreCouplingNumbers : (run.runData ⟨setting, setting_eq⟩).HasPreCouplingNumbers P.K eMc O
   /-- The run data have the hypotheses of Core `prop:history-regular`(i). -/
   hasRegularHistories : setting.HasRegularHistories (run.runData ⟨setting, setting_eq⟩)
-  /-- On a torus which admits the step `k`, the run data have the hypotheses of Core
-  `thm:r-operation` on the numbers. -/
-  isOperationNumbers :
-    setting.Admits → setting.IsOperationNumbers (run.runData ⟨setting, setting_eq⟩)
+  /-- The run data have the hypotheses of Core `thm:r-operation` on the numbers. -/
+  isOperationNumbers : setting.IsOperationNumbers (run.runData ⟨setting, setting_eq⟩)
 
 namespace ChainRunSetting
 
@@ -150,13 +156,13 @@ theorem a₁v_eq : Z.runData.c.a₁v = P.K.a₁v :=
   Z.hasPreCouplingNumbers.a₁v_eq
 
 /-- The density `ϱ^h_n` of the run at the order `n ≤ k` (`TubeSetting.historyDensity`). -/
-def density (n : ℕ) (hn : n ≤ Z.setting.k) : Density Z.setting.cubeSystem G n :=
+def density (n : ℕ) (hn : n ≤ Z.k) : Density Z.setting.cubeSystem G n :=
   Z.setting.historyDensity Z.runData Z.run.β Z.run.x n hn
 
 /-- The run is along a flow: the coefficients `β` vanish along its history before the order `k`
 (`TubeSetting.historyCoeff`). -/
 def IsFlow : Prop :=
-  ∀ j < Z.setting.k, TubeSetting.historyCoeff Z.run.β Z.run.x j = 0
+  ∀ j < Z.k, TubeSetting.historyCoeff Z.run.β Z.run.x j = 0
 
 /-- **A field of the support of a term of `ϱ^h_n`** of the run, for a step `1 ≤ n ≤ k`: a term of
 the density and a field at which its integrand does not vanish. -/
@@ -164,7 +170,7 @@ structure TermField where
   /-- The order of the density. -/
   n : ℕ
   /-- The order is at most `k`. -/
-  n_le : n ≤ Z.setting.k
+  n_le : n ≤ Z.k
   /-- The order is at least `1`. -/
   one_le : 1 ≤ n
   /-- The index of the term. -/

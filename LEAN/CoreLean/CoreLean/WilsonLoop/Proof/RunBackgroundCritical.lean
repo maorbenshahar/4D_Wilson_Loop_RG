@@ -134,11 +134,11 @@ theorem hasAxialBackground : z.term.HasAxialBackground Z.runData.c Z.runData.c.�
 there** (Core, `def:density`(iv)), on a torus which admits the step `k`, where the numbers of the
 run have the hypotheses of the operation (`TubeSetting.IsOperationNumbers`): the terms of the run
 are carried by these fields (`TubeSetting.hasHistorySupport_historyDensity`). -/
-theorem mem_history (hA : Z.setting.Admits) :
+theorem mem_history :
     z.y ∈ z.term.history ∧ z.term.testFunction Z.runData.c z.y ≠ 0 := by
   have hs : z.term.HasHistorySupport Z.runData.c :=
     Z.setting.hasHistorySupport_historyDensity Z.runData Z.run.β Z.run.x Z.isRunData
-      (Z.isOperationNumbers hA) Z.isHistory z.n_le
+      Z.isOperationNumbers Z.isHistory z.n_le
       (fun j hj ↦ Z.isStepNumbers j (hj.trans_le z.n_le)) z.i
   exact hs z.y z.integrand_ne_zero
 
@@ -156,7 +156,7 @@ theorem dataRegular :
 
 /-- **`δ̄_n ≤ a^v_1` at the orders `n < k`**: the numbers of the step `n` give `δ̄_n ≤ c₈`
 (`RunData.IsStepNumbers.le_c₈`), and `10 B₃ L² c₈ ≤ a^v_1` (`MinimiserConstants.IsC₈Choice`). -/
-theorem δ_le_a₁v (hn : z.n < Z.setting.k) : Z.runData.δ z.n ≤ Z.runData.c.a₁v := by
+theorem δ_le_a₁v (hn : z.n < Z.k) : Z.runData.δ z.n ≤ Z.runData.c.a₁v := by
   have hδ : Z.runData.δ z.n ≤ Z.runData.O.c₈ :=
     (le_max_right _ _).trans (Z.isStepNumbers z.n hn).le_c₈
   have hc := (Z.isRunData).isOldTestsConstants.isC₈Choice.ten_mul_B₃_mul_le
@@ -176,19 +176,19 @@ theorem δ_le_a₁v (hn : z.n < Z.setting.k) : Z.runData.δ z.n ≤ Z.runData.c.
 [WL] `sec:carried-complex`(b)), on a torus which admits the step `k`, if `δ̄_n ≤ a^v_1`: the numbers
 of the run have the conclusion of `thm:minimiser` (`ChainRunSetting.isMinimalOrbit`), the
 hypotheses of `prop:history-regular`(i) and those of `thm:r-operation`. -/
-theorem isStationary_background (hA : Z.setting.Admits) (hδ : Z.runData.δ z.n ≤ Z.runData.c.a₁v) :
+theorem isStationary_background (hδ : Z.runData.δ z.n ≤ Z.runData.c.a₁v) :
     IsStationary z.term.label.toDomainSeq z.term.label.supportPlus Z.runData.c.hG
       (z.term.background z.y) :=
   z.hasAxialBackground.isStationary_background Z.isMinimalOrbit z.one_le hδ z.dataRegular
-    (z.mem_history hA).1 (z.mem_history hA).2
+    z.mem_history.1 z.mem_history.2
 
 /-- **The background of a field of the support of a term of the run of an order `n < k` is
 stationary** (`isStationary_background`, with `δ̄_n ≤ a^v_1` from the numbers of the step `n`,
 `δ_le_a₁v`). -/
-theorem isStationary_background_of_lt (hA : Z.setting.Admits) (hn : z.n < Z.setting.k) :
+theorem isStationary_background_of_lt (hn : z.n < Z.k) :
     IsStationary z.term.label.toDomainSeq z.term.label.supportPlus Z.runData.c.hG
       (z.term.background z.y) :=
-  z.isStationary_background hA (z.δ_le_a₁v hn)
+  z.isStationary_background (z.δ_le_a₁v hn)
 
 end TermField
 

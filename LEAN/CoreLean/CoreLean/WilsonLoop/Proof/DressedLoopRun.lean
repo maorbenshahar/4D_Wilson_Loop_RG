@@ -623,11 +623,11 @@ statement over chain runs with free numbers of `thm:minimiser` and `O` is not av
 **The torus and the stopping index.**  As in [WL], `q` is a level of the torus (`sec:results`:
 `m_𝕋 + q ≥ 1`, here `K - q < m_𝕋' + k` for the side `2 L^{m_𝕋'}` of the lattice of the order `k`),
 and the stopping index `j_q` of the construction is that of [WL] `def:stopping-index` for the tube
-(for the construction of the target, `RGConstruction.IsWLConstruction.stoppingIndex_eq`).  Then
-the torus admits the step `k ≤ K - j_q` (`TubeSetting.admits_of_add_stoppingIndex_le`, [WL]
-`lem:infinite-volume`: "`𝕋` admits the steps up to `K'`"), on which [WL] forms the densities
-(`def:construction`) and the estimates of the backgrounds below are stated.  An earlier version
-assumed `TubeSetting.Admits` itself; it follows from these two conditions of [WL].
+(for the construction of the target, `RGConstruction.IsWLConstruction.stoppingIndex_eq`).  The
+torus of the run admits the step `k` (`ChainRunSetting.admits`), as [WL] forms the densities on
+such tori only (`def:construction`); for the torus of the run of a level `q` and `k ≤ K - j_q`
+this follows from these two conditions (`TubeSetting.admits_of_add_stoppingIndex_le`, [WL]
+`lem:infinite-volume`: "`𝕋` admits the steps up to `K'`").
 
 Wiring this statement into the construction needs one `O` recorded by the construction
 (`RGConstruction.IsWLConstruction` asks `IsOldTestsConstants` of each tube setting only, while
@@ -642,16 +642,16 @@ theorem exists_isEnsembleDressedAt_succ [NeZero L] (PC : ParameterConstants L)
       AntitoneOn γsharp (Set.Ici 0) ∧ MonotoneOn c (Set.Ici 0) ∧
       ∀ (rg : RGConstruction G L) (Z : PC.ChainRunSetting G P eMc O),
       Z.gbar ≤ γ₀ → Z.IsFlow →
-      ∀ (q : ℕ) (hq : Z.setting.K - q < Z.setting.mT + Z.setting.k),
-      rg.stoppingIndex Z.setting.tube.gbar q =
-        (PC.stoppingDataOf Z.setting.tube).stoppingIndex Z.setting.tube.gbar q →
-      Z.setting.k ≤ Z.setting.K - rg.stoppingIndex Z.setting.tube.gbar q →
+      ∀ (q : ℕ) (hq : Z.setting.K - q < Z.setting.mT + Z.k),
+      rg.stoppingIndex Z.gbar q =
+        (PC.stoppingDataOf Z.setting.tube).stoppingIndex Z.gbar q →
+      Z.k ≤ Z.setting.K - rg.stoppingIndex Z.gbar q →
       ∀ E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G, E.Admissible Λstar →
       γsharp E.repConst ^ (-2 : ℤ) ≤
-        Z.setting.tube.stoppingCouplingInvSq (rg.stoppingIndex Z.setting.tube.gbar q) →
+        Z.setting.tube.stoppingCouplingInvSq (rg.stoppingIndex Z.gbar q) →
       rg.IsChainLoopAt Z.tube Z.K q (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) →
       (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →
-      ∀ (hG : G.LieInput) (n : ℕ) (h : n + 1 ≤ Z.setting.k),
+      ∀ (hG : G.LieInput) (n : ℕ) (h : n + 1 ≤ Z.k),
         Z.setting.IsEnsembleDressedAt rg Z.run Z.setting_eq (c E.repConst) q hq.le E hG n
             (Nat.le_of_succ_le h) →
           Z.setting.IsEnsembleDressedAt rg Z.run Z.setting_eq (c E.repConst) q hq.le E hG (n + 1)
@@ -707,8 +707,8 @@ theorem exists_isEnsembleDressedAt_succ [NeZero L] (PC : ParameterConstants L)
   have _ := @CoreTerm.smul_mem_stepNbhdPoints
   have _ := fun cf cF : ℝ ↦
     ChainRunSetting.exists_ofCurrent_mem_stepNbhd PC hPC P eMc O (cf := cf) (cF := cF)
-  -- The torus of the run admits the step `k ≤ K - j_q` of the level `q`, which the estimates of
-  -- the backgrounds ask (`lem:infinite-volume`).
+  -- The torus of the run admits the step `k ≤ K - j_q` of the level `q` (`lem:infinite-volume`),
+  -- which the chain run records.
   have _ := @TubeSetting.admits_of_add_stoppingIndex_le
   have _ := @CoreTerm.ofCurrent_mem_stepNbhdPoints
   sorry
@@ -731,16 +731,16 @@ theorem exists_isEnsembleDressedAt [NeZero L] (PC : ParameterConstants L)
       AntitoneOn γsharp (Set.Ici 0) ∧ MonotoneOn c (Set.Ici 0) ∧
       ∀ (rg : RGConstruction G L) (Z : PC.ChainRunSetting G P eMc O),
       Z.gbar ≤ γ₀ → Z.IsFlow →
-      ∀ (q : ℕ) (hq : Z.setting.K - q < Z.setting.mT + Z.setting.k),
-      rg.stoppingIndex Z.setting.tube.gbar q =
-        (PC.stoppingDataOf Z.setting.tube).stoppingIndex Z.setting.tube.gbar q →
-      Z.setting.k ≤ Z.setting.K - rg.stoppingIndex Z.setting.tube.gbar q →
+      ∀ (q : ℕ) (hq : Z.setting.K - q < Z.setting.mT + Z.k),
+      rg.stoppingIndex Z.gbar q =
+        (PC.stoppingDataOf Z.setting.tube).stoppingIndex Z.gbar q →
+      Z.k ≤ Z.setting.K - rg.stoppingIndex Z.gbar q →
       ∀ E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G, E.Admissible Λstar →
       γsharp E.repConst ^ (-2 : ℤ) ≤
-        Z.setting.tube.stoppingCouplingInvSq (rg.stoppingIndex Z.setting.tube.gbar q) →
+        Z.setting.tube.stoppingCouplingInvSq (rg.stoppingIndex Z.gbar q) →
       rg.IsChainLoopAt Z.tube Z.K q (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) →
       (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →
-      ∀ (hG : G.LieInput) (n : ℕ) (hn : n ≤ Z.setting.k),
+      ∀ (hG : G.LieInput) (n : ℕ) (hn : n ≤ Z.k),
         Z.setting.IsEnsembleDressedAt rg Z.run Z.setting_eq (c E.repConst) q hq.le E hG n hn := by
   obtain ⟨γ₀, γsharp, c, hγ₀, hpos, hanti, hmono, hc⟩ :=
     exists_isEnsembleDressedAt_succ PC hPC P eMc O Λstar hΛ hL
