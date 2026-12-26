@@ -233,21 +233,14 @@ theorem IsLayerPairRep.explicitConditions
     rw [SecondEntryForms.cast_K_apply_cast, D.sp_toSeqDom, ← explicit_size_eq_mul_div]
     exact (h.size i hij).K_le x hl μ ν hpx
   · -- (E4) `a_i² ‖K‖^{(i)}_{β,X}`
-    have hhull := (D.pairBox_subset_toTorus_iff (squareOffsets_nonempty μ ν)).1 hB
-    have hx : x ∈ X := by
-      simpa [ofs_zero] using hhull 0 (subset_boxHull _ (Or.inl (by simp [squareOffsets])))
-    obtain ⟨hij, hl⟩ := hlayer hx hy
+    have h0 (q : Fin 4 × Fin 4) : (0 : Fin 4 → ℤ) ∈ squareOffsets q.1 q.2 := by
+      simp [squareOffsets]
+    obtain ⟨hij, hl⟩ := hlayer (D.mem_of_pairBox_subset_toTorus (h0 (μ, ν)) hB) hy
     have hK := (h.size i hij).K_holder
     rw [plaqCell_eq_squareOffsets] at hK
-    have := (holderBoundOn_iff_cast e D.toSeqDom.Lpos
-      (O := fun q : Fin 4 × Fin 4 ↦ ((squareOffsets q.1 q.2 : Finset _) : Set (Fin 4 → ℤ)))
-      (fun q ↦ by simp [squareOffsets]) (f := fun q ↦ F.K q.1 q.2)
-      (g := fun q ↦ (F.cast e).K q.1 q.2)
-      (fun q x ↦ SecondEntryForms.cast_K_apply_cast e F _ _ x)).1
-      hK (μ, ν) x x' γ hl hhull (fun h' ↦ hyy (congrArg _ h')) (by rwa [d1_cast] at hd) hγ
-    rw [D.sp_toSeqDom, ← le_div_iff₀' (pow_pos (C.spacing_pos i) 2), ← explicit_size_eq_mul_div,
-      d1_cast]
-    exact this
+    rw [D.sp_toSeqDom, ← le_div_iff₀' (pow_pos (C.spacing_pos i) 2), ← explicit_size_eq_mul_div]
+    exact D.holderTerm_le_of_holderBoundOn h0 (g := fun q ↦ (F.cast e).K q.1 q.2)
+      (fun q x ↦ SecondEntryForms.cast_K_apply_cast e F _ _ x) hK (μ, ν) hB hl hyy hd hγ
   · -- (E4) `a_i² ‖ψ‖_∞`
     obtain ⟨x, hx, e'⟩ : x.cast e ∈ Site.cast e '' (X : Set (Site C.size)) := hX ▸ hyX
     obtain rfl := Site.cast_injective e e'
@@ -255,20 +248,13 @@ theorem IsLayerPairRep.explicitConditions
     rw [SecondEntryForms.cast_ψ_apply_cast, D.sp_toSeqDom, ← explicit_size_eq_mul_div]
     exact (h.size i hij).ψ_le x hl hx
   · -- (E4) `a_i² ‖ψ‖^{(i)}_{β,X}`
-    have hhull := (D.pairBox_subset_toTorus_iff siteOffsets_nonempty).1 hB
-    have hx : x ∈ X := by
-      simpa [ofs_zero] using hhull 0 (subset_boxHull _ (Or.inl (by simp [siteOffsets])))
-    obtain ⟨hij, hl⟩ := hlayer hx hy
+    have h0 : (0 : Fin 4 → ℤ) ∈ siteOffsets := by simp [siteOffsets]
+    obtain ⟨hij, hl⟩ := hlayer (D.mem_of_pairBox_subset_toTorus h0 hB) hy
     have hψ := (h.size i hij).ψ_holder
     rw [siteCell_eq_siteOffsets] at hψ
-    have := (holderBoundOn_iff_cast e D.toSeqDom.Lpos
-      (O := fun _ : Unit ↦ ((siteOffsets : Finset _) : Set (Fin 4 → ℤ)))
-      (fun _ ↦ by simp [siteOffsets]) (f := fun _ ↦ F.ψ) (g := fun _ ↦ (F.cast e).ψ)
-      (fun _ x ↦ SecondEntryForms.cast_ψ_apply_cast e F x)).1
-      hψ () x x' γ hl hhull (fun h' ↦ hyy (congrArg _ h')) (by rwa [d1_cast] at hd) hγ
-    rw [D.sp_toSeqDom, ← le_div_iff₀' (pow_pos (C.spacing_pos i) 2), ← explicit_size_eq_mul_div,
-      d1_cast]
-    exact this
+    rw [D.sp_toSeqDom, ← le_div_iff₀' (pow_pos (C.spacing_pos i) 2), ← explicit_size_eq_mul_div]
+    exact D.holderTerm_le_of_holderBoundOn (fun _ ↦ h0) (g := fun _ ↦ (F.cast e).ψ)
+      (fun _ x ↦ SecondEntryForms.cast_ψ_apply_cast e F x) hψ () hB hl hyy hd hγ
   · -- (E4) `a_i³ ‖p‖_∞`
     have hb' := (isInteriorBond_fineSet_cast_iff hX).1 hb
     obtain ⟨hij, hl⟩ := hlayer (mem_bondsIn.1 (innerBondsIn_subset_bondsIn X hb')).1 hy
