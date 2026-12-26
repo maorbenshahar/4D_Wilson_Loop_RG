@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ActivityContinuity
 public import CoreLean.WilsonLoop.Core.OneLoopWindow
 public import CoreLean.WilsonLoop.Core.RTerm
 public import CoreLean.WilsonLoop.Core.StepBeta
+public import CoreLean.WilsonLoop.Proof.ChainCoefficients
 public import CoreLean.WilsonLoop.Proof.HistoryDensityIsDensity
 public import CoreLean.WilsonLoop.Proof.LevelTubeSetting
 public import CoreLean.WilsonLoop.Proof.RunFamily
@@ -167,7 +168,11 @@ theorem ZeroCouplingSetting.isCausalCoeff_historyStepBeta [NeZero N] {G : GaugeG
 
 [WL] defines `β^c_{k+1}` as the limit of the moments of the second family (`eq:beta-definition`),
 which needs the collected families of Core `thm:collected-step` and is not yet formalised; these
-are the properties of it which the construction uses. -/
+are the properties of it which the construction uses.  Once the second families of the steps on the
+tori of the chain are given, a coefficient of them on every cover is their limit and is unique
+(`TubeSetting.tendsto_familyCoeff_cover`, `TubeSetting.eq_of_isRefCoeff_cover`), and the bound
+`abs_le` follows from Core `prop:polarisation`(i) on every cover
+(`TubeSetting.abs_le_of_isRefCoeff_cover_of_isPolarisationConstants`). -/
 structure ConstructionConstants.IsCollectedCoeff {L : ℕ} (C : ConstructionConstants L)
     (T : TermConstants) (βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ) : Prop where
   /-- `β^c_{k+1}` reads the history `(x₀, …, x_k)` only. -/
@@ -844,6 +849,14 @@ theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.car
   -- Its exponent condition `1/2 < p₀` holds for the constants of stage 0 of `app:constants`.
   have _ := @ConstructionExponents.IsStageZero.thirtySeven_div_two_lt_p₀
   have _ := @ParameterConstants.TubeSetting.HasFirstFamilyCoefficients.mono
+  -- [WL] `eq:beta-definition` along the covers of a torus: a coefficient of the families of every
+  -- cover is their limit and is unique; for the first family, the limit of the coefficients of the
+  -- step functionals.  Bounds on every cover pass to it: with the families of the second family
+  -- of the steps, the bound `|β^c_{k+1}| ≤ C₉ C_δ E^c_{k+1}` of `IsCollectedCoeff.abs_le`.
+  have _ := @ParameterConstants.TubeSetting.tendsto_familyCoeff_cover
+  have _ := @ParameterConstants.TubeSetting.eq_of_isRefCoeff_cover
+  have _ := @ParameterConstants.TubeSetting.abs_le_of_isRefCoeff_cover_of_isPolarisationConstants
+  have _ := @ParameterConstants.TubeSetting.HasFirstFamilyCoefficients.eq_of_cover
   sorry
 
 /-- **The construction of [WL] exists** (`def:construction`): for a simple group, every
