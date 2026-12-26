@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.StepMomentRate
-public import CoreLean.WilsonLoop.Core.TorusLevelFunctionalDilation
+public import CoreLean.WilsonLoop.Proof.FirstFamilyCoefficients
 public import CoreLean.WilsonLoop.Proof.HistoryDensityCongr
 public import CoreLean.WilsonLoop.Proof.RunFamily
 public import CoreLean.WilsonLoop.Proof.RunLabels
@@ -45,10 +44,6 @@ constants of the construction (`RunData.StepDensityHolds`, `RunData.ROperationDe
   history and second coefficients read off the second families exist and carry every step.
 * `ParameterConstants.TubeSetting.isDensity_historyDensity`: **Core `thm:inductive`(ii), [WL]
   `thm:densities`**, from the two statements.
-* `ZeroCouplingSetting.exists_hasFirstFamilyCoefficients_historyStepBeta` (`sorry`): **[WL]
-  `prop:coefficients` for the first family** (Core `cor:infinite-volume-coefficient`):
-  `β_{j+1}(h)` is a coefficient of the first family of the step with the reference length `ℓ_𝕋/2`,
-  for small `γ`.
 
 ## Implementation notes
 
@@ -64,7 +59,8 @@ constants of the construction (`RunData.StepDensityHolds`, `RunData.ROperationDe
   reference length of the first families of the steps is a hypothesis
   (`TubeSetting.HasFirstFamilyCoefficients`, Core `thm:inductive`(i)), which [WL]
   `prop:coefficients` proves
-  (`ZeroCouplingSetting.exists_hasFirstFamilyCoefficients_historyStepBeta`); it is a statement on
+  (`ZeroCouplingSetting.exists_hasFirstFamilyCoefficients_historyStepBeta`,
+  `Proof/FirstFamilyCoefficients.lean`); it is a statement on
   the step functionals of the torus, which determine the coefficients of the first families
   (`Density.IsStepFamilies.familyCoeff_eq`).  The second coefficients are an output: the real parts
   of the coefficients of the second families which the steps give.  [WL] defines `β^c_{j+1}(h)`
@@ -316,52 +312,6 @@ theorem isDensity_historyDensity_of_isStepCouplings {K : DensityConstructionCons
     exact RunData.isDensity_next hRop hset hℓ hℓ'
       (isConstructionDensity_historyDensity β hx hb hD hk.le (hDr.mono n.le_succ) ih.1 ih.2) hDr hsc
 
-variable (S 𝔇)
-
-/-- **The coefficients `β₁` of a history are coefficients of the first families of its steps**
-(Core `thm:inductive`(i), `thm:step-density`: "let the coefficient `β_{n+1}` be a coefficient of
-the family `𝐄^{(n+1)}` with the reference length `ℓ_r`"; [WL] `prop:coefficients`,
-`lem:infinite-volume`(i)): at every order `j < k`, `β₁_j(h)` is within
-`K₉ E₀ e^{−δ₄ ℓ_r/(4 a_{j+1})}` (`CubeSystem.refBound`) of the coefficient of the step functional of
-the scale `j + 1` (`DensityConstants.stepCoeff`) with the couplings of `h` and the coefficients
-`β₁_0(h), …, β₁_{j−1}(h)` of the earlier steps.  This makes `β₁_j(h)` a coefficient of every first
-family of the step of every `ϱ_j` with these shared data (`HasFirstFamilyCoefficients.isRefCoeff`).
-The quantifier over the sequences `b` with `b (i + 1) = β₁_i(h)` for `i < j` amounts to the one
-sequence `i ↦ β₁_{i−1}(h)`: the step functional does not read `b 0`
-(`DensityConstants.stepCoeff_congr`).
-
-It is about the first family only: the characterisation of the families of a step does not
-determine the coefficient of the second (`Density.IsStepFamilies.add_ofPolymer`), whose
-coefficients are taken from the family which the step gives (`exists_couplings_isStepCouplings`). -/
-def HasFirstFamilyCoefficients (K₉ ℓr : ℝ) (β₁ : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ) : Prop :=
-  ∀ j (hj : j < S.k) (b : ℕ → ℝ), (∀ i < j, b (i + 1) = β₁ i x) →
-    ‖(β₁ j x : ℂ) - 𝔇.c.stepCoeff (S.parameterSystem x).coupling b j hj‖ ≤
-      S.cubeSystem.refBound K₉ 𝔇.c.E₀ ℓr j
-
-variable {S 𝔇}
-
-namespace HasFirstFamilyCoefficients
-
-variable {K₉ ℓr : ℝ} {β₁ : ℕ → (ℕ → ℝ) → ℝ} {x : ℕ → ℝ}
-
-/-- **`β₁_j(h)` is a coefficient of the first family of every step of `ϱ_j`** with shared data
-with the couplings of `h` and the coefficients `β₁` of the earlier steps
-(`Density.IsStepFamilies.isRefCoeff_iff`). -/
-theorem isRefCoeff (h : S.HasFirstFamilyCoefficients 𝔇 K₉ ℓr β₁ x) {j : ℕ} (hj : j < S.k)
-    {ϱ : Density S.cubeSystem G j} {D₀ : DensityCouplings N S.cubeSystem}
-    (hD₀ : D₀.coupling = (S.parameterSystem x).coupling) (hβ : ∀ i < j, D₀.β (i + 1) = β₁ i x)
-    {E Ec : RegularFamily N (S.cubeSystem.pi (j + 1) hj) (S.cubeSystem.cells (j + 1) hj)}
-    (hE : ϱ.IsStepFamilies 𝔇.c D₀ hj E Ec) : 𝔇.c.IsRefCoeff K₉ ℓr hj E 𝔇.c.E₀ (β₁ j x) :=
-  hE.isRefCoeff_iff.2 (hD₀ ▸ h j hj D₀.β hβ)
-
-/-- Coefficients with a reference length are so with a larger number and a shorter reference
-length, for a nonnegative bound `E₀`. -/
-theorem mono (h : S.HasFirstFamilyCoefficients 𝔇 K₉ ℓr β₁ x) {K₉' ℓr' : ℝ} (hK : K₉ ≤ K₉')
-    (hℓ : ℓr' ≤ ℓr) (hE₀ : 0 ≤ 𝔇.c.E₀) : S.HasFirstFamilyCoefficients 𝔇 K₉' ℓr' β₁ x :=
-  fun j hj b hb ↦ CubeSystem.le_refBound_of_le (h j hj b hb) (norm_nonneg _) hK hℓ hE₀
-
-end HasFirstFamilyCoefficients
-
 variable (S 𝔇) in
 /-- **The step of `ϱ^h_j` reads the coefficients `β_{i+1}(h)` of the steps `i < j` only**: shared
 data carry the step of `ϱ^h_j` formed with `β` iff they carry that formed with `β'`, when the two
@@ -570,45 +520,6 @@ theorem isDensity_historyDensity {K : DensityConstructionConstants}
   rw [Pi.add_apply, Pi.add_apply, (hDj j (hj.trans_le hn)).1]
 
 end ParameterConstants.TubeSetting
-
-/-! ### The coefficients of the first family -/
-
-/-- **The coefficients `β_{j+1}(h)` of [WL] are coefficients of the first families of the steps with
-the reference length `ℓ_𝕋/2`** ([WL] `prop:coefficients` for the first family,
-`lem:infinite-volume`(i), (iii); Core `cor:infinite-volume-coefficient`), in the order of [WL]
-`app:constants`: for a simple group, in the regime of the settings `P`
-(`ZeroCouplingSetting.regime`), for the constants `C` chosen before `γ` with the block size
-`M = L^e` of `P` and every bound `E₀ > 0` of the families, there are a number `K₉` (the Core's
-`2 C_* M⁶ C₉`, times the ratio of the Core's bound of the families of the steps to `E₀`) and a
-bound `γ₁ > 0` such that for all constants with `γ ≤ γ₁`, on every tube setting with run data
-with the bound `E₀` and the numbers of `thm:minimiser` of `P`, on a torus which admits the step
-`k`, at every history `h` of the tube, the coefficients `β₁ = β_{·+1}(h)` of `eq:beta-definition`
-(`ZeroCouplingSetting.historyStepBeta`, at the thresholds of the tube) satisfy
-`HasFirstFamilyCoefficients` with `K₉` and `ℓ_r = ℓ_𝕋/2`.
-
-The conclusion is about the step functionals of the torus of the tube, not about families
-(`DensityConstants.stepCoeff`); by `Density.IsStepFamilies.isRefCoeff_iff` it is about the first
-family of every step.  The moments converge along the chain in the regime
-(`eventually_tendsto_stepMoment`, [WL] `lem:infinite-volume`(iii)), and `β_{j+1}(h)` is their limit;
-the bound is that of `cor:infinite-volume-coefficient`, from `lem:polarisation-covering` for the
-families of the steps, which agree on the small domains (`thm:small-field-step`(ii)).  The torus of
-the tube and those of the chain are formed with different block sizes and separations, whose
-coefficients agree by `polarisationBeta_torusLevelFunctional_eq`. -/
-theorem ZeroCouplingSetting.exists_hasFirstFamilyCoefficients_historyStepBeta {L : ℕ} [NeZero L]
-    [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ C : PreCouplingConstants L, P.e = C.m →
-      ∀ E₀ > (0 : ℝ), ∃ K₉ : ℝ, ∃ γ₁ > (0 : ℝ), ∀ ⦃PC : ParameterConstants L⦄,
-        PC.toPreCouplingConstants = C → PC.γ ≤ γ₁ →
-        ∀ (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G), S.IsRunData 𝔇 →
-          𝔇.c.HasPreCouplingNumbers P.K 𝔇.c.eMc → 𝔇.c.E₀ = E₀ → S.Admits →
-          ∀ x, S.tube.IsHistory S.K S.k x →
-            S.HasFirstFamilyCoefficients 𝔇 K₉ (S.cubeSystem.size / 2)
-              (fun i y ↦ P.historyStepBeta ((S.parameterSystem x).ϑ) i y) x := by
-  have _ := @eventually_tendsto_stepMoment
-  have _ := @eventually_exists_abs_stepMoment_sub_stepBeta_le
-  have _ := @polarisationBeta_torusLevelFunctional_eq_stepMoment
-  have _ := @torusLevelFunctional_congr_succ
-  sorry
 
 end WilsonLoop
 

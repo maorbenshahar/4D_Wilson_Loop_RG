@@ -841,6 +841,8 @@ theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.car
   have _ := @ParameterConstants.TubeSetting.IsRunData.isConstructionSetting
   have _ := @ParameterConstants.RunFamily.HasTermBounds.isConstructionConstants
   have _ := @ZeroCouplingSetting.exists_hasFirstFamilyCoefficients_historyStepBeta
+  -- Its exponent condition `1/2 < p₀` holds for the constants of stage 0 of `app:constants`.
+  have _ := @ConstructionExponents.IsStageZero.thirtySeven_div_two_lt_p₀
   have _ := @ParameterConstants.TubeSetting.HasFirstFamilyCoefficients.mono
   sorry
 

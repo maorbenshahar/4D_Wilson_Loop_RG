@@ -127,6 +127,13 @@ theorem IsStageZero.q₀_pos {E : ConstructionExponents} (h : E.IsStageZero) : 0
   have : (0 : ℝ) ≤ E.r := Nat.cast_nonneg _
   linarith [h.p₀_add_three_mul_r_lt]
 
+/-- **The exponent `p₀` of the thresholds exceeds `37/2`** at stage 0 ([WL] `app:constants`:
+`p₀ > p₁ > 37/2`): `2 p₁ > 18 r + 1 ≥ 37` by `4r + 1 < 2p₁ - 14r` and `r ≥ 2`, and `p₁ < p₀`. -/
+theorem IsStageZero.thirtySeven_div_two_lt_p₀ {E : ConstructionExponents} (h : E.IsStageZero) :
+    37 / 2 < E.p₀ := by
+  have : (2 : ℝ) ≤ E.r := by exact_mod_cast E.two_le_r
+  linarith [h.four_mul_r_add_one_lt, E.p₁_lt_p₀]
+
 /-- **A choice of the exponents of [WL]** (`app:constants`, stage 0): `β₀ = 1/7` and `r = 2` as
 there, and `p₁ = 19`, `p₀ = 20`, `q₀ = q₁ = 53`, which satisfy the inequalities which [WL] asks of
 them (`wl_conditions`), with `p^* = ν_L`. -/
