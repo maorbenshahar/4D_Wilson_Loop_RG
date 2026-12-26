@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.DeviationSize
 public import CoreLean.WilsonLoop.Core.StepOldBackground
+public import CoreLean.WilsonLoop.Core.StepRemainderLocal
 public import CoreLean.WilsonLoop.Core.UnitLattice
 
 /-!

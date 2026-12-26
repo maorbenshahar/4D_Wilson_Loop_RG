@@ -1604,6 +1604,7 @@ public import CoreLean.WilsonLoop.Core.StepRegionWeight
 public import CoreLean.WilsonLoop.Core.StepRegions
 public import CoreLean.WilsonLoop.Core.StepRemainder
 public import CoreLean.WilsonLoop.Core.StepRemainderAnalytic
+public import CoreLean.WilsonLoop.Core.StepRemainderLocal
 public import CoreLean.WilsonLoop.Core.StepRunInvariance
 public import CoreLean.WilsonLoop.Core.StepSeqLayers
 public import CoreLean.WilsonLoop.Core.StepSetting
