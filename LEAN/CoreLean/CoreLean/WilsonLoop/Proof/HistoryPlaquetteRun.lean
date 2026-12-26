@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.HistoryInductionSum
 public import CoreLean.WilsonLoop.Core.HistoryLayerPlaquettes
 public import CoreLean.WilsonLoop.Core.HistoryStepLayers
+public import CoreLean.WilsonLoop.Core.StepLayerIncrement
 public import CoreLean.WilsonLoop.Core.StepTopLayer
 public import CoreLean.WilsonLoop.Core.StepPlaquettes
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
@@ -319,18 +320,14 @@ from `n ≥ 1` adds at most `C₃₄ L^{-16 max {n-j-2, 0}} ε_n` to the plaquet
 whose old bound is at most `c_p` (`HistoryNumbers.StepLayerIncrement`), and the first step gives
 `A_0(U) ≤ (1 + C₃₄) ε_0` (`HistoryNumbers.FirstStepLayer`).
 
-`sorry`: statement only.  The Core's proof: `C₃₄ = 4 C_p C_c C₁₂`, with the numbers `Q` of
-`lem:two-minimisers` (`eventually_exists_twoMinimisersComparison`) and `C₁₂` of `lem:old-tests`, and
-`lem:step-plaquettes` (`TwoMinimisersComparison.stepPlaquettes`) on the support `W⁺` of the labels
-(equal for the old and the new label for `n ≥ 1`), with the old background `U_n` and the new one
-`U_{n+1}`, critical for the old sequence by `prop:comparison`(i)
-(`Label.isCritical_restrict_backgroundField_step`); `lem:old-tests`(ii)
-(`OldTestsConstants.NewBackgroundHolds.bondDeviation_le`) gives `eq:step-plaquettes-data` with
-`ε = ε_n`, and `c_h` small gives its second condition `4 C₁₂ ε_n ≤ 8 C_s B₃ a_∘`, with
-`a_∘ = LocalisedBackgroundConstants.aCirc` of `Q`, and the regularity of the old data with `ε_⋆`
-(the part (i), `δ̄_n ≤ ε̄_n ≤ c_h`).  A plaquette whose lowest index of a layer of the new label is
-`j ≤ n` has the same lowest index in the old label, and its corners lie in the old layers `j` and
-`j + 1`.  For the first step the background of the order `0` is `V₀`, whose plaquettes in
+`sorry`: the wiring along the runs.  The Core's proof: `C₃₄ = 4 C_p C_c C₁₂`, with the numbers `Q`
+of `lem:two-minimisers` (`eventually_exists_twoMinimisersComparison`) and `C₁₂` of
+`lem:old-tests`.  A step from `n ≥ 1` is `DensityConstants.stepLayerIncrement`, under the
+hypotheses of `lem:old-tests` along the steps (`IsMinimalOrbit.oldTestsAlongSteps`), the rate
+`32 log L ≤ 27 δ₂ M_c` (for `M_c` large), the regularity of the old data with `ε_⋆` (the part (i),
+`δ̄_n ≤ ε̄_n ≤ c_h`) and `eq:step-plaquettes-data`'s smallness `C₁₂ ε_n ≤ r_G`,
+`4 C₁₂ ε_n ≤ 8 C_s B₃ a_∘` (for `c_h` small), with `a_∘ = LocalisedBackgroundConstants.aCirc` of
+`Q`.  For the first step the background of the order `0` is `V₀`, whose plaquettes in
 `Ω^∼_1 ⊇ W⁺` are at most `ε_0` (`lem:old-tests`(i)). -/
 theorem MinimiserConstants.eventually_exists_stepLayerIncrement
     [ConnectedSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
@@ -342,13 +339,10 @@ theorem MinimiserConstants.eventually_exists_stepLayerIncrement
             { Hr with ch := ch, C₃₄ := C₃₄, C₃₅ := C₃₅, ch_pos := hch } →
               𝔇.c.historyNumbers.StepLayerIncrement (twoMinimisersThreshold N) C₃₄ ∧
                 𝔇.c.historyNumbers.FirstStepLayer ((1 + C₃₄) * (𝔇.c.ε 0).toReal) := by
-  -- lem:step-plaquettes, from lem:two-minimisers(ii) (the maintainers' area)
-  have _ := @MinimiserConstants.TwoMinimisersComparison.stepPlaquettes
-  -- the new background is critical for the old sequence (prop:comparison(i))
-  have _ := @Label.isCritical_restrict_backgroundField_step
+  -- a step from `n ≥ 1`: lem:step-plaquettes with lem:old-tests(ii) and prop:comparison(i)
+  have _ := @DensityConstants.stepLayerIncrement
+  have _ := @IsMinimalOrbit.oldTestsAlongSteps
   have _ := @MinimiserConstants.eventually_exists_twoMinimisersComparison
-  -- eq:step-plaquettes-data, from lem:old-tests(ii)
-  have _ := @OldTestsConstants.NewBackgroundHolds.bondDeviation_le
   sorry
 
 /-- **The top layer after a step, along the runs** (Core, the proof of `prop:history-regular`(ii),

@@ -27,6 +27,8 @@ with no hypothesis on the numbers.
   `def:support` for the sequence of its label, and contains the blocks of the bonds of the layers.
 * `Label.supportPlus_step_of_one_le`: a step from an order `n ≥ 1` keeps `W⁺`.
 * `Label.toDomainSeq_Ω_subset_step`: the domains of a label lie in those of a step from it.
+* `Label.isMinimal_background`, `Label.isCritical_background`: the background of a label of an
+  order `n ≥ 1` is minimal, hence critical, on `W⁺`.
 * `Label.isCritical_restrict_of_step`: `prop:comparison`(i) for the new and the old sequence of a
   step.
 * `Label.isCritical_restrict_backgroundField_step`: the background of the label of a step from an
@@ -90,6 +92,31 @@ theorem toDomainSeq_Ω_subset_step (j : ℕ) :
 
 variable {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
 
+/-- **The background of a label is minimal** (Core, `def:density`(i), `thm:minimiser`(ii)): at an
+order `n ≥ 1`, under the hypotheses of `thm:minimiser` on `W⁺` (`DomainSeq.MinimiserUniquenessHyp`)
+and for data regular on `W⁺` with a constant `ε₁ ≤ a^v_1`, the background of the label
+(`Label.background`) is minimal in `𝔘_{W⁺}(a^v_0) ∩ 𝔙_{W⁺}(V)`: it is the axial minimiser
+(`background_of_ord_ne_zero`). -/
+theorem isMinimal_background [NeZero N] (hn : n ≠ 0) (P : CubeTestParams C G)
+    (𝔱 : TransportRule G C.toScales) {B₃ ε₁ : ℝ}
+    (H : ℓ.toDomainSeq.MinimiserUniquenessHyp P.hr ℓ.supportPlus P.hG P.a₀v P.a₁v B₃)
+    (hε₁ : ε₁ ≤ P.a₁v) {V : Data G C.toScales}
+    (hV : IsRegularData P.hr ℓ.toDomainSeq ℓ.supportPlus V ε₁) :
+    IsMinimal P.hr ℓ.toDomainSeq ℓ.supportPlus P.hG P.a₀v V (ℓ.background P 𝔱 V) := by
+  rw [background_of_ord_ne_zero P 𝔱 hn V, H.measurableAxialMinimiser_eq]
+  exact H.isMinimal_axialMinimiser 𝔱 (hV.mono hε₁)
+
+/-- **The background of a label is critical** (Core, `thm:minimiser`(i), `thm:support`): at an
+order `n ≥ 1`, under the hypotheses of `isMinimal_background` with `0 ≤ ε₁`, the background is
+critical in `𝔘_{W⁺}(a^v_0)` for the data (`MinimalOrbit.isCritical_of_isMinimal`). -/
+theorem isCritical_background [NeZero N] (hn : n ≠ 0) (P : CubeTestParams C G)
+    (𝔱 : TransportRule G C.toScales) {B₃ ε₁ : ℝ}
+    (H : ℓ.toDomainSeq.MinimiserUniquenessHyp P.hr ℓ.supportPlus P.hG P.a₀v P.a₁v B₃)
+    (hε₁₀ : 0 ≤ ε₁) (hε₁ : ε₁ ≤ P.a₁v) {V : Data G C.toScales}
+    (hV : IsRegularData P.hr ℓ.toDomainSeq ℓ.supportPlus V ε₁) :
+    IsCritical P.hr ℓ.toDomainSeq ℓ.supportPlus P.hG P.a₀v V (ℓ.background P 𝔱 V) :=
+  H.minimalOrbit.isCritical_of_isMinimal hε₁₀ hε₁ hV (ℓ.isMinimal_background hn P 𝔱 H hε₁ hV)
+
 /-- **`prop:comparison`(i) at a step** (Core, the proof of `prop:history-regular`(ii)): for sets
 `W ⊆ W₁` with the collars of `def:support` for the old and the new sequence, the restriction to `W`
 of a field critical on `W₁` for the new sequence is critical on `W` for the old sequence, for its
@@ -120,14 +147,10 @@ theorem isCritical_restrict_backgroundField_step [NeZero N] (hn : 1 ≤ n)
     IsCritical P.hr ℓ.toDomainSeq ℓ.supportPlus P.hG P.a₀v
       (Data.averages P.hr ((ℓ.step σ hLR).backgroundField P 𝔱 V))
       (restrict ℓ.supportPlus ((ℓ.step σ hLR).backgroundField P 𝔱 V)) := by
-  set ℓ' := ℓ.step σ hLR
-  have hmin : IsMinimal P.hr ℓ'.toDomainSeq ℓ'.supportPlus P.hG P.a₀v V (ℓ'.background P 𝔱 V) := by
-    rw [background_of_ord_ne_zero P 𝔱 n.succ_ne_zero V, H.measurableAxialMinimiser_eq]
-    exact H.isMinimal_axialMinimiser 𝔱 (hV.mono hε₁)
-  refine ℓ.isCritical_restrict_of_step σ hLR (V := V) ℓ'.hasCollar_supportPlus
+  refine ℓ.isCritical_restrict_of_step σ hLR (V := V) (ℓ.step σ hLR).hasCollar_supportPlus
     ℓ.hasCollar_supportPlus (ℓ.supportPlus_step_of_one_le σ hLR hn).ge ?_
   rw [backgroundField, restrict_extend]
-  exact H.minimalOrbit.isCritical_of_isMinimal hε₁₀ hε₁ hV hmin
+  exact (ℓ.step σ hLR).isCritical_background n.succ_ne_zero P 𝔱 H hε₁₀ hε₁ hV
 
 end Label
 
