@@ -542,8 +542,11 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @PairOn.isExplicit_toPairData_iff
   have _ := @PairOn.isSeparated_toPairData_iff
   have _ := @PairOn.IsMoveBy.isMoveField
-  -- the step of the map from the formations to upstream's evaluation pairs along a moved pair
-  have _ := @PairData.Represents.move_of_isMoveBy
+  -- every pair of the sets 𝔈_j(X; ρ), 𝔈_j(X; θρ) agrees on X with an evaluation pair of
+  -- upstream's (`EvalPair`, the input of lem:step-pairs(i)), over the roots of the kinds other
+  -- than (iii); open: the invariance of upstream's conditions under the G-transforms
+  have _ := @exists_evalPair_of_mem_constructionPairs
+  have _ := @exists_evalPair_of_mem_scaledConstructionPairs
   have _ := @EvaluationRoots.withConstructionPairs
   have _ := @PairOn.IsMoveBy.isHalfRepMove
   -- the roots of the sets `𝔈°`: the first representatives of the minimisers over the trivial gauge

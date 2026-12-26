@@ -397,6 +397,7 @@ public import CoreLean.WilsonLoop.Core.ConstituentPotTransform
 public import CoreLean.WilsonLoop.Core.ConstituentPotentials
 public import CoreLean.WilsonLoop.Core.ConstraintJacobian
 public import CoreLean.WilsonLoop.Core.ConstraintLocality
+public import CoreLean.WilsonLoop.Core.ConstructionPairKinds
 public import CoreLean.WilsonLoop.Core.ConstructionPairRestrict
 public import CoreLean.WilsonLoop.Core.ConstructionPairs
 public import CoreLean.WilsonLoop.Core.ConstructionROperation
@@ -541,6 +542,7 @@ public import CoreLean.WilsonLoop.Core.EnlargeSitesDistance
 public import CoreLean.WilsonLoop.Core.EqOnBondsIn
 public import CoreLean.WilsonLoop.Core.EvalPairAgree
 public import CoreLean.WilsonLoop.Core.EvalPairBridge
+public import CoreLean.WilsonLoop.Core.EvalPairGauge
 public import CoreLean.WilsonLoop.Core.EvalPairRecursion
 public import CoreLean.WilsonLoop.Core.EvaluationFamilies
 public import CoreLean.WilsonLoop.Core.EvaluationPairs

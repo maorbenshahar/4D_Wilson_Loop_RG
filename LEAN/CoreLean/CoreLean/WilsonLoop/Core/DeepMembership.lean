@@ -34,7 +34,7 @@ radii `ρ⁺` at the scale `m` give those with the radii `θρ` at the scale `j`
 * `CoreLean.WilsonLoop.EvaluationRoots.chainRestrict_restrict`: the roots of the third form
   restrict to roots.
 * `CoreLean.WilsonLoop.HasExplicitConditions.memComplexified`: a pair with the explicit conditions
-  is complex, for a connected group.
+  is complex, for `G ⊂ G^c` (a compact connected group).
 * `CoreLean.WilsonLoop.PairOn.IsMoveBy.restrict_of_subset`,
   `CoreLean.WilsonLoop.PairOn.IsFreeFieldPair.restrict_of_subset`: the stages of a formation
   restrict, the moved pair up to its second entry at the bonds which are not interior; with
@@ -476,16 +476,15 @@ theorem PairOn.toConfig_mem_complexified_of_eq {n : ℕ} [NeZero n] {X : Finset 
   PairOn.toConfig_mem (fun b ↦ heq b ▸ G.complexified.mul_mem
     (expU_I_mul_smul_mem_complexified hG _ (hA _ b.2)) (hComplex (U b).2)) μ x
 
-/-- **The configuration of a pair with the explicit conditions has its values in `G^c`**, for a
-connected group (`def:evaluation-pairs`: `𝐔 = e^{ia₀A'}U` with `A'` in `𝔤^c`). -/
-theorem IsLayerPairRep.toConfig_mem_complexified [CompactSpace G.carrier]
-    [ConnectedSpace G.carrier] {βd Br : ℝ} {Ω : ℕ → Finset (Site C.size)} {j : ℕ}
-    {bd : LayerBounds} {X : Finset (Site C.size)} {q : PairOn N X} {U : SupportField G X}
+/-- **The configuration of a pair with the explicit conditions has its values in `G^c`**, for
+`G ⊂ G^c` (`def:evaluation-pairs`: `𝐔 = e^{ia₀A'}U` with `A'` in `𝔤^c`), as for a compact connected
+group (`GaugeGroup.carrier_le_complexified`). -/
+theorem IsLayerPairRep.toConfig_mem_complexified {βd Br : ℝ} {Ω : ℕ → Finset (Site C.size)}
+    {j : ℕ} {bd : LayerBounds} {X : Finset (Site C.size)} {q : PairOn N X} {U : SupportField G X}
     {A' : Form1 N C.size} {F : SecondEntryForms N C.size} (hG : G.LieInput)
-    (h : IsLayerPairRep C G βd Br Ω j bd q U A' F) (μ : Fin 4) (x : Site C.size) :
-    q.toConfig μ x ∈ G.complexified :=
-  PairOn.toConfig_mem_complexified_of_eq hG (GaugeGroup.carrier_le_complexified G) h.eq h.form_mem
-    μ x
+    (hComplex : G.carrier ≤ G.complexified) (h : IsLayerPairRep C G βd Br Ω j bd q U A' F)
+    (μ : Fin 4) (x : Site C.size) : q.toConfig μ x ∈ G.complexified :=
+  PairOn.toConfig_mem_complexified_of_eq hG hComplex h.eq h.form_mem μ x
 
 /-- **The configuration of a complex pair has its values in `G^c`**, as it is continued by `1`. -/
 theorem PairOn.MemComplexified.toConfig_mem {n : ℕ} [NeZero n] {X : Finset (Site n)}
@@ -493,15 +492,16 @@ theorem PairOn.MemComplexified.toConfig_mem {n : ℕ} [NeZero n] {X : Finset (Si
     q.toConfig μ x ∈ G.complexified :=
   PairOn.toConfig_mem (fun b ↦ (hq b).1) μ x
 
-/-- **A pair with the explicit conditions is complex**, for a connected group
-(`def:evaluation-pairs`: `𝐔 = e^{ia₀A'}U` with `A'` in `𝔤^c`, and `𝐉` in `𝔤^c`). -/
-theorem HasExplicitConditions.memComplexified [NeZero N] [CompactSpace G.carrier]
-    [ConnectedSpace G.carrier] {P : PairSpaceParams N C G} {Ω : ℕ → Finset (Site C.size)}
-    {bd : LayerBounds} {j : ℕ} {X : Finset (Site C.size)} {q : PairOn N X}
-    {U : SupportField G X} (h : HasExplicitConditions P Ω bd j q U) : q.MemComplexified G :=
+/-- **A pair with the explicit conditions is complex**, for `G ⊂ G^c` (`def:evaluation-pairs`:
+`𝐔 = e^{ia₀A'}U` with `A'` in `𝔤^c`, and `𝐉` in `𝔤^c`), as for a compact connected group
+(`GaugeGroup.carrier_le_complexified`). -/
+theorem HasExplicitConditions.memComplexified [NeZero N] {P : PairSpaceParams N C G}
+    {Ω : ℕ → Finset (Site C.size)} {bd : LayerBounds} {j : ℕ} {X : Finset (Site C.size)}
+    {q : PairOn N X} {U : SupportField G X} (h : HasExplicitConditions P Ω bd j q U)
+    (hComplex : G.carrier ≤ G.complexified) : q.MemComplexified G :=
   let ⟨_, _, hA⟩ := h
-  fun b ↦ ⟨PairOn.toConfig_of_mem q b.2 ▸ hA.toConfig_mem_complexified P.setting.hG _ _,
-    hA.J_mem _⟩
+  fun b ↦ ⟨PairOn.toConfig_of_mem q b.2 ▸
+    hA.toConfig_mem_complexified P.setting.hG hComplex _ _, hA.J_mem _⟩
 
 /-- **The roots of the third form restrict to roots** on the subsets at the lower scales: they are
 restrictions of pairs of the sets `𝔈_{m'}(Y; ρ)`, `m' ≥ m ≥ j`. -/
@@ -639,7 +639,8 @@ theorem IsEvaluationPair.exists_restrict [NeZero N] [CompactSpace G.carrier]
     rw [SupportField.restrict_restrict_extend hXY] at E ⊢
     obtain ⟨A, ψ, hmv⟩ := hm
     obtain ⟨hmv', E'', hq⟩ :=
-      hmv.restrict_of_subset hXY hYX' h'.hasExplicitConditions.memComplexified hik E
+      hmv.restrict_of_subset hXY hYX'
+        (h'.hasExplicitConditions.memComplexified G.carrier_le_complexified) hik E
     exact ⟨_, .move (hjm.le.trans hij) (hXY.trans hYX') hXD hXint h' ⟨A, ψ, hmv'⟩
       E''.plusBounds_of_scaledBounds, E'', hq⟩
   | @freeField m i Y X' q' U' q A hij hYX' hYD hY h' hr hf hE _ =>

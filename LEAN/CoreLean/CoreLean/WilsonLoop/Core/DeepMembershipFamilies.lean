@@ -91,7 +91,7 @@ theorem IsEvaluationFamily.restrict_move {ι : Type*} [Finite ι] {F : Formation
   have E z (hz : z ∈ F) := (hE z hz).deepRestrict hXY (hmi.trans hik) hY hΩ hjm h₀ h₁
   simp only [SupportField.restrict_restrict_extend hXY] at E
   have H z (hz : z ∈ F) := (hm z hz).restrict_of_subset hXY hYX'
-    (h'.hasExplicitConditions hz).memComplexified hik (E z hz)
+    ((h'.hasExplicitConditions hz).memComplexified G.carrier_le_complexified) hik (E z hz)
   exact ⟨.move A ψ (hjm.le.trans hmi) (hXY.trans hYX') hXD ((hY.mono hXY).anti hΩ hjm.le) h' hA hψ
       hAr hψr ((h'.isFormationFamily.restrict (hXY.trans hYX')).move P.setting.hG _ hA hAr hψ hψr)
       (fun z hz ↦ (H z hz).1) (fun z hz ↦ (H z hz).2.1.plusBounds_of_scaledBounds),
