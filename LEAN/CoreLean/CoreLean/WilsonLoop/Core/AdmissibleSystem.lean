@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Exp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.InvSqrt
 public import CoreLean.WilsonLoop.Core.Scales
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.ZPowAsymptotics
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
@@ -51,6 +52,8 @@ shows that the system of a tube is admissible (`Proof/ConstructionSystem.lean`).
 * `couplingThreshold_le_couplingThreshold`: `c g (log g⁻²)^p` increases with `g ≤ e^{-p}`
   (the proof of `lem:cascade-factor`(i)).
 * `tendsto_couplingThreshold`: `c g (log g⁻²)^p → 0` as `g → 0⁺`.
+* `eventually_couplingThreshold_lt`: a threshold is small against a threshold with a larger
+  exponent at small coupling.
 * `IsCouplingSequence.log_le_two_mul_log`: `log g_l⁻² ≤ 2 log g_n⁻²` for `l ≤ n` with
   `2 (n - l) ≤ (log g_n⁻²)²` (the proof of `lem:cascade-factor`(ii)).
 * `IsCouplingSequence.couplingThreshold_le_mul_sqrt`: `τ_n ≤ (1 + β₀) (n - l)^{1/2} τ_l` for
@@ -195,6 +198,26 @@ theorem tendsto_couplingThreshold (c p : ℝ) :
   rw [couplingThreshold, hlog, Real.mul_rpow zero_le_two (abs_nonneg _), Real.rpow_neg_one,
     div_inv_eq_mul]
   ring
+
+/-- **A threshold is small against a threshold with a larger exponent**: for `c' > 0` and `p < q`,
+`c g (log g⁻²)^p < c' g (log g⁻²)^q` for all small `g > 0`, since `(log g⁻²)^{q - p} → ∞`.  For
+instance the plaquette threshold `ε_n` and the bound `ε̄_n` of the backgrounds are small against the
+radii `α_{0,n}`, `α_{1,n}` (Core `prop:chain-membership`(i), `q₀ > p₀ + r_F + 1`). -/
+theorem eventually_couplingThreshold_lt (c : ℝ) {c' p q : ℝ} (hc' : 0 < c') (hpq : p < q) :
+    ∀ᶠ g in 𝓝[>] (0 : ℝ), couplingThreshold c p g < couplingThreshold c' q g := by
+  have hy := (tendsto_rpow_atTop (sub_pos.2 hpq)).eventually_gt_atTop (c / c')
+  filter_upwards [Ioo_mem_nhdsGT zero_lt_one,
+    (Real.tendsto_log_zpow_nhdsGT_zero_atTop (n := -2) (by norm_num)).eventually hy] with g hg h
+  have hx : 0 < Real.log (g ^ (-2 : ℤ)) := Real.log_zpow_neg_two_pos hg.1 hg.2
+  set x := Real.log (g ^ (-2 : ℤ))
+  have hpos : 0 < g * x ^ p := mul_pos hg.1 (Real.rpow_pos_of_pos hx p)
+  calc couplingThreshold c p g = c * (g * x ^ p) := by rw [couplingThreshold, mul_assoc]
+    _ < c' * x ^ (q - p) * (g * x ^ p) :=
+        mul_lt_mul_of_pos_right ((div_lt_iff₀' hc').1 h) hpos
+    _ = c' * g * x ^ q := by
+        rw [Real.rpow_sub hx]
+        field_simp
+    _ = couplingThreshold c' q g := rfl
 
 /-- **The inequalities of Core `def:admissible`(ii)** between the couplings of the scales
 `0, …, k`: `g_n ≤ (1 + β₀) (n - m)^{1/2} g_m` and `g_m ≤ (1 + β₀) g_n` for `0 ≤ m < n ≤ k`.  The
