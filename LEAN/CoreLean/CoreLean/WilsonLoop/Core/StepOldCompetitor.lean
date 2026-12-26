@@ -215,7 +215,7 @@ truncation of `D` after the order `n` has the data `V` of `D`.  On `Γ_{n+1}` it
 which lie in `Ω_n` (`bondCells_subset_Ω_pred_of_mem_bondsMeeting`), where `M^n(U) = F`. -/
 theorem mem_fieldsWithData_of_mem_truncate_update (hRM : 2 * S.L ≤ R * S.L ^ e) {n : ℕ}
     (hn : n + 1 ≤ S.k) (hΩ : D.Ω (n + 2) = ∅) {V : Data G S} {F : GField G (S.cellNum n)}
-    (hF : ∀ b ∈ D.layerBonds n (by omega), F b.1 b.2 = V n b.1 b.2)
+    (hF : ∀ b ∈ D.layerBonds n (Nat.le_of_succ_le hn), F b.1 b.2 = V n b.1 b.2)
     (hM : ∀ b ∈ S.bondsMeeting (n + 1) hn (D.Ω (n + 1)),
       stepAverage S hr n hn F b.1 b.2 = V (n + 1) b.1 b.2)
     {U : SupportField G univ}
@@ -278,7 +278,8 @@ A minimal configuration of the old sequence for these data lies in `𝔘(B₃ε)
 theorem IsStepSetting.action_le_action_orderBackground_update
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hε₁ : ε₁ ≤ a₁v)
     (hold : MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃) (hn : n + 1 ≤ S.k)
-    {F : GField G (S.cellNum n)} (hF : ∀ b ∈ D.layerBonds n (by omega), F b.1 b.2 = V n b.1 b.2)
+    {F : GField G (S.cellNum n)}
+    (hF : ∀ b ∈ D.layerBonds n (Nat.le_of_succ_le hn), F b.1 b.2 = V n b.1 b.2)
     (hM : ∀ b ∈ S.bondsMeeting (n + 1) hn (D.Ω (n + 1)),
       stepAverage S hr n hn F b.1 b.2 = V (n + 1) b.1 b.2)
     {ε : ℝ} (hε : 0 ≤ ε) (hεa : ε ≤ a₁v)

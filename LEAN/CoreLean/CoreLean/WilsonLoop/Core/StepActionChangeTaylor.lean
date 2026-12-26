@@ -104,23 +104,36 @@ theorem IsSmallStepData.stepAverage_stepMovedField
 /-- **`A = 0` is a local minimum of `E(g; ·)`** (Core, the proof of the last statement of
 `prop:action-fluctuation`: "the function `f(B) = A(U_n(V_n)) - A(U_{n+1})` … has a minimum at
 `B = 0`, where it vanishes"; the gauge-fixing function is nonnegative and vanishes at the
-background): in a step with small data, for a number `t` with `max(ε₁, 2 max(B₃, 0) ε₁) < t`,
-`t ≤ a^v_1` and `L³ max(B₃, 0) t ≤ a^v_0` (a margin for the regularity of the moved data),
+background): in a step with small data, if `X = max(ε₁, 2 max(B₃, 0) ε₁)` satisfies `X < a^v_1`
+and `L³ max(B₃, 0) X < a^v_0` (a margin for the regularity of the moved data), then
 `E(g; A) ≥ E(g; 0) = 0` for `A` near `0`, for every rule and every `g`.
 
 Near `0` the moved field `e^{iB'(gA)}V^{(n)}` is close to `V^{(n)}`
 (`analyticFamilyAt_stepMovedField`), so that the data of the old sequence with it on the layer `n`
-are regular with the constant `t`
+are regular with a constant `t` with `X < t ≤ a^v_1` and `L³ max(B₃, 0) t ≤ a^v_0`
 (`eventually_isRegularData_truncate_update`, from `isRegularData_truncate_update` at `0`); it has
 the data of the new sequence (`stepMovedField_apply_of_mem_layerBonds`,
 `IsSmallStepData.stepAverage_stepMovedField`), so `A(U_{n+1}) ≤ A(U_n(e^{iB'}V^{(n)}))`
 (`IsStepSetting.action_le_action_orderBackground_update`); and `𝐆 ≥ 0`
 (`TransportRule.gaugeFixingFunction_nonneg`). -/
 theorem IsSmallStepData.isLocalMin_stepActionChange
-    (h : D.IsSmallStepData hr hG 𝔱 a₀v a₁v B₃ Mc n hn V ε₁) {t : ℝ}
-    (ht : max ε₁ (2 * (max B₃ 0 * ε₁)) < t) (hta : t ≤ a₁v)
-    (htb : S.L ^ 3 * (max B₃ 0 * t) ≤ a₀v) (g : ℝ) :
+    (h : D.IsSmallStepData hr hG 𝔱 a₀v a₁v B₃ Mc n hn V ε₁)
+    (hX₁ : max ε₁ (2 * (max B₃ 0 * ε₁)) < a₁v)
+    (hX₀ : S.L ^ 3 * (max B₃ 0 * max ε₁ (2 * (max B₃ 0 * ε₁))) < a₀v) (g : ℝ) :
     IsLocalMin (D.stepActionChange hr hG 𝔱 a₀v a₁v n hn V g) 0 := by
+  -- the constant `t = min(a^v_1, X + δ)` of the moved data, `(c + 1) δ = a^v_0 - c X`
+  set X := max ε₁ (2 * (max B₃ 0 * ε₁))
+  set c := (S.L : ℝ) ^ 3 * max B₃ 0
+  have hc : 0 ≤ c := by positivity
+  set δ := (a₀v - c * X) / (c + 1)
+  have hδ : (c + 1) * δ = a₀v - c * X := mul_div_cancel₀ _ (by positivity)
+  have hδ₀ : 0 < δ := div_pos (by rw [← mul_assoc] at hX₀; linarith) (by positivity)
+  set t := min a₁v (X + δ)
+  have ht : X < t := lt_min hX₁ (by linarith)
+  have hta : t ≤ a₁v := min_le_left _ _
+  have htb : S.L ^ 3 * (max B₃ 0 * t) ≤ a₀v := by
+    rw [← mul_assoc]
+    nlinarith [mul_le_mul_of_nonneg_left (min_le_right a₁v (X + δ)) hc]
   have hset := h.isStepSetting
   have hS := h.isStepCoordinateSetting
   have hRM := hset.two_mul_L_le h.L_le
@@ -153,20 +166,19 @@ theorem IsSmallStepData.isLocalMin_stepActionChange
     h.minimalOrbit_truncate hn
     (fun _ hb ↦ hset.stepMovedField_apply_of_mem_layerBonds h.L_le h.le_a₁v 𝔱 g A hb)
     (fun b hb ↦ h.stepAverage_stepMovedField g hA.le hb) ht0 hta hregA htb 𝔱 𝔱
-  have hGF := 𝔱.gaugeFixingFunction_nonneg n hn ((S.cells (n + 1) hn).pointsIn (D.Ω (n + 1)))
-    (D.stepMovedField hr hG 𝔱 a₀v a₁v n hn V g A)
-  rw [stepActionChange, stepOldBackground, stepBackground]
-  unfold stepGaugeFixing
+  have hGF := D.stepGaugeFixing_nonneg hr hG 𝔱 a₀v a₁v n hn V g A
+  rw [stepActionChange_eq]
+  unfold stepGaugeFixing at hGF
   linarith
 
 /-- **`DE(g; 0) = 0`** (Core, the proof of `lem:remainder-local`(i)): at a local minimum the
 derivative vanishes (`IsSmallStepData.isLocalMin_stepActionChange`, `IsLocalMin.fderiv_eq_zero`). -/
 theorem IsSmallStepData.fderiv_stepActionChange_zero
-    (h : D.IsSmallStepData hr hG 𝔱 a₀v a₁v B₃ Mc n hn V ε₁) {t : ℝ}
-    (ht : max ε₁ (2 * (max B₃ 0 * ε₁)) < t) (hta : t ≤ a₁v)
-    (htb : S.L ^ 3 * (max B₃ 0 * t) ≤ a₀v) (g : ℝ) :
+    (h : D.IsSmallStepData hr hG 𝔱 a₀v a₁v B₃ Mc n hn V ε₁)
+    (hX₁ : max ε₁ (2 * (max B₃ 0 * ε₁)) < a₁v)
+    (hX₀ : S.L ^ 3 * (max B₃ 0 * max ε₁ (2 * (max B₃ 0 * ε₁))) < a₀v) (g : ℝ) :
     fderiv ℝ (D.stepActionChange hr hG 𝔱 a₀v a₁v n hn V g) 0 = 0 :=
-  (h.isLocalMin_stepActionChange ht hta htb g).fderiv_eq_zero
+  (h.isLocalMin_stepActionChange hX₁ hX₀ g).fderiv_eq_zero
 
 end Minimum
 
@@ -206,16 +218,18 @@ theorem exists_fderiv_stepActionChange_one_zero (hG : G.LieInput) (L : ℕ) :
   have hε₁ : ε₁ ≤ t / (3 * b) := hε.trans (min_le_right _ _)
   have h₀ := hset.nonneg
   have hB : 0 ≤ max B₃ 0 := le_max_right _ _
-  refine h.fderiv_stepActionChange_zero (t := t) ?_ (min_le_left _ _) ?_ 1
-  · -- `max(ε₁, 2 max(B₃, 0) ε₁) ≤ 2b ε₁ < 3b ε₁ ≤ t`, or `0 < t` at `ε₁ = 0`
+  -- `X = max(ε₁, 2 max(B₃, 0) ε₁) ≤ 2b ε₁ < 3b ε₁ ≤ t`, or `0 < t` at `ε₁ = 0`
+  have hX : max ε₁ (2 * (max B₃ 0 * ε₁)) < t := by
     rw [le_div_iff₀ (by positivity)] at hε₁
-    refine max_lt (by nlinarith) (by nlinarith)
-  · -- `L³ max(B₃, 0) t ≤ L³ b t ≤ a^v_0`
-    rw [hSL]
-    have hta : t ≤ a₀v / (((L : ℝ) ^ 3 + 1) * b) := min_le_right _ _
-    rw [le_div_iff₀ (by positivity)] at hta
-    nlinarith [mul_le_mul_of_nonneg_left (le_add_of_nonneg_right zero_le_one : max B₃ 0 ≤ b)
-      (mul_nonneg hL3 ht.le), mul_nonneg hb.le ht.le]
+    exact max_lt (by nlinarith) (by nlinarith)
+  refine h.fderiv_stepActionChange_zero (hX.trans_le (min_le_left _ _)) ?_ 1
+  -- `L³ max(B₃, 0) X ≤ L³ b t < (L³ + 1) b t ≤ a^v_0`
+  rw [hSL]
+  have hta : t ≤ a₀v / (((L : ℝ) ^ 3 + 1) * b) := min_le_right _ _
+  rw [le_div_iff₀ (by positivity)] at hta
+  have hX₀ : 0 ≤ max ε₁ (2 * (max B₃ 0 * ε₁)) := h₀.trans (le_max_left _ _)
+  nlinarith [mul_le_mul hX.le (le_add_of_nonneg_right zero_le_one : max B₃ 0 ≤ b) hB ht.le,
+    mul_pos hb ht]
 
 /-- **The part of the second order of `E(1; ·)` at `0` is `⟨A, C^*Δ^{(n)}C A⟩`** (Core, the proof of
 `lem:remainder-local`(i): `eq:action-fluctuation`, `eq:unit-first-term` with `RD^*H_1 = 0`, the

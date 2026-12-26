@@ -148,6 +148,24 @@ def stepActionChange (g : ℝ) (A : D.StepFluct hG n hn) : ℝ :=
     (CoreLean.action (D.stepBackground hr hG 𝔱 a₀v a₁v V)).re +
     D.stepGaugeFixing hr hG 𝔱 a₀v a₁v n hn V g A
 
+/-- **`E(g; A)` in the minimal configurations and the gauge-fixing function**: the action of the
+minimal configuration of the old sequence for the data with the moved field on the layer `n`
+(`orderBackground`), less that of `U_{n+1}` (`stepBackgroundField`), plus `𝐆(Γ_{n+1}, ·)` of the
+moved field. -/
+theorem stepActionChange_eq (g : ℝ) (A : D.StepFluct hG n hn) :
+    D.stepActionChange hr hG 𝔱 a₀v a₁v n hn V g A =
+      (CoreLean.action (D.orderBackground hr hG 𝔱 a₀v a₁v n
+          (Function.update V n (D.stepMovedField hr hG 𝔱 a₀v a₁v n hn V g A))).toConfig).re -
+        (CoreLean.action (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V).toConfig).re +
+        𝔱.gaugeFixingFunction n hn ((S.cells (n + 1) hn).pointsIn (D.Ω (n + 1)))
+          (D.stepMovedField hr hG 𝔱 a₀v a₁v n hn V g A) :=
+  rfl
+
+/-- **`𝐆(Γ_{n+1}, e^{iB'(gA)}V^{(n)}) ≥ 0`** (`TransportRule.gaugeFixingFunction_nonneg`). -/
+theorem stepGaugeFixing_nonneg (g : ℝ) (A : D.StepFluct hG n hn) :
+    0 ≤ D.stepGaugeFixing hr hG 𝔱 a₀v a₁v n hn V g A :=
+  𝔱.gaugeFixingFunction_nonneg n hn _ _
+
 variable [NeZero N] [NeZero R] in
 /-- `𝐏_g(g; A) = ½ ⟨A, C^*Δ^{(n)}C A⟩ - g⁻² E(g; A)` (`stepActionRemainder`). -/
 theorem stepActionRemainder_eq_sub_stepActionChange (g : ℝ) (A : D.StepFluct hG n hn) :
