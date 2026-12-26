@@ -561,7 +561,7 @@ theorem IsMinimalOrbit.exists_localisedComparison_of_hasRestrictionComparison
     refine ⟨m, hm.trans ?_⟩
     exact_mod_cast (Nat.lt_pow_self hL).le.trans (Nat.le_mul_of_pos_left _ (by omega))
   refine ⟨⟨a, 51 * Real.exp (4 * Q.δ₂) * C / 2, Cs, Q.Ctm, 0, Q.δ₂, ha, by positivity,
-    hCs₀.le, Q.Ctm_pos.le, le_rfl, Q.δ₂_pos⟩, eMc₀, fun eMc heMc' ↦ ?_⟩
+    hCs, Q.Ctm_pos.le, le_rfl, Q.δ₂_pos⟩, eMc₀, fun eMc heMc' ↦ ?_⟩
   intro S e he R _ D heMc D' heM₁ W Y n hn V V' Vn ε 𝔱 h𝔱 hX hε
   subst h𝔱
   obtain rfl : S.L = L := hX.fits.L_eq

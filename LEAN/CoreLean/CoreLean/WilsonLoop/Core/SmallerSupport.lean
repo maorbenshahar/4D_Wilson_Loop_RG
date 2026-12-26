@@ -372,7 +372,10 @@ read all of them but `C'_3`, which enters in (iii) through `K₃`.
 The Core's value is `C_c = 8 B₆ c₁(½, δ₂)`.  The number proved is larger by the factor
 `51 e^{4δ₂}`: the field of `prop:comparison` is continued by `V₀` off `Y`, and the bound
 `eq:comparison` of the continued field (`IsComparisonMove.comparisonFieldSize_le`) carries that
-factor. -/
+factor.
+
+The Core defines `C_s = max {1, 4 C_ax}` (`cor:axial-straight`), so `C_s ≥ 1` (`one_le_Cs`); the
+room `8 C_s B₃ a_∘` of `lem:two-minimisers`(ii) is then positive. -/
 structure LocalisedBackgroundConstants where
   /-- The threshold `a_∘` of `lem:two-minimisers`. -/
   aCirc : ℝ
@@ -388,7 +391,7 @@ structure LocalisedBackgroundConstants where
   δ₂ : ℝ
   aCirc_pos : 0 < aCirc
   Cc_nonneg : 0 ≤ Cc
-  Cs_nonneg : 0 ≤ Cs
+  one_le_Cs : 1 ≤ Cs
   Cgm_nonneg : 0 ≤ Cgm
   C₃'_nonneg : 0 ≤ C₃'
   δ₂_pos : 0 < δ₂
@@ -396,6 +399,12 @@ structure LocalisedBackgroundConstants where
 namespace LocalisedBackgroundConstants
 
 variable (Q : LocalisedBackgroundConstants)
+
+theorem Cs_pos : 0 < Q.Cs :=
+  one_pos.trans_le Q.one_le_Cs
+
+theorem Cs_nonneg : 0 ≤ Q.Cs :=
+  Q.Cs_pos.le
 
 /-- **The number `K₃ = 2 C_gm + C'_3`** of `eq:localised-background`. -/
 def K₃ : ℝ := 2 * Q.Cgm + Q.C₃'
