@@ -94,6 +94,33 @@ theorem inner_levelSecondCorrection_self
 
 end Form
 
+/-- The field `(H R)ᵀ c` on the fine bonds, `R` the reading of the fine bonds at the bonds of the
+level, is on the bonds of the level the field `Hᵀ c`. -/
+theorem toLp_adjoint_comp_levelFineReading (hj : j ≤ n)
+    (H : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelFineSize n m j)) →ₗ[ℝ]
+      LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)))
+    (c : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0))) :
+    (WithLp.toLp 2 fun x ↦ ((H ∘ₗ P.levelFineReading n m j hj).adjoint c).ofLp
+      (P.levelFineBond n m j hj x)) = H.adjoint c := by
+  refine Eq.trans ?_ (P.levelFineReading_adjoint_apply hj (H.adjoint c))
+  rw [LinearMap.adjoint_comp]
+  rfl
+
+/-- The pairing of the second-order part at `V = e^{iz}` with the field `Hᵀ c` of the level is a
+value of the family of the pairs `(z, w)`, `w` the field `(H R)ᵀ c` on the fine bonds, `R` the
+reading of the fine bonds at the bonds of the level (`levelFineReading`). -/
+theorem levelSecondOrderPairing_adjoint_eq (hj : j ≤ n)
+    (z : Fin 4 × Site (P.levelSize n m 0) → LieSpace G.lieInput_of_compactSpace)
+    (H : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelFineSize n m j)) →ₗ[ℝ]
+      LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)))
+    (c : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0))) :
+    LinearMap.toContinuousLinearMap
+        (P.levelSecondOrderPairing n m j hj (expField G.lieInput_of_compactSpace 1 z).toConfig
+          (H.adjoint c)) =
+      P.levelSecondOrderFamily n m j hj
+        fun x ↦ (z x, ((H ∘ₗ P.levelFineReading n m j hj).adjoint c).ofLp x) := by
+  rw [levelSecondOrderFamily, ← P.toLp_adjoint_comp_levelFineReading hj H c]
+
 /-- The pairing of the second-order part at `U = 1` with the field `Hᵀ c` of the level is a value of
 the family of the pairs `(z, w)`, at `z = 0`. -/
 theorem levelSecondOrderPairing_one_adjoint_eq (hj : j ≤ n)
@@ -107,15 +134,10 @@ theorem levelSecondOrderPairing_one_adjoint_eq (hj : j ≤ n)
           (LieSpace G.lieInput_of_compactSpace) ∘
             fieldMapL2 G.lieInput_of_compactSpace
               (H ∘ₗ P.levelFineReading n m j hj).adjoint c) := by
-  have hw : (WithLp.toLp 2 fun x ↦ fieldMapL2 h𝔤 (H ∘ₗ P.levelFineReading n m j hj).adjoint c
-      (P.levelFineBond n m j hj x)) = H.adjoint (WithLp.toLp 2 c) := by
-    refine Eq.trans ?_ (P.levelFineReading_adjoint_apply hj (H.adjoint (WithLp.toLp 2 c)))
-    rw [fieldMapL2_apply, LinearMap.adjoint_comp]
-    rfl
   have h1 : (1 : Config N (P.levelSize n m 0)) = (expField h𝔤 1 0).toConfig :=
     ((congrArg GField.toConfig (expField_zero h𝔤 1)).trans GField.toConfig_one).symm
-  rw [levelSecondOrderFamily, ← hw, h1]
-  rfl
+  rw [h1]
+  exact P.levelSecondOrderPairing_adjoint_eq hj 0 H (WithLp.toLp 2 c)
 
 /-- **The second correction by a free current is a Bloch vertex family** (Supplement
 `S-prop:current-terms`(d), `S-eq:vertex-symbols`; Core `def:landau-operators`(iii)): the family

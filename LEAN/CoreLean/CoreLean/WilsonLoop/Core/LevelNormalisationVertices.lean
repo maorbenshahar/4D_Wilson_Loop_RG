@@ -65,7 +65,7 @@ Bloch waves of the top lattice.
 * `ZeroCouplingSetting.exists_blochVertexSymbols_bareLevelStarProjAt` gives the fibre symbol of
   `C(1)` and the vertex symbols of `z ↦ C(e^{iz})` along the chain of tori.
 * `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelStarProjAt`: the bare
-  map `z ↦ C(e^{iz})` is a Bloch vertex family (`isBlochVertexFamilyAlong_bareMapFamily`); so is
+  map `z ↦ C(e^{iz})` is a Bloch vertex family (`isBlochVertexFamilyOn_bareMapFamily`); so is
   `z ↦ M_Δ(e^{iz})` (`eventually_isLevelBlochForm_unitForm`, in
   `CoreLean.WilsonLoop.Core.LevelFormBlochFamilies`).
 * `ZeroCouplingSetting.eventually_exists_hasBlochVertexSymbolsAlong_bareLevelGamma`: the vertices
@@ -232,7 +232,7 @@ theorem exists_hasBlochVertexSymbolsAlong_bareLevelCentralMap (n j : ℕ) (hj : 
       (fun m _ ↦ bareMapFamily G.lieInput_of_compactSpace (P.levelCentralMapAt n m j hj))
       g₁ g₁' g₁₀ g₂ := by
   have : NeZero L := ⟨P.odd_L.pos.ne'⟩
-  refine ⟨_, _, _, _, hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil
+  refine ⟨_, _, _, _, (hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil
     (s := 1) (s' := 1) (L₀ := 1) (L := L ^ (n + 1 - j)) (v := fun _ : Unit ↦ 0)
     (κ := fun x : (Fin 4 × (Fin 4 → Fin (L ^ (n - j)))) × Fin 4 × Site (L * 2) ↦ x.2.1)
     (w := fun x ↦
@@ -244,7 +244,7 @@ theorem exists_hasBlochVertexSymbolsAlong_bareLevelCentralMap (n j : ℕ) (hj : 
     (fun _ ↦ AddAction.FundamentalChart.isAffineIntOver_refl _)
     (fun _ ↦ AddAction.FundamentalChart.isAffineIntOver_refl _)
     (fun m ↦ (P.towerChart_isAffineIntChart n m j _).prodSnd_isAffineIntOver _)
-    ?_ ?_ ?_ ?_ _ _ _⟩
+    ?_ ?_ ?_ ?_ _ _ _).hasBlochVertexSymbolsAlong⟩
   · exact .of_forall fun _ z ↦ by simp
   · exact .of_forall fun _ z ↦ P.towerTranslationHom_intCast (hj.trans n.le_succ) z
   · exact fun t d' d ↦ (analyticAt_unitCentralStencilCoeff P.isLogRadius.pos
@@ -369,7 +369,7 @@ the translations complexify (`RealForm.isComplexification_translation`,
 `isComplexification_starRep`, `isComplexification_bondTranslationRep`), and the covariance, the
 smoothness and the symbols are `levelStarProjAt_translate`,
 `contDiffAt_bareLevelStarProjAt` and `exists_blochVertexSymbols_bareLevelStarProjAt`;
-the assembly is `isBlochVertexFamilyAlong_bareMapFamily`, shared with the forms of the step. -/
+the assembly is `isBlochVertexFamilyOn_bareMapFamily`, shared with the forms of the step. -/
 theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelStarProjAt [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1), ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
       IsBlochVertexFamilyAlong atTop (fun m ↦ P.levelStarChart n m j j.is_le)
@@ -385,7 +385,7 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelStarProjAt [Connecte
         s := by
   filter_upwards [exists_blochVertexSymbols_bareLevelStarProjAt] with P hs n j
   obtain ⟨s, h₀, h⟩ := hs n j
-  exact ⟨s, P.isBlochVertexFamilyAlong_bareMapFamily
+  exact ⟨s, P.isBlochVertexFamilyOn_bareMapFamily
     (fun m ↦ (P.levelSets n m j j.is_le).isComplexification_starRep
       (P.isTranslationInvariant_levelSets n m j j.is_le) (P.levelTranslationHom n m j) _)
     (fun m ↦ isComplexification_bondTranslationRep (P.levelFineSiteHom n m j) _)
@@ -460,16 +460,12 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelCentralOperator [ConnectedS
         (fun m ↦ cellForm (P.levelSets n m j j.is_le).coarse)
         (fun m ↦ cellForm (P.levelSets n m j j.is_le).coarse)
         (fun m _ ↦ P.levelCentralOperator n m j) s₁ s₁' s₂ := by
-  filter_upwards [eventually_exists_hasTaylorSymbolsAlong_chainLevelLogField,
-    eventually_chainLevelConfig_eq_expField, eventually_analyticAt_chainLandauConfig]
-    with P hT hid han n j
+  filter_upwards [eventually_exists_hasTaylorSymbolsAlong_chainLevelLogField] with P hT n j
   obtain ⟨φ₁, φ₁', φ₂, hT⟩ := hT n j (j.is_le.trans n.le_succ)
   obtain ⟨g₁, g₁', g₁₀, g₂, hS⟩ :=
     P.exists_hasBlochVertexSymbolsAlong_bareLevelCentralMap n j j.is_le
   simp only [levelCentralOperator_eq_configFamily]
-  exact ⟨_, _, _, P.hasVertexSymbolsAlong_chainLevelConfigFamily _ hT
-    (.of_forall fun m ↦ hid n m j (j.is_le.trans n.le_succ)) (fun m ↦ (han n m).1)
-    (fun m ↦ (han n m).2) hS
+  exact ⟨_, _, _, P.hasVertexSymbolsAlong_chainLevelConfigFamily _ hT hS
     fun m ↦ (P.analyticAt_bareMapFamily_levelCentralMapAt n m j j.is_le).contDiffAt⟩
 
 /-- **The vertices of the form `Γ` of a step have symbols along the chain** (Supplement
@@ -480,7 +476,7 @@ on the cells of `T^{(n+1)}` (`levelStarChart`) which are, on the tori of the cha
 functions of the momenta alone, periodic and continuous off their singular points
 (`HasVertexSymbolsAlong`).  `Γ(U(B))` is the bare form `G(z) = Γ(e^{iz})` at the logarithm
 `z = Φ(B)` of `U(B)` (`levelGammaOperator_eq_configFamily`,
-`eventually_towerConfig_chainLandauConfig_eq_expField`), analytic at `0`
+`eventually_nhds_towerConfig_chainLandauConfig_eq_expField`), analytic at `0`
 (`analyticAt_bareMapFamily_levelGammaAt`), so the chain rule
 (`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`) gives the symbols from those of the
 Taylor coefficients of `Φ` (`eventually_exists_hasTaylorSymbolsAlong_chainLogField`) and of the
@@ -493,15 +489,14 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelGammaOperator [ConnectedSpa
         (fun m ↦ cellForm (P.levelSets n m j j.is_le).starBonds)
         (fun m _ ↦ P.levelGammaOperator n m j) s₁ s₁' s₂ := by
   filter_upwards [eventually_exists_hasTaylorSymbolsAlong_chainLogField,
-    eventually_towerConfig_chainLandauConfig_eq_expField, eventually_analyticAt_chainLogField,
-    eventually_chainLogField_zero, eventually_exists_hasBlochVertexSymbolsAlong_bareLevelGamma]
-    with P hT hid han h0 hS n j
+    eventually_exists_hasBlochVertexSymbolsAlong_bareLevelGamma] with P hT hS n j
   obtain ⟨φ₁, φ₁', φ₂, hT⟩ := hT n
   obtain ⟨g₁, g₁', g₁₀, g₂, hS⟩ := hS n j
   refine ⟨_, _, _, hS.hasVertexSymbolsAlong_comp hT ?_ ?_
-    (Eventually.of_forall fun m ↦ (han n m).contDiffAt) (Eventually.of_forall (h0 n))⟩
-  · filter_upwards [hid n] with m hm _
-    filter_upwards [hm] with B hB
+    (Eventually.of_forall fun m ↦ (P.analyticAt_chainLogField n m).contDiffAt)
+    (Eventually.of_forall (P.chainLogField_zero n))⟩
+  · refine .of_forall fun m _ ↦ ?_
+    filter_upwards [P.eventually_nhds_towerConfig_chainLandauConfig_eq_expField n m] with B hB
     rw [levelGammaOperator_eq_configFamily, configFamily, hB]
     rfl
   · exact .of_forall fun m _ ↦ (P.analyticAt_bareMapFamily_levelGammaAt n m j j.is_le).contDiffAt

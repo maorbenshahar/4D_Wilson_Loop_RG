@@ -5,10 +5,10 @@ public import CoreLean.WilsonLoop.Core.BlochNormalisationTranslation
 public import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
 public import CoreLean.WilsonLoop.Core.LevelBlockFormSymbol
 public import CoreLean.WilsonLoop.Core.LevelBlockFormVertices
+public import CoreLean.WilsonLoop.Core.LevelCurrentTermVertices
 public import CoreLean.WilsonLoop.Core.LevelFormOperatorsAnalytic
 public import CoreLean.WilsonLoop.Core.LevelGaugeFormSymbol
-public import CoreLean.WilsonLoop.Core.StencilBlochVertices
-public import CoreLean.WilsonLoop.Core.TowerChartAffine
+public import CoreLean.WilsonLoop.Core.LevelGaugeFormVertices
 public import CoreLean.WilsonLoop.Core.TranslatedDataOperators
 public import CoreLean.WilsonLoop.Core.UnitDataTranslate
 
@@ -27,7 +27,7 @@ each of the three terms of `eq:unit-form`, hence for their sum `β` and for the 
 
 For each term it splits along the seams of a Bloch vertex family
 (`ZeroCouplingSetting.IsLevelBlochForm.of_isLiftTranslationCovariantForm`, the assembly
-`ZeroCouplingSetting.isBlochVertexFamilyAlong_bareMapFamily` shared with the map `C` of the star
+`ZeroCouplingSetting.isBlochVertexFamilyOn_bareMapFamily` shared with the map `C` of the star
 bonds):
 * the covariance: the term is carried by the lifts of the translations of `T^{(n+1)}` on the data
   of the torus (`IsLiftTranslationCovariantForm`), so its operator is covariant at the gauge fields
@@ -60,6 +60,8 @@ bonds):
   covariant at the gauge fields (`reFormL2Operator_comp_bondTranslationRep`).
 * `ZeroCouplingSetting.HasLevelFormFibreSymbol.of_hasFibreSymbol`: a continuous periodic symbol of
   the fibres of `M_β(1)` is a fibre symbol at `0`.
+* `ZeroCouplingSetting.HasLevelFormVertexSymbols.of_eventuallyEq`: the symbols of the vertices from
+  a family equal to the bare operators near `0`; each of the three terms is an instance.
 * `ZeroCouplingSetting.IsLevelBlochForm.add`, `sub`, `const_smul`, `flip`, `congr`,
   `of_isLiftTranslationCovariantForm`.
 * `ZeroCouplingSetting.hasLevelFormFibreSymbol_unitFormBlock`: the fibre symbol of the first term
@@ -74,10 +76,6 @@ bonds):
 * `ZeroCouplingSetting.eventually_isLevelBlochForm_unitFormBlock`, `_unitFormCurrent`,
   `_unitFormGauge`, `_unitFormSum`, `_unitForm`: the three terms, `β` and `Δ`.
 
-## The gaps (sorried)
-
-* The symbols of the vertices of the three terms.
-
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets", "Symbols"),
@@ -89,6 +87,7 @@ bonds):
 @[expose] public section
 
 open Filter Representation
+open scoped Topology
 
 noncomputable section
 
@@ -220,7 +219,7 @@ open scoped TowerAction LevelAction LinearMap.ModuleTopology
 variable {L : ℕ} (P : ZeroCouplingSetting G L)
 
 /-- The real form `PiLp 2 (D → 𝔤)` of the `𝔤^c`-valued functions on `D`. -/
-local notation "cellForm" D =>
+local notation "cellForm " D:max =>
   RealForm.piLp (fun _ : D ↦ LieSpace.realForm G.lieInput_of_compactSpace) 2
 
 /-- The complexified Lie algebra `𝔤^c`, the values of the complex fields. -/
@@ -329,7 +328,9 @@ variable {P β} {β' : UnitFormData.FormFamily N}
 
 /-- **A continuous periodic symbol of the fibres of `M_β(1)` is a fibre symbol at `0`**
 (Supplement `S-sec:symbols`, "Symbols"): the value at `0` of the bare family of `M_β` is `M_β(1)`
-(`HasFibreSymbol.isTorusSymbolAlong_bareMapFamily_zero`). -/
+(`bareMapFamily_zero`), and the fibres of an operator along the chain with a continuous periodic
+symbol are those of a torus symbol near `0`
+(`HasFibreSymbol.isTorusSymbolAlong_of_continuousOn`). -/
 theorem HasLevelFormFibreSymbol.of_hasFibreSymbol
     (h : ∀ n : ℕ, ∀ j : Fin (n + 1), ∃ g : EuclideanSpace ℝ (Fin 4) →
         Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ),
@@ -340,10 +341,34 @@ theorem HasLevelFormFibreSymbol.of_hasFibreSymbol
           (P.levelReFormOperatorAt β n m j j.is_le 1)) g) :
     P.HasLevelFormFibreSymbol β := fun n j ↦ by
   obtain ⟨g, hg, hgp, hs⟩ := h n j
-  simp only [← RealForm.extendHom_self] at hs
-  exact ⟨g, hs.isTorusSymbolAlong_bareMapFamily_zero _ hg hgp⟩
+  refine ⟨g, (hs.isTorusSymbolAlong_of_continuousOn hgp {0} hg.continuousOn).congr
+    (fun m _ _ ↦ ?_) fun _ _ ↦ rfl⟩
+  rw [bareMapFamily_zero, LinearMap.coe_toContinuousLinearMap, RealForm.extendHom_self]
 
-/-- **The assembly** (`isBlochVertexFamilyAlong_bareMapFamily`): a form carried by the lifts of
+/-- **The symbols of the vertices depend on the bare operators near `0` only**
+(`S-eq:vertex-symbols`): if the bare operators of `β` are near `z = 0` those of a family whose
+vertices have symbols, the vertices of `M_β` have these symbols. -/
+theorem HasLevelFormVertexSymbols.of_eventuallyEq
+    {A : ∀ (n : ℕ) (j : Fin (n + 1)) (m : ℕ),
+      (Fin 4 × Site (P.levelSize n m 0) → LieSpace G.lieInput_of_compactSpace) →
+        LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelFineSize n m j)) →L[ℝ]
+          LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelFineSize n m j))}
+    (he : ∀ (n : ℕ) (j : Fin (n + 1)) (m : ℕ),
+      bareMapFamily G.lieInput_of_compactSpace (P.levelReFormOperatorAt β n m j j.is_le) =ᶠ[𝓝 0]
+        A n j m)
+    (h : ∀ n (j : Fin (n + 1)), ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
+      HasBlochVertexSymbolsAlong atTop (fun m ↦ P.levelBondChart n m j j.is_le)
+        (fun m ↦ P.levelBondChart n m j j.is_le)
+        (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ cellForm (Fin 4 × Site (P.levelFineSize n m j)))
+        (fun m ↦ cellForm (Fin 4 × Site (P.levelFineSize n m j)))
+        (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦ 𝔤ᵣ)
+        (fun m _ ↦ A n j m) s.g₁ s.g₁' s.g₁₀ s.g₂) :
+    P.HasLevelFormVertexSymbols β := fun n j ↦
+  let ⟨s, hs⟩ := h n j
+  ⟨s, hs.congr_of_eventuallyEq (.of_forall fun m _ ↦ he n j m)⟩
+
+/-- **The assembly** (`isBlochVertexFamilyOn_bareMapFamily`): a form carried by the lifts of
 the translations (`levelReFormOperatorAt_translate`), whose bare operators are of class `C²` at
 `0`, with a fibre symbol at `0` and symbols of their vertices, has Bloch vertex families of bare
 operators. -/
@@ -353,7 +378,7 @@ theorem IsLevelBlochForm.of_isLiftTranslationCovariantForm (hT : IsLiftTranslati
   intro n j
   obtain ⟨f₀, hf₀⟩ := h₀ n j
   obtain ⟨t, ht⟩ := h n j
-  exact ⟨⟨f₀, t.g₁, t.g₁', t.g₁₀, t.g₂⟩, P.isBlochVertexFamilyAlong_bareMapFamily
+  exact ⟨⟨f₀, t.g₁, t.g₁', t.g₁₀, t.g₂⟩, P.isBlochVertexFamilyOn_bareMapFamily
     (fun m ↦ isComplexification_bondTranslationRep (P.levelFineSiteHom n m j) _)
     (fun m ↦ isComplexification_bondTranslationRep (P.levelFineSiteHom n m j) _)
     (fun m ↦ P.levelReFormOperatorAt_translate hT n m j j.is_le) (hC n j) hf₀ ht⟩
@@ -474,49 +499,44 @@ The identity contributes no vertices.
 The inverse rule uses the Bloch families of the old sequence, the average
 and the fine Green operator. The latter reduces to the three terms of
 Supplement `S-eq:g-one-inverse`
-(`eventually_exists_isBlochVertexFamilyAlong_bareLevelG1Inverse`). -/
+(`eventually_hasFineBondBlochFibres_bareLevelG1Inverse`). -/
 theorem eventually_hasLevelFormVertexSymbols_unitFormBlock [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, P.HasLevelFormVertexSymbols (unitFormBlock G.lieInput_of_compactSpace) := by
   filter_upwards [eventually_bareLayerProduct_eq_and_adjoint_inverse,
-    eventually_exists_isBlochVertexFamilyAlong_inverse_bareLayerProduct] with P he h n j
-  obtain ⟨s, hs⟩ := h n j
-  refine ⟨s.adjoint 𝔤ᵣ 𝔤ᵣ 𝔤ᵣ,
-    (hs.adjoint.hasBlochVertexSymbols.add_const (fun _ _ ↦ -1)).congr_of_eventuallyEq ?_⟩
-  exact .of_forall fun m _ ↦ (he n m j j.is_le).mono fun _ h ↦ h.2.symm
+    eventually_exists_isBlochVertexFamilyAlong_inverse_bareLayerProduct] with P he h
+  exact .of_eventuallyEq (fun n j m ↦ (he n m j j.is_le).mono fun _ h ↦ h.2.symm) fun n j ↦
+    let ⟨s, hs⟩ := h n j
+    ⟨s.adjoint 𝔤ᵣ 𝔤ᵣ 𝔤ᵣ, hs.adjoint.hasBlochVertexSymbols.add_const (fun _ _ ↦ -1)⟩
 
 /-- **The symbols of the vertices of the second term** (Supplement `S-sec:symbols`, "Symbols",
-`S-eq:vertex-symbols`; Core `eq:unit-form`).
-
-**Sorried.**  The planned proof: the polar form of `C̃^{(2)}`, the map `h` and the current `𝐉` are
-local in the configuration, decimated bond-local stencils read in the affine charts of the tower
-(`towerBondChart_isAffineIntOver`,
-`hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil`), and `H₁` is an operator of
-the old sequence built from the inverse `G₁` as in the first term; the composites follow the
-Leibniz rule (`IsBlochVertexFamilyAlong.comp`). -/
+`S-eq:vertex-symbols`; Core `eq:unit-form`): near the trivial field its operator is
+`levelCurrentTermAt` at `H₁(V)` and `J(V)` (`eventually_levelReFormOperatorAt_unitFormCurrent`), so
+they are those of `eventually_exists_isBlochFibreFamilyAlong_bareLevelCurrentTerm`. -/
 theorem eventually_hasLevelFormVertexSymbols_unitFormCurrent [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L,
       P.HasLevelFormVertexSymbols (unitFormCurrent G.lieInput_of_compactSpace) := by
-  have _ := @towerBondChart_isAffineIntOver
-  have _ := @hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil.{0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @IsBlochVertexFamilyAlong.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  sorry
+  filter_upwards [eventually_exists_isBlochFibreFamilyAlong_bareLevelCurrentTerm,
+    eventually_levelReFormOperatorAt_unitFormCurrent] with P h he
+  exact .of_eventuallyEq (fun n j m ↦ (he n m j j.is_le).mono fun _ hz ↦
+    congrArg LinearMap.toContinuousLinearMap hz) fun n j ↦
+      let ⟨s, hs⟩ := h n j j.is_le
+      ⟨s, hs.isBlochVertexFamilyAlong.hasBlochVertexSymbols⟩
 
 /-- **The symbols of the vertices of the gauge-fixing term** (Supplement `S-sec:symbols`,
 "Symbols", `S-eq:vertex-symbols`; Core `eq:unit-gauge-fixing`).
 
-**Sorried.**  The planned proof: `𝐆^{(2)}` is a sum over the sites `y` of `T^{(j+1)}` of the
-squares of the transports `B̃(y, x)` along the paths of the blocks, a decimated bond-local stencil
-in the configuration with analytic coefficients, read in the affine charts of the tower
-(`towerBondChart_isAffineIntOver`), so its vertices have the symbols of the stencil
-(`hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil`). -/
+The operator is `Aᵀ A` near `z = 0`, with the gauge-fixing map `A` at the average of the level
+(`bareMapFamily_unitFormGauge_eventuallyEq`), which is a Bloch vertex family
+(`exists_isBlochFibreFamilyAlong_bareLevelGaugeFixingMap`); the rules for transposes and products
+apply.  It holds for every setting. -/
 theorem eventually_hasLevelFormVertexSymbols_unitFormGauge [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L,
-      P.HasLevelFormVertexSymbols unitFormGauge := by
-  have _ := @towerBondChart_isAffineIntOver
-  have _ := @hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil.{0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0}
-  sorry
+      P.HasLevelFormVertexSymbols unitFormGauge :=
+  .of_forall fun P ↦ .of_eventuallyEq
+    (fun n j m ↦ P.bareMapFamily_unitFormGauge_eventuallyEq n m j j.is_le) fun n j ↦
+      let ⟨_, h⟩ := P.exists_isBlochFibreFamilyAlong_bareLevelGaugeFixingMap n j j.is_le
+      let h' := h.isBlochVertexFamilyAlong
+      ⟨_, (h'.adjoint.comp h').hasBlochVertexSymbols⟩
 
 /-- **The first term `⟨B, ((Q G₁ Q^*)⁻¹ - 𝖺) B'⟩` of `Δ^{(j)}` gives Bloch vertex families**
 (Core `eq:unit-form`, `thm:unit-lattice`(iii), (iv); Supplement `S-sec:symbols`, "Symbols",

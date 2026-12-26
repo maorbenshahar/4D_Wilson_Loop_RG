@@ -5,7 +5,6 @@ public import CoreLean.WilsonLoop.Core.LandauMinimiserReal
 public import CoreLean.WilsonLoop.Core.LevelDeltaPiVertices
 public import CoreLean.WilsonLoop.Core.LevelLandauInvertible
 public import CoreLean.WilsonLoop.Core.LevelSecondCorrection
-public import CoreLean.WilsonLoop.Core.LevelSecondOrderVertices
 
 /-!
 # The second correction `Δ^{(2)}_π` of a level at the current of the configuration
@@ -27,14 +26,11 @@ of `V`.  The minimiser and the current both vary with the configuration.
 * `ZeroCouplingSetting.levelGpiInverseAt_one`, `ZeroCouplingSetting.levelMinimiserAt_one`: at the
   trivial configuration they are the Landau operator of the level and its minimiser
   `levelMinimiserOne`.
+* `ZeroCouplingSetting.levelUnitDataAt_pair_J`: the current of the pair of a level.
 * `ZeroCouplingSetting.Hpi_levelUnitDataAt_valL2`: `H` of the pair on the `𝔤`-valued functions.
 * `ZeroCouplingSetting.compressForm1L2_delta2pi_levelUnitDataAt`: **the real compression of
   `Δ^{(2)}_π`**; `ZeroCouplingSetting.eventually_bareLevelDelta2pi_eventuallyEq`: the bare
   families agree near the zero field, in the regime.
-* `ZeroCouplingSetting.eventually_hasFineBondBlochFamily_bareLevelDelta2`: the vertices of
-  `Δ^{(2)}(V, J(V))`.  **Sorried.**
-* `ZeroCouplingSetting.eventually_hasFineBondBlochFamily_bareLevelDelta2pi`: the vertices of
-  `Δ^{(2)}_π`, from them.
 
 ## References
 
@@ -73,6 +69,33 @@ def levelGpiInverseAt :
   compressForm1L2 h𝔤 ((DA (P.levelSeq n m j hj) h𝔤 (P.levelUnitDataAt n m j hj V).pair -
     DeltaPi (P.levelSeq n m j hj) h𝔤 (P.levelUnitDataAt n m j hj V).pair).restrictScalars ℝ)
 
+/-- **The real compression of `Δ_𝖺` of the pair of a level** (Core `def:operators`(iv)) is that of
+the operator `Δ_𝖺(V)` of the old sequence, the `1`-forms read through the currying. -/
+theorem compressForm1L2_dA_levelUnitDataAt :
+    compressForm1L2 h𝔤 ((DA (P.levelSeq n m j hj) h𝔤
+        (P.levelUnitDataAt n m j hj V).pair).restrictScalars ℝ) =
+      compressL2 h𝔤 (((LinearEquiv.curry ℂ (Matrix (Fin N) (Fin N) ℂ) (Fin 4)
+        (Site (P.levelSize n m 0))).symm.conj (DeltaA (P.levelSeq n m j hj) h𝔤 (Average.InBall P.r)
+          Average.logU V 1 Set.univ (aC_ne _))).restrictScalars ℝ) := by
+  simp only [levelUnitDataAt, levelUnitData_pair, pairData, Config.cast_cast]
+  exact congrArg (fun U : Config N (P.levelSize n m 0) ↦ compressL2 h𝔤
+    (((LinearEquiv.curry ℂ (Matrix (Fin N) (Fin N) ℂ) (Fin 4)
+      (Site (P.levelSize n m 0))).symm.conj (DeltaA (P.levelSeq n m j hj) h𝔤
+        (Average.InBall P.r) Average.logU U 1 Set.univ (aC_ne _))).restrictScalars ℝ))
+    (Config.cast_rfl V)
+
+/-- **`G_π⁻¹ = Δ_𝖺 - Δ'_π`** on the real compressions (Core `def:landau-operators`(ii)). -/
+theorem levelGpiInverseAt_eq_sub :
+    P.levelGpiInverseAt n m j hj V =
+      compressL2 h𝔤 (((LinearEquiv.curry ℂ (Matrix (Fin N) (Fin N) ℂ) (Fin 4)
+        (Site (P.levelSize n m 0))).symm.conj (DeltaA (P.levelSeq n m j hj) h𝔤 (Average.InBall P.r)
+          Average.logU V 1 Set.univ (aC_ne _))).restrictScalars ℝ) -
+        (compressForm1L2 h𝔤 ((DeltaPi (P.levelSeq n m j hj) h𝔤
+          (P.levelUnitDataAt n m j hj V).pair).restrictScalars ℝ) :
+          Module.End ℝ (LieSpace.L2 h𝔤 (Fin 4 × Site (P.levelSize n m 0)))) := by
+  rw [← compressForm1L2_dA_levelUnitDataAt, levelGpiInverseAt, LinearMap.restrictScalars_sub]
+  exact compressForm1L2_sub h𝔤 _ _
+
 /-- **The operator `H = G_π Q^* (Q G_π Q^*)⁻¹` of the level `j`** (Core `def:landau-operators`(ii))
 at the pair `(V, J(V))`, from the fields on the bonds of the level to the fine `1`-forms: the
 minimiser of the form of `Δ_𝖺 - Δ'_π` with a given average. -/
@@ -106,21 +129,35 @@ theorem levelMinimiserAt_one :
 
 end Def
 
+/-- The configurations `exp(iz)`, read on the lattice of the data of a level, tend to `1`. -/
+theorem tendsto_cast_toConfig_expField (n m : ℕ) :
+    Tendsto (fun z ↦ (expField h𝔤 1 z).toConfig.cast (P.chainScales n m).size_eq_nn.symm)
+      (𝓝 0) (𝓝 1) := by
+  refine ((Config.continuous_cast _).comp (GField.continuous_toConfig.comp
+    (continuous_expField h𝔤 1))).tendsto' 0 1 ?_
+  rw [Function.comp_apply, Function.comp_apply, expField_zero, GField.toConfig_one,
+    Config.cast_one]
+
+/-- The current of the pair of a level at `V` is the current `J(V)` at the spacing `a₀`. -/
+theorem levelUnitDataAt_pair_J (n m j : ℕ) (hj : j ≤ n) (V : Config N (P.levelSize n m 0)) :
+    (P.levelUnitDataAt n m j hj V).pair.J =
+      current ((P.chainScales n m).spacing 0 : ℂ) h𝔤 V := by
+  have h : (P.levelUnitDataAt n m j hj V).pair.J =
+      current (aC _) h𝔤 (P.levelUnitDataAt n m j hj V).pair.U :=
+    DomainSeq.stepData_J_current h𝔤 (P.levelTorus n m j hj) P.r (Nat.succ_le_succ hj) _
+  rw [h, P.levelUnitDataAt_pair_U n m j hj V]
+  exact congrArg (fun a : ℝ ↦ current (a : ℂ) h𝔤 V) (P.a0_levelSeq n m j hj)
+
 /-- **The inner inverses of Core `def:landau-operators` exist near the trivial configuration**
 (`PairConcrete.Data.InnerLandauInvertible`) at the pairs `(exp(iz), J(exp(iz)))` of a level, on
 every torus of the chain. -/
 theorem eventually_innerLandauInvertible_levelUnitDataAt_expField (n m j : ℕ) (hj : j ≤ n) :
     ∀ᶠ z in 𝓝 0, (P.levelUnitDataAt n m j hj (expField h𝔤 1 z).toConfig).pair.InnerLandauInvertible
       (S := P.levelSeq n m j hj) h𝔤 := by
-  have ht : Tendsto (fun z ↦ (expField h𝔤 1 z).toConfig.cast (P.chainScales n m).size_eq_nn.symm)
-      (𝓝 0) (𝓝 1) := by
-    refine ((Config.continuous_cast _).comp (GField.continuous_toConfig.comp
-      (continuous_expField h𝔤 1))).tendsto' 0 1 ?_
-    rw [Function.comp_apply, Function.comp_apply, expField_zero, GField.toConfig_one,
-      Config.cast_one]
   have hin := P.innerLandauInvertible_levelUnitData_one n m j hj
   rw [levelUnitData_one_pair] at hin
-  exact (P.inputsTendsto_levelUnitData_pair n m j hj ht).eventually_innerLandauInvertible _ hin
+  exact (P.inputsTendsto_levelUnitData_pair n m j hj
+    (P.tendsto_cast_toConfig_expField n m)).eventually_innerLandauInvertible _ hin
 
 section Level
 
@@ -160,11 +197,8 @@ theorem compressForm1L2_delta2pi_levelUnitDataAt [ConnectedSpace G.carrier]
         P.levelDelta2At n m j hj V ∘ₗ P.levelPcalAt n m j hj V := by
   let d : PairConcrete.Data (P.levelSeq n m j hj) N := (P.levelUnitDataAt n m j hj V).pair
   have hU : d.U = V := P.levelUnitDataAt_pair_U n m j hj V
-  have hJ : d.J = current ((P.chainScales n m).spacing 0 : ℂ) h𝔤 V := by
-    have h : d.J = current (aC _) h𝔤 d.U := DomainSeq.stepData_J_current h𝔤
-      (P.levelTorus n m j hj) P.r (Nat.succ_le_succ hj) _
-    rw [h, hU]
-    exact congrArg (fun a : ℝ ↦ current (a : ℂ) h𝔤 V) (P.a0_levelSeq n m j hj)
+  have hJ : d.J = current ((P.chainScales n m).spacing 0 : ℂ) h𝔤 V :=
+    P.levelUnitDataAt_pair_J n m j hj V
   have hJr μ x : d.J μ x ∈ G.lie := by
     rw [hJ]
     exact current_mem_lie_of_isGField h𝔤 (by simp) hV μ x
@@ -197,45 +231,5 @@ theorem eventually_bareLevelDelta2pi_eventuallyEq [ConnectedSpace G.carrier] :
   filter_upwards [h n m j hj, P.eventually_innerLandauInvertible_levelUnitDataAt_expField n m j hj]
     with z hz hK hV hT
   exact P.compressForm1L2_delta2pi_levelUnitDataAt hj hV hT hz.1 hz.2 hK
-
-/-! ### The families -/
-
-/-- **The vertices of `Δ^{(2)}(V, J(V))`** of the old sequence of the level `j` (Core
-`def:landau-operators`(iii); Supplement `S-prop:current-terms`(d), "Regular factors",
-`S-eq:vertex-symbols`).  **Sorried.**  The vertices in a free field `w` in place of `H(V)ᵀ J(V)` are
-known (`levelSecondOrderFamily`), and the field is `w(V) = H(V)ᵀ J(V)`, which vanishes at `V = 1`.
-Its second derivative at the Bloch waves of `-q` and `q` reads the vertices of `H` at the labels
-`q' = q`, so the symbols of the families `Δ_𝖺`, `Δ'_π` and `Q` are needed at every pair of
-labels. -/
-theorem eventually_hasFineBondBlochFamily_bareLevelDelta2 [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n,
-      P.HasFineBondBlochFamily n fun m ↦ bareMapFamily h𝔤 (P.levelDelta2At n m j hj) := by
-  -- Planned use: the operators `S(e^{iz}, w)`, which give `Δ^{(2)}`, are a family in `(z, w)`.
-  have _ := @exists_isBlochVertexFamilyAlong_levelSecondOrderFamily.{0, 0}
-  -- At `V = 1` the operator `H` is `levelMinimiserOne`, for the pair and for `levelMinimiserAt`; it
-  -- has a symbol on the whole torus, with which `Δ^{(2)}_H(1, c)` is a family in a free
-  -- current `c`.
-  have _ := @Hpi_levelUnitData_one_valL2
-  have _ := @levelMinimiserAt_one
-  have _ := @exists_hasFibreSymbol_levelMinimiserOne
-  have _ := @exists_isBondBondFamily_levelSecondCorrection_one
-  -- Missing: the field `w = H(V)ᵀ J(V)` as a function of `V`, for which the symbols of `H` are
-  -- needed at every pair of labels.
-  sorry
-
-/-- **The vertices of `Δ^{(2)}_π = 𝒫ᵀ Δ^{(2)} 𝒫`** of the old sequence of the level `j` at the pair
-`(V, J(V))` (Core `def:landau-operators`(iii); Supplement `S-prop:current-terms`(d), "Regular
-factors"), from those of `Δ^{(2)}` and `𝒫`. -/
-theorem eventually_hasFineBondBlochFamily_bareLevelDelta2pi [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n,
-      P.HasFineBondBlochFamily n fun m ↦ bareMapFamily h𝔤 fun V ↦
-        compressForm1L2 h𝔤 ((Delta2pi (P.levelSeq n m j hj) h𝔤
-          (P.levelUnitDataAt n m j hj V).pair).restrictScalars ℝ) := by
-  filter_upwards [eventually_bareLevelDelta2pi_eventuallyEq,
-    eventually_hasFineBondBlochFamily_bareLevelDelta2] with P h h₂ n j hj
-  obtain ⟨_, f₂⟩ := h₂ n j hj
-  obtain ⟨_, fP⟩ := P.hasFineBondBlochFamily_bareLevelPcal n j hj
-  refine HasFineBondBlochFamily.congr ⟨_, fP.adjoint.comp (f₂.comp fP)⟩
-    (.of_forall fun m ↦ (h n m j hj).symm)
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting
