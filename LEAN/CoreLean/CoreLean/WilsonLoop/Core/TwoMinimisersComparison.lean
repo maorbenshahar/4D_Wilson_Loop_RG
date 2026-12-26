@@ -36,6 +36,7 @@ theorem.  The part (i) is `isRegularData_averages` (`Core/AveragesRegularData.le
 
 ## Main statements
 
+* `MinimiserConstants.TwoMinimisersComparison.mono`: the lemma at weaker numbers.
 * `MinimiserConstants.eventually_exists_twoMinimisersComparison`: the numbers of the lemma exist
   (`sorry`: the maintainers' area).
 
@@ -56,8 +57,10 @@ theorem.  The part (i) is `isRegularData_averages` (`Core/AveragesRegularData.le
   `LocalisedBackgroundConstants`, and claimed to exist, as `IsLocalisedBackgroundConstants` is
   (`MinimiserConstants.IsMinimalOrbit.exists_isLocalisedBackgroundConstants`); the claim names one
   threshold `a_∘` for this lemma and for `lem:localised-background`, as the Core does ("the
-  threshold of this lemma and of `lem:localised-background`").  The numbers `Q` and `Kd` do not
-  depend on the block size `M_c`, the rate `δ₂` being that of `thm:background-field`.
+  threshold of this lemma and of `lem:localised-background`").  As in the Core, `Q` may depend on
+  the block size `M_c`; the numbers `Kd` and the rate `δ₂` of `thm:background-field` do not.
+  The interface is monotone in the numbers (`TwoMinimisersComparison.mono`), so that numbers of
+  the maintainers' theorem can be enlarged to those of `lem:localised-background`.
 * **The plaquettes** are measured by `plaqDev` and in the units `(a_j/a_0)² = L^{2j}` of
   `Label.LayerPlaquettesLE`; the configurations on `W` are continued off `W` by the datum `V₀`, as
   the backgrounds of the labels are (`Label.backgroundField`).
@@ -103,7 +106,10 @@ separation `R ≥ 27` which fits `K`, and `W` a support of it.  Let `U₁`, `U�
 `W` which are critical in `𝔘_W(a^v_0)` for data `V₁`, `V₂`, where `V₁` is regular with the constant
 `ε_⋆` (`MinimiserConstants.εStar`) and `V₂ = e^{iB} V₁` on the bonds of the layers in `W`, for a
 function `B` on the bonds with values in `𝔤` with `‖B‖_∞ ≤ b₁` on the bonds of the layers off a set
-`S₂` and `‖B‖_∞ ≤ b₂` on those of `S₂`, `b₁ + b₂ ≤ 8 C_s B₃ a_∘` (`a_∘ = Q.aCirc`).  Let `p` be a
+`S₂` and `‖B‖_∞ ≤ b₂` on those of `S₂`, `b₁, b₂ ≥ 0`, `b₁ + b₂ ≤ 8 C_s B₃ a_∘` (`a_∘ = Q.aCirc`).
+The Core's `b₁`, `b₂` are bounds of norms, nonnegative; without the sign the statement would be
+false when `S₂` holds all the bonds of the layers (or none), with `B = 0` and `b₁ < 0` (or
+`b₂ < 0`).  Let `p` be a
 plaquette with its corners in `W` and in cells of points `y` of the layers of indices at least `j`,
 with `(a_j/a_0)² |U₁(∂p) - 1| ≤ c_p`, and let `d` be at most the weighted distance from the points
 `y` (the centres of the blocks of the corners, `SmallFieldBlocks.bc`) to the ends of the bonds of
@@ -121,7 +127,7 @@ def TwoMinimisersComparison (K : MinimiserConstants G r L) (hr : G.IsLogRadius r
       IsCritical hr D W.sites hG K.a₀v V₁ U₁ → IsCritical hr D W.sites hG K.a₀v V₂ U₂ →
       IsRegularData hr D W.sites V₁ (K.εStar Kd eMc) →
       ∀ (B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG)
-        (S₂ : (j : ℕ) → Set (Fin 4 × Site (S.cellNum j))) (b₁ b₂ : ℝ),
+        (S₂ : (j : ℕ) → Set (Fin 4 × Site (S.cellNum j))) (b₁ b₂ : ℝ), 0 ≤ b₁ → 0 ≤ b₂ →
         V₂.EqOnLayers D W.sites (Data.expMul hG B V₁) →
         (∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∉ S₂ i → ‖LieSpace.val (B i b)‖ ≤ b₁) →
         (∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ S₂ i → ‖LieSpace.val (B i b)‖ ≤ b₂) →
@@ -137,11 +143,42 @@ def TwoMinimisersComparison (K : MinimiserConstants G r L) (hr : G.IsLogRadius r
             ((S.L : ℝ) ^ j) ^ 2 * plaqDev (U₁.extend V₁.background) (x, μ, ν) +
               10 * Q.Cc * (b₁ + Real.exp (-(Q.δ₂ / 2 * d)) * b₂)
 
+/-- **`lem:two-minimisers`(ii) at weaker numbers**: a larger `C_c`, a smaller room `C_s a_∘` for
+`b₁ + b₂` and a smaller rate `δ₂`.  For the rate, (ii) is applied at the distance `max d 0`, the
+weighted distance being nonnegative, and `b₂ ≥ 0`. -/
+theorem TwoMinimisersComparison.mono {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
+    {hG : G.LieInput} {eMc : ℕ} {Kd : BackgroundFieldNumbers} {Q Q' : LocalisedBackgroundConstants}
+    (h : K.TwoMinimisersComparison hr hG eMc Kd Q) (hCc : Q.Cc ≤ Q'.Cc)
+    (ha : Q'.Cs * Q'.aCirc ≤ Q.Cs * Q.aCirc) (hδ : Q'.δ₂ ≤ Q.δ₂) :
+    K.TwoMinimisersComparison hr hG eMc Kd Q' := by
+  intro S e he R _ D heM₁ W hD heMc hR V₁ V₂ U₁ U₂ hU₁ hU₂ hV₁ B S₂ b₁ b₂ hb₁ hb₂ hEq hB₁ hB₂
+    hsum j x μ ν d hW hj hp hd
+  have hroom : 8 * Q'.Cs * K.B₃ * Q'.aCirc ≤ 8 * Q.Cs * K.B₃ * Q.aCirc := by
+    nlinarith [mul_le_mul_of_nonneg_left ha (mul_nonneg (by norm_num : (0 : ℝ) ≤ 8) K.B₃_nonneg)]
+  refine (h W hD heMc hR hU₁ hU₂ hV₁ B S₂ b₁ b₂ hb₁ hb₂ hEq hB₁ hB₂ (hsum.trans hroom) j x μ ν
+    (max d 0) hW hj hp fun z hz i hi b hb hbS y hy ↦
+      max_le (hd z hz i hi b hb hbS y hy) (D.siteDist_nonneg _ _)).trans ?_
+  have hexp : Real.exp (-(Q.δ₂ / 2 * max d 0)) ≤ Real.exp (-(Q'.δ₂ / 2 * d)) := by
+    refine Real.exp_le_exp.2 (neg_le_neg ?_)
+    have h₁ : Q'.δ₂ * d ≤ Q'.δ₂ * max d 0 :=
+      mul_le_mul_of_nonneg_left (le_max_left _ _) Q'.δ₂_pos.le
+    have h₂ : Q'.δ₂ * max d 0 ≤ Q.δ₂ * max d 0 := mul_le_mul_of_nonneg_right hδ (le_max_right _ _)
+    linarith
+  have hb : 0 ≤ b₁ + Real.exp (-(Q.δ₂ / 2 * max d 0)) * b₂ := by positivity
+  have hmul : 10 * Q.Cc * (b₁ + Real.exp (-(Q.δ₂ / 2 * max d 0)) * b₂) ≤
+      10 * Q'.Cc * (b₁ + Real.exp (-(Q'.δ₂ / 2 * d)) * b₂) :=
+    mul_le_mul (by linarith) (by gcongr) hb (by linarith [Q.Cc_nonneg])
+  linarith
+
 /-- **The numbers of `lem:two-minimisers`(ii)** (Core): for a compact connected group, the numbers
-`K` of `thm:minimiser` beyond some thresholds have numbers `Kd` of `thm:background-field` and
-numbers `Q` of `lem:localised-background` with which (ii) holds
-(`TwoMinimisersComparison`), and `lem:localised-background` with them
-(`IsLocalisedBackgroundConstants`), for every block size `M_c = L^{eMc}` beyond a bound.
+`K` of `thm:minimiser` beyond some thresholds have numbers `Kd` of `thm:background-field` and a
+rate `δ₂`, and for every block size `M_c = L^{eMc}` beyond a bound numbers `Q` of
+`lem:localised-background` with the rate `δ₂`, with which (ii) holds (`TwoMinimisersComparison`),
+and `lem:localised-background` with them (`IsLocalisedBackgroundConstants`).  As in the Core, the
+threshold `a_∘` and the numbers `C_c`, `C_s` may depend on `M_c` (`eq:a-star` has the entries
+`ε_⋆/L²` and `C_d ε_⋆`, with `ε_⋆` decreasing in `M_c`); the rate `δ₂` of `thm:background-field`
+does not, and is fixed before `M_c`, which `lem:step-plaquettes` needs for its condition
+`32 log L ≤ 27 δ₂ M_c`.
 
 `sorry`: the maintainers' area (H1): stated here as the interface the history induction uses; to be
 replaced by their theorem.  The Core's proof: by `thm:minimiser`(ii) on the support `W`, `U₁` is in
@@ -153,9 +190,10 @@ with `C_c`, and `lem:plaquette-fields` bounds the change of the plaquette by `C_
 below the threshold `c_p`. -/
 theorem eventually_exists_twoMinimisersComparison [ConnectedSpace G.carrier]
     (hr : G.IsLogRadius r) (hG : G.LieInput) :
-    ∀ᶠ K in orbitRegime L hr hG, ∃ (Kd : BackgroundFieldNumbers) (Q : LocalisedBackgroundConstants),
-      ∀ᶠ eMc in Filter.atTop, K.IsLocalisedBackgroundConstants hr hG eMc Q ∧
-        K.TwoMinimisersComparison hr hG eMc Kd Q := by
+    ∀ᶠ K in orbitRegime L hr hG, ∃ (Kd : BackgroundFieldNumbers) (δ₂ : ℝ),
+      ∀ᶠ eMc in Filter.atTop, ∃ Q : LocalisedBackgroundConstants, Q.δ₂ = δ₂ ∧
+        K.IsLocalisedBackgroundConstants hr hG eMc Q ∧
+          K.TwoMinimisersComparison hr hG eMc Kd Q := by
   sorry
 
 end MinimiserConstants

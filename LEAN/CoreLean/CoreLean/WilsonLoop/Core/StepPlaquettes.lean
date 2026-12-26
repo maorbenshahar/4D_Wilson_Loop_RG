@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.StepPlaquettesArith
 public import CoreLean.WilsonLoop.Core.BondDeviationNorm
 public import CoreLean.WilsonLoop.Core.SequenceSpacingDistance
 public import CoreLean.WilsonLoop.Core.TreatedCoupling
@@ -31,6 +32,8 @@ distance.
 * `MinimiserConstants.TwoMinimisersComparison.stepPlaquettes`: **`lem:step-plaquettes`** for two
   critical configurations of one sequence whose data differ on a set `𝒪` of bonds of the layers
   with their ends in `Ω_n`, by at most `C₁₂ ε` in the deviation.
+* `Scales.exp_neg_half_mul_le_inv_pow`: `e^{-½ δ₂ RM m} ≤ L^{-16 m}`, from upstream's
+  `StepPlaquettesArith.rate`.
 * `DomainSeq.mul_sub_le_siteDist`: the weighted distance from a site of a scale at most `j + 1` to
   a site of a scale at least `n` is at least `RM (n - j - 2)` (`lem:distance`(ii)).
 
@@ -102,32 +105,29 @@ theorem mul_sub_le_siteDist {j n : ℕ} {x y : Site S.size} (hx : D.toDomSeq.sc 
 
 end DomainSeq
 
+/-- **`e^{-½ δ₂ RM m} ≤ L^{-16 m}`** (Core, the proof of `lem:step-plaquettes`): for a sequence
+with `RM ≥ 27 M_c` and the rate `32 log L ≤ 27 δ₂ M_c` (`½ δ₂ ≥ 2 δ_⋆`, `27 δ_⋆ M_c ≥ 8 log L`,
+`def:minimal-sequence`): upstream's `StepPlaquettesArith.rate` with `δ_⋆ = δ₂/4`, and
+`RM ≥ 27 M_c`. -/
+theorem Scales.exp_neg_half_mul_le_inv_pow (S : Scales) {e R eMc : ℕ} (hR : 27 ≤ R)
+    (heMc : eMc ≤ e) {δ₂ : ℝ} (hδ₂ : 0 < δ₂)
+    (hδ : 32 * Real.log S.L ≤ 27 * δ₂ * (S.L : ℝ) ^ eMc) (m : ℕ) :
+    Real.exp (-(δ₂ / 2 * ((R : ℝ) * (S.L : ℝ) ^ e * m))) ≤ ((S.L : ℝ) ^ (16 * m))⁻¹ := by
+  have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.L_pos
+  have hRM : 27 * (S.L : ℝ) ^ eMc ≤ R * (S.L : ℝ) ^ e :=
+    mul_le_mul (by exact_mod_cast hR) (pow_le_pow_right₀ hL heMc) (by positivity) (by positivity)
+  refine le_trans (Real.exp_le_exp.2 ?_)
+    (StepPlaquettesArith.rate (δ₂ := δ₂) (δs := δ₂ / 4) (Mc := (S.L : ℝ) ^ eMc) m hL
+      (by linarith) (by positivity) (by linarith))
+  have hm : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+  nlinarith [mul_le_mul_of_nonneg_right hRM (mul_nonneg hδ₂.le hm)]
+
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
 
 namespace MinimiserConstants
 
 variable {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
   {Kd : BackgroundFieldNumbers} {Q : LocalisedBackgroundConstants}
-
-/-- **`e^{-½ δ₂ RM m} ≤ L^{-16 m}`** (Core, the proof of `lem:step-plaquettes`): for a sequence
-with `RM ≥ 27 M_c` and the rate `32 log L ≤ 27 δ₂ M_c` (`½ δ₂ ≥ 2 δ_⋆`, `27 δ_⋆ M_c ≥ 8 log L`,
-`def:minimal-sequence`). -/
-theorem exp_neg_half_mul_le_inv_pow {S : Scales} {e R : ℕ} (hR : 27 ≤ R) (heMc : eMc ≤ e)
-    {δ₂ : ℝ} (hδ₂ : 0 < δ₂) (hδ : 32 * Real.log S.L ≤ 27 * δ₂ * (S.L : ℝ) ^ eMc) (m : ℕ) :
-    Real.exp (-(δ₂ / 2 * ((R : ℝ) * (S.L : ℝ) ^ e * m))) ≤ ((S.L : ℝ) ^ (16 * m))⁻¹ := by
-  have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.L_pos
-  have hL₀ : (0 : ℝ) < S.L := zero_lt_one.trans_le hL
-  have hRM : 27 * (S.L : ℝ) ^ eMc ≤ R * (S.L : ℝ) ^ e :=
-    mul_le_mul (by exact_mod_cast hR) (pow_le_pow_right₀ hL heMc) (by positivity) (by positivity)
-  have hpow : (S.L : ℝ) ^ (16 * m) = Real.exp (16 * m * Real.log S.L) := by
-    rw [← Real.exp_log (pow_pos hL₀ (16 * m)), Real.log_pow]
-    push_cast
-    ring_nf
-  rw [hpow, ← Real.exp_neg, Real.exp_le_exp, neg_le_neg_iff]
-  have hm : (0 : ℝ) ≤ m := Nat.cast_nonneg m
-  have : 16 * Real.log S.L ≤ δ₂ / 2 * (R * (S.L : ℝ) ^ e) := by
-    nlinarith [mul_le_mul_of_nonneg_left hRM hδ₂.le]
-  nlinarith [mul_le_mul_of_nonneg_right this hm]
 
 /-- **`lem:step-plaquettes` from `lem:two-minimisers`(ii)** (Core, `eq:step-plaquettes`).  Let `D`
 be a sequence with a block size `M ≥ M_c` and a separation `R ≥ 27` which fits the numbers `K`, `W`
@@ -204,9 +204,9 @@ theorem TwoMinimisersComparison.stepPlaquettes (h : K.TwoMinimisersComparison hr
       refine D.mul_sub_le_siteDist ?_ (hO i hi b hb hbO y hy)
       rw [D.bc_toDomSeq_eq_centre_cubeOf, D.sc_centre_cubeOf le_rfl]
       exact (hj z hz).2
-  have h₂ := h W hD heMc hR hU₁ hU₂ hV₁ B O 0 (4 * (C₁₂ * ε)) hEq hB₁ hB₂ (by linarith) j x μ ν _
-    hW (fun z hz ↦ (hj z hz).1) hp hdist
-  have hexp := exp_neg_half_mul_le_inv_pow hR heMc Q.δ₂_pos (hSL ▸ hδ) m
+  have h₂ := h W hD heMc hR hU₁ hU₂ hV₁ B O 0 (4 * (C₁₂ * ε)) le_rfl (by positivity) hEq hB₁ hB₂
+    (by linarith) j x μ ν _ hW (fun z hz ↦ (hj z hz).1) hp hdist
+  have hexp := S.exp_neg_half_mul_le_inv_pow hR heMc Q.δ₂_pos (hSL ▸ hδ) m
   have hCc := Q.Cc_nonneg
   have hpow : (0 : ℝ) ≤ ((S.L : ℝ) ^ (16 * m))⁻¹ := by positivity
   calc _ ≤ _ := h₂

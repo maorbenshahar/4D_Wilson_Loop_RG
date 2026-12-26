@@ -404,9 +404,9 @@ theorem MinimiserConstants.eventually_exists_isHistoryStepIncrement
           mul_le_mul_of_nonneg_left (hn.join_room_one j (hj.trans hk)) (by positivity)
       _ ≤ twoMinimisersThreshold N := hsmall
   · -- the step from `n` adds its term to the sum over the steps
+    -- `historyNumbers.ε` is `c.ε` by definition
     have e₁ : (𝔇.c.historyNumbers.ε n).toReal = (𝔇.c.ε n).toReal := rfl
-    have e₂ : S.cubeSystem.L = L := rfl
-    rw [e₁, e₂]
+    rw [e₁, S.cubeSystem_L]
     simp only [ParameterConstants.TubeSetting.historyInductionBound, historyStepSum_succ _ _ hj]
     exact le_of_eq (by ring)
   · -- the top layer: `2 B₃ ε_{n+1} ≤ B₃ ε̄_{n+1}`

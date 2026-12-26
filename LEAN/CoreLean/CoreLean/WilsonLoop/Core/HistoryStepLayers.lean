@@ -96,7 +96,10 @@ along a formation by a step from a label of the order `0`, at which `χ_1(Ω_1)`
 background `U` of the new label has `|U(∂p) - 1| ≤ b₀` at the plaquettes `p` of `W⁺` with a corner
 in the layer `0`.  In the Core `b₀ = (1 + C₃₄) ε_0`: the plaquettes of `V₀` in `Ω^∼_1` are at most
 `ε_0` (`lem:old-tests`(i)), the background of the order `0` is `V₀`, and `lem:step-plaquettes` at
-`j = 0` adds `C₃₄ ε_0`. -/
+`j = 0` adds `C₃₄ ε_0`.
+
+The order of the new label is written `0 + 1`, as in `StepIncrement` at `n = 0`, so that the two
+statements agree definitionally there (`stepIncrement_of_layers`). -/
 def FirstStepLayer (b₀ : ℝ) : Prop :=
   ∀ ⦃ℓ : Label C 0⦄ (f : ℓ.Formation) (hk : 0 < C.k) (σ : ℓ.StepChoice hk)
     (hLR : 27 < 8 * C.L * C.R (0 + 1)) (V : Data G C.toScales),
