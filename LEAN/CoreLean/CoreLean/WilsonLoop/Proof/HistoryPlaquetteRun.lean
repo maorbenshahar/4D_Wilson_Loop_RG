@@ -1,10 +1,10 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ChainMembers
+public import CoreLean.WilsonLoop.Core.FirstStepLayer
 public import CoreLean.WilsonLoop.Core.HistoryInductionSum
 public import CoreLean.WilsonLoop.Core.HistoryLayerPlaquettes
 public import CoreLean.WilsonLoop.Core.HistoryStepLayers
-public import CoreLean.WilsonLoop.Core.StepLayerIncrement
 public import CoreLean.WilsonLoop.Core.StepTopLayer
 public import CoreLean.WilsonLoop.Core.StepPlaquettes
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
@@ -50,9 +50,9 @@ This file states the proposition for the runs of the tubes, as the part (i) is s
   bounds of its layers (`HistoryNumbers.stepIncrement_of_layers`):
   `MinimiserConstants.eventually_exists_stepLayerIncrement` (the lower layers and the first step,
   `lem:step-plaquettes`: `DensityConstants.stepLayerIncrement` and
-  `DensityConstants.firstStepLayer`, `sorry`) and `MinimiserConstants.eventually_stepTopLayer`
-  (the top layer, `lem:old-tests`(ii), `DensityConstants.stepTopLayer`).  `lem:step-plaquettes` is
-  proved from `lem:two-minimisers`(ii) (`MinimiserConstants.TwoMinimisersComparison.stepPlaquettes`,
+  `DensityConstants.firstStepLayer`) and `MinimiserConstants.eventually_stepTopLayer` (the top
+  layer, `lem:old-tests`(ii), `DensityConstants.stepTopLayer`).  `lem:step-plaquettes` is proved
+  from `lem:two-minimisers`(ii) (`MinimiserConstants.TwoMinimisersComparison.stepPlaquettes`,
   `Core/StepPlaquettes.lean`).
 
 ## Implementation notes
@@ -399,7 +399,7 @@ theorem MinimiserConstants.eventually_exists_stepLayerIncrement
     exact hrate
   exact ⟨𝔇.c.stepLayerIncrement hA h₂' hrate' (fun _ hk _ ↦ hst hk) (fun _ hk _ ↦ hrG hk)
       (fun _ hk _ ↦ hsm hk),
-    𝔇.c.firstStepLayer hA h₂' hst (fun hk ↦ (hε hk).trans hcp) hrG hsm⟩
+    𝔇.c.firstStepLayer hA h₂' hrate' hst (fun hk ↦ (hε hk).trans hcp) hrG hsm⟩
 
 /-- **The top layer after a step, along the runs** (Core, the proof of `prop:history-regular`(ii),
 "the top layer", from `lem:old-tests`(ii)): for a compact group, the numbers `K` of

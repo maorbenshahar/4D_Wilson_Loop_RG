@@ -40,8 +40,6 @@ layers of the higher indices being farther away than a plaquette reaches, and in
   `V^{(n)}` of `lem:old-tests`(ii).
 * `DensityConstants.stepLayerIncrement`: the increment of the lower layers at a step from `n ≥ 1`
   (`HistoryNumbers.StepLayerIncrement`), with `C₃₄ = 40 C_c C₁₂` (`40 = 4 C_p`, `C_p = 10`).
-* `DensityConstants.firstStepLayer`: the layer `0` after the first step
-  (`HistoryNumbers.FirstStepLayer`), with the same `C₃₄` (`sorry`).
 * `Scales.bondsMeetingFamily`: the bonds of all the orders which meet a set, the set `𝖻(Ω_{n+1})`
   of `lem:step-plaquettes`.
 
@@ -268,24 +266,24 @@ variable [CompactSpace G.carrier] {r : ℝ} {P : CubeTestParams C G} {𝔱 : Tra
 
 /-- **Off `𝖻(Ω_{n+1})`, the averages of the new background are the old data** (Core, the proof of
 `lem:step-plaquettes`: "on a bond of a layer below `n`, and on a bond of the layer `Γ_n` of the new
-sequence, `V'` is the datum `V` of `U_{n+1}`, which is `V^o`"): at a step from an order `n ≥ 1`, if
-the background of the new label has the data `V` (`fieldsWithData`) and `V_n` equals `V` on the
-layer `n` of the new sequence, then at a bond of a layer of the old sequence in `W⁺` with no end in
+sequence, `V'` is the datum `V` of `U_{n+1}`, which is `V^o`"): at a step, if the background of the
+new label has the data `V` (`fieldsWithData`) and `V_n` equals `V` on the layer `n` of the new
+sequence, then at a bond of a layer of the old sequence in the set `W⁺` of the new label with no end
+in
 `Ω_{n+1}` the average of the new background is the datum of `V^o`, the data of the old label which
 equal `V` below `n` and `V_n` on the layer `n`. -/
-theorem averages_backgroundField_step_apply (hn : 1 ≤ n) {V : Data G C.toScales}
+theorem averages_backgroundField_step_apply {V : Data G C.toScales}
     (hmin : (ℓ.step σ hLR).background P 𝔱 V ∈
       fieldsWithData P.hr (ℓ.step σ hLR).toDomainSeq (ℓ.step σ hLR).supportPlus V)
     {Vn : GField G (C.cellNum n)}
     (hVn : ∀ b ∈ (ℓ.step σ hLR).toDomainSeq.layerBonds n hk.le, Vn b.1 b.2 = V n b.1 b.2)
     {i : ℕ} (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ ℓ.toDomainSeq.layerBonds i hi)
     (hbO : b ∉ C.bondsMeeting i hi ((ℓ.step σ hLR).Ω (n + 1)))
-    (h₁ : (C.cells i hi).centre b.2 ∈ ℓ.supportPlus)
-    (h₂ : (C.cells i hi).centre (b.2 + unit _ b.1) ∈ ℓ.supportPlus) :
+    (h₁ : (C.cells i hi).centre b.2 ∈ (ℓ.step σ hLR).supportPlus)
+    (h₂ : (C.cells i hi).centre (b.2 + unit _ b.1) ∈ (ℓ.step σ hLR).supportPlus) :
     Data.averages P.hr ((ℓ.step σ hLR).backgroundField P 𝔱 V) i b.1 b.2 =
       Function.update V n Vn i b.1 b.2 := by
   have hb' := ℓ.mem_layerBonds_step_of_notMem_bondsMeeting σ hLR hi hb hbO
-  rw [← ℓ.supportPlus_step_of_one_le σ hLR hn] at h₁ h₂
   rw [Data.averages_apply_of_le _ _ hi, backgroundField, hmin i hi b hb' h₁ h₂]
   rcases eq_or_ne i n with rfl | hin
   · rw [Function.update_self]
@@ -304,11 +302,11 @@ variable [NeZero N] [CompactSpace G.carrier] (H : HistoryTests C G) {n : ℕ} {�
 
 /-- **On `𝖻(Ω_{n+1})`, the average of the order `n` of the new background is `V^{(n)}`** (Core,
 the proof of `lem:step-plaquettes`: "the remaining bonds of the layer `n` of the old sequence are
-those of `𝖻(𝒪)`, on which `V' = M^n(U_{n+1}) = V^{(n)}`"): at a step from an order `n ≥ 1`, under
-the hypotheses of `eqOnBondsIn_backgroundField_step_stepMinimiser`, the background of the new label
-and `U_{n+1}` agree on `W⁺`, which contains the blocks of the bonds of `𝖻(Ω_{n+1})`, their ends
-lying in `Ω^∼_{n+1} ⊆ W⁺` (`Label.containsLayerBlocks_supportPlus`). -/
-theorem fieldAverage_backgroundField_step_eq (hn : 1 ≤ n)
+those of `𝖻(𝒪)`, on which `V' = M^n(U_{n+1}) = V^{(n)}`"): at a step, under the hypotheses of
+`eqOnBondsIn_backgroundField_step_stepMinimiser`, the background of the new label and `U_{n+1}`
+agree on the set `W⁺` of the new label, which contains the blocks of the bonds of `𝖻(Ω_{n+1})`, by
+its collar about `Ω₁ ⊇ Ω_{n+1}` (`DomainSeq.HasCollar.bondCells_subset`). -/
+theorem fieldAverage_backgroundField_step_eq
     (hV : (Data.afterStep H.cubeTest.hr n hk V Vn).EqOnLayers (ℓ.step σ hLR).toDomainSeq
       (ℓ.step σ hLR).supportPlus V)
     (hW : (ℓ.step σ hLR).toDomainSeq.HasCollar W) (hWW : (ℓ.step σ hLR).supportPlus ⊆ W)
@@ -323,15 +321,11 @@ theorem fieldAverage_backgroundField_step_eq (hn : 1 ≤ n)
         ((ℓ.step σ hLR).backgroundField H.cubeTest H.𝔱 V) b.1 b.2 =
       H.stepEvaluationField ℓ σ hLR W V Vn b.1 b.2 := by
   have heq := H.eqOnBondsIn_backgroundField_step_stepMinimiser σ hLR hV hW hWW HW HWp hreg
-  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 (ℓ.stepBonds_subset_bondsWithin σ hb)
-  have hbl : b ∈ ℓ.toDomainSeq.layerBonds n hk.le := by
-    rw [ℓ.layerBonds_self]
-    exact Scales.bondsMeeting_mono ((CubeGrid.unionSites_mono (Cubes.subset_enlarge _)).trans
-      (ℓ.unionSites_enlarge_region_subset_Ω σ)) hb
-  have hcells := ℓ.containsLayerBlocks_supportPlus n hk.le b hbl
-    (ℓ.unionSites_enlarge_subset_supportPlus σ.region h₁)
-    (ℓ.unionSites_enlarge_subset_supportPlus σ.region h₂)
-  rw [← ℓ.supportPlus_step_of_one_le σ hLR hn] at hcells
+  have hcells : C.bondCells hk.le b ⊆ (ℓ.step σ hLR).supportPlus :=
+    (ℓ.step σ hLR).hasCollar_supportPlus.bondCells_subset C.two_mul_L_le_mul_pow_eM hk.le
+      (Nat.succ_pos n) n.le_succ (by
+        change b ∈ C.bondsMeeting n hk.le ((ℓ.step σ hLR).Ω (n + 1))
+        rwa [ℓ.step_Ω_succ σ hLR])
   rw [stepEvaluationField_eq]
   exact fieldAverage_apply_congr_of_bondCells C.toScales _ hk.le b fun μ x hx hx' ↦
     heq (μ, x) (mem_bondsIn.2 ⟨hcells hx, hcells hx'⟩)
@@ -346,12 +340,11 @@ variable [NeZero N] [CompactSpace G.carrier] {O : OldTestsConstants} {H : Histor
   {heM₁ : eM₁ ≤ C.mT + C.k}
 
 /-- **`eq:step-plaquettes-data` on the background of the label of the step** (Core,
-`lem:old-tests`(ii), third assertion, with the proof of `lem:step-plaquettes`): at a step from an
-order `n ≥ 1`, under the hypotheses of `lem:old-tests`(ii) on a support `W` of the new sequence
-which contains `W⁺` and those of `HistoryTests.eqOnBondsIn_backgroundField_step_stepMinimiser`, the
-average `V'` of the order `n` of the background of the new label has
-`‖V_n(b) V'(b)⁻¹ - 1‖ ≤ C₁₂ ε_n` on `𝖻(Ω_{n+1})`, where it is `V^{(n)}`
-(`HistoryTests.fieldAverage_backgroundField_step_eq`). -/
+`lem:old-tests`(ii), third assertion, with the proof of `lem:step-plaquettes`): at a step, under
+the hypotheses of `lem:old-tests`(ii) on a support `W` of the new sequence which contains `W⁺` and
+those of `HistoryTests.eqOnBondsIn_backgroundField_step_stepMinimiser`, the average `V'` of the
+order `n` of the background of the new label has `‖V_n(b) V'(b)⁻¹ - 1‖ ≤ C₁₂ ε_n` on
+`𝖻(Ω_{n+1})`, where it is `V^{(n)}` (`HistoryTests.fieldAverage_backgroundField_step_eq`). -/
 theorem bondDeviation_backgroundField_step_le (h : O.NewBackgroundHolds H eM₁ R₂ B₃)
     (W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂) {ε B₃' : ℝ}
     (hnum : H.OldTestsNumbers O n) (hT : H.StepTestsPass ℓ σ Vn)
@@ -364,12 +357,12 @@ theorem bondDeviation_backgroundField_step_le (h : O.NewBackgroundHolds H eM₁ 
     (HWp : (ℓ.step σ hLR).toDomainSeq.MinimiserUniquenessHyp H.cubeTest.hr
       (ℓ.step σ hLR).supportPlus H.cubeTest.hG H.cubeTest.a₀v H.cubeTest.a₁v B₃')
     (hreg : IsRegularData H.cubeTest.hr (ℓ.step σ hLR).toDomainSeq W.sites
-      (Data.afterStep H.cubeTest.hr n hk V Vn) H.cubeTest.a₁v) (hn : 1 ≤ n)
+      (Data.afterStep H.cubeTest.hr n hk V Vn) H.cubeTest.a₁v)
     {b : Fin 4 × Site (C.cellNum n)} (hb : b ∈ C.stepBonds hk σ.region) :
     bondDeviation Vn (fieldAverage C.toScales H.cubeTest.hr n hk.le
         ((ℓ.step σ hLR).backgroundField H.cubeTest H.𝔱 V)) b ≤
       ENNReal.ofReal O.C₁₂ * H.ε n := by
-  rw [bondDeviation_congr rfl (H.fieldAverage_backgroundField_step_eq σ hLR hn hV (W.hasCollar hM)
+  rw [bondDeviation_congr rfl (H.fieldAverage_backgroundField_step_eq σ hLR hV (W.hasCollar hM)
     hWW HW HWp hreg hb)]
   exact h.bondDeviation_le n hk ℓ σ hLR Vn V heM₁ W ε hnum hT hO b hb
 
@@ -476,10 +469,10 @@ theorem stepLayerIncrement {O : OldTestsConstants} {δ : ℕ → ℝ} (h : c.Old
         Data.averages c.hr
           ((ℓ.step σ hLR).backgroundField c.historyTests.cubeTest c.historyTests.𝔱 V) i
           b.1 b.2 = (Function.update V n Vn) i b.1 b.2 := fun i hi b hb hb𝒪 h₁ h₂ ↦
-    ℓ.averages_backgroundField_step_apply σ hLR hn₁ ((ℓ.step σ hLR).isMinimal_background (by omega)
+    ℓ.averages_backgroundField_step_apply σ hLR ((ℓ.step σ hLR).isMinimal_background (by omega)
       c.historyTests.cubeTest c.historyTests.𝔱 Hnew ha₁ hreg₂).1.2
       (Vn := Vn) (fun b hb ↦ by rw [← hVa n hk.le b hb, Data.afterStep_self]) hi hb
-      ((hmem𝒪 hi).not.1 hb𝒪) h₁ h₂
+      ((hmem𝒪 hi).not.1 hb𝒪) (hsupp.ge h₁) (hsupp.ge h₂)
   have hdev : ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi, b ∈ 𝒪 i →
       bondDeviation ((Function.update V n Vn) i) (Data.averages c.hr
         ((ℓ.step σ hLR).backgroundField c.historyTests.cubeTest c.historyTests.𝔱 V) i) b ≤
@@ -492,7 +485,7 @@ theorem stepLayerIncrement {O : OldTestsConstants} {δ : ℕ → ℝ} (h : c.Old
       ENNReal.ofReal_mul O.C₁₂_nonneg, ENNReal.ofReal_toReal
       (ne_top_of_le_ne_top ENNReal.ofReal_ne_top (h.ε_le _ hk))]
     exact hH.toNewBackgroundHolds.bondDeviation_backgroundField_step_le W hn hT hOR hVeq
-      c.minimiser.two_le_R₂_mul_M₁ hWW HW Hnew hreg hn₁ hb𝒪
+      c.minimiser.two_le_R₂_mul_M₁ hWW HW Hnew hreg hb𝒪
   have hstep := h₂.stepPlaquettes hδ₂ rfl (Wp.copy ℓ.supportPlus hWp.symm)
     (hS.fits hS.eMc_le_eM (by norm_num) _) hS.eMc_le_eM le_rfl hU₁ hU₂
     (hreg₁.mono (hεStar n hk hn₁)) 𝒪 hO hVO
@@ -507,36 +500,6 @@ theorem stepLayerIncrement {O : OldTestsConstants} {δ : ℕ → ℝ} (h : c.Old
     rw [Data.background_averages, SupportField.extend_restrict]
   rw [← hU]
   exact hstep.trans (add_le_add hp le_rfl)
-
-/-- **The plaquettes of the layer `0` after the first step** (Core, the proof of
-`prop:history-regular`(ii), "the first step", with `lem:step-plaquettes` at `n = j = 0`): under the
-hypotheses of `lem:old-tests` at every step with `ε̂ = δ_n` (`OldTestsAlongSteps`), with
-`lem:two-minimisers`(ii) at the numbers `Kd`, `Q` (`MinimiserConstants.TwoMinimisersComparison`),
-the regularity constant `δ_0 ≤ ε_⋆`, the condition `ε_0 ≤ c_p` of the lemma on the old plaquette
-and `eq:step-plaquettes-data`'s smallness `C₁₂ ε_0 ≤ r_G`, `4 C₁₂ ε_0 ≤ 8 C_s B₃ a_∘` (at `k ≥ 1`,
-when there is a first step), the background `U` after the first step has
-`|U(∂p) - 1| ≤ (1 + C₃₄) ε_0` at the plaquettes `p` of `W⁺` with a corner in the layer `0`
-(`HistoryNumbers.FirstStepLayer`), with `C₃₄ = 40 C_c C₁₂`.  At `n = j = 0` the decay
-`e^{-½ δ₂ d}` of `lem:two-minimisers`(ii) is at most `1`, so that the rate `δ₂` is not asked.
-
-`sorry`: the Core's proof.  The minimal configuration of the sequence of the order `0` for the
-data `V₀` is `V₀` itself (`Label.background_of_ord_eq_zero`), whose plaquettes in `Ω^∼_1 ⊇ W⁺` are
-at most `ε_0` (`lem:old-tests`(i), `PlaquetteTestsHold.isRegularData_zero_of_le`,
-`Label.supportPlus_step_subset_stepSupport`), and `lem:step-plaquettes` at `n = j = 0` adds
-`C₃₄ ε_0`.  As at the orders `n ≥ 1` (`stepLayerIncrement`), on the set `W⁺` of the new label, a
-support of the old sequence: `V₀` on it is critical for the old sequence (its layer `0` holds all
-the bonds, so that the constraint fixes the field); the restriction of the new background is
-critical for it with its averages (`Label.isCritical_restrict_of_step`); and these agree with the
-data `V₀` of the old label off `𝖻(Ω_1)` and are `C₁₂ ε_0`-close on it (`lem:old-tests`(ii)). -/
-theorem firstStepLayer {O : OldTestsConstants} {δ : ℕ → ℝ} (h : c.OldTestsAlongSteps O δ)
-    {Kd : BackgroundFieldNumbers} {Q : LocalisedBackgroundConstants}
-    (h₂ : c.minimiser.TwoMinimisersComparison c.hr c.hG c.eMc Kd Q)
-    (hεStar : 0 < C.k → δ 0 ≤ c.minimiser.εStar Kd c.eMc)
-    (hcp : 0 < C.k → (c.ε 0).toReal ≤ twoMinimisersThreshold N)
-    (hrG : 0 < C.k → O.C₁₂ * (c.ε 0).toReal ≤ c.r)
-    (hsmall : 0 < C.k → 4 * (O.C₁₂ * (c.ε 0).toReal) ≤ 8 * Q.Cs * c.minimiser.B₃ * Q.aCirc) :
-    c.historyNumbers.FirstStepLayer ((1 + 40 * Q.Cc * O.C₁₂) * (c.ε 0).toReal) := by
-  sorry
 
 end DensityConstants
 
