@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ConstraintJacobian
+public import CoreLean.WilsonLoop.Core.FullSeqReFormOperator
 public import CoreLean.WilsonLoop.Core.GaugeFixedParametrisation
 public import CoreLean.WilsonLoop.Core.LevelBlochGaugeFixing
 public import CoreLean.WilsonLoop.Core.LevelBlochParametrisation
@@ -378,7 +379,6 @@ private theorem smul_adjoint_comp_add_adjoint_comp {E F W : Type*}
     smul_smul, ht, ← LinearMap.comp_smul, ← LinearMap.smul_comp, smul_add, smul_smul,
     inv_mul_cancel₀ hc, one_smul]
 
-
 /-- **The top representation on the block** (Supplement `S-lem:top-representation`,
 `S-prop:current-terms`(b): "`⟨B', Δ^{(k)}(U, 0) B'⟩ = ⟨B', Δ_k B'⟩ + 𝐆^{(2)}(B')`"; Core
 `def:unit-average`(iii), `eq:unit-gauge-fixing`): in the regime, on every torus of the chain, at
@@ -429,6 +429,8 @@ theorem eventually_levelBlochStepGamma_eq_windowConfig [ConnectedSpace G.carrier
   have _ := @IsLinearGaugeSetting.levelForm_eq_blockFormInverse_sub.{0, 0, 0, 0}
   -- the block operator of the step at the current `0` is `a₀⁻² Δ_j(U)` on the whole torus
   have _ := @eventually_compressL2_blockOperatorOf_stepG1_zero_windowConfig
+  -- the form of the block operator on the unit lattice is `a_j²` times its compression
+  have _ := @Lattices.SeqDom.IsFull.inner_reFormL2Operator_compl₁₂_layerEmbed
   -- the factor `L^{2j} = (a_j / a₀)²`: the block operator of the step is `a₀⁻²` times that of the
   -- chain, the embedding of the unit lattice `a_j⁻¹` times an isometry, the pairing `a_j⁴`
   have _ := @compressL2_blockOperator_levelUnitData_one_eq_levelBlockOperatorOne

@@ -28,7 +28,8 @@ The identity is the composite of four facts:
   transpose `L^{2j}` times the real transpose (`Lattices.SeqDom.IsFull.compressL2_QseqStar_eq`);
 * `G₁(U, 0)⁻¹ = h + D R D^* + 𝖺 Q^*Q` is `a₀⁻²` times the Landau operator `landauOperator` of the
   level with the constant `b = L^{-2j}` (`PairConcrete.Data.piF1_gaugeInvariantHessian_valForm1L2`,
-  `Lattices.SeqDom.IsFull.compressL2_Rs_eq`, `Lattices.SeqDom.IsFull.compressL2_constraintMul`);
+  `Lattices.SeqDom.IsFull.compressL2_Rs_eq`, `Lattices.SeqDom.IsFull.compressL2_constraintOp`,
+  `Lattices.SeqDom.IsFull.compressL2_constraintMul`);
 * `(Q̃ T⁻¹ Q̃ᵀ)⁻¹ - b = Δ_j` for the Landau operator `T` of a linear gauge setting
   (`IsLinearGaugeSetting.levelForm_eq_blockFormInverse_sub`, `S-lem:top-representation`).
 
@@ -95,11 +96,13 @@ theorem eventually_compressL2_blockOperatorOf_stepG1_zero_windowConfig [Connecte
   have _ := @IsLinearGaugeSetting.levelForm_eq_blockFormInverse_sub.{0, 0, 0, 0}
   -- the average of the old sequence is the composite of the steps of the chain
   have _ := @Lattices.SeqDom.IsFull.compressL2_Qseq_eq_seqComp
+  have _ := @seqComp_levelStep
   have _ := @Lattices.SeqDom.IsFull.compressL2_QseqStar_eq
   -- `G₁(U, 0)⁻¹ = a₀⁻² (h + D R Dᵀ + b Q̃ᵀQ̃)`
   have _ := @PairConcrete.Data.piF1_gaugeInvariantHessian_valForm1L2
   have _ := @Lattices.SeqDom.IsFull.compressL2_Rs_eq
   have _ := @Lattices.SeqDom.IsFull.compressL2_constraintMul
+  have _ := @Lattices.SeqDom.IsFull.compressL2_constraintOp
   sorry
 
 end ZeroCouplingSetting
