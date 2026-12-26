@@ -19,7 +19,9 @@ bounded by `B₆‖B‖`, and the transform `(e^{ia₀𝓗(𝔟_B)}U₀)^{w_B}` 
 This file states the conclusion at one base (`DomainSeq.IsSupportBackgroundBase`) and the theorem
 for all the supports of all the sequences with fixed numbers (`HasSupportBackgroundField`, a named
 `Prop`, as `MinimalOrbit` is for `thm:minimiser`), and proves that at such a base the moved
-configuration of the chosen field at the rows of data `V` is minimal for `V`.
+configuration of the chosen field at the rows of data `V` is minimal for `V`.  The `Prop` holds in
+the regime of `thm:minimiser` (`eventually_hasSupportBackgroundField`, from
+`lem:support-moved-minimiser`).
 
 ## Main definitions
 
@@ -206,11 +208,10 @@ claim at the Core's numbers only, not at every `K`, `P`, `Kd`: it is to be disch
 `∃ K P Kd` with the numbers the Core chooses, never as a statement for every `K` with
 `MinimiserConstants.IsMinimalOrbit`.
 
-A named `Prop`, as `MinimiserConstants.IsMinimalOrbit` is for `thm:minimiser`.  Upstream's
-`retained_support_with_continuation` gives the continued background field of
-`lem:support-continuation` for its own sequences and numbers
-(`RetainedSupportContinuedBackgroundAtScales`); its transfer to the sequences `DomainSeq`, and the
-existence of the numbers here, are not made here. -/
+A named `Prop`, as `MinimiserConstants.IsMinimalOrbit` is for `thm:minimiser`.  It holds at the
+numbers of the regime of `thm:minimiser`: `HasSupportMovedMinimiser.hasSupportBackgroundField`
+derives it from `lem:support-moved-minimiser`, and `eventually_hasSupportBackgroundField` gives the
+numbers. -/
 def HasSupportBackgroundField [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
     (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput)
     (P : PropagatorNumbers L K.R₂) (Kd : BackgroundFieldNumbers) : Prop :=

@@ -890,6 +890,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- the box at a pair: its four objects are defined and near those of the box (prop:box-pair), with
   -- a centre which exists by lem:support-moved-minimiser
   have _ := @MinimiserConstants.eventually_exists_boxPairProperty
+  -- the numbers of the box at a pair exist
+  have _ := @MinimiserConstants.eventually_exists_isBoxPairConstants
   -- the four objects of the box at a pair are holomorphic
   have _ := @CubeTestParams.IsBoxPairDefined.analyticAt_boxPairReference.{0}
   sorry

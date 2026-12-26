@@ -35,7 +35,8 @@ support `𝒴 ∩ W` of `def:support` (`Label.AreSmallOld.chainOuterInterSupport
 (`ChainHyp.isSupportBackgroundBase_chainOuter`), and for (ii) on the support `W ∪ 𝒵`
 (`Label.AreSmallOld.chainNewUnionSupport`), with `𝒩 = W⁺ ∪ 𝒵`
 (`ChainHyp.isSupportBackgroundBase_chainNew`).  So (i) and (ii) follow from
-`HasSupportBackgroundField` and the open steps of that file
+`HasSupportBackgroundField` (which holds in the regime of `thm:minimiser`,
+`eventually_hasSupportBackgroundField`) and the open steps of that file
 (`exists_chainOuterMember_eq_of_hasSupportBackgroundField`,
 `exists_chainBoxMember_eq_of_hasSupportBackgroundField`).
 
