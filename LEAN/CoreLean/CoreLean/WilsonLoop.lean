@@ -1707,6 +1707,7 @@ public import CoreLean.WilsonLoop.Core.TermConstruction
 public import CoreLean.WilsonLoop.Core.TermExpansion
 public import CoreLean.WilsonLoop.Core.TermExponent
 public import CoreLean.WilsonLoop.Core.TermFibre
+public import CoreLean.WilsonLoop.Core.TermLayerPlaquettes
 public import CoreLean.WilsonLoop.Core.TermQuotient
 public import CoreLean.WilsonLoop.Core.TermRegroup
 public import CoreLean.WilsonLoop.Core.TermResample
@@ -2755,6 +2756,7 @@ public import CoreLean.WilsonLoop.Proof.OperationNumbers
 public import CoreLean.WilsonLoop.Proof.ParameterConstantsExist
 public import CoreLean.WilsonLoop.Proof.Parameters
 public import CoreLean.WilsonLoop.Proof.PhysicalQuotient
+public import CoreLean.WilsonLoop.Proof.PlaquetteHistories
 public import CoreLean.WilsonLoop.Proof.PlaquetteTest
 public import CoreLean.WilsonLoop.Proof.ProductMeasure
 public import CoreLean.WilsonLoop.Proof.RGInduction
