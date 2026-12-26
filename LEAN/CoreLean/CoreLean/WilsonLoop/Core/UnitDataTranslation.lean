@@ -48,6 +48,8 @@ background and so commutes with `T_p`".
 * `UnitFormData.mul_norm_sq_le_inner_starGamma`: `Γ` is coercive on `ℓ²` where the form is.
 * `UnitFormData.eq_unitProjLie_of_unitConstraint_eq_zero`: the chart is determined by the
   constraint.
+* `IsRealUnitAverage.isUnit_centralMap`: at a real average the map `ν ↦ (L q_c ν(c))_c` of the
+  central bonds is invertible.
 
 That the chart, `Γ_β` and `ν ↦ (L q_c ν(c))_c` commute with the translations under which the data
 are invariant is the case `d' = d` of their covariance between data related by a symmetry

@@ -170,10 +170,8 @@ theorem log_unitGaussianNormalisation_eq_add_sum [Fintype H] (hm : 3 ≤ m)
         ∑ O ∈ ψ₀.nonzeroBlochPairs, d.blochLogNormalisation hG hS φ ψ₀ O := by
   have hD := isKerIntertwining_centralMap (hS := hS) hr hVG hL hinv
   have hΓ' := isKerIntertwining_starGamma (hS := hS) hL hinv
-  have hdet : LinearMap.det (d.centralMap hG) ≠ 0 := by
-    have h := hV.centralFactor_pos hG
-    rw [centralFactor_eq_inv_abs_det_centralMap] at h
-    exact abs_pos.1 (inv_pos.1 h)
+  have hdet : LinearMap.det (d.centralMap hG) ≠ 0 :=
+    ((LinearMap.isUnit_iff_isUnit_det _).1 (hV.isUnit_centralMap hG)).ne_zero
   rw [hD.det_eq_mul_prod_nonzeroBlochPairs, mul_ne_zero_iff, prod_ne_zero_iff] at hdet
   rw [unitGaussianNormalisation_eq hL hm hV, Real.log_mul (hV.centralFactor_pos hG).ne'
       (hΓ.integral_exp_neg_half_pos volume).ne',

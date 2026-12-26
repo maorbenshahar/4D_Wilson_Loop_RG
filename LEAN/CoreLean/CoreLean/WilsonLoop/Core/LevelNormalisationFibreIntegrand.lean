@@ -258,11 +258,8 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation_of_subset
   -- at `B = 0` the operators are invertible
   have hR₀ := (hk.self_of_nhds).1
   rw [map_zero] at hR₀
-  have huC : IsUnit (P.levelCentralOperator n m j 0) := by
-    have h := hR₀.isRealUnitAverage.centralFactor_pos G.lieInput_of_compactSpace
-    rw [UnitFormData.centralFactor_eq_inv_abs_det_centralMap] at h
-    exact isUnit_configFamily_iff.2
-      ((LinearMap.isUnit_iff_isUnit_det _).2 (abs_pos.1 (inv_pos.1 h)).isUnit)
+  have huC : IsUnit (P.levelCentralOperator n m j 0) :=
+    isUnit_configFamily_iff.2 (hR₀.isRealUnitAverage.isUnit_centralMap _)
   have huΓ : IsUnit (P.levelGammaOperator n m j 0) :=
     isUnit_configFamily_iff.2 (UnitFormData.isUnit_starGamma hR₀.posDef)
   -- the two families have their integrands as sums over the fibres
