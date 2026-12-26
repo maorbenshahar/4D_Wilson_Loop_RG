@@ -234,11 +234,11 @@ theorem exists_norm_sub_stepAverage_le_of_parent_eq (hG : G.LieInput) :
   set T' := (TransportRule.ofRetained S hr hG t).transport n hn V (x + unit _ c.1)
   set M := stepAverage S hr n hn V c.1 c.2
   have hT₂ : ‖((T' : GLN) : Mat) - 1‖ ≤ η' := hT _ (Scales.mem_bondPts.2 (Or.inr hx'))
-  have uT : ∀ g : G.carrier, IsU (g : GLN) := fun g ↦ G.unitary _ g.2
-  have h1 : IsU (1 : GLN) := by simpa using uT 1
-  have e := norm_mul_mul_sub_mul_mul_le (uT T).inv (uT M) h1 (uT M) h1 (c := (T' : GLN))
+  have e := norm_mul_mul_sub_mul_mul_le (LatticeKappa.isU_of_mem T.2).inv
+    (LatticeKappa.isU_of_mem M.2) (LatticeKappa.isU_of_mem T'.2) IsU.one
+    (LatticeKappa.isU_of_mem M.2) IsU.one
   simp only [one_mul, mul_one, sub_self, norm_zero, add_zero, Units.val_one] at e
-  rw [norm_inv_sub_one' (uT T)] at e
+  rw [norm_inv_sub_one' (LatticeKappa.isU_of_mem T.2)] at e
   have t₁ := norm_sub_le_norm_sub_add_norm_sub (((V c.1 x : G.carrier) : GLN) : Mat)
     (((T⁻¹ * M * T' : G.carrier) : GLN) : Mat) (((M : G.carrier) : GLN) : Mat)
   push_cast at t₁ key e ⊢

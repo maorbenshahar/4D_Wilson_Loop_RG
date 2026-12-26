@@ -26,7 +26,8 @@ of `lem:axial-smallness` in the operator norm, uniformly in `L`, and with the ca
   of a coarse bond to the second against the axial paths and the straight path between the
   centres (`eq:axial-strip` and the operator `R_z` of the proof of `lem:axial-smallness`).
 * `CoreLean.WilsonLoop.norm_avgM_sub_hol_segZ_le`: on the lattice, the average of a bond against
-  its straight path, `‖M(V)(c) - V([c])‖ ≤ (π/2)(4Lh + 6h²) β` (`lem:average`(v)).
+  its straight path, `‖M(V)(c) - V([c])‖ ≤ (π/2)(4Lh + 6h²) β` (`def:average`, the bound of
+  `lem:average-domain`(i) on the exponent `β_c(V)`).
 * `CoreLean.WilsonLoop.exists_norm_blockTransport_sub_hol_stair_le`: on the lattice, the transport
   of a rule against the axial path, `2π · 6h² β` (`eq:axial-path-transport`), uniformly in `h`.
 * `CoreLean.WilsonLoop.exists_norm_val_sub_transport_mul_stepAverage_le`: **a bond between the two
@@ -49,7 +50,7 @@ of `lem:axial-smallness` in the operator norm, uniformly in `L`, and with the ca
 ## References
 
 * Core, `lem:block-bond-comparison` ("A bond"), `lem:axial-smallness`, `def:average`,
-  `lem:average`(v), `def:transports`, `lem:logarithm`(ii), (iii).
+  `lem:average-domain`(i), `def:transports`, `lem:logarithm`(ii), (iii).
 -/
 
 @[expose] public section
@@ -76,20 +77,15 @@ namespace WilsonLoop
 /-! ### Products of unitary matrices -/
 
 /-- The products of three unitary matrices differ by at most the sum of the differences of their
-factors. -/
-theorem norm_mul_mul_sub_mul_mul_le {a b c a' b' c' : GLN} (ha : IsU a) (hb : IsU b)
-    (ha' : IsU a') (hb' : IsU b') (hc' : IsU c') :
+factors (`List.norm_prod_map_sub_prod_map_le`). -/
+theorem norm_mul_mul_sub_mul_mul_le [NeZero N] {a b c a' b' c' : GLN} (ha : IsU a) (hb : IsU b)
+    (hc : IsU c) (ha' : IsU a') (hb' : IsU b') (hc' : IsU c') :
     ‖((a * b * c : GLN) : Mat) - (a' * b' * c' : GLN)‖ ≤
       ‖(a : Mat) - a'‖ + ‖(b : Mat) - b'‖ + ‖(c : Mat) - c'‖ := by
-  rw [← norm_mul_inv_sub_one'' ((ha'.mul hb').mul hc'),
-    norm_sub_one_eq_of_eq (Y := (a * a'⁻¹) * (a' * (b * b'⁻¹) * a'⁻¹) *
-      ((a' * b') * (c * c'⁻¹) * (a' * b')⁻¹)) (by group)]
-  refine (norm_mul_sub_one_le
-    ((ha.mul ha'.inv).mul ((ha'.mul (hb.mul hb'.inv)).mul ha'.inv))).trans ?_
-  have e := norm_mul_sub_one_le (ha.mul ha'.inv) (h := a' * (b * b'⁻¹) * a'⁻¹)
-  rw [norm_conj_sub_one' ha', norm_conj_sub_one' (ha'.mul hb'), norm_mul_inv_sub_one'' ha',
-    norm_mul_inv_sub_one'' hb', norm_mul_inv_sub_one'' hc'] at *
-  linarith
+  have h1 {g : GLN} (hg : IsU g) : ‖(g : Mat)‖ ≤ 1 := (CStarRing.norm_of_mem_unitary hg).le
+  simpa [mul_assoc, add_assoc] using List.norm_prod_map_sub_prod_map_le [(a, a'), (b, b'), (c, c')]
+    (f := fun p ↦ (p.1 : Mat)) (g := fun p ↦ (p.2 : Mat)) (by simp [h1 ha, h1 hb, h1 hc])
+    (by simp [h1 ha', h1 hb', h1 hc'])
 
 /-! ### The bond between the blocks on the lattice -/
 
@@ -158,10 +154,11 @@ theorem norm_val_sub_hol_stair_le {n : ℕ} [NeZero n] {U : Config N n} (hU : U.
 
 /-! ### The average against the straight path on the lattice -/
 
-/-- **The average of a bond against its straight path** (Core, `def:average`, `lem:average`(v),
-in the operator norm): let `U` be a configuration with values in `G` whose plaquettes with corners
-in the two blocks of half-width `h` about `y` and `y + L e_μ`, `L = 2h + 1`, are at most `β ≥ 0`,
-with `ε = (4Lh + 6h²) β ≤ r_G`.  The loops of the bond lie within `ε` of `1`
+/-- **The average of a bond against its straight path** (Core, `def:average`, and the bound of
+`lem:average-domain`(i) on the exponent `β_c(U)` by `lem:logarithm`(iii), in the operator norm):
+let `U` be a configuration with values in `G` whose plaquettes with corners in the two blocks of
+half-width `h` about `y` and `y + L e_μ`, `L = 2h + 1`, are at most `β ≥ 0`, with
+`ε = (4Lh + 6h²) β ≤ r_G`.  The loops of the bond lie within `ε` of `1`
 (`LatticePaths.loop_bound`), the exponents of their logarithms have norms at most `(π/2) ε`
 (`lem:logarithm`(iii)) and lie in `𝔤`, hence so does their mean `β_c(U)`, and
 `‖M(U)(c) - U([c])‖ = ‖e^{iβ_c(U)} - 1‖ ≤ ‖β_c(U)‖ ≤ (π/2) ε`. -/
@@ -205,7 +202,7 @@ theorem norm_avgM_sub_hol_segZ_le {G : GaugeGroup N} (hG : G.LieInput) {r : ℝ}
 `512 (π/2) 6h² β ≤ 1` of upstream's lattice estimates of the transports
 (`LatticeKappa.transport_lattice`, `LatticeKappa.axial_one_block_lattice`), since
 `4h² ≤ (2h+1)²`. -/
-theorem six_mul_sq_mul_le_of_sq_mul_le {h : ℕ} {β r : ℝ} (hβ : 0 ≤ β) (hr : 0 ≤ r)
+private theorem six_mul_sq_mul_le_of_sq_mul_le {h : ℕ} {β r : ℝ} (hβ : 0 ≤ β) (hr : 0 ≤ r)
     (H : ((2 * h + 1 : ℕ) : ℝ) ^ 2 * β ≤ min (r / 2) (1 / 1536)) :
     6 * (h : ℝ) ^ 2 * β ≤ r ∧ 512 * (Real.pi / 2 * (6 * (h : ℝ) ^ 2 * β)) ≤ 1 := by
   have h6 : 6 * (h : ℝ) ^ 2 * β ≤ 3 / 2 * (((2 * h + 1 : ℕ) : ℝ) ^ 2 * β) := by
@@ -248,9 +245,7 @@ theorem exists_norm_blockTransport_sub_hol_stair_le [NeZero N] (G : GaugeGroup N
 /-- For unitary `a`, `b`, `‖a⁻¹ - b⁻¹‖ = ‖a - b‖`. -/
 theorem norm_inv_sub_inv_of_isU {a b : GLN} (ha : IsU a) (hb : IsU b) :
     ‖((a⁻¹ : GLN) : Mat) - (b⁻¹ : GLN)‖ = ‖(a : Mat) - b‖ := by
-  rw [← norm_mul_inv_sub_one'' hb.inv, inv_inv,
-    norm_sub_one_eq_of_eq (Y := a⁻¹ * (b * a⁻¹) * a⁻¹⁻¹) (by group), norm_conj_sub_one' ha.inv,
-    norm_mul_inv_sub_one'' ha, norm_sub_rev]
+  rw [inv_val_eq_star ha, inv_val_eq_star hb, ← star_sub, norm_star]
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
 
@@ -398,14 +393,13 @@ theorem exists_norm_val_sub_transport_mul_stepAverage_le (hr : G.IsLogRadius r)
   rw [← hM] at hA
   -- the three factors
   have hU := V.isGField_toConfig.gauge
-  have uT : ∀ g : G.carrier, IsU (g : GLN) := fun g ↦ G.unitary _ g.2
   have e := norm_mul_mul_sub_mul_mul_le (hol_isU hU (stair y₀ m [0, 1, 2, 3] 0)).inv
-    (hol_isU hU (segZ μ y₀ ((2 * h + 1 : ℕ) : ℤ)))
-    (uT ((TransportRule.ofRetained S hr hG t).transport n hn V x)).inv
-    (uT (stepAverage S hr n hn V μ y))
-    (uT ((TransportRule.ofRetained S hr hG t).transport n hn V (x + unit _ μ)))
+    (hol_isU hU (segZ μ y₀ ((2 * h + 1 : ℕ) : ℤ))) (hol_isU hU _)
+    (isU_of_mem ((TransportRule.ofRetained S hr hG t).transport n hn V x).2).inv
+    (isU_of_mem (stepAverage S hr n hn V μ y).2)
+    (isU_of_mem ((TransportRule.ofRetained S hr hG t).transport n hn V (x + unit _ μ)).2)
     (c := V.toConfig.hol (stair (ofs y₀ (Pi.single μ ((2 * h + 1 : ℕ) : ℤ))) m' [0, 1, 2, 3] 0))
-  rw [norm_inv_sub_inv_of_isU (hol_isU hU _) (uT _)] at e
+  rw [norm_inv_sub_inv_of_isU (hol_isU hU _) (isU_of_mem (Subtype.prop _))] at e
   rw [norm_sub_rev] at hTm hTp hA
   refine (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans ((add_le_add hS e).trans ?_)
   -- the arithmetic
@@ -461,7 +455,6 @@ theorem exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage_of_norm_le
     fun S t i hi V₀ V β hβ hβc ρ y₁ hP₀ hP htr α₁ hM σ z hz hz' ↦ ?_⟩
   have hα₁ : 0 ≤ α₁ := (norm_nonneg _).trans hM
   have hLβ : 0 ≤ (S.L : ℝ) ^ 2 * β := by positivity
-  have uT : ∀ g : G.carrier, IsU (g : GLN) := fun g ↦ G.unitary _ g.2
   rcases S.parent_add_unit_eq_or_of_mem_bondPts hi hz hz' with h | ⟨rfl, h₁, h₂⟩
   · -- a bond in one block
     have hsub := S.blockPts_subset_bondPts (hn := hi) (c := (ρ, y₁)) (Scales.mem_bondPts.1 hz)
@@ -475,10 +468,12 @@ theorem exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage_of_norm_le
     rw [htr z hz, htr _ hz'] at e
     set T := (TransportRule.ofRetained S hr hG t).transport i hi V₀ z
     set T' := (TransportRule.ofRetained S hr hG t).transport i hi V₀ (z + unit _ σ)
-    have hX := norm_mul_mul_sub_mul_mul_le (uT T⁻¹) (uT (stepAverage S hr i hi V σ y₁))
-      (uT T⁻¹) (uT (stepAverage S hr i hi V₀ σ y₁)) (uT T') (c := (T' : GLN))
+    have hX := norm_mul_mul_sub_mul_mul_le (isU_of_mem T⁻¹.2)
+      (isU_of_mem (stepAverage S hr i hi V σ y₁).2) (isU_of_mem T'.2) (isU_of_mem T⁻¹.2)
+      (isU_of_mem (stepAverage S hr i hi V₀ σ y₁).2) (isU_of_mem T'.2)
     simp only [sub_self, norm_zero, zero_add, add_zero] at hX
-    rw [Subgroup.coe_mul, Subgroup.coe_inv, norm_mul_inv_sub_one'' (uT _)] at hM ⊢
+    rw [Subgroup.coe_mul, Subgroup.coe_inv, norm_mul_inv_sub_one'' (isU_of_mem (Subtype.prop _))]
+      at hM ⊢
     rw [norm_sub_rev] at e₀
     have t₁ := norm_sub_le_norm_sub_add_norm_sub (((V σ z : G.carrier) : GLN) : Mat)
       (((T⁻¹ * stepAverage S hr i hi V σ y₁ * T' : G.carrier) : GLN) : Mat)
