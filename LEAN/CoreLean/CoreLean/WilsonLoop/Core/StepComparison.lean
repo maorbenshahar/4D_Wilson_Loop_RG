@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.LabelBackground
 public import CoreLean.WilsonLoop.Core.StepSupport
-public import CoreLean.WilsonLoop.Core.SupportRestrictMinimiser
+public import CoreLean.WilsonLoop.Core.SupportRestrictAverages
 
 /-!
 # `prop:comparison`(i) at a step: the new background is critical for the old sequence
@@ -105,33 +105,29 @@ theorem isCritical_restrict_of_step [NeZero N] {α : ℝ} {V : Data G C.toScales
 
 /-- **The new background is critical for the old sequence** (Core, the proof of
 `prop:history-regular`(ii), "a step from an order `n ≥ 1`": the configurations `U_n` and `U_{n+1}`
-of `lem:step-plaquettes`): at a step from an order `n ≥ 1`, under `thm:minimiser` for the new
-sequence on `W⁺` (`MinimalOrbit`), with `0 ≤ a^v_0 ≤ c₂` (`regAvgSmallConst`) and data regular on
-`W⁺` for the new sequence with a constant `0 ≤ ε₁ ≤ a^v_1`, the background `U_{n+1}` of the new
-label (`Label.backgroundField`) restricted to `W⁺` is critical in `𝔘_{W⁺}(a^v_0)` for the old
-sequence, for its averages on the layers of the old sequence.  It is minimal, hence critical, for
-the new sequence (`Label.background_eq_axialMinimiser`, `thm:minimiser`(ii)), and the step keeps
-`W⁺` (`supportPlus_step_of_one_le`). -/
+of `lem:step-plaquettes`): at a step from an order `n ≥ 1`, under the hypotheses of `thm:minimiser`
+for the new sequence on `W⁺` (`DomainSeq.MinimiserUniquenessHyp`) and for data regular on `W⁺` for
+the new sequence with a constant `0 ≤ ε₁ ≤ a^v_1`, the background `U_{n+1}` of the new label
+(`Label.backgroundField`) restricted to `W⁺` is critical in `𝔘_{W⁺}(a^v_0)` for the old sequence,
+for its averages on the layers of the old sequence.  It is minimal, hence critical, for the new
+sequence (`Label.background_of_ord_ne_zero`, `thm:minimiser`(ii)), and the step keeps `W⁺`
+(`supportPlus_step_of_one_le`). -/
 theorem isCritical_restrict_backgroundField_step [NeZero N] (hn : 1 ≤ n)
     (P : CubeTestParams C G) (𝔱 : TransportRule G C.toScales) {B₃ ε₁ : ℝ}
-    (H : MinimalOrbit P.hr (ℓ.step σ hLR).toDomainSeq (ℓ.step σ hLR).supportPlus P.hG P.a₀v
-      P.a₁v B₃) (hε₁₀ : 0 ≤ ε₁) (hε₁ : ε₁ ≤ P.a₁v) (ha₀ : 0 ≤ P.a₀v)
-    (hc : P.a₀v ≤ regAvgSmallConst G P.r C.L) {V : Data G C.toScales}
+    (H : (ℓ.step σ hLR).toDomainSeq.MinimiserUniquenessHyp P.hr (ℓ.step σ hLR).supportPlus P.hG
+      P.a₀v P.a₁v B₃) (hε₁₀ : 0 ≤ ε₁) (hε₁ : ε₁ ≤ P.a₁v) {V : Data G C.toScales}
     (hV : IsRegularData P.hr (ℓ.step σ hLR).toDomainSeq (ℓ.step σ hLR).supportPlus V ε₁) :
     IsCritical P.hr ℓ.toDomainSeq ℓ.supportPlus P.hG P.a₀v
       (Data.averages P.hr ((ℓ.step σ hLR).backgroundField P 𝔱 V))
       (restrict ℓ.supportPlus ((ℓ.step σ hLR).backgroundField P 𝔱 V)) := by
   set ℓ' := ℓ.step σ hLR
-  have ha₁ := hε₁₀.trans hε₁
   have hmin : IsMinimal P.hr ℓ'.toDomainSeq ℓ'.supportPlus P.hG P.a₀v V (ℓ'.background P 𝔱 V) := by
-    rw [background_eq_axialMinimiser n.succ_ne_zero ℓ'.containsLayerBlocks_supportPlus H ha₁ ha₀
-      hc V]
-    exact isMinimal_axialMinimiser C.two_mul_L_le_mul_pow_eM ℓ'.containsLayerBlocks_supportPlus
-      ℓ'.containsΩOneBonds_supportPlus H ha₁ (hV.mono hε₁)
+    rw [background_of_ord_ne_zero P 𝔱 n.succ_ne_zero V, H.measurableAxialMinimiser_eq]
+    exact H.isMinimal_axialMinimiser 𝔱 (hV.mono hε₁)
   refine ℓ.isCritical_restrict_of_step σ hLR (V := V) ℓ'.hasCollar_supportPlus
     ℓ.hasCollar_supportPlus (ℓ.supportPlus_step_of_one_le σ hLR hn).ge ?_
   rw [backgroundField, restrict_extend]
-  exact H.isCritical_of_isMinimal hε₁₀ hε₁ hV hmin
+  exact H.minimalOrbit.isCritical_of_isMinimal hε₁₀ hε₁ hV hmin
 
 end Label
 

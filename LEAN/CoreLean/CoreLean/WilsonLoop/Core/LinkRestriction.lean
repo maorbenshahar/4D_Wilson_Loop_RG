@@ -23,9 +23,10 @@ the argument by which each configuration of the chain at a pair is the restricti
 * `CoreLean.WilsonLoop.DomainSeq.MinimiserUniquenessHyp.restrict_eq_axialMinimiser`: a field in the
   axial gauge of the larger sequence whose restriction is minimal for the smaller one restricts to
   the minimiser in the axial gauge.
-* `CoreLean.WilsonLoop.DomainSeq.MinimiserUniquenessHyp.restrict_eq_axialMinimiser_of_subset`: for
+* `CoreLean.WilsonLoop.MinimalOrbit.axialMinimiser_eq_restrict_extend`,
+  `CoreLean.WilsonLoop.DomainSeq.MinimiserUniquenessHyp.restrict_eq_axialMinimiser_of_subset`: for
   one sequence, the minimiser in the axial gauge on a support restricts to that on a smaller one
-  (`lem:support`).
+  (`lem:support`, the last remark after `lem:old-tests`).
 
 ## Implementation notes
 
@@ -37,7 +38,8 @@ the argument by which each configuration of the chain at a pair is the restricti
 ## References
 
 * Core, the proof of `prop:chain-real`, `def:axial-gauge`, `lem:axial-representative`,
-  `thm:minimiser`(ii), `thm:support`, `lem:support`, `def:localised-sequence`.
+  `thm:minimiser`(ii), `thm:support`, `lem:support`, `def:localised-sequence`, `lem:old-tests`
+  (the remarks after it).
 -/
 
 @[expose] public section
@@ -78,22 +80,46 @@ theorem MinimiserUniquenessHyp.restrict_eq_axialMinimiser
   H.eq_axialMinimiser 𝔱 hV' hmin
     (hax.restrict_of_Ω_subset hΩ hW H.containsΩOneBonds.Ω_one_subset)
 
+/-- **The minimiser on a smaller support is the restriction of the minimiser on a larger one**
+(Core, the last remark after `lem:old-tests`, `lem:support`): for `W ⊆ W₁` with the collar of
+`def:support` (`DomainSeq.HasCollar`), `2L ≤ RM`, `thm:minimiser` on both sets (`MinimalOrbit`)
+and data regular on `W₁` with the constant `a^v_1 ≥ 0`, the minimiser in the axial gauge on `W` is
+the restriction of that on `W₁`, continued by the datum.  The restriction is minimal
+(`MinimalOrbit.isMinimal_restrict_extend`) and in the axial gauge
+(`DomainSeq.IsAxialGaugeOn.restrict_of_Ω_subset`), hence the minimiser by the uniqueness of
+`thm:minimiser`(ii) (`eq_axialMinimiser`).  No bound on `a^v_0` is asked; with the hypotheses
+bundled as `DomainSeq.MinimiserUniquenessHyp` this is
+`DomainSeq.MinimiserUniquenessHyp.restrict_eq_axialMinimiser_of_subset`. -/
+theorem _root_.CoreLean.WilsonLoop.MinimalOrbit.axialMinimiser_eq_restrict_extend
+    {W₁ : Finset (Site S.size)} (H₁ : MinimalOrbit hr D W₁ hG a₀v a₁v B₃)
+    (H : MinimalOrbit hr D W hG a₀v a₁v B₃) (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hW₁ : D.HasCollar W₁) (hW : D.HasCollar W) (hWW : W ⊆ W₁) (ha₁ : 0 ≤ a₁v)
+    (hV : IsRegularData hr D W₁ V a₁v) :
+    axialMinimiser hr D W hG 𝔱 a₀v a₁v V =
+      restrict W ((axialMinimiser hr D W₁ hG 𝔱 a₀v a₁v V).extend V.background) := by
+  have hWL := hW.containsLayerBlocks hRM
+  obtain ⟨hmin, hax⟩ := axialMinimiser_isMinimal_isAxialGaugeOn (𝔱 := 𝔱) hRM
+    (hW₁.containsLayerBlocks hRM) hW₁.containsΩOneBonds H₁ ha₁ hV
+  rw [← restrict_extend V.background (axialMinimiser hr D W₁ hG 𝔱 a₀v a₁v V)] at hax
+  exact (WilsonLoop.eq_axialMinimiser hRM hWL hW.containsΩOneBonds H ha₁
+    (hV.of_forall_mem_Ω_iff (fun _ _ _ ↦ Iff.rfl) hWW)
+    (H₁.isMinimal_restrict_extend H.criticalOrbit hRM hW₁ hW hWW hWL ha₁ le_rfl hV hmin)
+    (hax.restrict_of_Ω_subset (fun _ ↦ subset_rfl) hW₁.Ω_one_subset hW.Ω_one_subset)).symm
+
 /-- **The minimiser in the axial gauge on a support restricts to that on a smaller one** (Core,
 `lem:support` with `lem:axial-representative`): for supports `W ⊆ W₁` with the collar of
 `def:support`, `thm:minimiser` on both, and data `V` regular on `W₁`, a gauge field `U` which is on
-`W₁` the minimiser in the axial gauge for `V` is this minimiser on `W` as well: its restriction is
-minimal (`MinimalOrbit.isMinimal_restrict_extend`) and in the axial gauge. -/
+`W₁` the minimiser in the axial gauge for `V` is this minimiser on `W` as well
+(`MinimalOrbit.axialMinimiser_eq_restrict_extend`). -/
 theorem MinimiserUniquenessHyp.restrict_eq_axialMinimiser_of_subset {W₁ : Finset (Site S.size)}
     (H₁ : D.MinimiserUniquenessHyp hr W₁ hG a₀v a₁v B₃)
     (H : D.MinimiserUniquenessHyp hr W hG a₀v a₁v B₃) (hW₁ : D.HasCollar W₁) (hW : D.HasCollar W)
     (hWW : W ⊆ W₁) (hV : IsRegularData hr D W₁ V a₁v)
     (hU : restrict W₁ U = axialMinimiser hr D W₁ hG 𝔱 a₀v a₁v V) :
     restrict W U = axialMinimiser hr D W hG 𝔱 a₀v a₁v V := by
-  refine H.restrict_eq_axialMinimiser (V := V) (hU ▸ H₁.isAxialGaugeOn_axialMinimiser 𝔱 hV)
-    (fun _ ↦ subset_rfl) hW₁.Ω_one_subset (hV.mono_set hWW) ?_
   rw [restrict_congr_of_subset hWW (V' := (restrict W₁ U).extend V.background)
     (restrict_extend _ _).symm, hU]
-  exact H₁.minimalOrbit.isMinimal_restrict_extend H.minimalOrbit.criticalOrbit H₁.two_mul_L_le hW₁
-    hW hWW H.containsLayerBlocks H₁.a₁v_nonneg le_rfl hV (H₁.isMinimal_axialMinimiser 𝔱 hV)
+  exact (H₁.minimalOrbit.axialMinimiser_eq_restrict_extend H.minimalOrbit H₁.two_mul_L_le hW₁ hW
+    hWW H₁.a₁v_nonneg hV).symm
 
 end CoreLean.WilsonLoop.DomainSeq

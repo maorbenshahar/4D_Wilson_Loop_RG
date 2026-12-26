@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.LinkRestriction
 public import CoreLean.WilsonLoop.Core.OldTestsParts
 public import CoreLean.WilsonLoop.Core.RegularDataLayers
 public import CoreLean.WilsonLoop.Core.StepComparison
@@ -20,8 +21,8 @@ smaller support is the restriction of that on the larger one; the statements of 
 uses it for the top layer of every step.
 
 Here: for data `V` of the new label which agree with `Data.afterStep V V_n` on the bonds of the
-layers of the new sequence (as data with a history do,
-`HistoryTests.hasHistory_step_iff_afterStep`), the background of the new label agrees with
+layers of the new sequence in `W⁺` (as data with a history do,
+`Label.Formation.hasHistory_step_iff_afterStep`), the background of the new label agrees with
 `U_{n+1}` on the bonds of `W⁺`, if `W⁺ ⊆ W`; so the second assertion of `lem:old-tests`(ii)
 bounds the plaquettes of the background in `W⁺ ∩ Ω_{n+1}`.
 
@@ -57,39 +58,35 @@ variable (H : HistoryTests C G) {n : ℕ} {ℓ : Label C n} {hk : n < C.k} (σ :
 
 /-- **The background of the label of a step agrees with the minimiser of `lem:old-tests`(ii) on
 `W⁺`** (Core, the last remark after `lem:old-tests`).  Let `V` be data of the new label which agree
-with the data `Data.afterStep V V_n` of the step on the bonds of the layers of the new sequence, `W`
-a set with the collar of `def:support` for the new sequence which contains `W⁺`, and suppose that
-`thm:minimiser` holds for the new sequence on `W` and on `W⁺` (`MinimalOrbit`) with the numbers of
-the tests, `0 ≤ a^v_0 ≤ c₂`, `0 ≤ a^v_1`, and that `Data.afterStep V V_n` is regular on `W` with the
-constant `a^v_1`.  Then the background of the new label (`Label.backgroundField`) and the minimal
-configuration `U_{n+1}` on `W` (`stepMinimiser`) agree on the bonds of `W⁺`: the background is the
-minimiser on `W⁺` (`Label.background_eq_axialMinimiser`) for `V`, which is that for
-`Data.afterStep V V_n` (`Data.EqOnLayers.axialMinimiser_eq`), the restriction of `U_{n+1}`
-(`axialMinimiser_eq_restrict_extend`). -/
+with the data `Data.afterStep V V_n` of the step on the bonds of the layers of the new sequence in
+`W⁺` (`Data.EqOnLayers`), `W` a set with the collar of `def:support` for the new sequence which
+contains `W⁺`, and suppose that the hypotheses of `thm:minimiser` hold for the new sequence on `W`
+and on `W⁺` (`DomainSeq.MinimiserUniquenessHyp`) with the numbers of the tests, and that
+`Data.afterStep V V_n` is regular on `W` with the constant `a^v_1`.  Then the background of the new
+label (`Label.backgroundField`) and the minimal configuration `U_{n+1}` on `W` (`stepMinimiser`)
+agree on the bonds of `W⁺`: the background is the minimiser on `W⁺`
+(`Label.background_of_ord_ne_zero`) for `V`, which is that for `Data.afterStep V V_n`
+(`Data.EqOnLayers.axialMinimiser_eq`), the restriction of `U_{n+1}`
+(`MinimalOrbit.axialMinimiser_eq_restrict_extend`). -/
 theorem eqOnBondsIn_backgroundField_step_stepMinimiser
-    (hV : ∀ j (hj : j ≤ C.k), ∀ b ∈ (ℓ.step σ hLR).toDomainSeq.layerBonds j hj,
-      Data.afterStep H.cubeTest.hr n hk V Vn j b.1 b.2 = V j b.1 b.2)
+    (hV : (Data.afterStep H.cubeTest.hr n hk V Vn).EqOnLayers (ℓ.step σ hLR).toDomainSeq
+      (ℓ.step σ hLR).supportPlus V)
     (hW : (ℓ.step σ hLR).toDomainSeq.HasCollar W) (hWW : (ℓ.step σ hLR).supportPlus ⊆ W)
-    (HW : MinimalOrbit H.cubeTest.hr (ℓ.step σ hLR).toDomainSeq W H.cubeTest.hG H.cubeTest.a₀v
-      H.cubeTest.a₁v B₃)
-    (HWp : MinimalOrbit H.cubeTest.hr (ℓ.step σ hLR).toDomainSeq (ℓ.step σ hLR).supportPlus
-      H.cubeTest.hG H.cubeTest.a₀v H.cubeTest.a₁v B₃)
-    (ha₁ : 0 ≤ H.cubeTest.a₁v) (ha₀ : 0 ≤ H.cubeTest.a₀v)
-    (hc : H.cubeTest.a₀v ≤ regAvgSmallConst G H.cubeTest.r C.L)
+    (HW : (ℓ.step σ hLR).toDomainSeq.MinimiserUniquenessHyp H.cubeTest.hr W H.cubeTest.hG
+      H.cubeTest.a₀v H.cubeTest.a₁v B₃)
+    (HWp : (ℓ.step σ hLR).toDomainSeq.MinimiserUniquenessHyp H.cubeTest.hr
+      (ℓ.step σ hLR).supportPlus H.cubeTest.hG H.cubeTest.a₀v H.cubeTest.a₁v B₃)
     (hreg : IsRegularData H.cubeTest.hr (ℓ.step σ hLR).toDomainSeq W
       (Data.afterStep H.cubeTest.hr n hk V Vn) H.cubeTest.a₁v) :
     EqOnBondsIn (ℓ.step σ hLR).supportPlus
       ((ℓ.step σ hLR).backgroundField H.cubeTest H.𝔱 V) (H.stepMinimiser ℓ σ hLR W V Vn) := by
   set ℓ' := ℓ.step σ hLR
-  have hRM := C.two_mul_L_le_mul_pow_eM
-  have hagree :
-      (Data.afterStep H.cubeTest.hr n hk V Vn).EqOnLayers ℓ'.toDomainSeq ℓ'.supportPlus V :=
-    ⟨fun j hj b hb _ _ ↦ hV j hj b hb⟩
   have hbg : ℓ'.background H.cubeTest H.𝔱 V =
       restrict ℓ'.supportPlus (H.stepMinimiser ℓ σ hLR W V Vn) := by
-    rw [Label.background_eq_axialMinimiser n.succ_ne_zero ℓ'.containsLayerBlocks_supportPlus HWp
-      ha₁ ha₀ hc V, ← hagree.axialMinimiser_eq hRM ℓ'.hasCollar_supportPlus,
-      axialMinimiser_eq_restrict_extend HW HWp hRM hW ℓ'.hasCollar_supportPlus hWW ha₁ hreg]
+    rw [Label.background_of_ord_ne_zero _ _ n.succ_ne_zero, HWp.measurableAxialMinimiser_eq,
+      ← hV.axialMinimiser_eq HWp.two_mul_L_le ℓ'.hasCollar_supportPlus,
+      HW.minimalOrbit.axialMinimiser_eq_restrict_extend HWp.minimalOrbit HWp.two_mul_L_le hW
+        ℓ'.hasCollar_supportPlus hWW HW.a₁v_nonneg hreg]
     rfl
   intro b hb
   rw [Label.backgroundField, hbg, extend_congr _ (H.stepMinimiser ℓ σ hLR W V Vn) _ hb,
@@ -113,15 +110,13 @@ theorem plaqDev_backgroundField_step_le (h : O.NewBackgroundHolds H eM₁ R₂ B
     (W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂) {ε B₃' : ℝ}
     (hnum : H.OldTestsNumbers O n) (hT : H.StepTestsPass ℓ σ Vn)
     (hO : H.OldTestsRegular O ℓ σ hLR Vn V W ε)
-    (hV : ∀ j (hj : j ≤ C.k), ∀ b ∈ (ℓ.step σ hLR).toDomainSeq.layerBonds j hj,
-      Data.afterStep H.cubeTest.hr n hk V Vn j b.1 b.2 = V j b.1 b.2)
+    (hV : (Data.afterStep H.cubeTest.hr n hk V Vn).EqOnLayers (ℓ.step σ hLR).toDomainSeq
+      (ℓ.step σ hLR).supportPlus V)
     (hM : 2 ≤ R₂ * C.L ^ eM₁) (hWW : (ℓ.step σ hLR).supportPlus ⊆ W.sites)
-    (HW : MinimalOrbit H.cubeTest.hr (ℓ.step σ hLR).toDomainSeq W.sites H.cubeTest.hG
+    (HW : (ℓ.step σ hLR).toDomainSeq.MinimiserUniquenessHyp H.cubeTest.hr W.sites H.cubeTest.hG
       H.cubeTest.a₀v H.cubeTest.a₁v B₃')
-    (HWp : MinimalOrbit H.cubeTest.hr (ℓ.step σ hLR).toDomainSeq (ℓ.step σ hLR).supportPlus
-      H.cubeTest.hG H.cubeTest.a₀v H.cubeTest.a₁v B₃')
-    (ha₁ : 0 ≤ H.cubeTest.a₁v) (ha₀ : 0 ≤ H.cubeTest.a₀v)
-    (hc : H.cubeTest.a₀v ≤ regAvgSmallConst G H.cubeTest.r C.L)
+    (HWp : (ℓ.step σ hLR).toDomainSeq.MinimiserUniquenessHyp H.cubeTest.hr
+      (ℓ.step σ hLR).supportPlus H.cubeTest.hG H.cubeTest.a₀v H.cubeTest.a₁v B₃')
     (hreg : IsRegularData H.cubeTest.hr (ℓ.step σ hLR).toDomainSeq W.sites
       (Data.afterStep H.cubeTest.hr n hk V Vn) H.cubeTest.a₁v)
     {x : Site C.size} {μ ν : Fin 4} (hx : plaqCorners x μ ν ⊆ (ℓ.step σ hLR).supportPlus)
@@ -130,7 +125,7 @@ theorem plaqDev_backgroundField_step_le (h : O.NewBackgroundHolds H eM₁ R₂ B
       2 * B₃ * (H.ε (n + 1)).toReal *
         (C.toScales.spacing 0 / C.toScales.spacing (n + 1)) ^ 2 := by
   have heq := H.eqOnBondsIn_backgroundField_step_stepMinimiser σ hLR hV (W.hasCollar hM) hWW HW
-    HWp ha₁ ha₀ hc hreg
+    HWp hreg
   rw [plaqDev_congr (p := (x, μ, ν)) (eqOnBondsIn_toConfig_iff.2 (heq.mono hx))]
   exact (h.hasSmallPlaquettes n hk ℓ σ hLR Vn V heM₁ W ε hnum hT hO).plaqDev_le hxΩ
 
