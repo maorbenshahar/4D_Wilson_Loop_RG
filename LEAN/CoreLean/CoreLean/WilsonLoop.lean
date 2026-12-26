@@ -1619,6 +1619,7 @@ public import CoreLean.WilsonLoop.Core.StepTermMonotone
 public import CoreLean.WilsonLoop.Core.StepTermSum
 public import CoreLean.WilsonLoop.Core.StepTests
 public import CoreLean.WilsonLoop.Core.StepTestsPass
+public import CoreLean.WilsonLoop.Core.StepTopLayer
 public import CoreLean.WilsonLoop.Core.StepUnitData
 public import CoreLean.WilsonLoop.Core.StepUnitFormBridge
 public import CoreLean.WilsonLoop.Core.StepUnitFormSetting

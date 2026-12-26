@@ -4,7 +4,7 @@ public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.HistoryInductionSum
 public import CoreLean.WilsonLoop.Core.HistoryLayerPlaquettes
 public import CoreLean.WilsonLoop.Core.HistoryStepLayers
-public import CoreLean.WilsonLoop.Core.StepLabelBackground
+public import CoreLean.WilsonLoop.Core.StepTopLayer
 public import CoreLean.WilsonLoop.Core.StepPlaquettes
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 
@@ -49,8 +49,9 @@ This file states the proposition for the runs of the tubes, as the part (i) is s
   bounds of its layers (`HistoryNumbers.stepIncrement_of_layers`):
   `MinimiserConstants.eventually_exists_stepLayerIncrement` (the lower layers and the first step,
   `lem:step-plaquettes`, `sorry`) and `MinimiserConstants.eventually_stepTopLayer` (the top layer,
-  `lem:old-tests`(ii), `sorry`).  `lem:step-plaquettes` is proved from `lem:two-minimisers`(ii)
-  (`MinimiserConstants.TwoMinimisersComparison.stepPlaquettes`, `Core/StepPlaquettes.lean`).
+  `lem:old-tests`(ii), `DensityConstants.stepTopLayer`).  `lem:step-plaquettes` is proved from
+  `lem:two-minimisers`(ii) (`MinimiserConstants.TwoMinimisersComparison.stepPlaquettes`,
+  `Core/StepPlaquettes.lean`).
 
 ## Implementation notes
 
@@ -320,31 +321,48 @@ theorem MinimiserConstants.eventually_exists_stepLayerIncrement
   sorry
 
 /-- **The top layer after a step, along the runs** (Core, the proof of `prop:history-regular`(ii),
-"the top layer", from `lem:old-tests`(ii)): for a compact connected group and `L ≥ 28`, the numbers
-`K` of `thm:minimiser` beyond some thresholds and every block size `M_c = L^{eMc}` which is large in
-terms of `K`, and every numbers `O` of `lem:old-tests`, for all small `c_h > 0` and every numbers
+"the top layer", from `lem:old-tests`(ii)): for a compact connected group, the numbers `K` of
+`thm:minimiser` beyond some thresholds (those at which the theorem holds) and every block size
+`M_c = L^{eMc}`, and every numbers `O` of `lem:old-tests`, for all `0 < c_h ≤ c₈` and every numbers
 `C₃₄`, `C₃₅` and numbers of the part (i) of the proposition (`IsHistoryRegularConstants`), along the
 runs which satisfy the hypotheses of the proposition the background after a step from `n` has
 `A_{n+1}(U) ≤ 2 B₃ ε_{n+1}` (`HistoryNumbers.StepTopLayer`).
 
-`sorry`: statement only.  The Core's proof: the background of the new label agrees on `W⁺` with
-the minimal configuration `U_{n+1}` of the new sequence on the support `W(Ω_{n+1}) ⊇ W⁺`
-(`Label.stepSupport`, `HistoryTests.stepMinimiser`), and `lem:old-tests`(ii) bounds its plaquettes
-in `Ω_{n+1}` (`OldTestsConstants.NewBackgroundHolds.plaqDev_backgroundField_step_le`) by
-`2 B₃ ε_{n+1} (a₀/a_{n+1})²`, the hypotheses of `lem:old-tests` holding with `ε̂ = δ̄_n` by the
-part (i) and `c_h` small. -/
+The background of the new label agrees on `W⁺` with the minimal configuration `U_{n+1}` of the new
+sequence on the support `W(Ω_{n+1}) ⊇ W⁺` (`Label.stepSupport`, `HistoryTests.stepMinimiser`), and
+`lem:old-tests`(ii) bounds its plaquettes in `Ω_{n+1}` by `2 B₃ ε_{n+1} (a₀/a_{n+1})²`
+(`DensityConstants.stepTopLayer`), the hypotheses of `lem:old-tests` holding with `ε̂ = δ̄_n` by the
+part (i) and `δ̄_n ≤ ε̄_n ≤ c_h ≤ c₈`. -/
 theorem MinimiserConstants.eventually_stepTopLayer
-    [ConnectedSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
-    (hL : 28 ≤ L) :
+    [ConnectedSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} :
     ∀ᶠ K in orbitRegime L hr hG, ∀ᶠ eMc in Filter.atTop, ∀ O, K.IsOldTestsConstants hr hG eMc O →
       ∀ᶠ ch in 𝓝[>] 0, ∀ (hch : 0 < ch) (C₃₄ C₃₅ : ℝ) (Hr : HistoryRegularConstants),
         K.IsHistoryRegularConstants eMc O Hr →
           K.ForallRuns eMc O fun S 𝔇 ↦ S.IsHistoryPlaquetteNumbers 𝔇
             { Hr with ch := ch, C₃₄ := C₃₄, C₃₅ := C₃₅, ch_pos := hch } →
               𝔇.c.historyNumbers.StepTopLayer fun m ↦ 2 * K.B₃ * (𝔇.c.ε m).toReal := by
-  -- lem:old-tests(ii) on the background of the new label
-  have _ := @OldTestsConstants.NewBackgroundHolds.plaqDev_backgroundField_step_le
-  sorry
+  filter_upwards [MinimiserConstants.eventually_isMinimalOrbit] with K hK
+  refine Filter.Eventually.of_forall fun eMc O _ ↦ ?_
+  filter_upwards [nhdsWithin_le_nhds (eventually_le_nhds O.c₈_pos)]
+    with ch hc₈ hch C₃₄ C₃₅ Hr hHr PC S 𝔇 hK' he hO hR hn
+  have hKm : 𝔇.c.minimiser.IsMinimalOrbit 𝔇.c.hr 𝔇.c.hG :=
+    MinimiserConstants.of_sigma_eq (p := fun _ hr K ↦ K.IsMinimalOrbit hr hG) hK' hK _
+  have hB : 𝔇.c.minimiser.B₃ = K.B₃ :=
+    MinimiserConstants.of_sigma_eq (p := fun _ _ K' ↦ K'.B₃ = K.B₃) hK' (hr' := hr) rfl 𝔇.c.hr
+  subst he hO
+  rw [← hB]
+  have hεδ (n : ℕ) : (𝔇.c.ε n).toReal ≤ 𝔇.δ n :=
+    (le_max_left _ _).trans_eq ((hR.max_toReal_ε_δ_eq_cascadeThreshold n).trans (hR.δ_eq n).symm)
+  refine 𝔇.c.stepTopLayer hKm hR.isOldTestsConstants hn.usesMeanTransports hn.oldTestsNumbers
+    (hHr S 𝔇 hK' rfl rfl hR hn.toIsHistoryRegularNumbers) (fun _ _ _ hj ↦ hn.δ_le hR hj)
+    (fun n _ ↦ ?_) (fun n hk ↦ ?_) fun n hk ↦ hn.join_room_two n hk
+  · rw [hR.ε_eq]
+    exact ENNReal.ofReal_le_ofReal (by rw [← hR.toReal_ε]; exact hεδ n)
+  · -- `δ̄_n ≤ ε̄_n ≤ c_h ≤ c₈`
+    rw [hR.δ_eq]
+    exact ((AdmissibleConstants.cascadeThreshold_le_cascadeBackgroundThreshold PC.odd_L.pos
+      (S.ref_pos n) (one_le_two.trans (S.two_le_log_ref n))).trans
+        (hn.join_room_one n hk.le)).trans hc₈
 
 /-- **A step keeps the bound `eq:history-induction`** (Core, the proof of
 `prop:history-regular`(ii), with `lem:step-plaquettes` and `lem:old-tests`(ii)): for a compact
@@ -378,7 +396,7 @@ theorem MinimiserConstants.eventually_exists_isHistoryStepIncrement
         (Hr : HistoryRegularConstants), K.IsHistoryRegularConstants eMc O Hr →
           K.IsHistoryStepIncrement eMc O
             { Hr with ch := ch, C₃₄ := C₃₄, C₃₅ := C₃₅, ch_pos := hch } := by
-  filter_upwards [eventually_exists_stepLayerIncrement hr hG hL, eventually_stepTopLayer hr hG hL]
+  filter_upwards [eventually_exists_stepLayerIncrement hr hG hL, eventually_stepTopLayer hr hG]
     with K h₁ h₂
   filter_upwards [h₁, h₂] with eMc h₁ h₂ O hO
   obtain ⟨C₃₄, hC₃₄, h₁⟩ := h₁ O hO
