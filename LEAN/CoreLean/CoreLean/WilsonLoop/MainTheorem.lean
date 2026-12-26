@@ -155,8 +155,8 @@ theorem boundAndLimit [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
       (ZeroCouplingSetting.wlRegime_le_regime G L),
     exists_isWLConstruction_boundAndLimit_of_window G hsimple Λstar L hΛ hOdd hL]
     with P ⟨CW, hCW, hwin⟩ ⟨T, h⟩
-  obtain ⟨⟨PC, βc, 𝔇, rg, hrg⟩, hQ⟩ := (h CW hCW hwin).exists_wlConstruction
-  exact ⟨T, PC, βc, 𝔇, rg, hrg, hQ⟩
+  obtain ⟨w, hQ⟩ := (h CW hCW hwin).exists_wlConstruction
+  exact ⟨T, w.PC, w.βc, w.runFamily, w.rg, w.isWLConstruction, hQ⟩
 
 /-- **Theorem 1.5 of [WL] and the Nonvanishing proposition for some RG construction**: the
 headline `boundAndLimit` at one setting of `ZeroCouplingSetting.wlRegime`

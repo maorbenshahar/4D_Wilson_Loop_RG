@@ -461,7 +461,7 @@ namespace FlowData
 
 variable {c₁ : ℝ} {L : ℕ} [NeZero L] {b : ℕ → ℝ} (F : FlowData c₁ L b) {G : GaugeGroup N}
   [CompactSpace G.carrier] [NeZero N] {PC : ParameterConstants L} {tube : Tube PC.toTubeClass}
-  {K : ℕ}
+  {K : ℕ} (γs : StoppingCouplingBound)
 
 /-- **Non-vacuity of `HasRunRecoveredStepFactorsAt`** ([WL] `eq:recover-step`): if, for a loop on
 the tori of the chain, at every step `j + 1 ≤ K - j_q` and for a representation `π` the ratios of
@@ -473,10 +473,10 @@ from the run (`FlowData.hasRecoveredStepFactorsAt_rgConstructionOfSteps`). -/
 theorem hasRunRecoveredStepFactorsAt_rgConstructionOfSteps
     (c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool))
     (R : PC.ChainRun G tube K) (hL : 2 ≤ L) {q : ℕ}
-    (hq : q ≤ (F.rgConstructionOfSteps G c).stoppingIndex tube.gbar q) {n : ℕ} [NeZero n]
+    (hq : q ≤ (F.rgConstructionOfSteps G γs c).stoppingIndex tube.gbar q) {n : ℕ} [NeZero n]
     (C : Loop n) (π : Irrep G)
-    (hD : (F.rgConstructionOfSteps G c).IsChainLoopAt tube K q n →
-      ∀ j < K - (F.rgConstructionOfSteps G c).stoppingIndex tube.gbar q, ∃ E : LoopFunctional,
+    (hD : (F.rgConstructionOfSteps G γs c).IsChainLoopAt tube K q n →
+      ∀ j < K - (F.rgConstructionOfSteps G γs c).stoppingIndex tube.gbar q, ∃ E : LoopFunctional,
         (R.wordRatio π j).IsFlatFactorisation L (PC.squareUnit tube K (j + 1))
           (L ^ (K - q - j) * n) (c K tube.gbar (j + 1) π.character).stepMass
           (c K tube.gbar (j + 1) π.character).stepCorner E ∧
@@ -484,8 +484,8 @@ theorem hasRunRecoveredStepFactorsAt_rgConstructionOfSteps
           (c K tube.gbar (j + 1) π.character).stepMass
           (c K tube.gbar (j + 1) π.character).stepCorner E
           (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))) :
-    (F.rgConstructionOfSteps G c).HasRunRecoveredStepFactorsAt R q C π := fun hC ↦
-  F.hasRecoveredStepFactorsAt_rgConstructionOfSteps G c _ _ hL
+    (F.rgConstructionOfSteps G γs c).HasRunRecoveredStepFactorsAt R q C π := fun hC ↦
+  F.hasRecoveredStepFactorsAt_rgConstructionOfSteps G γs c _ _ hL
     (fun _ _ _ ↦ ParameterConstants.squareUnit_pos _ _ _) hq C π (hD hC)
 
 end FlowData

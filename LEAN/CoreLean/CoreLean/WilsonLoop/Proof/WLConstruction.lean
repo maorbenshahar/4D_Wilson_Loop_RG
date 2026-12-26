@@ -46,14 +46,16 @@ properties.  The predicate is stated relative to
 * `RGConstruction.invSq`: `x_k = g_k⁻²`.
 * `RGConstruction.IsWLConstruction`: **the construction of [WL]**.
 * `ZeroCouplingSetting.WLConstruction`: a construction of [WL] at a setting, bundled with the data
-  of the predicate (the constants `PC`, `β^c`, the run data `𝔇`).
+  of the predicate (the constants `PC`, `β^c`, the run data `𝔇`) and the bound `γ_♯` of its level
+  threshold.
 * `ZeroCouplingSetting.ExistsWLConstruction`: with the constants fixed before `γ`, there is a
   construction of [WL] with a given property at every small `γ > 0`.
 
 ## Main statements
 
-* `RGConstruction.IsWLConstruction.eq_rgConstruction`: the constants and the stopping index are
-  those of `Parameters.rgConstruction`.
+* `RGConstruction.IsWLConstruction.exists_eq_rgConstruction`,
+  `ZeroCouplingSetting.WLConstruction.eq_rgConstruction`: the constants and the stopping index are
+  those of `Parameters.rgConstruction`, with a bound `γ_♯` (that of the bundle).
 * `RGConstruction.IsWLConstruction.invSq_eq_flow`,
   `RGConstruction.IsWLConstruction.invSq_zero_mem_flowSolutions`: the running couplings are the
   flow of the coefficients from the bare coupling, which solves the problem of
@@ -255,9 +257,13 @@ second family and the run data `𝔇` of the tubes: for every target `(K, ḡ)` 
 with the tube of the target (`ConstructionConstants.tube`),
 
 * **the constants and the stopping index** are those of the construction: `rg` is
-  `Parameters.rgConstruction` of the constants (`eq_rgConstruction`): the window constants
-  `b = A - δ'`, `b' = A + δ'`, `C_W`, the bound `γ₀`, the level threshold of `eq:level-threshold`,
-  and the stopping index of `def:stopping-index`;
+  `Parameters.rgConstruction` of the constants with a bound `γ_♯` on the coupling of the stopping
+  scale (`exists_eq_rgConstruction`): the window constants `b = A - δ'`, `b' = A + δ'`, `C_W`, the
+  bound `γ₀`, the level threshold of `eq:level-threshold` for `γ_♯`, and the stopping index of
+  `def:stopping-index`.  [WL] derives `γ_♯` from the constants of the construction and `Λ_*`
+  (`sec:cauchy-proof`), so the predicate asks for some `γ_♯`; the bundle
+  `ZeroCouplingSetting.WLConstruction` records it, and `ZeroCouplingSetting.ExistsWLConstruction`
+  chooses it before `γ`;
 * **`A = 2 c ln L`** with the one-loop coefficient `c` of `G` ([WL] `eq:tube-class-constants`,
   `b_* = c ln L`, `b^* = 3 c ln L`; `thm:coupling-flow`);
 * **one block size**: the block size `M = L^e` of the setting of the first family is that of the
@@ -314,8 +320,9 @@ which `β^c ≡ 0` satisfies, and the run data only as far as `IsRunData`, `IsWL
 `HasTermBounds` go (see the module docstring). -/
 structure IsWLConstruction (PC : ParameterConstants L) (T : TermConstants)
     (P : ZeroCouplingSetting G L) (βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ) (𝔇 : PC.RunFamily G) : Prop where
-  /-- The constants of Theorem 1.5 are those of the construction. -/
-  constants_eq : rg.constants = PC.toParameters.constants
+  /-- The constants of Theorem 1.5 are those of the construction, with a bound `γ_♯` on the
+  coupling of the stopping scale ([WL] `eq:level-threshold`, `sec:cauchy-proof`). -/
+  exists_constants_eq : ∃ γs : StoppingCouplingBound, rg.constants = (PC.toParameters γs).constants
   /-- The stopping index is that of [WL] `def:stopping-index`. -/
   stoppingIndex_eq : rg.stoppingIndex = PC.stoppingData.stoppingIndex
   /-- `A = 2 c ln L` ([WL] `eq:tube-class-constants`). -/
@@ -373,19 +380,22 @@ variable {rg} {PC : ParameterConstants L} {T : TermConstants} {P : ZeroCouplingS
   (h : rg.IsWLConstruction PC T P βc 𝔇)
 include h
 
-/-- **The construction of [WL] is `Parameters.rgConstruction` of its constants**, with its own
-running couplings and step coefficients: its constants, level threshold and stopping index are
-those of [WL]. -/
-theorem eq_rgConstruction :
-    rg = PC.toParameters.rgConstruction G rg.runningCoupling rg.stepMass rg.stepCorner := by
+/-- **The construction of [WL] is `Parameters.rgConstruction` of its constants** for a bound
+`γ_♯`, with its own running couplings and step coefficients: its constants, level threshold and
+stopping index are those of [WL]. -/
+theorem exists_eq_rgConstruction : ∃ γs : StoppingCouplingBound,
+    rg = (PC.toParameters γs).rgConstruction G rg.runningCoupling rg.stepMass rg.stepCorner := by
+  obtain ⟨γs, hc⟩ := h.exists_constants_eq
+  refine ⟨γs, ?_⟩
   obtain ⟨c, g, j, hj, μ, ζ⟩ := rg
-  obtain rfl : c = _ := h.constants_eq
+  obtain rfl : c = _ := hc
   obtain rfl : j = _ := h.stoppingIndex_eq
   rfl
 
 /-- The bound `γ₀` of the couplings is that of the constants. -/
 theorem γ₀_eq : rg.constants.γ₀ = PC.γ₀ := by
-  rw [h.constants_eq]
+  obtain ⟨γs, hc⟩ := h.exists_constants_eq
+  rw [hc]
   rfl
 
 /-- `β^c_{k+1}` reads the history up to its step. -/
@@ -447,11 +457,14 @@ theorem runningCoupling_eq_of_runningCoupling_zero_eq {rg' : RGConstruction G L}
 /-- **The running couplings determine the step factors**: two constructions of [WL] with the same
 data and the same running couplings of the target `(K, ḡ)` have the same factor of every step
 `j + 1 ≤ K - j_q` on every admissible loop of the tori of the chain with a representation `π` at a
-level `q ≥ q_♯(c_π, ḡ)` ([WL] `eq:recover-step`). -/
+level `q` beyond the level thresholds `q_♯(c_π, ḡ)` of both ([WL] `eq:recover-step`).  The two
+thresholds agree when the two constructions have the same bound `γ_♯`, which
+`RGConstruction.IsWLConstruction` leaves free. -/
 theorem stepFactor_eq_of_runningCoupling_eq {rg' : RGConstruction G L}
     (h' : rg'.IsWLConstruction PC T P βc 𝔇) {Λstar : ℝ} (hΛ : 2 ≤ Λstar)
     (hL : blockingThreshold Λstar ≤ L) {K q n : ℕ} [NeZero n] {C : Loop n} {π : Irrep G}
     (hCΛ : C.ChordArcLE Λstar) (hq : rg.constants.qsharp π.repConst gbar ≤ q)
+    (hq' : rg'.constants.qsharp π.repConst gbar ≤ q)
     (hrun : rg.runningCoupling K gbar = rg'.runningCoupling K gbar)
     (hC : rg.IsChainLoopAt (tube hg hle) K q n) {j : ℕ}
     (hj : j < K - rg.stoppingIndex gbar q) :
@@ -463,8 +476,6 @@ theorem stepFactor_eq_of_runningCoupling_eq {rg' : RGConstruction G L}
     unfold IsChainLoopAt
     rw [← hs]
     exact hC
-  have hq' : rg'.constants.qsharp π.repConst gbar ≤ q := by
-    rwa [h'.constants_eq, ← h.constants_eq]
   refine (h.hasRunRecoveredStepFactorsAt gbar hg hle Λstar hΛ hL K q n C π hCΛ hq hC j hj).trans ?_
   rw [hx]
   exact (h'.hasRunRecoveredStepFactorsAt gbar hg hle Λstar hΛ hL K q n C π hCΛ hq' hC' j
@@ -501,8 +512,9 @@ omit hg hle
 /-- **The constants of the window are those of [WL] `thm:coupling-flow`**: `b = 2 c ln L - δ'`,
 `b' = 2 c ln L + δ'` with `0 ≤ δ' ≤ (2/5) c ln L`. -/
 theorem hasOneLoopRate : rg.constants.HasOneLoopRate G.oneLoopCoefficient L := by
-  rw [h.constants_eq]
-  exact PC.toConstructionConstants.hasOneLoopRate_constants h.A_eq
+  obtain ⟨γs, hc⟩ := h.exists_constants_eq
+  rw [hc]
+  exact PC.toConstructionConstants.hasOneLoopRate_constants h.A_eq γs
 
 /-- **[WL] `thm:coupling-flow` for the construction of [WL]**: the constants of the window are
 those of the one-loop coefficient of `G`, and for every `ḡ ∈ (0, γ₀]` and every `K` the running
@@ -511,9 +523,10 @@ statement that their inverse squares form a history of the tube of the target. -
 theorem couplingFlow : rg.CouplingFlow G.oneLoopCoefficient := by
   refine couplingFlow_of_histories h.hasOneLoopRate fun gbar hg hle K ↦ ?_
   rw [h.γ₀_eq] at hle
+  obtain ⟨γs, hc⟩ := h.exists_constants_eq
   refine ⟨_, tube hg hle, rg.invSq K gbar, rfl, ?_, ?_, ?_, h.isHistory gbar hg hle K,
     h.invSq_self hg hle K, fun k hk ↦ h.runningCoupling_eq hg hle hk⟩ <;>
-    rw [h.constants_eq] <;> rfl
+    rw [hc] <;> rfl
 
 end IsWLConstruction
 
@@ -528,7 +541,8 @@ open ConstructionConstants
 variable {L : ℕ} [NeZero L] {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier]
 
 /-- **A reduction: the RG construction of step coefficients of a `FlowData` is a construction of
-[WL]** if the data are those of [WL]: the constants of `F` are those of `PC`, its coefficients at
+[WL]** if the data are those of [WL], for every bound `γ_♯` of the level threshold: the constants
+of `F` are those of `PC`, its coefficients at
 zero coupling are those of the setting `P` (whose block size is that of `PC`), the softness of
 `PC` is `κ_s = β/30`, its coefficients of the flow are `β_{k+1} + β^c_{k+1}` (`flowCoeff`), `β^c`
 and the run data `𝔇` have the properties of the second family and of the run of the construction
@@ -552,37 +566,37 @@ theorem isWLConstruction_rgConstructionOfSteps {PC : ParameterConstants L}
     (hO : ∃ (eMc : ℕ) (O : OldTestsConstants), ∀ S : PC.TubeSetting,
       (𝔇.runData S).HasPreCouplingNumbers P.K eMc O)
     (hβ : ∀ (gbar : ℝ) (hg : 0 < gbar) (hle : gbar ≤ PC.γ₀) (K : ℕ),
-      F.β K gbar = PC.flowCoeff P βc (tube hg hle) K)
+      F.β K gbar = PC.flowCoeff P βc (tube hg hle) K) (γs : StoppingCouplingBound)
     (c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool))
     (hD : ∀ (gbar : ℝ) (hg : 0 < gbar) (hle : gbar ≤ PC.γ₀) (Λstar : ℝ), 2 ≤ Λstar →
       blockingThreshold Λstar ≤ L → ∀ (K q n : ℕ) [NeZero n] (C : Loop n) (π : Irrep G),
-      C.ChordArcLE Λstar → (F.rgConstructionOfSteps G c).constants.qsharp π.repConst gbar ≤ q →
-      (F.rgConstructionOfSteps G c).IsChainLoopAt (tube hg hle) K q n →
-      ∀ j < K - (F.rgConstructionOfSteps G c).stoppingIndex gbar q, ∃ E : LoopFunctional,
+      C.ChordArcLE Λstar → (F.rgConstructionOfSteps G γs c).constants.qsharp π.repConst gbar ≤ q →
+      (F.rgConstructionOfSteps G γs c).IsChainLoopAt (tube hg hle) K q n →
+      ∀ j < K - (F.rgConstructionOfSteps G γs c).stoppingIndex gbar q, ∃ E : LoopFunctional,
         ((𝔇.chainRun (tube hg hle) K (PC.flowCoeff P βc (tube hg hle) K)
-          ((F.rgConstructionOfSteps G c).invSq K gbar)).wordRatio π j).IsFlatFactorisation L
+          ((F.rgConstructionOfSteps G γs c).invSq K gbar)).wordRatio π j).IsFlatFactorisation L
           (PC.squareUnit (tube hg hle) K (j + 1)) (L ^ (K - q - j) * n)
           (c K gbar (j + 1) π.character).stepMass (c K gbar (j + 1) π.character).stepCorner E ∧
         ((𝔇.chainRun (tube hg hle) K (PC.flowCoeff P βc (tube hg hle) K)
-          ((F.rgConstructionOfSteps G c).invSq K gbar)).wordRatio π j).IsFlatOnDilations L
+          ((F.rgConstructionOfSteps G γs c).invSq K gbar)).wordRatio π j).IsFlatOnDilations L
           (L ^ (K - q - j) * n)
           (c K gbar (j + 1) π.character).stepMass
           (c K gbar (j + 1) π.character).stepCorner E
           (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))) :
-    (F.rgConstructionOfSteps G c).IsWLConstruction PC T P βc 𝔇 := by
+    (F.rgConstructionOfSteps G γs c).IsWLConstruction PC T P βc 𝔇 := by
   obtain ⟨FC, A_eq, β, hsum, hcont, habs⟩ := F
   subst hFC
   set F : FlowData G.oneLoopCoefficient L (zeroCouplingCoeff P) :=
     ⟨PC.toConstructionConstants, A_eq, β, hsum, hcont, habs⟩
-  have hflow := F.couplingFlow G (fun K gbar j χ ↦ (c K gbar j χ).stepMass)
+  have hflow := F.couplingFlow G γs (fun K gbar j χ ↦ (c K gbar j χ).stepMass)
     (fun K gbar j χ ↦ (c K gbar j χ).stepCorner)
   have hcausal : ∀ K gbar, IsCausalCoeff (βc K gbar) := hβc.isCausal
   -- `x_k = g_k⁻²` is the flow of `F` up to the cutoff.
   have hx : ∀ (gbar : ℝ) (hg : 0 < gbar) (hle : gbar ≤ PC.γ₀) (K k : ℕ), k ≤ K →
-      (F.rgConstructionOfSteps G c).invSq K gbar k = F.invSq K gbar k :=
+      (F.rgConstructionOfSteps G γs c).invSq K gbar k = F.invSq K gbar k :=
     fun gbar hg hle K k hk ↦ inv_sqrt_zpow_neg_two ((F.isHistory_invSq hg hle K).pos hk).le
   refine
-    { constants_eq := rfl
+    { exists_constants_eq := ⟨γs, rfl⟩
       stoppingIndex_eq := rfl
       A_eq := A_eq
       e_eq := he
@@ -607,10 +621,10 @@ theorem isWLConstruction_rgConstructionOfSteps {PC : ParameterConstants L}
     refine hcaus k _ _ fun j hj ↦ ?_
     rw [flowState_apply_of_le _ _ hj, ← F.invSq_eq hg hle, hx gbar hg hle K j (hj.trans hk.le)]
   · have hL2 : (2 : ℝ) ≤ L := le_trans (by norm_num) ((two_pow_le_blockingThreshold Λstar).trans hL)
-    exact F.hasRunRecoveredStepFactorsAt_rgConstructionOfSteps c
+    exact F.hasRunRecoveredStepFactorsAt_rgConstructionOfSteps γs c
       (𝔇.chainRun (tube hg hle) K (PC.flowCoeff P βc (tube hg hle) K)
-        ((F.rgConstructionOfSteps G c).invSq K gbar)) (by exact_mod_cast hL2)
-      ((F.rgConstructionOfSteps G c).level_le_stoppingIndex gbar q hg hle) C π
+        ((F.rgConstructionOfSteps G γs c).invSq K gbar)) (by exact_mod_cast hL2)
+      ((F.rgConstructionOfSteps G γs c).level_le_stoppingIndex gbar q hg hle) C π
       (hD gbar hg hle Λstar hΛ hL K q n C π hCΛ hq)
 
 end FlowData
@@ -625,7 +639,9 @@ variable {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier] {L : ℕ} [NeZer
 `RGConstruction.IsWLConstruction` is relative to: the constants `PC` of the construction after the
 choice of `γ` ([WL] `app:constants`, stage 6), the coefficients `β^c` of the second family, the run
 data `𝔇` of the tubes (`ParameterConstants.RunFamily`), and an RG construction which is the
-construction of [WL] with these data and the constants `T` of the terms.
+construction of [WL] with these data and the constants `T` of the terms; and the bound `γ_♯` of its
+level threshold, the witness of `IsWLConstruction.exists_constants_eq`, which [WL] derives from the
+constants of the construction and `Λ_*` (`sec:cauchy-proof`).
 
 The statements about the construction of [WL] are statements about these bundles, not about the
 RG construction alone: [WL] reads its estimates off the densities of the run (`thm:densities`,
@@ -641,21 +657,42 @@ structure WLConstruction (P : ZeroCouplingSetting G L) (T : TermConstants) where
   rg : RGConstruction G L
   /-- It is the construction of [WL] with these data ([WL] `def:construction`). -/
   isWLConstruction : rg.IsWLConstruction PC T P βc runFamily
+  /-- The bound `γ_♯(c)` on the coupling of the stopping scale ([WL] `sec:cauchy-proof`). -/
+  γsharp : StoppingCouplingBound
+  /-- The level threshold is that of `eq:level-threshold` with the bound `γ_♯`. -/
+  constants_eq : rg.constants = (PC.toParameters γsharp).constants
+
+namespace WLConstruction
+
+variable {P : ZeroCouplingSetting G L} {T : TermConstants} (w : P.WLConstruction T)
+
+/-- **A construction of [WL] is `Parameters.rgConstruction` of its constants and its bound `γ_♯`**,
+with its own running couplings and step coefficients. -/
+theorem eq_rgConstruction : w.rg = (w.PC.toParameters w.γsharp).rgConstruction G
+    w.rg.runningCoupling w.rg.stepMass w.rg.stepCorner := by
+  obtain ⟨PC, βc, 𝔇, ⟨c, g, j, hj, μ, ζ⟩, h, γs, hc⟩ := w
+  obtain rfl : c = _ := hc
+  obtain rfl : j = _ := h.stoppingIndex_eq
+  rfl
+
+end WLConstruction
 
 /-- **Constructions of [WL] at the setting `P` for all small `γ > 0`, with one choice of the
 constants before `γ`.** Given the constants `T` of the terms and the window constant `C_W`,
-choose a single `C` with this `C_W` satisfying `ConstructionExponents.IsStageZero`. For every
-small `γ > 0` the coupling conditions hold, and there is a construction of [WL] at `P`
-(`ZeroCouplingSetting.WLConstruction`: coefficients `β^c` of the second family, run data `𝔇` of
-the tubes and an RG construction of [WL] with these data, `RGConstruction.IsWLConstruction`) with
-the constants `C` at `γ` and the property `Q`.  The property sees the whole construction, so that
-it can speak of the densities of its run, not only of the RG construction.
+choose a single `C` with this `C_W` satisfying `ConstructionExponents.IsStageZero`, and then a
+bound `γ_♯` on the coupling of the stopping scale. For every small `γ > 0` the coupling conditions
+hold, and there is a construction of [WL] at `P` (`ZeroCouplingSetting.WLConstruction`:
+coefficients `β^c` of the second family, run data `𝔇` of the tubes and an RG construction of [WL]
+with these data, `RGConstruction.IsWLConstruction`) with the constants `C` at `γ`, the bound `γ_♯`
+and the property `Q`.  The property sees the whole construction, so that it can speak of the
+densities of its run, not only of the RG construction.
 
-Here `C` comes after `T` and `C_W`, so its exponents, `eM₂` and `γ_♯` may depend on both.
+Here `C` comes after `T` and `C_W`, so its exponents and `eM₂` may depend on both.
 [WL] `app:constants` fixes the exponents at stage 0 and `M₂ = L^{eM₂}` at stage 3, before `T`
-at stage 4. The proof of `thm:main` determines `γ_♯` from the constants of the construction and
-`Λ_*`. The predicate leaves these dependencies free. It requires the stage 0 inequalities of the
-chosen `C`, whereas `RGConstruction.IsWLConstruction` alone does not require them.
+at stage 4. The predicate leaves these dependencies free. The proof of `thm:main` determines
+`γ_♯` from the constants of the construction and `Λ_*` (`sec:cauchy-proof`): it is chosen after
+`C` and before `γ`. The predicate requires the stage 0 inequalities of the chosen `C`, whereas
+`RGConstruction.IsWLConstruction` alone does not require them.
 
 Stage 6 of [WL] `app:constants` chooses `C_W`, then the constants `A₀`, `A₁`,
 `C^α_0`, `C^α_1` of the thresholds and radii, then `γ` small in terms of everything before it.
@@ -664,9 +701,10 @@ with `γ` ([WL] `prop:coefficients`(i)). As in `FlowConstants`, `C.δ` is a fixe
 the function `δ'(γ)` of that proposition, valid for all sufficiently small `γ`. -/
 def ExistsWLConstruction (P : ZeroCouplingSetting G L) (T : TermConstants) (CW : ℝ)
     (Q : P.WLConstruction T → Prop) : Prop :=
-  ∃ C : PreCouplingConstants L, C.CW = CW ∧ C.toConstructionExponents.IsStageZero ∧
+  ∃ (C : PreCouplingConstants L) (γs : StoppingCouplingBound), C.CW = CW ∧
+    C.toConstructionExponents.IsStageZero ∧
     ∀ᶠ γ in 𝓝[>] 0, ∃ hγ : C.IsSmallCoupling γ,
-      ∃ w : P.WLConstruction T, w.PC = C.toParameterConstants γ hγ ∧ Q w
+      ∃ w : P.WLConstruction T, w.PC = C.toParameterConstants γ hγ ∧ w.γsharp = γs ∧ Q w
 
 namespace ExistsWLConstruction
 
@@ -676,16 +714,16 @@ variable {P : ZeroCouplingSetting G L} {T : TermConstants} {CW : ℝ}
 /-- A property of the constructions of [WL] at `P` which follows from `Q` for them. -/
 theorem mono (h : P.ExistsWLConstruction T CW Q) (hQ : ∀ w, Q w → Q' w) :
     P.ExistsWLConstruction T CW Q' := by
-  obtain ⟨C, hCW, hstage, hC⟩ := h
-  refine ⟨C, hCW, hstage, ?_⟩
-  filter_upwards [hC] with γ ⟨hγ, w, hw, hQw⟩
-  exact ⟨hγ, w, hw, hQ w hQw⟩
+  obtain ⟨C, γs, hCW, hstage, hC⟩ := h
+  refine ⟨C, γs, hCW, hstage, ?_⟩
+  filter_upwards [hC] with γ ⟨hγ, w, hw, hγs, hQw⟩
+  exact ⟨hγ, w, hw, hγs, hQ w hQw⟩
 
 /-- The construction at one `γ`, forgetting the window constant and stage 0 bounds. -/
 theorem exists_wlConstruction (h : P.ExistsWLConstruction T CW Q) :
     ∃ w : P.WLConstruction T, Q w :=
-  let ⟨_, _, _, hC⟩ := h
-  let ⟨_, _, w, _, hQ⟩ := hC.exists
+  let ⟨_, _, _, _, hC⟩ := h
+  let ⟨_, _, w, _, _, hQ⟩ := hC.exists
   ⟨w, hQ⟩
 
 end ExistsWLConstruction
@@ -699,8 +737,8 @@ end ZeroCouplingSetting
 settings `P` of the construction (`ZeroCouplingSetting.wlRegime`: the numbers of `thm:minimiser` of
 `P` beyond thresholds and the block size large after them, [WL] Appendix A) and for every
 `C_W ≥ 0` with which the coefficients at zero coupling of `P` have the one-loop window
-(`thm:one-loop-window`), there is one choice of `C` with this `C_W` and the stage 0 inequalities
-for all small `γ` ([WL] `app:constants`, stages 0 and 6).
+(`thm:one-loop-window`), there is one choice of `C` with this `C_W` and the stage 0 inequalities,
+and of a bound `γ_♯`, for all small `γ` ([WL] `app:constants`, stages 0 and 6).
 The constants `T` of the terms are fixed before `C_W` at stage 4. For every small `γ` there are
 coefficients `β^c` of the second family, run data `𝔇` of the tubes and an RG construction of [WL]
 with these data (`RGConstruction.IsWLConstruction`,
@@ -796,8 +834,8 @@ theorem exists_isWLConstruction (G : GaugeGroup N) [CompactSpace G.carrier]
   filter_upwards [(exists_abs_sum_zeroCouplingCoeff_sub_le hsimple).filter_mono
       (ZeroCouplingSetting.wlRegime_le_regime G L),
     exists_isWLConstruction_of_window G hsimple Λstar L hΛ hOdd hL] with P ⟨CW, hCW, hwin⟩ ⟨T, h⟩
-  obtain ⟨⟨PC, βc, 𝔇, rg, hrg⟩, -⟩ := (h CW hCW hwin).exists_wlConstruction
-  exact ⟨T, PC, βc, 𝔇, rg, hrg⟩
+  obtain ⟨w, -⟩ := (h CW hCW hwin).exists_wlConstruction
+  exact ⟨T, w.PC, w.βc, w.runFamily, w.rg, w.isWLConstruction⟩
 
 end WilsonLoop
 

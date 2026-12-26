@@ -130,45 +130,48 @@ theorem k_le_levelChainRunSetting :
 of the construction chosen before `γ` with the conditions of stage 0 of [WL] `app:constants`, the
 block size `M_c = L^{eMc}`, the numbers `O` of `lem:old-tests` and every `Λ_* ≥ 2` with
 `L ≥ L₀(Λ_*)`, there are a positive nonincreasing bound `γ_♯(c)` and constants of the class
-`c(c_𝒞)` (those of `exists_isEnsembleDressedAt`) such that for all small `γ`, for every
-construction of [WL] with the constants `C` at `γ` whose run data carry `M_c` and `O`, every target
-`(K, ḡ)`, every level `q` of the torus of the theorem (`m_T + q ≥ 1`) and every order
-`k ≤ K - j_q`, every ensemble of admissible loops on `𝕋_q` with `γ_q ≤ γ_♯(c_𝒞)` whose loops lie
-on the tori of the chain and whose step factors are those recovered from the run is dressed at
-every step `n ≤ k` of the run of the target on the torus of the theorem
+`c(c_𝒞)` (those of `exists_isEnsembleDressedAt`) such that for all small `γ`, for all constants `T`
+of the terms and every construction of [WL] with the constants `C` at `γ` whose run data carry
+`M_c` and `O`, every target `(K, ḡ)`, every level `q` of the torus of the theorem (`m_T + q ≥ 1`)
+and every order `k ≤ K - j_q`, every ensemble of admissible loops on `𝕋_q` with `γ_q ≤ γ_♯(c_𝒞)`
+whose loops lie on the tori of the chain and whose step factors are those recovered from the run is
+dressed at every step `n ≤ k` of the run of the target on the torus of the theorem
 (`levelChainRunSetting`).
 
 This is `exists_isEnsembleDressedAt` on the chain run of the construction: the run is along a flow
 (`isFlow_levelChainRunSetting`), `q` is a level of its torus, the stopping index is that of
 `def:stopping-index` (`IsWLConstruction.stoppingIndex_eq`), and `k ≤ K - j_q`.  The construction
-is given by its components, so that its constants are `C.toParameterConstants γ hγ` on the nose. -/
+is given by its components, so that its constants are `C.toParameterConstants γ hγ` on the nose
+(the constants of the class `c(c_𝒞)` are typed by them). -/
 theorem exists_isEnsembleDressedAt_levelChainRunSetting (C : PreCouplingConstants L)
     (hC : C.toConstructionExponents.IsStageZero) (eMc : ℕ) (O : OldTestsConstants) (Λstar : ℝ)
     (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
-    ∃ (γsharp : ℝ → ℝ) (c : ℝ → DressedRunConstants Λstar C.A₁ C.p₀),
-      (∀ x, 0 ≤ x → 0 < γsharp x) ∧ AntitoneOn γsharp (Set.Ici 0) ∧ MonotoneOn c (Set.Ici 0) ∧
-      ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ) (βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ)
-        (𝔇 : (C.toParameterConstants γ hγ).RunFamily G) (rg : RGConstruction G L)
-        (h : rg.IsWLConstruction (C.toParameterConstants γ hγ) T P βc 𝔇)
+    ∃ (γs : StoppingCouplingBound) (c : ℝ → DressedRunConstants Λstar C.A₁ C.p₀),
+      MonotoneOn c (Set.Ici 0) ∧
+      ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ) (T : TermConstants)
+        (βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ) (𝔇 : (C.toParameterConstants γ hγ).RunFamily G)
+        (rg : RGConstruction G L) (h : rg.IsWLConstruction (C.toParameterConstants γ hγ) T P βc 𝔇)
+        (γs' : StoppingCouplingBound)
+        (hγs' : rg.constants = ((C.toParameterConstants γ hγ).toParameters γs').constants)
         (hO : ∀ S, (𝔇.runData S).HasPreCouplingNumbers P.K eMc O) {gbar : ℝ} (hg : 0 < gbar)
         (hle : gbar ≤ rg.constants.γ₀) (K q mT k : ℕ) (hk : k + rg.stoppingIndex gbar q ≤ K)
         (hmq : 1 ≤ mT + q),
-      let Z := (⟨_, βc, 𝔇, rg, h⟩ : P.WLConstruction T).levelChainRunSetting hg hle hO K q mT k hk
-        hmq
+      let Z := (⟨_, βc, 𝔇, rg, h, γs', hγs'⟩ : P.WLConstruction T).levelChainRunSetting hg hle hO
+        K q mT k hk hmq
       ∀ E : Ensemble (Z.setting.cubeSystem.cellNum (K - q)) G, E.Admissible Λstar →
-      γsharp E.repConst ^ (-2 : ℤ) ≤
+      γs E.repConst ^ (-2 : ℤ) ≤
         Z.setting.tube.stoppingCouplingInvSq (rg.stoppingIndex gbar q) →
       rg.IsChainLoopAt Z.tube K q (Z.setting.cubeSystem.cellNum (K - q)) →
       (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →
       ∀ (hG : G.LieInput) (n : ℕ) (hn : n ≤ k),
         Z.setting.IsEnsembleDressedAt rg Z.run Z.setting_eq (c E.repConst) q
           isLevel_levelChainRunSetting.le E hG n hn := by
-  obtain ⟨γsharp, c, hpos, hanti, hmono, hc⟩ :=
+  obtain ⟨γs, c, hmono, hc⟩ :=
     ParameterConstants.TubeSetting.exists_isEnsembleDressedAt C hC P eMc O Λstar hΛ hL
-  refine ⟨γsharp, c, hpos, hanti, hmono, ?_⟩
-  filter_upwards [hc] with γ hc hγ βc 𝔇 rg h hO gbar hg hle K q mT k hk hmq
+  refine ⟨γs, c, hmono, ?_⟩
+  filter_upwards [hc] with γ hc hγ T βc 𝔇 rg h γs' hγs' hO gbar hg hle K q mT k hk hmq
   intro Z E hE hγq hloop hκ hG n hn
-  let w : P.WLConstruction T := ⟨_, βc, 𝔇, rg, h⟩
+  let w : P.WLConstruction T := ⟨_, βc, 𝔇, rg, h, γs', hγs'⟩
   exact hc hγ rg Z isFlow_levelChainRunSetting q isLevel_levelChainRunSetting
     (stoppingIndex_levelChainRunSetting (w := w) (hg := hg) (hle := hle) (hO := hO) (hk := hk)
       (hmq := hmq))

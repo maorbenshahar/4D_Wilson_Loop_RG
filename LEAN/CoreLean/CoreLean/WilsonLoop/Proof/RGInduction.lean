@@ -254,7 +254,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- `C`, `M_c` and `O` before `γ` (as `PreCouplingConstants.eventually_exists_isWLRun` does).
   have _ := @ZeroCouplingSetting.WLConstruction.exists_isEnsembleDressedAt_levelChainRunSetting
   -- For the tube of the target, its hypothesis `γ_q ≤ γ_♯(c_𝒞)` holds at every level
-  -- `q ≥ q_♯(c_𝒞, ḡ)` (`eq:level-threshold-consequence`), with the `b`, `C_W` of the statement.
+  -- `q ≥ q_♯(c_𝒞, ḡ)` (`eq:level-threshold-consequence`), with the `b`, `C_W` of the statement,
+  -- when the bound `γ_♯` of the construction (`WLConstruction.γsharp`, chosen after `C` and before
+  -- `γ` in `ExistsWLConstruction`) is the one given there.
   have _ := @ConstructionConstants.zpow_γsharp_le_stoppingCouplingInvSq_tube
   have _ := @DressedLoopForm.IsDressed.norm_interaction_le.{0}
   -- Item 1: the bound of the corner coefficient of a gas, from which `ζ` is formed ([WL]
@@ -427,7 +429,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @exists_isWLConstruction
   have _ := @FlowData.isWLConstruction_rgConstructionOfSteps
   have _ := @RGConstruction.IsWLConstruction.couplingFlow
-  have _ := @RGConstruction.IsWLConstruction.eq_rgConstruction
+  have _ := @RGConstruction.IsWLConstruction.exists_eq_rgConstruction
   have _ := @RGConstruction.IsWLConstruction.invSq_zero_mem_flowSolutions
   have _ := @RGConstruction.IsWLConstruction.stepFactor_eq_of_runningCoupling_eq
   have _ := @RGConstruction.IsWLConstruction.runningCoupling_eq_of_runningCoupling_zero_eq

@@ -559,6 +559,7 @@ end RGConstruction
 namespace FlowData
 
 variable {c₁ : ℝ} {L : ℕ} [NeZero L] {b : ℕ → ℝ} (F : FlowData c₁ L b) {N : ℕ} (G : GaugeGroup N)
+  (γs : StoppingCouplingBound)
 
 /-- **The step coefficients are recovered from word ratios which factorise with them** ([WL]
 `eq:recover-step`): if, at every step `j + 1` with `1 ≤ j + 1 ≤ K - j_q` and for a
@@ -578,15 +579,15 @@ theorem hasRecoveredStepFactorsAt_rgConstructionOfSteps
     (c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool))
     (D : ℕ → ℝ → Irrep G → ℕ → LoopFunctional) (d : ℕ → ℝ → ℕ → ℕ) (hL : 2 ≤ L)
     (hd : ∀ K gbar j, 0 < d K gbar j) {K q : ℕ} {gbar : ℝ}
-    (hq : q ≤ (F.rgConstructionOfSteps G c).stoppingIndex gbar q) {n : ℕ} [NeZero n] (C : Loop n)
-    (π : Irrep G) (hD : ∀ j < K - (F.rgConstructionOfSteps G c).stoppingIndex gbar q,
+    (hq : q ≤ (F.rgConstructionOfSteps G γs c).stoppingIndex gbar q) {n : ℕ} [NeZero n] (C : Loop n)
+    (π : Irrep G) (hD : ∀ j < K - (F.rgConstructionOfSteps G γs c).stoppingIndex gbar q,
       ∃ E : LoopFunctional,
         (D K gbar π j).IsFlatFactorisation L (d K gbar (j + 1)) (L ^ (K - q - j) * n)
           (c K gbar (j + 1) π.character).stepMass (c K gbar (j + 1) π.character).stepCorner E ∧
         (D K gbar π j).IsFlatOnDilations L (L ^ (K - q - j) * n)
           (c K gbar (j + 1) π.character).stepMass (c K gbar (j + 1) π.character).stepCorner E
           (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))) :
-    (F.rgConstructionOfSteps G c).HasRecoveredStepFactorsAt D d K q gbar C π := by
+    (F.rgConstructionOfSteps G γs c).HasRecoveredStepFactorsAt D d K q gbar C π := by
   intro j hj
   have hjq : j < K - q := hj.trans_le (by omega)
   have hp : 3 ≤ L ^ (K - q - j) * n := by

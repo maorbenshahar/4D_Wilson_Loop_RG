@@ -12,7 +12,8 @@ bound `γ` on the couplings which satisfies the conditions `eq:gamma-conditions`
 the decrease `A = 2 c ln L` of the inverse square of the coupling per step, with
 `b_* = A / 2` and `b^* = 3 A / 2` (`eq:tube-class-constants`), the bound `δ' ≤ A / 5` of
 `prop:coefficients`(i), and the constant `C_W` of `thm:one-loop-window` (`eq:flow-gamma`).
-Section 11.6 adds the bound `γ_♯` on the coupling of the stopping scale.
+The bound `γ_♯` on the coupling of the stopping scale (Section 11.6) is not among these constants:
+[WL] derives it from them and `Λ_*` (`sec:cauchy-proof`); `toParameters` takes it as an argument.
 
 The five structures separate the choices before and after `γ`. The numbers of the flow
 (`FlowConstants`) and the exponents of the cubes and depth (`CubeExponents`, `DepthExponents`)
@@ -122,8 +123,6 @@ structure FlowConstants (L : ℕ) where
   δ : ℝ
   /-- The constant `C_W` of [WL] `thm:one-loop-window`. -/
   CW : ℝ
-  /-- The bound `γ_♯(c)` on the coupling of the stopping scale ([WL] proof of `thm:main`). -/
-  γsharp : ℝ → ℝ
   /-- The blocking factor is at least `3` ([WL] `lem:depth`). Stage 1 of `app:constants`
   gives `L ≥ L₀(Λ_*) ≥ 2^52` by `eq:blocking-factor-condition`. -/
   three_le_L : 3 ≤ L
@@ -134,10 +133,6 @@ structure FlowConstants (L : ℕ) where
   δ_le : δ ≤ A / 5
   /-- `C_W ≥ 0`. -/
   CW_nonneg : 0 ≤ CW
-  /-- `γ_♯(c) > 0`. -/
-  γsharp_pos : ∀ c, 0 ≤ c → 0 < γsharp c
-  /-- `γ_♯` is nonincreasing. -/
-  γsharp_anti : ∀ c c', 0 ≤ c → c ≤ c' → γsharp c' ≤ γsharp c
 
 namespace FlowConstants
 
@@ -314,25 +309,32 @@ def stoppingData : StoppingData L where
   b'_nonneg := C.b'_pos.le
   CW_nonneg := C.CW_nonneg
 
-/-- The constants of the construction which enter the statement of [WL] Theorem 1.5. -/
-def toParameters : Parameters L where
+/-- The constants of the construction which enter the statement of [WL] Theorem 1.5, with a bound
+`γ_♯` on the coupling of the stopping scale, which [WL] chooses after the constants
+(`sec:cauchy-proof`). -/
+def toParameters (γs : StoppingCouplingBound) : Parameters L where
   toStoppingData := C.stoppingData
   γ₀ := C.γ₀
   b := C.b
-  γsharp := C.γsharp
+  γsharp := γs
   γ₀_pos := C.γ₀_pos
   γ₀_le_one := C.γ₀_le_one
   b_pos := C.b_pos
   b_le := C.b_le_b'
-  γsharp_pos := C.γsharp_pos
-  γsharp_anti := C.γsharp_anti
+  γsharp_pos _ := γs.pos
+  γsharp_anti _ _ := γs.anti
+
+@[simp]
+theorem toParameters_stoppingCouplingBound (γs : StoppingCouplingBound) :
+    (C.toParameters γs).stoppingCouplingBound = γs :=
+  rfl
 
 /-- **The constants of the window are those of the one-loop rate** when the decrease per step at
 zero coupling is `A = 2 c₁ ln L`: `b = A - δ' = 2 c₁ ln L - δ'` and `b' = A + δ' = 2 c₁ ln L + δ'`,
 with `0 ≤ δ' ≤ A / 5 = (2/5) c₁ ln L` ([WL] `thm:coupling-flow`, `eq:flow-gamma`,
 `eq:tube-class-constants`). -/
-theorem hasOneLoopRate_constants {c₁ : ℝ} (hA : C.A = 2 * c₁ * Real.log L) :
-    C.toParameters.constants.HasOneLoopRate c₁ L := by
+theorem hasOneLoopRate_constants {c₁ : ℝ} (hA : C.A = 2 * c₁ * Real.log L)
+    (γs : StoppingCouplingBound) : (C.toParameters γs).constants.HasOneLoopRate c₁ L := by
   refine ⟨C.δ, C.δ_nonneg, ?_, ?_, ?_⟩
   · have := C.δ_le
     rw [hA] at this

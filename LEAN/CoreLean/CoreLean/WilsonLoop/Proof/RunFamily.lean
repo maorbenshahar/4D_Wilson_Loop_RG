@@ -355,10 +355,10 @@ log radius) there are, in this order,
   numbers of `P` and `M_c`, and a block size `M₂` beyond a bound `f₂`, such that `M` is beyond a
   bound `f₃` (stages 2 and 3); each bound is any function of what is chosen before;
 * then for every `C_W ≥ 0`, every bound `ρ₀ > 0` of the ratio `A₁ / A₀`, all lower bounds `a₀`,
-  `a₁`, `a_α` of `A₀`, `A₁`, `C^α_0` and every function `γ_♯` of the thresholds and the radii
-  (stage 6), and every ratio `λ = C^α_1 / C^α_0 ≥ 1` (which [WL] fixes at stage 3), constants `C`
-  with these values and the exponents `ConstructionExponents.wl` satisfying the inequalities of
-  stage 0 (`ConstructionExponents.IsStageZero`), the decrease `A = 2 c ln L`, `δ' = A / 5` and
+  `a₁`, `a_α` of `A₀`, `A₁`, `C^α_0` (stage 6), and every ratio `λ = C^α_1 / C^α_0 ≥ 1` (which
+  [WL] fixes at stage 3), constants `C` with these values and the exponents
+  `ConstructionExponents.wl` satisfying the inequalities of stage 0
+  (`ConstructionExponents.IsStageZero`), the decrease `A = 2 c ln L`, `δ' = A / 5` and
   `κ_s = β / 30`, which fit `Q` (`PreCouplingConstants.FitsStepConstants`).
 
 The coupling comes last (`PreCouplingConstants.eventually_exists_isWLRun`).  For `L` even or
@@ -373,21 +373,18 @@ theorem ZeroCouplingSetting.eventually_exists_fitsStepConstants (G : GaugeGroup 
       f ⟨P.r, P.K⟩ ≤ eMc ∧ f₂ ⟨P.r, P.K⟩ eMc Q ≤ eM₂ ∧ f₃ ⟨P.r, P.K⟩ eMc Q eM₂ ≤ P.e ∧
       P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q ∧
       ∀ CW : ℝ, 0 ≤ CW → ∀ ρ₀ : ℝ, 0 < ρ₀ → ∀ a₀ a₁ aα lam : ℝ, 1 ≤ lam →
-      ∀ γs : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ, (∀ A₀ A₁ C₀ C₁ c, 0 ≤ c → 0 < γs A₀ A₁ C₀ C₁ c) →
-        (∀ A₀ A₁ C₀ C₁ c c', 0 ≤ c → c ≤ c' → γs A₀ A₁ C₀ C₁ c' ≤ γs A₀ A₁ C₀ C₁ c) →
       ∃ C : PreCouplingConstants L, C.toConstructionExponents = .wl ∧
         C.toConstructionExponents.IsStageZero ∧
         C.A = 2 * G.oneLoopCoefficient * Real.log L ∧ C.δ = C.A / 5 ∧ C.m = P.e ∧ C.eM₂ = eM₂ ∧
         C.κs = wlCascadeBeta / 30 ∧ C.CW = CW ∧ a₀ ≤ C.A₀ ∧ a₁ ≤ C.A₁ ∧ C.A₁ ≤ ρ₀ * C.A₀ ∧
-        aα ≤ C.Cα₀ ∧ C.Cα₁ = lam * C.Cα₀ ∧ C.γsharp = γs C.A₀ C.A₁ C.Cα₀ C.Cα₁ ∧
-        C.FitsStepConstants eMc Q := by
+        aα ≤ C.Cα₀ ∧ C.Cα₁ = lam * C.Cα₀ ∧ C.FitsStepConstants eMc Q := by
   have := hsimple.neZero
   obtain ⟨e, Q, hf, h⟩ := ZeroCouplingSetting.exists_eventually_isStepConstants G L f
   let e₂ (σ : Σ r, MinimiserConstants G r L) := max (e σ) (f₂ σ (e σ) (Q σ))
   filter_upwards [h, ZeroCouplingSetting.eventually_le_blockExp fun σ ↦
     max (e₂ σ + 2) (f₃ σ (e σ) (Q σ) (e₂ σ))] with P ⟨_, hQ⟩ hP
   refine ⟨_, e₂ ⟨P.r, P.K⟩, _, hf _, le_max_right _ _, (max_le_iff.1 hP).2, hQ, ?_⟩
-  intro CW hCW ρ₀ hρ₀ a₀ a₁ aα lam hlam γs hγs hγs'
+  intro CW hCW ρ₀ hρ₀ a₀ a₁ aα lam hlam
   obtain ⟨ρ, hρ, hρ₀', hfit⟩ := PreCouplingConstants.exists_ratio_fitsStepConstants L
     (e ⟨P.r, P.K⟩) (Q ⟨P.r, P.K⟩) hρ₀
   have hL : (1 : ℝ) < L := by exact_mod_cast (show 1 < L by have := P.three_le_L; omega)
@@ -406,8 +403,6 @@ theorem ZeroCouplingSetting.eventually_exists_fitsStepConstants (G : GaugeGroup 
       m := P.e
       eM₂ := e₂ ⟨P.r, P.K⟩
       CW := CW
-      γsharp := γs (max 1 (max a₀ (a₁ / ρ))) (ρ * max 1 (max a₀ (a₁ / ρ))) (max 1 aα)
-        (lam * max 1 aα)
       A₀ := max 1 (max a₀ (a₁ / ρ))
       A₁ := 1
       Cα₀ := max 1 aα
@@ -418,8 +413,6 @@ theorem ZeroCouplingSetting.eventually_exists_fitsStepConstants (G : GaugeGroup 
       δ_le := le_rfl
       eM₂_add_two_le := (max_le_iff.1 hP).1
       CW_nonneg := hCW
-      γsharp_pos := hγs _ _ _ _
-      γsharp_anti := hγs' _ _ _ _
       A₀_pos := hA₀
       A₁_pos := one_pos
       Cα₀_pos := hC₀
@@ -427,7 +420,7 @@ theorem ZeroCouplingSetting.eventually_exists_fitsStepConstants (G : GaugeGroup 
       κs_pos := by positivity
       κs_le_one := by linarith }
   refine ⟨C₀.withRatio hρ, rfl, ConstructionExponents.wl_conditions, rfl, rfl, rfl, rfl, rfl, rfl,
-    (le_max_left _ _).trans (le_max_right _ _), ?_, ?_, le_max_right _ _, rfl, rfl,
+    (le_max_left _ _).trans (le_max_right _ _), ?_, ?_, le_max_right _ _, rfl,
     hfit C₀ (le_max_left _ _) (show wlCascadeBeta / 30 ≤ 1 / 4 by linarith)⟩
   · have h : a₁ / ρ ≤ C₀.A₀ := (le_max_right _ _).trans (le_max_right _ _)
     exact (div_le_iff₀' hρ).1 h

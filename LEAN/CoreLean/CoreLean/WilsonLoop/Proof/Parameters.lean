@@ -14,6 +14,8 @@ running couplings and step coefficients.
 
 ## Main definitions
 
+* `CoreLean.WilsonLoop.StoppingCouplingBound`: a positive nonincreasing bound `γ_♯(c)` on the
+  coupling of the stopping scale.
 * `CoreLean.WilsonLoop.Parameters`: the constants `M = L^m`, `r`, `b ≤ b'`, `C_W`, `γ₀`, and
   the bound `γ_♯` on the coupling of the stopping scale.
 * `CoreLean.WilsonLoop.Parameters.constants`: the constants of Theorem 1.5.
@@ -34,6 +36,58 @@ noncomputable section
 namespace CoreLean
 
 namespace WilsonLoop
+
+/-- **A bound `γ_♯(c)` on the coupling of the stopping scale** ([WL] `sec:cauchy-proof`, before
+`eq:level-threshold`): a function of the constant `c ≥ 0` of an ensemble which is positive and
+nonincreasing.  [WL] takes for `γ_♯(c)` the least of the requirements of the second kind in the
+proof of `thm:main`, "a nonincreasing function of `c` which depends only on the constants of the
+construction and on `Λ_*`": it is a threshold derived from these constants, not one of them.  With
+the constants of the construction it determines the level threshold `q_♯` of `eq:level-threshold`
+(`ConstructionConstants.toParameters`). -/
+structure StoppingCouplingBound where
+  /-- The bound `γ_♯(c)`. -/
+  toFun : ℝ → ℝ
+  /-- `γ_♯(c) > 0` for `c ≥ 0`. -/
+  pos' : ∀ c, 0 ≤ c → 0 < toFun c
+  /-- `γ_♯` is nonincreasing on `c ≥ 0`. -/
+  antitoneOn' : AntitoneOn toFun (Set.Ici 0)
+
+namespace StoppingCouplingBound
+
+instance : CoeFun StoppingCouplingBound fun _ ↦ ℝ → ℝ :=
+  ⟨toFun⟩
+
+variable (γs : StoppingCouplingBound)
+
+@[simp]
+theorem toFun_eq_coe : γs.toFun = ⇑γs :=
+  rfl
+
+@[simp]
+theorem coe_mk (f : ℝ → ℝ) (hpos : ∀ c, 0 ≤ c → 0 < f c) (hanti : AntitoneOn f (Set.Ici 0)) :
+    ⇑(⟨f, hpos, hanti⟩ : StoppingCouplingBound) = f :=
+  rfl
+
+@[ext]
+theorem ext {γs γs' : StoppingCouplingBound} (h : ∀ c, γs c = γs' c) : γs = γs' := by
+  obtain ⟨f, _, _⟩ := γs
+  obtain ⟨f', _, _⟩ := γs'
+  obtain rfl : f = f' := funext h
+  rfl
+
+/-- `γ_♯(c) > 0` for `c ≥ 0`. -/
+theorem pos {c : ℝ} (hc : 0 ≤ c) : 0 < γs c :=
+  γs.pos' c hc
+
+/-- `γ_♯` is nonincreasing on `c ≥ 0`. -/
+theorem antitoneOn : AntitoneOn γs (Set.Ici 0) :=
+  γs.antitoneOn'
+
+/-- `γ_♯(c') ≤ γ_♯(c)` for `0 ≤ c ≤ c'`. -/
+theorem anti {c c' : ℝ} (hc : 0 ≤ c) (hcc' : c ≤ c') : γs c' ≤ γs c :=
+  γs.antitoneOn hc (Set.mem_Ici.2 (hc.trans hcc')) hcc'
+
+end StoppingCouplingBound
 
 /-- The constants of the construction of [WL] which enter the statement of Theorem 1.5, for the
 blocking factor `L`: those of the stopping index, the constant `b` of the lower bound of the
@@ -63,6 +117,14 @@ structure Parameters (L : ℕ) extends StoppingData L where
 namespace Parameters
 
 variable {L : ℕ} (P : Parameters L)
+
+/-- The bound `γ_♯` of the parameters, bundled. -/
+def stoppingCouplingBound : StoppingCouplingBound :=
+  ⟨P.γsharp, P.γsharp_pos, fun _ hc _ _ hcc' ↦ P.γsharp_anti _ _ hc hcc'⟩
+
+@[simp]
+theorem coe_stoppingCouplingBound : ⇑P.stoppingCouplingBound = P.γsharp :=
+  rfl
 
 /-- The constants of [WL] Theorem 1.5, with the level threshold of `eq:level-threshold`. -/
 def constants : Constants :=

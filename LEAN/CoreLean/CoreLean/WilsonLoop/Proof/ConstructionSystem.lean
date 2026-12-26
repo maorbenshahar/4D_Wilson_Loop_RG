@@ -131,8 +131,9 @@ end ConstructionExponents
 /-- **The constants of the construction chosen before `γ`** ([WL] `app:constants`): the exponents
 of stage 0 (`ConstructionExponents`), the odd blocking factor `L`, the numbers `A = 2 c ln L` and
 `δ'` of the coupling flow, the block sizes `M₂ = L^{e_{M₂}}` and `M = L^m`, the constants `C_W`,
-`A₀`, `A₁`, `C^α_0`, `C^α_1` of stage 6, and the softness `κ_s`; and the bound `γ_♯` of the proof of
-[WL] `thm:main`; with the conditions of `ParameterConstants` which do not contain `γ`. -/
+`A₀`, `A₁`, `C^α_0`, `C^α_1` of stage 6, and the softness `κ_s`; with the conditions of
+`ParameterConstants` which do not contain `γ`.  The bound `γ_♯` of the proof of [WL] `thm:main` is
+derived from these constants and `Λ_*` (`sec:cauchy-proof`, `StoppingCouplingBound`). -/
 structure PreCouplingConstants (L : ℕ) extends ConstructionExponents, FlowConstants L where
   /-- The blocking factor is odd (Core, `def:lattices`). -/
   odd_L : Odd L

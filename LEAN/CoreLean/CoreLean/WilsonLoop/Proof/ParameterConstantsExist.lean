@@ -62,7 +62,8 @@ gives tube settings with histories for every cutoff and order on sufficiently la
   | 4 | the constants of the terms | `T : TermConstants` |
   | 5 | `a_⋆ ≤ a_∘` | the argument `aStar`, after the bound `aCirc` |
   | 6 | `C_W`, `δ'` | `C.CW`, `C.δ` |
-  | 6 | `A₁ / A₀`, `A₀`, `C^α_0`, then `γ_♯` | the other fields of `C` |
+  | 6 | `A₁ / A₀`, `A₀`, `C^α_0` | the other fields of `C` |
+  | 6 | `γ_♯`, after the constants and `Λ_*` | `StoppingCouplingBound`, in `ExistsWLConstruction` |
   | 6 | `γ`, last | `C.IsSmallCoupling γ` |
 
   The numbers `s = c₉ M^{-10}` and `M₀` are computed from `M` and the numbers of the box
@@ -223,10 +224,10 @@ theorem eventually_exists_toParameterConstants {p : ParameterConstants L → Pro
 
 /-- **Some constants chosen before `γ`**, for an odd `L ≥ 3`, with prescribed block sizes
 `M₂ = L^{eM₂}`, `M = L^m` and softness `κ_s`: the exponents are `ConstructionExponents.wl`, and the
-other numbers have simple values which are not those of [WL] (`A = 1`, `C_W = 0`, `γ_♯ ≡ 1`, and `1`
-for `A₀`, `A₁`, `C^α_0`, `C^α_1`).  They show that there are such constants; those of the
+other numbers have simple values which are not those of [WL] (`A = 1`, `C_W = 0`, and `1` for `A₀`,
+`A₁`, `C^α_0`, `C^α_1`).  They show that there are such constants; those of the
 construction are given by all the fields (see the module docstring). -/
-@[simps toConstructionExponents A δ m eM₂ CW γsharp A₀ A₁ Cα₀ Cα₁ κs]
+@[simps toConstructionExponents A δ m eM₂ CW A₀ A₁ Cα₀ Cα₁ κs]
 def witness (hodd : Odd L) (hL : 3 ≤ L) {eM₂ m : ℕ} (hm : eM₂ + 2 ≤ m) {κs : ℝ} (hκ : 0 < κs)
     (hκ' : κs ≤ 1) : PreCouplingConstants L where
   toConstructionExponents := .wl
@@ -237,7 +238,6 @@ def witness (hodd : Odd L) (hL : 3 ≤ L) {eM₂ m : ℕ} (hm : eM₂ + 2 ≤ m)
   m := m
   eM₂ := eM₂
   CW := 0
-  γsharp _ := 1
   A₀ := 1
   A₁ := 1
   Cα₀ := 1
@@ -248,8 +248,6 @@ def witness (hodd : Odd L) (hL : 3 ≤ L) {eM₂ m : ℕ} (hm : eM₂ + 2 ≤ m)
   δ_le := by norm_num
   eM₂_add_two_le := hm
   CW_nonneg := le_rfl
-  γsharp_pos _ _ := one_pos
-  γsharp_anti _ _ _ _ := le_rfl
   A₀_pos := one_pos
   A₁_pos := one_pos
   Cα₀_pos := one_pos

@@ -76,9 +76,10 @@ remainders `eq:step-remainder`), and the insertion bound `eq:insertion-bound`, f
   conclusion may take `IsDressedAt` or `IsEnsembleDressedAt` as a hypothesis until those clauses
   are in.
 * **`ḡ` and `q` as in `thm:main`** ([WL] `sec:results`, `app:constants`): `ḡ ∈ (0, γ₀]` and
-  `γ_q ≤ γ_♯(c_𝒞)`, for thresholds `γ₀ > 0` and `γ_♯` positive and nonincreasing which depend on
-  the constants of the construction and on `Λ_*` (`sec:cauchy-proof`: the requirements of the first
-  kind bound `ḡ`, those of the second kind bound `γ_q` in terms of `c_𝒞`).  The statements take the
+  `γ_q ≤ γ_♯(c_𝒞)`, for thresholds `γ₀ > 0` and `γ_♯` positive and nonincreasing
+  (`StoppingCouplingBound`) which depend on the constants of the construction and on `Λ_*`
+  (`sec:cauchy-proof`: the requirements of the first kind bound `ḡ`, those of the second kind bound
+  `γ_q` in terms of `c_𝒞`).  The statements take the
   constants `C : PreCouplingConstants L` chosen before `γ`, give `γ_♯` and the constants of the
   class existentially after `C`, and hold for all small `γ` (`∀ᶠ γ in 𝓝[>] 0`) on the chain runs of
   the constants `C` at `γ`: [WL] chooses `γ` last, and the requirements of the first kind follow
@@ -299,18 +300,18 @@ the tube of the target `ḡ`, the inverse square `γ_q⁻²` of [WL] `eq:stoppin
 `ḡ⁻² + b j_q - C_W` with the `b` and `C_W` of the constants of the statement. -/
 @[simp]
 theorem stoppingCouplingInvSq_tube (jq : ℕ) :
-    (tube hg hle).stoppingCouplingInvSq jq =
-      gbar ^ (-2 : ℤ) + C.toParameters.b * jq - C.toParameters.CW :=
+    (tube hg hle).stoppingCouplingInvSq jq = gbar ^ (-2 : ℤ) + C.b * jq - C.CW :=
   rfl
 
 /-- **`γ_q ≤ γ_♯(c)` for the tube of a target** ([WL] `eq:stopping-coupling-bound`,
-`eq:level-threshold-consequence`): at every level `q ≥ q_♯(c, ḡ)`, the coupling `γ_♯(c)` of the
-statement satisfies `γ_♯(c)⁻² ≤ γ_q⁻²` for the stopping index `j_q` of the statement. -/
-theorem zpow_γsharp_le_stoppingCouplingInvSq_tube {c : ℝ} {q : ℕ}
-    (hq : C.toParameters.constants.qsharp c gbar ≤ q) :
-    C.toParameters.γsharp c ^ (-2 : ℤ) ≤
+`eq:level-threshold-consequence`): for every bound `γ_♯` and at every level `q ≥ q_♯(c, ḡ)` of the
+level threshold which it defines, `γ_♯(c)⁻² ≤ γ_q⁻²` for the stopping index `j_q` of the
+statement. -/
+theorem zpow_γsharp_le_stoppingCouplingInvSq_tube (γs : StoppingCouplingBound) {c : ℝ} {q : ℕ}
+    (hq : (C.toParameters γs).constants.qsharp c gbar ≤ q) :
+    γs c ^ (-2 : ℤ) ≤
       (tube hg hle).stoppingCouplingInvSq (C.stoppingData.stoppingIndex gbar q) :=
-  C.toParameters.stoppingCoupling_le hg hle hq
+  (C.toParameters γs).stoppingCoupling_le hg hle hq
 
 end ConstructionConstants
 
@@ -645,16 +646,16 @@ for the torus of the run of a level `q` and `k ≤ K - j_q` this follows from th
 up to `K'`").
 
 **Wiring.**  The constants `C` of `ZeroCouplingSetting.ExistsWLConstruction` are chosen before `γ`,
-as here.  Two comparisons remain for the construction: its `M_c` and `O` are recorded for each `γ`
+as here, and its bound `γ_♯` after `C` and before `γ`, so that the construction can take the bound
+given here for its level threshold (`ZeroCouplingSetting.WLConstruction.γsharp`).  One comparison
+remains: the `M_c` and `O` of the construction are recorded for each `γ`
 (`IsWLConstruction.hasPreCouplingNumbers`), so the proof of the construction has to choose them
-before `γ` (as `PreCouplingConstants.eventually_exists_isWLRun` does); and the level threshold
-`q_♯` of the main theorem is formed with the bound `γ_♯` which is a field of `C`, which has to be at
-most the `γ_♯` given here, although this `γ_♯` is chosen after `C`. -/
+before `γ` (as `PreCouplingConstants.eventually_exists_isWLRun` does). -/
 theorem exists_isEnsembleDressedAt_succ [NeZero L] (C : PreCouplingConstants L)
     (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Λstar : ℝ) (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
-    ∃ (γsharp : ℝ → ℝ) (c : ℝ → DressedRunConstants Λstar C.A₁ C.p₀),
-      (∀ x, 0 ≤ x → 0 < γsharp x) ∧ AntitoneOn γsharp (Set.Ici 0) ∧ MonotoneOn c (Set.Ici 0) ∧
+    ∃ (γs : StoppingCouplingBound) (c : ℝ → DressedRunConstants Λstar C.A₁ C.p₀),
+      MonotoneOn c (Set.Ici 0) ∧
       ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ) (rg : RGConstruction G L)
         (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O), Z.IsFlow →
       ∀ (q : ℕ) (hq : Z.setting.IsLevel q),
@@ -662,7 +663,7 @@ theorem exists_isEnsembleDressedAt_succ [NeZero L] (C : PreCouplingConstants L)
         ((C.toParameterConstants γ hγ).stoppingDataOf Z.setting.tube).stoppingIndex Z.gbar q →
       Z.k ≤ Z.setting.K - rg.stoppingIndex Z.gbar q →
       ∀ E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G, E.Admissible Λstar →
-      γsharp E.repConst ^ (-2 : ℤ) ≤
+      γs E.repConst ^ (-2 : ℤ) ≤
         Z.setting.tube.stoppingCouplingInvSq (rg.stoppingIndex Z.gbar q) →
       rg.IsChainLoopAt Z.tube Z.K q (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) →
       (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →
@@ -738,8 +739,8 @@ the inductive step (`exists_isEnsembleDressedAt_succ`). -/
 theorem exists_isEnsembleDressedAt [NeZero L] (C : PreCouplingConstants L)
     (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Λstar : ℝ) (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
-    ∃ (γsharp : ℝ → ℝ) (c : ℝ → DressedRunConstants Λstar C.A₁ C.p₀),
-      (∀ x, 0 ≤ x → 0 < γsharp x) ∧ AntitoneOn γsharp (Set.Ici 0) ∧ MonotoneOn c (Set.Ici 0) ∧
+    ∃ (γs : StoppingCouplingBound) (c : ℝ → DressedRunConstants Λstar C.A₁ C.p₀),
+      MonotoneOn c (Set.Ici 0) ∧
       ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ) (rg : RGConstruction G L)
         (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O), Z.IsFlow →
       ∀ (q : ℕ) (hq : Z.setting.IsLevel q),
@@ -747,15 +748,14 @@ theorem exists_isEnsembleDressedAt [NeZero L] (C : PreCouplingConstants L)
         ((C.toParameterConstants γ hγ).stoppingDataOf Z.setting.tube).stoppingIndex Z.gbar q →
       Z.k ≤ Z.setting.K - rg.stoppingIndex Z.gbar q →
       ∀ E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G, E.Admissible Λstar →
-      γsharp E.repConst ^ (-2 : ℤ) ≤
+      γs E.repConst ^ (-2 : ℤ) ≤
         Z.setting.tube.stoppingCouplingInvSq (rg.stoppingIndex Z.gbar q) →
       rg.IsChainLoopAt Z.tube Z.K q (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) →
       (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →
       ∀ (hG : G.LieInput) (n : ℕ) (hn : n ≤ Z.k),
         Z.setting.IsEnsembleDressedAt rg Z.run Z.setting_eq (c E.repConst) q hq.le E hG n hn := by
-  obtain ⟨γsharp, c, hpos, hanti, hmono, hc⟩ :=
-    exists_isEnsembleDressedAt_succ C hC P eMc O Λstar hΛ hL
-  refine ⟨γsharp, c, hpos, hanti, hmono, ?_⟩
+  obtain ⟨γs, c, hmono, hc⟩ := exists_isEnsembleDressedAt_succ C hC P eMc O Λstar hΛ hL
+  refine ⟨γs, c, hmono, ?_⟩
   filter_upwards [hc] with γ hc hγ rg Z hflow q hq hjq hk E hE hγq hloop hκ hG n
   induction n with
   | zero => exact Z.setting.isEnsembleDressedAt_zero rg Z.run Z.setting_eq _ q hq.le E hG
