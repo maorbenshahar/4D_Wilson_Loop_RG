@@ -99,8 +99,8 @@ namespace MinimiserConstants
 /-- **`lem:two-minimisers`(ii)** (Core, `eq:two-minimisers`) at the numbers `K` of `thm:minimiser`,
 the block size `M_c = L^{eMc}`, the numbers `Kd` of `thm:background-field` and the numbers `Q` of
 `lem:localised-background`.  Let `D` be a sequence of domains with a block size `M ≥ M_c` and a
-separation `R ≥ 27` which fits `K`, and `W` a support of it.  Let `U₁`, `U₂` be configurations on `W`
-which are critical in `𝔘_W(a^v_0)` for data `V₁`, `V₂`, where `V₁` is regular with the constant
+separation `R ≥ 27` which fits `K`, and `W` a support of it.  Let `U₁`, `U₂` be configurations on
+`W` which are critical in `𝔘_W(a^v_0)` for data `V₁`, `V₂`, where `V₁` is regular with the constant
 `ε_⋆` (`MinimiserConstants.εStar`) and `V₂ = e^{iB} V₁` on the bonds of the layers in `W`, for a
 function `B` on the bonds with values in `𝔤` with `‖B‖_∞ ≤ b₁` on the bonds of the layers off a set
 `S₂` and `‖B‖_∞ ≤ b₂` on those of `S₂`, `b₁ + b₂ ≤ 8 C_s B₃ a_∘` (`a_∘ = Q.aCirc`).  Let `p` be a

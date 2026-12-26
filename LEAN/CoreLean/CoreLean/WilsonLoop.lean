@@ -738,6 +738,7 @@ public import CoreLean.WilsonLoop.Core.HistoryRegularInduction
 public import CoreLean.WilsonLoop.Core.HistoryRegularOperation
 public import CoreLean.WilsonLoop.Core.HistoryRegularRelic
 public import CoreLean.WilsonLoop.Core.HistoryRegularStep
+public import CoreLean.WilsonLoop.Core.HistoryStepLayers
 public import CoreLean.WilsonLoop.Core.HolomorphicFamily
 public import CoreLean.WilsonLoop.Core.HolomorphicOnPairs
 public import CoreLean.WilsonLoop.Core.InfiniteVolume

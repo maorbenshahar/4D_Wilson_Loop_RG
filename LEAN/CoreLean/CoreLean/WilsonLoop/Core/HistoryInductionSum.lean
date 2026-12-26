@@ -107,6 +107,18 @@ theorem historyStepSum_mono (L : ℕ) {ε : ℕ → ℝ} (hε : ∀ n, 0 ≤ ε 
   sum_le_sum_of_subset_of_nonneg (Ico_subset_Ico_right hk) fun n _ _ ↦
     mul_nonneg (oldLayerDecay_nonneg L n j) (hε n)
 
+/-- **A step from the order `n ≥ j` adds its term to the sum over the steps** (Core, the proof of
+`prop:history-regular`(ii), `lem:step-plaquettes`): the sum up to `n + 1` is that up to `n` and
+`L^{-16 max {n-j-2, 0}} ε_n`. -/
+theorem historyStepSum_succ (L : ℕ) (ε : ℕ → ℝ) {j n : ℕ} (h : j ≤ n) :
+    historyStepSum L ε j (n + 1) = historyStepSum L ε j n + oldLayerDecay L n j * ε n :=
+  sum_Ico_succ_top h _
+
+/-- The sum over the steps of no order is `0`. -/
+@[simp]
+theorem historyStepSum_self (L : ℕ) (ε : ℕ → ℝ) (j : ℕ) : historyStepSum L ε j j = 0 := by
+  simp [historyStepSum]
+
 /-! ### The sum over the operations -/
 
 /-- **The term of an operation in `eq:history-induction`** without the factor `ε_j`, for
@@ -235,6 +247,10 @@ theorem historyJoinSum_le {L : ℕ} (hL : 2 ≤ L) (N : ℕ → ℕ) (j k : ℕ)
     _ ≤ 5 * 1 := mul_le_mul (sum_Icc_historyJoinTerm_le hL k) hN
         (sum_nonneg fun n _ ↦ by positivity) (by norm_num)
     _ = 5 := mul_one 5
+
+/-- The sum over the operations is nonnegative. -/
+theorem historyJoinSum_nonneg (L : ℕ) (N : ℕ → ℕ) (j k : ℕ) : 0 ≤ historyJoinSum L N j k :=
+  sum_nonneg fun _ _ ↦ div_nonneg (historyJoinTerm_nonneg _ _) (by positivity)
 
 /-- The sum over the operations grows with the last order. -/
 theorem historyJoinSum_mono (L : ℕ) (N : ℕ → ℕ) (j : ℕ) : Monotone (historyJoinSum L N j) :=

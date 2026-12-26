@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BondDeviationNorm
 public import CoreLean.WilsonLoop.Core.SequenceSpacingDistance
+public import CoreLean.WilsonLoop.Core.TreatedCoupling
 public import CoreLean.WilsonLoop.Core.TwoMinimisersComparison
 public import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
 
@@ -20,9 +21,10 @@ sequence on one support `W` are both critical for the old sequence (`prop:compar
 
 `C₃₄ = 4 C_p C_c C₁₂` (`eq:step-plaquettes`).
 
-This file proves the lemma from `lem:two-minimisers`(ii) (`MinimiserConstants.TwoMinimisersComparison`)
-for two configurations critical for one sequence, the part of the Core's proof after
-`prop:comparison`(i): the function `B`, its bound, and the distance.
+This file proves the lemma from `lem:two-minimisers`(ii)
+(`MinimiserConstants.TwoMinimisersComparison`) for two configurations critical for one sequence,
+the part of the Core's proof after `prop:comparison`(i): the function `B`, its bound, and the
+distance.
 
 ## Main statements
 
@@ -42,7 +44,8 @@ for two configurations critical for one sequence, the part of the Core's proof a
   the radius `r_G` (`expChart_logChart`), with `‖B(b)‖ ≤ (π/2) C₁₂ ε`
   (`norm_val_logChart_le`); the lemma asks `C₁₂ ε ≤ r_G`, which the Core's
   `4 C₁₂ ε ≤ 8 C_s B₃ a_∘ ≤ r_G` (`eq:step-plaquettes-data`, `eq:a-star`) gives, the threshold
-  `a_∘` of `LocalisedBackgroundConstants` not carrying the bound `8 C_s B₃ a_∘ ≤ r_G` of `eq:a-star`.
+  `a_∘` of `LocalisedBackgroundConstants` not carrying the bound `8 C_s B₃ a_∘ ≤ r_G` of
+  `eq:a-star`.
 * **The rate.**  The Core's `½ δ₂ ≥ 2 δ_⋆` with `27 δ_⋆ M_c ≥ 8 log L` (`def:minimal-sequence`)
   is asked as `32 log L ≤ 27 δ₂ M_c`, its consequence which the proof reads.
 
@@ -139,7 +142,7 @@ of bonds whose ends lie in `Ω_n` (at a step, the bonds `𝖻(𝒪)` of the laye
 
 `(a_j/a_0)² |U₂(∂p) - 1| ≤ (a_j/a_0)² |U₁(∂p) - 1| + C₃₄ L^{-16 max {n-j-2, 0}} ε`,
 
-`C₃₄ = 4 C_p C_c C₁₂ = 40 C_c C₁₂`, if `32 log L ≤ 27 δ₂ M_c`. -/
+`C₃₄ = 4 C_p C_c C₁₂ = 40 C_c C₁₂` (with `oldLayerDecay`), if `32 log L ≤ 27 δ₂ M_c`. -/
 theorem TwoMinimisersComparison.stepPlaquettes (h : K.TwoMinimisersComparison hr hG eMc Kd Q)
     (hδ : 32 * Real.log L ≤ 27 * Q.δ₂ * (L : ℝ) ^ eMc) {S : Scales} (hSL : S.L = L) {e : ℕ}
     {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} {heM₁ : K.eM₁ ≤ S.mT + S.k}
@@ -163,7 +166,7 @@ theorem TwoMinimisersComparison.stepPlaquettes (h : K.TwoMinimisersComparison hr
       twoMinimisersThreshold N) :
     ((S.L : ℝ) ^ j) ^ 2 * plaqDev (U₂.extend V₂.background) (x, μ, ν) ≤
       ((S.L : ℝ) ^ j) ^ 2 * plaqDev (U₁.extend V₁.background) (x, μ, ν) +
-        40 * Q.Cc * C₁₂ * ((S.L : ℝ) ^ (16 * (n - j - 2)))⁻¹ * ε := by
+        40 * Q.Cc * C₁₂ * oldLayerDecay S.L n j * ε := by
   -- the deviation `‖V₂(b) V₁(b)⁻¹ - 1‖ ≤ C₁₂ ε` on `𝒪`
   have hdev' : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ O i →
       ‖(((V₂ i b.1 b.2 * (V₁ i b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤ C₁₂ * ε :=
@@ -210,4 +213,10 @@ theorem TwoMinimisersComparison.stepPlaquettes (h : K.TwoMinimisersComparison hr
     _ ≤ ((S.L : ℝ) ^ j) ^ 2 * plaqDev (U₁.extend V₁.background) (x, μ, ν) +
         10 * Q.Cc * (0 + ((S.L : ℝ) ^ (16 * m))⁻¹ * (4 * (C₁₂ * ε))) := by
       gcongr
-    _ = _ := by ring
+    _ = _ := by rw [oldLayerDecay]; ring
+
+end MinimiserConstants
+
+end WilsonLoop
+
+end CoreLean

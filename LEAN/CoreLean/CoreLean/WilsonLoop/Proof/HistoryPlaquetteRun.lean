@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.HistoryInductionSum
 public import CoreLean.WilsonLoop.Core.HistoryLayerPlaquettes
+public import CoreLean.WilsonLoop.Core.HistoryStepLayers
 public import CoreLean.WilsonLoop.Core.StepPlaquettes
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 
@@ -40,9 +41,15 @@ This file states the proposition for the runs of the tubes, as the part (i) is s
 * `MinimiserConstants.eventually_exists_isHistoryInductionConstants`: the induction, from the two
   increments (`MinimiserConstants.isHistoryInductionConstants_of_increment`, by
   `HistoryNumbers.historyLayerPlaquettes_of_increment`):
-  `MinimiserConstants.eventually_exists_isHistoryStepIncrement` (`lem:step-plaquettes`, `sorry`)
-  and `MinimiserConstants.eventually_exists_isHistoryBlockIncrement` (`lem:join-plaquettes`,
+  `MinimiserConstants.eventually_exists_isHistoryStepIncrement` and
+  `MinimiserConstants.eventually_exists_isHistoryBlockIncrement` (`lem:join-plaquettes`,
   `sorry`).
+* `MinimiserConstants.eventually_exists_isHistoryStepIncrement`: the increment of a step, from the
+  bounds of its layers (`HistoryNumbers.stepIncrement_of_layers`):
+  `MinimiserConstants.eventually_exists_stepLayerIncrement` (the lower layers and the first step,
+  `lem:step-plaquettes`, `sorry`) and `MinimiserConstants.eventually_stepTopLayer` (the top layer,
+  `lem:old-tests`(ii), `sorry`).  `lem:step-plaquettes` is proved from `lem:two-minimisers`(ii)
+  (`MinimiserConstants.TwoMinimisersComparison.stepPlaquettes`, `Core/StepPlaquettes.lean`).
 
 ## Implementation notes
 
@@ -104,6 +111,55 @@ theorem historyInductionBound_mono {B₃ C₃₄ : ℝ} (hC₃₄ : 0 ≤ C₃�
   unfold historyInductionBound
   linarith
 
+variable {S 𝔇}
+
+/-- **`ε_j ≤ ε̄_j` along a tube** (Core `lem:cascade-factor`(i)): `ε_j ≤ δ̄_j ≤ ε̄_j`. -/
+theorem IsRunData.toReal_ε_le_cascadeBackgroundThreshold (hR : S.IsRunData 𝔇) (j : ℕ) :
+    (𝔇.c.ε j).toReal ≤ PC.admissibleConstants.cascadeBackgroundThreshold L S.ref j := by
+  have hlog : 1 ≤ Real.log (S.ref j ^ (-2 : ℤ)) := one_le_two.trans (S.two_le_log_ref j)
+  rw [hR.toReal_ε]
+  exact (AdmissibleConstants.couplingThreshold_le_cascadeThreshold (a := PC.admissibleConstants)
+    PC.odd_L.pos (S.ref_pos j) hlog).trans
+      (AdmissibleConstants.cascadeThreshold_le_cascadeBackgroundThreshold PC.odd_L.pos
+        (S.ref_pos j) hlog)
+
+/-- **`2 ε_j ≤ ε̄_j` along a tube** (Core, the proof of `prop:history-regular`(ii), "the top
+layer": `2 B₃ ε_{n+1} ≤ B₃ ε̄_{n+1}`): `ε̄_j = (log ĝ_j⁻²) δ̄_j` with `log ĝ_j⁻² ≥ 2` and
+`ε_j ≤ δ̄_j`. -/
+theorem IsRunData.two_mul_toReal_ε_le_cascadeBackgroundThreshold (hR : S.IsRunData 𝔇) (j : ℕ) :
+    2 * (𝔇.c.ε j).toReal ≤ PC.admissibleConstants.cascadeBackgroundThreshold L S.ref j := by
+  have hlog := S.two_le_log_ref j
+  have hε : (𝔇.c.ε j).toReal ≤ PC.admissibleConstants.cascadeThreshold L S.ref j := by
+    rw [hR.toReal_ε]
+    exact AdmissibleConstants.couplingThreshold_le_cascadeThreshold (a := PC.admissibleConstants)
+      PC.odd_L.pos (S.ref_pos j) (one_le_two.trans hlog)
+  rw [AdmissibleConstants.cascadeBackgroundThreshold]
+  have := (ENNReal.toReal_nonneg : 0 ≤ (𝔇.c.ε j).toReal)
+  nlinarith
+
+/-- **The bound `eq:history-induction` of the order `k` is at most `B₃ ε̄_j + (5 C₃₄ + 5) ε_j`**
+(Core, the proof of `prop:history-regular`(ii)): the sum over the steps is at most `5 ε_j`
+(`historyStepSum_le`, by `lem:cascade-factor`(i), `ε_n ≤ (1 + β₀) (n - j)^{1/2} ε_j`, and
+`1 + β₀ ≤ √2`), and the sum over the operations at most `5 ε_j` (`historyJoinSum_le`), for
+`C₃₄ ≥ 0`. -/
+theorem IsRunData.historyInductionBound_le (hR : S.IsRunData 𝔇) {B₃ C₃₄ : ℝ} (hC₃₄ : 0 ≤ C₃₄)
+    (j : ℕ) :
+    S.historyInductionBound 𝔇 B₃ C₃₄ S.k (S.k + 1) j ≤
+      B₃ * PC.admissibleConstants.cascadeBackgroundThreshold L S.ref j +
+        (5 * C₃₄ + 5) * (𝔇.c.ε j).toReal := by
+  have hε (j : ℕ) : 0 ≤ (𝔇.c.ε j).toReal := ENNReal.toReal_nonneg
+  have hstep : historyStepSum L (fun n ↦ (𝔇.c.ε n).toReal) j S.k ≤ 5 * (𝔇.c.ε j).toReal := by
+    refine historyStepSum_le PC.three_le_L (hε j) (c := 1 + PC.β₀) (by linarith [PC.β₀_pos])
+      (by linarith [PC.β₀_le]) fun n hjn hnk ↦ ?_
+    simp only [hR.toReal_ε]
+    exact S.couplingThreshold_ref_le_mul_sqrt PC.A₀_pos.le PC.p₀_nonneg hjn hnk.le
+  have hjoin := historyJoinSum_le (by linarith [PC.three_le_L] : 2 ≤ L)
+    (fun n ↦ (𝔇.op n).depth) j (S.k + 1)
+  have h₁ := mul_le_mul_of_nonneg_left hstep hC₃₄
+  have h₂ := mul_le_mul_of_nonneg_right hjoin (hε j)
+  unfold historyInductionBound
+  linarith
+
 end ParameterConstants.TubeSetting
 
 /-- **The numbers of `prop:history-regular`(ii)** (Core, `eq:layer-plaquettes-all`) for the numbers
@@ -161,35 +217,15 @@ theorem MinimiserConstants.IsHistoryInductionConstants.isHistoryPlaquetteConstan
     {Hc : HistoryPlaquetteConstants} (h : K.IsHistoryInductionConstants eMc O Hc)
     (hC₃₄ : 0 ≤ Hc.C₃₄) : K.IsHistoryPlaquetteConstants eMc O Hc := by
   intro PC S 𝔇 hK he hO hR hn
+  refine ⟨(h S 𝔇 hK he hO hR hn).mono fun j _ ↦ hR.historyInductionBound_le hC₃₄ j,
+    fun j _ ↦ ?_⟩
+  -- `B₃ ε̄_j + (5 C₃₄ + 5) ε_j ≤ (3 B₃ + 5 C₃₄ + 5) ε̄_j`
   have hB₃ : 0 ≤ K.B₃ := zero_le_one.trans K.one_le_B₃
-  have hε (j : ℕ) : 0 ≤ (𝔇.c.ε j).toReal := ENNReal.toReal_nonneg
-  -- `ε_j ≤ ε̄_j`
-  have hlog (j : ℕ) : 1 ≤ Real.log (S.ref j ^ (-2 : ℤ)) := one_le_two.trans (S.two_le_log_ref j)
-  have hεε (j : ℕ) :
-      (𝔇.c.ε j).toReal ≤ PC.admissibleConstants.cascadeBackgroundThreshold L S.ref j := by
-    rw [hR.toReal_ε]
-    exact (AdmissibleConstants.couplingThreshold_le_cascadeThreshold (a := PC.admissibleConstants)
-      PC.odd_L.pos (S.ref_pos j) (hlog j)).trans
-        (AdmissibleConstants.cascadeThreshold_le_cascadeBackgroundThreshold PC.odd_L.pos
-          (S.ref_pos j) (hlog j))
-  refine ⟨(h S 𝔇 hK he hO hR hn).mono fun j hj ↦ ?_, fun j hj ↦ ?_⟩
-  · -- the two sums are at most `5 ε_j`
-    have hstep : historyStepSum L (fun n ↦ (𝔇.c.ε n).toReal) j S.k ≤ 5 * (𝔇.c.ε j).toReal := by
-      refine historyStepSum_le PC.three_le_L (hε j) (c := 1 + PC.β₀) (by linarith [PC.β₀_pos])
-        (by linarith [PC.β₀_le]) fun n hjn hnk ↦ ?_
-      simp only [hR.toReal_ε]
-      exact S.couplingThreshold_ref_le_mul_sqrt PC.A₀_pos.le PC.p₀_nonneg hjn hnk.le
-    have hjoin := historyJoinSum_le (by linarith [PC.three_le_L] : 2 ≤ L)
-      (fun n ↦ (𝔇.op n).depth) j (S.k + 1)
-    have h₁ := mul_le_mul_of_nonneg_left hstep hC₃₄
-    have h₂ := mul_le_mul_of_nonneg_right hjoin (hε j)
-    unfold ParameterConstants.TubeSetting.historyInductionBound
-    linarith
-  · -- `B₃ ε̄_j + (5 C₃₄ + 5) ε_j ≤ (3 B₃ + 5 C₃₄ + 5) ε̄_j`
-    have hεbar := (hε j).trans (hεε j)
-    rw [HistoryPlaquetteConstants.Kb]
-    linarith [mul_le_mul_of_nonneg_left (hεε j) (by linarith : (0 : ℝ) ≤ 5 * Hc.C₃₄ + 5),
-      mul_nonneg hB₃ hεbar]
+  have hεε := hR.toReal_ε_le_cascadeBackgroundThreshold j
+  have hεbar := ENNReal.toReal_nonneg.trans hεε
+  rw [HistoryPlaquetteConstants.Kb]
+  linarith [mul_le_mul_of_nonneg_left hεε (by linarith : (0 : ℝ) ≤ 5 * Hc.C₃₄ + 5),
+    mul_nonneg hB₃ hεbar]
 
 /-- **A step keeps the bound `eq:history-induction` along the runs** (Core, the proof of
 `prop:history-regular`(ii), "the first step" and "a step from an order `n ≥ 1`"), for the numbers
@@ -239,6 +275,72 @@ theorem MinimiserConstants.isHistoryInductionConstants_of_increment {r : ℝ} {L
     (fun m j _ ↦ S.historyInductionBound_mono 𝔇 hC₃₄ le_rfl m.le_succ j)
     fun _ hm j _ ↦ S.historyInductionBound_mono 𝔇 hC₃₄ hm (Nat.succ_le_succ hm) j
 
+/-- **The lower layers at a step and the first step, along the runs** (Core, the proof of
+`prop:history-regular`(ii), "a step from an order `n ≥ 1`" and "the first step", with
+`lem:step-plaquettes`): for a compact connected group and `L ≥ 28`, the numbers `K` of
+`thm:minimiser` beyond some thresholds and every block size `M_c = L^{eMc}` which is large in terms
+of `K`, and every numbers `O` of `lem:old-tests`, there is `C₃₄ ≥ 0` such that for all small
+`c_h > 0`, every `C₃₅` and every numbers of the part (i) of the proposition
+(`IsHistoryRegularConstants`), along the runs which satisfy the hypotheses of the proposition a step
+from `n ≥ 1` adds at most `C₃₄ L^{-16 max {n-j-2, 0}} ε_n` to the plaquettes of the layers `j ≤ n`
+whose old bound is at most `c_p` (`HistoryNumbers.StepLayerIncrement`), and the first step gives
+`A_0(U) ≤ (1 + C₃₄) ε_0` (`HistoryNumbers.FirstStepLayer`).
+
+`sorry`: statement only.  The Core's proof: `C₃₄ = 4 C_p C_c C₁₂`, with the numbers `Q` of
+`lem:two-minimisers` (`eventually_exists_twoMinimisersComparison`) and `C₁₂` of `lem:old-tests`, and
+`lem:step-plaquettes` (`TwoMinimisersComparison.stepPlaquettes`) on the support `W⁺` of the labels
+(equal for the old and the new label for `n ≥ 1`), with the old background `U_n` and the new one
+`U_{n+1}`, critical for the old sequence by `prop:comparison`(i); `lem:old-tests`(ii)
+(`OldTestsConstants.NewBackgroundHolds.bondDeviation_le`) gives `eq:step-plaquettes-data` with
+`ε = ε_n`, and `c_h` small gives its second condition `4 C₁₂ ε_n ≤ 8 C_s B₃ a_∘`, with
+`a_∘ = LocalisedBackgroundConstants.aCirc` of `Q`, and the regularity of the old data with `ε_⋆`
+(the part (i), `δ̄_n ≤ ε̄_n ≤ c_h`).  A plaquette whose lowest index of a layer of the new label is
+`j ≤ n` has the same lowest index in the old label, and its corners lie in the old layers `j` and
+`j + 1`.  For the first step the background of the order `0` is `V₀`, whose plaquettes in
+`Ω^∼_1 ⊇ W⁺` are at most `ε_0` (`lem:old-tests`(i)). -/
+theorem MinimiserConstants.eventually_exists_stepLayerIncrement
+    [ConnectedSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
+    (hL : 28 ≤ L) :
+    ∀ᶠ K in orbitRegime L hr hG, ∀ᶠ eMc in Filter.atTop, ∀ O, K.IsOldTestsConstants hr hG eMc O →
+      ∃ C₃₄ : ℝ, 0 ≤ C₃₄ ∧ ∀ᶠ ch in 𝓝[>] 0, ∀ (hch : 0 < ch) (C₃₅ : ℝ)
+        (Hr : HistoryRegularConstants), K.IsHistoryRegularConstants eMc O Hr →
+          K.ForallRuns eMc O fun S 𝔇 ↦ S.IsHistoryPlaquetteNumbers 𝔇
+            { Hr with ch := ch, C₃₄ := C₃₄, C₃₅ := C₃₅, ch_pos := hch } →
+              𝔇.c.historyNumbers.StepLayerIncrement (twoMinimisersThreshold N) C₃₄ ∧
+                𝔇.c.historyNumbers.FirstStepLayer ((1 + C₃₄) * (𝔇.c.ε 0).toReal) := by
+  -- lem:step-plaquettes, from lem:two-minimisers(ii) (the maintainers' area)
+  have _ := @MinimiserConstants.TwoMinimisersComparison.stepPlaquettes
+  have _ := @MinimiserConstants.eventually_exists_twoMinimisersComparison
+  -- eq:step-plaquettes-data, from lem:old-tests(ii)
+  have _ := @OldTestsConstants.NewBackgroundHolds.bondDeviation_le
+  sorry
+
+/-- **The top layer after a step, along the runs** (Core, the proof of `prop:history-regular`(ii),
+"the top layer", from `lem:old-tests`(ii)): for a compact connected group and `L ≥ 28`, the numbers
+`K` of `thm:minimiser` beyond some thresholds and every block size `M_c = L^{eMc}` which is large in
+terms of `K`, and every numbers `O` of `lem:old-tests`, for all small `c_h > 0` and every numbers
+`C₃₄`, `C₃₅` and numbers of the part (i) of the proposition (`IsHistoryRegularConstants`), along the
+runs which satisfy the hypotheses of the proposition the background after a step from `n` has
+`A_{n+1}(U) ≤ 2 B₃ ε_{n+1}` (`HistoryNumbers.StepTopLayer`).
+
+`sorry`: statement only.  The Core's proof: the background of the new label is the minimal
+configuration `U_{n+1}` of the new sequence (`Label.background_eq_axialMinimiser`,
+`HistoryTests.stepMinimiser`) on `W⁺`, and `lem:old-tests`(ii)
+(`OldTestsConstants.NewBackgroundHolds.hasSmallPlaquettes`) bounds its plaquettes in `Ω_{n+1}` by
+`2 B₃ ε_{n+1} (a₀/a_{n+1})²`, the hypotheses of `lem:old-tests` holding with `ε̂ = δ̄_n` by the
+part (i) and `c_h` small. -/
+theorem MinimiserConstants.eventually_stepTopLayer
+    [ConnectedSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
+    (hL : 28 ≤ L) :
+    ∀ᶠ K in orbitRegime L hr hG, ∀ᶠ eMc in Filter.atTop, ∀ O, K.IsOldTestsConstants hr hG eMc O →
+      ∀ᶠ ch in 𝓝[>] 0, ∀ (hch : 0 < ch) (C₃₄ C₃₅ : ℝ) (Hr : HistoryRegularConstants),
+        K.IsHistoryRegularConstants eMc O Hr →
+          K.ForallRuns eMc O fun S 𝔇 ↦ S.IsHistoryPlaquetteNumbers 𝔇
+            { Hr with ch := ch, C₃₄ := C₃₄, C₃₅ := C₃₅, ch_pos := hch } →
+              𝔇.c.historyNumbers.StepTopLayer fun m ↦ 2 * K.B₃ * (𝔇.c.ε m).toReal := by
+  have _ := @OldTestsConstants.NewBackgroundHolds.hasSmallPlaquettes
+  sorry
+
 /-- **A step keeps the bound `eq:history-induction`** (Core, the proof of
 `prop:history-regular`(ii), with `lem:step-plaquettes` and `lem:old-tests`(ii)): for a compact
 connected group and `L ≥ 28`, the numbers `K` of `thm:minimiser` beyond some thresholds and every
@@ -248,28 +350,21 @@ block size `M_c = L^{eMc}` which is large in terms of `K`, and every numbers `O`
 the bound along the runs which satisfy the hypotheses of the proposition
 (`IsHistoryStepIncrement`).
 
-`sorry`: statement only.  The Core's proof: `C₃₄ = 4 C_p C_c C₁₂` (`lem:step-plaquettes`), and
-`c_h` so small that the conditions of `lem:old-tests` and `lem:step-plaquettes` hold with
-`ε̂ = δ̄_n`, `ε' = 2 L² (1 + κ_s) δ̄_n`, `ε = ε_n`, and `K_b c_h ≤ c_p`, so that the bound of the
-old background is at most `c_p` (`historyStepSum_le`, `historyJoinSum_le`).
-* *The first step* (`n = 0`, where the hypothesis is empty): the plaquettes of `V_0` in `Ω^∼_1` are
-  at most `ε_0` (`lem:old-tests`(i)), the background of the order `0` is `V_0`, and
-  `lem:step-plaquettes` at `j = 0` gives `A_0(U) ≤ (1 + C₃₄) ε_0`.
-* *A step from `n ≥ 1`*: the data `V^o` of the old label with `V_n` have a history and the bound of
-  the order `n`; `lem:old-tests`(ii) gives `A_{n+1}(U) ≤ 2 B₃ ε_{n+1} ≤ B₃ ε̄_{n+1}` and
-  `eq:step-plaquettes-data` with `ε = ε_n`, and `lem:step-plaquettes` adds
-  `C₃₄ L^{-16 max {n-j-2, 0}} ε_n` to `A_j` for `j ≤ n`.
-
-It rests on `lem:two-minimisers`(ii), through `lem:step-plaquettes`.
+The bounds of the layers (`HistoryNumbers.stepIncrement_of_layers`): the lower layers and the first
+step (`eventually_exists_stepLayerIncrement`, `lem:step-plaquettes`, which rests on
+`lem:two-minimisers`(ii)) and the top layer (`eventually_stepTopLayer`, `lem:old-tests`(ii)),
+with `c_h` so small that `K_b c_h ≤ c_p`, so that the old bound of the order `n`, at most
+`K_b ε̄_j ≤ K_b c_h` (`IsRunData.historyInductionBound_le`), is at most `c_p`.  The bound of the
+order `n + 1` at the start of a block is that of the order `n` with the term of the step from `n`
+(`historyStepSum_succ`); the top layer has `2 B₃ ε_{n+1} ≤ B₃ ε̄_{n+1}`, and the first step
+`(1 + C₃₄) ε_0 ≤ B₃ ε̄_0 + C₃₄ ε_0`.
 
 The second condition of `eq:step-plaquettes-data`, `4 C₁₂ ε ≤ 8 C_s B₃ a_∘`, reads the Core's
 threshold `a_∘` of `eq:a-star` (a number of `L` and `G`), the field
 `LocalisedBackgroundConstants.aCirc` of the numbers of `lem:two-minimisers` and
 `lem:localised-background`, not the bound `HistoryRegularConstants.aCirc` of the constant `a_⋆` of
 the operation.  As `c_h` is chosen before `Hr`, the condition reads this fixed number whichever way
-`Hr.aCirc` compares with it.  `lem:step-plaquettes` compares two minimisers on one support `W`; here
-the backgrounds of the old and of the new label are taken on their own supports `W⁺`
-(`Label.backgroundField`), which are equal for `n ≥ 1`. -/
+`Hr.aCirc` compares with it. -/
 theorem MinimiserConstants.eventually_exists_isHistoryStepIncrement
     [ConnectedSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
     (hL : 28 ≤ L) :
@@ -278,13 +373,55 @@ theorem MinimiserConstants.eventually_exists_isHistoryStepIncrement
         (Hr : HistoryRegularConstants), K.IsHistoryRegularConstants eMc O Hr →
           K.IsHistoryStepIncrement eMc O
             { Hr with ch := ch, C₃₄ := C₃₄, C₃₅ := C₃₅, ch_pos := hch } := by
-  -- lem:old-tests(ii): the new background has small plaquettes in the layer `n + 1`, and the
-  -- field `V_n` is near the evaluation field `V^{(n)}` (eq:step-plaquettes-data)
-  have _ := @OldTestsConstants.NewBackgroundHolds
-  -- lem:step-plaquettes, from lem:two-minimisers(ii) (the maintainers' area)
-  have _ := @MinimiserConstants.TwoMinimisersComparison.stepPlaquettes
-  have _ := @MinimiserConstants.eventually_exists_twoMinimisersComparison
-  sorry
+  filter_upwards [eventually_exists_stepLayerIncrement hr hG hL, eventually_stepTopLayer hr hG hL]
+    with K h₁ h₂
+  filter_upwards [h₁, h₂] with eMc h₁ h₂ O hO
+  obtain ⟨C₃₄, hC₃₄, h₁⟩ := h₁ O hO
+  refine ⟨C₃₄, hC₃₄, ?_⟩
+  have hB₃ : 0 ≤ K.B₃ := zero_le_one.trans K.one_le_B₃
+  have hsmall : ∀ᶠ ch in 𝓝[>] (0 : ℝ), (3 * K.B₃ + 5 * C₃₄ + 5) * ch ≤ twoMinimisersThreshold N :=
+    nhdsWithin_le_nhds (eventually_const_mul_le_nhds_zero _ twoMinimisersThreshold_pos)
+  filter_upwards [h₁, h₂ O hO, hsmall] with ch h₁ h₂ hsmall hch C₃₅ Hr hHr
+  intro PC S 𝔇 hK he hO' hR hn
+  obtain ⟨hlow, hfirst⟩ := h₁ hch C₃₅ Hr hHr S 𝔇 hK he hO' hR hn
+  have hε (j : ℕ) : 0 ≤ (𝔇.c.ε j).toReal := ENNReal.toReal_nonneg
+  have hεε := hR.toReal_ε_le_cascadeBackgroundThreshold
+  refine HistoryNumbers.stepIncrement_of_layers hlow (h₂ hch C₃₄ C₃₅ Hr hHr S 𝔇 hK he hO' hR hn)
+    hfirst (fun n hk _ j hj ↦ ?_) (fun n _ _ j hj ↦ ?_) (fun n _ ↦ ?_) ?_
+  · -- the old bound is at most `K_b ε̄_j ≤ K_b c_h ≤ c_p`
+    have hk : n ≤ S.k := hk.le
+    have hεbar := (hε j).trans (hεε j)
+    calc S.historyInductionBound 𝔇 K.B₃ C₃₄ n (n + 1) j
+        ≤ S.historyInductionBound 𝔇 K.B₃ C₃₄ S.k (S.k + 1) j :=
+          S.historyInductionBound_mono 𝔇 hC₃₄ hk (Nat.succ_le_succ hk) j
+      _ ≤ K.B₃ * PC.admissibleConstants.cascadeBackgroundThreshold L S.ref j +
+            (5 * C₃₄ + 5) * (𝔇.c.ε j).toReal := hR.historyInductionBound_le hC₃₄ j
+      _ ≤ (3 * K.B₃ + 5 * C₃₄ + 5) *
+            PC.admissibleConstants.cascadeBackgroundThreshold L S.ref j := by
+          nlinarith [mul_le_mul_of_nonneg_left (hεε j) (by linarith : (0 : ℝ) ≤ 5 * C₃₄ + 5),
+            mul_nonneg hB₃ hεbar]
+      _ ≤ (3 * K.B₃ + 5 * C₃₄ + 5) * ch :=
+          mul_le_mul_of_nonneg_left (hn.join_room_one j (hj.trans hk)) (by positivity)
+      _ ≤ twoMinimisersThreshold N := hsmall
+  · -- the step from `n` adds its term to the sum over the steps
+    have e₁ : (𝔇.c.historyNumbers.ε n).toReal = (𝔇.c.ε n).toReal := rfl
+    have e₂ : S.cubeSystem.L = L := rfl
+    rw [e₁, e₂]
+    simp only [ParameterConstants.TubeSetting.historyInductionBound, historyStepSum_succ _ _ hj]
+    exact le_of_eq (by ring)
+  · -- the top layer: `2 B₃ ε_{n+1} ≤ B₃ ε̄_{n+1}`
+    have h₂ := hR.two_mul_toReal_ε_le_cascadeBackgroundThreshold (n + 1)
+    have hjoin := mul_nonneg (historyJoinSum_nonneg L (fun n ↦ (𝔇.op n).depth) (n + 1) (n + 1))
+      (hε (n + 1))
+    simp only [ParameterConstants.TubeSetting.historyInductionBound, historyStepSum_self,
+      mul_zero, add_zero]
+    nlinarith
+  · -- the first step: `(1 + C₃₄) ε_0 ≤ B₃ ε̄_0 + C₃₄ ε_0`
+    have hjoin := mul_nonneg (historyJoinSum_nonneg L (fun n ↦ (𝔇.op n).depth) 0 1) (hε 0)
+    have h₀ : historyStepSum L (fun n ↦ (𝔇.c.ε n).toReal) 0 1 = (𝔇.c.ε 0).toReal := by
+      simp [historyStepSum, oldLayerDecay]
+    simp only [ParameterConstants.TubeSetting.historyInductionBound, h₀]
+    nlinarith [K.one_le_B₃, hεε 0, hε 0]
 
 /-- **An operation keeps the bound `eq:history-induction`** (Core, the proof of
 `prop:history-regular`(ii), with `lem:join-plaquettes`, `thm:minimiser`(i) and the part (i)): for a
