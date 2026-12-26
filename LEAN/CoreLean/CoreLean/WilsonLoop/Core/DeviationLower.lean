@@ -439,7 +439,7 @@ theorem exists_action_stepOldBackground_eq (K : MinimiserConstants G r L) :
   rw [regionAction_plaquettesIn_univ, weightedAction_one]
   refine (hS.isStepSetting ha h𝒮).action_stepOldBackground_eq hS.L_le_pow_eMc
     ha.deviationEps_le_a₁v (hS.minimiserSetting.isMinimalOrbit.minimalOrbit_truncate h𝒮.fits n)
-    (deviationEps_nonneg K.B₃_nonneg ha.pos.le) ha.deviationEps_le_a₁v hreg hcrit H.𝔱 ?_
+    ha.deviationEps_le_a₁v hreg hcrit H.𝔱 ?_
   -- the moved field is `V_n = M^n(U)` on `𝖻(𝒪)`
   intro x hx
   rw [h𝒮.Ω_succ] at hx

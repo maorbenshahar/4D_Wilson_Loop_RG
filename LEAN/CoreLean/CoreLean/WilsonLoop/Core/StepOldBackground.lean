@@ -35,7 +35,8 @@ fixing"):
   order `p` on the bonds with an end in `Ω_p` only.
 * `CoreLean.WilsonLoop.DomainSeq.orderBackground_zero_eq_of_mem_fieldsWithData`: at the order `0`
   a field with the data is `U_0(V) = V_0`.
-* `CoreLean.WilsonLoop.DomainSeq.action_orderBackground_eq_of_isMinimal`: every minimal
+* `CoreLean.WilsonLoop.DomainSeq.action_orderBackground_eq_of_isCritical`,
+  `CoreLean.WilsonLoop.DomainSeq.action_orderBackground_eq_of_isMinimal`: every critical (minimal)
   configuration of `Ω_1 ⊃ ⋯ ⊃ Ω_p` has the action of `U_p(V)`.
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.action_stepOldBackground_eq`: if the moved field
   is `V_n` on the bonds meeting `Ω_{n+1}`, then `A(U_n(e^{iB'}V^{(n)})) = A(U)` for every
@@ -204,28 +205,38 @@ theorem orderBackground_zero_eq_of_mem_fieldsWithData {V' : Data G S} {U : GFiel
       (by simp)
   simp only [orderBackground, ↓reduceIte, hU0]
 
+/-- **`A(U_p(V')) = A(U)` for every critical configuration `U`** (Core, `thm:minimiser`(ii) with
+`lem:action`(ii)): if `thm:minimiser` holds for the sequence `Ω_1 ⊃ ⋯ ⊃ Ω_p` (`D.truncate p`) and
+the data `V'` are regular for it with a constant `ε ≤ a^v_1`, then every configuration `U` critical
+in `𝔘(a^v_0) ∩ 𝔙(V')` has the action of `U_p(V')`: they lie in one orbit of `𝒢_𝐁`
+(`IsCritical.action_stepBackgroundField_eq`), on which the action is constant; at the order `0`,
+`U` is the datum `V'_0` (`orderBackground_zero_eq_of_mem_fieldsWithData`). -/
+theorem action_orderBackground_eq_of_isCritical {p : ℕ} (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (H : MinimalOrbit hr (D.truncate p) univ hG a₀v a₁v B₃) {V' : Data G S} {ε : ℝ}
+    (hεa : ε ≤ a₁v) (hV : IsRegularData hr (D.truncate p) univ V' ε) {U : GField G S.size}
+    (hU : IsCritical hr (D.truncate p) univ hG a₀v V' (SupportField.restrict univ U))
+    (𝔱 : TransportRule G S) :
+    (CoreLean.action (D.orderBackground hr hG 𝔱 a₀v a₁v p V').toConfig).re =
+      (CoreLean.action U.toConfig).re := by
+  rcases p with _ | p
+  · rw [orderBackground_zero_eq_of_mem_fieldsWithData hU.1.2]
+  · simp only [orderBackground, Nat.add_one_ne_zero, ↓reduceIte]
+    exact hU.action_stepBackgroundField_eq hRM H hV.nonneg hεa hV 𝔱
+
 /-- **`A(U_p(V')) = A(U)` for every minimal configuration `U`** (Core, `thm:minimiser`(i′) with
 `lem:action`(ii)): if `thm:minimiser` holds for the sequence `Ω_1 ⊃ ⋯ ⊃ Ω_p` (`D.truncate p`) and
-the data `V'` are regular for it with the constant `a^v_1 ≥ 0`, then every minimal configuration
-`U` of `V'` has the action of `U_p(V')`: both are minimal, so they lie in one orbit of `𝒢_𝐁`
-(`MinimalOrbit.isMinimal_orbit`), on which the action is constant; at the order `0`, `U` is the
-datum `V'_0` (`orderBackground_zero_eq_of_mem_fieldsWithData`). -/
+the data `V'` are regular for it with the constant `a^v_1`, then every minimal configuration `U` of
+`V'` has the action of `U_p(V')`: `U` is critical (`MinimalOrbit.isCritical_of_isMinimal`), and
+`action_orderBackground_eq_of_isCritical` applies. -/
 theorem action_orderBackground_eq_of_isMinimal {p : ℕ} (hRM : 2 * S.L ≤ R * S.L ^ e)
     (H : MinimalOrbit hr (D.truncate p) univ hG a₀v a₁v B₃) {V' : Data G S}
     (hV : IsRegularData hr (D.truncate p) univ V' a₁v) {U : GField G S.size}
     (hU : IsMinimal hr (D.truncate p) univ hG a₀v V' (SupportField.restrict univ U))
     (𝔱 : TransportRule G S) :
     (CoreLean.action (D.orderBackground hr hG 𝔱 a₀v a₁v p V').toConfig).re =
-      (CoreLean.action U.toConfig).re := by
-  rcases p with _ | p
-  · rw [orderBackground_zero_eq_of_mem_fieldsWithData hU.1.2]
-  simp only [orderBackground, Nat.add_one_ne_zero, ↓reduceIte]
-  have hmin := isMinimal_axialMinimiser (𝔱 := 𝔱) hRM (D.truncate (p + 1)).containsLayerBlocks_univ
-    (D.truncate (p + 1)).containsΩOneBonds_univ H hV.nonneg hV
-  rw [stepBackgroundField, ← SupportField.action_univ, ← SupportField.action_univ,
-    SupportField.restrict_extend]
-  exact DomainSeq.action_eq_of_mem_orbit_detGauges
-    (H.isMinimal_orbit V' a₁v hV.nonneg le_rfl hV _ _ hU hmin)
+      (CoreLean.action U.toConfig).re :=
+  action_orderBackground_eq_of_isCritical hRM H le_rfl hV
+    (H.isCritical_of_isMinimal hV.nonneg le_rfl hV hU) 𝔱
 
 /-- **`A(U_n(e^{iB'}V^{(n)})) = A(U)`** (Core, the remark after `def:step-setting` and the proof of
 `lem:deviation-test-action`, "The action and the gauge fixing": "`U` is a minimal configuration of
@@ -233,20 +244,19 @@ the sequence `Σ_1 ⊃ ⋯ ⊃ Σ_n` for the data with the field `e^{iB'}V^{(n)}
 on the other bonds of the layer `n`, and all the minimal configurations for given data have the
 same action"): in the setting of a step with `L ≤ M_c` and `ε₁ ≤ a^v_1`, where `thm:minimiser`
 holds for the old sequence `Ω_1 ⊃ ⋯ ⊃ Ω_n` (`D.truncate n`) and the data `V` are regular for it
-with a constant `0 ≤ ε₀ ≤ a^v_1`, if the moved field at `(g, A)` is `V_n` on the bonds meeting
+with a constant `ε₀ ≤ a^v_1`, if the moved field at `(g, A)` is `V_n` on the bonds meeting
 `Ω_{n+1}`, then the minimal configuration `U_n(e^{iB'}V^{(n)})` of the old sequence
 (`stepOldBackground`) has the action of every configuration `U` critical for the old sequence and
 the data `V`.
 
 The moved field is `V_n` on every bond with an end in `Ω_n`: on those meeting `Ω_{n+1}` by
 hypothesis, on the others, bonds of `Γ_n`, by `stepMovedField_apply_of_mem_layerBonds`; so
-`U_n(e^{iB'}V^{(n)}) = U_n(V)` (`orderBackground_update_eq`), which for `n ≥ 1` has the action of
-`U` (`IsCritical.action_stepBackgroundField_eq`, `thm:minimiser`(ii)), and for `n = 0` is `V_0`,
-the datum of `U` on every bond. -/
+`U_n(e^{iB'}V^{(n)}) = U_n(V)` (`orderBackground_update_eq`), which has the action of `U`
+(`action_orderBackground_eq_of_isCritical`). -/
 theorem IsStepSetting.action_stepOldBackground_eq
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hε₁ : ε₁ ≤ a₁v)
-    (hold : MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃) {ε₀ : ℝ} (hε₀ : 0 ≤ ε₀)
-    (hε₀a : ε₀ ≤ a₁v) (hreg : IsRegularData hr (D.truncate n) univ V ε₀) {U : GField G S.size}
+    (hold : MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃) {ε₀ : ℝ} (hε₀a : ε₀ ≤ a₁v)
+    (hreg : IsRegularData hr (D.truncate n) univ V ε₀) {U : GField G S.size}
     (hU : IsCritical hr (D.truncate n) univ hG a₀v V (SupportField.restrict univ U))
     (𝔱 : TransportRule G S) {g : ℝ} {A : D.StepFluct hG n hn}
     (hA : ∀ b ∈ S.bondsMeeting n (by omega) (D.Ω (n + 1)),
@@ -254,11 +264,7 @@ theorem IsStepSetting.action_stepOldBackground_eq
     (CoreLean.action (D.stepOldBackground hr hG 𝔱 a₀v a₁v n hn V g A).toConfig).re =
       (CoreLean.action U.toConfig).re := by
   rw [stepOldBackground, orderBackground_update_eq (by omega) fun b hb ↦ ?_]
-  · rcases n with _ | n
-    · -- at the order `0`, `U_0(V) = V_0`, which `U` has on every bond
-      rw [orderBackground_zero_eq_of_mem_fieldsWithData hU.1.2]
-    · simp only [orderBackground, Nat.add_one_ne_zero, ↓reduceIte]
-      exact hU.action_stepBackgroundField_eq (hset.two_mul_L_le hLMc) hold hε₀ hε₀a hreg 𝔱
+  · exact action_orderBackground_eq_of_isCritical (hset.two_mul_L_le hLMc) hold hε₀a hreg hU 𝔱
   · by_cases hbm : b ∈ S.bondsMeeting n (by omega) (D.Ω (n + 1))
     · exact hA b hbm
     · rw [Scales.mem_bondsMeeting, not_or] at hbm
