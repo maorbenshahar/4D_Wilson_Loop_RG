@@ -2734,6 +2734,7 @@ public import CoreLean.WilsonLoop.Proof.ReferenceGas
 public import CoreLean.WilsonLoop.Proof.Refine
 public import CoreLean.WilsonLoop.Proof.RefineLift
 public import CoreLean.WilsonLoop.Proof.ReflectionPositivity
+public import CoreLean.WilsonLoop.Proof.RunBackgroundCritical
 public import CoreLean.WilsonLoop.Proof.RunBackgroundPair
 public import CoreLean.WilsonLoop.Proof.RunData
 public import CoreLean.WilsonLoop.Proof.RunDataExist

@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.CriticalCurrent
 public import CoreLean.WilsonLoop.Proof.ChainRunSetting
 public import CoreLean.WilsonLoop.Proof.ParameterConstantsExist
+public import CoreLean.WilsonLoop.Proof.RunBackgroundCritical
 public import CoreLean.WilsonLoop.Proof.StepNeighbourhood
 
 /-!
@@ -156,17 +157,25 @@ sequence of the domains of the label (`IsStationary`): `⟨δA, J(U_n)⟩ = 0` f
 values in `𝔤` and `Q(U_n) δA = 0` at the bonds of the layers.  There `W⁺` is the torus
 (`Label.NoLargeFields.supportPlus_eq_univ`).
 
-The background is minimal in `𝔘_{W⁺}(a^v_0) ∩ 𝔙_{W⁺}(V)` (`IsDensityTerm.background_isMinimal`),
-for data `V` regular with a small constant (`prop:history-regular`(i)); a minimal field of the
-orbit of `thm:minimiser` is critical (`MinimalOrbit.isCritical_of_isMinimal`), and a critical
-field is stationary (`IsCritical.isStationary`).  The proof needs the terms of the run to be terms
-of a density (`isDensity_historyDensity`) with the constants of the minimiser. -/
+The background is the axial minimiser of the data (`RunData.hasAxialBackground_term_run`), minimal
+in `𝔘_{W⁺}(a^v_0) ∩ 𝔙_{W⁺}(V)` and then critical for data `V` regular with the constant
+`δ̄_n ≤ a^v_1` (`prop:history-regular`(i)); this is proved as
+`ChainRunSetting.TermField.isStationary_background_of_lt`, at the orders `n < k`, under three
+hypotheses on the numbers of the run which `ChainRunSetting` does not carry: the conclusion of
+`thm:minimiser` at the numbers of the run (`MinimiserConstants.IsMinimalOrbit`), the hypotheses of
+`prop:history-regular`(i) (`TubeSetting.HasRegularHistories`) and those of `thm:r-operation`
+(`TubeSetting.IsOperationNumbers`).  The run data of the construction have the three
+(`RunFamily.IsWLRun`, the last on the tori which admit the step `k`), but a chain run leaves the
+numbers of `thm:minimiser` free (`TubeSetting.IsRunData` asks only `IsOldTestsConstants` of them),
+so this statement may be unprovable as it stands (tentative), and so may the order `n = k`, at
+which the run gives no bound `δ̄_k ≤ a^v_1`. -/
 theorem exists_isStationary_background [NeZero L] (PC : ParameterConstants L) :
     ∃ γ : ℝ, 0 < γ ∧
       ∀ Z : PC.ChainRunSetting G, Z.setting.tube.gbar ≤ γ →
       ∀ z : Z.TermField, z.term.label.NoLargeFields → ∀ hG : G.LieInput,
         IsStationary z.term.label.toDomainSeq z.term.label.supportPlus hG
           (z.term.background z.y) := by
+  have _ := @TermField.isStationary_background_of_lt
   sorry
 
 /-- **The current of the backgrounds of the run** (Core `lem:critical-current`, as in
