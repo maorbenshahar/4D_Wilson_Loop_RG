@@ -216,6 +216,23 @@ theorem regionAction_plaquettesBasedIn_add_compl {n : ℕ} [NeZero n] (X : Finse
   rw [plaquettesBasedIn, hX]
   exact disjoint_filter.2 fun _ _ h h' ↦ h' h
 
+/-- **The action of the plaquettes based in a set is a weighted action**: `A(w χ_X, U)` with the
+weight `w` on the sites of `X` and `0` off `X`. -/
+theorem regionAction_plaquettesBasedIn_eq {n : ℕ} [NeZero n] (X : Finset (Site n))
+    (w : Site n → ℝ) (U : Config N n) :
+    regionAction w (plaquettesBasedIn X) U =
+      (weightedAction ((X : Set (Site n)).indicator w) U).re := by
+  classical
+  rw [← regionAction_plaquettesIn_univ]
+  unfold regionAction
+  congr 2
+  funext p
+  by_cases hp : p ∈ plaquettesIn univ
+  · by_cases hx : p.1 ∈ X
+    · simp [plaquettesBasedIn, hp, hx]
+    · simp [plaquettesBasedIn, hp, hx]
+  · simp [plaquettesBasedIn, hp]
+
 /-! ### The setting of the lemma -/
 
 namespace TransportRule
