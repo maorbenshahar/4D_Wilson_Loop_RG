@@ -3,7 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ConstructionPairRestrict
 public import CoreLean.WilsonLoop.Core.DeepMembership
 public import CoreLean.WilsonLoop.Core.ExplicitConditionsBridge
-public import CoreLean.DD1a
+public import CoreLean.WilsonLoop.GaugeGroup.Connected
 
 /-!
 # The explicit conditions of a restriction, by `prop:membership-step` with the zero field
@@ -21,17 +21,23 @@ With it, the hypotheses on the explicit conditions of the restrictions in
 
 * `CoreLean.WilsonLoop.EvaluationRadii.toStepRadii`: our radii with the numbers `β`, `C_α`, `c`
   as upstream's `StepRadii`; its radius of the moves is `c ρ₀` (`toStepRadii_ρ₂`), not our `ρ₂`.
+* `CoreLean.WilsonLoop.Scales.IsStepSeparated`: a label separated as in `prop:membership-step`,
+  upstream's `PairData.IsSeparated` of a label.
 
 ## Main statements
 
+* `CoreLean.MovedPlaquette.move_zero`, `CoreLean.RetainedSmallField.movedSecond_zero_zero`: the
+  move by the zero field and the zero function.
+* `CoreLean.WilsonLoop.Label.isStepSeparated`: the labels of `def:labels` are separated as in
+  `prop:membership-step`.
 * `CoreLean.WilsonLoop.HasExplicitConditions.stepRestrict`: the explicit conditions with the radii
   `θρ` of a restriction to a finer scale, for radii with the conditions of `prop:membership-step`
-  (`StepRadii.IsValid`), a separated label, `L ≥ 28`, `M ≥ L`, and (E2) of the restricted gauge
-  field.
+  (`StepRadii.IsValid`), a separated label, `L ≥ 28`, and (E2) of the restricted gauge field
+  (`HasLayerGauges`).
 * `CoreLean.WilsonLoop.IsConstructionPair.restrict_of_le_of_stepRadii`,
   `IsConstructionPair.restrict_mem_scaledConstructionPairs_of_stepRadii`,
   `restrict_mem_scaledConstructionPairs_of_isUnion_of_stepRadii`: the restrictions of the pairs of
-  the constructions with (E2) only.
+  the constructions with (E2) only, for a compact connected gauge group.
 
 ## Implementation notes
 
@@ -108,20 +114,63 @@ end EvaluationRadii
 
 /-! ### The moves by the zero field -/
 
-/-- The move of a configuration by the zero form is the configuration. -/
+/-- The move of a configuration by the zero field is the configuration. -/
 @[simp]
-theorem MovedPlaquette.move_zero_form {n : ℕ} [NeZero n] (U : Config N n) (η : ℝ) :
-    MovedPlaquette.move U (0 : Fin 4 → Site n → Matrix (Fin N) (Fin N) ℂ) η = U := by
-  funext μ x
-  simp [MovedPlaquette.move, expU_zero]
+theorem _root_.CoreLean.MovedPlaquette.move_zero {n : ℕ} [NeZero n] (U : Config N n) (η : ℝ) :
+    MovedPlaquette.move U (0 : Form1 N n) η = U := by
+  rw [DirectAction.move_eq_expMul, expMul_zero']
 
 /-- The second entry of the move by the zero field and the zero function is the second entry. -/
 @[simp]
-theorem movedSecond_zero_zero (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
-    (U : Config N (SequenceAverages.N0 S)) (J : Form1 N (SequenceAverages.N0 S)) :
+theorem _root_.CoreLean.RetainedSmallField.movedSecond_zero_zero (S : SeqDom) {G : GaugeGroup N}
+    (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S)) (J : Form1 N (SequenceAverages.N0 S)) :
     movedSecond S hG U J 0 0 = J := by
   funext μ x
   rw [movedSecond_zero, expMul_zero', sub_self, add_zero]
+
+/-! ### The separation of the labels in `prop:membership-step` -/
+
+namespace Scales
+
+variable (S : Scales)
+
+/-- **A label separated as in `prop:membership-step` up to the scale `n`**: `Ω_0` is the whole
+lattice, and for `i < n` every point of the torus within `3 a_{i+1}` of the closed union of the
+cells of `Ω_{i+1}` lies in that of `Ω_i`.  The labels of `def:labels` are separated
+(`CoreLean.WilsonLoop.Label.isStepSeparated`); this is upstream's `PairData.IsSeparated` of a
+label. -/
+structure IsStepSeparated (Ω : ℕ → Finset (Site S.size)) (n : ℕ) : Prop where
+  /-- `Ω_0` is the whole lattice. -/
+  zero : Ω 0 = univ
+  /-- The `3 a_{i+1}`-neighbourhood of the cells of `Ω_{i+1}` lies in the cells of `Ω_i`. -/
+  sep : ∀ i < n, ∀ y ∈ S.toTorus (Ω (i + 1)), ∀ z,
+    dist y z ≤ 3 * S.spacing (i + 1) → z ∈ S.toTorus (Ω i)
+
+variable {S}
+
+theorem IsStepSeparated.mono {Ω : ℕ → Finset (Site S.size)} {m n : ℕ}
+    (h : S.IsStepSeparated Ω n) (hmn : m ≤ n) : S.IsStepSeparated Ω m :=
+  ⟨h.zero, fun i hi ↦ h.sep i (hi.trans_le hmn)⟩
+
+end Scales
+
+/-- **The labels are separated as in `prop:membership-step`** (Core `def:labels`, `eq:separation`):
+`dist(Ω_i^c, Ω_{i+1}) ≥ (27 M L^i + 1) a₀ > 3 a_{i+1}` for `1 ≤ i < n`, and `Ω_0 = 𝕋`. -/
+theorem Label.isStepSeparated {C : CubeSystem} {ord n : ℕ} (ℓ : Label C ord) (hn : n ≤ ord) :
+    C.IsStepSeparated ℓ.Ω n := by
+  refine ⟨ℓ.Ω_zero, fun i hi y hy z hz ↦ ?_⟩
+  rcases Nat.eq_zero_or_pos i with rfl | hi0
+  · rw [ℓ.Ω_zero, Scales.toTorus_univ]
+    exact Set.mem_univ z
+  by_contra hzΩ
+  have hd := C.le_dist_of_distGE (ℓ.sep i hi0 (by omega)) (C.compl_toTorus_subset _ hzΩ) hy
+  rw [dist_comm, ← C.sp_eq_spacing, sp_eq_natCast_mul_eta] at hz
+  have he : 0 < eta C.L C.k := eta_pos C.L_pos
+  have hLM : (3 * (C.L ^ (i + 1) : ℕ) : ℝ) < ((27 * C.M * C.L ^ i + 1 : ℕ) : ℝ) := by
+    have := C.L_le_M
+    exact_mod_cast (show 3 * C.L ^ (i + 1) < 27 * C.M * C.L ^ i + 1 by
+      rw [pow_succ']; nlinarith [Nat.zero_le (C.L ^ i)])
+  nlinarith
 
 /-! ### The explicit conditions of the restrictions -/
 
@@ -130,23 +179,23 @@ variable {C : CubeSystem} {G : GaugeGroup N} [NeZero N] {P : PairSpaceParams N C
 
 /-- **The explicit conditions of a restriction to a finer scale** (Core `prop:membership-step`
 with the zero field, and the remark after it): let `q` be a pair on `Y` with the explicit
-conditions with the radii `ρ⁺` at the scale `n + 1 ≤ k` for the label `Ω'`, whose closed unions of
-the cells are separated as in `prop:membership-step` (`Ω'_0 = 𝕋`), for radii with the conditions
-of `prop:membership-step` (`StepRadii.IsValid`), `L ≥ 28` and `M ≥ L`.  Then the restriction of `q`
-to `X ⊆ Y` satisfies the explicit conditions with the radii `θρ` at every scale `j ≤ n`, for every
-label `Ω ⊆ Ω'` up to `j` with `Ω_0 = 𝕋`, as soon as the restricted gauge field satisfies (E2) with
-the radii `θρ₀` (Core `lem:layer-gauges`, upstream's `LayerGauges`). -/
+conditions with the radii `ρ⁺` at the scale `n + 1 ≤ k` for the label `Ω'`, separated as in
+`prop:membership-step` (`Scales.IsStepSeparated`, true of the labels by `Label.isStepSeparated`),
+for radii with the conditions of `prop:membership-step` (`StepRadii.IsValid`) and `L ≥ 28`.  Then
+the restriction of `q` to `X ⊆ Y` satisfies the explicit conditions with the radii `θρ` at every
+scale `j ≤ n`, for every label `Ω ⊆ Ω'` up to `j` with `Ω_0 = 𝕋`, as soon as the restricted gauge
+field satisfies (E2) with the radii `θρ₀` (`HasLayerGauges`, Core `lem:layer-gauges`).
+
+The number `c` of the radius `c ρ₀` of the moves is free (`c = 0` is admissible): the move here is
+by the zero field. -/
 theorem HasExplicitConditions.stepRestrict (hR : (R.toStepRadii P.β Cα c).IsValid N C.L)
-    (hComplex : G.carrier ≤ G.complexified) (hL : 28 ≤ C.L) (hM : 1 ≤ C.eM)
+    (hComplex : G.carrier ≤ G.complexified) (hL : 28 ≤ C.L)
     {Ω' Ω : ℕ → Finset (Site C.size)} {n j : ℕ} {X Y : Finset (Site C.size)} {q : PairOn N Y}
     {U : SupportField G Y} (h : HasExplicitConditions P Ω' (R.plusBounds P.β (n + 1)) (n + 1) q U)
-    (hXY : X ⊆ Y) (hn : n + 1 ≤ C.k) (hjn : j ≤ n) (hΩ'0 : Ω' 0 = univ)
-    (hsep : ∀ i < n, ∀ y ∈ C.toTorus (Ω' (i + 1)), ∀ z,
-      dist y z ≤ 3 * C.spacing (i + 1) → z ∈ C.toTorus (Ω' i))
+    (hXY : X ⊆ Y) (hn : n + 1 ≤ C.k) (hjn : j ≤ n) (hΩ' : C.IsStepSeparated Ω' n)
     (hΩ0 : Ω 0 = univ) (hΩ : ∀ i ≤ j, Ω i ⊆ Ω' i)
-    (hE2 : LayerGauges C.seqDom G P.Br (fun i ↦ C.toTorus (Ω i)) j (C.toTorus X)
-      (R.scaledBounds P.β j).box
-      (((SupportField.restrict X (U.extend 1)).extend 1).toConfig.cast C.size_eq_N0)) :
+    (hE2 : HasLayerGauges C G P.Br Ω j X (R.scaledBounds P.β j).box
+      ((SupportField.restrict X (U.extend 1)).extend 1).toConfig) :
     HasExplicitConditions P Ω (R.scaledBounds P.β j) j (q.restrict hXY)
       (SupportField.restrict X (U.extend 1)) := by
   obtain ⟨A', F, hA⟩ := h
@@ -156,27 +205,25 @@ theorem HasExplicitConditions.stepRestrict (hR : (R.toStepRadii P.β Cα c).IsVa
       b.1.1 b.1.2
     rwa [PairOn.toConfig_of_mem _ b.2] at this
   have hc0 : 0 ≤ c * R.ρ₀ n := mul_nonneg hR.c_nonneg (hR.ρ₀_nonneg n)
-  let D := DomainSeq.torus C.toScales C.eM C.eM_le_mT 1 0 (Nat.zero_le _)
-  have hE := hAX.explicitConditions D hq
-  have hstep := explicitConditions_step P.setting.hG hComplex P.setting.pair hL hM hn hjn
-    (by rw [hΩ'0]; exact Scales.toTorus_univ) (by rw [hΩ0]; exact Scales.toTorus_univ)
-    (fun i hi y hy z hz ↦ hsep i hi y hy z
+  have hstep := explicitConditions_step P.setting.hG hComplex P.setting.pair hL
+    (show 1 ≤ C.eM by have := C.eM₂_add_two_le; omega) hn hjn
+    (by rw [hΩ'.zero]; exact Scales.toTorus_univ) (by rw [hΩ0]; exact Scales.toTorus_univ)
+    (fun i hi y hy z hz ↦ hΩ'.sep i hi y hy z
       (by rwa [show sp C.seqDom.L C.seqDom.k (i + 1) = C.spacing (i + 1) from
-        D.sp_toSeqDom (i + 1)] at hz))
+        C.sp_eq_spacing (i + 1)] at hz))
     (fun i hi ↦ Scales.toTorus_mono (hΩ i hi)) subset_rfl hR.half_le hR.lt_one.le hR.β_nonneg
     hR.β_le hR.ρ₀_nonneg hR.ρ₁_nonneg hR.growth₀ hR.growth₁ le_rfl hR.one_le_CJ hR.one_le_Cα
-    hR.c_nonneg hR.ρ₀_le (hR.step.trans_eq (sub_zero _).symm) hR.small hE
+    hR.c_nonneg hR.ρ₀_le (hR.step.trans_eq (sub_zero _).symm) hR.small
+    (hAX.explicitConditions_seqDom hq)
     (A := 0) (fun _ _ ↦ (G.lieCSubmodule P.setting.hG).zero_mem)
     (fieldBounds_zero _ _ _ _ _ hc0) (ψ' := 0)
     (fun _ ↦ (G.lieCSubmodule P.setting.hG).zero_mem)
     ((mul_eq_zero_of_right _ (sup0On_zero _ _)).trans_le hc0)
     ((mul_eq_zero_of_right _ (holder0On_zero _ _ _ _ _)).trans_le hc0)
-  -- The sets of `hstep` live in the torus of `C`, which is that of `C.seqDom` only up to
-  -- unfolding, so its statement is not type-correct at reducible transparency: hence `erw`.
   simp only [zero_mul, sub_zero] at hstep
-  erw [MovedPlaquette.move_zero_form, movedSecond_zero_zero] at hstep
-  exact (isLayerPairRep_explicit_iff_seqDom hq (R.nonnegUpTo_scaledBounds P.β_lt_one.le)).2
-    ⟨hAX.J_mem, hE2, _, _, _, _, hstep⟩
+  rw [MovedPlaquette.move_zero, movedSecond_zero_zero] at hstep
+  exact ⟨_, _, IsLayerPairRep.of_explicitConditions_seqDom (F := ⟨_, _, _⟩) hstep hE2 hAX.J_mem
+    (R.nonnegUpTo_scaledBounds P.β_lt_one.le)⟩
 
 namespace IsConstructionPair
 
@@ -189,20 +236,16 @@ variable {D : ℕ → Set (Finset (Site C.size))} {𝓚 : ConstructionClasses C 
 with the explicit conditions of the restriction from `HasExplicitConditions.stepRestrict`, given
 (E2) of the restricted gauge field (Core `lem:layer-gauges`). -/
 theorem restrict_of_le_of_stepRadii (h : IsConstructionPair P D R 𝓚 o κ Ω' (i + 1) Y q U 𝔄)
-    (hR : (R.toStepRadii P.β Cα c).IsValid N C.L) (hComplex : G.carrier ≤ G.complexified)
-    (hL : 28 ≤ C.L) (hM : 1 ≤ C.eM) (hji : j ≤ i) (hXY : X ⊆ Y) (hXD : X ∈ D j)
-    (hΩ'0 : Ω' 0 = univ)
-    (hsep : ∀ l < i, ∀ y ∈ C.toTorus (Ω' (l + 1)), ∀ z,
-      dist y z ≤ 3 * C.spacing (l + 1) → z ∈ C.toTorus (Ω' l))
-    (hΩ0 : Ω 0 = univ) (hΩ : ∀ l ≤ j, Ω l ⊆ Ω' l)
-    (hE2 : LayerGauges C.seqDom G P.Br (fun l ↦ C.toTorus (Ω l)) j (C.toTorus X)
-      (R.scaledBounds P.β j).box
-      (((SupportField.restrict X (U.extend 1)).extend 1).toConfig.cast C.size_eq_N0)) :
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier]
+    (hR : (R.toStepRadii P.β Cα c).IsValid N C.L) (hL : 28 ≤ C.L) (hji : j ≤ i) (hXY : X ⊆ Y)
+    (hXD : X ∈ D j) (hΩ' : C.IsStepSeparated Ω' i) (hΩ0 : Ω 0 = univ) (hΩ : ∀ l ≤ j, Ω l ⊆ Ω' l)
+    (hE2 : HasLayerGauges C G P.Br Ω j X (R.scaledBounds P.β j).box
+      ((SupportField.restrict X (U.extend 1)).extend 1).toConfig) :
     IsConstructionPair P D R 𝓚 o .moved Ω j X (q.restrict hXY)
       (SupportField.restrict X (U.extend 1)) 𝔄 :=
   h.restrict_of_le hji hXY hΩ hXD
-    (h.hasExplicitConditions.stepRestrict hR hComplex hL hM hXY h.le_k hji hΩ'0 hsep hΩ0 hΩ
-      hE2).plusBounds_of_scaledBounds
+    (h.hasExplicitConditions.stepRestrict hR (GaugeGroup.carrier_le_complexified G) hL hXY
+      h.le_k hji hΩ' hΩ0 hΩ hE2).plusBounds_of_scaledBounds
 
 /-- **The restriction of a pair to a domain of a finer scale lies in `𝔈_j(X; θρ)`** (Core, the
 remark after `prop:membership-step`): `restrict_mem_scaledConstructionPairs` with the explicit
@@ -210,18 +253,15 @@ conditions of the restriction from `HasExplicitConditions.stepRestrict`, given (
 restricted gauge field (Core `lem:layer-gauges`). -/
 theorem restrict_mem_scaledConstructionPairs_of_stepRadii
     (h : IsConstructionPair P D R 𝓚 o κ Ω' (i + 1) Y q U 𝔄)
-    (hR : (R.toStepRadii P.β Cα c).IsValid N C.L) (hComplex : G.carrier ≤ G.complexified)
-    (hL : 28 ≤ C.L) (hM : 1 ≤ C.eM) (hji : j ≤ i) (hXY : X ⊆ Y) (hXD : X ∈ D j)
-    (hΩ'0 : Ω' 0 = univ)
-    (hsep : ∀ l < i, ∀ y ∈ C.toTorus (Ω' (l + 1)), ∀ z,
-      dist y z ≤ 3 * C.spacing (l + 1) → z ∈ C.toTorus (Ω' l))
-    (hΩ0 : Ω 0 = univ) (hΩ : ∀ l ≤ j, Ω l ⊆ Ω' l)
-    (hE2 : LayerGauges C.seqDom G P.Br (fun l ↦ C.toTorus (Ω l)) j (C.toTorus X)
-      (R.scaledBounds P.β j).box
-      (((SupportField.restrict X (U.extend 1)).extend 1).toConfig.cast C.size_eq_N0)) :
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier]
+    (hR : (R.toStepRadii P.β Cα c).IsValid N C.L) (hL : 28 ≤ C.L) (hji : j ≤ i) (hXY : X ⊆ Y)
+    (hXD : X ∈ D j) (hΩ' : C.IsStepSeparated Ω' i) (hΩ0 : Ω 0 = univ) (hΩ : ∀ l ≤ j, Ω l ⊆ Ω' l)
+    (hE2 : HasLayerGauges C G P.Br Ω j X (R.scaledBounds P.β j).box
+      ((SupportField.restrict X (U.extend 1)).extend 1).toConfig) :
     q.restrict hXY ∈ scaledConstructionPairs P D R 𝓚 Ω j X :=
   h.restrict_mem_scaledConstructionPairs hji hXY hΩ hXD
-    (h.hasExplicitConditions.stepRestrict hR hComplex hL hM hXY h.le_k hji hΩ'0 hsep hΩ0 hΩ hE2)
+    (h.hasExplicitConditions.stepRestrict hR (GaugeGroup.carrier_le_complexified G) hL hXY
+      h.le_k hji hΩ' hΩ0 hΩ hE2)
 
 end IsConstructionPair
 
@@ -232,29 +272,25 @@ restrictions from `HasExplicitConditions.stepRestrict`.  The label `Ω'` of the 
 of `𝐃_m` is separated as in `prop:membership-step`, and the restricted gauge fields of their
 formations satisfy (E2) with the radii `θρ₀` (Core `lem:layer-gauges`). -/
 theorem restrict_mem_scaledConstructionPairs_of_isUnion_of_stepRadii
-    {𝓚 : ConstructionClasses C G} (hR : (R.toStepRadii P.β Cα c).IsValid N C.L)
-    (hComplex : G.carrier ≤ G.complexified) (hL : 28 ≤ C.L) (hM : 1 ≤ C.eM)
+    {𝓚 : ConstructionClasses C G} [CompactSpace G.carrier] [ConnectedSpace G.carrier]
+    (hR : (R.toStepRadii P.β Cα c).IsValid N C.L) (hL : 28 ≤ C.L)
     {Ω' Ω : ℕ → Finset (Site C.size)} {j m : ℕ} (hjm : j < m) (hm : m ≤ C.k)
-    (hΩ'0 : Ω' 0 = univ)
-    (hsep : ∀ l, l + 1 < m → ∀ y ∈ C.toTorus (Ω' (l + 1)), ∀ z,
-      dist y z ≤ 3 * C.spacing (l + 1) → z ∈ C.toTorus (Ω' l))
-    (hΩ0 : Ω 0 = univ) (hΩ : ∀ l ≤ j, Ω l ⊆ Ω' l)
+    (hΩ' : C.IsStepSeparated Ω' (m - 1)) (hΩ0 : Ω 0 = univ) (hΩ : ∀ l ≤ j, Ω l ⊆ Ω' l)
     {Λ X : Finset (Site C.size)} (hΛ : (C.pi m hm).IsUnion Λ) (hX : X ∈ C.domainSites j)
     (hXΛ : X ⊆ Λ) {q : PairOn N Λ}
     (hq : ∀ Y ∈ C.domainSites m, ∀ hY : Y ⊆ Λ, ∃ o κ U 𝔄,
       IsConstructionPair P C.domainSites R 𝓚 o κ Ω' m Y (q.restrict hY) U 𝔄 ∧
         ∀ X ∈ C.domainSites j, X ⊆ Y →
-          LayerGauges C.seqDom G P.Br (fun l ↦ C.toTorus (Ω l)) j (C.toTorus X)
-            (R.scaledBounds P.β j).box
-            (((SupportField.restrict X (U.extend 1)).extend 1).toConfig.cast C.size_eq_N0)) :
+          HasLayerGauges C G P.Br Ω j X (R.scaledBounds P.β j).box
+            ((SupportField.restrict X (U.extend 1)).extend 1).toConfig) :
     q.restrict hXΛ ∈ scaledConstructionPairs P C.domainSites R 𝓚 Ω j X := by
   obtain ⟨i, rfl⟩ : ∃ i, m = i + 1 := ⟨m - 1, by omega⟩
   refine restrict_mem_scaledConstructionPairs_of_isUnion hjm hm hΩ hΛ hX hXΛ
     fun Y hY hYΛ ↦ ?_
   obtain ⟨o, κ, U, 𝔄, h, hE2⟩ := hq Y hY hYΛ
   refine ⟨o, κ, U, 𝔄, h, fun X' hX' hXY ↦ ?_⟩
-  have := h.hasExplicitConditions.stepRestrict hR hComplex hL hM hXY h.le_k
-    (Nat.lt_succ_iff.1 hjm) hΩ'0 (fun l hl ↦ hsep l (by omega)) hΩ0 hΩ (hE2 X' hX' hXY)
+  have := h.hasExplicitConditions.stepRestrict hR (GaugeGroup.carrier_le_complexified G) hL hXY
+    h.le_k (Nat.lt_succ_iff.1 hjm) hΩ' hΩ0 hΩ (hE2 X' hX' hXY)
   rwa [PairOn.restrict_restrict] at this
 
 end WilsonLoop

@@ -22,12 +22,14 @@ and forms being transported along the equality of the sizes of the lattices
 ## Main statements
 
 * `CoreLean.WilsonLoop.layerGauges_toTorus_iff`: upstream's (E2) for a transported configuration
-  is our condition (ii) of `def:pair-space-layers`; `CoreLean.WilsonLoop.IsLayerPairRep.layerGauges`
-  reads it off our conditions, for any bounds.
+  is ours, `HasLayerGauges`; `CoreLean.WilsonLoop.IsLayerPairRep.layerGauges` reads it off our
+  conditions, for any bounds.
 * `CoreLean.WilsonLoop.IsLayerPairRep.explicitConditions`: our explicit conditions with the
   bounds `LayerBounds.explicit ρ₀ ρ₁ C_J d ϑ` are upstream's with the factors `d`, for a pair with
   `𝐔 ∈ G^c`; `CoreLean.WilsonLoop.IsLayerPairRep.of_explicitConditions` conversely, with the forms
-  `SecondEntryForms.offDiag`.
+  `SecondEntryForms.offDiag`, and `IsLayerPairRep.of_explicitConditions_cast` for forms of
+  upstream's lattice; `IsLayerPairRep.explicitConditions_seqDom`,
+  `IsLayerPairRep.of_explicitConditions_seqDom` on `C.seqDom`.
 * `CoreLean.WilsonLoop.isLayerPairRep_explicit_iff`: for a pair with `𝐔 ∈ G^c`, our explicit
   conditions hold for some form and forms of the second entry if and only if `𝐉 ∈ 𝔤^c` and
   upstream's (E2) and (E1), (E3), (E4) do; `CoreLean.WilsonLoop.isLayerPairRep_explicit_iff_seqDom`
@@ -79,19 +81,14 @@ variable {C : CubeSystem} {he : C.eM ≤ C.mT} {R : ℕ} [NeZero R]
   {U : SupportField G X} {A' : Form1 N C.size} {F : SecondEntryForms N C.size}
   {ρ₀ ρ₁ d : ℕ → ℝ} {CJ ϑ : ℝ}
 
-/-- **Upstream's condition (E2) is our condition (ii) of `def:pair-space-layers`** on the closed
-unions of the cells (Core `def:evaluation-pairs`(E2)): the gauges of a transported configuration
-on the cubes of the classes of the indices `i < j` of the transported sequence and on the cubes of
-the scale `j` in `Ω_j`, with the radii `r_i`, are those of the configuration. -/
+/-- **Upstream's condition (E2) is ours** (`HasLayerGauges`, the condition (ii) of
+`def:pair-space-layers`) on the closed unions of the cells (Core `def:evaluation-pairs`(E2)): the
+gauges of a transported configuration on the cubes of the classes of the indices `i < j` of the
+transported sequence and on the cubes of the scale `j` in `Ω_j`, with the radii `r_i`, are those of
+the configuration. -/
 theorem layerGauges_toTorus_iff {r : ℕ → ℝ} {V : Config N C.size} :
     LayerGauges D.toSeqDom G Br (fun l ↦ C.toTorus (Ω l)) j (C.toTorus X) r
-        (V.cast D.size_eq_N0) ↔
-      (∀ m < j, ∀ B : CoverBox, B.IsClassCube (C.L ^ (C.eM + m)) Ω m →
-        HasGaugeOn G (C.spacing 0) V {z | z ∈ B.sites ∧ ofs 0 z ∈ X} (C.spacing m)
-          (B.side * C.spacing 0 / C.spacing m * Br * r m)) ∧
-      ∀ B : CoverBox, B.IsSizedCube (C.L ^ (C.eM + j)) → (∀ z ∈ B.sites, ofs 0 z ∈ Ω j) →
-        HasGaugeOn G (C.spacing 0) V {z | z ∈ B.sites ∧ ofs 0 z ∈ X} (C.spacing j)
-          (B.side * C.spacing 0 / C.spacing j * Br * r j) := by
+        (V.cast D.size_eq_N0) ↔ HasLayerGauges C G Br Ω j X r V := by
   have hmem {Y : Finset (Site C.size)} {Y' : Set (Tor (ellT D.toSeqDom.L D.toSeqDom.mT))}
       (hY : D.toSeqDom.ef ⁻¹' Y' = Site.cast D.size_eq_N0 '' (Y : Set (Site C.size)))
       (z : Fin 4 → ℤ) : D.toSeqDom.ef (ofs 0 z) ∈ Y' ↔ ofs 0 z ∈ Y := by
@@ -134,7 +131,7 @@ theorem IsLayerPairRep.layerGauges {bd : LayerBounds}
     (h : IsLayerPairRep C G βd Br Ω j bd q U A' F) :
     LayerGauges D.toSeqDom G Br (fun l ↦ C.toTorus (Ω l)) j (C.toTorus X) bd.box
       ((U.extend 1).toConfig.cast D.size_eq_N0) :=
-  (layerGauges_toTorus_iff D).2 ⟨h.box_class, h.box_top⟩
+  (layerGauges_toTorus_iff D).2 h.hasLayerGauges
 
 /-- The number `a₀` of upstream's differences on `D.toSeqDom` is the spacing of `C`. -/
 theorem DomainSeq.aC_toSeqDom : PairConcrete.aC D.toSeqDom = (C.spacing 0 : ℂ) := by
@@ -409,6 +406,23 @@ theorem IsLayerPairRep.of_explicitConditions
     change C.spacing m ^ 2 * ‖Dfw _ _ μ (Form1.cast e A' ν) (x.cast e)‖ ≤ _ at this
     rwa [Dfw_cast] at this
 
+
+/-- `IsLayerPairRep.of_explicitConditions` for forms `A'`, `(K, ψ, p)` of the lattice of
+`D.toSeqDom`, with our (E2): the forms of the pair are those transported back. -/
+theorem IsLayerPairRep.of_explicitConditions_cast
+    {A' : Form1 N (SequenceAverages.N0 D.toSeqDom)}
+    {F : SecondEntryForms N (SequenceAverages.N0 D.toSeqDom)}
+    (hE : ExplicitConditions D.toSeqDom G βd (fun l ↦ C.toTorus (Ω l)) j (C.toTorus X) d ρ₀ ρ₁ CJ
+      (q.toConfig.cast D.size_eq_N0) (Form1.cast D.size_eq_N0 q.toForm)
+      ((U.extend 1).toConfig.cast D.size_eq_N0) A' F.K F.ψ F.p)
+    (hG : HasLayerGauges C G Br Ω j X (LayerBounds.explicit ρ₀ ρ₁ CJ d ϑ).box
+      (U.extend 1).toConfig)
+    (hJ : ∀ b, q.J b ∈ G.lieC) (hbd : (LayerBounds.explicit ρ₀ ρ₁ CJ d ϑ).NonnegUpTo j) :
+    IsLayerPairRep C G βd Br Ω j (LayerBounds.explicit ρ₀ ρ₁ CJ d ϑ) q U
+      (Form1.cast D.size_eq_N0.symm A') (F.cast D.size_eq_N0.symm).offDiag := by
+  refine IsLayerPairRep.of_explicitConditions D ?_ ((layerGauges_toTorus_iff D).2 hG) hJ hbd
+  rw [Form1.cast_cast, Form1.cast_rfl, SecondEntryForms.cast_cast_symm]
+  exact hE
 /-- **Our explicit conditions are upstream's (E1)–(E4)** (Core `def:evaluation-pairs`): a pair with
 `𝐔 ∈ G^c` satisfies our explicit conditions with the nonnegative bounds
 `LayerBounds.explicit ρ₀ ρ₁ C_J d ϑ`, for some form `A'` and forms of the second entry, if and only
@@ -429,10 +443,8 @@ theorem isLayerPairRep_explicit_iff (hq : ∀ b, q.U b ∈ G.complexified)
   · rintro ⟨A', F, h⟩
     exact ⟨h.J_mem, h.layerGauges D, _, _, _, _, h.explicitConditions D hq⟩
   · rintro ⟨hJ, hG, A', K, ψ, p, hE⟩
-    refine ⟨Form1.cast D.size_eq_N0.symm A',
-      (SecondEntryForms.cast D.size_eq_N0.symm ⟨K, ψ, p⟩).offDiag,
-      IsLayerPairRep.of_explicitConditions D ?_ hG hJ hbd⟩
-    rwa [Form1.cast_cast, Form1.cast_rfl, SecondEntryForms.cast_cast_symm]
+    exact ⟨_, _, IsLayerPairRep.of_explicitConditions_cast D (F := ⟨K, ψ, p⟩) hE
+      ((layerGauges_toTorus_iff D).1 hG) hJ hbd⟩
 
 /-- **Our explicit conditions are upstream's on the torus of the cube system** (Core
 `def:evaluation-pairs`(E1)–(E4)): `isLayerPairRep_explicit_iff` on `C.seqDom`, the sequence of
@@ -450,6 +462,33 @@ theorem isLayerPairRep_explicit_iff_seqDom (hq : ∀ b, q.U b ∈ G.complexified
           A' K ψ p :=
   isLayerPairRep_explicit_iff (DomainSeq.torus C.toScales C.eM C.eM_le_mT 1 0 (Nat.zero_le _))
     hq hbd
+
+/-- `IsLayerPairRep.explicitConditions` on `C.seqDom`, where our parameters carry upstream's
+`PairSetting`. -/
+theorem IsLayerPairRep.explicitConditions_seqDom
+    (h : IsLayerPairRep C G βd Br Ω j (LayerBounds.explicit ρ₀ ρ₁ CJ d ϑ) q U A' F)
+    (hq : ∀ b, q.U b ∈ G.complexified) :
+    ExplicitConditions C.seqDom G βd (fun l ↦ C.toTorus (Ω l)) j (C.toTorus X) d ρ₀ ρ₁ CJ
+      (q.toConfig.cast C.size_eq_N0) (Form1.cast C.size_eq_N0 q.toForm)
+      ((U.extend 1).toConfig.cast C.size_eq_N0) (Form1.cast C.size_eq_N0 A')
+      (F.cast C.size_eq_N0).K (F.cast C.size_eq_N0).ψ (F.cast C.size_eq_N0).p :=
+  h.explicitConditions (DomainSeq.torus C.toScales C.eM C.eM_le_mT 1 0 (Nat.zero_le _)) hq
+
+/-- `IsLayerPairRep.of_explicitConditions` on `C.seqDom`, for forms `A'`, `(K, ψ, p)` of the
+lattice of `C.seqDom`, with our (E2). -/
+theorem IsLayerPairRep.of_explicitConditions_seqDom
+    {A' : Form1 N (SequenceAverages.N0 C.seqDom)}
+    {F : SecondEntryForms N (SequenceAverages.N0 C.seqDom)}
+    (hE : ExplicitConditions C.seqDom G βd (fun l ↦ C.toTorus (Ω l)) j (C.toTorus X) d ρ₀ ρ₁ CJ
+      (q.toConfig.cast C.size_eq_N0) (Form1.cast C.size_eq_N0 q.toForm)
+      ((U.extend 1).toConfig.cast C.size_eq_N0) A' F.K F.ψ F.p)
+    (hG : HasLayerGauges C G Br Ω j X (LayerBounds.explicit ρ₀ ρ₁ CJ d ϑ).box
+      (U.extend 1).toConfig)
+    (hJ : ∀ b, q.J b ∈ G.lieC) (hbd : (LayerBounds.explicit ρ₀ ρ₁ CJ d ϑ).NonnegUpTo j) :
+    IsLayerPairRep C G βd Br Ω j (LayerBounds.explicit ρ₀ ρ₁ CJ d ϑ) q U
+      (Form1.cast C.size_eq_N0.symm A') (F.cast C.size_eq_N0.symm).offDiag :=
+  of_explicitConditions_cast (DomainSeq.torus C.toScales C.eM C.eM_le_mT 1 0 (Nat.zero_le _)) hE
+    hG hJ hbd
 
 end Bridge
 

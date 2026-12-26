@@ -37,7 +37,8 @@ with the factors of that set.
   `HasBaseCurrentConditions`: (E4) for the current of the base.
 * `CoreLean.WilsonLoop.ConstructionClasses`: the classes of the roots of the kind (i), of the
   configurations of the chains (kind (ii)) and of the twists (kind (v)), which later sections
-  construct.
+  construct; a complete lattice, order-isomorphic to the triples of families of sets
+  (`ConstructionClasses.orderIsoTriple`).
 * `CoreLean.WilsonLoop.IsConstructionPair`: the pair, with the gauge field of its base and its field
   of the move, is a pair of `𝔈_j(X; ρ)` of the given kind, the least order of a chain in its
   formation being `o`.
@@ -243,6 +244,7 @@ conditions is a root.  A statement on the sets
 `𝔈_j(X; ρ)` holds for all classes, or compares them with the classes of the Core: `𝓚_Core ≤ 𝓚` for
 a statement that a domain contains the sets, `𝓚 ≤ 𝓚_Core` for a statement that a pair lies in
 them. -/
+@[ext]
 structure ConstructionClasses where
   /-- The roots of the kind (i) other than the trivial pair. -/
   minimiser : (ℕ → Finset (Site C.size)) → (j : ℕ) → (X : Finset (Site C.size)) →
@@ -309,6 +311,24 @@ the classes of the Core (see `ConstructionClasses`). -/
 instance : CompleteLattice (ConstructionClasses C G) :=
   toTriple_injective.completeLattice _ Iff.rfl lt_iff_le_not_ge (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
     (fun _ ↦ rfl) (fun _ ↦ rfl) rfl rfl
+
+/-- **The classes are the triples of families of sets**, as ordered types (so as complete
+lattices). -/
+def orderIsoTriple : ConstructionClasses C G ≃o
+    ((Ω : ℕ → Finset (Site C.size)) → (j : ℕ) → (X : Finset (Site C.size)) →
+        Set (PairOn N X × SupportField G X)) ×
+      ((Ω' : ℕ → Finset (Site C.size)) → (n : ℕ) → (Y : Finset (Site C.size)) → PairOn N Y →
+        SupportField G Y → Form1 N C.size → (Y₁ : Finset (Site C.size)) →
+          Set (PairOn N Y₁ × SupportField G Y₁)) ×
+      ((i : ℕ) → (X : Finset (Site C.size)) → SupportField G X → Set (Form0 N C.size)) where
+  toFun := toTriple
+  invFun := ofTriple
+  left_inv _ := rfl
+  right_inv _ := rfl
+  map_rel_iff' := Iff.rfl
+
+@[simp] theorem orderIsoTriple_apply (𝓚 : ConstructionClasses C G) :
+    orderIsoTriple 𝓚 = 𝓚.toTriple := rfl
 
 theorem le_def {𝓚 𝓚' : ConstructionClasses C G} :
     𝓚 ≤ 𝓚' ↔ (∀ Ω j X, 𝓚.minimiser Ω j X ⊆ 𝓚'.minimiser Ω j X) ∧

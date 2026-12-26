@@ -24,6 +24,8 @@ Its pairs are those of the space `𝔘̃^c_j(X; α̃₀, α̃₁)` of Core `def:
 * `CoreLean.WilsonLoop.LayerBounds`: the bounds of the conditions on the layers (plaquettes,
   second entry, gauges on the cubes, form); `LayerBounds.ofRadii β j α̃₀ α̃₁`, those of
   `def:pair-space-layers`.
+* `CoreLean.WilsonLoop.HasLayerGauges`: the gauges on the cubes of the classes, the conditions
+  (ii) of `def:pair-space-layers` and (E2) of `def:evaluation-pairs`.
 * `CoreLean.WilsonLoop.IsLayerPairRep`: the conditions (i)–(iii) of `def:pair-space-layers`, with
   general bounds on the layers, for a pair with a real part `U`, a form `A'` and forms `K`, `ψ`,
   `p` of its second entry; with other bounds they are the explicit conditions of
@@ -288,6 +290,24 @@ theorem nonnegUpTo_ofRadii {β : ℝ} (hβ : β ≤ 1) {j : ℕ} {α₀ α₁ : 
 
 end LayerBounds
 
+/-- **The gauges on the cubes of the classes** (Core `def:pair-space-layers`(ii), the condition
+(E2) of `def:evaluation-pairs`), for a configuration `V`, the label `Ω`, the scale `j`, the domain
+`X` and the radii `r`: every cube `□` of the class of an index `m < j`, and every cube of side
+between `10 M a_j` and `20 M a_j` which is a union of cubes of `π_j` in `Ω_j`, has on `□ ∩ X` a
+gauge `V^v = e^{i a₀ A}` with `a_m ‖A‖_∞, a_m² ‖∇_{id} A‖_∞ ≤ (s_□/a_m) B_r r_m`.  These are the
+conditions (ii) of `IsLayerPairRep` (`IsLayerPairRep.hasLayerGauges`). -/
+structure HasLayerGauges (C : CubeSystem) (G : GaugeGroup N) (Br : ℝ)
+    (Ω : ℕ → Finset (Site C.size)) (j : ℕ) (X : Finset (Site C.size)) (r : ℕ → ℝ)
+    (V : Config N C.size) : Prop where
+  /-- The gauges on the cubes of the classes of the indices `m < j`. -/
+  box_class : ∀ m < j, ∀ B : CoverBox, B.IsClassCube (C.L ^ (C.eM + m)) Ω m →
+    HasGaugeOn G (C.spacing 0) V {z | z ∈ B.sites ∧ ofs 0 z ∈ X}
+      (C.spacing m) (B.side * C.spacing 0 / C.spacing m * Br * r m)
+  /-- The gauges on the cubes of the scale `j` in `Ω_j`. -/
+  box_top : ∀ B : CoverBox, B.IsSizedCube (C.L ^ (C.eM + j)) → (∀ z ∈ B.sites, ofs 0 z ∈ Ω j) →
+    HasGaugeOn G (C.spacing 0) V {z | z ∈ B.sites ∧ ofs 0 z ∈ X}
+      (C.spacing j) (B.side * C.spacing 0 / C.spacing j * Br * r j)
+
 /-- **The conditions of a pair on the layers, with the bounds `bd`** (Core, `def:pair-space-layers`
 with the bounds `LayerBounds.ofRadii`, and the explicit conditions (E1)–(E4) of
 `def:evaluation-pairs` with theirs) for a pair `q = (𝐔, 𝐉)` on the bonds of `X`, for the sequence
@@ -370,6 +390,11 @@ theorem mem_layerPairSpace :
     q ∈ layerPairSpace P Ω j X α₀ α₁ ↔
       ∃ U A' F, IsLayerPairRep C G P.βd P.Br Ω j (LayerBounds.ofRadii P.β j α₀ α₁) q U A' F :=
   Iff.rfl
+
+/-- The gauges on the cubes of the conditions (ii) of a pair on the layers. -/
+theorem IsLayerPairRep.hasLayerGauges (h : IsLayerPairRep C G βd Br Ω j bd q U A' F) :
+    HasLayerGauges C G Br Ω j X bd.box (U.extend 1).toConfig :=
+  ⟨h.box_class, h.box_top⟩
 
 /-- **The conditions weaken as the bounds grow**, for `B_r ≥ 0` (Core, `def:pair-space-layers`). -/
 theorem IsLayerPairRep.mono (h : IsLayerPairRep C G βd Br Ω j bd q U A' F) (hBr : 0 ≤ Br)
