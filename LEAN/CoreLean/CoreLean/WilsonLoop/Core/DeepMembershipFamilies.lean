@@ -52,9 +52,9 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 namespace WilsonLoop
 
-variable {C : CubeSystem} {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier]
-  [ConnectedSpace G.carrier] {P : PairSpaceParams N C G} {Ω : ℕ → Finset (Site C.size)}
-  {D : ℕ → Set (Finset (Site C.size))} {R : EvaluationRadii} {ρ : EvaluationRoots C G}
+variable {C : CubeSystem} {G : GaugeGroup N} [NeZero N] {P : PairSpaceParams N C G}
+  {Ω : ℕ → Finset (Site C.size)} {D : ℕ → Set (Finset (Site C.size))} {R : EvaluationRadii}
+  {ρ : EvaluationRoots C G}
 
 /-- **The restriction of a family of moved pairs** (Core, the proof of `prop:deep-membership`,
 "Moved pairs" and "Bases and families": "the base and the field of the move […] are those of the
@@ -66,7 +66,8 @@ and functions `ψ'` are a family of `𝔈°_j(X; ρ̄)` with the restricted gaug
 which satisfies the explicit conditions with the radii `θρ̄` and agrees with the restrictions of `φ`
 in the first entry, and in the second entry at the interior bonds of `X` (`PairOn.EqOnInterior`). -/
 theorem IsEvaluationFamily.restrict_move {ι : Type*} [Finite ι] {F : FormationDomain ι}
-    (hΩ : Antitone Ω) {j m i : ℕ} (hjm : j < m) (hmi : m ≤ i)
+    (hComplex : G.carrier ≤ G.complexified) (hΩ : Antitone Ω) {j m i : ℕ} (hjm : j < m)
+    (hmi : m ≤ i)
     (h₀ : ((C.L : ℝ) ^ (m - j))⁻¹ * R.ρ₀ m ≤ R.θ * R.ρ₀ j)
     (h₁ : ((C.L : ℝ) ^ (m - j))⁻¹ * R.ρ₁ m ≤ R.θ * R.ρ₁ j)
     {X Y X' : Finset (Site C.size)} (hXY : X ⊆ Y) (hYX' : Y ⊆ X') (hXD : X ∈ D j)
@@ -91,13 +92,12 @@ theorem IsEvaluationFamily.restrict_move {ι : Type*} [Finite ι] {F : Formation
   have E z (hz : z ∈ F) := (hE z hz).deepRestrict hXY (hmi.trans hik) hY hΩ hjm h₀ h₁
   simp only [SupportField.restrict_restrict_extend hXY] at E
   have H z (hz : z ∈ F) := (hm z hz).restrict_of_subset hXY hYX'
-    ((h'.hasExplicitConditions hz).memComplexified G.carrier_le_complexified) hik (E z hz)
+    ((h'.hasExplicitConditions hz).memComplexified hComplex) hik (E z hz)
   exact ⟨.move A ψ (hjm.le.trans hmi) (hXY.trans hYX') hXD ((hY.mono hXY).anti hΩ hjm.le) h' hA hψ
       hAr hψr ((h'.isFormationFamily.restrict (hXY.trans hYX')).move P.setting.hG _ hA hAr hψ hψr)
       (fun z hz ↦ (H z hz).1) (fun z hz ↦ (H z hz).2.1.plusBounds_of_scaledBounds),
     fun z hz ↦ (H z hz).2.1, fun z hz ↦ (H z hz).2.2⟩
 
-omit [CompactSpace G.carrier] [ConnectedSpace G.carrier] in
 /-- **The restriction of a family of pairs with a free field** (Core, the proof of
 `prop:deep-membership`, "Pairs with a free field" and "Bases and families"): let `φ` on `Y`, at the
 scale `m`, be a family of pairs with the free fields `𝐀` over the restrictions of a family `φ'` of
@@ -134,7 +134,7 @@ theorem IsEvaluationFamily.restrict_freeField {ι : Type*} [Finite ι] {F : Form
 /-- **`prop:deep-membership` for families: the restriction of a family of pairs of `𝔈°_m(X̂; ρ̄)`
 to a finer scale is a family of pairs of `𝔈°_j(X; θρ̄)`** (Core `prop:deep-membership`: "the
 restriction of a family of such pairs is a family of such pairs"), for radii with
-`eq:deep-restriction` and a connected group: for a family `φ` of `𝔈°_m(X̂; ρ̄)` along a formation
+`eq:deep-restriction` and `G ⊂ G^c`: for a family `φ` of `𝔈°_m(X̂; ρ̄)` along a formation
 domain `F`, with the gauge field `U` of its base, and an admissible domain `X ⊆ X̂`, there is a
 family of `𝔈°_j(X; ρ̄)` along `F`, with the restricted gauge field, which satisfies the explicit
 conditions with the radii `θρ̄` throughout and agrees with the restrictions of `φ` in the first
@@ -145,7 +145,7 @@ and the pairs with a free field restrict to their restrictions, and the moved pa
 the restrictions (`IsEvaluationFamily.restrict_move`, `IsEvaluationFamily.restrict_freeField`,
 which state that the stages keep the same base and the same fields). -/
 theorem IsEvaluationFamily.exists_restrict {ι : Type*} [Finite ι] {F : FormationDomain ι}
-    (hΩ : Antitone Ω) {j m : ℕ} (hjm : j < m)
+    (hComplex : G.carrier ≤ G.complexified) (hΩ : Antitone Ω) {j m : ℕ} (hjm : j < m)
     (h₀ : ((C.L : ℝ) ^ (m - j))⁻¹ * R.ρ₀ m ≤ R.θ * R.ρ₀ j)
     (h₁ : ((C.L : ℝ) ^ (m - j))⁻¹ * R.ρ₁ m ≤ R.θ * R.ρ₁ j)
     {X Y : Finset (Site C.size)} (hXY : X ⊆ Y) (hXD : X ∈ D j) {φ : (ι → ℂ) → PairOn N Y}
@@ -175,7 +175,7 @@ theorem IsEvaluationFamily.exists_restrict {ι : Type*} [Finite ι] {F : Formati
       (fun z hz ↦ (E z hz).plusBounds_of_scaledBounds), E, fun _ _ ↦ .refl _⟩
   | @move m i Y X' φ' U' φ A ψ hij hYX' hYD hY h' hA hψ hAr hψr _ hm hE _ =>
     rw [SupportField.restrict_restrict_extend hXY]
-    exact ⟨_, restrict_move hΩ hjm hij h₀ h₁ hXY hYX' hXD hY h' hA hψ hAr hψr hm hE⟩
+    exact ⟨_, restrict_move hComplex hΩ hjm hij h₀ h₁ hXY hYX' hXD hY h' hA hψ hAr hψr hm hE⟩
   | @freeField m i Y X' φ' U' φ A hij hYX' hYD hY h' hr hA hAr hφ hf hE _ =>
     rw [SupportField.restrict_restrict_extend hXY]
     obtain ⟨h, E⟩ := restrict_freeField hΩ hjm hij h₀ h₁ hXY hYX' hXD hY h' hr hA hAr hφ hf hE
@@ -190,15 +190,16 @@ theorem IsEvaluationFamily.exists_restrict {ι : Type*} [Finite ι] {F : Formati
 /-- **`prop:deep-membership` for the sets of the families**: the restriction to an admissible
 domain `X ⊆ X̂` of a finer scale `j < m` of a pair of `𝔈°_m(X̂; ρ̄)` agrees with a pair of
 `𝔈°_j(X; θρ̄)` in the first entry, and in the second entry at the interior bonds of `X`
-(`PairOn.EqOnInterior`), for radii with `eq:deep-restriction` and a connected group. -/
-theorem exists_mem_scaledEvaluationFamilyPairs_restrict (hΩ : Antitone Ω) {j m : ℕ} (hjm : j < m)
+(`PairOn.EqOnInterior`), for radii with `eq:deep-restriction` and `G ⊂ G^c`. -/
+theorem exists_mem_scaledEvaluationFamilyPairs_restrict (hComplex : G.carrier ≤ G.complexified)
+    (hΩ : Antitone Ω) {j m : ℕ} (hjm : j < m)
     (h₀ : ((C.L : ℝ) ^ (m - j))⁻¹ * R.ρ₀ m ≤ R.θ * R.ρ₀ j)
     (h₁ : ((C.L : ℝ) ^ (m - j))⁻¹ * R.ρ₁ m ≤ R.θ * R.ρ₁ j)
     {X Y : Finset (Site C.size)} (hXY : X ⊆ Y) (hXD : X ∈ D j) {q : PairOn N Y}
     (hq : q ∈ evaluationFamilyPairs P Ω D R ρ m Y) :
     ∃ q' ∈ scaledEvaluationFamilyPairs P Ω D R ρ j X, q'.EqOnInterior (q.restrict hXY) := by
   obtain ⟨ι, hι, F, φ, U, h, z, hz, rfl⟩ := hq
-  obtain ⟨φ', h', E, hφ'⟩ := h.exists_restrict hΩ hjm h₀ h₁ hXY hXD
+  obtain ⟨φ', h', E, hφ'⟩ := h.exists_restrict hComplex hΩ hjm h₀ h₁ hXY hXD
   exact ⟨φ' z, ⟨ι, hι, F, φ', _, h', E, z, hz, rfl⟩, hφ' z hz⟩
 
 end WilsonLoop

@@ -24,8 +24,8 @@ radii `ρ⁺` at the scale `m` give those with the radii `θρ` at the scale `j`
   restriction to a subset.
 * `CoreLean.WilsonLoop.IsEvaluationPair.exists_restrict`: **`prop:deep-membership`** under
   `eq:deep-restriction` (constant radii have it, `EvaluationRadii.IsConstant.deepRestriction`), by
-  induction on the formation, for a connected group, the Core's standing assumption (the moved
-  pairs read the configurations in `G^c`).
+  induction on the formation, for `G ⊂ G^c` (e.g. a compact connected group, the Core's standing
+  assumption; the moved pairs read the configurations in `G^c`).
 * `CoreLean.WilsonLoop.CoverBox.exists_isSizedCube_superset`: a cube of the grid of side `σ` around
   a box of side at most `9σ`.
 * `CoreLean.WilsonLoop.HasGaugeOn.of_scale_le`, `IsShiftOfSize.congr`, `IsFieldOfSize.congr`,
@@ -34,7 +34,7 @@ radii `ρ⁺` at the scale `m` give those with the radii `θρ` at the scale `j`
 * `CoreLean.WilsonLoop.EvaluationRoots.chainRestrict_restrict`: the roots of the third form
   restrict to roots.
 * `CoreLean.WilsonLoop.HasExplicitConditions.memComplexified`: a pair with the explicit conditions
-  is complex, for `G ⊂ G^c` (a compact connected group).
+  is complex, for `G ⊂ G^c` (e.g. a compact connected group).
 * `CoreLean.WilsonLoop.PairOn.IsMoveBy.restrict_of_subset`,
   `CoreLean.WilsonLoop.PairOn.IsFreeFieldPair.restrict_of_subset`: the stages of a formation
   restrict, the moved pair up to its second entry at the bonds which are not interior; with
@@ -588,7 +588,7 @@ theorem PairOn.IsMoveBy.restrict_of_subset [NeZero N] {P : PairSpaceParams N C G
 
 /-- **`prop:deep-membership`: the restriction of a pair of `𝔈°_m(X̂; ρ̄)` to a finer scale is a pair
 of `𝔈°_j(X; θρ̄)`** (Core `prop:deep-membership`, with `lem:deep-restriction`), for radii with
-`eq:deep-restriction` and a connected group: the restriction to an admissible domain `X ⊆ X̂` of a
+`eq:deep-restriction` and `G ⊂ G^c`: the restriction to an admissible domain `X ⊆ X̂` of a
 pair `q` of `𝔈°_m(X̂; ρ̄)` with the gauge field `U` of its base agrees with a pair of
 `𝔈°_j(X; θρ̄)` with the restricted gauge field, in the first entry, and in the second entry at the
 interior bonds of `X` (`PairOn.EqOnInterior`).
@@ -600,14 +600,15 @@ field restricts to a pair with a free field over the restriction, a moved pair a
 moved pair over the restriction at the interior bonds (`PairOn.restrict_move_J`), and the
 restriction commutes with the `G`-transforms.
 
-The group is connected, the Core's standing assumption (`G = SU(N)`), as in
-`exists_spaceStability_ii`: the second entry of a moved pair over the restriction has its values in
-`𝔤^c` also at the bonds which are not interior (`PairOn.move_J_mem`), since the configuration has
-its values in `G^c ⊇ G` (`GaugeGroup.carrier_le_complexified`).  The Core does not need `1 ≤ j`. -/
-theorem IsEvaluationPair.exists_restrict [NeZero N] [CompactSpace G.carrier]
-    [ConnectedSpace G.carrier] {P : PairSpaceParams N C G} {Ω : ℕ → Finset (Site C.size)}
-    {D : ℕ → Set (Finset (Site C.size))} {R : EvaluationRadii} {ρ : EvaluationRoots C G}
-    (hΩ : Antitone Ω) {j m : ℕ} (hjm : j < m)
+The hypothesis `G ⊂ G^c` holds for a compact connected group, the Core's standing assumption
+(`G = SU(N)`; `GaugeGroup.carrier_le_complexified`), as in `exists_spaceStability_ii`: the second
+entry of a moved pair over the restriction has its values in `𝔤^c` also at the bonds which are not
+interior (`PairOn.move_J_mem`), since the configuration has its values in `G^c ⊇ G`.  The Core
+does not need `1 ≤ j`. -/
+theorem IsEvaluationPair.exists_restrict [NeZero N] {P : PairSpaceParams N C G}
+    {Ω : ℕ → Finset (Site C.size)} {D : ℕ → Set (Finset (Site C.size))} {R : EvaluationRadii}
+    {ρ : EvaluationRoots C G} (hComplex : G.carrier ≤ G.complexified) (hΩ : Antitone Ω) {j m : ℕ}
+    (hjm : j < m)
     (h₀ : ((C.L : ℝ) ^ (m - j))⁻¹ * R.ρ₀ m ≤ R.θ * R.ρ₀ j)
     (h₁ : ((C.L : ℝ) ^ (m - j))⁻¹ * R.ρ₁ m ≤ R.θ * R.ρ₁ j)
     {X Y : Finset (Site C.size)} (hXY : X ⊆ Y) (hXD : X ∈ D j) {q : PairOn N Y}
@@ -640,7 +641,7 @@ theorem IsEvaluationPair.exists_restrict [NeZero N] [CompactSpace G.carrier]
     obtain ⟨A, ψ, hmv⟩ := hm
     obtain ⟨hmv', E'', hq⟩ :=
       hmv.restrict_of_subset hXY hYX'
-        (h'.hasExplicitConditions.memComplexified G.carrier_le_complexified) hik E
+        (h'.hasExplicitConditions.memComplexified hComplex) hik E
     exact ⟨_, .move (hjm.le.trans hij) (hXY.trans hYX') hXD hXint h' ⟨A, ψ, hmv'⟩
       E''.plusBounds_of_scaledBounds, E'', hq⟩
   | @freeField m i Y X' q' U' q A hij hYX' hYD hY h' hr hf hE _ =>

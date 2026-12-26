@@ -22,6 +22,9 @@ closed under the transforms with values in `G` over a class `𝓡` closed under 
 
 ## Main statements
 
+* `CoreLean.Config.gauge_mem`: a gauge transform of a configuration with values in a subgroup, by
+  a transformation with values in it, has its values in it.
+* `CoreLean.WilsonLoop.PairData.gauge_one`, `PairData.gauge_gauge`: the transforms are an action.
 * `CoreLean.WilsonLoop.PairData.move_gauge`: the moved datum of the transform is the transform of
   the moved datum, by the transformed field and function.
 * `CoreLean.WilsonLoop.LayerGauges.gauge`, `CoreLean.WilsonLoop.ExplicitConditions.gauge`: the
@@ -61,6 +64,15 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Torus" => Tor (ellT S.L S.mT)
 
+/-- **A gauge transform stays in a subgroup**: the transform of a configuration with values in a
+subgroup `H` of `GL(N, ℂ)` by a gauge transformation with values in `H` has its values in `H`.
+(Its place is next to `Config.gauge_gauge` in `Lattice/GaugeTransform.lean`, which has some 3,000
+dependent modules.) -/
+theorem _root_.CoreLean.Config.gauge_mem {n : ℕ} {H : Subgroup GLN} {U : Config N n}
+    (hU : ∀ μ x, U μ x ∈ H) {u : Site n → GLN} (hu : ∀ x, u x ∈ H) (μ : Fin 4) (x : Site n) :
+    U.gauge u μ x ∈ H :=
+  H.mul_mem (H.mul_mem (hu x) (hU μ x)) (H.inv_mem (hu _))
+
 /-- **The transform of a datum by a gauge transformation** `u` of the sites (Core
 `def:evaluation-pairs`(i), the `G`-transforms; `def:current`(ii)): `𝐔^u(b) = u(b₋)𝐔(b)u(b₊)⁻¹`,
 `(Ad_u 𝐉)(b) = Ad_{u(b₋)}𝐉(b)` and `U^u`, with the same scale, label and set. -/
@@ -72,6 +84,19 @@ def PairData.gauge (u : Fine → GLN) (P : PairData S N) : PairData S N where
   Ub := P.Ub.gauge u
   J := AdF1 u P.J
   U := P.U.gauge u
+
+/-- The transform by the trivial gauge transformation is the identity. -/
+@[simp]
+theorem PairData.gauge_one (P : PairData S N) : P.gauge 1 = P := by
+  have hJ : AdF1 1 P.J = P.J := funext₂ fun _ _ ↦ by simp only [AdF1, Pi.one_apply, Ad_one]
+  simp only [PairData.gauge, Config.gauge_one, hJ]
+
+/-- The transforms compose: `(P^u)^v = P^{vu}`. -/
+theorem PairData.gauge_gauge (u v : Fine → GLN) (P : PairData S N) :
+    (P.gauge u).gauge v = P.gauge (v * u) := by
+  have hJ : AdF1 v (AdF1 u P.J) = AdF1 (v * u) P.J :=
+    funext₂ fun _ _ ↦ by simp only [AdF1, Pi.mul_apply, Ad_mul]
+  simp only [PairData.gauge, Config.gauge_gauge, hJ]
 
 /-- **The moved datum is gauge covariant** (Core `eq:moved-pair`, `cor:direct-terms`(i)): the
 moved datum of the transform by `u`, with values in `G^c`, by `(Ad_u 𝐀, Ad_u ψ')` is the transform
@@ -103,21 +128,6 @@ theorem PairData.Agree.gauge {P P' : PairData S N} (h : P.Agree P') (u : Fine �
     (P.gauge u).Agree (P'.gauge u) :=
   ⟨h.j_eq, h.Ω_eq, h.X_eq, h.agreeOn.gauge u⟩
 
-/-- The gauge field of the transform by `u` with values in `G` lies in `G` if that of the datum
-does. -/
-theorem PairData.gauge_U_mem {P : PairData S N} {u : Fine → GLN}
-    (hP : ∀ μ x, P.U μ x ∈ G.carrier)
-    (hu : ∀ x, u x ∈ G.carrier) (μ : Fin 4) (x : Fine) : (P.gauge u).U μ x ∈ G.carrier :=
-  G.carrier.mul_mem (G.carrier.mul_mem (hu x) (hP μ x)) (G.carrier.inv_mem (hu _))
-
-/-- The configuration of the transform by `u` with values in `G^c` lies in `G^c` if that of the
-datum does. -/
-theorem PairData.gauge_Ub_mem {P : PairData S N} {u : Fine → GLN}
-    (hP : ∀ μ x, P.Ub μ x ∈ G.complexified)
-    (hu : ∀ x, u x ∈ G.complexified) (μ : Fin 4) (x : Fine) :
-    (P.gauge u).Ub μ x ∈ G.complexified :=
-  G.complexified.mul_mem (G.complexified.mul_mem (hu x) (hP μ x)) (G.complexified.inv_mem (hu _))
-
 /-- **The condition (E2) is invariant under the `G`-transforms** (Core `def:pair-space-layers`(ii),
 the remark after `def:pair-space`): the gauges of the boxes of `U^u` are those of `U` composed
 with `u⁻¹` (`HasGaugeOn.gauge`). -/
@@ -145,10 +155,8 @@ theorem ExplicitConditions.gauge [NeZero N] {G : GaugeGroup N} {βd : ℝ} {Ω :
   rep μ x hx := by
     rw [Config.gauge, Config.gauge, h.rep μ x hx, AdF1, ← Ad_smul, ← expU_conj]
     group
-  real_mem μ x := G.carrier.mul_mem (G.carrier.mul_mem (hu x) (h.real_mem μ x))
-    (G.carrier.inv_mem (hu _))
-  pair_mem μ x := G.complexified.mul_mem (G.complexified.mul_mem (hComplex (hu x))
-    (h.pair_mem μ x)) (G.complexified.inv_mem (hComplex (hu _)))
+  real_mem := Config.gauge_mem h.real_mem hu
+  pair_mem := Config.gauge_mem h.pair_mem fun x ↦ hComplex (hu x)
   form_mem μ x hx := G.Ad_mem_lieC_of_mem (hu x) (h.form_mem μ x hx)
   plaq_real i x hi μ ν hμν hp := by
     rw [hs_plaq_gauge_sub_one (hu x)]; exact h.plaq_real i x hi μ ν hμν hp
@@ -180,8 +188,10 @@ theorem ExplicitConditions.gauge [NeZero N] {G : GaugeGroup N} {βd : ℝ} {Ω :
     rw [AdF1, SmallPlaquettes.norm_Ad_unitary G (hu x)]; exact h.p_sup i x hi μ hx
 
 /-- **The explicit conditions are invariant under the `G`-transforms** (Core
-`def:evaluation-pairs`(i): the sets contain "the simultaneous `G`-transforms of the indicated
-formations"): the transform of a datum with the explicit conditions by a gauge transformation with
+`def:evaluation-pairs`(ii): "The explicit conditions are invariant under a gauge transformation
+with values in `G` which is applied to the pair, to its gauge field, and to the forms of (E4)";
+with (i), the sets contain "the simultaneous `G`-transforms of the indicated formations"): the
+transform of a datum with the explicit conditions by a gauge transformation with
 values in `G ⊂ G^c` has them, with the forms `Ad_u A'`, `Ad_u K`, `Ad_u ψ`, `Ad_u p` (the norms are
 those of unitary conjugation, the transports are covariant, and the gauges of (E2) are composed
 with `u⁻¹`). -/
@@ -230,8 +240,8 @@ over a class `𝓡` closed under them. -/
 theorem PairData.Represents.gauge (hComplex : G.carrier ≤ G.complexified) {u : Fine → GLN}
     (hu : ∀ x, u x ∈ G.carrier) (h𝓡 : ∀ P ∈ 𝓡, P.gauge u ∈ 𝓡) {Pd D : PairData S N}
     (h : Pd.Represents Q ρ 𝓡 D) : (Pd.gauge u).Represents Q ρ 𝓡 (D.gauge u) :=
-  ⟨h.kind.gauge hComplex hu h𝓡, h.agree.gauge u, PairData.gauge_U_mem h.real_mem hu,
-    PairData.gauge_Ub_mem h.pair_mem fun x ↦ hComplex (hu x)⟩
+  ⟨h.kind.gauge hComplex hu h𝓡, h.agree.gauge u, Config.gauge_mem h.real_mem hu,
+    Config.gauge_mem h.pair_mem fun x ↦ hComplex (hu x)⟩
 
 end Kind
 

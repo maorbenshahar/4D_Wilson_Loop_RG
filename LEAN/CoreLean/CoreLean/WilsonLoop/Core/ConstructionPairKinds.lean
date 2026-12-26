@@ -26,6 +26,8 @@ of the large (strict) size (`IsConstructionPair.exists_evalPair`,
 
 ## Main definitions
 
+* `CoreLean.WilsonLoop.CubeSystem.fineGauge`: a gauge transformation of the sites of `C` with
+  values in `G`, on upstream's fine lattice.
 * `CoreLean.WilsonLoop.constructionRoots`: the class `𝓡` of upstream's kinds for the pairs of the
   constructions.
 
@@ -70,6 +72,24 @@ variable [NeZero N] {C : CubeSystem} {G : GaugeGroup N}
 
 /-! ### The transforms of the data of the pairs -/
 
+/-- **A gauge transformation of the sites of `C`, on upstream's fine lattice**: `u` with values in
+`G`, read on the sites of `SequenceAverages.N0 C.seqDom` along `C.size_eq_N0`, with values in
+`GL(N, ℂ)`. -/
+def CubeSystem.fineGauge (C : CubeSystem) (u : Site C.size → G.carrier) :
+    Site (SequenceAverages.N0 C.seqDom) → GLN :=
+  fun y ↦ (u (y.cast C.size_eq_N0.symm) : GLN)
+
+omit [NeZero N] in
+@[simp]
+theorem CubeSystem.fineGauge_cast (C : CubeSystem) (u : Site C.size → G.carrier) (x : Site C.size) :
+    C.fineGauge u (x.cast C.size_eq_N0) = u x := by
+  simp only [CubeSystem.fineGauge, Site.cast_symm_cast]
+
+omit [NeZero N] in
+theorem CubeSystem.fineGauge_mem (C : CubeSystem) (u : Site C.size → G.carrier)
+    (y : Site (SequenceAverages.N0 C.seqDom)) : C.fineGauge u y ∈ G.carrier :=
+  (u _).2
+
 omit [NeZero N] in
 /-- **The datum of the `G`-transform of a pair is the transform of its datum** on the bonds of `X`
 (Core `def:evaluation-pairs`(i)): the transform by `u` of `q` with the gauge field `U^u` agrees with
@@ -77,21 +97,22 @@ the transform of the datum of `q` by the transported `u`. -/
 theorem PairOn.toPairData_gauge_agree {X : Finset (Site C.size)} (q : PairOn N X)
     (U : SupportField G X) (Ω : ℕ → Finset (Site C.size)) (j : ℕ) (u : Site C.size → G.carrier) :
     ((q.gauge fun x ↦ (u x : GLN)).toPairData Ω j (U.gauge u)).Agree
-      ((q.toPairData Ω j U).gauge fun y ↦ (u (y.cast C.size_eq_N0.symm) : GLN)) := by
+      ((q.toPairData Ω j U).gauge (C.fineGauge u)) := by
   have hX := C.fineSet_toTorus X
   refine ⟨rfl, rfl, rfl, fun ν y hy ↦ ?_, fun ν y hy ↦ ?_, fun ν y hy ↦ ?_⟩ <;>
     obtain ⟨x, rfl⟩ := Site.cast_surjective C.size_eq_N0 y
   · have hb := (cast_mem_bondsOf_fineSet_iff hX).1 hy
     simp only [toPairData_Ub, PairData.gauge_Ub, Config.cast_apply_cast, Config.gauge,
-      ← Site.cast_add_unit, Site.cast_symm_cast]
+      ← Site.cast_add_unit, CubeSystem.fineGauge_cast]
     rw [toConfig_of_mem _ hb, toConfig_of_mem _ hb, gauge_U]
   · have hb := (cast_mem_bondsOf_fineSet_iff hX).1 hy.1
-    simp only [toPairData_J, PairData.gauge_J, AdF1, Form1.cast_apply_cast, Site.cast_symm_cast]
+    simp only [toPairData_J, PairData.gauge_J, AdF1, Form1.cast_apply_cast,
+      CubeSystem.fineGauge_cast]
     rw [toForm_of_mem _ hb, toForm_of_mem _ hb, gauge_J]
   · have hb := (cast_mem_bondsOf_fineSet_iff hX).1 hy
     simp only [toPairData_U, PairData.gauge_U, Config.cast_apply_cast, Config.gauge,
-      ← Site.cast_add_unit, Site.cast_symm_cast, GField.toConfig, SupportField.extend_of_mem _ _ hb,
-      SupportField.gauge, Subgroup.coe_mul, Subgroup.coe_inv]
+      ← Site.cast_add_unit, CubeSystem.fineGauge_cast, GField.toConfig,
+      SupportField.extend_of_mem _ _ hb, SupportField.gauge, Subgroup.coe_mul, Subgroup.coe_inv]
 
 /-! ### The roots -/
 
@@ -111,7 +132,7 @@ variable {P : PairSpaceParams N C G} {D : ℕ → Set (Finset (Site C.size))} {R
 /-- **The roots are closed under the `G`-transforms** (Core `def:evaluation-pairs`(i)). -/
 theorem constructionRoots_gauge (u : Site C.size → G.carrier) {Pd : PairData C.seqDom N}
     (hPd : Pd ∈ constructionRoots P D R 𝓚) :
-    Pd.gauge (fun y ↦ (u (y.cast C.size_eq_N0.symm) : GLN)) ∈ constructionRoots P D R 𝓚 :=
+    Pd.gauge (C.fineGauge u) ∈ constructionRoots P D R 𝓚 :=
   let ⟨o, κ, Ω, j, X, q, U, _, hκ, h, hag⟩ := hPd
   ⟨o, κ, Ω, j, X, _, _, _, hκ, h.gauge u,
     (hag.gauge _).trans (q.toPairData_gauge_agree U Ω j u).symm⟩
@@ -177,8 +198,8 @@ theorem exists_represents (hL : 7 ≤ C.L) (hComplex : G.carrier ≤ G.complexif
   | @gauge o κ Ω j X q U 𝔄 h u ih =>
     by_cases hκ : κ = .moved
     · obtain ⟨Pd, hPd⟩ := ih
-      exact ⟨_, (hPd.gauge hComplex (fun y ↦ (u _).2) fun _ ↦ constructionRoots_gauge u).trans_agree
-        (q.toPairData_gauge_agree U Ω j u).symm⟩
+      exact ⟨_, (hPd.gauge hComplex (C.fineGauge_mem u) fun _ ↦
+        constructionRoots_gauge u).trans_agree (q.toPairData_gauge_agree U Ω j u).symm⟩
     · exact ⟨_, represents_toPairData_of_ne_moved hComplex (.gauge h u) hκ⟩
 
 /-- **A pair of the constructions agrees with an evaluation pair of upstream's** (Core

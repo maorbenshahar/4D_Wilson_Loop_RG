@@ -57,7 +57,7 @@ theorem exists_mem_scaledEvaluationFamilyPairs_self_of_lt (hΩ : Antitone Ω) (h
     (h₁ : ((C.L : ℝ) ^ (m - j))⁻¹ * R.ρ₁ m ≤ R.θ * R.ρ₁ j) {Y : Finset (Site C.size)}
     {q : PairOn N Y} (hq : q ∈ evaluationFamilyPairs P Ω C.domainSites R ρ m Y) :
     ∃ q' ∈ scaledEvaluationFamilyPairs P Ω C.domainSites R ρ j Y, q'.EqOnInterior q :=
-  exists_mem_scaledEvaluationFamilyPairs_restrict hΩ hjm h₀ h₁ subset_rfl
+  exists_mem_scaledEvaluationFamilyPairs_restrict G.carrier_le_complexified hΩ hjm h₀ h₁ subset_rfl
     (C.antitone_domainSites hjm.le (mem_domains_of_mem_evaluationFamilyPairs hq)) hq
 
 /-- **The restrictions to the domains of a finer scale** (Core `prop:deep-membership` at the
@@ -79,7 +79,8 @@ theorem exists_mem_scaledEvaluationFamilyPairs_restrict_of_isUnion (hΩ : Antito
     ∃ q' ∈ scaledEvaluationFamilyPairs P Ω C.domainSites R ρ j X,
       q'.EqOnInterior (q.restrict hXΛ) := by
   obtain ⟨Y, hY, hXY, hYΛ⟩ := C.exists_superset_mem_domainSites_subset hX hjm.le hm hΛ hXΛ
-  exact exists_mem_scaledEvaluationFamilyPairs_restrict hΩ hjm h₀ h₁ hXY hX (hq Y hY hYΛ)
+  exact exists_mem_scaledEvaluationFamilyPairs_restrict G.carrier_le_complexified hΩ hjm h₀ h₁
+    hXY hX (hq Y hY hYΛ)
 
 end WilsonLoop
 
