@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Core.LevelFormLandauOperator
 public import CoreLean.WilsonLoop.Core.LevelLinearSetting
 public import CoreLean.WilsonLoop.Core.LevelOperatorsChainOne
 public import CoreLean.WilsonLoop.Core.SequenceOperatorsNearOne
+public import CoreLean.WilsonLoop.Core.StepBlockOperatorRealForm
 public import CoreLean.WilsonLoop.Core.StepForm
 public import CoreLean.WilsonLoop.Core.WindowIdentity
 
@@ -137,7 +138,10 @@ the old sequence are the composites of the steps of the chain
 (`Lattices.SeqDom.IsFull.compressL2_Qseq_eq_seqComp`,
 `Lattices.SeqDom.IsFull.compressL2_Qpseq_eq_seqComp`), whose steps preserve `𝔤` near `U = 1`
 (`MultiscaleAverages.eventually_Qstep_Mpow_mem_lie_expField`,
-`MultiscaleAverages.eventually_QpStep_Mpow_mem_lie_expField`). -/
+`MultiscaleAverages.eventually_QpStep_Mpow_mem_lie_expField`), and on a full sequence
+`(Q T^♯ Q^*)⁻¹ - 𝖺` is `(Q̃ T_ℝ⁻¹ Q̃ᵀ)⁻¹ - 𝖺 a_j^{-2}` for every operator `T` with an invertible
+real form `T_ℝ` (`Lattices.SeqDom.IsFull.compressL2_blockOperatorOf_cdrazin`), here
+`T = G₁(U, 0)⁻¹` with `T_ℝ = a₀⁻² Δ_𝖺(U)`. -/
 theorem eventually_compressL2_blockOperatorOf_stepG1_zero_windowConfig [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
         ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))), ∀ᶠ B in 𝓝 0,
@@ -158,6 +162,11 @@ theorem eventually_compressL2_blockOperatorOf_stepG1_zero_windowConfig [Connecte
   -- near `U = 1` the steps and the block averages preserve `𝔤`
   have _ := @MultiscaleAverages.eventually_Qstep_Mpow_mem_lie_expField
   have _ := @MultiscaleAverages.eventually_QpStep_Mpow_mem_lie_expField
+  -- `(Q T^♯ Q^*)⁻¹ - 𝖺 = (Q̃ T_ℝ⁻¹ Q̃ᵀ)⁻¹ - 𝖺 a_j^{-2}` for `T = G₁(U, 0)⁻¹`, with the averages of
+  -- the levels the composites of the steps of the chain
+  have _ := @Lattices.SeqDom.IsFull.compressL2_blockOperatorOf_cdrazin
+  have _ := @Lattices.SeqDom.IsFull.bondAverageL2_eq_seqComp
+  have _ := @Lattices.SeqDom.IsFull.siteAverageL2_eq_seqComp
   -- the compressed inverses `G₁(U, 0)` and `(Q G₁ Q^*)⁻¹` have the inverse real forms
   have _ := @GaugeGroup.LieSpace.cdrazin_piF1_valForm1L2
   have _ := @GaugeGroup.LieSpace.cdrazin_piFun_valL2.{0}
