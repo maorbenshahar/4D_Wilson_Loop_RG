@@ -132,7 +132,7 @@ theorem stepBeta_succ (n : ℕ) :
   refine congrArg (limUnder atTop) (funext fun m ↦ ?_)
   unfold stepMoment
   rw [P.stepFunctional_congr (g' := g) (β' := P.stepBeta ϑ g) (χ' := stepCutoff ϑ)
-    (fun _ _ ↦ rfl) (fun i hi ↦ by simp [hi]) (fun _ _ ↦ rfl) m]
+    (fun _ _ ↦ rfl) (fun i hi ↦ by simp [show i + 1 ≤ n from hi]) (fun _ _ ↦ rfl) m]
 
 /-- **When the moments converge, they converge to `β_{n+1}`.** -/
 theorem tendsto_stepMoment_stepBeta {n : ℕ}
@@ -157,7 +157,7 @@ theorem stepBeta_congr {ϑ' g' : ℕ → ℝ} {n : ℕ} (hg : ∀ i ≤ n, g i =
       refine congrArg (limUnder atTop) (funext fun m ↦ ?_)
       unfold stepMoment
       rw [P.stepFunctional_congr (g' := g') (β' := P.stepBeta ϑ' g') (χ' := stepCutoff ϑ')
-        (fun i hi ↦ hg i (by omega)) (fun i hi ↦ ih i (by omega) (by omega))
+        (fun i hi ↦ hg i (by omega)) (fun i hi ↦ ih (i + 1) (by omega) (by omega))
         (fun i hi ↦ by simp only [stepCutoff, hϑ i (by omega)]) m]
 
 /-- **The coefficient `β_{k+1}` of a history** `(x_0, …, x_k)` of inverse squares, the form in

@@ -52,65 +52,6 @@ variable {N : ℕ}
 
 /-! ### The thresholds of a tube are those of a small step -/
 
-/-- `log g⁻² → ∞` as `g → 0⁺`. -/
-theorem tendsto_log_zpow_neg_two_nhdsGT_zero :
-    Tendsto (fun g : ℝ ↦ Real.log (g ^ (-2 : ℤ))) (𝓝[>] 0) atTop := by
-  have h : Tendsto (fun g : ℝ ↦ g ^ (-2 : ℤ)) (𝓝[>] 0) atTop :=
-    ((tendsto_pow_atTop two_ne_zero).comp tendsto_inv_nhdsGT_zero).congr fun g ↦ by
-      simp [zpow_neg, ← inv_pow]
-  exact Real.tendsto_log_atTop.comp h
-
-/-- **A threshold `θ = A ĝ (log ĝ⁻²)^p` with `p > 1/2` passes the test of a small step** (Core
-`thm:small-field-step`: `e^{-(ε^f/g)²/C₁₁} ≤ ε^f`; [WL] `prop:construction-admissible`) at every
-coupling `g ≤ c ĝ`, for all small `ĝ`: `(θ/g)² ≥ (A/c)² (log ĝ⁻²)^{2p}` grows faster than
-`log θ⁻¹ ≈ ½ log ĝ⁻²` exactly when `2p > 1`.  For `p ≤ 1/2` it can fail: at `p = 0`, `θ/g` stays
-bounded while `θ → 0`. -/
-theorem eventually_exp_le_couplingThreshold {A p C c : ℝ} (hA : 0 < A) (hp : 1 / 2 < p)
-    (hC : 0 < C) (hc : 0 < c) :
-    ∀ᶠ ĝ in 𝓝[>] (0 : ℝ), ∀ g : ℝ, 0 < g → g ≤ c * ĝ →
-      Real.exp (-(couplingThreshold A p ĝ / g) ^ 2 / C) ≤ couplingThreshold A p ĝ := by
-  set a := A ^ 2 / (c ^ 2 * C) with ha
-  have ha0 : 0 < a := by positivity
-  have hpow : Tendsto (fun g : ℝ ↦ Real.log (g ^ (-2 : ℤ)) ^ (2 * p - 1)) (𝓝[>] 0) atTop :=
-    (tendsto_rpow_atTop (by linarith)).comp tendsto_log_zpow_neg_two_nhdsGT_zero
-  filter_upwards [tendsto_log_zpow_neg_two_nhdsGT_zero.eventually_ge_atTop 1,
-    hpow.eventually_ge_atTop ((1 / 2 + |Real.log A|) / a), self_mem_nhdsWithin]
-    with ĝ ht hK (hĝ : 0 < ĝ) g hg hgc
-  set t := Real.log (ĝ ^ (-2 : ℤ)) with htdef
-  have ht0 : 0 < t := by linarith
-  have htp : 0 < t ^ p := Real.rpow_pos_of_pos ht0 p
-  have hθ : 0 < couplingThreshold A p ĝ := by unfold couplingThreshold; positivity
-  -- `(θ / g)² / C ≥ a t^{2p}`, since `g ≤ c ĝ`
-  have h1 : A * t ^ p / c ≤ couplingThreshold A p ĝ / g := by
-    rw [couplingThreshold, div_le_div_iff₀ hc hg]
-    calc A * t ^ p * g ≤ A * t ^ p * (c * ĝ) := by gcongr
-      _ = A * ĝ * t ^ p * c := by ring
-  have h2 : a * t ^ (2 * p) ≤ (couplingThreshold A p ĝ / g) ^ 2 / C := by
-    have e : a * t ^ (2 * p) = (A * t ^ p / c) ^ 2 / C := by
-      rw [ha, div_pow, mul_pow, ← Real.rpow_natCast (t ^ p), ← Real.rpow_mul ht0.le]
-      field_simp
-      ring_nf
-    rw [e]
-    gcongr
-  -- `a t^{2p} ≥ t/2 + |log A|`, since `t^{2p-1} ≥ (1/2 + |log A|)/a` and `t ≥ 1`
-  have h3 : t / 2 + |Real.log A| ≤ a * t ^ (2 * p) := by
-    have e : t ^ (2 * p) = t ^ (2 * p - 1) * t := by
-      rw [← Real.rpow_add_one ht0.ne']; ring_nf
-    have hK' : 1 / 2 + |Real.log A| ≤ a * t ^ (2 * p - 1) := by
-      rwa [div_le_iff₀' ha0] at hK
-    rw [e, ← mul_assoc]
-    nlinarith [abs_nonneg (Real.log A)]
-  -- `log θ = log A - t/2 + p log t ≥ log A - t/2`
-  have h4 : Real.log A - t / 2 ≤ Real.log (couplingThreshold A p ĝ) := by
-    have hlogĝ : Real.log ĝ = -(t / 2) := by
-      rw [htdef, Real.log_zpow_neg_two]; ring
-    rw [couplingThreshold, Real.log_mul (by positivity) htp.ne', Real.log_mul hA.ne' hĝ.ne',
-      hlogĝ, Real.log_rpow ht0]
-    nlinarith [Real.log_nonneg ht]
-  refine (Real.exp_le_exp.2 ?_).trans (Real.exp_log hθ).le
-  rw [neg_div]
-  linarith [neg_abs_le (Real.log A)]
-
 variable {L : ℕ}
 
 /-- **The couplings and thresholds of the histories of the tubes are those of a small step** for
@@ -158,15 +99,6 @@ namespace DensityConstants
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem}
   (c : DensityConstants C G)
-
-/-- **The coefficient of the step functional of the scale `n + 1` reads the couplings `g_0, …, g_n`
-and the coefficients `β_1, …, β_n` only**, not `β_0` (`torusLevelFunctional_congr_succ`). -/
-theorem stepCoeff_congr_succ {g g' β β' : ℕ → ℝ} {n : ℕ} (hn : n + 1 ≤ C.k)
-    (hg : ∀ i ≤ n, g i = g' i) (hβ : ∀ i < n, β (i + 1) = β' (i + 1)) :
-    c.stepCoeff g β n hn = c.stepCoeff g' β' n hn := by
-  have : NeZero c.minimiser.R₂ := ⟨c.minimiser.R₂_pos.ne'⟩
-  simp only [stepCoeff, stepFunctional]
-  rw [torusLevelFunctional_congr_succ _ _ _ _ _ _ _ _ n hn hg hβ fun _ _ ↦ rfl]
 
 /-- **The coefficient of the step functional of a torus which reads a torus of the chain is the
 moment of the chain** ([WL] `lem:infinite-volume`(i): the construction on a torus which admits the
@@ -251,7 +183,6 @@ theorem mono (h : S.HasFirstFamilyCoefficients 𝔇 K₉ ℓr β₁ x) {K₉' �
 
 end HasFirstFamilyCoefficients
 
-
 end ParameterConstants.TubeSetting
 
 /-! ### [WL] `prop:coefficients` for the first family -/
@@ -276,14 +207,14 @@ The conclusion is about the step functionals of the torus of the tube, not about
 family of every step.
 
 **The exponent `p₀`.**  The hypothesis `1/2 < p₀` is [WL]'s standing condition `p₀ > 37/2`
-(the row `p₀` of the table of `app:constants`, l. 5524 of the manuscript; stage 0,
+(the row `p₀` of the table of `app:constants`, stage 0;
 `ConstructionExponents.IsStageZero.thirtySeven_div_two_lt_p₀`) in a weaker form.  It is what
 makes the couplings and thresholds of the histories those of a small step (`IsStepRegime`,
 `PreCouplingConstants.exists_isStepRegime_history`), under which the moments of the steps converge
 (`eventually_tendsto_stepMoment`) and `β_{j+1}(h)` is their limit rather than the value of
-`limUnder` off its domain.  It cannot be dropped: at `p₀ = 0` the threshold is
-`ϑ_j = A₁ ĝ_j` and `ϑ_j / g_j` stays bounded, so that `e^{-(ϑ_j/g_j)²/C₁₁} ≤ ϑ_j` fails for small
-`ĝ_j`.
+`limUnder` off its domain.  The proof needs it: at `p₀ = 0` the threshold is `ϑ_j = A₁ ĝ_j` and
+`ϑ_j / g_j` stays bounded, so that `e^{-(ϑ_j/g_j)²/C₁₁} ≤ ϑ_j` fails for small `ĝ_j`, and the
+histories are not those of a small step.
 
 Proof: on the torus of the tube the step `j + 1` is that of the torus `𝕋_m` of the chain for the
 step `j + 1`, `m = m_𝕋 + k - e - j - 2`, read in other units
@@ -331,7 +262,7 @@ theorem ZeroCouplingSetting.exists_hasFirstFamilyCoefficients_historyStepBeta [N
       omega⟩
   have hcoeff : 𝔇.c.stepCoeff gx b j hj =
       (P.stepMoment ϑ' g' (P.stepBeta ϑ' g') j (S.mT + S.k - P.e - j - 2) : ℂ) := by
-    rw [𝔇.c.stepCoeff_congr_succ hj hg fun i hi ↦ (hb i hi).trans (hβ (i + 1) (by omega))]
+    rw [𝔇.c.stepCoeff_congr hj hg fun i hi ↦ (hb i hi).trans (hβ (i + 1) (by omega))]
     refine 𝔇.c.stepCoeff_eq_stepMoment P hj hS ((Nat.le_add_right P.e 4).trans hmT) hnum.r_eq
       hnum.a₀v_eq hnum.a₁v_eq (fun i hi ↦ ?_) _ _
     rw [hRun.ϑ_eq]
@@ -347,7 +278,9 @@ theorem ZeroCouplingSetting.exists_hasFirstFamilyCoefficients_historyStepBeta [N
     subst hPC
     simp [CubeSystem.M, hPe]
   have hsize : (S.cubeSystem.size : ℝ) = (L : ℝ) ^ (j + 1) * S.cubeSystem.cellNum (j + 1) := by
-    have : j + 1 ≤ S.cubeSystem.mT + S.cubeSystem.k := by simp; omega
+    have : j + 1 ≤ S.cubeSystem.mT + S.cubeSystem.k := by
+      rw [ParameterConstants.TubeSetting.cubeSystem_mT, ParameterConstants.TubeSetting.cubeSystem_k]
+      omega
     simp only [Scales.size, Scales.cellNum, ParameterConstants.TubeSetting.cubeSystem_L]
     push_cast
     rw [mul_left_comm, ← pow_add, Nat.add_sub_cancel' this]

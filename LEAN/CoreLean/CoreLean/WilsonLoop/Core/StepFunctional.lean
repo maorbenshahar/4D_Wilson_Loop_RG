@@ -169,7 +169,8 @@ variable {g β χ} in
 /-- **The old action of the step `j + 1` reads the couplings and cut-offs of the steps up to `j`
 and the coefficients `β_1, …, β_j` only.** -/
 theorem torusOldAction_congr {g' β' : ℕ → ℝ} {χ' : ℕ → ℝ → ℝ} {j : ℕ}
-    (hg : ∀ i < j, g i = g' i) (hβ : ∀ i ≤ j, β i = β' i) (hχ : ∀ i < j, χ i = χ' i) :
+    (hg : ∀ i < j, g i = g' i) (hβ : ∀ i < j, β (i + 1) = β' (i + 1))
+    (hχ : ∀ i < j, χ i = χ' i) :
     torusOldAction hr hG S e he R a₀v a₁v g β χ j =
       torusOldAction hr hG S e he R a₀v a₁v g' β' χ' j := by
   induction j with
@@ -178,13 +179,14 @@ theorem torusOldAction_congr {g' β' : ℕ → ℝ} {χ' : ℕ → ℝ → ℝ} 
     have ih' := ih (fun i hi ↦ hg i (by omega)) (fun i hi ↦ hβ i (by omega))
       (fun i hi ↦ hχ i (by omega))
     funext U
-    simp only [torusOldAction, ih', hg j (by omega), hχ j (by omega), hβ (j + 1) le_rfl]
+    simp only [torusOldAction, ih', hg j (by omega), hχ j (by omega), hβ j (by omega)]
 
 variable {g β χ} in
 /-- **The step functional of the level `n + 1` reads the couplings and cut-offs of the steps up to
-`n + 1` and the coefficients `β_1, …, β_n` only.** -/
+`n + 1` and the coefficients `β_1, …, β_n` only**, not `β_0`: there is no step `0`. -/
 theorem torusLevelFunctional_congr {g' β' : ℕ → ℝ} {χ' : ℕ → ℝ → ℝ}
-    (hg : ∀ i ≤ n, g i = g' i) (hβ : ∀ i ≤ n, β i = β' i) (hχ : ∀ i ≤ n, χ i = χ' i) :
+    (hg : ∀ i ≤ n, g i = g' i) (hβ : ∀ i < n, β (i + 1) = β' (i + 1))
+    (hχ : ∀ i ≤ n, χ i = χ' i) :
     torusLevelFunctional hr hG S e he R a₀v a₁v n hn g β χ =
       torusLevelFunctional hr hG S e he R a₀v a₁v n hn g' β' χ' := by
   funext W
@@ -335,7 +337,8 @@ variable {g β χ} in
 `n + 1` and the coefficients `β_1, …, β_n` only** (`torusLevelFunctional_congr`): the recursion of
 [WL] `eq:beta-definition`, which defines `β_{n+1}` from it, is well founded. -/
 theorem stepFunctional_congr {g' β' : ℕ → ℝ} {χ' : ℕ → ℝ → ℝ} {n : ℕ}
-    (hg : ∀ i ≤ n, g i = g' i) (hβ : ∀ i ≤ n, β i = β' i) (hχ : ∀ i ≤ n, χ i = χ' i) (m : ℕ) :
+    (hg : ∀ i ≤ n, g i = g' i) (hβ : ∀ i < n, β (i + 1) = β' (i + 1))
+    (hχ : ∀ i ≤ n, χ i = χ' i) (m : ℕ) :
     P.stepFunctional g β χ n m = P.stepFunctional g' β' χ' n m := by
   funext B
   exact congrFun (torusLevelFunctional_congr _ _ _ _ _ _ _ _ _ _ hg hβ hχ) (GField.expChart B)

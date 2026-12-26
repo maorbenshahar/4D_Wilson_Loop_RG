@@ -13,8 +13,7 @@ torus `𝕋_m` of the chain for the step `n + 1` are the same lattices in two re
 old action are the same in two readings; this file draws the consequence for the step functional of
 a level (`torusLevelFunctional`) and its coefficient `β` (`eq:polarisation-coefficient`), and
 identifies the coefficient on any torus which reads a torus of the chain with the moment
-`stepMoment` of the chain.  It also records that the old action does not read the number `β_0`
-(there is no step `0`).
+`stepMoment` of the chain.
 
 ## Main statements
 
@@ -24,8 +23,6 @@ identifies the coefficient on any torus which reads a torus of the chain with th
 * `ZeroCouplingSetting.polarisationBeta_torusLevelFunctional_eq_stepMoment`: **the coefficient of
   the step functional of a torus which reads the torus `𝕋_m` of the chain is the moment
   `β(𝐄^{(n+1)}_m)`**, whatever the block size and the separation of its torus sequences.
-* `torusOldAction_update_zero`, `torusLevelFunctional_congr_succ`: the old action and the step
-  functional do not read `β_0`.
 * `polarisationBeta_torusLevelFunctional_eq`: the coefficient of the step functional of the torus
   does not depend on the block size and the separation of the torus sequence.
 
@@ -44,45 +41,6 @@ namespace CoreLean.WilsonLoop
 variable {N : ℕ}
 
 open _root_.CoreLean.GaugeGroup
-
-section Torus
-
-variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
-  (hG : G.LieInput) (S : Scales) (e : ℕ) (he : e ≤ S.mT) (R : ℕ) [NeZero R] (a₀v a₁v : ℝ)
-  (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
-
-/-- **The old action does not read `β_0`**: there is no step `0`, and the step `j + 1` subtracts
-`β_{j+1} A(U)` (`torusOldAction`). -/
-theorem torusOldAction_update_zero (a : ℝ) (j : ℕ) :
-    torusOldAction hr hG S e he R a₀v a₁v g (Function.update β 0 a) χ j =
-      torusOldAction hr hG S e he R a₀v a₁v g β χ j := by
-  induction j with
-  | zero => rfl
-  | succ j ih =>
-    funext U
-    simp only [torusOldAction, ih, Function.update_of_ne (Nat.succ_ne_zero j)]
-
-variable {g β χ} in
-/-- **The step functional of the level `n + 1` reads the couplings and cut-offs of the steps up to
-`n` and the coefficients `β_1, …, β_n` only** (`torusLevelFunctional_congr`, without `β_0`,
-`torusOldAction_update_zero`). -/
-theorem torusLevelFunctional_congr_succ (n : ℕ) (hn : n + 1 ≤ S.k) {g' β' : ℕ → ℝ}
-    {χ' : ℕ → ℝ → ℝ} (hg : ∀ i ≤ n, g i = g' i) (hβ : ∀ i < n, β (i + 1) = β' (i + 1))
-    (hχ : ∀ i ≤ n, χ i = χ' i) :
-    torusLevelFunctional hr hG S e he R a₀v a₁v n hn g β χ =
-      torusLevelFunctional hr hG S e he R a₀v a₁v n hn g' β' χ' := by
-  have h₀ : torusLevelFunctional hr hG S e he R a₀v a₁v n hn g β χ =
-      torusLevelFunctional hr hG S e he R a₀v a₁v n hn g (Function.update β 0 (β' 0)) χ := by
-    funext W
-    rw [torusLevelFunctional, torusLevelFunctional, torusOldAction_update_zero]
-  rw [h₀]
-  refine torusLevelFunctional_congr hr hG S e he R a₀v a₁v n hn hg (fun i hi ↦ ?_) hχ
-  rcases i with _ | i
-  · exact Function.update_self ..
-  · rw [Function.update_of_ne (Nat.succ_ne_zero i)]
-    exact hβ i (by omega)
-
-end Torus
 
 section Params
 
@@ -156,10 +114,11 @@ is the moment `β(𝐄^{(n+1)}_m)`** ([WL] `eq:polarisation-coefficient`, `eq:be
 proof of `lem:infinite-volume`(i): the construction on a torus which admits the step is that of the
 chain): for scales `S` which read the scales of `𝕋_m` for the step `n + 1` (`Scales.IsDilation`),
 any block size `M = L^e ≤ L^{m_𝕋}` and separation `R` of the torus sequences, the numbers of
-`thm:minimiser` of `P`, the couplings `g`, the coefficients `β` and the cut-offs of the
-construction at the thresholds `ϑ`, the coefficient of the step functional of the level `n + 1` of
-`S` is `stepMoment ϑ g β n m`.  The block size and the separation do not enter
-(`polarisationBeta_torusLevelFunctional_eq`), and the two readings have the same coefficient
+`thm:minimiser` of `P`, whose block size fits the torus of `S` (`hPe : P.e ≤ S.mT`), the couplings
+`g`, the coefficients `β` and the cut-offs of the construction at the thresholds `ϑ`, the
+coefficient of the step functional of the level `n + 1` of `S` is `stepMoment ϑ g β n m`.  The
+block size and the separation do not enter (`polarisationBeta_torusLevelFunctional_eq`), and the
+two readings have the same coefficient
 (`Scales.IsDilation.polarisationBeta_torusLevelFunctional_cast`, under the hypotheses of
 `thm:minimiser` on the tori of the chain, `torusMinimiserHyp`). -/
 theorem polarisationBeta_torusLevelFunctional_eq_stepMoment {S : Scales} {n m : ℕ}

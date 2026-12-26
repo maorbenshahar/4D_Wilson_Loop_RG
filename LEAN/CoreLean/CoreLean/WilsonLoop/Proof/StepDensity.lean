@@ -294,9 +294,9 @@ def stepFunctional (c : DensityConstants C G) (g β : ℕ → ℝ) (n : ℕ) (hn
     (ZeroCouplingSetting.stepCutoff fun j ↦ (c.ϑ j).toReal) (GField.expChart B)
 
 /-- **The step functional of the scale `n + 1` reads the couplings `g_0, …, g_n` and the
-coefficients `β_1, …, β_n` only** (`torusLevelFunctional_congr`). -/
+coefficients `β_1, …, β_n` only**, not `β_0` (`torusLevelFunctional_congr`). -/
 theorem stepFunctional_congr (c : DensityConstants C G) {g g' β β' : ℕ → ℝ} {n : ℕ}
-    (hn : n + 1 ≤ C.k) (hg : ∀ i ≤ n, g i = g' i) (hβ : ∀ i ≤ n, β i = β' i) :
+    (hn : n + 1 ≤ C.k) (hg : ∀ i ≤ n, g i = g' i) (hβ : ∀ i < n, β (i + 1) = β' (i + 1)) :
     c.stepFunctional g β n hn = c.stepFunctional g' β' n hn := by
   have : NeZero c.minimiser.R₂ := ⟨c.minimiser.R₂_pos.ne'⟩
   funext B
@@ -311,9 +311,9 @@ def stepCoeff (c : DensityConstants C G) (g β : ℕ → ℝ) (n : ℕ) (hn : n 
   polarisationBeta (d := 2) fun B ↦ (c.stepFunctional g β n hn B : ℂ)
 
 /-- The coefficient of the step functional reads the couplings `g_0, …, g_n` and the coefficients
-`β_1, …, β_n` only. -/
+`β_1, …, β_n` only, not `β_0` (`stepFunctional_congr`). -/
 theorem stepCoeff_congr (c : DensityConstants C G) {g g' β β' : ℕ → ℝ} {n : ℕ}
-    (hn : n + 1 ≤ C.k) (hg : ∀ i ≤ n, g i = g' i) (hβ : ∀ i ≤ n, β i = β' i) :
+    (hn : n + 1 ≤ C.k) (hg : ∀ i ≤ n, g i = g' i) (hβ : ∀ i < n, β (i + 1) = β' (i + 1)) :
     c.stepCoeff g β n hn = c.stepCoeff g' β' n hn := by
   rw [stepCoeff, stepCoeff, c.stepFunctional_congr hn hg hβ]
 
@@ -624,7 +624,8 @@ theorem isRefCoeff_re_second (h : ϱ.IsStepFamilies c D₀ hk E Ec) {K₉ ℓr E
 theorem of_eqUpTo (h : ϱ.IsStepFamilies c D₀ hk E Ec) (hD : D₀.EqUpTo D₁ n) :
     ϱ.IsStepFamilies c D₁ hk E Ec where
   torusTotal_eq := by
-    rw [← c.stepFunctional_congr hk (fun i _ ↦ congrFun hD.coupling_eq i) hD.β_eq]
+    rw [← c.stepFunctional_congr hk (fun i _ ↦ congrFun hD.coupling_eq i)
+      fun i hi ↦ hD.β_eq (i + 1) hi]
     exact h.torusTotal_eq
   secondFamily_eq := h.secondFamily_eq
   secondTotal_real := h.secondTotal_real

@@ -55,6 +55,8 @@ shows that the system of a tube is admissible (`Proof/ConstructionSystem.lean`).
 * `tendsto_couplingThreshold`: `c g (log g⁻²)^p → 0` as `g → 0⁺`.
 * `eventually_couplingThreshold_lt`: a threshold is small against a threshold with a larger
   exponent at small coupling.
+* `eventually_exp_le_couplingThreshold`: a threshold `θ = A ĝ (log ĝ⁻²)^p` with `p > 1/2` has
+  `e^{-(θ/g)²/C} ≤ θ` at every coupling `g ≤ c ĝ`, for small `ĝ` (Core `thm:small-field-step`).
 * `IsCouplingSequence.log_le_two_mul_log`: `log g_l⁻² ≤ 2 log g_n⁻²` for `l ≤ n` with
   `2 (n - l) ≤ (log g_n⁻²)²` (the proof of `lem:cascade-factor`(ii)).
 * `IsCouplingSequence.couplingThreshold_le_mul_sqrt`: `τ_n ≤ (1 + β₀) (n - l)^{1/2} τ_l` for
@@ -220,6 +222,58 @@ theorem eventually_couplingThreshold_lt (c : ℝ) {c' p q : ℝ} (hc' : 0 < c') 
         rw [Real.rpow_sub hx]
         field_simp
     _ = couplingThreshold c' q g := rfl
+
+/-- **A threshold `θ = A ĝ (log ĝ⁻²)^p` with `p > 1/2` passes the test of a small step** (Core
+`thm:small-field-step`: `e^{-(ε^f/g)²/C₁₁} ≤ ε^f`; [WL] `prop:construction-admissible`) at every
+coupling `g ≤ c ĝ`, for all small `ĝ`: `(θ/g)² ≥ (A/c)² (log ĝ⁻²)^{2p}` grows faster than
+`log θ⁻¹ ≈ ½ log ĝ⁻²` exactly when `2p > 1`.  For `p ≤ 1/2` it can fail: at `p = 0`, `θ/g` stays
+bounded while `θ → 0`. -/
+theorem eventually_exp_le_couplingThreshold {A p C c : ℝ} (hA : 0 < A) (hp : 1 / 2 < p)
+    (hC : 0 < C) (hc : 0 < c) :
+    ∀ᶠ ĝ in 𝓝[>] (0 : ℝ), ∀ g : ℝ, 0 < g → g ≤ c * ĝ →
+      Real.exp (-(couplingThreshold A p ĝ / g) ^ 2 / C) ≤ couplingThreshold A p ĝ := by
+  set a := A ^ 2 / (c ^ 2 * C) with ha
+  have ha0 : 0 < a := by positivity
+  have hlog := Real.tendsto_log_zpow_nhdsGT_zero_atTop (n := -2) (by norm_num)
+  have hpow : Tendsto (fun g : ℝ ↦ Real.log (g ^ (-2 : ℤ)) ^ (2 * p - 1)) (𝓝[>] 0) atTop :=
+    (tendsto_rpow_atTop (by linarith)).comp hlog
+  filter_upwards [hlog.eventually_ge_atTop 1,
+    hpow.eventually_ge_atTop ((1 / 2 + |Real.log A|) / a), self_mem_nhdsWithin]
+    with ĝ ht hK (hĝ : 0 < ĝ) g hg hgc
+  set t := Real.log (ĝ ^ (-2 : ℤ)) with htdef
+  have ht0 : 0 < t := by linarith
+  have htp : 0 < t ^ p := Real.rpow_pos_of_pos ht0 p
+  have hθ : 0 < couplingThreshold A p ĝ := by unfold couplingThreshold; positivity
+  -- `(θ / g)² / C ≥ a t^{2p}`, since `g ≤ c ĝ`
+  have h1 : A * t ^ p / c ≤ couplingThreshold A p ĝ / g := by
+    rw [couplingThreshold, div_le_div_iff₀ hc hg]
+    calc A * t ^ p * g ≤ A * t ^ p * (c * ĝ) := by gcongr
+      _ = A * ĝ * t ^ p * c := by ring
+  have h2 : a * t ^ (2 * p) ≤ (couplingThreshold A p ĝ / g) ^ 2 / C := by
+    have e : a * t ^ (2 * p) = (A * t ^ p / c) ^ 2 / C := by
+      rw [ha, div_pow, mul_pow, ← Real.rpow_natCast (t ^ p), ← Real.rpow_mul ht0.le]
+      field_simp
+      ring_nf
+    rw [e]
+    gcongr
+  -- `a t^{2p} ≥ t/2 + |log A|`, since `t^{2p-1} ≥ (1/2 + |log A|)/a` and `t ≥ 1`
+  have h3 : t / 2 + |Real.log A| ≤ a * t ^ (2 * p) := by
+    have e : t ^ (2 * p) = t ^ (2 * p - 1) * t := by
+      rw [← Real.rpow_add_one ht0.ne']; ring_nf
+    have hK' : 1 / 2 + |Real.log A| ≤ a * t ^ (2 * p - 1) := by
+      rwa [div_le_iff₀' ha0] at hK
+    rw [e, ← mul_assoc]
+    nlinarith [abs_nonneg (Real.log A)]
+  -- `log θ = log A - t/2 + p log t ≥ log A - t/2`
+  have h4 : Real.log A - t / 2 ≤ Real.log (couplingThreshold A p ĝ) := by
+    have hlogĝ : Real.log ĝ = -(t / 2) := by
+      rw [htdef, Real.log_zpow_neg_two]; ring
+    rw [couplingThreshold, Real.log_mul (by positivity) htp.ne', Real.log_mul hA.ne' hĝ.ne',
+      hlogĝ, Real.log_rpow ht0]
+    nlinarith [Real.log_nonneg ht]
+  refine (Real.exp_le_exp.2 ?_).trans (Real.exp_log hθ).le
+  rw [neg_div]
+  linarith [neg_abs_le (Real.log A)]
 
 /-- **The inequalities of Core `def:admissible`(ii)** between the couplings of the scales
 `0, …, k`: `g_n ≤ (1 + β₀) (n - m)^{1/2} g_m` and `g_m ≤ (1 + β₀) g_n` for `0 ≤ m < n ≤ k`.  The
