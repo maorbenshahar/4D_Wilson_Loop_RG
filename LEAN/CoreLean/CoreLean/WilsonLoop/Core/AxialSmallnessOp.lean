@@ -35,6 +35,9 @@ Hilbert–Schmidt form from it.
   operator norm and uniformly in `h`, make the mean transports of a block solve `eq:group-mean`.
 * `CoreLean.RetainedAxialSmallness.exists_norm_mul_inv_sub_one_le_of_plaqBound`: the lattice form
   of the one-block case, uniform in `h`.
+* `CoreLean.WilsonLoop.norm_plaq_sub_one_le_sqrt_mul_plaqDev`,
+  `CoreLean.WilsonLoop.norm_plaq_sub_one_le_sqrt_mul_of_plaqDev_le`: a plaquette, and the
+  plaquettes of a set, in the operator norm from the Hilbert–Schmidt norm, `‖X‖ ≤ √N |X|`.
 * `CoreLean.WilsonLoop.plaqBound_toConfig_iff`: upstream's operator-norm plaquette bound on a set
   is the bound on its positive plaquettes;
   `CoreLean.WilsonLoop.Scales.plaqBound_regB_blockCentre_of_norm_le`: the plaquettes of a block

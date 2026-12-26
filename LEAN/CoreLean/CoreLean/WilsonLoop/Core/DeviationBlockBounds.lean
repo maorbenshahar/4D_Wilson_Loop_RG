@@ -156,8 +156,8 @@ theorem norm_plaq_fieldAverage_sub_one_le [NeZero N] (D : DomainSeq S e he R)
     hα hc (fun _ _ _ hx ↦ hF.plaqDev_le (hx.trans hXΩ)) (y, μ, ν) fun x hx ↦ by
       obtain ⟨q, hq, rfl⟩ := DomainSeq.exists_centre_eq_of_mem_plaqCornerSites hx
       exact CubeGrid.mem_pointsIn.1 ((mem_plaquettesIn.1 hp).2 hq)
-  rw [coe_plaqDev] at h
-  exact (opNorm_le_sqrt_mul_hs _).trans (mul_le_mul_of_nonneg_left h (Real.sqrt_nonneg _))
+  exact (norm_plaq_sub_one_le_sqrt_mul_plaqDev _ _).trans
+    (mul_le_mul_of_nonneg_left h (Real.sqrt_nonneg _))
 
 end DomainSeq
 
