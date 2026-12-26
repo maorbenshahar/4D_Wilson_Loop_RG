@@ -303,10 +303,63 @@ theorem ZeroCouplingSetting.exists_hasFirstFamilyCoefficients_historyStepBeta [N
           ∀ x, S.tube.IsHistory S.K S.k x →
             S.HasFirstFamilyCoefficients 𝔇 K₉ (S.cubeSystem.size / 2)
               (fun i y ↦ P.historyStepBeta ((S.parameterSystem x).ϑ) i y) x := by
-  have _ := @eventually_exists_abs_stepMoment_sub_stepBeta_le
-  have _ := @PreCouplingConstants.exists_isStepRegime_history
-  have _ := @DensityConstants.stepCoeff_eq_stepMoment
-  have _ := @DensityConstants.stepCoeff_congr_succ
-  sorry
+  filter_upwards [eventually_exists_abs_stepMoment_sub_stepBeta_le hsimple]
+    with P ⟨γs, hγs, Cs, hCs, K, hK, hrate⟩
+  intro C hPe hp₀ E₀ hE₀
+  obtain ⟨γ₁, hγ₁, hreg⟩ := C.exists_isStepRegime_history hp₀ hγs hCs
+  refine ⟨K / E₀, γ₁, hγ₁, fun PC hPC hγ S 𝔇 hRun hnum hE hAdm x hx j hj b hb ↦ ?_⟩
+  have hR := hreg hPC hγ S hx
+  set ϑx := (S.parameterSystem x).ϑ with hϑx
+  set gx := (S.parameterSystem x).coupling with hgx
+  set ϑ' : ℕ → ℝ := fun i ↦ ϑx (min i S.k) with hϑ'
+  set g' : ℕ → ℝ := fun i ↦ gx (min i S.k) with hg'
+  have hg : ∀ i ≤ j, gx i = g' i := fun i hi ↦ by
+    simp only [hg', min_eq_left (show i ≤ S.k by omega)]
+  have hϑ : ∀ i ≤ j, ϑx i = ϑ' i := fun i hi ↦ by
+    simp only [hϑ', min_eq_left (show i ≤ S.k by omega)]
+  have hβ : ∀ i ≤ j + 1, P.stepBeta ϑx gx i = P.stepBeta ϑ' g' i := stepBeta_congr hg hϑ
+  -- the torus of the tube reads the torus `𝕋_m` of the chain for the step `j + 1`
+  have hmT : P.e + 4 ≤ S.mT := by
+    have h := S.admits_iff.1 hAdm
+    subst hPC
+    rw [hPe]
+    omega
+  have hS : S.cubeSystem.toScales.IsDilation (P.chainScales j (S.mT + S.k - P.e - j - 2)) :=
+    ⟨rfl, by
+      simp only [chainScales, Scales.torusChain_mT, Scales.torusChain_k,
+        ParameterConstants.TubeSetting.cubeSystem_mT, ParameterConstants.TubeSetting.cubeSystem_k]
+      omega⟩
+  have hcoeff : 𝔇.c.stepCoeff gx b j hj =
+      (P.stepMoment ϑ' g' (P.stepBeta ϑ' g') j (S.mT + S.k - P.e - j - 2) : ℂ) := by
+    rw [𝔇.c.stepCoeff_congr_succ hj hg fun i hi ↦ (hb i hi).trans (hβ (i + 1) (by omega))]
+    refine 𝔇.c.stepCoeff_eq_stepMoment P hj hS ((Nat.le_add_right P.e 4).trans hmT) hnum.r_eq
+      hnum.a₀v_eq hnum.a₁v_eq (fun i hi ↦ ?_) _ _
+    rw [hRun.ϑ_eq]
+    change (ENNReal.ofReal (ϑx i)).toReal = _
+    rw [ENNReal.toReal_ofReal ((S.parameterSystem x).ϑ_pos i (show i ≤ S.k by omega)).le]
+    exact hϑ i hi
+  rw [hcoeff]
+  change ‖((P.stepBeta ϑx gx (j + 1) : ℝ) : ℂ) - _‖ ≤ _
+  rw [hβ (j + 1) le_rfl, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs, abs_sub_comm]
+  refine (hrate ϑ' g' hR j _).trans ?_
+  -- the rate `e^{-cellNum (j + 1)/(16 M)}` is at most the error `e^{-(ℓ_𝕋/2)/(16 M a_{j+1})}`
+  have hM : S.cubeSystem.M = L ^ P.e := by
+    subst hPC
+    simp [CubeSystem.M, hPe]
+  have hsize : (S.cubeSystem.size : ℝ) = (L : ℝ) ^ (j + 1) * S.cubeSystem.cellNum (j + 1) := by
+    have : j + 1 ≤ S.cubeSystem.mT + S.cubeSystem.k := by simp; omega
+    simp only [Scales.size, Scales.cellNum, ParameterConstants.TubeSetting.cubeSystem_L]
+    push_cast
+    rw [mul_left_comm, ← pow_add, Nat.add_sub_cancel' this]
+  have hL : (0 : ℝ) < L := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne L)
+  rw [CubeSystem.refBound, hE, div_mul_cancel₀ K hE₀.ne', chainRate, ← hS.cellNum_eq, hsize, hM]
+  gcongr
+  push_cast
+  simp only [ParameterConstants.TubeSetting.cubeSystem_L]
+  set c : ℝ := (S.cubeSystem.cellNum (j + 1) : ℝ)
+  have hc : 0 ≤ c / (16 * L ^ P.e) := by positivity
+  rw [show (L : ℝ) ^ (j + 1) * c / 2 / (16 * L ^ P.e * L ^ (j + 1)) = c / (16 * L ^ P.e) / 2 by
+    field_simp, neg_div]
+  linarith
 
 end CoreLean.WilsonLoop
