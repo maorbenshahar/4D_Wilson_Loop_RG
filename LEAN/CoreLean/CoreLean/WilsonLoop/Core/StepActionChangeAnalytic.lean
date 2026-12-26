@@ -23,7 +23,7 @@ polynomial of `E(1; ·)` (`exists_taylor_two_stepActionChange`) this gives
   moves of `prop:action-fluctuation`, so that `A(U_n(e^{iB'}V^{(n)})) = A(e^{ia₀𝓗(B')}U_{n+1})`
   (`IsStepMoveField.action_orderBackground_eq`): a holomorphic function (`𝓗` is holomorphic, and
   `A ↦ A(e^{iaA}U)` is entire, `analyticAt_action_expMul`) of the real analytic move `B'(gA)`
-  (`IsStepCoordinateSetting.analyticAt_stepMoveRows`, from `thm:fluctuation-coordinates`).
+  (`IsStepCoordinateSetting.analyticAt_stepMove`, from `thm:fluctuation-coordinates`).
 * **The gauge fixing.**  The moved field `e^{iB'(gA)}V^{(n)}` is an analytic family
   (`IsStepCoordinateSetting.analyticFamilyAt_stepMovedField`), and at `A = 0` it is `V^{(n)}`, which
   lies in the domain of the mean at the points of `Γ_{n+1}`
@@ -33,15 +33,15 @@ polynomial of `E(1; ·)` (`exists_taylor_two_stepActionChange`) this gives
 
 ## Main statements
 
-* `DomainSeq.IsStepCoordinateSetting.analyticAt_stepMoveRows`,
+* `DomainSeq.IsStepCoordinateSetting.analyticAt_stepMove`,
   `DomainSeq.IsStepCoordinateSetting.analyticFamilyAt_stepMovedField`: the move `B'(gA)` and the
   moved field `e^{iB'(gA)}V^{(n)}` are real analytic in the fluctuation.
 * `DomainSeq.IsStepSetting.meanDomain_evaluationField`: `V^{(n)}` lies in the domain of the mean of
   the radius `ϱ_m/2` at the points whose block has its centre in `Ω_{n+1}`.
 * `DomainSeq.IsStepMoveField.analyticAt_re_action_expMul`: `A(e^{ia𝓗(Z)}U)` is real analytic along
   real analytic moves `Z` in the polydisc of `𝓗`.
-* `DomainSeq.IsStepSetting.analyticAt_stepActionChange`: `E(g; ·)` is real analytic at `0`, in the
-  setting of a step with small data, for the mean rule.
+* `DomainSeq.IsSmallStepData.analyticAt_stepActionChange`: `E(g; ·)` is real analytic at `0`, for
+  a step with small data and the mean rule.
 * `DomainSeq.exists_analyticAt_stepActionChange`: the same, with the thresholds of the Core.
 * `DomainSeq.isBigO_stepActionRemainder_one`: `𝐏_g(1; A) = O(‖A‖³)`.
 
@@ -79,21 +79,21 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadi
 /-- **The move `B'(gA)` is real analytic in the fluctuation** (Core,
 `thm:fluctuation-coordinates`): at a step whose field `V^{(n)}` is a setting of the coordinates,
 for a radius `a₈` of the coordinates (`(2 + 4L³C_ul) a₈ ≤ a₇`, `eq:coordinates-constant`), the move
-`A ↦ B'(gA)` (`stepMoveRows`) is real analytic at every `A` with `‖gA‖_∞ < a₈`
+`A ↦ B'(gA)` (`stepMove`) is real analytic at every `A` with `‖gA‖_∞ < a₈`
 (`IsCoordinateSetting.analyticAt_linearisedForm`, at the constant family `V^{(n)}`). -/
-theorem IsStepCoordinateSetting.analyticAt_stepMoveRows
+theorem IsStepCoordinateSetting.analyticAt_stepMove
     (hS : D.IsStepCoordinateSetting hr hG 𝔱 a₀v a₁v n hn V)
     (ha₈ : (2 + 4 * S.L ^ 3 * unitConst r S.L) * a₈ ≤ unitFixedRadius r S.L) (g : ℝ)
     {A : D.StepFluct hG n hn}
     (hgA : ‖lieForm hG (D.stepCoordinateSets n hn).starBonds (g • A)‖ < a₈) :
-    AnalyticAt ℝ (D.stepMoveRows hr hG 𝔱 a₀v a₁v n hn V g) A := by
+    AnalyticAt ℝ (D.stepMove hr hG 𝔱 a₀v a₁v n hn V g) A := by
   have hF := (((IsCoordinateSetting.analyticAt_linearisedForm (E := ℝ) (p₀ := 0)
     (V := fun _ ↦ D.stepReference hr hG 𝔱 a₀v a₁v n hn V) hr S.odd_L
     (S.three_le_cellNum_succ hn) (fun _ _ ↦ analyticAt_const) (.of_forall fun _ ↦ hS) ha₈
     hgA).comp_of_eq (analyticAt_const.prod (analyticAt_id.const_smul (c := g)))
     (x := A) rfl).lieRestrict (hG := hG) (T := (D.stepCoordinateSets n hn).fine))
   refine analyticAt_pi_iff.2 fun b ↦ ?_
-  unfold stepMoveRows
+  unfold stepMove
   split_ifs with h
   · exact analyticAt_pi_iff.1 hF ⟨_, h⟩
   · exact analyticAt_const
@@ -199,28 +199,28 @@ end Action
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
 /-- **`E(g; ·)` is real analytic at `0`** (Core, the proof of `lem:remainder-local`(i): "`E_g` is
-real analytic"), in the setting of a step with `L ≤ M_c`, in which `thm:minimiser` holds for the
-old sequence, `V^{(n)}` is a setting of the coordinates and `2 max(B₃, 0) ε₁ ≤ c₂`, given a field
-`𝓗` of the moves of `prop:action-fluctuation` at `U_{n+1}`, for the mean rule and every `g`.
+real analytic"), for a step with small data (`IsSmallStepData`: in particular
+`2 max(B₃, 0) ε₁ ≤ c₂`, the smallness of `prop:regular-averages`(ii) at which the transports of
+`def:unit-form` are defined at the background) and the mean rule, given a field `𝓗` of the moves of
+`prop:action-fluctuation` at `U_{n+1}`, for every `g`.
 
-Near `0` the move `B'(gA)` lies in the polydisc of `𝓗` (`stepMoveRows_zero`,
-`IsStepCoordinateSetting.analyticAt_stepMoveRows`), so that
+Near `0` the move `B'(gA)` lies in the polydisc of `𝓗` (`stepMove_zero`,
+`IsStepCoordinateSetting.analyticAt_stepMove`), so that
 `A(U_n(e^{iB'}V^{(n)})) = A(e^{ia₀𝓗(B')}U_{n+1})` (`IsStepMoveField.action_orderBackground_eq`),
 real analytic (`IsStepMoveField.analyticAt_re_action_expMul`); the gauge-fixing function is real
 analytic along the moved field (`TransportRule.analyticAt_gaugeFixingFunction_mean`), which is
 `V^{(n)}` at `0`, in the domain of the mean (`IsStepSetting.meanDomain_evaluationField`). -/
-theorem IsStepSetting.analyticAt_stepActionChange {r : ℝ} {hr : G.IsLogRadius r} {S : Scales}
+theorem IsSmallStepData.analyticAt_stepActionChange {r : ℝ} {hr : G.IsLogRadius r} {S : Scales}
     {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} {hG : G.LieInput}
     {a₀v a₁v B₃ : ℝ} {Mc n : ℕ} {hn : n + 1 ≤ S.k} {V : Data G S} {ε₁ : ℝ}
-    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc)
-    (hold : MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃)
-    (hS : D.IsStepCoordinateSetting hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V)
-    (hsmall : 2 * (max B₃ 0 * ε₁) ≤ regAvgSmallConst G r S.L) {a₈ B₆ δ : ℝ} (ha₈ : 0 < a₈)
+    (h : D.IsSmallStepData hr hG (TransportRule.mean S hr hG) a₀v a₁v B₃ Mc n hn V ε₁)
+    {a₈ B₆ δ : ℝ} (ha₈ : 0 < a₈)
     {𝓗 : (Fin 4 × Site (S.cellNum n) → G.lieCSubmodule hG) → Form1 N S.size}
     (h𝓗 : D.IsStepMoveField hr hG a₀v a₁v n (by omega) V
       (stepBackgroundField hr D univ hG (TransportRule.mean S hr hG) a₀v a₁v V) a₈ B₆ δ 𝓗)
     (g : ℝ) :
     AnalyticAt ℝ (D.stepActionChange hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V g) 0 := by
+  have hS := h.isStepCoordinateSetting
   have hL := S.L_pos
   have hc : ‖lieForm hG (D.stepCoordinateSets n hn).starBonds
       (g • (0 : D.StepFluct hG n hn))‖ < coordinateRadius r S.L := by
@@ -228,13 +228,13 @@ theorem IsStepSetting.analyticAt_stepActionChange {r : ℝ} {hr : G.IsLogRadius 
   have hcR := mul_coordinateRadius_le hr.pos hL
   -- the moves `B'(gA)`, with values in `𝔤^c`, and their polydisc
   set Z : D.StepFluct hG n hn → Fin 4 × Site (S.cellNum n) → G.lieCSubmodule hG :=
-    fun A c ↦ LieSpace.toLieC hG (D.stepMoveRows hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn
+    fun A c ↦ LieSpace.toLieC hG (D.stepMove hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn
       V g A c)
   have hZ : AnalyticAt ℝ Z 0 := analyticAt_pi_iff.2 fun c ↦ ((LieSpace.toLieC hG).analyticAt _).comp
-    (analyticAt_pi_iff.1 (hS.analyticAt_stepMoveRows hcR g hc) c)
+    (analyticAt_pi_iff.1 (hS.analyticAt_stepMove hcR g hc) c)
   have hZ0 : Z 0 = 0 := by
     funext c
-    simp [Z, stepMoveRows_zero hS]
+    simp [Z, stepMove_zero hS]
   have hball : ∀ᶠ A in 𝓝 0, Z A ∈ ball 0 a₈ :=
     hZ.continuousAt.preimage_mem_nhds (by rw [hZ0]; exact ball_mem_nhds _ ha₈)
   have hact := h𝓗.analyticAt_re_action_expMul hZ (by rw [hZ0]; exact mem_ball_self ha₈)
@@ -246,14 +246,15 @@ theorem IsStepSetting.analyticAt_stepActionChange {r : ℝ} {hr : G.IsLogRadius 
       (hS.analyticFamilyAt_stepMovedField hcR g hc) (half_lt_self (meanRadiusOf_pos hr.pos))
       fun z hz ↦ by
         rw [stepMovedField_zero hS]
-        exact hset.meanDomain_evaluationField hLMc hsmall _
+        exact h.isStepSetting.meanDomain_evaluationField h.L_le h.two_mul_le _
           (CubeGrid.mem_pointsIn.1 (Scales.mem_offCentrePoints.1 hz).1)
   have hconst : AnalyticAt ℝ (fun _ : D.StepFluct hG n hn ↦ (CoreLean.action
       (D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V)).re) 0 := analyticAt_const
   refine ((hact.sub hconst).add hGF).congr ?_
   filter_upwards [hball] with A hA
   rw [stepActionChange, stepOldBackground_eq_orderBackground,
-    h𝓗.action_orderBackground_eq (hset.two_mul_L_le hLMc) hold _ hA]
+    h𝓗.action_orderBackground_eq (h.isStepSetting.two_mul_L_le h.L_le) h.minimalOrbit_truncate _
+      hA]
   rfl
 
 /-- **`E(1; ·)` is real analytic at `0`** (Core, the proof of `lem:remainder-local`(i): "`E_g` is
@@ -263,7 +264,8 @@ block size `M_c` such that for the logarithm radius `r_G` and the numbers `a^v_0
 `thm:minimiser` there is a bound `ε₀ > 0` on `ε₁` with the following property.  In the setting of
 a step of the order `n` with `ε₁ ≤ ε₀`, in which `thm:minimiser` holds for the old sequence, and
 for the mean rule, `A ↦ E(1; A)` is real analytic at `A = 0`
-(`IsStepSetting.analyticAt_stepActionChange` in the regime of `exists_stepActionChange_regime`). -/
+(`IsSmallStepData.analyticAt_stepActionChange` in the regime of `exists_stepActionChange_regime`).
+-/
 theorem exists_analyticAt_stepActionChange [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ}
     (hL : 28 ≤ L) :
     ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v →
@@ -278,8 +280,8 @@ theorem exists_analyticAt_stepActionChange [ConnectedSpace G.carrier] (hG : G.Li
   refine ⟨Mc, fun {r} hr a₀v a₁v B₃ ha₀ ha₁ ↦ ?_⟩
   obtain ⟨a₈, ha₈, ε₀, hε₀, h⟩ := h hr a₀v a₁v B₃ ha₀ ha₁
   refine ⟨ε₀, hε₀, fun {S} hSL {e he R} _ {D n} hn {V ε₁} hset hold hε ↦ ?_⟩
-  obtain ⟨hLM, -, hS, hsmall, 𝓗, h𝓗⟩ := h hSL hn hset hold hε (TransportRule.mean S hr hG)
-  exact hset.analyticAt_stepActionChange hLM hold hS hsmall ha₈ h𝓗 1
+  obtain ⟨hsmall, 𝓗, h𝓗⟩ := h hSL hn hset hold hε (TransportRule.mean S hr hG)
+  exact hsmall.analyticAt_stepActionChange ha₈ h𝓗 1
 
 /-- **The remainder of the action vanishes to the third order** (Core, the proof of
 `lem:remainder-local`(i): `T₂E_g = -½ ⟨A, C^*Δ^{(n)}C A⟩`, so that `𝐏_g = E_g - T₂E_g`): for a

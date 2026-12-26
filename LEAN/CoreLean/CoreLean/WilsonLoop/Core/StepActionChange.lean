@@ -30,10 +30,11 @@ the part `𝐏_g` of the remainder of the fluctuation (`DomainSeq.stepActionRema
 
 ## Main definitions
 
-* `DomainSeq.stepMoveRows`: the move `B'(gA)` of the field of the layer `n`, on the bonds of
+* `DomainSeq.stepMove`: the move `B'(gA)` of the field of the layer `n`, on the bonds of
   `T^{(n)}`.
 * `DomainSeq.stepActionChange`: `E(g; A)`.
 * `DomainSeq.IsStepCoordinateSetting`: `V^{(n)}` is a setting of the coordinates of the step.
+* `DomainSeq.IsSmallStepData`: a step with small data, the regime of `lem:remainder-local`(i).
 
 ## Main statements
 
@@ -42,11 +43,12 @@ the part `𝐏_g` of the remainder of the fluctuation (`DomainSeq.stepActionRema
   old sequence for the moved data `oldMovedData` of `prop:action-fluctuation`.
 * `DomainSeq.exists_isStepCoordinateSetting`: `V^{(n)}` is a setting of the coordinates of the
   step with small data (`prop:unit-linearising`(iv)).
-* `DomainSeq.stepMoveRows_zero`, `DomainSeq.IsStepSetting.stepGaugeFixing_zero`: `B'(0) = 0` and
+* `DomainSeq.stepMove_zero`, `DomainSeq.IsStepSetting.stepGaugeFixing_zero`: `B'(0) = 0` and
   `𝐆(Γ_{n+1}, V^{(n)}) = 0` at a step.
-* `DomainSeq.exists_stepActionChange_regime`: the conditions which the regime of a step with
-  small data provides: a setting of the coordinates, small plaquettes, a field of the moves of
-  `prop:action-fluctuation`.
+* `DomainSeq.IsSmallStepData.stepActionChange_zero`: `E(g; 0) = 0` for a step with small data,
+  given a field of the moves of `prop:action-fluctuation`.
+* `DomainSeq.exists_stepActionChange_regime`: for `ε₁` small the data of a step are small, and
+  there is a field of the moves of `prop:action-fluctuation`.
 * `DomainSeq.exists_stepActionChange_one_zero`: `E(1; 0) = 0` (through the stated
   `exists_isStepMoveField`).
 * `DomainSeq.exists_taylor_two_stepActionChange` (stated, not proved): `T₂E(1; ·)` at `0` is
@@ -101,7 +103,7 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadi
 `eq:fluctuation-coordinates`): the function `B'_W(gA)` of `thm:fluctuation-coordinates`
 (`linearisedField`) on the bonds `𝖻'` of the step, read on `T^{(n)}` through
 `L · cellNum (n + 1) = cellNum n`, and `0` on the other bonds. -/
-def stepMoveRows (g : ℝ) (A : D.StepFluct hG n hn) : Fin 4 × Site (S.cellNum n) → LieSpace hG :=
+def stepMove (g : ℝ) (A : D.StepFluct hG n hn) : Fin 4 × Site (S.cellNum n) → LieSpace hG :=
   fun b ↦ if h : (b.1, b.2.cast (S.L_mul_cellNum_succ (by omega)).symm) ∈
       (D.stepCoordinateSets n hn).fine then
     linearisedField hG r S.L (D.stepCoordinateSets n hn)
@@ -110,14 +112,14 @@ def stepMoveRows (g : ℝ) (A : D.StepFluct hG n hn) : Fin 4 × Site (S.cellNum 
 
 /-- **The moved field is `e^{iB'}V^{(n)}`** (Core, `eq:fluctuation-weight`): the field of the
 coordinates (`stepMovedField`) is `e^{iB'(gA)}` (`GField.expChart`, `B'(gA)` the move
-`stepMoveRows`) times `V^{(n)}`. -/
+`stepMove`) times `V^{(n)}`. -/
 theorem stepMovedField_eq_expChart_mul (g : ℝ) (A : D.StepFluct hG n hn) :
     D.stepMovedField hr hG 𝔱 a₀v a₁v n hn V g A =
-      GField.expChart (D.stepMoveRows hr hG 𝔱 a₀v a₁v n hn V g A) *
+      GField.expChart (D.stepMove hr hG 𝔱 a₀v a₁v n hn V g A) *
         evaluationField hr D univ hG 𝔱 a₀v a₁v n hn V := by
   funext μ x
   rw [stepMovedField, GField.cast_apply_eq, Pi.mul_apply, Pi.mul_apply, GField.expChart_apply,
-    stepMoveRows]
+    stepMove]
   by_cases h : (μ, x.cast (S.L_mul_cellNum_succ (by omega)).symm) ∈
       (D.stepCoordinateSets n hn).fine
   · rw [GField.glue_of_mem h, dite_eq_left h, fluctCoord_apply, stepReference, GField.cast_apply_eq,
@@ -131,7 +133,7 @@ theorem stepOldBackground_eq_orderBackground (g : ℝ) (A : D.StepFluct hG n hn)
     D.stepOldBackground hr hG 𝔱 a₀v a₁v n hn V g A =
       D.orderBackground hr hG 𝔱 a₀v a₁v n (oldMovedData hr hG n (by omega) V
         (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V)
-        (D.stepMoveRows hr hG 𝔱 a₀v a₁v n hn V g A)) := by
+        (D.stepMove hr hG 𝔱 a₀v a₁v n hn V g A)) := by
   rw [stepOldBackground, stepMovedField_eq_expChart_mul]
   rfl
 
@@ -173,21 +175,21 @@ theorem IsStepCoordinateSetting.isCoordinateSetting
 
 /-- **`B'(0) = 0`** at a step whose field `V^{(n)}` is a setting of the coordinates
 (`IsCoordinateSetting.linearisedForm_zero`). -/
-theorem stepMoveRows_zero
+theorem stepMove_zero
     (hS : D.IsStepCoordinateSetting hr hG 𝔱 a₀v a₁v n hn V) (g : ℝ) :
-    D.stepMoveRows hr hG 𝔱 a₀v a₁v n hn V g 0 = 0 := by
+    D.stepMove hr hG 𝔱 a₀v a₁v n hn V g 0 = 0 := by
   have h0 := hS.isCoordinateSetting.linearisedForm_zero (hG := hG) hr S.odd_L
     (by have := S.three_le_cellNum_succ hn; omega)
   funext b
-  simp only [stepMoveRows, smul_zero, linearisedField, h0]
+  simp only [stepMove, smul_zero, linearisedField, h0]
   split_ifs <;> simp
 
-/-- **The moved field at `A = 0` is `V^{(n)}`** (`stepMoveRows_zero`). -/
+/-- **The moved field at `A = 0` is `V^{(n)}`** (`stepMove_zero`). -/
 theorem stepMovedField_zero
     (hS : D.IsStepCoordinateSetting hr hG 𝔱 a₀v a₁v n hn V) (g : ℝ) :
     D.stepMovedField hr hG 𝔱 a₀v a₁v n hn V g 0 =
       evaluationField hr D univ hG 𝔱 a₀v a₁v n hn V := by
-  rw [stepMovedField_eq_expChart_mul, stepMoveRows_zero hS]
+  rw [stepMovedField_eq_expChart_mul, stepMove_zero hS]
   ext
   simp [LieSpace.expChart_zero]
 
@@ -229,29 +231,6 @@ theorem IsStepSetting.stepGaugeFixing_zero [NeZero R]
     D.stepGaugeFixing hr hG 𝔱 a₀v a₁v n hn V g 0 = 0 := by
   rw [stepGaugeFixing, stepMovedField_zero hS, hset.gaugeFixingFunction_evaluationField hLMc hε₁]
 
-/-- **`E(g; 0) = 0`**: at `A = 0` the moved data are those of the old sequence with `M^n(U_{n+1})`
-on the layer `n`, whose minimal configuration has the action of `U_{n+1}`
-(`IsStepMoveField.action_orderBackground_eq` at `B' = 0`, `𝓗(0) = 0`), and the gauge-fixing
-function vanishes (`IsStepSetting.stepGaugeFixing_zero`). -/
-theorem IsStepSetting.stepActionChange_zero [NeZero R]
-    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hε₁ : ε₁ ≤ a₁v)
-    (hold : MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃)
-    (hS : D.IsStepCoordinateSetting hr hG 𝔱 a₀v a₁v n hn V)
-    {a₈ B₆ δ : ℝ} (ha₈ : 0 < a₈)
-    {𝓗 : (Fin 4 × Site (S.cellNum n) → G.lieCSubmodule hG) → Form1 N S.size}
-    (h𝓗 : D.IsStepMoveField hr hG a₀v a₁v n (by omega) V
-      (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V) a₈ B₆ δ 𝓗) (g : ℝ) :
-    D.stepActionChange hr hG 𝔱 a₀v a₁v n hn V g 0 = 0 := by
-  have h0 : (fun c ↦ LieSpace.toLieC hG ((0 : Fin 4 × Site (S.cellNum n) → LieSpace hG) c)) ∈
-      Metric.ball (0 : Fin 4 × Site (S.cellNum n) → G.lieCSubmodule hG) a₈ := by
-    simpa using
-      Metric.mem_ball_self (x := (0 : Fin 4 × Site (S.cellNum n) → G.lieCSubmodule hG)) ha₈
-  have hact := h𝓗.action_orderBackground_eq (hset.two_mul_L_le hLMc) hold 𝔱 h0
-  simp only [Pi.zero_apply, map_zero] at hact
-  rw [stepActionChange, stepOldBackground_eq_orderBackground, stepMoveRows_zero hS, hact,
-    show (fun _ ↦ (0 : G.lieCSubmodule hG)) = 0 from rfl, h𝓗.map_zero, expMul_zero_left,
-    hset.stepGaugeFixing_zero hLMc hε₁ hS, stepBackground, sub_self, add_zero]
-
 end Zero
 
 /-! ### The field `V^{(n)}` is a setting of the coordinates -/
@@ -291,16 +270,71 @@ end Setting
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
+section Regime
+
+variable {r : ℝ} {hr : G.IsLogRadius r} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+  {D : DomainSeq S e he R} {hG : G.LieInput} {𝔱 : TransportRule G S} {a₀v a₁v B₃ : ℝ}
+  {Mc n : ℕ} {hn : n + 1 ≤ S.k} {V : Data G S} {ε₁ : ℝ}
+
+variable (hr D hG 𝔱 a₀v a₁v B₃ Mc n hn V ε₁) in
+/-- **A step with small data** (Core, `def:step-setting` with `ε₁` small: the hypotheses of the
+proof of `lem:remainder-local`(i)): the setting of a step of the order `n` (`IsStepSetting`), with
+`L ≤ M_c` and `ε₁ ≤ a^v_1`, in which `thm:minimiser` holds for the old sequence (`D.truncate n`),
+the field `V^{(n)}` is a setting of the coordinates for the rule `𝔱` (`IsStepCoordinateSetting`,
+`prop:unit-linearising`(iv)), and `2 max(B₃, 0) ε₁ ≤ c₂` (`regAvgSmallConst`): the smallness of
+`prop:regular-averages`(ii) at which the transports `V^{(n)}(y, x)`, `y ∈ Γ_{n+1}`, of
+`def:unit-form` are defined at the background, and at which the data of the old sequence are
+regular (the remark after `def:step-setting`).  It holds for `ε₁` small
+(`exists_stepActionChange_regime`). -/
+structure IsSmallStepData : Prop where
+  /-- The setting of a step (`def:step-setting`). -/
+  isStepSetting : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁
+  /-- `L ≤ M_c`. -/
+  L_le : S.L ≤ Mc
+  /-- `ε₁ ≤ a^v_1`. -/
+  le_a₁v : ε₁ ≤ a₁v
+  /-- `thm:minimiser` holds for the old sequence. -/
+  minimalOrbit_truncate : MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃
+  /-- `V^{(n)}` is a setting of the coordinates (`prop:unit-linearising`(iv)). -/
+  isStepCoordinateSetting : D.IsStepCoordinateSetting hr hG 𝔱 a₀v a₁v n hn V
+  /-- `2 max(B₃, 0) ε₁ ≤ c₂` (`prop:regular-averages`(ii), `def:unit-form`). -/
+  two_mul_le : 2 * (max B₃ 0 * ε₁) ≤ regAvgSmallConst G r S.L
+
+/-- **`E(g; 0) = 0`** for a step with small data: at `A = 0` the moved data are those of the old
+sequence with `M^n(U_{n+1})` on the layer `n`, whose minimal configuration has the action of
+`U_{n+1}` (`IsStepMoveField.action_orderBackground_eq` at `B' = 0`, `𝓗(0) = 0`), and the
+gauge-fixing function vanishes (`IsStepSetting.stepGaugeFixing_zero`). -/
+theorem IsSmallStepData.stepActionChange_zero
+    (h : D.IsSmallStepData hr hG 𝔱 a₀v a₁v B₃ Mc n hn V ε₁) {a₈ B₆ δ : ℝ} (ha₈ : 0 < a₈)
+    {𝓗 : (Fin 4 × Site (S.cellNum n) → G.lieCSubmodule hG) → Form1 N S.size}
+    (h𝓗 : D.IsStepMoveField hr hG a₀v a₁v n (by omega) V
+      (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V) a₈ B₆ δ 𝓗) (g : ℝ) :
+    D.stepActionChange hr hG 𝔱 a₀v a₁v n hn V g 0 = 0 := by
+  have h0 : (fun c ↦ LieSpace.toLieC hG ((0 : Fin 4 × Site (S.cellNum n) → LieSpace hG) c)) ∈
+      Metric.ball (0 : Fin 4 × Site (S.cellNum n) → G.lieCSubmodule hG) a₈ := by
+    simpa using
+      Metric.mem_ball_self (x := (0 : Fin 4 × Site (S.cellNum n) → G.lieCSubmodule hG)) ha₈
+  have hact := h𝓗.action_orderBackground_eq (h.isStepSetting.two_mul_L_le h.L_le)
+    h.minimalOrbit_truncate 𝔱 h0
+  simp only [Pi.zero_apply, map_zero] at hact
+  rw [stepActionChange, stepOldBackground_eq_orderBackground,
+    stepMove_zero h.isStepCoordinateSetting, hact,
+    show (fun _ ↦ (0 : G.lieCSubmodule hG)) = 0 from rfl, h𝓗.map_zero, expMul_zero_left,
+    h.isStepSetting.stepGaugeFixing_zero h.L_le h.le_a₁v h.isStepCoordinateSetting, stepBackground,
+    sub_self, add_zero]
+
+end Regime
+
 /-- **The regime of a step with small data** (Core, `def:step-setting` with `ε₁` small: the
 hypotheses of the proof of `lem:remainder-local`(i)): for a connected `G` and `L ≥ 28` there are a
 block size `M_c` and numbers `B₆`, `δ`, depending on `L` and `G` only, such that for the logarithm
 radius `r_G` and the numbers `a^v_0, a^v_1 > 0` and `B₃` of `thm:minimiser` there are a radius
 `a₈ > 0` and a bound `ε₀ > 0` on `ε₁` with the following property.  In the setting of a step of
-the order `n` with `ε₁ ≤ ε₀`, in which `thm:minimiser` holds for the old sequence, for every rule:
-`L ≤ M_c`, `ε₁ ≤ a^v_1`, `V^{(n)}` is a setting of the coordinates
-(`exists_isStepCoordinateSetting`), `2 max(B₃, 0) ε₁ ≤ c₂` (`regAvgSmallConst`, the smallness of
-`prop:regular-averages`), and there is a field `𝓗` of the moves of `prop:action-fluctuation` at
-`U_{n+1}` on the polydisc of the radius `a₈` (`exists_isStepMoveField`). -/
+the order `n` with `ε₁ ≤ ε₀`, in which `thm:minimiser` holds for the old sequence, for every rule,
+the data are small (`IsSmallStepData`; the coordinate setting from
+`exists_isStepCoordinateSetting`), and there is a field `𝓗` of the moves of
+`prop:action-fluctuation` at `U_{n+1}` on the polydisc of the radius `a₈`
+(`exists_isStepMoveField`). -/
 theorem exists_stepActionChange_regime [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ}
     (hL : 28 ≤ L) :
     ∃ Mc : ℕ, ∃ B₆ δ : ℝ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v →
@@ -309,8 +343,7 @@ theorem exists_stepActionChange_regime [ConnectedSpace G.carrier] (hG : G.LieInp
         {D : DomainSeq S e he R} {n : ℕ} (hn : n + 1 ≤ S.k) {V : Data G S} {ε₁ : ℝ},
         D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ →
         MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃ → ε₁ ≤ ε₀ → ∀ 𝔱 : TransportRule G S,
-        S.L ≤ Mc ∧ ε₁ ≤ a₁v ∧ D.IsStepCoordinateSetting hr hG 𝔱 a₀v a₁v n hn V ∧
-          2 * (max B₃ 0 * ε₁) ≤ regAvgSmallConst G r S.L ∧
+        D.IsSmallStepData hr hG 𝔱 a₀v a₁v B₃ Mc n hn V ε₁ ∧
           ∃ 𝓗, D.IsStepMoveField hr hG a₀v a₁v n (by omega) V
             (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V) a₈ B₆ δ 𝓗 := by
   obtain ⟨Mc, B₆, -, δ, -, hP⟩ := exists_isStepMoveField hG hL
@@ -330,8 +363,8 @@ theorem exists_stepActionChange_regime [ConnectedSpace G.carrier] (hG : G.LieInp
     have h₁ : ε₁ ≤ β' / (max B₃ 0 + 1) := hε.trans (min_le_right _ _)
     rw [le_div_iff₀ (by positivity)] at h₁
     nlinarith [le_max_right B₃ 0]
-  refine ⟨hLM, hε₁a, hcs hr hG hSL hn hset hLM hε₁a (hβ''.trans (min_le_left _ _)) 𝔱, ?_,
-    hP hSL hn (hset.mono_blockSize (le_max_left _ _)) hold
+  refine ⟨⟨hset, hLM, hε₁a, hold, hcs hr hG hSL hn hset hLM hε₁a (hβ''.trans (min_le_left _ _)) 𝔱,
+    ?_⟩, hP hSL hn (hset.mono_blockSize (le_max_left _ _)) hold
       (hε.trans ((min_le_left _ _).trans (min_le_left _ _)))
       (hset.isMinimal_stepBackgroundField hLM hε₁a 𝔱)⟩
   have := hβ''.trans (min_le_right _ _)
@@ -343,7 +376,7 @@ theorem exists_stepActionChange_regime [ConnectedSpace G.carrier] (hG : G.LieInp
 radius `r_G` and the numbers `a^v_0, a^v_1 > 0` and `B₃` of `thm:minimiser` there is a bound
 `ε₀ > 0` on `ε₁` with the following property.  In the setting of a step of the order `n` with
 `ε₁ ≤ ε₀`, in which `thm:minimiser` holds for the old sequence, `E(1; 0) = 0` for every rule
-(`IsStepSetting.stepActionChange_zero` in the regime of `exists_stepActionChange_regime`). -/
+(`IsSmallStepData.stepActionChange_zero` in the regime of `exists_stepActionChange_regime`). -/
 theorem exists_stepActionChange_one_zero [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ}
     (hL : 28 ≤ L) :
     ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v →
@@ -357,8 +390,8 @@ theorem exists_stepActionChange_one_zero [ConnectedSpace G.carrier] (hG : G.LieI
   refine ⟨Mc, fun {r} hr a₀v a₁v B₃ ha₀ ha₁ ↦ ?_⟩
   obtain ⟨a₈, ha₈, ε₀, hε₀, h⟩ := h hr a₀v a₁v B₃ ha₀ ha₁
   refine ⟨ε₀, hε₀, fun {S} hSL {e he R} _ {D n} hn {V ε₁} hset hold hε 𝔱 ↦ ?_⟩
-  obtain ⟨hLM, hε₁a, hS, -, 𝓗, h𝓗⟩ := h hSL hn hset hold hε 𝔱
-  exact hset.stepActionChange_zero hLM hε₁a hold hS ha₈ h𝓗 1
+  obtain ⟨hsmall, 𝓗, h𝓗⟩ := h hSL hn hset hold hε 𝔱
+  exact hsmall.stepActionChange_zero ha₈ h𝓗 1
 
 /-- **The Taylor polynomial of degree two of `E(1; ·)` at `0` is `½ ⟨A, C^*Δ^{(n)}C A⟩`** (Core, the
 proof of `lem:remainder-local`(i): `T₂E_g = -½ ⟨A, C^*Δ^{(n)}C A⟩`, with `E_g = -g⁻² E(g; ·)`): for

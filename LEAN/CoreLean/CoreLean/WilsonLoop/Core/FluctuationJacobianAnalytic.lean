@@ -82,7 +82,8 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {hG : G.LieInput}
 variable (r L) in
 /-- **A radius `a_8` of the coordinates of the fluctuation** (Core, the first condition of
 `eq:coordinates-constant`, `(2 + 4L³C_ul) a_8 ≤ a_7`): `a_7 / (2 + 4L³C_ul)`, the largest such
-number.  The coordinates are analytic on the ball `‖B̃‖_∞ < a_8`
+number.  The Core's `a_8`, which satisfies the other conditions of `eq:coordinates-constant` as
+well, is at most this.  The coordinates are analytic on the ball `‖B̃‖_∞ < a_8`
 (`IsCoordinateSetting.analyticAt_linearisedForm`). -/
 def coordinateRadius : ℝ :=
   unitFixedRadius r L / (2 + 4 * L ^ 3 * unitConst r L)
@@ -94,10 +95,16 @@ theorem coordinateRadius_pos (hr : 0 < r) (hL : 0 < L) : 0 < coordinateRadius r 
   positivity
 
 /-- `(2 + 4L³C_ul) a_8 = a_7` at `a_8 = coordinateRadius r L`. -/
-theorem mul_coordinateRadius_le (hr : 0 < r) (hL : 0 < L) :
-    (2 + 4 * L ^ 3 * unitConst r L) * coordinateRadius r L ≤ unitFixedRadius r L := by
+theorem mul_coordinateRadius (hr : 0 < r) (hL : 0 < L) :
+    (2 + 4 * L ^ 3 * unitConst r L) * coordinateRadius r L = unitFixedRadius r L := by
   have := unitConst_pos hr hL
   rw [coordinateRadius, mul_div_cancel₀ _ (by positivity)]
+
+/-- `(2 + 4L³C_ul) a_8 ≤ a_7` at `a_8 = coordinateRadius r L` (`mul_coordinateRadius`): the radius
+satisfies the first condition of `eq:coordinates-constant`. -/
+theorem mul_coordinateRadius_le (hr : 0 < r) (hL : 0 < L) :
+    (2 + 4 * L ^ 3 * unitConst r L) * coordinateRadius r L ≤ unitFixedRadius r L :=
+  (mul_coordinateRadius hr hL).le
 
 /-! ### The analyticity of the coordinates and of the Jacobian -/
 

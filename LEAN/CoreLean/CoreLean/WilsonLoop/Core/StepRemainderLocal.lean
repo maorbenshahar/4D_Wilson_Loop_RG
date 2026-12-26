@@ -135,13 +135,13 @@ theorem exists_sum_eq_neg_action_expMul [ConnectedSpace G.carrier] (hG : G.LieIn
               Real.exp (-((κ₁ - 2) * #(Y : Finset (S.grid (e + n) (by omega)).Idx)))) ∧
           (∀ A : D.StepFluct hG n hn, ‖lieForm hG _ A‖ < crl * Real.exp (-(128 * κ₁)) →
             (fun c ↦ LieSpace.toLieC hG
-                (D.stepMoveRows hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1 A c)) ∈
+                (D.stepMove hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1 A c)) ∈
               Metric.ball 0 a₈ ∧
             ∑ Y : Cubes.domains (S.grid (e + n) (by omega)).num,
                 F Y (fun b ↦ LieSpace.toLieC hG (A b)) =
               -(((CoreLean.action (CoreLean.expMul (S.spacing 0 : ℂ)
                   (𝓗 fun c ↦ LieSpace.toLieC hG
-                    (D.stepMoveRows hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1 A c))
+                    (D.stepMove hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1 A c))
                   (D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V))).re -
                 (CoreLean.action (D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v
                   V)).re +

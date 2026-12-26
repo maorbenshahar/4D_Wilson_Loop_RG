@@ -343,9 +343,9 @@ for every coupling `g > 0` and every threshold `t ≤ ε`, the field of the fluc
 The field is `e^{iB'} V^{(n)}` (`GField.glue_fluctCoord`); the reference field `V^{(n)}` is an
 analytic family (`analyticFamilyAt_chainStepReference`) which forms a setting of the coordinates
 near `B = 0` (`eventually_isCoordinateSetting_chainStepReference`), so that the coordinates
-`B'_{V^{(n)}(B)}(gA)` are analytic for `‖gA‖_∞ < a_8`
-(`IsCoordinateSetting.analyticAt_linearisedForm`), and so is the move
-(`Config.AnalyticFamilyAt.moveC`). -/
+`B'_{V^{(n)}(B)}(gA)` are analytic for `‖gA‖_∞ < a_8`, and so is the moved field
+(`IsCoordinateSetting.analyticFamilyAt_glue_fluctCoord`, through
+`analyticFamilyAt_torusMovedField`). -/
 theorem eventually_analyticFamilyAt_stepMovedField [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ n m : ℕ,
       ∀ g t : ℝ, 0 < g → t ≤ ε →
