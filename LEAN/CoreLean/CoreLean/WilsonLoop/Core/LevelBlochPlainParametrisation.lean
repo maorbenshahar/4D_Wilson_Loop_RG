@@ -13,6 +13,7 @@ public import CoreLean.WilsonLoop.Core.LevelCurrents
 public import CoreLean.WilsonLoop.Core.LevelFormLandauOperator
 public import CoreLean.WilsonLoop.Core.LevelLandauInvertible
 public import CoreLean.WilsonLoop.Core.LevelOperatorsChainOne
+public import CoreLean.WilsonLoop.Core.LevelStepBlockOperator
 public import CoreLean.WilsonLoop.Core.LevelUnitGaugeAverage
 public import CoreLean.WilsonLoop.Core.LevelUnitLattice
 public import CoreLean.WilsonLoop.Core.OneLoopFactorComparison
@@ -426,6 +427,8 @@ theorem eventually_levelBlochStepGamma_eq_windowConfig [ConnectedSpace G.carrier
   have _ := @stepUnitForm_zero
   -- `Δ_j = (Q G₁ Q^*)⁻¹ - 𝖺` (`S-lem:top-representation`)
   have _ := @IsLinearGaugeSetting.levelForm_eq_blockFormInverse_sub.{0, 0, 0, 0}
+  -- the block operator of the step at the current `0` is `a₀⁻² Δ_j(U)` on the whole torus
+  have _ := @eventually_compressL2_blockOperatorOf_stepG1_zero_windowConfig
   -- the factor `L^{2j} = (a_j / a₀)²`: the block operator of the step is `a₀⁻²` times that of the
   -- chain, the embedding of the unit lattice `a_j⁻¹` times an isometry, the pairing `a_j⁴`
   have _ := @compressL2_blockOperator_levelUnitData_one_eq_levelBlockOperatorOne
