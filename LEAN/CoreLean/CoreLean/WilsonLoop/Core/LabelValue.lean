@@ -35,8 +35,8 @@ these notions for the densities of the Core.
   label and its block field is a measure-preserving coordinate of its fields ("the operation `𝐓_j`
   holds no integrations", [WL] the proof of `lem:flat-values`), the value is its integrand at the
   field over `V`, if that is continuous there.
-* `DensityTerm.ComponentForm.blockEquiv`: a term with the label of `ℓ₀` (no region of large
-  fields) has its block field as a measure-preserving coordinate of its fields.
+* `DensityTerm.blockEquiv`: a term with the label of `ℓ₀` (no region of large fields) and a
+  component form has its block field as a measure-preserving coordinate of its fields.
 * `Density.hasLabelValue_of_forall`, `Density.hasLabelValue_top`: when every term with the label
   has such a coordinate, the value is the sum of the values at `V` of representatives of their
   integrands continuous at `V`; for the label of `ℓ₀` every term with a component form has one.
@@ -198,59 +198,58 @@ instance isOpenPosMeasure_haarField {G : GaugeGroup N} [CompactSpace G.carrier] 
 
 /-! ### The block coordinate of a term without large fields -/
 
-namespace DensityTerm.ComponentForm
+namespace DensityTerm
 
-variable {G : GaugeGroup N} [CompactSpace G.carrier] {n : ℕ} {t : DensityTerm C G n}
-  (f : t.ComponentForm) (h : t.label.Z n = ∅)
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {n : ℕ} (t : DensityTerm C G n)
+  (h : t.label.Z n = ∅) (hf : Nonempty t.ComponentForm)
 
 /-- **The block field is a coordinate of the fields of a term without large fields** (Core,
 `def:density`(iv) at `Z_n = ∅`; [WL], the proof of `lem:flat-values`: "on the trivial term the
 operation `𝐓_j` holds no integrations"): every bond is Haar distributed and there are no components,
 so the splitting of a component form is a measurable equivalence of the fields with the gauge
 fields of `T^{(n)}`, which is the map to `V_n` (`coe_blockEquiv`) and carries the measure of the
-term to the Haar measure (`measurePreserving_blockEquiv`). -/
+term to the Haar measure (`measurePreserving_blockEquiv`).  Being the map to `V_n`, it does not
+depend on the component form from which it is built: it asks only that the term have one. -/
 noncomputable def blockEquiv : t.Field ≃ᵐ GField G (C.cellNum n) :=
   haveI := Label.isEmpty_largeComponents_of_Z_eq_empty h
   haveI := Label.isEmpty_notMem_haarBonds_of_Z_eq_empty h
-  f.split.trans ((MeasurableEquiv.prodCongr (MeasurableEquiv.refl _)
+  hf.some.split.trans ((MeasurableEquiv.prodCongr (MeasurableEquiv.refl _)
     (MeasurableEquiv.ofUniqueOfUnique _ _)).trans (GField.splitEquiv t.haarBonds).symm)
+
+variable {t}
 
 /-- The block coordinate is the map to `V_n`. -/
 @[simp]
-theorem coe_blockEquiv : ⇑(f.blockEquiv h) = t.toBlock := by
+theorem coe_blockEquiv : ⇑(t.blockEquiv h hf) = t.toBlock := by
   have := Label.isEmpty_notMem_haarBonds_of_Z_eq_empty h
   funext x
-  rw [f.toBlock_eq, GField.glue_eq_splitEquiv_symm]
+  rw [hf.some.toBlock_eq, GField.glue_eq_splitEquiv_symm]
   exact congrArg (GField.splitEquiv t.haarBonds).symm (Prod.ext rfl (Subsingleton.elim _ _))
-
-/-- **The block coordinate does not depend on the component form**: it is the map to `V_n`. -/
-theorem blockEquiv_eq_blockEquiv (f' : t.ComponentForm) : f.blockEquiv h = f'.blockEquiv h :=
-  MeasurableEquiv.ext (by simp)
 
 /-- **The field over a block field `V`** is the field whose block field is `V`. -/
 theorem blockEquiv_symm_eq_iff {V : GField G (C.cellNum n)} {x : t.Field} :
-    (f.blockEquiv h).symm V = x ↔ t.toBlock x = V := by
+    (t.blockEquiv h hf).symm V = x ↔ t.toBlock x = V := by
   rw [MeasurableEquiv.symm_apply_eq, coe_blockEquiv, eq_comm]
 
 /-- The block field of the field over `V` is `V`. -/
 @[simp]
 theorem toBlock_blockEquiv_symm (V : GField G (C.cellNum n)) :
-    t.toBlock ((f.blockEquiv h).symm V) = V :=
-  (f.blockEquiv_symm_eq_iff h).1 rfl
+    t.toBlock ((t.blockEquiv h hf).symm V) = V :=
+  (blockEquiv_symm_eq_iff h hf).1 rfl
 
 /-- The block coordinate carries the measure of the term to the Haar measure. -/
 theorem measurePreserving_blockEquiv :
-    MeasurePreserving (f.blockEquiv h) t.measure (haarField G (C.cellNum n)) := by
+    MeasurePreserving (t.blockEquiv h hf) t.measure (haarField G (C.cellNum n)) := by
   have := Label.isEmpty_largeComponents_of_Z_eq_empty h
   have := Label.isEmpty_notMem_haarBonds_of_Z_eq_empty h
   refine (GField.measurePreserving_splitEquiv G t.haarBonds).symm.comp
     (((MeasurePreserving.id _).prod ⟨(MeasurableEquiv.ofUniqueOfUnique _ _).measurable, ?_⟩).comp
-      f.measurePreserving_split)
+      hf.some.measurePreserving_split)
   rw [Measure.pi_of_empty, Measure.pi_of_empty, Measure.map_dirac'
     (MeasurableEquiv.ofUniqueOfUnique _ _).measurable]
   exact congrArg _ (Subsingleton.elim _ _)
 
-end DensityTerm.ComponentForm
+end DensityTerm
 
 /-! ### The density of a term at a point of its block coordinate -/
 
@@ -403,7 +402,7 @@ omit [NeZero N] in
 /-- **The value of the part with the label of `ℓ₀` at a block field** (Supplement
 `S-prop:flat-values`, `N_j[F](V; ℓ₀)`; [WL], the proof of `lem:flat-values`: "on the trivial term
 the operation `𝐓_j` holds no integrations"): the block field of a term with the label of `ℓ₀` is a
-measure-preserving coordinate of its fields (`DensityTerm.ComponentForm.blockEquiv`), and the part
+measure-preserving coordinate of its fields (`DensityTerm.blockEquiv`), and the part
 has at `V` the value `∑ i, g i V` for all functions `g i` almost everywhere equal to the integrands
 of these terms read in that coordinate and continuous at `V` (`hasLabelValue_of_forall`), if the
 integrands are integrable. -/
@@ -412,42 +411,42 @@ theorem hasLabelValue_top [Fintype {i : ϱ.Index // (ϱ.term i).label = Label.to
       Integrable (ϱ.term i).integrand (ϱ.term i).measure)
     (g : {i : ϱ.Index // (ϱ.term i).label = Label.top C n hn} → GField G (C.cellNum n) → ℂ)
     (hg : ∀ i : {i : ϱ.Index // (ϱ.term i).label = Label.top C n hn}, (fun V ↦ (ϱ.term i).integrand
-      (((f i).blockEquiv (Label.Z_eq_empty_of_eq_top i.2)).symm V)) =ᵐ[haarField G _] g i)
+      (((ϱ.term i).blockEquiv (Label.Z_eq_empty_of_eq_top i.2) ⟨f i⟩).symm V)) =ᵐ[haarField G _]
+        g i)
     {V : GField G (C.cellNum n)} (hc : ∀ i, ContinuousAt (g i) V) :
     ϱ.HasLabelValue (Label.top C n hn) V (∑ i, g i V) :=
-  ϱ.hasLabelValue_of_forall (fun i ↦ (f i).blockEquiv (Label.Z_eq_empty_of_eq_top i.2))
-    (fun i y ↦ congrFun ((f i).coe_blockEquiv _).symm y)
-    (fun i ↦ (f i).measurePreserving_blockEquiv _) (fun i ↦ hF i i.2) g hg hc
+  ϱ.hasLabelValue_of_forall (fun i ↦ (ϱ.term i).blockEquiv (Label.Z_eq_empty_of_eq_top i.2) ⟨f i⟩)
+    (fun _ y ↦ congrFun (DensityTerm.coe_blockEquiv _ _).symm y)
+    (fun _ ↦ DensityTerm.measurePreserving_blockEquiv _ _) (fun i ↦ hF i i.2) g hg hc
 
 open scoped ComplexOrder in
 variable (hn) in
 /-- **A term with the label of `ℓ₀` is continuous on a region and positive at a block field** ([WL]
 `sec:reference-gas`: the term of the trivial term, whose "reference data, the trivial field, lie in
-the support of all its test functions"): some term with the label of `ℓ₀` has, read in its block
-coordinate (`DensityTerm.ComponentForm.blockEquiv` of the forms `f`), an integrand continuous at
-every block field of the set `U` and positive at `V`.  With `V ∈ U` it is the hypothesis on one term
-of `exists_hasLabelValue_top_pos`.
+the support of all its test functions"): some term with the label of `ℓ₀` and a component form has,
+read in its block coordinate (`DensityTerm.blockEquiv`), an integrand continuous at every block
+field of the set `U` and positive at `V`.  With `V ∈ U` it is the hypothesis on one term of
+`exists_hasLabelValue_top_pos`.
 
 The set `U` is the region on which the continuity is carried from one order to the next: the step
 integrates the old term over the fibres of the new block field, which leave every neighbourhood of
 the trivial field, so that the continuity at the trivial field alone is not carried
-(`ParameterConstants.TubeSetting.topReach`, `Proof/TrivialTermValue.lean`).  Its complement
-plays the part of a closed set off which the term is continuous and which the fibres meet in a null
-set. -/
+(`HistoryTests.StepIdentitySetting.fibreReach`).  Its complement plays the part of a closed set off
+which the term is continuous and which the fibres meet in a null set. -/
 def HasContinuousPositiveTopTerm (U : Set (GField G (C.cellNum n))) (V : GField G (C.cellNum n)) :
     Prop :=
-  ∃ i, ∃ h : (ϱ.term i).label = Label.top C n hn, (∀ W ∈ U, ContinuousAt
-    (fun V ↦ (ϱ.term i).integrand (((f i).blockEquiv (Label.Z_eq_empty_of_eq_top h)).symm V)) W) ∧
-    0 < (ϱ.term i).integrand (((f i).blockEquiv (Label.Z_eq_empty_of_eq_top h)).symm V)
+  ∃ i, ∃ h : (ϱ.term i).label = Label.top C n hn, ∃ hf : Nonempty (ϱ.term i).ComponentForm,
+    (∀ W ∈ U, ContinuousAt (fun V ↦ (ϱ.term i).integrand
+      (((ϱ.term i).blockEquiv (Label.Z_eq_empty_of_eq_top h) hf).symm V)) W) ∧
+    0 < (ϱ.term i).integrand (((ϱ.term i).blockEquiv (Label.Z_eq_empty_of_eq_top h) hf).symm V)
 
 omit [NeZero N] in
-variable {f} in
 /-- A term continuous on a region is continuous on a smaller one. -/
 theorem HasContinuousPositiveTopTerm.mono {U U' : Set (GField G (C.cellNum n))}
-    {V : GField G (C.cellNum n)} (h : ϱ.HasContinuousPositiveTopTerm hn f U V) (hU : U' ⊆ U) :
-    ϱ.HasContinuousPositiveTopTerm hn f U' V :=
-  let ⟨i, hi, hc, hpos⟩ := h
-  ⟨i, hi, fun W hW ↦ hc W (hU hW), hpos⟩
+    {V : GField G (C.cellNum n)} (h : ϱ.HasContinuousPositiveTopTerm hn U V) (hU : U' ⊆ U) :
+    ϱ.HasContinuousPositiveTopTerm hn U' V :=
+  let ⟨i, hi, hf, hc, hpos⟩ := h
+  ⟨i, hi, hf, fun W hW ↦ hc W (hU hW), hpos⟩
 
 open scoped ComplexOrder in
 omit [NeZero N] in
@@ -464,15 +463,16 @@ theorem exists_hasLabelValue_top_pos [Finite ϱ.Index] (hpos : ϱ.toDensityExpan
       Integrable (ϱ.term i).integrand (ϱ.term i).measure)
     {V : GField G (C.cellNum n)}
     (hc : ∀ i (h : (ϱ.term i).label = Label.top C n hn), ∃ g : GField G (C.cellNum n) → ℂ,
-      (fun V ↦ (ϱ.term i).integrand (((f i).blockEquiv (Label.Z_eq_empty_of_eq_top h)).symm V))
+      (fun V ↦ (ϱ.term i).integrand
+        (((ϱ.term i).blockEquiv (Label.Z_eq_empty_of_eq_top h) ⟨f i⟩).symm V))
         =ᵐ[haarField G _] g ∧ ContinuousAt g V)
-    {U : Set (GField G (C.cellNum n))} (h₀ : ϱ.HasContinuousPositiveTopTerm hn f U V)
+    {U : Set (GField G (C.cellNum n))} (h₀ : ϱ.HasContinuousPositiveTopTerm hn U V)
     (hV : V ∈ U) : ∃ r : ℝ, 0 < r ∧ ϱ.HasLabelValue (Label.top C n hn) V r := by
   have := Fintype.ofFinite {i : ϱ.Index // (ϱ.term i).label = Label.top C n hn}
   choose g hg hgc using hc
   have hv := ϱ.hasLabelValue_top f hF (fun i ↦ g i i.2) (fun i ↦ hg i i.2) fun i ↦ hgc i i.2
   set v := ∑ i : {i : ϱ.Index // (ϱ.term i).label = Label.top C n hn}, g i i.2 V
-  obtain ⟨i₀, h, hc₀, hi₀⟩ := h₀
+  obtain ⟨i₀, h, _, hc₀, hi₀⟩ := h₀
   have hnn : ∀ i : {i : ϱ.Index // (ϱ.term i).label = Label.top C n hn}, 0 ≤ g i i.2 V :=
     fun i ↦ (hgc i i.2).mem_of_ae_mem (μ := haarField G _) isClosed_Ici
       ((hg i i.2).mono fun _ h ↦ h ▸ hpos i.1 _)

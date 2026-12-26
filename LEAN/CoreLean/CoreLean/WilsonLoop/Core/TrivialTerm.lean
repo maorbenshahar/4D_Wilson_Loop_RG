@@ -157,13 +157,44 @@ theorem univ_mem_newRegions_iff : univ ∈ ℓ.newRegions hk ↔ ℓ.Λ n = univ
     rw [newΩ, D₂, hZ]
     simp
 
-/-- **One term of the step of the trivial term carries the trivial label** (Core,
-`def:step-regions`, `eq:step-term`; [WL] `sec:reference-gas`): if `Λ_n = 𝕋`, exactly one of the
-indices `(Ω_{n+1}, 𝖱, Λ_{n+1})` of the new terms, `(𝕋, ∅, 𝕋)`, has `Λ_{n+1} = 𝕋`. -/
-theorem existsUnique_stepTermIndex_newΛ_eq_univ (h : ℓ.Λ n = univ) :
-    ∃! q : ℓ.StepTermIndex hk, q.newΛ = univ := by
-  refine ⟨⟨⟨univ, univ_mem_newRegions_iff.2 h⟩, ⟨∅, empty_mem_powerset _⟩, ⟨univ,
-    CubeSystem.mem_cascadeRegions.2 ⟨∅, C.cascadeRegion_univ hk ∅⟩⟩⟩, rfl, fun q hq ↦ ?_⟩
+/-- **The region `Ω_{n+1} = 𝕋` of the step** of a label without large fields (Core,
+`def:step-regions`, `eq:new-omega`; `univ_mem_newRegions_iff`), the region of the new term of the
+trivial term.  The order `n < k` is implicit: it is read off the expected type. -/
+def univRegion (h : ℓ.NoLargeFields) : ℓ.newRegions hk :=
+  ⟨univ, univ_mem_newRegions_iff.2 h⟩
+
+@[simp]
+theorem coe_univRegion (h : ℓ.NoLargeFields) :
+    ((univRegion h : ℓ.newRegions hk) : Finset (C.r (n + 1) hk).Idx) = univ :=
+  rfl
+
+/-- **The index `(Ω_{n+1}, 𝖱, Λ_{n+1}) = (𝕋, ∅, 𝕋)` of the new terms** of a label without large
+fields (Core, `def:step-regions`, `eq:step-term`), the only one with `Λ_{n+1} = 𝕋`
+(`existsUnique_stepTermIndex_newΛ_eq_univ`). -/
+def univStepTermIndex (h : ℓ.NoLargeFields) : ℓ.StepTermIndex hk :=
+  ⟨univRegion h, ⟨∅, empty_mem_powerset _⟩, ⟨univ,
+    CubeSystem.mem_cascadeRegions.2 ⟨∅, C.cascadeRegion_univ hk ∅⟩⟩⟩
+
+@[simp]
+theorem univStepTermIndex_region (h : ℓ.NoLargeFields) :
+    (univStepTermIndex h : ℓ.StepTermIndex hk).region = univRegion h :=
+  rfl
+
+@[simp]
+theorem univStepTermIndex_R (h : ℓ.NoLargeFields) :
+    (univStepTermIndex h : ℓ.StepTermIndex hk).R = ∅ :=
+  rfl
+
+@[simp]
+theorem univStepTermIndex_newΛ (h : ℓ.NoLargeFields) :
+    (univStepTermIndex h : ℓ.StepTermIndex hk).newΛ = univ :=
+  rfl
+
+/-- **Only the index `(𝕋, ∅, 𝕋)` has `Λ_{n+1} = 𝕋`** (Core, `def:step-regions`(vi)): `Λ_{n+1} = 𝕋`
+forces `Ω_{n+1} = 𝕋` (`StepChoice.region_eq_univ`) and `𝖱 = ∅` (`StepChoice.R_eq_empty`). -/
+theorem newΛ_eq_univ_iff (h : ℓ.NoLargeFields) {q : ℓ.StepTermIndex hk} :
+    q.newΛ = univ ↔ q = univStepTermIndex h := by
+  refine ⟨fun hq ↦ ?_, fun hq ↦ hq ▸ rfl⟩
   have hc : q.choice.newΛ = univ := q.newΛ_choice.trans hq
   have hΩ := StepChoice.region_eq_univ hc
   have hR : q.R = ∅ := q.R_choice.symm.trans (StepChoice.R_eq_empty hc)
@@ -172,6 +203,14 @@ theorem existsUnique_stepTermIndex_newΛ_eq_univ (h : ℓ.Λ n = univ) :
   obtain rfl : R = ∅ := hR
   obtain rfl : Λ = univ := hq
   rfl
+
+/-- **One term of the step of the trivial term carries the trivial label** (Core,
+`def:step-regions`, `eq:step-term`; [WL] `sec:reference-gas`): without large fields, exactly one of
+the indices `(Ω_{n+1}, 𝖱, Λ_{n+1})` of the new terms, `(𝕋, ∅, 𝕋)` (`univStepTermIndex`), has
+`Λ_{n+1} = 𝕋`. -/
+theorem existsUnique_stepTermIndex_newΛ_eq_univ (h : ℓ.NoLargeFields) :
+    ∃! q : ℓ.StepTermIndex hk, q.newΛ = univ :=
+  ⟨univStepTermIndex h, rfl, fun _ hq ↦ (newΛ_eq_univ_iff h).1 hq⟩
 
 end Label
 
@@ -213,19 +252,21 @@ theorem hasLabelValue_initial (g : ℕ → ℝ) (h0 : 0 ≤ C.k) :
 open scoped ComplexOrder in
 /-- **The term of `ϱ₀ = e^{-A/g₀²}` is continuous everywhere and positive at the trivial field**
 ([WL] `sec:reference-gas` at the order `0`): it carries the trivial label, its block coordinate is
-the identity, and `e^{-A/g₀²}` is continuous and `1` at the trivial field.  So it is continuous on
-every region `U`. -/
+the identity (the component form of the order `0`, `ComponentForm.ofOrdZero`), and `e^{-A/g₀²}`
+is continuous and `1` at the trivial field.  So it is continuous on every region `U`. -/
 theorem hasContinuousPositiveTopTerm_initial (g : ℕ → ℝ) (h0 : 0 ≤ C.k)
-    (f : ∀ i, ((initial (C := C) (G := G) g).term i).ComponentForm)
     (U : Set (GField G (C.cellNum 0))) :
-    (initial (C := C) (G := G) g).HasContinuousPositiveTopTerm h0 f U 1 := by
-  have he (i h) : (fun V ↦ ((initial (C := C) (G := G) g).term i).integrand
-      (((f i).blockEquiv h).symm V)) = initialWeight (g 0) :=
-    funext fun V ↦ congrArg (initialWeight (g 0)) (((f i).blockEquiv_symm_eq_iff h).2 rfl)
-  refine ⟨default, Label.zero_eq_top h0, fun W _ ↦ ?_, ?_⟩
+    (initial (C := C) (G := G) g).HasContinuousPositiveTopTerm h0 U 1 := by
+  have he (i h hf) : (fun V ↦ ((initial (C := C) (G := G) g).term i).integrand
+      ((((initial (C := C) (G := G) g).term i).blockEquiv h hf).symm V)) = initialWeight (g 0) :=
+    funext fun V ↦ congrArg (initialWeight (g 0)) ((DensityTerm.blockEquiv_symm_eq_iff h hf).2 rfl)
+  refine ⟨default, Label.zero_eq_top h0, ⟨DensityTerm.ComponentForm.ofOrdZero
+    (initialTerm (g 0)).toDensityTerm (MeasurableEquiv.refl _) (MeasurePreserving.id _)
+      fun _ ↦ rfl⟩,
+    fun W _ ↦ ?_, ?_⟩
   · rw [he]
     exact (continuous_initialWeight _).continuousAt
-  · rw [congrFun (he _ _) 1, initialWeight_one]
+  · rw [congrFun (he _ _ _) 1, initialWeight_one]
     exact one_pos
 
 end Density

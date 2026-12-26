@@ -342,18 +342,14 @@ theorem step {hk : n < C.k} {I : ϱ.HistoryIndexing hk.le A} (h : I.HasSmallFiel
     (m : StepMarks A I.trivialMark) {c : DensityConstants C G} (σ : ϱ.StepData c hk) :
     (I.step m σ).HasSmallFieldTerm := by
   obtain ⟨t, ht, hℓ⟩ := h
-  have hΛ : (ϱ.term t).label.Λ n = univ := by simp [hℓ]
-  obtain ⟨p, hp, -⟩ := Label.existsUnique_stepTermIndex_newΛ_eq_univ (hk := hk) hΛ
-  have hp' : p.choice.newΛ = univ := p.newΛ_choice.trans hp
-  have hΩ : (p.region : Finset (C.r (n + 1) hk).Idx) = univ :=
-    Label.StepChoice.region_eq_univ hp'
-  have hR : p.R = ∅ := p.R_choice.symm.trans (Label.StepChoice.R_eq_empty hp')
-  refine ⟨⟨t, p⟩, funext (CubeSystem.HistorySlot.forall_succ_iff.2 ⟨fun q ↦ ?_, fun b ↦ ?_⟩), ?_⟩
+  have hΛ := Label.noLargeFields_iff_eq_top.2 hℓ
+  refine ⟨⟨t, Label.univStepTermIndex hΛ⟩,
+    funext (CubeSystem.HistorySlot.forall_succ_iff.2 ⟨fun q ↦ ?_, fun b ↦ ?_⟩), ?_⟩
   · rw [index_step, stepIndex_castSucc, ht]
     rfl
-  · rw [index_step, stepIndex_last, Label.StepTermIndex.answers, hΩ, hR, hp]
+  · rw [index_step, stepIndex_last, Label.StepTermIndex.answers]
     simpa using m.mark_trivial
-  · exact (label_term_step_eq_top_iff ϱ σ _ _).2 ⟨hℓ, hp⟩
+  · exact (label_term_step_eq_top_iff ϱ σ _ _).2 ⟨hℓ, rfl⟩
 
 /-- **An operation keeps the term of small fields** (Core, the proof of `lem:numbers-form`): the new
 term with the trivial index is formed with `𝒳 = ∅`. -/

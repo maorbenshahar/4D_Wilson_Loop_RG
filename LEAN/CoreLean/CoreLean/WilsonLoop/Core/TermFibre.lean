@@ -323,6 +323,11 @@ theorem reducedIntegrand_of_testFunction_eq_zero {x : t.Field} (h : t.testFuncti
     t.reducedIntegrand c x = 0 := by
   simp [reducedIntegrand, h]
 
+/-- **Where `χ_n(Ω_n) = 1`, `Φ` is the integrand** (Core, `def:density`, `eq:density`). -/
+theorem reducedIntegrand_of_testFunction_eq_one {x : t.Field} (h : t.testFunction c x = 1) :
+    t.reducedIntegrand c x = t.integrand x := by
+  simp [reducedIntegrand, h]
+
 theorem reducedIntegrand_apply (x : t.Field) :
     t.reducedIntegrand c x = t.integrand x / t.testFunction c x :=
   rfl

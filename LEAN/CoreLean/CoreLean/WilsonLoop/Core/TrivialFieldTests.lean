@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.FreeMinimiserContinuity
 public import CoreLean.WilsonLoop.Core.MinimiserSetting
 
 /-!
@@ -20,6 +21,9 @@ vanish at `V = 1` and the soft test functions are `1` there.
 * `HistoryTests.MinimiserSetting.test_one`: `f_□(1) = 0`.
 * `HistoryTests.MinimiserSetting.regionTest_one`, `labelTest_one`: `χ_j(X)` and `χ_n(Ω_n)` are `1`
   at the trivial field.
+* `HistoryTests.MinimiserSetting.tendsto_test_nhds_one`: `f_□ → 0` at the trivial field (`sorry`).
+* `HistoryTests.MinimiserSetting.eventually_regionTest_eq_one`, `eventually_labelTest_eq_one`:
+  `χ_j(X)` and `χ_n(Ω_n)` are `1` near the trivial field.
 * `HistoryTests.MinimiserSetting.deviation_one`: `f'_□(1) = 0`, with the reference field of the cube
   equal to `1` (`cubeReferenceField_one`).
 * `HistoryTests.MinimiserSetting.stepTestsPass_one`: the trivial field passes the tests of every
@@ -27,12 +31,13 @@ vanish at `V = 1` and the soft test functions are `1` there.
 
 ## References
 
-* [WL] `sec:reference-gas`; Core `def:cube-minimiser`, `def:step-regions`, `def:density`.
+* [WL] `sec:reference-gas`; Core `def:cube-minimiser`, `def:step-regions`, `def:density`,
+  `def:soft-test`, `thm:minimiser`.
 -/
 
 @[expose] public section
 
-open Finset
+open Finset Filter Topology
 
 open scoped ENNReal
 
@@ -128,6 +133,51 @@ theorem plaquetteTestProduct_one (hκ : 0 < H.κs) {n : ℕ} (hk : n < C.k)
     (X : Finset (Site C.size)) : H.plaquetteTestProduct n hk X 1 = 1 := by
   rw [plaquetteTestProduct, stepAverage_one, ← H.regionTest_of_ne_zero n.succ_ne_zero]
   exact hS.regionTest_one hκ ..
+
+/-! ### The plaquette tests near the trivial field -/
+
+/-- **`f_□ → 0` at the trivial field** (Core, `def:cube-minimiser`(ii), `eq:plaquette-test`,
+`thm:minimiser`; [WL] `sec:reference-gas`), in the setting of `thm:minimiser`: the plaquette test of
+a cube tends to `f_□(1) = 0` (`test_one`) as the field tends to the trivial field.  The source
+states only the value at the trivial field ("the trivial field lies in the support of all its test
+functions"); the limit is what makes the test functions `1` near it
+(`eventually_regionTest_eq_one`).
+
+`sorry`.  Near the trivial field the data of the cube are regular with the constant `a^v_1`
+(`isRegularData_one`, with room to spare), so that the test is the plaquette value of the minimal
+configuration (`MinimalOrbit.cubeTest_eq_of_isMinimal`), a continuous function of the field
+invariant under the gauge transformations, taken at the minimiser in the axial gauge; such a
+function is continuous on the regular data (`continuousOn_comp_axialMinimiser`). -/
+theorem tendsto_test_nhds_one (j : ℕ) (hj : j ≤ C.k) (c : (C.s j hj).Idx) :
+    Tendsto (H.cubeTest.test j hj c) (𝓝 1) (𝓝 0) := by
+  have _ := @continuousOn_comp_axialMinimiser.{0, 0}
+  have _ := @MinimiserConstants.IsMinimalOrbit.cubeTest_eq_of_isMinimal
+  sorry
+
+/-- **`f_□ ≤ t` near the trivial field**, for every `t > 0` (`tendsto_test_nhds_one`). -/
+theorem eventually_test_le (j : ℕ) (hj : j ≤ C.k) (c : (C.s j hj).Idx) {t : ℝ≥0∞} (ht : 0 < t) :
+    ∀ᶠ V in 𝓝 1, H.cubeTest.test j hj c V ≤ t :=
+  (hS.tendsto_test_nhds_one j hj c).eventually (ge_mem_nhds ht)
+
+/-- **`χ_j(X) = 1` near the trivial field** (Core, `eq:density`, `def:soft-test`; [WL]
+`sec:reference-gas`), for `κ_s > 0` and `ε_j > 0`: `χ̄(f_□/ε_j) = 1` once `f_□ ≤ ε_j`
+(`softChi_eq_one`), which holds near the trivial field for each of the finitely many cubes
+(`eventually_test_le`). -/
+theorem eventually_regionTest_eq_one (hκ : 0 < H.κs) (j : ℕ) (hj : j ≤ C.k)
+    (X : Finset (Site C.size)) (hε : 0 < H.ε j) : ∀ᶠ V in 𝓝 1, H.regionTest j hj X V = 1 := by
+  rcases eq_or_ne j 0 with rfl | hj0
+  · exact .of_forall (H.regionTest_zero hj X)
+  · filter_upwards [(eventually_all_finset _).2 fun c _ ↦ hS.eventually_test_le j hj c hε]
+      with V hV
+    rw [H.regionTest_of_ne_zero hj0, CubeTestParams.testProduct_eq_softProduct, softProduct]
+    exact prod_eq_one fun c hc ↦ softChi_eq_one hκ <|
+      ENNReal.div_le_of_le_mul (by rw [one_mul]; exact hV c hc)
+
+/-- **The test function `χ_n(Ω_n)` of a label is `1` near the trivial field** (Core, `def:density`;
+[WL] `sec:reference-gas`), for `κ_s > 0` and `ε_n > 0` (`eventually_regionTest_eq_one`). -/
+theorem eventually_labelTest_eq_one (hκ : 0 < H.κs) {n : ℕ} (hε : 0 < H.ε n) (ℓ : Label C n) :
+    ∀ᶠ V in 𝓝 1, H.labelTest ℓ V = 1 :=
+  hS.eventually_regionTest_eq_one hκ n ℓ.ord_le ℓ.densityTestRegion hε
 
 /-! ### The deviation tests -/
 
