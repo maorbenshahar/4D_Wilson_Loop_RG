@@ -464,6 +464,8 @@ theorem exists_chain_of_near {r : ℕ} (h : Near r c c') :
         exact (Blocks.cd_intCast_le _).trans (hr κ)
       · exact w5 x hx
 
+namespace Cubes
+
 /-- **At most `2k + 1` residues lie at the circular distance at most `k` from a residue**, the
 sharp form of `card_cd_lt`. -/
 theorem card_filter_cd_sub_le (c : ZMod m) (k : ℕ) :
@@ -499,10 +501,12 @@ theorem card_enlargeIter_le_two_mul_add_one (k : ℕ) (X : Finset (Fin 4 → ZMo
   rw [Fintype.card_piFinset]
   exact (prod_le_prod fun μ _ ↦ card_filter_cd_sub_le (c μ) k).trans_eq (by simp)
 
+end Cubes
+
 /-- **The enlargement `X^{∼k}` has at most `(2(k + 1))⁴ #X` cubes.** -/
 theorem card_enlargeIter_le (k : ℕ) (X : Finset (Fin 4 → ZMod m)) :
     #(enlargeIter k X) ≤ (2 * (k + 1)) ^ 4 * #X :=
-  (card_enlargeIter_le_two_mul_add_one k X).trans
+  (Cubes.card_enlargeIter_le_two_mul_add_one k X).trans
     (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (by omega) 4))
 
 end Chains

@@ -172,7 +172,7 @@ theorem card_bondsMeeting_deviationDomain_le :
     #(C.bondsMeeting n hk.le (deviationDomain hk c)) ≤ deviationBondCount L C.M (C.R (n + 1)) := by
   set P := CubeGrid.parent (C.s (n + 1) hk) (C.r (n + 1) hk) c
   have hE : #(Cubes.enlarge {P}) ≤ 81 := by
-    simpa using card_enlargeIter_le_two_mul_add_one 1 ({P} : Finset _)
+    simpa using Cubes.card_enlargeIter_le_two_mul_add_one 1 ({P} : Finset _)
   have hdvd : (C.cells n hk.le).side ∣ (C.r (n + 1) hk).side :=
     (C.cells_side_dvd_pi_succ hk).trans (C.pi_side_dvd_r hk)
   have hside : (C.r (n + 1) hk).side / (C.cells n hk.le).side = C.L * C.M * C.R (n + 1) := by
