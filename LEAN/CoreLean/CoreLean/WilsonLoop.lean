@@ -2726,6 +2726,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopTail
 public import CoreLean.WilsonLoop.Proof.ElementaryLoops
 public import CoreLean.WilsonLoop.Proof.EnsembleDistance
 public import CoreLean.WilsonLoop.Proof.Expectation
+public import CoreLean.WilsonLoop.Proof.FamilyCoefficientChain
 public import CoreLean.WilsonLoop.Proof.FirstFamilyCoefficients
 public import CoreLean.WilsonLoop.Proof.FlatHolonomy
 public import CoreLean.WilsonLoop.Proof.FlowData

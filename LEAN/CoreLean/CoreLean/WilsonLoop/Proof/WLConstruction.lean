@@ -4,7 +4,7 @@ public import CoreLean.WilsonLoop.Core.ActivityContinuity
 public import CoreLean.WilsonLoop.Core.OneLoopWindow
 public import CoreLean.WilsonLoop.Core.RTerm
 public import CoreLean.WilsonLoop.Core.StepBeta
-public import CoreLean.WilsonLoop.Proof.ChainCoefficients
+public import CoreLean.WilsonLoop.Proof.FamilyCoefficientChain
 public import CoreLean.WilsonLoop.Proof.HistoryDensityIsDensity
 public import CoreLean.WilsonLoop.Proof.LevelTubeSetting
 public import CoreLean.WilsonLoop.Proof.PlaquetteHistories
@@ -879,6 +879,12 @@ theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.car
   have _ := @ParameterConstants.TubeSetting.eq_of_isRefCoeff_cover
   have _ := @ParameterConstants.TubeSetting.abs_le_of_isRefCoeff_cover_of_isPolarisationConstants
   have _ := @ParameterConstants.TubeSetting.HasFirstFamilyCoefficients.eq_of_cover
+  -- The coefficients of families of the covers given by regular terms which agree on the small
+  -- domains converge, and the limit is a coefficient of every cover (Core
+  -- `cor:infinite-volume-coefficient`, [WL] `lem:infinite-volume`(iii)); the totals of both
+  -- families of a step are real up to constants, as it asks.
+  have _ := @ParameterConstants.TubeSetting.exists_familyCoeff_isRefCoeff_cover
+  have _ := @Density.IsStepFamilies.exists_familyTotal_second_eq
   sorry
 
 /-- **The construction of [WL] exists** (`def:construction`): for a simple group, every
