@@ -78,6 +78,7 @@ public import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
 public import CoreLean.WilsonLoop.Core.BackgroundFieldNormContinuation
 public import CoreLean.WilsonLoop.Core.BackgroundFieldNumbers
 public import CoreLean.WilsonLoop.Core.BackgroundFieldPairDomain
+public import CoreLean.WilsonLoop.Core.BackgroundFieldRate
 public import CoreLean.WilsonLoop.Core.BackgroundOperators
 public import CoreLean.WilsonLoop.Core.BallCubes
 public import CoreLean.WilsonLoop.Core.BareCosetConfigSymmetry
@@ -334,6 +335,7 @@ public import CoreLean.WilsonLoop.Core.CollectedTerms
 public import CoreLean.WilsonLoop.Core.Collection
 public import CoreLean.WilsonLoop.Core.CollectionDepths
 public import CoreLean.WilsonLoop.Core.ComparisonMove
+public import CoreLean.WilsonLoop.Core.ComparisonRate
 public import CoreLean.WilsonLoop.Core.ComplexAverage
 public import CoreLean.WilsonLoop.Core.ComplexAverageGauge
 public import CoreLean.WilsonLoop.Core.ComplexAxialMinimiser
