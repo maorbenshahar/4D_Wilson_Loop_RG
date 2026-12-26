@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LieFormComplex
-public import CoreLean.WilsonLoop.Core.StepActionChangeAnalytic
+public import CoreLean.WilsonLoop.Core.StepActionChangeTaylor
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegralDependsOn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorTwoOfIsBigO

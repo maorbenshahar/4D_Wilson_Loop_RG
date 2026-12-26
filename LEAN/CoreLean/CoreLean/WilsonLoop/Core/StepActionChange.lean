@@ -22,12 +22,14 @@ the part `𝐏_g` of the remainder of the fluctuation (`DomainSeq.stepActionRema
 (`DomainSeq.stepActionChange`, `-g² E_g` in the proof of `lem:remainder-local`).  The step
 `T₂E_g = -½ ⟨A, C^*Δ^{(n)}C A⟩` of the proof of `lem:remainder-local`(i), that is
 `𝐏_g(1; A) = O(‖A‖³)` (`DomainSeq.isBigO_stepActionRemainder_one`,
-`Core/StepActionChangeAnalytic.lean`), rests on three facts on `E(1; ·)`:
+`Core/StepActionChangeTaylor.lean`), rests on three facts on `E(1; ·)`:
 * it vanishes at `A = 0` (here: from `B'(0) = 0`, the transports of `V^{(n)}` being trivial, and
   `A(U_n(V_o)) = A(U_{n+1})` for the data `V_o` of the old sequence, the remark after
   `def:step-setting`, `Core/StepOldData.lean`);
 * it is real analytic at `0` (`Core/StepActionChangeAnalytic.lean`);
-* its Taylor polynomial of degree two at `0` is `½ ⟨A, C^*Δ^{(n)}C A⟩` (here, stated).
+* its Taylor polynomial of degree two at `0` is `½ ⟨A, C^*Δ^{(n)}C A⟩`
+  (`Core/StepActionChangeTaylor.lean`: the part of the first order vanishes, `0` being a local
+  minimum; the part of the second order is stated).
 
 ## Main definitions
 
@@ -52,10 +54,6 @@ the part `𝐏_g` of the remainder of the fluctuation (`DomainSeq.stepActionRema
   there is a field of the moves of `prop:action-fluctuation` (through the stated
   `exists_isStepMoveField`).
 * `DomainSeq.exists_stepActionChange_one_zero`: `E(1; 0) = 0`.
-* `DomainSeq.exists_fderiv_stepActionChange_one_zero`,
-  `DomainSeq.exists_fderiv_fderiv_stepActionChange_one_zero` (stated, not proved): `DE(1; 0) = 0`
-  and `D²E(1; 0)(A, A) = ⟨A, C^*Δ^{(n)}C A⟩`.
-* `DomainSeq.exists_taylor_two_stepActionChange`: `T₂E(1; ·)` at `0` is `½ ⟨A, C^*Δ^{(n)}C A⟩`.
 
 ## Implementation notes
 
@@ -69,7 +67,8 @@ the part `𝐏_g` of the remainder of the fluctuation (`DomainSeq.stepActionRema
   the factor `g⁻²` vanish to the third order (`prop:action-fluctuation`,
   `prop:unit-linearising`, the expansion of the gauge-fixing function after `def:unit-form`).
   Here `𝐏_g` is defined by `eq:fluctuation-weight`, and the statement is that of the Taylor
-  polynomial of `E(1; ·)`, in the first and the second derivative at `0`.
+  polynomial of `E(1; ·)`, in the first and the second derivative at `0`
+  (`Core/StepActionChangeTaylor.lean`).
 
 ## References
 
@@ -412,81 +411,6 @@ theorem exists_stepActionChange_one_zero (hG : G.LieInput) (L : ℕ) :
   obtain ⟨ε₀, hε₀, h⟩ := exists_isSmallStepData hG L hr a₀v a₁v B₃ ha₁
   exact ⟨ε₀, hε₀, fun {S} hSL {e he R} _ {D n} hn {V ε₁} hset hold hε 𝔱 ↦
     (h hSL hn hset hSL.le hold hε 𝔱).stepActionChange_zero 1⟩
-
-/-- **The part of the first order of `E(1; ·)` at `0` vanishes** (Core, the proof of
-`lem:remainder-local`(i): the last statement of `prop:action-fluctuation`, `⟨H_1 B, J⟩ = 0` for
-`Q̃B = 0`, and the gauge-fixing function, `a(e^{iZ}) = ½ tr Z² + O(Z⁴)`, is of the second order):
-for a connected `G` and `L ≥ 28` there is a block size `M_c` such that for the logarithm radius
-`r_G` and the numbers `a^v_0, a^v_1, B₃` of `thm:minimiser` there is a bound `ε₀ > 0` on `ε₁` with
-the following property.  In the setting of a step of the order `n` with `ε₁ ≤ ε₀`, in which
-`thm:minimiser` holds for the old sequence, and for the mean rule, `DE(1; 0) = 0`. -/
-theorem exists_fderiv_stepActionChange_one_zero [ConnectedSpace G.carrier] (hG : G.LieInput)
-    {L : ℕ} (hL : 28 ≤ L) :
-    ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v →
-      ∃ ε₀ > (0 : ℝ),
-      ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
-        {D : DomainSeq S e he R} {n : ℕ} (hn : n + 1 ≤ S.k) {V : Data G S} {ε₁ : ℝ},
-        D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ →
-        MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃ → ε₁ ≤ ε₀ →
-        fderiv ℝ
-          (D.stepActionChange hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1) 0 = 0 := by
-  sorry
-
-/-- **The part of the second order of `E(1; ·)` at `0` is `⟨A, C^*Δ^{(n)}C A⟩`** (Core, the proof of
-`lem:remainder-local`(i): `eq:action-fluctuation`, `eq:unit-first-term` with `RD^*H_1 = 0`, the
-expansion of the gauge-fixing function after `def:unit-form`, `def:unit-form`,
-`thm:small-field-step`(iii)): for a connected `G` and `L ≥ 28` there is a block size `M_c` such that
-for the logarithm radius `r_G` and the numbers `a^v_0, a^v_1, B₃` of `thm:minimiser` there is a
-bound `ε₀ > 0` on `ε₁` with the following property.  In the setting of a step of the order `n` with
-`ε₁ ≤ ε₀`, in which `thm:minimiser` holds for the old sequence, and for the mean rule,
-`D²E(1; 0)(A, A) = ⟨A, C^*Δ^{(n)}C A⟩` for every real `A`. -/
-theorem exists_fderiv_fderiv_stepActionChange_one_zero [ConnectedSpace G.carrier]
-    (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
-    ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v →
-      ∃ ε₀ > (0 : ℝ),
-      ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
-        {D : DomainSeq S e he R} {n : ℕ} (hn : n + 1 ≤ S.k) {V : Data G S} {ε₁ : ℝ},
-        D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ →
-        MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃ → ε₁ ≤ ε₀ →
-        ∀ A : D.StepFluct hG n hn,
-          fderiv ℝ (fderiv ℝ
-              (D.stepActionChange hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1)) 0 A A =
-            D.stepGaussForm hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V A := by
-  sorry
-
-/-- **The Taylor polynomial of degree two of `E(1; ·)` at `0` is `½ ⟨A, C^*Δ^{(n)}C A⟩`** (Core, the
-proof of `lem:remainder-local`(i): `T₂E_g = -½ ⟨A, C^*Δ^{(n)}C A⟩`, with `E_g = -g⁻² E(g; ·)`): for
-a connected `G` and `L ≥ 28` there is a block size `M_c` such that for the logarithm radius `r_G`
-and the numbers `a^v_0, a^v_1, B₃` of `thm:minimiser` there is a bound `ε₀ > 0` on `ε₁` with the
-following property.  In the setting of a step of the order `n` with `ε₁ ≤ ε₀`, in which
-`thm:minimiser` holds for the old sequence, and for the mean rule,
-`DE(1; 0) A + ½ D²E(1; 0)(A, A) = ½ ⟨A, C^*Δ^{(n)}C A⟩` for every real `A`.
-
-The part of the first order vanishes (`exists_fderiv_stepActionChange_one_zero`), and the part of
-the second order is the form of the unit lattice
-(`exists_fderiv_fderiv_stepActionChange_one_zero`). -/
-theorem exists_taylor_two_stepActionChange [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ}
-    (hL : 28 ≤ L) :
-    ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v →
-      ∃ ε₀ > (0 : ℝ),
-      ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
-        {D : DomainSeq S e he R} {n : ℕ} (hn : n + 1 ≤ S.k) {V : Data G S} {ε₁ : ℝ},
-        D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ →
-        MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃ → ε₁ ≤ ε₀ →
-        ∀ A : D.StepFluct hG n hn,
-          fderiv ℝ (D.stepActionChange hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1) 0 A +
-              (2 : ℝ)⁻¹ * fderiv ℝ (fderiv ℝ
-                (D.stepActionChange hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1)) 0 A A =
-            D.stepGaussForm hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V A / 2 := by
-  obtain ⟨M₁, h₁⟩ := exists_fderiv_stepActionChange_one_zero hG hL
-  obtain ⟨M₂, h₂⟩ := exists_fderiv_fderiv_stepActionChange_one_zero hG hL
-  refine ⟨max M₁ M₂, fun {r} hr a₀v a₁v B₃ ha₀ ha₁ ↦ ?_⟩
-  obtain ⟨ε₁', hε₁', h₁⟩ := h₁ hr a₀v a₁v B₃ ha₀ ha₁
-  obtain ⟨ε₂, hε₂, h₂⟩ := h₂ hr a₀v a₁v B₃ ha₀ ha₁
-  refine ⟨min ε₁' ε₂, lt_min hε₁' hε₂, fun {S} hSL {e he R} _ {D n} hn {V ε₁} hset hold hε A ↦ ?_⟩
-  rw [h₁ hSL hn (hset.mono_blockSize (le_max_left _ _)) hold (hε.trans (min_le_left _ _)),
-    h₂ hSL hn (hset.mono_blockSize (le_max_right _ _)) hold (hε.trans (min_le_right _ _)) A,
-    zero_apply, zero_add, inv_mul_eq_div]
 
 end DomainSeq
 

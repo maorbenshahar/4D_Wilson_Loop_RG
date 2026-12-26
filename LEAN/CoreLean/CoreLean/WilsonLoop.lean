@@ -1527,6 +1527,7 @@ public import CoreLean.WilsonLoop.Core.StencilBlochVertices
 public import CoreLean.WilsonLoop.Core.StencilSymbol
 public import CoreLean.WilsonLoop.Core.StepActionChange
 public import CoreLean.WilsonLoop.Core.StepActionChangeAnalytic
+public import CoreLean.WilsonLoop.Core.StepActionChangeTaylor
 public import CoreLean.WilsonLoop.Core.StepBackground
 public import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
 public import CoreLean.WilsonLoop.Core.StepBeta
