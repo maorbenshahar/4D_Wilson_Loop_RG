@@ -408,7 +408,7 @@ for the clauses not yet formalised):
   (`b.stepRadius`) about the real configurations `(U, o)` of the step, with their outer variables
   (`CoreTerm.stepNbhdPoints`; the first two are separate clauses: the pair of a background with
   its current lies in `𝒮_k(U)` only on the terms without large-field regions and for `γ` small,
-  `ParameterConstants.TubeSetting.exists_ofCurrent_mem_stepNbhd`, and the reference data only
+  `ParameterConstants.ChainRunSetting.exists_ofCurrent_mem_stepNbhd`, and the reference data only
   for a positive radius, `CoreTerm.trivial_mem_stepNbhdPoints`), and on the term without
   large-field regions the groups of the deviation species satisfy `eq:sup-clause`:
   `Σ_{W ∋ 𝔫} e^{θ(W) + λ_c ν σ(W) + ν_e ext(W)} ‖Y_W‖_{(k)} ≤ C_c ρ_k` (`b.supBound`), and the

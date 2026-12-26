@@ -65,11 +65,9 @@ history `x_k = g_k⁻²` of the running couplings (`RunFamily.chainRun`), on the
 order `k ≤ K - j_q` on the torus of the theorem at the level `q` (`levelTubeSetting`), for
 `m_T + q ≥ 1`.  The torus admits the step `k` (`ParameterConstants.admits_levelTubeSetting`, [WL]
 `lem:infinite-volume`), and the run data carry the numbers `M_c = L^{eMc}` and `O` which the
-construction records (`RGConstruction.IsWLConstruction.hasPreCouplingNumbers`). -/
-def levelChainRunSetting {eMc : ℕ} {O : OldTestsConstants}
-    (hO : ∀ S : w.PC.TubeSetting, (w.runFamily.runData S).HasPreCouplingNumbers P.K eMc O)
-    (K q mT k : ℕ) (hk : k + w.rg.stoppingIndex gbar q ≤ K) (hmq : 1 ≤ mT + q) :
-    w.PC.ChainRunSetting G P eMc O where
+construction records (`ZeroCouplingSetting.WLConstruction.hasPreCouplingNumbers`). -/
+def levelChainRunSetting (K q mT k : ℕ) (hk : k + w.rg.stoppingIndex gbar q ≤ K)
+    (hmq : 1 ≤ mT + q) : w.PC.ChainRunSetting G P w.eMc w.O where
   tube := tube hg (w.le_γ₀ hle)
   K := K
   run := w.runFamily.chainRun _ K (w.flowCoeff hg hle K) (w.rg.invSq K gbar)
@@ -78,51 +76,49 @@ def levelChainRunSetting {eMc : ℕ} {O : OldTestsConstants}
   admits := ParameterConstants.admits_levelTubeSetting _ hmq
   isHistory := isHistory_levelTubeSetting hk
   isStepNumbers := isStepNumbers_levelTubeSetting hk
-  hasPreCouplingNumbers := hO _
+  hasPreCouplingNumbers := w.hasPreCouplingNumbers _
   hasRegularHistories := w.isWLConstruction.isWLRun.hasRegularHistories _
   isOperationNumbers := isOperationNumbers_levelTubeSetting hk hmq
 
-variable {w hg hle} {eMc : ℕ} {O : OldTestsConstants}
-  {hO : ∀ S : w.PC.TubeSetting, (w.runFamily.runData S).HasPreCouplingNumbers P.K eMc O}
-  {K q mT k : ℕ} {hk : k + w.rg.stoppingIndex gbar q ≤ K} {hmq : 1 ≤ mT + q}
+variable {w hg hle} {K q mT k : ℕ} {hk : k + w.rg.stoppingIndex gbar q ≤ K} {hmq : 1 ≤ mT + q}
 
 @[simp]
 theorem levelChainRunSetting_setting :
-    (w.levelChainRunSetting hg hle hO K q mT k hk hmq).setting =
+    (w.levelChainRunSetting hg hle K q mT k hk hmq).setting =
       w.levelTubeSetting hg hle K q mT k hk :=
   rfl
 
 @[simp]
 theorem levelChainRunSetting_run :
-    (w.levelChainRunSetting hg hle hO K q mT k hk hmq).run =
+    (w.levelChainRunSetting hg hle K q mT k hk hmq).run =
       w.runFamily.chainRun _ K (w.flowCoeff hg hle K) (w.rg.invSq K gbar) :=
   rfl
 
 /-- **The run of the target is along a flow** (`historyCoeff_flowCoeff_eq_zero`). -/
-theorem isFlow_levelChainRunSetting : (w.levelChainRunSetting hg hle hO K q mT k hk hmq).IsFlow :=
+theorem isFlow_levelChainRunSetting : (w.levelChainRunSetting hg hle K q mT k hk hmq).IsFlow :=
   fun _ hj ↦ historyCoeff_flowCoeff_eq_zero (hg := hg) (hle := hle) (lt_of_lt_of_le hj (by
     change k ≤ K
     omega))
 
 /-- **`q` is a level of the torus of the run** for `m_T + q ≥ 1` ([WL] `sec:results`). -/
 theorem isLevel_levelChainRunSetting :
-    (w.levelChainRunSetting hg hle hO K q mT k hk hmq).setting.IsLevel q :=
+    (w.levelChainRunSetting hg hle K q mT k hk hmq).setting.IsLevel q :=
   ParameterConstants.isLevel_levelTubeSetting (w.stoppingIndex_eq ▸ hk) hmq
 
 /-- **The stopping index of the construction is that of [WL] `def:stopping-index` for the tube of
 the run** (`IsWLConstruction.stoppingIndex_eq`, `ConstructionConstants.tube_toStoppingData`). -/
 theorem stoppingIndex_levelChainRunSetting :
-    w.rg.stoppingIndex (w.levelChainRunSetting hg hle hO K q mT k hk hmq).gbar q =
-      (w.PC.stoppingDataOf (w.levelChainRunSetting hg hle hO K q mT k hk hmq).setting.tube
-        ).stoppingIndex (w.levelChainRunSetting hg hle hO K q mT k hk hmq).gbar q := by
+    w.rg.stoppingIndex (w.levelChainRunSetting hg hle K q mT k hk hmq).gbar q =
+      (w.PC.stoppingDataOf (w.levelChainRunSetting hg hle K q mT k hk hmq).setting.tube
+        ).stoppingIndex (w.levelChainRunSetting hg hle K q mT k hk hmq).gbar q := by
   rw [w.stoppingIndex_eq]
   rfl
 
 /-- **The order of the run is at most the stopping step** `K' = K - j_q`. -/
-theorem k_le_levelChainRunSetting :
-    (w.levelChainRunSetting hg hle hO K q mT k hk hmq).k ≤
-      (w.levelChainRunSetting hg hle hO K q mT k hk hmq).setting.K -
-        w.rg.stoppingIndex (w.levelChainRunSetting hg hle hO K q mT k hk hmq).gbar q := by
+theorem levelChainRunSetting_k_le_sub_stoppingIndex :
+    (w.levelChainRunSetting hg hle K q mT k hk hmq).k ≤
+      (w.levelChainRunSetting hg hle K q mT k hk hmq).setting.K -
+        w.rg.stoppingIndex (w.levelChainRunSetting hg hle K q mT k hk hmq).gbar q := by
   change k ≤ K - w.rg.stoppingIndex gbar q
   omega
 
@@ -156,8 +152,8 @@ theorem exists_isEnsembleDressedAt_levelChainRunSetting (C : PreCouplingConstant
         (hO : ∀ S, (𝔇.runData S).HasPreCouplingNumbers P.K eMc O) {gbar : ℝ} (hg : 0 < gbar)
         (hle : gbar ≤ rg.constants.γ₀) (K q mT k : ℕ) (hk : k + rg.stoppingIndex gbar q ≤ K)
         (hmq : 1 ≤ mT + q),
-      let Z := (⟨_, βc, 𝔇, rg, h, γs', hγs'⟩ : P.WLConstruction T).levelChainRunSetting hg hle hO
-        K q mT k hk hmq
+      let Z := (⟨_, βc, 𝔇, rg, h, γs', hγs', eMc, O, hO⟩ : P.WLConstruction T).levelChainRunSetting
+        hg hle K q mT k hk hmq
       ∀ E : Ensemble (Z.setting.cubeSystem.cellNum (K - q)) G, E.Admissible Λstar →
       γs E.repConst ^ (-2 : ℤ) ≤
         Z.setting.tube.stoppingCouplingInvSq (rg.stoppingIndex gbar q) →
@@ -171,11 +167,10 @@ theorem exists_isEnsembleDressedAt_levelChainRunSetting (C : PreCouplingConstant
   refine ⟨γs, c, hmono, ?_⟩
   filter_upwards [hc] with γ hc hγ T βc 𝔇 rg h γs' hγs' hO gbar hg hle K q mT k hk hmq
   intro Z E hE hγq hloop hκ hG n hn
-  let w : P.WLConstruction T := ⟨_, βc, 𝔇, rg, h, γs', hγs'⟩
+  let w : P.WLConstruction T := ⟨_, βc, 𝔇, rg, h, γs', hγs', eMc, O, hO⟩
   exact hc hγ rg Z isFlow_levelChainRunSetting q isLevel_levelChainRunSetting
-    (stoppingIndex_levelChainRunSetting (w := w) (hg := hg) (hle := hle) (hO := hO) (hk := hk)
-      (hmq := hmq))
-    k_le_levelChainRunSetting E hE hγq hloop hκ hG n hn
+    (stoppingIndex_levelChainRunSetting (w := w) (hg := hg) (hle := hle) (hk := hk) (hmq := hmq))
+    levelChainRunSetting_k_le_sub_stoppingIndex E hE hγq hloop hκ hG n hn
 
 end ZeroCouplingSetting.WLConstruction
 

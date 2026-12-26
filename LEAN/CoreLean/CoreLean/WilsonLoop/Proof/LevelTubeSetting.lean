@@ -103,7 +103,9 @@ variable {PC} in
 `q ≥ 0` with `m_𝕋 + q ≥ 1`", so that a period consists of `2 L^{m_𝕋 + q} ≥ 2L` bonds of `𝕋_q`):
 the lattice `𝕋_q`, of the order `K - q`, has `2 L^{m_𝕋' + k - (K - q)}` sites per side, for the
 side `2 L^{m_𝕋'}` of the lattice of the order `k` (`TubeSetting.mT`), so that `m_𝕋 + q ≥ 1` reads
-`K - q < m_𝕋' + k` (also under the truncated subtraction: for `q ≥ K` both hold). -/
+`K - q < m_𝕋' + k`.  Under the truncated subtraction the two agree when `m_𝕋' + k ≥ 1`, in
+particular on every torus which admits a step (`TubeSetting.Admits`); for `q > K` and
+`m_𝕋' + k = 0` the level `m_𝕋 + q = q - K ≥ 1` is not one here. -/
 def TubeSetting.IsLevel (S : PC.TubeSetting) (q : ℕ) : Prop :=
   S.K - q < S.mT + S.k
 

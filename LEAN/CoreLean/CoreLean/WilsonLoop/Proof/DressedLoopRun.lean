@@ -625,8 +625,8 @@ first kind, upper bounds on `ḡ`, are met by `ḡ ≤ γ` (`eq:tube-class`, `Tu
 that the threshold `γ₀` of [WL] `thm:main` is the eventuality in `γ`.  The constants of the
 construction are here `C` (stages 0 to 6 before `γ`), the setting `P` of the zero coupling, the
 block size `M_c = L^{eMc}` and the numbers `O` of `lem:old-tests` (stage 3 and the numbers of the
-Core), which the run data of the construction record (`RGConstruction.IsWLConstruction`,
-`hasPreCouplingNumbers`).
+Core), which the run data of the construction record
+(`ZeroCouplingSetting.WLConstruction.hasPreCouplingNumbers`).
 
 **The chain runs are those of the construction.**  The chain run carries these numbers with the
 hypotheses of the Core on them (`ParameterConstants.ChainRunSetting`:
@@ -645,12 +645,11 @@ for the torus of the run of a level `q` and `k ≤ K - j_q` this follows from th
 (`TubeSetting.admits_of_add_stoppingIndex_le`, [WL] `lem:infinite-volume`: "`𝕋` admits the steps
 up to `K'`").
 
-**Wiring.**  The constants `C` of `ZeroCouplingSetting.ExistsWLConstruction` are chosen before `γ`,
-as here, and its bound `γ_♯` after `C` and before `γ`, so that the construction can take the bound
-given here for its level threshold (`ZeroCouplingSetting.WLConstruction.γsharp`).  One comparison
-remains: the `M_c` and `O` of the construction are recorded for each `γ`
-(`IsWLConstruction.hasPreCouplingNumbers`), so the proof of the construction has to choose them
-before `γ` (as `PreCouplingConstants.eventually_exists_isWLRun` does). -/
+**Wiring.**  `ZeroCouplingSetting.ExistsWLConstruction` chooses the constants `C`, the numbers
+`M_c` and `O` of the run data and then the bound `γ_♯` of the level threshold before `γ`, as here,
+so that the construction can take the bound given here for its level threshold
+(`ZeroCouplingSetting.WLConstruction.γsharp`), and this statement applies to its run
+(`ZeroCouplingSetting.WLConstruction.exists_isEnsembleDressedAt_levelChainRunSetting`). -/
 theorem exists_isEnsembleDressedAt_succ [NeZero L] (C : PreCouplingConstants L)
     (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Λstar : ℝ) (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :

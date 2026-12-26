@@ -54,8 +54,13 @@ structure StoppingCouplingBound where
 
 namespace StoppingCouplingBound
 
-instance : CoeFun StoppingCouplingBound fun _ ↦ ℝ → ℝ :=
-  ⟨toFun⟩
+instance : FunLike StoppingCouplingBound ℝ ℝ where
+  coe := toFun
+  coe_injective γs γs' h := by
+    obtain ⟨f, _, _⟩ := γs
+    obtain ⟨f', _, _⟩ := γs'
+    obtain rfl : f = f' := h
+    rfl
 
 variable (γs : StoppingCouplingBound)
 
@@ -69,11 +74,8 @@ theorem coe_mk (f : ℝ → ℝ) (hpos : ∀ c, 0 ≤ c → 0 < f c) (hanti : An
   rfl
 
 @[ext]
-theorem ext {γs γs' : StoppingCouplingBound} (h : ∀ c, γs c = γs' c) : γs = γs' := by
-  obtain ⟨f, _, _⟩ := γs
-  obtain ⟨f', _, _⟩ := γs'
-  obtain rfl : f = f' := funext h
-  rfl
+theorem ext {γs γs' : StoppingCouplingBound} (h : ∀ c, γs c = γs' c) : γs = γs' :=
+  DFunLike.ext _ _ h
 
 /-- `γ_♯(c) > 0` for `c ≥ 0`. -/
 theorem pos {c : ℝ} (hc : 0 ≤ c) : 0 < γs c :=

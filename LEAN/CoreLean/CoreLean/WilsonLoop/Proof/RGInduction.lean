@@ -250,8 +250,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- (clause (i)).  On the run of the target `(K, ḡ)` on the torus of the theorem at a level `q`
   -- (`WLConstruction.levelChainRunSetting`, a chain run of the construction with its `M_c` and `O`,
   -- whose torus admits the steps up to `K - j_q` by `TubeSetting.admits_of_add_stoppingIndex_le`,
-  -- [WL] `lem:infinite-volume`), with the constants `C` chosen before `γ`: its proof has to choose
-  -- `C`, `M_c` and `O` before `γ` (as `PreCouplingConstants.eventually_exists_isWLRun` does).
+  -- [WL] `lem:infinite-volume`), with the constants `C`, `M_c` and `O` which `ExistsWLConstruction`
+  -- chooses before `γ` (as `PreCouplingConstants.eventually_exists_isWLRun` does).
   have _ := @ZeroCouplingSetting.WLConstruction.exists_isEnsembleDressedAt_levelChainRunSetting
   -- For the tube of the target, its hypothesis `γ_q ≤ γ_♯(c_𝒞)` holds at every level
   -- `q ≥ q_♯(c_𝒞, ḡ)` (`eq:level-threshold-consequence`), with the `b`, `C_W` of the statement,

@@ -40,10 +40,10 @@ of a tube as named theorems, derives the bound of the current from them with `le
 * `ParameterConstants.ChainRunSetting.exists_ofCurrent_mem_stepNbhd`: **[WL]
   `sec:carried-complex`(b)**, the pair of the background with its current lies in `𝒮_n(U_n)` for
   small `γ`.
-* `ParameterConstants.ChainRunSetting.eventually_forall_ref`: a property of small couplings holds
+* `PreCouplingConstants.eventually_forall_chainRunSetting_ref`: a property of small couplings holds
   at the reference couplings of every chain run of the constants `C` at `γ`, for small `γ`.
-* `ParameterConstants.p₀_add_cascadeExponent_add_one_lt_q₀`,
-  `PreCouplingConstants.p₀_add_cascadeExponent_add_one_lt_q₀`: [WL]'s `p₀ + 3r < q₀`
+* `PreCouplingConstants.p₀_add_cascadeExponent_add_one_lt_q₀`,
+  `ParameterConstants.p₀_add_cascadeExponent_add_one_lt_q₀`: [WL]'s `p₀ + 3r < q₀`
   (`app:constants`) gives the Core's `p₀ + r_F + 1 < q₀` (`prop:chain-membership`(i)).
 
 ## Implementation notes
@@ -67,9 +67,10 @@ of a tube as named theorems, derives the bound of the current from them with `le
   everything before it").  The statements are over the constants `C : PreCouplingConstants L` and
   hold for all small `γ` (`∀ᶠ γ in 𝓝[>] 0`), on the chain runs of the constants `C` at `γ`; the
   reference couplings of their tubes are at most `ḡ ≤ γ` (`Tube.ref_le_gamma`,
-  `ChainRunSetting.eventually_forall_ref`).  The thresholds read `C`, `P`, `M_c`, `O` and the
-  constants of the radius only, and not `γ`: the exponent and the coefficient of `ε̄_n` are those
-  of `C` (`PreCouplingConstants.cascadeExponent`, `PreCouplingConstants.cascadeCoeff`).
+  `PreCouplingConstants.eventually_forall_chainRunSetting_ref`).  The thresholds read `C`, `P`,
+  `M_c`, `O` and the constants of the radius only, and not `γ`: the exponent and the coefficient
+  of `ε̄_n` are those of `C` (`PreCouplingConstants.cascadeExponent`,
+  `PreCouplingConstants.cascadeCoeff`).
 * **The terms with large-field regions.**  [WL] states (b) on the term without large-field regions
   only, and there it is what puts the pair of the background in the space of the step.  On the
   other terms [WL] (`sec:old-regions`, "The points of the constructions") reads the space of the
@@ -113,27 +114,32 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 /-! ### The exponents -/
 
-/-- **[WL]'s exponent condition gives the Core's** for the bound `ε̄_n` of the backgrounds: at
-stage 0 of [WL] `app:constants`, `p₀ + 3r < q₀` (`ConstructionExponents.IsStageZero`), so that
+/-- **[WL]'s exponent condition gives the Core's** for the bound `ε̄_n` of the backgrounds, for the
+constants chosen before `γ`: at stage 0 of [WL] `app:constants`, `p₀ + 3r < q₀`
+(`ConstructionExponents.IsStageZero`), so that
 `p₀ + r_F + 1 < q₀` with `r_F = r log 4 / log L < 2r` for `L ≥ 3`: the condition of the proof of
 Core `prop:chain-membership`(i), under which `ε̄_n / α_{0,n} → 0` (`prop:membership-background`). -/
-theorem ParameterConstants.p₀_add_cascadeExponent_add_one_lt_q₀ {L : ℕ}
-    (PC : ParameterConstants L) (hPC : PC.toConstructionExponents.IsStageZero) :
-    PC.p₀ + PC.admissibleConstants.cascadeExponent L + 1 < PC.q₀ := by
-  have hF := PC.admissibleConstants.cascadeExponent_lt_two_mul PC.three_le_L
-  have hr : (2 : ℝ) ≤ PC.r := by exact_mod_cast PC.two_le_r
-  have := hPC.p₀_add_three_mul_r_lt
-  change _ < 2 * (PC.r : ℝ) at hF
-  linarith
-
-/-- **[WL]'s exponent condition gives the Core's**, for the constants chosen before `γ`: the
-exponent `r_F` does not depend on `γ` (`PreCouplingConstants.admissibleConstants_cascadeExponent`),
-so that `ParameterConstants.p₀_add_cascadeExponent_add_one_lt_q₀` at any small `γ` gives it. -/
 theorem PreCouplingConstants.p₀_add_cascadeExponent_add_one_lt_q₀ {L : ℕ}
     (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero) :
-    C.p₀ + C.cascadeExponent + 1 < C.q₀ :=
-  let ⟨_, hγ⟩ := C.eventually_isSmallCoupling.exists
-  (C.toParameterConstants _ hγ).p₀_add_cascadeExponent_add_one_lt_q₀ hC
+    C.p₀ + C.cascadeExponent + 1 < C.q₀ := by
+  have hL : (3 : ℝ) ≤ L := by exact_mod_cast C.three_le_L
+  have hr : (2 : ℝ) ≤ C.r := by exact_mod_cast C.two_le_r
+  -- `r_F = r log 4 / log L < 2 r`, since `4 < L²`
+  have h4 : Real.log 4 < 2 * Real.log L := by
+    rw [← Nat.cast_ofNat (R := ℝ) (n := 2), ← Real.log_pow]
+    exact Real.log_lt_log (by norm_num) (by nlinarith)
+  have hF : C.cascadeExponent < 2 * C.r := by
+    rw [cascadeExponent, div_lt_iff₀ (Real.log_pos (by linarith))]
+    nlinarith
+  linarith [hC.p₀_add_three_mul_r_lt]
+
+/-- **[WL]'s exponent condition gives the Core's**, after the choice of `γ`: the exponent `r_F`
+of the constants at `γ` is that of the constants before `γ`
+(`PreCouplingConstants.admissibleConstants_cascadeExponent`). -/
+theorem ParameterConstants.p₀_add_cascadeExponent_add_one_lt_q₀ {L : ℕ}
+    (PC : ParameterConstants L) (hPC : PC.toConstructionExponents.IsStageZero) :
+    PC.p₀ + PC.admissibleConstants.cascadeExponent L + 1 < PC.q₀ :=
+  PC.toPreCouplingConstants.p₀_add_cascadeExponent_add_one_lt_q₀ hPC
 
 namespace ParameterConstants.ChainRunSetting
 
@@ -154,15 +160,15 @@ term of `ϱ^h_n`, `1 ≤ n ≤ k`, without large-field regions, the plaquettes o
 with `ε̄_n = (log ĝ_n⁻²) δ̄_n` (`AdmissibleConstants.cascadeBackgroundThreshold`).  The Core's bound
 is `K_b ε̄_j (a₀/a_j)²` in the layer `j` (`prop:history-regular`(ii); without large-field regions
 `Ω_j` is the torus for `j ≤ n`, so every plaquette lies in the layer `n`); [WL] quotes the smaller
-`2 B₃ ε_n L^{-2n}` of `lem:old-tests`(ii).  The Core's statement holds for every history, not only
-along a flow.
+`2 B₃ ε_n L^{-2n}` of `lem:old-tests`(ii).
 
-**The planned proof** is `prop:history-regular`(ii) as
-`MinimiserConstants.eventually_exists_isHistoryPlaquetteConstants` (`A_j(U) ≤ B₃ ε̄_j +
-(5 C₃₄ + 5) ε_j ≤ K_b ε̄_j`, in the same norm and units, branch
-`wl/history-plaquette-constants`), with a bridge from a field of a term of the run to an instance
-of `HistoryNumbers.ForallHistories`, and `NoLargeFields`, under which every site is of the scale
-`n`.
+**The planned proof.**  The statement holds for every `M_c`, without `ConnectedSpace` and without
+`L ≥ 28`, so it is not to be proved through
+`MinimiserConstants.eventually_exists_isHistoryPlaquetteConstants` (`prop:history-regular`(ii)),
+which gives `M_c` beyond a threshold only and needs both.  Without
+large-field regions every plaquette lies in the top layer, where the bound of the step at the top
+layer applies (`MinimiserConstants.eventually_stepTopLayer`, for every `M_c` and every
+`c_h ≤ c₈`); it gives [WL]'s stronger `2 B₃ ε_n`.
 
 **The order of the choices** ([WL] `app:constants`): `K_b = 3 B₃ + 5 C₃₄ + 5` depends on `B₃` of `P`
 and on the numbers of `prop:history-regular`(ii) chosen for `M_c` and `O`, which come before `γ`, so
@@ -184,7 +190,8 @@ theorem exists_plaq_backgroundConfig_le [NeZero L] (C : PreCouplingConstants L)
 /-- **A property of all small couplings holds at the reference couplings of every chain run of the
 constants `C` at `γ`, for all small `γ`** (`Tube.eventually_forall_ref`): the reference couplings
 `ĝ_n` of a tube of the class of `C` at `γ` lie in `(0, γ]`. -/
-theorem eventually_forall_ref (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L)
+theorem _root_.CoreLean.WilsonLoop.PreCouplingConstants.eventually_forall_chainRunSetting_ref
+    (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L)
     (eMc : ℕ) (O : OldTestsConstants) {Q : ℝ → Prop} (hQ : ∀ᶠ g in 𝓝[>] (0 : ℝ), Q g) :
     ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
       (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O) (n : ℕ),
@@ -220,7 +227,7 @@ theorem exists_isStationary_background [NeZero L] (C : PreCouplingConstants L)
       (hG : G.LieInput),
         IsStationary z.term.label.toDomainSeq z.term.label.supportPlus hG
           (z.term.background z.y) := by
-  filter_upwards [eventually_forall_ref C P eMc O
+  filter_upwards [C.eventually_forall_chainRunSetting_ref P eMc O
     ((tendsto_couplingThreshold (C.cascadeCoeff * C.A₀) (C.p₀ + C.cascadeExponent)).eventually
       (gt_mem_nhds P.K.a₁v_pos))] with γ hsmall hγ Z z _
   refine z.isStationary_background ?_
@@ -264,7 +271,7 @@ theorem exists_current_backgroundConfig_le [NeZero L] (C : PreCouplingConstants 
   obtain ⟨B, hB, hplaq⟩ := exists_plaq_backgroundConfig_le C P eMc O
   obtain ⟨c, CJ, hc, hCJ, hJ⟩ := exists_criticalCurrentBound hG C.three_le_L
   -- for small couplings `ε_p = B ε̄_n ≤ c_b`
-  have hsmall := eventually_forall_ref C P eMc O
+  have hsmall := C.eventually_forall_chainRunSetting_ref P eMc O
     ((((tendsto_couplingThreshold (C.cascadeCoeff * C.A₀)
       (C.p₀ + C.cascadeExponent + 1)).const_mul B).eventually
         (ge_mem_nhds (by rwa [mul_zero]))))
@@ -375,7 +382,7 @@ theorem exists_ofCurrent_mem_stepNbhd [NeZero L] (C : PreCouplingConstants L)
   have hq₁ := hq₀.trans_le hC.q₀_le_q₁
   -- for small couplings `B ε̄ < c_F 𝖺` and `C_b ε̄ < 𝖺`
   set c := C.cascadeCoeff * C.A₀
-  have hsmall := eventually_forall_ref C P eMc O
+  have hsmall := C.eventually_forall_chainRunSetting_ref P eMc O
     ((eventually_couplingThreshold_lt_stepRadius (B * c) (mul_pos hcF hcf) C.Cα₀_pos C.Cα₁_pos
       hq₀ hq₁).and
       (eventually_couplingThreshold_lt_stepRadius (Cb * c) hcf C.Cα₀_pos C.Cα₁_pos hq₀ hq₁))
