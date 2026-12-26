@@ -95,7 +95,11 @@ end StoppingCouplingBound
 blocking factor `L`: those of the stopping index, the constant `b` of the lower bound of the
 window, the bound `γ₀` on the coupling, and the bound `γ_♯(c)` on the coupling `γ_q` of the
 stopping scale which collects the requirements on the representations ([WL] `sec:cauchy-proof`,
-before `eq:level-threshold`). -/
+before `eq:level-threshold`).
+
+The bound `γ_♯` is held by the three fields `γsharp`, `γsharp_pos`, `γsharp_anti`, bundled by
+`Parameters.stoppingCouplingBound`.  The structure enters the statement of the main theorem, so
+their replacement by one field of type `StoppingCouplingBound` is left to a change of its own. -/
 structure Parameters (L : ℕ) extends StoppingData L where
   /-- The bound `γ₀` on the coupling `ḡ`. -/
   γ₀ : ℝ

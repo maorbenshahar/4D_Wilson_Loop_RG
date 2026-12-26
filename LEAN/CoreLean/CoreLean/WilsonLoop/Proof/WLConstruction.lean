@@ -62,9 +62,10 @@ properties.  The predicate is stated relative to
   [WL] `thm:coupling-flow`.
 * `RGConstruction.IsWLConstruction.couplingFlow`: **[WL] `thm:coupling-flow`** for it.
 * `RGConstruction.IsWLConstruction.runningCoupling_eq_of_runningCoupling_zero_eq`,
-  `RGConstruction.IsWLConstruction.stepFactor_eq_of_runningCoupling_eq`: the uniqueness which the
-  source implies: the bare coupling determines the running couplings, and these determine the step
-  factors on the loops of the chain.
+  `RGConstruction.IsWLConstruction.stepFactor_eq_of_runningCoupling_eq`,
+  `RGConstruction.IsWLConstruction.stepFactor_eq_of_constants_eq_of_runningCoupling_eq`: the
+  uniqueness which the source implies: the bare coupling determines the running couplings, and
+  these determine the step factors on the loops of the chain.
 * `FlowData.isWLConstruction_rgConstructionOfSteps`: a reduction: the RG construction of step
   coefficients of a `FlowData` with the coefficients `β_{k+1} + β^c_{k+1}`, whose runs have the
   exact factorisation of `thm:flat-part`, is a construction of [WL].
@@ -482,6 +483,19 @@ theorem stepFactor_eq_of_runningCoupling_eq {rg' : RGConstruction G L}
   rw [hx]
   exact (h'.hasRunRecoveredStepFactorsAt gbar hg hle Λstar hΛ hL K q n C π hCΛ hq' hC' j
     (hs ▸ hj)).symm
+
+/-- **The running couplings determine the step factors**, for two constructions of [WL] with the
+same constants (`stepFactor_eq_of_runningCoupling_eq`): their level thresholds `q_♯(c_π, ḡ)`
+agree. -/
+theorem stepFactor_eq_of_constants_eq_of_runningCoupling_eq {rg' : RGConstruction G L}
+    (h' : rg'.IsWLConstruction PC T P βc 𝔇) (hc : rg.constants = rg'.constants) {Λstar : ℝ}
+    (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) {K q n : ℕ} [NeZero n] {C : Loop n}
+    {π : Irrep G} (hCΛ : C.ChordArcLE Λstar) (hq : rg.constants.qsharp π.repConst gbar ≤ q)
+    (hrun : rg.runningCoupling K gbar = rg'.runningCoupling K gbar)
+    (hC : rg.IsChainLoopAt (tube hg hle) K q n) {j : ℕ}
+    (hj : j < K - rg.stoppingIndex gbar q) :
+    rg.stepFactor K q gbar j C π = rg'.stepFactor K q gbar j C π :=
+  h.stepFactor_eq_of_runningCoupling_eq hg hle h' hΛ hL hCΛ hq (hc ▸ hq) hrun hC hj
 
 /-- **The steps of the loops of the theorem have tube settings** ([WL] `lem:infinite-volume`: "`𝕋`
 admits the steps up to `K'`"): for a loop of the lattice of the level `q` of the torus of side

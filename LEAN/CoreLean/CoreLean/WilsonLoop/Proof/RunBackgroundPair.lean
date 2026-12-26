@@ -122,16 +122,8 @@ Core `prop:chain-membership`(i), under which `ε̄_n / α_{0,n} → 0` (`prop:me
 theorem PreCouplingConstants.p₀_add_cascadeExponent_add_one_lt_q₀ {L : ℕ}
     (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero) :
     C.p₀ + C.cascadeExponent + 1 < C.q₀ := by
-  have hL : (3 : ℝ) ≤ L := by exact_mod_cast C.three_le_L
   have hr : (2 : ℝ) ≤ C.r := by exact_mod_cast C.two_le_r
-  -- `r_F = r log 4 / log L < 2 r`, since `4 < L²`
-  have h4 : Real.log 4 < 2 * Real.log L := by
-    rw [← Nat.cast_ofNat (R := ℝ) (n := 2), ← Real.log_pow]
-    exact Real.log_lt_log (by norm_num) (by nlinarith)
-  have hF : C.cascadeExponent < 2 * C.r := by
-    rw [cascadeExponent, div_lt_iff₀ (Real.log_pos (by linarith))]
-    nlinarith
-  linarith [hC.p₀_add_three_mul_r_lt]
+  linarith [hC.p₀_add_three_mul_r_lt, C.cascadeExponent_lt_two_mul]
 
 /-- **[WL]'s exponent condition gives the Core's**, after the choice of `γ`: the exponent `r_F`
 of the constants at `γ` is that of the constants before `γ`
@@ -140,6 +132,24 @@ theorem ParameterConstants.p₀_add_cascadeExponent_add_one_lt_q₀ {L : ℕ}
     (PC : ParameterConstants L) (hPC : PC.toConstructionExponents.IsStageZero) :
     PC.p₀ + PC.admissibleConstants.cascadeExponent L + 1 < PC.q₀ :=
   PC.toPreCouplingConstants.p₀_add_cascadeExponent_add_one_lt_q₀ hPC
+
+namespace PreCouplingConstants
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {L : ℕ}
+
+/-- **A property of all small couplings holds at the reference couplings of every chain run of the
+constants `C` at `γ`, for all small `γ`** (`Tube.eventually_forall_ref`): the reference couplings
+`ĝ_n` of a tube of the class of `C` at `γ` lie in `(0, γ]`. -/
+theorem eventually_forall_chainRunSetting_ref
+    (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L)
+    (eMc : ℕ) (O : OldTestsConstants) {Q : ℝ → Prop} (hQ : ∀ᶠ g in 𝓝[>] (0 : ℝ), Q g) :
+    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
+      (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O) (n : ℕ),
+        Q (Z.setting.ref n) := by
+  filter_upwards [Tube.eventually_forall_ref hQ] with γ h hγ Z n
+  exact h (𝔠 := (C.toParameterConstants γ hγ).toTubeClass) le_rfl _ _
+
+end PreCouplingConstants
 
 namespace ParameterConstants.ChainRunSetting
 
@@ -162,13 +172,21 @@ is `K_b ε̄_j (a₀/a_j)²` in the layer `j` (`prop:history-regular`(ii); witho
 `Ω_j` is the torus for `j ≤ n`, so every plaquette lies in the layer `n`); [WL] quotes the smaller
 `2 B₃ ε_n L^{-2n}` of `lem:old-tests`(ii).
 
-**The planned proof.**  The statement holds for every `M_c`, without `ConnectedSpace` and without
-`L ≥ 28`, so it is not to be proved through
-`MinimiserConstants.eventually_exists_isHistoryPlaquetteConstants` (`prop:history-regular`(ii)),
-which gives `M_c` beyond a threshold only and needs both.  Without
-large-field regions every plaquette lies in the top layer, where the bound of the step at the top
-layer applies (`MinimiserConstants.eventually_stepTopLayer`, for every `M_c` and every
-`c_h ≤ c₈`); it gives [WL]'s stronger `2 B₃ ε_n`.
+**The route of the proof, and why it is open.**  The bound of the top layer after a step
+(`MinimiserConstants.eventually_stepTopLayer`, `lem:old-tests`(ii), `2 B₃ ε_{n+1}`, which reads
+`thm:minimiser` at the numbers only and holds for every `M_c` and every `c_h ≤ c₈`) bounds the
+background of a label formed by a *step*.  Without large-field regions every plaquette lies in the
+layer `n`, but the formation of a term of `ϱ^h_n` ends with an operation (the terms of a run are
+those of `𝐑`, `RunData.hasAxialBackground_term_run`), and an operation whose components of the first
+class cover `Z_n` forms a label without large-field regions (`Label.rLabel_Λ_self`) whose data on
+`𝒵^{∼-2}` are not those of the step (`Label.Formation.hasHistory_operation`).  There the Core bounds
+the plaquettes by `lem:join-plaquettes`, inside `prop:history-regular`(ii)
+(`MinimiserConstants.eventually_exists_isHistoryPlaquetteConstants`), which needs a connected
+group, `L ≥ 28`, numbers `K` of `thm:minimiser` beyond some thresholds and `M_c` large in terms
+of `K`; the statement here is for every `M_c` and the numbers of `P`.  The top layer would give the
+bound on the terms whose operations treat no component; the rest needs the quantifiers of the
+statement to be those of `prop:history-regular`(ii) (the block size of the construction is chosen
+large, `PreCouplingConstants.eventually_exists_isWLRun`).
 
 **The order of the choices** ([WL] `app:constants`): `K_b = 3 B₃ + 5 C₃₄ + 5` depends on `B₃` of `P`
 and on the numbers of `prop:history-regular`(ii) chosen for `M_c` and `O`, which come before `γ`, so
@@ -186,18 +204,6 @@ theorem exists_plaq_backgroundConfig_le [NeZero L] (C : PreCouplingConstants L)
               Z.setting.ref z.n *
             (Z.scales.spacing 0 / Z.scales.spacing z.n) ^ 2 := by
   sorry
-
-/-- **A property of all small couplings holds at the reference couplings of every chain run of the
-constants `C` at `γ`, for all small `γ`** (`Tube.eventually_forall_ref`): the reference couplings
-`ĝ_n` of a tube of the class of `C` at `γ` lie in `(0, γ]`. -/
-theorem _root_.CoreLean.WilsonLoop.PreCouplingConstants.eventually_forall_chainRunSetting_ref
-    (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L)
-    (eMc : ℕ) (O : OldTestsConstants) {Q : ℝ → Prop} (hQ : ∀ᶠ g in 𝓝[>] (0 : ℝ), Q g) :
-    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
-      (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O) (n : ℕ),
-        Q (Z.setting.ref n) := by
-  filter_upwards [Tube.eventually_forall_ref hQ] with γ h hγ Z n
-  exact h (𝔠 := (C.toParameterConstants γ hγ).toTubeClass) le_rfl _ _
 
 /-- **The backgrounds of the run are stationary** (Core `def:density`(i), `thm:minimiser`(ii),
 `prop:history-regular`(i), as in `prop:chain-membership`(i); [WL] `sec:carried-complex`(b)): for

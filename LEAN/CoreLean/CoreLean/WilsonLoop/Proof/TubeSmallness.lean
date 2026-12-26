@@ -229,7 +229,7 @@ variable {L : ℕ} (C : PreCouplingConstants L)
 /-- The exponent `r_F = r log 4 / log L` of the factor of the cascade (Core `lem:cascade-factor`,
 `eq:cascade-factor`), which does not depend on `γ`: it is `AdmissibleConstants.cascadeExponent` for
 every `γ` (`admissibleConstants_cascadeExponent`). -/
-def cascadeExponent : ℝ := C.r * Real.log 4 / Real.log L
+def cascadeExponent : ℝ := WilsonLoop.cascadeExponent C.r L
 
 /-- The coefficient `2^{7+r} L²` of the factor of the cascade (Core `lem:cascade-factor`,
 `eq:cascade-factor`), which does not depend on `γ`. -/
@@ -237,8 +237,13 @@ def cascadeCoeff : ℝ := WilsonLoop.cascadeCoeff C.r L
 
 /-- `r_F > 0`. -/
 theorem cascadeExponent_pos : 0 < C.cascadeExponent :=
-  div_pos (mul_pos (Nat.cast_pos.2 (two_pos.trans_le C.two_le_r)) (Real.log_pos (by norm_num)))
-    (Real.log_pos (Nat.one_lt_cast.2 (by have := C.three_le_L; omega)))
+  WilsonLoop.cascadeExponent_pos (Nat.cast_pos.2 (two_pos.trans_le C.two_le_r))
+    (by have := C.three_le_L; omega)
+
+/-- `r_F < 2r`, as `L ≥ 3` (`WilsonLoop.cascadeExponent_lt_two_mul`). -/
+theorem cascadeExponent_lt_two_mul : C.cascadeExponent < 2 * C.r :=
+  WilsonLoop.cascadeExponent_lt_two_mul (Nat.cast_pos.2 (two_pos.trans_le C.two_le_r))
+    C.three_le_L
 
 /-- `2^{7+r} L² ≥ 1`. -/
 theorem one_le_cascadeCoeff : 1 ≤ C.cascadeCoeff :=

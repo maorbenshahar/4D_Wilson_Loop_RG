@@ -432,6 +432,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @RGConstruction.IsWLConstruction.exists_eq_rgConstruction
   have _ := @RGConstruction.IsWLConstruction.invSq_zero_mem_flowSolutions
   have _ := @RGConstruction.IsWLConstruction.stepFactor_eq_of_runningCoupling_eq
+  have _ := @RGConstruction.IsWLConstruction.stepFactor_eq_of_constants_eq_of_runningCoupling_eq
   have _ := @RGConstruction.IsWLConstruction.runningCoupling_eq_of_runningCoupling_zero_eq
   -- the run data of the construction and the bounds of its families (fields of the predicate,
   -- which the graph tools do not follow)
