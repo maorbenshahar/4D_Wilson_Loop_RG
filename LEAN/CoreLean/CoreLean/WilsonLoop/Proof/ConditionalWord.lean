@@ -177,8 +177,8 @@ value is the sum of the values at `V_n = 1` of representatives of their integran
 (`exists_continuousAt_ae_eq_integrand_historyDensity_top`, `sorry`, continuous on the region
 `topReach` which the fluctuations reach, which contains `V_n = 1`, `one_mem_topReach`, `sorry`) and
 one of them to be itself continuous there and positive at `V_n = 1`
-(`hasContinuousPositiveTopTerm_historyDensity`, with the step `sorry`); the others are nonnegative
-(`isPositive_historyDensity`).  There may be several such terms: the
+(`hasContinuousPositiveTopTerm_historyDensity`, with the continuity carried by the step `sorry`);
+the others are nonnegative (`isPositive_historyDensity`).  There may be several such terms: the
 operation gives the label of `ℓ₀` to a term with large fields all of whose components it treats in
 the first class
 (`Proof/TrivialTermValue.lean`), so the hypothesis of uniqueness of `conditionalWord_eq_carriedLoop`
