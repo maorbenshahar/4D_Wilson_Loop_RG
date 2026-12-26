@@ -307,11 +307,11 @@ theorem isBigO_stepActionRemainder_one [ConnectedSpace G.carrier] (hG : G.LieInp
         (fun A : D.StepFluct hG n hn ↦
             D.stepActionRemainder hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1 A) =O[𝓝 0]
           fun A ↦ ‖A‖ ^ 3 := by
-  obtain ⟨M₀, h₀⟩ := exists_stepActionChange_one_zero hG hL
+  obtain ⟨M₀, h₀⟩ := exists_stepActionChange_one_zero hG L
   obtain ⟨M₁, h₁⟩ := exists_analyticAt_stepActionChange hG hL
   obtain ⟨M₂, h₂⟩ := exists_taylor_two_stepActionChange hG hL
   refine ⟨max M₀ (max M₁ M₂), fun {r} hr a₀v a₁v B₃ ha₀ ha₁ ↦ ?_⟩
-  obtain ⟨ε₀, hε₀, h₀⟩ := h₀ hr a₀v a₁v B₃ ha₀ ha₁
+  obtain ⟨ε₀, hε₀, h₀⟩ := h₀ hr a₀v a₁v B₃ ha₁
   obtain ⟨ε₁', hε₁', h₁⟩ := h₁ hr a₀v a₁v B₃ ha₀ ha₁
   obtain ⟨ε₂, hε₂, h₂⟩ := h₂ hr a₀v a₁v B₃ ha₀ ha₁
   refine ⟨min ε₀ (min ε₁' ε₂), lt_min hε₀ (lt_min hε₁' hε₂),
