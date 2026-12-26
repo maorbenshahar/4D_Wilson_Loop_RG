@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopTail
 public import CoreLean.WilsonLoop.Proof.RunBackgroundPair
 public import CoreLean.WilsonLoop.Proof.StepRemainder
 public import CoreLean.WilsonLoop.Proof.ConditionalWord
+public import CoreLean.WilsonLoop.Proof.LevelTubeSetting
 public import CoreLean.WilsonLoop.Core.InitialDensity
 public import CoreLean.WilsonLoop.Core.MovedPairAnalytic
 public import CoreLean.WilsonLoop.Statement
@@ -617,10 +618,16 @@ the chain run carries these numbers with the hypotheses of the Core on them
 `TubeSetting.HasRegularHistories`, `TubeSetting.IsOperationNumbers`), as the run data of the
 construction do (`RunFamily.IsWLRun`).  The estimates of the backgrounds which the step uses (the
 plaquettes, `K_b ≥ B₃`, and the criticality, `δ̄_n ≤ a^v_1`) depend on these numbers, so a
-statement over chain runs with free numbers of `thm:minimiser` and `O` is not available.  The torus
-admits the step `k` (`TubeSetting.Admits`): [WL] forms the densities on such tori only (its
-`def:construction`), and the tori of the loops of `thm:main` admit the steps for `m_T + q ≥ 1`
-(`ParameterConstants.admits_levelTubeSetting`).
+statement over chain runs with free numbers of `thm:minimiser` and `O` is not available.
+
+**The torus and the stopping index.**  As in [WL], `q` is a level of the torus (`sec:results`:
+`m_𝕋 + q ≥ 1`, here `K - q < m_𝕋' + k` for the side `2 L^{m_𝕋'}` of the lattice of the order `k`),
+and the stopping index `j_q` of the construction is that of [WL] `def:stopping-index` for the tube
+(for the construction of the target, `RGConstruction.IsWLConstruction.stoppingIndex_eq`).  Then
+the torus admits the step `k ≤ K - j_q` (`TubeSetting.admits_of_add_stoppingIndex_le`, [WL]
+`lem:infinite-volume`: "`𝕋` admits the steps up to `K'`"), on which [WL] forms the densities
+(`def:construction`) and the estimates of the backgrounds below are stated.  An earlier version
+assumed `TubeSetting.Admits` itself; it follows from these two conditions of [WL].
 
 Wiring this statement into the construction needs one `O` recorded by the construction
 (`RGConstruction.IsWLConstruction` asks `IsOldTestsConstants` of each tube setting only, while
@@ -634,8 +641,10 @@ theorem exists_isEnsembleDressedAt_succ [NeZero L] (PC : ParameterConstants L)
       0 < γ₀ ∧ (∀ x, 0 ≤ x → 0 < γsharp x) ∧
       AntitoneOn γsharp (Set.Ici 0) ∧ MonotoneOn c (Set.Ici 0) ∧
       ∀ (rg : RGConstruction G L) (Z : PC.ChainRunSetting G P eMc O),
-      Z.gbar ≤ γ₀ → Z.IsFlow → Z.setting.Admits →
-      ∀ (q : ℕ) (hq : Z.setting.K - q ≤ Z.setting.mT + Z.setting.k),
+      Z.gbar ≤ γ₀ → Z.IsFlow →
+      ∀ (q : ℕ) (hq : Z.setting.K - q < Z.setting.mT + Z.setting.k),
+      rg.stoppingIndex Z.setting.tube.gbar q =
+        (PC.stoppingDataOf Z.setting.tube).stoppingIndex Z.setting.tube.gbar q →
       Z.setting.k ≤ Z.setting.K - rg.stoppingIndex Z.setting.tube.gbar q →
       ∀ E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G, E.Admissible Λstar →
       γsharp E.repConst ^ (-2 : ℤ) ≤
@@ -643,9 +652,9 @@ theorem exists_isEnsembleDressedAt_succ [NeZero L] (PC : ParameterConstants L)
       rg.IsChainLoopAt Z.tube Z.K q (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) →
       (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →
       ∀ (hG : G.LieInput) (n : ℕ) (h : n + 1 ≤ Z.setting.k),
-        Z.setting.IsEnsembleDressedAt rg Z.run Z.setting_eq (c E.repConst) q hq E hG n
+        Z.setting.IsEnsembleDressedAt rg Z.run Z.setting_eq (c E.repConst) q hq.le E hG n
             (Nat.le_of_succ_le h) →
-          Z.setting.IsEnsembleDressedAt rg Z.run Z.setting_eq (c E.repConst) q hq E hG (n + 1)
+          Z.setting.IsEnsembleDressedAt rg Z.run Z.setting_eq (c E.repConst) q hq.le E hG (n + 1)
             h := by
   -- Inputs: the expansion of the words at the step (`lem:word-expansion`) and the factor which a
   -- step and an operation carry.
@@ -698,14 +707,18 @@ theorem exists_isEnsembleDressedAt_succ [NeZero L] (PC : ParameterConstants L)
   have _ := @CoreTerm.smul_mem_stepNbhdPoints
   have _ := fun cf cF : ℝ ↦
     ChainRunSetting.exists_ofCurrent_mem_stepNbhd PC hPC P eMc O (cf := cf) (cF := cF)
+  -- The torus of the run admits the step `k ≤ K - j_q` of the level `q`, which the estimates of
+  -- the backgrounds ask (`lem:infinite-volume`).
+  have _ := @TubeSetting.admits_of_add_stoppingIndex_le
   have _ := @CoreTerm.ofCurrent_mem_stepNbhdPoints
   sorry
 
 /-- **[WL] `cor:dressed-every-step`, dressed loops at every step, structural part**: under the
 hypotheses of `exists_isEnsembleDressedAt_succ` (chain runs of the construction for `P`, `M_c`
-and `O`, on tori which admit the step `k`), with its thresholds `γ₀`, `γ_♯` and its constants
-`c(c_𝒞)`, the ensemble is dressed at every step `n ≤ k`, with the normalisation
-`Π_i Π_{j ≤ n} κ_j(C_i, χ_i)` of the step factors of the construction and the bounds of the run.
+and `O`, a level `q` of the torus, and the stopping index of [WL] `def:stopping-index`), with its
+thresholds `γ₀`, `γ_♯` and its constants `c(c_𝒞)`, the ensemble is dressed at every step `n ≤ k`,
+with the normalisation `Π_i Π_{j ≤ n} κ_j(C_i, χ_i)` of the step factors of the construction and
+the bounds of the run.
 The constants depend on the constants of the construction, `P`, `M_c`, `O`, `Λ_*` and `c_𝒞` only,
 and not on the RG construction, the tube, the cutoff, the run, the torus, the level, the number of
 loops or the loops.  The proof is [WL]'s: induction on `n`, from the step `0`
@@ -717,8 +730,10 @@ theorem exists_isEnsembleDressedAt [NeZero L] (PC : ParameterConstants L)
       0 < γ₀ ∧ (∀ x, 0 ≤ x → 0 < γsharp x) ∧
       AntitoneOn γsharp (Set.Ici 0) ∧ MonotoneOn c (Set.Ici 0) ∧
       ∀ (rg : RGConstruction G L) (Z : PC.ChainRunSetting G P eMc O),
-      Z.gbar ≤ γ₀ → Z.IsFlow → Z.setting.Admits →
-      ∀ (q : ℕ) (hq : Z.setting.K - q ≤ Z.setting.mT + Z.setting.k),
+      Z.gbar ≤ γ₀ → Z.IsFlow →
+      ∀ (q : ℕ) (hq : Z.setting.K - q < Z.setting.mT + Z.setting.k),
+      rg.stoppingIndex Z.setting.tube.gbar q =
+        (PC.stoppingDataOf Z.setting.tube).stoppingIndex Z.setting.tube.gbar q →
       Z.setting.k ≤ Z.setting.K - rg.stoppingIndex Z.setting.tube.gbar q →
       ∀ E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G, E.Admissible Λstar →
       γsharp E.repConst ^ (-2 : ℤ) ≤
@@ -726,15 +741,15 @@ theorem exists_isEnsembleDressedAt [NeZero L] (PC : ParameterConstants L)
       rg.IsChainLoopAt Z.tube Z.K q (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) →
       (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →
       ∀ (hG : G.LieInput) (n : ℕ) (hn : n ≤ Z.setting.k),
-        Z.setting.IsEnsembleDressedAt rg Z.run Z.setting_eq (c E.repConst) q hq E hG n hn := by
+        Z.setting.IsEnsembleDressedAt rg Z.run Z.setting_eq (c E.repConst) q hq.le E hG n hn := by
   obtain ⟨γ₀, γsharp, c, hγ₀, hpos, hanti, hmono, hc⟩ :=
     exists_isEnsembleDressedAt_succ PC hPC P eMc O Λstar hΛ hL
   refine ⟨γ₀, γsharp, c, hγ₀, hpos, hanti, hmono,
-    fun rg Z hg hflow hA q hq hk E hE hγ hC hκ hG n ↦ ?_⟩
+    fun rg Z hg hflow q hq hjq hk E hE hγ hC hκ hG n ↦ ?_⟩
   induction n with
-  | zero => exact Z.setting.isEnsembleDressedAt_zero rg Z.run Z.setting_eq _ q hq E hG
+  | zero => exact Z.setting.isEnsembleDressedAt_zero rg Z.run Z.setting_eq _ q hq.le E hG
   | succ n ih =>
-    exact fun h ↦ hc rg Z hg hflow hA q hq hk E hE hγ hC hκ hG n h (ih (Nat.le_of_succ_le h))
+    exact fun h ↦ hc rg Z hg hflow q hq hjq hk E hE hγ hC hκ hG n h (ih (Nat.le_of_succ_le h))
 
 end ParameterConstants.TubeSetting
 

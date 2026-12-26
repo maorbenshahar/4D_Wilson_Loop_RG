@@ -55,7 +55,10 @@ of a tube as named theorems, derives the bound of the current from them with `le
   constants `PC`, the setting `P` of the zero coupling, the block size `M_c` and the numbers `O` of
   `lem:old-tests`, which the chain runs carry (`ParameterConstants.ChainRunSetting`); the Core's
   constants depend on these numbers.  The statements are on the tori which admit the step `k`
-  (`TubeSetting.Admits`), on which [WL] forms the densities.  `B` and `C` absorb the norms: Lean
+  (`TubeSetting.Admits`), on which [WL] forms the densities; in `thm:inductive-step` this follows
+  from the level `q` and `k ≤ K - j_q` (`TubeSetting.admits_of_add_stoppingIndex_le`).  On a
+  smaller torus the Core's operation, and with it the history set of a term, is not available
+  (`RunFamily.IsWLRun.isOperationNumbers`).  `B` and `C` absorb the norms: Lean
   measures the plaquettes in the Hilbert–Schmidt norm and the current in the operator norm, [WL]
   both in the operator norm, and `hs X ≤ √N ‖X‖`.
 * **Small couplings.**  The two bounds and the leaf hold for tubes with `ḡ ≤ γ₀`; the reference
