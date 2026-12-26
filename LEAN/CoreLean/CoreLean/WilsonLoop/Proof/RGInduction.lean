@@ -530,6 +530,15 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @IsConstructionPair.moveField_eq_zero
   have _ := @IsConstructionPair.restrict_of_le
   have _ := @restrict_mem_scaledConstructionPairs_of_isUnion
+  -- the restrictions by the step with the zero field have the explicit conditions with the radii
+  -- `θρ` (`prop:membership-step`), the labels are separated, and our pairs and moves are upstream's
+  -- `PairData` and fields of a move; the open input is (E2), the gauges on the cubes of the
+  -- restriction (`lem:layer-gauges`)
+  have _ := @restrict_mem_scaledConstructionPairs_of_isUnion_of_stepRadii
+  have _ := @Label.isStepSeparated
+  have _ := @PairOn.isExplicit_toPairData_iff
+  have _ := @PairOn.isSeparated_toPairData_iff
+  have _ := @PairOn.IsMoveBy.isMoveField
   have _ := @EvaluationRoots.withConstructionPairs
   have _ := @PairOn.IsMoveBy.isHalfRepMove
   -- the roots of the sets `𝔈°`: the first representatives of the minimisers over the trivial gauge
