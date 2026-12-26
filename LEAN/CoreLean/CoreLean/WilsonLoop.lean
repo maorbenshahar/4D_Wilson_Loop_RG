@@ -1507,6 +1507,7 @@ public import CoreLean.WilsonLoop.Core.StdGaussianExp
 public import CoreLean.WilsonLoop.Core.StencilBlochBounds
 public import CoreLean.WilsonLoop.Core.StencilBlochVertices
 public import CoreLean.WilsonLoop.Core.StencilSymbol
+public import CoreLean.WilsonLoop.Core.StepActionChange
 public import CoreLean.WilsonLoop.Core.StepBackground
 public import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
 public import CoreLean.WilsonLoop.Core.StepBeta
