@@ -12,6 +12,7 @@ public import CoreLean.WilsonLoop.Core.StepHessianBridge
 public import CoreLean.WilsonLoop.Core.LevelCurrents
 public import CoreLean.WilsonLoop.Core.LevelFormLandauOperator
 public import CoreLean.WilsonLoop.Core.LevelLandauInvertible
+public import CoreLean.WilsonLoop.Core.LevelOperatorsChainOne
 public import CoreLean.WilsonLoop.Core.LevelUnitGaugeAverage
 public import CoreLean.WilsonLoop.Core.LevelUnitLattice
 public import CoreLean.WilsonLoop.Core.OneLoopFactorComparison
@@ -40,8 +41,11 @@ there.  This file states, near `B = 0` at the fields `U(B)` of the window
   on the block (`eventually_surjective_levelBlochPlainStep_windowConfig`);
 * the parametrisation `𝒫_O` covers the kernel of the plain constraint
   (`eventually_range_levelBlochPlainParametrisation_windowConfig`);
-* with the axial gauge fixing `A_O` it gives `Γ^{(j)}(U, 0)_O` up to the normalisations
-  (`eventually_exists_smul_levelBlochStepGamma_eq_windowConfig`; `S-lem:top-representation`);
+* with the axial gauge fixing `A_O` it gives
+  `Γ^{(j)}(U, 0)_O = 𝒫_Oᵀ (L^{2j} Δ_{j,O} + A_Oᵀ A_O) 𝒫_O`
+  (`eventually_levelBlochStepGamma_eq_windowConfig`; `S-lem:top-representation`), that is
+  `s Γ^{(j)}(U, 0)_O = 𝒫_Oᵀ (Δ_{j,O} + (t A_O)ᵀ (t A_O)) 𝒫_O` with `s = L^{-2j}`, `t = L^{-j}`
+  (`eventually_exists_smul_levelBlochStepGamma_eq_windowConfig`);
 * the axial gauge fixing has the constant norm `|A_O D̄_{j,O} ω| = L^{-j} |ω|` on the residual
   gauge parameters (`eventually_norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction_windowConfig`;
   "the axial slice has the Faddeev–Popov determinant one").
@@ -53,9 +57,10 @@ range of `𝒫_O` (`range_levelBlochPlainParametrisation`, in `LevelBlochPlainKe
 invertibility of `(L q)_O` from the value `L⁻³` of `L q` at `B = 0` and its continuity; the norm of
 the axial gauge fixing from the identity at a fixed field
 (`norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction`, in `LevelBlochPlainSetting`).  The top
-representation is sorried.  From them the file proves that the plain setting is a linear setting
-on the block (`eventually_isLinearGaugeSetting_levelBlochPlain_windowConfig`) and that `𝒫_O`,
-`t A_O` are a gauge-fixed parametrisation of it
+representation (`eventually_levelBlochStepGamma_eq_windowConfig`) is sorried.  From them the file
+proves that the plain setting is a linear setting on the block
+(`eventually_isLinearGaugeSetting_levelBlochPlain_windowConfig`) and that `𝒫_O`, `t A_O` are a
+gauge-fixed parametrisation of it
 (`eventually_exists_isGaugeFixedParametrisation_levelBlochPlainParametrisation`); with the
 identities of `LevelBlochPlainSetting` they give the plain parametrisation of the blocks
 (`eventually_exists_hasBlochPlainParametrisation_windowConfig`, in
@@ -359,16 +364,37 @@ theorem eventually_range_levelBlochPlainParametrisation_windowConfig [ConnectedS
 
 /-! ### The top representation on the block -/
 
+/-- The normalisations of the top representation: for `t² = c⁻¹`,
+`c⁻¹ fᵀ (c Δ + Aᵀ A) f = fᵀ (Δ + (t A)ᵀ (t A)) f`. -/
+private theorem smul_adjoint_comp_add_adjoint_comp {E F W : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+    [NormedAddCommGroup W] [InnerProductSpace ℝ W] [FiniteDimensional ℝ W]
+    {f : E →ₗ[ℝ] F} {Δ : F →ₗ[ℝ] F} {A : F →ₗ[ℝ] W} {c t : ℝ} (hc : c ≠ 0) (ht : t * t = c⁻¹) :
+    c⁻¹ • (f.adjoint ∘ₗ (c • Δ + A.adjoint ∘ₗ A) ∘ₗ f) =
+      f.adjoint ∘ₗ (Δ + (t • A).adjoint ∘ₗ (t • A)) ∘ₗ f := by
+  rw [map_smulₛₗ, starRingEnd_apply, star_trivial, LinearMap.smul_comp, LinearMap.comp_smul,
+    smul_smul, ht, ← LinearMap.comp_smul, ← LinearMap.smul_comp, smul_add, smul_smul,
+    inv_mul_cancel₀ hc, one_smul]
+
+
 /-- **The top representation on the block** (Supplement `S-lem:top-representation`,
 `S-prop:current-terms`(b): "`⟨B', Δ^{(k)}(U, 0) B'⟩ = ⟨B', Δ_k B'⟩ + 𝐆^{(2)}(B')`"; Core
 `def:unit-average`(iii), `eq:unit-gauge-fixing`): in the regime, on every torus of the chain, at
-every level `j ≤ n`, every label `q` of `T^{(n+1)}` and every coset `𝒪 ≠ ℤp` of `q`, there are
-normalisations `s > 0` and `t ≠ 0` such that near `B = 0`
-`s Γ^{(j)}(U, 0)_O = 𝒫_Oᵀ (Δ_{j,O} + (t A_O)ᵀ (t A_O)) 𝒫_O`.  The normalisations relate the units
-of the unit lattice of the step to those of the level `j`.
+every level `j ≤ n`, every label `q` of `T^{(n+1)}` and every coset `𝒪 ≠ ℤp` of `q`, near `B = 0`
+
+`Γ^{(j)}(U, 0)_O = 𝒫_Oᵀ (L^{2j} Δ_{j,O} + A_Oᵀ A_O) 𝒫_O`.
+
+The factor `L^{2j} = (a_j / a₀)²` converts the units of the level, in which `Δ_j` is the form of
+the chain on the `ℓ²` fields, to those of the unit lattice of the step: the block operator
+`(Q G₁ Q^*)⁻¹ - 𝖺` of the step is `a₀⁻²` times that of the chain
+(`compressL2_blockOperator_levelUnitData_one_eq_levelBlockOperatorOne` at `U = 1`), the embedding
+of the unit lattice into the layer `T^{(j)}` is `a_j⁻¹` times an isometry
+(`projL2_levelUnitData_embed_valForm1L2`), and the pairing of the layer carries `a_j⁴`.  The
+gauge-fixing form `𝐆^{(2)}` is read on the unit lattice itself, without a factor.
 
 The first term `⟨B', ((Q G₁ Q^*)⁻¹ - 𝖺) B'⟩` of the form at the current `0` (`stepUnitForm`,
-`stepUnitForm_zero`) is the level form `Δ_j`, for the operators of a setting
+`stepUnitForm_zero`) is `L^{2j}` times the level form `Δ_j`, for the operators of a setting
 (`IsLinearGaugeSetting.levelForm_eq_blockFormInverse_sub`), through the bridges between the complex
 operators of the step and the real ones of the chain
 (`PairConcrete.Data.gaugeParameter_valForm1L2`, …, `gaugeInvariantHessian_levelUnitData`,
@@ -377,6 +403,57 @@ operators of the step and the real ones of the chain
 (`unitGaugeForm_valForm1L2_self`, `exists_unitTransportsPreserveLie_of_regularField`), which is
 `|A_O B'|²` on the block (`coe_levelBlochAxialGaugeFixing_apply`); the blocks of the composites are
 the composites of the blocks (`PairConcrete.Data.Transport.stepG1_eq`, …). -/
+theorem eventually_levelBlochStepGamma_eq_windowConfig [ConnectedSpace G.carrier] :
+    ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+        ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
+          ∀ O ∈ (planeWave q).nonzeroBlochPairs, ∀ᶠ B in 𝓝 0,
+            P.levelBlochStepGamma n m j hj (P.levelTranslationHom n m j) (planeWave q)
+                (P.windowConfig n m q B) O =
+              (P.levelBlochPlainParametrisation n m j hj (planeWave q) O
+                  (P.windowConfig n m q B)).adjoint ∘ₗ
+                ((L : ℝ) ^ (2 * j) • P.levelBlochForm n m (P.towerTranslationHom n m) (planeWave q)
+                    (P.windowConfig n m q B) j O +
+                  LinearMap.adjoint (F := LinearMap.ker
+                      (P.levelBlochRestriction n m j hj (planeWave q) O))
+                    (P.levelBlochAxialGaugeFixing n m j hj (planeWave q) O
+                      (P.windowConfig n m q B)) ∘ₗ
+                    P.levelBlochAxialGaugeFixing n m j hj (planeWave q) O
+                      (P.windowConfig n m q B)) ∘ₗ
+                P.levelBlochPlainParametrisation n m j hj (planeWave q) O
+                  (P.windowConfig n m q B) := by
+  have _ := @coe_levelBlochAxialGaugeFixing_apply
+  have _ := @unitProjLie
+  have _ := @stepUnitForm_zero
+  -- `Δ_j = (Q G₁ Q^*)⁻¹ - 𝖺` (`S-lem:top-representation`)
+  have _ := @IsLinearGaugeSetting.levelForm_eq_blockFormInverse_sub.{0, 0, 0, 0}
+  -- the factor `L^{2j} = (a_j / a₀)²`: the block operator of the step is `a₀⁻²` times that of the
+  -- chain, the embedding of the unit lattice `a_j⁻¹` times an isometry, the pairing `a_j⁴`
+  have _ := @compressL2_blockOperator_levelUnitData_one_eq_levelBlockOperatorOne
+  have _ := @projL2_levelUnitData_embed_valForm1L2
+  have _ := @chainScales_spacing_sq
+  -- the complex and the real operators of the step, and their transport to the level
+  have _ := @PairConcrete.Data.gaugeParameter_valForm1L2
+  have _ := @PairConcrete.Data.gaugeProjection_valForm1L2
+  have _ := @PairConcrete.Data.piF1_gaugeInvariantHessian_valForm1L2
+  have _ := @PairConcrete.Data.piF1_hessianDifference_valForm1L2
+  have _ := @eventually_isGField_levelLandauConfig
+  have _ := @gaugeInvariantHessian_levelUnitData
+  have _ := @hessianDifference_cast
+  have _ := @gaugeSites_torusUnitData
+  -- the blocks of the composites are the composites of the blocks
+  have _ := @PairConcrete.Data.Transport.compress_gaugeInvariantHessian_map
+  have _ := @PairConcrete.Data.Transport.stepG1_eq
+  have _ := @PairConcrete.Data.Transport.stepH1_eq
+  -- `𝐆^{(2)} = |A B'|²` where the transports preserve `𝔤`
+  have _ := @unitGaugeForm_valForm1L2_self
+  have _ := @exists_unitTransportsPreserveLie_of_regularField
+  sorry
+
+/-- **The top representation on the block, with normalisations** (Supplement
+`S-lem:top-representation`, `S-prop:current-terms`(b)): there are `s > 0` and `t ≠ 0` such that near
+`B = 0` `s Γ^{(j)}(U, 0)_O = 𝒫_Oᵀ (Δ_{j,O} + (t A_O)ᵀ (t A_O)) 𝒫_O`, the form of a gauge-fixed
+parametrisation (`eventually_exists_isGaugeFixedParametrisation_levelBlochPlainParametrisation`):
+`s = L^{-2j}` and `t = L^{-j}` (`eventually_levelBlochStepGamma_eq_windowConfig`). -/
 theorem eventually_exists_smul_levelBlochStepGamma_eq_windowConfig [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
         ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
@@ -395,28 +472,12 @@ theorem eventually_exists_smul_levelBlochStepGamma_eq_windowConfig [ConnectedSpa
                       (P.windowConfig n m q B))) ∘ₗ
                 P.levelBlochPlainParametrisation n m j hj (planeWave q) O
                   (P.windowConfig n m q B) := by
-  have _ := @coe_levelBlochAxialGaugeFixing_apply
-  have _ := @unitProjLie
-  have _ := @stepUnitForm_zero
-  -- `Δ_j = (Q G₁ Q^*)⁻¹ - 𝖺` (`S-lem:top-representation`)
-  have _ := @IsLinearGaugeSetting.levelForm_eq_blockFormInverse_sub.{0, 0, 0, 0}
-  -- the complex and the real operators of the step, and their transport to the level
-  have _ := @PairConcrete.Data.gaugeParameter_valForm1L2
-  have _ := @PairConcrete.Data.gaugeProjection_valForm1L2
-  have _ := @PairConcrete.Data.piF1_gaugeInvariantHessian_valForm1L2
-  have _ := @PairConcrete.Data.piF1_hessianDifference_valForm1L2
-  have _ := @eventually_isGField_levelLandauConfig
-  have _ := @gaugeInvariantHessian_levelUnitData
-  have _ := @hessianDifference_cast
-  have _ := @gaugeSites_torusUnitData
-  -- the blocks of the composites are the composites of the blocks
-  have _ := @PairConcrete.Data.Transport.compress_gaugeInvariantHessian_map
-  have _ := @PairConcrete.Data.Transport.stepG1_eq
-  have _ := @PairConcrete.Data.Transport.stepH1_eq
-  -- `𝐆^{(2)} = |A B'|²` where the transports preserve `𝔤`
-  have _ := @unitGaugeForm_valForm1L2_self
-  have _ := @exists_unitTransportsPreserveLie_of_regularField
-  sorry
+  filter_upwards [eventually_levelBlochStepGamma_eq_windowConfig] with P hP n m j hj q O hO
+  have hL : (0 : ℝ) < L := Nat.cast_pos.2 (by have := P.three_le_L; omega)
+  refine ⟨((L : ℝ) ^ (2 * j))⁻¹, ((L : ℝ) ^ j)⁻¹, by positivity, by positivity, ?_⟩
+  filter_upwards [hP n m j hj q O hO] with B hB
+  rw [hB]
+  exact smul_adjoint_comp_add_adjoint_comp (by positivity) (by rw [← mul_inv, ← pow_add, two_mul])
 
 /-- **The axial gauge fixing has constant norm on the residual gauge parameters of the block**
 (Supplement `S-prop:current-terms`(b): "the gauge directions of `Δ_k` are the `ω` which vanish at
