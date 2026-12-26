@@ -387,6 +387,13 @@ theorem mem_smallOldComponents : X ∈ ℓ.smallOldComponents P ↔ ℓ.IsSmallO
   simp only [smallOldComponents, mem_filter, and_iff_right_iff_imp]
   exact fun h ↦ h.mem_largeComponents
 
+/-- **Without large fields at the order `n` no component is small and old**: there are no
+components (`largeComponents_eq_empty_of_Z_eq_empty`). -/
+theorem smallOldComponents_eq_empty_of_Z_eq_empty (h : ℓ.Z n = ∅) :
+    ℓ.smallOldComponents P = ∅ := by
+  classical
+  simp [smallOldComponents, largeComponents_eq_empty_of_Z_eq_empty h]
+
 namespace IsSmallOld
 
 variable (hX : ℓ.IsSmallOld P X)

@@ -23,7 +23,7 @@ operation unchanged.
 * `Density.integrand_rCoreMeanOn_blockEquiv_symm`: the new terms of a term without large fields
   have, in the block coordinate, the old integrand times the weight of the orientations.
 * `Density.HasContinuousPositiveTopTerm.rCoreMeanOn`: the operation keeps a term with the label of
-  `ℓ₀` which is continuous and positive at a block field.
+  `ℓ₀` which is continuous on a region and positive at a block field.
 
 ## References
 
@@ -50,14 +50,14 @@ theorem Label.orientationWeight_pos (ℓ : Label C n) (S : Finset (Finset (C.pi 
   inv_pos.2 (Nat.cast_pos.2 Fintype.card_pos)
 
 /-- A choice which may treat no component treats none. -/
-theorem Label.RChoice.treated_eq_empty {ℓ : Label C n} {ρ : ℓ.RChoice} (hρ : ρ.treatable = ∅) :
-    ρ.treated = ∅ :=
+theorem Label.RChoice.treated_eq_empty_of_treatable_eq_empty {ℓ : Label C n} {ρ : ℓ.RChoice}
+    (hρ : ρ.treatable = ∅) : ρ.treated = ∅ :=
   subset_empty.1 (hρ ▸ ρ.subset_treatable)
 
 /-- A choice which may treat no component has no component of the first class. -/
-theorem Label.RChoice.first_eq_empty {ℓ : Label C n} {ρ : ℓ.RChoice} (hρ : ρ.treatable = ∅) :
-    ρ.first = ∅ :=
-  subset_empty.1 (treated_eq_empty hρ ▸ ρ.first_subset)
+theorem Label.RChoice.first_eq_empty_of_treatable_eq_empty {ℓ : Label C n} {ρ : ℓ.RChoice}
+    (hρ : ρ.treatable = ∅) : ρ.first = ∅ :=
+  subset_empty.1 (treated_eq_empty_of_treatable_eq_empty hρ ▸ ρ.first_subset)
 
 namespace DensityTerm.ComponentForm.ROperationData
 
@@ -82,7 +82,8 @@ theorem rFactor_of_treatable_eq_empty (y : f.RSpace P hL ρ) (β : D.RCoord ρ) 
   have : IsEmpty (t.label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)).largeComponents :=
     ⟨fun Y ↦ by simpa [hX] using Y.2⟩
   simp [rFactor, relicIndicator, Label.rBoxDensity, CoreTerm.rDecompositionWeight,
-    Label.RChoice.first_eq_empty hρ, Label.RChoice.treated_eq_empty hρ, hρ]
+    Label.RChoice.first_eq_empty_of_treatable_eq_empty hρ,
+    Label.RChoice.treated_eq_empty_of_treatable_eq_empty hρ, hρ]
 
 /-- **On a term without large fields the old field over a field of the new term is the field over
 its block field**, at every value of the coordinates of the (empty) first class. -/
@@ -90,8 +91,8 @@ theorem oldPoint_eq_blockEquiv_symm (y : f.RSpace P hL ρ) (β : D.RCoord ρ) :
     D.oldPoint y β = (f.blockEquiv h).symm (D.rBlock y) := by
   refine ((f.blockEquiv_symm_eq_iff h).2 (funext fun μ ↦ funext fun x ↦ ?_)).symm
   refine D.toBlock_fibrePoint_join_eq y _ (b := (μ, x)) (fun X hX ↦ ?_) fun X hX ↦ ?_
-  · simp [Label.RChoice.treated_eq_empty hρ] at hX
-  · simp [Label.RChoice.first_eq_empty hρ] at hX
+  · simp [Label.RChoice.treated_eq_empty_of_treatable_eq_empty hρ] at hX
+  · simp [Label.RChoice.first_eq_empty_of_treatable_eq_empty hρ] at hX
 
 /-- **On a term without large fields the operation which may treat no component keeps the
 integrand of a function `F`** (Core, `lem:r-term`): the integral over the old fields of the first
@@ -99,7 +100,7 @@ class is over a point, and the factors of the operation are `1`. -/
 theorem rIntegrand_of_treatable_eq_empty (F : t.Field → ℂ) (y : f.RSpace P hL ρ) :
     D.rIntegrand hL 𝔫 r s F y = F ((f.blockEquiv h).symm (D.rBlock y)) := by
   have : IsEmpty {X // X ∈ ρ.first} :=
-    ⟨fun X ↦ by simpa [Label.RChoice.first_eq_empty hρ] using X.2⟩
+    ⟨fun X ↦ by simpa [Label.RChoice.first_eq_empty_of_treatable_eq_empty hρ] using X.2⟩
   rw [rIntegrand, coordMeasure, Measure.pi_of_empty, integral_dirac]
   simp [rWeight, density, D.rFactor_of_treatable_eq_empty hL 𝔫 r s h hρ,
     D.oldPoint_eq_blockEquiv_symm hL h hρ]
@@ -144,22 +145,22 @@ theorem integrand_rCoreMeanOn_blockEquiv_symm {hn : n ≤ C.k} {i : J}
       (ρ.treatable_eq.trans hS) hy)
 
 open scoped ComplexOrder in
-/-- **The operation keeps a term without large fields continuous and positive at a block field**
-(Core, `def:r-operation`; [WL] `sec:reference-gas`, the trivial term): if a term of `ϱ` with the
-label of `ℓ₀` has data and is continuous and positive at `V` in its block coordinate, so is the new
-term which the operation forms from it, since the operation may treat none of its components
-(`integrand_rCoreMeanOn_blockEquiv_symm`; its sets `S i` are of small and old components, of
-which a term without large fields has none). -/
-theorem HasContinuousPositiveTopTerm.rCoreMeanOn {hn : n ≤ C.k} {V : GField G (C.cellNum n)}
-    (h : ϱ.HasContinuousPositiveTopTerm hn F V)
+/-- **The operation keeps a term without large fields continuous on a region and positive at a
+block field** (Core, `def:r-operation`; [WL] `sec:reference-gas`, the trivial term): if a term of
+`ϱ` with the label of `ℓ₀` has data and is continuous on `U` and positive at `V` in its block
+coordinate, so is the new term which the operation forms from it, since the operation may treat
+none of its components (`integrand_rCoreMeanOn_blockEquiv_symm`, an identity at every block field;
+its sets `S i` are of small and old components, of which a term without large fields has none,
+`Label.smallOldComponents_eq_empty_of_Z_eq_empty`). -/
+theorem HasContinuousPositiveTopTerm.rCoreMeanOn {hn : n ≤ C.k} {U : Set (GField G (C.cellNum n))}
+    {V : GField G (C.cellNum n)} (h : ϱ.HasContinuousPositiveTopTerm hn F U V)
     (hJ : ∀ i, (ϱ.term i).label = Label.top C n hn → i ∈ J)
     (hS : ∀ i, S i ⊆ (ϱ.term i).label.smallOldComponents P.toOperationParams)
     (g : ∀ p, ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).ComponentForm) :
-    (rCoreMeanOn D S hL 𝔫 s c 𝔱).HasContinuousPositiveTopTerm hn g V := by
+    (rCoreMeanOn D S hL 𝔫 s c 𝔱).HasContinuousPositiveTopTerm hn g U V := by
   obtain ⟨i, hi, hc, hpos⟩ := h
-  have hS₀ : S i = ∅ := subset_empty.1 fun X hX ↦ by
-    simpa [Label.largeComponents_eq_empty_of_Z_eq_empty (Label.Z_eq_empty_of_eq_top hi)] using
-      (Label.mem_smallOldComponents.1 (hS i hX)).mem_largeComponents
+  have hS₀ : S i = ∅ := subset_empty.1 <|
+    Label.smallOldComponents_eq_empty_of_Z_eq_empty (Label.Z_eq_empty_of_eq_top hi) ▸ hS i
   let ρ : (ϱ.term i).label.SmallOldChoice P.toOperationParams (S i) :=
     { choice := .ofSmallOld P.toOperationParams (S i) ∅ ∅ (fun X hX ↦ absurd hX (notMem_empty X))
         (empty_subset _) (empty_subset _)
@@ -171,8 +172,9 @@ theorem HasContinuousPositiveTopTerm.rCoreMeanOn {hn : n ≤ C.k} {V : GField G 
   have he := integrand_rCoreMeanOn_blockEquiv_symm D S hL 𝔫 s c 𝔱 (i := ⟨i, hJ i hi⟩) hi hS₀ r ρ
     (g ⟨⟨i, hJ i hi⟩, r, ρ⟩)
   refine ⟨⟨⟨i, hJ i hi⟩, r, ρ⟩,
-    label_term_rCoreMeanOn_of_eq_top D S hL 𝔫 s c 𝔱 (i := ⟨i, hJ i hi⟩) hi r ρ, ?_, ?_⟩
-  · exact (hc.mul continuousAt_const).congr (Filter.Eventually.of_forall fun V ↦ (he V).symm)
+    label_term_rCoreMeanOn_of_eq_top D S hL 𝔫 s c 𝔱 (i := ⟨i, hJ i hi⟩) hi r ρ, fun W hW ↦ ?_, ?_⟩
+  · exact ((hc W hW).mul continuousAt_const).congr
+      (Filter.Eventually.of_forall fun V ↦ (he V).symm)
   · exact (he V).symm ▸ mul_pos hpos hw
 
 end Density

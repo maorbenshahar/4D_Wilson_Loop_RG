@@ -224,7 +224,7 @@ theorem coe_blockEquiv : ⇑(f.blockEquiv h) = t.toBlock := by
   exact congrArg (GField.splitEquiv t.haarBonds).symm (Prod.ext rfl (Subsingleton.elim _ _))
 
 /-- **The block coordinate does not depend on the component form**: it is the map to `V_n`. -/
-theorem blockEquiv_congr (f' : t.ComponentForm) : f.blockEquiv h = f'.blockEquiv h :=
+theorem blockEquiv_eq_blockEquiv (f' : t.ComponentForm) : f.blockEquiv h = f'.blockEquiv h :=
   MeasurableEquiv.ext (by simp)
 
 /-- **The field over a block field `V`** is the field whose block field is `V`. -/
@@ -421,23 +421,42 @@ theorem hasLabelValue_top [Fintype {i : ϱ.Index // (ϱ.term i).label = Label.to
 
 open scoped ComplexOrder in
 variable (hn) in
-/-- **A term with the label of `ℓ₀` is continuous and positive at a block field** ([WL]
+/-- **A term with the label of `ℓ₀` is continuous on a region and positive at a block field** ([WL]
 `sec:reference-gas`: the term of the trivial term, whose "reference data, the trivial field, lie in
 the support of all its test functions"): some term with the label of `ℓ₀` has, read in its block
 coordinate (`DensityTerm.ComponentForm.blockEquiv` of the forms `f`), an integrand continuous at
-`V` and positive there.  It is the hypothesis on one term of `exists_hasLabelValue_top_pos`. -/
-def HasContinuousPositiveTopTerm (V : GField G (C.cellNum n)) : Prop :=
-  ∃ i, ∃ h : (ϱ.term i).label = Label.top C n hn, ContinuousAt
-    (fun V ↦ (ϱ.term i).integrand (((f i).blockEquiv (Label.Z_eq_empty_of_eq_top h)).symm V)) V ∧
+every block field of the set `U` and positive at `V`.  With `V ∈ U` it is the hypothesis on one term
+of `exists_hasLabelValue_top_pos`.
+
+The set `U` is the region on which the continuity is carried from one order to the next: the step
+integrates the old term over the fibres of the new block field, which leave every neighbourhood of
+the trivial field, so that the continuity at the trivial field alone is not carried
+(`ParameterConstants.TubeSetting.topReach`, `Proof/TrivialTermValue.lean`).  Its complement
+plays the part of a closed set off which the term is continuous and which the fibres meet in a null
+set. -/
+def HasContinuousPositiveTopTerm (U : Set (GField G (C.cellNum n))) (V : GField G (C.cellNum n)) :
+    Prop :=
+  ∃ i, ∃ h : (ϱ.term i).label = Label.top C n hn, (∀ W ∈ U, ContinuousAt
+    (fun V ↦ (ϱ.term i).integrand (((f i).blockEquiv (Label.Z_eq_empty_of_eq_top h)).symm V)) W) ∧
     0 < (ϱ.term i).integrand (((f i).blockEquiv (Label.Z_eq_empty_of_eq_top h)).symm V)
+
+omit [NeZero N] in
+variable {f} in
+/-- A term continuous on a region is continuous on a smaller one. -/
+theorem HasContinuousPositiveTopTerm.mono {U U' : Set (GField G (C.cellNum n))}
+    {V : GField G (C.cellNum n)} (h : ϱ.HasContinuousPositiveTopTerm hn f U V) (hU : U' ⊆ U) :
+    ϱ.HasContinuousPositiveTopTerm hn f U' V :=
+  let ⟨i, hi, hc, hpos⟩ := h
+  ⟨i, hi, fun W hW ↦ hc W (hU hW), hpos⟩
 
 open scoped ComplexOrder in
 omit [NeZero N] in
 /-- **The part of a positive density with the label of `ℓ₀` has a positive value at a block field**
 ([WL] `eq:flat-value-ratio`: `N_j[1](1; ℓ₀) > 0`) if the integrands of its terms are integrable and
 have representatives continuous at that field (`hasLabelValue_top`), and one of them is itself
-continuous and positive there.  That one agrees with its representative at the field
-(`ContinuousAt.eq_of_ae_eq`: the Haar measure charges the open sets); the representatives of the
+continuous and positive there (`HasContinuousPositiveTopTerm` on a set `U ∋ V`).  That one agrees
+with its representative at the field (`ContinuousAt.eq_of_ae_eq`: the Haar measure charges the open
+sets); the representatives of the
 others are nonnegative there, since the integrands are nonnegative and the nonnegative complex
 numbers are a closed set (`ContinuousAt.mem_of_ae_mem`). -/
 theorem exists_hasLabelValue_top_pos [Finite ϱ.Index] (hpos : ϱ.toDensityExpansion.IsPositive)
@@ -447,8 +466,8 @@ theorem exists_hasLabelValue_top_pos [Finite ϱ.Index] (hpos : ϱ.toDensityExpan
     (hc : ∀ i (h : (ϱ.term i).label = Label.top C n hn), ∃ g : GField G (C.cellNum n) → ℂ,
       (fun V ↦ (ϱ.term i).integrand (((f i).blockEquiv (Label.Z_eq_empty_of_eq_top h)).symm V))
         =ᵐ[haarField G _] g ∧ ContinuousAt g V)
-    (h₀ : ϱ.HasContinuousPositiveTopTerm hn f V) :
-    ∃ r : ℝ, 0 < r ∧ ϱ.HasLabelValue (Label.top C n hn) V r := by
+    {U : Set (GField G (C.cellNum n))} (h₀ : ϱ.HasContinuousPositiveTopTerm hn f U V)
+    (hV : V ∈ U) : ∃ r : ℝ, 0 < r ∧ ϱ.HasLabelValue (Label.top C n hn) V r := by
   have := Fintype.ofFinite {i : ϱ.Index // (ϱ.term i).label = Label.top C n hn}
   choose g hg hgc using hc
   have hv := ϱ.hasLabelValue_top f hF (fun i ↦ g i i.2) (fun i ↦ hg i i.2) fun i ↦ hgc i i.2
@@ -458,7 +477,7 @@ theorem exists_hasLabelValue_top_pos [Finite ϱ.Index] (hpos : ϱ.toDensityExpan
     fun i ↦ (hgc i i.2).mem_of_ae_mem (μ := haarField G _) isClosed_Ici
       ((hg i i.2).mono fun _ h ↦ h ▸ hpos i.1 _)
   have hv0 : 0 < v := Finset.sum_pos' (fun i _ ↦ hnn i)
-    ⟨⟨i₀, h⟩, Finset.mem_univ _, (hc₀.eq_of_ae_eq (hgc i₀ h) (hg i₀ h)) ▸ hi₀⟩
+    ⟨⟨i₀, h⟩, Finset.mem_univ _, ((hc₀ V hV).eq_of_ae_eq (hgc i₀ h) (hg i₀ h)) ▸ hi₀⟩
   exact ⟨v.re, (Complex.pos_iff.1 hv0).1, by rwa [← Complex.eq_re_of_ofReal_le hv0.le]⟩
 
 end Density

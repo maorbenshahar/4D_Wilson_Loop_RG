@@ -174,9 +174,11 @@ is a measure-preserving coordinate of their fields (`DensityTerm.ComponentForm.b
 value is the sum of the values at `V_n = 1` of representatives of their integrands continuous there
 (`Density.exists_hasLabelValue_top_pos`), which needs these integrands to be integrable
 (`integrable_historyDensity`), to have such representatives
-(`exists_continuousAt_ae_eq_integrand_historyDensity_top`, `sorry`) and one of them to be itself
-continuous and positive there (`hasContinuousPositiveTopTerm_historyDensity`, the step `sorry`);
-the others are nonnegative (`isPositive_historyDensity`).  There may be several such terms: the
+(`exists_continuousAt_ae_eq_integrand_historyDensity_top`, `sorry`, continuous on the region
+`topReach` which the fluctuations reach, which contains `V_n = 1`, `one_mem_topReach`, `sorry`) and
+one of them to be itself continuous there and positive at `V_n = 1`
+(`hasContinuousPositiveTopTerm_historyDensity`, with the step `sorry`); the others are nonnegative
+(`isPositive_historyDensity`).  There may be several such terms: the
 operation gives the label of `ℓ₀` to a term with large fields all of whose components it treats in
 the first class
 (`Proof/TrivialTermValue.lean`), so the hypothesis of uniqueness of `conditionalWord_eq_carriedLoop`
@@ -195,11 +197,13 @@ theorem exists_hasLabelValue_historyDensity_top_pos (hR : S.IsRunData 𝔇)
   rcases n with _ | n
   · exact ⟨1, one_pos, by
       simpa using Density.hasLabelValue_initial (S.parameterSystem x).coupling hn⟩
+  have h1 := S.one_mem_topReach 𝔇 β x hR hop hx hreg hn hnum
   exact (S.historyDensity 𝔇 β x (n + 1) hn).exists_hasLabelValue_top_pos
     (S.historyForm 𝔇 β x (n + 1) hn) (S.isPositive_historyDensity 𝔇 β x (n + 1) hn)
     (fun i _ ↦ S.integrable_historyDensity 𝔇 β x hR hop hx hn hnum i)
-    (S.exists_continuousAt_ae_eq_integrand_historyDensity_top 𝔇 β x hR hop hx hreg hn hnum)
-    (S.hasContinuousPositiveTopTerm_historyDensity 𝔇 β x hR hop hx hreg hn hnum)
+    (fun i h ↦ (S.exists_continuousAt_ae_eq_integrand_historyDensity_top 𝔇 β x hR hop hx hreg hn
+      hnum i h).imp fun _ hg ↦ ⟨hg.1, hg.2 1 h1⟩)
+    (S.hasContinuousPositiveTopTerm_historyDensity 𝔇 β x hR hop hx hreg hn hnum) h1
 
 variable {S 𝔇 β x W hW} {n : ℕ} {hn : n ≤ S.k} {i₀ : (S.historyDensity 𝔇 β x n hn).Index}
   (e : ((S.historyDensity 𝔇 β x n hn).term i₀).Field ≃ᵐ GField G (S.cubeSystem.cellNum n))
