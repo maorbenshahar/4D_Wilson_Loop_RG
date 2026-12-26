@@ -223,6 +223,21 @@ theorem coe_blockEquiv : ⇑(f.blockEquiv h) = t.toBlock := by
   rw [f.toBlock_eq, GField.glue_eq_splitEquiv_symm]
   exact congrArg (GField.splitEquiv t.haarBonds).symm (Prod.ext rfl (Subsingleton.elim _ _))
 
+/-- **The block coordinate does not depend on the component form**: it is the map to `V_n`. -/
+theorem blockEquiv_congr (f' : t.ComponentForm) : f.blockEquiv h = f'.blockEquiv h :=
+  MeasurableEquiv.ext (by simp)
+
+/-- **The field over a block field `V`** is the field whose block field is `V`. -/
+theorem blockEquiv_symm_eq_iff {V : GField G (C.cellNum n)} {x : t.Field} :
+    (f.blockEquiv h).symm V = x ↔ t.toBlock x = V := by
+  rw [MeasurableEquiv.symm_apply_eq, coe_blockEquiv, eq_comm]
+
+/-- The block field of the field over `V` is `V`. -/
+@[simp]
+theorem toBlock_blockEquiv_symm (V : GField G (C.cellNum n)) :
+    t.toBlock ((f.blockEquiv h).symm V) = V :=
+  (f.blockEquiv_symm_eq_iff h).1 rfl
+
 /-- The block coordinate carries the measure of the term to the Haar measure. -/
 theorem measurePreserving_blockEquiv :
     MeasurePreserving (f.blockEquiv h) t.measure (haarField G (C.cellNum n)) := by
@@ -405,6 +420,18 @@ theorem hasLabelValue_top [Fintype {i : ϱ.Index // (ϱ.term i).label = Label.to
     (fun i ↦ (f i).measurePreserving_blockEquiv _) (fun i ↦ hF i i.2) g hg hc
 
 open scoped ComplexOrder in
+variable (hn) in
+/-- **A term with the label of `ℓ₀` is continuous and positive at a block field** ([WL]
+`sec:reference-gas`: the term of the trivial term, whose "reference data, the trivial field, lie in
+the support of all its test functions"): some term with the label of `ℓ₀` has, read in its block
+coordinate (`DensityTerm.ComponentForm.blockEquiv` of the forms `f`), an integrand continuous at
+`V` and positive there.  It is the hypothesis on one term of `exists_hasLabelValue_top_pos`. -/
+def HasContinuousPositiveTopTerm (V : GField G (C.cellNum n)) : Prop :=
+  ∃ i, ∃ h : (ϱ.term i).label = Label.top C n hn, ContinuousAt
+    (fun V ↦ (ϱ.term i).integrand (((f i).blockEquiv (Label.Z_eq_empty_of_eq_top h)).symm V)) V ∧
+    0 < (ϱ.term i).integrand (((f i).blockEquiv (Label.Z_eq_empty_of_eq_top h)).symm V)
+
+open scoped ComplexOrder in
 omit [NeZero N] in
 /-- **The part of a positive density with the label of `ℓ₀` has a positive value at a block field**
 ([WL] `eq:flat-value-ratio`: `N_j[1](1; ℓ₀) > 0`) if the integrands of its terms are integrable and
@@ -420,9 +447,7 @@ theorem exists_hasLabelValue_top_pos [Finite ϱ.Index] (hpos : ϱ.toDensityExpan
     (hc : ∀ i (h : (ϱ.term i).label = Label.top C n hn), ∃ g : GField G (C.cellNum n) → ℂ,
       (fun V ↦ (ϱ.term i).integrand (((f i).blockEquiv (Label.Z_eq_empty_of_eq_top h)).symm V))
         =ᵐ[haarField G _] g ∧ ContinuousAt g V)
-    (h₀ : ∃ i, ∃ h : (ϱ.term i).label = Label.top C n hn, ContinuousAt
-      (fun V ↦ (ϱ.term i).integrand (((f i).blockEquiv (Label.Z_eq_empty_of_eq_top h)).symm V)) V ∧
-      0 < (ϱ.term i).integrand (((f i).blockEquiv (Label.Z_eq_empty_of_eq_top h)).symm V)) :
+    (h₀ : ϱ.HasContinuousPositiveTopTerm hn f V) :
     ∃ r : ℝ, 0 < r ∧ ϱ.HasLabelValue (Label.top C n hn) V r := by
   have := Fintype.ofFinite {i : ϱ.Index // (ϱ.term i).label = Label.top C n hn}
   choose g hg hgc using hc

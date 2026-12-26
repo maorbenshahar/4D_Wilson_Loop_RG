@@ -1346,6 +1346,7 @@ public import CoreLean.WilsonLoop.Core.RIntegratedLaw
 public import CoreLean.WilsonLoop.Core.RIntegratedMean
 public import CoreLean.WilsonLoop.Core.RIntegratedMeasure
 public import CoreLean.WilsonLoop.Core.RIntegratedTerm
+public import CoreLean.WilsonLoop.Core.RIntegratedTop
 public import CoreLean.WilsonLoop.Core.RLabel
 public import CoreLean.WilsonLoop.Core.RLabelComponents
 public import CoreLean.WilsonLoop.Core.RLabelVariables

@@ -175,7 +175,7 @@ value is the sum of the values at `V_n = 1` of representatives of their integran
 (`Density.exists_hasLabelValue_top_pos`), which needs these integrands to be integrable
 (`integrable_historyDensity`), to have such representatives
 (`exists_continuousAt_ae_eq_integrand_historyDensity_top`, `sorry`) and one of them to be itself
-continuous and positive there (`exists_continuousAt_integrand_historyDensity_top_pos`, `sorry`);
+continuous and positive there (`hasContinuousPositiveTopTerm_historyDensity`, the step `sorry`);
 the others are nonnegative (`isPositive_historyDensity`).  There may be several such terms: the
 operation gives the label of `ℓ₀` to a term with large fields all of whose components it treats in
 the first class
@@ -199,7 +199,7 @@ theorem exists_hasLabelValue_historyDensity_top_pos (hR : S.IsRunData 𝔇)
     (S.historyForm 𝔇 β x (n + 1) hn) (S.isPositive_historyDensity 𝔇 β x (n + 1) hn)
     (fun i _ ↦ S.integrable_historyDensity 𝔇 β x hR hop hx hn hnum i)
     (S.exists_continuousAt_ae_eq_integrand_historyDensity_top 𝔇 β x hR hop hx hreg hn hnum)
-    (S.exists_continuousAt_integrand_historyDensity_top_pos 𝔇 β x hR hop hx hreg hn hnum)
+    (S.hasContinuousPositiveTopTerm_historyDensity 𝔇 β x hR hop hx hreg hn hnum)
 
 variable {S 𝔇 β x W hW} {n : ℕ} {hn : n ≤ S.k} {i₀ : (S.historyDensity 𝔇 β x n hn).Index}
   (e : ((S.historyDensity 𝔇 β x n hn).term i₀).Field ≃ᵐ GField G (S.cubeSystem.cellNum n))

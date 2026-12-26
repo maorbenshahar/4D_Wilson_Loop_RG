@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.RIntegratedTop
 public import CoreLean.WilsonLoop.Core.TrivialTerm
 public import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 
@@ -29,8 +30,13 @@ that one of them, the term of the trivial term, is itself continuous and positiv
 * `TubeSetting.exists_continuousAt_ae_eq_integrand_historyDensity_top`: the integrands of the
   terms of `ϱ^h_n` with the label of `ℓ₀` are almost everywhere equal to functions continuous at the
   trivial field (`sorry`).
-* `TubeSetting.exists_continuousAt_integrand_historyDensity_top_pos`: the integrand of one of them,
-  the term of the trivial term, is continuous and positive there (`sorry`).
+* `RunData.hasContinuousPositiveTopTerm_next`: the operation keeps a term with the label of `ℓ₀`
+  continuous and positive at a block field.
+* `TubeSetting.hasContinuousPositiveTopTerm_historyFresh`: the step does, for the densities of a
+  history at the trivial field (`sorry`).
+* `TubeSetting.hasContinuousPositiveTopTerm_historyDensity`: the integrand of one term with the
+  label of `ℓ₀`, the term of the trivial term, is continuous and positive at the trivial field, by
+  induction on the order.
 
 ## Implementation notes
 
@@ -52,6 +58,11 @@ that one of them, the term of the trivial term, is itself continuous and positiv
   continuity at the trivial field is that of the function `Φ` which the step at the next order
   reads (`HistoryTests.StepIdentitySetting.stepTermIntegrand_univ_one_pos_of_complex`); it agrees
   there with its representative (`ContinuousAt.eq_of_ae_eq`).
+* **The induction.**  The order `0` and the operation are proved; the step is the open part
+  (`hasContinuousPositiveTopTerm_historyFresh`).  The continuity at the trivial field alone does not
+  carry through a step, which integrates the old term over the fibres of the new block field: the
+  next statement to prove is a continuity of the term of the trivial term on the region which the
+  fluctuations of a step reach.
 
 ## References
 
@@ -72,6 +83,29 @@ namespace CoreLean
 namespace WilsonLoop
 
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
+
+/-- **One step of the construction keeps a term without large fields continuous and positive at a
+block field once the fresh density has one** (Core, `def:r-operation`; [WL] `sec:reference-gas`):
+the operation `𝐑` of the order `n + 1` acts on the small and old components of the terms of
+`F T ϱ` (`RunData.oldComponents`), of which a term with the label of `ℓ₀` has none, so that it has
+integrals of the construction (`HasROperationData.of_eq_empty`) and is not dropped, and the new
+term formed from it is the old one in the block coordinate
+(`Density.HasContinuousPositiveTopTerm.rCoreMeanOn`). -/
+theorem RunData.hasContinuousPositiveTopTerm_next {C : CubeSystem} (𝔇 : RunData C G) {n : ℕ}
+    {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).ComponentForm} {hk : n < C.k}
+    {𝔥 : ϱ.TermMarks hk.le} {a : ℝ} {V : GField G (C.cellNum (n + 1))}
+    (h : (𝔇.fresh f hk a).HasContinuousPositiveTopTerm hk (𝔇.freshForm f hk a) V) :
+    (𝔇.next f hk 𝔥 a).HasContinuousPositiveTopTerm hk (𝔇.nextForm f hk 𝔥 a) V := by
+  have hS : ∀ i, 𝔇.oldComponents f hk 𝔥 a i ⊆
+      ((𝔇.fresh f hk a).term i).label.smallOldComponents (𝔇.op (n + 1)).toOperationParams :=
+    Density.markedOldComponents_subset
+  refine h.rCoreMeanOn _ _ _ _ _ _ _ (fun i hi ↦ ?_) hS _
+  have : Nonempty ((𝔇.fresh f hk a).term i).Field :=
+    ⟨((𝔇.freshForm f hk a i).blockEquiv (Label.Z_eq_empty_of_eq_top hi)).symm V⟩
+  refine DensityTerm.ComponentForm.HasROperationData.of_eq_empty _
+    (Finset.subset_empty.1 fun X hX ↦ ?_)
+  simpa [Label.largeComponents_eq_empty_of_Z_eq_empty (Label.Z_eq_empty_of_eq_top hi)] using
+    (Label.mem_smallOldComponents.1 (hS i hX)).mem_largeComponents
 
 namespace ParameterConstants.TubeSetting
 
@@ -114,40 +148,74 @@ theorem exists_continuousAt_ae_eq_integrand_historyDensity_top (hR : S.IsRunData
         ((S.historyBlockEquiv 𝔇 β x hn i h).symm V)) =ᵐ[haarField G _] g ∧ ContinuousAt g 1 := by
   sorry
 
-/-- **The term of the trivial term is continuous and positive at the trivial field** ([WL]
-`sec:reference-gas`: "its reference data, the trivial field, lie in the support of all its test
-functions"; `eq:flat-value-ratio`: `N_j[1](1; ℓ₀) = exp A_j(1) > 0`): the integrand of some term of
-`ϱ^h_n` with the label of `ℓ₀`, read in its block coordinate (`historyBlockEquiv`), is continuous at
-`V_n = 1` and positive there.
+/-- **The step keeps a term with the label of `ℓ₀` continuous and positive at the trivial field**
+(Core, `lem:step-term`, `def:step-operation`, `thm:step-density`; [WL] `sec:reference-gas`): if a
+term of `ϱ^h_n` with the label of `ℓ₀` is continuous and positive at `V_n = 1` in its block
+coordinate, a term of the fresh density `F_{n+1} T ϱ^h_n` with the label of `ℓ₀` is continuous and
+positive at `V_{n+1} = 1` in its block coordinate (`RunData.freshForm`).
 
-`sorry`.  The source's value is that of the whole part with the label `ℓ₀`; here one term is
-asked to be positive, the others being nonnegative, which is the form in which the positivity of
-the value is computed (`Density.exists_hasLabelValue_top_pos`).  The term is that of the trivial
-term (`Density.HistoryIndexing.HasSmallFieldTerm`, `Core/LabelNumbers.lean`), which passes through
-no treated component, so that its integrand reads no data determined only almost everywhere and
-its continuity is asked pointwise.  The proof is an induction on the order: at the order `0` it is
-the term of `ϱ₀`; at each step its new term of `(Ω_{n+1}, 𝖱, Λ_{n+1}) = (𝕋, ∅, 𝕋)`
-(`Label.existsUnique_stepTermIndex_newΛ_eq_univ`) is positive at the trivial field if the old one
-is continuous and positive there
-(`HistoryTests.StepIdentitySetting.stepTermIntegrand_univ_one_pos_of_complex`), the factor `F` is
-positive, and the operation treats no component of a term with the label of `ℓ₀` (its weight
-`384^0 = 1`). -/
-theorem exists_continuousAt_integrand_historyDensity_top_pos (hR : S.IsRunData 𝔇)
+`sorry`.  The term is the new term of `(Ω_{n+1}, 𝖱, Λ_{n+1}) = (𝕋, ∅, 𝕋)` of the term of the
+trivial term (`Label.existsUnique_stepTermIndex_newΛ_eq_univ`,
+`Density.label_term_step_eq_top_iff`).  Its positivity at the trivial field follows from that of
+the old term and its continuity at `V_n = 1`
+(`HistoryTests.StepIdentitySetting.stepTermIntegrand_univ_one_pos_of_complex`, with the bound of
+`Φ`, `exists_norm_reducedIntegrand_historyDensity_le`, the test function `χ_n(𝕋) = 1` at the
+trivial field, `HistoryTests.MinimiserSetting.labelTest_one`, and the positive factor `F`).  Its
+continuity at `V_{n+1} = 1` is the open part, and it is not a consequence of the continuity of the
+old term at `V_n = 1` alone: the new integrand at `W` integrates `Φ` of the old term over the
+fluctuations `A` with `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n`, at the fields `V_n(A; W)` of the fibre of
+`W`, which leave every small neighbourhood of `V_n = 1`, and the fibres of distinct `W` are
+disjoint; a bounded `Φ` equal to `1` near `V_n = 1` and raised on the fibres of a dense null set of
+`W` makes the new integrand discontinuous at `W = 1`.  The induction needs a stronger property of
+the term of the trivial term: continuity (or continuity off a set null on the fibres) on the region
+which the fluctuations of the next step reach, as the Core's closed form `χ_n(Ω_n) e^{𝒲(U_n) − E}`
+of the integrand on the region of small fields gives. -/
+theorem hasContinuousPositiveTopTerm_historyFresh (hR : S.IsRunData 𝔇)
     (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
-    (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n ≤ S.k)
-    (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
-    ∃ i, ∃ h : ((S.historyDensity 𝔇 β x n hn).term i).label = Label.top S.cubeSystem n hn,
-      ContinuousAt (fun V ↦ ((S.historyDensity 𝔇 β x n hn).term i).integrand
-        ((S.historyBlockEquiv 𝔇 β x hn i h).symm V)) 1 ∧
-      0 < ((S.historyDensity 𝔇 β x n hn).term i).integrand
-        ((S.historyBlockEquiv 𝔇 β x hn i h).symm 1) := by
+    (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
+    (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+    (h : (S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)).HasContinuousPositiveTopTerm
+      (Nat.le_of_succ_le hn) (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) 1) :
+    (𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+        (historyCoeff β x n)).HasContinuousPositiveTopTerm hn
+      (𝔇.freshForm (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn (historyCoeff β x n)) 1 := by
   have _ := @Label.existsUnique_stepTermIndex_newΛ_eq_univ
-  have _ := @Density.label_term_rCoreMeanOn_of_eq_top
+  have _ := @Density.label_term_step_eq_top_iff
   have _ := @HistoryTests.StepIdentitySetting.stepTermIntegrand_univ_one_pos_of_complex
   have _ := @HistoryTests.MinimiserSetting.stepTestsPass_one
   have _ := @HistoryTests.MinimiserSetting.labelTest_one
-  have _ := @hasROperationData_historyDensity
+  have _ := @exists_norm_reducedIntegrand_historyDensity_le
+  have _ := @exists_isConstruction_historyDensity
   sorry
+
+/-- **The term of the trivial term is continuous and positive at the trivial field** ([WL]
+`sec:reference-gas`: "its reference data, the trivial field, lie in the support of all its test
+functions"; `eq:flat-value-ratio`: `N_j[1](1; ℓ₀) = exp A_j(1) > 0`): some term of `ϱ^h_n` with
+the label of `ℓ₀` has, read in its block coordinate (`historyBlockEquiv`), an integrand continuous
+at `V_n = 1` and positive there (`Density.HasContinuousPositiveTopTerm`).
+
+The source's value is that of the whole part with the label `ℓ₀`; here one term is asked to be
+positive, the others being nonnegative, which is the form in which the positivity of the value is
+computed (`Density.exists_hasLabelValue_top_pos`).  The term is that of the trivial term
+(`Density.HistoryIndexing.HasSmallFieldTerm`, `Core/LabelNumbers.lean`), which passes through no
+treated component, so that its integrand reads no data determined only almost everywhere and its
+continuity can be asked pointwise.  The proof is an induction on the order: at the order `0` it is
+the term of `ϱ₀` (`Density.hasContinuousPositiveTopTerm_initial`); the step gives a term of the
+fresh density (`hasContinuousPositiveTopTerm_historyFresh`, `sorry`), and the operation, which
+treats no component of a term without large fields, keeps it (its weight `384^0 = 1`,
+`RunData.hasContinuousPositiveTopTerm_next`). -/
+theorem hasContinuousPositiveTopTerm_historyDensity (hR : S.IsRunData 𝔇)
+    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
+    (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n ≤ S.k)
+    (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
+    (S.historyDensity 𝔇 β x n hn).HasContinuousPositiveTopTerm hn (S.historyForm 𝔇 β x n hn) 1 := by
+  induction n with
+  | zero => exact Density.hasContinuousPositiveTopTerm_initial _ hn _
+  | succ n ih =>
+    exact 𝔇.hasContinuousPositiveTopTerm_next
+      (S.hasContinuousPositiveTopTerm_historyFresh 𝔇 β x hR hop hx hreg hn
+        (fun j hj ↦ hnum j (Nat.lt_succ_of_le hj))
+        (ih (Nat.le_of_succ_le hn) fun j hj ↦ hnum j (Nat.lt_succ_of_lt hj)))
 
 end ParameterConstants.TubeSetting
 

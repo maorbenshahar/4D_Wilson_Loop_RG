@@ -210,6 +210,22 @@ theorem hasLabelValue_initial (g : ℕ → ℝ) (h0 : 0 ≤ C.k) :
     (MeasurePreserving.id (haarField G (C.cellNum 0))) (V := 1)
     (integrable_initialWeight _) (continuous_initialWeight _).continuousAt
 
+open scoped ComplexOrder in
+/-- **The term of `ϱ₀ = e^{-A/g₀²}` is continuous and positive at the trivial field** ([WL]
+`sec:reference-gas` at the order `0`): it carries the trivial label, its block coordinate is the
+identity, and `e^{-A/g₀²}` is continuous and `1` at the trivial field. -/
+theorem hasContinuousPositiveTopTerm_initial (g : ℕ → ℝ) (h0 : 0 ≤ C.k)
+    (f : ∀ i, ((initial (C := C) (G := G) g).term i).ComponentForm) :
+    (initial (C := C) (G := G) g).HasContinuousPositiveTopTerm h0 f 1 := by
+  have he (i h) : (fun V ↦ ((initial (C := C) (G := G) g).term i).integrand
+      (((f i).blockEquiv h).symm V)) = initialWeight (g 0) :=
+    funext fun V ↦ congrArg (initialWeight (g 0)) (((f i).blockEquiv_symm_eq_iff h).2 rfl)
+  refine ⟨default, Label.zero_eq_top h0, ?_, ?_⟩
+  · rw [he]
+    exact (continuous_initialWeight _).continuousAt
+  · rw [congrFun (he _ _) 1, initialWeight_one]
+    exact one_pos
+
 end Density
 
 end Initial
