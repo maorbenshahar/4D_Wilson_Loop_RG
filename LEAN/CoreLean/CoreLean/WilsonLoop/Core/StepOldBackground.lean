@@ -33,6 +33,10 @@ fixing"):
   `Ω_{n+1}` the moved field is `V^{(n)}`.
 * `CoreLean.WilsonLoop.DomainSeq.orderBackground_update_eq`: `U_p(V)` reads the datum of the
   order `p` on the bonds with an end in `Ω_p` only.
+* `CoreLean.WilsonLoop.DomainSeq.orderBackground_zero_eq_of_mem_fieldsWithData`: at the order `0`
+  a field with the data is `U_0(V) = V_0`.
+* `CoreLean.WilsonLoop.DomainSeq.action_orderBackground_eq_of_isMinimal`: every minimal
+  configuration of `Ω_1 ⊃ ⋯ ⊃ Ω_p` has the action of `U_p(V)`.
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.action_stepOldBackground_eq`: if the moved field
   is `V_n` on the bonds meeting `Ω_{n+1}`, then `A(U_n(e^{iB'}V^{(n)})) = A(U)` for every
   configuration `U` critical for the old sequence and the data `V`.
@@ -182,6 +186,47 @@ theorem orderBackground_update_eq {p : ℕ} (hp : p ≤ S.k) {F : GField G (S.ce
     axialMinimiser_congr (hreg a₁v)
       ⟨⟨fun j hj b hb _ _ ↦ hlayer j hj b hb⟩, fun b _ ↦ by rw [hback]⟩]
 
+omit [NeZero R] in
+/-- **At the order `0` the minimal configuration is the datum**: a field on the torus with the data
+`V` of the sequence `Ω_0 = 𝕋` of the order `0` is `V_0`, which `U_0(V) = V_0`
+(`orderBackground`) is. -/
+theorem orderBackground_zero_eq_of_mem_fieldsWithData {V' : Data G S} {U : GField G S.size}
+    (hU : SupportField.restrict univ U ∈ fieldsWithData hr (D.truncate 0) univ V') :
+    D.orderBackground hr hG 𝔱 a₀v a₁v 0 V' = U := by
+  have hU0 : V'.background = U := by
+    funext μ x
+    have h := hU 0 (Nat.zero_le _) (μ, x.cast S.cellNum_zero.symm)
+      ((D.truncate 0).mem_layerBonds.2 ⟨.inl (by simp [truncate, D.Ω_zero]),
+        by simp [truncate], by simp [truncate]⟩) (mem_univ _) (mem_univ _)
+    rw [SupportField.extend_restrict_univ] at h
+    rw [Data.background, GField.cast_apply_eq, ← h]
+    exact (GField.cast_apply_eq (S.fineSize_cellNum (j := 0) (Nat.zero_le _)) U μ _).trans
+      (by simp)
+  simp only [orderBackground, ↓reduceIte, hU0]
+
+/-- **`A(U_p(V')) = A(U)` for every minimal configuration `U`** (Core, `thm:minimiser`(i′) with
+`lem:action`(ii)): if `thm:minimiser` holds for the sequence `Ω_1 ⊃ ⋯ ⊃ Ω_p` (`D.truncate p`) and
+the data `V'` are regular for it with the constant `a^v_1 ≥ 0`, then every minimal configuration
+`U` of `V'` has the action of `U_p(V')`: both are minimal, so they lie in one orbit of `𝒢_𝐁`
+(`MinimalOrbit.isMinimal_orbit`), on which the action is constant; at the order `0`, `U` is the
+datum `V'_0` (`orderBackground_zero_eq_of_mem_fieldsWithData`). -/
+theorem action_orderBackground_eq_of_isMinimal {p : ℕ} (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (H : MinimalOrbit hr (D.truncate p) univ hG a₀v a₁v B₃) {V' : Data G S}
+    (hV : IsRegularData hr (D.truncate p) univ V' a₁v) {U : GField G S.size}
+    (hU : IsMinimal hr (D.truncate p) univ hG a₀v V' (SupportField.restrict univ U))
+    (𝔱 : TransportRule G S) :
+    (CoreLean.action (D.orderBackground hr hG 𝔱 a₀v a₁v p V').toConfig).re =
+      (CoreLean.action U.toConfig).re := by
+  rcases p with _ | p
+  · rw [orderBackground_zero_eq_of_mem_fieldsWithData hU.1.2]
+  simp only [orderBackground, Nat.add_one_ne_zero, ↓reduceIte]
+  have hmin := isMinimal_axialMinimiser (𝔱 := 𝔱) hRM (D.truncate (p + 1)).containsLayerBlocks_univ
+    (D.truncate (p + 1)).containsΩOneBonds_univ H hV.nonneg hV
+  rw [stepBackgroundField, ← SupportField.action_univ, ← SupportField.action_univ,
+    SupportField.restrict_extend]
+  exact DomainSeq.action_eq_of_mem_orbit_detGauges
+    (H.isMinimal_orbit V' a₁v hV.nonneg le_rfl hV _ _ hU hmin)
+
 /-- **`A(U_n(e^{iB'}V^{(n)})) = A(U)`** (Core, the remark after `def:step-setting` and the proof of
 `lem:deviation-test-action`, "The action and the gauge fixing": "`U` is a minimal configuration of
 the sequence `Σ_1 ⊃ ⋯ ⊃ Σ_n` for the data with the field `e^{iB'}V^{(n)}` on `𝖻(𝒪)` and `V^{(n)}`
@@ -211,16 +256,7 @@ theorem IsStepSetting.action_stepOldBackground_eq
   rw [stepOldBackground, orderBackground_update_eq (by omega) fun b hb ↦ ?_]
   · rcases n with _ | n
     · -- at the order `0`, `U_0(V) = V_0`, which `U` has on every bond
-      have hU0 : V.background = U := by
-        funext μ x
-        have h := hU.1.2 0 (Nat.zero_le _) (μ, x.cast S.cellNum_zero.symm)
-          ((D.truncate 0).mem_layerBonds.2 ⟨.inl (by simp [truncate, D.Ω_zero]),
-            by simp [truncate], by simp [truncate]⟩) (mem_univ _) (mem_univ _)
-        rw [SupportField.extend_restrict_univ] at h
-        rw [Data.background, GField.cast_apply_eq, ← h]
-        exact (GField.cast_apply_eq (S.fineSize_cellNum (j := 0) (Nat.zero_le _)) U μ _).trans
-          (by simp)
-      simp only [orderBackground, ↓reduceIte, hU0]
+      rw [orderBackground_zero_eq_of_mem_fieldsWithData hU.1.2]
     · simp only [orderBackground, Nat.add_one_ne_zero, ↓reduceIte]
       exact hU.action_stepBackgroundField_eq (hset.two_mul_L_le hLMc) hold hε₀ hε₀a hreg 𝔱
   · by_cases hbm : b ∈ S.bondsMeeting n (by omega) (D.Ω (n + 1))
