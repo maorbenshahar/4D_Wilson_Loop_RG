@@ -306,7 +306,9 @@ theorem StepTestsPass.testedCube (hS : H.MinimiserSetting K hr hG eMc) {O : OldT
     exact H.plaqDev_stepAverage_le_of_plaquetteTestProduct_ne_zero hM₁ hnum.eMc_le_eM₂ hR
       hnum.κs_pos hnum.ε_succ_ne_zero hnum.ε_succ_ne_top hα hT.plaquetteTestProduct_ne_zero hcX hp
   · refine (plaqDev_fieldAverage_le_two_mul_pow_of_le H.cubeTest.hr hk
-      (isUnion_cubeSupport C (n + 1) hk c 1) n.le_succ hα₀ hα hU p hp).trans_eq ?_
+      (isUnion_cubeSupport C (n + 1) hk c 1) n.le_succ hα₀
+      (hα.trans (regAvgSmallConst_le_regAvgUniformConst G H.cubeTest.hr.pos.le C.L_pos)) hU p
+      hp).trans_eq ?_
     rw [Nat.succ_sub le_rfl, Nat.sub_self, pow_one, ← mul_assoc, ← div_eq_mul_inv]
   · -- the axial gauge at the points of the top domain
     set D := cubeSeq C H.cubeTest.eMc H.cubeTest.M₁ H.cubeTest.heMc (n + 1) hk c with hD

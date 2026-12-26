@@ -160,7 +160,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_eventually_bondDeviation_fieldA
                   b ≤
                 ENNReal.ofReal (K₁ * ((H.ε n).toReal + (H.ϑ n).toReal)) := by
   obtain ⟨Cs, hCs, cs, hcs, hax⟩ :=
-    WilsonLoop.exists_bondDeviation_fieldAverage_le_of_chainStep_eq_one hr hG L
+    WilsonLoop.exists_bondDeviation_fieldAverage_le_of_chainStep_eq_one hr hG
   obtain ⟨K₀, hK₀, hplaq⟩ := hK.exists_eventually_plaqSmallOn
   obtain ⟨K₀', hK₀', htop⟩ := hK.exists_eventually_bondDeviation_le
   have hB : 0 < K.B₃ := zero_lt_one.trans_le K.one_le_B₃
@@ -210,7 +210,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_eventually_bondDeviation_fieldA
     CubeSystem.cubeSupport_subset_cubeSupport_parent n.le_succ hk c 2
   have hsub3 : cubeSupport C n hk.le c 2 ⊆ cubeSupport C (n + 1) hk q 3 :=
     hsub.trans (cubeSupport_mono C (n + 1) hk q (by norm_num))
-  have key := hax hU.L_eq t hk.le
+  have key := hax t hk.le
     (isUnion_cubeSupport C n hk.le c 2) (H.cubeField n hk.le c Vn) (H.stepCubeField n hk q Vn)
     (mul_nonneg hB.le hα₀) hαc (mul_nonneg hB.le hβ₀) hβc
     (fun x ν ρ hx ↦ hS.plaqDev_cubeField_le hR hα₀ hαa hV (hx.trans h23))

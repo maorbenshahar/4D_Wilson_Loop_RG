@@ -91,11 +91,11 @@ variable {H : HistoryTests C G} {n : ℕ} {hk : n < C.k} {q : (C.s (n + 1) hk).I
 
 /-- **The plaquettes of `V^{(n)}_{□'}` in `□'^{∼3}`** (Core, the proof of `lem:old-tests`(i), "The
 top layer": "the bound `2 B₃ α_t` of the plaquettes of `V^{(n)}_{□'}` which `eq:old-tests-regular`
-and `prop:regular-averages`(ii) give on `□'^{∼3}`"): if `U' ∈ 𝔘_{□'^{∼4}}(β)`, `0 ≤ β ≤ c₂`, they
-are at most `2 β L⁻²`. -/
+and `prop:regular-averages`(ii) give on `□'^{∼3}`"): if `U' ∈ 𝔘_{□'^{∼4}}(β)`,
+`0 ≤ β ≤ regAvgUniformConst G r_G` (at least the Core's `c₂`), they are at most `2 β L⁻²`. -/
 theorem plaqDev_stepReferenceField_le_of_mem_regularFields [NeZero N] (H : HistoryTests C G)
     (hM₁ : H.cubeTest.M₁ ≤ C.L ^ H.cubeTest.eMc) (hM₂ : H.cubeTest.eMc ≤ C.eM₂)
-    (hR : 20 ≤ C.R (n + 1)) {β : ℝ} (hβ : 0 ≤ β) (hβc : β ≤ regAvgSmallConst G H.cubeTest.r C.L)
+    (hR : 20 ≤ C.R (n + 1)) {β : ℝ} (hβ : 0 ≤ β) (hβc : β ≤ regAvgUniformConst G H.cubeTest.r)
     (hU : axialMinimiser H.cubeTest.hr
         (cubeSeq C H.cubeTest.eMc H.cubeTest.M₁ H.cubeTest.heMc (n + 1) hk q)
         (cubeSupport C (n + 1) hk q 4) H.cubeTest.hG H.𝔱 H.cubeTest.a₀v H.cubeTest.a₁v
@@ -168,8 +168,8 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_eventually_bondDeviation_le [Ne
                 K₀ * (H.ϑ n).toReal := by
   obtain ⟨c₀, hc₀, K₀, hK₀, h⟩ := HistoryTests.TestedCube.exists_bondDeviation_le_of_mem hr L
   have hB : 0 < K.B₃ := zero_lt_one.trans_le K.one_le_B₃
-  have hc₂ := regAvgSmallConst_pos G hr.pos K.L_pos
-  set a := min (regAvgSmallConst G r L / K.B₃) (c₀ / (2 * K.B₃))
+  have hc₂ := regAvgUniformConst_pos G hr.pos
+  set a := min (regAvgUniformConst G r / K.B₃) (c₀ / (2 * K.B₃))
   have ha : 0 < a := lt_min (div_pos hc₂ hB) (div_pos hc₀ (by positivity))
   refine ⟨K₀, hK₀, ?_⟩
   filter_upwards [hK.eventually_testedCube,
@@ -195,7 +195,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_eventually_bondDeviation_le [Ne
   · refine (H.plaqDev_stepReferenceField_le_of_mem_regularFields hS.M₁_le hnum.eMc_le_eM₂ hR
       (mul_nonneg hB.le hα₀) ?_ (hreg C H hU n hk ℓ σ Vn hnum hT q hq H.𝔱)
       (hp.trans (cubeSupport_mono C (n + 1) hk q (by norm_num)))).trans ?_
-    · rw [hU.r_eq, hU.L_eq, mul_comm]
+    · rw [hU.r_eq, mul_comm]
       exact (le_div_iff₀ hB).1 (hα₁.trans (min_le_left _ _))
     · refine (div_le_self (by positivity) (one_le_pow₀ hL)).trans ?_
       have := (le_div_iff₀ (by positivity)).1 (hα₁.trans (min_le_right _ _))

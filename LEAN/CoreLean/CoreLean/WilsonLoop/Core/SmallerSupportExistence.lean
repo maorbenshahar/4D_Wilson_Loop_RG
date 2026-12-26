@@ -370,7 +370,7 @@ theorem exists_mixedData_deviationOnLayersLe (hr : G.IsLogRadius r) (hG : G.LieI
           K.a₀v K.a₁v V))
         (Cs * (K.B₃ * ε)) := by
   obtain ⟨Cs, hCs, cs, hcs, H⟩ :=
-    exists_bondDeviation_fieldAverage_straightExt_le_of_mem_constraintSet hr hG L
+    exists_bondDeviation_fieldAverage_straightExt_le_of_mem_constraintSet hr hG
   refine ⟨Cs, hCs, cs, hcs, fun K hK eMc S e he R D heMc D' heM₁ W Y n hn V V' Vn ε hX hε ↦ ?_⟩
   intro i hi c hcL hc hc'
   have := hX.neZero
@@ -386,7 +386,7 @@ theorem exists_mixedData_deviationOnLayersLe (hr : G.IsLogRadius r) (hG : G.LieI
   have hV : Data.averages hr (stepBackgroundField hr D W.sites hG (TransportRule.mean S hr hG)
       K.a₀v K.a₁v V) i = fieldAverage S hr i hi (U.extend V.background) := by
     rw [stepBackgroundField, hUe, Data.averages_apply_of_le]
-  have key := H hX.fits.L_eq .mean D W.Ω_one_subset hδ hε U hU hax
+  have key := H .mean D W.Ω_one_subset hδ hε U hU hax
   rw [hV, bondDeviation_comm]
   -- the two ends of the bond
   obtain ⟨hcW, hcΩ⟩ := mem_inter.1 (hX.Y_subset hc)

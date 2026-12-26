@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.AxialSmallnessBetweenOp
 public import CoreLean.WilsonLoop.Core.BondDeviationNorm
 public import CoreLean.WilsonLoop.Core.GridParentCentre
 public import CoreLean.WilsonLoop.Core.MeanTransport
+public import CoreLean.WilsonLoop.Core.RegularAveragesUniform
 public import CoreLean.WilsonLoop.Core.StraightPlaquettes
 
 /-!
@@ -79,11 +80,13 @@ has `‖M^i(U)(b) - 1‖ ≤ C_ax α₀`, and a bond from `B¹(ỹ)` to `B¹(ỹ
   (`CoreLean.RetainedAxialStraight.retained_axial_straight_all_bonds`).  Reading it for
   `fieldAverage` needs the dictionary of these coordinates at all the orders `i ≤ j`; the
   induction needs it for one step.
-* **The constants** `C_s`, `c_s` depend on `G`, `r_G` and `L` only; the Core's values
-  `C_s = max {1, 4 C_ax}` and `c_s = min {c₂, c_ax / 2}` are in the proof and not in the
-  statement; `C_ax = 59 √N` is in the statements of `lem:axial-smallness`.  The numbers `c_ax` of
-  the two forms of the lemma depend on `G` and `r_G` only; `c_s` depends on `L` through the number
-  `c₂ = regAvgSmallConst G r L` of `prop:regular-averages`.
+* **The constants** `C_s`, `c_s` depend on `G` and `r_G` only, while the Core lets them depend
+  on `L`; the Core's values `C_s = max {1, 4 C_ax}` and `c_s = min {c₂, c_ax / 2}` are in the
+  proof and not in the statement, with `C_ax = 59 √N` in the statements of
+  `lem:axial-smallness`.  The numbers `c_ax` of the two forms of the lemma depend on `G` and `r_G`
+  only, and the Core's `c₂ = min {α_M, c_*/2, 1/(4C₀)}` of `prop:regular-averages`, which depends
+  on `L` through `α_M = r_G/(8√N L²)`, is replaced by the larger `regAvgUniformConst G r`, at
+  which (ii) holds as well (`Core/RegularAveragesUniform.lean`).
 * **The place of the lemmas.**  The general lemmas of this file are here to spare the dependents
   of their homes a rebuild: `AxialStraight.sigma_nonneg` belongs in upstream's
   `CoreLean/AxialStraight.lean` (it is a step of the proof of `AxialStraight.axial_straight`
@@ -166,13 +169,14 @@ theorem TransportRule.chainStep_centre_self {S : Scales} (𝔱 : TransportRule G
 `cor:axial-straight`: "the plaquettes of `U` with corners in `B^j(c')` are at most
 `α (a_i/a_j)² (a₀/a_i)²`, so that those of `M^i(U)` are at most `2 α (a_i/a_j)²`"): let `R` be a
 union of cells of `T^{(j)}` and `i ≤ j`.  If the plaquettes of a fine field `U` with corners in
-`R` are at most `α (a₀/a_j)²`, `0 ≤ α ≤ c₂`, then the plaquettes of `M^i(U)` whose corners are
-centres in `R` are at most `2 α L^{-2(j-i)}` (`plaqDev_fieldAverage_le_two_mul_of_le` with
-`α L^{-2(j-i)}`). -/
+`R` are at most `α (a₀/a_j)²`, `0 ≤ α ≤ c`, then the plaquettes of `M^i(U)` whose corners are
+centres in `R` are at most `2 α L^{-2(j-i)}` (`plaqDev_fieldAverage_le_two_mul_of_le_uniform`
+with `α L^{-2(j-i)}`).  The number `c = regAvgUniformConst G r` depends on `G` and `r_G` only,
+and is at least the Core's `c₂` (`regAvgSmallConst_le_regAvgUniformConst`). -/
 theorem plaqDev_fieldAverage_le_two_mul_pow_of_le {S : Scales} (hr : G.IsLogRadius r)
     {R : Finset (Site S.size)} {j : ℕ} (hj : j ≤ S.k) (hR : (S.cells j hj).IsUnion R) {i : ℕ}
     (hij : i ≤ j) {U : GField G S.size} {α : ℝ} (hα : 0 ≤ α)
-    (hc : α ≤ regAvgSmallConst G r S.L)
+    (hc : α ≤ regAvgUniformConst G r)
     (hU : ∀ x ν ρ, plaqCorners x ν ρ ⊆ R →
       (plaqDev U (x, ν, ρ) : ℝ) ≤ α * (S.spacing 0 / S.spacing j) ^ 2)
     (p : Site (S.cellNum i) × Fin 4 × Fin 4)
@@ -183,7 +187,7 @@ theorem plaqDev_fieldAverage_le_two_mul_pow_of_le {S : Scales} (hr : G.IsLogRadi
     one_le_pow₀ (by exact_mod_cast S.one_lt_L.le)
   have hq : (((S.L : ℝ) ^ 2)⁻¹) ^ (j - i) ≤ 1 :=
     pow_le_one₀ (by positivity) (inv_le_one_of_one_le₀ hL)
-  refine (plaqDev_fieldAverage_le_two_mul_of_le S hr hj hR hij (V := U)
+  refine (plaqDev_fieldAverage_le_two_mul_of_le_uniform S hr hj hR hij (V := U)
     (α := α * (((S.L : ℝ) ^ 2)⁻¹) ^ (j - i)) (by positivity)
     ((mul_le_of_le_one_right hα hq).trans hc) (fun x ν ρ hx ↦ ?_) le_rfl p hp).trans_eq
     (mul_assoc _ _ _).symm
@@ -348,7 +352,7 @@ theorem exists_norm_sub_stepAverage_le_of_transport_eq_one (hr : G.IsLogRadius r
 
 /-- **`cor:axial-straight`: the averages inside two blocks of a field in the axial gauge** (Core,
 for the rules `𝔱 ∈ {ax, m}` of `def:transports`), on a union of blocks: there are numbers
-`C_s ≥ 1` and `c_s > 0`, depending on `G`, `r_G` and `L` only, with the following property.  Let
+`C_s ≥ 1` and `c_s > 0`, depending on `G` and `r_G` only, with the following property.  Let
 `𝔱` be the rule `ax` or the rule `m`, let `j ≤ k`, let `R` be a union of blocks of points of
 `T^{(j)}`, and let `U` be a gauge field whose plaquettes with
 corners in `R` are at most `α (a₀/a_j)²`, `0 ≤ α ≤ c_s`, and such that `M^n(U)_𝔱(x_{n+1}, x_n) = 1`
@@ -361,7 +365,9 @@ in one block and `M^j(U)(c')` at the bonds from the block of `c'₋` to that of 
 The Core's statement is the case `R = B^j(c')` of the two blocks of a bond `c'` of `T^{(j)}`
 (`Scales.bondCells`, `Scales.isUnion_bondCells`); its proof bounds each bond `c` through the
 blocks of its two ends only, and so gives the statement for a union of blocks, which includes one
-block.  The Core's numbers are `C_s = max {1, 4 C_ax}` and `c_s = min {c₂, c_ax / 2}`.
+block.  The Core's numbers are `C_s = max {1, 4 C_ax}` and `c_s = min {c₂, c_ax / 2}`, which
+depend on `L`; here `c₂` is replaced by the larger `regAvgUniformConst G r`, at which
+`prop:regular-averages`(ii) holds as well, and the numbers do not depend on `L`.
 
 The proof is the Core's induction downwards on `i`, with the bound `σ_i α`,
 `σ_i = σ_{i+1} + 2 C_ax L^{-2(j-i-1)} ≤ 4 C_ax` (`AxialStraight.sigma`): `lem:axial-smallness` on
@@ -370,10 +376,9 @@ The proof is the Core's induction downwards on `i`, with the bound `σ_i α`,
 plaquettes of `M^i(U)` being at most `2 α L^{-2(j-i)}` by `prop:regular-averages`(ii)
 (`plaqDev_fieldAverage_le_two_mul_pow_of_le`) and its transports trivial by the hypothesis on
 the chains (`TransportRule.chainStep_centre_self`). -/
-theorem exists_norm_fieldAverage_sub_straightExt_le (hr : G.IsLogRadius r) (hG : G.LieInput)
-    (L : ℕ) :
-    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ ⦃S : Scales⦄, S.L = L →
-      ∀ (t : RetainedGauge.TransportRule) ⦃j : ℕ⦄ (hj : j ≤ S.k)
+theorem exists_norm_fieldAverage_sub_straightExt_le (hr : G.IsLogRadius r) (hG : G.LieInput) :
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ ⦃S : Scales⦄ (t : RetainedGauge.TransportRule) ⦃j : ℕ⦄
+      (hj : j ≤ S.k)
       ⦃R : Finset (Site S.size)⦄, (S.cells j hj).IsUnion R → ∀ (U : GField G S.size) ⦃α : ℝ⦄,
       0 ≤ α → α ≤ cs →
       (∀ x ν ρ, plaqCorners x ν ρ ⊆ R →
@@ -394,12 +399,9 @@ theorem exists_norm_fieldAverage_sub_straightExt_le (hr : G.IsLogRadius r) (hG :
   rw [← hCe] at H₁ H₂
   obtain ⟨c₀, hc₀, h₁c, h₂c⟩ : ∃ c₀ : ℝ, 0 < c₀ ∧ c₀ ≤ c₁ ∧ c₀ ≤ c₂ :=
     ⟨min c₁ c₂, lt_min hc₁ hc₂, min_le_left _ _, min_le_right _ _⟩
-  rcases Nat.lt_or_ge L 3 with hL | hL
-  · exact ⟨1, le_rfl, 1, one_pos, fun S hS ↦ absurd S.three_le_L (by omega)⟩
-  refine ⟨max 1 (4 * C), le_max_left _ _, min (regAvgSmallConst G r L) (c₀ / 2),
-    lt_min (regAvgSmallConst_pos G hr.pos (by omega)) (half_pos hc₀), ?_⟩
-  intro S hS t j hj R hR U α hα hαc hplaq hchain i hij ρ y hy hy'
-  subst hS
+  refine ⟨max 1 (4 * C), le_max_left _ _, min (regAvgUniformConst G r) (c₀ / 2),
+    lt_min (regAvgUniformConst_pos G hr.pos) (half_pos hc₀), ?_⟩
+  intro S t j hj R hR U α hα hαc hplaq hchain i hij ρ y hy hy'
   obtain ⟨q, hq⟩ : ∃ q : ℝ, q = ((S.L : ℝ) ^ 2)⁻¹ := ⟨_, rfl⟩
   have hL3 : (3 : ℝ) ≤ S.L := by exact_mod_cast S.three_le_L
   have hq0 : 0 ≤ q := hq ▸ by positivity
@@ -494,10 +496,10 @@ theorem exists_norm_fieldAverage_sub_straightExt_le (hr : G.IsLogRadius r) (hG :
 setting of the corollary, on a union `R` of blocks of points of `T^{(j)}`, the average `M^i(U)`
 deviates from `M^i(Q^{s*}_j M^j(U))` by at most `C_s α` at the bonds of `T^{(i)}` with both ends
 in `R`, `i ≤ j`. -/
-theorem exists_bondDeviation_fieldAverage_straightExt_le (hr : G.IsLogRadius r) (hG : G.LieInput)
-    (L : ℕ) :
-    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ ⦃S : Scales⦄, S.L = L →
-      ∀ (t : RetainedGauge.TransportRule) ⦃j : ℕ⦄ (hj : j ≤ S.k)
+theorem exists_bondDeviation_fieldAverage_straightExt_le (hr : G.IsLogRadius r)
+    (hG : G.LieInput) :
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ ⦃S : Scales⦄ (t : RetainedGauge.TransportRule) ⦃j : ℕ⦄
+      (hj : j ≤ S.k)
       ⦃R : Finset (Site S.size)⦄, (S.cells j hj).IsUnion R → ∀ (U : GField G S.size) ⦃α : ℝ⦄,
       0 ≤ α → α ≤ cs →
       (∀ x ν ρ, plaqCorners x ν ρ ⊆ R →
@@ -509,10 +511,10 @@ theorem exists_bondDeviation_fieldAverage_straightExt_le (hr : G.IsLogRadius r) 
         bondDeviation (fieldAverage S hr i (hij.trans hj) U)
           (fieldAverage S hr i (hij.trans hj) (straightExt S j hj (fieldAverage S hr j hj U))) c ≤
           ENNReal.ofReal (Cs * α) := by
-  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_norm_fieldAverage_sub_straightExt_le hr hG L
-  exact ⟨Cs, hCs, cs, hcs, fun S hS t j hj R hR U α hα hαc hplaq hchain i hij c hc hc' ↦
+  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_norm_fieldAverage_sub_straightExt_le hr hG
+  exact ⟨Cs, hCs, cs, hcs, fun S t j hj R hR U α hα hαc hplaq hchain i hij c hc hc' ↦
     (bondDeviation_le_ofReal_iff_norm_sub_le (mul_nonneg (zero_le_one.trans hCs) hα)).2
-      (H hS t hj hR U hα hαc hplaq hchain hij c.1 c.2 hc hc')⟩
+      (H t hj hR U hα hαc hplaq hchain hij c.1 c.2 hc hc')⟩
 
 end WilsonLoop
 

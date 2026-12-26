@@ -47,17 +47,17 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
 variable [NeZero N]
 
 /-- **`cor:axial-straight` with given data** (Core, as it is applied in the proof of
-`lem:localised-background`): there are numbers `C_s ≥ 1` and `c_s > 0`, depending on `G`, `r_G` and
-`L` only (in the proof, those of the corollary, `exists_bondDeviation_fieldAverage_straightExt_le`),
+`lem:localised-background`): there are numbers `C_s ≥ 1` and `c_s > 0`, depending on `G` and `r_G`
+only (in the proof, those of the corollary, `exists_bondDeviation_fieldAverage_straightExt_le`),
 such that for every field `A` of `T^{(j)}` which agrees with `M^j(U)` at the bonds of `T^{(j)}` with
 both ends in the union `R` of blocks, and at the bonds of `T^{(i)}` with both ends in `R`, `i ≤ j`,
 the average `M^i(U)` deviates from `M^i(Q^{s*}_j A)` by at most `C_s α`.  The averages of the
 straight extension read `A` at these bonds only (`EqOnBondsIn.straightExt`,
 `EqOnBondsIn.eqOnBondsUpTo_averages`). -/
 theorem exists_bondDeviation_fieldAverage_straightExt_le_of_eq (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (L : ℕ) :
-    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ ⦃S : Scales⦄, S.L = L →
-      ∀ (t : RetainedGauge.TransportRule) ⦃j : ℕ⦄ (hj : j ≤ S.k)
+    (hG : G.LieInput) :
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ ⦃S : Scales⦄ (t : RetainedGauge.TransportRule) ⦃j : ℕ⦄
+      (hj : j ≤ S.k)
       ⦃R : Finset (Site S.size)⦄, (S.cells j hj).IsUnion R → ∀ (U : GField G S.size)
       (A : GField G (S.cellNum j)) ⦃α : ℝ⦄, 0 ≤ α → α ≤ cs →
       (∀ x ν ρ, plaqCorners x ν ρ ⊆ R →
@@ -70,14 +70,14 @@ theorem exists_bondDeviation_fieldAverage_straightExt_le_of_eq (hr : G.IsLogRadi
         bondDeviation (fieldAverage S hr i (hij.trans hj) U)
           (fieldAverage S hr i (hij.trans hj) (straightExt S j hj A)) c ≤
           ENNReal.ofReal (Cs * α) := by
-  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_bondDeviation_fieldAverage_straightExt_le hr hG L
-  refine ⟨Cs, hCs, cs, hcs, fun S hS t j hj R hR U A α hα hαc hplaq hchain hA i hij c hc hc' ↦ ?_⟩
+  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_bondDeviation_fieldAverage_straightExt_le hr hG
+  refine ⟨Cs, hCs, cs, hcs, fun S t j hj R hR U A α hα hαc hplaq hchain hA i hij c hc hc' ↦ ?_⟩
   have h := Data.eqOnBondsUpTo_iff.1 ((hA.straightExt hR).eqOnBondsUpTo_averages hr hR) i
     (hij.trans hj) hij c (mem_bondsIn.2 ⟨CubeGrid.mem_pointsIn.2 hc, CubeGrid.mem_pointsIn.2 hc'⟩)
   rw [Data.averages_apply_of_le hr _ (hij.trans hj),
     Data.averages_apply_of_le hr _ (hij.trans hj)] at h
   exact (bondDeviation_congr rfl h.symm).trans_le
-    (H hS t hj hR U hα hαc hplaq hchain hij c hc hc')
+    (H t hj hR U hα hαc hplaq hchain hij c hc hc')
 
 omit [NeZero N] [CompactSpace G.carrier] in
 /-- **The layer `Ω_j \ Ω_{j+1}` in a set `W ⊇ Ω₁` is a union of blocks** of points of `T^{(j)}`:
@@ -92,7 +92,7 @@ theorem DomainSeq.isUnion_inter_sdiff {S : Scales} {e : ℕ} {he : e ≤ S.mT} {
 
 /-- **`cor:axial-straight` on a layer of a sequence of domains** (Core, the proof of
 `lem:localised-background`, "the function `B`"): there are numbers `C_s ≥ 1` and `c_s > 0`,
-depending on `G`, `r_G` and `L` only, with the following property.  Let `𝔱` be the rule `ax` or the
+depending on `G` and `r_G` only, with the following property.  Let `𝔱` be the rule `ax` or the
 rule `m` (`TransportRule.ofRetained`), `D` a sequence of domains, `W ⊇ Ω₁` a set of sites, and `U` a
 field on `W` of the constraint set `𝔘_W(α) ∩ 𝔙_W(V)`, `0 ≤ α ≤ c_s`, in the axial gauge of `D`.  Let
 `A` be a field of `T^{(j)}` which agrees with the datum `V_j` at the bonds of the layer `j` in `W`.
@@ -104,9 +104,9 @@ are at most `α (a₀/a_j)²`, the chains have the length `j`, so that their tra
 and `M^j(U)` is the datum `V_j`; for `j ≥ 1` it lies in `Ω₁ ⊆ W`, and for `j = 0` the blocks are
 the sites.  The Core applies the corollary to the two blocks of the ends. -/
 theorem exists_bondDeviation_fieldAverage_straightExt_le_of_mem_constraintSet
-    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
-    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ ⦃S : Scales⦄, S.L = L →
-      ∀ (t : RetainedGauge.TransportRule) ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄
+    (hr : G.IsLogRadius r) (hG : G.LieInput) :
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ ⦃S : Scales⦄ (t : RetainedGauge.TransportRule) ⦃e : ℕ⦄
+      ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄
       (D : DomainSeq S e he R) ⦃W : Finset (Site S.size)⦄,
       D.Ω 1 ⊆ W → ∀ ⦃V : Data G S⦄ ⦃α : ℝ⦄, 0 ≤ α → α ≤ cs →
       ∀ U ∈ constraintSet hr D W hG α V,
@@ -118,9 +118,9 @@ theorem exists_bondDeviation_fieldAverage_straightExt_le_of_mem_constraintSet
         bondDeviation (fieldAverage S hr i (hij.trans hj) (U.extend V.background))
           (fieldAverage S hr i (hij.trans hj) (straightExt S j hj A)) c ≤
           ENNReal.ofReal (Cs * α) := by
-  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_bondDeviation_fieldAverage_straightExt_le_of_eq hr hG L
-  refine ⟨Cs, hCs, cs, hcs, fun S hS t e he R D W hW V α hα hαc U hU hax j hj A hA ↦ ?_⟩
-  refine H hS t hj (D.isUnion_inter_sdiff hW hj) (U.extend V.background) A hα hαc
+  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_bondDeviation_fieldAverage_straightExt_le_of_eq hr hG
+  refine ⟨Cs, hCs, cs, hcs, fun S t e he R D W hW V α hα hαc U hU hax j hj A hA ↦ ?_⟩
+  refine H t hj (D.isUnion_inter_sdiff hW hj) (U.extend V.background) A hα hαc
     (fun x ν ρ hx ↦ ?_) (fun x hx n hn ↦ ?_) fun b hb ↦ ?_
   · exact plaqDev_extend_le_of_mem_regularFields D hG hα hU.1 _ hj
       (hx.trans (inter_subset_inter_left sdiff_subset))

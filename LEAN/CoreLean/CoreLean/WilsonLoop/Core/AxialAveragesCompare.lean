@@ -95,7 +95,7 @@ variable [NeZero N]
 
 /-- **Two fields in the axial gauge with close averages of the order `j` have close averages of the
 lower orders** (Core, `cor:axial-straight`, as it is used in the proof of `lem:old-tests`(i), "The
-lower layers"): there are numbers `C_s ≥ 1` and `c_s > 0`, depending on `G`, `r_G` and `L` only,
+lower layers"): there are numbers `C_s ≥ 1` and `c_s > 0`, depending on `G` and `r_G` only,
 with the following property. Let `𝔱` be the rule `ax` or `m` (`TransportRule.ofRetained`), `R` a
 union of blocks of points of `T^{(j)}`, and `U`, `U'` two gauge fields of the torus whose plaquettes
 in `R` are at most `α (a₀/a_j)²` and `α' (a₀/a_j)²`, `0 ≤ α, α' ≤ c_s`, and whose transports along
@@ -103,9 +103,9 @@ the chains of the points of `R` are trivial below the order `j`. If `M^j(U)` and
 by at most `d` at the bonds of `T^{(j)}` in `R`, then `M^i(U)` and `M^i(U')` deviate by at most
 `C_s α + d + C_s α'` at the bonds of `T^{(i)}` in `R`, `i ≤ j`. -/
 theorem exists_bondDeviation_fieldAverage_le_of_chainStep_eq_one (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (L : ℕ) :
-    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ ⦃S : Scales⦄, S.L = L →
-      ∀ (t : RetainedGauge.TransportRule) ⦃j : ℕ⦄ (hj : j ≤ S.k)
+    (hG : G.LieInput) :
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ ⦃S : Scales⦄ (t : RetainedGauge.TransportRule) ⦃j : ℕ⦄
+      (hj : j ≤ S.k)
       ⦃R : Finset (Site S.size)⦄, (S.cells j hj).IsUnion R → ∀ (U U' : GField G S.size)
       ⦃α α' : ℝ⦄, 0 ≤ α → α ≤ cs → 0 ≤ α' → α' ≤ cs →
       (∀ x ν ρ, plaqCorners x ν ρ ⊆ R →
@@ -122,11 +122,11 @@ theorem exists_bondDeviation_fieldAverage_le_of_chainStep_eq_one (hr : G.IsLogRa
         bondDeviation (fieldAverage S hr i (hij.trans hj) U)
           (fieldAverage S hr i (hij.trans hj) U') c ≤
           ENNReal.ofReal (Cs * α) + d + ENNReal.ofReal (Cs * α') := by
-  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_bondDeviation_fieldAverage_straightExt_le_of_eq hr hG L
-  refine ⟨Cs, hCs, cs, hcs, fun S hS t j hj R hR U U' α α' hα hαc hα' hαc' hP hP' hU hU' d hd i hij
+  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_bondDeviation_fieldAverage_straightExt_le_of_eq hr hG
+  refine ⟨Cs, hCs, cs, hcs, fun S t j hj R hR U U' α α' hα hαc hα' hαc' hP hP' hU hU' d hd i hij
     c hc hc' ↦ ?_⟩
-  have h := H hS t hj hR U _ hα hαc hP hU (EqOnBondsIn.refl _ _) hij c hc hc'
-  have h' := H hS t hj hR U' _ hα' hαc' hP' hU' (EqOnBondsIn.refl _ _) hij c hc hc'
+  have h := H t hj hR U _ hα hαc hP hU (EqOnBondsIn.refl _ _) hij c hc hc'
+  have h' := H t hj hR U' _ hα' hαc' hP' hU' (EqOnBondsIn.refl _ _) hij c hc hc'
   exact (bondDeviation_le_add_add _ _ _ _ c).trans (add_le_add (add_le_add h
     (bondDeviation_fieldAverage_straightExt_le hr hij hj hR hd hc hc')) h')
 

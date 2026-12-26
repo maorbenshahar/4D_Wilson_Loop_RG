@@ -111,19 +111,17 @@ theorem exists_bondDeviation_fieldAverage_stepMinimiser_le {r : ℝ} {L : ℕ}
           b ≤ ENNReal.ofReal (K₂ * (τ + α + α')) := by
   obtain ⟨c₁, hc₁, h₁⟩ := WilsonLoop.exists_bondDeviation_le_of_stepAverage hr hG
   obtain ⟨Cs, hCs, cs, hcs, h₂⟩ :=
-    WilsonLoop.exists_bondDeviation_fieldAverage_le_of_chainStep_eq_one hr hG L
+    WilsonLoop.exists_bondDeviation_fieldAverage_le_of_chainStep_eq_one hr hG
   have hL₀ : (1 : ℝ) ≤ (L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast K.L_pos)
   refine ⟨2 + 118 * √N * (L : ℝ) ^ 2 + Cs, by positivity,
-    min (regAvgSmallConst G r L) (min cs (c₁ / (2 * (L : ℝ) ^ 2))),
-    lt_min (regAvgSmallConst_pos G hr.pos K.L_pos) (lt_min hcs (by positivity)), ?_⟩
+    min (regAvgUniformConst G r) (min cs (c₁ / (2 * (L : ℝ) ^ 2))),
+    lt_min (regAvgUniformConst_pos G hr.pos) (lt_min hcs (by positivity)), ?_⟩
   intro C H eMc hS h𝔱 n ℓ hk σ hLR heM₁ W V Vn ε₁ hW hε₁ hV q β hR hβ hβ₁ hVβ R hRu hRq hRΩ α α' τ
     hα hαc hα' hαc' hτ hUp hUp' hVτ i hin b hb
   have hL : C.L = L := hS.L_eq
   -- the rule of the tests is one of the Core's, at the radius `r = r_G` of the tests
   obtain ⟨t, ht⟩ := hS.exists_ofRetained_eq h𝔱
   obtain rfl := hS.r_eq
-  have hreg : regAvgSmallConst G H.cubeTest.r C.L = regAvgSmallConst G H.cubeTest.r L := by
-    rw [hL]
   obtain ⟨hα₁, hα₂⟩ := le_min_iff.1 hαc
   obtain ⟨hα₂, hα₃⟩ := le_min_iff.1 hα₂
   obtain ⟨hα₁', hα₂'⟩ := le_min_iff.1 hαc'
@@ -148,11 +146,11 @@ theorem exists_bondDeviation_fieldAverage_stepMinimiser_le {r : ℝ} {L : ℕ}
       (d := 0) (fun e he ↦ ?_) e he).trans ?_
     · refine Scales.plaqSmallOn_iff.2 fun p _ hpR ↦ ?_
       refine (plaqDev_fieldAverage_le_two_mul_pow_of_le H.cubeTest.hr hk.le hRn le_rfl hα
-        (hreg ▸ hα₁) hUp p hpR).trans_eq ?_
+        hα₁ hUp p hpR).trans_eq ?_
       rw [Nat.sub_self, pow_zero, mul_one, hL, mul_inv_cancel_right₀ (by positivity)]
     · refine Scales.plaqSmallOn_iff.2 fun p _ hpR ↦ ?_
       refine (plaqDev_fieldAverage_le_two_mul_pow_of_le H.cubeTest.hr hk hRu n.le_succ hα'
-        (hreg ▸ hα₁') hUp' p hpR).trans_eq ?_
+        hα₁' hUp' p hpR).trans_eq ?_
       rw [Nat.succ_sub le_rfl, Nat.sub_self, pow_one]
     · rw [ht, hUdef, ← H.stepEvaluationField_eq]
       exact hS.norm_transport_stepEvaluationField_sub_one_le hW hε₁ hV (hRΩ hz) (hVτ z hz)
@@ -170,7 +168,7 @@ theorem exists_bondDeviation_fieldAverage_stepMinimiser_le {r : ℝ} {L : ℕ}
       have : 0 ≤ √N * α' := by positivity
       nlinarith [mul_le_mul_of_nonneg_left hL₀ this]
   -- the averages of the lower orders
-  refine (h₂ hL t hk.le hRn U U' hα hα₂ hα' hα₂' hUp
+  refine (h₂ t hk.le hRn U U' hα hα₂ hα' hα₂' hUp
     (fun x ν ρ hx ↦ (hUp' x ν ρ hx).trans
       (mul_le_mul_of_nonneg_left (C.antitone_spacing_div_sq n.le_succ) hα'))
     (fun x hx m hm ↦ ht ▸ hS.chainStep_stepMinimiser_eq_one hε₁ hV

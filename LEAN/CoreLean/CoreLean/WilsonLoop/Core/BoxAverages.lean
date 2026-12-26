@@ -70,14 +70,14 @@ variable [NeZero N]
 
 /-- **The averages of the background of the box are near `1`** (Core, `prop:box-general`(iii), the
 first statement; its proof, by `cor:axial-straight`): there are numbers `C_s ≥ 1` and `c_s > 0`,
-depending on `G`, `r_G` and `L` only, with the following property.  Let `Λ ⊂ Z` be regions of
+depending on `G` and `r_G` only, with the following property.  Let `Λ ⊂ Z` be regions of
 `prop:free-data`, `V` a field of `T^{(n)}` at which `U_{n,Z}` is defined, for the transports `ax` or
 `m`, with `U_{n,Z}(V) ∈ 𝔘_Z(α)`, `α ≤ c_s`, and `‖V(b) - 1‖ ≤ δ` on the bonds in `Λ`.  Then the
 averages `M^i(U)`, `i ≤ n`, of every continuation `U` of `U_{n,Z}(V)` differ from `1` by at most
 `C_sα + δ` on the bonds in `Λ`. -/
 theorem exists_norm_fieldAverage_freeMinimiser_sub_one_le (hr : G.IsLogRadius r) (hG : G.LieInput)
     (L : ℕ) : ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ (K : MinimiserConstants G r L)
-      (C : CubeSystem), C.L = L → 28 ≤ C.L → ∀ (eMc : ℕ) (heMc : eMc ≤ C.mT), eMc ≤ C.eM₂ →
+      (C : CubeSystem), 28 ≤ C.L → ∀ (eMc : ℕ) (heMc : eMc ≤ C.mT), eMc ≤ C.eM₂ →
       K.M₁ ≤ C.L ^ eMc → ∀ (t : RetainedGauge.TransportRule) (n : ℕ) (hn : n ≤ C.k)
       (Z Λ : Finset (Site C.size)), C.IsFreeDataRegion n hn Z Λ → ∀ (V : GField G (C.cellNum n)),
       (K.cubeTestParams hr hG C eMc heMc).IsFreeDefined
@@ -92,8 +92,8 @@ theorem exists_norm_fieldAverage_freeMinimiser_sub_one_le (hr : G.IsLogRadius r)
       ∀ (i : ℕ) (hi : i ≤ C.k), i ≤ n → ∀ b ∈ C.bondsWithin i hi Λ,
         ‖((fieldAverage C.toScales hr i hi F b.1 b.2 : GLN) : Mat) - 1‖ ≤ Cs * α + δ := by
   obtain ⟨Cs, hCs, cs, hcs, H⟩ :=
-    exists_bondDeviation_fieldAverage_straightExt_le_of_mem_constraintSet hr hG L
-  refine ⟨Cs, hCs, cs, hcs, fun K C hL h28 eMc heMc hM₂ hM₁ t n hn Z Λ hR V hd F hF α δ hα hαc hδ
+    exists_bondDeviation_fieldAverage_straightExt_le_of_mem_constraintSet hr hG
+  refine ⟨Cs, hCs, cs, hcs, fun K C h28 eMc heMc hM₂ hM₁ t n hn Z Λ hR V hd F hF α δ hα hαc hδ
     hreg hV i hi hin b hb ↦ ?_⟩
   set P := K.cubeTestParams hr hG C eMc heMc with hP
   obtain ⟨hmin, hax⟩ := CubeTestParams.freeMinimiser_spec hd
@@ -103,7 +103,7 @@ theorem exists_norm_fieldAverage_freeMinimiser_sub_one_le (hr : G.IsLogRadius r)
     mem_inter.2 ⟨hR.subset hx, mem_sdiff.2 ⟨hR.siteNbhd_subset_freeSeq_Ω P h28 hM₂ hM₁
       (mem_siteNbhd.2 ⟨x, hx, (Blocks.dinf_self x).trans_le (Nat.zero_le _)⟩), by simp⟩⟩
   have hΩ : (P.freeSeq n hn Z).Ω 1 ⊆ Z := minimalSeq_Ω_one_subset
-  have key := H (S := C.toScales) hL t (P.freeSeq n hn Z) hΩ hα hαc _ ⟨hreg, hmin.1.2⟩ hax hn
+  have key := H (S := C.toScales) t (P.freeSeq n hn Z) hΩ hα hαc _ ⟨hreg, hmin.1.2⟩ hax hn
     (A := V) (fun c _ _ _ ↦ by rw [cubeData_self]) hin b
     (hΛΩ (Scales.mem_bondsWithin.1 hb).1) (hΛΩ (Scales.mem_bondsWithin.1 hb).2)
   rw [bondDeviation_le_ofReal_iff_norm_sub_le (by positivity)] at key
