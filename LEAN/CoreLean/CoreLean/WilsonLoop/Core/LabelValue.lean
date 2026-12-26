@@ -34,6 +34,14 @@ these notions for the densities of the Core.
   label and its block field is a measure-preserving coordinate of its fields ("the operation `𝐓_j`
   holds no integrations", [WL] the proof of `lem:flat-values`), the value is its integrand at the
   field over `V`, if that is continuous there.
+* `DensityTerm.ComponentForm.blockEquiv`: a term with the label of `ℓ₀` (no region of large
+  fields) has its block field as a measure-preserving coordinate of its fields.
+* `Density.hasLabelValue_of_forall`, `Density.hasLabelValue_top`: when every term with the label
+  has such a coordinate, the value is the sum of the values of their integrands; for the label of
+  `ℓ₀` every term with a component form has one.
+* `Density.exists_hasLabelValue_top_pos`: the value of the part with the label of `ℓ₀` is a
+  positive number when the densities of the terms are positive, their integrands continuous at
+  the field over `V` and one of them positive there.
 
 ## Implementation notes
 
@@ -136,6 +144,28 @@ theorem noLargeFields_iff_eq_top {ℓ : Label C n} : ℓ.NoLargeFields ↔ ℓ =
   rw [eq_top_iff]
   exact ⟨fun h _ hj ↦ h.Λ_eq_univ hj, fun h ↦ h n le_rfl⟩
 
+/-- The label of `ℓ₀` has no large fields at its order. -/
+theorem Z_eq_empty_of_eq_top {ℓ : Label C n} {hn : n ≤ C.k} (h : ℓ = top C n hn) : ℓ.Z n = ∅ := by
+  rw [h]
+  exact top_Z le_rfl
+
+/-- **Without large fields at the order `n` every bond of `T^{(n)}` is Haar distributed** (Core,
+`def:density`(iv)): a bond which is not has an end in `Z_n`
+(`mem_bondsMeeting_Z_of_notMem_haarBonds`). -/
+theorem haarBonds_eq_univ_of_Z_eq_empty {ℓ : Label C n} (h : ℓ.Z n = ∅) : ℓ.haarBonds = univ :=
+  eq_univ_of_forall fun _ ↦ by_contra fun hb ↦ by
+    simpa [h] using mem_bondsMeeting_Z_of_notMem_haarBonds hb
+
+/-- Without large fields at the order `n` there are no components. -/
+theorem isEmpty_largeComponents_of_Z_eq_empty {ℓ : Label C n} (h : ℓ.Z n = ∅) :
+    IsEmpty ℓ.largeComponents :=
+  ⟨fun X ↦ by simpa [largeComponents_eq_empty_of_Z_eq_empty h] using X.2⟩
+
+/-- Without large fields at the order `n` there are no bonds off the Haar distributed bonds. -/
+theorem isEmpty_notMem_haarBonds_of_Z_eq_empty {ℓ : Label C n} (h : ℓ.Z n = ∅) :
+    IsEmpty {b // b ∉ ℓ.haarBonds} :=
+  ⟨fun b ↦ b.2 (by simp [haarBonds_eq_univ_of_Z_eq_empty h])⟩
+
 end Label
 
 /-! ### The terms with the label of the trivial term -/
@@ -163,6 +193,76 @@ instance isOpenPosMeasure_haarField {G : GaugeGroup N} [CompactSpace G.carrier] 
     [NeZero m] : (haarField G m).IsOpenPosMeasure := by
   unfold haarField
   infer_instance
+
+/-! ### The block coordinate of a term without large fields -/
+
+namespace DensityTerm.ComponentForm
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {n : ℕ} {t : DensityTerm C G n}
+  (f : t.ComponentForm) (h : t.label.Z n = ∅)
+
+/-- **The block field is a coordinate of the fields of a term without large fields** (Core,
+`def:density`(iv) at `Z_n = ∅`; [WL], the proof of `lem:flat-values`: "on the trivial term the
+operation `𝐓_j` holds no integrations"): every bond is Haar distributed and there are no components,
+so the splitting of a component form is a measurable equivalence of the fields with the gauge
+fields of `T^{(n)}`, which is the map to `V_n` (`coe_blockEquiv`) and carries the measure of the
+term to the Haar measure (`measurePreserving_blockEquiv`). -/
+noncomputable def blockEquiv : t.Field ≃ᵐ GField G (C.cellNum n) :=
+  haveI := Label.isEmpty_largeComponents_of_Z_eq_empty h
+  haveI := Label.isEmpty_notMem_haarBonds_of_Z_eq_empty h
+  f.split.trans ((MeasurableEquiv.prodCongr (MeasurableEquiv.refl _)
+    (MeasurableEquiv.ofUniqueOfUnique _ _)).trans (GField.splitEquiv t.haarBonds).symm)
+
+/-- The block coordinate is the map to `V_n`. -/
+@[simp]
+theorem coe_blockEquiv : ⇑(f.blockEquiv h) = t.toBlock := by
+  have := Label.isEmpty_notMem_haarBonds_of_Z_eq_empty h
+  funext x
+  rw [f.toBlock_eq, GField.glue_eq_splitEquiv_symm]
+  exact congrArg (GField.splitEquiv t.haarBonds).symm (Prod.ext rfl (Subsingleton.elim _ _))
+
+/-- The block coordinate carries the measure of the term to the Haar measure. -/
+theorem measurePreserving_blockEquiv :
+    MeasurePreserving (f.blockEquiv h) t.measure (haarField G (C.cellNum n)) := by
+  have := Label.isEmpty_largeComponents_of_Z_eq_empty h
+  have := Label.isEmpty_notMem_haarBonds_of_Z_eq_empty h
+  refine (GField.measurePreserving_splitEquiv G t.haarBonds).symm.comp
+    (((MeasurePreserving.id _).prod ⟨(MeasurableEquiv.ofUniqueOfUnique _ _).measurable, ?_⟩).comp
+      f.measurePreserving_split)
+  rw [Measure.pi_of_empty, Measure.pi_of_empty, Measure.map_dirac'
+    (MeasurableEquiv.ofUniqueOfUnique _ _).measurable]
+  exact congrArg _ (Subsingleton.elim _ _)
+
+end DensityTerm.ComponentForm
+
+/-! ### The density of a term at a point of its block coordinate -/
+
+namespace ExpansionTerm
+
+variable {X : Type*} [TopologicalSpace X] [MeasurableSpace X] [OpensMeasurableSpace X]
+  {μ : Measure X} [IsLocallyFiniteMeasure μ]
+
+/-- **The density of a term without integrations at a point** ([WL], the proof of
+`lem:flat-values`): if the map to the block field is a measure-preserving coordinate `e` of the
+fields, the complex measure `𝐓[F]` of the term has at `x` the density `F(e⁻¹ x)`, if the integrand
+is integrable and `F ∘ e⁻¹` is continuous at `x`. -/
+theorem hasDensityAt_complexMeasure (t : ExpansionTerm X) (e : t.Field ≃ᵐ X)
+    (he : ∀ y, t.toBlock y = e y) (hμ : MeasurePreserving e t.measure μ)
+    (hF : Integrable t.integrand t.measure) {x : X}
+    (hc : ContinuousAt (fun x ↦ t.integrand (e.symm x)) x) :
+    HasDensityAt t.complexMeasure μ x (t.integrand (e.symm x)) := by
+  have hm : Measurable fun x ↦ t.integrand (e.symm x) :=
+    t.measurable_integrand.comp e.symm.measurable
+  refine (hasDensityAt_congr fun s hs ↦ ?_).2
+    (hc.hasDensityAt_setIntegral hm.stronglyMeasurable.stronglyMeasurableAtFilter)
+  rw [complexMeasure_apply _ hF hs]
+  have hpre : t.toBlock ⁻¹' s = e ⁻¹' s := by
+    ext y
+    simp [he]
+  rw [hpre, ← hμ.setIntegral_preimage_emb e.measurableEmbedding]
+  simp
+
+end ExpansionTerm
 
 namespace Density
 
@@ -231,17 +331,9 @@ theorem hasLabelValue_of_unique {ℓ : Label C n} {i₀ : ϱ.Index}
     (hμ : MeasurePreserving e (ϱ.term i₀).measure (haarField G (C.cellNum n)))
     (hF : Integrable (ϱ.term i₀).integrand (ϱ.term i₀).measure) {V : GField G (C.cellNum n)}
     (hc : ContinuousAt (fun V ↦ (ϱ.term i₀).integrand (e.symm V)) V) :
-    ϱ.HasLabelValue ℓ V ((ϱ.term i₀).integrand (e.symm V)) := by
-  have hm : Measurable fun V ↦ (ϱ.term i₀).integrand (e.symm V) :=
-    (ϱ.term i₀).measurable_integrand.comp e.symm.measurable
-  refine (hasDensityAt_congr fun s hs ↦ ?_).2
-    (hc.hasDensityAt_setIntegral hm.stronglyMeasurable.stronglyMeasurableAtFilter)
-  rw [ϱ.labelPart_of_unique h, ExpansionTerm.complexMeasure_apply _ hF hs]
-  have hpre : (ϱ.term i₀).toBlock ⁻¹' s = e ⁻¹' s := by
-    ext x
-    simp [he]
-  rw [hpre, ← hμ.setIntegral_preimage_emb e.measurableEmbedding]
-  simp
+    ϱ.HasLabelValue ℓ V ((ϱ.term i₀).integrand (e.symm V)) :=
+  (hasDensityAt_congr fun s _ ↦ ϱ.labelPart_of_unique h s).2
+    ((ϱ.term i₀).toExpansionTerm.hasDensityAt_complexMeasure e he hμ hF hc)
 
 omit [NeZero N] in
 /-- **The value at a block field of a part carried by one term without integrations**
@@ -254,6 +346,79 @@ theorem labelValue_eq_of_unique {ℓ : Label C n} {i₀ : ϱ.Index}
     (hc : ContinuousAt (fun V ↦ (ϱ.term i₀).integrand (e.symm V)) V) :
     ϱ.labelValue ℓ V = (ϱ.term i₀).integrand (e.symm V) :=
   (ϱ.hasLabelValue_of_unique h e he hμ hF hc).labelValue_eq
+
+omit [NeZero N] in
+/-- **The value at a block field of a part carried by finitely many terms without integrations**
+(Supplement `S-prop:flat-values`; [WL], the proof of `lem:flat-values`): if the block field of every
+term with the label `ℓ` is a measure-preserving coordinate `e i` of its fields, the part has at `V`
+the sum of the values of the integrands at the fields `(e i)⁻¹ V`, if they are integrable and
+continuous there.  The terms are indexed more finely than by their labels, so that several may carry
+one label (see the module docstring); with one, this is `hasLabelValue_of_unique`. -/
+theorem hasLabelValue_of_forall [Finite ϱ.Index] {ℓ : Label C n}
+    (e : ∀ i : {i : ϱ.Index // (ϱ.term i).label = ℓ},
+      (ϱ.term i).Field ≃ᵐ GField G (C.cellNum n))
+    (he : ∀ (i : {i : ϱ.Index // (ϱ.term i).label = ℓ}) y, (ϱ.term i).toBlock y = e i y)
+    (hμ : ∀ i : {i : ϱ.Index // (ϱ.term i).label = ℓ},
+      MeasurePreserving (e i) (ϱ.term i).measure (haarField G (C.cellNum n)))
+    (hF : ∀ i : {i : ϱ.Index // (ϱ.term i).label = ℓ},
+      Integrable (ϱ.term i).integrand (ϱ.term i).measure)
+    {V : GField G (C.cellNum n)}
+    (hc : ∀ i : {i : ϱ.Index // (ϱ.term i).label = ℓ},
+      ContinuousAt (fun V ↦ (ϱ.term i).integrand ((e i).symm V)) V) :
+    ϱ.HasLabelValue ℓ V
+      (∑' i : {i : ϱ.Index // (ϱ.term i).label = ℓ}, (ϱ.term i).integrand ((e i).symm V)) := by
+  have := Fintype.ofFinite {i : ϱ.Index // (ϱ.term i).label = ℓ}
+  rw [tsum_fintype]
+  refine (hasDensityAt_congr fun s _ ↦ ?_).2 (HasDensityAt.finsetSum fun i _ ↦
+    (ϱ.term i).toExpansionTerm.hasDensityAt_complexMeasure (e i) (he i) (hμ i) (hF i) (hc i))
+  rw [labelPart, tsum_fintype]
+
+variable {hn : n ≤ C.k} (f : ∀ i, (ϱ.term i).ComponentForm)
+
+omit [NeZero N] in
+/-- **The value of the part with the label of `ℓ₀` at a block field** (Supplement
+`S-prop:flat-values`, `N_j[F](V; ℓ₀)`; [WL], the proof of `lem:flat-values`: "on the trivial term
+the operation `𝐓_j` holds no integrations"): the block field of a term with the label of `ℓ₀` is a
+measure-preserving coordinate of its fields (`DensityTerm.ComponentForm.blockEquiv`), and the part
+has at `V` the sum of the values of the integrands of these terms over `V`, if they are integrable
+and continuous there. -/
+theorem hasLabelValue_top [Finite ϱ.Index]
+    (hF : ∀ i, (ϱ.term i).label = Label.top C n hn →
+      Integrable (ϱ.term i).integrand (ϱ.term i).measure)
+    {V : GField G (C.cellNum n)}
+    (hc : ∀ i (h : (ϱ.term i).label = Label.top C n hn), ContinuousAt
+      (fun V ↦ (ϱ.term i).integrand (((f i).blockEquiv (Label.Z_eq_empty_of_eq_top h)).symm V)) V) :
+    ϱ.HasLabelValue (Label.top C n hn) V
+      (∑' i : {i : ϱ.Index // (ϱ.term i).label = Label.top C n hn}, (ϱ.term i).integrand
+        (((f i).blockEquiv (Label.Z_eq_empty_of_eq_top i.2)).symm V)) :=
+  ϱ.hasLabelValue_of_forall (fun i ↦ (f i).blockEquiv (Label.Z_eq_empty_of_eq_top i.2))
+    (fun i y ↦ congrFun ((f i).coe_blockEquiv _).symm y)
+    (fun i ↦ (f i).measurePreserving_blockEquiv _) (fun i ↦ hF i i.2) fun i ↦ hc i i.2
+
+open scoped ComplexOrder in
+omit [NeZero N] in
+/-- **The part of a positive density with the label of `ℓ₀` has a positive value at a block field**
+([WL] `eq:flat-value-ratio`: `N_j[1](1; ℓ₀) > 0`) if the integrands of its terms are integrable and
+continuous over that field (`hasLabelValue_top`), and one of them is positive there: the others are
+nonnegative. -/
+theorem exists_hasLabelValue_top_pos [Finite ϱ.Index] (hpos : ϱ.toDensityExpansion.IsPositive)
+    (hF : ∀ i, (ϱ.term i).label = Label.top C n hn →
+      Integrable (ϱ.term i).integrand (ϱ.term i).measure)
+    {V : GField G (C.cellNum n)}
+    (hc : ∀ i (h : (ϱ.term i).label = Label.top C n hn), ContinuousAt
+      (fun V ↦ (ϱ.term i).integrand (((f i).blockEquiv (Label.Z_eq_empty_of_eq_top h)).symm V)) V)
+    (h₀ : ∃ i, ∃ h : (ϱ.term i).label = Label.top C n hn,
+      0 < (ϱ.term i).integrand (((f i).blockEquiv (Label.Z_eq_empty_of_eq_top h)).symm V)) :
+    ∃ r : ℝ, 0 < r ∧ ϱ.HasLabelValue (Label.top C n hn) V r := by
+  have := Fintype.ofFinite {i : ϱ.Index // (ϱ.term i).label = Label.top C n hn}
+  have hv := ϱ.hasLabelValue_top f hF hc
+  rw [tsum_fintype] at hv
+  set v := ∑ i : {i : ϱ.Index // (ϱ.term i).label = Label.top C n hn}, (ϱ.term i).integrand
+    (((f i).blockEquiv (Label.Z_eq_empty_of_eq_top i.2)).symm V)
+  obtain ⟨i₀, h, hi₀⟩ := h₀
+  have hv0 : 0 < v :=
+    Finset.sum_pos' (fun i _ ↦ hpos i.1 _) ⟨⟨i₀, h⟩, Finset.mem_univ _, hi₀⟩
+  exact ⟨v.re, (Complex.pos_iff.1 hv0).1, by rwa [← Complex.eq_re_of_ofReal_le hv0.le]⟩
 
 end Density
 

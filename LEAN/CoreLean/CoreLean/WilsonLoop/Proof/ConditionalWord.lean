@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Proof.OperationData
 public import CoreLean.WilsonLoop.Proof.Observable
 public import CoreLean.WilsonLoop.Proof.RecoveredStepFactor
 public import CoreLean.WilsonLoop.Proof.TubeSettingCover
+public import CoreLean.WilsonLoop.Proof.TrivialTermValue
 
 /-!
 # The conditional words of the run and the recovered step factors — [WL] `eq:recover-step`
@@ -168,13 +169,17 @@ at `V_n = 1`**: its density with respect to the Haar measure at `V_n = 1` exists
 (`Density.HasLabelValue`) and is a positive number, so that the conditional words are quotients by
 it.  At the order `0` the value is `1` (`Density.hasLabelValue_initial`).
 
-`sorry` at the orders `n ≥ 1`.  The source's argument ([WL] `sec:reference-gas`: "its reference
-data, the trivial field, lie in the support of all its test functions"; Core `thm:inductive`(i))
-goes by induction on the order.  One new term of the trivial term has the trivial label
-(`Label.existsUnique_stepTermIndex_newΛ_eq_univ`), and if the function of the old term is
-continuous and positive at the trivial field, the function of this term is positive there
-(`HistoryTests.StepIdentitySetting.stepTermIntegrand_univ_one_pos_of_complex`).  The continuity of
-the new function, which the induction needs, is not proved.
+At the orders `n ≥ 1` the part is carried by the terms with the label of `ℓ₀`, whose block field
+is a measure-preserving coordinate of their fields (`DensityTerm.ComponentForm.blockEquiv`): the
+value is the sum of the values of their integrands over `V_n = 1`
+(`Density.exists_hasLabelValue_top_pos`), which needs these integrands to be integrable
+(`integrable_historyDensity`), continuous at the trivial field
+(`continuousAt_integrand_historyDensity_top`, `sorry`) and one of them positive there
+(`exists_integrand_historyDensity_top_pos`, `sorry`); the others are nonnegative
+(`isPositive_historyDensity`).  There may be several such terms: the operation gives the label of
+`ℓ₀` to a term with large fields all of whose components it treats in the first class
+(`Proof/TrivialTermValue.lean`), so the hypothesis of uniqueness of `conditionalWord_eq_carriedLoop`
+fails at the orders at which the operation is active.
 
 The numbers of the operation (`IsOperationNumbers`) are a hypothesis since [WL] `thm:densities`
 forms the densities "on a torus admitting the steps through `k`"; with them no term of a density of
@@ -189,14 +194,11 @@ theorem exists_hasLabelValue_historyDensity_top_pos (hR : S.IsRunData 𝔇)
   rcases n with _ | n
   · exact ⟨1, one_pos, by
       simpa using Density.hasLabelValue_initial (S.parameterSystem x).coupling hn⟩
-  -- One new term of the trivial term has the trivial label, the trivial field passes the tests of
-  -- the step and of the label, and the function of this term is positive at the trivial field.
-  have _ := @Label.existsUnique_stepTermIndex_newΛ_eq_univ
-  have _ := @HistoryTests.MinimiserSetting.stepTestsPass_one
-  have _ := @HistoryTests.MinimiserSetting.labelTest_one
-  have _ := @HistoryTests.StepIdentitySetting.stepTermIntegrand_univ_one_pos_of_complex
-  have _ := @hasROperationData_historyDensity
-  sorry
+  exact (S.historyDensity 𝔇 β x (n + 1) hn).exists_hasLabelValue_top_pos
+    (S.historyForm 𝔇 β x (n + 1) hn) (S.isPositive_historyDensity 𝔇 β x (n + 1) hn)
+    (fun i _ ↦ S.integrable_historyDensity 𝔇 β x hR hop hx hn hnum i)
+    (S.continuousAt_integrand_historyDensity_top 𝔇 β x hR hop hx hreg hn hnum)
+    (S.exists_integrand_historyDensity_top_pos 𝔇 β x hR hop hx hreg hn hnum)
 
 variable {S 𝔇 β x W hW} {n : ℕ} {hn : n ≤ S.k} {i₀ : (S.historyDensity 𝔇 β x n hn).Index}
   (e : ((S.historyDensity 𝔇 β x n hn).term i₀).Field ≃ᵐ GField G (S.cubeSystem.cellNum n))
