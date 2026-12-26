@@ -37,7 +37,7 @@ This file states the proposition for the runs of the tubes, as the part (i) is s
   two sums (`historyStepSum_le`, `historyJoinSum_le`), with `lem:cascade-factor`(i) along the tube
   (`ParameterConstants.TubeSetting.couplingThreshold_ref_le_mul_sqrt`).
 * `MinimiserConstants.eventually_exists_isHistoryInductionConstants`: the induction, from the two
-  increments (`MinimiserConstants.IsHistoryStepIncrement.isHistoryInductionConstants`, by
+  increments (`MinimiserConstants.isHistoryInductionConstants_of_increment`, by
   `HistoryNumbers.historyLayerPlaquettes_of_increment`):
   `MinimiserConstants.eventually_exists_isHistoryStepIncrement` (`lem:step-plaquettes`, `sorry`)
   and `MinimiserConstants.eventually_exists_isHistoryBlockIncrement` (`lem:join-plaquettes`,
@@ -227,7 +227,7 @@ def MinimiserConstants.IsHistoryBlockIncrement {r : ℝ} {L : ℕ} (K : Minimise
 (`HistoryNumbers.historyLayerPlaquettes_of_increment`): the bound at the start of a block is at
 most that after it, and the bound of an order `m ≤ k` at most that of the order `k`, for
 `C₃₄ ≥ 0`. -/
-theorem MinimiserConstants.IsHistoryStepIncrement.isHistoryInductionConstants {r : ℝ} {L : ℕ}
+theorem MinimiserConstants.isHistoryInductionConstants_of_increment {r : ℝ} {L : ℕ}
     {K : MinimiserConstants G r L} {eMc : ℕ} {O : OldTestsConstants}
     {Hc : HistoryPlaquetteConstants} (hs : K.IsHistoryStepIncrement eMc O Hc)
     (hb : K.IsHistoryBlockIncrement eMc O Hc) (hC₃₄ : 0 ≤ Hc.C₃₄) :
@@ -259,11 +259,16 @@ old background is at most `c_p` (`historyStepSum_le`, `historyJoinSum_le`).
   `eq:step-plaquettes-data` with `ε = ε_n`, and `lem:step-plaquettes` adds
   `C₃₄ L^{-16 max {n-j-2, 0}} ε_n` to `A_j` for `j ≤ n`.
 
+It rests on `lem:two-minimisers`(ii), through `lem:step-plaquettes`.
+
 The second condition of `eq:step-plaquettes-data`, `4 C₁₂ ε ≤ 8 C_s B₃ a_∘`, reads the Core's
-threshold `a_∘` of `eq:a-star` (a number of `L` and `G`), not the bound
-`HistoryRegularConstants.aCirc` of the constant `a_⋆` of the operation, which may be smaller.
-`lem:step-plaquettes` compares two minimisers on one support `W`; here the backgrounds of the old
-and of the new label are taken on their own supports `W⁺` (`Label.backgroundField`). -/
+threshold `a_∘` of `eq:a-star` (a number of `L` and `G`), the field
+`LocalisedBackgroundConstants.aCirc` of the numbers of `lem:two-minimisers` and
+`lem:localised-background`, not the bound `HistoryRegularConstants.aCirc` of the constant `a_⋆` of
+the operation.  As `c_h` is chosen before `Hr`, the condition reads this fixed number whichever way
+`Hr.aCirc` compares with it.  `lem:step-plaquettes` compares two minimisers on one support `W`; here
+the backgrounds of the old and of the new label are taken on their own supports `W⁺`
+(`Label.backgroundField`), which are equal for `n ≥ 1`. -/
 theorem MinimiserConstants.eventually_exists_isHistoryStepIncrement
     [ConnectedSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
     (hL : 28 ≤ L) :
@@ -297,16 +302,32 @@ operations keep the bound along the runs which satisfy the hypotheses of the pro
   `A_l`, `θ_n = C₃₅ (K_b + B₃) e^{-¼ δ₂ M R_n} ε̄_n / ε_n`, which `lem:cascade-factor`(i) and the
   third condition of `eq:join-room` bound by the term of the order `n` of `historyJoinSum`.
 
+It rests on `lem:two-minimisers`(ii), through `lem:join-plaquettes`.
+
 The second condition of `eq:join-smallness`, `σ ≤ 4 B₃ a_∘`, reads the Core's threshold `a_∘` of
-`eq:a-star`, not `HistoryRegularConstants.aCirc`.
+`eq:a-star`, the field `LocalisedBackgroundConstants.aCirc`, not `HistoryRegularConstants.aCirc`;
+as `c_h` is chosen before `Hr`, the condition reads this fixed number whichever way `Hr.aCirc`
+compares with it.
 
 **Blocks of operations (tentative).**  A formation (`Label.Formation`, Core `def:history`) may have
 several consecutive operations of one order, while the Core's proof uses "for each order there is
 at most one step from it and one operation of it".  The bound counts a block as one operation, so
 the comparison of `lem:join-plaquettes` is made with the background at the start of the block
 (`Label.Formation.blockStart`), with which the new label agrees outside the union of the regions
-`𝒵` of the operations of the block; that `lem:join-plaquettes` applies to this union is not shown
-in the Core. -/
+`𝒵` of the operations of the block.  The Core does not show that `lem:join-plaquettes` applies to
+this union; it does, applied once to the union `𝒵 = ⋃ᵢ 𝒵ᵢ` of the regions of the operations of the
+block:
+* (a) `𝒵^{∼-1} ⊇ 𝒵ᵢ^{∼-1}`, so a point of `𝒵 \ 𝒵^{∼-1}` lies in some `𝒵ᵢ \ 𝒵ᵢ^{∼-1}`, which lies
+  in the domain `Ω_n` of the label before the operation `i`, `Ω_n ∪ 𝒵₁ ∪ ⋯ ∪ 𝒵_{i-1}`; by induction
+  on `i`, the closure of `𝒵 \ 𝒵^{∼-1}` lies in `Ω_n` of the label at the start of the block;
+* (b) the new domains are `Ω̂_i = Ω_i ∪ 𝒵`;
+* (c) the bound of the background at the start of the block is `α = K_b ε̄_n`;
+* (d) the new data are regular by the part (i).
+The increment does not depend on `𝒵`, and the operations of the order `n` share the depth `N(n)`,
+so the block adds one term of the order `n`.  The proof will want two lemmas on the formations:
+data with a history along `f.operation` give data `W₀` with a history along `blockStart`, with
+`χ_n(W₀) ≠ 0` and agreeing with the new data off the union of the `𝒵ᵢ^{∼-2}`; and the closure of
+`𝒵 \ 𝒵^{∼-1}` lies in `Ω_n`. -/
 theorem MinimiserConstants.eventually_exists_isHistoryBlockIncrement
     [ConnectedSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
     (hL : 28 ≤ L) :
@@ -332,7 +353,7 @@ the bound `eq:history-induction` of the backgrounds holds along the runs which s
 hypotheses of the proposition (`IsHistoryInductionConstants`).
 
 It is the induction on the formation of the label
-(`IsHistoryStepIncrement.isHistoryInductionConstants`), from the increments of the steps
+(`isHistoryInductionConstants_of_increment`), from the increments of the steps
 (`eventually_exists_isHistoryStepIncrement`, `lem:step-plaquettes`) and of the operations
 (`eventually_exists_isHistoryBlockIncrement`, `lem:join-plaquettes`), with a common small `c_h`. -/
 theorem MinimiserConstants.eventually_exists_isHistoryInductionConstants
@@ -351,7 +372,7 @@ theorem MinimiserConstants.eventually_exists_isHistoryInductionConstants
   obtain ⟨ch, ⟨hs, hb⟩, hch⟩ :=
     ((hs.and (hb C₃₄ hC₃₄)).and (self_mem_nhdsWithin : Set.Ioi (0 : ℝ) ∈ 𝓝[>] 0)).exists
   exact ⟨ch, C₃₄, C₃₅, hch, hC₃₄, fun Hr hHr ↦
-    IsHistoryStepIncrement.isHistoryInductionConstants (hs hch C₃₅ Hr hHr) (hb hch Hr hHr) hC₃₄⟩
+    isHistoryInductionConstants_of_increment (hs hch C₃₅ Hr hHr) (hb hch Hr hHr) hC₃₄⟩
 
 /-- **`prop:history-regular`(ii)** (Core, `eq:layer-plaquettes-all`), with the part (i) at the same
 numbers: for a compact connected group and `L ≥ 28`, the numbers `K` of `thm:minimiser` beyond some
