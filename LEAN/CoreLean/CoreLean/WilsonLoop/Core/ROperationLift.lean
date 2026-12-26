@@ -262,9 +262,14 @@ and the formation of `def:history`(iii)): the labelled term `rOperationTerm` (th
   fields whose base point lies in the history set of `τ_t` with `χ_n(Ω_n) ≠ 0` there
   (`def:history`(iii)(a));
 * the action, the fluctuation fields and the pending variables of `τ_t` at the base point;
-* the weight `1`.
+* the weight of `τ_t` at the base point.
 
-The last item is not the Core's: its terms of `𝐑ϱ` have the action of `thm:r-operation`(ii)–(iv)
+The weight is that of `τ_t` read at the base point, which keeps the old fields; it does not carry
+the factors `Π^Θ_X`, `1 - P_X` of `def:r-operation`(ii), which are in the integrand, and it is the
+Core's density of `τ_{t,𝒳}` only for weights which do not read the box fields which the part
+resamples (the locality of the weight, ledger).
+
+The action is not the Core's: its terms of `𝐑ϱ` have the action of `thm:r-operation`(ii)–(iv)
 and the pending variables of (v).  This term is the layer (i) and is not a term of a density in the
 sense of `IsDensityTerm` (see the module docstring).  It is meant for the choices which treat small
 and old components; at the other choices its value is junk. -/
@@ -287,7 +292,8 @@ def rOperationCoreTerm (ρ : t.label.RChoice) : CoreTerm C G n :=
     (t.formation.operation ρ (C.lt_L_mul_R_of_le_L hL n))
     (base ⁻¹' (t.history ∩ {y | t.testFunction c y ≠ 0}))
     (hbase (t.measurableSet_history.inter
-      (t.measurable_testFunction c (measurableSet_singleton 0).compl))) 1 measurable_one
+      (t.measurable_testFunction c (measurableSet_singleton 0).compl)))
+    (fun x ↦ t.weight (base x)) (t.measurable_weight.comp hbase)
 
 variable (ρ : t.label.RChoice)
 

@@ -123,7 +123,11 @@ statement about a measure.  The density `ϱ₀` of the order `0` is in
   history": "let now the fields of the new label be such that the factors of the operation do not
   vanish").  So `IsDensityTerm.ae_history` asks for a history at almost every field at which the
   weight and `χ_n(Ω_n)` do not vanish.  The weight is one function of all the fields, not a product
-  over the components `X` with its locality (ledger); the term of `ϱ₀` has the weight `1`.
+  over the components `X` with its locality (ledger, `ours/weaker`): nothing keeps it from reading
+  the field `V_n` in `Ω_n`, which the Core's `τ_X` do not (the remark after `def:density`), so that
+  `IsDensityTerm.integrand_eq` with a bounded weight pins less of the dependence on `V_n` than
+  `def:density`(iv).  The follow-up is a locality predicate on the weight of a component form,
+  under which it is the Core's product over the components.  The term of `ϱ₀` has the weight `1`.
 * **The boundary fields** are those of the steps which formed the label, at the background
   (`IsDensityTerm.boundaryField_eq`, `Label.Formation.boundaryFields`, Core `def:other-terms`(ii),
   `eq:covariant-boundary-field`), formed with the numbers `c.boundaryParams`; the bonds `𝖲_i` which
@@ -243,13 +247,18 @@ structure CoreTerm extends DensityTerm C G n where
   (`ae_restrict_iff'`) and the clauses `IsDensityTerm.fluct_mem`, `IsDensityTerm.boundaryField_mem`,
   which quantify over the history set, are used at a measurable set. -/
   measurableSet_history : MeasurableSet history
-  /-- The weight of the term: the density of the measures `τ_X` of `def:density`(iv) with respect
-  to the reference measure `measure` of the term (`1` for the term of `ϱ₀`).  The Core lets the
-  measures `τ_X` carry factors, among them the tests of the step which formed the term (the remark
-  after `def:density`, the proof of `lem:step-term`, "The history"); here the measure of a term is
-  a fixed reference measure, and these factors are the weight, a factor of the integrand
-  (`IsDensityTerm.integrand_eq`).  It is one function of the fields, not a product over the
-  components `X` of `Z_n` (ledger). -/
+  /-- The weight of the term: a factor of the density of the measures `τ_X` of `def:density`(iv)
+  with respect to the reference measure `measure` of the term, which the term singles out (`1` for
+  the term of `ϱ₀`); the rest of that density is in the integrand.  The Core lets the measures
+  `τ_X` carry factors, among them the tests of the step which formed the term (the remark after
+  `def:density`, the proof of `lem:step-term`, "The history"); here the measure of a term is a fixed
+  reference measure, and these factors are the weight, a factor of the integrand
+  (`IsDensityTerm.integrand_eq`).
+
+  It is one function of the fields, not a product over the components `X` of `Z_n`, and it has no
+  locality: it may read the field `V_n` in `Ω_n`, which the Core's `τ_X` do not (ledger,
+  `ours/weaker`).  The follow-up is a locality predicate on the weight, under which it is the
+  Core's product over the components. -/
   weight : Field → ℝ≥0
   /-- The weight is a measurable function of the fields. -/
   measurable_weight : Measurable weight

@@ -704,7 +704,15 @@ same constants, whose boundary terms are countable.
 
 The number `b̄` is a constant of the construction (`K.bBar`), chosen before the system of
 parameters, the torus and the densities.  This is a proposition, not a theorem: it may fail for the
-present step term (ledger #920; see the module docstring). -/
+present step term (ledger #920; see the module docstring).
+
+**The weight has no locality** (`CoreTerm.weight`, ledger): the densities `ϱ_n` over which the
+proposition ranges may have weights which read the inner field `V_n`, and for those the new term
+of the step (`CoreTerm.stepTerm`, whose weight is the tests of the step and which keeps the old
+weight inside the inner integral) cannot satisfy `IsDensityTerm.integrand_eq`, whatever its
+exponent.  So the proposition is false for a reason independent of ledger #920, until a locality
+predicate on the weight (under which it is the Core's product over the components) restricts the
+densities. -/
 def StepDensityHolds (K : DensityConstructionConstants) (a : AdmissibleConstants)
     (𝒮 : (ℕ → ℝ) → DensitySpaces N C) : Prop :=
   ∀ ⦃𝔇 : RunData C G⦄ ⦃P : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, 𝔇.IsConstructionSetting K a P ĝ →
@@ -756,7 +764,13 @@ implementation notes).
 
 This is a proposition, not a theorem: the operation is ours (ledger #2520, #2521, #2526), and the
 hypotheses on `ϱ_n` which are not carried make it stronger than the Core's theorem (see the module
-docstring). -/
+docstring).
+
+**The weight has no locality** (`CoreTerm.weight`, ledger): the densities over which the
+proposition ranges may have weights which read the inner field `V_n`; the step terms of the fresh
+density do not carry the old weight in theirs (`CoreTerm.stepTermWeight`), and the operation puts
+the weight `1` (`ROperationData.rCoreTerm`).  Until a locality predicate on the weight restricts the
+densities, the proposition is false for that reason alone. -/
 def ROperationDensityHolds (K : DensityConstructionConstants) (a : AdmissibleConstants)
     (𝒮 : (ℕ → ℝ) → DensitySpaces N C) : Prop :=
   ∀ ⦃𝔇 : RunData C G⦄ ⦃P : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, 𝔇.IsConstructionSetting K a P ĝ →

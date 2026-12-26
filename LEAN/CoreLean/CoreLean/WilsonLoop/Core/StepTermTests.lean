@@ -8,12 +8,12 @@ public import CoreLean.WilsonLoop.Core.StepInnerHistory
 The new term `T^{(n+1)}` of a region `(Ω_{n+1}, 𝖱, Λ_{n+1})` of the step (Core,
 `Continuum Limit Drafts/BALABAN_CORE.tex`, `lem:step-term`, `def:step-operation`) is the operation
 `𝐓_{n+1}` applied to `χ_{n+1}(Ω_{n+1}) e^{𝒩 − E + E₀}`.  Its measure carries the factors of the
-operation which are tests: the factor `𝟏_reg` of `W ∈ 𝒲`, the factor
-`𝟏_Λ χ^{(n)}(X \ Λ) χ^{(n)c}(𝖱) χ'^{loc}_n(S_{n+1})` at the outer variable, and the restriction to
-the domain of the outer variable.  The proof of `lem:step-term` ("The history") reads them as
-factors of the measure: "let now the fields of the new label be such that the factors of the
-operation do not vanish".  In this library they are the weight of the new term
-(`CoreTerm.weight`, the density of its measures `τ_X` with respect to the reference measure), so
+operation which are tests: the indicator `𝟏_{W ∈ 𝒲}` of the domain `𝒲` of `thm:step-identity`,
+the factor `𝟏_Λ χ^{(n)}(X \ Λ) χ^{(n)c}(𝖱) χ'^{loc}_n(S_{n+1})` at the outer variable, and the
+restriction to the domain of the outer variable.  The proof of `lem:step-term` ("The history")
+reads them as factors of the measure: "let now the fields of the new label be such that the factors
+of the operation do not vanish".  In this library they are the weight of the new term
+(`CoreTerm.weight`, a factor of the density of its measures `τ_X`), so
 that the last sentence of `def:density`(iv) is asked only where they do not vanish
 (`CoreTerm.IsDensityTerm.ae_history`).  This file defines them at a fibre.
 
@@ -42,6 +42,17 @@ that the last sentence of `def:density`(iv) is asked only where they do not vani
   (`stepFieldWeight`), and they are not yet shown to be independent of the inner variable, so they
   stay in the integrand.  Until they are moved into the weight, the last sentence of
   `def:density`(iv) is not claimed for the new terms (ledger).
+* **`𝟏_{W ∈ 𝒲}` is not the Core's `𝟏_reg`.**  The Core's `𝟏_reg` of `def:step-operation` is a
+  function of the fields outside `Ω_{n+1}` (the data below the order `n` and `V^{out}_n`).  The
+  domain `𝒲` of `thm:step-identity` and `thm:fluctuation-coordinates` (`stepRegularSet`) is the
+  regularity of the data with `W` on `𝖼(Ω_{n+1})`: it reads the field of the layer `n + 1`, which
+  the next step integrates against the Haar measure, and as a factor of the weight it is a density
+  which the remark after `def:density` excludes.  It may be `1` wherever `𝟏_reg` and
+  `χ_{n+1}(Ω_{n+1})` do not vanish, in which case it can be dropped, or moved back to the integrand
+  once the locality of the weight is formalised (ledger, tentative).
+* **The old weight.**  The tests are the weight of the new term; the weight of the old term is not
+  carried into it, but read inside the integral over the inner variable, with the factors of the old
+  term (ledger, debt: carrying it needs the locality of the weight).
 * **One function.**  The tests are one function of the fields of the new term, not a product of
   densities of the measures `τ_X` of the components of `Z_{n+1}` (ledger).
 
@@ -138,27 +149,25 @@ variable {H : HistoryTests C G} [NeZero N] {r : ℝ} {L : ℕ} {O : OldTestsCons
   {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc n : ℕ}
   {ℓ : Label C n} {hk : n < C.k} (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
 
-open scoped Classical in
 /-- **The tests of the step of the new term of `(Ω_{n+1}, 𝖱, Λ_{n+1})` at a fibre** (Core,
 `def:step-operation`, `eq:step-operation`; the proof of `lem:step-term`, "The history": "the factors
 of the operation"), at a field `W`, a field `V^{out}_n` and an outer variable `A'^{out}`: where
-`W ∈ 𝒲` (the factor `𝟏_reg`) and `A'^{out} ∈ 𝒜'_out`, the tests of the region at the outer variable
-(`regionOuterTest`: `𝟏_Λ χ^{(n)}(X \ Λ) χ^{(n)c}(𝖱) χ'^{loc}_n(S_{n+1})` with
-`X = Ω^{∼-1}_{n+1} \ 𝖱`, and the indicator of the domain at the outer field), and `0` elsewhere;
-all at the step of the fibre (`fibreStep`) of the choice `Label.StepChoice.ofCascade Ω_{n+1} 𝖱 Λ`,
-with the thresholds and the radius of the function under the operation of the new term
-(`stepTermIntegrand`, `Core/StepTermDensity.lean`).  They are a factor of it
-(`stepTermIntegrand_eq_zero_of_stepTermTest_eq_zero`); the new term carries them as its weight
-(`CoreTerm.stepTermWeight`). -/
+`W ∈ 𝒲` (the domain of `thm:step-identity`, not the Core's `𝟏_reg`: see the module docstring) and
+`A'^{out} ∈ 𝒜'_out`, the tests of the region at the outer variable (`regionOuterTest`:
+`𝟏_Λ χ^{(n)}(X \ Λ) χ^{(n)c}(𝖱) χ'^{loc}_n(S_{n+1})` with `X = Ω^{∼-1}_{n+1} \ 𝖱`, and the indicator
+of the domain at the outer field), and `0` elsewhere; all at the step of the fibre (`fibreStep`) of
+the choice `Label.StepChoice.ofCascade Ω_{n+1} 𝖱 Λ`, with the thresholds and the radius of the
+function under the operation of the new term (`stepTermIntegrand`, `Core/StepTermDensity.lean`).
+They are a factor of it (`stepTermIntegrand_eq_zero_of_stepTermTest_eq_zero`); the new term carries
+them as its weight (`CoreTerm.stepTermWeight`). -/
 def stepTermTest (Ω : ℓ.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx) (t' : ℝ≥0∞)
     (Λ : Finset (C.r (n + 1) hk).Idx)
     (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier) (Vout : ℓ.stepOutBonds Ω → G.carrier)
     (Aout : (Label.StepChoice.ofCascade Ω R Λ).outerBonds Λ → LieSpace H.cubeTest.hG) : ℝ :=
-  if w ∈ T.regularSet Ω Vout ∧
-      Aout ∈ (T.fibreStep (.ofCascade Ω R Λ) w Vout).outerPreDomain Λ then
-    (T.fibreStep (.ofCascade Ω R Λ) w Vout).regionOuterTest Λ (H.ϑ n) t'
-      (ℓ.regionInnerCubes Ω \ R) R (H.stepRadius O n) Aout
-  else 0
+  {A | w ∈ T.regularSet Ω Vout ∧
+      A ∈ (T.fibreStep (.ofCascade Ω R Λ) w Vout).outerPreDomain Λ}.indicator
+    ((T.fibreStep (.ofCascade Ω R Λ) w Vout).regionOuterTest Λ (H.ϑ n) t'
+      (ℓ.regionInnerCubes Ω \ R) R (H.stepRadius O n)) Aout
 
 variable {T} {Ω : ℓ.newRegions hk} {R : Finset (C.s (n + 1) hk).Idx} {t' : ℝ≥0∞}
   {Λ : Finset (C.r (n + 1) hk).Idx}
@@ -170,27 +179,32 @@ theorem stepTermTest_of_mem (hw : w ∈ T.regularSet Ω Vout)
     (hA : Aout ∈ (T.fibreStep (.ofCascade Ω R Λ) w Vout).outerPreDomain Λ) :
     T.stepTermTest Ω R t' Λ w Vout Aout =
       (T.fibreStep (.ofCascade Ω R Λ) w Vout).regionOuterTest Λ (H.ϑ n) t'
-        (ℓ.regionInnerCubes Ω \ R) R (H.stepRadius O n) Aout := by
-  rw [stepTermTest, ite_eq_left ⟨hw, hA⟩]
+        (ℓ.regionInnerCubes Ω \ R) R (H.stepRadius O n) Aout :=
+  Set.indicator_of_mem (s := {A | w ∈ T.regularSet Ω Vout ∧
+    A ∈ (T.fibreStep (.ofCascade Ω R Λ) w Vout).outerPreDomain Λ}) ⟨hw, hA⟩ _
 
-/-- Off `𝒲` the tests of the step vanish (`𝟏_reg`). -/
+/-- Off `𝒲` the tests of the step vanish. -/
 theorem stepTermTest_of_notMem_regularSet (hw : w ∉ T.regularSet Ω Vout) :
-    T.stepTermTest Ω R t' Λ w Vout Aout = 0 := by
-  rw [stepTermTest, ite_eq_right fun h ↦ hw h.1]
+    T.stepTermTest Ω R t' Λ w Vout Aout = 0 :=
+  Set.indicator_of_notMem (s := {A | w ∈ T.regularSet Ω Vout ∧
+    A ∈ (T.fibreStep (.ofCascade Ω R Λ) w Vout).outerPreDomain Λ}) (fun h ↦ hw h.1) _
 
 /-- Off `𝒜'_out` the tests of the step vanish. -/
 theorem stepTermTest_of_notMem_outerPreDomain
     (hA : Aout ∉ (T.fibreStep (.ofCascade Ω R Λ) w Vout).outerPreDomain Λ) :
-    T.stepTermTest Ω R t' Λ w Vout Aout = 0 := by
-  rw [stepTermTest, ite_eq_right fun h ↦ hA h.2]
+    T.stepTermTest Ω R t' Λ w Vout Aout = 0 :=
+  Set.indicator_of_notMem (s := {A | w ∈ T.regularSet Ω Vout ∧
+    A ∈ (T.fibreStep (.ofCascade Ω R Λ) w Vout).outerPreDomain Λ}) (fun h ↦ hA h.2) _
 
 variable (T Ω R t' Λ w Vout Aout) in
 /-- The tests of the step take their values in `[0, 1]`. -/
 theorem stepTermTest_mem_Icc : T.stepTermTest Ω R t' Λ w Vout Aout ∈ Set.Icc (0 : ℝ) 1 := by
-  unfold stepTermTest
-  split_ifs
-  · exact BoundaryChangeStep.regionOuterTest_mem_Icc ..
-  · exact ⟨le_rfl, zero_le_one⟩
+  by_cases h : Aout ∈ {A | w ∈ T.regularSet Ω Vout ∧
+      A ∈ (T.fibreStep (.ofCascade Ω R Λ) w Vout).outerPreDomain Λ}
+  · rw [stepTermTest, Set.indicator_of_mem h]
+    exact BoundaryChangeStep.regionOuterTest_mem_Icc ..
+  · rw [stepTermTest, Set.indicator_of_notMem h]
+    exact ⟨le_rfl, zero_le_one⟩
 
 end HistoryTests.StepIdentitySetting
 

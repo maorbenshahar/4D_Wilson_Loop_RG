@@ -422,7 +422,7 @@ the background of the label at the field `eq:step-field`), for a term of a densi
 is that of its label (`HasAxialBackground`) and whose state off the Haar block reads the fields of
 the components (`StateLocal`), at the setting of the fibre of `φ`
 (`StepIdentitySetting.componentFibre`), if every field of the fibre at which `χ_n(Ω_n)` does not
-vanish lies in the history set of the term and the weight of the term is `1` on the fibre.  The
+vanish lies in the history set of the term and the weight of the term is `1`.  The
 Core's `Φ` carries the densities `w` of the measures `τ_X` (the weight of the term), which it holds
 unchanged by the change of variables of the step, "since those are supported beyond this
 neighbourhood"; this locality of the weight is not yet formalised (ledger), so the weight is asked
@@ -444,7 +444,7 @@ theorem IsDensityTerm.isExpExponentAtStepField_componentFibre (ht : t.IsDensityT
     {φ : f.Fields}
     (hhist : ∀ Vj, c.historyTests.labelTest t.label (GField.glue t.haarBonds Vj (f.rest φ)) ≠ 0 →
       f.fibrePoint φ Vj ∈ t.history)
-    (hw : ∀ Vj, t.weight (f.fibrePoint φ Vj) = 1) (σ : t.label.StepChoice hk)
+    (hw : t.weight = 1) (σ : t.label.StepChoice hk)
     (w : (t.label.stepCoordinateSets (T.componentFibre hT f φ).hLR σ.region).coarse → G.carrier)
     (Vout : t.label.stepOutBonds σ.region → G.carrier) (a : ℝ) :
     ((T.componentFibre hT f φ).fibreStep σ w Vout).IsExpExponentAtStepField t c D
@@ -460,7 +460,7 @@ theorem IsDensityTerm.isExpExponentAtStepField_componentFibre (ht : t.IsDensityT
       (((T.componentFibre hT f φ).fibreStep σ w Vout).stepField A))) ≠ 0 := by
     rwa [CoreTerm.testFunction, toBlock_fibrePoint, GField.glue_restrict_of_mem_extensions hext]
   refine (expExponent_of_mem hmem hχ).trans ?_
-  rw [hw, NNReal.coe_one, Complex.ofReal_one, one_mul]
+  rw [hw, Pi.one_apply, NNReal.coe_one, Complex.ofReal_one, one_mul]
   refine congrArg Complex.exp ?_
   exact (ht.exponent_eq_exponentAt_oldBackground
     (S := (T.componentFibre hT f φ).fibreStep σ w Vout) hax rfl rfl
@@ -493,7 +493,7 @@ theorem IsDensityTerm.complexIntegral_eq_integral_regionInnerTerm
     (ht : t.IsDensityTerm c D Sp) {f : t.ComponentForm} (hf : f.StateLocal)
     (hint : Integrable t.integrand t.measure) (hΦb : ∃ M, ∀ x, ‖t.expExponent c D x‖ ≤ M)
     (hΦu : f.IsStepGaugeInvariant c hk) (hax : t.HasAxialBackground c c.historyTests.𝔱)
-    (hhist : f.IsHistoryComplete c) (hweight : ∀ x, t.weight x = 1)
+    (hhist : f.IsHistoryComplete c) (hweight : t.weight = 1)
     (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk)
     (hT : T.HasReferenceFamilies) (hreg : t.StepDataRegular c T)
     (hΓ : ∀ᵐ φ ∂f.componentMeasure, (T.componentFibre hT f φ).InnerFormsPosDef)
@@ -531,7 +531,7 @@ theorem IsDensityTerm.complexIntegral_eq_integral_regionInnerTerm
     (mem_powerset.1 hR) t' Λ hw hϑ (fun _ ↦ hΓφ (.ofCascade Ω R Λ) Vout w hw Λ)
     (f.fibrePoint φ 1) hg
     (ht.measurable_fibreExpExponent_right f φ).stronglyMeasurable ⟨M, fun _ ↦ hM _⟩
-    (ht.isExpExponentAtStepField_componentFibre hax hf T hT hφ (fun _ ↦ hweight _)
+    (ht.isExpExponentAtStepField_componentFibre hax hf T hT hφ hweight
       (.ofCascade Ω R Λ) w Vout _) F
 
 end CoreTerm

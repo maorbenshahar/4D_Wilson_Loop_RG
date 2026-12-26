@@ -1641,6 +1641,7 @@ public import CoreLean.WilsonLoop.Core.StepTermIndex
 public import CoreLean.WilsonLoop.Core.StepTermIntegrable
 public import CoreLean.WilsonLoop.Core.StepTermIntegrand
 public import CoreLean.WilsonLoop.Core.StepTermLintegral
+public import CoreLean.WilsonLoop.Core.StepTermMeasurable
 public import CoreLean.WilsonLoop.Core.StepTermMonotone
 public import CoreLean.WilsonLoop.Core.StepTermSum
 public import CoreLean.WilsonLoop.Core.StepTermTests

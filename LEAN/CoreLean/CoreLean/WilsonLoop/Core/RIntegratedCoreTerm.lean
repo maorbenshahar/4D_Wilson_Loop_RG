@@ -132,7 +132,11 @@ formation of `def:history`(iii)): the labelled term `rIntegratedTerm`, with the 
 background of the new label at the new data and the boundary fields of the new formation at it, the
 formation of the new label by the operation, the history set `rHistory`, and the weight `1`: the
 factors which the Core places in the measures `τ_X` of the components which the operation leaves
-(the remark after `def:density`) are not singled out as a weight here.  The action, the
+(the remark after `def:density`) are not singled out as a weight here, nor is the weight of `τ_t`
+carried (ledger, debt: reading it at `basePoint` is right only for weights local to the components,
+the locality follow-up of `CoreTerm.weight`).  So every term of a density of a run has the weight
+`1` again, and `IsDensityTerm.ae_history` is not reached through the weight along the run.  The
+action, the
 fluctuation fields and the pending variables are those of `τ_t` at `basePoint`, as in
 `CoreTerm.rOperationCoreTerm`: the action of `thm:r-operation`(ii)–(iv) is not formed here.
 

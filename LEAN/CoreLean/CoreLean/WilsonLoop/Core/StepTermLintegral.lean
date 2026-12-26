@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.StepTermIntegrable
+public import CoreLean.WilsonLoop.Core.StepTermMeasurable
 
 /-!
 # The integrand of a new term is integrable, without invariance and regularity
