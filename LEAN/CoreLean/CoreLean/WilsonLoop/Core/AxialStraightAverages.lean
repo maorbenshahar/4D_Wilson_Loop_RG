@@ -94,7 +94,8 @@ has `‖M^i(U)(b) - 1‖ ≤ C_ax α₀`, and a bond from `B¹(ỹ)` to `B¹(ỹ
   (`Core/Scales.lean`); `Scales.cubeOf_centre_parent` next to `Scales.cubeOf_centre_cubeOf` and
   `TransportRule.chainStep_centre_self` next to `TransportRule.chainStep_of_lt`
   (`Core/AxialGauge.lean`); `plaqDev_fieldAverage_le_two_mul_pow_of_le` next to
-  `plaqDev_fieldAverage_le_two_mul_of_le` (`Core/AveragePlaquettes.lean`); and the lemmas
+  `plaqDev_fieldAverage_le_two_mul_of_le_uniform` (`Core/RegularAveragesUniform.lean`); and the
+  lemmas
   `fieldAverage_straightExt_*`, `fieldAverage_succ_straightExt_*` next to
   `fieldAverage_straightExt` (`Core/StraightAverages.lean`, with `Scales.cubeOf_cellsOn` of
   `Core/StraightPlaquettes.lean`).
@@ -392,13 +393,13 @@ theorem exists_norm_fieldAverage_sub_straightExt_le (hr : G.IsLogRadius r) (hG :
             (straightExt S j hj (fieldAverage S hr j hj U)) ρ y : G.carrier) : GLN) : Mat)‖ ≤
           Cs * α := by
   obtain ⟨c₁, hc₁, H₁⟩ := exists_norm_sub_one_le_of_transport_eq_one hr hG
-  obtain ⟨c₂, hc₂, H₂⟩ := exists_norm_sub_stepAverage_le_of_transport_eq_one hr hG
+  obtain ⟨c₃, hc₃, H₂⟩ := exists_norm_sub_stepAverage_le_of_transport_eq_one hr hG
   -- the Core's `C_ax`
   obtain ⟨C, hCe⟩ : ∃ C : ℝ, C = 59 * Real.sqrt N := ⟨_, rfl⟩
   have hC : 0 ≤ C := hCe ▸ by positivity
   rw [← hCe] at H₁ H₂
-  obtain ⟨c₀, hc₀, h₁c, h₂c⟩ : ∃ c₀ : ℝ, 0 < c₀ ∧ c₀ ≤ c₁ ∧ c₀ ≤ c₂ :=
-    ⟨min c₁ c₂, lt_min hc₁ hc₂, min_le_left _ _, min_le_right _ _⟩
+  obtain ⟨c₀, hc₀, h₁c, h₂c⟩ : ∃ c₀ : ℝ, 0 < c₀ ∧ c₀ ≤ c₁ ∧ c₀ ≤ c₃ :=
+    ⟨min c₁ c₃, lt_min hc₁ hc₃, min_le_left _ _, min_le_right _ _⟩
   refine ⟨max 1 (4 * C), le_max_left _ _, min (regAvgUniformConst G r) (c₀ / 2),
     lt_min (regAvgUniformConst_pos G hr.pos) (half_pos hc₀), ?_⟩
   intro S t j hj R hR U α hα hαc hplaq hchain i hij ρ y hy hy'

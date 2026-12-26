@@ -29,11 +29,14 @@ with the constant `min {r_G/(8√N), c_*/2, 1/(4C₀)}`, which depends on `G` an
   (ii), `ε_m (1 + 2C₀ ε_m)` at the order `m ≤ n` for `ε L^{2n} ≤ regAvgUniformConst G r`.
 * `CoreLean.WilsonLoop.plaqDev_fieldAverage_le_two_mul_of_le_uniform`: **`prop:regular-averages`(ii)
   uniformly in `L`**, the bound `2α` at every order up to `n`.
+* `CoreLean.WilsonLoop.plaqDev_fieldAverage_le_of_cells_uniform`: the sharper bound `α + 2C₀ α²`
+  at the order `n`.
+* All are for fields of the fine lattice (`i = 0` in the Core's (ii)).
 
 ## Implementation notes
 
 * **The place of the lemmas.**  They belong in `Core/AveragePlaquettes.lean`, next to their
-  `L`-dependent forms `plaqDev_fieldAverage_le_of_le_pow` and
+  `L`-dependent forms `plaqDev_fieldAverage_le_of_le_pow`, `plaqDev_fieldAverage_le_of_cells` and
   `plaqDev_fieldAverage_le_two_mul_of_le`, which are their cases
   `α ≤ c₂ ≤ regAvgUniformConst G r`.  That file has about two thousand
   dependents, most of them upstream's, and the forms there should be derived from these when it is
@@ -64,7 +67,11 @@ variable (G)
 `min {r_G/(8√N), c_*/2, 1/(4C₀)}`, with the constant `c_* = regAvgConst G` of
 `prop:regular-averages`(i) and `C₀ = 2²⁷ N`, for a number `r` in the role of `r_G`.  It is the
 Core's `c₂ = min {α_M, c_*/2, 1/(4C₀)}` (`regAvgSmallConst`) with `α_M = r_G/(8√N L²)` replaced by
-`r_G/(8√N)`, and depends on `G` and `r_G` only. -/
+`r_G/(8√N)`, and depends on `G` and `r_G` only.
+
+The term `r_G/(8√N)` is there because `regAvgConst G` is the unspecified witness of upstream's
+`regular_averages_i_G`, not the Core's `c_* = r_G/(2¹⁴√N)`; with the Core's `c_*` it would be
+redundant. -/
 def regAvgUniformConst (r : ℝ) : ℝ :=
   min (r / (8 * Real.sqrt N)) (min (regAvgConst G / 2) (1 / (4 * (2 ^ 27 * N))))
 
@@ -175,13 +182,35 @@ theorem plaqDev_fieldAverage_le_of_le_pow_uniform {W : Finset (Site S.size)} {j 
     have h0 : 0 ≤ C₀ * e ^ 2 * t := by positivity
     nlinarith [mul_le_mul_of_nonneg_left key h0]
 
+/-- **`prop:regular-averages`(ii) uniformly in `L`, the bound `α + 2C₀ α²`** (Core, (ii)): let
+`W` be a union of cells of `T^{(j)}` and `n ≤ j`.  If the plaquettes of a fine field `V` with
+corners in `W` are at most `α (a₀/a_n)²` with `0 ≤ α ≤ regAvgUniformConst G r`, then the
+plaquettes of `M^n(V)` whose corners are centres in `W` are at most `α + 2C₀ α²`, `C₀ = 2²⁷ N`.
+This is `plaqDev_fieldAverage_le_of_cells` with the `L`-free constant.  The Core states (ii) for a
+field on any `T^{(i)}`, `i ≤ n`; here `i = 0`, the fields of the fine lattice. -/
+theorem plaqDev_fieldAverage_le_of_cells_uniform {W : Finset (Site S.size)} {j : ℕ}
+    (hj : j ≤ S.k) (hW : (S.cells j hj).IsUnion W) {n : ℕ} (hn : n ≤ j) {V : GField G S.size}
+    {α : ℝ} (hα : 0 ≤ α) (hc : α ≤ regAvgUniformConst G r)
+    (hV : ∀ x ν ρ, plaqCorners x ν ρ ⊆ W →
+      (plaqDev V (x, ν, ρ) : ℝ) ≤ α * (S.spacing 0 / S.spacing n) ^ 2)
+    (p : Site (S.cellNum n) × Fin 4 × Fin 4)
+    (hp : DomainSeq.plaqCornerSites n (by omega) p ⊆ W) :
+    (plaqDev (fieldAverage S hr n (by omega) V) p : ℝ) ≤ α + 2 * (2 ^ 27 * N) * α ^ 2 := by
+  have e : α * (S.spacing 0 / S.spacing n) ^ 2 * ((S.L : ℝ) ^ 2) ^ n = α := by
+    rw [mul_assoc, S.spacing_zero_div_sq_mul_pow, mul_one]
+  have h := plaqDev_fieldAverage_le_of_le_pow_uniform S hr hj hW hn (by positivity)
+    (e.trans_le hc) hV n le_rfl p hp
+  rw [e] at h
+  linarith
+
 /-- **`prop:regular-averages`(ii) uniformly in `L`, the bound `2α` at every order up to `n`**
 (Core, the proof of (ii)): let `W` be a union of cells of `T^{(j)}` and `n ≤ j`.  If the
 plaquettes of a fine field `V` with corners in `W` are at most `α (a₀/a_n)²` with
 `0 ≤ α ≤ regAvgUniformConst G r`, then for every `l ≤ n` the plaquettes of `M^l(V)` whose corners
 are centres in `W` are at most `2α`: the bound `ε_l (1 + 2C₀ ε_l)` of
 `plaqDev_fieldAverage_le_of_le_pow_uniform`, `ε_l = α (a₀/a_n)² L^{2l} ≤ α`.  The Core's
-hypothesis `α ≤ c₂` implies this one (`regAvgSmallConst_le_regAvgUniformConst`). -/
+hypothesis `α ≤ c₂` implies this one (`regAvgSmallConst_le_regAvgUniformConst`).  The Core states
+(ii) for a field on any `T^{(i)}`, `i ≤ n`; here `i = 0`, the fields of the fine lattice. -/
 theorem plaqDev_fieldAverage_le_two_mul_of_le_uniform {W : Finset (Site S.size)} {j : ℕ}
     (hj : j ≤ S.k) (hW : (S.cells j hj).IsUnion W) {n : ℕ} (hn : n ≤ j) {V : GField G S.size}
     {α : ℝ} (hα : 0 ≤ α) (hc : α ≤ regAvgUniformConst G r)
