@@ -18,6 +18,15 @@ the iterated derivatives (`HasFPowerSeriesOnBall.factorial_smul`).
   `O(‖y‖ ^ n)`.
 * `AnalyticAt.isBigO_sub_taylor_two`: the case `n = 3`,
   `f (x + y) - f x - Df(x) y - ½ D²f(x)(y, y) = O(‖y‖³)`.
+
+## Implementation notes
+
+Upstream's `CoreLean.quad_taylor` (`CoreLean/ActionPhi.lean`) and
+`CoreLean.PotentialOrders.order_three_of_jets` (`CoreLean/RetainedPotentialOrders.lean`) carry out
+the same argument inline for holomorphic functions and `n = 3`; they could use these statements.
+`AnalyticOnNhd.norm_taylor_remainder_two_le_of_ball`
+(`ForMathlib/Analysis/Complex/TaylorRemainder.lean`) is a quantitative form of the case `n = 3`,
+with a constant on a ball.
 -/
 
 @[expose] public section

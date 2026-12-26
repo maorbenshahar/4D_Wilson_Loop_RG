@@ -22,8 +22,9 @@ the part `𝐏_g` of the remainder of the fluctuation (`DomainSeq.stepActionRema
 (`DomainSeq.stepActionChange`, `-g² E_g` in the proof of `lem:remainder-local`).  This file proves
 that `𝐏_g(1; A) = O(‖A‖³)`, the step `T₂E_g = -½ ⟨A, C^*Δ^{(n)}C A⟩` of the proof of
 `lem:remainder-local`(i), from three facts on `E(1; ·)`:
-* it vanishes at `A = 0` (proved: `B'(0) = 0`, `A(U_n(V^{(n)})) = A(U_{n+1})` and the transports of
-  `V^{(n)}` are trivial);
+* it vanishes at `A = 0` (from `B'(0) = 0`, the transports of `V^{(n)}` being trivial, and
+  `A(U_n(V^{(n)})) = A(U_{n+1})`, read from the field of the moves of `prop:action-fluctuation`,
+  the stated `exists_isStepMoveField`);
 * it is real analytic at `0` (stated);
 * its Taylor polynomial of degree two at `0` is `½ ⟨A, C^*Δ^{(n)}C A⟩` (stated).
 
@@ -32,17 +33,19 @@ that `𝐏_g(1; A) = O(‖A‖³)`, the step `T₂E_g = -½ ⟨A, C^*Δ^{(n)}C A
 * `DomainSeq.stepMoveRows`: the move `B'(gA)` of the field of the layer `n`, on the bonds of
   `T^{(n)}`.
 * `DomainSeq.stepActionChange`: `E(g; A)`.
+* `DomainSeq.IsStepCoordinateSetting`: `V^{(n)}` is a setting of the coordinates of the step.
 
 ## Main statements
 
 * `DomainSeq.stepMovedField_eq_expChart_mul`, `DomainSeq.stepOldBackground_eq_orderBackground`: the
   moved field is `e^{iB'}V^{(n)}`, and `U_n(e^{iB'}V^{(n)})` is the minimal configuration of the
   old sequence for the moved data `oldMovedData` of `prop:action-fluctuation`.
-* `DomainSeq.exists_isCoordinateSetting_stepReference`: `V^{(n)}` is a setting of the coordinates
-  of the step (`prop:unit-linearising`(iv)).
+* `DomainSeq.exists_isStepCoordinateSetting`: `V^{(n)}` is a setting of the coordinates of the
+  step with small data (`prop:unit-linearising`(iv)).
 * `DomainSeq.stepMoveRows_zero`, `DomainSeq.IsStepSetting.stepGaugeFixing_zero`: `B'(0) = 0` and
   `𝐆(Γ_{n+1}, V^{(n)}) = 0` at a step.
-* `DomainSeq.exists_stepActionChange_one_zero`: `E(1; 0) = 0`.
+* `DomainSeq.exists_stepActionChange_one_zero`: `E(1; 0) = 0` (through the stated
+  `exists_isStepMoveField`).
 * `DomainSeq.exists_analyticAt_stepActionChange` (stated, not proved): `E(1; ·)` is real analytic
   at `0`.
 * `DomainSeq.exists_taylor_two_stepActionChange` (stated, not proved): `T₂E(1; ·)` at `0` is
@@ -149,16 +152,32 @@ theorem stepActionRemainder_eq_sub_stepActionChange (g : ℝ) (A : D.StepFluct h
         (g ^ 2)⁻¹ * D.stepActionChange hr hG 𝔱 a₀v a₁v n hn V g A :=
   rfl
 
+/-- **`V^{(n)}` is a setting of the coordinates of the step** (Core, `prop:unit-linearising`(iv),
+the case of a step of `thm:fluctuation-coordinates`): the field `V^{(n)} = M^n(U_{n+1})` on the
+unit lattice of `T^{(n+1)}` (`stepReference`) forms a setting of the coordinates of `𝖻(Ω_{n+1})`,
+`𝖼(Ω_{n+1})` (`stepCoordinateSets`), with itself as the fixed field.  It holds in the setting of a
+step with small data (`exists_isStepCoordinateSetting`). -/
+def IsStepCoordinateSetting : Prop :=
+  IsCoordinateSetting G r (D.stepCoordinateSets n hn)
+    (D.stepReference hr hG 𝔱 a₀v a₁v n hn V).toConfig
+    (D.stepReference hr hG 𝔱 a₀v a₁v n hn V).toConfig
+
 variable {hr D hG 𝔱 a₀v a₁v n hn V}
+
+/-- A setting of the coordinates of the step is a setting of the coordinates. -/
+theorem IsStepCoordinateSetting.isCoordinateSetting
+    (hS : D.IsStepCoordinateSetting hr hG 𝔱 a₀v a₁v n hn V) :
+    IsCoordinateSetting G r (D.stepCoordinateSets n hn)
+      (D.stepReference hr hG 𝔱 a₀v a₁v n hn V).toConfig
+      (D.stepReference hr hG 𝔱 a₀v a₁v n hn V).toConfig :=
+  hS
 
 /-- **`B'(0) = 0`** at a step whose field `V^{(n)}` is a setting of the coordinates
 (`IsCoordinateSetting.linearisedForm_zero`). -/
 theorem stepMoveRows_zero
-    (hS : IsCoordinateSetting G r (D.stepCoordinateSets n hn)
-      (D.stepReference hr hG 𝔱 a₀v a₁v n hn V).toConfig
-      (D.stepReference hr hG 𝔱 a₀v a₁v n hn V).toConfig) (g : ℝ) :
+    (hS : D.IsStepCoordinateSetting hr hG 𝔱 a₀v a₁v n hn V) (g : ℝ) :
     D.stepMoveRows hr hG 𝔱 a₀v a₁v n hn V g 0 = 0 := by
-  have h0 := hS.linearisedForm_zero (hG := hG) hr S.odd_L
+  have h0 := hS.isCoordinateSetting.linearisedForm_zero (hG := hG) hr S.odd_L
     (by have := S.three_le_cellNum_succ hn; omega)
   funext b
   simp only [stepMoveRows, smul_zero, linearisedField, h0]
@@ -166,11 +185,12 @@ theorem stepMoveRows_zero
 
 /-- **The moved field at `A = 0` is `V^{(n)}`** (`stepMoveRows_zero`). -/
 theorem stepMovedField_zero
-    (hS : IsCoordinateSetting G r (D.stepCoordinateSets n hn)
-      (D.stepReference hr hG 𝔱 a₀v a₁v n hn V).toConfig
-      (D.stepReference hr hG 𝔱 a₀v a₁v n hn V).toConfig) (g : ℝ) :
-    D.stepMovedField hr hG 𝔱 a₀v a₁v n hn V g 0 = evaluationField hr D univ hG 𝔱 a₀v a₁v n hn V :=
-  by rw [stepMovedField_eq_expChart_mul, stepMoveRows_zero hS]; ext; simp [LieSpace.expChart_zero]
+    (hS : D.IsStepCoordinateSetting hr hG 𝔱 a₀v a₁v n hn V) (g : ℝ) :
+    D.stepMovedField hr hG 𝔱 a₀v a₁v n hn V g 0 =
+      evaluationField hr D univ hG 𝔱 a₀v a₁v n hn V := by
+  rw [stepMovedField_eq_expChart_mul, stepMoveRows_zero hS]
+  ext
+  simp [LieSpace.expChart_zero]
 
 end Moves
 
@@ -206,9 +226,7 @@ theorem IsStepSetting.gaugeFixingFunction_evaluationField [NeZero R]
 (`stepMovedField_zero`, `IsStepSetting.gaugeFixingFunction_evaluationField`). -/
 theorem IsStepSetting.stepGaugeFixing_zero [NeZero R]
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hε₁ : ε₁ ≤ a₁v)
-    (hS : IsCoordinateSetting G r (D.stepCoordinateSets n hn)
-      (D.stepReference hr hG 𝔱 a₀v a₁v n hn V).toConfig
-      (D.stepReference hr hG 𝔱 a₀v a₁v n hn V).toConfig) (g : ℝ) :
+    (hS : D.IsStepCoordinateSetting hr hG 𝔱 a₀v a₁v n hn V) (g : ℝ) :
     D.stepGaugeFixing hr hG 𝔱 a₀v a₁v n hn V g 0 = 0 := by
   rw [stepGaugeFixing, stepMovedField_zero hS, hset.gaugeFixingFunction_evaluationField hLMc hε₁]
 
@@ -219,9 +237,7 @@ function vanishes (`IsStepSetting.stepGaugeFixing_zero`). -/
 theorem IsStepSetting.stepActionChange_zero [NeZero R]
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hε₁ : ε₁ ≤ a₁v)
     (hold : MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃)
-    (hS : IsCoordinateSetting G r (D.stepCoordinateSets n hn)
-      (D.stepReference hr hG 𝔱 a₀v a₁v n hn V).toConfig
-      (D.stepReference hr hG 𝔱 a₀v a₁v n hn V).toConfig)
+    (hS : D.IsStepCoordinateSetting hr hG 𝔱 a₀v a₁v n hn V)
     {a₈ B₆ δ : ℝ} (ha₈ : 0 < a₈)
     {𝓗 : (Fin 4 × Site (S.cellNum n) → G.lieCSubmodule hG) → Form1 N S.size}
     (h𝓗 : D.IsStepMoveField hr hG a₀v a₁v n (by omega) V
@@ -255,15 +271,13 @@ coordinates of `𝖻(Ω_{n+1})`, `𝖼(Ω_{n+1})` with itself as the fixed field
 `U_{n+1}` lies in `𝔘(max(B₃, 0) ε₁)` (`IsStepSetting.mem_regularFields_max_stepBackgroundField`)
 and has the data `V`; so `V^{(n)}` forms a setting with the data `V_n` as the fixed field
 (`exists_isCoordinateSetting_fieldAverage`), and `V^{(n)}` is `V_n` on the fixed bonds. -/
-theorem exists_isCoordinateSetting_stepReference (r : ℝ) (L : ℕ) :
+theorem exists_isStepCoordinateSetting (r : ℝ) (L : ℕ) :
     ∃ β > (0 : ℝ), ∀ (hr : G.IsLogRadius r) (hG : G.LieInput) {S : Scales}, S.L = L →
       ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
         {a₀v a₁v B₃ : ℝ} {Mc n : ℕ} (hn : n + 1 ≤ S.k) {V : Data G S} {ε₁ : ℝ},
         D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ → S.L ≤ Mc → ε₁ ≤ a₁v →
         max B₃ 0 * ε₁ ≤ β → ∀ 𝔱 : TransportRule G S,
-        IsCoordinateSetting G r (D.stepCoordinateSets n hn)
-          (D.stepReference hr hG 𝔱 a₀v a₁v n hn V).toConfig
-          (D.stepReference hr hG 𝔱 a₀v a₁v n hn V).toConfig := by
+        D.IsStepCoordinateSetting hr hG 𝔱 a₀v a₁v n hn V := by
   obtain ⟨β, hβ, hcs⟩ := exists_isCoordinateSetting_fieldAverage G r L
   refine ⟨β, hβ, fun hr hG S hSL e he R _ D a₀v a₁v B₃ Mc n hn V ε₁ hset hLMc hε₁ hβ' 𝔱 ↦ ?_⟩
   have hmin := hset.isMinimal_stepBackgroundField hLMc hε₁ 𝔱
@@ -285,7 +299,7 @@ radius `r_G` and the numbers `a^v_0, a^v_1 > 0` and `B₃` of `thm:minimiser` th
 `ε₁ ≤ ε₀`, in which `thm:minimiser` holds for the old sequence, `E(1; 0) = 0` for every rule
 (`IsStepSetting.stepActionChange_zero`, with the field of the moves of `prop:action-fluctuation`,
 `exists_isStepMoveField`, and the setting of the coordinates,
-`exists_isCoordinateSetting_stepReference`). -/
+`exists_isStepCoordinateSetting`). -/
 theorem exists_stepActionChange_one_zero [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ}
     (hL : 28 ≤ L) :
     ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v →
@@ -298,7 +312,7 @@ theorem exists_stepActionChange_one_zero [ConnectedSpace G.carrier] (hG : G.LieI
   obtain ⟨Mc, B₆, -, δ, -, hP⟩ := exists_isStepMoveField hG hL
   refine ⟨max Mc L, fun {r} hr a₀v a₁v B₃ ha₀ ha₁ ↦ ?_⟩
   obtain ⟨a₈, ha₈, ε₀P, hε₀P, hP⟩ := hP hr a₀v a₁v B₃ ha₀ ha₁
-  obtain ⟨β, hβ, hcs⟩ := exists_isCoordinateSetting_stepReference G r L
+  obtain ⟨β, hβ, hcs⟩ := exists_isStepCoordinateSetting G r L
   refine ⟨min (min ε₀P a₁v) (β / (max B₃ 0 + 1)), lt_min (lt_min hε₀P ha₁)
     (div_pos hβ (by positivity)), fun {S} hSL {e he R} _ {D n} hn {V ε₁} hset hold hε 𝔱 ↦ ?_⟩
   have hLM : S.L ≤ max Mc L := hSL ▸ le_max_right _ _
