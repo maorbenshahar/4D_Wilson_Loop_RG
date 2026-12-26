@@ -4,7 +4,7 @@ public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.HistoryInductionSum
 public import CoreLean.WilsonLoop.Core.HistoryLayerPlaquettes
 public import CoreLean.WilsonLoop.Core.HistoryStepLayers
-public import CoreLean.WilsonLoop.Core.StepComparison
+public import CoreLean.WilsonLoop.Core.StepLabelBackground
 public import CoreLean.WilsonLoop.Core.StepPlaquettes
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 
@@ -327,10 +327,10 @@ terms of `K`, and every numbers `O` of `lem:old-tests`, for all small `c_h > 0` 
 runs which satisfy the hypotheses of the proposition the background after a step from `n` has
 `A_{n+1}(U) ≤ 2 B₃ ε_{n+1}` (`HistoryNumbers.StepTopLayer`).
 
-`sorry`: statement only.  The Core's proof: the background of the new label is the minimal
-configuration `U_{n+1}` of the new sequence (`Label.background_eq_axialMinimiser`,
-`HistoryTests.stepMinimiser`) on `W⁺`, and `lem:old-tests`(ii)
-(`OldTestsConstants.NewBackgroundHolds.hasSmallPlaquettes`) bounds its plaquettes in `Ω_{n+1}` by
+`sorry`: statement only.  The Core's proof: the background of the new label agrees on `W⁺` with
+the minimal configuration `U_{n+1}` of the new sequence on the support `W(Ω_{n+1}) ⊇ W⁺`
+(`Label.stepSupport`, `HistoryTests.stepMinimiser`), and `lem:old-tests`(ii) bounds its plaquettes
+in `Ω_{n+1}` (`OldTestsConstants.NewBackgroundHolds.plaqDev_backgroundField_step_le`) by
 `2 B₃ ε_{n+1} (a₀/a_{n+1})²`, the hypotheses of `lem:old-tests` holding with `ε̂ = δ̄_n` by the
 part (i) and `c_h` small. -/
 theorem MinimiserConstants.eventually_stepTopLayer
@@ -342,7 +342,8 @@ theorem MinimiserConstants.eventually_stepTopLayer
           K.ForallRuns eMc O fun S 𝔇 ↦ S.IsHistoryPlaquetteNumbers 𝔇
             { Hr with ch := ch, C₃₄ := C₃₄, C₃₅ := C₃₅, ch_pos := hch } →
               𝔇.c.historyNumbers.StepTopLayer fun m ↦ 2 * K.B₃ * (𝔇.c.ε m).toReal := by
-  have _ := @OldTestsConstants.NewBackgroundHolds.hasSmallPlaquettes
+  -- lem:old-tests(ii) on the background of the new label
+  have _ := @OldTestsConstants.NewBackgroundHolds.plaqDev_backgroundField_step_le
   sorry
 
 /-- **A step keeps the bound `eq:history-induction`** (Core, the proof of

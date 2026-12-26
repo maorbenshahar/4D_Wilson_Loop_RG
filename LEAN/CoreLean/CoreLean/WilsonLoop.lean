@@ -1567,6 +1567,7 @@ public import CoreLean.WilsonLoop.Core.StepInnerOuterIntegral
 public import CoreLean.WilsonLoop.Core.StepInsertion
 public import CoreLean.WilsonLoop.Core.StepInsertionTranslation
 public import CoreLean.WilsonLoop.Core.StepJacobianBound
+public import CoreLean.WilsonLoop.Core.StepLabelBackground
 public import CoreLean.WilsonLoop.Core.StepLandauOperators
 public import CoreLean.WilsonLoop.Core.StepLocalisationAnalytic
 public import CoreLean.WilsonLoop.Core.StepLocalisationChart
