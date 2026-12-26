@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.CarriedFactor
 public import CoreLean.WilsonLoop.Core.LabelNoLargeFields
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.OpenPos
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PointDensity
 
 /-!
@@ -37,11 +38,12 @@ these notions for the densities of the Core.
 * `DensityTerm.ComponentForm.blockEquiv`: a term with the label of `ℓ₀` (no region of large
   fields) has its block field as a measure-preserving coordinate of its fields.
 * `Density.hasLabelValue_of_forall`, `Density.hasLabelValue_top`: when every term with the label
-  has such a coordinate, the value is the sum of the values of their integrands; for the label of
-  `ℓ₀` every term with a component form has one.
+  has such a coordinate, the value is the sum of the values at `V` of representatives of their
+  integrands continuous at `V`; for the label of `ℓ₀` every term with a component form has one.
 * `Density.exists_hasLabelValue_top_pos`: the value of the part with the label of `ℓ₀` is a
-  positive number when the densities of the terms are positive, their integrands continuous at
-  the field over `V` and one of them positive there.
+  positive number when the densities of the terms are positive, their integrands have
+  representatives continuous at the field over `V` and one of them is continuous and positive
+  there.
 
 ## Implementation notes
 
@@ -244,18 +246,19 @@ variable {X : Type*} [TopologicalSpace X] [MeasurableSpace X] [OpensMeasurableSp
 
 /-- **The density of a term without integrations at a point** ([WL], the proof of
 `lem:flat-values`): if the map to the block field is a measure-preserving coordinate `e` of the
-fields, the complex measure `𝐓[F]` of the term has at `x` the density `F(e⁻¹ x)`, if the integrand
-is integrable and `F ∘ e⁻¹` is continuous at `x`. -/
+fields and the integrand is integrable, the complex measure `𝐓[F]` of the term has at `x` the
+density `g x` for every function `g` almost everywhere equal to `F ∘ e⁻¹` and continuous at `x`.
+With `g = F ∘ e⁻¹` this is the value of the integrand at `e⁻¹ x`, when it is continuous there. -/
 theorem hasDensityAt_complexMeasure (t : ExpansionTerm X) (e : t.Field ≃ᵐ X)
     (he : ∀ y, t.toBlock y = e y) (hμ : MeasurePreserving e t.measure μ)
-    (hF : Integrable t.integrand t.measure) {x : X}
-    (hc : ContinuousAt (fun x ↦ t.integrand (e.symm x)) x) :
-    HasDensityAt t.complexMeasure μ x (t.integrand (e.symm x)) := by
+    (hF : Integrable t.integrand t.measure) {g : X → ℂ}
+    (hg : (fun x ↦ t.integrand (e.symm x)) =ᵐ[μ] g) {x : X} (hc : ContinuousAt g x) :
+    HasDensityAt t.complexMeasure μ x (g x) := by
   have hm : Measurable fun x ↦ t.integrand (e.symm x) :=
     t.measurable_integrand.comp e.symm.measurable
   refine (hasDensityAt_congr fun s hs ↦ ?_).2
-    (hc.hasDensityAt_setIntegral hm.stronglyMeasurable.stronglyMeasurableAtFilter)
-  rw [complexMeasure_apply _ hF hs]
+    (hc.hasDensityAt_setIntegral (hm.aestronglyMeasurable.congr hg).stronglyMeasurableAtFilter)
+  rw [complexMeasure_apply _ hF hs, ← setIntegral_congr_ae hs (hg.mono fun _ h _ ↦ h)]
   have hpre : t.toBlock ⁻¹' s = e ⁻¹' s := by
     ext y
     simp [he]
@@ -333,7 +336,7 @@ theorem hasLabelValue_of_unique {ℓ : Label C n} {i₀ : ϱ.Index}
     (hc : ContinuousAt (fun V ↦ (ϱ.term i₀).integrand (e.symm V)) V) :
     ϱ.HasLabelValue ℓ V ((ϱ.term i₀).integrand (e.symm V)) :=
   (hasDensityAt_congr fun s _ ↦ ϱ.labelPart_of_unique h s).2
-    ((ϱ.term i₀).toExpansionTerm.hasDensityAt_complexMeasure e he hμ hF hc)
+    ((ϱ.term i₀).toExpansionTerm.hasDensityAt_complexMeasure e he hμ hF EventuallyEq.rfl hc)
 
 omit [NeZero N] in
 /-- **The value at a block field of a part carried by one term without integrations**
@@ -350,11 +353,18 @@ theorem labelValue_eq_of_unique {ℓ : Label C n} {i₀ : ϱ.Index}
 omit [NeZero N] in
 /-- **The value at a block field of a part carried by finitely many terms without integrations**
 (Supplement `S-prop:flat-values`; [WL], the proof of `lem:flat-values`): if the block field of every
-term with the label `ℓ` is a measure-preserving coordinate `e i` of its fields, the part has at `V`
-the sum of the values of the integrands at the fields `(e i)⁻¹ V`, if they are integrable and
-continuous there.  The terms are indexed more finely than by their labels, so that several may carry
-one label (see the module docstring); with one, this is `hasLabelValue_of_unique`. -/
-theorem hasLabelValue_of_forall [Finite ϱ.Index] {ℓ : Label C n}
+term with the label `ℓ` is a measure-preserving coordinate `e i` of its fields and its integrand is
+integrable, the part has at `V` the value `∑ i, g i V` for all functions `g i` almost everywhere
+equal to the integrands read in these coordinates, `F_i ∘ (e i)⁻¹`, and continuous at `V`.  The
+terms are indexed more finely than by their labels, so that several may carry one label (see the
+module docstring); with one, and `g = F ∘ e⁻¹`, this is `hasLabelValue_of_unique`.
+
+The integrands are asked to have representatives continuous at `V`, not to be continuous there:
+an integrand may read data which are determined only almost everywhere (the densities of the
+integrals of the `𝐑`-operation, `ROperationData.IsConstruction`), and its value at the single
+field `V` is then not determined by them. -/
+theorem hasLabelValue_of_forall {ℓ : Label C n}
+    [Fintype {i : ϱ.Index // (ϱ.term i).label = ℓ}]
     (e : ∀ i : {i : ϱ.Index // (ϱ.term i).label = ℓ},
       (ϱ.term i).Field ≃ᵐ GField G (C.cellNum n))
     (he : ∀ (i : {i : ϱ.Index // (ϱ.term i).label = ℓ}) y, (ϱ.term i).toBlock y = e i y)
@@ -362,15 +372,14 @@ theorem hasLabelValue_of_forall [Finite ϱ.Index] {ℓ : Label C n}
       MeasurePreserving (e i) (ϱ.term i).measure (haarField G (C.cellNum n)))
     (hF : ∀ i : {i : ϱ.Index // (ϱ.term i).label = ℓ},
       Integrable (ϱ.term i).integrand (ϱ.term i).measure)
-    {V : GField G (C.cellNum n)}
-    (hc : ∀ i : {i : ϱ.Index // (ϱ.term i).label = ℓ},
-      ContinuousAt (fun V ↦ (ϱ.term i).integrand ((e i).symm V)) V) :
-    ϱ.HasLabelValue ℓ V
-      (∑' i : {i : ϱ.Index // (ϱ.term i).label = ℓ}, (ϱ.term i).integrand ((e i).symm V)) := by
-  have := Fintype.ofFinite {i : ϱ.Index // (ϱ.term i).label = ℓ}
-  rw [tsum_fintype]
+    (g : {i : ϱ.Index // (ϱ.term i).label = ℓ} → GField G (C.cellNum n) → ℂ)
+    (hg : ∀ i : {i : ϱ.Index // (ϱ.term i).label = ℓ},
+      (fun V ↦ (ϱ.term i).integrand ((e i).symm V)) =ᵐ[haarField G (C.cellNum n)] g i)
+    {V : GField G (C.cellNum n)} (hc : ∀ i, ContinuousAt (g i) V) :
+    ϱ.HasLabelValue ℓ V (∑ i, g i V) := by
   refine (hasDensityAt_congr fun s _ ↦ ?_).2 (HasDensityAt.finsetSum fun i _ ↦
-    (ϱ.term i).toExpansionTerm.hasDensityAt_complexMeasure (e i) (he i) (hμ i) (hF i) (hc i))
+    (ϱ.term i).toExpansionTerm.hasDensityAt_complexMeasure (e i) (he i) (hμ i) (hF i) (hg i)
+      (hc i))
   rw [labelPart, tsum_fintype]
 
 variable {hn : n ≤ C.k} (f : ∀ i, (ϱ.term i).ComponentForm)
@@ -380,44 +389,51 @@ omit [NeZero N] in
 `S-prop:flat-values`, `N_j[F](V; ℓ₀)`; [WL], the proof of `lem:flat-values`: "on the trivial term
 the operation `𝐓_j` holds no integrations"): the block field of a term with the label of `ℓ₀` is a
 measure-preserving coordinate of its fields (`DensityTerm.ComponentForm.blockEquiv`), and the part
-has at `V` the sum of the values of the integrands of these terms over `V`, if they are integrable
-and continuous there. -/
-theorem hasLabelValue_top [Finite ϱ.Index]
+has at `V` the value `∑ i, g i V` for all functions `g i` almost everywhere equal to the integrands
+of these terms read in that coordinate and continuous at `V` (`hasLabelValue_of_forall`), if the
+integrands are integrable. -/
+theorem hasLabelValue_top [Fintype {i : ϱ.Index // (ϱ.term i).label = Label.top C n hn}]
     (hF : ∀ i, (ϱ.term i).label = Label.top C n hn →
       Integrable (ϱ.term i).integrand (ϱ.term i).measure)
-    {V : GField G (C.cellNum n)}
-    (hc : ∀ i (h : (ϱ.term i).label = Label.top C n hn), ContinuousAt
-      (fun V ↦ (ϱ.term i).integrand (((f i).blockEquiv (Label.Z_eq_empty_of_eq_top h)).symm V)) V) :
-    ϱ.HasLabelValue (Label.top C n hn) V
-      (∑' i : {i : ϱ.Index // (ϱ.term i).label = Label.top C n hn}, (ϱ.term i).integrand
-        (((f i).blockEquiv (Label.Z_eq_empty_of_eq_top i.2)).symm V)) :=
+    (g : {i : ϱ.Index // (ϱ.term i).label = Label.top C n hn} → GField G (C.cellNum n) → ℂ)
+    (hg : ∀ i : {i : ϱ.Index // (ϱ.term i).label = Label.top C n hn}, (fun V ↦ (ϱ.term i).integrand
+      (((f i).blockEquiv (Label.Z_eq_empty_of_eq_top i.2)).symm V)) =ᵐ[haarField G _] g i)
+    {V : GField G (C.cellNum n)} (hc : ∀ i, ContinuousAt (g i) V) :
+    ϱ.HasLabelValue (Label.top C n hn) V (∑ i, g i V) :=
   ϱ.hasLabelValue_of_forall (fun i ↦ (f i).blockEquiv (Label.Z_eq_empty_of_eq_top i.2))
     (fun i y ↦ congrFun ((f i).coe_blockEquiv _).symm y)
-    (fun i ↦ (f i).measurePreserving_blockEquiv _) (fun i ↦ hF i i.2) fun i ↦ hc i i.2
+    (fun i ↦ (f i).measurePreserving_blockEquiv _) (fun i ↦ hF i i.2) g hg hc
 
 open scoped ComplexOrder in
 omit [NeZero N] in
 /-- **The part of a positive density with the label of `ℓ₀` has a positive value at a block field**
 ([WL] `eq:flat-value-ratio`: `N_j[1](1; ℓ₀) > 0`) if the integrands of its terms are integrable and
-continuous over that field (`hasLabelValue_top`), and one of them is positive there: the others are
-nonnegative. -/
+have representatives continuous at that field (`hasLabelValue_top`), and one of them is itself
+continuous and positive there.  That one agrees with its representative at the field
+(`ContinuousAt.eq_of_ae_eq`: the Haar measure charges the open sets); the representatives of the
+others are nonnegative there, since the integrands are nonnegative and the nonnegative complex
+numbers are a closed set (`ContinuousAt.mem_of_ae_mem`). -/
 theorem exists_hasLabelValue_top_pos [Finite ϱ.Index] (hpos : ϱ.toDensityExpansion.IsPositive)
     (hF : ∀ i, (ϱ.term i).label = Label.top C n hn →
       Integrable (ϱ.term i).integrand (ϱ.term i).measure)
     {V : GField G (C.cellNum n)}
-    (hc : ∀ i (h : (ϱ.term i).label = Label.top C n hn), ContinuousAt
-      (fun V ↦ (ϱ.term i).integrand (((f i).blockEquiv (Label.Z_eq_empty_of_eq_top h)).symm V)) V)
-    (h₀ : ∃ i, ∃ h : (ϱ.term i).label = Label.top C n hn,
+    (hc : ∀ i (h : (ϱ.term i).label = Label.top C n hn), ∃ g : GField G (C.cellNum n) → ℂ,
+      (fun V ↦ (ϱ.term i).integrand (((f i).blockEquiv (Label.Z_eq_empty_of_eq_top h)).symm V))
+        =ᵐ[haarField G _] g ∧ ContinuousAt g V)
+    (h₀ : ∃ i, ∃ h : (ϱ.term i).label = Label.top C n hn, ContinuousAt
+      (fun V ↦ (ϱ.term i).integrand (((f i).blockEquiv (Label.Z_eq_empty_of_eq_top h)).symm V)) V ∧
       0 < (ϱ.term i).integrand (((f i).blockEquiv (Label.Z_eq_empty_of_eq_top h)).symm V)) :
     ∃ r : ℝ, 0 < r ∧ ϱ.HasLabelValue (Label.top C n hn) V r := by
   have := Fintype.ofFinite {i : ϱ.Index // (ϱ.term i).label = Label.top C n hn}
-  have hv := ϱ.hasLabelValue_top f hF hc
-  rw [tsum_fintype] at hv
-  set v := ∑ i : {i : ϱ.Index // (ϱ.term i).label = Label.top C n hn}, (ϱ.term i).integrand
-    (((f i).blockEquiv (Label.Z_eq_empty_of_eq_top i.2)).symm V)
-  obtain ⟨i₀, h, hi₀⟩ := h₀
-  have hv0 : 0 < v :=
-    Finset.sum_pos' (fun i _ ↦ hpos i.1 _) ⟨⟨i₀, h⟩, Finset.mem_univ _, hi₀⟩
+  choose g hg hgc using hc
+  have hv := ϱ.hasLabelValue_top f hF (fun i ↦ g i i.2) (fun i ↦ hg i i.2) fun i ↦ hgc i i.2
+  set v := ∑ i : {i : ϱ.Index // (ϱ.term i).label = Label.top C n hn}, g i i.2 V
+  obtain ⟨i₀, h, hc₀, hi₀⟩ := h₀
+  have hnn : ∀ i : {i : ϱ.Index // (ϱ.term i).label = Label.top C n hn}, 0 ≤ g i i.2 V :=
+    fun i ↦ (hgc i i.2).mem_of_ae_mem (μ := haarField G _) isClosed_Ici
+      ((hg i i.2).mono fun _ h ↦ h ▸ hpos i.1 _)
+  have hv0 : 0 < v := Finset.sum_pos' (fun i _ ↦ hnn i)
+    ⟨⟨i₀, h⟩, Finset.mem_univ _, (hc₀.eq_of_ae_eq (hgc i₀ h) (hg i₀ h)) ▸ hi₀⟩
   exact ⟨v.re, (Complex.pos_iff.1 hv0).1, by rwa [← Complex.eq_re_of_ofReal_le hv0.le]⟩
 
 end Density

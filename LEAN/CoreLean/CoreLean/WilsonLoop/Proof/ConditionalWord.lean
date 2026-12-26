@@ -171,13 +171,14 @@ it.  At the order `0` the value is `1` (`Density.hasLabelValue_initial`).
 
 At the orders `n ≥ 1` the part is carried by the terms with the label of `ℓ₀`, whose block field
 is a measure-preserving coordinate of their fields (`DensityTerm.ComponentForm.blockEquiv`): the
-value is the sum of the values of their integrands over `V_n = 1`
+value is the sum of the values at `V_n = 1` of representatives of their integrands continuous there
 (`Density.exists_hasLabelValue_top_pos`), which needs these integrands to be integrable
-(`integrable_historyDensity`), continuous at the trivial field
-(`continuousAt_integrand_historyDensity_top`, `sorry`) and one of them positive there
-(`exists_integrand_historyDensity_top_pos`, `sorry`); the others are nonnegative
-(`isPositive_historyDensity`).  There may be several such terms: the operation gives the label of
-`ℓ₀` to a term with large fields all of whose components it treats in the first class
+(`integrable_historyDensity`), to have such representatives
+(`exists_continuousAt_ae_eq_integrand_historyDensity_top`, `sorry`) and one of them to be itself
+continuous and positive there (`exists_continuousAt_integrand_historyDensity_top_pos`, `sorry`);
+the others are nonnegative (`isPositive_historyDensity`).  There may be several such terms: the
+operation gives the label of `ℓ₀` to a term with large fields all of whose components it treats in
+the first class
 (`Proof/TrivialTermValue.lean`), so the hypothesis of uniqueness of `conditionalWord_eq_carriedLoop`
 fails at the orders at which the operation is active.
 
@@ -197,8 +198,8 @@ theorem exists_hasLabelValue_historyDensity_top_pos (hR : S.IsRunData 𝔇)
   exact (S.historyDensity 𝔇 β x (n + 1) hn).exists_hasLabelValue_top_pos
     (S.historyForm 𝔇 β x (n + 1) hn) (S.isPositive_historyDensity 𝔇 β x (n + 1) hn)
     (fun i _ ↦ S.integrable_historyDensity 𝔇 β x hR hop hx hn hnum i)
-    (S.continuousAt_integrand_historyDensity_top 𝔇 β x hR hop hx hreg hn hnum)
-    (S.exists_integrand_historyDensity_top_pos 𝔇 β x hR hop hx hreg hn hnum)
+    (S.exists_continuousAt_ae_eq_integrand_historyDensity_top 𝔇 β x hR hop hx hreg hn hnum)
+    (S.exists_continuousAt_integrand_historyDensity_top_pos 𝔇 β x hR hop hx hreg hn hnum)
 
 variable {S 𝔇 β x W hW} {n : ℕ} {hn : n ≤ S.k} {i₀ : (S.historyDensity 𝔇 β x n hn).Index}
   (e : ((S.historyDensity 𝔇 β x n hn).term i₀).Field ≃ᵐ GField G (S.cubeSystem.cellNum n))
