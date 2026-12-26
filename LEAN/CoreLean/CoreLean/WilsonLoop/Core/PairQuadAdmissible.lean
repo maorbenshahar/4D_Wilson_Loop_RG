@@ -24,6 +24,7 @@ it for our pairs and connects the two.
 * `CoreLean.WilsonLoop.IsPairSpaceFormsRep`: a representative `(U, A')` of a pair with the
   conditions (i)–(iii) of `def:pair-space`, and forms `K`, `ψ`, `p` of its second entry, with `K` a
   `2`-form.
+* `CoreLean.WilsonLoop.SecondEntryForms.offDiag`: the forms with the diagonal `K_{μμ}` set to `0`.
 * `CoreLean.WilsonLoop.SecondEntryForms.restrictK`: the forms with `K` continued by `0` off the
   plaquettes of a set.
 * `CoreLean.WilsonLoop.pairQuadMix`: the quadruple `q_t` of `lem:space-admissible`.
@@ -262,6 +263,40 @@ theorem IsFormOf.restrictK_K_antisymm (hF : F.IsFormOf G a U X J) (μ ν : Fin 4
   split_ifs with hx
   · exact hF.K_antisymm x μ ν hx
   · rw [neg_zero]
+
+/-- **The forms with the diagonal of `K` set to `0`**: `K_{μμ} = 0`, the other components and the
+forms `ψ`, `p` unchanged.  The second entry `D^*_U K + D_U ψ + p` does not read the diagonal
+(`Ds2_offDiag`); upstream's explicit conditions read `K_{μν}` for `μ ≠ ν` only. -/
+def offDiag (F : SecondEntryForms N n) : SecondEntryForms N n :=
+  ⟨fun μ ν x ↦ if μ = ν then 0 else F.K μ ν x, F.ψ, F.p⟩
+
+omit [NeZero n] in
+@[simp]
+theorem offDiag_K_self (F : SecondEntryForms N n) (μ : Fin 4) (x : Site n) :
+    F.offDiag.K μ μ x = 0 := by
+  simp [offDiag]
+
+omit [NeZero n] in
+theorem offDiag_K_of_ne (F : SecondEntryForms N n) {μ ν : Fin 4} (h : μ ≠ ν) (x : Site n) :
+    F.offDiag.K μ ν x = F.K μ ν x := by
+  simp [offDiag, h]
+
+omit [NeZero n] in
+@[simp] theorem offDiag_ψ (F : SecondEntryForms N n) : F.offDiag.ψ = F.ψ := rfl
+
+omit [NeZero n] in
+@[simp] theorem offDiag_p (F : SecondEntryForms N n) : F.offDiag.p = F.p := rfl
+
+omit [NeZero n] in
+/-- `D^*_U K` does not read the diagonal of `K`. -/
+@[simp]
+theorem Ds2_offDiag (F : SecondEntryForms N n) (a : ℂ) (U : Config N n) :
+    Ds2 a U F.offDiag.K = Ds2 a U F.K := by
+  funext μ x
+  refine Finset.sum_congr rfl fun ν _ ↦ ?_
+  split_ifs with hν
+  · simp [offDiag, hν]
+  · rfl
 
 end SecondEntryForms
 

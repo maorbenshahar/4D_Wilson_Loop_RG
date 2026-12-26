@@ -33,6 +33,8 @@ their values in `𝔤` once `e^{20 L M B_r α₀} - 1 ≤ r_G`.
 
 * `CoreLean.GaugeGroup.IsLogRadius.mem_lie_of_expU_mem`: `e^{iA} ∈ G` and `e^{‖A‖} - 1 ≤ r_G`
   give `A ∈ 𝔤` (`lem:logarithm`(ii)).
+* `CoreLean.WilsonLoop.formValue_eq_cast`: upstream's second entry is the transported
+  `PairOn.toForm`.
 * `CoreLean.WilsonLoop.pairConfig_eq_cast`, `CoreLean.WilsonLoop.supportedConfigValue_eq_cast`:
   the configurations of the pairs and of the real parts are upstream's, along the equality of
   the sizes.
@@ -303,6 +305,16 @@ theorem pairConfig_eq_cast (q : RetainedSmallField.PairOn (N := N) S' X') :
   rw [← Site.cast_cast_symm h y, Config.cast_apply_cast, pairConfig,
     supportedConfigValue_apply_cast hX]
   rfl
+
+/-- **The second entry of a pair is upstream's**, along `h`: upstream's extension by `0` of the
+second entry (`formValue`) is the transport of `PairOn.toForm`. -/
+theorem formValue_eq_cast (q : RetainedSmallField.PairOn (N := N) S' X') :
+    formValue S' X' q.2 = Form1.cast h ((pairOnEquiv hX).symm q).toForm := by
+  funext μ y
+  rw [← Site.cast_cast_symm h y, Form1.cast_apply_cast, formValue_apply_cast hX]
+  by_cases hb : (μ, y.cast h.symm) ∈ bondsIn X
+  · rw [dite_eq_left hb, PairOn.toForm_of_mem _ (b := (μ, _)) hb, pairOnEquiv_symm_J]
+  · rw [dite_eq_right hb, PairOn.toForm_of_notMem _ hb]
 
 /-- A form on the bonds of `X'`, extended by `0` and read back along `h`, at a bond of `X`. -/
 theorem formValue_cast_symm_apply (J : XBonds S' X' → Mat) {b : Fin 4 × Site n}

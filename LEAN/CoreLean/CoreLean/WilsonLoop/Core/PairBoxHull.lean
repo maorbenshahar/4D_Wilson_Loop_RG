@@ -174,6 +174,14 @@ theorem plaqCell_eq_squareOffsets :
   ext z
   simp [plaqCell, squareOffsets]
 
+/-- The cell of the components of a `0`-form, `siteCell`, is upstream's offsets of a site,
+`siteOffsets`. -/
+theorem siteCell_eq_siteOffsets :
+    (fun _ : Unit ↦ siteCell) = fun _ ↦ ((siteOffsets : Finset (Fin 4 → ℤ)) : Set (Fin 4 → ℤ)) := by
+  funext _
+  ext z
+  simp [siteCell, siteOffsets]
+
 /-- **Upstream's restricted Hölder number bounds our Hölder bound**, the converse of
 `HolderBoundOn.holderNormOn_le` (Core, `eq:holder`, `def:local-divergence-form`): if upstream's
 Hölder number of `f` restricted to the pairs with the property `P` is at most `c ≥ 0`, and every

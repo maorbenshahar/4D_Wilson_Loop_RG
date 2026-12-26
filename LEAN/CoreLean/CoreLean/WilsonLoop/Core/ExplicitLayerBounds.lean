@@ -176,6 +176,24 @@ def explicit (ρ₀ ρ₁ : ℕ → ℝ) (CJ : ℝ) (d : ℕ → ℝ) (ϑ : ℝ)
   box i := ϑ * ρ₀ i
   form i := d i * ρ₁ i
 
+section Explicit
+
+variable (ρ₀ ρ₁ : ℕ → ℝ) (CJ : ℝ) (d : ℕ → ℝ) (ϑ : ℝ) (i : ℕ)
+
+@[simp] theorem explicit_plaq : (explicit ρ₀ ρ₁ CJ d ϑ).plaq i = d i * ρ₀ i := rfl
+
+@[simp] theorem explicit_size : (explicit ρ₀ ρ₁ CJ d ϑ).size i = d i * ρ₀ i / CJ := rfl
+
+/-- The bound of the five numbers of the second entry in upstream's form `d_i (ρ_{0,i} / C_J)`. -/
+theorem explicit_size_eq_mul_div : (explicit ρ₀ ρ₁ CJ d ϑ).size i = d i * (ρ₀ i / CJ) :=
+  mul_div_assoc _ _ _
+
+@[simp] theorem explicit_box : (explicit ρ₀ ρ₁ CJ d ϑ).box i = ϑ * ρ₀ i := rfl
+
+@[simp] theorem explicit_form : (explicit ρ₀ ρ₁ CJ d ϑ).form i = d i * ρ₁ i := rfl
+
+end Explicit
+
 /-- **The conditions of `def:pair-space-layers` are explicit conditions** (Core
 `def:evaluation-pairs`): those with the factors `c_{j,i}`, the number `ϑ = 1` and `C_J = 1`. -/
 theorem explicit_layerFactor (β : ℝ) (j : ℕ) (ρ₀ ρ₁ : ℕ → ℝ) :

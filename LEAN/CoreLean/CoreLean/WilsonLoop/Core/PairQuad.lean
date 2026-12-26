@@ -154,6 +154,17 @@ def cast (h : n = n') (F : SecondEntryForms N n) : SecondEntryForms N n' :=
 theorem cast_rfl (F : SecondEntryForms N n) : F.cast rfl = F :=
   rfl
 
+/-- The transports along two equalities of sizes compose. -/
+@[simp]
+theorem cast_cast {n'' : ℕ} (h : n = n') (h' : n' = n'') (F : SecondEntryForms N n) :
+    (F.cast h).cast h' = F.cast (h.trans h') := by
+  subst h h'
+  rfl
+
+/-- Forms transported back and forth are the forms. -/
+theorem cast_cast_symm (h : n = n') (F : SecondEntryForms N n') : (F.cast h.symm).cast h = F := by
+  rw [cast_cast, cast_rfl]
+
 @[simp]
 theorem cast_K_apply_cast (h : n = n') (F : SecondEntryForms N n) (μ ν : Fin 4) (x : Site n) :
     (F.cast h).K μ ν (x.cast h) = F.K μ ν x := by

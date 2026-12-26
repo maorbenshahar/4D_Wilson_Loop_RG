@@ -17,6 +17,8 @@ and a second entry `𝐉` of a small size in divergence form (`def:local-diverge
 
 ## Main definitions
 
+* `CoreLean.WilsonLoop.PairOn.toForm`: the second entry `𝐉` of a pair, continued by `0` off the
+  bonds of its set.
 * `CoreLean.WilsonLoop.PairOn.toConfig`: the configuration `𝐔` of a pair, continued by `1` off the
   bonds of its set.
 * `CoreLean.WilsonLoop.CoverBox`: a rectangular box of the covering space `ℤ⁴` of the torus, with
@@ -136,6 +138,36 @@ theorem toConfig_restrict (h : Y ⊆ X) (q : PairOn N X) :
   rw [toConfig_of_mem _ hb, toConfig_of_mem _ (bondsIn_mono h hb)]
   rfl
 
+/-- **The second entry `𝐉` of a pair as a `1`-form of the torus**, continued by `0` off the bonds
+of `X` (as `toConfig` continues `𝐔` by `1`). -/
+def toForm (q : PairOn N X) : Form1 N n :=
+  Form1.ofBondsIn X q.J
+
+theorem toForm_of_mem (q : PairOn N X) {b : Fin 4 × Site n} (hb : b ∈ bondsIn X) :
+    q.toForm b.1 b.2 = q.J ⟨b, hb⟩ :=
+  Form1.ofBondsIn_of_mem q.J hb
+
+@[simp]
+theorem toForm_apply (q : PairOn N X) (b : bondsIn X) : q.toForm b.1.1 b.1.2 = q.J b :=
+  q.toForm_of_mem b.2
+
+theorem toForm_of_notMem (q : PairOn N X) {μ : Fin 4} {x : Site n} (hb : (μ, x) ∉ bondsIn X) :
+    q.toForm μ x = 0 :=
+  Form1.ofBondsIn_of_notMem q.J hb
+
+@[simp]
+theorem toForm_trivial : (trivial : PairOn N X).toForm = 0 := by
+  funext μ x
+  by_cases hb : (μ, x) ∈ bondsIn X
+  · exact (toForm_of_mem _ (b := (μ, x)) hb).trans rfl
+  · exact toForm_of_notMem _ hb
+
+/-- The second entry of the restriction agrees with that of the pair on the bonds of `Y`. -/
+theorem toForm_restrict (h : Y ⊆ X) (q : PairOn N X) :
+    EqOnBondsIn Y (q.restrict h).toForm q.toForm := fun b hb ↦ by
+  rw [toForm_of_mem _ hb, toForm_of_mem _ (bondsIn_mono h hb)]
+  rfl
+
 /-- The configuration of the restriction to `X` of a pair on the torus agrees with the
 configuration of the torus on the bonds of `X`. -/
 theorem toConfig_ofConfig (U : Config N n) (J : Form1 N n) :
@@ -143,6 +175,12 @@ theorem toConfig_ofConfig (U : Config N n) (J : Form1 N n) :
   rw [toConfig_of_mem _ hb, ofConfig_U]
 
 end PairOn
+
+/-- A field on `X` continued by `1` is the field at the bonds of `X`. -/
+theorem SupportField.toConfig_extend_of_mem [NeZero n] {G : GaugeGroup N} {X : Finset (Site n)}
+    (U : SupportField G X) {b : Fin 4 × Site n} (hb : b ∈ bondsIn X) :
+    (U.extend 1).toConfig b.1 b.2 = (U ⟨b, hb⟩ : GLN) := by
+  simp [GField.toConfig, SupportField.extend_of_mem 1 U hb]
 
 /-- A field on `X` continued by `1` agrees at the bonds of `Y` with the continuation of its
 restriction to `Y`. -/

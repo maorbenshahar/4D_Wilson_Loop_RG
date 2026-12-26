@@ -26,6 +26,7 @@ latter notion on an arbitrary set `X` of fine sites, with its local Hölder semi
   `γ`; `SecondEntryForms.ofP p`: the forms `(0, 0, p)`, with `isFormOf_ofP` and `isOfSizeOn_ofP`.
 * `CoreLean.WilsonLoop.HasDivergenceSize G S U X j β γ J`: `𝐉` is of the size `γ` at the scale `j`
   on `X` with respect to `U` (Core, `def:local-divergence-form`).
+* `CoreLean.WilsonLoop.Form1.ofBondsIn X J`: a `1`-form on the bonds of `X`, continued by `0`.
 
 ## Main statements
 
@@ -236,6 +237,27 @@ theorem D0_smul (a c : ℂ) (U : Config N n) (ψ : Form0 N n) :
     D0 a U (c • ψ) = c • D0 a U ψ := by
   funext μ x
   simp only [D0, Dfw, Pi.smul_apply, Ad_smul, smul_comm a⁻¹ c, ← smul_sub]
+
+/-! ### The extension by `0` of a form on the bonds of a set -/
+
+/-- **A `1`-form on the bonds of `X`, continued by `0`** to the torus: the second entries of the
+pairs on `X` as `1`-forms of the torus (`PairOn.toForm`), as upstream's `formValue` does on the
+bonds of a set of the continuum torus. -/
+def Form1.ofBondsIn (X : Finset (Site n)) (J : bondsIn X → Mat) : Form1 N n :=
+  fun μ x ↦ if h : (μ, x) ∈ bondsIn X then J ⟨(μ, x), h⟩ else 0
+
+theorem Form1.ofBondsIn_of_mem {X : Finset (Site n)} (J : bondsIn X → Mat)
+    {b : Fin 4 × Site n} (hb : b ∈ bondsIn X) : Form1.ofBondsIn X J b.1 b.2 = J ⟨b, hb⟩ :=
+  dite_eq_left hb
+
+@[simp]
+theorem Form1.ofBondsIn_apply {X : Finset (Site n)} (J : bondsIn X → Mat) (b : bondsIn X) :
+    Form1.ofBondsIn X J b.1.1 b.1.2 = J b :=
+  Form1.ofBondsIn_of_mem J b.2
+
+theorem Form1.ofBondsIn_of_notMem {X : Finset (Site n)} (J : bondsIn X → Mat) {μ : Fin 4}
+    {x : Site n} (hb : (μ, x) ∉ bondsIn X) : Form1.ofBondsIn X J μ x = 0 :=
+  dite_eq_right_iff.2 fun h ↦ absurd h hb
 
 /-! ### The forms of a second entry -/
 
@@ -592,10 +614,10 @@ theorem of_norm_le (hγ : 0 ≤ γ)
     (hJ : ∀ b (hb : b ∈ innerBondsIn X), J ⟨b, innerBondsIn_subset_bondsIn X hb⟩ ∈ G.lieC ∧
       S.spacing j ^ 3 * ‖J ⟨b, innerBondsIn_subset_bondsIn X hb⟩‖ ≤ γ) :
     HasDivergenceSize G S U X j β γ J := by
-  let p₀ : Form1 N S.size := fun μ x ↦ if h : (μ, x) ∈ bondsIn X then J ⟨(μ, x), h⟩ else 0
-  have hp : ∀ b (hb : b ∈ innerBondsIn X), p₀ b.1 b.2 = J ⟨b, innerBondsIn_subset_bondsIn X hb⟩ :=
-    fun b hb ↦ dite_eq_left (innerBondsIn_subset_bondsIn X hb)
-  exact ⟨SecondEntryForms.ofP p₀,
+  have hp : ∀ b (hb : b ∈ innerBondsIn X),
+      Form1.ofBondsIn X J b.1 b.2 = J ⟨b, innerBondsIn_subset_bondsIn X hb⟩ :=
+    fun b hb ↦ Form1.ofBondsIn_of_mem J (innerBondsIn_subset_bondsIn X hb)
+  exact ⟨SecondEntryForms.ofP (Form1.ofBondsIn X J),
     SecondEntryForms.isFormOf_ofP (fun b hb ↦ by rw [hp b hb]; exact (hJ b hb).1)
       fun b hb ↦ (hp b hb).symm,
     SecondEntryForms.isOfSizeOn_ofP hγ fun b hb _ ↦ by rw [hp b hb]; exact (hJ b hb).2⟩
