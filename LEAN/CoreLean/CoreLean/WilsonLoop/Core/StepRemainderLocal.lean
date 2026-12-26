@@ -1,9 +1,11 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ActionFluctuation
 public import CoreLean.WilsonLoop.Core.LieFormComplex
 public import CoreLean.WilsonLoop.Core.StepRemainder
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegralDependsOn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorTwoOfIsBigO
 
 /-!
 # The local remainder of the action in the setting of a step — `lem:remainder-local`
@@ -12,11 +14,26 @@ In the setting of a step (Core, `Continuum Limit Drafts/BALABAN_CORE.tex`, `def:
 the part `𝐏_g` of the remainder of the fluctuation (`DomainSeq.stepActionRemainder`) is a sum of
 local terms (`lem:remainder-local`(i)–(iii), (v)), and is bounded by the cube of the field.
 
+## Main definitions
+
+* `DomainSeq.stepMoveRows`: the move `B'(gA)` of the field of the layer `n`, on the bonds of
+  `T^{(n)}`.
+
 ## Main statements
 
+* `DomainSeq.stepOldBackground_eq_orderBackground`: `U_n(e^{iB'(gA)}V^{(n)})` is the minimal
+  configuration of the old sequence for the moved data `oldMovedData` of
+  `prop:action-fluctuation`.
+* `DomainSeq.exists_sum_eq_neg_action_expMul`: the construction of the local functions `F_Y` of
+  the action at `e^{ia₀𝓗(B')}U_{n+1}` and of the gauge fixing (the proof of
+  `lem:remainder-local`; stated, not proved).
+* `DomainSeq.isBigO_stepActionRemainder_one`: `𝐏_g(1; A) = O(‖A‖_∞³)` (the proof of
+  `lem:remainder-local`(i); stated, not proved).
 * `DomainSeq.exists_stepActionRemainder_eq_sum_sub_taylor`: `lem:remainder-local`(i), (ii) and
   the construction of `𝐕_g` in its proof, `𝐏_g(1; A) = Σ_Y (F_Y(A) - T₂F_Y(A))` with functions
-  `F_Y` holomorphic on a polydisc, local and bounded (stated, not proved).
+  `F_Y` holomorphic on a polydisc, local and bounded: from the two former and
+  `prop:action-fluctuation` (`DomainSeq.exists_isStepMoveField`), by the Taylor polynomial of
+  degree two of an expansion on the real fields (`ContDiffAt.taylor_two_eq_of_isBigO`).
 * `DomainSeq.exists_stepActionRemainder_eq_sum_quadratic`: `lem:remainder-local`(i), (ii), (iii),
   (v) at real `A` and `g = 1`, `𝐏_g(1; A) = Σ_Y ½ ⟨A, 𝒬(Y; A) A⟩` with symmetric kernels
   `𝒬(Y; ·)` which read the field in `Y` only and satisfy `eq:remainder-local-bounds`, from the
@@ -39,6 +56,10 @@ local terms (`lem:remainder-local`(i)–(iii), (v)), and is bounded by the cube 
   conditional, on `prop:parameter-field` (`PFConclusions`), on the expansion
   `eq:fluctuation-weight` itself (`hreal`), on `hgood`, on the admissibility of the background and
   on the walk expansions, none of which is proved in the setting of a step.
+* **Lemma (i).**  `prop:action-fluctuation` gives `A(U_n(e^{iB'}V^{(n)})) = A(e^{ia₀𝓗(B')}U_{n+1})`,
+  so that on the real fields `𝐏_g(1; A) = ½ ⟨A, C^*Δ^{(n)}C A⟩ + Σ_Y F_Y(A)`; since `𝐏_g(1; ·)`
+  vanishes to the third order, the Taylor polynomial of degree two of `Σ_Y F_Y` at `0` is
+  `-½ ⟨A, C^*Δ^{(n)}C A⟩` on the real fields, and (i) follows.
 * **The old sequence.**  `A(U_n(V^{(n)})) = A(U_{n+1})`, which the bound asserts at `A = 0`, is
   `thm:minimiser`(ii) for the old sequence `Ω_1 ⊃ ⋯ ⊃ Ω_n` (the remark after
   `def:step-setting`); the bound takes the minimal orbit of the old sequence (`D.truncate n`) as a
@@ -56,7 +77,9 @@ local terms (`lem:remainder-local`(i)–(iii), (v)), and is bounded by the cube 
 
 open Finset
 
-open scoped Matrix.Norms.L2Operator
+open scoped Matrix.Norms.L2Operator Topology
+
+open Asymptotics
 
 noncomputable section
 
@@ -68,11 +91,144 @@ open _root_.CoreLean.GaugeGroup
 
 namespace DomainSeq
 
+/-! ### The moves of the coordinates -/
+
+section Moves
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
+  {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R)
+  (hG : G.LieInput) (𝔱 : TransportRule G S) (a₀v a₁v : ℝ) (n : ℕ) (hn : n + 1 ≤ S.k)
+  (V : Data G S)
+
+/-- **The move `B'(gA)` of the coordinates on the bonds of `T^{(n)}`** (Core,
+`eq:fluctuation-coordinates`): the function `B'_W(gA)` of `thm:fluctuation-coordinates`
+(`linearisedField`) on the bonds `𝖻'` of the step, read on `T^{(n)}` through
+`L · cellNum (n + 1) = cellNum n`, and `0` on the other bonds. -/
+def stepMoveRows (g : ℝ) (A : D.StepFluct hG n hn) : Fin 4 × Site (S.cellNum n) → LieSpace hG :=
+  fun b ↦ if h : (b.1, b.2.cast (S.L_mul_cellNum_succ (by omega)).symm) ∈
+      (D.stepCoordinateSets n hn).fine then
+    linearisedField hG r S.L (D.stepCoordinateSets n hn)
+      (D.stepReference hr hG 𝔱 a₀v a₁v n hn V).toConfig (g • A) ⟨_, h⟩
+  else 0
+
+/-- **The moved field is `e^{iB'}V^{(n)}`** (Core, `eq:fluctuation-weight`): the field of the
+coordinates (`stepMovedField`) is `V^{(n)}` moved by `B'(gA)` (`stepMoveRows`). -/
+theorem stepMovedField_eq_expMul (g : ℝ) (A : D.StepFluct hG n hn) :
+    D.stepMovedField hr hG 𝔱 a₀v a₁v n hn V g A =
+      (evaluationField hr D univ hG 𝔱 a₀v a₁v n hn V).expMul hG
+        (D.stepMoveRows hr hG 𝔱 a₀v a₁v n hn V g A) := by
+  funext μ x
+  rw [stepMovedField, GField.cast_apply_eq, GField.expMul_apply, stepMoveRows]
+  by_cases h : (μ, x.cast (S.L_mul_cellNum_succ (by omega)).symm) ∈
+      (D.stepCoordinateSets n hn).fine
+  · rw [GField.glue_of_mem h, dite_eq_left h, fluctCoord_apply, stepReference, GField.cast_apply_eq,
+      Site.cast_cast, Site.cast_rfl]
+  · rw [GField.glue_of_notMem h, dite_eq_right h, LieSpace.expChart_zero, one_mul, stepReference,
+      GField.cast_apply_eq, Site.cast_cast, Site.cast_rfl]
+
+/-- **`U_n(e^{iB'}V^{(n)})` is the minimal configuration of the old sequence for the moved data**
+(`oldMovedData` at the base `U_{n+1}` and the move `B'(gA)`). -/
+theorem stepOldBackground_eq_orderBackground (g : ℝ) (A : D.StepFluct hG n hn) :
+    D.stepOldBackground hr hG 𝔱 a₀v a₁v n hn V g A =
+      D.orderBackground hr hG 𝔱 a₀v a₁v n (oldMovedData hr hG n (by omega) V
+        (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V)
+        (D.stepMoveRows hr hG 𝔱 a₀v a₁v n hn V g A)) := by
+  rw [stepOldBackground, stepMovedField_eq_expMul]
+  rfl
+
+end Moves
+
 /-! ### The bound of `lem:remainder-local` -/
 
 section Bound
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
+
+/-- **The local functions `F_Y` of the action and the gauge fixing at the moved background**
+(Core, the construction of `𝐕_g` in the proof of `lem:remainder-local`, with
+`prop:parameter-field`, `eq:parameter-localisation` and the walk expansions): for a connected `G`
+and `L ≥ 28` there is a block size `M_*(κ₁)` for each `κ₁ ≥ 1` such that for the logarithm radius
+`r_G`, the numbers `a^v_0, a^v_1, B₃` of `thm:minimiser` and every radius `a₈ > 0` of the moves
+there are numbers `c_rl > 0` and `C_F ≥ 0` with the following property, for every `κ₁ ≥ 1` and
+every block size `M = L^e ≥ M_*(κ₁)`, with a bound `ε₀ > 0` on `ε₁`.  In the setting of a step of
+the order `n` with `ε₁ ≤ ε₀`, in which `thm:minimiser` holds for the old sequence, and for the mean
+rule, let `𝓗` be a field of the moves at `U_{n+1}` on the polydisc `‖B'‖_∞ < a₈`
+(`IsStepMoveField`, `prop:action-fluctuation`).  Then there are functions `F_Y` of the
+`𝔤^c`-valued functions on `𝖻^*(𝒪)`, for `Y ∈ 𝐃_n`, local, holomorphic on the polydisc
+`‖A‖_∞ < r_* = c_rl e^{-128 κ₁}` and bounded there by `C_F e^{256 κ₁} M⁴ e^{-(κ₁ - 2) #(Y)}`, such
+that for real `A` with `‖A‖_∞ < r_*` the move `B'(A)` lies in the polydisc and
+`Σ_Y F_Y(A) = -[A(e^{ia₀𝓗(B'(A))}U_{n+1}) - A(U_{n+1}) + 𝐆(Γ_{n+1}, e^{iB'(A)}V^{(n)})]`.
+
+In the Core, `F_Y = -(Σ_{□ : Y_c(□) ⊂ Y} f_{□,Y} + Σ_{y : Y_y = Y} G_y)`: the action of
+`e^{ia₀𝓗}U_{n+1}` is a sum over the cubes `□` of the step of functions of the field with the
+parameters of `prop:parameter-field`, localised by `eq:parameter-localisation` to the domains
+`Y_c(□)` (the terms `f_{□,Y}`), and the gauge fixing a sum over the blocks `y` of `Γ_{n+1}` (the
+terms `G_y`).  The bound is the one of the proof of `lem:remainder-local`(iii).
+
+The left side reads `𝓗` at real moves only, where `A(e^{ia₀𝓗(B')}U_{n+1})` is the least action of
+the old sequence for the moved data (`IsStepMoveField.action_orderBackground_eq`): it is the same
+for every field of the moves.  The departures from the Core's statement are those of
+`exists_stepActionRemainder_eq_sum_sub_taylor`. -/
+theorem exists_sum_eq_neg_action_expMul [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ}
+    (hL : 28 ≤ L) :
+    ∃ Mstar : ℝ → ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₁v →
+      ∀ a₈ > (0 : ℝ), ∃ crl > (0 : ℝ), ∃ CF ≥ (0 : ℝ), ∀ κ₁ : ℝ, 1 ≤ κ₁ → ∀ e : ℕ,
+      Mstar κ₁ ≤ L ^ e → ∃ ε₀ > (0 : ℝ),
+      ∀ {S : Scales}, S.L = L → ∀ {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
+        {n : ℕ} (hn : n + 1 ≤ S.k) {V : Data G S} {ε₁ : ℝ},
+        D.IsStepSetting hr hG a₀v a₁v B₃ (Mstar κ₁) n V ε₁ →
+        MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃ → ε₁ ≤ ε₀ →
+        ∀ {B₆ δ : ℝ} {𝓗}, D.IsStepMoveField hr hG a₀v a₁v n (by omega) V
+          (stepBackgroundField hr D univ hG (TransportRule.mean S hr hG) a₀v a₁v V) a₈ B₆ δ 𝓗 →
+        ∃ F : Cubes.domains (S.grid (e + n) (by omega)).num →
+            ((D.stepCoordinateSets n hn).starBonds → G.lieCSubmodule hG) → ℂ,
+          (∀ Y, DependsOn (F Y) ((D.stepFluctGeometry n hn).bondsIn Y : Set _)) ∧
+          (∀ Y, AnalyticOnNhd ℂ (F Y) (Metric.ball 0 (crl * Real.exp (-(128 * κ₁))))) ∧
+          (∀ Y, ∀ A ∈ Metric.ball 0 (crl * Real.exp (-(128 * κ₁))), ‖F Y A‖ ≤
+            CF * Real.exp (256 * κ₁) * ((L ^ e : ℕ) : ℝ) ^ 4 *
+              Real.exp (-((κ₁ - 2) * #(Y : Finset (S.grid (e + n) (by omega)).Idx)))) ∧
+          (∀ A : D.StepFluct hG n hn, ‖lieForm hG _ A‖ < crl * Real.exp (-(128 * κ₁)) →
+            (fun c ↦ LieSpace.toLieC hG
+                (D.stepMoveRows hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1 A c)) ∈
+              Metric.ball 0 a₈ ∧
+            ∑ Y : Cubes.domains (S.grid (e + n) (by omega)).num,
+                F Y (fun b ↦ LieSpace.toLieC hG (A b)) =
+              -(((CoreLean.action (expMul (S.spacing 0 : ℂ)
+                  (𝓗 fun c ↦ LieSpace.toLieC hG
+                    (D.stepMoveRows hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1 A c))
+                  (D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V))).re -
+                (CoreLean.action (D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v
+                  V)).re +
+                D.stepGaugeFixing hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1 A : ℝ) :
+                ℂ)) := by
+  sorry
+
+/-- **The remainder of the action vanishes to the third order** (Core, the proof of
+`lem:remainder-local`(i): `T₂E_g = -½ ⟨A, C^*Δ^{(n)}C A⟩`, so that `𝐏_g = E_g - T₂E_g`): for a
+connected `G` and `L ≥ 28` there is a block size `M_c` such that for the logarithm radius `r_G`
+and the numbers `a^v_0, a^v_1, B₃` of `thm:minimiser` there is a bound `ε₀ > 0` on `ε₁` with the
+following property.  In the setting of a step of the order `n` with `ε₁ ≤ ε₀`, in which
+`thm:minimiser` holds for the old sequence, and for the mean rule,
+`𝐏_g(1; A) = O(‖A‖_∞³)` as `A → 0`.
+
+In the Core: `E_g(A) = -[A(U_n(e^{iB'(A)}V^{(n)})) - A(U_{n+1}) + 𝐆(A)]` is real analytic at `0`
+(`prop:action-fluctuation`, `thm:fluctuation-coordinates`); it vanishes at `0`
+(`A(U_n(V^{(n)})) = A(U_{n+1})`, the remark after `def:step-setting`, and `𝐆 = 0` at `V^{(n)}`,
+which is in the axial gauge); its part of the first order vanishes (the last statement of
+`prop:action-fluctuation`, and the gauge fixing is of the second order); and its part of the
+second order is `-½ ⟨A, C^*Δ^{(n)}C A⟩` (`def:unit-form`, `thm:small-field-step`(iii)), the form
+`stepGaussForm`. -/
+theorem isBigO_stepActionRemainder_one [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ}
+    (hL : 28 ≤ L) :
+    ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₁v → ∃ ε₀ > (0 : ℝ),
+      ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+        {D : DomainSeq S e he R} {n : ℕ} (hn : n + 1 ≤ S.k) {V : Data G S} {ε₁ : ℝ},
+        D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ →
+        MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃ → ε₁ ≤ ε₀ →
+        (fun A : D.StepFluct hG n hn ↦
+            D.stepActionRemainder hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1 A) =O[𝓝 0]
+          fun A ↦ ‖A‖ ^ 3 := by
+  sorry
 
 /-- **The remainder of the action and the gauge fixing as a sum of local remainders of order
 three** (Core, `lem:remainder-local`(i), (ii) and the construction of `𝐕_g` in its proof, at real
@@ -91,6 +247,13 @@ the setting of a step of the order `n` (`DomainSeq.IsStepSetting`) with `ε₁ �
 * `|F_Y(A)| ≤ C_F e^{256 κ₁} M⁴ e^{-(κ₁ - 2) #(Y)}` there;
 * (i) for real `A` with `‖A‖_∞ < r_*`, `𝐏_g(1; A) = Σ_Y (F_Y(A) - T₂F_Y(A))`, with the Taylor
   polynomial `T₂F_Y(A) = F_Y(0) + DF_Y(0) A + ½ D²F_Y(0)(A, A)` of the degree `2` at `0`.
+
+The proof: the local functions of the action at `e^{ia₀𝓗(B'(A))}U_{n+1}` and of the gauge fixing
+(`exists_sum_eq_neg_action_expMul`), for the field `𝓗` of the moves of `prop:action-fluctuation`
+(`exists_isStepMoveField`), sum to `𝐏_g(1; A) - ½ ⟨A, C^*Δ^{(n)}C A⟩`
+(`IsStepMoveField.action_orderBackground_eq`); with `𝐏_g(1; A) = O(‖A‖_∞³)`
+(`isBigO_stepActionRemainder_one`) the Taylor polynomial of degree two of `Σ_Y F_Y` is
+`-½ ⟨A, C^*Δ^{(n)}C A⟩` on the real fields (`ContDiffAt.taylor_two_eq_of_isBigO`).
 
 In the Core, `F_Y = -(Σ_{□ : Y_c(□) ⊂ Y} f_{□,Y} + Σ_{y : Y_y = Y} G_y)`, the terms of the cubes
 of the step (the action as a sum over the cubes, with the parameters of `prop:parameter-field` and
@@ -134,7 +297,87 @@ theorem exists_stepActionRemainder_eq_sum_sub_taylor [ConnectedSpace G.carrier]
                   fderiv ℂ (F Y) 0 (fun b ↦ LieSpace.toLieC hG (A b)) -
                   (2 : ℝ)⁻¹ • fderiv ℂ (fderiv ℂ (F Y)) 0 (fun b ↦ LieSpace.toLieC hG (A b))
                     (fun b ↦ LieSpace.toLieC hG (A b)))) := by
-  sorry
+  obtain ⟨Mc, B₆, -, δ, -, hP⟩ := exists_isStepMoveField hG hL
+  obtain ⟨MF, hF⟩ := exists_sum_eq_neg_action_expMul hG hL
+  obtain ⟨Mb, hb⟩ := isBigO_stepActionRemainder_one hG hL
+  refine ⟨fun κ₁ ↦ max (max Mc Mb) (max (MF κ₁) L), fun {r} hr a₀v a₁v B₃ ha₁ ↦ ?_⟩
+  obtain ⟨a₈, ha₈, ε₀P, hε₀P, hP⟩ := hP hr a₀v a₁v B₃ ha₁
+  obtain ⟨ε₀b, hε₀b, hb⟩ := hb hr a₀v a₁v B₃ ha₁
+  obtain ⟨crl, hcrl, CF, hCF, hF⟩ := hF hr a₀v a₁v B₃ ha₁ a₈ ha₈
+  refine ⟨crl, hcrl, CF, hCF, fun κ₁ hκ₁ e hMe ↦ ?_⟩
+  obtain ⟨ε₀F, hε₀F, hF⟩ := hF κ₁ hκ₁ e ((le_max_left _ _).trans ((le_max_right _ _).trans hMe))
+  refine ⟨min (min ε₀P ε₀b) (min ε₀F a₁v), lt_min (lt_min hε₀P hε₀b) (lt_min hε₀F ha₁),
+    fun {S} hSL {he} {R} _ {D} {n} hn {V} {ε₁} hset hold hε ↦ ?_⟩
+  have hMc : Mc ≤ max (max Mc Mb) (max (MF κ₁) L) := (le_max_left _ _).trans (le_max_left _ _)
+  have hMb : Mb ≤ max (max Mc Mb) (max (MF κ₁) L) := (le_max_right _ _).trans (le_max_left _ _)
+  have hMF : MF κ₁ ≤ max (max Mc Mb) (max (MF κ₁) L) :=
+    (le_max_left _ _).trans (le_max_right _ _)
+  have hLM : S.L ≤ max (max Mc Mb) (max (MF κ₁) L) :=
+    hSL ▸ (le_max_right _ _).trans (le_max_right _ _)
+  have hε₁a : ε₁ ≤ a₁v := hε.trans ((min_le_right _ _).trans (min_le_right _ _))
+  -- the field of the moves at `U_{n+1}` (`prop:action-fluctuation`)
+  obtain ⟨𝓗, h𝓗⟩ := hP hSL hn (hset.mono_blockSize hMc) hold
+    (hε.trans ((min_le_left _ _).trans (min_le_left _ _)))
+    (hset.isMinimal_stepBackgroundField hLM hε₁a (TransportRule.mean S hr hG))
+  -- the local functions of the action at the moved background
+  obtain ⟨F, hdep, han, hbd, hid⟩ := hF hSL hn (hset.mono_blockSize hMF) hold
+    (hε.trans ((min_le_right _ _).trans (min_le_left _ _))) h𝓗
+  refine ⟨F, hdep, han, hbd, fun A hA ↦ ?_⟩
+  set ρ := crl * Real.exp (-(128 * κ₁))
+  set ι : D.StepFluct hG n hn →ₗ[ℝ] (D.stepCoordinateSets n hn).starBonds → G.lieCSubmodule hG :=
+    LinearMap.pi fun b ↦ (LieSpace.toLieC hG).toLinearMap ∘ₗ LinearMap.proj b
+  have hι (A : D.StepFluct hG n hn) : ι A = fun b ↦ LieSpace.toLieC hG (A b) := rfl
+  set Ftot := fun z ↦ ∑ Y, F Y z
+  have hρ : 0 < ρ := by positivity
+  -- `𝐏_g(1; A) = ½ ⟨A, C^*Δ^{(n)}C A⟩ + Σ_Y F_Y(A)` on the polydisc
+  have key : ∀ A : D.StepFluct hG n hn, ‖lieForm hG _ A‖ < ρ →
+      ((D.stepActionRemainder hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1 A : ℝ) : ℂ) =
+        ((D.stepGaussForm hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V A / 2 : ℝ) : ℂ) +
+          Ftot (ι A) := by
+    intro A hA
+    obtain ⟨hmem, hsum⟩ := hid A hA
+    have hact := h𝓗.action_orderBackground_eq (hset.two_mul_L_le hLM) hold
+      (TransportRule.mean S hr hG) hmem
+    rw [← stepOldBackground_eq_orderBackground] at hact
+    rw [stepActionRemainder, hact, one_pow, inv_one, one_mul]
+    simp only [Ftot, hι, hsum, stepBackground]
+    push_cast
+    ring
+  -- `𝐏_g(1; ·)` vanishes to the third order, hence so does `Σ_Y F_Y - (-½ ⟨·, C^*Δ^{(n)}C ·⟩)`
+  set q : D.StepFluct hG n hn → ℂ := fun A ↦
+    ((-(D.stepGaussForm hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V A / 2) : ℝ) : ℂ)
+  have hq (t : ℝ) (A : D.StepFluct hG n hn) : q (t • A) = t ^ 2 • q A := by
+    simp only [q, QuadraticMap.map_smul, smul_eq_mul, Complex.real_smul]
+    push_cast
+    ring
+  have hO : (fun A ↦ Ftot (ι A) - q A) =O[𝓝 0] fun A ↦ ‖A‖ ^ 3 := by
+    have hb' := hb hSL hn (hset.mono_blockSize hMb) hold
+      (hε.trans ((min_le_left _ _).trans (min_le_right _ _)))
+    have hbC : (fun A : D.StepFluct hG n hn ↦
+        ((D.stepActionRemainder hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1 A : ℝ) :
+          ℂ)) =O[𝓝 0]
+          fun A ↦ ‖A‖ ^ 3 :=
+      IsBigO.of_norm_left (by simpa only [Complex.norm_real] using hb'.norm_left)
+    refine hbC.congr' ?_ Filter.EventuallyEq.rfl
+    have hc : Continuous fun A : D.StepFluct hG n hn ↦ ‖lieForm hG _ A‖ :=
+      (LinearMap.continuous_of_finiteDimensional _).norm
+    filter_upwards [hc.continuousAt.eventually_lt continuousAt_const (by simpa using hρ)]
+      with A hA
+    rw [key A hA]
+    simp only [q]
+    push_cast
+    ring
+  -- the Taylor polynomial of degree two of `Σ_Y F_Y` is `-½ ⟨A, C^*Δ^{(n)}C A⟩` on the real fields
+  have hFY (Y) : ContDiffAt ℂ 2 (F Y) 0 :=
+    (han Y 0 (Metric.mem_ball_self hρ)).contDiffAt
+  have hT := ContDiffAt.taylor_two_eq_of_isBigO (ContDiffAt.sum fun Y _ ↦ hFY Y) ι hq hO A
+  rw [fderiv_fun_sum fun Y _ ↦ (hFY Y).differentiableAt (by norm_num),
+    fderiv_fderiv_fun_sum_apply fun Y _ ↦ hFY Y] at hT
+  rw [key A hA]
+  simp only [Finset.sum_sub_distrib, ← Finset.smul_sum, sum_apply] at hT ⊢
+  simp only [Ftot, hι, q] at hT ⊢
+  push_cast at hT ⊢
+  linear_combination hT
 
 /-- **The remainder of the action and the gauge fixing as a sum of local quadratic forms** (Core,
 `lem:remainder-local`(i), (ii), (iii), (v) for real `A`, at `g = 1` and the background
