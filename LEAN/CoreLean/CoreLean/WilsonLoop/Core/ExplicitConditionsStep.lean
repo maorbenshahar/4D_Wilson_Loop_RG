@@ -3,7 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.ConstructionPairRestrict
 public import CoreLean.WilsonLoop.Core.DeepMembership
 public import CoreLean.WilsonLoop.Core.ExplicitConditionsBridge
-public import CoreLean.WilsonLoop.GaugeGroup.Connected
 
 /-!
 # The explicit conditions of a restriction, by `prop:membership-step` with the zero field
@@ -37,7 +36,7 @@ With it, the hypotheses on the explicit conditions of the restrictions in
 * `CoreLean.WilsonLoop.IsConstructionPair.restrict_of_le_of_stepRadii`,
   `IsConstructionPair.restrict_mem_scaledConstructionPairs_of_stepRadii`,
   `restrict_mem_scaledConstructionPairs_of_isUnion_of_stepRadii`: the restrictions of the pairs of
-  the constructions with (E2) only, for a compact connected gauge group.
+  the constructions with (E2) only.
 
 ## Implementation notes
 
@@ -236,16 +235,16 @@ variable {D : ℕ → Set (Finset (Site C.size))} {𝓚 : ConstructionClasses C 
 with the explicit conditions of the restriction from `HasExplicitConditions.stepRestrict`, given
 (E2) of the restricted gauge field (Core `lem:layer-gauges`). -/
 theorem restrict_of_le_of_stepRadii (h : IsConstructionPair P D R 𝓚 o κ Ω' (i + 1) Y q U 𝔄)
-    [CompactSpace G.carrier] [ConnectedSpace G.carrier]
-    (hR : (R.toStepRadii P.β Cα c).IsValid N C.L) (hL : 28 ≤ C.L) (hji : j ≤ i) (hXY : X ⊆ Y)
-    (hXD : X ∈ D j) (hΩ' : C.IsStepSeparated Ω' i) (hΩ0 : Ω 0 = univ) (hΩ : ∀ l ≤ j, Ω l ⊆ Ω' l)
+    (hR : (R.toStepRadii P.β Cα c).IsValid N C.L) (hComplex : G.carrier ≤ G.complexified)
+    (hL : 28 ≤ C.L) (hji : j ≤ i) (hXY : X ⊆ Y) (hXD : X ∈ D j) (hΩ' : C.IsStepSeparated Ω' i)
+    (hΩ0 : Ω 0 = univ) (hΩ : ∀ l ≤ j, Ω l ⊆ Ω' l)
     (hE2 : HasLayerGauges C G P.Br Ω j X (R.scaledBounds P.β j).box
       ((SupportField.restrict X (U.extend 1)).extend 1).toConfig) :
     IsConstructionPair P D R 𝓚 o .moved Ω j X (q.restrict hXY)
       (SupportField.restrict X (U.extend 1)) 𝔄 :=
   h.restrict_of_le hji hXY hΩ hXD
-    (h.hasExplicitConditions.stepRestrict hR (GaugeGroup.carrier_le_complexified G) hL hXY
-      h.le_k hji hΩ' hΩ0 hΩ hE2).plusBounds_of_scaledBounds
+    (h.hasExplicitConditions.stepRestrict hR hComplex hL hXY h.le_k hji hΩ' hΩ0 hΩ
+      hE2).plusBounds_of_scaledBounds
 
 /-- **The restriction of a pair to a domain of a finer scale lies in `𝔈_j(X; θρ)`** (Core, the
 remark after `prop:membership-step`): `restrict_mem_scaledConstructionPairs` with the explicit
@@ -253,15 +252,14 @@ conditions of the restriction from `HasExplicitConditions.stepRestrict`, given (
 restricted gauge field (Core `lem:layer-gauges`). -/
 theorem restrict_mem_scaledConstructionPairs_of_stepRadii
     (h : IsConstructionPair P D R 𝓚 o κ Ω' (i + 1) Y q U 𝔄)
-    [CompactSpace G.carrier] [ConnectedSpace G.carrier]
-    (hR : (R.toStepRadii P.β Cα c).IsValid N C.L) (hL : 28 ≤ C.L) (hji : j ≤ i) (hXY : X ⊆ Y)
-    (hXD : X ∈ D j) (hΩ' : C.IsStepSeparated Ω' i) (hΩ0 : Ω 0 = univ) (hΩ : ∀ l ≤ j, Ω l ⊆ Ω' l)
+    (hR : (R.toStepRadii P.β Cα c).IsValid N C.L) (hComplex : G.carrier ≤ G.complexified)
+    (hL : 28 ≤ C.L) (hji : j ≤ i) (hXY : X ⊆ Y) (hXD : X ∈ D j) (hΩ' : C.IsStepSeparated Ω' i)
+    (hΩ0 : Ω 0 = univ) (hΩ : ∀ l ≤ j, Ω l ⊆ Ω' l)
     (hE2 : HasLayerGauges C G P.Br Ω j X (R.scaledBounds P.β j).box
       ((SupportField.restrict X (U.extend 1)).extend 1).toConfig) :
     q.restrict hXY ∈ scaledConstructionPairs P D R 𝓚 Ω j X :=
   h.restrict_mem_scaledConstructionPairs hji hXY hΩ hXD
-    (h.hasExplicitConditions.stepRestrict hR (GaugeGroup.carrier_le_complexified G) hL hXY
-      h.le_k hji hΩ' hΩ0 hΩ hE2)
+    (h.hasExplicitConditions.stepRestrict hR hComplex hL hXY h.le_k hji hΩ' hΩ0 hΩ hE2)
 
 end IsConstructionPair
 
@@ -272,8 +270,8 @@ restrictions from `HasExplicitConditions.stepRestrict`.  The label `Ω'` of the 
 of `𝐃_m` is separated as in `prop:membership-step`, and the restricted gauge fields of their
 formations satisfy (E2) with the radii `θρ₀` (Core `lem:layer-gauges`). -/
 theorem restrict_mem_scaledConstructionPairs_of_isUnion_of_stepRadii
-    {𝓚 : ConstructionClasses C G} [CompactSpace G.carrier] [ConnectedSpace G.carrier]
-    (hR : (R.toStepRadii P.β Cα c).IsValid N C.L) (hL : 28 ≤ C.L)
+    {𝓚 : ConstructionClasses C G} (hR : (R.toStepRadii P.β Cα c).IsValid N C.L)
+    (hComplex : G.carrier ≤ G.complexified) (hL : 28 ≤ C.L)
     {Ω' Ω : ℕ → Finset (Site C.size)} {j m : ℕ} (hjm : j < m) (hm : m ≤ C.k)
     (hΩ' : C.IsStepSeparated Ω' (m - 1)) (hΩ0 : Ω 0 = univ) (hΩ : ∀ l ≤ j, Ω l ⊆ Ω' l)
     {Λ X : Finset (Site C.size)} (hΛ : (C.pi m hm).IsUnion Λ) (hX : X ∈ C.domainSites j)
@@ -289,8 +287,8 @@ theorem restrict_mem_scaledConstructionPairs_of_isUnion_of_stepRadii
     fun Y hY hYΛ ↦ ?_
   obtain ⟨o, κ, U, 𝔄, h, hE2⟩ := hq Y hY hYΛ
   refine ⟨o, κ, U, 𝔄, h, fun X' hX' hXY ↦ ?_⟩
-  have := h.hasExplicitConditions.stepRestrict hR (GaugeGroup.carrier_le_complexified G) hL hXY
-    h.le_k (Nat.lt_succ_iff.1 hjm) hΩ' hΩ0 hΩ (hE2 X' hX' hXY)
+  have := h.hasExplicitConditions.stepRestrict hR hComplex hL hXY h.le_k
+    (Nat.lt_succ_iff.1 hjm) hΩ' hΩ0 hΩ (hE2 X' hX' hXY)
   rwa [PairOn.restrict_restrict] at this
 
 end WilsonLoop
