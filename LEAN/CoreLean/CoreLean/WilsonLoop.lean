@@ -1588,6 +1588,7 @@ public import CoreLean.WilsonLoop.Core.StepOperators
 public import CoreLean.WilsonLoop.Core.StepOperatorsTransport
 public import CoreLean.WilsonLoop.Core.StepOperatorsWithAnalytic
 public import CoreLean.WilsonLoop.Core.StepOuterFactors
+public import CoreLean.WilsonLoop.Core.StepPlaquettes
 public import CoreLean.WilsonLoop.Core.StepPoint
 public import CoreLean.WilsonLoop.Core.StepPointNeBot
 public import CoreLean.WilsonLoop.Core.StepReferenceFamily
@@ -1784,6 +1785,7 @@ public import CoreLean.WilsonLoop.Core.TrivialFieldTests
 public import CoreLean.WilsonLoop.Core.TrivialLandauBase
 public import CoreLean.WilsonLoop.Core.TrivialMoveConditions
 public import CoreLean.WilsonLoop.Core.TrivialTerm
+public import CoreLean.WilsonLoop.Core.TwoMinimisersComparison
 public import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
 public import CoreLean.WilsonLoop.Core.UniformLandau
 public import CoreLean.WilsonLoop.Core.UniformLandauGauge

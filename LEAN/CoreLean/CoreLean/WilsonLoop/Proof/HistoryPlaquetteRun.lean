@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.HistoryInductionSum
 public import CoreLean.WilsonLoop.Core.HistoryLayerPlaquettes
+public import CoreLean.WilsonLoop.Core.StepPlaquettes
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 
 /-!
@@ -280,6 +281,9 @@ theorem MinimiserConstants.eventually_exists_isHistoryStepIncrement
   -- lem:old-tests(ii): the new background has small plaquettes in the layer `n + 1`, and the
   -- field `V_n` is near the evaluation field `V^{(n)}` (eq:step-plaquettes-data)
   have _ := @OldTestsConstants.NewBackgroundHolds
+  -- lem:step-plaquettes, from lem:two-minimisers(ii) (the maintainers' area)
+  have _ := @MinimiserConstants.TwoMinimisersComparison.stepPlaquettes
+  have _ := @MinimiserConstants.eventually_exists_twoMinimisersComparison
   sorry
 
 /-- **An operation keeps the bound `eq:history-induction`** (Core, the proof of
@@ -342,6 +346,8 @@ theorem MinimiserConstants.eventually_exists_isHistoryBlockIncrement
   -- the new background of a treated term is the member `U_n` of the chain
   -- (def:chain-members(iii)), whose regularity prop:chain-regular gives
   have _ := @Label.RChoice.chainNewMember
+  -- lem:join-plaquettes rests on lem:two-minimisers(ii) (the maintainers' area)
+  have _ := @MinimiserConstants.eventually_exists_twoMinimisersComparison
   sorry
 
 /-- **The induction of `prop:history-regular`(ii)** (Core, `eq:history-induction`): for a compact
