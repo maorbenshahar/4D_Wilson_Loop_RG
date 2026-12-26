@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryDensity
 public import CoreLean.WilsonLoop.Proof.OperationData
 public import CoreLean.WilsonLoop.Proof.Observable
 public import CoreLean.WilsonLoop.Proof.RecoveredStepFactor
+public import CoreLean.WilsonLoop.Proof.TubeSettingCover
 
 /-!
 # The conditional words of the run and the recovered step factors — [WL] `eq:recover-step`
@@ -52,7 +53,8 @@ for the run of a tube on the tori of the chain `𝔗_∞` and pins the ratios an
 * `TubeSetting.exists_hasLabelValue_historyDensity_top_pos`: **[WL] `eq:flat-value-ratio`**,
   `N_n[1](1; ℓ₀)` exists and is positive (`sorry` at the orders `n ≥ 1`).
 * `ChainRun.exists_eq`: runs exist with any coefficients and history, given run data of the tube.
-* `IsChainTorus.pow_mul`: the covers of a torus of the chain are tori of the chain.
+* `IsStepSetting.cover`, `IsChainTorus.pow_mul`: the covers of a torus of the chain are tori of the
+  chain.
 * `ChainRun.words_cellNum`: the words on the torus of a tube setting are its conditional words.
 * `FlowData.hasRunRecoveredStepFactorsAt_rgConstructionOfSteps`: the predicate holds for the step
   coefficients with which the ratios of the run factorise (non-vacuity).
@@ -287,21 +289,18 @@ theorem IsStepSetting.le_mT_add_k {j p : ℕ} {S : PC.TubeSetting}
   rw [h.2.2.1]
   omega
 
+/-- **The covers of a tube setting of the step are tube settings of the step**: the cover `L^c 𝕋`
+(`TubeSetting.cover`) has `L^c` times as many sites per side at the order `j`. -/
+theorem IsStepSetting.cover {j p : ℕ} {S : PC.TubeSetting} (h : IsStepSetting tube K j p S)
+    (c : ℕ) : IsStepSetting tube K j (L ^ c * p) (S.cover c) :=
+  ⟨h.1, h.2.1, h.2.2.1, h.2.2.2 ▸ S.cellNum_cover c h.le_mT_add_k⟩
+
 /-- **The covers of a torus of the chain are tori of the chain**: the torus `L^c T` of the tube
-setting with the side `2 L^{m_𝕋 + c}`. -/
+setting with the side `2 L^{m_𝕋 + c}` (`TubeSetting.cover`). -/
 theorem IsChainTorus.pow_mul {j p : ℕ} (h : IsChainTorus tube K j p) (c : ℕ) :
-    IsChainTorus tube K j (L ^ c * p) := by
-  obtain ⟨S, htube, hK, hk, hp⟩ := h
-  let S' : PC.TubeSetting :=
-    { S with
-      mT := S.mT + c
-      one_le_mT := le_add_right S.one_le_mT
-      fits := fun i hi ↦ (S.fits i hi).trans (by omega) }
-  refine ⟨S', htube, hK, hk, ?_⟩
-  rw [← hp]
-  change 2 * L ^ (S.mT + c + S.k - j) = L ^ c * (2 * L ^ (S.mT + S.k - j))
-  rw [show S.mT + c + S.k - j = c + (S.mT + S.k - j) by omega, pow_add]
-  ring
+    IsChainTorus tube K j (L ^ c * p) :=
+  let ⟨S, hS⟩ := h
+  ⟨S.cover c, hS.cover c⟩
 
 variable (PC) (G : GaugeGroup N) [CompactSpace G.carrier] [NeZero N]
 
