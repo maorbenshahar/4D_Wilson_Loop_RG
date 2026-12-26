@@ -23,10 +23,11 @@ for any two settings of `prop:comparison` with the same second sequence.
   restriction of the first minimiser, from its move for `B = 0`.
 * `CoreLean.WilsonLoop.IsComparisonMove.plaqDev_spacingMove_le`: `cor:moved-plaquette` for the move
   of `prop:comparison`.
-* `CoreLean.WilsonLoop.HasRestrictionComparison.exists_isComparisonMove_and_mem_orbit`: `U₂` is on
-  `W` a gauge transform of `(e^{ia₀𝓗'}U₁)^w`, if its averages are `e^{iB}` times those of `U₁`.
-* `CoreLean.WilsonLoop.HasRestrictionComparison.exists_plaqDev_le`: the plaquettes of `U₂` are at
-  most `(α + 5πC (β + e^{-δd/2} β'))(a₀/a_n)²`, where those of `U₁` are at most `α (a₀/a_n)²`, if
+* `CoreLean.WilsonLoop.ComparisonConstants.ComparesAt.exists_isComparisonMove_and_mem_orbit`: `U₂`
+  is on `W` a gauge transform of `(e^{ia₀𝓗'}U₁)^w`, if its averages are `e^{iB}` times those of
+  `U₁`.
+* `CoreLean.WilsonLoop.ComparisonConstants.ComparesAt.exists_plaqDev_le`: the plaquettes of `U₂` are
+  at most `(α + 5πC (β + e^{-δd/2} β'))(a₀/a_n)²`, where those of `U₁` are at most `α (a₀/a_n)²`, if
   the averages deviate by at most `β` at the bonds nearer than `d`, and by at most `β'` at the
   others.
 
@@ -142,19 +143,20 @@ end IsComparisonMove
 
 /-- **A second minimiser with the averages `e^{iB}𝖵₁` is a gauge transform of the moved field**
 (Core, `prop:comparison`, as used in the proofs of `lem:old-tests`(i), "The comparison", and of
-`lem:old-region-configuration`): if `prop:comparison` holds at the block size `M₁ = L^{m₁}` and a
-width `R₂ ≥ 2L`, there are numbers `Q` and `C ≥ 0` with the following property.  Let `U₁`, `U₂` be
-the critical fields of two settings of the proposition (`IsComparisonSetting`) with the same second
-sequence `D'` on the support `W`, `R'M' ≥ ϱ`, and let the averages of `U₂` be `e^{iB}` times those
-of `U₁` at the bonds of the layers of `D'` in `W`, with `‖B‖_∞ ≤ ρ`.  Then there is a move of `U₁`
+`lem:old-region-configuration`): if `prop:comparison` holds at the numbers `Q`, the block size
+`M₁ = L^{m₁}` and a width `R₂ ≥ 2L`, there are numbers `ϱ` and `C ≥ 0` with the following
+property.  Let `U₁`, `U₂` be the critical fields of two settings of the proposition
+(`IsComparisonSetting`) with the same second sequence `D'` on the support `W`, `R'M' ≥ ϱ`, and let
+the averages of `U₂` be `e^{iB}` times those of `U₁` at the bonds of the layers of `D'` in `W`, with
+`‖B‖_∞ ≤ ρ`.  Then there is a move of `U₁`
 for `B` (`IsComparisonMove`), and `U₂` is on `W` in the orbit of the moved field under `𝒢_𝐁`.
 
 The restriction of `U₂` to `W` is critical for its averages (`prop:comparison`(i)), and the critical
 fields of the data `e^{iB}𝖵₁` are one orbit (`thm:minimiser`(ii) on the support). -/
-theorem HasRestrictionComparison.exists_isComparisonMove_and_mem_orbit [NeZero N] {L m₁ R₂ : ℕ}
-    (h : HasRestrictionComparison hG hr L m₁ R₂) (hR₂ : 2 * L ≤ R₂) :
-    ∃ (Q : ComparisonConstants) (C : ℝ), 0 ≤ C ∧
-      HoldsOnSupportsAt L m₁ R₂ fun {S e' _ R' _} D' W ↦ Q.ϱ ≤ ((R' * S.L ^ e' : ℕ) : ℝ) →
+theorem ComparisonConstants.ComparesAt.exists_isComparisonMove_and_mem_orbit [NeZero N]
+    {L m₁ R₂ : ℕ} {Q : ComparisonConstants} (h : Q.ComparesAt hG hr L m₁ R₂) (hR₂ : 2 * L ≤ R₂) :
+    ∃ ϱ C : ℝ, 0 ≤ C ∧
+      HoldsOnSupportsAt L m₁ R₂ fun {S e' _ R' _} D' W ↦ ϱ ≤ ((R' * S.L ^ e' : ℕ) : ℝ) →
         ∀ ⦃e₁ : ℕ⦄ ⦃he₁ : e₁ ≤ S.mT⦄ ⦃R₁ : ℕ⦄ [NeZero R₁] ⦃D₁ : DomainSeq S e₁ he₁ R₁⦄
           ⦃W₁ : Finset (Site S.size)⦄ ⦃V₁ : Data G S⦄ ⦃U₁ : SupportField G W₁⦄ ⦃ε₁ : ℝ⦄
           ⦃e₂ : ℕ⦄ ⦃he₂ : e₂ ≤ S.mT⦄ ⦃R₂ : ℕ⦄ [NeZero R₂] ⦃D₂ : DomainSeq S e₂ he₂ R₂⦄
@@ -168,8 +170,8 @@ theorem HasRestrictionComparison.exists_isComparisonMove_and_mem_orbit [NeZero N
           ∃ H hH w, IsComparisonMove hr hG D' W (U₁.extend 1) Q.a₀ Q.δ₂ C Q.Ctm B H hH w ∧
             SupportField.restrict W (U₂.extend 1) ∈ MulAction.orbit (D'.detGauges G)
               (SupportField.restrict W ((U₁.extend 1).spacingMove hH w)) := by
-  obtain ⟨Q, C, hC, h⟩ := h.exists_isComparisonMove hR₂
-  refine ⟨Q, C, hC, fun S e' he' R' _ D' hD' heM₁ W hϱ e₁ he₁ R₁ _ D₁ W₁ V₁ U₁ ε₁ e₂ he₂ R₂' _ D₂ W₂
+  obtain ⟨ϱ, C, hC, h⟩ := h.exists_isComparisonMove hR₂
+  refine ⟨ϱ, C, hC, fun S e' he' R' _ D' hD' heM₁ W hϱ e₁ he₁ R₁ _ D₁ W₁ V₁ U₁ ε₁ e₂ he₂ R₂' _ D₂ W₂
     V₂ U₂ ε₂ hX₁ hX₂ B hB hBeq ↦ ?_⟩
   -- the support contains the blocks of the bonds of the layers in it
   have hL : S.L = L := hD'.L_eq
@@ -188,10 +190,11 @@ theorem HasRestrictionComparison.exists_isComparisonMove_and_mem_orbit [NeZero N
   exact ⟨H, hH, w, hmove, (hmove.isCritical_iff _).1 hcrit⟩
 
 /-- **The plaquettes of two minimisers with close averages** (Core, the proof of `lem:old-tests`(i),
-"The comparison" and "The plaquettes"): if `prop:comparison` holds at the block size `M₁ = L^{m₁}`
-and a width `R₂ ≥ 2L`, there are numbers `Q` and `C ≥ 0` with the following property.  Let `U₁`,
-`U₂` be the critical fields of two settings of the proposition (`IsComparisonSetting`) with the same
-second sequence `D'` on the support `W`, `R'M' ≥ ϱ`.  Suppose that
+"The comparison" and "The plaquettes"): if `prop:comparison` holds at the numbers `Q`, the block
+size `M₁ = L^{m₁}` and a width `R₂ ≥ 2L`, there are numbers `ϱ` and `C ≥ 0` with the following
+property.  Let `U₁`, `U₂` be the critical fields of two settings of the proposition
+(`IsComparisonSetting`) with the same second sequence `D'` on the support `W`, `R'M' ≥ ϱ`.  Suppose
+that
 
 * the averages of `U₂` deviate from those of `U₁` at the bonds of the layers of `D'` in `W` by at
   most `β'`, `β' ≤ r_G`, `(π/2)β' ≤ ρ`;
@@ -206,10 +209,10 @@ The restrictions of `U₁` and `U₂` to `W` are critical for their averages `�
 (`prop:comparison`(i)), and `𝖵₂ = e^{iB}𝖵₁` with `‖B‖ ≤ (π/2)‖𝖵₂𝖵₁⁻¹ - 1‖` (`lem:logarithm`(ii)), so
 that `U₂` is on `W` a gauge transform of the configuration `(e^{ia₀𝓗'}U₁)^w` of `B`
 (`thm:minimiser`(ii) on the support). -/
-theorem HasRestrictionComparison.exists_plaqDev_le [NeZero N] {L m₁ R₂ : ℕ}
-    (h : HasRestrictionComparison hG hr L m₁ R₂) (hR₂ : 2 * L ≤ R₂) :
-    ∃ (Q : ComparisonConstants) (C : ℝ), 0 ≤ C ∧
-      HoldsOnSupportsAt L m₁ R₂ fun {S e' _ R' _} D' W ↦ Q.ϱ ≤ ((R' * S.L ^ e' : ℕ) : ℝ) →
+theorem ComparisonConstants.ComparesAt.exists_plaqDev_le [NeZero N] {L m₁ R₂ : ℕ}
+    {Q : ComparisonConstants} (h : Q.ComparesAt hG hr L m₁ R₂) (hR₂ : 2 * L ≤ R₂) :
+    ∃ ϱ C : ℝ, 0 ≤ C ∧
+      HoldsOnSupportsAt L m₁ R₂ fun {S e' _ R' _} D' W ↦ ϱ ≤ ((R' * S.L ^ e' : ℕ) : ℝ) →
         ∀ ⦃e₁ : ℕ⦄ ⦃he₁ : e₁ ≤ S.mT⦄ ⦃R₁ : ℕ⦄ [NeZero R₁] ⦃D₁ : DomainSeq S e₁ he₁ R₁⦄
           ⦃W₁ : Finset (Site S.size)⦄ ⦃V₁ : Data G S⦄ ⦃U₁ : SupportField G W₁⦄ ⦃ε₁ : ℝ⦄
           ⦃e₂ : ℕ⦄ ⦃he₂ : e₂ ≤ S.mT⦄ ⦃R₂ : ℕ⦄ [NeZero R₂] ⦃D₂ : DomainSeq S e₂ he₂ R₂⦄
@@ -232,8 +235,8 @@ theorem HasRestrictionComparison.exists_plaqDev_le [NeZero N] {L m₁ R₂ : ℕ
           (plaqDev (U₂.extend 1) (x, μ, ν) : ℝ) ≤
             (α + 5 * Real.pi * C * (β + Real.exp (-(Q.δ₂ / 2 * d)) * β')) *
               (S.spacing 0 / S.spacing n) ^ 2 := by
-  obtain ⟨Q, C, hC, h⟩ := h.exists_isComparisonMove_and_mem_orbit hR₂
-  refine ⟨Q, C, hC, fun S e' he' R' _ D' hD' heM₁ W hϱ e₁ he₁ R₁ _ D₁ W₁ V₁ U₁ ε₁ e₂ he₂ R₂' _ D₂ W₂
+  obtain ⟨ϱ, C, hC, h⟩ := h.exists_isComparisonMove_and_mem_orbit hR₂
+  refine ⟨ϱ, C, hC, fun S e' he' R' _ D' hD' heM₁ W hϱ e₁ he₁ R₁ _ D₁ W₁ V₁ U₁ ε₁ e₂ he₂ R₂' _ D₂ W₂
     V₂ U₂ ε₂ hX₁ hX₂ α β β' d hα hβ hβ' hβr hβρ hdev n x μ ν hp hx hpU hαN hρ ↦ ?_⟩
   -- the averages of `U₂` are `e^{iB}𝖵₁`, so `U₂` is a gauge transform of the moved field of `U₁`
   obtain ⟨B, hBeq, hBn, hBd, hB₀⟩ := hdev.exists_eqOnLayers_expMul_bondDeviation hr hG hβ' hβr

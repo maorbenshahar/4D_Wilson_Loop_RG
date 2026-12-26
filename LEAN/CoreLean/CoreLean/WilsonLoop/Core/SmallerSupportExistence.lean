@@ -538,7 +538,8 @@ theorem IsMinimalOrbit.exists_localisedComparison_of_hasRestrictionComparison
       K.LocalisedComparison hr hG eMc Q := by
   have hL := K.one_lt_L
   have hR₂ := K.twentyOne_mul_le_R₂
-  obtain ⟨Q, C, hC, hcomp⟩ := hcmp.exists_isComparisonMove (by omega)
+  obtain ⟨Q, hQ⟩ := (hasRestrictionComparison_iff hG).1 hcmp
+  obtain ⟨ϱ, C, hC, hcomp⟩ := hQ.exists_isComparisonMove (by omega)
   obtain ⟨Cs, hCs, cs, hcs, hdev⟩ := exists_mixedData_deviationOnLayersLe hr hG L
   obtain ⟨aR, CR, haR, hCR, hreg⟩ := hK.exists_isRegularData_mixedData
   have hB₃ := K.B₃_pos
@@ -556,8 +557,8 @@ theorem IsMinimalOrbit.exists_localisedComparison_of_hasRestrictionComparison
     exact ⟨h₀, by simpa using h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉⟩
   obtain ⟨a, ha, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉⟩ := hsmall.exists
   -- the block size
-  obtain ⟨eMc₀, heMc₀⟩ : ∃ m : ℕ, Q.ϱ ≤ (27 * L ^ m : ℕ) := by
-    obtain ⟨m, hm⟩ := exists_nat_ge Q.ϱ
+  obtain ⟨eMc₀, heMc₀⟩ : ∃ m : ℕ, ϱ ≤ (27 * L ^ m : ℕ) := by
+    obtain ⟨m, hm⟩ := exists_nat_ge ϱ
     refine ⟨m, hm.trans ?_⟩
     exact_mod_cast (Nat.lt_pow_self hL).le.trans (Nat.le_mul_of_pos_left _ (by omega))
   refine ⟨⟨a, 51 * Real.exp (4 * Q.δ₂) * C / 2, Cs, Q.Ctm, 0, Q.δ₂, ha, by positivity,
@@ -584,7 +585,7 @@ theorem IsMinimalOrbit.exists_localisedComparison_of_hasRestrictionComparison
     have : 0 ≤ Cs * (K.B₃ * ε) := by positivity
     nlinarith [hBn j b, Real.pi_le_four]
   -- the move
-  have hϱ : Q.ϱ ≤ ((27 * S.L ^ eMc : ℕ) : ℝ) := heMc₀.trans (by
+  have hϱ : ϱ ≤ ((27 * S.L ^ eMc : ℕ) : ℝ) := heMc₀.trans (by
     exact_mod_cast Nat.mul_le_mul_left _ (Nat.pow_le_pow_right S.L_pos heMc'))
   obtain ⟨H, hH, w, hmove⟩ := hcomp D' hX.fits' heM₁ Y hϱ
     (hX.isComparisonSetting hK (TransportRule.mean S hr hG) h₂ (by linarith) (by linarith))

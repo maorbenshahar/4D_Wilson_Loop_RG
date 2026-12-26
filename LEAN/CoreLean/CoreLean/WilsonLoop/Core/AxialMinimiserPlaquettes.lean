@@ -19,8 +19,16 @@ second configuration are bounded by those of the first one.
 
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_plaqDev_stepBackgroundField_le`:
   the bound, for the minimal configurations in the axial gauge continued off their supports by any
-  data, at the numbers `K` of `thm:minimiser`, below one threshold for the constants of the data,
-  the deviations and the plaquettes.
+  data, at the numbers `K` of `thm:minimiser` and the numbers `Q` of `prop:comparison`, below one
+  threshold for the constants of the data, the deviations and the plaquettes, with the rate of `Q`.
+
+## Implementation notes
+
+* **The rate.**  The rate of the bound is the field `Q.δ₂` of numbers `Q` at which
+  `prop:comparison` holds (`ComparisonConstants.ComparesAt`).  The Core's rate is the `δ₂` of
+  `thm:background-field`; numbers `Q` with that rate exist, for all `K` at once
+  (`exists_isTorusBackgroundField_comparesAt`,
+  `BackgroundFieldNumbers.IsTorusBackgroundField.exists_comparesAt`).
 
 ## References
 
@@ -46,23 +54,23 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : �
   {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
 
 /-- **The plaquettes of two minimal configurations with close averages** (Core, the proof of
-`lem:old-tests`(i), (ii), "The comparison" and "The plaquettes"): there are numbers `C ≥ 0`, `δ > 0`
-and `a > 0`, which depend on the numbers `K` of `thm:minimiser` only, with the following property
-for every sequence of domains `D'` of a large block side `R' L^{e'}` with a support `Y`.  Let `D₁`,
-`D₂` be sequences with supports `W₁`, `W₂ ⊇ Y` and `Ω'_j ⊆ Ω_{1,j}, Ω_{2,j}`, `V₁`, `V₂` data
-regular with the constant `a` on them, and `U₁`, `U₂` the minimal configurations in the axial gauge
-(`stepBackgroundField`).  If, with `β, β', α ≤ a`,
+`lem:old-tests`(i), (ii), "The comparison" and "The plaquettes"): for numbers `Q` at which
+`prop:comparison` holds at the block size and the width of `K` (`ComparisonConstants.ComparesAt`),
+there are numbers `C ≥ 0` and `a > 0`, which depend on the numbers `K` of `thm:minimiser` and `Q`
+only, with the following property for every sequence of domains `D'` of a large block side
+`R' L^{e'}` with a support `Y`.  Let `D₁`, `D₂` be sequences with supports `W₁`, `W₂ ⊇ Y` and
+`Ω'_j ⊆ Ω_{1,j}, Ω_{2,j}`, `V₁`, `V₂` data regular with the constant `a` on them, and `U₁`, `U₂` the
+minimal configurations in the axial gauge (`stepBackgroundField`).  If, with `β, β', α ≤ a`,
 
 * `‖M^j(U₂)(b) M^j(U₁)(b)⁻¹ - 1‖ ≤ β'` on the bonds of the layers of `D'` in `Y`,
 * a plaquette `p` in `Y` has the points where `D'` has at least the scale `n`, and the deviation is
   at most `β` at the bonds of the layers in `Y` with a weighted distance less than `d` from them,
 * `|U₁(∂p) - 1| ≤ α (a₀/a_n)²`,
 
-then `|U₂(∂p) - 1| ≤ (α + C (β + e^{-½δd} β'))(a₀/a_n)²`, with the rate `δ = δ₂` of
-`prop:comparison`. -/
-theorem IsMinimalOrbit.exists_plaqDev_stepBackgroundField_le [ConnectedSpace G.carrier]
-    (hK : K.IsMinimalOrbit hr hG) :
-    ∃ C ≥ (0 : ℝ), ∃ δ > (0 : ℝ), ∃ a > (0 : ℝ), ∃ m : ℕ,
+then `|U₂(∂p) - 1| ≤ (α + C (β + e^{-½δ₂d} β'))(a₀/a_n)²`, with the rate `δ₂` of `Q`. -/
+theorem IsMinimalOrbit.exists_plaqDev_stepBackgroundField_le (hK : K.IsMinimalOrbit hr hG)
+    {Q : ComparisonConstants} (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :
+    ∃ C ≥ (0 : ℝ), ∃ a > (0 : ℝ), ∃ m : ℕ,
       ∀ ⦃S : Scales⦄ ⦃e' : ℕ⦄ ⦃he' : e' ≤ S.mT⦄ ⦃R' : ℕ⦄ [NeZero R'] ⦃D' : DomainSeq S e' he' R'⦄,
         K.Fits D' → m ≤ R' * S.L ^ e' →
       ∀ ⦃heM₁ : K.eM₁ ≤ S.mT + S.k⦄ (Y : D'.Support K.eM₁ heM₁ K.R₂) (𝔱 : TransportRule G S)
@@ -87,10 +95,11 @@ theorem IsMinimalOrbit.exists_plaqDev_stepBackgroundField_le [ConnectedSpace G.c
         (plaqDev (stepBackgroundField hr D₁ W₁.sites hG 𝔱 K.a₀v K.a₁v V₁) (x, μ, ν) : ℝ) ≤
           α * (S.spacing 0 / S.spacing n) ^ 2 →
         (plaqDev (stepBackgroundField hr D₂ W₂.sites hG 𝔱 K.a₀v K.a₁v V₂) (x, μ, ν) : ℝ) ≤
-          (α + C * (β + Real.exp (-(1 / 2) * δ * d) * β')) * (S.spacing 0 / S.spacing n) ^ 2 := by
+          (α + C * (β + Real.exp (-(1 / 2) * Q.δ₂ * d) * β')) *
+            (S.spacing 0 / S.spacing n) ^ 2 := by
   have hL := K.one_lt_L
   have hR₂ := K.twentyOne_mul_le_R₂
-  obtain ⟨Q, C, hC, hcomp⟩ := (K.hasRestrictionComparison hG hr).exists_plaqDev_le (by omega)
+  obtain ⟨ϱ, C, hC, hcomp⟩ := hQ.exists_plaqDev_le (by omega)
   -- the threshold `a`
   have hsmall (c : ℝ) {b : ℝ} (hb : 0 < b) : ∀ᶠ a in 𝓝[>] (0 : ℝ), c * a ≤ b :=
     (((continuous_const_mul c).tendsto' 0 0 (mul_zero c)).mono_left
@@ -104,8 +113,8 @@ theorem IsMinimalOrbit.exists_plaqDev_stepBackgroundField_le [ConnectedSpace G.c
     (hsmall (Real.pi * C) (by norm_num : (0 : ℝ) < 1 / 512))).exists
   rw [one_mul] at h₁ h₅
   have ha0 : 0 ≤ a := (Set.mem_Ioi.1 ha).le
-  obtain ⟨m, hm⟩ := exists_nat_ge Q.ϱ
-  refine ⟨5 * Real.pi * C, by positivity, Q.δ₂, Q.δ₂_pos, a, ha, m, ?_⟩
+  obtain ⟨m, hm⟩ := exists_nat_ge ϱ
+  refine ⟨5 * Real.pi * C, by positivity, a, ha, m, ?_⟩
   intro S e' he' R' _ D' hD' hmR heM₁ Y 𝔱 e₁ he₁ R₁ _ D₁ hD₁ hΩ₁ W₁ hY₁ V₁ hV₁ e₂ he₂ R₂ _ D₂ hD₂
     hΩ₂ W₂ hY₂ V₂ hV₂ α β β' d hα hαa hβ hβa hβ' hβ'a hd hdev n x μ ν hx hnear hp
   rw [show -(1 / 2) * Q.δ₂ * d = -(Q.δ₂ / 2 * d) by ring]

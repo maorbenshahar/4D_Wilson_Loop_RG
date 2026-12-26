@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.AxialMinimiser
 public import CoreLean.WilsonLoop.Core.BackgroundBaseBridge
+public import CoreLean.WilsonLoop.Core.ComparisonRate
 public import CoreLean.WilsonLoop.Core.DeterminingSetBridge
 public import CoreLean.WilsonLoop.Core.LinearAverageOne
 public import CoreLean.WilsonLoop.Core.MeanChainsRegular
@@ -34,8 +35,8 @@ decay away from the bonds on which `B` does not vanish.
 
 * `CoreLean.WilsonLoop.IsRestrictionComparison.exists_isComparisonMove`: the conclusions of the
   comparison give such a move for every real `B` of the polydisc.
-* `CoreLean.WilsonLoop.HasRestrictionComparison.exists_isComparisonMove`: **`prop:comparison`(ii),
-  (iii) at real data**, wherever the proposition holds.
+* `CoreLean.WilsonLoop.ComparisonConstants.ComparesAt.exists_isComparisonMove`:
+  **`prop:comparison`(ii), (iii) at real data**, wherever the proposition holds, at its numbers.
 * `CoreLean.WilsonLoop.DomainSeq.retainedComparisonMoment_lieRows_le`: the second inequality of
   `eq:comparison`, `Σ_{c'} e^{-δd(y, c'_-)}‖B(c')‖ ≤ 8 c₁(½, δ) (β₁ + e^{-δd/2}β₂)`, if the bonds
   nearer than `d` have `‖B(c')‖ ≤ β₁` and the others `‖B(c')‖ ≤ β₂`.
@@ -365,35 +366,35 @@ theorem IsComparisonMove.axialMinimiser_eq {hG : G.LieInput} {W : Finset (Site S
     (hax.isAxialGaugeOf_iff.1 h.isAxialGaugeOf)
 
 /-- **Comparison of two minimisers at real data** (Core, `prop:comparison`(ii), (iii)): if
-`prop:comparison` holds at the block size `M₁ = L^{m₁}` and a width `R₂ ≥ 2L`
-(`HasRestrictionComparison`), there are numbers `Q` and `C` with the following property.  In every
-setting of the proposition (`IsComparisonSetting`) on a support `W` of a sequence `D'` with
+`prop:comparison` holds at the numbers `Q`, the block size `M₁ = L^{m₁}` and a width `R₂ ≥ 2L`
+(`ComparisonConstants.ComparesAt`), there are numbers `ϱ` and `C` with the following property.  In
+every setting of the proposition (`IsComparisonSetting`) on a support `W` of a sequence `D'` with
 `R'M' ≥ ϱ`, for every function `B` on the bonds with values in `𝔤` and `‖B‖_∞ ≤ ρ`, there is a move
 of `U` to the minimal configuration on `W` of the data `e^{iB}V'₀` in the axial gauge of `U`
-(`IsComparisonMove`).
+(`IsComparisonMove`), with the rate `δ₂` of `Q`.
 The proof takes for `C` the Core's `16 B₆ c₁(½, δ₂)`, with the number `c₁` of the torus of the
 scale factor `L` (`IsRestrictionComparison.exists_isComparisonMove`, where `C` is explicit), and
-`R'M' ≥ ϱ` contains the condition `R'M' ≥ r₁(½, δ₂)` of `eq:summation`. -/
-theorem HasRestrictionComparison.exists_isComparisonMove {hG : G.LieInput} {L m₁ R₂ : ℕ}
-    (h : HasRestrictionComparison hG hr L m₁ R₂) (hR₂ : 2 * L ≤ R₂) :
-    ∃ (Q : ComparisonConstants) (C : ℝ), 0 ≤ C ∧
-      HoldsOnSupportsAt L m₁ R₂ fun {S e' _ R' _} D' W ↦ Q.ϱ ≤ ((R' * S.L ^ e' : ℕ) : ℝ) →
+`ϱ ≥ Q.ϱ` contains the condition `R'M' ≥ r₁(½, δ₂)` of `eq:summation`. -/
+theorem ComparisonConstants.ComparesAt.exists_isComparisonMove {hG : G.LieInput} {L m₁ R₂ : ℕ}
+    {Q : ComparisonConstants} (h : Q.ComparesAt hG hr L m₁ R₂) (hR₂ : 2 * L ≤ R₂) :
+    ∃ ϱ C : ℝ, 0 ≤ C ∧
+      HoldsOnSupportsAt L m₁ R₂ fun {S e' _ R' _} D' W ↦ ϱ ≤ ((R' * S.L ^ e' : ℕ) : ℝ) →
         ∀ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R] ⦃D : DomainSeq S e he R⦄
           ⦃W₁ : Finset (Site S.size)⦄ ⦃V₁ : Data G S⦄ ⦃U : SupportField G W₁⦄ ⦃ε : ℝ⦄,
           IsComparisonSetting hG hr D W₁ D' W V₁ U Q ε →
         ∀ ⦃B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG⦄,
           (∀ j b, ‖LieSpace.val (B j b)‖ ≤ Q.ρ) →
           ∃ H hH w, IsComparisonMove hr hG D' W (U.extend 1) Q.a₀ Q.δ₂ C Q.Ctm B H hH w := by
-  obtain ⟨Q, hac, -, h⟩ := h
+  obtain ⟨hac, -, h⟩ := h
   by_cases hL : Odd L ∧ 3 ≤ L
   swap
   · -- there are no sequences of such a scale factor
-    exact ⟨Q, 0, le_rfl, .of_not_odd_and_three_le hL⟩
+    exact ⟨0, 0, le_rfl, .of_not_odd_and_three_le hL⟩
   set T := SeqDom.torus L hL.1 hL.2 with hT
   have hc1 : 0 ≤ T.toContSeq.c1 (1 / 2) Q.δ₂ := c1_nonneg _ _
   have hB₆ := Q.B₆_nonneg
-  refine ⟨{ Q with ϱ := max Q.ϱ (T.toContSeq.r1 (1 / 2) Q.δ₂) },
-    16 * Q.B₆ * T.toContSeq.c1 (1 / 2) Q.δ₂, by positivity, ?_⟩
+  refine ⟨max Q.ϱ (T.toContSeq.r1 (1 / 2) Q.δ₂), 16 * Q.B₆ * T.toContSeq.c1 (1 / 2) Q.δ₂,
+    by positivity, ?_⟩
   intro S e' he' R' _ D' hD' heM₁ W hϱ e he R _ D W₁ V₁ U ε hX B hB
   obtain rfl : S.L = L := hD'.L_eq
   have hpow := pow_pos S.L_pos m₁
@@ -401,8 +402,7 @@ theorem HasRestrictionComparison.exists_isComparisonMove {hG : G.LieInput} {L m�
     (by omega : 2 ≤ R₂).trans (Nat.le_mul_of_pos_right _ hpow)
   have hRM' : 2 * S.L ≤ R' * S.L ^ e' :=
     (hR₂.trans (Nat.le_mul_of_pos_right _ hpow)).trans hD'.R₂_mul_pow_le
-  exact (h D' hD' heM₁ W ((le_max_left _ _).trans hϱ)
-    (hX.of_constants rfl le_rfl)).exists_isComparisonMove hRM'
+  exact (h D' hD' heM₁ W ((le_max_left _ _).trans hϱ) hX).exists_isComparisonMove hRM'
     (W.hasCollar hM) hac ((le_max_right _ _).trans hϱ) hB
 
 end WilsonLoop

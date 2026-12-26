@@ -89,22 +89,23 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : �
   {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
 
 /-- **The plaquettes of the minimal configurations of two cubes** (Core, the proof of
-`lem:old-tests`(i), "The comparison" and "The plaquettes", for any two cubes and any fields): there
-are numbers `C_c ≥ 0`, `δ > 0` and `a > 0` such that for every large block size `M_c = L^{eMc} ≤ M₂`
-the following holds for the tests of every cube system with the numbers `K` and `M_c`.  Let `□`,
-`□'` be cubes of `𝗌_n`, `𝗌_i`, `n ≤ i`, with `□^{∼2} ⊆ □'^{∼3}` and `R_n, R_i ≥ 50`; let `V`, `V'`
-be gauge fields of `T^{(n)}`, `T^{(i)}` whose plaquettes in `□^{∼4}`, in `□'^{∼4}` are at most `a`,
-and `U`, `U'` the minimal configurations of the cubes at `V`, `V'` in the axial gauge.  If
+`lem:old-tests`(i), "The comparison" and "The plaquettes", for any two cubes and any fields): for
+numbers `Q` at which `prop:comparison` holds at the block size and the width of `K`
+(`ComparisonConstants.ComparesAt`) there are numbers `C_c ≥ 0` and `a > 0` such that for every
+large block size `M_c = L^{eMc} ≤ M₂` the following holds for the tests of every cube system with
+the numbers `K` and `M_c`.  Let `□`, `□'` be cubes of `𝗌_n`, `𝗌_i`, `n ≤ i`, with
+`□^{∼2} ⊆ □'^{∼3}` and `R_n, R_i ≥ 50`; let `V`, `V'` be gauge fields of `T^{(n)}`, `T^{(i)}` whose
+plaquettes in `□^{∼4}`, in `□'^{∼4}` are at most `a`, and `U`, `U'` the minimal configurations of
+the cubes at `V`, `V'` in the axial gauge.  If
 
 * `‖M^l(U)(b) M^l(U')(b)⁻¹ - 1‖ ≤ β' ≤ a` for `l ≤ n` and the bonds `b` of `T^{(l)}` in `□^{∼2}`,
 * `‖M^n(U)(b) M^n(U')(b)⁻¹ - 1‖ ≤ β ≤ a` for the bonds of `T^{(n)}` in `□^{∼2}`,
 * `|U'(∂p) - 1| ≤ γ (a₀/a_n)²`, `γ ≤ a`, for a plaquette `p` of `T^{(0)}` in `□^∼`,
 
-then `|U(∂p) - 1| ≤ (γ + C_c (β + e^{-¼ δ M₂ R_n} β'))(a₀/a_n)²`, with the rate `δ = δ₂` of
-`prop:comparison`. -/
-theorem IsMinimalOrbit.exists_eventually_plaqDev_cubeField_le [ConnectedSpace G.carrier]
-    (hK : K.IsMinimalOrbit hr hG) :
-    ∃ Cc ≥ (0 : ℝ), ∃ δ > (0 : ℝ), ∃ a > (0 : ℝ), ∀ᶠ eMc : ℕ in atTop,
+then `|U(∂p) - 1| ≤ (γ + C_c (β + e^{-¼ δ₂ M₂ R_n} β'))(a₀/a_n)²`, with the rate `δ₂` of `Q`. -/
+theorem IsMinimalOrbit.exists_eventually_plaqDev_cubeField_le (hK : K.IsMinimalOrbit hr hG)
+    {Q : ComparisonConstants} (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :
+    ∃ Cc ≥ (0 : ℝ), ∃ a > (0 : ℝ), ∀ᶠ eMc : ℕ in atTop,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         eMc ≤ C.eM₂ →
       ∀ ⦃n i : ℕ⦄ (hn : n ≤ C.k) (hi : i ≤ C.k), n ≤ i → 50 ≤ C.R n → 50 ≤ C.R i →
@@ -127,12 +128,14 @@ theorem IsMinimalOrbit.exists_eventually_plaqDev_cubeField_le [ConnectedSpace G.
         (plaqDev (H.cubeField i hi c' V') (x, μ, ν) : ℝ) ≤
           γ * (C.spacing 0 / C.spacing n) ^ 2 →
         (plaqDev (H.cubeField n hn c V) (x, μ, ν) : ℝ) ≤
-          (γ + Cc * (β + Real.exp (-(1 / 4) * δ * (C.M₂ * C.R n)) * β')) *
+          (γ + Cc * (β + Real.exp (-(1 / 4) * Q.δ₂ * (C.M₂ * C.R n)) * β')) *
             (C.spacing 0 / C.spacing n) ^ 2 := by
   have hL := K.one_lt_L
   have hR₂ := K.twentyOne_mul_le_R₂
-  obtain ⟨Cc, hCc, δ, hδ, a, ha, m, hcomp⟩ := hK.exists_plaqDev_stepBackgroundField_le
-  refine ⟨Cc, hCc, δ, hδ, a, ha, ?_⟩
+  obtain ⟨Cc, hCc, a, ha, m, hcomp⟩ := hK.exists_plaqDev_stepBackgroundField_le hQ
+  refine ⟨Cc, hCc, a, ha, ?_⟩
+  set δ := Q.δ₂
+  have hδ : 0 < δ := Q.δ₂_pos
   filter_upwards [eventually_ge_atTop (K.eM₁ + K.R₂), eventually_ge_atTop m] with eMc he hem
   intro C H hU hM₂ n i hn hi hni hRn hRi c c' hsub V V' hV hV' β β' γ hβ hβa hβ' hβ'a hγ hγa hdev
     hdevn x μ ν hx hpU'
@@ -226,7 +229,10 @@ theorem IsMinimalOrbit.eventually_plaquetteTest_le_of_ne_zero [ConnectedSpace G.
           (Vn : GField G (C.cellNum n)), H.OldTestsNumbers O n → H.StepTestsPass ℓ σ Vn →
           ∀ c ∈ (C.s n hk.le).inner ((C.r (n + 1) hk).unionSites (Cubes.enlarge ↑σ.region)),
             H.cubeTest.plaquetteTest n hk.le c Vn ≤ H.ε n := by
-  obtain ⟨Cc, hCc, δ, hδ, a, ha, hcmp⟩ := hK.exists_eventually_plaqDev_cubeField_le
+  obtain ⟨Q, hQ⟩ := (hasRestrictionComparison_iff hG).1 (K.hasRestrictionComparison hG hr)
+  obtain ⟨Cc, hCc, a, ha, hcmp⟩ := hK.exists_eventually_plaqDev_cubeField_le hQ
+  set δ := Q.δ₂
+  have hδ : 0 < δ := Q.δ₂_pos
   obtain ⟨K₀, hK₀, hplaq⟩ := hK.exists_eventually_plaqSmallOn
   obtain ⟨K₀', hK₀', htop⟩ := hK.exists_eventually_bondDeviation_le
   obtain ⟨K₁, hK₁, hlow⟩ := hK.exists_eventually_bondDeviation_fieldAverage_le

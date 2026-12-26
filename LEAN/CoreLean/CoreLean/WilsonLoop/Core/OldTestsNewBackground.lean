@@ -83,7 +83,10 @@ theorem IsMinimalOrbit.exists_eventually_plaqDev_stepMinimiser_le_add [Connected
             (plaqDev (H.stepMinimiser ℓ σ hLR W.sites V Vn) (x, μ, ν) : ℝ) ≤
               ((1 + H.κs) * (H.ε (n + 1)).toReal + C₃ * (H.ϑ n).toReal) *
                 (C.spacing 0 / C.spacing m) ^ 2 := by
-  obtain ⟨Cc, hCc, δ, hδ, a, ha, hcmp⟩ := hK.exists_eventually_plaqDev_stepMinimiser_le
+  obtain ⟨Q, hQ⟩ := (hasRestrictionComparison_iff hG).1 (K.hasRestrictionComparison hG hr)
+  obtain ⟨Cc, hCc, a, ha, hcmp⟩ := hK.exists_eventually_plaqDev_stepMinimiser_le hQ
+  set δ := Q.δ₂
+  have hδ : 0 < δ := Q.δ₂_pos
   obtain ⟨K₀, hK₀, htop⟩ := hK.exists_eventually_bondDeviation_le
   obtain ⟨K₂, hK₂, hlow⟩ := hK.exists_eventually_bondDeviation_fieldAverage_stepMinimiser_le
   have hK₀0 : 0 ≤ K₀ := by linarith

@@ -431,9 +431,9 @@ theorem IsMinimalOrbit.exists_oldRegionField [ConnectedSpace G.carrier]
   have hL := K.one_lt_L
   have hL₁ : (1 : ℝ) < L := by exact_mod_cast hL
   have hB₃ := K.B₃_pos
-  obtain ⟨Q, C, hC, hcomp⟩ :=
-    (K.hasRestrictionComparison hG hr).exists_isComparisonMove_and_mem_orbit
-      (by have := K.twentyOne_mul_le_R₂; omega)
+  obtain ⟨Q, hQ⟩ := (hasRestrictionComparison_iff hG).1 (K.hasRestrictionComparison hG hr)
+  obtain ⟨ϱ, C, hC, hcomp⟩ :=
+    hQ.exists_isComparisonMove_and_mem_orbit (by have := K.twentyOne_mul_le_R₂; omega)
   obtain ⟨c, C', hc, hC', hdata⟩ := exists_isRegularData_expMul hr hG L
   have hC'₀ : 0 < C' := by linarith
   have hδ := half_pos Q.δ₂_pos
@@ -457,9 +457,9 @@ theorem IsMinimalOrbit.exists_oldRegionField [ConnectedSpace G.carrier]
     exact ⟨t, ht, h₁.le, h₂.le, h₃.le, h₄.le⟩
   -- the block size
   have hθ : 0 < 1 - (L : ℝ)⁻¹ := sub_pos.2 (inv_lt_one_of_one_lt₀ hL₁)
-  obtain ⟨eMc₀, heMc₀⟩ : ∃ m : ℕ, max Q.ϱ (16 * Real.log L / (Q.δ₂ / 2 * (1 - (L : ℝ)⁻¹))) ≤
+  obtain ⟨eMc₀, heMc₀⟩ : ∃ m : ℕ, max ϱ (16 * Real.log L / (Q.δ₂ / 2 * (1 - (L : ℝ)⁻¹))) ≤
       (27 * L ^ m : ℕ) := by
-    obtain ⟨m, hm⟩ := exists_nat_ge (max Q.ϱ (16 * Real.log L / (Q.δ₂ / 2 * (1 - (L : ℝ)⁻¹))))
+    obtain ⟨m, hm⟩ := exists_nat_ge (max ϱ (16 * Real.log L / (Q.δ₂ / 2 * (1 - (L : ℝ)⁻¹))))
     refine ⟨m, hm.trans ?_⟩
     exact_mod_cast (Nat.lt_pow_self hL).le.trans (Nat.le_mul_of_pos_left _ (by omega))
   -- the bound `c'` of `a_⋆` and `‖B‖`, for the regularity of `e^{iB}D_h`

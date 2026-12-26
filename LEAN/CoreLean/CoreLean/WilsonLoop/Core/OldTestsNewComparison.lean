@@ -49,10 +49,11 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : �
 namespace MinimiserConstants
 
 /-- **The plaquettes of the new minimal configuration near a cube of `Ω_{n+1}`** (Core, the proof of
-`lem:old-tests`(ii), "The comparison" and "The plaquettes of `U_{n+1}`"): there are numbers
-`C_c ≥ 0`, `δ > 0` and `a > 0` such that for every large block size `M_c = L^{eMc} ≤ M₂` the
-following holds for the tests of every cube system with the numbers `K` and `M_c`.  At a step with
-`R_{n+1} ≥ 50`, let the data of the new sequence be regular with the constant `a` on a support
+`lem:old-tests`(ii), "The comparison" and "The plaquettes of `U_{n+1}`"): for numbers `Q` at which
+`prop:comparison` holds at the block size and the width of `K` (`ComparisonConstants.ComparesAt`)
+there are numbers `C_c ≥ 0` and `a > 0` such that for every large block size `M_c = L^{eMc} ≤ M₂`
+the following holds for the tests of every cube system with the numbers `K` and `M_c`.  At a step
+with `R_{n+1} ≥ 50`, let the data of the new sequence be regular with the constant `a` on a support
 `W ⊇ Ω^∼_{n+1}`, and the plaquettes of `V_{n+1} = M(V_n)` in `□'^{∼4}` be at most `a`, for a cube
 `□'` of `𝗌_{n+1}` in `Ω_{n+1}`, with the minimal configuration `U'`.  If
 
@@ -62,17 +63,17 @@ following holds for the tests of every cube system with the numbers `K` and `M_c
 * `|U'(∂p) - 1| ≤ γ (a₀/a_m)²`, `γ ≤ a`, for a plaquette `p` of `T^{(0)}` in `□'^∼` and in the
   domain `Ω_m` of the new sequence, `m ≤ n + 1`,
 
-then `|U_{n+1}(∂p) - 1| ≤ (γ + C_c (β + e^{-¼ δ M₂ R_{n+1}} β'))(a₀/a_m)²`, with the rate `δ = δ₂`
-of `prop:comparison`.
+then `|U_{n+1}(∂p) - 1| ≤ (γ + C_c (β + e^{-¼ δ₂ M₂ R_{n+1}} β'))(a₀/a_m)²`, with the rate `δ₂`
+of `Q`.
 
 The averages agree on the layer `n + 1` of the localised sequence.  On its bonds of the layer `n`
 which are bonds of the layer `n` of the new sequence the average of `U_{n+1}` is `V_n`.  All other
 bonds of its layers have an end within `20 M_c a_{n+1}` of the complement of `□'^{∼2}`
 (`DomainSeq.layerBonds_localisedSeq_sdiff_subset`), at a weighted distance `≥ ½ M₂ R_{n+1}` from
 `□'^∼`. -/
-theorem IsMinimalOrbit.exists_eventually_plaqDev_stepMinimiser_le [ConnectedSpace G.carrier]
-    (hK : K.IsMinimalOrbit hr hG) :
-    ∃ Cc ≥ (0 : ℝ), ∃ δ > (0 : ℝ), ∃ a > (0 : ℝ), ∀ᶠ eMc : ℕ in atTop,
+theorem IsMinimalOrbit.exists_eventually_plaqDev_stepMinimiser_le (hK : K.IsMinimalOrbit hr hG)
+    {Q : ComparisonConstants} (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :
+    ∃ Cc ≥ (0 : ℝ), ∃ a > (0 : ℝ), ∀ᶠ eMc : ℕ in atTop,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         eMc ≤ C.eM₂ →
       ∀ ⦃n : ℕ⦄ ⦃hk : n < C.k⦄ ⦃ℓ : Label C n⦄ ⦃σ : ℓ.StepChoice hk⦄
@@ -100,12 +101,14 @@ theorem IsMinimalOrbit.exists_eventually_plaqDev_stepMinimiser_le [ConnectedSpac
         (plaqDev (H.stepCubeField n hk q Vn) (x, μ, ν) : ℝ) ≤
           γ * (C.spacing 0 / C.spacing m) ^ 2 →
         (plaqDev (H.stepMinimiser ℓ σ hLR W.sites V Vn) (x, μ, ν) : ℝ) ≤
-          (γ + Cc * (β + Real.exp (-(1 / 4) * δ * (C.M₂ * C.R (n + 1))) * β')) *
+          (γ + Cc * (β + Real.exp (-(1 / 4) * Q.δ₂ * (C.M₂ * C.R (n + 1))) * β')) *
             (C.spacing 0 / C.spacing m) ^ 2 := by
   have hL := K.one_lt_L
   have hR₂ := K.twentyOne_mul_le_R₂
-  obtain ⟨Cc, hCc, δ, hδ, a, ha, m₀, hcomp⟩ := hK.exists_plaqDev_stepBackgroundField_le
-  refine ⟨Cc, hCc, δ, hδ, min a K.a₁v, lt_min ha K.a₁v_pos, ?_⟩
+  obtain ⟨Cc, hCc, a, ha, m₀, hcomp⟩ := hK.exists_plaqDev_stepBackgroundField_le hQ
+  refine ⟨Cc, hCc, min a K.a₁v, lt_min ha K.a₁v_pos, ?_⟩
+  set δ := Q.δ₂
+  have hδ : 0 < δ := Q.δ₂_pos
   filter_upwards [eventually_ge_atTop (K.eM₁ + K.R₂), eventually_ge_atTop m₀] with eMc he hem
   intro C H hU hM₂ n hk ℓ σ hLR heM₁ W V Vn hR50 hWΩ hV q hq hV' β β' γ hβ hβa hβ' hβ'a hγ hγa hdev
     hdevn m hmn x μ ν hx hxΩ hpU'
