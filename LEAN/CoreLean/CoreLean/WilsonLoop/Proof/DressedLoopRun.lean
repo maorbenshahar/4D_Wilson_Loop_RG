@@ -615,21 +615,20 @@ theorem exists_isEnsembleDressedAt_succ [NeZero L] (PC : ParameterConstants L)
     ∃ (γ₀ : ℝ) (γsharp : ℝ → ℝ) (c : ℝ → DressedRunConstants Λstar PC.A₁ PC.p₀),
       0 < γ₀ ∧ (∀ x, 0 ≤ x → 0 < γsharp x) ∧
       AntitoneOn γsharp (Set.Ici 0) ∧ MonotoneOn c (Set.Ici 0) ∧
-      ∀ (rg : RGConstruction G L) (tube : Tube PC.toTubeClass) (K : ℕ)
-        (R : PC.ChainRun G tube K) (S : PC.TubeSetting) (hS : S.tube = tube ∧ S.K = K),
-      S.tube.gbar ≤ γ₀ →
-      S.tube.IsHistory S.K S.k R.x →
-      (∀ j < S.k, (R.runData ⟨S, hS⟩).IsStepNumbers (S.parameterSystem R.x).coupling j) →
-      (∀ j < S.k, historyCoeff R.β R.x j = 0) →
-      ∀ (q : ℕ) (hq : S.K - q ≤ S.mT + S.k), S.k ≤ S.K - rg.stoppingIndex S.tube.gbar q →
-      ∀ E : Ensemble (S.cubeSystem.cellNum (S.K - q)) G, E.Admissible Λstar →
+      ∀ (rg : RGConstruction G L) (Z : PC.ChainRunSetting G),
+      Z.setting.tube.gbar ≤ γ₀ → Z.IsFlow →
+      ∀ (q : ℕ) (hq : Z.setting.K - q ≤ Z.setting.mT + Z.setting.k),
+      Z.setting.k ≤ Z.setting.K - rg.stoppingIndex Z.setting.tube.gbar q →
+      ∀ E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G, E.Admissible Λstar →
       γsharp E.repConst ^ (-2 : ℤ) ≤
-        S.tube.stoppingCouplingInvSq (rg.stoppingIndex S.tube.gbar q) →
-      rg.IsChainLoopAt tube K q (S.cubeSystem.cellNum (S.K - q)) →
-      (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt R q p.1 p.2) →
-      ∀ (hG : G.LieInput) (n : ℕ) (h : n + 1 ≤ S.k),
-        S.IsEnsembleDressedAt rg R hS (c E.repConst) q hq E hG n (Nat.le_of_succ_le h) →
-          S.IsEnsembleDressedAt rg R hS (c E.repConst) q hq E hG (n + 1) h := by
+        Z.setting.tube.stoppingCouplingInvSq (rg.stoppingIndex Z.setting.tube.gbar q) →
+      rg.IsChainLoopAt Z.tube Z.K q (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) →
+      (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →
+      ∀ (hG : G.LieInput) (n : ℕ) (h : n + 1 ≤ Z.setting.k),
+        Z.setting.IsEnsembleDressedAt rg Z.run Z.setting_eq (c E.repConst) q hq E hG n
+            (Nat.le_of_succ_le h) →
+          Z.setting.IsEnsembleDressedAt rg Z.run Z.setting_eq (c E.repConst) q hq E hG (n + 1)
+            h := by
   -- Inputs: the expansion of the words at the step (`lem:word-expansion`) and the factor which a
   -- step and an operation carry.
   have _ :=
@@ -673,10 +672,14 @@ theorem exists_isEnsembleDressedAt_succ [NeZero L] (PC : ParameterConstants L)
   have _ := hPC.q₀_pos
   -- `sec:carried-complex`: the sets `𝒮_n(U)` are gauge covariant, so are the pairs of the space
   -- of the step about the real configurations (`lem:complexified-covariance` starts from it), and
-  -- `(b)`: the background with its current is a point of `𝒮_{n+1}(U_{n+1})` for `γ` small.
+  -- `(b)`: the background with its current is a point of `𝒮_{n+1}(U_{n+1})` for `γ` small, on the
+  -- terms without large-field regions.  On the terms with large-field regions the background pair
+  -- lies in the space of the step by its definition (Core `prop:chain-membership`(i), [WL]
+  -- `sec:old-regions`), not in `𝒮_{n+1}(U_{n+1})`.
   have _ := @smul_stepNbhd
   have _ := @CoreTerm.smul_mem_stepNbhdPoints
-  have _ := fun cf cF : ℝ ↦ exists_ofCurrent_mem_stepNbhd (G := G) PC hPC (cf := cf) (cF := cF)
+  have _ := fun cf cF : ℝ ↦
+    ChainRunSetting.exists_ofCurrent_mem_stepNbhd (G := G) PC hPC (cf := cf) (cF := cF)
   have _ := @CoreTerm.ofCurrent_mem_stepNbhdPoints
   sorry
 
@@ -695,29 +698,25 @@ theorem exists_isEnsembleDressedAt [NeZero L] (PC : ParameterConstants L)
     ∃ (γ₀ : ℝ) (γsharp : ℝ → ℝ) (c : ℝ → DressedRunConstants Λstar PC.A₁ PC.p₀),
       0 < γ₀ ∧ (∀ x, 0 ≤ x → 0 < γsharp x) ∧
       AntitoneOn γsharp (Set.Ici 0) ∧ MonotoneOn c (Set.Ici 0) ∧
-      ∀ (rg : RGConstruction G L) (tube : Tube PC.toTubeClass) (K : ℕ)
-        (R : PC.ChainRun G tube K) (S : PC.TubeSetting) (hS : S.tube = tube ∧ S.K = K),
-      S.tube.gbar ≤ γ₀ →
-      S.tube.IsHistory S.K S.k R.x →
-      (∀ j < S.k, (R.runData ⟨S, hS⟩).IsStepNumbers (S.parameterSystem R.x).coupling j) →
-      (∀ j < S.k, historyCoeff R.β R.x j = 0) →
-      ∀ (q : ℕ) (hq : S.K - q ≤ S.mT + S.k), S.k ≤ S.K - rg.stoppingIndex S.tube.gbar q →
-      ∀ E : Ensemble (S.cubeSystem.cellNum (S.K - q)) G, E.Admissible Λstar →
+      ∀ (rg : RGConstruction G L) (Z : PC.ChainRunSetting G),
+      Z.setting.tube.gbar ≤ γ₀ → Z.IsFlow →
+      ∀ (q : ℕ) (hq : Z.setting.K - q ≤ Z.setting.mT + Z.setting.k),
+      Z.setting.k ≤ Z.setting.K - rg.stoppingIndex Z.setting.tube.gbar q →
+      ∀ E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G, E.Admissible Λstar →
       γsharp E.repConst ^ (-2 : ℤ) ≤
-        S.tube.stoppingCouplingInvSq (rg.stoppingIndex S.tube.gbar q) →
-      rg.IsChainLoopAt tube K q (S.cubeSystem.cellNum (S.K - q)) →
-      (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt R q p.1 p.2) →
-      ∀ (hG : G.LieInput) (n : ℕ) (hn : n ≤ S.k),
-        S.IsEnsembleDressedAt rg R hS (c E.repConst) q hq E hG n hn := by
+        Z.setting.tube.stoppingCouplingInvSq (rg.stoppingIndex Z.setting.tube.gbar q) →
+      rg.IsChainLoopAt Z.tube Z.K q (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) →
+      (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →
+      ∀ (hG : G.LieInput) (n : ℕ) (hn : n ≤ Z.setting.k),
+        Z.setting.IsEnsembleDressedAt rg Z.run Z.setting_eq (c E.repConst) q hq E hG n hn := by
   obtain ⟨γ₀, γsharp, c, hγ₀, hpos, hanti, hmono, hc⟩ :=
     exists_isEnsembleDressedAt_succ (G := G) PC hPC Λstar hΛ hL
   refine ⟨γ₀, γsharp, c, hγ₀, hpos, hanti, hmono,
-    fun rg tube K R S hS hg hx hnum hflow q hq hk E hE hγ hC hκ hG n ↦ ?_⟩
+    fun rg Z hg hflow q hq hk E hE hγ hC hκ hG n ↦ ?_⟩
   induction n with
-  | zero => exact S.isEnsembleDressedAt_zero rg R hS _ q hq E hG
+  | zero => exact Z.setting.isEnsembleDressedAt_zero rg Z.run Z.setting_eq _ q hq E hG
   | succ n ih =>
-    exact fun h ↦ hc rg tube K R S hS hg hx hnum hflow q hq hk E hE hγ hC hκ hG n h
-      (ih (Nat.le_of_succ_le h))
+    exact fun h ↦ hc rg Z hg hflow q hq hk E hE hγ hC hκ hG n h (ih (Nat.le_of_succ_le h))
 
 end ParameterConstants.TubeSetting
 
