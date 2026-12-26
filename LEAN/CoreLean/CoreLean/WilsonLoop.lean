@@ -1574,6 +1574,7 @@ public import CoreLean.WilsonLoop.Core.StepFormTermsAnalytic
 public import CoreLean.WilsonLoop.Core.StepFunctional
 public import CoreLean.WilsonLoop.Core.StepFunctionalAnalytic
 public import CoreLean.WilsonLoop.Core.StepFunctionalDilation
+public import CoreLean.WilsonLoop.Core.StepG1RealForm
 public import CoreLean.WilsonLoop.Core.StepGammaAnalytic
 public import CoreLean.WilsonLoop.Core.StepGammaCosets
 public import CoreLean.WilsonLoop.Core.StepGaugeFixing
