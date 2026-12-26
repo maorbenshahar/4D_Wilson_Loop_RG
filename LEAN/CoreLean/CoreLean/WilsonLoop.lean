@@ -1535,6 +1535,7 @@ public import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
 public import CoreLean.WilsonLoop.Core.StepBeta
 public import CoreLean.WilsonLoop.Core.StepBlockData
 public import CoreLean.WilsonLoop.Core.StepBlockField
+public import CoreLean.WilsonLoop.Core.StepBlockOperatorRealForm
 public import CoreLean.WilsonLoop.Core.StepBondStencil
 public import CoreLean.WilsonLoop.Core.StepBonds
 public import CoreLean.WilsonLoop.Core.StepBoundaryChange
