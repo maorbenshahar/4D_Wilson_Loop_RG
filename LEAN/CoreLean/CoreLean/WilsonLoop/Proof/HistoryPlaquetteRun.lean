@@ -49,9 +49,10 @@ This file states the proposition for the runs of the tubes, as the part (i) is s
 * `MinimiserConstants.eventually_exists_isHistoryStepIncrement`: the increment of a step, from the
   bounds of its layers (`HistoryNumbers.stepIncrement_of_layers`):
   `MinimiserConstants.eventually_exists_stepLayerIncrement` (the lower layers and the first step,
-  `lem:step-plaquettes`, `sorry`) and `MinimiserConstants.eventually_stepTopLayer` (the top layer,
-  `lem:old-tests`(ii), `DensityConstants.stepTopLayer`).  `lem:step-plaquettes` is proved from
-  `lem:two-minimisers`(ii) (`MinimiserConstants.TwoMinimisersComparison.stepPlaquettes`,
+  `lem:step-plaquettes`: `DensityConstants.stepLayerIncrement` and
+  `DensityConstants.firstStepLayer`, `sorry`) and `MinimiserConstants.eventually_stepTopLayer`
+  (the top layer, `lem:old-tests`(ii), `DensityConstants.stepTopLayer`).  `lem:step-plaquettes` is
+  proved from `lem:two-minimisers`(ii) (`MinimiserConstants.TwoMinimisersComparison.stepPlaquettes`,
   `Core/StepPlaquettes.lean`).
 
 ## Implementation notes
@@ -139,6 +140,14 @@ theorem IsRunData.two_mul_toReal_ε_le_cascadeBackgroundThreshold (hR : S.IsRunD
   rw [AdmissibleConstants.cascadeBackgroundThreshold]
   have := (ENNReal.toReal_nonneg : 0 ≤ (𝔇.c.ε j).toReal)
   nlinarith
+
+/-- **`δ̄_n ≤ ε̄_n ≤ c_h` along a tube** (Core, the proof of `prop:history-regular`:
+`lem:cascade-factor`(i) and the first condition of `eq:join-room`). -/
+theorem IsHistoryPlaquetteNumbers.δ_le_ch {Hc : HistoryPlaquetteConstants} (hR : S.IsRunData 𝔇)
+    (hn : S.IsHistoryPlaquetteNumbers 𝔇 Hc) {n : ℕ} (hk : n ≤ S.k) : 𝔇.δ n ≤ Hc.ch := by
+  rw [hR.δ_eq]
+  exact (AdmissibleConstants.cascadeThreshold_le_cascadeBackgroundThreshold PC.odd_L.pos
+    (S.ref_pos n) (one_le_two.trans (S.two_le_log_ref n))).trans (hn.join_room_one n hk)
 
 /-- **The bound `eq:history-induction` of the order `k` is at most `B₃ ε̄_j + (5 C₃₄ + 5) ε_j`**
 (Core, the proof of `prop:history-regular`(ii)): the sum over the steps is at most `5 ε_j`
@@ -301,12 +310,7 @@ theorem MinimiserConstants.IsMinimalOrbit.oldTestsAlongSteps {r : ℝ} {hr : G.I
   historyRegular := hHr S 𝔇 hK' rfl rfl hR hn.toIsHistoryRegularNumbers
   δ_mono _ _ _ hj := hn.δ_le hR hj
   ε_le n _ := by rw [hR.δ_eq]; exact hR.ε_le_ofReal_cascadeThreshold n
-  le_c₈ n hk := by
-    -- `δ̄_n ≤ ε̄_n ≤ c_h ≤ c₈`
-    rw [hR.δ_eq]
-    exact ((AdmissibleConstants.cascadeThreshold_le_cascadeBackgroundThreshold PC.odd_L.pos
-      (S.ref_pos n) (one_le_two.trans (S.two_le_log_ref n))).trans
-        (hn.join_room_one n hk.le)).trans hc₈
+  le_c₈ n hk := (hn.δ_le_ch hR hk.le).trans hc₈
   tailBound_le n hk := hn.join_room_two n hk
 
 /-- **The lower layers at a step and the first step, along the runs** (Core, the proof of
@@ -320,15 +324,17 @@ from `n ≥ 1` adds at most `C₃₄ L^{-16 max {n-j-2, 0}} ε_n` to the plaquet
 whose old bound is at most `c_p` (`HistoryNumbers.StepLayerIncrement`), and the first step gives
 `A_0(U) ≤ (1 + C₃₄) ε_0` (`HistoryNumbers.FirstStepLayer`).
 
-`sorry`: the wiring along the runs.  The Core's proof: `C₃₄ = 4 C_p C_c C₁₂`, with the numbers `Q`
-of `lem:two-minimisers` (`eventually_exists_twoMinimisersComparison`) and `C₁₂` of
-`lem:old-tests`.  A step from `n ≥ 1` is `DensityConstants.stepLayerIncrement`, under the
-hypotheses of `lem:old-tests` along the steps (`IsMinimalOrbit.oldTestsAlongSteps`), the rate
-`32 log L ≤ 27 δ₂ M_c` (for `M_c` large), the regularity of the old data with `ε_⋆` (the part (i),
-`δ̄_n ≤ ε̄_n ≤ c_h`) and `eq:step-plaquettes-data`'s smallness `C₁₂ ε_n ≤ r_G`,
-`4 C₁₂ ε_n ≤ 8 C_s B₃ a_∘` (for `c_h` small), with `a_∘ = LocalisedBackgroundConstants.aCirc` of
-`Q`.  For the first step the background of the order `0` is `V₀`, whose plaquettes in
-`Ω^∼_1 ⊇ W⁺` are at most `ε_0` (`lem:old-tests`(i)). -/
+The Core's `C₃₄ = 4 C_p C_c C₁₂ = 40 C_c C₁₂`, with the numbers `Q` of `lem:two-minimisers`
+(`eventually_exists_twoMinimisersComparison`), chosen after `M_c`, and `C₁₂` of `lem:old-tests`.
+A step from `n ≥ 1` is `DensityConstants.stepLayerIncrement` and the first step
+`DensityConstants.firstStepLayer`, under the hypotheses of `lem:old-tests` along the steps
+(`IsMinimalOrbit.oldTestsAlongSteps`), the rate `32 log L ≤ 27 δ₂ M_c` (for `M_c` large, the rate
+`δ₂` of `thm:background-field` being fixed before `M_c`), and, for `c_h` small, as
+`ε_n ≤ δ̄_n ≤ ε̄_n ≤ c_h` (`IsHistoryPlaquetteNumbers.δ_le_ch`): the regularity of the old data with
+`ε_⋆`, the condition `ε_0 ≤ c_p` of the first step and `eq:step-plaquettes-data`'s smallness
+`C₁₂ ε_n ≤ r_G`, `4 C₁₂ ε_n ≤ 8 C_s B₃ a_∘`, with `a_∘ = LocalisedBackgroundConstants.aCirc` of
+`Q` and `C_s ≥ 1`.  The order of the quantifiers is the Core's: `Q`, hence `C₃₄`, depends on
+`M_c` and `O` only, and `c_h` is chosen after them. -/
 theorem MinimiserConstants.eventually_exists_stepLayerIncrement
     [ConnectedSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
     (hL : 28 ≤ L) :
@@ -339,11 +345,61 @@ theorem MinimiserConstants.eventually_exists_stepLayerIncrement
             { Hr with ch := ch, C₃₄ := C₃₄, C₃₅ := C₃₅, ch_pos := hch } →
               𝔇.c.historyNumbers.StepLayerIncrement (twoMinimisersThreshold N) C₃₄ ∧
                 𝔇.c.historyNumbers.FirstStepLayer ((1 + C₃₄) * (𝔇.c.ε 0).toReal) := by
-  -- a step from `n ≥ 1`: lem:step-plaquettes with lem:old-tests(ii) and prop:comparison(i)
-  have _ := @DensityConstants.stepLayerIncrement
-  have _ := @IsMinimalOrbit.oldTestsAlongSteps
-  have _ := @MinimiserConstants.eventually_exists_twoMinimisersComparison
-  sorry
+  filter_upwards [eventually_isMinimalOrbit, eventually_exists_twoMinimisersComparison hr hG]
+    with K hK ⟨Kd, δ₂, h₂⟩
+  -- the rate `δ₂` is fixed before `M_c`, and `32 log L ≤ 27 δ₂ M_c` for `M_c` large
+  have hδ₂ : 0 < δ₂ := by
+    obtain ⟨-, Q, hQ, -⟩ := h₂.exists
+    rw [← hQ]
+    exact Q.δ₂_pos
+  have hrate : ∀ᶠ eMc : ℕ in Filter.atTop, 32 * Real.log L ≤ 27 * δ₂ * (L : ℝ) ^ eMc :=
+    ((tendsto_pow_atTop_atTop_of_one_lt (by exact_mod_cast (by omega : 1 < L))).const_mul_atTop
+      (by positivity)).eventually_ge_atTop _
+  filter_upwards [h₂, hrate] with eMc hQ hrate O hO
+  obtain ⟨Q, hQδ, -, hQ⟩ := hQ
+  refine ⟨40 * Q.Cc * O.C₁₂, mul_nonneg (mul_nonneg (by norm_num) Q.Cc_nonneg) O.C₁₂_nonneg, ?_⟩
+  -- `c_h` so small that the conditions of `lem:step-plaquettes` hold for `ε_n ≤ δ̄_n ≤ c_h`
+  have hroom : 0 < 8 * Q.Cs * K.B₃ * Q.aCirc := by
+    have := Q.Cs_pos; have := K.B₃_pos; have := Q.aCirc_pos; positivity
+  have hsmall : ∀ᶠ ch in 𝓝[>] (0 : ℝ), ch ≤ O.c₈ ∧ ch ≤ K.εStar Kd eMc ∧
+      ch ≤ twoMinimisersThreshold N ∧ O.C₁₂ * ch ≤ r ∧ 4 * O.C₁₂ * ch ≤ 8 * Q.Cs * K.B₃ * Q.aCirc :=
+    nhdsWithin_le_nhds <| (eventually_le_nhds O.c₈_pos).and <|
+      (eventually_le_nhds (K.εStar_pos Kd eMc)).and <|
+        (eventually_le_nhds twoMinimisersThreshold_pos).and <|
+          (eventually_const_mul_le_nhds_zero _ hr.pos).and
+            (eventually_const_mul_le_nhds_zero _ hroom)
+  filter_upwards [hsmall] with ch ⟨hc₈, hεStar, hcp, hC₁₂r, hC₁₂a⟩ hch C₃₅ Hr hHr
+  intro PC S 𝔇 hK' he hO' hR hn
+  subst he hO'
+  have hA := hK.oldTestsAlongSteps hK' hHr hR hn hc₈
+  -- the numbers of the run are `K`
+  have hr' : 𝔇.c.r = r := congrArg Sigma.fst hK'
+  have hB : 𝔇.c.minimiser.B₃ = K.B₃ :=
+    of_sigma_eq (p := fun _ _ K' ↦ K'.B₃ = K.B₃) hK' (hr' := hr) rfl 𝔇.c.hr
+  have hεS : 𝔇.c.minimiser.εStar Kd 𝔇.c.eMc = K.εStar Kd 𝔇.c.eMc :=
+    of_sigma_eq (p := fun _ _ K' ↦ K'.εStar Kd 𝔇.c.eMc = K.εStar Kd 𝔇.c.eMc) hK' (hr' := hr) rfl
+      𝔇.c.hr
+  have h₂' : 𝔇.c.minimiser.TwoMinimisersComparison 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc Kd Q :=
+    of_sigma_eq (p := fun _ hr K' ↦ K'.TwoMinimisersComparison hr hG 𝔇.c.eMc Kd Q) hK' hQ 𝔇.c.hr
+  -- along the run `ε_n ≤ δ̄_n ≤ c_h`
+  have hδ {n : ℕ} (hk : n < S.cubeSystem.k) : 𝔇.δ n ≤ ch := hn.δ_le_ch hR hk.le
+  have hε {n : ℕ} (hk : n < S.cubeSystem.k) : (𝔇.c.ε n).toReal ≤ ch :=
+    (ENNReal.toReal_le_of_le_ofReal (hA.δ_nonneg hk) (hA.ε_le n hk)).trans (hδ hk)
+  have hC₁₂ := 𝔇.O.C₁₂_nonneg
+  have hst {n : ℕ} (hk : n < S.cubeSystem.k) : 𝔇.δ n ≤ 𝔇.c.minimiser.εStar Kd 𝔇.c.eMc :=
+    hεS ▸ (hδ hk).trans hεStar
+  have hrG {n : ℕ} (hk : n < S.cubeSystem.k) : 𝔇.O.C₁₂ * (𝔇.c.ε n).toReal ≤ 𝔇.c.r :=
+    hr' ▸ (mul_le_mul_of_nonneg_left (hε hk) hC₁₂).trans hC₁₂r
+  have hsm {n : ℕ} (hk : n < S.cubeSystem.k) :
+      4 * (𝔇.O.C₁₂ * (𝔇.c.ε n).toReal) ≤ 8 * Q.Cs * 𝔇.c.minimiser.B₃ * Q.aCirc := by
+    rw [hB]
+    nlinarith [mul_le_mul_of_nonneg_left (hε hk) hC₁₂]
+  have hrate' : 32 * Real.log S.cubeSystem.L ≤ 27 * Q.δ₂ * (S.cubeSystem.L : ℝ) ^ 𝔇.c.eMc := by
+    rw [S.cubeSystem_L, hQδ]
+    exact hrate
+  exact ⟨𝔇.c.stepLayerIncrement hA h₂' hrate' (fun _ hk _ ↦ hst hk) (fun _ hk _ ↦ hrG hk)
+      (fun _ hk _ ↦ hsm hk),
+    𝔇.c.firstStepLayer hA h₂' hst (fun hk ↦ (hε hk).trans hcp) hrG hsm⟩
 
 /-- **The top layer after a step, along the runs** (Core, the proof of `prop:history-regular`(ii),
 "the top layer", from `lem:old-tests`(ii)): for a compact group, the numbers `K` of

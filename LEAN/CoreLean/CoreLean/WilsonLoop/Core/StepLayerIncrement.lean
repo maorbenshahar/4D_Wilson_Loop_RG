@@ -40,6 +40,8 @@ layers of the higher indices being farther away than a plaquette reaches, and in
   `V^{(n)}` of `lem:old-tests`(ii).
 * `DensityConstants.stepLayerIncrement`: the increment of the lower layers at a step from `n ≥ 1`
   (`HistoryNumbers.StepLayerIncrement`), with `C₃₄ = 40 C_c C₁₂` (`40 = 4 C_p`, `C_p = 10`).
+* `DensityConstants.firstStepLayer`: the layer `0` after the first step
+  (`HistoryNumbers.FirstStepLayer`), with the same `C₃₄` (`sorry`).
 * `Scales.bondsMeetingFamily`: the bonds of all the orders which meet a set, the set `𝖻(Ω_{n+1})`
   of `lem:step-plaquettes`.
 
@@ -505,6 +507,36 @@ theorem stepLayerIncrement {O : OldTestsConstants} {δ : ℕ → ℝ} (h : c.Old
     rw [Data.background_averages, SupportField.extend_restrict]
   rw [← hU]
   exact hstep.trans (add_le_add hp le_rfl)
+
+/-- **The plaquettes of the layer `0` after the first step** (Core, the proof of
+`prop:history-regular`(ii), "the first step", with `lem:step-plaquettes` at `n = j = 0`): under the
+hypotheses of `lem:old-tests` at every step with `ε̂ = δ_n` (`OldTestsAlongSteps`), with
+`lem:two-minimisers`(ii) at the numbers `Kd`, `Q` (`MinimiserConstants.TwoMinimisersComparison`),
+the regularity constant `δ_0 ≤ ε_⋆`, the condition `ε_0 ≤ c_p` of the lemma on the old plaquette
+and `eq:step-plaquettes-data`'s smallness `C₁₂ ε_0 ≤ r_G`, `4 C₁₂ ε_0 ≤ 8 C_s B₃ a_∘` (at `k ≥ 1`,
+when there is a first step), the background `U` after the first step has
+`|U(∂p) - 1| ≤ (1 + C₃₄) ε_0` at the plaquettes `p` of `W⁺` with a corner in the layer `0`
+(`HistoryNumbers.FirstStepLayer`), with `C₃₄ = 40 C_c C₁₂`.  At `n = j = 0` the decay
+`e^{-½ δ₂ d}` of `lem:two-minimisers`(ii) is at most `1`, so that the rate `δ₂` is not asked.
+
+`sorry`: the Core's proof.  The minimal configuration of the sequence of the order `0` for the
+data `V₀` is `V₀` itself (`Label.background_of_ord_eq_zero`), whose plaquettes in `Ω^∼_1 ⊇ W⁺` are
+at most `ε_0` (`lem:old-tests`(i), `PlaquetteTestsHold.isRegularData_zero_of_le`,
+`Label.supportPlus_step_subset_stepSupport`), and `lem:step-plaquettes` at `n = j = 0` adds
+`C₃₄ ε_0`.  As at the orders `n ≥ 1` (`stepLayerIncrement`), on the set `W⁺` of the new label, a
+support of the old sequence: `V₀` on it is critical for the old sequence (its layer `0` holds all
+the bonds, so that the constraint fixes the field); the restriction of the new background is
+critical for it with its averages (`Label.isCritical_restrict_of_step`); and these agree with the
+data `V₀` of the old label off `𝖻(Ω_1)` and are `C₁₂ ε_0`-close on it (`lem:old-tests`(ii)). -/
+theorem firstStepLayer {O : OldTestsConstants} {δ : ℕ → ℝ} (h : c.OldTestsAlongSteps O δ)
+    {Kd : BackgroundFieldNumbers} {Q : LocalisedBackgroundConstants}
+    (h₂ : c.minimiser.TwoMinimisersComparison c.hr c.hG c.eMc Kd Q)
+    (hεStar : 0 < C.k → δ 0 ≤ c.minimiser.εStar Kd c.eMc)
+    (hcp : 0 < C.k → (c.ε 0).toReal ≤ twoMinimisersThreshold N)
+    (hrG : 0 < C.k → O.C₁₂ * (c.ε 0).toReal ≤ c.r)
+    (hsmall : 0 < C.k → 4 * (O.C₁₂ * (c.ε 0).toReal) ≤ 8 * Q.Cs * c.minimiser.B₃ * Q.aCirc) :
+    c.historyNumbers.FirstStepLayer ((1 + 40 * Q.Cc * O.C₁₂) * (c.ε 0).toReal) := by
+  sorry
 
 end DensityConstants
 
