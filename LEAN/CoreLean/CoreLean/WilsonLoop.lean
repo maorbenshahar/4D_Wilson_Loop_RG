@@ -550,6 +550,7 @@ public import CoreLean.WilsonLoop.Core.ExpansionFamilyGrid
 public import CoreLean.WilsonLoop.Core.ExpansionFamilyLocality
 public import CoreLean.WilsonLoop.Core.ExpansionOfMinimiser
 public import CoreLean.WilsonLoop.Core.ExplicitConditions
+public import CoreLean.WilsonLoop.Core.ExplicitConditionsBridge
 public import CoreLean.WilsonLoop.Core.ExplicitConditionsTransport
 public import CoreLean.WilsonLoop.Core.ExplicitLayerBounds
 public import CoreLean.WilsonLoop.Core.ExplicitStep
