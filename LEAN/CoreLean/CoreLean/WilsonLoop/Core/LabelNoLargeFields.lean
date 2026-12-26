@@ -27,6 +27,8 @@ description from the nesting of the sets of a label.
 * `CoreLean.WilsonLoop.Label.NoLargeFields.Z_eq_empty`, `NoLargeFields.S_eq_empty`,
   `NoLargeFields.relics_eq_empty`: there are no regions of large fields at any scale, no sets
   `S_j`, and no relic regions.
+* `CoreLean.WilsonLoop.Label.NoLargeFields.support_eq_univ`, `NoLargeFields.supportPlus_eq_univ`:
+  the support `W` and the set `W⁺` of the background are the torus.
 
 ## Implementation notes
 
@@ -96,6 +98,16 @@ theorem relics_eq_empty : ℓ.relics = ∅ := by
   have hd := ℓ.relic_disjoint_Λ p hp
   rw [h.Λ_eq_univ (ℓ.relic_scale p hp).2, ← top_eq_univ, disjoint_top] at hd
   exact (ℓ.relic_box p hp).nonempty.ne_empty hd
+
+/-- Without large-field regions, the support `W = Ω₁^∼` is the torus: it contains `Ω₁ = 𝕋`. -/
+theorem support_eq_univ : ℓ.support = univ := by
+  rcases Nat.eq_zero_or_pos ord with h0 | h1
+  · exact ℓ.support_of_ord_eq_zero h0
+  · exact Finset.univ_subset_iff.1 (h.Ω_eq_univ h1 ▸ ℓ.Ω_one_subset_support h1)
+
+/-- Without large-field regions, the set `W⁺` on which the background is formed is the torus. -/
+theorem supportPlus_eq_univ : ℓ.supportPlus = univ :=
+  Finset.univ_subset_iff.1 (h.support_eq_univ ▸ ℓ.support_subset_supportPlus)
 
 end NoLargeFields
 
