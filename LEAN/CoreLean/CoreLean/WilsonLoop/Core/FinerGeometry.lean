@@ -464,11 +464,9 @@ theorem exists_chain_of_near {r : ℕ} (h : Near r c c') :
         exact (Blocks.cd_intCast_le _).trans (hr κ)
       · exact w5 x hx
 
-namespace Cubes
-
 /-- **At most `2k + 1` residues lie at the circular distance at most `k` from a residue**, the
 sharp form of `card_cd_lt`. -/
-theorem card_filter_cd_sub_le (c : ZMod m) (k : ℕ) :
+theorem _root_.CoreLean.Blocks.card_filter_cd_sub_le (c : ZMod m) (k : ℕ) :
     #(univ.filter fun t : ZMod m ↦ Blocks.cd (t - c) ≤ k) ≤ 2 * k + 1 := by
   classical
   have hinj : Set.InjOn (fun t : ZMod m ↦ (t - c).valMinAbs)
@@ -487,6 +485,8 @@ theorem card_filter_cd_sub_le (c : ZMod m) (k : ℕ) :
   rw [Int.card_Icc]
   omega
 
+namespace Cubes
+
 /-- **The enlargement `X^{∼k}` has at most `(2k + 1)⁴ #X` cubes.** -/
 theorem card_enlargeIter_le_two_mul_add_one (k : ℕ) (X : Finset (Fin 4 → ZMod m)) :
     #(enlargeIter k X) ≤ (2 * k + 1) ^ 4 * #X := by
@@ -499,7 +499,7 @@ theorem card_enlargeIter_le_two_mul_add_one (k : ℕ) (X : Finset (Fin 4 → ZMo
   refine (card_le_card h1).trans
     ((card_biUnion_le_card_mul _ _ _ fun c _ ↦ ?_).trans_eq (mul_comm _ _))
   rw [Fintype.card_piFinset]
-  exact (prod_le_prod fun μ _ ↦ card_filter_cd_sub_le (c μ) k).trans_eq (by simp)
+  exact (prod_le_prod fun μ _ ↦ Blocks.card_filter_cd_sub_le (c μ) k).trans_eq (by simp)
 
 end Cubes
 

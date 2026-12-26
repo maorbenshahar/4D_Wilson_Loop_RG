@@ -54,6 +54,12 @@ minimal configurations of the same data lie in one orbit of the gauge transforma
   theorem and of `cor:minimiser-regular`.
 * **The constants.**  As in the Core, `M_c` and `B₆` depend on `L` and `G` only; the threshold
   depends on the numbers `K`.
+* **The rate.**  The Core has one rate `δ₂`, that of `thm:background-field`(iv), which
+  `prop:comparison`, `lem:localised-background`, `lem:old-tests` and `lem:deviation-test-action`
+  read too.  Here it is the field `Kd.δ₂` of the numbers `Kd` (`IsTorusBackgroundField`).  Two
+  rates are not yet tied to it: that of `prop:comparison` (`ComparisonConstants.δ₂`, chosen with
+  upstream's comparison theorem inside `HasRestrictionComparison`), and the rate `O.δ₂` of the
+  numbers `OldTestsConstants` of `lem:old-tests`, which is taken small enough for the comparison.
 
 ## References
 
@@ -286,7 +292,7 @@ namespace MinimiserConstants
 
 variable (hG L) in
 /-- **The background field at a minimal configuration of regular data** (Core,
-`thm:background-field`(ii)–(iv), `eq:moved-minimiser`, `eq:background-bounds`): for a connected
+`thm:background-field`(i)–(iv), `eq:moved-minimiser`, `eq:background-bounds`): for a connected
 group, `β_d ∈ (0, 1)` and `δ_max > 0` there are numbers `Kd` of `thm:background-field`
 (`BackgroundFieldNumbers`: `C_d ≥ 1`, `C'_d ≥ 1 + 4C_d`, `C_cf > 0`, `B₆ ≥ 0`, `B'_6 ≥ 0` and the
 rate `δ₂ ∈ (0, δ_max]`) and a block size `M_c`, depending on `L`, `G`, `β_d` and `δ_max` only, for

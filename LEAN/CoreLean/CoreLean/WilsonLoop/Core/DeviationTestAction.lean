@@ -217,11 +217,11 @@ theorem exists_mul_sq_le_regionAction_add_gaugeFixingFunction [ConnectedSpace G.
               (deviationBStar N L K.B₃ a) (H.ϑ n).toReal))) Vn := by
   obtain ⟨η₀, hη₀, hcoord⟩ := exists_bondsDeviation_le hr hG
   obtain ⟨γ₀, hγ₀, Mc₁, hlow⟩ := exists_mul_deviationSq_le hr hG hL
-  refine ⟨γ₀, hγ₀, Mc₁, fun βb Kd Mc₂ hKd K Q hQ ↦ ?_⟩
-  obtain ⟨C₄, hC₄, bOuter, hbO, hout⟩ :=
-    exists_abs_regionAction_compl_sub_le hr hG βb Kd Mc₂ hKd K Q hQ
+  obtain ⟨M₀, hout⟩ := exists_abs_regionAction_compl_sub_le (L := L) hr hG
+  refine ⟨γ₀, hγ₀, max Mc₁ M₀, fun βb Kd Mc₂ hKd K Q hQ ↦ ?_⟩
+  obtain ⟨C₄, hC₄, bOuter, hbO, hout⟩ := hout βb Kd Mc₂ hKd K Q hQ
   refine ⟨C₄, hC₄, fun eM hM hM' ↦ ?_⟩
-  obtain ⟨bLower, hbL, hlow⟩ := hlow K Q eM hM
+  obtain ⟨bLower, hbL, hlow⟩ := hlow K Q eM ((le_max_left _ _).trans hM)
   refine ⟨⟨η₀, bLower, bOuter, hη₀, hbL, hbO⟩,
     fun a ha {C H eMc n ℓ hk P Q' c Vn D V' U'} heM hS ↦ ?_⟩
   set ρ := deviationRadius N Q.δ₂ C₄ γ₀ (deviationBondCount L C.M (C.R (n + 1)))
@@ -231,11 +231,11 @@ theorem exists_mul_sq_le_regionAction_add_gaugeFixingFunction [ConnectedSpace G.
   have hN : (0 : ℝ) < N := by exact_mod_cast NeZero.pos N
   have hcl := hcoord hS h𝒮 ha.toDeviationExplicitConstants ha.blockBond
   have hlo := hlow heM hS h𝒮 ha.toDeviationExplicitConstants ha.bStar_le_lower hcl
-  have hM₂ : Mc₂ ≤ C.M := by
-    rw [CubeSystem.M, hS.fits.L_eq, heM]
-    exact hM'
+  have hCM : C.M = L ^ eM := by rw [CubeSystem.M, hS.fits.L_eq, heM]
+  have hM₀ : M₀ ≤ C.M := hCM ▸ (le_max_right _ _).trans hM
+  have hM₂ : Mc₂ ≤ C.M := hCM ▸ hM'
   have hou := (le_abs_self _).trans
-    (hout hM₂ hS h𝒮 ha.toDeviationExplicitConstants ha.bStar_le_outer hcl ρ)
+    (hout hM₀ hM₂ hS h𝒮 ha.toDeviationExplicitConstants ha.bStar_le_outer hcl ρ)
   have hsz := hS.sq_vartheta_div_lt ha.toDeviationExplicitConstants h𝒮 hcl
   have hsplit (V : GField G C.size) := regionAction_plaquettesBasedIn_add_compl X 1 V.toConfig
   have hÃ : 0 ≤ regionAction 1 (plaquettesBasedIn X)
