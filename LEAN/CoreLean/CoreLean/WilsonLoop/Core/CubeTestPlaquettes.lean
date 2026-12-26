@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.CellCentreDistance
 public import CoreLean.WilsonLoop.Core.CubeSystemSides
 public import CoreLean.WilsonLoop.Core.CubeTest
 public import CoreLean.WilsonLoop.Core.LocalisedSequenceCollar
+public import CoreLean.WilsonLoop.Core.RegularAveragesUniform
 public import CoreLean.WilsonLoop.Core.StepInnerOuter
 
 /-!
@@ -67,6 +68,9 @@ whose blocks lie in `□''^∼` are therefore at most `2 (1 + κ_s) ε_{n+1}`"),
   `(4 - l) M₂ R_j a_j` from the complement of `□^{∼4}`, and the depth of `Ω_j` is at most
   `20 M_c a_j` (`minimalDepth_le_twenty_mul`) for `M₁ ≤ M_c`. For `M_c ≤ M₂` and `l = 1` it
   suffices that `R_j ≥ 7`. The Core has `R_j ≥ 50` at the steps (`lem:old-tests`).
+* **The constant `c₂`.**  Only `prop:regular-averages`(ii) is used here, at the order of the
+  cube, so the smallness is against `regAvgUniformConst G r`, which does not depend on `L` and
+  is at least the Core's `c₂` (`regAvgSmallConst_le_regAvgUniformConst`).
 
 ## References
 
@@ -341,14 +345,14 @@ the four bonds of the plaquette with those of the average of order `j`. -/
 theorem plaqDev_le_two_mul_of_mem_fieldsWithData [NeZero N] (htop : D.Ω (j + 1) = ∅)
     (hU : U ∈ fieldsWithData hr D Z (cubeData C hr j hj V))
     (hT : (C.cells j hj).IsUnion T) (hΩ : T ⊆ Z ∩ D.Ω j)
-    {α : ℝ} (hα : 0 ≤ α) (hc : α ≤ regAvgSmallConst G r C.L)
+    {α : ℝ} (hα : 0 ≤ α) (hc : α ≤ regAvgUniformConst G r)
     (hf : ∀ x ν ρ, plaqCorners x ν ρ ⊆ T →
       (plaqDev (U.extend (cubeData C hr j hj V).background) (x, ν, ρ) : ℝ) ≤
         α * (C.spacing 0 / C.spacing j) ^ 2)
     {p : Site (C.cellNum j) × Fin 4 × Fin 4} (hp : DomainSeq.plaqCornerSites j hj p ⊆ T) :
     (plaqDev V p : ℝ) ≤ 2 * α := by
   refine (le_of_eq ?_).trans
-    (plaqDev_fieldAverage_le_two_mul_of_cells C.toScales hr hj hT le_rfl hα hc hf p hp)
+    (plaqDev_fieldAverage_le_two_mul_of_le_uniform C.toScales hr hj hT le_rfl hα hc hf le_rfl p hp)
   refine congrArg NNReal.toReal (plaqDev_congr (eqOnBondsIn_toConfig_iff.2 fun b hb ↦ ?_))
   obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
   exact (fieldAverage_extend_eq_of_mem_fieldsWithData htop hU
@@ -412,7 +416,7 @@ theorem plaqDev_le_two_mul_of_mem_constraintSet {e R : ℕ} {he : e ≤ C.mT}
     {V : GField G (C.cellNum n)} {U : SupportField G Z} {hG : G.LieInput} {a α : ℝ}
     (htop : D.Ω (n + 1) = ∅) (hU : U ∈ constraintSet hr D Z hG a (cubeData C hr n hn V))
     (hT : (C.cells n hn).IsUnion T) (hΩ : T ⊆ Z ∩ D.Ω n)
-    (ha : 0 ≤ a) (hc : a ≤ regAvgSmallConst G r C.L) (hα : 0 ≤ α)
+    (ha : 0 ≤ a) (hc : a ≤ regAvgUniformConst G r) (hα : 0 ≤ α)
     (ht : C.plaqTestValue n T U ≤ ENNReal.ofReal α)
     {p : Site (C.cellNum n) × Fin 4 × Fin 4} (hp : DomainSeq.plaqCornerSites n hn p ⊆ T) :
     (plaqDev V p : ℝ) ≤ 2 * α := by
@@ -433,7 +437,7 @@ of a minimiser on the cube, which agrees with `V_j` on the bonds of the plaquett
 theorem plaqDev_le_two_mul_of_cubeTest_le_of_small
     (hM₁ : M₁ ≤ C.L ^ eMc) (hM₂ : eMc ≤ C.eM₂)
     (hR : 7 ≤ C.R j) {V : GField G (C.cellNum j)} {α : ℝ} (hα : 0 ≤ α)
-    (hc : α ≤ regAvgSmallConst G r C.L ∨ 0 ≤ a₀v ∧ a₀v ≤ regAvgSmallConst G r C.L)
+    (hc : α ≤ regAvgUniformConst G r ∨ 0 ≤ a₀v ∧ a₀v ≤ regAvgUniformConst G r)
     (h : cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V ≤ ENNReal.ofReal α)
     {p : Site (C.cellNum j) × Fin 4 × Fin 4}
     (hp : DomainSeq.plaqCornerSites j hj p ⊆ cubeSupport C j hj c 1) :
@@ -455,7 +459,7 @@ theorem plaqDev_le_two_mul_of_cubeTest_le_of_small
 `α` and `a^v_0` in the units of order `j`, so `prop:regular-averages`(ii) gives `2α`. -/
 theorem plaqDev_le_two_mul_of_cubeTest_le (hM₁ : M₁ ≤ C.L ^ eMc) (hM₂ : eMc ≤ C.eM₂)
     (hR : 7 ≤ C.R j) {V : GField G (C.cellNum j)} {α : ℝ} (hα : 0 ≤ α)
-    (ha : 0 ≤ a₀v) (hc : a₀v ≤ regAvgSmallConst G r C.L)
+    (ha : 0 ≤ a₀v) (hc : a₀v ≤ regAvgUniformConst G r)
     (h : cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V ≤ ENNReal.ofReal α)
     {p : Site (C.cellNum j) × Fin 4 × Fin 4}
     (hp : DomainSeq.plaqCornerSites j hj p ⊆ cubeSupport C j hj c 1) :
@@ -482,8 +486,8 @@ the test threshold or the regularity constant of the minimiser. -/
 theorem plaqDev_le_of_testProduct_ne_zero
     (hM₁ : P.M₁ ≤ C.L ^ P.eMc) (hM₂ : P.eMc ≤ C.eM₂) (hR : 7 ≤ C.R n)
     (hκ : 0 < κ) (ht : t ≠ 0) (ht' : t ≠ ⊤)
-    (hc : (1 + κ) * t.toReal ≤ regAvgSmallConst G P.r C.L ∨
-      0 ≤ P.a₀v ∧ P.a₀v ≤ regAvgSmallConst G P.r C.L)
+    (hc : (1 + κ) * t.toReal ≤ regAvgUniformConst G P.r ∨
+      0 ≤ P.a₀v ∧ P.a₀v ≤ regAvgUniformConst G P.r)
     (h : P.testProduct n hn κ t T V ≠ 0) (hcT : c ∈ (C.s n hn).inner T)
     {p : Site (C.cellNum n) × Fin 4 × Fin 4}
     (hp : DomainSeq.plaqCornerSites n hn p ⊆ cubeSupport C n hn c 1) :

@@ -109,8 +109,9 @@ structure CubeTestParams.ParameterBounds (P : CubeTestParams C G) : Prop where
   eMc_le_eM₂ : P.eMc ≤ C.eM₂
   /-- The regularity constant `a^v_0` is nonnegative. -/
   a₀v_nonneg : 0 ≤ P.a₀v
-  /-- The regularity bound is within the range of `prop:regular-averages`(ii). -/
-  a₀v_le : P.a₀v ≤ regAvgSmallConst G P.r C.L
+  /-- The regularity bound is within the range of `prop:regular-averages`(ii), which does not
+  depend on `L` (`regAvgUniformConst`). -/
+  a₀v_le : P.a₀v ≤ regAvgUniformConst G P.r
 
 /-- **The parameters of the two tests at the numbers of `thm:minimiser`** (Core,
 `prop:box-background`(i)). The layer condition gives `M₁ ≤ M_c`. The regularity constant
@@ -124,7 +125,8 @@ theorem MinimiserConstants.parameterBounds_cubeTestParams {r : ℝ} {L : ℕ}
     M₁_le := (Nat.le_mul_of_pos_left _ K.R₂_pos).trans hMc
     eMc_le_eM₂ := hM₂
     a₀v_nonneg := K.a₀v_pos.le
-    a₀v_le := K.a₀v_le_regAvgSmallConst }
+    a₀v_le := K.a₀v_le_regAvgSmallConst.trans
+      (regAvgSmallConst_le_regAvgUniformConst G hr.pos.le C.L_pos) }
 
 /-! ### The plaquettes of an extension -/
 

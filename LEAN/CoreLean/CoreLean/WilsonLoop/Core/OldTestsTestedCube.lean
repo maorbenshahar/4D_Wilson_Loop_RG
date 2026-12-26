@@ -262,7 +262,8 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : CubeSystem}
 
 /-- **Where the tests of a step pass, the cubes of `𝗌_{n+1}` in `Ω^{∼2}_{n+1}` are tested cubes**
 (Core, the first paragraph of the proof of `lem:old-tests`(i)), in the setting of `thm:minimiser`,
-at numbers of the lemma with `(5/4) c₈ ≤ c₂`, the threshold of `prop:regular-averages`(ii).
+at numbers of the lemma with `(5/4) c₈ ≤ c₂`, the threshold of `prop:regular-averages`(ii), which
+does not depend on `L` (`regAvgUniformConst`).
 
 * The factors of the two tests at the cube do not vanish, which gives the bounds of
   `f_{□''}(V_{n+1})` and the deviation (`softProduct_ne_zero_iff`), with `(1 + κ_s) 2 ϑ_n ≤ 3 ϑ_n`.
@@ -275,7 +276,7 @@ at numbers of the lemma with `(5/4) c₈ ≤ c₂`, the threshold of `prop:regul
   (`cubeSupport_subset_cubeSeq_Ω`), so that the axial gauge fixes the transports of `M^n(U'')` to
   its points. -/
 theorem StepTestsPass.testedCube (hS : H.MinimiserSetting K hr hG eMc) {O : OldTestsConstants}
-    (hc : 5 / 4 * O.c₈ ≤ regAvgSmallConst G H.cubeTest.r C.L) {n : ℕ} {hk : n < C.k}
+    (hc : 5 / 4 * O.c₈ ≤ regAvgUniformConst G H.cubeTest.r) {n : ℕ} {hk : n < C.k}
     {ℓ : Label C n} {σ : ℓ.StepChoice hk} {Vn : GField G (C.cellNum n)}
     (hT : H.StepTestsPass ℓ σ Vn) (hnum : H.OldTestsNumbers O n) {c : (C.s (n + 1) hk).Idx}
     (hcX : c ∈ (C.s (n + 1) hk).inner (ℓ.stepTestRegion σ.region)) :
@@ -306,9 +307,7 @@ theorem StepTestsPass.testedCube (hS : H.MinimiserSetting K hr hG eMc) {O : OldT
     exact H.plaqDev_stepAverage_le_of_plaquetteTestProduct_ne_zero hM₁ hnum.eMc_le_eM₂ hR
       hnum.κs_pos hnum.ε_succ_ne_zero hnum.ε_succ_ne_top hα hT.plaquetteTestProduct_ne_zero hcX hp
   · refine (plaqDev_fieldAverage_le_two_mul_pow_of_le H.cubeTest.hr hk
-      (isUnion_cubeSupport C (n + 1) hk c 1) n.le_succ hα₀
-      (hα.trans (regAvgSmallConst_le_regAvgUniformConst G H.cubeTest.hr.pos.le C.L_pos)) hU p
-      hp).trans_eq ?_
+      (isUnion_cubeSupport C (n + 1) hk c 1) n.le_succ hα₀ hα hU p hp).trans_eq ?_
     rw [Nat.succ_sub le_rfl, Nat.sub_self, pow_one, ← mul_assoc, ← div_eq_mul_inv]
   · -- the axial gauge at the points of the top domain
     set D := cubeSeq C H.cubeTest.eMc H.cubeTest.M₁ H.cubeTest.heMc (n + 1) hk c with hD
@@ -339,12 +338,12 @@ theorem IsMinimalOrbit.eventually_testedCube (hK : K.IsMinimalOrbit hr hG) :
           ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)
             (Vn : GField G (C.cellNum n)), H.OldTestsNumbers O n → H.StepTestsPass ℓ σ Vn →
               ∀ c ∈ (C.s (n + 1) hk).inner (ℓ.stepTestRegion σ.region), H.TestedCube hk c Vn := by
-  have hc₂ := regAvgSmallConst_pos G hr.pos K.L_pos
+  have hc₂ := regAvgUniformConst_pos G hr.pos
   filter_upwards [eventually_ge_atTop (K.eM₁ + K.R₂)] with eMc he
   filter_upwards [OldTestsConstants.eventually_mul_c₈_le (5 / 4) hc₂]
     with O hO C H hU n hk ℓ σ Vn hnum hT c hc
   exact hT.testedCube (hK.minimiserSetting he hU (hU.eMc_eq ▸ hnum.eMc_le_eM₂))
-    (by rwa [hU.r_eq, hU.L_eq]) hnum hc
+    (by rwa [hU.r_eq]) hnum hc
 
 end MinimiserConstants
 

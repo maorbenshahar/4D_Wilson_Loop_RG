@@ -52,6 +52,9 @@ of `□''` the plaquette of `V_{n+1}` is at most `2 (1 + κ_s) ε_{n+1} ≤ 2 L�
   used" for which the Core takes `c₈` small.  The block size `M_c ≥ M₁` places `□''^∼` in the top
   domain of the minimal sequence of `□''^{∼4}` (`cubeSupport_subset_cubeSeq_Ω`), with `M_c ≤ M₂`
   and `R_{n+1} ≥ 50` of the hypotheses of the lemma.
+* **`c₂` does not depend on `L`.**  Only `prop:regular-averages`(ii) is used, so `c₂` is taken to
+  be `regAvgUniformConst G r`, which is at least the Core's `c₂`
+  (`regAvgSmallConst_le_regAvgUniformConst`): the smallness of `c₈` asked here is uniform in `L`.
 
 ## References
 
@@ -121,7 +124,7 @@ corners in `□''^∼`, `|V_{n+1}(∂p') - 1| ≤ 2 (1 + κ_s) ε_{n+1}`, where 
 theorem plaqDev_stepAverage_le_of_plaquetteTestProduct_ne_zero
     (hM₁ : H.cubeTest.M₁ ≤ C.L ^ H.cubeTest.eMc) (hM₂ : H.cubeTest.eMc ≤ C.eM₂)
     (hR : 20 ≤ C.R (n + 1)) (hκ : 0 < H.κs) (hε₀ : H.ε (n + 1) ≠ 0) (hε : H.ε (n + 1) ≠ ⊤)
-    (hc : (1 + H.κs) * (H.ε (n + 1)).toReal ≤ regAvgSmallConst G H.cubeTest.r C.L)
+    (hc : (1 + H.κs) * (H.ε (n + 1)).toReal ≤ regAvgUniformConst G H.cubeTest.r)
     {X : Finset (Site C.size)} {Vn : GField G (C.cellNum n)}
     (htest : H.plaquetteTestProduct n hk X Vn ≠ 0) {c : (C.s (n + 1) hk).Idx}
     (hcX : c ∈ (C.s (n + 1) hk).inner X) {p : Site (C.cellNum (n + 1)) × Fin 4 × Fin 4}
@@ -143,8 +146,8 @@ tests or with that of the regularity constant `a^v_0` of the minimisers of the c
 theorem plaqDev_stepAverage_le_of_mem_layerPlaquettes
     (hM₁ : H.cubeTest.M₁ ≤ C.L ^ H.cubeTest.eMc) (hM₂ : H.cubeTest.eMc ≤ C.eM₂)
     (hR : 7 ≤ C.R (n + 1)) (hκ : 0 < H.κs) (hε₀ : H.ε (n + 1) ≠ 0) (hε : H.ε (n + 1) ≠ ⊤)
-    (hc : (1 + H.κs) * (H.ε (n + 1)).toReal ≤ regAvgSmallConst G H.cubeTest.r C.L ∨
-      0 ≤ H.cubeTest.a₀v ∧ H.cubeTest.a₀v ≤ regAvgSmallConst G H.cubeTest.r C.L)
+    (hc : (1 + H.κs) * (H.ε (n + 1)).toReal ≤ regAvgUniformConst G H.cubeTest.r ∨
+      0 ≤ H.cubeTest.a₀v ∧ H.cubeTest.a₀v ≤ regAvgUniformConst G H.cubeTest.r)
     {ℓ : Label C n} {hLR : 27 < 8 * C.L * C.R (n + 1)} (Ω : ℓ.newRegions hk)
     {Vn : GField G (C.cellNum n)}
     (htest : H.plaquetteTestProduct n hk (ℓ.stepTestRegion Ω) Vn ≠ 0)
@@ -183,7 +186,7 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : CubeSystem}
 
 /-- **`lem:old-tests`(ii), first assertion, at numbers with `(5/4) c₈ ≤ c₂`** (Core, the proof of
 (ii), "The data"): for tests whose numbers have `M₁ ≤ M_c`, and numbers `O` of the lemma with
-`(5/4) c₈ ≤ c₂` (`regAvgSmallConst`), the data of the new sequence of every step are regular with
+`(5/4) c₈ ≤ c₂` (`regAvgUniformConst`), the data of the new sequence of every step are regular with
 the constant `ε'` on `W` (`OldTestsConstants.NewDataRegular`), wherever the data of the label with
 `V_n` are and the plaquette tests of `def:step-regions`(i) on `Ω^{∼2}_{n+1}` do not vanish.
 
@@ -196,7 +199,7 @@ so that the plaquette is at most `2 (1 + κ_s) ε_{n+1}`
 `(1 + κ_s) ε_{n+1} ≤ (5/4) c₈ ≤ c₂`), which is at most `ε'`
 (`OldTestsParams.two_mul_ε_succ_le_newDataConstant`). -/
 theorem newDataRegular_of_c₈_le (hM₁ : H.cubeTest.M₁ ≤ C.L ^ H.cubeTest.eMc)
-    (hc : 5 / 4 * O.c₈ ≤ regAvgSmallConst G H.cubeTest.r C.L) (eM₁ R₂ : ℕ) :
+    (hc : 5 / 4 * O.c₈ ≤ regAvgUniformConst G H.cubeTest.r) (eM₁ R₂ : ℕ) :
     O.NewDataRegular H eM₁ R₂ := by
   refine ⟨fun n hk ℓ σ hLR Vn V heM₁ W ε hnum htest hreg ↦ ?_⟩
   have hold := hreg.isRegularData
@@ -230,12 +233,12 @@ theorem eventually_newDataRegular (K : MinimiserConstants G r L) (hr : G.IsLogRa
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         O.NewDataRegular H K.eM₁ K.R₂ := by
-  have hc₂ := regAvgSmallConst_pos G hr.pos K.L_pos
+  have hc₂ := regAvgUniformConst_pos G hr.pos
   filter_upwards [eventually_ge_atTop K.eM₁] with eMc he
   filter_upwards [OldTestsConstants.eventually_mul_c₈_le (5 / 4) hc₂] with O hO C H hU
   refine OldTestsConstants.newDataRegular_of_c₈_le ?_ ?_ K.eM₁ K.R₂
   · exact hU.M₁_le he
-  · rwa [hU.r_eq, hU.L_eq]
+  · rwa [hU.r_eq]
 
 end MinimiserConstants
 
