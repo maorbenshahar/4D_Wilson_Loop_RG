@@ -1760,6 +1760,7 @@ public import CoreLean.WilsonLoop.Core.StageCascade
 public import CoreLean.WilsonLoop.Core.StageCascadeStep
 public import CoreLean.WilsonLoop.Core.StageCellGauge
 public import CoreLean.WilsonLoop.Core.StageChangeOfVariables
+public import CoreLean.WilsonLoop.Core.StageCoordinateField
 public import CoreLean.WilsonLoop.Core.StageCoordinateSets
 public import CoreLean.WilsonLoop.Core.StageCoordinates
 public import CoreLean.WilsonLoop.Core.StageCovariance
