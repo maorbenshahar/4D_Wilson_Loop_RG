@@ -887,6 +887,12 @@ theorem coreAttachments : True := by
   -- the first order of the action outside W_h^{~3}, up to that on all of X in the direction B'
   -- away from W_h^{~2} (`prop:wilson-local-complex`, (B1), the sum of (i), (iii)-(v))
   have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_farWeight_le
+  -- prop:wilson-local-complex, Step B, and lem:wilson-tail(5): the outer collar of the component,
+  -- uniformly in the scale.
+  have _ := @MinimiserConstants.exists_norm_wilsonCollar_sub_le_pow
+  have _ := @HasSupportMovedMinimiser.exists_norm_action_collar_sub_le
+  -- the plaquettes of `χ_in`, for the count of the inner part in (B1)(ii)
+  have _ := @Label.mem_wilsonInnerSites_of_wilsonInnerWeight_ne_zero
   trivial
 
 end CoreLean.WilsonLoop
