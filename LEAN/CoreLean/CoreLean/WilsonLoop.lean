@@ -1461,6 +1461,7 @@ public import CoreLean.WilsonLoop.Core.LumpedActionFirstOrderSum
 public import CoreLean.WilsonLoop.Core.LumpedActionPair
 public import CoreLean.WilsonLoop.Core.LumpedActionReal
 public import CoreLean.WilsonLoop.Core.LumpedActionRealFirstOrder
+public import CoreLean.WilsonLoop.Core.LumpedActionSlice
 public import CoreLean.WilsonLoop.Core.LumpedActionWeights
 public import CoreLean.WilsonLoop.Core.MarkedActivity
 public import CoreLean.WilsonLoop.Core.MarkedActivityCases
