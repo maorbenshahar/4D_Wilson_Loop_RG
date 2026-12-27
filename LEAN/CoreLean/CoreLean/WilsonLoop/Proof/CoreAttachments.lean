@@ -786,6 +786,8 @@ theorem coreAttachments : True := by
   have _ := @Label.AreSmallOld.exists_isBodyDefined_areBodyFrames
   -- the first field of the chain near the boundary of its domain (lem:boundary-field-first)
   have _ := @MinimiserConstants.IsFreeDataConstants.exists_firstField_boundary
+  -- the second field near the boundary of its domain (lem:boundary-field-second)
+  have _ := @exists_secondField_boundary
   trivial
 
 end CoreLean.WilsonLoop
