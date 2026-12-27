@@ -134,6 +134,7 @@ public import CoreLean.WilsonLoop.Core.BareSymbolsWard
 public import CoreLean.WilsonLoop.Core.BareVertexFamily
 public import CoreLean.WilsonLoop.Core.BaseNeighbourhoodSites
 public import CoreLean.WilsonLoop.Core.BasePhaseSignedPerm
+public import CoreLean.WilsonLoop.Core.BasePlaquettes
 public import CoreLean.WilsonLoop.Core.BasePointPartition
 public import CoreLean.WilsonLoop.Core.BilinearBlochSymbol
 public import CoreLean.WilsonLoop.Core.BilinearBlochSymbolApply
@@ -189,6 +190,7 @@ public import CoreLean.WilsonLoop.Core.BlocksPatches
 public import CoreLean.WilsonLoop.Core.BodyCentres
 public import CoreLean.WilsonLoop.Core.BodyConfigMove
 public import CoreLean.WilsonLoop.Core.BodyConfigRows
+public import CoreLean.WilsonLoop.Core.BodyDataNear
 public import CoreLean.WilsonLoop.Core.BodyDataRegular
 public import CoreLean.WilsonLoop.Core.BondBlocks
 public import CoreLean.WilsonLoop.Core.BondBracketBounds
