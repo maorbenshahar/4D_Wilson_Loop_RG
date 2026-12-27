@@ -267,6 +267,7 @@ public import CoreLean.WilsonLoop.Core.BoxFactorCovariance
 public import CoreLean.WilsonLoop.Core.BoxFieldLocality
 public import CoreLean.WilsonLoop.Core.BoxFluctuation
 public import CoreLean.WilsonLoop.Core.BoxFluctuationEnds
+public import CoreLean.WilsonLoop.Core.BoxFrameField
 public import CoreLean.WilsonLoop.Core.BoxFreeBonds
 public import CoreLean.WilsonLoop.Core.BoxGauge
 public import CoreLean.WilsonLoop.Core.BoxGaugeAt
