@@ -2481,6 +2481,7 @@ public import CoreLean.WilsonLoop.Core.WilsonConfigurationMoves
 public import CoreLean.WilsonLoop.Core.WilsonConfigurationsAtPair
 public import CoreLean.WilsonLoop.Core.WilsonConfigurationsTwoPairs
 public import CoreLean.WilsonLoop.Core.WilsonLocalComplex
+public import CoreLean.WilsonLoop.Core.WilsonLocalComplexBound
 public import CoreLean.WilsonLoop.Core.WilsonLocalComplexData
 public import CoreLean.WilsonLoop.Core.WilsonLocalComplexOrders
 public import CoreLean.WilsonLoop.Core.WilsonLocalComplexReal
