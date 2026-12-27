@@ -173,6 +173,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTermsSmall
 public import CoreLean.WilsonLoop.Core.ZoneRootConditions
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Linkings
 public import CoreLean.WilsonLoop.Proof.BoxPairNumbers
+public import CoreLean.WilsonLoop.Proof.ChainBackgroundPlaquettes
 public import CoreLean.WilsonLoop.Proof.ChainRealRuns
 public import CoreLean.WilsonLoop.Proof.ChainRegularRuns
 public import CoreLean.WilsonLoop.Proof.ChainRunNumbers
