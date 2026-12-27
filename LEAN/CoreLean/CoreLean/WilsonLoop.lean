@@ -403,6 +403,7 @@ public import CoreLean.WilsonLoop.Core.ChainRegular
 public import CoreLean.WilsonLoop.Core.ChainRegularGauge
 public import CoreLean.WilsonLoop.Core.ChainRegularLevel
 public import CoreLean.WilsonLoop.Core.ChainRegularPairs
+public import CoreLean.WilsonLoop.Core.ChainSecondSetting
 public import CoreLean.WilsonLoop.Core.ChainSeqOperatorsOne
 public import CoreLean.WilsonLoop.Core.ChainSequences
 public import CoreLean.WilsonLoop.Core.ChainSupports
@@ -886,6 +887,7 @@ public import CoreLean.WilsonLoop.Core.HistoryRegularOperation
 public import CoreLean.WilsonLoop.Core.HistoryRegularRelic
 public import CoreLean.WilsonLoop.Core.HistoryRegularStep
 public import CoreLean.WilsonLoop.Core.HistoryStepLayers
+public import CoreLean.WilsonLoop.Core.HoleSetting
 public import CoreLean.WilsonLoop.Core.HolomorphicFamily
 public import CoreLean.WilsonLoop.Core.HolomorphicOnPairs
 public import CoreLean.WilsonLoop.Core.HolomorphicRealSlice
