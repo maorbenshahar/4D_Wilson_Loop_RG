@@ -1827,6 +1827,7 @@ public import CoreLean.WilsonLoop.Core.StepDataMeasurability
 public import CoreLean.WilsonLoop.Core.StepDataMonoClass
 public import CoreLean.WilsonLoop.Core.StepDataRadius
 public import CoreLean.WilsonLoop.Core.StepFactorsComponent
+public import CoreLean.WilsonLoop.Core.StepFactorsConstants
 public import CoreLean.WilsonLoop.Core.StepFactorsRegular
 public import CoreLean.WilsonLoop.Core.StepFactorsTreated
 public import CoreLean.WilsonLoop.Core.StepFibre
@@ -3160,6 +3161,7 @@ public import CoreLean.WilsonLoop.Proof.SoftTestFunctionProd
 public import CoreLean.WilsonLoop.Proof.SquareProperties
 public import CoreLean.WilsonLoop.Proof.StepDensity
 public import CoreLean.WilsonLoop.Proof.StepFactor
+public import CoreLean.WilsonLoop.Proof.StepFactorNumbers
 public import CoreLean.WilsonLoop.Proof.StepNeighbourhood
 public import CoreLean.WilsonLoop.Proof.StepNumbers
 public import CoreLean.WilsonLoop.Proof.StepRemainder
