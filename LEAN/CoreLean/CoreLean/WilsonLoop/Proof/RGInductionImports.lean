@@ -138,8 +138,7 @@ public import CoreLean.WilsonLoop.Core.WilsonBasePlaquettes
 public import CoreLean.WilsonLoop.Core.WilsonTail
 public import CoreLean.WilsonLoop.Core.WilsonTailBox
 public import CoreLean.WilsonLoop.Core.WilsonTailRestriction
-public import CoreLean.WilsonLoop.Core.WilsonTermsExists
-public import CoreLean.WilsonLoop.Core.WilsonTermsNumbers
+public import CoreLean.WilsonLoop.Core.WilsonTermsOfTerm
 public import CoreLean.WilsonLoop.Core.WilsonTermsSmall
 public import CoreLean.WilsonLoop.Core.ZoneRootConditions
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Linkings
