@@ -346,6 +346,7 @@ public import CoreLean.WilsonLoop.Core.ChainCutRegular
 public import CoreLean.WilsonLoop.Core.ChainCutRegularData
 public import CoreLean.WilsonLoop.Core.ChainCutSource
 public import CoreLean.WilsonLoop.Core.ChainCutTrivial
+public import CoreLean.WilsonLoop.Core.ChainCutoffs
 public import CoreLean.WilsonLoop.Core.ChainDomains
 public import CoreLean.WilsonLoop.Core.ChainEntries
 public import CoreLean.WilsonLoop.Core.ChainFieldParameters
@@ -357,6 +358,7 @@ public import CoreLean.WilsonLoop.Core.ChainHalfDataGauge
 public import CoreLean.WilsonLoop.Core.ChainHypotheses
 public import CoreLean.WilsonLoop.Core.ChainIdentities
 public import CoreLean.WilsonLoop.Core.ChainLabelData
+public import CoreLean.WilsonLoop.Core.ChainLabelField
 public import CoreLean.WilsonLoop.Core.ChainLandauOperatorsOne
 public import CoreLean.WilsonLoop.Core.ChainLiftSource
 public import CoreLean.WilsonLoop.Core.ChainLink
