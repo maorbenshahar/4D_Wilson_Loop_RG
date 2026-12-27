@@ -175,6 +175,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTailInnerBonds
 public import CoreLean.WilsonLoop.Core.WilsonTailOuter
 public import CoreLean.WilsonLoop.Core.WilsonTailReal
 public import CoreLean.WilsonLoop.Core.WilsonTailRestriction
+public import CoreLean.WilsonLoop.Core.WilsonTailUniform
 public import CoreLean.WilsonLoop.Core.WilsonTermsOfTerm
 public import CoreLean.WilsonLoop.Core.WilsonTermsSmall
 public import CoreLean.WilsonLoop.Core.ZoneRootConditions
