@@ -861,6 +861,8 @@ theorem coreAttachments : True := by
   -- the centres of its hypotheses exist
   have _ := @HasSupportMovedMinimiser.exists_isWilsonCentreAt
   have _ := @Label.AreSmallOld.IsWilsonCentreAt.exists_isWilsonPartCentreAt
+  -- lem:wilson-tail-complex, the term with the change of the coupling
+  have _ := @Label.AreSmallOld.HasWilsonPartMoves.norm_wilsonOuterCoupling_sub_le
   -- two of its steps at a regular centre, where the proposition uses the forms at a base in the
   -- domain: (B2), and the part (B1)(iii)
   have _ := @HasSupportMovedMinimiser.exists_quadraticTail_action_sub_le
