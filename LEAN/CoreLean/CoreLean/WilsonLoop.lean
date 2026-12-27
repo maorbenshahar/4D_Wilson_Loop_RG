@@ -1434,6 +1434,7 @@ public import CoreLean.WilsonLoop.Core.OldFamilyCoefficient
 public import CoreLean.WilsonLoop.Core.OldOperationComponents
 public import CoreLean.WilsonLoop.Core.OldOperationMarks
 public import CoreLean.WilsonLoop.Core.OldRegionAction
+public import CoreLean.WilsonLoop.Core.OldRegionCollar
 public import CoreLean.WilsonLoop.Core.OldRegionFactor
 public import CoreLean.WilsonLoop.Core.OldRegionField
 public import CoreLean.WilsonLoop.Core.OldRegionFields
@@ -1774,6 +1775,7 @@ public import CoreLean.WilsonLoop.Core.SignedPermRelativeAverage
 public import CoreLean.WilsonLoop.Core.SignedPermSequenceAverages
 public import CoreLean.WilsonLoop.Core.SingleMark
 public import CoreLean.WilsonLoop.Core.SingularFactorTwist
+public import CoreLean.WilsonLoop.Core.SiteDistanceBoundary
 public import CoreLean.WilsonLoop.Core.SiteGraph
 public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 public import CoreLean.WilsonLoop.Core.SiteSets
