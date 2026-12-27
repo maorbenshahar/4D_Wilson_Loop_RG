@@ -45,6 +45,7 @@ public import CoreLean.WilsonLoop.Core.ChainRegular
 public import CoreLean.WilsonLoop.Core.ChainSecondSetting
 public import CoreLean.WilsonLoop.Core.ChainSequences
 public import CoreLean.WilsonLoop.Core.ChainThirdField
+public import CoreLean.WilsonLoop.Core.ComplexMinimiserAverages
 public import CoreLean.WilsonLoop.Core.ComplexStageData
 public import CoreLean.WilsonLoop.Core.ComponentCubes
 public import CoreLean.WilsonLoop.Core.ComponentFactor
