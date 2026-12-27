@@ -1058,6 +1058,7 @@ public import CoreLean.WilsonLoop.Core.LayerLocality
 public import CoreLean.WilsonLoop.Core.LayerMatRows
 public import CoreLean.WilsonLoop.Core.LayerPairSpace
 public import CoreLean.WilsonLoop.Core.LayerPotentials
+public import CoreLean.WilsonLoop.Core.LayerRegion
 public import CoreLean.WilsonLoop.Core.LayerRegularData
 public import CoreLean.WilsonLoop.Core.LayerRowsTranslation
 public import CoreLean.WilsonLoop.Core.LayerSchur
@@ -1665,6 +1666,7 @@ public import CoreLean.WilsonLoop.Core.RegionBounds
 public import CoreLean.WilsonLoop.Core.RegionBoxBonds
 public import CoreLean.WilsonLoop.Core.RegionCells
 public import CoreLean.WilsonLoop.Core.RegionIndicatorComponents
+public import CoreLean.WilsonLoop.Core.RegionStationaryTest
 public import CoreLean.WilsonLoop.Core.RegionsOfCubes
 public import CoreLean.WilsonLoop.Core.RegularAveragesUniform
 public import CoreLean.WilsonLoop.Core.RegularCentre
