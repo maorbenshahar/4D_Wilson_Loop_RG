@@ -87,6 +87,9 @@ public import CoreLean.WilsonLoop.Core.OldRegionField
 public import CoreLean.WilsonLoop.Core.OneLoopWindow
 public import CoreLean.WilsonLoop.Core.OperationGluing
 public import CoreLean.WilsonLoop.Core.OperationIndex
+public import CoreLean.WilsonLoop.Core.OperationTests
+public import CoreLean.WilsonLoop.Core.OperationTestsBox
+public import CoreLean.WilsonLoop.Core.OperationTestsSmall
 public import CoreLean.WilsonLoop.Core.OuterExpansion
 public import CoreLean.WilsonLoop.Core.PairData
 public import CoreLean.WilsonLoop.Core.PieceClusters
@@ -108,7 +111,6 @@ public import CoreLean.WilsonLoop.Core.SmallOldLocality
 public import CoreLean.WilsonLoop.Core.SpacePairsNear
 public import CoreLean.WilsonLoop.Core.SpaceStabilityII
 public import CoreLean.WilsonLoop.Core.SpacingsWeightedDistance
-public import CoreLean.WilsonLoop.Core.StageCoordinateField
 public import CoreLean.WilsonLoop.Core.StageCubeTests
 public import CoreLean.WilsonLoop.Core.StageEarlierTests
 public import CoreLean.WilsonLoop.Core.StepBeta
