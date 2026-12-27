@@ -900,6 +900,8 @@ theorem coreAttachments : True := by
   -- prop:lumped-real
   have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_localInner_le
   have _ := @Label.IsSmallOld.wilsonCount_bodyDomain_le
+  -- the cubes outside the inner part of a component (def:left-behind(K4)), the number ω'_T
+  have _ := @MinimiserConstants.exists_norm_wilsonBodyOuter_le
   -- the averages and the minimiser in the axial gauge at unitary data (def:average,
   -- thm:background-field)
   have _ := @Scales.IsAverageDefined.mem_unitaryGroup
