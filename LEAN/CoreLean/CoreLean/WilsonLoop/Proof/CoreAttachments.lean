@@ -787,9 +787,10 @@ theorem coreAttachments : True := by
   -- excepts
   have _ := @MinimiserConstants.eventually_exists_isStepFactorsConstants
   -- prop:wilson-terms at a general real field, whose consumer prop:lumped-real is not stated; its
-  -- condition on the block size holds for large block sizes
+  -- hypotheses on the numbers hold together, and those on the fields hold at the trivial fields
   have _ := @HasSupportMovedMinimiser.exists_wilsonTerms
-  have _ := @eventually_summationR1_le_mul_pow
+  have _ := @MinimiserConstants.eventually_exists_wilsonTermsNumbers
+  have _ := @Label.IsSmallOld.isRealFields_one_one
   have _ := @Label.IsSmallOld.wilsonTerms_split
   -- the steps of its proof: the expansion of the action at the base
   have _ := @HasSupportMovedMinimiser.exists_norm_boxShellAction_expansion_le
