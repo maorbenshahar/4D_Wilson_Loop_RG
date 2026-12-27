@@ -33,6 +33,8 @@ public import CoreLean.WilsonLoop.Core.ChainReal
 public import CoreLean.WilsonLoop.Core.ChainRegular
 public import CoreLean.WilsonLoop.Core.ChainSequences
 public import CoreLean.WilsonLoop.Core.ChainThirdField
+public import CoreLean.WilsonLoop.Core.ComparisonAverages
+public import CoreLean.WilsonLoop.Core.ComparisonLinear
 public import CoreLean.WilsonLoop.Core.ComplexComparisonExistence
 public import CoreLean.WilsonLoop.Core.ComplexStageData
 public import CoreLean.WilsonLoop.Core.ComponentCubes
