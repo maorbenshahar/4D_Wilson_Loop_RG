@@ -482,7 +482,9 @@ public import CoreLean.WilsonLoop.Core.ComparisonRate
 public import CoreLean.WilsonLoop.Core.ComparisonRegionAction
 public import CoreLean.WilsonLoop.Core.ComplexAverage
 public import CoreLean.WilsonLoop.Core.ComplexAverageGauge
+public import CoreLean.WilsonLoop.Core.ComplexAverageUnitary
 public import CoreLean.WilsonLoop.Core.ComplexAxialMinimiser
+public import CoreLean.WilsonLoop.Core.ComplexAxialMinimiserReal
 public import CoreLean.WilsonLoop.Core.ComplexComparison
 public import CoreLean.WilsonLoop.Core.ComplexComparisonAction
 public import CoreLean.WilsonLoop.Core.ComplexComparisonExistence
@@ -1155,6 +1157,7 @@ public import CoreLean.WilsonLoop.Core.LayerPairSpace
 public import CoreLean.WilsonLoop.Core.LayerPotentials
 public import CoreLean.WilsonLoop.Core.LayerRegion
 public import CoreLean.WilsonLoop.Core.LayerRegularData
+public import CoreLean.WilsonLoop.Core.LayerRowsFamily
 public import CoreLean.WilsonLoop.Core.LayerRowsTranslation
 public import CoreLean.WilsonLoop.Core.LayerSchur
 public import CoreLean.WilsonLoop.Core.LayerValues
@@ -3220,6 +3223,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.SmallFieldVolume
 public import CoreLean.WilsonLoop.GaugeGroup.SpecialUnitary
 public import CoreLean.WilsonLoop.GaugeGroup.Trace
 public import CoreLean.WilsonLoop.GaugeGroup.TraceOpNorm
+public import CoreLean.WilsonLoop.GaugeGroup.UnitaryComplexified
 public import CoreLean.WilsonLoop.GaugeGroup.UnitaryLogarithm
 public import CoreLean.WilsonLoop.GaugeGroup.UnitaryRep
 public import CoreLean.WilsonLoop.GaugeGroup.ZariskiClosure
