@@ -28,6 +28,7 @@ public import CoreLean.WilsonLoop.Core.ChainLabelData
 public import CoreLean.WilsonLoop.Core.ChainLink
 public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.ChainMinimiserSetting
+public import CoreLean.WilsonLoop.Core.ChainNewLabelBackground
 public import CoreLean.WilsonLoop.Core.ChainNumbers
 public import CoreLean.WilsonLoop.Core.ChainReal
 public import CoreLean.WilsonLoop.Core.ChainRegular

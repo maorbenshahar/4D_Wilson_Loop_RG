@@ -373,6 +373,7 @@ public import CoreLean.WilsonLoop.Core.ChainLocality
 public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.ChainMinimiserSetting
 public import CoreLean.WilsonLoop.Core.ChainNewBase
+public import CoreLean.WilsonLoop.Core.ChainNewLabelBackground
 public import CoreLean.WilsonLoop.Core.ChainNewRegularData
 public import CoreLean.WilsonLoop.Core.ChainNumbers
 public import CoreLean.WilsonLoop.Core.ChainOldActionAnalytic
