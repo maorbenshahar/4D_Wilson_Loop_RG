@@ -1340,6 +1340,7 @@ public import CoreLean.WilsonLoop.Core.MeanIntegralPotentials
 public import CoreLean.WilsonLoop.Core.MeanTransport
 public import CoreLean.WilsonLoop.Core.MeanTransportBridge
 public import CoreLean.WilsonLoop.Core.MeanTransportDilation
+public import CoreLean.WilsonLoop.Core.MeanTransportNearOne
 public import CoreLean.WilsonLoop.Core.MeanTransportTests
 public import CoreLean.WilsonLoop.Core.MeanTransportUnit
 public import CoreLean.WilsonLoop.Core.MeanTransportsAverages
@@ -1584,6 +1585,7 @@ public import CoreLean.WilsonLoop.Core.PreparatoryNumbers
 public import CoreLean.WilsonLoop.Core.PreparatoryTests
 public import CoreLean.WilsonLoop.Core.PrincipalConstraintDilation
 public import CoreLean.WilsonLoop.Core.PrincipalConstraintLocality
+public import CoreLean.WilsonLoop.Core.PrincipalConstraintNearOne
 public import CoreLean.WilsonLoop.Core.PrincipalConstraintTranslation
 public import CoreLean.WilsonLoop.Core.PropagatorNumbers
 public import CoreLean.WilsonLoop.Core.PseudoInverseFibreSymbol
