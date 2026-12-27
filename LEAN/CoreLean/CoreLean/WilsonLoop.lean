@@ -928,6 +928,7 @@ public import CoreLean.WilsonLoop.Core.JacobianTermHolomorphy
 public import CoreLean.WilsonLoop.Core.KernelSymbol
 public import CoreLean.WilsonLoop.Core.L1Dist
 public import CoreLean.WilsonLoop.Core.Label
+public import CoreLean.WilsonLoop.Core.LabelActionStationary
 public import CoreLean.WilsonLoop.Core.LabelBackground
 public import CoreLean.WilsonLoop.Core.LabelBackgroundLocality
 public import CoreLean.WilsonLoop.Core.LabelBlocks
@@ -940,6 +941,7 @@ public import CoreLean.WilsonLoop.Core.LabelComponents
 public import CoreLean.WilsonLoop.Core.LabelCutoff
 public import CoreLean.WilsonLoop.Core.LabelDataAtPair
 public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair
+public import CoreLean.WilsonLoop.Core.LabelDataAverages
 public import CoreLean.WilsonLoop.Core.LabelDataBackground
 public import CoreLean.WilsonLoop.Core.LabelDataCentre
 public import CoreLean.WilsonLoop.Core.LabelDataComplex
@@ -2313,6 +2315,7 @@ public import CoreLean.WilsonLoop.Core.WilsonLocalComplexData
 public import CoreLean.WilsonLoop.Core.WilsonLocalComplexOrders
 public import CoreLean.WilsonLoop.Core.WilsonLocalComplexReal
 public import CoreLean.WilsonLoop.Core.WilsonLocalComplexRows
+public import CoreLean.WilsonLoop.Core.WilsonLocalComplexStationary
 public import CoreLean.WilsonLoop.Core.WilsonPart
 public import CoreLean.WilsonLoop.Core.WilsonPartReal
 public import CoreLean.WilsonLoop.Core.WilsonTail
