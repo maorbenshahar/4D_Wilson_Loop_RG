@@ -780,18 +780,11 @@ theorem coreAttachments : True := by
   -- and by lem:label-data-real(i) at the real pairs
   have _ := @MinimiserConstants.IsOperationTestsConstants.isRegularData_labelSeqOn
   have _ := @HasSupportMovedMinimiser.exists_isRegularData_labelSeqOn
-  -- Core prop:wilson-local-complex applies lem:holomorphic-estimates(v) twice in Step B,
-  -- to the action difference in (B0) and to the first order in the fields in (B1)(ii).
-  have _ := @norm_le_of_real_bonds.{0, 0}
   -- the tests of the box imply the last tests (prop:last-tests), whose conditions hold at small
   -- couplings (lem:last-tests-conditions)
   have _ := @MinimiserConstants.eventually_exists_isLastTestsConstants
   have _ := @MinimiserConstants.IsLastTestsConstants.exists_cascadeFunction_eq_one
-  -- on `T^r_0` and `𝐁_0` the reference field of the box at a pair, at the centre, is `V_0`
-  have _ := @Label.IsBoxPairCentreAt.boxPairReferenceAt_eq_boxReferenceData
-  -- the last stage against the background of the box away from the old region (prop:last-tests,
-  -- eq:wilson-base-plaquettes)
-  have _ := @HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_zero_le
+  -- the plaquettes of the background of the box (eq:wilson-base-plaquettes)
   have _ := @Label.DenominatorHyp.plaqDev_boxMinimiserAt_le
   -- the Wilson part of a component (def:wilson-part): what it reads, and its value at the new
   -- background at the terms of the runs (lem:wilson-part)
@@ -861,83 +854,18 @@ theorem coreAttachments : True := by
   have _ := @AdmissibleConstants.exists_wilsonTermsBound_le
   -- the bound (P2) of its proof, which the proof here does not use
   have _ := @norm_fderiv_actionTerm_expMul_le_of_small
-  -- prop:wilson-local-complex, Step 0: the plaquettes of the real configurations of the stages near
-  -- the old region; the proposition, for prop:component-integral-complex, is not stated yet
-  have _ := @HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_le
-  have _ := @Label.boxHalfTest_le_half_of_softChi_ne_zero
-  -- prop:wilson-local-complex, Step 1: the comparison at complex data (prop:comparison)
-  have _ := @MinimiserConstants.IsMinimalOrbit.exists_isComplexComparisonMove
-  -- the second line of eq:comparison, for the rows of the averages of this Step
-  have _ := @HasComparisonBounds.size_le_of_rowGrowthLE
-  have _ := @HasComparisonBounds.norm_gauge_sub_one_le_of_rowGrowthLE
-  have _ := @DomainSeq.rowGrowthLE_of_le_spacing
+  -- prop:wilson-local-complex, for prop:component-integral-complex, and the size of its bound `η_c`
+  have _ := @HasSupportMovedMinimiser.exists_norm_localWilsonFamily_sub_le
+  have _ := @AdmissibleConstants.exists_wilsonComplexBound_le
   -- lem:wilson-configurations, whose consumer lem:wilson-tail-complex is not stated yet
   have _ := @MinimiserConstants.eventually_exists_wilsonMoveNumbers
   -- the centres of its hypotheses exist
   have _ := @HasSupportMovedMinimiser.exists_isWilsonCentreAt
   have _ := @Label.AreSmallOld.IsWilsonCentreAt.exists_isWilsonPartCentreAt
-  -- the configurations of the stages at zero coordinates are the minimiser of the last stage
-  have _ := @HasSupportMovedMinimiser.exists_pairLabelConfig_zero_eq
-  -- the data of the stages at the averages `e^{i𝔠}V` against those at `V`
-  have _ := @HasSupportMovedMinimiser.exists_labelDataFamily_eq
-  -- the averages of a form on the bonds which cross a face, and the weight of the correction fields
-  have _ := @SequenceOperators.Qseq_eq_zero_of_crosses
-  have _ := @SequenceOperators.Qt_faceWeight
-  -- the correction of a linearised average at one bond, and the derivative of the action along it
-  have _ := @SequenceOperators.exists_isFaceCorrection
-  have _ := @SequenceOperators.IsFaceCorrection.average_eq_zero
-  have _ := @SequenceOperators.IsFaceCorrection.norm_fderiv_plaquetteActionOn_le
-  -- Step A of prop:wilson-local-complex: the first variation of a part of the action of a
-  -- stationary field, by the plaquettes away from the part
-  have _ := @RetainedVariational.exists_norm_fderiv_plaquetteActionOn_le_of_critical_of_cut
-  -- Step A of prop:wilson-local-complex: the averages and the bound of the linearised move
-  have _ := @RetainedVariational.exists_Qseq_fderiv_eq_zero
-  have _ := @RetainedVariational.IsSupportedComparisonOn.isPlaquetteFormBound_fderiv
-  have _ := @RetainedVariational.IsSupportedComparisonOn.fderiv_mem_lie
-  -- Step A of prop:wilson-local-complex: the action along the moves, to the first order in the rows
-  have _ := @RetainedVariational.IsSupportedComparisonOn.norm_plaquetteActionOn_sub_le
-  have _ := @RetainedVariational.IsSupportedComparisonOn.norm_plaquetteActionOn_sub_fderiv_le
-  -- Step A of prop:wilson-local-complex: the first variation of the plaquettes which meet a region
-  have _ := @RetainedVariational.exists_norm_fderiv_plaquetteActionOn_meetWeight_le
-  -- Step A of prop:wilson-local-complex at one stage: the action of the plaquettes which meet a
-  -- region where the complex rows vanish
-  have _ := @MinimiserConstants.IsMinimalOrbit.exists_norm_plaquetteActionOn_meetWeight_sub_le
-  -- Step A of prop:wilson-local-complex at one stage: the action of the plaquettes in a
-  -- neighbourhood of the region
-  have _ := @MinimiserConstants.IsMinimalOrbit.exists_norm_plaquetteActionOn_one_sub_le
-  -- the first stage of the label near the old region: its layers, and the bonds far from it
-  -- (Step A of prop:wilson-local-complex)
-  have _ := @Label.IsSmallOld.eq_oldOrder_of_mem_layerBonds_stageLocalSeq_zero
-  have _ := @Label.IsSmallOld.card_oldCollarBonds_le
-  have _ := @Label.IsSmallOld.exists_distance_sum_exp_le
-  -- prop:wilson-local-complex, Step A at the label: the action in W_h^{~3} at complex data
-  -- which vanish near the old region
-  have _ := @HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_oldNbhd_sub_le
-  -- prop:wilson-local-complex, Step A: the action in W_h^{~3} with the coupling function
-  have _ := @HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_oldNbhd_weight_sub_le
-  -- prop:wilson-local-complex, Step 1: the first stage at the averages e^{ic}V is a move of the
-  -- one at V, with the rows of IsFirstStageMove
-  have _ := @HasSupportMovedMinimiser.exists_isFirstStageMove
-  -- prop:wilson-local-complex, Step A: the action in W_h^{~3} at e^{ic}V and at V
-  have _ := @HasSupportMovedMinimiser.exists_norm_action_labelConfigFamily_sub_le
-  -- prop:wilson-local-complex, Step A: the action of the background of the box in W_h^{~3}
-  have _ := @HasSupportMovedMinimiser.exists_norm_action_pairBoxConfig_sub_le
-  -- the lumped action on the polydisc of the data, and its part of the order at least two
-  -- (`prop:wilson-local-complex`, (B2))
+  -- two of its steps at a regular centre, where the proposition uses the forms at a base in the
+  -- domain: (B2), and the part (B1)(iii)
   have _ := @HasSupportMovedMinimiser.exists_quadraticTail_action_sub_le
-  -- the first order of the action on X in the fields of the stages vanishes, at every average
-  -- (`prop:wilson-local-complex`, (B1)(i))
-  have _ := @HasSupportMovedMinimiser.exists_hasFDerivAt_lumpedAction_stage
-  -- the first order of the action in B' near W_h^{~2} on the plaquettes outside W_h^{~3}, and in
-  -- B' away from it and B_j on those inside (`prop:wilson-local-complex`, (B1)(iii), (iv))
   have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_box_le
-  have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_oldNbhd_le
-  -- the first order of the action with the weights g_n^{-2}, e(p) of the plaquettes inside and
-  -- outside W_h^{~3} (`prop:wilson-local-complex`, (B1)(iii)-(v))
-  have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_weight_le
-  -- the first order of the action outside W_h^{~3}, up to that on all of X in the direction B'
-  -- away from W_h^{~2} (`prop:wilson-local-complex`, (B1), the sum of (i), (iii)-(v))
-  have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_farWeight_le
   -- the second field near the boundary of its domain (lem:boundary-field-second)
   have _ := @exists_secondField_boundary
   -- the third field near the boundary of its domain (lem:boundary-field-third)
@@ -959,20 +887,16 @@ theorem coreAttachments : True := by
   -- (prop:first-configuration, prop:second-configuration)
   have _ := @Label.AreSmallOld.IsFirstConfig.gauge_mem_complexified
   have _ := @Label.AreSmallOld.IsSecondConfig.gauge_mem_complexified
-  -- prop:wilson-local-complex, Step B, and lem:wilson-tail(5): the outer collar of the component,
-  -- uniformly in the scale.
+  -- lem:wilson-tail(5): the outer collar of the component, uniformly in the scale
   have _ := @MinimiserConstants.exists_norm_wilsonCollar_sub_le_pow
-  have _ := @HasSupportMovedMinimiser.exists_norm_action_collar_sub_le
   -- the counts of the sites of a component in the units of the localised layers are not bounded in
   -- the order `n` (`lem:wilson-tail`, `cor:label-data-orders`), for which the collar is separate
   have _ := @Label.IsSmallOld.pow_three_le_wilsonCount
   have _ := @Label.IsSmallOld.exists_forall_lt_scaledSiteCount
   -- lem:wilson-tail for the local part with the inner coupling, with a bound uniform in `n`, for
-  -- prop:wilson-local-complex and prop:lumped-real
+  -- prop:lumped-real
   have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_localInner_le
   have _ := @Label.IsSmallOld.wilsonCount_bodyDomain_le
-  -- the plaquettes of `χ_in`, for the count of the inner part in (B1)(ii)
-  have _ := @Label.mem_wilsonInnerSites_of_wilsonInnerWeight_ne_zero
   trivial
 
 end CoreLean.WilsonLoop
