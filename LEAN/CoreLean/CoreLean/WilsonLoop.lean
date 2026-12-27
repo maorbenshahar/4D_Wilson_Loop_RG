@@ -412,6 +412,7 @@ public import CoreLean.WilsonLoop.Core.CoarseLevelBlocks
 public import CoreLean.WilsonLoop.Core.CoarsePlaneWave
 public import CoreLean.WilsonLoop.Core.CoarseVertexBounds
 public import CoreLean.WilsonLoop.Core.Collar
+public import CoreLean.WilsonLoop.Core.CollarLayers
 public import CoreLean.WilsonLoop.Core.CollectedFamily
 public import CoreLean.WilsonLoop.Core.CollectedTerms
 public import CoreLean.WilsonLoop.Core.Collection
