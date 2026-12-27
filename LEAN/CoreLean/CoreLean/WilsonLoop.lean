@@ -2485,6 +2485,7 @@ public import CoreLean.WilsonLoop.Core.WilsonPartNumbers
 public import CoreLean.WilsonLoop.Core.WilsonPartReal
 public import CoreLean.WilsonLoop.Core.WilsonTail
 public import CoreLean.WilsonLoop.Core.WilsonTailAtBody
+public import CoreLean.WilsonLoop.Core.WilsonTailAtCentre
 public import CoreLean.WilsonLoop.Core.WilsonTailAtData
 public import CoreLean.WilsonLoop.Core.WilsonTailAtMinimisers
 public import CoreLean.WilsonLoop.Core.WilsonTailAtNewBackground
