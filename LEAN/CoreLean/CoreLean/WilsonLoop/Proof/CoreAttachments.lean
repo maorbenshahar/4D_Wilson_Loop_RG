@@ -786,6 +786,9 @@ theorem coreAttachments : True := by
   -- `W_h^{∼1}` are one or functions of the outer variable, but for those which prop:preparatory
   -- excepts
   have _ := @MinimiserConstants.eventually_exists_isStepFactorsConstants
+  -- the steps of the proof of prop:wilson-terms: the expansion of the action of a moved plaquette
+  have _ := @norm_plaquetteActionOn_expMul_sub_le
+  have _ := @norm_fderiv_actionTerm_expMul_le_of_small
   trivial
 
 end CoreLean.WilsonLoop
