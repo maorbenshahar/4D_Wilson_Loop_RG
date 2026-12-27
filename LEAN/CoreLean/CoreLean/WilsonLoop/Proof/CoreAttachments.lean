@@ -746,10 +746,14 @@ theorem coreAttachments : True := by
   have _ := @PreCouplingConstants.exists_eventually_exists_isWLRun_hasWilsonPartTerms
   -- the fields with parameters of the chain (def:chain-fields), for the dependence of the Wilson
   -- part on the pair through the forms (lem:wilson-part)
-  have _ := @DomainSeq.cubeField_eq
-  have _ := @DomainSeq.cubeSourceField_eq
+  have _ := @DomainSeq.paramCubeField_eq
+  have _ := @DomainSeq.paramCubeSourceField_eq
+  have _ := @Label.IsChainParameters.fieldCubes₃_subset
   have _ := @Label.IsChainParameters.fieldCubes₂_subset
+  have _ := @Label.IsChainParameters.fieldCubes₁_subset
   have _ := @LocalisationWalkConstants.SuppliesFamilies.exists_reblock
+  -- the representative `F^d` of the box, for the data `𝖥^Λ` of the first field (def:chain-fields)
+  have _ := @CubeTestParams.IsBoxPairCentre.exists_boxPairMatchedField_eq
   trivial
 
 end CoreLean.WilsonLoop
