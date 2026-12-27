@@ -46,6 +46,7 @@ public import CoreLean.WilsonLoop.Core.CriticalExpansion
 public import CoreLean.WilsonLoop.Core.CrossingBonds
 public import CoreLean.WilsonLoop.Core.CubeComparison
 public import CoreLean.WilsonLoop.Core.CutSource
+public import CoreLean.WilsonLoop.Core.CutStationaryTest
 public import CoreLean.WilsonLoop.Core.DeepMembership
 public import CoreLean.WilsonLoop.Core.DeepMembershipFamilies
 public import CoreLean.WilsonLoop.Core.DensitySeedFamilies
@@ -123,6 +124,7 @@ public import CoreLean.WilsonLoop.Core.SpaceStabilityII
 public import CoreLean.WilsonLoop.Core.SpacingsWeightedDistance
 public import CoreLean.WilsonLoop.Core.StageCubeTests
 public import CoreLean.WilsonLoop.Core.StageEarlierTests
+public import CoreLean.WilsonLoop.Core.StationaryTest
 public import CoreLean.WilsonLoop.Core.StepBeta
 public import CoreLean.WilsonLoop.Core.StepConstantLocality
 public import CoreLean.WilsonLoop.Core.StepFluctIntegrable
