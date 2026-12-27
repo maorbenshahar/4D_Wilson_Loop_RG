@@ -844,6 +844,8 @@ theorem coreAttachments : True := by
   have _ := @Label.AreSmallOld.IsFirstConfig.weightedUnitNorm_le
   -- the transformations into the axial gauge (lem:collar-flow, prop:second-configuration)
   have _ := @CoreLean.WilsonLoop.LocalisedSetting.exists_norm_gauge_sub_one_le
+  -- the outer bonds of the second link (prop:second-configuration)
+  have _ := @CoreLean.WilsonLoop.Label.AreSmallOld.exists_gaugedMove_eq_gauge_of_mem_boundaryBonds
   trivial
 
 end CoreLean.WilsonLoop
