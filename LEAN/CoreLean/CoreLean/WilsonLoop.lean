@@ -2484,6 +2484,7 @@ public import CoreLean.WilsonLoop.Core.WilsonPartMoves
 public import CoreLean.WilsonLoop.Core.WilsonPartNumbers
 public import CoreLean.WilsonLoop.Core.WilsonPartReal
 public import CoreLean.WilsonLoop.Core.WilsonTail
+public import CoreLean.WilsonLoop.Core.WilsonTailAgree
 public import CoreLean.WilsonLoop.Core.WilsonTailAtBody
 public import CoreLean.WilsonLoop.Core.WilsonTailAtCentre
 public import CoreLean.WilsonLoop.Core.WilsonTailAtData
@@ -2502,6 +2503,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTailFree
 public import CoreLean.WilsonLoop.Core.WilsonTailInner
 public import CoreLean.WilsonLoop.Core.WilsonTailInnerBonds
 public import CoreLean.WilsonLoop.Core.WilsonTailOuter
+public import CoreLean.WilsonLoop.Core.WilsonTailPairData
 public import CoreLean.WilsonLoop.Core.WilsonTailReal
 public import CoreLean.WilsonLoop.Core.WilsonTailRealPoints
 public import CoreLean.WilsonLoop.Core.WilsonTailRestriction
