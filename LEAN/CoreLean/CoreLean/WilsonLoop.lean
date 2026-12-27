@@ -1622,6 +1622,7 @@ public import CoreLean.WilsonLoop.Core.ReachPotentials
 public import CoreLean.WilsonLoop.Core.RealForms
 public import CoreLean.WilsonLoop.Core.RealLandauPair
 public import CoreLean.WilsonLoop.Core.RealNearTrivial
+public import CoreLean.WilsonLoop.Core.RealNearTrivialMove
 public import CoreLean.WilsonLoop.Core.RealRegimeGauge
 public import CoreLean.WilsonLoop.Core.RealUnitAverage
 public import CoreLean.WilsonLoop.Core.ReblockBlockInverse
