@@ -1,8 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ActionGradientDecay
 public import CoreLean.WilsonLoop.Core.AverageChainRule
-public import CoreLean.WilsonLoop.Core.BoxActionCriticalLabel
 public import CoreLean.WilsonLoop.Core.BoxDenominatorExtension
 public import CoreLean.WilsonLoop.Core.BoxGaugeAt
 public import CoreLean.WilsonLoop.Core.BoxGaugeCovariance
@@ -12,6 +10,7 @@ public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
 public import CoreLean.WilsonLoop.Core.BoxPairLabel
 public import CoreLean.WilsonLoop.Core.BoxPairNear
 public import CoreLean.WilsonLoop.Core.BoxPlaquettes
+public import CoreLean.WilsonLoop.Core.BoxShellActionGradient
 public import CoreLean.WilsonLoop.Core.CascadeComponents
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.ChainBoxRegularData
