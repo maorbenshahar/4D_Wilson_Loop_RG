@@ -3000,6 +3000,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Units
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.UnitsConj
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.UnitsNearOne
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.PSeries
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.PowerBounds
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Complex.LogNearOne
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Complex.LogOfExp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Exp
