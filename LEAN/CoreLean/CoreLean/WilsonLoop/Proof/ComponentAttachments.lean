@@ -707,6 +707,8 @@ theorem componentAttachments : True := by
   -- The map 𝓛₂ and the defect D_X𝓛 - 𝓛₂D_{M(X)}, which is covariant.
   have _ := @MultiscaleAverages.bijective_blockSite
   have _ := @MultiscaleAverages.liftCurlDefect_gauge_apply
+  -- The lift estimate of the lemma, one scale: ‖D_X𝓛 - 𝓛₂D_{M(X)}‖ ≤ Crt/R².
+  have _ := @MultiscaleAverages.exists_norm_liftCurlDefect_le_of_isNearConstantOn
   trivial
 
 end CoreLean.WilsonLoop
