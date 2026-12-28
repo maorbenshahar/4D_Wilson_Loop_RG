@@ -899,6 +899,7 @@ public import CoreLean.WilsonLoop.Core.FinerField
 public import CoreLean.WilsonLoop.Core.FinerGauge
 public import CoreLean.WilsonLoop.Core.FinerGeometry
 public import CoreLean.WilsonLoop.Core.FinerMove
+public import CoreLean.WilsonLoop.Core.FinerMoves
 public import CoreLean.WilsonLoop.Core.FinerNumbers
 public import CoreLean.WilsonLoop.Core.FinerPotentials
 public import CoreLean.WilsonLoop.Core.FinerSecondOrder

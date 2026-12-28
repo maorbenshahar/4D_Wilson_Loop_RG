@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.FinerBackground
+public import CoreLean.WilsonLoop.Core.FinerMoves
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
 
 /-!
@@ -588,9 +588,9 @@ theorem coreAttachments : True := by
   have _ := @DomainSeq.linkMinimiser_zero
   -- The bound at a regular background in the proof of thm:inductive(iii).
   have _ := @TrivTerm.finer_background
-  -- prop:finer-moves uses the coordinates of the successive moves at the trivial pair
-  have _ := @several_fields.{0}
-  have _ := @moves_coordinates.{0}
+  -- prop:finer-moves supplies the derivative estimate along the cut-off field
+  -- in prop:r-constituents.
+  have _ := @TrivTerm.finer_moves_affine.{0, 0}
   -- the chain at a pair, the component integral and the real points of the pairs
   have _ := componentAttachments
   trivial
