@@ -507,6 +507,11 @@ theorem componentAttachments : True := by
   -- field and the source, and there are families of the chain with the numerical hypotheses; for
   -- the transformation `1` the frame is the pair itself
   have _ := @Label.AreSmallOld.isRealThirdField_of_mem_regularFields
+  -- the constraint field of the third field at a real pair (eq:third-constraint) is at most the
+  -- distance of the data of the label from the averages of this gauge field
+  -- (lem:landau-constraint(ii)); what is left is this distance
+  have _ := @Label.exists_thirdFieldRows_le
+  have _ := @Label.isNearAverages_one
   have _ := @ArgumentNumbers.exists_chainFamilies_admitsSmallArguments
   have _ := @PairFrame.ofPairGauge_one
   have _ := @ArgumentNumbers.exists_supplies
