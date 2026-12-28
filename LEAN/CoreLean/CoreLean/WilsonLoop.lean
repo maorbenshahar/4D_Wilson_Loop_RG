@@ -2518,6 +2518,7 @@ public import CoreLean.WilsonLoop.Core.TreatedCoupling
 public import CoreLean.WilsonLoop.Core.TreatedLabelLocality
 public import CoreLean.WilsonLoop.Core.TreatedMeasure
 public import CoreLean.WilsonLoop.Core.TreatedMeasureLocality
+public import CoreLean.WilsonLoop.Core.TreatedMeasureMass
 public import CoreLean.WilsonLoop.Core.TrivialBackgroundField
 public import CoreLean.WilsonLoop.Core.TrivialCoordinates
 public import CoreLean.WilsonLoop.Core.TrivialFieldTests
@@ -3132,6 +3133,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.LogDeterminant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.NormSq
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.ParametricIntegral
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.PiNormSq
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Splitting
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.InvSqrt
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.Base
@@ -3342,6 +3344,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.PiLp
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.PiSMul
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.QuasiMeasurePreserving
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.OpenPos
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Prod
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdAE
