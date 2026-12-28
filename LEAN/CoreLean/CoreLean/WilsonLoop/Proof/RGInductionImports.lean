@@ -56,6 +56,7 @@ public import CoreLean.WilsonLoop.Core.ChainCentreNumbers
 public import CoreLean.WilsonLoop.Core.ChainCentreReference
 public import CoreLean.WilsonLoop.Core.ChainCentres
 public import CoreLean.WilsonLoop.Core.ChainCutTrivial
+public import CoreLean.WilsonLoop.Core.ChainCutoffBounds
 public import CoreLean.WilsonLoop.Core.ChainDomains
 public import CoreLean.WilsonLoop.Core.ChainEntries
 public import CoreLean.WilsonLoop.Core.ChainFieldDecay
@@ -247,6 +248,7 @@ public import CoreLean.WilsonLoop.Core.SecondPairSourceFrame
 public import CoreLean.WilsonLoop.Core.RotatedFamilies
 public import CoreLean.WilsonLoop.Core.RotatedPair
 public import CoreLean.WilsonLoop.Core.RotationTwist
+public import CoreLean.WilsonLoop.Core.SecondPairTrivial
 public import CoreLean.WilsonLoop.Core.SeedData
 public import CoreLean.WilsonLoop.Core.SeedExponentiation
 public import CoreLean.WilsonLoop.Core.SiteCutoff

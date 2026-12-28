@@ -694,6 +694,11 @@ theorem componentAttachments : True := by
   -- The pair of the third field is the transform of the pair of the frame by 𝗄₂.
   have _ := @Label.AreSmallOld.secondGauge_eq_secondFrameGauge
   have _ := @Label.AreSmallOld.IsSecondPairFrame.isSourceFrame
+  -- The functions θ, θ₁ of def:chain-fields: values in [0, 1] and a_h‖∂θ‖ ≤ 1 for M_c large; and
+  -- the suppositions of the lemma at the trivial pair.
+  have _ := @Label.chainCutoff_mem_Icc
+  have _ := @Label.exists_le_eMc_abs_chainCutoff_sub_le
+  have _ := @Label.exists_isCutSourceData_isSourceFrame_one
   trivial
 
 end CoreLean.WilsonLoop
