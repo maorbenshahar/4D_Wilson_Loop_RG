@@ -392,6 +392,7 @@ public import CoreLean.WilsonLoop.Core.CellCentreDistance
 public import CoreLean.WilsonLoop.Core.CellEnergy
 public import CoreLean.WilsonLoop.Core.CellNorms
 public import CoreLean.WilsonLoop.Core.CellReindex
+public import CoreLean.WilsonLoop.Core.CellSumBounds
 public import CoreLean.WilsonLoop.Core.CellsOn
 public import CoreLean.WilsonLoop.Core.CentralBondAverage
 public import CoreLean.WilsonLoop.Core.CentralBondClose
@@ -906,6 +907,7 @@ public import CoreLean.WilsonLoop.Core.FinerSecondOrder
 public import CoreLean.WilsonLoop.Core.FinerSum
 public import CoreLean.WilsonLoop.Core.FinerTerm
 public import CoreLean.WilsonLoop.Core.FirstFixedPoint
+public import CoreLean.WilsonLoop.Core.FirstLayerAction
 public import CoreLean.WilsonLoop.Core.FirstOrderRealPair
 public import CoreLean.WilsonLoop.Core.FirstStepLayer
 public import CoreLean.WilsonLoop.Core.FirstStepRegular
