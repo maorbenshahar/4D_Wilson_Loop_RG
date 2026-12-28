@@ -33,8 +33,9 @@ this condition is derived, block by block, from the smallness of the move.
   `def:gauged-move` makes the moved configuration axial on a block, and is close to `1` there.
 * `CoreLean.WilsonLoop.LocalisedSetting.isAxialGauge_of_chainStep`: a field in the axial gauge of a
   sequence is in that of the localised sequence.
-* `CoreLean.WilsonLoop.LocalisedSetting.exists_norm_gauge_sub_one_le`: the bound for the base of
-  `lem:collar-flow`.
+* `CoreLean.WilsonLoop.LocalisedSetting.exists_norm_gauge_sub_one_le_of_block`: the bound for the
+  base of `lem:collar-flow` on a block, by the size of the form there;
+  `CoreLean.WilsonLoop.LocalisedSetting.exists_norm_gauge_sub_one_le`: by the constant of the base.
 
 ## References
 
@@ -348,16 +349,17 @@ theorem isAxialGauge_of_chainStep {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {h
   refine hax z (𝔖.Y_subset_X (hΩ hz)) m (hm.trans_le ((𝔖.D.toDomSeq.mem_iff z _).1 ?_))
   exact 𝔖.D.mem_toDomSeq_Ω.2 (𝔖.Ω_subset _ (𝔖.D'.mem_toDomSeq_Ω.1 (𝔖.D'.toDomSeq.mem_sc z)))
 
-/-- **The transformation of the base of `lem:collar-flow` is close to `1`** (Core, the proof of
-`prop:second-configuration`; `lem:gauged-bound`): there are `c > 0` and `K > 0`, depending on `G`,
-`r` and `L` only, such that for a reference field `U` with a constant `t ≤ c` which is in the axial
-gauge of the given sequence, at a centre with a small polydisc and for a base `W₀ = e^{ia₀𝐒₀}U =
-U_{Y'}(𝖵_{W₀})^{g₀}` with the constant `τ₀ ≤ c`, `‖g₀ - 1‖ ≤ K τ₀` and `‖g₀⁻¹ - 1‖ ≤ K τ₀` on `Y'`.
+/-- **The transformation of the base of `lem:collar-flow` is close to `1` on a block** (Core
+`eq:frame-base`, `lem:minimiser-function`(iii); `lem:gauged-bound`): there are `c > 0` and `K > 0`,
+depending on `G`, `r` and `L` only, such that for a reference field `U` with a constant `t ≤ c`
+which is in the axial gauge of the given sequence, at a centre with a small polydisc and for a base
+`W₀ = e^{ia₀𝐒₀}U = U_{Y'}(𝖵_{W₀})^{g₀}`, `‖g₀ - 1‖ ≤ K m` and `‖g₀⁻¹ - 1‖ ≤ K m` on every block on
+which `b‖𝐒₀‖ ≤ m`, `m ≤ c`.  The constant `τ₀` of the base does not enter.
 
 `U` is in the axial gauge of the localised sequence as well, `Ω'_i ⊆ Ω_i`, and so is
 `U_{Y'}(𝖵_{W₀})`: on a block, `g₀⁻¹` is the transformation of the small move `W₀` of `U` into the
 axial gauge which is `1` at the point of the determining set. -/
-theorem exists_norm_gauge_sub_one_le (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
+theorem exists_norm_gauge_sub_one_le_of_block (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ c K : ℝ, 0 < c ∧ 0 < K ∧ ∀ {S : Scales}, S.L = L → ∀ {e e' : ℕ} {he : e ≤ S.mT}
       {he' : e' ≤ S.mT} {R R' : ℕ} [NeZero R'] (𝔖 : LocalisedSetting he R he' R')
       (ν : FlowNumbers) (B₃ : ℝ),
@@ -367,15 +369,18 @@ theorem exists_norm_gauge_sub_one_le (hr : G.IsLogRadius r) (hG : G.LieInput) (L
       (∀ x ∈ 𝔖.X, ∀ m < 𝔖.D.toDomSeq.sc x,
         (TransportRule.mean S hr hG).chainStep hr (U.extend 1) m x = 1) →
       𝔖.IsReferenceCentre hr hG ν U Z → 0 ≤ Z.bound → Z.bound * Z.radius ≤ c →
-      𝔖.IsFlowBase hG ν U Z τ₀ B → τ₀ ≤ c → ∀ x ∈ 𝔖.Y,
-        ‖(B.gauge x : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ K * τ₀ ∧
+      𝔖.IsFlowBase hG ν U Z τ₀ B → ∀ x ∈ 𝔖.Y, ∀ m ≤ c,
+      (∀ z ∈ 𝔖.Y, bc 𝔖.D'.toDomSeq z = bc 𝔖.D'.toDomSeq x →
+        𝔖.D'.spacingAt z * ‖fun μ ↦ B.form μ z‖ ≤ m) →
+        ‖(B.gauge x : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ K * m ∧
           ‖(((B.gauge x)⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤
-            K * τ₀ := by
+            K * m := by
   obtain ⟨ρ, K, hρ, hK, h⟩ := DomainSeq.exists_axialOnBlock_gaugedMove_and_norm_le G L
   rcases Nat.eq_zero_or_pos L with rfl | hL
   · exact ⟨1, 1, one_pos, one_pos, fun {S} hS ↦ absurd S.L_pos (by omega)⟩
   refine ⟨min ρ (regAvgSmallConst G r L), K, lt_min hρ (regAvgSmallConst_pos G hr.pos hL), hK, ?_⟩
-  intro S hS e e' he he' R R' _ 𝔖 ν B₃ H hW ha₀ ha U Z t τ₀ B hU ht htc hax hZ hB₆ hBρ hB hτ x hx
+  intro S hS e e' he he' R R' _ 𝔖 ν B₃ H hW ha₀ ha U Z t τ₀ B hU ht htc hax hZ hB₆ hBρ hB x hx m hτ
+    hm
   subst hS
   rw [le_min_iff] at ha htc hBρ hτ
   have hΩ := hW.Ω_one_subset
@@ -396,8 +401,11 @@ theorem exists_norm_gauge_sub_one_le (hr : G.IsLogRadius r) (hG : G.LieInput) (L
     exact (key _ (𝔖.D'.toDomSeq.sc_le x) hs).symm.subset.trans
       (DomainSeq.isBlockUnion_of_Ω_one_subset hΩ x hx)
   -- the point of the determining set
+  have hbcT (z) (hz : z ∈ T) :
+      bc 𝔖.D'.toDomSeq z = (S.cells p.val.1 p.2.1).centre (𝔖.D'.bptSite p) := by
+    rw [bc, 𝔖.D'.toDomSeq_L, hsc z hz, ← S.centre_cubeOf_cells _ p.2.1, CubeGrid.mem_sites.1 hz]
   have hbc : bc 𝔖.D'.toDomSeq x ∈ T := by
-    rw [bc, 𝔖.D'.toDomSeq_L, hs, ← S.centre_cubeOf_cells _ p.2.1, CubeGrid.mem_sites.1 hxp]
+    rw [hbcT x hxp]
     exact CubeGrid.mem_sites.2 (CubeGrid.cubeOf_centre _)
   -- the bounds on the block
   have hUp (q) (hq : q ∈ plaquettesIn T) :
@@ -425,20 +433,20 @@ theorem exists_norm_gauge_sub_one_le (hr : G.IsLogRadius r) (hG : G.LieInput) (L
     (hZ.toIsRegularCentre.axialOnBlock H hΩ ha₀ ha.2 hTY)).1
   -- the base is a small move of the reference field
   have hS := hB.isBaseRep
-  have hτ₀ : 0 ≤ τ₀ := (unitNorm_nonneg (S.spacing_pos _).le).trans (hS.unitNorm_le x hx)
-  have key := (h rfl 𝔖.D' (U.extend 1) B.form τ₀ hτ₀ hτ.1 p hUp (fun b hb ↦ ?_) hUax).2
+  have hτ₀ : 0 ≤ m := le_trans (by have := 𝔖.D'.spacingAt_pos x; positivity) (hm x hx rfl)
+  have key := (h rfl 𝔖.D' (U.extend 1) B.form m hτ₀ hτ.1 p hUp (fun b hb ↦ ?_) hUax).2
     (fun z ↦ (B.gauge z)⁻¹) (fun z hz X ↦ (hB.norm_Ad_le z (hTY hz) X).2)
     (axialOnBlock_congr hMax (DomainSeq.agreesOnDeterminingBlock_cast fun b hb ↦ ?_)) _ hbc
     (by rw [hB.gauge_bc x hx, _root_.inv_one]) x hxp
   · rw [inv_inv] at key
     exact key.symm
   · have hbY := hTY (mem_bondsIn.1 hb).1
+    have hbT := (mem_bondsIn.1 hb).1
     refine ⟨hS.form_mem b (bondsIn_mono (hTY.trans hYX) hb), le_trans ?_
-      (hS.unitNorm_le b.2 hbY)⟩
-    refine le_trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
-      (mul_norm_le_unitNorm (S.spacing_pos _).le b.1)
-    rw [← hsc _ (mem_bondsIn.1 hb).1]
-    exact 𝔖.spacingAt_le _
+      (hm b.2 hbY ((hbcT _ hbT).trans (hbcT x hxp).symm))⟩
+    rw [DomainSeq.spacingAt, hsc _ hbT]
+    exact mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun μ ↦ B.form μ b.2) b.1)
+      (S.spacing_pos _).le
   · have h₁ := hS.eq b (bondsIn_mono (hTY.trans hYX) hb)
     have h₂ := hB.eq_gauge b (bondsIn_mono hTY hb)
     have h₃ : moveC (U.extend 1).toConfig (((S.spacing 0 : ℝ) : ℂ) • B.form) b.1 b.2 =
@@ -449,5 +457,33 @@ theorem exists_norm_gauge_sub_one_le (hr : G.IsLogRadius r) (hG : G.LieInput) (L
     change 𝔖.D'.minimiserAt hG 𝔖.Y Z (S.complexAverages B.config) b.1 b.2 = _
     simp only [Config.gauge]
     group
+
+/-- **The transformation of the base of `lem:collar-flow` is close to `1`** (Core, the proof of
+`prop:second-configuration`; `lem:gauged-bound`): there are `c > 0` and `K > 0`, depending on `G`,
+`r` and `L` only, such that for a reference field `U` with a constant `t ≤ c` which is in the axial
+gauge of the given sequence, at a centre with a small polydisc and for a base `W₀ = e^{ia₀𝐒₀}U =
+U_{Y'}(𝖵_{W₀})^{g₀}` with the constant `τ₀ ≤ c`, `‖g₀ - 1‖ ≤ K τ₀` and `‖g₀⁻¹ - 1‖ ≤ K τ₀` on `Y'`.
+-/
+theorem exists_norm_gauge_sub_one_le (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
+    ∃ c K : ℝ, 0 < c ∧ 0 < K ∧ ∀ {S : Scales}, S.L = L → ∀ {e e' : ℕ} {he : e ≤ S.mT}
+      {he' : e' ≤ S.mT} {R R' : ℕ} [NeZero R'] (𝔖 : LocalisedSetting he R he' R')
+      (ν : FlowNumbers) (B₃ : ℝ),
+      𝔖.D'.MinimiserUniquenessHyp hr 𝔖.Y hG ν.a₀v ν.a₁v B₃ → 𝔖.D'.HasCollar 𝔖.Y → 0 ≤ ν.a₀v →
+      ν.a₀v ≤ c → ∀ (U : SupportField G 𝔖.X) (Z : MinimiserCentre G S) (t τ₀ : ℝ)
+      (B : FlowBase N S), IsReferenceField 𝔖 hG t U → 0 ≤ t → t ≤ c →
+      (∀ x ∈ 𝔖.X, ∀ m < 𝔖.D.toDomSeq.sc x,
+        (TransportRule.mean S hr hG).chainStep hr (U.extend 1) m x = 1) →
+      𝔖.IsReferenceCentre hr hG ν U Z → 0 ≤ Z.bound → Z.bound * Z.radius ≤ c →
+      𝔖.IsFlowBase hG ν U Z τ₀ B → τ₀ ≤ c → ∀ x ∈ 𝔖.Y,
+        ‖(B.gauge x : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ K * τ₀ ∧
+          ‖(((B.gauge x)⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤
+            K * τ₀ := by
+  obtain ⟨c, K, hc, hK, h⟩ := exists_norm_gauge_sub_one_le_of_block (G := G) hr hG L
+  refine ⟨c, K, hc, hK, ?_⟩
+  intro S hS e e' he he' R R' _ 𝔖 ν B₃ H hW ha₀ ha U Z t τ₀ B hU ht htc hax hZ hB₆ hBρ hB hτ x hx
+  refine h hS 𝔖 ν B₃ H hW ha₀ ha U Z t τ₀ B hU ht htc hax hZ hB₆ hBρ hB x hx τ₀ hτ fun z hz _ ↦ ?_
+  refine le_trans ?_ (hB.isBaseRep.unitNorm_le z hz)
+  refine (mul_le_mul_of_nonneg_right (𝔖.spacingAt_le z) (norm_nonneg _)).trans ?_
+  exact le_add_of_nonneg_right (by positivity)
 
 end CoreLean.WilsonLoop.LocalisedSetting

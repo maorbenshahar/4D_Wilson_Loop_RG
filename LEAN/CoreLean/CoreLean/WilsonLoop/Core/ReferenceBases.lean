@@ -25,6 +25,12 @@ small and holomorphic in `B`.
 * `DomainSeq.IsRegularCentre.eqOnBondsIn_gauge_minimiserAt`: hence the identity at real rows.
 * `DomainSeq.IsSupportBackgroundBase.exists_centreGauge_near`: `‖g₀(x) - 1‖ ≤ C B₆‖B‖`, also at
   complex rows.
+* `DomainSeq.MinimiserUniquenessHyp.exists_eq_gauge_averages`: the same for every configuration
+  which a gauge transformation takes to a minimal one.
+* `DomainSeq.IsSupportBackgroundBase.exists_isMinimiserAtDefined_expMul`: the minimiser at the
+  averages of a small complex move of a regular field is defined.
+* `DomainSeq.eqOnBondsIn_gauge_minimiserAt_of_analyticOnNhd`: the identity extends from the real
+  parameters of a holomorphic family.
 * `DomainSeq.IsSupportBackgroundBase.exists_isMinimiserAtDefined`: the averages of `W_B` and the
   localised minimiser at them are defined at small complex rows.
 * `DomainSeq.IsSupportBackgroundBase.eqOnBondsIn_gauge_minimiserAt`: the identity at complex rows.
@@ -87,6 +93,57 @@ variable [CompactSpace G.carrier]
 
 /-! ### Real rows -/
 
+/-- **A configuration which is gauge equivalent to a minimal one, with its averages, on a smaller
+support** (Core `lem:reference-field`(ii), `lem:frame-base`(ii) at real parameters;
+`prop:comparison`(i), `lem:two-minimisers`(i), `lem:average`(iii)): there is `c > 0`, depending on
+`G`, `r_G` and `L` only, with the following property.  Let `M^u` be on `W` the minimal configuration
+of `D` in the axial gauge for regular data, regular with a constant `α ≤ c`, `2L²α ≤ a^v_1`, and
+`D'` a sequence with smaller domains on `Y ⊆ W`.  With `g(x) = u(x)⁻¹u(x')`, `x'` the block centre
+of `x` in `D'`, `M = F^g` for a gauge field `F` which is on `Y` the minimal configuration of `D'` in
+the axial gauge for its own averages.  These are regular, and on the layers of `D'` they are the
+holomorphic averages of `M`. -/
+theorem MinimiserUniquenessHyp.exists_eq_gauge_averages {r : ℝ} (hr : G.IsLogRadius r)
+    (hG : G.LieInput) (L : ℕ) :
+    ∃ c : ℝ, 0 < c ∧ ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+      {D : DomainSeq S e he R} {W : Finset (Site S.size)} {a₀v a₁v B₃ : ℝ},
+      D.MinimiserUniquenessHyp hr W hG a₀v a₁v B₃ → D.HasCollar W →
+      ∀ {e' : ℕ} {he' : e' ≤ S.mT} {R' : ℕ} [NeZero R'] {D' : DomainSeq S e' he' R'}
+      {Y : Finset (Site S.size)}, D'.MinimiserUniquenessHyp hr Y hG a₀v a₁v B₃ →
+      D'.HasCollar Y → Y ⊆ W → (∀ j, D'.Ω j ⊆ D.Ω j) →
+      ∀ {V : Data G S} {α : ℝ}, 0 ≤ α → α ≤ c → 2 * ((L : ℝ) ^ 2 * α) ≤ a₁v →
+      IsRegularData hr D W V a₁v → ∀ {M : GField G S.size} {u : Site S.size → G.carrier},
+      restrict W (M.gauge u) = axialMinimiser hr D W hG (TransportRule.mean S hr hG) a₀v a₁v V →
+      restrict W (M.gauge u) ∈ regularFields D W hG α →
+      ∃ F : GField G S.size, F.gauge (D'.centreGauge u) = M ∧
+        IsRegularData hr D' Y (Data.averages hr F) a₁v ∧
+        restrict Y F = axialMinimiser hr D' Y hG (TransportRule.mean S hr hG) a₀v a₁v
+          (Data.averages hr F) ∧
+        ∀ i hi, ∀ b ∈ D'.layerBonds i hi, b ∈ S.bondsWithin i hi Y →
+          S.complexAverages M.toConfig i b.1 b.2 = Data.averages hr F i b.1 b.2 := by
+  obtain ⟨c₂, hc₂, h₂⟩ := DomainSeq.HasSmallPlaquettesOn.exists_complexAverages_eq_averages hr L
+  rcases Nat.eq_zero_or_pos L with hL | hL
+  · exact ⟨1, one_pos, fun {S} hS ↦ absurd S.L_pos (by omega)⟩
+  have hc₃ : 0 < regAvgSmallConst G r L := regAvgSmallConst_pos G hr.pos hL
+  have hL2 : 0 < (L : ℝ) ^ 2 := pow_pos (Nat.cast_pos.2 hL) 2
+  refine ⟨min (c₂ / (L : ℝ) ^ 2) (regAvgSmallConst G r L / (L : ℝ) ^ 2), by positivity, ?_⟩
+  intro S hS e he R _ D W a₀v a₁v B₃ H hW e' he' R' _ D' Y H' hY hYW hΩ V α hα hαc hαa hV M u hMu
+    hreg'
+  subst hS
+  obtain ⟨hαc₂, hαc₃⟩ := le_min_iff.1 hαc
+  rw [le_div_iff₀ hL2] at hαc₂ hαc₃
+  have hsmall : D.HasSmallPlaquettesOn W (M.gauge u) α := .of_restrict_mem_regularFields hα hreg'
+  have hreg : IsRegularData hr D' Y (Data.averages hr (M.gauge u)) a₁v :=
+    (hsmall.isRegularData_averages hr H'.two_mul_L_le hΩ hYW hY hα (by linarith)).mono hαa
+  obtain ⟨hF, hFmin⟩ := H.restrict_gauge_centreGauge hW H' hY hYW hΩ hV hMu hreg
+  refine ⟨M.gauge (D'.centreGauge u)⁻¹, ?_, hF, hFmin, fun i hi b hb hbY ↦ ?_⟩
+  · rw [GField.gauge_gauge, mul_inv_cancel, GField.gauge_one]
+  · have hbY' := Scales.mem_bondsWithin.1 hbY
+    rw [averages_gauge_apply_of_mem_layerBonds M (fun x ↦ by simp) hb]
+    refine h₂ rfl H'.two_mul_L_le (X := Y) hα hαc₂ (fun j hj x μ ν hx ↦ ?_) i hi b hb
+      (H'.containsLayerBlocks i hi b hb hbY'.1 hbY'.2)
+    rw [← plaqDev_gauge M u]
+    exact hsmall.mono hΩ hYW j hj x μ ν hx
+
 /-- **The moved minimiser at real rows on a smaller support** (Core `lem:reference-field`(ii), the
 part of the proof with `B` in `𝔤`; `prop:comparison`(i), `lem:two-minimisers`(i),
 `lem:average`(iii)): there are numbers `c > 0` and `C ≥ 1`, depending on `G`, `r_G` and `L` only,
@@ -125,50 +182,23 @@ theorem IsSupportBackgroundBase.exists_eq_gauge_axialMinimiser_averages {r : ℝ
             U.toConfig) i b.1 b.2 = Data.averages hr F i b.1 b.2 := by
   obtain ⟨c₁, C₁, hc₁, hC₁, h₁⟩ :=
     IsSupportBackgroundBase.exists_gauge_moveGauge_eq_axialMinimiser hr hG L
-  obtain ⟨c₂, hc₂, h₂⟩ := DomainSeq.HasSmallPlaquettesOn.exists_complexAverages_eq_averages hr L
+  obtain ⟨c₂, hc₂, h₂⟩ := MinimiserUniquenessHyp.exists_eq_gauge_averages (G := G) hr hG L
   rcases Nat.eq_zero_or_pos L with hL | hL
   · exact ⟨1, 1, one_pos, le_rfl, fun {S} hS ↦ absurd S.L_pos (by omega)⟩
-  have hc₃ : 0 < regAvgSmallConst G r L := regAvgSmallConst_pos G hr.pos hL
-  have hL1 : (1 : ℝ) ≤ L := Nat.one_le_cast.2 hL
-  set K : ℝ := 2 * ((L : ℝ) ^ 2 * C₁) with hK
-  have hL2 : 1 ≤ (L : ℝ) ^ 2 := one_le_pow₀ hL1
-  have hKC : C₁ ≤ K := by nlinarith
-  have hK0 : 0 < K := by linarith
-  refine ⟨min c₁ (min (c₂ / K) (regAvgSmallConst G r L / K)), K, by positivity, hC₁.trans hKC, ?_⟩
+  have hL2 : 1 ≤ (L : ℝ) ^ 2 := one_le_pow₀ (Nat.one_le_cast.2 hL)
+  have hKC : C₁ ≤ 2 * ((L : ℝ) ^ 2 * C₁) := by nlinarith
+  refine ⟨min c₁ (c₂ / C₁), 2 * ((L : ℝ) ^ 2 * C₁), by positivity, hC₁.trans hKC, ?_⟩
   intro S hS e he R _ D eM₁ heM₁ R₂ W heM hR₂ a₀v a₁v B₃ H hW e' he' R' _ D' Y H' hY hYW hΩ V U ρ
     B₆ ε₁ hB₃ hε hεc hBc hCε hCB hV hU h B hB hBε
-  obtain ⟨V', M, u, hV', hM, hu, hMu⟩ := h₁ hS W heM hR₂ H hW hε (hεc.trans (min_le_left _ _))
-    ((mul_le_mul_of_nonneg_right hKC hε).trans hCε) hV hU h hB hBε
-  subst hS
   have hC₁ε : C₁ * ε₁ ≤ a₁v := (mul_le_mul_of_nonneg_right hKC hε).trans hCε
-  have hα : 0 ≤ B₃ * (C₁ * ε₁) := by positivity
-  have hαK : 2 * ((S.L : ℝ) ^ 2 * (B₃ * (C₁ * ε₁))) = K * (B₃ * ε₁) := by rw [hK]; ring
-  have hBc₂ : K * (B₃ * ε₁) ≤ c₂ := by
-    rw [← le_div_iff₀' hK0]
-    exact hBc.trans ((min_le_right _ _).trans (min_le_left _ _))
-  have hBc₃ : K * (B₃ * ε₁) ≤ regAvgSmallConst G r S.L := by
-    rw [← le_div_iff₀' hK0]
-    exact hBc.trans ((min_le_right _ _).trans (min_le_right _ _))
-  have hα0 : 0 ≤ (S.L : ℝ) ^ 2 * (B₃ * (C₁ * ε₁)) := by positivity
-  have hsmall : D.HasSmallPlaquettesOn W.sites (M.gauge u) (B₃ * (C₁ * ε₁)) := by
-    refine DomainSeq.HasSmallPlaquettesOn.of_restrict_mem_regularFields (hG := hG) hα ?_
-    rw [hMu]
-    exact H.axialMinimiser_mem_regularFields _ (by positivity) hC₁ε hV'
-  have hreg : IsRegularData hr D' Y (Data.averages hr (M.gauge u)) a₁v :=
-    (hsmall.isRegularData_averages hr H'.two_mul_L_le hΩ hYW hY hα (by linarith)).mono
-      (hαK.le.trans hCB)
-  obtain ⟨hF, hFmin⟩ :=
-    H.restrict_gauge_centreGauge hW H' hY hYW hΩ (hV'.mono hC₁ε) hMu hreg
-  refine ⟨M.gauge (D'.centreGauge u)⁻¹, D'.centreGauge u, ?_, fun x ↦ ?_, hF, hFmin,
-    fun i hi b hb hbY ↦ ?_⟩
-  · rw [GField.gauge_gauge, mul_inv_cancel, GField.gauge_one, hM]
-  · simp [centreGauge, hu]
-  · have hbY' := Scales.mem_bondsWithin.1 hbY
-    rw [averages_gauge_apply_of_mem_layerBonds M (fun x ↦ by simp) hb, ← hM]
-    refine h₂ rfl H'.two_mul_L_le (X := Y) hα (by linarith) (fun j hj x μ ν hx ↦ ?_) i hi b hb
-      (H'.containsLayerBlocks i hi b hb hbY'.1 hbY'.2)
-    rw [← plaqDev_gauge M u]
-    exact hsmall.mono hΩ hYW j hj x μ ν hx
+  obtain ⟨V', M, u, hV', hM, hu, hMu⟩ := h₁ hS W heM hR₂ H hW hε (hεc.trans (min_le_left _ _))
+    hC₁ε hV hU h hB hBε
+  have hBc₂ := (le_div_iff₀ (by positivity)).1 (hBc.trans (min_le_right _ _))
+  obtain ⟨F, hFM, hF, hFmin, hav⟩ := h₂ hS H hW H' hY hYW hΩ (α := B₃ * (C₁ * ε₁)) (by positivity)
+    (by linarith) (by linarith) (hV'.mono hC₁ε) hMu
+    (hMu ▸ H.axialMinimiser_mem_regularFields _ (by positivity) hC₁ε hV')
+  refine ⟨F, D'.centreGauge u, by rw [hFM, hM], fun x ↦ ?_, hF, hFmin, hM ▸ hav⟩
+  simp [centreGauge, hu]
 
 /-- **The moved minimiser is a transform of the localised minimiser at its averages, at real rows**
 (Core `lem:reference-field`(ii); the case of real data of `lem:complex-minimisers`(iii)): for a
@@ -201,6 +231,25 @@ theorem IsRegularCentre.eqOnBondsIn_gauge_minimiserAt {S : Scales} {e R : ℕ} {
 
 /-! ### The size of the gauge transformation -/
 
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- `u(x)⁻¹u(x')` is close to `1` where `u` is close to `1` at `x` and at the block centre `x'`. -/
+theorem norm_centreGauge_sub_one_le {S : Scales} {e R : ℕ} {he : e ≤ S.mT} (D : DomainSeq S e he R)
+    {u : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {x : Site S.size} {s : ℝ}
+    (hx : ‖(u x : Mat) - 1‖ ≤ s) (hx' : ‖(u (bc D.toDomSeq x) : Mat) - 1‖ ≤ s) (hs : s ≤ 1 / 4) :
+    ‖((D.centreGauge u x : GLN) : Mat) - 1‖ ≤ 4 * s := by
+  have h₁ := (u x).norm_inv_sub_one_le_two_mul hx (by linarith)
+  have hn := norm_le_one_add_of_norm_sub_one_le norm_one_mat_le hx'
+  have h₀ : 0 ≤ s := (norm_nonneg _).trans hx
+  have e : ((D.centreGauge u x : GLN) : Mat) - 1 =
+      ((((u x)⁻¹ : GLN) : Mat) - 1) * (u (bc D.toDomSeq x) : Mat) +
+        ((u (bc D.toDomSeq x) : Mat) - 1) := by
+    rw [centreGauge, Units.val_mul]
+    noncomm_ring
+  rw [e]
+  refine (norm_add_le _ _).trans ((add_le_add ((norm_mul_le _ _).trans
+    (mul_le_mul h₁ hn (norm_nonneg _) (by linarith))) hx').trans ?_)
+  nlinarith
+
 /-- **The transformation `g₀(x) = w_B(x)⁻¹w_B(x')` is within a multiple of `‖B‖` of `1`** (Core
 `lem:reference-field`(ii), `lem:gauged-bound`): there are `c > 0` and `C ≥ 1`, depending on `G` and
 `L` only, such that at a base `U` regular with a constant at most `c`, and rows `B` in `𝔤^c` with
@@ -232,22 +281,115 @@ theorem IsSupportBackgroundBase.exists_centreGauge_near (hG : G.LieInput) (L : �
   have hsmall : C * (B₆ * ‖B‖) ≤ 1 / 4 := by
     have := (le_div_iff₀ (by positivity : (0 : ℝ) < 4 * C)).1 (hBc.trans (min_le_right _ _))
     linarith
-  have h₁ := (w x).norm_inv_sub_one_le_two_mul (hg x).2 (by linarith)
-  have h₂ := (hg (bc D'.toDomSeq x)).2
-  have hn := norm_le_one_add_of_norm_sub_one_le norm_one_mat_le h₂
   refine ⟨mul_mem (inv_mem (hg x).1) (hg _).1, ?_⟩
-  have e : ((D'.centreGauge w x : GLN) : Mat) - 1 =
-      ((((w x)⁻¹ : GLN) : Mat) - 1) * (w (bc D'.toDomSeq x) : Mat) +
-        ((w (bc D'.toDomSeq x) : Mat) - 1) := by
-    rw [centreGauge, Units.val_mul]
-    noncomm_ring
-  have h₀ : 0 ≤ C * (B₆ * ‖B‖) := by positivity
-  rw [e]
-  refine (norm_add_le _ _).trans ((add_le_add ((norm_mul_le _ _).trans
-    (mul_le_mul h₁ hn (norm_nonneg _) (by linarith))) h₂).trans ?_)
-  nlinarith
+  rw [mul_assoc]
+  exact D'.norm_centreGauge_sub_one_le (hg x).2 (hg _).2 hsmall
 
 /-! ### Complex rows -/
+
+/-- **The minimiser at the averages of a small move of a regular field is defined** (Core
+`lem:frame-base`(ii), `lem:reference-field`(ii); `lem:average-domain`(ii),
+`prop:relative-average-order`(vi)): there are `c > 0` and `K ≥ 1`, depending on `G`, `r_G` and `L`
+only, with the following property.  Let `U` and `U₀` be regular on `Y` with a constant `α ≤ c`, and
+`U₀` with data `V`, which on the layers in `Y` are the averages of `U`, the base of the background
+field on the polydisc of radius `ρ`.  For a form `F` with values in `𝔤^c` which is at most `t` in
+the spacings, with `t ≤ c`, `K t ≤ ρ` and `B₆ K t ≤ c`, the averages of `e^{ia₀F}U` on the bonds in
+`Y` of the layers are defined, and the minimiser at them is defined. -/
+theorem IsSupportBackgroundBase.exists_isMinimiserAtDefined_expMul {r : ℝ} (hr : G.IsLogRadius r)
+    (hG : G.LieInput) (L : ℕ) :
+    ∃ c K : ℝ, 0 < c ∧ 1 ≤ K ∧ ∀ {S : Scales}, S.L = L → 2 ≤ S.mT → ∀ {e : ℕ} {he : e ≤ S.mT}
+      {R : ℕ} [NeZero R] {D : DomainSeq S e he R}, 2 * S.L ≤ R * S.L ^ e →
+      ∀ {Y : Finset (Site S.size)}, D.HasCollar Y → ∀ {a₀v ρ B₆ α : ℝ} {V : Data G S}
+      {U₀ U : GField G S.size}, D.IsSupportBackgroundBase hG Y a₀v V U₀ ρ B₆ → 0 ≤ B₆ →
+      (∀ i hi, ∀ b ∈ D.layerBonds i hi, b ∈ S.bondsWithin i hi Y →
+        V i b.1 b.2 = Data.averages hr U i b.1 b.2) → 0 ≤ α → α ≤ c →
+      restrict Y U₀ ∈ regularFields D Y hG α → restrict Y U ∈ regularFields D Y hG α →
+      ∀ {F : Form1 N S.size} {t : ℝ}, (∀ μ x, F μ x ∈ G.lieC) →
+      (∀ μ x, D.spacingAt x * ‖F μ x‖ ≤ t) → t ≤ c → K * t ≤ ρ → B₆ * (K * t) ≤ c →
+      (∀ i hi, ∀ b ∈ D.layerBonds i hi, b ∈ S.bondsWithin i hi Y → S.IsAverageDefined i hi
+        (expMul (S.spacing 0 : ℂ) F U.toConfig) b) ∧
+      D.IsMinimiserAtDefined hG Y a₀v ⟨V, U₀, ρ, B₆⟩
+        (S.complexAverages (expMul (S.spacing 0 : ℂ) F U.toConfig)) := by
+  obtain ⟨c₁, K₁, hc₁, hK₁, h₁⟩ := exists_complexAverage_gauge_moveC_eq hG L
+  obtain ⟨c₂, hc₂, h₂⟩ := DomainSeq.HasSmallPlaquettesOn.exists_complexAverages_eq_averages hr L
+  obtain ⟨c₃, hc₃, h₃⟩ := exists_isComplexAxialMinimiserDefined (G := G) hG L
+  rcases Nat.eq_zero_or_pos L with hL | hL
+  · exact ⟨1, 1, one_pos, le_rfl, fun {S} hS ↦ absurd S.L_pos (by omega)⟩
+  have hL1 : (1 : ℝ) ≤ L := Nat.one_le_cast.2 hL
+  have hL0 : (0 : ℝ) < L := by linarith
+  refine ⟨min (min c₁ c₃) (min (c₁ / L) (min (c₂ / (L : ℝ) ^ 2) (1 / (4 * (K₁ * L))))), K₁ * L,
+    by positivity, one_le_mul_of_one_le_of_one_le hK₁ hL1, ?_⟩
+  intro S hS hmT e he R _ D hRM Y hY a₀v ρ B₆ α V U₀ U h hB₆ hV hα hαc hU₀ hU F t hF htF hBc hBρ
+    hBc'
+  set c := min (min c₁ c₃) (min (c₁ / L) (min (c₂ / (L : ℝ) ^ 2) (1 / (4 * (K₁ * L))))) with hc
+  have hcc₁ : c ≤ c₁ := (min_le_left _ _).trans (min_le_left _ _)
+  have hcc₃ : c ≤ c₃ := (min_le_left _ _).trans (min_le_right _ _)
+  have hcL : c ≤ c₁ / L := (min_le_right _ _).trans (min_le_left _ _)
+  have hcL₂ : c ≤ c₂ / (L : ℝ) ^ 2 :=
+    (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hcK : c ≤ 1 / (4 * (K₁ * L)) :=
+    (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
+  subst hS
+  have ht₀ : 0 ≤ t := (mul_nonneg (D.spacingAt_pos 0).le (norm_nonneg _)).trans (htF 0 0)
+  have hcells := hY.containsLayerBlocks hRM
+  have hη : K₁ * (S.L * t) ≤ 1 / 4 := by
+    have := (le_div_iff₀ (by positivity : (0 : ℝ) < 4 * (K₁ * S.L))).1 (hBc.trans hcK)
+    linarith
+  have key : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ S.bondsWithin i hi Y →
+      S.IsAverageDefined i hi (expMul (S.spacing 0 : ℂ) F U.toConfig) b ∧
+        ∃ X ∈ G.lieC, ‖X‖ ≤ K₁ * (S.L * t) ∧
+          S.complexAverages (expMul (S.spacing 0 : ℂ) F U.toConfig) i b.1 b.2 =
+            expU (Complex.I • X) * (Data.averages hr U i b.1 b.2 : GLN) := by
+    intro i hi b hb hbY
+    have hbY' := Scales.mem_bondsWithin.1 hbY
+    have hbm : b ∈ S.bondsMeeting i hi (D.Ω i) :=
+      Scales.mem_bondsMeeting.2 (D.mem_layerBonds.1 hb).1
+    have hbW := hcells i hi b hb hbY'.1 hbY'.2
+    obtain ⟨hd, X, hX, hXn, hXe⟩ := h₁ rfl hmT D hRM hα (hαc.trans hcc₁) hU (H := F)
+      (w := 1) (t := S.L * t) (s := 0) (by positivity) le_rfl
+      (by rw [add_zero, ← le_div_iff₀' hL0]; exact hBc.trans hcL)
+      hF (fun _ ↦ one_mem _) hi hbm hbW (D.normLeOnBlocks_of_mem_bondsMeeting hRM htF hi hbm)
+      (fun _ _ ↦ by simp)
+    have e₁ : (AverageHolo.moveC U.toConfig (((S.spacing 0 : ℝ) : ℂ) • F)).gauge 1 =
+        expMul (S.spacing 0 : ℂ) F U.toConfig := by
+      funext μ x
+      simp only [Config.gauge, AverageHolo.moveC, expMul, Pi.smul_apply, Pi.one_apply, inv_one,
+        one_mul, mul_one, smul_smul]
+    rw [e₁] at hd hXe
+    refine ⟨hd, X, hX, by simpa using hXn, ?_⟩
+    have hav := h₂ rfl hRM (X := Y) hα
+      (by rw [← le_div_iff₀ (by positivity)]; exact hαc.trans hcL₂)
+      (.of_restrict_mem_regularFields hα hU) i hi b hb hbW
+    rw [← hav]
+    simp only [S.complexAverages_of_le _ hi, hXe]
+  refine ⟨fun i hi b hb hbY ↦ (key i hi b hb hbY).1, ?_⟩
+  have hη₀ : 0 ≤ K₁ * (S.L * t) := by positivity
+  have hmove : ∀ j (hj : j ≤ S.k), G.IsMoveOn (D.layerBonds j hj)
+      (V.toComplex j) (K₁ * (S.L * t))
+      (ComplexData.piecewise (fun i hi ↦ S.bondsWithin i hi Y)
+        (S.complexAverages (expMul (S.spacing 0 : ℂ) F U.toConfig))
+        V.toComplex j) := by
+    intro j hj b hb
+    by_cases hbY : b ∈ S.bondsWithin j hj Y
+    · obtain ⟨-, X, hX, hXn, hXe⟩ := key j hj b hb hbY
+      refine ⟨X, hX, hXn, ?_⟩
+      rw [ComplexData.piecewise_apply_of_mem hj hbY, hXe, ← hV j hj b hb hbY]
+      rfl
+    · refine ⟨0, (G.lieCSubmodule hG).zero_mem, by simpa using hη₀, ?_⟩
+      rw [ComplexData.piecewise_apply_of_notMem hj hbY]
+      simp
+  have hrows := ComplexData.layerRows_toLayer_mem_rowPolydiscC hη₀
+    (by linarith [Real.log_two_gt_d9]) hmove
+  have hnear := ComplexData.norm_toLayer_mul_inv_sub_one_le hmove
+  have hexp : Real.exp (K₁ * (S.L * t)) - 1 < 1 := by
+    have : Real.exp (K₁ * (S.L * t)) < 2 := by
+      rw [← Real.lt_log_iff_exp_lt two_pos]
+      linarith [Real.log_two_gt_d9]
+    linarith
+  have hKt : K₁ * (S.L * t) = K₁ * S.L * t := by ring
+  exact h₃ rfl D hRM Y hY a₀v ρ B₆ _ U₀ h α hα (hαc.trans hcc₃) hU₀ _
+    (fun c ↦ (hnear c).trans_lt hexp) (rowPolydiscC_mono (hKt.le.trans hBρ) hrows)
+    ((mul_le_mul_of_nonneg_left (hrows.2.trans hKt.le) hB₆).trans (hBc'.trans hcc₃))
 
 /-- **The localised minimiser at the averages of the moved minimiser is defined** (Core
 `lem:reference-field`(ii); `lem:average-domain`(ii), `prop:relative-average-order`(vi)): there are
@@ -274,94 +416,16 @@ theorem IsSupportBackgroundBase.exists_isMinimiserAtDefined {r : ℝ} (hr : G.Is
       D'.IsMinimiserAtDefined hG Y a₀v ⟨Data.averages hr U, U, ρ', B₆'⟩
         (S.complexAverages
           (expMul (S.spacing 0 : ℂ) (D.backgroundForm hG W V U ρ B₆ B) U.toConfig)) := by
-  obtain ⟨c₁, K₁, hc₁, hK₁, h₁⟩ := exists_complexAverage_gauge_moveC_eq hG L
-  obtain ⟨c₂, hc₂, h₂⟩ := DomainSeq.HasSmallPlaquettesOn.exists_complexAverages_eq_averages hr L
-  obtain ⟨c₃, hc₃, h₃⟩ := exists_isComplexAxialMinimiserDefined (G := G) hG L
-  rcases Nat.eq_zero_or_pos L with hL | hL
-  · exact ⟨1, 1, one_pos, le_rfl, fun {S} hS ↦ absurd S.L_pos (by omega)⟩
-  have hL1 : (1 : ℝ) ≤ L := Nat.one_le_cast.2 hL
-  have hL0 : (0 : ℝ) < L := by linarith
-  refine ⟨min (min c₁ c₃) (min (c₁ / L) (min (c₂ / (L : ℝ) ^ 2) (1 / (4 * (K₁ * L))))), K₁ * L,
-    by positivity, one_le_mul_of_one_le_of_one_le hK₁ hL1, ?_⟩
+  obtain ⟨c, K, hc, hK, H⟩ :=
+    IsSupportBackgroundBase.exists_isMinimiserAtDefined_expMul (G := G) hr hG L
+  refine ⟨c, K, hc, hK, ?_⟩
   intro S hS hmT e he R _ D hRM e' he' R' _ D' hRM' hΩ W Y hYW hY a₀v ρ B₆ ρ' B₆' α V U h h' hB₆'
     hα hαc hU B hB hBc hBρ hBc'
-  set c := min (min c₁ c₃) (min (c₁ / L) (min (c₂ / (L : ℝ) ^ 2) (1 / (4 * (K₁ * L))))) with hc
-  have hcc₁ : c ≤ c₁ := (min_le_left _ _).trans (min_le_left _ _)
-  have hcc₃ : c ≤ c₃ := (min_le_left _ _).trans (min_le_right _ _)
-  have hcL : c ≤ c₁ / L := (min_le_right _ _).trans (min_le_left _ _)
-  have hcL₂ : c ≤ c₂ / (L : ℝ) ^ 2 :=
-    (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
-  have hcK : c ≤ 1 / (4 * (K₁ * L)) :=
-    (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
-  subst hS
-  set t := B₆ * ‖B‖ with ht
-  have ht₀ : 0 ≤ t := (mul_nonneg (D.spacingAt_pos 0).le (norm_nonneg _)).trans
-    (h.spacingAt_mul_norm_backgroundForm_le hB 0 0)
   have hU' : restrict Y U ∈ regularFields D' Y hG α :=
     restrict_mem_regularFields_of_inter_subset hYW (fun j ↦ inter_subset_left.trans (hΩ j)) hU
-  have hcells := hY.containsLayerBlocks hRM'
-  have hη : K₁ * (S.L * t) ≤ 1 / 4 := by
-    have := (le_div_iff₀ (by positivity : (0 : ℝ) < 4 * (K₁ * S.L))).1 (hBc.trans hcK)
-    linarith
-  set F := D.backgroundForm hG W V U ρ B₆ B with hF
-  have key : ∀ i (hi : i ≤ S.k), ∀ b ∈ D'.layerBonds i hi, b ∈ S.bondsWithin i hi Y →
-      S.IsAverageDefined i hi (expMul (S.spacing 0 : ℂ) F U.toConfig) b ∧
-        ∃ X ∈ G.lieC, ‖X‖ ≤ K₁ * (S.L * t) ∧
-          S.complexAverages (expMul (S.spacing 0 : ℂ) F U.toConfig) i b.1 b.2 =
-            expU (Complex.I • X) * (Data.averages hr U i b.1 b.2 : GLN) := by
-    intro i hi b hb hbY
-    have hbY' := Scales.mem_bondsWithin.1 hbY
-    have hbm : b ∈ S.bondsMeeting i hi (D'.Ω i) :=
-      Scales.mem_bondsMeeting.2 (D'.mem_layerBonds.1 hb).1
-    have hbm' : b ∈ S.bondsMeeting i hi (D.Ω i) :=
-      Scales.mem_bondsMeeting.2 ((D'.mem_layerBonds.1 hb).1.imp (@hΩ i _) (@hΩ i _))
-    have hbW := hcells i hi b hb hbY'.1 hbY'.2
-    obtain ⟨hd, X, hX, hXn, hXe⟩ := h₁ rfl hmT D' hRM' hα (hαc.trans hcc₁) hU' (H := F)
-      (w := 1) (t := S.L * t) (s := 0) (by positivity) le_rfl
-      (by rw [add_zero, ← le_div_iff₀' hL0]; exact hBc.trans hcL)
-      (h.backgroundForm_mem_lieC hB) (fun _ ↦ one_mem _) hi hbm hbW
-      (D.normLeOnBlocks_of_mem_bondsMeeting hRM (h.spacingAt_mul_norm_backgroundForm_le hB) hi
-        hbm') (fun _ _ ↦ by simp)
-    have e₁ : (AverageHolo.moveC U.toConfig (((S.spacing 0 : ℝ) : ℂ) • F)).gauge 1 =
-        expMul (S.spacing 0 : ℂ) F U.toConfig := by
-      funext μ x
-      simp only [Config.gauge, AverageHolo.moveC, expMul, Pi.smul_apply, Pi.one_apply, inv_one,
-        one_mul, mul_one, smul_smul]
-    rw [e₁] at hd hXe
-    refine ⟨hd, X, hX, by simpa using hXn, ?_⟩
-    have hav := h₂ rfl hRM' (X := Y) hα
-      (by rw [← le_div_iff₀ (by positivity)]; exact hαc.trans hcL₂)
-      (.of_restrict_mem_regularFields hα hU') i hi b hb hbW
-    rw [← hav]
-    simp only [S.complexAverages_of_le _ hi, hXe]
-  refine ⟨fun i hi b hb hbY ↦ (key i hi b hb hbY).1, ?_⟩
-  have hη₀ : 0 ≤ K₁ * (S.L * t) := by positivity
-  have hmove : ∀ j (hj : j ≤ S.k), G.IsMoveOn (D'.layerBonds j hj)
-      ((Data.averages hr U).toComplex j) (K₁ * (S.L * t))
-      (ComplexData.piecewise (fun i hi ↦ S.bondsWithin i hi Y)
-        (S.complexAverages (expMul (S.spacing 0 : ℂ) F U.toConfig))
-        (Data.averages hr U).toComplex j) := by
-    intro j hj b hb
-    by_cases hbY : b ∈ S.bondsWithin j hj Y
-    · obtain ⟨-, X, hX, hXn, hXe⟩ := key j hj b hb hbY
-      refine ⟨X, hX, hXn, ?_⟩
-      rw [ComplexData.piecewise_apply_of_mem hj hbY, hXe]
-      rfl
-    · refine ⟨0, (G.lieCSubmodule hG).zero_mem, by simpa using hη₀, ?_⟩
-      rw [ComplexData.piecewise_apply_of_notMem hj hbY]
-      simp
-  have hrows := ComplexData.layerRows_toLayer_mem_rowPolydiscC hη₀
-    (by linarith [Real.log_two_gt_d9]) hmove
-  have hnear := ComplexData.norm_toLayer_mul_inv_sub_one_le hmove
-  have hexp : Real.exp (K₁ * (S.L * t)) - 1 < 1 := by
-    have : Real.exp (K₁ * (S.L * t)) < 2 := by
-      rw [← Real.lt_log_iff_exp_lt two_pos]
-      linarith [Real.log_two_gt_d9]
-    linarith
-  have hKt : K₁ * (S.L * t) = K₁ * S.L * t := by ring
-  exact h₃ rfl D' hRM' Y hY a₀v ρ' B₆' _ U h' α hα (hαc.trans hcc₃) hU' _
-    (fun c ↦ (hnear c).trans_lt hexp) (rowPolydiscC_mono (hKt.le.trans hBρ) hrows)
-    ((mul_le_mul_of_nonneg_left (hrows.2.trans hKt.le) hB₆').trans (hBc'.trans hcc₃))
+  exact H hS hmT hRM' hY h' hB₆' (fun _ _ _ _ _ ↦ rfl) hα hαc hU' hU' (h.backgroundForm_mem_lieC hB)
+    (fun μ x ↦ (mul_le_mul_of_nonneg_right (DomainSeq.spacingAt_le_of_Ω_subset hΩ x)
+      (norm_nonneg _)).trans (h.spacingAt_mul_norm_backgroundForm_le hB μ x)) hBc hBρ hBc'
 
 /-! ### Holomorphy in the rows -/
 
@@ -433,7 +497,9 @@ theorem IsMinimiserAtDefined.analyticAt_complexAverages {E : Type*} [NormedAddCo
     (h : D'.IsMinimiserAtDefined hG Y a₀v Z (S.complexAverages (M z)))
     (hav : ∀ i hi, ∀ b ∈ D'.layerBonds i hi, b ∈ S.bondsWithin i hi Y →
       S.IsAverageDefined i hi (M z) b)
-    (hM : ∀ μ x, AnalyticAt ℂ (fun z ↦ (M z μ x : Mat)) z) (hY : D'.Ω 1 ⊆ Y)
+    (hM : ∀ i hi, ∀ b ∈ D'.layerBonds i hi, b ∈ S.bondsWithin i hi Y →
+      ∀ d ∈ bondsIn (S.bondCells hi b), AnalyticAt ℂ (fun z ↦ (M z d.1 d.2 : Mat)) z)
+    (hY : D'.Ω 1 ⊆ Y)
     {b : Fin 4 × Site S.size} (hb : b ∈ bondsIn Y) :
     AnalyticAt ℂ
       (fun z ↦ (D'.minimiserAt hG Y Z (S.complexAverages (M z)) b.1 b.2 : Mat)) z := by
@@ -441,7 +507,38 @@ theorem IsMinimiserAtDefined.analyticAt_complexAverages {E : Type*} [NormedAddCo
     (fun i hi ↦ S.bondsWithin i hi Y) (S.complexAverages (M z)) Z.data.toComplex).toLayer D')
     h hY (analyticAt_toLayer_piecewise fun j hj b hb hbY ↦ ?_) hb
   simp only [S.complexAverages_of_le _ hj]
-  exact (hav j hj b hb hbY).analyticAt fun b _ ↦ hM b.1 b.2
+  exact (hav j hj b hb hbY).analyticAt fun d hd ↦ hM j hj b hb hbY d hd
+
+omit [CompactSpace G.carrier] in
+/-- **The identity `W = U_{Y'}(𝖵_W)^g` extends from the real parameters** (Core
+`lem:reference-field`(ii), `lem:frame-base`(ii): both sides are holomorphic), for a family of
+configurations and transformations which is holomorphic on `P`, if the holomorphic functions on `P`
+are determined by their values on `sℝ`. -/
+theorem eqOnBondsIn_gauge_minimiserAt_of_analyticOnNhd {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] {P sℝ : Set E} (hP : ∀ f : E → Mat, AnalyticOnNhd ℂ f P →
+      (∀ p ∈ sℝ, f p = 0) → ∀ p ∈ P, f p = 0)
+    {Z : MinimiserCentre G S} (hY : D'.Ω 1 ⊆ Y) {M : E → Config N S.size}
+    {g : E → Site S.size → GLN}
+    (hM : ∀ b ∈ bondsIn Y, AnalyticOnNhd ℂ (fun p ↦ (M p b.1 b.2 : Mat)) P)
+    (hMb : ∀ i hi, ∀ b ∈ D'.layerBonds i hi, b ∈ S.bondsWithin i hi Y →
+      ∀ d ∈ bondsIn (S.bondCells hi b), AnalyticOnNhd ℂ (fun p ↦ (M p d.1 d.2 : Mat)) P)
+    (hg : ∀ x ∈ Y, AnalyticOnNhd ℂ (fun p ↦ (g p x : Mat)) P)
+    (hav : ∀ p ∈ P, ∀ i hi, ∀ b ∈ D'.layerBonds i hi, b ∈ S.bondsWithin i hi Y →
+      S.IsAverageDefined i hi (M p) b)
+    (hdef : ∀ p ∈ P, D'.IsMinimiserAtDefined hG Y a₀v Z (S.complexAverages (M p)))
+    (hreal : ∀ p ∈ sℝ, EqOnBondsIn Y (M p)
+      ((D'.minimiserAt hG Y Z (S.complexAverages (M p))).gauge (g p))) {p : E} (hp : p ∈ P) :
+    EqOnBondsIn Y (M p) ((D'.minimiserAt hG Y Z (S.complexAverages (M p))).gauge (g p)) := by
+  intro b hb
+  obtain ⟨hb₁, hb₂⟩ := mem_bondsIn.1 hb
+  refine Units.ext (sub_eq_zero.1 (hP (fun p ↦ (M p b.1 b.2 : Mat) -
+    (((D'.minimiserAt hG Y Z (S.complexAverages (M p))).gauge (g p) b.1 b.2 : GLN) : Mat))
+    ((hM b hb).sub fun q hq ↦ ?_) (fun q hq ↦ ?_) p hp))
+  · simp only [Config.gauge, Units.val_mul]
+    exact ((hg _ hb₁ q hq).fun_mul ((hdef q hq).analyticAt_complexAverages (hav q hq)
+      (fun i hi c hc hcY d hd ↦ hMb i hi c hc hcY d hd q hq) hY hb)).fun_mul
+        (hg _ hb₂ q hq).val_units_inv
+  · rw [sub_eq_zero, ← hreal q hq b hb]
 
 omit [CompactSpace G.carrier] in
 /-- **The identity `W_B = U_{Y'}(𝖵_{W_B})^{g₀}` at the complex rows follows from the one at the real
@@ -463,21 +560,14 @@ theorem IsSupportBackgroundBase.eqOnBondsIn_gauge_minimiserAt
     (hB : B ∈ rowPolydiscC G _ ρ) :
     EqOnBondsIn Y (M B) ((D'.minimiserAt hG Y Z (S.complexAverages (M B))).gauge
       (D'.centreGauge (D.moveGauge (D.backgroundForm hG W V U ρ B₆ B) U.toConfig))) := by
-  have hMan : ∀ B ∈ rowPolydiscC G _ ρ, ∀ μ x, AnalyticAt ℂ (fun B ↦ (M B μ x : Mat)) B := by
-    intro B hB μ x
+  have hMan (b : Fin 4 × Site S.size) :
+      AnalyticOnNhd ℂ (fun B ↦ (M B b.1 b.2 : Mat)) (rowPolydiscC G _ ρ) := fun B hB ↦ by
     simp only [hM]
-    exact h.analyticAt_expMul_backgroundForm hB μ x
-  intro b hb
-  refine Units.ext (eqOn_rowPolydiscC_of_eqOn_rowPolydisc hG
-    (f := fun B ↦ (M B b.1 b.2 : Mat))
-    (g := fun B ↦ (((D'.minimiserAt hG Y Z (S.complexAverages (M B))).gauge (D'.centreGauge
-      (D.moveGauge (D.backgroundForm hG W V U ρ B₆ B) U.toConfig)) b.1 b.2 : GLN) : Mat))
-    (fun B hB ↦ hMan B hB _ _) (fun B hB ↦ ?_)
-    (fun B hB ↦ congrArg Units.val (hreal B hB b hb)) hB)
-  have hg := analyticAt_centreGauge (D := D') (hw B hB)
-  simp only [Config.gauge, Units.val_mul]
-  exact ((hg _).fun_mul ((hdef B hB).analyticAt_complexAverages (hav B hB) (hMan B hB) hY
-    hb)).fun_mul (hg _).val_units_inv
+    exact h.analyticAt_expMul_backgroundForm hB b.1 b.2
+  exact eqOnBondsIn_gauge_minimiserAt_of_analyticOnNhd (sℝ := rowPolydisc G _ ρ)
+    (fun f hf h0 _ hp ↦ eqOn_rowPolydiscC_of_eqOn_rowPolydisc hG hf
+      (fun _ _ ↦ analyticAt_const) h0 hp) hY (fun b _ ↦ hMan b) (fun _ _ _ _ _ d _ ↦ hMan d)
+    (fun x _ B hB ↦ analyticAt_centreGauge (hw B hB) x) hav hdef hreal hB
 
 end Analytic
 

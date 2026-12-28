@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BaseSmooth
 public import CoreLean.WilsonLoop.Core.FrameBase
+public import CoreLean.WilsonLoop.Core.FrameBaseGauge
 public import CoreLean.WilsonLoop.Core.LayerBase
 public import CoreLean.WilsonLoop.Core.ReferenceBases
 public import CoreLean.WilsonLoop.Core.RegularRepresentative
@@ -464,6 +465,7 @@ theorem coreAttachments : True := by
   have _ := @LocalisedSetting.IsCollarFlow.exists_isBaseBoundAt
   have _ := @DomainSeq.isFiner_localisedSetting
   have _ := @MinimiserConstants.IsMinimalOrbit.isReferenceCentre_of_isFiner
+  have _ := @LocalisedSetting.IsFiner.exists_isFlowBase.{0}
   -- prop:chain-identities: the hypotheses (H1)-(H3), under which the members are minimal
   -- configurations of their data, and part (iii): off `Λ_𝒳` the averages `𝖵^Λ_𝒴` of `U_{n,Λ}` are
   -- the data `𝖵^c`, so that `B_1` vanishes there
