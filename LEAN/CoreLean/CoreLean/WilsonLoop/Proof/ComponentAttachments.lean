@@ -531,6 +531,9 @@ theorem componentAttachments : True := by
   -- for this distance: in a component the last stage and the glued field have nearly the same
   -- averages on the layers of the label (lem:third-link-identity, prop:chain-regular)
   have _ := @Label.AreSmallOld.exists_bondDeviation_averages_chainGluedField_le
+  -- away from the collar of `∂𝒲₂` the regularity constant enters with an exponentially small factor
+  -- only (lem:two-averages, eq:boundary-smallness)
+  have _ := @Label.AreSmallOld.exists_bondDeviation_averages_le_exp_of_isLastStageNear
   -- the data of the label are near them through the stages; at a pair the data of the last stage
   -- come from a field which is near the reference data of the box (def:label-data)
   have _ := @Label.AreSmallOld.exists_bondDeviation_realLabelData_averages_chainGluedField_le
