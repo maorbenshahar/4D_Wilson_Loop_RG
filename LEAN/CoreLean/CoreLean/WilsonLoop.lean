@@ -906,6 +906,7 @@ public import CoreLean.WilsonLoop.Core.FinerSecondOrder
 public import CoreLean.WilsonLoop.Core.FinerSmoothAction
 public import CoreLean.WilsonLoop.Core.FinerSmoothPair
 public import CoreLean.WilsonLoop.Core.FinerSum
+public import CoreLean.WilsonLoop.Core.FinerSumCube
 public import CoreLean.WilsonLoop.Core.FinerTerm
 public import CoreLean.WilsonLoop.Core.FirstFixedPoint
 public import CoreLean.WilsonLoop.Core.FirstOrderRealPair
@@ -2023,6 +2024,7 @@ public import CoreLean.WilsonLoop.Core.SecondConfigReal
 public import CoreLean.WilsonLoop.Core.SecondConstraintBound
 public import CoreLean.WilsonLoop.Core.SecondDiffClass
 public import CoreLean.WilsonLoop.Core.SecondDiffClass.ContDiff
+public import CoreLean.WilsonLoop.Core.SecondFamilySum
 public import CoreLean.WilsonLoop.Core.SecondOrder
 public import CoreLean.WilsonLoop.Core.SecondOrderDilation
 public import CoreLean.WilsonLoop.Core.SecondOrderLocality
