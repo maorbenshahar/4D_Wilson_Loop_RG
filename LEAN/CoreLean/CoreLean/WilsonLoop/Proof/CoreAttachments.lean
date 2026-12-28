@@ -13,6 +13,7 @@ public import CoreLean.WilsonLoop.Core.CellTermSum
 public import CoreLean.WilsonLoop.Proof.CellTermSmooth
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
 public import CoreLean.WilsonLoop.Proof.LowerScaleChain
+public import CoreLean.WilsonLoop.Proof.SecondFine
 
 /-!
 # Results on the Core which wait for the step that uses them
@@ -618,6 +619,8 @@ theorem coreAttachments : True := by
   have _ := @TrivTerm.finer_moves_affine.{0, 0}
   -- The second family of prop:lower-scale-chain at a smooth pair on a cube.
   have _ := @TrivTerm.finer_smooth_pair.{0}
+  -- From the density and the families read in cases (a) and (b) of prop:lower-scale-chain.
+  have _ := @TermAction.second_fine_of_smooth.{0}
   -- Core lem:finer-sum counts domains meeting the cube, including those crossing its boundary.
   have _ := @CubeGrid.sum_finer_cube_le
   -- The second family and its cutoff actions, first per cube and then over all lower scales
