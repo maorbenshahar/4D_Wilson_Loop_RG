@@ -3467,6 +3467,7 @@ public import CoreLean.WilsonLoop.Proof.ChordArcBound
 public import CoreLean.WilsonLoop.Proof.ChordBelowArc
 public import CoreLean.WilsonLoop.Proof.Coefficients
 public import CoreLean.WilsonLoop.Proof.ComparisonRegion
+public import CoreLean.WilsonLoop.Proof.ComponentAttachments
 public import CoreLean.WilsonLoop.Proof.ConditionalWord
 public import CoreLean.WilsonLoop.Proof.ConjugateRep
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
