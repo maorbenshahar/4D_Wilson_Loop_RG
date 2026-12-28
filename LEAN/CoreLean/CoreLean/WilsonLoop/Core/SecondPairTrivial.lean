@@ -196,7 +196,7 @@ theorem exists_isCutSourceData_isSourceFrame_one [NeZero N] [CompactSpace G.carr
     ∃ e₀ : ℕ, ∀ {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
       {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {Y : Finset (C.pi n ℓ.ord_le).Idx}
       (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) (β : ℝ),
-      e₀ ≤ 𝔫.toBoundaryParams.eMc → 5 ≤ 𝔫.toBoundaryParams.M₁ →
+      e₀ ≤ 𝔫.toBoundaryParams.eMc → 4 ≤ 𝔫.toBoundaryParams.M₁ →
       (∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) → 0 ≤ β → β ≤ 1 →
       (∃ F, h𝒳.IsCutSourceData 𝔫.toBoundaryParams hL Y
           (ℓ.chainCutoff P.toOperationParams 𝒳 𝔫.toBoundaryParams.eMc (11 / 2))

@@ -364,7 +364,7 @@ theorem exists_decaysFrom_cubeForce_smoothPairSource (G : GaugeGroup N) [Compact
       {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
       {Y₂ B' : Finset (C.pi n ℓ.ord_le).Idx} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
       {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} (_ : C.L = L) (_ : 𝔫.toBoundaryParams.eMc = eMc)
-      (_ : 5 ≤ 𝔫.toBoundaryParams.M₁) (_ : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) (_ : B' ⊆ Y₂)
+      (_ : 4 ≤ 𝔫.toBoundaryParams.M₁) (_ : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) (_ : B' ⊆ Y₂)
       -- the families of walk terms of the sequence of the label
       {eW : ℕ} {hw : eW ≤ C.eM} (_ : eW ≤ eMc) {hG : G.LieInput} {κ β : ℝ} (_ : 0 ≤ κ)
       {E : ParameterFamilies (ℓ.toDomainSeq.reblock eW hw).toSeqDom hG C.eM n κ}

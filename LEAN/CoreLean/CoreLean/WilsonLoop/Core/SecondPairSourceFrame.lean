@@ -222,7 +222,7 @@ for the bound `Kc` of `𝗄₂`, then the averages in the source are covariant. 
 `IsSourceFrame.pairSource_apply` gives the source at `𝒫₂` as `Ad_{𝗄₂}𝔧'`. -/
 theorem isSourceFrame [CompactSpace G.carrier]
     (H : h𝒳.IsSecondPairFrame hL 𝔫 Y₂ U v A θ' y B β K t τ₀ ς s₂ sh)
-    (hM₁ : 5 ≤ 𝔫.toBoundaryParams.M₁) (hY : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂)
+    (hM₁ : 4 ≤ 𝔫.toBoundaryParams.M₁) (hY : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂)
     (hV : IsGField G (ℓ.surfaceField P 𝒳 Y₂ θ' v A U.toConfig U₂))
     (hU₂ : ∀ b ∉ bondsIn (ℓ.chainNbhd P.toOperationParams 𝒳 2), U₂ b.1 b.2 = 1) (hβ : 0 ≤ β)
     (hr : 0 ≤ K * (sh + ς * (C.spacing (P.oldOrder n) / C.spacing n)))
