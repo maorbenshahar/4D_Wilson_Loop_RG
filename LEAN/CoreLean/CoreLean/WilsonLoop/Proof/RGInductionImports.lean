@@ -308,6 +308,7 @@ public import CoreLean.WilsonLoop.Core.ThirdLinkGauged
 public import CoreLean.WilsonLoop.Core.ThirdLinkIdentity
 public import CoreLean.WilsonLoop.Core.ThirdPair
 public import CoreLean.WilsonLoop.Core.ThirdPairLabel
+public import CoreLean.WilsonLoop.Core.ThirdPairBounds
 public import CoreLean.WilsonLoop.Core.ThirdPairInput
 public import CoreLean.WilsonLoop.Core.ThirdPairForm
 public import CoreLean.WilsonLoop.Core.ZoneField

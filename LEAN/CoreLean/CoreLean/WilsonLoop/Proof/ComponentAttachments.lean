@@ -877,6 +877,9 @@ theorem componentAttachments : True := by
   have _ := @Label.IsThirdPairInput.isUnitBoundAt_frameForm
   have _ := @Label.IsThirdPairInput.isUnitBoundAt_boxForm
   have _ := @Label.IsThirdPairInput.norm_transition_sub_one_le
+  -- prop:third-pair(iii): the bounds in the unit a_h, and the values of T'' in 𝔤^c.
+  have _ := @Label.IsThirdPairInput.exists_isThirdPairBounded
+  have _ := @Label.IsThirdPairInput.exists_nearForm_mem_lieC
   -- The transformation k₂ next to 𝒲₂, and the suppositions of the lemma at the trivial pair.
   have _ := @Label.AreSmallOld.secondGauge_eq_secondFrameGauge
   have _ := @Label.exists_isCutSourceData_isSourceFrame_one
