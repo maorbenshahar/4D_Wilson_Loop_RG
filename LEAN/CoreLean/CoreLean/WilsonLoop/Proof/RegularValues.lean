@@ -5,6 +5,8 @@ public import CoreLean.WilsonLoop.Core.SmoothPair
 public import CoreLean.WilsonLoop.Proof.CellSmooth
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.RegularCellDomains
+public import CoreLean.WilsonLoop.Proof.RegularHistoryActions
+public import CoreLean.WilsonLoop.Proof.RegularNearSum
 public import CoreLean.WilsonLoop.Proof.RunDensities
 public import CoreLean.WilsonLoop.Proof.RunLabels
 
@@ -23,7 +25,15 @@ of a construction of [WL], from the property that they are densities
 * `ZeroCouplingSetting.WLConstruction.HasRegularValues`: the bound for all densities of the
   histories of a construction, with given numbers of the spaces of pairs.
 
+* `RegularFamily.HasLocalCellBound` gives the base point actions in the first two
+  layers and the reading in a smooth gauge in later layers.
+* `CoreTerm.HasLocalRegularValues` combines the cell bounds and the boundary action.
+
 ## Main statements
+
+* `exists_eventually_hasLocalRegularValues` combines the boundary and first-layer
+  estimates with `exists_nearCellBound`. The two open inputs along the histories are
+  `exists_eventually_isSmoothPair_cellCube` and `exists_eventually_stepFunctional_invariant`.
 
 * `exists_eventually_hasRegularValues`: **Core `eq:theorem-two`** for the constructions with given
   constants, with a number `E₁(β')` uniform in the torus. Reduced to the local estimates
@@ -85,9 +95,10 @@ def ZeroCouplingSetting.WLConstruction.HasRegularValues {G : GaugeGroup N} [NeZe
         ((S.historyDensity (w.runFamily.runData S) (β₁ + βc) x n hn).term i).HasRegularValues
           (w.runFamily.runData S).c D (E₁ β') β'
 
-/-- The two local estimates for a cell (Core `sec:regular-values`): at the first two layers
-bound its base point actions. At subsequent layers use the gauge and the reading of
-`lem:cell-smooth` with the same bound `R`. -/
+/-- **The two local cell bounds** (Core `sec:regular-values`). In “Near scale j”,
+`i < j + 2` gives `|β_j ∑_{z ∈ □} 𝒜_z(U)| ≤ R`. For `i ≥ j + 2`, “The gauge of the cell”
+and “The near part” give a gauge preserving the readings on `Q_*` with
+`|Δ_*(□)| ≤ R`. In both cases `R = B M⁴ h^(4+β')`. -/
 def RegularFamily.HasLocalCellBound {C : CubeSystem} {n j : ℕ} {hj : j ≤ C.k} {G : GaugeGroup N}
     (E : RegularFamily N (C.pi j hj) (C.cells j hj)) (a : ℝ) (hG : G.LieInput) (β : ℝ)
     (ℓ : Label C n) (b : (C.pi j hj).Idx) (U : Config N C.size) (R : ℝ) : Prop :=
@@ -112,8 +123,11 @@ theorem RegularFamily.HasLocalCellBound.norm_localCellSum_le {C : CubeSystem} {n
   · obtain ⟨u, he, hu⟩ := h.2 hb
     rwa [localCellSum_eq_nearCellSum hb u he]
 
-/-- The estimates still needed at the backgrounds of a term (Core `eq:theorem-two`):
-the boundary action and each local sum, before adding the far domains. -/
+/-- **Local bounds at the contributing backgrounds** (Core `eq:theorem-two`).
+“The counterterm by base points” gives
+`|β_j A(ψ,U)| ≤ B ∑_{i=j}^n (h #(Γ_i ∩ Ω) + N_i(Ω^∼ ∖ Ω))`.
+“Near scale j”, “The gauge of the cell” and “The near part” bound the local
+contribution of every cell by `B M⁴ h^(4+β')`, with `h = L^{-(i-j)}`. -/
 def CoreTerm.HasLocalRegularValues {C : CubeSystem} {n : ℕ} {G : GaugeGroup N} [NeZero N]
     [CompactSpace G.carrier] (t : CoreTerm C G n) (c : DensityConstants C G)
     (D : DensityCouplings N C) (B β' : ℝ) : Prop :=
@@ -126,10 +140,12 @@ def CoreTerm.HasLocalRegularValues {C : CubeSystem} {n : ℕ} {G : GaugeGroup N}
 /-- **The local bounds in Core `sec:regular-values`**, uniform over the same histories and
 spaces as `eq:theorem-two`. This requires the plaquette and coefficient estimates for the
 boundary and the first two layers, and the smooth gauge and covariance for the near sum
-(`prop:history-regular`(ii), `thm:minimiser`(iv), `def:regular-terms`(iv), `lem:cell-smooth`).
+(`prop:history-regular`(ii), `thm:minimiser`(iv), `lem:layer-gauges`, `def:regular-terms`(iv),
+`lem:cell-smooth`).
 The extra factor `M⁴` of `lem:cell-smooth` is absorbed in `B`, chosen after the block size. -/
-theorem exists_eventually_hasLocalRegularValues (G : GaugeGroup N) [NeZero N]
+theorem exists_eventually_hasLocalRegularValues (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (L : ℕ) [NeZero L] :
+    haveI := hsimple.neZero
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
       ∀ P₀ : DerivedConstants G.lieInput_of_compactSpace L, P₀.Good →
         ∀ βd Br : ℝ, βd ≤ P₀.βb → ∃ B : ℝ → ℝ, (∀ β', 0 ≤ B β') ∧
@@ -146,11 +162,57 @@ theorem exists_eventually_hasLocalRegularValues (G : GaugeGroup N) [NeZero N]
                   CoreTerm.HasLocalRegularValues
                     ((S.historyDensity (w.runFamily.runData S) (β₁ + βc) x n hn).term i)
                     (w.runFamily.runData S).c D (B β') β') := by
-  -- Apply the near sum to the smooth gauge of the background with covariance from the step.
-  have _ := @exists_norm_nearCellSum_le
-  have _ := @Density.IsStepFamilies.isCovariantFamily
-  have _ := @isSmoothPair_ofCurrent
-  sorry
+  have := hsimple.neZero
+  refine ((exists_eventually_abs_β_le G L).and
+    ((exists_eventually_isSmoothPair_cellCube G L).and
+      (exists_eventually_stepFunctional_invariant G hsimple L))).mono ?_
+  intro P T C eMc O Hc K hc h P₀ hP₀ βd Br hd
+  obtain ⟨Cβ, _, hcoeff⟩ := h.1 P₀ hP₀ βd Br hd
+  have hκ : polarisationKappa ≤ K.κ := by
+    refine le_trans ?_ hc.two_pow_fifteen_le_κ
+    unfold polarisationKappa
+    linarith [Real.log_two_lt_d9]
+  obtain ⟨t, ht, B, hB, hnear⟩ := exists_nearCellBound hsimple P.fortyNine_le_L hP₀ hd Br
+    eMc P.e K hκ
+  have hgauge := h.2.1 P₀ hP₀ βd Br hd t ht
+  have hinv := h.2.2 P₀ hP₀ βd Br hd
+  let A := Cβ * K.terms.E₀
+  let R (β' : ℝ) := max (24 * A) (max (48 * A * (L : ℝ) ^ 5) (B β'))
+  refine ⟨R, fun β' ↦ (hB β').trans ((le_max_right _ _).trans (le_max_right _ _)),
+    ((hcoeff.and (P.eventually_hasUnitPlaquetteBound T C eMc O Hc _)).and
+      (hgauge.and hinv)).mono ?_⟩
+  intro w hw h S hS Pp d f r hp β₁ βc x hx D hD n hn i β' hβ y hy hχ
+  have hDβ := h.1.1 S Pp d f r hp β₁ βc x D hD
+  have hu := h.1.2 S (β₁ + βc) x n hn _ ⟨i, rfl⟩ y hy hχ
+  have hs := (S.isSpaced_label_historyDensity (w.runFamily.runData S) (β₁ + βc) x n hn i).separated
+  refine ⟨hu.hasBoundaryActionBound hs hDβ (le_max_left _ _), ?_⟩
+  intro j hj hj₁ hjn b hb
+  constructor
+  · intro hi
+    have hβ' := hβ.2.trans (hp.βd_eq ▸ Pp.βd_lt_one.le)
+    refine (hu.norm_sum_hat_le hj₁ (hDβ j hj₁ hj) hβ' hb hi).trans ?_
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+      ((le_max_left _ _).trans (le_max_right _ _)) (by positivity)) (by positivity)
+  intro hi
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hj₁)
+  have hpair := h.2.1 S hS Pp d f r hp β₁ βc x hx D hD n hn _ ⟨i, rfl⟩ y hy hχ
+    _ hj hj₁ hjn b hb hi β' hβ
+  have hcov := (hD.isStepFamilies j hj).isCovariantFamily
+    (h.2.2 S hS Pp d f r hp β₁ βc x hx D hD j hj)
+  have hreg := (hD.isDensity n hn).regular _ hj hj₁ hjn
+  unfold DensitySpaces.regularPairs at hreg
+  rw [(hw S).ᾱ₀_eq, (hw S).ᾱ₁_eq, (hw S).E₀_eq, (hw S).κ_eq] at hreg
+  have href := hD.hasReferenceCoefficients.β_le j hj hj
+  rw [(hw S).E₀_eq] at href
+  have hmem := (((hD.isDensity n hn).term i).backgroundIn y hy hχ).regular ⟨j, hjn⟩
+  obtain ⟨u, heval, hsum⟩ := hnear β' hβ S hS w.isWLConstruction.e_eq.symm _
+    (w.isWLConstruction.isWLRun.toIsSettingRun.isMinimalOrbit S) Pp hp hj _ hreg hcov href
+    _ _ (fun X hX hΛ ↦ by
+      rw [← (hw S).ᾱ₀_eq, ← (hw S).ᾱ₁_eq]
+      exact (hmem X hX hΛ _ (by simp)).1) b hi hpair
+  refine ⟨u, heval, hsum.trans ?_⟩
+  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+    ((le_max_right _ _).trans (le_max_right _ _)) (by positivity)) (by positivity)
 
 /-- **Core `eq:theorem-two`: the values of the regular sums** (Core `thm:inductive`(iii) for the
 first family, `sec:regular-values`; [WL] `thm:densities`(iii), `eq:balaban-theorem-two`).  For a
