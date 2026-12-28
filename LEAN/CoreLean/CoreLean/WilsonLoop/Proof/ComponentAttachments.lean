@@ -8,8 +8,7 @@ public import CoreLean.WilsonLoop.Core.LeftBehind
 public import CoreLean.WilsonLoop.Core.LeftBehindAssembly
 public import CoreLean.WilsonLoop.Core.PieceChain
 public import CoreLean.WilsonLoop.Core.PieceConnected
-public import CoreLean.WilsonLoop.Core.PieceCorners
-public import CoreLean.WilsonLoop.Core.ReachedComponentsOfPair
+public import CoreLean.WilsonLoop.Core.PieceSum
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 
@@ -441,12 +440,9 @@ theorem componentAttachments : True := by
   -- data vanish (lem:term-pieces(ii))
   have _ := @DomainSeq.paramCubeField_apply_eq_of_reached
   have _ := @DomainSeq.paramCubeSourceField_apply_eq_of_reached
-  -- ... and two fields formed with different centres and in frames of one pair agree on the
-  -- components which are reached, so that the domain of a pair may change; the sum of the pieces
-  -- needs this at the values 0 and 1 of the parameters only (lem:term-pieces(i))
-  have _ := @DomainSeq.paramCubeField_apply_eq_of_samePairOn_reached
-  have _ := @DomainSeq.paramCubeSourceField_apply_eq_of_samePairOn_reached
-  have _ := @ParamExp.sum_stagesCoeff_three_of_corners.{0, 0}
+  -- the sum of the pieces of a term over all triples is its value at the chain with the same first
+  -- domain and the pairs on the torus, at the parameters one (lem:term-pieces(i))
+  have _ := @Label.AreSmallOld.sum_pieceOf.{0}
   have _ := @Label.AreSmallOld.firstFieldRows_eq_zero_of_notMem
   have _ := @Label.AreSmallOld.secondFieldRows_eq_zero_of_notMem
   have _ := @Label.thirdFieldRows_eq_zero_of_notMem
