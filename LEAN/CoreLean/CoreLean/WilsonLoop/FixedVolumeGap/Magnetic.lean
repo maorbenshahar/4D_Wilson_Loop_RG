@@ -40,8 +40,9 @@ it.  The clause quantifies over every universal cover, every threshold `δ ∈ (
 `D ≥ D₀` of the flux classes, every flux labelling, every choice of the eigenvectors and every
 extraction along which all the matrix entries converge.
 
-For the groups of [FV], existence of a universal cover is stated in
-`GaugeGroup.exists_universalCover` (`sorry`).  Each cover admits flux labellings
+For the groups of [FV] a universal cover exists (`GaugeGroup.exists_universalCover`, from
+`GaugeGroup.finite_fundamentalGroup_of_isSimple` and
+`ContinuousMonoidHom.exists_unitary_apply_ne_one`).  Each cover admits flux labellings
 (`FluxLabelling.nonempty`).  For an infinite group and `β_K ≥ 0`,
 `exists_isOrderedEigenvectors_halfPeriodTransfer` applies the spectral theorem
 `IsCompactOperator.exists_isOrderedEigenvectors` to `B_K`.  The positivity input
