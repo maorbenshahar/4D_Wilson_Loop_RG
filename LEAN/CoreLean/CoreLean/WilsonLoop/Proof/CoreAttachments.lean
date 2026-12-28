@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.FinerSmoothAction
 public import CoreLean.WilsonLoop.Core.FinerSmoothPair
 public import CoreLean.WilsonLoop.Core.FinerMoves
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
@@ -594,6 +595,8 @@ theorem coreAttachments : True := by
   have _ := @TrivTerm.finer_moves_affine.{0, 0}
   -- The second family of prop:lower-scale-chain at a smooth pair on a cube.
   have _ := @TrivTerm.finer_smooth_pair.{0}
+  -- The individual weighted action in the same family of prop:lower-scale-chain.
+  have _ := @Label.IsCutoff.norm_counterterm_le
   -- the chain at a pair, the component integral and the real points of the pairs
   have _ := componentAttachments
   trivial

@@ -903,6 +903,7 @@ public import CoreLean.WilsonLoop.Core.FinerMoves
 public import CoreLean.WilsonLoop.Core.FinerNumbers
 public import CoreLean.WilsonLoop.Core.FinerPotentials
 public import CoreLean.WilsonLoop.Core.FinerSecondOrder
+public import CoreLean.WilsonLoop.Core.FinerSmoothAction
 public import CoreLean.WilsonLoop.Core.FinerSmoothPair
 public import CoreLean.WilsonLoop.Core.FinerSum
 public import CoreLean.WilsonLoop.Core.FinerTerm
