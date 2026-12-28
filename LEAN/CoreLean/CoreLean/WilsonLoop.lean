@@ -402,6 +402,7 @@ public import CoreLean.WilsonLoop.Core.CellGaugeBall
 public import CoreLean.WilsonLoop.Core.CellGaugeContinuation
 public import CoreLean.WilsonLoop.Core.CellGaugeDifference
 public import CoreLean.WilsonLoop.Core.CellGaugeSecond
+public import CoreLean.WilsonLoop.Core.CellNear
 public import CoreLean.WilsonLoop.Core.CellNorms
 public import CoreLean.WilsonLoop.Core.CellReindex
 public import CoreLean.WilsonLoop.Core.CellWard
