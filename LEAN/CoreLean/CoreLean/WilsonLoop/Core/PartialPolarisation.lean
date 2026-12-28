@@ -44,7 +44,7 @@ A part of the sum is given by a finite set `D y` of domains for every point `y` 
   is at most `C |Y| A e^{−ρ(|b₋ − p| + |b'₋ − p|)}`, `2ρ ≤ δ`, `2ρM ≤ 1`.
 * `exists_coefficients`: for a simple group the coefficients `P(b, b')` of the form, with this
   decay, the symmetry and the Ward identity (`IsDecayingCoeff`); `eq_of_sum_mul_trace_eq`, their
-  uniqueness.
+  uniqueness.  `HasNearBounds.exists_wardCoefficients`: without the decay, for any set of domains.
 * `IsDecayingCoeff.isCellKernel`: if the coefficients are invariant under the permutations of the
   coordinates about `p` (`bondPermAbout`), the kernel is the kernel of a cell (`IsCellKernel`).  For
   the cells of `lem:cell-energy` this is proved in `Core/PartialCovariance.lean`.
@@ -449,6 +449,42 @@ theorem coeff_apply_equiv {ι : Type*} [Fintype ι] {T : Matrix (Fin N) (Fin N) 
       exact Fintype.sum_equiv e.symm _ _ fun b ↦ Fintype.sum_equiv e.symm _ _ fun b' ↦ by simp
   simpa using (congrFun₂ h (e b) (e b')).symm
 
+/-- **The coefficients of a part of the terms**, without a decay (Core `def:polarisation`(ii),
+`prop:polarisation`(ii), (iii)): for a simple group the form of a part of the terms is
+`∑_{b, b'} P(b, b') Tr B₁(b) B₂(b')` with coefficients which satisfy the Ward identity and are
+symmetric. -/
+theorem HasNearBounds.exists_wardCoefficients {hG : G.LieInput} {Q : PairSetting hG S}
+    {hj : j ≤ S.k} {c : ZoneChart S Q univ j hj} {E : TermFamily (N := N) S} {r A κ δ : ℝ}
+    {D : Site (nn (hS S) S.mT S.k j) → Finset (Set (Tor (ellT S.L S.mT)))}
+    (h : HasNearBounds c E r A κ δ) (hGc : IsClosed G.mats) (hsimple : SimpleLie hG)
+    (hD : ∀ y, D y ⊆ polDomains S hj (levelPoint S j y)) :
+    ∃ P : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ,
+      (∀ B₁ B₂, partialForm S c E D B₁ B₂ =
+        ∑ b, ∑ b', P b b' *
+          trace ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ))) ∧
+      (∀ (lam : Site (SequenceAverages.N0 (zoneT S Q univ j hj)) → ℂ) b',
+        ∑ b, P b b' * (lam (bondPlus _ b) - lam (bondMinus _ b)) = 0) ∧
+      ∀ b b', P b b' = P b' b := by
+  classical
+  obtain ⟨hirr, X₀, hX₀, Y₀, hY₀, hXY⟩ := hsimple
+  have hstar : ∀ X ∈ G.lieCSubmodule hG, Xᴴ ∈ G.lieCSubmodule hG := fun X hX ↦
+    GaugeGroup.conjTranspose_mem_lieC hX
+  -- a hermitian `T ∈ 𝔤^c`, `T ≠ 0`
+  obtain ⟨T, hT, hT0, hTh⟩ := exists_herm _ hstar hX₀ fun h ↦ hXY (by rw [h]; simp)
+  have htr : trace (T * Tᴴ) ≠ 0 := fun h ↦ hT0 (trace_mul_conjTranspose_self_eq_zero_iff.1 h)
+  obtain ⟨W, hWmn, hWpl, hWgc, hWD⟩ := h.exists_wardData hGc hD
+  have hform : ∀ B₁ B₂, partialForm S c E D B₁ B₂ = W.D 2 ![dataL hG _ B₁, dataL hG _ B₂] :=
+    fun B₁ B₂ ↦ by rw [← dataL_two, hWD]; rfl
+  have hperf : W.Perfect :=
+    W.perfect_of_simple (hWgc ▸ hirr) ⟨X₀, hWgc ▸ hX₀, Y₀, hWgc ▸ hY₀, hXY⟩
+  have hstarW : ∀ X ∈ W.gc, Xᴴ ∈ W.gc := fun X hX ↦ hWgc ▸ hstar X (hWgc ▸ hX)
+  obtain ⟨P, hP⟩ := W.D2_coefficients hperf hstarW (hWgc ▸ hirr)
+  refine ⟨P, fun B₁ B₂ ↦ ?_, fun lam b' ↦ ?_, W.coefficients_symm hstarW (hWgc ▸ hT) hT0 hP⟩
+  · rw [hform, hP _ _ (fun b ↦ by rw [hWgc]; exact (B₁ b).2) fun b ↦ by rw [hWgc]; exact (B₂ b).2]
+    rfl
+  · have := W.coefficients_ward hperf (hWgc ▸ hT) (by rwa [hTh] at htr) hP lam b'
+    rwa [hWpl, hWmn] at this
+
 /-- **The coefficients of a part of the terms** (Core `lem:cell-energy`, the proof, "The kernel of
 the cell"): for a simple group there is a number `C`, which depends on the group only, such that the
 form of every part with the base points in a set `Y` within the block size `M` of a site `p` is
@@ -471,7 +507,7 @@ theorem exists_coefficients (hG : G.LieInput) (hGc : IsClosed G.mats) (hsimple :
             trace ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ))) ∧
         IsDecayingCoeff P p (C * Y.card * A) ρ := by
   classical
-  obtain ⟨hirr, X₀, hX₀, Y₀, hY₀, hXY⟩ := hsimple
+  obtain ⟨-, X₀, hX₀, Y₀, hY₀, hXY⟩ := id hsimple
   have hstar : ∀ X ∈ G.lieCSubmodule hG, Xᴴ ∈ G.lieCSubmodule hG := fun X hX ↦
     GaugeGroup.conjTranspose_mem_lieC hX
   -- a hermitian `T ∈ 𝔤^c`, `T ≠ 0`
@@ -483,22 +519,8 @@ theorem exists_coefficients (hG : G.LieInput) (hGc : IsClosed G.mats) (hsimple :
     mul_pos (mul_pos (Real.exp_pos _) (mul_pos (pow_pos two_pos _)
       (add_pos (pow_pos two_pos _) one_pos))) (by positivity), ?_⟩
   intro S Q j hj c E r A κ δ D h hD hκ ρ hρ hρδ hρM Y hY p hp
-  obtain ⟨W, hWmn, hWpl, hWgc, hWD⟩ := h.exists_wardData hGc hD
-  have hform : ∀ B₁ B₂, partialForm S c E D B₁ B₂ = W.D 2 ![dataL hG _ B₁, dataL hG _ B₂] :=
-    fun B₁ B₂ ↦ by rw [← dataL_two, hWD]; rfl
-  have hperf : W.Perfect :=
-    W.perfect_of_simple (hWgc ▸ hirr) ⟨X₀, hWgc ▸ hX₀, Y₀, hWgc ▸ hY₀, hXY⟩
-  have hstarW : ∀ X ∈ W.gc, Xᴴ ∈ W.gc := fun X hX ↦ hWgc ▸ hstar X (hWgc ▸ hX)
-  obtain ⟨P, hP⟩ := W.D2_coefficients hperf hstarW (hWgc ▸ hirr)
-  have hPL : ∀ B₁ B₂, partialForm S c E D B₁ B₂ =
-      ∑ b, ∑ b', P b b' *
-        trace ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ)) :=
-    fun B₁ B₂ ↦ by
-    rw [hform, hP _ _ (fun b ↦ by rw [hWgc]; exact (B₁ b).2) fun b ↦ by rw [hWgc]; exact (B₂ b).2]
-    rfl
-  refine ⟨P, hPL, fun lam b' ↦ ?_, W.coefficients_symm hstarW (hWgc ▸ hT) hT0 hP, fun b b' ↦ ?_⟩
-  · have := W.coefficients_ward hperf (hWgc ▸ hT) (by rwa [hTh] at htr) hP lam b'
-    rwa [hWpl, hWmn] at this
+  obtain ⟨P, hPL, hward, hsymm⟩ := h.exists_wardCoefficients hGc hsimple hD
+  refine ⟨P, hPL, hward, hsymm, fun b b' ↦ ?_⟩
   · have hdec := h.norm_partialForm_single_le hD hκ hρ hρδ hρM hY hp b b'
       ⟨T, hT⟩ ⟨Tᴴ, hstar _ hT⟩
     have hn : ‖(⟨Tᴴ, hstar _ hT⟩ : G.lieCSubmodule hG)‖ = ‖T‖ := l2_opNorm_conjTranspose T

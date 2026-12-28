@@ -14,6 +14,7 @@ public import CoreLean.WilsonLoop.Core.RegularValues
 public import CoreLean.WilsonLoop.Core.SmoothPair
 public import CoreLean.WilsonLoop.Core.TwoPointMoments
 public import CoreLean.WilsonLoop.Proof.FamilyCoefficientBound
+public import CoreLean.WilsonLoop.Proof.FamilyMoments
 public import CoreLean.WilsonLoop.Proof.FamilyTotalSetting
 
 /-!
@@ -28,11 +29,6 @@ the affine field `L^{F̂}` of constant curvature is at most
 
 `N = ℓ_𝕋/a_j`, `N_r = ℓ_r/a_j`.  This is the statement by which the counterterm cancels the terms of
 the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
-
-## Main definitions
-
-* `DensityConstants.IsCovariantFamily`: the total of a family at the minimal configurations of the
-  torus is invariant under the isometries of `T^{(j)}`, the clause (iv) of Core `def:regular-terms`.
 
 ## Main statements
 
@@ -85,7 +81,9 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   (`DensityConstants.exists_isRegular_subAction`); the sum of the cell is the sum of the terms of
   this family (`RegularFamily.cellSum_siteBox_eq_sum_sumIn`).
 * **The step "The moments"** of the proof is `IsCellKernel.norm_pairMoment_le`
-  (`Core/TwoPointMoments.lean`).
+  (`Core/TwoPointMoments.lean`).  That the second moments of the family less its counterterm vanish
+  up to an error is `DensityConstants.exists_norm_polarisationMoment_subAction_le`
+  (`Proof/FamilyMoments.lean`).
 
 ## References
 
@@ -107,16 +105,6 @@ namespace WilsonLoop
 open RetainedSmallField
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
-
-/-- **The covariance of the sum of a family under the isometries of the torus** (Core
-`def:regular-terms`(iv)): the total `B ↦ ∑_z 𝐄(𝕋, U_{j+1}(e^{iB}), z)` of a family of the scale
-`j + 1` at the minimal configurations of the torus sequence (`familyTotal`) is invariant, for `B`
-near `0`, under the isometries of the lattice `T^{(j+1)}` (`LatticeSymm`), which act on the unit
-fields by `LatticeSymm.fieldEquiv`. -/
-def DensityConstants.IsCovariantFamily {C : CubeSystem} (c : DensityConstants C G) {j : ℕ}
-    (hj : j + 1 ≤ C.k) (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)) : Prop :=
-  ∀ h : LatticeSymm (C.cellNum (j + 1)),
-    c.familyTotal hj E ∘ h.fieldEquiv (GaugeGroup.LieSpace c.hG) =ᶠ[𝓝 0] c.familyTotal hj E
 
 /-- **The first family of a step is covariant if the step functional is** (Core
 `eq:step-torus-identity`): the total of the family is the step functional up to a constant. -/
@@ -201,6 +189,8 @@ theorem exists_norm_cellEnergy_le [ConnectedSpace G.carrier] (hsimple : G.IsSimp
   have _ := @RegularFamily.IsRegular.norm_polarisationPairMoment_cellTotal_le
   have _ := @HasNearBounds.sum_partialKernel_eq
   -- the step "The moments"
+  have _ := @DensityConstants.exists_norm_polarisationMoment_subAction_le
+  have _ := @DensityConstants.IsCovariantFamily.subAction
   have _ := @IsCellKernel.norm_pairMoment_le (V := ℂ)
   sorry
 

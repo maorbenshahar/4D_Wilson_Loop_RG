@@ -23,8 +23,11 @@ part of the sum over the domains and the base points.
 
 * `polarisation_eq_iteratedFDeriv_of_eventuallyEq_comp`: the polarisation of a complex function of
   the real fields which is a holomorphic function `Φ` of complex fields.
-* `HasNearBounds.polarisationCoeff_eq`: `Π_F(b, b') = N T(b, b')` for a part `F` of the sum with
-  the coefficients `T`.
+* `polarisationCoeff_eq_of_comp_zoneField`: `Π_F(b, b') = N T(b, b')` for a holomorphic function `F`
+  of the chart with the coefficients `T`; `HasNearBounds.polarisationCoeff_eq`, for a part of the
+  sum.
+* `HasNearBounds.vanishesOnGradients`: the polarisation of a part of the sum vanishes on the
+  gradients.
 * `HasNearBounds.norm_partialForm_single_le_dist`: the decay of the form of a part of the sum in
   the distance of the two bonds.
 * `HasNearBounds.isPolarisationDecay`: the decay of the coefficients.
@@ -126,6 +129,90 @@ def kernelDecayConst (ρ : ℝ) : ℝ :=
 theorem kernelDecayConst_nonneg (ρ : ℝ) : 0 ≤ kernelDecayConst ρ :=
   mul_nonneg (mul_nonneg (Real.exp_pos _).le (mul_nonneg (pow_nonneg zero_le_two _)
     (add_nonneg (pow_nonneg zero_le_two _) zero_le_one))) (Even.pow_nonneg (by decide) _)
+
+/-! ### The coefficients of a function of the chart -/
+
+section Chart
+
+variable {S : SeqDom} {hG : G.LieInput} {Q : PairSetting hG S} {j : ℕ} {hj : j ≤ S.k}
+
+/-- **The polarisation at the real fields of two single bonds is given by the coefficients** (Core
+`def:polarisation`(ii)): for `F = Φ ∘ ι` near `0`, `ι` the inclusion of the real fields
+(`zoneField`), and `D²Φ(0)[B₁, B₂] = ∑_{b,b'} T(b, b') Tr B₁(b) B₂(b')`,
+`Π_F(X 𝟙_b, Y 𝟙_{b'}) = N ⟨X, Y⟩ T(b, b')`, as `Tr XY = N ⟨X, Y⟩`. -/
+theorem polarisation_single_eq_of_comp_zoneField
+    {Φ : (LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG) → ℂ} (hΦ : ContDiffAt ℂ 2 Φ 0)
+    {n : ℕ} [NeZero n] (hn : nn (hS S) S.mT S.k j = n)
+    {F : (Fin 4 × Site n → GaugeGroup.LieSpace hG) → ℂ}
+    (hF : ∀ᶠ B in 𝓝 0, F B = Φ (zoneField S Q hj hn B))
+    {T : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ}
+    (hT : ∀ B₁ B₂, iteratedFDeriv ℂ 2 Φ 0 ![B₁, B₂] = ∑ b, ∑ b', T b b' * Matrix.trace
+      ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ)))
+    (b b' : Fin 4 × Site n) (X Y : GaugeGroup.LieSpace hG) :
+    polarisation F (Pi.single b X) (Pi.single b' Y) =
+      T (levelBondEquiv S Q hj hn b) (levelBondEquiv S Q hj hn b') *
+        ((N * inner ℝ X Y : ℝ) : ℂ) := by
+  classical
+  have key := polarisation_eq_iteratedFDeriv_of_eventuallyEq_comp (F := F) (zoneField S Q hj hn) hΦ
+  rw [key (hF.mono fun _ hB ↦ hB), hT, zoneField_single, zoneField_single,
+    sum_sum_mul_trace_single, GaugeGroup.LieSpace.coe_toLieC, GaugeGroup.LieSpace.coe_toLieC,
+    GaugeGroup.LieSpace.trace_val_mul_val]
+
+/-- **The coefficients of the polarisation of a function of the chart** (Core
+`def:polarisation`(ii)): `Π_F(b, b') = N T(b, b')`. -/
+theorem polarisationCoeff_eq_of_comp_zoneField [Nontrivial (GaugeGroup.LieSpace hG)]
+    {Φ : (LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG) → ℂ} (hΦ : ContDiffAt ℂ 2 Φ 0)
+    {n : ℕ} [NeZero n] (hn : nn (hS S) S.mT S.k j = n)
+    {F : (Fin 4 × Site n → GaugeGroup.LieSpace hG) → ℂ}
+    (hF : ∀ᶠ B in 𝓝 0, F B = Φ (zoneField S Q hj hn B))
+    {T : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ}
+    (hT : ∀ B₁ B₂, iteratedFDeriv ℂ 2 Φ 0 ![B₁, B₂] = ∑ b, ∑ b', T b b' * Matrix.trace
+      ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ)))
+    (b b' : Fin 4 × Site n) :
+    polarisationCoeff F b b' =
+      N * T (levelBondEquiv S Q hj hn b) (levelBondEquiv S Q hj hn b') :=
+  polarisationCoeff_eq_of_forall fun X Y ↦ by
+    rw [polarisation_single_eq_of_comp_zoneField hΦ hn hF hT, Complex.real_smul]
+    push_cast
+    ring
+
+/-- **The Ward identity in the coordinates of our torus** (Core `prop:polarisation`(iii)): if
+`∑_b T(b, b') (λ(b₊) − λ(b₋)) = 0` for the functions `λ` of the sites, then the polarisation with
+the coefficients `z T` vanishes on the gradients. -/
+theorem vanishesOnGradients_of_coeff {n : ℕ} [NeZero n] (hn : nn (hS S) S.mT S.k j = n)
+    {F : (Fin 4 × Site n → GaugeGroup.LieSpace hG) → ℂ}
+    {T : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ} {z : ℂ}
+    (hF : ∀ b b', polarisationCoeff F b b' =
+      z * T (levelBondEquiv S Q hj hn b) (levelBondEquiv S Q hj hn b'))
+    (hT : ∀ (lam : Site (SequenceAverages.N0 (zoneT S Q univ j hj)) → ℂ) b',
+      ∑ b, T b b' * (lam (bondPlus _ b) - lam (bondMinus _ b)) = 0) : VanishesOnGradients F := by
+  subst hn
+  intro l b'
+  have := hT (fun y ↦ (l (crd S j (S.ef y)) : ℂ)) (levelBondEquiv S Q hj rfl b')
+  rw [← (levelBondEquiv S Q hj rfl).sum_comp] at this
+  rw [← mul_zero z, ← this, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun ⟨μ, x⟩ _ ↦ ?_
+  rw [hF, levelBondEquiv_apply _ _ _ _ (μ, x), crd_bondPlus, crd_bondMinus, bondGradient_apply,
+    Complex.real_smul, Complex.ofReal_sub]
+  exact (mul_comm _ _).trans (mul_assoc _ _ _)
+
+/-- The second moments of a function whose coefficients are `T` are those of upstream's kernel. -/
+theorem polarisationMoment_eq_sum_polK {n : ℕ} [NeZero n] (hn : nn (hS S) S.mT S.k j = n)
+    {F : (Fin 4 × Site n → GaugeGroup.LieSpace hG) → ℂ}
+    {T : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ}
+    (hF : ∀ b b', polarisationCoeff F b b' =
+      T (levelBondEquiv S Q hj hn b) (levelBondEquiv S Q hj hn b')) (μ ν κ l : Fin 4) :
+    polarisationMoment F μ ν κ l =
+      ∑ x, polK S Q hj T μ ν x *
+        ((Polarisation.nc x κ : ℂ) * (Polarisation.nc x l : ℂ)) := by
+  subst hn
+  refine Finset.sum_congr rfl fun x _ ↦ ?_
+  rw [Complex.real_smul, mul_comm]
+  congr 1
+  · exact hF (μ, 0) (ν, x)
+  · push_cast; rfl
+
+end Chart
 
 namespace HasNearBounds
 
@@ -238,11 +325,8 @@ theorem polarisation_single_eq {S : SeqDom} {hG : G.LieInput} {Q : PairSetting h
     (b b' : Fin 4 × Site n) (X Y : GaugeGroup.LieSpace hG) :
     polarisation F (Pi.single b X) (Pi.single b' Y) =
       T (levelBondEquiv S Q hj hn b) (levelBondEquiv S Q hj hn b') *
-        ((N * inner ℝ X Y : ℝ) : ℂ) := by
-  classical
-  rw [hN.polarisation_eq_partialForm hD hn hF, hT, zoneField_single, zoneField_single,
-    sum_sum_mul_trace_single, GaugeGroup.LieSpace.coe_toLieC, GaugeGroup.LieSpace.coe_toLieC,
-    GaugeGroup.LieSpace.trace_val_mul_val]
+        ((N * inner ℝ X Y : ℝ) : ℂ) :=
+  polarisation_single_eq_of_comp_zoneField (hN.contDiffAt_partialPhi hD) hn hF hT b b' X Y
 
 /-- **The coefficients of the polarisation of a part of the sum** (Core `def:polarisation`(ii)):
 `Π_F(b, b') = N T(b, b')`. -/
@@ -259,10 +343,18 @@ theorem polarisationCoeff_eq {S : SeqDom} {hG : G.LieInput} {Q : PairSetting hG 
     (b b' : Fin 4 × Site n) :
     polarisationCoeff F b b' =
       N * T (levelBondEquiv S Q hj hn b) (levelBondEquiv S Q hj hn b') :=
-  polarisationCoeff_eq_of_forall fun X Y ↦ by
-    rw [hN.polarisation_single_eq hD hn hF hT, Complex.real_smul]
-    push_cast
-    ring
+  polarisationCoeff_eq_of_comp_zoneField (hN.contDiffAt_partialPhi hD) hn hF hT b b'
+
+/-- **The polarisation of a part of the sum vanishes on the gradients** (Core
+`prop:polarisation`(iii), `lem:ward`), for a simple group. -/
+theorem vanishesOnGradients (h : HasNearBounds c E r A κ δ) (hGc : IsClosed G.mats)
+    (hsimple : G.IsSimple) (hD : ∀ y, D y ⊆ polDomains S hj (levelPoint S j y)) {n : ℕ} [NeZero n]
+    (hn : nn (hS S) S.mT S.k j = n) {F : (Fin 4 × Site n → GaugeGroup.LieSpace hG) → ℂ}
+    (hF : ∀ᶠ B in 𝓝 0, F B = partialPhi S c E D (zoneField S Q hj hn B)) :
+    VanishesOnGradients F := by
+  have := hsimple.nontrivial_lieSpace hG
+  obtain ⟨P, hP, hW, -⟩ := h.exists_wardCoefficients hGc (hsimple.simpleLie hG) hD
+  exact vanishesOnGradients_of_coeff hn (h.polarisationCoeff_eq hD hn hF hP) hW
 
 /-- **The decay of the polarisation of a part of the sum at the fields of two single bonds** (Core
 `prop:polarisation`(i)), in the coordinates of our torus: the norm of `𝔤` is that of
@@ -367,11 +459,9 @@ theorem exists_isPolarisationConstants [CompactSpace G.carrier] [ConnectedSpace 
     have key : ∀ {L₀ : ℕ} {P₁ : DerivedConstants hG L₀}, C.L = L₀ → P₁.Good →
         P.setting.consts.SameNumbers P₁ → _ := fun {L₀ P₁} hL h₁ h₂ ↦ by
       subst hL
-      exact hE.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi h₁ h₂ h28 H hK hR hLe c hα₀
-        hα₁ Finset.univ Finset.univ
-    refine (key hCL hP₀ hP).mono fun B hB ↦ ?_
-    rw [← hB]
-    simp [RegularFamily.torusTotal, CubeGrid.pointsIn]
+      exact hE.eventually_torusTotal_torusMovedMinimiser_eq_partialPhi h₁ h₂ h28 H hK hR hLe c hα₀
+        hα₁
+    exact key hCL hP₀ hP
   have h₁ := min_le_left (P₀.δ / 2) ((R₀.L : ℝ) ^ m₀)⁻¹
   have h₂ := min_le_right (P₀.δ / 2) ((R₀.L : ℝ) ^ m₀)⁻¹
   have hM' : ((C.seqDom.L : ℕ) : ℝ) ^ C.seqDom.mM = (R₀.L : ℝ) ^ m₀ := by

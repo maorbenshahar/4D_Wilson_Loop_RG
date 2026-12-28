@@ -199,12 +199,11 @@ theorem norm_polarisationPairMoment_cellTotal_le (hP₀ : P₀.Good)
     partialPhi_largeTerms fun _ _ hX ↦ CubeSystem.le_linearSize_of_mem_outerDomains hj hX
   have hsum : ∀ᶠ B in 𝓝 0, E.torusTotal (C.spacing 0 : ℂ) P.setting.hG U B =
       ∑ a, E.cellTotal (C.spacing 0 : ℂ) P.setting.hG U a B + F' B := by
-    filter_upwards [hpart Finset.univ Finset.univ, eventually_all.2 fun a : (C.pi (j + 1) hj).Idx ↦
-      hpart (siteBox ((C.pi (j + 1) hj).centre a) (C.size / 4)) ((C.pi (j + 1) hj).sites a)]
+    filter_upwards [hE.eventually_torusTotal_torusMovedMinimiser_eq_partialPhi hP₀ hP hL H hK hR hLe
+      c hα₀ hα₁, eventually_all.2 fun a : (C.pi (j + 1) hj).Idx ↦
+        hpart (siteBox ((C.pi (j + 1) hj).centre a) (C.size / 4)) ((C.pi (j + 1) hj).sites a)]
       with B h₁ h₂
-    rw [show E.torusTotal (C.spacing 0 : ℂ) P.setting.hG U B = _ by
-      simpa [RegularFamily.torusTotal, CubeGrid.pointsIn] using h₁, CubeSystem.cellDomains_univ,
-      CubeSystem.partialPhi_eq_sum_innerDomains]
+    rw [h₁, CubeSystem.cellDomains_univ, CubeSystem.partialPhi_eq_sum_innerDomains]
     exact congrArg₂ (· + ·) (Finset.sum_congr rfl fun a _ ↦ (h₂ a).symm) (congrFun hrest _).symm
   have key := norm_polarisationPairMoment_le_of_translates
     (fun a ↦ hN.contDiffAt_of_eventually_eq (CubeSystem.innerDomains_subset hj a) hn (hpart _ _))

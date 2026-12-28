@@ -22,6 +22,7 @@ public import CoreLean.WilsonLoop.Core.ActionFluctuationField
 public import CoreLean.WilsonLoop.Core.ActionFluctuationMove
 public import CoreLean.WilsonLoop.Core.ActionFluctuationUnitForms
 public import CoreLean.WilsonLoop.Core.ActionGradientDecay
+public import CoreLean.WilsonLoop.Core.ActionMoments
 public import CoreLean.WilsonLoop.Core.ActionTermLocality
 public import CoreLean.WilsonLoop.Core.ActivityAnalytic
 public import CoreLean.WilsonLoop.Core.ActivityContinuity
@@ -649,6 +650,7 @@ public import CoreLean.WilsonLoop.Core.CovariantDivergenceHessianConstantField
 public import CoreLean.WilsonLoop.Core.CovariantFamily
 public import CoreLean.WilsonLoop.Core.CovariantInsertion
 public import CoreLean.WilsonLoop.Core.CovariantLinearMaps
+public import CoreLean.WilsonLoop.Core.CovariantMoments
 public import CoreLean.WilsonLoop.Core.CoverBoxHull
 public import CoreLean.WilsonLoop.Core.CoverChains
 public import CoreLean.WilsonLoop.Core.CoverGridBox
@@ -3738,6 +3740,7 @@ public import CoreLean.WilsonLoop.Proof.EnsembleDistance
 public import CoreLean.WilsonLoop.Proof.Expectation
 public import CoreLean.WilsonLoop.Proof.FamilyCoefficientBound
 public import CoreLean.WilsonLoop.Proof.FamilyCoefficientChain
+public import CoreLean.WilsonLoop.Proof.FamilyMoments
 public import CoreLean.WilsonLoop.Proof.FamilySum
 public import CoreLean.WilsonLoop.Proof.FamilyTotalSetting
 public import CoreLean.WilsonLoop.Proof.FirstFamilyCoefficients
