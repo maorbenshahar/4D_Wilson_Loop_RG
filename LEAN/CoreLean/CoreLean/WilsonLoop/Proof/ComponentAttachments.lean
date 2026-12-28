@@ -888,6 +888,9 @@ theorem componentAttachments : True := by
   have _ := @DomainSeq.exp_mul_le_of_profile
   have _ := @Label.AreSmallOld.nearChainSource_le_of_anchorMove
   have _ := @Label.AreSmallOld.anchorBound_of_anchorMove
+  -- prop:chain-excess, the bounds eq:chain-excess: W₁ = e^{ia₀𝔡}𝐔 with N(𝔡; x) ≤ C₂₉ 𝔫₁(x), and
+  -- the plaquettes of W₁ against those of 𝐔.
+  have _ := @Label.AreSmallOld.chain_excess
   trivial
 
 end CoreLean.WilsonLoop

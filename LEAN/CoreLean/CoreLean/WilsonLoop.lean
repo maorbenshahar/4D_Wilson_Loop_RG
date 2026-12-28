@@ -471,6 +471,7 @@ public import CoreLean.WilsonLoop.Core.ChainCutoffs
 public import CoreLean.WilsonLoop.Core.ChainDomainChange
 public import CoreLean.WilsonLoop.Core.ChainDomains
 public import CoreLean.WilsonLoop.Core.ChainEntries
+public import CoreLean.WilsonLoop.Core.ChainExcess
 public import CoreLean.WilsonLoop.Core.ChainFieldDecay
 public import CoreLean.WilsonLoop.Core.ChainFieldParameters
 public import CoreLean.WilsonLoop.Core.ChainFieldsNonempty
