@@ -1855,6 +1855,7 @@ public import CoreLean.WilsonLoop.Core.RealForms
 public import CoreLean.WilsonLoop.Core.RealLandauPair
 public import CoreLean.WilsonLoop.Core.RealNearTrivial
 public import CoreLean.WilsonLoop.Core.RealNearTrivialMove
+public import CoreLean.WilsonLoop.Core.RealPointAverages
 public import CoreLean.WilsonLoop.Core.RealPointMembership
 public import CoreLean.WilsonLoop.Core.RealRegimeGauge
 public import CoreLean.WilsonLoop.Core.RealUnitAverage
