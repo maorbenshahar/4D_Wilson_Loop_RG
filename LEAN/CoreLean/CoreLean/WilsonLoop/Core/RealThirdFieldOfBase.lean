@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ComparisonNumbers
 public import CoreLean.WilsonLoop.Core.ThirdFieldAtRealPair
-public import CoreLean.WilsonLoop.Core.WilsonTailArgumentAtRealPair
+public import CoreLean.WilsonLoop.Core.ThirdLinkDefined
 
 /-!
 # The frame of the third field from a base of the real pair
@@ -12,7 +12,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTailArgumentAtRealPair
 * `MinimiserConstants.isRealThirdField_of_isRealFirstBase` constructs the second gauge field
   and proves `Label.AreSmallOld.IsRealThirdField` in the resulting frame.
 * `MinimiserConstants.exists_hasWilsonBodyOuterBound_of_realBases` uses this frame for the terms
-  of the body outside the inner part in `prop:lumped-real`.
+  of the body outside the inner part in `prop:lumped-real`, with `c₁` defined by `lem:third-exists`.
 
 ## Implementation notes
 
@@ -28,7 +28,8 @@ public import CoreLean.WilsonLoop.Core.WilsonTailArgumentAtRealPair
 ## References
 
 Core, `def:chain-fields`, `lem:boundary-field-second`, `lem:boundary-field-third`,
-`eq:cut-source-supposition`, `prop:membership-operation`, `lem:component-hypotheses`(ii),
+`eq:cut-source-supposition`, `lem:third-exists`, `prop:membership-operation`,
+`lem:component-hypotheses`(ii),
 `prop:lumped-real`.
 -/
 
@@ -196,7 +197,10 @@ For a real pair with the scaled conditions and the centres of the body, take a r
 both links with `Mς ≤ c₀`. The first configuration gives the frame in which to form `𝐇₂`. If this
 form is real, the second configuration gives the field to glue to the inner field of the term.
 Given regular half-box data, agreement near the old region and `eq:cut-source-supposition` in
-the glued frame, the bound holds when `𝐇₁` is real and `c₁` is defined. -/
+the glued frame, let `𝐇₁` be real. If the radius of the centre is at least `a_⋆` and the
+plaquettes of its second configuration off `X^{∼1}` have size at most `c₀` in the units of
+order `n`, then `c₁` is defined and the bound holds. The second conclusion keeps the bound
+whenever `c₁` is defined by other means. -/
 theorem exists_hasWilsonBodyOuterBound_of_realBases (hr : G.IsLogRadius r) (hG : G.LieInput)
     (hL28 : 28 ≤ L) :
     ∃ cd > (0 : ℝ), ∀ {A₀ : ArgumentNumbers}, A₀.Supplies hG L →
@@ -296,15 +300,23 @@ theorem exists_hasWilsonBodyOuterBound_of_realBases (hr : G.IsLogRadius r) (hG :
         ∀ {H₁ : Form1 N S.size},
           H₁ = h𝒳.bodyThirdField hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 E 𝔓 f τ 𝔣 →
           ℓ.HasRealThirdForm G X H₁ →
-          h𝒳.IsBodyConfigDefined hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 f F.toConfig H₁ H₂ H₃ →
-          h𝒳.HasWilsonBodyOuterBound hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 F.toConfig f H₁ H₂ H₃ A
-            Q.δ₂ W.rates.δ₅ aStar (2 * (L : ℝ) ^ 2 * K.B₃ * aStar) := by
+          (aStar ≤ 𝒵.chain.radius →
+            (∀ p ∈ plaquettesIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1),
+              (plaqDev 𝒵.chain.field₂ p : ℝ) ≤ c₀ * (S.spacing 0 / S.spacing n) ^ 2) →
+            h𝒳.IsBodyConfigDefined hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 f F.toConfig H₁ H₂ H₃ ∧
+            h𝒳.HasWilsonBodyOuterBound hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 F.toConfig f H₁ H₂ H₃ A
+              Q.δ₂ W.rates.δ₅ aStar (2 * (L : ℝ) ^ 2 * K.B₃ * aStar)) ∧
+          (h𝒳.IsBodyConfigDefined hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 f F.toConfig H₁ H₂ H₃ →
+            h𝒳.HasWilsonBodyOuterBound hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 F.toConfig f H₁ H₂ H₃ A
+              Q.δ₂ W.rates.δ₅ aStar (2 * (L : ℝ) ^ 2 * K.B₃ * aStar)) := by
   obtain ⟨cd, hcd, Hthird⟩ := isRealThirdField_of_isRealFirstBase (G := G) hr hG hL28
   obtain ⟨aT, haT, Htail⟩ := exists_isWilsonTailConstants (G := G) hr hG hL28
-  refine ⟨cd, hcd, fun {A₀} hA₀ W ↦ ?_⟩
+  obtain ⟨cp, hcp, Hd⟩ := isBodyConfigDefined_of_areBodyConfigsReal (G := G) hr hG L
+  refine ⟨min cd cp, lt_min hcd hcp, fun {A₀} hA₀ W ↦ ?_⟩
   obtain ⟨aB, haB, H⟩ := exists_hasWilsonBodyOuterBound_of_isRealFirstBase hr hG hA₀ W
   obtain ⟨aF, haF, Hthird⟩ := Hthird hA₀
-  refine ⟨min aT (min aB aF), by positivity, fun {K} hK hBa ↦ ?_⟩
+  refine ⟨min (min aT (min aB aF)) cp, by positivity, fun {K} hK hBa ↦ ?_⟩
+  obtain ⟨hBa, hBp⟩ := le_min_iff.1 hBa
   obtain ⟨Cs, hCs, H⟩ := H K
   refine ⟨Cs, hCs, fun {Q cA} hCsQ hcA ↦ ?_⟩
   obtain ⟨A, hA, H⟩ := H hCsQ hcA
@@ -313,7 +325,9 @@ theorem exists_hasWilsonBodyOuterBound_of_realBases (hr : G.IsLogRadius r) (hG :
     (by omega : 1 < L)).eventually_ge_atTop (L * K.R₂ * K.M₁)] with eMc Hthird hMc
   intro Kd' hmin hav Kd ν c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ hKd hc hb hc₁₀' hc₁₄ hC₂₄ hbox ϑcol ϑf ϑ Cl
     Cfl cg Cβ hν₀ hν₁ hδ hBd hβ₀ hβ₁ hfl hl a ϑ₁' C₃' C₂₉ hfields hϑ₁' aᵥ haᵥ haᵥ'
+  obtain ⟨haᵥ, haᵥp⟩ := le_min_iff.1 haᵥ
   simp only [le_min_iff] at haᵥ
+  obtain ⟨aD, haD, Hd⟩ := Hd W hK hBp hMc hKd hc hb hc₁₀' hc₁₄ hC₂₄ hbox hν₀ hν₁ hBd
   obtain ⟨ϑ₁, hϑ₁, C₃, -, K₁, hK₁, a₁, ha₁, Htail⟩ := Htail haᵥ.1 hKd hK hMc hc hb hc₁₀' hc₁₄
     hC₂₄ hbox hmin hν₀ hν₁ hδ hBd hβ₀ hβ₁ hfl hl
   obtain ⟨ϑF, hϑF, DF, D, hD, Hthird⟩ := Hthird hKd hc hb hc₁₀' hc₁₄ hC₂₄ hbox hmin hν₀ hν₁ hδ
@@ -324,24 +338,33 @@ theorem exists_hasWilsonBodyOuterBound_of_realBases (hr : G.IsLogRadius r) (hG :
     (zero_le_one.trans hC₂₄) hbox hfl hl hfields hϑ₁' κ₀ (C₃ := C₃) hcE hϑ₁ hK₁
   obtain ⟨CF, -, a₃, ha₃, Hthird⟩ := Hthird hfields.one_le_C₂₉ W κ₀ hcE
   refine ⟨min ϑB ϑF, by positivity, max DB DF, max CB CF, le_max_of_le_left hCB,
-    min (a₁ / 2) (min a₂ a₃), by positivity, fun {aStar} ha hale ↦ ?_⟩
+    min (min (a₁ / 2) (min a₂ a₃)) aD, by positivity, fun {aStar} ha hale ↦ ?_⟩
+  obtain ⟨hale, haleD⟩ := le_min_iff.1 hale
   simp only [le_min_iff] at hale
   obtain ⟨c, hc₀, Htail⟩ := Htail aStar ha (by linarith)
   obtain ⟨cB, hcB, H⟩ := H ha hale.2.1 hc₀
   obtain ⟨cF, hcF, Hthird⟩ := Hthird ha hale.2.2
-  refine ⟨min cB cF, lt_min hcB hcF, fun aₛ M ↦ ?_⟩
+  obtain ⟨cD, hcD, Hd⟩ := Hd ha haleD
+  have hD₀ := one_pos.trans_le hD
+  set c₀ := min (min cB cF) (cD / (2 * D))
+  have hcD' : c₀ ≤ cD := (min_le_right _ _).trans (div_le_self hcD.le (by linarith))
+  refine ⟨c₀, by positivity, fun aₛ M ↦ ?_⟩
   obtain ⟨γT, hγT, htail⟩ := Htail aₛ M
   obtain ⟨γB, hγB, H⟩ := H aₛ M
   obtain ⟨γF, hγF, Hthird⟩ := Hthird aₛ M
-  refine ⟨min (min γB γT) γF, lt_min (lt_min hγB hγT) hγF, ?_⟩
+  obtain ⟨γD, hγD, Hd⟩ := Hd aₛ M
+  refine ⟨min (min (min γB γT) γF) γD, by positivity, ?_⟩
   intro S ĝ hS hSM hg hδM hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa hdep hδ' κ γ E hκ hroom hE hEp hEA hEL
     Y hY U₀ U hU R f 𝒵 εs t tΛ Zr Zr₂ htc hZ Ps Rρ κ' q 𝔄₀ hβd hq hρ₀ hρ₁ F hF
+  obtain ⟨hg, hgD⟩ := le_min_iff.1 hg
   obtain ⟨hgB, hgF⟩ := le_min_iff.1 hg
+  replace htc := htc.trans (min_le_left _ _)
   have hroom' {C : ℝ} (hC : C ≤ max CB CF) :
       C * S.M * Real.exp (112 * κ - W.rates.δ₅ * S.M) ≤ 1 := le_trans (by gcongr) hroom
   obtain ⟨Φ, hΦ, H⟩ := H haᵥ.2.1 haᵥ' htail hS hSM hgB hδM h𝔫 h𝔱 hPa hdep hδ' hκ
     (hroom' (le_max_left _ _)) hE hEp hEA hY hU (htc.trans (min_le_left _ _)) hZ hβd hq hρ₀ hρ₁ hF
   refine ⟨Φ, hΦ, fun {𝔓} h𝔓 {τ} hτ {H₃} hH₃ {ς β τ₀ m B 𝔄 A' g₂} hB hς hB₂ ↦ ?_⟩
+  obtain ⟨hς, hςD⟩ := le_min_iff.1 hς
   obtain ⟨F₃, hF₃, hreg, H⟩ := H h𝔓 hτ hH₃ (hB.mono (le_max_left _ _) (min_le_left _ _))
     (hς.trans (min_le_left _ _)) hB₂
   refine ⟨F₃, hF₃, hreg, fun {𝔣₁ H₂} h𝔣₁ hH₂ hreal₂ ↦ ?_⟩
@@ -354,7 +377,16 @@ theorem exists_hasWilsonBodyOuterBound_of_realBases (hr : G.IsLogRadius r) (hG :
   refine ⟨F₂, hconf, fun {F₀} hF₀ hF₀X {k 𝔣₂ ρ} h𝔣₂ hρ hρc hdec {𝔣} h𝔣 {H₁} hH₁ hreal₁ ↦ ?_⟩
   subst 𝔣
   have hthird := Hthird hF₀ hF₀X h𝔣₂ hρ hρc hdec
-  exact H h𝔣₁ hthird hH₁ hH₂ hreal₂ hreal₁
+  obtain ⟨hbody, H⟩ := H h𝔣₁ hthird
+  specialize H hH₁ hH₂ hreal₂ hreal₁
+  refine ⟨fun hrad hp ↦ ?_, H⟩
+  have hα : D * (S.M * (2 * ς)) ≤ cD := by
+    rw [le_div_iff₀ (by positivity)] at hςD
+    linarith only [hςD]
+  have hdef := Hd hS hSM hgD h𝔫 h𝔱 hPa hdep hδ' hY hU haᵥp hZ hrad
+    (fun p h ↦ (hp p h).trans (mul_le_mul_of_nonneg_right hcD' (sq_nonneg _))) hq hρ₀ hρ₁ hF
+      hE hbody hH₁ hH₂ hH₃ (F₃ := F₃) (F₂ := F₂) ⟨hconf.first, hconf.second⟩ hα hreal₁
+  exact ⟨hdef, H hdef⟩
 
 end MinimiserConstants
 

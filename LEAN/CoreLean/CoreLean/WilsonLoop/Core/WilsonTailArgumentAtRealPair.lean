@@ -237,7 +237,8 @@ theorem exists_isWilsonTailArgumentAt [ConnectedSpace G.carrier] (hr : G.IsLogRa
 `prop:lumped-real`, `lem:component-hypotheses`(ii)): the theorem
 `exists_hasWilsonBodyOuterBound_of_isRealThirdField`, where the conditions
 `Label.AreSmallOld.IsRealFirstArgument` and `Label.AreSmallOld.IsWilsonTailArgumentAt` on the
-arguments follow from a base of the pair (`exists_isWilsonTailArgumentAt`).
+arguments follow from a base of the pair (`exists_isWilsonTailArgumentAt`). The conclusion
+also gives the real fields in this same frame, for use in proving that `c₁` is defined.
 
 What is left to ask at a pair is a real base for the two links with `Mς ≤ c₀` (`def:chain-base`,
 `lem:argument-admissible`), the frame of the third field (`Label.AreSmallOld.IsRealThirdField`),
@@ -312,6 +313,7 @@ theorem exists_hasWilsonBodyOuterBound_of_isRealFirstBase [ConnectedSpace G.carr
         ∀ {𝔣 : Label.ChainFrames N S.size}, 𝔣.first =
             .ofPair F₃.toConfig (current (S.spacing 0 : ℂ) 𝔫.cubeTest.hG F₃.toConfig) →
           h𝒳.IsRealThirdField hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 E 𝔓 f τ 𝔣 →
+        h𝒳.AreRealBodyFields hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 E 𝔓 f τ 𝔣 F ∧
         ∀ {H₁ H₂ : Form1 N S.size},
           H₁ = h𝒳.bodyThirdField hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 E 𝔓 f τ 𝔣 →
           H₂ = h𝒳.bodySecondField hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 E 𝔓 f τ 𝔣 →
@@ -352,8 +354,9 @@ theorem exists_hasWilsonBodyOuterBound_of_isRealFirstBase [ConnectedSpace G.carr
   obtain ⟨F₃, hF₃, hreg, H⟩ := H h𝔓 hτ hH₃ ⟨hZ.isFirstCentre, hZ.hasSmallNumbers.mono haᵥ',
     β, tΛ, τ₀, m, B, 𝔄, A', hB.mono (le_max_right _ _) (min_le_right _ _)⟩
       (hς.trans (min_le_left _ _))
-  refine ⟨F₃, hF₃, hreg, fun {𝔣} h𝔣 h₃ {H₁ H₂} hH₁ hH₂ hreal₂ hreal₁ hdef ↦ ?_⟩
+  refine ⟨F₃, hF₃, hreg, fun {𝔣} h𝔣 h₃ ↦ ?_⟩
   obtain ⟨hareal, H⟩ := H h𝔣 h₃
+  refine ⟨hareal, fun {H₁ H₂} hH₁ hH₂ hreal₂ hreal₁ hdef ↦ ?_⟩
   exact H hH₁ hH₂ (Harg hS hSM hg.1.2 hδM h𝔫 h𝔱 hκ hroom hE hEp hEA (haᵥ.trans (min_le_right _ _))
     hZ hmap hareal hτ.parameters₂ h𝔣 hreg hH₁ hH₂ hH₃
       (hB.mono (le_max_left _ _) (min_le_left _ _)) (hς.trans (min_le_right _ _)) hB₂ hreal₂ hreal₁

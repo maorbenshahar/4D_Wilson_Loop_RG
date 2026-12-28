@@ -702,7 +702,8 @@ theorem componentAttachments : True := by
   have _ := @MinimiserConstants.exists_isBodyFirstMap
   -- lem:component-hypotheses(ii): the conditions on the arguments of a real pair, from its base.
   have _ := @LocalisationWalkConstants.eventually_boundaryRoom_le
-  -- Construct the glued frame (lem:boundary-field-third) for the bound of ω'_T (prop:lumped-real).
+  -- The bound of ω'_T (prop:lumped-real) uses the glued frame (lem:boundary-field-third)
+  -- and definedness of the third configuration from the centre estimates (lem:third-exists).
   have _ := @MinimiserConstants.exists_hasWilsonBodyOuterBound_of_realBases
   trivial
 
