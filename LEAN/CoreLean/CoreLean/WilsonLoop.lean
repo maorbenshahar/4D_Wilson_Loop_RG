@@ -2927,6 +2927,7 @@ public import CoreLean.WilsonLoop.Core.ZeroCouplingLimit
 public import CoreLean.WilsonLoop.Core.ZeroCouplingStep
 public import CoreLean.WilsonLoop.Core.ZoneChartMinimiser
 public import CoreLean.WilsonLoop.Core.ZoneChartOrbit
+public import CoreLean.WilsonLoop.Core.ZoneField
 public import CoreLean.WilsonLoop.Core.ZoneFullOrbit
 public import CoreLean.WilsonLoop.Core.ZoneRootConditions
 public import CoreLean.WilsonLoop.Counterexamples.BlockMeanTransportsPermute

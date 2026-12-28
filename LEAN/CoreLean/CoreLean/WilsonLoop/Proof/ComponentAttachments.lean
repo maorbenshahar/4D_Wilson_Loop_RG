@@ -858,6 +858,11 @@ theorem componentAttachments : True := by
   have _ := @IsUnitFunctionAt.prodMk.{0, 0}
   have _ := @IsUnitFunctionAt.add.{0}
   have _ := @IsUnitFunctionAt.smul.{0}
+  -- The field between two gauges (eq:third-zone-field).
+  have _ := @exists_isUnitFunctionAt_zoneField
+  have _ := @IsUnitBoundAt.isUnitFunctionAt
+  have _ := @isUnitBoundAt_one_of_isUnitFunctionAt
+  have _ := @IsUnitBoundAt.add
   -- The transformation k₂ next to 𝒲₂, and the suppositions of the lemma at the trivial pair.
   have _ := @Label.AreSmallOld.secondGauge_eq_secondFrameGauge
   have _ := @Label.exists_isCutSourceData_isSourceFrame_one
