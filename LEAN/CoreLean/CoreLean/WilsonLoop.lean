@@ -3267,6 +3267,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.SmallFieldVolume
 public import CoreLean.WilsonLoop.GaugeGroup.SpecialUnitary
 public import CoreLean.WilsonLoop.GaugeGroup.Trace
 public import CoreLean.WilsonLoop.GaugeGroup.TraceOpNorm
+public import CoreLean.WilsonLoop.GaugeGroup.TwistFunction
 public import CoreLean.WilsonLoop.GaugeGroup.UnitaryComplexified
 public import CoreLean.WilsonLoop.GaugeGroup.UnitaryLogarithm
 public import CoreLean.WilsonLoop.GaugeGroup.UnitaryRep
