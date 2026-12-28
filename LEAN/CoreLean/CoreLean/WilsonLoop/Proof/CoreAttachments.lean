@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.RegularRepresentative
+public import CoreLean.WilsonLoop.Core.RootBase
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
 
 /-!
@@ -435,6 +436,13 @@ theorem coreAttachments : True := by
   -- along the runs for small `γ`)
   have _ := @MinimiserConstants.eventually_exists_isHistoryPlaquetteConstants
   have _ := @PreCouplingConstants.eventually_isHistoryPlaquetteNumbers
+  -- The first-kind minimiser supplies the base for prop:membership-moves (lem:root-base).
+  -- The first two configurations consume its axial steps and the local flow arguments.
+  have _ := @MinimiserConstants.eventually_exists_rootBoxGauges
+  have _ := @Label.AreSmallOld.root_base
+  have _ := @Label.AreSmallOld.IsChainBase.chainStep_eq_one.{0}
+  have _ := @LocalisedSetting.IsChainBaseAt.arguments.{0}
+  have _ := @LocalisedSetting.IsChainBaseAt.one.{0}
   -- prop:chain-identities: the hypotheses (H1)-(H3), under which the members are minimal
   -- configurations of their data, and part (iii): off `Λ_𝒳` the averages `𝖵^Λ_𝒴` of `U_{n,Λ}` are
   -- the data `𝖵^c`, so that `B_1` vanishes there
