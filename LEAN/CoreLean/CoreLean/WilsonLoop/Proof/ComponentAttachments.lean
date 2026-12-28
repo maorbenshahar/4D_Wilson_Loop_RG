@@ -875,6 +875,11 @@ theorem componentAttachments : True := by
   -- One choice of the numbers for the chain, for its bases and for the run.
   have _ := @MinimiserConstants.eventually_exists_isChainCentreNumbers_hasLayerConstants
   have _ := @ZeroCouplingSetting.exists_eventually_chainLayerRunConstants
+  -- lem:root-base and lem:layer-base along the runs, for small γ.
+  have _ := @PreCouplingConstants.eventually_hasLayerConstants
+  have _ := @ParameterConstants.TubeSetting.HasLayerConstants.root_base
+  have _ := @ParameterConstants.TubeSetting.HasLayerConstants.layer_base
+  have _ := @ParameterConstants.TubeSetting.HasLayerConstants.layer_base_of_history
   trivial
 
 end CoreLean.WilsonLoop
