@@ -30,6 +30,8 @@ proposition is derived from `lem:collar-flow` and `lem:chain-link`, which enter 
 * `Label.AreSmallOld.isLinkArgument_firstLinkArgument`: the data of the first configuration satisfy
   the hypotheses of `lem:chain-link`.
 * `MinimiserConstants.IsFreeDataConstants.exists_isFirstConfig`: `prop:first-configuration`.
+* `MinimiserConstants.IsFreeDataConstants.exists_forall_isFirstConfig`: the same for all maps of
+  `lem:collar-flow` and `lem:chain-link`.
 
 ## References
 
@@ -418,27 +420,45 @@ theorem IsChainLinkConstants.hasChainLink_firstSetting
   exact h.localised h𝔫.L_eq (h𝒳.chainNewSeq hL) hmT _ le_rfl n ℓ.ord_le hn _ C.eM _ heM
     (le_trans (Nat.mul_le_mul_right _ (by norm_num)) hside) _ Y₃ hY₃
 
-/-- **The first configuration over a base** (Core, `prop:first-configuration`): let `c₉`, `B₈` be
-numbers of `prop:free-data`, `ϑ_col`, `C_fl` numbers of `lem:collar-flow`, and `ϑ_f`, `ϑ_l`, `C_l`
-numbers of `lem:chain-link`.  There are `ϑ₁ > 0`, `c > 0` and `C'₃ ≥ 1` with the following property.
-Let `Y₃ ⊆ W⁺ ∪ 𝒵` be a domain of `𝐃_n` which contains the components which it meets, and let `U` be
-a reference field with a constant `t ≤ ϑ₁` as in `Label.AreSmallOld.IsFirstCentre`.  Then for every
-cut-off `χ` there are the maps `𝔶`, `g` of `lem:collar-flow` and `𝒜`, `E`, `υ` of `lem:chain-link`
-such that for every `ε > 0` with `eq:box-general-smallness` and all data with
-`Label.AreSmallOld.IsFirstArgument` the first configuration is defined and `eq:first-configuration`
-holds, with the field `𝔶₃` and the transformation `k₃` of the two lemmata.  These are holomorphic in
-the parameters on which `W₀`, `𝔄` and `𝐇₃` depend holomorphically, and have values in `𝔤` and in `G`
-for real data (`Label.AreSmallOld.IsFirstConfigMap`; Core, the last sentence of
-`prop:second-configuration`).
+/-- **The maps of the two lemmata for the first link** (Core, `lem:collar-flow`, `lem:chain-link`):
+over a reference field with a constant `t ≤ ϑ_l, ϑ_col` there are the maps `𝔶`, `g` and `𝒜`, `E`,
+`υ`, on a connected domain `Y₃` and for every cut-off `χ`. -/
+theorem IsCollarFlowConstants.exists_isCollarFlowMap_and_isChainLinkMap {P : ROperationParams}
+    (hfl : K.IsCollarFlowConstants hr hG eMc ν ϑcol Cfl cg Cβ)
+    (hl : K.IsChainLinkConstants hr hG eMc ν ϑcol ϑf ϑ Cl)
+    (h𝔫 : 𝔫.UsesMinimiserConstants K hr hG eMc) (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
+    (hL : 28 ≤ C.L) (hn : 1 ≤ n) {Y : Finset (C.pi n ℓ.ord_le).Idx}
+    (hY : (C.pi n ℓ.ord_le).unionSites Y ∈ (C.pi n ℓ.ord_le).domainSites)
+    {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s t : ℝ} (ht : t ≤ min ϑ ϑcol)
+    {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G} {Zr : MinimiserCentre G C.toScales}
+    {Z : ℓ.ChainCentre G} (hZ : h𝒳.IsFirstCentre hL 𝔫 R s ν Y z Zr Z t) {χ : Site C.size → ℝ}
+    (hχ : (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).IsBoundaryCutoff
+      𝔫.cubeTest.M₁ n ((C.pi n ℓ.ord_le).unionSites Y) χ) :
+    ∃ y g 𝒜 E υ,
+      (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).IsCollarFlowMap
+        𝔫.cubeTest.hG ν ϑcol Cfl cg Cβ (SupportField.restrict _ Z.base) Zr t y g ∧
+      (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).IsChainLinkMap n
+        ((C.pi n ℓ.ord_le).unionSites Y) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑcol ϑf ϑ Cl
+          (SupportField.restrict _ Z.base) Zr χ 𝒜 E υ := by
+  obtain ⟨ht₁, ht₂⟩ := le_min_iff.1 ht
+  obtain ⟨y, g, hyg⟩ := hfl.hasCollarFlow_firstSetting h𝔫 h𝒳 hL hn hY t ht₂ _
+    hZ.isReferenceField Zr hZ.isReferenceCentre
+  obtain ⟨𝒜, E, υ, hAE⟩ := hl.hasChainLink_firstSetting h𝔫 h𝒳 hL hn hY t ht₁ _
+    hZ.isReferenceField hZ.chainStep_eq_one Zr hZ.isReferenceCentre χ hχ
+  exact ⟨y, g, 𝒜, E, υ, hyg, hAE⟩
 
-The bound of the function `E°` is `6400B₈M^pε` with `p = 7`, and with `p = 6` if the isometries
-`R_X` are trivial; the Core has `4B₈M⁶ε`. -/
-theorem IsFreeDataConstants.exists_isFirstConfig {c₉ B₈ : ℝ}
+/-- **The first configuration over a base, for given maps of the two lemmata** (Core,
+`prop:first-configuration`): the property of `IsFreeDataConstants.exists_isFirstConfig` for all maps
+`𝔶`, `g` of `lem:collar-flow` and `𝒜`, `E`, `υ` of `lem:chain-link`, with one choice of the
+transformations `h₀` of the boxes at the reference field, which does not depend on the maps.  The
+number `ϑ₁` is at most `ϑ_l` and `ϑ_col`, so that such maps exist for `t ≤ ϑ₁`. -/
+theorem IsFreeDataConstants.exists_forall_isFirstConfig {c₉ B₈ : ℝ}
     (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
     (hfl : K.IsCollarFlowConstants hr hG eMc ν ϑcol Cfl cg Cβ)
     (hl : K.IsChainLinkConstants hr hG eMc ν ϑcol ϑf ϑ Cl) :
-    ∃ ϑ₁ > (0 : ℝ), ∃ c > (0 : ℝ), ∃ C₃ ≥ (1 : ℝ), ∀ (C : CubeSystem) (𝔫 : StageNumbers C G),
-      𝔫.UsesMinimiserConstants K hr hG eMc → eMc ≤ C.eM₂ →
+    ∃ ϑ₁ > (0 : ℝ), ϑ₁ ≤ min ϑ ϑcol ∧ ∃ c > (0 : ℝ), ∃ C₃ ≥ (1 : ℝ),
+      ∀ (C : CubeSystem) (𝔫 : StageNumbers C G), 𝔫.UsesMinimiserConstants K hr hG eMc →
+      eMc ≤ C.eM₂ →
       ∀ (n : ℕ) (ℓ : Label C n) (P : ROperationParams)
         (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
         (hL : 28 ≤ C.L) (Y : Finset (C.pi n ℓ.ord_le).Idx) (Wp : Finset (Site C.size)),
@@ -449,15 +469,13 @@ theorem IsFreeDataConstants.exists_isFirstConfig {c₉ B₈ : ℝ}
         (z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G) (Zr : MinimiserCentre G C.toScales)
         (Z : ℓ.ChainCentre G), t ≤ ϑ₁ →
       h𝒳.IsFirstCentre hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y z Zr Z t →
-      ∀ χ, (h𝒳.firstSetting 𝔫.toBoundaryParams hL
-        ((C.pi n ℓ.ord_le).unionSites Y)).IsBoundaryCutoff 𝔫.cubeTest.M₁ n
-          ((C.pi n ℓ.ord_le).unionSites Y) χ →
-      ∃ y g 𝒜 E υ, ∃ h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n),
+      ∃ h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n),
+        ∀ {χ y g 𝒜 E υ},
         (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).IsCollarFlowMap
-          𝔫.cubeTest.hG ν ϑcol Cfl cg Cβ (SupportField.restrict _ Z.base) Zr t y g ∧
+          𝔫.cubeTest.hG ν ϑcol Cfl cg Cβ (SupportField.restrict _ Z.base) Zr t y g →
         (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).IsChainLinkMap n
           ((C.pi n ℓ.ord_le).unionSites Y) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑcol ϑf ϑ Cl
-            (SupportField.restrict _ Z.base) Zr χ 𝒜 E υ ∧
+            (SupportField.restrict _ Z.base) Zr χ 𝒜 E υ →
         h𝒳.IsFirstConfigMap hL 𝔫 Y
           (h𝒳.IsFirstAdmissible hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y z Zr Z hr c₉ B₈ ρ B₆ C₃ t ε ϑ₁)
           (fun B 𝔄 H₃ ↦ y (ℓ.firstFlowArgument P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z 𝒜 E B 𝔄 H₃))
@@ -478,19 +496,16 @@ theorem IsFreeDataConstants.exists_isFirstConfig {c₉ B₈ : ℝ}
   have hB₈ := hc.one_le
   refine ⟨min (min ϑ ϑf) (min ϑcol (min c₁ 1)), by
     have := hfl.pos; have := hl.pos; have := hl.pos_f; positivity,
+    (min_le_min (min_le_left _ _) (min_le_left _ _)),
     min c₁ (min c₂ c₃), by positivity, C₃, hC₃, ?_⟩
-  intro C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y Wp hn ⟨hYc, hY⟩ hYp ε hε h16 h5 R ρ B₆ t z Zr Z ht hZ χ hχ
+  intro C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y Wp hn ⟨hYc, hY⟩ hYp ε hε h16 h5 R ρ B₆ t z Zr Z ht hZ
   simp only [le_min_iff] at ht h16 h5
-  have hYd : (C.pi n ℓ.ord_le).unionSites Y ∈ (C.pi n ℓ.ord_le).domainSites := ⟨Y, hYc, rfl⟩
-  obtain ⟨y, g, hyg⟩ := hfl.hasCollarFlow_firstSetting h𝔫 h𝒳 hL hn hYd t ht.2.1 _
-    hZ.isReferenceField Zr hZ.isReferenceCentre
-  obtain ⟨𝒜, E, υ, hAE⟩ := hl.hasChainLink_firstSetting h𝔫 h𝒳 hL hn hYd t ht.1.1 _
-    hZ.isReferenceField hZ.chainStep_eq_one Zr hZ.isReferenceCentre χ hχ
   -- the transformations of the boxes at the reference field
   have hbox := fun X (hX : X ∈ 𝒳) (hXY : X ⊆ Y) (h : C.PlaqSmallOn n ℓ.ord_le
       ((C.pi n ℓ.ord_le).unionSites X) ε (fieldAverage C.toScales hr n ℓ.ord_le Z.base)) ↦
     H₂ C 𝔫 h𝔫 hM₂ n ℓ P X (h𝒳 X hX) ε hε h16.2.1 h5.2.1 _ h (R X) ρ B₆
   choose! Y₀ h₀ hbox using hbox
+  refine ⟨h₀, fun {χ y g 𝒜 E υ} hyg hAE ↦ ?_⟩
   suffices key : ∀ (τ₀ : ℝ) (B : FlowBase N C.toScales) (𝔄 A' : Form1 N C.size)
       (A : ℓ.ChainArguments N), h𝒳.IsFirstArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y z Zr Z hr c₉
         B₈ ρ B₆ C₃ t τ₀ ε (min (min ϑ ϑf) (min ϑcol (min c₁ 1))) B 𝔄 A' A →
@@ -505,7 +520,7 @@ theorem IsFreeDataConstants.exists_isFirstConfig {c₉ B₈ : ℝ}
       h𝒳.IsFirstConfig hL 𝔫 ν Y Z Wp Cfl Cl (6400 * B₈ * (C.M : ℝ) ^ p * ε) B 𝔄 A
         (y (ℓ.firstFlowArgument P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z 𝒜 E B 𝔄 A.form₃))
         (h𝒳.firstTransform hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z 𝒜 E υ g B 𝔄 A.form₃) from
-    ⟨y, g, 𝒜, E, υ, h₀, hyg, hAE, Label.AreSmallOld.isFirstConfigMap hY hyg hAE
+    ⟨Label.AreSmallOld.isFirstConfigMap hY hyg hAE
       fun B 𝔄 H₃ ⟨τ₀, A', A, hH, hA⟩ ↦ by
         obtain ⟨h₁, h₂, -⟩ := key τ₀ B 𝔄 A' A hA 7 (.inl rfl)
         exact ⟨hH ▸ h₁, hA.config_eq ▸ h₂⟩,
@@ -570,6 +585,68 @@ theorem IsFreeDataConstants.exists_isFirstConfig {c₉ B₈ : ℝ}
     hB.exponent hm).mono (by linarith)⟩, hD, hB,
     hA.isFirstConfig hY hYp hfl.nonneg hyg hAE hcentre (by positivity) hB.exponent (by positivity)
       (by linarith) hB.transform hm (by linarith) (by linarith)⟩
+
+/-- **The first configuration over a base** (Core, `prop:first-configuration`): let `c₉`, `B₈` be
+numbers of `prop:free-data`, `ϑ_col`, `C_fl` numbers of `lem:collar-flow`, and `ϑ_f`, `ϑ_l`, `C_l`
+numbers of `lem:chain-link`.  There are `ϑ₁ > 0`, `c > 0` and `C'₃ ≥ 1` with the following property.
+Let `Y₃ ⊆ W⁺ ∪ 𝒵` be a domain of `𝐃_n` which contains the components which it meets, and let `U` be
+a reference field with a constant `t ≤ ϑ₁` as in `Label.AreSmallOld.IsFirstCentre`.  Then for every
+cut-off `χ` there are the maps `𝔶`, `g` of `lem:collar-flow` and `𝒜`, `E`, `υ` of `lem:chain-link`
+such that for every `ε > 0` with `eq:box-general-smallness` and all data with
+`Label.AreSmallOld.IsFirstArgument` the first configuration is defined and `eq:first-configuration`
+holds, with the field `𝔶₃` and the transformation `k₃` of the two lemmata.  These are holomorphic in
+the parameters on which `W₀`, `𝔄` and `𝐇₃` depend holomorphically, and have values in `𝔤` and in `G`
+for real data (`Label.AreSmallOld.IsFirstConfigMap`; Core, the last sentence of
+`prop:second-configuration`).
+
+The bound of the function `E°` is `6400B₈M^pε` with `p = 7`, and with `p = 6` if the isometries
+`R_X` are trivial; the Core has `4B₈M⁶ε`. -/
+theorem IsFreeDataConstants.exists_isFirstConfig {c₉ B₈ : ℝ}
+    (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
+    (hfl : K.IsCollarFlowConstants hr hG eMc ν ϑcol Cfl cg Cβ)
+    (hl : K.IsChainLinkConstants hr hG eMc ν ϑcol ϑf ϑ Cl) :
+    ∃ ϑ₁ > (0 : ℝ), ∃ c > (0 : ℝ), ∃ C₃ ≥ (1 : ℝ), ∀ (C : CubeSystem) (𝔫 : StageNumbers C G),
+      𝔫.UsesMinimiserConstants K hr hG eMc → eMc ≤ C.eM₂ →
+      ∀ (n : ℕ) (ℓ : Label C n) (P : ROperationParams)
+        (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
+        (hL : 28 ≤ C.L) (Y : Finset (C.pi n ℓ.ord_le).Idx) (Wp : Finset (Site C.size)),
+      1 ≤ n → ℓ.IsConfigDomain 𝒳 Y →
+      (C.pi n ℓ.ord_le).unionSites Y ⊆ Wp ∪ ℓ.treatedRegion 𝒳 →
+      ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ c → (C.M : ℝ) ^ 5 * C.R n * ε ≤ c →
+      ∀ (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (ρ B₆ t : ℝ)
+        (z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G) (Zr : MinimiserCentre G C.toScales)
+        (Z : ℓ.ChainCentre G), t ≤ ϑ₁ →
+      h𝒳.IsFirstCentre hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y z Zr Z t →
+      ∀ χ, (h𝒳.firstSetting 𝔫.toBoundaryParams hL
+        ((C.pi n ℓ.ord_le).unionSites Y)).IsBoundaryCutoff 𝔫.cubeTest.M₁ n
+          ((C.pi n ℓ.ord_le).unionSites Y) χ →
+      ∃ y g 𝒜 E υ, ∃ h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n),
+        (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).IsCollarFlowMap
+          𝔫.cubeTest.hG ν ϑcol Cfl cg Cβ (SupportField.restrict _ Z.base) Zr t y g ∧
+        (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).IsChainLinkMap n
+          ((C.pi n ℓ.ord_le).unionSites Y) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑcol ϑf ϑ Cl
+            (SupportField.restrict _ Z.base) Zr χ 𝒜 E υ ∧
+        h𝒳.IsFirstConfigMap hL 𝔫 Y
+          (h𝒳.IsFirstAdmissible hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y z Zr Z hr c₉ B₈ ρ B₆ C₃ t ε ϑ₁)
+          (fun B 𝔄 H₃ ↦ y (ℓ.firstFlowArgument P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z 𝒜 E B 𝔄 H₃))
+          (h𝒳.firstTransform hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z 𝒜 E υ g) ∧
+        ∀ (τ₀ : ℝ) (B : FlowBase N C.toScales) (𝔄 A' : Form1 N C.size) (A : ℓ.ChainArguments N),
+        h𝒳.IsFirstArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y z Zr Z hr c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₁ B
+          𝔄 A' A →
+        ∀ p : ℕ, (p = 7 ∨ p = 6 ∧ ∀ X ∈ 𝒳, X ⊆ Y → R X = 1) →
+        ℓ.AreBoxFieldsDefined P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z A.config ∧
+        ℓ.IsFirstBoxes P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z Z A.config
+          (6400 * B₈ * (C.M : ℝ) ^ p * ε) (12800 * B₈ * (C.M : ℝ) ^ 7 * ε) h₀ ∧
+        h𝒳.IsFirstConfig hL 𝔫 ν Y Z Wp Cfl Cl (6400 * B₈ * (C.M : ℝ) ^ p * ε) B 𝔄 A
+          (y (ℓ.firstFlowArgument P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z 𝒜 E B 𝔄 A.form₃))
+          (h𝒳.firstTransform hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z 𝒜 E υ g B 𝔄 A.form₃) := by
+  obtain ⟨ϑ₁, hϑ₁, hϑ, c, hc₀, C₃, hC₃, H⟩ := hc.exists_forall_isFirstConfig hfl hl
+  refine ⟨ϑ₁, hϑ₁, c, hc₀, C₃, hC₃, ?_⟩
+  intro C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y Wp hn hY hYp ε hε h16 h5 R ρ B₆ t z Zr Z ht hZ χ hχ
+  obtain ⟨y, g, 𝒜, E, υ, hyg, hAE⟩ := hfl.exists_isCollarFlowMap_and_isChainLinkMap hl h𝔫 h𝒳 hL hn
+    ⟨Y, hY.isConn, rfl⟩ (ht.trans hϑ) hZ hχ
+  obtain ⟨h₀, H⟩ := H C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y Wp hn hY hYp ε hε h16 h5 R ρ B₆ t z Zr Z ht hZ
+  exact ⟨y, g, 𝒜, E, υ, h₀, hyg, hAE, H hyg hAE⟩
 
 end MinimiserConstants
 
