@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ActionFamily
+public import CoreLean.WilsonLoop.Core.CellDomainSum
 public import CoreLean.WilsonLoop.Core.CellEnergy
 public import CoreLean.WilsonLoop.Core.CellMoments
 public import CoreLean.WilsonLoop.Core.ChartTangent
@@ -127,7 +128,8 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   the lattice (`DomainSeq.xNorm_lieLift_le`, `Core/UnitFieldBounds.lean`).
   In these numbers the two fields differ, up to a gradient, by a field which is
   exponentially small near the cell, and at most of the order of `L^{F̂}` in all of `Q_c`
-  (`exists_criticalAffineField`, `Core/CriticalAffineField.lean`).
+  (`exists_criticalAffineField`, `Core/CriticalAffineField.lean`).  The sum over the domains of the
+  cell is in `Core/CellDomainSum.lean`: the domains with `d(X) < N/(16M) − 3` are near the cell.
 
 ## References
 
@@ -237,7 +239,9 @@ theorem exists_norm_cellEnergy_le [ConnectedSpace G.carrier] (hsimple : G.IsSimp
   have _ := @RegularFamily.cellEnergy_eq_fieldForm
   have _ := @HasFieldBounds.partialForm_eq_fieldForm
   have _ := @HasFieldBounds.fieldForm_add_gradient
-  have _ := @HasFieldBounds.norm_fieldForm_sub_le
+  have _ := @RegularFamily.norm_fieldForm_sub_cellEnergy_le
+  -- the tori with a bounded number of cells
+  have _ := @RegularFamily.norm_cellEnergy_le_sq
   sorry
 
 end WilsonLoop
