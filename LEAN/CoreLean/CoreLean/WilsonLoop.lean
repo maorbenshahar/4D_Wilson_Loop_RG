@@ -1860,6 +1860,7 @@ public import CoreLean.WilsonLoop.Core.RetainedTildeNeg
 public import CoreLean.WilsonLoop.Core.RetainedTransportRule
 public import CoreLean.WilsonLoop.Core.RetainedUnitFormTorus
 public import CoreLean.WilsonLoop.Core.RetainedVariationalData
+public import CoreLean.WilsonLoop.Core.RotationTwist
 public import CoreLean.WilsonLoop.Core.SFCovBridge
 public import CoreLean.WilsonLoop.Core.SFOneLayerFibreAPI
 public import CoreLean.WilsonLoop.Core.ScaleSite
@@ -3218,6 +3219,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.ComplexifiedLogarithm
 public import CoreLean.WilsonLoop.GaugeGroup.Connected
 public import CoreLean.WilsonLoop.GaugeGroup.ExpChartGenerates
 public import CoreLean.WilsonLoop.GaugeGroup.ExpUnitary
+public import CoreLean.WilsonLoop.GaugeGroup.ExponentRadius
 public import CoreLean.WilsonLoop.GaugeGroup.GroupMean
 public import CoreLean.WilsonLoop.GaugeGroup.HSDist
 public import CoreLean.WilsonLoop.GaugeGroup.HaarChartVolume
