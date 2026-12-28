@@ -21,7 +21,9 @@ centre, so that they agree on the whole torus.
   data, the form and the configuration of the link before it on a union of cells which contains the
   support.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.firstConfig_congr`, `.secondConfig_congr`,
-  `.thirdConfig_congr`: the same for `c₃`, `c₂` and `c₁`.
+  `.thirdConfig_congr`: the same for `c₃`, `c₂` and `c₁`.  The variants
+  `.secondConfig_congr_of_eqOnBondsIn` and `.thirdConfig_congr_of_eqOnBondsIn` compare chains whose
+  other domains differ.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.thirdConfig_congr_oldField`: `c₁` reads the field `F` of
   the label on the bonds of the layers of the label near the components in `Y₁`.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.pairLabelData_apply_congr`: the data `𝖵^{(0)}[𝐔]` at a
@@ -156,6 +158,27 @@ theorem firstConfig_congr (hY : (C.cells n ℓ.ord_le).IsUnion Y₃)
     exact Scales.complexAverages_congr hY hU hin hbY
 
 /-- **The second configuration of the chain reads the pair on `Y₂`** (Core, `def:chain-pair`(iv)),
+a union of cells of `T^{(n)}`, for first configurations which agree on the bonds of `Y₂`.  These may
+be formed on two domains `Y₃` and `Y₃'`. -/
+theorem secondConfig_congr_of_eqOnBondsIn {Y₃' : Finset (Site C.size)}
+    (hY : (C.cells n ℓ.ord_le).IsUnion Y₂)
+    (hc : EqOnBondsIn Y₂ (h𝒳.firstConfig 𝔟 hL Wp Y₃ Z A) (h𝒳.firstConfig 𝔟 hL Wp Y₃' Z A'))
+    (hU : EqOnBondsIn Y₂ A.config A'.config)
+    (hΛ : ∀ b ∈ C.bondsWithin n ℓ.ord_le Y₂,
+      b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P 𝒳) →
+        A.cutReference n b.1 b.2 = A'.cutReference n b.1 b.2)
+    (hH : ∀ b ∈ bondsIn Y₂, A.form₂ b.1 b.2 = A'.form₂ b.1 b.2) :
+    h𝒳.secondConfig 𝔟 hL Wp Y₂ Y₃ Z A = h𝒳.secondConfig 𝔟 hL Wp Y₂ Y₃' Z A' := by
+  refine DomainSeq.linkMinimiser_congr ℓ.ord_le (h𝒳.chainOuterSeq_Ω_succ _ _)
+    (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hY inter_subset_left
+    (fun i hi hin b hb _ ↦ ?_) hH hc
+  have hbY := Scales.bondsWithin_mono inter_subset_left hb
+  refine pairCutData_apply_congr hi (fun h ↦ ?_) fun _ ↦
+    Scales.complexAverages_congr hY hU hin hbY
+  obtain ⟨rfl, hbΛ⟩ := mem_chainBoxBonds.1 h
+  exact hΛ b hbY hbΛ
+
+/-- **The second configuration of the chain reads the pair on `Y₂`** (Core, `def:chain-pair`(iv)),
 a union of cells of `T^{(n)}`, for equal first configurations. -/
 theorem secondConfig_congr (hY : (C.cells n ℓ.ord_le).IsUnion Y₂)
     (hc : h𝒳.firstConfig 𝔟 hL Wp Y₃ Z A = h𝒳.firstConfig 𝔟 hL Wp Y₃ Z A')
@@ -164,16 +187,8 @@ theorem secondConfig_congr (hY : (C.cells n ℓ.ord_le).IsUnion Y₂)
       b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P 𝒳) →
         A.cutReference n b.1 b.2 = A'.cutReference n b.1 b.2)
     (hH : ∀ b ∈ bondsIn Y₂, A.form₂ b.1 b.2 = A'.form₂ b.1 b.2) :
-    h𝒳.secondConfig 𝔟 hL Wp Y₂ Y₃ Z A = h𝒳.secondConfig 𝔟 hL Wp Y₂ Y₃ Z A' := by
-  rw [secondConfig, secondConfig, hc]
-  refine DomainSeq.linkMinimiser_congr ℓ.ord_le (h𝒳.chainOuterSeq_Ω_succ _ _)
-    (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hY inter_subset_left
-    (fun i hi hin b hb _ ↦ ?_) hH fun _ _ ↦ rfl
-  have hbY := Scales.bondsWithin_mono inter_subset_left hb
-  refine pairCutData_apply_congr hi (fun h ↦ ?_) fun _ ↦
-    Scales.complexAverages_congr hY hU hin hbY
-  obtain ⟨rfl, hbΛ⟩ := mem_chainBoxBonds.1 h
-  exact hΛ b hbY hbΛ
+    h𝒳.secondConfig 𝔟 hL Wp Y₂ Y₃ Z A = h𝒳.secondConfig 𝔟 hL Wp Y₂ Y₃ Z A' :=
+  secondConfig_congr_of_eqOnBondsIn hY (fun _ _ ↦ by rw [hc]) hU hΛ hH
 
 omit [CompactSpace G.carrier] [NeZero N] in
 /-- **The data `𝖵^{(0)}[𝐔]` of the label at a bond in `Y₁`** read the pair in `Y₁`, the data of the
@@ -199,6 +214,24 @@ theorem pairLabelData_apply_congr (h𝒳 : ℓ.AreSmallOld P 𝒳) {Z Z' : ℓ.C
     exact Scales.complexAverages_congr hY hU hin hbY
 
 /-- **The third configuration of the chain reads the pair on `Y₁`** (Core, `def:chain-pair`(v)), a
+union of cells of `T^{(n)}`, for second configurations which agree on the bonds of `Y₁` and may be
+formed on two families of domains: besides the configuration and the form `𝐇₁` it reads the data of
+the label in the components of `𝒳` in `Y₁`.  The centre is one for both sides: it holds the field
+`F` of the label. -/
+theorem thirdConfig_congr_of_eqOnBondsIn {Y₂' Y₃' : Finset (Site C.size)}
+    (hY : (C.cells n ℓ.ord_le).IsUnion Y₁)
+    (hc : EqOnBondsIn Y₁ (h𝒳.secondConfig 𝔟 hL Wp Y₂ Y₃ Z A)
+      (h𝒳.secondConfig 𝔟 hL Wp Y₂' Y₃' Z A'))
+    (hU : EqOnBondsIn Y₁ A.config A'.config)
+    (hV : ∀ X ∈ ℓ.componentsIn 𝒳 Y₁, A.labelData X = A'.labelData X)
+    (hH : ∀ b ∈ bondsIn Y₁, A.form₁ b.1 b.2 = A'.form₁ b.1 b.2) :
+    h𝒳.thirdConfig 𝔟 hL Wp Y₁ Y₂ Y₃ Z A = h𝒳.thirdConfig 𝔟 hL Wp Y₁ Y₂' Y₃' Z A' :=
+  DomainSeq.linkMinimiser_congr ℓ.ord_le (ℓ.Ω_of_lt _ n.lt_succ_self)
+    (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hY inter_subset_left
+    (fun _ _ hin _ hb _ ↦ h𝒳.pairLabelData_apply_congr hY hU hV hin
+      (Scales.bondsWithin_mono inter_subset_left hb) fun _ ↦ rfl) hH hc
+
+/-- **The third configuration of the chain reads the pair on `Y₁`** (Core, `def:chain-pair`(v)), a
 union of cells of `T^{(n)}`, for equal second configurations: besides the configuration and the form
 `𝐇₁` it reads the data of the label in the components of `𝒳` in `Y₁`.  The centre is one for both
 sides: it holds the field `F` of the label. -/
@@ -207,13 +240,8 @@ theorem thirdConfig_congr (hY : (C.cells n ℓ.ord_le).IsUnion Y₁)
     (hU : EqOnBondsIn Y₁ A.config A'.config)
     (hV : ∀ X ∈ ℓ.componentsIn 𝒳 Y₁, A.labelData X = A'.labelData X)
     (hH : ∀ b ∈ bondsIn Y₁, A.form₁ b.1 b.2 = A'.form₁ b.1 b.2) :
-    h𝒳.thirdConfig 𝔟 hL Wp Y₁ Y₂ Y₃ Z A = h𝒳.thirdConfig 𝔟 hL Wp Y₁ Y₂ Y₃ Z A' := by
-  rw [thirdConfig, thirdConfig, hc]
-  refine DomainSeq.linkMinimiser_congr ℓ.ord_le (ℓ.Ω_of_lt _ n.lt_succ_self)
-    (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hY inter_subset_left
-    (fun i hi hin b hb _ ↦ ?_) hH fun _ _ ↦ rfl
-  exact h𝒳.pairLabelData_apply_congr hY hU hV hin
-    (Scales.bondsWithin_mono inter_subset_left hb) fun _ ↦ rfl
+    h𝒳.thirdConfig 𝔟 hL Wp Y₁ Y₂ Y₃ Z A = h𝒳.thirdConfig 𝔟 hL Wp Y₁ Y₂ Y₃ Z A' :=
+  thirdConfig_congr_of_eqOnBondsIn hY (fun _ _ ↦ by rw [hc]) hU hV hH
 
 /-- **The third configuration reads the field `F` of the label near the components in `Y₁`** (Core,
 `def:chain-pair`(i)): on the bonds of the layers of the label with an end in `W_h^{∼1}`. -/

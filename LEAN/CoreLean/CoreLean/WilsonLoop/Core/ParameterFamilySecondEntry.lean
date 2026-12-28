@@ -25,6 +25,9 @@ derives it for the function `𝓗°(s; 𝔟)`.
   `𝓗°(s; 𝔟)` are the same at two quadruples of one pair on `Y(σ)`.
 * `ParameterFamilies.IsPairFunction.framedField_eq`: `𝓗°` in a frame is the same in two frames of
   one pair whose transition has values in `G`.
+* `ParameterFamilies.SamePairOn.exists_config`, `.exists_gauge`: two quadruples of one pair have,
+  after a change of the configuration off the set, one configuration; and two frames of one pair are
+  related by a transformation with values in `G` everywhere.
 
 ## Implementation notes
 
@@ -101,6 +104,41 @@ private def cutConfig (Y : Set (Site (SequenceAverages.N0 T)))
     (U : Config N (SequenceAverages.N0 T)) : Config N (SequenceAverages.N0 T) :=
   fun μ x ↦ if x ∈ Y ∧ x + unit _ μ ∈ Y then U μ x else 1
 
+/-- The quadruple with another configuration on the bonds which are not bonds of `Y(σ)` is one of
+`prop:parameter-field`. -/
+theorem IsDefinedAt.congr_config (h : E.IsDefinedAt Yc σ s Φ)
+    {V : Config N (SequenceAverages.N0 T)}
+    (hV : Φ.EqOn ⟨V, Φ.K, Φ.ψ, Φ.p⟩ (YSigma (S := T) m n Yc σ)) :
+    E.IsDefinedAt Yc σ s ⟨V, Φ.K, Φ.ψ, Φ.p⟩ :=
+  ⟨h.cells, h.norm_lt, h.lie, h.skew, admissible_QXT_eqOn _ _ _ _ _ _ h.adm hV.symm⟩
+
+/-- **Two quadruples of one pair on `Y` with one configuration**: they are replaced by quadruples
+with the same configuration in `Gᶜ` on the whole torus, which agree with them on `Y`. -/
+theorem SamePairOn.exists_config {Y : Set (Site (SequenceAverages.N0 T))} (hΦ : SamePairOn Y Φ Φ')
+    (hU : ∀ μ x, x ∈ Y → x + unit _ μ ∈ Y → Φ.U μ x ∈ G.complexified) :
+    ∃ V : Config N (SequenceAverages.N0 T), (∀ μ x, V μ x ∈ G.complexified) ∧
+      Φ.EqOn ⟨V, Φ.K, Φ.ψ, Φ.p⟩ Y ∧ Φ'.EqOn ⟨V, Φ'.K, Φ'.ψ, Φ'.p⟩ Y ∧
+      ∀ μ x, IsInteriorBond T Y μ x → Quad.J (S := T) ⟨V, Φ'.K, Φ'.ψ, Φ'.p⟩ μ x =
+        Quad.J (S := T) ⟨V, Φ.K, Φ.ψ, Φ.p⟩ μ x := by
+  classical
+  set V := cutConfig Y Φ.U with hV
+  have hVU {μ x} (hx : x ∈ Y) (hx' : x + unit _ μ ∈ Y) : V μ x = Φ.U μ x :=
+    ite_eq_left ⟨hx, hx'⟩
+  have h₁ : Φ.EqOn ⟨V, Φ.K, Φ.ψ, Φ.p⟩ Y :=
+    ⟨fun _ _ ↦ rfl, fun _ _ hx hx' ↦ ⟨(hVU hx hx').symm, rfl⟩, fun _ _ _ _ _ _ _ ↦ rfl⟩
+  have h₁' : Φ'.EqOn ⟨V, Φ'.K, Φ'.ψ, Φ'.p⟩ Y :=
+    ⟨fun _ _ ↦ rfl, fun _ _ hx hx' ↦ ⟨((hVU hx hx').trans (hΦ.config _ _ hx hx')).symm, rfl⟩,
+      fun _ _ _ _ _ _ _ ↦ rfl⟩
+  refine ⟨V, fun μ x ↦ ?_, h₁, h₁', fun μ x hx ↦ ?_⟩
+  · rw [hV, cutConfig]
+    split_ifs with hx
+    exacts [hU μ x hx.1 hx.2, one_mem _]
+  · rw [← quadJ_congr_interior (Φ := ⟨V, Φ'.K, Φ'.ψ, Φ'.p⟩) (Φ' := Φ') hx
+        (fun _ _ hy hy' ↦ (h₁'.2.1 _ _ hy hy').1) rfl rfl rfl,
+      ← quadJ_congr_interior (Φ := ⟨V, Φ.K, Φ.ψ, Φ.p⟩) (Φ' := Φ) hx
+        (fun _ _ hy hy' ↦ (h₁.2.1 _ _ hy hy').1) rfl rfl rfl]
+    exact (hΦ.entry μ x hx).symm
+
 /-- **The function `𝓗(s; 𝔟)` reads the second entry of the quadruple, and not its forms** (Core
 `lem:second-entry`(i), `prop:parameter-field`(iv)). -/
 theorem IsPairFunction.solution_eq (hE : E.IsPairFunction) (h : E.IsDefinedAt Yc σ s Φ)
@@ -111,37 +149,18 @@ theorem IsPairFunction.solution_eq (hE : E.IsPairFunction) (h : E.IsDefinedAt Yc
     (hbb : ∀ c : LBond T, c.val.2.1 ∈ region T m n Yc σ → 𝔟 c = 𝔟' c) :
     (E.solution Yc σ s Φ 𝔟).val = (E.solution Yc σ s' Φ' 𝔟').val := by
   classical
-  set Y := YSigma (S := T) m n Yc σ
-  set V := cutConfig Y Φ.U with hV
-  have hVU {μ x} (hx : x ∈ Y) (hx' : x + unit _ μ ∈ Y) : V μ x = Φ.U μ x :=
-    ite_eq_left ⟨hx, hx'⟩
-  have hVG (μ x) : V μ x ∈ G.complexified := by
-    rw [hV, cutConfig]
-    split_ifs with hx
-    exacts [hU μ x hx.1 hx.2, one_mem _]
-  have h₁ : Φ.EqOn ⟨V, Φ.K, Φ.ψ, Φ.p⟩ Y :=
-    ⟨fun _ _ ↦ rfl, fun _ _ hx hx' ↦ ⟨(hVU hx hx').symm, rfl⟩, fun _ _ _ _ _ _ _ ↦ rfl⟩
-  have h₁' : Φ'.EqOn ⟨V, Φ'.K, Φ'.ψ, Φ'.p⟩ Y :=
-    ⟨fun _ _ ↦ rfl, fun _ _ hx hx' ↦ ⟨((hVU hx hx').trans (hΦ.config _ _ hx hx')).symm, rfl⟩,
-      fun _ _ _ _ _ _ _ ↦ rfl⟩
-  have hd : E.IsDefinedAt Yc σ s ⟨V, Φ.K, Φ.ψ, Φ.p⟩ :=
-    ⟨h.cells, h.norm_lt, h.lie, h.skew, admissible_QXT_eqOn _ _ _ _ _ _ h.adm h₁.symm⟩
-  have hd' : E.IsDefinedAt Yc σ s' ⟨V, Φ'.K, Φ'.ψ, Φ'.p⟩ :=
-    ⟨h'.cells, h'.norm_lt, h'.lie, h'.skew, admissible_QXT_eqOn _ _ _ _ _ _ h'.adm h₁'.symm⟩
+  obtain ⟨V, hVG, h₁, h₁', hJ⟩ := hΦ.exists_config hU
+  have hd := h.congr_config h₁
+  have hd' := h'.congr_config h₁'
   have key := paramField_rep_congr hG hE.three_le E.le_top Yc σ hE.H hE.H₀ hE.Gt E.a₃ E.a₅
     (fun c ↦ s' c) (Φ := ⟨V, Φ.K, Φ.ψ, Φ.p⟩) (Φ' := ⟨V, Φ'.K, Φ'.ψ, Φ'.p⟩)
     ⟨hVG, fun _ _ _ ↦ h.skew _ _ _⟩ ⟨hVG, fun _ _ _ ↦ h'.skew _ _ _⟩ rfl subset_rfl subset_rfl
-    hd.adm hd'.adm (fun μ x hx ↦ ?_) (rowsOf _ 𝔟')
-  · rw [solution_congr h hd h₁ (fun _ _ ↦ rfl) h𝔟 h𝔟 fun _ _ ↦ rfl,
-      solution_congr h' hd' h₁' (fun _ _ ↦ rfl) h𝔟' h𝔟' fun _ _ ↦ rfl,
-      solution_congr hd ⟨hd.cells, hd'.norm_lt, hd.lie, hd.skew, hd.adm⟩
-        ⟨fun _ _ ↦ rfl, fun _ _ _ _ ↦ ⟨rfl, rfl⟩, fun _ _ _ _ _ _ _ ↦ rfl⟩ hs h𝔟 h𝔟' hbb]
-    exact congrArg Subtype.val key.symm
-  · rw [← quadJ_congr_interior (Φ := ⟨V, Φ'.K, Φ'.ψ, Φ'.p⟩) (Φ' := Φ') hx
-        (fun _ _ hy hy' ↦ (h₁'.2.1 _ _ hy hy').1) rfl rfl rfl,
-      ← quadJ_congr_interior (Φ := ⟨V, Φ.K, Φ.ψ, Φ.p⟩) (Φ' := Φ) hx
-        (fun _ _ hy hy' ↦ (h₁.2.1 _ _ hy hy').1) rfl rfl rfl]
-    exact (hΦ.entry μ x hx).symm
+    hd.adm hd'.adm hJ (rowsOf _ 𝔟')
+  rw [solution_congr h hd h₁ (fun _ _ ↦ rfl) h𝔟 h𝔟 fun _ _ ↦ rfl,
+    solution_congr h' hd' h₁' (fun _ _ ↦ rfl) h𝔟' h𝔟' fun _ _ ↦ rfl,
+    solution_congr hd ⟨hd.cells, hd'.norm_lt, hd.lie, hd.skew, hd.adm⟩
+      ⟨fun _ _ ↦ rfl, fun _ _ _ _ ↦ ⟨rfl, rfl⟩, fun _ _ _ _ _ _ _ ↦ rfl⟩ hs h𝔟 h𝔟' hbb]
+  exact congrArg Subtype.val key.symm
 
 /-- **The function `𝓗°(s; 𝔟)` reads the second entry of the quadruple, and not its forms** (Core
 `lem:second-entry`(i), `prop:parameter-field`(iv)). -/
@@ -156,6 +175,57 @@ theorem IsPairFunction.field_eq (hE : E.IsPairFunction) (h : E.IsDefinedAt Yc σ
     (h𝔟.zero zero_le_one) (h𝔟'.zero zero_le_one) fun _ _ ↦ rfl]
 
 variable {k k' : Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+
+/-- **The frame of a pair is changed by a transformation with values in `G`** (Core
+`def:chain-entries`(i)): for two frames of one pair on `Y` whose transition has values in `G` there,
+a transformation `u` in `G` carries the first quadruple to a quadruple in the second frame, which
+is one of the pair of the second quadruple. -/
+theorem SamePairOn.exists_gauge [CompactSpace G.carrier] [ConnectedSpace G.carrier]
+    {Y : Set (Site (SequenceAverages.N0 T))} (hΦ : SamePairOn Y (Φ.gauge k) (Φ'.gauge k'))
+    (hk : ∀ x ∈ Y, (k' x)⁻¹ * k x ∈ G.carrier) :
+    ∃ u : Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, u x ∈ G.carrier) ∧
+      (∀ x ∈ Y, u x = (k' x)⁻¹ * k x) ∧ AreFramesOn G Y Φ k (Φ.gauge u) k' ∧
+        SamePairOn Y (Φ.gauge u) Φ' := by
+  classical
+  set u : Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ :=
+    Y.piecewise (fun x ↦ (k' x)⁻¹ * k x) 1 with hu
+  have huY {x} (hx : x ∈ Y) : u x = (k' x)⁻¹ * k x := Set.piecewise_eq_of_mem _ _ _ hx
+  have huG (x) : u x ∈ G.carrier := by
+    by_cases hx : x ∈ Y
+    · exact huY hx ▸ hk x hx
+    · rw [hu, Set.piecewise_eq_of_notMem _ _ _ hx]
+      exact one_mem _
+  have huk {x} (hx : x ∈ Y) (Z : Mat) : Ad (k' x) (Ad (u x) Z) = Ad (k x) Z := by
+    rw [huY hx, ← Ad_mul, mul_inv_cancel_left]
+  have hconf {μ x} (hx : x ∈ Y) (hx' : x + unit _ μ ∈ Y) : (Φ.gauge u).U μ x = Φ'.U μ x := by
+    have hc : k x * Φ.U μ x * (k (x + unit _ μ))⁻¹ = k' x * Φ'.U μ x * (k' (x + unit _ μ))⁻¹ :=
+      hΦ.config μ x hx hx'
+    change u x * Φ.U μ x * (u (x + unit _ μ))⁻¹ = _
+    rw [huY hx, huY hx']
+    calc (k' x)⁻¹ * k x * Φ.U μ x * ((k' (x + unit _ μ))⁻¹ * k (x + unit _ μ))⁻¹
+        = (k' x)⁻¹ * (k x * Φ.U μ x * (k (x + unit _ μ))⁻¹) * k' (x + unit _ μ) := by group
+      _ = Φ'.U μ x := by rw [hc]; group
+  refine ⟨u, huG, fun _ ↦ huY, ⟨⟨fun x hx ↦ (huk hx _).symm, fun μ x hx hx' ↦ ⟨?_, (huk hx _).symm⟩,
+    fun μ ν x hx _ _ _ ↦ (huk hx _).symm⟩, fun x hx ↦ G.carrier_le_complexified (hk x hx),
+    fun x hx Z ↦ ?_⟩, fun _ _ ↦ hconf, fun μ x hx ↦ ?_⟩
+  · refine (hΦ.config μ x hx hx').trans ?_
+    change k' x * Φ'.U μ x * _ = k' x * (Φ.gauge u).U μ x * _
+    rw [hconf hx hx']
+  · linarith [RetainedUnit.norm_Ad_G_le (hk x hx) Z, norm_nonneg Z]
+  · have hJ := hΦ.entry μ x hx
+    rw [J_gauge, J_gauge] at hJ
+    rw [J_gauge]
+    change Ad (u x) (Φ.J μ x) = _
+    rw [huY hx.1.1, Ad_mul]
+    exact (congrArg _ hJ).trans (Ad_inv_Ad _ _)
+
+/-- The transform of a quadruple of `prop:parameter-field` by a transformation with values in `G`
+is one. -/
+theorem IsDefinedAt.gauge_of_mem [CompactSpace G.carrier] [ConnectedSpace G.carrier]
+    (h : E.IsDefinedAt Yc σ s Φ) {u : Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hu : ∀ x, u x ∈ G.carrier) : E.IsDefinedAt Yc σ s (Φ.gauge u) :=
+  h.gauge (fun x ↦ G.carrier_le_complexified (hu x))
+    (admissible_QXT_gauge hG G.carrier_le_complexified hu h.adm)
 
 /-- **The function `𝓗°` in a frame reads the second entry of the pair, and not its divergence form
 or its frame** (Core `def:chain-fields`, with `lem:second-entry`(i) and
@@ -172,47 +242,13 @@ theorem IsPairFunction.framedField_eq [CompactSpace G.carrier] [ConnectedSpace G
     (h𝔟 : E.IsSmallData Yc σ 16 (gaugeRow k⁻¹ 𝔟))
     (h𝔟' : E.IsSmallData Yc σ 1 (gaugeRow k'⁻¹ 𝔟')) :
     E.framedField Yc σ s Φ k 𝔟 = E.framedField Yc σ s' Φ' k' 𝔟' := by
-  classical
-  set Y := YSigma (S := T) m n Yc σ
   -- the quadruple of the first frame, transformed to the second one
-  set u : Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ :=
-    Y.piecewise (fun x ↦ (k' x)⁻¹ * k x) 1 with hu
-  have huY {x} (hx : x ∈ Y) : u x = (k' x)⁻¹ * k x := Set.piecewise_eq_of_mem _ _ _ hx
-  have huG (x) : u x ∈ G.carrier := by
-    by_cases hx : x ∈ Y
-    · exact huY hx ▸ hk x hx
-    · rw [hu, Set.piecewise_eq_of_notMem _ _ _ hx]
-      exact one_mem _
-  have huk {x} (hx : x ∈ Y) (Z : Mat) : Ad (k' x) (Ad (u x) Z) = Ad (k x) Z := by
-    rw [huY hx, ← Ad_mul, mul_inv_cancel_left]
-  have hle := G.carrier_le_complexified
-  have hΨ : E.IsDefinedAt Yc σ s (Φ.gauge u) :=
-    h.gauge (fun x ↦ hle (huG x)) (admissible_QXT_gauge hG hle huG h.adm)
-  have hconf {μ x} (hx : x ∈ Y) (hx' : x + unit _ μ ∈ Y) : (Φ.gauge u).U μ x = Φ'.U μ x := by
-    have hc : k x * Φ.U μ x * (k (x + unit _ μ))⁻¹ = k' x * Φ'.U μ x * (k' (x + unit _ μ))⁻¹ :=
-      hΦ.config μ x hx hx'
-    change u x * Φ.U μ x * (u (x + unit _ μ))⁻¹ = _
-    rw [huY hx, huY hx']
-    calc (k' x)⁻¹ * k x * Φ.U μ x * ((k' (x + unit _ μ))⁻¹ * k (x + unit _ μ))⁻¹
-        = (k' x)⁻¹ * (k x * Φ.U μ x * (k (x + unit _ μ))⁻¹) * k' (x + unit _ μ) := by group
-      _ = Φ'.U μ x := by rw [hc]; group
-  have hF : AreFramesOn G Y Φ k (Φ.gauge u) k' := by
-    refine ⟨⟨fun x hx ↦ (huk hx _).symm, fun μ x hx hx' ↦ ⟨?_, (huk hx _).symm⟩,
-      fun μ ν x hx _ _ _ ↦ (huk hx _).symm⟩, fun x hx ↦ hle (hk x hx), fun x hx Z ↦ ?_⟩
-    · refine (hΦ.config μ x hx hx').trans ?_
-      change k' x * Φ'.U μ x * _ = k' x * (Φ.gauge u).U μ x * _
-      rw [hconf hx hx']
-    · linarith [RetainedUnit.norm_Ad_G_le (hk x hx) Z, norm_nonneg Z]
+  obtain ⟨u, huG, -, hF, hΨ'⟩ := hΦ.exists_gauge hk
+  have hΨ := h.gauge_of_mem huG
   rw [ParameterFamilies.framedField_eq h hΨ hF (fun _ _ ↦ rfl) hbb h𝔟 h𝔟',
     framedField, framedField]
-  refine congrArg (AdF1 k') (hE.field_eq hΨ h' ⟨fun _ _ ↦ hconf, fun μ x hx ↦ ?_⟩
-    (fun μ x hx hx' ↦ hconf hx hx' ▸ hU μ x hx hx') hs h𝔟' h𝔟' fun _ _ ↦ rfl)
-  have hJ := hΦ.entry μ x hx
-  rw [J_gauge, J_gauge] at hJ
-  rw [J_gauge]
-  change Ad (u x) (Φ.J μ x) = _
-  rw [huY hx.1.1, Ad_mul]
-  exact (congrArg _ hJ).trans (Ad_inv_Ad _ _)
+  exact congrArg (AdF1 k') (hE.field_eq hΨ h' hΨ'
+    (fun μ x hx hx' ↦ hΨ'.config μ x hx hx' ▸ hU μ x hx hx') hs h𝔟' h𝔟' fun _ _ ↦ rfl)
 
 end ParameterFamilies
 

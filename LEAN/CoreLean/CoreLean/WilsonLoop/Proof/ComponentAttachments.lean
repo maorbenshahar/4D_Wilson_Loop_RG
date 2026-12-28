@@ -3,6 +3,15 @@ module
 public import CoreLean.WilsonLoop.Core.ArgumentRotation
 public import CoreLean.WilsonLoop.Core.PlainChain
 public import CoreLean.WilsonLoop.Core.WilsonPartComplexSmall
+public import CoreLean.WilsonLoop.Core.ChainPieceLocality
+public import CoreLean.WilsonLoop.Core.CubeFieldLocality
+public import CoreLean.WilsonLoop.Core.FieldReachedComponents
+public import CoreLean.WilsonLoop.Core.LabelTermSets
+public import CoreLean.WilsonLoop.Core.LeftBehind
+public import CoreLean.WilsonLoop.Core.LeftBehindAssembly
+public import CoreLean.WilsonLoop.Core.PieceChain
+public import CoreLean.WilsonLoop.Core.PieceConnected
+public import CoreLean.WilsonLoop.Core.PieceSum
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 
@@ -314,6 +323,7 @@ theorem componentAttachments : True := by
   -- lem:wilson-tail at a real pair, for the local part with the inner coupling and with a bound
   -- uniform in `n`, for prop:lumped-real; and for the local part with the coupling of the label
   have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds
+  -- lem:wilson-tail at a real pair, with a bound uniform in `n`, for prop:lumped-real
   have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_labelConfig_le
   -- its hypotheses hold at the new background of the terms of the runs, for small couplings
   -- (lem:component-hypotheses(ii)), with the value of the Wilson part (lem:wilson-part), and all
@@ -419,6 +429,81 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.thirdField_eq_of_cutPair
   -- the Wilson part depends on the pair on `𝖻_X^3` only (lem:wilson-part, first statement)
   have _ := @Label.AreSmallOld.wilsonPartOf_congr
+  -- the domains of the expansions about a body are those of the chain of the body if there are no
+  -- outer parameters, with `𝖻_X` as with `X^{∼3}` for the inner cubes (def:wilson-part)
+  have _ := @Cubes.pieceDomain_eq_expansionDomain.{0}
+  have _ := @Label.AreSmallOld.expansionDomain_bodyInner
+  have _ := @Label.AreSmallOld.expansionDomain_bodyCubes_empty
+  -- the chain on any four domains with its fields, that of the pieces of a term, is on the domains
+  -- of a body that of the Wilson part, and the piece of a body without outer parameters is the
+  -- value there at the parameters `1` (def:term-pieces(iii), def:wilson-part, lem:wilson-part)
+  have _ := @Label.pieceRegions_pair
+  have _ := @Label.unionSites_subset_fineEnlarge
+  have _ := @Label.pieceOf.{0}
+  have _ := @Label.ChainRegions.isChainParameters
+  have _ := @Label.AreSmallOld.glueOldFields_apply
+  have _ := @Label.AreSmallOld.regionConfig_bodyRegions
+  have _ := @Label.AreSmallOld.areRegionFrames_bodyRegions
+  have _ := @Label.AreSmallOld.bodyPieceOf_empty.{0}
+  -- the terms of the effective action of a label, one by one: they add up to the exponent, the sets
+  -- of the common terms and of the own terms of two actions, and the invariance of a term as a
+  -- function of its argument (def:lower-cells, def:left-behind, def:term-pieces(iii))
+  have _ := @TermAction.sum_termAt.{0}
+  have _ := @TermAction.termAt_cell_ofCurrent.{0}
+  have _ := @TermAction.sum_commonTerms_add_sum_ownTerms.{0}
+  have _ := @TermAction.commonTerms_comm.{0}
+  have _ := @TermAction.isSameTerm_regular.{0}
+  have _ := @TermAction.isSameTerm_second.{0}
+  have _ := @TermAction.isSameTerm_rTerm.{0}
+  have _ := @TermAction.isSameTerm_cell.{0}
+  have _ := @TermAction.termAt_gauge.{0}
+  have _ := @TermAction.isFamilyInvariantAt_regular.{0}
+  have _ := @TermAction.isFamilyInvariantAt_cell.{0}
+  -- the set, the set in `π_n` and the reading set of a term (def:term-pieces,
+  -- lem:lower-scale-domains)
+  have _ := @TermAction.termAt_congr.{0}
+  have _ := @TermAction.termDomain_subset_readingSet.{0}
+  have _ := @TermAction.termSites_subset_readingSet.{0}
+  have _ := @TermAction.enlarge_cubeOf_subset_readingSet.{0}
+  have _ := @TermAction.isConn_termDomain.{0}
+  -- a field of the chain reads its parameters, its frame and its data on the components of its
+  -- cubes (prop:parameter-field(iv), lem:term-pieces(ii))
+  have _ := @DomainSeq.paramCubeField_apply_eq_of_component
+  have _ := @DomainSeq.paramCubeSourceField_apply_eq_of_component
+  -- of the components of the parameter cubes it reads those which meet a set `J_X`, off which its
+  -- data vanish (lem:term-pieces(ii))
+  have _ := @DomainSeq.paramCubeField_apply_eq_of_reached
+  have _ := @DomainSeq.paramCubeSourceField_apply_eq_of_reached
+  -- the sum of the pieces of a term over all triples is its value at the chain with the same first
+  -- domain and the pairs on the torus, at the parameters one (lem:term-pieces(i))
+  have _ := @Label.AreSmallOld.sum_pieceOf.{0}
+  have _ := @Label.AreSmallOld.firstFieldRows_eq_zero_of_notMem
+  have _ := @Label.AreSmallOld.secondFieldRows_eq_zero_of_notMem
+  have _ := @Label.thirdFieldRows_eq_zero_of_notMem
+  have _ := @Label.AreSmallOld.smoothPairSource_eq_zero_of_notMem
+  -- the terms which the components leave behind, assembled from the values of the terms, add up to
+  -- the difference of the exponents (def:left-behind, prop:r-local-terms(i))
+  have _ := @Label.AreSmallOld.disjoint_bodyCubes
+  have _ := @Label.LeftBehindValues.lumped.{0}
+  have _ := @Label.LeftBehindValues.IsAtNewBackground.sum_term.{0}
+  -- the index domains of the terms which do not vanish are connected after bridging small gaps and
+  -- meet the enlarged components (lem:term-pieces(ii), (iv), prop:r-local-terms(i))
+  have _ := @Label.LeftBehindValues.HasLocalPieces.connected_and_meetsEnlargement.{0}
+  -- the pieces of the terms at the third configuration are local, if the frames and the boundary
+  -- fields read the parameters through the fields of the chain (lem:term-pieces(ii), (iii))
+  have _ := @Label.AreSmallOld.hasLocalPieces_leftBehindValues.{0, 0}
+  have _ := @Label.LeftBehindEntries.readsFields_of_forall_eq.{0, 0}
+  have _ := @Label.AreSmallOld.isRegionDefined_bodyRegions
+  -- the terms at a pair and at the fields of the term, and the lumped terms (def:left-behind)
+  have _ := @Label.LeftBehindPoint.starForms_componentFields.{0}
+  have _ := @Label.AreSmallOld.sum_attachedNumber.{0}
+  have _ := @Label.AreSmallOld.cellConfig_bodyRegions.{0}
+  have _ := @Label.AreSmallOld.wilsonPartOf_eq_innerAction_add.{0, 0}
+  have _ := @Label.AreSmallOld.sum_innerAction_add_sum_cubeAction.{0, 0}
+  have _ := @Label.AreSmallOld.boxFactor_eq.{0, 0}
+  have _ := @Label.AreSmallOld.eq_of_readingSet_subset_bodyCubes.{0}
+  have _ := @Label.AreSmallOld.lumpedTerm.{0, 0}
+  have _ := @Label.AreSmallOld.sum_leftBehindTerm.{0, 0}
   -- the fields with parameters vanish off the cubes on which they are formed (def:chain-fields)
   have _ := @DomainSeq.paramCubeField_apply_eq_zero
   have _ := @DomainSeq.paramCubeSourceField_apply_eq_zero
