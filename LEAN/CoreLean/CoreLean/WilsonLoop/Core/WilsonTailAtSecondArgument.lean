@@ -56,10 +56,11 @@ Let the centres of the body be formed at a gauge field `U₀` whose restriction 
 the field `U` of the base of the pairs, and let them satisfy the hypotheses of
 `prop:first-configuration` and `prop:second-configuration` on the reference field, on the domains
 `𝖻_X^{∼2}`, `𝖻_X^{∼1}`.  Then there are functions `y₃`, `k₃` of `W₀`, `𝔄` and `𝐇₃`, the field and
-the transformation of the first configuration, such that the hypotheses of `lem:wilson-tail` hold at
-every real pair with the explicit conditions of `def:evaluation-pairs` which satisfies those of the
-two propositions at a number `ς` with `Mς ≤ c`, for forms `𝐇₁` with values in `𝔤` and
-`a_n‖𝐇₁‖ ≤ s ≤ c` on the bonds of `𝖻_X ∖ X^{∼1}`, if `c₁` is defined.
+the transformation of the first configuration (`Label.AreSmallOld.IsBodyFirstMap`), such that the
+hypotheses of `lem:wilson-tail` hold at every real pair with the explicit conditions of
+`def:evaluation-pairs` which satisfies those of the two propositions at a number `ς` with `Mς ≤ c`,
+for forms `𝐇₁` with values in `𝔤` and `a_n‖𝐇₁‖ ≤ s ≤ c` on the bonds of `𝖻_X ∖ X^{∼1}`, if `c₁` is
+defined.
 
 With the same functions `y₃`, `k₃` the hypotheses of the bound of `ω'_T` (`prop:lumped-real`) on the
 chain of the body hold too.  The centres are regular (`Label.AreSmallOld.AreBodyCentresRegular`),
@@ -106,9 +107,8 @@ theorem MinimiserConstants.exists_hasWilsonTailAt_of_isSecondArgument {r : ℝ}
       ∃ (y₃ : FlowBase N C.toScales → Form1 N C.size → Form1 N C.size → Form1 N C.size)
         (k₃ : FlowBase N C.toScales → Form1 N C.size → Form1 N C.size → Site C.size →
           (Matrix (Fin N) (Fin N) ℂ)ˣ),
-        h𝒳.IsFirstConfigMap hL 𝔫 (ℓ.bodyCubes X 2) (h𝒳.IsFirstAdmissible hL 𝔫 R
-          (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν (ℓ.bodyCubes X 2) 𝒵.box Zr (𝒵.chainAt (f X)) hr c₉ B₈
-            (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ t ε ϑ₁) y₃ k₃ ∧
+        h𝒳.IsBodyFirstMap hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν X 𝒵 f Zr hr c₉ B₈ C₂₄
+          (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ C₂₉ t ε ϑ₁ y₃ k₃ ∧
         ∀ {βd Br : ℝ} {bd : LayerBounds} {q : PairOn N Y} {A' : Form1 N C.size}
           {E : SecondEntryForms N C.size},
         IsLayerPairRep C G βd Br (h𝒳.chainNewSeq hL).Ω n bd q U A' E →

@@ -128,8 +128,8 @@ theorem exists_hasWilsonBodyOuterBound_of_isRealThirdField (hr : G.IsLogRadius r
       {A₀ : ArgumentNumbers} {a ϑ₁' C₃' C₂₉ : ℝ},
       K.IsBodyFieldsBound hr hG Kd eMc ν c₉ B₈ C₂₄ A₀ a ϑ₁' C₃' C₂₉ →
     ∀ (κ₀ : ℝ) {cE : ℝ}, 0 < cE → ∃ c₀ > (0 : ℝ), ∀ {aStar : ℝ}, 0 < aStar → aStar ≤ a₀ →
-    ∀ (aₛ : AdmissibleConstants) (M : ℕ), ∃ γ₀ > (0 : ℝ), ∀ {C₃ ϑ₁ aᵥ c γ₁ : ℝ}, aᵥ ≤ cd →
-      K.IsWilsonTailBound hr hG Kd eMc ν c₉ B₈ C₂₄ C₃ ϑ₁ aᵥ aStar c aₛ M γ₁ →
+    ∀ (aₛ : AdmissibleConstants) (M : ℕ), ∃ γ₀ > (0 : ℝ), ∀ {C₃ K₁ ϑ₁ aᵥ c γ₁ : ℝ}, aᵥ ≤ cd →
+      K.IsWilsonTailBound hr hG Kd eMc ν c₉ B₈ C₂₄ C₃ K₁ ϑ₁ aᵥ aStar c aₛ M γ₁ →
     ∀ {S : ParameterSystem} {ĝ : ℕ → ℝ}, S.IsAdmissible aₛ ĝ → S.M = M → ĝ S.k ≤ min γ₀ γ₁ →
       2 ≤ W.rates.δ₅ * S.M →
     ∀ {hL : 28 ≤ S.L} {𝔫 : StageNumbers S.toCubeSystem G}, 𝔫.MinimiserSetting K hr hG eMc →
@@ -151,9 +151,8 @@ theorem exists_hasWilsonBodyOuterBound_of_isRealThirdField (hr : G.IsLogRadius r
     ∃ (y₃ : FlowBase N S.toScales → Form1 N S.size → Form1 N S.size → Form1 N S.size)
       (k₃ : FlowBase N S.toScales → Form1 N S.size → Form1 N S.size → Site S.size →
         (Matrix (Fin N) (Fin N) ℂ)ˣ),
-      h𝒳.IsFirstConfigMap hL 𝔫 (ℓ.bodyCubes X 2) (h𝒳.IsFirstAdmissible hL 𝔫 R
-        (c₉ * (S.M : ℝ)⁻¹ ^ 10) ν (ℓ.bodyCubes X 2) 𝒵.box Zr (𝒵.chainAt (f X)) hr c₉ B₈
-          (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ t √(ĝ n) ϑ₁) y₃ k₃ ∧
+      h𝒳.IsBodyFirstMap hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) ν X 𝒵 f Zr hr c₉ B₈ C₂₄
+        (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ K₁ t √(ĝ n) ϑ₁ y₃ k₃ ∧
       ∀ {Ps : PairSpaceParams N S.toCubeSystem G} {Rρ : EvaluationRadii} {κ' : ConstructionKind}
         {q : PairOn N Y} {𝔄₀ : Form1 N S.size}, 1 / 2 ≤ Ps.βd →
         HasScaledConditions Ps (h𝒳.chainNewSeq hL).Ω Rρ κ' n q U 𝔄₀ →
@@ -198,8 +197,8 @@ theorem exists_hasWilsonBodyOuterBound_of_isRealThirdField (hr : G.IsLogRadius r
   obtain ⟨γ₂, hγ₂, H⟩ := H ha hale aₛ
   obtain ⟨γ₃, hγ₃, Hf⟩ := Hf aₛ M
   refine ⟨min γ₂ γ₃, lt_min hγ₂ hγ₃, ?_⟩
-  intro C₃ ϑ₁ aᵥ c γ₁ haᵥ hbd S ĝ hS hSM hg hδM hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa hdep hδ' κ γ E hκ hE
-    hEA Y hY U₀ U hU R f 𝒵 εs t tΛ Zr Zr₂ htc hZ
+  intro C₃ K₁ ϑ₁ aᵥ c γ₁ haᵥ hbd S ĝ hS hSM hg hδM hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa hdep hδ' κ γ E hκ
+    hE hEA Y hY U₀ U hU R f 𝒵 εs t tΛ Zr Zr₂ htc hZ
   obtain ⟨hg₀, hg₁⟩ := le_min_iff.1 hg
   obtain ⟨hg₂, hg₃⟩ := le_min_iff.1 hg₀
   have hY₂ : ℓ.bodyDomain X 2 ⊆ ℓ.bodyDomain X 3 := Label.bodyDomain_mono (by norm_num)

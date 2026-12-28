@@ -700,6 +700,9 @@ theorem componentAttachments : True := by
   -- The hypotheses of prop:second-configuration at a real pair, with ς = 2ς₃.
   have _ := @Label.AreSmallOld.isRealSecondBase_one
   have _ := @MinimiserConstants.exists_isSecondArgument_of_isRealSecondBase
+  -- prop:first-configuration as printed, and the first configuration of the body as a function.
+  have _ := @MinimiserConstants.IsFreeDataConstants.exists_isFirstConfig
+  have _ := @MinimiserConstants.exists_isBodyFirstMap
   trivial
 
 end CoreLean.WilsonLoop

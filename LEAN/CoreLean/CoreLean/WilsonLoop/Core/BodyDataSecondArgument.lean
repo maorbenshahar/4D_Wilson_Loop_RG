@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BodyDataNear
+public import CoreLean.WilsonLoop.Core.BodyFirstMap
 public import CoreLean.WilsonLoop.Core.BodySecondConfig
 
 /-!
@@ -89,9 +90,10 @@ variable [NeZero N] [CompactSpace G.carrier]
 following property.  Let the centres of the body satisfy the hypotheses of
 `prop:first-configuration` and `prop:second-configuration` on the reference field, on the domains
 `𝖻_X^{∼2}` and `𝖻_X^{∼1}`.  Then there are functions `y₃`, `k₃` of `W₀`, `𝔄` and `𝐇₃`, the field
-and the transformation of the first configuration, such that at every real pair which satisfies the
-hypotheses of the two propositions at a number `ς` with `Mς ≤ ϑ₄`, the configurations `c₃` and `c₂`
-are on their supports gauge fields with plaquettes of the size `C₂₉Mς`. -/
+and the transformation of the first configuration (`Label.AreSmallOld.IsBodyFirstMap`), such that
+at every real pair which satisfies the hypotheses of the two propositions at a number `ς` with
+`Mς ≤ ϑ₄`, the configurations `c₃` and `c₂` are on their supports gauge fields with plaquettes of
+the size `C₂₉Mς`. -/
 theorem exists_areBodyConfigsReal_of_isSecondArgument {r : ℝ} (hr : G.IsLogRadius r)
     (hG : G.LieInput) {L : ℕ} (hL₀ : 0 < L) :
     ∃ a > (0 : ℝ), ∀ {K : MinimiserConstants G r L} {eMc : ℕ} {ν : FlowNumbers}
@@ -122,9 +124,8 @@ theorem exists_areBodyConfigsReal_of_isSecondArgument {r : ℝ} (hr : G.IsLogRad
         (𝒵.chainAt (f X)).HasSmallNumbers Zr ν.a₀v a →
         ∃ (y₃ : FlowBase N C.toScales → Form1 N C.size → Form1 N C.size → Form1 N C.size)
           (k₃ : FlowBase N C.toScales → Form1 N C.size → Form1 N C.size → Site C.size → GLN),
-          h𝒳.IsFirstConfigMap hL 𝔫 (ℓ.bodyCubes X 2) (h𝒳.IsFirstAdmissible hL 𝔫 R
-            (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν (ℓ.bodyCubes X 2) 𝒵.box Zr (𝒵.chainAt (f X)) hr c₉ B₈
-              (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ t ε ϑ₁) y₃ k₃ ∧
+          h𝒳.IsBodyFirstMap hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν X 𝒵 f Zr hr c₉ B₈ C₂₄
+            (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ C₂₉ t ε ϑ₁ y₃ k₃ ∧
           ∀ {τ₀ ς : ℝ} {B : FlowBase N C.toScales} {g₂ : Site C.size → GLN}
             {𝔄 A' : Form1 N C.size} {U : Config N C.size} {H₁ H₂ H₃ : Form1 N C.size},
           h𝒳.IsFirstArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν (ℓ.bodyCubes X 2) 𝒵.box Zr
@@ -140,7 +141,8 @@ theorem exists_areBodyConfigsReal_of_isSecondArgument {r : ℝ} (hr : G.IsLogRad
             h𝒳.AreBodyConfigsReal hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 f U H₁ H₂ H₃ F₃ F₂
               (C₂₉ * (C.M * ς)) := by
   obtain ⟨a₁, ha₁, H⟩ := MinimiserConstants.exists_isSecondConfig (G := G) hr hG L
-  refine ⟨a₁, ha₁, ?_⟩
+  obtain ⟨a₂, ha₂, Hfst⟩ := MinimiserConstants.exists_isBodyFirstMap (G := G) hr hG L
+  refine ⟨min a₁ a₂, by positivity, ?_⟩
   intro K eMc ν Kd c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑ Cl Cfl cg Cβ hK hMc hν₀ hν₁ hδ hBd hβ₀ hβ₁ hc hc₁₀
     hC₂₄ hbox hfl hl
   have hCfl := hfl.nonneg
@@ -150,6 +152,8 @@ theorem exists_areBodyConfigsReal_of_isSecondArgument {r : ℝ} (hr : G.IsLogRad
     (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ hL₀)).trans hMc
   obtain ⟨ϑ₁, hϑ₁, ϑ₄, hϑ₄, c, hc', C₃, hC₃, C₂₈, hC₂₈, -, H⟩ := H hK hMc' hν₀ hν₁ hδ hBd hβ₀ hβ₁ hc
     hc₁₀ hC₂₄ hbox hfl hl
+  obtain ⟨ϑ₂, hϑ₂, c₂, hc₂, C₃', hC₃', K₁, hK₁, Hfst⟩ :=
+    Hfst hK hMc' hν₀ hν₁ hδ hBd hc hfl hl hc₁₀ hbox
   have hN : 0 < √(N : ℝ) := Real.sqrt_pos.2 (Nat.cast_pos.2 (NeZero.pos N))
   -- the constants of the bounds of the fields `𝔶₃` and `𝔶₂`
   set K₃ := 2 * Cfl * (2 + Cl) with hK₃
@@ -159,9 +163,13 @@ theorem exists_areBodyConfigsReal_of_isSecondArgument {r : ℝ} (hr : G.IsLogRad
   set Λ := 21 + 20 * (K₃ + K₂) with hΛ
   have hΛ₁ : 1 ≤ Λ := by linarith
   have hΛ₀ : 0 < Λ := by linarith
-  refine ⟨ϑ₁, hϑ₁, min ϑ₄ (min (1 / 1024 / Λ) (1 / (512 * √(N : ℝ)) / Λ)), by positivity, c, hc',
-    C₃, hC₃, Λ, hΛ₁, ?_⟩
+  refine ⟨min ϑ₁ ϑ₂, by positivity, min ϑ₄ (min (1 / 1024 / Λ) (1 / (512 * √(N : ℝ)) / Λ)),
+    by positivity, min c c₂, by positivity, max C₃ C₃', hC₃.trans (le_max_left _ _), max Λ K₁,
+      hΛ₁.trans (le_max_left _ _), ?_⟩
   intro C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL X hX ε hε h16 h5 h14 R t tΛ 𝒵 f Zr Zr₂ ht htΛ hZ hZ₂ hsm
+  obtain ⟨h16, h16'⟩ := le_min_iff.1 h16
+  obtain ⟨h5, h5'⟩ := le_min_iff.1 h5
+  obtain ⟨ht, ht'⟩ := le_min_iff.1 ht
   have hA := (h𝒳 X hX).isActive
   have h1 : 1 ≤ P.oldOrder n := hA.one_le_oldOrder
   have hD := h𝒳.areConfigDomains_bodyCubes hX
@@ -172,12 +180,17 @@ theorem exists_areBodyConfigsReal_of_isSecondArgument {r : ℝ} (hr : G.IsLogRad
     (ℓ.bodyDomain X 2)).exists_isBoundaryCutoff (by omega) hM₁ hMc1 ℓ.ord_le (ℓ.bodyDomain X 2)
   obtain ⟨χ₂, hχ₂⟩ := (h𝒳.secondSetting 𝔫.toBoundaryParams hL
     (ℓ.bodyDomain X 1)).exists_isBoundaryCutoff (by omega) hM₁ hMc1 ℓ.ord_le (ℓ.bodyDomain X 1)
-  obtain ⟨y₁, g₁, 𝒜₁, E₁, υ₁, y₂, g₂, 𝒜₂, E₂, υ₂, h₀, v, A₀, θ, -, -, hmap, -, -, -, -, hmap₂, H⟩ :=
+  obtain ⟨y₁, g₁, 𝒜₁, E₁, υ₁, y₂, g₂, 𝒜₂, E₂, υ₂, h₀, v, A₀, θ, hyg₁, hAE₁, hmap, -, -, -, -,
+    hmap₂, H⟩ :=
     H C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL (ℓ.bodyCubes X 2) (ℓ.bodyCubes X 1) ℓ.supportPlus h1
       (h𝒳 X hX).oldOrder_lt hD (h𝒳.bodyDomain_sdiff_chainNbhd_subset hX (by norm_num)) ε hε h16 h5
-        h14 R t tΛ 𝒵.box Zr Zr₂ (𝒵.chainAt (f X)) ht htΛ hZ hZ₂ hsm χ₃ χ₂ hχ₃ hχ₂
-  refine ⟨_, _, hmap, ?_⟩
+        h14 R t tΛ 𝒵.box Zr Zr₂ (𝒵.chainAt (f X)) ht htΛ hZ hZ₂ (hsm.mono (min_le_left _ _)) χ₃ χ₂
+          hχ₃ hχ₂
+  have hfst := Hfst h𝔫 hM₂ h𝔱 hX hε h16' h5' h14 ht' hZ (hsm.mono (min_le_right _ _)) hyg₁ hAE₁
+  refine ⟨_, _, hfst.mono hX (zero_le_one.trans hc.one_le) hε.le (zero_le_one.trans hK₁)
+    (le_max_right _ _) (le_max_right _ _) (min_le_right _ _), ?_⟩
   intro τ₀ ς B g 𝔄 A' U H₁ H₂ H₃ hA₁ hA₂ hreal hς
+  replace hA₁ := hA₁.mono (le_max_left C₃ C₃') (min_le_left ϑ₁ ϑ₂)
   simp only [le_min_iff] at hς
   obtain ⟨hς₄, hςc, hςN⟩ := hς
   rw [le_div_iff₀ hΛ₀] at hςc hςN
@@ -211,6 +224,7 @@ theorem exists_areBodyConfigsReal_of_isSecondArgument {r : ℝ} (hr : G.IsLogRad
   have h₃₀ := mul_nonneg hK₃₀ hMς₀
   have hsum : Λ * (C.M * ς) =
       21 * (C.M * ς) + 20 * (K₃ * (C.M * ς)) + 20 * (K₂ * (C.M * ς)) := by rw [hΛ]; ring
+  have hΛK := mul_le_mul_of_nonneg_right (le_max_left Λ K₁) hMς₀
   have htN : √(N : ℝ) * t ≤ 1 / 512 := by
     have h : t ≤ C.M * ς * Λ := by linarith
     have h' := (le_div_iff₀ (by positivity)).1 (h.trans hςN)
@@ -260,9 +274,8 @@ theorem exists_isBodyDataNear_of_isSecondArgument {r : ℝ} (hr : G.IsLogRadius 
         (𝒵.chainAt (f X)).HasSmallNumbers Zr ν.a₀v a →
         ∃ (y₃ : FlowBase N C.toScales → Form1 N C.size → Form1 N C.size → Form1 N C.size)
           (k₃ : FlowBase N C.toScales → Form1 N C.size → Form1 N C.size → Site C.size → GLN),
-          h𝒳.IsFirstConfigMap hL 𝔫 (ℓ.bodyCubes X 2) (h𝒳.IsFirstAdmissible hL 𝔫 R
-            (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν (ℓ.bodyCubes X 2) 𝒵.box Zr (𝒵.chainAt (f X)) hr c₉ B₈
-              (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ t ε ϑ₁) y₃ k₃ ∧
+          h𝒳.IsBodyFirstMap hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν X 𝒵 f Zr hr c₉ B₈ C₂₄
+            (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ C₂₉ t ε ϑ₁ y₃ k₃ ∧
           ∀ {τ₀ ς : ℝ} {B : FlowBase N C.toScales} {g₂ : Site C.size → GLN}
             {𝔄 A' : Form1 N C.size} {U : Config N C.size} {H₁ H₂ H₃ : Form1 N C.size},
           h𝒳.IsFirstArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν (ℓ.bodyCubes X 2) 𝒵.box Zr
@@ -305,7 +318,8 @@ theorem exists_isBodyDataNear_of_isSecondArgument {r : ℝ} (hr : G.IsLogRadius 
   obtain ⟨y₃, k₃, hmap, H⟩ := H h𝔫 hM₂ h𝔱 hX hε (h16.trans (min_le_left _ _))
     (h5.trans (min_le_left _ _)) h14 ht htΛ hZ hZ₂ ⟨hsm.toHasSmallPolydisc.mono (min_le_left _ _),
       hsm.bound_mul_radius_reference_le.trans (min_le_left _ _)⟩
-  refine ⟨y₃, k₃, hmap, ?_⟩
+  refine ⟨y₃, k₃, hmap.mono hX (zero_le_one.trans hc.one_le) hε.le (zero_le_one.trans hC₂₉) le_rfl
+    (hCΛ.trans (le_max_left _ _)) le_rfl, ?_⟩
   intro τ₀ ς B g 𝔄 A' U H₁ H₂ H₃ hA₁ hA₂ hreal hς
   simp only [le_min_iff] at hς
   obtain ⟨hς₄, hςc, hςa, hςB⟩ := hς

@@ -206,6 +206,7 @@ public import CoreLean.WilsonLoop.Core.BodyDataSecondArgument
 public import CoreLean.WilsonLoop.Core.BodyFieldsDecay
 public import CoreLean.WilsonLoop.Core.BodyFirstConfigReal
 public import CoreLean.WilsonLoop.Core.BodyFirstField
+public import CoreLean.WilsonLoop.Core.BodyFirstMap
 public import CoreLean.WilsonLoop.Core.BodyFormsDecay
 public import CoreLean.WilsonLoop.Core.BodyLinkData
 public import CoreLean.WilsonLoop.Core.BodyLinksAtPair
