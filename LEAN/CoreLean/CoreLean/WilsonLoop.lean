@@ -2089,6 +2089,7 @@ public import CoreLean.WilsonLoop.Core.SmallPlaquettesNhds
 public import CoreLean.WilsonLoop.Core.SmallerSupport
 public import CoreLean.WilsonLoop.Core.SmallerSupportExistence
 public import CoreLean.WilsonLoop.Core.SmoothPair
+public import CoreLean.WilsonLoop.Core.SmoothPairSpace
 public import CoreLean.WilsonLoop.Core.SourceBlockNorm
 public import CoreLean.WilsonLoop.Core.SourceFormsDecay
 public import CoreLean.WilsonLoop.Core.SpaceBounds
