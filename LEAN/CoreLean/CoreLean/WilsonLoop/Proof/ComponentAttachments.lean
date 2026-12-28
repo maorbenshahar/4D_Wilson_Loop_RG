@@ -844,6 +844,13 @@ theorem componentAttachments : True := by
   have _ := @ThirdPairData.pair_eq_gauge
   have _ := @ThirdPairData.isGField_gaugeField
   have _ := @ThirdPairData.expU_form_mul_gaugeField
+  -- The data at the treated components of a label; prop:third-pair(i), (ii), and U_R = e^{ia₀A_R}.
+  have _ := @Label.exists_isThirdPairData
+  have _ := @Label.IsThirdPairData.gauge_eq_nearGauge_inv
+  have _ := @Label.IsThirdPairData.eq_frame_of_far
+  have _ := @Label.IsThirdPairNear.config_eq_expU
+  have _ := @Label.IsThirdPairNear.gaugeField_eq_expU
+  have _ := @Label.IsThirdPairNear.gaugeField_eq_expU_gaugeForm
   -- The transformation k₂ next to 𝒲₂, and the suppositions of the lemma at the trivial pair.
   have _ := @Label.AreSmallOld.secondGauge_eq_secondFrameGauge
   have _ := @Label.exists_isCutSourceData_isSourceFrame_one
