@@ -26,7 +26,8 @@ any second-entry representation, in particular `(0, 0, J(U^u))`.
 
 The box condition `IsGeodesicallyConvexAt` is needed for the shortest paths. For a cube
 which only lifts injectively, a shortest path across the complementary gap can leave
-the cube. The cell boxes below have side less than half the period.
+the cube. For a box, `isGeodesicallyConvexAt_box` proves the condition when the unit
+is smaller than that gap. The cell boxes below have side less than half the period.
 
 ## References
 
@@ -142,7 +143,7 @@ private theorem remainder_le [NeZero N] {J' : bondsIn Q → Matrix (Fin N) (Fin 
   have ha' : 0 < a := by linarith
   have hV : EqOnBondsIn Q U (expMul (S.spacing 0 : ℂ) A 1) := fun c hc ↦ by
     rw [he c hc, expMul_one_apply, mul_smul]
-  have hsmall : S.spacing 0 * (t / a) ≤ 1 / 32 := (small ha ht).trans (by norm_num)
+  have hsmall : S.spacing 0 * (t / a) ≤ 1 / 32 := (spacing_mul_div_le ha ht).trans (by norm_num)
   have hD := norm_Ds2_expMul_sub_le h₀ (G' := A) (K := F.K) (μ := b.1) (x := b.2)
     (k := τ' / a ^ 2) hsmall (fun ν hν ↦ by
       obtain ⟨p, q, -, -⟩ := plaqCorners_subset_iff.1 (mem_innerBondsIn.1 hb ν hν).2
@@ -181,7 +182,7 @@ private theorem logarithm (hQ : IsGeodesicallyConvexAt Q a) (ha : 3 * S.spacing 
   have h₂ := hA.mono ha' (le_add_of_nonneg_right hτ)
   have key {X : Matrix (Fin N) (Fin N) ℂ} (h : ‖X‖ ≤ (t + τ) / a) :
       S.spacing 0 * ‖X‖ < 1 / 4 :=
-    ((mul_le_mul_of_nonneg_left h h₀.le).trans (small ha hs)).trans_lt (by norm_num)
+    ((mul_le_mul_of_nonneg_left h h₀.le).trans (spacing_mul_div_le ha hs)).trans_lt (by norm_num)
   refine ⟨movedForm (S.spacing 0) B A, ?_, ?_,
     Field.movedForm G hQ ha ⟨add_nonneg ht hτ, hs⟩ hβ h₁ h₂⟩
   · intro b hb
@@ -258,7 +259,7 @@ private theorem assemble {q : PairOn N Q} {C : Form1 N S.size}
   have ht₀ := ht.1
   have ht' : t ≤ 1 / 16 := by linarith
   have hψ' (x) (hx : x ∈ Q) (z) (hz : z ∈ Q) :=
-    hψ.plain (fun _ h ↦ h) hQ ha ht' hU he hA.norm_le hd le_rfl hx hz
+    hψ.norm_sub_le_of_holder (fun _ h ↦ h) hQ ha ht' hU he hA.norm_le hd le_rfl hx hz
   let m := 1024 * (t + τ + τ')
   have h₂ : 2 * τ' ≤ m := by unfold m; linarith
   have h₂' : τ' ≤ m := by linarith
@@ -300,7 +301,7 @@ private theorem assemble {q : PairOn N Q} {C : Form1 N S.size}
     exact mul_le_mul_of_nonneg_left ((hψ.norm_le x hx).trans
       (div_le_div_of_nonneg_right h₂' (sq_nonneg _))) (sq_nonneg _)
   · intro x z μ ν hx hz
-    have h := (hK μ ν).plain (fun _ h ↦ (plaqCorners_subset_iff.1 h).1) hQ ha ht'
+    have h := (hK μ ν).norm_sub_le_of_holder (fun _ h ↦ (plaqCorners_subset_iff.1 h).1) hQ ha ht'
       hU he hA.norm_le hd le_rfl hx hz
     rw [← mul_add, holder_scale ha']
     refine mul_le_mul_of_nonneg_left ((add_le_add h (hψ' x (hx (mem_plaqCorners_self _ _ _))
@@ -521,32 +522,32 @@ theorem baseSmoothMove (H : IsBaseRep 𝔖 hG βd τ U B W) (hτ : 0 ≤ τ) (hd
     (norm_le_pi_norm (fun μ ↦ current (S.spacing 0 : ℂ) hG W μ b.2) b.1)
     (norm_nonneg _) (pow_nonneg (𝔖.D'.spacingAt_pos _).le _)).trans (H.current_le _ (hQ hx))
 
-/-- **Smoothness on the cube of a cell of the chain** (Core `prop:lower-scale-chain`,
-"The smoothness of the pairs"). This is the application of `lem:base-smooth` to
-`eq:base` with the five numbers of `def:local-divergence-form` at scale `i`. -/
+/-- **The step of Core `lem:base-smooth` on the cube of a cell** in the proof of
+`prop:lower-scale-chain`. Given a smooth representative of the background and the five
+bounds of `def:local-divergence-form` at scale `i`, apply the lemma to `eq:base`. -/
 theorem isSmoothPair_cellBox [NeZero N] (hG : G.LieInput) :
     ∃ C_bs : ℝ, 0 < C_bs ∧ ∀ {S : Scales} (π : CubeGrid S.size) (b : π.Idx) (D : ℕ)
       {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ}
       {𝔖 : LocalisedSetting he R he' R'} {i j : ℕ} {t τ τ' βd β' : ℝ}
       {U W : Config N S.size} {u : Site S.size → G.carrier}
       {A B J : Form1 N S.size} {F₀ F : SecondEntryForms N S.size},
-      let Q := π.cellBox b D
-      4 * ((D + 2) * π.side) < S.size → Q ⊆ 𝔖.Y → (∀ x ∈ Q, i ≤ 𝔖.D'.toDomSeq.sc x) →
+      4 * ((D + 2) * π.side) < S.size → π.cellBox b D ⊆ 𝔖.Y →
+      (∀ x ∈ π.cellBox b D, i ≤ 𝔖.D'.toDomSeq.sc x) →
       j ∈ Set.Icc 1 S.k → j ≤ i →
       t ∈ Set.Ioc (0 : ℝ) 1 → τ ∈ Set.Ioc (0 : ℝ) 1 → τ' ∈ Set.Ioc (0 : ℝ) 1 →
       t + τ ≤ 1 / 16 → βd ∈ Set.Ioc (0 : ℝ) 1 → β' ∈ Set.Ioc (0 : ℝ) βd →
-      (∀ p ∈ bondsIn Q, U p.1 p.2 ∈ G.carrier) →
+      (∀ p ∈ bondsIn (π.cellBox b D), U p.1 p.2 ∈ G.carrier) →
       IsSmoothPairRep j βd (S.spacing j / S.spacing i) t β'
-        (PairOn.ofCurrent (S.spacing 0 : ℂ) hG Q U) u A F₀ →
+        (PairOn.ofCurrent (S.spacing 0 : ℂ) hG (π.cellBox b D) U) u A F₀ →
       IsBaseRep 𝔖 hG βd τ U B W →
-      (F.IsFormOf G (S.spacing 0 : ℂ) U Q fun p ↦
+      (F.IsFormOf G (S.spacing 0 : ℂ) U (π.cellBox b D) fun p ↦
         J p.1.1 p.1.2 - current (S.spacing 0 : ℂ) hG W p.1.1 p.1.2) →
-      F.IsOfSizeOn U Q Q i βd τ' →
+      F.IsOfSizeOn U (π.cellBox b D) (π.cellBox b D) i βd τ' →
       IsSmoothPair G j βd (S.spacing j / S.spacing i) (C_bs * (t + τ + τ')) β'
-        (PairOn.ofConfig Q W J) := by
+        (PairOn.ofConfig (π.cellBox b D) W J) := by
   obtain ⟨C, hC, h⟩ := base_smooth hG
   refine ⟨C, hC, ?_⟩
-  intro S π b D e e' he he' R R' 𝔖 i j t τ τ' βd β' U W u A B J F₀ F Q hρ hQ hi hj hji
+  intro S π b D e e' he he' R R' 𝔖 i j t τ τ' βd β' U W u A B J F₀ F hρ hQ hi hj hji
     ht hτ hτ' hs hd hβ hU H hW hF hsize
   exact ⟨u, h hj (S.spacing_monotone hji) (π.isGeodesicallyConvexAt_cellBox b D hρ _)
     ht hτ hτ' hs hd hβ hU H (hW.baseSmoothMove hτ.1.le hd.1.le hρ hQ hi) hF

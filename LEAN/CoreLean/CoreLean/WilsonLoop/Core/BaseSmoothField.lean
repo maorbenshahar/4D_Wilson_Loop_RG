@@ -2,6 +2,7 @@ module
 
 public import CoreLean.ShortestExists
 public import CoreLean.WalkUnitsH
+public import CoreLean.WilsonLoop.Core.Filling
 public import CoreLean.WilsonLoop.Core.PairSpaceGauge
 public import CoreLean.WilsonLoop.Core.ProductForm
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
@@ -19,8 +20,10 @@ public import CoreLean.WilsonLoop.Lattice.ConfigHol
 
 ## Main results
 
-`BaseComponent.plain` removes the transport. `BaseSmooth.Field.of_covariant` also changes
-the background in the gradient. `BaseSmooth.Field.movedForm` bounds the logarithm of a product.
+`isGeodesicallyConvexAt_box` gives the path condition below the complementary gap.
+`BaseComponent.norm_sub_le_of_holder` removes the transport.
+`BaseSmooth.Field.of_covariant` also changes the background in the gradient.
+`BaseSmooth.Field.movedForm` bounds the logarithm of a product.
 
 ## Implementation notes
 
@@ -54,34 +57,71 @@ def IsGeodesicallyConvexAt (Q : Finset (Site S.size)) (a : ℝ) : Prop :=
   ∀ ⦃x z⦄, x ∈ Q → z ∈ Q → S.spacing 0 * d1 x z ≤ a →
     ∀ p, d1 x p + d1 p z = d1 x z → p ∈ Q
 
+/-- Lift a between-point to the interval between given endpoint lifts. The distance
+plus the width must be less than the period, ruling out a turn around the circle
+(Core `lem:base-smooth`). -/
+private theorem exists_lift_between {p : Site S.size} (hp : d1 x p + d1 p z = d1 x z)
+    (i : Fin 4) (c : ZMod S.size) {X Z : ℤ}
+    (hx : (X : ZMod S.size) = x i - c) (hz : (Z : ZMod S.size) = z i - c)
+    (hgap : cd (x i - z i) + (X - Z).natAbs < S.size) :
+    ∃ w ∈ Set.uIcc X Z, (w : ZMod S.size) = p i - c := by
+  let D := (p i - x i).valMinAbs
+  let E := (z i - p i).valMinAbs
+  have h := coord_between hp i
+  rw [cd_sub_comm (x i), cd_sub_comm (p i) (z i)] at h
+  change D.natAbs + E.natAbs = cd (x i - z i) at h
+  have hle : cd (x i - z i) ≤ (X - Z).natAbs := by
+    have he : x i - z i = ((X - Z : ℤ) : ZMod S.size) := by
+      rw [Int.cast_sub, hx, hz]
+      abel
+    rw [he]
+    exact cd_intCast_le _
+  have ed : X + D = Z - E := by
+    apply (ZMod.intCast_eq_intCast_iff_of_abs_sub_lt (n := S.size)
+      (by rw [abs_lt]; constructor <;> omega)).mp
+    simp only [D, E, Int.cast_add, Int.cast_sub, hx, hz, ZMod.coe_valMinAbs]
+    abel
+  refine ⟨X + D, ?_, ?_⟩
+  · rw [Set.mem_uIcc]
+    omega
+  · simp only [D, Int.cast_add, hx, ZMod.coe_valMinAbs]
+    abel
+
+/-- A rectangular box satisfies the path condition of Core `lem:base-smooth` if the unit
+is less than the period minus the width in each direction. An arc of `l i` sites spans
+`l i - 1` spacings, even when it crosses the chosen origin of the circle. -/
+theorem isGeodesicallyConvexAt_box (c : Site S.size) (l : Fin 4 → ℕ)
+    (ha : ∀ i, a < S.spacing 0 * S.size - S.spacing 0 * (l i - 1 : ℕ)) :
+    IsGeodesicallyConvexAt (Cubes.box c l) a := by
+  intro x z hx hz hd p hp
+  refine Cubes.mem_box.2 fun i ↦ Cubes.mem_arc.2 ?_
+  have hX := Cubes.mem_arc.1 (Cubes.mem_box.1 hx i)
+  have hZ := Cubes.mem_arc.1 (Cubes.mem_box.1 hz i)
+  have hgap : d1 x z + (l i - 1) < S.size := by
+    have h := lt_sub_iff_add_lt.1 (hd.trans_lt (ha i))
+    rw [← mul_add, mul_lt_mul_iff_right₀ (S.spacing_pos 0)] at h
+    exact_mod_cast h
+  obtain ⟨w, hw, he⟩ := exists_lift_between hp i (c i)
+    (X := (x i - c i).val) (Z := (z i - c i).val) (by simp) (by simp)
+    (by have := cd_le_d1 x z i; omega)
+  rw [Set.mem_uIcc] at hw
+  have hv := ZMod.val_intCast (n := S.size) w
+  rw [he, Int.emod_eq_of_lt (by omega) (by omega)] at hv
+  omega
+
 /-- For Core `lem:base-smooth`, a cube of side less than half the torus works at every unit. -/
 theorem isGeodesicallyConvexAt_siteBox (c : Site S.size) {ρ : ℕ} (hρ : 4 * ρ < S.size)
     (a : ℝ) : IsGeodesicallyConvexAt (siteBox c ρ) a := by
   intro x z hx hz _ p hp
   refine mem_siteBox.2 (Finset.sup_le fun i _ ↦ ?_)
-  have h := coord_between hp i
-  let X := (x i - c i).valMinAbs
-  let Z := (z i - c i).valMinAbs
-  let D := (p i - x i).valMinAbs
-  let E := (z i - p i).valMinAbs
-  have hX : X.natAbs ≤ ρ := (cd_le_dinf x c i).trans (mem_siteBox.1 hx)
-  have hZ : Z.natAbs ≤ ρ := (cd_le_dinf z c i).trans (mem_siteBox.1 hz)
-  have e : D.natAbs + E.natAbs = (X - Z).natAbs := by
-    rw [cd_sub_comm (x i), cd_sub_comm (p i) (z i)] at h
-    have hxz : x i - z i = ((X - Z : ℤ) : ZMod S.size) := by
-      simp only [X, Z, Int.cast_sub, ZMod.coe_valMinAbs]
-      ring
-    rw [hxz, cd_intCast_eq (by omega)] at h
-    exact h
-  have ed : X + D = Z - E := by
-    apply (ZMod.intCast_eq_intCast_iff_of_abs_sub_lt (n := S.size)
-      (by rw [abs_lt]; constructor <;> omega)).mp
-    simp only [X, Z, D, E, Int.cast_add, Int.cast_sub, ZMod.coe_valMinAbs]
-    ring
-  have ep : p i - c i = ((X + D : ℤ) : ZMod S.size) := by
-    simp only [X, D, Int.cast_add, ZMod.coe_valMinAbs]
-    ring
-  rw [ep]
+  have hX : (x i - c i).valMinAbs.natAbs ≤ ρ := (cd_le_dinf x c i).trans (mem_siteBox.1 hx)
+  have hZ : (z i - c i).valMinAbs.natAbs ≤ ρ := (cd_le_dinf z c i).trans (mem_siteBox.1 hz)
+  have h := (cd_le_dinf x z i).trans (dinf_triangle x c z)
+  rw [dinf_comm c z] at h
+  obtain ⟨w, hw, he⟩ := exists_lift_between hp i (c i) (ZMod.coe_valMinAbs _) (ZMod.coe_valMinAbs _)
+    (by have := mem_siteBox.1 hx; have := mem_siteBox.1 hz; omega)
+  rw [Set.mem_uIcc] at hw
+  rw [← he]
   exact (cd_intCast_le _).trans (by omega)
 
 /-- A component of `∇_U 𝐒`, `K` or `ψ` in Core `lem:base-smooth`. The predicate `P` selects
@@ -122,7 +162,7 @@ structure Field (Q : Finset (Site S.size)) (a β t : ℝ) (A : Form1 N S.size) :
       8 * (t / a ^ 2) * (S.spacing 0 * d1 x z / a) ^ β
 
 /-- Fine-bond radius at the threshold of Core `lem:base-smooth`. -/
-theorem small (ha : 3 * S.spacing 0 ≤ a) (ht : t ≤ 1 / 16) :
+theorem spacing_mul_div_le (ha : 3 * S.spacing 0 ≤ a) (ht : t ≤ 1 / 16) :
     S.spacing 0 * (t / a) ≤ 1 / 48 := by
   have h₀ := S.spacing_pos 0
   have ha' : 0 < a := by linarith
@@ -152,7 +192,7 @@ open BaseSmooth
 
 /-- Remove the transport and lower the exponent in Core `lem:base-smooth`.
 For distant sites use twice the supremum. -/
-theorem BaseComponent.plain {P : Site S.size → Prop} {f : Form0 N S.size}
+theorem BaseComponent.norm_sub_le_of_holder {P : Site S.size → Prop} {f : Form0 N S.size}
     (H : BaseComponent U P a β τ f) (hP : ∀ x, P x → x ∈ Q)
     (hQ : IsGeodesicallyConvexAt Q a) (ha : 3 * S.spacing 0 ≤ a) (ht : t ≤ 1 / 16)
     (hU : ∀ b ∈ bondsIn Q, U b.1 b.2 ∈ G.carrier)
@@ -183,7 +223,8 @@ theorem BaseComponent.plain {P : Site S.size → Prop} {f : Form0 N S.size}
           rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg h₀.le]
           gcongr
           exact hA b hb
-        refine (norm_Ad_exp_sub_le (h1.trans ((small ha ht).trans (by norm_num))) _).trans ?_
+        refine (norm_Ad_exp_sub_le
+          (h1.trans ((spacing_mul_div_le ha ht).trans (by norm_num))) _).trans ?_
         refine mul_le_mul ?_ (H.norm_le z hz) (norm_nonneg _) (by positivity)
         have h2 : S.spacing 0 * (t / a) ≤ S.spacing 0 / a * (1 / 16) := by
           rw [← mul_div_assoc, div_mul_eq_mul_div]
@@ -210,7 +251,7 @@ namespace BaseSmooth.Field
 
 /-- Telescope the first differences on the set where the `ν`-bonds exist
 (Core `lem:base-smooth`, "The field"). -/
-theorem sub_le (G : GaugeGroup N)
+theorem norm_sub_le_of_grad (G : GaugeGroup N)
     (hg : ∀ x μ ν, plaqCorners x μ ν ⊆ Q →
       ‖Dfw (S.spacing 0 : ℂ) 1 μ (A ν) x‖ ≤ 2 * (t / a ^ 2))
     (hQ : IsGeodesicallyConvexAt Q a) {ν : Fin 4} (hx : (ν, x) ∈ bondsIn Q)
@@ -247,7 +288,8 @@ theorem of_covariant (hQ : IsGeodesicallyConvexAt Q a) (ha : 3 * S.spacing 0 ≤
   have h₀ := S.spacing_pos 0
   have ha' : 0 < a := by linarith
   have hs (b) (h : b ∈ bondsIn Q) : S.spacing 0 * ‖A b.1 b.2‖ ≤ 1 / 32 :=
-    (mul_le_mul_of_nonneg_left (H.norm_le b h) h₀.le).trans ((small ha ht).trans (by norm_num))
+    (mul_le_mul_of_nonneg_left (H.norm_le b h) h₀.le).trans
+      ((spacing_mul_div_le ha ht).trans (by norm_num))
   have grad x μ ν (hx : plaqCorners x μ ν ⊆ Q) :
       ‖Dfw (S.spacing 0 : ℂ) 1 μ (B ν) x‖ ≤ 2 * (τ / a ^ 2) := by
     obtain ⟨p, q, -, r⟩ := plaqCorners_subset_iff.1 hx
@@ -268,15 +310,15 @@ theorem of_covariant (hQ : IsGeodesicallyConvexAt Q a) (ha : 3 * S.spacing 0 ≤
   obtain ⟨p', q', -, r'⟩ := plaqCorners_subset_iff.1 hz
   have h : (μ, x) ∈ bondsIn Q := mem_bondsIn.2 ⟨p, q⟩
   have h' : (μ, z) ∈ bondsIn Q := mem_bondsIn.2 ⟨p', q'⟩
-  have hcov := (hg μ ν).plain (fun _ hp ↦ (plaqCorners_subset_iff.1 hp).1)
+  have hcov := (hg μ ν).norm_sub_le_of_holder (fun _ hp ↦ (plaqCorners_subset_iff.1 hp).1)
     hQ ha ht hU he H.norm_le hβ hle hx hz
   rw [Dfw_eq_add_efun (A := A) _ (he _ h'), Dfw_eq_add_efun (A := A) _ (he _ h),
     add_sub_add_comm] at hcov
   have hdiff := efun_lipschitz h₀ (hs _ h) (hs _ h') (B ν (x + unit _ μ)) (B ν (z + unit _ μ))
-  have hB := sub_le G grad hQ (ν := ν) (mem_bondsIn.2 ⟨q, r⟩) (mem_bondsIn.2 ⟨q', r'⟩)
+  have hB := norm_sub_le_of_grad G grad hQ (ν := ν) (mem_bondsIn.2 ⟨q, r⟩) (mem_bondsIn.2 ⟨q', r'⟩)
     (by rwa [WalkLocal.d1_add_add])
   rw [WalkLocal.d1_add_add] at hB
-  have hA := sub_le G H.grad hQ h h' hd
+  have hA := norm_sub_le_of_grad G H.grad hQ h h' hd
   have hE : ‖efun (S.spacing 0) (A μ z) (B ν (z + unit _ μ)) -
       efun (S.spacing 0) (A μ x) (B ν (x + unit _ μ))‖ ≤
       2 * (τ / a ^ 2) * (S.spacing 0 * d1 x z / a) := by
@@ -361,7 +403,7 @@ theorem movedForm (G : GaugeGroup N) (hQ : IsGeodesicallyConvexAt Q a)
     unfold w
     rw [hn]
     exact mul_le_mul_of_nonneg_left (max_le (H.norm_le _ hb) (H'.norm_le _ hb)) h₀.le
-  have hsmall (b) (hb : b ∈ bondsIn Q) := (hw b hb).trans (small ha ht.2)
+  have hsmall (b) (hb : b ∈ bondsIn Q) := (hw b hb).trans (spacing_mul_div_le ha ht.2)
   have corners {y : Site S.size} {μ ν : Fin 4} (hy : plaqCorners y μ ν ⊆ Q) :
       ‖w ν y‖ ≤ 1 / 48 ∧ ‖w ν (y + unit _ μ)‖ ≤ 1 / 48 ∧
       ‖w ν (y + unit _ μ) - w ν y‖ ≤ S.spacing 0 * (S.spacing 0 * (2 * (t / a ^ 2))) := by
@@ -407,8 +449,8 @@ theorem movedForm (G : GaugeGroup N) (hQ : IsGeodesicallyConvexAt Q a)
         rwa [WalkLocal.d1_add_add]
       unfold w
       rw [← smul_sub, hn, ← WalkLocal.d1_add_add y z (unit _ μ)]
-      exact mul_le_mul_of_nonneg_left (max_le (sub_le G H.grad hQ hb hb' hd')
-        (sub_le G H'.grad hQ hb hb' hd')) h₀.le
+      exact mul_le_mul_of_nonneg_left (max_le (norm_sub_le_of_grad G H.grad hQ hb hb' hd')
+        (norm_sub_le_of_grad G H'.grad hQ hb hb' hd')) h₀.le
     have hr : ‖w ν (z + unit _ μ) - w ν (y + unit _ μ) - w ν z + w ν y‖ ≤
         S.spacing 0 * (S.spacing 0 * (8 * (t / a ^ 2) * (S.spacing 0 * d1 y z / a) ^ β)) := by
       simp only [w, ← smul_sub, ← smul_add, hn]
@@ -424,7 +466,7 @@ theorem movedForm (G : GaugeGroup N) (hQ : IsGeodesicallyConvexAt Q a)
     have hδ := Real.rpow_le_rpow_of_exponent_ge' (by positivity) ((div_le_one ha').2 hd)
       hβ.1 hβ.2
     rw [Real.rpow_one] at hδ
-    have hδ' := mul_le_mul (small ha ht.2) hδ (by positivity) (by norm_num)
+    have hδ' := mul_le_mul (spacing_mul_div_le ha ht.2) hδ (by positivity) (by norm_num)
     have hh := mul_le_mul_of_nonneg_left hδ' (show 0 ≤ S.spacing 0 ^ 2 * (t / a ^ 2)
       by positivity)
     rw [mul_div_assoc (256 : ℝ)]
