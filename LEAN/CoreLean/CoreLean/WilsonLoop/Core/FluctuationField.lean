@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.FluctuationFieldBound
 public import CoreLean.WilsonLoop.Core.L1Dist
 public import CoreLean.WilsonLoop.Core.LandauLiftSymbol
 public import CoreLean.WilsonLoop.Core.LandauOperatorsOne
+public import CoreLean.WilsonLoop.Core.ScalesDilation
 
 /-!
 # The fluctuation field at the trivial configuration, on the lattice
@@ -18,8 +19,19 @@ decays away from its support, by Core `prop:divergence-operators` (iv).
 ## Main statements
 
 * `CoreLean.WilsonLoop.dStarD_oneC_valForm`: `D^*D` at `1` in lattice units.
-* `CoreLean.WilsonLoop.exists_fluctuationField`: the field `Y` and its bounds, with constants which
-  depend on `L`, `G` and the Hölder exponent only.
+* `CoreLean.WilsonLoop.exists_fluctuationField_of_le_cellNum`: the field `Y` and its bounds, with
+  constants which depend on `L`, `G` and the Hölder exponent only, if the lattice `T^{(p)}` has at
+  least `n₀` points per side.
+* `CoreLean.WilsonLoop.exists_fluctuationField`: the same for `m_𝕋 ≥ m₀`, for all levels `p ≤ k`.
+* `CoreLean.WilsonLoop.Scales.IsDilation.levelAverage_formCast`: the averages in two readings of the
+  same lattices.
+
+## Implementation notes
+
+* The operators of the level `p` do not see the levels above `p`, so what has to be large is
+  `T^{(p)}`, and not the torus in the units of the last level, `ℓ_𝕋 = 2L^{m_𝕋}`.  The operators of
+  Core `prop:divergence-operators` are upstream's, which ask `m_𝕋 ≥ m₀`; they are applied to the
+  scales with `p` steps on the same fine lattice (`Scales.IsDilation`).
 
 ## References
 
@@ -122,30 +134,57 @@ private theorem bounds_of_valForm_formCast [NeZero N] {n n' : ℕ} [NeZero n] [N
       ring
     · field_simp
 
+namespace Scales
+
+variable {S S' : Scales}
+
+/-- **The averages of two readings of the same lattices agree** (Core `def:operators`(i)): `Q_i` of
+the fine lattice of `S'` is that of `S`, up to the transports of the forms. -/
+theorem IsDilation.levelAverage_formCast (h : S.IsDilation S') (E : Type*) [AddCommGroup E]
+    [Module ℝ E] {i : ℕ} (hi : i ≤ S.mT + S.k) (hi' : i ≤ S'.mT + S'.k)
+    (A : Fin 4 × Site S.size → E) :
+    S'.levelAverage E i hi' (formCast E h.size_eq A) =
+      formCast E (h.cellNum_eq i) (S.levelAverage E i hi A) := by
+  funext b
+  have e : (S'.levelEmbedding i hi' b.2).cast h.size_eq.symm =
+      S.levelEmbedding i hi (b.2.cast (h.cellNum_eq i).symm) := by
+    obtain ⟨y, hy⟩ : ∃ y, y.cast (h.cellNum_eq i) = b.2 := ⟨b.2.cast (h.cellNum_eq i).symm, by simp⟩
+    have := CubeGrid.centre_cast (g := S.grid i hi) (g' := S'.grid i hi') h.size_eq
+      (by rw [grid_side, grid_side, h.L_eq]) (h.cellNum_eq i) y
+    rw [← hy, levelEmbedding]
+    refine (congrArg (Site.cast h.size_eq.symm) this).trans ?_
+    simp [levelEmbedding]
+  rw [levelAverage_apply, blockLineAverage_formCast, formCast_apply, levelAverage_apply,
+    blockLineAverage_apply, blockLineAverage_apply, h.L_eq]
+  simp only [Function.comp_apply, e]
+
+end Scales
+
 variable [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier]
 
-/-- **The fluctuation field of a field at the trivial configuration** (Core
-`prop:divergence-operators` (iv), `eq:divergence-fluctuation`, `def:fluctuation-propagator`). For
-every field `A` with values in `𝔤` there is a field `Y` with `Q_pY = 0` such that `A - Y` is
-critical under the constraint on `Q_p`, and such that `Y`, its differences and the Hölder quotients
-of its differences at distances up to `L^p` are bounded by `∂^*∂A`, in the units of the level `p`
-and in every weight `ω` which changes by a factor at most `e^{rt}` over the distance `tL^p`. The
-constants do not depend on the lattice, on the level or on the weight. -/
-theorem exists_fluctuationField (hG : G.LieInput) (L : ℕ) {β : ℝ} (hβ : 0 < β) (hβ₁ : β < 1) :
+/-- `Y` is a fluctuation field of `A` with the constants `C` and `r`, the conclusion of
+`exists_fluctuationField_of_le_cellNum`. -/
+private def IsFluctuationField {hG : G.LieInput} (S : Scales) (p : ℕ) (hp : p ≤ S.mT + S.k)
+    (β C r : ℝ) (A Y : Fin 4 × Site S.size → LieSpace hG) : Prop :=
+    S.levelAverage (LieSpace hG) p hp Y = 0 ∧
+    (∀ δ, S.levelAverage (LieSpace hG) p hp δ = 0 →
+      curvaturePairing (LieSpace hG) (A - Y) δ = 0) ∧
+    ∀ ω : Site S.size → ℝ, (∀ x, 0 < ω x) →
+      (∀ x x' : Site S.size, ω x ≤ Real.exp (r * (dinf x x' / (S.L : ℝ) ^ p)) * ω x') →
+      ∀ M : ℝ, (∀ μ x, ω x *
+        ‖bondDivergence (LieSpace hG) (fun b ↦ bondCurvature A b.1 μ b.2) x‖ ≤ M) →
+      (∀ μ x, ω x * ‖Y (μ, x)‖ ≤ C * ((S.L : ℝ) ^ p) ^ 2 * M) ∧
+      (∀ ν μ x, ω x * ‖Y (μ, x + unit _ ν) - Y (μ, x)‖ ≤ C * (S.L : ℝ) ^ p * M) ∧
+      ∀ (ν μ : Fin 4) (x x' : Site S.size), d1 x x' ≤ S.L ^ p →
+        ω x * ‖(Y (μ, x' + unit _ ν) - Y (μ, x')) - (Y (μ, x + unit _ ν) - Y (μ, x))‖ ≤
+          C * (S.L : ℝ) ^ p * M * ((d1 x x' : ℝ) / (S.L : ℝ) ^ p) ^ β
+
+/-- `exists_fluctuationField_of_le_cellNum` for `m_𝕋 ≥ m₀`. -/
+private theorem exists_fluctuationField_aux (hG : G.LieInput) (L : ℕ) {β : ℝ} (hβ : 0 < β)
+    (hβ₁ : β < 1) :
     ∃ C > 0, ∃ r > 0, ∃ m₀ : ℕ, ∀ S : Scales, S.L = L → m₀ ≤ S.mT → ∀ (p : ℕ) (hp : p ≤ S.k),
       ∀ A : Fin 4 × Site S.size → LieSpace hG, ∃ Y : Fin 4 × Site S.size → LieSpace hG,
-        S.levelAverage (LieSpace hG) p (hp.trans (Nat.le_add_left _ _)) Y = 0 ∧
-        (∀ δ, S.levelAverage (LieSpace hG) p (hp.trans (Nat.le_add_left _ _)) δ = 0 →
-          curvaturePairing (LieSpace hG) (A - Y) δ = 0) ∧
-        ∀ ω : Site S.size → ℝ, (∀ x, 0 < ω x) →
-          (∀ x x' : Site S.size, ω x ≤ Real.exp (r * (dinf x x' / (L : ℝ) ^ p)) * ω x') →
-          ∀ M : ℝ, (∀ μ x, ω x *
-            ‖bondDivergence (LieSpace hG) (fun b ↦ bondCurvature A b.1 μ b.2) x‖ ≤ M) →
-          (∀ μ x, ω x * ‖Y (μ, x)‖ ≤ C * ((L : ℝ) ^ p) ^ 2 * M) ∧
-          (∀ ν μ x, ω x * ‖Y (μ, x + unit _ ν) - Y (μ, x)‖ ≤ C * (L : ℝ) ^ p * M) ∧
-          ∀ (ν μ : Fin 4) (x x' : Site S.size), d1 x x' ≤ L ^ p →
-            ω x * ‖(Y (μ, x' + unit _ ν) - Y (μ, x')) - (Y (μ, x + unit _ ν) - Y (μ, x))‖ ≤
-              C * (L : ℝ) ^ p * M * ((d1 x x' : ℝ) / (L : ℝ) ^ p) ^ β := by
+        IsFluctuationField S p (hp.trans (Nat.le_add_left _ _)) β C r A Y := by
   obtain ⟨B, hB, r, hr, m₀, R₀, h⟩ := exists_fluctuationCovariance_oneC_le_of_isFull hG L hβ hβ₁
   obtain ⟨K, Mc, -, hK⟩ := exists_holdsAt_one hG L
   have hN : 0 < √(N : ℝ) := Real.sqrt_pos.2 (Nat.cast_pos.2 (NeZero.pos N))
@@ -209,5 +248,75 @@ theorem exists_fluctuationField (hG : G.LieInput) (L : ℕ) {β : ℝ} (hβ : 0 
       (fun μ x ↦ norm_dStarD_oneC_valForm_formCast_le D.size_eq_N0 ha₀ (hω _).le A (hM _ _))
       _ hYF.symm
     exact bounds_of_valForm_formCast D.size_eq_N0 ha₀ (fun x ↦ (hω x).le) Y h₀ h₁ h₂
+
+/-- **The fluctuation field of a field at the trivial configuration** (Core
+`prop:divergence-operators` (iv), `eq:divergence-fluctuation`, `def:fluctuation-propagator`). For
+every field `A` with values in `𝔤` there is a field `Y` with `Q_pY = 0` such that `A - Y` is
+critical under the constraint on `Q_p`, and such that `Y`, its differences and the Hölder quotients
+of its differences at distances up to `L^p` are bounded by `∂^*∂A`, in the units of the level `p`
+and in every weight `ω` which changes by a factor at most `e^{rt}` over the distance `tL^p`. The
+constants do not depend on the lattice, on the level or on the weight. The lattice `T^{(p)}` has at
+least `n₀` points per side. -/
+theorem exists_fluctuationField_of_le_cellNum (hG : G.LieInput) (L : ℕ) {β : ℝ} (hβ : 0 < β)
+    (hβ₁ : β < 1) :
+    ∃ C > 0, ∃ r > 0, ∃ n₀ : ℕ, ∀ S : Scales, S.L = L → ∀ (p : ℕ) (hp : p ≤ S.mT + S.k),
+      n₀ ≤ S.cellNum p → ∀ A : Fin 4 × Site S.size → LieSpace hG,
+      ∃ Y : Fin 4 × Site S.size → LieSpace hG,
+        S.levelAverage (LieSpace hG) p hp Y = 0 ∧
+        (∀ δ, S.levelAverage (LieSpace hG) p hp δ = 0 →
+          curvaturePairing (LieSpace hG) (A - Y) δ = 0) ∧
+        ∀ ω : Site S.size → ℝ, (∀ x, 0 < ω x) →
+          (∀ x x' : Site S.size, ω x ≤ Real.exp (r * (dinf x x' / (L : ℝ) ^ p)) * ω x') →
+          ∀ M : ℝ, (∀ μ x, ω x *
+            ‖bondDivergence (LieSpace hG) (fun b ↦ bondCurvature A b.1 μ b.2) x‖ ≤ M) →
+          (∀ μ x, ω x * ‖Y (μ, x)‖ ≤ C * ((L : ℝ) ^ p) ^ 2 * M) ∧
+          (∀ ν μ x, ω x * ‖Y (μ, x + unit _ ν) - Y (μ, x)‖ ≤ C * (L : ℝ) ^ p * M) ∧
+          ∀ (ν μ : Fin 4) (x x' : Site S.size), d1 x x' ≤ L ^ p →
+            ω x * ‖(Y (μ, x' + unit _ ν) - Y (μ, x')) - (Y (μ, x + unit _ ν) - Y (μ, x))‖ ≤
+              C * (L : ℝ) ^ p * M * ((d1 x x' : ℝ) / (L : ℝ) ^ p) ^ β := by
+  obtain ⟨C, hC, r, hr, m₀, H⟩ := exists_fluctuationField_aux hG L hβ hβ₁
+  refine ⟨C, hC, r, hr, 2 * L ^ (max m₀ 1), fun S hS p hp hn A ↦ ?_⟩
+  subst hS
+  have hm : max m₀ 1 ≤ S.mT + S.k - p :=
+    (Nat.pow_le_pow_iff_right S.one_lt_L).1 (Nat.le_of_mul_le_mul_left hn two_pos)
+  let S' : Scales := ⟨S.L, S.odd_L, S.three_le_L, p, S.mT + S.k - p, (le_max_right _ _).trans hm⟩
+  have hS : S.IsDilation S' := ⟨rfl, Nat.sub_add_cancel hp⟩
+  have hs : S.size = S'.size := hS.size_eq
+  have hv (A : Fin 4 × Site S.size → LieSpace hG) :=
+    hS.levelAverage_formCast (LieSpace hG) hp (hp.trans_eq hS.mT_add_k.symm) A
+  obtain ⟨Y, h₁, h₂, h₃⟩ := H S' rfl ((le_max_left _ _).trans hm) p le_rfl (formCast _ hs A)
+  obtain ⟨Y, rfl⟩ := (formCast (LieSpace hG) hs).surjective Y
+  refine ⟨Y, ?_, fun δ hδ ↦ ?_, fun ω hω hωr M hM ↦ ?_⟩
+  · exact (LinearEquiv.map_eq_zero_iff _).1 ((hv Y).symm.trans h₁)
+  · have := h₂ (formCast _ hs δ) ((hv δ).trans (by rw [hδ, map_zero]))
+    rwa [← map_sub, curvaturePairing_formCast] at this
+  · clear H h₁ h₂ hv
+    generalize S'.size = n at hs h₃ Y
+    subst hs
+    exact h₃ ω hω hωr M hM
+
+/-- **The fluctuation field of a field at the trivial configuration**, for the tori with `m_𝕋 ≥ m₀`
+and all levels `p ≤ k`: `exists_fluctuationField_of_le_cellNum`, since `T^{(p)}` has at least
+`2L^{m_𝕋}` points per side. -/
+theorem exists_fluctuationField (hG : G.LieInput) (L : ℕ) {β : ℝ} (hβ : 0 < β) (hβ₁ : β < 1) :
+    ∃ C > 0, ∃ r > 0, ∃ m₀ : ℕ, ∀ S : Scales, S.L = L → m₀ ≤ S.mT → ∀ (p : ℕ) (hp : p ≤ S.k),
+      ∀ A : Fin 4 × Site S.size → LieSpace hG, ∃ Y : Fin 4 × Site S.size → LieSpace hG,
+        S.levelAverage (LieSpace hG) p (hp.trans (Nat.le_add_left _ _)) Y = 0 ∧
+        (∀ δ, S.levelAverage (LieSpace hG) p (hp.trans (Nat.le_add_left _ _)) δ = 0 →
+          curvaturePairing (LieSpace hG) (A - Y) δ = 0) ∧
+        ∀ ω : Site S.size → ℝ, (∀ x, 0 < ω x) →
+          (∀ x x' : Site S.size, ω x ≤ Real.exp (r * (dinf x x' / (L : ℝ) ^ p)) * ω x') →
+          ∀ M : ℝ, (∀ μ x, ω x *
+            ‖bondDivergence (LieSpace hG) (fun b ↦ bondCurvature A b.1 μ b.2) x‖ ≤ M) →
+          (∀ μ x, ω x * ‖Y (μ, x)‖ ≤ C * ((L : ℝ) ^ p) ^ 2 * M) ∧
+          (∀ ν μ x, ω x * ‖Y (μ, x + unit _ ν) - Y (μ, x)‖ ≤ C * (L : ℝ) ^ p * M) ∧
+          ∀ (ν μ : Fin 4) (x x' : Site S.size), d1 x x' ≤ L ^ p →
+            ω x * ‖(Y (μ, x' + unit _ ν) - Y (μ, x')) - (Y (μ, x + unit _ ν) - Y (μ, x))‖ ≤
+              C * (L : ℝ) ^ p * M * ((d1 x x' : ℝ) / (L : ℝ) ^ p) ^ β := by
+  obtain ⟨C, hC, r, hr, n₀, H⟩ := exists_fluctuationField_of_le_cellNum hG L hβ hβ₁
+  refine ⟨C, hC, r, hr, n₀, fun S hS hm p hp ↦ H S hS p (hp.trans (Nat.le_add_left _ _)) ?_⟩
+  refine hm.trans ((Nat.lt_pow_self S.one_lt_L).le.trans ?_)
+  rw [Scales.cellNum]
+  exact (Nat.pow_le_pow_right S.L_pos (by omega)).trans (Nat.le_mul_of_pos_left _ two_pos)
 
 end CoreLean.WilsonLoop

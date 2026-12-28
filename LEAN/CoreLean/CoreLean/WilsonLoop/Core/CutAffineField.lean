@@ -21,11 +21,13 @@ in a normed space, and gives what the proof uses of it: the size, the difference
 ## Main definitions
 
 * `cutAffineField`: the field `χL^F`.
+* `affineField`: the field `L^F`.
 
 ## Main statements
 
-* `cutAffineField_apply_of_le`, `smul_map_cutAffineField`: near `c` it is the field `L^F`,
-  `constCurvatureForm`.
+* `cutAffineField_apply_of_le`, `cutAffineField_eq_affineField`, `smul_map_cutAffineField`: near `c`
+  it is the field `L^F`, `constCurvatureForm`.
+* `smul_map_affineField`, `affineField_add_unit`: the field `L^F` and its differences.
 * `norm_cutAffineField_le`, `exists_norm_cutAffineField_sub_le`: its size and its differences.
 * `exists_norm_bondDivergence_bondCurvature_cutAffineField_le`: the current is at most `C |F| / n`,
   and `0` near `c`.
@@ -572,6 +574,87 @@ theorem norm_levelAverage_le (hp : p ≤ S.mT + S.k) {A : Fin 4 × Site S.size �
 
 /-! ### The affine field of the cell -/
 
+section AffineField
+
+variable {n : ℕ}
+
+/-- **The affine field of constant curvature about `x₀`** in the units of the lattice (Core
+`lem:cell-energy`): `½ ∑_κ nc(x - x₀)_κ F_{κμ}`, with the representatives of the coordinates in
+`(-n/2, n/2]`. In physical units it is `constCurvatureForm` (`smul_map_affineField`). -/
+def affineField (x₀ : Site n) (F : Fin 4 → Fin 4 → E) (b : Fin 4 × Site n) : E :=
+  (2 : ℝ)⁻¹ • ∑ κ, (nc (b.2 - x₀) κ : ℝ) • F κ b.1
+
+/-- `a φ(affineField)` is the field `L^F` of `lem:cell-energy` for the curvature `φ ∘ F`. -/
+theorem smul_map_affineField {N : ℕ} (φ : E →ₗ[ℝ] Matrix (Fin N) (Fin N) ℂ) (a : ℝ) (x₀ : Site n)
+    (F : Fin 4 → Fin 4 → E) (μ : Fin 4) (x : Site n) :
+    (a : ℂ) • φ (affineField x₀ F (μ, x)) =
+      constCurvatureForm a x₀ (fun κ ν ↦ φ (F κ ν)) μ x := by
+  rw [affineField, constCurvatureForm_apply, map_smul, map_sum, smul_sum, smul_sum, smul_sum]
+  refine sum_congr rfl fun κ _ ↦ ?_
+  rw [map_smul, ← Complex.coe_smul, ← Complex.coe_smul, smul_smul, smul_smul, smul_smul]
+  congr 1
+  simp only [nc, Pi.sub_apply]
+  push_cast
+  ring
+
+variable [NeZero n] {x₀ c x : Site n} {F : Fin 4 → Fin 4 → E} {f : ℝ}
+
+/-- The affine field is at most `n |F|`. -/
+theorem norm_affineField_le (hF : ∀ κ μ, ‖F κ μ‖ ≤ f) (b : Fin 4 × Site n) :
+    ‖affineField x₀ F b‖ ≤ n * f := by
+  have hf : 0 ≤ f := (norm_nonneg _).trans (hF 0 0)
+  have h (κ : Fin 4) : ‖(nc (b.2 - x₀) κ : ℝ) • F κ b.1‖ ≤ n / 2 * f := by
+    rw [norm_smul, Real.norm_eq_abs]
+    refine mul_le_mul ?_ (hF _ _) (norm_nonneg _) (by positivity)
+    have h := Blocks.cd_le_half ((b.2 - x₀) κ)
+    have h' : ((Blocks.cd ((b.2 - x₀) κ) : ℕ) : ℝ) ≤ n / 2 :=
+      (Nat.cast_le.2 h).trans Nat.cast_div_le
+    rwa [Blocks.cd, Nat.cast_natAbs, Int.cast_abs] at h'
+  rw [affineField, norm_smul, norm_inv, Real.norm_two]
+  have := norm_sum_le_of_le univ fun κ _ ↦ h κ
+  rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_ofNat] at this
+  linarith
+
+/-- The differences of the affine field away from the seam. -/
+theorem affineField_add_unit (μ ν : Fin 4) (hx : ∀ i, 2 * |nc (x - x₀) i| + 2 ≤ n) :
+    affineField x₀ F (μ, x + unit n ν) - affineField x₀ F (μ, x) = (2 : ℝ)⁻¹ • F ν μ := by
+  have h (κ) : nc (x + unit n ν - x₀) κ = nc (x - x₀) κ + (Pi.single ν 1 : Fin 4 → ℤ) κ := by
+    refine (ZMod.valMinAbs_spec _ _).2 ⟨?_, ?_⟩
+    · by_cases h : κ = ν
+      · subst h; simp [unit, nc]; ring
+      · simp [unit, nc, h]
+    · have h₁ := hx κ
+      have h₂ : (Pi.single ν 1 : Fin 4 → ℤ) κ = 0 ∨ (Pi.single ν 1 : Fin 4 → ℤ) κ = 1 := by
+        by_cases h : κ = ν
+        · subst h; simp
+        · simp [h]
+      rw [Int.abs_eq_natAbs] at h₁
+      constructor <;> omega
+  rw [affineField, affineField, ← smul_sub, ← sum_sub_distrib]
+  congr 1
+  rw [sum_eq_single ν]
+  · rw [h, ← sub_smul]; simp
+  · intro κ _ hκ; rw [h, ← sub_smul]; simp [hκ]
+  · simp
+
+/-- Near `c` the cut field about `c` is the affine field about `x₀`. -/
+theorem cutAffineField_eq_affineField (hc : ∀ i, 8 * |nc (c - x₀) i| ≤ n) (μ : Fin 4)
+    (hx : ∀ i, 8 * |nc (x - c) i| ≤ n) :
+    cutAffineField c (nc (c - x₀)) F (μ, x) = affineField x₀ F (μ, x) := by
+  have h (κ) : nc (x - c) κ + nc (c - x₀) κ = nc (x - x₀) κ := by
+    refine ((ZMod.valMinAbs_spec _ _).2 ⟨?_, ?_⟩).symm
+    · push_cast [nc, ZMod.coe_valMinAbs]
+      simp
+    · have := hx κ
+      have := hc κ
+      have := NeZero.pos n
+      rw [Int.abs_eq_natAbs] at *
+      constructor <;> omega
+  rw [cutAffineField_apply_of_le hx, affineField]
+  simp only [h]
+
+end AffineField
+
 /-- **The cut field is the field `L^F` of `lem:cell-energy`** near the centre, in the units of the
 lattice: for the affine field about a site `x₀` near `c`. -/
 theorem smul_map_cutAffineField {N : ℕ} {n : ℕ} [NeZero n] (φ : E →ₗ[ℝ] Matrix (Fin N) (Fin N) ℂ)
@@ -579,21 +662,6 @@ theorem smul_map_cutAffineField {N : ℕ} {n : ℕ} [NeZero n] (φ : E →ₗ[�
     {x : Site n} (hx : ∀ i, 8 * |nc (x - c) i| ≤ n) :
     (a : ℂ) • φ (cutAffineField c (nc (c - x₀)) F (μ, x)) =
       constCurvatureForm a x₀ (fun κ ν ↦ φ (F κ ν)) μ x := by
-  have hn := NeZero.pos n
-  have h (κ) : nc (x - c) κ + nc (c - x₀) κ = (x κ - x₀ κ).valMinAbs := by
-    refine ((ZMod.valMinAbs_spec _ _).2 ⟨?_, ?_⟩).symm
-    · push_cast [nc, ZMod.coe_valMinAbs]
-      simp
-    · have := hx κ
-      have := hx₀ κ
-      rw [Int.abs_eq_natAbs] at *
-      constructor <;> omega
-  rw [cutAffineField_apply_of_le hx, constCurvatureForm_apply, map_smul, map_sum, smul_sum,
-    smul_sum, smul_sum]
-  refine sum_congr rfl fun κ _ ↦ ?_
-  rw [h, map_smul, ← Complex.coe_smul, ← Complex.coe_smul, smul_smul, smul_smul, smul_smul]
-  congr 1
-  push_cast
-  ring
+  rw [cutAffineField_eq_affineField hx₀ μ hx, smul_map_affineField]
 
 end CoreLean.WilsonLoop

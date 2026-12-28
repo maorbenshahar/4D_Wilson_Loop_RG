@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ActionFamily
 public import CoreLean.WilsonLoop.Core.CellEnergy
 public import CoreLean.WilsonLoop.Core.CellMoments
 public import CoreLean.WilsonLoop.Core.ChartTangent
+public import CoreLean.WilsonLoop.Core.CriticalAffineField
 public import CoreLean.WilsonLoop.Core.CutAffineField
 public import CoreLean.WilsonLoop.Core.FamilyNearBounds
 public import CoreLean.WilsonLoop.Core.FieldForm
@@ -96,7 +97,7 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   `π_j` in each direction (`RegularFamily.cellSum_siteBox_eq_sum_sumIn`); the hypothesis
   `32 M a_k ≤ ℓ_r ≤ ℓ_𝕋` gives this.
 * **The small tori.**  Where the steps ask that `N` is at least a number which depends on the
-  constants only (`exists_fluctuationField`, `Core/CutAffineField.lean`), the smaller tori are left
+  constants only (`exists_criticalAffineField`), the smaller tori are left
   to `C_e`: there `𝔈_□(F̂)` is to be bounded by a multiple of `E₀ a_j⁴ |F̂|²` directly, with a
   number which depends on the bound of `N`.
 * **The step "The moments"** of the proof is `IsCellKernel.norm_pairMoment_le`
@@ -114,7 +115,8 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   of the background triple.  Here the difference is, up to a gradient, the field `𝔊∂^*∂(χL^{F̂})` of
   the fluctuation covariance at the trivial pair (`pairForm1_dStarD_fluctuation`,
   `Core/FluctuationResponse.lean`), and Core `prop:divergence-operators` (iv) bounds it
-  (`exists_fluctuationField`, `Core/FluctuationField.lean`).  The derivative of the minimal
+  (`exists_fluctuationField_of_le_cellNum`, `Core/FluctuationField.lean`), also when `m_𝕋` is not
+  large, as only the lattice `T^{(j)}` enters.  The derivative of the minimal
   configurations at the averages of `χL^{F̂}` is `χL^{F̂} − 𝔊∂^*∂(χL^{F̂})`, up to a gradient
   (`DomainSeq.exists_fderiv_zoneHK_zoneField_eq`, `Core/ChartTangent.lean`).  The terms, as
   functions of the fine field, have no first derivative at `0`, their second derivative vanishes on
@@ -123,6 +125,9 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   `L^{F̂}` and at the derivative of the minimal configurations (`Core/FieldForm.lean`).
   The numbers of `eq:shift-domain` of a field with values in `𝔤` follow from bounds in the units of
   the lattice (`DomainSeq.xNorm_lieLift_le`, `Core/UnitFieldBounds.lean`).
+  In these numbers the two fields differ, up to a gradient, by a field which is
+  exponentially small near the cell, and at most of the order of `L^{F̂}` in all of `Q_c`
+  (`exists_criticalAffineField`, `Core/CriticalAffineField.lean`).
 
 ## References
 
@@ -225,17 +230,14 @@ theorem exists_norm_cellEnergy_le [ConnectedSpace G.carrier] (hsimple : G.IsSimp
   have _ := @levelAverage_cutAffineField_add.{0}
   have _ := @norm_levelAverage_le.{0}
   have _ := @smul_map_cutAffineField.{0}
-  have _ := @exists_norm_bondDivergence_bondCurvature_cutAffineField_le.{0}
   -- the step "The fine field"
-  have _ := @exists_fluctuationField
+  have _ := @exists_criticalAffineField
+  have _ := @hasUnitBounds_affineField.{0}
   have _ := @DomainSeq.exists_fderiv_zoneHK_zoneField_eq
   have _ := @RegularFamily.cellEnergy_eq_fieldForm
   have _ := @HasFieldBounds.partialForm_eq_fieldForm
   have _ := @HasFieldBounds.fieldForm_add_gradient
   have _ := @HasFieldBounds.norm_fieldForm_sub_le
-  have _ := @DomainSeq.xNorm_lieLift_le
-  have _ := @HasUnitBounds.of_weight.{0}
-  have _ := @norm_sub_le_d1_mul.{0}
   sorry
 
 end WilsonLoop
