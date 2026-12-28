@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LayerBase
+public import CoreLean.WilsonLoop.Core.ReferenceBaseForm
 public import CoreLean.WilsonLoop.Core.RegularRepresentative
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
 
@@ -446,6 +447,9 @@ theorem coreAttachments : True := by
   -- A background regular in the layers gives the base on cutting its sequence
   -- at the order of the operation, in particular for data with a history (lem:layer-base).
   have _ := @Label.AreSmallOld.layer_base_of_history
+  -- lem:reference-field(ii), first statement: the moved minimiser `e^{ia₀𝓗(𝔟_B)}U` satisfies
+  -- `eq:base` over the minimiser `U`, for complex rows `B`.
+  have _ := @DomainSeq.IsSupportBackgroundBase.isBaseRep_backgroundForm
   -- prop:chain-identities: the hypotheses (H1)-(H3), under which the members are minimal
   -- configurations of their data, and part (iii): off `Λ_𝒳` the averages `𝖵^Λ_𝒴` of `U_{n,Λ}` are
   -- the data `𝖵^c`, so that `B_1` vanishes there

@@ -1952,6 +1952,7 @@ public import CoreLean.WilsonLoop.Core.ReblockBlockInverse
 public import CoreLean.WilsonLoop.Core.ReblockInvariance
 public import CoreLean.WilsonLoop.Core.ReblockedFamilies
 public import CoreLean.WilsonLoop.Core.ReducedRegions
+public import CoreLean.WilsonLoop.Core.ReferenceBaseForm
 public import CoreLean.WilsonLoop.Core.ReferenceBondStencil
 public import CoreLean.WilsonLoop.Core.ReferenceField
 public import CoreLean.WilsonLoop.Core.ReferenceFieldLemmas
@@ -2609,6 +2610,7 @@ public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMapTranslation
 public import CoreLean.WilsonLoop.Core.UnitGaugeFormSymm
 public import CoreLean.WilsonLoop.Core.UnitGaugeFormTransfer
+public import CoreLean.WilsonLoop.Core.UnitGaugeHolder
 public import CoreLean.WilsonLoop.Core.UnitGaussianNormalisation
 public import CoreLean.WilsonLoop.Core.UnitLattice
 public import CoreLean.WilsonLoop.Core.UnitLatticeConditions
