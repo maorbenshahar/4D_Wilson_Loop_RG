@@ -1254,6 +1254,7 @@ public import CoreLean.WilsonLoop.Core.LatticeStencil
 public import CoreLean.WilsonLoop.Core.LatticeSymmLinearPart
 public import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
 public import CoreLean.WilsonLoop.Core.LatticeTransport
+public import CoreLean.WilsonLoop.Core.LayerBase
 public import CoreLean.WilsonLoop.Core.LayerBondBridge
 public import CoreLean.WilsonLoop.Core.LayerBondRows
 public import CoreLean.WilsonLoop.Core.LayerBondTransport
