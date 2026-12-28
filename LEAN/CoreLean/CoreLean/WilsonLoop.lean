@@ -2560,6 +2560,7 @@ public import CoreLean.WilsonLoop.Core.ThirdPair
 public import CoreLean.WilsonLoop.Core.ThirdPairBounds
 public import CoreLean.WilsonLoop.Core.ThirdPairForm
 public import CoreLean.WilsonLoop.Core.ThirdPairInput
+public import CoreLean.WilsonLoop.Core.ThirdPairInside
 public import CoreLean.WilsonLoop.Core.ThirdPairLabel
 public import CoreLean.WilsonLoop.Core.TopAnalyticVertices
 public import CoreLean.WilsonLoop.Core.TopAverageLog

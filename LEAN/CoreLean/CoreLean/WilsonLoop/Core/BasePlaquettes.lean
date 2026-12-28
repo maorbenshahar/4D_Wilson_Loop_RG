@@ -18,6 +18,8 @@ of the product, so that they are small by `cor:moved-plaquette`.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.hs_plaq_expMul_sub_plaq_le`: the change of a plaquette of a gauge field under
+  a move.
 * `CoreLean.WilsonLoop.hs_plaq_expMul_sub_one_le`: a plaquette of a move of a gauge field, from the
   norm `N(A; x)` at its base point.
 * `CoreLean.WilsonLoop.IsBaseRep.hs_plaq_expMul_sub_one_le`: a plaquette of `e^{ia₀𝔶}W₀`.
@@ -44,18 +46,20 @@ open Blocks Transports LatticePaths LatticeKappa
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {S : Scales}
 
-/-- **A plaquette of a move of a gauge field, in a unit** (Core, `cor:moved-plaquette`): let `U` be
-a gauge field whose plaquette `p = p_{μν}(x)` is at most `α (a₀/a)²`, and `A` a form with `N(A; x) ≤
-ρ` in the unit `a ≥ a₀`.  Then the plaquette `p` of `e^{ia₀A}U` is at most `(α + 10ρ)(a₀/a)²`.  The
-norm at `x` bounds `A` at the other bonds of `p` too, through the first differences. -/
-theorem hs_plaq_expMul_sub_one_le {U : Config N S.size} (hU : IsGField G U) {A : Form1 N S.size}
+/-- **The change of a plaquette under a move of a gauge field, in a unit** (Core,
+`cor:moved-plaquette`): let `U` be a gauge field whose plaquette `p = p_{μν}(x)` is at most
+`α (a₀/a)²`, and `A` a form with `N(A; x) ≤ ρ` in the unit `a ≥ a₀`.  Then the plaquettes `p` of
+`e^{ia₀A}U` and of `U` differ by at most `10ρ(a₀/a)²`.  The norm at `x` bounds `A` at the other
+bonds of `p` too, through the first differences. -/
+theorem hs_plaq_expMul_sub_plaq_le {U : Config N S.size} (hU : IsGField G U) {A : Form1 N S.size}
     {a α ρ : ℝ} (ha : S.spacing 0 ≤ a) (hα : 0 ≤ α) (hαN : √N * α ≤ 1 / 512) (hρ : ρ ≤ 1 / 512)
     {x : Site S.size} {μ ν : Fin 4}
     (hp : hs (((plaq U μ ν x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤
       α * (S.spacing 0 / a) ^ 2)
     (hA : unitNorm U A a x ≤ ρ) :
     hs (((plaq (expMul (S.spacing 0 : ℂ) A U) μ ν x : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
-      Matrix (Fin N) (Fin N) ℂ) - 1) ≤ (α + 10 * ρ) * (S.spacing 0 / a) ^ 2 := by
+      Matrix (Fin N) (Fin N) ℂ) - ((plaq U μ ν x : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+        Matrix (Fin N) (Fin N) ℂ)) ≤ 10 * ρ * (S.spacing 0 / a) ^ 2 := by
   have h₀ := S.spacing_pos 0
   have ha' : 0 ≤ a := h₀.le.trans ha
   have hρ₀ : 0 ≤ ρ := (unitNorm_nonneg ha').trans hA
@@ -69,8 +73,22 @@ theorem hs_plaq_expMul_sub_one_le {U : Config N S.size} (hU : IsGField G U) {A :
     ((mul_norm_add_unit_le hU ha μ ν).trans hA) ((mul_norm_add_unit_le hU ha ν μ).trans hA)
     ((mul_norm_le_unitNorm ha' ν).trans hA) (hD (μ, ν)) (hD (ν, μ)) hαN hρ
   rw [← expMul_ofReal] at h
-  refine (le_of_eq_of_le (congrArg hs (sub_add_sub_cancel _ _ _).symm) (hs_add_le _ _)).trans
-    ((add_le_add (h.1.trans h.2) hp).trans_eq (by ring))
+  exact h.1.trans h.2
+
+/-- **A plaquette of a move of a gauge field, in a unit** (Core, `cor:moved-plaquette`): let `U` be
+a gauge field whose plaquette `p = p_{μν}(x)` is at most `α (a₀/a)²`, and `A` a form with `N(A; x) ≤
+ρ` in the unit `a ≥ a₀`.  Then the plaquette `p` of `e^{ia₀A}U` is at most `(α + 10ρ)(a₀/a)²`
+(`hs_plaq_expMul_sub_plaq_le`). -/
+theorem hs_plaq_expMul_sub_one_le {U : Config N S.size} (hU : IsGField G U) {A : Form1 N S.size}
+    {a α ρ : ℝ} (ha : S.spacing 0 ≤ a) (hα : 0 ≤ α) (hαN : √N * α ≤ 1 / 512) (hρ : ρ ≤ 1 / 512)
+    {x : Site S.size} {μ ν : Fin 4}
+    (hp : hs (((plaq U μ ν x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤
+      α * (S.spacing 0 / a) ^ 2)
+    (hA : unitNorm U A a x ≤ ρ) :
+    hs (((plaq (expMul (S.spacing 0 : ℂ) A U) μ ν x : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+      Matrix (Fin N) (Fin N) ℂ) - 1) ≤ (α + 10 * ρ) * (S.spacing 0 / a) ^ 2 :=
+  (le_of_eq_of_le (congrArg hs (sub_add_sub_cancel _ _ _).symm) (hs_add_le _ _)).trans
+    ((add_le_add (hs_plaq_expMul_sub_plaq_le hU ha hα hαN hρ hp hA) hp).trans_eq (by ring))
 
 variable {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ} {𝔖 : LocalisedSetting he R he' R'}
   {hG : G.LieInput}

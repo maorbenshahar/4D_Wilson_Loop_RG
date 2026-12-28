@@ -880,6 +880,13 @@ theorem componentAttachments : True := by
   -- prop:third-pair(iii): the bounds in the unit a_h, and the values of T'' in 𝔤^c.
   have _ := @Label.IsThirdPairInput.exists_isThirdPairBounded
   have _ := @Label.IsThirdPairInput.exists_nearForm_mem_lieC
+  -- The forms inside the hole (prop:third-pair(v), (vi)): two moves with a gauge transformation.
+  have _ := @hs_plaq_expMul_sub_plaq_le
+  have _ := @isUnitBoundAt_twiceMovedForm
+  have _ := @twiceMovedForm_mem_lieC
+  have _ := @pow_mul_norm_currentRemainder_le
+  have _ := @pow_mul_norm_current_twice_moved_sub_le
+  have _ := @ThirdPairData.config_eq_expMul_insideForm
   -- The transformation k₂ next to 𝒲₂, and the suppositions of the lemma at the trivial pair.
   have _ := @Label.AreSmallOld.secondGauge_eq_secondFrameGauge
   have _ := @Label.exists_isCutSourceData_isSourceFrame_one
