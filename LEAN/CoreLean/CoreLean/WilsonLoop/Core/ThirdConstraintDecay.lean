@@ -149,7 +149,7 @@ theorem exists_bondDeviation_realLabelData_averages_chainGluedField_le_exp (hr :
 all the stages, with `a` and `ϑ`, and let its coordinates have `‖B_m‖ ≤ δ_m`.  Let the glued field
 be near the last stage, within `δ` (`IsGluedNear`), and regular on `𝖻_X^{∼1}` with a small `α₀`.
 Then for `α = A (δ + a e^{-δ₂MR_n/8}) + A' (1 + B₆) ∑_{m < N} δ_m ≤ c` the constraint field of `𝐇₁`
-at the glued field lies on the bonds which start in `𝖻_X^{∼1}` in `𝔤ᶜ` and is at most `480 L α` in
+at the glued field lies on the bonds which start in `𝖻_X^{∼1}` in `𝔤` and is at most `480 L α` in
 the units of its layer.
 
 The Core has `K_𝔳ϑ'`.  The numbers `c` and `A'` depend on `G`, `r_G` and `L` only, `A` and `c₀` on
@@ -189,7 +189,7 @@ theorem exists_bodyThirdFieldRows_chainGluedField_le_exp (hr : G.IsLogRadius r) 
         (C.cells c'.scale c'.2.1).centre ((ℓ.toDomainSeq.reblock eW hw).lbondSite c') ∈
           ℓ.bodyDomain X 1 →
         ℓ.thirdFieldRows hw 𝒳 (h𝒳.bodyLabelData hL 𝔫 R s X 𝒵 𝔓 f)
-            (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂).toConfig c' ∈ G.lieC ∧
+            (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂).toConfig c' ∈ G.lie ∧
           c'.ac * ‖ℓ.thirdFieldRows hw 𝒳 (h𝒳.bodyLabelData hL 𝔫 R s X 𝒵 𝔓 f)
             (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂).toConfig c'‖ ≤
               480 * L * (A * (δ + a * Real.exp (-(Q.δ₂ * C.M * C.R n / 8))) +

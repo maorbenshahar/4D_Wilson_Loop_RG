@@ -135,7 +135,7 @@ variable [NeZero N] [CompactSpace G.carrier]
 /-- **The constraint field of the body is at most the distance of the data** (Core,
 `eq:third-constraint`, `lem:landau-constraint`(ii)): there is `c > 0`, depending on `G` and `L`
 only, such that on the bonds of the layers of the label which start in `𝖻_X^{∼k}`, `k ≤ 3`, the
-constraint field of `𝐇₁` lies in `𝔤ᶜ` and is at most `480 L α` in the units of its layer, if in `X`
+constraint field of `𝐇₁` lies in `𝔤` and is at most `480 L α` in the units of its layer, if in `X`
 the data `V₀` are regular with `c` and within `α ≤ c` of the averages of `U₂`.  The other components
 do not enter, as `𝖻_X^{∼k}` does not meet them. -/
 theorem exists_bodyThirdFieldRows_le (G : GaugeGroup N) [CompactSpace G.carrier] (L : ℕ) :
@@ -147,12 +147,11 @@ theorem exists_bodyThirdFieldRows_le (G : GaugeGroup N) [CompactSpace G.carrier]
       ∀ c' : LBond (ℓ.toDomainSeq.reblock eW hw).toSeqDom,
         (C.cells c'.scale c'.2.1).centre ((ℓ.toDomainSeq.reblock eW hw).lbondSite c') ∈
           ℓ.bodyDomain X k →
-        ℓ.thirdFieldRows hw 𝒳 V₀ U₂ c' ∈ G.lieC ∧
+        ℓ.thirdFieldRows hw 𝒳 V₀ U₂ c' ∈ G.lie ∧
           c'.ac * ‖ℓ.thirdFieldRows hw 𝒳 V₀ U₂ c'‖ ≤ 480 * L * α := by
   obtain ⟨c, hc, H⟩ := exists_thirdFieldRows_le (N := N) G L
   refine ⟨c, hc, ?_⟩
   intro C hCL n ℓ eW hw P 𝒳 h𝒳 X hX k hk V₀ U₂ V W α hα hαc h c' hc'
-  refine And.imp G.lie_subset_lieC id ?_
   refine H hCL hα hαc c' fun X' hX' hcX ↦ ⟨V, W, ?_⟩
   obtain rfl := h𝒳.eq_of_inter_bodyCubes_nonempty hX hk hX' ⟨_, mem_inter.2
     ⟨CubeGrid.mem_unionSites.1 (componentInterior_subset X' (Scales.mem_bondsWithin.1 hcX).1),
@@ -167,7 +166,7 @@ with the following property.  Let the label of `X` be real at the pair with all 
 `a ≤ c`, and let the glued field be regular on `𝖻_X^{∼1}` with `α₀ ≤ c`.  If the data of the label
 are within `α ≤ c` of its averages on the bonds of the layers of the label with both ends in
 `X^{∼-1}`, then the constraint field of `𝐇₁` at the glued field lies on the bonds which start in
-`𝖻_X^{∼1}` in `𝔤ᶜ` and is at most `480 L α` in the units of its layer. -/
+`𝖻_X^{∼1}` in `𝔤` and is at most `480 L α` in the units of its layer. -/
 theorem exists_bodyThirdFieldRows_chainGluedField_le_of_bondDeviation_le {r : ℝ}
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ c > (0 : ℝ), ∀ {K : MinimiserConstants G r L} {eMc : ℕ} {C : CubeSystem}
@@ -195,7 +194,7 @@ theorem exists_bodyThirdFieldRows_chainGluedField_le_of_bondDeviation_le {r : �
         (C.cells c'.scale c'.2.1).centre ((ℓ.toDomainSeq.reblock eW hw).lbondSite c') ∈
           ℓ.bodyDomain X 1 →
         ℓ.thirdFieldRows hw 𝒳 (h𝒳.bodyLabelData hL 𝔫 R s X 𝒵 𝔓 f)
-            (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂).toConfig c' ∈ G.lieC ∧
+            (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂).toConfig c' ∈ G.lie ∧
           c'.ac * ‖ℓ.thirdFieldRows hw 𝒳 (h𝒳.bodyLabelData hL 𝔫 R s X 𝒵 𝔓 f)
             (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂).toConfig c'‖ ≤ 480 * L * α := by
   obtain ⟨c₂, hc₂, Hrows⟩ := exists_bodyThirdFieldRows_le (N := N) G L
@@ -232,7 +231,7 @@ theorem exists_bodyThirdFieldRows_chainGluedField_le_of_bondDeviation_le {r : �
 all the stages, with `a` and `ϑ`, and let the coordinates have `‖B_m‖ ≤ δ_m`.  Let the glued field
 of `F` and `F₂` be near the last stage, within `δ` (`IsGluedNear`), and regular on `𝖻_X^{∼1}` with
 `α₀`.  Then for `α = A(1 + B₆)(B₃a + α₀ + δ + ∑_{m < N} δ_m) ≤ c` the constraint field of `𝐇₁` at
-the glued field lies on the bonds which start in `𝖻_X^{∼1}` in `𝔤ᶜ` and is at most `480 L α` in the
+the glued field lies on the bonds which start in `𝖻_X^{∼1}` in `𝔤` and is at most `480 L α` in the
 units of its layer.
 
 The Core has `K_𝔳ϑ'` with `ϑ' = CM⁸ρ_{0,n}`, by `lem:stage-frame`.  Here `α` contains the multiple
@@ -267,7 +266,7 @@ theorem exists_bodyThirdFieldRows_chainGluedField_le {r : ℝ} (hr : G.IsLogRadi
         (C.cells c'.scale c'.2.1).centre ((ℓ.toDomainSeq.reblock eW hw).lbondSite c') ∈
           ℓ.bodyDomain X 1 →
         ℓ.thirdFieldRows hw 𝒳 (h𝒳.bodyLabelData hL 𝔫 R s X 𝒵 𝔓 f)
-            (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂).toConfig c' ∈ G.lieC ∧
+            (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂).toConfig c' ∈ G.lie ∧
           c'.ac * ‖ℓ.thirdFieldRows hw 𝒳 (h𝒳.bodyLabelData hL 𝔫 R s X 𝒵 𝔓 f)
             (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂).toConfig c'‖ ≤
               480 * L * (A * ((1 + Kd.B₆) *

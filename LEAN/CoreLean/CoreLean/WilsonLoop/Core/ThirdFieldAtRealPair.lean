@@ -244,7 +244,7 @@ theorem MinimiserConstants.isRealThirdField_of_isRealLabelStagesAt [ConnectedSpa
   · refine .of_isBoundedOn (r₀ := 480 * C.L * α₁) (.of_gauge_mem hgauge) (fun c' hc' ↦ ?_) hdec
       zero_le_one (by positivity) ?_
     · rw [h𝔣₂, PairFrame.pairConfig_ofPairGauge]
-      exact hrows c' (hcubes hc')
+      exact (hrows c' (hcubes hc')).imp_left fun h ↦ G.lie_subset_lieC h
     · have : 16 * (480 * C.L * α₁) ≤ e / 2 := le_trans (by
         calc _ ≤ 16 * (480 * C.L * (B * c)) := by gcongr
           _ = _ := by ring) h₈
