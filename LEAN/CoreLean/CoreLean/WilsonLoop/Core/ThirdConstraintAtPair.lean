@@ -33,7 +33,9 @@ bound of the distance which goes through the stages of the label.
 
 * **The distance is a parameter.**  Only the last theorem uses a bound of the distance.  That bound
   adds the distances of all the stages and contains a multiple of the constant of the regularity of
-  the data.  The Core has `CM⁸ρ_{0,n}`, by `lem:stage-frame`; the bound here is weaker.
+  the data.  The Core has `CM⁸ρ_{0,n}`, by `lem:stage-frame`; the bound here is weaker, and serves
+  where a small constraint field is enough.  `Core/ThirdConstraintDecay.lean` has the bound in which
+  the constant of the regularity comes with an exponentially small factor.
 
 ## References
 
