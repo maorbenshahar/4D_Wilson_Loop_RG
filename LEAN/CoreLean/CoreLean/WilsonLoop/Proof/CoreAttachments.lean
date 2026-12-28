@@ -1,6 +1,9 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BaseSmooth
+public import CoreLean.WilsonLoop.Core.LayerBase
+public import CoreLean.WilsonLoop.Core.ReferenceBases
+public import CoreLean.WilsonLoop.Core.RegularRepresentative
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
 
 /-!
@@ -113,9 +116,9 @@ theorem coreAttachments : True := by
   have _ := @RetainedSmallField.movedSecond_eq
   -- the moved pairs of the pairs of the spaces lie in the spaces (`prop:space-stability`(i))
   have _ := @IsPairSpaceRep.exists_move
-  -- and the moved pairs of the pairs of the spaces with half the constants lie in the spaces
-  -- (`prop:space-stability`(ii))
-  have _ := @exists_spaceStability_ii
+  -- The same radii work for moves from half the constants (`prop:space-stability`(ii)) and for
+  -- the regular representatives used by `lem:sets-in-spaces` (`lem:regular-representative`).
+  have _ := @exists_regularRepresentative
   -- the sets `𝔈°_m(X̂; ρ̄)` of the pairs of the constructions with fixed radii (the sets before
   -- Core `prop:deep-membership`), at which `𝔓_m` and `𝒜_m` of `def:derived-terms` are formed: they
   -- lie in the spaces of several scales, grow with the radii, restrict to the finer scales
@@ -436,6 +439,19 @@ theorem coreAttachments : True := by
   -- along the runs for small `γ`)
   have _ := @MinimiserConstants.eventually_exists_isHistoryPlaquetteConstants
   have _ := @PreCouplingConstants.eventually_isHistoryPlaquetteNumbers
+  -- The first-kind minimiser supplies the base for prop:membership-moves (lem:root-base).
+  -- The first two configurations consume its axial steps and the local flow arguments.
+  have _ := @MinimiserConstants.eventually_exists_rootBoxGauges
+  have _ := @Label.AreSmallOld.root_base
+  have _ := @Label.AreSmallOld.IsChainBase.chainStep_eq_one.{0}
+  have _ := @LocalisedSetting.IsChainBaseAt.arguments.{0}
+  have _ := @LocalisedSetting.IsChainBaseAt.one.{0}
+  -- A background regular in the layers gives the base on cutting its sequence
+  -- at the order of the operation, in particular for data with a history (lem:layer-base).
+  have _ := @Label.AreSmallOld.layer_base_of_history
+  -- lem:reference-field(ii): the moved minimisers `e^{ia₀𝓗(𝔟_B)}U` are bases, the input
+  -- `HasReferenceBases` of the two lemmas above.
+  have _ := @MinimiserConstants.exists_hasReferenceBases
   -- prop:chain-identities: the hypotheses (H1)-(H3), under which the members are minimal
   -- configurations of their data, and part (iii): off `Λ_𝒳` the averages `𝖵^Λ_𝒴` of `U_{n,Λ}` are
   -- the data `𝖵^c`, so that `B_1` vanishes there

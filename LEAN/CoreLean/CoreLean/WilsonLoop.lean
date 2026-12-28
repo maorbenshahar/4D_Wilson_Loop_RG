@@ -442,6 +442,7 @@ public import CoreLean.WilsonLoop.Core.ChainAtMomentum
 public import CoreLean.WilsonLoop.Core.ChainAtNewBackground
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.ChainAverageStencil
+public import CoreLean.WilsonLoop.Core.ChainBase
 public import CoreLean.WilsonLoop.Core.ChainBoxAtTerm
 public import CoreLean.WilsonLoop.Core.ChainBoxAtTermSmall
 public import CoreLean.WilsonLoop.Core.ChainBoxFields
@@ -1297,6 +1298,7 @@ public import CoreLean.WilsonLoop.Core.LatticeStencil
 public import CoreLean.WilsonLoop.Core.LatticeSymmLinearPart
 public import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
 public import CoreLean.WilsonLoop.Core.LatticeTransport
+public import CoreLean.WilsonLoop.Core.LayerBase
 public import CoreLean.WilsonLoop.Core.LayerBondBridge
 public import CoreLean.WilsonLoop.Core.LayerBondRows
 public import CoreLean.WilsonLoop.Core.LayerBondTransport
@@ -2000,9 +2002,12 @@ public import CoreLean.WilsonLoop.Core.ReblockBlockInverse
 public import CoreLean.WilsonLoop.Core.ReblockInvariance
 public import CoreLean.WilsonLoop.Core.ReblockedFamilies
 public import CoreLean.WilsonLoop.Core.ReducedRegions
+public import CoreLean.WilsonLoop.Core.ReferenceBaseForm
+public import CoreLean.WilsonLoop.Core.ReferenceBases
 public import CoreLean.WilsonLoop.Core.ReferenceBondStencil
 public import CoreLean.WilsonLoop.Core.ReferenceField
 public import CoreLean.WilsonLoop.Core.ReferenceFieldLemmas
+public import CoreLean.WilsonLoop.Core.ReferenceGauge
 public import CoreLean.WilsonLoop.Core.RegOnCube
 public import CoreLean.WilsonLoop.Core.RegionBounds
 public import CoreLean.WilsonLoop.Core.RegionBoxBonds
@@ -2030,6 +2035,7 @@ public import CoreLean.WilsonLoop.Core.RegularGaugeParameter
 public import CoreLean.WilsonLoop.Core.RegularGaugeParameterCosets
 public import CoreLean.WilsonLoop.Core.RegularGaugeParameterOne
 public import CoreLean.WilsonLoop.Core.RegularGaugeParameterReal
+public import CoreLean.WilsonLoop.Core.RegularRepresentative
 public import CoreLean.WilsonLoop.Core.RegularStepNearOne
 public import CoreLean.WilsonLoop.Core.RegularTermsAdd
 public import CoreLean.WilsonLoop.Core.RegularTermsChain
@@ -2053,6 +2059,9 @@ public import CoreLean.WilsonLoop.Core.RetainedTildeNeg
 public import CoreLean.WilsonLoop.Core.RetainedTransportRule
 public import CoreLean.WilsonLoop.Core.RetainedUnitFormTorus
 public import CoreLean.WilsonLoop.Core.RetainedVariationalData
+public import CoreLean.WilsonLoop.Core.RootBase
+public import CoreLean.WilsonLoop.Core.RootBaseBox
+public import CoreLean.WilsonLoop.Core.RootBaseField
 public import CoreLean.WilsonLoop.Core.RotatedFamilies
 public import CoreLean.WilsonLoop.Core.RotatedPair
 public import CoreLean.WilsonLoop.Core.RotationTwist
@@ -2661,6 +2670,7 @@ public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMapTranslation
 public import CoreLean.WilsonLoop.Core.UnitGaugeFormSymm
 public import CoreLean.WilsonLoop.Core.UnitGaugeFormTransfer
+public import CoreLean.WilsonLoop.Core.UnitGaugeHolder
 public import CoreLean.WilsonLoop.Core.UnitGaussianNormalisation
 public import CoreLean.WilsonLoop.Core.UnitLattice
 public import CoreLean.WilsonLoop.Core.UnitLatticeConditions
