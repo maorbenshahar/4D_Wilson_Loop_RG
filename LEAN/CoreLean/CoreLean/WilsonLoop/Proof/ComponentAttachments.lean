@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.LabelTermSets
 public import CoreLean.WilsonLoop.Core.LeftBehind
 public import CoreLean.WilsonLoop.Core.LeftBehindAssembly
 public import CoreLean.WilsonLoop.Core.PieceChain
+public import CoreLean.WilsonLoop.Core.PieceConnected
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 
@@ -437,6 +438,9 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.disjoint_bodyCubes
   have _ := @Label.LeftBehindValues.lumped.{0}
   have _ := @Label.LeftBehindValues.IsAtNewBackground.sum_term.{0}
+  -- the index domains of the terms which do not vanish are connected after bridging small gaps and
+  -- meet the enlarged components (lem:term-pieces(ii), (iv), prop:r-local-terms(i))
+  have _ := @Label.LeftBehindValues.HasLocalPieces.connected_and_meetsEnlargement.{0}
   -- the terms at a pair and at the fields of the term, and the lumped terms (def:left-behind)
   have _ := @Label.LeftBehindPoint.starForms_componentFields.{0}
   have _ := @Label.AreSmallOld.sum_attachedNumber.{0}

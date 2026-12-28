@@ -101,27 +101,34 @@ namespace Label
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
   {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {X X' : Finset (C.pi n ℓ.ord_le).Idx} {k l i : ℕ}
 
-/-- **`X^{∼3} ⊆ 𝖻_X`**, with the operation of `π_n` on the left and `𝖻_X = X^{∼2}` with that of
-`𝗋_n` (Core `lem:wilson-part`: "`B` contains `I_X` of the original expansion"): three cubes of `π_n`
-are shorter than two of `𝗋_n` as soon as `R_n ≥ 2`. -/
-theorem enlargeIter_three_subset_bodyCubes (hX : ℓ.IsSmallOld P X) (hR : 2 ≤ C.R n) :
-    Cubes.enlargeIter 3 X ⊆ ℓ.bodyCubes X 0 := by
-  intro c hc
+/-- **`X^{∼k} ⊆ X^{∼l}`**, with the operation of `π_n` on the left and that of `𝗋_n` on the right:
+`k` cubes of `π_n` are shorter than `l` cubes of `𝗋_n` if `k < R_n l`. -/
+theorem IsSmallOld.centre_mem_componentNbhd (hX : ℓ.IsSmallOld P X) (h : k < C.R n * l)
+    {c : (C.pi n ℓ.ord_le).Idx} (hc : c ∈ Cubes.enlargeIter k X) :
+    (C.pi n ℓ.ord_le).centre c ∈ ℓ.componentNbhd X l := by
   obtain ⟨d, hd, hdc⟩ := Cubes.mem_enlargeIter.1 hc
   have hdX : (C.pi n ℓ.ord_le).centre d ∈ (C.pi n ℓ.ord_le).unionSites X :=
     CubeGrid.mem_unionSites.2 (by rwa [CubeGrid.cubeOf_centre])
   rw [← hX.unionSites_cover] at hdX
-  refine CubeGrid.mem_meeting_iff_exists_cubeOf_eq.2 ⟨(C.pi n ℓ.ord_le).centre c, ?_, by simp⟩
   rw [componentNbhd, ← hX.unionSites_cover, CubeGrid.enlargeSites_unionSites]
   refine CubeGrid.mem_unionSites.2 (Cubes.mem_enlargeIter.2
     ⟨_, CubeGrid.mem_unionSites.1 hdX, CubeGrid.near_of_dinf_le ?_⟩)
-  have h := CubeGrid.near_cubeOf_iff_dinf_centre_le.1
+  have h' := CubeGrid.near_cubeOf_iff_dinf_centre_le.1
     (((C.pi n ℓ.ord_le).cubeOf_centre d).symm ▸ hdc)
-  refine h.trans ?_
+  refine h'.trans ?_
   rw [C.r_side, C.pi_side]
-  have : C.M * C.L ^ n * 2 ≤ C.M * C.R n * C.L ^ n := by
-    rw [mul_right_comm]; exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ hR)
+  have h₁ : C.M * C.L ^ n * (k + 1) ≤ l * (C.M * C.R n * C.L ^ n) :=
+    (Nat.mul_le_mul_left _ h).trans_eq (by ring)
+  rw [mul_add] at h₁
   omega
+
+/-- **`X^{∼3} ⊆ 𝖻_X`**, with the operation of `π_n` on the left and `𝖻_X = X^{∼2}` with that of
+`𝗋_n` (Core `lem:wilson-part`: "`B` contains `I_X` of the original expansion"): three cubes of `π_n`
+are shorter than two of `𝗋_n` as soon as `R_n ≥ 2`. -/
+theorem enlargeIter_three_subset_bodyCubes (hX : ℓ.IsSmallOld P X) (hR : 2 ≤ C.R n) :
+    Cubes.enlargeIter 3 X ⊆ ℓ.bodyCubes X 0 := fun _ hc ↦
+  CubeGrid.mem_meeting_iff_exists_cubeOf_eq.2
+    ⟨_, hX.centre_mem_componentNbhd (l := 2) (by omega) hc, CubeGrid.cubeOf_centre _⟩
 
 /-- **The domains of the body of `X` do not meet `X'^{∼3}`** for another component `X'` (Core
 `lem:wilson-part`: "is separated from every other inner set"). -/
