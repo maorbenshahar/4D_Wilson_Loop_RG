@@ -42,9 +42,9 @@ a term of `𝔑(x)`.  No modulus of the first differences and no estimate of `le
 A small form is determined by its exponential (`eq_of_expU_I_smul_eq`), so that this is the form of
 the Core.
 
-**What is left of `prop:chain-excess`.**  The second entry `eq:chain-entry`, and the forms of these
-bounds with the ratio `q(x)` of the units and the numbers `𝔔`, `𝔇(x)`, `𝔫''(x)` and `𝔫'''(x)` in the
-place of `𝔫₁(x)`.
+**What is left of `prop:chain-excess`.**  The second entry `eq:chain-entry` is in `ChainEntry.lean`.
+The forms of these bounds with the ratio `q(x)` of the units and the numbers `𝔔`, `𝔇(x)`, `𝔫''(x)`
+and `𝔫'''(x)` in the place of `𝔫₁(x)` are left.
 
 ## References
 

@@ -894,6 +894,8 @@ theorem componentAttachments : True := by
   -- eq:link-field-holder for the three links, and S_i ≤ C𝔑 with the moduli of the first
   -- differences (the proof of prop:chain-excess, "The sources of the links").
   have _ := @Label.AreSmallOld.chain_linkSource_le
+  -- eq:chain-entry: J(W₁) = J(W₀) + D^*_U K₁ + p₁ with the bounds eq:entry-bounds by C₂₉ 𝔫₁(x).
+  have _ := @Label.AreSmallOld.chain_entry
   trivial
 
 end CoreLean.WilsonLoop
