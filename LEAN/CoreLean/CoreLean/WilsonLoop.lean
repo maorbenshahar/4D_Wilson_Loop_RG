@@ -55,6 +55,7 @@ public import CoreLean.WilsonLoop.Core.AngularCoefficient
 public import CoreLean.WilsonLoop.Core.ArcIndex
 public import CoreLean.WilsonLoop.Core.ArgumentAdmissibleOnCubes
 public import CoreLean.WilsonLoop.Core.ArgumentGauge
+public import CoreLean.WilsonLoop.Core.ArgumentRotation
 public import CoreLean.WilsonLoop.Core.AverageChainRule
 public import CoreLean.WilsonLoop.Core.AverageCovariance
 public import CoreLean.WilsonLoop.Core.AverageDefinedGauge
