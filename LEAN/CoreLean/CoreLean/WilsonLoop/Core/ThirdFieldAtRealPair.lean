@@ -21,6 +21,9 @@ satisfies `eq:cut-source-supposition` with a small number `Σ`.
 
 ## Main statements
 
+* `Label.AreSmallOld.bodySecondConfig_eq_centredMinimiser` and
+  `Label.AreSmallOld.chainGluedField_eqOnBondsIn_bodySecondConfig` identify the configuration
+  of the pair in the frames of the body.
 * `MinimiserConstants.isRealThirdField_of_isRealLabelStagesAt`: at a pair at which the label is
   real, with small numbers.
 * `MinimiserConstants.isRealThirdField_of_hasScaledConditions`: at the real pairs of the
@@ -67,6 +70,48 @@ open Blocks Label SequenceIndex SupportField
 variable {N : ℕ} {G : GaugeGroup N}
 
 variable [NeZero N] [CompactSpace G.carrier]
+
+namespace Label.AreSmallOld
+
+variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
+  {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
+  {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
+  {s : ℝ} {X : Finset (C.pi n ℓ.ord_le).Idx} {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
+  {κ : ℝ} {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ} {𝔓 : PairFrame N C.size}
+  {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
+  {τ : ℓ.ChainParameters} {𝔣 : ChainFrames N C.size}
+
+/-- For the fields of the body, `c₂` is the minimiser of the second link at its data
+(Core, `def:chain-pair`(iv), `def:chain-fields`). Only the first frame enters the data. -/
+theorem bodySecondConfig_eq_centredMinimiser :
+    h𝒳.bodySecondConfig hL 𝔫 R s X 𝒵 E 𝔓 f τ 𝔣 =
+      (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 1)).centredMinimiser 𝔫.cubeTest.hG
+        (ℓ.bodyDomain X 1 ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus))
+        (h𝒳.secondLink 𝔫.toBoundaryParams hL (𝒵.chainAt (f X)))
+        (h𝒳.bodySecondData hL 𝔫 R s X 𝒵 f 𝔓.pairConfig 0
+          (h𝒳.bodySecondField hL 𝔫 R s X 𝒵 E 𝔓 f τ 𝔣)
+          (h𝒳.bodyFirstField hL 𝔫 R s X 𝒵 E 𝔓 τ)) :=
+  h𝒳.secondConfig_eq_centredMinimiser hL 𝔫 R s X 𝒵 f 𝔓.pairConfig 0 _ _
+
+/-- **The glued field in the frames of the body** (Core, `def:chain-fields`,
+`lem:boundary-field-third`). With inner configuration `𝖢₂` from the term, the configuration of
+the cut pair agrees on `𝖻_X^∼` with the glued gauge field of the real second minimiser. -/
+theorem chainGluedField_eqOnBondsIn_bodySecondConfig (hX : X ∈ 𝒳)
+    {F₀ : Data G C.toScales} {F₂ : GField G C.size} {α : ℝ}
+    (hinner : 𝔣.inner = (h𝒳.chainInnerField 𝔫.toBoundaryParams hL F₀).toConfig)
+    (hF₂ : (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 1)).IsRealMinimiser 𝔫.cubeTest.hG
+      (ℓ.bodyDomain X 1 ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus))
+      𝔫.cubeTest.a₀v (h𝒳.secondLink 𝔫.toBoundaryParams hL (𝒵.chainAt (f X)))
+      (h𝒳.bodySecondData hL 𝔫 R s X 𝒵 f 𝔓.pairConfig 0
+        (h𝒳.bodySecondField hL 𝔫 R s X 𝒵 E 𝔓 f τ 𝔣)
+        (h𝒳.bodyFirstField hL 𝔫 R s X 𝒵 E 𝔓 τ)) F₂ α) :
+    EqOnBondsIn (ℓ.bodyDomain X 1) (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F₀ F₂).toConfig
+      (ℓ.cutPairConfig P.toOperationParams 𝒳
+        (h𝒳.bodySecondConfig hL 𝔫 R s X 𝒵 E 𝔓 f τ 𝔣) 𝔣.inner) := by
+  rw [hinner, bodySecondConfig_eq_centredMinimiser]
+  exact hF₂.chainGluedField_eqOnBondsIn h𝒳 hX
+
+end Label.AreSmallOld
 
 /-- **The third field of the body is real, with small data, at a pair at which the label is real**
 (Core `lem:boundary-field-third`, `prop:membership-operation`, with `lem:inner-regular` and
@@ -240,7 +285,8 @@ theorem MinimiserConstants.isRealThirdField_of_isRealLabelStagesAt [ConnectedSpa
   refine AreSmallOld.isRealThirdField_of_mem_regularFields hX hA₀
     (hE (βd := 1 / 2) le_rfl (by norm_num) hTa₀ (hTa.trans h₄) hcE.le (by positivity)
       ((by rw [← mul_assoc]; gcongr : _ ≤ (C.L : ℝ) ^ 3 * T * c).trans h₅)) hτ hlab
-    (hF₂.chainGluedField_eqOnBondsIn h𝒳 hX) h𝔣₂ ?_ hρ (hρc.trans ?_) hdec
+    (AreSmallOld.chainGluedField_eqOnBondsIn_bodySecondConfig hX rfl hF₂) h𝔣₂ ?_ hρ
+      (hρc.trans ?_) hdec
   · refine .of_isBoundedOn (r₀ := 480 * C.L * α₁) (.of_gauge_mem hgauge) (fun c' hc' ↦ ?_) hdec
       zero_le_one (by positivity) ?_
     · rw [h𝔣₂, PairFrame.pairConfig_ofPairGauge]

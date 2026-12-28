@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.RealThirdFieldOfBase
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 
@@ -552,10 +553,6 @@ theorem componentAttachments : True := by
   -- the sharp form: the regularity constant has an exponentially small factor (eq:third-constraint,
   -- eq:boundary-smallness)
   have _ := @Label.AreSmallOld.exists_bodyThirdFieldRows_chainGluedField_le_exp
-  -- so the third field of the body is real, with small data, at the real pairs of the
-  -- constructions, if its source decays from the cut (lem:boundary-field-third,
-  -- eq:cut-source-supposition)
-  have _ := @MinimiserConstants.isRealThirdField_of_hasScaledConditions
   have _ := @Label.AreSmallOld.isGluedNear_one
   have _ := @ArgumentNumbers.exists_chainFamilies_admitsSmallArguments
   have _ := @PairFrame.ofPairGauge_one
@@ -705,7 +702,8 @@ theorem componentAttachments : True := by
   have _ := @MinimiserConstants.exists_isBodyFirstMap
   -- lem:component-hypotheses(ii): the conditions on the arguments of a real pair, from its base.
   have _ := @LocalisationWalkConstants.eventually_boundaryRoom_le
-  have _ := @MinimiserConstants.exists_hasWilsonBodyOuterBound_of_isRealFirstBase
+  -- Construct the glued frame (lem:boundary-field-third) for the bound of ω'_T (prop:lumped-real).
+  have _ := @MinimiserConstants.exists_hasWilsonBodyOuterBound_of_realBases
   trivial
 
 end CoreLean.WilsonLoop
