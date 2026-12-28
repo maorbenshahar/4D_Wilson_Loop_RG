@@ -891,13 +891,9 @@ theorem componentAttachments : True := by
   -- prop:chain-excess, the bounds eq:chain-excess: W₁ = e^{ia₀𝔡}𝐔 with N(𝔡; x) ≤ C₂₉ 𝔫₁(x), and
   -- the plaquettes of W₁ against those of 𝐔.
   have _ := @Label.AreSmallOld.chain_excess
-  -- eq:link-field-holder and the moduli of the sources of a link (the proof of prop:chain-excess).
-  have _ := @LocalisedSetting.unit_restrict_le
-  have _ := @LocalisedSetting.gradIncrement_le_unitHolder_right
-  have _ := @LocalisedSetting.unit_product_le
-  have _ := @LocalisedSetting.IsCollarFlow.unitNorm_add_unitHolder_le_of_sc_eq
-  have _ := @LocalisedSetting.linkSource_le
-  have _ := @Label.AreSmallOld.fieldSource_scaleForm_le_chainSource
+  -- eq:link-field-holder for the three links, and S_i ≤ C𝔑 with the moduli of the first
+  -- differences (the proof of prop:chain-excess, "The sources of the links").
+  have _ := @Label.AreSmallOld.chain_linkSource_le
   trivial
 
 end CoreLean.WilsonLoop
