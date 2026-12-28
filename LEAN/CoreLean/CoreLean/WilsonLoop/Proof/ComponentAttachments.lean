@@ -534,6 +534,9 @@ theorem componentAttachments : True := by
   -- away from the collar of `∂𝒲₂` the regularity constant enters with an exponentially small factor
   -- only (lem:two-averages, eq:boundary-smallness)
   have _ := @Label.AreSmallOld.exists_bondDeviation_averages_le_exp_of_isLastStageNear
+  -- in the collar the averages of the glued field are `1`; the form for the bonds which are not of
+  -- a layer, with a small regularity constant
+  have _ := @Label.AreSmallOld.exists_bondDeviation_averages_chainGluedField_one_le
   -- the data of the label are near them through the stages; at a pair the data of the last stage
   -- come from a field which is near the reference data of the box (def:label-data)
   have _ := @Label.AreSmallOld.exists_bondDeviation_realLabelData_averages_chainGluedField_le

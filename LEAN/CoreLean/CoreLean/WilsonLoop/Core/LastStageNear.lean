@@ -511,6 +511,28 @@ theorem isLastStageNear_of_cutSide {D : DomainSeq C.toScales 𝔫.cubeTest.eMc �
 
 variable [NeZero N]
 
+/-- **The averages of the configuration of the last stage on the bonds of its layers are its data**
+(Core, `def:minimiser`, `def:successive-sequences`), for regular data. -/
+theorem averages_eq_of_mem_layerBonds_stageLocalSeq {hG : G.LieInput} {L : ℕ} {r : ℝ}
+    {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {eMc : ℕ}
+    (hS : 𝔫.MinimiserSetting K hr hG eMc) {W : Data G C.toScales} {a : ℝ} (ha : 0 ≤ a)
+    (haK : a ≤ 𝔫.cubeTest.a₁v)
+    (hW : IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth)
+      ((C.pi n ℓ.ord_le).unionSites X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth W) a)
+    {U : GField G C.size}
+    (hU : restrict ((C.pi n ℓ.ord_le).unionSites X) U = (h𝒳 X hX).stageMinimiser hL 𝔫 P.depth W)
+    {j : ℕ} {hj : j ≤ C.k} {b : Fin 4 × Site (C.cellNum j)}
+    (hb : b ∈ ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth).layerBonds j hj)
+    (hbX : b ∈ C.bondsWithin j hj ((C.pi n ℓ.ord_le).unionSites X)) :
+    Data.averages 𝔫.cubeTest.hr U j b.1 b.2 =
+      (h𝒳 X hX).stageLocalData hL 𝔫 P.depth W j b.1 b.2 := by
+  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hbX
+  have HU := (hS.minimiserHyp_stageLocalSeq (h𝒳 X hX) hL P.depth).toMinimiserUniquenessHyp
+  rw [Data.averages_apply_congr_of_restrict_eq (hU.trans (((h𝒳 X hX).stageMinimiser_eq hL 𝔫 HU
+    W).trans (restrict_extend ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth W).background _).symm)) hj
+    (HU.containsLayerBlocks j hj b hb h₁ h₂), Data.averages_apply_of_le _ _ hj]
+  exact (HU.axialMinimiser_mem_constraintSet 𝔫.𝔱 ha haK hW).2 j hj b hb h₁ h₂
+
 omit h𝒳 hX hL 𝔫 in
 /-- **The averages of the configuration of the last stage next to `∂𝒲₂` are near `1`**, from the
 data (Core, `prop:chain-regular`, `cor:axial-straight`): if the data `V^{(N)}` are regular with the
@@ -666,13 +688,9 @@ theorem IsLastStageNear.bondDeviation_averages_le_or_isLayerReference {r : ℝ} 
       exacts [hiff hb₁X hb₁W hs₁.1 i, hiff hb₂X hb₂W hs₁.2 i]
   by_cases hl : b ∈ (hX'.stageSeq hL P.depth).layerBonds j hj
   · -- both averages are data
-    have HU := (hS.minimiserHyp_stageLocalSeq hX' hL P.depth).toMinimiserUniquenessHyp
-    have hdU : Data.averages 𝔫.cubeTest.hr U j b.1 b.2 = W j b.1 b.2 := by
-      rw [Data.averages_apply_congr_of_restrict_eq (hU.trans ((hX'.stageMinimiser_eq hL 𝔫 HU
-        W).trans (restrict_extend (hX'.stageLocalData hL 𝔫 P.depth W).background _).symm)) hj
-        (HU.containsLayerBlocks j hj b hbs hb₁X hb₂X), Data.averages_apply_of_le _ _ hj]
-      exact ((HU.axialMinimiser_mem_constraintSet 𝔫.𝔱 ha haK hD.isRegularData_stage).2 j hj b hbs
-        hb₁X hb₂X).trans (hX'.stageLocalData_of_mem hL 𝔫 hj hl)
+    have hdU : Data.averages 𝔫.cubeTest.hr U j b.1 b.2 = W j b.1 b.2 :=
+      (h𝒳.averages_eq_of_mem_layerBonds_stageLocalSeq hX hL 𝔫 hS ha haK hD.isRegularData_stage hU
+        hbs (Scales.mem_bondsWithin.2 ⟨hb₁X, hb₂X⟩)).trans (hX'.stageLocalData_of_mem hL 𝔫 hj hl)
     have hdF : Data.averages 𝔫.cubeTest.hr F j b.1 b.2 = V j b.1 b.2 := by
       rw [Data.averages_apply_congr_of_restrict_eq (hF.trans (restrict_extend V.background _).symm)
         hj (HC.containsLayerBlocks j hj b (hls.1 hl) hb₁W hb₂W), Data.averages_apply_of_le _ _ hj]

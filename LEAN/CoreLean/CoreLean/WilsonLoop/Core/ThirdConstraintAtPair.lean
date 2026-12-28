@@ -25,6 +25,8 @@ bound of the distance which goes through the stages of the label.
   of a gauge field, within any bound `α` of the distance.
 * `Label.exists_bodyThirdFieldRows_le`: the constraint field is at most `480 L α` in the units of
   its layer, on the bonds of `𝖻_X^{∼1}`.
+* `Label.AreSmallOld.exists_bodyThirdFieldRows_chainGluedField_le_of_bondDeviation_le`: this for the
+  glued field, from a bound of the distance of the data of the component from its averages.
 * `Label.AreSmallOld.exists_bodyThirdFieldRows_chainGluedField_le`: the bound for the glued field.
 
 ## Implementation notes
@@ -157,6 +159,71 @@ theorem exists_bodyThirdFieldRows_le (G : GaugeGroup N) [CompactSpace G.carrier]
 
 namespace AreSmallOld
 
+/-- **The constraint field of the third field of the body at the glued field, from the distance of
+the data** (Core, `eq:third-constraint`): there is `c > 0`, depending on `G`, `r_G` and `L` only,
+with the following property.  Let the label of `X` be real at the pair with all the stages, with
+`a ≤ c`, and let the glued field be regular on `𝖻_X^{∼1}` with `α₀ ≤ c`.  If the data of the label
+are within `α ≤ c` of its averages on the bonds of the layers of the label with both ends in
+`X^{∼-1}`, then the constraint field of `𝐇₁` at the glued field lies on the bonds which start in
+`𝖻_X^{∼1}` in `𝔤ᶜ` and is at most `480 L α` in the units of its layer. -/
+theorem exists_bodyThirdFieldRows_chainGluedField_le_of_bondDeviation_le {r : ℝ}
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
+    ∃ c > (0 : ℝ), ∀ {K : MinimiserConstants G r L} {eMc : ℕ} {C : CubeSystem}
+      {𝔫 : StageNumbers C G}, 𝔫.MinimiserSetting K hr hG eMc →
+      ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
+      {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
+      {hL : 28 ≤ C.L} {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳}
+      {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
+      {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG} {𝔓 : PairFrame N C.size}
+      {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
+      {a ϑ α₀ α : ℝ} {V' : GField G (C.cellNum n)} {W : Data G C.toScales},
+      0 ≤ a → a ≤ c → 0 ≤ α₀ → α₀ ≤ c → 0 ≤ α → α ≤ c →
+      h𝒳.IsRealLabelStagesAt hL 𝔫 R s hX 𝒵 f 𝔓.pairConfig a ϑ V' W →
+      ∀ {F : Data G C.toScales} {F₂ : GField G C.size},
+      restrict (ℓ.bodyDomain X 1) (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂) ∈
+        regularFields ((h𝒳.chainOldSeq hL).localisedSeq 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁
+          (ℓ.bodyDomain X 1) 𝔫.cubeTest.heMc 𝔫.toBoundaryParams.eMc_le_eM le_rfl n ℓ.ord_le)
+            (ℓ.bodyDomain X 1) 𝔫.cubeTest.hG α₀ →
+      (∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
+        b ∈ C.bondsWithin i hi (ℓ.componentInterior X) →
+        bondDeviation ((h𝒳 X hX).realLabelData hL 𝔫 W (𝒵.label X).coord 0 i)
+          (Data.averages 𝔫.cubeTest.hr (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂) i) b ≤
+            ENNReal.ofReal α) →
+      ∀ {eW : ℕ} {hw : eW ≤ C.eM} (c' : LBond (ℓ.toDomainSeq.reblock eW hw).toSeqDom),
+        (C.cells c'.scale c'.2.1).centre ((ℓ.toDomainSeq.reblock eW hw).lbondSite c') ∈
+          ℓ.bodyDomain X 1 →
+        ℓ.thirdFieldRows hw 𝒳 (h𝒳.bodyLabelData hL 𝔫 R s X 𝒵 𝔓 f)
+            (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂).toConfig c' ∈ G.lieC ∧
+          c'.ac * ‖ℓ.thirdFieldRows hw 𝒳 (h𝒳.bodyLabelData hL 𝔫 R s X 𝒵 𝔓 f)
+            (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂).toConfig c'‖ ≤ 480 * L * α := by
+  obtain ⟨c₂, hc₂, Hrows⟩ := exists_bodyThirdFieldRows_le (N := N) G L
+  obtain ⟨c₃, hc₃, Havg⟩ :=
+    DomainSeq.HasSmallPlaquettesOn.exists_complexAverages_eq_averages (N := N) hr L
+  have hL₀ : (0 : ℝ) < (L : ℝ) ^ 2 + 1 := by positivity
+  refine ⟨min c₂ (c₃ / ((L : ℝ) ^ 2 + 1)), by positivity, ?_⟩
+  intro K eMc C 𝔫 hS n ℓ P 𝒳 h𝒳 hL X hX R s 𝒵 𝔓 f a ϑ α₀ α V' W ha hac hα₀ hα₀c hα hαc h F F₂ hreg
+    hdist eW hw c' hc'
+  simp only [le_min_iff] at hac hα₀c hαc
+  have h𝔫 := hS.toUsesMinimiserConstants
+  have hCL := h𝔫.L_eq
+  have hr𝔫 := h𝔫.r_eq
+  subst hCL hr𝔫
+  have HS := (hS.minimiserHyp_stageLocalSeq (h𝒳 X hX) hL 0).toMinimiserUniquenessHyp
+  refine Hrows rfl h𝒳 hX (by norm_num) hα hαc.1
+    (h.toIsRealLabelAt.isNearAverages ha hac.1 (fun i hi b hb hbI ↦ ?_) hdist) c' hc'
+  -- the glued field is regular for the label localised to the component
+  have hplaq := (DomainSeq.HasSmallPlaquettesOn.of_restrict_mem_regularFields hα₀ hreg).mono
+    (D' := (h𝒳 X hX).stageLocalSeq hL 𝔫 0) (fun j ↦ by
+      rw [(h𝒳 X hX).stageLocalSeq_zero hL 𝔫]
+      exact DomainSeq.localisedSeq_Ω_mono (fun j ↦ h𝒳.Ω_subset_chainOldΩ j)
+        unionSites_subset_bodyDomain j) subset_rfl
+  refine Havg rfl HS.two_mul_L_le hα₀ ?_ hplaq i hi b
+    ((h𝒳 X hX).mem_layerBonds_stageLocalSeq_zero hL 𝔫 hb hbI)
+    ((bondCells_subset_unionSites_of_mem_layerBonds hb (Scales.bondsWithin_mono
+      (componentInterior_subset X) hbI)).trans unionSites_subset_bodyDomain)
+  have h₁ := (le_div_iff₀ hL₀).1 hα₀c.2
+  nlinarith
+
 /-- **The constraint field of the third field of the body at a real pair** (Core,
 `eq:third-constraint`, with `lem:third-link-identity`): there are `c > 0` and `A ≥ 1`, depending on
 `G`, `r_G` and `L` only, with the following property.  Let the label of `X` be real at the pair with
@@ -205,41 +272,23 @@ theorem exists_bodyThirdFieldRows_chainGluedField_le {r : ℝ} (hr : G.IsLogRadi
                 (K.B₃ * a + α₀ + δ + ∑ m ∈ range P.depth, δB m))) := by
   obtain ⟨c₁, A, hc₁, hA, Hdist⟩ :=
     exists_bondDeviation_realLabelData_averages_chainGluedField_le (N := N) hr hG L
-  obtain ⟨c₂, hc₂, Hrows⟩ := exists_bodyThirdFieldRows_le (N := N) G L
-  obtain ⟨c₃, hc₃, Havg⟩ :=
-    DomainSeq.HasSmallPlaquettesOn.exists_complexAverages_eq_averages (N := N) hr L
-  have hL₀ : (0 : ℝ) < (L : ℝ) ^ 2 + 1 := by positivity
-  refine ⟨min (min c₁ c₂) (c₃ / ((L : ℝ) ^ 2 + 1)), A, by positivity, hA, ?_⟩
+  obtain ⟨c₂, hc₂, Hrows⟩ :=
+    exists_bodyThirdFieldRows_chainGluedField_le_of_bondDeviation_le (N := N) hr hG L
+  refine ⟨min c₁ c₂, A, by positivity, hA, ?_⟩
   intro K Kd eMc C 𝔫 hS h𝔱 hKd hMc hBa n ℓ P 𝒳 h𝒳 hL X hX R s 𝒵 𝔓 f a ϑ α₀ δ δB V' W ha haK hac hα₀
     hα₀c hδ hε hεB h hB V F V₂ F₂ hW hN hreg hαc eW hw c' hc'
   simp only [le_min_iff] at hBa hac hα₀c hαc
-  have h𝔫 := hS.toUsesMinimiserConstants
-  have hCL := h𝔫.L_eq
-  have hr𝔫 := h𝔫.r_eq
-  subst hCL hr𝔫
   have hB₆ := Kd.B₆_nonneg
   have hα : 0 ≤ K.B₃ * a := mul_nonneg K.B₃_nonneg ha
   have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel (h𝒳 X hX).isActive.depth_lt.le
   have hsum : 0 ≤ ∑ m ∈ range P.depth, δB m := sum_nonneg fun m hm ↦
     (norm_nonneg _).trans (hB m (by have := mem_range.1 hm; omega))
-  have HS := (hS.minimiserHyp_stageLocalSeq (h𝒳 X hX) hL 0).toMinimiserUniquenessHyp
-  refine Hrows rfl h𝒳 hX (by norm_num) (by positivity) hαc.1.2
-    (h.toIsRealLabelAt.isNearAverages ha hac.1.2 (fun i hi b hb hbI ↦ ?_) fun i hi b hb hbI ↦
-      Hdist hS h𝔱 hKd hMc hBa.1.1 (by norm_num) ha haK hα₀ hα₀c.1.1 hδ hε hεB hW
-        (fun m hm ↦ h.isRegularData_stage m (by omega)) hB hN hreg hi
-          b hb hbI) c' hc'
-  -- the glued field is regular for the label localised to the component
-  have hplaq := (DomainSeq.HasSmallPlaquettesOn.of_restrict_mem_regularFields hα₀ hreg).mono
-    (D' := (h𝒳 X hX).stageLocalSeq hL 𝔫 0) (fun j ↦ by
-      rw [(h𝒳 X hX).stageLocalSeq_zero hL 𝔫]
-      exact DomainSeq.localisedSeq_Ω_mono (fun j ↦ h𝒳.Ω_subset_chainOldΩ j)
-        unionSites_subset_bodyDomain j) subset_rfl
-  refine Havg rfl HS.two_mul_L_le hα₀ ?_ hplaq i hi b
-    ((h𝒳 X hX).mem_layerBonds_stageLocalSeq_zero hL 𝔫 hb hbI)
-    ((bondCells_subset_unionSites_of_mem_layerBonds hb (Scales.bondsWithin_mono
-      (componentInterior_subset X) hbI)).trans unionSites_subset_bodyDomain)
-  have h₁ := (le_div_iff₀ hL₀).1 hα₀c.2
-  nlinarith
+  refine Hrows hS ha hac.2 hα₀ hα₀c.2 (by positivity) hαc.2 h hreg (fun i hi b hb hbI ↦
+    (Hdist hS h𝔱 hKd hMc hBa.1 (by norm_num) ha haK hδ hε hεB hW
+      (fun m hm ↦ h.isRegularData_stage m (by omega)) hB hN hi b hb hbI).trans
+        (ENNReal.ofReal_le_ofReal ?_)) c' hc'
+  gcongr
+  linarith
 
 end AreSmallOld
 
