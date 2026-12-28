@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.BoxShellWeight
 public import CoreLean.WilsonLoop.Core.CellAffine
 public import CoreLean.WilsonLoop.Core.CellAffineBounds
 public import CoreLean.WilsonLoop.Core.CellAffineCurrent
+public import CoreLean.WilsonLoop.Core.CellChart
 public import CoreLean.WilsonLoop.Core.CellCrossTerms
 public import CoreLean.WilsonLoop.Core.CellEnergyPolarisation
 public import CoreLean.WilsonLoop.Core.CellGaugeContinuation
@@ -379,6 +380,8 @@ theorem hasNearCellComparison (hsimple : G.IsSimple) {L : ℕ}
   have _ := @CubeGrid.weightedAction_cellBox_gauge
   have _ := @exists_mem_pairSpace_line
   have _ (ι : Type) := @RegularFamily.IsRegular.norm_sub_quadratic_le (ι := ι)
+  have _ := @exists_isCellRadius
+  have _ := @RegularFamily.IsRegular.norm_pairTerm_sub_le_of_cellSize
   sorry
 
 /-- Sum the errors of Core `lem:cell-smooth` over the domains and the points, and apply

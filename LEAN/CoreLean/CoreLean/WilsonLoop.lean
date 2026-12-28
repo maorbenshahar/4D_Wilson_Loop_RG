@@ -391,6 +391,7 @@ public import CoreLean.WilsonLoop.Core.CellAffineBounds
 public import CoreLean.WilsonLoop.Core.CellAffineCurrent
 public import CoreLean.WilsonLoop.Core.CellCentreBall
 public import CoreLean.WilsonLoop.Core.CellCentreDistance
+public import CoreLean.WilsonLoop.Core.CellChart
 public import CoreLean.WilsonLoop.Core.CellCrossTerms
 public import CoreLean.WilsonLoop.Core.CellEnergy
 public import CoreLean.WilsonLoop.Core.CellEnergyPolarisation
