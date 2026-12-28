@@ -253,6 +253,19 @@ theorem isUnitBoundAt_secondFrameForm (hY : Cubes.IsUnionOfComponents 𝒳 Y₂)
   obtain ⟨h₁, h₂⟩ := key.unitNorm_le_and_unitHolder_le key.nonneg hsc
   exact (add_le_add h₁ h₂).trans_eq (by ring)
 
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- **The sites next to `𝒲₂` lie outside the first domain of the second link** (Core,
+`lem:chain-sequences`(ii)): those within `M₁a₀` of it. -/
+theorem notMem_secondSetting_Ω_one (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
+    (hYc : Cubes.IsConn Y₂) (hY : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) {z : Site C.size}
+    (hz : z ∈ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2) 𝔫.toBoundaryParams.M₁) :
+    z ∉ (𝔖₂).D'.Ω 1 := fun h ↦ by
+  rw [(isHoleRefinement_secondSetting h1 hn hYc hY).Ω_eq 1, min_eq_left h1] at h
+  obtain ⟨w, hw, hzw⟩ := mem_siteNbhd.1 hz
+  exact mem_compl.1 (mem_of_mem_minimalSeq_Ω_one_of_dinf_le (heMc := 𝔫.toBoundaryParams.heMc)
+    (hn := (P.oldOrder_le n).trans ℓ.ord_le) (mem_inter.1 h).2
+      ((dinf_comm w z).trans_le hzw)) hw
+
 /-- **The field `𝔞''` vanishes at the surface** (Core, `lem:second-pair-frame`(i)): on the bonds of
 `Y₂ ∖ 𝒲₂` with both ends at an `ℓ^∞`-distance of at most `M₁a₀` from `𝒲₂`. Only the
 four size bounds at this bond are needed when the cut-offs equal one at its first end.
@@ -297,12 +310,7 @@ theorem secondFrameForm_eq_zero_of_mul_norm_le (h1 : 1 ≤ P.oldOrder n) (hn : P
   -- the bond lies in the layer `0` of the sequence of the link, and not of the old sequence
   have hΩ' {z : Site C.size}
       (hz : z ∈ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2) 𝔫.toBoundaryParams.M₁) :
-      z ∉ (𝔖₂).D'.Ω 1 := fun h ↦ by
-    rw [(isHoleRefinement_secondSetting h1 hn hYc hY).Ω_eq 1, min_eq_left h1] at h
-    obtain ⟨w, hw, hzw⟩ := mem_siteNbhd.1 hz
-    exact mem_compl.1 (mem_of_mem_minimalSeq_Ω_one_of_dinf_le (heMc := 𝔫.toBoundaryParams.heMc)
-      (hn := (P.oldOrder_le n).trans ℓ.ord_le) (mem_inter.1 h).2
-        ((dinf_comm w z).trans_le hzw)) hw
+      z ∉ (𝔖₂).D'.Ω 1 := notMem_secondSetting_Ω_one h1 hn hYc hY hz
   have hΩ : x ∈ (𝔖₂).D.Ω 1 :=
     (𝔖₂).D.Ω_anti h1 (h𝒳.chainCollar_subset_chainOldΩ (mem_chainCollar.2
       ⟨hxX.2, fun hx₁ ↦ (mem_sdiff.1 hx).2 (chainNbhd_mono one_le_two hx₁)⟩))

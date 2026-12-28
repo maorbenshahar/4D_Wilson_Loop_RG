@@ -691,6 +691,9 @@ theorem componentAttachments : True := by
   -- The suppositions (b), (c) of the lemma from lem:second-pair-frame.
   have _ := @Label.AreSmallOld.isGField_surfaceField
   have _ := @Label.AreSmallOld.IsSecondPairFrame.isCutSourceData
+  -- The pair of the third field is the transform of the pair of the frame by 𝗄₂.
+  have _ := @Label.AreSmallOld.secondGauge_eq_secondFrameGauge
+  have _ := @Label.AreSmallOld.IsSecondPairFrame.isSourceFrame
   trivial
 
 end CoreLean.WilsonLoop

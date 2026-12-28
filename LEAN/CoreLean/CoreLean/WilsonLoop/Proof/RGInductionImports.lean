@@ -243,6 +243,7 @@ public import CoreLean.WilsonLoop.Core.ResponseOperator
 public import CoreLean.WilsonLoop.Core.SecondConfigReal
 public import CoreLean.WilsonLoop.Core.SecondPairExists
 public import CoreLean.WilsonLoop.Core.SecondPairFrame
+public import CoreLean.WilsonLoop.Core.SecondPairSourceFrame
 public import CoreLean.WilsonLoop.Core.RotatedFamilies
 public import CoreLean.WilsonLoop.Core.RotatedPair
 public import CoreLean.WilsonLoop.Core.RotationTwist
