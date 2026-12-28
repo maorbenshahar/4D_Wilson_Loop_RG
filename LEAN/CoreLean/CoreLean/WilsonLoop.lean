@@ -1667,6 +1667,7 @@ public import CoreLean.WilsonLoop.Core.MovedPlaquetteTerm
 public import CoreLean.WilsonLoop.Core.MultiscaleBridge
 public import CoreLean.WilsonLoop.Core.NearOldRegion
 public import CoreLean.WilsonLoop.Core.NearTrivialOpen
+public import CoreLean.WilsonLoop.Core.NestedDirichletLifts
 public import CoreLean.WilsonLoop.Core.NestedMinimisers
 public import CoreLean.WilsonLoop.Core.NestedScalarProjection
 public import CoreLean.WilsonLoop.Core.NewDataConstant
@@ -3244,6 +3245,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSesq
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RestrictScalars
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.ConstrainedResponse
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant.PiMap
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DrazinInverse
