@@ -182,13 +182,12 @@ theorem sc_toDomainSeq_le (x : Site C.size) : ℓ.toDomainSeq.toDomSeq.sc x ≤ 
     rw [ℓ.Ω_of_lt _ n.lt_succ_self]
     exact notMem_empty x)
 
-/-- **The supports of the functions `χ_X` lie in the component** (Core, the proofs of
-`prop:third-configuration` and `lem:kept-anchors`): a site within twice the unit of the label of
-`𝖣_X` lies in `X`, the sets `D_j` lying in `X^{∼-2}`. -/
-theorem IsSmallOld.mem_unionSites_of_dinf_stageCells_le {X : Finset (C.pi n ℓ.ord_le).Idx}
-    (hX : ℓ.IsSmallOld P.toOperationParams X) {x z : Site C.size}
-    (hz : z ∈ ℓ.stageCells P.toOperationParams X)
-    (hxz : dinf x z ≤ 2 * C.L ^ ℓ.toDomainSeq.toDomSeq.sc z) :
+/-- **The sites near the sets `D_j` of the stages lie in the component** (Core, the proofs of
+`prop:third-configuration` and `lem:kept-anchors`): a site within `4a_n` of `𝖣_X` lies in `X`, the
+sets `D_j` lying in `X^{∼-2}`. -/
+theorem IsSmallOld.mem_unionSites_of_dinf_stageCells_le_four_mul
+    {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P.toOperationParams X) {x z : Site C.size}
+    (hz : z ∈ ℓ.stageCells P.toOperationParams X) (hxz : dinf x z ≤ 4 * C.L ^ n) :
     x ∈ (C.pi n ℓ.ord_le).unionSites X := by
   classical
   obtain ⟨j, hj, b, hb, hbz⟩ := (mem_filter.1 hz).2
@@ -213,13 +212,24 @@ theorem IsSmallOld.mem_unionSites_of_dinf_stageCells_le {X : Finset (C.pi n ℓ.
   have h₂ := dinf_triangle z (bc ℓ.toDomainSeq.toDomSeq z) p
   have h₃ : 2 * C.L ^ 1 * C.L ^ n ≤ C.M * C.R n * C.L ^ n :=
     C.two_mul_pow_mul_pow_le_M_mul_R_mul_pow (by have := C.eM₂_add_two_le; omega) n n
-  have h₃' : 4 * C.L ^ n ≤ 2 * C.L ^ 1 * C.L ^ n :=
-    Nat.mul_le_mul_right _ (by have := C.one_lt_L; rw [pow_one]; omega)
+  have h₃' : 6 * C.L ^ n ≤ 2 * C.L ^ 1 * C.L ^ n :=
+    Nat.mul_le_mul_right _ (by have := C.three_le_L; rw [pow_one]; omega)
   refine componentInterior_subset (d := 1) X (mem_componentInterior_of_dinf_le (d := 1)
     (hX.unionSites_sdiff_Ω_subset_componentInterior_two hj
       (mem_sdiff.2 ⟨hpX, (mem_sdiff.1 hpΩ).2⟩)) ?_)
   rw [dinf_comm]
   omega
+
+/-- **The supports of the functions `χ_X` lie in the component** (Core, the proofs of
+`prop:third-configuration` and `lem:kept-anchors`): a site within twice the unit of the label of
+`𝖣_X` lies in `X`. -/
+theorem IsSmallOld.mem_unionSites_of_dinf_stageCells_le {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : ℓ.IsSmallOld P.toOperationParams X) {x z : Site C.size}
+    (hz : z ∈ ℓ.stageCells P.toOperationParams X)
+    (hxz : dinf x z ≤ 2 * C.L ^ ℓ.toDomainSeq.toDomSeq.sc z) :
+    x ∈ (C.pi n ℓ.ord_le).unionSites X :=
+  hX.mem_unionSites_of_dinf_stageCells_le_four_mul hz (hxz.trans (Nat.mul_le_mul (by norm_num)
+    (Nat.pow_le_pow_right C.L_pos (sc_toDomainSeq_le z))))
 
 namespace AreSmallOld
 

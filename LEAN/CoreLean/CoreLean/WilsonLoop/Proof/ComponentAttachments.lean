@@ -871,6 +871,12 @@ theorem componentAttachments : True := by
   have _ := @exists_isLayerCutoff
   have _ := @IsLayerCutoff.isBoundaryCutoff
   have _ := @LocalisedSetting.unit_scaleForm_le
+  -- The supports of 𝒜°, 𝒜°₁, and E°_i lie in 𝒵 (the proof of lem:kept-anchors(i)).
+  have _ := @Label.AreSmallOld.centre_mem_treatedRegion_of_firstExponent_ne_zero
+  have _ := @Label.AreSmallOld.IsSecondSource.unit_inner_eq_zero
+  have _ := @Label.AreSmallOld.IsSecondSource.centre_mem_treatedRegion
+  have _ := @Label.AreSmallOld.IsThirdSourceSupport.unit_inner_eq_zero
+  have _ := @Label.AreSmallOld.IsThirdSourceSupport.centre_mem_treatedRegion
   trivial
 
 end CoreLean.WilsonLoop
