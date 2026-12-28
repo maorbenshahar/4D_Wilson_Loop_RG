@@ -267,10 +267,12 @@ public import CoreLean.WilsonLoop.Core.BoundaryMoveFn
 public import CoreLean.WilsonLoop.Core.BoundaryMoveGauge
 public import CoreLean.WilsonLoop.Core.BoundaryMoveSize
 public import CoreLean.WilsonLoop.Core.BoundaryPotentials
+public import CoreLean.WilsonLoop.Core.BoundaryStrip
 public import CoreLean.WilsonLoop.Core.BoundarySupport
 public import CoreLean.WilsonLoop.Core.BoundaryTransport
 public import CoreLean.WilsonLoop.Core.BoundaryTransportField
 public import CoreLean.WilsonLoop.Core.BoundaryTransportLie
+public import CoreLean.WilsonLoop.Core.BoundaryWeight
 public import CoreLean.WilsonLoop.Core.BoundedFieldAdjoint
 public import CoreLean.WilsonLoop.Core.BoundedFieldBilinear
 public import CoreLean.WilsonLoop.Core.BoundedFieldCoefficients
@@ -414,6 +416,7 @@ public import CoreLean.WilsonLoop.Core.CellNear
 public import CoreLean.WilsonLoop.Core.CellNorms
 public import CoreLean.WilsonLoop.Core.CellOmitted
 public import CoreLean.WilsonLoop.Core.CellReindex
+public import CoreLean.WilsonLoop.Core.CellSumBounds
 public import CoreLean.WilsonLoop.Core.CellWard
 public import CoreLean.WilsonLoop.Core.CellsOn
 public import CoreLean.WilsonLoop.Core.CentralBondAverage
@@ -936,6 +939,7 @@ public import CoreLean.WilsonLoop.Core.FinerSecondOrder
 public import CoreLean.WilsonLoop.Core.FinerSum
 public import CoreLean.WilsonLoop.Core.FinerTerm
 public import CoreLean.WilsonLoop.Core.FirstFixedPoint
+public import CoreLean.WilsonLoop.Core.FirstLayerAction
 public import CoreLean.WilsonLoop.Core.FirstOrderRealPair
 public import CoreLean.WilsonLoop.Core.FirstStepLayer
 public import CoreLean.WilsonLoop.Core.FirstStepRegular
@@ -2001,6 +2005,7 @@ public import CoreLean.WilsonLoop.Core.RegionIndicatorComponents
 public import CoreLean.WilsonLoop.Core.RegionStationaryTest
 public import CoreLean.WilsonLoop.Core.RegionsOfCubes
 public import CoreLean.WilsonLoop.Core.RegularAveragesUniform
+public import CoreLean.WilsonLoop.Core.RegularBoundaryAction
 public import CoreLean.WilsonLoop.Core.RegularCellSum
 public import CoreLean.WilsonLoop.Core.RegularCentre
 public import CoreLean.WilsonLoop.Core.RegularDataBridge
@@ -3853,7 +3858,12 @@ public import CoreLean.WilsonLoop.Proof.Refine
 public import CoreLean.WilsonLoop.Proof.RefineLift
 public import CoreLean.WilsonLoop.Proof.RefineMul
 public import CoreLean.WilsonLoop.Proof.ReflectionPositivity
+public import CoreLean.WilsonLoop.Proof.RegularBackground
 public import CoreLean.WilsonLoop.Proof.RegularCellDomains
+public import CoreLean.WilsonLoop.Proof.RegularCellGauge
+public import CoreLean.WilsonLoop.Proof.RegularHistoryActions
+public import CoreLean.WilsonLoop.Proof.RegularHistoryCoefficient
+public import CoreLean.WilsonLoop.Proof.RegularNearSum
 public import CoreLean.WilsonLoop.Proof.RegularValues
 public import CoreLean.WilsonLoop.Proof.RemainderSum
 public import CoreLean.WilsonLoop.Proof.RootedSums
