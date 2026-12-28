@@ -12,6 +12,7 @@ public import CoreLean.WilsonLoop.Core.CellTermBound
 public import CoreLean.WilsonLoop.Core.CellTermSum
 public import CoreLean.WilsonLoop.Proof.CellTermSmooth
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
+public import CoreLean.WilsonLoop.Proof.LowerScaleChain
 
 /-!
 # Results on the Core which wait for the step that uses them
@@ -633,6 +634,12 @@ theorem coreAttachments : True := by
   have _ := @TermAction.termAt_cell_eq_zero.{0}
   -- lem:cell-smooth for the term of a deep cell, at any pair of its domains.
   have _ := @exists_norm_termAt_cell_le.{0}
+  -- eq:lower-scale-chain, for any bounds of the terms and for their norms at the pairs read, and
+  -- its right side in a cube of the layer `n`.
+  have _ := @exists_lowerScale_sum_le
+  have _ := @exists_lowerScaleChain_le.{0}
+  have _ := @TermAction.norm_termAt_le_termSup.{0}
+  have _ := @Label.sum_layerCount_sites
   -- the chain at a pair, the component integral and the real points of the pairs
   have _ := componentAttachments
   trivial

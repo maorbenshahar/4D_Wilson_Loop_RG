@@ -21,6 +21,7 @@ scales per layer remain without a gain.
 
 * `Label.card_cells_layer_mul`: the number of the cells of `π_j` with the centre in a layer `i ≥ j`.
 * `Label.card_cells_layer_mul_le`: the bound of this number for all `i, j ≤ n`.
+* `Label.sum_layerCount_sites`: a cube of `π_n` in the layer `n` has `M⁴` points of the layers.
 * `Label.CellTermBound.sum_cells_le`: the sum over the cells and the scales.
 
 ## Implementation notes
@@ -174,6 +175,33 @@ theorem card_cells_layer_mul_le (hΩ : (C.pi n ℓ.ord_le).IsUnion Ω) (hjn : j 
       (centre_mem_sites Q) (mem_sites.2 he.symm)
     rw [mem_sites, cubeOf_centre] at h
     exact h.symm
+
+/-- **In a cube `Δ` of `π_n` in the layer `n` the points of the layers are the `M⁴` points of
+`Γ_n`** (the last sentence of Core `prop:lower-scale-chain`). -/
+theorem sum_layerCount_sites {Δ : (C.pi n ℓ.ord_le).Idx}
+    (hΔ : (C.pi n ℓ.ord_le).sites Δ ⊆ ℓ.Ω n) :
+    ∑ i : Fin (n + 1), ℓ.toDomainSeq.layerCount ((Nat.lt_succ_iff.1 i.2).trans ℓ.ord_le)
+      ((C.pi n ℓ.ord_le).sites Δ) = C.M ^ 4 := by
+  have h (i : ℕ) (hi : i ≤ n) := card_cells_layer_mul (ℓ := ℓ) (hj := hi.trans ℓ.ord_le)
+    (isUnion_sites Δ) le_rfl hi
+  simp only [Nat.sub_self, pow_zero, one_pow, mul_one] at h
+  rw [Fin.sum_univ_castSucc, sum_eq_zero fun i _ ↦ ?_, zero_add]
+  · refine (h n le_rfl).symm.trans ?_
+    rw [show ({Q ∈ (C.pi n ℓ.ord_le).inner ((C.pi n ℓ.ord_le).sites Δ) |
+      ℓ.cellLayer ℓ.ord_le Q = n} : Finset _) = {Δ} from ?_, card_singleton, one_mul]
+    ext Q
+    rw [mem_filter, mem_inner, mem_singleton]
+    constructor
+    · rintro ⟨hQ, -⟩
+      have := mem_sites.1 (hQ (centre_mem_sites Q))
+      rwa [cubeOf_centre] at this
+    · rintro rfl
+      exact ⟨Subset.rfl, le_antisymm (ℓ.topLayer_le _)
+        (ℓ.le_topLayer le_rfl (by simpa using hΔ (centre_mem_sites Q)))⟩
+  · refine (h i i.isLt.le).symm.trans ?_
+    rw [card_eq_zero.2 (filter_eq_empty_iff.2 fun Q hQ hl ↦ ?_), zero_mul]
+    exact (mem_sdiff.1 (cellLayer_eq_iff.1 hl)).2
+      (ℓ.toDomainSeq.Ω_anti i.isLt (hΔ (mem_inner.1 hQ (centre_mem_sites Q))))
 
 /-! ### The sum of the cell terms -/
 
