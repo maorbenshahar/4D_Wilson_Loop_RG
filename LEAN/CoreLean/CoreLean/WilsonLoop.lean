@@ -390,6 +390,7 @@ public import CoreLean.WilsonLoop.Core.CellAction
 public import CoreLean.WilsonLoop.Core.CellAffine
 public import CoreLean.WilsonLoop.Core.CellAffineBounds
 public import CoreLean.WilsonLoop.Core.CellAffineCurrent
+public import CoreLean.WilsonLoop.Core.CellAssembly
 public import CoreLean.WilsonLoop.Core.CellCentreBall
 public import CoreLean.WilsonLoop.Core.CellCentreDistance
 public import CoreLean.WilsonLoop.Core.CellChart
