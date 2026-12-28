@@ -15,10 +15,13 @@ frames if they hold in one.
 
 ## Main definitions
 
+* `PairFrame.withGauge`: a frame with another transformation.
 * `PairFrame.ofPairGauge`: the frame `(𝐔^{k⁻¹}, 0, 0, Ad_{k⁻¹}𝐉; k)`.
 
 ## Main statements
 
+* `DomainSeq.isCubeFieldDefined_withGauge`: the conditions of `prop:parameter-field` do not read the
+  transformation.
 * `PairFrame.pairConfig_ofPairGauge`, `PairFrame.pairEntry_ofPairGauge`: it is a frame of `(𝐔, 𝐉)`.
 * `ArgumentNumbers.Supplies.isCubeFieldDefined_ofPairGauge`: the fields with parameters are defined
   in the frame of a regular gauge field with its current, for every real `k`.
@@ -40,6 +43,12 @@ namespace CoreLean.WilsonLoop
 variable {N : ℕ}
 
 namespace PairFrame
+
+/-- **The frame with the same quadruple and the transformation `k`** (Core `def:chain-entries`(i)).
+-/
+def withGauge {m : ℕ} (F : PairFrame N m) (k : Site m → (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+    PairFrame N m :=
+  { F with gauge := k }
 
 variable {m : ℕ} (U : Config N m) (J : Form1 N m)
 
@@ -93,6 +102,17 @@ theorem DomainSeq.IsCubeFieldDefined.isCubeFieldDefined_update_gauge [NeZero N]
     D.IsCubeFieldDefined E A₀ s { F with gauge := k } B :=
   ⟨h.parameters, h.K_mem, h.ψ_mem, h.p_mem, h.skew, h.adm⟩
 
+/-- **The conditions of `prop:parameter-field` do not read the transformation of the frame** (Core
+`prop:parameter-field`): they are on the quadruple `(W, K, ψ, p)`. -/
+@[simp]
+theorem DomainSeq.isCubeFieldDefined_withGauge [NeZero N] {G : GaugeGroup N} {hG : G.LieInput}
+    {C : CubeSystem} {e R n : ℕ} {he : e ≤ C.mT} [NeZero R] {D : DomainSeq C.toScales e he R}
+    {hn : n ≤ C.k} {κ : ℝ} {E : ParameterFamilies D.toSeqDom hG C.eM n κ}
+    {A₀ B : Finset (C.pi n hn).Idx} {s : (C.pi n hn).Idx → ℂ} {F : PairFrame N C.size}
+    {k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} :
+    D.IsCubeFieldDefined E A₀ s (F.withGauge k) B ↔ D.IsCubeFieldDefined E A₀ s F B :=
+  ⟨fun h ↦ h.isCubeFieldDefined_update_gauge F.gauge, fun h ↦ h.isCubeFieldDefined_update_gauge k⟩
+
 /-- **The frame `(V^{k⁻¹}, 0, 0, J(V^{k⁻¹}); k)` of a regular gauge field with its current satisfies
 the conditions of `prop:parameter-field`** (Core, `lem:argument-admissible`(ii)), for every gauge
 transformation `k` with values in `G`: `ArgumentNumbers.Supplies.isCubeFieldDefined_ofPair` at the
@@ -112,9 +132,10 @@ theorem ArgumentNumbers.Supplies.isCubeFieldDefined_ofPairGauge [NeZero N] {G : 
     (k : Site C.size → G.carrier) :
     (D.reblock w hw).IsCubeFieldDefined E A₀ s
       (.ofPairGauge V.toConfig (current (C.spacing 0 : ℂ) hG V.toConfig) fun x ↦ k x) B := by
-  have h := (hK.isCubeFieldDefined_ofPair hen hE heM hs hA₀ hBW (V := V.gauge k⁻¹)
-    (gauge_mem_regularFields hV k⁻¹)).isCubeFieldDefined_update_gauge
-      fun x ↦ (k x : (Matrix (Fin N) (Fin N) ℂ)ˣ)
+  have h := DomainSeq.isCubeFieldDefined_withGauge
+    (k := fun x ↦ (k x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) |>.2
+      (hK.isCubeFieldDefined_ofPair hen hE heM hs hA₀ hBW (V := V.gauge k⁻¹)
+        (gauge_mem_regularFields hV k⁻¹))
   have hJ := current_gauge_of_mem_carrier (C.spacing 0 : ℂ) hG V.toConfig
     (u := fun x ↦ ((k⁻¹ : Site C.size → G.carrier) x : (Matrix (Fin N) (Fin N) ℂ)ˣ))
       fun x ↦ (k⁻¹ x).2
