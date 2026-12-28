@@ -1938,6 +1938,7 @@ public import CoreLean.WilsonLoop.Core.SmallFieldStepThreshold
 public import CoreLean.WilsonLoop.Core.SmallFieldStepValues
 public import CoreLean.WilsonLoop.Core.SmallOldAgreement
 public import CoreLean.WilsonLoop.Core.SmallOldComponents
+public import CoreLean.WilsonLoop.Core.SmallOldExample
 public import CoreLean.WilsonLoop.Core.SmallOldLocality
 public import CoreLean.WilsonLoop.Core.SmallOn
 public import CoreLean.WilsonLoop.Core.SmallPlaquettesNhds
