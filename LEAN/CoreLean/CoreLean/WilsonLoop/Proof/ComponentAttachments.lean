@@ -543,6 +543,10 @@ theorem componentAttachments : True := by
   -- and the constraint field of the body at the glued field is at most a multiple of the distance,
   -- on the bonds of `𝖻_X^{∼1}`, for the data `𝖵^{(0)}[𝐔]` of the body
   have _ := @Label.AreSmallOld.exists_bodyThirdFieldRows_chainGluedField_le
+  -- so the third field of the body is real, with small data, at the real pairs of the
+  -- constructions, if its source decays from the cut (lem:boundary-field-third,
+  -- eq:cut-source-supposition)
+  have _ := @MinimiserConstants.isRealThirdField_of_hasScaledConditions
   have _ := @Label.AreSmallOld.isGluedNear_one
   have _ := @ArgumentNumbers.exists_chainFamilies_admitsSmallArguments
   have _ := @PairFrame.ofPairGauge_one

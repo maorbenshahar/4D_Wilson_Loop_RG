@@ -66,16 +66,19 @@ theorem PairFrame.IsBoundedOn.mono {G : GaugeGroup N} {m : ℕ} {V V' : Finset (
     {F : PairFrame N m} (h : F.IsBoundedOn G V) (hV : V' ⊆ V) : F.IsBoundedOn G V' :=
   ⟨fun x hx ↦ h.1 x (hV hx), fun x hx ↦ h.2 x (hV hx)⟩
 
+/-- A frame whose transformation has on `V` its values in `G` is bounded on `V`: the adjoint action
+of `G` keeps the norm. -/
+theorem PairFrame.IsBoundedOn.of_gauge_mem {G : GaugeGroup N} {m : ℕ} {V : Finset (Site m)}
+    {F : PairFrame N m} (h : ∀ x ∈ V, F.gauge x ∈ G.carrier) : F.IsBoundedOn G V where
+  mem_lieCStabilizer x hx := G.carrier_le_lieCStabilizer (h x hx)
+  norm_Ad_inv_le _ hx Z := by
+    rw [SmallPlaquettes.norm_Ad_unitary G (G.carrier.inv_mem (h _ hx))]
+    linarith [norm_nonneg Z]
+
 /-- The frame of a pair with the transformation `1` is bounded everywhere. -/
 theorem PairFrame.IsBoundedOn.of_gauge_eq_one {G : GaugeGroup N} {m : ℕ} (V : Finset (Site m))
-    {F : PairFrame N m} (h : F.gauge = 1) : F.IsBoundedOn G V where
-  mem_lieCStabilizer x _ := by
-    rw [h]
-    exact G.lieCStabilizer.one_mem
-  norm_Ad_inv_le x _ Z := by
-    have := norm_nonneg Z
-    simp only [h, Pi.one_apply, inv_one, Ad, Units.val_one, one_mul, mul_one]
-    linarith
+    {F : PairFrame N m} (h : F.gauge = 1) : F.IsBoundedOn G V :=
+  .of_gauge_mem fun _ _ ↦ h ▸ one_mem _
 
 variable {C : CubeSystem} {e R : ℕ} {he : e ≤ C.mT} [NeZero R]
 
