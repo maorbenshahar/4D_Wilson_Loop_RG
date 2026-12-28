@@ -283,24 +283,27 @@ theorem exp_mul_chainSource_le (hδ : 0 ≤ ν.rate) (x y : Site C.size) :
       (LocalisedSetting.exponentSource_nonneg c)) (LocalisedSetting.exponentSource_nonneg c)
 
 omit [CompactSpace G.carrier] [NeZero N] in
-/-- Every summand of `𝔑(y)` is at least its term at `y`, with the weight `1`, and the other ones are
-nonnegative. -/
-private theorem terms_le_chainSource (y : Site C.size) :
+/-- **The sum `𝔑(x)` is nonnegative and at least each of its suprema** which are not formed with a
+cut-off (Core, `eq:chain-sources`): `n'_𝔄(x)`, `n^β_{𝒜°}(x)`, `n^β_{𝒜°₁}(x)`, and the suprema of
+the fields and of the functions `E°_i`. -/
+theorem suprema_le_chainSource (y : Site C.size) :
     0 ≤ 𝔑 y ∧
-    (y ∈ (𝔖₃).plusSites →
-      unitNorm ((U₃).extend 1).toConfig J₃.fluctuation ((𝔖₃).D.spacingAt y) y ≤ 𝔑 y) ∧
-    (y ∈ (𝔖₂).plusSites →
-      unitNorm ((U₂).extend 1).toConfig J₂.inner ((𝔖₂).D.spacingAt y) y ≤ 𝔑 y) ∧
-    (y ∈ (𝔖₁).plusSites →
-      unitNorm ((U₁).extend 1).toConfig J₁.inner ((𝔖₁).D.spacingAt y) y ≤ 𝔑 y) ∧
-    (𝔖₃).boundarySource n ((C.pi n ℓ.ord_le).unionSites Y₃) ((U₃).extend 1).toConfig J₃.outer y +
-      (𝔖₂).boundarySource n ((C.pi n ℓ.ord_le).unionSites Y₂) ((U₂).extend 1).toConfig J₂.outer y +
-      (𝔖₁).boundarySource n ((C.pi n ℓ.ord_le).unionSites Y₁) ((U₁).extend 1).toConfig J₁.outer y ≤
-        𝔑 y ∧
-    ∀ c : (i : Fin (C.k + 1)) × (Fin 4 × Site (C.cellNum i)),
-      (C.cells c.1 (Fin.is_le c.1)).centre c.2.2 = y →
-      (𝔖₃).exponentSource J₃.exponent c + (𝔖₂).exponentSource J₂.exponent c +
-        (𝔖₁).exponentSource J₁.exponent c ≤ 𝔑 y := by
+    (𝔖₃).D'.decaySup (ν.rate / 2) (· ∈ (𝔖₃).plusSites) id
+      (fun z ↦ unitNorm ((U₃).extend 1).toConfig J₃.fluctuation ((𝔖₃).D.spacingAt z) z) y ≤ 𝔑 y ∧
+    (𝔖₂).fieldSource (𝔖₃).D' ν.rate ν.βd ((U₂).extend 1).toConfig J₂.inner y ≤ 𝔑 y ∧
+    (𝔖₁).fieldSource (𝔖₃).D' ν.rate ν.βd ((U₁).extend 1).toConfig J₁.inner y ≤ 𝔑 y ∧
+    (𝔖₃).D'.decaySup (ν.rate / 2) (fun _ ↦ True) id
+      (fun z ↦ (𝔖₃).boundarySource n ((C.pi n ℓ.ord_le).unionSites Y₃)
+          ((U₃).extend 1).toConfig J₃.outer z +
+        (𝔖₂).boundarySource n ((C.pi n ℓ.ord_le).unionSites Y₂)
+          ((U₂).extend 1).toConfig J₂.outer z +
+        (𝔖₁).boundarySource n ((C.pi n ℓ.ord_le).unionSites Y₁)
+          ((U₁).extend 1).toConfig J₁.outer z) y ≤ 𝔑 y ∧
+    (𝔖₃).D'.decaySup (ν.rate / 2) (fun _ ↦ True)
+      (fun c : (i : Fin (C.k + 1)) × (Fin 4 × Site (C.cellNum i)) ↦
+        (C.cells c.1 (Fin.is_le c.1)).centre c.2.2)
+      (fun c ↦ (𝔖₃).exponentSource J₃.exponent c + (𝔖₂).exponentSource J₂.exponent c +
+        (𝔖₁).exponentSource J₁.exponent c) y ≤ 𝔑 y := by
   have h₁ : ∀ z, 0 ≤ unitNorm ((U₃).extend 1).toConfig J₃.fluctuation ((𝔖₃).D.spacingAt z) z :=
     fun z ↦ unitNorm_nonneg (DomainSeq.spacingAt_pos _ z).le
   have h₂ (z : Site C.size) := add_nonneg (add_nonneg
@@ -331,40 +334,41 @@ private theorem terms_le_chainSource (y : Site C.size) :
   have a₈ := DomainSeq.decaySup_nonneg (D := (𝔖₃).D') (δ := ν.rate / 2) (P := fun _ ↦ True)
     (p := fun c : (i : Fin (C.k + 1)) × (Fin 4 × Site (C.cellNum i)) ↦
       (C.cells c.1 (Fin.is_le c.1)).centre c.2.2) (x := y) h₃
-  refine ⟨?_, fun hy ↦ ?_, fun hy ↦ ?_, fun hy ↦ ?_, ?_, ?_⟩
-  · unfold chainSource; linarith
-  · have h := DomainSeq.le_decaySup_self (D := (𝔖₃).D') (δ := ν.rate / 2)
-      (P := (· ∈ (𝔖₃).plusSites)) (p := id) (f := fun z ↦
-        unitNorm ((U₃).extend 1).toConfig J₃.fluctuation ((𝔖₃).D.spacingAt z) z) hy
-    refine h.trans ?_
-    unfold chainSource; simp only [id]; linarith
-  · have h := (𝔖₂).unitNorm_le_fieldSource (D₁ := (𝔖₃).D') (δ := ν.rate) (β := ν.βd)
-      (U := ((U₂).extend 1).toConfig) (c := J₂.inner) hy
-    refine h.trans ?_
-    unfold chainSource; linarith
-  · have h := (𝔖₁).unitNorm_le_fieldSource (D₁ := (𝔖₃).D') (δ := ν.rate) (β := ν.βd)
-      (U := ((U₁).extend 1).toConfig) (c := J₁.inner) hy
-    refine h.trans ?_
-    unfold chainSource; linarith
-  · have h := DomainSeq.le_decaySup_self (D := (𝔖₃).D') (δ := ν.rate / 2) (P := fun _ ↦ True)
-      (p := id) (i := y) (f := fun z ↦
-        (𝔖₃).boundarySource n ((C.pi n ℓ.ord_le).unionSites Y₃) ((U₃).extend 1).toConfig J₃.outer
-          z +
-        (𝔖₂).boundarySource n ((C.pi n ℓ.ord_le).unionSites Y₂) ((U₂).extend 1).toConfig J₂.outer
-          z +
-        (𝔖₁).boundarySource n ((C.pi n ℓ.ord_le).unionSites Y₁) ((U₁).extend 1).toConfig J₁.outer
-          z)
-      trivial
-    refine h.trans ?_
-    unfold chainSource; simp only [id]; linarith
-  · rintro c rfl
-    have h := DomainSeq.le_decaySup_self (D := (𝔖₃).D') (δ := ν.rate / 2) (P := fun _ ↦ True)
-      (p := fun c : (i : Fin (C.k + 1)) × (Fin 4 × Site (C.cellNum i)) ↦
-        (C.cells c.1 (Fin.is_le c.1)).centre c.2.2) (i := c)
-      (f := fun c ↦ (𝔖₃).exponentSource J₃.exponent c + (𝔖₂).exponentSource J₂.exponent c +
-        (𝔖₁).exponentSource J₁.exponent c) trivial
-    refine h.trans ?_
-    unfold chainSource; linarith
+  unfold chainSource
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> linarith
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- Every summand of `𝔑(y)` is at least its term at `y`, with the weight `1`, and the other ones are
+nonnegative. -/
+private theorem terms_le_chainSource (y : Site C.size) :
+    0 ≤ 𝔑 y ∧
+    (y ∈ (𝔖₃).plusSites →
+      unitNorm ((U₃).extend 1).toConfig J₃.fluctuation ((𝔖₃).D.spacingAt y) y ≤ 𝔑 y) ∧
+    (y ∈ (𝔖₂).plusSites →
+      unitNorm ((U₂).extend 1).toConfig J₂.inner ((𝔖₂).D.spacingAt y) y ≤ 𝔑 y) ∧
+    (y ∈ (𝔖₁).plusSites →
+      unitNorm ((U₁).extend 1).toConfig J₁.inner ((𝔖₁).D.spacingAt y) y ≤ 𝔑 y) ∧
+    (𝔖₃).boundarySource n ((C.pi n ℓ.ord_le).unionSites Y₃) ((U₃).extend 1).toConfig J₃.outer y +
+      (𝔖₂).boundarySource n ((C.pi n ℓ.ord_le).unionSites Y₂) ((U₂).extend 1).toConfig J₂.outer y +
+      (𝔖₁).boundarySource n ((C.pi n ℓ.ord_le).unionSites Y₁) ((U₁).extend 1).toConfig J₁.outer y ≤
+        𝔑 y ∧
+    ∀ c : (i : Fin (C.k + 1)) × (Fin 4 × Site (C.cellNum i)),
+      (C.cells c.1 (Fin.is_le c.1)).centre c.2.2 = y →
+      (𝔖₃).exponentSource J₃.exponent c + (𝔖₂).exponentSource J₂.exponent c +
+        (𝔖₁).exponentSource J₁.exponent c ≤ 𝔑 y := by
+  obtain ⟨h₀, h₁, h₂, h₃, h₄, h₅⟩ := suprema_le_chainSource (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫)
+    (ν := ν) (Y₁ := Y₁) (Y₂ := Y₂) (Y₃ := Y₃) (Z := Z) (χ₁ := χ₁) (χ₂ := χ₂) (χ₃ := χ₃) (J₁ := J₁)
+    (J₂ := J₂) (J₃ := J₃) y
+  refine ⟨h₀, fun hy ↦ (DomainSeq.le_decaySup_self (P := (· ∈ (𝔖₃).plusSites)) (p := id)
+      (f := fun z ↦ unitNorm ((U₃).extend 1).toConfig J₃.fluctuation ((𝔖₃).D.spacingAt z) z)
+      hy).trans h₁,
+    fun hy ↦ ((𝔖₂).unitNorm_le_fieldSource hy).trans h₂,
+    fun hy ↦ ((𝔖₁).unitNorm_le_fieldSource hy).trans h₃,
+    (DomainSeq.le_decaySup_self (P := fun _ ↦ True) (p := id) trivial).trans h₄, ?_⟩
+  rintro c rfl
+  exact (DomainSeq.le_decaySup_self (P := fun _ ↦ True) (i := c)
+    (p := fun c : (i : Fin (C.k + 1)) × (Fin 4 × Site (C.cellNum i)) ↦
+      (C.cells c.1 (Fin.is_le c.1)).centre c.2.2) trivial).trans h₅
 
 omit [CompactSpace G.carrier] [NeZero N] in
 theorem chainSource_nonneg (x : Site C.size) : 0 ≤ 𝔑 x := (terms_le_chainSource x).1

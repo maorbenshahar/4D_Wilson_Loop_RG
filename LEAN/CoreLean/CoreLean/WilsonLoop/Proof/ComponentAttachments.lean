@@ -877,6 +877,12 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.IsSecondSource.centre_mem_treatedRegion
   have _ := @Label.AreSmallOld.IsThirdSourceSupport.unit_inner_eq_zero
   have _ := @Label.AreSmallOld.IsThirdSourceSupport.centre_mem_treatedRegion
+  -- lem:kept-anchors(i): 𝔑(x) ≤ n'_𝔄(x) + K_𝒵 e^{-½δ'd(x, 𝒵)}, with the decay of the three fields
+  -- in the settings of the links.
+  have _ := @Label.AreSmallOld.unitDecaysFrom_firstSetting
+  have _ := @Label.AreSmallOld.unitDecaysFrom_secondSetting
+  have _ := @Label.AreSmallOld.unitDecaysFrom_thirdSetting
+  have _ := @Label.AreSmallOld.chainSource_le_moveSource_add
   trivial
 
 end CoreLean.WilsonLoop
