@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ChainFirstConfig
 public import CoreLean.WilsonLoop.Core.ChainSecondSetting
+public import CoreLean.WilsonLoop.Core.DecaySup
 public import CoreLean.WilsonLoop.Core.SequenceSpacingDistance
 
 /-!
@@ -21,6 +22,7 @@ distance is not smaller, so `n_{𝔶₃}(x) ≤ 𝔪₃(x)` in its norms.
 
 * `LocalisedSetting.exp_mul_unitNormOn_le`, `LocalisedSetting.exp_mul_bondDecay_le`: the weighted
   suprema grow at most by the factor `e^{δ d(x, y)}` from one site to another.
+* `LocalisedSetting.unitNorm_restrict_le`: a form in the units of a finer setting.
 * `Label.AreSmallOld.unitNorm_secondSetting_le_of_d1_le`: a bound of a form for the first link holds
   in the units of the second, within the unit of every site of its domain.
 * `Label.AreSmallOld.IsFirstConfig.weightedUnitNorm_le`: the fourth fact.
@@ -77,24 +79,33 @@ theorem exp_mul_exp_siteDist_le (hδ : 0 ≤ δ) (x y z : Site S.size) :
 `e^{δ d'(x, y)}` from one site to another. -/
 theorem exp_mul_unitNormOn_le (hδ : 0 ≤ δ) {T : Finset (Site S.size)} {U : Config N S.size}
     {c : Form1 N S.size} (x y : Site S.size) :
-    Real.exp (-δ * 𝔖.D'.siteDist x y) * 𝔖.unitNormOn T δ U c y ≤ 𝔖.unitNormOn T δ U c x := by
-  have h := (unitNormOn_le_iff (𝔖 := 𝔖) (T := T) (δ := δ) (U := U) (c := c) (x := x)
-    unitNormOn_nonneg).1 le_rfl
-  rw [← le_div_iff₀' (Real.exp_pos _)]
-  refine (unitNormOn_le_iff (div_nonneg unitNormOn_nonneg (Real.exp_nonneg _))).2 fun z hz ↦ ?_
-  rw [le_div_iff₀' (Real.exp_pos _), ← mul_assoc]
-  exact (mul_le_mul_of_nonneg_right (exp_mul_exp_siteDist_le hδ x y z)
-    (unitNorm_nonneg (𝔖.D.spacingAt_pos z).le)).trans (h z hz)
+    Real.exp (-δ * 𝔖.D'.siteDist x y) * 𝔖.unitNormOn T δ U c y ≤ 𝔖.unitNormOn T δ U c x :=
+  DomainSeq.exp_mul_decaySup_le (P := (· ∈ T)) (p := id) hδ
+    (fun y ↦ unitNorm_nonneg (𝔖.D.spacingAt_pos y).le) x y
 
 /-- `sup_{c ∈ T} e^{-δ d'(·, c_-)}` grows at most by the factor `e^{δ d'(x, y)}`. -/
 theorem exp_mul_bondDecay_le (hδ : 0 ≤ δ) {n : ℕ} {hn : n ≤ S.k}
     {T : Finset (Fin 4 × Site (S.cellNum n))} (x y : Site S.size) :
     Real.exp (-δ * 𝔖.D'.siteDist x y) * 𝔖.bondDecay δ hn T y ≤ 𝔖.bondDecay δ hn T x := by
-  rw [← le_div_iff₀' (Real.exp_pos _)]
-  refine Real.sSup_le ?_ (div_nonneg bondDecay_nonneg (Real.exp_nonneg _))
-  rintro _ ⟨b, hb, rfl⟩
-  rw [le_div_iff₀' (Real.exp_pos _)]
-  exact (exp_mul_exp_siteDist_le hδ x y _).trans (exp_le_bondDecay hb)
+  simpa only [bondDecay, DomainSeq.decaySup, RetainedSmallField.supOn, mul_one] using!
+    DomainSeq.exp_mul_decaySup_le (D := 𝔖.D') (P := (· ∈ T))
+      (p := fun b ↦ (S.cells n hn).centre b.2) (f := fun _ ↦ 1) hδ (fun _ ↦ zero_le_one) x y
+
+omit [NeZero R'] in
+/-- **A form in the units of a finer setting** (Core, the fact (a) of the proof of
+`prop:chain-excess`): for a setting whose sequence and whose set of sites with fields are smaller,
+and the restrictions of one field to the two sets, at a site which lies in the smaller set with its
+neighbours. -/
+theorem unitNorm_restrict_le {G : GaugeGroup N} {f f' Q Q' : ℕ} {hf : f ≤ S.mT} {hf' : f' ≤ S.mT}
+    {𝔖' : LocalisedSetting hf Q hf' Q'} (hX : 𝔖'.X ⊆ 𝔖.X) (hΩ : ∀ i, 𝔖'.D.Ω i ⊆ 𝔖.D.Ω i)
+    (U : GField G S.size) (c : Form1 N S.size) {x : Site S.size} (hx : x ∈ 𝔖'.X)
+    (hx' : ∀ μ, x + unit _ μ ∈ 𝔖'.X) :
+    unitNorm ((SupportField.restrict 𝔖'.X U).extend 1).toConfig c (𝔖'.D.spacingAt x) x ≤
+      unitNorm ((SupportField.restrict 𝔖.X U).extend 1).toConfig c (𝔖.D.spacingAt x) x := by
+  rw [unitNorm_congr ((SupportField.eqOnBondsIn_toConfig_extend_restrict 𝔖'.X U 1).trans
+    ((SupportField.eqOnBondsIn_toConfig_extend_restrict 𝔖.X U 1).mono hX).symm) hx hx']
+  exact unitNorm_mono_unit (DomainSeq.spacingAt_pos _ _).le
+    (DomainSeq.spacingAt_le_of_Ω_subset hΩ x)
 
 end LocalisedSetting
 
@@ -163,9 +174,14 @@ local notation "𝔖₂" =>
 local notation "U₂" => SupportField.restrict (LocalisedSetting.X 𝔖₂) (ChainCentre.base Z)
 
 omit [CompactSpace G.carrier] [NeZero N] in
-/-- The sites `Y_2^+` of the second link lie in `Y_2^∼` with their neighbours. -/
-theorem add_unit_mem_secondSetting_X {x : Site C.size} (hx : x ∈ (𝔖₂).plusSites) (μ : Fin 4) :
-    x + unit _ μ ∈ (𝔖₂).X := by
+/-- The sites `Y^+` of the second or the third link, with the domain `Y ∖ 𝒲₂`, lie in `Y^∼` with
+their neighbours. -/
+theorem add_unit_mem_outerSetting_X {D : DomainSeq C.toScales C.eM C.eM_le_mT 27}
+    {hD : ∀ i, D.Ω i ⊆ ℓ.chainOldΩ P.toOperationParams 𝒳 i} {x : Site C.size}
+    (hx : x ∈ (h𝒳.outerSetting 𝔫.toBoundaryParams hL D hD
+      ((C.pi n ℓ.ord_le).unionSites Y₂)).plusSites) (μ : Fin 4) :
+    x + unit _ μ ∈ (h𝒳.outerSetting 𝔫.toBoundaryParams hL D hD
+      ((C.pi n ℓ.ord_le).unionSites Y₂)).X := by
   obtain ⟨y, hy, hxy⟩ := mem_siteNbhd.1 (mem_inter.1 hx).2
   refine (C.pi n ℓ.ord_le).siteNbhd_subset_enlargeSites 1 _
     (mem_siteNbhd.2 ⟨y, (mem_sdiff.1 hy).1, ?_⟩)
@@ -176,6 +192,12 @@ theorem add_unit_mem_secondSetting_X {x : Site C.size} (hx : x ∈ (𝔖₂).plu
   omega
 
 omit [CompactSpace G.carrier] [NeZero N] in
+/-- The sites `Y_2^+` of the second link lie in `Y_2^∼` with their neighbours. -/
+theorem add_unit_mem_secondSetting_X {x : Site C.size} (hx : x ∈ (𝔖₂).plusSites) (μ : Fin 4) :
+    x + unit _ μ ∈ (𝔖₂).X :=
+  add_unit_mem_outerSetting_X hx μ
+
+omit [CompactSpace G.carrier] [NeZero N] in
 /-- A form in the unit of the second link at a site which lies in `Y_2^∼` with its neighbours,
 against the unit of the first. -/
 theorem unitNorm_secondSetting_le_of_mem_X
@@ -183,14 +205,10 @@ theorem unitNorm_secondSetting_le_of_mem_X
       (C.pi n ℓ.ord_le).unionSites Y) (c : Form1 N C.size) {x : Site C.size}
     (hx : x ∈ (𝔖₂).X) (hx' : ∀ μ, x + unit _ μ ∈ (𝔖₂).X) :
     unitNorm ((U₂).extend 1).toConfig c ((𝔖₂).D.spacingAt x) x ≤
-      unitNorm ((U₃).extend 1).toConfig c ((𝔖₃).D.spacingAt x) x := by
-  have hX : (𝔖₂).X ⊆ (𝔖₃).X := hY₂.trans ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)
-  have hU : EqOnBondsIn (𝔖₂).X ((U₂).extend 1).toConfig ((U₃).extend 1).toConfig :=
-    (SupportField.eqOnBondsIn_toConfig_extend_restrict (𝔖₂).X Z.base 1).trans
-      ((SupportField.eqOnBondsIn_toConfig_extend_restrict (𝔖₃).X Z.base 1).mono hX).symm
-  rw [unitNorm_congr hU hx hx']
-  exact unitNorm_mono_unit (DomainSeq.spacingAt_pos _ _).le
-    (DomainSeq.spacingAt_le_of_Ω_subset (fun i ↦ chainOldΩ_subset_chainNewΩ i) x)
+      unitNorm ((U₃).extend 1).toConfig c ((𝔖₃).D.spacingAt x) x :=
+  LocalisedSetting.unitNorm_restrict_le (𝔖 := 𝔖₃) (𝔖' := 𝔖₂)
+    (hY₂.trans ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _))
+    (fun i ↦ chainOldΩ_subset_chainNewΩ i) Z.base c hx hx'
 
 omit [CompactSpace G.carrier] [NeZero N] in
 /-- A form in the unit of the second link at a site of `Y_2^+`, against the unit of the first. -/

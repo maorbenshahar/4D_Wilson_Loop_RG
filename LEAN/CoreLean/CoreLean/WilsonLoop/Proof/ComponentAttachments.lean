@@ -858,6 +858,12 @@ theorem componentAttachments : True := by
   have _ := @MinimiserConstants.exists_hasWilsonBodyOuterBound_of_realBases
   -- lem:kept-anchors(ii): k₁(y) = g₃(y)⁻¹g₂(y)⁻¹g₁(y)⁻¹ away from the treated components.
   have _ := @Label.AreSmallOld.thirdGauge_eq
+  -- eq:chain-sources: the sum 𝔑 bounds the data of each of the three links of a chain, and with
+  -- it their sources n_𝒜 + e_E (prop:chain-excess, "The sources of the links").
+  have _ := @LocalisedSetting.IsChainLink.source_le
+  have _ := @Label.AreSmallOld.isSourceMajorant_firstSetting
+  have _ := @Label.AreSmallOld.isSourceMajorant_secondSetting
+  have _ := @Label.AreSmallOld.isSourceMajorant_thirdSetting
   trivial
 
 end CoreLean.WilsonLoop
