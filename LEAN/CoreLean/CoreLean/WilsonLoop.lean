@@ -1471,6 +1471,7 @@ public import CoreLean.WilsonLoop.Core.LevelSecondOrderJet
 public import CoreLean.WilsonLoop.Core.LevelSecondOrderPairing
 public import CoreLean.WilsonLoop.Core.LevelSecondOrderRecursion
 public import CoreLean.WilsonLoop.Core.LevelSecondOrderVertices
+public import CoreLean.WilsonLoop.Core.LevelSite
 public import CoreLean.WilsonLoop.Core.LevelSiteAverageSymbols
 public import CoreLean.WilsonLoop.Core.LevelSlotBilinear
 public import CoreLean.WilsonLoop.Core.LevelSlotBilinearJet
@@ -2029,6 +2030,7 @@ public import CoreLean.WilsonLoop.Core.RotationTwist
 public import CoreLean.WilsonLoop.Core.RunWidths
 public import CoreLean.WilsonLoop.Core.SFCovBridge
 public import CoreLean.WilsonLoop.Core.SFOneLayerFibreAPI
+public import CoreLean.WilsonLoop.Core.SameNumbers
 public import CoreLean.WilsonLoop.Core.ScaleSite
 public import CoreLean.WilsonLoop.Core.ScaleTorusDistance
 public import CoreLean.WilsonLoop.Core.Scales

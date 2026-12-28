@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.CellChartData
 public import CoreLean.WilsonLoop.Core.CriticalAffineField
+public import CoreLean.WilsonLoop.Core.SameNumbers
 public import CoreLean.WilsonLoop.Proof.CellKernel
 public import CoreLean.WilsonLoop.Proof.FamilyCoefficientBound
 
@@ -191,7 +192,7 @@ theorem exists_norm_cellEnergy_le_of_le_cellNum (hsimple : G.IsSimple) {L : ℕ}
     hPp Pp.setting.layer_ϱb.ge
     (Pp.setting.pair.two_mul_mul_pow_mc_le (by rw [C.seqDom_L]; omega)) (Nat.succ_pos j) hj
   have h₁ := hfb.fieldForm_lieLift_eq_partialForm hρ (hsimple.simpleLie _) G.isClosed_mats
-    G.isConnected_carrier (hPp.2.2.2.1 ▸ hP₀.2.2.2.1) z
+    G.isConnected_carrier (hPp.aV0_eq ▸ hP₀.2.2.2.1) z
     (siteBox ((C.pi (j + 1) hj).centre b) (C.size / 4)) ((C.pi (j + 1) hj).sites b) hWc
     (by rw [hWQ])
   obtain ⟨hB, F₂, hF₂, hBa⟩ := exists_affine_smul_levelAverage_cutAffineField hn48 b hc₀ hF rfl

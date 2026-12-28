@@ -3,6 +3,7 @@ module
 public import CoreLean.ActionCoefficient3
 public import CoreLean.WilsonLoop.Core.ActionFamily
 public import CoreLean.WilsonLoop.Core.FamilyPolarisation
+public import CoreLean.WilsonLoop.Core.SameNumbers
 public import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
 public import CoreLean.WilsonLoop.Lattice.ConfigCast
 
@@ -101,7 +102,7 @@ theorem exists_norm_polarisationMoment_action_sub_le [CompactSpace G.carrier]
   obtain ⟨c⟩ := zone_chart_univ hG G.isClosed_mats R₀ P₀ hP₀ C.seqDom P.setting.pair hCL hP
     P.setting.layer_ϱb.ge hM (Nat.succ_pos j) hj
   obtain ⟨-, Pa, hform, -, -, -, -, -, -, -, h2, -⟩ := H C.seqDom P.setting.pair hCL hP
-    P.setting.layer_ϱb.ge hM (hβ.trans_eq hP.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.symm)
+    P.setting.layer_ϱb.ge hM (hβ.trans_eq hP.βb_eq.symm)
     (Nat.succ_pos j) hj c
   have hrad : 0 < P.setting.pair.P.C_d * cubeEps C.seqDom P.setting.pair := by
     have := P.setting.pair.P.one_le_C_d
