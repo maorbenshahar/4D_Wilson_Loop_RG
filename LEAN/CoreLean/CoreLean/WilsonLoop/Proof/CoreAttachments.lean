@@ -13,6 +13,7 @@ public import CoreLean.WilsonLoop.Core.CellTermSum
 public import CoreLean.WilsonLoop.Proof.CellTermSmooth
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
 public import CoreLean.WilsonLoop.Proof.LowerScaleChain
+public import CoreLean.WilsonLoop.Proof.LowerScaleReading
 public import CoreLean.WilsonLoop.Proof.SecondFine
 public import CoreLean.WilsonLoop.Proof.SecondFineMixed
 
@@ -644,6 +645,8 @@ theorem coreAttachments : True := by
   -- its right side in a cube of the layer `n`.
   have _ := @exists_lowerScale_sum_le
   have _ := @exists_lowerScaleChain_le.{0}
+  -- The same bound from the base, moved and mixed reads of prop:lower-scale-chain.
+  have _ := @exists_lowerScaleChain_le_of_pairs.{0}
   have _ := @TermAction.norm_termAt_le_termSup.{0}
   have _ := @Label.sum_layerCount_sites
   -- the chain at a pair, the component integral and the real points of the pairs
