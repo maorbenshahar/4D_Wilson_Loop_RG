@@ -931,6 +931,7 @@ public import CoreLean.WilsonLoop.Core.FluctuationCoordinatesComplex
 public import CoreLean.WilsonLoop.Core.FluctuationDomain
 public import CoreLean.WilsonLoop.Core.FluctuationFactor
 public import CoreLean.WilsonLoop.Core.FluctuationFamilyChain
+public import CoreLean.WilsonLoop.Core.FluctuationFieldBound
 public import CoreLean.WilsonLoop.Core.FluctuationGaussian
 public import CoreLean.WilsonLoop.Core.FluctuationGeometry
 public import CoreLean.WilsonLoop.Core.FluctuationIdentity
@@ -945,6 +946,7 @@ public import CoreLean.WilsonLoop.Core.FluctuationJacobianScaled
 public import CoreLean.WilsonLoop.Core.FluctuationLogCoordinate
 public import CoreLean.WilsonLoop.Core.FluctuationPlaquette
 public import CoreLean.WilsonLoop.Core.FluctuationPolymers
+public import CoreLean.WilsonLoop.Core.FluctuationResponse
 public import CoreLean.WilsonLoop.Core.FluctuationStepThreshold
 public import CoreLean.WilsonLoop.Core.FormMove
 public import CoreLean.WilsonLoop.Core.FormOperatorExtendByZero

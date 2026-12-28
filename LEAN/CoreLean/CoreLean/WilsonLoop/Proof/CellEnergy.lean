@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ActionFamily
 public import CoreLean.WilsonLoop.Core.CellEnergy
 public import CoreLean.WilsonLoop.Core.CellMoments
 public import CoreLean.WilsonLoop.Core.FamilyNearBounds
+public import CoreLean.WilsonLoop.Core.FluctuationFieldBound
 public import CoreLean.WilsonLoop.Core.PairSettingNumbers
 public import CoreLean.WilsonLoop.Core.PairSpaceNearTrivial
 public import CoreLean.WilsonLoop.Core.PartialCovariance
@@ -90,6 +91,11 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   data which are affine near the centre of the cell is
   `DensityConstants.exists_norm_partialForm_affine_le` (`Core/CellKernelForm.lean`,
   `Proof/CellKernel.lean`).  That the data `a_j Q_j(χ L^{F̂})` are affine there is not proved yet.
+* **The step "The fine field"**: the Core compares the minimal configuration with `χL^{F̂}` by (T3)
+  of the background triple.  Here the difference is, up to a gradient, the field `𝔊∂^*∂(χL^{F̂})` of
+  the fluctuation covariance at the trivial pair (`pairForm1_dStarD_fluctuation`,
+  `Core/FluctuationResponse.lean`), and Core `prop:divergence-operators` (iv) bounds it
+  (`exists_fluctuationCovariance_oneC_le_of_isFull`, `Core/FluctuationFieldBound.lean`).
 
 ## References
 
@@ -189,6 +195,11 @@ theorem exists_norm_cellEnergy_le [ConnectedSpace G.carrier] (hsimple : G.IsSimp
   have _ := @DensityConstants.exists_isRegular_subAction
   -- the steps "The kernel of the cell", "The moments" and "The data of the affine field"
   have _ := @DensityConstants.exists_norm_partialForm_affine_le
+  -- the step "The fine field"
+  have _ := @LandauOperatorsConstants.HoldsAt.fluctuationCovariance_dStarD_mem_lie
+  have _ := @LandauOperatorsConstants.HoldsAt.pairForm1_dStarD_fluctuation
+  have _ := @Qseq_retainedFluctuationCovariance
+  have _ := @exists_fluctuationCovariance_oneC_le_of_isFull
   sorry
 
 end WilsonLoop
