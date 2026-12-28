@@ -1825,6 +1825,7 @@ public import CoreLean.WilsonLoop.Core.ParameterFieldOnCubes
 public import CoreLean.WilsonLoop.Core.ParameterLocalisation
 public import CoreLean.WilsonLoop.Core.ParentGrid
 public import CoreLean.WilsonLoop.Core.PartialPolarisation
+public import CoreLean.WilsonLoop.Core.PartialTotal
 public import CoreLean.WilsonLoop.Core.PathFlatten
 public import CoreLean.WilsonLoop.Core.PeriodicSymbol
 public import CoreLean.WilsonLoop.Core.PhiBoxLayers
