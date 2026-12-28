@@ -194,6 +194,7 @@ public import CoreLean.WilsonLoop.Core.LargeFieldFactors
 public import CoreLean.WilsonLoop.Core.LastTestsExists
 public import CoreLean.WilsonLoop.Core.LastTestsSmall
 public import CoreLean.WilsonLoop.Core.LastTestsSupports
+public import CoreLean.WilsonLoop.Core.LayerBaseHistory
 public import CoreLean.WilsonLoop.Core.LayerConstantsBase
 public import CoreLean.WilsonLoop.Core.LayerGain
 public import CoreLean.WilsonLoop.Core.LayerLiftTrivial

@@ -1196,6 +1196,7 @@ public import CoreLean.WilsonLoop.Core.L1Dist
 public import CoreLean.WilsonLoop.Core.Label
 public import CoreLean.WilsonLoop.Core.LabelActionStationary
 public import CoreLean.WilsonLoop.Core.LabelBackground
+public import CoreLean.WilsonLoop.Core.LabelBackgroundCritical
 public import CoreLean.WilsonLoop.Core.LabelBackgroundLocality
 public import CoreLean.WilsonLoop.Core.LabelBlocks
 public import CoreLean.WilsonLoop.Core.LabelBoundaryCovariance
@@ -1330,6 +1331,7 @@ public import CoreLean.WilsonLoop.Core.LatticeSymmLinearPart
 public import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
 public import CoreLean.WilsonLoop.Core.LatticeTransport
 public import CoreLean.WilsonLoop.Core.LayerBase
+public import CoreLean.WilsonLoop.Core.LayerBaseHistory
 public import CoreLean.WilsonLoop.Core.LayerBondBridge
 public import CoreLean.WilsonLoop.Core.LayerBondRows
 public import CoreLean.WilsonLoop.Core.LayerBondTransport

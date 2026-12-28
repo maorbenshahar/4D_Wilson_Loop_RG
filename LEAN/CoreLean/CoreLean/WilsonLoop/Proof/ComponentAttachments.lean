@@ -867,6 +867,11 @@ theorem componentAttachments : True := by
   have _ := @MinimiserConstants.IsLayerConstants.layer_base
   have _ := @MinimiserConstants.IsLayerConstants.layer_base_of_history
   have _ := @MinimiserConstants.IsLayerConstants.layer_representative
+  -- lem:layer-base, last statement, with no hypothesis on the background: the background of a label
+  -- is critical and in the axial gauge, by prop:history-regular(i).
+  have _ := @HistoryNumbers.HistoryRegular.isCritical_backgroundField
+  have _ := @HistoryNumbers.HistoryRegular.isAxialGauge_backgroundField
+  have _ := @MinimiserConstants.IsLayerConstants.layer_base_of_historyRegular
   trivial
 
 end CoreLean.WilsonLoop
