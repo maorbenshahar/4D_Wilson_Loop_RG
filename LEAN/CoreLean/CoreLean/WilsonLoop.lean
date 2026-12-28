@@ -1921,6 +1921,7 @@ public import CoreLean.WilsonLoop.Core.RLabelFirstClassTest
 public import CoreLean.WilsonLoop.Core.RLabelVariables
 public import CoreLean.WilsonLoop.Core.ROperation
 public import CoreLean.WilsonLoop.Core.ROperationDensity
+public import CoreLean.WilsonLoop.Core.ROperationIntegrandContinuity
 public import CoreLean.WilsonLoop.Core.ROperationLift
 public import CoreLean.WilsonLoop.Core.ROperationMean
 public import CoreLean.WilsonLoop.Core.ROperationOrder
@@ -2448,6 +2449,7 @@ public import CoreLean.WilsonLoop.Core.TopQuadraticForm
 public import CoreLean.WilsonLoop.Core.TopQuadraticVertices
 public import CoreLean.WilsonLoop.Core.TopTaylorLine
 public import CoreLean.WilsonLoop.Core.TopTermBounds
+public import CoreLean.WilsonLoop.Core.TopTestContinuity
 public import CoreLean.WilsonLoop.Core.TopTransverseMinimiser
 public import CoreLean.WilsonLoop.Core.TopVertexBounds
 public import CoreLean.WilsonLoop.Core.TopVertexBoundsSum
@@ -3789,6 +3791,7 @@ public import CoreLean.WilsonLoop.Proof.Observable
 public import CoreLean.WilsonLoop.Proof.ObservableCast
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
+public import CoreLean.WilsonLoop.Proof.OldFieldIntegrand
 public import CoreLean.WilsonLoop.Proof.OldOccurrences
 public import CoreLean.WilsonLoop.Proof.OperationData
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
