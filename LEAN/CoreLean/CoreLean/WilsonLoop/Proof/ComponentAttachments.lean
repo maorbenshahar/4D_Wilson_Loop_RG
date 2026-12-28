@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.WilsonPartComplexSmall
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 
@@ -436,9 +437,11 @@ theorem componentAttachments : True := by
   have _ := @AdmissibleConstants.exists_wilsonTermsBound_le
   -- the bound (P2) of its proof, which the proof here does not use
   have _ := @norm_fderiv_actionTerm_expMul_le_of_small
-  -- prop:wilson-local-complex, for prop:component-integral-complex, and the size of its bound `η_c`
-  have _ := @HasSupportMovedMinimiser.exists_norm_localWilsonFamily_sub_le
-  have _ := @AdmissibleConstants.exists_wilsonComplexBound_le
+  -- prop:component-integral-complex(i), the change of the Wilson part from the real point
+  -- by prop:wilson-local-complex and lem:wilson-tail-complex
+  have _ := @eventually_exists_norm_wilsonPart_sub_le
+  -- and the bound on the real part at the complex pair, using prop:lumped-real
+  have _ := @eventually_exists_re_wilsonPart_le_of_isWilsonPairOver
   -- lem:wilson-configurations, for the numbers of the construction
   have _ := @MinimiserConstants.eventually_exists_hasSupportMovedMinimiser_isWilsonMoveConstants
   -- the centres of its hypotheses exist

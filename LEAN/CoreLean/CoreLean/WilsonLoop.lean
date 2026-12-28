@@ -2714,6 +2714,7 @@ public import CoreLean.WilsonLoop.Core.WilsonLocalComplexReal
 public import CoreLean.WilsonLoop.Core.WilsonLocalComplexRows
 public import CoreLean.WilsonLoop.Core.WilsonLocalComplexStationary
 public import CoreLean.WilsonLoop.Core.WilsonPart
+public import CoreLean.WilsonLoop.Core.WilsonPartComplexSmall
 public import CoreLean.WilsonLoop.Core.WilsonPartFields
 public import CoreLean.WilsonLoop.Core.WilsonPartLocality
 public import CoreLean.WilsonLoop.Core.WilsonPartMoves
