@@ -724,6 +724,7 @@ public import CoreLean.WilsonLoop.Core.CurrentWindowLimit
 public import CoreLean.WilsonLoop.Core.CurvaturePairing
 public import CoreLean.WilsonLoop.Core.CutSequence
 public import CoreLean.WilsonLoop.Core.CutSource
+public import CoreLean.WilsonLoop.Core.CutSourceDecay
 public import CoreLean.WilsonLoop.Core.CutSourceForms
 public import CoreLean.WilsonLoop.Core.CutSourceLiftPart
 public import CoreLean.WilsonLoop.Core.CutSourceRegion

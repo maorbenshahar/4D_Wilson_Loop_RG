@@ -699,6 +699,9 @@ theorem componentAttachments : True := by
   have _ := @Label.chainCutoff_mem_Icc
   have _ := @Label.exists_le_eMc_abs_chainCutoff_sub_le
   have _ := @Label.exists_isCutSourceData_isSourceFrame_one
+  -- The lemma, with one constant C₃₉: under its suppositions, and at the pair 𝒫₂.
+  have _ := @Label.exists_decaysFrom_cubeForce_pairSource
+  have _ := @Label.exists_decaysFrom_cubeForce_smoothPairSource
   trivial
 
 end CoreLean.WilsonLoop
