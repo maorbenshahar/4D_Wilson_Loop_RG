@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.CubeFieldLocality
 public import CoreLean.WilsonLoop.Core.LabelTermSets
 public import CoreLean.WilsonLoop.Core.LeftBehind
 public import CoreLean.WilsonLoop.Core.LeftBehindAssembly
@@ -427,6 +428,10 @@ theorem componentAttachments : True := by
   have _ := @TermAction.termSites_subset_readingSet.{0}
   have _ := @TermAction.enlarge_cubeOf_subset_readingSet.{0}
   have _ := @TermAction.isConn_termDomain.{0}
+  -- a field of the chain reads its parameters, its frame and its data on the components of its
+  -- cubes (prop:parameter-field(iv), lem:term-pieces(ii))
+  have _ := @DomainSeq.paramCubeField_apply_eq_of_component
+  have _ := @DomainSeq.paramCubeSourceField_apply_eq_of_component
   -- the terms which the components leave behind, assembled from the values of the terms, add up to
   -- the difference of the exponents (def:left-behind, prop:r-local-terms(i))
   have _ := @Label.AreSmallOld.disjoint_bodyCubes
