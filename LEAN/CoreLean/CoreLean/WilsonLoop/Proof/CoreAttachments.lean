@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BaseSmooth
+public import CoreLean.WilsonLoop.Core.FrameBase
 public import CoreLean.WilsonLoop.Core.LayerBase
 public import CoreLean.WilsonLoop.Core.ReferenceBases
 public import CoreLean.WilsonLoop.Core.RegularRepresentative
@@ -456,6 +457,13 @@ theorem coreAttachments : True := by
   -- lem:reference-field(ii): the moved minimisers `e^{ia₀𝓗(𝔟_B)}U` are bases, the input
   -- `HasReferenceBases` of the two lemmas above.
   have _ := @MinimiserConstants.exists_hasReferenceBases
+  -- lem:frame-base(i) and the second statement of (iii): the configuration of a link as a base of a
+  -- finer setting, for a chain which is formed over it
+  have _ := @IsBase.of_isFiner
+  have _ := @LocalisedSetting.IsFiner.isBaseBoundAt
+  have _ := @LocalisedSetting.IsCollarFlow.exists_isBaseBoundAt
+  have _ := @DomainSeq.isFiner_localisedSetting
+  have _ := @MinimiserConstants.IsMinimalOrbit.isReferenceCentre_of_isFiner
   -- prop:chain-identities: the hypotheses (H1)-(H3), under which the members are minimal
   -- configurations of their data, and part (iii): off `Λ_𝒳` the averages `𝖵^Λ_𝒴` of `U_{n,Λ}` are
   -- the data `𝖵^c`, so that `B_1` vanishes there
