@@ -864,6 +864,8 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.isSourceMajorant_firstSetting
   have _ := @Label.AreSmallOld.isSourceMajorant_secondSetting
   have _ := @Label.AreSmallOld.isSourceMajorant_thirdSetting
+  -- lem:kept-anchors(ii), the bound: ‖k₁(y)^{±1} − 1‖ ≤ K_a 𝔫₁(y).
+  have _ := @Label.AreSmallOld.anchorBound_thirdGauge
   trivial
 
 end CoreLean.WilsonLoop
