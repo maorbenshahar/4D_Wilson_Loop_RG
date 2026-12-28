@@ -893,6 +893,7 @@ public import CoreLean.WilsonLoop.Core.FieldAverageLinear
 public import CoreLean.WilsonLoop.Core.FieldAverageLocality
 public import CoreLean.WilsonLoop.Core.FieldBallVolume
 public import CoreLean.WilsonLoop.Core.FieldComplexification
+public import CoreLean.WilsonLoop.Core.FieldForm
 public import CoreLean.WilsonLoop.Core.FieldNearBounds
 public import CoreLean.WilsonLoop.Core.FieldSize
 public import CoreLean.WilsonLoop.Core.FieldTermDerivatives

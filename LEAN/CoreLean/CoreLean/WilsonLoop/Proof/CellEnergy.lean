@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Core.CellMoments
 public import CoreLean.WilsonLoop.Core.ChartTangent
 public import CoreLean.WilsonLoop.Core.CutAffineField
 public import CoreLean.WilsonLoop.Core.FamilyNearBounds
+public import CoreLean.WilsonLoop.Core.FieldForm
 public import CoreLean.WilsonLoop.Core.FieldTermDerivatives
 public import CoreLean.WilsonLoop.Core.FluctuationField
 public import CoreLean.WilsonLoop.Core.PairSettingNumbers
@@ -82,9 +83,21 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   (`RegularFamily.IsRegular.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi`).
 * **The counterterm** is a part of the family.  The functions `β_j A(h_z, ·)` form a family of
   regular terms on the smaller spaces with `√N α₀ ≤ ½`, and so does the family of the lemma less its
-  counterterm, with a multiple of `E₀` as its bound, since `|β_j| ≤ C E₀` by `prop:polarisation`(i)
-  (`DensityConstants.exists_isRegular_subAction`); the sum of the cell is the sum of the terms of
-  this family (`RegularFamily.cellSum_siteBox_eq_sum_sumIn`).
+  counterterm, with a multiple of `E₀` as its bound (`DensityConstants.exists_isRegular_subAction`,
+  where `RegularFamily.IsRegular.mono` passes to the smaller spaces).  Here `|β_j| ≤ C E₀`, since
+  `|β(𝐄)| ≤ C_β E₀` by `prop:polarisation`(i) (`DensityConstants.exists_norm_familyCoeff_le`) and
+  `β_j` differs from `β(𝐄)` by at most `K₉ E₀` (`DensityConstants.IsRefCoeff.abs_le`).  The property
+  (Perm) about the centre of the cell holds for the counterterm on every torus: its only domain at a
+  base point is the block of `3⁴` cubes about it, and the `h_z` are covariant
+  (`CubeGrid.hat_site`).  For `𝐄` the clauses (v) and (vi) of `def:regular-terms` give it only for
+  the domains which fit in half the torus, hence the restriction to `Q_c`.  The sum of the cell is
+  the sum of the terms of the family less its counterterm on a torus of at least eight cubes of
+  `π_j` in each direction (`RegularFamily.cellSum_siteBox_eq_sum_sumIn`); the hypothesis
+  `32 M a_k ≤ ℓ_r ≤ ℓ_𝕋` gives this.
+* **The small tori.**  Where the steps ask that `N` is at least a number which depends on the
+  constants only (`exists_fluctuationField`, `Core/CutAffineField.lean`), the smaller tori are left
+  to `C_e`: there `𝔈_□(F̂)` is to be bounded by a multiple of `E₀ a_j⁴ |F̂|²` directly, with a
+  number which depends on the bound of `N`.
 * **The step "The moments"** of the proof is `IsCellKernel.norm_pairMoment_le`
   (`Core/TwoPointMoments.lean`).  That the second moments of the family less its counterterm vanish
   up to an error is `DensityConstants.exists_norm_polarisationMoment_subAction_le`
@@ -104,7 +117,9 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   configurations at the averages of `χL^{F̂}` is `χL^{F̂} − 𝔊∂^*∂(χL^{F̂})`, up to a gradient
   (`DomainSeq.exists_fderiv_zoneHK_zoneField_eq`, `Core/ChartTangent.lean`).  The terms, as
   functions of the fine field, have no first derivative at `0`, their second derivative vanishes on
-  the gradients, and Cauchy's estimate bounds it (`Core/FieldTermDerivatives.lean`).
+  the gradients, and Cauchy's estimate bounds it (`Core/FieldTermDerivatives.lean`).  So `𝔈_□(F̂)`
+  and the polarisation of the part of the cell are the values of one bilinear form `fieldForm` at
+  `L^{F̂}` and at the derivative of the minimal configurations (`Core/FieldForm.lean`).
 
 ## References
 
@@ -211,9 +226,10 @@ theorem exists_norm_cellEnergy_le [ConnectedSpace G.carrier] (hsimple : G.IsSimp
   -- the step "The fine field"
   have _ := @exists_fluctuationField
   have _ := @DomainSeq.exists_fderiv_zoneHK_zoneField_eq
-  have _ := @HasFieldBounds.fderiv_fieldTerm_zero
-  have _ := @HasFieldBounds.iteratedFDeriv_two_fieldTerm_gradient
-  have _ := @HasFieldBounds.norm_iteratedFDeriv_two_fieldTerm_le
+  have _ := @RegularFamily.cellEnergy_eq_fieldForm
+  have _ := @HasFieldBounds.partialForm_eq_fieldForm
+  have _ := @HasFieldBounds.fieldForm_add_gradient
+  have _ := @HasFieldBounds.norm_fieldForm_sub_le
   sorry
 
 end WilsonLoop

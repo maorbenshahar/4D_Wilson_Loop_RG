@@ -139,6 +139,35 @@ end CubeSystem
 
 /-! ### A part of the sum at the configurations of a chart -/
 
+omit [NeZero N] in
+/-- **A part of the sum of a family at a configuration is that of upstream's terms** (Core
+`eq:regular-sum`): the sum over the points of `T^{(j+1)}` in `T` of the terms of the domains in `Λ`
+at the pair of `U` and its current. -/
+theorem RegularFamily.sum_toTermFamily_restrictPair (hG : G.LieInput)
+    (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)) (Λ T : Finset (Site C.size))
+    (U : Config N C.size) :
+    ∑ y, ∑ X ∈ C.cellDomains hj Λ T y, E.toTermFamily X (restrictPair C.seqDom X
+        (U.cast C.size_eq_N0) (current (PairConcrete.aC C.seqDom) hG (U.cast C.size_eq_N0)))
+        (levelPoint C.seqDom (j + 1) y) =
+      ∑ z ∈ (C.cells (j + 1) hj).pointsIn T, E.sumIn (C.spacing 0 : ℂ) hG Λ U z := by
+  classical
+  have key : ∀ y, ∑ X ∈ C.cellDomains hj Λ T y, E.toTermFamily X (restrictPair C.seqDom X
+        (U.cast C.size_eq_N0) (current (PairConcrete.aC C.seqDom) hG (U.cast C.size_eq_N0)))
+        (levelPoint C.seqDom (j + 1) y) =
+        if C.levelCellEquiv hj y ∈ (C.cells (j + 1) hj).pointsIn T then
+          E.sumIn (C.spacing 0 : ℂ) hG Λ U (C.levelCellEquiv hj y) else 0 := fun y ↦ by
+    split_ifs with hy
+    · rw [CubeSystem.cellDomains, ite_eq_left hy, Finset.sum_image fun _ _ _ _ h ↦
+        CubeSystem.domainSet_injective h, sumIn]
+      refine Finset.sum_congr rfl fun F hF ↦ ?_
+      rw [CubeSystem.levelPoint_eq_emb_centre (hj := hj)]
+      refine (E.toTermFamily_apply (Finset.mem_filter.1 hF).1 _ _).trans ?_
+      exact congrArg (E F · _) (C.pairOnEquiv_symm_restrictPair hG _ U)
+    · rw [CubeSystem.cellDomains_eq_empty hy, Finset.sum_empty]
+  refine (Finset.sum_congr rfl fun y _ ↦ key y).trans ?_
+  rw [(C.levelCellEquiv hj).sum_comp fun z ↦ if z ∈ (C.cells (j + 1) hj).pointsIn T then
+    E.sumIn (C.spacing 0 : ℂ) hG Λ U z else 0, Finset.sum_ite_mem, Finset.univ_inter]
+
 /-- **A part of the sum of a family at the configurations of a chart is that of upstream's terms**
 (Core `lem:cell-energy`, "The kernel of the cell"): the sum over the points of `T^{(j+1)}` in `S` of
 the terms of the domains in `Λ` at the configuration `e^{ia₀ℋ(B)}` of the chart is `partialPhi`. -/
@@ -149,26 +178,8 @@ theorem RegularFamily.partialPhi_toTermFamily {hG : G.LieInput} {Q : PairSetting
     partialPhi C.seqDom c E.toTermFamily (C.cellDomains hj Λ S) B =
       ∑ z ∈ (C.cells (j + 1) hj).pointsIn S, E.sumIn (C.spacing 0 : ℂ) hG Λ
         ((zoneE c (dataL hG _ B)).cast C.size_eq_N0.symm) z := by
-  classical
-  have key : ∀ y, ∑ X ∈ C.cellDomains hj Λ S y,
-      nearTerm c E.toTermFamily X (levelPoint C.seqDom (j + 1) y) B =
-        if C.levelCellEquiv hj y ∈ (C.cells (j + 1) hj).pointsIn S then
-          E.sumIn (C.spacing 0 : ℂ) hG Λ ((zoneE c (dataL hG _ B)).cast C.size_eq_N0.symm)
-            (C.levelCellEquiv hj y) else 0 := fun y ↦ by
-    split_ifs with hy
-    · rw [CubeSystem.cellDomains, ite_eq_left hy, Finset.sum_image fun _ _ _ _ h ↦
-        CubeSystem.domainSet_injective h, sumIn]
-      refine Finset.sum_congr rfl fun F hF ↦ ?_
-      rw [CubeSystem.levelPoint_eq_emb_centre (hj := hj)]
-      refine (E.toTermFamily_apply (Finset.mem_filter.1 hF).1 _ _).trans ?_
-      refine congrArg (E F · _) ?_
-      rw [← C.pairOnEquiv_symm_restrictPair hG, Config.cast_cast, Config.cast_rfl]
-      rfl
-    · rw [CubeSystem.cellDomains_eq_empty hy, Finset.sum_empty]
-  refine (Finset.sum_congr rfl fun y _ ↦ key y).trans ?_
-  rw [(C.levelCellEquiv hj).sum_comp fun z ↦ if z ∈ (C.cells (j + 1) hj).pointsIn S then
-    E.sumIn (C.spacing 0 : ℂ) hG Λ ((zoneE c (dataL hG _ B)).cast C.size_eq_N0.symm) z else 0,
-    Finset.sum_ite_mem, Finset.univ_inter]
+  rw [← E.sum_toTermFamily_restrictPair, Config.cast_cast, Config.cast_rfl]
+  rfl
 
 omit [NeZero N] in
 /-- **The sum of a family over the domains of a point is invariant under the gauge transformations
