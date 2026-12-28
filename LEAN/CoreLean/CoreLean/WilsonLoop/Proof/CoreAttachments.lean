@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.FinerSmoothPair
 public import CoreLean.WilsonLoop.Core.FinerMoves
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
 
@@ -591,6 +592,8 @@ theorem coreAttachments : True := by
   -- prop:finer-moves supplies the derivative estimate along the cut-off field
   -- in prop:r-constituents.
   have _ := @TrivTerm.finer_moves_affine.{0, 0}
+  -- The second family of prop:lower-scale-chain at a smooth pair on a cube.
+  have _ := @TrivTerm.finer_smooth_pair.{0}
   -- the chain at a pair, the component integral and the real points of the pairs
   have _ := componentAttachments
   trivial
