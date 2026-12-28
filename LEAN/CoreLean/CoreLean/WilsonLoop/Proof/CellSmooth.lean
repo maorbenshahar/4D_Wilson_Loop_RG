@@ -1,19 +1,19 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoxShellWeight
+public import CoreLean.WilsonLoop.Core.CellAction
 public import CoreLean.WilsonLoop.Core.CellAffine
 public import CoreLean.WilsonLoop.Core.CellAffineBounds
 public import CoreLean.WilsonLoop.Core.CellAffineCurrent
+public import CoreLean.WilsonLoop.Core.CellAssembly
 public import CoreLean.WilsonLoop.Core.CellChart
 public import CoreLean.WilsonLoop.Core.CellDirections
 public import CoreLean.WilsonLoop.Core.CellChartValue
-public import CoreLean.WilsonLoop.Core.CellAction
-public import CoreLean.WilsonLoop.Core.CellOmitted
-public import CoreLean.WilsonLoop.Core.CellAssembly
 public import CoreLean.WilsonLoop.Core.CellCrossTerms
 public import CoreLean.WilsonLoop.Core.CellEnergyPolarisation
 public import CoreLean.WilsonLoop.Core.CellGaugeContinuation
 public import CoreLean.WilsonLoop.Core.CellNear
+public import CoreLean.WilsonLoop.Core.CellOmitted
 public import CoreLean.WilsonLoop.Core.CellWard
 public import CoreLean.WilsonLoop.Core.DomainSum
 public import CoreLean.WilsonLoop.Core.LinearSizeDiameter
@@ -23,6 +23,7 @@ public import CoreLean.WilsonLoop.Core.SpacingsWeightedDistance
 public import CoreLean.WilsonLoop.Core.WeightedActionCongr
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
 public import CoreLean.WilsonLoop.Proof.CellEnergy
+public import CoreLean.WilsonLoop.Proof.FamilyCoefficientBound
 
 /-!
 # The near sum of a cell at a smooth pair — Core `lem:cell-smooth`
@@ -38,7 +39,7 @@ public import CoreLean.WilsonLoop.Proof.CellEnergy
 * `exists_norm_nearCellSum_le` states Core `lem:cell-smooth` for the families of
   `exists_norm_cellEnergy_le`. The proof reduces it to the comparison with real affine
   energies and per-domain errors in "The quadratic part".
-  The open step is `hasNearCellComparison`.
+  `hasNearCellComparison` proves the comparison before either sum.
 * `exists_mem_pairSpace_of_isSmoothPairRep` proves membership on the box.
 * `RegularFamily.IsRegular.norm_sub_quadratic_le` bounds the Taylor remainder on a line
   in equivariant coordinates. The coordinates must map the line into the term's domain.
@@ -310,37 +311,58 @@ theorem hasNearCellComparison (hsimple : G.IsSimple) {L : ℕ}
     (hβd : βd ≤ P₀.βb) (Br : ℝ) (mc eM : ℕ) {α₀ α₁ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
     (hκ : polarisationKappa ≤ κ) (K₉ : ℝ) :
     HasNearCellComparison P₀ βd Br mc eM α₀ α₁ κ K₉ := by
-  -- The linear gauge must give a small quadruple with an affine part independent of X.
-  -- Apply the disc and Taylor bounds there, remove gradients by the Ward identity and
-  -- compare with the affine current. The residual R must also cover the omitted domains.
-  have _ := @cellGauge_radius
-  have _ := @IsSmoothPairRep.expU_cellGaugeForm
-  have _ := @IsSmoothPairRep.norm_cellGaugeForm_le
-  have _ := @IsSmoothPairRep.norm_grad_cellGaugeForm_le
-  have _ := @IsSmoothPairRep.cellGauge_second
-  have _ := @cellAffine_eq
-  have _ := @IsSmoothPairRep.norm_cellAffine_le
-  have _ := @IsSmoothPairRep.cellAffine_remainder
-  have _ := @exists_cellTaylorAt
-  have _ := @cell_radius_le
-  have _ := @cellBox_subset_quarter
-  have _ := @RegularFamily.IsRegular.norm_pairTerm_sub_affine_le (V := ℂ × ℂ × ℂ)
-  have _ := @RegularFamily.IsRegular.iteratedDeriv_affine_eq
-  have _ := @cell_cross_terms_le
-  have _ := @cell_omitted_factor_le
-  have _ := @IsSmoothPairRep.exists_real_cellCurvatures
-  have _ := @CubeGrid.weightedAction_cellBox_gauge
-  have _ := @exists_mem_pairSpace_line
-  have _ (ι : Type) := @RegularFamily.IsRegular.norm_sub_quadratic_le (ι := ι)
-  have _ := @exists_isCellRadius
-  have _ := @RegularFamily.IsRegular.norm_pairTerm_sub_le_of_cellSize
-  have _ := @IsSmoothPairRep.exists_cellDirections
-  have _ := @RegularFamily.IsRegular.norm_cellReading_sub_jet_le
-  have _ := @CellTaylorAt.action
-  have _ := @RegularFamily.IsRegular.half_cellEnergy_eq
-  have _ := @RegularFamily.IsRegular.norm_cellJet_omitted_le
-  have _ := @CellTaylorAt.exists_cellResidual
-  sorry
+  have hl : 28 ≤ L := by omega
+  obtain ⟨Cβ, hCβ, hcoeff⟩ :=
+    DensityConstants.exists_norm_familyCoeff_le hl hP₀ eM hα₀ hα₁
+  let D := Cβ + |K₉|
+  have hD : 0 ≤ D := by unfold D; positivity
+  -- A common space for the family and the action.
+  have hN : 0 < Real.sqrt N := Real.sqrt_pos.mpr (Nat.cast_pos.mpr (NeZero.pos N))
+  let α := min α₀ (1 / 2 / Real.sqrt N)
+  have hα : 0 < α := lt_min hα₀ (by positivity)
+  have hα' : Real.sqrt N * α ≤ 1 / 2 :=
+    (mul_le_mul_of_nonneg_left (min_le_right _ _) hN.le).trans_eq (mul_div_cancel₀ _ hN.ne')
+  obtain ⟨δ, hδ, hmem⟩ := exists_isCellRadius hl hP₀ hα hα₁
+  obtain ⟨cD, hcD, hcD', K, hK, hTaylor⟩ := exists_cellTaylorAt hL hP₀ hα hα₁
+  let B := K + cellOmittedConst L δ + K * D * 24
+  refine ⟨cD, hcD, fun β' hβ' ↦ ⟨max B 65664, by positivity, ?_⟩⟩
+  rintro C rfl e c hc P hP j hj E E₀ hE _ ℓr β hr hrT hβ m hm hmR t ht hmt b q u A F H
+  have hE₀ := hE.nonneg fun _ ↦ ⟨_, PairOn.trivial_mem_pairSpace hα₀.le hα₁.le hα₀.le⟩
+  have hβd' : P.βd ≤ P₀.βb := hP.βd_eq.le.trans hβd
+  have hcβ : |β| ≤ D * E₀ := hβ.abs_le (le_trans (by positivity) hr) hE₀
+    (hcoeff C rfl e c hc P hP.sameNumbers hβd' hj E (le_polarisationKappa.trans hκ) hE)
+  have hE' := hE.mono fun X ↦ pairSpace_mono (min_le_left α₀ (1 / 2 / Real.sqrt N)) le_rfl
+    (min_le_left α₀ (1 / 2 / Real.sqrt N))
+  rw [← hP.βd_eq] at hβ' H
+  have hT : CellTaylorAt hj P α α₁ K b (C.L ^ (m - 1) / 8) q u A ((C.L : ℝ) ^ m)⁻¹ β' :=
+    hTaylor C rfl P hP.sameNumbers hj hm (hmR.trans hrT) t ht hmt β' hβ' b q u A F H hsimple
+  let π := C.pi (j + 1) hj
+  let cut := C.L ^ (m - 1) / 8
+  have hh : ((C.L : ℝ) ^ m)⁻¹ ∈ Set.Ioc (0 : ℝ) 1 := by
+    have hl' : 1 ≤ (C.L : ℝ) := by exact_mod_cast C.L_pos
+    exact ⟨by positivity, inv_le_one_of_one_le₀ (one_le_pow₀ hl')⟩
+  obtain ⟨hr', hR, -, he, hs⟩ := cellGauge_radius hj hL hm hmR hrT ht.1.le (hmt.trans hcD')
+    (Nat.cast_nonneg cut) le_rfl (R := (cut + 2) * π.side) (by simp [π])
+  have ht' : t ∈ Set.Icc (0 : ℝ) 1 := ⟨ht.1.le, ht.2⟩
+  have hF := (cellAffine_mem P.setting.hG hr' (fun a ha ↦
+    H.cellGaugeForm_mem P.setting.hG hr' hh.1.le ht.1.le he hs ha) (C.spacing 0)).2.2
+  obtain ⟨R, -, hR', hsum⟩ := hT.exists_cellResidual hE' hsimple hl hP₀ hP.sameNumbers hα hα₁
+    hα' hδ (hmem P rfl hP.sameNumbers hj) hE₀ hK hD hcβ (by omega) (by omega) ht
+    (hβ'.2.trans P.βd_lt_one.le) (cellBox_subset_quarter b hR) hF
+    (H.norm_cellCurvature_le hr' hR hh ht' he hs)
+  obtain ⟨W, f, hw, ha, hf, hscale, hpol⟩ := H.exists_real_cellCurvatures hr' hR hh ht' he hs
+    hE hP₀ hP.sameNumbers hl hα₀ hα₁ β (siteBox (π.centre b) (C.size / 4)) (π.sites b)
+  refine ⟨π.centre b, CubeGrid.centre_mem_sites b, W, f, hw, ha, hf, ?_, R, ?_, ?_⟩
+  · exact hscale.trans ((mul_le_of_le_one_right (by positivity) ht.2).trans
+      (mul_le_mul_of_nonneg_right (le_max_right _ _) (sq_nonneg _)))
+  · intro z hz X hx hb
+    refine (hR' z hz X hx hb).trans ?_
+    gcongr
+    exact le_max_left _ _
+  · rw [← hsum]
+    refine (norm_le_norm_sub_add _ _).trans (add_le_add le_rfl ?_)
+    rw [norm_smul, norm_inv, show ‖(2 : ℂ)‖ = 2 by norm_num]
+    exact (mul_le_of_le_one_left (norm_nonneg _) (by norm_num)).trans hpol
 
 /-- Sum the errors of Core `lem:cell-smooth` over the domains and the points, and apply
 `lem:cell-energy` to the four real curvatures. -/
