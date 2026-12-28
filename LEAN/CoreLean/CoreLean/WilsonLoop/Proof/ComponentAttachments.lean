@@ -540,6 +540,9 @@ theorem componentAttachments : True := by
   -- so the hypotheses on the two minimal problems of the glued field hold at a real pair whose
   -- second configuration is a gauge field with small plaquettes
   have _ := @Label.AreSmallOld.exists_forall_isGluedNear_of_isRealMinimiser
+  -- and the constraint field of the body at the glued field is at most a multiple of the distance,
+  -- on the bonds of `𝖻_X^{∼1}`, for the data `𝖵^{(0)}[𝐔]` of the body
+  have _ := @Label.AreSmallOld.exists_bodyThirdFieldRows_chainGluedField_le
   have _ := @Label.AreSmallOld.isGluedNear_one
   have _ := @ArgumentNumbers.exists_chainFamilies_admitsSmallArguments
   have _ := @PairFrame.ofPairGauge_one

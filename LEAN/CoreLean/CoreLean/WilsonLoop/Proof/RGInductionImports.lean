@@ -284,6 +284,7 @@ public import CoreLean.WilsonLoop.Core.SupportBackgroundField
 public import CoreLean.WilsonLoop.Core.SurfaceForms
 public import CoreLean.WilsonLoop.Core.SurfaceMoveOfFrame
 public import CoreLean.WilsonLoop.Core.TermDataRegular
+public import CoreLean.WilsonLoop.Core.ThirdConstraintAtPair
 public import CoreLean.WilsonLoop.Core.ThirdConstraintClose
 public import CoreLean.WilsonLoop.Core.ThirdLinkBase
 public import CoreLean.WilsonLoop.Core.ThirdLinkGauged
