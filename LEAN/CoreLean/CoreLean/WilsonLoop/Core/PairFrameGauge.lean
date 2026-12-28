@@ -23,6 +23,8 @@ frames if they hold in one.
 * `DomainSeq.isCubeFieldDefined_withGauge`: the conditions of `prop:parameter-field` do not read the
   transformation.
 * `PairFrame.pairConfig_ofPairGauge`, `PairFrame.pairEntry_ofPairGauge`: it is a frame of `(𝐔, 𝐉)`.
+* `PairFrame.ofPairGauge_current`: for a gauge field with its current it is the frame of a gauge
+  transform of the field.
 * `ArgumentNumbers.Supplies.isCubeFieldDefined_ofPairGauge`: the fields with parameters are defined
   in the frame of a regular gauge field with its current, for every real `k`.
 
@@ -91,6 +93,18 @@ theorem pairEntry_ofPairGauge [NeZero m] (a : ℂ) : (ofPairGauge U J k).pairEnt
 
 end PairFrame
 
+/-- **The frame of a gauge field `V` with its current and the transformation `k ∈ G`** (Core,
+`def:chain-entries`(i), `eq:current-covariance`) has the quadruple of the gauge field `V^{k⁻¹}` with
+its current: `Ad_{k⁻¹}J(V) = J(V^{k⁻¹})`. -/
+theorem PairFrame.ofPairGauge_current [NeZero N] {m : ℕ} [NeZero m] {G : GaugeGroup N} (a : ℂ)
+    (hG : G.LieInput) (V : GField G m) (k : Site m → G.carrier) :
+    PairFrame.ofPairGauge V.toConfig (current a hG V.toConfig) (fun x ↦ k x) =
+      (PairFrame.ofPair (V.gauge k⁻¹).toConfig
+        (current a hG (V.gauge k⁻¹).toConfig)).withGauge fun x ↦ k x := by
+  rw [GField.toConfig_gauge, current_gauge_of_mem_carrier a hG V.toConfig
+    (u := fun x ↦ ((k⁻¹ : Site m → G.carrier) x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) fun x ↦ (k⁻¹ x).2]
+  rfl
+
 /-- **The conditions of `prop:parameter-field` do not read the transformation of the frame** (Core
 `prop:parameter-field`): they are on the quadruple `(W, K, ψ, p)`. -/
 theorem DomainSeq.IsCubeFieldDefined.isCubeFieldDefined_update_gauge [NeZero N]
@@ -132,14 +146,8 @@ theorem ArgumentNumbers.Supplies.isCubeFieldDefined_ofPairGauge [NeZero N] {G : 
     (k : Site C.size → G.carrier) :
     (D.reblock w hw).IsCubeFieldDefined E A₀ s
       (.ofPairGauge V.toConfig (current (C.spacing 0 : ℂ) hG V.toConfig) fun x ↦ k x) B := by
-  have h := DomainSeq.isCubeFieldDefined_withGauge
-    (k := fun x ↦ (k x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) |>.2
-      (hK.isCubeFieldDefined_ofPair hen hE heM hs hA₀ hBW (V := V.gauge k⁻¹)
-        (gauge_mem_regularFields hV k⁻¹))
-  have hJ := current_gauge_of_mem_carrier (C.spacing 0 : ℂ) hG V.toConfig
-    (u := fun x ↦ ((k⁻¹ : Site C.size → G.carrier) x : (Matrix (Fin N) (Fin N) ℂ)ˣ))
-      fun x ↦ (k⁻¹ x).2
-  rw [PairFrame.ofPair, GField.toConfig_gauge, hJ] at h
-  exact h
+  rw [PairFrame.ofPairGauge_current]
+  exact DomainSeq.isCubeFieldDefined_withGauge.2
+    (hK.isCubeFieldDefined_ofPair hen hE heM hs hA₀ hBW (gauge_mem_regularFields hV k⁻¹))
 
 end CoreLean.WilsonLoop

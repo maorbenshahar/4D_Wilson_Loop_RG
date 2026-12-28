@@ -690,6 +690,13 @@ theorem componentAttachments : True := by
   have _ := @Label.exists_isCutSourceData_isSourceFrame_one
   -- The estimate ‖Q^{pl}𝓛⁰ - 1‖ ≤ Cr(t/R)² of the lift at one scale.
   have _ := @RelativeAverage.exists_norm_faceMean_sub_le_of_isNearConstantOn
+  -- The second link at a real pair: 𝐇₂ is the function at the pair of its frame, and
+  -- lem:boundary-field-second holds for it.
+  have _ := @PairFrame.ofPairGauge_current
+  have _ := @DomainSeq.paramCubeField_mem_lieC
+  have _ := @LocalisedSetting.DecaysNearBoundary.unitNormOn_boundarySites_le
+  have _ := @Label.AreSmallOld.secondField_ofPairGauge_eq
+  have _ := @Label.AreSmallOld.exists_secondField_ofPair_decaysNearBoundary
   trivial
 
 end CoreLean.WilsonLoop

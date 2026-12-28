@@ -2029,6 +2029,7 @@ public import CoreLean.WilsonLoop.Core.SecondConfigReal
 public import CoreLean.WilsonLoop.Core.SecondConstraintBound
 public import CoreLean.WilsonLoop.Core.SecondDiffClass
 public import CoreLean.WilsonLoop.Core.SecondDiffClass.ContDiff
+public import CoreLean.WilsonLoop.Core.SecondFieldAtRealPair
 public import CoreLean.WilsonLoop.Core.SecondOrder
 public import CoreLean.WilsonLoop.Core.SecondOrderDilation
 public import CoreLean.WilsonLoop.Core.SecondOrderLocality

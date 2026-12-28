@@ -252,6 +252,7 @@ public import CoreLean.WilsonLoop.Core.RegularCentre
 public import CoreLean.WilsonLoop.Core.RegularFieldFrame
 public import CoreLean.WilsonLoop.Core.ResponseOperator
 public import CoreLean.WilsonLoop.Core.SecondConfigReal
+public import CoreLean.WilsonLoop.Core.SecondFieldAtRealPair
 public import CoreLean.WilsonLoop.Core.SecondPairExists
 public import CoreLean.WilsonLoop.Core.SecondPairFrame
 public import CoreLean.WilsonLoop.Core.SecondPairSourceFrame
