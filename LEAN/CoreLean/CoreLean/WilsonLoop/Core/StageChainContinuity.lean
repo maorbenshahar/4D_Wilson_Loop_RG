@@ -115,6 +115,21 @@ theorem IsStageNumbers.continuousOn_stageStepWeight_uncurry (hm : P.oldOrder n +
     (continuous_fst.prodMk he).continuousOn (Set.mapsTo_preimage _ _)).mono fun q hq ↦ ?_
   exact hq
 
+/-- **The map of a stage is continuous at a stage with room**, for `2 a_⋆ ≤ a^v_1` and thresholds
+`ε_i ≠ 0` (Core, `lem:stage-coordinates`(i)): the conclusion of
+`IsStageNumbers.continuousAt_stageMap` from the continuity on the domain of the coordinates, which
+is a neighbourhood of the point (`IsStageNumbers.eventually_mem_stageCoordinateDomain`). -/
+theorem IsStageNumbers.continuousAt_stageMap_of_le (hm : P.oldOrder n + m < n)
+    {V : Data G C.toScales}
+    {p : ((ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).coarse →
+        G.carrier) ×
+      ((ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).starBonds →
+        LieSpace 𝔫.cubeTest.hG)}
+    (hε : ∀ i ≤ n, 𝔫.ε i ≠ 0) (h : hX.StageRoom hL 𝔫 hm V p) :
+    ContinuousAt (fun q ↦ hX.stageMap hL 𝔫 m hm q.1 q.2) (V, p) :=
+  (hN.continuousOn_stageMap hc ha hX hL hm).continuousAt
+    (hN.eventually_mem_stageCoordinateDomain hc hX hL hm hε h)
+
 /-- **The composite of the stages is continuous in the data and the variables jointly** on its
 domain (Core, `thm:r-operation`(v), `lem:stage-coordinates`(iii)). -/
 theorem IsStageNumbers.continuousOn_stageChain_uncurry (hm : m ≤ n - P.oldOrder n) :
