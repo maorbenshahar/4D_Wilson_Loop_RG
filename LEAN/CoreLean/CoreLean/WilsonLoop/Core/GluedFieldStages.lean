@@ -84,7 +84,8 @@ theorem IsSmallOld.mem_layerBonds_stageLocalSeq_of_mem_treatedBox
   exact (DomainSeq.mem_layerBonds _).2 ⟨h.imp (fun h ↦ mem_inter.2 ⟨h, hsub hw₁⟩)
     fun h ↦ mem_inter.2 ⟨h, hsub hw₂⟩, fun h ↦ h₁ (mem_inter.1 h).1, fun h ↦ h₂ (mem_inter.1 h).1⟩
 
-/-- The bonds `𝐁₀` of the box are bonds on which the data of the last stage are given. -/
+/-- The bonds `𝐁₀` of the box are bonds on which the data of the last stage are given
+(Core, `def:label-data`(i), `def:box-fluctuation`(i)). -/
 theorem IsSmallOld.boxBonds_subset_stageDataBonds {X : Finset (C.pi n ℓ.ord_le).Idx}
     (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) (i : ℕ) (hi : i ≤ C.k) :
     hX.boxBonds hL i hi ⊆ hX.stageDataBonds hL 𝔫 P.depth i hi := fun _ hb ↦
@@ -269,7 +270,7 @@ theorem exists_bondDeviation_realLabelData_averages_chainGluedField_le [NeZero N
             ENNReal.ofReal (A * ((1 + Kd.B₆) * (K.B₃ * a + δ + ∑ m ∈ range P.depth, δB m))) := by
   obtain ⟨c₁, A₁, hc₁, hA₁, H₁⟩ :=
     exists_bondDeviation_realLabelData_averages_lastStage_le (N := N) hr hG L
-  obtain ⟨c₂, A₂, hc₂, hA₂, H₂⟩ := exists_bondDeviation_averages_chainGluedField_le hr hG L
+  obtain ⟨A₂, c₂, hA₂, hc₂, H₂⟩ := exists_bondDeviation_averages_chainGluedField_le hr hG L
   refine ⟨min c₁ c₂, A₁ + A₂, by positivity, by linarith, ?_⟩
   intro K Kd eMc C 𝔫 hS h𝔱 hKd hMc hBa n ℓ P 𝒳 h𝒳 X hX hL k hk V W F V₂ B F₂ a δ δB ha haK hδ hε
     hεB hW hreg hB hN i hi b hb hbI

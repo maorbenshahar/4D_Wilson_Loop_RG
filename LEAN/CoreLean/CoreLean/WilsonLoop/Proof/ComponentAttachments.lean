@@ -525,8 +525,10 @@ theorem componentAttachments : True := by
   have _ := @HasSupportMovedMinimiser.exists_isRealLabelStagesAt_of_isLayerPairRep
   -- the constraint field of the third field at a real pair (eq:third-constraint) is at most the
   -- distance of the data of the label from the averages of this gauge field
-  -- (lem:landau-constraint(ii)); what is left is this distance
+  -- (lem:landau-constraint(ii))
   have _ := @Label.exists_thirdFieldRows_le
+  -- Compare the last stage with the data on either side of the cut (def:chain-members(i)).
+  have _ := @Label.AreSmallOld.isLastStageNear_of_cutSide
   have _ := @Label.isNearAverages_one
   -- for this distance: in a component the last stage and the glued field have nearly the same
   -- averages on the layers of the label (lem:third-link-identity, prop:chain-regular)
@@ -541,8 +543,6 @@ theorem componentAttachments : True := by
   -- come from a field which is near the reference data of the box (def:label-data)
   have _ := @Label.AreSmallOld.exists_bondDeviation_realLabelData_averages_chainGluedField_le
   have _ := @Label.IsSmallOld.exists_stageData_of_lastStageData
-  -- at a real pair the data of all the stages are regular, and the reference data of the box are
-  -- near `1` below the scale `n` (lem:label-data-real(i), prop:box-pair(iv))
   -- so the hypotheses on the two minimal problems of the glued field hold at a real pair whose
   -- second configuration is a gauge field with small plaquettes
   have _ := @Label.AreSmallOld.exists_forall_isGluedNear_of_isRealMinimiser

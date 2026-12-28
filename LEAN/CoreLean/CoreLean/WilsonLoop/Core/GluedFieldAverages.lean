@@ -46,7 +46,7 @@ variable {N : ℕ} {G : GaugeGroup N} {C : CubeSystem} {n : ℕ} {ℓ : Label C 
   {W V F V₂ : Data G C.toScales} {a δ α₀ B₃ : ℝ} {E F₂ : GField G C.size}
 
 /-- **The averages of a minimal configuration near the last stage are `1` on the layers of the cut
-sequence in the collar** (Core, `lem:chain-sequences`(iii)): there its data are `1`. -/
+sequence in the collar** (Core, `def:chain-members`(i)): there its data are `1`. -/
 theorem IsLastStageNear.averages_eq_one (h : h𝒳.IsLastStageNear hX hL 𝔫 D Y W V a δ)
     (H : D.MinimiserUniquenessHyp 𝔫.cubeTest.hr Y 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (ha : a ≤ 𝔫.cubeTest.a₁v) {𝔱 : TransportRule G C.toScales}
@@ -148,9 +148,9 @@ theorem averages_chainGluedField_of_subset_chainOuterRegion {i : ℕ} (hi : i �
     (funext fun b ↦ h𝒳.chainGluedField_of_mem hL b.2) hi hb
 
 /-- **The averages of the glued field are `1` on the layers of the cut sequence in the collar**
-(Core, `lem:chain-sequences`(iii)): on either side of `∂𝒲₂` the data are `1`
+(Core, `def:chain-members`(i)): on either side of `∂𝒲₂` the data are `1`
 (`IsLastStageNear.averages_eq_one`), and the bonds across the surface are bonds of `T^{(0)}`, where
-the glued field is `1`. -/
+the glued field is `1` by `lem:chain-sequences`(iii). -/
 theorem IsGluedNear.averages_eq_one {k : ℕ} (hk : k ≤ 3)
     (h : h𝒳.IsGluedNear hX hL 𝔫 k W F V₂ F₂ a δ)
     (H₁ : (h𝒳.chainInnerSeq hL 𝔫.cubeTest.M₁ 𝔫.toBoundaryParams.eMc_le_eM).MinimiserUniquenessHyp
@@ -409,7 +409,7 @@ two minimal configurations (`exists_bondDeviation_averages_le_of_isLastStageNear
 `IsGluedNear.bondDeviation_averages_le_of_sides`.  `A` and `c` depend on `G`, `r_G` and `L` only. -/
 theorem exists_bondDeviation_averages_chainGluedField_le {r : ℝ} (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers}
+    ∃ A c : ℝ, 1 ≤ A ∧ 0 < c ∧ ∀ {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers}
       {eMc : ℕ} {C : CubeSystem} {𝔫 : StageNumbers C G}, 𝔫.MinimiserSetting K hr hG eMc →
       𝔫.UsesMeanTransports → HasSupportMovedMinimiser K hr hG Kd → L * K.R₂ * K.M₁ ≤ L ^ eMc →
       K.B₃ * K.a₁v ≤ c → ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams}
@@ -425,7 +425,7 @@ theorem exists_bondDeviation_averages_chainGluedField_le {r : ℝ} (hr : G.IsLog
           (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂) i) b ≤
             ENNReal.ofReal (A * ((1 + Kd.B₆) * (K.B₃ * a + δ))) := by
   obtain ⟨c, A, hc, hA, H⟩ := exists_bondDeviation_averages_le_of_isLastStageNear hr hG L
-  refine ⟨c, A, hc, hA, ?_⟩
+  refine ⟨A, c, hA, hc, ?_⟩
   intro K Kd eMc C 𝔫 hS h𝔱 hKd hMc hBa n ℓ P 𝒳 h𝒳 X hX hL k hk W F V₂ F₂ a δ ha hδ hε hN U hU i hi b
     hb hbI
   have hB₆ := Kd.B₆_nonneg

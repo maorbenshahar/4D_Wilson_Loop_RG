@@ -62,7 +62,8 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
 omit [NeZero N] [CompactSpace G.carrier] in
 include hX in
 /-- **A bond of `T^{(n)}` in a component with an end in `Λ_X` and no end in `𝒲₂` is a bond of
-`𝐁_0`** (Core, `def:box-fluctuation`(i)), if it is a bond of the layer `n` of the outer part. -/
+`𝐁_0`** (Core, `def:box-fluctuation`(i), `lem:chain-sequences`), if it is a bond of the
+layer `n` of the outer part. -/
 theorem mem_boxBonds_of_mem_layerBonds_outerSeq {b : Fin 4 × Site (C.cellNum n)}
     (hb : b ∈ outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].layerBonds n ℓ.ord_le)
     (hbX : b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X ∩
