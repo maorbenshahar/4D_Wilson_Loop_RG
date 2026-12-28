@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoxShellWeight
-public import CoreLean.WilsonLoop.Core.CellGauge
+public import CoreLean.WilsonLoop.Core.CellAffine
 public import CoreLean.WilsonLoop.Core.CellGaugeSecond
 public import CoreLean.WilsonLoop.Core.DomainSum
 public import CoreLean.WilsonLoop.Core.LinearSizeDiameter
@@ -363,6 +363,10 @@ theorem hasNearCellComparison (hsimple : G.IsSimple) {L : ℕ}
   have _ := @IsSmoothPairRep.norm_cellGaugeForm_le
   have _ := @IsSmoothPairRep.norm_grad_cellGaugeForm_le
   have _ := @IsSmoothPairRep.cellGauge_second
+  have _ := @cellAffine_eq
+  have _ := @cellAffine_mem
+  have _ := @IsSmoothPairRep.norm_cellCurvature_le
+  have _ := @IsSmoothPairRep.cellAffine_remainder
   have _ := @CubeGrid.weightedAction_cellBox_gauge
   have _ := @exists_mem_pairSpace_line
   have _ := @RegularFamily.IsRegular.norm_sub_quadratic_le.{0}
