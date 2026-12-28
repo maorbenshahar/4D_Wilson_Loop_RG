@@ -9,6 +9,7 @@ public import CoreLean.WilsonLoop.Core.FieldReachedComponents
 public import CoreLean.WilsonLoop.Core.LabelTermSets
 public import CoreLean.WilsonLoop.Core.LeftBehind
 public import CoreLean.WilsonLoop.Core.LeftBehindAssembly
+public import CoreLean.WilsonLoop.Core.ParameterFieldOnCubesAtOne
 public import CoreLean.WilsonLoop.Core.PieceChain
 public import CoreLean.WilsonLoop.Core.PieceConnected
 public import CoreLean.WilsonLoop.Core.PieceSum
