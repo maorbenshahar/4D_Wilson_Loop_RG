@@ -510,6 +510,9 @@ theorem componentAttachments : True := by
   -- field and the source, and there are families of the chain with the numerical hypotheses; for
   -- the transformation `1` the frame is the pair itself
   have _ := @Label.AreSmallOld.isRealThirdField_of_mem_regularFields
+  -- at a real pair the data of all the stages are regular, and the reference data of the box are
+  -- near `1` below the scale `n` (lem:label-data-real(i), prop:box-pair(iv))
+  have _ := @HasSupportMovedMinimiser.exists_isRealLabelStagesAt_of_isLayerPairRep
   have _ := @ArgumentNumbers.exists_chainFamilies_admitsSmallArguments
   have _ := @PairFrame.ofPairGauge_one
   have _ := @ArgumentNumbers.exists_supplies
