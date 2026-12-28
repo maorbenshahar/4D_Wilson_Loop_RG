@@ -637,6 +637,7 @@ public import CoreLean.WilsonLoop.Core.ConstructionRealPoint
 public import CoreLean.WilsonLoop.Core.ContractedLayers
 public import CoreLean.WilsonLoop.Core.CoordSettingStepAt
 public import CoreLean.WilsonLoop.Core.CoordinateSetting
+public import CoreLean.WilsonLoop.Core.CornerLift
 public import CoreLean.WilsonLoop.Core.CosetFeynmanGauge
 public import CoreLean.WilsonLoop.Core.CosetLevelFunctional
 public import CoreLean.WilsonLoop.Core.CosetLogDetSymmetry

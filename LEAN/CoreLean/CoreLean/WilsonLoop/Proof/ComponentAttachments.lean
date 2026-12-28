@@ -704,6 +704,9 @@ theorem componentAttachments : True := by
   have _ := @Label.exists_decaysFrom_cubeForce_smoothPairSource
   -- The lift estimate of the lemma, one scale: ‖Q^{pl}𝓛⁰ - 1‖ ≤ Cr(t/R)².
   have _ := @RelativeAverage.exists_norm_faceMean_sub_le_of_isNearConstantOn
+  -- The map 𝓛₂ and the defect D_X𝓛 - 𝓛₂D_{M(X)}, which is covariant.
+  have _ := @MultiscaleAverages.bijective_blockSite
+  have _ := @MultiscaleAverages.liftCurlDefect_gauge_apply
   trivial
 
 end CoreLean.WilsonLoop
