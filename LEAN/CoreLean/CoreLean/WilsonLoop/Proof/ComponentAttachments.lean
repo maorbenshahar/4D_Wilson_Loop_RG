@@ -880,10 +880,15 @@ theorem componentAttachments : True := by
   have _ := @ParameterConstants.TubeSetting.HasLayerConstants.root_base
   have _ := @ParameterConstants.TubeSetting.HasLayerConstants.layer_base
   have _ := @ParameterConstants.TubeSetting.HasLayerConstants.layer_base_of_history
-  -- lem:layer-representative at the backgrounds of data with a history.
+  -- lem:layer-representative at the backgrounds of data with a history, and along the runs.
   have _ := @IsRegularData.averages_extend_background
   have _ := @DomainSeq.mem_layerPolydiscC_of_layerwise
   have _ := @MinimiserConstants.IsLayerConstants.layer_representative_of_historyRegular
+  have _ := @PreCouplingConstants.eventually_hasLayerRepresentativeNumbers
+  have _ := @ParameterConstants.TubeSetting.HasLayerConstants.layer_representative
+  have _ := @ParameterConstants.TubeSetting.HasLayerConstants.layer_representative_of_history
+  have _ :=
+    @ParameterConstants.TubeSetting.HasLayerConstants.layer_representative_of_history_layerwise
   trivial
 
 end CoreLean.WilsonLoop

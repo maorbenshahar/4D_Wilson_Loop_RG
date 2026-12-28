@@ -3923,6 +3923,7 @@ public import CoreLean.WilsonLoop.Proof.LargeFieldSum
 public import CoreLean.WilsonLoop.Proof.LatticeInvariance
 public import CoreLean.WilsonLoop.Proof.LatticeSymmetry
 public import CoreLean.WilsonLoop.Proof.LayerBaseRuns
+public import CoreLean.WilsonLoop.Proof.LayerRepresentativeRuns
 public import CoreLean.WilsonLoop.Proof.LeadingWordStopping
 public import CoreLean.WilsonLoop.Proof.LengthsAtStep
 public import CoreLean.WilsonLoop.Proof.LevelChainRun

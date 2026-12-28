@@ -37,7 +37,8 @@ variable {N : ℕ} [NeZero N]
 stage 2): `ZeroCouplingSetting.exists_eventually_chainRunConstants`, with the constants of the bases
 at the same numbers `K` of `thm:minimiser`, `Kd` of `thm:background-field` and `c` of the stages,
 for every block size `M_c` beyond the same function `f` of `r_G` and `K`, and for all numbers `ν` of
-the flows which the chain allows (`MinimiserConstants.HasLayerConstants`). -/
+the flows which the chain allows (`MinimiserConstants.HasLayerConstants`).  These block sizes
+satisfy `eq:layer-condition` for the rate `δ₂` of `Kd`, `r₁(½, δ₂/2) ≤ M_c`. -/
 theorem ZeroCouplingSetting.exists_eventually_chainLayerRunConstants (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (L : ℕ) {c₀ A : ℝ → ℝ}
     (hc₀ : ∀ r, 0 < c₀ r) (hA : ∀ r, 0 < A r) (t : ℝ) :
@@ -46,7 +47,8 @@ theorem ZeroCouplingSetting.exists_eventually_chainLayerRunConstants (G : GaugeG
         (Kc : CriticalExpansionNumbers) (c a : ℝ),
         P.K.IsChainCentreNumbers P.isLogRadius G.lieInput_of_compactSpace PN Kd Kc (c₀ P.r) (A P.r)
           c a ∧ t ≤ Kd.Cd' ∧ ∃ (CQ : ℝ) (KΛ : ℝ → ℝ), ∀ eMc ≥ f ⟨P.r, P.K⟩,
-            P.K.HasLayerConstants P.isLogRadius G.lieInput_of_compactSpace Kd c eMc CQ KΛ) ∧
+            P.K.HasLayerConstants P.isLogRadius G.lieInput_of_compactSpace Kd c eMc CQ KΛ ∧
+              summationR1 L (1 / 2) (Kd.δ₂ / 2) ≤ (L : ℝ) ^ eMc) ∧
       (∃ Cu a₂ : ℝ, 0 < a₂ ∧ ∀ eMc ≥ f ⟨P.r, P.K⟩,
         P.K.IsCutConstant P.isLogRadius G.lieInput_of_compactSpace Cu a₂ eMc) ∧
       ∀ eMc ≥ f ⟨P.r, P.K⟩,
@@ -62,11 +64,14 @@ theorem ZeroCouplingSetting.exists_eventually_chainLayerRunConstants (G : GaugeG
       (Kc : CriticalExpansionNumbers) (c a : ℝ),
       K.IsChainCentreNumbers hr G.lieInput_of_compactSpace PN Kd Kc (c₀ r) (A r) c a ∧
         t ≤ Kd.Cd' ∧ ∃ (CQ : ℝ) (KΛ : ℝ → ℝ), ∀ eMc ≥ e,
-          K.HasLayerConstants hr G.lieInput_of_compactSpace Kd c eMc CQ KΛ) fun r hr ↦ by
+          K.HasLayerConstants hr G.lieInput_of_compactSpace Kd c eMc CQ KΛ ∧
+            summationR1 L (1 / 2) (Kd.δ₂ / 2) ≤ (L : ℝ) ^ eMc) fun r hr ↦ by
     refine (MinimiserConstants.eventually_exists_isChainCentreNumbers_hasLayerConstants hr
       G.lieInput_of_compactSpace hL (hc₀ r) (hA r) le_rfl one_pos t).mono fun K hK ↦ ?_
     obtain ⟨PN, Kd, Kc, c, a, hN, -, -, ht, CQ, KΛ, h⟩ := hK
-    obtain ⟨e, he⟩ := eventually_atTop.1 h
+    obtain ⟨e, he⟩ := eventually_atTop.1 (h.and (eventually_summationR1_le_mul_pow (L := L)
+      (by omega) (1 / 2) (Kd.δ₂ / 2) one_pos))
+    simp only [one_mul] at he
     exact ⟨e, PN, Kd, Kc, c, a, hN, ht, CQ, KΛ, he⟩
   refine ⟨fun σ ↦ max (f σ) (f' σ), ?_⟩
   filter_upwards [hf, hf'] with P ⟨_, ⟨Cu, a₂, ha₂, hcut⟩, hbox⟩
