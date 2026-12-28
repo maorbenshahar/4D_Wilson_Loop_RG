@@ -1349,6 +1349,7 @@ public import CoreLean.WilsonLoop.Core.LayerPairSpace
 public import CoreLean.WilsonLoop.Core.LayerPotentials
 public import CoreLean.WilsonLoop.Core.LayerRegion
 public import CoreLean.WilsonLoop.Core.LayerRegularData
+public import CoreLean.WilsonLoop.Core.LayerRepresentative
 public import CoreLean.WilsonLoop.Core.LayerRepresentativeBase
 public import CoreLean.WilsonLoop.Core.LayerRows
 public import CoreLean.WilsonLoop.Core.LayerRowsFamily

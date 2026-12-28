@@ -98,6 +98,15 @@ theorem IsChainBaseAt.arguments (h : 𝔖.IsChainBaseAt hr hG ν s sℝ U F t τ
     have := pow_pos S.L_pos (𝔖.D.toDomSeq.sc y)
     exact (dinf_triangle _ x _).trans ((Nat.add_le_add (dinf_add_unit x μ) hxy).trans (by omega))
 
+/-- The conditions weaken with the constant `τ`. -/
+theorem IsChainBaseAt.mono {τ' : ℝ} (h : 𝔖.IsChainBaseAt hr hG ν s sℝ U F t τ) (hτ : τ ≤ τ') :
+    𝔖.IsChainBaseAt hr hG ν s sℝ U F t τ' := by
+  obtain ⟨Z, g, hZ, han, hreal, hg⟩ := h.gauges
+  exact ⟨h.reference, ⟨Z, g, hZ, han, hreal, fun b hb ↦
+    ⟨fun x hx ↦ ((hg b hb).1 x hx).trans hτ,
+      { (hg b hb).2 with isBaseRep := (hg b hb).2.isBaseRep.mono hτ }⟩⟩,
+    fun b hb x hx ↦ (h.unitNorm_le b hb x hx).trans hτ⟩
+
 end LocalisedSetting
 
 namespace Label.AreSmallOld

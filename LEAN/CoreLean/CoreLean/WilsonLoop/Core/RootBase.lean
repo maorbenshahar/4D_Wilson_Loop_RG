@@ -12,6 +12,8 @@ public import CoreLean.WilsonLoop.Core.RootBaseField
 
 * `MinimiserConstants.HasReferenceBases` is Core `lem:reference-field`(ii), uniformly over
   supports and refinements; `MinimiserConstants.exists_hasReferenceBases` proves it.
+* `Label.AreSmallOld.forall_setting`: a property of all refinements with supports holds for the
+  three settings of the chain.
 * `Label.AreSmallOld.root_base` deduces the three clauses and both whole-domain estimates
   of `lem:root-base` from the reference field and box theorems.
 
@@ -129,6 +131,40 @@ local notation "π" => C.pi n ℓ.ord_le
 local notation "newSeq" => chainNewSeq h𝒳 hL
 local notation "rootForm" => (D.backgroundForm 𝔟.hG W.sites V U (Kd.Cd * ε) Kd.B₆)
 
+/-- **The three settings of the chain** (Core `sec:chain`, `def:chain-base`(iii)) are refinements of
+their given sequences on domains of `π_n`, with supports.  The sets on which their fields are given
+lie in `Y`, and the domains of the given sequences in those of the new sequence.  So a property of
+all such settings holds for the three. -/
+theorem forall_setting (hO : 𝔟.IsOfMinimiser K) (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
+    (hY₁ : ℓ.IsConfigDomain 𝒳 Y₁) (hY₂ : ℓ.IsConfigDomain 𝒳 Y₂) (hY₃ : Cubes.IsConn Y₃)
+    (hY : ℓ.HasChainCollars 𝔟 ((π).unionSites Y₁) ((π).unionSites Y₂) ((π).unionSites Y₃) Y)
+    {Q : LocalisedSetting C.eM_le_mT 27 𝔟.heMc 27 → Prop}
+    (h : ∀ {𝔖 : LocalisedSetting C.eM_le_mT 27 𝔟.heMc 27} {Y₀}, 𝔖.IsRefinement 𝔟.M₁ n (π) Y₀ →
+      (∃ h, 𝔖.IsSupport K.eM₁ h K.R₂) → 𝔖.X ⊆ Y → (∀ i, 𝔖.D.Ω i ⊆ (newSeq).Ω i) → Q 𝔖) :
+    Q (h𝒳.firstSetting 𝔟 hL ((π).unionSites Y₃)) ∧
+      Q (h𝒳.secondSetting 𝔟 hL ((π).unionSites Y₂)) ∧
+      Q (h𝒳.thirdSetting 𝔟 hL ((π).unionSites Y₁)) := by
+  have hM₁pos : 0 < 𝔟.M₁ := hO.M₁_eq.symm ▸ K.M₁_pos
+  have h₃ := ((π).subset_enlargeSites 1 _).trans hY.third
+  refine ⟨?_, ?_, ?_⟩
+  · refine h (DomainSeq.isRefinement_localisedSetting
+      (CubeGrid.unionSites_mem_domainSites.2 hY₃)) ⟨hO.eM₁_le, ?_⟩ hY.third (fun _ ↦ subset_rfl)
+    have hun := CubeGrid.isUnion_unionSites (g := π) Y₃
+    refine DomainSeq.isSupport_localisedSetting (heM₁ := hO.eM₁_le) ?_
+      (fun _ ↦ 𝔟.isUnion_grid_of_isUnion_pi hun) hM₁pos hO.R₂_mul_M₁_le
+    exact hun.of_dvd (Scales.grid_side_dvd _ _ (by have := hO.eM₁_le_eM; omega))
+  · have hh := isHoleRefinement_secondSetting (h𝒳 := h𝒳) (𝔟 := 𝔟) (hL := hL)
+      h1 hn hY₂.isConn hY₂.subset_of_nonempty_inter
+    exact h (hh.isRefinement (by omega) 𝔟.M₁_le ℓ.ord_le (𝔟.twelve_mul_le_pi_side hL ℓ.ord_le))
+      ⟨_, isSupport_outerSetting hh hM₁pos hO.eM₁_le_eM hO.R₂_mul_M₁_le⟩
+      (hY.second.trans h₃) (fun i ↦ chainOldΩ_subset_chainNewΩ i)
+  · have hh := isHoleRefinement_thirdSetting (h𝒳 := h𝒳) (𝔟 := 𝔟) (hL := hL)
+      h1 hn hY₁.isConn hY₁.subset_of_nonempty_inter
+    exact h (hh.isRefinement (by omega) 𝔟.M₁_le ℓ.ord_le (𝔟.twelve_mul_le_pi_side hL ℓ.ord_le))
+      ⟨_, isSupport_outerSetting hh hM₁pos hO.eM₁_le_eM hO.R₂_mul_M₁_le⟩
+      (((π).enlargeSites_mono 1 hY.subset₁₂).trans (hY.second.trans h₃))
+      (fun i ↦ (h𝒳.Ω_subset_chainOldΩ i).trans (chainOldΩ_subset_chainNewΩ i))
+
 /-- **Core `lem:root-base`** on the standard grid, conditional on the uniform one-setting
 input `lem:reference-field`(ii). The torus is included by taking the full support.
 The block size exception applies also if the field itself is trivial, as needed for
@@ -191,16 +227,17 @@ theorem root_base (hO : 𝔟.IsOfMinimiser K) (hK : K.IsMinimalOrbit 𝔟.hr �
         ((mul_le_mul_of_nonneg_left hεq K.B₃_nonneg).trans hc) hreg
     · exact (unitNorm_mono_unit (𝔖.D.spacingAt_pos x).le
         (DomainSeq.spacingAt_le_of_Ω_subset hD x)).trans (hnorm B hB x (hX hx))
-  have hM₁pos : 0 < 𝔟.M₁ := hO.M₁_eq.symm ▸ K.M₁_pos
   have h₃ := ((π).subset_enlargeSites 1 _).trans hY.third
+  obtain ⟨hfirst, hsecond, hthird⟩ :=
+    forall_setting (h𝒳 := h𝒳) (hL := hL) hO h1 hn hY₁ hY₂ hY₃ hY hlink
   refine {
     form_mem := fun _ hB c _ ↦ hbase.backgroundForm_mem_lieC hB c.1 c.2
     real := fun _ hB c _ ↦ hbase.isGField_backgroundForm hB c.1 c.2
     axial := ?_
     boxes := ?_
-    first := ?_
-    second := ?_
-    third := ?_ }
+    first := hfirst
+    second := hsecond
+    third := hthird }
   · have hax := H'.isAxialGaugeOn_axialMinimiser
       (TransportRule.mean C.toScales 𝔟.hr 𝔟.hG) (hV.mono hε')
     rw [← hU] at hax
@@ -231,23 +268,6 @@ theorem root_base (hO : 𝔟.IsOfMinimiser K) (hK : K.IsMinimalOrbit 𝔟.hr �
       refine ⟨0, mul_nonneg hΛ (by rw [mul_assoc]; exact mul_nonneg (by linarith) hα),
         1, 0, (isBoxFrame_one le_rfl _).congr_field ?_⟩
       exact heq.mono ((h𝒳 X hX).treatedBox_subset_unionSites.trans hxW)
-  · refine hlink (DomainSeq.isRefinement_localisedSetting
-      (CubeGrid.unionSites_mem_domainSites.2 hY₃)) ⟨hO.eM₁_le, ?_⟩ hY.third (fun _ ↦ subset_rfl)
-    have hun := CubeGrid.isUnion_unionSites (g := π) Y₃
-    refine DomainSeq.isSupport_localisedSetting (heM₁ := hO.eM₁_le) ?_
-      (fun _ ↦ 𝔟.isUnion_grid_of_isUnion_pi hun) hM₁pos hO.R₂_mul_M₁_le
-    exact hun.of_dvd (Scales.grid_side_dvd _ _ (by have := hO.eM₁_le_eM; omega))
-  · have hh := isHoleRefinement_secondSetting (h𝒳 := h𝒳) (𝔟 := 𝔟) (hL := hL)
-      h1 hn hY₂.isConn hY₂.subset_of_nonempty_inter
-    exact hlink (hh.isRefinement (by omega) 𝔟.M₁_le ℓ.ord_le (𝔟.twelve_mul_le_pi_side hL ℓ.ord_le))
-      ⟨_, isSupport_outerSetting hh hM₁pos hO.eM₁_le_eM hO.R₂_mul_M₁_le⟩
-      (hY.second.trans h₃) (fun i ↦ chainOldΩ_subset_chainNewΩ i)
-  · have hh := isHoleRefinement_thirdSetting (h𝒳 := h𝒳) (𝔟 := 𝔟) (hL := hL)
-      h1 hn hY₁.isConn hY₁.subset_of_nonempty_inter
-    exact hlink (hh.isRefinement (by omega) 𝔟.M₁_le ℓ.ord_le (𝔟.twelve_mul_le_pi_side hL ℓ.ord_le))
-      ⟨_, isSupport_outerSetting hh hM₁pos hO.eM₁_le_eM hO.R₂_mul_M₁_le⟩
-      (((π).enlargeSites_mono 1 hY.subset₁₂).trans (hY.second.trans h₃))
-      (fun i ↦ (h𝒳.Ω_subset_chainOldΩ i).trans (chainOldΩ_subset_chainNewΩ i))
 
 end Label.AreSmallOld
 

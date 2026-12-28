@@ -3,8 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BaseSmooth
 public import CoreLean.WilsonLoop.Core.FrameBase
 public import CoreLean.WilsonLoop.Core.FrameBaseGauge
-public import CoreLean.WilsonLoop.Core.LayerBase
-public import CoreLean.WilsonLoop.Core.LayerRepresentativeBase
+public import CoreLean.WilsonLoop.Core.LayerRepresentative
 public import CoreLean.WilsonLoop.Core.ReferenceBases
 public import CoreLean.WilsonLoop.Core.RegularRepresentative
 public import CoreLean.WilsonLoop.Core.FinerSmoothAction
@@ -456,8 +455,9 @@ theorem coreAttachments : True := by
   -- A background regular in the layers gives the base on cutting its sequence
   -- at the order of the operation, in particular for data with a history (lem:layer-base).
   have _ := @Label.AreSmallOld.layer_base_of_history
-  -- A field moved from such a background, with data bounded layer by layer
-  -- (lem:layer-representative, the last statement): the condition eq:layer-weighted-data.
+  -- A field moved from such a background, with data bounded layer by layer, is a base over it
+  -- (lem:layer-representative), and its last statement: the condition eq:layer-weighted-data.
+  have _ := @Label.AreSmallOld.layer_representative
   have _ := @DomainSeq.layerWeightedLE_of_layerwise
   -- "The field in the layers" of its proof: the background field is bounded by the weighted
   -- supremum of the data (thm:background-field(iv), prop:comparison(ii) on a support), and the

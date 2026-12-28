@@ -14,6 +14,8 @@ public import CoreLean.WilsonLoop.Core.SupportComparisonCritical
 
 * `Label.AreSmallOld.layer_base` and `Label.AreSmallOld.layer_base_of_history` give the
   base for the mean transport rule and the constants for the background of a label.
+* `DomainSeq.eq_axialMinimiser_averages`: a stationary field in the axial gauge with regular
+  averages is their axial minimiser.
 * `DomainSeq.eq_axialMinimiser_truncate` proves Core `lem:layer-base`(i) from stationarity
   on the shorter sequence.
 * `Label.LayerPlaquettesLE.hasSmallPlaquettesOn_truncate` turns an estimate in the
@@ -60,6 +62,21 @@ def Support.truncate (W : D.Support eM₁ heM₁ R₂) (n : ℕ) :
 @[simp] theorem Support.truncate_sites (W : D.Support eM₁ heM₁ R₂) (n : ℕ) :
     (W.truncate n).sites = W.sites := rfl
 
+/-- **A stationary field in the axial gauge is the axial minimiser of its averages** (Core
+`thm:minimiser`(ii), `lem:layer-base`(i)), for any transport rule, if it lies in `𝔘_W(a^v_0)` and
+its averages are regular with a constant `a^v_1`. -/
+theorem eq_axialMinimiser_averages [NeZero N] [NeZero R] [CompactSpace G.carrier]
+    {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput} {𝔱 : TransportRule G S}
+    {W : Finset (Site S.size)} {U : GField G S.size} {a₀v a₁v B₃ : ℝ}
+    (H : D.MinimiserHyp hr W hG a₀v a₁v B₃) (hreg : restrict W U ∈ regularFields D W hG a₀v)
+    (hax : D.IsAxialGauge 𝔱 hr U) (hcrit : IsStationary D W hG (restrict W U))
+    (hV : IsRegularData hr D W (Data.averages hr U) a₁v) :
+    restrict W U = axialMinimiser hr D W hG 𝔱 a₀v a₁v (Data.averages hr U) := by
+  refine eq_axialMinimiser_of_isCritical H.two_mul_L_le H.containsLayerBlocks
+    H.containsΩOneBonds H.minimalOrbit H.a₁v_nonneg hV
+    ⟨⟨hreg, restrict_mem_fieldsWithData_averages hr _ _ _⟩, hcrit⟩ ?_
+  rwa [IsAxialGaugeOn, Data.background_averages, extend_restrict]
+
 /-- **Core `lem:layer-base`(i)**. For any transport rule, regularity of the averages is
 `lem:two-minimisers`(i). Uniqueness in axial gauge identifies the stationary field on the
 cut with the axial minimiser of these data. -/
@@ -75,13 +92,8 @@ theorem eq_axialMinimiser_truncate [NeZero N] [NeZero R] [CompactSpace G.carrier
     IsRegularData hr (D.truncate n) W (Data.averages hr U) (2 * ((S.L : ℝ) ^ 2 * α)) ∧
       restrict W U = axialMinimiser hr (D.truncate n) W hG 𝔱 a₀v a₁v (Data.averages hr U) := by
   have hV := isRegularData_averages hr (D.truncate n) H.two_mul_L_le H.hasCollar hα hc hp
-  have hcrit : IsCritical hr (D.truncate n) W hG a₀v (Data.averages hr U) (restrict W U) :=
-    ⟨⟨regularFields_subset_truncate D n W hG a₀v hreg,
-      restrict_mem_fieldsWithData_averages hr _ _ _⟩, hcritical_truncate⟩
-  refine ⟨hV, eq_axialMinimiser_of_isCritical H.two_mul_L_le H.containsLayerBlocks
-    H.containsΩOneBonds H.minimalOrbit H.a₁v_nonneg (hV.mono ha) hcrit ?_⟩
-  rw [IsAxialGaugeOn, Data.background_averages, extend_restrict]
-  exact hax.of_Ω_subset (D.truncate_Ω_subset n)
+  exact ⟨hV, eq_axialMinimiser_averages H (regularFields_subset_truncate D n W hG a₀v hreg)
+    (hax.of_Ω_subset (D.truncate_Ω_subset n)) hcritical_truncate (hV.mono ha)⟩
 
 end DomainSeq
 
