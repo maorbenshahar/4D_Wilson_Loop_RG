@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.RegularRepresentative
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
 
 /-!
@@ -111,9 +112,9 @@ theorem coreAttachments : True := by
   have _ := @RetainedSmallField.movedSecond_eq
   -- the moved pairs of the pairs of the spaces lie in the spaces (`prop:space-stability`(i))
   have _ := @IsPairSpaceRep.exists_move
-  -- and the moved pairs of the pairs of the spaces with half the constants lie in the spaces
-  -- (`prop:space-stability`(ii))
-  have _ := @exists_spaceStability_ii
+  -- The same radii work for moves from half the constants (`prop:space-stability`(ii)) and for
+  -- the regular representatives used by `lem:sets-in-spaces` (`lem:regular-representative`).
+  have _ := @exists_regularRepresentative
   -- the sets `𝔈°_m(X̂; ρ̄)` of the pairs of the constructions with fixed radii (the sets before
   -- Core `prop:deep-membership`), at which `𝔓_m` and `𝒜_m` of `def:derived-terms` are formed: they
   -- lie in the spaces of several scales, grow with the radii, restrict to the finer scales

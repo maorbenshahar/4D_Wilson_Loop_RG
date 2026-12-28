@@ -1979,6 +1979,7 @@ public import CoreLean.WilsonLoop.Core.RegularGaugeParameter
 public import CoreLean.WilsonLoop.Core.RegularGaugeParameterCosets
 public import CoreLean.WilsonLoop.Core.RegularGaugeParameterOne
 public import CoreLean.WilsonLoop.Core.RegularGaugeParameterReal
+public import CoreLean.WilsonLoop.Core.RegularRepresentative
 public import CoreLean.WilsonLoop.Core.RegularStepNearOne
 public import CoreLean.WilsonLoop.Core.RegularTermsAdd
 public import CoreLean.WilsonLoop.Core.RegularTermsChain
