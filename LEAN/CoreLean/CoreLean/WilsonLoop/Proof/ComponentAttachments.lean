@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LabelTermSets
+public import CoreLean.WilsonLoop.Core.LeftBehind
 public import CoreLean.WilsonLoop.Core.LeftBehindAssembly
 public import CoreLean.WilsonLoop.Core.PieceChain
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
@@ -431,6 +432,16 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.disjoint_bodyCubes
   have _ := @Label.LeftBehindValues.lumped.{0}
   have _ := @Label.LeftBehindValues.IsAtNewBackground.sum_term.{0}
+  -- the terms at a pair and at the fields of the term, and the lumped terms (def:left-behind)
+  have _ := @Label.LeftBehindPoint.starForms_componentFields.{0}
+  have _ := @Label.AreSmallOld.sum_attachedNumber.{0}
+  have _ := @Label.AreSmallOld.cellConfig_bodyRegions.{0}
+  have _ := @Label.AreSmallOld.wilsonPartOf_eq_innerAction_add.{0, 0}
+  have _ := @Label.AreSmallOld.sum_innerAction_add_sum_cubeAction.{0, 0}
+  have _ := @Label.AreSmallOld.boxFactor_eq.{0, 0}
+  have _ := @Label.AreSmallOld.eq_of_readingSet_subset_bodyCubes.{0}
+  have _ := @Label.AreSmallOld.lumpedTerm.{0, 0}
+  have _ := @Label.AreSmallOld.sum_leftBehindTerm.{0, 0}
   -- the fields with parameters vanish off the cubes on which they are formed (def:chain-fields)
   have _ := @DomainSeq.paramCubeField_apply_eq_zero
   have _ := @DomainSeq.paramCubeSourceField_apply_eq_zero
