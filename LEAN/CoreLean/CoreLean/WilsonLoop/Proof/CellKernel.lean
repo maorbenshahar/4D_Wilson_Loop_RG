@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.CellKernelForm
 public import CoreLean.WilsonLoop.Core.CellKernelMoments
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpPolynomial
 public import CoreLean.WilsonLoop.Proof.FamilyMoments
@@ -16,6 +17,9 @@ The end of the step "The moments" of the proof of Core `lem:cell-energy`
 
 * `DensityConstants.exists_isCellKernel_subAction`: the kernel, with the properties (W), (S),
   (Perm), (Dec) of `IsCellKernel`, and the bound of its moments.
+* `DensityConstants.exists_norm_partialForm_affine_le`: the second derivative of the part of the
+  cell at real data `B` which are affine near the centre of the cell, with the slope `b`, is at most
+  `C E₀ (e^{−δ N} + e^{−δ N_r}) b²`.
 
 ## Implementation notes
 
@@ -24,7 +28,8 @@ The end of the step "The moments" of the proof of Core `lem:cell-energy`
 
 ## References
 
-* Core `lem:cell-energy`, the proof, "The kernel of the cell" and "The moments".
+* Core `lem:cell-energy`, the proof, "The kernel of the cell", "The moments", "The data of
+  the affine field".
 -/
 
 @[expose] public section
@@ -41,6 +46,22 @@ namespace WilsonLoop
 open RetainedSmallField MultiscaleAverages SequenceAverages Lattices SequenceIndex RetainedGauge
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace G.carrier]
+
+/-- A power is absorbed by half of the rate. -/
+private theorem add_two_pow_mul_exp_neg_le (p : ℕ) {ε n : ℝ} (hε : 0 < ε) (hn : 0 ≤ n) :
+    (n + 2) ^ p * Real.exp (-(2 * ε * n)) ≤
+      2 ^ p * (p.factorial / ε ^ p * Real.exp ε) * Real.exp (-(ε * n)) := by
+  have h₁ : (n + 2) ^ p ≤ 2 ^ p * (1 + n) ^ p := by
+    rw [← mul_pow]
+    exact pow_le_pow_left₀ (by positivity) (by linarith) _
+  have h₂ := mul_le_mul_of_nonneg_left (Real.one_add_pow_mul_exp_neg_le p hε hn)
+    (show (0 : ℝ) ≤ 2 ^ p by positivity)
+  have h₃ : Real.exp (-(2 * ε * n)) = Real.exp (-(ε * n)) * Real.exp (-(ε * n)) := by
+    rw [← Real.exp_add]
+    ring_nf
+  rw [h₃, ← mul_assoc]
+  refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le
+  exact (mul_le_mul_of_nonneg_right h₁ (Real.exp_pos _).le).trans ((mul_assoc _ _ _).trans_le h₂)
 
 namespace DensityConstants
 
@@ -151,21 +172,16 @@ theorem exists_isCellKernel_subAction (hsimple : G.IsSimple) {L : ℕ} (hL : 28 
     refine Real.exp_le_exp.2 ?_
     linarith [mul_le_mul_of_nonneg_right hδ₂ hn]
   have e₄ : (n + 2) ^ 13 * Real.exp (-ρ * (n / 2 - 2)) ≤ S * (Real.exp (2 * ρ) * X) := by
-    have h₁ : (n + 2) ^ 13 ≤ 2 ^ 13 * (1 + n) ^ 13 := by
-      rw [← mul_pow]
-      exact pow_le_pow_left₀ (by positivity) (by linarith) _
-    have h₂ := Real.one_add_pow_mul_exp_neg_le 13 (ε := ρ / 4) (by positivity) hn
+    have h₂ := add_two_pow_mul_exp_neg_le 13 (ε := ρ / 4) (by positivity) hn
     have h₃ : Real.exp (-ρ * (n / 2 - 2)) =
-        Real.exp (-(ρ / 4 * n)) * (Real.exp (2 * ρ) * Real.exp (-(ρ / 4 * n))) := by
-      rw [← Real.exp_add, ← Real.exp_add]
+        Real.exp (2 * ρ) * Real.exp (-(2 * (ρ / 4) * n)) := by
+      rw [← Real.exp_add]
       ring_nf
     have h₄ : Real.exp (-(ρ / 4 * n)) ≤ X :=
       Real.exp_le_exp.2 (by linarith [mul_le_mul_of_nonneg_right hδ₃ hn])
-    rw [h₃, ← mul_assoc]
-    refine mul_le_mul ((mul_le_mul_of_nonneg_right h₁ (Real.exp_pos _).le).trans ?_)
-      (mul_le_mul_of_nonneg_left h₄ (Real.exp_pos _).le) (by positivity) (by positivity)
-    rw [mul_assoc]
-    exact mul_le_mul_of_nonneg_left h₂ (by positivity)
+    have h₅ := h₂.trans (mul_le_mul_of_nonneg_left h₄ (by positivity))
+    rw [h₃, mul_left_comm, mul_left_comm S]
+    exact mul_le_mul_of_nonneg_left h₅ (Real.exp_pos _).le
   have t₁ := mul_le_mul_of_nonneg_left (add_le_add e₁ e₂) (mul_nonneg hCm hE₀)
   have t₂ := mul_le_mul_of_nonneg_left e₃ (show 0 ≤ N * D * (A₁ * E₀) by positivity)
   have t₃ := mul_le_mul_of_nonneg_left e₄ (show 0 ≤ 10 * (C_G * M₄ * A₁ * E₀) by positivity)
@@ -173,6 +189,104 @@ theorem exists_isCellKernel_subAction (hsimple : G.IsSimple) {L : ℕ} (hL : 28 
   have s₁ : 0 ≤ M₄ * (N * D * A₁ * Real.exp 3) * E₀ * Y := by positivity
   have s₂ : 0 ≤ 10 * S * (C_G * M₄ * A₁ * Real.exp (2 * ρ)) * E₀ * Y := by positivity
   linear_combination t₄ + t₃ + s₁ + s₂
+
+/-- **The energy of a cell at data which are affine near its centre** (Core `lem:cell-energy`, the
+proof, "The data of the affine field"): for a simple group there are numbers `C_b` and `δ_b > 0`,
+which depend on `L`, the numbers `P₀`, the block size `M`, `α₀`, `α₁`, `κ` and `K₉` only, such that
+for every covariant family `𝐄` of regular terms with the bound `E₀`, every coefficient `β` of it
+with the reference length `ℓ_r`, every cell `a` with the centre `p` and all real data `B` with
+`‖B‖ ≤ N b`, `N = ℓ_𝕋/a_{j+1}`, and
+
+`B_μ(p + x) = g_μ + ∑_κ n_κ(x) F_{κμ}`, `‖g_μ‖ ≤ N b`, `‖F_{κμ}‖ ≤ b`,
+
+for the `x` with `|n(x)|_∞ ≤ N/16`, the second derivative at `0` of the part of the cell of
+`𝐄 − β 𝒜` is at `(B, B)` at most `C_b E₀ (e^{−δ_b N} + e^{−δ_b ℓ_r/a_{j+1}}) b²`. -/
+theorem exists_norm_partialForm_affine_le (hsimple : G.IsSimple) {L : ℕ} (hL : 28 ≤ L)
+    {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) (eM : ℕ) {α₀ α₁ κ : ℝ}
+    (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hκ : 2 ^ 9 * (6 * Real.log 2 + 1) + 3 ≤ κ) (K₉ : ℝ) :
+    ∃ Cb ≥ (0 : ℝ), ∃ δb > (0 : ℝ),
+      ∀ C : CubeSystem, C.L = L → C.eM = eM →
+      ∀ (c : DensityConstants C G), c.minimiser.IsMinimalOrbit c.hr c.hG →
+      ∀ Pp : PairSpaceParams N C G, Pp.setting.consts.SameNumbers P₀ → Pp.βd ≤ P₀.βb →
+      ∀ {j : ℕ} (hj : j + 1 ≤ C.k) (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj))
+        {E₀ : ℝ},
+        E.IsRegular G (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
+          E₀ κ → c.IsCovariantFamily hj E →
+      ∀ {ℓr β : ℝ}, 0 ≤ ℓr → c.IsRefCoeff K₉ ℓr hj E E₀ β →
+      ∀ (z : ZoneChart C.seqDom Pp.setting.pair univ (j + 1) hj) (a : (C.pi (j + 1) hj).Idx)
+        {B : Fin 4 × Site (nn (hS C.seqDom) C.seqDom.mT C.seqDom.k (j + 1)) →
+          GaugeGroup.LieSpace Pp.setting.hG}
+        {g : Fin 4 → GaugeGroup.LieSpace Pp.setting.hG}
+        {F : Fin 4 → Fin 4 → GaugeGroup.LieSpace Pp.setting.hG} {b : ℝ},
+        (∀ e, ‖B e‖ ≤ C.cellNum (j + 1) * b) → (∀ μ, ‖g μ‖ ≤ C.cellNum (j + 1) * b) →
+        (∀ κ' μ, ‖F κ' μ‖ ≤ b) →
+        (∀ μ x, (∀ i, |(Polarisation.nc x i : ℝ)| ≤ C.cellNum (j + 1) / 16) →
+          B (μ, x + C.cellPoint hj a) = g μ + ∑ κ', (Polarisation.nc x κ' : ℝ) • F κ' μ) →
+        ‖partialForm C.seqDom z (E.subAction β).toTermFamily (C.cellDomains hj
+            (siteBox ((C.pi (j + 1) hj).centre a) (C.size / 4)) ((C.pi (j + 1) hj).sites a))
+            (zoneField C.seqDom Pp.setting.pair hj rfl B)
+            (zoneField C.seqDom Pp.setting.pair hj rfl B)‖ ≤
+          Cb * E₀ * (Real.exp (-δb * C.cellNum (j + 1)) +
+            Real.exp (-δb * (ℓr / C.L ^ (j + 1)))) * b ^ 2 := by
+  obtain ⟨CK, hCK, ρ, hρ, CT, hCT, δT, hδT, H⟩ :=
+    exists_isCellKernel_subAction hsimple hL hP₀ eM hα₀ hα₁ hκ K₉
+  set S₁ := 2 ^ 14 * ((14 : ℕ).factorial / (ρ / 4) ^ 14 * Real.exp (ρ / 4))
+  set S₂ := 2 ^ 10 * ((10 : ℕ).factorial / (ρ / 32) ^ 10 * Real.exp (ρ / 32))
+  refine ⟨N * (256 * CT + 1152 * (CK * (Real.exp (2 * ρ) * S₁)) + 576 * (CK * S₂)), by positivity,
+    min δT (ρ / 32), lt_min hδT (by positivity), ?_⟩
+  intro C hCL hCM c hc Pp hPp hβd j hj E E₀ hE hcov ℓr β hℓ hβ z a B g F b hB hg hF hBa
+  obtain ⟨T, hT, hK, hmom⟩ := H C hCL hCM c hc Pp hPp hβd hj E hE hcov hℓ hβ z a
+  have hE₀ := hE.nonneg fun _ ↦ ⟨_, PairOn.trivial_mem_pairSpace hα₀.le hα₁.le hα₀.le⟩
+  have hn := (C.toScales.cellNum_eq_nn hj).symm
+  have hn' : ((nn (hS C.seqDom) C.seqDom.mT C.seqDom.k (j + 1) : ℕ) : ℝ) = C.cellNum (j + 1) :=
+    congrArg _ hn
+  have heven : Even (nn (hS C.seqDom) C.seqDom.mT C.seqDom.k (j + 1)) :=
+    hn ▸ (even_two_mul _ : Even (C.cellNum (j + 1)))
+  rw [hT, sum_sum_mul_trace_zoneField_eq T (C.cellPoint hj a), norm_mul, Complex.norm_natCast]
+  have key := hK.norm_kernelForm_self_le heven hρ.le hmom
+    (B := fun μ x ↦ B (μ, x + C.cellPoint hj a)) (g := g) (F := F) (b := b)
+    (s := C.cellNum (j + 1) / 16) (by rw [hn']; exact fun μ x ↦ hB _) (by rwa [hn']) hF hBa
+  rw [hn'] at key
+  refine (mul_le_mul_of_nonneg_left key N.cast_nonneg).trans ?_
+  -- the exponentials
+  set n : ℝ := ((C.cellNum (j + 1) : ℕ) : ℝ)
+  have hn₀ : 0 ≤ n := Nat.cast_nonneg _
+  have hC₀ : 0 < C.L := hCL ▸ (by omega : 0 < L)
+  have hℓ' : 0 ≤ ℓr / (C.L : ℝ) ^ (j + 1) := by positivity
+  set δ := min δT (ρ / 32)
+  have hδ₁ : δ ≤ δT := min_le_left _ _
+  have hδ₂ : δ ≤ ρ / 32 := min_le_right _ _
+  set X := Real.exp (-δ * n)
+  set Y := Real.exp (-δ * (ℓr / C.L ^ (j + 1)))
+  have hY : 0 ≤ Y := (Real.exp_pos _).le
+  have e₁ : Real.exp (-δT * n) ≤ X := Real.exp_le_exp.2 (by nlinarith)
+  have e₂ : Real.exp (-δT * (ℓr / C.L ^ (j + 1))) ≤ Y := Real.exp_le_exp.2 (by nlinarith)
+  have e₃ : (n + 2) ^ 14 * Real.exp (-ρ * (n / 2 - 2)) ≤ Real.exp (2 * ρ) * S₁ * X := by
+    have h₃ : Real.exp (-ρ * (n / 2 - 2)) =
+        Real.exp (2 * ρ) * Real.exp (-(2 * (ρ / 4) * n)) := by
+      rw [← Real.exp_add]
+      ring_nf
+    rw [h₃, mul_left_comm, mul_assoc (Real.exp (2 * ρ)) S₁]
+    refine mul_le_mul_of_nonneg_left
+      ((add_two_pow_mul_exp_neg_le 14 (ε := ρ / 4) (by positivity) hn₀).trans
+      (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (by positivity))) (Real.exp_pos _).le
+    nlinarith
+  have e₄ : n ^ 10 * Real.exp (-ρ * (n / 16)) ≤ S₂ * X := by
+    rw [show -ρ * (n / 16) = -(2 * (ρ / 32) * n) by ring]
+    refine (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hn₀ (by linarith : n ≤ n + 2) 10)
+      (Real.exp_pos _).le).trans
+        ((add_two_pow_mul_exp_neg_le 10 (ε := ρ / 32) (by positivity) hn₀).trans
+        (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (by positivity)))
+    nlinarith
+  have t₁ := mul_le_mul_of_nonneg_left (add_le_add e₁ e₂)
+    (show 0 ≤ N * b ^ 2 * 256 * (CT * E₀) by positivity)
+  have t₂ := mul_le_mul_of_nonneg_left e₃
+    (show 0 ≤ N * b ^ 2 * 1152 * (CK * E₀) by positivity)
+  have t₃ := mul_le_mul_of_nonneg_left e₄
+    (show 0 ≤ N * b ^ 2 * 576 * (CK * E₀) by positivity)
+  have s₁ : 0 ≤ N * b ^ 2 * 1152 * (CK * E₀) * (Real.exp (2 * ρ) * S₁) * Y := by positivity
+  have s₂ : 0 ≤ N * b ^ 2 * 576 * (CK * E₀) * S₂ * Y := by positivity
+  linear_combination t₁ + t₂ + t₃ + s₁ + s₂
 
 end DensityConstants
 

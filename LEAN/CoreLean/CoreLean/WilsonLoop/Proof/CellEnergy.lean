@@ -86,6 +86,10 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   up to an error is `DensityConstants.exists_norm_polarisationMoment_subAction_le`
   (`Proof/FamilyMoments.lean`); the kernel of a cell of that family and the bound of its moments are
   `DensityConstants.exists_isCellKernel_subAction` (`Proof/CellKernel.lean`).
+* **The step "The data of the affine field"**: the second derivative of the part of the cell at real
+  data which are affine near the centre of the cell is
+  `DensityConstants.exists_norm_partialForm_affine_le` (`Core/CellKernelForm.lean`,
+  `Proof/CellKernel.lean`).  That the data `a_j Q_j(χ L^{F̂})` are affine there is not proved yet.
 
 ## References
 
@@ -183,8 +187,8 @@ theorem exists_norm_cellEnergy_le [ConnectedSpace G.carrier] (hsimple : G.IsSimp
   -- the sum of the cell is that of the terms of one family of regular terms
   have _ := @RegularFamily.cellSum_siteBox_eq_sum_sumIn
   have _ := @DensityConstants.exists_isRegular_subAction
-  -- the steps "The kernel of the cell" and "The moments"
-  have _ := @DensityConstants.exists_isCellKernel_subAction
+  -- the steps "The kernel of the cell", "The moments" and "The data of the affine field"
+  have _ := @DensityConstants.exists_norm_partialForm_affine_le
   sorry
 
 end WilsonLoop
