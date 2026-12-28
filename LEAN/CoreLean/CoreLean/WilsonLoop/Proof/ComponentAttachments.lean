@@ -851,6 +851,13 @@ theorem componentAttachments : True := by
   have _ := @Label.IsThirdPairNear.config_eq_expU
   have _ := @Label.IsThirdPairNear.gaugeField_eq_expU
   have _ := @Label.IsThirdPairNear.gaugeField_eq_expU_gaugeForm
+  -- Functions with bounds in a unit, and their images under analytic maps.
+  have _ := @isSecondOrderOn_of_analyticOnNhd.{0, 0}
+  have _ := @exists_isSecondOrderOn_scaled.{0, 0, 0}
+  have _ := @IsUnitFunctionAt.comp.{0, 0}
+  have _ := @IsUnitFunctionAt.prodMk.{0, 0}
+  have _ := @IsUnitFunctionAt.add.{0}
+  have _ := @IsUnitFunctionAt.smul.{0}
   -- The transformation k₂ next to 𝒲₂, and the suppositions of the lemma at the trivial pair.
   have _ := @Label.AreSmallOld.secondGauge_eq_secondFrameGauge
   have _ := @Label.exists_isCutSourceData_isSourceFrame_one

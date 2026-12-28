@@ -308,6 +308,7 @@ public import CoreLean.WilsonLoop.Core.ThirdLinkGauged
 public import CoreLean.WilsonLoop.Core.ThirdLinkIdentity
 public import CoreLean.WilsonLoop.Core.ThirdPair
 public import CoreLean.WilsonLoop.Core.ThirdPairLabel
+public import CoreLean.WilsonLoop.Core.UnitSiteFunction
 public import CoreLean.WilsonLoop.Core.TreatedBoxFrame
 public import CoreLean.WilsonLoop.Core.TreatedMeasureLocality
 public import CoreLean.WilsonLoop.Core.TreatedMeasureMass

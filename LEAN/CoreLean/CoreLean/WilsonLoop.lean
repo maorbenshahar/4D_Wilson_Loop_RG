@@ -2769,6 +2769,7 @@ public import CoreLean.WilsonLoop.Core.UnitRealFormContinuity
 public import CoreLean.WilsonLoop.Core.UnitSecondOrder
 public import CoreLean.WilsonLoop.Core.UnitSecondOrderLocalMap
 public import CoreLean.WilsonLoop.Core.UnitSecondOrderOne
+public import CoreLean.WilsonLoop.Core.UnitSiteFunction
 public import CoreLean.WilsonLoop.Core.UnitSizeLayers
 public import CoreLean.WilsonLoop.Core.UnitTransportGauge
 public import CoreLean.WilsonLoop.Core.UnitTransportTransfer
