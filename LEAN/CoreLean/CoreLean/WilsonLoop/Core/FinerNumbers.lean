@@ -6,10 +6,11 @@ public import CoreLean.WilsonLoop.Core.FinerGauge
 # The numbers of the transformed quintuple
 
 The estimates in the proof of `prop:finer-second-order` (Core, `BALABAN_CORE.tex`): with `M = δ_Z(s₂ + s₁²)` the numbers
-of the quintuple `P₁` of `Quint.fin` are at most `2^{14}M`, `2^{16}M`, `2^{30}√N M`, and `3M`.
+of the quintuple `P₁` of `Quint.fin` are at most `2^{14}M`, `2^{17}M`, `2^{30}√N M`, and `3M`.
 
 * `BoxGeom`: the coordinates and the chains of bonds of the statement.
 * `Quint.Num`: the hypotheses `eq:finer-hypothesis`; `Quint.Num.near`.
+* `FinerSize`: the full size range of `prop:finer-second-order`.
 * `Quint.Num.fin_A`, `fin_ψ`, `fin_B`, `fin_K`, `fin_p`: the numbers.
 -/
 
@@ -158,9 +159,26 @@ lemma a0_mul_le {r s : ℝ} (hr : 0 ≤ r) (h : sp S.L S.k j * r ≤ s) : a0 S *
 omit [NeZero N] in
 lemma div_Lj_le {s : ℝ} (hs : 0 ≤ s) : s / (S.L : ℝ) ^ j ≤ s := div_le_self hs one_le_Lj
 
+/-- The size hypothesis of Core `prop:finer-second-order`, allowing equality at
+`δ_Z s₁ = 2⁻¹¹` and including the limiting case `s₂ = 0`. -/
+structure FinerSize (δ s₁ s₂ : ℝ) : Prop where
+  s₂_nonneg : 0 ≤ s₂
+  le : s₂ ≤ s₁
+  small : δ * s₁ ≤ 1 / 2048
+
+lemma SmallNum.finerSize (h : SmallNum δ s₁ s₂) : FinerSize δ s₁ s₂ :=
+  ⟨h.s₂_nonneg, h.le, h.small.trans (by norm_num)⟩
+
+lemma FinerSize.bounds (hs : FinerSize δ s₁ s₂) (hδ : 1 ≤ δ) :
+    0 ≤ s₁ ∧ s₁ ≤ 1 / 2048 ∧ s₁ ≤ δ * s₁ := by
+  have h0 := hs.s₂_nonneg.trans hs.le
+  have h1 := le_mul_of_one_le_left h0 hδ
+  exact ⟨h0, h1.trans hs.small, h1⟩
+
 omit [NeZero N] in
-/-- The hypotheses of the gauge step. -/
-theorem Quint.Num.near (hg : BoxGeom S X j δ x₀ crd) (hQ : Q.Num X j β s₁ s₂) (hs : SmallNum δ s₁ s₂) :
+/-- The hypotheses of the gauge step in `prop:finer-second-order`. -/
+theorem Quint.Num.near_of_size (hg : BoxGeom S X j δ x₀ crd) (hQ : Q.Num X j β s₁ s₂)
+    (hs : FinerSize δ s₁ s₂) :
     Q.Near X x₀ crd (δ * (S.L : ℝ) ^ j) := by
   obtain ⟨h0, h1, -⟩ := hs.bounds hg.one_le
   refine ⟨hg.chart, hg.base, fun x hx => ?_, fun ν x hx => ?_, fun ν x hx => ?_⟩
@@ -169,15 +187,18 @@ theorem Quint.Num.near (hg : BoxGeom S X j δ x₀ crd) (hQ : Q.Num X j β s₁ 
   · exact (a0_mul_le (norm_nonneg _) (hQ.A_sup ν x hx)).trans ((div_Lj_le h0).trans (h1.trans (by norm_num)))
   · exact (a0_mul_le (norm_nonneg _) (hQ.B_sup ν x hx)).trans ((div_Lj_le h0).trans (h1.trans (by norm_num)))
 
-/-- The multiplier `Ad_g`. -/
-theorem Quint.Num.mult (hg : BoxGeom S X j δ x₀ crd) (hQ : Q.Num X j β s₁ s₂) (hs : SmallNum δ s₁ s₂) :
+/-- Core `prop:finer-second-order`. The multiplier `Ad_g`. -/
+theorem Quint.Num.mult_of_size (hg : BoxGeom S X j δ x₀ crd) (hQ : Q.Num X j β s₁ s₂)
+    (hs : FinerSize δ s₁ s₂) :
     Mult S X j 2 (8 * (2 * s₁)) fun x => AdL (Q.fg x₀ crd x) := by
   obtain ⟨-, h1, -⟩ := hs.bounds hg.one_le
   exact mult_linGauge hg.chart (hQ.cst_le hg) (by linarith only [hs.small]) (by linarith only [h1])
 
-/-- **The number `ν₁` of `P₁`**, the field. -/
-theorem Quint.Num.fin_A {G : GaugeGroup N} (hG : G.LieInput) (hj : j ≤ S.k) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1)
-    (hg : BoxGeom S X j δ x₀ crd) (hQ : Q.Num X j β s₁ s₂) (hs : SmallNum δ s₁ s₂) :
+/-- Core `prop:finer-second-order`. **The number `ν₁` of `P₁`**, the field. -/
+theorem Quint.Num.fin_A_of_size {G : GaugeGroup N} (hG : G.LieInput) (hj : j ≤ S.k)
+    (_hβ0 : 0 ≤ β) (hβ1 : β ≤ 1)
+    (hg : BoxGeom S X j δ x₀ crd) (hQ : Q.Num X j β s₁ s₂)
+    (hs : FinerSize δ s₁ s₂) :
     Flat1 S X j β (2 ^ 14 * (δ * (s₂ + s₁ ^ 2))) (Q.fin hG X x₀ crd).A := by
   obtain ⟨h0, h1, -⟩ := hs.bounds hg.one_le
   have hs2 := hs.s₂_nonneg
@@ -297,33 +318,36 @@ theorem Quint.Num.fin_A {G : GaugeGroup N} (hG : G.LieInput) (hj : j ≤ S.k) (h
       have e3 : 2 ^ 12 * M / sp S.L S.k j ^ 2 * t ^ β = 2 ^ 12 * M * (t ^ β / sp S.L S.k j ^ 2) := by ring
       rw [e3]
       linarith only [h2, h3, h4, h5, e2]
-  have h9 := Flat1.mult hj hβ1 (by norm_num) (by positivity) (by positivity) (hQ.mult hg hs) hhat
+  have h9 := Flat1.mult hj hβ1 (by norm_num) (by positivity) (by positivity)
+    (hQ.mult_of_size hg hs) hhat
   refine Flat1.congr hj (fun ν x hx => ?_) (h9.mono ?_)
   · exact ite_eq_left hx
   · have h10 := mul_le_mul_of_nonneg_right (show 2 + 3 * (8 * (2 * s₁)) ≤ 4 by linarith only [h1])
       (show 0 ≤ 2 ^ 12 * M by positivity)
     exact h10.trans_eq (by ring)
 
-/-- **The number `ν₁` of `P₁`**, the function. -/
-theorem Quint.Num.fin_ψ {G : GaugeGroup N} (hG : G.LieInput) (hj : j ≤ S.k) (hβ1 : β ≤ 1)
-    (hg : BoxGeom S X j δ x₀ crd) (hQ : Q.Num X j β s₁ s₂) (hs : SmallNum δ s₁ s₂) :
+/-- Core `prop:finer-second-order`. The function part of `ν₁(P₁)`. -/
+theorem Quint.Num.fin_ψ_of_size {G : GaugeGroup N} (hG : G.LieInput) (hj : j ≤ S.k) (hβ1 : β ≤ 1)
+    (hg : BoxGeom S X j δ x₀ crd) (hQ : Q.Num X j β s₁ s₂)
+    (hs : FinerSize δ s₁ s₂) :
     Flat0 S X j β (3 * s₂) (Q.fin hG X x₀ crd).ψ := by
   obtain ⟨h0, h1, -⟩ := hs.bounds hg.one_le
   have hs2 := hs.s₂_nonneg
-  have h9 := Flat0.mult hj hβ1 (by norm_num) (by positivity) hs2 (hQ.mult hg hs) hQ.ψ
+  have h9 := Flat0.mult hj hβ1 (by norm_num) (by positivity) hs2 (hQ.mult_of_size hg hs) hQ.ψ
   have h10 := mul_le_mul_of_nonneg_right (show 2 + 8 * (2 * s₁) ≤ 3 by linarith only [h1]) hs2
   refine Flat0.congr hj (ψ := fun x => AdL (Q.fg x₀ crd x) (Q.ψ x)) (fun x hx => ite_eq_left hx)
     ⟨fun x hx => (h9.sup x hx).trans h10, fun x x' hb hne hd => (h9.holder x x' hb hne hd).trans ?_⟩
   exact mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right h10 (sq_nonneg _))
     (Real.rpow_nonneg (div_nonneg (Nat.cast_nonneg _) (pow_nonneg (Nat.cast_nonneg _) _)) _)
 
-/-- **The number `ν₄` of `P₁`.** -/
-theorem Quint.Num.fin_K {G : GaugeGroup N} (hG : G.LieInput) (hj : j ≤ S.k) (hβ1 : β ≤ 1)
-    (hg : BoxGeom S X j δ x₀ crd) (hQ : Q.Num X j β s₁ s₂) (hs : SmallNum δ s₁ s₂) :
+/-- Core `prop:finer-second-order`. **The number `ν₄` of `P₁`.** -/
+theorem Quint.Num.fin_K_of_size {G : GaugeGroup N} (hG : G.LieInput) (hj : j ≤ S.k) (hβ1 : β ≤ 1)
+    (hg : BoxGeom S X j δ x₀ crd) (hQ : Q.Num X j β s₁ s₂)
+    (hs : FinerSize δ s₁ s₂) :
     Flat2 S X j β (3 * s₂) (Q.fin hG X x₀ crd).K := by
   obtain ⟨h0, h1, -⟩ := hs.bounds hg.one_le
   have hs2 := hs.s₂_nonneg
-  have h9 := Flat2.mult hj hβ1 (by norm_num) (by positivity) hs2 (hQ.mult hg hs) hQ.K
+  have h9 := Flat2.mult hj hβ1 (by norm_num) (by positivity) hs2 (hQ.mult_of_size hg hs) hQ.K
   have h10 := mul_le_mul_of_nonneg_right (show 2 + 8 * (2 * s₁) ≤ 3 by linarith only [h1]) hs2
   refine Flat2.congr hj (K := fun μ ν x => AdL (Q.fg x₀ crd x) (Q.K μ ν x)) (fun μ ν x hx => ite_eq_left hx)
     ⟨fun μ ν x hμν hx => (h9.sup μ ν x hμν hx).trans h10, fun μ ν hμν x x' hb hne hd =>
@@ -331,9 +355,10 @@ theorem Quint.Num.fin_K {G : GaugeGroup N} (hG : G.LieInput) (hj : j ≤ S.k) (h
   exact mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right h10 (sq_nonneg _))
     (Real.rpow_nonneg (div_nonneg (Nat.cast_nonneg _) (pow_nonneg (Nat.cast_nonneg _) _)) _)
 
-/-- **The number `ν₂` of `P₁`.** -/
-theorem Quint.Num.fin_B {G : GaugeGroup N} (hG : G.LieInput) (hg : BoxGeom S X j δ x₀ crd) (hQ : Q.Num X j β s₁ s₂)
-    (hs : SmallNum δ s₁ s₂) : Lip1 S X j (2 ^ 17 * (δ * (s₂ + s₁ ^ 2))) (Q.fin hG X x₀ crd).B := by
+/-- Core `prop:finer-second-order`. **The number `ν₂` of `P₁`.** -/
+theorem Quint.Num.fin_B_of_size {G : GaugeGroup N} (hG : G.LieInput)
+    (hg : BoxGeom S X j δ x₀ crd) (hQ : Q.Num X j β s₁ s₂)
+    (hs : FinerSize δ s₁ s₂) : Lip1 S X j (2 ^ 17 * (δ * (s₂ + s₁ ^ 2))) (Q.fin hG X x₀ crd).B := by
   obtain ⟨h0, h1, h1'⟩ := hs.bounds hg.one_le
   have hs2 := hs.s₂_nonneg
   have hδ := hg.one_le
@@ -369,9 +394,37 @@ theorem Quint.Num.fin_B {G : GaugeGroup N} (hG : G.LieInput) (hg : BoxGeom S X j
     rw [e, mul_add]
     linarith only [m1, m2, m3, hsq, hds]
 
-/-- **The number `ν₃` of `P₁`.** -/
-theorem Quint.Num.fin_p {G : GaugeGroup N} (hG : G.LieInput) (hg : BoxGeom S X j δ x₀ crd) (hQ : Q.Num X j β s₁ s₂)
-    (hs : SmallNum δ s₁ s₂) {μ : Fin 4} {x : Fine} (hx : IsInteriorBond S (fineSet S X) μ x) :
+/-- The pure gauge form in `lem:linear-gauge`(i). Comparing with `Ψ(y,-y) = 0`
+avoids the loss from estimating the general gauged form at `b' = -C`. -/
+theorem Quint.Near.norm_fG_le {D : ℝ} (h : Q.Near X x₀ crd D) {ν : Fin 4} {x : Fine}
+    (hx : x ∈ bondsOf (fineSet S X) ν) : ‖Q.fG x₀ crd ν x‖ ≤ 2 * ‖Q.cst x₀ ν‖ := by
+  let y := linExp (a0 S) (Q.cst x₀) crd x
+  let c := aC S • Q.cst x₀ ν
+  have hy : ‖y‖ ≤ 1 / 256 := h.small x hx.1
+  have hc : ‖c‖ ≤ 1 / 512 := (norm_aC_smul _).trans_le (h.smallC ν)
+  have hy' : ‖y‖ ≤ 1 / 32 := hy.trans (by norm_num)
+  have hn : ‖-(y + c)‖ ≤ 1 / 32 := by
+    rw [norm_neg]
+    exact (norm_add_le _ _).trans (by linarith)
+  have hp := psi_lipschitz hy' (show ‖-y‖ ≤ 1 / 32 by rwa [norm_neg]) hy' hn
+  rw [psi_neg_self, sub_zero, sub_self, sub_zero, norm_zero, mul_zero, zero_add,
+    show -(y + c) - -y = -c by abel, norm_neg] at hp
+  have hb : ‖upsilon y c (-c)‖ ≤ 2 * ‖c‖ := by
+    rw [upsilon, add_neg_cancel, psi_zero_left (hn.trans_lt (by norm_num))]
+    refine (norm_le_norm_sub_add _ (-c)).trans ?_
+    rw [norm_neg]
+    linarith only [hp, mul_le_mul_of_nonneg_right hy (norm_nonneg c)]
+  have ha := a0_pos S
+  rw [Quint.fG, gaugedForm, smul_neg, norm_smul, norm_inv, Complex.norm_real,
+    Real.norm_of_nonneg ha.le, inv_mul_le_iff₀ ha]
+  refine hb.trans_eq ?_
+  unfold c
+  rw [norm_aC_smul, mul_left_comm]
+
+/-- Core `prop:finer-second-order`. **The number `ν₃` of `P₁`.** -/
+theorem Quint.Num.fin_p_of_size {G : GaugeGroup N} (hG : G.LieInput)
+    (hg : BoxGeom S X j δ x₀ crd) (hQ : Q.Num X j β s₁ s₂)
+    (hs : FinerSize δ s₁ s₂) {μ : Fin 4} {x : Fine} (hx : IsInteriorBond S (fineSet S X) μ x) :
     sp S.L S.k j ^ 3 * ‖(Q.fin hG X x₀ crd).p μ x‖ ≤ 2 ^ 30 * Real.sqrt N * (δ * (s₂ + s₁ ^ 2)) := by
   obtain ⟨h0, h1, h1'⟩ := hs.bounds hg.one_le
   have hs2 := hs.s₂_nonneg
@@ -382,13 +435,13 @@ theorem Quint.Num.fin_p {G : GaugeGroup N} (hG : G.LieInput) (hg : BoxGeom S X j
   have hL0 : (0 : ℝ) < (S.L : ℝ) ^ j := zero_lt_one.trans_le one_le_Lj
   have hN1 : (1 : ℝ) ≤ Real.sqrt N :=
     Real.one_le_sqrt.2 (by exact_mod_cast Nat.one_le_iff_ne_zero.2 (NeZero.ne N))
-  have hnear := hQ.near hg hs
-  have hT := hQ.mult hg hs
+  have hnear := hQ.near_of_size hg hs
+  have hT := hQ.mult_of_size hg hs
   have nAd : ∀ y ∈ fineSet S X, ∀ Z : Mat, ‖Ad (Q.fg x₀ crd y) Z‖ ≤ 2 * ‖Z‖ := fun y hy Z =>
     ((AdL (Q.fg x₀ crd y)).le_opNorm Z).trans (mul_le_mul_of_nonneg_right (hT.norm y hy) (norm_nonneg _))
   have hdiv : ∀ {r s : ℝ}, sp S.L S.k j * r ≤ s → r ≤ s / sp S.L S.k j := fun h => (le_div_iff₀' hsp).2 h
   -- the difference of the currents
-  have hsmall : a0 S * (s₁ / sp S.L S.k j) ≤ 1 / 4096 := by
+  have hsmall : a0 S * (s₁ / sp S.L S.k j) ≤ 1 / 2048 := by
     have e : a0 S * (s₁ / sp S.L S.k j) = s₁ / (S.L : ℝ) ^ j := by rw [sp_eq]; field_simp
     rw [e]; exact (div_Lj_le h0).trans h1
   have c1 : ‖current (aC S) hG (expMul (aC S) (Q.hatB x₀) 1) μ x - current (aC S) hG (Q.base (aC S)) μ x‖ ≤
@@ -434,19 +487,15 @@ theorem Quint.Num.fin_p {G : GaugeGroup N} (hG : G.LieInput) (hg : BoxGeom S X j
       (norm_nonneg _) (by positivity)
     exact h8.trans_eq (by ring)
   -- the difference of the divergences
-  have hG' : ∀ ν, ∀ y ∈ bondsOf (fineSet S X) ν, ‖Q.fG x₀ crd ν y‖ ≤ 80 * s₁ / sp S.L S.k j := by
-    obtain ⟨k1, -⟩ := norm_gaugedForm_le (X := X) (j := j) hg.chart (hQ.cst_le hg) (by linarith only [hs.small])
-      (by linarith only [h1]) (b' := fun ν _ => -Q.cst x₀ ν) (s := 2 * s₁) (s' := 0)
-      (by linarith only [h1]) (fun ν x _ => by rw [norm_neg]; exact hQ.cst_le hg ν) fun κ ν x _ => by
-        simp only [dF, sub_self, smul_zero, norm_zero, mul_zero, le_refl]
+  have hG' : ∀ ν, ∀ y ∈ bondsOf (fineSet S X) ν, ‖Q.fG x₀ crd ν y‖ ≤ 4 * s₁ / sp S.L S.k j := by
     intro ν y hy
-    refine hdiv ((k1 ν y hy).trans ?_)
-    have h2 := mul_le_mul_of_nonneg_right hs.small h0
-    linarith only [h2, h0]
+    refine (hnear.norm_fG_le hy).trans (hdiv ?_)
+    linarith only [hQ.cst_le hg ν]
   have c3 : ‖Ds2 (aC S) (expMul (aC S) (Q.fG x₀ crd) 1) (AdF2 (Q.fg x₀ crd) Q.K) μ x -
-      Ds2 (aC S) 1 (AdF2 (Q.fg x₀ crd) Q.K) μ x‖ ≤ 24 * (80 * s₁ / sp S.L S.k j) * (2 * (s₂ / sp S.L S.k j ^ 2)) :=
+      Ds2 (aC S) 1 (AdF2 (Q.fg x₀ crd) Q.K) μ x‖ ≤
+        24 * (4 * s₁ / sp S.L S.k j) * (2 * (s₂ / sp S.L S.k j ^ 2)) :=
     norm_Ds2_expMul_sub_le ha (by
-        have e : a0 S * (80 * s₁ / sp S.L S.k j) = 80 * (a0 S * (s₁ / sp S.L S.k j)) := by ring
+        have e : a0 S * (4 * s₁ / sp S.L S.k j) = 4 * (a0 S * (s₁ / sp S.L S.k j)) := by ring
         rw [e]; linarith only [hsmall])
       (fun ν hν => by
         obtain ⟨b1, -, b3, -⟩ := (hx.2 ν hν).2
@@ -467,8 +516,9 @@ theorem Quint.Num.fin_p {G : GaugeGroup N} (hG : G.LieInput) (hg : BoxGeom S X j
   have e1 : sp S.L S.k j ^ 3 * (2 * (s₂ / sp S.L S.k j ^ 3 + 2 ^ 26 * Real.sqrt N * (s₁ / sp S.L S.k j) *
       (s₂ / sp S.L S.k j ^ 2 + (s₁ / sp S.L S.k j + s₁ / sp S.L S.k j) ^ 2) +
         8 * (s₁ / sp S.L S.k j) * (s₂ / sp S.L S.k j ^ 2)) +
-          24 * (80 * s₁ / sp S.L S.k j) * (2 * (s₂ / sp S.L S.k j ^ 2))) =
-      2 * s₂ + 2 ^ 27 * (Real.sqrt N * (s₁ * s₂)) + 2 ^ 29 * (Real.sqrt N * (s₁ * s₁ ^ 2)) + 3856 * (s₁ * s₂) := by
+          24 * (4 * s₁ / sp S.L S.k j) * (2 * (s₂ / sp S.L S.k j ^ 2))) =
+      2 * s₂ + 2 ^ 27 * (Real.sqrt N * (s₁ * s₂)) + 2 ^ 29 * (Real.sqrt N * (s₁ * s₁ ^ 2)) +
+        208 * (s₁ * s₂) := by
     field_simp
     ring
   rw [e1]
@@ -485,6 +535,54 @@ theorem Quint.Num.fin_p {G : GaugeGroup N} (hG : G.LieInput) (hg : BoxGeom S X j
   refine le_trans ?_ m6
   rw [mul_add, mul_assoc, mul_assoc]
   linarith only [m1, m3, m4, m7, m8, hs2, hsq]
+
+omit [NeZero N] in
+/-- `prop:finer-second-order`, the `SmallNum` case of `Quint.Num.near_of_size`. -/
+theorem Quint.Num.near (hg : BoxGeom S X j δ x₀ crd) (hQ : Q.Num X j β s₁ s₂)
+    (hs : SmallNum δ s₁ s₂) :
+    Q.Near X x₀ crd (δ * (S.L : ℝ) ^ j) :=
+  hQ.near_of_size hg hs.finerSize
+
+/-- `prop:finer-second-order`, the `SmallNum` case of `Quint.Num.mult_of_size`. -/
+theorem Quint.Num.mult (hg : BoxGeom S X j δ x₀ crd) (hQ : Q.Num X j β s₁ s₂)
+    (hs : SmallNum δ s₁ s₂) :
+    Mult S X j 2 (8 * (2 * s₁)) fun x => AdL (Q.fg x₀ crd x) :=
+  hQ.mult_of_size hg hs.finerSize
+
+/-- `prop:finer-second-order`, the `SmallNum` case of `Quint.Num.fin_A_of_size`. -/
+theorem Quint.Num.fin_A {G : GaugeGroup N} (hG : G.LieInput) (hj : j ≤ S.k)
+    (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1)
+    (hg : BoxGeom S X j δ x₀ crd) (hQ : Q.Num X j β s₁ s₂)
+    (hs : SmallNum δ s₁ s₂) :
+    Flat1 S X j β (2 ^ 14 * (δ * (s₂ + s₁ ^ 2))) (Q.fin hG X x₀ crd).A :=
+  hQ.fin_A_of_size hG hj hβ0 hβ1 hg hs.finerSize
+
+/-- `prop:finer-second-order`, the `SmallNum` case of `Quint.Num.fin_ψ_of_size`. -/
+theorem Quint.Num.fin_ψ {G : GaugeGroup N} (hG : G.LieInput) (hj : j ≤ S.k) (hβ1 : β ≤ 1)
+    (hg : BoxGeom S X j δ x₀ crd) (hQ : Q.Num X j β s₁ s₂)
+    (hs : SmallNum δ s₁ s₂) :
+    Flat0 S X j β (3 * s₂) (Q.fin hG X x₀ crd).ψ :=
+  hQ.fin_ψ_of_size hG hj hβ1 hg hs.finerSize
+
+/-- `prop:finer-second-order`, the `SmallNum` case of `Quint.Num.fin_K_of_size`. -/
+theorem Quint.Num.fin_K {G : GaugeGroup N} (hG : G.LieInput) (hj : j ≤ S.k) (hβ1 : β ≤ 1)
+    (hg : BoxGeom S X j δ x₀ crd) (hQ : Q.Num X j β s₁ s₂)
+    (hs : SmallNum δ s₁ s₂) :
+    Flat2 S X j β (3 * s₂) (Q.fin hG X x₀ crd).K :=
+  hQ.fin_K_of_size hG hj hβ1 hg hs.finerSize
+
+/-- `prop:finer-second-order`, the `SmallNum` case of `Quint.Num.fin_B_of_size`. -/
+theorem Quint.Num.fin_B {G : GaugeGroup N} (hG : G.LieInput)
+    (hg : BoxGeom S X j δ x₀ crd) (hQ : Q.Num X j β s₁ s₂)
+    (hs : SmallNum δ s₁ s₂) : Lip1 S X j (2 ^ 17 * (δ * (s₂ + s₁ ^ 2))) (Q.fin hG X x₀ crd).B :=
+  hQ.fin_B_of_size hG hg hs.finerSize
+
+/-- `prop:finer-second-order`, the `SmallNum` case of `Quint.Num.fin_p_of_size`. -/
+theorem Quint.Num.fin_p {G : GaugeGroup N} (hG : G.LieInput)
+    (hg : BoxGeom S X j δ x₀ crd) (hQ : Q.Num X j β s₁ s₂)
+    (hs : SmallNum δ s₁ s₂) {μ : Fin 4} {x : Fine} (hx : IsInteriorBond S (fineSet S X) μ x) :
+    sp S.L S.k j ^ 3 * ‖(Q.fin hG X x₀ crd).p μ x‖ ≤ 2 ^ 30 * Real.sqrt N * (δ * (s₂ + s₁ ^ 2)) :=
+  hQ.fin_p_of_size hG hg hs.finerSize hx
 
 end Numbers
 

@@ -933,15 +933,20 @@ public import CoreLean.WilsonLoop.Core.FineDataAverages
 public import CoreLean.WilsonLoop.Core.FineLiftCritical
 public import CoreLean.WilsonLoop.Core.FineMinimiser
 public import CoreLean.WilsonLoop.Core.FineMinimiserCritical
+public import CoreLean.WilsonLoop.Core.FinerBackground
 public import CoreLean.WilsonLoop.Core.FinerCubes
 public import CoreLean.WilsonLoop.Core.FinerField
 public import CoreLean.WilsonLoop.Core.FinerGauge
 public import CoreLean.WilsonLoop.Core.FinerGeometry
 public import CoreLean.WilsonLoop.Core.FinerMove
+public import CoreLean.WilsonLoop.Core.FinerMoves
 public import CoreLean.WilsonLoop.Core.FinerNumbers
 public import CoreLean.WilsonLoop.Core.FinerPotentials
 public import CoreLean.WilsonLoop.Core.FinerSecondOrder
+public import CoreLean.WilsonLoop.Core.FinerSmoothAction
+public import CoreLean.WilsonLoop.Core.FinerSmoothPair
 public import CoreLean.WilsonLoop.Core.FinerSum
+public import CoreLean.WilsonLoop.Core.FinerSumCube
 public import CoreLean.WilsonLoop.Core.FinerTerm
 public import CoreLean.WilsonLoop.Core.FirstFixedPoint
 public import CoreLean.WilsonLoop.Core.FirstLayerAction
@@ -1711,6 +1716,7 @@ public import CoreLean.WilsonLoop.Core.MovedPairConfig
 public import CoreLean.WilsonLoop.Core.MovedPairForms
 public import CoreLean.WilsonLoop.Core.MovedPairs
 public import CoreLean.WilsonLoop.Core.MovedPlaquetteTerm
+public import CoreLean.WilsonLoop.Core.MovesCoordinates
 public import CoreLean.WilsonLoop.Core.MultiscaleBridge
 public import CoreLean.WilsonLoop.Core.NearOldRegion
 public import CoreLean.WilsonLoop.Core.NearTrivialOpen
@@ -2079,6 +2085,7 @@ public import CoreLean.WilsonLoop.Core.SecondConfigReal
 public import CoreLean.WilsonLoop.Core.SecondConstraintBound
 public import CoreLean.WilsonLoop.Core.SecondDiffClass
 public import CoreLean.WilsonLoop.Core.SecondDiffClass.ContDiff
+public import CoreLean.WilsonLoop.Core.SecondFamilySum
 public import CoreLean.WilsonLoop.Core.SecondOrder
 public import CoreLean.WilsonLoop.Core.SecondOrderDilation
 public import CoreLean.WilsonLoop.Core.SecondOrderLocality
@@ -2137,6 +2144,7 @@ public import CoreLean.WilsonLoop.Core.SequenceTranslation
 public import CoreLean.WilsonLoop.Core.SequenceTranslationTransport
 public import CoreLean.WilsonLoop.Core.SequenceTruncate
 public import CoreLean.WilsonLoop.Core.SequenceTruncateSucc
+public import CoreLean.WilsonLoop.Core.SeveralFields
 public import CoreLean.WilsonLoop.Core.ShellForest
 public import CoreLean.WilsonLoop.Core.ShortBox
 public import CoreLean.WilsonLoop.Core.SignedPermLabels

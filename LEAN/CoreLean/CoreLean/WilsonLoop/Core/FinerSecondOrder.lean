@@ -361,9 +361,9 @@ structure QWeights.Small (w : QWeights) (N : ℕ) (M σ : ℝ) : Prop where
   h₃ : w.w₃ * (2 ^ 30 * Real.sqrt N * M) ≤ σ
   h₄ : w.w₄ * (3 * M) ≤ σ
 
-/-- **The number `𝒩_Z(P₁) ≤ σ`.** -/
-theorem Quint.Num.semZ_fin_le (hj : j ≤ S.k) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1)
-    {Q : Quint N (SequenceAverages.N0 S)} (hg : BoxGeom S X j δ x₀ crd) (hs : SmallNum δ s₁ s₂)
+/-- The number `𝒩_Z(P₁) ≤ σ` in Core `prop:finer-second-order`. -/
+theorem Quint.Num.semZ_fin_le_of_size (hj : j ≤ S.k) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1)
+    {Q : Quint N (SequenceAverages.N0 S)} (hg : BoxGeom S X j δ x₀ crd) (hs : FinerSize δ s₁ s₂)
     (hQ : Q.Num X j β s₁ s₂) (hl : Q.InLie G) {w : QWeights} {σ : ℝ}
     (hw : w.Small N (δ * (s₂ + s₁ ^ 2)) σ) :
     semZ hG S X j β w (QCoord.ofQuint (Q.fin hG X x₀ crd)) ≤ σ := by
@@ -374,7 +374,7 @@ theorem Quint.Num.semZ_fin_le (hj : j ≤ S.k) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 
   set M := δ * (s₂ + s₁ ^ 2) with hM
   have hM0 : 0 ≤ M := (add_nonneg hs2 hsq).trans hM2
   have hsM : 3 * s₂ ≤ 3 * M := by linarith only [hM2, hsq]
-  have e := QCoord.toQuint_ofQuint (hG := hG) (hl.fin (hG := hG) (hQ.near hg hs))
+  have e := QCoord.toQuint_ofQuint (hG := hG) (hl.fin (hG := hG) (hQ.near_of_size hg hs))
   have eA : prA hG S (QCoord.ofQuint (Q.fin hG X x₀ crd)) = (Q.fin hG X x₀ crd).A :=
     congrArg Quint.A e
   have eB : prB hG S (QCoord.ofQuint (Q.fin hG X x₀ crd)) = (Q.fin hG X x₀ crd).B :=
@@ -389,32 +389,33 @@ theorem Quint.Num.semZ_fin_le (hj : j ≤ S.k) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 
   refine semZ_le_iff.2 ⟨⟨?_, ?_⟩, ?_, ?_, ?_⟩
   · refine mul _ ?_ hw.h₁
     refine (sem1_le_iff (by positivity)).2 ?_
-    rw [eA]; exact hQ.fin_A hG hj hβ0 hβ1 hg hs
+    rw [eA]; exact hQ.fin_A_of_size hG hj hβ0 hβ1 hg hs
   · refine mul _ (b := 2 ^ 14 * M) ?_ hw.h₁
     refine ((sem0_le_iff (h := 3 * s₂) (by positivity)).2 ?_).trans (by linarith only [hsM, hM0])
-    rw [eψ]; exact hQ.fin_ψ hG hj hβ1 hg hs
+    rw [eψ]; exact hQ.fin_ψ_of_size hG hj hβ1 hg hs
   · refine mul _ ?_ hw.h₂
     refine (semB_le_iff (by positivity)).2 ?_
-    rw [eB]; exact hQ.fin_B hG hg hs
+    rw [eB]; exact hQ.fin_B_of_size hG hg hs
   · refine mul _ ?_ hw.h₃
     refine (semP_le_iff (by positivity)).2 fun μ x hx => ?_
-    have h1 := hQ.fin_p hG hg hs hx
+    have h1 := hQ.fin_p_of_size hG hg hs hx
     rw [← ep] at h1
     exact h1
   · refine mul _ (b := 3 * M) ?_ hw.h₄
     refine ((sem2_le_iff (h := 3 * s₂) (by positivity)).2 ?_).trans hsM
-    rw [eK]; exact hQ.fin_K hG hj hβ1 hg hs
+    rw [eK]; exact hQ.fin_K_of_size hG hj hβ1 hg hs
 
 /-- **`prop:finer-second-order`, for a family of pairs.** Let `q(w)`, `w ∈ Ω`, be a family of pairs
 along which `f` is holomorphic, and let `Q(w)` be a family of quintuples with the numbers `s₁`, `s₂`
 such that at the real points `q(w)` is a real pair of `𝔇` whose transform by a fixed gauge
 transformation `v` with values in `G` is the pair of `Q(w)` on `X`. Then
 `|f(q(w)) - f(1, 0)| ≤ 8ϱσ²` on `Ω`. -/
-theorem TrivTerm.family_norm_sub_le (hsimple : G.IsSimple) (hj : j ≤ S.k) (hβ0 : 0 ≤ β)
+theorem TrivTerm.family_norm_sub_le_of_size (hsimple : G.IsSimple) (hj : j ≤ S.k)
+    (hβ0 : 0 ≤ β)
     (hβ1 : β ≤ 1) {w₀ : QWeights}
     {𝔇 : Set (Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))}
     {f : Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) → ℂ} {ϱ : ℝ}
-    (hf : TrivTerm hG X j β w₀ 𝔇 f ϱ) (hg : BoxGeom S X j δ x₀ crd) (hs : SmallNum δ s₁ s₂) {σ : ℝ}
+    (hf : TrivTerm hG X j β w₀ 𝔇 f ϱ) (hg : BoxGeom S X j δ x₀ crd) (hs : FinerSize δ s₁ s₂) {σ : ℝ}
     (hw₀ : w₀.Small N (δ * (s₂ + s₁ ^ 2)) σ)
     {ι : Type*} [Fintype ι] {Ω : Set (ι → ℂ)} (ho : IsOpen Ω) (hc : Convex ℝ Ω)
     (hst : ∀ w ∈ Ω, star w ∈ Ω) {Q : (ι → ℂ) → Quint N (SequenceAverages.N0 S)}
@@ -431,11 +432,13 @@ theorem TrivTerm.family_norm_sub_le (hsimple : G.IsSimple) (hj : j ≤ S.k) (hβ
       (Q w).second (aC S) hG μ x = Ad (v x) ((q w).2 μ x)) {w : ι → ℂ} (hw : w ∈ Ω) :
     ‖f (q w) - f (1, 0)‖ ≤ 8 * ϱ * σ ^ 2 := by
   set P : (ι → ℂ) → QCoord hG S := fun w => QCoord.ofQuint ((Q w).fin hG X x₀ crd) with hP
-  have hnear : ∀ w ∈ Ω, (Q w).Near X x₀ crd (δ * (S.L : ℝ) ^ j) := fun w hw => (hQn w hw).near hg hs
+  have hnear : ∀ w ∈ Ω, (Q w).Near X x₀ crd (δ * (S.L : ℝ) ^ j) :=
+    fun w hw => (hQn w hw).near_of_size hg hs
   have hPq : ∀ w ∈ Ω, (P w).toQuint = (Q w).fin hG X x₀ crd := fun w hw =>
     QCoord.toQuint_ofQuint ((hQl w hw).fin (hnear w hw))
   have hPs : ∀ w ∈ Ω, semZ hG S X j β w₀ (P w) ≤ σ := fun w hw =>
-    (hQn w hw).semZ_fin_le hj hβ0 hβ1 hg hs (hQl w hw) hw₀
+    (hQn w hw).semZ_fin_le_of_size hj hβ0 hβ1 hg hs (hQl w hw)
+      hw₀
   have hPs1 : ∀ w ∈ Ω, semZ hG S X j β w₀ (P w) < 1 := fun w hw =>
     (hPs w hw).trans_lt (hw₀.le.trans_lt (by norm_num))
   have hPa : ∀ w ∈ Ω, AnalyticAt ℂ P w := fun w hw =>
@@ -476,6 +479,38 @@ theorem TrivTerm.family_norm_sub_le (hsimple : G.IsSimple) (hj : j ≤ S.k) (hβ
     exact eq_zero_of_real_points ho hc hst ha (fun w hw hwr => sub_eq_zero.2 (hreal w hw hwr)) hw
   rw [← sub_eq_zero.1 heq]
   exact hf.norm_sub_le hsimple hw₀.pos hw₀.le (hPs w hw)
+
+/-- Core `prop:finer-second-order` with the stronger `SmallNum` hypothesis. -/
+theorem Quint.Num.semZ_fin_le (hj : j ≤ S.k) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1)
+    {Q : Quint N (SequenceAverages.N0 S)} (hg : BoxGeom S X j δ x₀ crd) (hs : SmallNum δ s₁ s₂)
+    (hQ : Q.Num X j β s₁ s₂) (hl : Q.InLie G) {w : QWeights} {σ : ℝ}
+    (hw : w.Small N (δ * (s₂ + s₁ ^ 2)) σ) :
+    semZ hG S X j β w (QCoord.ofQuint (Q.fin hG X x₀ crd)) ≤ σ :=
+  Quint.Num.semZ_fin_le_of_size hj hβ0 hβ1 hg hs.finerSize hQ hl hw
+
+/-- Core `prop:finer-second-order` with the stronger `SmallNum` hypothesis. -/
+theorem TrivTerm.family_norm_sub_le (hsimple : G.IsSimple) (hj : j ≤ S.k) (hβ0 : 0 ≤ β)
+    (hβ1 : β ≤ 1) {w₀ : QWeights}
+    {𝔇 : Set (Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))}
+    {f : Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) → ℂ} {ϱ : ℝ}
+    (hf : TrivTerm hG X j β w₀ 𝔇 f ϱ) (hg : BoxGeom S X j δ x₀ crd) (hs : SmallNum δ s₁ s₂) {σ : ℝ}
+    (hw₀ : w₀.Small N (δ * (s₂ + s₁ ^ 2)) σ)
+    {ι : Type*} [Fintype ι] {Ω : Set (ι → ℂ)} (ho : IsOpen Ω) (hc : Convex ℝ Ω)
+    (hst : ∀ w ∈ Ω, star w ∈ Ω) {Q : (ι → ℂ) → Quint N (SequenceAverages.N0 S)}
+    (hQa : ∀ w ∈ Ω, AnQuint Q w) (hQl : ∀ w ∈ Ω, (Q w).InLie G)
+    (hQn : ∀ w ∈ Ω, (Q w).Num X j β s₁ s₂)
+    (hQr : ∀ w ∈ Ω, star w = w → ∀ ν, (Q w).A ν x₀ ∈ G.lie ∧ (Q w).B ν x₀ ∈ G.lie)
+    {q : (ι → ℂ) → Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)}
+    (hqa : AnalyticOnNhd ℂ (fun w => f (q w)) Ω)
+    (hqr : ∀ w ∈ Ω, star w = w → q w ∈ 𝔇 ∧ IsRealPair G (q w))
+    {v : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hv : ∀ x, v x ∈ G.carrier)
+    (hq1 : ∀ w ∈ Ω, star w = w → ∀ μ, ∀ x ∈ bondsOf (fineSet S X) μ,
+      (Q w).cfg (aC S) μ x = (q w).1.gauge v μ x)
+    (hq2 : ∀ w ∈ Ω, star w = w → ∀ μ x, IsInteriorBond S (fineSet S X) μ x →
+      (Q w).second (aC S) hG μ x = Ad (v x) ((q w).2 μ x)) {w : ι → ℂ} (hw : w ∈ Ω) :
+    ‖f (q w) - f (1, 0)‖ ≤ 8 * ϱ * σ ^ 2 :=
+  TrivTerm.family_norm_sub_le_of_size hsimple hj hβ0 hβ1 hf hg hs.finerSize hw₀ ho hc hst
+    hQa hQl hQn hQr hqa hqr hv hq1 hq2 hw
 
 end Main
 

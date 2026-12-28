@@ -4,6 +4,10 @@ public import CoreLean.WilsonLoop.Core.BaseSmooth
 public import CoreLean.WilsonLoop.Core.LayerBase
 public import CoreLean.WilsonLoop.Core.ReferenceBases
 public import CoreLean.WilsonLoop.Core.RegularRepresentative
+public import CoreLean.WilsonLoop.Core.FinerSmoothAction
+public import CoreLean.WilsonLoop.Core.FinerSmoothPair
+public import CoreLean.WilsonLoop.Core.FinerMoves
+public import CoreLean.WilsonLoop.Core.SecondFamilySum
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
 
 /-!
@@ -603,6 +607,21 @@ theorem coreAttachments : True := by
   -- averages of a minimal configuration (the step of prop:chain-real)
   have _ := @DomainSeq.exists_averagesAgree
   have _ := @DomainSeq.linkMinimiser_zero
+  -- The bound at a regular background in the proof of thm:inductive(iii).
+  have _ := @TrivTerm.finer_background
+  -- prop:finer-moves supplies the derivative estimate along the cut-off field
+  -- in prop:r-constituents.
+  have _ := @TrivTerm.finer_moves_affine.{0, 0}
+  -- The second family of prop:lower-scale-chain at a smooth pair on a cube.
+  have _ := @TrivTerm.finer_smooth_pair.{0}
+  -- Core lem:finer-sum counts domains meeting the cube, including those crossing its boundary.
+  have _ := @CubeGrid.sum_finer_cube_le
+  -- The second family and its cutoff actions, first per cube and then over all lower scales
+  -- in prop:lower-scale-chain, with the radius from the remark after lem:finer-sum.
+  have _ := @Label.IsCutoff.sum_norm_counterterm_le
+  have _ := @Label.SecondFamilyBound.sum_cube_le
+  have _ := @ParameterSystem.IsAdmissible.mul_ref_le_radius
+  have _ := @exists_secondFamily_sum_le
   -- the chain at a pair, the component integral and the real points of the pairs
   have _ := componentAttachments
   trivial
