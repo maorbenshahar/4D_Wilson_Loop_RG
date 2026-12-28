@@ -959,6 +959,7 @@ public import CoreLean.WilsonLoop.Core.FinerField
 public import CoreLean.WilsonLoop.Core.FinerGauge
 public import CoreLean.WilsonLoop.Core.FinerGeometry
 public import CoreLean.WilsonLoop.Core.FinerMove
+public import CoreLean.WilsonLoop.Core.FinerMovedPair
 public import CoreLean.WilsonLoop.Core.FinerMoves
 public import CoreLean.WilsonLoop.Core.FinerNumbers
 public import CoreLean.WilsonLoop.Core.FinerPotentials
@@ -3986,6 +3987,7 @@ public import CoreLean.WilsonLoop.Proof.RunRestFiniteHaarBlocks
 public import CoreLean.WilsonLoop.Proof.RunTotalMass
 public import CoreLean.WilsonLoop.Proof.ScaleSums
 public import CoreLean.WilsonLoop.Proof.SecondFine
+public import CoreLean.WilsonLoop.Proof.SecondFineMove
 public import CoreLean.WilsonLoop.Proof.Segments
 public import CoreLean.WilsonLoop.Proof.Separation
 public import CoreLean.WilsonLoop.Proof.SharedParameters
