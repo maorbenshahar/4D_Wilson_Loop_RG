@@ -496,6 +496,7 @@ public import CoreLean.WilsonLoop.Core.CentredMinimiserPolydisc
 public import CoreLean.WilsonLoop.Core.CentredMinimiserReal
 public import CoreLean.WilsonLoop.Core.CentredMinimiserRegular
 public import CoreLean.WilsonLoop.Core.CentredMinimiserSlice
+public import CoreLean.WilsonLoop.Core.CentredMinimiserSupport
 public import CoreLean.WilsonLoop.Core.ChainAnchorBound
 public import CoreLean.WilsonLoop.Core.ChainAtGaugedBackground
 public import CoreLean.WilsonLoop.Core.ChainAtMomentum
@@ -2469,6 +2470,7 @@ public import CoreLean.WilsonLoop.Core.PieceIdentity
 public import CoreLean.WilsonLoop.Core.PieceLinking
 public import CoreLean.WilsonLoop.Core.PieceReach
 public import CoreLean.WilsonLoop.Core.PieceSum
+public import CoreLean.WilsonLoop.Core.PieceSumCentres
 public import CoreLean.WilsonLoop.Core.PieceSymmetry
 public import CoreLean.WilsonLoop.Core.PlainChain
 public import CoreLean.WilsonLoop.Core.PlainChainFrame

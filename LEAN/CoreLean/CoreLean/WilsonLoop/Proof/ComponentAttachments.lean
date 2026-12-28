@@ -21,6 +21,7 @@ public import CoreLean.WilsonLoop.Core.ThirdExistsMovesComplex
 public import CoreLean.WilsonLoop.Core.ThirdExistsMovesPair
 public import CoreLean.WilsonLoop.Core.ThirdInsideData
 public import CoreLean.WilsonLoop.Core.ThirdInsideDataReal
+public import CoreLean.WilsonLoop.Core.PieceSumCentres
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 
@@ -483,6 +484,14 @@ theorem componentAttachments : True := by
   -- the sum of the pieces of a term over all triples is its value at the chain with the same first
   -- domain and the pairs on the torus, at the parameters one (lem:term-pieces(i))
   have _ := @Label.AreSmallOld.sum_pieceOf.{0}
+  -- its hypotheses on the configurations of two chains: they are restrictions on all bonds, and
+  -- they do not depend on the centres (prop:chain-real, prop:chain-domains, def:chain-pair)
+  have _ := @Label.AreSmallOld.firstConfigRestricts_of_eqOnBondsIn
+  have _ := @Label.AreSmallOld.secondConfigRestricts_of_eqOnBondsIn
+  have _ := @Label.AreSmallOld.secondCentresAgree_of_isRegularCentre
+  have _ := @Label.AreSmallOld.thirdCentresAgree_of_isRegularCentre
+  have _ := @Label.RChoice.IsNewBackgroundCentre.field₃_apply_of_notMem
+  have _ := @Label.RChoice.IsNewBackgroundCentre.field₂_apply_of_notMem
   have _ := @Label.AreSmallOld.firstFieldRows_eq_zero_of_notMem
   have _ := @Label.AreSmallOld.secondFieldRows_eq_zero_of_notMem
   have _ := @Label.thirdFieldRows_eq_zero_of_notMem
