@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoxShellWeight
+public import CoreLean.WilsonLoop.Core.CellSumBounds
 public import CoreLean.WilsonLoop.Core.DomainSum
 public import CoreLean.WilsonLoop.Core.LinearSizeDiameter
 public import CoreLean.WilsonLoop.Core.SecondOrder
@@ -122,7 +123,7 @@ theorem RegularFamily.nearCellSum_trivial {π c : CubeGrid n} (E : RegularFamily
       (Matrix (Fin N) (Fin N) ℂ)ˣ)) = 1 := rfl
   unfold nearCellSum
   rw [e, PairOn.gauge_one]
-  simp [weightedAction, plaquetteAction]
+  simp [weightedAction_trivial]
 
 /-- Agreement of the readings in Core `lem:cell-smooth`, "The near domains".
 First change the boundary entries by interior locality, then use gauge invariance. -/
@@ -210,31 +211,25 @@ theorem norm_sum_cellDomains_le {C : CubeSystem} {j : ℕ} {hj : j ≤ C.k}
     ‖∑ z ∈ (C.cells j hj).pointsIn ((C.pi j hj).sites b), ∑ X ∈ s, R z X‖ ≤
       (C.M : ℝ) ^ 4 * (16 * A * PolymerGrid.D7) := by
   let π := C.pi j hj
-  have hcard : #((C.cells j hj).pointsIn (π.sites b)) = C.M ^ 4 := by
-    rw [← CubeGrid.unionSites_singleton, CubeGrid.card_pointsIn_unionSites
-      (CubeSystem.cells_side_dvd_pi hj), card_singleton, one_mul]
-    rw [CubeSystem.pi_side, Scales.cells_side, Nat.mul_div_cancel _ (pow_pos C.L_pos _)]
-  have hsum : ∑ X ∈ s, Real.exp (-((κ - 4) * π.linSize X)) ≤ PolymerGrid.D7 := by
-    refine le_trans ?_ (π.sum_exp_neg_linSize_le_D7 (κ := κ - 4) (by linarith) b)
-    exact sum_le_sum_of_subset_of_nonneg (fun X hx ↦ mem_filter.2
-      ⟨Cubes.mem_domains.2 (hs X hx).1, (hs X hx).2⟩) fun _ _ _ ↦ (Real.exp_pos _).le
   have hpoint : ∀ z ∈ (C.cells j hj).pointsIn (π.sites b),
       ‖∑ X ∈ s, R z X‖ ≤ 16 * A * PolymerGrid.D7 := by
     intro z hz
-    refine le_trans ?_ (mul_le_mul_of_nonneg_left hsum (by positivity : 0 ≤ 16 * A))
-    rw [mul_sum]
-    refine norm_sum_le_of_le _ fun X hX ↦ (hR z hz X hX).trans ?_
+    have hκ' : kappaC ≤ κ - 4 := by linarith
+    refine le_trans (CubeGrid.norm_sum_domains_le hκ' (by positivity : 0 ≤ 16 * A)
+      b hs (fun X _ ↦ π.linSize_nonneg X) (R z) ?_) (by simp)
+    intro X hX
+    refine (hR z hz X hX).trans ?_
     set d := π.linSize X
     have hd := π.linSize_nonneg X
     have he : d + 2 ≤ 2 * Real.exp d := by linarith [Real.add_one_le_exp d]
     calc
       _ ≤ A * Real.exp (-κ * d) * (2 * Real.exp d) ^ 4 := by gcongr
-      _ = 16 * A * Real.exp (-((κ - 4) * d)) := by
-        rw [mul_pow, ← Real.exp_nat_mul, show -((κ - 4) * d) = -κ * d + (4 : ℕ) * d by
+      _ = 16 * A * Real.exp (-(κ - 4) * d) := by
+        rw [mul_pow, ← Real.exp_nat_mul, show -(κ - 4) * d = -κ * d + (4 : ℕ) * d by
           push_cast; ring, Real.exp_add]
         ring
   refine (norm_sum_le_of_le _ hpoint).trans_eq ?_
-  rw [sum_const, hcard, nsmul_eq_mul, Nat.cast_pow]
+  rw [sum_const, CubeSystem.card_pointsIn_pi, nsmul_eq_mul, Nat.cast_pow]
 
 /-- The two exponential errors of Core `lem:cell-energy` gain a factor `h^β'`
 at the reference length of `lem:cell-smooth`. Even the powers of `M` are absorbed. -/

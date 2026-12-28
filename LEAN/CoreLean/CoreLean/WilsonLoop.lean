@@ -3815,6 +3815,7 @@ public import CoreLean.WilsonLoop.Proof.ReflectionPositivity
 public import CoreLean.WilsonLoop.Proof.RegularBackground
 public import CoreLean.WilsonLoop.Proof.RegularCellDomains
 public import CoreLean.WilsonLoop.Proof.RegularCellGauge
+public import CoreLean.WilsonLoop.Proof.RegularHistoryActions
 public import CoreLean.WilsonLoop.Proof.RegularHistoryCoefficient
 public import CoreLean.WilsonLoop.Proof.RegularNearSum
 public import CoreLean.WilsonLoop.Proof.RegularValues

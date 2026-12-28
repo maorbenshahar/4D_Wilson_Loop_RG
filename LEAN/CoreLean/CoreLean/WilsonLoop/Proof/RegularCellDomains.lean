@@ -9,6 +9,7 @@ public import CoreLean.WilsonLoop.Proof.CellSmooth
 
 ## Main definitions
 
+* `regularTailBound` is the uniform constant for the discarded domains.
 * `RegularFamily.localCellSum` retains the near terms when the layer is at least two
   scales above the base points. In the first two layers it retains only the counterterm.
 
@@ -16,7 +17,8 @@ public import CoreLean.WilsonLoop.Proof.CellSmooth
 
 * `Label.nearDomains_eq_cellDomains` identifies the domains in Core `lem:cell-smooth`.
 * `RegularFamily.localCellSum_eq_nearCellSum` changes to the gauge of the smooth pair.
-* `RegularFamily.norm_cellSum_sub_localCellSum_le` bounds the discarded terms.
+* `RegularFamily.IsRegular.norm_cellSum_sub_localCellSum_le` bounds the discarded terms.
+* `RegularFamily.IsRegular.norm_cellSum_sub_le` combines the local and discarded terms.
 
 ## Implementation notes
 
@@ -154,21 +156,14 @@ theorem IsRegular.norm_sum_baseDomains_le (hE : E.IsRegular G 𝔘 E₀ κ)
     (hs : s ⊆ ℓ.baseDomains hj z) (hd : ∀ X ∈ s, D ≤ (C.pi j hj).linSize X) :
     ‖∑ X ∈ s, E X (PairOn.ofCurrent a hG _ V) z‖ ≤
       E₀ * Real.exp (-((κ - kappaC) * D)) * PolymerGrid.D7 := by
-  let π := C.pi j hj
-  have hsum : ∑ X ∈ s, Real.exp (-(kappaC * π.linSize X)) ≤ PolymerGrid.D7 := by
-    refine le_trans ?_ (π.sum_exp_neg_linSize_le_D7 le_rfl (π.cubeOf ((C.cells j hj).centre z)))
-    refine sum_le_sum_of_subset_of_nonneg (fun X hx ↦ ?_) fun _ _ _ ↦ (Real.exp_pos _).le
+  refine CubeGrid.norm_sum_domains_le hκ h₀
+    ((C.pi j hj).cubeOf ((C.cells j hj).centre z)) ?_ hd _ ?_
+  · intro X hx
     obtain ⟨hX, hz, -⟩ := mem_filter.1 (hs hx)
-    exact mem_filter.2 ⟨hX, mem_unionSites.1 (mem_pointsIn.1 hz)⟩
-  refine le_trans ?_ (mul_le_mul_of_nonneg_left hsum (by positivity :
-    0 ≤ E₀ * Real.exp (-((κ - kappaC) * D))))
-  rw [mul_sum]
-  refine norm_sum_le_of_le _ fun X hx ↦ ?_
-  obtain ⟨hX, hz, hΛ⟩ := mem_filter.1 (hs hx)
-  refine (hE.norm_le _ hX _ hz _ (hV X hX hΛ)).trans ?_
-  rw [mul_assoc, ← Real.exp_add]
-  exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by
-    linarith [mul_le_mul_of_nonneg_left (hd X hx) (sub_nonneg.2 hκ)])) h₀
+    exact ⟨Cubes.mem_domains.1 hX, mem_unionSites.1 (mem_pointsIn.1 hz)⟩
+  · intro X hx
+    obtain ⟨hX, hz, hΛ⟩ := mem_filter.1 (hs hx)
+    exact hE.norm_le _ hX _ hz _ (hV X hX hΛ)
 
 variable [NeZero N]
 
@@ -184,37 +179,41 @@ theorem IsRegular.norm_cellSum_sub_localCellSum_le (hE : E.IsRegular G 𝔘 E₀
       E.cellSum a hG β (ℓ.Λ j) ((C.pi j hj).sites b) 1 - E.localCellSum a hG β ℓ b U‖ ≤
       (C.M : ℝ) ^ 4 * (2 * (E₀ * Real.exp (-((κ - kappaC) * ℓ.cellReach hj b)) *
         PolymerGrid.D7)) := by
-  have hcard : #((C.cells j hj).pointsIn ((C.pi j hj).sites b)) = C.M ^ 4 := by
-    rw [← unionSites_singleton, card_pointsIn_unionSites (CubeSystem.cells_side_dvd_pi hj),
-      card_singleton, one_mul, CubeSystem.pi_side, Scales.cells_side,
-      Nat.mul_div_cancel _ (pow_pos C.L_pos _)]
   rw [cellSum_sub_cellSum_one, localCellSum, ← sum_sub_distrib,
-    ← Nat.cast_pow, ← hcard, ← nsmul_eq_mul, ← sum_const]
+    ← Nat.cast_pow, ← CubeSystem.card_pointsIn_pi hj b, ← nsmul_eq_mul, ← sum_const]
   refine norm_sum_le_of_le _ fun z _ ↦ ?_
   rw [sub_sub_sub_cancel_right]
-  let p (X : Finset (C.pi j hj).Idx) :=
-    j + 2 ≤ ℓ.cellLayer hj b ∧ (C.pi j hj).linSize X ≤ ℓ.cellReach hj b
-  let s := (ℓ.baseDomains hj z).filter (fun X ↦ ¬p X)
+  -- When the first two layers have no local terms, keep even the size-zero domains.
+  let s := if j + 2 ≤ ℓ.cellLayer hj b then ℓ.farDomains hj b z else ℓ.baseDomains hj z
+  have hs : s ⊆ ℓ.baseDomains hj z := by
+    unfold s
+    split
+    · exact filter_subset _ _
+    · exact Subset.rfl
   have hd : ∀ X ∈ s, (ℓ.cellReach hj b : ℝ) ≤ (C.pi j hj).linSize X := by
     intro X hx
     by_cases hb : j + 2 ≤ ℓ.cellLayer hj b
-    · exact (lt_of_not_ge fun h ↦ (mem_filter.1 hx).2 ⟨hb, h⟩).le
+    · rw [show s = ℓ.farDomains hj b z from ite_eq_left hb] at hx
+      exact (lt_of_not_ge (mem_filter.1 hx).2).le
     · rw [Label.cellReach, ite_eq_right hb, Nat.cast_zero]
       exact linSize_nonneg _
-  have hn : (ℓ.baseDomains hj z).filter p =
-      if j + 2 ≤ ℓ.cellLayer hj b then ℓ.nearDomains hj b z else ∅ := by
-    by_cases hb : j + 2 ≤ ℓ.cellLayer hj b <;> simp [p, hb, Label.nearDomains]
-  have hsplit (V : Config N C.size) :=
-    sum_filter_add_sum_filter_not (ℓ.baseDomains hj z) p
-      (fun X ↦ E X (PairOn.ofCurrent a hG _ V) z)
+  have hsplit (V : Config N C.size) :
+      (∑ X ∈ ℓ.baseDomains hj z, E X (PairOn.ofCurrent a hG _ V) z) =
+      (∑ X ∈ if j + 2 ≤ ℓ.cellLayer hj b then ℓ.nearDomains hj b z else ∅,
+        E X (PairOn.ofCurrent a hG _ V) z) +
+      ∑ X ∈ s, E X (PairOn.ofCurrent a hG _ V) z := by
+    by_cases hb : j + 2 ≤ ℓ.cellLayer hj b
+    · simp only [s, hb, ↓reduceIte, Label.nearDomains, Label.farDomains]
+      exact (sum_filter_add_sum_filter_not _ _ _).symm
+    · simp [s, hb]
   have hv (V) (hV : V ∈ ({U, 1} : Set _)) :=
-    hE.norm_sum_baseDomains_le hκ h₀ (fun X hx hΛ ↦ hU X hx hΛ V hV) (filter_subset _ _) hd
+    hE.norm_sum_baseDomains_le hκ h₀ (fun X hx hΛ ↦ hU X hx hΛ V hV) hs hd
   rw [two_mul]
   refine le_trans (le_of_eq (congrArg norm ?_))
     ((norm_sub_le _ _).trans (add_le_add (hv U (by simp)) (hv 1 (by simp))))
   unfold sumIn
   change (∑ X ∈ ℓ.baseDomains hj z, _) - (∑ X ∈ ℓ.baseDomains hj z, _) - _ = _
-  rw [← hsplit U, ← hsplit 1, hn]
+  rw [hsplit U, hsplit 1]
   split_ifs <;> simp only [sum_empty, PairOn.ofCurrent_one, sum_sub_distrib] <;> abel
 
 /-- Add the far domains to the local part with no loss of the exponent `4 + β'`
