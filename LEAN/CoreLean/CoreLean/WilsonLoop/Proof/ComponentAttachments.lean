@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.LabelTerms
+public import CoreLean.WilsonLoop.Core.LabelTermSets
 public import CoreLean.WilsonLoop.Core.PieceChain
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
@@ -418,6 +418,13 @@ theorem componentAttachments : True := by
   have _ := @TermAction.termAt_gauge.{0}
   have _ := @TermAction.isFamilyInvariantAt_regular.{0}
   have _ := @TermAction.isFamilyInvariantAt_cell.{0}
+  -- the set, the set in `π_n` and the reading set of a term (def:term-pieces,
+  -- lem:lower-scale-domains)
+  have _ := @TermAction.termAt_congr.{0}
+  have _ := @TermAction.termDomain_subset_readingSet.{0}
+  have _ := @TermAction.termSites_subset_readingSet.{0}
+  have _ := @TermAction.enlarge_cubeOf_subset_readingSet.{0}
+  have _ := @TermAction.isConn_termDomain.{0}
   -- the fields with parameters vanish off the cubes on which they are formed (def:chain-fields)
   have _ := @DomainSeq.paramCubeField_apply_eq_zero
   have _ := @DomainSeq.paramCubeSourceField_apply_eq_zero
