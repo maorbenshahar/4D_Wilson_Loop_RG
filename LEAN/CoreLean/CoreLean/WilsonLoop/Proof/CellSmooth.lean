@@ -23,7 +23,8 @@ public import CoreLean.WilsonLoop.Proof.CellEnergy
 
 * `exists_norm_nearCellSum_le` states Core `lem:cell-smooth` for the families of
   `exists_norm_cellEnergy_le`. The proof reduces it to the comparison with real affine
-  energies and per-domain errors in "The quadratic part". This comparison is open.
+  energies and per-domain errors in "The quadratic part".
+  The open step is `hasNearCellComparison`.
 * `exists_mem_pairSpace_of_isSmoothPairRep` proves membership on the box.
 * `RegularFamily.IsRegular.norm_sub_quadratic_le` bounds the Taylor remainder on a line
   in equivariant coordinates. The coordinates must map the line into the term's domain.
@@ -306,6 +307,147 @@ theorem norm_cellEnergy_le_of_refLength {C : CubeSystem} {j m : ℕ} (hj : j ≤
   · rw [Real.rpow_add hh, Real.rpow_ofNat]
     exact le_of_eq (by ring)
 
+/-- The comparison in Core `lem:cell-smooth`, from "The linear gauge" to "The quadratic
+part". The four real curvatures are used for polarising a complex curvature. The error
+at the singleton domain can include the local action error. Lengths are in fine units. -/
+def HasNearCellComparison {L : ℕ} (P₀ : DerivedConstants G.lieInput_of_compactSpace L)
+    (βd Br : ℝ) (mc eM : ℕ) (α₀ α₁ κ K₉ : ℝ) : Prop :=
+    ∃ cD : ℝ, 0 < cD ∧ ∀ β' ∈ Set.Ioc 0 βd, ∃ B : ℝ, 0 ≤ B ∧
+      ∀ C : CubeSystem, C.L = L → C.eM = eM →
+      ∀ (c : DensityConstants C G), c.minimiser.IsMinimalOrbit c.hr c.hG →
+      ∀ Pp : PairSpaceParams N C G, Pp.HasNumbers P₀ βd Br mc →
+      ∀ {j : ℕ} (hj : j + 1 ≤ C.k) (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj))
+        {E₀ : ℝ},
+        E.IsRegular G (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
+          E₀ κ → c.IsCovariantFamily hj E →
+      ∀ {ℓr β : ℝ}, 32 * (C.M : ℝ) * C.L ^ C.k ≤ ℓr → ℓr ≤ C.size →
+        c.IsRefCoeff K₉ ℓr hj E E₀ β →
+      ∀ (m : ℕ), 2 ≤ m → 32 * (C.M : ℝ) * C.L ^ (j + 1 + m) ≤ ℓr →
+      ∀ t ∈ Set.Ioc (0 : ℝ) 1, (C.M : ℝ) * t ≤ cD →
+      ∀ (b : (C.pi (j + 1) hj).Idx)
+        (q : PairOn N ((C.pi (j + 1) hj).cellBox b (C.L ^ (m - 1) / 8)))
+        (u : Site C.size → G.carrier) (A : Form1 N C.size) (F : SecondEntryForms N C.size),
+        IsSmoothPairRep (j + 1) βd ((C.L : ℝ) ^ m)⁻¹ t β' q u A F →
+        ∃ x₀ ∈ (C.pi (j + 1) hj).sites b,
+        ∃ (W : Fin 4 → Fin 4 → Fin 4 → Matrix (Fin N) (Fin N) ℂ) (f : ℝ),
+          (∀ i μ ν, W i μ ν ∈ G.lie) ∧ (∀ i μ ν, W i ν μ = -W i μ ν) ∧
+          (∀ i μ ν, ‖W i μ ν‖ ≤ f) ∧ C.spacing (j + 1) ^ 2 * f ≤ B * ((C.L : ℝ) ^ m)⁻¹ ^ 2 ∧
+        ∃ R : (C.cells (j + 1) hj).Idx → Finset (C.pi (j + 1) hj).Idx → ℂ,
+          (∀ z ∈ (C.cells (j + 1) hj).pointsIn ((C.pi (j + 1) hj).sites b),
+            ∀ X ∈ Cubes.domains (C.pi (j + 1) hj).num, b ∈ X →
+              ‖R z X‖ ≤ B * E₀ * (C.M : ℝ) ^ 4 * ((C.L : ℝ) ^ m)⁻¹ ^ (4 + β') *
+                Real.exp (-κ * (C.pi (j + 1) hj).linSize X) *
+                  ((C.pi (j + 1) hj).linSize X + 2) ^ 4) ∧
+          ‖E.nearCellSum β b (C.L ^ (m - 1) / 8) q u‖ ≤
+            ‖∑ z ∈ (C.cells (j + 1) hj).pointsIn ((C.pi (j + 1) hj).sites b),
+              ∑ X ∈ Cubes.domains (C.pi (j + 1) hj).num with b ∈ X, R z X‖ +
+            ∑ i, ‖E.cellEnergy (C.spacing 0) c.hG β
+              (siteBox ((C.pi (j + 1) hj).centre b) (C.size / 4))
+              ((C.pi (j + 1) hj).sites b) x₀ (W i)‖
+
+/-- Core `lem:cell-smooth`, "The linear gauge" through "The quadratic part".
+Compare the near sum with real affine energies and errors indexed by point and domain. -/
+theorem hasNearCellComparison (hsimple : G.IsSimple) {L : ℕ}
+    (hL : 49 ≤ L) {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) {βd : ℝ}
+    (hβd : βd ≤ P₀.βb) (Br : ℝ) (mc eM : ℕ) {α₀ α₁ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
+    (hκ : polarisationKappa ≤ κ) (K₉ : ℝ) :
+    HasNearCellComparison P₀ βd Br mc eM α₀ α₁ κ K₉ := by
+  -- The linear gauge must give a small quadruple with an affine part independent of X.
+  -- Apply the disc and Taylor bounds there, remove gradients by the Ward identity and
+  -- compare with the affine current. The residual R must also cover the omitted domains.
+  have _ := @CubeGrid.weightedAction_cellBox_gauge
+  have _ := @exists_mem_pairSpace_line
+  have _ := @RegularFamily.IsRegular.norm_sub_quadratic_le.{0}
+  sorry
+
+/-- Sum the errors of Core `lem:cell-smooth` over the domains and the points, and apply
+`lem:cell-energy` to the four real curvatures. -/
+theorem exists_norm_nearCellSum_le_of_comparison (hsimple : G.IsSimple) {L : ℕ}
+    (hL : 49 ≤ L) {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) {βd : ℝ}
+    (hβd : βd ≤ P₀.βb) (Br : ℝ) (mc eM : ℕ) {α₀ α₁ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
+    (hκ : polarisationKappa ≤ κ) (K₉ : ℝ)
+    (comparison : HasNearCellComparison P₀ βd Br mc eM α₀ α₁ κ K₉) :
+    ∃ cD : ℝ, 0 < cD ∧ ∀ β' ∈ Set.Ioc 0 βd, ∃ CD : ℝ,
+      ∀ C : CubeSystem, C.L = L → C.eM = eM →
+      ∀ (c : DensityConstants C G), c.minimiser.IsMinimalOrbit c.hr c.hG →
+      ∀ Pp : PairSpaceParams N C G, Pp.HasNumbers P₀ βd Br mc →
+      ∀ {j : ℕ} (hj : j + 1 ≤ C.k) (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj))
+        {E₀ : ℝ},
+        E.IsRegular G (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
+          E₀ κ → c.IsCovariantFamily hj E →
+      ∀ {ℓr β : ℝ}, 32 * (C.M : ℝ) * C.L ^ C.k ≤ ℓr → ℓr ≤ C.size →
+        c.IsRefCoeff K₉ ℓr hj E E₀ β →
+      ∀ (m : ℕ), 2 ≤ m → 32 * (C.M : ℝ) * C.L ^ (j + 1 + m) ≤ ℓr →
+      ∀ t ∈ Set.Ioc (0 : ℝ) 1, (C.M : ℝ) * t ≤ cD →
+      ∀ (b : (C.pi (j + 1) hj).Idx)
+        (q : PairOn N ((C.pi (j + 1) hj).cellBox b (C.L ^ (m - 1) / 8)))
+        (u : Site C.size → G.carrier) (A : Form1 N C.size) (F : SecondEntryForms N C.size),
+        IsSmoothPairRep (j + 1) βd ((C.L : ℝ) ^ m)⁻¹ t β' q u A F →
+        (∀ X ∈ Cubes.domains (C.pi (j + 1) hj).num,
+          ∀ hX : (C.pi (j + 1) hj).unionSites X ⊆
+              (C.pi (j + 1) hj).cellBox b (C.L ^ (m - 1) / 8),
+            (q.gauge fun x ↦ u x).interiorPart.restrict hX ∈
+              pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀ ∧
+            (q.restrict hX ∈ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀ →
+              ∀ z ∈ (C.cells (j + 1) hj).pointsIn ((C.pi (j + 1) hj).unionSites X),
+                E X ((q.gauge fun x ↦ u x).interiorPart.restrict hX) z = E X (q.restrict hX) z)) ∧
+        ‖E.nearCellSum β b (C.L ^ (m - 1) / 8) q u‖ ≤
+          CD * E₀ * (C.M : ℝ) ^ 8 * ((C.L : ℝ) ^ m)⁻¹ ^ (4 + β') := by
+  obtain ⟨d, hd, hmem⟩ := exists_mem_pairSpace_of_isSmoothPairRep
+    (le_trans (by norm_num) hL) hP₀ hα₀ hα₁
+  obtain ⟨Ce, δ, hδ, henergy⟩ :=
+    exists_norm_cellEnergy_le hsimple hL hP₀ hβd Br mc eM hα₀ hα₁ hκ K₉
+  obtain ⟨d', hd', hcmp⟩ := comparison
+  refine ⟨min d d', lt_min hd hd', fun β' hβ' ↦ ?_⟩
+  obtain ⟨B, hB, hcmp⟩ := hcmp β' hβ'
+  set K := |Ce| * (polyExpSup 17 δ + polyExpSup 11 δ) * B ^ 2
+  refine ⟨16 * B * PolymerGrid.D7 + 4 * K, ?_⟩
+  intro C e e' c hc P hP j hj E E₀ hE hcov ℓr β hr hrT hβ m hm hmR t ht hmt b q u A F H
+  have hM : 1 ≤ (C.M : ℝ) := by exact_mod_cast Nat.one_le_pow C.eM C.L C.L_pos
+  have hL₁ : 1 ≤ (C.L : ℝ) := by exact_mod_cast C.L_pos
+  have hpos : 0 < ((C.L : ℝ) ^ m)⁻¹ := by positivity
+  constructor
+  · have hsmall := (le_mul_of_one_le_left ht.1.le hM).trans (le_min_iff.1 hmt).1
+    have hq := hmem P e hP.sameNumbers hj
+      ⟨hpos.le, inv_le_one_of_one_le₀ (one_le_pow₀ hL₁)⟩ ht.1.le hsmall
+      (show IsSmoothPairRep _ P.βd _ _ _ q u A F by rw [hP.βd_eq]; exact H)
+    intro X hX hQ
+    have hrq := PairOn.restrict_mem_pairSpace hq hQ hj
+    exact ⟨hrq, hE.interiorPart_gauge_eq hX hQ hrq⟩
+  obtain ⟨x₀, hx, W, f, hw, ha, hf, hscale, R, hR, hsum⟩ :=
+    hcmp C e e' c hc P hP hj E hE hcov hr hrT hβ m hm hmR t ht (le_min_iff.1 hmt).2 b q u A F H
+  have hE₀ : 0 ≤ E₀ := by
+    let a := (C.pi (j + 1) hj).cubeOf ((C.cells (j + 1) hj).centre 0)
+    have hv := hE.norm_le {a} (Cubes.mem_domains.2 (Cubes.isConn_singleton _)) 0
+      (by rw [CubeGrid.mem_pointsIn, CubeGrid.mem_unionSites]; exact mem_singleton_self _)
+      _ (PairOn.trivial_mem_pairSpace hα₀.le hα₁.le hα₀.le)
+    exact (mul_nonneg_iff_of_pos_right (Real.exp_pos _)).1 ((norm_nonneg _).trans hv)
+  have h₄ : kappaC + 4 ≤ κ := by
+    apply le_trans _ hκ
+    unfold polarisationKappa kappaC
+    linarith
+  have herr := norm_sum_cellDomains_le h₄
+    (show 0 ≤ B * E₀ * (C.M : ℝ) ^ 4 * ((C.L : ℝ) ^ m)⁻¹ ^ (4 + β') by positivity)
+    b (s := (Cubes.domains (C.pi (j + 1) hj).num).filter (b ∈ ·))
+    (by simp [Cubes.mem_domains]) R (fun z hz X hX ↦
+      hR z hz X (mem_filter.1 hX).1 (mem_filter.1 hX).2)
+  have hβ₁ := hβ'.2.trans (hP.βd_eq ▸ P.βd_lt_one.le)
+  have hreal (i : Fin 4) := henergy C e e' c hc P hP hj E hE hcov hr hrT hβ b x₀ hx
+    (hw i) (ha i) (hf i)
+  have hK : 0 ≤ K := by
+    have := zero_le_one.trans (one_le_polyExpSup 17 hδ)
+    have := zero_le_one.trans (one_le_polyExpSup 11 hδ)
+    unfold K
+    positivity
+  refine hsum.trans ((add_le_add herr (sum_le_sum fun i _ ↦
+    norm_cellEnergy_le_of_refLength hj hmR hrT hδ hβ₁ hE₀
+      ((norm_nonneg _).trans (hf 0 0 0)) hscale (hreal i))).trans ?_)
+  rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_ofNat]
+  set r := ((C.L : ℝ) ^ m)⁻¹ ^ (4 + β')
+  have hkr : 0 ≤ 4 * (K * E₀ * r) := by unfold r; positivity
+  exact le_trans (add_le_add le_rfl (le_mul_of_one_le_right hkr (one_le_pow₀ hM (n := 8))))
+    (le_of_eq (by unfold K; ring))
+
 /-- **Core `lem:cell-smooth`**. At scale `j + 1`, put `h = L⁻ᵐ` and `D_* = ⌊L^(m-1)/8⌋`.
 The gauged pair lies in the space on every domain in `Q_*` and gives the original value
 whenever the original restriction also lies in the space. With the coefficient of this
@@ -342,101 +484,8 @@ theorem exists_norm_nearCellSum_le (hsimple : G.IsSimple) {L : ℕ}
                 E X ((q.gauge fun x ↦ u x).interiorPart.restrict hX) z = E X (q.restrict hX) z)) ∧
         ‖E.nearCellSum β b (C.L ^ (m - 1) / 8) q u‖ ≤
           CD * E₀ * (C.M : ℝ) ^ 8 * ((C.L : ℝ) ^ m)⁻¹ ^ (4 + β') := by
-  -- Polarisation needs the four real curvatures Re F, Im F, Re F + Im F and Re F - Im F.
-  -- Combine the action error with the error at the singleton domain {b}.
-  suffices comparison :
-    ∃ cD : ℝ, 0 < cD ∧ ∀ β' ∈ Set.Ioc 0 βd, ∃ B : ℝ, 0 ≤ B ∧
-      ∀ C : CubeSystem, C.L = L → C.eM = eM →
-      ∀ (c : DensityConstants C G), c.minimiser.IsMinimalOrbit c.hr c.hG →
-      ∀ Pp : PairSpaceParams N C G, Pp.HasNumbers P₀ βd Br mc →
-      ∀ {j : ℕ} (hj : j + 1 ≤ C.k) (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj))
-        {E₀ : ℝ},
-        E.IsRegular G (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
-          E₀ κ → c.IsCovariantFamily hj E →
-      ∀ {ℓr β : ℝ}, 32 * (C.M : ℝ) * C.L ^ C.k ≤ ℓr → ℓr ≤ C.size →
-        c.IsRefCoeff K₉ ℓr hj E E₀ β →
-      ∀ (m : ℕ), 2 ≤ m → 32 * (C.M : ℝ) * C.L ^ (j + 1 + m) ≤ ℓr →
-      ∀ t ∈ Set.Ioc (0 : ℝ) 1, (C.M : ℝ) * t ≤ cD →
-      ∀ (b : (C.pi (j + 1) hj).Idx)
-        (q : PairOn N ((C.pi (j + 1) hj).cellBox b (C.L ^ (m - 1) / 8)))
-        (u : Site C.size → G.carrier) (A : Form1 N C.size) (F : SecondEntryForms N C.size),
-        IsSmoothPairRep (j + 1) βd ((C.L : ℝ) ^ m)⁻¹ t β' q u A F →
-        ∃ x₀ ∈ (C.pi (j + 1) hj).sites b,
-        ∃ (W : Fin 4 → Fin 4 → Fin 4 → Matrix (Fin N) (Fin N) ℂ) (f : ℝ),
-          (∀ i μ ν, W i μ ν ∈ G.lie) ∧ (∀ i μ ν, W i ν μ = -W i μ ν) ∧
-          (∀ i μ ν, ‖W i μ ν‖ ≤ f) ∧ C.spacing (j + 1) ^ 2 * f ≤ B * ((C.L : ℝ) ^ m)⁻¹ ^ 2 ∧
-        ∃ R : (C.cells (j + 1) hj).Idx → Finset (C.pi (j + 1) hj).Idx → ℂ,
-          (∀ z ∈ (C.cells (j + 1) hj).pointsIn ((C.pi (j + 1) hj).sites b),
-            ∀ X ∈ Cubes.domains (C.pi (j + 1) hj).num, b ∈ X →
-              ‖R z X‖ ≤ B * E₀ * (C.M : ℝ) ^ 4 * ((C.L : ℝ) ^ m)⁻¹ ^ (4 + β') *
-                Real.exp (-κ * (C.pi (j + 1) hj).linSize X) *
-                  ((C.pi (j + 1) hj).linSize X + 2) ^ 4) ∧
-          ‖E.nearCellSum β b (C.L ^ (m - 1) / 8) q u‖ ≤
-            ‖∑ z ∈ (C.cells (j + 1) hj).pointsIn ((C.pi (j + 1) hj).sites b),
-              ∑ X ∈ Cubes.domains (C.pi (j + 1) hj).num with b ∈ X, R z X‖ +
-            ∑ i, ‖E.cellEnergy (C.spacing 0) c.hG β
-              (siteBox ((C.pi (j + 1) hj).centre b) (C.size / 4))
-              ((C.pi (j + 1) hj).sites b) x₀ (W i)‖ by
-    obtain ⟨d, hd, hmem⟩ := exists_mem_pairSpace_of_isSmoothPairRep
-      (le_trans (by norm_num) hL) hP₀ hα₀ hα₁
-    obtain ⟨Ce, δ, hδ, henergy⟩ :=
-      exists_norm_cellEnergy_le hsimple hL hP₀ hβd Br mc eM hα₀ hα₁ hκ K₉
-    obtain ⟨d', hd', hcmp⟩ := comparison
-    refine ⟨min d d', lt_min hd hd', fun β' hβ' ↦ ?_⟩
-    obtain ⟨B, hB, hcmp⟩ := hcmp β' hβ'
-    set K := |Ce| * (polyExpSup 17 δ + polyExpSup 11 δ) * B ^ 2
-    refine ⟨16 * B * PolymerGrid.D7 + 4 * K, ?_⟩
-    intro C e e' c hc P hP j hj E E₀ hE hcov ℓr β hr hrT hβ m hm hmR t ht hmt b q u A F H
-    have hM : 1 ≤ (C.M : ℝ) := by exact_mod_cast Nat.one_le_pow C.eM C.L C.L_pos
-    have hL₁ : 1 ≤ (C.L : ℝ) := by exact_mod_cast C.L_pos
-    have hpos : 0 < ((C.L : ℝ) ^ m)⁻¹ := by positivity
-    constructor
-    · have hsmall := (le_mul_of_one_le_left ht.1.le hM).trans (le_min_iff.1 hmt).1
-      have hq := hmem P e hP.sameNumbers hj
-        ⟨hpos.le, inv_le_one_of_one_le₀ (one_le_pow₀ hL₁)⟩ ht.1.le hsmall
-        (show IsSmoothPairRep _ P.βd _ _ _ q u A F by rw [hP.βd_eq]; exact H)
-      intro X hX hQ
-      have hrq := PairOn.restrict_mem_pairSpace hq hQ hj
-      exact ⟨hrq, hE.interiorPart_gauge_eq hX hQ hrq⟩
-    obtain ⟨x₀, hx, W, f, hw, ha, hf, hscale, R, hR, hsum⟩ :=
-      hcmp C e e' c hc P hP hj E hE hcov hr hrT hβ m hm hmR t ht (le_min_iff.1 hmt).2 b q u A F H
-    have hE₀ : 0 ≤ E₀ := by
-      let a := (C.pi (j + 1) hj).cubeOf ((C.cells (j + 1) hj).centre 0)
-      have hv := hE.norm_le {a} (Cubes.mem_domains.2 (Cubes.isConn_singleton _)) 0
-        (by rw [CubeGrid.mem_pointsIn, CubeGrid.mem_unionSites]; exact mem_singleton_self _)
-        _ (PairOn.trivial_mem_pairSpace hα₀.le hα₁.le hα₀.le)
-      exact (mul_nonneg_iff_of_pos_right (Real.exp_pos _)).1 ((norm_nonneg _).trans hv)
-    have h₄ : kappaC + 4 ≤ κ := by
-      apply le_trans _ hκ
-      unfold polarisationKappa kappaC
-      linarith
-    have herr := norm_sum_cellDomains_le h₄
-      (show 0 ≤ B * E₀ * (C.M : ℝ) ^ 4 * ((C.L : ℝ) ^ m)⁻¹ ^ (4 + β') by positivity)
-      b (s := (Cubes.domains (C.pi (j + 1) hj).num).filter (b ∈ ·))
-      (by simp [Cubes.mem_domains]) R (fun z hz X hX ↦
-        hR z hz X (mem_filter.1 hX).1 (mem_filter.1 hX).2)
-    have hβ₁ := hβ'.2.trans (hP.βd_eq ▸ P.βd_lt_one.le)
-    have hreal (i : Fin 4) := henergy C e e' c hc P hP hj E hE hcov hr hrT hβ b x₀ hx
-      (hw i) (ha i) (hf i)
-    have hK : 0 ≤ K := by
-      have := zero_le_one.trans (one_le_polyExpSup 17 hδ)
-      have := zero_le_one.trans (one_le_polyExpSup 11 hδ)
-      unfold K
-      positivity
-    refine hsum.trans ((add_le_add herr (sum_le_sum fun i _ ↦
-      norm_cellEnergy_le_of_refLength hj hmR hrT hδ hβ₁ hE₀
-        ((norm_nonneg _).trans (hf 0 0 0)) hscale (hreal i))).trans ?_)
-    rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_ofNat]
-    set r := ((C.L : ℝ) ^ m)⁻¹ ^ (4 + β')
-    have hkr : 0 ≤ 4 * (K * E₀ * r) := by unfold r; positivity
-    exact le_trans (add_le_add le_rfl (le_mul_of_one_le_right hkr (one_le_pow₀ hM (n := 8))))
-      (le_of_eq (by unfold K; ring))
-  -- The linear gauge must give a small quadruple with an affine part independent of X.
-  -- Apply the disc and Taylor bounds there, remove gradients by the Ward identity and
-  -- compare with the affine current. The residual R must also cover the omitted domains.
-  have _ := @CubeGrid.weightedAction_cellBox_gauge
-  have _ := @exists_mem_pairSpace_line
-  have _ := @RegularFamily.IsRegular.norm_sub_quadratic_le.{0}
-  sorry
+  have comparison := hasNearCellComparison hsimple hL hP₀ hβd Br mc eM hα₀ hα₁ hκ K₉
+  exact exists_norm_nearCellSum_le_of_comparison hsimple hL hP₀ hβd Br mc eM hα₀ hα₁ hκ K₉
+    comparison
 
 end CoreLean.WilsonLoop
