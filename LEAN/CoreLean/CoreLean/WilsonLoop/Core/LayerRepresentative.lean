@@ -106,11 +106,7 @@ theorem layer_representative (hO : 𝔟.IsOfMinimiser K) (hK : K.IsMinimalOrbit 
       rw [hU]
       exact H.isMinimal_axialMinimiser _ (hV.mono hε')) U rfl
   -- the field alone
-  have hcrit' : IsCritical 𝔟.hr D W.sites 𝔟.hG K.a₀v (Data.averages 𝔟.hr U) (restrict W.sites U) :=
-    ⟨⟨hreg, restrict_mem_fieldsWithData_averages 𝔟.hr _ _ _⟩, hcrit⟩
-  have hcut := (hcrit'.restrict_of_Ω_subset (D.truncate_Ω_subset n) H.two_mul_L_le Hn.two_mul_L_le
-    H.hasCollar Hn.hasCollar subset_rfl
-    (restrict_mem_fieldsWithData_averages 𝔟.hr _ _ _)).isStationary
+  have hcut := H.isStationary_truncate Hn hreg hcrit
   have hb := (layer_base (ℓ := ℓ) (h𝒳 := h𝒳) (hL := hL) hO hK hS hRef hCR hQ hc hC hbox hβ hβ' hR h1
     hn hY₁ hY₂ hY₃ hY hec hsize hsep hW hΩ hreg hax hcut hp hα hc₂ hεstar hεq hεg hεM).2.2.2
   have ht : CR * K.B₃ * ε₁ = 2 * (C.L : ℝ) ^ 2 * (CR * K.B₃) * α := by ring

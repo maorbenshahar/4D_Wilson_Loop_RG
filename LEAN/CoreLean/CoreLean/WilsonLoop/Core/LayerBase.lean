@@ -24,7 +24,8 @@ public import CoreLean.WilsonLoop.Core.SupportComparisonCritical
 ## Implementation notes
 
 The shorter sequence uses the same support, with no change of its sites. Stationarity
-on this sequence is the conclusion needed from `supportedCriticalField_truncate`.
+on this sequence follows from that on the given one
+(`DomainSeq.MinimiserHyp.isStationary_truncate`).
 The data are the averages of the original field, tested only on the new layers.
 
 ## References
@@ -94,6 +95,20 @@ theorem eq_axialMinimiser_truncate [NeZero N] [NeZero R] [CompactSpace G.carrier
   have hV := isRegularData_averages hr (D.truncate n) H.two_mul_L_le H.hasCollar hα hc hp
   exact ⟨hV, eq_axialMinimiser_averages H (regularFields_subset_truncate D n W hG a₀v hreg)
     (hax.of_Ω_subset (D.truncate_Ω_subset n)) hcritical_truncate (hV.mono ha)⟩
+
+/-- **A stationary field is stationary for the shorter sequence** (Core `lem:layer-base`(i), by
+`prop:comparison`(i)), on a common support at which the numbers of `thm:minimiser` hold for both. -/
+theorem MinimiserHyp.isStationary_truncate [NeZero N] [NeZero R] [CompactSpace G.carrier]
+    {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput} {W : Finset (Site S.size)}
+    {U : GField G S.size} {n : ℕ} {a₀v a₁v B₃ : ℝ} (H : D.MinimiserHyp hr W hG a₀v a₁v B₃)
+    (Hn : (D.truncate n).MinimiserHyp hr W hG a₀v a₁v B₃)
+    (hreg : restrict W U ∈ regularFields D W hG a₀v) (hcrit : IsStationary D W hG (restrict W U)) :
+    IsStationary (D.truncate n) W hG (restrict W U) := by
+  have h : IsCritical hr D W hG a₀v (Data.averages hr U) (restrict W U) :=
+    ⟨⟨hreg, restrict_mem_fieldsWithData_averages hr _ _ _⟩, hcrit⟩
+  exact (h.restrict_of_Ω_subset (D.truncate_Ω_subset n) H.two_mul_L_le Hn.two_mul_L_le
+    H.hasCollar Hn.hasCollar subset_rfl
+    (restrict_mem_fieldsWithData_averages hr _ _ _)).isStationary
 
 end DomainSeq
 

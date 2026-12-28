@@ -1336,6 +1336,7 @@ public import CoreLean.WilsonLoop.Core.LayerBondTransport
 public import CoreLean.WilsonLoop.Core.LayerBoundsOn
 public import CoreLean.WilsonLoop.Core.LayerCongr
 public import CoreLean.WilsonLoop.Core.LayerConstants
+public import CoreLean.WilsonLoop.Core.LayerConstantsBase
 public import CoreLean.WilsonLoop.Core.LayerCounts
 public import CoreLean.WilsonLoop.Core.LayerCubes
 public import CoreLean.WilsonLoop.Core.LayerDecay

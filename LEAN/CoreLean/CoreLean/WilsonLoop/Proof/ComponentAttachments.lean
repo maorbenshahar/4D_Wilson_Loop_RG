@@ -863,6 +863,10 @@ theorem componentAttachments : True := by
   have _ := @MinimiserConstants.IsLayerConstants.mono
   have _ := @MinimiserConstants.IsLayerConstants.transport
   have _ := @MinimiserConstants.IsLayerConstants.layerBaseThreshold_pos
+  have _ := @MinimiserConstants.IsLayerConstants.root_base
+  have _ := @MinimiserConstants.IsLayerConstants.layer_base
+  have _ := @MinimiserConstants.IsLayerConstants.layer_base_of_history
+  have _ := @MinimiserConstants.IsLayerConstants.layer_representative
   trivial
 
 end CoreLean.WilsonLoop
