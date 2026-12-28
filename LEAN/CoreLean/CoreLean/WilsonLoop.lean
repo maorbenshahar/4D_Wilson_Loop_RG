@@ -2468,6 +2468,7 @@ public import CoreLean.WilsonLoop.Core.WeightedPairingStar
 public import CoreLean.WilsonLoop.Core.WeightedPotentials
 public import CoreLean.WilsonLoop.Core.WilsonBasePlaquettes
 public import CoreLean.WilsonLoop.Core.WilsonBodyOuter
+public import CoreLean.WilsonLoop.Core.WilsonBodyOuterData
 public import CoreLean.WilsonLoop.Core.WilsonComplexBound
 public import CoreLean.WilsonLoop.Core.WilsonConfigurationMoves
 public import CoreLean.WilsonLoop.Core.WilsonConfigurationsAtPair
