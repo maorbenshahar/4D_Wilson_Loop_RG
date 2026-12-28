@@ -841,6 +841,7 @@ public import CoreLean.WilsonLoop.Core.FaceSpread
 public import CoreLean.WilsonLoop.Core.FaceStencil
 public import CoreLean.WilsonLoop.Core.FaceWeight
 public import CoreLean.WilsonLoop.Core.FactorFieldProduct
+public import CoreLean.WilsonLoop.Core.FamilyGridCovariance
 public import CoreLean.WilsonLoop.Core.FamilyInsertions
 public import CoreLean.WilsonLoop.Core.FamilyNearBounds
 public import CoreLean.WilsonLoop.Core.FamilyPlaces
@@ -1825,6 +1826,7 @@ public import CoreLean.WilsonLoop.Core.ParameterFieldDecay
 public import CoreLean.WilsonLoop.Core.ParameterFieldOnCubes
 public import CoreLean.WilsonLoop.Core.ParameterLocalisation
 public import CoreLean.WilsonLoop.Core.ParentGrid
+public import CoreLean.WilsonLoop.Core.PartialCovariance
 public import CoreLean.WilsonLoop.Core.PartialPolarisation
 public import CoreLean.WilsonLoop.Core.PartialTotal
 public import CoreLean.WilsonLoop.Core.PathFlatten
@@ -2395,6 +2397,7 @@ public import CoreLean.WilsonLoop.Core.SymbolBridges
 public import CoreLean.WilsonLoop.Core.SymbolForm
 public import CoreLean.WilsonLoop.Core.SymbolsAtOne
 public import CoreLean.WilsonLoop.Core.SymbolsAtOneBounds
+public import CoreLean.WilsonLoop.Core.SymmetryAboutSite
 public import CoreLean.WilsonLoop.Core.TaylorFibreSymbol
 public import CoreLean.WilsonLoop.Core.TaylorSymbolComp
 public import CoreLean.WilsonLoop.Core.TaylorSymbolEquation
