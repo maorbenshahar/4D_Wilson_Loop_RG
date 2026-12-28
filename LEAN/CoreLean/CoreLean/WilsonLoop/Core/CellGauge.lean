@@ -158,34 +158,40 @@ theorem cellGaugeForm_self [NeZero N] (a : ℝ) (o : Site n) (A : Form1 N n) (ν
   simp [cellGaugeForm, gaugedForm, linExp, crdAt, upsilon_zero_left]
 
 omit [NeZero n] in
-private theorem smul_cellGaugeForm {a : ℝ} (ha : 0 < a) (o x : Site n) (A : Form1 N n)
+/-- The logarithm of a transformed bond in fine units. -/
+theorem smul_gaugedForm_crdAt {a : ℝ} (ha : 0 < a) (o x : Site n)
+    (C : Fin 4 → Mat) (A : Form1 N n)
     (ν : Fin 4) :
-    (a : ℂ) • cellGaugeForm a o A ν x =
-      upsilon (linExp a (fun i ↦ A i o) (crdAt o) x)
-        ((a : ℂ) • A ν o) ((a : ℂ) • (A ν x - A ν o)) := by
+    (a : ℂ) • gaugedForm a C (crdAt o) (fun i z ↦ A i z - C i) ν x =
+      upsilon (linExp a C (crdAt o) x)
+        ((a : ℂ) • C ν) ((a : ℂ) • (A ν x - C ν)) := by
   exact smul_inv_smul₀ (show (a : ℂ) ≠ 0 by exact_mod_cast ha.ne') _
 
-private theorem smul_Dfw_cellGaugeForm {a : ℝ} (ha : 0 < a) (hR : 2 * (4 * R + 1) < n)
-    {μ : Fin 4} (hx : (μ, x) ∈ bondsIn (siteBox o R)) (A : Form1 N n) (ν : Fin 4) :
-    (a : ℂ) ^ 2 • Dfw (a : ℂ) 1 μ (cellGaugeForm a o A ν) x =
-      upsilonDiff (linExp a (fun i ↦ A i o) (crdAt o) x)
-        ((a : ℂ) • A ν o) ((a : ℂ) • (A ν x - A ν o))
-        ((a : ℂ) • A μ o) ((a : ℂ) ^ 2 • Dfw (a : ℂ) 1 μ (A ν) x) := by
+/-- The first difference for the full coefficient ball of Core `lem:cell-smooth`. -/
+theorem smul_Dfw_gaugedForm_crdAt {a : ℝ} (ha : 0 < a) (hR : 2 * (4 * R + 1) < n)
+    {μ : Fin 4} (hx : (μ, x) ∈ bondsIn (siteBox o R))
+    (C : Fin 4 → Mat) (A : Form1 N n) (ν : Fin 4) :
+    (a : ℂ) ^ 2 • Dfw (a : ℂ) 1 μ (gaugedForm a C (crdAt o) (fun i z ↦ A i z - C i) ν) x =
+      upsilonDiff (linExp a C (crdAt o) x)
+        ((a : ℂ) • C ν) ((a : ℂ) • (A ν x - C ν))
+        ((a : ℂ) • C μ) ((a : ℂ) ^ 2 • Dfw (a : ℂ) 1 μ (A ν) x) := by
   have ha' : (a : ℂ) ≠ 0 := by exact_mod_cast ha.ne'
   have he : (a : ℂ) ^ 2 * (a : ℂ)⁻¹ = a := by field_simp
   have hstep := linExp_step (a := a) (linChart_siteBox o hR)
-    (fun i ↦ A i o) (κ := μ) (x := x) (mem_bondsIn.mp hx)
+    C (κ := μ) (x := x) (mem_bondsIn.mp hx)
   simp only [Dfw, Pi.one_apply, Ad_one, smul_smul, he, upsilonDiff]
-  rw [smul_sub, smul_cellGaugeForm ha, smul_cellGaugeForm ha, hstep, ← smul_add]
+  rw [smul_sub, smul_gaugedForm_crdAt ha, smul_gaugedForm_crdAt ha, hstep, ← smul_add]
   congr 3
   abel
 
-private theorem scaled_norm (S : Scales) (j : ℕ) (X : Mat) :
+/-- Convert the field norm from fine units to scale `j`. -/
+theorem Scales.scaled_norm (S : Scales) (j : ℕ) (X : Mat) :
     (S.L : ℝ) ^ j * ‖(S.spacing 0 : ℂ) • X‖ = S.spacing j * ‖X‖ := by
   rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (S.spacing_pos _).le,
     S.spacing_eq_pow_mul j, mul_assoc]
 
-private theorem scaled_norm_sq (S : Scales) (j : ℕ) (X : Mat) :
+/-- Convert the first-difference norm from fine units to scale `j`. -/
+theorem Scales.scaled_norm_sq (S : Scales) (j : ℕ) (X : Mat) :
     ((S.L : ℝ) ^ j) ^ 2 * ‖(S.spacing 0 : ℂ) ^ 2 • X‖ = S.spacing j ^ 2 * ‖X‖ := by
   rw [norm_smul, norm_pow, Complex.norm_real, Real.norm_of_nonneg (S.spacing_pos _).le,
     S.spacing_eq_pow_mul j, mul_pow, mul_assoc]
@@ -288,17 +294,17 @@ theorem norm_cellGaugeForm_le (hr : 2 ≤ R) (hR : 2 * (4 * R + 1) < S.size)
   have hl : 1 ≤ (S.L : ℝ) ^ j := one_le_pow₀ (by exact_mod_cast S.L_pos)
   have h₁ := norm_sub_le_of_grad_siteBox (j := j) (A := A) hR hz
     (show 0 ≤ h ^ 2 * t by positivity) (fun y μ hy _ ↦ H.norm_grad_le y μ ν hy)
-  rw [← scaled_norm, smul_cellGaugeForm (S.spacing_pos 0)]
+  rw [← Scales.scaled_norm, cellGaugeForm, smul_gaugedForm_crdAt (S.spacing_pos 0)]
   have h₀ : ((S.L : ℝ) ^ j) ^ 2 * ‖(0 : Mat)‖ ≤ h ^ 2 * t := by
     rw [norm_zero, mul_zero]
     positivity
   exact (norm_upsilonDiff_scaled hl hh ht he (by positivity)
     (norm_linExp_crdAt_le (H.centre_le hr) x₀ z)
     (H.exponent_le hr hh.1 ht.1 hs (mem_bondsIn.mp hz).1)
-    ((scaled_norm _ _ _).trans_le (H.centre_le hr ν))
-    ((scaled_norm _ _ _).trans_le (H.centre_le hr ν))
-    ((scaled_norm _ _ _).trans_le (H.residual_le hr hz))
-    ((scaled_norm _ _ _).trans_le h₁) h₀ h₀ (le_refl _)).1
+    ((Scales.scaled_norm _ _ _).trans_le (H.centre_le hr ν))
+    ((Scales.scaled_norm _ _ _).trans_le (H.centre_le hr ν))
+    ((Scales.scaled_norm _ _ _).trans_le (H.residual_le hr hz))
+    ((Scales.scaled_norm _ _ _).trans_le h₁) h₀ h₀ (le_refl _)).1
 
 /-- Both first-difference estimates after removing the constant field, in the units
 of (S1) and (S2) of Core `def:smooth-pair`. The comparison with the centre keeps the
@@ -320,28 +326,30 @@ theorem norm_grad_cellGaugeForm_le (hr : 2 ≤ R) (hR : 2 * (4 * R + 1) < S.size
   have hb : (ν, z) ∈ bondsIn (siteBox x₀ R) := mem_bondsIn.mpr ⟨h₀, hν⟩
   have h₁ := norm_sub_le_of_grad_siteBox (j := j) (A := A) hR hb
     (show 0 ≤ h ^ 2 * t by positivity) (fun y i hy _ ↦ H.norm_grad_le y i ν hy)
-  have hv := (scaled_norm_sq _ _ _).trans_le (H.norm_grad_le z μ ν hz)
-  have hv₀ := (scaled_norm_sq _ _ _).trans_le (H.norm_grad_le x₀ μ ν ho)
-  have hd := (scaled_norm_sq _ _ _).trans_le (H.norm_grad_sub_le x₀ z μ ν ho hz)
+  have hv := (Scales.scaled_norm_sq _ _ _).trans_le (H.norm_grad_le z μ ν hz)
+  have hv₀ := (Scales.scaled_norm_sq _ _ _).trans_le (H.norm_grad_le x₀ μ ν ho)
+  have hd := (Scales.scaled_norm_sq _ _ _).trans_le (H.norm_grad_sub_le x₀ z μ ν ho hz)
   rw [smul_sub] at hd
   have key := (norm_upsilonDiff_scaled hl hh ht he (by positivity)
     (norm_linExp_crdAt_le (H.centre_le hr) x₀ z)
     (H.exponent_le hr hh.1 ht.1 hs h₀)
-    ((scaled_norm _ _ _).trans_le (H.centre_le hr ν))
-    ((scaled_norm _ _ _).trans_le (H.centre_le hr μ))
-    ((scaled_norm _ _ _).trans_le (H.residual_le hr hb))
-    ((scaled_norm _ _ _).trans_le h₁) hv hv₀ hd).2
-  have ez := smul_Dfw_cellGaugeForm (S.spacing_pos 0) hR
-    (mem_bondsIn.mpr (show z ∈ siteBox x₀ R ∧ z + unit _ μ ∈ siteBox x₀ R from ⟨h₀, hμ⟩)) A ν
-  have eo := smul_Dfw_cellGaugeForm (S.spacing_pos 0) hR (μ := μ) (x := x₀) (o := x₀)
+    ((Scales.scaled_norm _ _ _).trans_le (H.centre_le hr ν))
+    ((Scales.scaled_norm _ _ _).trans_le (H.centre_le hr μ))
+    ((Scales.scaled_norm _ _ _).trans_le (H.residual_le hr hb))
+    ((Scales.scaled_norm _ _ _).trans_le h₁) hv hv₀ hd).2
+  have ez := smul_Dfw_gaugedForm_crdAt (S.spacing_pos 0) hR
+    (mem_bondsIn.mpr (show z ∈ siteBox x₀ R ∧ z + unit _ μ ∈ siteBox x₀ R from ⟨h₀, hμ⟩))
+    (fun i ↦ A i x₀) A ν
+  have eo := smul_Dfw_gaugedForm_crdAt (S.spacing_pos 0) hR (μ := μ) (x := x₀) (o := x₀)
     (mem_bondsIn.mpr ⟨self_mem_siteBox _ _, mem_siteBox.mpr
-      ((dinf_add_unit _ μ).trans (by omega))⟩) A ν
+      ((dinf_add_unit _ μ).trans (by omega))⟩) (fun i ↦ A i x₀) A ν
   rw [show linExp (S.spacing 0) (fun i ↦ A i x₀) (crdAt x₀) x₀ = 0 by
     simp [linExp, crdAt], sub_self, smul_zero] at eo
+  unfold cellGaugeForm
   constructor
-  · rw [← scaled_norm_sq, ez]
+  · rw [← Scales.scaled_norm_sq, ez]
     exact key.1
-  · rw [← scaled_norm_sq, smul_sub, ez, eo]
+  · rw [← Scales.scaled_norm_sq, smul_sub, ez, eo]
     exact key.2.trans_eq (by ring)
 
 end IsSmoothPairRep
