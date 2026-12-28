@@ -1470,6 +1470,7 @@ public import CoreLean.WilsonLoop.Core.LinkAverages
 public import CoreLean.WilsonLoop.Core.LinkExtension
 public import CoreLean.WilsonLoop.Core.LinkRealAverages
 public import CoreLean.WilsonLoop.Core.LinkRestriction
+public import CoreLean.WilsonLoop.Core.LinkSource
 public import CoreLean.WilsonLoop.Core.LinkedClasses
 public import CoreLean.WilsonLoop.Core.LocDomainGrid
 public import CoreLean.WilsonLoop.Core.LocalAverages
@@ -1955,6 +1956,7 @@ public import CoreLean.WilsonLoop.Core.SecondOrderLocality
 public import CoreLean.WilsonLoop.Core.SecondOrderReal
 public import CoreLean.WilsonLoop.Core.SecondOrderVanishing
 public import CoreLean.WilsonLoop.Core.SecondOrderVanishingMatrix
+public import CoreLean.WilsonLoop.Core.SecondPairField
 public import CoreLean.WilsonLoop.Core.SecondPairFrame
 public import CoreLean.WilsonLoop.Core.SeedData
 public import CoreLean.WilsonLoop.Core.SeedExponentiation
