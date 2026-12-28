@@ -266,6 +266,7 @@ public import CoreLean.WilsonLoop.Core.BoundaryMoveFn
 public import CoreLean.WilsonLoop.Core.BoundaryMoveGauge
 public import CoreLean.WilsonLoop.Core.BoundaryMoveSize
 public import CoreLean.WilsonLoop.Core.BoundaryPotentials
+public import CoreLean.WilsonLoop.Core.BoundaryStrip
 public import CoreLean.WilsonLoop.Core.BoundarySupport
 public import CoreLean.WilsonLoop.Core.BoundaryTransport
 public import CoreLean.WilsonLoop.Core.BoundaryTransportField
