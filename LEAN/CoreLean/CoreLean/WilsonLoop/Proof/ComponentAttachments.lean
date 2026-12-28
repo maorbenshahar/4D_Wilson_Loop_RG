@@ -12,6 +12,7 @@ public import CoreLean.WilsonLoop.Core.LeftBehindAssembly
 public import CoreLean.WilsonLoop.Core.PieceChain
 public import CoreLean.WilsonLoop.Core.PieceConnected
 public import CoreLean.WilsonLoop.Core.PieceSum
+public import CoreLean.WilsonLoop.Core.RealThirdFieldOfBase
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 
@@ -643,21 +644,33 @@ theorem componentAttachments : True := by
   have _ := @HasSupportMovedMinimiser.exists_isRealLabelStagesAt_of_isLayerPairRep
   -- the constraint field of the third field at a real pair (eq:third-constraint) is at most the
   -- distance of the data of the label from the averages of this gauge field
-  -- (lem:landau-constraint(ii)); what is left is this distance
+  -- (lem:landau-constraint(ii))
   have _ := @Label.exists_thirdFieldRows_le
+  -- Compare the last stage with the data on either side of the cut (def:chain-members(i)).
+  have _ := @Label.AreSmallOld.isLastStageNear_of_cutSide
   have _ := @Label.isNearAverages_one
   -- for this distance: in a component the last stage and the glued field have nearly the same
   -- averages on the layers of the label (lem:third-link-identity, prop:chain-regular)
   have _ := @Label.AreSmallOld.exists_bondDeviation_averages_chainGluedField_le
+  -- away from the collar of `∂𝒲₂` the regularity constant enters with an exponentially small factor
+  -- only (lem:two-averages, eq:boundary-smallness)
+  have _ := @Label.AreSmallOld.exists_bondDeviation_averages_le_exp_of_isLastStageNear
+  -- in the collar the averages of the glued field are `1`; the form for the bonds which are not of
+  -- a layer, with a small regularity constant
+  have _ := @Label.AreSmallOld.exists_bondDeviation_averages_chainGluedField_one_le
   -- the data of the label are near them through the stages; at a pair the data of the last stage
   -- come from a field which is near the reference data of the box (def:label-data)
   have _ := @Label.AreSmallOld.exists_bondDeviation_realLabelData_averages_chainGluedField_le
   have _ := @Label.IsSmallOld.exists_stageData_of_lastStageData
-  -- at a real pair the data of all the stages are regular, and the reference data of the box are
-  -- near `1` below the scale `n` (lem:label-data-real(i), prop:box-pair(iv))
   -- so the hypotheses on the two minimal problems of the glued field hold at a real pair whose
   -- second configuration is a gauge field with small plaquettes
   have _ := @Label.AreSmallOld.exists_forall_isGluedNear_of_isRealMinimiser
+  -- and the constraint field of the body at the glued field is at most a multiple of the distance,
+  -- on the bonds of `𝖻_X^{∼1}`, for the data `𝖵^{(0)}[𝐔]` of the body
+  have _ := @Label.AreSmallOld.exists_bodyThirdFieldRows_chainGluedField_le
+  -- the sharp form: the regularity constant has an exponentially small factor (eq:third-constraint,
+  -- eq:boundary-smallness)
+  have _ := @Label.AreSmallOld.exists_bodyThirdFieldRows_chainGluedField_le_exp
   have _ := @Label.AreSmallOld.isGluedNear_one
   have _ := @ArgumentNumbers.exists_chainFamilies_admitsSmallArguments
   have _ := @PairFrame.ofPairGauge_one
@@ -776,20 +789,16 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.unitNorm_secondFrameForm_le_of_isCollarFlow
   -- The lemma, (i)–(iii) with one constant.
   have _ := @Label.AreSmallOld.exists_isSecondPairFrame
-  -- The source of the third field, lem:cut-source-size: the lifts and the averages of eq:cut-source
-  -- are covariant under the transformation of a frame, so that the source term is formed with 𝔧'.
-  have _ := @SequenceOperators.exists_hasGaugeCharts
+  -- The source of the third field: lem:cut-source-size under its suppositions, and at the pair 𝒫₂
+  -- of def:chain-fields.  The proofs use the forms of 𝔧', their sizes and the bound of the lifts.
+  have _ := @Label.exists_decaysFrom_cutSource
+  have _ := @Label.exists_decaysFrom_cubeForce_smoothPairSource
+  -- The source term in any frame is that at the pair of the frame, with 𝔧'.
   have _ := @PairFrame.IsBoundedOn.norm_mul_norm_inv_le
-  have _ := @Label.AreSmallOld.isGaugeChartAt_of_eq_expMul_one
-  have _ := @Label.cutPairEntry_apply_eq_Ad
-  have _ := @Label.AreSmallOld.pairSource_cutEntry_apply
   have _ := @Label.AreSmallOld.IsSourceFrame.cubeForce_pairSource_self
   -- The terms of G̃ read a source through its current, prop:parameter-field(i), (viii).
   have _ := @Label.exists_chainFamilies_readsCurrent
-  -- The bound of the lemma, from the forms of 𝔧' and their five numbers.
-  have _ := @Label.siteNbhd_chainNbhd_two_subset_cutSourceNbhd
-  have _ := @Label.AreSmallOld.decaysFrom_cubeForce_cutSourceNbhd
-  have _ := @SecondEntryForms.IsFormOf.cutoff
+  -- The five numbers of forms with a cut-off function, in the units of the sites.
   have _ := @SecondEntryForms.IsOfUnitSizeOn.cutoff
   -- The first part of 𝔧' near the surface.
   have _ := @IsSurfaceMove.isFormOf_ofSurfaceMove
@@ -827,6 +836,29 @@ theorem componentAttachments : True := by
   have _ := @DomainSeq.exists_anchorBound_argumentRotation
   have _ := @DomainSeq.isFrameNearArgument_of_axialOnBlock
   have _ := @adBound_list_prod_of_room
+  -- The transformation k₂ next to 𝒲₂, and the suppositions of the lemma at the trivial pair.
+  have _ := @Label.AreSmallOld.secondGauge_eq_secondFrameGauge
+  have _ := @Label.exists_isCutSourceData_isSourceFrame_one
+  -- The estimate ‖Q^{pl}𝓛⁰ - 1‖ ≤ Cr(t/R)² of the lift at one scale.
+  have _ := @RelativeAverage.exists_norm_faceMean_sub_le_of_isNearConstantOn
+  -- The second link at a real pair: 𝐇₂ is the function at the pair of its frame, and
+  -- lem:boundary-field-second holds for it.
+  have _ := @PairFrame.ofPairGauge_current
+  have _ := @DomainSeq.paramCubeField_mem_lieC
+  have _ := @LocalisedSetting.DecaysNearBoundary.unitNormOn_boundarySites_le
+  have _ := @Label.AreSmallOld.secondField_ofPairGauge_eq
+  have _ := @Label.AreSmallOld.exists_secondField_ofPair_decaysNearBoundary
+  -- The hypotheses of prop:second-configuration at a real pair, with ς = 2ς₃.
+  have _ := @Label.AreSmallOld.isRealSecondBase_one
+  have _ := @MinimiserConstants.exists_isSecondArgument_of_isRealSecondBase
+  -- prop:first-configuration as printed, and the first configuration of the body as a function.
+  have _ := @MinimiserConstants.IsFreeDataConstants.exists_isFirstConfig
+  have _ := @MinimiserConstants.exists_isBodyFirstMap
+  -- lem:component-hypotheses(ii): the conditions on the arguments of a real pair, from its base.
+  have _ := @LocalisationWalkConstants.eventually_boundaryRoom_le
+  -- The bound of ω'_T (prop:lumped-real) uses the glued frame (lem:boundary-field-third)
+  -- and definedness of the third configuration from the centre estimates (lem:third-exists).
+  have _ := @MinimiserConstants.exists_hasWilsonBodyOuterBound_of_realBases
   trivial
 
 end CoreLean.WilsonLoop

@@ -108,12 +108,13 @@ are forms `(K, ψ, p)` of `𝐉` over `U`, which give the frame `𝔓 = (𝐔, K
 parameters of the chain, the field `𝐇₃`; if `𝐇₃` satisfies `Label.AreSmallOld.IsRealFirstArgument`
 with `Mς ≤ c₀`, there is the gauge field `F₃` of the first configuration, which gives the frame
 `(F₃, 0, 0, J(F₃); 1)` and the field `𝐇₂`.  For every frame of the third field with
-`Label.AreSmallOld.IsRealThirdField`, if the pair with the three fields satisfies
+`Label.AreSmallOld.IsRealThirdField` the fields of the chain are as
+`Label.AreSmallOld.AreRealBodyFields` asks; and if the pair with the three fields satisfies
 `Label.AreSmallOld.IsWilsonTailArgumentAt`, the terms of the cubes of (K4) outside `X^{∼1}` have the
 bound `Label.AreSmallOld.HasWilsonBodyOuterBound`, with `t = 2L²B₃a_⋆`.
 
-The families use Hölder exponent `1/2`, so the construction must
-choose the Core's `β_d ∈ (0, 1)` in `[1/2, 1)`.
+The families use Hölder exponent `1/2`, so the construction must choose the Core's exponent
+`β_d ∈ (0, 1)` in `[1/2, 1)`.
 
 The hypotheses on the arguments are `lem:argument-admissible`.  The condition on `𝐇₃` alone is a
 part of the last one, up to the numbers `C'₃`, `ϑ₁` and the bound of `Mς`; it is asked first since
@@ -128,8 +129,8 @@ theorem exists_hasWilsonBodyOuterBound_of_isRealThirdField (hr : G.IsLogRadius r
       {A₀ : ArgumentNumbers} {a ϑ₁' C₃' C₂₉ : ℝ},
       K.IsBodyFieldsBound hr hG Kd eMc ν c₉ B₈ C₂₄ A₀ a ϑ₁' C₃' C₂₉ →
     ∀ (κ₀ : ℝ) {cE : ℝ}, 0 < cE → ∃ c₀ > (0 : ℝ), ∀ {aStar : ℝ}, 0 < aStar → aStar ≤ a₀ →
-    ∀ (aₛ : AdmissibleConstants) (M : ℕ), ∃ γ₀ > (0 : ℝ), ∀ {C₃ ϑ₁ aᵥ c γ₁ : ℝ}, aᵥ ≤ cd →
-      K.IsWilsonTailBound hr hG Kd eMc ν c₉ B₈ C₂₄ C₃ ϑ₁ aᵥ aStar c aₛ M γ₁ →
+    ∀ (aₛ : AdmissibleConstants) (M : ℕ), ∃ γ₀ > (0 : ℝ), ∀ {C₃ K₁ ϑ₁ aᵥ c γ₁ : ℝ}, aᵥ ≤ cd →
+      K.IsWilsonTailBound hr hG Kd eMc ν c₉ B₈ C₂₄ C₃ K₁ ϑ₁ aᵥ aStar c aₛ M γ₁ →
     ∀ {S : ParameterSystem} {ĝ : ℕ → ℝ}, S.IsAdmissible aₛ ĝ → S.M = M → ĝ S.k ≤ min γ₀ γ₁ →
       2 ≤ W.rates.δ₅ * S.M →
     ∀ {hL : 28 ≤ S.L} {𝔫 : StageNumbers S.toCubeSystem G}, 𝔫.MinimiserSetting K hr hG eMc →
@@ -151,9 +152,8 @@ theorem exists_hasWilsonBodyOuterBound_of_isRealThirdField (hr : G.IsLogRadius r
     ∃ (y₃ : FlowBase N S.toScales → Form1 N S.size → Form1 N S.size → Form1 N S.size)
       (k₃ : FlowBase N S.toScales → Form1 N S.size → Form1 N S.size → Site S.size →
         (Matrix (Fin N) (Fin N) ℂ)ˣ),
-      h𝒳.IsFirstConfigMap hL 𝔫 (ℓ.bodyCubes X 2) (h𝒳.IsFirstAdmissible hL 𝔫 R
-        (c₉ * (S.M : ℝ)⁻¹ ^ 10) ν (ℓ.bodyCubes X 2) 𝒵.box Zr (𝒵.chainAt (f X)) hr c₉ B₈
-          (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ t √(ĝ n) ϑ₁) y₃ k₃ ∧
+      h𝒳.IsBodyFirstMap hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) ν X 𝒵 f Zr hr c₉ B₈ C₂₄
+        (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ K₁ t √(ĝ n) ϑ₁ y₃ k₃ ∧
       ∀ {Ps : PairSpaceParams N S.toCubeSystem G} {Rρ : EvaluationRadii} {κ' : ConstructionKind}
         {q : PairOn N Y} {𝔄₀ : Form1 N S.size}, 1 / 2 ≤ Ps.βd →
         HasScaledConditions Ps (h𝒳.chainNewSeq hL).Ω Rρ κ' n q U 𝔄₀ →
@@ -178,6 +178,7 @@ theorem exists_hasWilsonBodyOuterBound_of_isRealThirdField (hr : G.IsLogRadius r
           ∀ {𝔣 : Label.ChainFrames N S.size}, 𝔣.first =
               .ofPair F₃.toConfig (current (S.spacing 0 : ℂ) 𝔫.cubeTest.hG F₃.toConfig) →
             h𝒳.IsRealThirdField hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 E 𝔓 f τ 𝔣 →
+          h𝒳.AreRealBodyFields hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 E 𝔓 f τ 𝔣 F ∧
           ∀ {H₁ H₂ : Form1 N S.size},
             H₁ = h𝒳.bodyThirdField hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 E 𝔓 f τ 𝔣 →
             H₂ = h𝒳.bodySecondField hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 E 𝔓 f τ 𝔣 →
@@ -198,8 +199,8 @@ theorem exists_hasWilsonBodyOuterBound_of_isRealThirdField (hr : G.IsLogRadius r
   obtain ⟨γ₂, hγ₂, H⟩ := H ha hale aₛ
   obtain ⟨γ₃, hγ₃, Hf⟩ := Hf aₛ M
   refine ⟨min γ₂ γ₃, lt_min hγ₂ hγ₃, ?_⟩
-  intro C₃ ϑ₁ aᵥ c γ₁ haᵥ hbd S ĝ hS hSM hg hδM hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa hdep hδ' κ γ E hκ hE
-    hEA Y hY U₀ U hU R f 𝒵 εs t tΛ Zr Zr₂ htc hZ
+  intro C₃ K₁ ϑ₁ aᵥ c γ₁ haᵥ hbd S ĝ hS hSM hg hδM hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa hdep hδ' κ γ E hκ
+    hE hEA Y hY U₀ U hU R f 𝒵 εs t tΛ Zr Zr₂ htc hZ
   obtain ⟨hg₀, hg₁⟩ := le_min_iff.1 hg
   obtain ⟨hg₂, hg₃⟩ := le_min_iff.1 hg₀
   have hY₂ : ℓ.bodyDomain X 2 ⊆ ℓ.bodyDomain X 3 := Label.bodyDomain_mono (by norm_num)
@@ -223,8 +224,8 @@ theorem exists_hasWilsonBodyOuterBound_of_isRealThirdField (hr : G.IsLogRadius r
   refine ⟨Φ, hΦ, ?_⟩
   rintro 𝔓 rfl τ hτ H₃ rfl ς harg hς
   obtain ⟨F₃, hF₃, hreg₃, Hf⟩ := Hf hτ harg hς
-  exact ⟨F₃, hF₃, hreg₃, fun h𝔣 h𝔣' _ _ e₁ e₂ hA ↦
-    H (hq.restrict_moved hY ℓ.ord_le) hρ₀ hρ₁ hF (Hf h𝔣 h𝔣') e₁ e₂ rfl hA⟩
+  exact ⟨F₃, hF₃, hreg₃, fun h𝔣 h𝔣' ↦ ⟨Hf h𝔣 h𝔣', fun e₁ e₂ hA ↦
+    H (hq.restrict_moved hY ℓ.ord_le) hρ₀ hρ₁ hF (Hf h𝔣 h𝔣') e₁ e₂ rfl hA⟩⟩
 
 end MinimiserConstants
 

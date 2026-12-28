@@ -261,8 +261,8 @@ bound `κ₀` of `κ₁`, and families which admit the arguments of the size `c_
 for all constants of an admissible system and every `M` there is `γ₀ > 0`, with the following
 property at every order `n` with `ĝ_k ≤ γ₀`.
 
-The families use Hölder exponent `1/2`, so the construction must
-choose the Core's `β_d ∈ (0, 1)` in `[1/2, 1)`.
+The families use Hölder exponent `1/2`, so the construction must choose the Core's exponent
+`β_d ∈ (0, 1)` in `[1/2, 1)`.
 
 Let `q` be a pair on `Y ⊇ 𝖻_X^{∼3}` over the restriction of a gauge field `U₀` of the torus, with
 the explicit conditions of `𝔈_n(Y; θρ)`, radii `ρ_{0,i} ≤ α_{0,i}`, `ρ_{1,i} ≤ α_{1,i}` and a Hölder

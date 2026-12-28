@@ -19,6 +19,8 @@ use it at the pair and at the centre of the chain.
   `Label.AreSmallOld.IsFirstFrame.mono`: the constants.
 * `MinimiserConstants.exists_isFirstOutput`: the properties
   `Label.AreSmallOld.IsFirstOutput`.
+* `MinimiserConstants.exists_forall_isFirstOutput`: the same for all maps of `lem:collar-flow` and
+  `lem:chain-link`.
 
 ## References
 
@@ -107,6 +109,126 @@ namespace MinimiserConstants
 
 variable [NeZero N] [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
 
+/-- **What the second link uses of the first configuration, for given maps of the two lemmata**
+(Core, the proof of `prop:second-configuration`): the property of `exists_isFirstOutput` for all
+maps `𝔶`, `g` of `lem:collar-flow` and `𝒜`, `E`, `υ` of `lem:chain-link`, with one choice of the
+transformations `h₀` of the boxes, which does not depend on the maps.  So it holds for the maps with
+which another statement gives the first configuration.  The number `a` bounds the centres only,
+after the choice of the constants, and `ϑ₁` is at most `ϑ_l` and `ϑ_col`. -/
+theorem exists_forall_isFirstOutput (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
+    ∃ a > (0 : ℝ), ∀ {K : MinimiserConstants G r L} {eMc : ℕ} {ν : FlowNumbers}
+      {Kd : BackgroundFieldNumbers} {c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑ Cl Cfl cg : ℝ} {Cβ : ℝ → ℝ},
+      K.IsMinimalOrbit hr hG → K.R₂ * K.M₁ ≤ L ^ eMc → ν.a₀v = K.a₀v →
+      ν.a₁v = K.a₁v → 0 ≤ ν.rate → 0 ≤ ν.bound → K.IsFreeDataConstants hr hG eMc c₉ B₈ →
+      K.IsCollarFlowConstants hr hG eMc ν ϑcol Cfl cg Cβ →
+      K.IsChainLinkConstants hr hG eMc ν ϑcol ϑf ϑ Cl → 0 < c₁₀ →
+      K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀ c₁₄ C₂₄ →
+      ∃ ϑ₁ > (0 : ℝ), ϑ₁ ≤ min ϑ ϑcol ∧ ∃ c > (0 : ℝ), ∃ C₃ ≥ (1 : ℝ), ∃ K₁ ≥ (1 : ℝ),
+        ∀ (C : CubeSystem) (𝔫 : StageNumbers C G), 𝔫.UsesMinimiserConstants K hr hG eMc →
+        eMc ≤ C.eM₂ → ∀ 𝔱 : RetainedGauge.TransportRule,
+        𝔫.𝔱 = TransportRule.ofRetained C.toScales hr hG 𝔱 →
+        ∀ (n : ℕ) (ℓ : Label C n) (P : ROperationParams)
+          (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
+          (hL : 28 ≤ C.L) (Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx) (Wp : Finset (Site C.size)),
+        1 ≤ n → ℓ.AreConfigDomains 𝒳 Wp Y₂ Y →
+        ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ c → (C.M : ℝ) ^ 5 * C.R n * ε ≤ c →
+        C₂₄ * (C.M : ℝ) ^ 7 * ε ≤ c₁₄ →
+        ∀ (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (t : ℝ)
+          (z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G)
+          (Zr : MinimiserCentre G C.toScales) (Z : ℓ.ChainCentre G), t ≤ ϑ₁ →
+        h𝒳.IsFirstCentre hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y z Zr Z t → K.a₀v ≤ a →
+          Zr.bound * Zr.radius ≤ a →
+        ∃ h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n),
+          ∀ {χ y g 𝒜 E υ},
+          (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).IsCollarFlowMap
+            𝔫.cubeTest.hG ν ϑcol Cfl cg Cβ (SupportField.restrict _ Z.base) Zr t y g →
+          (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).IsChainLinkMap n
+            ((C.pi n ℓ.ord_le).unionSites Y) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑcol ϑf ϑ Cl
+              (SupportField.restrict _ Z.base) Zr χ 𝒜 E υ →
+          h𝒳.IsFirstConfigMap hL 𝔫 Y
+            (h𝒳.IsFirstAdmissible hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y z Zr Z hr c₉ B₈
+              (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ t ε ϑ₁)
+            (fun B 𝔄 H₃ ↦ y (ℓ.firstFlowArgument P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z 𝒜 E B 𝔄 H₃))
+            (h𝒳.firstTransform hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z 𝒜 E υ g) ∧
+          ∀ (τ₀ ς : ℝ) (B : FlowBase N C.toScales) (𝔄 A' : Form1 N C.size)
+            (A : ℓ.ChainArguments N),
+          h𝒳.IsFirstArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y z Zr Z hr c₉ B₈
+            (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ t τ₀ ε ϑ₁ B 𝔄 A' A →
+          (∀ X ∈ 𝒳, X ⊆ Y₂ → ∀ b ∈ ℓ.treatedBoxBonds P X, A.cutReference n b.1 b.2 =
+            ℓ.boxPairReferenceAt P X 𝔫 (R X) (c₉ * (C.M : ℝ)⁻¹ ^ 10) (z X)
+              (C.complexAverages A.config n) n b.1 b.2) →
+          ∀ m, h𝒳.IsSourceBound hL 𝔫 ν Y Z 𝔄 A.form₃ m →
+          τ₀ + m + 32000 * B₈ * (C.M : ℝ) ^ 7 * ε ≤ ς → ς ≤ ϑ₁ →
+          ∀ p : ℕ, (p = 7 ∨ p = 6 ∧ ∀ X ∈ 𝒳, X ⊆ Y → R X = 1) →
+          h𝒳.IsFirstOutput hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y Y₂ z Zr Z Wp Cfl Cl
+            (6400 * B₈ * (C.M : ℝ) ^ p * ε) K₁ (C₂₄ * (C.M : ℝ) ^ 7 * ε) τ₀ ς B 𝔄 A h₀
+              (y (ℓ.firstFlowArgument P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z 𝒜 E B 𝔄 A.form₃))
+              (h𝒳.firstTransform hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z 𝒜 E υ g B 𝔄 A.form₃) := by
+  obtain ⟨a, Kγ, ha, hKγ, Hγ⟩ := LocalisedSetting.exists_norm_gauge_sub_one_le (G := G) hr hG L
+  refine ⟨a, ha, ?_⟩
+  intro K eMc ν Kd c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑ Cl Cfl cg Cβ hK hMc hν₀ hν₁ hδ hBd hc hfl hl
+    hc₁₀ hbox
+  obtain ⟨ϑ₁, hϑ₁, hϑ, c₁, hc₁, C₃, hC₃, H₁⟩ := hc.exists_forall_isFirstConfig hfl hl
+  obtain ⟨c₂, hc₂, C₃', hC₃', H₂⟩ := hc.exists_isMoveOn_and_matchedBoxData_eq
+  have hCfl := hfl.nonneg
+  have hCl := hl.nonneg
+  have hB₈ := hc.one_le
+  refine ⟨min ϑ₁ (min (min ϑ 1) (min a c₂)), by have := hl.pos; positivity,
+    (min_le_left _ _).trans hϑ,
+    min (min c₁ c₂) (5 * c₁₀), by positivity, max C₃ C₃', hC₃.trans (le_max_left _ _),
+    max (32 * (1 + Cl) * (1 + Cfl + |cg|)) Kγ, le_max_of_le_left ?_, ?_⟩
+  · have := abs_nonneg cg
+    nlinarith [mul_nonneg hCl (by positivity : 0 ≤ Cfl + |cg|)]
+  intro C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL Y Y₂ Wp hn hD ε hε h16 h5 h14 R t z Zr Z ht hZ
+    haK hZr
+  obtain ⟨-, hY₃, -, hYp⟩ := hD
+  have hYc := hY₃.isConn
+  have hY := hY₃.subset_of_nonempty_inter
+  simp only [le_min_iff] at ht h16 h5
+  obtain ⟨h₀, H₁⟩ := H₁ C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y Wp hn hY₃ hYp ε hε
+    h16.1.1 h5.1.1 R (Kd.trivialRadius K.a₁v) Kd.B₆ t z Zr Z ht.1 hZ
+  refine ⟨h₀, fun {χ y g 𝒜 E υ} hyg hAE ↦ ?_⟩
+  obtain ⟨hol, H⟩ := H₁ hyg hAE
+  refine ⟨hol.mono fun _ _ _ h ↦
+    h.mono (le_max_left C₃ C₃') (min_le_left _ _), fun τ₀ ς B 𝔄 A' A hA hcut m hm hς hςϑ p hp ↦ ?_⟩
+  simp only [le_min_iff] at hςϑ
+  have ht₀ := hZ.nonneg hYc.nonempty
+  have hτ₀ := hA.nonneg hYc.nonempty
+  have hm₀ := hm.nonneg hYc.nonempty
+  have hM7 : 0 ≤ B₈ * (C.M : ℝ) ^ 7 * ε := by positivity
+  have hς₀ : 0 ≤ ς := by linarith
+  have hA₁ := hA.mono (le_max_left C₃ C₃') (min_le_left _ _)
+  have hA₂ := hA.isBoxArgument.mono (le_max_right C₃ C₃')
+  refine
+    { isFirstConfig := (H τ₀ B 𝔄 A' A hA₁ p hp).2.2
+      isFirstFrame := (hA.isFirstFrame hY
+        (CubeGrid.enlargeSites_unionSites_subset_iff.2 subset_rfl) hCfl hCl hδ hyg hAE
+        (H τ₀ B 𝔄 A' A hA₁ 7 (.inl rfl)).2.1
+        (by positivity) (by positivity) hm hm₀ (by linarith) hτ₀ (by linarith) (by linarith)
+          (by linarith) (by linarith)).mono (le_max_left _ _) hς₀ hτ₀
+      isFlowBase := hA.isFlowBase
+      norm_gauge_sub_one_le := fun x hx ↦ ?_
+      areBoxFieldsDefined := (H τ₀ B 𝔄 A' A hA₁ p hp).1
+      boxPair := fun X hX hXY ↦ ?_
+      boxField_eq := hA.boxField_eq
+      cutReference_eq := hcut }
+  · have hmin := hK.minimiserHyp_firstSetting h𝔫 hMc h𝒳 hL Y
+    rw [← hν₀, ← hν₁] at hmin
+    obtain rfl := h𝔫.r_eq
+    refine (Hγ h𝔫.L_eq _ ν K.B₃ hmin.toMinimiserUniquenessHyp hmin.hasCollar
+      (hν₀ ▸ K.a₀v_pos.le) (hν₀ ▸ haK) _ Zr t τ₀ B hZ.isReferenceField ht₀ ht.2.2.1
+      hZ.chainStep_eq_one hZ.isReferenceCentre (hZ.isReferenceCentre.bound_eq ▸ hBd) hZr
+      hA.isFlowBase (by linarith) x hx).1.trans ?_
+    exact mul_le_mul (le_max_right _ _) (by linarith) hτ₀ (by positivity)
+  · rw [hA.isBoxArgument.centre_eq X hX hXY]
+    have hmove := (H₂ C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y ε hε h16.1.2 h5.1.2 Z.base t ht₀ ht.2.2.2
+      (restrict_mem_regularFields_of_subset ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)
+        hZ.isReferenceField.mem_regularFields) A' hA.move_mem A.config (fun b hb ↦
+          (hA.config_eq_move b hb).trans (by simp only [expMul, moveC, Pi.smul_apply, smul_smul]))
+      R _ _ z hA₂ X hX hXY).1
+    exact hbox C hL 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P X (h𝒳 X hX) ε hε h16.2 h5.2 h14 _
+      (hA.isBoxArgument.plaq X hX hXY) (R X) _ (hmove.mono sdiff_subset le_rfl)
+
 /-- **What the second link uses of the first configuration** (Core, the proof of
 `prop:second-configuration`): there is `a > 0`, depending on `G`, `r` and `L` only, with the
 following property.  Let `K` be numbers of `thm:minimiser` with `a^v_0 ≤ a`, and take numbers of
@@ -170,67 +292,19 @@ theorem exists_isFirstOutput (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) 
             (6400 * B₈ * (C.M : ℝ) ^ p * ε) K₁ (C₂₄ * (C.M : ℝ) ^ 7 * ε) τ₀ ς B 𝔄 A h₀
               (y (ℓ.firstFlowArgument P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z 𝒜 E B 𝔄 A.form₃))
               (h𝒳.firstTransform hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z 𝒜 E υ g B 𝔄 A.form₃) := by
-  obtain ⟨a, Kγ, ha, hKγ, Hγ⟩ := LocalisedSetting.exists_norm_gauge_sub_one_le (G := G) hr hG L
+  obtain ⟨a, ha, H⟩ := exists_forall_isFirstOutput (G := G) hr hG L
   refine ⟨a, ha, ?_⟩
   intro K eMc ν Kd c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑ Cl Cfl cg Cβ hK hMc haK hν₀ hν₁ hδ hBd hc hfl hl
     hc₁₀ hbox
-  obtain ⟨ϑ₁, hϑ₁, c₁, hc₁, C₃, hC₃, H₁⟩ := hc.exists_isFirstConfig hfl hl
-  obtain ⟨c₂, hc₂, C₃', hC₃', H₂⟩ := hc.exists_isMoveOn_and_matchedBoxData_eq
-  have hCfl := hfl.nonneg
-  have hCl := hl.nonneg
-  have hB₈ := hc.one_le
-  refine ⟨min ϑ₁ (min (min ϑ 1) (min a c₂)), by have := hl.pos; positivity,
-    min (min c₁ c₂) (5 * c₁₀), by positivity, max C₃ C₃', hC₃.trans (le_max_left _ _),
-    max (32 * (1 + Cl) * (1 + Cfl + |cg|)) Kγ, le_max_of_le_left ?_, ?_⟩
-  · have := abs_nonneg cg
-    nlinarith [mul_nonneg hCl (by positivity : 0 ≤ Cfl + |cg|)]
-  intro C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL Y Y₂ Wp hn hD ε hε h16 h5 h14 R t z Zr Z ht hZ
-    hZr χ hχ
-  obtain ⟨-, hY₃, -, hYp⟩ := hD
-  have hYc := hY₃.isConn
-  have hY := hY₃.subset_of_nonempty_inter
-  simp only [le_min_iff] at ht h16 h5
-  obtain ⟨y, g, 𝒜, E, υ, h₀, hyg, hAE, hol, H⟩ := H₁ C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y Wp hn hY₃ hYp ε hε
-    h16.1.1 h5.1.1 R (Kd.trivialRadius K.a₁v) Kd.B₆ t z Zr Z ht.1 hZ χ hχ
-  refine ⟨y, g, 𝒜, E, υ, h₀, hyg, hAE, hol.mono fun _ _ _ h ↦
-    h.mono (le_max_left C₃ C₃') (min_le_left _ _), fun τ₀ ς B 𝔄 A' A hA hcut m hm hς hςϑ p hp ↦ ?_⟩
-  simp only [le_min_iff] at hςϑ
-  have ht₀ := hZ.nonneg hYc.nonempty
-  have hτ₀ := hA.nonneg hYc.nonempty
-  have hm₀ := hm.nonneg hYc.nonempty
-  have hM7 : 0 ≤ B₈ * (C.M : ℝ) ^ 7 * ε := by positivity
-  have hς₀ : 0 ≤ ς := by linarith
-  have hA₁ := hA.mono (le_max_left C₃ C₃') (min_le_left _ _)
-  have hA₂ := hA.isBoxArgument.mono (le_max_right C₃ C₃')
-  refine
-    { isFirstConfig := (H τ₀ B 𝔄 A' A hA₁ p hp).2.2
-      isFirstFrame := (hA.isFirstFrame hY
-        (CubeGrid.enlargeSites_unionSites_subset_iff.2 subset_rfl) hCfl hCl hδ hyg hAE
-        (H τ₀ B 𝔄 A' A hA₁ 7 (.inl rfl)).2.1
-        (by positivity) (by positivity) hm hm₀ (by linarith) hτ₀ (by linarith) (by linarith)
-          (by linarith) (by linarith)).mono (le_max_left _ _) hς₀ hτ₀
-      isFlowBase := hA.isFlowBase
-      norm_gauge_sub_one_le := fun x hx ↦ ?_
-      areBoxFieldsDefined := (H τ₀ B 𝔄 A' A hA₁ p hp).1
-      boxPair := fun X hX hXY ↦ ?_
-      boxField_eq := hA.boxField_eq
-      cutReference_eq := hcut }
-  · have hmin := hK.minimiserHyp_firstSetting h𝔫 hMc h𝒳 hL Y
-    rw [← hν₀, ← hν₁] at hmin
-    obtain rfl := h𝔫.r_eq
-    refine (Hγ h𝔫.L_eq _ ν K.B₃ hmin.toMinimiserUniquenessHyp hmin.hasCollar
-      (hν₀ ▸ K.a₀v_pos.le) (hν₀ ▸ haK) _ Zr t τ₀ B hZ.isReferenceField ht₀ ht.2.2.1
-      hZ.chainStep_eq_one hZ.isReferenceCentre (hZ.isReferenceCentre.bound_eq ▸ hBd) hZr
-      hA.isFlowBase (by linarith) x hx).1.trans ?_
-    exact mul_le_mul (le_max_right _ _) (by linarith) hτ₀ (by positivity)
-  · rw [hA.isBoxArgument.centre_eq X hX hXY]
-    have hmove := (H₂ C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y ε hε h16.1.2 h5.1.2 Z.base t ht₀ ht.2.2.2
-      (restrict_mem_regularFields_of_subset ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)
-        hZ.isReferenceField.mem_regularFields) A' hA.move_mem A.config (fun b hb ↦
-          (hA.config_eq_move b hb).trans (by simp only [expMul, moveC, Pi.smul_apply, smul_smul]))
-      R _ _ z hA₂ X hX hXY).1
-    exact hbox C hL 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P X (h𝒳 X hX) ε hε h16.2 h5.2 h14 _
-      (hA.isBoxArgument.plaq X hX hXY) (R X) _ (hmove.mono sdiff_subset le_rfl)
+  obtain ⟨ϑ₁, hϑ₁, hϑ, c, hc₀, C₃, hC₃, K₁, hK₁, H⟩ :=
+    H hK hMc hν₀ hν₁ hδ hBd hc hfl hl hc₁₀ hbox
+  refine ⟨ϑ₁, hϑ₁, c, hc₀, C₃, hC₃, K₁, hK₁, ?_⟩
+  intro C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL Y Y₂ Wp hn hD ε hε h16 h5 h14 R t z Zr Z ht hZ hZr χ hχ
+  obtain ⟨y, g, 𝒜, E, υ, hyg, hAE⟩ := hfl.exists_isCollarFlowMap_and_isChainLinkMap hl h𝔫 h𝒳 hL hn
+    ⟨Y, hD.first.isConn, rfl⟩ (ht.trans hϑ) hZ hχ
+  obtain ⟨h₀, H⟩ := H C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL Y Y₂ Wp hn hD ε hε h16 h5 h14 R t z Zr Z ht hZ
+    haK hZr
+  exact ⟨y, g, 𝒜, E, υ, h₀, hyg, hAE, H hyg hAE⟩
 
 end MinimiserConstants
 

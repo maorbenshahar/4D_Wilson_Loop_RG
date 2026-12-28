@@ -231,7 +231,8 @@ the cubes of the field, which is `lem:glued-admissible`.  Let the constraint fie
 the bonds with no end in a set `Λ X`, as that of `𝐇₁` is for `Λ X = X^{∼-1}`
 (`Label.exists_mem_bondsMeeting_of_thirdFieldRows_ne_zero`), and at most `K_𝔳ϑ'` in the units on
 `Y₂` (`eq:third-constraint`), and let the source `𝔣' = Ad_{𝗄₂}⁻¹G̃(s₁)𝔧` satisfy
-`‖𝔣'‖_{y,β} ≤ Σe^{-δ₅d(y, N_𝒲)}` (`eq:cut-source-supposition`; `Σ` is `τ₁` here).  Let
+`‖𝔣'‖_{y,β} ≤ Σe^{-δ₅d(y, N_𝒲)}` (`eq:cut-source-supposition`, supplied by `lem:cut-source-size`,
+`Label.exists_decaysFrom_cutSource`; `Σ` is `τ₁` here).  Let
 `e^{112κ₁}(2⁴K_𝔳ϑ' + Σ) ≤ c₁₂`, with room for a factor `a ≥ 1`; the Core supposes
 `2⁸e^{112κ₁}(K_𝔳ϑ' + Σ) ≤ c₁₂`, which gives it with `a = 2⁴`.
 Then

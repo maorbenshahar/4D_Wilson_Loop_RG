@@ -16,9 +16,11 @@ by `Label.AreSmallOld.exists_bondDeviation_averages_chainGluedField_le`.
 
 ## Main results
 
-* `Label.AreSmallOld.exists_bondDeviation_realLabelData_averages_chainGluedField_le`: the data of
-  the label are within `A(1 + B₆)(B₃a + α₀ + δ + ∑_m δ_m)` of the averages of the glued field, for
+* `Label.AreSmallOld.exists_bondDeviation_realLabelData_averages_lastStage_le`: the data of the
+  label are within `A(1 + B₆)∑_m δ_m` of the averages of the configuration of the last stage, for
   coordinates of the stage `m` which are at most `δ_m`.
+* `Label.AreSmallOld.exists_bondDeviation_realLabelData_averages_chainGluedField_le`: they are
+  within `A(1 + B₆)(B₃a + δ + ∑_m δ_m)` of the averages of the glued field.
 * `Label.IsSmallOld.exists_stageData_of_lastStageData`: data of the last stage at a pair, with
   values in `G`, are those of the last stage at a field `V`, which is near the reference data of the
   box on the bonds `𝐁₀`.  With `Label.bondDeviation_chainCutData_le` this gives the hypotheses on
@@ -82,7 +84,8 @@ theorem IsSmallOld.mem_layerBonds_stageLocalSeq_of_mem_treatedBox
   exact (DomainSeq.mem_layerBonds _).2 ⟨h.imp (fun h ↦ mem_inter.2 ⟨h, hsub hw₁⟩)
     fun h ↦ mem_inter.2 ⟨h, hsub hw₂⟩, fun h ↦ h₁ (mem_inter.1 h).1, fun h ↦ h₂ (mem_inter.1 h).1⟩
 
-/-- The bonds `𝐁₀` of the box are bonds on which the data of the last stage are given. -/
+/-- The bonds `𝐁₀` of the box are bonds on which the data of the last stage are given
+(Core, `def:label-data`(i), `def:box-fluctuation`(i)). -/
 theorem IsSmallOld.boxBonds_subset_stageDataBonds {X : Finset (C.pi n ℓ.ord_le).Idx}
     (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) (i : ℕ) (hi : i ≤ C.k) :
     hX.boxBonds hL i hi ⊆ hX.stageDataBonds hL 𝔫 P.depth i hi := fun _ hb ↦
@@ -171,66 +174,49 @@ namespace AreSmallOld
 
 variable [CompactSpace G.carrier]
 
-/-- **The data of the label are near the averages of the glued field** (Core, `eq:third-constraint`,
-with `lem:third-link-identity`).  There are `c > 0` and `A ≥ 1`, depending on `G`, `r_G` and `L`
-only, with the following property.  Let `K` and `Kd` be numbers of `thm:minimiser` and of
+/-- **The data of the label and the averages of the last stage** (Core, `eq:third-constraint`,
+`def:label-data`).  There are `c > 0` and `A ≥ 1`, depending on `G`, `r_G` and `L` only, with the
+following property.  Let `K` and `Kd` be numbers of `thm:minimiser` and of
 `lem:support-moved-minimiser` with `B₃a^v_1 ≤ c`.  Let `W` be the data of the last stage at a field
-`V`, let the data of the stages for `W` and coordinates `B` with `‖B_m‖ ≤ δ_m` be regular with
-`a ≤ a^v_1`, and let the two sides of the glued field be near the last stage
-(`IsGluedNear`, with `a` and `δ`).  Let the glued field be regular with `α₀ ≤ c`, and let the
-numbers of the stages be small against `a^v_1`.  Then on the bonds of the layers of the label with
-both ends in `X^{∼-1}` the data of the label are within
-`A(1 + B₆)(B₃a + α₀ + δ + ∑_{m < N} δ_m)` of the averages of the glued field. -/
-theorem exists_bondDeviation_realLabelData_averages_chainGluedField_le [NeZero N] {r : ℝ}
+`V`, let the data of all the stages for `W` and coordinates `B` with `‖B_m‖ ≤ δ_m` be regular with
+`a ≤ a^v_1`, and let the numbers of the stages be small against `a^v_1`.  Then on the bonds of the
+layers of the label with both ends in `X^{∼-1}` the data of the label are within
+`A(1 + B₆) ∑_{m < N} δ_m` of the averages of the configuration of the last stage.  The constant `a`
+does not enter in the bound. -/
+theorem exists_bondDeviation_realLabelData_averages_lastStage_le [NeZero N] {r : ℝ}
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers}
       {eMc : ℕ} {C : CubeSystem} {𝔫 : StageNumbers C G}, 𝔫.MinimiserSetting K hr hG eMc →
       𝔫.UsesMeanTransports → HasSupportMovedMinimiser K hr hG Kd → L * K.R₂ * K.M₁ ≤ L ^ eMc →
       K.B₃ * K.a₁v ≤ c → ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
       {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
-      {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳} {hL : 28 ≤ C.L} {k : ℕ}, k ≤ 3 →
-      ∀ {V W F V₂ : Data G C.toScales} {B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG}
-      {F₂ : GField G C.size} {a α₀ δ : ℝ} {δB : ℕ → ℝ}, 0 ≤ a → a ≤ K.a₁v → 0 ≤ α₀ →
-      α₀ ≤ c → 0 ≤ δ → Kd.Cd' * (A * ((1 + Kd.B₆) * (K.B₃ * a + δ))) ≤ K.a₁v →
+      {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳} {hL : 28 ≤ C.L}
+      {V W : Data G C.toScales} {B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG}
+      {a : ℝ} {δB : ℕ → ℝ}, 0 ≤ a → a ≤ K.a₁v →
       (∀ m, m < P.depth → Kd.Cd' * (A * (K.B₃ * a + (1 + Kd.B₆) * δB m)) ≤ K.a₁v) →
       W.EqOnLayers ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
         ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth V) →
+      IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth)
+        ((C.pi n ℓ.ord_le).unionSites X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth V) a →
       (∀ m, m < P.depth → IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 m)
         ((C.pi n ℓ.ord_le).unionSites X) ((h𝒳 X hX).realLabelData hL 𝔫 W B m) a) →
-      (∀ m hm, ‖B.toForms m hm‖ ≤ δB m) →
-      h𝒳.IsGluedNear hX hL 𝔫 k V F V₂ F₂ a δ →
-      restrict (ℓ.bodyDomain X k) (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂) ∈
-        regularFields ((h𝒳.chainOldSeq hL).localisedSeq 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁
-          (ℓ.bodyDomain X k) 𝔫.cubeTest.heMc 𝔫.toBoundaryParams.eMc_le_eM le_rfl n ℓ.ord_le)
-            (ℓ.bodyDomain X k) 𝔫.cubeTest.hG α₀ →
+      (∀ m hm, ‖B.toForms m hm‖ ≤ δB m) → ∀ {U : GField G C.size},
+      restrict ((C.pi n ℓ.ord_le).unionSites X) U = (h𝒳 X hX).stageMinimiser hL 𝔫 P.depth V →
       ∀ {i : ℕ} (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
         b ∈ C.bondsWithin i hi (ℓ.componentInterior X) →
-        bondDeviation ((h𝒳 X hX).realLabelData hL 𝔫 W B 0 i) (Data.averages 𝔫.cubeTest.hr
-          (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂) i) b ≤
-            ENNReal.ofReal (A * ((1 + Kd.B₆) *
-              (K.B₃ * a + α₀ + δ + ∑ m ∈ range P.depth, δB m))) := by
-  obtain ⟨c₁, A₁, hc₁, hA₁, H₁⟩ :=
-    IsSmallOld.exists_bondDeviation_averages_realLabelConfig_le hr hG L
-  obtain ⟨c₂, A₂, hc₂, hA₂, H₂⟩ := exists_bondDeviation_averages_chainGluedField_le hr hG L
-  refine ⟨min c₁ c₂, A₁ + A₂, by positivity, by linarith, ?_⟩
-  intro K Kd eMc C 𝔫 hS h𝔱 hKd hMc hBa n ℓ P 𝒳 h𝒳 X hX hL k hk V W F V₂ B F₂ a α₀ δ δB ha haK hα₀
-    hαc hδ hε hεB hW hreg hB hN hG' i hi b hb hbI
-  simp only [le_min_iff] at hBa hαc
-  have hB₆ := Kd.B₆_nonneg
-  have hα : 0 ≤ K.B₃ * a := mul_nonneg K.B₃_nonneg ha
-  have hCd' : 0 ≤ Kd.Cd' := by nlinarith [Kd.one_le_Cd, Kd.one_add_four_mul_Cd_le]
+        bondDeviation ((h𝒳 X hX).realLabelData hL 𝔫 W B 0 i) (Data.averages 𝔫.cubeTest.hr U i) b ≤
+          ENNReal.ofReal (A * ((1 + Kd.B₆) * ∑ m ∈ range P.depth, δB m)) := by
+  obtain ⟨c, A, hc, hA, H⟩ := IsSmallOld.exists_bondDeviation_averages_realLabelConfig_le hr hG L
+  refine ⟨c, A, hc, hA, ?_⟩
+  intro K Kd eMc C 𝔫 hS h𝔱 hKd hMc hBa n ℓ P 𝒳 h𝒳 X hX hL V W B a δB ha haK hεB hW hregN hreg hB U
+    hU i hi b hb hbI
   have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel (h𝒳 X hX).isActive.depth_lt.le
   have h0 : 0 < P.depth := by have := (h𝒳 X hX).oldOrder_lt; omega
-  have hδB (m) (hm : m < P.depth) : 0 ≤ δB m := (norm_nonneg _).trans (hB m (by omega))
-  have hsum : 0 ≤ ∑ m ∈ range P.depth, δB m := sum_nonneg fun m hm ↦ hδB m (mem_range.1 hm)
   -- the last stage
   have hWN : (h𝒳 X hX).realLabelData hL 𝔫 W B P.depth = W :=
     (h𝒳 X hX).realLabelData_of_not_lt hL 𝔫 (by omega)
   have HS := hS.minimiserHyp_stageLocalSeq (h𝒳 X hX) hL P.depth
   have HU := HS.toMinimiserUniquenessHyp
-  have hregV : IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth)
-      ((C.pi n ℓ.ord_le).unionSites X) W a :=
-    (hW.isRegularData_iff HU.two_mul_L_le HS.hasCollar).2 hN.inner.isRegularData_stage
   have hUN : (h𝒳 X hX).realLabelConfig hL 𝔫 W B P.depth =
       (h𝒳 X hX).stageMinimiser hL 𝔫 P.depth V := by
     rw [IsSmallOld.realLabelConfig, hWN, IsSmallOld.stageMinimiser_eq_localMinimiser,
@@ -240,33 +226,76 @@ theorem exists_bondDeviation_realLabelData_averages_chainGluedField_le [NeZero N
   have hbX := Scales.bondsWithin_mono (componentInterior_subset X) hbI
   have hb₀ := (h𝒳 X hX).mem_layerBonds_stageLocalSeq_zero hL 𝔫 hb hbI
   have hV := IsSmallOld.realLabelData_zero_eq_averages hS (h𝒳 X hX) hL ha haK (hreg 0 h0) hi hb hbI
-  rw [bondDeviation_congr hV rfl]
-  have h₁ := H₁ hS h𝔱 hKd hMc hBa.1 (h𝒳 X hX) hL (W := W) (B := B) (δ := δB) ha
-    (Nat.zero_le P.depth) hdepth.le (fun m _ hm ↦ ?_) (fun m hm _ _ ↦ hB m hm) (fun m _ hm ↦ ?_)
-    (restrict_extend ((h𝒳 X hX).realLabelData hL 𝔫 W B 0).background _)
-    (restrict_extend 1 ((h𝒳 X hX).realLabelConfig hL 𝔫 W B P.depth)) (hi := hi)
-    (bondCells_subset_unionSites_of_mem_layerBonds hb hbX)
+  rw [bondDeviation_congr hV rfl, range_eq_Ico]
+  refine H hS h𝔱 hKd hMc hBa (h𝒳 X hX) hL (W := W) (B := B) (δ := δB) ha
+    (Nat.zero_le P.depth) hdepth.le (fun m _ hm ↦ ?_) (fun m hm _ _ ↦ hB m hm)
+    (fun m _ hm ↦ hεB m (by omega))
+    (restrict_extend ((h𝒳 X hX).realLabelData hL 𝔫 W B 0).background _) (hU.trans hUN.symm)
+    (hi := hi) (bondCells_subset_unionSites_of_mem_layerBonds hb hbX)
     (Scales.mem_bondsMeeting.2 ((DomainSeq.mem_layerBonds _).1 hb₀).1)
-  · have h₂ := H₂ hS h𝔱 hKd hMc hBa.2 hk ha hα₀ hαc.2 hδ ?_ hN hG'
-      ((restrict_extend 1 ((h𝒳 X hX).realLabelConfig hL 𝔫 W B P.depth)).trans hUN) hi b hb hbI
-    · refine (bondDeviation_le_add _ _ _ b).trans ((add_le_add h₁ h₂).trans ?_)
-      rw [← ENNReal.ofReal_add (by rw [← range_eq_Ico]; positivity) (by positivity), ← range_eq_Ico]
-      refine ENNReal.ofReal_le_ofReal ?_
-      have e₁ : 0 ≤ A₁ * ((1 + Kd.B₆) * (K.B₃ * a + α₀ + δ)) := by positivity
-      have e₂ : 0 ≤ A₂ * ((1 + Kd.B₆) * ∑ m ∈ range P.depth, δB m) := by positivity
-      linear_combination e₁ + e₂
-    · refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right ?_ ?_) hCd').trans hε
-      · linarith
-      · positivity
-  · rcases Nat.lt_or_ge (m + 1) P.depth with h | h
-    · exact hreg _ h
-    · obtain h : m + 1 = P.depth := by omega
-      rw [h, hWN]
-      exact hregV
+  rcases Nat.lt_or_ge (m + 1) P.depth with h | h
+  · exact hreg _ h
+  · obtain h : m + 1 = P.depth := by omega
+    rw [h, hWN]
+    exact (hW.isRegularData_iff HU.two_mul_L_le HS.hasCollar).2 hregN
+
+/-- **The data of the label are near the averages of the glued field** (Core, `eq:third-constraint`,
+with `lem:third-link-identity`): with the numbers and the data of
+`exists_bondDeviation_realLabelData_averages_lastStage_le`, let the two sides of the glued field be
+near the last stage (`IsGluedNear`, with `a` and `δ`).  Then on the bonds of the layers of the label
+with both ends in `X^{∼-1}` the data of the label are within `A(1 + B₆)(B₃a + δ + ∑_{m < N} δ_m)` of
+the averages of the glued field. -/
+theorem exists_bondDeviation_realLabelData_averages_chainGluedField_le [NeZero N] {r : ℝ}
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
+    ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers}
+      {eMc : ℕ} {C : CubeSystem} {𝔫 : StageNumbers C G}, 𝔫.MinimiserSetting K hr hG eMc →
+      𝔫.UsesMeanTransports → HasSupportMovedMinimiser K hr hG Kd → L * K.R₂ * K.M₁ ≤ L ^ eMc →
+      K.B₃ * K.a₁v ≤ c → ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
+      {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
+      {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳} {hL : 28 ≤ C.L} {k : ℕ}, k ≤ 3 →
+      ∀ {V W F V₂ : Data G C.toScales} {B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG}
+      {F₂ : GField G C.size} {a δ : ℝ} {δB : ℕ → ℝ}, 0 ≤ a → a ≤ K.a₁v → 0 ≤ δ →
+      Kd.Cd' * (A * ((1 + Kd.B₆) * (K.B₃ * a + δ))) ≤ K.a₁v →
+      (∀ m, m < P.depth → Kd.Cd' * (A * (K.B₃ * a + (1 + Kd.B₆) * δB m)) ≤ K.a₁v) →
+      W.EqOnLayers ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+        ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth V) →
+      (∀ m, m < P.depth → IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 m)
+        ((C.pi n ℓ.ord_le).unionSites X) ((h𝒳 X hX).realLabelData hL 𝔫 W B m) a) →
+      (∀ m hm, ‖B.toForms m hm‖ ≤ δB m) →
+      h𝒳.IsGluedNear hX hL 𝔫 k V F V₂ F₂ a δ →
+      ∀ {i : ℕ} (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
+        b ∈ C.bondsWithin i hi (ℓ.componentInterior X) →
+        bondDeviation ((h𝒳 X hX).realLabelData hL 𝔫 W B 0 i) (Data.averages 𝔫.cubeTest.hr
+          (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂) i) b ≤
+            ENNReal.ofReal (A * ((1 + Kd.B₆) * (K.B₃ * a + δ + ∑ m ∈ range P.depth, δB m))) := by
+  obtain ⟨c₁, A₁, hc₁, hA₁, H₁⟩ :=
+    exists_bondDeviation_realLabelData_averages_lastStage_le (N := N) hr hG L
+  obtain ⟨A₂, c₂, hA₂, hc₂, H₂⟩ := exists_bondDeviation_averages_chainGluedField_le hr hG L
+  refine ⟨min c₁ c₂, A₁ + A₂, by positivity, by linarith, ?_⟩
+  intro K Kd eMc C 𝔫 hS h𝔱 hKd hMc hBa n ℓ P 𝒳 h𝒳 X hX hL k hk V W F V₂ B F₂ a δ δB ha haK hδ hε
+    hεB hW hreg hB hN i hi b hb hbI
+  obtain ⟨hBa₁, hBa₂⟩ := le_min_iff.1 hBa
+  have hB₆ := Kd.B₆_nonneg
+  have hα : 0 ≤ K.B₃ * a := mul_nonneg K.B₃_nonneg ha
+  have hCd' : 0 ≤ Kd.Cd' := by nlinarith [Kd.one_le_Cd, Kd.one_add_four_mul_Cd_le]
+  have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel (h𝒳 X hX).isActive.depth_lt.le
+  have hδB (m) (hm : m < P.depth) : 0 ≤ δB m := (norm_nonneg _).trans (hB m (by omega))
+  have hsum : 0 ≤ ∑ m ∈ range P.depth, δB m := sum_nonneg fun m hm ↦ hδB m (mem_range.1 hm)
+  -- a continuation of the configuration of the last stage
+  have hU := restrict_extend (1 : GField G C.size) ((h𝒳 X hX).stageMinimiser hL 𝔫 P.depth V)
+  have h₁ := H₁ hS h𝔱 hKd hMc hBa₁ ha haK (fun m hm ↦ ?_) hW hN.inner.isRegularData_stage hreg hB hU
+    hi b hb hbI
+  · have h₂ := H₂ hS h𝔱 hKd hMc hBa₂ hk ha hδ ((mul_le_mul_of_nonneg_left
+      (mul_le_mul_of_nonneg_right (by linarith) (by positivity)) hCd').trans hε) hN hU hi b hb hbI
+    refine (bondDeviation_le_add _ _ _ b).trans ((add_le_add h₁ h₂).trans ?_)
+    rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
+    refine ENNReal.ofReal_le_ofReal ?_
+    have e₁ : 0 ≤ A₁ * ((1 + Kd.B₆) * (K.B₃ * a + δ)) := by positivity
+    have e₂ : 0 ≤ A₂ * ((1 + Kd.B₆) * ∑ m ∈ range P.depth, δB m) := by positivity
+    linear_combination e₁ + e₂
   · have := hδB m hm
-    refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right ?_ ?_) hCd').trans (hεB m hm)
-    · linarith
-    · positivity
+    exact (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (by linarith) (by positivity))
+      hCd').trans (hεB m hm)
 
 end AreSmallOld
 

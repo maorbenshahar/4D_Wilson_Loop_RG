@@ -30,8 +30,10 @@ then the data of `c₁` on the outer bonds of `𝖻_X` are near the averages of 
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.MinimiserConstants.exists_bondDeviation_bodyOuter_le`: `lem:two-averages` for
-  two configurations of the body off `X^{∼-2}`.
+* `CoreLean.WilsonLoop.MinimiserConstants.exists_bondDeviation_averages_le_of_restrict`:
+  `lem:two-averages` for two regular minimisers, on a sequence which refines those of both.
+* `CoreLean.WilsonLoop.MinimiserConstants.exists_bondDeviation_bodyOuter_le`: this for two
+  configurations of the body off `X^{∼-2}`.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.isRealBodyChain_one`: the links at the trivial field.
 * `CoreLean.WilsonLoop.MinimiserConstants.exists_bondDeviation_outerData_le`: the bound of `b_out`.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.isRegularMinimiser_newBackground`: the new background
@@ -171,6 +173,103 @@ theorem IsRegularMinimiser.of_restrict_eq {K : MinimiserConstants G r L} {hr : G
   isMinimal := hU ▸ H.isMinimal_axialMinimiser _ (hV.mono ha)
   isAxialGaugeOn := hU ▸ H.isAxialGaugeOn_axialMinimiser _ (hV.mono ha)
 
+/-- **The averages of two regular minimisers away from the bonds at which their data differ** (Core,
+`lem:two-averages`, after "The restriction" in the proof of `lem:wilson-tail`).  Let `U₁` and `U₂`
+be regular minimisers with the constant `a`, on sequences `D₁`, `D₂` and supports `W₁`, `W₂`, and
+let `D` be a sequence whose domains lie in those of both, with a support `Z ⊆ W₁ ∩ W₂`.  At each
+bond of a layer of `D` in `Z` let the averages of `U₁` and `U₂` be within `β` of each other, or let
+there be references of the two data (`DomainSeq.IsLayerReference`) within `η` of each other.  Let
+`b` be a bond of `T^{(i)}` with its blocks in `Z ∩ Ω_i`, with ends at the weighted distance `d` from
+the bonds of the layers at which the averages are not within `β`.  Then the averages of `U₁` and
+`U₂` at `b` are within `A (β + (a + η) e^{-½ δ₂ d})`.
+
+The constant `A` and the threshold `c₀` of `a`, `η` and `β` depend on `K`, on the numbers `Q` of
+`lem:two-averages` and on `cA` only. -/
+theorem exists_bondDeviation_averages_le_of_restrict (hr : G.IsLogRadius r) (hG : G.LieInput)
+    (K : MinimiserConstants G r L) :
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ (Q : LocalisedBackgroundConstants) {cA : ℝ}, 0 < cA →
+    ∃ A : ℝ, 0 ≤ A ∧ ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ {eMc : ℕ} {Kd : BackgroundFieldNumbers},
+      K.IsMinimalOrbit hr hG → K.TwoAveragesComparison hr hG eMc Kd Q cA → Cs ≤ Q.Cs →
+      ∀ {a η β : ℝ}, 0 ≤ a → 2 * a ≤ K.a₁v → 2 * K.B₃ * a ≤ cs →
+      K.IsOperationClass Kd eMc (2 * K.B₃ * a) → 0 ≤ η → 0 ≤ β → a ≤ c₀ → η ≤ c₀ → β ≤ c₀ →
+      ∀ {S : Scales} {e e₁ e₂ : ℕ} {he : e ≤ S.mT} {he₁ : e₁ ≤ S.mT} {he₂ : e₂ ≤ S.mT}
+      {R R₁ R₂ : ℕ} [NeZero R] [NeZero R₁] [NeZero R₂] {D : DomainSeq S e he R}
+      {D₁ : DomainSeq S e₁ he₁ R₁} {D₂ : DomainSeq S e₂ he₂ R₂} {heM₁ : K.eM₁ ≤ S.mT + S.k}
+      (Z : D.Support K.eM₁ heM₁ K.R₂) (W₁ : D₁.Support K.eM₁ heM₁ K.R₂)
+      (W₂ : D₂.Support K.eM₁ heM₁ K.R₂), K.Fits D → eMc ≤ e → 27 ≤ R →
+      K.Fits D₁ → K.Fits D₂ → (∀ i, D.Ω i ⊆ D₁.Ω i) → (∀ i, D.Ω i ⊆ D₂.Ω i) →
+      Z.sites ⊆ W₁.sites → Z.sites ⊆ W₂.sites →
+      ∀ {V₁ V₂ : Data G S} {U₁ U₂ : GField G S.size},
+      K.IsRegularMinimiser hr hG D₁ W₁.sites a V₁ U₁ →
+      K.IsRegularMinimiser hr hG D₂ W₂.sites a V₂ U₂ →
+      (∀ i (hi : i ≤ S.k), ∀ c ∈ D.layerBonds i hi, c ∈ S.bondsWithin i hi Z.sites →
+        bondDeviation (Data.averages hr U₂ i) (Data.averages hr U₁ i) c ≤ ENNReal.ofReal β ∨
+        ∃ A₁ A₂, D₁.IsLayerReference hr V₁ hi c A₁ ∧ D₂.IsLayerReference hr V₂ hi c A₂ ∧
+          bondDeviation A₂ A₁ c ≤ ENNReal.ofReal η) →
+      ∀ {i : ℕ} (hi : i ≤ S.k) {b : Fin 4 × Site (S.cellNum i)} {d : ℝ},
+      S.bondCells hi b ⊆ Z.sites ∩ D.Ω i →
+      (∀ z ∈ bondEnds b, ∀ j (hj : j ≤ S.k), ∀ c ∈ D.layerBonds j hj,
+        c ∈ S.bondsWithin j hj Z.sites →
+        ¬ bondDeviation (Data.averages hr U₂ j) (Data.averages hr U₁ j) c ≤ ENNReal.ofReal β →
+        ∀ y ∈ bondEnds c, d ≤ D.siteDist
+          (SmallFieldBlocks.bc D.toDomSeq ((S.cells i hi).centre z)) ((S.cells j hj).centre y)) →
+      bondDeviation (Data.averages hr U₂ i) (Data.averages hr U₁ i) b ≤
+        ENNReal.ofReal (A * (β + (a + η) * Real.exp (-(Q.δ₂ / 2 * d)))) := by
+  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_isTwoMinimisersSetting_of_restrict hr hG
+  refine ⟨Cs, hCs, cs, hcs, fun Q cA hcA ↦ ?_⟩
+  have hB₃ := K.B₃_nonneg
+  have hQs := Q.Cs_nonneg
+  have hCc := Q.Cc_nonneg
+  have hK₃ := Q.K₃_nonneg
+  obtain ⟨m, hm, hsmall⟩ := K.exists_forall_isTwoAveragesSmall Q hcA
+  set q := 2 * K.B₃ + 8 * Q.Cs * K.B₃ + 1 with hq
+  have hq₀ : 0 < q := by positivity
+  refine ⟨2 * Q.K₃ * Q.Cc * (2 + 8 * Q.Cs * K.B₃), by positivity,
+    min (min m r / 4) (min m r / 2 / q), by have := hr.pos; positivity, ?_⟩
+  intro eMc Kd hK hcomp hCsQ a η β ha ha₁ hac hα hη hβ hac₀ hηc₀ hβc₀ S e e₁ e₂ he he₁ he₂ R R₁ R₂ _
+    _ _ D D₁ D₂ heM₁ Z W₁ W₂ hD heMc hR hD₁ hD₂ hΩ₁ hΩ₂ hZ₁ hZ₂ V₁ V₂ U₁ U₂ h₁ h₂ href i hi b d hbZ
+    hd
+  simp only [le_min_iff, le_div_iff₀ hq₀] at hac₀ hηc₀ hβc₀
+  have hm₁ := min_le_left m r
+  have hm₂ := min_le_right m r
+  have haq : a * (2 * K.B₃) + a * (8 * Q.Cs * K.B₃) + a ≤ min m r / 2 := by
+    have := hac₀.2
+    rw [hq] at this
+    linarith
+  have hp₁ : 0 ≤ a * (2 * K.B₃) := by positivity
+  have hp₂ : 0 ≤ a * (8 * Q.Cs * K.B₃) := by positivity
+  have hax₁ := h₁.isAxialGaugeOn
+  have hax₂ := h₂.isAxialGaugeOn
+  rw [← TransportRule.ofRetained_mean] at hax₁ hax₂
+  obtain ⟨B, S', hset, hS', hu₁, -⟩ := H hK hCsQ (b := η) ha ha₁ hac hα hη hβ (by linarith)
+    (by linarith) Z W₁ W₂ hD heMc hR hD₁ hD₂ hΩ₁ hΩ₂ hZ₁ hZ₂ h₁.isRegularData h₂.isRegularData
+    h₁.isMinimal h₂.isMinimal hax₁ hax₂ href
+  have key := hcomp Z hset (hax₁.restrict_of_Ω_subset hΩ₁ W₁.Ω_one_subset Z.Ω_one_subset)
+    (hax₂.restrict_of_Ω_subset hΩ₂ W₂.Ω_one_subset Z.Ω_one_subset) i hi b
+    (2 * K.B₃ * a) d (hsmall (by linarith) (by linarith) (by linarith))
+    (hbZ.trans inter_subset_left)
+    (fun p hp ↦ ?_) (fun y hy ↦ ?_) fun y hy j hj c hc hcS ↦
+      hd y hy j hj c hc (hS' j hj c hcS).1 (hS' j hj c hcS).2
+  · rw [Data.background_averages, Data.background_averages, extend_restrict, extend_restrict] at key
+    rw [bondDeviation_congr (congrFun₂ (Data.averages_apply_of_le hr U₂ hi) _ _)
+      (congrFun₂ (Data.averages_apply_of_le hr U₁ hi) _ _)]
+    refine key.trans (ENNReal.ofReal_le_ofReal ?_)
+    set E := Real.exp (-(Q.δ₂ / 2 * d))
+    have hE : 0 ≤ E := (Real.exp_pos _).le
+    calc _ = 2 * Q.K₃ * Q.Cc * (2 * β + 8 * Q.Cs * K.B₃ * (a * E) + 2 * (η * E)) := by ring
+      _ ≤ 2 * Q.K₃ * Q.Cc * ((2 + 8 * Q.Cs * K.B₃) * (β + (a + η) * E)) := by
+          refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+          have e₁ : 0 ≤ 8 * Q.Cs * K.B₃ * β := by positivity
+          have e₂ : 0 ≤ 8 * Q.Cs * K.B₃ * (η * E) := by positivity
+          have e₃ : 0 ≤ a * E := by positivity
+          linear_combination 2 * e₃ + e₁ + e₂
+      _ = _ := by ring
+  · exact plaqDev_extend_le_of_mem_regularFields _ hG hα.nonneg hu₁ _ hi
+      ((mem_plaquettesIn.1 hp).2.trans hbZ)
+  · refine (D.toDomSeq.mem_iff _ _).1 ((DomainSeq.mem_toDomSeq_Ω _).2 (mem_inter.1 (hbZ ?_)).2)
+    rcases mem_bondEnds.1 hy with rfl | rfl
+    exacts [S.centre_mem_bondCells_left hi b, S.centre_mem_bondCells_right hi b]
+
 /-- **`lem:two-averages` for two configurations of the body off `X^{∼-2}`** (Core,
 `prop:lumped-real`, `lem:two-averages`).  Let the sequence `S₂` be one of the body localised to
 `𝖻_X^{∼k}` which refines a sequence `S₁` of the order `n`, and let `U₁`, `U₂` be regular minimisers
@@ -210,44 +309,18 @@ theorem exists_bondDeviation_bodyOuter_le (hr : G.IsLogRadius r) (hG : G.LieInpu
           C.M * C.R n * C.L ^ n ≤ 2 * dinf ((C.cells i hi).centre y) v) →
       bondDeviation (Data.averages hr U₂ i) (Data.averages hr U₁ i) b ≤
         ENNReal.ofReal (A * (β + a * Real.exp (-(Q.δ₂ * C.M * C.R n / 8)))) := by
-  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_isTwoMinimisersSetting_of_restrict hr hG
+  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_bondDeviation_averages_le_of_restrict hr hG K
   refine ⟨Cs, hCs, cs, hcs, fun Q cA hcA ↦ ?_⟩
-  have hB₃ := K.B₃_nonneg
-  have hQs := Q.Cs_nonneg
-  have hCc := Q.Cc_nonneg
-  have hK₃ := Q.K₃_nonneg
-  obtain ⟨m, hm, hsmall⟩ := K.exists_forall_isTwoAveragesSmall Q hcA
-  set q := 2 * K.B₃ + 8 * Q.Cs * K.B₃ + 1 with hq
-  have hq₀ : 0 < q := by positivity
-  refine ⟨2 * Q.K₃ * Q.Cc * (2 + 8 * Q.Cs * K.B₃), by positivity,
-    min (min (m / 2) r) (m / q), lt_min (lt_min (by positivity) hr.pos) (by positivity), ?_⟩
+  obtain ⟨A, hA, c₀, hc₀, H⟩ := H Q hcA
+  refine ⟨A, hA, c₀, hc₀, ?_⟩
   intro C 𝔟 Kd hK hcomp a β hnum hac hβ hβc n ℓ X k S₁ S₂ hn hS hS₁ hsub heM₁ W₁ W₂ hW₁ hW₂ V₁ V₂
     U₁ U₂ h₁ h₂ htop hout i hi hin b hb
   obtain rfl := hnum.L_eq
   have hL := hnum.le_L
-  have ha := hnum.aStar_nonneg
-  simp only [le_min_iff, le_div_iff₀ hq₀] at hac hβc
-  have haq : a * (2 * K.B₃) + a * (8 * Q.Cs * K.B₃) + a ≤ m := by
-    have := hac.2
-    rw [hq] at this
-    linarith
-  have hp₁ : 0 ≤ a * (2 * K.B₃) := by positivity
-  have hp₂ : 0 ≤ a * (8 * Q.Cs * K.B₃) := by positivity
-  have hrad := hnum.le_radius
   have fits (E : DomainSeq C.toScales 𝔟.eMc 𝔟.heMc 27) : K.Fits E :=
     K.fits_of_le rfl 𝔟.heMc hnum.R₂_mul_M₁_le (by norm_num) le_rfl E
   obtain ⟨Z, hZ, href⟩ := K.exists_support_bodyOuterSeq rfl hL hnum.R₂_mul_M₁_le hnum.M₁_pos hn hS
     hS₁ hsub W₁ W₂ hW₁ hW₂ h₁.isMinimal.1.2 h₂.isMinimal.1.2 htop hout
-  have hΩ₁ (i) : (ℓ.bodyOuterSeq X 𝔟 S₂).Ω i ⊆ S₁.Ω i :=
-    (bodyOuterSeq_Ω_subset i).trans (hsub i)
-  have hax₁ := h₁.isAxialGaugeOn
-  have hax₂ := h₂.isAxialGaugeOn
-  rw [← TransportRule.ofRetained_mean] at hax₁ hax₂
-  obtain ⟨B, S', hset, hS', hu₁, -⟩ := H hK hnum.Cs_le (b := 0) ha hnum.two_mul_le_a₁v
-    hnum.two_mul_B₃_mul_le hnum.operationClass le_rfl hβ hβc.1.2 hrad Z W₁ W₂ (fits _)
-    le_rfl le_rfl (fits S₁) (fits S₂) hΩ₁ bodyOuterSeq_Ω_subset (hZ.trans_subset hW₁)
-    (hZ.trans_subset hW₂) h₁.isRegularData h₂.isRegularData h₁.isMinimal h₂.isMinimal hax₁ hax₂
-    fun i hi c hc hZc ↦ (href i hi c hc hZc).imp_right And.left
   -- the ends of the bond, and its blocks
   have hends (y) (hy : y ∈ bondEnds b) :=
     hS.sc_bodyOuterSeq_eq_and_le_siteDist hn hL (hb y hy).1 (hb y hy).2
@@ -262,32 +335,16 @@ theorem exists_bondDeviation_bodyOuter_le (hr : G.IsLogRadius r) (hG : G.LieInpu
       (hmem _ (mem_bondEnds.2 (.inr rfl)))
   have hbZ : C.bondCells hi b ⊆ Z.sites :=
     hbT.trans (((ℓ.bodyOuterSeq X 𝔟 S₂).Ω_anti hn).trans Z.Ω_one_subset)
-  have key := hcomp Z hset (hax₁.restrict_of_Ω_subset hΩ₁ W₁.Ω_one_subset Z.Ω_one_subset)
-    (hax₂.restrict_of_Ω_subset bodyOuterSeq_Ω_subset W₂.Ω_one_subset Z.Ω_one_subset) i hi b
-    (2 * K.B₃ * a) (C.M * C.R n / 4) (hsmall (by linarith) (by linarith) (by linarith)) hbZ
-    (fun p hp ↦ ?_) (fun y hy ↦ hin.trans (hends y hy).2.1.ge) fun y hy j hj c hc hcS z hz ↦ ?_
-  · rw [Data.background_averages, Data.background_averages, extend_restrict, extend_restrict] at key
-    rw [bondDeviation_congr (congrFun₂ (Data.averages_apply_of_le hr U₂ hi) _ _)
-      (congrFun₂ (Data.averages_apply_of_le hr U₁ hi) _ _)]
-    refine key.trans (ENNReal.ofReal_le_ofReal ?_)
-    have hexp : Real.exp (-(Q.δ₂ / 2 * ((C.M : ℝ) * C.R n / 4))) =
+  have key := H hK hcomp hnum.Cs_le hnum.aStar_nonneg hnum.two_mul_le_a₁v hnum.two_mul_B₃_mul_le
+    hnum.operationClass le_rfl hβ hac hc₀.le hβc Z W₁ W₂ (fits _) le_rfl le_rfl (fits S₁) (fits S₂)
+    (fun i ↦ (bodyOuterSeq_Ω_subset i).trans (hsub i)) bodyOuterSeq_Ω_subset (hZ.trans_subset hW₁)
+    (hZ.trans_subset hW₂) h₁ h₂ (fun i hi c hc hZc ↦ (href i hi c hc hZc).imp_right And.left) hi
+    (subset_inter hbZ (hbT.trans ((ℓ.bodyOuterSeq X 𝔟 S₂).Ω_anti hin)))
+    (d := C.M * C.R n / 4) fun y hy j hj c hc hcZ hne z hz ↦ ?_
+  · have hexp : Real.exp (-(Q.δ₂ / 2 * ((C.M : ℝ) * C.R n / 4))) =
         Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) := by ring_nf
-    rw [hexp]
-    set e := Real.exp (-(Q.δ₂ * C.M * C.R n / 8))
-    have he : 0 ≤ a * e := mul_nonneg ha (Real.exp_pos _).le
-    calc _ = 2 * Q.K₃ * Q.Cc * (2 * β + 8 * Q.Cs * K.B₃ * (a * e)) := by ring
-      _ ≤ 2 * Q.K₃ * Q.Cc * ((2 + 8 * Q.Cs * K.B₃) * (β + a * e)) := by
-          refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-          have h : 0 ≤ 8 * Q.Cs * K.B₃ * β := by positivity
-          linear_combination 2 * he + h
-      _ = _ := by ring
-  · obtain ⟨x, ν, κ⟩ := p
-    have hpb := (mem_plaquettesIn.1 hp).2
-    exact (plaqDev_extend_le_of_mem_regularFields _ hG hnum.operationClass.nonneg hu₁ _ ℓ.ord_le
-      (subset_inter (hpb.trans hbZ) (hpb.trans hbT))).trans (mul_le_mul_of_nonneg_left
-        (C.toScales.antitone_spacing_div_sq hin) hnum.operationClass.nonneg)
-  · obtain ⟨hcZ, hne⟩ := hS' j hj c hcS
-    obtain ⟨v, hv, hvz⟩ := ((href j hj c hc hcZ).resolve_left hne).2 z hz
+    rwa [add_zero, hexp] at key
+  · obtain ⟨v, hv, hvz⟩ := ((href j hj c hc hcZ).resolve_left hne).2 z hz
     exact (hends y hy).2.2 v hv _ hvz
 
 end MinimiserConstants

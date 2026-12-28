@@ -37,7 +37,8 @@ variable {N : ℕ} {G : GaugeGroup N} {C : CubeSystem} {n : ℕ} {ℓ : Label C 
   {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳) (hL : 28 ≤ C.L)
 
 include h𝒳 hL in
-/-- A point within `2 a_j` of the domain `Ω''_j`, `j > h`, does not lie in `𝒲₂`. -/
+/-- A point within `2 a_j` of the domain `Ω''_j`, `j > h`, does not lie in `𝒲₂`
+(Core, proof of `lem:chain-sequences`(ii), `eq:reduced-domains`). -/
 theorem notMem_chainNbhd_two_of_dinf_le {j : ℕ} (hj : P.oldOrder n < j) {x y : Site C.size}
     (hx : x ∈ ℓ.chainOldΩ P 𝒳 j) (hxy : Blocks.dinf y x ≤ 2 * C.L ^ j) : y ∉ ℓ.chainNbhd P 𝒳 2 :=
   fun hy ↦ by
@@ -57,7 +58,8 @@ theorem notMem_chainNbhd_two_of_dinf_le {j : ℕ} (hj : P.oldOrder n < j) {x y :
 
 include h𝒳 hL in
 /-- **A point of the cut domain `Ω^c_j` lies farther than `a_j` from the surface `∂𝒲₂`** (Core,
-`lem:chain-sequences`(iii)), for `j ≥ 1`. -/
+`lem:chain-sequences`(ii)), for `j ≥ 1`. Its proof uses the distance of the minimal domains
+from the complement of their defining sets. -/
 theorem mem_chainNbhd_two_iff_of_dinf_le {eMc M₁ : ℕ} (hM₁ : 0 < M₁) (heMc₁ : 1 ≤ eMc)
     (heMc : eMc + 2 ≤ C.eM) {j : ℕ} (hj : 1 ≤ j) {x y : Site C.size}
     (hx : x ∈ ℓ.chainCutΩ P 𝒳 eMc M₁ j) (hxy : Blocks.dinf y x ≤ C.L ^ j) :
@@ -157,18 +159,9 @@ theorem bondCells_subset_or_mem_chainCollar (hX : X ∈ 𝒳) {eMc : ℕ} (heMc 
         (hs (by tauto))))
     · exact .inr (.inl (C.bondCells_subset hi hU.compl (mem_compl.2 h₁) (mem_compl.2 h₂)))
 
-/-- **The component lies in the minimal domains of the domain of its body** (Core,
-`eq:body-domain`): `X` lies in the minimal domain of every order `m ≤ n` of `𝖻_X^{∼k}`. -/
-theorem _root_.CoreLean.WilsonLoop.Label.unionSites_subset_minimalDomain_bodyDomain
-    (hL : 28 ≤ C.L) (𝔟 : BoundaryParams C G) {k m : ℕ} (hm : m ≤ n) :
-    (C.pi n ℓ.ord_le).unionSites X ⊆ minimalDomain C.toScales 𝔟.eMc 𝔟.M₁ (ℓ.bodyDomain X k) m :=
-  fun x hx ↦ CubeSystem.mem_minimalDomain_of_enlargeSites_subset (by omega) 𝔟.M₁_le
-    𝔟.eMc_add_two_le enlargeSites_componentNbhd_one_subset_bodyDomain
-      (ℓ.unionSites_subset_componentNbhd X hx) (by simp) hm
-
 include h𝒳 hX in
 /-- The part of `X` outside `𝒲₂` lies in the support `𝖻_X^{∼k} ∩ 𝒴 ∩ W⁺` of the outer problem,
-`k ≤ 3`. -/
+for `k ≤ 3` (Core, `def:chain-pair`(iv), `lem:chain-sequences`(iii)). -/
 theorem unionSites_sdiff_chainNbhd_subset {k : ℕ} (hk : k ≤ 3) :
     (C.pi n ℓ.ord_le).unionSites X \ ℓ.chainNbhd P 𝒳 2 ⊆
       ℓ.bodyDomain X k ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) := fun x hx ↦ by
@@ -178,7 +171,8 @@ theorem unionSites_sdiff_chainNbhd_subset {k : ℕ} (hk : k ≤ 3) :
     h𝒳.bodyDomain_sdiff_chainNbhd_subset hX hk (mem_sdiff.2 ⟨hxB, hx₂⟩)⟩⟩
 
 include h𝒳 hX in
-/-- The part of `𝒲₂` in `X` lies in the box `Λ_X`. -/
+/-- The part of `𝒲₂` in `X` lies in the box `Λ_X`
+(Core, `def:chain-sequences`, `lem:reduced-regions`). -/
 theorem chainNbhd_two_inter_unionSites_subset_treatedBox :
     ℓ.chainNbhd P 𝒳 2 ∩ (C.pi n ℓ.ord_le).unionSites X ⊆ ℓ.treatedBox P X := fun x hx ↦ by
   obtain ⟨hx₂, hxX⟩ := mem_inter.1 hx

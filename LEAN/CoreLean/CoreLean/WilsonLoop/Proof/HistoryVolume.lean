@@ -240,8 +240,8 @@ theorem historyVolume_empty : ℓ.historyVolume ∅ = 0 := by
 theorem attachedWeight_pos (c : ℕ → ℝ) (X : Finset (Site C.size)) : 0 < ℓ.attachedWeight c X :=
   Real.exp_pos _
 
-/-- Nonnegative costs `C_{A,n}` give a product at least one in the proof of [WL] `eq:term-bound`
-for `ℓ ≠ ℓ₀` (`lem:term-bound`, “The other terms”). -/
+/-- For nonnegative costs `C_{A,n}`, the weight is at least one ([WL], `eq:term-bound`
+for `ℓ ≠ ℓ₀`, proof of `lem:term-bound`, “The other terms”). -/
 theorem one_le_attachedWeight {c : ℕ → ℝ} (hc : ∀ n, 0 ≤ c n) (X : Finset (Site C.size)) :
     1 ≤ ℓ.attachedWeight c X :=
   Real.one_le_exp (sum_nonneg fun n _ ↦ mul_nonneg (hc n) (Nat.cast_nonneg _))

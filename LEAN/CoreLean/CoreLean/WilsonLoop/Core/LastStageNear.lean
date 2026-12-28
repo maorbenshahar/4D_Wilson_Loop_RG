@@ -10,6 +10,7 @@ public import CoreLean.WilsonLoop.Core.LabelDataNewBackground
 public import CoreLean.WilsonLoop.Core.LabelStageAverages
 public import CoreLean.WilsonLoop.Core.StepTopLayer
 public import CoreLean.WilsonLoop.Core.ThirdConfigDomains
+public import CoreLean.WilsonLoop.Core.WilsonTailRestriction
 
 /-!
 # Minimal configurations near the last stage of a component
@@ -53,6 +54,9 @@ In `CoreLean.WilsonLoop.Label.AreSmallOld`:
 * `bondDeviation_chainCutData_le`: the data `V''` and `𝖵^c` on the layers of the old sequence.
 * `isLastStageNear_of_eq_chainCutData`: data which are `𝖵^c` in the component are near those of the
   last stage.
+* `IsLastStageNear.bondDeviation_averages_le_or_isLayerReference`: on the layers of `D` localised to
+  the component the averages are within `δ` of each other, except next to `∂𝒲₂` and on the outer
+  bonds; there the data, or their straight continuations, are.
 * `exists_deviationOnLayersLe_of_isLastStageNear`: the averages on the layers of `D` localised to
   the component.
 * `exists_bondDeviation_averages_le_of_isLastStageNear`: the averages on every bond with an end in
@@ -71,7 +75,38 @@ open Finset
 
 noncomputable section
 
-namespace CoreLean.WilsonLoop.Label.AreSmallOld
+namespace CoreLean.WilsonLoop
+
+open Blocks in
+/-- **An end in `Ω_i`, or a bond of the layer** (Core, `eq:separation`): if one end of a bond of
+`T^{(i)}` lies in `Ω_i` and the other does not, neither lies in `Ω_{i+1}`. -/
+theorem DomainSeq.bondsWithin_or_mem_layerBonds {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+    (hR : 0 < R) (D : DomainSeq S e he R) {i : ℕ} (hi : i ≤ S.k) {b : Fin 4 × Site (S.cellNum i)}
+    (hb : b ∈ S.bondsMeeting i hi (D.Ω i)) :
+    b ∈ S.bondsWithin i hi (D.Ω i) ∨ b ∈ D.layerBonds i hi := by
+  refine or_iff_not_imp_left.2 fun hbw ↦ ?_
+  have hi₀ : 1 ≤ i := by
+    by_contra h
+    obtain rfl : i = 0 := by omega
+    exact hbw (Scales.mem_bondsWithin.2 (by simp [D.Ω_zero]))
+  have hd := (S.cells i hi).dinf_centre_add_unit_le b.2 b.1
+  have hR' : 0 < R * S.L ^ e := Nat.mul_pos hR (pow_pos S.L_pos _)
+  have key {x y : Site S.size} (hxy : dinf x y ≤ S.L ^ i) (hx : x ∉ D.Ω i) : y ∉ D.Ω (i + 1) :=
+    fun hy ↦ by
+      rcases hi.lt_or_eq with h | h
+      · have h₁ := D.sep i hi₀ h x (mem_compl.2 hx) y hy
+        have := Nat.le_mul_of_pos_left (S.L ^ i) hR'
+        omega
+      · rw [D.Ω_eq_empty _ (by omega)] at hy
+        exact notMem_empty _ hy
+  refine (DomainSeq.mem_layerBonds _).2 ⟨Scales.mem_bondsMeeting.1 hb, fun h₁ ↦ ?_, fun h₂ ↦ ?_⟩
+  · refine hbw (Scales.mem_bondsWithin.2 ⟨D.Ω_succ_subset _ h₁, by_contra fun h ↦
+      key ?_ h h₁⟩)
+    rw [dinf_comm]
+    exact hd
+  · exact hbw (Scales.mem_bondsWithin.2 ⟨by_contra fun h ↦ key hd h h₂, D.Ω_succ_subset _ h₂⟩)
+
+namespace Label.AreSmallOld
 
 open SupportField
 
@@ -476,6 +511,28 @@ theorem isLastStageNear_of_cutSide {D : DomainSeq C.toScales 𝔫.cubeTest.eMc �
 
 variable [NeZero N]
 
+/-- **The averages of the configuration of the last stage on the bonds of its layers are its data**
+(Core, `def:minimiser`, `def:successive-sequences`), for regular data. -/
+theorem averages_eq_of_mem_layerBonds_stageLocalSeq {hG : G.LieInput} {L : ℕ} {r : ℝ}
+    {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {eMc : ℕ}
+    (hS : 𝔫.MinimiserSetting K hr hG eMc) {W : Data G C.toScales} {a : ℝ} (ha : 0 ≤ a)
+    (haK : a ≤ 𝔫.cubeTest.a₁v)
+    (hW : IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth)
+      ((C.pi n ℓ.ord_le).unionSites X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth W) a)
+    {U : GField G C.size}
+    (hU : restrict ((C.pi n ℓ.ord_le).unionSites X) U = (h𝒳 X hX).stageMinimiser hL 𝔫 P.depth W)
+    {j : ℕ} {hj : j ≤ C.k} {b : Fin 4 × Site (C.cellNum j)}
+    (hb : b ∈ ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth).layerBonds j hj)
+    (hbX : b ∈ C.bondsWithin j hj ((C.pi n ℓ.ord_le).unionSites X)) :
+    Data.averages 𝔫.cubeTest.hr U j b.1 b.2 =
+      (h𝒳 X hX).stageLocalData hL 𝔫 P.depth W j b.1 b.2 := by
+  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hbX
+  have HU := (hS.minimiserHyp_stageLocalSeq (h𝒳 X hX) hL P.depth).toMinimiserUniquenessHyp
+  rw [Data.averages_apply_congr_of_restrict_eq (hU.trans (((h𝒳 X hX).stageMinimiser_eq hL 𝔫 HU
+    W).trans (restrict_extend ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth W).background _).symm)) hj
+    (HU.containsLayerBlocks j hj b hb h₁ h₂), Data.averages_apply_of_le _ _ hj]
+  exact (HU.axialMinimiser_mem_constraintSet 𝔫.𝔱 ha haK hW).2 j hj b hb h₁ h₂
+
 omit h𝒳 hX hL 𝔫 in
 /-- **The averages of the configuration of the last stage next to `∂𝒲₂` are near `1`**, from the
 data (Core, `prop:chain-regular`, `cor:axial-straight`): if the data `V^{(N)}` are regular with the
@@ -525,6 +582,168 @@ theorem exists_bondDeviation_averages_stageMinimiser_one_le_of_data {r : ℝ} (h
   exact (bondDeviation_congr (hX'.stageLocalData_of_mem hL 𝔫 hh hcl) rfl).trans_le (hone hh c hc)
 
 omit h𝒳 hX hL 𝔫 in
+/-- **The averages of the last stage and of a minimiser near it, against the data** (Core,
+`lem:third-link-identity`, `prop:chain-regular`; `lem:wilson-tail`, "The restriction").  Let `F` be
+the axial minimiser for data with `IsLastStageNear`, and let `b` be a bond of a layer of `D`
+localised to `X`, with both ends in `X ∩ Y`.  On the common layers of the two sequences the averages
+of `U^{(N)}_{n,X}` and of `F` are data, which are within `δ` of each other.  Otherwise `b` lies next
+to `∂𝒲₂`, or it is an outer bond of the localisation; there the data of the two, straight continued,
+are within `δ` of each other: next to `∂𝒲₂` those of the last stage from the layer `h`, on the outer
+bonds those of `F` from the layer `n`. -/
+theorem IsLastStageNear.bondDeviation_averages_le_or_isLayerReference {r : ℝ} {hG : G.LieInput}
+    {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {eMc : ℕ} {𝔫 : StageNumbers C G}
+    (hS : 𝔫.MinimiserSetting K hr hG eMc) {h𝒳 : ℓ.AreSmallOld P 𝒳}
+    {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳} {hL : 28 ≤ C.L}
+    {D : DomainSeq C.toScales 𝔫.cubeTest.eMc 𝔫.cubeTest.heMc 27} {Y : Finset (Site C.size)}
+    {W V : Data G C.toScales} {a δ B₃ : ℝ}
+    (HC : D.MinimiserUniquenessHyp 𝔫.cubeTest.hr Y 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+    (hD : IsLastStageNear h𝒳 hX hL 𝔫 D Y W V a δ) (ha : 0 ≤ a) (haK : a ≤ 𝔫.cubeTest.a₁v)
+    {U F : GField G C.size} {𝔱 : TransportRule G C.toScales}
+    (hU : restrict ((C.pi n ℓ.ord_le).unionSites X) U = (h𝒳 X hX).stageMinimiser hL 𝔫 P.depth W)
+    (hF : restrict Y F = axialMinimiser 𝔫.cubeTest.hr D Y 𝔫.cubeTest.hG 𝔱 𝔫.cubeTest.a₀v
+      𝔫.cubeTest.a₁v V) {j : ℕ} (hj : j ≤ C.k) {b : Fin 4 × Site (C.cellNum j)}
+    (hb : b ∈ (D.localisedSeq 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁ ((C.pi n ℓ.ord_le).unionSites X)
+      𝔫.cubeTest.heMc le_rfl le_rfl n ℓ.ord_le).layerBonds j hj)
+    (hbXY : b ∈ C.bondsWithin j hj ((C.pi n ℓ.ord_le).unionSites X ∩ Y)) :
+    bondDeviation (Data.averages 𝔫.cubeTest.hr U j) (Data.averages 𝔫.cubeTest.hr F j) b ≤
+        ENNReal.ofReal δ ∨
+      ((j ≤ P.oldOrder n ∧ b ∈ C.bondsMeeting j hj
+          (ℓ.chainStrip P 𝒳 (C.minimalDepthBound 𝔫.cubeTest.eMc (P.oldOrder n)))) ∨
+        b ∉ D.layerBonds j hj) ∧
+      ∃ A₁ A₂, ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth).IsLayerReference 𝔫.cubeTest.hr
+          ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth W) hj b A₁ ∧
+        D.IsLayerReference 𝔫.cubeTest.hr V hj b A₂ ∧ bondDeviation A₁ A₂ b ≤ ENNReal.ofReal δ := by
+  have hX' := h𝒳 X hX
+  have hlt := hX'.oldOrder_lt
+  have hh : P.oldOrder n ≤ C.k := hlt.le.trans ℓ.ord_le
+  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hbXY
+  obtain ⟨hb₁X, hb₁W⟩ := mem_inter.1 h₁
+  obtain ⟨hb₂X, hb₂W⟩ := mem_inter.1 h₂
+  have hjn := DomainSeq.le_of_mem_layerBonds (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hb
+  have hbΩ : b ∈ C.bondsMeeting j hj (ℓ.chainOldΩ P 𝒳 j) := Scales.mem_bondsMeeting.2 <|
+    ((DomainSeq.mem_layerBonds _).1 hb).1.imp
+      (fun h ↦ chainCutΩ_subset_chainOldΩ j (hD.subset_Ω j (mem_inter.1 h).1))
+      (fun h ↦ chainCutΩ_subset_chainOldΩ j (hD.subset_Ω j (mem_inter.1 h).1))
+  by_cases hs : b ∈ C.bondsMeeting j hj
+      (ℓ.chainStrip P 𝒳 (C.minimalDepthBound 𝔫.cubeTest.eMc (P.oldOrder n)))
+  · -- a bond next to the surface: the data `1`, and those of the layer `h`, continued
+    obtain ⟨hjh, hbY⟩ := h𝒳.le_oldOrder_and_mem_bondsWithin_chainCollar hL 𝔫.eMc_add_two_le hbΩ hs
+    obtain ⟨hY₁, hY₂⟩ := Scales.mem_bondsWithin.1 hbY
+    have hbc : b ∈ C.bondsWithin j hj (ℓ.chainCollar P 𝒳 ∩ (C.pi n ℓ.ord_le).unionSites X) :=
+      Scales.mem_bondsWithin.2 ⟨mem_inter.2 ⟨hY₁, hb₁X⟩, mem_inter.2 ⟨hY₂, hb₂X⟩⟩
+    have hmin {x : Site C.size} (hx : x ∈ ℓ.chainCollar P 𝒳)
+        (hxX : x ∈ (C.pi n ℓ.ord_le).unionSites X) (hxΩ : x ∉ (D.localisedSeq 𝔫.cubeTest.eMc
+          𝔫.cubeTest.M₁ ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.heMc le_rfl le_rfl n
+            ℓ.ord_le).Ω (j + 1)) : x ∉ D.Ω (j + 1) := fun h ↦ by
+      refine hxΩ (mem_inter.2 ⟨h, (minimalΩ_of_le (by omega)).ge ?_⟩)
+      exact hX'.oldNbhd_subset_minimalDomain (by norm_num) hL 𝔫.M₁_le 𝔫.eMc_add_two_le le_rfl hlt
+        hjh ((h𝒳.mem_chainNbhd_iff_of_mem_unionSites hX (by norm_num) hxX).1
+          (mem_chainCollar.1 hx).1)
+    obtain ⟨hb₀, hb₃, hb₄⟩ := (DomainSeq.mem_layerBonds _).1 hb
+    have hbD : b ∈ D.layerBonds j hj := (DomainSeq.mem_layerBonds _).2
+      ⟨hb₀.imp (fun h ↦ (mem_inter.1 h).1) (fun h ↦ (mem_inter.1 h).1),
+        hmin hY₁ hb₁X hb₃, hmin hY₂ hb₂X hb₄⟩
+    refine .inr ⟨.inl ⟨hjh, hs⟩, _, _, .straight hh hjh (Scales.bondsWithin_mono
+      (h𝒳.chainCollar_inter_subset_stageLocalSeq hX hL 𝔫) hbc), .datum hbD, ?_⟩
+    have hone : V j b.1 b.2 = Data.averages 𝔫.cubeTest.hr (straightExt C.toScales _ hh 1) j
+        b.1 b.2 := by
+      rw [hD.eq_one j hj b hbD (Scales.mem_bondsWithin.2 ⟨hb₁W, hb₂W⟩) hbc, straightExt_one,
+        Data.averages_one]
+      rfl
+    have hY : (C.cells (P.oldOrder n) hh).IsUnion
+        (ℓ.chainCollar P 𝒳 ∩ (C.pi n ℓ.ord_le).unionSites X) :=
+      (h𝒳.isUnion_chainCollar (e := P.oldOrder n) (by omega) _).inter
+        ((CubeGrid.isUnion_unionSites X).of_dvd
+          ((Scales.cells_side_dvd_cells hh ℓ.ord_le hlt.le).trans
+            (C.cells_side_dvd_pi ℓ.ord_le)))
+    rw [bondDeviation_congr rfl hone, Data.averages_apply_of_le _ _ hj,
+      Data.averages_apply_of_le _ _ hj]
+    obtain ⟨hc₁, hc₂⟩ := Scales.mem_bondsWithin.1 hbc
+    refine bondDeviation_fieldAverage_straightExt_le _ hjh hh hY (fun c hc ↦ ?_) hc₁ hc₂
+    have hc' : c ∈ C.bondsWithin _ hh (ℓ.chainCollar P 𝒳 ∩ (C.pi n ℓ.ord_le).unionSites X) :=
+      Scales.mem_bondsWithin.2 <| (mem_bondsIn.1 hc).imp CubeGrid.mem_pointsIn.1
+        CubeGrid.mem_pointsIn.1
+    exact (bondDeviation_congr (hX'.stageLocalData_of_mem hL 𝔫 hh
+      (h𝒳.mem_layerBonds_stageSeq_oldOrder hX hL hh hc')) rfl).trans_le
+        (hD.bondDeviation_one_le hh c hc')
+  -- elsewhere the two sequences have the same domains
+  have hs₁ := not_or.1 (mt Scales.mem_bondsMeeting.2 hs)
+  have hbs : b ∈ (hX'.stageLocalSeq hL 𝔫 P.depth).layerBonds j hj := by
+    refine (DomainSeq.mem_layerBonds_congr fun i x _ hx ↦ ?_).1 hb
+    rcases hx with rfl | rfl
+    · exact h𝒳.mem_localisedSeq_Ω_iff_of_notMem_chainStrip hX hL 𝔫 hD.subset_Ω hD.mem_Ω
+        hb₁X hb₁W hs₁.1
+    · exact h𝒳.mem_localisedSeq_Ω_iff_of_notMem_chainStrip hX hL 𝔫 hD.subset_Ω hD.mem_Ω
+        hb₂X hb₂W hs₁.2
+  have hiff {x : Site C.size} (hxX : x ∈ (C.pi n ℓ.ord_le).unionSites X) (hxY : x ∈ Y)
+      (hxs : x ∉ ℓ.chainStrip P 𝒳 (C.minimalDepthBound 𝔫.cubeTest.eMc (P.oldOrder n))) (i : ℕ) :
+      x ∈ (hX'.stageSeq hL P.depth).Ω i ↔ x ∈ D.Ω i :=
+    (h𝒳.mem_stageSeq_Ω_iff hX hL hxX).trans
+      ⟨fun h ↦ hD.mem_Ω i x hxX hxY
+        (mem_chainCutΩ_of_notMem_chainStrip 𝔫.M₁_le 𝔫.eMc_le_eM h le_rfl hxs),
+        fun h ↦ chainCutΩ_subset_chainOldΩ i (hD.subset_Ω i h)⟩
+  have hls : b ∈ (hX'.stageSeq hL P.depth).layerBonds j hj ↔ b ∈ D.layerBonds j hj :=
+    DomainSeq.mem_layerBonds_congr fun i x _ hx ↦ by
+      rcases hx with rfl | rfl
+      exacts [hiff hb₁X hb₁W hs₁.1 i, hiff hb₂X hb₂W hs₁.2 i]
+  by_cases hl : b ∈ (hX'.stageSeq hL P.depth).layerBonds j hj
+  · -- both averages are data
+    have hdU : Data.averages 𝔫.cubeTest.hr U j b.1 b.2 = W j b.1 b.2 :=
+      (h𝒳.averages_eq_of_mem_layerBonds_stageLocalSeq hX hL 𝔫 hS ha haK hD.isRegularData_stage hU
+        hbs (Scales.mem_bondsWithin.2 ⟨hb₁X, hb₂X⟩)).trans (hX'.stageLocalData_of_mem hL 𝔫 hj hl)
+    have hdF : Data.averages 𝔫.cubeTest.hr F j b.1 b.2 = V j b.1 b.2 := by
+      rw [Data.averages_apply_congr_of_restrict_eq (hF.trans (restrict_extend V.background _).symm)
+        hj (HC.containsLayerBlocks j hj b (hls.1 hl) hb₁W hb₂W), Data.averages_apply_of_le _ _ hj]
+      exact (HC.axialMinimiser_mem_constraintSet _ ha haK hD.isRegularData).2 j hj b (hls.1 hl)
+        hb₁W hb₂W
+    rw [bondDeviation_congr hdU hdF]
+    exact .inl (hD.bondDeviation_le j hj b hl (hls.1 hl) hbXY)
+  -- an outer bond of the localisation
+  have hbΛ : b ∉ C.bondsMeeting j hj (ℓ.treatedBox P X) := fun h ↦
+    hl (hX'.mem_layerBonds_stageSeq_of_mem_treatedBox hL 𝔫 hbs h)
+  have hΛ₁ := not_or.1 (mt Scales.mem_bondsMeeting.2 hbΛ)
+  -- `X \ Λ_X` lies in the layer `n` of the two sequences
+  have hold {x : Site C.size} (hx : x ∈ (C.pi n ℓ.ord_le).unionSites X \ ℓ.treatedBox P X) :
+      x ∈ ℓ.chainOldΩ P 𝒳 n := by
+    obtain ⟨hxX, hxΛ⟩ := mem_sdiff.1 hx
+    exact h𝒳.treatedRegion_sdiff_subset_chainOldΩ (mem_sdiff.2
+      ⟨unionSites_subset_treatedRegion hX hxX, fun h ↦ hxΛ
+        (h𝒳.treatedBoxRegion_inter_unionSites hX ▸ mem_inter.2 ⟨h, hxX⟩)⟩)
+  have hnot (x : Site C.size) : x ∉ ℓ.chainOldΩ P 𝒳 (n + 1) := by
+    rw [chainOldΩ_of_gt n.lt_succ_self]
+    exact notMem_empty x
+  have hDn {x : Site C.size}
+      (hx : x ∈ Y ∩ ((C.pi n ℓ.ord_le).unionSites X \ ℓ.treatedBox P X)) :
+      x ∈ D.Ω n \ D.Ω (n + 1) := by
+    obtain ⟨hxY, hx⟩ := mem_inter.1 hx
+    refine mem_sdiff.2 ⟨hD.mem_Ω n x (mem_sdiff.1 hx).1 hxY ?_, fun h ↦
+      hnot x (chainCutΩ_subset_chainOldΩ _ (hD.subset_Ω _ h))⟩
+    rw [chainCutΩ_of_gt hlt]
+    exact hold hx
+  have hbo : b ∈ C.bondsWithin j hj (Y ∩ ((C.pi n ℓ.ord_le).unionSites X \ ℓ.treatedBox P X)) :=
+    Scales.mem_bondsWithin.2 ⟨mem_inter.2 ⟨hb₁W, mem_sdiff.2 ⟨hb₁X, hΛ₁.1⟩⟩,
+      mem_inter.2 ⟨hb₂W, mem_sdiff.2 ⟨hb₂X, hΛ₁.2⟩⟩⟩
+  refine .inr ⟨.inr (mt hls.2 hl), _, _, .datum hbs, .straight ℓ.ord_le hjn
+    (Scales.bondsWithin_mono (fun _ ↦ hDn) hbo), ?_⟩
+  rw [bondDeviation_congr (hX'.stageLocalData_of_notMem hL 𝔫 hj hl) rfl, cubeData_eq_averages,
+    Data.averages_apply_of_le _ _ hj, Data.averages_apply_of_le _ _ hj]
+  obtain ⟨ho₁, ho₂⟩ := Scales.mem_bondsWithin.1 hbo
+  refine bondDeviation_fieldAverage_straightExt_le _ hjn ℓ.ord_le hD.isUnion (fun c hc ↦ ?_) ho₁ ho₂
+  -- the two data are near each other there
+  obtain ⟨hc₁, hc₂⟩ := Scales.mem_bondsWithin.1 (Scales.mem_bondsWithin.2 <|
+    (mem_bondsIn.1 hc).imp CubeGrid.mem_pointsIn.1 CubeGrid.mem_pointsIn.1)
+  have hX₁ := (mem_sdiff.1 (mem_inter.1 hc₁).2).1
+  have hX₂ := (mem_sdiff.1 (mem_inter.1 hc₂).2).1
+  refine hD.bondDeviation_le n ℓ.ord_le c ?_ ?_ (Scales.mem_bondsWithin.2
+    ⟨mem_inter.2 ⟨hX₁, (mem_inter.1 hc₁).1⟩, mem_inter.2 ⟨hX₂, (mem_inter.1 hc₂).1⟩⟩)
+  · rw [DomainSeq.mem_layerBonds, h𝒳.mem_stageSeq_Ω_iff hX hL hX₁,
+      h𝒳.mem_stageSeq_Ω_iff hX hL hX₁, h𝒳.mem_stageSeq_Ω_iff hX hL hX₂,
+      h𝒳.mem_stageSeq_Ω_iff hX hL hX₂]
+    exact ⟨.inl (hold (mem_inter.1 hc₁).2), hnot _, hnot _⟩
+  · exact (DomainSeq.mem_layerBonds _).2 ⟨.inl (mem_sdiff.1 (hDn hc₁)).1,
+      (mem_sdiff.1 (hDn hc₁)).2, (mem_sdiff.1 (hDn hc₂)).2⟩
+
+omit h𝒳 hX hL 𝔫 in
 /-- **The averages of the last stage and of a minimiser near it on the layers of the localised
 sequence** (Core, `lem:third-link-identity`, `prop:chain-regular`).  Let `F` be the axial minimiser
 for data with `IsLastStageNear`.  On the layers of `D` localised to `X` the averages of
@@ -552,135 +771,45 @@ theorem exists_deviationOnLayersLe_of_isLastStageNear {r : ℝ} (hr : G.IsLogRad
           𝔫.cubeTest.heMc le_rfl le_rfl n ℓ.ord_le)
         ((C.pi n ℓ.ord_le).unionSites X ∩ Y) (Data.averages 𝔫.cubeTest.hr F)
         (Cs * (K.B₃ * a) + δ) := by
-  obtain ⟨C₁, hC₁, c₁, hc₁, H₁⟩ :=
-    exists_bondDeviation_averages_stageMinimiser_one_le_of_data hr hG L
-  obtain ⟨C₂, hC₂, c₂, hc₂, H₂⟩ :=
-    exists_bondDeviation_averages_straightExt_le_of_bondDeviation_le hr hG
-  refine ⟨max C₁ C₂, hC₁.trans (le_max_left _ _), min c₁ c₂, lt_min hc₁ hc₂, ?_⟩
+  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_bondDeviation_le_of_isLayerReference hr hG
+  refine ⟨2 * Cs, by linarith, cs, hcs, ?_⟩
   intro K eMc C 𝔫 hS h𝔱 n ℓ P 𝒳 h𝒳 X hX hL D Y W V a δ ha haK hac hδ HC hD U F hU hF j hj b hb h₁ h₂
-  obtain ⟨hac₁, hac₂⟩ := le_min_iff.1 hac
   have hα : 0 ≤ K.B₃ * a := mul_nonneg K.B₃_nonneg ha
-  have hX' := h𝒳 X hX
-  have hlt := hX'.oldOrder_lt
-  obtain ⟨hb₁X, hb₁W⟩ := mem_inter.1 h₁
-  obtain ⟨hb₂X, hb₂W⟩ := mem_inter.1 h₂
-  have hjn := DomainSeq.le_of_mem_layerBonds (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hb
-  -- the two configurations are minimal, with their data
-  have HU := (hS.minimiserHyp_stageLocalSeq hX' hL P.depth).toMinimiserUniquenessHyp
   have haK' := hS.a₁v_eq ▸ haK
-  have hdU (hbs : b ∈ (hX'.stageLocalSeq hL 𝔫 P.depth).layerBonds j hj) :
-      Data.averages 𝔫.cubeTest.hr U j b.1 b.2 = hX'.stageLocalData hL 𝔫 P.depth W j b.1 b.2 := by
-    rw [Data.averages_apply_congr_of_restrict_eq (hU.trans ((hX'.stageMinimiser_eq hL 𝔫 HU W).trans
-      (restrict_extend (hX'.stageLocalData hL 𝔫 P.depth W).background _).symm)) hj
-      (HU.containsLayerBlocks j hj b hbs hb₁X hb₂X), Data.averages_apply_of_le _ _ hj]
-    exact (HU.axialMinimiser_mem_constraintSet 𝔫.𝔱 ha haK' hD.isRegularData_stage).2 j hj b hbs
-      hb₁X hb₂X
-  have hdC (hbs : b ∈ D.layerBonds j hj) :
-      Data.averages 𝔫.cubeTest.hr F j b.1 b.2 = V j b.1 b.2 := by
-    rw [Data.averages_apply_congr_of_restrict_eq (hF.trans (restrict_extend V.background _).symm) hj
-      (HC.containsLayerBlocks j hj b hbs hb₁W hb₂W), Data.averages_apply_of_le _ _ hj]
-    exact (HC.axialMinimiser_mem_constraintSet _ ha haK' hD.isRegularData).2 j hj b hbs hb₁W hb₂W
-  have hbΩ : b ∈ C.bondsMeeting j hj (ℓ.chainOldΩ P 𝒳 j) := Scales.mem_bondsMeeting.2 <|
-    ((DomainSeq.mem_layerBonds _).1 hb).1.imp
-      (fun h ↦ chainCutΩ_subset_chainOldΩ j (hD.subset_Ω j (mem_inter.1 h).1))
-      (fun h ↦ chainCutΩ_subset_chainOldΩ j (hD.subset_Ω j (mem_inter.1 h).1))
-  by_cases hs : b ∈ C.bondsMeeting j hj
-      (ℓ.chainStrip P 𝒳 (C.minimalDepthBound 𝔫.cubeTest.eMc (P.oldOrder n)))
-  · -- a bond next to the surface
-    obtain ⟨hjh, hbY⟩ := h𝒳.le_oldOrder_and_mem_bondsWithin_chainCollar hL 𝔫.eMc_add_two_le hbΩ hs
-    obtain ⟨hY₁, hY₂⟩ := Scales.mem_bondsWithin.1 hbY
-    have hbc : b ∈ C.bondsWithin j hj (ℓ.chainCollar P 𝒳 ∩ (C.pi n ℓ.ord_le).unionSites X) :=
-      Scales.mem_bondsWithin.2 ⟨mem_inter.2 ⟨hY₁, hb₁X⟩, mem_inter.2 ⟨hY₂, hb₂X⟩⟩
-    have hmin {x : Site C.size} (hx : x ∈ ℓ.chainCollar P 𝒳)
-        (hxX : x ∈ (C.pi n ℓ.ord_le).unionSites X) (hxΩ : x ∉ (D.localisedSeq 𝔫.cubeTest.eMc
-          𝔫.cubeTest.M₁ ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.heMc le_rfl le_rfl n
-            ℓ.ord_le).Ω (j + 1)) : x ∉ D.Ω (j + 1) := fun h ↦ by
-      refine hxΩ (mem_inter.2 ⟨h, (minimalΩ_of_le (by omega)).ge ?_⟩)
-      exact hX'.oldNbhd_subset_minimalDomain (by norm_num) hL 𝔫.M₁_le 𝔫.eMc_add_two_le le_rfl hlt
-        hjh ((h𝒳.mem_chainNbhd_iff_of_mem_unionSites hX (by norm_num) hxX).1
-          (mem_chainCollar.1 hx).1)
-    obtain ⟨hb₀, hb₃, hb₄⟩ := (DomainSeq.mem_layerBonds _).1 hb
-    have hbD : b ∈ D.layerBonds j hj := (DomainSeq.mem_layerBonds _).2
-      ⟨hb₀.imp (fun h ↦ (mem_inter.1 h).1) (fun h ↦ (mem_inter.1 h).1),
-        hmin hY₁ hb₁X hb₃, hmin hY₂ hb₂X hb₄⟩
-    rw [bondDeviation_congr rfl (W' := 1) ((hdC hbD).trans
-      (hD.eq_one j hj b hbD (Scales.mem_bondsWithin.2 ⟨hb₁W, hb₂W⟩) hbc))]
-    refine (H₁ hS h𝔱 ha haK hac₁ hδ hD.isRegularData_stage hD.bondDeviation_one_le hU hjh b
-      hbc).trans (ENNReal.ofReal_le_ofReal ?_)
-    gcongr
-    exact le_max_left _ _
-  -- elsewhere the two sequences have the same domains
-  have hs₁ := not_or.1 (mt Scales.mem_bondsMeeting.2 hs)
-  have hbs : b ∈ (hX'.stageLocalSeq hL 𝔫 P.depth).layerBonds j hj := by
-    refine (DomainSeq.mem_layerBonds_congr fun i x _ hx ↦ ?_).1 hb
-    rcases hx with rfl | rfl
-    · exact h𝒳.mem_localisedSeq_Ω_iff_of_notMem_chainStrip hX hL 𝔫 hD.subset_Ω hD.mem_Ω
-        hb₁X hb₁W hs₁.1
-    · exact h𝒳.mem_localisedSeq_Ω_iff_of_notMem_chainStrip hX hL 𝔫 hD.subset_Ω hD.mem_Ω
-        hb₂X hb₂W hs₁.2
-  by_cases hl : b ∈ (hX'.stageSeq hL P.depth).layerBonds j hj
-  · -- both averages are data
-    have hbc : b ∈ D.layerBonds j hj := by
-      have hiff {x : Site C.size} (hxX : x ∈ (C.pi n ℓ.ord_le).unionSites X) (hxY : x ∈ Y)
-          (hxs : x ∉ ℓ.chainStrip P 𝒳 (C.minimalDepthBound 𝔫.cubeTest.eMc (P.oldOrder n))) (i : ℕ) :
-          x ∈ (hX'.stageSeq hL P.depth).Ω i ↔ x ∈ D.Ω i :=
-        (h𝒳.mem_stageSeq_Ω_iff hX hL hxX).trans
-          ⟨fun h ↦ hD.mem_Ω i x hxX hxY
-            (mem_chainCutΩ_of_notMem_chainStrip 𝔫.M₁_le 𝔫.eMc_le_eM h le_rfl hxs),
-            fun h ↦ chainCutΩ_subset_chainOldΩ i (hD.subset_Ω i h)⟩
-      refine (DomainSeq.mem_layerBonds_congr fun i x _ hx ↦ ?_).1 hl
-      rcases hx with rfl | rfl
-      exacts [hiff hb₁X hb₁W hs₁.1 i, hiff hb₂X hb₂W hs₁.2 i]
-    rw [bondDeviation_congr ((hdU hbs).trans (hX'.stageLocalData_of_mem hL 𝔫 hj hl)) (hdC hbc)]
-    refine (hD.bondDeviation_le j hj b hl hbc (Scales.mem_bondsWithin.2 ⟨h₁, h₂⟩)).trans
-      (ENNReal.ofReal_le_ofReal (le_add_of_nonneg_left (mul_nonneg ?_ hα)))
-    exact zero_le_one.trans (hC₁.trans (le_max_left _ _))
-  -- an outer bond of the localisation
-  have hbΛ : b ∉ C.bondsMeeting j hj (ℓ.treatedBox P X) := fun h ↦
-    hl (hX'.mem_layerBonds_stageSeq_of_mem_treatedBox hL 𝔫 hbs h)
-  have hΛ₁ := not_or.1 (mt Scales.mem_bondsMeeting.2 hbΛ)
-  -- `X \ Λ_X` lies in the layer `n` of the two sequences
-  have hold {x : Site C.size} (hx : x ∈ (C.pi n ℓ.ord_le).unionSites X \ ℓ.treatedBox P X) :
-      x ∈ ℓ.chainOldΩ P 𝒳 n := by
-    obtain ⟨hxX, hxΛ⟩ := mem_sdiff.1 hx
-    exact h𝒳.treatedRegion_sdiff_subset_chainOldΩ (mem_sdiff.2
-      ⟨unionSites_subset_treatedRegion hX hxX, fun h ↦ hxΛ
-        (h𝒳.treatedBoxRegion_inter_unionSites hX ▸ mem_inter.2 ⟨h, hxX⟩)⟩)
-  have hnot (x : Site C.size) : x ∉ ℓ.chainOldΩ P 𝒳 (n + 1) := by
-    rw [chainOldΩ_of_gt n.lt_succ_self]
-    exact notMem_empty x
-  have hDn {x : Site C.size}
-      (hx : x ∈ Y ∩ ((C.pi n ℓ.ord_le).unionSites X \ ℓ.treatedBox P X)) :
-      x ∈ D.Ω n \ D.Ω (n + 1) := by
-    obtain ⟨hxY, hx⟩ := mem_inter.1 hx
-    refine mem_sdiff.2 ⟨hD.mem_Ω n x (mem_sdiff.1 hx).1 hxY ?_, fun h ↦
-      hnot x (chainCutΩ_subset_chainOldΩ _ (hD.subset_Ω _ h))⟩
-    rw [chainCutΩ_of_gt hlt]
-    exact hold hx
+  rcases hD.bondDeviation_averages_le_or_isLayerReference hS HC ha haK' hU hF hj hb
+    (Scales.mem_bondsWithin.2 ⟨h₁, h₂⟩) with h | ⟨-, A₁, A₂, hA₁, hA₂, h⟩
+  · exact h.trans (ENNReal.ofReal_le_ofReal (le_add_of_nonneg_left (by positivity)))
+  have hX' := h𝒳 X hX
+  have HU := (hS.minimiserHyp_stageLocalSeq hX' hL P.depth).toMinimiserUniquenessHyp
+  have hUe := hU.trans ((hX'.stageMinimiser_eq hL 𝔫 HU W).trans (by rw [h𝔱.transport_eq]))
+  -- the blocks of the bond lie in `X` and in `Y`
+  have hjn := DomainSeq.le_of_mem_layerBonds (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hb
+  have hbX : C.bondCells hj b ⊆ (C.pi n ℓ.ord_le).unionSites X := C.bondCells_subset hj
+    ((CubeGrid.isUnion_unionSites X).of_dvd ((Scales.cells_side_dvd_cells hj ℓ.ord_le hjn).trans
+      (C.cells_side_dvd_pi ℓ.ord_le))) (mem_inter.1 h₁).1 (mem_inter.1 h₂).1
+  have hbY : C.bondCells hj b ⊆ Y := by
+    refine (D.bondsWithin_or_mem_layerBonds (by norm_num) hj (Scales.mem_bondsMeeting.2 <|
+      ((DomainSeq.mem_layerBonds _).1 hb).1.imp (fun h ↦ (mem_inter.1 h).1)
+        fun h ↦ (mem_inter.1 h).1)).elim (fun h ↦ ?_) fun h ↦
+          HC.containsLayerBlocks j hj b h (mem_inter.1 h₁).2 (mem_inter.1 h₂).2
+    obtain ⟨hw₁, hw₂⟩ := Scales.mem_bondsWithin.1 h
+    obtain rfl | hj₀ := j.eq_zero_or_pos
+    · exact C.bondCells_subset hj (CubeGrid.isUnion_of_side_eq_one (by simp) _)
+        (mem_inter.1 h₁).2 (mem_inter.1 h₂).2
+    · exact (C.bondCells_subset hj (D.isUnion_cells hj) hw₁ hw₂).trans
+        ((D.Ω_anti hj₀).trans HC.containsΩOneBonds.Ω_one_subset)
   obtain rfl := hS.r_eq
-  have key := H₂ HC ha haK' K.B₃_nonneg hac₂ hδ hD.isRegularData hF ℓ.ord_le hD.isUnion
-    (fun x hx ↦ mem_inter.2 ⟨(mem_inter.1 hx).1, hDn hx⟩)
-    (A := W n) (fun c hc ↦ ?_) hj hjn b (Scales.mem_bondsWithin.2
-      ⟨mem_inter.2 ⟨hb₁W, mem_sdiff.2 ⟨hb₁X, hΛ₁.1⟩⟩,
-        mem_inter.2 ⟨hb₂W, mem_sdiff.2 ⟨hb₂X, hΛ₁.2⟩⟩⟩)
-  · rw [bondDeviation_congr ((hdU hbs).trans (hX'.stageLocalData_of_notMem hL 𝔫 hj hl)) rfl,
-      bondDeviation_comm, cubeData_eq_averages]
-    refine key.trans (ENNReal.ofReal_le_ofReal ?_)
-    gcongr
-    exact le_max_right _ _
-  -- the two data are near each other there
-  obtain ⟨hc₁, hc₂⟩ := Scales.mem_bondsWithin.1 hc
-  have hX₁ := (mem_sdiff.1 (mem_inter.1 hc₁).2).1
-  have hX₂ := (mem_sdiff.1 (mem_inter.1 hc₂).2).1
-  rw [bondDeviation_comm]
-  refine hD.bondDeviation_le n ℓ.ord_le c ?_ ?_ (Scales.mem_bondsWithin.2
-    ⟨mem_inter.2 ⟨hX₁, (mem_inter.1 hc₁).1⟩, mem_inter.2 ⟨hX₂, (mem_inter.1 hc₂).1⟩⟩)
-  · rw [DomainSeq.mem_layerBonds, h𝒳.mem_stageSeq_Ω_iff hX hL hX₁,
-      h𝒳.mem_stageSeq_Ω_iff hX hL hX₁, h𝒳.mem_stageSeq_Ω_iff hX hL hX₂,
-      h𝒳.mem_stageSeq_Ω_iff hX hL hX₂]
-    exact ⟨.inl (hold (mem_inter.1 hc₁).2), hnot _, hnot _⟩
-  · exact (DomainSeq.mem_layerBonds _).2 ⟨.inl (mem_sdiff.1 (hDn hc₁)).1,
-      (mem_sdiff.1 (hDn hc₁)).2, (mem_sdiff.1 (hDn hc₂)).2⟩
+  have key₁ := H (t := .mean) HU.containsΩOneBonds.Ω_one_subset hα hac
+    (hUe ▸ HU.axialMinimiser_mem_constraintSet _ ha haK' hD.isRegularData_stage)
+    (hUe ▸ HU.isAxialGaugeOn_axialMinimiser _ (hD.isRegularData_stage.mono haK')) hbX hA₁
+  have key₂ := H (t := .mean) HC.containsΩOneBonds.Ω_one_subset hα hac
+    (hF ▸ HC.axialMinimiser_mem_constraintSet _ ha haK' hD.isRegularData)
+    (hF ▸ HC.isAxialGaugeOn_axialMinimiser _ (hD.isRegularData.mono haK')) hbY hA₂
+  rw [bondDeviation_comm] at key₂
+  refine (bondDeviation_le_add _ A₁ _ b).trans ((add_le_add key₁
+    ((bondDeviation_le_add _ A₂ _ b).trans (add_le_add h key₂))).trans ?_)
+  rw [← ENNReal.ofReal_add hδ (by positivity), ← ENNReal.ofReal_add (by positivity) (by positivity)]
+  exact ENNReal.ofReal_le_ofReal (by linarith)
 
 omit h𝒳 hX hL 𝔫 in
 /-- **The averages of the last stage and of a minimiser near it** (Core,
@@ -777,4 +906,6 @@ theorem exists_bondDeviation_averages_le_of_isLastStageNear {r : ℝ} (hr : G.Is
 
 end Averages
 
-end CoreLean.WilsonLoop.Label.AreSmallOld
+end Label.AreSmallOld
+
+end CoreLean.WilsonLoop

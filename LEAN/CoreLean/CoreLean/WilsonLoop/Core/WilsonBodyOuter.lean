@@ -324,6 +324,23 @@ theorem IsBodySeq.sc_bodyOuterSeq_eq_and_le_siteDist {𝔟 : BoundaryParams C G}
   exact ⟨hzB, hs, fun v hv y hvy ↦
     MinimiserConstants.le_siteDist_bc_of_le_dinf 𝔟 hL ht hs (hd v hv) hvy⟩
 
+/-- `(X^{∼1})^{∼1} ⊆ 𝖻_X^{∼k}`, the outer operation with the cubes of `π_n` (Core,
+`def:wilson-part`). -/
+theorem enlargeSites_componentNbhd_one_subset_bodyDomain
+    {k : ℕ} : (C.pi n ℓ.ord_le).enlargeSites 1 (ℓ.componentNbhd X 1) ⊆ ℓ.bodyDomain X k := by
+  refine (CubeGrid.enlargeSites_subset_of_dvd (C.pi_side_dvd_r ℓ.ord_le) (by norm_num) _).trans
+    (Subset.trans ?_ componentNbhd_two_subset_bodyDomain)
+  rw [componentNbhd, CubeGrid.enlargeSites_enlargeSites, componentNbhd]
+
+/-- **The component lies in the minimal domains of the domain of its body** (Core,
+`def:wilson-part`): `X` lies in the minimal domain of every order `m ≤ n` of `𝖻_X^{∼k}`. -/
+theorem unionSites_subset_minimalDomain_bodyDomain
+    (hL : 28 ≤ C.L) (𝔟 : BoundaryParams C G) {k m : ℕ} (hm : m ≤ n) :
+    (C.pi n ℓ.ord_le).unionSites X ⊆ minimalDomain C.toScales 𝔟.eMc 𝔟.M₁ (ℓ.bodyDomain X k) m :=
+  fun x hx ↦ CubeSystem.mem_minimalDomain_of_enlargeSites_subset (by omega) 𝔟.M₁_le
+    𝔟.eMc_add_two_le enlargeSites_componentNbhd_one_subset_bodyDomain
+      (ℓ.unionSites_subset_componentNbhd X hx) (by simp) hm
+
 /-- **The plaquettes of the cubes of (K4)** (Core, `def:left-behind`(K4)): if `Y` lies outside `X`
 and `Y^∼ ⊆ 𝖻_X`, the corners of a plaquette based in `Y` lie in the last domain of the body, at the
 distance `½ M R_n a_n` from `X^{∼-2}`. -/

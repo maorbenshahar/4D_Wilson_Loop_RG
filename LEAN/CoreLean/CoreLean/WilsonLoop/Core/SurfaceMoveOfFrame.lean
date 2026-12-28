@@ -26,9 +26,9 @@ on the others.  This file supplies for it the suppositions (b) and (c) of `lem:c
 
 ## Implementation notes
 
-* **The number `M₁`.**  The Core supposes `M₁ ≥ 4`.  Here it is `M₁ ≥ 5`.  Since `M₁` is a power
-  of `L ≥ 28`, both say that it is not `1`.  The bonds from the sites at the distance `3a₀` of `𝒲₂`
-  and their translates by one step have their ends within `5a₀`.
+* The Core chooses `M₁ ≥ 10` in `thm:propagators`. Here `M₁` is a natural number with
+  `M₁ ≤ L ^ eMc`. The bound `M₁ ≥ 4` of `lem:cut-source-size` suffices. For each component of a
+  first difference we can use either end of the step entering the two-step neighbourhood.
 * **The factor `2`** in `r` comes from paths which cross `𝒲₂`: there `U₂` need not be trivial.
 
 ## References
@@ -57,18 +57,65 @@ section Surface
 variable {S : Scales} {W T D : Finset (Site S.size)} {h : ℕ} {β m : ℝ} {U V : Config N S.size}
   {A : Form1 N S.size}
 
+/-- In the proof of `lem:cut-source-size`(b), compare a first difference with zero near `W`.
+For each component, choose an end of the step entering the two-step neighbourhood so that
+both bonds of the difference are outside `W` and within four steps of it. -/
+private theorem exists_gradU_eq_zero_of_mem_siteNbhd
+    (hTD : ∀ x ∈ T, siteNbhd {x} (S.L ^ h + 2) \ W ⊆ D)
+    (hTW : ∀ x ∈ T, siteNbhd {x} (S.L ^ h) ∩ siteNbhd W 3 ⊆ T)
+    (hA₀ : ∀ b ∈ bondsIn D, b.2 ∈ siteNbhd W 4 → b.2 + unit _ b.1 ∈ siteNbhd W 4 → A b.1 b.2 = 0)
+    {e w : Site S.size} (heT : e ∈ T) (he : e ∉ siteNbhd W 2) (hw : w ∈ siteNbhd W 2)
+    (hew : d1 e w ≤ S.L ^ h) (i : Fin 4 × Fin 4) :
+    ∃ z, d1 e z ≤ d1 e w ∧ gradU (S.spacing 0 : ℂ) U A i z = 0 := by
+  obtain ⟨γ, hγ⟩ := exists_shortest e w
+  obtain ⟨b, hbγ, h₁, h₂⟩ := exists_mem_isPath_enters hγ.1 he (hγ.2.1.symm ▸ hw)
+  obtain ⟨hs, hp⟩ := between_of_shortest hγ b hbγ
+  have hb := (dinf_le_d1 _ _).trans (d1_plus b)
+  have near {x y : Site S.size} {c : ℕ} (hx : x ∈ siteNbhd W c) (hy : dinf y x ≤ 1) :
+      y ∈ siteNbhd W (c + 1) := by
+    obtain ⟨v, hv, hxv⟩ := mem_siteNbhd.1 hx
+    exact mem_siteNbhd.2 ⟨v, hv, (dinf_triangle y x v).trans (by omega)⟩
+  have step (z : Site S.size) : dinf (z + unit _ i.1 + unit _ i.2) z ≤ 2 :=
+    (dinf_triangle _ (z + unit _ i.1) _).trans
+      (add_le_add (dinf_add_unit _ _) (dinf_add_unit _ _))
+  obtain ⟨z, hz, hz₁, hz₃, hz', hz₄⟩ : ∃ z, d1 e z ≤ d1 e w ∧ z ∉ siteNbhd W 1 ∧
+      z ∈ siteNbhd W 3 ∧ z + unit _ i.1 + unit _ i.2 ∉ W ∧
+      z + unit _ i.1 + unit _ i.2 ∈ siteNbhd W 4 := by
+    by_cases hmem : b.plus + unit _ i.1 + unit _ i.2 ∈ W
+    · -- If the far end would be in W, take the preceding site instead.
+      refine ⟨b.site, by omega, fun h ↦ h₁ (siteNbhd_mono subset_rfl one_le_two h),
+        near h₂ hb, fun h ↦ h₁ (mem_siteNbhd.2 ⟨_, h, (dinf_comm _ _).trans_le (step _)⟩),
+        mem_siteNbhd.2 ⟨_, hmem, ?_⟩⟩
+      rw [dinf_add_right, dinf_add_right]
+      omega
+    · obtain ⟨v, hv, hv'⟩ := mem_siteNbhd.1 h₂
+      exact ⟨b.plus, by omega, fun h ↦ h₁ (near h hb), siteNbhd_mono subset_rfl (by decide) h₂,
+        hmem, mem_siteNbhd.2 ⟨v, hv, (dinf_triangle _ b.plus _).trans (add_le_add (step _) hv')⟩⟩
+  have hzT := hTW e heT (mem_inter.2 ⟨mem_siteNbhd.2 ⟨e, mem_singleton_self _,
+    (dinf_comm _ _).trans_le ((dinf_le_d1 _ _).trans (hz.trans hew))⟩, hz₃⟩)
+  have hD {x : Site S.size} (hx : dinf x z ≤ 2) (hxW : x ∉ W) : x ∈ D :=
+    hTD z hzT (mem_sdiff.2 ⟨mem_siteNbhd.2 ⟨z, mem_singleton_self _, by omega⟩, hxW⟩)
+  have hstep (μ : Fin 4) : z + unit _ μ ∈ D :=
+    hD ((dinf_add_unit _ _).trans one_le_two) fun h ↦
+      hz₁ (mem_siteNbhd.2 ⟨_, h, dinf_self_add_unit _ _⟩)
+  have h₃ := hA₀ (i.2, z) (mem_bondsIn.2 ⟨hD (by simp) (fun h ↦ hz₁ (subset_siteNbhd W 1 h)),
+    hstep _⟩) (siteNbhd_mono subset_rfl (by decide) hz₃) (near hz₃ (dinf_add_unit _ _))
+  have h₄ := hA₀ (i.2, z + unit _ i.1) (mem_bondsIn.2 ⟨hstep _, hD (step _) hz'⟩)
+    (near hz₃ (dinf_add_unit _ _)) hz₄
+  exact ⟨z, hz, by simp [gradU, Dfw, h₃, h₄, Ad]⟩
+
 /-- **The bounds of a form near the sites off a set `W`, as those of a move next to `W`** (Core
 `lem:cut-source-size`(b)).  The form `A` is given on the bonds of a set `D` off `W`, with the bounds
 `IsUnitBoundAt` over a configuration `U` which is trivial there, and vanishes on the bonds within
-`5a₀` of `W`.  Continued by `0` it satisfies `IsSurfaceMove` on `T`, with twice the bound: a path
-between two sites may cross `W`, and then both first differences are compared with those at a site
-near `W`, which vanish. -/
+`4a₀` of `W`.  Continued by `0` it satisfies `IsSurfaceMove` on `T`, with twice the bound: a path
+between two sites may cross `W`. In that case we compare each component of the first differences
+at the two sites with a vanishing difference near `W`. -/
 theorem isSurfaceMove_ofBondsIn (hV : IsGField G V)
     (hV₁ : ∀ b ∉ bondsIn W, b.2 ∈ T → V b.1 b.2 = 1)
     (hTD : ∀ x ∈ T, siteNbhd {x} (S.L ^ h + 2) \ W ⊆ D)
     (hTW : ∀ x ∈ T, siteNbhd {x} (S.L ^ h) ∩ siteNbhd W 3 ⊆ T)
     (hU : ∀ b ∈ bondsIn D, b.2 ∈ T → U b.1 b.2 = 1) (hA : ∀ b ∈ bondsIn D, A b.1 b.2 ∈ G.lieC)
-    (hA₀ : ∀ b ∈ bondsIn D, b.2 ∈ siteNbhd W 5 → b.2 + unit _ b.1 ∈ siteNbhd W 5 → A b.1 b.2 = 0)
+    (hA₀ : ∀ b ∈ bondsIn D, b.2 ∈ siteNbhd W 4 → b.2 + unit _ b.1 ∈ siteNbhd W 4 → A b.1 b.2 = 0)
     (hβ : 0 ≤ β) (hm : 0 ≤ m) (hb : ∀ x ∈ D, x ∈ T → IsUnitBoundAt S U A h (S.L ^ h) β x m m) :
     IsSurfaceMove G W T h β (2 * m) V (Form1.ofBondsIn D fun b ↦ A b.1.1 b.1.2) := by
   classical
@@ -81,13 +128,13 @@ theorem isSurfaceMove_ofBondsIn (hV : IsGField G V)
   have hnb {x z : Site S.size} {c : ℕ} (hz : dinf z x ≤ c) : z ∈ siteNbhd {x} c :=
     mem_siteNbhd.2 ⟨x, mem_singleton_self x, hz⟩
   -- the values and the first differences near `W`
-  have h₀ {y : Site S.size} (hy : y ∈ siteNbhd W 4) (μ : Fin 4) : A' μ y = 0 := by
+  have h₀ {y : Site S.size} (hy : y ∈ siteNbhd W 3) (μ : Fin 4) : A' μ y = 0 := by
     by_cases hyD : (μ, y) ∈ bondsIn D
     · exact (Form1.ofBondsIn_of_mem _ hyD).trans (hA₀ (μ, y) hyD
         (siteNbhd_mono subset_rfl (by norm_num) hy)
           (hW hy (by have := dinf_add_unit y μ; dsimp only; omega)))
     · exact Form1.ofBondsIn_of_notMem _ hyD
-  have hg₀ {y : Site S.size} (hy : y ∈ siteNbhd W 3) (i : Fin 4 × Fin 4) :
+  have hg₀ {y : Site S.size} (hy : y ∈ siteNbhd W 2) (i : Fin 4 × Fin 4) :
       gradU (S.spacing 0 : ℂ) 1 A' i y = 0 := by
     have h₁ := h₀ (siteNbhd_mono subset_rfl (by norm_num) hy) i.2
     have h₂ := h₀ (y := y + unit _ i.1) (hW hy (by have := dinf_add_unit y i.1; omega)) i.2
@@ -117,34 +164,29 @@ theorem isSurfaceMove_ofBondsIn (hV : IsGField G V)
   have key {e w : Site S.size} {d : ℕ} (heT : e ∈ T) (hw : w ∈ siteNbhd W 2) (hew : d1 e w ≤ d)
       (hd : d ≤ S.L ^ h) : S.spacing h ^ 2 * ‖fun i ↦ gradU (S.spacing 0 : ℂ) 1 A' i e‖ ≤
         m * ((d : ℝ) / S.L ^ h) ^ β := by
-    by_cases he : e ∈ siteNbhd W 3
+    by_cases he : e ∈ siteNbhd W 2
     · rw [show (fun i ↦ gradU (S.spacing 0 : ℂ) 1 A' i e) = 0 from funext (hg₀ he), norm_zero,
         mul_zero]
       positivity
-    obtain ⟨γ, hγ⟩ := exists_shortest e w
-    obtain ⟨b, hbγ, hb₁, hb₂⟩ := exists_mem_isPath_enters hγ.1 he
-      (hγ.2.1.symm ▸ siteNbhd_mono subset_rfl (by norm_num) hw)
-    have hbd := (between_of_shortest hγ b hbγ).2
-    have hle : d1 e b.plus ≤ d := by omega
-    have hb₂' : b.plus ∉ siteNbhd W 2 := fun h' ↦ hb₁ (hW h' (by
-      have := (dinf_le_d1 _ _).trans (d1_plus b)
-      omega))
-    have hbT : b.plus ∈ T := hTW e heT (mem_inter.2 ⟨hnb ((dinf_comm _ _).trans_le
-      ((dinf_le_d1 _ _).trans (hle.trans hd))), hb₂⟩)
-    have he₂ : e ∉ siteNbhd W 2 := fun h' ↦ he (siteNbhd_mono subset_rfl (by norm_num) h')
-    obtain ⟨γ', hγ'⟩ := exists_shortest e b.plus
-    have h₂ := (hb e (h₁ heT he₂ (by simp)) heT).gradIncrement_le _ γ' hγ' (hle.trans hd)
-    have h₃ : gradIncrement U A e b.plus γ' = ‖fun i ↦ gradU (S.spacing 0 : ℂ) 1 A' i e‖ := by
-      rw [gradIncrement, ← norm_neg]
-      congr 1
-      funext i
-      rw [Pi.neg_apply, ← hg₁ hbT hb₂' i, ← hg₁ heT he₂ i, hg₀ hb₂ i]
-      simp [Ad]
-    rw [h₃] at h₂
-    refine h₂.trans ?_
-    have : (d1 e b.plus : ℝ) ≤ d := by exact_mod_cast hle
+    have hs := S.spacing_pos h
+    refine (le_div_iff₀' (by positivity : 0 < S.spacing h ^ 2)).1
+      ((pi_norm_le_iff_of_nonneg (by positivity)).2 fun i ↦ ?_)
+    obtain ⟨z, hz, hz₀⟩ := exists_gradU_eq_zero_of_mem_siteNbhd (U := U)
+      hTD hTW hA₀ heT he hw (hew.trans hd) i
+    obtain ⟨γ, hγ⟩ := exists_shortest e z
+    have hle := hz.trans hew
+    have h₂ := (hb e (h₁ heT he (by simp)) heT).gradIncrement_le z γ hγ (hle.trans hd)
+    have h₃ : ‖Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) U A i z) -
+        gradU (S.spacing 0 : ℂ) U A i e‖ ≤ gradIncrement U A e z γ :=
+      norm_le_pi_norm (fun j ↦ Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) U A j z) -
+        gradU (S.spacing 0 : ℂ) U A j e) i
+    rw [hz₀, show Ad (U.hol γ) 0 = 0 by simp [Ad], zero_sub, norm_neg, ← hg₁ heT he i] at h₃
+    refine (le_div_iff₀' (by positivity)).2
+      ((mul_le_mul_of_nonneg_left h₃ (sq_nonneg _)).trans (h₂.trans ?_))
+    have : (d1 e z : ℝ) ≤ d := by exact_mod_cast hle
     gcongr
-  refine ⟨hV, hV₁, fun b hb ↦ ?_, fun x hx ↦ h₀ (siteNbhd_mono subset_rfl (by norm_num) hx),
+  refine ⟨hV, hV₁, fun b hb ↦ ?_, fun b hb ↦
+    h₀ (mem_bondsIn.1 hb).1 b.1,
     fun x hx ↦ ?_, fun x hx hxT z hz hxz ↦ ?_⟩
   · by_cases hbD : b ∈ bondsIn D
     · rw [hA', Form1.ofBondsIn_of_mem _ hbD]
@@ -154,8 +196,8 @@ theorem isSurfaceMove_ofBondsIn (hV : IsGField G V)
   · obtain ⟨hxT, -⟩ := mem_sdiff.1 hx
     by_cases hx₂ : x ∈ siteNbhd W 2
     · have h₂ := siteNbhd_mono (Subset.refl W) (show 2 ≤ 3 by norm_num) hx₂
-      rw [unitNorm, show (fun i ↦ gradU (S.spacing 0 : ℂ) 1 A' i x) = 0 from funext (hg₀ h₂),
-        show (fun μ ↦ A' μ x) = 0 from funext (h₀ (siteNbhd_mono subset_rfl (by norm_num) h₂))]
+      rw [unitNorm, show (fun i ↦ gradU (S.spacing 0 : ℂ) 1 A' i x) = 0 from funext (hg₀ hx₂),
+        show (fun μ ↦ A' μ x) = 0 from funext (h₀ h₂)]
       simpa using hm
     · have h₂ := (hb x (h₁ hxT hx₂ (by simp)) hxT).unitNorm_le x (by simp [d1_self])
       rw [unitNorm, funext (hg₁ hxT hx₂), funext (hA₁ hxT hx₂)]
@@ -245,7 +287,7 @@ omit [NeZero N] in
 `𝔞''` is a move next to `𝒲₂`, over the field `U'` continued by `U₂`, with
 `r = 2K(s_h + ς a_h/a_n)`. -/
 theorem isSurfaceMove (H : h𝒳.IsSecondPairFrame hL 𝔫 Y₂ U v A θ' y B β K t τ₀ ς s₂ sh)
-    (hM₁ : 5 ≤ 𝔫.toBoundaryParams.M₁) (hY : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂)
+    (hM₁ : 4 ≤ 𝔫.toBoundaryParams.M₁) (hY : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂)
     (hV : IsGField G (ℓ.surfaceField P 𝒳 Y₂ θ' v A U.toConfig U₂))
     (hU₂ : ∀ b ∉ bondsIn (ℓ.chainNbhd P.toOperationParams 𝒳 2), U₂ b.1 b.2 = 1) (hβ : 0 ≤ β)
     (hr : 0 ≤ K * (sh + ς * (C.spacing (P.oldOrder n) / C.spacing n))) :
@@ -256,7 +298,7 @@ theorem isSurfaceMove (H : h𝒳.IsSecondPairFrame hL 𝔫 Y₂ U v A θ' y B β
             (ℓ.surfaceForm P 𝒳 Y₂ θ' v y B.form A) := by
   have h28 : 28 * C.L ^ P.oldOrder n ≤
       C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n :=
-    twentyEight_mul_pow_le hL 𝔫.one_le_eMc (P.oldOrder n)
+    twentyEight_mul_pow_le_pow_eMc_mul_pow hL 𝔫.one_le_eMc (P.oldOrder n)
   have hL₁ : 1 ≤ C.L ^ P.oldOrder n := Nat.one_le_pow _ _ C.L_pos
   have hT {x : Site C.size}
       (hx : x ∈ ℓ.surfaceSites P.toOperationParams 𝒳 Y₂ 𝔫.toBoundaryParams.eMc) :
@@ -291,7 +333,7 @@ omit [NeZero N] in
 base with numbers of at most `γ₀`.  The supposition (a), on the current of the configuration `U₂`
 of the fields of the term, is that of `lem:inner-regular`. -/
 theorem isCutSourceData (H : h𝒳.IsSecondPairFrame hL 𝔫 Y₂ U v A θ' y B β K t τ₀ ς s₂ sh)
-    (hM₁ : 5 ≤ 𝔫.toBoundaryParams.M₁) (hY : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂)
+    (hM₁ : 4 ≤ 𝔫.toBoundaryParams.M₁) (hY : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂)
     (hV : IsGField G (ℓ.surfaceField P 𝒳 Y₂ θ' v A U.toConfig U₂))
     (hU₂ : ∀ b ∉ bondsIn (ℓ.chainNbhd P.toOperationParams 𝒳 2), U₂ b.1 b.2 = 1) (hβ : 0 ≤ β)
     (hr : 0 ≤ K * (sh + ς * (C.spacing (P.oldOrder n) / C.spacing n))) {θ θ₁ : Site C.size → ℝ}
@@ -330,7 +372,9 @@ theorem isCutSourceData (H : h𝒳.IsSecondPairFrame hL 𝔫 Y₂ U v A θ' y B 
     · exact ite_eq_right fun h' ↦ mem_compl.1 (mem_bondsIn.1 h').1 (mem_bondsIn.1 h).1
     · exact (hU₂ (μ, x) h).symm
   exact ⟨hθ, hθI, hθI', hθd, hU₂V.symm ▸ hcur, H.isSurfaceMove hM₁ hY hV hU₂ hβ hr,
-    hD ▸ hF.congr hUV, hD ▸ hs.congr hUV⟩
+    hD ▸ hF.congr hUV, hD ▸ (hs.congr hUV).of_Ω_subset hβ
+      (h𝒳.chainOuterSeq_Ω_subset_chainOldΩ hL 𝔫.toBoundaryParams.M₁_le
+        𝔫.toBoundaryParams.eMc_add_two_le)⟩
 
 end IsSecondPairFrame
 

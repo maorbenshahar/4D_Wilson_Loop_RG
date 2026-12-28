@@ -86,15 +86,6 @@ theorem _root_.CoreLean.WilsonLoop.Label.IsBodySeq.bodyDomain_sdiff_subset_Ω
       (by rw [Blocks.dinf_self]; exact Nat.zero_le _) le_rfl, hxI⟩)
 
 omit h𝒳 hX in
-/-- `(X^{∼1})^{∼1} ⊆ 𝖻_X^{∼k}`, the outer operation with the cubes of `π_n` (Core,
-`def:wilson-part`). -/
-theorem _root_.CoreLean.WilsonLoop.Label.enlargeSites_componentNbhd_one_subset_bodyDomain
-    {k : ℕ} : (C.pi n ℓ.ord_le).enlargeSites 1 (ℓ.componentNbhd X 1) ⊆ ℓ.bodyDomain X k := by
-  refine (CubeGrid.enlargeSites_subset_of_dvd (C.pi_side_dvd_r ℓ.ord_le) (by norm_num) _).trans
-    (Subset.trans ?_ componentNbhd_two_subset_bodyDomain)
-  rw [componentNbhd, CubeGrid.enlargeSites_enlargeSites, componentNbhd]
-
-omit h𝒳 hX in
 /-- **The outer bonds of a link lie off `X^{∼1}`** (Core, `def:chain-pair`(iii)–(v),
 `def:localised-sequence`): the localisation to `𝖻_X^{∼k}` leaves `X^{∼1}`, because of the layer of
 cubes of `X^{∼2} ⊆ 𝖻_X^{∼k}` about it. -/

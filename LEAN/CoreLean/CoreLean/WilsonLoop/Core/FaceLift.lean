@@ -48,6 +48,8 @@ factors at `c_-` and `c_+` vanish on it; hence `Q(V)` and `Q^{pl}(V)` agree on i
 * `CoreLean.RelativeAverage.exists_norm_faceMean_sub_le`: `Q^{pl}(V)𝓛⁰` is within `1/2` of the
   identity for `V = e^{iA'}U` with `U` unitary, with small plaquettes on the two blocks, and `A'`
   a small form of matrices.
+* `CoreLean.RelativeAverage.norm_faceMean_UX_sub_le_mul`: `‖Q^{pl}(V)𝓛⁰ - 1‖ ≤ 32(256L)²‖X‖` for
+  `V = e^{iX}` with a small form `X`.
 * `CoreLean.RelativeAverage.norm_inverse_faceMean_le_of_norm_sub_le`: then its inverse has norm at
   most `2`.
 * `CoreLean.RelativeAverage.exists_Qlin_faceLift_eq`: **`Q(V)𝓛Z = Z`** for such a field.
@@ -444,13 +446,94 @@ theorem faceMean_oneC (hn : 4 * h + 2 ≤ n) (y : Site n) (μ : Fin 4) :
     Fintype.card_fin, Finset.prod_const, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul, Nat.cast_pow]
   rw [inv_mul_cancel₀ (pow_ne_zero _ hc), one_smul, one_apply_eq_self]
 
-/-- **`Q^{pl}(V)𝓛⁰` near the trivial field**: it is within `1/2` of the identity for `V = e^{iX}`
-with a form `X` of matrices with `‖X‖ ≤ (64(256L)²)⁻¹`.  At `V = 1` it is the identity
-(`faceMean_oneC`); the transports of `e^{iX}` are within `1/100` of `1`, and `L Q^{pl}` is Lipschitz
-in `X` (`RetainedUnit.LQt_lipschitz`). -/
-theorem norm_faceMean_UX_sub_le (hn : 4 * h + 2 ≤ n) (y : Site n) (μ : Fin 4) {X : Form1 N n}
+/-- The holonomies of the paths of a block at `e^{iX}` are within `8h‖X‖` of `1`. -/
+theorem norm_holG_UX_sub_one_le (y : Site n) (x : Pts h) {X : Form1 N n}
+    (hX : 4 * h * ‖X‖ ≤ 1 / 8192) (Γ : Ords (offP h x)) :
+    ‖(holG (UX (N := N) X) y h x Γ : Mat) - 1‖ ≤ 2 * (4 * h * ‖X‖) := by
+  have hW : (W2 X 0 : Config N n) = UX X := RelativeAverage.moveC_zero _
+  have h1 := W2_hol_sub_one X 0 (stair y (offP h x) (ordG h x Γ) 0)
+  rw [hW, norm_zero, add_zero] at h1
+  refine h1.trans ?_
+  have h2 := mul_le_mul_of_nonneg_right (length_stair_le y h x Γ) (norm_nonneg X)
+  have h0 : 0 ≤ ((stair y (offP h x) (ordG h x Γ) 0).length : ℝ) * ‖X‖ := by positivity
+  have h3 := exp_small_bound h0 (by linarith)
+  nlinarith
+
+/-- The exponents of the paths of a block relative to the first at `e^{iX}` are at most
+`36h‖X‖`. -/
+theorem norm_expsG_UX_le (y : Site n) (x : Pts h) {X : Form1 N n}
+    (hX : 4 * h * ‖X‖ ≤ 1 / 8192) (i : Fin (nG h x)) :
+    ‖expsG (UX (N := N) X) y h x i‖ ≤ 9 * (4 * h * ‖X‖) := by
+  have hG := norm_holG_UX_sub_one_le (N := N) y x hX
+  set s := 4 * h * ‖X‖
+  have hs0 : 0 ≤ s := by positivity
+  rw [expsG, norm_smul, one_div, norm_inv, Complex.norm_I, _root_.inv_one, one_mul]
+  have h1 := quot_sub_one_le (by linarith) (hG (enumG h x i)) (hG (firstG h x))
+  have h2 : 2 * (2 * s) / (1 - 2 * s) ≤ 9 / 2 * s := by
+    rw [div_le_iff₀ (by linarith)]
+    nlinarith
+  exact (RegularAverages.norm_LogM_le (by linarith)).trans (by linarith)
+
+/-- **The transports of `e^{iX}` are within `128h‖X‖` of `1`** for a small form `X` of matrices. -/
+theorem norm_trans_UX_sub_one_le (y : Site n) (x : Pts h) {X : Form1 N n}
+    (hX : 4 * h * ‖X‖ ≤ 1 / 8192) :
+    ‖(trans (UX (N := N) X) y h x : Mat) - 1‖ ≤ 128 * h * ‖X‖ := by
+  have hG := norm_holG_UX_sub_one_le (N := N) y x hX (firstG h x)
+  have hE := norm_expsG_UX_le (N := N) y x hX
+  set s := 4 * h * ‖X‖ with hsdef
+  have hs0 : 0 ≤ s := by positivity
+  have hm := MeanTransports.norm_meanV_le (card_ords_pos _) (fun i ↦ (hE i).trans (by linarith))
+    (9 * s) hE
+  set Y := Complex.I • MeanTransports.meanV (expsG (UX (N := N) X) y h x) with hY
+  have hYn : ‖Y‖ ≤ 18 * s := by
+    rw [hY, CoreLean.norm_I_smul]
+    linarith
+  have hexp : ‖NormedSpace.exp Y - 1‖ ≤ 19 * s := by
+    refine (BakerCampbellHausdorff.norm_exp_sub_one_le ℂ Y).trans ?_
+    have h1 := exp_small_bound (norm_nonneg Y) (by linarith)
+    nlinarith [norm_nonneg Y]
+  set P := ((holG (UX (N := N) X) y h x (firstG h x) : GLN) : Mat)
+  have hP : ‖P - 1‖ ≤ 2 * s := hG
+  have e : (trans (UX (N := N) X) y h x : Mat) - 1 =
+      (NormedSpace.exp Y - 1) * (P - 1) + (NormedSpace.exp Y - 1) + (P - 1) := by
+    simp only [RelativeAverage.trans, MeanTransports.mean, Units.val_mul, expU_val, hY, P]
+    noncomm_ring
+  rw [e]
+  refine (norm_add_le _ _).trans ((add_le_add ((norm_add_le _ _).trans (add_le_add
+    ((norm_mul_le _ _).trans (mul_le_mul hexp hP (norm_nonneg _) (by positivity))) hexp)) hP).trans
+      ?_)
+  nlinarith
+
+/-- `‖Ad_{V(y, x)}⁻¹ Z - Z‖ ≤ 1024h‖X‖‖Z‖` for the transports of `V = e^{iX}`. -/
+theorem norm_Ad_inv_trans_UX_sub_le (y : Site n) (x : Pts h) {X : Form1 N n}
+    (hX : 4 * h * ‖X‖ ≤ 1 / 8192) (Z : Mat) :
+    ‖Ad (trans (UX (N := N) X) y h x)⁻¹ Z - Z‖ ≤ 1024 * h * ‖X‖ * ‖Z‖ := by
+  have h1 := norm_trans_UX_sub_one_le (N := N) y x hX
+  set T : GLN := trans (UX (N := N) X) y h x
+  have hT : ‖(T : Mat) - 1‖ ≤ 1 / 128 := by linarith
+  have hi := norm_inv_le T (by linarith)
+  have hi1 : ‖((T⁻¹ : GLN) : Mat)‖ ≤ 2 := by nlinarith [norm_nonneg ((T⁻¹ : GLN) : Mat)]
+  have hT1 : ‖(T : Mat)‖ ≤ 2 := by
+    have := (norm_add_le ((T : Mat) - 1) 1).trans (add_le_add hT opNorm_one_le)
+    rw [sub_add_cancel] at this
+    linarith
+  have hi2 : ‖((T⁻¹ : GLN) : Mat) - 1‖ ≤ 2 * (128 * h * ‖X‖) := by
+    have e : ((T⁻¹ : GLN) : Mat) - 1 = -(((T⁻¹ : GLN) : Mat) * ((T : Mat) - 1)) := by
+      rw [mul_sub, ← Units.val_mul, inv_mul_cancel, Units.val_one, mul_one, neg_sub]
+    rw [e, norm_neg]
+    exact (norm_mul_le _ _).trans (mul_le_mul hi1 h1 (norm_nonneg _) (by norm_num))
+  refine (norm_Ad_sub_le _ _).trans ?_
+  rw [inv_inv]
+  calc _ ≤ 2 * (2 * (128 * h * ‖X‖)) * ‖Z‖ * 2 := by gcongr
+    _ = 1024 * h * ‖X‖ * ‖Z‖ := by ring
+
+/-- **`‖Q^{pl}(V)𝓛⁰ - 1‖ ≤ 32(256L)²‖X‖` near the trivial field**, for `V = e^{iX}` with a form `X`
+of matrices with `‖X‖ ≤ (64(256L)²)⁻¹`.  At `V = 1` it is the identity (`faceMean_oneC`), the
+transports of `e^{iX}` are near `1` (`norm_Ad_inv_trans_UX_sub_le`), and `L Q^{pl}` is Lipschitz in
+`X` (`RetainedUnit.LQt_lipschitz`). -/
+theorem norm_faceMean_UX_sub_le_mul (hn : 4 * h + 2 ≤ n) (y : Site n) (μ : Fin 4) {X : Form1 N n}
     (hX : ‖X‖ ≤ 1 / (64 * (256 * Lr h) ^ 2)) (Z : Mat) :
-    ‖faceMean (UX (N := N) X) y μ h Z - Z‖ ≤ 1 / 2 * ‖Z‖ := by
+    ‖faceMean (UX (N := N) X) y μ h Z - Z‖ ≤ 32 * (256 * Lr h) ^ 2 * ‖X‖ * ‖Z‖ := by
   have hL1 : (1 : ℝ) ≤ Lr h := by exact_mod_cast (by omega : 1 ≤ 2 * h + 1)
   have hL := Lr_pos h
   have hLh : 4 * (h : ℝ) ≤ 2 * Lr h := by
@@ -461,32 +544,10 @@ theorem norm_faceMean_UX_sub_le (hn : 4 * h + 2 ≤ n) (y : Site n) (μ : Fin 4)
   have hXL : ‖X‖ * (64 * (256 * Lr h) ^ 2) ≤ 1 := (le_div_iff₀ (by positivity)).1 hX
   have hXL1 : ‖X‖ * Lr h * 4194304 ≤ 1 := by nlinarith [mul_nonneg hX0 hL.le]
   -- the transports of `e^{iX}` are near `1`
-  have hW : (W2 X 0 : Config N n) = UX X := RelativeAverage.moveC_zero _
-  have hT : ∀ x : Pts h, ‖Ad (trans (UX (N := N) X) y h x)⁻¹ Z - Z‖ ≤ 1 / 20 * ‖Z‖ := fun x ↦ by
-    have hs : 4 * h * (‖X‖ + ‖(0 : Form1 N n)‖) ≤ 1 / 4096 := by
-      rw [norm_zero, add_zero]
-      nlinarith
-    have h1 := trans_W2_near y h x X 0 hs
-    rw [hW] at h1
-    set T : GLN := trans (UX (N := N) X) y h x
-    have hi := norm_inv_le T (by linarith)
-    have hT1 : ‖(T : Mat)‖ ≤ 101 / 100 := by
-      calc ‖(T : Mat)‖ = ‖((T : Mat) - 1) + 1‖ := by rw [sub_add_cancel]
-        _ ≤ 1 / 100 + 1 := (norm_add_le _ _).trans (add_le_add h1 opNorm_one_le)
-        _ = 101 / 100 := by norm_num
-    have hi1 : ‖((T⁻¹ : GLN) : Mat)‖ ≤ 100 / 99 := by
-      nlinarith [norm_nonneg ((T⁻¹ : GLN) : Mat)]
-    have hi2 : ‖((T⁻¹ : GLN) : Mat) - 1‖ ≤ 1 / 99 := by
-      have e : ((T⁻¹ : GLN) : Mat) - 1 = -(((T⁻¹ : GLN) : Mat) * ((T : Mat) - 1)) := by
-        rw [mul_sub, ← Units.val_mul, inv_mul_cancel, Units.val_one, mul_one, neg_sub]
-      rw [e, norm_neg]
-      calc _ ≤ ‖((T⁻¹ : GLN) : Mat)‖ * ‖(T : Mat) - 1‖ := norm_mul_le _ _
-        _ ≤ 100 / 99 * (1 / 100) := by gcongr
-        _ = 1 / 99 := by norm_num
-    refine (norm_Ad_sub_le _ _).trans ?_
-    rw [inv_inv]
-    calc _ ≤ 2 * (1 / 99) * ‖Z‖ * (101 / 100) := by gcongr
-      _ ≤ 1 / 20 * ‖Z‖ := by nlinarith
+  have hT (x : Pts h) :
+      ‖Ad (trans (UX (N := N) X) y h x)⁻¹ Z - Z‖ ≤ 512 * Lr h * ‖X‖ * ‖Z‖ :=
+    (norm_Ad_inv_trans_UX_sub_le y x (by nlinarith) Z).trans
+      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by linarith) hX0) hZ)
   set B := faceLift₀ (UX (N := N) X) y μ h Z with hBdef
   have hB : ‖B‖ ≤ 2 * Lr h * ‖Z‖ := by
     refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun ν ↦
@@ -498,11 +559,12 @@ theorem norm_faceMean_UX_sub_le (hn : 4 * h + 2 ≤ n) (y : Site n) (μ : Fin 4)
     rw [hBdef, faceLift₀_apply_ofs (by omega) _ y Z hx, norm_smul, Complex.norm_natCast,
       mul_right_comm, mul_comm _ (Lr h)]
     refine mul_le_mul_of_nonneg_left ?_ hL.le
-    linarith [norm_le_norm_add_norm_sub' (Ad (trans (UX (N := N) X) y h x)⁻¹ Z) Z, hT x]
+    have h1 := norm_le_norm_add_norm_sub' (Ad (trans (UX (N := N) X) y h x)⁻¹ Z) Z
+    nlinarith [hT x]
   have h1 := LQt_lipschitz y μ h X (by
     rw [le_div_iff₀ (by positivity)]; nlinarith) B
   have h2 : ‖((2 * h + 1 : ℕ) : ℂ) • Qt (oneC (N := N)) y μ h B - ((2 * h + 1 : ℕ) : ℂ) • Z‖ ≤
-      Lr h * (1 / 20 * ‖Z‖) := by
+      Lr h * (512 * Lr h * ‖X‖ * ‖Z‖) := by
     have e : Z = (((2 * h + 1 : ℕ) : ℂ) ^ 4)⁻¹ • ∑ _x : Pts h, Z := by
       have := Qpl_oneC_faceLift₀ hn oneC y μ Z
       simp only [Ad_inv_trans_oneC] at this
@@ -516,13 +578,27 @@ theorem norm_faceMean_UX_sub_le (hn : 4 * h + 2 ≤ n) (y : Site n) (μ : Fin 4)
       inv_mul_le_iff₀ (by positivity)]
     exact (norm_sum_le_of_le _ fun x _ ↦ hT _).trans_eq (by simp [Pts])
   have h3 : ‖((2 * h + 1 : ℕ) : ℂ) • (faceMean (UX (N := N) X) y μ h Z - Z)‖ ≤
-      Lr h * (1 / 2 * ‖Z‖) := by
+      Lr h * (32 * (256 * Lr h) ^ 2 * ‖X‖ * ‖Z‖) := by
     rw [smul_sub]
     refine (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans ((add_le_add h1 h2).trans ?_)
-    have h4 : 8 * (256 * Lr h) ^ 2 * ‖X‖ * ‖B‖ ≤ 1 / 8 * (2 * Lr h * ‖Z‖) :=
-      mul_le_mul (by linarith) hB (norm_nonneg _) (by norm_num)
-    nlinarith [mul_nonneg hL.le hZ]
+    have h4 : 8 * (256 * Lr h) ^ 2 * ‖X‖ * ‖B‖ ≤
+        8 * (256 * Lr h) ^ 2 * ‖X‖ * (2 * Lr h * ‖Z‖) := by gcongr
+    have h5 : Lr h * (512 * Lr h * ‖X‖ * ‖Z‖) ≤ Lr h * (16 * (256 * Lr h) ^ 2 * ‖X‖ * ‖Z‖) :=
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_right (by nlinarith) hX0) hZ) hL.le
+    linarith
   rwa [norm_smul, Complex.norm_natCast, mul_le_mul_iff_right₀ hL] at h3
+
+/-- **`Q^{pl}(V)𝓛⁰` near the trivial field** is within `1/2` of the identity, for `V = e^{iX}` with
+a form `X` of matrices with `‖X‖ ≤ (64(256L)²)⁻¹`. -/
+theorem norm_faceMean_UX_sub_le (hn : 4 * h + 2 ≤ n) (y : Site n) (μ : Fin 4) {X : Form1 N n}
+    (hX : ‖X‖ ≤ 1 / (64 * (256 * Lr h) ^ 2)) (Z : Mat) :
+    ‖faceMean (UX (N := N) X) y μ h Z - Z‖ ≤ 1 / 2 * ‖Z‖ := by
+  refine (norm_faceMean_UX_sub_le_mul hn y μ hX Z).trans ?_
+  have := Lr_pos h
+  have h1 : ‖X‖ * (64 * (256 * Lr h) ^ 2) ≤ 1 := (le_div_iff₀ (by positivity)).1 hX
+  gcongr
+  linarith
 
 /-! ### Fields with small plaquettes -/
 

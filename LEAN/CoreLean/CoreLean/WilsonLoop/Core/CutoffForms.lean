@@ -76,12 +76,16 @@ theorem ofs_mem_siteNbhd_of_mem_boxHull {n : ℕ} [NeZero n] {cell : Set (Fin 4 
   zify
   exact abs_le.2 ⟨(abs_le.1 (key hp ν)).1.trans h₁, h₂.trans (abs_le.1 (key hp' ν)).2⟩
 
+/-- Each coordinate of a plaquette corner lies in `[0, 2]`, including the case `μ = ν`
+(Core, the cut-off estimate in the proof of `lem:cut-source-size`). -/
 theorem mem_Icc_of_mem_plaqCell {μ ν : Fin 4} {o : Fin 4 → ℤ} (ho : o ∈ plaqCell μ ν) (κ : Fin 4) :
     o κ ∈ Set.Icc 0 2 := by
   simp only [plaqCell, Set.mem_insert_iff, Set.mem_singleton_iff] at ho
   rcases ho with rfl | rfl | rfl | rfl <;> refine ⟨?_, ?_⟩ <;>
     simp only [Pi.zero_apply, Pi.add_apply, Pi.single_apply] <;> (try split_ifs) <;> norm_num
 
+/-- The site cell consists of the origin, so the same coordinate bound as for the plaquette
+cell applies (Core, proof of `lem:cut-source-size`). -/
 theorem mem_Icc_of_mem_siteCell {o : Fin 4 → ℤ} (ho : o ∈ siteCell) (κ : Fin 4) :
     o κ ∈ Set.Icc 0 2 := by
   obtain rfl := ho

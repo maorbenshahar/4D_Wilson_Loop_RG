@@ -19,6 +19,8 @@ The last part of the source of the third field in its frame is `(1 - θ)Q^Tθ₁
 
 ## Main statements
 
+* `IsSurfaceMove.isSourceFrame`: a transformation with values in the stabiliser of `𝔤ᶜ` and a bound
+  gives a frame of the source, if the form `𝔞` is small.
 * `Label.exists_isOfUnitSizeOn_pairSource_zero`: the last part is of the size `32Nm`, for a form
   `𝔞` below a constant which depends on `L` and `G` only.
 
@@ -26,8 +28,9 @@ The last part of the source of the third field in its frame is `(1 - θ)Q^Tθ₁
 
 * **The estimate of the lifts.**  The Core proves `R³‖μ‖_∞ ≤ Cr` in the proof of
   `lem:cut-source-size`, by the second-order expansion of the averages, from one scale to the next.
-  Here it is the hypothesis `Label.HasLiftEstimate`.  Its constants are chosen before the lattice,
-  the sequence, and `M_c`.
+  Here it is the property `Label.HasLiftEstimate` of the constants, which are chosen before the
+  lattice, the sequence, and `M_c`.  `Label.exists_hasLiftEstimate` proves that there are such
+  constants.
 * **The bound of `Q^T`.**  The Core quotes `prop:parameter-field`(viii).  Here it comes from the
   bounds of the averages, `SequenceOperators.exists_retainedAverageLocalBounds`: near the bond the
   configuration is `e^{ia₀𝔞}`, and off the sites near the surface `𝔞` can be replaced by `0`.
@@ -95,10 +98,14 @@ theorem _root_.CoreLean.WilsonLoop.IsSurfaceMove.mul_norm_le {S : Scales}
     {W T : Finset (Site S.size)} {h : ℕ} {β r : ℝ} {V : Config N S.size} {A : Form1 N S.size}
     (H : IsSurfaceMove G W T h β r V A) (hr : 0 ≤ r) {x : Site S.size} (hx : x ∈ T) (μ : Fin 4) :
     S.spacing h * ‖A μ x‖ ≤ r := by
-  by_cases hxW : x ∈ siteNbhd W 3
-  · simpa [H.form_eq_zero x hxW μ] using hr
+  by_cases hxW : x ∈ siteNbhd W 1
+  · obtain ⟨w, hw, hxw⟩ := mem_siteNbhd.1 hxW
+    have h₀ := H.form_eq_zero (μ, x) (mem_bondsIn.2 ⟨siteNbhd_mono subset_rfl (by norm_num) hxW,
+      mem_siteNbhd.2 ⟨w, hw, (Blocks.dinf_triangle _ x _).trans
+        ((add_le_add (dinf_add_unit x μ) hxw).trans (by norm_num))⟩⟩)
+    simpa [h₀] using hr
   · exact (mul_norm_le_unitNorm (S.spacing_pos h).le μ).trans
-      (H.unitNorm_le x (mem_sdiff.2 ⟨hx, fun h ↦ hxW (siteNbhd_mono subset_rfl (by norm_num) h)⟩))
+      (H.unitNorm_le x (mem_sdiff.2 ⟨hx, hxW⟩))
 
 omit [NeZero N] in
 /-- The blocks of a contributing bond at a site of the domain are sites of the domain near the
@@ -116,6 +123,41 @@ theorem AreSmallOld.bondCells_subset_surfaceSites (he : 1 ≤ 𝔟.eMc)
     (mem_inter.2 ⟨hxY, (key hx).1⟩) (mem_siteNbhd.2 ⟨x, mem_singleton_self x, ?_⟩), (key hz).1⟩,
     fun h ↦ (key hz).2 (subset_siteNbhd _ _ h)⟩
   exact (Nat.le_succ _).trans (AreSmallOld.dinf_add_one_le_of_mem_liftBonds he hc hx hz)
+
+omit [NeZero N] in
+/-- **The source in the frame** (Core, the proof of `lem:cut-source-size`): let the pair `(𝐔, 𝐉)` be
+the transform by `k` of a pair `(e^{ia₀𝔞}V, 𝐉')` with the supposition (b).  If `k` preserves `𝔤ᶜ`
+and `‖k‖ ‖k⁻¹‖ ≤ K` off `𝒲₂`, and the bound `r` of `𝔞` is at most the radius `a` of the charts for
+`K`, then the averages in the source are covariant, so that the second pair with `k` is a frame of
+the source. -/
+theorem _root_.CoreLean.WilsonLoop.IsSurfaceMove.isSourceFrame {β r K a : ℝ} {U V : Config N C.size}
+    {A J J' : Form1 N C.size} {k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (H : IsSurfaceMove G (ℓ.chainNbhd P 𝒳 2) (ℓ.surfaceSites P 𝒳 Y 𝔟.eMc) (P.oldOrder n) β r V A)
+    (he : 1 ≤ 𝔟.eMc) (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) (hr : 0 ≤ r)
+    (hchart : HasGaugeCharts G C.L K a) (ha : 0 ≤ a) (hra : r ≤ a)
+    (hU : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites Y) U
+      ((expMul (C.spacing 0 : ℂ) A V).gauge k))
+    (hJ : ∀ x ∈ ℓ.surfaceSites P 𝒳 Y 𝔟.eMc, ∀ μ, J μ x = Ad (k x) (J' μ x))
+    (hk : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y, k x ∈ G.lieCStabilizer)
+    (hkn : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y, x ∉ ℓ.chainNbhd P 𝒳 2 →
+      ‖(k x : Matrix (Fin N) (Fin N) ℂ)‖ *
+        ‖(((k x)⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ)‖ ≤ K) :
+    h𝒳.IsSourceFrame 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y) U J k
+      (expMul (C.spacing 0 : ℂ) A V) J' := by
+  have hball {x : Site C.size} (hx : x ∈ (C.pi n ℓ.ord_le).unionSites Y)
+      (h9 : x ∈ siteNbhd (ℓ.chainNbhd P 𝒳 2) (9 * (C.L ^ 𝔟.eMc * C.L ^ P.oldOrder n))) :=
+    h𝒳.siteNbhd_subset_unionSites 𝔟 hL hY (mem_inter.2 ⟨hx, h9⟩)
+  refine ⟨fun x hx h9 ↦ hU.mono (hball hx h9), fun x hx h9 ↦ hJ x (mem_inter.2 ⟨hx, h9⟩),
+    fun x hx h9 z hz ↦ hk z (hball hx h9 hz), fun c hc x hx hxc ↦ ?_⟩
+  have hcells := AreSmallOld.bondCells_subset_surfaceSites he hY hc hx hxc
+  refine AreSmallOld.isGaugeChartAt_of_eq_expMul_one hchart ha (A := A) hc (fun b hb ↦ ?_)
+    fun z hz ↦ ?_
+  · obtain ⟨hbT, hbW⟩ := mem_sdiff.1 (hcells (mem_bondsIn.1 hb).1)
+    refine ⟨?_, (H.mul_norm_le hr hbT b.1).trans hra⟩
+    rw [expMul, expMul, H.eq_one b (fun h ↦ hbW (mem_bondsIn.1 h).1) hbT]
+    rfl
+  · obtain ⟨hzT, hzW⟩ := mem_sdiff.1 (hcells hz)
+    exact hkn z (mem_inter.1 hzT).1 hzW
 
 end
 

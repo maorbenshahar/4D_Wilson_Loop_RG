@@ -116,8 +116,12 @@ the frame is `𝖢'₂ = e^{ia₀𝔞}V`, and its second entry off `𝒲₂` is 
 structure IsCutSourceData (h𝒳 : ℓ.AreSmallOld P 𝒳) (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L)
     (Y : Finset (C.pi n ℓ.ord_le).Idx) (θ θ₁ : Site C.size → ℝ) (V : Config N C.size)
     (A J₂ : Form1 N C.size) (F : SecondEntryForms N C.size) (β α r γ : ℝ) : Prop where
+  /-- The two cut-offs equal one near `𝒲₂` and vanish outside the neighbourhoods specified in
+  `IsChainCut` (Core, `def:chain-fields`). -/
   isChainCut : ℓ.IsChainCut P 𝒳 𝔟.eMc θ θ₁
+  /-- The cut-off `θ` of the current takes values in `[0, 1]`. -/
   mem_Icc : ∀ x, θ x ∈ Set.Icc 0 1
+  /-- The cut-off `θ₁` of the lifted current takes values in `[0, 1]`. -/
   mem_Icc' : ∀ x, θ₁ x ∈ Set.Icc 0 1
   /-- `a_h‖∂θ‖_∞ ≤ 1`, along paths. -/
   abs_sub_le : ∀ x z, |θ x - θ z| ≤ (d1 x z : ℝ) / (C.L : ℝ) ^ P.oldOrder n
@@ -132,8 +136,9 @@ structure IsCutSourceData (h𝒳 : ℓ.AreSmallOld P 𝒳) (𝔟 : BoundaryParam
   /-- (c): the forms of `𝕁'₂` over `V`. -/
   isFormOf : F.IsFormOf G (C.spacing 0 : ℂ) V
     ((C.pi n ℓ.ord_le).unionSites Y ∩ ℓ.chainOuterRegion P 𝒳) fun b ↦ J₂ b.1.1 b.1.2
-  /-- (c): their five numbers, in the units of the old sequence. -/
-  isOfUnitSizeOn : F.IsOfUnitSizeOn (h𝒳.chainOldSeq hL) V
+  /-- (c): their five numbers, formed at each site with the unit of its layer in the outer part of
+  the cut sequence. -/
+  isOfUnitSizeOn : F.IsOfUnitSizeOn outerSeq[h𝒳, hL, 𝔟] V
     ((C.pi n ℓ.ord_le).unionSites Y ∩ ℓ.chainOuterRegion P 𝒳) β γ
 
 /-- **The forms of the source `𝔧'` in the frame** (Core, the proof of `lem:cut-source-size`:
@@ -220,7 +225,7 @@ theorem IsCutSourceData.isOfUnitSizeOn_withConfig (hGc : G.carrier ≤ G.complex
   have hs := isOfUnitSizeOn_surfaceSource (h𝒳 := h𝒳) (hL := hL) hGc he H.isChainCut H.mem_Icc
     H.abs_sub_le hY hβ₀ hβ₁ hr hr' hα hγ H.isSurfaceMove (fun b hb ↦ (ite_eq_left hb).symm)
     (fun b hb ↦ ite_eq_right hb) H.current_le H.isOfUnitSizeOn hX
-  have hρ := twentyEight_mul_pow_le hL he (P.oldOrder n)
+  have hρ := twentyEight_mul_pow_le_pow_eMc_mul_pow hL he (P.oldOrder n)
   have hL₁ : 1 ≤ C.L ^ P.oldOrder n := Nat.one_le_pow _ _ C.L_pos
   intro x hx
   by_cases hnear : ∃ z, d1 x z ≤ C.L ^ (h𝒳.chainOldSeq hL).toDomSeq.sc x ∧
@@ -260,7 +265,7 @@ end AreSmallOld
 /-- **The five numbers of the source of the third field** (Core `lem:cut-source-size`, "Together, …
 whose five numbers, formed with the units of the old sequence, are at most `C(α₀ + r + γ_c)`"), for
 a constant `a > 0` which depends on `L` and `G` only.  The estimate `R³‖μ‖_∞ ≤ C_μr` of the lifts is
-the hypothesis `Label.HasLiftEstimate`. -/
+the hypothesis `Label.HasLiftEstimate`; `Label.exists_hasLiftEstimate` gives such numbers. -/
 theorem exists_isOfUnitSizeOn_cutSourceForms [NeZero N] (G : GaugeGroup N) [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] {L : ℕ} (hL₃ : 3 ≤ L) :
     ∃ a > 0, ∀ {Cμ r₀ : ℝ} (_ : HasLiftEstimate G L Cμ r₀) (_ : 0 ≤ Cμ)

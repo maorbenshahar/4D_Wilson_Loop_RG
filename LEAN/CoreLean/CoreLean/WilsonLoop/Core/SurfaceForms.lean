@@ -143,7 +143,7 @@ variable [NeZero N] {S : Scales} {G : GaugeGroup N} {hG : G.LieInput}
 
 /-- **A configuration `e^{ia₀𝔞}V` next to a surface** (Core `lem:cut-source-size`(a), (b), and the
 first step of its proof), at the sites of a set `T`: the gauge field `V` is `1` on the bonds with an
-end outside `W`, the form `𝔞` vanishes within `3a₀` of `W`, and at the other sites
+end outside `W`, the form `𝔞` vanishes on the bonds within `3a₀` of `W`, and at the other sites
 `N(𝔞; x) + [𝔞]_β(x)` is at most `r` in the unit `a_h`, with the differences and transports of `1`.
 -/
 structure IsSurfaceMove (G : GaugeGroup N) (W T : Finset (Site S.size)) (h : ℕ) (β r : ℝ)
@@ -154,8 +154,9 @@ structure IsSurfaceMove (G : GaugeGroup N) (W T : Finset (Site S.size)) (h : ℕ
   eq_one : ∀ b ∉ bondsIn W, b.2 ∈ T → V b.1 b.2 = 1
   /-- `𝔞` has its values in `𝔤ᶜ`. -/
   form_mem : ∀ b ∈ bondsIn T, A b.1 b.2 ∈ G.lieC
-  /-- `𝔞` vanishes within `3a₀` of `W`. -/
-  form_eq_zero : ∀ x ∈ siteNbhd W 3, ∀ μ, A μ x = 0
+  /-- `𝔞` vanishes on the bonds within `3a₀` of `W`.  Among them are those with an end in `W`, to
+  which the form, given off `W`, is continued by `0`. -/
+  form_eq_zero : ∀ b ∈ bondsIn (siteNbhd W 3), A b.1 b.2 = 0
   /-- `N(𝔞; x) ≤ r` in the unit `a_h`. -/
   unitNorm_le : ∀ x ∈ T \ siteNbhd W 1, unitNorm 1 A (S.spacing h) x ≤ r
   /-- The increments of the first differences of `𝔞`, in the unit `a_h`, from the sites whose
@@ -202,13 +203,14 @@ omit [NeZero N] in
 /-- `K` vanishes within `2a₀` of `W`. -/
 theorem K_eq_zero (H : IsSurfaceMove G W T h β r V A) {x : Site S.size} (hx : x ∈ siteNbhd W 2)
     (μ ν : Fin 4) : D1 (S.spacing 0 : ℂ) V A μ ν x = 0 := by
-  have h₁ (κ : Fin 4) : x + unit _ κ ∈ siteNbhd W 3 := by
-    obtain ⟨w, hw, hxw⟩ := mem_siteNbhd.1 hx
-    refine mem_siteNbhd.2 ⟨w, hw, (dinf_triangle _ x _).trans ?_⟩
-    have := dinf_add_unit x κ
-    omega
-  have h₂ := H.form_eq_zero x (siteNbhd_mono subset_rfl (by norm_num) hx)
-  simp [D1, Dfw, h₂, H.form_eq_zero _ (h₁ _), Ad]
+  rcases eq_or_ne μ ν with rfl | hμν
+  · exact sub_self _
+  refine (D1_congr_of_eqOnBondsIn _ (D := siteNbhd W 3) (fun _ _ ↦ rfl) (A' := 0) H.form_eq_zero
+    ((plaqCorners_subset_siteNbhd hμν hx (mem_plaqCorners_self x μ ν)).trans fun y hy ↦ ?_)).trans
+      (by simp [D1, Dfw, Ad])
+  obtain ⟨z, hz, hyz⟩ := mem_siteNbhd.1 hy
+  obtain ⟨w, hw, hzw⟩ := mem_siteNbhd.1 hz
+  exact mem_siteNbhd.2 ⟨w, hw, (dinf_triangle _ z _).trans (by omega)⟩
 
 omit [NeZero N] in
 /-- `K` at the other sites is that over `1`. -/
@@ -314,13 +316,13 @@ theorem isOfSizeOn (hGc : G.carrier ≤ G.complexified) (H : IsSurfaceMove G W T
     have h₁ : current (S.spacing 0 : ℂ) hG (expMul (S.spacing 0 : ℂ) A V) μ y =
         current (S.spacing 0 : ℂ) hG V μ y :=
       current_congr_of_eqOnBondsIn _ hG (D := siteNbhd {y} 1) (fun b hb ↦ by
-        simp [expMul, H.form_eq_zero _ (hz (mem_bondsIn.1 hb).1)]) hb
+        simp [expMul, H.form_eq_zero b (bondsIn_mono (fun _ ↦ hz) hb)]) hb
     have h₂ : Ds2 (S.spacing 0 : ℂ) V (D1 (S.spacing 0 : ℂ) V A) μ y = 0 := by
       refine (SecondEntryForms.Ds2_congr_K _ V (K := 0) (fun z κ ν hp ↦ ?_) hb).trans (by
         simp [Ds2, Dbw, Ad])
-      obtain ⟨h₀, h₁, h₂, h₃⟩ := plaqCorners_subset_iff.1 hp
-      simp [D1, Dfw, H.form_eq_zero _ (hz h₀), H.form_eq_zero _ (hz h₁),
-        H.form_eq_zero _ (hz h₂), Ad]
+      exact (D1_congr_of_eqOnBondsIn _ (fun _ _ ↦ rfl) (A' := 0)
+        (fun b hb ↦ H.form_eq_zero b (bondsIn_mono (fun _ ↦ hz) hb)) hp).trans
+          (by simp [D1, Dfw, Ad])
     rw [h₁, h₂, sub_zero]
     exact (hJ hy μ).trans (by linarith)
   · -- elsewhere `V = 1` at the plaquettes of the bond

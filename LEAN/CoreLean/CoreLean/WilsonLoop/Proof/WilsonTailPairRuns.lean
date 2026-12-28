@@ -71,7 +71,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 /-- **The hypotheses of `lem:wilson-tail` hold at the real pairs over the new background, at the
 fields of a term** (Core, `lem:component-hypotheses`(ii)), for the data `V` of the label, centres
 `z` of the boxes, a transformation `v` into the gauge of the boxes and the numbers of
-`RChoice.IsWilsonTailCentreTerm`, with `C₂₄`, `C₃`, `c` and the bound `β` of the plaquettes.
+`RChoice.IsWilsonTailCentreTerm`, with `C₂₄`, `C₃`, `K₁`, `c` and the bound `β` of the plaquettes.
 
 At every field `V_n` after the operation at which its tests pass, every treated component `X`, every
 `Y ⊇ 𝖻_X^{∼2}`, every gauge field `U₀` which is the new background `U_n` on the support `W⁺ ∪ 𝒵` of
@@ -88,7 +88,7 @@ def Label.RChoice.IsWilsonTailPairTerm {r : ℝ} {L : ℕ} {S : ParameterSystem}
     (R : Finset (S.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (c₉ B₈ : ℝ)
     (z : Finset (S.pi n ℓ.ord_le).Idx → BoxPairCentre S.toCubeSystem n G)
     (V : Data G S.toScales) (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
-    (Kd : BackgroundFieldNumbers) (ν : FlowNumbers) (C₂₄ C₃ ϑ₁ aᵥ c ε εs α CR β : ℝ) (BΛ : ℝ → ℝ)
+    (Kd : BackgroundFieldNumbers) (ν : FlowNumbers) (C₂₄ C₃ K₁ ϑ₁ aᵥ c ε εs α CR β : ℝ) (BΛ : ℝ → ℝ)
     (v : Site S.size → G.carrier) : Prop :=
   ∀ {Vn : GField G (S.cellNum n)},
   ρ.IsTestedOperationField c' 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) V Vn →
@@ -105,7 +105,7 @@ def Label.RChoice.IsWilsonTailPairTerm {r : ℝ} {L : ℕ} {S : ParameterSystem}
     hρ.IsWilsonTailCentreAt hL 𝔫 R hX 𝒵 f K Kd ν c₉ B₈ ϑ₁ aᵥ ε εs (CR * α)
       (BΛ ((1 + ν.βd) / 2) * (S.M * α)) ⟨Data.averages 𝔫.cubeTest.hr U₀, U₀, Kd.Cd * εs, Kd.B₆⟩
       ⟨Data.averages 𝔫.cubeTest.hr U₀, U₀, Kd.Cd * εs, Kd.B₆⟩ U₀ ∧
-    hρ.HasWilsonTailAtRealPairs hL 𝔫 R X 𝒵 f K hr Kd ν c₉ B₈ C₂₄ C₃ ϑ₁ aᵥ c ε (CR * α)
+    hρ.HasWilsonTailAtRealPairs hL 𝔫 R X 𝒵 f K hr Kd ν c₉ B₈ C₂₄ C₃ K₁ ϑ₁ aᵥ c ε (CR * α)
       (BΛ ((1 + ν.βd) / 2) * (S.M * α)) β ⟨Data.averages 𝔫.cubeTest.hr U₀, U₀, Kd.Cd * εs, Kd.B₆⟩
       ⟨Data.averages 𝔫.cubeTest.hr U₀, U₀, Kd.Cd * εs, Kd.B₆⟩ U
 
@@ -122,8 +122,8 @@ theorem Label.RChoice.IsWilsonTailPairTerm.exists_hasWilsonTailAtRealPairs_restr
     {R : Finset (S.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {c₉ B₈ : ℝ}
     {z : Finset (S.pi n ℓ.ord_le).Idx → BoxPairCentre S.toCubeSystem n G} {V : Data G S.toScales}
     {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {Kd : BackgroundFieldNumbers}
-    {ν : FlowNumbers} {C₂₄ C₃ ϑ₁ aᵥ c ε εs α CR β : ℝ} {BΛ : ℝ → ℝ} {v : Site S.size → G.carrier}
-    (h : IsWilsonTailPairTerm c' hρ hL 𝔫 R c₉ B₈ z V K hr Kd ν C₂₄ C₃ ϑ₁ aᵥ c ε εs α CR β BΛ v)
+    {ν : FlowNumbers} {C₂₄ C₃ K₁ ϑ₁ aᵥ c ε εs α CR β : ℝ} {BΛ : ℝ → ℝ} {v : Site S.size → G.carrier}
+    (h : IsWilsonTailPairTerm c' hρ hL 𝔫 R c₉ B₈ z V K hr Kd ν C₂₄ C₃ K₁ ϑ₁ aᵥ c ε εs α CR β BΛ v)
     {Vn : GField G (S.cellNum n)}
     (hVn : ρ.IsTestedOperationField c' 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) V Vn)
     {X : Finset (S.pi n ℓ.ord_le).Idx} (hX : X ∈ ρ.treated) {Y : Finset (Site S.size)}
@@ -138,7 +138,7 @@ theorem Label.RChoice.IsWilsonTailPairTerm.exists_hasWilsonTailAtRealPairs_restr
     ∃ 𝒵 : ℓ.BodyCentre (c'.op n).toOperationParams G 𝔫.cubeTest.hG,
       hρ.IsWilsonTailCentreAt hL 𝔫 R hX 𝒵 f K Kd ν c₉ B₈ ϑ₁ aᵥ ε εs (CR * α)
         (BΛ ((1 + ν.βd) / 2) * (S.M * α)) Zr Zr (Un.extend 1) ∧
-      hρ.HasWilsonTailAtRealPairs hL 𝔫 R X 𝒵 f K hr Kd ν c₉ B₈ C₂₄ C₃ ϑ₁ aᵥ c ε (CR * α)
+      hρ.HasWilsonTailAtRealPairs hL 𝔫 R X 𝒵 f K hr Kd ν c₉ B₈ C₂₄ C₃ K₁ ϑ₁ aᵥ c ε (CR * α)
         (BΛ ((1 + ν.βd) / 2) * (S.M * α)) β Zr Zr (SupportField.restrict Y (Un.extend 1)) :=
   hZr ▸ h hVn hX hY rfl ((SupportField.restrict_extend 1 Un).trans hUn) hf
 
@@ -167,8 +167,8 @@ theorem Label.RChoice.IsWilsonTailPairTerm.exists_hasWilsonTailAtRealPairs_bodyD
     {R : Finset (S.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {c₉ B₈ : ℝ}
     {z : Finset (S.pi n ℓ.ord_le).Idx → BoxPairCentre S.toCubeSystem n G} {V : Data G S.toScales}
     {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {Kd : BackgroundFieldNumbers}
-    {ν : FlowNumbers} {C₂₄ C₃ ϑ₁ aᵥ c ε εs α CR β : ℝ} {BΛ : ℝ → ℝ} {v : Site S.size → G.carrier}
-    (h : IsWilsonTailPairTerm c' hρ hL 𝔫 R c₉ B₈ z V K hr Kd ν C₂₄ C₃ ϑ₁ aᵥ c ε εs α CR β BΛ v)
+    {ν : FlowNumbers} {C₂₄ C₃ K₁ ϑ₁ aᵥ c ε εs α CR β : ℝ} {BΛ : ℝ → ℝ} {v : Site S.size → G.carrier}
+    (h : IsWilsonTailPairTerm c' hρ hL 𝔫 R c₉ B₈ z V K hr Kd ν C₂₄ C₃ K₁ ϑ₁ aᵥ c ε εs α CR β BΛ v)
     {Vn : GField G (S.cellNum n)}
     (hVn : ρ.IsTestedOperationField c' 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) V Vn)
     {X : Finset (S.pi n ℓ.ord_le).Idx} (hX : X ∈ ρ.treated)
@@ -183,7 +183,7 @@ theorem Label.RChoice.IsWilsonTailPairTerm.exists_hasWilsonTailAtRealPairs_bodyD
     ∃ 𝒵 : ℓ.BodyCentre (c'.op n).toOperationParams G 𝔫.cubeTest.hG,
       hρ.IsWilsonTailCentreAt hL 𝔫 R hX 𝒵 f K Kd ν c₉ B₈ ϑ₁ aᵥ ε εs (CR * α)
         (BΛ ((1 + ν.βd) / 2) * (S.M * α)) Zr Zr (Un.extend 1) ∧
-      hρ.HasWilsonTailAtRealPairs hL 𝔫 R X 𝒵 f K hr Kd ν c₉ B₈ C₂₄ C₃ ϑ₁ aᵥ c ε (CR * α)
+      hρ.HasWilsonTailAtRealPairs hL 𝔫 R X 𝒵 f K hr Kd ν c₉ B₈ C₂₄ C₃ K₁ ϑ₁ aᵥ c ε (CR * α)
         (BΛ ((1 + ν.βd) / 2) * (S.M * α)) β Zr Zr (Finset.restrict₂ (π := fun _ ↦ G.carrier)
           (bondsIn_mono (hρ.bodyDomain_subset_chainNewSupport hX le_rfl)) Un) := by
   rw [← hρ.restrict_bodyDomain_extend hX le_rfl Un 1]
@@ -198,7 +198,7 @@ variable {L : ℕ} {PC : ParameterConstants L}
 
 /-- **The hypotheses of `lem:wilson-tail` hold at the real pairs over the new backgrounds of a run**
 (Core, `lem:component-hypotheses`(ii)), for the numbers of `HasWilsonTailCentreTerms` with `C₂₄`,
-`C₃` and `c'`: at every history `x` of the tube and every order `n < k`, for every term `t` of
+`C₃`, `K₁` and `c'`: at every history `x` of the tube and every order `n < k`, for every term `t` of
 `F_{n+1} T ϱ^h_n`, every choice `ρ` of small and old components, all isometries `R` of the boxes and
 every field at which the integrand of `τ_{t,𝒳}` does not vanish, there are centres `z` of the boxes,
 a transformation `v` into the gauge of the boxes and reference data `W₀` with which
@@ -207,7 +207,7 @@ hypotheses hold (`Label.RChoice.IsWilsonTailPairTerm`), with `ε = ĝ_{n+1}^{1/2
 `α = K_α ε̄_{n+1}` and the bound `2L²B₃a_⋆` of the plaquettes. -/
 def HasWilsonTailPairTerms (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G)
     (Kd : BackgroundFieldNumbers) (B₃ Cϑ Cp Cα C₀ c₉ B₈ : ℝ) (ν : FlowNumbers)
-    (C₂₄ C₃ ϑ₁ aᵥ c' CR : ℝ) (BΛ : ℝ → ℝ) (ε₀ Kα : ℝ) : Prop :=
+    (C₂₄ C₃ K₁ ϑ₁ aᵥ c' CR : ℝ) (BΛ : ℝ → ℝ) (ε₀ Kα : ℝ) : Prop :=
   ∀ (β : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ), S.tube.IsHistory S.K S.k x → ∀ {n : ℕ} (hn : n < S.k),
     ∀ t ∈ Set.range (S.historyFresh 𝔇 β x hn).term,
     ∀ {ρ : t.label.RChoice} (hρ : ρ.TreatsSmallOld (𝔇.op (n + 1)).toOperationParams)
@@ -228,7 +228,7 @@ def HasWilsonTailPairTerms (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G)
       ∃ εs : ℝ, ε₀ ≤ εs ∧
         Label.RChoice.IsWilsonTailPairTerm (S := S.parameterSystem x) 𝔇.c hρ 𝔇.hL
           (𝔇.c.stageNumbers (S.parameterSystem x).coupling) R c₉ B₈ z (t.data y)
-          𝔇.c.minimiser 𝔇.c.hr Kd ν C₂₄ C₃ ϑ₁ aᵥ c' √(S.ref (n + 1)) εs
+          𝔇.c.minimiser 𝔇.c.hr Kd ν C₂₄ C₃ K₁ ϑ₁ aᵥ c' √(S.ref (n + 1)) εs
           (Kα * PC.admissibleConstants.cascadeBackgroundThreshold L S.ref (n + 1)) CR
           (2 * (L : ℝ) ^ 2 * 𝔇.c.minimiser.B₃ * (𝔇.op (n + 1)).aStar) BΛ v
 
@@ -246,8 +246,8 @@ over the new background (`TubeSetting.HasWilsonTailPairTerms`). -/
 theorem MinimiserConstants.IsWilsonTailConstants.exists_eventually_hasWilsonTailPairTerms {r : ℝ}
     {hr : G.IsLogRadius r} {hG : G.LieInput} {L : ℕ} {K : MinimiserConstants G r L} {eMc : ℕ}
     {b : K.BoxConstants hr hG eMc} {Kd : BackgroundFieldNumbers} {ν : FlowNumbers}
-    {C₂₄ C₃ ϑ₁ aᵥ c₀' : ℝ}
-    (h : K.IsWilsonTailConstants hr hG Kd eMc ν b.c₉ b.B₈ C₂₄ C₃ ϑ₁ aᵥ c₀') {aStar : ℝ}
+    {C₂₄ C₃ K₁ ϑ₁ aᵥ c₀' : ℝ}
+    (h : K.IsWilsonTailConstants hr hG Kd eMc ν b.c₉ b.B₈ C₂₄ C₃ K₁ ϑ₁ aᵥ c₀') {aStar : ℝ}
     (ha : 0 < aStar) (ha₀ : 2 * aStar ≤ c₀') :
     ∃ c' > (0 : ℝ), ∀ C : PreCouplingConstants L,
       C.EventuallyForallTubeSettings fun _ S ↦ ∀ (𝔇 : RunData S.cubeSystem G)
@@ -256,7 +256,8 @@ theorem MinimiserConstants.IsWilsonTailConstants.exists_eventually_hasWilsonTail
         𝔇.c.HasOperationNumbers M₀ aStar → 𝔇.s = b.smallness S.cubeSystem.M →
         S.HasChainNumbers 𝔇 Kd Kc c₀ A c a C₁ →
         S.HasWilsonTailCentreTerms 𝔇 Kd Kc B₃ Cϑ Cp Cα C₀ α₁ b.c₉ b.B₈ ν ϑ₁ aᵥ CR BΛ c Kα →
-          S.HasWilsonTailPairTerms 𝔇 Kd B₃ Cϑ Cp Cα C₀ b.c₉ b.B₈ ν C₂₄ C₃ ϑ₁ aᵥ c' CR BΛ c Kα := by
+          S.HasWilsonTailPairTerms 𝔇 Kd B₃ Cϑ Cp Cα C₀ b.c₉ b.B₈ ν C₂₄ C₃ K₁ ϑ₁ aᵥ c' CR BΛ c
+            Kα := by
   obtain ⟨c', hc', H⟩ := h aStar ha ha₀
   refine ⟨c', hc', fun C ↦ ?_⟩
   by_cases hex : ∃ γ₁, C.IsSmallCoupling γ₁
@@ -280,10 +281,10 @@ theorem MinimiserConstants.IsWilsonTailConstants.exists_eventually_hasWilsonTail
       ref_k_le_gamma := (S.isAdmissible_parameterSystem hx).ref_k_le_gamma.trans hγle.2 }
   have hnumS := hN.isStageNumbers x hx (n + 1) hn
   have haS : (𝔇.op (n + 1)).aStar = aStar := (hop _).2
-  have H' : 𝔇.c.minimiser.IsWilsonTailBound 𝔇.c.hr hG Kd 𝔇.c.eMc ν b.c₉ b.B₈ C₂₄ C₃ ϑ₁ aᵥ aStar c'
-      (C.toParameterConstants γ₁ hγ₁).admissibleConstants (L ^ C.m) γ₀ :=
+  have H' : 𝔇.c.minimiser.IsWilsonTailBound 𝔇.c.hr hG Kd 𝔇.c.eMc ν b.c₉ b.B₈ C₂₄ C₃ K₁ ϑ₁ aᵥ
+      aStar c' (C.toParameterConstants γ₁ hγ₁).admissibleConstants (L ^ C.m) γ₀ :=
     @RunData.HasPreCouplingNumbers.transport _ _ _ _ _ _ _ _ _ _ hnum
-      (fun _ hr K eMc _ ↦ K.IsWilsonTailBound hr hG Kd eMc ν b.c₉ b.B₈ C₂₄ C₃ ϑ₁ aᵥ aStar c'
+      (fun _ hr K eMc _ ↦ K.IsWilsonTailBound hr hG Kd eMc ν b.c₉ b.B₈ C₂₄ C₃ K₁ ϑ₁ aᵥ aStar c'
         (C.toParameterConstants γ₁ hγ₁).admissibleConstants (L ^ C.m) γ₀) hr @H
   rw [haS]
   exact H' hadm rfl ((S.tube.ref_le_gamma _).trans hγle.1) hnumS.minimiserSetting
@@ -310,8 +311,8 @@ theorem MinimiserConstants.BoxConstants.HasWilsonTailCentreRuns.exists_hasWilson
     {Kc : CriticalExpansionNumbers} {c₀ A c a C₂₄ C₀ C₁ CR : ℝ} {BΛ : ℝ → ℝ} {aᵥ Kα : ℝ}
     (h : b.HasWilsonTailCentreRuns e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ CR BΛ aᵥ Kα)
     {ν : FlowNumbers} (hν₀ : ν.a₀v = K.a₀v) (hν₁ : ν.a₁v = K.a₁v) (hνr : ν.radius ≤ Kd.Cd * c)
-    (hνb : ν.bound = Kd.B₆) (hβ : -1 < ν.βd) (hβ₁ : ν.βd < 1) {C₂₄' C₃ ϑ₁ c₀' : ℝ} (hϑ₁ : 0 < ϑ₁)
-    (hc₀' : 0 < c₀') (H : K.IsWilsonTailConstants hr hG Kd eMc ν b.c₉ b.B₈ C₂₄' C₃ ϑ₁ aᵥ c₀') :
+    (hνb : ν.bound = Kd.B₆) (hβ : -1 < ν.βd) (hβ₁ : ν.βd < 1) {C₂₄' C₃ K₁ ϑ₁ c₀' : ℝ} (hϑ₁ : 0 < ϑ₁)
+    (hc₀' : 0 < c₀') (H : K.IsWilsonTailConstants hr hG Kd eMc ν b.c₉ b.B₈ C₂₄' C₃ K₁ ϑ₁ aᵥ c₀') :
     ∃ aCirc > 0, PreCouplingConstants.ExistsChoice (L := L) G e eM₂ eMc Q fun C ↦
       ∀ aStar : ℝ, 0 < aStar → aStar ≤ aCirc →
         b.HasWilsonTailRuns C Q.O Kd Kc c₀ A c a C₂₄ C₀ C₁ aStar ∧ ∃ c' > (0 : ℝ), ∀ M₀ : ℝ,
@@ -323,7 +324,7 @@ theorem MinimiserConstants.BoxConstants.HasWilsonTailCentreRuns.exists_hasWilson
           𝔇.s = b.smallness S.cubeSystem.M → S.HasChainNumbers 𝔇 Kd Kc c₀ A c a C₁ →
           S.HasThirdLinkBounds 𝔇 Kd B₃ Cϑ Cp Cα C₀ (fun n ↦ C₁ * (𝔇.op n).aStar) →
           S.HasChainRegularTerms 𝔇 Kd B₃ Cϑ Cp Cα C₀ →
-            S.HasWilsonTailPairTerms 𝔇 Kd B₃ Cϑ Cp Cα C₀ b.c₉ b.B₈ ν C₂₄' C₃ ϑ₁ aᵥ c' CR BΛ c
+            S.HasWilsonTailPairTerms 𝔇 Kd B₃ Cϑ Cp Cα C₀ b.c₉ b.B₈ ν C₂₄' C₃ K₁ ϑ₁ aᵥ c' CR BΛ c
               Kα := by
   obtain ⟨aCirc, ha, h⟩ := h
   refine ⟨min aCirc (c₀' / 2), by positivity, h.mono fun C _ _ h aStar haS ha' ↦ ?_⟩

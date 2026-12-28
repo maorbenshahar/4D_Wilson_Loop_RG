@@ -62,7 +62,10 @@ variable {N : ℕ}
 
 namespace SecondEntryForms
 
-/-- **Forms continued by `0` off the sites of `X`.** -/
+/-- **Forms continued by `0` off the sites of `X`** (Core, proof of `lem:cut-source-size`).
+Here the base site determines the restriction of all three forms. In `restrictK` the four
+corners determine the restriction of `K`, while `ψ` and `p` stay unchanged. The operation
+`restrictCells` also restricts `ψ` to the sites of `X` and leaves `p` unchanged. -/
 def restrictSites {m : ℕ} (F : SecondEntryForms N m) (X : Finset (Site m)) : SecondEntryForms N m :=
   ⟨fun μ ν x ↦ if x ∈ X then F.K μ ν x else 0, fun x ↦ if x ∈ X then F.ψ x else 0,
     fun μ x ↦ if x ∈ X then F.p μ x else 0⟩
@@ -198,7 +201,8 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
   {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {X Y : Finset (C.pi n ℓ.ord_le).Idx}
 
 /-- **Five layers of cubes of `𝗋_n` at least separate `W_h^{∼3}` from the complement of `X^{∼-2}`**
-(Core `lem:reduced-regions`): `W_h^{∼3}` lies in `W_{n-1}^{∼3}`, and `W_{n-1}^{∼8}` in `X^{∼-2}`. -/
+(Core, `eq:old-component`, `lem:reduced-regions`). The set `W_h^{∼3}` lies in `W_{n-1}^{∼3}`,
+and `W_{n-1}^{∼8}` lies in `X^{∼-2}`. -/
 theorem IsSmallOld.distGE_oldNbhd_three_compl (hX : ℓ.IsSmallOld P X) :
     DistGE (5 * (C.M * C.R n * C.L ^ n)) (ℓ.oldNbhd X (P.oldOrder n) 3)
       (ℓ.componentInterior X 2)ᶜ := by
