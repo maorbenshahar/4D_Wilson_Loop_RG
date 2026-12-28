@@ -303,6 +303,7 @@ public import CoreLean.WilsonLoop.Core.WilsonLocalComplexReal
 public import CoreLean.WilsonLoop.Core.WilsonLocalComplexStationary
 public import CoreLean.WilsonLoop.Core.WilsonPartMoves
 public import CoreLean.WilsonLoop.Core.WilsonPartNear
+public import CoreLean.WilsonLoop.Core.WilsonPartSmall
 public import CoreLean.WilsonLoop.Core.WilsonPartUpperBound
 public import CoreLean.WilsonLoop.Core.WilsonTail
 public import CoreLean.WilsonLoop.Core.WilsonTailAgree

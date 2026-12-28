@@ -296,6 +296,7 @@ theorem componentAttachments : True := by
   have _ := @eventually_exists_re_localWilsonPartInner_le
   -- the bound of the Wilson part of a component at a real pair
   have _ := @HasSupportMovedMinimiser.exists_re_wilsonPart_le
+  have _ := @eventually_exists_re_wilsonPart_le_of_isLayerPairOver
   -- lem:wilson-tail at a real pair, for the local part with the inner coupling and with a bound
   -- uniform in `n`, for prop:lumped-real; and for the local part with the coupling of the label
   have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds
