@@ -1670,6 +1670,7 @@ public import CoreLean.WilsonLoop.Core.NearTrivialOpen
 public import CoreLean.WilsonLoop.Core.NestedDirichletLifts
 public import CoreLean.WilsonLoop.Core.NestedDirichletLinearising
 public import CoreLean.WilsonLoop.Core.NestedDirichletOperators
+public import CoreLean.WilsonLoop.Core.NestedDirichletSolutions
 public import CoreLean.WilsonLoop.Core.NestedMinimisers
 public import CoreLean.WilsonLoop.Core.NestedScalarProjection
 public import CoreLean.WilsonLoop.Core.NewDataConstant

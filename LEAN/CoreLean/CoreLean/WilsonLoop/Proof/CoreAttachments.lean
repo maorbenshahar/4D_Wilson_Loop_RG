@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.NestedDirichletLinearising
+public import CoreLean.WilsonLoop.Core.NestedDirichletSolutions
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
 
 /-!
@@ -448,6 +448,8 @@ theorem coreAttachments : True := by
   have _ := @RetainedVariational.retainedSupportedTripleOperators_eq_of_subset
   -- lem:nested-dirichlet (iii) compares the linearising step and the gradient on the support.
   have _ := @RetainedVariational.retainedSupportedTripleOperators_linearising_of_subset
+  -- lem:nested-dirichlet (iv) gives the common background field for lem:term-pieces (i).
+  have _ := @RetainedVariational.tripleSolCan_current_eq_of_subset
   -- prop:chain-identities (i), (ii): the background field `𝓗` of def:background-field on the
   -- supports `𝒴 ∩ W` and `W⁺ ∪ 𝒵` (thm:background-field with thm:support), with upstream's
   -- supported background as one, pinned on the polydisc by the uniqueness of thm:critical(ii),
