@@ -4,7 +4,7 @@ public import CoreLean.WilsonLoop.Core.BaseSmooth
 public import CoreLean.WilsonLoop.Core.FrameBase
 public import CoreLean.WilsonLoop.Core.FrameBaseGauge
 public import CoreLean.WilsonLoop.Core.LayerBase
-public import CoreLean.WilsonLoop.Core.LayerWeightedData
+public import CoreLean.WilsonLoop.Core.LayerRepresentativeBase
 public import CoreLean.WilsonLoop.Core.ReferenceBases
 public import CoreLean.WilsonLoop.Core.RegularRepresentative
 public import CoreLean.WilsonLoop.Core.FinerSmoothAction
@@ -464,6 +464,8 @@ theorem coreAttachments : True := by
   -- property holds in the regime of thm:minimiser.
   have _ := @DomainSeq.HasBackgroundDecay.comparisonFieldSize_backgroundForm_le
   have _ := @MinimiserConstants.eventually_hasSupportFieldDecay
+  -- "The three conditions of a base" and "The transformation" of its proof, in one setting.
+  have _ := @MinimiserConstants.exists_hasLayerBases
   -- lem:reference-field(ii): the moved minimisers `e^{ia₀𝓗(𝔟_B)}U` are bases, the input
   -- `HasReferenceBases` of the two lemmas above.
   have _ := @MinimiserConstants.exists_hasReferenceBases
