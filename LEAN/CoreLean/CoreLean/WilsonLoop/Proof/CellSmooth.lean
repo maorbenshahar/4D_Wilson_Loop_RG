@@ -371,14 +371,14 @@ theorem hasNearCellComparison (hsimple : G.IsSimple) {L : ℕ}
   have _ := @IsSmoothPairRep.norm_cellAffine_le
   have _ := @IsSmoothPairRep.cellAffine_remainder
   have _ := @exists_cellGauge_eq
-  have _ := @RegularFamily.IsRegular.norm_pairTerm_sub_affine_le.{0}
+  have _ := @RegularFamily.IsRegular.norm_pairTerm_sub_affine_le (V := ℂ × ℂ × ℂ)
   have _ := @RegularFamily.IsRegular.iteratedDeriv_affine_eq
   have _ := @cell_cross_terms_le
   have _ := @cell_omitted_factor_le
   have _ := @IsSmoothPairRep.exists_real_cellCurvatures
   have _ := @CubeGrid.weightedAction_cellBox_gauge
   have _ := @exists_mem_pairSpace_line
-  have _ := @RegularFamily.IsRegular.norm_sub_quadratic_le.{0}
+  have _ (ι : Type) := @RegularFamily.IsRegular.norm_sub_quadratic_le (ι := ι)
   sorry
 
 /-- Sum the errors of Core `lem:cell-smooth` over the domains and the points, and apply
@@ -474,7 +474,11 @@ The gauged pair lies in the space on every domain in `Q_*` and gives the origina
 whenever the original restriction also lies in the space. With the coefficient of this
 family the near sum is at most `C'_D(β') E₀ M⁸ h^(4+β')` in norm. The construction-wide
 lower bound on the reference length is the standing assumption of `sec:regular-values`.
-The extra bound at scale `j + 1 + m` does not require this scale to be at most `k`. -/
+The extra bound at scale `j + 1 + m` does not require this scale to be at most `k`.
+
+`hasNearCellComparison` handles the linear gauge, Taylor expansion and comparison
+with the affine energies. The proof here applies `exists_norm_nearCellSum_le_of_comparison`
+for membership, equality of readings, the two sums and the use of `lem:cell-energy`. -/
 theorem exists_norm_nearCellSum_le (hsimple : G.IsSimple) {L : ℕ}
     (hL : 49 ≤ L) {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) {βd : ℝ}
     (hβd : βd ≤ P₀.βb) (Br : ℝ) (mc eM : ℕ) {α₀ α₁ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
