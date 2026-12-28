@@ -107,7 +107,7 @@ theorem PairFrame.ofPairGauge_current [NeZero N] {m : ℕ} [NeZero m] {G : Gauge
 
 /-- **The conditions of `prop:parameter-field` do not read the transformation of the frame** (Core
 `prop:parameter-field`): they are on the quadruple `(W, K, ψ, p)`. -/
-theorem DomainSeq.IsCubeFieldDefined.isCubeFieldDefined_update_gauge [NeZero N]
+theorem DomainSeq.IsCubeFieldDefined.update_gauge [NeZero N]
     {G : GaugeGroup N} {hG : G.LieInput}
     {C : CubeSystem} {e R n : ℕ} {he : e ≤ C.mT} [NeZero R] {D : DomainSeq C.toScales e he R}
     {hn : n ≤ C.k} {κ : ℝ} {E : ParameterFamilies D.toSeqDom hG C.eM n κ}
@@ -116,8 +116,8 @@ theorem DomainSeq.IsCubeFieldDefined.isCubeFieldDefined_update_gauge [NeZero N]
     D.IsCubeFieldDefined E A₀ s { F with gauge := k } B :=
   ⟨h.parameters, h.K_mem, h.ψ_mem, h.p_mem, h.skew, h.adm⟩
 
-/-- **The conditions of `prop:parameter-field` do not read the transformation of the frame** (Core
-`prop:parameter-field`): they are on the quadruple `(W, K, ψ, p)`. -/
+/-- Changing the gauge of the frame preserves the defining conditions of
+`prop:parameter-field` in both directions. -/
 @[simp]
 theorem DomainSeq.isCubeFieldDefined_withGauge [NeZero N] {G : GaugeGroup N} {hG : G.LieInput}
     {C : CubeSystem} {e R n : ℕ} {he : e ≤ C.mT} [NeZero R] {D : DomainSeq C.toScales e he R}
@@ -125,7 +125,7 @@ theorem DomainSeq.isCubeFieldDefined_withGauge [NeZero N] {G : GaugeGroup N} {hG
     {A₀ B : Finset (C.pi n hn).Idx} {s : (C.pi n hn).Idx → ℂ} {F : PairFrame N C.size}
     {k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} :
     D.IsCubeFieldDefined E A₀ s (F.withGauge k) B ↔ D.IsCubeFieldDefined E A₀ s F B :=
-  ⟨fun h ↦ h.isCubeFieldDefined_update_gauge F.gauge, fun h ↦ h.isCubeFieldDefined_update_gauge k⟩
+  ⟨fun h ↦ h.update_gauge F.gauge, fun h ↦ h.update_gauge k⟩
 
 /-- **The frame `(V^{k⁻¹}, 0, 0, J(V^{k⁻¹}); k)` of a regular gauge field with its current satisfies
 the conditions of `prop:parameter-field`** (Core, `lem:argument-admissible`(ii)), for every gauge
