@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ArgumentRotation
 public import CoreLean.WilsonLoop.Core.PlainChain
+public import CoreLean.WilsonLoop.Core.WilsonPartComplexSmall
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 
@@ -293,6 +294,23 @@ theorem componentAttachments : True := by
   have _ := @responseRemainder_hessian_cut
   have _ := @responseRemainder_two_cut
   have _ := @RsD_Gp_cut
+  -- the action along the stages of the label at a real pair (step (1) of the local part of
+  -- prop:lumped-real)
+  have _ := @HasSupportMovedMinimiser.exists_action_realLabelConfig_le
+  -- two minimal configurations near the complement of a component, for a general weight and depth
+  -- (step (5) of the local part of prop:lumped-real)
+  have _ := @MinimiserConstants.exists_norm_shell_sub_le
+  have _ := @HasSupportMovedMinimiser.exists_norm_outerAction_sub_le
+  -- the actions of the old region with the number ω' (steps (2) and (6)), and the inequality of the
+  -- local part from the six steps
+  have _ := @HasSupportMovedMinimiser.exists_norm_oldRegionAction_sub_le
+  have _ := @Label.IsSmallOld.re_localWilsonPartInner_le
+  -- the bound of the local part at a real pair, with all the numbers supplied for small couplings
+  have _ := @HasSupportMovedMinimiser.exists_re_localWilsonPartInner_le
+  have _ := @eventually_exists_re_localWilsonPartInner_le
+  -- the bound of the Wilson part of a component at a real pair
+  have _ := @HasSupportMovedMinimiser.exists_re_wilsonPart_le
+  have _ := @eventually_exists_re_wilsonPart_le_of_isLayerPairOver
   -- lem:wilson-tail at a real pair, for the local part with the inner coupling and with a bound
   -- uniform in `n`, for prop:lumped-real; and for the local part with the coupling of the label
   have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds
@@ -432,9 +450,11 @@ theorem componentAttachments : True := by
   have _ := @AdmissibleConstants.exists_wilsonTermsBound_le
   -- the bound (P2) of its proof, which the proof here does not use
   have _ := @norm_fderiv_actionTerm_expMul_le_of_small
-  -- prop:wilson-local-complex, for prop:component-integral-complex, and the size of its bound `η_c`
-  have _ := @HasSupportMovedMinimiser.exists_norm_localWilsonFamily_sub_le
-  have _ := @AdmissibleConstants.exists_wilsonComplexBound_le
+  -- prop:component-integral-complex(i), the change of the Wilson part from the real point
+  -- by prop:wilson-local-complex and lem:wilson-tail-complex
+  have _ := @eventually_exists_norm_wilsonPart_sub_le
+  -- and the bound on the real part at the complex pair, using prop:lumped-real
+  have _ := @eventually_exists_re_wilsonPart_le_of_isWilsonPairOver
   -- lem:wilson-configurations, for the numbers of the construction
   have _ := @MinimiserConstants.eventually_exists_hasSupportMovedMinimiser_isWilsonMoveConstants
   -- the centres of its hypotheses exist
