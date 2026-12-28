@@ -1526,6 +1526,8 @@ public import CoreLean.WilsonLoop.Core.LocalFormulaSymbol
 public import CoreLean.WilsonLoop.Core.LocalHaarBlocks
 public import CoreLean.WilsonLoop.Core.LocalHaarBlocksRest
 public import CoreLean.WilsonLoop.Core.LocalPartInequality
+public import CoreLean.WilsonLoop.Core.LocalPartReal
+public import CoreLean.WilsonLoop.Core.LocalPartSmall
 public import CoreLean.WilsonLoop.Core.LocalQuadraticSum
 public import CoreLean.WilsonLoop.Core.LocalReference
 public import CoreLean.WilsonLoop.Core.LocalRegularTerms

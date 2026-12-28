@@ -291,6 +291,9 @@ theorem componentAttachments : True := by
   -- local part from the six steps
   have _ := @HasSupportMovedMinimiser.exists_norm_oldRegionAction_sub_le
   have _ := @Label.IsSmallOld.re_localWilsonPartInner_le
+  -- the bound of the local part at a real pair, with all the numbers supplied for small couplings
+  have _ := @HasSupportMovedMinimiser.exists_re_localWilsonPartInner_le
+  have _ := @eventually_exists_re_localWilsonPartInner_le
   -- lem:wilson-tail at a real pair, for the local part with the inner coupling and with a bound
   -- uniform in `n`, for prop:lumped-real; and for the local part with the coupling of the label
   have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds
