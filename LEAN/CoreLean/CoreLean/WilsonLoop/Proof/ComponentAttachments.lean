@@ -872,6 +872,11 @@ theorem componentAttachments : True := by
   have _ := @ThirdPairData.exists_isUnitBoundAt_fieldForm
   have _ := @ThirdPairData.isUnitBoundAt_form
   have _ := @hs_plaq_sub_one_le_of_eq_expU
+  -- The field of the frame and the transformation ϖ at a label, from the bounds of the links.
+  have _ := @Label.IsThirdPairInput.gauge_eq_expU
+  have _ := @Label.IsThirdPairInput.isUnitBoundAt_frameForm
+  have _ := @Label.IsThirdPairInput.isUnitBoundAt_boxForm
+  have _ := @Label.IsThirdPairInput.norm_transition_sub_one_le
   -- The transformation k₂ next to 𝒲₂, and the suppositions of the lemma at the trivial pair.
   have _ := @Label.AreSmallOld.secondGauge_eq_secondFrameGauge
   have _ := @Label.exists_isCutSourceData_isSourceFrame_one
