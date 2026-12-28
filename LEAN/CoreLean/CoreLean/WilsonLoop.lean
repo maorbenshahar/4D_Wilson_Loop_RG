@@ -887,6 +887,7 @@ public import CoreLean.WilsonLoop.Core.FieldAverageLocality
 public import CoreLean.WilsonLoop.Core.FieldBallVolume
 public import CoreLean.WilsonLoop.Core.FieldComplexification
 public import CoreLean.WilsonLoop.Core.FieldNearBounds
+public import CoreLean.WilsonLoop.Core.FieldReachedComponents
 public import CoreLean.WilsonLoop.Core.FieldSize
 public import CoreLean.WilsonLoop.Core.Filling
 public import CoreLean.WilsonLoop.Core.FineBlochFamilies

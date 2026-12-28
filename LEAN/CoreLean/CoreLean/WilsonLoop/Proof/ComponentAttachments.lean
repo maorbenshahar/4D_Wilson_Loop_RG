@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.CubeFieldLocality
+public import CoreLean.WilsonLoop.Core.FieldReachedComponents
 public import CoreLean.WilsonLoop.Core.LabelTermSets
 public import CoreLean.WilsonLoop.Core.LeftBehind
 public import CoreLean.WilsonLoop.Core.LeftBehindAssembly
@@ -433,6 +434,14 @@ theorem componentAttachments : True := by
   -- cubes (prop:parameter-field(iv), lem:term-pieces(ii))
   have _ := @DomainSeq.paramCubeField_apply_eq_of_component
   have _ := @DomainSeq.paramCubeSourceField_apply_eq_of_component
+  -- of the components of the parameter cubes it reads those which meet a set `J_X`, off which its
+  -- data vanish (lem:term-pieces(ii))
+  have _ := @DomainSeq.paramCubeField_apply_eq_of_reached
+  have _ := @DomainSeq.paramCubeSourceField_apply_eq_of_reached
+  have _ := @Label.AreSmallOld.firstFieldRows_eq_zero_of_notMem
+  have _ := @Label.AreSmallOld.secondFieldRows_eq_zero_of_notMem
+  have _ := @Label.thirdFieldRows_eq_zero_of_notMem
+  have _ := @Label.AreSmallOld.smoothPairSource_eq_zero_of_notMem
   -- the terms which the components leave behind, assembled from the values of the terms, add up to
   -- the difference of the exponents (def:left-behind, prop:r-local-terms(i))
   have _ := @Label.AreSmallOld.disjoint_bodyCubes
