@@ -893,6 +893,7 @@ public import CoreLean.WilsonLoop.Core.FineDataAverages
 public import CoreLean.WilsonLoop.Core.FineLiftCritical
 public import CoreLean.WilsonLoop.Core.FineMinimiser
 public import CoreLean.WilsonLoop.Core.FineMinimiserCritical
+public import CoreLean.WilsonLoop.Core.FinerBackground
 public import CoreLean.WilsonLoop.Core.FinerCubes
 public import CoreLean.WilsonLoop.Core.FinerField
 public import CoreLean.WilsonLoop.Core.FinerGauge

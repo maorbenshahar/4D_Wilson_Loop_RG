@@ -102,21 +102,47 @@ theorem TrivTerm.bound_nonneg {w₀ : QWeights} {𝔇 : Set (Config N (SequenceA
     (hf : TrivTerm hG X j β w₀ 𝔇 f ϱ) : 0 ≤ ϱ :=
   (norm_nonneg _).trans (hf.bound 0 (by rw [map_zero]; exact one_pos))
 
-/-- **`cor:finer-derivative`**, the first bound, for a family of pairs: if the numbers of the quintuples are at most `t` at
+/-- The two inequalities of Core `eq:finer-derivative-condition` with
+`Λ = C_F L⁶ C_J / ρ₂,j`. We include the zero size for `prop:finer-moves`. -/
+structure FinerScaleCond (S : SeqDom) (j n : ℕ) (δ Λ t : ℝ) : Prop where
+  nonneg : 0 ≤ t
+  le_one : t ≤ 1
+  c₁ : δ * (t / (S.L : ℝ) ^ (n - j)) ≤ 1 / 2048
+  c₂ : 2 * Λ * δ * (t / ((S.L : ℝ) ^ (n - j)) ^ 2) ≤ 1 / 4
+
+omit [NeZero N] in
+/-- Passing from the weight bounds to the four quotients in Core `eq:finer-sigma`. -/
+theorem QWeights.Le.small {w : QWeights} {Λ M σ : ℝ} (hw : w.Le N Λ)
+    (hM : 0 ≤ M) (h : Λ * M ≤ σ) (hσ : 0 < σ) (hσ' : σ ≤ 1 / 4) :
+    w.Small N M σ := by
+  refine ⟨hσ, hσ', ?_, ?_, ?_, ?_⟩
+  · exact le_trans (le_of_eq_of_le (by ring) (mul_le_mul_of_nonneg_right hw.h₁ hM)) h
+  · exact le_trans (le_of_eq_of_le (by ring) (mul_le_mul_of_nonneg_right hw.h₂ hM)) h
+  · exact le_trans (le_of_eq_of_le (by ring) (mul_le_mul_of_nonneg_right hw.h₃ hM)) h
+  · exact le_trans (le_of_eq_of_le (by ring) (mul_le_mul_of_nonneg_right hw.h₄ hM)) h
+
+/-- Core `cor:finer-derivative` at the full threshold. For quintuples of size at most `t` at
 the scale `n`, then `|f(q(w)) - f(1, 0)| ≤ 32ϱ(Λδ_Zt)²L^{-4(n-j)}`. -/
-theorem TrivTerm.family_scale_le (hsimple : G.IsSimple) (hjn : j ≤ n) (hn : n ≤ S.k) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1)
+theorem TrivTerm.family_scale_le_of_size (hsimple : G.IsSimple) (hjn : j ≤ n)
+    (hn : n ≤ S.k)
+    (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1)
     {w₀ : QWeights} {Λ : ℝ} (hw₀ : w₀.Le N Λ)
     {𝔇 : Set (Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))}
     {f : Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) → ℂ} {ϱ : ℝ}
-    (hf : TrivTerm hG X j β w₀ 𝔇 f ϱ) (hg : BoxGeom S X j δ x₀ crd) {t : ℝ} (ht : FinerCond S j n δ Λ t)
-    {ι : Type*} [Fintype ι] {Ω : Set (ι → ℂ)} (ho : IsOpen Ω) (hc : Convex ℝ Ω) (hst : ∀ w ∈ Ω, star w ∈ Ω)
-    {Q : (ι → ℂ) → Quint N (SequenceAverages.N0 S)} (hQa : ∀ w ∈ Ω, AnQuint Q w) (hQl : ∀ w ∈ Ω, (Q w).InLie G)
+    (hf : TrivTerm hG X j β w₀ 𝔇 f ϱ) (hg : BoxGeom S X j δ x₀ crd)
+    {t : ℝ} (ht : FinerScaleCond S j n δ Λ t)
+    {ι : Type*} [Fintype ι] {Ω : Set (ι → ℂ)} (ho : IsOpen Ω) (hc : Convex ℝ Ω)
+    (hst : ∀ w ∈ Ω, star w ∈ Ω)
+    {Q : (ι → ℂ) → Quint N (SequenceAverages.N0 S)} (hQa : ∀ w ∈ Ω, AnQuint Q w)
+    (hQl : ∀ w ∈ Ω, (Q w).InLie G)
     (hQn : ∀ w ∈ Ω, (Q w).Num X n β t t)
     (hQr : ∀ w ∈ Ω, star w = w → ∀ ν, (Q w).A ν x₀ ∈ G.lie ∧ (Q w).B ν x₀ ∈ G.lie)
     {q : (ι → ℂ) → Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)}
-    (hqa : AnalyticOnNhd ℂ (fun w => f (q w)) Ω) (hqr : ∀ w ∈ Ω, star w = w → q w ∈ 𝔇 ∧ IsRealPair G (q w))
+    (hqa : AnalyticOnNhd ℂ (fun w => f (q w)) Ω)
+    (hqr : ∀ w ∈ Ω, star w = w → q w ∈ 𝔇 ∧ IsRealPair G (q w))
     {v : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hv : ∀ x, v x ∈ G.carrier)
-    (hq1 : ∀ w ∈ Ω, star w = w → ∀ μ, ∀ x ∈ bondsOf (fineSet S X) μ, (Q w).cfg (aC S) μ x = (q w).1.gauge v μ x)
+    (hq1 : ∀ w ∈ Ω, star w = w → ∀ μ, ∀ x ∈ bondsOf (fineSet S X) μ,
+      (Q w).cfg (aC S) μ x = (q w).1.gauge v μ x)
     (hq2 : ∀ w ∈ Ω, star w = w → ∀ μ x, IsInteriorBond S (fineSet S X) μ x →
       (Q w).second (aC S) hG μ x = Ad (v x) ((q w).2 μ x)) {w : ι → ℂ} (hw : w ∈ Ω) :
     ‖f (q w) - f (1, 0)‖ ≤ 32 * ϱ * (Λ * δ * t) ^ 2 / ((S.L : ℝ) ^ (n - j)) ^ 4 := by
@@ -124,11 +150,11 @@ theorem TrivTerm.family_scale_le (hsimple : G.IsSimple) (hjn : j ≤ n) (hn : n 
   set l : ℝ := (S.L : ℝ) ^ (n - j) with hl
   have hl1 : (1 : ℝ) ≤ l := one_le_pow₀ hL1
   have hl0 : (0 : ℝ) < l := zero_lt_one.trans_le hl1
-  have ht0 := ht.pos
+  have ht0 := ht.nonneg
   have hδ0 : 0 < δ := zero_lt_one.trans_le hg.one_le
   have hΛ := hw₀.pos
-  have hs : SmallNum δ (t / l) (t / l ^ 2) := by
-    refine ⟨by positivity, div_le_div_of_nonneg_left ht0.le hl0 ?_, ht.c₁⟩
+  have hs : FinerSize δ (t / l) (t / l ^ 2) := by
+    refine ⟨by positivity, div_le_div_of_nonneg_left ht0 hl0 ?_, ht.c₁⟩
     rw [sq]; exact le_mul_of_one_le_left hl0.le hl1
   set M := δ * (t / l ^ 2 + (t / l) ^ 2) with hM
   have hM0 : 0 ≤ M := by positivity
@@ -136,20 +162,51 @@ theorem TrivTerm.family_scale_le (hsimple : G.IsSimple) (hjn : j ≤ n) (hn : n 
     refine mul_le_mul_of_nonneg_left ?_ hδ0.le
     have h1 : (t / l) ^ 2 ≤ t / l ^ 2 := by
       rw [div_pow]
-      exact div_le_div_of_nonneg_right (by rw [sq]; exact mul_le_of_le_one_left ht0.le ht.le_one) (by positivity)
+      exact div_le_div_of_nonneg_right (by rw [sq]; exact mul_le_of_le_one_left ht0 ht.le_one)
+        (by positivity)
     linarith only [h1]
   set σ := 2 * Λ * δ * (t / l ^ 2) with hσ
   have hΛM : Λ * M ≤ σ := (mul_le_mul_of_nonneg_left hMle hΛ.le).trans_eq (by rw [hσ]; ring)
-  have hsm : w₀.Small N M σ := by
-    refine ⟨by positivity, ht.c₂, ?_, ?_, ?_, ?_⟩
-    · exact le_trans (le_of_eq_of_le (by ring) (mul_le_mul_of_nonneg_right hw₀.h₁ hM0)) hΛM
-    · exact le_trans (le_of_eq_of_le (by ring) (mul_le_mul_of_nonneg_right hw₀.h₂ hM0)) hΛM
-    · exact le_trans (le_of_eq_of_le (by ring) (mul_le_mul_of_nonneg_right hw₀.h₃ hM0)) hΛM
-    · exact le_trans (le_of_eq_of_le (by ring) (mul_le_mul_of_nonneg_right hw₀.h₄ hM0)) hΛM
-  have h := hf.family_norm_sub_le hsimple (hjn.trans hn) hβ0 hβ1 hg hs hsm ho hc hst hQa hQl
-    (fun w hw => (hQn w hw).scale hjn hβ0 ht0.le) hQr hqa hqr hv hq1 hq2 hw
-  refine h.trans_eq ?_
-  rw [hσ]; field_simp; ring
+  -- Approximate the radius from above to include a vanishing move.
+  have hσ0 : 0 ≤ σ := by positivity
+  have hlim : Tendsto (fun ε : ℝ => 8 * ϱ * max σ ε ^ 2) (𝓝[>] 0) (𝓝 (8 * ϱ * σ ^ 2)) := by
+    simpa only [max_eq_left hσ0] using
+      (show Continuous (fun ε : ℝ => 8 * ϱ * max σ ε ^ 2) by fun_prop).continuousWithinAt
+        (s := Ioi 0) (x := 0) |>.tendsto
+  refine le_trans (ge_of_tendsto hlim ?_) ?_
+  · filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < 1 / 4 by norm_num)] with ε hε
+    have hsm := hw₀.small hM0 (hΛM.trans (le_max_left σ ε))
+      (hε.1.trans_le (le_max_right σ ε)) (max_le ht.c₂ hε.2.le)
+    exact hf.family_norm_sub_le_of_size hsimple (hjn.trans hn) hβ0 hβ1 hg hs hsm ho hc hst
+      hQa hQl (fun w hw => (hQn w hw).scale hjn hβ0 ht0) hQr hqa hqr hv hq1 hq2 hw
+  · exact le_of_eq (by rw [hσ]; field_simp; ring)
+
+/-- Core `cor:finer-derivative`, the first bound under `FinerCond`. -/
+theorem TrivTerm.family_scale_le (hsimple : G.IsSimple) (hjn : j ≤ n) (hn : n ≤ S.k)
+    (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1)
+    {w₀ : QWeights} {Λ : ℝ} (hw₀ : w₀.Le N Λ)
+    {𝔇 : Set (Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))}
+    {f : Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) → ℂ} {ϱ : ℝ}
+    (hf : TrivTerm hG X j β w₀ 𝔇 f ϱ) (hg : BoxGeom S X j δ x₀ crd)
+    {t : ℝ} (ht : FinerCond S j n δ Λ t)
+    {ι : Type*} [Fintype ι] {Ω : Set (ι → ℂ)} (ho : IsOpen Ω) (hc : Convex ℝ Ω)
+    (hst : ∀ w ∈ Ω, star w ∈ Ω)
+    {Q : (ι → ℂ) → Quint N (SequenceAverages.N0 S)} (hQa : ∀ w ∈ Ω, AnQuint Q w)
+    (hQl : ∀ w ∈ Ω, (Q w).InLie G)
+    (hQn : ∀ w ∈ Ω, (Q w).Num X n β t t)
+    (hQr : ∀ w ∈ Ω, star w = w → ∀ ν, (Q w).A ν x₀ ∈ G.lie ∧ (Q w).B ν x₀ ∈ G.lie)
+    {q : (ι → ℂ) → Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)}
+    (hqa : AnalyticOnNhd ℂ (fun w => f (q w)) Ω)
+    (hqr : ∀ w ∈ Ω, star w = w → q w ∈ 𝔇 ∧ IsRealPair G (q w))
+    {v : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hv : ∀ x, v x ∈ G.carrier)
+    (hq1 : ∀ w ∈ Ω, star w = w → ∀ μ, ∀ x ∈ bondsOf (fineSet S X) μ,
+      (Q w).cfg (aC S) μ x = (q w).1.gauge v μ x)
+    (hq2 : ∀ w ∈ Ω, star w = w → ∀ μ x, IsInteriorBond S (fineSet S X) μ x →
+      (Q w).second (aC S) hG μ x = Ad (v x) ((q w).2 μ x)) {w : ι → ℂ} (hw : w ∈ Ω) :
+    ‖f (q w) - f (1, 0)‖ ≤ 32 * ϱ * (Λ * δ * t) ^ 2 / ((S.L : ℝ) ^ (n - j)) ^ 4 :=
+  hf.family_scale_le_of_size hsimple hjn hn hβ0 hβ1 hw₀ hg
+    ⟨ht.pos.le, ht.le_one, ht.c₁.trans (by norm_num), ht.c₂⟩
+    ho hc hst hQa hQl hQn hQr hqa hqr hv hq1 hq2 hw
 
 /-! ### The moved background -/
 
