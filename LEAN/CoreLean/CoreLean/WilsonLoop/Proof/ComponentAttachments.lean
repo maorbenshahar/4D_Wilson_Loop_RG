@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ArgumentRotation
+public import CoreLean.WilsonLoop.Core.PlainChain
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 
@@ -691,6 +693,24 @@ theorem componentAttachments : True := by
   -- The suppositions (b), (c) of the lemma from lem:second-pair-frame.
   have _ := @Label.AreSmallOld.isGField_surfaceField
   have _ := @Label.AreSmallOld.IsSecondPairFrame.isCutSourceData
+  -- The plain chain (def:plain-chain): its three configurations at the new background are the
+  -- restrictions of `U_n`, which with `1` is a frame of each; its first configuration against c₃.
+  have _ := @Label.RChoice.ChainHyp.exists_isPlainChainOf_newBackground
+  have _ := @Label.AreSmallOld.IsPlainChainOf.isFrame
+  have _ := @Label.AreSmallOld.firstConfig_eq_plainFirst
+  -- The third configuration in the gauge of its argument (lem:argument-gauge): ĉ₁ = W₁^{r̂}, the
+  -- values and holomorphy of u for (i), the axial case (iii) and covariance on charts for (iv).
+  have _ := @DomainSeq.argumentConfig_gauge_right
+  have _ := @DomainSeq.argumentGauge_mem
+  have _ := @DomainSeq.analyticAt_argumentGauge.{0}
+  have _ := @DomainSeq.axialOnBlock_gauge_argumentGauge
+  have _ := @DomainSeq.argumentConfig_eq_of_axialOnBlock
+  have _ := @DomainSeq.argumentConfig_gauge
+  -- The estimate of r̂ in (i), (ii), its hypotheses at the data without sources, and the last step
+  -- of lem:component-rotation.
+  have _ := @DomainSeq.exists_anchorBound_argumentRotation
+  have _ := @DomainSeq.isFrameNearArgument_of_axialOnBlock
+  have _ := @adBound_list_prod_of_room
   trivial
 
 end CoreLean.WilsonLoop
