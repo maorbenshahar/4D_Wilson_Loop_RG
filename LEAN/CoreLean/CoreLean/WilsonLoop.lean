@@ -1030,6 +1030,7 @@ public import CoreLean.WilsonLoop.Core.JacobianTerm
 public import CoreLean.WilsonLoop.Core.JacobianTermBridge
 public import CoreLean.WilsonLoop.Core.JacobianTermHolomorphy
 public import CoreLean.WilsonLoop.Core.JoinPlaquettes
+public import CoreLean.WilsonLoop.Core.JoinPlaquettesBlock
 public import CoreLean.WilsonLoop.Core.JoinSequence
 public import CoreLean.WilsonLoop.Core.JoinSequenceBonds
 public import CoreLean.WilsonLoop.Core.JoinSequenceData
