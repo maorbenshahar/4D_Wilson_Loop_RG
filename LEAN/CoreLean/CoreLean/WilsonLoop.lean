@@ -2752,6 +2752,7 @@ public import CoreLean.WilsonLoop.FixedVolumeGap.Sparse
 public import CoreLean.WilsonLoop.FixedVolumeGap.Spectrum
 public import CoreLean.WilsonLoop.FixedVolumeGap.Statement
 public import CoreLean.WilsonLoop.FixedVolumeGap.Torus
+public import CoreLean.WilsonLoop.FixedVolumeGap.TorusReflection
 public import CoreLean.WilsonLoop.FixedVolumeGap.Transfer
 public import CoreLean.WilsonLoop.FixedVolumeGap.TransferPower
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.Fin
