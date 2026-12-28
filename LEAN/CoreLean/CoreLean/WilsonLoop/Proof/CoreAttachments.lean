@@ -8,7 +8,9 @@ public import CoreLean.WilsonLoop.Core.FinerSmoothAction
 public import CoreLean.WilsonLoop.Core.FinerSmoothPair
 public import CoreLean.WilsonLoop.Core.FinerMoves
 public import CoreLean.WilsonLoop.Core.SecondFamilySum
+public import CoreLean.WilsonLoop.Core.CellTermBound
 public import CoreLean.WilsonLoop.Core.CellTermSum
+public import CoreLean.WilsonLoop.Proof.CellTermSmooth
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
 
 /-!
@@ -626,6 +628,11 @@ theorem coreAttachments : True := by
   -- The cell terms of prop:lower-scale-chain: the cells of a layer and the sum over the scales.
   have _ := @Label.card_cells_layer_mul
   have _ := @Label.CellTermBound.sum_cells_le
+  -- Its crude bound for one cell, and the cells far from `Λ_j`.
+  have _ := @TermAction.norm_termAt_cell_le.{0}
+  have _ := @TermAction.termAt_cell_eq_zero.{0}
+  -- lem:cell-smooth for the term of a deep cell, at any pair of its domains.
+  have _ := @exists_norm_termAt_cell_le.{0}
   -- the chain at a pair, the component integral and the real points of the pairs
   have _ := componentAttachments
   trivial

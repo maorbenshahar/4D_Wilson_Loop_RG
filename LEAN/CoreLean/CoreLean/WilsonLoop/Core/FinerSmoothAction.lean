@@ -155,7 +155,7 @@ theorem norm_counterterm_le (H : IsSmoothPairRep j β h t β' q u A F)
   have ha := norm_weightedAction_mul_hat_le (c := S.cells j hj) (z := z)
     (U := expMul (S.spacing 0) A 1) hφ hε₁ (fun x hx μ ν hμν ↦ by
       rw [S.cells_side, Nat.cast_pow]
-      exact hpl μ ν x (hQ x hx μ ν hμν))
+      exact hpl μ ν x (hw x hx μ ν hμν))
   refine (mul_le_mul_of_nonneg_left (ha.trans
     (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hε hε₂ 2) (by norm_num)))
     (norm_nonneg c)).trans_eq ?_
