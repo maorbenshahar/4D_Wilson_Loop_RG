@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.AnchorReaction
 public import CoreLean.WilsonLoop.Core.AverageChainRule
 public import CoreLean.WilsonLoop.Core.AverageTranslates
 public import CoreLean.WilsonLoop.Core.AxialTransformUnique

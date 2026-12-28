@@ -883,6 +883,11 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.unitDecaysFrom_secondSetting
   have _ := @Label.AreSmallOld.unitDecaysFrom_thirdSetting
   have _ := @Label.AreSmallOld.chainSource_le_moveSource_add
+  -- lem:anchor-reaction, the first statement, from the two parts of lem:kept-anchors and the
+  -- profile of the layers (lem:move-sources(i)).
+  have _ := @DomainSeq.exp_mul_le_of_profile
+  have _ := @Label.AreSmallOld.nearChainSource_le_of_anchorMove
+  have _ := @Label.AreSmallOld.anchorBound_of_anchorMove
   trivial
 
 end CoreLean.WilsonLoop
