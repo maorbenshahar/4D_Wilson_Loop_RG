@@ -492,6 +492,15 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.thirdCentresAgree_of_isRegularCentre
   have _ := @Label.RChoice.IsNewBackgroundCentre.field₃_apply_of_notMem
   have _ := @Label.RChoice.IsNewBackgroundCentre.field₂_apply_of_notMem
+  -- the fields of the chain on the torus at the parameters one are critical solutions
+  -- (prop:parameter-field(i), lem:term-pieces(i))
+  have _ := @DomainSeq.paramCubeField_one
+  -- there, at real data on a support, they are the background fields of the supports, by the
+  -- uniqueness of thm:critical(ii) on the torus (lem:nested-dirichlet, lem:term-pieces(i))
+  have _ := @RetainedVariational.LandauCriticalFieldOn.of_rows_eq_zero
+  have _ := @exists_uniqueCriticalBall
+  have _ := @DomainSeq.paramCubeField_one_eq_complexAxialForm
+  have _ := @DomainSeq.IsCriticalAtOnes.paramCubeField_eq_complexAxialForm
   have _ := @Label.AreSmallOld.firstFieldRows_eq_zero_of_notMem
   have _ := @Label.AreSmallOld.secondFieldRows_eq_zero_of_notMem
   have _ := @Label.thirdFieldRows_eq_zero_of_notMem

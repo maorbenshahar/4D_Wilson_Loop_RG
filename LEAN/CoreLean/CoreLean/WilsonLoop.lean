@@ -3377,6 +3377,7 @@ public import CoreLean.WilsonLoop.Core.SupportFieldCast
 public import CoreLean.WilsonLoop.Core.SupportFieldDecay
 public import CoreLean.WilsonLoop.Core.SupportFieldRestrict
 public import CoreLean.WilsonLoop.Core.SupportFieldSymm
+public import CoreLean.WilsonLoop.Core.SupportFormOnTorus
 public import CoreLean.WilsonLoop.Core.SupportGlue
 public import CoreLean.WilsonLoop.Core.SupportInner
 public import CoreLean.WilsonLoop.Core.SupportInnerDomain
