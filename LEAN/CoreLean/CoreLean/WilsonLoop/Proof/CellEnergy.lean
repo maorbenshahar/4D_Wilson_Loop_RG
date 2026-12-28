@@ -60,13 +60,17 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
 * **What the constants depend on**: the group, `L`, the numbers of the spaces of pairs, the block
   size `M`, `α₀`, `α₁`, `κ` and the number `K₉` of the coefficients with a reference length; not on
   the torus, the scale, the family, `E₀`, `β_j` or `ℓ_r`.  They do not depend on the numbers of
-  `thm:minimiser` in `c` either: these enter through the germ of the minimal configurations at the
-  trivial data only, which is the same for all of them (`eventuallyEq_torusMovedMinimiser`,
-  `DensityConstants.eventuallyEq_familyTotal`).
+  `thm:minimiser` in `c` either: these enter through the coefficient `β(𝐄)` and the hypothesis on
+  the covariance only, that is through the germ of the minimal configurations at the trivial data,
+  and the germ and the coefficient are the same for all of them
+  (`DensityConstants.eventuallyEq_familyTotal`, `DensityConstants.familyCoeff_congr`).
+  The proof bounds the coefficient by numbers which do not depend on `c`.
 * **The derivative is that of the terms.**  A family is constrained on the spaces of pairs only,
   and `𝔈_□` is a derivative along a line of pairs.  The line stays in the spaces near `s = 0`, for
   every set of sites (`eventually_ofCurrent_expMul_mem_pairSpace`), where the terms are holomorphic
-  (`RegularFamily.IsRegular.analyticAt_cellSum_expMul`), so no free value of a term is read.  The
+  (`RegularFamily.IsRegular.analyticAt_cellSum_expMul`), so no free value of a term is read, and the
+  energy is the second derivative in the complex parameter
+  (`RegularFamily.IsRegular.cellEnergy_eq_iteratedDeriv`).  The
   same holds for the minimal configurations near the trivial data
   (`eventually_ofCurrent_zoneE_mem_pairSpace`).
 * **The step "The kernel of the cell"** uses the polarisation of a part of the terms

@@ -256,10 +256,10 @@ theorem partialForm_coeff_imageBond (hsimple : G.IsSimple) (hP₀ : P₀.Good)
 be the cell of the cube `a` of `π_{j+1}`, `c` its centre and `Q_c` the set of the sites within
 `¼ ℓ_𝕋` of `c`, and let `T` be the coefficients of the second derivative of
 `B ↦ ∑_{z ∈ □} 𝐄(Q_c, U_{j+1}(e^{iB}), z)` at `0`.  If they satisfy the Ward identity, are symmetric
-and decay from `c` (`IsDecayingCoeff`, which `exists_coefficients` provides), then the kernel about
-`c` has the properties (W), (S), (Perm), (Dec) of `IsCellKernel`.  Here (Perm) holds without an
-error: the permutations of the coordinates about `c` map `□` and `Q_c` onto themselves, and `Q_c`
-lies in less than half the torus. -/
+and decay from `c` (`IsDecayingCoeff`, `HasNearBounds.exists_isDecayingCoeff`), then the kernel
+about `c` has the properties (W), (S), (Perm), (Dec) of `IsCellKernel`.  Here (Perm) holds without
+an error: the permutations of the coordinates about `c` map `□` and `Q_c` onto themselves, and
+`Q_c` lies in less than half the torus. -/
 theorem isCellKernel_partialKernel (hsimple : G.IsSimple) (hP₀ : P₀.Good)
     (hP : P.setting.consts.SameNumbers P₀) (hL : 28 ≤ C.L) (H : K.IsMinimalOrbit hr P.setting.hG)
     (hK : K.Fits (DomainSeq.torus C.toScales e he R (j + 1) hj)) (hR : 27 ≤ R)

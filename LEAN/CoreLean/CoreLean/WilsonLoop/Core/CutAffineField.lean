@@ -25,7 +25,7 @@ in a normed space, and gives what the proof uses of it: the size, the difference
 
 ## Main statements
 
-* `cutAffineField_apply_of_le`, `cutAffineField_eq_affineField`, `smul_map_cutAffineField`: near `c`
+* `cutAffineField_apply_of_le`, `cutAffineField_eq_affineField`: near `c`
   it is the field `L^F`, `constCurvatureForm`.
 * `smul_map_affineField`, `affineField_add_unit`: the field `L^F` and its differences.
 * `norm_cutAffineField_le`, `exists_norm_cutAffineField_sub_le`: its size and its differences.
@@ -654,14 +654,5 @@ theorem cutAffineField_eq_affineField (hc : ∀ i, 8 * |nc (c - x₀) i| ≤ n) 
   simp only [h]
 
 end AffineField
-
-/-- **The cut field is the field `L^F` of `lem:cell-energy`** near the centre, in the units of the
-lattice: for the affine field about a site `x₀` near `c`. -/
-theorem smul_map_cutAffineField {N : ℕ} {n : ℕ} [NeZero n] (φ : E →ₗ[ℝ] Matrix (Fin N) (Fin N) ℂ)
-    (a : ℝ) {c x₀ : Site n} (hx₀ : ∀ i, 8 * |nc (c - x₀) i| ≤ n) (F : Fin 4 → Fin 4 → E) (μ : Fin 4)
-    {x : Site n} (hx : ∀ i, 8 * |nc (x - c) i| ≤ n) :
-    (a : ℂ) • φ (cutAffineField c (nc (c - x₀)) F (μ, x)) =
-      constCurvatureForm a x₀ (fun κ ν ↦ φ (F κ ν)) μ x := by
-  rw [cutAffineField_eq_affineField hx₀ μ hx, smul_map_affineField]
 
 end CoreLean.WilsonLoop

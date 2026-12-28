@@ -11,7 +11,7 @@ The proof of Core `lem:cell-energy` (`Continuum Limit Drafts/BALABAN_CORE.tex`) 
 family whose polarisation has vanishing second moments, that the moments
 `T_{μκ,νλ} = ∑_{x,y} n_κ(x) n_λ(y) K_{μν}(x, y)` of the kernel `K` of a cell vanish up to an
 exponentially small error.  This file joins the steps: the coefficients of the part of a cell
-(`exists_coefficients`), the properties of their kernel
+(`HasNearBounds.exists_isDecayingCoeff`), the properties of their kernel
 (`RegularFamily.IsRegular.isCellKernel_partialKernel`), its second moments in the difference of the
 bonds (`RegularFamily.IsRegular.norm_polarisationPairMoment_cellTotal_le`) and the algebra of the
 moments (`IsCellKernel.norm_pairMoment_le`).
@@ -148,7 +148,8 @@ theorem RegularFamily.IsRegular.exists_norm_pairMoment_partialKernel_le [Compact
             10 * ((C.cellNum (j + 1) : ℝ) + 2) ^ 13 * (C_G * (C.M : ℝ) ^ 4 * A *
               Real.exp (-ρ * ((C.cellNum (j + 1) : ℝ) / 2 - 2))) := by
   have := hsimple.nontrivial_lieSpace hG
-  obtain ⟨C_G, hC_G, hcoeff⟩ := exists_coefficients hG G.isClosed_mats (hsimple.simpleLie hG)
+  obtain ⟨C_G, hC_G, hcoeff⟩ :=
+    HasNearBounds.exists_isDecayingCoeff hG G.isClosed_mats (hsimple.simpleLie hG)
   refine ⟨C_G, hC_G, ?_⟩
   intro C j hj P P₀ r hr L K e he R _ E α₀ α₁ E₀ κ hP₀ hP hL H hK hR hLe hα₀ hα₁ hE c r₁ A κ₁ δ hN
     hκ₁ ρ hρ hρδ hρM hF η hη a

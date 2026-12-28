@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.Core.FormPullback
 public import CoreLean.WilsonLoop.Core.PairCurrentAnalytic
 public import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 public import CoreLean.WilsonLoop.Core.SpaceStabilityII
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealDeriv
 
 /-!
 # The pairs of small fields lie in the spaces of pairs — Core `lem:cell-energy`
@@ -297,6 +298,23 @@ theorem IsRegular.analyticAt_cellSum_expMul
         (f := fun s : ℂ ↦ s • A) (analyticAt_actionTerm_expMul _ _ _ _ _ _)
         (analyticAt_id.smul analyticAt_const)
     · exact analyticAt_const
+
+/-- **The energy of an affine field in a cell is a complex derivative** (Core `lem:cell-energy`,
+`eq:cell-energy`): it is defined with the real parameter `s` of the line `s ↦ e^{i a₀ s L^{F̂}}`,
+and is the second derivative in the complex parameter. -/
+theorem IsRegular.cellEnergy_eq_iteratedDeriv
+    (hE : E.IsRegular G (fun X ↦ pairSpace P j ((C.pi j hj).unionSites X) α₀ α₁ α₀) E₀ κ)
+    (hP₀ : P₀.Good) (hP : P.setting.consts.SameNumbers P₀) (hL : 28 ≤ C.L) (hα₀ : 0 < α₀)
+    (hα₁ : 0 < α₁) (β : ℝ) (Q S : Finset (Site C.size)) (x₀ : Site C.size)
+    {F : Fin 4 → Fin 4 → Matrix (Fin N) (Fin N) ℂ} (hF : ∀ κ' ν, F κ' ν ∈ G.lie) :
+    E.cellEnergy (C.spacing 0) P.setting.hG β Q S x₀ F =
+      iteratedDeriv 2 (fun s : ℂ ↦ E.cellSum (C.spacing 0) P.setting.hG β Q S
+        (expMul (C.spacing 0 : ℂ) (s • constCurvatureForm (C.spacing 0) x₀ F) 1)) 0 := by
+  have h := hE.analyticAt_cellSum_expMul hP₀ hP hL hα₀ hα₁ β Q S fun μ x ↦
+    GaugeGroup.lie_subset_lieC (constCurvatureForm_mem_lie (a := C.spacing 0) (x₀ := x₀)
+      P.setting.hG hF μ x)
+  rw [← Complex.ofReal_zero] at h
+  rw [cellEnergy, h.contDiffAt.iteratedDeriv_comp_ofReal, Complex.ofReal_zero]
 
 end RegularFamily
 

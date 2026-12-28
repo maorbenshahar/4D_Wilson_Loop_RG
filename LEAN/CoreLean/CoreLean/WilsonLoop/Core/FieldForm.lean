@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.EvaluationRoots
 public import CoreLean.WilsonLoop.Core.FieldTermDerivatives
 public import CoreLean.WilsonLoop.Core.PartialPolarisation
 public import CoreLean.WilsonLoop.Core.PartialTotal
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealDeriv
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.Complex.RealDeriv
@@ -65,36 +66,17 @@ open RetainedSmallField Lattices SeqDom SequenceAverages SequenceIndex Multiscal
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {S : SeqDom} {j : ℕ}
 
-/-- The second derivative along the reals of a function with two complex derivatives. -/
-private theorem iteratedDeriv_two_comp_ofReal {f : ℂ → ℂ} {f' : ℂ → ℂ}
-    (h : ∀ᶠ z in 𝓝 0, HasDerivAt f (f' z) z) {c : ℂ} (h' : HasDerivAt f' c 0) :
-    iteratedDeriv 2 (fun s : ℝ ↦ f s) 0 = c := by
-  have hp₀ : Tendsto (fun s : ℝ ↦ (s : ℂ)) (𝓝 0) (𝓝 0) :=
-    Complex.continuous_ofReal.tendsto' _ _ (by simp)
-  have h₁ : deriv (fun s : ℝ ↦ f s) =ᶠ[𝓝 0] fun s : ℝ ↦ f' s := by
-    filter_upwards [hp₀.eventually h] with s hs
-    exact hs.comp_ofReal.deriv
-  rw [iteratedDeriv_succ, iteratedDeriv_one, h₁.deriv_eq]
-  rw [← Complex.ofReal_zero] at h'
-  exact h'.comp_ofReal.deriv
-
 /-- The second derivative of a holomorphic function along a real line through `0`. -/
 private theorem iteratedDeriv_two_comp_ofReal_smul {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℂ E] {f : E → ℂ} (hf : AnalyticAt ℂ f 0) (v : E) :
     iteratedDeriv 2 (fun s : ℝ ↦ f ((s : ℂ) • v)) 0 = fderiv ℂ (fderiv ℂ f) 0 v v := by
-  have hp (s : ℂ) : HasDerivAt (fun s : ℂ ↦ s • v) v s := by
-    simpa using (hasDerivAt_id s).smul_const v
-  have hp₀ : Tendsto (fun s : ℂ ↦ s • v) (𝓝 0) (𝓝 0) :=
-    (continuous_id.smul continuous_const).tendsto' _ _ (by simp)
-  refine iteratedDeriv_two_comp_ofReal (f := fun s ↦ f (s • v))
-    (f' := fun s ↦ fderiv ℂ f (s • v) v) ?_ ?_
-  · filter_upwards [hp₀.eventually hf.eventually_analyticAt] with s hs
-    exact hs.differentiableAt.hasFDerivAt.comp_hasDerivAt s (hp s)
-  · have h₂ : HasFDerivAt (fderiv ℂ f) (fderiv ℂ (fderiv ℂ f) 0) ((0 : ℂ) • v) := by
-      rw [zero_smul]
-      exact hf.fderiv.differentiableAt.hasFDerivAt
-    have h₃ := h₂.comp_hasDerivAt (0 : ℂ) (hp 0)
-    exact ((ContinuousLinearMap.apply ℂ ℂ v).hasFDerivAt).comp_hasDerivAt (0 : ℂ) h₃
+  have hg : ContDiffAt ℂ 2 (fun s : ℂ ↦ f (s • v)) ((0 : ℝ) : ℂ) := by
+    have hf' : AnalyticAt ℂ f (((0 : ℝ) : ℂ) • v) := by rwa [Complex.ofReal_zero, zero_smul]
+    exact ContDiffAt.comp (g := f) (f := fun s : ℂ ↦ s • v) _ hf'.contDiffAt
+      (contDiffAt_id.smul contDiffAt_const)
+  have h := (hf.contDiffAt (n := 2)).iteratedDeriv_comp_line v le_rfl
+  simp only [zero_add] at h
+  rw [hg.iteratedDeriv_comp_ofReal, Complex.ofReal_zero, h, iteratedFDeriv_two_apply]
 
 /-- **The second derivative at `0` of a part of the terms as a function of the fine field** (Core
 `eq:cell-energy`): `∑_y ∑_{X ∈ D y} H_{X,y}[A, B]`, `H_{X,y}` the second derivative at `0` of
