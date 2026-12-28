@@ -326,10 +326,12 @@ omit [CompactSpace G.carrier] in
 /-- **The configuration `e^{ia₀𝔶}W₀ = e^{ia₀𝐒}U` of `lem:collar-flow` is a base** (Core
 `lem:collar-flow`(i), the hypothesis of `lem:frame-base` on `W`), for `s ≥ n_𝒜 + e_E`: with the
 constants `(1 + C_fl s)τ₀ + C_fl s` for the first and the third condition and `C_fl (t + τ₀ + s)`
-for the second. -/
+for the second.  The first condition of the given base is asked at the sites of `Y'^+`, as
+`def:chain-base`(iii) does (`hplus`; MathePhysics#84). -/
 theorem LocalisedSetting.IsCollarFlow.exists_isBaseBoundAt
     (h : 𝔖.IsCollarFlow hG ν Cfl cg Cβ U Z t τ₀ I y g)
-    (hB : IsBaseRep 𝔖 hG ν.βd τ₀ (U.extend 1).toConfig I.form I.config)
+    (hplus : ∀ x ∈ 𝔖.plusSites,
+      unitNorm (U.extend 1).toConfig I.form (𝔖.D.spacingAt x) x ≤ τ₀)
     (hs : ∀ x ∈ 𝔖.Y, 𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig I.move x +
       𝔖.dataNorm ν.rate I.exponent x ≤ s) :
     ∃ A : Form1 N S.size, (∀ b ∈ bondsIn 𝔖.X, A b.1 b.2 ∈ G.lieC) ∧
@@ -340,7 +342,7 @@ theorem LocalisedSetting.IsCollarFlow.exists_isBaseBoundAt
         (Cfl * (t + τ₀ + s)) ((1 + Cfl * s) * τ₀ + Cfl * s) := by
   obtain ⟨A, hA, he, hb, -⟩ := h.exists_form
   exact ⟨A, hA, he, fun x hx ↦ ⟨(hb s hs x hx).1,
-    h.current_le s hs τ₀ le_rfl hB.unitNorm_le x hx, (hb s hs x hx).2⟩⟩
+    h.current_le s hs τ₀ le_rfl hplus x hx, (hb s hs x hx).2⟩⟩
 
 end Flow
 

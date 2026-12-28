@@ -398,10 +398,13 @@ structure IsCollarFlow (Cfl cg : ℝ) (Cβ : ℝ → ℝ) (U : SupportField G �
           Cfl * (𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig I.move x +
             𝔖.dataNorm ν.rate I.exponent x))
   /-- (i): the second condition of `eq:base` with the constant `C_fl (t + τ'₀ + s)`, where
-  `N(𝐒₀; x) ≤ τ'₀`. -/
+  `N(𝐒₀; x) ≤ τ'₀` at the sites of `Y'^+`, those within `a₀` of `Y'`.  The Core asks this at the
+  sites of `Y'` only, which does not suffice, since the current at a site of `Y'` reads bonds which
+  start outside `Y'` (MathePhysics#84). -/
   current_le : ∀ s, (∀ x ∈ 𝔖.Y, 𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig I.move x +
       𝔖.dataNorm ν.rate I.exponent x ≤ s) →
-    ∀ τ ≤ τ₀, (∀ x ∈ 𝔖.Y, unitNorm (U.extend 1).toConfig I.form (𝔖.D.spacingAt x) x ≤ τ) →
+    ∀ τ ≤ τ₀, (∀ x ∈ 𝔖.plusSites,
+      unitNorm (U.extend 1).toConfig I.form (𝔖.D.spacingAt x) x ≤ τ) →
     ∀ x ∈ 𝔖.Y, 𝔖.D'.spacingAt x ^ 3 * ‖fun μ ↦ current (S.spacing 0 : ℂ) hG
       (expMul (S.spacing 0 : ℂ) y I.config) μ x‖ ≤ Cfl * (t + τ + s)
   /-- (ii), the first bound of `eq:flow-closeness`. -/
