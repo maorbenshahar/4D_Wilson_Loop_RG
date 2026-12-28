@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.SeveralFields
+public import CoreLean.WilsonLoop.Core.MovesCoordinates
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
 
 /-!
@@ -588,6 +588,7 @@ theorem coreAttachments : True := by
   have _ := @DomainSeq.linkMinimiser_zero
   -- prop:finer-moves uses the coordinates of the successive moves at the trivial pair
   have _ := @several_fields.{0}
+  have _ := @moves_coordinates.{0}
   -- the chain at a pair, the component integral and the real points of the pairs
   have _ := componentAttachments
   trivial
