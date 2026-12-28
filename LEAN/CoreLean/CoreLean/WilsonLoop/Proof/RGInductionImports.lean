@@ -382,6 +382,7 @@ public import CoreLean.WilsonLoop.Proof.BodyCentreNumbers
 public import CoreLean.WilsonLoop.Proof.BodyCentreRuns
 public import CoreLean.WilsonLoop.Proof.BoxPairNumbers
 public import CoreLean.WilsonLoop.Proof.ChainBackgroundPlaquettes
+public import CoreLean.WilsonLoop.Proof.ChainLayerRunNumbers
 public import CoreLean.WilsonLoop.Proof.ChainRealRuns
 public import CoreLean.WilsonLoop.Proof.ChainRegularRuns
 public import CoreLean.WilsonLoop.Proof.ChainRunNumbers

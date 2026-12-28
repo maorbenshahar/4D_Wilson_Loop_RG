@@ -1336,6 +1336,7 @@ public import CoreLean.WilsonLoop.Core.LayerBondBridge
 public import CoreLean.WilsonLoop.Core.LayerBondRows
 public import CoreLean.WilsonLoop.Core.LayerBondTransport
 public import CoreLean.WilsonLoop.Core.LayerBoundsOn
+public import CoreLean.WilsonLoop.Core.LayerChainNumbers
 public import CoreLean.WilsonLoop.Core.LayerCongr
 public import CoreLean.WilsonLoop.Core.LayerConstants
 public import CoreLean.WilsonLoop.Core.LayerConstantsBase
@@ -3841,6 +3842,7 @@ public import CoreLean.WilsonLoop.Proof.CellSmooth
 public import CoreLean.WilsonLoop.Proof.CentreSymmetry
 public import CoreLean.WilsonLoop.Proof.ChainBackgroundPlaquettes
 public import CoreLean.WilsonLoop.Proof.ChainCoefficients
+public import CoreLean.WilsonLoop.Proof.ChainLayerRunNumbers
 public import CoreLean.WilsonLoop.Proof.ChainRealRuns
 public import CoreLean.WilsonLoop.Proof.ChainRegularRuns
 public import CoreLean.WilsonLoop.Proof.ChainRunNumbers

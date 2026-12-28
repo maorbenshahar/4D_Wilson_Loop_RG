@@ -872,6 +872,9 @@ theorem componentAttachments : True := by
   have _ := @HistoryNumbers.HistoryRegular.isCritical_backgroundField
   have _ := @HistoryNumbers.HistoryRegular.isAxialGauge_backgroundField
   have _ := @MinimiserConstants.IsLayerConstants.layer_base_of_historyRegular
+  -- One choice of the numbers for the chain, for its bases and for the run.
+  have _ := @MinimiserConstants.eventually_exists_isChainCentreNumbers_hasLayerConstants
+  have _ := @ZeroCouplingSetting.exists_eventually_chainLayerRunConstants
   trivial
 
 end CoreLean.WilsonLoop
