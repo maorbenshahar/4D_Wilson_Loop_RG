@@ -13,10 +13,6 @@ estimates of its frame, the bound of the transformation of the base, and `prop:b
 constant and one choice of the maps of the two lemmata, for all pairs over one reference field.  We
 use it at the pair and at the centre of the chain.
 
-## Main definitions
-
-* `Label.AreSmallOld.IsSourceBound`: `sup(n_𝔄 + n^∂_𝐇) ≤ m` on `Y₃`.
-
 ## Main statements
 
 * `Label.AreSmallOld.IsFirstArgument.mono`, `Label.AreSmallOld.IsFirstAdmissible.mono`,
@@ -45,33 +41,6 @@ open AverageHolo Blocks SequenceIndex SmallFieldBlocks
 variable {N : ℕ} {G : GaugeGroup N}
 
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-section Bound
-
-variable [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
-  {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
-
-namespace Label.AreSmallOld
-
-variable (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
-  (ν : FlowNumbers) (Y : Finset (C.pi n ℓ.ord_le).Idx) (Z : ℓ.ChainCentre G)
-
-/-- The setting of the first link. -/
-local notation "𝔖₃" =>
-  firstSetting h𝒳 (StageNumbers.toBoundaryParams 𝔫) hL (CubeGrid.unionSites (C.pi n ℓ.ord_le) Y)
-
-/-- The restriction of the reference field to `Y₃^∼`. -/
-local notation "U₃" => SupportField.restrict (LocalisedSetting.X 𝔖₃) (ChainCentre.base Z)
-
-/-- **`sup_x (n_𝔄(x) + n^∂_𝐇(x)) ≤ m`** (Core, `eq:first-smallness`, `eq:second-smallness`), for the
-new sequence and the sites `x` of the domain `Y₃`. -/
-def IsSourceBound (𝔄 H : Form1 N C.size) (m : ℝ) : Prop :=
-  ∀ x ∈ (𝔖₃).Y, (𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig 𝔄 x +
-    (𝔖₃).unitNormOn ((𝔖₃).boundarySites n (𝔖₃).Y) ν.rate ((U₃).extend 1).toConfig H x ≤ m
-
-end Label.AreSmallOld
-
-end Bound
 
 section Mono
 
@@ -166,10 +135,7 @@ theorem exists_isFirstOutput (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) 
         ∀ (n : ℕ) (ℓ : Label C n) (P : ROperationParams)
           (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
           (hL : 28 ≤ C.L) (Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx) (Wp : Finset (Site C.size)),
-        1 ≤ n → Cubes.IsConn Y → (∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) →
-        (C.pi n ℓ.ord_le).unionSites Y ⊆ Wp ∪ ℓ.treatedRegion 𝒳 →
-        (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
-          (C.pi n ℓ.ord_le).unionSites Y →
+        1 ≤ n → ℓ.AreConfigDomains 𝒳 Wp Y₂ Y →
         ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ c → (C.M : ℝ) ^ 5 * C.R n * ε ≤ c →
         C₂₄ * (C.M : ℝ) ^ 7 * ε ≤ c₁₄ →
         ∀ (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (t : ℝ)
@@ -218,11 +184,14 @@ theorem exists_isFirstOutput (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) 
     max (32 * (1 + Cl) * (1 + Cfl + |cg|)) Kγ, le_max_of_le_left ?_, ?_⟩
   · have := abs_nonneg cg
     nlinarith [mul_nonneg hCl (by positivity : 0 ≤ Cfl + |cg|)]
-  intro C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL Y Y₂ Wp hn hYc hY hYp hY₂ ε hε h16 h5 h14 R t z Zr Z ht hZ
+  intro C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL Y Y₂ Wp hn hD ε hε h16 h5 h14 R t z Zr Z ht hZ
     hZr χ hχ
+  obtain ⟨-, hY₃, -, hYp⟩ := hD
+  have hYc := hY₃.isConn
+  have hY := hY₃.subset_of_nonempty_inter
   simp only [le_min_iff] at ht h16 h5
-  obtain ⟨y, g, 𝒜, E, υ, h₀, hyg, hAE, hol, H⟩ := H₁ C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y Wp hn hYc hY hYp ε
-    hε h16.1.1 h5.1.1 R (Kd.trivialRadius K.a₁v) Kd.B₆ t z Zr Z ht.1 hZ χ hχ
+  obtain ⟨y, g, 𝒜, E, υ, h₀, hyg, hAE, hol, H⟩ := H₁ C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y Wp hn hY₃ hYp ε hε
+    h16.1.1 h5.1.1 R (Kd.trivialRadius K.a₁v) Kd.B₆ t z Zr Z ht.1 hZ χ hχ
   refine ⟨y, g, 𝒜, E, υ, h₀, hyg, hAE, hol.mono fun _ _ _ h ↦
     h.mono (le_max_left C₃ C₃') (min_le_left _ _), fun τ₀ ς B 𝔄 A' A hA hcut m hm hς hςϑ p hp ↦ ?_⟩
   simp only [le_min_iff] at hςϑ
@@ -234,21 +203,20 @@ theorem exists_isFirstOutput (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) 
     LocalisedSetting.unitNormOn_nonneg).trans (hm x₀ hx₀)
   have hM7 : 0 ≤ B₈ * (C.M : ℝ) ^ 7 * ε := by positivity
   have hς₀ : 0 ≤ ς := by linarith
-  have hXY {X} (h : X ⊆ Y₂) : X ⊆ Y := CubeGrid.unionSites_subset_unionSites.1
-    ((CubeGrid.unionSites_mono h).trans (((C.pi n ℓ.ord_le).subset_enlargeSites 1 _).trans hY₂))
   have hA₁ := hA.mono (le_max_left C₃ C₃') (min_le_left _ _)
   have hA₂ := hA.isBoxArgument.mono (le_max_right C₃ C₃')
   refine
     { isFirstConfig := (H τ₀ B 𝔄 A' A hA₁ p hp).2.2
-      isFirstFrame := (hA.isFirstFrame hY hY₂ hCfl hCl hδ hyg hAE
+      isFirstFrame := (hA.isFirstFrame hY
+        (CubeGrid.enlargeSites_unionSites_subset_iff.2 subset_rfl) hCfl hCl hδ hyg hAE
         (H τ₀ B 𝔄 A' A hA₁ 7 (.inl rfl)).2.1
         (by positivity) (by positivity) hm hm₀ (by linarith) hτ₀ (by linarith) (by linarith)
           (by linarith) (by linarith)).mono (le_max_left _ _) hς₀ hτ₀
       isFlowBase := hA.isFlowBase
       norm_gauge_sub_one_le := fun x hx ↦ ?_
       areBoxFieldsDefined := (H τ₀ B 𝔄 A' A hA₁ p hp).1
-      boxPair := fun X hX hXY₂ ↦ ?_
-      boxField_eq := fun X hX hXY₂ ↦ hA.boxField_eq X hX (hXY hXY₂)
+      boxPair := fun X hX hXY ↦ ?_
+      boxField_eq := hA.boxField_eq
       cutReference_eq := hcut }
   · have hmin := hK.minimiserHyp_firstSetting h𝔫 hMc h𝒳 hL Y
     rw [← hν₀, ← hν₁] at hmin
@@ -258,14 +226,14 @@ theorem exists_isFirstOutput (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) 
       hZ.chainStep_eq_one hZ.isReferenceCentre (hZ.isReferenceCentre.bound_eq ▸ hBd) hZr
       hA.isFlowBase (by linarith) x hx).1.trans ?_
     exact mul_le_mul (le_max_right _ _) (by linarith) hτ₀ (by positivity)
-  · rw [hA.isBoxArgument.centre_eq X hX (hXY hXY₂)]
+  · rw [hA.isBoxArgument.centre_eq X hX hXY]
     have hmove := (H₂ C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y ε hε h16.1.2 h5.1.2 Z.base t ht₀ ht.2.2.2
       (restrict_mem_regularFields_of_subset ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)
         hZ.isReferenceField.mem_regularFields) A' hA.move_mem A.config (fun b hb ↦
           (hA.config_eq_move b hb).trans (by simp only [expMul, moveC, Pi.smul_apply, smul_smul]))
-      R _ _ z hA₂ X hX (hXY hXY₂)).1
+      R _ _ z hA₂ X hX hXY).1
     exact hbox C hL 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P X (h𝒳 X hX) ε hε h16.2 h5.2 h14 _
-      (hA.isBoxArgument.plaq X hX (hXY hXY₂)) (R X) _ (hmove.mono sdiff_subset le_rfl)
+      (hA.isBoxArgument.plaq X hX hXY) (R X) _ (hmove.mono sdiff_subset le_rfl)
 
 end MinimiserConstants
 

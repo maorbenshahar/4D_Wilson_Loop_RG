@@ -67,6 +67,7 @@ public import CoreLean.WilsonLoop.Core.AwayFromOldPlaquettes
 public import CoreLean.WilsonLoop.Core.AwayFromOldRegion
 public import CoreLean.WilsonLoop.Core.AwayFromOldStageAction
 public import CoreLean.WilsonLoop.Core.AxialAveragesCompare
+public import CoreLean.WilsonLoop.Core.AxialConstantGauge
 public import CoreLean.WilsonLoop.Core.AxialGauge
 public import CoreLean.WilsonLoop.Core.AxialGaugeClosed
 public import CoreLean.WilsonLoop.Core.AxialMinimiser
@@ -165,6 +166,7 @@ public import CoreLean.WilsonLoop.Core.BlockBondFields
 public import CoreLean.WilsonLoop.Core.BlockCentre
 public import CoreLean.WilsonLoop.Core.BlockClosedAverages
 public import CoreLean.WilsonLoop.Core.BlockFormInverseCompression
+public import CoreLean.WilsonLoop.Core.BlockGradAtGaugeField
 public import CoreLean.WilsonLoop.Core.BlockInverseForm
 public import CoreLean.WilsonLoop.Core.BlockInverseKernelOne
 public import CoreLean.WilsonLoop.Core.BlockLineAverage
@@ -391,12 +393,14 @@ public import CoreLean.WilsonLoop.Core.ChainEntries
 public import CoreLean.WilsonLoop.Core.ChainFieldParameters
 public import CoreLean.WilsonLoop.Core.ChainFieldsNonempty
 public import CoreLean.WilsonLoop.Core.ChainFieldsTrivial
+public import CoreLean.WilsonLoop.Core.ChainFirstBox
 public import CoreLean.WilsonLoop.Core.ChainFirstBoxes
 public import CoreLean.WilsonLoop.Core.ChainFirstConfig
 public import CoreLean.WilsonLoop.Core.ChainFirstFields
 public import CoreLean.WilsonLoop.Core.ChainFirstFrame
 public import CoreLean.WilsonLoop.Core.ChainFirstHolomorphic
 public import CoreLean.WilsonLoop.Core.ChainFirstLink
+public import CoreLean.WilsonLoop.Core.ChainFirstNearBoxes
 public import CoreLean.WilsonLoop.Core.ChainFirstOutput
 public import CoreLean.WilsonLoop.Core.ChainFirstRowsNear
 public import CoreLean.WilsonLoop.Core.ChainFirstSetting
@@ -427,6 +431,7 @@ public import CoreLean.WilsonLoop.Core.ChainOldData
 public import CoreLean.WilsonLoop.Core.ChainOperationField
 public import CoreLean.WilsonLoop.Core.ChainOuterBase
 public import CoreLean.WilsonLoop.Core.ChainOuterBound
+public import CoreLean.WilsonLoop.Core.ChainPairDomains
 public import CoreLean.WilsonLoop.Core.ChainPairSetting
 public import CoreLean.WilsonLoop.Core.ChainPairSource
 public import CoreLean.WilsonLoop.Core.ChainRate
@@ -441,6 +446,7 @@ public import CoreLean.WilsonLoop.Core.ChainRegularPairs
 public import CoreLean.WilsonLoop.Core.ChainRegularTerm
 public import CoreLean.WilsonLoop.Core.ChainSecondArgument
 public import CoreLean.WilsonLoop.Core.ChainSecondBonds
+public import CoreLean.WilsonLoop.Core.ChainSecondBoundary
 public import CoreLean.WilsonLoop.Core.ChainSecondCentre
 public import CoreLean.WilsonLoop.Core.ChainSecondConfig
 public import CoreLean.WilsonLoop.Core.ChainSecondDefined
@@ -2588,6 +2594,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Sub.AbsDiff
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Periodic
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Ring.CornerInverse
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Ring.Parity
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Star.UnitaryRange
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.AverageCovariance
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Constructions
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Determinant
@@ -3258,6 +3265,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.Schur
 public import CoreLean.WilsonLoop.GaugeGroup.SchurOrthogonality
 public import CoreLean.WilsonLoop.GaugeGroup.SmallFieldVolume
 public import CoreLean.WilsonLoop.GaugeGroup.SpecialUnitary
+public import CoreLean.WilsonLoop.GaugeGroup.SupComplexified
 public import CoreLean.WilsonLoop.GaugeGroup.Trace
 public import CoreLean.WilsonLoop.GaugeGroup.TraceOpNorm
 public import CoreLean.WilsonLoop.GaugeGroup.UnitaryComplexified

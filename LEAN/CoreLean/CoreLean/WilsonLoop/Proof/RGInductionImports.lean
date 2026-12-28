@@ -41,6 +41,7 @@ public import CoreLean.WilsonLoop.Core.ChainFieldsNonempty
 public import CoreLean.WilsonLoop.Core.ChainFieldsTrivial
 public import CoreLean.WilsonLoop.Core.ChainFirstFields
 public import CoreLean.WilsonLoop.Core.ChainFirstFrame
+public import CoreLean.WilsonLoop.Core.ChainFirstNearBoxes
 public import CoreLean.WilsonLoop.Core.ChainFirstOutput
 public import CoreLean.WilsonLoop.Core.ChainFirstTrivial
 public import CoreLean.WilsonLoop.Core.ChainGauged
@@ -59,6 +60,7 @@ public import CoreLean.WilsonLoop.Core.ChainReal
 public import CoreLean.WilsonLoop.Core.ChainRegular
 public import CoreLean.WilsonLoop.Core.ChainSecondArgument
 public import CoreLean.WilsonLoop.Core.ChainSecondBonds
+public import CoreLean.WilsonLoop.Core.ChainSecondBoundary
 public import CoreLean.WilsonLoop.Core.ChainSecondCentre
 public import CoreLean.WilsonLoop.Core.ChainSecondConfig
 public import CoreLean.WilsonLoop.Core.ChainSecondExists

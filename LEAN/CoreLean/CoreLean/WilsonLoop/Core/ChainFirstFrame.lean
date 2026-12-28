@@ -55,25 +55,6 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-- The complexified group is normalised by the group. -/
-theorem _root_.CoreLean.GaugeGroup.conj_mem_complexified {G : GaugeGroup N} {g x : GLN}
-    (hg : g ∈ G.carrier)
-    (hx : x ∈ G.complexified) : g * x * g⁻¹ ∈ G.complexified := by
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨A, hA, rfl⟩ := hx
-    exact Subgroup.subset_closure ⟨Ad g A, GaugeGroup.Ad_mem_lieC_of_mem hg hA, by
-      rw [← Ad_smul, ← expU_conj]⟩
-  | one => simp
-  | mul x y _ _ hx hy => simpa [mul_assoc] using mul_mem hx hy
-  | inv x _ hx => simpa [mul_assoc] using inv_mem hx
-
-theorem LocalisedSetting.IsFormBoundAt.mono {S : Scales} {e e' : ℕ} {he : e ≤ S.mT}
-    {he' : e' ≤ S.mT} {R R' : ℕ} [NeZero R'] {𝔖 : LocalisedSetting he R he' R'} {βd : ℝ}
-    {U : Config N S.size} {c : Form1 N S.size} {x x' : Site S.size} {τ τ' : ℝ}
-    (h : 𝔖.IsFormBoundAt βd U c x x' τ) (hτ : τ ≤ τ') : 𝔖.IsFormBoundAt βd U c x x' τ' :=
-  ⟨h.1.trans hτ, fun z hz γ hγ hd ↦ (h.2 z hz γ hγ hd).trans (by gcongr)⟩
-
 variable {G : GaugeGroup N} [CompactSpace G.carrier]
 
 namespace Label.AreSmallOld
@@ -150,7 +131,19 @@ structure IsFirstFrame (K τ₀ s : ℝ) (B : FlowBase N C.toScales)
     K * (s + γ) ≤ 1 → ∃ w ∈ G.complexified, ‖(w : Mat) - 1‖ ≤ K * (s + γ) ∧
       k x = w * ℓ.glueTransform 𝒳 (fun X y ↦ (h₀ X y : GLN)) (bc (𝔖₃).D'.toDomSeq x)
 
-variable {h𝒳 hL 𝔫 ν Y Y₂ Z} {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
+variable {h𝒳 hL 𝔫 ν Y Y₂ Z}
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- The frame of the first configuration in a smaller set of cubes. -/
+theorem IsFirstFrame.mono_domain {Y₂' : Finset (C.pi n ℓ.ord_le).Idx} {K τ₀ s : ℝ}
+    {B : FlowBase N C.toScales}
+    {h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)}
+    {y : Form1 N C.size} {k : Site C.size → GLN}
+    (h : h𝒳.IsFirstFrame hL 𝔫 ν Y Y₂ Z K τ₀ s B h₀ y k) (hY : Y₂' ⊆ Y₂) :
+    h𝒳.IsFirstFrame hL 𝔫 ν Y Y₂' Z K τ₀ s B h₀ y k :=
+  { h with gauge_eq := fun x hx ↦ h.gauge_eq x (CubeGrid.unionSites_mono hY hx) }
+
+variable {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
   {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G} {Zr : MinimiserCentre G C.toScales}
 
 /-- **The frame of the first configuration** (Core, the proof of `prop:second-configuration`, the

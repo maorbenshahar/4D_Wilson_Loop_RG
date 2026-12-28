@@ -285,31 +285,15 @@ theorem IsSecondFrame.mul_norm_innerForm_le {𝔟 : BoundaryParams C G}
     (μ : Fin 4) (x : Site C.size) : C.spacing n * ‖innerForm θ v 𝔞 μ x‖ ≤ t := by
   rcases mem_bondsIn_or_innerForm_eq_zero (Y := Y) h𝒳 hL 𝔟.eMc_add_two_le F.isHoleCutoff v (μ, x)
     with ⟨X, hX, hXY, hb⟩ | h
-  · refine le_trans ?_ (F.form_le X hX hXY (μ, x) hb).2
+  · refine le_trans ?_ (F.form_le hX hXY hb).2
     refine mul_le_mul_of_nonneg_left ?_ (C.spacing_pos n).le
     rw [innerForm, norm_neg, norm_smul, Complex.norm_real,
       Real.norm_of_nonneg (F.isHoleCutoff.mem_Icc x).1,
-      G.opNorm_Ad (inv_mem (F.gauge_mem X hX hXY x (mem_bondsIn.1 hb).1))]
+      G.opNorm_Ad (inv_mem (F.gauge_mem hX hXY (mem_bondsIn.1 hb).1))]
     exact mul_le_of_le_one_left (norm_nonneg _) (F.isHoleCutoff.mem_Icc x).2
   · rwa [h 𝔞 h𝔞, norm_zero, mul_zero]
 
-/-- Three factors near `1`. -/
-private theorem norm_mul_mul_sub_one_le {a b d : Mat} {η : ℝ} (hη : η ≤ 1 / 4) (ha : ‖a - 1‖ ≤ η)
-    (hb : ‖b - 1‖ ≤ η) (hd : ‖d - 1‖ ≤ 2 * η) : ‖a * b * d - 1‖ ≤ 8 * η := by
-  have hη₀ := (norm_nonneg _).trans ha
-  have h₁ := norm_le_one_add_of_norm_sub_one_le (R := Mat) (by simp) hb
-  have h₂ := norm_le_one_add_of_norm_sub_one_le (R := Mat) (by simp) hd
-  have e : a * b * d - 1 = (a - 1) * b * d + (b - 1) * d + (d - 1) := by noncomm_ring
-  rw [e]
-  have h₃ : ‖(a - 1) * b * d‖ ≤ η * (1 + η) * (1 + 2 * η) :=
-    (norm_mul_le _ _).trans (mul_le_mul ((norm_mul_le _ _).trans (by gcongr)) h₂ (norm_nonneg _)
-      (by positivity))
-  have h₄ : ‖(b - 1) * d‖ ≤ η * (1 + 2 * η) := (norm_mul_le _ _).trans (by gcongr)
-  refine (norm_add₃_le).trans ?_
-  nlinarith [mul_nonneg hη₀ hη₀, mul_nonneg (mul_nonneg hη₀ hη₀) (sub_nonneg.2 hη),
-    mul_nonneg hη₀ (sub_nonneg.2 hη)]
-
-omit [CompactSpace G.carrier] in
+omit [CompactSpace G.carrier] [NeZero N] in
 /-- **Data `h₀(c₋)⁻¹ 𝖣(c) h₀(c₊)` near `V`**, for `𝖣(c) = (wh₀)(c₋) p V (wh₀)(c₊)⁻¹` with `p` and
 the values of `w` in `G^c` and near `1`, and `V` and the values of `h₀` in `G`: the quotient by `V`
 lies in `G^c` and is near `1`. -/
@@ -330,8 +314,11 @@ private theorem quotient_mem_and_norm_sub_one_le {g g' V w w' p d : GLN} {ρ : �
   refine ⟨mul_mem (mul_mem (GaugeGroup.conj_mem_complexified hg₁ hw) hp)
     (GaugeGroup.conj_mem_complexified hg₂ (inv_mem hw')), ?_⟩
   rw [Units.val_mul, Units.val_mul]
-  refine norm_mul_mul_sub_one_le hρ ((hconj hg₁ w).trans_le nw) np ((hconj hg₂ w'⁻¹).trans_le ?_)
-  exact Units.norm_inv_sub_one_le_two_mul _ nw' (by linarith)
+  have hρ₀ := (norm_nonneg _).trans np
+  refine (norm_mul_mul_sub_one_le ((hconj hg₁ w).trans_le nw) np ((hconj hg₂ w'⁻¹).trans_le
+    (Units.norm_inv_sub_one_le_two_mul _ nw' (by linarith)))).trans ?_
+  nlinarith [mul_nonneg hρ₀ hρ₀, mul_nonneg (mul_nonneg hρ₀ hρ₀) (sub_nonneg.2 hρ),
+    mul_nonneg hρ₀ (sub_nonneg.2 hρ)]
 
 /-- **The regular data of the second configuration are those of a link** (Core, the proof of
 `prop:second-configuration`, "The regular data and the link": "the data `𝖣₂^r` are `h₀𝖥^rh₀⁻¹` with
@@ -342,7 +329,14 @@ the first configuration at the centre be `(e^{ia₀𝔶}W₀)^{k₃}` on `Y₂` 
 with the constants `t` and `δ`; and let its transformation be `eh₀` with values of `e` in `G^c` and
 `‖e - 1‖ ≤ η`.  If `q`, `t`, `δ` and `η` are at most `c`, then the data of the second link at the
 centre are those of a link with the transformation `h₀`, the number `ϑ_f` being
-`K(q + t + δ + η)`. -/
+`K(q + t + δ + η)`.
+
+That the field of the first link at the centre is regular, with a constant `α₃ ≤ c`, and that the
+data of the second link are regular data with their minimal configuration (`IsRegularCentre`), are
+hypotheses and are not proved here.  In the Core they are part of "the second configuration is
+defined"; in `MinimiserConstants.exists_isSecondConfig` the first follows from
+`Label.AreSmallOld.IsFirstCentre`, and the second is a part of `Label.AreSmallOld.IsSecondCentre`.
+-/
 theorem exists_isLinkCentre_secondLink {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ c > (0 : ℝ), ∃ K ≥ (1 : ℝ), ∀ {C : CubeSystem}, C.L = L → 2 ≤ C.mT → ∀ {n : ℕ}
       {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
@@ -352,11 +346,7 @@ theorem exists_isLinkCentre_secondLink {r : ℝ} (hr : G.IsLogRadius r) (hG : G.
         {Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx}
         {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
         {Zr : MinimiserCentre G C.toScales} {Z : ℓ.ChainCentre G} {t₀ α₃ : ℝ}
-        {Wp : Finset (Site C.size)}, Cubes.IsConn Y₂ →
-      (∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) →
-      (C.pi n ℓ.ord_le).unionSites Y ⊆ Wp ∪ ℓ.treatedRegion 𝒳 →
-      (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
-        (C.pi n ℓ.ord_le).unionSites Y →
+        {Wp : Finset (Site C.size)}, ℓ.AreConfigDomains 𝒳 Wp Y₂ Y →
       0 ≤ t₀ → t₀ ≤ c → h𝒳.IsFirstCentre hL 𝔫 R s₀ ν Y z Zr Z t₀ → 0 ≤ α₃ → α₃ ≤ c →
       SupportField.restrict ((C.pi n ℓ.ord_le).unionSites Y) Z.field₃ ∈ regularFields
         (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y))
@@ -394,7 +384,7 @@ theorem exists_isLinkCentre_secondLink {r : ℝ} (hr : G.IsLogRadius r) (hG : G.
   have hK₅₁ : 1 ≤ K₅ := by linarith
   refine ⟨min (min c₁ (min c₂ c₃)) (min (1 / (4 * K₅)) (c₄ / (8 * K₅))), by positivity, 16 * K₅,
     by linarith, ?_⟩
-  intro C hCL hmT n ℓ P 𝒳 h𝒳 hL 𝔫 hr' h1 hn R s₀ ν Y Y₂ z Zr Z t₀ α₃ Wp hYc hY hYp hY₂ ht₀ ht₀c hZ
+  intro C hCL hmT n ℓ P 𝒳 h𝒳 hL 𝔫 hr' h1 hn R s₀ ν Y Y₂ z Zr Z t₀ α₃ Wp hD ht₀ ht₀c hZ
     hα₃ hα₃c hZ₃ hZ₂ B y₃ A 𝔞 θ u₀ k₃ v q t δ η ϑf h₀ hWA hA F h𝔞 hv hh hq ht hδ hη hσ hϑ
   subst hr'
   simp only [le_min_iff] at ht₀c hα₃c hσ
@@ -408,6 +398,7 @@ theorem exists_isLinkCentre_secondLink {r : ℝ} (hr : G.IsLogRadius r) (hG : G.
     (Nat.le_self_pow (by have := C.eM₂_add_two_le; omega) _)
   have hMc : 2 * C.L ≤ 27 * C.L ^ 𝔟.eMc := Nat.mul_le_mul (by norm_num)
     (Nat.le_self_pow (Nat.one_le_iff_ne_zero.1 𝔫.one_le_eMc) _)
+  obtain ⟨⟨hYc, hY⟩, -, hY₂, hYp⟩ := hD
   have hYY : (C.pi n ℓ.ord_le).unionSites Y₂ ⊆ (C.pi n ℓ.ord_le).unionSites Y :=
     ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _).trans hY₂
   have hYX := (C.pi n ℓ.ord_le).subset_enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y)

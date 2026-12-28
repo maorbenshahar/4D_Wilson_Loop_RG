@@ -95,22 +95,23 @@ local notation "𝔖₃" =>
 /-- **What the second link uses of the first one** (Core, the proof of `prop:second-configuration`),
 with the constant `K` of the frame, the constant `τ₀` of the base, the bound `ϑ` of
 `prop:box-pair` and the number `ς`: `eq:first-configuration` with the field `𝔶₃` and the
-transformation `k₃`, the frame of the first configuration, the base for the first link and the
-distance of its transformation from `1`, the averages of `𝐔` in the components and the fields of
-the boxes, which are defined, and in the boxes of the components in `Y₂` the conclusion
-of `prop:box-pair` and the fields `V^r_Λ[𝐔]` and `V₀[𝐔]` of the pair. -/
+transformation `k₃`, the frame of the first configuration in the cubes of `Y₃` which touch no cube
+outside `Y₃`, the base for the first link and the distance of its transformation from `1`, the
+averages of `𝐔` in the components and the fields of the boxes, which are defined, in the boxes of
+the components in `Y₃` the conclusion of `prop:box-pair` and the fields `V^r_Λ[𝐔]` of the pair,
+and in those of the components in `Y₂` the reference data `V₀[𝐔]`. -/
 structure IsFirstOutput (Wp : Finset (Site C.size)) (Cfl Cl e K ϑ τ₀ ς : ℝ)
     (B : FlowBase N C.toScales) (𝔄 : Form1 N C.size) (A : ℓ.ChainArguments N)
     (h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n))
     (y₃ : Form1 N C.size) (k₃ : Site C.size → GLN) : Prop where
   isFirstConfig : h𝒳.IsFirstConfig hL 𝔫 ν Y Z Wp Cfl Cl e B 𝔄 A y₃ k₃
-  isFirstFrame : h𝒳.IsFirstFrame hL 𝔫 ν Y Y₂ Z K τ₀ ς B h₀ y₃ k₃
+  isFirstFrame : h𝒳.IsFirstFrame hL 𝔫 ν Y (Cubes.shrink 1 Y) Z K τ₀ ς B h₀ y₃ k₃
   isFlowBase : (𝔖₃).IsFlowBase 𝔫.cubeTest.hG ν (SupportField.restrict _ Z.base) Zr τ₀ B
   norm_gauge_sub_one_le : ∀ x ∈ (𝔖₃).Y, ‖(B.gauge x : Mat) - 1‖ ≤ K * ς
   areBoxFieldsDefined : ℓ.AreBoxFieldsDefined P 𝒳 𝔫 R s Y z A.config
-  boxPair : ∀ X (hX : X ∈ 𝒳), X ⊆ Y₂ → (h𝒳 X hX).BoxPairProperty hL 𝔫 (R X) s (z X)
+  boxPair : ∀ X (hX : X ∈ 𝒳), X ⊆ Y → (h𝒳 X hX).BoxPairProperty hL 𝔫 (R X) s (z X)
     (C.complexAverages A.config n) ϑ
-  boxField_eq : ∀ X ∈ 𝒳, X ⊆ Y₂ → ∀ b ∈ ℓ.treatedBoxBonds P X, A.boxField b.1 b.2 =
+  boxField_eq : ∀ X ∈ 𝒳, X ⊆ Y → ∀ b ∈ ℓ.treatedBoxBonds P X, A.boxField b.1 b.2 =
     ℓ.boxPairBackgroundAt P X 𝔫 (R X) s (z X) (C.complexAverages A.config n) b.1 b.2
   cutReference_eq : ∀ X ∈ 𝒳, X ⊆ Y₂ → ∀ b ∈ ℓ.treatedBoxBonds P X, A.cutReference n b.1 b.2 =
     ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) (C.complexAverages A.config n) n b.1 b.2
@@ -118,6 +119,7 @@ structure IsFirstOutput (Wp : Finset (Site C.size)) (Cfl Cl e K ϑ τ₀ ς : �
 end Defs
 
 omit [CompactSpace G.carrier] [NeZero N] in
+/-- The frame of the second link with larger constants. -/
 theorem IsSecondFrame.mono {P : OperationParams} {h𝒳 : ℓ.AreSmallOld P 𝒳} {𝔟 : BoundaryParams C G}
     {hL : 28 ≤ C.L} {Y : Finset (C.pi n ℓ.ord_le).Idx} {Y₃ : Finset (Site C.size)}
     {W c₃ U : Config N C.size} {VΛ : Config N (C.cellNum n)} {V₀ : ComplexData N C.toScales}
@@ -125,9 +127,7 @@ theorem IsSecondFrame.mono {P : OperationParams} {h𝒳 : ℓ.AreSmallOld P 𝒳
     {𝔞 : Form1 N C.size} {t δ t' δ' : ℝ}
     (F : h𝒳.IsSecondFrame 𝔟 hL Y Y₃ W c₃ U VΛ V₀ θ u₀ k₃ v 𝔞 t δ) (ht : t ≤ t') (hδ : δ ≤ δ') :
     h𝒳.IsSecondFrame 𝔟 hL Y Y₃ W c₃ U VΛ V₀ θ u₀ k₃ v 𝔞 t' δ' :=
-  { F with
-    form_le := fun X hX hXY b hb ↦ (F.form_le X hX hXY b hb).imp_right (·.trans ht)
-    close := fun X hX hXY y hy ↦ (F.close X hX hXY y hy).imp_right (·.trans hδ) }
+  { F with isFirstConfigInBox := fun X hX hXY ↦ (F.isFirstConfigInBox X hX hXY).mono ht hδ }
 
 /-- **The frame of the second link and the factor `e`** (Core, the proof of
 `prop:second-configuration`), in terms of the number `ς`: there is `a > 0`, depending on `G`, `r`
@@ -144,13 +144,10 @@ theorem exists_isSecondFrame_of_isFirstOutput {r : ℝ} (hr : G.IsLogRadius r) (
       {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ} {ν : FlowNumbers}
       {Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx} {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
       {Zr : MinimiserCentre G C.toScales} {Z : ℓ.ChainCentre G} {Wp : Finset (Site C.size)},
-      (C.pi n ℓ.ord_le).unionSites Y ⊆ Wp ∪ ℓ.treatedRegion 𝒳 →
-      (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
-        (C.pi n ℓ.ord_le).unionSites Y →
-      (∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) →
+      ℓ.AreConfigDomains 𝒳 Wp Y₂ Y →
       (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).HasCollar
         ((C.pi n ℓ.ord_le).unionSites Y) →
-      0 ≤ ν.a₀v → ν.a₀v ≤ a → 0 ≤ Z.bound → Z.radius ≤ a → Z.bound * Z.radius ≤ a →
+      0 ≤ ν.a₀v → 0 ≤ Z.bound → Z.HasSmallPolydisc ν.a₀v a →
       ∀ {Cfl Cl e ϑ τ₀ β tΛ ς : ℝ} {B : FlowBase N C.toScales} {𝔄 y₃ A₀ : Form1 N C.size}
         {A : ℓ.ChainArguments N} {k₃ v : Site C.size → GLN} {θ : Site C.size → ℝ}
         {h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)},
@@ -170,7 +167,7 @@ theorem exists_isSecondFrame_of_isFirstOutput {r : ℝ} (hr : G.IsLogRadius r) (
   obtain ⟨c, hc, K₅, hK₅, H⟩ := exists_isSecondFrame (G := G) hr hG L
   refine ⟨c, hc, fun {K₁} hK₁ ↦ ⟨min c (min (c / (K₁ + 3)) (1 / (K₁ * (1 + K₁)))), by positivity,
     4 * (K₁ + 3) ^ 2 * K₅, by nlinarith, ?_⟩⟩
-  intro C hCL hmT n ℓ P 𝒳 h𝒳 hL 𝔫 R s ν Y Y₂ z Zr Z Wp hYp hY₂ hY hcol ha₀ ha hBd hρ hBρ Cfl Cl e ϑ
+  intro C hCL hmT n ℓ P 𝒳 h𝒳 hL 𝔫 R s ν Y Y₂ z Zr Z Wp hD hcol ha₀ hBd hsm Cfl Cl e ϑ
     τ₀ β tΛ ς B 𝔄 y₃ A₀ A k₃ v θ h₀ hF hv hθ hϑ hτ₀ ht hϑς hτς htς hς
   simp only [le_min_iff] at hς
   have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
@@ -183,9 +180,14 @@ theorem exists_isSecondFrame_of_isFirstOutput {r : ℝ} (hr : G.IsLogRadius r) (
     calc _ ≤ C.M * (ς + K₁ * ς + ς + ς) := by gcongr
       _ = _ := by ring
   have hK : K₁ + 3 ≤ (K₁ + 3) ^ 2 * K₅ := by nlinarith [sq_nonneg (K₁ + 3)]
-  refine ⟨(H hCL hmT hYp hY₂ hcol ha₀ ha hBd hρ hBρ hF.isFirstConfig hF.isFirstFrame
-    hF.isFlowBase hF.boxPair hF.boxField_eq hF.cutReference_eq hY hv hθ hK₀.le hς₀ hτ₀ hϑ ht
-      (hsum.trans (by linarith))).mono ?_ ?_, fun x hx ↦ ?_⟩
+  have hY := hD.second.subset_of_nonempty_inter
+  have hY₂ := hD.enlargeSites_subset
+  have hYY := hD.second_subset_first
+  have hfr := hF.isFirstFrame.mono_domain hD.subset_shrink
+  have hbox := fun X (hX : X ∈ 𝒳) (hXY : X ⊆ Y₂) ↦ hF.boxPair X hX (hXY.trans hYY)
+  refine ⟨(H hCL hmT hD hcol ha₀ hBd hsm hF.isFirstConfig hfr hF.isFlowBase hbox
+    (fun X hX hXY ↦ hF.boxField_eq X hX (hXY.trans hYY)) hF.cutReference_eq hv hθ hK₀.le hς₀ hτ₀
+      hϑ ht (hsum.trans (by linarith))).mono ?_ ?_, fun x hx ↦ ?_⟩
   · have := mul_le_mul_of_nonneg_right hK hς₀
     linarith
   · have h₃ := mul_le_mul_of_nonneg_left hsum (zero_le_one.trans hK₅)
@@ -193,20 +195,12 @@ theorem exists_isSecondFrame_of_isFirstOutput {r : ℝ} (hr : G.IsLogRadius r) (
     have h₅ : (K₁ + 3) * ((K₁ + 3) * K₅ * (C.M * ς)) = (K₁ + 3) ^ 2 * K₅ * (C.M * ς) := by ring
     nlinarith
   · have hγ := hF.norm_gauge_sub_one_le x (hY₂ ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _ hx))
-    obtain ⟨w, hw, hwn, hwe⟩ := hF.isFirstFrame.exists_secondTransform_eq hY (R := R) (s₀ := s)
-      (z := z) (U := A.config) hF.boxPair hϑ v hx hγ (by linarith)
+    obtain ⟨w, hw, hwn, hwe⟩ := hfr.exists_secondTransform_eq hY (R := R) (s₀ := s)
+      (z := z) (U := A.config) hbox hϑ v hx hγ (by linarith)
     refine ⟨w, hw, hwn.trans ?_, hwe⟩
     have h₃ : (K₁ + 3) ^ 2 ≤ (K₁ + 3) ^ 2 * K₅ := le_mul_of_one_le_right (by positivity) hK₅
     have h₄ := mul_le_mul_of_nonneg_right h₃ hς₀
     nlinarith [mul_nonneg hK₀.le hς₀, mul_nonneg (sq_nonneg K₁) hς₀]
-
-omit [CompactSpace G.carrier] [NeZero N] in
-/-- The form `𝔞` of the boxes vanishes off the boxes of the components in the domain. -/
-theorem _root_.CoreLean.WilsonLoop.Label.secondForm_eq_zero {Y₂ : Finset (C.pi n ℓ.ord_le).Idx}
-    {v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {y₃ S₀ A₀ : Form1 N C.size} {x : Site C.size}
-    (hx : ∀ X ∈ 𝒳, X ⊆ Y₂ → x ∉ ℓ.treatedBox P.toOperationParams X) (μ : Fin 4) :
-    ℓ.secondForm P 𝒳 Y₂ v y₃ S₀ A₀ μ x = 0 :=
-  ite_eq_right fun ⟨X, hX, hXY, h⟩ ↦ hx X hX hXY h
 
 section First
 
@@ -323,14 +317,10 @@ theorem exists_isSecondSource {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
       {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ} {ν : FlowNumbers}
       {Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx} {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
       {Zr Zr₂ : MinimiserCentre G C.toScales} {Z : ℓ.ChainCentre G} {Wp : Finset (Site C.size)},
-      1 ≤ P.oldOrder n → P.oldOrder n < n → Cubes.IsConn Y₂ →
-      (C.pi n ℓ.ord_le).unionSites Y ⊆ Wp ∪ ℓ.treatedRegion 𝒳 →
-      (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
-        (C.pi n ℓ.ord_le).unionSites Y →
-      (∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) →
+      1 ≤ P.oldOrder n → P.oldOrder n < n → ℓ.AreConfigDomains 𝒳 Wp Y₂ Y →
       (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).HasCollar
         ((C.pi n ℓ.ord_le).unionSites Y) →
-      0 ≤ ν.a₀v → ν.a₀v ≤ a → 0 ≤ Z.bound → Z.radius ≤ a → Z.bound * Z.radius ≤ a →
+      0 ≤ ν.a₀v → 0 ≤ Z.bound → Z.HasSmallPolydisc ν.a₀v a →
       0 ≤ ν.rate → 0 ≤ ν.βd → ν.βd ≤ 1 →
       ∀ {Cfl Cl e ϑ τ₀ t tΛ e₃ ς : ℝ} {B : FlowBase N C.toScales} {𝔄 y₃ A₀ : Form1 N C.size}
         {A : ℓ.ChainArguments N} {k₃ v g₂ : Site C.size → GLN} {θ : Site C.size → ℝ}
@@ -370,12 +360,15 @@ theorem exists_isSecondSource {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
   refine ⟨min (min c₁ (c₂ / K)) (min (min ρ (ρ / (2 * K₁)))
     (min (1 / (4 * K₁ * (1 + K₁))) (1 / (2048 * (K₁ + 2))))), by positivity,
     2600 * (K₁ + 3) + K₂ * K + K, by nlinarith, ?_⟩
-  intro C hCL hmT n ℓ P 𝒳 h𝒳 hL 𝔫 R s ν Y Y₂ z Zr Zr₂ Z Wp h1 hn hYc hYp hY₂ hY hcol ha₀ ha hBd hZρ
-    hBρ hδ hβ₀ hβ₁ Cfl Cl e ϑ τ₀ t tΛ e₃ ς B 𝔄 y₃ A₀ A k₃ v g₂ θ h₀ hF hv hθ hU hA hϑ he₃ ht hτ₀
+  intro C hCL hmT n ℓ P 𝒳 h𝒳 hL 𝔫 R s ν Y Y₂ z Zr Zr₂ Z Wp h1 hn hD hcol ha₀ hBd hsm
+    hδ hβ₀ hβ₁ Cfl Cl e ϑ τ₀ t tΛ e₃ ς B 𝔄 y₃ A₀ A k₃ v g₂ θ h₀ hF hv hθ hU hA hϑ he₃ ht hτ₀
     htΛ hς
   simp only [le_min_iff] at hς
   obtain ⟨⟨hς₁, hς₂⟩, ⟨hς₃, hς₄⟩, hς₅, hς₆⟩ := hς
   rw [le_div_iff₀ (by positivity)] at hς₂ hς₄ hς₅ hς₆
+  have hYc := hD.second.isConn
+  have hY := hD.second.subset_of_nonempty_inter
+  have hY₂ := hD.enlargeSites_subset
   obtain ⟨m₃, m₂, hm₃, hm₂₀, hm₂, hle⟩ := hA.exists_le
   have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
   have hYY : (C.pi n ℓ.ord_le).unionSites Y₂ ⊆ (C.pi n ℓ.ord_le).unionSites Y :=
@@ -387,14 +380,14 @@ theorem exists_isSecondSource {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
   have hς₀ : 0 ≤ ς := by linarith
   have hςM : ς ≤ C.M * ς := le_mul_of_one_le_left hς₀ hM
   have hMς : 0 ≤ C.M * ς := hς₀.trans hςM
-  obtain ⟨Fr, htr⟩ := Hframe hCL hmT hYp hY₂ hY hcol ha₀ ha hBd hZρ hBρ hF hv hθ hϑ hτ₀
+  obtain ⟨Fr, htr⟩ := Hframe hCL hmT hD hcol ha₀ hBd hsm hF hv hθ hϑ hτ₀
     htΛ (by linarith) (by linarith) (by linarith) hς₁
   have hKς : K * ς ≤ K * (C.M * ς) := mul_le_mul_of_nonneg_left hςM (by linarith)
   have hexp {i : ℕ} {hi : i ≤ C.k} := Hexp hCL hmT 𝔫.one_le_eMc h1 hn hYc hY hY₂ Fr
     (by positivity) (by linarith) (by positivity) (by linarith) (i := i) (hi := hi)
-  have hfr := hF.isFirstFrame
+  have hfr := hF.isFirstFrame.mono_domain hD.subset_shrink
   have h𝔞 (x) (hx : ∀ X ∈ 𝒳, X ⊆ Y₂ → x ∉ ℓ.treatedBox P.toOperationParams X) :=
-    secondForm_eq_zero (v := v) (y₃ := y₃) (S₀ := B.form) (A₀ := A₀) hx
+    secondForm_eq_zero (v := v) (y₃ := y₃) (S₀ := B.form) (A := A₀) hx
   -- (i)
   have hsum : K₁ * ς + τ₀ + tΛ ≤ (K₁ + 2) * ς := by linarith
   have hsum₀ : 0 ≤ K₁ * ς + τ₀ + tΛ := by positivity
@@ -434,16 +427,18 @@ theorem exists_isSecondSource {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
       (fun b hb ↦ hF.isFirstConfig.form_mem b (bondsIn_mono (hY₂.trans hYX) hb)) hA.form_mem
       (fun x hx ↦ hF.isFirstConfig.gauge_mem x (hY₂ hx))
       (fun x hx ↦ by linarith [hwy x, hwi x, hm₂ x hx]) (by positivity)
-      (fun {i hi} b hb hbY E hE' ↦ by
-        obtain ⟨h₁, h₂, h₃, h₄, -⟩ := hE b hb hbY E hE'
-        refine ⟨h₁, h₂, ?_⟩
-        have hin : i ≤ n := DomainSeq.le_of_mem_layerBonds
-          (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hb
-        rcases hin.lt_or_eq with h | h
-        · refine (h₃ h).trans ((mul_le_of_le_one_right (by positivity) (hratio hin).2).trans ?_)
-          have := mul_le_mul_of_nonneg_left hKς (by linarith : 0 ≤ K₂)
-          linarith
-        · exact (h₄ h).trans_eq (mul_assoc _ _ _).symm)
+      { mem := fun _ _ b hb hbY ↦ (hE b hb hbY _ rfl).1
+        eq_zero := fun _ _ b hb hbY ↦ (hE b hb hbY _ rfl).2.1
+        norm_le := fun i hi b hb hbY ↦ by
+          obtain ⟨-, -, h₃, h₄, -⟩ := hE b hb hbY _ rfl
+          have hin : i ≤ n := DomainSeq.le_of_mem_layerBonds
+            (D := h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂))
+              (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hb
+          rcases hin.lt_or_eq with h | h
+          · refine (h₃ h).trans ((mul_le_of_le_one_right (by positivity) (hratio hin).2).trans ?_)
+            have := mul_le_mul_of_nonneg_left hKς (by linarith : 0 ≤ K₂)
+            linarith
+          · exact (h₄ h).trans_eq (mul_assoc _ _ _).symm }
   have hK₂K : K₂ * K ≤ 2600 * (K₁ + 3) + K₂ * K + K := by linarith
   have hKK' : K ≤ 2600 * (K₁ + 3) + K₂ * K + K := by linarith
   refine ⟨?_, ?_, fun i hi b hb hbY ↦ ?_⟩
