@@ -501,6 +501,11 @@ theorem componentAttachments : True := by
   have _ := @exists_uniqueCriticalBall
   have _ := @DomainSeq.paramCubeField_one_eq_complexAxialForm
   have _ := @DomainSeq.IsCriticalAtOnes.paramCubeField_eq_complexAxialForm
+  -- so at the new background the first configurations on two domains are restrictions of one
+  -- (def:chain-fields, prop:chain-real, lem:term-pieces(i))
+  have _ := @Label.RChoice.ChainHyp.criticalField_newWalkSeq
+  have _ := @Label.RChoice.ChainHyp.firstField_one_eq_complexAxialForm
+  have _ := @Label.RChoice.ChainHyp.exists_firstConfigRestricts
   have _ := @Label.AreSmallOld.firstFieldRows_eq_zero_of_notMem
   have _ := @Label.AreSmallOld.secondFieldRows_eq_zero_of_notMem
   have _ := @Label.thirdFieldRows_eq_zero_of_notMem

@@ -579,6 +579,7 @@ public import CoreLean.WilsonLoop.Core.ChainFirstBox
 public import CoreLean.WilsonLoop.Core.ChainFirstBoxes
 public import CoreLean.WilsonLoop.Core.ChainFirstConfig
 public import CoreLean.WilsonLoop.Core.ChainFirstDomain
+public import CoreLean.WilsonLoop.Core.ChainFirstFieldAtOne
 public import CoreLean.WilsonLoop.Core.ChainFirstFields
 public import CoreLean.WilsonLoop.Core.ChainFirstFrame
 public import CoreLean.WilsonLoop.Core.ChainFirstHolomorphic
