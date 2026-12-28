@@ -1237,6 +1237,7 @@ public import CoreLean.WilsonLoop.Core.LaplacianSymbolJetBounds
 public import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
 public import CoreLean.WilsonLoop.Core.LargeFieldFactors
 public import CoreLean.WilsonLoop.Core.LastStageNear
+public import CoreLean.WilsonLoop.Core.LastStageOutside
 public import CoreLean.WilsonLoop.Core.LastStagePair
 public import CoreLean.WilsonLoop.Core.LastStageReference
 public import CoreLean.WilsonLoop.Core.LastStageRegular
@@ -1768,6 +1769,7 @@ public import CoreLean.WilsonLoop.Core.OrderZeroGrid
 public import CoreLean.WilsonLoop.Core.OrderZeroStep
 public import CoreLean.WilsonLoop.Core.OrderZeroTerms
 public import CoreLean.WilsonLoop.Core.OrientedValBridge
+public import CoreLean.WilsonLoop.Core.OuterActionComparison
 public import CoreLean.WilsonLoop.Core.OuterExpansion
 public import CoreLean.WilsonLoop.Core.OuterLayerBonds
 public import CoreLean.WilsonLoop.Core.OuterPotentials
