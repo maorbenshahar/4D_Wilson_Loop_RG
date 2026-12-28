@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Core.CellAffineBounds
 public import CoreLean.WilsonLoop.Core.CellAffineCurrent
 public import CoreLean.WilsonLoop.Core.CellChart
 public import CoreLean.WilsonLoop.Core.CellDirections
+public import CoreLean.WilsonLoop.Core.CellChartValue
 public import CoreLean.WilsonLoop.Core.CellCrossTerms
 public import CoreLean.WilsonLoop.Core.CellEnergyPolarisation
 public import CoreLean.WilsonLoop.Core.CellGaugeContinuation
@@ -384,6 +385,7 @@ theorem hasNearCellComparison (hsimple : G.IsSimple) {L : ℕ}
   have _ := @exists_isCellRadius
   have _ := @RegularFamily.IsRegular.norm_pairTerm_sub_le_of_cellSize
   have _ := @IsSmoothPairRep.exists_cellDirections
+  have _ := @RegularFamily.IsRegular.norm_cellReading_sub_jet_le
   sorry
 
 /-- Sum the errors of Core `lem:cell-smooth` over the domains and the points, and apply
