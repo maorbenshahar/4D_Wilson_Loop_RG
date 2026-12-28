@@ -298,7 +298,7 @@ theorem isSurfaceMove (H : h𝒳.IsSecondPairFrame hL 𝔫 Y₂ U v A θ' y B β
             (ℓ.surfaceForm P 𝒳 Y₂ θ' v y B.form A) := by
   have h28 : 28 * C.L ^ P.oldOrder n ≤
       C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n :=
-    twentyEight_mul_pow_le hL 𝔫.one_le_eMc (P.oldOrder n)
+    twentyEight_mul_pow_le_pow_eMc_mul_pow hL 𝔫.one_le_eMc (P.oldOrder n)
   have hL₁ : 1 ≤ C.L ^ P.oldOrder n := Nat.one_le_pow _ _ C.L_pos
   have hT {x : Site C.size}
       (hx : x ∈ ℓ.surfaceSites P.toOperationParams 𝒳 Y₂ 𝔫.toBoundaryParams.eMc) :

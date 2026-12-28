@@ -231,7 +231,7 @@ theorem AreSmallOld.siteNbhd_lbondCentre_subset (he : 1 ≤ 𝔟.eMc)
     rwa [mem_singleton.1 hy] at hzy
   have hx₀ : DomainSeq.lbondCentre _ c ∈ C.bondCells c.2.1 (c.1.2.2, DomainSeq.lbondSite _ c) :=
     C.centre_mem_bondCells_left c.2.1 (c.1.2.2, DomainSeq.lbondSite _ c)
-  have h28 := twentyEight_mul_pow_le hL he (P.oldOrder n)
+  have h28 := twentyEight_mul_pow_le_pow_eMc_mul_pow hL he (P.oldOrder n)
   have hpos : 0 < C.L ^ P.oldOrder n := pow_pos C.L_pos _
   have h9 := (h𝒳.mem_and_notMem_siteNbhd_of_mem_liftBonds hL 𝔟.M₁_le 𝔟.eMc_add_two_le he hc hx₀).1
   refine mem_sdiff.2 ⟨mem_inter.2 ⟨h𝒳.siteNbhd_subset_unionSites 𝔟 hL hY

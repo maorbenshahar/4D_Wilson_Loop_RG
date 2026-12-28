@@ -62,14 +62,14 @@ variable {N : ℕ} {G : GaugeGroup N}
 /-! ### The two products of the cut-off function -/
 
 /-- The increments of `θ²`, for a function with values in `[0, 1]`. -/
-theorem abs_sq_sub_sq_le_of_mem_Icc {s t δ : ℝ} (hs : s ∈ Set.Icc 0 1) (ht : t ∈ Set.Icc 0 1)
-    (h : |s - t| ≤ δ) : |s ^ 2 - t ^ 2| ≤ 2 * δ := by
+private theorem abs_sq_sub_sq_le_of_mem_Icc {s t δ : ℝ} (hs : s ∈ Set.Icc 0 1)
+    (ht : t ∈ Set.Icc 0 1) (h : |s - t| ≤ δ) : |s ^ 2 - t ^ 2| ≤ 2 * δ := by
   have h₁ : |s + t| ≤ 2 := abs_le.2 ⟨by linarith [hs.1, ht.1], by linarith [hs.2, ht.2]⟩
   rw [sq_sub_sq, abs_mul]
   exact mul_le_mul h₁ h (abs_nonneg _) zero_le_two
 
 /-- The increments of `θ(1 - θ)`, for a function with values in `[0, 1]`. -/
-theorem abs_mul_one_sub_sub_le_of_mem_Icc {s t δ : ℝ} (hs : s ∈ Set.Icc 0 1)
+private theorem abs_mul_one_sub_sub_le_of_mem_Icc {s t δ : ℝ} (hs : s ∈ Set.Icc 0 1)
     (ht : t ∈ Set.Icc 0 1) (h : |s - t| ≤ δ) : |s * (1 - s) - t * (1 - t)| ≤ δ := by
   have h₁ : |1 - s - t| ≤ 1 := abs_le.2 ⟨by linarith [hs.2, ht.2], by linarith [hs.1, ht.1]⟩
   have e : s * (1 - s) - t * (1 - t) = (1 - s - t) * (s - t) := by ring
@@ -159,8 +159,8 @@ theorem siteNbhd_subset_unionSites (h𝒳 : ℓ.AreSmallOld P 𝒳) (𝔟 : Boun
   exact hsub.trans (CubeGrid.unionSites_mono (hY X hX ⟨_, mem_inter.2
     ⟨CubeGrid.mem_unionSites.1 (componentInterior_subset X hxX), CubeGrid.mem_unionSites.1 hxY⟩⟩))
 
-/-- `28a_h ≤ M_c a_h`. -/
-theorem twentyEight_mul_pow_le (hL : 28 ≤ C.L) {eMc : ℕ} (he : 1 ≤ eMc) (h : ℕ) :
+/-- For `28 ≤ L` and `1 ≤ eMc`, the width `M_c a_h` is at least `28a_h` (`lem:cut-source-size`). -/
+theorem twentyEight_mul_pow_le_pow_eMc_mul_pow (hL : 28 ≤ C.L) {eMc : ℕ} (he : 1 ≤ eMc) (h : ℕ) :
     28 * C.L ^ h ≤ C.L ^ eMc * C.L ^ h :=
   Nat.mul_le_mul_right _ (hL.trans (Nat.le_self_pow (by omega) C.L))
 
@@ -175,7 +175,7 @@ theorem siteNbhd_subset_surfaceSites (h𝒳 : ℓ.AreSmallOld P 𝒳) (𝔟 : Bo
     siteNbhd {x} (3 * C.L ^ P.oldOrder n) ⊆ ℓ.surfaceSites P 𝒳 Y 𝔟.eMc := by
   have hj := h𝒳.sc_le_oldOrder hL 𝔟.eMc_add_two_le hxz (siteNbhd_mono subset_rfl (by omega) hz)
   have h₁ := hxz.trans (Nat.pow_le_pow_right C.L_pos hj)
-  have h₂ := twentyEight_mul_pow_le hL he (P.oldOrder n)
+  have h₂ := twentyEight_mul_pow_le_pow_eMc_mul_pow hL he (P.oldOrder n)
   obtain ⟨w, hw, hzw⟩ := mem_siteNbhd.1 hz
   have hxw : dinf x w ≤ 7 * (C.L ^ 𝔟.eMc * C.L ^ P.oldOrder n) :=
     (dinf_triangle x z w).trans ((add_le_add ((dinf_le_d1 _ _).trans h₁) hzw).trans (by omega))
@@ -243,7 +243,7 @@ theorem siteNbhd_subset_chainOuterRegion (h𝒳 : ℓ.AreSmallOld P 𝒳) (𝔟 
   mem_compl.2 fun hyW ↦ hz' (by
     have h₁ := hxz.trans (Nat.pow_le_pow_right C.L_pos
       (h𝒳.sc_le_oldOrder hL 𝔟.eMc_add_two_le hxz (siteNbhd_mono subset_rfl (by omega) hz)))
-    have h₂ := twentyEight_mul_pow_le hL he (P.oldOrder n)
+    have h₂ := twentyEight_mul_pow_le_pow_eMc_mul_pow hL he (P.oldOrder n)
     obtain ⟨x', hx', hyx⟩ := mem_siteNbhd.1 hy
     obtain rfl := mem_singleton.1 hx'
     refine mem_siteNbhd.2 ⟨y, hyW, (dinf_triangle z x' y).trans ?_⟩
@@ -307,7 +307,8 @@ theorem isFormOf_surfaceSource (h𝒳 : ℓ.AreSmallOld P 𝒳) (𝔟 : Boundary
 three parts"), in the units of the old sequence: at most `17(1029Nr + L³α) + 9γ`, where
 
 * (a) the current of the configuration `V₀`, which is `V` on the bonds of `𝒲₂` and `1` on the
-  others, is at most `αa_j⁻³` at the bonds of the domain `Ω_j`;
+  others, is at most `αa_j⁻³` at every bond of the old domain `Ω_j`. The factor `L³` accounts for
+  bonds joining two layers, where the units at the ends can differ by a factor of `L`.
 * (b) `r` bounds the form `𝔞` near `𝒲₂` (`IsSurfaceMove`), and `r ≤ (48√N)⁻¹`;
 * (c) the five numbers of the forms of `𝕁'₂` on the domain outside `𝒲₂` are at most `γ`, in the
   units of the outer part of the cut sequence, which are those of the old sequence beyond
@@ -382,7 +383,7 @@ theorem isOfUnitSizeOn_surfaceSource (hGc : G.carrier ≤ G.complexified) (he : 
         refine fun h ↦ hz.2 ?_
         obtain ⟨w, hw, hxw⟩ := mem_siteNbhd.1 h
         have h₁ := hd.trans (Nat.pow_le_pow_right C.L_pos (hsc hd hz.1))
-        have h₂ := twentyEight_mul_pow_le hL he (P.oldOrder n)
+        have h₂ := twentyEight_mul_pow_le_pow_eMc_mul_pow hL he (P.oldOrder n)
         have h₃ := (dinf_comm z x).trans_le ((dinf_le_d1 _ _).trans h₁)
         exact mem_siteNbhd.2 ⟨w, hw, (dinf_triangle z x w).trans (by omega)⟩
       exact h𝒳.sc_chainOuterSeq_eq_of_notMem_siteNbhd 𝔟 hL h4 ▸
