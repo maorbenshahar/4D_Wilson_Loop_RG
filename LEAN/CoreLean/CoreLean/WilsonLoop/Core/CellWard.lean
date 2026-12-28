@@ -188,7 +188,8 @@ def pairExp (Q : Finset (Site n)) (V : CellPairIdx n → G.lieCSubmodule hG) : P
   ⟨fun b ↦ expU (Complex.I • (V (.inl b.val)).val), fun b ↦ (V (.inr b.val)).val⟩
 
 omit [CompactSpace G.carrier] in
-private theorem differentiable_pairExp (Q : Finset (Site n)) :
+/-- The free pair chart is holomorphic in the ambient matrix entries. -/
+theorem differentiable_pairExp (Q : Finset (Site n)) :
     Differentiable ℂ (fun V ↦ (pairExp hG Q V).toAmbient) := by
   have h (i : CellPairIdx n) : Differentiable ℂ
       (fun V : CellPairIdx n → G.lieCSubmodule hG ↦ (V i).val) :=

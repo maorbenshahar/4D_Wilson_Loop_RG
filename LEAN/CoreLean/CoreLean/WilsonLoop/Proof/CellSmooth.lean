@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoxShellWeight
 public import CoreLean.WilsonLoop.Core.CellAffine
+public import CoreLean.WilsonLoop.Core.CellCrossTerms
 public import CoreLean.WilsonLoop.Core.CellEnergyPolarisation
 public import CoreLean.WilsonLoop.Core.CellGaugeContinuation
 public import CoreLean.WilsonLoop.Core.CellWard
@@ -370,7 +371,9 @@ theorem hasNearCellComparison (hsimple : G.IsSimple) {L : ℕ}
   have _ := @IsSmoothPairRep.norm_cellCurvature_le
   have _ := @IsSmoothPairRep.cellAffine_remainder
   have _ := @exists_cellGauge_eq
-  have _ := @RegularFamily.IsRegular.pairTerm_ward
+  have _ := @RegularFamily.IsRegular.norm_pairTerm_sub_affine_le.{0}
+  have _ := @cell_cross_terms_le
+  have _ := @cell_omitted_factor_le
   have _ := @RegularFamily.IsRegular.exists_norm_cellEnergy_le_sum
   have _ := @CubeGrid.weightedAction_cellBox_gauge
   have _ := @exists_mem_pairSpace_line
