@@ -132,8 +132,9 @@ structure IsCutSourceData (h𝒳 : ℓ.AreSmallOld P 𝒳) (𝔟 : BoundaryParam
   /-- (c): the forms of `𝕁'₂` over `V`. -/
   isFormOf : F.IsFormOf G (C.spacing 0 : ℂ) V
     ((C.pi n ℓ.ord_le).unionSites Y ∩ ℓ.chainOuterRegion P 𝒳) fun b ↦ J₂ b.1.1 b.1.2
-  /-- (c): their five numbers, in the units of the old sequence. -/
-  isOfUnitSizeOn : F.IsOfUnitSizeOn (h𝒳.chainOldSeq hL) V
+  /-- (c): their five numbers, formed at each site with the unit of its layer in the outer part of
+  the cut sequence. -/
+  isOfUnitSizeOn : F.IsOfUnitSizeOn outerSeq[h𝒳, hL, 𝔟] V
     ((C.pi n ℓ.ord_le).unionSites Y ∩ ℓ.chainOuterRegion P 𝒳) β γ
 
 /-- **The forms of the source `𝔧'` in the frame** (Core, the proof of `lem:cut-source-size`:

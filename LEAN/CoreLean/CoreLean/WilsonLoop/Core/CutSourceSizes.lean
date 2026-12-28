@@ -26,6 +26,8 @@ the forms of `J'` over `V`, cut off by `θ²`, and the second part those of `�
 
 * `Label.AreSmallOld.pow_mul_norm_current_le`: the supposition (a) at the bonds of a site next to
   `𝒲₂`, in the unit of the site.
+* `Label.AreSmallOld.sc_chainOuterSeq_eq_of_notMem_siteNbhd`: beyond `4M_c a_h` of `𝒲₂` the outer
+  part of the cut sequence has the units of the old sequence.
 * `Label.AreSmallOld.isFormOf_surfaceSource`: they are forms of the first two parts.
 * `Label.AreSmallOld.isOfUnitSizeOn_surfaceSource`: their five numbers are at most
   `17(1029Nr + L³α) + 9γ_c`.
@@ -135,6 +137,15 @@ theorem sc_le_oldOrder (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L) {eMc :
       _ ≤ _ := Nat.mul_le_mul_right _ h₆
   have h₄ : 0 < C.M * C.L ^ i := Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)
   omega
+
+/-- **The units of the outer part of the cut sequence are those of the old sequence** beyond
+`4M_c a_h` of `𝒲₂` (Core, the proof of `lem:cut-source-size`, "The three parts"). -/
+theorem sc_chainOuterSeq_eq_of_notMem_siteNbhd (h𝒳 : ℓ.AreSmallOld P 𝒳) (𝔟 : BoundaryParams C G)
+    (hL : 28 ≤ C.L) {x : Site C.size}
+    (hx : x ∉ siteNbhd (ℓ.chainNbhd P 𝒳 2) (4 * (C.L ^ 𝔟.eMc * C.L ^ P.oldOrder n))) :
+    outerSeq[h𝒳, hL, 𝔟].toDomSeq.sc x = (h𝒳.chainOldSeq hL).toDomSeq.sc x :=
+  RetainedSmallField.sc_eq_of_iff outerSeq[h𝒳, hL, 𝔟].toDomSeq (h𝒳.chainOldSeq hL).toDomSeq rfl x
+    (h𝒳.mem_chainOuterSeq_Ω_iff_of_notMem_siteNbhd hL 𝔟.M₁_le 𝔟.eMc_add_two_le hx)
 
 /-- **The neighbourhood of a site of a domain near the surface** (Core, after `def:chain-fields`): a
 domain which contains the components of `𝒳` with which it shares a cube contains the sites within
@@ -298,7 +309,9 @@ three parts"), in the units of the old sequence: at most `17(1029Nr + L³α) + 9
 * (a) the current of the configuration `V₀`, which is `V` on the bonds of `𝒲₂` and `1` on the
   others, is at most `αa_j⁻³` at the bonds of the domain `Ω_j`;
 * (b) `r` bounds the form `𝔞` near `𝒲₂` (`IsSurfaceMove`), and `r ≤ (48√N)⁻¹`;
-* (c) the five numbers of the forms of `𝕁'₂` on the domain outside `𝒲₂` are at most `γ`;
+* (c) the five numbers of the forms of `𝕁'₂` on the domain outside `𝒲₂` are at most `γ`, in the
+  units of the outer part of the cut sequence, which are those of the old sequence beyond
+  `4M_c a_h` of `𝒲₂`;
 
 and the differences of `θ` are at most `a_h⁻¹`. -/
 theorem isOfUnitSizeOn_surfaceSource (hGc : G.carrier ≤ G.complexified) (he : 1 ≤ 𝔟.eMc)
@@ -311,7 +324,7 @@ theorem isOfUnitSizeOn_surfaceSource (hGc : G.carrier ≤ G.complexified) (he : 
     (hV₀' : ∀ b ∉ bondsIn (ℓ.chainNbhd P 𝒳 2), V₀ b.1 b.2 = 1)
     (hcur : ∀ j, ∀ b ∈ bondsIn (ℓ.chainOldΩ P 𝒳 j),
       C.spacing j ^ 3 * ‖current (C.spacing 0 : ℂ) 𝔟.hG V₀ b.1 b.2‖ ≤ α)
-    (hF : F.IsOfUnitSizeOn (h𝒳.chainOldSeq hL) V
+    (hF : F.IsOfUnitSizeOn outerSeq[h𝒳, hL, 𝔟] V
       ((C.pi n ℓ.ord_le).unionSites Y ∩ ℓ.chainOuterRegion P 𝒳) β γ)
     (hX : X ⊆ (C.pi n ℓ.ord_le).unionSites Y) :
     (SecondEntryForms.surfaceSource 𝔟.hG θ V A F).IsOfUnitSizeOn (h𝒳.chainOldSeq hL) V X β
@@ -363,10 +376,18 @@ theorem isOfUnitSizeOn_surfaceSource (hGc : G.carrier ≤ G.complexified) (he : 
       exact (siteNbhd_mono subset_rfl (hpow hd hz.1)).trans (subset_inter
         ((hnb hd hz.1).trans inter_subset_left)
           (h𝒳.siteNbhd_subset_chainOuterRegion 𝔟 hL he hd hz.1 hz.2)))
-    fun z hz hd ↦ hF x (by
+    fun z hz hd ↦ by
       have hz := hθ.mem_and_notMem_of_mul_ne_zero hz
-      exact mem_inter.2 ⟨hX hx, h𝒳.siteNbhd_subset_chainOuterRegion 𝔟 hL he hd hz.1 hz.2
-        (subset_siteNbhd _ _ (mem_singleton_self x))⟩)
+      have h4 : x ∉ siteNbhd (ℓ.chainNbhd P 𝒳 2) (4 * (C.L ^ 𝔟.eMc * C.L ^ P.oldOrder n)) := by
+        refine fun h ↦ hz.2 ?_
+        obtain ⟨w, hw, hxw⟩ := mem_siteNbhd.1 h
+        have h₁ := hd.trans (Nat.pow_le_pow_right C.L_pos (hsc hd hz.1))
+        have h₂ := twentyEight_mul_pow_le hL he (P.oldOrder n)
+        have h₃ := (dinf_comm z x).trans_le ((dinf_le_d1 _ _).trans h₁)
+        exact mem_siteNbhd.2 ⟨w, hw, (dinf_triangle z x w).trans (by omega)⟩
+      exact h𝒳.sc_chainOuterSeq_eq_of_notMem_siteNbhd 𝔟 hL h4 ▸
+        hF x (mem_inter.2 ⟨hX hx, h𝒳.siteNbhd_subset_chainOuterRegion 𝔟 hL he hd hz.1 hz.2
+          (subset_siteNbhd _ _ (mem_singleton_self x))⟩)
   exact (h₁.add h₂).mono_const (le_of_eq (by ring))
 
 /-- **The first two parts vanish beyond `7M_c a_h` of `𝒲₂`** (Core, the proof of

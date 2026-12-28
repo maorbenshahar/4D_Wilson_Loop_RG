@@ -121,7 +121,8 @@ and the third field:
   `prop:membership-operation`, which holds at every pair of `𝔈_n(Y; θρ)`
   (`lem:component-hypotheses`(i)), by `lem:boundary-field-first` and its two companions;
 * the source term of `𝐇₁` decays from the cut at the rate `δ₅`, with a number `ρ` for which
-  `e^{112κ₁}ρ ≤ c₁₂` (`eq:cut-source-supposition`, by `lem:cut-source-size`);
+  `e^{112κ₁}ρ ≤ c₁₂` (`eq:cut-source-supposition`, by `lem:cut-source-size`,
+  `Label.exists_decaysFrom_cutSource`);
 * the transformations of the frames have values in `G` (`def:chain-fields`: "at real parameters,
   where the transformations have their values in `G`", the field in the frame is that at the pair by
   `prop:parameter-field`(vi)), as for the real pairs in the proof of `lem:component-hypotheses`(ii).

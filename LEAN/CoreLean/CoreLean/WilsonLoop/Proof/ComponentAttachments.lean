@@ -658,69 +658,22 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.unitNorm_secondFrameForm_le_of_isCollarFlow
   -- The lemma, (i)–(iii) with one constant.
   have _ := @Label.AreSmallOld.exists_isSecondPairFrame
-  -- The source of the third field, lem:cut-source-size: the lifts and the averages of eq:cut-source
-  -- are covariant under the transformation of a frame, so that the source term is formed with 𝔧'.
-  have _ := @SequenceOperators.exists_hasGaugeCharts
+  -- The source of the third field: lem:cut-source-size under its suppositions, and at the pair 𝒫₂
+  -- of def:chain-fields.  The proofs use the forms of 𝔧', their sizes and the bound of the lifts.
+  have _ := @Label.exists_decaysFrom_cutSource
+  have _ := @Label.exists_decaysFrom_cubeForce_smoothPairSource
+  -- The source term in any frame is that at the pair of the frame, with 𝔧'.
   have _ := @PairFrame.IsBoundedOn.norm_mul_norm_inv_le
-  have _ := @Label.AreSmallOld.isGaugeChartAt_of_eq_expMul_one
-  have _ := @Label.cutPairEntry_apply_eq_Ad
-  have _ := @Label.AreSmallOld.pairSource_cutEntry_apply
   have _ := @Label.AreSmallOld.IsSourceFrame.cubeForce_pairSource_self
   -- The terms of G̃ read a source through its current, prop:parameter-field(i), (viii).
   have _ := @Label.exists_chainFamilies_readsCurrent
-  -- The bound of the lemma, from the forms of 𝔧' and their five numbers.
-  have _ := @Label.siteNbhd_chainNbhd_two_subset_cutSourceNbhd
-  have _ := @Label.AreSmallOld.decaysFrom_cubeForce_cutSourceNbhd
-  have _ := @SecondEntryForms.IsFormOf.cutoff
+  -- The five numbers of forms with a cut-off function, in the units of the sites.
   have _ := @SecondEntryForms.IsOfUnitSizeOn.cutoff
-  -- The first part of 𝔧' near the surface.
-  have _ := @IsSurfaceMove.isFormOf_ofSurfaceMove
-  have _ := @IsSurfaceMove.isOfSizeOn
-  -- The parts of 𝔧' with the function θ, and their five numbers.
-  have _ := @Label.AreSmallOld.isFormOf_surfaceSource
-  have _ := @Label.AreSmallOld.isOfUnitSizeOn_surfaceSource
-  have _ := @Label.IsChainCut.surfaceSource_eq_zero
-  -- The averages and their transpose in the last part of 𝔧'.
-  have _ := @SequenceOperators.exists_retainedAverageLocalBounds
-  have _ := @SequenceOperators.norm_QseqStar_apply_le
-  have _ := @Label.exists_isOfUnitSizeOn_pairSource_zero
-  -- The forms of 𝔧' over the configuration of the pair, and their size.
-  have _ := @Label.AreSmallOld.secondEntry_cutSourceForms
-  have _ := @Label.exists_isOfUnitSizeOn_cutSourceForms
-  have _ := @Label.AreSmallOld.cutSourceForms_eq_zero
-  -- The suppositions (b), (c) of the lemma from lem:second-pair-frame.
-  have _ := @Label.AreSmallOld.isGField_surfaceField
-  have _ := @Label.AreSmallOld.IsSecondPairFrame.isCutSourceData
-  -- The pair of the third field is the transform of the pair of the frame by 𝗄₂.
+  -- The transformation k₂ next to 𝒲₂, and the suppositions of the lemma at the trivial pair.
   have _ := @Label.AreSmallOld.secondGauge_eq_secondFrameGauge
-  have _ := @Label.AreSmallOld.IsSecondPairFrame.isSourceFrame
-  -- The functions θ, θ₁ of def:chain-fields: values in [0, 1] and a_h‖∂θ‖ ≤ 1 for M_c large; and
-  -- the suppositions of the lemma at the trivial pair.
-  have _ := @Label.chainCutoff_mem_Icc
-  have _ := @Label.exists_le_eMc_abs_chainCutoff_sub_le
   have _ := @Label.exists_isCutSourceData_isSourceFrame_one
-  -- The lemma, with one constant C₃₉: under its suppositions, and at the pair 𝒫₂.
-  have _ := @Label.exists_decaysFrom_cubeForce_pairSource
-  have _ := @Label.exists_decaysFrom_cubeForce_smoothPairSource
-  -- The lift estimate of the lemma, one scale: ‖Q^{pl}𝓛⁰ - 1‖ ≤ Cr(t/R)².
+  -- The estimate ‖Q^{pl}𝓛⁰ - 1‖ ≤ Cr(t/R)² of the lift at one scale.
   have _ := @RelativeAverage.exists_norm_faceMean_sub_le_of_isNearConstantOn
-  -- The map 𝓛₂ and the defect D_X𝓛 - 𝓛₂D_{M(X)}, which is covariant.
-  have _ := @MultiscaleAverages.bijective_blockSite
-  have _ := @MultiscaleAverages.liftCurlDefect_gauge_apply
-  -- The lift estimate of the lemma, one scale: ‖D_X𝓛 - 𝓛₂D_{M(X)}‖ ≤ Crt/R².
-  have _ := @MultiscaleAverages.exists_norm_liftCurlDefect_le_of_isNearConstantOn
-  -- The averages of a slowly varying field e^{iX} through all levels, and their increments.
-  have _ := @MultiscaleAverages.exists_levelLog_bounds
-  have _ := @MultiscaleAverages.norm_levelLog_add_unit_sub_le
-  -- The two estimates of one scale for the sums over the bonds and plaquettes.
-  have _ := @MultiscaleAverages.exists_sumNorm_stepLift_le
-  -- The sum over the scales: Σ‖D_U I C‖ ≤ K L^{4J} (L^J a)⁻¹ Σ‖C‖.
-  have _ := @MultiscaleAverages.exists_sumNorm_D1_compLift_le
-  -- The size of the lift of the current of a slowly varying field: R³‖I_c^TJ(e^{iX})‖ ≤ Cr.
-  have _ := @exists_norm_bondLiftAdjoint_current_le
-  -- The estimate R³‖μ‖_∞ ≤ C_μr of the lifts, with C_μ and r₀ from L and G only.
-  have _ := @exists_norm_bondLiftAdjoint_current_cast_le
-  have _ := @Label.exists_hasLiftEstimate
   trivial
 
 end CoreLean.WilsonLoop

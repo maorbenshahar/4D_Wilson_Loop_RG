@@ -144,7 +144,8 @@ theorem isSurfaceMove_ofBondsIn (hV : IsGField G V)
     refine h₂.trans ?_
     have : (d1 e b.plus : ℝ) ≤ d := by exact_mod_cast hle
     gcongr
-  refine ⟨hV, hV₁, fun b hb ↦ ?_, fun x hx ↦ h₀ (siteNbhd_mono subset_rfl (by norm_num) hx),
+  refine ⟨hV, hV₁, fun b hb ↦ ?_, fun b hb ↦
+    h₀ (siteNbhd_mono subset_rfl (by norm_num) (mem_bondsIn.1 hb).1) b.1,
     fun x hx ↦ ?_, fun x hx hxT z hz hxz ↦ ?_⟩
   · by_cases hbD : b ∈ bondsIn D
     · rw [hA', Form1.ofBondsIn_of_mem _ hbD]
@@ -330,7 +331,9 @@ theorem isCutSourceData (H : h𝒳.IsSecondPairFrame hL 𝔫 Y₂ U v A θ' y B 
     · exact ite_eq_right fun h' ↦ mem_compl.1 (mem_bondsIn.1 h').1 (mem_bondsIn.1 h).1
     · exact (hU₂ (μ, x) h).symm
   exact ⟨hθ, hθI, hθI', hθd, hU₂V.symm ▸ hcur, H.isSurfaceMove hM₁ hY hV hU₂ hβ hr,
-    hD ▸ hF.congr hUV, hD ▸ hs.congr hUV⟩
+    hD ▸ hF.congr hUV, hD ▸ (hs.congr hUV).of_Ω_subset hβ
+      (h𝒳.chainOuterSeq_Ω_subset_chainOldΩ hL 𝔫.toBoundaryParams.M₁_le
+        𝔫.toBoundaryParams.eMc_add_two_le)⟩
 
 end IsSecondPairFrame
 

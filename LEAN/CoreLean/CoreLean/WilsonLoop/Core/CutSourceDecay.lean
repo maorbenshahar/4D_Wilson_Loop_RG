@@ -16,9 +16,12 @@ the third field, in the frame, satisfies `eq:cut-source-supposition` with
 
 ## Main statements
 
-* `Label.exists_decaysFrom_cubeForce_pairSource`: the lemma under its suppositions (a), (b), (c)
-  (`Label.AreSmallOld.IsCutSourceData`) at a frame of the source
-  (`Label.AreSmallOld.IsSourceFrame`).
+* `Label.exists_decaysFrom_cutSource`: **the lemma**, under its suppositions (a), (b), (c)
+  (`Label.AreSmallOld.IsCutSourceData`) and (d) (`DomainSeq.IsCubeFieldDefined`).  Its conclusion
+  is the hypothesis `eq:cut-source-supposition` of `Label.exists_thirdField_boundary` and of
+  `Label.AreSmallOld.AreRealBodyFields`.
+* `Label.exists_decaysFrom_cubeForce_pairSource`: the same at any frame of the source
+  (`Label.AreSmallOld.IsSourceFrame`), without a bound of the transformation.
 * `Label.exists_decaysFrom_cubeForce_smoothPairSource`: the lemma at the pair `𝒫₂` of the third
   field, with (b), (c) from the conclusions of `lem:second-pair-frame`
   (`Label.AreSmallOld.IsSecondPairFrame`) and the functions `θ`, `θ₁` of `def:chain-fields`.
@@ -35,6 +38,11 @@ the third field, in the frame, satisfies `eq:cut-source-supposition` with
 * **(d)** is `DomainSeq.IsCubeFieldDefined`: `prop:parameter-field` applies at the frame of the
   field, by `lem:glued-admissible`.  The part of (d) for the outer part of the cut sequence is not
   used, since the transpose of the averages is estimated directly.
+* **(b)** is `IsSurfaceMove`.  The field `V` is the one of (d): `U'` on the bonds of `𝒴`, so that it
+  is `1` near `𝒲₂`, and `U₂` on those of `𝒲₂`.  The form `𝔞''` is given off `𝒲₂` and is continued by
+  `0` to the bonds of `𝒲₂`, next to which it vanishes.
+* **(c)** has the units of the outer part of the cut sequence, as in the Core.  The forms are used
+  beyond `4M_c a_h` of `𝒲₂` only, where these are the units of the old sequence.
 * **The frame of the field.**  The Core forms the field in the frame `𝗄₂`.  Here it is any frame
   `F` of the pair whose transformation differs from `𝗄₂` by one with values in `G`: this is `𝗄₂`
   itself, and also any real transformation if `𝗄₂` is real.
@@ -188,10 +196,10 @@ end AreSmallOld
 
 /-! ### The lemma -/
 
-/-- **The source of the third field** (Core `lem:cut-source-size`): there are `C₃₉` and `a > 0`,
-which depend on `L`, `G` and on the numbers `C₁₉`, `c_□` of `prop:parameter-field` only, such that
-`eq:cut-source-supposition` holds with
-`Σ = C₃₉ e^{112κ₁}(α₀ + r + γ_c)` under the suppositions (a), (b), (c) of the lemma
+/-- **The source of the third field, at a frame of the source** (Core `lem:cut-source-size`, whose
+form is `exists_decaysFrom_cutSource`): there are `C₃₉` and `a > 0`, which depend on `L`, `G` and on
+the numbers `C₁₉`, `c_□` of `prop:parameter-field` only, such that `eq:cut-source-supposition` holds
+with `Σ = C₃₉ e^{112κ₁}(α₀ + r + γ_c)` under the suppositions (a), (b), (c) of the lemma
 (`AreSmallOld.IsCutSourceData`) for `r ≤ a`.
 
 The pair at which the field is formed is the transform by `k` of the pair in the frame of (b), (c)
@@ -269,6 +277,70 @@ theorem exists_decaysFrom_cubeForce_pairSource (G : GaugeGroup N) [CompactSpace 
         gcongr
         linarith
     _ = _ := by ring
+
+/-- **The source of the third field** (Core `lem:cut-source-size`).  There are `C₃₉` and `a > 0`,
+which depend on `L`, `G`, on the numbers `C₁₉`, `c_□` of `prop:parameter-field` and on the bound `K`
+of `𝗄₂` only, such that under the suppositions (a), (b) with `r ≤ a`, (c) and (d) the source term
+`𝔣' = Ad_{𝗄₂}⁻¹G̃(s₁)𝔧` of the third field satisfies `eq:cut-source-supposition` with
+`Σ = C₃₉ e^{112κ₁}(α₀ + r + γ_c)`:
+
+`‖𝔣'‖_{y,β} ≤ Σ e^{-δ₅ d(y, N_𝒲)}`.
+
+* (a), (b), (c) are `AreSmallOld.IsCutSourceData`, for the pair `𝒫'₂` with the configuration
+  `𝖢'₂ = e^{ia₀𝔞''}V` and the second entry `θJ' + (1 - θ)𝕁'₂`, where `J'` is the current of `𝖢'₂`.
+* `𝒫₂` is the transform of `𝒫'₂` by `k = 𝗄₂`, which preserves `𝔤ᶜ` and has `‖k‖ ‖k⁻¹‖ ≤ K` on `Y₂`.
+  In the Core the bound is that of the proof of `lem:boundary-field-third`, with `K = 16`.
+* (d) is `DomainSeq.IsCubeFieldDefined` at a frame `F` of the pair `𝒫₂`, whose transformation is
+  `𝗄₂` up to one with values in `G`.  It is supplied by `lem:glued-admissible`. -/
+theorem exists_decaysFrom_cutSource (G : GaugeGroup N) [CompactSpace G.carrier]
+    [ConnectedSpace G.carrier] {L : ℕ} (hL₃ : 3 ≤ L) {C₁₉ : ℝ} (hC₁₉ : 0 ≤ C₁₉) (cs : ℝ) {K : ℝ}
+    (hK : 1 ≤ K) :
+    ∃ C₃₉ ≥ (0 : ℝ), ∃ a > (0 : ℝ), ∀ {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
+      {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
+      {Y₂ B : Finset (C.pi n ℓ.ord_le).Idx} {h𝒳 : ℓ.AreSmallOld P 𝒳} {𝔟 : BoundaryParams C G}
+      {hL : 28 ≤ C.L} (_ : C.L = L) (_ : 1 ≤ 𝔟.eMc)
+      (_ : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) (_ : B ⊆ Y₂)
+      -- the families of walk terms of the sequence of the label
+      {eW : ℕ} {hw : eW ≤ C.eM} (_ : eW ≤ 𝔟.eMc) {hG : G.LieInput} {κ β : ℝ} (_ : 0 ≤ κ)
+      {E : ParameterFamilies (ℓ.toDomainSeq.reblock eW hw).toSeqDom hG C.eM n κ}
+      (_ : E.ReadsCurrent) (_ : E.C₁₉ ≤ C₁₉) (_ : E.ccube ≤ cs) (_ : E.β = β) (_ : β ≤ 1)
+      -- (a), (b), (c)
+      {θ θ₁ : Site C.size → ℝ} {V : Config N C.size} {A J₂ : Form1 N C.size}
+      {F₀ : SecondEntryForms N C.size} {α₀ r γc : ℝ} (_ : 0 ≤ α₀) (_ : 0 ≤ r) (_ : 0 ≤ γc)
+      (_ : r ≤ a) (_ : h𝒳.IsCutSourceData 𝔟 hL Y₂ θ θ₁ V A J₂ F₀ β α₀ r γc)
+      -- (d), at a frame `F` of the pair of the field
+      {s₁ : (C.pi n ℓ.ord_le).Idx → ℂ} {F : PairFrame N C.size}
+      (_ : (ℓ.toDomainSeq.reblock eW hw).IsCubeFieldDefined (hn := ℓ.ord_le) E
+        (ℓ.labelFieldCentre 𝒳 Y₂) s₁ F B)
+      -- the pair `𝒫₂` is the transform by `k` of the pair in the frame of (b), (c)
+      {k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+      (_ : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y₂, k x ∈ G.lieCStabilizer)
+      (_ : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y₂, ‖(k x : Matrix (Fin N) (Fin N) ℂ)‖ *
+        ‖(((k x)⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ)‖ ≤ K)
+      (_ : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites Y₂) F.pairConfig
+        ((expMul (C.spacing 0 : ℂ) A V).gauge k))
+      (_ : ∀ b ∈ innerBondsIn ((C.pi n ℓ.ord_le).unionSites Y₂),
+        F.pairEntry (C.spacing 0 : ℂ) b.1 b.2 = Ad (k b.2)
+          ((θ b.2 : ℂ) • current (C.spacing 0 : ℂ) 𝔟.hG (expMul (C.spacing 0 : ℂ) A V) b.1 b.2 +
+            (1 - θ b.2 : ℂ) • J₂ b.1 b.2))
+      (_ : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y₂, (F.gauge x)⁻¹ * k x ∈ G.carrier),
+      (ℓ.toDomainSeq.reblock eW hw).DecaysFrom (ℓ.cutSourceNbhd P 𝒳)
+        (F.config.cast (ℓ.toDomainSeq.reblock eW hw).size_eq_N0) E.β (E.θ / 2)
+        (C₃₉ * Real.exp (112 * κ) * (α₀ + r + γc))
+        ((ℓ.toDomainSeq.reblock eW hw).cubeForce E (ℓ.labelFieldCentre 𝒳 Y₂) s₁ F
+          (h𝒳.pairSource 𝔟 hL θ θ₁ F.pairConfig (F.pairEntry (C.spacing 0 : ℂ)))) := by
+  obtain ⟨C₃₉, hC₃₉, a, ha, hdecay⟩ := exists_decaysFrom_cubeForce_pairSource G hL₃ hC₁₉ cs
+  obtain ⟨a', ha', hchart⟩ := exists_hasGaugeCharts G hL₃ hK
+  refine ⟨C₃₉, hC₃₉, min a a', lt_min ha ha', ?_⟩
+  intro C n ℓ P 𝒳 Y₂ B h𝒳 𝔟 hL hCL he hY hB eW hw hwc hG κ β hκ E hE hE₁₉ hEc hEβ hβ₁ θ θ₁ V A J₂ F₀
+    α₀ r γc hα hr hγ hra H s₁ F h k hk hkn hU hJ hgauge
+  refine hdecay hCL he hY hB hwc hκ hE hE₁₉ hEc hEβ hβ₁ hα hr hγ (hra.trans (min_le_left _ _)) H h
+    (H.isSurfaceMove.isSourceFrame he hY hr (hCL ▸ hchart) ha'.le (hra.trans (min_le_right _ _)) hU
+      (fun x hx μ ↦ hJ (μ, x) (innerBondsIn_mono ((siteNbhd_mono subset_rfl
+        (Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _))).trans
+          (h𝒳.siteNbhd_subset_unionSites 𝔟 hL hY hx))
+            (mk_mem_innerBondsIn_siteNbhd (mem_singleton_self x) μ))) hk fun x hx _ ↦ hkn x hx)
+    hU hgauge
 
 /-- **The source of the third field at the pair `𝒫₂`** (Core `lem:cut-source-size`, in the setting
 of `lem:boundary-field-third`), with the source `𝔧` of `eq:cut-source` formed with the functions

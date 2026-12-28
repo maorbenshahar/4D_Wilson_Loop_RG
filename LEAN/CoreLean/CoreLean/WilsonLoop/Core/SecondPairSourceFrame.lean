@@ -266,9 +266,10 @@ theorem isSourceFrame [CompactSpace G.carrier]
     · rw [surfaceGauge_of_notMem h]
       exact mul_mem (hkG x (mem_sdiff.2 ⟨hx, h⟩))
         (inv_mem (GaugeGroup.carrier_le_lieCStabilizer (secondFrameGauge_mem hv x)))
-  refine ⟨fun x hx h9 ↦ hcfg.mono (hball hx h9), fun x hx h9 μ ↦ ?_,
-    fun x hx h9 z hz ↦ hstab (hball hx h9 hz), fun c hc x hx hxc ↦ ?_⟩
-  · refine cutPairEntry_apply_eq_Ad
+  refine hmove.isSourceFrame 𝔫.one_le_eMc hY (by linarith) hchart ha hra hcfg (fun x hxT μ ↦ ?_)
+    (fun x ↦ hstab) fun z hz hzW ↦ ?_
+  · obtain ⟨hx, h9⟩ := mem_inter.1 hxT
+    refine cutPairEntry_apply_eq_Ad
       (hcfg.mono ((siteNbhd_mono subset_rfl hρ).trans (hball hx h9)))
       (fun z hz ↦ hstab (hball hx h9 (siteNbhd_mono subset_rfl hρ hz))) fun hθx ↦ ?_
     -- off the plateau of `θ` the plaquettes of the bond lie in `Y₂ ∖ 𝒲₂`
@@ -283,23 +284,15 @@ theorem isSourceFrame [CompactSpace G.carrier]
       current_congr_of_eqOnBondsIn _ _ (hc₂.mono hsub) hin,
       current_gauge_apply_of_mem_lieCStabilizer _ _ _ fun z hz ↦ hkG z (hsub hz),
       surfaceGauge_of_notMem (mem_sdiff.1 hxY).2, AdF1, ← Ad_mul, inv_mul_cancel_right]
-  · have hcells := bondCells_subset_surfaceSites 𝔫.one_le_eMc hY hc hx hxc
-    refine isGaugeChartAt_of_eq_expMul_one hchart ha (A := ℓ.surfaceForm P 𝒳 Y₂ θ' v y B.form A) hc
-      (fun b hb ↦ ?_) fun z hz ↦ ?_
-    · obtain ⟨hbT, hbW⟩ := mem_sdiff.1 (hcells (mem_bondsIn.1 hb).1)
-      refine ⟨?_, (hmove.mul_norm_le (by linarith) hbT b.1).trans hra⟩
-      rw [expMul, expMul, hmove.eq_one b (fun h ↦ hbW (mem_bondsIn.1 h).1) hbT]
-      rfl
-    · obtain ⟨hzT, hzW⟩ := mem_sdiff.1 (hcells hz)
-      have hu : ∀ {u : (Matrix (Fin N) (Fin N) ℂ)ˣ}, u ∈ G.carrier →
-          ‖(u : Matrix (Fin N) (Fin N) ℂ)‖ = 1 := fun hu ↦
-        CStarRing.norm_of_mem_unitary (G.unitary _ hu)
-      have hvz := secondFrameGauge_mem (ℓ := ℓ) (P := P) (𝒳 := 𝒳) (Y := Y₂) hv z
-      rw [surfaceGauge_of_notMem hzW, mul_inv_rev, inv_inv, Units.val_mul, Units.val_mul]
-      refine (mul_le_mul (norm_mul_le _ _) (norm_mul_le _ _) (norm_nonneg _)
-        (by positivity)).trans ?_
-      rw [hu (inv_mem hvz), hu hvz, mul_one, one_mul]
-      exact hkn z (mem_sdiff.2 ⟨(mem_inter.1 hzT).1, hzW⟩)
+  · have hu : ∀ {u : (Matrix (Fin N) (Fin N) ℂ)ˣ}, u ∈ G.carrier →
+        ‖(u : Matrix (Fin N) (Fin N) ℂ)‖ = 1 := fun hu ↦
+      CStarRing.norm_of_mem_unitary (G.unitary _ hu)
+    have hvz := secondFrameGauge_mem (ℓ := ℓ) (P := P) (𝒳 := 𝒳) (Y := Y₂) hv z
+    rw [surfaceGauge_of_notMem hzW, mul_inv_rev, inv_inv, Units.val_mul, Units.val_mul]
+    refine (mul_le_mul (norm_mul_le _ _) (norm_mul_le _ _) (norm_nonneg _)
+      (by positivity)).trans ?_
+    rw [hu (inv_mem hvz), hu hvz, mul_one, one_mul]
+    exact hkn z (mem_sdiff.2 ⟨hz, hzW⟩)
 
 end IsSecondPairFrame
 
