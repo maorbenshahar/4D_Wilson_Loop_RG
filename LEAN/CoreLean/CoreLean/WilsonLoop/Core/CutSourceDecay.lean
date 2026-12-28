@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ChainCutoffBounds
 public import CoreLean.WilsonLoop.Core.CutSourceForms
+public import CoreLean.WilsonLoop.Core.LiftEstimate
 public import CoreLean.WilsonLoop.Core.RegularFieldsRestrict
 public import CoreLean.WilsonLoop.Core.SecondPairSourceFrame
 public import CoreLean.WilsonLoop.Core.SurfaceMoveOfFrame
@@ -25,10 +26,10 @@ the third field, in the frame, satisfies `eq:cut-source-supposition` with
 ## Implementation notes
 
 * **The numbers.**  `C₃₉` and the bound `r₀` of `r` come before `M_c`, the lattice, the label, the
-  components and the parameters.  They depend on `L`, `G`, the numbers `C₁₉`, `c_□` of
-  `prop:parameter-field`, and the numbers of the estimate of the lifts
-  (`Label.HasLiftEstimate`), which is a hypothesis.  They do not depend on `β ≤ 1`.  After them
-  comes a lower bound of `M_c`, for `a_h‖∂θ‖_∞ ≤ 1`.
+  components and the parameters.  They depend on `L`, `G` and the numbers `C₁₉`, `c_□` of
+  `prop:parameter-field`: the numbers of the estimate of the lifts depend on `L` and `G` only
+  (`Label.exists_hasLiftEstimate`).  They do not depend on `β ≤ 1`.  After them comes a lower bound
+  of `M_c`, for `a_h‖∂θ‖_∞ ≤ 1`.
 * **(a)** is the conclusion of `lem:inner-regular`: the field `U₂` of the term, continued by `1` off
   `𝒲₂`, is regular for the old sequence with the bound `α₀`.
 * **(d)** is `DomainSeq.IsCubeFieldDefined`: `prop:parameter-field` applies at the frame of the
@@ -188,8 +189,8 @@ end AreSmallOld
 /-! ### The lemma -/
 
 /-- **The source of the third field** (Core `lem:cut-source-size`): there are `C₃₉` and `a > 0`,
-which depend on `L`, `G`, on the numbers `C₁₉`, `c_□` of `prop:parameter-field` and on the numbers
-`C_μ`, `r₀` of the estimate of the lifts only, such that `eq:cut-source-supposition` holds with
+which depend on `L`, `G` and on the numbers `C₁₉`, `c_□` of `prop:parameter-field` only, such that
+`eq:cut-source-supposition` holds with
 `Σ = C₃₉ e^{112κ₁}(α₀ + r + γ_c)` under the suppositions (a), (b), (c) of the lemma
 (`AreSmallOld.IsCutSourceData`) for `r ≤ a`.
 
@@ -197,8 +198,8 @@ The pair at which the field is formed is the transform by `k` of the pair in the
 (`AreSmallOld.IsSourceFrame`), and `prop:parameter-field` applies at the frame `F` of the field,
 which is (d). -/
 theorem exists_decaysFrom_cubeForce_pairSource (G : GaugeGroup N) [CompactSpace G.carrier]
-    [ConnectedSpace G.carrier] {L : ℕ} (hL₃ : 3 ≤ L) {Cμ r₀ : ℝ} (hμ : HasLiftEstimate G L Cμ r₀)
-    (hCμ : 0 ≤ Cμ) (hr₀ : 0 < r₀) {C₁₉ : ℝ} (hC₁₉ : 0 ≤ C₁₉) (cs : ℝ) :
+    [ConnectedSpace G.carrier] {L : ℕ} (hL₃ : 3 ≤ L) {C₁₉ : ℝ} (hC₁₉ : 0 ≤ C₁₉)
+    (cs : ℝ) :
     ∃ C₃₉ ≥ (0 : ℝ), ∃ a > (0 : ℝ), ∀ {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
       {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
       {Y B : Finset (C.pi n ℓ.ord_le).Idx} {h𝒳 : ℓ.AreSmallOld P 𝒳} {𝔟 : BoundaryParams C G}
@@ -231,6 +232,7 @@ theorem exists_decaysFrom_cubeForce_pairSource (G : GaugeGroup N) [CompactSpace 
         (C₃₉ * Real.exp (112 * κ) * (α₀ + r + γc))
         ((ℓ.toDomainSeq.reblock eW hw).cubeForce E (ℓ.labelFieldCentre 𝒳 Y) s F
           (h𝒳.pairSource 𝔟 hL θ θ₁ U J)) := by
+  obtain ⟨Cμ, hCμ, r₀, hr₀, hμ⟩ := exists_hasLiftEstimate G L
   obtain ⟨a, ha, hsize⟩ := exists_isOfUnitSizeOn_cutSourceForms G hL₃
   have hc₀ : 0 ≤ cutSourceFormsConst N L Cμ := by unfold cutSourceFormsConst; positivity
   refine ⟨C₁₉ * ((5 + 2 * Real.exp (16 * (L : ℝ) ^ 2 * cs)) * (L : ℝ) ^ 2 * L) *
@@ -270,9 +272,9 @@ theorem exists_decaysFrom_cubeForce_pairSource (G : GaugeGroup N) [CompactSpace 
 
 /-- **The source of the third field at the pair `𝒫₂`** (Core `lem:cut-source-size`, in the setting
 of `lem:boundary-field-third`), with the source `𝔧` of `eq:cut-source` formed with the functions
-`θ`, `θ₁` of `def:chain-fields`.  There are `C₃₉` and `a > 0`, which depend on `L`, `G`, on the
-numbers `C₁₉`, `c_□` of `prop:parameter-field` and on the numbers `C_μ`, `r₀` of the estimate of the
-lifts only, such that for `M_c = L^{eMc}` beyond a number `eq:cut-source-supposition` holds with
+`θ`, `θ₁` of `def:chain-fields`.  There are `C₃₉` and `a > 0`, which depend on `L`, `G` and
+on the numbers `C₁₉`, `c_□` of `prop:parameter-field` only, such that for `M_c = L^{eMc}` beyond a
+number `eq:cut-source-supposition` holds with
 `Σ = C₃₉ e^{112κ₁}(α₀ + r + γ_c)`, `r = 2K(s_h + ς a_h/a_n) ≤ a` and `γ_c = K(γ₀ + s₂)`.
 
 * (a) is the conclusion of `lem:inner-regular`: the field `U₂`, which is `1` off `𝒲₂`, is regular
@@ -284,8 +286,8 @@ lifts only, such that for `M_c = L^{eMc}` beyond a number `eq:cut-source-supposi
 * (d) is `DomainSeq.IsCubeFieldDefined` at a frame `F` of the pair `𝒫₂` in `Y₂`, whose
   transformation is `𝗄₂` up to one with values in `G`. -/
 theorem exists_decaysFrom_cubeForce_smoothPairSource (G : GaugeGroup N) [CompactSpace G.carrier]
-    [ConnectedSpace G.carrier] {L : ℕ} (hL₃ : 3 ≤ L) {Cμ r₀ : ℝ} (hμ : HasLiftEstimate G L Cμ r₀)
-    (hCμ : 0 ≤ Cμ) (hr₀ : 0 < r₀) {C₁₉ : ℝ} (hC₁₉ : 0 ≤ C₁₉) (cs : ℝ) :
+    [ConnectedSpace G.carrier] {L : ℕ} (hL₃ : 3 ≤ L) {C₁₉ : ℝ} (hC₁₉ : 0 ≤ C₁₉)
+    (cs : ℝ) :
     ∃ C₃₉ ≥ (0 : ℝ), ∃ a > (0 : ℝ), ∀ᶠ eMc in Filter.atTop, ∀ {C : CubeSystem} {n : ℕ}
       {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
       {Y₂ B' : Finset (C.pi n ℓ.ord_le).Idx} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
@@ -350,7 +352,7 @@ theorem exists_decaysFrom_cubeForce_smoothPairSource (G : GaugeGroup N) [Compact
           (h𝒳.smoothPairSource 𝔫.toBoundaryParams hL F.pairConfig
             (F.pairEntry (C.spacing 0 : ℂ)))) := by
   obtain ⟨C₃₉, hC₃₉, a, ha, hdecay⟩ :=
-    exists_decaysFrom_cubeForce_pairSource G hL₃ hμ hCμ hr₀ hC₁₉ cs
+    exists_decaysFrom_cubeForce_pairSource G hL₃ hC₁₉ cs
   obtain ⟨a', ha', hchart⟩ := exists_hasGaugeCharts G hL₃ (show (1 : ℝ) ≤ 16 by norm_num)
   obtain ⟨e₀, he₀⟩ := exists_le_eMc_abs_chainCutoff_sub_le
   refine ⟨C₃₉, hC₃₉, min a a', lt_min ha ha', Filter.eventually_atTop.2 ⟨e₀, ?_⟩⟩

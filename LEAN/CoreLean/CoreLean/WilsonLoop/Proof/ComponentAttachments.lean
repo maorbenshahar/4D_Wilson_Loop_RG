@@ -718,6 +718,9 @@ theorem componentAttachments : True := by
   have _ := @MultiscaleAverages.exists_sumNorm_D1_compLift_le
   -- The size of the lift of the current of a slowly varying field: R³‖I_c^TJ(e^{iX})‖ ≤ Cr.
   have _ := @exists_norm_bondLiftAdjoint_current_le
+  -- The estimate R³‖μ‖_∞ ≤ C_μr of the lifts, with C_μ and r₀ from L and G only.
+  have _ := @exists_norm_bondLiftAdjoint_current_cast_le
+  have _ := @Label.exists_hasLiftEstimate
   trivial
 
 end CoreLean.WilsonLoop

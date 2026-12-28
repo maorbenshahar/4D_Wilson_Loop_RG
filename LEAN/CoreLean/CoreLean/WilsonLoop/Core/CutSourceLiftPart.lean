@@ -26,8 +26,9 @@ The last part of the source of the third field in its frame is `(1 - θ)Q^Tθ₁
 
 * **The estimate of the lifts.**  The Core proves `R³‖μ‖_∞ ≤ Cr` in the proof of
   `lem:cut-source-size`, by the second-order expansion of the averages, from one scale to the next.
-  Here it is the hypothesis `Label.HasLiftEstimate`.  Its constants are chosen before the lattice,
-  the sequence, and `M_c`.
+  Here it is the property `Label.HasLiftEstimate` of the constants, which are chosen before the
+  lattice, the sequence, and `M_c`.  `Label.exists_hasLiftEstimate` proves that there are such
+  constants.
 * **The bound of `Q^T`.**  The Core quotes `prop:parameter-field`(viii).  Here it comes from the
   bounds of the averages, `SequenceOperators.exists_retainedAverageLocalBounds`: near the bond the
   configuration is `e^{ia₀𝔞}`, and off the sites near the surface `𝔞` can be replaced by `0`.

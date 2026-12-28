@@ -260,7 +260,7 @@ end AreSmallOld
 /-- **The five numbers of the source of the third field** (Core `lem:cut-source-size`, "Together, …
 whose five numbers, formed with the units of the old sequence, are at most `C(α₀ + r + γ_c)`"), for
 a constant `a > 0` which depends on `L` and `G` only.  The estimate `R³‖μ‖_∞ ≤ C_μr` of the lifts is
-the hypothesis `Label.HasLiftEstimate`. -/
+the hypothesis `Label.HasLiftEstimate`; `Label.exists_hasLiftEstimate` gives such numbers. -/
 theorem exists_isOfUnitSizeOn_cutSourceForms [NeZero N] (G : GaugeGroup N) [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] {L : ℕ} (hL₃ : 3 ≤ L) :
     ∃ a > 0, ∀ {Cμ r₀ : ℝ} (_ : HasLiftEstimate G L Cμ r₀) (_ : 0 ≤ Cμ)
