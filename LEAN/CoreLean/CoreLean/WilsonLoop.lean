@@ -2486,6 +2486,7 @@ public import CoreLean.WilsonLoop.Core.TrivialStepReach
 public import CoreLean.WilsonLoop.Core.TrivialStepTerm
 public import CoreLean.WilsonLoop.Core.TrivialStepTermContinuity
 public import CoreLean.WilsonLoop.Core.TrivialTerm
+public import CoreLean.WilsonLoop.Core.TrivialTermRepresentative
 public import CoreLean.WilsonLoop.Core.TrivialisedField
 public import CoreLean.WilsonLoop.Core.TwistBounds
 public import CoreLean.WilsonLoop.Core.TwistField
