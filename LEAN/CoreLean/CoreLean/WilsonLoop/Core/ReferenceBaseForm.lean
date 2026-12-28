@@ -19,6 +19,9 @@ in that support.  This file proves the conditions of Core `eq:base` for `W` over
 * `pow_mul_norm_current_expMul_le`: the current of a move in one unit (`eq:current-expansion`).
 * `HasFormBounds`: the four bounds of a form at a site, `LocalisedSetting.hasFormBounds_unitCube`:
   the bounds on the cube of a site in the unit of the setting.
+* `LocalisedSetting.pow_mul_norm_current_expMul_le_of_hasFormBounds`: the current of a move by a
+  form with the four bounds, over a regular field; for the background field
+  `DomainSeq.IsSupportBackgroundBase.pow_mul_norm_current_backgroundForm_le`.
 * `IsReferenceField.isBaseRep_expMul`: `eq:base` for a form with the four bounds at each site.
 * `DomainSeq.IsSupportBackgroundBase.isBaseRep_backgroundForm`: `eq:base` for the background field.
 
@@ -236,6 +239,64 @@ theorem hasFormBounds_unitCube {U : Config N S.size} (hRM : 2 * S.L ≤ R₁ * S
     (by exact_mod_cast S.L_pos)).mono (𝔖.D.spacingAt_pos x).le
       ((S.spacing_monotone hsc).trans_eq (S.spacing_succ _)) le_rfl
 
+/-- **The current of a move by a form with the four bounds** (Core `eq:current-expansion`,
+`eq:current-remainder`; the proofs of `lem:reference-field`(ii), `lem:frame-base`(iii) and
+`lem:layer-representative`): over a field `U` which is regular on `X` with the constant `t`, and for
+a form `F` with values in `𝔤^c` which has the four bounds with the constant `τ` at the sites of `X`,
+the current of `e^{ia₀F}U` at a site `x` of `Y'` is at most `1025 N L³ (t + τ) a(x)⁻³`, if
+`512 L³√N(t + 2τ) ≤ 1`. -/
+theorem pow_mul_norm_current_expMul_le_of_hasFormBounds
+    (𝔖 : LocalisedSetting he₁ R₁ he' R') (hGc : G.carrier ≤ G.complexified)
+    (hRM : 2 * S.L ≤ R₁ * S.L ^ e₁) {t : ℝ} (ht₀ : 0 ≤ t)
+    (hreg : restrict 𝔖.X U ∈ regularFields 𝔖.D 𝔖.X hG t)
+    (hF : ∀ b ∈ bondsIn 𝔖.X, F b.1 b.2 ∈ G.lieC)
+    (h : ∀ z ∈ 𝔖.X, HasFormBounds U.toConfig F (𝔖.D.spacingAt z) τ z) (hτ : 0 ≤ τ)
+    (hsmall : 512 * (S.L : ℝ) ^ 3 * Real.sqrt N * (t + 2 * τ) ≤ 1) {x : Site S.size}
+    (hx : x ∈ 𝔖.Y) (μ : Fin 4) :
+    𝔖.D.spacingAt x ^ 3 *
+        ‖current (S.spacing 0 : ℂ) hG (expMul (S.spacing 0 : ℂ) F U.toConfig) μ x‖ ≤
+      1025 * N * (S.L : ℝ) ^ 3 * (t + τ) := by
+  have hUG : IsGField G U.toConfig := fun μ x ↦ (U μ x).property
+  have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.L_pos
+  have hN : (1 : ℝ) ≤ N := by exact_mod_cast NeZero.one_le
+  have hN₁ : (1 : ℝ) ≤ Real.sqrt N := Real.one_le_sqrt.2 hN
+  -- the norm of the form in the unit `a(x)` on the cube `Q(x)`
+  have hnorm {y : Site S.size} (hy : y ∈ 𝔖.D.unitCube x) :
+      unitNorm U.toConfig F (𝔖.D.spacingAt x) y ≤ (S.L : ℝ) ^ 3 * (2 * τ) := by
+    refine ((hasFormBounds_unitCube hRM h hx hy).unitNorm_le (𝔖.D.spacingAt_pos x)).trans_eq ?_
+    ring
+  have hsum : (S.L : ℝ) ^ 3 * (t + 2 * τ) ≤ 1 / (512 * Real.sqrt N) := by
+    rw [le_div_iff₀ (by positivity)]; linarith
+  have h48 : 1 / (512 * Real.sqrt N) ≤ 1 / (48 * Real.sqrt N) := by gcongr; norm_num
+  have hLt : (S.L : ℝ) ^ 2 * t ≤ (S.L : ℝ) ^ 3 * t := by gcongr; norm_num
+  have e₁ : 0 ≤ (S.L : ℝ) ^ 3 * t := by positivity
+  have e₂ : 0 ≤ (S.L : ℝ) ^ 3 * τ := by positivity
+  have hbμ := DomainSeq.mem_innerBondsIn_unitCube (D := 𝔖.D) (x := x) μ
+  have hbX := innerBondsIn_mono (𝔖.unitCube_subset x hx) hbμ
+  have key := pow_mul_norm_current_expMul_le (t := (S.L : ℝ) ^ 2 * t) (A := F)
+    (m := (S.L : ℝ) ^ 3 * (2 * τ)) hG hGc hUG (S.spacing_monotone (Nat.zero_le _) :
+      S.spacing 0 ≤ 𝔖.D.spacingAt x)
+    (fun b hb ↦ hF b (bondsIn_mono (𝔖.unitCube_subset x hx) hb)) hbμ
+    (fun ν hν y hy ↦ hnorm ?_) (fun ν hν y hy ↦ ?_) ?_ ?_ ?_
+  · have h₁ := 𝔖.D.pow_mul_norm_current_le_of_mem_regularFields (by linarith [S.L_pos]) hreg hbX
+    have h₂ := (hasFormBounds_unitCube hRM h hx (DomainSeq.self_mem_unitCube x)).ds2_le μ
+    refine key.trans ((add_le_add (add_le_add h₁ h₂) le_rfl).trans ?_)
+    nlinarith [mul_le_mul_of_nonneg_right hN e₁, mul_le_mul_of_nonneg_right hN e₂]
+  · refine plaqCorners_subset_of_mem_innerBondsIn hbμ hν hy ?_
+    exact mem_plaqCorners_self _ _ _
+  · have hP := 𝔖.D.plaqDev_extend_le_of_mem_plaqCorners (x := x) hG ht₀ hreg U
+      (by linarith [S.L_pos]) hν ((plaqCorners_subset_of_mem_innerBondsIn hbX hν hy)) ?_
+    · rwa [extend_restrict] at hP
+    rcases Finset.mem_insert.1 hy with rfl | hy
+    · simp [plaqCorners]
+    · rw [Finset.mem_singleton.1 hy]
+      simp [plaqCorners]
+  · calc Real.sqrt N * ((S.L : ℝ) ^ 2 * t) ≤ Real.sqrt N * (1 / (512 * Real.sqrt N)) := by
+          gcongr; linarith
+      _ = 1 / 512 := by field_simp
+  · linarith
+  · linarith
+
 /-- **`eq:base` from the bounds of the form** (Core `lem:reference-field`(ii), its first statement;
 `lem:layer-representative`, "The three conditions of a base").  Let `U` be a reference field of a
 setting with the constant `t`, and `F` a form with values in `𝔤^c` which has the four bounds with
@@ -256,16 +317,8 @@ theorem _root_.CoreLean.WilsonLoop.IsReferenceField.isBaseRep_expMul
     eqOnBondsIn_toConfig_extend_restrict 𝔖.X U 1
   have hUG : IsGField G U.toConfig := fun μ x ↦ (U μ x).property
   have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.L_pos
-  have hL₂ : (1 : ℝ) ≤ (S.L : ℝ) ^ 2 := one_le_pow₀ hL
-  have hL₃ : (1 : ℝ) ≤ (S.L : ℝ) ^ 3 := one_le_pow₀ hL
   have hCI := InteriorSchauder.CI_nonneg hβ₀ hβ₁
   have hN : (1 : ℝ) ≤ N := by exact_mod_cast NeZero.one_le
-  have hN₁ : (1 : ℝ) ≤ Real.sqrt N := Real.one_le_sqrt.2 hN
-  -- the norm of the form in the unit `a(x)` on the cube `Q(x)`
-  have hnorm {x y : Site S.size} (hx : x ∈ 𝔖.Y) (hy : y ∈ 𝔖.D.unitCube x) :
-      unitNorm U.toConfig F (𝔖.D.spacingAt x) y ≤ (S.L : ℝ) ^ 3 * (2 * τ) := by
-    refine ((hasFormBounds_unitCube hRM h hx hy).unitNorm_le (𝔖.D.spacingAt_pos x)).trans_eq ?_
-    ring
   refine IsBaseRep.congr ⟨.refl _ _, hF, fun x hx ↦ ?_, fun x hx ↦ ?_, fun x hx z hz γ hγ hd ↦ ?_⟩
     hE.symm (.refl _ _)
   all_goals
@@ -273,50 +326,22 @@ theorem _root_.CoreLean.WilsonLoop.IsReferenceField.isBaseRep_expMul
     have ha := 𝔖.D.spacingAt_pos x
     have hb := 𝔖.D'.spacingAt_pos x
     have hba := 𝔖.spacingAt_le x
-  · refine (hnorm hx (DomainSeq.self_mem_unitCube x)).trans ?_
+  · refine ((hasFormBounds_unitCube hRM h hx (DomainSeq.self_mem_unitCube x)).unitNorm_le
+      ha).trans ?_
     rw [referenceBaseConst]
     have : 0 ≤ (S.L : ℝ) ^ 3 * τ := by positivity
     have : 0 ≤ (S.L : ℝ) ^ 3 * t := by positivity
     have : 0 ≤ InteriorSchauder.CI β * ((S.L : ℝ) ^ 3 * (t + τ)) := by positivity
     nlinarith [mul_nonneg (zero_le_one.trans hN) (by positivity : 0 ≤ (S.L : ℝ) ^ 3 * (t + τ))]
   · -- the current, in the unit `a(x) ≥ b(x)`
-    have hsum : (S.L : ℝ) ^ 3 * (t + 2 * τ) ≤ 1 / (512 * Real.sqrt N) := by
-      rw [le_div_iff₀ (by positivity)]; linarith
-    have h48 : 1 / (512 * Real.sqrt N) ≤ 1 / (48 * Real.sqrt N) := by gcongr; norm_num
-    have hLt : (S.L : ℝ) ^ 2 * t ≤ (S.L : ℝ) ^ 3 * t := by gcongr; norm_num
-    have e₁ : 0 ≤ (S.L : ℝ) ^ 3 * t := by positivity
-    have e₂ : 0 ≤ (S.L : ℝ) ^ 3 * τ := by positivity
-    have hreg := hU.mem_regularFields
     have hμ (μ : Fin 4) : 𝔖.D.spacingAt x ^ 3 *
         ‖current (S.spacing 0 : ℂ) hG (expMul (S.spacing 0 : ℂ) F U.toConfig) μ x‖ ≤
           referenceBaseConst N S.L β * (t + τ) := by
-      have hbμ := DomainSeq.mem_innerBondsIn_unitCube (D := 𝔖.D) (x := x) μ
-      have hbX := innerBondsIn_mono (𝔖.unitCube_subset x hx) hbμ
-      have key := pow_mul_norm_current_expMul_le (t := (S.L : ℝ) ^ 2 * t) (A := F)
-        (m := (S.L : ℝ) ^ 3 * (2 * τ)) hG hGc hUG (S.spacing_monotone (Nat.zero_le _) :
-          S.spacing 0 ≤ 𝔖.D.spacingAt x)
-        (fun b hb ↦ hF b (bondsIn_mono (𝔖.unitCube_subset x hx) hb)) hbμ
-        (fun ν hν y hy ↦ hnorm hx ?_) (fun ν hν y hy ↦ ?_) ?_ ?_ ?_
-      · have h₁ := 𝔖.D.pow_mul_norm_current_le_of_mem_regularFields (by linarith [S.L_pos]) hreg hbX
-        have h₂ := (hasFormBounds_unitCube hRM h hx (DomainSeq.self_mem_unitCube x)).ds2_le μ
-        refine key.trans ((add_le_add (add_le_add h₁ h₂) le_rfl).trans ?_)
-        rw [referenceBaseConst]
-        have : 0 ≤ InteriorSchauder.CI β * ((S.L : ℝ) ^ 3 * (t + τ)) := by positivity
-        nlinarith [mul_nonneg (zero_le_one.trans hN) e₁, mul_nonneg (zero_le_one.trans hN) e₂]
-      · refine plaqCorners_subset_of_mem_innerBondsIn hbμ hν hy ?_
-        exact mem_plaqCorners_self _ _ _
-      · have hP := 𝔖.D.plaqDev_extend_le_of_mem_plaqCorners (x := x) hG ht₀ hreg U
-          (by linarith [S.L_pos]) hν ((plaqCorners_subset_of_mem_innerBondsIn hbX hν hy)) ?_
-        · rwa [extend_restrict] at hP
-        rcases Finset.mem_insert.1 hy with rfl | hy
-        · simp [plaqCorners]
-        · rw [Finset.mem_singleton.1 hy]
-          simp [plaqCorners]
-      · calc Real.sqrt N * ((S.L : ℝ) ^ 2 * t) ≤ Real.sqrt N * (1 / (512 * Real.sqrt N)) := by
-              gcongr; linarith
-          _ = 1 / 512 := by field_simp
-      · linarith
-      · linarith
+      refine (𝔖.pow_mul_norm_current_expMul_le_of_hasFormBounds hGc hRM ht₀ hU.mem_regularFields
+        hF h hτ hsmall hx μ).trans ?_
+      rw [referenceBaseConst]
+      gcongr
+      linarith
     rw [← le_div_iff₀' (pow_pos hb 3)]
     have hC : 0 ≤ referenceBaseConst N S.L β * (t + τ) := by unfold referenceBaseConst; positivity
     refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun μ ↦ (le_div_iff₀' (pow_pos hb 3)).2 ?_
@@ -384,6 +409,35 @@ theorem hasFormBounds_backgroundForm (h : D.IsSupportBackgroundBase hG W a₀v V
   · rw [← Ds2_D1_cast D.size_eq_N0, ← heq]
     exact (pow_three_mul_norm_Ds2_D1_le_backgroundFieldNorm hs.le hzD μ).trans hF
 
+/-- **The bounds of the background field in the units of a setting** whose domains lie in those of
+`D` on `X` (Core `eq:background-bounds`). -/
+theorem hasFormBounds_backgroundForm_spacingAt (h : D.IsSupportBackgroundBase hG W a₀v V U ρ B₆)
+    (hΩ : ∀ i, 𝔖.D.Ω i ∩ 𝔖.X ⊆ D.Ω i) (hB : B ∈ rowPolydiscC G _ ρ) {z : Site S.size}
+    (hz : z ∈ 𝔖.X) :
+    HasFormBounds U.toConfig (D.backgroundForm hG W V U ρ B₆ B) (𝔖.D.spacingAt z)
+      (B₆ * ‖B‖) z :=
+  (h.hasFormBounds_backgroundForm hB z).mono (𝔖.D.spacingAt_pos z).le
+    (S.spacing_monotone ((D.toDomSeq.mem_iff z _).1
+      (hΩ _ (mem_inter.2 ⟨𝔖.D.toDomSeq.mem_sc z, hz⟩)))) le_rfl
+
+/-- **The current of the background field** (Core `eq:current-expansion`, `eq:background-bounds`,
+`eq:current-remainder`; the proofs of `lem:reference-field`(ii) and `lem:frame-base`(iii)): over a
+field `U` which is regular on `X` with the constant `t`, the current of `e^{ia₀𝓗(𝔟_B)}U` at a site
+`x` of `Y'` is at most `1025 N L³ (t + B₆‖B‖) a(x)⁻³`, for complex rows `B` in the polydisc with
+`512 L³√N(t + 2B₆‖B‖) ≤ 1`. -/
+theorem pow_mul_norm_current_backgroundForm_le (h : D.IsSupportBackgroundBase hG W a₀v V U ρ B₆)
+    (hGc : G.carrier ≤ G.complexified) (hΩ : ∀ i, 𝔖.D.Ω i ∩ 𝔖.X ⊆ D.Ω i)
+    (hRM : 2 * S.L ≤ R₁ * S.L ^ e₁) {t : ℝ} (ht₀ : 0 ≤ t)
+    (hreg : restrict 𝔖.X U ∈ regularFields 𝔖.D 𝔖.X hG t) (hB : B ∈ rowPolydiscC G _ ρ)
+    (hB₆ : 0 ≤ B₆) (hsmall : 512 * (S.L : ℝ) ^ 3 * Real.sqrt N * (t + 2 * (B₆ * ‖B‖)) ≤ 1)
+    {x : Site S.size} (hx : x ∈ 𝔖.Y) (μ : Fin 4) :
+    𝔖.D.spacingAt x ^ 3 * ‖current (S.spacing 0 : ℂ) hG
+        (expMul (S.spacing 0 : ℂ) (D.backgroundForm hG W V U ρ B₆ B) U.toConfig) μ x‖ ≤
+      1025 * N * (S.L : ℝ) ^ 3 * (t + B₆ * ‖B‖) :=
+  𝔖.pow_mul_norm_current_expMul_le_of_hasFormBounds hGc hRM ht₀ hreg
+    (fun _ _ ↦ h.backgroundForm_mem_lieC hB _ _)
+    (fun _ hz ↦ h.hasFormBounds_backgroundForm_spacingAt hΩ hB hz) (by positivity) hsmall hx μ
+
 /-- **`eq:base` for the moved minimiser** (Core `lem:reference-field`(ii), its first statement).
 Let `U` be the base of a background field on a support `W` of a sequence `D`, and `𝔖` a setting
 whose domains lie in those of `D` on `X`, in which `U` is a reference field with the constant `t`.
@@ -400,9 +454,7 @@ theorem isBaseRep_backgroundForm (h : D.IsSupportBackgroundBase hG W a₀v V U �
       ((restrict 𝔖.X U).extend 1).toConfig (D.backgroundForm hG W V U ρ B₆ B)
       (expMul (S.spacing 0 : ℂ) (D.backgroundForm hG W V U ρ B₆ B) U.toConfig) := by
   exact hU.isBaseRep_expMul hGc hmT hRM hβ₀ hβ₁ ht (fun b _ ↦ h.backgroundForm_mem_lieC hB _ _)
-    (fun z hz ↦ (h.hasFormBounds_backgroundForm hB z).mono (𝔖.D.spacingAt_pos z).le
-      (S.spacing_monotone ((D.toDomSeq.mem_iff z _).1
-        (hΩ _ (mem_inter.2 ⟨𝔖.D.toDomSeq.mem_sc z, hz⟩)))) le_rfl) (by positivity) hsmall
+    (fun _ hz ↦ h.hasFormBounds_backgroundForm_spacingAt hΩ hB hz) (by positivity) hsmall
 
 end DomainSeq.IsSupportBackgroundBase
 
