@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ChainPieceLocality
 public import CoreLean.WilsonLoop.Core.CubeFieldLocality
 public import CoreLean.WilsonLoop.Core.FieldReachedComponents
 public import CoreLean.WilsonLoop.Core.LabelTermSets
@@ -450,6 +451,11 @@ theorem componentAttachments : True := by
   -- the index domains of the terms which do not vanish are connected after bridging small gaps and
   -- meet the enlarged components (lem:term-pieces(ii), (iv), prop:r-local-terms(i))
   have _ := @Label.LeftBehindValues.HasLocalPieces.connected_and_meetsEnlargement.{0}
+  -- the pieces of the terms at the third configuration are local, if the frames and the boundary
+  -- fields read the parameters through the fields of the chain (lem:term-pieces(ii), (iii))
+  have _ := @Label.AreSmallOld.hasLocalPieces_leftBehindValues.{0, 0}
+  have _ := @Label.LeftBehindEntries.readsFields_of_forall_eq.{0, 0}
+  have _ := @Label.AreSmallOld.isRegionDefined_bodyRegions
   -- the terms at a pair and at the fields of the term, and the lumped terms (def:left-behind)
   have _ := @Label.LeftBehindPoint.starForms_componentFields.{0}
   have _ := @Label.AreSmallOld.sum_attachedNumber.{0}

@@ -474,6 +474,7 @@ public import CoreLean.WilsonLoop.Core.ChainOuterBound
 public import CoreLean.WilsonLoop.Core.ChainPairDomains
 public import CoreLean.WilsonLoop.Core.ChainPairSetting
 public import CoreLean.WilsonLoop.Core.ChainPairSource
+public import CoreLean.WilsonLoop.Core.ChainPieceLocality
 public import CoreLean.WilsonLoop.Core.ChainRate
 public import CoreLean.WilsonLoop.Core.ChainReal
 public import CoreLean.WilsonLoop.Core.ChainRealTerm
