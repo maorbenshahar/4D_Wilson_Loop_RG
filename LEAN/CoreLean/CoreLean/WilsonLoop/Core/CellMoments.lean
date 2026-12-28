@@ -95,6 +95,13 @@ theorem HasNearBounds.sum_partialKernel_eq {S : SeqDom} {hG : G.LieInput} {Q : P
 
 /-! ### The moments of a cell -/
 
+/-- `T^{(j+1)}` has `M` times as many points in a direction as `π_{j+1}` has cubes. -/
+theorem CubeSystem.cellNum_eq_M_mul_num_pi (C : CubeSystem) {j : ℕ} (hj : j + 1 ≤ C.k) :
+    C.cellNum (j + 1) = C.M * (C.pi (j + 1) hj).num := by
+  have h := (C.pi (j + 1) hj).side_mul_num.trans (C.cells (j + 1) hj).side_mul_num.symm
+  rw [C.pi_side hj, C.toScales.cells_side, mul_assoc, mul_left_comm] at h
+  exact (Nat.eq_of_mul_eq_mul_left (pow_pos C.L_pos _) h).symm
+
 section Cell
 
 variable {C : CubeSystem} {j : ℕ} {hj : j + 1 ≤ C.k}
@@ -215,9 +222,7 @@ theorem norm_polarisationPairMoment_cellTotal_le (hP₀ : P₀.Good)
   have hcard : (Fintype.card (C.pi (j + 1) hj).Idx : ℝ) = ((C.pi (j + 1) hj).num : ℝ) ^ 4 := by
     simp [CubeGrid.Idx, ZMod.card]
   have hnum : (C.cellNum (j + 1) : ℝ) = C.M * (C.pi (j + 1) hj).num := by
-    have h₁ := (C.pi (j + 1) hj).side_mul_num.trans (C.cells (j + 1) hj).side_mul_num.symm
-    rw [C.pi_side hj, C.toScales.cells_side, mul_assoc, mul_left_comm] at h₁
-    exact_mod_cast (Nat.eq_of_mul_eq_mul_left (pow_pos C.L_pos _) h₁).symm
+    exact_mod_cast C.cellNum_eq_M_mul_num_pi hj
   rw [hcard, hnum, mul_pow, mul_comm ((C.M : ℝ) ^ 4), mul_assoc] at key
   exact le_of_mul_le_mul_left key (by positivity)
 

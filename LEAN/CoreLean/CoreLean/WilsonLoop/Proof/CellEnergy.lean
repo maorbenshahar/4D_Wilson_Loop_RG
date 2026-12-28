@@ -13,6 +13,7 @@ public import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 public import CoreLean.WilsonLoop.Core.RegularValues
 public import CoreLean.WilsonLoop.Core.SmoothPair
 public import CoreLean.WilsonLoop.Core.TwoPointMoments
+public import CoreLean.WilsonLoop.Proof.CellKernel
 public import CoreLean.WilsonLoop.Proof.FamilyCoefficientBound
 public import CoreLean.WilsonLoop.Proof.FamilyMoments
 public import CoreLean.WilsonLoop.Proof.FamilyTotalSetting
@@ -83,7 +84,8 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
 * **The step "The moments"** of the proof is `IsCellKernel.norm_pairMoment_le`
   (`Core/TwoPointMoments.lean`).  That the second moments of the family less its counterterm vanish
   up to an error is `DensityConstants.exists_norm_polarisationMoment_subAction_le`
-  (`Proof/FamilyMoments.lean`).
+  (`Proof/FamilyMoments.lean`); the kernel of a cell of that family and the bound of its moments are
+  `DensityConstants.exists_isCellKernel_subAction` (`Proof/CellKernel.lean`).
 
 ## References
 
@@ -181,17 +183,8 @@ theorem exists_norm_cellEnergy_le [ConnectedSpace G.carrier] (hsimple : G.IsSimp
   -- the sum of the cell is that of the terms of one family of regular terms
   have _ := @RegularFamily.cellSum_siteBox_eq_sum_sumIn
   have _ := @DensityConstants.exists_isRegular_subAction
-  -- the step "The kernel of the cell"
-  have _ := @exists_hasNearBounds_toTermFamily
-  have _ := @RegularFamily.IsRegular.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi
-  have _ := @exists_coefficients
-  have _ := @RegularFamily.IsRegular.isCellKernel_partialKernel
-  have _ := @RegularFamily.IsRegular.norm_polarisationPairMoment_cellTotal_le
-  have _ := @HasNearBounds.sum_partialKernel_eq
-  -- the step "The moments"
-  have _ := @DensityConstants.exists_norm_polarisationMoment_subAction_le
-  have _ := @DensityConstants.IsCovariantFamily.subAction
-  have _ := @IsCellKernel.norm_pairMoment_le (V := ℂ)
+  -- the steps "The kernel of the cell" and "The moments"
+  have _ := @DensityConstants.exists_isCellKernel_subAction
   sorry
 
 end WilsonLoop
