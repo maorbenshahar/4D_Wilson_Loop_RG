@@ -42,7 +42,7 @@ and a factorisation at the determining points. It also proves the last inequalit
   existential constant. The block constants depend on `G` and `L`. The Core also allows dependence
   on `β_d` for the chain estimates.
 * **Remaining inputs.** Applying the block bound to the third frame requires
-  `IsFrameNearArgument`, including the adjoint bound for `k₁`, and the source estimates of
+  `IsFrameNearArgument`, including the recursion for `k₁`, and the source estimates of
   `prop:chain-excess` and `prop:membership-moves`(ii). To deduce `eq:component-rotation` for the
   actual `t`, one still needs its factors and their bounds in terms of `λ(x) E` from
   `prop:third-configuration`, `prop:third-pair` and `prop:third-inside`.
@@ -256,16 +256,33 @@ structure IsFrameNearArgument {G : GaugeGroup N} {S : Scales} {e e' : ℕ} {he :
     S.spacing (D.blockPoint x).val.1 * ‖B b.1 b.2‖ ≤ m x
   boundary_eq : ∀ x ∈ Y, EqOnBondsIn (D.blockSites (D.blockPoint x)) W₂
     (expMul (S.spacing 0 : ℂ) B V)
-  /-- The configuration `W₁^k` is in the axial gauge of `D'`. -/
-  axialOnBlock_gauge : ∀ x ∈ Y,
-    AxialOnBlock D'.toSeqDom (D'.blockPoint x) ((W₁.gauge k).cast D'.size_eq_N0)
-  norm_Ad_le : ∀ x ∈ Y, ∀ z ∈ D'.blockSites (D'.blockPoint x), ∀ X, ‖Ad (k z) X‖ ≤ 2 * ‖X‖
+  /-- The transformation of the frame follows the mean transports on the localised block
+  (Core `eq:argument-gauge`, the proof of `eq:argument-block`). -/
+  followsChains : ∀ x ∈ Y, D'.FollowsChains (D'.blockPoint x) W₁ k
   /-- The factors of `k` at the points of the determining set of `D'`. -/
   eq_factors : ∀ x ∈ Y, k (bc D'.toDomSeq x) = h (bc D.toDomSeq x) * γ (bc D.toDomSeq x) *
     D.argumentGauge W₂ (bc D'.toDomSeq x) * (g (bc D'.toDomSeq x))⁻¹
   anchorBound_h : ∀ x ∈ Y, AnchorBound (h (bc D.toDomSeq x)) (m x)
   anchorBound_γ : ∀ x ∈ Y, AnchorBound (γ (bc D.toDomSeq x)) (m x)
   anchorBound_g : ∀ x ∈ Y, AnchorBound (g (bc D'.toDomSeq x)) (m x)
+
+omit [NeZero N] in
+/-- Construct the recursion field of `IsFrameNearArgument` from the axial gauge of the transformed
+frame and the forward adjoint bound (Core `eq:argument-block`). The chart may be checked on any
+configuration agreeing with the frame on the block, in particular its exponential presentation. -/
+theorem followsChains_of_axialOnBlock_gauge {S : Scales} {e : ℕ} {he : e ≤ S.mT}
+    {R : ℕ} [NeZero R] {D : DomainSeq S e he R} {p : BPt D.toSeqDom}
+    {W V : Config N S.size} {k : Site S.size → GLN}
+    (hax : AxialOnBlock D.toSeqDom p ((W.gauge k).cast D.size_eq_N0))
+    (hk : D.AdBoundOnBlock p k) (hWV : EqOnBondsIn (D.blockSites p) W V)
+    (hc : ∀ j < p.val.1, BlockTransportChart D.toSeqDom .mean p j
+      (averaged D.toSeqDom (V.cast D.size_eq_N0) j)) :
+    D.FollowsChains p W k := by
+  refine FollowsChains.congr_config (V := V) (fun b hb ↦ (hWV b hb).symm)
+    ((axialOnBlock_gauge_iff hc hk).1 ?_)
+  refine axialOnBlock_congr hax (agreesOnDeterminingBlock_cast ?_)
+  intro b hb
+  simp only [Config.gauge, hWV b hb]
 
 /-- **The rotation `r̂ = u_V⁻¹ k` is near the identity** (Core, `lem:argument-gauge`(i), (ii), with
 the estimates of its proof): there are `ρ > 0` and `K ≥ 1`, depending on `G` and `L` only, such that
@@ -303,7 +320,7 @@ theorem exists_anchorBound_argumentRotation (G : GaugeGroup N) [CompactSpace G.c
   set p := D.blockPoint x with hp
   have hxp : x ∈ D.blockSites p := mem_blockSites_blockPoint x
   have hxp' : x ∈ D'.blockSites (D'.blockPoint x) := mem_blockSites_blockPoint x
-  obtain ⟨hle, hsub⟩ := blockSites_subset hΩ hxp'
+  have hsub := (blockSites_subset hΩ hxp').2
   have hy := bc_mem_blockSites hxp
   have hy' := hsub (bc_mem_blockSites hxp')
   -- the three transformations `u`
@@ -323,7 +340,7 @@ theorem exists_anchorBound_argumentRotation (G : GaugeGroup N) [CompactSpace G.c
     (hW b hb).trans (congrArg (expU _ * ·) (hV' b hb))
   have hW₁ := hconf (H.frame_eq x hx)
   have hW₂ := hconf (H.boundary_eq x hx)
-  obtain ⟨hchart, hr₁⟩ := hrel' E (H.excess_le x hx)
+  have hr₁ := (hrel' E (H.excess_le x hx)).2
   have hr₂ := (hrel' B (H.boundary_le x hx)).2
   have hu {W : Config N S.size} {F : Form1 N S.size}
       (hW : EqOnBondsIn (D.blockSites p) W (expMul (S.spacing 0 : ℂ) F V')) {z : Site S.size}
@@ -335,14 +352,7 @@ theorem exists_anchorBound_argumentRotation (G : GaugeGroup N) [CompactSpace G.c
   -- the transformation `k` inside the block
   have hk : k x = k (bc D'.toDomSeq x) *
       ((D.argumentGauge W₁ (bc D'.toDomSeq x))⁻¹ * D.argumentGauge W₁ x) := by
-    have hax : AxialOnBlock D'.toSeqDom (D'.blockPoint x)
-        (((expMul (S.spacing 0 : ℂ) E V').gauge k).cast D'.size_eq_N0) := by
-      refine axialOnBlock_congr (H.axialOnBlock_gauge x hx) (agreesOnDeterminingBlock_cast ?_)
-      intro b hb
-      simp only [Config.gauge, hW₁ b (bondsIn_mono hsub hb)]
-    have hfol := ((axialOnBlock_gauge_iff (fun j hj ↦ blockTransportChart_of_subset hsub hj
-      (hchart j (hj.trans_le hle)).2) (H.norm_Ad_le x hx)).1 hax).congr_config
-        fun b hb ↦ (hW₁ b (bondsIn_mono hsub hb)).symm
+    have hfol := H.followsChains x hx
     rw [hfol.eq_mul_argumentGauge hxp', argumentGauge_eq_mul_of_Ω_subset hΩ W₁ x,
       inv_mul_cancel_left]
   -- the rotation as a product of factors near the identity
@@ -398,6 +408,12 @@ private theorem norm_Ad_one_le (X : Mat) : ‖Ad (1 : GLN) X‖ ≤ 2 * ‖X‖ 
   rw [Ad_one]
   linarith [norm_nonneg X]
 
+omit [NeZero N] in
+/-- The identity satisfies the forward adjoint bound on every block (Core `lem:argument-gauge`). -/
+theorem adBoundOnBlock_one {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+    (D : DomainSeq S e he R) (p : BPt D.toSeqDom) : D.AdBoundOnBlock p (1 : Site S.size → GLN) :=
+  fun _ _ ↦ norm_Ad_one_le
+
 /-- **The data without sources** (Core, `lem:argument-gauge`(iii)): at a gauge field in the axial
 gauge of both sequences, with small plaquettes, all fields `0` and all transformations `1`, the
 hypotheses `IsFrameNearArgument` hold with the bound `0`. -/
@@ -419,8 +435,7 @@ theorem isFrameNearArgument_of_axialOnBlock {G : GaugeGroup N} {S : Scales} {e e
   frame_eq _ _ _ _ := by rw [expMul_zero_left]
   boundary_le _ _ _ _ := by simp
   boundary_eq _ _ _ _ := by rw [expMul_zero_left]
-  axialOnBlock_gauge x hx := by rw [Config.gauge_one]; exact hU' x hx
-  norm_Ad_le _ _ _ _ X := norm_Ad_one_le X
+  followsChains x hx := followsChains_one_iff.2 (hU' x hx)
   eq_factors x hx := by
     have hx' := mem_blockSites_blockPoint (D := D') x
     rw [argumentGauge_eq_one (hU x hx) ((blockSites_subset hΩ hx').2 (bc_mem_blockSites hx'))]
