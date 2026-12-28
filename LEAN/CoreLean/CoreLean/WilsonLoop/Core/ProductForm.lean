@@ -24,7 +24,8 @@ For a gauge field `U` with values in `G`, a unit `a ≥ a₀`, and fields whose 
 most `m` at the sites `p` between `x` and `z`:
 
 * `norm_transport_sub_le`, `mul_norm_transport_sub_le`: a field changes by at most
-  `m (|z - x|₁ a₀ / a)` along a shortest path.
+  `m (|z - x|₁ a₀ / a)` along a shortest path; `norm_transport_sub_le_of_mem` asks for the bound at
+  the bonds of a set `X` which contains the path.
 * `unitNorm_movedForm_le`: `N(𝔷; x) ≤ 2 (N(𝐀; x) + N(A'; x))`.
 * `sq_mul_gradIncrement_movedForm_le`: the increments of the first differences of `𝔷` are at most 20
   times those of `𝐀` and `A'`, up to `7680 m² (|z - x|₁ a₀ / a)`.
@@ -108,24 +109,31 @@ theorem mul_norm_add_unit_le (hU : IsGField G U) (ha : S.spacing 0 ≤ a) (μ ν
 
 /-! ### The change of a field along a shortest path -/
 
-/-- **The change of a function on the sites along a shortest path** from `x` to `z` is at most
-`|z - x|₁` times the bound of its covariant differences at the sites which are not farther from `x`
-than `z`. -/
-theorem norm_transport_sub_le (hU : IsGField G U) {γ : List (Bond S.size)}
-    (hγ : IsShortest x z γ) {f : Site S.size → Mat} {δ : ℝ}
-    (h : ∀ p, d1 x p ≤ d1 x z → ∀ μ, ‖Ad (U μ p) (f (p + unit _ μ)) - f p‖ ≤ δ) :
+/-- **The change of a function on the sites along a shortest path in `X`** from `x` to `z` is at
+most `|z - x|₁` times the bound of its covariant differences at the bonds of `X` whose two ends are
+not farther from `x` than `z`. -/
+theorem norm_transport_sub_le_of_mem (hU : IsGField G U) {X : Finset (Site S.size)}
+    {γ : List (Bond S.size)} (hγ : IsShortest x z γ) (hX : ∀ b ∈ γ, b.site ∈ X ∧ b.plus ∈ X)
+    {f : Site S.size → Mat} {δ : ℝ}
+    (h : ∀ b ∈ bondsIn X, d1 x b.2 ≤ d1 x z → d1 x (b.2 + unit _ b.1) ≤ d1 x z →
+      ‖Ad (U b.1 b.2) (f (b.2 + unit _ b.1)) - f b.2‖ ≤ δ) :
     ‖Ad (U.hol γ) (f z) - f x‖ ≤ d1 x z * δ := by
   have hbond : ∀ b ∈ γ, ‖bondDiff U f b‖ ≤ δ := fun b hb ↦ by
     obtain ⟨h₁, h₂⟩ := between_of_shortest hγ b hb
+    obtain ⟨hs, hp⟩ := hX b hb
     obtain ⟨p, μ, s⟩ := b
     cases s with
-    | true => simpa [bondDiff, Config.val, Bond.plus] using h p (by simpa using Nat.le.intro h₁) μ
+    | true =>
+      simpa [bondDiff, Config.val, Bond.plus] using
+        h (μ, p) (mem_bondsIn.2 ⟨hs, hp⟩) (by simpa using Nat.le.intro h₁)
+          (by simpa [Bond.plus] using Nat.le.intro h₂)
     | false =>
       have e : bondDiff U f ⟨p, μ, false⟩ = -Ad (U μ (p - unit _ μ))⁻¹
           (Ad (U μ (p - unit _ μ)) (f (p - unit _ μ + unit _ μ)) - f (p - unit _ μ)) := by
         simp [bondDiff, Config.val, Bond.plus, Ad_sub, ← Ad_mul, Ad_one]
       rw [e, norm_neg, G.opNorm_Ad (G.carrier.inv_mem (hU _ _))]
-      exact h _ (by simpa [Bond.plus] using Nat.le.intro h₂) μ
+      exact h (μ, p - unit _ μ) (mem_bondsIn.2 ⟨hp, by simpa using hs⟩)
+        (by simpa [Bond.plus] using Nat.le.intro h₂) (by simpa using Nat.le.intro h₁)
   have ht := telescope_le U f (C := 1) γ x 1 hγ.1 fun π _ Z ↦ by
     rw [Ad_one, G.opNorm_Ad (hU.hol_mem π), one_mul]
   rw [Ad_one, hγ.2.1, one_mul] at ht
@@ -134,6 +142,16 @@ theorem norm_transport_sub_le (hU : IsGField G U) {γ : List (Bond S.size)}
     exact hbond b hb
   rw [List.length_map, hγ.2.2, nsmul_eq_mul] at hsum
   exact ht.trans hsum
+
+/-- **The change of a function on the sites along a shortest path** from `x` to `z` is at most
+`|z - x|₁` times the bound of its covariant differences at the sites which are not farther from `x`
+than `z`. -/
+theorem norm_transport_sub_le (hU : IsGField G U) {γ : List (Bond S.size)}
+    (hγ : IsShortest x z γ) {f : Site S.size → Mat} {δ : ℝ}
+    (h : ∀ p, d1 x p ≤ d1 x z → ∀ μ, ‖Ad (U μ p) (f (p + unit _ μ)) - f p‖ ≤ δ) :
+    ‖Ad (U.hol γ) (f z) - f x‖ ≤ d1 x z * δ :=
+  norm_transport_sub_le_of_mem hU hγ (X := univ) (fun _ _ ↦ ⟨mem_univ _, mem_univ _⟩)
+    fun b _ hb _ ↦ h b.2 hb b.1
 
 /-- **A field changes by at most `m (|z - x|₁ a₀ / a)` along a shortest path** from `x` to `z`, in
 the unit `a`, if `N(c; p) ≤ m` at the sites `p` which are not farther from `x` than `z`. -/
