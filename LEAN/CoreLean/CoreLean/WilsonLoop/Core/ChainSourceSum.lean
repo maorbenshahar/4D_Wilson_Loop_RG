@@ -108,10 +108,15 @@ theorem fieldSource_nonneg : 0 ≤ 𝔖.fieldSource D₁ δ β U c x :=
   DomainSeq.decaySup_nonneg unitNorm_add_unitHolder_nonneg
 
 omit [NeZero R'] in
+theorem add_unitHolder_le_fieldSource (hy : y ∈ 𝔖.plusSites) :
+    unitNorm U c (𝔖.D.spacingAt y) y + 𝔖.unitHolder β U c y ≤ 𝔖.fieldSource D₁ δ β U c y :=
+  DomainSeq.le_decaySup_self (P := (· ∈ _)) (p := id)
+    (f := fun y ↦ unitNorm U c (𝔖.D.spacingAt y) y + 𝔖.unitHolder β U c y) hy
+
+omit [NeZero R'] in
 theorem unitNorm_le_fieldSource (hy : y ∈ 𝔖.plusSites) :
     unitNorm U c (𝔖.D.spacingAt y) y ≤ 𝔖.fieldSource D₁ δ β U c y :=
-  (le_add_of_nonneg_right unitHolder_nonneg).trans (DomainSeq.le_decaySup_self (P := (· ∈ _))
-    (p := id) (f := fun y ↦ unitNorm U c (𝔖.D.spacingAt y) y + 𝔖.unitHolder β U c y) hy)
+  (le_add_of_nonneg_right unitHolder_nonneg).trans (𝔖.add_unitHolder_le_fieldSource hy)
 
 omit [NeZero R'] in
 theorem boundarySource_nonneg (y : Site S.size) : 0 ≤ 𝔖.boundarySource n Y₀ U c y := by
@@ -283,27 +288,30 @@ theorem exp_mul_chainSource_le (hδ : 0 ≤ ν.rate) (x y : Site C.size) :
       (LocalisedSetting.exponentSource_nonneg c)) (LocalisedSetting.exponentSource_nonneg c)
 
 omit [CompactSpace G.carrier] [NeZero N] in
-/-- **The sum `𝔑(x)` is nonnegative and at least each of its suprema** which are not formed with a
-cut-off (Core, `eq:chain-sources`): `n'_𝔄(x)`, `n^β_{𝒜°}(x)`, `n^β_{𝒜°₁}(x)`, and the suprema of
-the fields and of the functions `E°_i`. -/
-theorem suprema_le_chainSource (y : Site C.size) :
-    0 ≤ 𝔑 y ∧
-    (𝔖₃).D'.decaySup (ν.rate / 2) (· ∈ (𝔖₃).plusSites) id
-      (fun z ↦ unitNorm ((U₃).extend 1).toConfig J₃.fluctuation ((𝔖₃).D.spacingAt z) z) y ≤ 𝔑 y ∧
-    (𝔖₂).fieldSource (𝔖₃).D' ν.rate ν.βd ((U₂).extend 1).toConfig J₂.inner y ≤ 𝔑 y ∧
-    (𝔖₁).fieldSource (𝔖₃).D' ν.rate ν.βd ((U₁).extend 1).toConfig J₁.inner y ≤ 𝔑 y ∧
-    (𝔖₃).D'.decaySup (ν.rate / 2) (fun _ ↦ True) id
+/-- The eight summands of `𝔑(y)` are nonnegative. -/
+private theorem summands_nonneg (y : Site C.size) :
+    0 ≤ (𝔖₃).D'.decaySup (ν.rate / 2) (· ∈ (𝔖₃).plusSites) id
+      (fun z ↦ unitNorm ((U₃).extend 1).toConfig J₃.fluctuation ((𝔖₃).D.spacingAt z) z) y ∧
+    0 ≤ (𝔖₃).fieldSource (𝔖₃).D' ν.rate ν.βd ((U₃).extend 1).toConfig
+      (scaleForm (fun z ↦ (χ₃ z : ℂ)) J₃.outer) y ∧
+    0 ≤ (𝔖₂).fieldSource (𝔖₃).D' ν.rate ν.βd ((U₂).extend 1).toConfig
+      (scaleForm (fun z ↦ (χ₂ z : ℂ)) J₂.outer) y ∧
+    0 ≤ (𝔖₁).fieldSource (𝔖₃).D' ν.rate ν.βd ((U₁).extend 1).toConfig
+      (scaleForm (fun z ↦ (χ₁ z : ℂ)) J₁.outer) y ∧
+    0 ≤ (𝔖₂).fieldSource (𝔖₃).D' ν.rate ν.βd ((U₂).extend 1).toConfig J₂.inner y ∧
+    0 ≤ (𝔖₁).fieldSource (𝔖₃).D' ν.rate ν.βd ((U₁).extend 1).toConfig J₁.inner y ∧
+    0 ≤ (𝔖₃).D'.decaySup (ν.rate / 2) (fun _ ↦ True) id
       (fun z ↦ (𝔖₃).boundarySource n ((C.pi n ℓ.ord_le).unionSites Y₃)
           ((U₃).extend 1).toConfig J₃.outer z +
         (𝔖₂).boundarySource n ((C.pi n ℓ.ord_le).unionSites Y₂)
           ((U₂).extend 1).toConfig J₂.outer z +
         (𝔖₁).boundarySource n ((C.pi n ℓ.ord_le).unionSites Y₁)
-          ((U₁).extend 1).toConfig J₁.outer z) y ≤ 𝔑 y ∧
-    (𝔖₃).D'.decaySup (ν.rate / 2) (fun _ ↦ True)
+          ((U₁).extend 1).toConfig J₁.outer z) y ∧
+    0 ≤ (𝔖₃).D'.decaySup (ν.rate / 2) (fun _ ↦ True)
       (fun c : (i : Fin (C.k + 1)) × (Fin 4 × Site (C.cellNum i)) ↦
         (C.cells c.1 (Fin.is_le c.1)).centre c.2.2)
       (fun c ↦ (𝔖₃).exponentSource J₃.exponent c + (𝔖₂).exponentSource J₂.exponent c +
-        (𝔖₁).exponentSource J₁.exponent c) y ≤ 𝔑 y := by
+        (𝔖₁).exponentSource J₁.exponent c) y := by
   have h₁ : ∀ z, 0 ≤ unitNorm ((U₃).extend 1).toConfig J₃.fluctuation ((𝔖₃).D.spacingAt z) z :=
     fun z ↦ unitNorm_nonneg (DomainSeq.spacingAt_pos _ z).le
   have h₂ (z : Site C.size) := add_nonneg (add_nonneg
@@ -334,8 +342,51 @@ theorem suprema_le_chainSource (y : Site C.size) :
   have a₈ := DomainSeq.decaySup_nonneg (D := (𝔖₃).D') (δ := ν.rate / 2) (P := fun _ ↦ True)
     (p := fun c : (i : Fin (C.k + 1)) × (Fin 4 × Site (C.cellNum i)) ↦
       (C.cells c.1 (Fin.is_le c.1)).centre c.2.2) (x := y) h₃
+  exact ⟨a₁, a₂, a₃, a₄, a₅, a₆, a₇, a₈⟩
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- **The sum `𝔑(x)` is nonnegative and at least each of its suprema** which are not formed with a
+cut-off (Core, `eq:chain-sources`): `n'_𝔄(x)`, `n^β_{𝒜°}(x)`, `n^β_{𝒜°₁}(x)`, and the suprema of
+the fields and of the functions `E°_i`. -/
+theorem suprema_le_chainSource (y : Site C.size) :
+    0 ≤ 𝔑 y ∧
+    (𝔖₃).D'.decaySup (ν.rate / 2) (· ∈ (𝔖₃).plusSites) id
+      (fun z ↦ unitNorm ((U₃).extend 1).toConfig J₃.fluctuation ((𝔖₃).D.spacingAt z) z) y ≤ 𝔑 y ∧
+    (𝔖₂).fieldSource (𝔖₃).D' ν.rate ν.βd ((U₂).extend 1).toConfig J₂.inner y ≤ 𝔑 y ∧
+    (𝔖₁).fieldSource (𝔖₃).D' ν.rate ν.βd ((U₁).extend 1).toConfig J₁.inner y ≤ 𝔑 y ∧
+    (𝔖₃).D'.decaySup (ν.rate / 2) (fun _ ↦ True) id
+      (fun z ↦ (𝔖₃).boundarySource n ((C.pi n ℓ.ord_le).unionSites Y₃)
+          ((U₃).extend 1).toConfig J₃.outer z +
+        (𝔖₂).boundarySource n ((C.pi n ℓ.ord_le).unionSites Y₂)
+          ((U₂).extend 1).toConfig J₂.outer z +
+        (𝔖₁).boundarySource n ((C.pi n ℓ.ord_le).unionSites Y₁)
+          ((U₁).extend 1).toConfig J₁.outer z) y ≤ 𝔑 y ∧
+    (𝔖₃).D'.decaySup (ν.rate / 2) (fun _ ↦ True)
+      (fun c : (i : Fin (C.k + 1)) × (Fin 4 × Site (C.cellNum i)) ↦
+        (C.cells c.1 (Fin.is_le c.1)).centre c.2.2)
+      (fun c ↦ (𝔖₃).exponentSource J₃.exponent c + (𝔖₂).exponentSource J₂.exponent c +
+        (𝔖₁).exponentSource J₁.exponent c) y ≤ 𝔑 y := by
+  obtain ⟨a₁, a₂, a₃, a₄, a₅, a₆, a₇, a₈⟩ := summands_nonneg (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫)
+    (ν := ν) (Y₁ := Y₁) (Y₂ := Y₂) (Y₃ := Y₃) (Z := Z) (χ₁ := χ₁) (χ₂ := χ₂) (χ₃ := χ₃) (J₁ := J₁)
+    (J₂ := J₂) (J₃ := J₃) y
   unfold chainSource
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> linarith
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- **The terms of `𝔑` with a cut-off function** (Core, `eq:chain-sources`): the suprema
+`n^β_{χ_i𝐇_i}(y)` of the three links are at most `𝔑(y)`. -/
+theorem fieldSource_scaleForm_le_chainSource (y : Site C.size) :
+    (𝔖₃).fieldSource (𝔖₃).D' ν.rate ν.βd ((U₃).extend 1).toConfig
+      (scaleForm (fun z ↦ (χ₃ z : ℂ)) J₃.outer) y ≤ 𝔑 y ∧
+    (𝔖₂).fieldSource (𝔖₃).D' ν.rate ν.βd ((U₂).extend 1).toConfig
+      (scaleForm (fun z ↦ (χ₂ z : ℂ)) J₂.outer) y ≤ 𝔑 y ∧
+    (𝔖₁).fieldSource (𝔖₃).D' ν.rate ν.βd ((U₁).extend 1).toConfig
+      (scaleForm (fun z ↦ (χ₁ z : ℂ)) J₁.outer) y ≤ 𝔑 y := by
+  obtain ⟨a₁, a₂, a₃, a₄, a₅, a₆, a₇, a₈⟩ := summands_nonneg (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫)
+    (ν := ν) (Y₁ := Y₁) (Y₂ := Y₂) (Y₃ := Y₃) (Z := Z) (χ₁ := χ₁) (χ₂ := χ₂) (χ₃ := χ₃) (J₁ := J₁)
+    (J₂ := J₂) (J₃ := J₃) y
+  unfold chainSource
+  refine ⟨?_, ?_, ?_⟩ <;> linarith
 
 omit [CompactSpace G.carrier] [NeZero N] in
 /-- Every summand of `𝔑(y)` is at least its term at `y`, with the weight `1`, and the other ones are
