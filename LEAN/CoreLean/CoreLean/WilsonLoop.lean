@@ -266,6 +266,7 @@ public import CoreLean.WilsonLoop.Core.BoxBackground
 public import CoreLean.WilsonLoop.Core.BoxBackgroundCovariance
 public import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
 public import CoreLean.WilsonLoop.Core.BoxBackgroundFamily
+public import CoreLean.WilsonLoop.Core.BoxCentreChange
 public import CoreLean.WilsonLoop.Core.BoxChartCritical
 public import CoreLean.WilsonLoop.Core.BoxChartData
 public import CoreLean.WilsonLoop.Core.BoxChartDefined
@@ -2521,6 +2522,7 @@ public import CoreLean.WilsonLoop.Core.WeightedPotentials
 public import CoreLean.WilsonLoop.Core.WilsonBasePlaquettes
 public import CoreLean.WilsonLoop.Core.WilsonBodyOuter
 public import CoreLean.WilsonLoop.Core.WilsonBodyOuterData
+public import CoreLean.WilsonLoop.Core.WilsonCentreNewBackground
 public import CoreLean.WilsonLoop.Core.WilsonComplexAbsorb
 public import CoreLean.WilsonLoop.Core.WilsonComplexBound
 public import CoreLean.WilsonLoop.Core.WilsonComplexFarRegion
@@ -2558,6 +2560,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTailAtRealPair
 public import CoreLean.WilsonLoop.Core.WilsonTailAtSecondArgument
 public import CoreLean.WilsonLoop.Core.WilsonTailAtTerm
 public import CoreLean.WilsonLoop.Core.WilsonTailBox
+public import CoreLean.WilsonLoop.Core.WilsonTailCentreExists
 public import CoreLean.WilsonLoop.Core.WilsonTailCollar
 public import CoreLean.WilsonLoop.Core.WilsonTailComplex
 public import CoreLean.WilsonLoop.Core.WilsonTailComplexBound
