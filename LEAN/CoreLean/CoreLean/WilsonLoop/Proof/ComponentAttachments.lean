@@ -714,6 +714,8 @@ theorem componentAttachments : True := by
   have _ := @MultiscaleAverages.norm_levelLog_add_unit_sub_le
   -- The two estimates of one scale for the sums over the bonds and plaquettes.
   have _ := @MultiscaleAverages.exists_sumNorm_stepLift_le
+  -- The sum over the scales: Σ‖D_U I C‖ ≤ K L^{4J} (L^J a)⁻¹ Σ‖C‖.
+  have _ := @MultiscaleAverages.exists_sumNorm_D1_compLift_le
   trivial
 
 end CoreLean.WilsonLoop

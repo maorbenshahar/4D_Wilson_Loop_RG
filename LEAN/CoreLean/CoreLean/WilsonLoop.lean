@@ -534,6 +534,7 @@ public import CoreLean.WilsonLoop.Core.CollectedFamily
 public import CoreLean.WilsonLoop.Core.CollectedTerms
 public import CoreLean.WilsonLoop.Core.Collection
 public import CoreLean.WilsonLoop.Core.CollectionDepths
+public import CoreLean.WilsonLoop.Core.CompLiftCurl
 public import CoreLean.WilsonLoop.Core.ComparisonAction
 public import CoreLean.WilsonLoop.Core.ComparisonAverages
 public import CoreLean.WilsonLoop.Core.ComparisonBounds
