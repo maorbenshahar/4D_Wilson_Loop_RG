@@ -1782,6 +1782,7 @@ public import CoreLean.WilsonLoop.Core.PairSpaceBridge
 public import CoreLean.WilsonLoop.Core.PairSpaceChart
 public import CoreLean.WilsonLoop.Core.PairSpaceGauge
 public import CoreLean.WilsonLoop.Core.PairSpaceInterior
+public import CoreLean.WilsonLoop.Core.PairSpaceNearTrivial
 public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
 public import CoreLean.WilsonLoop.Core.PairingReindex
 public import CoreLean.WilsonLoop.Core.Pairs
