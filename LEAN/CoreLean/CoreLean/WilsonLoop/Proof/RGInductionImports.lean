@@ -318,6 +318,7 @@ public import CoreLean.WilsonLoop.Core.WilsonPartMoves
 public import CoreLean.WilsonLoop.Core.WilsonPartNear
 public import CoreLean.WilsonLoop.Core.WilsonTail
 public import CoreLean.WilsonLoop.Core.WilsonTailAgree
+public import CoreLean.WilsonLoop.Core.WilsonTailArgumentAtRealPair
 public import CoreLean.WilsonLoop.Core.WilsonTailAtBody
 public import CoreLean.WilsonLoop.Core.WilsonTailAtCentre
 public import CoreLean.WilsonLoop.Core.WilsonTailAtConstructionPairs

@@ -703,6 +703,9 @@ theorem componentAttachments : True := by
   -- prop:first-configuration as printed, and the first configuration of the body as a function.
   have _ := @MinimiserConstants.IsFreeDataConstants.exists_isFirstConfig
   have _ := @MinimiserConstants.exists_isBodyFirstMap
+  -- lem:component-hypotheses(ii): the conditions on the arguments of a real pair, from its base.
+  have _ := @LocalisationWalkConstants.eventually_boundaryRoom_le
+  have _ := @MinimiserConstants.exists_hasWilsonBodyOuterBound_of_isRealFirstBase
   trivial
 
 end CoreLean.WilsonLoop

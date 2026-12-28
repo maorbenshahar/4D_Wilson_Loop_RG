@@ -108,7 +108,8 @@ are forms `(K, ψ, p)` of `𝐉` over `U`, which give the frame `𝔓 = (𝐔, K
 parameters of the chain, the field `𝐇₃`; if `𝐇₃` satisfies `Label.AreSmallOld.IsRealFirstArgument`
 with `Mς ≤ c₀`, there is the gauge field `F₃` of the first configuration, which gives the frame
 `(F₃, 0, 0, J(F₃); 1)` and the field `𝐇₂`.  For every frame of the third field with
-`Label.AreSmallOld.IsRealThirdField`, if the pair with the three fields satisfies
+`Label.AreSmallOld.IsRealThirdField` the fields of the chain are as
+`Label.AreSmallOld.AreRealBodyFields` asks; and if the pair with the three fields satisfies
 `Label.AreSmallOld.IsWilsonTailArgumentAt`, the terms of the cubes of (K4) outside `X^{∼1}` have the
 bound `Label.AreSmallOld.HasWilsonBodyOuterBound`, with `t = 2L²B₃a_⋆`.
 
@@ -177,6 +178,7 @@ theorem exists_hasWilsonBodyOuterBound_of_isRealThirdField (hr : G.IsLogRadius r
           ∀ {𝔣 : Label.ChainFrames N S.size}, 𝔣.first =
               .ofPair F₃.toConfig (current (S.spacing 0 : ℂ) 𝔫.cubeTest.hG F₃.toConfig) →
             h𝒳.IsRealThirdField hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 E 𝔓 f τ 𝔣 →
+          h𝒳.AreRealBodyFields hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 E 𝔓 f τ 𝔣 F ∧
           ∀ {H₁ H₂ : Form1 N S.size},
             H₁ = h𝒳.bodyThirdField hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 E 𝔓 f τ 𝔣 →
             H₂ = h𝒳.bodySecondField hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 E 𝔓 f τ 𝔣 →
@@ -222,8 +224,8 @@ theorem exists_hasWilsonBodyOuterBound_of_isRealThirdField (hr : G.IsLogRadius r
   refine ⟨Φ, hΦ, ?_⟩
   rintro 𝔓 rfl τ hτ H₃ rfl ς harg hς
   obtain ⟨F₃, hF₃, hreg₃, Hf⟩ := Hf hτ harg hς
-  exact ⟨F₃, hF₃, hreg₃, fun h𝔣 h𝔣' _ _ e₁ e₂ hA ↦
-    H (hq.restrict_moved hY ℓ.ord_le) hρ₀ hρ₁ hF (Hf h𝔣 h𝔣') e₁ e₂ rfl hA⟩
+  exact ⟨F₃, hF₃, hreg₃, fun h𝔣 h𝔣' ↦ ⟨Hf h𝔣 h𝔣', fun e₁ e₂ hA ↦
+    H (hq.restrict_moved hY ℓ.ord_le) hρ₀ hρ₁ hF (Hf h𝔣 h𝔣') e₁ e₂ rfl hA⟩⟩
 
 end MinimiserConstants
 
