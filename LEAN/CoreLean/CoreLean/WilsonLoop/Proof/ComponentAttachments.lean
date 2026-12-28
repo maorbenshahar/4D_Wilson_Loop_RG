@@ -697,6 +697,9 @@ theorem componentAttachments : True := by
   have _ := @LocalisedSetting.DecaysNearBoundary.unitNormOn_boundarySites_le
   have _ := @Label.AreSmallOld.secondField_ofPairGauge_eq
   have _ := @Label.AreSmallOld.exists_secondField_ofPair_decaysNearBoundary
+  -- The hypotheses of prop:second-configuration at a real pair, with ς = 2ς₃.
+  have _ := @Label.AreSmallOld.isRealSecondBase_one
+  have _ := @MinimiserConstants.exists_isSecondArgument_of_isRealSecondBase
   trivial
 
 end CoreLean.WilsonLoop

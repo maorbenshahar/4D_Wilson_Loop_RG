@@ -251,6 +251,7 @@ public import CoreLean.WilsonLoop.Core.RegionStationaryTest
 public import CoreLean.WilsonLoop.Core.RegularCentre
 public import CoreLean.WilsonLoop.Core.RegularFieldFrame
 public import CoreLean.WilsonLoop.Core.ResponseOperator
+public import CoreLean.WilsonLoop.Core.SecondArgumentAtRealPair
 public import CoreLean.WilsonLoop.Core.SecondConfigReal
 public import CoreLean.WilsonLoop.Core.SecondFieldAtRealPair
 public import CoreLean.WilsonLoop.Core.SecondPairExists
