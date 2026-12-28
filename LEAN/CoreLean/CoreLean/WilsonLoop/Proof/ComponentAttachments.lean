@@ -838,6 +838,12 @@ theorem componentAttachments : True := by
   have _ := @IsSmoothCutoff.isUnitCutoff
   have _ := @IsSmoothCutoff.isSiteCutoff
   have _ := @IsSmoothCutoff.abs_second_diff_sub_le
+  -- R = c₁^t, U_R, A'' and 𝕁_R = J(R) = Ad_t 𝕁₁, and U_R is a gauge field.
+  have _ := @ThirdPairData.config_gauge_inv
+  have _ := @ThirdPairData.current_config
+  have _ := @ThirdPairData.pair_eq_gauge
+  have _ := @ThirdPairData.isGField_gaugeField
+  have _ := @ThirdPairData.expU_form_mul_gaugeField
   -- The transformation k₂ next to 𝒲₂, and the suppositions of the lemma at the trivial pair.
   have _ := @Label.AreSmallOld.secondGauge_eq_secondFrameGauge
   have _ := @Label.exists_isCutSourceData_isSourceFrame_one
