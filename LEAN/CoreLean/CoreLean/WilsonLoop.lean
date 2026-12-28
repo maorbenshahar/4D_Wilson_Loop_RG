@@ -1953,6 +1953,7 @@ public import CoreLean.WilsonLoop.Core.ReblockInvariance
 public import CoreLean.WilsonLoop.Core.ReblockedFamilies
 public import CoreLean.WilsonLoop.Core.ReducedRegions
 public import CoreLean.WilsonLoop.Core.ReferenceBaseForm
+public import CoreLean.WilsonLoop.Core.ReferenceBases
 public import CoreLean.WilsonLoop.Core.ReferenceBondStencil
 public import CoreLean.WilsonLoop.Core.ReferenceField
 public import CoreLean.WilsonLoop.Core.ReferenceFieldLemmas
