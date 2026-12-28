@@ -726,6 +726,7 @@ public import CoreLean.WilsonLoop.Core.CurrentVertexWard
 public import CoreLean.WilsonLoop.Core.CurrentWard
 public import CoreLean.WilsonLoop.Core.CurrentWindowLimit
 public import CoreLean.WilsonLoop.Core.CurvaturePairing
+public import CoreLean.WilsonLoop.Core.CutAffineField
 public import CoreLean.WilsonLoop.Core.CutSequence
 public import CoreLean.WilsonLoop.Core.CutSource
 public import CoreLean.WilsonLoop.Core.CutSourceForms
@@ -2903,6 +2904,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.JetBound
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Line
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.MixedJet
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.RestrictScalars
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.SecondDifference
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.VanishingOrder
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Weak
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.WeakAt

@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ActionFamily
 public import CoreLean.WilsonLoop.Core.CellEnergy
 public import CoreLean.WilsonLoop.Core.CellMoments
+public import CoreLean.WilsonLoop.Core.CutAffineField
 public import CoreLean.WilsonLoop.Core.FamilyNearBounds
 public import CoreLean.WilsonLoop.Core.FluctuationField
 public import CoreLean.WilsonLoop.Core.PairSettingNumbers
@@ -90,7 +91,9 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
 * **The step "The data of the affine field"**: the second derivative of the part of the cell at real
   data which are affine near the centre of the cell is
   `DensityConstants.exists_norm_partialForm_affine_le` (`Core/CellKernelForm.lean`,
-  `Proof/CellKernel.lean`).  That the data `a_j Q_j(χ L^{F̂})` are affine there is not proved yet.
+  `Proof/CellKernel.lean`).  The field `χ L^{F̂}` is `cutAffineField` (`Core/CutAffineField.lean`),
+  and its averages are affine there (`levelAverage_cutAffineField_add`).  Its current is small and
+  vanishes near the cell (`exists_norm_bondDivergence_bondCurvature_cutAffineField_le`).
 * **The step "The fine field"**: the Core compares the minimal configuration with `χL^{F̂}` by (T3)
   of the background triple.  Here the difference is, up to a gradient, the field `𝔊∂^*∂(χL^{F̂})` of
   the fluctuation covariance at the trivial pair (`pairForm1_dStarD_fluctuation`,
@@ -195,6 +198,10 @@ theorem exists_norm_cellEnergy_le [ConnectedSpace G.carrier] (hsimple : G.IsSimp
   have _ := @DensityConstants.exists_isRegular_subAction
   -- the steps "The kernel of the cell", "The moments" and "The data of the affine field"
   have _ := @DensityConstants.exists_norm_partialForm_affine_le
+  have _ := @levelAverage_cutAffineField_add.{0}
+  have _ := @norm_levelAverage_le.{0}
+  have _ := @smul_map_cutAffineField.{0}
+  have _ := @exists_norm_bondDivergence_bondCurvature_cutAffineField_le.{0}
   -- the step "The fine field"
   have _ := @exists_fluctuationField
   sorry
