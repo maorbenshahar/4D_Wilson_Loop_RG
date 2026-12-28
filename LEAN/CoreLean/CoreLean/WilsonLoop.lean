@@ -1141,6 +1141,7 @@ public import CoreLean.WilsonLoop.Core.LabelDataStep
 public import CoreLean.WilsonLoop.Core.LabelDataTrivial
 public import CoreLean.WilsonLoop.Core.LabelDataZeroCoordinates
 public import CoreLean.WilsonLoop.Core.LabelExtension
+public import CoreLean.WilsonLoop.Core.LabelFamilies
 public import CoreLean.WilsonLoop.Core.LabelGaugeCut
 public import CoreLean.WilsonLoop.Core.LabelGaugeGroup
 public import CoreLean.WilsonLoop.Core.LabelMoveSize
@@ -1746,6 +1747,7 @@ public import CoreLean.WilsonLoop.Core.PairDirichletAverages
 public import CoreLean.WilsonLoop.Core.PairExtension
 public import CoreLean.WilsonLoop.Core.PairFamilies
 public import CoreLean.WilsonLoop.Core.PairFamiliesOpen
+public import CoreLean.WilsonLoop.Core.PairFrameGauge
 public import CoreLean.WilsonLoop.Core.PairInvariance
 public import CoreLean.WilsonLoop.Core.PairLayerAverages
 public import CoreLean.WilsonLoop.Core.PairMeanTransports
