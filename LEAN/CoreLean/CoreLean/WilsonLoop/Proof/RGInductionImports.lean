@@ -198,6 +198,7 @@ public import CoreLean.WilsonLoop.Core.LayerBaseHistory
 public import CoreLean.WilsonLoop.Core.LayerConstantsBase
 public import CoreLean.WilsonLoop.Core.LayerGain
 public import CoreLean.WilsonLoop.Core.LayerLiftTrivial
+public import CoreLean.WilsonLoop.Core.LayerRepresentativeHistory
 public import CoreLean.WilsonLoop.Core.LiftCurlDefect
 public import CoreLean.WilsonLoop.Core.LiftEstimate
 public import CoreLean.WilsonLoop.Core.LiftSums
