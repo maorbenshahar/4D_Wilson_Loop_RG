@@ -895,6 +895,7 @@ public import CoreLean.WilsonLoop.Core.FieldBallVolume
 public import CoreLean.WilsonLoop.Core.FieldComplexification
 public import CoreLean.WilsonLoop.Core.FieldNearBounds
 public import CoreLean.WilsonLoop.Core.FieldSize
+public import CoreLean.WilsonLoop.Core.FieldTermDerivatives
 public import CoreLean.WilsonLoop.Core.Filling
 public import CoreLean.WilsonLoop.Core.FineBlochFamilies
 public import CoreLean.WilsonLoop.Core.FineBondBlochFamily
@@ -2692,6 +2693,7 @@ public import CoreLean.WilsonLoop.Core.WalkTermFamilyProduct
 public import CoreLean.WilsonLoop.Core.WalkTermFamilyReal
 public import CoreLean.WilsonLoop.Core.WallConnectedSets
 public import CoreLean.WilsonLoop.Core.WallGraph
+public import CoreLean.WilsonLoop.Core.WardLogChart
 public import CoreLean.WilsonLoop.Core.WeightedAction
 public import CoreLean.WilsonLoop.Core.WeightedActionCongr
 public import CoreLean.WilsonLoop.Core.WeightedActionGradient

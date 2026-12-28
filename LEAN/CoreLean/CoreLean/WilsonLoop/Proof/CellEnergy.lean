@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Core.CellMoments
 public import CoreLean.WilsonLoop.Core.ChartTangent
 public import CoreLean.WilsonLoop.Core.CutAffineField
 public import CoreLean.WilsonLoop.Core.FamilyNearBounds
+public import CoreLean.WilsonLoop.Core.FieldTermDerivatives
 public import CoreLean.WilsonLoop.Core.FluctuationField
 public import CoreLean.WilsonLoop.Core.PairSettingNumbers
 public import CoreLean.WilsonLoop.Core.PairSpaceNearTrivial
@@ -101,7 +102,9 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   `Core/FluctuationResponse.lean`), and Core `prop:divergence-operators` (iv) bounds it
   (`exists_fluctuationField`, `Core/FluctuationField.lean`).  The derivative of the minimal
   configurations at the averages of `χL^{F̂}` is `χL^{F̂} − 𝔊∂^*∂(χL^{F̂})`, up to a gradient
-  (`DomainSeq.exists_fderiv_zoneHK_zoneField_eq`, `Core/ChartTangent.lean`).
+  (`DomainSeq.exists_fderiv_zoneHK_zoneField_eq`, `Core/ChartTangent.lean`).  The terms, as
+  functions of the fine field, have no first derivative at `0`, their second derivative vanishes on
+  the gradients, and Cauchy's estimate bounds it (`Core/FieldTermDerivatives.lean`).
 
 ## References
 
@@ -208,6 +211,9 @@ theorem exists_norm_cellEnergy_le [ConnectedSpace G.carrier] (hsimple : G.IsSimp
   -- the step "The fine field"
   have _ := @exists_fluctuationField
   have _ := @DomainSeq.exists_fderiv_zoneHK_zoneField_eq
+  have _ := @HasFieldBounds.fderiv_fieldTerm_zero
+  have _ := @HasFieldBounds.iteratedFDeriv_two_fieldTerm_gradient
+  have _ := @HasFieldBounds.norm_iteratedFDeriv_two_fieldTerm_le
   sorry
 
 end WilsonLoop
