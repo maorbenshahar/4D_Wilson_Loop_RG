@@ -48,9 +48,7 @@ namespace Label
 theorem cellLayer_eq_of_mem_inner {Ω : Finset (Site C.size)} (hi : i ≤ n)
     (hb : b ∈ (C.pi j hj).inner (layerOf ℓ.Ω n Ω i)) : ℓ.cellLayer hj b = i := by
   rw [ℓ.layerOf_eq hi] at hb
-  obtain ⟨hx, hx'⟩ := mem_sdiff.1 (mem_inter.1 (mem_inner.1 hb (centre_mem_sites b))).2
-  exact le_antisymm (Nat.le_of_not_gt fun h ↦ hx' (ℓ.toDomainSeq.Ω_anti h centre_mem_Ω_cellLayer))
-    (Nat.le_of_not_gt fun h ↦ centre_notMem_Ω h hx)
+  exact cellLayer_eq_iff.2 (mem_inter.1 (mem_inner.1 hb (centre_mem_sites b))).2
 
 /-- For a cell at least two scales below its layer, the restriction to `Λ_j` removes
 no near domain (Core `sec:regular-values`, “Near and far domains”). -/

@@ -427,6 +427,7 @@ public import CoreLean.WilsonLoop.Core.CellNorms
 public import CoreLean.WilsonLoop.Core.CellOmitted
 public import CoreLean.WilsonLoop.Core.CellReindex
 public import CoreLean.WilsonLoop.Core.CellSumBounds
+public import CoreLean.WilsonLoop.Core.CellTermSum
 public import CoreLean.WilsonLoop.Core.CellWard
 public import CoreLean.WilsonLoop.Core.CellsOn
 public import CoreLean.WilsonLoop.Core.CentralBondAverage

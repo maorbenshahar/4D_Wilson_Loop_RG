@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.Core.FinerSmoothAction
 public import CoreLean.WilsonLoop.Core.FinerSmoothPair
 public import CoreLean.WilsonLoop.Core.FinerMoves
 public import CoreLean.WilsonLoop.Core.SecondFamilySum
+public import CoreLean.WilsonLoop.Core.CellTermSum
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
 
 /-!
@@ -622,6 +623,9 @@ theorem coreAttachments : True := by
   have _ := @Label.SecondFamilyBound.sum_cube_le
   have _ := @ParameterSystem.IsAdmissible.mul_ref_le_radius
   have _ := @exists_secondFamily_sum_le
+  -- The cell terms of prop:lower-scale-chain: the cells of a layer and the sum over the scales.
+  have _ := @Label.card_cells_layer_mul
+  have _ := @Label.CellTermBound.sum_cells_le
   -- the chain at a pair, the component integral and the real points of the pairs
   have _ := componentAttachments
   trivial
