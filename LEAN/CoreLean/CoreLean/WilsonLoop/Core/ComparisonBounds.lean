@@ -23,11 +23,15 @@ the distance at the rate `δ₂/2`, which leaves half of the rate for the sum: `
 
 * `CoreLean.WilsonLoop.DomainSeq.RowGrowthLE D b δ β y`: seen from the site `y`, the rows `b` on the
   bonds of the layers are at most `β e^{δ d(y, c'_-)}`.
+* `CoreLean.RetainedVariational.siteFieldSize`: the left side of `eq:comparison` at a site, for
+  upstream's sequences.
 * `CoreLean.WilsonLoop.HasComparisonBounds D V δ C C' b H w`: the first line of `eq:comparison` for
   the form `H` with the number `C`, and that of `lem:gauged-bound` for `w` with the number `C' C`.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.DomainSeq.comparisonFieldSize_cast`: the left side of `eq:comparison` on the
+  two lattices.
 * `CoreLean.WilsonLoop.DomainSeq.retainedComparisonMoment_le_of_rowGrowthLE`: the second inequality
   of `eq:comparison` for rows of growth `δ/2`.
 * `CoreLean.WilsonLoop.HasComparisonBounds.size_le_of_rowGrowthLE`,
@@ -46,6 +50,23 @@ the distance at the rate `δ₂/2`, which leaves half of the rate for the sum: `
 open scoped Matrix.Norms.L2Operator
 
 noncomputable section
+
+namespace CoreLean.RetainedVariational
+
+open Lattices SequenceIndex PairConcrete
+
+/-- **The left side of `eq:comparison`** (Core, `prop:comparison`(ii)) at a site `x` of the scale
+`j`, for upstream's sequences:
+`a_j‖A(x)‖ + a_j²‖(∇_U A)(x)‖ + a_j³‖(D^*_U D_U A)(x)‖ + a_j³‖(Δ_U A)(x)‖`.  On our lattices it is
+`WilsonLoop.comparisonFieldSize` (`WilsonLoop.DomainSeq.comparisonFieldSize_cast`). -/
+def siteFieldSize {N : ℕ} {S : SeqDom} (U : Config N (SequenceAverages.N0 S))
+    (A : Form1 N (SequenceAverages.N0 S)) (x : Site (SequenceAverages.N0 S)) : ℝ :=
+  sp S.L S.k (S.toDomSeq.sc x) * ‖fun i ↦ A i x‖ +
+      sp S.L S.k (S.toDomSeq.sc x) ^ 2 * ‖fun i ↦ retainedBackgroundGradient U A i x‖ +
+    (sp S.L S.k (S.toDomSeq.sc x) ^ 3 * ‖fun i ↦ Ds2 (aC S) U (D1 (aC S) U A) i x‖ +
+      sp S.L S.k (S.toDomSeq.sc x) ^ 3 * ‖fun i ↦ Lap (aC S) U (A i) x‖)
+
+end CoreLean.RetainedVariational
 
 namespace CoreLean.WilsonLoop
 
@@ -100,6 +121,20 @@ theorem retainedComparisonMoment_le_of_rowGrowthLE {δ : ℝ} (hδ : 0 < δ)
         refine mul_le_mul_of_nonneg_right
           (hsum.trans (mul_le_of_le_one_right (mul_nonneg (by norm_num) hc1) ?_)) hβ
         exact Real.exp_le_one_iff.2 (by nlinarith)
+
+/-- **The left side of `eq:comparison` on the two lattices** (Core, `prop:comparison`(ii)): for a
+form on the lattice of upstream's sequence it is that of the form on our lattice, in the unit of the
+layer of the site. -/
+theorem comparisonFieldSize_cast (V : GField G S.size)
+    (A : Form1 N (SequenceAverages.N0 D.toSeqDom)) (x : Site S.size) :
+    comparisonFieldSize V (Form1.cast D.size_eq_N0.symm A) (S.spacing (D.toDomSeq.sc x)) x =
+      siteFieldSize (V.toConfig.cast D.size_eq_N0) A (x.cast D.size_eq_N0) := by
+  have hA : A = Form1.cast D.size_eq_N0 (Form1.cast D.size_eq_N0.symm A) := by
+    rw [Form1.cast_cast, Form1.cast_rfl]
+  rw [siteFieldSize, D.sc_toSeqDom_cast, D.sp_toSeqDom]
+  conv_rhs => rw [hA]
+  simp only [retainedBackgroundGradient, PairConcrete.aC, D.a0_toSeqDom, Dfw_cast, Ds2_D1_cast,
+    Lap_cast, Form1.cast_apply_cast, comparisonFieldSize]
 
 end DomainSeq
 
@@ -163,14 +198,8 @@ theorem _root_.CoreLean.RetainedVariational.IsSupportedComparisonOn.hasCompariso
     (hφ : IsSupportedComparisonOn D.toSeqDom hG W Ω V₀ (V.toConfig.cast D.size_eq_N0) Q φ w)
     {b : LBond D.toSeqDom → Mat} (hb : b ∈ rowPolydiscC G (LBond D.toSeqDom) Q.ρ) :
     HasComparisonBounds D V Q.δ₂ (2 * Q.B₆) Q.Ctm b (Form1.cast D.size_eq_N0.symm (φ b))
-      fun x ↦ w b (x.cast D.size_eq_N0) := by
-  refine ⟨fun x ↦ le_trans (le_of_eq ?_) (hφ.size_le b hb (x.cast D.size_eq_N0)),
+      fun x ↦ w b (x.cast D.size_eq_N0) :=
+  ⟨fun x ↦ (D.comparisonFieldSize_cast V (φ b) x).trans_le (hφ.size_le b hb (x.cast D.size_eq_N0)),
     fun x ↦ hφ.norm_gauge_sub_one_le hb (x.cast D.size_eq_N0)⟩
-  have hHc : φ b = Form1.cast D.size_eq_N0 (Form1.cast D.size_eq_N0.symm (φ b)) := by
-    rw [Form1.cast_cast, Form1.cast_rfl]
-  rw [D.sc_toSeqDom_cast, D.sp_toSeqDom]
-  conv_rhs => rw [hHc]
-  simp only [retainedBackgroundGradient, PairConcrete.aC, D.a0_toSeqDom, Dfw_cast, Ds2_D1_cast,
-    Lap_cast, Form1.cast_apply_cast, comparisonFieldSize]
 
 end CoreLean.WilsonLoop

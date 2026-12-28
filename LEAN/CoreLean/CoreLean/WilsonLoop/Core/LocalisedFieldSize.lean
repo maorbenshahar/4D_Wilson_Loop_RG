@@ -140,6 +140,57 @@ theorem comparisonFieldSize_spacing_zero_le (U : GField G S.size) (H : Form1 N S
   rw [comparisonFieldSize]
   linarith
 
+/-! ### The change of the background off a support -/
+
+namespace DomainSeq
+
+variable {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
+
+/-- The centres of the blocks of two near sites of the scale `0`, the sites themselves, are at a
+weighted distance of at most `8`. -/
+theorem siteDist_bc_le_of_sc_eq_zero (hRM : 3 * S.L ≤ R * S.L ^ e) {x y : Site S.size}
+    (hx : D.toDomSeq.sc x = 0) (hy : D.toDomSeq.sc y = 0) (hxy : Blocks.dinf x y ≤ 2) :
+    D.siteDist (SmallFieldBlocks.bc D.toDomSeq x) (SmallFieldBlocks.bc D.toDomSeq y) ≤ 8 := by
+  have hbc : ∀ y, D.toDomSeq.sc y = 0 → SmallFieldBlocks.bc D.toDomSeq y = y := fun y hy ↦ by
+    rw [D.bc_toDomSeq_eq_centre_cubeOf]
+    exact S.centre_cubeOf_cells_of_eq_zero _ hy y
+  rw [hbc _ hx, hbc _ hy]
+  exact (D.siteDist_le_of_sc_eq_zero hRM hx hxy).trans_eq (by norm_num)
+
+end DomainSeq
+
+/-- **The left side of `eq:comparison` at two backgrounds which agree on a support** (Core,
+`lem:support-moved-minimiser`, `lem:localised-background`(i)): let `V` and `V'` be equal on the
+bonds of a set `Y` with the collar.  If `M` bounds the left side for `V` at `x` and, for `x` of the
+scale `0`, at the near sites of the scale `0`, then `51 M` bounds it for `V'` at `x`. -/
+theorem comparisonFieldSize_le_of_eqOn_bondsIn {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+    {D : DomainSeq S e he R} {Y : Finset (Site S.size)} {V V' : GField G S.size}
+    {H : Form1 N S.size} (hY : D.HasCollar Y)
+    (hV : ∀ b ∈ bondsIn Y, V b.1 b.2 = V' b.1 b.2) {x : Site S.size} {M : ℝ}
+    (hx : comparisonFieldSize V H (S.spacing (D.toDomSeq.sc x)) x ≤ M)
+    (hnear : D.toDomSeq.sc x = 0 → ∀ y, Blocks.dinf x y ≤ 2 → D.toDomSeq.sc y = 0 →
+      comparisonFieldSize V H (S.spacing 0) y ≤ M) :
+    comparisonFieldSize V' H (S.spacing (D.toDomSeq.sc x)) x ≤ 51 * M := by
+  by_cases h : ∀ y, Blocks.dinf x y ≤ 2 → y ∈ Y
+  · -- the whole stencil lies in `Y`: the continuation does not matter
+    rw [← comparisonFieldSize_congr hV H _ h]
+    linarith [comparisonFieldSize_nonneg V H (S.spacing_pos (D.toDomSeq.sc x)).le x]
+  · -- near the boundary of `Y` the scale is `0`, and the bound of the values suffices
+    push Not at h
+    obtain ⟨y₀, hy₀, hy₀Y⟩ := h
+    have hsc : ∀ y, Blocks.dinf x y ≤ 2 → D.toDomSeq.sc y = 0 := fun y hy ↦ by
+      by_contra hne
+      refine hy₀Y (hY y₀ y ((D.toDomSeq.mem_iff _ _).2 (Nat.one_le_iff_ne_zero.2 hne)) ?_)
+      have h₁ := Blocks.dinf_triangle y₀ x y
+      rw [Blocks.dinf_comm y₀ x] at h₁
+      have := S.three_le_L
+      omega
+    have hsc0 := hsc x (by simp)
+    rw [hsc0]
+    exact comparisonFieldSize_spacing_zero_le V' H fun y hy μ ↦
+      (mul_norm_le_comparisonFieldSize V H (S.spacing_pos _).le y μ).trans
+        (hnear hsc0 y hy (hsc y hy))
+
 /-! ### The bound of the move -/
 
 namespace IsComparisonMove
@@ -168,41 +219,20 @@ theorem comparisonFieldSize_le (h : IsComparisonMove hr hG D Y V a₀ δ C C' B 
     comparisonFieldSize V' H (S.spacing (D.toDomSeq.sc x)) x ≤
       51 * Real.exp (4 * δ) * C * (β₁ + Real.exp (-(δ / 2 * d)) * β₂) := by
   have he₁ : 1 ≤ Real.exp (4 * δ) := Real.one_le_exp (by positivity)
-  by_cases hnear : ∀ y, Blocks.dinf x y ≤ 2 → y ∈ Y
-  · -- the whole stencil lies in `Y`: the continuation does not matter
-    rw [← comparisonFieldSize_congr hV H _ hnear, mul_assoc]
-    exact (h.size_le x β₁ d β₂ hβ₁ hβ₂ hx).trans
-      (le_mul_of_one_le_left (by positivity) (by linarith))
-  · -- near the boundary of `Y` the scale is `0`, and the bound of the values suffices
-    push Not at hnear
-    obtain ⟨y₀, hy₀, hy₀Y⟩ := hnear
-    have hsc : ∀ y, Blocks.dinf x y ≤ 2 → D.toDomSeq.sc y = 0 := fun y hy ↦ by
-      by_contra hne
-      refine hy₀Y (hY y₀ y ((D.toDomSeq.mem_iff _ _).2 (Nat.one_le_iff_ne_zero.2 hne)) ?_)
-      have h₁ := Blocks.dinf_triangle y₀ x y
-      rw [Blocks.dinf_comm y₀ x] at h₁
-      have := S.three_le_L
-      omega
-    have hsc0 := hsc x (by simp)
-    have hbc : ∀ y, D.toDomSeq.sc y = 0 → SmallFieldBlocks.bc D.toDomSeq y = y := fun y hy ↦ by
-      rw [D.bc_toDomSeq_eq_centre_cubeOf]
-      exact S.centre_cubeOf_cells_of_eq_zero _ hy y
-    have hval : ∀ y, Blocks.dinf x y ≤ 2 → ∀ μ, S.spacing 0 * ‖H μ y‖ ≤
-        Real.exp (4 * δ) * (C * (β₁ + Real.exp (-(δ / 2 * d)) * β₂)) := fun y hy μ ↦ by
-      have hdist : D.siteDist (SmallFieldBlocks.bc D.toDomSeq x)
-          (SmallFieldBlocks.bc D.toDomSeq y) ≤ 8 := by
-        rw [hbc _ hsc0, hbc _ (hsc y hy)]
-        exact (D.siteDist_le_of_sc_eq_zero hRM hsc0 hy).trans_eq (by norm_num)
-      have h₁ := (mul_norm_le_comparisonFieldSize V H (S.spacing_pos _).le y μ).trans
-        (h.size_le y β₁ _ β₂ hβ₁ hβ₂ (hx.of_siteDist_le hdist))
-      rw [hsc y hy, show -(δ / 2 * (d - 8)) = 4 * δ + -(δ / 2 * d) by ring, Real.exp_add] at h₁
-      refine h₁.trans ?_
-      rw [mul_left_comm (Real.exp (4 * δ))]
-      refine mul_le_mul_of_nonneg_left ?_ hC
-      rw [mul_add, ← mul_assoc (Real.exp (4 * δ))]
-      exact add_le_add (le_mul_of_one_le_left hβ₁ he₁) le_rfl
-    rw [hsc0]
-    exact (comparisonFieldSize_spacing_zero_le V' H hval).trans_eq (by ring)
+  refine (comparisonFieldSize_le_of_eqOn_bondsIn hY hV
+    (M := Real.exp (4 * δ) * (C * (β₁ + Real.exp (-(δ / 2 * d)) * β₂))) ?_ fun hsc0 y hy hsc ↦ ?_)
+      |>.trans_eq (by ring)
+  · exact (h.size_le x β₁ d β₂ hβ₁ hβ₂ hx).trans (le_mul_of_one_le_left (by positivity) he₁)
+  · have hdist : D.siteDist (SmallFieldBlocks.bc D.toDomSeq x)
+        (SmallFieldBlocks.bc D.toDomSeq y) ≤ 8 :=
+      D.siteDist_bc_le_of_sc_eq_zero hRM hsc0 hsc hy
+    have h₁ := h.size_le y β₁ _ β₂ hβ₁ hβ₂ (hx.of_siteDist_le hdist)
+    rw [hsc, show -(δ / 2 * (d - 8)) = 4 * δ + -(δ / 2 * d) by ring, Real.exp_add] at h₁
+    refine h₁.trans ?_
+    rw [mul_left_comm (Real.exp (4 * δ))]
+    refine mul_le_mul_of_nonneg_left ?_ hC
+    rw [mul_add, ← mul_assoc (Real.exp (4 * δ))]
+    exact add_le_add (le_mul_of_one_le_left hβ₁ he₁) le_rfl
 
 omit [NeZero N] in
 /-- **`eq:comparison` along a continuation of the first minimiser**, as the Core states it

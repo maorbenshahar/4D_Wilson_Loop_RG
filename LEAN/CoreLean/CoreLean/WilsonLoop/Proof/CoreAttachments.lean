@@ -459,6 +459,11 @@ theorem coreAttachments : True := by
   -- A field moved from such a background, with data bounded layer by layer
   -- (lem:layer-representative, the last statement): the condition eq:layer-weighted-data.
   have _ := @DomainSeq.layerWeightedLE_of_layerwise
+  -- "The field in the layers" of its proof: the background field is bounded by the weighted
+  -- supremum of the data (thm:background-field(iv), prop:comparison(ii) on a support), and the
+  -- property holds in the regime of thm:minimiser.
+  have _ := @DomainSeq.HasBackgroundDecay.comparisonFieldSize_backgroundForm_le
+  have _ := @MinimiserConstants.eventually_hasSupportFieldDecay
   -- lem:reference-field(ii): the moved minimisers `e^{ia₀𝓗(𝔟_B)}U` are bases, the input
   -- `HasReferenceBases` of the two lemmas above.
   have _ := @MinimiserConstants.exists_hasReferenceBases

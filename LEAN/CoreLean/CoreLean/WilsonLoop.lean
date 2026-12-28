@@ -1742,6 +1742,7 @@ public import CoreLean.WilsonLoop.Core.MovedAverageLevels
 public import CoreLean.WilsonLoop.Core.MovedAverageLoops
 public import CoreLean.WilsonLoop.Core.MovedConfigAverages
 public import CoreLean.WilsonLoop.Core.MovedFieldBlocks
+public import CoreLean.WilsonLoop.Core.MovedFormDecay
 public import CoreLean.WilsonLoop.Core.MovedLevelsLieValued
 public import CoreLean.WilsonLoop.Core.MovedLevelsOnBlocks
 public import CoreLean.WilsonLoop.Core.MovedMinimiserBridge
@@ -2490,6 +2491,7 @@ public import CoreLean.WilsonLoop.Core.SupportComparisonCritical
 public import CoreLean.WilsonLoop.Core.SupportContinuation
 public import CoreLean.WilsonLoop.Core.SupportEnlarge
 public import CoreLean.WilsonLoop.Core.SupportFieldCast
+public import CoreLean.WilsonLoop.Core.SupportFieldDecay
 public import CoreLean.WilsonLoop.Core.SupportFieldRestrict
 public import CoreLean.WilsonLoop.Core.SupportInner
 public import CoreLean.WilsonLoop.Core.SupportInnerDomain
