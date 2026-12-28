@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.SeveralFields
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
 
 /-!
@@ -585,6 +586,8 @@ theorem coreAttachments : True := by
   -- averages of a minimal configuration (the step of prop:chain-real)
   have _ := @DomainSeq.exists_averagesAgree
   have _ := @DomainSeq.linkMinimiser_zero
+  -- prop:finer-moves uses the coordinates of the successive moves at the trivial pair
+  have _ := @several_fields.{0}
   -- the chain at a pair, the component integral and the real points of the pairs
   have _ := componentAttachments
   trivial
