@@ -2720,6 +2720,7 @@ public import CoreLean.WilsonLoop.Core.WilsonPartMoves
 public import CoreLean.WilsonLoop.Core.WilsonPartNear
 public import CoreLean.WilsonLoop.Core.WilsonPartNumbers
 public import CoreLean.WilsonLoop.Core.WilsonPartReal
+public import CoreLean.WilsonLoop.Core.WilsonPartUpperBound
 public import CoreLean.WilsonLoop.Core.WilsonTail
 public import CoreLean.WilsonLoop.Core.WilsonTailAgree
 public import CoreLean.WilsonLoop.Core.WilsonTailAtBody
