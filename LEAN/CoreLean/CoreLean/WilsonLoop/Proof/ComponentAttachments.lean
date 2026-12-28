@@ -833,6 +833,11 @@ theorem componentAttachments : True := by
   have _ := @DomainSeq.exists_anchorBound_argumentRotation
   have _ := @DomainSeq.isFrameNearArgument_of_axialOnBlock
   have _ := @adBound_list_prod_of_room
+  -- The third configuration as one pair (prop:third-pair).  The function χ_♯ with three bounds.
+  have _ := @exists_isSmoothCutoff
+  have _ := @IsSmoothCutoff.isUnitCutoff
+  have _ := @IsSmoothCutoff.isSiteCutoff
+  have _ := @IsSmoothCutoff.abs_second_diff_sub_le
   -- The transformation k₂ next to 𝒲₂, and the suppositions of the lemma at the trivial pair.
   have _ := @Label.AreSmallOld.secondGauge_eq_secondFrameGauge
   have _ := @Label.exists_isCutSourceData_isSourceFrame_one

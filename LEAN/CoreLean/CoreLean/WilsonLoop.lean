@@ -2234,6 +2234,7 @@ public import CoreLean.WilsonLoop.Core.SmallerSupport
 public import CoreLean.WilsonLoop.Core.SmallerSupportExistence
 public import CoreLean.WilsonLoop.Core.SmoothPair
 public import CoreLean.WilsonLoop.Core.SmoothPairSpace
+public import CoreLean.WilsonLoop.Core.SmoothSiteCutoff
 public import CoreLean.WilsonLoop.Core.SourceBlockNorm
 public import CoreLean.WilsonLoop.Core.SourceFormsDecay
 public import CoreLean.WilsonLoop.Core.SpaceBounds
@@ -3351,6 +3352,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Neg
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbsBound
 public import CoreLean.WilsonLoop.ForMathlib.Dynamics.BirkhoffSum.TranslationMean
+public import CoreLean.WilsonLoop.ForMathlib.Dynamics.BirkhoffSum.TranslationMeanThird
 public import CoreLean.WilsonLoop.ForMathlib.GroupTheory.GroupAction.Quotient
 public import CoreLean.WilsonLoop.ForMathlib.GroupTheory.GroupAction.StabilizerEqBot
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Basis.Flag

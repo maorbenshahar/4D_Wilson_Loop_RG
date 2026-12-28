@@ -275,6 +275,7 @@ public import CoreLean.WilsonLoop.Core.SecondPairTrivial
 public import CoreLean.WilsonLoop.Core.SeedData
 public import CoreLean.WilsonLoop.Core.SeedExponentiation
 public import CoreLean.WilsonLoop.Core.SiteCutoff
+public import CoreLean.WilsonLoop.Core.SmoothSiteCutoff
 public import CoreLean.WilsonLoop.Core.SmallOldExample
 public import CoreLean.WilsonLoop.Core.SmallOldLocality
 public import CoreLean.WilsonLoop.Core.SourceFormsDecay
