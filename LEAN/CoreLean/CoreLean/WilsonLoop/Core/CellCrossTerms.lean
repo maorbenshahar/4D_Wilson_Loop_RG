@@ -81,6 +81,23 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
     {P₀ : DerivedConstants P.setting.hG C.L} {j : ℕ} {hj : j ≤ C.k}
     {E : RegularFamily N (C.pi j hj) (C.cells j hj)} {α₀ α₁ E₀ κ : ℝ}
 
+/-- Holomorphy of a term on a linear chart of the free pair coordinates. -/
+theorem RegularFamily.IsRegular.analyticOnNhd_pairTerm_chart
+    (hE : E.IsRegular G (fun X ↦ pairSpace P j ((C.pi j hj).unionSites X) α₀ α₁ α₀) E₀ κ)
+    {X : Finset (C.pi j hj).Idx} (hX : X ∈ Cubes.domains (C.pi j hj).num)
+    {z : (C.cells j hj).Idx} (hz : z ∈ (C.cells j hj).pointsIn ((C.pi j hj).unionSites X))
+    {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V]
+    (T : V →L[ℂ] (CellPairIdx C.size → G.lieCSubmodule P.setting.hG))
+    (hm : ∀ v ∈ ball 0 1, pairExp P.setting.hG ((C.pi j hj).unionSites X) (T v) ∈
+      pairSpace P j ((C.pi j hj).unionSites X) α₀ α₁ α₀) :
+    AnalyticOnNhd ℂ (E.pairTerm P.setting.hG X z ∘ T) (ball 0 1) := by
+  refine ((hE.holomorphicOn _ hX _ hz).differentiableOn_comp
+    (φ := pairExp P.setting.hG ((C.pi j hj).unionSites X) ∘ T)
+    ((differentiable_pairExp _).comp T.differentiable).differentiableOn
+    (fun v hv ↦ ⟨hm v hv, ?_⟩)).analyticOnNhd_of_finiteDimensional isOpen_ball
+  obtain ⟨_, _, hrep, -⟩ := hm v hv
+  exact fun b ↦ ⟨hrep.U_mem_complexified P.setting.hG b, hrep.J_mem b⟩
+
 /-- Core `lem:cell-smooth`, "The quadratic part". For a linear chart of free pairs
 in the space of the term, estimate its difference from the affine Hessian. The
 coordinates `p,a,r` represent the transformed pair, the affine field and the
@@ -104,12 +121,7 @@ theorem RegularFamily.IsRegular.norm_pairTerm_sub_affine_le
   obtain ⟨hf, h₀, hward⟩ := hE.pairTerm_ward hsimple hL hP₀ rfl hP hα₀ hα₁ hX hz
   refine norm_sub_affine_quadratic_le hf.contDiffAt h₀ T ?_
     (fun v hv ↦ hE.norm_le _ hX _ hz _ (hm v hv)) hp a r he (hward l)
-  refine ((hE.holomorphicOn _ hX _ hz).differentiableOn_comp
-    (φ := pairExp P.setting.hG ((C.pi j hj).unionSites X) ∘ T)
-    ((differentiable_pairExp _).comp T.differentiable).differentiableOn
-    (fun v hv ↦ ⟨hm v hv, ?_⟩)).analyticOnNhd_of_finiteDimensional isOpen_ball
-  obtain ⟨_, _, hrep, -⟩ := hm v hv
-  exact fun b ↦ ⟨hrep.U_mem_complexified P.setting.hG b, hrep.J_mem b⟩
+  exact hE.analyticOnNhd_pairTerm_chart hX hz T hm
 
 /-! ### Powers of the scale ratio and of the diameter -/
 

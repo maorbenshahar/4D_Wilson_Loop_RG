@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.Core.CellChart
 public import CoreLean.WilsonLoop.Core.CellDirections
 public import CoreLean.WilsonLoop.Core.CellChartValue
 public import CoreLean.WilsonLoop.Core.CellAction
+public import CoreLean.WilsonLoop.Core.CellOmitted
 public import CoreLean.WilsonLoop.Core.CellCrossTerms
 public import CoreLean.WilsonLoop.Core.CellEnergyPolarisation
 public import CoreLean.WilsonLoop.Core.CellGaugeContinuation
@@ -336,6 +337,7 @@ theorem hasNearCellComparison (hsimple : G.IsSimple) {L : ℕ}
   have _ := @RegularFamily.IsRegular.norm_cellReading_sub_jet_le
   have _ := @CellTaylorAt.action
   have _ := @RegularFamily.IsRegular.half_cellEnergy_eq
+  have _ := @RegularFamily.IsRegular.norm_cellJet_omitted_le
   sorry
 
 /-- Sum the errors of Core `lem:cell-smooth` over the domains and the points, and apply
