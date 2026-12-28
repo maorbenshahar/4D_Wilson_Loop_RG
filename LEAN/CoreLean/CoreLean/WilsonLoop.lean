@@ -892,6 +892,7 @@ public import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
 public import CoreLean.WilsonLoop.Core.FluctuationJacobianMeasurability
 public import CoreLean.WilsonLoop.Core.FluctuationJacobianScaled
 public import CoreLean.WilsonLoop.Core.FluctuationLogCoordinate
+public import CoreLean.WilsonLoop.Core.FluctuationPlaquette
 public import CoreLean.WilsonLoop.Core.FluctuationPolymers
 public import CoreLean.WilsonLoop.Core.FormMove
 public import CoreLean.WilsonLoop.Core.FormOperatorExtendByZero
@@ -1769,6 +1770,7 @@ public import CoreLean.WilsonLoop.Core.PlaquetteActionOnWeight
 public import CoreLean.WilsonLoop.Core.PlaquetteBonds
 public import CoreLean.WilsonLoop.Core.PlaquetteBound
 public import CoreLean.WilsonLoop.Core.PlaquetteCells
+public import CoreLean.WilsonLoop.Core.PlaquetteCentralBond
 public import CoreLean.WilsonLoop.Core.PlaquetteComparison
 public import CoreLean.WilsonLoop.Core.PlaquetteCorners
 public import CoreLean.WilsonLoop.Core.PlaquetteSites
