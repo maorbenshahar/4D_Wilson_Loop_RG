@@ -592,6 +592,7 @@ public import CoreLean.WilsonLoop.Core.ComponentIntegralConstruction
 public import CoreLean.WilsonLoop.Core.ComponentInterior
 public import CoreLean.WilsonLoop.Core.ComponentLocality
 public import CoreLean.WilsonLoop.Core.ComponentNearData
+public import CoreLean.WilsonLoop.Core.ComponentNumbers
 public import CoreLean.WilsonLoop.Core.ComponentSizes
 public import CoreLean.WilsonLoop.Core.ComponentStep
 public import CoreLean.WilsonLoop.Core.ComponentWeightAlgebra
@@ -2285,6 +2286,7 @@ public import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
 public import CoreLean.WilsonLoop.Core.StepMoveFieldNumbers
 public import CoreLean.WilsonLoop.Core.StepMoveReach
 public import CoreLean.WilsonLoop.Core.StepMovedFieldLog
+public import CoreLean.WilsonLoop.Core.StepNumbersAdmissible
 public import CoreLean.WilsonLoop.Core.StepNumbersBound
 public import CoreLean.WilsonLoop.Core.StepOldBackground
 public import CoreLean.WilsonLoop.Core.StepOldCompetitor
