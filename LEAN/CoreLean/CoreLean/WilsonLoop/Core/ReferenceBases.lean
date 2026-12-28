@@ -34,6 +34,8 @@ small and holomorphic in `B`.
 * `DomainSeq.IsSupportBackgroundBase.exists_isMinimiserAtDefined`: the averages of `W_B` and the
   localised minimiser at them are defined at small complex rows.
 * `DomainSeq.IsSupportBackgroundBase.eqOnBondsIn_gauge_minimiserAt`: the identity at complex rows.
+* `DomainSeq.IsSupportBackgroundBase.exists_eqOnBondsIn_gauge_minimiserAt`: the identity at real
+  rows, about any regular centre, from the smallness of the rows.
 * **`MinimiserConstants.exists_hasReferenceBases`: `lem:reference-field`(ii)**, in the form
   `MinimiserConstants.HasReferenceBases` which `lem:root-base` uses.
 
@@ -228,6 +230,42 @@ theorem IsRegularCentre.eqOnBondsIn_gauge_minimiserAt {S : Scales} {e R : ℕ} {
     (g b.2 : GLN) * (c b.1 b.2 : GLN) * (g (b.2 + unit _ b.1) : GLN)⁻¹
   rw [h']
   rfl
+
+/-- **The identity `W_B = U_{Y'}(𝖵_{W_B})^{g₀}` at the real rows** (Core `lem:reference-field`(ii),
+the part of the proof with `B` in `𝔤`; `lem:layer-representative`, "The transformation"): with the
+numbers of `exists_eq_gauge_axialMinimiser_averages`, for the minimiser about any regular centre on
+`Y`, where it is defined.  Here `g₀(x) = w_B(x)⁻¹w_B(x')`. -/
+theorem IsSupportBackgroundBase.exists_eqOnBondsIn_gauge_minimiserAt {r : ℝ}
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
+    ∃ c C : ℝ, 0 < c ∧ 1 ≤ C ∧ ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+      [NeZero R] {D : DomainSeq S e he R} {eM₁ : ℕ} {heM₁ : eM₁ ≤ S.mT + S.k} {R₂ : ℕ}
+      (W : D.Support eM₁ heM₁ R₂), 1 ≤ eM₁ → 5 < R₂ → ∀ {a₀v a₁v B₃ : ℝ},
+      D.MinimiserUniquenessHyp hr W.sites hG a₀v a₁v B₃ → D.HasCollar W.sites →
+      ∀ {e' : ℕ} {he' : e' ≤ S.mT} {R' : ℕ} [NeZero R'] {D' : DomainSeq S e' he' R'}
+      {Y : Finset (Site S.size)}, D'.MinimiserUniquenessHyp hr Y hG a₀v a₁v B₃ →
+      D'.HasCollar Y → Y ⊆ W.sites → (∀ j, D'.Ω j ⊆ D.Ω j) →
+      ∀ {V : Data G S} {U : GField G S.size} {ρ B₆ ε₁ : ℝ}, 0 ≤ B₃ → 0 ≤ ε₁ → ε₁ ≤ c →
+      B₃ * ε₁ ≤ c → C * ε₁ ≤ a₁v → C * (B₃ * ε₁) ≤ a₁v → IsRegularData hr D W.sites V ε₁ →
+      restrict W.sites U =
+        axialMinimiser hr D W.sites hG (TransportRule.mean S hr hG) a₀v a₁v V →
+      D.IsSupportBackgroundBase hG W.sites a₀v V U ρ B₆ →
+      ∀ {Z : MinimiserCentre G S}, D'.IsRegularCentre hr hG Y a₀v a₁v Z →
+      ∀ {B : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ}, B ∈ rowPolydisc G _ ρ →
+      2 * ‖B‖ ≤ ε₁ → D'.IsMinimiserAtDefined hG Y a₀v Z (S.complexAverages
+        (expMul (S.spacing 0 : ℂ) (D.backgroundForm hG W.sites V U ρ B₆ B) U.toConfig)) →
+      EqOnBondsIn Y (expMul (S.spacing 0 : ℂ) (D.backgroundForm hG W.sites V U ρ B₆ B) U.toConfig)
+        ((D'.minimiserAt hG Y Z (S.complexAverages (expMul (S.spacing 0 : ℂ)
+          (D.backgroundForm hG W.sites V U ρ B₆ B) U.toConfig))).gauge
+        (D'.centreGauge (D.moveGauge (D.backgroundForm hG W.sites V U ρ B₆ B) U.toConfig))) := by
+  obtain ⟨c, C, hc, hC, h⟩ := exists_eq_gauge_axialMinimiser_averages (G := G) hr hG L
+  refine ⟨c, C, hc, hC, ?_⟩
+  intro S hS e he R _ D eM₁ heM₁ R₂ W heM hR₂ a₀v a₁v B₃ H hW e' he' R' _ D' Y H' hY hYW hΩ V U ρ
+    B₆ ε₁ hB₃ hε hεc hBc hCε hCB hV hU hbase Z hZ B hB hBε hdef
+  obtain ⟨F, g, hFg, hg, hF, hFmin, hav⟩ :=
+    h hS W heM hR₂ H hW H' hY hYW hΩ hB₃ hε hεc hBc hCε hCB hV hU hbase hB hBε
+  rw [← hFg] at hav hdef ⊢
+  rw [← funext hg]
+  exact hZ.eqOnBondsIn_gauge_minimiserAt H' hY hF hFmin hav hdef
 
 /-! ### The size of the gauge transformation -/
 
@@ -606,7 +644,7 @@ theorem exists_hasReferenceBases [ConnectedSpace G.carrier] {hr : G.IsLogRadius 
     ∃ c₀ C₀ : ℝ, 0 < c₀ ∧ K.B₃ * c₀ ≤ cR ∧ max (CR * K.B₃) (2 * Kd.B₆ * Kd.Cd) ≤ C₀ ∧
       ∀ cQ CQ', 0 < cQ → cQ ≤ c₀ → C₀ ≤ CQ' → K.HasReferenceBases hr hG Kd ν eMc cQ CQ' := by
   obtain ⟨c₁, C₁, hc₁, hC₁, h₁⟩ :=
-    DomainSeq.IsSupportBackgroundBase.exists_eq_gauge_axialMinimiser_averages hr hG L
+    DomainSeq.IsSupportBackgroundBase.exists_eqOnBondsIn_gauge_minimiserAt hr hG L
   obtain ⟨c₂, C₂, hc₂, hC₂, h₂⟩ :=
     DomainSeq.IsSupportBackgroundBase.exists_centreGauge_near (G := G) hG L
   obtain ⟨c₃, K₃, hc₃, hK₃, h₃⟩ :=
@@ -715,17 +753,12 @@ theorem exists_hasReferenceBases [ConnectedSpace G.carrier] {hr : G.IsLogRadius 
             (D.backgroundForm hG W.sites V U (Kd.Cd * ε) Kd.B₆ B) U.toConfig))).gauge
           (𝔖.D'.centreGauge (D.moveGauge
             (D.backgroundForm hG W.sites V U (Kd.Cd * ε) Kd.B₆ B) U.toConfig))) := by
-    obtain ⟨F, g, hFg, hg, hF, hFmin, hav⟩ := h₁ rfl W
-      ((by norm_num : 1 ≤ 2).trans K.two_le_eM₁)
+    exact h₁ rfl W ((by norm_num : 1 ≤ 2).trans K.two_le_eM₁)
       (by have := K.twentyOne_mul_le_R₂; have := S.L_pos; omega)
       H.toMinimiserUniquenessHyp H.hasCollar H'.toMinimiserUniquenessHyp H'.hasCollar hYW hsub
       (ε₁ := 2 * Kd.Cd * ε) hB₃ (by positivity) hε₁ (by linarith) (by linarith) (by linarith)
-      (hV.mono (by nlinarith [Kd.one_le_Cd])) hU hbase hB (by linarith [hB.2])
-    have hdef' := (hdef (rowPolydisc_subset_rowPolydiscC hB)).2
-    rw [← hFg] at hav hdef' ⊢
-    rw [← funext hg]
-    exact hcentre.eqOnBondsIn_gauge_minimiserAt H'.toMinimiserUniquenessHyp H'.hasCollar hF hFmin
-      hav hdef'
+      (hV.mono (by nlinarith [Kd.one_le_Cd])) hU hbase hcentre hB (by linarith [hB.2])
+      (hdef (rowPolydisc_subset_rowPolydiscC hB)).2
   have hCQ₁ := (le_max_left _ _).trans ((le_max_right _ _).trans hCQ)
   have hCQ₂ := (le_max_right _ _).trans ((le_max_right _ _).trans hCQ)
   refine ⟨⟨Data.averages hr U, U, Kd.Cd * εc, Kd.B₆⟩, fun B ↦ 𝔖.D'.centreGauge (D.moveGauge

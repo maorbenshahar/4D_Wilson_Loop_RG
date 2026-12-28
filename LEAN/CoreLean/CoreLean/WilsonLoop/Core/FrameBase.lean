@@ -30,6 +30,8 @@ part (i) of the lemma, and the second statement of its part (iii).
 * `MinimiserConstants.IsMinimalOrbit.restrict_eq_axialMinimiser_of_isFiner`:
   **`lem:frame-base`(iii), the second statement**: if the reference field is the minimal
   configuration of the first setting for its averages, it is that of the second one.
+* `MinimiserConstants.IsMinimalOrbit.isReferenceCentre_averages`: a field which is minimal in a
+  setting for its averages is the centre there.
 * `MinimiserConstants.IsMinimalOrbit.isReferenceCentre_of_isFiner`: hence it is the centre of the
   second setting.
 
@@ -418,6 +420,33 @@ theorem IsMinimalOrbit.restrict_eq_axialMinimiser_of_isFiner (hK : K.IsMinimalOr
   exact h.restrict_eq_axialMinimiser_averages H.toMinimiserUniquenessHyp H.hasCollar
     H₂.toMinimiserUniquenessHyp H₂.hasCollar hU ht hc ha hmin
 
+/-- **A field which is minimal in a setting for its averages is the centre there** (Core, before
+`eq:localised-minimiser`, with `thm:background-field` on the support `Y'`): if the averages of `U`
+are regular on `Y'` with a constant `ε`, `C'_d ε ≤ a^v_1`, and `U` is there their minimal
+configuration in the axial gauge, they form with `U` the centre of the reference field `U`, on the
+polydisc of the radius `C_d ε`. -/
+theorem IsMinimalOrbit.isReferenceCentre_averages (hK : K.IsMinimalOrbit hr hG)
+    {Kd : BackgroundFieldNumbers} (hS : HasSupportMovedMinimiser K hr hG Kd) (hL : S.L = L)
+    (hMc : L * K.R₂ * K.M₁ ≤ L ^ e₁') (hR : 27 ≤ R₁')
+    (hsupp : ∃ heM₁, 𝔖.IsSupport K.eM₁ heM₁ K.R₂) {ε : ℝ} (hε : 0 ≤ ε)
+    (hCd' : Kd.Cd' * ε ≤ K.a₁v) {ν : FlowNumbers} (hν₀ : ν.a₀v = K.a₀v) (hν₁ : ν.a₁v = K.a₁v)
+    (hνr : ν.radius ≤ Kd.Cd * ε) (hνb : ν.bound = Kd.B₆)
+    (hreg : IsRegularData hr 𝔖.D' 𝔖.Y (Data.averages hr U) ε)
+    (hmin : restrict 𝔖.Y U = axialMinimiser hr 𝔖.D' 𝔖.Y hG (TransportRule.mean S hr hG) K.a₀v K.a₁v
+      (Data.averages hr U)) :
+    𝔖.IsReferenceCentre hr hG ν (restrict 𝔖.X U)
+      ⟨Data.averages hr U, U, Kd.Cd * ε, Kd.B₆⟩ := by
+  have hMc' : K.R₂ * K.M₁ ≤ L ^ e₁' :=
+    (Nat.le_mul_of_pos_left _ K.L_pos).trans (by rwa [← mul_assoc])
+  have H := hK.minimiserHyp_setting hL hMc' hsupp
+  have hfit := K.fits_of_mul_le_pow hL hMc' le_rfl (NeZero.pos R₁') 𝔖.D'
+  subst hL
+  refine LocalisedSetting.isReferenceCentre_averages ?_ H.containsLayerBlocks hνr hνb.symm
+  rw [hν₀, hν₁]
+  obtain ⟨heM₁, W, hW⟩ := hsupp
+  rw [← hW] at hreg hmin ⊢
+  exact hS.isRegularCentre hK hfit hMc hR W hε hCd' hreg hmin rfl rfl
+
 /-- **A reference field which is minimal in the first setting is the centre of the second one**
 (Core `lem:frame-base`(iii), with `thm:background-field` on the support `Y♭`): its averages with the
 field itself are a centre `U_{Y♭}(𝖵_U)`, on the polydisc of the radius `C_d ε` for the constant
@@ -442,15 +471,10 @@ theorem IsMinimalOrbit.isReferenceCentre_of_isFiner (hK : K.IsMinimalOrbit hr hG
   have H₂ := hK.minimiserHyp_setting hL hMc₂' hsupp₂
   have hmin₂ := hK.restrict_eq_axialMinimiser_of_isFiner hL hMc hMc₂' hsupp hsupp₂ h hU ht hc
     (hε.trans hεa) hmin
-  have hfit := K.fits_of_mul_le_pow hL hMc₂' le_rfl (NeZero.pos R₂') 𝔖₂.D'
   subst hL
-  have hreg := (hU.isRegularData_averages (hr := hr) ht hc H₂.two_mul_L_le h.Ω_subset
-    (h.Y_subset.trans 𝔖.Y_subset_X) H₂.hasCollar).mono hε
-  refine LocalisedSetting.isReferenceCentre_averages ?_ H₂.containsLayerBlocks hνr hνb.symm
-  rw [hν₀, hν₁]
-  obtain ⟨heM₁, W, hW⟩ := hsupp₂
-  rw [← hW] at hreg hmin₂ ⊢
-  exact hS.isRegularCentre hK hfit hMc₂ hR₂ W hε₀ hCd' hreg hmin₂ rfl rfl
+  exact hK.isReferenceCentre_averages hS rfl hMc₂ hR₂ hsupp₂ hε₀ hCd' hν₀ hν₁ hνr hνb
+    ((hU.isRegularData_averages (hr := hr) ht hc H₂.two_mul_L_le h.Ω_subset
+      (h.Y_subset.trans 𝔖.Y_subset_X) H₂.hasCollar).mono hε) hmin₂
 
 end MinimiserConstants
 

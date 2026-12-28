@@ -17,6 +17,9 @@ in that support.  This file proves the conditions of Core `eq:base` for `W` over
 * `DomainSeq.pow_mul_norm_current_le_of_mem_regularFields`: the current of a regular field in the
   unit of a site.
 * `pow_mul_norm_current_expMul_le`: the current of a move in one unit (`eq:current-expansion`).
+* `HasFormBounds`: the four bounds of a form at a site, `LocalisedSetting.hasFormBounds_unitCube`:
+  the bounds on the cube of a site in the unit of the setting.
+* `IsReferenceField.isBaseRep_expMul`: `eq:base` for a form with the four bounds at each site.
 * `DomainSeq.IsSupportBackgroundBase.isBaseRep_backgroundForm`: `eq:base` for the background field.
 
 ## Implementation notes
@@ -30,7 +33,7 @@ of the large sequence at every site of the cube `Q(x)`.
 ## References
 
 * Core `lem:reference-field`(ii), `eq:base`, `eq:background-bounds`, `eq:current-expansion`,
-  `eq:current-remainder`, `def:regular-fields`.
+  `eq:current-remainder`, `def:regular-fields`, `lem:layer-representative`.
 -/
 
 @[expose] public section
@@ -110,38 +113,115 @@ exponent `β_b` of the Hölder condition. -/
 def referenceBaseConst (N L : ℕ) (β : ℝ) : ℝ :=
   (9 * InteriorSchauder.CI β + 4 + 1025 * N) * (L : ℝ) ^ 3
 
-namespace DomainSeq.IsSupportBackgroundBase
+/-- **The four bounds of a form at a site** (Core `eq:background-bounds`): in the unit `a`, the form
+`F`, its first differences over `U`, its Laplacian and `D_U^*D_U F` are at most `τ` at `z`. -/
+structure HasFormBounds (U : Config N S.size) (F : Form1 N S.size) (a τ : ℝ) (z : Site S.size) :
+    Prop where
+  norm_le : ∀ μ, a * ‖F μ z‖ ≤ τ
+  grad_le : ∀ i, a ^ 2 * ‖gradU (S.spacing 0 : ℂ) U F i z‖ ≤ τ
+  lap_le : ∀ μ, a ^ 3 * ‖Lap (S.spacing 0 : ℂ) U (F μ) z‖ ≤ τ
+  ds2_le : ∀ μ, a ^ 3 * ‖Ds2 (S.spacing 0 : ℂ) U (D1 (S.spacing 0 : ℂ) U F) μ z‖ ≤ τ
 
-variable {e R e₁ R₁ e' R' : ℕ} {he : e ≤ S.mT} {he₁ : e₁ ≤ S.mT} {he' : e' ≤ S.mT} [NeZero R]
-  {D : DomainSeq S e he R} {𝔖 : LocalisedSetting he₁ R₁ he' R'} {W : Finset (Site S.size)}
-  {hG : G.LieInput} {a₀v ρ B₆ : ℝ} {V : Data G S} {U : GField G S.size}
-  {B : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ}
+namespace HasFormBounds
 
-/-- **`eq:background-bounds` in the unit of the setting** (Core `lem:reference-field`(ii)): on the
-cube `Q(x)` of a site `x` of `Y'`, the form `𝓗(𝔟_B)`, its first differences, its Laplacian and
-`D^*D𝓗(𝔟_B)` are at most `L³ B₆‖B‖` in the unit `a(x)`. -/
-theorem bounds_backgroundForm_unitCube (h : D.IsSupportBackgroundBase hG W a₀v V U ρ B₆)
-    (hΩ : ∀ i, 𝔖.D.Ω i ∩ 𝔖.X ⊆ D.Ω i) (hRM : 2 * S.L ≤ R₁ * S.L ^ e₁)
-    (hB : B ∈ rowPolydiscC G _ ρ) {x z : Site S.size} (hx : x ∈ 𝔖.Y) (hz : z ∈ 𝔖.D.unitCube x) :
-    (∀ μ, 𝔖.D.spacingAt x * ‖D.backgroundForm hG W V U ρ B₆ B μ z‖ ≤
-        (S.L : ℝ) ^ 3 * (B₆ * ‖B‖)) ∧
-      (∀ i, 𝔖.D.spacingAt x ^ 2 * ‖gradU (S.spacing 0 : ℂ) U.toConfig
-        (D.backgroundForm hG W V U ρ B₆ B) i z‖ ≤ (S.L : ℝ) ^ 3 * (B₆ * ‖B‖)) ∧
-      (∀ μ, 𝔖.D.spacingAt x ^ 3 * ‖Lap (S.spacing 0 : ℂ) U.toConfig
-        (D.backgroundForm hG W V U ρ B₆ B μ) z‖ ≤ (S.L : ℝ) ^ 3 * (B₆ * ‖B‖)) ∧
-      ∀ μ, 𝔖.D.spacingAt x ^ 3 * ‖Ds2 (S.spacing 0 : ℂ) U.toConfig (D1 (S.spacing 0 : ℂ) U.toConfig
-        (D.backgroundForm hG W V U ρ B₆ B)) μ z‖ ≤ (S.L : ℝ) ^ 3 * (B₆ * ‖B‖) := by
-  set F := D.backgroundForm hG W V U ρ B₆ B
-  have hF : backgroundFieldNorm (U.toConfig.cast D.size_eq_N0) (Form1.cast D.size_eq_N0 F) ≤
-      B₆ * ‖B‖ := by
-    unfold F
-    rw [cast_backgroundForm]
-    exact (h.isLandauFamilyOn_supportBackgroundField.complex _ hB).backgroundFieldNorm_le
-  have hτ := (backgroundFieldNorm_nonneg _ _).trans hF
-  have ha := 𝔖.D.spacingAt_pos x
-  have hs := 𝔖.D.spacingAt_pos z
-  have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.L_pos
-  -- the unit of the setting is at most `L` times the spacing of the large sequence
+variable {U : Config N S.size} {F : Form1 N S.size} {a a' τ τ' : ℝ} {z : Site S.size}
+
+omit [NeZero N] in
+theorem nonneg (h : HasFormBounds U F a τ z) (ha : 0 ≤ a) : 0 ≤ τ :=
+  (mul_nonneg ha (norm_nonneg _)).trans (h.norm_le 0)
+
+omit [NeZero N] in
+/-- The bounds in a smaller unit, with a larger constant. -/
+theorem mono (h : HasFormBounds U F a τ z) (ha' : 0 ≤ a') (ha : a' ≤ a) (hτ : τ ≤ τ') :
+    HasFormBounds U F a' τ' z where
+  norm_le μ := (by gcongr : _ ≤ _).trans ((h.norm_le μ).trans hτ)
+  grad_le i := (by gcongr : _ ≤ _).trans ((h.grad_le i).trans hτ)
+  lap_le μ := (by gcongr : _ ≤ _).trans ((h.lap_le μ).trans hτ)
+  ds2_le μ := (by gcongr : _ ≤ _).trans ((h.ds2_le μ).trans hτ)
+
+omit [NeZero N] in
+/-- The bounds in a unit which is larger by a factor `t ≥ 1`, at the cost of `t³`. -/
+theorem mul_unit (h : HasFormBounds U F a τ z) (ha : 0 ≤ a) {t : ℝ} (ht : 1 ≤ t) :
+    HasFormBounds U F (t * a) (t ^ 3 * τ) z := by
+  have hτ := h.nonneg ha
+  have key {k : ℕ} (hk : k ≤ 3) {y : ℝ} (hy₀ : 0 ≤ y) (hy : a ^ k * y ≤ τ) :
+      (t * a) ^ k * y ≤ t ^ 3 * τ := by
+    calc _ = t ^ k * (a ^ k * y) := by ring
+      _ ≤ t ^ 3 * τ := by gcongr
+  exact ⟨fun μ ↦ by
+      simpa using key (k := 1) (by norm_num) (norm_nonneg _) (by simpa using h.norm_le μ),
+    fun i ↦ key (by norm_num) (norm_nonneg _) (h.grad_le i),
+    fun μ ↦ key le_rfl (norm_nonneg _) (h.lap_le μ),
+    fun μ ↦ key le_rfl (norm_nonneg _) (h.ds2_le μ)⟩
+
+omit [NeZero N] in
+/-- **The gain of a finer unit** (Core `lem:layer-representative`, "The three conditions of a
+base"): each of the four bounds carries at least one power of the unit, so that in a unit which is
+smaller by a factor `t ≥ 1` the constant is smaller by this factor. -/
+theorem div_unit {t : ℝ} (h : HasFormBounds U F (t * a) (t * τ) z) (ha : 0 ≤ a) (ht : 1 ≤ t) :
+    HasFormBounds U F a τ z := by
+  have key {k : ℕ} (hk : k ≠ 0) {y : ℝ} (hy₀ : 0 ≤ y) (hy : (t * a) ^ k * y ≤ t * τ) :
+      a ^ k * y ≤ τ := by
+    refine le_of_mul_le_mul_left (le_trans ?_ hy) (zero_lt_one.trans_le ht)
+    rw [mul_pow, mul_assoc]
+    exact mul_le_mul_of_nonneg_right (le_self_pow₀ ht hk) (by positivity)
+  exact ⟨fun μ ↦ by
+      simpa using key one_ne_zero (norm_nonneg _) (by simpa using h.norm_le μ),
+    fun i ↦ key two_ne_zero (norm_nonneg _) (h.grad_le i),
+    fun μ ↦ key three_ne_zero (norm_nonneg _) (h.lap_le μ),
+    fun μ ↦ key three_ne_zero (norm_nonneg _) (h.ds2_le μ)⟩
+
+omit [NeZero N] in
+/-- `N(F; z)` is at most twice the bound of its two terms. -/
+theorem unitNorm_le (h : HasFormBounds U F a τ z) (ha : 0 < a) : unitNorm U F a z ≤ 2 * τ := by
+  have hτ := h.nonneg ha.le
+  rw [unitNorm, two_mul]
+  refine add_le_add ?_ ?_
+  · rw [← le_div_iff₀' ha]
+    exact (pi_norm_le_iff_of_nonneg (by positivity)).2 fun μ ↦ (le_div_iff₀' ha).2 (h.norm_le μ)
+  · rw [← le_div_iff₀' (pow_pos ha 2)]
+    exact (pi_norm_le_iff_of_nonneg (by positivity)).2 fun i ↦
+      (le_div_iff₀' (pow_pos ha 2)).2 (h.grad_le i)
+
+end HasFormBounds
+
+omit [NeZero N] in
+/-- The four bounds from the left side of `eq:comparison`, the sum of their left sides. -/
+theorem hasFormBounds_of_comparisonFieldSize_le {U : GField G S.size} {F : Form1 N S.size}
+    {a τ : ℝ} {z : Site S.size} (ha : 0 ≤ a) (h : comparisonFieldSize U F a z ≤ τ) :
+    HasFormBounds U.toConfig F a τ z := by
+  rw [comparisonFieldSize] at h
+  have h₁ : 0 ≤ a * ‖fun i ↦ F i z‖ := by positivity
+  have h₂ : 0 ≤ a ^ 2 * ‖fun i : Fin 4 × Fin 4 ↦
+    Dfw (S.spacing 0 : ℂ) U.toConfig i.1 (F i.2) z‖ := by positivity
+  have h₃ : 0 ≤ a ^ 3 *
+    ‖fun i ↦ Ds2 (S.spacing 0 : ℂ) U.toConfig (D1 (S.spacing 0 : ℂ) U.toConfig F) i z‖ := by
+    positivity
+  have h₄ : 0 ≤ a ^ 3 * ‖fun i ↦ Lap (S.spacing 0 : ℂ) U.toConfig (F i) z‖ := by positivity
+  exact ⟨fun μ ↦ (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun i ↦ F i z) μ) ha).trans
+      (by linarith),
+    fun i ↦ (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun i : Fin 4 × Fin 4 ↦
+      Dfw (S.spacing 0 : ℂ) U.toConfig i.1 (F i.2) z) i) (by positivity)).trans (by linarith),
+    fun μ ↦ (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun i ↦
+      Lap (S.spacing 0 : ℂ) U.toConfig (F i) z) μ) (by positivity)).trans (by linarith),
+    fun μ ↦ (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun i ↦
+      Ds2 (S.spacing 0 : ℂ) U.toConfig (D1 (S.spacing 0 : ℂ) U.toConfig F) i z) μ)
+        (by positivity)).trans (by linarith)⟩
+
+namespace LocalisedSetting
+
+variable {e₁ R₁ e' R' : ℕ} {he₁ : e₁ ≤ S.mT} {he' : e' ≤ S.mT}
+  {𝔖 : LocalisedSetting he₁ R₁ he' R'} {hG : G.LieInput} {U : GField G S.size}
+  {F : Form1 N S.size} {τ : ℝ}
+
+omit [NeZero N] in
+/-- **The bounds in the unit of the setting on the cube `Q(x)`** (Core `lem:reference-field`(ii)):
+bounds in the units of the sites of `X` hold on the cube of a site `x` of `Y'` in the unit `a(x)`,
+at the cost of `L³`, since this unit is at most `L` times that of a site of the cube. -/
+theorem hasFormBounds_unitCube {U : Config N S.size} (hRM : 2 * S.L ≤ R₁ * S.L ^ e₁)
+    (h : ∀ z ∈ 𝔖.X, HasFormBounds U F (𝔖.D.spacingAt z) τ z) {x z : Site S.size} (hx : x ∈ 𝔖.Y)
+    (hz : z ∈ 𝔖.D.unitCube x) :
+    HasFormBounds U F (𝔖.D.spacingAt x) ((S.L : ℝ) ^ 3 * τ) z := by
   have hsc : 𝔖.D.toDomSeq.sc x ≤ 𝔖.D.toDomSeq.sc z + 1 := by
     rcases Nat.eq_zero_or_pos (𝔖.D.toDomSeq.sc x) with h0 | h0
     · omega
@@ -152,56 +232,26 @@ theorem bounds_backgroundForm_unitCube (h : D.IsSupportBackgroundBase hG W a₀v
       rw [mul_assoc, ← pow_succ']; congr 2; omega
     rw [h₂] at h₁
     exact_mod_cast h₁.trans (Nat.mul_le_mul_right _ hRM)
-  have hal : 𝔖.D.spacingAt x ≤ S.L * 𝔖.D.spacingAt z :=
-    (S.spacing_monotone hsc).trans_eq (S.spacing_succ _)
-  have hzD : 𝔖.D.spacingAt z ≤ vectorBlockSpacing D.toSeqDom (z.cast D.size_eq_N0) := by
-    rw [← spacingAt_eq_vectorBlockSpacing]
-    exact S.spacing_monotone ((D.toDomSeq.mem_iff z _).1
-      (hΩ _ (mem_inter.2 ⟨𝔖.D.toDomSeq.mem_sc z, 𝔖.unitCube_subset x hx hz⟩)))
-  have heq : aC D.toSeqDom = (S.spacing 0 : ℂ) := by rw [aC, D.a0_toSeqDom]
-  -- a bound of the order `k ≤ 3` changes the unit at the cost of `L³`
-  have key {k : ℕ} (hk : k ≤ 3) {y : ℝ} (hy : 0 ≤ y)
-      (hyF : 𝔖.D.spacingAt z ^ k * y ≤ B₆ * ‖B‖) :
-      𝔖.D.spacingAt x ^ k * y ≤ (S.L : ℝ) ^ 3 * (B₆ * ‖B‖) := by
-    calc _ ≤ (S.L * 𝔖.D.spacingAt z) ^ k * y := by gcongr
-      _ = (S.L : ℝ) ^ k * (𝔖.D.spacingAt z ^ k * y) := by ring
-      _ ≤ (S.L : ℝ) ^ 3 * (B₆ * ‖B‖) := by gcongr
-  refine ⟨fun μ ↦ ?_, fun i ↦ key (by norm_num) (norm_nonneg _) ?_,
-    fun μ ↦ key le_rfl (norm_nonneg _) ?_, fun μ ↦ key le_rfl (norm_nonneg _) ?_⟩
-  · rw [← pow_one (𝔖.D.spacingAt x)]
-    refine key (by norm_num) (norm_nonneg _) ?_
-    rw [pow_one, ← Form1.cast_apply_cast D.size_eq_N0 F]
-    exact (mul_norm_le_backgroundFieldNorm hzD μ).trans hF
-  · change 𝔖.D.spacingAt z ^ 2 * ‖Dfw (S.spacing 0 : ℂ) U.toConfig i.1 (F i.2) z‖ ≤ _
-    rw [← Dfw_cast D.size_eq_N0, ← heq]
-    exact (sq_mul_norm_Dfw_le_backgroundFieldNorm hs.le hzD i.1 i.2).trans hF
-  · rw [← Lap_cast D.size_eq_N0, ← heq]
-    refine (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hs.le hzD 3) (norm_nonneg _)).trans ?_
-    refine (vectorBlockSpacing_pow_mul_norm_le_landauValueNorm 3 (fun i ↦ Lap (aC D.toSeqDom)
-      (U.toConfig.cast D.size_eq_N0) (Form1.cast D.size_eq_N0 F i)) μ _).trans ?_
-    exact_mod_cast (landauValueNorm_Lap_le_backgroundFieldNorm _ _).trans hF
-  · rw [← Ds2_D1_cast D.size_eq_N0, ← heq]
-    exact (pow_three_mul_norm_Ds2_D1_le_backgroundFieldNorm hs.le hzD μ).trans hF
+  exact ((h z (𝔖.unitCube_subset x hx hz)).mul_unit (𝔖.D.spacingAt_pos z).le
+    (by exact_mod_cast S.L_pos)).mono (𝔖.D.spacingAt_pos x).le
+      ((S.spacing_monotone hsc).trans_eq (S.spacing_succ _)) le_rfl
 
-/-- **`eq:base` for the moved minimiser** (Core `lem:reference-field`(ii), its first statement).
-Let `U` be the base of a background field on a support `W` of a sequence `D`, and `𝔖` a setting
-whose domains lie in those of `D` on `X`, in which `U` is a reference field with the constant `t`.
-For complex rows `B` in the polydisc with `512 L³√N(t + 2B₆‖B‖) ≤ 1`, the configuration
-`e^{ia₀𝓗(𝔟_B)}U` is a base over `U` with the form `𝓗(𝔟_B)` and the constant `C(t + B₆‖B‖)`, where
-`C` depends on `L`, `N` and the exponent only. -/
-theorem isBaseRep_backgroundForm (h : D.IsSupportBackgroundBase hG W a₀v V U ρ B₆)
-    (hGc : G.carrier ≤ G.complexified) (hmT : 2 ≤ S.mT) (hΩ : ∀ i, 𝔖.D.Ω i ∩ 𝔖.X ⊆ D.Ω i)
-    (hRM : 2 * S.L ≤ R₁ * S.L ^ e₁) {t βd : ℝ} (hβ₀ : 0 < (1 + βd) / 2) (hβ₁ : (1 + βd) / 2 < 1)
+/-- **`eq:base` from the bounds of the form** (Core `lem:reference-field`(ii), its first statement;
+`lem:layer-representative`, "The three conditions of a base").  Let `U` be a reference field of a
+setting with the constant `t`, and `F` a form with values in `𝔤^c` which has the four bounds with
+the constant `τ` at the sites of `X`, in their units.  If `512 L³√N(t + 2τ) ≤ 1`, then `e^{ia₀F}U`
+is a base over `U` with the form `F` and the constant `C(t + τ)`, where `C` depends on `L`, `N` and
+the exponent only. -/
+theorem _root_.CoreLean.WilsonLoop.IsReferenceField.isBaseRep_expMul
+    (hGc : G.carrier ≤ G.complexified) (hmT : 2 ≤ S.mT) (hRM : 2 * S.L ≤ R₁ * S.L ^ e₁)
+    {t βd : ℝ} (hβ₀ : 0 < (1 + βd) / 2) (hβ₁ : (1 + βd) / 2 < 1)
     (hU : IsReferenceField 𝔖 hG t (restrict 𝔖.X U)) (ht : t ≤ retainedVectorSchauderGaugeCutoff N)
-    (hB : B ∈ rowPolydiscC G _ ρ) (hB₆ : 0 ≤ B₆)
-    (hsmall : 512 * (S.L : ℝ) ^ 3 * Real.sqrt N * (t + 2 * (B₆ * ‖B‖)) ≤ 1) :
-    IsBaseRep 𝔖 hG βd (referenceBaseConst N S.L ((1 + βd) / 2) * (t + B₆ * ‖B‖))
-      ((restrict 𝔖.X U).extend 1).toConfig (D.backgroundForm hG W V U ρ B₆ B)
-      (expMul (S.spacing 0 : ℂ) (D.backgroundForm hG W V U ρ B₆ B) U.toConfig) := by
-  set F := D.backgroundForm hG W V U ρ B₆ B with hFdef
-  set τ := B₆ * ‖B‖ with hτdef
+    (hF : ∀ b ∈ bondsIn 𝔖.X, F b.1 b.2 ∈ G.lieC)
+    (h : ∀ z ∈ 𝔖.X, HasFormBounds U.toConfig F (𝔖.D.spacingAt z) τ z) (hτ : 0 ≤ τ)
+    (hsmall : 512 * (S.L : ℝ) ^ 3 * Real.sqrt N * (t + 2 * τ) ≤ 1) :
+    IsBaseRep 𝔖 hG βd (referenceBaseConst N S.L ((1 + βd) / 2) * (t + τ))
+      ((restrict 𝔖.X U).extend 1).toConfig F (expMul (S.spacing 0 : ℂ) F U.toConfig) := by
   set β := (1 + βd) / 2 with hβdef
-  have hτ : 0 ≤ τ := by positivity
   have hE : EqOnBondsIn 𝔖.X ((restrict 𝔖.X U).extend 1).toConfig U.toConfig :=
     eqOnBondsIn_toConfig_extend_restrict 𝔖.X U 1
   have hUG : IsGField G U.toConfig := fun μ x ↦ (U μ x).property
@@ -214,17 +264,10 @@ theorem isBaseRep_backgroundForm (h : D.IsSupportBackgroundBase hG W a₀v V U �
   -- the norm of the form in the unit `a(x)` on the cube `Q(x)`
   have hnorm {x y : Site S.size} (hx : x ∈ 𝔖.Y) (hy : y ∈ 𝔖.D.unitCube x) :
       unitNorm U.toConfig F (𝔖.D.spacingAt x) y ≤ (S.L : ℝ) ^ 3 * (2 * τ) := by
-    obtain ⟨h₁, h₂, -, -⟩ := h.bounds_backgroundForm_unitCube hΩ hRM hB hx hy
-    have ha := 𝔖.D.spacingAt_pos x
-    rw [unitNorm, two_mul, mul_add]
-    refine add_le_add ?_ ?_
-    · rw [← le_div_iff₀' ha]
-      exact (pi_norm_le_iff_of_nonneg (by positivity)).2 fun μ ↦ (le_div_iff₀' ha).2 (h₁ μ)
-    · rw [← le_div_iff₀' (pow_pos ha 2)]
-      exact (pi_norm_le_iff_of_nonneg (by positivity)).2 fun i ↦
-        (le_div_iff₀' (pow_pos ha 2)).2 (h₂ i)
-  refine IsBaseRep.congr ⟨.refl _ _, fun b _ ↦ h.backgroundForm_mem_lieC hB _ _, fun x hx ↦ ?_,
-    fun x hx ↦ ?_, fun x hx z hz γ hγ hd ↦ ?_⟩ hE.symm (.refl _ _)
+    refine ((hasFormBounds_unitCube hRM h hx hy).unitNorm_le (𝔖.D.spacingAt_pos x)).trans_eq ?_
+    ring
+  refine IsBaseRep.congr ⟨.refl _ _, hF, fun x hx ↦ ?_, fun x hx ↦ ?_, fun x hx z hz γ hγ hd ↦ ?_⟩
+    hE.symm (.refl _ _)
   all_goals
     have ht₀ : 0 ≤ t := (hU.unitGauge x hx).nonneg
     have ha := 𝔖.D.spacingAt_pos x
@@ -251,11 +294,11 @@ theorem isBaseRep_backgroundForm (h : D.IsSupportBackgroundBase hG W a₀v V U �
       have hbX := innerBondsIn_mono (𝔖.unitCube_subset x hx) hbμ
       have key := pow_mul_norm_current_expMul_le (t := (S.L : ℝ) ^ 2 * t) (A := F)
         (m := (S.L : ℝ) ^ 3 * (2 * τ)) hG hGc hUG (S.spacing_monotone (Nat.zero_le _) :
-          S.spacing 0 ≤ 𝔖.D.spacingAt x) (fun b _ ↦ h.backgroundForm_mem_lieC hB _ _) hbμ
+          S.spacing 0 ≤ 𝔖.D.spacingAt x)
+        (fun b hb ↦ hF b (bondsIn_mono (𝔖.unitCube_subset x hx) hb)) hbμ
         (fun ν hν y hy ↦ hnorm hx ?_) (fun ν hν y hy ↦ ?_) ?_ ?_ ?_
       · have h₁ := 𝔖.D.pow_mul_norm_current_le_of_mem_regularFields (by linarith [S.L_pos]) hreg hbX
-        have h₂ := (h.bounds_backgroundForm_unitCube hΩ hRM hB hx
-          (DomainSeq.self_mem_unitCube x)).2.2.2 μ
+        have h₂ := (hasFormBounds_unitCube hRM h hx (DomainSeq.self_mem_unitCube x)).ds2_le μ
         refine key.trans ((add_le_add (add_le_add h₁ h₂) le_rfl).trans ?_)
         rw [referenceBaseConst]
         have : 0 ≤ InteriorSchauder.CI β * ((S.L : ℝ) ^ 3 * (t + τ)) := by positivity
@@ -280,14 +323,14 @@ theorem isBaseRep_backgroundForm (h : D.IsSupportBackgroundBase hG W a₀v V U �
     exact le_trans (by gcongr) (hμ μ)
   · -- the Hölder condition, from the unit `a(x)` to the spacing `b(x)`
     have hQ (y : Site S.size) (hy : y ∈ 𝔖.D.unitCube x) :=
-      h.bounds_backgroundForm_unitCube hΩ hRM hB hx hy
+      hasFormBounds_unitCube hRM h hx hy
     have hgauge : HasUnitGaugeOn G (S.spacing 0) (𝔖.D.spacingAt x) U.toConfig (𝔖.D.unitCube x) t :=
       (hU.unitGauge x hx).congr (hE.symm.mono (𝔖.unitCube_subset x hx))
     have hsc := Nat.pow_le_pow_right S.L_pos (𝔖.sc_le x)
     have key := hgauge.sq_mul_gradIncrement_le (β := β) (τ := (S.L : ℝ) ^ 3 * τ) hmT
       (𝔖.D.toDomSeq.sc_le x) hUG (fun y hy ↦ (𝔖.D.mem_unitCube).2 hy) ht hβ₀ hβ₁ (A := F)
-      (fun μ y hy ↦ (hQ y hy).1 μ) (fun i y hy ↦ (hQ y hy).2.1 i) (fun μ y hy ↦ (hQ y hy).2.2.1 μ)
-      hγ (hd.trans hsc)
+      (fun μ y hy ↦ (hQ y hy).norm_le μ) (fun i y hy ↦ (hQ y hy).grad_le i)
+      (fun μ y hy ↦ (hQ y hy).lap_le μ) hγ (hd.trans hsc)
     have hLb : (0 : ℝ) < (S.L : ℝ) ^ 𝔖.D'.toDomSeq.sc x := by positivity
     have hr : ((d1 x z : ℝ) / S.L ^ 𝔖.D.toDomSeq.sc x) ^ β ≤
         ((d1 x z : ℝ) / S.L ^ 𝔖.D'.toDomSeq.sc x) ^ β := by
@@ -303,6 +346,63 @@ theorem isBaseRep_backgroundForm (h : D.IsSupportBackgroundBase hG W a₀v V U �
           refine mul_le_mul_of_nonneg_right ?_ (by positivity)
           rw [mul_assoc _ ((S.L : ℝ) ^ 3)]
           gcongr <;> linarith
+
+end LocalisedSetting
+
+namespace DomainSeq.IsSupportBackgroundBase
+
+variable {e R e₁ R₁ e' R' : ℕ} {he : e ≤ S.mT} {he₁ : e₁ ≤ S.mT} {he' : e' ≤ S.mT} [NeZero R]
+  {D : DomainSeq S e he R} {𝔖 : LocalisedSetting he₁ R₁ he' R'} {W : Finset (Site S.size)}
+  {hG : G.LieInput} {a₀v ρ B₆ : ℝ} {V : Data G S} {U : GField G S.size}
+  {B : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ}
+
+/-- **`eq:background-bounds` at a site**, in the unit of the layer of the site: the four bounds of
+`𝓗(𝔟_B)` with the constant `B₆‖B‖`. -/
+theorem hasFormBounds_backgroundForm (h : D.IsSupportBackgroundBase hG W a₀v V U ρ B₆)
+    (hB : B ∈ rowPolydiscC G _ ρ) (z : Site S.size) :
+    HasFormBounds U.toConfig (D.backgroundForm hG W V U ρ B₆ B) (D.spacingAt z) (B₆ * ‖B‖) z := by
+  set F := D.backgroundForm hG W V U ρ B₆ B
+  have hF : backgroundFieldNorm (U.toConfig.cast D.size_eq_N0) (Form1.cast D.size_eq_N0 F) ≤
+      B₆ * ‖B‖ := by
+    unfold F
+    rw [cast_backgroundForm]
+    exact (h.isLandauFamilyOn_supportBackgroundField.complex _ hB).backgroundFieldNorm_le
+  have hs := D.spacingAt_pos z
+  have hzD := (D.spacingAt_eq_vectorBlockSpacing z).le
+  have heq : aC D.toSeqDom = (S.spacing 0 : ℂ) := by rw [aC, D.a0_toSeqDom]
+  refine ⟨fun μ ↦ ?_, fun i ↦ ?_, fun μ ↦ ?_, fun μ ↦ ?_⟩
+  · rw [← Form1.cast_apply_cast D.size_eq_N0 F]
+    exact (mul_norm_le_backgroundFieldNorm hzD μ).trans hF
+  · change D.spacingAt z ^ 2 * ‖Dfw (S.spacing 0 : ℂ) U.toConfig i.1 (F i.2) z‖ ≤ _
+    rw [← Dfw_cast D.size_eq_N0, ← heq]
+    exact (sq_mul_norm_Dfw_le_backgroundFieldNorm hs.le hzD i.1 i.2).trans hF
+  · rw [← Lap_cast D.size_eq_N0, ← heq]
+    refine (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hs.le hzD 3) (norm_nonneg _)).trans ?_
+    refine (vectorBlockSpacing_pow_mul_norm_le_landauValueNorm 3 (fun i ↦ Lap (aC D.toSeqDom)
+      (U.toConfig.cast D.size_eq_N0) (Form1.cast D.size_eq_N0 F i)) μ _).trans ?_
+    exact_mod_cast (landauValueNorm_Lap_le_backgroundFieldNorm _ _).trans hF
+  · rw [← Ds2_D1_cast D.size_eq_N0, ← heq]
+    exact (pow_three_mul_norm_Ds2_D1_le_backgroundFieldNorm hs.le hzD μ).trans hF
+
+/-- **`eq:base` for the moved minimiser** (Core `lem:reference-field`(ii), its first statement).
+Let `U` be the base of a background field on a support `W` of a sequence `D`, and `𝔖` a setting
+whose domains lie in those of `D` on `X`, in which `U` is a reference field with the constant `t`.
+For complex rows `B` in the polydisc with `512 L³√N(t + 2B₆‖B‖) ≤ 1`, the configuration
+`e^{ia₀𝓗(𝔟_B)}U` is a base over `U` with the form `𝓗(𝔟_B)` and the constant `C(t + B₆‖B‖)`, where
+`C` depends on `L`, `N` and the exponent only. -/
+theorem isBaseRep_backgroundForm (h : D.IsSupportBackgroundBase hG W a₀v V U ρ B₆)
+    (hGc : G.carrier ≤ G.complexified) (hmT : 2 ≤ S.mT) (hΩ : ∀ i, 𝔖.D.Ω i ∩ 𝔖.X ⊆ D.Ω i)
+    (hRM : 2 * S.L ≤ R₁ * S.L ^ e₁) {t βd : ℝ} (hβ₀ : 0 < (1 + βd) / 2) (hβ₁ : (1 + βd) / 2 < 1)
+    (hU : IsReferenceField 𝔖 hG t (restrict 𝔖.X U)) (ht : t ≤ retainedVectorSchauderGaugeCutoff N)
+    (hB : B ∈ rowPolydiscC G _ ρ) (hB₆ : 0 ≤ B₆)
+    (hsmall : 512 * (S.L : ℝ) ^ 3 * Real.sqrt N * (t + 2 * (B₆ * ‖B‖)) ≤ 1) :
+    IsBaseRep 𝔖 hG βd (referenceBaseConst N S.L ((1 + βd) / 2) * (t + B₆ * ‖B‖))
+      ((restrict 𝔖.X U).extend 1).toConfig (D.backgroundForm hG W V U ρ B₆ B)
+      (expMul (S.spacing 0 : ℂ) (D.backgroundForm hG W V U ρ B₆ B) U.toConfig) := by
+  exact hU.isBaseRep_expMul hGc hmT hRM hβ₀ hβ₁ ht (fun b _ ↦ h.backgroundForm_mem_lieC hB _ _)
+    (fun z hz ↦ (h.hasFormBounds_backgroundForm hB z).mono (𝔖.D.spacingAt_pos z).le
+      (S.spacing_monotone ((D.toDomSeq.mem_iff z _).1
+        (hΩ _ (mem_inter.2 ⟨𝔖.D.toDomSeq.mem_sc z, hz⟩)))) le_rfl) (by positivity) hsmall
 
 end DomainSeq.IsSupportBackgroundBase
 
