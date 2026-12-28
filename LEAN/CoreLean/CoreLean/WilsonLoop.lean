@@ -2557,6 +2557,7 @@ public import CoreLean.WilsonLoop.Core.ThirdLinkIdentity
 public import CoreLean.WilsonLoop.Core.ThirdLinkLayers
 public import CoreLean.WilsonLoop.Core.ThirdLinkMove
 public import CoreLean.WilsonLoop.Core.ThirdPair
+public import CoreLean.WilsonLoop.Core.ThirdPairForm
 public import CoreLean.WilsonLoop.Core.ThirdPairLabel
 public import CoreLean.WilsonLoop.Core.TopAnalyticVertices
 public import CoreLean.WilsonLoop.Core.TopAverageLog

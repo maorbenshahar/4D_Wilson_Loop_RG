@@ -863,6 +863,15 @@ theorem componentAttachments : True := by
   have _ := @IsUnitBoundAt.isUnitFunctionAt
   have _ := @isUnitBoundAt_one_of_isUnitFunctionAt
   have _ := @IsUnitBoundAt.add
+  -- The fields T°, A_R, T'' and A'' of prop:third-pair(iii) near one site.
+  have _ := @IsBoxFrame.of_le_unit
+  have _ := @IsBoxFrame.isUnitBoundAt_form_one
+  have _ := @IsBoxFrame.isUnitBoundAt_frameForm_one
+  have _ := @ThirdPairData.isUnitBoundAt_gaugeForm
+  have _ := @ThirdPairData.norm_transition_sub_one_le
+  have _ := @ThirdPairData.exists_isUnitBoundAt_fieldForm
+  have _ := @ThirdPairData.isUnitBoundAt_form
+  have _ := @hs_plaq_sub_one_le_of_eq_expU
   -- The transformation k₂ next to 𝒲₂, and the suppositions of the lemma at the trivial pair.
   have _ := @Label.AreSmallOld.secondGauge_eq_secondFrameGauge
   have _ := @Label.exists_isCutSourceData_isSourceFrame_one
