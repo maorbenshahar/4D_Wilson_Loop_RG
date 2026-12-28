@@ -1956,6 +1956,7 @@ public import CoreLean.WilsonLoop.Core.ReferenceBaseForm
 public import CoreLean.WilsonLoop.Core.ReferenceBondStencil
 public import CoreLean.WilsonLoop.Core.ReferenceField
 public import CoreLean.WilsonLoop.Core.ReferenceFieldLemmas
+public import CoreLean.WilsonLoop.Core.ReferenceGauge
 public import CoreLean.WilsonLoop.Core.RegOnCube
 public import CoreLean.WilsonLoop.Core.RegionBounds
 public import CoreLean.WilsonLoop.Core.RegionBoxBonds
