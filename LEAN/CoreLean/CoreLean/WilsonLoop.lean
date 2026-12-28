@@ -65,6 +65,7 @@ public import CoreLean.WilsonLoop.Core.AveragePlaquetteEnergy
 public import CoreLean.WilsonLoop.Core.AveragePlaquettes
 public import CoreLean.WilsonLoop.Core.AverageRowContinuity
 public import CoreLean.WilsonLoop.Core.AverageStencil
+public import CoreLean.WilsonLoop.Core.AverageTranslates
 public import CoreLean.WilsonLoop.Core.AverageTranslation
 public import CoreLean.WilsonLoop.Core.AveragedData
 public import CoreLean.WilsonLoop.Core.AveragedPlaquettes

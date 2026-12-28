@@ -709,6 +709,9 @@ theorem componentAttachments : True := by
   have _ := @MultiscaleAverages.liftCurlDefect_gauge_apply
   -- The lift estimate of the lemma, one scale: ‖D_X𝓛 - 𝓛₂D_{M(X)}‖ ≤ Crt/R².
   have _ := @MultiscaleAverages.exists_norm_liftCurlDefect_le_of_isNearConstantOn
+  -- The averages of a slowly varying field e^{iX} through all levels, and their increments.
+  have _ := @MultiscaleAverages.exists_levelLog_bounds
+  have _ := @MultiscaleAverages.norm_levelLog_add_unit_sub_le
   trivial
 
 end CoreLean.WilsonLoop

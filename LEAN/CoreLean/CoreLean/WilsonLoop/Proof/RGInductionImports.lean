@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.AverageChainRule
+public import CoreLean.WilsonLoop.Core.AverageTranslates
 public import CoreLean.WilsonLoop.Core.AxialTransformUnique
 public import CoreLean.WilsonLoop.Core.BasePlaquettes
 public import CoreLean.WilsonLoop.Core.BodyCentreReference
