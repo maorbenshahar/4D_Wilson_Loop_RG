@@ -146,14 +146,14 @@ theorem polarisation_single_eq_of_comp_zoneField
     {F : (Fin 4 × Site n → GaugeGroup.LieSpace hG) → ℂ}
     (hF : ∀ᶠ B in 𝓝 0, F B = Φ (zoneField S Q hj hn B))
     {T : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ}
-    (hT : ∀ B₁ B₂, iteratedFDeriv ℂ 2 Φ 0 ![B₁, B₂] = ∑ b, ∑ b', T b b' * Matrix.trace
-      ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ)))
+    (hT : HasTraceCoefficients (fun B₁ B₂ ↦ iteratedFDeriv ℂ 2 Φ 0 ![B₁, B₂]) T)
     (b b' : Fin 4 × Site n) (X Y : GaugeGroup.LieSpace hG) :
     polarisation F (Pi.single b X) (Pi.single b' Y) =
       T (levelBondEquiv S Q hj hn b) (levelBondEquiv S Q hj hn b') *
         ((N * inner ℝ X Y : ℝ) : ℂ) := by
   classical
   have key := polarisation_eq_iteratedFDeriv_of_eventuallyEq_comp (F := F) (zoneField S Q hj hn) hΦ
+  dsimp only [HasTraceCoefficients] at hT
   rw [key (hF.mono fun _ hB ↦ hB), hT, zoneField_single, zoneField_single,
     sum_sum_mul_trace_single, GaugeGroup.LieSpace.coe_toLieC, GaugeGroup.LieSpace.coe_toLieC,
     GaugeGroup.LieSpace.trace_val_mul_val]
@@ -166,8 +166,7 @@ theorem polarisationCoeff_eq_of_comp_zoneField [Nontrivial (GaugeGroup.LieSpace 
     {F : (Fin 4 × Site n → GaugeGroup.LieSpace hG) → ℂ}
     (hF : ∀ᶠ B in 𝓝 0, F B = Φ (zoneField S Q hj hn B))
     {T : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ}
-    (hT : ∀ B₁ B₂, iteratedFDeriv ℂ 2 Φ 0 ![B₁, B₂] = ∑ b, ∑ b', T b b' * Matrix.trace
-      ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ)))
+    (hT : HasTraceCoefficients (fun B₁ B₂ ↦ iteratedFDeriv ℂ 2 Φ 0 ![B₁, B₂]) T)
     (b b' : Fin 4 × Site n) :
     polarisationCoeff F b b' =
       N * T (levelBondEquiv S Q hj hn b) (levelBondEquiv S Q hj hn b') :=
@@ -320,8 +319,7 @@ theorem polarisation_single_eq {S : SeqDom} {hG : G.LieInput} {Q : PairSetting h
     (hn : nn (hS S) S.mT S.k j = n) {F : (Fin 4 × Site n → GaugeGroup.LieSpace hG) → ℂ}
     (hF : ∀ᶠ B in 𝓝 0, F B = partialPhi S c E D (zoneField S Q hj hn B))
     {T : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ}
-    (hT : ∀ B₁ B₂, partialForm S c E D B₁ B₂ = ∑ b, ∑ b', T b b' * Matrix.trace
-      ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ)))
+    (hT : HasTraceCoefficients (partialForm S c E D) T)
     (b b' : Fin 4 × Site n) (X Y : GaugeGroup.LieSpace hG) :
     polarisation F (Pi.single b X) (Pi.single b' Y) =
       T (levelBondEquiv S Q hj hn b) (levelBondEquiv S Q hj hn b') *
@@ -338,8 +336,7 @@ theorem polarisationCoeff_eq {S : SeqDom} {hG : G.LieInput} {Q : PairSetting hG 
     (hn : nn (hS S) S.mT S.k j = n) {F : (Fin 4 × Site n → GaugeGroup.LieSpace hG) → ℂ}
     (hF : ∀ᶠ B in 𝓝 0, F B = partialPhi S c E D (zoneField S Q hj hn B))
     {T : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ}
-    (hT : ∀ B₁ B₂, partialForm S c E D B₁ B₂ = ∑ b, ∑ b', T b b' * Matrix.trace
-      ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ)))
+    (hT : HasTraceCoefficients (partialForm S c E D) T)
     (b b' : Fin 4 × Site n) :
     polarisationCoeff F b b' =
       N * T (levelBondEquiv S Q hj hn b) (levelBondEquiv S Q hj hn b') :=

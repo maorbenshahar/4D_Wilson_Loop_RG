@@ -104,6 +104,14 @@ def partialForm (c : ZoneChart S Q univ j hj) (E : TermFamily (N := N) S)
     (B₁ B₂ : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG) : ℂ :=
   iteratedFDeriv ℂ 2 (partialPhi S c E D) 0 ![B₁, B₂]
 
+/-- The trace representation of a form on matrix-valued fields (Core
+`def:polarisation`(ii), `lem:cell-energy`). Each ordered pair of bonds contributes the
+trace of the product of its two entries, multiplied by its scalar coefficient. -/
+def HasTraceCoefficients {ι : Type*} [Fintype ι] {V : Submodule ℂ (Matrix (Fin N) (Fin N) ℂ)}
+    (F : (ι → V) → (ι → V) → ℂ) (T : ι → ι → ℂ) : Prop :=
+  ∀ B₁ B₂, F B₁ B₂ = ∑ b, ∑ b', T b b' * Matrix.trace
+    ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ))
+
 /-- With all the domains of a point, the sum is the function `Φ` of `def:polarisation`. -/
 theorem partialPhi_polDomains (c : ZoneChart S Q univ j hj) (E : TermFamily (N := N) S) :
     partialPhi S c E (fun y ↦ polDomains S hj (levelPoint S j y)) = polPhi S c E :=
@@ -406,9 +414,7 @@ theorem HasNearBounds.exists_wardCoefficients {hG : G.LieInput} {Q : PairSetting
     (h : HasNearBounds c E r A κ δ) (hGc : IsClosed G.mats) (hsimple : SimpleLie hG)
     (hD : ∀ y, D y ⊆ polDomains S hj (levelPoint S j y)) :
     ∃ P : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ,
-      (∀ B₁ B₂, partialForm S c E D B₁ B₂ =
-        ∑ b, ∑ b', P b b' *
-          trace ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ))) ∧
+      HasTraceCoefficients (partialForm S c E D) P ∧
       (∀ (lam : Site (SequenceAverages.N0 (zoneT S Q univ j hj)) → ℂ) b',
         ∑ b, P b b' * (lam (bondPlus _ b) - lam (bondMinus _ b)) = 0) ∧
       ∀ b b', P b b' = P b' b := by
@@ -450,9 +456,7 @@ theorem HasNearBounds.exists_isDecayingCoeff (hG : G.LieInput) (hGc : IsClosed G
       ∀ {p : Site (nn (hS S) S.mT S.k j)},
         (∀ y ∈ Y, dist (levelPoint S j y) (levelPoint S j p) / sp S.L S.k j ≤ (S.L : ℝ) ^ S.mM) →
       ∃ P : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ,
-        (∀ B₁ B₂, partialForm S c E D B₁ B₂ =
-          ∑ b, ∑ b', P b b' *
-            trace ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ))) ∧
+        HasTraceCoefficients (partialForm S c E D) P ∧
         IsDecayingCoeff P p (C * Y.card * A) ρ := by
   classical
   obtain ⟨-, X₀, hX₀, Y₀, hY₀, hXY⟩ := id hsimple
@@ -472,7 +476,7 @@ theorem HasNearBounds.exists_isDecayingCoeff (hG : G.LieInput) (hGc : IsClosed G
   · have hdec := h.norm_partialForm_single_le hD hκ hρ hρδ hρM hY hp b b'
       ⟨T, hT⟩ ⟨Tᴴ, hstar _ hT⟩
     have hn : ‖(⟨Tᴴ, hstar _ hT⟩ : G.lieCSubmodule hG)‖ = ‖T‖ := l2_opNorm_conjTranspose T
-    rw [hPL, sum_sum_mul_trace_single, norm_mul, hn,
+    rw [hPL _ _, sum_sum_mul_trace_single, norm_mul, hn,
       show ‖(⟨T, hT⟩ : G.lieCSubmodule hG)‖ = ‖T‖ from rfl] at hdec
     generalize (2 : ℝ) ^ (6 * 2 ^ 10) = z at hdec ⊢
     refine ((le_div_iff₀ htrn).2 hdec).trans_eq ?_

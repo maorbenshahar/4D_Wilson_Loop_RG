@@ -120,8 +120,7 @@ theorem RegularFamily.IsRegular.exists_norm_pairMoment_partialKernel_le [Compact
       {P₀ : DerivedConstants hG C.L} {r : ℝ} {hr : G.IsLogRadius r} {L : ℕ}
       {K : MinimiserConstants G r L} {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R]
       {E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)} {α₀ α₁ E₀ κ : ℝ},
-      P₀.Good → P.setting.consts.SameNumbers P₀ → 28 ≤ C.L → K.IsMinimalOrbit hr hG →
-      K.Fits (DomainSeq.torus C.toScales e he R (j + 1) hj) → 27 ≤ R → C.L ≤ C.L ^ e →
+      IsCellTorus P P₀ K hr he R hj →
       0 < α₀ → 0 < α₁ →
       E.IsRegular G (fun X ↦ pairSpace P (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀) E₀ κ →
       ∀ {c : ZoneChart C.seqDom P.setting.pair univ (j + 1) hj} {r₁ A κ₁ δ : ℝ},
@@ -137,10 +136,9 @@ theorem RegularFamily.IsRegular.exists_norm_pairMoment_partialKernel_le [Compact
       ∀ a : (C.pi (j + 1) hj).Idx,
         ∃ T : LBond (zoneT C.seqDom P.setting.pair univ (j + 1) hj) →
             LBond (zoneT C.seqDom P.setting.pair univ (j + 1) hj) → ℂ,
-          (∀ B₁ B₂, partialForm C.seqDom c E.toTermFamily (C.cellDomains hj
-              (siteBox ((C.pi (j + 1) hj).centre a) C.halfRadius) ((C.pi (j + 1) hj).sites a))
-                B₁ B₂ = ∑ b, ∑ b', T b b' * Matrix.trace
-              ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ))) ∧
+          HasTraceCoefficients (partialForm C.seqDom c E.toTermFamily
+            (C.cellDomains hj
+              (siteBox ((C.pi (j + 1) hj).centre a) C.halfRadius) ((C.pi (j + 1) hj).sites a))) T ∧
           IsCellKernel (partialKernel T (C.cellPoint hj a)) (C_G * (C.M : ℝ) ^ 4 * A) ρ ∧
           ∀ μ κ' ν l, ‖pairMoment (partialKernel T (C.cellPoint hj a)) μ κ' ν l‖ ≤
             (C.M : ℝ) ^ 4 * (η + N * kernelDecayConst ρ *
@@ -151,7 +149,7 @@ theorem RegularFamily.IsRegular.exists_norm_pairMoment_partialKernel_le [Compact
   obtain ⟨C_G, hC_G, hcoeff⟩ :=
     HasNearBounds.exists_isDecayingCoeff hG G.isClosed_mats (hsimple.simpleLie hG)
   refine ⟨C_G, hC_G, ?_⟩
-  intro C j hj P P₀ r hr L K e he R _ E α₀ α₁ E₀ κ hP₀ hP hL H hK hR hLe hα₀ hα₁ hE c r₁ A κ₁ δ hN
+  intro C j hj P P₀ r hr L K e he R _ E α₀ α₁ E₀ κ h𝕋 hα₀ hα₁ hE c r₁ A κ₁ δ hN
     hκ₁ ρ hρ hρδ hρM hF η hη a
   have hD := CubeSystem.cellDomains_subset (hj := hj)
     (siteBox ((C.pi (j + 1) hj).centre a) C.halfRadius) ((C.pi (j + 1) hj).sites a)
@@ -162,7 +160,7 @@ theorem RegularFamily.IsRegular.exists_norm_pairMoment_partialKernel_le [Compact
   rw [CubeSystem.card_cellPoints, Nat.cast_pow] at hdec
   have hA := hN.nonneg
   have hKer : IsCellKernel (partialKernel T (C.cellPoint hj a)) _ ρ :=
-    hE.isCellKernel_partialKernel hsimple hP₀ hP hL H hK hR hLe hα₀ hα₁ hN a hT
+    hE.isCellKernel_partialKernel hsimple h𝕋 hα₀ hα₁ hN a hT
     (by positivity) hρ.le hdec
   refine ⟨T, hT, hKer, fun μ κ' ν l ↦ ?_⟩
   have hn := (C.toScales.cellNum_eq_nn hj).symm
@@ -173,11 +171,12 @@ theorem RegularFamily.IsRegular.exists_norm_pairMoment_partialKernel_le [Compact
       expMoment 4 2 (ρ / 2))) (fun μ ν κ' l ↦ ?_) μ κ' ν l
   · rwa [show ((nn (hS C.seqDom) C.seqDom.mT C.seqDom.k (j + 1) : ℕ) : ℝ) = C.cellNum (j + 1) from
       congrArg _ hn] at key
-  have h₁ := hE.norm_polarisationPairMoment_cellTotal_le hP₀ hP hL H hK hR hLe hα₀ hα₁ hN hκ₁ hρ hρδ
+  have h₁ := hE.norm_polarisationPairMoment_cellTotal_le h𝕋 hα₀ hα₁ hN hκ₁ hρ hρδ
     hρM hF a μ ν κ' l
   rw [← hN.sum_partialKernel_eq (F := E.cellTotal (C.spacing 0 : ℂ) hG
     (torusMovedMinimiser hr hG C.toScales e he R K.a₀v K.a₁v j hj) a) hD hn
-    (hE.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi hP₀ hP hL H hK hR hLe c hα₀ hα₁ _ _)
+    (hE.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi
+      h𝕋.good h𝕋.same h𝕋.le_L h𝕋.orbit h𝕋.fits h𝕋.le_R h𝕋.le_pow c hα₀ hα₁ _ _)
     hT (C.cellPoint hj a), norm_mul, Complex.norm_natCast] at h₁
   refine (le_mul_of_one_le_left (norm_nonneg _) (Nat.one_le_cast.2 (NeZero.pos N))).trans
     (h₁.trans ?_)
