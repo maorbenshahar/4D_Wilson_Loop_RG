@@ -1,9 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LayerBase
-public import CoreLean.WilsonLoop.Core.ReferenceBaseForm
 public import CoreLean.WilsonLoop.Core.ReferenceBases
-public import CoreLean.WilsonLoop.Core.ReferenceGauge
 public import CoreLean.WilsonLoop.Core.RegularRepresentative
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
 
@@ -449,19 +447,9 @@ theorem coreAttachments : True := by
   -- A background regular in the layers gives the base on cutting its sequence
   -- at the order of the operation, in particular for data with a history (lem:layer-base).
   have _ := @Label.AreSmallOld.layer_base_of_history
-  -- lem:reference-field(ii), first statement: the moved minimiser `e^{ia₀𝓗(𝔟_B)}U` satisfies
-  -- `eq:base` over the minimiser `U`, for complex rows `B`.
-  have _ := @DomainSeq.IsSupportBackgroundBase.isBaseRep_backgroundForm
-  -- At real rows the moved minimiser is, up to a transformation which is `1` on `𝐁'`, the minimal
-  -- configuration of the localised sequence for its own averages.
-  have _ := @DomainSeq.IsSupportBackgroundBase.exists_gauge_moveGauge_eq_axialMinimiser
-  have _ := @DomainSeq.MinimiserUniquenessHyp.restrict_gauge_centreGauge
-  have _ := @DomainSeq.averages_gauge_apply_of_mem_layerBonds
-  -- With the small transformation `g₀(x) = w_B(x)⁻¹w_B(x')` it is the localised minimiser at its
-  -- averages.
-  have _ := @DomainSeq.IsSupportBackgroundBase.exists_eq_gauge_axialMinimiser_averages
-  have _ := @DomainSeq.IsRegularCentre.eqOnBondsIn_gauge_minimiserAt
-  have _ := @DomainSeq.IsSupportBackgroundBase.exists_centreGauge_near
+  -- lem:reference-field(ii): the moved minimisers `e^{ia₀𝓗(𝔟_B)}U` are bases, the input
+  -- `HasReferenceBases` of the two lemmas above.
+  have _ := @MinimiserConstants.exists_hasReferenceBases
   -- prop:chain-identities: the hypotheses (H1)-(H3), under which the members are minimal
   -- configurations of their data, and part (iii): off `Λ_𝒳` the averages `𝖵^Λ_𝒴` of `U_{n,Λ}` are
   -- the data `𝖵^c`, so that `B_1` vanishes there

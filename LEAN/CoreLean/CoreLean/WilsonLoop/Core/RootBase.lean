@@ -10,8 +10,8 @@ public import CoreLean.WilsonLoop.Core.RootBaseField
 
 ## Main definitions and statements
 
-* `MinimiserConstants.HasReferenceBases` isolates the missing complex part of Core
-  `lem:reference-field`(ii), uniformly over supports and refinements.
+* `MinimiserConstants.HasReferenceBases` is Core `lem:reference-field`(ii), uniformly over
+  supports and refinements; `MinimiserConstants.exists_hasReferenceBases` proves it.
 * `Label.AreSmallOld.root_base` deduces the three clauses and both whole-domain estimates
   of `lem:root-base` from the reference field and box theorems.
 
@@ -40,7 +40,8 @@ open RetainedVariational SequenceIndex SupportField
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
-/-- The outstanding analytic input of Core `lem:reference-field`(ii) for the chain.
+/-- The analytic input of Core `lem:reference-field`(ii) for the chain, which
+`MinimiserConstants.exists_hasReferenceBases` proves.
 At the mean axial minimiser, the moved field on **one** refinement satisfies `eq:base`
 and is a small holomorphic gauge transform of the local minimiser at its averages.
 Here we use the range `C'_Q ε ≤ 1/8` of `lem:root-base`, so `HasBaseGauges` includes
