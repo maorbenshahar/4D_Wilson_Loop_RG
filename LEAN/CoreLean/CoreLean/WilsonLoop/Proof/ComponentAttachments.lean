@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LabelTermSets
+public import CoreLean.WilsonLoop.Core.LeftBehindAssembly
 public import CoreLean.WilsonLoop.Core.PieceChain
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
@@ -425,6 +426,11 @@ theorem componentAttachments : True := by
   have _ := @TermAction.termSites_subset_readingSet.{0}
   have _ := @TermAction.enlarge_cubeOf_subset_readingSet.{0}
   have _ := @TermAction.isConn_termDomain.{0}
+  -- the terms which the components leave behind, assembled from the values of the terms, add up to
+  -- the difference of the exponents (def:left-behind, prop:r-local-terms(i))
+  have _ := @Label.AreSmallOld.disjoint_bodyCubes
+  have _ := @Label.LeftBehindValues.lumped.{0}
+  have _ := @Label.LeftBehindValues.IsAtNewBackground.sum_term.{0}
   -- the fields with parameters vanish off the cubes on which they are formed (def:chain-fields)
   have _ := @DomainSeq.paramCubeField_apply_eq_zero
   have _ := @DomainSeq.paramCubeSourceField_apply_eq_zero
