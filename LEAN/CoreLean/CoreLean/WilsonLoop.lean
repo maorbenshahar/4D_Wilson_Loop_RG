@@ -269,6 +269,7 @@ public import CoreLean.WilsonLoop.Core.BoundaryFieldThird
 public import CoreLean.WilsonLoop.Core.BoundaryGeometry
 public import CoreLean.WilsonLoop.Core.BoundaryIdentity
 public import CoreLean.WilsonLoop.Core.BoundaryInvariance
+public import CoreLean.WilsonLoop.Core.BoundaryLayerCutoff
 public import CoreLean.WilsonLoop.Core.BoundaryMembership
 public import CoreLean.WilsonLoop.Core.BoundaryMove
 public import CoreLean.WilsonLoop.Core.BoundaryMoveFn

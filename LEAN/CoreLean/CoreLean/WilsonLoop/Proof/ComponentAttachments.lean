@@ -866,6 +866,11 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.isSourceMajorant_thirdSetting
   -- lem:kept-anchors(ii), the bound: ‖k₁(y)^{±1} − 1‖ ≤ K_a 𝔫₁(y).
   have _ := @Label.AreSmallOld.anchorBound_thirdGauge
+  -- The cut-offs χ_i of def:chain-entries with their second differences, and the number C_χ of
+  -- the proof of lem:kept-anchors(i).
+  have _ := @exists_isLayerCutoff
+  have _ := @IsLayerCutoff.isBoundaryCutoff
+  have _ := @LocalisedSetting.unit_scaleForm_le
   trivial
 
 end CoreLean.WilsonLoop
