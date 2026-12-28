@@ -200,6 +200,7 @@ public import CoreLean.WilsonLoop.Core.BodyChainReal
 public import CoreLean.WilsonLoop.Core.BodyChainTrivial
 public import CoreLean.WilsonLoop.Core.BodyConfigMove
 public import CoreLean.WilsonLoop.Core.BodyConfigRows
+public import CoreLean.WilsonLoop.Core.BodyConfigsAtRealPair
 public import CoreLean.WilsonLoop.Core.BodyDataNear
 public import CoreLean.WilsonLoop.Core.BodyDataRegular
 public import CoreLean.WilsonLoop.Core.BodyDataSecondArgument
