@@ -271,6 +271,7 @@ public import CoreLean.WilsonLoop.Core.BoundarySupport
 public import CoreLean.WilsonLoop.Core.BoundaryTransport
 public import CoreLean.WilsonLoop.Core.BoundaryTransportField
 public import CoreLean.WilsonLoop.Core.BoundaryTransportLie
+public import CoreLean.WilsonLoop.Core.BoundaryWeight
 public import CoreLean.WilsonLoop.Core.BoundedFieldAdjoint
 public import CoreLean.WilsonLoop.Core.BoundedFieldBilinear
 public import CoreLean.WilsonLoop.Core.BoundedFieldCoefficients
@@ -1966,6 +1967,7 @@ public import CoreLean.WilsonLoop.Core.RegionIndicatorComponents
 public import CoreLean.WilsonLoop.Core.RegionStationaryTest
 public import CoreLean.WilsonLoop.Core.RegionsOfCubes
 public import CoreLean.WilsonLoop.Core.RegularAveragesUniform
+public import CoreLean.WilsonLoop.Core.RegularBoundaryAction
 public import CoreLean.WilsonLoop.Core.RegularCellSum
 public import CoreLean.WilsonLoop.Core.RegularCentre
 public import CoreLean.WilsonLoop.Core.RegularDataBridge
