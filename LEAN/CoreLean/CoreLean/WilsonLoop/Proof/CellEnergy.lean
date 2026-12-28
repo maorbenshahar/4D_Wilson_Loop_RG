@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ActionFamily
 public import CoreLean.WilsonLoop.Core.CellEnergy
 public import CoreLean.WilsonLoop.Core.CellMoments
+public import CoreLean.WilsonLoop.Core.ChartTangent
 public import CoreLean.WilsonLoop.Core.CutAffineField
 public import CoreLean.WilsonLoop.Core.FamilyNearBounds
 public import CoreLean.WilsonLoop.Core.FluctuationField
@@ -98,7 +99,9 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   of the background triple.  Here the difference is, up to a gradient, the field `𝔊∂^*∂(χL^{F̂})` of
   the fluctuation covariance at the trivial pair (`pairForm1_dStarD_fluctuation`,
   `Core/FluctuationResponse.lean`), and Core `prop:divergence-operators` (iv) bounds it
-  (`exists_fluctuationField`, `Core/FluctuationField.lean`).
+  (`exists_fluctuationField`, `Core/FluctuationField.lean`).  The derivative of the minimal
+  configurations at the averages of `χL^{F̂}` is `χL^{F̂} − 𝔊∂^*∂(χL^{F̂})`, up to a gradient
+  (`DomainSeq.exists_fderiv_zoneHK_zoneField_eq`, `Core/ChartTangent.lean`).
 
 ## References
 
@@ -204,6 +207,7 @@ theorem exists_norm_cellEnergy_le [ConnectedSpace G.carrier] (hsimple : G.IsSimp
   have _ := @exists_norm_bondDivergence_bondCurvature_cutAffineField_le.{0}
   -- the step "The fine field"
   have _ := @exists_fluctuationField
+  have _ := @DomainSeq.exists_fderiv_zoneHK_zoneField_eq
   sorry
 
 end WilsonLoop
