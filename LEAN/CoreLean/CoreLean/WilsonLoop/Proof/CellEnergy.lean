@@ -18,6 +18,7 @@ public import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 public import CoreLean.WilsonLoop.Core.RegularValues
 public import CoreLean.WilsonLoop.Core.SmoothPair
 public import CoreLean.WilsonLoop.Core.TwoPointMoments
+public import CoreLean.WilsonLoop.Core.UnitFieldBounds
 public import CoreLean.WilsonLoop.Proof.CellKernel
 public import CoreLean.WilsonLoop.Proof.FamilyCoefficientBound
 public import CoreLean.WilsonLoop.Proof.FamilyMoments
@@ -120,6 +121,8 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   the gradients, and Cauchy's estimate bounds it (`Core/FieldTermDerivatives.lean`).  So `𝔈_□(F̂)`
   and the polarisation of the part of the cell are the values of one bilinear form `fieldForm` at
   `L^{F̂}` and at the derivative of the minimal configurations (`Core/FieldForm.lean`).
+  The numbers of `eq:shift-domain` of a field with values in `𝔤` follow from bounds in the units of
+  the lattice (`DomainSeq.xNorm_lieLift_le`, `Core/UnitFieldBounds.lean`).
 
 ## References
 
@@ -230,6 +233,9 @@ theorem exists_norm_cellEnergy_le [ConnectedSpace G.carrier] (hsimple : G.IsSimp
   have _ := @HasFieldBounds.partialForm_eq_fieldForm
   have _ := @HasFieldBounds.fieldForm_add_gradient
   have _ := @HasFieldBounds.norm_fieldForm_sub_le
+  have _ := @DomainSeq.xNorm_lieLift_le
+  have _ := @HasUnitBounds.of_weight.{0}
+  have _ := @norm_sub_le_d1_mul.{0}
   sorry
 
 end WilsonLoop

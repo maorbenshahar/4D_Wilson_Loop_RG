@@ -2600,6 +2600,7 @@ public import CoreLean.WilsonLoop.Core.UnitCovarianceBridge
 public import CoreLean.WilsonLoop.Core.UnitDataDilation
 public import CoreLean.WilsonLoop.Core.UnitDataTranslate
 public import CoreLean.WilsonLoop.Core.UnitDataTranslation
+public import CoreLean.WilsonLoop.Core.UnitFieldBounds
 public import CoreLean.WilsonLoop.Core.UnitFluctDilation
 public import CoreLean.WilsonLoop.Core.UnitFluctIntegral
 public import CoreLean.WilsonLoop.Core.UnitFluctIntegralBound
