@@ -716,6 +716,8 @@ theorem componentAttachments : True := by
   have _ := @MultiscaleAverages.exists_sumNorm_stepLift_le
   -- The sum over the scales: Σ‖D_U I C‖ ≤ K L^{4J} (L^J a)⁻¹ Σ‖C‖.
   have _ := @MultiscaleAverages.exists_sumNorm_D1_compLift_le
+  -- The size of the lift of the current of a slowly varying field: R³‖I_c^TJ(e^{iX})‖ ≤ Cr.
+  have _ := @exists_norm_bondLiftAdjoint_current_le
   trivial
 
 end CoreLean.WilsonLoop

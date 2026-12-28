@@ -20,6 +20,7 @@ public import CoreLean.WilsonLoop.Core.BodySecondField
 public import CoreLean.WilsonLoop.Core.BodyThirdFrame
 public import CoreLean.WilsonLoop.Core.BondAverageBounds
 public import CoreLean.WilsonLoop.Core.BondLiftCovariance
+public import CoreLean.WilsonLoop.Core.BondLiftCurrentSize
 public import CoreLean.WilsonLoop.Core.BoundaryFieldDecay
 public import CoreLean.WilsonLoop.Core.BoundaryFieldFirst
 public import CoreLean.WilsonLoop.Core.BoxActionCritical
