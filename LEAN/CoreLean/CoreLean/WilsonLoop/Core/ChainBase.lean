@@ -98,14 +98,17 @@ theorem IsChainBaseAt.arguments (h : 𝔖.IsChainBaseAt hr hG ν s sℝ U F t τ
     have := pow_pos S.L_pos (𝔖.D.toDomSeq.sc y)
     exact (dinf_triangle _ x _).trans ((Nat.add_le_add (dinf_add_unit x μ) hxy).trans (by omega))
 
+/-- The conditions on the transformation of a base weaken with the constant `τ`. -/
+theorem HasBaseGauges.mono {τ' : ℝ} (h : 𝔖.HasBaseGauges hr hG ν s sℝ U F τ) (hτ : τ ≤ τ') :
+    𝔖.HasBaseGauges hr hG ν s sℝ U F τ' := by
+  obtain ⟨Z, g, hZ, han, hreal, hg⟩ := h
+  exact ⟨Z, g, hZ, han, hreal, fun b hb ↦ ⟨fun x hx ↦ ((hg b hb).1 x hx).trans hτ,
+    { (hg b hb).2 with isBaseRep := (hg b hb).2.isBaseRep.mono hτ }⟩⟩
+
 /-- The conditions weaken with the constant `τ`. -/
 theorem IsChainBaseAt.mono {τ' : ℝ} (h : 𝔖.IsChainBaseAt hr hG ν s sℝ U F t τ) (hτ : τ ≤ τ') :
-    𝔖.IsChainBaseAt hr hG ν s sℝ U F t τ' := by
-  obtain ⟨Z, g, hZ, han, hreal, hg⟩ := h.gauges
-  exact ⟨h.reference, ⟨Z, g, hZ, han, hreal, fun b hb ↦
-    ⟨fun x hx ↦ ((hg b hb).1 x hx).trans hτ,
-      { (hg b hb).2 with isBaseRep := (hg b hb).2.isBaseRep.mono hτ }⟩⟩,
-    fun b hb x hx ↦ (h.unitNorm_le b hb x hx).trans hτ⟩
+    𝔖.IsChainBaseAt hr hG ν s sℝ U F t τ' :=
+  ⟨h.reference, h.gauges.mono hτ, fun b hb x hx ↦ (h.unitNorm_le b hb x hx).trans hτ⟩
 
 end LocalisedSetting
 
@@ -136,6 +139,12 @@ structure IsChainBase (s sℝ : Set E) (U : GField G C.size) (F : E → Form1 N 
 
 variable {h𝒳 𝔟 hL ν Y₁ Y₂ Y₃ Y} {s sℝ : Set E} {U : GField G C.size} {F : E → Form1 N C.size}
   {KΛ t τ : ℝ}
+
+/-- The conditions of a base for the chain weaken with the multiplier `K_Λ` of the boxes. -/
+theorem IsChainBase.mono_boxes {KΛ' : ℝ} (h : h𝒳.IsChainBase 𝔟 hL ν Y₁ Y₂ Y₃ Y s sℝ U F KΛ t τ)
+    (hK : KΛ ≤ KΛ') (ht : 0 ≤ t) : h𝒳.IsChainBase 𝔟 hL ν Y₁ Y₂ Y₃ Y s sℝ U F KΛ' t τ :=
+  { h with
+    boxes := fun X hX hXY ↦ (h.boxes X hX hXY).imp fun _ H ↦ ⟨H.1.trans (by gcongr), H.2⟩ }
 
 /-- The axial hypothesis of `prop:first-configuration` follows from `def:chain-base`(i).
 The transport for a site in a union of cubes of `π_n` only reads bonds of that union. -/
