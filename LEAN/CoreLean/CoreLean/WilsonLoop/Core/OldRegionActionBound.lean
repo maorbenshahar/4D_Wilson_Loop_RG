@@ -118,6 +118,9 @@ local part", (2) and (6); `lem:old-region-configuration` under the hypotheses of
 of `U_{h,1/2}(F)` differ by at most `g_n²ω'`, and those with the weight `g''(·)⁻²χ_{W_h}` by at most
 `ω'`, with `ω' = C_o N g_n⁻² (L M R_{h+1})⁴ a_⋆ ω_o`, `ω_o = Cω a_⋆ e^{-½ δ₂ L M R_{h+1}}`.
 
+For weight `1` this common estimate costs an extra factor of the depth `N` compared with
+`lem:old-region-configuration`. The sharp estimate is `Label.HasOldRegionActionBounds.one`.
+
 `C_o` and `Cω` depend on the numbers `K` and `Q'` only.  They are chosen before the block size
 `M_c`, before `a_⋆`, and before the lattice, the label and the fields. -/
 theorem HasSupportMovedMinimiser.exists_norm_oldRegionAction_sub_le (hL28 : 28 ≤ L)
@@ -130,32 +133,28 @@ theorem HasSupportMovedMinimiser.exists_norm_oldRegionAction_sub_le (hL28 : 28 �
       K.TwoMinimisersComparison hr hG eMc Kd' Q →
     ∃ a₀ δ : ℝ, 0 < a₀ ∧ 0 < δ ∧ ∀ a : ℝ, 0 < a → a ≤ a₀ →
       ∃ c₁₀' cX : ℝ, 0 < c₁₀' ∧ c₁₀' ≤ c₁₀ ∧ 0 < cX ∧
-      ∀ (C : CubeSystem) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G),
-      𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
-      ∀ (n : ℕ) (ℓ : Label C n) (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
-        (hX : ℓ.IsSmallOld P.toOperationParams X), P.aStar = a →
-      ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ 5 * c₁₀' → (C.M : ℝ) ^ 5 * C.R n * ε ≤ 5 * c₁₀' →
-      Label.labelDataSize C P n δ ε ≤ cX →
-      ∀ (R : SignedPerm (Fin 4)) (V : GField G (C.cellNum n)) (F : Data G C.toScales)
-        (B' : ∀ i, Fin 4 × Site (C.cellNum i) → Matrix (Fin N) (Fin N) ℂ)
-        (B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG),
-      hX.IsRealFields hL 𝔫 ε V F B' B →
-      ∃ W : Data G C.toScales,
-        W.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig B' F.toComplex ∧
-        ∀ m, P.oldOrder n + m ≤ n →
+      ∀ d : RealLabelSetting K hr hG eMc, d.P.aStar = a → d.IsSmall δ c₁₀' cX →
+      ∃ W : Data G d.C.toScales,
+        W.toComplex = d.hX.lastStageDataAt d.hL d.𝔫 K Kd c₉ B₈ d.ε d.R d.V d.V.toConfig d.B'
+          d.F.toComplex ∧
+        ∀ m, d.P.oldOrder d.n + m ≤ d.n →
           (∀ g : ℝ, (g ^ 2)⁻¹ * ‖weightedAction
-                ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site C.size)).indicator 1)
-                ((hX.realLabelConfig hL 𝔫 W B m).extend 1).toConfig -
-              weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site C.size)).indicator 1)
-                ((ℓ.boxHalfMinimiser P X 𝔫 F).extend 1).toConfig‖ ≤
-            Label.oldRegionActionBound C P n Co Cω (Q'.δ₂ / 2) g) ∧
-          ∀ ⦃φ : ℕ → Site C.size → ℝ⦄ ⦃s : StepNumbers⦄ ⦃D : ThresholdData⦄, ℓ.Separated →
-            ℓ.AreCutoffs φ → s.IsAdmissible D C →
-            ‖weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site C.size)).indicator
-                  (invCouplingSq s.g φ n)) ((hX.realLabelConfig hL 𝔫 W B m).extend 1).toConfig -
-                weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site C.size)).indicator
-                  (invCouplingSq s.g φ n)) ((ℓ.boxHalfMinimiser P X 𝔫 F).extend 1).toConfig‖ ≤
-              Label.oldRegionActionBound C P n Co Cω (Q'.δ₂ / 2) (s.g n) := by
+                ((d.ℓ.oldNbhd d.X (d.P.oldOrder d.n) 0 : Set (Site d.C.size)).indicator 1)
+                ((d.hX.realLabelConfig d.hL d.𝔫 W d.B m).extend 1).toConfig -
+              weightedAction
+                ((d.ℓ.oldNbhd d.X (d.P.oldOrder d.n) 0 : Set (Site d.C.size)).indicator 1)
+                ((d.ℓ.boxHalfMinimiser d.P d.X d.𝔫 d.F).extend 1).toConfig‖ ≤
+            Label.oldRegionActionBound d.C d.P d.n Co Cω (Q'.δ₂ / 2) g) ∧
+          ∀ ⦃φ : ℕ → Site d.C.size → ℝ⦄ ⦃s : StepNumbers⦄ ⦃D : ThresholdData⦄, d.ℓ.Separated →
+            d.ℓ.AreCutoffs φ → s.IsAdmissible D d.C →
+            ‖weightedAction ((d.ℓ.oldNbhd d.X (d.P.oldOrder d.n) 0 : Set (Site d.C.size)).indicator
+                  (invCouplingSq s.g φ d.n))
+                    ((d.hX.realLabelConfig d.hL d.𝔫 W d.B m).extend 1).toConfig -
+                weightedAction
+                  ((d.ℓ.oldNbhd d.X (d.P.oldOrder d.n) 0 : Set (Site d.C.size)).indicator
+                  (invCouplingSq s.g φ d.n))
+                    ((d.ℓ.boxHalfMinimiser d.P d.X d.𝔫 d.F).extend 1).toConfig‖ ≤
+              Label.oldRegionActionBound d.C d.P d.n Co Cω (Q'.δ₂ / 2) (s.g d.n) := by
   obtain ⟨Cs, C₁, eMc₀, hCs, hC₁, H⟩ := hS.exists_oldRegionAction_realLabelConfig hL28 hK hQ'
   have hB₃ := K.B₃_pos
   have hCs₀ : 0 < Cs := zero_lt_one.trans_le hCs
@@ -169,26 +168,27 @@ theorem HasSupportMovedMinimiser.exists_norm_oldRegionAction_sub_le (hL28 : 28 �
   refine ⟨a₀, δ, ha₀, hδ, fun a ha haa ↦ ?_⟩
   obtain ⟨c₁, cX, hc₁, hle, hcX, H⟩ := H a ha haa
   refine ⟨c₁, min cX (a / (1 + C₀)), hc₁, hle, by positivity, ?_⟩
-  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε h16 h5 hsize R V F B' B hF
-  obtain rfl := h𝔫.L_eq
+  rintro d hPa ⟨h16, h5, hsize⟩
+  have hε := d.ε_pos
   subst hPa
   obtain ⟨hsX, hsa⟩ := le_min_iff.1 hsize
-  obtain ⟨W, hW, H⟩ := H C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX rfl ε hε h16 h5 hsX R V F B' B hF
+  obtain ⟨W, hW, H⟩ := H d rfl ⟨h16, h5, hsX⟩
   obtain ⟨hM₇, hδ', -⟩ := Label.le_of_labelDataSize_le hε.le hsa
-  have hCε : C₀ * ((C.M : ℝ) ^ 7 * ε) ≤ P.aStar := by
+  have hCε : C₀ * ((d.C.M : ℝ) ^ 7 * d.ε) ≤ d.P.aStar := by
     refine (mul_le_mul_of_nonneg_left hM₇ hC₀).trans ?_
     rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
     nlinarith
-  have hω₀ : 0 ≤ C₁ * Label.oldRegionDeviation C P n K.B₃ Cs C₀ ε *
-      Real.exp (-(Q'.δ₂ / 2 * (C.L * C.M * C.R (P.oldOrder n + 1)))) := by
-    have := (P.δ'_pos n).le
+  simp only [← d.setting.L_eq] at H ⊢
+  have hω₀ : 0 ≤ C₁ * Label.oldRegionDeviation d.C d.P d.n K.B₃ Cs C₀ d.ε *
+      Real.exp (-(Q'.δ₂ / 2 * (d.C.L * d.C.M * d.C.R (d.P.oldOrder d.n + 1)))) := by
+    have := (d.P.δ'_pos d.n).le
     rw [Label.oldRegionDeviation]
     positivity
-  have hω := Label.mul_oldRegionDeviation_le (C := C) (B₃ := K.B₃) (Cs := Cs) (Q'.δ₂ / 2) hC₁
+  have hω := Label.mul_oldRegionDeviation_le (C := d.C) (B₃ := K.B₃) (Cs := Cs) (Q'.δ₂ / 2) hC₁
     (hδ'.trans (div_le_self ha.le (by linarith))) hCε
   have hbound (g : ℝ) := Label.oldRegionAction_le_oldRegionActionBound g hω₀ hω (by positivity)
-    hCω₀ (α := (C.L : ℝ) ^ 2 * K.B₃) (by positivity) N
-  simp only [mul_assoc ((C.L : ℝ) ^ 2) K.B₃] at hbound
+    hCω₀ (α := (d.C.L : ℝ) ^ 2 * K.B₃) (by positivity) N
+  simp only [mul_assoc ((d.C.L : ℝ) ^ 2) K.B₃] at hbound
   refine ⟨W, hW, fun m hm ↦ ⟨fun g ↦ ?_, fun φ s D hℓ hφ hs ↦
     ((H m hm).2.coupling hℓ hφ hs).trans (hbound _)⟩⟩
   exact (mul_le_mul_of_nonneg_left (H m hm).2.one (by positivity)).trans

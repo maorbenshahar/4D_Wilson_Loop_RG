@@ -2612,6 +2612,7 @@ public import CoreLean.WilsonLoop.Core.ReadWeights
 public import CoreLean.WilsonLoop.Core.ReadZ
 public import CoreLean.WilsonLoop.Core.RealBodyFields
 public import CoreLean.WilsonLoop.Core.RealForms
+public import CoreLean.WilsonLoop.Core.RealLabelSetting
 public import CoreLean.WilsonLoop.Core.RealLandauPair
 public import CoreLean.WilsonLoop.Core.RealNearTrivial
 public import CoreLean.WilsonLoop.Core.RealNearTrivialMove

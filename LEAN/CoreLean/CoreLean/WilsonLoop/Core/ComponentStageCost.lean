@@ -125,13 +125,21 @@ theorem card_starBonds_le (hX : ℓ.IsSmallOld P X) {j : ℕ} (hhj : P.oldOrder 
     (Nat.le_succ _) (hX.stageDomain_subset_inter hhj hj))
   exact_mod_cast card_le_card ((stageStarBonds_subset j hj).trans sdiff_subset)
 
+/-- Convert the stage count of Core `cor:label-data-orders`(iii) to the uniform bound
+in `lem:component-cost`, by `R_j ≤ R_h ≤ L R_{h+1}`. -/
+private theorem stage_count_le {j : ℕ} (hhj : P.oldOrder n ≤ j) (hj : j < n) (hn : n ≤ C.k) :
+    ((100 * (C.M * C.R j)) ^ 4 : ℕ) ≤ (100 * (C.L * C.M * C.R (P.oldOrder n + 1)) : ℝ) ^ 4 := by
+  have h := (Nat.mul_le_mul_left C.M (CubeSystem.R_le_R hhj (hj.le.trans hn))).trans
+    (C.M_mul_R_le_L_mul_M_mul_R_succ_nat ((hhj.trans_lt hj).trans_le hn))
+  exact_mod_cast Nat.pow_le_pow_left (Nat.mul_le_mul_left 100 h) 4
+
 /-- The number of the coarse bonds `𝖼(D_j)` of a stage (Core, `lem:component-cost`). -/
 theorem card_coarse_le (hX : ℓ.IsSmallOld P X) {j : ℕ} (hhj : P.oldOrder n ≤ j) (hj : j < n) :
     (#(ℓ.stageCoordinateSets P X j hj).coarse : ℝ) ≤
       8 * (100 * (C.L * C.M * C.R (P.oldOrder n + 1)) : ℝ) ^ 4 := by
-  refine le_trans ?_ (hX.card_bondsMeeting_le hhj hj (hj.trans_le ℓ.ord_le) (Nat.le_succ _) le_rfl
-    (hX.stageDomain_subset_inter hhj hj))
-  exact_mod_cast card_le_card sdiff_subset
+  rw [coarse_stageCoordinateSets]
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left (stage_count_le hhj hj ℓ.ord_le) (by norm_num))
+  exact_mod_cast hX.card_stageCoarseBonds_le hhj hj
 
 /-- **The logarithm of the Jacobian of a stage** (Core, `def:left-behind`(K6),
 `lem:component-cost`): a constant for each bond, at all data `V` of the last stage and all scaled
@@ -236,11 +244,8 @@ theorem exists_eventually_norm_sum_stage_le [NeZero N] (hG : G.LieInput) {L : �
       exact le_trans (by exact_mod_cast card_le_card (hc m)) (hX.card_bondsMeeting_le hhm hm
         (hm.trans_le hn) (Nat.le_succ _) le_rfl Subset.rfl)
     have h₃ : (#(ℓ.stageGaugePoints P X (P.oldOrder n + m) hm) : ℝ) ≤ Q := by
-      refine le_trans ?_ hcount
-      refine le_trans ?_
-        (hX.card_pointsIn_inter_Z_le hhm hm (hm.trans_le hn) (Nat.le_succ _) le_rfl)
-      exact_mod_cast card_le_card fun y hy ↦ CubeGrid.mem_pointsIn.2
-        (hX.stageDomain_subset_inter hhm hm (mem_inter.1 (CubeGrid.mem_pointsIn.1 hy)).1)
+      refine le_trans ?_ ((stage_count_le hhm hm hn).trans hcount)
+      exact_mod_cast hX.card_stageGaugePoints_le hhm hm
     have h₄ : |Real.log (gaugeNormalisation G (S.coupling (P.oldOrder n + m))
         (S.ε (P.oldOrder n + m)))| ≤ Cz * (2 * x) := by
       refine (hz h hg _ (hm.le.trans hn)).trans (mul_le_mul_of_nonneg_left ?_ hCz)

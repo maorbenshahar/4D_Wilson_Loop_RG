@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LastStageOutside
+public import CoreLean.WilsonLoop.Core.RealLabelSetting
 public import CoreLean.WilsonLoop.Core.WilsonTailAtMinimisers
 public import CoreLean.WilsonLoop.Core.WilsonTailReal
 
@@ -103,23 +104,36 @@ theorem MinimiserConstants.exists_norm_outerAction_sub_le (hr : G.IsLogRadius r)
   have hbox' := CubeTestParams.isRegularData_cubeData_freeSeq 𝔫.cubeTest hbox (by positivity)
     (isUnion_cells_unionSites ℓ X)
   have HD := hS.minimiserHyp_stageLocalSeq hX hnum.le_L P.depth
-  obtain ⟨l₁, _, l₂⟩ := HD.isMinimal_and_isAxialGaugeOn hτ (hreg.mono ha₁)
+  obtain ⟨l₁, t, l₂⟩ := HD.isMinimal_and_isAxialGaugeOn hτ (hreg.mono ha₁)
     (F := (hX.localMinimiser hnum.le_L 𝔫 P.depth W).extend 1)
     (by rw [restrict_extend, IsSmallOld.localMinimiser, HD.measurableAxialMinimiser_eq])
   have HS := hS.minimiserHyp hS.eMc_eq.ge (𝔫.cubeTest.freeSeq n ℓ.ord_le _)
     (𝔫.cubeTest.freeSeqSupport (heM₁ := hS.eM₁_le) K.R₂_pos hnum.M₁_pos hnum.R₂_mul_M₁_le
       (hS.eMc_eq.trans_le hS.eMc_le_eM₂) (CubeGrid.isUnion_unionSites X))
-  obtain ⟨x₁, _, x₂⟩ := HS.isMinimal_and_isAxialGaugeOn hτ (hbox'.mono ha₁)
+  obtain ⟨x₁, t', x₂⟩ := HS.isMinimal_and_isAxialGaugeOn hτ (hbox'.mono ha₁)
     (F := (ℓ.boxMinimiserAt P X 𝔫 R s V).extend 1) (restrict_extend _ _)
   rw [ha₀] at l₁ x₁
   rw [plaquetteActionOn_eq_plaquetteAction_ite, plaquetteActionOn_eq_plaquetteAction_ite]
-  refine H 𝔫.toBoundaryParams hK hcomp hnum hδ hX (k := 4) (m := 5) (by norm_num)
-    (fun i ↦ DomainSeq.localisedSeq_Ω_subset_minimalSeq i)
-    (fun i hi ↦ hX.minimalDomain_sdiff_subset_stageLocalSeq_Ω hnum.le_L 𝔫 (by norm_num) hi)
-    (fun i hi c hc hcX hcI ↦ (hX.lastStageData_eq_cubeData hnum.le_L 𝔫 (by norm_num) hW
-      (fun b hb ↦ congrArg Subtype.val (CubeTestParams.boxBackground_mem_extensions b
-        (Scales.mem_outerBonds.1 hb).2).symm) hc hcX hcI).symm)
-    hreg hbox' l₁ x₁ l₂ x₂ (fun p ↦ ?_) (fun p ↦ ?_) (fun p hp hw ↦ ?_) g
+  refine H 𝔫.toBoundaryParams hK hcomp hnum hδ hX (m := 5)
+    { k := 4
+      room := by norm_num
+      B := hX.stageLocalSeq hnum.le_L 𝔫 P.depth
+      subset_free := fun i ↦ DomainSeq.localisedSeq_Ω_subset_minimalSeq i
+      shell_subset := fun i hi ↦
+        hX.minimalDomain_sdiff_subset_stageLocalSeq_Ω hnum.le_L 𝔫 (by norm_num) hi
+      V := W
+      V' := _
+      agree := fun i hi c hc hcX hcI ↦ (hX.lastStageData_eq_cubeData hnum.le_L 𝔫 (by norm_num)
+        hW (fun b hb ↦ congrArg Subtype.val (CubeTestParams.boxBackground_mem_extensions b
+          (Scales.mem_outerBonds.1 hb).2).symm) hc hcX hcI).symm
+      regular := hreg
+      regular_free := hbox'
+      t := t
+      t' := t'
+      minimal := l₁
+      minimal_free := x₁
+      axial := l₂
+      axial_free := x₂ } (fun p ↦ ?_) (fun p ↦ ?_) (fun p hp hw ↦ ?_) g
   · have := ℓ.boxActionWeight_mem_Icc (X := X) p
     split_ifs
     exacts [sub_nonneg.2 this.2, le_rfl]
@@ -158,26 +172,20 @@ theorem HasSupportMovedMinimiser.exists_norm_outerAction_sub_le
     (hδQ : 32 * Real.log L ≤ 27 * Q.δ₂ * (L : ℝ) ^ eMc) :
     ∃ a₀ δ A : ℝ, 0 < a₀ ∧ 0 < δ ∧ 0 ≤ A ∧ ∀ a : ℝ, 0 < a → a ≤ a₀ →
       ∃ c₁₀' cX : ℝ, 0 < c₁₀' ∧ c₁₀' ≤ c₁₀ ∧ 0 < cX ∧
-      ∀ (C : CubeSystem) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G),
-      𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
-      ∀ (n : ℕ) (ℓ : Label C n) (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
-        (hX : ℓ.IsSmallOld P.toOperationParams X), P.aStar = a →
-      ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ 5 * c₁₀' → (C.M : ℝ) ^ 5 * C.R n * ε ≤ 5 * c₁₀' →
-      Label.labelDataSize C P n δ ε ≤ cX →
-      ∀ (R : SignedPerm (Fin 4)) (V : GField G (C.cellNum n)) (F : Data G C.toScales)
-        (B' : ∀ i, Fin 4 × Site (C.cellNum i) → Matrix (Fin N) (Fin N) ℂ)
-        (B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG),
-      hX.IsRealFields hL 𝔫 ε V F B' B →
-      ∃ W : Data G C.toScales,
-        W.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig B' F.toComplex ∧
+      ∀ d : RealLabelSetting K hr hG eMc, d.P.aStar = a → d.IsSmall δ c₁₀' cX →
+      ∃ W : Data G d.C.toScales,
+        W.toComplex = d.hX.lastStageDataAt d.hL d.𝔫 K Kd c₉ B₈ d.ε d.R d.V d.V.toConfig d.B'
+          d.F.toComplex ∧
         ∀ g : ℝ,
-          ‖((g ^ 2)⁻¹ : ℝ) * (plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X)
-                (1 - ℓ.boxActionWeight X)
-                ((hX.realLabelConfig hL 𝔫 W B P.depth).extend 1).toConfig -
-              plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) (1 - ℓ.boxActionWeight X)
-                ((ℓ.boxMinimiserAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) V).extend 1).toConfig)‖ ≤
-            A * (g ^ 2)⁻¹ * (C.L * C.M * C.R n) ^ 4 * P.aStar ^ 2 *
-              Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) := by
+          ‖((g ^ 2)⁻¹ : ℝ) * (plaquetteActionOn ((d.C.pi d.n d.ℓ.ord_le).unionSites d.X)
+                (1 - d.ℓ.boxActionWeight d.X)
+                ((d.hX.realLabelConfig d.hL d.𝔫 W d.B d.P.depth).extend 1).toConfig -
+              plaquetteActionOn ((d.C.pi d.n d.ℓ.ord_le).unionSites d.X)
+                (1 - d.ℓ.boxActionWeight d.X)
+                ((d.ℓ.boxMinimiserAt d.P d.X d.𝔫 d.R
+                  (c₉ * (d.C.M : ℝ)⁻¹ ^ 10) d.V).extend 1).toConfig)‖ ≤
+            A * (g ^ 2)⁻¹ * (d.C.L * d.C.M * d.C.R d.n) ^ 4 * d.P.aStar ^ 2 *
+              Real.exp (-(Q.δ₂ * d.C.M * d.C.R d.n / 8)) := by
   obtain ⟨a₁, δ, ha₁, hδ, Hreg⟩ := hS.exists_isRegularData_realLabelData hK hMc hc hb hQ
   obtain ⟨Cs, -, cs, hcs, H⟩ := MinimiserConstants.exists_norm_outerAction_sub_le hr hG K
   obtain ⟨A, hA, H⟩ := H (Q.withCs Cs)
@@ -188,31 +196,36 @@ theorem HasSupportMovedMinimiser.exists_norm_outerAction_sub_le
   obtain ⟨c₁, cX, hc₁, hc₁le, hcX, Hreg⟩ := Hreg a ha haa₁
   obtain ⟨c₂, D, hc₂, -, Hplaq⟩ := hb.exists_small hc.one_le (by positivity : 0 < 2 * a)
   refine ⟨min c₁ c₂, cX, lt_min hc₁ hc₂, (min_le_left _ _).trans hc₁le, hcX, ?_⟩
-  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε h16 h5 hsize R V F B' B hF
+  rintro d hPa ⟨h16, h5, hsize⟩
+  have hε := d.ε_pos
   have h₁ : 5 * min c₁ c₂ ≤ 5 * c₁ := by gcongr; exact min_le_left _ _
   have h₂ : 5 * min c₁ c₂ ≤ 5 * c₂ := by gcongr; exact min_le_right _ _
-  obtain ⟨W, hW, hreg⟩ := Hreg C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε (h16.trans h₁) (h5.trans h₁)
-    hsize R V F B' B hF
-  obtain ⟨εp, εb, α, hbox, hεp, -⟩ := Hplaq C h𝔫.L_eq h𝔫.eMc_le_mT h𝔫.eMc_le_eM₂ 𝔫.𝔱 n ℓ
-    P.toOperationParams X hX ε hε (h16.trans h₂) (h5.trans h₂) V hF.plaqSmallOn
+  obtain ⟨W, hW, hreg⟩ := Hreg d.C d.hL d.𝔫 d.setting d.mean d.n d.ℓ d.P d.X d.hX hPa d.ε hε
+    (h16.trans h₁) (h5.trans h₁)
+    hsize d.R d.V d.F d.B' d.B d.realFields
+  obtain ⟨εp, εb, α, hbox, hεp, -⟩ := Hplaq d.C d.setting.L_eq
+    d.setting.eMc_le_mT d.setting.eMc_le_eM₂ d.𝔫.𝔱 d.n d.ℓ
+    d.P.toOperationParams d.X d.hX d.ε hε (h16.trans h₂) (h5.trans h₂) d.V d.realFields.plaqSmallOn
   subst hPa
-  have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel hX.isActive.depth_lt.le
-  have hCL : (C.L : ℝ) = L := by exact_mod_cast h𝔫.L_eq
-  have hreg := hreg P.depth hdepth.le
-  rw [hX.realLabelData_of_not_lt hL 𝔫 hdepth.not_lt] at hreg
+  have hdepth : d.P.oldOrder d.n + d.P.depth = d.n := Nat.sub_add_cancel d.hX.isActive.depth_lt.le
+  have hCL : (d.C.L : ℝ) = L := by exact_mod_cast d.setting.L_eq
+  have hreg := hreg d.P.depth hdepth.le
+  rw [d.hX.realLabelData_of_not_lt d.hL d.𝔫 hdepth.not_lt] at hreg
   refine ⟨W, hW, fun g ↦ ?_⟩
-  rw [hX.realLabelConfig_depth]
-  have hRM : K.R₂ * K.M₁ ≤ C.L ^ eMc := by
-    rw [h𝔫.L_eq]
+  rw [d.hX.realLabelConfig_depth]
+  have hRM : K.R₂ * K.M₁ ≤ d.C.L ^ eMc := by
+    rw [d.setting.L_eq]
     exact (Nat.le_mul_of_pos_left _ K.L_pos).trans ((mul_assoc ..).symm.trans_le hMc)
-  have hplaq : C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) (2 * P.aStar)
-      (ℓ.boxBackgroundAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) V) := by
-    rw [Label.boxBackgroundAt, h𝔫.cubeTest_eq]
+  have hplaq : d.C.PlaqSmallOn d.n d.ℓ.ord_le
+    ((d.C.pi d.n d.ℓ.ord_le).unionSites d.X) (2 * d.P.aStar)
+      (d.ℓ.boxBackgroundAt d.P d.X d.𝔫 d.R (c₉ * (d.C.M : ℝ)⁻¹ ^ 10) d.V) := by
+    rw [Label.boxBackgroundAt, d.setting.cubeTest_eq]
     exact (hbox.plaqSmallOn _ _).mono hεp
-  have hM₁ : 0 < 𝔫.cubeTest.M₁ := by
-    rw [h𝔫.M₁_eq]
+  have hM₁ : 0 < d.𝔫.cubeTest.M₁ := by
+    rw [d.setting.M₁_eq]
     exact K.M₁_pos
-  have hnum := (Hnum h𝔫.L_eq hL hRM hM₁ h𝔫.eMc_le_eM₂ ha.le haa₂).mono_aStar ha.le le_rfl ha.le
-  exact H 𝔫 h𝔫 h𝔱 (hQ.withCs Cs) hnum (hCL ▸ hδQ) hX hW hreg hplaq g
+  have hnum := (Hnum d.setting.L_eq d.hL hRM hM₁ d.setting.eMc_le_eM₂ ha.le haa₂).mono_aStar
+    ha.le le_rfl ha.le
+  exact H d.𝔫 d.setting d.mean (hQ.withCs Cs) hnum (hCL ▸ hδQ) d.hX hW hreg hplaq g
 
 end CoreLean.WilsonLoop

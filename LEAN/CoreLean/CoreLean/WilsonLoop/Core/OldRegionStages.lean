@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.AxialStraightData
 public import CoreLean.WilsonLoop.Core.ComponentFactor
 public import CoreLean.WilsonLoop.Core.NearOldRegion
 public import CoreLean.WilsonLoop.Core.OldRegionField
+public import CoreLean.WilsonLoop.Core.RealLabelSetting
 public import CoreLean.WilsonLoop.Core.WilsonBasePlaquettes
 
 /-!
@@ -388,27 +389,21 @@ theorem HasSupportMovedMinimiser.exists_isOldRegionConfig_realLabelConfig
       K.TwoMinimisersComparison hr hG eMc Kd' Q →
     ∃ a₀ δ C₀ : ℝ, 0 < a₀ ∧ 0 < δ ∧ 0 ≤ C₀ ∧ ∀ a : ℝ, 0 < a → a ≤ a₀ →
       ∃ c₁₀' cX : ℝ, 0 < c₁₀' ∧ c₁₀' ≤ c₁₀ ∧ 0 < cX ∧
-      ∀ (C : CubeSystem) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G),
-        𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
-      ∀ (n : ℕ) (ℓ : Label C n) (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
-        (hX : ℓ.IsSmallOld P.toOperationParams X), P.aStar = a →
-      ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ 5 * c₁₀' → (C.M : ℝ) ^ 5 * C.R n * ε ≤ 5 * c₁₀' →
-      Label.labelDataSize C P n δ ε ≤ cX →
-      ∀ (R : SignedPerm (Fin 4)) (V : GField G (C.cellNum n)) (F : Data G C.toScales)
-        (B' : ∀ i, Fin 4 × Site (C.cellNum i) → Matrix (Fin N) (Fin N) ℂ)
-        (B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG),
-      hX.IsRealFields hL 𝔫 ε V F B' B →
-      ∃ W : Data G C.toScales,
-        W.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig B'
-              F.toComplex ∧
-        ∀ m, P.oldOrder n + m ≤ n →
-          ∃ Bm, ℓ.IsOldRegionConfig P X 𝔫 F (hX.stageLocalSeq hL 𝔫 m)
-              (hX.realLabelData hL 𝔫 W B m) (2 * (K.B₃ * P.aStar)) (hX.realLabelConfig hL 𝔫 W B m)
-              Bm (Label.oldRegionDeviation C P n K.B₃ Cs C₀ ε) ∧
-            (hX.stageLocalSeq hL 𝔫 m).IsAxialGaugeOn ((C.pi n ℓ.ord_le).unionSites X) 𝔫.𝔱
-              𝔫.cubeTest.hr (hX.realLabelData hL 𝔫 W B m) (hX.realLabelConfig hL 𝔫 W B m) ∧
-            ∀ j (hj : j ≤ C.k), ∀ b ∈ (ℓ.boxHalfSeq P X 𝔫).layerBonds j hj,
-              b ∈ C.bondsMeeting j hj (ℓ.oldNbhd X (P.oldOrder n) 1) → Bm j b = 0 := by
+      ∀ d : RealLabelSetting K hr hG eMc, d.P.aStar = a → d.IsSmall δ c₁₀' cX →
+      ∃ W : Data G d.C.toScales,
+        W.toComplex = d.hX.lastStageDataAt d.hL d.𝔫 K Kd c₉ B₈ d.ε d.R d.V d.V.toConfig d.B'
+              d.F.toComplex ∧
+        ∀ m, d.P.oldOrder d.n + m ≤ d.n →
+          ∃ Bm, d.ℓ.IsOldRegionConfig d.P d.X d.𝔫 d.F (d.hX.stageLocalSeq d.hL d.𝔫 m)
+              (d.hX.realLabelData d.hL d.𝔫 W d.B m) (2 * (K.B₃ * d.P.aStar))
+                (d.hX.realLabelConfig d.hL d.𝔫 W d.B m)
+              Bm (Label.oldRegionDeviation d.C d.P d.n K.B₃ Cs C₀ d.ε) ∧
+            (d.hX.stageLocalSeq d.hL d.𝔫 m).IsAxialGaugeOn
+              ((d.C.pi d.n d.ℓ.ord_le).unionSites d.X) d.𝔫.𝔱
+              d.𝔫.cubeTest.hr (d.hX.realLabelData d.hL d.𝔫 W d.B m)
+                (d.hX.realLabelConfig d.hL d.𝔫 W d.B m) ∧
+            ∀ j (hj : j ≤ d.C.k), ∀ b ∈ (d.ℓ.boxHalfSeq d.P d.X d.𝔫).layerBonds j hj,
+              b ∈ d.C.bondsMeeting j hj (d.ℓ.oldNbhd d.X (d.P.oldOrder d.n) 1) → Bm j b = 0 := by
   obtain ⟨Cs, hCs, cs, hcs, Hconf⟩ := exists_isOldRegionConfig_of_agreeIn hr hG
   obtain ⟨Cs', cs', hs⟩ := exists_isAxialStraightConstants hr hG
   refine ⟨Cs, hCs, fun eMc c₉ B₈ c₁₀ C₁₄ Kd' Q hMc hc hb hQ ↦ ?_⟩
@@ -425,41 +420,46 @@ theorem HasSupportMovedMinimiser.exists_isOldRegionConfig_realLabelConfig
   rw [le_div_iff₀ (by positivity)] at haa₂ haa₃
   obtain ⟨c₁₀', cX, hc₁₀', hle, hcX, H⟩ := H a ha haa₀
   refine ⟨c₁₀', min cX (r / (2 * (1 + C₀))), hc₁₀', hle, by positivity, ?_⟩
-  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε h16 h5 hsize R V F B' B hreal
+  rintro d hPa ⟨h16, h5, hsize⟩
+  have hε := d.ε_pos
   obtain ⟨hsX, hsr⟩ := le_min_iff.1 hsize
   obtain ⟨hs7, hsn, -⟩ := Label.le_of_labelDataSize_le hε.le hsr
   obtain ⟨W, hW, hreg, href, -⟩ :=
-    H C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε h16 h5 hsX R V F B' B hreal
+    H d.C d.hL d.𝔫 d.setting d.mean d.n d.ℓ d.P d.X d.hX hPa
+      d.ε hε h16 h5 hsX d.R d.V d.F d.B' d.B d.realFields
   replace href := href.mono_ϑ
-    (mul_le_mul_of_nonneg_left (C.toScales.mul_inv_pow_mul_le (by positivity) hε.le P.depth) hC₀)
-  have hϖ : 0 ≤ P.δ' n + C₀ * ((C.M : ℝ) ^ 7 * ε) := add_nonneg (P.δ'_pos n).le (by positivity)
-  have hϖr : P.δ' n + C₀ * ((C.M : ℝ) ^ 7 * ε) ≤ r / 2 := by
+    (mul_le_mul_of_nonneg_left
+      (d.C.toScales.mul_inv_pow_mul_le (by positivity) hε.le d.P.depth) hC₀)
+  have hϖ : 0 ≤ d.P.δ' d.n + C₀ * ((d.C.M : ℝ) ^ 7 * d.ε) :=
+    add_nonneg (d.P.δ'_pos d.n).le (by positivity)
+  have hϖr : d.P.δ' d.n + C₀ * ((d.C.M : ℝ) ^ 7 * d.ε) ≤ r / 2 := by
     have h₁ := mul_le_mul_of_nonneg_left hs7 hC₀
     have h₂ : (1 + C₀) * (r / (2 * (1 + C₀))) = r / 2 := by field_simp
     linarith
   subst hPa
-  have hα : K.B₃ * (2 * P.aStar) = 2 * (K.B₃ * P.aStar) := by ring
+  have hα : K.B₃ * (2 * d.P.aStar) = 2 * (K.B₃ * d.P.aStar) := by ring
   refine ⟨W, hW, fun m hm ↦ ?_⟩
-  have Hm := h𝔫.minimiserHyp_stageLocalSeq hX hL m
-  have ha' : 2 * P.aStar ≤ K.a₁v := by linarith
-  have ha₀' : 0 ≤ 2 * P.aStar := by linarith
-  have hmem := Label.IsSmallOld.localMinimiser_mem_regularFields_inter_fieldsWithData h𝔫 hX hL
-    ha₀' ha' (hreg m hm)
-  obtain ⟨hcrit, hax⟩ := Label.IsSmallOld.isCritical_localMinimiser h𝔫 ha' (hreg m hm)
+  have Hm := d.setting.minimiserHyp_stageLocalSeq d.hX d.hL m
+  have ha' : 2 * d.P.aStar ≤ K.a₁v := by linarith
+  have ha₀' : 0 ≤ 2 * d.P.aStar := by linarith
+  have hmem := Label.IsSmallOld.localMinimiser_mem_regularFields_inter_fieldsWithData
+    d.setting d.hX d.hL ha₀' ha' (hreg m hm)
+  obtain ⟨hcrit, hax⟩ := Label.IsSmallOld.isCritical_localMinimiser d.setting ha' (hreg m hm)
   rw [hα] at hmem
-  have h3X := hX.oldNbhd_oldOrder_three_subset_unionSites
-  have hdat (hh : P.oldOrder n ≤ C.k) (b : Fin 4 × Site (C.cellNum (P.oldOrder n)))
-      (hbA : C.bondCells hh b ⊆ ℓ.oldNbhd X (P.oldOrder n) 3 \ ℓ.oldNbhd X (P.oldOrder n) 1) :
-      ‖((hX.realLabelData hL 𝔫 W B m (P.oldOrder n) b.1 b.2 : GLN) : Mat) - 1‖ ≤
-        P.δ' n + C₀ * ((C.M : ℝ) ^ 7 * ε) := by
-    rw [hX.realLabelData_apply_of_mem_bondsWithin hL 𝔫 W B m hh (Scales.mem_bondsWithin.2
-      ⟨(mem_sdiff.1 (hbA (C.centre_mem_bondCells_left hh b))).1,
-        (mem_sdiff.1 (hbA (C.centre_mem_bondCells_right hh b))).1⟩)]
+  have h3X := d.hX.oldNbhd_oldOrder_three_subset_unionSites
+  have hdat (hh : d.P.oldOrder d.n ≤ d.C.k) (b : Fin 4 × Site (d.C.cellNum (d.P.oldOrder d.n)))
+      (hbA : d.C.bondCells hh b ⊆ d.ℓ.oldNbhd d.X (d.P.oldOrder d.n) 3 \
+        d.ℓ.oldNbhd d.X (d.P.oldOrder d.n) 1) :
+      ‖((d.hX.realLabelData d.hL d.𝔫 W d.B m (d.P.oldOrder d.n) b.1 b.2 : GLN) : Mat) - 1‖ ≤
+        d.P.δ' d.n + C₀ * ((d.C.M : ℝ) ^ 7 * d.ε) := by
+    rw [d.hX.realLabelData_apply_of_mem_bondsWithin d.hL d.𝔫 W d.B m hh (Scales.mem_bondsWithin.2
+      ⟨(mem_sdiff.1 (hbA (d.C.centre_mem_bondCells_left hh b))).1,
+        (mem_sdiff.1 (hbA (d.C.centre_mem_bondCells_right hh b))).1⟩)]
     exact href.norm_data_sub_one_le hbA
-  obtain ⟨Bm, hBm, hBm₀⟩ := Hconf hL h𝔫.r_eq h𝔱 hX Hm.two_mul_L_le Hm.hasCollar h3X
-    (hX.stageLocalSeq_agreeIn_depth hL 𝔫 m) (hcrit.of_mem_regularFields hmem.1) hmem.1
+  obtain ⟨Bm, hBm, hBm₀⟩ := Hconf d.hL d.setting.r_eq d.mean d.hX Hm.two_mul_L_le Hm.hasCollar h3X
+    (d.hX.stageLocalSeq_agreeIn_depth d.hL d.𝔫 m) (hcrit.of_mem_regularFields hmem.1) hmem.1
     (by positivity) (by linarith) hax (fun i hi b hb hbY hbW ↦
-      Label.IsSmallOld.realLabelData_apply_of_mem_bondsMeeting hW B hb hbY hbW) hϖ
+      Label.IsSmallOld.realLabelData_apply_of_mem_bondsMeeting hW d.B hb hbY hbW) hϖ
     hdat (by linarith)
   exact ⟨Bm, hBm, hax, hBm₀⟩
 
@@ -480,29 +480,21 @@ theorem HasSupportMovedMinimiser.exists_oldRegionAction_realLabelConfig [Connect
       K.TwoMinimisersComparison hr hG eMc Kd' Q →
     ∃ a₀ δ C₀ : ℝ, 0 < a₀ ∧ 0 < δ ∧ 0 ≤ C₀ ∧ ∀ a : ℝ, 0 < a → a ≤ a₀ →
       ∃ c₁₀' cX : ℝ, 0 < c₁₀' ∧ c₁₀' ≤ c₁₀ ∧ 0 < cX ∧
-      ∀ (C : CubeSystem) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G),
-        𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
-      ∀ (n : ℕ) (ℓ : Label C n) (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
-        (hX : ℓ.IsSmallOld P.toOperationParams X), P.aStar = a →
-      ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ 5 * c₁₀' → (C.M : ℝ) ^ 5 * C.R n * ε ≤ 5 * c₁₀' →
-      Label.labelDataSize C P n δ ε ≤ cX →
-      ∀ (R : SignedPerm (Fin 4)) (V : GField G (C.cellNum n)) (F : Data G C.toScales)
-        (B' : ∀ i, Fin 4 × Site (C.cellNum i) → Matrix (Fin N) (Fin N) ℂ)
-        (B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG),
-      hX.IsRealFields hL 𝔫 ε V F B' B →
-      ∃ W : Data G C.toScales,
-        W.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig B'
-              F.toComplex ∧
-        ∀ m, P.oldOrder n + m ≤ n →
-          ℓ.HasOldRegionForm P.toOperationParams X ((hX.realLabelConfig hL 𝔫 W B m).extend 1)
-              ((ℓ.boxHalfMinimiser P X 𝔫 F).extend 1) ((L : ℝ) ^ 2 * (K.B₃ * P.aStar))
-              (C₁ * Label.oldRegionDeviation C P n K.B₃ Cs C₀ ε *
-                Real.exp (-(Q'.δ₂ / 2 * (L * C.M * C.R (P.oldOrder n + 1))))) ∧
-            ℓ.HasOldRegionActionBounds P.toOperationParams X
-              ((hX.realLabelConfig hL 𝔫 W B m).extend 1)
-              ((ℓ.boxHalfMinimiser P X 𝔫 F).extend 1) ((L : ℝ) ^ 2 * (K.B₃ * P.aStar))
-              (C₁ * Label.oldRegionDeviation C P n K.B₃ Cs C₀ ε *
-                Real.exp (-(Q'.δ₂ / 2 * (L * C.M * C.R (P.oldOrder n + 1))))) := by
+      ∀ d : RealLabelSetting K hr hG eMc, d.P.aStar = a → d.IsSmall δ c₁₀' cX →
+      ∃ W : Data G d.C.toScales,
+        W.toComplex = d.hX.lastStageDataAt d.hL d.𝔫 K Kd c₉ B₈ d.ε d.R d.V d.V.toConfig d.B'
+              d.F.toComplex ∧
+        ∀ m, d.P.oldOrder d.n + m ≤ d.n →
+          d.ℓ.HasOldRegionForm d.P.toOperationParams d.X
+            ((d.hX.realLabelConfig d.hL d.𝔫 W d.B m).extend 1)
+              ((d.ℓ.boxHalfMinimiser d.P d.X d.𝔫 d.F).extend 1) ((L : ℝ) ^ 2 * (K.B₃ * d.P.aStar))
+              (C₁ * Label.oldRegionDeviation d.C d.P d.n K.B₃ Cs C₀ d.ε *
+                Real.exp (-(Q'.δ₂ / 2 * (L * d.C.M * d.C.R (d.P.oldOrder d.n + 1))))) ∧
+            d.ℓ.HasOldRegionActionBounds d.P.toOperationParams d.X
+              ((d.hX.realLabelConfig d.hL d.𝔫 W d.B m).extend 1)
+              ((d.ℓ.boxHalfMinimiser d.P d.X d.𝔫 d.F).extend 1) ((L : ℝ) ^ 2 * (K.B₃ * d.P.aStar))
+              (C₁ * Label.oldRegionDeviation d.C d.P d.n K.B₃ Cs C₀ d.ε *
+                Real.exp (-(Q'.δ₂ / 2 * (L * d.C.M * d.C.R (d.P.oldOrder d.n + 1))))) := by
   obtain ⟨a', ρ, C₁, eMc₀, ha', ha₁', hBa', hρ, hC₁, Hact⟩ := hK.exists_oldRegionAction hQ'
   obtain ⟨Cs, hCs, H⟩ := hS.exists_isOldRegionConfig_realLabelConfig hL28 hK
   refine ⟨Cs, C₁, eMc₀, hCs, hC₁, fun eMc c₉ B₈ c₁₀ C₁₄ Kd' Q heMc hMc hc hb hQ ↦ ?_⟩
@@ -516,16 +508,18 @@ theorem HasSupportMovedMinimiser.exists_oldRegionAction_realLabelConfig [Connect
   rw [le_div_iff₀ (by positivity)] at haa₂
   obtain ⟨c₁₀', cX, hc₁₀', hle, hcX, H⟩ := H a ha haa₀
   refine ⟨c₁₀', min cX (ρ / (4 * (1 + C₀))), hc₁₀', hle, by positivity, ?_⟩
-  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε h16 h5 hsize R V F B' B hreal
+  rintro d hPa ⟨h16, h5, hsize⟩
+  have hε := d.ε_pos
   obtain ⟨hsX, hsρ⟩ := le_min_iff.1 hsize
   obtain ⟨hs7, hsn, -⟩ := Label.le_of_labelDataSize_le hε.le hsρ
-  obtain ⟨W, hW, hconf⟩ := H C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε h16 h5 hsX R V F B' B hreal
+  obtain ⟨W, hW, hconf⟩ := H d hPa ⟨h16, h5, hsX⟩
   refine ⟨W, hW, fun m hm ↦ ?_⟩
   obtain ⟨Bm, hBm, -⟩ := hconf m hm
-  have hB₃a : K.B₃ * P.aStar ≤ K.B₃ * a' :=
+  have hB₃a : K.B₃ * d.P.aStar ≤ K.B₃ * a' :=
     mul_le_mul_of_nonneg_left (hPa.trans_le haa') hB₃.le
-  refine Hact heMc h𝔫 hL hX (hPa.trans_le haa') ⟨hreal.isRegularData, hreal.isRegularData.mono
-    ((hPa.trans_le (haa'.trans ha₁')).trans h𝔫.a₁v_eq.ge)⟩
+  refine Hact heMc d.setting d.hL d.hX (hPa.trans_le haa')
+    ⟨d.realFields.isRegularData, d.realFields.isRegularData.mono
+      ((hPa.trans_le (haa'.trans ha₁')).trans d.setting.a₁v_eq.ge)⟩
     { hBm with isCritical := hBm.isCritical.mono (by linarith) } ?_
   have h₁ := mul_le_mul_of_nonneg_left hs7 hC₀
   have h₂ : (1 + C₀) * (ρ / (4 * (1 + C₀))) = ρ / 4 := by field_simp

@@ -626,7 +626,9 @@ theorem componentAttachments : True := by
   -- (prop:first-configuration, prop:second-configuration)
   have _ := @Label.AreSmallOld.IsFirstConfig.gauge_mem_complexified
   have _ := @Label.AreSmallOld.IsSecondConfig.gauge_mem_complexified
-  -- lem:wilson-tail(5): the outer collar of the component, uniformly in the scale
+  -- lem:wilson-tail(5): the count in any lower layers needs no comparison of decay and growth.
+  have _ := @MinimiserConstants.exists_norm_wilsonCollar_sub_le
+  -- With that comparison the outer collar estimate is uniform in the scale.
   have _ := @MinimiserConstants.exists_norm_wilsonCollar_sub_le_pow
   -- the counts of the sites of a component in the units of the localised layers are not bounded in
   -- the order `n` (`lem:wilson-tail`, `cor:label-data-orders`), for which the collar is separate

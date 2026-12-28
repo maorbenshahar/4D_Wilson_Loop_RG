@@ -271,14 +271,33 @@ theorem HasSupportMovedMinimiser.exists_re_localWilsonPartInner_le (hL28 : 28 �
   have hδle {δ' x : ℝ} (h : min δ₁ (min δ₂ (min δ₄ (min δ₅ δ₆))) ≤ δ')
       (hx : Label.labelDataSize C P n (min δ₁ (min δ₂ (min δ₄ (min δ₅ δ₆)))) ε ≤ x) :
       Label.labelDataSize C P n δ' ε ≤ x := (Label.labelDataSize_antitone h).trans hx
+  let d : RealLabelSetting K hr hG eMc :=
+    { C := C
+      hL := hL
+      𝔫 := 𝔫
+      setting := h𝔫
+      mean := h𝔱
+      n := n
+      ℓ := ℓ
+      P := P
+      X := X
+      hX := hX
+      ε := ε
+      ε_pos := hε
+      R := R
+      V := V
+      F := F
+      B' := B'
+      B := B
+      realFields := hF }
   obtain ⟨W, hW, H₁⟩ := H₁ C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε (hcle h16 (by simp))
     (hcle h5 (by simp)) (hδle (by simp) w₁) R V F B' B hF
-  obtain ⟨W₂, hW₂, H₂⟩ := H₂ C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε (hcle h16 (by simp))
-    (hcle h5 (by simp)) (hδle (by simp) w₂) R V F B' B hF
+  obtain ⟨W₂, hW₂, H₂⟩ := H₂ d hPa
+    ⟨hcle h16 (by simp), hcle h5 (by simp), hδle (by simp) w₂⟩
   obtain ⟨W₄, hW₄, H₄⟩ := H₄ C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε (hcle h16 (by simp))
     (hcle h5 (by simp)) (hδle (by simp) w₄) R V F B' B hF
-  obtain ⟨W₅, hW₅, H₅⟩ := H₅ C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε (hcle h16 (by simp))
-    (hcle h5 (by simp)) (hδle (by simp) w₅) R V F B' B hF
+  obtain ⟨W₅, hW₅, H₅⟩ := H₅ d hPa
+    ⟨hcle h16 (by simp), hcle h5 (by simp), hδle (by simp) w₅⟩
   obtain ⟨W₆, hW₆, H₆⟩ := H₆ C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε (hcle h16 (by simp))
     (hcle h5 (by simp)) (hδle (by simp) w₆) R V F B' B hF
   obtain rfl : W₂ = W := Data.toComplex_injective (hW₂.trans hW.symm)

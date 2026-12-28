@@ -213,9 +213,23 @@ theorem exists_norm_wilsonCollar_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) 
     rw [CubeTestParams.freeSeq, minimalSeq_Ω_of_le hi] at hxW
     exact mem_inter.2 ⟨ℓ.toDomainSeq.Ω_anti hi (hΩ (mem_sdiff.2
       ⟨minimalDomain_subset hi₀ hxW, hxI⟩)), hxD⟩
-  refine (H 𝔟 hK hcomp hnum₀ hX (k := 2) (m := 1) le_rfl
-    (B := ℓ.labelSeqOn 𝔟 _) (fun i ↦ DomainSeq.localisedSeq_Ω_subset_minimalSeq i) hsub hlabel
-    hdata.regular_left hdata.regular_right hU hU' hax hax' (w := ℓ.wilsonCollarWeight X)
+  refine (H 𝔟 hK hcomp hnum₀ hX (m := 1) (U := U) (U' := U')
+    { k := 2
+      room := le_rfl
+      B := ℓ.labelSeqOn 𝔟 _
+      subset_free := fun i ↦ DomainSeq.localisedSeq_Ω_subset_minimalSeq i
+      shell_subset := hsub
+      V := V
+      V' := V'
+      agree := hlabel
+      regular := hdata.regular_left
+      regular_free := hdata.regular_right
+      t := t
+      t' := t'
+      minimal := hU
+      minimal_free := hU'
+      axial := hax
+      axial_free := hax' } (w := ℓ.wilsonCollarWeight X)
     (T := ℓ.collarSites P X) (fun p ↦ (wilsonCollarWeight_mem_Icc p).1)
     (fun p ↦ (wilsonCollarWeight_mem_Icc p).2) (fun p hp hw ↦ ?_) j hj l).trans ?_
   · obtain ⟨-, ho, h⟩ := hX.wilsonCollar_margin hp hw
