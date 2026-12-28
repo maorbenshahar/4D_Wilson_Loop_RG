@@ -3987,6 +3987,7 @@ public import CoreLean.WilsonLoop.Proof.RunRestFiniteHaarBlocks
 public import CoreLean.WilsonLoop.Proof.RunTotalMass
 public import CoreLean.WilsonLoop.Proof.ScaleSums
 public import CoreLean.WilsonLoop.Proof.SecondFine
+public import CoreLean.WilsonLoop.Proof.SecondFineMixed
 public import CoreLean.WilsonLoop.Proof.SecondFineMove
 public import CoreLean.WilsonLoop.Proof.Segments
 public import CoreLean.WilsonLoop.Proof.Separation
