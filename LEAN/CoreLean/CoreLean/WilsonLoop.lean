@@ -301,6 +301,7 @@ public import CoreLean.WilsonLoop.Core.BoxDenominatorExtension
 public import CoreLean.WilsonLoop.Core.BoxDenominatorIntegral
 public import CoreLean.WilsonLoop.Core.BoxDenominatorRegime
 public import CoreLean.WilsonLoop.Core.BoxDensityBound
+public import CoreLean.WilsonLoop.Core.BoxDensityContinuity
 public import CoreLean.WilsonLoop.Core.BoxDensityCovariance
 public import CoreLean.WilsonLoop.Core.BoxDensityThreshold
 public import CoreLean.WilsonLoop.Core.BoxEntry
@@ -372,6 +373,7 @@ public import CoreLean.WilsonLoop.Core.BoxStencilSymbol
 public import CoreLean.WilsonLoop.Core.BoxStencilTwist
 public import CoreLean.WilsonLoop.Core.BoxSurfaceForm
 public import CoreLean.WilsonLoop.Core.BoxSymbolBounds
+public import CoreLean.WilsonLoop.Core.BoxTestContinuity
 public import CoreLean.WilsonLoop.Core.BoxTests
 public import CoreLean.WilsonLoop.Core.BoxTreeGauge
 public import CoreLean.WilsonLoop.Core.BoxWeight
@@ -1946,6 +1948,7 @@ public import CoreLean.WilsonLoop.Core.RComponentComm
 public import CoreLean.WilsonLoop.Core.RDecomposition
 public import CoreLean.WilsonLoop.Core.RHaarBlock
 public import CoreLean.WilsonLoop.Core.RHaarBlockRest
+public import CoreLean.WilsonLoop.Core.RIntegrandUnique
 public import CoreLean.WilsonLoop.Core.RIntegratedBound
 public import CoreLean.WilsonLoop.Core.RIntegratedComplexIntegral
 public import CoreLean.WilsonLoop.Core.RIntegratedCoreTerm
@@ -1964,6 +1967,7 @@ public import CoreLean.WilsonLoop.Core.RLabelFirstClassTest
 public import CoreLean.WilsonLoop.Core.RLabelVariables
 public import CoreLean.WilsonLoop.Core.ROperation
 public import CoreLean.WilsonLoop.Core.ROperationDensity
+public import CoreLean.WilsonLoop.Core.ROperationIntegrandContinuity
 public import CoreLean.WilsonLoop.Core.ROperationLift
 public import CoreLean.WilsonLoop.Core.ROperationMean
 public import CoreLean.WilsonLoop.Core.ROperationOrder
@@ -2177,6 +2181,7 @@ public import CoreLean.WilsonLoop.Core.StageCellGauge
 public import CoreLean.WilsonLoop.Core.StageChainBonds
 public import CoreLean.WilsonLoop.Core.StageChainBounds
 public import CoreLean.WilsonLoop.Core.StageChainChangeOfVariables
+public import CoreLean.WilsonLoop.Core.StageChainContinuity
 public import CoreLean.WilsonLoop.Core.StageChainEnds
 public import CoreLean.WilsonLoop.Core.StageChainImage
 public import CoreLean.WilsonLoop.Core.StageChainInterior
@@ -2186,6 +2191,7 @@ public import CoreLean.WilsonLoop.Core.StageChainStep
 public import CoreLean.WilsonLoop.Core.StageChainVariables
 public import CoreLean.WilsonLoop.Core.StageChangeOfVariables
 public import CoreLean.WilsonLoop.Core.StageComponentIntegral
+public import CoreLean.WilsonLoop.Core.StageComponentIntegralContinuity
 public import CoreLean.WilsonLoop.Core.StageComponentIntegralMass
 public import CoreLean.WilsonLoop.Core.StageComponentIntegralSlab
 public import CoreLean.WilsonLoop.Core.StageCoordinateField
@@ -2211,6 +2217,7 @@ public import CoreLean.WilsonLoop.Core.StageNumbersMinimiser
 public import CoreLean.WilsonLoop.Core.StageOuterVariables
 public import CoreLean.WilsonLoop.Core.StageReadBonds
 public import CoreLean.WilsonLoop.Core.StageReadLayerBonds
+public import CoreLean.WilsonLoop.Core.StageReferenceContinuity
 public import CoreLean.WilsonLoop.Core.StageTests
 public import CoreLean.WilsonLoop.Core.StarFormOperator
 public import CoreLean.WilsonLoop.Core.StarGammaFactor
@@ -2491,6 +2498,7 @@ public import CoreLean.WilsonLoop.Core.TopQuadraticForm
 public import CoreLean.WilsonLoop.Core.TopQuadraticVertices
 public import CoreLean.WilsonLoop.Core.TopTaylorLine
 public import CoreLean.WilsonLoop.Core.TopTermBounds
+public import CoreLean.WilsonLoop.Core.TopTestContinuity
 public import CoreLean.WilsonLoop.Core.TopTransverseMinimiser
 public import CoreLean.WilsonLoop.Core.TopVertexBounds
 public import CoreLean.WilsonLoop.Core.TopVertexBoundsSum
@@ -3547,6 +3555,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Order.Field
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Order.Mul
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Star.Unitary
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Chain
+public import CoreLean.WilsonLoop.ForMathlib.Topology.ChainContinuousOn
 public import CoreLean.WilsonLoop.ForMathlib.Topology.ClosedGraph
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Connected.Component
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Constructions
@@ -3727,6 +3736,7 @@ public import CoreLean.WilsonLoop.Proof.BentPath
 public import CoreLean.WilsonLoop.Proof.BlockAverage
 public import CoreLean.WilsonLoop.Proof.BodyCentreNumbers
 public import CoreLean.WilsonLoop.Proof.BodyCentreRuns
+public import CoreLean.WilsonLoop.Proof.BoxContinuity
 public import CoreLean.WilsonLoop.Proof.BoxPairNumbers
 public import CoreLean.WilsonLoop.Proof.CarrierChoices
 public import CoreLean.WilsonLoop.Proof.CascadeSmallness
@@ -3837,6 +3847,7 @@ public import CoreLean.WilsonLoop.Proof.Observable
 public import CoreLean.WilsonLoop.Proof.ObservableCast
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
+public import CoreLean.WilsonLoop.Proof.OldFieldIntegrand
 public import CoreLean.WilsonLoop.Proof.OldOccurrences
 public import CoreLean.WilsonLoop.Proof.OperationData
 public import CoreLean.WilsonLoop.Proof.OperationNumbers

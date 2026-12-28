@@ -1,6 +1,8 @@
 module
 
+public import CoreLean.WilsonLoop.Core.TopTestContinuity
 public import CoreLean.WilsonLoop.Core.TrivialTermRepresentative
+public import CoreLean.WilsonLoop.Proof.OldFieldIntegrand
 public import CoreLean.WilsonLoop.Proof.TestedOperationNumbers
 public import CoreLean.WilsonLoop.Proof.TrivialTermValue
 
@@ -13,11 +15,15 @@ the trivial field ([WL] `Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMI
 along the run `ϱ^h_{n+1} = 𝐑 F_{n+1} T ϱ^h_n` as an almost everywhere defined property
 (`ExpansionTerm.HasContinuousRepresentativeOn`) on the regions `topReach n`, which contain the
 trivial field.  The step and the operation are proved here on the terms which come from a term with
-the label of `ℓ₀`.  The terms which the operation forms by treating all the components of a term
-with large fields are one statement on the operation, a `sorry`.
+the label of `ℓ₀`.  For the terms which the operation forms by treating all the components of a term
+with large fields this rests on one statement on the integrand over the old fields
+(`TubeSetting.exists_integrandMovesContinuouslyOn_historyFresh`, `Proof/OldFieldIntegrand.lean`,
+a `sorry`).
 
 ## Main statements
 
+* `TubeSetting.continuous_labelTest_top_succ`: the test function of the label of `ℓ₀` is continuous
+  at the new order of a step.
 * `RunData.hasContinuousRepresentativeOn_term_next`: the operation keeps the representatives of the
   terms of `F T ϱ` with the label of `ℓ₀`.
 * `TubeSetting.hasContinuousRepresentativeOn_term_historyFresh`: the step carries the
@@ -25,7 +31,7 @@ with large fields are one statement on the operation, a `sorry`.
   `topReach (n + 1)`.
 * `TubeSetting.hasContinuousRepresentativeOn_term_historyDensity_succ_of_ne_top`: the terms which
   the operation forms by treating all the components of a term with large fields have
-  representatives continuous on `topReach (n + 1)` (`sorry`).
+  representatives continuous on `topReach (n + 1)`.
 * `TubeSetting.hasContinuousRepresentativeOn_term_historyDensity`: every term of `ϱ^h_n` with the
   label of `ℓ₀` has a representative continuous on `topReach n`, by induction on the order.
 * `TubeSetting.exists_continuousAt_ae_eq_integrand_historyDensity_top`: the integrands of these
@@ -124,53 +130,46 @@ namespace ParameterConstants.TubeSetting
 variable {L : ℕ} {PC : ParameterConstants L} (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G)
   (β : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ)
 
+/-- **The test function of the label of `ℓ₀` is continuous at the new order of a step** (Core,
+`eq:density`, `def:soft-test`; `HistoryTests.MinimiserSetting.continuous_labelTest_top`), by the
+numbers of the step: `2 (1 + κ_s) ε_{n+1} ≤ (5/2) c₈ < 10 B₃ L² c₈ ≤ a^v_1`
+(`MinimiserConstants.IsC₈Choice`). -/
+theorem continuous_labelTest_top_succ (hR : S.IsRunData 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
+    (hnum : 𝔇.IsStepNumbers (S.parameterSystem x).coupling n) :
+    Continuous (𝔇.c.historyTests.labelTest (Label.top S.cubeSystem (n + 1) hn)) := by
+  obtain ⟨_, hyp⟩ := hnum.stepIdentityHyp
+  have hN := hyp.numbers
+  have hO := hR.isOldTestsConstants.isC₈Choice.ten_mul_B₃_mul_le
+  have hε := hN.toReal_ε_succ_le.trans hN.two_mul_toReal_ε_le
+  have hc := 𝔇.O.c₈_pos
+  refine hnum.minimiserSetting.continuous_labelTest_top hn (by have := hN.fifty_le_R; omega)
+    hN.κs_pos hN.ε_succ_ne_zero hN.ε_succ_ne_top ?_
+  rw [hnum.minimiserSetting.a₁v_eq]
+  refine lt_of_lt_of_le ?_ hO
+  have hB := 𝔇.c.minimiser.one_le_B₃
+  have hL : (1 : ℝ) ≤ (S.cubeSystem.L : ℝ) ^ 2 :=
+    one_le_pow₀ (by exact_mod_cast S.cubeSystem.L_pos)
+  have h1 : (1 : ℝ) ≤ 𝔇.c.minimiser.B₃ * (S.cubeSystem.L : ℝ) ^ 2 := by nlinarith
+  have hκ := hN.κs_le
+  have hκ' := hN.κs_pos
+  nlinarith [ENNReal.toReal_nonneg (a := 𝔇.c.historyTests.ε (n + 1)),
+    mul_le_mul_of_nonneg_right h1 hc.le]
+
 /-- **The terms which the operation forms by treating all the components of a term have continuous
-representatives** (Core, `thm:r-operation`, with `prop:preparatory` and `prop:history-regular`;
-Supplement `S-prop:flat-values`): a term of `ϱ^h_{n+1} = 𝐑 F_{n+1} T ϱ^h_n` with the label of `ℓ₀`
-which the operation forms from a term of `F_{n+1} T ϱ^h_n` with another label, that is, with large
-fields all of whose components it treats in the first class (`Label.rLabel`), has a representative
-continuous on `topReach (n + 1)`.
-
-`sorry`.  In each component `X` the operation integrates the old term with the factors `Π^Θ_X` over
-the old fields and the field in the box, and gives the new field in the box the density
-`w^r_X / 𝒩^r_X`; the soft test `χ_{n+1}(X^{∼-6})` stands before it, since `X` is in the first class
-(Core `def:r-operation`, `eq:r-component`; `ROperationData.rCoreTerm`).  What enters is
-
-* `prop:preparatory`: the factors which the stages remove, with the coordinates of a stage
-  (`lem:stage-coordinates`) and the slice of the box (`lem:box-slice`), in which the integral over
-  the old fields is one over a fixed domain with a Jacobian smooth in `V_{n+1}`;
-* `prop:history-regular`: the data on the support of the tests are regular in the layers, so that
-  the minimisers and logarithms which the term reads are defined and continuous there;
-* `thm:r-operation`: the operation and its integrals (`lem:r-integrals`), with
-  `lem:operation-tests` and `prop:box-background`, the hypothesis `htest`, by which the sharp tests
-  equal one on the support of the soft ones and the weight `w^r_X` is continuous.
+representatives** (Core, `eq:r-term`, `thm:r-operation`(v); Supplement `S-prop:flat-values`): a term
+of `ϱ^h_{n+1} = 𝐑 F_{n+1} T ϱ^h_n` with the label of `ℓ₀` which the operation forms from a term of
+`F_{n+1} T ϱ^h_n` with another label, that is, with large fields all of whose components it treats
+in the first class (`Label.rLabel`), has a representative continuous on `topReach (n + 1)`.
 
 The source has no separate statement of the continuity.  It is asked on `topReach (n + 1)` only,
-which is what the step at the next order reads.  On paper it holds at every field, since no factor
-jumps where the others do not vanish:
-
-* *The new field.*  Every cube of `𝗌_{n+1}` carries a soft test of `V_{n+1}`: those of `Ω_{n+1}` and
-  of `X \ W_n^{∼4}` the tests of the old term, whose cubes `□^{∼4}` miss the box `Λ_X`
-  (`Label.IsSmallOld.disjoint_cubeSupport_treatedBox_of_notMem`), and those of
-  `X^{∼-6} = W_n^{∼4}` the test `χ_{n+1}(X^{∼-6})`.  Where they do not vanish, all the plaquettes of
-  `V_{n+1}` are at most `2 (1 + κ_s) ε_{n+1} ≤ 4 (1 + κ_s) ε̂`, with `ε̂` the bound of `ε_n` in
-  `lem:old-tests` (`CubeTestParams.plaqDev_le_of_testProduct_ne_zero`).  This is below the levels at
-  which a factor can jump, `ε' = 2 L² (1 + κ_s) ε̂` of the regular set and `a^v_1 ≥ 4 B₃ ε'` of the
-  minimisers, so the term vanishes near every field with a plaquette at one of them.
-* *The weight of the box.*  Where the integral over the old fields does not vanish, `V^r_Λ` is
-  defined; where the cut-off of `w^r_X` does not vanish either, the plaquettes in the box are at
-  most `(5 B₈ M⁶ + 4 (1 + κ_s) M₀) ε_{n+1}`, inside the domain of `U_{n+1,X}`
-  (`eq:relic-data-room`).  The quotient `w^r_X / 𝒩^r_X` is bounded (`prop:box-denominator`).
-* *The old fields.*  At fixed coordinates of the stages, the sharp factors of `Π^Θ_X` equal one
-  where the soft ones do not vanish, and so do those of the label which read the new field.  The
-  tests of the scale `h` which remain next to `χ_{h,1/2}` (the remark after `prop:preparatory`)
-  read the old fields only, and do not move with `V_{n+1}`.  The frontiers which remain,
-  `‖B'(b)‖ = δ'_{n+1}`, the level `a_⋆` of the data of `χ_{h,1/2}` and the spheres of the
-  coordinates `B_j` and of the fluctuation fields, are null sets of the old fields for every
-  `V_{n+1}`.
-* *The lower orders.*  A plaquette of `V_j` which no test of the order `j` controls has no corner in
-  `Ω_j`, so that its bonds do not move with the field of the next order: whether a minimiser which
-  reads it is defined does not depend on `V_{n+1}`. -/
+which is what the step at the next order reads.  Where no soft test of `V_{n+1}` vanishes, the
+integrand over the old fields moves continuously with the new field for some data of the
+construction (`exists_integrandMovesContinuouslyOn_historyFresh`, `sorry`).  By dominated
+convergence the new term has a continuous representative there, also with the data of the run, whose
+integrand is equal almost everywhere
+(`ROperationData.IsConstruction.hasContinuousRepresentativeOn_rIntegratedTerm`).  Where a soft test
+vanishes the representative goes to zero with the test function, which bounds the term
+(`isBigO_integrand_historyDensity`, `HasContinuousRepresentativeOn.of_isBigO`). -/
 theorem hasContinuousRepresentativeOn_term_historyDensity_succ_of_ne_top
     [ConnectedSpace G.carrier] (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) (hreg : S.HasRegularHistories 𝔇)
@@ -184,11 +183,22 @@ theorem hasContinuousRepresentativeOn_term_historyDensity_succ_of_ne_top
       Label.top S.cubeSystem (n + 1) hn) :
     ((S.historyDensity 𝔇 β x (n + 1) hn).term p).HasContinuousRepresentativeOn
       (S.topReach 𝔇 β x (n + 1) hn) := by
-  -- the sharp tests equal one where the soft ones do not vanish, and the background of the box is
-  -- defined there (`lem:operation-tests`, `prop:box-background`)
-  have _ := @IsTestedOperationNumbers.operationFactorsEqOne _ _ _ _ _ _ S 𝔇 htest hR hop x hx
-  have _ := IsTestedOperationNumbers.exists_boxBackgroundProperty htest hR hop hx
-  sorry
+  obtain ⟨D, hb, hc, hD⟩ := S.exists_integrandMovesContinuouslyOn_historyFresh 𝔇 β x hR hop hx hreg
+    htest hn hnum p hp h
+  have hT := S.isIntegratedOutSetting_fresh_historyDensity 𝔇 β x hR hop hx hn hnum p.1.1 p.2.1
+  have : IsEmpty (Label.rLabel p.2.2.choice
+      (S.cubeSystem.lt_L_mul_R_of_le_L 𝔇.hL (n + 1))).largeComponents :=
+    Label.isEmpty_largeComponents_of_Z_eq_empty (Label.Z_eq_empty_of_eq_top h)
+  have hc' := Density.isConstruction_constructionROperationData _ _ _ _ _ _ p.1
+  obtain ⟨g, hg, hae, hcont⟩ := hc'.hasContinuousRepresentativeOn_rIntegratedTerm hc hb
+    p.2.2.treated_subset p.2.2.treatsSmallOld hT hD
+  refine .of_isBigO (S.continuous_labelTest_top_succ 𝔇 x hR hn (hnum n le_rfl)) ?_
+    ⟨_, hg.mul_const _, hae.mono fun y hy ↦ congrArg (· * _) hy,
+      fun V hV ↦ (hcont V hV).mul continuousAt_const⟩
+  have hO := S.isBigO_integrand_historyDensity 𝔇 β x hR hop hx hn
+    (fun j hj ↦ hnum j (Nat.le_of_lt_succ hj)) p
+  unfold CoreTerm.testFunction at hO
+  rwa [h] at hO
 
 /-- **The terms of `ϱ^h_n` with the label of `ℓ₀` have representatives continuous on the region of
 the fluctuations** ([WL] `sec:reference-gas`; Supplement `S-prop:flat-values`; Core
@@ -198,7 +208,7 @@ operation from a term of `F_{n+1} T ϱ^h_n`.  If that term has the label of `ℓ
 representative (`hasContinuousRepresentativeOn_term_historyFresh`) and the operation, which treats
 none of its components, keeps it (`RunData.hasContinuousRepresentativeOn_term_next`).  If not, the
 operation treats all of its components
-(`hasContinuousRepresentativeOn_term_historyDensity_succ_of_ne_top`, `sorry`).
+(`hasContinuousRepresentativeOn_term_historyDensity_succ_of_ne_top`).
 
 The four parts go together.  The step at the order `n` asks a representative on `topReach n` of
 *every* term of `ϱ^h_n` with the label of `ℓ₀`, also of those which the operation formed at an
