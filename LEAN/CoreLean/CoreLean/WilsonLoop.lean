@@ -1828,6 +1828,7 @@ public import CoreLean.WilsonLoop.Core.ParameterFamilyFields
 public import CoreLean.WilsonLoop.Core.ParameterFamilyFrames
 public import CoreLean.WilsonLoop.Core.ParameterFamilySecondEntry
 public import CoreLean.WilsonLoop.Core.ParameterFamilySource
+public import CoreLean.WilsonLoop.Core.ParameterFamilySourceEntry
 public import CoreLean.WilsonLoop.Core.ParameterFieldDecay
 public import CoreLean.WilsonLoop.Core.ParameterFieldLocality
 public import CoreLean.WilsonLoop.Core.ParameterFieldOnCubes
@@ -1840,6 +1841,7 @@ public import CoreLean.WilsonLoop.Core.PhiBoxLayers
 public import CoreLean.WilsonLoop.Core.PieceChain
 public import CoreLean.WilsonLoop.Core.PieceClusters
 public import CoreLean.WilsonLoop.Core.PieceConnected
+public import CoreLean.WilsonLoop.Core.PieceCorners
 public import CoreLean.WilsonLoop.Core.PieceDomains
 public import CoreLean.WilsonLoop.Core.PieceExpansion
 public import CoreLean.WilsonLoop.Core.PieceIdentity
@@ -1948,6 +1950,7 @@ public import CoreLean.WilsonLoop.Core.RareStepsWidth
 public import CoreLean.WilsonLoop.Core.ReFormL2OperatorLinear
 public import CoreLean.WilsonLoop.Core.ReachCauchy
 public import CoreLean.WilsonLoop.Core.ReachPotentials
+public import CoreLean.WilsonLoop.Core.ReachedComponentsOfPair
 public import CoreLean.WilsonLoop.Core.RealBodyFields
 public import CoreLean.WilsonLoop.Core.RealForms
 public import CoreLean.WilsonLoop.Core.RealLandauPair

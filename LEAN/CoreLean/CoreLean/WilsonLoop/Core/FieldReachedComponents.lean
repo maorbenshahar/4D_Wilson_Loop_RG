@@ -17,6 +17,7 @@ Core `lem:term-pieces`(ii).
 
 * `Cubes.AgreeOnReached`: two families of parameters agree on the components of a set of cubes which
   meet both a set `J` and a set `A`.
+* `Cubes.reachedPart`: the union of these components.
 * `Label.interiorCubes`: the union of the sets `J_X`, the cubes of `π_n` which meet a set `X^{∼-1}`.
 
 ## Main statements
@@ -24,6 +25,9 @@ Core `lem:term-pieces`(ii).
 * `DomainSeq.paramCubeField_apply_eq_zero_of_component`,
   `DomainSeq.paramCubeSourceField_apply_eq_zero_of_component`: **a field vanishes on a component of
   its cubes on which its data vanish**, whatever the parameters are.
+* `DomainSeq.paramCubeField_apply_eq_of_near`, `DomainSeq.paramCubeSourceField_apply_eq_of_near`:
+  two fields with different centres agree on `A` if they agree near the components which are
+  reached.
 * `DomainSeq.paramCubeField_apply_eq_of_reached`,
   `DomainSeq.paramCubeSourceField_apply_eq_of_reached`: **two fields agree on the cubes of `A` if
   their parameters agree on the components which meet both `A` and the cubes `J` of the data**.
@@ -189,11 +193,93 @@ private theorem fieldCubes_subset_of_eq_zero (hA₀ : A₀ ⊆ T) (hs : ∀ i �
     CubeSystem.fieldCubes A₀ s ⊆ T := union_subset hA₀ fun i hi ↦
   by_contra fun h ↦ (CubeSystem.mem_parameterCubes.1 hi).2 (hs i h)
 
-/-- The cubes of a field in a set on which the parameters agree. -/
-private theorem mem_fieldCubes_congr {i : (C.pi n hn).Idx} (h : s i = s' i) :
-    i ∈ CubeSystem.fieldCubes A₀ s ↔ i ∈ CubeSystem.fieldCubes A₀ s' := by
-  simp only [CubeSystem.fieldCubes, mem_union, CubeSystem.mem_parameterCubes]
-  rw [h]
+/-- The cubes of a field are those at which its parameters, one on the centre, do not vanish. -/
+private theorem mem_fieldCubes_iff {i : (C.pi n hn).Idx} :
+    i ∈ CubeSystem.fieldCubes A₀ s ↔ A₀.piecewise 1 s i ≠ 0 := by
+  by_cases hi : i ∈ A₀ <;> simp [CubeSystem.fieldCubes, CubeSystem.mem_parameterCubes, hi]
+
+/-- The part of a set `T` of cubes which is reached from both `J` and `A`: the wall-connected
+components of `T` which meet both. -/
+def _root_.CoreLean.WilsonLoop.Cubes.reachedPart {m : ℕ} [NeZero m]
+    (T J A : Finset (Fin 4 → ZMod m)) : Finset (Fin 4 → ZMod m) :=
+  (wallGraph (ZMod m)).touchingPart T A ∩ (wallGraph (ZMod m)).touchingPart T J
+
+/-- **Two fields agree on the cubes of `A` if they agree on their common components which are
+reached** (Core `lem:term-pieces`(ii)): the fields may have different centres `A₀` and `A₀'` in
+`J`, frames and data; the parameters vanish off `T`, and agree, with the value one on the centres,
+on the components of `T` which meet `J` and `A`; and the data vanish at the cubes of the fields
+which are not in `J`. -/
+theorem paramCubeField_apply_eq_of_near (h : D.IsCubeFieldDefined E A₀ s F B)
+    (h' : D.IsCubeFieldDefined E A₀' s' F' B') (hκ : 0 < κ) (hA₀ : A₀ ⊆ J) (hA₀' : A₀' ⊆ J)
+    (hJT : J ⊆ T) (hT : ∀ i ∉ T, s i = 0) (hT' : ∀ i ∉ T, s' i = 0)
+    (hs : ∀ i ∈ Cubes.reachedPart T J A, A₀.piecewise 1 s i = A₀'.piecewise 1 s' i)
+    (h0 : ∀ c : LBond D.toSeqDom, (C.cells c.scale c.2.1).centre (D.lbondSite c) ∈
+      (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s \ J) → 𝔟 c = 0)
+    (h0' : ∀ c : LBond D.toSeqDom, (C.cells c.scale c.2.1).centre (D.lbondSite c) ∈
+      (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀' s' \ J) → 𝔟' c = 0)
+    (h𝔟 : D.IsSmallCubeData E A₀ s F 16 𝔟) (h𝔟' : D.IsSmallCubeData E A₀' s' F' 16 𝔟')
+    {x : Site C.size} (hx : x ∈ (C.pi n hn).unionSites A) (μ : Fin 4)
+    (near : ∀ W ⊆ CubeSystem.fieldCubes A₀ s, W ⊆ CubeSystem.fieldCubes A₀' s' →
+      (∀ i ∈ W, ∀ j ∈ CubeSystem.fieldCubes A₀ s, (wallGraph (ZMod _)).Adj i j → j ∈ W) →
+      (∀ i ∈ W, ∀ j ∈ CubeSystem.fieldCubes A₀' s', (wallGraph (ZMod _)).Adj i j → j ∈ W) →
+      W ⊆ Cubes.reachedPart T J A → x ∈ (C.pi n hn).unionSites W →
+        D.paramCubeField E A₀ s F 𝔟 μ x = D.paramCubeField E A₀' s' F' 𝔟' μ x) :
+    D.paramCubeField E A₀ s F 𝔟 μ x = D.paramCubeField E A₀' s' F' 𝔟' μ x := by
+  have hmem {W : Finset (C.pi n hn).Idx} :
+      (C.pi n hn).cubeOf x ∈ W → x ∈ (C.pi n hn).unionSites W := CubeGrid.mem_unionSites.2
+  have hsub {W Q : Finset (C.pi n hn).Idx} (hW : W ⊆ Q) (hd : Disjoint W J) :
+      (C.pi n hn).unionSites W ⊆ (C.pi n hn).unionSites (Q \ J) :=
+    CubeGrid.unionSites_mono (subset_sdiff.2 ⟨hW, hd⟩)
+  exact SimpleGraph.eq_of_touchingPart (z := 0)
+    (fieldCubes_subset_of_eq_zero (hA₀.trans hJT) hT)
+    (fieldCubes_subset_of_eq_zero (hA₀'.trans hJT) hT') (CubeGrid.mem_unionSites.1 hx)
+    (fun j hj ↦ by rw [mem_fieldCubes_iff, mem_fieldCubes_iff, hs j hj])
+    (fun hi ↦ paramCubeField_apply_eq_zero (fun h ↦ hi (CubeGrid.mem_unionSites.1 h)) μ)
+    (fun hi ↦ paramCubeField_apply_eq_zero (fun h ↦ hi (CubeGrid.mem_unionSites.1 h)) μ)
+    (fun W hWQ hiW hW hd ↦ paramCubeField_apply_eq_zero_of_component h hκ hWQ hW
+      (fun c hc ↦ h0 c (hsub hWQ hd hc)) h𝔟 (hmem hiW) μ)
+    (fun W hWQ hiW hW hd ↦ paramCubeField_apply_eq_zero_of_component h' hκ hWQ hW
+      (fun c hc ↦ h0' c (hsub hWQ hd hc)) h𝔟' (hmem hiW) μ)
+    (fun W hWQ hWQ' hiW hW hW' hWr ↦ near W hWQ hWQ' hW hW' hWr (hmem hiW))
+
+/-- **Two functions with a source agree on the cubes of `A` if they agree on their common components
+which are reached** (Core `lem:term-pieces`(ii)): as `paramCubeField_apply_eq_of_near`, for families
+with local sources and sources which vanish at the cubes of the functions which are not in `J`. -/
+theorem paramCubeSourceField_apply_eq_of_near (hE : E.HasLocalSources)
+    (h : D.IsCubeFieldDefined E A₀ s F B) (h' : D.IsCubeFieldDefined E A₀' s' F' B') (hκ : 0 < κ)
+    (hA₀ : A₀ ⊆ J) (hA₀' : A₀' ⊆ J) (hJT : J ⊆ T) (hT : ∀ i ∉ T, s i = 0) (hT' : ∀ i ∉ T, s' i = 0)
+    (hs : ∀ i ∈ Cubes.reachedPart T J A, A₀.piecewise 1 s i = A₀'.piecewise 1 s' i)
+    (hj0 : ∀ μ, ∀ x ∈ (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s \ J), 𝔧 μ x = 0)
+    (hj0' : ∀ μ, ∀ x ∈ (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀' s' \ J), 𝔧' μ x = 0)
+    (h0 : ∀ c : LBond D.toSeqDom, (C.cells c.scale c.2.1).centre (D.lbondSite c) ∈
+      (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s \ J) → 𝔟 c = 0)
+    (h0' : ∀ c : LBond D.toSeqDom, (C.cells c.scale c.2.1).centre (D.lbondSite c) ∈
+      (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀' s' \ J) → 𝔟' c = 0)
+    (h𝔟 : D.IsSmallCubeSource E A₀ s F 16 𝔧 𝔟) (h𝔟' : D.IsSmallCubeSource E A₀' s' F' 16 𝔧' 𝔟')
+    {x : Site C.size} (hx : x ∈ (C.pi n hn).unionSites A) (μ : Fin 4)
+    (near : ∀ W ⊆ CubeSystem.fieldCubes A₀ s, W ⊆ CubeSystem.fieldCubes A₀' s' →
+      (∀ i ∈ W, ∀ j ∈ CubeSystem.fieldCubes A₀ s, (wallGraph (ZMod _)).Adj i j → j ∈ W) →
+      (∀ i ∈ W, ∀ j ∈ CubeSystem.fieldCubes A₀' s', (wallGraph (ZMod _)).Adj i j → j ∈ W) →
+      W ⊆ Cubes.reachedPart T J A → x ∈ (C.pi n hn).unionSites W →
+        D.paramCubeSourceField E A₀ s F 𝔧 𝔟 μ x = D.paramCubeSourceField E A₀' s' F' 𝔧' 𝔟' μ x) :
+    D.paramCubeSourceField E A₀ s F 𝔧 𝔟 μ x = D.paramCubeSourceField E A₀' s' F' 𝔧' 𝔟' μ x := by
+  have hmem {W : Finset (C.pi n hn).Idx} :
+      (C.pi n hn).cubeOf x ∈ W → x ∈ (C.pi n hn).unionSites W := CubeGrid.mem_unionSites.2
+  have hsub {W Q : Finset (C.pi n hn).Idx} (hW : W ⊆ Q) (hd : Disjoint W J) :
+      (C.pi n hn).unionSites W ⊆ (C.pi n hn).unionSites (Q \ J) :=
+    CubeGrid.unionSites_mono (subset_sdiff.2 ⟨hW, hd⟩)
+  exact SimpleGraph.eq_of_touchingPart (z := 0)
+    (fieldCubes_subset_of_eq_zero (hA₀.trans hJT) hT)
+    (fieldCubes_subset_of_eq_zero (hA₀'.trans hJT) hT') (CubeGrid.mem_unionSites.1 hx)
+    (fun j hj ↦ by rw [mem_fieldCubes_iff, mem_fieldCubes_iff, hs j hj])
+    (fun hi ↦ paramCubeSourceField_apply_eq_zero (fun h ↦ hi (CubeGrid.mem_unionSites.1 h)) μ)
+    (fun hi ↦ paramCubeSourceField_apply_eq_zero (fun h ↦ hi (CubeGrid.mem_unionSites.1 h)) μ)
+    (fun W hWQ hiW hW hd ↦ paramCubeSourceField_apply_eq_zero_of_component hE h hκ hWQ hW
+      (fun ν y hy ↦ hj0 ν y (hsub hWQ hd hy)) (fun c hc ↦ h0 c (hsub hWQ hd hc)) h𝔟 (hmem hiW) μ)
+    (fun W hWQ hiW hW hd ↦ paramCubeSourceField_apply_eq_zero_of_component hE h' hκ hWQ hW
+      (fun ν y hy ↦ hj0' ν y (hsub hWQ hd hy)) (fun c hc ↦ h0' c (hsub hWQ hd hc)) h𝔟' (hmem hiW)
+        μ)
+    (fun W hWQ hWQ' hiW hW hW' hWr ↦ near W hWQ hWQ' hW hW' hWr (hmem hiW))
 
 /-- **A field reads the components of its cubes which are reached** (Core `lem:term-pieces`(ii)):
 let the cubes of two fields with the centre `A₀ ⊆ J` lie in `Y`, let their frames agree on `Y`, and
@@ -213,28 +299,18 @@ theorem paramCubeField_apply_eq_of_reached (h : D.IsCubeFieldDefined E A₀ s F 
     {x : Site C.size} (hx : x ∈ (C.pi n hn).unionSites A) (μ : Fin 4) :
     D.paramCubeField E A₀ s F 𝔟 μ x = D.paramCubeField E A₀ s' F' 𝔟' μ x := by
   obtain ⟨T, hJT, hT, hT', hs⟩ := hs
-  have hmem {W : Finset (C.pi n hn).Idx} :
-      (C.pi n hn).cubeOf x ∈ W → x ∈ (C.pi n hn).unionSites W := CubeGrid.mem_unionSites.2
-  have hsub {W Q : Finset (C.pi n hn).Idx} (hW : W ⊆ Q) (hQ : Q ⊆ Y) (hd : Disjoint W J) :
-      (C.pi n hn).unionSites W ⊆ (C.pi n hn).unionSites (Y \ J) :=
-    CubeGrid.unionSites_mono (subset_sdiff.2 ⟨hW.trans hQ, hd⟩)
-  refine SimpleGraph.eq_of_touchingPart (z := 0)
-    (fieldCubes_subset_of_eq_zero (hA₀.trans hJT) hT)
-    (fieldCubes_subset_of_eq_zero (hA₀.trans hJT) hT') (CubeGrid.mem_unionSites.1 hx)
-    (fun j hj ↦ mem_fieldCubes_congr (hs j hj))
-    (fun hi ↦ paramCubeField_apply_eq_zero (fun h ↦ hi (CubeGrid.mem_unionSites.1 h)) μ)
-    (fun hi ↦ paramCubeField_apply_eq_zero (fun h ↦ hi (CubeGrid.mem_unionSites.1 h)) μ)
-    (fun W hWQ hiW hW hd ↦ paramCubeField_apply_eq_zero_of_component h hκ hWQ hW
-      (fun c hc ↦ h0 c (hsub hWQ hY hd hc)) h𝔟 (hmem hiW) μ)
-    (fun W hWQ hiW hW hd ↦ paramCubeField_apply_eq_zero_of_component h' hκ hWQ hW
-      (fun c hc ↦ ?_) h𝔟' (hmem hiW) μ)
-    (fun W hWQ hWQ' hiW hW hW' hWr ↦ paramCubeField_apply_eq_of_component h h' hκ hWQ hWQ' hW hW'
-      (fun i hi ↦ ?_) (hF.mono (CubeGrid.unionSites_mono (hWQ.trans hY)))
-      (fun c hc ↦ hbb c (CubeGrid.unionSites_mono (hWQ.trans hY) hc)) h𝔟
-      (h𝔟'.anti (by norm_num)) (hmem hiW) μ)
-  · have hc' := hsub hWQ hY' hd hc
-    rw [← hbb c (CubeGrid.unionSites_mono sdiff_subset hc'), h0 c hc']
-  · simp only [Finset.piecewise, hs i (hWr hi)]
+  have hsub {Q : Finset (C.pi n hn).Idx} (hQ : Q ⊆ Y) :
+      (C.pi n hn).unionSites (Q \ J) ⊆ (C.pi n hn).unionSites (Y \ J) :=
+    CubeGrid.unionSites_mono (sdiff_subset_sdiff hQ Subset.rfl)
+  refine paramCubeField_apply_eq_of_near h h' hκ hA₀ hA₀ hJT hT hT'
+    (fun i hi ↦ by simp only [Finset.piecewise, hs i hi]) (fun c hc ↦ h0 c (hsub hY hc))
+    (fun c hc ↦ ?_) h𝔟 h𝔟' hx μ fun W hWQ hWQ' hW hW' hWr hxW ↦
+      paramCubeField_apply_eq_of_component h h' hκ hWQ hWQ' hW hW'
+        (fun i hi ↦ by simp only [Finset.piecewise, hs i (hWr hi)])
+        (hF.mono (CubeGrid.unionSites_mono (hWQ.trans hY)))
+        (fun c hc ↦ hbb c (CubeGrid.unionSites_mono (hWQ.trans hY) hc)) h𝔟
+        (h𝔟'.anti (by norm_num)) hxW μ
+  rw [← hbb c (CubeGrid.unionSites_mono sdiff_subset (hsub hY' hc)), h0 c (hsub hY' hc)]
 
 /-- **A function with a source reads the components of its cubes which are reached** (Core
 `lem:term-pieces`(ii)): as `paramCubeField_apply_eq_of_reached`, for families with local sources and
@@ -254,34 +330,23 @@ theorem paramCubeSourceField_apply_eq_of_reached (hE : E.HasLocalSources)
     {x : Site C.size} (hx : x ∈ (C.pi n hn).unionSites A) (μ : Fin 4) :
     D.paramCubeSourceField E A₀ s F 𝔧 𝔟 μ x = D.paramCubeSourceField E A₀ s' F' 𝔧' 𝔟' μ x := by
   obtain ⟨T, hJT, hT, hT', hs⟩ := hs
-  have hmem {W : Finset (C.pi n hn).Idx} :
-      (C.pi n hn).cubeOf x ∈ W → x ∈ (C.pi n hn).unionSites W := CubeGrid.mem_unionSites.2
-  have hsub {W Q : Finset (C.pi n hn).Idx} (hW : W ⊆ Q) (hQ : Q ⊆ Y) (hd : Disjoint W J) :
-      (C.pi n hn).unionSites W ⊆ (C.pi n hn).unionSites (Y \ J) :=
-    CubeGrid.unionSites_mono (subset_sdiff.2 ⟨hW.trans hQ, hd⟩)
+  have hsub {Q : Finset (C.pi n hn).Idx} (hQ : Q ⊆ Y) :
+      (C.pi n hn).unionSites (Q \ J) ⊆ (C.pi n hn).unionSites (Y \ J) :=
+    CubeGrid.unionSites_mono (sdiff_subset_sdiff hQ Subset.rfl)
   have hYJ : (C.pi n hn).unionSites (Y \ J) ⊆ (C.pi n hn).unionSites Y :=
     CubeGrid.unionSites_mono sdiff_subset
-  refine SimpleGraph.eq_of_touchingPart (z := 0)
-    (fieldCubes_subset_of_eq_zero (hA₀.trans hJT) hT)
-    (fieldCubes_subset_of_eq_zero (hA₀.trans hJT) hT') (CubeGrid.mem_unionSites.1 hx)
-    (fun j hj ↦ mem_fieldCubes_congr (hs j hj))
-    (fun hi ↦ paramCubeSourceField_apply_eq_zero (fun h ↦ hi (CubeGrid.mem_unionSites.1 h)) μ)
-    (fun hi ↦ paramCubeSourceField_apply_eq_zero (fun h ↦ hi (CubeGrid.mem_unionSites.1 h)) μ)
-    (fun W hWQ hiW hW hd ↦ paramCubeSourceField_apply_eq_zero_of_component hE h hκ hWQ hW
-      (fun ν y hy ↦ hj0 ν y (hsub hWQ hY hd hy)) (fun c hc ↦ h0 c (hsub hWQ hY hd hc)) h𝔟
-      (hmem hiW) μ)
-    (fun W hWQ hiW hW hd ↦ paramCubeSourceField_apply_eq_zero_of_component hE h' hκ hWQ hW
-      (fun ν y hy ↦ ?_) (fun c hc ↦ ?_) h𝔟' (hmem hiW) μ)
-    (fun W hWQ hWQ' hiW hW hW' hWr ↦ paramCubeSourceField_apply_eq_of_component hE h h' hκ hWQ hWQ'
-      hW hW' (fun i hi ↦ ?_) (hF.mono (CubeGrid.unionSites_mono (hWQ.trans hY)))
-      (fun ν y hy ↦ hj ν y (CubeGrid.unionSites_mono (hWQ.trans hY) hy))
-      (fun c hc ↦ hbb c (CubeGrid.unionSites_mono (hWQ.trans hY) hc)) h𝔟
-      (h𝔟'.anti (by norm_num)) (hmem hiW) μ)
-  · have hy' := hsub hWQ hY' hd hy
-    rw [← hj ν y (hYJ hy'), hj0 ν y hy']
-  · have hc' := hsub hWQ hY' hd hc
-    rw [← hbb c (hYJ hc'), h0 c hc']
-  · simp only [Finset.piecewise, hs i (hWr hi)]
+  refine paramCubeSourceField_apply_eq_of_near hE h h' hκ hA₀ hA₀ hJT hT hT'
+    (fun i hi ↦ by simp only [Finset.piecewise, hs i hi]) (fun ν y hy ↦ hj0 ν y (hsub hY hy))
+    (fun ν y hy ↦ ?_) (fun c hc ↦ h0 c (hsub hY hc)) (fun c hc ↦ ?_) h𝔟 h𝔟' hx μ
+      fun W hWQ hWQ' hW hW' hWr hxW ↦
+        paramCubeSourceField_apply_eq_of_component hE h h' hκ hWQ hWQ' hW hW'
+          (fun i hi ↦ by simp only [Finset.piecewise, hs i (hWr hi)])
+          (hF.mono (CubeGrid.unionSites_mono (hWQ.trans hY)))
+          (fun ν y hy ↦ hj ν y (CubeGrid.unionSites_mono (hWQ.trans hY) hy))
+          (fun c hc ↦ hbb c (CubeGrid.unionSites_mono (hWQ.trans hY) hc)) h𝔟
+          (h𝔟'.anti (by norm_num)) hxW μ
+  · rw [← hj ν y (hYJ (hsub hY' hy)), hj0 ν y (hsub hY' hy)]
+  · rw [← hbb c (hYJ (hsub hY' hc)), h0 c (hsub hY' hc)]
 
 end DomainSeq
 
