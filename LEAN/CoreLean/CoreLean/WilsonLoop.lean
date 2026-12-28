@@ -2165,6 +2165,7 @@ public import CoreLean.WilsonLoop.Core.StageNumbersMinimiser
 public import CoreLean.WilsonLoop.Core.StageOuterVariables
 public import CoreLean.WilsonLoop.Core.StageReadBonds
 public import CoreLean.WilsonLoop.Core.StageReadLayerBonds
+public import CoreLean.WilsonLoop.Core.StageReferenceContinuity
 public import CoreLean.WilsonLoop.Core.StageTests
 public import CoreLean.WilsonLoop.Core.StarFormOperator
 public import CoreLean.WilsonLoop.Core.StarGammaFactor
@@ -3497,6 +3498,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Order.Field
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Order.Mul
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Star.Unitary
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Chain
+public import CoreLean.WilsonLoop.ForMathlib.Topology.ChainContinuousOn
 public import CoreLean.WilsonLoop.ForMathlib.Topology.ClosedGraph
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Connected.Component
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Constructions
