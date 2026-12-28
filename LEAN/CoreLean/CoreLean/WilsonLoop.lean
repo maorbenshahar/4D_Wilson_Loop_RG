@@ -1973,6 +1973,7 @@ public import CoreLean.WilsonLoop.Core.SecondOrderVanishingMatrix
 public import CoreLean.WilsonLoop.Core.SecondPairEntry
 public import CoreLean.WilsonLoop.Core.SecondPairField
 public import CoreLean.WilsonLoop.Core.SecondPairFrame
+public import CoreLean.WilsonLoop.Core.SecondPairSurface
 public import CoreLean.WilsonLoop.Core.SeedData
 public import CoreLean.WilsonLoop.Core.SeedExponentiation
 public import CoreLean.WilsonLoop.Core.SeparatedLabels
