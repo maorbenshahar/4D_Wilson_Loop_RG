@@ -163,6 +163,7 @@ public import CoreLean.WilsonLoop.Core.GluedFieldRegular
 public import CoreLean.WilsonLoop.Core.GluedNearAtPair
 public import CoreLean.WilsonLoop.Core.InnerRegular
 public import CoreLean.WilsonLoop.Core.InteriorEvaluationPairs
+public import CoreLean.WilsonLoop.Core.LabelConfigAction
 public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair
 public import CoreLean.WilsonLoop.Core.LabelDataBackground
 public import CoreLean.WilsonLoop.Core.LabelDataComplexFamily

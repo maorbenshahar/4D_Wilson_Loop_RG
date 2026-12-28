@@ -280,6 +280,9 @@ theorem componentAttachments : True := by
   have _ := @responseRemainder_hessian_cut
   have _ := @responseRemainder_two_cut
   have _ := @RsD_Gp_cut
+  -- the action along the stages of the label at a real pair (step (1) of the local part of
+  -- prop:lumped-real)
+  have _ := @HasSupportMovedMinimiser.exists_action_realLabelConfig_le
   -- lem:wilson-tail at a real pair, for the local part with the inner coupling and with a bound
   -- uniform in `n`, for prop:lumped-real; and for the local part with the coupling of the label
   have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds
