@@ -389,6 +389,7 @@ public import CoreLean.WilsonLoop.Core.CauchyPot
 public import CoreLean.WilsonLoop.Core.CauchyPotentials
 public import CoreLean.WilsonLoop.Core.CellCentreBall
 public import CoreLean.WilsonLoop.Core.CellCentreDistance
+public import CoreLean.WilsonLoop.Core.CellChartData
 public import CoreLean.WilsonLoop.Core.CellDomainSum
 public import CoreLean.WilsonLoop.Core.CellEnergy
 public import CoreLean.WilsonLoop.Core.CellKernelForm
@@ -3703,6 +3704,7 @@ public import CoreLean.WilsonLoop.Proof.BoxPairNumbers
 public import CoreLean.WilsonLoop.Proof.CarrierChoices
 public import CoreLean.WilsonLoop.Proof.CascadeSmallness
 public import CoreLean.WilsonLoop.Proof.CellEnergy
+public import CoreLean.WilsonLoop.Proof.CellEnergyBounds
 public import CoreLean.WilsonLoop.Proof.CellKernel
 public import CoreLean.WilsonLoop.Proof.CellSmooth
 public import CoreLean.WilsonLoop.Proof.CentreSymmetry
