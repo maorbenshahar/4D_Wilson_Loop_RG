@@ -391,6 +391,7 @@ public import CoreLean.WilsonLoop.Core.CellCentreDistance
 public import CoreLean.WilsonLoop.Core.CellEnergy
 public import CoreLean.WilsonLoop.Core.CellGauge
 public import CoreLean.WilsonLoop.Core.CellGaugeDifference
+public import CoreLean.WilsonLoop.Core.CellGaugeSecond
 public import CoreLean.WilsonLoop.Core.CellNorms
 public import CoreLean.WilsonLoop.Core.CellReindex
 public import CoreLean.WilsonLoop.Core.CellsOn
