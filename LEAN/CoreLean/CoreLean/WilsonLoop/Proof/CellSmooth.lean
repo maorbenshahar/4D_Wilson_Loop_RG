@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoxShellWeight
+public import CoreLean.WilsonLoop.Core.CellGauge
 public import CoreLean.WilsonLoop.Core.DomainSum
 public import CoreLean.WilsonLoop.Core.LinearSizeDiameter
 public import CoreLean.WilsonLoop.Core.SecondOrder
@@ -355,6 +356,11 @@ theorem hasNearCellComparison (hsimple : G.IsSimple) {L : ℕ}
   -- The linear gauge must give a small quadruple with an affine part independent of X.
   -- Apply the disc and Taylor bounds there, remove gradients by the Ward identity and
   -- compare with the affine current. The residual R must also cover the omitted domains.
+  have _ := @cellGauge_radius
+  have _ := @IsSmoothPairRep.cellGaugeForm_mem
+  have _ := @IsSmoothPairRep.expU_cellGaugeForm
+  have _ := @IsSmoothPairRep.norm_cellGaugeForm_le
+  have _ := @IsSmoothPairRep.norm_grad_cellGaugeForm_le
   have _ := @CubeGrid.weightedAction_cellBox_gauge
   have _ := @exists_mem_pairSpace_line
   have _ := @RegularFamily.IsRegular.norm_sub_quadratic_le.{0}
