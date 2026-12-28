@@ -50,17 +50,29 @@ smooth family. -/
 structure SmoothSecondRead (C : CubeSystem) (G : GaugeGroup N) {X Z : Finset (Site C.size)}
     (hXZ : X ⊆ Z) (j : ℕ) (β h t β' : ℝ) (𝒜 : Set (PolydiscFamily (PairOn N X)))
     (𝔓 : Set (PairOn N X)) (p : PairOn N X) where
+  /-- The cube on which the chain pair is smooth in cases (a) and (b). -/
   Y : Finset (Site C.size)
+  /-- The coordinate box of `def:trivial-coordinates` lies in the smooth region. -/
   contains : Z ⊆ Y
+  /-- Number of complex parameters of the argument and the chain polydiscs. -/
   dim : ℕ
+  /-- The representatives in one fixed real gauge satisfying `def:smooth-pair`. -/
   family : SmoothTermFamily C G Y j β h t β' (Fin dim)
+  /-- Parameter of the pair at which the second-family term is read. -/
   point : Fin dim → ℂ
+  /-- The read lies in the parameter domain of `prop:finer-second-order`. -/
   mem : point ∈ family.Ω
+  /-- The argument has complexified entries as required by `def:derived-terms`(i). -/
   complex : p.MemComplexified G
+  /-- Restriction to the bonds and interior second entries used by `def:derived-terms`(i). -/
   agrees : ((family.pair point).restrict (hXZ.trans contains)).EqOnInterior p
+  /-- Holomorphy of the five coordinates in `prop:finer-second-order`. -/
   analytic : ∀ s ∈ family.Ω, AnQuint family.coords s
+  /-- The small logarithm in the fixed gauge is real at real parameters. -/
   real_log : ∀ s ∈ family.Ω, star s = s → ∀ ν x, (family.coords s).B ν x ∈ G.lie
+  /-- The configuration and second entry are real on the real slice. -/
   real_pair : ∀ s ∈ family.Ω, star s = s → IsRealPair G ((family.pair s).finerPair C)
+  /-- Local membership in the families of `def:derived-terms`(i) throughout the domain. -/
   along : ∀ s ∈ family.Ω, PairOn.InFamilyAt G 𝒜 𝔓
     (fun r ↦ PairOn.fromFinerPair C X ((family.pair r).finerPair C)) s
 
@@ -163,9 +175,13 @@ structure DensitySpaces.SecondFineFamilies (S : DensitySpaces N C) (hG : G.LieIn
     {j : ℕ} {hj : j ≤ C.k} {X : Finset (C.pi j hj).Idx}
     (hZ : (C.pi j hj).unionSites X ⊆ Z) (β h t β' Λ : ℝ)
     (args : Set (TermArgument N C.size P)) : Prop where
+  /-- The family of `lem:trivial-coordinates`(i) with the weight bound of
+  `prop:finer-second-order`. -/
   coordinates : ∃ w : QWeights, w.Le N Λ ∧
     IsTrivialCoordinateFamily hG C ((C.pi j hj).unionSites X) Z j β w
       (S.families j hj X) (S.derived j hj X)
+  /-- Every argument is a restriction of a smooth family in cases (a) and (b) of
+  `prop:lower-scale-chain`. -/
   reads : ∀ A ∈ args, Nonempty (SmoothSecondRead C G hZ j β h t β'
     (S.families j hj X) (S.derived j hj X) (A.pairOn _))
 
