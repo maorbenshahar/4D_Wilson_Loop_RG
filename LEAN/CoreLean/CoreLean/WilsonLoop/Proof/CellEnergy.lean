@@ -1,15 +1,30 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ActionFamily
+public import CoreLean.WilsonLoop.Core.CellDomainSum
 public import CoreLean.WilsonLoop.Core.CellEnergy
+public import CoreLean.WilsonLoop.Core.CellMoments
+public import CoreLean.WilsonLoop.Core.ChartTangent
+public import CoreLean.WilsonLoop.Core.CriticalAffineField
+public import CoreLean.WilsonLoop.Core.CutAffineField
 public import CoreLean.WilsonLoop.Core.FamilyNearBounds
+public import CoreLean.WilsonLoop.Core.FieldForm
+public import CoreLean.WilsonLoop.Core.FieldTermDerivatives
+public import CoreLean.WilsonLoop.Core.FluctuationField
 public import CoreLean.WilsonLoop.Core.PairSettingNumbers
 public import CoreLean.WilsonLoop.Core.PairSpaceNearTrivial
+public import CoreLean.WilsonLoop.Core.PartialCovariance
 public import CoreLean.WilsonLoop.Core.PartialPolarisation
+public import CoreLean.WilsonLoop.Core.PartialTotal
 public import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 public import CoreLean.WilsonLoop.Core.RegularValues
 public import CoreLean.WilsonLoop.Core.SmoothPair
 public import CoreLean.WilsonLoop.Core.TwoPointMoments
+public import CoreLean.WilsonLoop.Core.UnitFieldBounds
+public import CoreLean.WilsonLoop.Proof.CellEnergyBounds
+public import CoreLean.WilsonLoop.Proof.CellKernel
+public import CoreLean.WilsonLoop.Proof.FamilyCoefficientBound
+public import CoreLean.WilsonLoop.Proof.FamilyMoments
 public import CoreLean.WilsonLoop.Proof.FamilyTotalSetting
 
 /-!
@@ -25,14 +40,9 @@ the affine field `L^{F̂}` of constant curvature is at most
 `N = ℓ_𝕋/a_j`, `N_r = ℓ_r/a_j`.  This is the statement by which the counterterm cancels the terms of
 the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
 
-## Main definitions
-
-* `DensityConstants.IsCovariantFamily`: the total of a family at the minimal configurations of the
-  torus is invariant under the isometries of `T^{(j)}`, the clause (iv) of Core `def:regular-terms`.
-
 ## Main statements
 
-* `exists_norm_cellEnergy_le`: **Core `lem:cell-energy`**.  Not proved.
+* `exists_norm_cellEnergy_le`: **Core `lem:cell-energy`**.
 * `Density.IsStepFamilies.isCovariantFamily`: the first family of a step has the covariance if the
   step functional has it.
 
@@ -50,13 +60,17 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
 * **What the constants depend on**: the group, `L`, the numbers of the spaces of pairs, the block
   size `M`, `α₀`, `α₁`, `κ` and the number `K₉` of the coefficients with a reference length; not on
   the torus, the scale, the family, `E₀`, `β_j` or `ℓ_r`.  They do not depend on the numbers of
-  `thm:minimiser` in `c` either: these enter through the germ of the minimal configurations at the
-  trivial data only, which is the same for all of them (`eventuallyEq_torusMovedMinimiser`,
-  `DensityConstants.eventuallyEq_familyTotal`).
+  `thm:minimiser` in `c` either: these enter through the coefficient `β(𝐄)` and the hypothesis on
+  the covariance only, that is through the germ of the minimal configurations at the trivial data,
+  and the germ and the coefficient are the same for all of them
+  (`DensityConstants.eventuallyEq_familyTotal`, `DensityConstants.familyCoeff_congr`).
+  The proof bounds the coefficient by numbers which do not depend on `c`.
 * **The derivative is that of the terms.**  A family is constrained on the spaces of pairs only,
   and `𝔈_□` is a derivative along a line of pairs.  The line stays in the spaces near `s = 0`, for
   every set of sites (`eventually_ofCurrent_expMul_mem_pairSpace`), where the terms are holomorphic
-  (`RegularFamily.IsRegular.analyticAt_cellSum_expMul`), so no free value of a term is read.  The
+  (`RegularFamily.IsRegular.analyticAt_cellSum_expMul`), so no free value of a term is read, and the
+  energy is the second derivative in the complex parameter
+  (`RegularFamily.IsRegular.cellEnergy_eq_iteratedDeriv`).  The
   same holds for the minimal configurations near the trivial data
   (`eventually_ofCurrent_zoneE_mem_pairSpace`).
 * **The step "The kernel of the cell"** uses the polarisation of a part of the terms
@@ -64,18 +78,69 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   in the cell and says that it is invariant under the permutations of the coordinates about the
   centre.  Clause (v) of `def:regular-terms`, which this needs, holds for the domains in less than
   half the torus only.  So the part to take is that of the domains in `Q_c`, as in `𝔈_□`: `Q_c` is
-  invariant, and its domains lie in less than half the torus.  The other domains then enter in the
-  sum over the translations of the grid, where the Core has their error anyway.
+  invariant, and its domains lie in less than half the torus; the kernel has the property (Perm)
+  without an error (`RegularFamily.IsRegular.isCellKernel_partialKernel`).  The other domains then
+  enter in the sum over the translations of the grid, where the Core has their error anyway.  That
+  sum bounds the second moments of the kernel by those of the polarisation of the family
+  (`RegularFamily.IsRegular.norm_polarisationPairMoment_cellTotal_le`, `Core/CellMoments.lean`).
   The family of the lemma has the facts of the single terms which this step uses
   (`exists_hasNearBounds_toTermFamily`, Core `prop:near-derivatives`), with constants which depend
   on `α₀`, `α₁` through `min{α₀, α₁, a}`: the lemma asks no smallness of `α₀`, `α₁`, and
-  `prop:near-derivatives` asks `α₀, α₁ ≤ a₆`.
+  `prop:near-derivatives` asks `α₀, α₁ ≤ a₆`.  The sum of the terms of the cell at the minimal
+  configurations is the function whose polarisation that file bounds
+  (`RegularFamily.IsRegular.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi`).
 * **The counterterm** is a part of the family.  The functions `β_j A(h_z, ·)` form a family of
   regular terms on the smaller spaces with `√N α₀ ≤ ½`, and so does the family of the lemma less its
-  counterterm (`RegularFamily.IsRegular.subAction_pairSpace`); the sum of the cell is the sum of the
-  terms of this family (`RegularFamily.cellSum_siteBox_eq_sum_sumIn`).
+  counterterm, with a multiple of `E₀` as its bound (`DensityConstants.exists_isRegular_subAction`,
+  where `RegularFamily.IsRegular.mono` passes to the smaller spaces).  Here `|β_j| ≤ C E₀`, since
+  `|β(𝐄)| ≤ C_β E₀` by `prop:polarisation`(i) (`DensityConstants.exists_norm_familyCoeff_le`) and
+  `β_j` differs from `β(𝐄)` by at most `K₉ E₀` (`DensityConstants.IsRefCoeff.abs_le`).  The property
+  (Perm) about the centre of the cell holds for the counterterm on every torus: its only domain at a
+  base point is the block of `3⁴` cubes about it, and the `h_z` are covariant
+  (`CubeGrid.hat_site`).  For `𝐄` the clauses (v) and (vi) of `def:regular-terms` give it only for
+  the domains which fit in half the torus, hence the restriction to `Q_c`.  The sum of the cell is
+  the sum of the terms of the family less its counterterm on a torus of at least eight cubes of
+  `π_j` in each direction (`RegularFamily.cellSum_siteBox_eq_sum_sumIn`); the hypothesis
+  `32 M a_k ≤ ℓ_r ≤ ℓ_𝕋` gives this.
+* **The small tori.**  Where the steps ask that `N` is at least a number which depends on the
+  constants only (`exists_criticalAffineField`), the smaller tori are left to `C_e`: on every torus
+  `𝔈_□(F̂)` is at most a multiple of `M⁴ N² E₀ a_j⁴ |F̂|²`, with a number which does not depend on
+  the step or on the torus (`DensityConstants.exists_norm_cellEnergy_le_sq`,
+  `Proof/CellEnergyBounds.lean`).  The larger tori are
+  `DensityConstants.exists_norm_cellEnergy_le_of_le_cellNum`.
+* **The rate depends on `M`.**  The domains which leave the cube of the side `⅛ ℓ_𝕋` about the
+  centre have `d(X) ≥ N/(16M) − 3`, as `d` counts cubes of the side `M a_j`; so `δ_e ≤ 1/(16M)`.
+* **The cutoff** `χ` vanishes outside the cube of the side `½ ℓ_𝕋` about the centre, not `⅓ ℓ_𝕋`:
+  the profile is upstream's, and `Q_c` is where the terms are read.
 * **The step "The moments"** of the proof is `IsCellKernel.norm_pairMoment_le`
-  (`Core/TwoPointMoments.lean`).
+  (`Core/TwoPointMoments.lean`).  That the second moments of the family less its counterterm vanish
+  up to an error is `DensityConstants.exists_norm_polarisationMoment_subAction_le`
+  (`Proof/FamilyMoments.lean`); the kernel of a cell of that family and the bound of its moments are
+  `DensityConstants.exists_isCellKernel_subAction` (`Proof/CellKernel.lean`).
+* **The step "The data of the affine field"**: the second derivative of the part of the cell at real
+  data which are affine near the centre of the cell is
+  `DensityConstants.exists_norm_partialForm_affine_le` (`Core/CellKernelForm.lean`,
+  `Proof/CellKernel.lean`).  The field `χ L^{F̂}` is `cutAffineField` (`Core/CutAffineField.lean`),
+  and its averages are affine there (`levelAverage_cutAffineField_add`).  Its current is small and
+  vanishes near the cell (`exists_norm_bondDivergence_bondCurvature_cutAffineField_le`).
+* **The step "The fine field"**: the Core compares the minimal configuration with `χL^{F̂}` by (T3)
+  of the background triple.  Here the difference is, up to a gradient, the field `𝔊∂^*∂(χL^{F̂})` of
+  the fluctuation covariance at the trivial pair (`pairForm1_dStarD_fluctuation`,
+  `Core/FluctuationResponse.lean`), and Core `prop:divergence-operators` (iv) bounds it
+  (`exists_fluctuationField_of_le_cellNum`, `Core/FluctuationField.lean`), also when `m_𝕋` is not
+  large, as only the lattice `T^{(j)}` enters.  The derivative of the minimal
+  configurations at the averages of `χL^{F̂}` is `χL^{F̂} − 𝔊∂^*∂(χL^{F̂})`, up to a gradient
+  (`DomainSeq.exists_fderiv_zoneHK_zoneField_eq`, `Core/ChartTangent.lean`).  The terms, as
+  functions of the fine field, have no first derivative at `0`, their second derivative vanishes on
+  the gradients, and Cauchy's estimate bounds it (`Core/FieldTermDerivatives.lean`).  So `𝔈_□(F̂)`
+  and the polarisation of the part of the cell are the values of one bilinear form `fieldForm` at
+  `L^{F̂}` and at the derivative of the minimal configurations (`Core/FieldForm.lean`).
+  The numbers of `eq:shift-domain` of a field with values in `𝔤` follow from bounds in the units of
+  the lattice (`DomainSeq.xNorm_lieLift_le`, `Core/UnitFieldBounds.lean`).
+  In these numbers the two fields differ, up to a gradient, by a field which is
+  exponentially small near the cell, and at most of the order of `L^{F̂}` in all of `Q_c`
+  (`exists_criticalAffineField`, `Core/CriticalAffineField.lean`).  The sum over the domains of the
+  cell is in `Core/CellDomainSum.lean`: the domains with `d(X) < N/(16M) − 3` are near the cell.
 
 ## References
 
@@ -94,19 +159,9 @@ namespace CoreLean
 
 namespace WilsonLoop
 
-open RetainedSmallField
+open RetainedSmallField GaugeGroup
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
-
-/-- **The covariance of the sum of a family under the isometries of the torus** (Core
-`def:regular-terms`(iv)): the total `B ↦ ∑_z 𝐄(𝕋, U_{j+1}(e^{iB}), z)` of a family of the scale
-`j + 1` at the minimal configurations of the torus sequence (`familyTotal`) is invariant, for `B`
-near `0`, under the isometries of the lattice `T^{(j+1)}` (`LatticeSymm`), which act on the unit
-fields by `LatticeSymm.fieldEquiv`. -/
-def DensityConstants.IsCovariantFamily {C : CubeSystem} (c : DensityConstants C G) {j : ℕ}
-    (hj : j + 1 ≤ C.k) (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)) : Prop :=
-  ∀ h : LatticeSymm (C.cellNum (j + 1)),
-    c.familyTotal hj E ∘ h.fieldEquiv (GaugeGroup.LieSpace c.hG) =ᶠ[𝓝 0] c.familyTotal hj E
 
 /-- **The first family of a step is covariant if the step functional is** (Core
 `eq:step-torus-identity`): the total of the family is the step functional up to a constant. -/
@@ -125,6 +180,29 @@ theorem Density.IsStepFamilies.isCovariantFamily {C : CubeSystem} {c : DensityCo
   simp only [Function.comp_apply] at h₂ h₃ ⊢
   rw [h₁, h₂, h₃]
 
+/-- **What the hypothesis `32 M a_k ≤ ℓ_𝕋` gives**: a torus of at least eight cubes of `π_{j+1}` and
+of 32 points of `T^{(j+1)}` per side. -/
+private theorem CubeSystem.pi_side_le_size_and_le_cellNum {C : CubeSystem} {j : ℕ}
+    (hj : j + 1 ≤ C.k) (h₁ : 32 * C.M * C.L ^ C.k ≤ C.size) :
+    8 * (C.pi (j + 1) hj).side ≤ C.size ∧ 32 ≤ C.cellNum (j + 1) := by
+  have h₂ : C.L ^ (j + 1) ≤ C.L ^ C.k := Nat.pow_le_pow_right C.L_pos hj
+  have h₃ := Nat.mul_le_mul_left C.M h₂
+  have h₄ : 0 < C.M := pow_pos C.L_pos _
+  refine ⟨by rw [CubeSystem.pi_side]; nlinarith, ?_⟩
+  refine le_of_mul_le_mul_left ?_ (pow_pos C.L_pos (j + 1))
+  rw [C.L_pow_mul_cellNum (hj.trans (Nat.le_add_left _ _))]
+  nlinarith
+
+/-- **The energy on the small tori**, where `1 ≤ D e^{−δ n}`. -/
+private theorem energy_le_of_small {e c T M n X Y D : ℝ} (hT : 0 ≤ T) (hc : 0 ≤ c) (hD : 0 ≤ D)
+    (hM : 1 ≤ M) (hn : 1 ≤ n) (hX : 0 ≤ X) (hY : 0 ≤ Y) (hDX : 1 ≤ D * X)
+    (h : e ≤ c * (M ^ 4 * n ^ 2 * T)) :
+    e ≤ c * D * (T * (M ^ 8 * n ^ 8 * X + M ^ 10 * Y)) := by
+  linear_combination h +
+    mul_le_mul_of_nonneg_left hDX (show 0 ≤ c * (M ^ 4 * n ^ 2 * T) by positivity) +
+    mul_le_mul_of_nonneg_left (pow_four_mul_sq_mul_le_add hM hn hX hY le_rfl)
+      (show 0 ≤ c * D * T by positivity)
+
 /-- **Core `lem:cell-energy`: the energy of an affine field in a cell.**  For a simple group there
 are numbers `C_e` and `δ_e > 0`, depending on the constants of the construction, with the following
 property.  Let `𝐄` be a family of regular terms of the scale `j + 1` on the spaces of pairs with the
@@ -141,9 +219,13 @@ of the sites within `¼ ℓ_𝕋` of `c`: a cube of `π_{j+1}` lies in the cube 
 exactly when its sites do.  The pairs of `e^{i a₀ s L^{F̂}}` lie in the spaces of pairs for `s` near
 `0`, and the sum of the cell is holomorphic in `s` there
 (`RegularFamily.IsRegular.analyticAt_cellSum_expMul`), so that `𝔈_□(F̂)` is the derivative of the
-terms on their domains.  Not proved.
+terms on their domains.
 
-*The proof of the Core.*  The unit fields `B` near `0` of the cell have a kernel `K(b, b')`, the
+The rate `δ_e` depends on the block size `M`, `δ_e ≤ 1/(16M)`, and so does `C_e`; and `C_e` covers
+the tori on which `N` is below a number which depends on the constants only (see the implementation
+notes).
+
+*The proof.*  The unit fields `B` near `0` of the cell have a kernel `K(b, b')`, the
 second derivative at `0` of the sum of the cell at the minimal configurations.  It satisfies the
 Ward identity (gauge invariance of each term), is symmetric, decays from the centre
 (`prop:near-derivatives`), and is invariant under the permutations of the coordinates about `c`; its
@@ -175,21 +257,50 @@ theorem exists_norm_cellEnergy_le [ConnectedSpace G.carrier] (hsimple : G.IsSimp
                 Real.exp (-δe * C.cellNum (j + 1)) +
               (C.M : ℝ) ^ 10 * Real.exp (-δe * (ℓr / C.L ^ (j + 1)))) *
             C.spacing (j + 1) ^ 4 * f ^ 2 := by
-  -- the germ of the minimal configurations does not contain the numbers of `c`
-  have _ := @DensityConstants.eventuallyEq_familyTotal
-  -- the pairs lie in the spaces of pairs near the trivial field, and the terms are holomorphic
-  have _ := @RegularFamily.IsRegular.analyticAt_cellSum_expMul
-  have _ := @eventually_ofCurrent_zoneE_mem_pairSpace
-  -- the sum of the cell is that of the terms of one family of regular terms
-  have _ := @RegularFamily.cellSum_siteBox_eq_sum_sumIn
-  have _ := @RegularFamily.IsRegular.subAction_pairSpace
-  -- the step "The kernel of the cell"
-  have _ := @exists_hasNearBounds_toTermFamily
-  have _ := @exists_coefficients
-  have _ := @IsDecayingCoeff.isCellKernel
-  -- the step "The moments"
-  have _ := @IsCellKernel.norm_pairMoment_le (V := ℂ)
-  sorry
+  by_cases hβ₀ : 0 < βd ∧ βd < 1
+  swap
+  · exact ⟨0, 1, one_pos, fun C _ _ c _ Pp hPp ↦
+      absurd ⟨hPp.βd_eq ▸ Pp.βd_pos, hPp.βd_eq ▸ Pp.βd_lt_one⟩ hβ₀⟩
+  have hκ₃ : 2 ^ 9 * (6 * Real.log 2 + 1) + 3 ≤ κ := by
+    rw [polarisationKappa] at hκ
+    linarith
+  obtain ⟨C₁, hC₁, H₁⟩ := DensityConstants.exists_norm_cellEnergy_le_sq (N := N) (G := G)
+    (by omega : 28 ≤ L) hP₀ eM hα₀ hα₁ (le_polarisationKappa.trans hκ) K₉
+  obtain ⟨C₂, hC₂, δ, hδ, n₁, H₂⟩ := DensityConstants.exists_norm_cellEnergy_le_of_le_cellNum
+    hsimple (by omega : 28 ≤ L) hP₀ hβ₀.1 hβ₀.2 hβd eM hα₀ hα₁ hκ₃ K₉
+  refine ⟨C₂ + C₁ * Real.exp (δ * n₁), δ, hδ, ?_⟩
+  intro C hCL hCM c hc Pp hPp j hj E E₀ hE hcov ℓr β hℓ hℓ' hβ b x₀ hx₀ F f hF _ hFf
+  have hE₀ := hE.nonneg fun _ ↦ ⟨_, PairOn.trivial_mem_pairSpace hα₀.le hα₁.le hα₀.le⟩
+  obtain ⟨h8, hn⟩ := CubeSystem.pi_side_le_size_and_le_cellNum hj (by exact_mod_cast hℓ.trans hℓ')
+  have hℓ₀ : 0 ≤ ℓr := le_trans (by positivity) hℓ
+  have hM₁ : (1 : ℝ) ≤ C.M := Nat.one_le_cast.2 (pow_pos C.L_pos _)
+  have hn₁ : (1 : ℝ) ≤ C.cellNum (j + 1) := Nat.one_le_cast.2 (by omega)
+  have hF' (κ' ν : Fin 4) : ‖(LieSpace.mk (F κ' ν) (hF κ' ν) : LieSpace c.hG)‖ ≤ f :=
+    (LieSpace.norm_eq_hs _).trans_le ((hs_le_opNorm (NeZero.pos N) _).trans (hFf κ' ν))
+  have hT : 0 ≤ E₀ * (C.spacing (j + 1) ^ 2 * f) ^ 2 := by positivity
+  have hX := Real.exp_pos (-δ * C.cellNum (j + 1))
+  have hY := Real.exp_pos (-δ * (ℓr / C.L ^ (j + 1)))
+  have hS : 0 ≤ E₀ * (C.spacing (j + 1) ^ 2 * f) ^ 2 *
+      ((C.M : ℝ) ^ 8 * (C.cellNum (j + 1) : ℝ) ^ 8 * Real.exp (-δ * C.cellNum (j + 1)) +
+        (C.M : ℝ) ^ 10 * Real.exp (-δ * (ℓr / C.L ^ (j + 1)))) := by positivity
+  suffices h : ‖E.cellEnergy (C.spacing 0) c.hG β
+      (siteBox ((C.pi (j + 1) hj).centre b) (C.size / 4)) ((C.pi (j + 1) hj).sites b) x₀ F‖ ≤
+        (C₂ + C₁ * Real.exp (δ * n₁)) * (E₀ * (C.spacing (j + 1) ^ 2 * f) ^ 2 *
+          ((C.M : ℝ) ^ 8 * (C.cellNum (j + 1) : ℝ) ^ 8 * Real.exp (-δ * C.cellNum (j + 1)) +
+            (C.M : ℝ) ^ 10 * Real.exp (-δ * (ℓr / C.L ^ (j + 1))))) from
+    h.trans_eq (by ring)
+  by_cases hlarge : n₁ ≤ C.cellNum (j + 1)
+  · exact (H₂ C hCL hCM c hc Pp hPp.sameNumbers hPp.βd_eq hj E hE hcov hℓ₀ hβ h8 hlarge b x₀ hx₀
+      hF').trans (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (by positivity)) hS)
+  -- the tori with a bounded number of cells: `1 ≤ e^{δ n₁} e^{−δ n}`
+  have h₁ : 1 ≤ Real.exp (δ * n₁) * Real.exp (-δ * C.cellNum (j + 1)) := by
+    have h₂ : (C.cellNum (j + 1) : ℝ) ≤ n₁ := Nat.cast_le.2 (not_le.1 hlarge).le
+    rw [← Real.exp_add]
+    exact Real.one_le_exp (by linarith [mul_le_mul_of_nonneg_left h₂ hδ.le])
+  refine (H₁ C hCL hCM c hc Pp hPp.sameNumbers (hPp.βd_eq.trans_le hβd) hj E hE hℓ₀ hβ h8
+    (by omega) b x₀ hx₀ hF').trans ((energy_le_of_small hT hC₁ (Real.exp_pos _).le hM₁ hn₁ hX.le
+      hY.le h₁ le_rfl).trans ?_)
+  exact mul_le_mul_of_nonneg_right (le_add_of_nonneg_left hC₂) hS
 
 end WilsonLoop
 

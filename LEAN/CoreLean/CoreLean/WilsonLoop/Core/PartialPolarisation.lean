@@ -35,19 +35,25 @@ A part of the sum is given by a finite set `D y` of domains for every point `y` 
 ## Main statements
 
 * `partialPhi_polDomains`: with all domains, `partialPhi` is upstream's `polPhi`.
-* `exists_hasNearBounds`: the terms of a family of regular terms have the facts, with
-  `A = (C / min{α₀, α₁})² E₀` (upstream's `near_derivatives`).
+* `HasNearBounds.norm_sum_iteratedFDeriv_single_le`: the terms of one base point, summed over the
+  domains.
 * `HasNearBounds.norm_partialForm_single_le`: the decay from the base points.  For base points in
   a set `Y` within the block size `M` of a site `p`, the form at the fields of two single bonds
   is at most `C |Y| A e^{−ρ(|b₋ − p| + |b'₋ − p|)}`, `2ρ ≤ δ`, `2ρM ≤ 1`.
-* `exists_coefficients`: for a simple group the coefficients `P(b, b')` of the form, with this
-  decay, the symmetry and the Ward identity (`IsDecayingCoeff`); `eq_of_sum_mul_trace_eq`, their
-  uniqueness.
-* `IsDecayingCoeff.isCellKernel`: if the form is invariant under the permutations of the coordinates
-  about `p` (`bondPermAbout`), the kernel is the kernel of a cell (`IsCellKernel`).
+* `HasNearBounds.exists_isDecayingCoeff`: for a simple group the coefficients `P(b, b')` of the
+  form, with this decay, the symmetry and the Ward identity (`IsDecayingCoeff`);
+  `eq_of_sum_mul_trace_eq`, their uniqueness (the general form of upstream's
+  `WardData.coefficients_unique`).
+  `HasNearBounds.exists_wardCoefficients`: without the decay, for any set of domains.
+* `IsDecayingCoeff.isCellKernel`: if the coefficients are invariant under the permutations of the
+  coordinates about `p` (`bondPermAbout`), the kernel is the kernel of a cell (`IsCellKernel`).  For
+  the cells of `lem:cell-energy` this is proved in `Core/PartialCovariance.lean`.
 
 ## Implementation notes
 
+* The facts `HasNearBounds` for a family of regular terms with the constants `α₀, α₁, E₀` are in
+  `Core/FamilyNearBounds.lean` (`exists_hasNearBounds_toTermFamily`), with the constant
+  `A = (C / min{α₀, α₁, a})² E₀`.
 * **The powers of `M`.**  For the `M⁴` base points of a cell the constant is `C M⁴ A` with `C`
   a number which depends on the group only; `M` enters besides only through the rate `ρ`.
 * The decay is proved for every base point by itself; upstream's `polarisation_decay` bounds the sum
@@ -132,46 +138,6 @@ structure HasNearBounds (c : ZoneChart S Q univ j hj) (E : TermFamily (N := N) S
       ‖iteratedFDeriv ℂ 2 (nearTerm c E X (levelPoint S j y)) 0 v‖ ≤
         A * Real.exp (-κ * linearSize S j X) *
           Real.exp (-δ * supportDist (zoneT S Q univ j hj) X j (v i)) * ∏ i, ‖v i‖
-
-/-- **The terms of a family of regular terms have the facts of `prop:near-derivatives`** (upstream's
-`near_derivatives` with `Z = 𝕋`): there are numbers `a, c₀, C₀, δ > 0`, which depend on the numbers
-`P₀` only, such that every family with the constants `(α₀, α₁, E₀, κ)` has them with the radius
-`c₀ m` and the constant `(C₀ / m)² E₀`, `m = min{α₀, α₁, a}`. -/
-theorem exists_hasNearBounds (hG : G.LieInput) (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (R₀ : SeqDom)
-    (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) :
-    ∃ a c₀ C₀ δ : ℝ, 0 < a ∧ 0 < c₀ ∧ 0 < C₀ ∧ 0 < δ ∧
-    ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ → Q.P.ϱ ≤ Q.layer.ϱb →
-      2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.βd ≤ Q.P.βb →
-    ∀ {j : ℕ} (_ : 1 ≤ j) (hj : j ≤ S.k) (c : ZoneChart S Q univ j hj) {α₀ α₁ E₀ κ : ℝ},
-      0 < α₀ → 0 < α₁ → 0 ≤ E₀ → ∀ T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ,
-      HasNearBounds c T.E (c₀ * min (min α₀ a) (min α₁ a))
-        ((C₀ / min (min α₀ a) (min α₁ a)) ^ 2 * E₀) κ δ := by
-  classical
-  obtain ⟨a₆, c₁₅, c₂₀, C₂₀, ha₆, -, hc₂₀, hC₂₀, hND⟩ := near_derivatives G hG hGc hconn R₀ P₀ hP₀
-  refine ⟨a₆, c₂₀ / 32, C₂₀, P₀.δ / 2, ha₆, by positivity, hC₂₀, half_pos P₀.δ_pos, ?_⟩
-  intro S Q hSL hSame hϱ hM hβd j hj1 hj c α₀ α₁ E₀ κ hα₀ hα₁ hE₀ T
-  have hα₀' : 0 < min α₀ a₆ := lt_min hα₀ ha₆
-  have hα₁' : 0 < min α₁ a₆ := lt_min hα₁ ha₆
-  have hm : 0 < min (min α₀ a₆) (min α₁ a₆) := lt_min hα₀' hα₁'
-  set m := min (min α₀ a₆) (min α₁ a₆)
-  have hcm : 0 < c₂₀ * m := mul_pos hc₂₀ hm
-  obtain ⟨-, -, hterms⟩ := hND S Q hSL hSame hϱ hM hβd (n := j) (j := j) hj hj1 le_rfl (Z := univ)
-    (isCubeUnion_univ S S.mM (j - 1)) c
-  have key := fun (y : Site (nn (hS S) S.mT S.k j)) (X : Set (Tor (ellT S.L S.mT)))
-      (hX : X ∈ polDomains S hj (levelPoint S j y)) ↦
-    hterms ((mem_polDomains S hj _ X).1 hX).1 (fun _ _ w hw ↦ absurd (mem_univ w) hw) hα₀' hα₁'
-      (min_le_right _ _) (min_le_right _ _) (T.mono (min_le_left α₀ a₆) (min_le_left α₁ a₆))
-      (levelPoint S j y) ⟨levelPoint_mem_lattice S hj y, ((mem_polDomains S hj _ X).1 hX).2⟩
-  refine ⟨by positivity, by positivity, fun y X hX B hB ↦ ?_,
-    fun y X hX lam B hlam hB W hW ↦ ?_, fun y X hX v i ↦ ?_⟩
-  · obtain ⟨-, -, hAn, -⟩ := key y X hX
-    exact (hAn B (hB.trans_le (by nlinarith))).1
-  · obtain ⟨-, -, -, -, -, hinv, -⟩ := key y X hX
-    exact hinv lam B (hlam.trans_eq (by ring)) (hB.trans_eq (by ring)) W hW
-  · obtain ⟨-, -, -, hDer, -⟩ := key y X hX
-    refine (hDer 2 (by norm_num) (by norm_num) 0 (by rw [norm_zero]; exact hcm.le) v i).trans_eq ?_
-    rw [mul_assoc (_ ^ 2) E₀]
 
 namespace HasNearBounds
 
@@ -266,6 +232,39 @@ theorem norm_iteratedFDeriv_single_le [DecidableEq (LBond (zoneT S Q univ j hj))
   · exact hb₂.trans (hmax s₂ (supportDist_nonneg _ _ _ _) (by linarith))
   · exact hb₁.trans (hmax s₁ (supportDist_nonneg _ _ _ _) (by linarith))
 
+/-- **The bound of the terms of one base point at the fields of two single bonds** (Core, the proof
+of `prop:polarisation`(i)): the sum over a part `D y` of the domains of `y` is at most
+`C A e^{−ρ(|b₋ − y| + |b'₋ − y|)/a_j} |Z| |Z'|`, for `2ρ ≤ δ`, `2ρM ≤ 1` and `κ` beyond the
+threshold of `prop:polarisation`, by `eq:domain-sum`. -/
+theorem norm_sum_iteratedFDeriv_single_le [DecidableEq (LBond (zoneT S Q univ j hj))]
+    (h : HasNearBounds c E r A κ δ) (hκ : 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ κ) {ρ : ℝ}
+    (hρ : 0 ≤ ρ) (hρδ : 2 * ρ ≤ δ) (hρM : 2 * ρ * (S.L : ℝ) ^ S.mM ≤ 1)
+    {y : Site (nn (hS S) S.mT S.k j)} (hD : D y ⊆ polDomains S hj (levelPoint S j y))
+    (b b' : LBond (zoneT S Q univ j hj)) (Z Z' : G.lieCSubmodule hG) :
+    ‖∑ X ∈ D y, iteratedFDeriv ℂ 2 (nearTerm c E X (levelPoint S j y)) 0
+        ![Pi.single b Z, Pi.single b' Z']‖ ≤
+      Real.exp 2 * (2 ^ 8 * (2 ^ (6 * 2 ^ 10) + 1)) * A *
+        Real.exp (-ρ * (dist (levelPoint S j y) b.val.2.1 / sp S.L S.k j +
+          dist (levelPoint S j y) b'.val.2.1 / sp S.L S.k j)) * (‖Z‖ * ‖Z'‖) := by
+  have hA := h.nonneg
+  generalize hBd : (2 : ℝ) ^ 8 * (2 ^ (6 * 2 ^ 10) + 1) = Bd
+  set e := Real.exp (-ρ * (dist (levelPoint S j y) b.val.2.1 / sp S.L S.k j +
+    dist (levelPoint S j y) b'.val.2.1 / sp S.L S.k j))
+  calc _ ≤ ∑ X ∈ D y, A * Real.exp 2 * e *
+            Real.exp (-(κ - 1) * linearSize S j X) * (‖Z‖ * ‖Z'‖) :=
+        norm_sum_le_of_le _ fun X hX ↦
+          h.norm_iteratedFDeriv_single_le hρ hρδ hρM (hD hX) b b' Z Z'
+    _ ≤ ∑ X ∈ polDomains S hj (levelPoint S j y), A * Real.exp 2 * e *
+            Real.exp (-(κ - 1) * linearSize S j X) * (‖Z‖ * ‖Z'‖) :=
+        Finset.sum_le_sum_of_subset_of_nonneg hD fun _ _ _ ↦ by positivity
+    _ = A * Real.exp 2 * e * (∑ X ∈ polDomains S hj (levelPoint S j y),
+            Real.exp (-(κ - 1) * linearSize S j X)) * (‖Z‖ * ‖Z'‖) := by
+        rw [Finset.mul_sum, Finset.sum_mul]
+    _ ≤ A * Real.exp 2 * e * Bd * (‖Z‖ * ‖Z'‖) := by
+        gcongr
+        exact (domain_sum_point S hj (by linarith) _).trans_eq hBd
+    _ = _ := by ring
+
 /-- **The decay of the form of a part from its base points** (Core `lem:cell-energy`, the proof,
 (Dec)): if the base points of the part lie in the set `Y` of points within the block size `M` of
 the site `p` of `T^{(j)}`, the form at the fields of two single bonds is at most
@@ -308,28 +307,10 @@ theorem norm_partialForm_single_le [DecidableEq (LBond (zoneT S Q univ j hj))]
       have := mul_le_mul_of_nonneg_left (add_le_add (htri b) (htri b')) hρ
       rw [← ht] at this
       linarith
-    calc _ ≤ ∑ X ∈ D y, A * Real.exp 2 *
-              Real.exp (-ρ * (dist (levelPoint S j y) b.val.2.1 / sp S.L S.k j +
-                dist (levelPoint S j y) b'.val.2.1 / sp S.L S.k j)) *
-              Real.exp (-(κ - 1) * linearSize S j X) * (‖Z‖ * ‖Z'‖) :=
-          norm_sum_le_of_le _ fun X hX ↦
-            h.norm_iteratedFDeriv_single_le hρ hρδ hρM (hD y hX) b b' Z Z'
-      _ ≤ ∑ X ∈ polDomains S hj (levelPoint S j y), A * Real.exp 2 *
-              Real.exp (-ρ * (dist (levelPoint S j y) b.val.2.1 / sp S.L S.k j +
-                dist (levelPoint S j y) b'.val.2.1 / sp S.L S.k j)) *
-              Real.exp (-(κ - 1) * linearSize S j X) * (‖Z‖ * ‖Z'‖) :=
-          Finset.sum_le_sum_of_subset_of_nonneg (hD y) fun _ _ _ ↦ by positivity
-      _ = A * (Real.exp 2 *
-              Real.exp (-ρ * (dist (levelPoint S j y) b.val.2.1 / sp S.L S.k j +
-                dist (levelPoint S j y) b'.val.2.1 / sp S.L S.k j))) *
-            (∑ X ∈ polDomains S hj (levelPoint S j y),
-              Real.exp (-(κ - 1) * linearSize S j X)) * (‖Z‖ * ‖Z'‖) := by
-          rw [Finset.mul_sum, Finset.sum_mul]
-          simp only [mul_assoc]
-      _ ≤ A * (Real.exp 3 * Real.exp (-ρ * t)) * Bd * (‖Z‖ * ‖Z'‖) := by
-          gcongr
-          exact (domain_sum_point S hj (by linarith) _).trans_eq hBd
-      _ = _ := by ring
+    refine (h.norm_sum_iteratedFDeriv_single_le hκ hρ hρδ hρM (hD y) b b' Z Z').trans ?_
+    rw [hBd]
+    refine le_trans (le_of_eq ?_) ((mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hexp
+      (mul_nonneg hBd0 hA)) (by positivity : 0 ≤ ‖Z‖ * ‖Z'‖)).trans_eq ?_) <;> ring
   rw [h.partialForm_eq_sum hD, ← Finset.sum_subset Y.subset_univ fun y _ hyY ↦ by
     rw [hY y hyY, Finset.sum_empty]]
   refine (norm_sum_le_of_le _ hy).trans_eq ?_
@@ -415,21 +396,41 @@ theorem eq_of_sum_mul_trace_eq {ι : Type*} [Fintype ι] {T : Matrix (Fin N) (Fi
   rw [sum_sum_mul_trace_single, sum_sum_mul_trace_single] at this
   exact mul_right_cancel₀ htr this
 
-omit [NeZero N] in
-/-- The coefficients of a form which is invariant under a permutation of the bonds are invariant
-(Core `prop:polarisation`(ii)), by their uniqueness. -/
-theorem coeff_apply_equiv {ι : Type*} [Fintype ι] {T : Matrix (Fin N) (Fin N) ℂ}
-    (hT : T ∈ G.lieCSubmodule hG) (hT0 : T ≠ 0) {P : ι → ι → ℂ}
-    {F : (ι → G.lieCSubmodule hG) → (ι → G.lieCSubmodule hG) → ℂ}
-    (hF : ∀ B₁ B₂, F B₁ B₂ = ∑ b, ∑ b', P b b' *
-      trace ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ)))
-    (e : ι ≃ ι) (he : ∀ B₁ B₂, F (B₁ ∘ e) (B₂ ∘ e) = F B₁ B₂) (b b' : ι) :
-    P (e b) (e b') = P b b' := by
-  have h := eq_of_sum_mul_trace_eq hT hT0 (P := fun b b' ↦ P (e.symm b) (e.symm b')) (P' := P)
-    fun B₁ B₂ ↦ by
-      rw [← hF B₁ B₂, ← he, hF]
-      exact Fintype.sum_equiv e.symm _ _ fun b ↦ Fintype.sum_equiv e.symm _ _ fun b' ↦ by simp
-  simpa using (congrFun₂ h (e b) (e b')).symm
+/-- **The coefficients of a part of the terms**, without a decay (Core `def:polarisation`(ii),
+`prop:polarisation`(ii), (iii)): for a simple group the form of a part of the terms is
+`∑_{b, b'} P(b, b') Tr B₁(b) B₂(b')` with coefficients which satisfy the Ward identity and are
+symmetric. -/
+theorem HasNearBounds.exists_wardCoefficients {hG : G.LieInput} {Q : PairSetting hG S}
+    {hj : j ≤ S.k} {c : ZoneChart S Q univ j hj} {E : TermFamily (N := N) S} {r A κ δ : ℝ}
+    {D : Site (nn (hS S) S.mT S.k j) → Finset (Set (Tor (ellT S.L S.mT)))}
+    (h : HasNearBounds c E r A κ δ) (hGc : IsClosed G.mats) (hsimple : SimpleLie hG)
+    (hD : ∀ y, D y ⊆ polDomains S hj (levelPoint S j y)) :
+    ∃ P : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ,
+      (∀ B₁ B₂, partialForm S c E D B₁ B₂ =
+        ∑ b, ∑ b', P b b' *
+          trace ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ))) ∧
+      (∀ (lam : Site (SequenceAverages.N0 (zoneT S Q univ j hj)) → ℂ) b',
+        ∑ b, P b b' * (lam (bondPlus _ b) - lam (bondMinus _ b)) = 0) ∧
+      ∀ b b', P b b' = P b' b := by
+  classical
+  obtain ⟨hirr, X₀, hX₀, Y₀, hY₀, hXY⟩ := hsimple
+  have hstar : ∀ X ∈ G.lieCSubmodule hG, Xᴴ ∈ G.lieCSubmodule hG := fun X hX ↦
+    GaugeGroup.conjTranspose_mem_lieC hX
+  -- a hermitian `T ∈ 𝔤^c`, `T ≠ 0`
+  obtain ⟨T, hT, hT0, hTh⟩ := exists_herm _ hstar hX₀ fun h ↦ hXY (by rw [h]; simp)
+  have htr : trace (T * Tᴴ) ≠ 0 := fun h ↦ hT0 (trace_mul_conjTranspose_self_eq_zero_iff.1 h)
+  obtain ⟨W, hWmn, hWpl, hWgc, hWD⟩ := h.exists_wardData hGc hD
+  have hform : ∀ B₁ B₂, partialForm S c E D B₁ B₂ = W.D 2 ![dataL hG _ B₁, dataL hG _ B₂] :=
+    fun B₁ B₂ ↦ by rw [← dataL_two, hWD]; rfl
+  have hperf : W.Perfect :=
+    W.perfect_of_simple (hWgc ▸ hirr) ⟨X₀, hWgc ▸ hX₀, Y₀, hWgc ▸ hY₀, hXY⟩
+  have hstarW : ∀ X ∈ W.gc, Xᴴ ∈ W.gc := fun X hX ↦ hWgc ▸ hstar X (hWgc ▸ hX)
+  obtain ⟨P, hP⟩ := W.D2_coefficients hperf hstarW (hWgc ▸ hirr)
+  refine ⟨P, fun B₁ B₂ ↦ ?_, fun lam b' ↦ ?_, W.coefficients_symm hstarW (hWgc ▸ hT) hT0 hP⟩
+  · rw [hform, hP _ _ (fun b ↦ by rw [hWgc]; exact (B₁ b).2) fun b ↦ by rw [hWgc]; exact (B₂ b).2]
+    rfl
+  · have := W.coefficients_ward hperf (hWgc ▸ hT) (by rwa [hTh] at htr) hP lam b'
+    rwa [hWpl, hWmn] at this
 
 /-- **The coefficients of a part of the terms** (Core `lem:cell-energy`, the proof, "The kernel of
 the cell"): for a simple group there is a number `C`, which depends on the group only, such that the
@@ -437,7 +438,8 @@ form of every part with the base points in a set `Y` within the block size `M` o
 `∑_{b, b'} P(b, b') Tr B₁(b) B₂(b')` with coefficients which satisfy the Ward identity, are
 symmetric and decay from `p` with the constant `C |Y| A` and every rate `ρ` with `2ρ ≤ δ` and
 `2ρM ≤ 1`. -/
-theorem exists_coefficients (hG : G.LieInput) (hGc : IsClosed G.mats) (hsimple : SimpleLie hG) :
+theorem HasNearBounds.exists_isDecayingCoeff (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (hsimple : SimpleLie hG) :
     ∃ C : ℝ, 0 < C ∧ ∀ {S : SeqDom} {Q : PairSetting hG S} {j : ℕ} {hj : j ≤ S.k}
       {c : ZoneChart S Q univ j hj} {E : TermFamily (N := N) S} {r A κ δ : ℝ}
       {D : Site (nn (hS S) S.mT S.k j) → Finset (Set (Tor (ellT S.L S.mT)))},
@@ -453,7 +455,7 @@ theorem exists_coefficients (hG : G.LieInput) (hGc : IsClosed G.mats) (hsimple :
             trace ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ))) ∧
         IsDecayingCoeff P p (C * Y.card * A) ρ := by
   classical
-  obtain ⟨hirr, X₀, hX₀, Y₀, hY₀, hXY⟩ := hsimple
+  obtain ⟨-, X₀, hX₀, Y₀, hY₀, hXY⟩ := id hsimple
   have hstar : ∀ X ∈ G.lieCSubmodule hG, Xᴴ ∈ G.lieCSubmodule hG := fun X hX ↦
     GaugeGroup.conjTranspose_mem_lieC hX
   -- a hermitian `T ∈ 𝔤^c`, `T ≠ 0`
@@ -465,22 +467,8 @@ theorem exists_coefficients (hG : G.LieInput) (hGc : IsClosed G.mats) (hsimple :
     mul_pos (mul_pos (Real.exp_pos _) (mul_pos (pow_pos two_pos _)
       (add_pos (pow_pos two_pos _) one_pos))) (by positivity), ?_⟩
   intro S Q j hj c E r A κ δ D h hD hκ ρ hρ hρδ hρM Y hY p hp
-  obtain ⟨W, hWmn, hWpl, hWgc, hWD⟩ := h.exists_wardData hGc hD
-  have hform : ∀ B₁ B₂, partialForm S c E D B₁ B₂ = W.D 2 ![dataL hG _ B₁, dataL hG _ B₂] :=
-    fun B₁ B₂ ↦ by rw [← dataL_two, hWD]; rfl
-  have hperf : W.Perfect :=
-    W.perfect_of_simple (hWgc ▸ hirr) ⟨X₀, hWgc ▸ hX₀, Y₀, hWgc ▸ hY₀, hXY⟩
-  have hstarW : ∀ X ∈ W.gc, Xᴴ ∈ W.gc := fun X hX ↦ hWgc ▸ hstar X (hWgc ▸ hX)
-  obtain ⟨P, hP⟩ := W.D2_coefficients hperf hstarW (hWgc ▸ hirr)
-  have hPL : ∀ B₁ B₂, partialForm S c E D B₁ B₂ =
-      ∑ b, ∑ b', P b b' *
-        trace ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ)) :=
-    fun B₁ B₂ ↦ by
-    rw [hform, hP _ _ (fun b ↦ by rw [hWgc]; exact (B₁ b).2) fun b ↦ by rw [hWgc]; exact (B₂ b).2]
-    rfl
-  refine ⟨P, hPL, fun lam b' ↦ ?_, W.coefficients_symm hstarW (hWgc ▸ hT) hT0 hP, fun b b' ↦ ?_⟩
-  · have := W.coefficients_ward hperf (hWgc ▸ hT) (by rwa [hTh] at htr) hP lam b'
-    rwa [hWpl, hWmn] at this
+  obtain ⟨P, hPL, hward, hsymm⟩ := h.exists_wardCoefficients hGc hsimple hD
+  refine ⟨P, hPL, hward, hsymm, fun b b' ↦ ?_⟩
   · have hdec := h.norm_partialForm_single_le hD hκ hρ hρδ hρM hY hp b b'
       ⟨T, hT⟩ ⟨Tᴴ, hstar _ hT⟩
     have hn : ‖(⟨Tᴴ, hstar _ hT⟩ : G.lieCSubmodule hG)‖ = ‖T‖ := l2_opNorm_conjTranspose T
@@ -520,18 +508,15 @@ theorem bondPermAbout_zoneBond (σ : Equiv.Perm (Fin 4)) (p x : Site (nn (hS S) 
   rfl
 
 /-- **The kernel of a cell** (Core `lem:cell-energy`, the proof, "The kernel of the cell"): the
-kernel about `p` of the coefficients of a form has the properties (W), (S), (Dec) if they decay from
-`p`, and (Perm) if the form is invariant under the permutations of the coordinates about `p`. -/
+kernel about `p` of a coefficient matrix has the properties (W), (S), (Dec) if the coefficients
+decay from `p`, and (Perm) if they are invariant under the permutations of the coordinates about
+`p`.  For the coefficients of a form this is the invariance of the form
+(`HasNearBounds.coeff_imageBond`). -/
 theorem IsDecayingCoeff.isCellKernel
     {P : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ}
     {p : Site (nn (hS S) S.mT S.k j)} {C ρ : ℝ} (h : IsDecayingCoeff P p C ρ) (hC : 0 ≤ C)
-    (hρ : 0 ≤ ρ) {T : Matrix (Fin N) (Fin N) ℂ} (hT : T ∈ G.lieCSubmodule hG) (hT0 : T ≠ 0)
-    {F : (LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG) →
-      (LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG) → ℂ}
-    (hF : ∀ B₁ B₂, F B₁ B₂ = ∑ b, ∑ b', P b b' *
-      trace ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ)))
-    (hperm : ∀ (σ : Equiv.Perm (Fin 4)) B₁ B₂,
-      F (B₁ ∘ bondPermAbout S Q hj σ p) (B₂ ∘ bondPermAbout S Q hj σ p) = F B₁ B₂) :
+    (hρ : 0 ≤ ρ) (hperm : ∀ (σ : Equiv.Perm (Fin 4)) b b',
+      P (bondPermAbout S Q hj σ p b) (bondPermAbout S Q hj σ p b') = P b b') :
     IsCellKernel (partialKernel P p) C ρ where
   ward ν y lam := by
     have := h.ward (fun z ↦ (lam (crd S j (S.ef z) - p) : ℂ)) (zoneBond S Q hj (y + p) ν)
@@ -544,8 +529,7 @@ theorem IsDecayingCoeff.isCellKernel
     rfl
   symm μ ν x y := h.symm _ _
   perm σ μ ν x y := by
-    have := coeff_apply_equiv hT hT0 hF (bondPermAbout S Q hj σ p) (hperm σ)
-      (zoneBond S Q hj (x + p) μ) (zoneBond S Q hj (y + p) ν)
+    have := hperm σ (zoneBond S Q hj (x + p) μ) (zoneBond S Q hj (y + p) ν)
     rwa [bondPermAbout_zoneBond, bondPermAbout_zoneBond] at this
   norm_le μ ν x y i k := by
     have hd : ∀ (x : Fin 4 → ZMod (nn (hS S) S.mT S.k j)) (μ i : Fin 4), |(nc x i : ℝ)| ≤
