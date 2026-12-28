@@ -712,6 +712,8 @@ theorem componentAttachments : True := by
   -- The averages of a slowly varying field e^{iX} through all levels, and their increments.
   have _ := @MultiscaleAverages.exists_levelLog_bounds
   have _ := @MultiscaleAverages.norm_levelLog_add_unit_sub_le
+  -- The two estimates of one scale for the sums over the bonds and plaquettes.
+  have _ := @MultiscaleAverages.exists_sumNorm_stepLift_le
   trivial
 
 end CoreLean.WilsonLoop
