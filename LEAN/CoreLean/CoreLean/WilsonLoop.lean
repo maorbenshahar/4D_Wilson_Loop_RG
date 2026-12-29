@@ -264,6 +264,7 @@ public import CoreLean.WilsonLoop.Core.BoundaryField
 public import CoreLean.WilsonLoop.Core.BoundaryFieldDecay
 public import CoreLean.WilsonLoop.Core.BoundaryFieldFirst
 public import CoreLean.WilsonLoop.Core.BoundaryFieldFrame
+public import CoreLean.WilsonLoop.Core.BoundaryFieldNumbers
 public import CoreLean.WilsonLoop.Core.BoundaryFieldSecond
 public import CoreLean.WilsonLoop.Core.BoundaryFieldThird
 public import CoreLean.WilsonLoop.Core.BoundaryGeometry
