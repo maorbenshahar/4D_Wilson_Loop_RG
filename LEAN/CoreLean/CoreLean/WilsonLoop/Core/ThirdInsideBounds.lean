@@ -149,18 +149,18 @@ namespace Label
 
 variable {N : ℕ} {G : GaugeGroup N} {C : CubeSystem} {n : ℕ}
 
-/-- **The set `Y_h^-`** (Core, `prop:third-inside`): the sites of `Y_h = W_h^{∼3}` at a distance of
+/-- **The set `Y_h^- ∩ W⁺`** (Core, `prop:third-inside`): the supported sites at a distance of
 at least `σ/8` from the complement of `Y_h`, `σ = M R_{h+1} a_{h+1}`. -/
 def boxHalfInner (ℓ : Label C n) (P : OperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) :
     Finset (Site C.size) :=
-  {x ∈ ℓ.oldNbhd X (P.oldOrder n) 3 | ∀ z ∉ ℓ.oldNbhd X (P.oldOrder n) 3,
+  {x ∈ ℓ.oldNbhd X (P.oldOrder n) 3 ∩ ℓ.supportPlus | ∀ z ∉ ℓ.oldNbhd X (P.oldOrder n) 3,
     chainWidth C n P ≤ 8 * dinf x z}
 
 variable {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
   {𝔫 : StageNumbers C G}
 
 theorem mem_boxHalfInner {x : Site C.size} : x ∈ ℓ.boxHalfInner P.toOperationParams X ↔
-    x ∈ ℓ.oldNbhd X (P.oldOrder n) 3 ∧ ∀ z ∉ ℓ.oldNbhd X (P.oldOrder n) 3,
+    x ∈ ℓ.boxHalfSites P X ∧ ∀ z ∉ ℓ.oldNbhd X (P.oldOrder n) 3,
       chainWidth C n P.toOperationParams ≤ 8 * dinf x z :=
   mem_filter
 
@@ -169,11 +169,13 @@ namespace IsSmallOld
 variable (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L)
 include hX
 
-/-- **`W_h^{∼2}` lies in `Y_h^-`** (Core, `prop:third-inside`). -/
+/-- **`W_h^{∼2} ∩ W⁺` lies in `Y_h^- ∩ W⁺`** (Core, `prop:third-inside`). -/
 theorem oldNbhd_two_subset_boxHalfInner :
-    ℓ.oldNbhd X (P.oldOrder n) 2 ⊆ ℓ.boxHalfInner P.toOperationParams X := fun _ hx ↦
-  mem_boxHalfInner.2 ⟨oldNbhd_mono (by norm_num) hx, fun _ hz ↦
-    (hX.chainWidth_lt_dinf hx hz).le.trans (Nat.le_mul_of_pos_left _ (by norm_num))⟩
+    ℓ.oldNbhd X (P.oldOrder n) 2 ∩ ℓ.supportPlus ⊆ ℓ.boxHalfInner P.toOperationParams X := by
+  intro x hx
+  obtain ⟨hx₂, hs⟩ := mem_inter.1 hx
+  exact mem_boxHalfInner.2 ⟨mem_inter.2 ⟨oldNbhd_mono (by norm_num) hx₂, hs⟩, fun _ hz ↦
+    (hX.chainWidth_lt_dinf hx₂ hz).le.trans (Nat.le_mul_of_pos_left _ (by norm_num))⟩
 
 include hL
 

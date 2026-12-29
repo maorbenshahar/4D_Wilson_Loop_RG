@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ComponentSupport
 public import CoreLean.WilsonLoop.Core.DomSeqNearScales
 public import CoreLean.WilsonLoop.Core.ThirdPairInput
 public import CoreLean.WilsonLoop.Core.ThirdPairInside
@@ -14,7 +15,7 @@ the conclusions of the proposition as one structure, which `prop:third-pair`(v),
 
 ## Main definitions
 
-* `Label.thirdBox`, `Label.thirdBoxInner`: the sets `Y_h` and `Y_h^-`.
+* `Label.thirdBox`, `Label.thirdBoxInner`: the sites of `Y_h` and `Y_h^-` in `W⁺`.
 * `Label.IsThirdPairInside`: the conclusions of `prop:third-inside`, `eq:third-inside` and
   `eq:third-inside-bounds`.
 * `Label.HasThirdPlaquettes`: the plaquettes of a gauge field on `Y_h^-` in the domains of the label
@@ -42,7 +43,7 @@ the conclusions of the proposition as one structure, which `prop:third-pair`(v),
   (`LocalisedSetting.isUnitBoundAt_of_unitHolder_le`).
 * **Functions on the torus.**  The real fields and gauge transformations are functions on the whole
   torus with values in `𝔤` and `G`: continue them by `0` and `1`.  The relations and the bounds are
-  asked on `Y_h` only.
+  asked on `Y_h ∩ W⁺` by the convention after `def:successive-sequences`.
 * **The third relation** is asked on the bonds with both ends in `W_h^{∼3} ∖ W_h^{∼1}`; the Core has
   the closure of this set.
 
@@ -137,14 +138,20 @@ namespace Label
 variable (ℓ P 𝒳 Y) in
 /-- **The set `Y_h = W_h^{∼3}`** (Core, `prop:third-inside`) of the treated components in the domain
 `Y`. -/
-def thirdBox : Finset (Site C.size) :=
+def thirdBoxRegion : Finset (Site C.size) :=
   (C.pi n ℓ.ord_le).unionSites Y ∩ ℓ.chainNbhd P.toOperationParams 𝒳 3
 
 variable (ℓ P 𝒳 Y) in
-/-- **The set `Y_h^-`** (Core, `prop:third-inside`): the sites of `Y_h` at a distance of at least
-`σ/8` from its complement, `σ = M R_{h+1} a_{h+1}`. -/
+/-- The support of the configuration on `Y_h` (Core, convention after
+`def:successive-sequences`). -/
+def thirdBox : Finset (Site C.size) :=
+  ℓ.thirdBoxRegion P 𝒳 Y ∩ ℓ.supportPlus
+
+variable (ℓ P 𝒳 Y) in
+/-- **The sites of `Y_h^- ∩ W⁺`** (Core, `prop:third-inside`). The distance `σ/8` is measured
+from the complement of the geometric region `Y_h`, with `σ = M R_{h+1} a_{h+1}`. -/
 def thirdBoxInner : Finset (Site C.size) :=
-  {x ∈ ℓ.thirdBox P 𝒳 Y | ∀ z ∉ ℓ.thirdBox P 𝒳 Y,
+  {x ∈ ℓ.thirdBox P 𝒳 Y | ∀ z ∉ ℓ.thirdBoxRegion P 𝒳 Y,
     chainWidth C n P.toOperationParams ≤ 8 * dinf x z}
 
 /-! ### The sites near `𝒲₂` -/
@@ -159,7 +166,8 @@ domain. -/
 theorem mem_thirdBox_of_dinf_le {k : ℕ} {x z : Site C.size}
     (hx : x ∈ (C.pi n ℓ.ord_le).unionSites Y)
     (hx' : x ∈ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2) k)
-    (hz : k + dinf x z ≤ chainWidth C n P.toOperationParams) : z ∈ ℓ.thirdBox P 𝒳 Y := by
+    (hz : k + dinf x z ≤ chainWidth C n P.toOperationParams) :
+    z ∈ ℓ.thirdBoxRegion P 𝒳 Y := by
   obtain ⟨w, hw, hxw⟩ := mem_siteNbhd.1 hx'
   obtain ⟨X, hX, hwX⟩ := mem_chainNbhd.1 hw
   have hlt := (h𝒳 X hX).oldOrder_lt
@@ -178,18 +186,31 @@ theorem mem_thirdBox_of_dinf_le {k : ℕ} {x z : Site C.size}
   have hzX := key z ((dinf_triangle w x z).trans (by rw [dinf_comm w x]; omega))
   exact mem_inter.2 ⟨unionSites_mono hXY (hsub hzX), mem_chainNbhd.2 ⟨X, hX, hzX⟩⟩
 
-/-- The sites of the domain within `σ/2` of `𝒲₂` lie in `Y_h^-`. -/
+omit hY in
+/-- Outside `𝒲₁` the third box already lies in the support of the label. -/
+theorem mem_supportPlus_of_mem_thirdBoxRegion {x : Site C.size}
+    (hx : x ∈ ℓ.thirdBoxRegion P 𝒳 Y) (hn : x ∉ ℓ.chainNbhd P.toOperationParams 𝒳 1) :
+    x ∈ ℓ.supportPlus := by
+  obtain ⟨X, hX, hxX⟩ := mem_chainNbhd.1 (mem_inter.1 hx).2
+  exact ℓ.componentSupport_subset_supportPlus X
+    ((h𝒳 X hX).mem_componentSupport_of_notMem_oldNbhd
+      ((h𝒳 X hX).oldNbhd_subset_unionSites le_rfl (h𝒳 X hX).oldOrder_lt (by norm_num) hxX)
+      (k := 1) fun h ↦ hn (mem_chainNbhd.2 ⟨X, hX, h⟩))
+
+/-- The supported sites of the domain within `σ/2` of `𝒲₂` lie in `Y_h^-`. -/
 theorem mem_thirdBoxInner {k : ℕ} {x : Site C.size} (hx : x ∈ (C.pi n ℓ.ord_le).unionSites Y)
     (hx' : x ∈ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2) k)
+    (hs : x ∈ ℓ.supportPlus)
     (hk : 2 * k ≤ chainWidth C n P.toOperationParams) : x ∈ ℓ.thirdBoxInner P 𝒳 Y := by
-  refine mem_filter.2 ⟨h𝒳.mem_thirdBox_of_dinf_le hY hx hx' (by simp; omega), fun z hz ↦ ?_⟩
+  refine mem_filter.2 ⟨mem_inter.2 ⟨h𝒳.mem_thirdBox_of_dinf_le hY hx hx' (by simp; omega),
+    hs⟩, fun z hz ↦ ?_⟩
   by_contra h
   exact hz (h𝒳.mem_thirdBox_of_dinf_le hY hx hx' (by omega))
 
 omit hY in
 /-- **The layers of the label in `Y_h` have `j ≤ h`** (Core, `prop:third-inside`), as `W_h^{∼8}`
 does not meet `Ω_{h+1}`. -/
-theorem sc_label_le_oldOrder {x : Site C.size} (hx : x ∈ ℓ.thirdBox P 𝒳 Y) :
+theorem sc_label_le_oldOrder_of_mem_region {x : Site C.size} (hx : x ∈ ℓ.thirdBoxRegion P 𝒳 Y) :
     ℓ.toDomainSeq.toDomSeq.sc x ≤ P.oldOrder n := by
   obtain ⟨X, hX, hxX⟩ := mem_chainNbhd.1 (mem_inter.1 hx).2
   have hΩ : x ∉ ℓ.Ω (P.oldOrder n + 1) := by
@@ -198,6 +219,11 @@ theorem sc_label_le_oldOrder {x : Site C.size} (hx : x ∈ ℓ.thirdBox P 𝒳 Y
     exact (mem_sdiff.1 h).2
   by_contra h
   exact hΩ ((ℓ.toDomainSeq.toDomSeq.mem_iff x _).2 (not_le.1 h))
+
+omit hY in
+theorem sc_label_le_oldOrder {x : Site C.size} (hx : x ∈ ℓ.thirdBox P 𝒳 Y) :
+    ℓ.toDomainSeq.toDomSeq.sc x ≤ P.oldOrder n :=
+  h𝒳.sc_label_le_oldOrder_of_mem_region (mem_inter.1 hx).1
 
 end AreSmallOld
 
