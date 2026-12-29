@@ -3836,6 +3836,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.Spectrum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.DoubleSum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.ExtendByZero
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.InfiniteSum
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.IntBox
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.Pi
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.Diagonal
@@ -4420,6 +4421,7 @@ public import CoreLean.WilsonLoop.Lattice.GFieldCast
 public import CoreLean.WilsonLoop.Lattice.GFieldConfig
 public import CoreLean.WilsonLoop.Lattice.GFieldLie
 public import CoreLean.WilsonLoop.Lattice.GaugeHaar
+public import CoreLean.WilsonLoop.Lattice.GaugeReduction
 public import CoreLean.WilsonLoop.Lattice.GaugeTransform
 public import CoreLean.WilsonLoop.Lattice.GaugeTransformCast
 public import CoreLean.WilsonLoop.Lattice.GaugeTransformMem
