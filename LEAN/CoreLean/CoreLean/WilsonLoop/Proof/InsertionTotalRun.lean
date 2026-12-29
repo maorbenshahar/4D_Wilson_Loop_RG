@@ -38,9 +38,10 @@ at most `I_*(𝒞)`.
   most `2 C_{S'} ρ̄ S_wr(c_att N^{(K')} / M)`.
 * `ParameterConstants.TubeSetting.exponent_runBounds_le_insertionTotal`: the exponent of the class
   for the bounds of the run is at most `I_*(𝒞)`.
-* `DressedLoopForm.IsDressed.norm_familySum_le_exp_insertionTotal_sub_one`,
-  `DressedLoopForm.IsDressed.norm_value_le_exp_insertionTotal`: **[WL] `lem:term-bound` on `ℓ₀`**,
-  `|Σ_{𝔅 ≠ ∅} Q w| ≤ e^{I_*(𝒞)} - 1` and `|𝒲| ≤ |κ| e^{Σ_j ε_j} e^{I_*(𝒞)}`.
+* `DressedLoopForm.IsDressed.norm_familySum_le_exp_insertionTotal_sub_one`: **[WL]
+  `lem:term-bound` on `ℓ₀`**, `|Σ_{𝔅 ≠ ∅} Q w| ≤ e^{I_*(𝒞)} - 1`, from which the bound
+  `|𝒲| ≤ |κ| e^{Σ_j ε_j} e^{I_*(𝒞)}` of the loop follows
+  (`StoppingTerms.TrivialTermBound.norm_dressedLoop_le`).
 * `ParameterConstants.ChainRunSetting.TermField.norm_familySum_le_exp_insertionTotal_sub_one`: the
   same at a field of the support of a term of a chain run, where the bound of the plaquettes of
   the background is that of the run.
@@ -348,39 +349,6 @@ theorem norm_familySum_le_exp_insertionTotal_sub_one
     fun p hp ↦ (le_div_iff₀' hLK).2 (hU p hp)
   refine (h.norm_familySum_le_of_plaqDev_le hΛ (S.runBounds_nonneg c x E hK') hZ hy
     (div_nonneg he hLK.le) hU').trans (sub_le_sub_right (Real.exp_le_exp.2 ?_) 1)
-  exact ParameterConstants.TubeSetting.exponent_runBounds_le_insertionTotal hj hK' hK hL
-    (div_nonneg he hLK.le) (mul_div_cancel₀ e hLK.ne').le hρ habar hSR hα hα' h₁ h₂
-
-/-- **[WL] `lem:term-bound` on `ℓ₀`** (`eq:term-bound`), under the hypotheses of
-`norm_familySum_le_exp_insertionTotal_sub_one`: `|𝒲_{K'}| ≤ |κ| e^{Σ_{j ≤ K'} ε_j} e^{I_*(𝒞)}`,
-where `Σ_{j ≤ K'} ε_j ≤ B_E(𝒞)` (`cor:remainder-sum`). -/
-theorem norm_value_le_exp_insertionTotal
-    (h : F.IsDressed π c.toDressedLoopConstants (S.runBounds c x E K') a hG) (hΛ : 0 < Λ)
-    (hK' : K' ≤ S.k) (hK : K' ≤ j₀) (hL : 3 ≤ L) (hZ : t.label.NoLargeFields) {y : t.Field}
-    (hy : t.integrand y ≠ 0) {e rhobar abar SR : ℝ} (he : 0 ≤ e)
-    (hU : ∀ p ∈ plaquettesMeeting (t.label.Ω K'),
-      ((S.cubeSystem.L : ℝ) ^ K') ^ 2 * (plaqDev (t.backgroundField y) p : ℝ) ≤ e)
-    (hρ : ∀ j ≤ K', c.params.rho ((S.parameterSystem x).coupling j) ≤ rhobar)
-    (habar : 0 ≤ abar) (hSR : 0 ≤ SR)
-    (hα : ∀ j ∈ Icc 1 K', c.params.amplitude (S.parameterSystem x).coupling j ≤ abar)
-    (hα' : ∀ j ∈ Icc 1 K', rAmplitude c.remainder.cstar (2 * PC.p₁ - 14 * PC.r)
-      ((S.parameterSystem x).coupling j) ≤ SR)
-    (h₁ : ∀ m : ℕ, E.loopDist = m →
-      1 ≤ c.remainder.νx / S.cubeSystem.M * ((L : ℝ) ^ (j₀ - K') * m))
-    (h₂ : ∀ m : ℕ, E.loopDist = m →
-      1 ≤ c.ν / (2 * unitConstant Λ * S.cubeSystem.M) * ((L : ℝ) ^ (j₀ - K') * m))
-    (κ₀ : ℂ) :
-    ‖F.value π a hG κ₀ y‖ ≤ ‖κ₀‖ * Real.exp (S.runBounds c x E K').constBound *
-      Real.exp (S.insertionTotal c x E K' e rhobar abar SR) := by
-  have hLK : (0 : ℝ) < ((S.cubeSystem.L : ℝ) ^ K') ^ 2 := by
-    have : (0 : ℝ) < S.cubeSystem.L := by exact_mod_cast S.cubeSystem.L_pos
-    positivity
-  have hU' : ∀ p ∈ plaquettesMeeting (t.label.Ω K'),
-      (plaqDev (t.backgroundField y) p : ℝ) ≤ e / ((S.cubeSystem.L : ℝ) ^ K') ^ 2 :=
-    fun p hp ↦ (le_div_iff₀' hLK).2 (hU p hp)
-  refine (h.norm_value_le_of_plaqDev_le hΛ (S.runBounds_nonneg c x E hK') hZ hy
-    (div_nonneg he hLK.le) hU' κ₀).trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_)
-      (mul_nonneg (norm_nonneg _) (Real.exp_pos _).le))
   exact ParameterConstants.TubeSetting.exponent_runBounds_le_insertionTotal hj hK' hK hL
     (div_nonneg he hLK.le) (mul_div_cancel₀ e hLK.ne').le hρ habar hSR hα hα' h₁ h₂
 

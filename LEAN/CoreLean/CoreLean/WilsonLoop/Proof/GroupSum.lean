@@ -35,17 +35,21 @@ traversals of the step, and the bounds `A^×_j` of `eq:cross-bound`.
   `DressedLoopBounds.crossGrowth` of the class).
 * `DressedLoopForm.IsDressed.summable_and_tsum_groups_le_of_noLargeFields`: on the term without
   large-field regions all the groups do, without the factors `2^{k-j+1}`.
-* `DressedLoopForm.IsDressed.norm_familySum_le_of_noLargeFields`,
-  `DressedLoopForm.IsDressed.norm_value_le_of_noLargeFields`: the class-level form of
+* `DressedLoopForm.IsDressed.norm_familySum_le_of_noLargeFields`: the class-level form of
   **[WL] `lem:term-bound` on `ℓ₀`** (before `eq:insertion-total`), for a dressed loop of the
-  class: `|Σ_{𝔅 ≠ ∅} Q_k(𝔅) w_k(𝔅)| ≤ e^I - 1` and
-  `|𝒲_k| ≤ |κ| e^{Σ_{j ≤ k} ε_j} e^I`, with `I = Σ_𝔫 (eq:insertion-bound at 𝔫) + Σ_{j ≤ k} A^×_j`.
+  class: `|Σ_{𝔅 ≠ ∅} Q_k(𝔅) w_k(𝔅)| ≤ e^I - 1`, with
+  `I = Σ_𝔫 (eq:insertion-bound at 𝔫) + Σ_{j ≤ k} A^×_j`.
 
 ## Implementation notes
 
-[WL] bounds `I` further by `I_*(𝒞)` (`eq:insertion-total`), with `eq:deviation-scaling` at the
-background of the stopping step, the sum `S_wr` of the wrapping terms and `lem:cross-total`
-(`DressedLoopForm.IsDressed.tsum_cross_le_of_crossBound_le`); that step is not in this file.
+* [WL] bounds `I` further by `I_*(𝒞)` (`eq:insertion-total`), with `eq:deviation-scaling` at the
+  background of the stopping step, the sum `S_wr` of the wrapping terms and `lem:cross-total`
+  (`DressedLoopForm.IsDressed.tsum_cross_le_crossTotal_runBounds`); that step is not in this file.
+* The bound of the normalised loop on `ℓ₀`, `|Ŵ_{ℓ₀}| ≤ e^{B + I}`, follows from the bound of the
+  sum over the nonempty families, the constant and the leading words
+  (`StoppingTerms.TrivialTermBound.norm_dressedLoop_le`); the bound of the dressed loop of the
+  class on every term is `DressedLoopForm.IsDressed.norm_value_le_of_tsum_regularWeight_le`
+  (`Proof/LargeFieldTermBound.lean`).
 
 ## References
 
@@ -268,32 +272,6 @@ theorem norm_familySum_le_of_noLargeFields (h : F.IsDressed π c b a hG)
       ∑ j ∈ Icc 1 k, b.crossBound j) - 1 :=
   have hs := h.summable_and_tsum_groups_le_of_noLargeFields hZ hy
   (h.norm_familySum_le hs.1).trans (sub_le_sub_right (Real.exp_le_exp.2 hs.2) 1)
-
-/-- **The exponent of the term without large-field regions is its constant** ([WL]
-`def:dressed-loop`(iv): there are no local terms on `ℓ₀`). -/
-theorem exponent_eq_constant (h : F.IsDressed π c b a hG) (hZ : t.label.NoLargeFields) :
-    F.exponent = F.constant := by
-  simp [exponent, h.localTerm_eq_zero hZ]
-
-/-- **The class-level form of [WL] `lem:term-bound` on `ℓ₀`** (before `eq:insertion-total`), for
-a dressed loop of the class on the term without
-large-field regions: at a field of the support,
-`|𝒲_k| ≤ |κ| e^{Σ_{j ≤ k} ε_j} e^I` (`eq:term-bound`, where `B_E(𝒞) ≥ Σ_j ε_j` and
-`I_*(𝒞) ≥ I`), with `I` the sum of the right sides of `eq:insertion-bound` at the traversals of
-the step plus `Σ_{1 ≤ j ≤ k} A^×_j`. -/
-theorem norm_value_le_of_noLargeFields (h : F.IsDressed π c b a hG)
-    (hZ : t.label.NoLargeFields) {y : t.Field} (hy : t.integrand y ≠ 0) (κ₀ : ℂ) :
-    ‖F.value π a hG κ₀ y‖ ≤ ‖κ₀‖ * Real.exp b.constBound *
-      Real.exp (∑ 𝔫 ∈ loopTraversals γ (C.L ^ k),
-          insertionBound c b t.label γ (t.backgroundField y) 𝔫 +
-        ∑ j ∈ Icc 1 k, b.crossBound j) := by
-  have hs := h.summable_and_tsum_groups_le_of_noLargeFields hZ hy
-  have hE : Real.exp F.exponent.re ≤ Real.exp b.constBound := by
-    rw [h.exponent_eq_constant hZ]
-    exact Real.exp_le_exp.2 ((Complex.re_le_norm _).trans h.norm_constant_le)
-  refine (h.norm_value_le hs.1 κ₀).trans ?_
-  gcongr
-  exact hs.2
 
 end IsDressed
 

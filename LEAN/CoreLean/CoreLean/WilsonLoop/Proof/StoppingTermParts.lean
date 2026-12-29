@@ -84,7 +84,7 @@ theorem ZeroCouplingSetting.forallWLConstructionsBelow_hasTrivialTermBounds {G :
 
 /-- **[WL] `lem:term-bound` on the term `ℓ₀`, with the quantities of `eq:nonvanishing-quantities`
 and the bound of the leading words, for every construction with the densities of the Core.** For a
-simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold of the constants such
+simple group, every `Λ_* ≥ 2` and every `L ≥ L₀(Λ_*)` there is a threshold of the constants such
 that every construction of [WL] at constants with the conditions of [WL] beyond it, a small bound
 `γ_♯`, a small `γ` and the densities of the Core has the bounds on `ℓ₀` at the stopping step
 (`ZeroCouplingSetting.WLConstruction.HasTrivialTermBounds`): `|E_const| ≤ B_E(𝒞)`, the sum over the
@@ -100,9 +100,8 @@ them (it keeps the connectedness of `G`, which the inductive step uses).  What i
 the loops of the terms are dressed loops at the stopping step
 (`ZeroCouplingSetting.WLConstruction.IsDressedAtStopping`, from `cor:dressed-every-step`). -/
 theorem eventually_hasTrivialTermBounds_of_hasDensities (G : GaugeGroup N)
-    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
-    (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (_hOdd : Odd L)
-    (hL : blockingThreshold Λstar ≤ L) :
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (Λstar : ℝ) (L : ℕ)
+    [NeZero L] (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
       P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
