@@ -137,7 +137,7 @@ theorem exists_norm_polarisation_cellPhi_le [ConnectedSpace G.carrier] (hsimple 
         (∀ κ' ν, ‖Gt κ' ν‖ ≤ A * C.spacing (j + 1) ^ 2 * f) →
         (∀ b', ‖Bt b'‖ ≤ A * C.cellNum (j + 1) * C.spacing (j + 1) ^ 2 * f) →
         (∀ ν (x : Site (C.cellNum (j + 1))), (∀ i, |(nc x i : ℝ)| ≤ C.cellNum (j + 1) / 16) →
-          Bt (ν, x + C.piCentrePoint hj b) = affineField g Gt ν x) →
+          Bt (ν, x + C.piCentrePoint hj b) = torusAffineForm g Gt ν x) →
         ‖polarisation (c.cellPhi hj E β b) Bt Bt‖ ≤
           Cp * E₀ * ((C.M : ℝ) ^ 8 * (C.cellNum (j + 1) : ℝ) ^ 8 *
                 Real.exp (-δp * C.cellNum (j + 1)) +

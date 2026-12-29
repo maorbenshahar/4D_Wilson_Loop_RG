@@ -1,6 +1,8 @@
 module
 
 public import CoreLean.WilsonLoop.Core.TwoPointMoments
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.AffineOneForm
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpPolynomial
 public import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-!
@@ -18,14 +20,18 @@ with values in a real normed space and fields with values in a real inner produc
 ## Main definitions
 
 * `cellKernelForm K`: the bilinear form `(B₁, B₂) ↦ ∑_{μ,ν,x,y} ⟨B₁ μ x, B₂ ν y⟩ K_{μν}(x, y)`.
-* `affineField g G`: the field `x ↦ g_ν + ∑_κ n_κ(x) G_{κν}`, `n(x) ∈ (−n/2, n/2]⁴`.
+* `torusAffineForm g G`: the affine one-form `x ↦ g_ν + ∑_κ n_κ(x) G_{κν}` (`AffineOneForm.eval`)
+  at the representatives `n(x) ∈ (−n/2, n/2]⁴` of the sites.
+* `cellFormConst δ`: the constant of `IsCellKernel.norm_cellKernelForm_le_exp`.
 
 ## Main statements
 
 * `IsCellKernel.norm_sum_le`: the zeroth moments of a kernel of a cell are seam errors.
-* `IsCellKernel.norm_cellKernelForm_affineField_le`: the form at an affine field.
+* `IsCellKernel.norm_cellKernelForm_torusAffineForm_le`: the form at an affine field.
 * `IsCellKernel.norm_cellKernelForm_le`: **the form at a field which is affine on a cube about
   the centre**, Core `lem:cell-energy`, the proof, "The data of the affine field".
+* `IsCellKernel.norm_cellKernelForm_le_exp`: the same, at a field of size `3nθ` affine on the cube
+  of the side `n/8`, with the powers of `n` absorbed by the rate: `256 θ² τ + D C θ² n⁸ e^{−δn/32}`.
 
 ## Implementation notes
 
@@ -63,42 +69,47 @@ def cellKernelForm (K : Fin 4 → Fin 4 → (Fin 4 → ZMod n) → (Fin 4 → ZM
     (fun _ _ _ ↦ by simp only [Pi.add_apply, inner_add_right, add_smul, sum_add_distrib])
     (fun _ _ _ ↦ by simp only [Pi.smul_apply, real_inner_smul_right, mul_smul, smul_sum])
 
+@[simp]
 theorem cellKernelForm_apply (K : Fin 4 → Fin 4 → (Fin 4 → ZMod n) → (Fin 4 → ZMod n) → V)
     (B₁ B₂ : Fin 4 → (Fin 4 → ZMod n) → E) :
     cellKernelForm K B₁ B₂ = ∑ μ, ∑ ν, ∑ x, ∑ y, inner ℝ (B₁ μ x) (B₂ ν y) • K μ ν x y :=
   rfl
 
-/-- **The affine field** `B_ν(x) = g_ν + ∑_κ n_κ(x) G_{κν}` (Core `lem:cell-energy`, the proof,
-"The data of the affine field"), `n(x) ∈ (−n/2, n/2]⁴` the representative of `x`. -/
-def affineField (g : Fin 4 → E) (G : Fin 4 → Fin 4 → E) : Fin 4 → (Fin 4 → ZMod n) → E :=
-  fun ν x ↦ g ν + ∑ κ, (nc x κ : ℝ) • G κ ν
+/-- **An affine one-form on the torus** (Core `lem:cell-energy`, the proof, "The data of the affine
+field"): the affine one-form `B_ν(x) = g_ν + ∑_κ n_κ(x) G_{κν}` (`AffineOneForm.eval`) read at the
+representative `n(x) ∈ (−n/2, n/2]⁴` of the site `x`. -/
+def torusAffineForm (g : Fin 4 → E) (G : Fin 4 → Fin 4 → E) : Fin 4 → (Fin 4 → ZMod n) → E :=
+  fun ν x ↦ AffineOneForm.eval g G ν fun κ ↦ (nc x κ : ℝ)
 
 omit [NeZero n] in
-theorem affineField_apply (g : Fin 4 → E) (G : Fin 4 → Fin 4 → E) (ν : Fin 4)
-    (x : Fin 4 → ZMod n) : affineField g G ν x = g ν + ∑ κ, (nc x κ : ℝ) • G κ ν :=
+@[simp]
+theorem torusAffineForm_apply (g : Fin 4 → E) (G : Fin 4 → Fin 4 → E) (ν : Fin 4)
+    (x : Fin 4 → ZMod n) :
+    torusAffineForm g G ν x = AffineOneForm.eval g G ν fun κ ↦ (nc x κ : ℝ) :=
   rfl
 
 omit [NeZero n] in
-/-- The affine field is the sum of a constant field and of the coordinates times constant fields. -/
-theorem affineField_eq_add_sum (g : Fin 4 → E) (G : Fin 4 → Fin 4 → E) :
-    (affineField g G : Fin 4 → (Fin 4 → ZMod n) → E) =
+/-- An affine one-form on the torus is the sum of a constant field and of the coordinates times
+constant fields; the factor `1` of the constant field is the form of `cellKernelForm_smul_smul`. -/
+theorem torusAffineForm_eq_add_sum (g : Fin 4 → E) (G : Fin 4 → Fin 4 → E) :
+    (torusAffineForm g G : Fin 4 → (Fin 4 → ZMod n) → E) =
       (fun ν (_ : Fin 4 → ZMod n) ↦ (1 : ℝ) • g ν) +
         ∑ κ, fun ν (x : Fin 4 → ZMod n) ↦ (nc x κ : ℝ) • G κ ν := by
   funext ν x
-  simp [affineField_apply, Finset.sum_apply]
+  simp [AffineOneForm.eval, Finset.sum_apply]
 
-/-- The affine field is at most `γ + 2 n θ` if `‖g_ν‖ ≤ γ` and `‖G_{κν}‖ ≤ θ`. -/
-theorem norm_affineField_le {g : Fin 4 → E} {G : Fin 4 → Fin 4 → E} {γ θ : ℝ}
+/-- An affine one-form on the torus is at most `γ + 2 n θ` if `‖g_ν‖ ≤ γ` and `‖G_{κν}‖ ≤ θ`
+(`AffineOneForm.norm_eval_le`). -/
+theorem norm_torusAffineForm_le {g : Fin 4 → E} {G : Fin 4 → Fin 4 → E} {γ θ : ℝ}
     (hg : ∀ ν, ‖g ν‖ ≤ γ) (hG : ∀ κ ν, ‖G κ ν‖ ≤ θ) (ν : Fin 4) (x : Fin 4 → ZMod n) :
-    ‖affineField g G ν x‖ ≤ γ + 2 * n * θ := by
+    ‖torusAffineForm g G ν x‖ ≤ γ + 2 * n * θ := by
   have hθ : 0 ≤ θ := (norm_nonneg _).trans (hG 0 0)
-  have h : ∀ κ, ‖(nc x κ : ℝ) • G κ ν‖ ≤ n / 2 * θ := fun κ ↦ by
-    rw [norm_smul, Real.norm_eq_abs]
-    exact mul_le_mul (abs_nc_le x κ) (hG κ ν) (norm_nonneg _) (by positivity)
-  refine (norm_add_le _ _).trans (add_le_add (hg ν) ((norm_sum_le _ _).trans ?_))
-  refine (sum_le_sum fun κ _ ↦ h κ).trans_eq ?_
-  simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
-  ring
+  have hsum : ∑ κ, |(nc x κ : ℝ)| ≤ 2 * n := by
+    refine (sum_le_sum fun κ _ ↦ abs_nc_le x κ).trans_eq ?_
+    simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
+    ring
+  exact (AffineOneForm.norm_eval_le ν _ (hg ν) fun κ ↦ hG κ ν).trans
+    (add_le_add_right (mul_le_mul_of_nonneg_right hsum hθ) γ)
 
 /-- **The form at two fields of products**: for `B₁ μ x = a(x) u_μ` and `B₂ ν y = b(y) v_ν`, the
 form is `∑_{μ,ν} ⟨u_μ, v_ν⟩ ∑_{x,y} a(x) b(y) K_{μν}(x, y)`. -/
@@ -141,6 +152,46 @@ private theorem norm_sum_smul_le {c : (Fin 4 → ZMod n) → ℝ} {w : (Fin 4 �
     exact mul_le_mul (hc y) (hw y) (norm_nonneg _) hA
   · simp [ZMod.card]
 
+/-- **The constant of the form of a cell kernel at an affine field**
+(`IsCellKernel.norm_cellKernelForm_le_exp`): the powers of `n` of the seam and outer errors of
+`IsCellKernel.norm_cellKernelForm_le`, absorbed by a part of the rate `δ`
+(`Real.pow_add_mul_exp_neg_le`). -/
+def cellFormConst (δ : ℝ) : ℝ :=
+  31104 * Real.exp (2 * δ) * ((Nat.factorial 5 : ℝ) / (δ / 4) ^ 5 * Real.exp (δ / 4)) +
+    288 * ((Nat.factorial 2 : ℝ) / (δ / 32) ^ 2 * Real.exp (δ / 32))
+
+theorem cellFormConst_nonneg {δ : ℝ} (hδ : 0 ≤ δ) : 0 ≤ cellFormConst δ := by
+  unfold cellFormConst
+  positivity
+
+/-- The seam error of the zeroth moments times `x²` is at most `27 e^{2δ} D x⁸ e^{−δx/32}`. -/
+private theorem seam_le {δ x : ℝ} (hδ : 0 < δ) (hx : 1 ≤ x) :
+    x ^ 2 * (x ^ 4 * ((x + 2) ^ 3 * x ^ 4 * Real.exp (-δ * (x / 2 - 2)))) ≤
+      27 * Real.exp (2 * δ) * ((Nat.factorial 5 : ℝ) / (δ / 4) ^ 5 * Real.exp (δ / 4) *
+        (x ^ 8 * Real.exp (-(δ / 32 * x)))) := by
+  have h₁ := Real.pow_add_mul_exp_neg_le 8 5 (by positivity : 0 < δ / 4)
+    (by linarith : δ / 32 + δ / 4 ≤ δ / 2) (by linarith : (0 : ℝ) ≤ x)
+  have h₂ : (x + 2) ^ 3 ≤ 27 * x ^ 3 :=
+    calc (x + 2) ^ 3 ≤ (3 * x) ^ 3 := by gcongr; linarith
+      _ = 27 * x ^ 3 := by ring
+  have e : Real.exp (-δ * (x / 2 - 2)) = Real.exp (2 * δ) * Real.exp (-(δ / 2 * x)) := by
+    rw [← Real.exp_add]
+    ring_nf
+  have hx₀ : 0 ≤ x := by linarith
+  rw [e]
+  calc _ ≤ x ^ 2 * (x ^ 4 * (27 * x ^ 3 * x ^ 4 *
+          (Real.exp (2 * δ) * Real.exp (-(δ / 2 * x))))) := by gcongr
+    _ = 27 * Real.exp (2 * δ) * (x ^ (8 + 5) * Real.exp (-(δ / 2 * x))) := by ring
+    _ ≤ _ := by gcongr
+
+/-- The outer error times `x²` is at most `D x⁸ e^{−δx/32}`. -/
+private theorem outer_le {δ x : ℝ} (hδ : 0 < δ) (hx : 0 ≤ x) :
+    x ^ 2 * x ^ 8 * Real.exp (-δ * (x / 16)) ≤
+      (Nat.factorial 2 : ℝ) / (δ / 32) ^ 2 * Real.exp (δ / 32) *
+        (x ^ 8 * Real.exp (-(δ / 32 * x))) :=
+  calc _ = x ^ (8 + 2) * Real.exp (-(δ / 16 * x)) := by ring_nf
+    _ ≤ _ := Real.pow_add_mul_exp_neg_le 8 2 (by positivity) (by linarith) hx
+
 namespace IsCellKernel
 
 variable {K : Fin 4 → Fin 4 → (Fin 4 → ZMod n) → (Fin 4 → ZMod n) → V} {C δ : ℝ}
@@ -159,10 +210,11 @@ theorem norm_sum_le (h : IsCellKernel K C δ) (hn : Even n) (hδ : 0 ≤ δ) (μ
 "The data of the affine field"): if `‖g_ν‖ ≤ γ`, `‖G_{κν}‖ ≤ θ` and the moments `T_{μκ,νλ}` are at
 most `τ`, the form at `x ↦ g_ν + ∑_κ n_κ(x) G_{κν}` is at most
 `256 θ² τ + 16 (γ + 2nθ)² n⁴ Z`, with the bound `Z` of the zeroth moments (`norm_sum_le`). -/
-theorem norm_cellKernelForm_affineField_le (h : IsCellKernel K C δ) (hn : Even n) (hδ : 0 ≤ δ)
+theorem norm_cellKernelForm_torusAffineForm_le (h : IsCellKernel K C δ) (hn : Even n)
+    (hδ : 0 ≤ δ)
     {τ γ θ : ℝ} (hτ : ∀ μ κ ν l, ‖pairMoment K μ κ ν l‖ ≤ τ) {g : Fin 4 → E}
     {G : Fin 4 → Fin 4 → E} (hg : ∀ ν, ‖g ν‖ ≤ γ) (hG : ∀ κ ν, ‖G κ ν‖ ≤ θ) :
-    ‖cellKernelForm K (affineField g G) (affineField g G)‖ ≤ 256 * θ ^ 2 * τ +
+    ‖cellKernelForm K (torusAffineForm g G) (torusAffineForm g G)‖ ≤ 256 * θ ^ 2 * τ +
       16 * (γ + 2 * n * θ) ^ 2 * ((n : ℝ) ^ 4 *
         (8 * (((n : ℝ) + 2) ^ 3 * (n : ℝ) ^ 4 * (C * Real.exp (-δ * ((n : ℝ) / 2 - 2)))))) := by
   set Z := 8 * (((n : ℝ) + 2) ^ 3 * (n : ℝ) ^ 4 * (C * Real.exp (-δ * ((n : ℝ) / 2 - 2))))
@@ -187,7 +239,7 @@ theorem norm_cellKernelForm_affineField_le (h : IsCellKernel K C δ) (hn : Even 
     simp only [mul_one, ← smul_sum, h.symm μ ν]
     exact norm_sum_smul_le hn₀ (fun x ↦ abs_nc_le x k) fun x ↦ h.norm_sum_le hn hδ ν μ x
   -- the four parts of the form
-  rw [affineField_eq_add_sum]
+  rw [torusAffineForm_eq_add_sum]
   simp only [map_add, map_sum, LinearMap.add_apply, LinearMap.sum_apply]
   have e₀ := norm_cellKernelForm_smul_smul_le K (fun _ ↦ 1) (fun _ ↦ 1) hg hg (m₀ · ·)
   have e₁ := fun l ↦ norm_cellKernelForm_smul_smul_le K (fun _ ↦ 1) _ hg (hG l) (m₁ l)
@@ -215,20 +267,22 @@ theorem norm_cellKernelForm_le (h : IsCellKernel K C δ) (hn : Even n) (hδ : 0 
     {τ γ θ b R : ℝ} (hτ : ∀ μ κ ν l, ‖pairMoment K μ κ ν l‖ ≤ τ) {g : Fin 4 → E}
     {G : Fin 4 → Fin 4 → E} (hg : ∀ ν, ‖g ν‖ ≤ γ) (hG : ∀ κ ν, ‖G κ ν‖ ≤ θ)
     {B : Fin 4 → (Fin 4 → ZMod n) → E}
-    (hB : ∀ ν x, (∀ i, |(nc x i : ℝ)| ≤ R) → B ν x = affineField g G ν x)
+    (hB : ∀ ν x, (∀ i, |(nc x i : ℝ)| ≤ R) → B ν x = torusAffineForm g G ν x)
     (hBb : ∀ ν x, ‖B ν x‖ ≤ b) (hb : γ + 2 * n * θ ≤ b) :
     ‖cellKernelForm K B B‖ ≤ 256 * θ ^ 2 * τ +
       16 * b ^ 2 * ((n : ℝ) ^ 4 *
         (8 * (((n : ℝ) + 2) ^ 3 * (n : ℝ) ^ 4 * (C * Real.exp (-δ * ((n : ℝ) / 2 - 2)))))) +
       32 * b ^ 2 * (n : ℝ) ^ 8 * (C * Real.exp (-δ * R)) := by
+  set B₀ := torusAffineForm g G with hB₀
   have hC := h.nonneg
   have hb₀ : 0 ≤ b := (norm_nonneg _).trans (hBb 0 0)
   have hθ : 0 ≤ θ := (norm_nonneg _).trans (hG 0 0)
   have hγθ : 0 ≤ γ + 2 * n * θ := add_nonneg ((norm_nonneg _).trans (hg 0)) (by positivity)
-  have hA : ∀ ν x, ‖affineField g G ν x‖ ≤ b := fun ν x ↦ (norm_affineField_le hg hG ν x).trans hb
+  have hA : ∀ ν x, ‖B₀ ν x‖ ≤ b := fun ν x ↦
+    (norm_torusAffineForm_le hg hG ν x).trans hb
   -- the bonds outside the cube
-  have hout : ∀ μ ν x y, ‖(inner ℝ (B μ x) (B ν y) - inner ℝ (affineField g G μ x)
-      (affineField g G ν y)) • K μ ν x y‖ ≤ 2 * b ^ 2 * (C * Real.exp (-δ * R)) := by
+  have hout : ∀ μ ν x y, ‖(inner ℝ (B μ x) (B ν y) - inner ℝ (B₀ μ x)
+      (B₀ ν y)) • K μ ν x y‖ ≤ 2 * b ^ 2 * (C * Real.exp (-δ * R)) := by
     intro μ ν x y
     by_cases hxy : (∀ i, |(nc x i : ℝ)| ≤ R) ∧ ∀ i, |(nc y i : ℝ)| ≤ R
     · rw [hB μ x hxy.1, hB ν y hxy.2, sub_self, zero_smul, norm_zero]
@@ -246,29 +300,29 @@ theorem norm_cellKernelForm_le (h : IsCellKernel K C δ) (hn : Even n) (hδ : 0 
         refine (h.norm_le μ ν x y 0 i).trans (mul_le_mul_of_nonneg_left
           (Real.exp_le_exp.2 ?_) hC)
         nlinarith [abs_nonneg (nc x 0 : ℝ)]
-    have hinner : |inner ℝ (B μ x) (B ν y) - inner ℝ (affineField g G μ x)
-        (affineField g G ν y)| ≤ 2 * b ^ 2 := by
+    have hinner : |inner ℝ (B μ x) (B ν y) - inner ℝ (B₀ μ x)
+        (B₀ ν y)| ≤ 2 * b ^ 2 := by
       refine (abs_sub _ _).trans ?_
       have h₁ := (abs_real_inner_le_norm (B μ x) (B ν y)).trans
         (mul_le_mul (hBb μ x) (hBb ν y) (norm_nonneg _) hb₀)
-      have h₂ := (abs_real_inner_le_norm (affineField g G μ x) (affineField g G ν y)).trans
+      have h₂ := (abs_real_inner_le_norm (B₀ μ x) (B₀ ν y)).trans
         (mul_le_mul (hA μ x) (hA ν y) (norm_nonneg _) hb₀)
       nlinarith
     rw [norm_smul, Real.norm_eq_abs]
     exact mul_le_mul hinner hK (norm_nonneg _) (by positivity)
-  have hsplit : cellKernelForm K B B = cellKernelForm K (affineField g G) (affineField g G) +
-      ∑ μ, ∑ ν, ∑ x, ∑ y, (inner ℝ (B μ x) (B ν y) - inner ℝ (affineField g G μ x)
-        (affineField g G ν y)) • K μ ν x y := by
+  have hsplit : cellKernelForm K B B = cellKernelForm K (B₀) (B₀) +
+      ∑ μ, ∑ ν, ∑ x, ∑ y, (inner ℝ (B μ x) (B ν y) - inner ℝ (B₀ μ x)
+        (B₀ ν y)) • K μ ν x y := by
     simp only [cellKernelForm_apply, sub_smul, sum_sub_distrib, add_sub_cancel]
-  have hrest : ‖∑ μ, ∑ ν, ∑ x, ∑ y, (inner ℝ (B μ x) (B ν y) - inner ℝ (affineField g G μ x)
-      (affineField g G ν y)) • K μ ν x y‖ ≤ 32 * b ^ 2 * (n : ℝ) ^ 8 * (C * Real.exp (-δ * R)) := by
+  have hrest : ‖∑ μ, ∑ ν, ∑ x, ∑ y, (inner ℝ (B μ x) (B ν y) - inner ℝ (B₀ μ x)
+      (B₀ ν y)) • K μ ν x y‖ ≤ 32 * b ^ 2 * (n : ℝ) ^ 8 * (C * Real.exp (-δ * R)) := by
     refine (norm_sum_le_of_le _ fun μ _ ↦ norm_sum_le_of_le _ fun ν _ ↦ norm_sum_le_of_le _
       fun x _ ↦ norm_sum_le_of_le _ fun y _ ↦ hout μ ν x y).trans_eq ?_
     simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, Fintype.card_pi,
       ZMod.card, prod_const]
     push_cast
     ring
-  have haff := h.norm_cellKernelForm_affineField_le hn hδ hτ hg hG
+  have haff := h.norm_cellKernelForm_torusAffineForm_le hn hδ hτ hg hG
   have hsq : (γ + 2 * n * θ) ^ 2 ≤ b ^ 2 := pow_le_pow_left₀ hγθ hb 2
   have hZ : 0 ≤ (n : ℝ) ^ 4 *
       (8 * (((n : ℝ) + 2) ^ 3 * (n : ℝ) ^ 4 * (C * Real.exp (-δ * ((n : ℝ) / 2 - 2))))) := by
@@ -276,6 +330,42 @@ theorem norm_cellKernelForm_le (h : IsCellKernel K C δ) (hn : Even n) (hδ : 0 
   rw [hsplit]
   refine (norm_add_le _ _).trans (add_le_add (haff.trans ?_) hrest)
   gcongr
+
+/-- **The form of the kernel of a cell at a field which is affine on a cube about the centre, with
+the powers of `n` absorbed by the rate** (Core `lem:cell-energy`, the proof, "The data of the affine
+field"): let the moments `T_{μκ,νλ}` of the kernel be at most `τ`, `‖g_ν‖, ‖G_{κν}‖ ≤ θ`, and let
+the field `B` be at most `3nθ` and equal to the affine one-form `x ↦ g_ν + ∑_κ n_κ(x) G_{κν}` at
+the sites `x` with `|n(x)|_∞ ≤ n/16`.  Then the form of the kernel at `B` is at most
+
+`256 θ² τ + D_δ C θ² n⁸ e^{−δn/32}`,  `D_δ = cellFormConst δ`. -/
+theorem norm_cellKernelForm_le_exp (h : IsCellKernel K C δ) (hn : Even n) (hδ : 0 < δ)
+    {τ θ : ℝ} (hτ : ∀ μ κ ν l, ‖pairMoment K μ κ ν l‖ ≤ τ) {g : Fin 4 → E}
+    {G : Fin 4 → Fin 4 → E} (hg : ∀ ν, ‖g ν‖ ≤ θ) (hG : ∀ κ ν, ‖G κ ν‖ ≤ θ)
+    {B : Fin 4 → (Fin 4 → ZMod n) → E}
+    (hB : ∀ ν x, (∀ i, |(nc x i : ℝ)| ≤ n / 16) → B ν x = torusAffineForm g G ν x)
+    (hBb : ∀ ν x, ‖B ν x‖ ≤ 3 * n * θ) :
+    ‖cellKernelForm K B B‖ ≤ 256 * θ ^ 2 * τ +
+      cellFormConst δ * C * θ ^ 2 * ((n : ℝ) ^ 8 * Real.exp (-(δ / 32) * n)) := by
+  have hC := h.nonneg
+  have hθ : 0 ≤ θ := (norm_nonneg _).trans (hG 0 0)
+  have hn₁ : (1 : ℝ) ≤ n := by exact_mod_cast NeZero.one_le
+  refine (h.norm_cellKernelForm_le hn hδ.le hτ hg hG hB hBb
+    (by nlinarith [mul_le_mul_of_nonneg_right hn₁ hθ])).trans ?_
+  calc _ = 256 * θ ^ 2 * τ +
+        1152 * (C * θ ^ 2) * ((n : ℝ) ^ 2 * ((n : ℝ) ^ 4 *
+          (((n : ℝ) + 2) ^ 3 * (n : ℝ) ^ 4 * Real.exp (-δ * ((n : ℝ) / 2 - 2))))) +
+        288 * (C * θ ^ 2) * ((n : ℝ) ^ 2 * (n : ℝ) ^ 8 * Real.exp (-δ * ((n : ℝ) / 16))) := by
+        ring
+    _ ≤ 256 * θ ^ 2 * τ + 1152 * (C * θ ^ 2) * (27 * Real.exp (2 * δ) *
+          ((Nat.factorial 5 : ℝ) / (δ / 4) ^ 5 * Real.exp (δ / 4) *
+            ((n : ℝ) ^ 8 * Real.exp (-(δ / 32 * n))))) +
+        288 * (C * θ ^ 2) * ((Nat.factorial 2 : ℝ) / (δ / 32) ^ 2 * Real.exp (δ / 32) *
+          ((n : ℝ) ^ 8 * Real.exp (-(δ / 32 * n)))) := by
+      exact add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_left (seam_le hδ hn₁)
+        (by positivity))) (mul_le_mul_of_nonneg_left (outer_le hδ (by positivity)) (by positivity))
+    _ = _ := by
+      rw [cellFormConst, neg_mul]
+      ring
 
 end IsCellKernel
 

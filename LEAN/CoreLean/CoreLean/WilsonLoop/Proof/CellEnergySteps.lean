@@ -321,7 +321,7 @@ theorem exists_norm_cellEnergy_sub_polarisation_le [ConnectedSpace G.carrier]
         (∀ b', ‖Bt b'‖ ≤ Cf * C.cellNum (j + 1) * C.spacing (j + 1) ^ 2 * f) ∧
         (∀ ν (x : Site (C.cellNum (j + 1))), (∀ i, |(nc x i : ℝ)| ≤ C.cellNum (j + 1) / 16) →
           Bt (ν, x + C.piCentrePoint hj b) =
-            affineField g Gt ν x) ∧
+            torusAffineForm g Gt ν x) ∧
         ‖E.cellEnergy (C.spacing 0) c.hG β (siteBox ((C.pi (j + 1) hj).centre b) (C.size / 4))
             ((C.pi (j + 1) hj).sites b) x₀ F - polarisation (c.cellPhi hj E β b) Bt Bt‖ ≤
           Cf * (E₀ + |β|) * ((C.M : ℝ) ^ 8 * (C.cellNum (j + 1) : ℝ) ^ 8 *
