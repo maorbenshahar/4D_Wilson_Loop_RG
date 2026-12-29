@@ -2269,6 +2269,7 @@ public import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 public import CoreLean.WilsonLoop.Core.PolymerExpansion
 public import CoreLean.WilsonLoop.Core.PolymerGas
 public import CoreLean.WilsonLoop.Core.PolymerIncompatibility
+public import CoreLean.WilsonLoop.Core.PolymerLogarithmComparison
 public import CoreLean.WilsonLoop.Core.PotentialCollection
 public import CoreLean.WilsonLoop.Core.PotentialContinuity
 public import CoreLean.WilsonLoop.Core.PotentialData
