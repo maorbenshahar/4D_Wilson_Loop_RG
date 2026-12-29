@@ -1332,6 +1332,8 @@ theorem chainAttachments : True := by
   -- Core prop:boundary-fields, the second field at any first configuration.
   have _ := @MinimiserConstants.exists_second_boundary_at
   have _ := @Label.AreSmallOld.IsFirstOutput.isCubeFieldDefined_of_scale
+  -- Core prop:membership-moves, the sources of the moves from the first two boundary fields.
+  have _ := @MinimiserConstants.SuppliesSecondBoundaryAt.hasMoveSources.{0, 0}
   trivial
 
 end CoreLean.WilsonLoop
