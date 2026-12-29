@@ -1166,6 +1166,8 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.exists_third_boundary_sizes
   have _ := @Label.AreSmallOld.IsSecondOutput.thirdExponent_stage.{0}
   have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_pair.{0}
+  -- Core prop:third-configuration, case (4) on the cells of the two ends.
+  have _ := @Label.AreSmallOld.IsSecondOutput.thirdExponent_stage_cells
   trivial
 
 end CoreLean.WilsonLoop
