@@ -221,16 +221,10 @@ local notation "stages" => StageSourceData (P := P) 𝒳 ν Y₁ T p
 local notation "rowCost" => ChainStageData.KE T * (Scales.L (CubeSystem.toScales C) *
   Real.exp ((1 + 4 * (C.L : ℝ)) * FlowNumbers.rate ν))
 
-/-- The source split for the actual inner form of `eq:third-objects`.
-Use the surface estimate on the punctured domain, the norm estimate
-`thirdInner_inside` in the hole, and the component field bounds
-`ThirdStageInputs.hstageB`. The rows must use the same enlarged support
-for the uncovered gauge charges. -/
-theorem ThirdRowEstimates.split_of_stencil
-    (R : ThirdRowEstimates h𝒳 hL 𝔫 ν Y₁ Λ₁ T p ϑ)
-    (H : stages) (hY : Cubes.IsUnionOfComponents 𝒳 Y₁)
-    (h₁₃ : (πₙ).unionSites Y₁ ⊆ (πₙ).unionSites Y₃)
-    (hϑ : ϑ ≤ T.ς) (ha : p.C₃₁ * (4 * (rowCost)) ≤ a)
+/-- The form part of `prop:chain-excess` on the enlarged stencil,
+independent of which cut-off selects the gauges at the row ends. -/
+theorem ThirdFormEstimates.of_stencil
+    (hY : Cubes.IsUnionOfComponents 𝒳 Y₁)
     (hθ : ∀ z ∉ siteNbhd hole (7 * (rad)), F.θ z = 0)
     (hJ : (obj).inner = inner₁) (hχ : T.χ = mask)
     (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1)
@@ -241,8 +235,7 @@ theorem ThirdRowEstimates.split_of_stencil
     (hsurf : ∀ x ∈ (𝔖₁).Y, x ∈ surface → M inner₁ x ≤ p.C₃₁ * T.r')
     (hin : ∀ x ∈ (𝔖₁).plusSites, x ∈ hole →
       unitNorm Z.base.toConfig inner₁ ((𝔖₁).D.spacingAt x) x ≤ p.C₃₁ * T.r' - B) :
-    ThirdSourceSplit h𝒳 hL 𝔫 ν Y₁ Y₃ Z Λ₁ T p a := by
-  refine ThirdFormEstimates.split ?_ R H h₁₃ hϑ ha hθ hJ
+    ThirdFormEstimates h𝒳 hL 𝔫 ν Y₁ Z Λ₁ T p ϑ χ := by
   constructor
   · intro y hy hw
     obtain ⟨hk, hu⟩ := surface_mem hY hy hw
@@ -269,6 +262,30 @@ theorem ThirdRowEstimates.split_of_stencil
   rw [mul_assoc, add_mul 1, one_mul]
   exact mul_le_mul_of_nonneg_left (add_le_add_right (hm.component X hX hsub y hy) _)
     (by positivity)
+
+/-- The source split for the actual inner form of `eq:third-objects`.
+Use the surface estimate on the punctured domain, the norm estimate
+`thirdInner_inside` in the hole, and the component field bounds
+`ThirdStageInputs.hstageB`. The rows must use the same enlarged support
+for the uncovered gauge charges. -/
+theorem ThirdRowEstimates.split_of_stencil
+    (R : ThirdRowEstimates h𝒳 hL 𝔫 ν Y₁ Λ₁ T p ϑ)
+    (H : stages) (hY : Cubes.IsUnionOfComponents 𝒳 Y₁)
+    (h₁₃ : (πₙ).unionSites Y₁ ⊆ (πₙ).unionSites Y₃)
+    (hϑ : ϑ ≤ T.ς) (ha : p.C₃₁ * (4 * (rowCost)) ≤ a)
+    (hθ : ∀ z ∉ siteNbhd hole (7 * (rad)), F.θ z = 0)
+    (hJ : (obj).inner = inner₁) (hχ : T.χ = mask)
+    (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1)
+    (hD : ∀ X ∈ 𝒳, ∀ x, Real.exp (-(1 / 2) * ν.rate * D X x) = w X x)
+    (hs : ∀ X ∈ 𝒳, X ⊆ Y₁ → stage X)
+    (hm : ThirdFormModuli h𝒳 hL 𝔫 ν Y₁ Z T p ϑ F d₂ aX B b)
+    (hb : (2 + 16 * (κ)) * (1 + b) ≤ p.C₃₁)
+    (hsurf : ∀ x ∈ (𝔖₁).Y, x ∈ surface → M inner₁ x ≤ p.C₃₁ * T.r')
+    (hin : ∀ x ∈ (𝔖₁).plusSites, x ∈ hole →
+      unitNorm Z.base.toConfig inner₁ ((𝔖₁).D.spacingAt x) x ≤ p.C₃₁ * T.r' - B) :
+    ThirdSourceSplit h𝒳 hL 𝔫 ν Y₁ Y₃ Z Λ₁ T p a :=
+  (ThirdFormEstimates.of_stencil hY hθ hJ hχ hβ hD hs hm hb hsurf hin).split
+    R H h₁₃ hϑ ha hθ hJ
 
 end Label.AreSmallOld
 
