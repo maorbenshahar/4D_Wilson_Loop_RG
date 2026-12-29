@@ -647,6 +647,8 @@ theorem chainAttachments : True := by
   have _ := @ThroughFormation.Geometry.mem_after_reset
   have _ := @ThroughFormation.Geometry.ThroughLayers.root_linkFactor.{0}
   have _ := @ThroughFormation.Geometry.nonempty_productAt.{0}
+  -- Core prop:membership-through, the three restrictions of the third frame.
+  have _ := @ThroughFormation.Geometry.frame_of_productAt
   trivial
 
 end CoreLean.WilsonLoop
