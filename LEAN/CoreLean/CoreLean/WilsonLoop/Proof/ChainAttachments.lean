@@ -589,6 +589,8 @@ theorem chainAttachments : True := by
   have _ := @ChainFar.Comparison.Bounds.outerModels
   have _ := @ChainFar.Comparison.Bounds.fits
   have _ := @ChainFar.Comparison.Bounds.isStep_of_supported
+  -- Core lem:chain-far, prop:chain-excess on the plain arguments.
+  have _ := @Label.AreSmallOld.plain_pair_of_chain
   trivial
 
 end CoreLean.WilsonLoop
