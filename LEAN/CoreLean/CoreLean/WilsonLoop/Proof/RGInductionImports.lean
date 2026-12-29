@@ -266,6 +266,11 @@ public import CoreLean.WilsonLoop.Core.ThirdConfigFinalSizes
 public import CoreLean.WilsonLoop.Core.ThirdConfigFinalRows
 public import CoreLean.WilsonLoop.Core.ThirdConfigFinalSupport
 public import CoreLean.WilsonLoop.Core.ThirdConfigFinalLink
+public import CoreLean.WilsonLoop.Core.ThirdConfigDataBoundary
+public import CoreLean.WilsonLoop.Core.ThirdConfigDataCentres
+public import CoreLean.WilsonLoop.Core.ThirdConfigDataBox
+public import CoreLean.WilsonLoop.Core.ThirdConfigDataRestriction
+public import CoreLean.WilsonLoop.Core.ThirdConfigDataEmpty
 public import CoreLean.WilsonLoop.Core.ThirdConfigGauge
 public import CoreLean.WilsonLoop.Core.LinkFieldModulus
 public import CoreLean.WilsonLoop.Core.LinkDifference

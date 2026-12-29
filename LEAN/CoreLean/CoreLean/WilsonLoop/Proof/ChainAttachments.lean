@@ -830,6 +830,20 @@ theorem chainAttachments : True := by
   have _ := @ChainFar.Comparison.Supported.patch_atCentre
   have _ := @ChainFar.internalUnitNorm_eq
   have _ := @Label.AreSmallOld.IsLinkChain.chainFar_supported
+  -- Core prop:third-configuration, the outer datum and the two gauge conventions.
+  have _ := @Label.AreSmallOld.third_boundary_average
+  have _ := @Label.AreSmallOld.third_boundary_flow_iff
+  -- Core prop:third-configuration, the gauge bound at all refinement centres.
+  have _ := @Label.AreSmallOld.IsSecondOutput.third_error
+  -- Core prop:third-configuration, the box rows with a far end and with two near ends.
+  have _ := @Label.AreSmallOld.IsThirdExponentBond.comparison_box_far
+  have _ := @Label.AreSmallOld.IsThirdExponentBond.comparison_box_near
+  -- Core prop:third-configuration, restriction at the averages and the real centre.
+  have _ := @Label.AreSmallOld.third_restriction
+  have _ := @Label.AreSmallOld.third_link_centre
+  -- Core prop:third-configuration, the two zero sources and frame without components.
+  have _ := @Label.AreSmallOld.third_data_empty
+  have _ := @Label.AreSmallOld.IsSecondConfig.third_configuration_empty
   trivial
 
 end CoreLean.WilsonLoop
