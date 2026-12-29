@@ -92,6 +92,17 @@ theorem oldFarSites_subset {C : CubeSystem} {n : ℕ} (ℓ : Label C n) (P : Ope
     ℓ.oldFarSites P X ⊆ (C.pi n ℓ.ord_le).unionSites X :=
   Finset.filter_subset _ _
 
+/-- **The far part `𝖷_⋆` of `X` lies in the support `X ∩ W⁺`**: its sites do not lie in
+`W_h^{∼2}`. -/
+theorem IsSmallOld.oldFarSites_subset_componentSupport {C : CubeSystem} {n : ℕ}
+    {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : ℓ.IsSmallOld P X) : ℓ.oldFarSites P X ⊆ ℓ.componentSupport X := fun x hx ↦ by
+  obtain ⟨hxX, hfar⟩ := mem_oldFarSites.1 hx
+  refine hX.mem_componentSupport_of_notMem_oldNbhd (k := 2) hxX fun h ↦ ?_
+  have := hfar x h
+  rw [Blocks.dinf_self, mul_zero] at this
+  exact Nat.not_lt_zero _ this
+
 section Size
 
 variable {C : CubeSystem} {P : ROperationParams} {n : ℕ} {δ ε c : ℝ}
