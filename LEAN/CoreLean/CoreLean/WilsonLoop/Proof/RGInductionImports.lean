@@ -537,6 +537,8 @@ public import CoreLean.WilsonLoop.Core.StageFrameCellsCutoff
 public import CoreLean.WilsonLoop.Core.StageFrameCellsStars
 public import CoreLean.WilsonLoop.Core.StageFrameCellsPair
 public import CoreLean.WilsonLoop.Core.StageFrameCellsStraight
+public import CoreLean.WilsonLoop.Core.StageFrameCellsEnds
+public import CoreLean.WilsonLoop.Core.StageFrameCellsSum
 
 /-!
 # The modules cited in the proof of the RG induction of [WL]

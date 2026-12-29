@@ -742,6 +742,10 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.stageStraight_rows
   have _ := @StageFrameData.Ready.stageGauge_near
   have _ := @StageFrameData.exists_stageCellsThreshold
+  -- Core lem:stage-frame (b)–(d) and (ii), downstream of the cutoff comparison.
+  have _ := @Label.AreSmallOld.exists_stageCutoffGauges_iff
+  have _ := @Label.AreSmallOld.holeStar_of_stageCells
+  have _ := @Label.AreSmallOld.IsStageFrameRun.field_from_cutoff_cells
   trivial
 
 end CoreLean.WilsonLoop
