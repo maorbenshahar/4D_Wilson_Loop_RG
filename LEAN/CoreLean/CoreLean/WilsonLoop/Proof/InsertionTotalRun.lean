@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.CrossTotalRun
-public import CoreLean.WilsonLoop.Proof.InsertionTotal
+public import CoreLean.WilsonLoop.Proof.InsertionDeviation
 public import CoreLean.WilsonLoop.Proof.RunBackgroundPair
 public import CoreLean.WilsonLoop.Proof.ScaleSums
 
@@ -268,9 +268,7 @@ theorem exponent_runBounds_le_insertionTotal (hj : j₀ ≤ S.mT + S.k) {K' : �
         ∑ j ∈ Icc 1 K', (S.runBounds c x E K').crossBound j ≤
       S.insertionTotal c x E K' e rhobar abar SR := by
   have hb := S.runBounds_nonneg c x E hK'
-  have hCχ := c.Cχ_nonneg
   have hSw := tailSum_nonneg c.tailRate 1
-  have hmin := lt_min ((S.parameterSystem x).α₀_pos K' hK') ((S.parameterSystem x).α₁_pos K' hK')
   have hρ0 : 0 ≤ rhobar := (c.params.rho_nonneg _).trans (hρ 0 (Nat.zero_le _))
   -- the traversals
   have hcard : ((loopTraversals (S.loopPath hj E) (S.cubeSystem.L ^ K')).card : ℝ) ≤
@@ -280,15 +278,9 @@ theorem exponent_runBounds_le_insertionTotal (hj : j₀ ≤ S.mT + S.k) {K' : �
   have hdev : (S.runBounds c x E K').devCoeff * (((S.cubeSystem.L ^ K' : ℕ) : ℝ) ^ 2 *
       (tailSum c.tailRate 1 * δ)) ≤ c.Cχ * tailSum c.tailRate 1 * rhobar * e /
         min ((S.parameterSystem x).α₀ K') ((S.parameterSystem x).α₁ K') := by
-    have e1 : (S.runBounds c x E K').devCoeff * (((S.cubeSystem.L ^ K' : ℕ) : ℝ) ^ 2 *
-        (tailSum c.tailRate 1 * δ)) = c.Cχ * tailSum c.tailRate 1 *
-          (c.params.rho ((S.parameterSystem x).coupling K') * (((L : ℝ) ^ K') ^ 2 * δ)) /
-        min ((S.parameterSystem x).α₀ K') ((S.parameterSystem x).α₁ K') := by
-      simp only [runBounds, cubeSystem_L, Nat.cast_pow]
-      ring
-    rw [e1, mul_assoc (c.Cχ * tailSum c.tailRate 1)]
-    refine div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left ?_ (by positivity)) hmin.le
-    exact mul_le_mul (hρ K' le_rfl) hδe (by positivity) hρ0
+    refine devCoeff_mul_le E hK' (le_trans (by positivity) hδe) ?_ (hρ K' le_rfl)
+    rw [cubeSystem_L, Nat.cast_pow, mul_left_comm]
+    exact mul_le_mul_of_nonneg_left hδe hSw
   -- the wrapping term
   have hwrap := wrapBound_runBounds_le (S := S) (c := c) (x := x) (E := E)
     (hK'.trans (Nat.le_add_left _ _)) (by omega) hρ0 fun j hj ↦ hρ j (mem_Icc.1 hj).2

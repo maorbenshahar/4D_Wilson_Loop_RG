@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.AdmissibleSystem
 public import CoreLean.WilsonLoop.Core.ComponentClock
 public import CoreLean.WilsonLoop.Core.ComponentCredit
 public import CoreLean.WilsonLoop.Core.ConstructionSequence
@@ -65,8 +66,8 @@ def rareFactor : ℝ := rareFactorFrom C (C.k - j)
 /-- `μ_j = 2 ρ_j κ_j`. -/
 def boxCredit : ℝ := 2 * rareFactor C j * 𝔠.cubeCost s j
 
-/-- **The number `ν_i`**: the depth `N(i)` if it is defined at the order `i`, and `log_L R_{i-1}` otherwise. -/
-def stepsToTreatment (i : ℕ) : ℕ := if (op i).toOperationParams.IsActive C i then (op i).depth else Nat.log C.L (C.R (i - 1))
+/-- **The number `ν_i`**: the depth `N(i)` if it is defined at the order `i`, that is if the number `N₀` of `def:admissible` exists, and `log_L R_{i-1}` otherwise. -/
+def stepsToTreatment (i : ℕ) : ℕ := if ∃ N₀, C.IsDepthStart i N₀ then (op i).depth else Nat.log C.L (C.R (i - 1))
 
 /-- `N*_j = 3 + max ν_i`, over `max {j - 2, 1} ≤ i ≤ k`. -/
 def maxClock : ℕ := 3 + (Icc (max (j - 2) 1) C.k).sup (stepsToTreatment C op)
@@ -88,10 +89,10 @@ def factor {n : ℕ} (t : FormedTerm C G n) (X : t.1.label.largeComponents) : �
 
 variable {n : ℕ} {hn : n ≤ C.k}
 
-/-- **The bound of the factors of the components of a density** (Core, `prop:large-field-factors`, `eq:large-field-factor`), with the clocks `clk`: every component has one clock, and its relative factor is at most the
-exponential of minus its credit. -/
+/-- **The bound of the factors of the components of a density** (Core, `prop:large-field-factors`, `eq:large-field-factor`), with the clocks `clk`: every component has a clock, and its relative factor is at most the
+exponential of minus its credit for every clock which it has, whatever the data of the steps are from which the clock is formed. -/
 def HasFactorBounds (ϱ : IndexedDensity C G n hn) (clk : Clocks ϱ) : Prop :=
-  ∀ (i : ϱ.density.Index) (X : (ϱ.density.term i).label.largeComponents), (∃! b, clk i X b) ∧
+  ∀ (i : ϱ.density.Index) (X : (ϱ.density.term i).label.largeComponents), (∃ b, clk i X b) ∧
     ∀ b, clk i X b → Φ.factor op K heM₁ E₁ β' (ϱ.formed i) X ≤ ENNReal.ofReal (Real.exp (-𝔠.credit C Φ.s op hn X b))
 
 /-- **The bound of the sum of the factors over the histories** (Core, `prop:summed-factors`, `eq:summed-factors`): for every union `U` of cubes of `𝗋_n`, the sum over the terms with the region `U` of large fields of the products

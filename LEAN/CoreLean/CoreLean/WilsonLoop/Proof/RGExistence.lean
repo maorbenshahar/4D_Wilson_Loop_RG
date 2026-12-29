@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.ConstantThresholds
 public import CoreLean.WilsonLoop.Proof.CoreAttachments
+public import CoreLean.WilsonLoop.Proof.FrameChainSetting
 public import CoreLean.WilsonLoop.Proof.RunDensities
 public import CoreLean.WilsonLoop.Proof.TestedOperationNumbers
 public import CoreLean.WilsonLoop.Proof.TrivialTermRepresentatives
@@ -258,6 +259,13 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   have _ := @ParameterConstants.RunFamily.HasTermBounds.isConstructionConstants
   have _ := @ZeroCouplingSetting.exists_hasFirstFamilyCoefficients_historyStepBeta
   have _ := @ParameterConstants.TubeSetting.HasFirstFamilyCoefficients.mono
+  -- The coefficients of the first families of the Core's step (`step_density_tori`): a frame
+  -- gives settings of the chain with its numbers of `thm:minimiser`, in the regime for a large
+  -- block exponent, and the torus of the frame is a torus of the chain (the bridge U15-6, whose
+  -- coefficient clause is to replace `exists_hasFirstFamilyCoefficients_historyStepBeta`).
+  have _ := @ZeroCouplingSetting.eventually_ofFrame
+  have _ := @StepWorld.fortyNine_le_L
+  have _ := @CubeSystem.toSeqDom_torus_eq_levelSeqDom
   -- [WL] `eq:beta-definition` along the covers of a torus: a coefficient of the families of every
   -- cover is their limit and is unique; for the first family, the limit of the coefficients of the
   -- step functionals.  Bounds on every cover pass to it: with the families of the second family
