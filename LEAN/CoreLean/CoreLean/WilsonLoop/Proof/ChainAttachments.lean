@@ -496,6 +496,12 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.isFiner_stageLocalisation
   have _ := @Label.AreSmallOld.not_isFrameSetting_stageFrameSetting
   have _ := @Label.AreSmallOld.not_isFrameSetting_secondSetting
+  -- lem:stage-frame (ii), product in the label unit. The source sums and the
+  -- factorisation of the gauge remain to be supplied by the individual links.
+  have _ := @Label.AreSmallOld.stageFrameProduct_config
+  have _ := @Label.AreSmallOld.stageFrameProduct_holder_le
+  have _ := @Label.AreSmallOld.HasStageProductSources.isStageFrameBounds
+  have _ := @Label.AreSmallOld.hasStageProductSources_zero
   trivial
 
 end CoreLean.WilsonLoop

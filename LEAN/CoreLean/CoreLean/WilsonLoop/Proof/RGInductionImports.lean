@@ -330,6 +330,7 @@ public import CoreLean.WilsonLoop.Core.StageAction
 public import CoreLean.WilsonLoop.Core.StageCoordinateField
 public import CoreLean.WilsonLoop.Core.StageCubeTests
 public import CoreLean.WilsonLoop.Core.StageEarlierTests
+public import CoreLean.WilsonLoop.Core.StageFrameProduct
 public import CoreLean.WilsonLoop.Core.StageFrameSettings
 public import CoreLean.WilsonLoop.Core.StationaryTest
 public import CoreLean.WilsonLoop.Core.StepBeta
