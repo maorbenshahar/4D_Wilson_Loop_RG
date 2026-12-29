@@ -399,6 +399,14 @@ structure IsSmall (L RW w : ℕ) (cΓ γ t α γ₀ : ℝ) : Prop where
   /-- `16L³γ₀ < γ`. -/
   size_lt : 16 * (L : ℝ) ^ 3 * γ₀ < γ
 
+variable {K} in
+/-- The numerical conditions with smaller sizes `α` and `γ₀`. -/
+theorem IsSmall.mono {L RW w : ℕ} {cΓ γ t α γ₀ α' γ₀' : ℝ} (h : K.IsSmall L RW w cΓ γ t α γ₀)
+    (hα : α' ≤ α) (hγ₀ : γ₀' ≤ γ₀) : K.IsSmall L RW w cΓ γ t α' γ₀' where
+  mul_le := h.mul_le
+  add_lt := lt_of_le_of_lt (by gcongr) h.add_lt
+  size_lt := lt_of_le_of_lt (by gcongr) h.size_lt
+
 /-- **The geometric hypotheses of `lem:argument-admissible`(ii)** for a sequence `D` of domains
 with the block size `L^e`, the order `n`, and walks of the radius `R_W` with the block size
 `L^w`. -/
