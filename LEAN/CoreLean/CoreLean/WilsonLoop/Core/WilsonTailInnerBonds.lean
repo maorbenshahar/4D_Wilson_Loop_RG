@@ -155,22 +155,20 @@ top data `V_n`.  So on every inherited bond the two prescribed values agree, and
 contribute to the distance estimate. -/
 theorem IsSmallOld.wilsonInner_bond (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
     (hr : G.IsLogRadius r) {b : ℝ} {V V' : Data G C.toScales}
-    (hold : ∀ i (hi : i ≤ C.k), ∀ c ∈ (D).layerBonds i hi, c ∈ C.bondsWithin i hi W →
-      c ∈ ℓ.toDomainSeq.layerBonds i hi → V i c.1 c.2 = V' i c.1 c.2)
-    (hnew : ∀ i (hi : i ≤ C.k), ∀ c ∈ (D).layerBonds i hi, c ∈ C.bondsWithin i hi W →
-      c ∉ ℓ.toDomainSeq.layerBonds i hi →
-      bondDeviation (V' i) (cubeData C hr n ℓ.ord_le (V n) i) c ≤ ENNReal.ofReal b)
     {i : ℕ} {hi : i ≤ C.k} {c : Fin 4 × Site (C.cellNum i)}
+    (hold : c ∈ ℓ.toDomainSeq.layerBonds i hi → V i c.1 c.2 = V' i c.1 c.2)
+    (hnew : c ∉ ℓ.toDomainSeq.layerBonds i hi →
+      bondDeviation (V' i) (cubeData C hr n ℓ.ord_le (V n) i) c ≤ ENNReal.ofReal b)
     (hc : c ∈ (D).layerBonds i hi) (hw : c ∈ C.bondsWithin i hi W) :
     (c ∈ (B).layerBonds i hi ∧ V i c.1 c.2 = V' i c.1 c.2) ∨
     (c ∉ ℓ.toDomainSeq.layerBonds i hi ∧ c ∈ C.bondsWithin i hi (ℓ.Ω n) ∧
       (B).IsLayerReference hr V hi c (cubeData C hr n ℓ.ord_le (V n) i) ∧
       bondDeviation (V' i) (cubeData C hr n ℓ.ord_le (V n) i) c ≤ ENNReal.ofReal b) := by
   by_cases h : c ∈ ℓ.toDomainSeq.layerBonds i hi
-  · exact .inl ⟨mem_layerBonds_labelSeqOn_bodyDomain 𝔟 hc h, hold i hi c hc hw h⟩
+  · exact .inl ⟨mem_layerBonds_labelSeqOn_bodyDomain 𝔟 hc h, hold h⟩
   have hz := ((layerBonds_labelSeqOn_cases 𝔟 hL hc hw).resolve_left fun h' ↦ h h'.2).2
   refine .inr ⟨h, Scales.bondsWithin_mono hX.unionSites_sdiff_subset_Ω hz, ?_,
-    hnew i hi c hc hw h⟩
+    hnew h⟩
   apply DomainSeq.IsLayerReference.straight ℓ.ord_le
     (DomainSeq.le_of_mem_layerBonds (DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self n)) hc)
   rw [labelSeqOn, DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self n), sdiff_empty]

@@ -46,6 +46,22 @@ variable {N : ℕ} {G : GaugeGroup N} {C : CubeSystem} {n : ℕ} {ℓ : Label C 
 
 namespace Label
 
+/-- The plaquettes based in `X^∼` outside `W_h^{∼k}` lie in `𝖻_X ∩ W⁺`: their base points lie in
+`Ω₁`, and `W⁺` contains the plaquettes which meet `Ω₁` (Core, `def:label-field`). -/
+theorem IsSmallOld.plaqCorners_subset_bodyDomain_inter_supportPlus {P : OperationParams}
+    {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X) {k : ℕ} {x : Site C.size}
+    {μ ν : Fin 4} (hμν : μ ≠ ν) (hx : x ∈ ℓ.componentNbhd X 1)
+    (hw : x ∉ ℓ.oldNbhd X (P.oldOrder n) k) :
+    plaqCorners x μ ν ⊆ ℓ.bodyDomain X 0 ∩ ℓ.supportPlus := by
+  have hΩ : x ∈ ℓ.Ω 1 := by
+    by_cases hxX : x ∈ (C.pi n ℓ.ord_le).unionSites X
+    · exact by_contra fun h ↦ hw (hX.sdiff_Ω_one_subset_oldNbhd k (mem_sdiff.2 ⟨hxX, h⟩))
+    · exact ℓ.toDomainSeq.Ω_anti (Nat.one_le_of_lt hX.oldOrder_lt)
+        (hX.mem_Ω_of_mem_componentNbhd_of_notMem hx hxX)
+  exact subset_inter (plaqCorners_subset_bodyDomain hx hμν) fun z hz ↦ by_contra fun hzW ↦
+    ℓ.hasCollar_supportPlus.notMem_Ω_one_of_mem_plaqCorners hμν hz hzW
+      (mem_plaqCorners_self _ _ _) hΩ
+
 section DataAgree
 
 variable {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} [CompactSpace G.carrier]
@@ -317,7 +333,6 @@ theorem AreSmallOld.isWilsonTailAt_one (hX : X ∈ 𝒳) {aStar : ℝ} (ha : 0 <
     | exact ⟨τ, ax _ _⟩
     | intros; exact le_rfl
     | intros; trivial
-    | trivial
 
 variable {h𝒳 hL 𝔟 X} {a b t : ℝ} {F c₁ c₃ c₀ U₀ Uₙ : GField G C.size}
   {V₁ V₀ : Data G C.toScales} {V : GField G (C.cellNum n)} {body full box free : Config N C.size}
@@ -359,7 +374,8 @@ theorem norm_couplingError_le (hsep : ℓ.Separated) {φ : ℕ → Site C.size �
   refine hX.norm_wilsonCouplingError_le hsep hφ hβ (ℓ.wilsonLayer 𝔟 X) c₁ c₀ ?_ ?_
   · intro p hp hx _
     have ht := h.body_plaq p (mem_plaquettesIn.2 ⟨hp,
-      plaqCorners_subset_bodyDomain (mem_sdiff.1 hx).1 hp.ne⟩) (mem_sdiff.1 hx).2
+      hX.plaqCorners_subset_bodyDomain_inter_supportPlus hp.ne (mem_sdiff.1 hx).1
+        (mem_sdiff.1 hx).2⟩) (mem_sdiff.1 hx).2
     have hs := C.spacing_pos
     have ht₀ := nonneg_of_mul_nonneg_left ((plaqDev c₁ p).coe_nonneg.trans ht)
       (pow_pos (div_pos (hs _) (hs _)) _)
@@ -369,7 +385,10 @@ theorem norm_couplingError_le (hsep : ℓ.Separated) {φ : ℕ → Site C.size �
   · intro p hp hx hw
     have hc := (hX.mem_sdiff_of_indicator_sub_wilsonInnerWeight_ne_zero (p := p) id hp hw).1
     rw [wilsonLayer, ite_eq_left (mem_sdiff.1 hx).1]
-    exact h.label_plaq p (mem_plaquettesIn.2 ⟨hp, hc⟩) (mem_sdiff.1 hx).2
+    exact h.label_plaq p (mem_plaquettesIn.2 ⟨hp, fun z hz ↦ mem_componentSupport.2 ⟨hc hz,
+      (mem_inter.1 (hX.plaqCorners_subset_bodyDomain_inter_supportPlus hp.ne
+        (ℓ.unionSites_subset_componentNbhd X (mem_sdiff.1 hx).1) (mem_sdiff.1 hx).2 hz)).2⟩⟩)
+          (mem_sdiff.1 hx).2
 
 end AreSmallOld.IsWilsonTailAt
 
@@ -567,7 +586,7 @@ theorem exists_norm_wilsonPart_sub_local_le (hr : G.IsLogRadius r) (hG : G.LieIn
   · exact H₁ 𝔟 hK hcomp (hnum.mono (by simp) (by simp))
       hδ h𝒳 h.mem hsep hφ hs hβ hdepth hγ (V := V₁) (V' := V₀)
       (h.innerBonds hX hnum.le_L b).1 (h.innerBonds hX hnum.le_L b).2 h.innerData
-      m₁ m₀ ax₁ ax₀ j (fun x hx ↦ ((hj x).2.2 hx).1)
+      m₁ m₀ ax₁ ax₀ h.layerZero_eq j (fun x hx ↦ ((hj x).2.2 hx).1)
   · exact H₂ 𝔟 hK hcomp (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff]))
       h𝒳 h.mem (fun _ _ _ ↦ by rw [cubeData_self])
       (fun _ _ _ _ _ ↦ (bondDeviation_self _ _).trans_le zero_le) h.freeData
