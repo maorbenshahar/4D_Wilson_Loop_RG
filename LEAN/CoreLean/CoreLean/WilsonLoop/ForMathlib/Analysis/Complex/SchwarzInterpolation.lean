@@ -20,7 +20,8 @@ the bound `ε e^{-κ d(Z)}` of the Core's `thm:polymer-logarithm`, and the hypot
 
 ## Main statements
 
-* `Complex.norm_sub_le_two_mul_mul_of_lineMap`: the bound for a function on a vector space.
+* `Complex.norm_sub_le_two_mul_mul_of_differentiableOn_lineMap`: the bound for a function on a
+  vector space.
 * `Complex.norm_lineMap_le_of_norm_sub_le`: the interpolation stays in the ball `‖x‖ ≤ w`.
 * `Complex.norm_sub_le_two_mul_mul_of_forall_norm_sub_le`: the bound for a function bounded on a
   polydisc.
@@ -46,8 +47,8 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] {η B : ℝ}
 `lem:quantitative-tools`(iii)): if `t ↦ L (a + t (b - a))` is holomorphic on the disc `|t| < η⁻¹`,
 `0 < η ≤ 1`, and bounded by `B` there and at `t = 1`, then `‖L b - L a‖ ≤ 2 η B`.  The bound at
 `t = 1` is a separate hypothesis for the case `η = 1`, where this point is on the boundary. -/
-theorem norm_sub_le_two_mul_mul_of_lineMap {V : Type*} [AddCommGroup V] [Module ℂ V] {L : V → F}
-    {a b : V} (hη₀ : 0 < η) (hη₁ : η ≤ 1)
+theorem norm_sub_le_two_mul_mul_of_differentiableOn_lineMap {V : Type*} [AddCommGroup V]
+    [Module ℂ V] {L : V → F} {a b : V} (hη₀ : 0 < η) (hη₁ : η ≤ 1)
     (hL : DifferentiableOn ℂ (fun t : ℂ ↦ L (lineMap a b t)) (ball 0 η⁻¹))
     (hB : ∀ t ∈ ball (0 : ℂ) η⁻¹, ‖L (lineMap a b t)‖ ≤ B) (hb : ‖L b‖ ≤ B) :
     ‖L b - L a‖ ≤ 2 * η * B := by
@@ -84,7 +85,7 @@ theorem norm_sub_le_two_mul_mul_of_forall_norm_sub_le {ι : Type*} {E : ι → T
   have hline : ∀ {t : ℂ}, ‖t‖ ≤ η⁻¹ → ∀ i, ‖lineMap a b t i‖ ≤ w i := fun ht i ↦ by
     rw [pi_lineMap_apply]
     exact norm_lineMap_le_of_norm_sub_le hη₀ (hab i) ht
-  refine norm_sub_le_two_mul_mul_of_lineMap hη₀ hη₁ hL
+  refine norm_sub_le_two_mul_mul_of_differentiableOn_lineMap hη₀ hη₁ hL
     (fun t ht ↦ hB _ (hline (mem_ball_zero_iff.1 ht).le)) (hB _ ?_)
   simpa using hline (t := 1) (by simpa using (one_le_inv₀ hη₀).2 hη₁)
 
