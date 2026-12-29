@@ -14,6 +14,7 @@ public import CoreLean.WilsonLoop.Core.PieceConnected
 public import CoreLean.WilsonLoop.Core.PieceSum
 public import CoreLean.WilsonLoop.Core.RealThirdFieldOfBase
 public import CoreLean.WilsonLoop.Core.ThirdInsideData
+public import CoreLean.WilsonLoop.Core.ThirdInsideDataReal
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 
@@ -926,6 +927,8 @@ theorem componentAttachments : True := by
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_thirdFamily
   -- the data of the boxes: the rows of the third link vanish at W_h^{~1}, with the bound of b°.
   have _ := @MinimiserConstants.IsBoxPairConstants.isInsideDatum_centredRows
+  -- the same for c_1^r: its averages on the layers of the box, with the bound of b°_r.
+  have _ := @exists_isThirdRealConfig_thirdLink
   trivial
 
 end CoreLean.WilsonLoop
