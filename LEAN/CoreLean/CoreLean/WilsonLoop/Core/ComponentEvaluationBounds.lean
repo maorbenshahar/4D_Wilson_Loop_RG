@@ -118,16 +118,24 @@ theorem hasCubeTailBound_of_assigned {w : ℝ} (hw : 0 ≤ w)
   exact mul_le_mul_of_nonneg_left ((C.pi n ℓ.ord_le).sum_exp_neg_linSize_le_D7 le_rfl Δ) hw
 
 /-- (K4) after the Wilson part, Core `prop:lumped-real`. -/
+theorem norm_pieces_le (h : ℓ.AreSmallOld Q 𝒳) (hx : X ∈ 𝒳)
+    {w : ℝ} (hw : 0 ≤ w) (ht : v.HasCubeTailBound 𝒳 X w) :
+    ‖(∑ Y ∈ (ℓ.bodyCubes X 0).powerset, v.wilsonTerm 𝒳 Y) - v.wilson X‖ ≤
+      (104 * (C.R n : ℝ)) ^ 4 * w := by
+  rw [v.sum_body_wilsonTerm h hx, add_sub_cancel_left]
+  refine (norm_sum_le _ _).trans
+    ((sum_le_card_nsmul _ _ _ ht).trans ?_)
+  rw [nsmul_eq_mul]
+  exact mul_le_mul_of_nonneg_right (by exact_mod_cast
+    (card_le_card (inter_subset_right (s₁ := v.outer))).trans (h X hx).card_bodyCubes_le) hw
+
+/-- (K4) after the Wilson part, Core `prop:lumped-real`. -/
 theorem re_pieces_le (h : ℓ.AreSmallOld Q 𝒳) (hx : X ∈ 𝒳)
     {w : ℝ} (hw : 0 ≤ w) (ht : v.HasCubeTailBound 𝒳 X w) :
     (∑ Y ∈ (ℓ.bodyCubes X 0).powerset, v.wilsonTerm 𝒳 Y).re - (v.wilson X).re ≤
       (104 * (C.R n : ℝ)) ^ 4 * w := by
-  rw [v.sum_body_wilsonTerm h hx, Complex.add_re, add_sub_cancel_left]
-  refine (Complex.re_le_norm _).trans ((norm_sum_le _ _).trans
-    ((sum_le_card_nsmul _ _ _ ht).trans ?_))
-  rw [nsmul_eq_mul]
-  exact mul_le_mul_of_nonneg_right (by exact_mod_cast
-    (card_le_card (inter_subset_right (s₁ := v.outer))).trans (h X hx).card_bodyCubes_le) hw
+  rw [← Complex.sub_re]
+  exact (Complex.re_le_norm _).trans (v.norm_pieces_le h hx hw ht)
 
 end LeftBehindValues
 

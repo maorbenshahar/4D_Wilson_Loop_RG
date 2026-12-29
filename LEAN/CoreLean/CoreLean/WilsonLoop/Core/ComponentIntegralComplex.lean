@@ -27,13 +27,6 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams} {ι 
   {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {X : Finset (C.pi n ℓ.ord_le).Idx}
   {v v₀ : ℓ.LeftBehindValues ι} {A : Finset ι}
 
-open Classical in
-/-- Unattached (K1)–(K3) in the body, before taking real parts in `def:component-cost`. -/
-def labelPart (v : ℓ.LeftBehindValues ι) (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx))
-    (X : Finset (C.pi n ℓ.ord_le).Idx) (A : Finset ι) : ℂ :=
-  let u := { v with both := v.both \ A, oldOnly := v.oldOnly \ A }
-  ∑ Y ∈ (ℓ.bodyCubes X 0).powerset, (u.common 𝒳 Y + u.old 𝒳 Y + v.new 𝒳 Y)
-
 /-- The summands of `𝖥°_X` of Core `prop:component-integral-complex`(i).
 Only the component at this body supplies (K0), (K6) and (K7). -/
 theorem lumpedCore_eq (h : ℓ.AreSmallOld P 𝒳) (hx : X ∈ 𝒳) (A : Finset ι) (w : ℂ) :
