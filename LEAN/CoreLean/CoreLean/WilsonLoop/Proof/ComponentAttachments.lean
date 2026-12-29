@@ -1053,6 +1053,8 @@ theorem componentAttachments : True := by
   -- lem:sets-in-spaces, part (a): the gauges of the boxes of a pair space over a regular field.
   have _ := @GField.isRegularOn_of_mem_regularFields
   have _ := @exists_hasGaugeOn_box
+  -- lem:sets-in-spaces: the gauges and the derived charts over the fields of 𝔘_W(α).
+  have _ := @exists_hasLowerRegularGauges_of_mem_regularFields
   trivial
 
 end CoreLean.WilsonLoop
