@@ -673,6 +673,7 @@ public import CoreLean.WilsonLoop.Core.ComponentHaarBlock
 public import CoreLean.WilsonLoop.Core.ComponentHaarBlocks
 public import CoreLean.WilsonLoop.Core.ComponentHaarBonds
 public import CoreLean.WilsonLoop.Core.ComponentInputsBoundary
+public import CoreLean.WilsonLoop.Core.ComponentInputsFields
 public import CoreLean.WilsonLoop.Core.ComponentInputsTail
 public import CoreLean.WilsonLoop.Core.ComponentInputsTerms
 public import CoreLean.WilsonLoop.Core.ComponentIntegral

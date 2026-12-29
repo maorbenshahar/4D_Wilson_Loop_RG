@@ -624,6 +624,8 @@ theorem chainAttachments : True := by
   have _ := @Density.IsDensity.componentFamilies
   have _ := @CoreTerm.ComponentReading.common
   have _ := @Label.ComponentEvaluation.hasRealTermBounds_iff
+  -- def:component-measure, readings at the fields on the support for each orientation.
+  have _ := @Label.ComponentEvaluation.ae_mem_realEvaluations_readings
   trivial
 
 end CoreLean.WilsonLoop
