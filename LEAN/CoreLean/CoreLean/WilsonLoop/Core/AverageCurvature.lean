@@ -32,7 +32,8 @@ translates of `p'` (Supplement, `Continuum Limit Manuscripts/BALABAN_SUPPLEMENT.
   `e^{iA}` on the box `Δ(p')` of the four blocks, the average of the exponentials is linear in `A`
   up to the second order (upstream's `RegularAverages.avgB_lin`), and the linear part telescopes to
   the plaquettes (`lin_cancel`, `stokes_sq`).  The first statement is the matrix form of upstream's
-  `RegularAverages.regular_averages_i`, which bounds the norm only.  The curvature `π Im` is real
+  `RegularAverages.regular_averages_i`, which bounds the norm only; upstream does not expose the
+  steps of its proof, so its argument is repeated.  The curvature `π Im` is real
   linear in `X(∂p) - 1` for a unitary `X(∂p)`, so the second statement follows by applying `π Im`.
 * **No smallness.**  The source assumes `α ≤ c₂ L⁻²`.  For larger `α` the bound holds by the trivial
   estimates of both terms, with a larger constant, so the hypothesis is dropped.
@@ -83,7 +84,7 @@ def meanTransport (U : Config N n) (y₀ : Site n) (μ ν : Fin 4) (h L : ℕ) (
 variable {U : Config N n} {y₀ : Site n} {μ ν : Fin 4} {h L : ℕ} {off : ι → Fin 4 → ℤ}
   {f : Site n → Matrix (Fin N) (Fin N) ℂ}
 
-/-- A bound of the values `Ad_{U(τ_z)} f(z)` bounds the mean, by `L²` times the bound. -/
+/-- A mean over `ι` of sums over `L²` pairs is at most `L²` times a bound of the terms. -/
 theorem norm_card_inv_smul_sum_le {F : ι → ℕ → ℕ → Mat} {b : ℝ} (hb : 0 ≤ b)
     (hF : ∀ x, ∀ i < L, ∀ j < L, ‖F x i j‖ ≤ b) :
     ‖(Fintype.card ι : ℂ)⁻¹ • ∑ x, ∑ i ∈ Finset.range L, ∑ j ∈ Finset.range L, F x i j‖ ≤
@@ -271,7 +272,9 @@ Core, `prop:regular-averages`(i), in the proof of Supplement, `lem:average-curva
 box `Δ(p')` of `p' = p_{μν}(y₀)` are at most `α` with `α L² ≤ c`, `L = 2h+1`,
 `‖M(U)(∂p') - 1 - L⁻⁴ Σ_x Σ_{p ⊂ p'_x} Ad_{U(τ_{p₋})}(U(∂p) - 1)‖ ≤ 2²⁴ N L⁴ α²`.  Upstream's
 `RegularAverages.regular_averages_i` is the bound which follows for the norm of
-`M(U)(∂p') - 1`. -/
+`M(U)(∂p') - 1`, with a larger constant.  The argument of that theorem is repeated here and in
+`norm_plaqAvg_sub_le` (the smallness, the four coarse bonds, the product of the four exponentials),
+since upstream states only the final bound and does not expose these steps. -/
 theorem exists_norm_plaqAvg_sub_meanTransport_le (hG : IsClosed G.mats) (hN : 1 ≤ N) :
     ∃ c : ℝ, 0 < c ∧ ∀ {n : ℕ} [NeZero n] (U : Config N n), IsGField G U →
       ∀ (h : ℕ), 4 * h + 4 ≤ n → ∀ (y₀ : Site n) (μ ν : Fin 4), μ ≠ ν →
@@ -331,8 +334,7 @@ theorem exists_norm_plaqAvg_sub_meanTransport_le (hG : IsClosed G.mats) (hN : 1 
   -- the transported plaquettes are those of `V`
   have hUV : plaqAvg G U y₀ μ ν (2 * h + 1) off ord = plaqAvg G V y₀ μ ν (2 * h + 1) off ord := by
     rw [hV, plaqAvg_gauge U u hu y₀ μ ν _ off ord hord, hudef,
-      RelativeAverage.uG_base U hn, one_mul, inv_one,
-      mul_one]
+      RelativeAverage.uG_base U hn, one_mul, inv_one, mul_one]
   have hAd (z : Site n) : Ad (u z) (((plaq U μ ν z : GLN) : Mat) - 1) =
       ((plaq V μ ν z : GLN) : Mat) - 1 := by
     rw [hV, plaq_gauge]; simp [Ad, Matrix.mul_sub, Matrix.sub_mul]
@@ -352,7 +354,7 @@ theorem exists_norm_plaqAvg_sub_meanTransport_le (hG : IsClosed G.mats) (hN : 1 
     _ ≤ 4568 * (48 * q) ^ 2 + 16 * (8 * q) ^ 2 := by
         rw [show L ^ 2 * (4 * a) ^ 2 = 16 * (a * L) ^ 2 by ring]
         gcongr
-    _ ≤ 2 ^ 24 * q ^ 2 := by nlinarith [sq_nonneg q]
+    _ ≤ 2 ^ 24 * q ^ 2 := by linarith [sq_nonneg q]
     _ = 2 ^ 24 * N * L ^ 4 * α ^ 2 := by rw [hq2]; ring
 
 end Chart
