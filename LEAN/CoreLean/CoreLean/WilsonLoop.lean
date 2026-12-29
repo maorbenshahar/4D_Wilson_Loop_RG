@@ -2603,6 +2603,7 @@ public import CoreLean.WilsonLoop.Core.ThirdLinkMove
 public import CoreLean.WilsonLoop.Core.ThirdPair
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseBounds
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseCentres
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseChainNumbers
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseFamily
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseFamilyLabel
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseFamilyTrivial

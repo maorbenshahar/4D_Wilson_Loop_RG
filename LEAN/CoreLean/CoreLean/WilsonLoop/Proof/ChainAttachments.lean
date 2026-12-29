@@ -16,6 +16,7 @@ public import CoreLean.WilsonLoop.Core.PieceSum
 public import CoreLean.WilsonLoop.Core.RealThirdFieldOfBase
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseBounds
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseCentres
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseChainNumbers
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseFamily
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseFamilyLabel
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseFamilyTrivial
@@ -540,6 +541,8 @@ theorem chainAttachments : True := by
   have _ := @Label.IsThirdPairFamily.exists_isMinimiserFamily.{0}
   -- the hypotheses on the first operation can be met: the trivial configuration.
   have _ := @Label.exists_isThirdPairFamily_one.{0}
+  -- prop:third-pair-base, the condition (c): the smallness which the proof uses.
+  have _ := @MinimiserConstants.exists_isThirdBaseSmall
   trivial
 
 end CoreLean.WilsonLoop
