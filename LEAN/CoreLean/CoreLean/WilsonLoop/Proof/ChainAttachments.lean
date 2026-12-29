@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ArgumentRotation
 public import CoreLean.WilsonLoop.Core.ChainBaseGauge
 public import CoreLean.WilsonLoop.Core.LinkProducts
 public import CoreLean.WilsonLoop.Core.LinkProductsFar
+public import CoreLean.WilsonLoop.Core.LinkProductsChain
 public import CoreLean.WilsonLoop.Core.PlainChain
 public import CoreLean.WilsonLoop.Core.ThirdExistsDomains
 public import CoreLean.WilsonLoop.Core.ThirdExistsDomainsBase
@@ -1152,6 +1153,10 @@ theorem chainAttachments : True := by
   have _ := @LocalisedSetting.not_hasChainLink_specialUnitary_two
   have _ := @LocalisedSetting.isFarBond_of_lt_dinf
   have _ := @LocalisedSetting.IsCollarFlow.exists_expU_eq_mul
+  -- Core def:chain-entries, lem:chain-link. Chains whose moves are the logarithms.
+  have _ := @LocalisedSetting.AreLinkMaps.areProductLinkMaps
+  have _ := @LocalisedSetting.IsCollarFlow.spacing_mul_norm_field_le
+  have _ := @Label.AreSmallOld.isBasedLinkChain_eval_product
   trivial
 
 end CoreLean.WilsonLoop
