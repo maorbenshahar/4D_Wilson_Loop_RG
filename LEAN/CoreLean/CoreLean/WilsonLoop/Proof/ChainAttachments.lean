@@ -1418,6 +1418,32 @@ theorem chainAttachments : True := by
   -- Core prop:third-configuration, the fixed tests and both cases at the evaluation pair.
   have _ := @Label.AreSmallOld.IsThirdEvaluation.reference_tests_of_term.{0}
   have _ := @Label.AreSmallOld.IsThirdEvaluation.third_configuration_cases.{0}
+  -- Core lem:stage-frame (c),(d), including the continuation through the hole.
+  have _ := @StageFrameData.Ready.exists_analytic_gauge_extension
+  have _ := @Label.AreSmallOld.stageFrameFamily_analytic_inputs
+  -- Core lem:stage-frame (b)–(d), source and corrected exponent on the internal rows.
+  have _ := @Label.AreSmallOld.stageFrameFamily_source
+  have _ := @Label.AreSmallOld.stageFrameFamily_rows
+  -- Core lem:stage-frame (b), the common straight values and the restricted centre.
+  have _ := @Label.AreSmallOld.isLinkCentre_of_stageFrame
+  -- Core lem:stage-frame (b)–(d), one charge for the strips and the two recurrences.
+  have _ := @AdmissibleConstants.eventually_stageFramePlan
+  have _ := @StageFrameCharges.strips
+  have _ := @StageFrameCharges.inner
+  have _ := @StageFrameCharges.bonds
+  -- Core lem:stage-frame (b), common rows up to the box and the added rows.
+  have _ := @Label.AreSmallOld.isLinkCentre_of_stageBox
+  -- Core lem:stage-frame (b)–(d), source, endpoint factors and shared cells.
+  have _ := @StageFrameCharges.rows_of_parent
+  -- Core lem:stage-frame (i), the family below the last link.
+  have _ := @StageFrameCharges.run_of_box
+  -- Core lem:stage-frame (b), the free field and the gauges on and across the box.
+  have _ := @Label.IsBoxPairCentreAt.stageBox_free
+  have _ := @Label.AreSmallOld.exists_stageBox_comparison
+  -- Core lem:stage-frame (a),(d), current and normalised gauge at the child budget.
+  have _ := @StageFrameCharges.base_of_parent
+  -- Core lem:stage-frame (b)–(d), the paste against the real box centre.
+  have _ := @Label.AreSmallOld.stageFrameFamily_paste
   trivial
 
 end CoreLean.WilsonLoop

@@ -2937,6 +2937,8 @@ public import CoreLean.WilsonLoop.Core.StageDeviation
 public import CoreLean.WilsonLoop.Core.StageEarlierTests
 public import CoreLean.WilsonLoop.Core.StageFrameBase
 public import CoreLean.WilsonLoop.Core.StageFrameBaseStep
+public import CoreLean.WilsonLoop.Core.StageFrameBoxComparison
+public import CoreLean.WilsonLoop.Core.StageFrameBoxPaste
 public import CoreLean.WilsonLoop.Core.StageFrameCells
 public import CoreLean.WilsonLoop.Core.StageFrameCellsCutoff
 public import CoreLean.WilsonLoop.Core.StageFrameCellsEnds
@@ -2945,11 +2947,18 @@ public import CoreLean.WilsonLoop.Core.StageFrameCellsStars
 public import CoreLean.WilsonLoop.Core.StageFrameCellsStraight
 public import CoreLean.WilsonLoop.Core.StageFrameCellsSum
 public import CoreLean.WilsonLoop.Core.StageFrameCharts
+public import CoreLean.WilsonLoop.Core.StageFrameChildBudget
+public import CoreLean.WilsonLoop.Core.StageFrameCommon
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyBase
+public import CoreLean.WilsonLoop.Core.StageFrameFamilyBox
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyCost
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyHolder
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyHole
+public import CoreLean.WilsonLoop.Core.StageFrameFamilyInduction
+public import CoreLean.WilsonLoop.Core.StageFrameFamilyNumbers
+public import CoreLean.WilsonLoop.Core.StageFrameFamilyRows
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyRun
+public import CoreLean.WilsonLoop.Core.StageFrameGauges
 public import CoreLean.WilsonLoop.Core.StageFrameInductionChart
 public import CoreLean.WilsonLoop.Core.StageFrameInductionGeometry
 public import CoreLean.WilsonLoop.Core.StageFrameInductionLast
@@ -2979,6 +2988,7 @@ public import CoreLean.WilsonLoop.Core.StageFrameRegularForms
 public import CoreLean.WilsonLoop.Core.StageFrameRegularInner
 public import CoreLean.WilsonLoop.Core.StageFrameRegularLast
 public import CoreLean.WilsonLoop.Core.StageFrameRegularStep
+public import CoreLean.WilsonLoop.Core.StageFrameRows
 public import CoreLean.WilsonLoop.Core.StageFrameSettings
 public import CoreLean.WilsonLoop.Core.StageFrameShared
 public import CoreLean.WilsonLoop.Core.StageFrameSharedHole

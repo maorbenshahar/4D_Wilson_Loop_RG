@@ -723,6 +723,16 @@ public import CoreLean.WilsonLoop.Proof.ThirdConfigRunNumbers
 public import CoreLean.WilsonLoop.Core.ThirdConfigEvaluation
 public import CoreLean.WilsonLoop.Proof.ThirdConfigRunInputs
 public import CoreLean.WilsonLoop.Proof.ThirdConfigCases
+public import CoreLean.WilsonLoop.Core.StageFrameCommon
+public import CoreLean.WilsonLoop.Core.StageFrameRows
+public import CoreLean.WilsonLoop.Core.StageFrameGauges
+public import CoreLean.WilsonLoop.Core.StageFrameFamilyNumbers
+public import CoreLean.WilsonLoop.Core.StageFrameFamilyBox
+public import CoreLean.WilsonLoop.Core.StageFrameFamilyRows
+public import CoreLean.WilsonLoop.Core.StageFrameFamilyInduction
+public import CoreLean.WilsonLoop.Core.StageFrameBoxComparison
+public import CoreLean.WilsonLoop.Core.StageFrameChildBudget
+public import CoreLean.WilsonLoop.Core.StageFrameBoxPaste
 
 /-!
 # The modules cited in the proof of the RG induction of [WL]
