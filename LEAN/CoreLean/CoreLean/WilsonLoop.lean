@@ -634,6 +634,7 @@ public import CoreLean.WilsonLoop.Core.ComponentHaarBonds
 public import CoreLean.WilsonLoop.Core.ComponentIntegral
 public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
 public import CoreLean.WilsonLoop.Core.ComponentIntegralConstruction
+public import CoreLean.WilsonLoop.Core.ComponentIntegralNumbers
 public import CoreLean.WilsonLoop.Core.ComponentInterior
 public import CoreLean.WilsonLoop.Core.ComponentLocality
 public import CoreLean.WilsonLoop.Core.ComponentNearData
