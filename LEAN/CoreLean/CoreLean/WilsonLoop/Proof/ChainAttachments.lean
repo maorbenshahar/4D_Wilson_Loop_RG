@@ -699,6 +699,23 @@ theorem chainAttachments : True := by
   have _ := @IsStageGaugeSource.refl
   have _ := @Label.AreSmallOld.hasStageProductSources_of_stageSources
   have _ := @Label.AreSmallOld.HasStageProductSources.isStageFrameBounds_and_qE
+  -- The excess and the matching identity at the second link, prop:third-configuration (iv).
+  have _ := @Label.AreSmallOld.IsSecondOutput.gauge_thirdInner_on_strip
+  -- The inside and exterior rates of prop:third-configuration (i), (iii) and (iv).
+  have _ := @Label.AreSmallOld.third_inside_bounds
+  have _ := @Label.AreSmallOld.IsFirstFrame.thirdInner_surface
+  -- Core prop:third-configuration (ii), classification and local comparisons.
+  have _ := @Label.AreSmallOld.IsThirdExponentBond.box_or_stage
+  have _ := @Label.AreSmallOld.IsThirdExponentBond.comparison_of_far_end
+  have _ := @Label.AreSmallOld.IsThirdExponentBond.comparison_surface
+  have _ := @Label.AreSmallOld.IsStageFrameBounds.comparison
+  -- Core prop:third-configuration (i) and the second field in eq:third-configuration.
+  have _ := @Label.AreSmallOld.IsSecondOutput.unitNorm_plus
+  have _ := @Label.AreSmallOld.IsSecondOutput.weightedUnitNorm_third
+  have _ := @Label.AreSmallOld.IsSecondOutput.thirdInner_plus
+  -- Core prop:third-configuration, the refinement rows and eq:third-configuration.
+  have _ := @Label.AreSmallOld.exists_third_link_sizes
+  have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_of_local_data
   trivial
 
 end CoreLean.WilsonLoop

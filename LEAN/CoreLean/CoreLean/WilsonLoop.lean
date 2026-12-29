@@ -2657,6 +2657,11 @@ public import CoreLean.WilsonLoop.Core.TermStepIdentity
 public import CoreLean.WilsonLoop.Core.TestFactorisation
 public import CoreLean.WilsonLoop.Core.TestsAtMinimiserConstants
 public import CoreLean.WilsonLoop.Core.ThirdConfigDomains
+public import CoreLean.WilsonLoop.Core.ThirdConfigFinalLink
+public import CoreLean.WilsonLoop.Core.ThirdConfigFinalRows
+public import CoreLean.WilsonLoop.Core.ThirdConfigFinalSizes
+public import CoreLean.WilsonLoop.Core.ThirdConfigFinalStrip
+public import CoreLean.WilsonLoop.Core.ThirdConfigFinalSupport
 public import CoreLean.WilsonLoop.Core.ThirdConfigGauge
 public import CoreLean.WilsonLoop.Core.ThirdConfigRows
 public import CoreLean.WilsonLoop.Core.ThirdConfigSurface
