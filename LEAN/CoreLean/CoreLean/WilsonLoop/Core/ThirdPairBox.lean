@@ -24,7 +24,7 @@ the conclusions of the proposition as one structure, which `prop:third-pair`(v),
 ## Main statements
 
 * `Label.AreSmallOld.mem_thirdBox_of_dinf_le`, `Label.AreSmallOld.mem_thirdBoxInner`: the sites near
-  `𝒲₂` lie in the two sets.
+  `𝒲₂` lie in the geometric box, and the supported sites close enough lie in `Y_h^- ∩ W⁺`.
 * `Label.AreSmallOld.sc_label_le_oldOrder`: the layers of the label in `Y_h` have `j ≤ h`.
 * `Label.sc_le_sc_add_one`, `oldLayerDecay_mul_inv_spacing_pow_le`: the layers of two neighbouring
   sites differ by one at most, and the bounds `λ_j a_j^{-k}` by a factor `L^16`.
@@ -197,13 +197,15 @@ theorem mem_supportPlus_of_mem_thirdBoxRegion {x : Site C.size}
       ((h𝒳 X hX).oldNbhd_subset_unionSites le_rfl (h𝒳 X hX).oldOrder_lt (by norm_num) hxX)
       (k := 1) fun h ↦ hn (mem_chainNbhd.2 ⟨X, hX, h⟩))
 
-/-- The supported sites of the domain within `σ/2` of `𝒲₂` lie in `Y_h^-`. -/
+/-- Within `σ/2` of `𝒲₂`, support only needs to be checked in `𝒲₁` to obtain `Y_h^- ∩ W⁺`. -/
 theorem mem_thirdBoxInner {k : ℕ} {x : Site C.size} (hx : x ∈ (C.pi n ℓ.ord_le).unionSites Y)
     (hx' : x ∈ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2) k)
-    (hs : x ∈ ℓ.supportPlus)
+    (hs : x ∈ ℓ.chainNbhd P.toOperationParams 𝒳 1 → x ∈ ℓ.supportPlus)
     (hk : 2 * k ≤ chainWidth C n P.toOperationParams) : x ∈ ℓ.thirdBoxInner P 𝒳 Y := by
-  refine mem_filter.2 ⟨mem_inter.2 ⟨h𝒳.mem_thirdBox_of_dinf_le hY hx hx' (by simp; omega),
-    hs⟩, fun z hz ↦ ?_⟩
+  have hx₃ := h𝒳.mem_thirdBox_of_dinf_le hY hx hx' (z := x) (by simp; omega)
+  have hxP := (em (x ∈ ℓ.chainNbhd P.toOperationParams 𝒳 1)).elim hs
+    (h𝒳.mem_supportPlus_of_mem_thirdBoxRegion hx₃)
+  refine mem_filter.2 ⟨mem_inter.2 ⟨hx₃, hxP⟩, fun z hz ↦ ?_⟩
   by_contra h
   exact hz (h𝒳.mem_thirdBox_of_dinf_le hY hx hx' (by omega))
 
