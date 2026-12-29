@@ -2268,6 +2268,7 @@ public import CoreLean.WilsonLoop.Core.PrincipalConstraintTranslation
 public import CoreLean.WilsonLoop.Core.ProblemLatticeSymm
 public import CoreLean.WilsonLoop.Core.ProductForm
 public import CoreLean.WilsonLoop.Core.ProductLipschitz
+public import CoreLean.WilsonLoop.Core.ProductRemainder
 public import CoreLean.WilsonLoop.Core.PropagatorNumbers
 public import CoreLean.WilsonLoop.Core.PseudoInverseFibreSymbol
 public import CoreLean.WilsonLoop.Core.QuadraticInfraredSplitting
@@ -3270,6 +3271,7 @@ public import CoreLean.WilsonLoop.Core.TwistForms
 public import CoreLean.WilsonLoop.Core.TwistInterpolation
 public import CoreLean.WilsonLoop.Core.TwistMembership
 public import CoreLean.WilsonLoop.Core.TwistProfile
+public import CoreLean.WilsonLoop.Core.TwistedForm
 public import CoreLean.WilsonLoop.Core.TwoAverages
 public import CoreLean.WilsonLoop.Core.TwoBoxLoops
 public import CoreLean.WilsonLoop.Core.TwoBoxSeam
@@ -4445,6 +4447,7 @@ public import CoreLean.WilsonLoop.MainTheorem
 public import CoreLean.WilsonLoop.NegativeControl
 public import CoreLean.WilsonLoop.Proof.Adjacency
 public import CoreLean.WilsonLoop.Proof.Admissible
+public import CoreLean.WilsonLoop.Proof.AnchorExtension
 public import CoreLean.WilsonLoop.Proof.AxisIntervals
 public import CoreLean.WilsonLoop.Proof.BackgroundStopping
 public import CoreLean.WilsonLoop.Proof.BentPath
@@ -4566,6 +4569,7 @@ public import CoreLean.WilsonLoop.Proof.OldOccurrences
 public import CoreLean.WilsonLoop.Proof.OperationData
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
 public import CoreLean.WilsonLoop.Proof.OperationTestNumbers
+public import CoreLean.WilsonLoop.Proof.OuterFieldTransport
 public import CoreLean.WilsonLoop.Proof.PairPresentation
 public import CoreLean.WilsonLoop.Proof.ParameterConstantsExist
 public import CoreLean.WilsonLoop.Proof.Parameters
