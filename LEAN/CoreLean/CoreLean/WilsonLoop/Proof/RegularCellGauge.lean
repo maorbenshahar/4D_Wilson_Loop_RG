@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.Core.LowerCells
-public import CoreLean.WilsonLoop.Core.SmoothPair
+public import CoreLean.WilsonLoop.Proof.RegularCellBackground
+public import CoreLean.WilsonLoop.Proof.RegularCellBox
 public import CoreLean.WilsonLoop.Proof.RegularHistoryCoefficient
 
 /-!
@@ -11,13 +11,14 @@ public import CoreLean.WilsonLoop.Proof.RegularHistoryCoefficient
 
 * `WLConstruction.ForallRegularData` quantifies over the histories, spaces and
   coefficients in the first regular sum.
-* `Label.HasCurrentGauge` records the estimates for the potential and the current
-  on the cube of the cell.
 
 ## Main statements
 
-* `exists_eventually_isSmoothPair_cellCube` asks for the cell gauge of
-  `lem:layer-gauges` and reads the current in that gauge.
+* `exists_eventually_isSmoothPair_cellCube`: on the cube `Q_*(□)` of a cell the current of the
+  background is a smooth pair.  The background is a regular field with a constant which is small
+  with `γ` (`eventually_background_mem_regularFields`), so it has the gauge of the cell
+  (`exists_hasCurrentGauge_of_mem_regularFields`), in which the current is read
+  (`Label.HasCurrentGauge.isSmoothPair`).
 
 ## References
 
@@ -55,56 +56,12 @@ def ZeroCouplingSetting.WLConstruction.ForallRegularData {P : ZeroCouplingSettin
         (DensitySpaces.core Pp S.ref derivedOver relicFamilies) K.refCoeff
         (S.cubeSystem.size / 2) β₁ βc x D → R S D (β₁ + βc) x
 
-/-- The estimates from Core `thm:minimiser`(iv) on the restriction to `Q_*`, in the
-unit `a_j`, with `h' = a_j / a_{i'}` for `i' = i` or `i+1`. The last estimate is
-for the current in the same gauge (Core `lem:layer-gauges`). -/
-def Label.HasCurrentGauge {C : CubeSystem} {n : ℕ} (ℓ : Label C n) {j : ℕ} (hj : j ≤ C.k)
-    (b : (C.pi j hj).Idx) (hG : G.LieInput) (U : Config N C.size) (t β' : ℝ) : Prop :=
-  ∃ i' ∈ ({ℓ.cellLayer hj b, ℓ.cellLayer hj b + 1} : Set ℕ),
-    ∃ (u : Site C.size → G.carrier) (A : Form1 N C.size),
-    (∀ e ∈ bondsIn (ℓ.lowerCellCube hj b), A e.1 e.2 ∈ G.lieC) ∧
-    (∀ e ∈ bondsIn (ℓ.lowerCellCube hj b), U.gauge (fun x ↦ u x) e.1 e.2 =
-      expU ((Complex.I * C.spacing 0) • A e.1 e.2)) ∧
-    (∀ e ∈ bondsIn (ℓ.lowerCellCube hj b), C.spacing j * ‖A e.1 e.2‖ ≤
-      ((C.L : ℝ) ^ (i' - j))⁻¹ * t) ∧
-    (∀ x μ ν, plaqCorners x μ ν ⊆ ℓ.lowerCellCube hj b →
-      C.spacing j ^ 2 * ‖Dfw (C.spacing 0 : ℂ) 1 μ (A ν) x‖ ≤
-        ((C.L : ℝ) ^ (i' - j))⁻¹ ^ 2 * t) ∧
-    (∀ x x' μ ν, plaqCorners x μ ν ⊆ ℓ.lowerCellCube hj b →
-      plaqCorners x' μ ν ⊆ ℓ.lowerCellCube hj b →
-      C.spacing j ^ 2 *
-          ‖Dfw (C.spacing 0 : ℂ) 1 μ (A ν) x' - Dfw (C.spacing 0 : ℂ) 1 μ (A ν) x‖ ≤
-        2 * ((C.L : ℝ) ^ (i' - j))⁻¹ ^ (2 + β') * t *
-          ((d1 x x' : ℝ) / C.L ^ j) ^ β') ∧
-    (∀ e ∈ innerBondsIn (ℓ.lowerCellCube hj b), C.spacing j ^ 3 *
-      ‖current (C.spacing 0 : ℂ) hG (U.gauge fun x ↦ u x) e.1 e.2‖ ≤
-        ((C.L : ℝ) ^ (i' - j))⁻¹ ^ 3 * t)
-
 variable [ConnectedSpace G.carrier]
-
-/-- **The near part** (Core `sec:regular-values`): take `K = ψ = 0` and
-`p = J(U^u)`. Pass from `h' = a_j/a_{i'}` to `h = a_j/a_i` by monotonicity. -/
-theorem Label.HasCurrentGauge.isSmoothPair {C : CubeSystem} {n j : ℕ} {ℓ : Label C n}
-    {hj : j ≤ C.k} {b : (C.pi j hj).Idx} {hG : G.LieInput} {U : Config N C.size}
-    {t βd β' : ℝ} (h : ℓ.HasCurrentGauge hj b hG U t β') (hU : LatticeKappa.IsGField G U)
-    (ht : 0 ≤ t) (hβ : β' ∈ Set.Ioc 0 βd) :
-    IsSmoothPair G j βd ((C.L : ℝ) ^ (ℓ.cellLayer hj b - j))⁻¹ t β'
-      (PairOn.ofCurrent (C.spacing 0) hG (ℓ.lowerCellCube hj b) U) := by
-  obtain ⟨i', hi, u, A, ha, he, hA, hg, hd, hJ⟩ := h
-  have hi' : ℓ.cellLayer hj b ≤ i' := by
-    rcases hi with rfl | h
-    · exact le_rfl
-    · exact (Nat.le_succ _).trans_eq (Set.mem_singleton_iff.1 h).symm
-  have hL : 1 ≤ (C.L : ℝ) := by exact_mod_cast C.L_pos
-  refine (isSmoothPair_ofCurrent (βd := βd) hG
-    (fun μ x ↦ G.carrier_le_complexified (hU μ x)) u (by positivity) ht ha he hA hg hd hJ).mono
-      (by positivity) ?_ ht le_rfl (hβ.1.le.trans hβ.2) hβ.1.le
-  exact inv_anti₀ (by positivity) (pow_le_pow_right₀ hL (Nat.sub_le_sub_right hi' j))
 
 /-- **The gauge of the cell** (Core `sec:regular-values`, `lem:layer-gauges`,
 `thm:minimiser`(iv)). For any fixed small `t`, uniformly for sufficiently small `γ`,
-the restriction of the background to `Q_*` has a smooth representative. The missing
-estimate is on the cube `Q` of that paragraph, restricted to `Q_*`. -/
+the restriction of the background to `Q_*` has a smooth representative. The gauge is that of
+`lem:box-gauge` on a cube of the torus about `Q_*`. -/
 theorem exists_eventually_isSmoothPair_cellCube (G : GaugeGroup N) [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (L : ℕ) [NeZero L] :
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
@@ -122,24 +79,20 @@ theorem exists_eventually_isSmoothPair_cellCube (G : GaugeGroup N) [CompactSpace
                   IsSmoothPair G j βd ((L : ℝ) ^ (p.label.cellLayer hj b - j))⁻¹ t β'
                     (PairOn.ofCurrent (S.cubeSystem.spacing 0) (w.runFamily.runData S).c.hG
                       (p.label.lowerCellCube hj b) (p.backgroundConfig y))) := by
-  refine ⟨fun _ ↦ default, ZeroCouplingSetting.eventually_layerCondition.mono ?_⟩
-  intro P hL T C hC eMc O Hc K hc _ P₀ hP₀ βd Br hd t ht
-  suffices gauges : P.ForallWLConstructionsBelow T C eMc O Hc
-      (fun w ↦ ∀ S, (w.runFamily.runData S).c.IsConstructionConstants K S.ref)
-      (fun w ↦ w.ForallRegularData K P₀ βd Br eMc fun S _ β x ↦
-        ∀ n (hn : n ≤ S.k) (p : CoreTerm S.cubeSystem G n),
-          p ∈ Set.range (S.historyDensity (w.runFamily.runData S) β x n hn).term →
-          ∀ y ∈ p.history, p.testFunction (w.runFamily.runData S).c y ≠ 0 →
-          ∀ j (hj : j ≤ S.k), 1 ≤ j → j ≤ n →
-          ∀ b ∈ (S.cubeSystem.pi j hj).inner (p.label.innerΛ j hj),
-            j + 2 ≤ p.label.cellLayer hj b → ∀ β' ∈ Set.Ioc 0 βd,
-            p.label.HasCurrentGauge hj b (w.runFamily.runData S).c.hG
-              (p.backgroundConfig y) t β') by
-    refine gauges.mono ?_
-    intro w _ hg S hs Pp d r hp β₁ βc x hx D hD n hn p hmem y hy hχ j hj hj₁ hjn b hb hi β' hβ
-    exact (hg S hs Pp d r hp β₁ βc x hx D hD n hn p hmem y hy hχ j hj hj₁ hjn b hb hi β' hβ)
-      |>.isSmoothPair (p.isGField_backgroundConfig y) ht.1.le hβ
-  -- Core “The gauge of the cell”, lem:layer-gauges at i or i+1.
-  sorry
+  -- the block size of the setting is beyond that of the gauge of the box
+  by_cases hL : 16 ≤ L
+  swap
+  · exact ⟨fun _ ↦ default, .of_forall fun P ↦ absurd (P.fortyNine_le_L.trans' (by norm_num)) hL⟩
+  obtain ⟨m₀, H⟩ := exists_hasCurrentGauge_of_mem_regularFields (G := G)
+    G.lieInput_of_compactSpace hL
+  refine ⟨fun _ ↦ default, (ZeroCouplingSetting.eventually_le_blockExp fun _ ↦ m₀).mono ?_⟩
+  intro P hm₀ T C _ eMc O Hc K _ _ P₀ _ βd Br hd t ht
+  obtain ⟨α, hα, hgauge⟩ := H (hd.trans_lt P₀.βb_lt_one) ht.1 hm₀
+  refine (P.eventually_background_mem_regularFields T C eMc O Hc _ hα).mono ?_
+  intro w _ hreg S _ Pp d r _ β₁ βc x _ D _ n hn p hmem y hy hχ j hj hj₁ hjn b _ hi β' hβ
+  have hU := hreg S (β₁ + βc) x n hn (hj₁.trans hjn) p hmem y hy hχ
+  exact (hgauge rfl w.isWLConstruction.e_eq.symm p.label hi
+    ((p.label.Ω_one_subset_support (hj₁.trans hjn)).trans p.label.support_subset_supportPlus)
+    hU _ β' hβ).isSmoothPair (p.isGField_backgroundConfig y) ht.1.le hβ
 
 end CoreLean.WilsonLoop

@@ -34,8 +34,8 @@ of a construction of [WL], from the property that they are densities
 
 * `exists_eventually_hasLocalRegularValues` combines the boundary and first-layer
   estimates with `exists_nearCellBound`. The covariance of the first family is that of a density
-  (`RegularFamily.SumCovariant.isCovariantFamily`). The open input along the histories is
-  `exists_eventually_isSmoothPair_cellCube`.
+  (`RegularFamily.SumCovariant.isCovariantFamily`), and the gauges of the cells in the later layers
+  are those of `exists_eventually_isSmoothPair_cellCube`.
 
 * `exists_eventually_hasRegularValues`: **Core `eq:theorem-two`** for the constructions with given
   constants, with a number `E₁(β')` uniform in the torus. Reduced to the local estimates
