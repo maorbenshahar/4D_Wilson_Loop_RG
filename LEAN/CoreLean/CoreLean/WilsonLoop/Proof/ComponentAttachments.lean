@@ -950,6 +950,76 @@ theorem componentAttachments : True := by
   have _ := @MinimiserConstants.exists_isFrameBase_secondLink
   have _ := @Label.AreSmallOld.isFrameSetting_of_chain
   have _ := @LocalisedSetting.exists_isFrameBase_over_frame
+  -- lem:kept-anchors(ii): k₁(y) = g₃(y)⁻¹g₂(y)⁻¹g₁(y)⁻¹ away from the treated components.
+  have _ := @Label.AreSmallOld.thirdGauge_eq
+  -- eq:chain-sources: the sum 𝔑 bounds the data of each of the three links of a chain, and with
+  -- it their sources n_𝒜 + e_E (prop:chain-excess, "The sources of the links").
+  have _ := @LocalisedSetting.IsChainLink.source_le
+  have _ := @Label.AreSmallOld.isSourceMajorant_firstSetting
+  have _ := @Label.AreSmallOld.isSourceMajorant_secondSetting
+  have _ := @Label.AreSmallOld.isSourceMajorant_thirdSetting
+  -- lem:kept-anchors(ii), the bound: ‖k₁(y)^{±1} − 1‖ ≤ K_a 𝔫₁(y).
+  have _ := @Label.AreSmallOld.anchorBound_thirdGauge
+  -- The cut-offs χ_i of def:chain-entries with their second differences, and the number C_χ of
+  -- the proof of lem:kept-anchors(i).
+  have _ := @exists_isLayerCutoff
+  have _ := @IsLayerCutoff.isBoundaryCutoff
+  have _ := @LocalisedSetting.unit_scaleForm_le
+  -- The supports of 𝒜°, 𝒜°₁, and E°_i lie in 𝒵 (the proof of lem:kept-anchors(i)).
+  have _ := @Label.AreSmallOld.centre_mem_treatedRegion_of_firstExponent_ne_zero
+  have _ := @Label.AreSmallOld.IsSecondSource.unit_inner_eq_zero
+  have _ := @Label.AreSmallOld.IsSecondSource.centre_mem_treatedRegion
+  have _ := @Label.AreSmallOld.IsThirdSourceSupport.unit_inner_eq_zero
+  have _ := @Label.AreSmallOld.IsThirdSourceSupport.centre_mem_treatedRegion
+  -- lem:kept-anchors(i): 𝔑(x) ≤ n'_𝔄(x) + K_𝒵 e^{-½δ'd(x, 𝒵)}, with the decay of the three fields
+  -- in the settings of the links.
+  have _ := @Label.AreSmallOld.unitDecaysFrom_firstSetting
+  have _ := @Label.AreSmallOld.unitDecaysFrom_secondSetting
+  have _ := @Label.AreSmallOld.unitDecaysFrom_thirdSetting
+  have _ := @Label.AreSmallOld.chainSource_le_moveSource_add
+  -- lem:anchor-reaction, the first statement, from the two parts of lem:kept-anchors and the
+  -- profile of the layers (lem:move-sources(i)).
+  have _ := @DomainSeq.exp_mul_le_of_profile
+  have _ := @Label.AreSmallOld.nearChainSource_le_of_anchorMove
+  have _ := @Label.AreSmallOld.anchorBound_of_anchorMove
+  -- lem:anchor-reaction, the statement about the frame of the plain chain, with its sources.
+  have _ := @Label.AreSmallOld.anchorBound_plainGauge_of_anchorMove
+  -- lem:anchor-reaction, the last statement, and eq:anchor-reaction-room for small couplings.
+  have _ := @Label.AreSmallOld.anchorBound_of_anchorMove_of_room
+  have _ := @AdmissibleConstants.eventually_anchorReactionRoom
+  -- prop:chain-excess, the bounds eq:chain-excess: W₁ = e^{ia₀𝔡}𝐔 with N(𝔡; x) ≤ C₂₉ 𝔫₁(x), and
+  -- the plaquettes of W₁ against those of 𝐔.
+  have _ := @Label.AreSmallOld.chain_excess
+  -- The field of a link as the logarithm of its product (lem:chain-link, lem:product), a condition
+  -- of the next two statements.
+  have _ := @LocalisedSetting.isLogMove_movedForm
+  -- eq:link-field-holder for the three links, and S_i ≤ C𝔑 with the moduli of the first
+  -- differences (the proof of prop:chain-excess, "The sources of the links").
+  have _ := @Label.AreSmallOld.chain_linkSource_le
+  -- eq:chain-entry: J(W₁) = J(W₀) + D^*_U K₁ + p₁ with the bounds eq:entry-bounds by C₂₉ 𝔫₁(x).
+  have _ := @Label.AreSmallOld.chain_entry
+  -- def:chain-pair, def:chain-entries: the links at a pair, with the two configurations of
+  -- prop:first-configuration and prop:second-configuration, form a chain with every third link.
+  have _ := @MinimiserConstants.exists_isBasedLinkChain
+  -- prop:third-configuration, eq:third-smallness with no component in Y₁.
+  have _ := @Label.AreSmallOld.IsSecondConfig.isBasedLinkChain_of_componentsIn_eq_empty
+  have _ := @Label.AreSmallOld.thirdAverageRadius_pos
+  have _ := @Label.AreSmallOld.IsSecondConfig.isFrame_thirdConfig_of_componentsIn_eq_empty
+  -- def:plain-chain, eq:link: the frames of the three plain minimisers.
+  have _ := @Label.AreSmallOld.IsLinkChain.isFrame_plainFirst
+  have _ := @Label.AreSmallOld.IsLinkChain.isFrame_plainSecond
+  have _ := @Label.AreSmallOld.IsLinkChain.isFrame_plainThird_of_componentsIn_eq_empty
+  have _ := @Label.AreSmallOld.IsPlainChainOf.agreeOnInner
+  -- prop:third-configuration (i)–(iii), eq:third-objects and eq:third-smallness.
+  have _ := @Label.AreSmallOld.isThirdSourceSupport_thirdData
+  have _ := @Label.AreSmallOld.IsStageFrameBounds.unitNorm_thirdInner_le
+  have _ := @Label.AreSmallOld.unitNorm_add_unitHolder_thirdInner_stage_le
+  have _ := @Label.AreSmallOld.unitNorm_add_unitHolder_thirdInner_surface_le
+  have _ := @Label.AreSmallOld.norm_thirdExponent_box_le
+  have _ := @Label.AreSmallOld.thirdTransform_factor
+  have _ := @Label.AreSmallOld.norm_thirdError_le
+  have _ := @Label.AreSmallOld.isLinkArgument_thirdData
+  have _ := @Label.AreSmallOld.isStageFrameBounds_zero
   trivial
 
 end CoreLean.WilsonLoop
