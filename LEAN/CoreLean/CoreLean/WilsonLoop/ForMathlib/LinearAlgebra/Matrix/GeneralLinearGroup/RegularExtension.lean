@@ -26,6 +26,7 @@ only.  For `𝕜 = ℂ` the closure is the complexification of `H` and the exten
 * `Matrix.GeneralLinearGroup.regularExtension_of_mem`: the extension restricts to `ρ`.
 * `Matrix.GeneralLinearGroup.exists_mem_regularFunctions_regularExtension_eq`: its matrix
   coefficients are regular functions.
+* `Matrix.GeneralLinearGroup.eq_regularExtension`: these two properties determine the extension.
 * `Matrix.GeneralLinearGroup.analyticAt_comp_of_mem_regularFunctions`: a regular function is
   analytic along a family `g` for which `g` and `g⁻¹` have analytic entries.
 
@@ -258,7 +259,7 @@ theorem exists_regularExtension :
 /-- **The extension of a continuous representation of a compact group `H` of unitary matrices to
 the Zariski closure of `H`**: the homomorphism with regular matrix coefficients
 (`exists_mem_regularFunctions_regularExtension_eq`) which restricts to the representation
-(`regularExtension_of_mem`).  These two properties determine it (`eq_of_mem_zariskiClosure`). -/
+(`regularExtension_of_mem`).  These two properties determine it (`eq_regularExtension`). -/
 noncomputable def regularExtension : zariskiClosure H →* Matrix m m 𝕜 :=
   (exists_regularExtension hH hρ).choose
 
@@ -272,6 +273,19 @@ theorem exists_mem_regularFunctions_regularExtension_eq (i j : m) :
 theorem regularExtension_of_mem (h : H) :
     regularExtension hH hρ ⟨h, le_zariskiClosure H h.2⟩ = ρ h :=
   (exists_regularExtension hH hρ).choose_spec.2 h
+
+/-- **The extension is unique**: a homomorphism of the Zariski closure with regular matrix
+coefficients which restricts to `ρ` is the extension of `ρ`. -/
+theorem eq_regularExtension {ρ' : zariskiClosure H →* Matrix m m 𝕜}
+    (hreg : ∀ i j, ∃ f ∈ regularFunctions n 𝕜, ∀ g, ρ' g i j = f g)
+    (hres : ∀ h : H, ρ' ⟨h, le_zariskiClosure H h.2⟩ = ρ h) : ρ' = regularExtension hH hρ := by
+  ext g i j
+  obtain ⟨f, hf, hfe⟩ := hreg i j
+  obtain ⟨f', hf', hfe'⟩ := exists_mem_regularFunctions_regularExtension_eq hH hρ i j
+  rw [hfe, hfe']
+  refine eq_of_mem_zariskiClosure hf hf' (fun h hh ↦ ?_) g.2
+  have := congrFun₂ ((hres ⟨h, hh⟩).trans (regularExtension_of_mem hH hρ ⟨h, hh⟩).symm) i j
+  rwa [hfe, hfe'] at this
 
 end Extension
 

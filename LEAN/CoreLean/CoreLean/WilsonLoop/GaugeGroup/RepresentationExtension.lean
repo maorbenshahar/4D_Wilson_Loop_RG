@@ -3,6 +3,7 @@ module
 public import CoreLean.RealPoints
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.GeneralLinearGroup.RegularExtension
 public import CoreLean.WilsonLoop.GaugeGroup.ComplexRepresentation
+public import CoreLean.WilsonLoop.GaugeGroup.ExpAnalytic
 public import CoreLean.WilsonLoop.GaugeGroup.ZariskiClosure
 
 /-!
@@ -60,6 +61,7 @@ theorem exists_mem_regularFunctions_extension_eq (i j : Fin d) :
   exists_mem_regularFunctions_regularExtension_eq G.unitary π.continuous_toMatrix i j
 
 /-- The extension is `π` on `G`. -/
+@[simp]
 theorem extension_of_mem (g : G.carrier) :
     π.extension ⟨g, le_zariskiClosure _ g.2⟩ = π g :=
   regularExtension_of_mem G.unitary π.continuous_toMatrix g
@@ -79,11 +81,9 @@ theorem extension_expU (hG : G.LieInput) {X : Mat} (hX : X ∈ G.lieC)
   have hentry {F : ℂ → Mat} {z : ℂ} (hF : AnalyticAt ℂ F z) (k l : Fin N) :
       AnalyticAt ℂ (fun z ↦ F z k l) z :=
     ((Matrix.entryLinearMap ℂ ℂ k l).toContinuousLinearMap.analyticAt _).comp hF
-  have h1 : AnalyticOnNhd ℂ (fun z : ℂ ↦ f (expU (I • (A + z • B)))) Set.univ := fun z _ ↦ by
-    refine analyticAt_comp_of_mem_regularFunctions (hentry ?_) (hentry ?_) hf
-    · exact (NormedSpace.exp_analytic _).comp ((hline z).const_smul (c := I))
-    · simp only [expU_inv]
-      exact (NormedSpace.exp_analytic _).comp ((hline z).const_smul (c := I)).neg
+  have h1 : AnalyticOnNhd ℂ (fun z : ℂ ↦ f (expU (I • (A + z • B)))) Set.univ := fun z _ ↦
+    analyticAt_comp_of_mem_regularFunctions (hentry (analyticAt_expU_I_smul (hline z)))
+      (hentry (analyticAt_expU_I_smul_inv (hline z))) hf
   have h2 : AnalyticOnNhd ℂ (fun z : ℂ ↦ π.complexExp hG (A + z • B) i j) Set.univ := fun z _ ↦
     ((Matrix.entryLinearMap ℂ ℂ i j).toContinuousLinearMap.analyticAt _).comp
       ((π.analyticAt_complexExp hG _).comp (hline z))
@@ -106,11 +106,13 @@ theorem extension_expU (hG : G.LieInput) {X : Mat} (hX : X ∈ G.lieC)
 def complexified : G.complexified →* Matrix (Fin d) (Fin d) ℂ :=
   π.extension.comp (Subgroup.inclusion G.complexified_le_zariskiClosure)
 
+/-- `π` on `G^c` is the restriction of its extension to the Zariski closure of `G`. -/
 theorem complexified_apply (g : G.complexified) :
     π.complexified g = π.extension ⟨g, G.complexified_le_zariskiClosure g.2⟩ :=
   rfl
 
 /-- The extension is `π` at the elements of `G ∩ G^c`. -/
+@[simp]
 theorem complexified_of_mem {g : (Matrix (Fin N) (Fin N) ℂ)ˣ} (hg : g ∈ G.carrier)
     (hg' : g ∈ G.complexified) : π.complexified ⟨g, hg'⟩ = π ⟨g, hg⟩ :=
   π.extension_of_mem ⟨g, hg⟩
