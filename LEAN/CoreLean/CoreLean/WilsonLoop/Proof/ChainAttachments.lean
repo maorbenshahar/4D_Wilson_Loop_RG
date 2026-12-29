@@ -844,6 +844,27 @@ theorem chainAttachments : True := by
   -- Core prop:third-configuration, the two zero sources and frame without components.
   have _ := @Label.AreSmallOld.third_data_empty
   have _ := @Label.AreSmallOld.IsSecondConfig.third_configuration_empty
+  -- lem:link-product, including the principal logarithm on the bonds read by a gradient.
+  have _ := @linkProductRadius_pos
+  have _ := @isLinkFactorAt_linkProductForm
+  have _ := @expU_linkProductForm
+  -- prop:third-pair-base, the interior collar and the extra boundary sites.
+  have _ := @ThroughFormation.Geometry.mem_Y₁_of_dinf_le_unit_add_two
+  have _ := @exists_unitNorm_pos_of_boundary
+  -- Core prop:membership-through, the factors and the product since the last reset.
+  have _ := @Label.AreSmallOld.IsLinkChain.linkFactor
+  have _ := @Label.IsThirdPairOperation.exists_reset_linkFactor
+  have _ := @localLinkStep_restrict
+  have _ := @Label.IsThirdPairOperation.localLinkStep
+  have _ := @ThroughFormation.Geometry.mem_after_reset
+  have _ := @ThroughFormation.Geometry.ThroughLayers.root_linkFactor.{0}
+  have _ := @ThroughFormation.Geometry.nonempty_productAt.{0}
+  -- Core prop:membership-through, the three restrictions of the third frame.
+  have _ := @ThroughFormation.Geometry.frame_of_productAt
+  -- Core prop:third-pair-base, the error at the centres in terms of the operation source.
+  have _ := @Label.AreSmallOld.IsSecondConfig.third_fluctuation_le
+  have _ := @one_le_thirdGaugeConst
+  have _ := @Label.AreSmallOld.exists_thirdGaugeBound
   trivial
 
 end CoreLean.WilsonLoop

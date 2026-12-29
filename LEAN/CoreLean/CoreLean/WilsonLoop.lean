@@ -1704,6 +1704,8 @@ public import CoreLean.WilsonLoop.Core.LinkFamilyChainLink
 public import CoreLean.WilsonLoop.Core.LinkFamilyFrameBase
 public import CoreLean.WilsonLoop.Core.LinkFieldModulus
 public import CoreLean.WilsonLoop.Core.LinkProduct
+public import CoreLean.WilsonLoop.Core.LinkProductBounds
+public import CoreLean.WilsonLoop.Core.LinkProductTwo
 public import CoreLean.WilsonLoop.Core.LinkRealAverages
 public import CoreLean.WilsonLoop.Core.LinkRestriction
 public import CoreLean.WilsonLoop.Core.LinkSource
@@ -1823,6 +1825,11 @@ public import CoreLean.WilsonLoop.Core.MembershipMovesPartSources
 public import CoreLean.WilsonLoop.Core.MembershipMovesRoom
 public import CoreLean.WilsonLoop.Core.MembershipMovesUniform
 public import CoreLean.WilsonLoop.Core.MembershipThrough
+public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsCollar
+public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsFactors
+public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsFrame
+public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsGauge
+public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsProduct
 public import CoreLean.WilsonLoop.Core.MembershipThroughGeometry
 public import CoreLean.WilsonLoop.Core.MembershipThroughLinks
 public import CoreLean.WilsonLoop.Core.MembershipThroughRegular
