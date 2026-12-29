@@ -1345,6 +1345,9 @@ theorem chainAttachments : True := by
   have _ := @StageFrameCharges.rows_of_parent
   -- Core lem:stage-frame (i), the family below the last link.
   have _ := @StageFrameCharges.run_of_box
+  -- Core lem:stage-frame (b), the free field and the gauges on and across the box.
+  have _ := @Label.IsBoxPairCentreAt.stageBox_free
+  have _ := @Label.AreSmallOld.exists_stageBox_comparison
   trivial
 
 end CoreLean.WilsonLoop

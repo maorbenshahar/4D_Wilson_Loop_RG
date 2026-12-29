@@ -679,6 +679,7 @@ public import CoreLean.WilsonLoop.Core.StageFrameFamilyNumbers
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyBox
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyRows
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyInduction
+public import CoreLean.WilsonLoop.Core.StageFrameBoxComparison
 
 /-!
 # The modules cited in the proof of the RG induction of [WL]
