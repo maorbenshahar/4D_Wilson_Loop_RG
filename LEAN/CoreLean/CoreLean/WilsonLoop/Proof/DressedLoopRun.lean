@@ -64,6 +64,10 @@ the insertions, the normalisation (the step factors of the construction, the sca
   leading words of the loops (`Ensemble.prod_ntrL_toHom_hol_eq_observable`).
 * `ConstructionConstants.zpow_γsharp_le_stoppingCouplingInvSq_tube`: `γ_q ≤ γ_♯(c)` for the tube
   of a target at every level `q ≥ q_♯(c, ḡ)`.
+* `Tube.stoppingCouplingInvSq_eq_lower`: `γ_q⁻² = ℓ_{j_q}`, the lower end of the window `j_q`.
+* `Tube.IsHistory.stoppingCouplingInvSq_le`,
+  `Tube.IsHistory.coupling_le_of_zpow_le_stoppingCouplingInvSq`: the couplings of a history down
+  to the stopping step are at most `γ_q`.
 * `ParameterConstants.TubeSetting.runBounds_nonneg`: the bounds of the run are nonnegative at the
   steps `n ≤ k`.
 * `ParameterConstants.TubeSetting.isDressedAt_zero`, `isEnsembleDressedAt_zero`: **the ensemble is
@@ -364,6 +368,28 @@ stopping index `j_q`.  The couplings `g_k`, `k ≤ K'`, of the histories of the 
 bounds on `γ_q` (`sec:results`). -/
 def Tube.stoppingCouplingInvSq {𝔠 : TubeClass} (T : Tube 𝔠) (jq : ℕ) : ℝ :=
   T.gbar ^ (-2 : ℤ) + T.b * jq - T.CW
+
+/-- **`γ_q⁻²` is the lower end of the window `j_q` steps below the unit scale**: `γ_q⁻² = ℓ_{j_q}`
+([WL] `eq:stopping-coupling`, `eq:tube-couplings`). -/
+theorem Tube.stoppingCouplingInvSq_eq_lower {𝔠 : TubeClass} (T : Tube 𝔠) (jq : ℕ) :
+    T.stoppingCouplingInvSq jq = T.lower jq :=
+  rfl
+
+/-- **The couplings of a history down to the stopping step are at most `γ_q`** ([WL], after
+`eq:stopping-coupling`): `γ_q⁻² ≤ x_n` for the inverse squares `x_n` of a history at the steps
+`n ≤ K - j_q`, since `x_n ≥ ℓ_{K-n} ≥ ℓ_{j_q}`. -/
+theorem Tube.IsHistory.stoppingCouplingInvSq_le {𝔠 : TubeClass} {T : Tube 𝔠} {K k : ℕ}
+    {x : ℕ → ℝ} (h : T.IsHistory K k x) {n jq : ℕ} (hn : n ≤ k) (hnK : n + jq ≤ K) :
+    T.stoppingCouplingInvSq jq ≤ x n :=
+  (T.stoppingCouplingInvSq_eq_lower jq).trans_le
+    ((T.lower_mono (by omega)).trans (h.lower_le n hn))
+
+/-- **The couplings of a history down to the stopping step are at most `γ`** if `γ_q ≤ γ`, in the
+form `γ⁻² ≤ γ_q⁻²`: `g_n = x_n^{-1/2} ≤ γ` at the steps `n ≤ K - j_q`. -/
+theorem Tube.IsHistory.coupling_le_of_zpow_le_stoppingCouplingInvSq {𝔠 : TubeClass} {T : Tube 𝔠}
+    {K k : ℕ} {x : ℕ → ℝ} (h : T.IsHistory K k x) {n jq : ℕ} (hn : n ≤ k) (hnK : n + jq ≤ K)
+    {γ : ℝ} (hγ : 0 < γ) (hγq : γ ^ (-2 : ℤ) ≤ T.stoppingCouplingInvSq jq) : (√(x n))⁻¹ ≤ γ :=
+  inv_sqrt_le_of_zpow_neg_two_le hγ (hγq.trans (h.stoppingCouplingInvSq_le hn hnK))
 
 namespace ConstructionConstants
 

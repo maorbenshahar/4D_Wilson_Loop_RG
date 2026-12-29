@@ -21,8 +21,11 @@ the constants `C` of the construction; their rates do not depend on `c_𝒞`
 
 * `ZeroCouplingSetting.WLConstruction.exists_one_le_div_M_mul_pow_sub`: a condition
   `r a_{K'}/M ≥ 1` holds below a bound `γ_♯` which depends on `r` alone.
+* `ZeroCouplingSetting.WLConstruction.coupling_mem_Ioc_of_le`: the couplings of the run of a
+  target are at most `γ_♯(c)` through the stopping step.
 * `ZeroCouplingSetting.WLConstruction.exists_attachedConditionAtStopping`: `eq:attached-condition`
-  through the stopping step below a bound `γ_♯(c_𝒞)` (not yet proved).
+  through the stopping step below a bound `γ_♯(c_𝒞)`, since `M R_n ≥ 1` and `τ̂²(g) → 0` as
+  `g → 0⁺`.
 * `ZeroCouplingSetting.exists_forallWLConstructionsBelow_isDressedAtStopping`,
   `ZeroCouplingSetting.forallWLConstructionsBelow_isDressedAtStopping`: every construction with
   small `γ_♯` and `γ` has dressed loops at the stopping step, with a constant `C_fam` of
@@ -63,6 +66,28 @@ class which are comparable have the same reserve `ν`. -/
 theorem ν_eq_of_le (h : c ≤ c') : c'.ν = c.ν := by
   rw [← h.toDressedLoopConstants_eq]
 
+/-- **The constant `C_□` of the local terms per cube does not depend on the amplitudes**:
+constants of the class which are comparable have the same `C_□`. -/
+theorem Cblock_eq_of_le (h : c ≤ c') : c'.Cblock = c.Cblock := by
+  rw [← h.toDressedLoopConstants_eq]
+
+/-- **The bound `C_lt τ̂²(g)` of the local terms grows with the constants** ([WL]
+`eq:scalar-bounds`, `def:dressed-loop`(v)), at couplings `g ≥ 0` with `1 + r(g) ≥ 0`. -/
+theorem Clt_mul_tauHatSq_le_of_le (h : c ≤ c') {g : ℝ} (hg : 0 ≤ g)
+    (hr : 0 ≤ 1 + cutoffRadius A₁ p₀ g) :
+    c.Clt * c.params.tauHatSq g ≤ c'.Clt * c'.params.tauHatSq g :=
+  mul_le_mul h.Clt_le (ClassParameterConstants.tauHatSq_le_tauHatSq h.params_le hg hr)
+    (c.params.tauHatSq_nonneg g) c'.Clt_nonneg
+
+variable (c) in
+/-- **The bound `C_lt τ̂²(g)` of the local terms tends to zero with the coupling** ([WL], the end
+of the proof of `lem:term-bound`), for a cutoff radius with `A₁, p₀ > 0`. -/
+theorem tendsto_Clt_mul_tauHatSq (hA₁ : 0 < A₁) (hp₀ : 0 < p₀) :
+    Tendsto (fun g ↦ c.Clt * c.params.tauHatSq g) (𝓝[>] 0) (𝓝 0) := by
+  have h := (c.params.tendsto_tauHatSq hA₁ hp₀).const_mul c.Clt
+  rw [mul_zero] at h
+  exact h
+
 end DressedRunConstants
 
 namespace ZeroCouplingSetting
@@ -90,6 +115,20 @@ theorem zpow_le_stoppingCouplingInvSq_of_le {γs : StoppingCouplingBound} (hγ :
   rw [zpow_neg, zpow_neg, zpow_ofNat, zpow_ofNat]
   gcongr
   exact hγ t
+
+/-- **The couplings of the run of a target are at most `γ_♯¹(t)` through the stopping step**
+([WL], after `eq:stopping-coupling`): for a construction whose bound `γ_♯` is at most `γ_♯¹`, at
+every level `q ≥ q_♯(t, ḡ)`, the couplings `g_n` of the history of the run of the target `(K, ḡ)`
+satisfy `0 < g_n ≤ γ_q ≤ γ_♯¹(t)` at the steps `n ≤ K - j_q`. -/
+theorem coupling_mem_Ioc_of_le {γs : StoppingCouplingBound} (hγ : w.γsharp ≤ γs) {t : ℝ}
+    (ht : 0 ≤ t) {mT q K : ℕ} (hK : w.rg.stoppingIndex gbar q ≤ K)
+    (hq : w.rg.constants.qsharp t gbar ≤ q) {n : ℕ} (hn : n ≤ K - w.rg.stoppingIndex gbar q) :
+    ((w.stoppingTubeSetting hg hle mT q K hK).parameterSystem (w.rg.invSq K gbar)).coupling n ∈
+      Set.Ioc 0 (γs t) :=
+  have h := isHistory_levelTubeSetting (w := w) (hg := hg) (hle := hle) (mT := mT)
+    (show K - w.rg.stoppingIndex gbar q + w.rg.stoppingIndex gbar q ≤ K by omega)
+  ⟨h.coupling_pos hn, h.coupling_le_of_zpow_le_stoppingCouplingInvSq hn (by omega)
+    (γs.pos ht) (w.zpow_le_stoppingCouplingInvSq_of_le hg hle hγ ht hK hq)⟩
 
 /-- **`r a_{K'}/M ≥ 1` below a bound `γ_♯`** ([WL], proof of `lem:cross-total`: "for `γ_q` small,
 because `d_× ≥ a_{K'} ≥ L³ M R_{K'}` and `R_{K'} ≥ (log γ_q⁻²)²`"): for every rate `r > 0` there
@@ -136,7 +175,29 @@ theorem exists_attachedConditionAtStopping {Λ A₁ p₀ : ℝ} (hA₁ : 0 < A�
     (c : ℝ → DressedRunConstants Λ A₁ p₀) (hmono : MonotoneOn c (Set.Ici 0)) :
     ∃ γs : StoppingCouplingBound, ∀ w : P.WLConstruction T, w.γsharp ≤ γs →
       w.AttachedConditionAtStopping c := by
-  sorry
+  -- below `γ_♯(t)`, `C_□ C_lt(t) τ̂²_t(g) ≤ 1`; the condition weakens as `t` decreases
+  have hanti (t t' : ℝ) (ht : 0 ≤ t) (htt' : t ≤ t') (g : ℝ) (hg : 0 < g) (hg1 : g ≤ 1)
+      (h : (c t').Cblock * ((c t').Clt * (c t').params.tauHatSq g) ≤ 1) :
+      (c t).Cblock * ((c t).Clt * (c t).params.tauHatSq g) ≤ 1 := by
+    have hcc' : c t ≤ c t' := hmono ht (ht.trans htt') htt'
+    have hr : 0 ≤ 1 + cutoffRadius A₁ p₀ g := by
+      linarith [cutoffRadius_nonneg p₀ hA₁.le (abs_le.2 ⟨by linarith, hg1⟩)]
+    rw [DressedRunConstants.Cblock_eq_of_le hcc'] at h
+    exact (mul_le_mul_of_nonneg_left (DressedRunConstants.Clt_mul_tauHatSq_le_of_le hcc' hg.le hr)
+      (c t).Cblock_nonneg).trans h
+  have hev (t : ℝ) : ∀ᶠ g in 𝓝[>] 0,
+      g ≤ 1 ∧ (c t).Cblock * ((c t).Clt * (c t).params.tauHatSq g) ≤ 1 := by
+    have h := ((c t).tendsto_Clt_mul_tauHatSq hA₁ hp₀).const_mul (c t).Cblock
+    rw [mul_zero] at h
+    filter_upwards [Ioo_mem_nhdsGT zero_lt_one, h.eventually_le_const zero_lt_one] with g hg h1
+    exact ⟨hg.2.le, h1⟩
+  obtain ⟨γs, hγs⟩ := StoppingCouplingBound.exists_forall_of_eventually_nhdsGT
+    (p := fun t g ↦ g ≤ 1 ∧ (c t).Cblock * ((c t).Clt * (c t).params.tauHatSq g) ≤ 1)
+    (fun t t' ht htt' g hg h ↦ ⟨h.1, hanti t t' ht htt' g hg h.1 h.2⟩) fun t _ ↦ hev t
+  refine ⟨γs, fun w hw {gbar} hg hle {mT q K} hK {t} ht hq ↦ ?_⟩
+  refine DressedLoopConstants.attachedCondition_of_le_one _ le_rfl fun n hn ↦ ?_
+  obtain ⟨hn0, hnγ⟩ := w.coupling_mem_Ioc_of_le hg hle hw ht hK.le hq hn
+  exact (hγs t ht _ hn0 hnγ).2
 
 end WLConstruction
 

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.CubeSystemNumbers
 public import CoreLean.WilsonLoop.Core.Label
 public import CoreLean.WilsonLoop.Proof.ComparisonRegion
 
@@ -23,7 +24,8 @@ made at the step (`eq:production-clause`, `eq:species-production`).
 * `CoreLean.WilsonLoop.DressedLoopConstants`: the constants of the clauses (the reserve `ν`, the
   rates `c_att`, `c'_*`), with the rate `η_w` of the tail weights.
 * `CoreLean.WilsonLoop.DressedLoopConstants.AttachedCondition`: the condition
-  `eq:attached-condition` on the cost of the local terms per cube.
+  `eq:attached-condition` on the cost of the local terms per cube, which
+  `DressedLoopConstants.attachedCondition_of_le_one` derives from `C_□ C_lt τ̂_n² ≤ 1`.
 * `CoreLean.WilsonLoop.DressedLoopBounds`: the numbers of the bounds at a step.
 * `CoreLean.WilsonLoop.insertionBound`: the right side of `eq:insertion-bound`.
 * `CoreLean.WilsonLoop.ordinaryInsertionBound`: the right side of `eq:insertion-bound` with the
@@ -151,6 +153,21 @@ of the step `n` cost at most `w` times the history volume of a cube of side `M R
 `C_□ M R_n C_lt τ̂_n² ≤ w L⁴ (M R_n)⁴` (`C_□ = c.Cblock`).  [WL] has `w = 1`. -/
 def AttachedCondition (C : CubeSystem) (τ : ℕ → ℝ) (w : ℝ) (k : ℕ) : Prop :=
   ∀ n ≤ k, c.Cblock * (C.M * C.R n) * τ n ≤ w * (C.L ^ 4 * (C.M * C.R n) ^ 4)
+
+/-- **[WL] `eq:attached-condition` from `C_□ C_lt τ̂_n² ≤ 1`** (the end of the proof of
+`lem:term-bound`): since `M R_n ≥ 1` and `L ≥ 1`, `C_□ M R_n τ_n ≤ M R_n ≤ L⁴ (M R_n)⁴`, so the
+condition holds with every factor `w ≥ 1` as soon as `C_□ τ_n ≤ 1` at the steps `n ≤ k`. -/
+theorem attachedCondition_of_le_one {C : CubeSystem} {τ : ℕ → ℝ} {w : ℝ} {k : ℕ} (hw : 1 ≤ w)
+    (h : ∀ n ≤ k, c.Cblock * τ n ≤ 1) : c.AttachedCondition C τ w k := by
+  intro n hn
+  have hMR := C.one_le_cast_M_mul_R n
+  have hL : (1 : ℝ) ≤ (C.L : ℝ) ^ 4 := one_le_pow₀ (by exact_mod_cast C.L_pos)
+  calc c.Cblock * (C.M * C.R n) * τ n = (C.M * C.R n) * (c.Cblock * τ n) := by ring
+    _ ≤ (C.M * C.R n) * 1 := mul_le_mul_of_nonneg_left (h n hn) (by positivity)
+    _ ≤ 1 * (1 * (C.M * C.R n) ^ 4) := by
+        rw [mul_one, one_mul, one_mul]
+        exact le_self_pow₀ hMR (by norm_num)
+    _ ≤ w * (C.L ^ 4 * (C.M * C.R n) ^ 4) := by gcongr
 
 end DressedLoopConstants
 
