@@ -21,9 +21,14 @@ traversals of the step, and the bounds `A^×_j` of `eq:cross-bound`.
 ## Main definitions
 
 * `loopTraversals`: the traversals of a step of a family of loops, a finite set.
+* `DressedLoopForm.regularWeight`: the weights `e^{θ(W)} ‖Y_W‖` of the regular groups (those which
+  are not attached), and `0` off them.
 
 ## Main statements
 
+* `DressedLoopForm.IsDressed.summable_and_tsum_regular_le_add_of_not_isCross_le`: a bound of the
+  regular groups which are not cross groups gives one of all the regular groups, adding the cross
+  species.
 * `DressedLoopForm.IsDressed.summable_and_tsum_regular_le`: on every term of the class, the
   regular groups satisfy `Σ_W e^{θ(W)} ‖Y_W‖ ≤ Σ_𝔫 (eq:insertion-bound at 𝔫) +
   Σ_{j ≤ k} 2^{k-j+1} A^×_j`, the sum converging (the factors `2^{k-j+1}` are the growth factors
@@ -129,6 +134,27 @@ namespace DressedLoopForm
 variable {F : DressedLoopForm t γ (d := d)} {c : DressedLoopConstants Λ} {b : DressedLoopBounds}
   {a : ℂ} {hG : G.LieInput}
 
+omit [Fintype κ] in
+variable (F a hG) in
+/-- **The weights of the regular groups** `e^{θ(W)} ‖Y_W‖` at the field `x`, on the groups of the
+term which are not attached, and `0` off them. -/
+def regularWeight (x : t.Field) (W : TermGroup C γ t.label.ord_le) : ℝ :=
+  {W | W ∈ F.groups ∧ W ∉ F.attached}.indicator
+    (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG x W‖) W
+
+omit [Fintype κ] in
+theorem regularWeight_nonneg (x : t.Field) (W : TermGroup C γ t.label.ord_le) :
+    0 ≤ F.regularWeight a hG x W :=
+  Set.indicator_nonneg (fun _ _ ↦ mul_nonneg (Real.exp_pos _).le (norm_nonneg _)) W
+
+omit [Fintype κ] in
+/-- **Without attached groups every group is regular**. -/
+theorem regularWeight_of_attached_eq_empty (h : F.attached = ∅) (x : t.Field) :
+    F.regularWeight a hG x =
+      F.groups.indicator fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG x W‖ := by
+  ext W
+  simp [regularWeight, h]
+
 namespace IsDressed
 
 /-! ### The regular groups -/
@@ -151,20 +177,20 @@ theorem summable_and_tsum_not_isCross_le (h : F.IsDressed π c b a hG) {y : t.Fi
   obtain ⟨𝔫, h𝔫⟩ := W.2.traversalsAt_nonempty (C.L ^ k)
   exact ⟨𝔫, W.2.traversalsAt_subset_loopTraversals _ h𝔫, hW.1, .inl hW.2, h𝔫⟩
 
-/-- **The regular groups** ([WL], the proof of `lem:term-bound`): on every term of the class, at a
-field of its support, the sum of `e^{θ(W)} ‖Y_W‖` over the groups which are not attached converges
-and is at most the sum of the weighted insertions `ν^{(k)}_𝔫` at the traversals of the step plus
-the sum over the groups of the cross species. -/
-theorem summable_and_tsum_regular_le_add (h : F.IsDressed π c b a hG) {y : t.Field}
-    (hy : t.integrand y ≠ 0) :
-    Summable ({W | W ∈ F.groups ∧ W ∉ F.attached}.indicator fun W ↦
-        Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) ∧
-      ∑' W, {W | W ∈ F.groups ∧ W ∉ F.attached}.indicator
-        (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) W ≤
-          ∑ 𝔫 ∈ loopTraversals γ (C.L ^ k), F.insertionWeight a hG y 𝔫 +
-            ∑' W, {W | F.IsCrossSpecies W}.indicator
+/-- **The regular groups from a bound of those which are not cross groups**: on every term of the
+class, at a field of its support, if the sum of `e^{θ(W)} ‖Y_W‖` over the regular groups which are
+not cross groups converges to at most `R`, then the sum over the groups which are not attached
+converges and is at most `R` plus the sum over the groups of the cross species. -/
+theorem summable_and_tsum_regular_le_add_of_not_isCross_le (h : F.IsDressed π c b a hG)
+    {y : t.Field} (hy : t.integrand y ≠ 0) {R : ℝ}
+    (hs : Summable ({W | W ∈ F.groups ∧ W ∉ F.attached ∧ ¬W.2.IsCross}.indicator fun W ↦
+        Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖))
+    (hR : ∑' W, {W | W ∈ F.groups ∧ W ∉ F.attached ∧ ¬W.2.IsCross}.indicator
+        (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) W ≤ R) :
+    Summable (F.regularWeight a hG y) ∧
+      ∑' W, F.regularWeight a hG y W ≤
+          R + ∑' W, {W | F.IsCrossSpecies W}.indicator
               (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) W := by
-  have h₁ := h.summable_and_tsum_not_isCross_le hy
   have h₂ := (h.summable_and_tsum_cross_le hy).1
   have := summable_and_tsum_indicator_le_sum_indicator (s := (univ : Finset Bool))
     (A := {W | W ∈ F.groups ∧ W ∉ F.attached})
@@ -176,10 +202,24 @@ theorem summable_and_tsum_regular_le_add (h : F.IsDressed π c b a hG) {y : t.Fi
       by_cases hc : W.2.IsCross
       · exact ⟨false, mem_univ _, hW.1, hW.2, hc⟩
       · exact ⟨true, mem_univ _, hW.1, hW.2, hc⟩)
-    (fun i _ ↦ by cases i; exacts [h₂, h₁.1])
+    (fun i _ ↦ by cases i; exacts [h₂, hs])
   refine ⟨this.1, this.2.trans ?_⟩
   rw [Fintype.sum_bool]
-  exact add_le_add_left h₁.2 _
+  exact add_le_add_left hR _
+
+/-- **The regular groups** ([WL], the proof of `lem:term-bound`): on every term of the class, at a
+field of its support, the sum of `e^{θ(W)} ‖Y_W‖` over the groups which are not attached converges
+and is at most the sum of the weighted insertions `ν^{(k)}_𝔫` at the traversals of the step plus
+the sum over the groups of the cross species. -/
+theorem summable_and_tsum_regular_le_add (h : F.IsDressed π c b a hG) {y : t.Field}
+    (hy : t.integrand y ≠ 0) :
+    Summable (F.regularWeight a hG y) ∧
+      ∑' W, F.regularWeight a hG y W ≤
+          ∑ 𝔫 ∈ loopTraversals γ (C.L ^ k), F.insertionWeight a hG y 𝔫 +
+            ∑' W, {W | F.IsCrossSpecies W}.indicator
+              (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) W :=
+  h.summable_and_tsum_regular_le_add_of_not_isCross_le hy (h.summable_and_tsum_not_isCross_le hy).1
+    (h.summable_and_tsum_not_isCross_le hy).2
 
 /-- **The regular groups** ([WL], the proof of `lem:term-bound`, with `eq:insertion-bound` and
 `eq:cross-bound`): on every term of the class, at a field of its support, the sum of
@@ -189,10 +229,8 @@ plus `Σ_{1 ≤ j ≤ k} 2^{k-j+1} A^×_j`, with the growth factors `b.crossGrow
 `2^{k-j+1}`. -/
 theorem summable_and_tsum_regular_le (h : F.IsDressed π c b a hG) {y : t.Field}
     (hy : t.integrand y ≠ 0) :
-    Summable ({W | W ∈ F.groups ∧ W ∉ F.attached}.indicator fun W ↦
-        Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) ∧
-      ∑' W, {W | W ∈ F.groups ∧ W ∉ F.attached}.indicator
-        (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) W ≤
+    Summable (F.regularWeight a hG y) ∧
+      ∑' W, F.regularWeight a hG y W ≤
           ∑ 𝔫 ∈ loopTraversals γ (C.L ^ k),
               insertionBound c b t.label γ (t.backgroundField y) 𝔫 +
             ∑ j ∈ Icc 1 k, b.crossGrowth j * b.crossBound j :=
@@ -213,10 +251,8 @@ theorem summable_and_tsum_groups_le_of_noLargeFields (h : F.IsDressed π c b a h
         ∑ 𝔫 ∈ loopTraversals γ (C.L ^ k),
             insertionBound c b t.label γ (t.backgroundField y) 𝔫 +
           ∑ j ∈ Icc 1 k, b.crossBound j := by
-  have e : {W | W ∈ F.groups ∧ W ∉ F.attached} = F.groups := by
-    simp [h.attached_eq_empty hZ]
   have h₁ := h.summable_and_tsum_regular_le_add hy
-  rw [e] at h₁
+  rw [regularWeight_of_attached_eq_empty (h.attached_eq_empty hZ)] at h₁
   exact ⟨h₁.1, h₁.2.trans (add_le_add (sum_le_sum fun 𝔫 _ ↦ h.insertionWeight_le y hy 𝔫)
     (h.summable_and_tsum_cross_le_of_noLargeFields hZ hy).2)⟩
 

@@ -360,6 +360,10 @@ theorem exists_eventually_hasHistoryMajorants_of_hasDensities (G : GaugeGroup N)
   have _ :=
     @ZeroCouplingSetting.WLConstruction.HasDensities.exists_isHistoryDensities_levelTubeSetting
   have _ := @ParameterConstants.TubeSetting.IsHistoryDensities.isConstructionDensity
+  have _ := @ZeroCouplingSetting.WLConstruction.flowCoeff_eq_add
+  have _ := @ParameterConstants.TubeSetting.IsHistoryDensities.historyCoeff_eq_couplingDefect
+  -- `thm:densities` applies with `b̄ = b' + C_W` (`prop:construction-admissible`).
+  have _ := @WLConstantConditions.A_add_δ_add_CW_le
   -- The values of the first family of regular terms at the backgrounds (Core `eq:theorem-two`).
   have _ := @exists_eventually_hasRegularValues
   -- The factors `𝔗(X)` of the components (Core `def:component-factor`).

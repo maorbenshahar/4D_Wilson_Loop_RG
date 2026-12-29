@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BaseSmooth
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
+public import CoreLean.WilsonLoop.Proof.StoppingAttachments
 
 /-!
 # Results on the Core which wait for the step that uses them
@@ -19,7 +20,8 @@ densities, `CoreLean.WilsonLoop.exists_isWLConstruction_hasDensities_of_window`
 
 The results on the chain at a pair and on the components are in a second list,
 `CoreLean.WilsonLoop.componentAttachments` (`Proof/ComponentAttachments.lean`), which this one
-cites.
+cites.  It also cites the proved results of [WL] at the stopping step which the current route
+does not use, `CoreLean.WilsonLoop.stoppingAttachments` (`Proof/StoppingAttachments.lean`).
 
 A result leaves the list when a cited result or a stated step uses it.  The theorem itself says
 nothing.
@@ -589,6 +591,8 @@ theorem coreAttachments : True := by
   have _ := @DomainSeq.linkMinimiser_zero
   -- the chain at a pair, the component integral and the real points of the pairs
   have _ := componentAttachments
+  -- the results of [WL] at the stopping step off the current route
+  have _ := stoppingAttachments
   trivial
 
 end CoreLean.WilsonLoop

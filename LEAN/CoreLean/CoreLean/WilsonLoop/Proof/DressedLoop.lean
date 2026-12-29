@@ -340,6 +340,12 @@ def IsFamily (𝔅 : Finset (TermGroup C γ t.label.ord_le)) : Prop :=
 theorem isFamily_empty : F.IsFamily ∅ :=
   ⟨by simp, isInsertionFamily_empty⟩
 
+/-- A subset of a family is a family. -/
+theorem IsFamily.mono {F : DressedLoopForm t γ (d := d)}
+    {𝔅 𝔅' : Finset (TermGroup C γ t.label.ord_le)} (h : F.IsFamily 𝔅) (h' : 𝔅' ⊆ 𝔅) :
+    F.IsFamily 𝔅' :=
+  ⟨(Finset.coe_subset.2 h').trans h.1, Set.Pairwise.mono (Finset.coe_subset.2 h') h.2⟩
+
 /-- The intervals of the members of a family are a family of arcs (`IsArcFamily`). -/
 theorem IsFamily.isArcFamily {F : DressedLoopForm t γ (d := d)}
     {𝔅 : Finset (TermGroup C γ t.label.ord_le)} (h : F.IsFamily 𝔅) :

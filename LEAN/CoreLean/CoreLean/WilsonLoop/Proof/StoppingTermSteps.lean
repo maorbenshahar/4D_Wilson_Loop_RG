@@ -142,7 +142,7 @@ theorem exists_eventually_hasStoppingTermBounds_of_hasDensities (G : GaugeGroup 
   -- that of the terms with large fields.
   have := hsimple.neZero
   refine ((eventually_hasTrivialTermBounds_of_hasDensities G hsimple Λstar L hΛ hOdd hL).and
-    (exists_eventually_hasLargeFieldTermBounds_of_hasDensities G hsimple Λstar L hΛ hOdd hL)).mono
+    (exists_eventually_hasLargeFieldTermBounds_of_hasDensities G hsimple Λstar L hΛ hL)).mono
       ?_
   rintro P T C eMc O Hc K - ⟨h, Cw, hCw, hLF⟩
   exact ⟨Cw, hCw, (h.and hLF).mono fun w _ hw ↦
