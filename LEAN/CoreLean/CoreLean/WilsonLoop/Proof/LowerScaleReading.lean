@@ -468,17 +468,18 @@ theorem of_identity (ht : 0 < t) (h₀ : 0 ≤ α₀) (h₁ : 0 ≤ α₁)
     · exact Or.inl (identity_base ht hU hJ)
     · exact hl _ _
 
--- At order two the scale j = 1 is present and there is no coordinate
--- hypothesis. This gives a singleton witness for arbitrary derived sets.
-example {ℓ₂ : Label C 2} {Δ₂ : (C.pi 2 ℓ₂.ord_le).Idx} (p : P)
+/-- **The pairs of the lower scales exist at order two**, for arbitrary derived sets: the trivial
+datum at the scale `j = 1`. -/
+theorem lowerScalePairs_singleton_two {ℓ₂ : Label C 2} {Δ₂ : (C.pi 2 ℓ₂.ord_le).Idx} (p : P)
     (ht : 0 < t) (h₀ : 0 ≤ α₀) (h₁ : 0 ≤ α₁) :
     T.LowerScalePairs ℓ₂ hG (fun _ ↦ {⟨1, 0, 0, p, 1, 0⟩}) Δ₂ Pp S R 𝓚 α₀ α₁ t β' cδ := by
   apply of_identity ht h₀ h₁ rfl rfl
   intro j hj hj₁ hjn i hi hji
   omega
 
--- Case (c) is also available at the identity, in every layer.
-example (hU : A.config = 1) (hr : 0 ≤ r) :
+omit [NeZero N] in
+/-- **The moved coupling can be read at the trivial field**, in every layer. -/
+theorem isMovedCouplingRead_of_config_eq_one (hU : A.config = 1) (hr : 0 ≤ r) :
     A.IsMovedCouplingRead (C := C) hG Q j i β r β' := by
   refine ⟨0, ⟨le_rfl, by norm_num⟩, by norm_num, 1, 0, fun _ _ ↦ G.carrier.one_mem, ?_,
     ?_, IsFieldOfSize.zero hr⟩

@@ -64,7 +64,9 @@ def UsesProductLogOff (𝔖 : LocalisedSetting he R he' R') (χ : Site S.size �
       (movedForm (S.spacing 0) (scaleForm (fun z ↦ (χ z : ℂ)) J.outer) J.inner)
       J.fluctuation b.1 b.2
 
-example : 𝔖.UsesProductLogOff χ J (movedForm (S.spacing 0)
+/-- The logarithm of the product is the logarithm of the product at the other bonds (Core,
+`lem:chain-link`, `lem:product`). -/
+theorem usesProductLogOff_movedForm : 𝔖.UsesProductLogOff χ J (movedForm (S.spacing 0)
     (movedForm (S.spacing 0) (scaleForm (fun z ↦ (χ z : ℂ)) J.outer) J.inner) J.fluctuation) :=
   fun _ _ _ _ _ _ ↦ rfl
 

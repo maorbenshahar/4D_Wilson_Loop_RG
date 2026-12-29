@@ -230,8 +230,10 @@ theorem ThirdFormEstimates.form (H : ThirdFormEstimates h𝒳 hL 𝔫 ν Y₁ Z 
   rw [hzero]
   exact add_nonneg (D.late_nonneg.1 y) (mul_nonneg ha₀ hr)
 
--- The field tests also apply to the plain chain in `prop:third-configuration`.
-example (D : stages) (h : Λ₁.argument.inner = 0) (hχ : T.χ = 0) :
+/-- **The estimates of the form of the third link hold for a vanishing form `𝒜°`** (Core,
+`prop:third-configuration`), as in the plain chain. -/
+theorem ThirdFormEstimates.of_inner_eq_zero (D : stages) (h : Λ₁.argument.inner = 0)
+    (hχ : T.χ = 0) :
     ThirdFormEstimates h𝒳 hL 𝔫 ν Y₁ Z Λ₁ T p ϑ 0 := by
   constructor
   · intro y _ _

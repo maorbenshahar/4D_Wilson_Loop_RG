@@ -1157,6 +1157,18 @@ theorem chainAttachments : True := by
   have _ := @LocalisedSetting.AreLinkMaps.areProductLinkMaps
   have _ := @LocalisedSetting.IsCollarFlow.spacing_mul_norm_field_le
   have _ := @Label.AreSmallOld.isBasedLinkChain_eval_product
+  -- The hypotheses of the results on chains and lower scales can be met.
+  have _ := @BaseSmooth.hypotheses_one
+  have _ := @LastTestMove.of_one
+  have _ := @Label.AreSmallOld.exists_thirdSourceSplit_of_isPlain
+  have _ := @Label.AreSmallOld.exists_moveBoxInputs_of_isPlain
+  have _ := @Label.AreSmallOld.ThirdFormEstimates.of_inner_eq_zero
+  have _ := @Label.AreSmallOld.ThirdRowEstimates.of_eq_empty
+  have _ := @Label.AreSmallOld.hasInnerBound_of_eq_zero
+  have _ := @Label.AreSmallOld.inThirdSurfaceCharts_zero
+  have _ := @LocalisedSetting.usesProductLogOff_movedForm
+  have _ := @TermAction.LowerScalePairs.lowerScalePairs_singleton_two.{0}
+  have _ := @TermAction.LowerScalePairs.isMovedCouplingRead_of_config_eq_one.{0}
   trivial
 
 end CoreLean.WilsonLoop
