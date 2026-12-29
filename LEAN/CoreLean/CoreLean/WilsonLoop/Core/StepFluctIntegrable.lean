@@ -330,7 +330,7 @@ theorem eventually_isCoordinateSetting_chainStepReference :
         IsCoordinateSetting G P.r (torusStepSets (P.chainScales n m) P.e Scales.le_mT_torusChain
             P.R n (P.succ_le_k_chainScales n m))
           (P.chainStepReference n m B).toConfig (P.chainStepReference n m B).toConfig := by
-  refine eventually_regime_iff.2 ⟨1, one_pos, L, fun P _ hL n m ↦ ?_⟩
+  refine eventually_regime_iff.2 ⟨L, fun P hL n m ↦ ?_⟩
   obtain ⟨α, hα, h⟩ := StepPoint.eventually_smallRegularSteps_iff.1
     (DomainSeq.exists_isNearTrivialWith_stepBackground_of_le P.isLogRadius
       G.lieInput_of_compactSpace L)
@@ -468,7 +468,7 @@ theorem eventually_isOldActionChain_chainRegularLevel [ConnectedSpace G.carrier]
           (P.succ_le_k_chainScales n m)
           fun j ↦ ⋃ hj : j ≤ (P.chainScales n m).k, P.chainRegularLevel n m α j hj := by
   obtain ⟨Mc, hchain⟩ := exists_isOldActionChain_torusRegularLevel G L
-  filter_upwards [eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩,
+  filter_upwards [eventually_le_pow_e G L Mc,
     eventually_mapsTo_chainRegularLevel, eventually_measurable_chainMovedExponent]
     with P hMc ⟨α₁, hα₁, hmaps⟩ ⟨α₂, hα₂, hmeas⟩
   obtain ⟨a, ha, ε₀, hε₀, hchain⟩ := hchain P.isLogRadius
