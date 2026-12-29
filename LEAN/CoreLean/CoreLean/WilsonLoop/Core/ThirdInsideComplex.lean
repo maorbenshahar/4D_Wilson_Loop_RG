@@ -199,10 +199,11 @@ holds on the bonds in `Y_h` (`IsFormMove`).  If `b = 0` at the bonds with an end
 sentences after it (`Label.HasInsideBounds`); `δ₂` is the rate of `Q`.
 
 `lem:local-reference`(i) is used at the numbers `c_R` and `C_R`, for the gauges of the units of
-`c_1^r`. -/
-theorem MinimiserConstants.IsMinimalOrbit.exists_thirdFamily (hK : K.IsMinimalOrbit hr hG)
-    {Q : ComparisonConstants} (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) {B₆ : ℝ} (hB₆ : 0 ≤ B₆) :
-    ∃ (c Kh C : ℝ) (eMc₀ : ℕ), 0 < c ∧ 0 ≤ Kh ∧ 0 ≤ C ∧
+`c_1^r`.
+The threshold `eMc₀` can be chosen before the centre bound `B₆`. -/
+theorem MinimiserConstants.IsMinimalOrbit.exists_thirdFamily_uniform (hK : K.IsMinimalOrbit hr hG)
+    {Q : ComparisonConstants} (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :
+    ∃ eMc₀ : ℕ, ∀ ⦃B₆ : ℝ⦄, 0 ≤ B₆ → ∃ c Kh C : ℝ, 0 < c ∧ 0 ≤ Kh ∧ 0 ≤ C ∧
       ∀ ⦃T : CubeSystem⦄ ⦃n : ℕ⦄ ⦃ℓ : Label T n⦄ ⦃P : ROperationParams⦄
         ⦃X : Finset (T.pi n ℓ.ord_le).Idx⦄ ⦃𝔫 : StageNumbers T G⦄ ⦃eMc : ℕ⦄,
         eMc₀ ≤ eMc → 𝔫.MinimiserSetting K hr hG eMc → 28 ≤ T.L →
@@ -241,10 +242,13 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_thirdFamily (hK : K.IsMinimalOr
                 ((SupportField.restrict W₁.sites Z.field).extend 1) (H b) (w b) Q.δ₂ C
                   (Kh * ‖b‖) b₀ := by
   have hB₆Q := Q.B₆_nonneg
-  obtain ⟨ϱ, c, Kh, hc, hKh, hrestr⟩ := hK.exists_restrictionFamily hQ hB₆
+  obtain ⟨ϱ, H⟩ := hK.exists_restrictionFamily_uniform hQ
   obtain ⟨eMc₀, heMc₀⟩ := exists_blockSize K.one_lt_L ϱ Q.δ₂_pos
+  refine ⟨eMc₀, ?_⟩
+  intro B₆ hB₆
+  obtain ⟨c, Kh, hc, hKh, hrestr⟩ := H hB₆
   refine ⟨c, Kh, 2 * (L ^ 3 * (max 1 Q.Ctm * (8 * (2 * Q.B₆) *
-    summationC1 L (1 / 2) (Q.δ₂ / 2)))), eMc₀, hc, hKh, ?_, ?_⟩
+    summationC1 L (1 / 2) (Q.δ₂ / 2)))), hc, hKh, ?_, ?_⟩
   · have := summationC1_nonneg L (1 / 2) (Q.δ₂ / 2)
     positivity
   intro T n ℓ P X 𝔫 eMc heMc hS hTL hX cR CR hR Y₁ hY heM₁ W₁ hW₁ ε₁ ε' s hε₁ hε₁c hs hsc hε' hε'a
@@ -290,6 +294,51 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_thirdFamily (hK : K.IsMinimalOr
   have h := congrFun hreal ⟨c, hcY⟩
   exact congrArg Subtype.val ((SupportField.extend_of_mem 1 _ (bondsIn_mono hW₁ hcY)).trans
     (h.trans (SupportField.extend_of_mem 1 _ hcY).symm))
+
+/-- The first identity of Core `prop:third-inside` for fixed `B₆`. -/
+theorem MinimiserConstants.IsMinimalOrbit.exists_thirdFamily (hK : K.IsMinimalOrbit hr hG)
+    {Q : ComparisonConstants} (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) {B₆ : ℝ} (hB₆ : 0 ≤ B₆) :
+    ∃ (c Kh C : ℝ) (eMc₀ : ℕ), 0 < c ∧ 0 ≤ Kh ∧ 0 ≤ C ∧
+      ∀ ⦃T : CubeSystem⦄ ⦃n : ℕ⦄ ⦃ℓ : Label T n⦄ ⦃P : ROperationParams⦄
+        ⦃X : Finset (T.pi n ℓ.ord_le).Idx⦄ ⦃𝔫 : StageNumbers T G⦄ ⦃eMc : ℕ⦄,
+        eMc₀ ≤ eMc → 𝔫.MinimiserSetting K hr hG eMc → 28 ≤ T.L →
+        ℓ.IsSmallOld P.toOperationParams X →
+        ∀ ⦃cR CR : ℝ⦄, K.IsLocalReferenceConstants hG eMc cR CR →
+        ∀ ⦃Y₁ : Finset (Site T.size)⦄, ℓ.oldNbhd X (P.oldOrder n) 3 ⊆ Y₁ →
+        ∀ ⦃heM₁ : K.eM₁ ≤ T.mT + T.k⦄
+          (W₁ : (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).Support K.eM₁ heM₁ K.R₂),
+        ℓ.oldNbhd X (P.oldOrder n) 3 ⊆ W₁.sites →
+        ∀ ⦃ε₁ ε' s : ℝ⦄, 0 ≤ ε₁ → ε₁ ≤ c → 0 ≤ s → s ≤ c → 0 ≤ ε' → ε' ≤ K.a₁v →
+        K.B₃ * ε' ≤ cR → CR * (K.B₃ * ε') ≤ WalkLocal.retainedVectorSchauderGaugeCutoff N →
+        ∀ ⦃Z : MinimiserCentre G T.toScales⦄, (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsRegularCentre
+          𝔫.cubeTest.hr 𝔫.cubeTest.hG W₁.sites K.a₀v K.a₁v Z →
+        IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) W₁.sites Z.data ε₁ →
+        IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+          (Data.averages 𝔫.cubeTest.hr Z.field) ε' →
+        Z.bound = B₆ → s ≤ Z.radius →
+        ∃ (H : (LBond (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).toSeqDom →
+              Matrix (Fin N) (Fin N) ℂ) → Form1 N T.size)
+          (w : (LBond (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).toSeqDom →
+              Matrix (Fin N) (Fin N) ℂ) → Site T.size → (Matrix (Fin N) (Fin N) ℂ)ˣ),
+          AnalyticOnNhd ℂ H (rowPolydiscC G _ s) ∧
+          (∀ x, AnalyticOnNhd ℂ (fun b ↦ (w b x : Matrix (Fin N) (Fin N) ℂ))
+            (rowPolydiscC G _ s)) ∧
+          ∀ b ∈ rowPolydiscC G _ s,
+            (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsComplexAxialMinimiserDefined 𝔫.cubeTest.hG
+              W₁.sites K.a₀v Z.data Z.field Z.radius Z.bound
+                (retainedBackgroundMovedData (Z.data.toLayer _) b) ∧
+            IsFormMove G (ℓ.oldNbhd X (P.oldOrder n) 3) (T.spacing 0)
+              ((SupportField.restrict W₁.sites Z.field).extend 1).toConfig (H b) (w b)
+              ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).complexAxialMinimiser 𝔫.cubeTest.hG W₁.sites
+                Z.data Z.field Z.radius Z.bound
+                  (retainedBackgroundMovedData (Z.data.toLayer _) b)) ∧
+            ∀ ⦃b₀ : ℝ⦄, 0 ≤ b₀ → ℓ.IsInsideDatum P X 𝔫 Y₁ b b₀ →
+              ℓ.HasInsideBounds P.toOperationParams X
+                ((SupportField.restrict W₁.sites Z.field).extend 1) (H b) (w b) Q.δ₂ C
+                  (Kh * ‖b‖) b₀ := by
+  obtain ⟨eMc₀, h⟩ := hK.exists_thirdFamily_uniform hQ
+  obtain ⟨c, Kh, C, H⟩ := h hB₆
+  exact ⟨c, Kh, C, eMc₀, H⟩
 
 end Identity
 

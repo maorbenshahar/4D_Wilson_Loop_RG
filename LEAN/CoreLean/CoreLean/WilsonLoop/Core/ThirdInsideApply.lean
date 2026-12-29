@@ -219,16 +219,20 @@ and the configuration of the second. Only the first move varies with the row `b`
 
 Any common upper bound `e` of the three displayed numbers works, in particular their maximum.
 In the first two, the data bounds are left explicit so one can insert the box estimates for
-`b₀`, `br` and the bounds by `C_d ε'₁` for `Kh ‖b‖`, `t`. The last has rate `δ₂/4`. -/
-theorem MinimiserConstants.IsMinimalOrbit.exists_thirdInside (hK : K.IsMinimalOrbit hr hG)
-    {Q : ComparisonConstants} (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) {B₆ : ℝ} (hB₆ : 0 ≤ B₆) :
-    ∃ (c Kh a ρ C₁ C₂ C₃ : ℝ) (m : ℕ),
+`b₀`, `br` and the bounds by `C_d ε'₁` for `Kh ‖b‖`, `t`. The last has rate `δ₂/4`.
+The threshold `m` can be chosen before the centre bound `B₆`. -/
+theorem MinimiserConstants.IsMinimalOrbit.exists_thirdInside_uniform (hK : K.IsMinimalOrbit hr hG)
+    {Q : ComparisonConstants} (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :
+    ∃ m : ℕ, ∀ ⦃B₆ : ℝ⦄, 0 ≤ B₆ → ∃ c Kh a ρ C₁ C₂ C₃ : ℝ,
       0 < c ∧ 0 ≤ Kh ∧ 0 < a ∧ a ≤ K.a₁v ∧ 0 < ρ ∧ 0 ≤ C₁ ∧ 0 ≤ C₂ ∧ 0 ≤ C₃ ∧
       K.GivesThirdInside Q B₆ c Kh a ρ C₁ C₂ C₃ m hr hG := by
-  obtain ⟨c, Kh, C₁, m₁, hc, hKh, hC₁, first⟩ := hK.exists_thirdFamily hQ hB₆
+  obtain ⟨m₁, H⟩ := hK.exists_thirdFamily_uniform hQ
   obtain ⟨a, ρ, C₂, m₂, ha, ha₁, hρ, hC₂, second⟩ := hK.exists_eq_move_boxHalfMinimiser hQ
   obtain ⟨a', C₃, m₃, ha', -, hC₃, third⟩ := hK.exists_boxHalfMinimiser_eq_move_one hQ
-  refine ⟨c, Kh, min a a', ρ, C₁, C₂, C₃, max m₁ (max m₂ m₃), hc, hKh, lt_min ha ha',
+  refine ⟨max m₁ (max m₂ m₃), ?_⟩
+  intro B₆ hB₆
+  obtain ⟨c, Kh, C₁, hc, hKh, hC₁, first⟩ := H hB₆
+  refine ⟨c, Kh, min a a', ρ, C₁, C₂, C₃, hc, hKh, lt_min ha ha',
     (min_le_left _ _).trans ha₁, hρ, hC₁, hC₂, hC₃, ?_⟩
   unfold GivesThirdInside
   intro T n ℓ P X 𝔫 eMc hm hS h𝔱 hL hX haS cR CR hR hcR hCR V hV Y₁ hY heM₁ W₁ ε₁ ε' s
@@ -260,6 +264,16 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_thirdInside (hK : K.IsMinimalOr
     inner_le := (bd₁ hb₀ hdat).insideBound hX hβ hβ' he₁
     real_le := bd₂.insideBound hX hβ hβ' he₂
     surface_le := fun x hx ↦ (bd₃ x hx).insideBound hβ hβ' he₃ }
+/-- The three interior identities of Core `prop:third-inside` for fixed `B₆`. -/
+theorem MinimiserConstants.IsMinimalOrbit.exists_thirdInside (hK : K.IsMinimalOrbit hr hG)
+    {Q : ComparisonConstants} (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) {B₆ : ℝ} (hB₆ : 0 ≤ B₆) :
+    ∃ (c Kh a ρ C₁ C₂ C₃ : ℝ) (m : ℕ),
+      0 < c ∧ 0 ≤ Kh ∧ 0 < a ∧ a ≤ K.a₁v ∧ 0 < ρ ∧ 0 ≤ C₁ ∧ 0 ≤ C₂ ∧ 0 ≤ C₃ ∧
+      K.GivesThirdInside Q B₆ c Kh a ρ C₁ C₂ C₃ m hr hG := by
+  obtain ⟨m, h⟩ := hK.exists_thirdInside_uniform hQ
+  obtain ⟨c, Kh, a, ρ, C₁, C₂, C₃, H⟩ := h hB₆
+  exact ⟨c, Kh, a, ρ, C₁, C₂, C₃, m, H⟩
+
 end CoreLean.WilsonLoop
 
 end

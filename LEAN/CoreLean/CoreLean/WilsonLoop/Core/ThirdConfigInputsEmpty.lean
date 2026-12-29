@@ -143,6 +143,34 @@ private theorem IsSecondOutput.gauge_empty (H : output₂)
   rw [show 4 * (3 * q) = 12 * K₀ * (ς + m₂) by unfold q; ring]
   exact mul_le_mul_of_nonneg_right (by linarith only [num.surface_le, hK₀]) (by positivity)
 
+/-- In the empty case of `prop:third-configuration`, control the second
+gauge before choosing the third link. At the real pair this gives the
+estimate needed to compare the outer rows of the centre. -/
+theorem IsSecondOutput.gauge_empty_of_smallness (H : output₂)
+    (num : ThirdConfigNumbers 𝔫.cubeTest.hr 𝔫.cubeTest.hG C.L Cfl (Cβ β) cg C₂₈ κ KE ϑ K₀ K ϑ₂ ϑ₅)
+    (hY : ℓ.IsConfigDomain 𝒳 Y₁) (hempty : ℓ.componentsIn 𝒳 D₁ = ∅)
+    (hsub : Y₁ ⊆ Y₂)
+    (h₁₂ : (C.pi n ℓ.ord_le).enlargeSites 1 D₁ ⊆ D₂)
+    (h₂₃ : (C.pi n ℓ.ord_le).enlargeSites 1 D₂ ⊆ D₃)
+    (hδ : 0 ≤ ν.rate) (hC : 1 ≤ Cfl) (hCl : 0 ≤ Cl) (he : 0 ≤ e)
+    (hβ : 0 ≤ Cβ β) (h₂₈ : 0 ≤ C₂₈)
+    (hm₂ : 0 ≤ m₂) (hς : 0 ≤ ς)
+    (hs : C.M * ς + m₂ ≤ ϑ₅)
+    (hbound : ∀ x ∈ (𝔖₁).Y, 𝔪₂ x ≤ m₂)
+    (hh : h = ℓ.secondPairTransform P 𝒳 𝔫 R s z v A k₃)
+    (hk : ∀ y, k₂ y = h (bc (𝔖₂).D'.toDomSeq y) * υ (bc (𝔖₂).D'.toDomSeq y) * (g₂ y)⁻¹)
+    (hg₀ : ∀ y ∈ (𝔖₁).Y, ‖(g₀ y : Mat) - 1‖ ≤ ς)
+    (hv : ∀ y, v y ∈ G.carrier) (hGc : G.carrier ≤ G.complexified)
+    (hcol : (𝔖₂).D'.HasCollar (𝔖₂).Y)
+    (y : Site C.size) (hy : y ∈ (𝔖₁).Y) :
+    k₂ y ∈ G.complexified ∧ ‖(k₂ y : Mat) - 1‖ ≤ 68 * K * (ς + m₂) := by
+  have href := (third_data_empty (Y₃ := Y₃) (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫)
+    (g := h₀) (v := v)
+    (F := ⟨A₀, θ, v, 𝒜, y₂, y₃, h, k₂, k₃⟩) (h := h) (d₂ := y₂)
+    (V := C.complexAverages B.config) (W := B.config) hY hempty).2.2
+  exact H.gauge_empty num hY hempty hsub h₁₂ h₂₃ hδ hC hCl he hβ h₂₈ hm₂ (le_refl 0) hς
+    (by simpa only [add_zero] using hs) hbound hh hk hg₀ hv hGc hcol href y hy
+
 /-- The empty case of `prop:third-configuration` at the actual second
 output. There is no inside estimate or stage frame. The exponent and
 inner form of the link vanish identically. The bound of (iii) holds on

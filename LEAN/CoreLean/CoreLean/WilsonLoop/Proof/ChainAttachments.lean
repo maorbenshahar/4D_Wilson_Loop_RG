@@ -1399,6 +1399,25 @@ theorem chainAttachments : True := by
   -- Core prop:membership-moves, the first two links with the third field as the only input.
   have _ := @Label.AreSmallOld.AreSecondConfigMaps.exists_forms_firstTwoLinks.{0, 0}
   have _ := @BoundaryFieldNumbers.HasScales.eventually_exists_move
+  -- Core eq:move-smallness at the fixed box centre of prop:third-configuration.
+  have _ := @StageNumbers.HasFirstBoxesOfSize.isFirstBoxes
+  have _ := @MinimiserConstants.BoxConstants.exists_eventually_hasRunFirstBoxesOfSize
+  -- Core lem:third-exists and prop:third-configuration, simultaneous tests along the runs.
+  have _ := @ZeroCouplingSetting.exists_eventually_hasThirdConfigChainRunsWithBounds
+  have _ := @Label.AreSmallOld.HasThirdAtPair.inside_of_box_size
+  have _ := open MinimiserConstants.BoxConstants in
+    @HasThirdConfigChainRunsWithBounds.exists_pair_terms_with_numbers
+  -- Core prop:third-configuration on the refinement containing components.
+  have _ := @Label.AreSmallOld.IsThirdEvaluation.link_centre.{0}
+  have _ := @Label.AreSmallOld.IsThirdEvaluation.third_configuration.{0}
+  -- Core prop:third-inside, lem:chain-link and prop:third-configuration.
+  have _ := @ZeroCouplingSetting.exists_eventually_hasThirdInsideRuns
+  have _ := open MinimiserConstants.BoxConstants in
+    @HasThirdConfigChainRunsWithBounds.exists_pair_terms_of_link
+  have _ := @Label.RChoice.IsChainRegularTerm.starForms_le_of_chainRegularTerm
+  -- Core prop:third-configuration, the fixed tests and both cases at the evaluation pair.
+  have _ := @Label.AreSmallOld.IsThirdEvaluation.reference_tests_of_term.{0}
+  have _ := @Label.AreSmallOld.IsThirdEvaluation.third_configuration_cases.{0}
   trivial
 
 end CoreLean.WilsonLoop

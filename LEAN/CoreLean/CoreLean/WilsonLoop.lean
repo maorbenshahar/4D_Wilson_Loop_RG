@@ -412,6 +412,7 @@ public import CoreLean.WilsonLoop.Core.BoxPairMatchedAnalytic
 public import CoreLean.WilsonLoop.Core.BoxPairMatchedNear
 public import CoreLean.WilsonLoop.Core.BoxPairNear
 public import CoreLean.WilsonLoop.Core.BoxPairObjectsReal
+public import CoreLean.WilsonLoop.Core.BoxPairRadius
 public import CoreLean.WilsonLoop.Core.BoxPairReal
 public import CoreLean.WilsonLoop.Core.BoxPairReferenceMove
 public import CoreLean.WilsonLoop.Core.BoxPairTransform
@@ -613,6 +614,7 @@ public import CoreLean.WilsonLoop.Core.ChainLabelField
 public import CoreLean.WilsonLoop.Core.ChainLandauOperatorsOne
 public import CoreLean.WilsonLoop.Core.ChainLiftSource
 public import CoreLean.WilsonLoop.Core.ChainLink
+public import CoreLean.WilsonLoop.Core.ChainLinkCollar
 public import CoreLean.WilsonLoop.Core.ChainLinkSource
 public import CoreLean.WilsonLoop.Core.ChainLocality
 public import CoreLean.WilsonLoop.Core.ChainMatchedRegular
@@ -3497,11 +3499,13 @@ public import CoreLean.WilsonLoop.Core.ThirdConfigEnds
 public import CoreLean.WilsonLoop.Core.ThirdConfigEndsAnalytic
 public import CoreLean.WilsonLoop.Core.ThirdConfigEndsCentre
 public import CoreLean.WilsonLoop.Core.ThirdConfigEndsForm
+public import CoreLean.WilsonLoop.Core.ThirdConfigEvaluation
 public import CoreLean.WilsonLoop.Core.ThirdConfigFinalLink
 public import CoreLean.WilsonLoop.Core.ThirdConfigFinalRows
 public import CoreLean.WilsonLoop.Core.ThirdConfigFinalSizes
 public import CoreLean.WilsonLoop.Core.ThirdConfigFinalStrip
 public import CoreLean.WilsonLoop.Core.ThirdConfigFinalSupport
+public import CoreLean.WilsonLoop.Core.ThirdConfigFlowBounds
 public import CoreLean.WilsonLoop.Core.ThirdConfigGauge
 public import CoreLean.WilsonLoop.Core.ThirdConfigInputsCells
 public import CoreLean.WilsonLoop.Core.ThirdConfigInputsCentre
@@ -5214,8 +5218,11 @@ public import CoreLean.WilsonLoop.Proof.TermRegrouping
 public import CoreLean.WilsonLoop.Proof.TermValidity
 public import CoreLean.WilsonLoop.Proof.TestedOperationNumbers
 public import CoreLean.WilsonLoop.Proof.ThirdConfigBoxes
+public import CoreLean.WilsonLoop.Proof.ThirdConfigCases
 public import CoreLean.WilsonLoop.Proof.ThirdConfigChainRuns
 public import CoreLean.WilsonLoop.Proof.ThirdConfigPairsRuns
+public import CoreLean.WilsonLoop.Proof.ThirdConfigRunInputs
+public import CoreLean.WilsonLoop.Proof.ThirdConfigRunNumbers
 public import CoreLean.WilsonLoop.Proof.ThirdExistsRuns
 public import CoreLean.WilsonLoop.Proof.ThirdExistsRunsTerms
 public import CoreLean.WilsonLoop.Proof.ThirdLinkRuns

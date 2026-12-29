@@ -709,6 +709,7 @@ public import CoreLean.WilsonLoop.Core.ThirdConfigPairsNumbers
 public import CoreLean.WilsonLoop.Core.ThirdConfigPairsRadii
 public import CoreLean.WilsonLoop.Core.ThirdConfigPairsApply
 public import CoreLean.WilsonLoop.Core.ThirdConfigPairsMaps
+public import CoreLean.WilsonLoop.Core.BoxPairRadius
 public import CoreLean.WilsonLoop.Proof.ThirdConfigBoxes
 public import CoreLean.WilsonLoop.Proof.ThirdConfigPairsRuns
 public import CoreLean.WilsonLoop.Core.StageFrameTests
@@ -717,6 +718,11 @@ public import CoreLean.WilsonLoop.Core.StageFrameTestsCurrent
 public import CoreLean.WilsonLoop.Core.StageFrameTestsInitial
 public import CoreLean.WilsonLoop.Core.StageFrameTestsHolder
 public import CoreLean.WilsonLoop.Core.ThirdConfigRealCentre
+public import CoreLean.WilsonLoop.Core.ThirdConfigFlowBounds
+public import CoreLean.WilsonLoop.Proof.ThirdConfigRunNumbers
+public import CoreLean.WilsonLoop.Core.ThirdConfigEvaluation
+public import CoreLean.WilsonLoop.Proof.ThirdConfigRunInputs
+public import CoreLean.WilsonLoop.Proof.ThirdConfigCases
 
 /-!
 # The modules cited in the proof of the RG induction of [WL]

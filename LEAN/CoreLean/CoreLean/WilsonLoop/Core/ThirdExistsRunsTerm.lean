@@ -374,10 +374,24 @@ def MinimiserConstants.IsThirdChainConstants (K : MinimiserConstants G r L) (hr 
         𝒬.linkConst (6400 * B₈ * (C.M : ℝ) ^ 7 * ε) 𝒬.mapConst M₃ h₀ ∧
       hρ.HasThirdOverBases hL 𝔫 R hr K Kd ν 𝒬 c₉ B₈ ε εs t tΛ Y₁ Y₄ Y₂ Y₃ 𝒵 f Zr Z U₀ M₃ M₂ w A₀ θ
 
+/-- The constants selected by `lem:third-exists` are the supplied
+constants of `lem:collar-flow` and `lem:chain-link`. -/
+structure ThirdExistsNumbers.Matches (𝒬 : ThirdExistsNumbers) (ϑcol Cfl cg : ℝ)
+    (Cβ : ℝ → ℝ) (ϑf ϑl Cl : ℝ) : Prop where
+  flowSmall : 𝒬.flowSmall = ϑcol
+  flowConst : 𝒬.flowConst = Cfl
+  diffConst : 𝒬.diffConst = cg
+  holderConst : 𝒬.holderConst = Cβ
+  linkFlowSmall : 𝒬.linkFlowSmall = ϑf
+  linkSmall : 𝒬.linkSmall = ϑl
+  linkConst : 𝒬.linkConst = Cl
+
 /-- Choose the constants of `lem:third-exists` and the first frame together.
-The smallness condition on `Mς` implies the test for both maps. The bound
-on the reference field suffices also for choosing the third link. -/
-theorem MinimiserConstants.exists_isThirdChainConstants (hr : G.IsLogRadius r) (hG : G.LieInput)
+Retain the supplied constants, including the restricted collar radius.
+Allow a lower bound for the coefficient of the move in `eq:move-smallness`
+and an upper bound for the reference test of `prop:third-configuration`. -/
+theorem MinimiserConstants.exists_isThirdChainConstants_with_bounds
+    (hr : G.IsLogRadius r) (hG : G.LieInput)
     (hL₀ : 0 < L) :
     ∃ c > (0 : ℝ), ∃ a > (0 : ℝ), ∃ Cs : ℝ, 1 ≤ Cs ∧
     ∀ {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers} {eMc : ℕ} {ν : FlowNumbers}
@@ -389,10 +403,11 @@ theorem MinimiserConstants.exists_isThirdChainConstants (hr : G.IsLogRadius r) (
       K.IsCollarFlowConstants hr hG eMc ν ϑcol Cfl cg Cβ →
       K.IsChainLinkConstants hr hG eMc ν ϑcol ϑf ϑl Cl →
     ∃ c₀ > (0 : ℝ), ∀ {aStar : ℝ}, 0 < aStar → K.B₃ * (2 * aStar) ≤ c → 2 * aStar ≤ c₀ →
-    ∀ {η : ℝ}, 0 < η → η < Real.log 2 →
+    ∀ (D : ℝ) {u : ℝ}, 0 < u → ∀ {η : ℝ}, 0 < η → η < Real.log 2 →
     ∃ 𝒬 : ThirdExistsNumbers, 𝒬.IsFor K hr hG eMc ν ∧
+      𝒬.Matches ϑcol Cfl cg Cβ ϑf ϑl Cl ∧ D ≤ 𝒬.mapForm ∧
       (𝒬.straight = Cs ∧ 𝒬.boxMove = C₂₄ ∧ 𝒬.logBound = η) ∧ ∃ ϑ₁ > (0 : ℝ),
-      𝒬.small ≤ 𝒬.mapSize ∧ ϑ₁ ≤ min 𝒬.linkSmall 𝒬.flowSmall ∧
+      ϑ₁ ≤ u ∧ 𝒬.small ≤ 𝒬.mapSize ∧ ϑ₁ ≤ min 𝒬.linkSmall 𝒬.flowSmall ∧
       K.IsThirdChainConstants hr hG Kd eMc ν 𝒬 c₉ B₈ ϑ₁ a aStar := by
   obtain ⟨c, hc, a₁, ha₁, Cs, hCs, H⟩ := exists_hasThirdHypothesesOn_of_isChainBase.{0} hr hG hL₀
   obtain ⟨a₂, ha₂, Hmap⟩ := exists_areSecondConfigMaps_with_first (G := G) hr hG L
@@ -407,13 +422,17 @@ theorem MinimiserConstants.exists_isThirdChainConstants (hr : G.IsLogRadius r) (
     hβ₀ hβ₁ hfree hc₁₀ (zero_le_one.trans hC₂₄) hbox hfl hl
   obtain ⟨Kc, Cτ, c₀, hKc, hCτ, hc₀, H⟩ := H hK hKd hMc hν₀ hν₁ hδr hBd hrad hβ₀ hβ₁ hfree hc₁₀ hc₁₄
     hC₂₄ hbox hfl hl (C₃' := C₃') hϑ₁' hϑ₄' (zero_le_one.trans hC₂₈)
-  refine ⟨c₀, hc₀, fun {aStar} haS hBa ha₀ {η} hη hη₂ ↦ ?_⟩
+  refine ⟨c₀, hc₀, fun {aStar} haS hBa ha₀ D {u} hu {η} hη hη₂ ↦ ?_⟩
   obtain ⟨c₁₀'', hc₁₀'', c', hc', ϑ₁, hϑ₁, C₃, -, H⟩ := H haS hBa ha₀ hη hη₂
-  refine ⟨⟨Cs, C₂₄, ϑcol, Cfl, cg, Cβ, ϑf, ϑl, Cl, ϑ₁', ϑ₄', C₃', C₂₈, Kc, Cτ, η,
+  refine ⟨⟨Cs, C₂₄, ϑcol, Cfl, cg, Cβ, ϑf, ϑl, Cl, ϑ₁', ϑ₄', max D C₃', C₂₈, Kc, Cτ, η,
     min c₁₀'' (c₂ / 5), min (min c' c₁₄) ϑ₄'⟩,
-    ⟨hfl, hl, hCs, hC₂₄, hϑ₁', hϑ₄', hC₃', hC₂₈, hKc, hCτ, hη, hη₂,
-      by positivity, by positivity⟩, ⟨rfl, rfl, rfl⟩, min (min (min ϑ₁ ϑ₁') c') (min ϑl ϑcol),
-    lt_min (by positivity) (lt_min hl.pos hfl.pos), min_le_right _ _, min_le_right _ _, ?_⟩
+    ⟨hfl, hl, hCs, hC₂₄, hϑ₁', hϑ₄', hC₃'.trans (le_max_right _ _), hC₂₈,
+      hKc, hCτ, hη, hη₂,
+      by positivity, by positivity⟩, ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, le_max_left _ _,
+    ⟨rfl, rfl, rfl⟩, min (min (min ϑ₁ ϑ₁') c') (min u (min ϑl ϑcol)),
+    lt_min (by positivity) (lt_min hu (lt_min hl.pos hfl.pos)),
+    (min_le_right _ _).trans (min_le_left _ _), min_le_right _ _,
+    (min_le_right _ _).trans (min_le_right _ _), ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P ρ hρ h1 hhn hPa ε εs hε h16 h5 h7 hδ' hεs R z Vt V W₀ v aᵥ α CR BΛ haᵥ
     hterm Vn hVn U₀ hU hreg Y₁ Y₄ Y₂ Y₃ hY hYW hD f hf
   subst hPa
@@ -428,7 +447,19 @@ theorem MinimiserConstants.exists_isThirdChainConstants (hr : G.IsLogRadius r) (
     (h7.trans ((min_le_left _ _).trans (min_le_right _ _))) ht₂ hZ.tΛ_nonneg
     hZ.isFirstCentre hZ.isSecondCentre (hZ.hasSmallNumbers.mono (haᵥ.trans (min_le_right _ _)))
   refine ⟨ZX, Z, 𝒵, _, _, _, ⟨rfl, rfl, rfl, hchain⟩, HZ, hZ, M₃, M₂, h₀, w, A₀, θ,
-    hmaps, hfirst, ?_⟩
+    ?_, ?_, ?_⟩
+  · -- Only the admissible sets change when the move coefficient is increased.
+    have hC := le_max_right D C₃'
+    refine { hmaps with
+      isFirstConfigMap := hmaps.isFirstConfigMap.mono fun _ _ _ h ↦ h.mono hC le_rfl
+      isSecondConfigMap := ⟨?_, ?_⟩
+      isSecondOutputMap := fun _ _ _ _ _ _ _ h₃ ↦ hmaps.isSecondOutputMap (h₃.mono hC le_rfl) }
+    · intro E _ _ B g₂ 𝔄 A e₀ hp
+      apply hmaps.isSecondConfigMap.holomorphic E B g₂ 𝔄 A e₀
+      exact hp.mono fun _ ⟨τ, σ, F, h₃, h₂⟩ ↦ ⟨τ, σ, F, h₃.mono hC le_rfl, h₂⟩
+    · rintro B g₂ 𝔄 A ⟨τ, σ, F, h₃, h₂⟩
+      exact hmaps.isSecondConfigMap.real B g₂ 𝔄 A ⟨τ, σ, F, h₃.mono hC le_rfl, h₂⟩
+  · exact fun _ _ _ _ _ _ _ h₃ ↦ hfirst (h₃.mono (le_max_right _ _) le_rfl)
   -- the fields of the components
   have hbd (j) (hj : j ≤ n) : P.δ' j ≤ c' := (hδ' j hj).trans hc'
   have hboxf (X) (hX : X ∈ ℓ.componentsIn ρ.treated Y₁) (i) (hi : i ≤ C.k) (b)
@@ -452,8 +483,38 @@ theorem MinimiserConstants.exists_isThirdChainConstants (hr : G.IsLogRadius r) (
   refine ⟨g₃, g₂, hg₃, hg₂, ?_⟩
   intro Y hYY U hUr βd Br bd q A' F hq hbα hbτ b hb H₁ H₂ H₃ ς B 𝔄 A'' A hB hA hA₃ hA₂ hς hH₁ V k₂
     hk₂ hH
-  exact H hYY hUr hq hbα hbτ hb hB hA hA₃ hA₂ (hς.trans hc') hH₁ hk₂
+  exact H hYY hUr hq hbα hbτ hb hB hA (hA₃.mono (le_max_right _ _) le_rfl) hA₂
+    (hς.trans hc') hH₁ hk₂
     fun x hx ↦ (hH x hx).trans hc'
+
+/-- Choose the constants of `lem:third-exists` and the first frame together.
+The smallness condition on `Mς` implies the test for both maps. The bound
+on the reference field suffices also for choosing the third link. -/
+theorem MinimiserConstants.exists_isThirdChainConstants (hr : G.IsLogRadius r) (hG : G.LieInput)
+    (hL₀ : 0 < L) :
+    ∃ c > (0 : ℝ), ∃ a > (0 : ℝ), ∃ Cs : ℝ, 1 ≤ Cs ∧
+    ∀ {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers} {eMc : ℕ} {ν : FlowNumbers}
+      {c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑl Cl Cfl cg : ℝ} {Cβ : ℝ → ℝ}, K.IsMinimalOrbit hr hG →
+      HasSupportMovedMinimiser K hr hG Kd → L * K.R₂ * K.M₁ ≤ L ^ eMc →
+      ν.a₀v = K.a₀v → ν.a₁v = K.a₁v → 0 ≤ ν.rate → 0 ≤ ν.bound → 0 < ν.radius → 0 ≤ ν.βd →
+      ν.βd ≤ 1 → K.IsFreeDataConstants hr hG eMc c₉ B₈ → 0 < c₁₀ → 0 < c₁₄ → 1 ≤ C₂₄ →
+      K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀ c₁₄ C₂₄ →
+      K.IsCollarFlowConstants hr hG eMc ν ϑcol Cfl cg Cβ →
+      K.IsChainLinkConstants hr hG eMc ν ϑcol ϑf ϑl Cl →
+    ∃ c₀ > (0 : ℝ), ∀ {aStar : ℝ}, 0 < aStar → K.B₃ * (2 * aStar) ≤ c → 2 * aStar ≤ c₀ →
+    ∀ {η : ℝ}, 0 < η → η < Real.log 2 →
+    ∃ 𝒬 : ThirdExistsNumbers, 𝒬.IsFor K hr hG eMc ν ∧
+      (𝒬.straight = Cs ∧ 𝒬.boxMove = C₂₄ ∧ 𝒬.logBound = η) ∧ ∃ ϑ₁ > (0 : ℝ),
+      𝒬.small ≤ 𝒬.mapSize ∧ ϑ₁ ≤ min 𝒬.linkSmall 𝒬.flowSmall ∧
+      K.IsThirdChainConstants hr hG Kd eMc ν 𝒬 c₉ B₈ ϑ₁ a aStar := by
+  obtain ⟨c, hc, a, ha, Cs, hCs, H⟩ := exists_isThirdChainConstants_with_bounds hr hG hL₀
+  refine ⟨c, hc, a, ha, Cs, hCs, ?_⟩
+  intro K Kd eMc ν c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑl Cl Cfl cg Cβ hK hKd hMc hν₀ hν₁ hδ hB hr hβ hβ'
+    hfree h₁₀ h₁₄ h₂₄ hb hf hl
+  obtain ⟨c₀, hc₀, H⟩ := H hK hKd hMc hν₀ hν₁ hδ hB hr hβ hβ' hfree h₁₀ h₁₄ h₂₄ hb hf hl
+  refine ⟨c₀, hc₀, fun {aStar} haS hBa ha₀ {η} hη hη₂ ↦ ?_⟩
+  obtain ⟨𝒬, hQ, -, -, he, ϑ₁, hp, -, hs⟩ := H haS hBa ha₀ 1 one_pos hη hη₂
+  exact ⟨𝒬, hQ, he, ϑ₁, hp, hs⟩
 
 /-- **The third configuration exists at the fields of a term** (Core, `lem:third-exists`), over
 every base for the chain and for every domain `Y₁`.  There are `c, a > 0` and `C_s ≥ 1`, which

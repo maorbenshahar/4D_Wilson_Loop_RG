@@ -230,6 +230,96 @@ def MinimiserConstants.BoxConstants.HasThirdConfigChainRuns {r : ℝ} {K : Minim
           {B₃ Cϑ Cp Cα : ℝ}, b.IsCentreRun S 𝔇 Q.O Kd Kc c₀ A c a C₀ C₁ aStar M₀ B₃ Cϑ Cp Cα →
             S.HasThirdConfigChainTerms 𝔇 Kd B₃ Cϑ Cp Cα C₀ 𝒬 b.c₉ b.B₈ ν ϑ₁ aᵥ CQ CQ' BΛ c Kα
 
+open ParameterConstants.TubeSetting in
+/-- The same runs, remembering the flow and link constants in
+`lem:third-exists`. Fix the straightening constant before choosing `a_⋆`.
+The lower bound for the form coefficient and the upper bound for the
+reference test can be prescribed at the time of the logarithm test. -/
+def MinimiserConstants.BoxConstants.HasThirdConfigChainRunsWithBounds
+    {r : ℝ} {K : MinimiserConstants G r L}
+    {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} (b : K.BoxConstants hr hG eMc) (e eM₂ : ℕ)
+    (Q : StepConstants) (Kd : BackgroundFieldNumbers) (Kc : CriticalExpansionNumbers)
+    (c₀ A c a C₂₄ C₀ C₁ CQ : ℝ) (BΛ : ℝ → ℝ) (aᵥ Kα : ℝ) : Prop :=
+  ∀ {ν : FlowNumbers} {ϑcol ϑf ϑl Cl Cfl cg : ℝ} {Cβ : ℝ → ℝ}, ν.a₀v = K.a₀v → ν.a₁v = K.a₁v →
+    0 ≤ ν.rate → ν.bound = Kd.B₆ → 0 < ν.radius → ν.radius ≤ Kd.Cd * c → 0 ≤ ν.βd → ν.βd < 1 →
+    K.IsCollarFlowConstants hr hG eMc ν ϑcol Cfl cg Cβ →
+    K.IsChainLinkConstants hr hG eMc ν ϑcol ϑf ϑl Cl →
+  ∃ Cs ≥ (1 : ℝ), ∃ CQ' > 0, ∃ aCirc > 0,
+    PreCouplingConstants.ExistsChoice (L := L) G e eM₂ eMc Q fun C ↦
+    ∀ aStar : ℝ, 0 < aStar → aStar ≤ aCirc →
+      b.HasWilsonTailRuns C Q.O Kd Kc c₀ A c a C₂₄ C₀ C₁ aStar ∧
+      ∀ (D : ℝ) {u : ℝ}, 0 < u → ∀ {η : ℝ}, 0 < η → η < Real.log 2 →
+        ∃ 𝒬 : ThirdExistsNumbers, 𝒬.IsFor K hr hG eMc ν ∧
+        𝒬.Matches ϑcol Cfl cg Cβ ϑf ϑl Cl ∧ 𝒬.straight = Cs ∧ D ≤ 𝒬.mapForm ∧
+        𝒬.logBound = η ∧ 𝒬.small ≤ 𝒬.mapSize ∧ ∃ ϑ₁ > (0 : ℝ),
+        ϑ₁ ≤ u ∧ ϑ₁ ≤ min 𝒬.linkSmall 𝒬.flowSmall ∧ ∀ M₀ : ℝ,
+        C.EventuallyForallTubeSettings fun _ S ↦ ∀ (𝔇 : RunData S.cubeSystem G)
+          {B₃ Cϑ Cp Cα : ℝ}, b.IsCentreRun S 𝔇 Q.O Kd Kc c₀ A c a C₀ C₁ aStar M₀ B₃ Cϑ Cp Cα →
+            S.HasThirdConfigChainTerms 𝔇 Kd B₃ Cϑ Cp Cα C₀ 𝒬 b.c₉ b.B₈ ν ϑ₁ aᵥ CQ CQ' BΛ c Kα
+
+/-- Forget the additional numerical conclusions of `lem:third-exists`. -/
+theorem MinimiserConstants.BoxConstants.HasThirdConfigChainRunsWithBounds.toHasThirdConfigChainRuns
+    {r : ℝ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
+    {eMc : ℕ} {b : K.BoxConstants hr hG eMc} {e eM₂ : ℕ} {Q : StepConstants}
+    {Kd : BackgroundFieldNumbers} {Kc : CriticalExpansionNumbers}
+    {c₀ A c a C₂₄ C₀ C₁ CQ aᵥ Kα : ℝ} {BΛ : ℝ → ℝ}
+    (H : b.HasThirdConfigChainRunsWithBounds e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ CQ BΛ aᵥ Kα) :
+    b.HasThirdConfigChainRuns e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ CQ BΛ aᵥ Kα := by
+  intro ν ϑcol ϑf ϑl Cl Cfl cg Cβ hν₀ hν₁ hδ hbd hrad hrad' hβ₀ hβ₁ hfl hl
+  obtain ⟨Cs, hCs, CQ', hCQ, aCirc, ha, hruns⟩ := H hν₀ hν₁ hδ hbd hrad hrad' hβ₀ hβ₁ hfl hl
+  refine ⟨CQ', hCQ, aCirc, ha, hruns.mono fun C _ _ h aStar haS hle ↦ ?_⟩
+  obtain ⟨ht, h⟩ := h aStar haS hle
+  refine ⟨ht, fun {η} he he' ↦ ?_⟩
+  obtain ⟨𝒬, hQ, -, -, -, hη, hs, ϑ₁, hp, -, h⟩ := h 1 one_pos he he'
+  exact ⟨𝒬, hQ, hη, hs, ϑ₁, hp, h⟩
+
+/-- At the scales of the runs with chain centres, the numbers of
+`lem:third-exists` can be chosen with the first output for all the
+evaluation pairs, using `lem:layer-base` for the two bases. -/
+theorem MinimiserConstants.BoxConstants.HasChainCentreRuns.exists_hasThirdConfigChainRunsWithBounds
+    {r : ℝ}
+    (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
+    ∃ a₀ > (0 : ℝ), ∀ {K : MinimiserConstants G r L} {eMc : ℕ} {b : K.BoxConstants hr hG eMc}
+      {e eM₂ : ℕ} {Q : StepConstants} {Kd : BackgroundFieldNumbers} {Kc : CriticalExpansionNumbers}
+      {c₀ A c a C₂₄ C₀ C₁ CQ : ℝ} {KΛ BΛ Bc : ℝ → ℝ} {aᵥ Kα : ℝ}, K.IsMinimalOrbit hr hG →
+      L * K.R₂ * K.M₁ ≤ L ^ eMc → aᵥ ≤ a₀ →
+      K.HasLayerConstants hr hG Kd c eMc CQ KΛ → 0 ≤ Kα →
+      b.HasChainCentreRuns e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ (2 * (L : ℝ) ^ 2 * CQ) BΛ Bc aᵥ Kα →
+        b.HasThirdConfigChainRunsWithBounds e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ CQ Bc aᵥ Kα := by
+  obtain ⟨d, hd, a₀, ha₀, Cs, hCs, H⟩ :=
+    MinimiserConstants.exists_isThirdChainConstants_with_bounds (G := G) (L := L) hr hG (by omega)
+  refine ⟨a₀, ha₀, ?_⟩
+  intro K eMc b e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ CQ KΛ BΛ Bc aᵥ Kα hK hMc haᵥ hlay hKα hruns
+    ν ϑcol ϑf ϑl Cl Cfl cg Cβ hν₀ hν₁ hδ hbd hrad hrad' hβ₀ hβ₁ hfl hl
+  obtain ⟨cQ, CQ', Klr, hlay⟩ := hlay hν₀ hν₁ hrad' hbd (by linarith) hβ₁
+  refine ⟨Cs, hCs, CQ', hlay.CQ'_pos, ?_⟩
+  obtain ⟨aCirc, haC, hruns⟩ := hruns
+  have hS := hlay.hasSupportMovedMinimiser
+  obtain ⟨c₁₀', c₁₄, C₂₄', hc₁₀, -, hc₁₄, hC₂₄, hbox⟩ := hS.exists_boxPairProperty hL hK hMc
+    b.isFreeDataConstants b.isBoxGeneralConstants
+  obtain ⟨d₀, hd₀, H⟩ := H hK hS hMc hν₀ hν₁ hδ (hbd ▸ Kd.B₆_nonneg) hrad hβ₀ hβ₁.le
+    b.isFreeDataConstants hc₁₀ hc₁₄ hC₂₄ hbox hfl hl
+  have hB₃ := K.B₃_pos
+  refine ⟨min aCirc (min (d / (2 * K.B₃)) (d₀ / 2)), by positivity,
+    hruns.mono fun C _ _ h aStar haS ha ↦ ?_⟩
+  simp only [le_min_iff] at ha
+  obtain ⟨ha, hd', hd₀'⟩ := ha
+  rw [le_div_iff₀' (by positivity)] at hd' hd₀'
+  obtain ⟨hWT, hc, hcentre⟩ := h aStar haS ha
+  refine ⟨hWT, fun D {u} hu {η} hη hη₂ ↦ ?_⟩
+  obtain ⟨𝒬, hQ, heq, hD, ⟨hCs', -, hQη⟩, ϑ₁, hϑ₁, hu', hsize, href, H⟩ :=
+    H haS (by linarith) hd₀' D hu hη hη₂
+  refine ⟨𝒬, hQ, heq, hCs', hD, hQη, hsize, ϑ₁, hϑ₁, hu', href, fun M₀ ↦ ?_⟩
+  filter_upwards [hcentre M₀ hϑ₁ hν₀ hν₁ hrad' hbd (by linarith) hβ₁,
+    H.eventually_hasThirdConfigChainTerms hQ (by omega) haS hc haᵥ C,
+    C.eventually_hasLayerConstants hlay Q.O (2 * ((L : ℝ) ^ 2 * Kα)),
+    hlay.eventually_hasThirdAtNewBackgrounds hQ (by omega) hKα C Q.O]
+    with γ hcentre H hlayers hn hγ S 𝔇 B₃ Cϑ Cp Cα hrun
+  exact H hγ S 𝔇 hrun.isRunData hrun.hasPreCouplingNumbers hrun.hasOperationNumbers
+    hrun.hasChainNumbers (hcentre hγ S 𝔇 hrun).2
+    (hlayers hγ S 𝔇 hrun.isRunData hrun.hasPreCouplingNumbers) hKα
+    (hn hγ S 𝔇 hrun.isRunData hrun.hasPreCouplingNumbers hrun.hasChainNumbers) hrun.s_eq
+
 /-- At the scales of the runs with chain centres, the numbers of
 `lem:third-exists` can be chosen with the first output for all the
 evaluation pairs, using `lem:layer-base` for the two bases. -/
@@ -242,48 +332,67 @@ theorem MinimiserConstants.BoxConstants.HasChainCentreRuns.exists_hasThirdConfig
       K.HasLayerConstants hr hG Kd c eMc CQ KΛ → 0 ≤ Kα →
       b.HasChainCentreRuns e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ (2 * (L : ℝ) ^ 2 * CQ) BΛ Bc aᵥ Kα →
         b.HasThirdConfigChainRuns e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ CQ Bc aᵥ Kα := by
-  obtain ⟨d, hd, a₀, ha₀, Cs, hCs, H⟩ :=
-    MinimiserConstants.exists_isThirdChainConstants (G := G) (L := L) hr hG (by omega)
+  obtain ⟨a₀, ha₀, H⟩ := exists_hasThirdConfigChainRunsWithBounds hr hG hL
   refine ⟨a₀, ha₀, ?_⟩
-  intro K eMc b e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ CQ KΛ BΛ Bc aᵥ Kα hK hMc haᵥ hlay hKα hruns
-    ν ϑcol ϑf ϑl Cl Cfl cg Cβ hν₀ hν₁ hδ hbd hrad hrad' hβ₀ hβ₁ hfl hl
-  obtain ⟨cQ, CQ', Klr, hlay⟩ := hlay hν₀ hν₁ hrad' hbd (by linarith) hβ₁
-  refine ⟨CQ', hlay.CQ'_pos, ?_⟩
-  obtain ⟨aCirc, haC, hruns⟩ := hruns
-  by_cases hS : HasSupportMovedMinimiser K hr hG Kd
+  intro K eMc b e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ CQ KΛ BΛ Bc aᵥ Kα hK hMc haᵥ hl hKα h
+  exact HasThirdConfigChainRunsWithBounds.toHasThirdConfigChainRuns (H hK hMc haᵥ hl hKα h)
+
+/-- Common maps for the terms of the runs at small coupling.
+The reference constant is that of `lem:local-reference` for the
+bases of `lem:layer-base`. -/
+theorem ZeroCouplingSetting.exists_eventually_hasThirdConfigChainRunsWithBounds
+    (G : GaugeGroup N)
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (L : ℕ) :
+    ∃ (aᵥ : ℝ → ℝ) (Bc : ℝ → ℝ → ℝ),
+      (∀ r, ∀ hr : G.IsLogRadius r, 0 < aᵥ r ∧
+        aᵥ r ≤ thirdAverageRadius hr G.lieInput_of_compactSpace L ∧
+        aᵥ r ≤ (exists_fieldAverage_extend_eq_complexAverage hr L).choose ∧ ∀ β, 0 ≤ Bc r β) ∧
+    ∀ {cMax : ℝ → ℝ}, (∀ r, G.IsLogRadius r → 0 < cMax r) → ∀ (Amin : ℝ → ℝ)
+      (f₀ : (Σ r, MinimiserConstants G r L) → ℕ) {δ₀ : (Σ r, MinimiserConstants G r L) → ℝ},
+    (∀ σ, 0 < δ₀ σ) → ∀ᶠ P in wlRegime G L, ∃ (eMc eM₂ : ℕ) (Q : StepConstants)
+      (b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc)
+      (Kd : BackgroundFieldNumbers) (Kc : CriticalExpansionNumbers)
+      (c₀ A c a C₂₄ C₀ C₁ Kα CQ : ℝ) (KΛ : ℝ → ℝ),
+      ((1 + Kd.B₆) * Amin P.r ≤ A ∧ c₀ ≤ cMax P.r ∧ f₀ ⟨P.r, P.K⟩ ≤ eMc ∧
+        Q.O.δ₂ ≤ δ₀ ⟨P.r, P.K⟩) ∧
+      P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q ∧ 0 < c ∧
+      15 * N ≤ Kd.Cd' ∧ 1 ≤ C₂₄ ∧ 2 * P.K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧ 0 ≤ Kα ∧ 0 < CQ ∧
+      P.K.HasLayerConstants P.isLogRadius G.lieInput_of_compactSpace Kd c eMc CQ KΛ ∧
+      b.HasThirdConfigChainRunsWithBounds P.e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁
+        CQ (Bc P.r) (aᵥ P.r) Kα := by
+  obtain ⟨BΛ, Bc, hB, Hrun⟩ := exists_eventually_hasChainCentreRuns G hsimple L
+  let u (r : ℝ) (hr : G.IsLogRadius r) :=
+    min (thirdAverageRadius hr G.lieInput_of_compactSpace L)
+      (exists_fieldAverage_extend_eq_complexAverage hr L).choose
+  have hu (r) (hr : G.IsLogRadius r) : 0 < u r hr :=
+    lt_min (thirdAverageRadius_pos hr _ _)
+      (exists_fieldAverage_extend_eq_complexAverage hr L).choose_spec.1
+  choose! v hv hv' using fun r (hr : G.IsLogRadius r) ↦
+    show ∃ v > (0 : ℝ), v ≤ u r hr from ⟨_, hu r hr, le_rfl⟩
+  by_cases hL : 28 ≤ L
   swap
-  · -- the numbers of the chain contain `lem:support-moved-minimiser`, so that there are no runs
-    refine ⟨aCirc, haC, hruns.mono fun C _ _ h aStar haS ha ↦ ⟨(h aStar haS ha).1, fun {η} hη hη₂ ↦
-      ⟨⟨1, 1, ϑcol, Cfl, cg, Cβ, ϑf, ϑl, Cl, 1, 1, 1, 1, 1, 1, η, 1, 1⟩, ⟨hfl, hl, le_rfl, le_rfl,
-        one_pos, one_pos, le_rfl, le_rfl, le_rfl, le_rfl, hη, hη₂, one_pos, one_pos⟩, rfl, le_rfl,
-        min ϑl ϑcol, lt_min hl.pos hfl.pos, le_rfl,
-        fun M₀ ↦ .of_forall fun γ hγ S 𝔇 _ _ _ _ hrun ↦ (hS ?_).elim⟩⟩⟩
-    obtain ⟨PN, hPN⟩ := hrun.hasChainNumbers.exists_isChainCentreNumbers
-    exact MinimiserConstants.of_sigma_eq (p := fun _ hr K ↦ HasSupportMovedMinimiser K hr hG Kd)
-      hrun.hasPreCouplingNumbers.minimiser_eq.symm hPN.hasSupportMovedMinimiser hr
-  obtain ⟨c₁₀', c₁₄, C₂₄', hc₁₀, -, hc₁₄, hC₂₄, hbox⟩ := hS.exists_boxPairProperty hL hK hMc
-    b.isFreeDataConstants b.isBoxGeneralConstants
-  obtain ⟨d₀, hd₀, H⟩ := H hK hS hMc hν₀ hν₁ hδ (hbd ▸ Kd.B₆_nonneg) hrad hβ₀ hβ₁.le
-    b.isFreeDataConstants hc₁₀ hc₁₄ hC₂₄ hbox hfl hl
-  have hB₃ := K.B₃_pos
-  refine ⟨min aCirc (min (d / (2 * K.B₃)) (d₀ / 2)), by positivity,
-    hruns.mono fun C _ _ h aStar haS ha ↦ ?_⟩
-  simp only [le_min_iff] at ha
-  obtain ⟨ha, hd', hd₀'⟩ := ha
-  rw [le_div_iff₀' (by positivity)] at hd' hd₀'
-  obtain ⟨hWT, hc, hcentre⟩ := h aStar haS ha
-  refine ⟨hWT, fun {η} hη hη₂ ↦ ?_⟩
-  obtain ⟨𝒬, hQ, ⟨-, -, hQη⟩, ϑ₁, hϑ₁, hsize, href, H⟩ := H haS (by linarith) hd₀' hη hη₂
-  refine ⟨𝒬, hQ, hQη, hsize, ϑ₁, hϑ₁, href, fun M₀ ↦ ?_⟩
-  filter_upwards [hcentre M₀ hϑ₁ hν₀ hν₁ hrad' hbd (by linarith) hβ₁,
-    H.eventually_hasThirdConfigChainTerms hQ (by omega) haS hc haᵥ C,
-    C.eventually_hasLayerConstants hlay Q.O (2 * ((L : ℝ) ^ 2 * Kα)),
-    hlay.eventually_hasThirdAtNewBackgrounds hQ (by omega) hKα C Q.O]
-    with γ hcentre H hlayers hn hγ S 𝔇 B₃ Cϑ Cp Cα hrun
-  exact H hγ S 𝔇 hrun.isRunData hrun.hasPreCouplingNumbers hrun.hasOperationNumbers
-    hrun.hasChainNumbers (hcentre hγ S 𝔇 hrun).2
-    (hlayers hγ S 𝔇 hrun.isRunData hrun.hasPreCouplingNumbers) hKα
-    (hn hγ S 𝔇 hrun.isRunData hrun.hasPreCouplingNumbers hrun.hasChainNumbers) hrun.s_eq
+  · exact ⟨v, Bc, fun r hr ↦ ⟨hv r hr, (le_min_iff.mp (hv' r hr)).1,
+      (le_min_iff.mp (hv' r hr)).2, fun β ↦ (hB r hr β).2⟩, fun _ _ _ _ _ ↦ .of_forall fun P ↦
+      absurd P.twentyEight_le_L hL⟩
+  choose! aᵥ haᵥ H using fun r (hr : G.IsLogRadius r) ↦
+    MinimiserConstants.BoxConstants.HasChainCentreRuns.exists_hasThirdConfigChainRunsWithBounds
+      (G := G) hr G.lieInput_of_compactSpace hL
+  have hmin r hr := lt_min (haᵥ r hr) (hv r hr)
+  refine ⟨fun r ↦ min (aᵥ r) (v r), Bc, fun r hr ↦ ⟨hmin r hr,
+    (min_le_right _ _).trans (le_min_iff.mp (hv' r hr)).1,
+    (min_le_right _ _).trans (le_min_iff.mp (hv' r hr)).2, fun β ↦ (hB r hr β).2⟩,
+    fun {cMax} hcMax Amin f₀ {δ₀} hδ₀ ↦ ?_⟩
+  filter_upwards [Hrun hmin hcMax Amin f₀ hδ₀] with P
+    ⟨eMc, eM₂, Q, b, Kd, Kc, c₀, A, c, a, C₂₄, C₀, C₁, Kα, hnum, hQ, hc, hCd, hlay, hC₂₄, hC₀, hC₁,
+      hKα, _, H'⟩
+  have hMc := (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.le_succ _))).trans
+    hQ.L_mul_R₂_add_one_mul_M₁_le
+  obtain ⟨CQ, KΛ, hlay⟩ := hlay
+  obtain ⟨cQ, CQ', Klr, h⟩ := hlay (ν := ⟨P.K.a₀v, P.K.a₁v, 0, Kd.B₆, 0, 0⟩) rfl rfl
+    (mul_nonneg Kd.Cd_nonneg hc.le) rfl (by norm_num) one_pos
+  exact ⟨eMc, eM₂, Q, b, Kd, Kc, c₀, A, c, a, C₂₄, C₀, C₁, Kα, CQ, KΛ, hnum, hQ, hc, hCd, hC₂₄, hC₀,
+    hC₁, hKα, h.CQ_pos, hlay, H _ P.isLogRadius hQ.isMinimalOrbit hMc (min_le_left _ _) hlay hKα
+      (H' h.isLocalReferenceConstants_mul)⟩
 
 /-- Common maps for the terms of the runs at small coupling.
 The reference constant is that of `lem:local-reference` for the
@@ -304,26 +413,13 @@ theorem ZeroCouplingSetting.exists_eventually_hasThirdConfigChainRuns (G : Gauge
       15 * N ≤ Kd.Cd' ∧ 1 ≤ C₂₄ ∧ 2 * P.K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧ 0 ≤ Kα ∧ 0 < CQ ∧
       P.K.HasLayerConstants P.isLogRadius G.lieInput_of_compactSpace Kd c eMc CQ KΛ ∧
       b.HasThirdConfigChainRuns P.e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ CQ (Bc P.r) (aᵥ P.r) Kα := by
-  obtain ⟨BΛ, Bc, hB, Hrun⟩ := exists_eventually_hasChainCentreRuns G hsimple L
-  by_cases hL : 28 ≤ L
-  swap
-  · exact ⟨1, Bc, fun r hr ↦ ⟨one_pos, fun β ↦ (hB r hr β).2⟩, fun _ _ _ _ _ ↦ .of_forall fun P ↦
-      absurd P.twentyEight_le_L hL⟩
-  choose! aᵥ haᵥ H using fun r (hr : G.IsLogRadius r) ↦
-    MinimiserConstants.BoxConstants.HasChainCentreRuns.exists_hasThirdConfigChainRuns (G := G) hr
-      G.lieInput_of_compactSpace hL
-  refine ⟨aᵥ, Bc, fun r hr ↦ ⟨haᵥ r hr, fun β ↦ (hB r hr β).2⟩,
-    fun {cMax} hcMax Amin f₀ {δ₀} hδ₀ ↦ ?_⟩
-  filter_upwards [Hrun haᵥ hcMax Amin f₀ hδ₀] with P
-    ⟨eMc, eM₂, Q, b, Kd, Kc, c₀, A, c, a, C₂₄, C₀, C₁, Kα, hnum, hQ, hc, hCd, hlay, hC₂₄, hC₀, hC₁,
-      hKα, _, H'⟩
-  have hMc := (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.le_succ _))).trans
-    hQ.L_mul_R₂_add_one_mul_M₁_le
-  obtain ⟨CQ, KΛ, hlay⟩ := hlay
-  obtain ⟨cQ, CQ', Klr, h⟩ := hlay (ν := ⟨P.K.a₀v, P.K.a₁v, 0, Kd.B₆, 0, 0⟩) rfl rfl
-    (mul_nonneg Kd.Cd_nonneg hc.le) rfl (by norm_num) one_pos
-  exact ⟨eMc, eM₂, Q, b, Kd, Kc, c₀, A, c, a, C₂₄, C₀, C₁, Kα, CQ, KΛ, hnum, hQ, hc, hCd, hC₂₄, hC₀,
-    hC₁, hKα, h.CQ_pos, hlay, H _ P.isLogRadius hQ.isMinimalOrbit hMc le_rfl hlay hKα
-      (H' h.isLocalReferenceConstants_mul)⟩
+  obtain ⟨aᵥ, Bc, h, H⟩ := exists_eventually_hasThirdConfigChainRunsWithBounds G hsimple L
+  refine ⟨aᵥ, Bc, fun r hr ↦ ⟨(h r hr).1, (h r hr).2.2.2⟩, ?_⟩
+  intro cMax hcMax Amin f₀ δ₀ hδ₀
+  filter_upwards [H hcMax Amin f₀ hδ₀] with P
+    ⟨eMc, eM₂, Q, b, Kd, Kc, c₀, A, c, a, C₂₄, C₀, C₁, Kα, CQ, KΛ, hn, hQ, hc, hd,
+      hb, h₀, h₁, hk, hCQ, hl, hr⟩
+  exact ⟨eMc, eM₂, Q, b, Kd, Kc, c₀, A, c, a, C₂₄, C₀, C₁, Kα, CQ, KΛ, hn, hQ, hc, hd,
+    hb, h₀, h₁, hk, hCQ, hl, hr.toHasThirdConfigChainRuns⟩
 
 end CoreLean.WilsonLoop
