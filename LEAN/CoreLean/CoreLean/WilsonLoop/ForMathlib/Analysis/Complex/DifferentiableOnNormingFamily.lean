@@ -2,6 +2,8 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.NormingFamily
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.CircleAverage
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
@@ -15,11 +17,15 @@ estimate `F` is continuous, so its Cauchy integral exists in `W`, and it agrees 
 
 ## Main statements
 
-* `ContinuousLinearMap.circleIntegral_comp_comm`: a continuous linear map commutes with an integral
-  over a circle.
 * `IsNormingFamily.differentiableOn`: the criterion.
-* `DifferentiableOn.clm_apply_iteratedDeriv`: a continuous linear map commutes with the iterated
-  derivatives of a holomorphic function.
+* `ContinuousLinearMap.iteratedDeriv_comp_left`: a continuous linear map commutes with the iterated
+  derivatives.
+
+## Implementation notes
+
+In Mathlib the criterion would stand after `Mathlib/Analysis/Complex/CauchyIntegral.lean`, and
+`ContinuousLinearMap.iteratedDeriv_comp_left` in
+`Mathlib/Analysis/Calculus/IteratedDeriv/Lemmas.lean`.
 
 ## References
 
@@ -36,21 +42,14 @@ open scoped Real
 variable {E W : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup W]
   [NormedSpace ℂ W]
 
-/-- A continuous linear map commutes with an integral over a circle. -/
-theorem ContinuousLinearMap.circleIntegral_comp_comm [CompleteSpace E] [CompleteSpace W]
-    (L : W →L[ℂ] E) {f : ℂ → W} {c : ℂ} {R : ℝ} (hf : CircleIntegrable f c R) :
-    (∮ z in C(c, R), L (f z)) = L (∮ z in C(c, R), f z) := by
-  simp only [circleIntegral, ← map_smul]
-  exact L.intervalIntegral_comp_comm hf.out
-
-/-- A continuous linear map commutes with the iterated derivatives of a holomorphic function. -/
-theorem DifferentiableOn.clm_apply_iteratedDeriv [CompleteSpace W] {F : ℂ → W} {U : Set ℂ}
-    (hF : DifferentiableOn ℂ F U) (hU : IsOpen U) (L : W →L[ℂ] E) {z : ℂ} (hz : z ∈ U) (k : ℕ) :
-    L (iteratedDeriv k F z) = iteratedDeriv k (fun z ↦ L (F z)) z := by
-  have h := L.iteratedFDeriv_comp_left ((hF.contDiffOn (n := k) hU).contDiffAt (hU.mem_nhds hz))
-    le_rfl
+/-- A continuous linear map commutes with the iterated derivatives (compare
+`ContinuousLinearMap.iteratedFDeriv_comp_left`). -/
+theorem ContinuousLinearMap.iteratedDeriv_comp_left {𝕜 F G : Type*} [NontriviallyNormedField 𝕜]
+    [NormedAddCommGroup F] [NormedSpace 𝕜 F] [NormedAddCommGroup G] [NormedSpace 𝕜 G]
+    (L : F →L[𝕜] G) {f : 𝕜 → F} {x : 𝕜} {k : ℕ} (hf : ContDiffAt 𝕜 k f x) :
+    iteratedDeriv k (fun z ↦ L (f z)) x = L (iteratedDeriv k f x) := by
   simp only [iteratedDeriv_eq_iteratedFDeriv]
-  exact (congrArg (fun A ↦ A fun _ ↦ (1 : ℂ)) h).symm
+  exact congrArg (fun A ↦ A fun _ ↦ (1 : 𝕜)) (L.iteratedFDeriv_comp_left hf le_rfl)
 
 /-- **Holomorphy tested on a norming family**: `F` is holomorphic on `U` if the functions `ℓ_i ∘ F`
 are holomorphic and uniformly bounded on `U`, for a norming family of maps `ℓ_i`. -/

@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.NormingFamily
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.DifferentiableOnNormingFamily
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.HolomorphicDeriv
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.PairedReadings
 
@@ -30,6 +30,11 @@ readings are used at real points of the distinguished variable only.
 * `pairedDist_iteratedDeriv_le`, `pairedDist_iteratedDeriv_le_of_le_half`: the `k`-th derivative at
   a real point costs `C_k r^{-k}` in the interpolation distance.
 
+## Implementation notes
+
+In Mathlib the file would stand in `Mathlib/Analysis/Interpolation/`, after that of `pairedDist`;
+the two statements on `lp` belong with `lp.oscSeminorm` and `IsNormingFamily`.
+
 ## References
 
 Supplement, "Choice of radii" and `eq:interpolation-distance`.
@@ -38,6 +43,8 @@ Supplement, "Choice of radii" and `eq:interpolation-distance`.
 @[expose] public section
 
 open Metric Set
+
+open Polynomial.Chebyshev (derivConst derivSum)
 
 open scoped ENNReal
 
@@ -82,31 +89,21 @@ theorem IsHolomorphicSlicing.exists_of_forall_mem
   choose s hs using hex
   refine ⟨⟨⟨s, fun g₁ g₂ ↦ ?_⟩, fun c g ↦ ?_⟩,
     fun g z hz p ↦ (hs g z p).trans (ite_eq_left hz), hhol⟩
-  · ext z p
-    refine (hs _ z p).trans ?_
-    change _ = (s g₁ z : lp (fun _ : P ↦ E) ∞) p + (s g₂ z : lp (fun _ : P ↦ E) ∞) p
-    rw [hs, hs]
-    split_ifs
-    · rfl
-    · simp
-  · ext z p
-    refine (hs _ z p).trans ?_
-    change _ = c • (s g z : lp (fun _ : P ↦ E) ∞) p
-    rw [hs]
-    split_ifs
-    · rfl
-    · simp
+  all_goals
+    ext z p
+    by_cases hz : z ∈ ball 0 r <;> simp [hs, hz]
 
 namespace IsHolomorphicSlicing
 
+/-- A slice is bounded by the reading. -/
 theorem norm_le (hS : IsHolomorphicSlicing φ r S) (g : V) (z : ℂ) (hz : z ∈ ball 0 r) :
     ‖S g z‖ ≤ ‖g‖ :=
   lp.norm_le_of_forall_le (norm_nonneg g) fun p ↦
     (congrArg norm (hS.apply_eq g z hz p)).trans_le
       (lp.norm_apply_le_norm ENNReal.top_ne_zero _ _)
 
-/-- At a real point where `φ` maps the pairs `Q'` into `Q`, a slice does not increase the
-oscillation over the pairs. -/
+/-- At a point `z` of the disc where `φ z` maps the pairs `Q'` into `Q`, a slice does not increase
+the oscillation over the pairs. -/
 theorem oscSeminorm_le (hS : IsHolomorphicSlicing φ r S) {z : ℂ} (hz : z ∈ ball 0 r)
     (hQ : ∀ p p', (p, p') ∈ Q' → (φ z p, φ z p') ∈ Q) (g : V) :
     pairedOsc V' Q' (S g z) ≤ pairedOsc V Q g := by
@@ -136,8 +133,9 @@ theorem iteratedDeriv_apply (hS : IsHolomorphicSlicing φ r S) (g : V) (k : ℕ)
     (hz : z ∈ ball 0 r) (p : P) :
     ((iteratedDeriv k (S g) z : V') : lp (fun _ : P ↦ E) ∞) p =
       iteratedDeriv k (fun z ↦ (g : lp (fun _ : 𝓣 ↦ E) ∞) (φ z p)) z := by
-  refine ((hS.differentiableOn g).clm_apply_iteratedDeriv isOpen_ball
-    ((lp.evalCLM ℂ (fun _ : P ↦ E) ∞ p).comp V'.subtypeL) hz k).trans ?_
+  refine (((lp.evalCLM ℂ (fun _ : P ↦ E) ∞ p).comp V'.subtypeL).iteratedDeriv_comp_left
+    (((hS.differentiableOn g).contDiffOn isOpen_ball).contDiffAt
+      (isOpen_ball.mem_nhds hz))).symm.trans ?_
   refine Filter.EventuallyEq.iteratedDeriv_eq k ?_
   filter_upwards [isOpen_ball.mem_nhds hz] with w hw using hS.apply_eq g w hw p
 
@@ -153,8 +151,7 @@ theorem pairedDist_iteratedDeriv_le (hS : IsHolomorphicSlicing φ r S) {δ ρ : 
     (hQ : ∀ x : ℝ, |x| ≤ δ → ∀ p p', (p, p') ∈ Q' → (φ x p, φ x p') ∈ Q)
     (hθ : θ ∈ Ico (0 : ℝ) 1) (k : ℕ) {x : ℝ} (hx : |x| ≤ δ) (f : V) :
     pairedDist V' Q' θ (iteratedDeriv k (S f) x) ≤
-      δ⁻¹ ^ k * (∑' m : ℤ, |(m : ℝ)| ^ (2 * k) * (ρ ^ (-(1 - θ))) ^ m.natAbs) *
-        pairedDist V Q θ f := by
+      δ⁻¹ ^ k * derivSum k (ρ ^ (-(1 - θ))) * pairedDist V Q θ f := by
   have hδr : δ < r :=
     (lt_mul_of_one_lt_right hδ (Polynomial.Chebyshev.one_lt_add_inv_div_two hρ)).trans hr
   exact interpDist_iteratedDeriv_le (M := normSeminorm ℂ V)
@@ -170,8 +167,7 @@ theorem pairedDist_iteratedDeriv_le_of_le_half (hS : IsHolomorphicSlicing φ r S
     (hQ : ∀ x : ℝ, |x| ≤ r / 2 → ∀ p p', (p, p') ∈ Q' → (φ x p, φ x p') ∈ Q)
     (hθ : θ ∈ Icc (0 : ℝ) (1 / 2)) (k : ℕ) {x : ℝ} (hx : |x| ≤ r / 2) (f : V) :
     pairedDist V' Q' θ (iteratedDeriv k (S f) x) ≤
-      2 ^ k * (∑' m : ℤ, |(m : ℝ)| ^ (2 * k) * (2 ^ (-(1 / 2) : ℝ)) ^ m.natAbs) * r⁻¹ ^ k *
-        pairedDist V Q θ f :=
+      derivConst k * r⁻¹ ^ k * pairedDist V Q θ f :=
   interpDist_iteratedDeriv_le_of_le_half (M := normSeminorm ℂ V)
     (R := pairedOsc V Q) (R' := pairedOsc V' Q') (ev := S.toAddMonoidHom)
     ((lp.continuous_oscSeminorm (𝕜 := ℂ) Q').comp continuous_subtype_val) hr

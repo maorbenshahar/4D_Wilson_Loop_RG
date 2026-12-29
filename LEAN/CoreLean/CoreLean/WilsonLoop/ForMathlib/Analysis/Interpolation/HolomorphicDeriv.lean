@@ -26,6 +26,10 @@ interpolation distance, and the distance is subadditive.
 The space `W` contains the dependence on the variables which are not differentiated: in the
 Supplement its elements are pairs of readings with the other parameters still free.
 
+In Mathlib the file would stand after that of `interpDist`, in a new folder
+`Mathlib/Analysis/Interpolation/`, and `iteratedDeriv_comp_mul_left` in
+`Mathlib/Analysis/Calculus/IteratedDeriv/Lemmas.lean`.
+
 ## References
 
 Supplement, "Choice of radii" and `eq:interpolation-distance`.
@@ -35,11 +39,12 @@ Supplement, "Choice of radii" and `eq:interpolation-distance`.
 
 open Filter Metric Polynomial Set
 
-open Polynomial.Chebyshev (T expansionCoeff)
+open Polynomial.Chebyshev (T derivConst derivSum expansionCoeff)
 
 open scoped Topology
 
-/-- The iterated derivative of `z ↦ f (c z)`, with no hypothesis on `f`. -/
+/-- The iterated derivative of `z ↦ f (c z)`: Mathlib's `iteratedDeriv_comp_const_smul` without the
+hypothesis `ContDiff`. -/
 theorem iteratedDeriv_comp_mul_left {𝕜 E : Type*} [NontriviallyNormedField 𝕜]
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] (c : 𝕜) (f : 𝕜 → E) (k : ℕ) :
     iteratedDeriv k (fun z ↦ f (c * z)) = fun z ↦ c ^ k • iteratedDeriv k f (c * z) := by
@@ -87,7 +92,7 @@ private theorem interpDist_iteratedDeriv_le_one (hR' : Continuous R') {ρ : ℝ}
     (hM : ∀ g, ∀ z ∈ ball 0 r, ‖ev g z‖ ≤ M g) (hR : ∀ g, ∀ x : ℝ, |x| ≤ 1 → R' (ev g x) ≤ R g)
     (hθ : θ ∈ Ico (0 : ℝ) 1) (k : ℕ) {x : ℝ} (hx : |x| ≤ 1) (f : V) :
     interpDist (normSeminorm ℂ W) R' θ (iteratedDeriv k (ev f) x) ≤
-      (∑' m : ℤ, |(m : ℝ)| ^ (2 * k) * (ρ ^ (-(1 - θ))) ^ m.natAbs) * interpDist M R θ f := by
+      derivSum k (ρ ^ (-(1 - θ))) * interpDist M R θ f := by
   have hρ0 : 0 < ρ := one_pos.trans hρ
   have hr1 : 1 < r := (Chebyshev.one_lt_add_inv_div_two hρ).trans hr
   have hc (g : V) : ContinuousOn (ev g) (closedBall 0 1) :=
@@ -115,8 +120,8 @@ private theorem interpDist_iteratedDeriv_le_one (hR' : Continuous R') {ρ : ℝ}
   have h := interpDist_le_tsum_map (M := M) (R := R) (R' := R') (f := f) (Ico_subset_Icc_self hθ)
     (fun m ↦ by positivity) (fun m ↦ by positivity) hSM hSR
     (by simpa only [hpow] using
-      Chebyshev.summable_abs_pow_mul_pow_natAbs (2 * k) (by positivity) hq) hlim
-  simpa only [hpow] using h
+      Chebyshev.summable_derivSum k (by positivity) hq) hlim
+  simpa only [hpow, derivSum] using h
 
 /-- **The interpolation distance of a derivative** (Supplement, "Choice of radii").  Let `ev g` be
 holomorphic on the disc of radius `r` with `‖ev g z‖ ≤ M g` there, and let `R' (ev g x) ≤ R g` for
@@ -127,8 +132,7 @@ theorem interpDist_iteratedDeriv_le (hR' : Continuous R') {δ ρ : ℝ} (hδ : 0
     (hM : ∀ g, ∀ z ∈ ball 0 r, ‖ev g z‖ ≤ M g) (hR : ∀ g, ∀ x : ℝ, |x| ≤ δ → R' (ev g x) ≤ R g)
     (hθ : θ ∈ Ico (0 : ℝ) 1) (k : ℕ) {x : ℝ} (hx : |x| ≤ δ) (f : V) :
     interpDist (normSeminorm ℂ W) R' θ (iteratedDeriv k (ev f) x) ≤
-      δ⁻¹ ^ k * (∑' m : ℤ, |(m : ℝ)| ^ (2 * k) * (ρ ^ (-(1 - θ))) ^ m.natAbs) *
-        interpDist M R θ f := by
+      δ⁻¹ ^ k * derivSum k (ρ ^ (-(1 - θ))) * interpDist M R θ f := by
   let ev' : V →+ ℂ → W := AddMonoidHom.mk' (fun g z ↦ ev g (δ * z)) fun g₁ g₂ ↦ by
     ext z
     simp
@@ -155,27 +159,22 @@ theorem interpDist_iteratedDeriv_le (hR' : Continuous R') {δ ρ : ℝ} (hδ : 0
 
 /-- **The interpolation distance of a derivative, uniformly in `θ ≤ 1 / 2`** (Supplement, "Choice of
 radii"): with the real bound on the half ball, the `k`-th derivative at a point of the half ball,
-such as zero, costs `C_k r^{-k}`, where `C_k = 2^k ∑_{m ∈ ℤ} |m|^{2k} 2^{-|m|/2}`. -/
+such as zero, costs `C_k r^{-k}`, with the constant `C_k` of
+`Polynomial.Chebyshev.derivConst`. -/
 theorem interpDist_iteratedDeriv_le_of_le_half (hR' : Continuous R') (hr : 0 < r)
     (hd : ∀ g, DifferentiableOn ℂ (ev g) (ball 0 r)) (hM : ∀ g, ∀ z ∈ ball 0 r, ‖ev g z‖ ≤ M g)
     (hR : ∀ g, ∀ x : ℝ, |x| ≤ r / 2 → R' (ev g x) ≤ R g) (hθ : θ ∈ Icc (0 : ℝ) (1 / 2)) (k : ℕ)
     {x : ℝ} (hx : |x| ≤ r / 2) (f : V) :
     interpDist (normSeminorm ℂ W) R' θ (iteratedDeriv k (ev f) x) ≤
-      2 ^ k * (∑' m : ℤ, |(m : ℝ)| ^ (2 * k) * (2 ^ (-(1 / 2) : ℝ)) ^ m.natAbs) * r⁻¹ ^ k *
-        interpDist M R θ f := by
-  have hq (θ : ℝ) (hθ : θ ≤ 1 / 2) := Chebyshev.summable_abs_pow_mul_pow_natAbs (2 * k)
-    (q := 2 ^ (-(1 - θ))) (by positivity)
-    (Real.rpow_lt_one_of_one_lt_of_neg one_lt_two (by linarith))
-  have hsum : ∑' m : ℤ, |(m : ℝ)| ^ (2 * k) * ((2 : ℝ) ^ (-(1 - θ))) ^ m.natAbs ≤
-      ∑' m : ℤ, |(m : ℝ)| ^ (2 * k) * ((2 : ℝ) ^ (-(1 / 2) : ℝ)) ^ m.natAbs := by
-    refine (hq θ hθ.2).tsum_le_tsum (fun m ↦ ?_) (by convert hq (1 / 2) le_rfl using 5; norm_num)
-    gcongr
-    · exact one_le_two
-    · linarith [hθ.2]
+      derivConst k * r⁻¹ ^ k * interpDist M R θ f := by
   refine (interpDist_iteratedDeriv_le hR' (half_pos hr) one_lt_two (by linarith) hd hM hR
     ⟨hθ.1, by linarith [hθ.2]⟩ k hx f).trans
     (mul_le_mul_of_nonneg_right ?_ (interpDist_nonneg M R θ f))
-  rw [inv_div, div_eq_mul_inv, mul_pow, mul_right_comm]
+  have hsum : derivSum k ((2 : ℝ) ^ (-(1 - θ))) ≤ derivSum k (2 ^ (-(1 / 2) : ℝ)) :=
+    Chebyshev.derivSum_mono k (by positivity)
+      (Real.rpow_le_rpow_of_exponent_le one_le_two (by linarith [hθ.2]))
+      (Real.rpow_lt_one_of_one_lt_of_neg one_lt_two (by norm_num))
+  rw [inv_div, div_eq_mul_inv, mul_pow, derivConst, mul_right_comm]
   gcongr
 
 end Deriv
