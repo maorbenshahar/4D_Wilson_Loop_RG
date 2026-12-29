@@ -1332,6 +1332,9 @@ public import CoreLean.WilsonLoop.Core.LastStageReference
 public import CoreLean.WilsonLoop.Core.LastStageRegular
 public import CoreLean.WilsonLoop.Core.LastStageTested
 public import CoreLean.WilsonLoop.Core.LastStageThresholds
+public import CoreLean.WilsonLoop.Core.LastTestBackground
+public import CoreLean.WilsonLoop.Core.LastTestCurrent
+public import CoreLean.WilsonLoop.Core.LastTestGauge
 public import CoreLean.WilsonLoop.Core.LastTests
 public import CoreLean.WilsonLoop.Core.LastTestsConditions
 public import CoreLean.WilsonLoop.Core.LastTestsExists
@@ -1719,6 +1722,11 @@ public import CoreLean.WilsonLoop.Core.MeanTransportUnit
 public import CoreLean.WilsonLoop.Core.MeanTransportsAverages
 public import CoreLean.WilsonLoop.Core.MeanTransportsGauge
 public import CoreLean.WilsonLoop.Core.MeanTransportsOne
+public import CoreLean.WilsonLoop.Core.MembershipChain
+public import CoreLean.WilsonLoop.Core.MembershipChainCubes
+public import CoreLean.WilsonLoop.Core.MembershipChainExterior
+public import CoreLean.WilsonLoop.Core.MembershipChainFactors
+public import CoreLean.WilsonLoop.Core.MembershipChainRegions
 public import CoreLean.WilsonLoop.Core.MidpointPhase
 public import CoreLean.WilsonLoop.Core.MinimalBackgroundBase
 public import CoreLean.WilsonLoop.Core.MinimalOrbit
