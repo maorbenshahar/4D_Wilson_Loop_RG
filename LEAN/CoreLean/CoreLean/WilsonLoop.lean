@@ -2652,6 +2652,8 @@ public import CoreLean.WilsonLoop.Core.ThirdPairMoved
 public import CoreLean.WilsonLoop.Core.ThirdPairRegular
 public import CoreLean.WilsonLoop.Core.ThirdPairTrivial
 public import CoreLean.WilsonLoop.Core.ThirdPairUnitGain
+public import CoreLean.WilsonLoop.Core.ThroughConditions
+public import CoreLean.WilsonLoop.Core.ThroughConditionsSmall
 public import CoreLean.WilsonLoop.Core.TopAnalyticVertices
 public import CoreLean.WilsonLoop.Core.TopAverageLog
 public import CoreLean.WilsonLoop.Core.TopCoarseBounds

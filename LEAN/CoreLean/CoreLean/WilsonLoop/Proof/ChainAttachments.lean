@@ -3,7 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.ArgumentRotation
 public import CoreLean.WilsonLoop.Core.PlainChain
 public import CoreLean.WilsonLoop.Core.WilsonPartComplexSmall
-public import CoreLean.WilsonLoop.Core.ChainConditionsSmall
 public import CoreLean.WilsonLoop.Core.ChainPieceLocality
 public import CoreLean.WilsonLoop.Core.CubeFieldLocality
 public import CoreLean.WilsonLoop.Core.FieldReachedComponents
@@ -14,6 +13,7 @@ public import CoreLean.WilsonLoop.Core.PieceChain
 public import CoreLean.WilsonLoop.Core.PieceConnected
 public import CoreLean.WilsonLoop.Core.PieceSum
 public import CoreLean.WilsonLoop.Core.RealThirdFieldOfBase
+public import CoreLean.WilsonLoop.Core.ThroughConditionsSmall
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 
@@ -496,7 +496,9 @@ theorem chainAttachments : True := by
   have _ := @AdmissibleConstants.ChainExponents.of_eq
   have _ := @EvaluationRadii.excessRoom_pos
   have _ := @EvaluationRadii.excessRoom_le_one
-  have _ := @ParameterSystem.IsAdmissible.α₀_div_le_mul_ε
+  -- lem:through-conditions: the constants eq:through-constants of the bases of a formation satisfy
+  -- the hypothesis of lem:chain-conditions at every level, and eq:through-relative.
+  have _ := @AdmissibleConstants.eventually_throughConditions
   trivial
 
 end CoreLean.WilsonLoop
