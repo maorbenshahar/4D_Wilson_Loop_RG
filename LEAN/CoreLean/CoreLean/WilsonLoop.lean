@@ -2808,6 +2808,7 @@ public import CoreLean.WilsonLoop.Core.ThirdConfigDataEmpty
 public import CoreLean.WilsonLoop.Core.ThirdConfigDataRestriction
 public import CoreLean.WilsonLoop.Core.ThirdConfigDomains
 public import CoreLean.WilsonLoop.Core.ThirdConfigEnds
+public import CoreLean.WilsonLoop.Core.ThirdConfigEndsCentre
 public import CoreLean.WilsonLoop.Core.ThirdConfigEndsForm
 public import CoreLean.WilsonLoop.Core.ThirdConfigFinalLink
 public import CoreLean.WilsonLoop.Core.ThirdConfigFinalRows

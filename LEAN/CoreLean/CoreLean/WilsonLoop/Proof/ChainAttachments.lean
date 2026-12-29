@@ -1192,6 +1192,10 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.stageSourceData_thirdStageData
   -- Core prop:third-configuration (i), the source on the full stencil.
   have _ := @Label.AreSmallOld.ThirdRowEstimates.split_of_stencil
+  -- Core lem:third-exists and prop:third-configuration, the real pair and restriction.
+  have _ := @Label.AreSmallOld.IsChainCentreAt.third_config_at_centre
+  have _ := @Label.AreSmallOld.IsChainCentreAt.third_boundary_average
+  have _ := @Label.AreSmallOld.IsChainCentreAt.third_restriction_of_rows
   trivial
 
 end CoreLean.WilsonLoop
