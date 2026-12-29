@@ -58,21 +58,29 @@ local notation "near" => siteNbhd hole (9 * (rad))
 local notation "cost" => ChainStageData.KE T * (Scales.L (CubeSystem.toScales C) * loss)
 
 /-- A source on a layer bond is read at the first end, which can
-belong to the preceding layer (`prop:chain-excess`). -/
-theorem spacing_ratio_le_of_layer (hb : b ∈ ℓ.toDomainSeq.layerBonds i hi) :
-    C.spacing i / C.spacing n ≤ C.L * qₗ leftEnd := by
-  have hs := (ℓ.toDomainSeq.toDomSeq.mem_iff leftEnd (i - 1)).1
-    (ℓ.toDomainSeq.bondCells_subset_Ω_pred C.two_mul_L_le_mul_pow_eM hi hb
+belong to the preceding layer (`prop:chain-excess`). The sequence is that of
+the label or the old one. -/
+theorem spacing_div_le_of_layer {D : DomainSeq C.toScales C.eM C.eM_le_mT 27}
+    (hb : b ∈ D.layerBonds i hi) :
+    C.spacing i / C.spacing n ≤ C.L * (D.spacingAt leftEnd / (Dₙ).spacingAt leftEnd) := by
+  have hs := (D.toDomSeq.mem_iff leftEnd (i - 1)).1
+    (D.bondCells_subset_Ω_pred C.two_mul_L_le_mul_pow_eM hi hb
       (C.centre_mem_bondCells_left hi b))
-  unfold chainUnitRatio
   rw [← mul_div_assoc]
-  refine div_le_div₀ (mul_nonneg (Nat.cast_nonneg _) (ℓ.toDomainSeq.spacingAt_pos _).le)
+  refine div_le_div₀ (mul_nonneg (Nat.cast_nonneg _) (D.spacingAt_pos _).le)
     ?_ ((Dₙ).spacingAt_pos _) (C.spacing_monotone
       (h𝒳.sc_le_of_Ω_subset hL (fun _ ↦ subset_rfl) _))
   rw [DomainSeq.spacingAt, ← C.spacing_succ]
   exact C.spacing_monotone (by omega)
 
-private theorem box_shift (D : stages) (hX : X ∈ 𝒳) (hY : X ⊆ Y₁)
+/-- `spacing_div_le_of_layer` for the label. -/
+theorem spacing_ratio_le_of_layer (hb : b ∈ ℓ.toDomainSeq.layerBonds i hi) :
+    C.spacing i / C.spacing n ≤ C.L * qₗ leftEnd :=
+  spacing_div_le_of_layer hb
+
+/-- A lower bound for `𝔅` near a point of the enlarged support of a cut-off
+(Core `prop:chain-excess`). -/
+theorem StageSourceData.box_weight_le_of_siteDist (D : stages) (hX : X ∈ 𝒳) (hY : X ⊆ Y₁)
     (hϑ : ϑ ≤ T.ς) {x y v z : Site C.size}
     (hz : T.χ X z ≠ 0) (hvz : dinf v z ≤ 3 * C.L ^ ℓ.toDomainSeq.toDomSeq.sc v)
     (hd : dinf y v ≤ 2 * C.L ^ n) (hv : (𝔖₃).D'.siteDist x v ≤ 8 * C.L) :
@@ -117,7 +125,7 @@ theorem StageSourceData.box_weight_le_of_row (D : stages)
   have key (v) (hv : v ∈ (𝔖₁).D'.Ω i) (hc : v ∈ C.bondCells hi b) :
       weight X y * ϑ ≤ loss * 𝔅 leftEnd := by
     have hle := ((𝔖₃).D'.toDomSeq.mem_iff v i).1 (hs i hv)
-    refine box_shift D hX hY hϑ hχ (v := v) ?_ ?_ ?_
+    refine D.box_weight_le_of_siteDist hX hY hϑ hχ (v := v) ?_ ?_ ?_
     · exact (Scales.dinf_le_two_mul_of_mem_bondCells hc hz).trans (Nat.mul_le_mul
         (by decide) (Nat.pow_le_pow_right C.L_pos (((𝔖₁).D.toDomSeq.mem_iff v i).1
           ((𝔖₁).Ω_subset i hv))))
