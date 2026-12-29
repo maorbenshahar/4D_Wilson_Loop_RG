@@ -1020,6 +1020,17 @@ theorem chainAttachments : True := by
   have _ := @ThroughFormation.Geometry.ThirdInput.step
   have _ := @ThroughFormation.Geometry.OperationData.terminal
   have _ := @ThroughFormation.Geometry.exists_membership_through_operations
+  -- def:evaluation-pairs(ii) at the centres of the actual links.
+  have _ := @MinimiserConstants.CollarFlow.exists_log_radius
+  have _ := @ConstructionChain.Fields.presents_ofConfig
+  have _ := @ConstructionChain.Fields.InitialLinks.atCentres
+  have _ := @ConstructionChain.Fields.ThirdData.charts
+  have _ := @ConstructionChain.Gluing.Analytic.isThird
+  -- prop:membership-moves(i), including restrictions meeting the hole.
+  have _ := @Label.AreSmallOld.ExteriorMoveData.Sources.explicit
+  have _ := @ConstructionChain.Fields.InitialLinks.formation
+  have _ := @ConstructionChain.Fields.InitialLinks.operation
+  have _ := @ConstructionChain.Fields.InitialLinks.exterior_inputs
   trivial
 
 end CoreLean.WilsonLoop

@@ -2024,6 +2024,11 @@ public import CoreLean.WilsonLoop.Core.OperationGauge
 public import CoreLean.WilsonLoop.Core.OperationGaugeAction
 public import CoreLean.WilsonLoop.Core.OperationGluing
 public import CoreLean.WilsonLoop.Core.OperationIndex
+public import CoreLean.WilsonLoop.Core.OperationInstance
+public import CoreLean.WilsonLoop.Core.OperationInstanceCharts
+public import CoreLean.WilsonLoop.Core.OperationInstanceFormation
+public import CoreLean.WilsonLoop.Core.OperationInstanceMoves
+public import CoreLean.WilsonLoop.Core.OperationInstanceThird
 public import CoreLean.WilsonLoop.Core.OperationIntegrandGauge
 public import CoreLean.WilsonLoop.Core.OperationLocality
 public import CoreLean.WilsonLoop.Core.OperationPairs
