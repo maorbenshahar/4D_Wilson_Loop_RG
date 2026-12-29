@@ -155,6 +155,14 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
 theorem outerCubes_apply {α : Type*} (σ : Fin 3 → Finset α) (j : Fin 3) :
     outerCubes σ j = σ j := by simp [outerCubes]
 
+/-- **A small and old component is connected through walls** (Core `def:treated-components`(ii)):
+the components of `Z_n` are joined by touching cubes, and a small and old one is a box. -/
+theorem IsSmallOld.isConn (hX : ℓ.IsSmallOld P X) : Cubes.IsConn X := by
+  have h := hX.isBox_inter n hX.oldOrder_lt.le le_rfl
+  rw [inter_eq_right.2 hX.unionSites_subset_Z] at h
+  obtain ⟨c, l, rfl⟩ := CubeGrid.isBox_of_isBox_unionSites h
+  exact Cubes.isConn_box (nonempty_of_mem_largeComponents hX.mem_largeComponents)
+
 /-- The components of `𝒳` are separated by more than the cubes which the expansions add. -/
 theorem AreSmallOld.pairwise_disjoint_enlarge (h𝒳 : ℓ.AreSmallOld P 𝒳) (hR : 4 < C.R n) :
     Pairwise fun X X' : 𝒳 ↦ Disjoint (Cubes.enlarge (Cubes.enlargeIter 3 X.1))
@@ -210,8 +218,7 @@ theorem MeetsEnlargement.mono {Y Y' : Finset (C.pi n ℓ.ord_le).Idx}
 /-- A set which contains a component meets `𝒵^∼`. -/
 theorem AreSmallOld.meetsEnlargement_of_subset (h𝒳 : ℓ.AreSmallOld P 𝒳) (hX : X ∈ 𝒳)
     {Y : Finset (C.pi n ℓ.ord_le).Idx} (hY : X ⊆ Y) : ℓ.MeetsEnlargement 𝒳 Y := by
-  have h : Cubes.IsConn X := isConn_of_mem_largeComponents (h𝒳 X hX).mem_largeComponents
-  obtain ⟨c, hc⟩ := h.nonempty
+  obtain ⟨c, hc⟩ := nonempty_of_mem_largeComponents (h𝒳 X hX).mem_largeComponents
   refine ⟨c, hY hc, X, hX, unionSites_subset_componentNbhd ℓ X ?_⟩
   rwa [CubeGrid.mem_unionSites, CubeGrid.cubeOf_centre]
 
@@ -224,7 +231,7 @@ theorem AreSmallOld.connected_pieceIndex (h𝒳 : ℓ.AreSmallOld P 𝒳) (hR : 
     ((Cubes.nearGraph _ 3).induce (ℓ.pieceIndex 𝒳 D σ : Set (C.pi n ℓ.ord_le).Idx)).Connected := by
   obtain ⟨r, hr, J, hJ, hf⟩ := hf
   refine Cubes.connected_nearGraph_indexDomain (r := 3) (h𝒳.pairwise_disjoint_enlarge hR) hD
-    (fun X ↦ isConn_of_mem_largeComponents (h𝒳 _ X.2).mem_largeComponents) fun i hi ↦ ?_
+    (fun X ↦ (h𝒳 _ X.2).isConn) fun i hi ↦ ?_
   obtain ⟨T, hT, hσ⟩ := hf.exists_of_ne_zero hr h ⟨i, hi⟩
   rw [show outerCubes σ i = σ ⟨i, hi⟩ from outerCubes_apply σ ⟨i, hi⟩]
   exact ⟨T ∪ J ⟨i, hi⟩, union_subset hT (hJ _), fun c hc ↦ (hσ c hc).1⟩
@@ -234,7 +241,7 @@ theorem AreSmallOld.connected_pieceIndex_empty (h𝒳 : ℓ.AreSmallOld P 𝒳) 
     (hD : Cubes.IsConn D) : ((Cubes.nearGraph _ 3).induce
       (ℓ.pieceIndex 𝒳 D (fun _ ↦ ∅) : Set (C.pi n ℓ.ord_le).Idx)).Connected := by
   refine Cubes.connected_nearGraph_indexDomain (r := 3) (h𝒳.pairwise_disjoint_enlarge hR) hD
-    (fun X ↦ isConn_of_mem_largeComponents (h𝒳 _ X.2).mem_largeComponents) fun i _ ↦ ?_
+    (fun X ↦ (h𝒳 _ X.2).isConn) fun i _ ↦ ?_
   exact ⟨∅, empty_subset _, fun c hc ↦ by simp at hc⟩
 
 /-- **The index domain of a piece with outer cubes which does not vanish has a cube in common with
@@ -271,8 +278,7 @@ theorem IsSmallOld.isConn_bodyCubes (hX : ℓ.IsSmallOld P X) : Cubes.IsConn (�
   have hg := C.pi_side_dvd_r ℓ.ord_le
   rw [componentNbhd, ← hX.unionSites_cover, CubeGrid.enlargeSites_unionSites,
     ← CubeGrid.unionSites_refine hg, CubeGrid.meeting_unionSites]
-  have h : Cubes.IsConn X := isConn_of_mem_largeComponents hX.mem_largeComponents
-  exact CubeGrid.IsConn.refine hg ((CubeGrid.IsConn.cover hg h).enlargeIter 2)
+  exact CubeGrid.IsConn.refine hg ((CubeGrid.IsConn.cover hg hX.isConn).enlargeIter 2)
 
 /-- The body of `X` admits no other component. -/
 theorem AreSmallOld.pieceBase_bodyCubes (h𝒳 : ℓ.AreSmallOld P 𝒳) (hX : X ∈ 𝒳) (hR : 2 ≤ C.R n) :
@@ -326,7 +332,7 @@ theorem AreSmallOld.connected_bodyPieceIndex (h𝒳 : ℓ.AreSmallOld P 𝒳) (h
   rw [h𝒳.bodyPieceIndex_eq hX (by omega)]
   refine Cubes.connected_nearGraph_indexDomain (r := 3) (h𝒳.pairwise_disjoint_enlarge hR)
     (h𝒳 X hX).isConn_bodyCubes
-    (fun X ↦ isConn_of_mem_largeComponents (h𝒳 _ X.2).mem_largeComponents) fun i hi ↦ ?_
+    (fun X ↦ (h𝒳 _ X.2).isConn) fun i hi ↦ ?_
   obtain ⟨T, hT, hσ⟩ := hf.exists_of_ne_zero hr h ⟨i, hi⟩
   rw [show outerCubes σ i = σ ⟨i, hi⟩ from outerCubes_apply σ ⟨i, hi⟩]
   -- the inner cubes in the body belong to every domain, so that a chain may stop before them
@@ -440,7 +446,7 @@ theorem HasLocalPieces.connected_and_meetsEnlargement (h : 𝔳.HasLocalPieces �
     obtain ⟨hi', hiY⟩ := mem_filter.1 hi
     subst hiY
     refine absurd ⟨hconn ((h.isConn_newDomain i hi').union_biUnion (fun X _ ↦
-      isConn_of_mem_largeComponents (h𝒳 _ X.2).mem_largeComponents) fun X hX ↦ ?_),
+      (h𝒳 _ X.2).isConn) fun X hX ↦ ?_),
       (h.meets_of_mem_newOnly i hi').mono subset_union_left⟩ hP
     rw [inter_comm]
     exact (mem_filter.1 hX).2

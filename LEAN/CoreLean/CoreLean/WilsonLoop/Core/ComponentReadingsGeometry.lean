@@ -122,7 +122,7 @@ theorem AreSmallOld.pieceGeometry_empty (h𝒳 : ℓ.AreSmallOld P 𝒳) (hR : 4
     PieceGeometry (fun Z : 𝒳 ↦ Z.1)
       (fun Z : 𝒳 ↦ (C.pi n ℓ.ord_le).meeting (ℓ.componentInterior Z.1)) D ∅ (C.R n) where
   isConn_term := hD
-  isConn_component Z := isConn_of_mem_largeComponents (h𝒳 _ Z.2).mem_largeComponents
+  isConn_component Z := (h𝒳 _ Z.2).isConn
   separated := by
     intro Z W hne c hc d hd hcd
     have h := h𝒳.disjoint_bodyCubes_enlargeIter Z.2 W.2 (fun h ↦ hne (Subtype.ext h.symm))

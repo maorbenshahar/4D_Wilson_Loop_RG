@@ -67,7 +67,7 @@ theorem IsSmallOld.isConn_outer_layer {X : Finset (πₙ).Idx} (hX : ℓ.IsSmall
   rw [inter_eq_right.2 hX.unionSites_subset_Z] at h
   exact (isBox_of_isBox_unionSites h).isConn_outer_layer
     (inShortBox_of_inShortBox_unionSites hX.inShortBox)
-    (isConn_of_mem_largeComponents hX.mem_largeComponents).nonempty
+    (nonempty_of_mem_largeComponents hX.mem_largeComponents)
 
 /-- **The connected localisation domain of the third link**, Core `lem:chain-far`.
 The grid of the domain may be any subdivision of `π_n`. -/
@@ -84,7 +84,7 @@ theorem AreSmallOld.chainFarCut_mem_domainSites (h𝒳 : ℓ.AreSmallOld P 𝒳)
     rw [← unionSites_subset_unionSites (g := g), hB]
     exact (mem_componentsIn.1 hx).2
   · intro X hx X' hx' hne
-    have hd := Cubes.disjoint_of_mem_components (hm _ hx).mem_largeComponents
+    have hd := Cubes.disjoint_of_mem_touchComponents (hm _ hx).mem_largeComponents
       (hm _ hx').mem_largeComponents hne
     exact disjoint_left.2 fun _ hc hc' ↦ disjoint_left.1 hd (mem_refine.1 hc) (mem_refine.1 hc')
   · intro X _ c hc
