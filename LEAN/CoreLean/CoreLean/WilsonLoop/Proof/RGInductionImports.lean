@@ -312,6 +312,11 @@ public import CoreLean.WilsonLoop.Core.MembershipMovesExcess
 public import CoreLean.WilsonLoop.Core.MembershipFreePairs
 public import CoreLean.WilsonLoop.Core.MembershipThrough
 public import CoreLean.WilsonLoop.Core.MembershipMovesPartExterior
+public import CoreLean.WilsonLoop.Core.ChainSharedInputsLog
+public import CoreLean.WilsonLoop.Core.ChainSharedInputsExterior
+public import CoreLean.WilsonLoop.Core.ChainSharedInputsSources
+public import CoreLean.WilsonLoop.Core.ChainSharedInputsFields
+public import CoreLean.WilsonLoop.Core.ChainSharedInputsPlain
 public import CoreLean.WilsonLoop.Core.ChainSourceBoundsExterior
 public import CoreLean.WilsonLoop.Core.ChainSourceFinalExterior
 public import CoreLean.WilsonLoop.Core.MinimiserPairs

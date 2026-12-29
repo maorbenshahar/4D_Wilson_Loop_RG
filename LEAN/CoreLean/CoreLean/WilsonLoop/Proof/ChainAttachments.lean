@@ -6,6 +6,11 @@ public import CoreLean.WilsonLoop.Core.PlainChain
 public import CoreLean.WilsonLoop.Core.ThirdExistsDomains
 public import CoreLean.WilsonLoop.Core.ThirdExistsDomainsBase
 public import CoreLean.WilsonLoop.Core.WilsonPartComplexSmall
+public import CoreLean.WilsonLoop.Core.ChainSharedInputsLog
+public import CoreLean.WilsonLoop.Core.ChainSharedInputsExterior
+public import CoreLean.WilsonLoop.Core.ChainSharedInputsSources
+public import CoreLean.WilsonLoop.Core.ChainSharedInputsFields
+public import CoreLean.WilsonLoop.Core.ChainSharedInputsPlain
 public import CoreLean.WilsonLoop.Core.ChainPieceLocality
 public import CoreLean.WilsonLoop.Core.CubeFieldLocality
 public import CoreLean.WilsonLoop.Core.FieldReachedComponents
@@ -1000,6 +1005,24 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.third_average_defined
   have _ := @Label.AreSmallOld.third_objects_analyticAt
   have _ := @Label.AreSmallOld.third_objects_real
+  -- Core lem:chain-link and prop:chain-excess, sites sampled by the move bounds.
+  have _ := @LocalisedSetting.move_le_of_mem_plusSites
+  have _ := @Label.AreSmallOld.AreChainLinks.move_bounds
+  have _ := @Label.AreSmallOld.AreChainLinks.isLogMove_iff
+  have _ := @Label.AreSmallOld.chain_excess_of_product_log
+  -- Core prop:membership-moves, estimating the sources before the logarithms.
+  have _ := @Label.AreSmallOld.MoveBoxInputs.chainSource_le
+  have _ := @Label.AreSmallOld.membership_moves_outside_of_product_log
+  -- Core prop:parameter-field (iv), (vii), restriction for arbitrary source currents.
+  have _ := @ParameterFamilies.ReadsCurrent.force_of_splitBy
+  have _ := @ParameterFamilies.ReadsCurrent.isSmallSource_of_splitBy
+  have _ := @ParameterFamilies.ReadsCurrent.sourceSolution_restrict
+  have _ := @ParameterFamilies.ReadsCurrent.hasLocalSources
+  -- Core def:chain-fields and def:term-pieces, reading the two frames and hᶜ.
+  have _ := @Label.LeftBehindEntries.FieldChoices.areRegionFrames.{0}
+  have _ := @Label.LeftBehindEntries.FieldChoices.frames_eq.{0}
+  have _ := @Label.LeftBehindEntries.FieldChoices.readsFields.{0, 0}
+  have _ := @Label.LeftBehindEntries.FieldChoices.gauge_argument_eq.{0, 0}
   -- Core lem:chain-far, constants before the order and the supported comparisons.
   have _ := @ChainFar.Comparison.exists_uniform
   have _ := @ChainFar.Comparison.Small.atCentre
@@ -1089,6 +1112,18 @@ theorem chainAttachments : True := by
   have _ := @OperationPairs.Tested.decomposition
   have _ := @OperationPairs.Term.extraPlaquettes_of_one
   have _ := @OperationPairs.Terms.ofTested
+  -- Core def:plain-chain, sizes and centres in lem:chain-far.
+  have _ := @LinkMaps.IsFor.eval_centre_eq
+  have _ := @LinkArgument.plain_isPlain
+  have _ := @Label.AreSmallOld.first_box_add_error_le
+  have _ := @Label.AreSmallOld.IsFirstArgument.exists_link_sizes
+  have _ := @Label.AreSmallOld.AreChainLinks.prescribes_plainSecond
+  have _ := @Label.AreSmallOld.AreChainLinks.prescribes_plainThird
+  have _ := @Label.AreSmallOld.IsPlainChainOf.prescribes
+  -- Core prop:second-configuration and prop:third-configuration.
+  have _ := @Label.AreSmallOld.secondReference_of_notMem_box
+  have _ := @Label.AreSmallOld.exists_prescribesSecond
+  have _ := @Label.AreSmallOld.IsSecondConfig.prescribes_third
   trivial
 
 end CoreLean.WilsonLoop
