@@ -307,7 +307,7 @@ theorem IsAddedStageEnd.anchorBound {η : ℝ} (ha : added x) (hm : ord + m < n)
   have hz' : AnchorBound ((k x)⁻¹ * (z x)⁻¹ * k x) (2 * d) := by
     obtain ⟨w, v, he, hw, hv⟩ := hk x (H x hx).1
     rw [he]
-    have h := hz.inv.conj (Units.norm_mul_norm_inv_le_two norm_one.le w hw)
+    have h := hz.inv.conj_of_norm_mul_le (Units.norm_mul_norm_inv_le_two norm_one.le w hw)
     constructor
     · simpa [mul_inv_rev, mul_assoc] using
         (LatticePaths.norm_conj_sub_one' (G.unitary _ (inv_mem hv))).trans_le h.1
