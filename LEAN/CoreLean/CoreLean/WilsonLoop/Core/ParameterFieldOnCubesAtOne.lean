@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.CubeSystemNumbers
 public import CoreLean.WilsonLoop.Core.ParameterFamilyAtOne
 public import CoreLean.WilsonLoop.Core.ParameterFieldOnCubes
 
@@ -50,7 +51,7 @@ variable {N : ℕ} {C : CubeSystem} {e R n : ℕ} {he : e ≤ C.mT} [NeZero R]
 `def:parameter-operators`(i)). -/
 theorem torusCubes_parameterCubes_one :
     (D.torusCubes (CubeSystem.parameterCubes A₀ 1) : Set (Tor (ellT D.toSeqDom.L D.toSeqDom.mT))) =
-      paramCubes (S := D.toSeqDom) C.eM n (D.torusRegion A₀) := by
+      WalkFamilies.paramCubes (S := D.toSeqDom) C.eM n (D.torusRegion A₀) := by
   refine D.torusCubes_subset_paramCubes.antisymm fun c hc ↦ ?_
   have hs := piSide_eq_sp (T := D.toSeqDom) C.eM n
   obtain ⟨i, rfl⟩ := (C.mem_lat_iff_exists_centre (CubeSystem.le_of_le_k hn le_rfl)).1 (hs ▸ hc.1)
@@ -83,6 +84,6 @@ theorem paramCubeField_one (hκ : 0 < κ) (h : D.IsCubeFieldDefined E A₀ 1 F B
         ParameterFamilies.gaugeRow (F.toGauge D)⁻¹ 𝔟 c.val)) :=
   congrArg (fun H ↦ Form1.cast D.size_eq_N0.symm (AdF1 (F.toGauge D) H))
     (ParameterFamilies.field_one_eq_critical hκ torusCubes_parameterCubes_one h.isDefinedAt hE hJ hc
-      A hmem h𝔟 ha)
+      C.two_le_mT A hmem h𝔟 ha)
 
 end CoreLean.WilsonLoop.DomainSeq

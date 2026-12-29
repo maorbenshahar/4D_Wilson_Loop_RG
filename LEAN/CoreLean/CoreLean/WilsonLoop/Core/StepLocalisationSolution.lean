@@ -85,7 +85,7 @@ theorem AtBackground.field_one (hD : D.AtBackground W U) (hκ : 0 < κ)
     ⟨D.centres.subset, fun _ _ ↦ by simpa using hκ,
       ⟨fun _ _ ↦ (G.lieCSubmodule hG).zero_mem, D.lie.2⟩, D.skew, D.adm.mono (Set.subset_univ _)⟩
   have h := ParameterFamilies.field_one_eq_critical hκ D.centres hdef hD.expands hJ
-    (hD.radius.symm ▸ W.c₁₂_pos) A hmem hs
+    (hD.radius.symm ▸ W.c₁₂_pos) hD.two_le_mT A hmem hs
     ((D.layerNorm_rows_le hb).trans (hB.le.trans (min_le_right _ _)))
   rw [← h, LocalisationChart.field, ParameterFamilies.field, LocalisationChart.solution,
     LocalisationChart.solution, map_zero]
