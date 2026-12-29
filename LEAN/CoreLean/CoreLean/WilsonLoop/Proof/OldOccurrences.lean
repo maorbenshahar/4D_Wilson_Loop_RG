@@ -45,10 +45,13 @@ The occurrences of `μ` are the pairs `(Γ, μ(Γ))` of its graph, the occurrenc
   every term.
 * `DressedLoopForm.summable_norm_clusterNumber_of_kp`: the condition of Kotecký and Preiss for the
   reference gas gives `Σ_Γ |φ_k(Γ)| < ∞`, discharging that clause where it holds.
-* `InsertionGroup.instFinite`: on finitely many loops, a grid carries finitely many geometries of
-  groups (the groups of a term, which carry tags and sizes, are not finite in number).
 
 ## Implementation notes
+
+The instances `CyclicArc.instFinite` and `InsertionGroup.instFinite` (on finitely many loops, a
+grid carries finitely many geometries of groups) wait here for their home,
+`Core/InsertionGroups.lean`; nothing here uses them, the groups of a term, which carry tags and
+sizes, not being finite in number.
 
 [WL] writes `eq:old-occurrences` over the sequences `(Γ_1, …, Γ_m)` with the factor `(-1)^m / m!`
 and passes to the multiplicities when it counts (`sec:count`: "the old occurrences with their
