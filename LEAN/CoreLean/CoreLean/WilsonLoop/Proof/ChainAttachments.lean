@@ -618,6 +618,8 @@ theorem chainAttachments : True := by
   -- lem:component-cost, (K1) and (K2) of def:left-behind at boundary indices.
   have _ := @CoreTerm.IsDensityTerm.isBodyBoundary_of_readingSet
   have _ := @CoreTerm.IsDensityTerm.boundary_reading
+  -- prop:lumped-real, (K4) outside the inner parts, with the spare exponential.
+  have _ := @Label.LeftBehindValues.hasCubeTailBound_of_cubeExpansion.{0}
   trivial
 
 end CoreLean.WilsonLoop
