@@ -698,6 +698,9 @@ theorem chainAttachments : True := by
   have _ := @StageFrameData.State.exists_baseRep
   have _ := @StageFrameData.State.exists_nestedBase
   have _ := @StageFrameData.Ready.exists_ready_step
+  -- Core lem:stage-frame (d), product and affine form bound
+  have _ := @AdmissibleConstants.eventually_stage_size_sum_le
+  have _ := @StageFrameData.Ready.uniform_affine_base
   trivial
 
 end CoreLean.WilsonLoop

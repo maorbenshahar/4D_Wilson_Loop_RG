@@ -2378,6 +2378,7 @@ public import CoreLean.WilsonLoop.Core.StageFrameLast
 public import CoreLean.WilsonLoop.Core.StageFrameProduct
 public import CoreLean.WilsonLoop.Core.StageFrameReadyBase
 public import CoreLean.WilsonLoop.Core.StageFrameReadyChart
+public import CoreLean.WilsonLoop.Core.StageFrameReadyCost
 public import CoreLean.WilsonLoop.Core.StageFrameReadyGauge
 public import CoreLean.WilsonLoop.Core.StageFrameReadyRestriction
 public import CoreLean.WilsonLoop.Core.StageFrameReadyStage
