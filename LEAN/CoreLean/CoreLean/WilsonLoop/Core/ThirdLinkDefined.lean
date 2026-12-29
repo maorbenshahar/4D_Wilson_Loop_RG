@@ -108,7 +108,7 @@ theorem MinimiserConstants.isBodyConfigDefined_of_areBodyConfigsReal
       K.IsMinimalOrbit hr hG → K.B₃ * K.a₁v ≤ cd → ∀ {eMc : ℕ}, L * K.R₂ * K.M₁ ≤ L ^ eMc →
     ∀ {Kd : BackgroundFieldNumbers} {ν : FlowNumbers} {c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ : ℝ},
       HasSupportMovedMinimiser K hr hG Kd →
-      K.IsFreeDataConstants hr hG eMc c₉ B₈ → K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄ →
+      K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄ →
       0 < c₁₀' → 0 < c₁₄ → 1 ≤ C₂₄ → K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀' c₁₄ C₂₄ →
       ν.a₀v = K.a₀v → ν.a₁v = K.a₁v → 0 ≤ ν.bound →
     ∃ a₀ > (0 : ℝ), ∀ {aStar : ℝ}, 0 < aStar → aStar ≤ a₀ → ∃ c₀ > (0 : ℝ),
@@ -148,10 +148,10 @@ theorem MinimiserConstants.isBodyConfigDefined_of_areBodyConfigsReal
   obtain ⟨cd, hcd, Hd⟩ := exists_isBodyConfigDefined_of_isMoveOn (G := G) hr hG L
   obtain ⟨cp, hcp, Hp⟩ := AreSmallOld.exists_isMoveOn_bodyData (G := G) hr hG L
   refine ⟨min cd cp, lt_min hcd hcp, ?_⟩
-  intro W K hK hBa eMc hMc Kd ν c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ hKd hc hb hc₁₀' hc₁₄ hC₂₄ hbox
+  intro W K hK hBa eMc hMc Kd ν c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ hKd hb hc₁₀' hc₁₄ hC₂₄ hbox
     hν₀ hν₁ hBd
   obtain ⟨Kc, Cm, Cτ, a₀, hKc, hCm, hCτ, ha₀, H⟩ :=
-    hKd.exists_hasDataMoves hK W.hL hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox
+    hKd.exists_hasDataMoves hK hMc hb hc₁₀' hc₁₄ hC₂₄ hbox
   refine ⟨a₀ / 2, by positivity, fun {aStar} ha ha' ↦ ?_⟩
   obtain ⟨c₁₀'', c, h₁₀, -, -, hc', H⟩ := H aStar ha (by linarith)
   obtain ⟨δ, hδ, Hp⟩ := Hp ha

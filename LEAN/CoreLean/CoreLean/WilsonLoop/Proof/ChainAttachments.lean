@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ArgumentRotation
 public import CoreLean.WilsonLoop.Core.ChainBaseGauge
 public import CoreLean.WilsonLoop.Core.PlainChain
+public import CoreLean.WilsonLoop.Core.ThirdExistsDomains
 public import CoreLean.WilsonLoop.Core.WilsonPartComplexSmall
 public import CoreLean.WilsonLoop.Core.ChainPieceLocality
 public import CoreLean.WilsonLoop.Core.CubeFieldLocality
@@ -370,7 +371,7 @@ theorem chainAttachments : True := by
   have _ := @MinimiserConstants.exists_isSecondArgument_of_isRealSecondBase
   -- prop:first-configuration as printed, and the first configuration of the body as a function.
   have _ := @MinimiserConstants.IsFreeDataConstants.exists_isFirstConfig
-  have _ := @MinimiserConstants.exists_isBodyFirstMap
+  have _ := @MinimiserConstants.exists_isFirstMap
   -- lem:component-hypotheses(ii): the conditions on the arguments of a real pair, from its base.
   have _ := @LocalisationWalkConstants.eventually_boundaryRoom_le
   -- The bound of ω'_T (prop:lumped-real) uses the glued frame (lem:boundary-field-third)
@@ -873,6 +874,8 @@ theorem chainAttachments : True := by
   have _ := @Label.LeftBehindValues.hasAttachedEstimates_of_readings
   have _ := @Label.LeftBehindValues.HasAttachedEstimates.re_attachedPart_le_add
   have _ := @AdmissibleConstants.eventually_componentIntegralComplex_with_error
+  -- lem:third-exists for every domain of the chain, at complex pairs.
+  have _ := @MinimiserConstants.exists_hasThirdHypothesesOn_at_complexPair
   trivial
 
 end CoreLean.WilsonLoop

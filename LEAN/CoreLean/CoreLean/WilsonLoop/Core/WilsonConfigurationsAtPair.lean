@@ -25,6 +25,8 @@ The configuration `c^{(0)}_X` is then a move of that of the centre by `lem:label
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.Label.AreSmallOld.exists_averages_on_of_isLayerPairRep`: the averages of a
+  pair in the components of a domain and on its layers.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.exists_averages_of_isLayerPairRep`: the averages of a
   pair, as the configurations of the Wilson part read them.
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isMovedConfig_labelConfig`: `c^{(0)}_X[𝐔]`
@@ -51,6 +53,64 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 namespace Label.AreSmallOld
 
 /-! ### The averages of a pair -/
+
+/-- **The averages of a pair on a domain** (Core, the proofs of `lem:real-point`,
+`lem:wilson-configurations` and `lem:third-exists`): there are `c > 0` and `C ≥ 0`, depending on
+`G`, `r` and `L`, with the following property.  Let `𝐔 = e^{ia₀A'}U` be a pair on `Y` with the
+explicit conditions of `def:evaluation-pairs` for the new sequence, whose bounds of the plaquettes
+are at most `α ≤ c` and of the form at most `τ ≤ c`, and let `U₀` be a gauge field which is `U` on
+the bonds of `Y`.  Then
+
+* the plaquettes of `M^n(U₀)` in every treated component `X ⊆ Y` are at most `2α`, and
+  `M^n(𝐔) = e^{iB}M^n(U₀)` on the bonds in `X`, with `B` in `𝔤^c` and `‖B‖ ≤ Cτ`;
+* on every union `Y₁ ⊆ Y` of cells of `T^{(n)}`, `M^i(𝐔) = e^{iB}M^i(U₀)` on the bonds of the
+  layers `i` of the new sequence in `Y₁`, with such a `B`. -/
+theorem exists_averages_on_of_isLayerPairRep {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
+    (L : ℕ) :
+    ∃ c Cτ : ℝ, 0 < c ∧ 0 ≤ Cτ ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {𝔟 : BoundaryParams C G},
+      ∀ {K : MinimiserConstants G 𝔟.r C.L}, 𝔟.IsOfMinimiser K → K.IsMinimalOrbit 𝔟.hr 𝔟.hG →
+      ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams}
+      {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
+      {Y : Finset (Site C.size)} {βd Br : ℝ} {bd : LayerBounds} {q : PairOn N Y}
+      {U₀ : GField G C.size} {U : SupportField G Y} {A' : Form1 N C.size}
+      {F : SecondEntryForms N C.size}, SupportField.restrict Y U₀ = U →
+      IsLayerPairRep C G βd Br (h𝒳.chainNewSeq hL).Ω n bd q U A' F →
+      ∀ {α τ : ℝ}, 0 ≤ α → α ≤ c → 0 ≤ τ → τ ≤ c → (∀ m ≤ n, bd.plaq m ≤ α) →
+      (∀ m ≤ n, bd.form m ≤ τ) →
+      (∀ X ∈ 𝒳, (C.pi n ℓ.ord_le).unionSites X ⊆ Y →
+        C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) (2 * α)
+          (Data.averages hr U₀ n) ∧
+        G.IsMoveOn (C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
+          (Data.averages hr U₀ n).toConfig (Cτ * τ) (C.complexAverages q.toConfig n)) ∧
+      ∀ {Y₁ : Finset (Site C.size)}, (C.cells n ℓ.ord_le).IsUnion Y₁ → Y₁ ⊆ Y →
+        ∀ i (hi : i ≤ C.k), G.IsMoveOn
+          ((h𝒳.chainNewSeq hL).layerBonds i hi ∩ C.bondsWithin i hi Y₁)
+          ((Data.averages hr U₀).toComplex i) (Cτ * τ) (C.complexAverages q.toConfig i) := by
+  obtain ⟨c, Cτ, hc, hCτ, H⟩ := IsLayerPairRep.exists_isMoveOn_averages hr hG L
+  rcases Nat.eq_zero_or_pos L with rfl | hL₀
+  · exact ⟨1, 0, one_pos, le_rfl, fun {C} hC ↦ absurd hC C.L_pos.ne'⟩
+  have hreg : 0 < regAvgSmallConst G r L := regAvgSmallConst_pos G hr.pos hL₀
+  refine ⟨min c (regAvgSmallConst G r L), Cτ, by positivity, hCτ, ?_⟩
+  rintro C rfl 𝔟 K h𝔟 hK n ℓ P 𝒳 h𝒳 hL Y βd Br bd q U₀ U A' F hU h α τ hα hαc hτ hτc hbα hbτ
+  rw [le_min_iff] at hαc hτc
+  have HU := h𝔟.minimiserHyp_chainNewSeq hK h𝒳 hL
+  have hempty : (h𝒳.chainNewSeq hL).Ω (n + 1) = ∅ := h𝒳.chainNewSeq_Ω_succ
+  refine ⟨fun X hX hXY ↦ ?_, fun hY₁ hY₁Y i hi ↦ ?_⟩
+  · have hcells := isUnion_cells_unionSites ℓ X
+    have hXΩ := h𝒳.unionSites_subset_chainNewSeq_Ω hL hX
+    refine ⟨h.plaqSmallOn_averages hU hr hXY hXΩ hcells hα hαc.2 hbα,
+      H rfl HU.two_mul_L_le (fun _ ↦ subset_rfl) hempty hU h hα hαc.1 hτ hτc.1 hbα hbτ ℓ.ord_le
+        (fun b hb ↦ ?_) fun b hb ↦ ?_⟩
+    · refine (DomainSeq.mem_layerBonds _).2 ⟨.inl (hXΩ (Scales.mem_bondsWithin.1 hb).1), ?_⟩
+      simp [hempty]
+    · have hb' := Scales.mem_bondsWithin.1 hb
+      exact (C.bondCells_subset ℓ.ord_le hcells hb'.1 hb'.2).trans hXY
+  · refine H rfl HU.two_mul_L_le (fun _ ↦ subset_rfl) hempty hU h hα hαc.1 hτ hτc.1 hbα hbτ hi
+      inter_subset_left fun b hb ↦ ?_
+    obtain ⟨hbD, hbY⟩ := mem_inter.1 hb
+    have hb' := Scales.mem_bondsWithin.1 hbY
+    exact (C.bondCells_subset hi (hY₁.of_dvd (C.cells_side_dvd_cells hi ℓ.ord_le
+      (DomainSeq.le_of_mem_layerBonds hempty hbD))) hb'.1 hb'.2).trans hY₁Y
 
 /-- **The averages of a pair in the body of a component** (Core, the proofs of `lem:real-point` and
 `lem:wilson-configurations`): there are `c > 0` and `C ≥ 1`, depending on `G`, `r` and `L`, with the
@@ -94,42 +154,29 @@ theorem exists_averages_of_isLayerPairRep {r : ℝ} (hr : G.IsLogRadius r) (hG :
         ((Data.averages hr U₀).toComplex i) (Cτ * τ)
           (C.complexAverages q.toConfig i) := by
   obtain ⟨c, Cτ, hc, hCτ, H⟩ := IsLayerPairRep.exists_isMoveOn_averages hr hG L
+  obtain ⟨c', Cτ', hc', -, Hon⟩ := exists_averages_on_of_isLayerPairRep (N := N) hr hG L
   rcases Nat.eq_zero_or_pos L with rfl | hL₀
   · exact ⟨1, 0, one_pos, le_rfl, fun {C} hC ↦ absurd hC C.L_pos.ne'⟩
   have hreg : 0 < regAvgSmallConst G r L := regAvgSmallConst_pos G hr.pos hL₀
-  have hL₁ : (1 : ℝ) ≤ L := by exact_mod_cast hL₀
-  refine ⟨min c (regAvgSmallConst G r L / L ^ 2), Cτ, by positivity, hCτ, ?_⟩
+  refine ⟨min c (min c' (regAvgSmallConst G r L / L ^ 2)), max Cτ Cτ', by positivity,
+    hCτ.trans (le_max_left _ _), ?_⟩
   rintro C rfl 𝔟 K h𝔟 hK n ℓ P 𝒳 h𝒳 hL X hX Y hY βd Br bd q U₀ U A' F hU h α τ hα hαc hτ hτc hbα hbτ
-  rw [le_min_iff, le_div_iff₀' (by positivity)] at hαc hτc
-  have hα' : α ≤ regAvgSmallConst G r C.L :=
-    (le_mul_of_one_le_left hα (one_le_pow₀ hL₁)).trans hαc.2
+  simp only [le_min_iff] at hαc hτc
+  have hle := mul_le_mul_of_nonneg_right (le_max_left Cτ Cτ') hτ
+  have hle' := mul_le_mul_of_nonneg_right (le_max_right Cτ Cτ') hτ
+  obtain ⟨hcomp, hlay⟩ := Hon rfl h𝔟 hK h𝒳 hL hU h hα hαc.2.1 hτ hτc.2.1 hbα hbτ
+  obtain ⟨hV, htop⟩ := hcomp X hX (unionSites_subset_bodyDomain.trans hY)
   have HY := h𝔟.minimiserHyp_newSeqOn hK h𝒳 hL (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 2))
-  have HU := h𝔟.minimiserHyp_chainNewSeq hK h𝒳 hL
-  have hcells := isUnion_cells_unionSites ℓ X
-  have hXY : (C.pi n ℓ.ord_le).unionSites X ⊆ Y := unionSites_subset_bodyDomain.trans hY
-  have hXΩ := h𝒳.unionSites_subset_chainNewSeq_Ω hL hX
   have hWY : ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳 ⊆ Y := inter_subset_left.trans hY
   have hempty : (h𝒳.chainNewSeq hL).Ω (n + 1) = ∅ := h𝒳.chainNewSeq_Ω_succ
-  refine ⟨h.plaqSmallOn_averages hU hr hXY hXΩ hcells hα hα' hbα,
-    h.isRegularData_averages hU hr HY.two_mul_L_le (fun j ↦ DomainSeq.localisedSeq_Ω_subset j)
-      hempty hWY HY.hasCollar hα hαc.2 hbα, ?_, fun i hi ↦ ?_, fun i hi ↦ ?_⟩
-  · refine H rfl HU.two_mul_L_le (fun _ ↦ subset_rfl) hempty hU h hα hαc.1 hτ hτc.1 hbα hbτ ℓ.ord_le
-      (fun b hb ↦ ?_) fun b hb ↦ ?_
-    · refine (DomainSeq.mem_layerBonds _).2 ⟨.inl (hXΩ (Scales.mem_bondsWithin.1 hb).1), ?_⟩
-      simp [hempty]
-    · have hb' := Scales.mem_bondsWithin.1 hb
-      exact (C.bondCells_subset ℓ.ord_le hcells hb'.1 hb'.2).trans hXY
-  · refine H rfl HY.two_mul_L_le (fun j ↦ DomainSeq.localisedSeq_Ω_subset j) hempty hU h hα hαc.1 hτ
-      hτc.1 hbα hbτ hi inter_subset_left fun b hb ↦ ?_
-    have hb' := Scales.mem_bondsWithin.1 (mem_inter.1 hb).2
-    exact (HY.containsLayerBlocks i hi b (mem_inter.1 hb).1 hb'.1 hb'.2).trans hWY
-  · refine H rfl HU.two_mul_L_le (fun _ ↦ subset_rfl) hempty hU h hα hαc.1 hτ hτc.1 hbα hbτ hi
-      inter_subset_left fun b hb ↦ ?_
-    obtain ⟨hbD, hbY⟩ := mem_inter.1 hb
-    have hb' := Scales.mem_bondsWithin.1 hbY
-    exact (C.bondCells_subset hi (isUnion_cells_bodyDomain.of_dvd
-      (C.cells_side_dvd_cells hi ℓ.ord_le
-      (DomainSeq.le_of_mem_layerBonds hempty hbD))) hb'.1 hb'.2).trans hY
+  refine ⟨hV, h.isRegularData_averages hU hr HY.two_mul_L_le
+    (fun j ↦ DomainSeq.localisedSeq_Ω_subset j) hempty hWY HY.hasCollar hα
+      ((le_div_iff₀' (by positivity)).1 hαc.2.2) hbα, htop.mono subset_rfl hle', fun i hi ↦ ?_,
+    fun i hi ↦ (hlay isUnion_cells_bodyDomain hY i hi).mono subset_rfl hle'⟩
+  refine (H rfl HY.two_mul_L_le (fun j ↦ DomainSeq.localisedSeq_Ω_subset j) hempty hU h hα hαc.1 hτ
+    hτc.1 hbα hbτ hi inter_subset_left fun b hb ↦ ?_).mono subset_rfl hle
+  have hb' := Scales.mem_bondsWithin.1 (mem_inter.1 hb).2
+  exact (HY.containsLayerBlocks i hi b (mem_inter.1 hb).1 hb'.1 hb'.2).trans hWY
 
 /-! ### The configuration `c^{(0)}_X` -/
 

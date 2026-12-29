@@ -160,11 +160,44 @@ variable {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
   (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) {G : GaugeGroup N} [CompactSpace G.carrier]
   {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {Z : ℓ.ChainCentre G} {A : ℓ.ChainArguments N} {β : ℝ}
 
-/-- **The data of the label at a pair, against those of the centre** (Core, the proof of
-`lem:wilson-configurations`), on the domain `𝖻_X`: if the data of the label in `X`, and the averages
-of the pair on the bonds of the layers of the new sequence in `𝖻_X`, are moves of those of the
-centre of the size `β`, then so are the data `𝖵^{(0)}[𝐔]` on the bonds of the layers of the label in
-`𝖻_X`.  On the bonds with an end in `W_h^{∼1}` both data are the field `F`. -/
+/-- **The data of the label at a pair, against those of the centre** (Core, the proofs of
+`lem:third-exists`, "On an inner bond", and of `lem:wilson-configurations`), on a domain `Y₁` which
+contains the treated components it meets: if the data of the label in each of its components, and
+the averages of the pair on the bonds of the layers of the new sequence in `Y₁`, are moves of those
+of the centre of the size `β`, then so are the data `𝖵^{(0)}[𝐔]` on the bonds of the layers of the
+label in `Y₁`.  On the bonds with an end in `W_h^{∼1}` both data are the field `F`. -/
+theorem isMoveOn_pairLabelData_of_components {Y₁ : Finset (Site C.size)}
+    (hY : ∀ X ∈ 𝒳, ((C.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty →
+      (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁) (hβ : 0 ≤ β)
+    (hlab : ∀ X (hX : X ∈ 𝒳), (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁ → ∀ i (hi : i ≤ C.k),
+      G.IsMoveOn (((h𝒳 X hX).stageLocalSeq hL 𝔫 0).layerBonds i hi)
+        ((Z.labelData X).toComplex i) β (A.labelData X i))
+    (havg : ∀ i (hi : i ≤ C.k), G.IsMoveOn ((h𝒳.chainNewSeq hL).layerBonds i hi ∩
+      C.bondsWithin i hi Y₁) ((Data.averages 𝔫.cubeTest.hr Z.base).toComplex i) β
+        (C.complexAverages A.config i)) (i : ℕ) (hi : i ≤ C.k) :
+    G.IsMoveOn (ℓ.toDomainSeq.layerBonds i hi ∩ C.bondsWithin i hi (Y₁ ∩ ℓ.chainNewSupport 𝒳))
+      ((Z.realLabelData P.toOperationParams 𝒳 𝔫.cubeTest.hr Y₁).toComplex i) β
+        (Z.pairLabelData P.toOperationParams 𝒳 A Y₁ i) := by
+  intro b hb
+  obtain ⟨hbℓ, hbY⟩ := mem_inter.1 hb
+  rw [Data.toComplex_apply, ChainCentre.realLabelData, ChainCentre.pairLabelData]
+  by_cases hF : b ∈ C.bondsMeeting i hi (ℓ.chainNbhd P.toOperationParams (ℓ.componentsIn 𝒳 Y₁) 1)
+  · rw [gluedLabelData_of_mem_chainNbhd hF, gluedLabelData_of_mem_chainNbhd hF]
+    exact ⟨0, (G.lieCSubmodule 𝔫.cubeTest.hG).zero_mem, by simpa using hβ, by simp⟩
+  by_cases hI : ∃ X ∈ ℓ.componentsIn 𝒳 Y₁, b ∈ C.bondsWithin i hi (ℓ.componentInterior X)
+  · obtain ⟨X, hX, hI⟩ := hI
+    obtain ⟨hX𝒳, hXY⟩ := mem_componentsIn.1 hX
+    rw [h𝒳.gluedLabelData_of_mem_componentInterior hX hF hI,
+      h𝒳.gluedLabelData_of_mem_componentInterior hX hF hI]
+    exact hlab X hX𝒳 hXY i hi b ((h𝒳 X hX𝒳).mem_layerBonds_stageLocalSeq_zero hL 𝔫 hbℓ hI)
+  · push Not at hI
+    rw [gluedLabelData_of_notMem hF hI, gluedLabelData_of_notMem hF hI]
+    have hnew := h𝒳.mem_layerBonds_of_notMem_componentInterior hL hY hbℓ hbY hI
+    exact havg i hi b (mem_inter.2 ⟨hnew.2.1, Scales.bondsWithin_mono inter_subset_left hbY⟩)
+
+/-- **The data of the label at a pair, against those of the centre**, on the domain `𝖻_X` (Core, the
+proof of `lem:wilson-configurations`): `isMoveOn_pairLabelData_of_components` for the domain which
+contains the one component `X`. -/
 theorem isMoveOn_pairLabelData (hX : X ∈ 𝒳) (hβ : 0 ≤ β)
     (hlab : ∀ i (hi : i ≤ C.k), G.IsMoveOn (((h𝒳 X hX).stageLocalSeq hL 𝔫 0).layerBonds i hi)
       ((Z.labelData X).toComplex i) β (A.labelData X i))
@@ -174,28 +207,13 @@ theorem isMoveOn_pairLabelData (hX : X ∈ 𝒳) (hβ : 0 ≤ β)
     G.IsMoveOn (ℓ.toDomainSeq.layerBonds i hi ∩ C.bondsWithin i hi (ℓ.bodyDomain X 0))
       ((Z.realLabelData P.toOperationParams 𝒳 𝔫.cubeTest.hr (ℓ.bodyDomain X 0)).toComplex i) β
         (Z.pairLabelData P.toOperationParams 𝒳 A (ℓ.bodyDomain X 0) i) := by
-  intro b hb
-  obtain ⟨hbℓ, hbY⟩ := mem_inter.1 hb
   have hcomp := h𝒳.componentsIn_bodyDomain hX (Nat.zero_le 3)
-  rw [Data.toComplex_apply, ChainCentre.realLabelData, ChainCentre.pairLabelData]
-  by_cases hF : b ∈ C.bondsMeeting i hi
-      (ℓ.chainNbhd P.toOperationParams (ℓ.componentsIn 𝒳 (ℓ.bodyDomain X 0)) 1)
-  · rw [gluedLabelData_of_mem_chainNbhd hF, gluedLabelData_of_mem_chainNbhd hF]
-    exact ⟨0, (G.lieCSubmodule 𝔫.cubeTest.hG).zero_mem, by simpa using hβ, by simp⟩
-  by_cases hI : b ∈ C.bondsWithin i hi (ℓ.componentInterior X)
-  · have hX' : X ∈ ℓ.componentsIn 𝒳 (ℓ.bodyDomain X 0) := by simp [hcomp]
-    rw [h𝒳.gluedLabelData_of_mem_componentInterior hX' hF hI,
-      h𝒳.gluedLabelData_of_mem_componentInterior hX' hF hI]
-    exact hlab i hi b ((h𝒳 X hX).mem_layerBonds_stageLocalSeq_zero hL 𝔫 hbℓ hI)
-  · have hI' : ∀ X' ∈ ℓ.componentsIn 𝒳 (ℓ.bodyDomain X 0),
-        b ∉ C.bondsWithin i hi (ℓ.componentInterior X') := by
-      simpa [hcomp] using hI
-    rw [gluedLabelData_of_notMem hF hI', gluedLabelData_of_notMem hF hI']
-    have hnew := h𝒳.mem_layerBonds_of_notMem_componentInterior hL
-      (h𝒳.isChainDomains_bodyDomain hX 𝔫.toBoundaryParams).unionSites_subset hbℓ
-      (Scales.bondsWithin_mono (subset_inter subset_rfl
-        (h𝒳.bodyDomain_subset_chainNewSupport hX (Nat.zero_le 3))) hbY) hI'
-    exact havg i hi b (mem_inter.2 ⟨hnew.2.1, hbY⟩)
+  have h := h𝒳.isMoveOn_pairLabelData_of_components
+    (h𝒳.isChainDomains_bodyDomain hX 𝔫.toBoundaryParams).unionSites_subset hβ
+    (fun X' hX' hXY ↦ by
+      obtain rfl : X' = X := mem_singleton.1 (hcomp ▸ mem_componentsIn.2 ⟨hX', hXY⟩)
+      exact hlab) havg i hi
+  rwa [inter_eq_left.2 (h𝒳.bodyDomain_subset_chainNewSupport hX (Nat.zero_le 3))] at h
 
 /-- **The rows of the third link of the body, seen from a site near `X`** (Core, the proof of
 `lem:wilson-configurations`): let the data of the label in `X` and the averages of the pair be moves

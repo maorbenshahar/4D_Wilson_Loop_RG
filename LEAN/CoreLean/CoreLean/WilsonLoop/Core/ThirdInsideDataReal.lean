@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ThirdInsideData
 public import CoreLean.WilsonLoop.Core.ThirdInsideHalf
 public import CoreLean.WilsonLoop.Core.ThirdInsideMove
+public import CoreLean.WilsonLoop.Core.WilsonTailAtCentre
 
 /-!
 # The averages of the third configuration at the centre in a treated component
@@ -203,11 +204,12 @@ section Link
 sentence on `b°_r` in "The data of the boxes"; the proof of `lem:third-exists`, "The averages of
 `c_1^r`").  There are numbers `C_s ≥ 1` and `c_s > 0`, which depend on `G` and `r_G`, with the
 following property.  In the setting of `prop:box-pair` at `ε`, let the plaquettes of `V` in `X` be
-at most `ε`, let the centres of the box and of the data of the label in `X` be those at `V`, and let
-the field `B'` of the box have values in `𝔤` with `‖B'‖ ≤ δ`.  Let the third link on a domain
-`Y₁ ⊇ X` with the support `W₁ ⊇ W_h^{∼3}` be regular, its data regular with the constant `ε₁`, and
-let `B₃ ε₁ ≤ c_s` and `C_s B₃ ε₁ + (ϑ a_h/a_n + δ) ≤ r_G`, `ϑ = C₂₄M⁷ε`.  Then the configuration
-of the link has the properties `Label.IsThirdRealConfig` with
+at most `ε`, let the centres of the box and of the data of the label in `X` be those at `V`, let `Z`
+be a centre of the chain with these data in `X` and with the field `F` of `f X` at the bonds with an
+end in `W_h^{∼1}`, and let the field `B'` of the box have values in `𝔤` with `‖B'‖ ≤ δ`.  Let the
+third link on a domain `Y₁ ⊇ X` with the support `W₁ ⊇ W_h^{∼3}` be regular, its data regular with
+the constant `ε₁`, and let `B₃ ε₁ ≤ c_s` and `C_s B₃ ε₁ + (ϑ a_h/a_n + δ) ≤ r_G`, `ϑ = C₂₄M⁷ε`.
+Then the configuration of the link has the properties `Label.IsThirdRealConfig` with
 
 * `‖B_r‖ ≤ 2(C_s B₃ ε₁ + ϑ a_h/a_n + δ)`;
 * `‖B_r‖ ≤ 2(ϑ a_h/a_n + δ)` on `𝐁₀`, the bound of `b°_r`, for `δ = δ'_n`. -/
@@ -231,31 +233,33 @@ theorem exists_isThirdRealConfig_thirdLink [NeZero N] [CompactSpace G.carrier] {
         (∀ hh, ∀ b ∈ (h𝒳 X hX).boxBonds hL (P.oldOrder n) hh,
           (f X).box (P.oldOrder n) b ∈ G.lie ∧ ‖(f X).box (P.oldOrder n) b‖ ≤ δ) →
         h𝒳.IsLabelCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε V →
-        𝒵.chain.labelData X =
+      ∀ {Z : ℓ.ChainCentre G}, Z.labelData X =
           (h𝒳 X hX).realLabelData hL 𝔫 (𝒵.label X).data (𝒵.label X).coord 0 →
+        (∀ i hi, i ≤ P.oldOrder n + 1 → ∀ b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1),
+          Z.oldField i b.1 b.2 = (f X).old i b.1 b.2) →
       ∀ {Y₁ W₁ : Finset (Site C.size)}, (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁ →
         ℓ.oldNbhd X (P.oldOrder n) 3 ⊆ W₁ →
         (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).MinimiserHyp hr W₁ hG K.a₀v K.a₁v K.B₃ →
         (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsRegularCentre hr hG W₁ K.a₀v K.a₁v
-          (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ (𝒵.chainAt (f X))) →
+          (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z) →
       ∀ {ε₁ : ℝ}, 0 ≤ ε₁ → ε₁ ≤ K.a₁v →
         IsRegularData hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) W₁
-          (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ (𝒵.chainAt (f X))).data ε₁ →
+          (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z).data ε₁ →
         K.B₃ * ε₁ ≤ cs →
         Cs * (K.B₃ * ε₁) +
           (C₂₄ * (C.M : ℝ) ^ 7 * ε * (C.spacing (P.oldOrder n) / C.spacing n) + δ) ≤ r →
       ∀ {a₀ : ℝ}, K.B₃ * ε₁ ≤ a₀ →
       ∃ B, ℓ.IsThirdRealConfig P X 𝔫 (f X).old (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁)
-        (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ (𝒵.chainAt (f X))).data a₀
+        (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z).data a₀
         (SupportField.restrict W₁
-          (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ (𝒵.chainAt (f X))).field) B
+          (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z).field) B
         (2 * (Cs * (K.B₃ * ε₁) +
           (C₂₄ * (C.M : ℝ) ^ 7 * ε * (C.spacing (P.oldOrder n) / C.spacing n) + δ)))
         (2 * (C₂₄ * (C.M : ℝ) ^ 7 * ε * (C.spacing (P.oldOrder n) / C.spacing n) + δ)) := by
   obtain ⟨Cs, hCs, cs, hcs, H⟩ := Label.exists_isThirdRealConfig_of_agreeIn hr hG
   refine ⟨Cs, hCs, cs, hcs, ?_⟩
   intro L K Kd eMc c₉ B₈ c₁₀ c₁₄ C₂₄ hbox C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX ε hε h16 h5 h₁₄ hϑ₀ V hV
-    R f 𝒵 δ hδ hB h𝒵 hc Y₁ W₁ hY hW₁ HY hZ ε₁ hε₁ hε₁a hreg hcs₁ hsm a₀ ha₀
+    R f 𝒵 δ hδ hB h𝒵 Z hc hF Y₁ W₁ hY hW₁ HY hZ ε₁ hε₁ hε₁a hreg hcs₁ hsm a₀ ha₀
   obtain ⟨t, ht⟩ := h𝔫.exists_ofRetained_eq h𝔱.usesAxialOrMeanTransports
   have hrr := h𝔫.r_eq
   subst hrr
@@ -276,12 +280,15 @@ theorem exists_isThirdRealConfig_thirdLink [NeZero N] [CompactSpace G.carrier] {
   have h𝔱' : TransportRule.mean C.toScales hr hG = 𝔫.𝔱 := h𝔱.symm
   rw [h𝔱'] at hax
   have hin := fun {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)} ↦
-    h𝒳.thirdLink_data_apply (𝔫 := 𝔫) hX hL hY (𝒵.chainAt (f X)) (hi := hi) (b := b)
+    h𝒳.thirdLink_data_apply (𝔫 := 𝔫) hX hL hY Z (hi := hi) (b := b)
   have h3 := (h𝒳 X hX).oldNbhd_oldOrder_three_subset_componentInterior
   refine H hL rfl h𝔱 (h𝒳 X hX) HY.two_mul_L_le HY.hasCollar hW₁
     ((h𝒳 X hX).labelSeqOn_agreeIn_depth hL 𝔫 hY)
     ((hcrit.of_mem_regularFields hmem).mono ha₀) hmem hα hcs₁ hax
-    (fun i hi b hb hbY hbW ↦ (hin hb (Scales.bondsWithin_mono h3 hbY)).1 hbW)
+    (fun i hi b hb hbY hbW ↦ ((hin hb (Scales.bondsWithin_mono h3 hbY)).1 hbW).trans
+      (hF i hi ((h𝒳 X hX).le_oldOrder_add_one_of_mem_bondsMeeting hL 𝔫
+        ((h𝒳 X hX).mem_layerBonds_stageLocalSeq_zero hL 𝔫 (Label.mem_layerBonds_of_labelSeqOn hL hY
+          hb (Scales.bondsWithin_mono h3 hbY)) (Scales.bondsWithin_mono h3 hbY)) hbW) b hbW))
     (by positivity) (fun hh b hb ↦ ?_) hsm
   -- the datum `e^{iB'}V_0[U]` between `W_h^{∼1}` and `W_h^{∼3}`
   have hbY := Scales.bondsWithin_mono sdiff_subset hb
@@ -293,7 +300,7 @@ theorem exists_isThirdRealConfig_thirdLink [NeZero N] [CompactSpace G.carrier] {
     exact (Scales.mem_bondsMeeting.1 h).elim (mem_sdiff.1 h₁).2 (mem_sdiff.1 h₂).2
   obtain ⟨hBg, hBδ⟩ := hB hh b hb₀
   have hu := G.unitary _ (G.expU_I_smul_mem hBg)
-  rw [(hin hbD (Scales.bondsWithin_mono h3 hbY)).2 hb₁, Label.BodyCentre.chainAt,
+  rw [(hin hbD (Scales.bondsWithin_mono h3 hbY)).2 hb₁,
     h𝒵.labelData_apply hc hb, h𝒵.box_eq, Units.val_mul, add_comm _ δ]
   exact (LatticePaths.norm_mul_sub_one_le hu).trans (add_le_add
     ((norm_expU_I_smul_sub_one_le hBg.1).trans hBδ)

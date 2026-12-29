@@ -66,29 +66,37 @@ def Label.HasRealSecondForm (G : GaugeGroup N) {C : CubeSystem} {n : ℕ} (ℓ :
 
 variable [NeZero N] [CompactSpace G.carrier]
 
+/-- **The base of the first link is a base for the second link** (Core, `def:chain-base`(iii),
+`prop:second-configuration`), at a real pair, for the domains `Y₃` and `Y₂` of the two links: with a
+real transformation `g₂` of its own the base `W₀` is one of the size `τ₀` for the setting of the
+second link on `Y₂`, which satisfies the hypothesis of `lem:collar-flow`; and `N(𝐒₀) ≤ τ₀` also at
+the sites next to `Y₃`. -/
+structure Label.AreSmallOld.IsRealSecondBaseOn {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
+    {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
+    (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
+    (ν : FlowNumbers) (Y₃ Y₂ : Finset (Site C.size)) (Zr₂ : MinimiserCentre G C.toScales)
+    (Z : ℓ.ChainCentre G) (τ₀ : ℝ) (B : FlowBase N C.toScales)
+    (g₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) : Prop where
+  /-- The base for the second link. -/
+  isFlowBase : (h𝒳.secondSetting 𝔫.toBoundaryParams hL Y₂).IsFlowBase
+    𝔫.cubeTest.hG ν (restrict _ Z.base) Zr₂ τ₀ ⟨B.config, B.form, g₂⟩
+  /-- The bound of the form of the base at the sites next to `Y₃`. -/
+  unitNorm_form_le : ∀ x ∈ (h𝒳.firstSetting 𝔫.toBoundaryParams hL Y₃).plusSites,
+    unitNorm ((restrict (h𝒳.firstSetting 𝔫.toBoundaryParams hL Y₃).X Z.base).extend 1).toConfig
+      B.form ((h𝒳.firstSetting 𝔫.toBoundaryParams hL Y₃).D.spacingAt x) x ≤ τ₀
+  /-- The transformation is real. -/
+  gauge_mem : ∀ x ∈ (h𝒳.secondSetting 𝔫.toBoundaryParams hL Y₂).Y, g₂ x ∈ G.carrier
+
 /-- **The base of the first link of the body is a base for the second link** (Core,
-`def:chain-base`(iii), `prop:second-configuration`), at a real pair: with a real transformation `g₂`
-of its own the base `W₀` is one of the size `τ₀` for the setting of the second link on `𝖻_X^{∼1}`,
-which satisfies the hypothesis of `lem:collar-flow`; and `N(𝐒₀) ≤ τ₀` also at the sites next to
-`𝖻_X^{∼2}`.  The conditions can be met (`Label.AreSmallOld.isRealSecondBase_one`). -/
-structure Label.AreSmallOld.IsRealSecondBase {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
+`def:chain-base`(iii), `prop:second-configuration`): `IsRealSecondBaseOn` for the domains `𝖻_X^{∼2}`
+and `𝖻_X^{∼1}`.  The conditions can be met (`Label.AreSmallOld.isRealSecondBase_one`). -/
+abbrev Label.AreSmallOld.IsRealSecondBase {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
     {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
     (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
     (ν : FlowNumbers) (X : Finset (C.pi n ℓ.ord_le).Idx) (Zr₂ : MinimiserCentre G C.toScales)
     (Z : ℓ.ChainCentre G) (τ₀ : ℝ) (B : FlowBase N C.toScales)
-    (g₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) : Prop where
-  /-- The base for the second link. -/
-  isFlowBase : (h𝒳.secondSetting 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 1)).IsFlowBase
-    𝔫.cubeTest.hG ν (restrict _ Z.base) Zr₂ τ₀ ⟨B.config, B.form, g₂⟩
-  /-- The bound of the form of the base at the sites next to `𝖻_X^{∼2}`. -/
-  unitNorm_form_le :
-    ∀ x ∈ (h𝒳.firstSetting 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)).plusSites,
-      unitNorm ((restrict (h𝒳.firstSetting 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)).X
-        Z.base).extend 1).toConfig B.form
-          ((h𝒳.firstSetting 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)).D.spacingAt x) x ≤ τ₀
-  /-- The transformation is real. -/
-  gauge_mem : ∀ x ∈ (h𝒳.secondSetting 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 1)).Y,
-    g₂ x ∈ G.carrier
+    (g₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) : Prop :=
+  h𝒳.IsRealSecondBaseOn hL 𝔫 ν (ℓ.bodyDomain X 2) (ℓ.bodyDomain X 1) Zr₂ Z τ₀ B g₂
 
 variable {r : ℝ} {L : ℕ}
 

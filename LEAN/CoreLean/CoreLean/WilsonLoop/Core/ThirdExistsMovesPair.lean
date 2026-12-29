@@ -54,13 +54,13 @@ and `c₀ > 0`, and if `2a_⋆ ≤ c₀` numbers `c₁₀'', c' > 0`, with the f
 Then the hypotheses (a) and (b) of `prop:third-inside` hold (`HasThirdHypotheses`) with the
 constants of `MinimiserConstants.exists_hasThirdHypotheses`. -/
 theorem MinimiserConstants.exists_hasThirdHypotheses_at_pair (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (hL28 : 28 ≤ L) :
+    (hG : G.LieInput) (hL₀ : 0 < L) :
     ∃ c > (0 : ℝ), ∃ Cs : ℝ, 1 ≤ Cs ∧ ∀ {aStar : ℝ}, 0 < aStar →
     ∀ {η : ℝ}, 0 < η → η < Real.log 2 → ∃ ϑ₇ > (0 : ℝ),
     ∀ {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers} {eMc : ℕ}
       {c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ : ℝ}, K.IsMinimalOrbit hr hG →
       HasSupportMovedMinimiser K hr hG Kd → L * K.R₂ * K.M₁ ≤ L ^ eMc →
-      K.IsFreeDataConstants hr hG eMc c₉ B₈ → K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄ →
+      K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄ →
       0 < c₁₀' → 0 < c₁₄ → 1 ≤ C₂₄ → K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀' c₁₄ C₂₄ →
       K.B₃ * (2 * aStar) ≤ c →
     ∃ Kc Cτ c₀ : ℝ, 1 ≤ Kc ∧ 1 ≤ Cτ ∧ 0 < c₀ ∧ (2 * aStar ≤ c₀ →
@@ -110,13 +110,13 @@ theorem MinimiserConstants.exists_hasThirdHypotheses_at_pair (hr : G.IsLogRadius
         (2 * (Cs * (K.B₃ * (2 * aStar)) +
           (C₂₄ * (C.M : ℝ) ^ 7 * ε * (C.spacing (P.oldOrder n) / C.spacing n) + δ)))
         (2 * (C₂₄ * (C.M : ℝ) ^ 7 * ε * (C.spacing (P.oldOrder n) / C.spacing n) + δ))) := by
-  obtain ⟨c, hc, Cs, hCs, Hex⟩ := exists_hasThirdHypotheses (N := N) hr hG (by omega : 0 < L)
+  obtain ⟨c, hc, Cs, hCs, Hex⟩ := exists_hasThirdHypotheses (N := N) hr hG hL₀
   refine ⟨c, hc, Cs, hCs, fun {aStar} ha {η} hη hη₂ ↦ ?_⟩
   obtain ⟨ϑ₇, hϑ₇, Hex⟩ := Hex ha hη hη₂
   refine ⟨ϑ₇, hϑ₇, ?_⟩
-  intro K Kd eMc c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ hK hKd hMc hfree hgen hc₁₀' hc₁₄ hC₂₄ hbox hBa
+  intro K Kd eMc c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ hK hKd hMc hgen hc₁₀' hc₁₄ hC₂₄ hbox hBa
   obtain ⟨Kc, Cm, Cτ, c₀, hKc, hCm, hCτ, hc₀, H⟩ :=
-    hKd.exists_hasDataMoves hK hL28 hMc hfree hgen hc₁₀' hc₁₄ hC₂₄ hbox
+    hKd.exists_hasDataMoves hK hMc hgen hc₁₀' hc₁₄ hC₂₄ hbox
   refine ⟨Kc, Cτ, c₀, hKc, hCτ, hc₀, fun ha₀ ↦ ?_⟩
   obtain ⟨c₁₀'', c₁, h₁₀, -, h₁₀le, hc₁, H⟩ := H aStar ha ha₀
   have hCm₀ := one_pos.trans_le hCm

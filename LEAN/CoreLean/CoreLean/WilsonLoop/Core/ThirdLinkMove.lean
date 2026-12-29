@@ -219,7 +219,7 @@ theorem exists_isMoveOn_bodyData (hr : G.IsLogRadius r) (hG : G.LieInput) (L : �
       (hTΩ.trans (DomainSeq.localisedSeq_Ω_subset n))
     have hd' := Scales.bondsWithin_mono hsub hd
     have he := hV n ℓ.ord_le d (hlayer hempty hTΩ) (Scales.bondsWithin_mono hTW hd)
-    rw [bodySecondData, DomainSeq.linkData_of_mem ℓ.ord_le hout,
+    rw [bodySecondData, pairSecondData, DomainSeq.linkData_of_mem ℓ.ord_le hout,
       h𝒳.pairCutData_apply_of_mem_bodyDomain_sdiff hX (Nat.zero_le 3) hd'] at he
     obtain ⟨B, hB, hBn, hBe⟩ := havg n ℓ.ord_le d (mem_inter.2
       ⟨hlayer h𝒳.chainNewSeq_Ω_succ (hTℓ.trans ((h𝒳.Ω_subset_chainOldΩ n).trans
@@ -239,7 +239,8 @@ theorem exists_isMoveOn_bodyData (hr : G.IsLogRadius r) (hG : G.LieInput) (L : �
     bondDeviation_le_ofReal_iff_norm_sub_le (by positivity)] at hav
   obtain ⟨g, hg, hg'⟩ := Hout rfl hmT (D := ℓ.toDomainSeq) ℓ.ord_le (ℓ.Ω_of_lt _ n.lt_succ_self)
     hT hTℓ hδ.le hδo.le hpF (fun d hd ↦ hF.eq d (bondsIn_mono hTW hd)) hδ.le hδo.le hH hi hin hbT
-  rw [bodyData, DomainSeq.linkData_of_notMem hi hbℓ, secondConfig_eq_centredMinimiser, hg]
+  rw [bodyData, pairThirdData, DomainSeq.linkData_of_notMem hi hbℓ,
+      secondConfig_eq_centredMinimiser, hg]
   dsimp only [bodyCentre, thirdLink, Data.toComplex_apply, DomainSeq.realLinkData]
   rw [Data.piecewise_apply_of_notMem hi hbℓ]
   have hm := Subgroup.mem_sup_right (S := G.complexified)

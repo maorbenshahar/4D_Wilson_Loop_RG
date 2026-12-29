@@ -114,7 +114,7 @@ theorem bodySecondData_eq_chainCutData {H₁ H₂ H₃ : Form1 N C.size} {V W₀
       ℓ.chainCutData P.toOperationParams 𝒳 V W₀ i b.1 b.2 := by
   have hbY := Scales.bondsWithin_mono inter_subset_right hbX
   have hbX' := Scales.bondsWithin_mono inter_subset_left hbX
-  rw [bodySecondData, DomainSeq.linkData_of_mem hi hb]
+  rw [bodySecondData, pairSecondData, DomainSeq.linkData_of_mem hi hb]
   by_cases hbox : b ∈ ℓ.chainBoxBonds P.toOperationParams 𝒳 i hi
   · -- a bond of the box
     obtain ⟨rfl, hbΛ⟩ := mem_chainBoxBonds.1 hbox

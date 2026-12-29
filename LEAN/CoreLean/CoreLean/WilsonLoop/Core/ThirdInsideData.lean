@@ -309,15 +309,15 @@ theorem Label.AreSmallOld.pairArguments_labelData_apply (h𝒳 : ℓ.AreSmallOld
 
 /-- **The data of the label at the centre are `e^{iB'}V_0[U]`** between `W_h^{∼1}` and `W_h^{∼3}`
 (Core, the proof of `prop:third-inside`, "The data of the boxes"; `def:label-data`), with the
-averages `V` of `U`. -/
+averages `V` of `U`, for every centre `Z` of the chain with the data of `𝒵` in `X`. -/
 theorem Label.AreSmallOld.IsLabelCentreAt.labelData_apply {ε : ℝ} {V : GField G (C.cellNum n)}
-    (h𝒵 : h𝒳.IsLabelCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε V)
-    (hc : 𝒵.chain.labelData X =
+    (h𝒵 : h𝒳.IsLabelCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε V) {Z : ℓ.ChainCentre G}
+    (hc : Z.labelData X =
       (h𝒳 X hX).realLabelData hL 𝔫 (𝒵.label X).data (𝒵.label X).coord 0)
     {hh : P.oldOrder n ≤ C.k} {b : Fin 4 × Site (C.cellNum (P.oldOrder n))}
     (hb : b ∈ C.bondsWithin (P.oldOrder n) hh
       (ℓ.oldNbhd X (P.oldOrder n) 3 \ ℓ.oldNbhd X (P.oldOrder n) 1)) :
-    ((𝒵.chain.labelData X (P.oldOrder n) b.1 b.2 : G.carrier) : GLN) =
+    ((Z.labelData X (P.oldOrder n) b.1 b.2 : G.carrier) : GLN) =
       expU (Complex.I • (f X).box (P.oldOrder n) b) *
         ℓ.boxPairReferenceAt P X 𝔫 (R X) (c₉ * (C.M : ℝ)⁻¹ ^ 10) (𝒵.box X) V.toConfig
           (P.oldOrder n) b.1 b.2 := by
@@ -332,7 +332,8 @@ end Values
 `prop:third-inside`, its last sentence, `ϑ = C₂₄M⁷ε`).  In the setting of `prop:box-pair` at `ε`,
 with `ϑ ≤ 1/6`, let the plaquettes of `V` in `X` be at most `ε`, and let `M^n(𝐔) = e^{i𝔠}V` with
 `‖𝔠‖ ≤ ε` on the bonds in `X` with no end in `Λ_X`.  Let the centres of the box and of the data of
-the label in `X` be those at `V`, and let the field `B'` of the box have its values in `𝔤`.  Then
+the label in `X` be those at `V`, let `Z` be a centre of the chain with these data in `X`, and let
+the field `B'` of the box have its values in `𝔤`.  Then
 the rows of the data of the third link on a domain `Y₁ ⊇ X`, at the pair and about the centre, have
 the properties `Label.IsInsideDatum` with `b₀ = 6ϑ a_h/a_n`.
 
@@ -353,8 +354,8 @@ theorem MinimiserConstants.IsBoxPairConstants.isInsideDatum_centredRows
     {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
     (hB : ∀ hh, ∀ b ∈ (h𝒳 X hX).boxBonds hL (P.oldOrder n) hh,
       (f X).box (P.oldOrder n) b ∈ G.lie)
-    (h𝒵 : h𝒳.IsLabelCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε V)
-    (hc : 𝒵.chain.labelData X =
+    (h𝒵 : h𝒳.IsLabelCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε V) {Z : ℓ.ChainCentre G}
+    (hc : Z.labelData X =
       (h𝒳 X hX).realLabelData hL 𝔫 (𝒵.label X).data (𝒵.label X).coord 0)
     {U : Config N C.size} (hU : G.IsMoveOn (C.outerBonds n ℓ.ord_le
       ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P.toOperationParams X)) V.toConfig ε
@@ -362,8 +363,8 @@ theorem MinimiserConstants.IsBoxPairConstants.isInsideDatum_centredRows
     {Y₁ : Finset (Site C.size)} (hY : (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁)
     (W₁ : Finset (Site C.size)) (H₁ H₂ H₃ H : Form1 N C.size) (U₂ : Config N C.size) :
     ℓ.IsInsideDatum P X 𝔫 Y₁ ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).centredRows W₁
-      (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ (𝒵.chainAt (f X)))
-      (ℓ.toDomainSeq.linkData ((𝒵.chainAt (f X)).pairLabelData P.toOperationParams 𝒳
+      (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z)
+      (ℓ.toDomainSeq.linkData (Z.pairLabelData P.toOperationParams 𝒳
         (h𝒳.pairArguments hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵 U f H₁ H₂ H₃) Y₁) H U₂))
       (6 * (C₂₄ * (C.M : ℝ) ^ 7 * ε) * (C.spacing (P.oldOrder n) / C.spacing n)) := by
   obtain ⟨t, ht⟩ := h𝔫.exists_ofRetained_eq h𝔱
@@ -383,8 +384,8 @@ theorem MinimiserConstants.IsBoxPairConstants.isInsideDatum_centredRows
     W₁ H U₂
   have hb₀ := ((h𝒳 X hX).mem_layerBonds_and_mem_boxBonds_of_mem_bondsWithin_sdiff hL 𝔫 hb).2
   have e := h𝒵.labelData_apply hc hb
-  rw [h𝒳.pairArguments_labelData_apply hX _ _ _ _ _ hb, Label.BodyCentre.chainAt, e, mul_inv_rev,
-    mul_assoc, ← mul_assoc _ _ (expU _)⁻¹, ← mul_assoc,
+  rw [h𝒳.pairArguments_labelData_apply hX _ _ _ _ _ hb, e, mul_inv_rev, mul_assoc,
+    ← mul_assoc _ _ (expU _)⁻¹, ← mul_assoc,
     LatticePaths.norm_conj_sub_one' (G.unitary _ (G.expU_I_smul_mem (hB hh b hb₀))), h𝒵.box_eq]
   -- `prop:box-pair`(iv) at the pair and at the centre
   refine (Units.norm_mul_inv_sub_one_le _ _

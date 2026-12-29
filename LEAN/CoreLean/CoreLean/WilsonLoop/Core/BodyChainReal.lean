@@ -240,7 +240,8 @@ of the pair and at the forms `𝐇₁`, `𝐇₂`, `𝐇₃`,
 
 The size of the forms there is a condition of its own (`Label.AreBodyFormsSmall`). -/
 structure AreBodyLinksReal (F F₃ F₂ : GField G C.size) (α : ℝ) : Prop
-    extends h𝒳.AreBodyConfigsReal hL 𝔫 R s X 𝒵 f F.toConfig H₁ H₂ H₃ F₃ F₂ α where
+    extends toAreBodyConfigsReal :
+      h𝒳.AreBodyConfigsReal hL 𝔫 R s X 𝒵 f F.toConfig H₁ H₂ H₃ F₃ F₂ α where
   /-- The plaquettes of the pair. -/
   plaqDev_le : (h𝒳.chainNewSeq hL).PlaqDevLE (ℓ.bodyDomain X 2) α F
   /-- The third configuration is defined. -/

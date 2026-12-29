@@ -298,14 +298,14 @@ theorem exists_isBodyDataNear {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     have e : A i b.1 b.2 = Data.averages 𝔫.cubeTest.hr F₂ i b.1 b.2 := by
       refine Subtype.ext ?_
       refine Eq.trans ?_ (hV i hi b (hlayer hempty hTΩ) (Scales.bondsWithin_mono hTW hbT))
-      rw [bodySecondData, DomainSeq.linkData_of_mem hi
+      rw [bodySecondData, pairSecondData, DomainSeq.linkData_of_mem hi
         (hlayer hempty' (hTΩ.trans (DomainSeq.localisedSeq_Ω_subset i))),
         h𝒳.pairCutData_apply_of_mem_bodyDomain_sdiff hX (Nat.zero_le 3) hbT]
       exact (hA i hi b (hlayer h𝒳.chainNewSeq_Ω_succ (hTℓ.trans ((h𝒳.Ω_subset_chainOldΩ i).trans
         (chainOldΩ_subset_chainNewΩ i)))) hbY).symm
     rw [bondDeviation_congr e rfl, bondDeviation_self]
     exact zero_le
-  · rw [bodyData, DomainSeq.linkData_of_notMem hi hbℓ]
+  · rw [bodyData, pairThirdData, DomainSeq.linkData_of_notMem hi hbℓ]
     exact hg i hi b hb hbY hbℓ
   · rw [bondDeviation_le_ofReal_iff_norm_sub_le ((mul_nonneg (by linarith) ht).trans hεt)]
     exact (hgn i hi b hb hbY hbℓ).trans hεt
