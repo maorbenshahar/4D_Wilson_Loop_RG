@@ -488,6 +488,21 @@ theorem chainAttachments : True := by
   -- One triple on X gives (E4), with the first site determining the layer of each pair.
   have _ := @ChainEstimates.membership_chain
   have _ := @IsLayerPairRep.chain_explicitConditions
+  -- prop:third-inside at the same data, then the inputs of prop:third-pair on all boxes.
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_thirdInside
+  have _ := @Label.AreSmallOld.analyticOnNhd_glueThirdInside.{0}
+  have _ := @Label.IsThirdPairData.withInside
+  have _ := @Label.AreSmallOld.isThirdPairInside_glue
+  have _ := @Label.AreSmallOld.hasThirdPlaquettes_glue
+  -- The third line of eq:third-inside-bounds at an incoming bond of K'₂.
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_surfaceMove_near
+  have _ := @Label.IsThirdInside.withSurface
+  have _ := @Label.two_mul_surfaceRadius_le
+  have _ := @Label.AreSmallOld.surface_second_le_of_end
+  -- lem:last-test-background(i) by the second comparison, and at the regular centre.
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_lastTestBackground
+  have _ := @Label.AreSmallOld.isLastTestBackground_glue
+  have _ := @Label.AreSmallOld.isLastTestBackground_at_centre
   trivial
 
 end CoreLean.WilsonLoop
