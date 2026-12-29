@@ -494,6 +494,7 @@ public import CoreLean.WilsonLoop.Core.ChainFarCutoff
 public import CoreLean.WilsonLoop.Core.ChainFarData
 public import CoreLean.WilsonLoop.Core.ChainFarDerivative
 public import CoreLean.WilsonLoop.Core.ChainFarFinalCut
+public import CoreLean.WilsonLoop.Core.ChainFarFinalFrame
 public import CoreLean.WilsonLoop.Core.ChainFarFinalPair
 public import CoreLean.WilsonLoop.Core.ChainFarFits
 public import CoreLean.WilsonLoop.Core.ChainFarFrame

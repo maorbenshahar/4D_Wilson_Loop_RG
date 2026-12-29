@@ -598,6 +598,9 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.isStep_chainFarCut
   have _ := @Label.AreSmallOld.chainFarConfiguration_cut
   have _ := @Label.chainFar_spacingAt_of_interior
+  -- Core eq:chain-far, eq:chain-far-bound and the regularity of the comparison.
+  have _ := @Label.AreSmallOld.chainFar_frame
+  have _ := @DomainSeq.exists_chainFar_analytic
   trivial
 
 end CoreLean.WilsonLoop
