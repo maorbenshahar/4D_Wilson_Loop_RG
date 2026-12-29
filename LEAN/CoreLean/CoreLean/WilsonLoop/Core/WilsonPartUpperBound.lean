@@ -159,7 +159,9 @@ theorem HasSupportMovedMinimiser.exists_re_wilsonPart_le (hL28 : 28 ≤ L)
     rw [hnum.L_eq]
     exact log_le_of_summationR1_le Q.δ₂_pos hsum
   have h₁ := HT 𝔫 h𝔫 hQ hnum hlog h𝒳 hℓ hφ hs hg hβ hdepth hγ hX htail
-  rw [localWilsonPartInner_congr hreal.labelConfig_eq hreal.box_eq] at h₁
+  have heq := (h𝒳 X hX).extend_realLabelConfig_eqOnBondsIn (F := (f X).old)
+    hreal.data_eq (𝒵.label X).coord 0
+  rw [localWilsonPartInner_congr (hreal.labelConfig_eq.trans heq.symm) hreal.box_eq] at h₁
   have h₂ := (Complex.re_le_norm _).trans h₁
   rw [Complex.sub_re] at h₂
   linarith [HL s D β φ hℓ hφ hs hg hβ]
