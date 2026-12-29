@@ -72,9 +72,9 @@ theorem exists_bondDeviation_averages_chainGluedField_le_exp (hr : G.IsLogRadius
       ∀ {W F V₂ : Data G C.toScales} {F₂ : GField G C.size} {a δ : ℝ}, 0 ≤ a → 0 ≤ δ →
       a ≤ K.a₁v → K.B₃ * a ≤ cs → K.IsOperationClass Kd eMc (K.B₃ * a) → a ≤ c₀ → δ ≤ c₀ →
       h𝒳.IsGluedNear hX hL 𝔫 k W F V₂ F₂ a δ → ∀ {U : GField G C.size},
-      restrict ((C.pi n ℓ.ord_le).unionSites X) U = (h𝒳 X hX).stageMinimiser hL 𝔫 P.depth W →
+      restrict (ℓ.componentSupport X) U = (h𝒳 X hX).stageMinimiser hL 𝔫 P.depth W →
       ∀ {i : ℕ} (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
-        b ∈ C.bondsWithin i hi (ℓ.componentInterior X) →
+        b ∈ C.bondsWithin i hi (ℓ.componentInterior X) → b ∈ C.bondsWithin i hi ℓ.supportPlus →
         bondDeviation (Data.averages 𝔫.cubeTest.hr U i) (Data.averages 𝔫.cubeTest.hr
           (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂) i) b ≤
             ENNReal.ofReal (A * (δ + a * Real.exp (-(Q.δ₂ * C.M * C.R n / 8)))) := by
@@ -83,11 +83,17 @@ theorem exists_bondDeviation_averages_chainGluedField_le_exp (hr : G.IsLogRadius
   obtain ⟨A, hA, c₀, hc₀, H⟩ := H Q hcA
   refine ⟨A, hA, c₀, hc₀, ?_⟩
   intro eMc Kd hcomp hCsQ hMc C 𝔫 hS h𝔱 n ℓ P 𝒳 h𝒳 X hX hL k hk W F V₂ F₂ a δ ha hδ haK hac hcl hac₀
-    hδc₀ hN U hU i hi b hb hbI
+    hδc₀ hN U hU i hi b hb hbI hbP
   have hE : 0 ≤ a * Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) := by positivity
-  refine hN.bondDeviation_averages_le_of_sides h𝒳 hS h𝔱 hMc hk ha haK hU hi hb hbI
+  have hcellsX := bondCells_subset_unionSites_of_mem_layerBonds hb
+    (Scales.bondsWithin_mono (componentInterior_subset X) hbI)
+  have hcellsS : C.bondCells hi b ⊆ ℓ.componentSupport X := subset_inter hcellsX
+    (ℓ.containsLayerBlocks_supportPlus i hi b hb (Scales.mem_bondsWithin.1 hbP).1
+      (Scales.mem_bondsWithin.1 hbP).2)
+  refine hN.bondDeviation_averages_le_of_sides h𝒳 hS h𝔱 hMc hk ha haK hU hi hb hbI hbP
     (ENNReal.ofReal_le_ofReal ?_) fun Y hD hE hbY hbc hbΩ ↦
-      H hcomp hCsQ hS h𝔱 Y ha hδ haK hac hcl hac₀ hδc₀ hD hU hE hbY hbI hbc hbΩ
+      H hcomp hCsQ hS h𝔱 Y ha hδ haK hac hcl hac₀ hδc₀ hD hU hE
+        (subset_inter hcellsS hbY) hbI hbc hbΩ
   exact (le_add_of_nonneg_right hE).trans (le_mul_of_one_le_left (by positivity) hA)
 
 /-- **The data of the label are near the averages of the glued field, with decay** (Core,
@@ -112,14 +118,14 @@ theorem exists_bondDeviation_realLabelData_averages_chainGluedField_le_exp (hr :
       {F₂ : GField G C.size} {a δ : ℝ} {δB : ℕ → ℝ}, 0 ≤ a → 0 ≤ δ →
       a ≤ K.a₁v → K.B₃ * a ≤ cs → K.IsOperationClass Kd eMc (K.B₃ * a) → a ≤ c₀ → δ ≤ c₀ →
       (∀ m, m < P.depth → Kd.Cd' * (A' * (K.B₃ * a + (1 + Kd.B₆) * δB m)) ≤ K.a₁v) →
-      W.EqOnLayers ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+      W.EqOnLayers ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
         ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth V) →
       (∀ m, m < P.depth → IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 m)
-        ((C.pi n ℓ.ord_le).unionSites X) ((h𝒳 X hX).realLabelData hL 𝔫 W B m) a) →
+        (ℓ.componentSupport X) ((h𝒳 X hX).realLabelData hL 𝔫 W B m) a) →
       (∀ m hm, ‖B.toForms m hm‖ ≤ δB m) →
       h𝒳.IsGluedNear hX hL 𝔫 k V F V₂ F₂ a δ →
       ∀ {i : ℕ} (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
-        b ∈ C.bondsWithin i hi (ℓ.componentInterior X) →
+        b ∈ C.bondsWithin i hi (ℓ.componentInterior X) → b ∈ C.bondsWithin i hi ℓ.supportPlus →
         bondDeviation ((h𝒳 X hX).realLabelData hL 𝔫 W B 0 i) (Data.averages 𝔫.cubeTest.hr
           (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂) i) b ≤
             ENNReal.ofReal (A * (δ + a * Real.exp (-(Q.δ₂ * C.M * C.R n / 8))) +
@@ -132,7 +138,7 @@ theorem exists_bondDeviation_realLabelData_averages_chainGluedField_le_exp (hr :
   obtain ⟨A, hA, c₀, hc₀, H₂⟩ := H₂ Q hcA
   refine ⟨A, hA, c₀, hc₀, ?_⟩
   intro eMc Kd hKd hcomp hCsQ hMc C 𝔫 hS h𝔱 n ℓ P 𝒳 h𝒳 X hX hL k hk V W F V₂ B F₂ a δ δB ha hδ haK
-    hac hcl hac₀ hδc₀ hεB hW hreg hB hN i hi b hb hbI
+    hac hcl hac₀ hδc₀ hεB hW hreg hB hN i hi b hb hbI hbP
   have hB₆ := Kd.B₆_nonneg
   have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel (h𝒳 X hX).isActive.depth_lt.le
   have hsum : 0 ≤ ∑ m ∈ range P.depth, δB m := sum_nonneg fun m hm ↦
@@ -140,8 +146,8 @@ theorem exists_bondDeviation_realLabelData_averages_chainGluedField_le_exp (hr :
   -- a continuation of the configuration of the last stage
   have hU := restrict_extend (1 : GField G C.size) ((h𝒳 X hX).stageMinimiser hL 𝔫 P.depth V)
   refine (bondDeviation_le_add _ _ _ b).trans ((add_le_add
-    (H₁ hS h𝔱 hKd hMc hBa ha haK hεB hW hN.inner.isRegularData_stage hreg hB hU hi b hb hbI)
-    (H₂ hcomp hCsQ hMc hS h𝔱 hk ha hδ haK hac hcl hac₀ hδc₀ hN hU hi b hb hbI)).trans ?_)
+    (H₁ hS h𝔱 hKd hMc hBa ha haK hεB hW hN.inner.isRegularData_stage hreg hB hU hi b hb hbI hbP)
+    (H₂ hcomp hCsQ hMc hS h𝔱 hk ha hδ haK hac hcl hac₀ hδc₀ hN hU hi b hb hbI hbP)).trans ?_)
   rw [← ENNReal.ofReal_add (by positivity) (by positivity), add_comm]
 
 /-- **The constraint field of the third field of the body at a real pair, with decay** (Core,
@@ -176,18 +182,20 @@ theorem exists_bodyThirdFieldRows_chainGluedField_le_exp (hr : G.IsLogRadius r) 
       h𝒳.IsRealLabelStagesAt hL 𝔫 R s hX 𝒵 f 𝔓.pairConfig a ϑ V' W →
       (∀ m hm, ‖(𝒵.label X).coord.toForms m hm‖ ≤ δB m) →
       ∀ {V F V₂ : Data G C.toScales} {F₂ : GField G C.size},
-      W.EqOnLayers ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+      W.EqOnLayers ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
         ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth V) →
       h𝒳.IsGluedNear hX hL 𝔫 1 V F V₂ F₂ a δ →
-      restrict (ℓ.bodyDomain X 1) (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂) ∈
+      restrict (ℓ.bodyDomain X 1 ∩ ℓ.supportPlus) (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂) ∈
         regularFields ((h𝒳.chainOldSeq hL).localisedSeq 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁
           (ℓ.bodyDomain X 1) 𝔫.cubeTest.heMc 𝔫.toBoundaryParams.eMc_le_eM le_rfl n ℓ.ord_le)
-            (ℓ.bodyDomain X 1) 𝔫.cubeTest.hG α₀ →
+            (ℓ.bodyDomain X 1 ∩ ℓ.supportPlus) 𝔫.cubeTest.hG α₀ →
       A * (δ + a * Real.exp (-(Q.δ₂ * C.M * C.R n / 8))) +
         A' * ((1 + Kd.B₆) * ∑ m ∈ range P.depth, δB m) ≤ c →
       ∀ {eW : ℕ} {hw : eW ≤ C.eM} (c' : LBond (ℓ.toDomainSeq.reblock eW hw).toSeqDom),
         (C.cells c'.scale c'.2.1).centre ((ℓ.toDomainSeq.reblock eW hw).lbondSite c') ∈
           ℓ.bodyDomain X 1 →
+        (c'.1.2.2, (ℓ.toDomainSeq.reblock eW hw).lbondSite c') ∈
+          C.bondsWithin c'.scale c'.2.1 ℓ.supportPlus →
         ℓ.thirdFieldRows hw 𝒳 (h𝒳.bodyLabelData hL 𝔫 R s X 𝒵 𝔓 f)
             (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂).toConfig c' ∈ G.lie ∧
           c'.ac * ‖ℓ.thirdFieldRows hw 𝒳 (h𝒳.bodyLabelData hL 𝔫 R s X 𝒵 𝔓 f)
@@ -204,14 +212,14 @@ theorem exists_bodyThirdFieldRows_chainGluedField_le_exp (hr : G.IsLogRadius r) 
   obtain ⟨A, hA, c₀, hc₀, Hdist⟩ := Hdist Q hcA
   refine ⟨A, hA, c₀, hc₀, ?_⟩
   intro eMc Kd hKd hcomp hCsQ hMc C 𝔫 hS h𝔱 n ℓ P 𝒳 h𝒳 hL X hX R s 𝒵 𝔓 f a ϑ α₀ δ δB V' W ha hδ haK
-    hacs hcl hac₀ hδc₀ hac hα₀ hα₀c hεB h hB V F V₂ F₂ hW hN hreg hαc eW hw c' hc'
+    hacs hcl hac₀ hδc₀ hac hα₀ hα₀c hεB h hB V F V₂ F₂ hW hN hreg hαc eW hw c' hc' hcP
   simp only [le_min_iff] at hac hα₀c hαc
   have hB₆ := Kd.B₆_nonneg
   have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel (h𝒳 X hX).isActive.depth_lt.le
   have hsum : 0 ≤ ∑ m ∈ range P.depth, δB m := sum_nonneg fun m hm ↦
     (norm_nonneg _).trans (hB m (by have := mem_range.1 hm; omega))
-  exact Hrows hS ha hac.2 hα₀ hα₀c.2 (by positivity) hαc.2 h hreg (fun i hi b hb hbI ↦
+  exact Hrows hS ha hac.2 hα₀ hα₀c.2 (by positivity) hαc.2 h hreg (fun i hi b hb hbI hbP ↦
     Hdist hKd hcomp hCsQ hMc hS h𝔱 (by norm_num) ha hδ haK hacs hcl hac₀ hδc₀ hεB hW
-      (fun m hm ↦ h.isRegularData_stage m (by omega)) hB hN hi b hb hbI) c' hc'
+      (fun m hm ↦ h.isRegularData_stage m (by omega)) hB hN hi b hb hbI hbP) c' hc' hcP
 
 end CoreLean.WilsonLoop.Label.AreSmallOld

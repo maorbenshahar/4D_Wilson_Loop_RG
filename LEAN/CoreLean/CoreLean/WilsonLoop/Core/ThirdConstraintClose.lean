@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoxPairTrivial
 public import CoreLean.WilsonLoop.Core.ChainLabelField
+public import CoreLean.WilsonLoop.Core.LabelBackgroundLocality
 public import CoreLean.WilsonLoop.Core.PrincipalConstraintClose
 
 /-!
@@ -53,24 +54,25 @@ variable {C : CubeSystem} {n : ℕ}
 
 /-- **The data of the label in a component are near the averages of a configuration** (Core, the
 proof of `lem:boundary-field-third`, "The constraint field", at a real pair): on the bonds of the
-layers of the label with both ends in `X^{∼-1}` the data `V₀` are data `V` with values in `G`, the
+layers of the label with both ends in `X^{∼-1} ∩ W⁺` `V₀` agrees with `G`-valued data `V`, the
 averages of `U₂` are data `W` with values in `G`, and `V` is within `α` of `W`; and `V` is regular
-inside the layers on `X^{∼-1}` with the constant `ε`. -/
+inside the layers on `X^{∼-1} ∩ W⁺` with the constant `ε`. -/
 structure IsNearAverages (ℓ : Label C n) (X : Finset (C.pi n ℓ.ord_le).Idx)
     (V₀ : ComplexData N C.toScales) (U₂ : Config N C.size) (V W : Data G C.toScales)
     (ε α : ℝ) : Prop where
   /-- The data of the label have values in `G`. -/
   data_eq : ∀ i hi, ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
-    b ∈ C.bondsWithin i hi (ℓ.componentInterior X) → V₀ i b.1 b.2 = V.toComplex i b.1 b.2
+    b ∈ C.bondsWithin i hi (ℓ.componentInterior X) → b ∈ C.bondsWithin i hi ℓ.supportPlus →
+      V₀ i b.1 b.2 = V.toComplex i b.1 b.2
   /-- The averages of `U₂` have values in `G`. -/
   averages_eq : ∀ i hi, ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
-    b ∈ C.bondsWithin i hi (ℓ.componentInterior X) →
+    b ∈ C.bondsWithin i hi (ℓ.componentInterior X) → b ∈ C.bondsWithin i hi ℓ.supportPlus →
       C.complexAverages U₂ i b.1 b.2 = W.toComplex i b.1 b.2
   /-- The data of the label are regular. -/
-  isInteriorRegular : V.IsInteriorRegular ℓ.toDomainSeq (ℓ.componentInterior X) ε
+  isInteriorRegular : V.IsInteriorRegular ℓ.toDomainSeq (ℓ.componentInterior X ∩ ℓ.supportPlus) ε
   /-- The data of the label are within `α` of the averages. -/
   bondDeviation_le : ∀ i hi, ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
-    b ∈ C.bondsWithin i hi (ℓ.componentInterior X) →
+    b ∈ C.bondsWithin i hi (ℓ.componentInterior X) → b ∈ C.bondsWithin i hi ℓ.supportPlus →
       bondDeviation (V i) (W i) b ≤ ENNReal.ofReal α
 
 omit [CompactSpace G.carrier] in
@@ -78,22 +80,22 @@ omit [CompactSpace G.carrier] in
 theorem isNearAverages_one [NeZero N] (G : GaugeGroup N) (ℓ : Label C n)
     (X : Finset (C.pi n ℓ.ord_le).Idx) {ε α : ℝ} (hε : 0 ≤ ε) :
     ℓ.IsNearAverages X 1 1 (1 : Data G C.toScales) 1 ε α where
-  data_eq _ _ _ _ _ := rfl
-  averages_eq _ _ _ _ _ := by
+  data_eq _ _ _ _ _ _ := rfl
+  averages_eq _ _ _ _ _ _ := by
     rw [Scales.complexAverages_one]
     rfl
   isInteriorRegular j _ p _ _ := by
     change (plaqDev (1 : GField G _) p : ℝ) ≤ ε
     rw [plaqDev_one]
     simpa using hε
-  bondDeviation_le _ _ _ _ _ := by
+  bondDeviation_le _ _ _ _ _ _ := by
     rw [bondDeviation_self]
     exact zero_le
 
 /-- **The constraint field of `𝐇₁` is at most the distance of the label data from the averages**
 (Core, `eq:third-constraint`, `lem:landau-constraint`(ii)): there is `c > 0`, depending on `G` and
 `L` only, with the following property.  If in every component `X ∈ 𝒳` whose set `X^{∼-1}` contains
-the ends of a bond `c'` of the layers the data of the label are regular with the constant `c` and
+the ends of a supported layer bond `c'` the data of the label are regular with the constant `c` and
 within `α ≤ c` of the averages of `U₂` (`Label.IsNearAverages`), then the constraint field at `c'`
 lies in `𝔤`, and `a_j‖𝔟₁(c')‖ ≤ 480 L α`. -/
 theorem exists_thirdFieldRows_le [NeZero N] (G : GaugeGroup N) [CompactSpace G.carrier] (L : ℕ) :
@@ -101,6 +103,8 @@ theorem exists_thirdFieldRows_le [NeZero N] (G : GaugeGroup N) [CompactSpace G.c
       {hw : eW ≤ C.eM} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
       {V₀ : ComplexData N C.toScales} {U₂ : Config N C.size} {α : ℝ}, 0 ≤ α → α ≤ c →
       ∀ c' : LBond (ℓ.toDomainSeq.reblock eW hw).toSeqDom,
+      (c'.1.2.2, (ℓ.toDomainSeq.reblock eW hw).lbondSite c') ∈
+          C.bondsWithin c'.scale c'.2.1 ℓ.supportPlus →
       (∀ X ∈ 𝒳, (c'.1.2.2, (ℓ.toDomainSeq.reblock eW hw).lbondSite c') ∈
         C.bondsWithin c'.scale c'.2.1 (ℓ.componentInterior X) →
           ∃ V W : Data G C.toScales, ℓ.IsNearAverages X V₀ U₂ V W c α) →
@@ -109,7 +113,7 @@ theorem exists_thirdFieldRows_le [NeZero N] (G : GaugeGroup N) [CompactSpace G.c
   classical
   obtain ⟨c, hc, H⟩ := DomainSeq.exists_principalConstraintField_toLayer_le G L
   refine ⟨c, hc, ?_⟩
-  intro C hCL n ℓ eW hw 𝒳 V₀ U₂ α hα hαc c' hnear
+  intro C hCL n ℓ eW hw 𝒳 V₀ U₂ α hα hαc c' hcP hnear
   unfold thirdFieldRows DomainSeq.cutRows
   split_ifs with hmem
   swap
@@ -122,16 +126,31 @@ theorem exists_thirdFieldRows_le [NeZero N] (G : GaugeGroup N) [CompactSpace G.c
   have hXu : (C.cells c'.scale c'.2.1).IsUnion (ℓ.componentInterior X) :=
     (isUnion_cells_componentInterior X 1).of_dvd
       (Scales.cells_side_dvd_cells c'.2.1 ℓ.ord_le hin)
-  rw [ComplexData.principalConstraintField_toLayer_congr hXu hcX
-    (fun i hi _ b hb hbX ↦ h.data_eq i hi b hb hbX)
-    (fun i hi _ b hb hbX ↦ h.averages_eq i hi b hb hbX)]
+  -- The whole support need not be a union of cells of this scale. The two cells of
+  -- the bond are a union and are contained in both regions.
+  let b := (c'.1.2.2, (ℓ.toDomainSeq.reblock eW hw).lbondSite c')
+  have hcellsX := C.bondCells_subset c'.2.1 hXu (Scales.mem_bondsWithin.1 hcX).1
+    (Scales.mem_bondsWithin.1 hcX).2
+  have hcellsP := ℓ.containsLayerBlocks_supportPlus _ c'.2.1 b
+    ((ℓ.toDomainSeq.reblock eW hw).mem_layerBonds_lbondSite c')
+    (Scales.mem_bondsWithin.1 hcP).1 (Scales.mem_bondsWithin.1 hcP).2
+  have hU := C.isUnion_bondCells c'.2.1 b
+  have hbc : b ∈ C.bondsWithin c'.scale c'.2.1 (C.bondCells c'.2.1 b) :=
+    Scales.mem_bondsWithin.2 ⟨C.centre_mem_bondCells_left c'.2.1 b,
+      C.centre_mem_bondCells_right c'.2.1 b⟩
+  rw [ComplexData.principalConstraintField_toLayer_congr hU hbc
+    (fun i hi _ d hd hdc ↦ h.data_eq i hi d hd (Scales.bondsWithin_mono hcellsX hdc)
+      (Scales.bondsWithin_mono hcellsP hdc))
+    (fun i hi _ d hd hdc ↦ h.averages_eq i hi d hd (Scales.bondsWithin_mono hcellsX hdc)
+      (Scales.bondsWithin_mono hcellsP hdc))]
   have key := H (D := ℓ.toDomainSeq.reblock eW hw) hCL (by
       rw [DomainSeq.reblock_mul_pow C.toScales hw]
       have h₁ := C.eM₂_add_two_le
       have h₂ := Nat.pow_le_pow_right C.L_pos (show 1 ≤ C.eM by omega)
       rw [pow_one] at h₂
-      omega) hα hαc h.isInteriorRegular c' hXu
-    hcX fun i hi _ b hb hbX ↦ h.bondDeviation_le i hi b hb hbX
+      omega) hα hαc (h.isInteriorRegular.mono (subset_inter hcellsX hcellsP) le_rfl) c' hU
+    hbc fun i hi _ d hd hdc ↦ h.bondDeviation_le i hi d hd
+      (Scales.bondsWithin_mono hcellsX hdc) (Scales.bondsWithin_mono hcellsP hdc)
   exact key
 
 end Label
