@@ -649,6 +649,10 @@ theorem chainAttachments : True := by
   have _ := @ThroughFormation.Geometry.nonempty_productAt.{0}
   -- Core prop:membership-through, the three restrictions of the third frame.
   have _ := @ThroughFormation.Geometry.frame_of_productAt
+  -- Core prop:third-pair-base, the error at the centres in terms of the operation source.
+  have _ := @Label.AreSmallOld.IsSecondConfig.third_fluctuation_le
+  have _ := @one_le_thirdGaugeConst
+  have _ := @Label.AreSmallOld.exists_thirdGaugeBound
   trivial
 
 end CoreLean.WilsonLoop

@@ -239,6 +239,7 @@ public import CoreLean.WilsonLoop.Core.LinkProductTwo
 public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsCollar
 public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsFactors
 public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsFrame
+public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsGauge
 public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsProduct
 public import CoreLean.WilsonLoop.Core.PlainChainFrame
 public import CoreLean.WilsonLoop.Core.LinkChainExists
