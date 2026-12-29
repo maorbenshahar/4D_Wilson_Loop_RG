@@ -593,6 +593,7 @@ structure IsDressed (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : �
       C.rCubeCount (j + 1) (t.label.Z (j + 1))
   isConnected_domain : ∀ W ∈ F.groups,
     Cubes.IsTouchConn W.2.domain
+  /-- `#_j(X_W) + n_j(W)/M ≤ u_⋆ σ(W)` with `u_⋆ = unitConstant Λ` (`def:dressed-loop`(vii)). -/
   geomSize_le : ∀ W ∈ F.groups, W.2.geomSize C.M ≤ unitConstant Λ * W.2.size
   domains_meet : ∀ W ∈ F.groups, ∀ W' ∈ F.groups, F.Incompatible W W' →
     ¬Disjoint (siteNbhd ((C.groupGrid t.label.ord_le W.1).unionSites W.2.domain) 1)
