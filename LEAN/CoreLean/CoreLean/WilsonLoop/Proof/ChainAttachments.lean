@@ -982,6 +982,20 @@ theorem chainAttachments : True := by
   have _ := @EvaluationRadii.LowerScaleNumbers.isSecondFineRead
   have _ := @eventually_lowerCouplingMove
   have _ := @TermArgument.isMovedCouplingRead_of_field.{0}
+  -- Core prop:third-configuration, site covariance at the boundary.
+  have _ := @Label.AreSmallOld.thirdExponent_transformAt
+  have _ := @Label.AreSmallOld.IsSecondOutput.third_error_at
+  have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_at
+  -- Core prop:third-configuration, the real centre at zero source.
+  have _ := @Label.AreSmallOld.third_link_centre_of_comparisons
+  -- Core prop:third-configuration, a common bound on the exceptional rows.
+  have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_of_layer_data
+  -- Core prop:third-configuration, holomorphy and real arguments.
+  have _ := @Label.AreSmallOld.third_surface_analyticAt
+  have _ := @Label.AreSmallOld.third_surface_real
+  have _ := @Label.AreSmallOld.third_average_defined
+  have _ := @Label.AreSmallOld.third_objects_analyticAt
+  have _ := @Label.AreSmallOld.third_objects_real
   trivial
 
 end CoreLean.WilsonLoop
