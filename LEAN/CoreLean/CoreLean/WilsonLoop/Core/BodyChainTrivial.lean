@@ -87,7 +87,7 @@ theorem bodySecondData_one (h₃ : h𝒳.firstConfig 𝔫.toBoundaryParams hL �
       (ℓ.bodyDomain X 2) (𝒵.chainAt (.trivial C n P.toOperationParams G))
         (h𝒳.pairArguments hL 𝔫 R s 𝒵 1 (fun _ ↦ .trivial C n P.toOperationParams G) 0 0 0) = 1) :
     h𝒳.bodySecondData hL 𝔫 R s X 𝒵 (fun _ ↦ .trivial C n P.toOperationParams G) 1 0 0 0 = 1 := by
-  rw [bodySecondData, h₃, pairArguments_one H ha hs, DomainSeq.linkData_zero,
+  rw [bodySecondData, pairSecondData, h₃, pairArguments_one H ha hs, DomainSeq.linkData_zero,
     pairCutData_one, Scales.complexAverages_one, ComplexData.piecewise_self]
 
 /-- The data of `c₁` are `1` at the trivial pair (Core, `def:chain-pair`(v)), where `c₂ = 1`. -/
@@ -97,7 +97,7 @@ theorem bodyData_one (h₂ : h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.sup
     h𝒳.bodyData hL 𝔫 R s X 𝒵 (fun _ ↦ .trivial C n P.toOperationParams G) 1 0 0 0 = 1 := by
   have h := bodyLabelData_one (R := R) (X := X) H ha hs
   rw [bodyLabelData, PairFrame.pairConfig_ofPair] at h
-  rw [bodyData, h₂, h, DomainSeq.linkData_zero, Scales.complexAverages_one,
+  rw [bodyData, pairThirdData, h₂, h, DomainSeq.linkData_zero, Scales.complexAverages_one,
     ComplexData.piecewise_self]
 
 end Data
@@ -220,7 +220,7 @@ theorem Label.AreSmallOld.exists_areBodyLinksReal_one {C : CubeSystem} {n : ℕ}
         rw [plaqDev_one, NNReal.coe_zero]
         positivity
       first := by rw [GField.toConfig_one, d₃]; exact m₃ hα
-      second := by rw [GField.toConfig_one, d₂]; exact m₂ hα
+      second := by rw [GField.toConfig_one, ← bodySecondData, d₂]; exact m₂ hα
       third := by rw [IsBodyConfigDefined, GField.toConfig_one, d₁]; exact (m₁ le_rfl).defined
       full := by rw [GField.toConfig_one, Scales.complexAverages_one]; exact (m₀ le_rfl).defined
       form₃_mem := fun _ _ ↦ G.zero_mem_lie

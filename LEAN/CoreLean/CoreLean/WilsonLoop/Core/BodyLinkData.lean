@@ -17,7 +17,8 @@ supports (`DomainSeq.IsRealMinimiser`).
   gauge field with small plaquettes.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.bodyFirstData`, `bodySecondData`: the data of `c₃` and of
   `c₂`, as `bodyData` is that of `c₁`.
-* `CoreLean.WilsonLoop.Label.AreSmallOld.AreBodyConfigsReal`: `c₃` and `c₂` are real minimisers.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.AreConfigsReal`, `AreBodyConfigsReal`: `c₃` and `c₂` are
+  real minimisers, on any domains of the chain and for the body.
 
 ## Main statements
 
@@ -95,29 +96,41 @@ def bodyFirstData : ComplexData N C.toScales :=
   (h𝒳.chainNewSeq hL).linkData (ℓ.pairBoxData P.toOperationParams 𝒳
     (h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃).boxField U) H₃ U
 
-/-- **The data of `c₂` at a configuration `𝐔`** (Core, `def:chain-pair`(iv)): `𝖵^c[𝐔]` on the inner
-bonds and the averages of `𝒢(𝐇₂; c₃)` on the outer ones. -/
-def bodySecondData : ComplexData N C.toScales :=
+/-- **The data of `c₂` at a configuration `𝐔`** (Core, `def:chain-pair`(iv)), for the first
+configuration on a domain `Y₃` and a centre `Z` of the chain: `𝖵^c[𝐔]` on the inner bonds and the
+averages of `𝒢(𝐇₂; c₃)` on the outer ones. -/
+def pairSecondData (Y₃ : Finset (Site C.size)) (Z : ℓ.ChainCentre G) : ComplexData N C.toScales :=
   outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].linkData (ℓ.pairCutData P.toOperationParams 𝒳
     (h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃).cutReference U) H₂
-      (h𝒳.firstConfig 𝔫.toBoundaryParams hL ℓ.supportPlus (ℓ.bodyDomain X 2) (𝒵.chainAt (f X))
+      (h𝒳.firstConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₃ Z
         (h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃))
 
-/-- **The first two configurations of the body are real** (Core, `def:chain-pair`(iii), (iv), with
-`prop:first-configuration` and `prop:second-configuration` at a real pair): on the supports of their
-links `c₃` and `c₂` are gauge fields `F₃` and `F₂` with values in `G`, whose plaquettes are at most
-`α` in the units of the two sequences. -/
-structure AreBodyConfigsReal (F₃ F₂ : GField G C.size) (α : ℝ) : Prop where
+/-- **The data of `c₂` of the body at a configuration `𝐔`** (Core, `def:chain-pair`(iv)): those of
+`pairSecondData` for the first configuration on `𝖻_X^{∼2}`. -/
+def bodySecondData : ComplexData N C.toScales :=
+  h𝒳.pairSecondData hL 𝔫 R s 𝒵 f U H₁ H₂ H₃ (ℓ.bodyDomain X 2) (𝒵.chainAt (f X))
+
+/-- **The first two configurations of the chain are real** (Core, `def:chain-pair`(iii), (iv), with
+`prop:first-configuration` and `prop:second-configuration` at a real pair), on domains `Y₃` and `Y₂`
+and about a centre `Z`: on the supports of their links `c₃` and `c₂` are gauge fields `F₃` and `F₂`
+with values in `G`, whose plaquettes are at most `α` in the units of the two sequences. -/
+structure AreConfigsReal (Y₃ Y₂ : Finset (Site C.size)) (Z : ℓ.ChainCentre G)
+    (F₃ F₂ : GField G C.size) (α : ℝ) : Prop where
   /-- The first configuration. -/
-  first : (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)).IsRealMinimiser 𝔫.cubeTest.hG
-    (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) 𝔫.cubeTest.a₀v
-      (h𝒳.firstLink 𝔫.toBoundaryParams hL (𝒵.chainAt (f X)))
-        (h𝒳.bodyFirstData hL 𝔫 R s 𝒵 f U H₁ H₂ H₃) F₃ α
+  first : (h𝒳.newSeqOn 𝔫.toBoundaryParams hL Y₃).IsRealMinimiser 𝔫.cubeTest.hG
+    (Y₃ ∩ ℓ.chainNewSupport 𝒳) 𝔫.cubeTest.a₀v (h𝒳.firstLink 𝔫.toBoundaryParams hL Z)
+      (h𝒳.bodyFirstData hL 𝔫 R s 𝒵 f U H₁ H₂ H₃) F₃ α
   /-- The second configuration. -/
-  second : (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 1)).IsRealMinimiser 𝔫.cubeTest.hG
-    (ℓ.bodyDomain X 1 ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus))
-      𝔫.cubeTest.a₀v (h𝒳.secondLink 𝔫.toBoundaryParams hL (𝒵.chainAt (f X)))
-        (h𝒳.bodySecondData hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃) F₂ α
+  second : (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).IsRealMinimiser 𝔫.cubeTest.hG
+    (Y₂ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus)) 𝔫.cubeTest.a₀v
+      (h𝒳.secondLink 𝔫.toBoundaryParams hL Z)
+        (h𝒳.pairSecondData hL 𝔫 R s 𝒵 f U H₁ H₂ H₃ Y₃ Z) F₂ α
+
+/-- **The first two configurations of the body are real** (Core, `def:chain-pair`(iii), (iv)):
+`AreConfigsReal` on the domains `𝖻_X^{∼2}` and `𝖻_X^{∼1}`. -/
+abbrev AreBodyConfigsReal (F₃ F₂ : GField G C.size) (α : ℝ) : Prop :=
+  h𝒳.AreConfigsReal hL 𝔫 R s 𝒵 f U H₁ H₂ H₃ (ℓ.bodyDomain X 2) (ℓ.bodyDomain X 1)
+    (𝒵.chainAt (f X)) F₃ F₂ α
 
 /-- `c₃` is the minimiser about its centre at its data. -/
 theorem firstConfig_eq_centredMinimiser :

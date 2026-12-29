@@ -62,13 +62,21 @@ variable (𝒳) in
 def bodyCentre : MinimiserCentre G C.toScales :=
   ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams (ℓ.bodyDomain X 0) (𝒵.chainAt (f X))
 
-/-- **The data of `c₁` at a configuration `𝐔`** (Core, `def:wilson-part`, `def:chain-pair`(v)):
-`𝖵^{(0)}[𝐔]` on the inner bonds and the averages of `𝒢(𝐇₁; c₂)` on the outer ones. -/
+/-- **The data of `c₁` at a configuration `𝐔`** (Core, `def:chain-pair`(v)), on domains `Y₁`, `Y₂`
+and `Y₃` and for a centre `Z` of the chain: `𝖵^{(0)}[𝐔]` on the inner bonds and the averages of
+`𝒢(𝐇₁; c₂)` on the outer ones. -/
+def pairThirdData (Y₁ Y₂ Y₃ : Finset (Site C.size)) (Z : ℓ.ChainCentre G) :
+    ComplexData N C.toScales :=
+  ℓ.toDomainSeq.linkData (Z.pairLabelData P.toOperationParams 𝒳
+    (h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃) Y₁) H₁
+    (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z
+      (h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃))
+
+/-- **The data of `c₁` of the body at a configuration `𝐔`** (Core, `def:wilson-part`,
+`def:chain-pair`(v)): those of `pairThirdData` on `𝖻_X`, `𝖻_X^{∼1}` and `𝖻_X^{∼2}`. -/
 def bodyData : ComplexData N C.toScales :=
-  ℓ.toDomainSeq.linkData ((𝒵.chainAt (f X)).pairLabelData P.toOperationParams 𝒳
-    (h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃) (ℓ.bodyDomain X 0)) H₁
-    (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus (ℓ.bodyDomain X 1) (ℓ.bodyDomain X 2)
-      (𝒵.chainAt (f X)) (h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃))
+  h𝒳.pairThirdData hL 𝔫 R s 𝒵 f U H₁ H₂ H₃ (ℓ.bodyDomain X 0) (ℓ.bodyDomain X 1)
+    (ℓ.bodyDomain X 2) (𝒵.chainAt (f X))
 
 /-- `c₁` is the minimiser about its centre at its data. -/
 theorem bodyConfig_eq_centredMinimiser : h𝒳.bodyConfig hL 𝔫 R s X 𝒵 U f H₁ H₂ H₃ =

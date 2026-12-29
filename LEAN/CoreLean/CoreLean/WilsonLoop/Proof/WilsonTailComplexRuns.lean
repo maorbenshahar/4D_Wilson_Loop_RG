@@ -103,7 +103,8 @@ theorem AreBodyLinksDefined.wilsonTail_eq_withRadius
     (Z' := h𝒳.firstLink 𝔫.toBoundaryParams hL (Z.chainAt (f X))) rfl rfl h.first h'.first
   have hd₂ : h𝒳.bodySecondData hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃ =
       h𝒳.bodySecondData hL 𝔫 R s X Z f U H₁ H₂ H₃ := by
-    rw [bodySecondData, bodySecondData, firstConfig_eq_centredMinimiser,
+    rw [bodySecondData, bodySecondData, pairSecondData, pairSecondData,
+        firstConfig_eq_centredMinimiser,
       firstConfig_eq_centredMinimiser, he₃]
     rfl
   have he₂ := DomainSeq.centredMinimiser_eq_of_radius
@@ -112,7 +113,8 @@ theorem AreBodyLinksDefined.wilsonTail_eq_withRadius
     (hd₂.symm ▸ h'.second)
   have hd₁ : h𝒳.bodyData hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃ =
       h𝒳.bodyData hL 𝔫 R s X Z f U H₁ H₂ H₃ := by
-    rw [bodyData, bodyData, secondConfig_eq_centredMinimiser, secondConfig_eq_centredMinimiser,
+    rw [bodyData, bodyData, pairThirdData, pairThirdData, secondConfig_eq_centredMinimiser,
+        secondConfig_eq_centredMinimiser,
       he₂, hd₂]
     rfl
   have he₁ : h𝒳.bodyConfig hL 𝔫 R s X 𝒵 U f H₁ H₂ H₃ =

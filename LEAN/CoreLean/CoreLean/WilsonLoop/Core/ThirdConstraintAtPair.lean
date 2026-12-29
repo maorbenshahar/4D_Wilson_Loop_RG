@@ -101,7 +101,7 @@ theorem bodyLabelData_apply_of_mem_componentInterior {i : ℕ} {hi : i ≤ C.k}
         (h𝒳.lastStageDataAt hL 𝔫 R s hX 𝒵 f 𝔓.pairConfig) ((f X).starForms ℓ X) 0 i b.1 b.2 := by
   have h := (h𝒳.wilsonTailPairAgree hL 𝔫 R s hX 𝒵 f 𝔓.pairConfig 0 0 0).chain i hi b hb
     (Scales.bondsWithin_mono ((componentInterior_subset X).trans unionSites_subset_bodyDomain) hbI)
-  rw [ite_eq_left hbI, bodyData, DomainSeq.linkData_of_mem hi hb] at h
+  rw [ite_eq_left hbI, bodyData, pairThirdData, DomainSeq.linkData_of_mem hi hb] at h
   refine h.trans (congrArg (fun V : ComplexData N C.toScales ↦ V i b.1 b.2) ?_)
   exact dite_eq_left hX
 
