@@ -17,12 +17,16 @@ with one choice of the frames, is `Label.AreSmallOld.exists_isBodyDefined_areBod
 
 * `PairFrame.ofPair`: the frame `(𝐔, 0, 0, 𝐉)` with `k = 1` of a pair `(𝐔, 𝐉)`.
 * `Label.ChainFamilies.IsSupplied`: the families of the chain are those of the walks.
+* `Label.FieldDomains.IsDirichlet`: the three domains are Dirichlet domains of the walks.
+* `Label.ChainFamilies.HasRadii`: the three families have given radii of the fixed-point maps.
 
 ## Main statements
 
 * `Label.exists_chainFamilies`: the families of the three sequences of the chain exist, for block
   sizes as in the Core.  By `Label.exists_chainFamilies_readsCurrent` those of the label can be
-  taken so that the source term of the third field reads the current of a source only.
+  taken so that the source term of the third field reads the current of a source only, and by
+  `Label.exists_chainFamilies_on_readsCurrent` they exist on all Dirichlet domains of the walks,
+  with the same numbers and radii.
 * `Label.AreSmallOld.exists_areBodyFrames`: the pairs of the second and the third field have frames.
 * `DomainSeq.isCubeFieldDefined_one`, `DomainSeq.isSmallCubeData_zero`,
   `DomainSeq.isSmallCubeSource_zero`: the conditions on one field hold at the trivial pair and the
@@ -246,17 +250,104 @@ structure ChainFamilies.IsPairFunction {P : OperationParams}
   /-- The families of the sequence of the label. -/
   label : E.label.IsPairFunction
 
-/-- **The families of the three sequences of the chain exist** (Core `def:chain-fields`,
-`def:parameter-operators`(i), `prop:parameter-field`), for an odd scale factor `L ≥ 28`.  The block
-size `M_w = L^w` of the walks is any one above a cutoff which depends on `L` and `G` only.  For it
-there are numbers `W` such that, if `M_c` is a block size of `def:block-size` for them (at
-`κ = 1`; Core `eq:layer-condition`) and `M` is one at `κ`, every label with components to be
-treated has families for the new sequence, the outer part of the cut sequence and its own, with
-these numbers, and with any size `γ > 0` of the second entries such that `γ ≤ γ₀` and
-`γe^{112κ} ≤ c₁₂`, the condition of the lemmas on the fields near the boundary of their domains
-(`lem:boundary-field-first`).  Their terms read the second entries of the pairs only
-(`lem:second-entry`(i)), and the terms for the sources, which only the third field has, read a
-source in divergence form through its current only (`prop:parameter-field`(i)). -/
+/-- **The domains `𝒟` are Dirichlet domains of the three sequences of the chain** (Core
+`def:dirichlet-domain`, `def:chain-fields`), each read with the block size `M_w = L^{eW}` of the
+walks: every domain is the torus or a union of cells of the walk grid, and it is wide. -/
+structure FieldDomains.IsDirichlet {P : OperationParams}
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
+    (𝔟 : BoundaryParams C G) {eW : ℕ} (hw : eW ≤ 𝔟.eMc) (𝒟 : FieldDomains C) : Prop where
+  /-- The domain of `𝐇₃` is the torus or a union of cells. -/
+  grid_new : ∀ hM hR, WalkBridge.GridDirichlet
+    newWalkSeq[h𝒳, hL, hw.trans 𝔟.eMc_le_eM].toSeqDom hM hR 𝒟.new
+  /-- The domain of `𝐇₃` is wide. -/
+  isWide_new : newWalkSeq[h𝒳, hL, hw.trans 𝔟.eMc_le_eM].toSeqDom.IsWide 𝒟.new
+  /-- The domain of `𝐇₂` is the torus or a union of cells. -/
+  grid_outer : ∀ hM hR, WalkBridge.GridDirichlet
+    outerWalkSeq[h𝒳, hL, 𝔟, hw].toSeqDom hM hR 𝒟.outer
+  /-- The domain of `𝐇₂` is wide. -/
+  isWide_outer : outerWalkSeq[h𝒳, hL, 𝔟, hw].toSeqDom.IsWide 𝒟.outer
+  /-- The domain of `𝐇₁` is the torus or a union of cells. -/
+  grid_label : ∀ hM hR, WalkBridge.GridDirichlet
+    (ℓ.toDomainSeq.reblock eW (hw.trans 𝔟.eMc_le_eM)).toSeqDom hM hR 𝒟.label
+  /-- The domain of `𝐇₁` is wide. -/
+  isWide_label : (ℓ.toDomainSeq.reblock eW (hw.trans 𝔟.eMc_le_eM)).toSeqDom.IsWide 𝒟.label
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- The torus is a Dirichlet domain of every sequence. -/
+theorem FieldDomains.isDirichlet_torus {P : OperationParams}
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P 𝒳} {hL : 28 ≤ C.L}
+    {𝔟 : BoundaryParams C G} {eW : ℕ} {hw : eW ≤ 𝔟.eMc} :
+    (FieldDomains.torus C).IsDirichlet h𝒳 hL 𝔟 hw where
+  grid_new _ _ := .inl rfl
+  isWide_new := .inl rfl
+  grid_outer _ _ := .inl rfl
+  isWide_outer := .inl rfl
+  grid_label _ _ := .inl rfl
+  isWide_label := .inl rfl
+
+/-- **The radii `a₃`, `a₅` of the balls of the fixed-point maps of the three fields** (Core
+`prop:triple-fixed-points`) are `r₃` and `r₅`. -/
+structure ChainFamilies.HasRadii {P : OperationParams}
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P 𝒳} {hL : 28 ≤ C.L}
+    {𝔟 : BoundaryParams C G} {κ : ℝ} {𝒟 : FieldDomains C} (E : ChainFamilies h𝒳 hL 𝔟 κ 𝒟)
+    (r₃ r₅ : ℝ) : Prop where
+  /-- The radii of `𝐇₃`. -/
+  new : E.new.a₃ = r₃ ∧ E.new.a₅ = r₅
+  /-- The radii of `𝐇₂`. -/
+  outer : E.outer.a₃ = r₃ ∧ E.outer.a₅ = r₅
+  /-- The radii of `𝐇₁`. -/
+  label : E.label.a₃ = r₃ ∧ E.label.a₅ = r₅
+
+/-- **The families of the three sequences of the chain exist on every triple of Dirichlet domains**
+(Core `def:chain-fields`, `def:parameter-operators`(i), `prop:parameter-field`), for an odd scale
+factor `L ≥ 28`.  The block size `M_w = L^w` of the walks is any one above a cutoff which depends on
+`L` and `G` only.  For it there are numbers `W`, the same for all domains, such that, if `M_c` is a
+block size of `def:block-size` for them (at `κ = 1`; Core `eq:layer-condition`) and `M` is one at
+`κ`, every label with components to be treated has families for the new sequence, the outer part of
+the cut sequence and its own, on the three domains, with these numbers, and with any size `γ > 0` of
+the second entries such that `γ ≤ γ₀` and `γe^{112κ} ≤ c₁₂`, the condition of the lemmas on the
+fields near the boundary of their domains (`lem:boundary-field-first`).  Their terms read the second
+entries of the pairs only (`lem:second-entry`(i)), and the terms for the sources, which only the
+third field has, read a source in divergence form through its current only
+(`prop:parameter-field`(i)).  The radii `a₃`, `a₅` of their fixed-point maps depend on `W` and `κ`
+only, not on the domains. -/
+theorem exists_chainFamilies_on_readsCurrent [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ}
+    (hodd : Odd L) (hL₀ : 28 ≤ L) :
+    ∃ w₀ : ℕ, ∀ w, w₀ ≤ w → ∃ (W : LocalisationWalkConstants L) (r₃ r₅ : ℝ → ℝ), W.w = w ∧
+      ∀ {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
+        {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
+        (𝔟 : BoundaryParams C G) {κ : ℝ}, C.L = L → 1 ≤ κ →
+        (W.data 0).IsBlockSize 1 (L ^ 𝔟.eMc) →
+        (W.data 𝔟.eMc).IsBlockSize κ (L ^ C.eM) →
+        ∀ {γ : ℝ}, 0 < γ → γ ≤ W.γ₀ → γ * Real.exp (112 * κ) ≤ W.c₁₂ →
+        ∃ hw : W.w ≤ 𝔟.eMc, ∀ 𝒟 : FieldDomains C, 𝒟.IsDirichlet h𝒳 hL 𝔟 hw →
+        ∃ E : ChainFamilies h𝒳 hL 𝔟 κ 𝒟, E.IsSupplied W γ ∧ E.IsPairFunction ∧
+          E.label.ReadsCurrent ∧ E.HasRadii (r₃ κ) (r₅ κ) := by
+  obtain ⟨w₀, h⟩ := exists_localisationWalkConstants_suppliesWideFamiliesWith_radii hG
+    (.torus L hodd (by omega)) hL₀
+  refine ⟨w₀, fun w hw ↦ ?_⟩
+  obtain ⟨W, r₃, r₅, rfl, hW⟩ := h w hw
+  refine ⟨W, r₃, r₅, rfl, fun {C n ℓ P 𝒳} h𝒳 hL 𝔟 {κ} hCL hκ hMc hM {γ} hγ hγ₀ hγκ ↦ ?_⟩
+  have hwc : W.w ≤ 𝔟.eMc :=
+    (W.w_le_sub_one_of_walkBlock_mul_le (W.walkBlock_mul_le hMc)).trans (Nat.sub_le _ 1)
+  refine ⟨hwc, fun 𝒟 h𝒟 ↦ ?_⟩
+  have hwe := hwc.trans 𝔟.eMc_le_eM
+  have hmn : C.eM + n ≤ C.mT + C.k := CubeSystem.le_of_le_k ℓ.ord_le le_rfl
+  obtain ⟨E₃, hE₃, hS₃⟩ := hW.exists_reblock_of_isWide
+    (h𝒳.chainNewSeq hL) hCL hwe AreSmallOld.chainNewSeq_Ω_succ hκ hM le_rfl hκ hM hmn hγ hγ₀ hγκ
+    h𝒟.grid_new h𝒟.isWide_new
+  obtain ⟨E₂, hE₂, hS₂⟩ := hW.exists_reblock_of_isWide
+    outerSeq[h𝒳, hL, 𝔟] hCL hwc (AreSmallOld.chainOuterSeq_Ω_succ 𝔟.M₁_le 𝔟.eMc_add_two_le) le_rfl
+    hMc 𝔟.eMc_le_eM hκ hM hmn hγ hγ₀ hγκ h𝒟.grid_outer h𝒟.isWide_outer
+  obtain ⟨E₁, hE₁, hS₁⟩ := hW.exists_reblock_of_isWide
+    ℓ.toDomainSeq hCL hwe (ℓ.Ω_of_lt (n + 1) n.lt_succ_self) hκ hM le_rfl hκ hM hmn hγ hγ₀ hγκ
+    h𝒟.grid_label h𝒟.isWide_label
+  exact ⟨⟨W.w, hwc, E₃, E₂, E₁⟩, ⟨rfl, hE₃, hE₂, hE₁⟩, ⟨hS₃.1.1, hS₂.1.1, hS₁.1.1⟩,
+    hS₁.1.2, ⟨hS₃.2, hS₂.2, hS₁.2⟩⟩
+
+/-- **The families of the three sequences of the chain exist on the torus** (Core
+`def:chain-fields`, `def:parameter-operators`(i), `prop:parameter-field`):
+`Label.exists_chainFamilies_on_readsCurrent` for the torus. -/
 theorem exists_chainFamilies_readsCurrent [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ}
     (hodd : Odd L) (hL₀ : 28 ≤ L) :
     ∃ w₀ : ℕ, ∀ w, w₀ ≤ w → ∃ W : LocalisationWalkConstants L, W.w = w ∧
@@ -268,23 +359,13 @@ theorem exists_chainFamilies_readsCurrent [ConnectedSpace G.carrier] (hG : G.Lie
         ∀ {γ : ℝ}, 0 < γ → γ ≤ W.γ₀ → γ * Real.exp (112 * κ) ≤ W.c₁₂ →
         ∃ E : ChainFamilies h𝒳 hL 𝔟 κ, E.IsSupplied W γ ∧ E.IsPairFunction ∧
           E.label.ReadsCurrent := by
-  obtain ⟨w₀, h⟩ := exists_localisationWalkConstants_suppliesFamiliesWith_readsCurrent hG
-    (.torus L hodd (by omega)) hL₀
+  obtain ⟨w₀, h⟩ := exists_chainFamilies_on_readsCurrent hG hodd hL₀
   refine ⟨w₀, fun w hw ↦ ?_⟩
-  obtain ⟨W, rfl, hW⟩ := h w hw
-  refine ⟨W, rfl, fun {C n ℓ P 𝒳} h𝒳 hL 𝔟 {κ} hCL hκ hMc hM {γ} hγ hγ₀ hγκ ↦ ?_⟩
-  have hwc : W.w ≤ 𝔟.eMc :=
-    (W.w_le_sub_one_of_walkBlock_mul_le (W.walkBlock_mul_le hMc)).trans (Nat.sub_le _ 1)
-  have hwe := hwc.trans 𝔟.eMc_le_eM
-  have hmn : C.eM + n ≤ C.mT + C.k := CubeSystem.le_of_le_k ℓ.ord_le le_rfl
-  obtain ⟨E₃, hE₃, hS₃⟩ := LocalisationWalkConstants.SuppliesFamiliesWith.exists_reblock hW
-    (h𝒳.chainNewSeq hL) hCL hwe AreSmallOld.chainNewSeq_Ω_succ hκ hM le_rfl hκ hM hmn hγ hγ₀ hγκ
-  obtain ⟨E₂, hE₂, hS₂⟩ := LocalisationWalkConstants.SuppliesFamiliesWith.exists_reblock hW
-    outerSeq[h𝒳, hL, 𝔟] hCL hwc (AreSmallOld.chainOuterSeq_Ω_succ 𝔟.M₁_le 𝔟.eMc_add_two_le) le_rfl
-    hMc 𝔟.eMc_le_eM hκ hM hmn hγ hγ₀ hγκ
-  obtain ⟨E₁, hE₁, hS₁⟩ := LocalisationWalkConstants.SuppliesFamiliesWith.exists_reblock hW
-    ℓ.toDomainSeq hCL hwe (ℓ.Ω_of_lt (n + 1) n.lt_succ_self) hκ hM le_rfl hκ hM hmn hγ hγ₀ hγκ
-  exact ⟨⟨W.w, hwc, E₃, E₂, E₁⟩, ⟨rfl, hE₃, hE₂, hE₁⟩, ⟨hS₃.1, hS₂.1, hS₁.1⟩, hS₁.2⟩
+  obtain ⟨W, _, _, hW, H⟩ := h w hw
+  refine ⟨W, hW, fun {_ _ _ _ _} h𝒳 hL 𝔟 {_} hCL hκ hMc hM {_} hγ hγ₀ hγκ ↦ ?_⟩
+  obtain ⟨_, h𝒟⟩ := H h𝒳 hL 𝔟 hCL hκ hMc hM hγ hγ₀ hγκ
+  obtain ⟨E, hE, hE', hE'', -⟩ := h𝒟 _ FieldDomains.isDirichlet_torus
+  exact ⟨E, hE, hE', hE''⟩
 
 /-- **The families of the three sequences of the chain exist** (Core `def:chain-fields`,
 `def:parameter-operators`(i), `prop:parameter-field`): `Label.exists_chainFamilies_readsCurrent`

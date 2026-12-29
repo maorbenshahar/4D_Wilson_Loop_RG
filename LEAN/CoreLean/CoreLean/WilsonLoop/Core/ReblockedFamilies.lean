@@ -21,7 +21,9 @@ is `27`, the walks need `12 L`, and `L ≥ 28`.
 * `LocalisationWalkConstants.SuppliesFamilies.exists_reblock`: the families of `D.reblock w _`, and
   `LocalisationWalkConstants.SuppliesFamiliesWith.exists_reblock` with a further property.
 * `LocalisationWalkConstants.SuppliesWideFamiliesWith.exists_reblock`: the families on a wide
-  Dirichlet domain.
+  Dirichlet domain, and
+  `LocalisationWalkConstants.SuppliesWideFamiliesWith.exists_reblock_of_isWide`, with the conditions
+  of the walk grid from the block sizes.
 
 ## Implementation notes
 
@@ -160,6 +162,32 @@ theorem SuppliesWideFamiliesWith.exists_reblock [NeZero N]
       Q E := by
   obtain ⟨h₁, h₂, h₃, h₄⟩ := reblock_conditions D hL hw hΩ hκ' hb hem hκ hm
   exact hf hL rfl h₁ h₂ h₃ h₄ hmn (zero_le_one.trans hκ) hγ hγ₀ hγκ hM hR hD hwide
+
+/-- **The operators with parameters of a sequence read with the block size of the walks exist on
+every wide Dirichlet domain** (`SuppliesWideFamiliesWith.exists_reblock`): the bounds `M_w ≥ 12` and
+`R ≥ 12L` of the grid condition follow from the block sizes. -/
+theorem SuppliesWideFamiliesWith.exists_reblock_of_isWide [NeZero N]
+    {Q : ∀ {T : SeqDom} {m n : ℕ} {κ : ℝ} {ΩD : Set (Tor (ellT T.L T.mT))},
+      ParameterFamilies T hG m n κ ΩD → Prop}
+    (hf : W.SuppliesWideFamiliesWith hG Q)
+    (D : DomainSeq S e he 27) (hL : S.L = L) (hw : W.w ≤ e) (hΩ : D.Ω (n + 1) = ∅)
+    {eMc eMc' : ℕ} (hκ' : 1 ≤ κ') (hb : (W.data eMc).IsBlockSize κ' (L ^ e)) (hem : e ≤ m)
+    (hκ : 1 ≤ κ) (hm : (W.data eMc').IsBlockSize κ (L ^ m)) (hmn : m + n ≤ S.mT + S.k)
+    (hγ : 0 < γ) (hγ₀ : γ ≤ W.γ₀) (hγκ : γ * Real.exp (112 * κ) ≤ W.c₁₂) {ΩD}
+    (hD : ∀ hM hR, WalkBridge.GridDirichlet (D.reblock W.w hw).toSeqDom hM hR ΩD)
+    (hwide : (D.reblock W.w hw).toSeqDom.IsWide ΩD) :
+    ∃ E : ParameterFamilies (D.reblock W.w hw).toSeqDom hG m n κ ΩD, W.IsSupplied γ E ∧
+      Q E := by
+  have hM : 12 ≤ (D.reblock W.w hw).toSeqDom.L ^ (D.reblock W.w hw).toSeqDom.mM := by
+    change 12 ≤ S.L ^ W.w
+    rw [hL]
+    exact W.twelve_le
+  have hR : 12 * (D.reblock W.w hw).toSeqDom.L ≤ (D.reblock W.w hw).toSeqDom.R := by
+    refine le_trans ?_ (reblock_conditions D hL hw hΩ hκ' hb hem hκ hm).2.1
+    change 12 * S.L ≤ _
+    rw [hL]
+    exact (Nat.mul_le_mul_right _ (by omega)).trans (Nat.le_mul_of_pos_left _ (by norm_num))
+  exact hf.exists_reblock D hL hw hΩ hκ' hb hem hκ hm hmn hγ hγ₀ hγκ hM hR (hD hM hR) hwide
 
 /-- **The operators with parameters of a sequence read with the block size of the walks exist**:
 `SuppliesFamiliesWith.exists_reblock` with no further property. -/

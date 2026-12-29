@@ -34,8 +34,7 @@ walks, and in particular for the first field `𝐇₃` of the chain, on the set 
   `def:chain-fields`).  On the domain here the walks stay near `Ω₁ ∪ 𝒵`, so the field does not read
   the configurations far from it.  The operators themselves agree on constraint fields which vanish
   off the bonds of the domain (`lem:nested-dirichlet`(i), (iv)), and the constraint field of `𝐇₃`
-  lives on bonds of the last layer with an end in a box.  This comparison is not formalised here,
-  and the fields of the chain (`Label.ChainFamilies`) are still formed on the torus.
+  lives on bonds of the last layer with an end in a box.  This comparison is not formalised here.
 * **Contents of the domain.**  The first domain of the new sequence is `Ω₁'' ∪ 𝒵`, and it lies in
   `Ω₁ ∪ 𝒵` (`Label.AreSmallOld.chainNewSeq_Ω_one_subset`), so that the domain is wide.
 
@@ -78,17 +77,8 @@ theorem SuppliesWideFamiliesWith.exists_reblock_layerDomain
     (hA : S.toTorus (D.Ω 1) ⊆ A) :
     ∃ E : ParameterFamilies (D.reblock W.w hw).toSeqDom hG m n κ
       ((D.reblock W.w hw).toSeqDom.layerDomain k A), W.IsSupplied γ E ∧ Q E := by
-  have hM : 12 ≤ (D.reblock W.w hw).toSeqDom.L ^ (D.reblock W.w hw).toSeqDom.mM := by
-    change 12 ≤ S.L ^ W.w
-    rw [hL]
-    exact W.twelve_le
-  have hR : 12 * (D.reblock W.w hw).toSeqDom.L ≤ (D.reblock W.w hw).toSeqDom.R := by
-    refine le_trans ?_ (reblock_conditions D hL hw hΩ hκ' hb hem hκ hm).2.1
-    change 12 * S.L ≤ _
-    rw [hL]
-    exact (Nat.mul_le_mul_right _ (by omega)).trans (Nat.le_mul_of_pos_left _ (by norm_num))
-  refine hf.exists_reblock D hL hw hΩ hκ' hb hem hκ hm hmn hγ hγ₀ hγκ hM hR
-    (SeqDom.gridDirichlet_layerDomain hM hR) (SeqDom.isWide_layerDomain hA ?_)
+  refine hf.exists_reblock_of_isWide D hL hw hΩ hκ' hb hem hκ hm hmn hγ hγ₀ hγκ
+    (fun hM hR ↦ SeqDom.gridDirichlet_layerDomain hM hR) (SeqDom.isWide_layerDomain hA ?_)
   change 5 * S.L ≤ k * S.L ^ W.w
   rwa [hL]
 
