@@ -916,6 +916,16 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.IsLinkChain.isFrame_plainSecond
   have _ := @Label.AreSmallOld.IsLinkChain.isFrame_plainThird_of_componentsIn_eq_empty
   have _ := @Label.AreSmallOld.IsPlainChainOf.agreeOnInner
+  -- prop:third-configuration (i)–(iii), eq:third-objects and eq:third-smallness.
+  have _ := @Label.AreSmallOld.isThirdSourceSupport_thirdData
+  have _ := @Label.AreSmallOld.IsStageFrameBounds.unitNorm_thirdInner_le
+  have _ := @Label.AreSmallOld.unitNorm_add_unitHolder_thirdInner_stage_le
+  have _ := @Label.AreSmallOld.unitNorm_add_unitHolder_thirdInner_surface_le
+  have _ := @Label.AreSmallOld.norm_thirdExponent_box_le
+  have _ := @Label.AreSmallOld.thirdTransform_factor
+  have _ := @Label.AreSmallOld.norm_thirdError_le
+  have _ := @Label.AreSmallOld.isLinkArgument_thirdData
+  have _ := @Label.AreSmallOld.isStageFrameBounds_zero
   trivial
 
 end CoreLean.WilsonLoop
