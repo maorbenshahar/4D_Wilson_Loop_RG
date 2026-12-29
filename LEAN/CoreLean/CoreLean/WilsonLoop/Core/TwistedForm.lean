@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ComplexGaugeTransformField
-public import CoreLean.WilsonLoop.Core.ProductLipschitz
+public import CoreLean.WilsonLoop.Core.ProductRemainder
 
 /-!
 # The form of a configuration after a complex gauge transformation, relative to the form before
@@ -209,17 +209,10 @@ theorem norm_twistedExponent_sub_le (hq : q ≤ 1 / 2) (hm : m ≤ 1 / 256) (hX 
   have hqm0 : 0 ≤ q * m := (norm_nonneg _).trans hP
   have hT := norm_psi_twist_le (hq.trans (by norm_num)) (hm.trans (by norm_num)) hX hP hY
   have hqm : q * m ≤ 1 / 512 := by nlinarith
-  have h := norm_psi_sub_psi_sub_sub_le (X := 0) (Y := Y)
-    (X' := psi X (-Ad (expU (I • Y)) P)) (Y' := Y) (by simp) (by linarith) (by linarith)
-    (by linarith)
-  rw [psi_zero_left (by linarith), sub_self, sub_zero, sub_zero, norm_zero, zero_mul,
-    add_zero] at h
-  rw [twistedExponent]
-  have h1 := norm_le_insert' (psi (psi X (-Ad (expU (I • Y)) P)) Y - Y)
-    (psi X (-Ad (expU (I • Y)) P))
-  have h2 : ‖Y‖ * ‖psi X (-Ad (expU (I • Y)) P)‖ ≤ 1 / 64 * (4 * (q * m)) :=
-    mul_le_mul (by linarith) hT (norm_nonneg _) (by norm_num)
-  linarith
+  calc _ ≤ (1 + 64 * ‖Y‖) * ‖psi X (-Ad (expU (I • Y)) P)‖ :=
+        norm_psi_sub_right_le_mul (by linarith) (by linarith)
+    _ ≤ 3 * (4 * (q * m)) := mul_le_mul (by linarith) hT (norm_nonneg _) (by norm_num)
+    _ = 12 * (q * m) := by ring
 
 /-- **The second bound of [WL] `lem:anchor-extension`(ii) at two neighbouring bonds**: the
 difference of the numbers `twistedExponent X P Y - Y` is at most `2⁸ q² m`; the primed matrices are

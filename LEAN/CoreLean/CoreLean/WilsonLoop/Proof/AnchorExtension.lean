@@ -42,8 +42,12 @@ of its covariant differences are those of the Core, and (ii) is the general esti
   `a = 1`, `α = A'`; the fields of a scale are read as `α = a₀ A'`.
 * The gauge at `y` is needed only on `pointBall ℓ y`, the sites within `ℓ/3` of `y`; the cube `□_y`
   of [WL] consists of the sites within `ℓ`.
-* The norms are operator norms, as in the Core.  For the norm `|·|` of [WL], `|X| ≤ ‖X‖ ≤ √N |X|`,
-  the hypotheses hold with the integer part of `ℓ / √N` in the place of `ℓ`.
+* The norms are operator norms, as in the Core.  [WL] states (ii) for the norm `|·|`, where
+  `|X| ≤ ‖X‖ ≤ √N |X|`.  Its bounds `|α| ≤ ℓ⁻¹`, `|δ_e α| ≤ ℓ⁻²` give the hypotheses here only for a
+  unit `ℓ'` with `ℓ' √N ≤ ℓ`, so that nothing follows if the integer part of `ℓ / √N` is less than
+  `3`.  The fields to which [WL] applies the lemma are small with the coupling:
+  `‖α‖ ≤ √N |α| ≤ L^{-m}`, and similarly for the differences, and the theorem applies with the unit
+  `ℓ = L^m` itself.
 * The covariant differences are those of the forward directions, at every bond.  A backward
   difference is a forward one at the translated bond, up to the sign and the adjoint action of `G`.
 
@@ -107,22 +111,28 @@ theorem norm_twistInterpolation_le_of_forall (hℓ : 0 < ℓ)
     rwa [twistInterpolation_eq_zero hℓ c h, norm_zero]
 
 omit [NeZero n] in
+/-- `λ_c` has its values in each real subspace `S` which is stable under the adjoint action of `G`
+and contains the numbers `c(y)`, `y ∈ 𝒜`. -/
+theorem twistInterpolation_mem_of_forall {S : Submodule ℝ Mat}
+    (hS : ∀ g ∈ G.carrier, ∀ Z ∈ S, Ad g Z ∈ S) (hc : ∀ y ∈ 𝒜, c y ∈ S) (x : Site n) :
+    twistInterpolation ℓ 𝒜 u c x ∈ S := by
+  rw [twistInterpolation_apply]
+  exact S.sum_mem fun y hy ↦ S.smul_mem (pointCutoff ℓ y x)
+    (hS _ (G.carrier.mul_mem (G.carrier.inv_mem (u y x).2) (u y y).2) _ (hc y hy))
+
+omit [NeZero n] in
 /-- `λ_c` has its values in `𝔤^c` if `c` has, for every unit. -/
 theorem twistInterpolation_mem_lieC_of_forall (hG : G.LieInput) (hc : ∀ y ∈ 𝒜, c y ∈ G.lieC)
-    (x : Site n) : twistInterpolation ℓ 𝒜 u c x ∈ G.lieC := by
-  rw [twistInterpolation_apply]
-  exact (GaugeGroup.lieCSubmodule hG).sum_mem fun y hy ↦ (GaugeGroup.lieCSubmodule hG).smul_mem _
-    (GaugeGroup.Ad_mem_lieC_of_mem
-      (G.carrier.mul_mem (G.carrier.inv_mem (u y x).2) (u y y).2) (hc y hy))
+    (x : Site n) : twistInterpolation ℓ 𝒜 u c x ∈ G.lieC :=
+  twistInterpolation_mem_of_forall (S := (GaugeGroup.lieCSubmodule hG).restrictScalars ℝ)
+    (fun _ hg _ ↦ GaugeGroup.Ad_mem_lieC_of_mem hg) hc x
 
 omit [NeZero n] in
 /-- `λ_c` has its values in `𝔤` if `c` has, for every unit. -/
 theorem twistInterpolation_mem_lie_of_forall (hG : G.LieInput) (hc : ∀ y ∈ 𝒜, c y ∈ G.lie)
-    (x : Site n) : twistInterpolation ℓ 𝒜 u c x ∈ G.lie := by
-  rw [twistInterpolation_apply]
-  exact (GaugeGroup.lieSubmodule hG).sum_mem fun y hy ↦ G.smul_mem_lie
-    (GaugeGroup.Ad_mem_lie
-      (G.carrier.mul_mem (G.carrier.inv_mem (u y x).2) (u y y).2) (hc y hy)) _
+    (x : Site n) : twistInterpolation ℓ 𝒜 u c x ∈ G.lie :=
+  twistInterpolation_mem_of_forall (S := GaugeGroup.lieSubmodule hG)
+    (fun _ hg _ ↦ GaugeGroup.Ad_mem_lie hg) hc x
 
 /-- **`v_c(y) = e^{ic(y)}` for `y ∈ 𝒜`** ([WL] `lem:anchor-extension`(i)). -/
 theorem anchorExtension_apply_self (hℓ : 0 < ℓ)
