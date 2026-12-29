@@ -16,6 +16,7 @@ public import CoreLean.WilsonLoop.Core.PieceSum
 public import CoreLean.WilsonLoop.Core.RealThirdFieldOfBase
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseBounds
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseCentres
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseFiner
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseSites
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
@@ -514,6 +515,9 @@ theorem chainAttachments : True := by
   have _ := @Label.IsThirdPairOperation.eqOnBondsIn_config_and_form_mem
   -- prop:third-pair-base, "The transformation at the sites": eq:third-base-site-bound.
   have _ := @Label.IsThirdPairOperation.exists_anchorBound_axialGaugeAt_mul_gauge
+  -- prop:third-pair-base, "The third configuration as a minimiser of the settings": the settings of
+  -- the second operation are finer than that of the label of the first.
+  have _ := @Label.AreSmallOld.isFiner_labelSetting
   trivial
 
 end CoreLean.WilsonLoop
