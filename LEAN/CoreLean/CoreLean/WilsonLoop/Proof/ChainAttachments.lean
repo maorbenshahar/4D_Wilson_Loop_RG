@@ -757,6 +757,8 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.exists_ready_holeFrame
   -- Core lem:stage-frame (b), the straight comparison in the box gauge.
   have _ := @Label.AreSmallOld.stageBox_rows
+  -- Core lem:stage-frame (d), induction with the two continuations.
+  have _ := @Label.AreSmallOld.ready_run_of_shared_data
   trivial
 
 end CoreLean.WilsonLoop
