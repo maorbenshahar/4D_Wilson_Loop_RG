@@ -932,6 +932,25 @@ theorem chainAttachments : True := by
   have _ := @Label.LeftBehindEntries.HasThirdPairs.pieceOf_cubeAction.{0, 0, 0}
   have _ := @Label.LeftBehindEntries.HasThirdPairs.bodyPieceOf_bodyFunction.{0, 0, 0}
   have _ := @Label.AreSmallOld.bodyFunction_leftBehindValues.{0, 0}
+  -- Core lem:stage-frame (c), common chart and both strips at small coupling.
+  have _ := @HasSupportMovedMinimiser.exists_isStageFramePair_of_small
+  have _ := @AdmissibleConstants.eventually_depth_add_two_le_R
+  have _ := @Label.AreSmallOld.stageStrip_outer
+  have _ := @Label.AreSmallOld.stageStrip_hole
+  have _ := @Label.IsSmallOld.IsStageFramePair.exists_relative_move_on_strips
+  -- Core lem:stage-frame (b), lem:minimiser-function (ii),(iv)
+  have _ := @HasSupportMovedMinimiser.exists_stageFrameRestriction
+  have _ := @LocalisedSetting.exists_hasStageRestriction
+  -- Core lem:stage-frame (a),(d), lem:frame-base and eq:link-smallness
+  have _ := @StageFrameData.State.exists_baseRep
+  have _ := @StageFrameData.State.exists_nestedBase
+  have _ := @StageFrameData.Ready.exists_ready_step
+  -- Core lem:stage-frame (d), product and affine form bound
+  have _ := @AdmissibleConstants.eventually_stage_size_sum_le
+  have _ := @StageFrameData.Ready.uniform_affine_base
+  -- Core lem:stage-frame (ii), refined distances, rows and determining blocks
+  have _ := @Label.AreSmallOld.stageFineDistance_nonneg
+  have _ := @Label.AreSmallOld.IsStageFrameRun.observation
   trivial
 
 end CoreLean.WilsonLoop
