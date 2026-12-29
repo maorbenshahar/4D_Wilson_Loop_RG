@@ -607,6 +607,9 @@ theorem chainAttachments : True := by
   -- Core prop:third-configuration, the box rows with a far end and with two near ends.
   have _ := @Label.AreSmallOld.IsThirdExponentBond.comparison_box_far
   have _ := @Label.AreSmallOld.IsThirdExponentBond.comparison_box_near
+  -- Core prop:third-configuration, restriction at the averages and the real centre.
+  have _ := @Label.AreSmallOld.third_restriction
+  have _ := @Label.AreSmallOld.third_link_centre
   trivial
 
 end CoreLean.WilsonLoop
