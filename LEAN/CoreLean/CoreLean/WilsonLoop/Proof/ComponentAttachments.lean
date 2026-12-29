@@ -13,6 +13,7 @@ public import CoreLean.WilsonLoop.Core.PieceChain
 public import CoreLean.WilsonLoop.Core.PieceConnected
 public import CoreLean.WilsonLoop.Core.PieceSum
 public import CoreLean.WilsonLoop.Core.RealThirdFieldOfBase
+public import CoreLean.WilsonLoop.Core.ThirdExistsData
 public import CoreLean.WilsonLoop.Core.ThirdInsideData
 public import CoreLean.WilsonLoop.Core.ThirdInsideDataReal
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
@@ -929,6 +930,9 @@ theorem componentAttachments : True := by
   have _ := @MinimiserConstants.IsBoxPairConstants.isInsideDatum_centredRows
   -- the same for c_1^r: its averages on the layers of the box, with the bound of b°_r.
   have _ := @exists_isThirdRealConfig_thirdLink
+  -- lem:third-exists: the data and the averages of c_1^r are regular.
+  have _ := @Label.AreSmallOld.exists_isRegularData_bodyCentre_of_plaqDevLE
+  have _ := @Label.AreSmallOld.isRegularData_averages_thirdLink
   trivial
 
 end CoreLean.WilsonLoop

@@ -11,10 +11,14 @@ public import CoreLean.WilsonLoop.Core.WilsonTailBox
 
 Core, `lem:component-hypotheses`(ii), `lem:wilson-tail-complex`, `lem:wilson-configurations`.
 
-## Main statement
+## Main statements
 
-`Label.RChoice.IsChainRegularTerm.exists_isRegularData_bodyCentre` bounds the data of the body
-by a constant times `a_⋆` on every continuation of the new background.
+* `Label.averages_of_restrict_eq_axialMinimiser`: the averages of a minimal configuration are
+  regular on every sequence with smaller domains.
+* `Label.AreSmallOld.exists_isRegularData_bodyCentre` bounds the data of the body by the larger of
+  `2a_⋆` and a multiple of the bound of the averages of `c₂`.
+* `Label.RChoice.IsChainRegularTerm.exists_isRegularData_bodyCentre` bounds them by a constant
+  times `a_⋆` on every continuation of the new background.
 
 ## Proof
 
@@ -96,12 +100,14 @@ private theorem isRegularData_realLinkData {e : ℕ} {he : e ≤ C.mT} (he' : �
     exact (Scales.mem_bondsMeeting.1 hm).elim (h _ h₁) (h _ h₂)
 
 /-- **Passage to the next link** (Core, `thm:minimiser`(i), `lem:two-minimisers`(i)). On the
-original support the averages recover the layer data. On a smaller sequence and support with
-collar their regularity bound is `2L²B₃a` in layer units for data regular with `a`. -/
-private theorem averages_at_link {e : ℕ} {he : e ≤ C.mT} {D : DomainSeq C.toScales e he 27}
-    {D' : DomainSeq C.toScales 𝔟.eMc 𝔟.heMc 27} {W W' : Finset (Site C.size)}
+original support the averages recover the layer data. On a support in it, with the collar of a
+sequence with smaller domains, their regularity bound is `2L²B₃a` in layer units for data regular
+with `a`. -/
+theorem averages_of_restrict_eq_axialMinimiser {e e' : ℕ} {he : e ≤ C.mT} {he' : e' ≤ C.mT}
+    {R' : ℕ} {D : DomainSeq C.toScales e he 27} {D' : DomainSeq C.toScales e' he' R'}
+    {W W' : Finset (Site C.size)}
     (h𝔟 : 𝔟.IsOfMinimiser K) (H : D.MinimiserHyp 𝔟.hr W 𝔟.hG 𝔟.a₀v 𝔟.a₁v K.B₃)
-    (H' : D'.MinimiserHyp 𝔟.hr W' 𝔟.hG 𝔟.a₀v 𝔟.a₁v K.B₃)
+    (hRM : 2 * C.L ≤ R' * C.L ^ e') (hcol : D'.HasCollar W')
     (hΩ : ∀ i, D'.Ω i ⊆ D.Ω i) (hW : W' ⊆ W)
     {V : Data G C.toScales} {F : GField G C.size} {a : ℝ} (ha : 0 ≤ a)
     (ha' : a ≤ 𝔟.a₁v) (hb : 2 * ((C.L : ℝ) ^ 2 * (K.B₃ * a)) ≤ 𝔟.a₁v)
@@ -114,7 +120,7 @@ private theorem averages_at_link {e : ℕ} {he : e ≤ C.mT} {D : DomainSeq C.to
     exact hF.symm ▸ H.axialMinimiser_mem_regularFields 𝔱 ha ha' hV
   refine ⟨H.containsLayerBlocks.averages_eqOnLayers_of_restrict_mem ?_,
     (DomainSeq.HasSmallPlaquettesOn.of_restrict_mem_regularFields hα hreg).isRegularData_averages
-      𝔟.hr H'.two_mul_L_le hΩ hW H'.hasCollar hα (h𝔟.le_regAvgSmallConst_of_two_mul_le hb)⟩
+      𝔟.hr hRM hΩ hW hcol hα (h𝔟.le_regAvgSmallConst_of_two_mul_le hb)⟩
   rw [hF]
   exact (H.isMinimal_axialMinimiser _ (hV.mono ha')).1.2
 
@@ -136,6 +142,99 @@ private theorem averages_top {e : ℕ} {he : e ≤ C.mT} {D : DomainSeq C.toScal
   refine (hF.layer n ℓ.ord_le b ?_ (hW hx) (hW hy)).trans (Data.piecewise_apply_of_mem ℓ.ord_le ?_)
   · simp [DomainSeq.mem_layerBonds, hx', hD'.Ω_succ]
   · simp [DomainSeq.mem_layerBonds, hΩ hx', hD]
+
+namespace AreSmallOld
+
+variable {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
+
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- **The data `𝖵^c` off the second shrink** (Core, `def:chain-pair`(i)): on the bonds of `T^{(n)}`
+in `𝖻_X ∖ X^{∼-2}`, or in a larger body, they are the data `V`, as there is no box. -/
+theorem chainCutData_apply_of_mem_bodyDomain_sdiff (h𝒳 : ℓ.AreSmallOld P 𝒳) (hX : X ∈ 𝒳)
+    (V W₀ : Data G C.toScales) {k : ℕ} (hk : k ≤ 3) {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ C.bondsWithin n ℓ.ord_le (ℓ.bodyDomain X k \ ℓ.componentInterior X 2)) :
+    ℓ.chainCutData P 𝒳 V W₀ n b.1 b.2 = V n b.1 b.2 := by
+  rw [chainCutData, Data.piecewise_apply_of_notMem ℓ.ord_le
+    (h𝒳.notMem_chainBoxBonds_of_mem_bodyDomain_sdiff hX hk hb),
+    Data.piecewise_apply_of_notMem ℓ.ord_le fun h ↦ (mem_chainCutTrivialBonds.1 h).1.false]
+
+omit [NeZero N] in
+/-- **The averages of the second field of the centre off the second shrink** (Core,
+`def:chain-pair`(iv), the proof of `lem:third-exists`, "The regular data"): if the averages of the
+field are the data of the second link, they are at the bonds of `T^{(n)}` in `𝖻_X ∖ X^{∼-2}` the
+averages of the field of the base. -/
+theorem averages_field₂_apply (h𝒳 : ℓ.AreSmallOld P 𝒳) (hX : X ∈ 𝒳) (hL : 28 ≤ C.L)
+    {Z : ℓ.ChainCentre G}
+    (hF : (Data.averages 𝔟.hr Z.field₂).EqOnLayers (h𝒳.outerSeqOn 𝔟 hL (ℓ.bodyDomain X 1))
+      (ℓ.bodyDomain X 1 ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) (h𝒳.secondLink 𝔟 hL Z).data)
+    {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ C.bondsWithin n ℓ.ord_le (ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2)) :
+    Data.averages 𝔟.hr Z.field₂ n b.1 b.2 = Data.averages 𝔟.hr Z.base n b.1 b.2 :=
+  (averages_top hL (h𝒳.chainOuterSeq_Ω_succ (hL := hL) 𝔟.M₁_le 𝔟.eMc_add_two_le)
+    (h𝒳.isBodySeq_outerSeqOn hX 𝔟 hL (k := 1) (by decide)) (DomainSeq.localisedSeq_Ω_subset n)
+    (h𝒳.bodyDomain_sdiff_subset_secondSupport hX (Nat.zero_le 1) (by decide)) hF hb).trans
+      (h𝒳.chainCutData_apply_of_mem_bodyDomain_sdiff hX _ _ (Nat.zero_le 3) hb)
+
+/-- **The regular data of `c₁` from those of the label and the averages of `c₂`** (Core, the proof
+of `lem:third-exists`, "The regular data"; `lem:component-hypotheses`(ii)).  There are `c > 0` and
+`C ≥ 1`, depending on `G`, `r_G` and `L` only, with the following property at the centres of the
+Wilson part, whatever the constant `ε_⋆` of their data.  Let the averages of the second field of the
+centre be regular on `𝖻_X` with a constant `d ≤ c`, and equal to those of the base at the bonds of
+`T^{(n)}` in `𝖻_X ∖ X^{∼-2}`.  Then the data of `c₁` are regular with every constant `a` which is at
+least `2a_⋆` and `C d`: the data of the label are regular with `2a_⋆` by
+`lem:label-data-real`(i). -/
+theorem exists_isRegularData_bodyCentre {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
+    ∃ c Cr : ℝ, 0 < c ∧ 1 ≤ Cr ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {𝔫 : StageNumbers C G},
+      𝔫.cubeTest.r = r → ∀ {K : MinimiserConstants G 𝔫.cubeTest.r C.L},
+      𝔫.toBoundaryParams.IsOfMinimiser K → K.IsMinimalOrbit 𝔫.cubeTest.hr 𝔫.cubeTest.hG →
+      ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
+        {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
+        {hL : 28 ≤ C.L} {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
+        {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳}
+        {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
+        {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
+        {Kd : BackgroundFieldNumbers} {c₉ B₈ ε εs : ℝ} {U : GField G C.size},
+      h𝒳.IsWilsonPartCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε εs U →
+      ∀ {d a : ℝ}, 0 ≤ d → d ≤ c → Cr * d ≤ a → 2 * P.aStar ≤ a →
+      IsRegularData 𝔫.cubeTest.hr (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 0))
+        (ℓ.bodyDomain X 0 ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus))
+        (Data.averages 𝔫.cubeTest.hr 𝒵.chain.field₂) d →
+      (∀ b ∈ C.bondsWithin n ℓ.ord_le (ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2),
+        Data.averages 𝔫.cubeTest.hr 𝒵.chain.field₂ n b.1 b.2 =
+          Data.averages 𝔫.cubeTest.hr U n b.1 b.2) →
+      IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
+        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) (bodyCentre 𝒳 𝔫 X 𝒵 f).data a := by
+  obtain ⟨c, Cr, hc, hCr, H⟩ := exists_isRegularData_labelSeqOn_bodyDomain hr hG L
+  refine ⟨c, Cr, hc, hCr, ?_⟩
+  intro C hCL 𝔫 hrr K h𝔟 hK n ℓ P 𝒳 h𝒳 hL' R X hX 𝒵 f Kd c₉ B₈ ε εs U h d a hd hdc hda haa h₂ htop
+  have hlabel := h.label.isRegularCentre.isRegularData 0 (h𝒳 X hX).oldOrder_lt.le
+  rw [(h𝒳 X hX).stageLocalSeq_zero hL' 𝔫] at hlabel
+  have hagree := h.wilsonTailDataAgree (R X) 0
+  refine H hCL hrr h𝔟 hK h𝒳 hL' hX hd hdc hda (hlabel.mono haa) h₂ ?_ ?_
+  · intro i hi b hb hbI
+    have hb' := DomainSeq.mem_layerBonds_of_localisedSeq (ℓ.Ω_of_lt _ n.lt_succ_self) hb
+      (Scales.bondsWithin_mono ((componentInterior_subset_minimalDomain hL'
+        𝔫.toBoundaryParams.M₁_le 𝔫.toBoundaryParams.eMc_add_two_le le_rfl).trans
+          (minimalDomain_mono unionSites_subset_bodyDomain n)) hbI)
+    exact (hagree.chain i hi b hb' (Scales.bondsWithin_mono
+      ((componentInterior_subset X).trans unionSites_subset_bodyDomain) hbI)).trans
+        (ite_eq_left hbI)
+  · intro i hi b _ hbY hbI
+    suffices (bodyCentre 𝒳 𝔫 X 𝒵 f).data i b.1 b.2 =
+        Data.averages 𝔫.cubeTest.hr (𝒵.chainAt (f X)).field₂ i b.1 b.2 by
+      rw [bondDeviation_congr this rfl]
+      exact (bondDeviation_self _ _).le.trans zero_le
+    by_cases hb : b ∈ ℓ.toDomainSeq.layerBonds i hi
+    · have hbT : b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2) := by
+        rw [Scales.mem_bondsMeeting, not_or] at hbI
+        obtain ⟨hx, hy⟩ := Scales.mem_bondsWithin.1 hbY
+        exact Scales.mem_bondsWithin.2 ⟨mem_sdiff.2 ⟨hx, hbI.1⟩, mem_sdiff.2 ⟨hy, hbI.2⟩⟩
+      obtain rfl := DomainSeq.eq_of_mem_layerBonds_of_subset_Ω (ℓ.Ω_of_lt _ n.lt_succ_self)
+        ((h𝒳 X hX).bodyDomain_sdiff_subset_Ω (Nat.zero_le 3)) hb hbT
+      exact (hagree.body_top hL' b hb hbY hbI).trans (htop b hbT).symm
+    · exact Data.piecewise_apply_of_notMem hi hb
+
+end AreSmallOld
 
 namespace RChoice
 
@@ -172,7 +271,8 @@ private theorem IsNewBackgroundCentre.averages_field₂ {P : OperationParams} {�
   have H₃ := h𝔟.minimiserHyp_newSeqOn hK hρ hL (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 2))
   have H₂ := h𝔟.minimiserHyp_outerSeqOn hK hρ hL (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 1))
   have H₁ := h𝔟.minimiserHyp_outerSeqOn hK hρ hL (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 0))
-  obtain ⟨hU, hU'⟩ := averages_at_link h𝔟 H H₃ DomainSeq.localisedSeq_Ω_subset
+  obtain ⟨hU, hU'⟩ := averages_of_restrict_eq_axialMinimiser h𝔟 H H₃.two_mul_L_le H₃.hasCollar
+    DomainSeq.localisedSeq_Ω_subset
     inter_subset_right ha (hle.trans ha₃) ha₃ h.new 𝔟.𝔱 (F := Z.base)
     (by rw [hZ.restrict_base, chainNewMember, H.measurableAxialMinimiser_eq])
   have hbox {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
@@ -199,7 +299,7 @@ private theorem IsNewBackgroundCentre.averages_field₂ {P : OperationParams} {�
     (hT.trans (DomainSeq.localisedSeq_Ω_subset n)) (h₃.mono hle) rfl
     H₃.two_mul_L_le H₃.hasCollar hU' (fun b hb ↦ Data.piecewise_apply_of_notMem ℓ.ord_le
       (hρ.notMem_chainBoxBonds_of_mem_bodyDomain_sdiff hX (by decide : 2 ≤ 3) hb))
-  obtain ⟨hF₃, hF₃'⟩ := averages_at_link h𝔟 H₃ H₂
+  obtain ⟨hF₃, hF₃'⟩ := averages_of_restrict_eq_axialMinimiser h𝔟 H₃ H₂.two_mul_L_le H₂.hasCollar
     (AreSmallOld.outerSeqOn_Ω_subset_newSeqOn_Ω (bodyDomain_mono (by decide : 1 ≤ 2)))
     (inter_subset_inter (bodyDomain_mono (by decide : 1 ≤ 2))
       (inter_subset_right.trans subset_union_left)) (ha.trans hle) ha₃ ha₂ h₃'
@@ -233,13 +333,6 @@ private theorem IsNewBackgroundCentre.averages_field₂ {P : OperationParams} {�
     exact (hbox (hρ.mem_layerBonds_chainNewSeq_of_chainOuterSeq hL _ _ hb hΛ)
       (Scales.bondsWithin_mono (inter_subset_right.trans subset_union_left) hbW) h₁).trans
       (chainBoxData_of_notMem hi hΛ)
-  have hcut {k : ℕ} (hk : k ≤ 3) {b : Fin 4 × Site (C.cellNum n)}
-      (hb : b ∈ C.bondsWithin n ℓ.ord_le (ℓ.bodyDomain X k \ ℓ.componentInterior X 2)) :
-      ℓ.chainCutData P ρ.treated (Data.averages 𝔟.hr Z.base) Z.cutReference n b.1 b.2 =
-        Data.averages 𝔟.hr Z.base n b.1 b.2 := by
-    rw [chainCutData, Data.piecewise_apply_of_notMem ℓ.ord_le
-      (hρ.notMem_chainBoxBonds_of_mem_bodyDomain_sdiff hX hk hb),
-      Data.piecewise_apply_of_notMem ℓ.ord_le fun h ↦ (mem_chainCutTrivialBonds.1 h).1.false]
   have hT' := (hρ.isBodySeq_outerSeqOn hX 𝔟 hL (k := 2) (by decide)).bodyDomain_sdiff_subset_Ω hL
   have h₀ := hρ.chainOuterSeq_Ω_succ (hL := hL) 𝔟.M₁_le 𝔟.eMc_add_two_le
   have h₂' := isRegularData_realLinkData le_rfl hL h₀
@@ -249,25 +342,22 @@ private theorem IsNewBackgroundCentre.averages_field₂ {P : OperationParams} {�
         (hρ.isBodySeq_newSeqOn hX 𝔟 hL (k := 2) (by decide)) (DomainSeq.localisedSeq_Ω_subset n)
         (sdiff_subset.trans (subset_inter (bodyDomain_mono (by decide : 1 ≤ 2))
           (hρ.bodyDomain_subset_chainNewSupport hX (by decide : 1 ≤ 3)))) hF₃ hb
-      exact (hcut (by decide : 1 ≤ 3) hb).trans (hb'.trans
-        (Data.piecewise_apply_of_notMem ℓ.ord_le
+      exact (hρ.chainCutData_apply_of_mem_bodyDomain_sdiff hX _ _ (by decide : 1 ≤ 3) hb).trans
+        (hb'.trans (Data.piecewise_apply_of_notMem ℓ.ord_le
           (hρ.notMem_chainBoxBonds_of_mem_bodyDomain_sdiff hX (by decide : 1 ≤ 3) hb))).symm
-  obtain ⟨hF₂, hF₂'⟩ := averages_at_link h𝔟 H₂ H₁
+  obtain ⟨hF₂, hF₂'⟩ := averages_of_restrict_eq_axialMinimiser h𝔟 H₂ H₁.two_mul_L_le H₁.hasCollar
     (DomainSeq.localisedSeq_Ω_mono (fun _ ↦ subset_rfl) (bodyDomain_mono (Nat.zero_le 1)))
     (inter_subset_inter (bodyDomain_mono (Nat.zero_le 1)) subset_rfl)
     ((ha.trans hle).trans hle') ha₂ hsmall h₂' (.mean _ 𝔟.hr 𝔟.hG) (F := Z.field₂)
     (by rw [hZ.field₂_eq, restrict_extend]; rfl)
-  refine ⟨hF₂', fun b hb ↦ ?_⟩
-  exact (averages_top hL h₀ (hρ.isBodySeq_outerSeqOn hX 𝔟 hL (k := 1) (by decide))
-    (DomainSeq.localisedSeq_Ω_subset n) (hρ.bodyDomain_sdiff_subset_secondSupport hX
-      (Nat.zero_le 1) (by decide)) hF₂ hb).trans (hcut (Nat.zero_le 3) hb)
+  exact ⟨hF₂', fun _ ↦ hρ.averages_field₂_apply hX hL hF₂⟩
 
 /-- **The third data at the base of the Wilson tail** (Core, `lem:component-hypotheses`(ii),
 `lem:wilson-configurations`, `lem:wilson-tail-complex`). There are `Λ ≥ 2` and `c > 0` depending
 only on `G`, the log radius, `L` and the minimiser constant `B₃`. If `Λa_⋆ ≤ min(c,a₁ᵛ)`, the
 data of `c₁` are regular with `Λa_⋆` on the layers of the label localised to `𝖻_X`, at the centre
 of the chain over any continuation of the new background. The label contributes `2a_⋆`. The
-other part costs `2(2L²B₃)³a_⋆` times the constant of `exists_isRegularData_labelSeqOn_bodyDomain`.
+other part costs `2(2L²B₃)³a_⋆` times the constant of `AreSmallOld.exists_isRegularData_bodyCentre`.
 This keeps the layer factor `L²` in the plaquette estimate. -/
 theorem IsChainRegularTerm.exists_isRegularData_bodyCentre {r : ℝ} {L : ℕ}
     (hr : G.IsLogRadius r) (hG : G.LieInput) (hL : 28 ≤ L) {B : ℝ} (hB : 1 ≤ B) :
@@ -295,7 +385,7 @@ theorem IsChainRegularTerm.exists_isRegularData_bodyCentre {r : ℝ} {L : ℕ}
       IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
         (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport ρ.treated)
         (AreSmallOld.bodyCentre ρ.treated 𝔫 X 𝒵 f).data (Λ * P.aStar) := by
-  obtain ⟨c, Cr, hc, hCr, H⟩ := exists_isRegularData_labelSeqOn_bodyDomain hr hG L
+  obtain ⟨c, Cr, hc, hCr, H⟩ := AreSmallOld.exists_isRegularData_bodyCentre hr hG L
   let Λ := Cr * (2 * (L : ℝ) ^ 2 * B) ^ 3 * 2
   have hΛ : 2 ≤ Λ := by
     have hL' : (1 : ℝ) ≤ L := by exact_mod_cast (show 1 ≤ L by omega)
@@ -313,34 +403,10 @@ theorem IsChainRegularTerm.exists_isRegularData_bodyCentre {r : ℝ} {L : ℕ}
   have hsmall := (le_mul_of_one_le_left hd hCr).trans (he.le.trans ha)
   obtain ⟨h₂, htop⟩ := hZ.averages_field₂ hI.isOfMinimiser hK hX hI.newField_eq (by positivity)
     (hsmall.trans (min_le_right _ _)) (Hreg.isChainDataRegular Vn hVn)
-  have hlabel := h.label.isRegularCentre.isRegularData 0 (hρ X hX).oldOrder_lt.le
-  rw [(hρ X hX).stageLocalSeq_zero hL' 𝔫] at hlabel
-  have hagree := h.wilsonTailDataAgree (R X) s
-  refine H hCL hrr hI.isOfMinimiser hK hρ hL' hX hd (hsmall.trans (min_le_left _ _)) he.le
-    (hlabel.mono (mul_le_mul_of_nonneg_right hΛ hpos.le)) h₂ ?_ ?_
-  · intro i hi b hb hbI
-    have hb' := DomainSeq.mem_layerBonds_of_localisedSeq (ℓ.Ω_of_lt _ n.lt_succ_self) hb
-      (Scales.bondsWithin_mono ((componentInterior_subset_minimalDomain hL'
-        𝔫.toBoundaryParams.M₁_le 𝔫.toBoundaryParams.eMc_add_two_le le_rfl).trans
-          (minimalDomain_mono unionSites_subset_bodyDomain n)) hbI)
-    exact (hagree.chain i hi b hb' (Scales.bondsWithin_mono
-      ((componentInterior_subset X).trans unionSites_subset_bodyDomain) hbI)).trans
-        (ite_eq_left hbI)
-  · intro i hi b _ hbY hbI
-    suffices (AreSmallOld.bodyCentre ρ.treated 𝔫 X 𝒵 f).data i b.1 b.2 =
-        Data.averages 𝔫.cubeTest.hr (𝒵.chainAt (f X)).field₂ i b.1 b.2 by
-      rw [bondDeviation_congr this rfl]
-      exact (bondDeviation_self _ _).le.trans zero_le
-    by_cases hb : b ∈ ℓ.toDomainSeq.layerBonds i hi
-    · have hbT : b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2) := by
-        rw [Scales.mem_bondsMeeting, not_or] at hbI
-        obtain ⟨hx, hy⟩ := Scales.mem_bondsWithin.1 hbY
-        exact Scales.mem_bondsWithin.2 ⟨mem_sdiff.2 ⟨hx, hbI.1⟩, mem_sdiff.2 ⟨hy, hbI.2⟩⟩
-      obtain rfl := DomainSeq.eq_of_mem_layerBonds_of_subset_Ω (ℓ.Ω_of_lt _ n.lt_succ_self)
-        ((hρ X hX).bodyDomain_sdiff_subset_Ω (Nat.zero_le 3)) hb hbT
-      refine (hagree.body_top hL' b hb hbY hbI).trans ((htop b hbT).trans ?_).symm
-      exact congrArg (fun F ↦ Data.averages 𝔫.cubeTest.hr F i b.1 b.2) h.chain_base
-    · exact Data.piecewise_apply_of_notMem hi hb
+  exact H hCL hrr hI.isOfMinimiser hK h hd (hsmall.trans (min_le_left _ _)) he.le
+    (mul_le_mul_of_nonneg_right hΛ hpos.le) h₂
+    fun b hb ↦ (htop b hb).trans
+      (congrArg (fun F ↦ Data.averages 𝔫.cubeTest.hr F n b.1 b.2) h.chain_base)
 
 end RChoice
 
