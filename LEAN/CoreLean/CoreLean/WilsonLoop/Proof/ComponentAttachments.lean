@@ -891,6 +891,9 @@ theorem componentAttachments : True := by
   -- prop:chain-excess, the bounds eq:chain-excess: W₁ = e^{ia₀𝔡}𝐔 with N(𝔡; x) ≤ C₂₉ 𝔫₁(x), and
   -- the plaquettes of W₁ against those of 𝐔.
   have _ := @Label.AreSmallOld.chain_excess
+  -- The field of a link as the logarithm of its product (lem:chain-link, lem:product), a condition
+  -- of the next two statements.
+  have _ := @LocalisedSetting.isLogMove_movedForm
   -- eq:link-field-holder for the three links, and S_i ≤ C𝔑 with the moduli of the first
   -- differences (the proof of prop:chain-excess, "The sources of the links").
   have _ := @Label.AreSmallOld.chain_linkSource_le

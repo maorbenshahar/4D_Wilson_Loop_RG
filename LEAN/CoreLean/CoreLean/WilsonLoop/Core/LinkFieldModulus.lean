@@ -31,7 +31,8 @@ one setting, or on two of which one is finer.
 conclusions of the lemma, `IsChainLink`, bound it at the sites within `a₀` of the domain only, while
 its modulus at a site next to the boundary of the domain reads it at the distance `a(x)`, on bonds
 of `Y'^∼`. There the product determines `𝒜` if `a₀‖𝒜‖ ≤ 1/2`, which is a hypothesis of
-`unit_product_le`.
+`unit_product_le` at the bonds where the factors are near the identity
+(`LocalisedSetting.IsLogMove`).
 
 ## References
 
@@ -143,8 +144,9 @@ theorem gradIncrement_le_unitHolder_right (hU : IsGField G U) {γ : List (Bond S
   rwa [gradIncrement_reverse hU, d1_comm, hsc, DomainSeq.spacingAt, hsc] at h
 
 /-- **The numbers of the field of a link** (Core, the fact (d) of the proof of `prop:chain-excess`,
-`lem:product`): if `e^{ia₀𝒜} = e^{ia₀c₁}e^{ia₀c₂}e^{ia₀c₃}` on the bonds of `Y'^∼`, where
-`a₀‖𝒜‖ ≤ 1/2`, and `N(c_i; x) + [c_i]_β(x) ≤ m_i` for small `m_i`, then
+`lem:product`): if `e^{ia₀𝒜} = e^{ia₀c₁}e^{ia₀c₂}e^{ia₀c₃}` on the bonds of `Y'^∼`, with
+`a₀‖𝒜‖ ≤ 1/2` where the `a₀‖c_i‖` are at most `1/2048`, and `N(c_i; x) + [c_i]_β(x) ≤ m_i` for small
+`m_i`, then
 `N(𝒜; x) + [𝒜]_β(x) ≤ 2070(m₁ + m₂ + m₃)`. -/
 theorem unit_product_le {A c₁ c₂ c₃ : Form1 N S.size} {m₁ m₂ m₃ : ℝ} (hU : IsGField G U)
     (hβ₀ : 0 ≤ β) (hβ₁ : β ≤ 1)
@@ -153,7 +155,9 @@ theorem unit_product_le {A c₁ c₂ c₃ : Form1 N S.size} {m₁ m₂ m₃ : �
       expU ((Complex.I * (S.spacing 0 : ℂ)) • c₁ b.1 b.2) *
         expU ((Complex.I * (S.spacing 0 : ℂ)) • c₂ b.1 b.2) *
           expU ((Complex.I * (S.spacing 0 : ℂ)) • c₃ b.1 b.2))
-    (hA' : ∀ b ∈ bondsIn 𝔖.X, S.spacing 0 * ‖A b.1 b.2‖ ≤ 1 / 2)
+    (hA' : ∀ b ∈ bondsIn 𝔖.X, S.spacing 0 * ‖c₁ b.1 b.2‖ ≤ 1 / 2048 →
+      S.spacing 0 * ‖c₂ b.1 b.2‖ ≤ 1 / 2048 → S.spacing 0 * ‖c₃ b.1 b.2‖ ≤ 1 / 2048 →
+        S.spacing 0 * ‖A b.1 b.2‖ ≤ 1 / 2)
     (h₁ : unitNorm U c₁ (𝔖.D.spacingAt x) x + 𝔖.unitHolder β U c₁ x ≤ m₁)
     (h₂ : unitNorm U c₂ (𝔖.D.spacingAt x) x + 𝔖.unitHolder β U c₂ x ≤ m₂)
     (h₃ : unitNorm U c₃ (𝔖.D.spacingAt x) x + 𝔖.unitHolder β U c₃ x ≤ m₃)
@@ -179,6 +183,10 @@ theorem unit_product_le {A c₁ c₂ c₃ : Form1 N S.size} {m₁ m₂ m₃ : �
   have q₃ : 5 * m₃ ≤ 1 / 512 := by linarith
   have q₁₂ : 2 * (5 * m₁ + 5 * m₂) ≤ 1 / 512 := by linarith
   have q : 2 * (2 * (5 * m₁ + 5 * m₂) + 5 * m₃) ≤ 1 / 512 := by linarith
+  have hs' {M : Mat} {m' : ℝ} (h : S.spacing (𝔖.D.toDomSeq.sc x) * ‖M‖ ≤ 5 * m')
+      (hm' : m' ≤ 1 / 10240) : S.spacing 0 * ‖M‖ ≤ 1 / 2048 :=
+    ((mul_le_mul_of_nonneg_right (S.spacing_monotone (Nat.zero_le _)) (norm_nonneg M)).trans
+      h).trans (by linarith)
   -- the logarithm is the form of the product
   have key {ν : Fin 4} {p : Site S.size} (hb : (ν, p) ∈ bondsIn 𝔖.X)
       (b₁ : S.spacing (𝔖.D.toDomSeq.sc x) * ‖c₁ ν p‖ ≤ 5 * m₁)
@@ -191,7 +199,7 @@ theorem unit_product_le {A c₁ c₂ c₃ : Form1 N S.size} {m₁ m₂ m₃ : �
           2 * (2 * (5 * m₁ + 5 * m₂) + 5 * m₃)) :
       movedForm (S.spacing 0) (movedForm (S.spacing 0) c₁ c₂) c₃ ν p = A ν p := by
     refine eq_of_expU_I_smul_eq (S.spacing_pos 0) ((hs b₀ q).le.trans (by norm_num))
-      (hA' (ν, p) hb) ?_
+      (hA' (ν, p) hb (hs' b₁ (by linarith)) (hs' b₂ (by linarith)) (hs' b₃ (by linarith))) ?_
     rw [expU_movedForm (hs b₁₂ q₁₂) (hs b₃ q₃), expU_movedForm (hs b₁ q₁) (hs b₂ q₂)]
     exact (hA (ν, p) hb).symm
   have H' := H.congr_form (c' := A) fun p hp ν ↦ by

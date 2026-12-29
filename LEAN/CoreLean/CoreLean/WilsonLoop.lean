@@ -1605,6 +1605,7 @@ public import CoreLean.WilsonLoop.Core.LinearisedMoveReference
 public import CoreLean.WilsonLoop.Core.LinfDiam
 public import CoreLean.WilsonLoop.Core.LinfDist
 public import CoreLean.WilsonLoop.Core.LinkAverages
+public import CoreLean.WilsonLoop.Core.LinkChain
 public import CoreLean.WilsonLoop.Core.LinkExtension
 public import CoreLean.WilsonLoop.Core.LinkFieldModulus
 public import CoreLean.WilsonLoop.Core.LinkRealAverages

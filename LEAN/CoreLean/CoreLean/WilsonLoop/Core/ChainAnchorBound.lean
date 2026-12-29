@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ArgumentRotation
 public import CoreLean.WilsonLoop.Core.ChainFrameAway
 public import CoreLean.WilsonLoop.Core.ChainSourceSum
+public import CoreLean.WilsonLoop.Core.LinkChain
 public import CoreLean.WilsonLoop.Core.SecondPairSurface
 
 /-!
@@ -266,6 +267,13 @@ theorem unitNorm_secondField_le (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n
         have := mul_nonneg (mul_nonneg hCfl hc) h𝔑
         linarith
 
+variable {Λ₁ Λ₂ Λ₃ : LinkObjects N C.toScales G}
+
+/-- The sum `𝔑` of the sources of the chain with the links `Λ₁`, `Λ₂`, `Λ₃`. -/
+local notation "𝔑ᶜ" => chainSource h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z (LinkObjects.cutoff Λ₁)
+  (LinkObjects.cutoff Λ₂) (LinkObjects.cutoff Λ₃) (LinkObjects.argument Λ₁)
+  (LinkObjects.argument Λ₂) (LinkObjects.argument Λ₃)
+
 /-- **The sources of the three links of a chain** (Core, the proof of `prop:chain-excess`, "The
 sources of the links", and `lem:kept-anchors`(ii)): at every site of the domain of the link
 
@@ -274,29 +282,17 @@ sources of the links", and `lem:kept-anchors`(ii)): at every site of the domain 
 with the number `C = chainSourceConst L δ_⋆ C_fl C_l`.  Each configuration is the field before the
 next link: `𝔶₃` and `𝔶₂`, the fields of `lem:collar-flow` at the first and the second link, are the
 forms `𝔄` of the second and of the third one. -/
-theorem chain_source_le (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
-    (hYc : Cubes.IsConn Y₂) (hY : Cubes.IsUnionOfComponents 𝒳 Y₂)
-    (hM₁ : 2 ≤ 𝔫.toBoundaryParams.M₁)
-    (hY₁₂ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₁) ⊆
-      (C.pi n ℓ.ord_le).unionSites Y₂)
-    (hY₂₃ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
-      (C.pi n ℓ.ord_le).unionSites Y₃)
-    (hδ : 0 ≤ ν.rate) (hCfl : 0 ≤ Cfl) (hCl : 0 ≤ Cl) (hJ₃ : J₃.inner = 0)
-    (hl₃ : (𝔖₃).IsChainLink n ((C.pi n ℓ.ord_le).unionSites Y₃) hr hG ν ϑcol ϑf ϑ Cl U₃ Z₃ χ₃ τ₃ s₃
-      J₃ 𝒜₃ E₃ υ₃)
-    (hf₃ : (𝔖₃).IsCollarFlow hG ν Cfl cg Cβ U₃ Z₃ t₃ τ₃ ⟨J₃.toFlowBase, 𝒜₃, E₃⟩ J₂.fluctuation g₃)
-    (harg₂ : (𝔖₂).IsLinkArgument n ((C.pi n ℓ.ord_le).unionSites Y₂) hG ν U₂ Z₂ τ₂ s₂ J₂)
-    (hl₂ : (𝔖₂).IsChainLink n ((C.pi n ℓ.ord_le).unionSites Y₂) hr hG ν ϑcol ϑf ϑ Cl U₂ Z₂ χ₂ τ₂ s₂
-      J₂ 𝒜₂ E₂ υ₂)
-    (hf₂ : (𝔖₂).IsCollarFlow hG ν Cfl cg Cβ U₂ Z₂ t₂ τ₂ ⟨J₂.toFlowBase, 𝒜₂, E₂⟩ J₁.fluctuation g₂)
-    (hl₁ : (𝔖₁).IsChainLink n ((C.pi n ℓ.ord_le).unionSites Y₁) hr hG ν ϑcol ϑf ϑ Cl U₁ Z₁ χ₁ τ₁ s₁
-      J₁ 𝒜₁ E₁ υ₁) :
-    (∀ x ∈ (𝔖₃).Y, (𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig 𝒜₃ x +
-      (𝔖₃).dataNorm ν.rate E₃ x ≤ chainSourceConst C.L ν.rate Cfl Cl * 𝔑 x) ∧
-    (∀ x ∈ (𝔖₂).Y, (𝔖₂).weightedUnitNorm ν.rate ((U₂).extend 1).toConfig 𝒜₂ x +
-      (𝔖₂).dataNorm ν.rate E₂ x ≤ chainSourceConst C.L ν.rate Cfl Cl * 𝔑 x) ∧
-    ∀ x ∈ (𝔖₁).Y, (𝔖₁).weightedUnitNorm ν.rate ((U₁).extend 1).toConfig 𝒜₁ x +
-      (𝔖₁).dataNorm ν.rate E₁ x ≤ chainSourceConst C.L ν.rate Cfl Cl * 𝔑 x := by
+theorem chain_source_le
+    (H : h𝒳.AreChainLinks hL 𝔫 hr hG ν ϑcol ϑf ϑ Cl Cfl cg Cβ Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃) :
+    (∀ x ∈ (𝔖₃).Y, (𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig Λ₃.move x +
+      (𝔖₃).dataNorm ν.rate Λ₃.exponent x ≤ chainSourceConst C.L ν.rate Cfl Cl * 𝔑ᶜ x) ∧
+    (∀ x ∈ (𝔖₂).Y, (𝔖₂).weightedUnitNorm ν.rate ((U₂).extend 1).toConfig Λ₂.move x +
+      (𝔖₂).dataNorm ν.rate Λ₂.exponent x ≤ chainSourceConst C.L ν.rate Cfl Cl * 𝔑ᶜ x) ∧
+    ∀ x ∈ (𝔖₁).Y, (𝔖₁).weightedUnitNorm ν.rate ((U₁).extend 1).toConfig Λ₁.move x +
+      (𝔖₁).dataNorm ν.rate Λ₁.exponent x ≤ chainSourceConst C.L ν.rate Cfl Cl * 𝔑ᶜ x := by
+  have hδ := H.rate_nonneg
+  have hCfl := H.flowConst_nonneg
+  have hCl := H.linkConst_nonneg
   have hsub₁ := (C.pi n ℓ.ord_le).subset_enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₁)
   have hsub₂ := (C.pi n ℓ.ord_le).subset_enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂)
   -- the constants of the three links
@@ -316,24 +312,29 @@ theorem chain_source_le (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
       chainSourceConst C.L ν.rate Cfl Cl := by unfold chainSourceConst; linarith
   -- the first link
   have hs₃ (x) (hx : x ∈ (𝔖₃).Y) :=
-    hl₃.source_le hCl zero_le_one (isSourceMajorant_firstSetting (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫)
-      (Y₁ := Y₁) (Y₂ := Y₂) (Z := Z) (χ₁ := χ₁) (χ₂ := χ₂) (χ₃ := χ₃) (J₁ := J₁) (J₂ := J₂) hδ hJ₃)
+    H.link₃.source_le hCl zero_le_one (isSourceMajorant_firstSetting (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫)
+      (Y₁ := Y₁) (Y₂ := Y₂) (Z := Z) (χ₁ := Λ₁.cutoff) (χ₂ := Λ₂.cutoff) (χ₃ := Λ₃.cutoff)
+      (J₁ := Λ₁.argument) (J₂ := Λ₂.argument) hδ H.inner₃)
       hx
   -- the second link
   have hs₂ (x) (hx : x ∈ (𝔖₂).Y) :=
-    hl₂.source_le hCl ha₂ (isSourceMajorant_secondSetting (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫)
-      (Y₁ := Y₁) (Y₃ := Y₃) (Z := Z) (χ₁ := χ₁) (χ₂ := χ₂) (χ₃ := χ₃) (J₁ := J₁) (J₃ := J₃) hδ
-      (hsub₂.trans hY₂₃) fun y hy ↦ by
-        have hyY : y ∈ (𝔖₃).Y := hY₂₃ (mem_inter.1 hy).1
-        refine (unitNorm_secondSetting_le hY₂₃ _ hy).trans ((hf₃.isFormBoundAt y hyY).1.trans ?_)
+    H.link₂.source_le hCl ha₂ (isSourceMajorant_secondSetting (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫)
+      (Y₁ := Y₁) (Y₃ := Y₃) (Z := Z) (χ₁ := Λ₁.cutoff) (χ₂ := Λ₂.cutoff) (χ₃ := Λ₃.cutoff)
+      (J₁ := Λ₁.argument) (J₃ := Λ₃.argument) hδ
+      (hsub₂.trans H.enlarge₂_subset) fun y hy ↦ by
+        have hyY : y ∈ (𝔖₃).Y := H.enlarge₂_subset (mem_inter.1 hy).1
+        refine (unitNorm_secondSetting_le H.enlarge₂_subset _ hy).trans
+          ((H.flow₃'.isFormBoundAt y hyY).1.trans ?_)
         rw [mul_assoc]
         exact mul_le_mul_of_nonneg_left (hs₃ y hyY) hCfl) hx
   refine ⟨fun x hx ↦ (hs₃ x hx).trans (by gcongr; exact chainSource_nonneg x),
     fun x hx ↦ (hs₂ x hx).trans (by gcongr; exact chainSource_nonneg x), fun x hx ↦ ?_⟩
   -- the third link
-  exact hl₁.source_le hCl (by linarith) (isSourceMajorant_thirdSetting hδ
-    (hsub₁.trans (hY₁₂.trans (hsub₂.trans hY₂₃))) fun y hy ↦ unitNorm_secondField_le h1 hn hYc hY
-      hM₁ hY₁₂ (hsub₂.trans hY₂₃) hδ hCfl harg₂ hl₂ hf₂ (by linarith) hs₂ hy) hx
+  exact H.link₁.source_le hCl (by linarith) (isSourceMajorant_thirdSetting hδ
+    (hsub₁.trans (H.enlarge₁_subset.trans (hsub₂.trans H.enlarge₂_subset))) fun y hy ↦
+      unitNorm_secondField_le H.one_le_oldOrder H.oldOrder_lt H.isConn₂ H.isUnionOfComponents₂
+        H.two_le_M₁ H.enlarge₁_subset (hsub₂.trans H.enlarge₂_subset) hδ hCfl H.argument₂ H.link₂
+        H.flow₂' (by linarith) hs₂ hy) hx
 
 /-! ### The bound of `k₁` -/
 
@@ -345,40 +346,33 @@ def nearChainSource (x : Site C.size) : ℝ :=
   RetainedSmallField.supOn (fun x' ↦ x' ∈ (𝔖₁).Y ∧
     d1 x' x ≤ 2 * C.L ^ ℓ.toDomainSeq.toDomSeq.sc x) 𝔑
 
+/-- The supremum `𝔫₁` of the sources of the chain with the links `Λ₁`, `Λ₂`, `Λ₃`. -/
+local notation "𝔫ᶜ" => nearChainSource h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z (LinkObjects.cutoff Λ₁)
+  (LinkObjects.cutoff Λ₂) (LinkObjects.cutoff Λ₃) (LinkObjects.argument Λ₁)
+  (LinkObjects.argument Λ₂) (LinkObjects.argument Λ₃)
+
 /-- **The transformations of the three links at a point away from the treated components** (Core,
 the proof of `lem:kept-anchors`(ii)): `‖g_i(y) - 1‖ ≤ c_g C 𝔫₁(y)`. -/
-theorem norm_linkGauge_sub_one_le (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
-    (hYc : Cubes.IsConn Y₂) (hY : Cubes.IsUnionOfComponents 𝒳 Y₂)
-    (hM₁ : 2 ≤ 𝔫.toBoundaryParams.M₁)
-    (hY₁₂ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₁) ⊆
-      (C.pi n ℓ.ord_le).unionSites Y₂)
-    (hY₂₃ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
-      (C.pi n ℓ.ord_le).unionSites Y₃)
-    (hδ : 0 ≤ ν.rate) (hCfl : 0 ≤ Cfl) (hCl : 0 ≤ Cl) (hJ₃ : J₃.inner = 0)
-    {y₁ : Form1 N C.size} {g₁ : Site C.size → GLN} {t₁ : ℝ}
-    (hl₃ : (𝔖₃).IsChainLink n ((C.pi n ℓ.ord_le).unionSites Y₃) hr hG ν ϑcol ϑf ϑ Cl U₃ Z₃ χ₃ τ₃ s₃
-      J₃ 𝒜₃ E₃ υ₃)
-    (hf₃ : (𝔖₃).IsCollarFlow hG ν Cfl cg Cβ U₃ Z₃ t₃ τ₃ ⟨J₃.toFlowBase, 𝒜₃, E₃⟩ J₂.fluctuation g₃)
-    (harg₂ : (𝔖₂).IsLinkArgument n ((C.pi n ℓ.ord_le).unionSites Y₂) hG ν U₂ Z₂ τ₂ s₂ J₂)
-    (hl₂ : (𝔖₂).IsChainLink n ((C.pi n ℓ.ord_le).unionSites Y₂) hr hG ν ϑcol ϑf ϑ Cl U₂ Z₂ χ₂ τ₂ s₂
-      J₂ 𝒜₂ E₂ υ₂)
-    (hf₂ : (𝔖₂).IsCollarFlow hG ν Cfl cg Cβ U₂ Z₂ t₂ τ₂ ⟨J₂.toFlowBase, 𝒜₂, E₂⟩ J₁.fluctuation g₂)
-    (hl₁ : (𝔖₁).IsChainLink n ((C.pi n ℓ.ord_le).unionSites Y₁) hr hG ν ϑcol ϑf ϑ Cl U₁ Z₁ χ₁ τ₁ s₁
-      J₁ 𝒜₁ E₁ υ₁)
-    (hf₁ : (𝔖₁).IsCollarFlow hG ν Cfl cg Cβ U₁ Z₁ t₁ τ₁ ⟨J₁.toFlowBase, 𝒜₁, E₁⟩ y₁ g₁)
+theorem norm_linkGauge_sub_one_le
+    (H : h𝒳.IsLinkChain hL 𝔫 hr hG ν ϑcol ϑf ϑ Cl Cfl cg Cβ Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃)
     {y : Site C.size} (hyB : y ∈ detB ℓ.toDomainSeq.toDomSeq) (hyZ : y ∉ ℓ.treatedRegion 𝒳)
     (hyY : ∀ z ∉ (C.pi n ℓ.ord_le).unionSites Y₁, (C.pi n ℓ.ord_le).side ≤ dinf y z) :
-    ‖(g₃ y : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ cg * (chainSourceConst C.L ν.rate Cfl Cl *
-        h𝒳.nearChainSource hL 𝔫 ν Y₁ Y₂ Y₃ Z χ₁ χ₂ χ₃ J₁ J₂ J₃ y) ∧
-      ‖(g₂ y : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ cg * (chainSourceConst C.L ν.rate Cfl Cl *
-        h𝒳.nearChainSource hL 𝔫 ν Y₁ Y₂ Y₃ Z χ₁ χ₂ χ₃ J₁ J₂ J₃ y) ∧
-      ‖(g₁ y : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ cg * (chainSourceConst C.L ν.rate Cfl Cl *
-        h𝒳.nearChainSource hL 𝔫 ν Y₁ Y₂ Y₃ Z χ₁ χ₂ χ₃ J₁ J₂ J₃ y) := by
+    ‖(Λ₃.gauge y : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤
+        cg * (chainSourceConst C.L ν.rate Cfl Cl * 𝔫ᶜ y) ∧
+      ‖(Λ₂.gauge y : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤
+        cg * (chainSourceConst C.L ν.rate Cfl Cl * 𝔫ᶜ y) ∧
+      ‖(Λ₁.gauge y : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤
+        cg * (chainSourceConst C.L ν.rate Cfl Cl * 𝔫ᶜ y) := by
+  have hδ := H.rate_nonneg
+  have hCfl := H.flowConst_nonneg
+  have hCl := H.linkConst_nonneg
   have hC := chainSourceConst_nonneg (C := C) (ν := ν) hCfl hCl
   have hsub₁ := (C.pi n ℓ.ord_le).subset_enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₁)
   have hsub₂ := (C.pi n ℓ.ord_le).subset_enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂)
-  have hyY₂ (z) (hz : z ∉ (C.pi n ℓ.ord_le).unionSites Y₂) := hyY z fun h ↦ hz (hY₁₂ (hsub₁ h))
-  have hyY₃ (z) (hz : z ∉ (C.pi n ℓ.ord_le).unionSites Y₃) := hyY₂ z fun h ↦ hz (hY₂₃ (hsub₂ h))
+  have hyY₂ (z) (hz : z ∉ (C.pi n ℓ.ord_le).unionSites Y₂) :=
+    hyY z fun h ↦ hz (H.enlarge₁_subset (hsub₁ h))
+  have hyY₃ (z) (hz : z ∉ (C.pi n ℓ.ord_le).unionSites Y₃) :=
+    hyY₂ z fun h ↦ hz (H.enlarge₂_subset (hsub₂ h))
   have hy₁ := mem_unionSites_of_pi_side_le (ℓ := ℓ) hyY
   have hW {z : Site C.size} (hz : z ∉ ℓ.treatedRegion 𝒳) :
       z ∉ ℓ.chainNbhd P.toOperationParams 𝒳 2 := fun h ↦ by
@@ -390,24 +384,23 @@ theorem norm_linkGauge_sub_one_le (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n <
   -- the sources on the block of `y`, for a sequence with the unit of the label at `y`
   have key {e R : ℕ} {he : e ≤ C.mT} {D : DomainSeq C.toScales e he R} (hD : D.Ω (n + 1) = ∅)
       (hsc : D.toDomSeq.sc y = ℓ.toDomainSeq.toDomSeq.sc y) {z : Site C.size}
-      (hz : bc D.toDomSeq z = y) {u : ℝ} (hu : u ≤ chainSourceConst C.L ν.rate Cfl Cl * 𝔑 z) :
+      (hz : bc D.toDomSeq z = y) {u : ℝ} (hu : u ≤ chainSourceConst C.L ν.rate Cfl Cl * 𝔑ᶜ z) :
       u ≤ chainSourceConst C.L ν.rate Cfl Cl *
-        h𝒳.nearChainSource hL 𝔫 ν Y₁ Y₂ Y₃ Z χ₁ χ₂ χ₃ J₁ J₂ J₃ y := by
+        𝔫ᶜ y := by
     have hzn : D.toDomSeq.sc z ≤ n := DomainSeq.sc_le_of_notMem (by rw [hD]; exact notMem_empty z)
     have hz₁ := (DomainSeq.bc_toDomSeq_mem_iff ℓ.ord_le (isUnion_cells_unionSites ℓ Y₁) hzn).1
       (hz.symm ▸ hy₁)
     have hz₂ : z ∉ ℓ.treatedRegion 𝒳 := fun h ↦ hyZ (hz ▸ (DomainSeq.bc_toDomSeq_mem_iff ℓ.ord_le
       (isUnion_cells_unionSites ℓ (𝒳.biUnion id)) hzn).2 h)
-    refine hu.trans (mul_le_mul_of_nonneg_left (RetainedSmallField.le_supOn (f := 𝔑)
+    refine hu.trans (mul_le_mul_of_nonneg_left (RetainedSmallField.le_supOn (f := 𝔑ᶜ)
       ⟨mem_sdiff.2 ⟨hz₁, hW hz₂⟩, ?_⟩) hC)
     exact hsc ▸ DomainSeq.d1_le_two_mul_of_bc_eq hz
-  obtain ⟨hs₃, hs₂, hs₁⟩ := chain_source_le (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫) (Z := Z) h1 hn hYc hY hM₁
-    hY₁₂ hY₂₃ hδ hCfl hCl hJ₃ hl₃ hf₃ harg₂ hl₂ hf₂ hl₁
+  obtain ⟨hs₃, hs₂, hs₁⟩ := chain_source_le H.toAreChainLinks
   refine ⟨?_, ?_, ?_⟩
   · have hΩ := mem_firstSetting_Ω_iff (h𝒳 := h𝒳) (hL := hL) (𝔟 := 𝔫.toBoundaryParams)
       (four_mul_lt_dinf_of_pi_side_le (ℓ := ℓ) hL hyY₃ 𝔫.toBoundaryParams)
     have h₁ := DomainSeq.sc_eq_of_mem_Ω_iff hΩ
-    exact hf₃.norm_gauge_sub_one_le_of_bc_eq hl₃.isFlowArgument.isFlowBase
+    exact H.flow₃'.norm_gauge_sub_one_le_of_bc_eq H.link₃.isFlowArgument.isFlowBase
       (mem_unionSites_of_pi_side_le (ℓ := ℓ) hyY₃)
       (bc_firstSetting_eq_self hyB hyZ (four_mul_lt_dinf_of_pi_side_le (ℓ := ℓ) hL hyY₃ _)) h₁
       fun z hz hzy ↦ key (firstSetting_Ω_succ _) (h₁.trans (DomainSeq.sc_eq_of_mem_Ω_iff
@@ -416,7 +409,7 @@ theorem norm_linkGauge_sub_one_le (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n <
       (D := h𝒳.chainOldSeq hL) (hD := fun _ ↦ subset_rfl)
       (four_mul_lt_dinf_of_pi_side_le (ℓ := ℓ) hL hyY₂ 𝔫.toBoundaryParams) hyW
     have h₁ := DomainSeq.sc_eq_of_mem_Ω_iff hΩ
-    exact hf₂.norm_gauge_sub_one_le_of_bc_eq hl₂.isFlowArgument.isFlowBase
+    exact H.flow₂'.norm_gauge_sub_one_le_of_bc_eq H.link₂.isFlowArgument.isFlowBase
       (mem_sdiff.2 ⟨mem_unionSites_of_pi_side_le (ℓ := ℓ) hyY₂, hW hyZ⟩)
       (bc_outerSetting_eq_self (fun j ↦ mem_chainOldΩ_of_notMem_treatedRegion hyZ) hyB hyZ
         (four_mul_lt_dinf_of_pi_side_le (ℓ := ℓ) hL hyY₂ _)) h₁
@@ -426,7 +419,7 @@ theorem norm_linkGauge_sub_one_le (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n <
       (D := ℓ.toDomainSeq) (hD := h𝒳.Ω_subset_chainOldΩ)
       (four_mul_lt_dinf_of_pi_side_le (ℓ := ℓ) hL hyY 𝔫.toBoundaryParams) hyW
     have h₁ := DomainSeq.sc_eq_of_mem_Ω_iff hΩ
-    exact hf₁.norm_gauge_sub_one_le_of_bc_eq hl₁.isFlowArgument.isFlowBase
+    exact H.flow₁.norm_gauge_sub_one_le_of_bc_eq H.link₁.isFlowArgument.isFlowBase
       (mem_sdiff.2 ⟨hy₁, hW hyZ⟩)
       (bc_outerSetting_eq_self (fun _ ↦ Iff.rfl) hyB hyZ
         (four_mul_lt_dinf_of_pi_side_le (ℓ := ℓ) hL hyY _)) h₁
@@ -441,70 +434,49 @@ theorem nearChainSource_le {ϑ₆ : ℝ} (hϑ₆ : 0 ≤ ϑ₆) (h : ∀ x ∈ (
 /-- **`lem:kept-anchors`(ii), the bound** (Core): `‖k₁(y)^{±1} - 1‖ ≤ K_a 𝔫₁(y)` with
 `K_a = 8c_gC`, at a point `y` of the determining set of the sequence of the label, outside the union
 `𝒵` of the components of `𝒳` and at an `ℓ^∞`-distance of at least `M a_n` from the complement of
-`Y₁`.  The transformation `k₁` and the maps `𝒜_i`, `E_i`, `υ_i`, `g_i` of the three links are those
-of the identity `thirdGauge_eq`; the fields `𝔶₃` and `𝔶₂` of `lem:collar-flow` at the first two
-links are the fields before the next one; and `𝔑 ≤ ϑ₆` with `c_gCϑ₆ ≤ 1/16`, on `Y₁ ∖ 𝒲₂` only. -/
-theorem anchorBound_thirdGauge (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
-    (hYc : Cubes.IsConn Y₂) (hY : Cubes.IsUnionOfComponents 𝒳 Y₂)
-    (hM₁ : 2 ≤ 𝔫.toBoundaryParams.M₁)
-    (hY₁₂ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₁) ⊆
-      (C.pi n ℓ.ord_le).unionSites Y₂)
-    (hY₂₃ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
-      (C.pi n ℓ.ord_le).unionSites Y₃)
-    (hδ : 0 ≤ ν.rate) (hCfl : 0 ≤ Cfl) (hCl : 0 ≤ Cl)
-    {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s t₁ : ℝ}
+`Y₁`.  The transformation `k₁` is that of the identity `thirdGauge_eq`, for the maps `M_i` of the
+two lemmata in the three settings, whose values at the data `J_i` form a chain of links; and
+`𝔑 ≤ ϑ₆` with `c_gCϑ₆ ≤ 1/16`, on `Y₁ ∖ 𝒲₂` only. -/
+theorem anchorBound_thirdGauge {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
     {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
-    {𝒜₁ 𝒜₂ 𝒜₃ : LinkArgument N C.toScales → Form1 N C.size}
-    {E₁ E₂ E₃ : LinkArgument N C.toScales → LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales}
-    {υ₁ υ₂ υ₃ : LinkArgument N C.toScales → Site C.size → GLN}
-    {g₁ g₂ g₃ : FlowArgument N C.toScales → Site C.size → GLN}
-    {B : FlowBase N C.toScales} {𝔄 H₃ y₁ : Form1 N C.size} {A : ℓ.ChainArguments N}
-    {v κ₁ k₂ k₃ : Site C.size → GLN} {χ : Finset (C.pi n ℓ.ord_le).Idx → Site C.size → ℝ}
+    {M₁ M₂ M₃ : LinkMaps N C.toScales G} {B : FlowBase N C.toScales} {𝔄 H₃ : Form1 N C.size}
+    {A : ℓ.ChainArguments N} {v κ₁ k₂ k₃ : Site C.size → GLN}
+    {χ : Finset (C.pi n ℓ.ord_le).Idx → Site C.size → ℝ}
     {kX : Finset (C.pi n ℓ.ord_le).Idx → Site C.size → GLN}
+    (H : h𝒳.IsLinkChain hL 𝔫 hr hG ν ϑcol ϑf ϑ Cl Cfl cg Cβ Y₁ Y₂ Y₃ Z (M₁.eval τ₁ s₁ J₁)
+      (M₂.eval τ₂ s₂ J₂) (M₃.eval τ₃ s₃ J₃))
     (hJ₃ : J₃ = ℓ.firstLinkArgument P 𝒳 𝔫 R s z B 𝔄 H₃)
-    (hl₃ : (𝔖₃).IsChainLink n ((C.pi n ℓ.ord_le).unionSites Y₃) hr hG ν ϑcol ϑf ϑ Cl U₃ Z₃ χ₃ τ₃ s₃
-      J₃ (𝒜₃ J₃) (E₃ J₃) (υ₃ J₃))
-    (hf₃ : (𝔖₃).IsCollarFlow hG ν Cfl cg Cβ U₃ Z₃ t₃ τ₃ ⟨J₃.toFlowBase, 𝒜₃ J₃, E₃ J₃⟩
-      J₂.fluctuation (g₃ ⟨J₃.toFlowBase, 𝒜₃ J₃, E₃ J₃⟩))
-    (hk₃ : k₃ = h𝒳.firstTransform hL 𝔫 R s Y₃ z 𝒜₃ E₃ υ₃ g₃ B 𝔄 H₃)
-    (harg₂ : (𝔖₂).IsLinkArgument n ((C.pi n ℓ.ord_le).unionSites Y₂) hG ν U₂ Z₂ τ₂ s₂ J₂)
-    (hl₂ : (𝔖₂).IsChainLink n ((C.pi n ℓ.ord_le).unionSites Y₂) hr hG ν ϑcol ϑf ϑ Cl U₂ Z₂ χ₂ τ₂ s₂
-      J₂ (𝒜₂ J₂) (E₂ J₂) (υ₂ J₂))
-    (hf₂ : (𝔖₂).IsCollarFlow hG ν Cfl cg Cβ U₂ Z₂ t₂ τ₂ ⟨J₂.toFlowBase, 𝒜₂ J₂, E₂ J₂⟩
-      J₁.fluctuation (g₂ ⟨J₂.toFlowBase, 𝒜₂ J₂, E₂ J₂⟩))
-    (hk₂ : k₂ = h𝒳.secondGauge hL 𝔫 Y₂ 𝒜₂ E₂ υ₂ g₂ J₂ (ℓ.secondPairTransform P 𝒳 𝔫 R s z v A k₃))
+    (hk₃ : k₃ = h𝒳.firstTransform hL 𝔫 R s Y₃ z M₃.move M₃.exponent M₃.factor M₃.gauge B 𝔄 H₃)
+    (hk₂ : k₂ = h𝒳.secondGauge hL 𝔫 Y₂ M₂.move M₂.exponent M₂.factor M₂.gauge J₂
+      (ℓ.secondPairTransform P 𝒳 𝔫 R s z v A k₃))
     (hχ : ∀ X ∈ 𝒳, ∀ x, χ X x ≠ 0 → ∃ z ∈ ℓ.stageCells P.toOperationParams X,
       dinf x z ≤ 2 * C.L ^ ℓ.toDomainSeq.toDomSeq.sc z)
-    (hl₁ : (𝔖₁).IsChainLink n ((C.pi n ℓ.ord_le).unionSites Y₁) hr hG ν ϑcol ϑf ϑ Cl U₁ Z₁ χ₁ τ₁ s₁
-      J₁ (𝒜₁ J₁) (E₁ J₁) (υ₁ J₁))
-    (hf₁ : (𝔖₁).IsCollarFlow hG ν Cfl cg Cβ U₁ Z₁ t₁ τ₁ ⟨J₁.toFlowBase, 𝒜₁ J₁, E₁ J₁⟩ y₁
-      (g₁ ⟨J₁.toFlowBase, 𝒜₁ J₁, E₁ J₁⟩))
     {ϑ₆ : ℝ} (hϑ₆ : 0 ≤ ϑ₆) (hsmall : cg * (chainSourceConst C.L ν.rate Cfl Cl * ϑ₆) ≤ 1 / 16)
-    (h𝔑 : ∀ x ∈ (𝔖₁).Y, 𝔑 x ≤ ϑ₆) {y : Site C.size} (hyB : y ∈ detB ℓ.toDomainSeq.toDomSeq)
-    (hyZ : y ∉ ℓ.treatedRegion 𝒳)
+    (h𝔑 : ∀ x ∈ (𝔖₁).Y,
+      chainSource h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z M₁.cutoff M₂.cutoff M₃.cutoff J₁ J₂ J₃ x ≤ ϑ₆)
+    {y : Site C.size} (hyB : y ∈ detB ℓ.toDomainSeq.toDomSeq) (hyZ : y ∉ ℓ.treatedRegion 𝒳)
     (hyY : ∀ z ∉ (C.pi n ℓ.ord_le).unionSites Y₁, (C.pi n ℓ.ord_le).side ≤ dinf y z) :
-    AnchorBound (h𝒳.thirdGauge hL 𝔫 Y₁ 𝒜₁ E₁ υ₁ g₁ J₁
+    AnchorBound (h𝒳.thirdGauge hL 𝔫 Y₁ M₁.move M₁.exponent M₁.factor M₁.gauge J₁
         (h𝒳.thirdTransform hL 𝔫.toBoundaryParams.eMc κ₁ v χ kX k₂) y)
       (8 * cg * chainSourceConst C.L ν.rate Cfl Cl *
-        h𝒳.nearChainSource hL 𝔫 ν Y₁ Y₂ Y₃ Z χ₁ χ₂ χ₃ J₁ J₂ J₃ y) := by
-  have hsub₁ := (C.pi n ℓ.ord_le).subset_enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₁)
-  have hsub₂ := (C.pi n ℓ.ord_le).subset_enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂)
-  obtain ⟨h₃, h₂, h₁⟩ := norm_linkGauge_sub_one_le (𝔫 := 𝔫) (Z := Z) h1 hn hYc hY hM₁ hY₁₂ hY₂₃ hδ
-    hCfl hCl (by rw [hJ₃]; rfl) hl₃ hf₃ harg₂ hl₂ hf₂ hl₁ hf₁ hyB hyZ hyY
+        h𝒳.nearChainSource hL 𝔫 ν Y₁ Y₂ Y₃ Z M₁.cutoff M₂.cutoff M₃.cutoff J₁ J₂ J₃ y) := by
+  have hC₀ := chainSourceConst_nonneg (C := C) (ν := ν) H.flowConst_nonneg H.linkConst_nonneg
+  obtain ⟨h₃, h₂, h₁⟩ := norm_linkGauge_sub_one_le H hyB hyZ hyY
   have hle := nearChainSource_le hϑ₆ h𝔑 y
-  have hC := mul_le_mul_of_nonneg_left hle (chainSourceConst_nonneg (C := C) (ν := ν) hCfl hCl)
+  have hC := mul_le_mul_of_nonneg_left hle hC₀
   have hε : cg * (chainSourceConst C.L ν.rate Cfl Cl *
-      h𝒳.nearChainSource hL 𝔫 ν Y₁ Y₂ Y₃ Z χ₁ χ₂ χ₃ J₁ J₂ J₃ y) ≤ 1 / 16 := by
+      h𝒳.nearChainSource hL 𝔫 ν Y₁ Y₂ Y₃ Z M₁.cutoff M₂.cutoff M₃.cutoff J₁ J₂ J₃ y) ≤ 1 / 16 := by
     rcases le_total 0 cg with hcg | hcg
     · exact (mul_le_mul_of_nonneg_left hC hcg).trans hsmall
-    · exact (mul_nonpos_of_nonpos_of_nonneg hcg (mul_nonneg
-        (chainSourceConst_nonneg (C := C) (ν := ν) hCfl hCl)
+    · exact (mul_nonpos_of_nonpos_of_nonneg hcg (mul_nonneg hC₀
         (RetainedSmallField.supOn_nonneg chainSource_nonneg))).trans (by norm_num)
   have hmain := AnchorBound.inv_mul_inv_mul_inv hε h₃ h₂ h₁
   rw [← mul_assoc, ← mul_assoc] at hmain
   subst hJ₃
-  rw [thirdGauge_eq (hsub₁.trans hY₁₂) (hsub₂.trans hY₂₃) hl₃ hk₃ hl₂ hk₂ hχ hl₁ hyB hyZ hyY]
-  exact hmain
+  have hk₁ := thirdGauge_eq (g₁ := M₁.gauge) (κ₁ := κ₁) (kX := kX) H.subset₁₂ H.subset₂₃ H.link₃
+    hk₃ H.link₂ hk₂ hχ H.link₁ hyB hyZ hyY
+  dsimp only [LinkMaps.eval] at hk₁
+  rwa [hk₁]
 
 end Label.AreSmallOld
 

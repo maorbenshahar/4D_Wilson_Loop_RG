@@ -230,6 +230,18 @@ theorem unitNorm_thirdField_le (hCfl : 0 ≤ Cfl)
   rw [mul_assoc]
   exact (hf₁.isFormBoundAt x hx).1.trans (mul_le_mul_of_nonneg_left (hs₁ x hx) hCfl)
 
+variable {Λ₁ Λ₂ Λ₃ : LinkObjects N C.toScales G}
+
+/-- The sum `𝔑` of the sources of the chain with the links `Λ₁`, `Λ₂`, `Λ₃`. -/
+local notation "𝔑ᶜ" => chainSource h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z (LinkObjects.cutoff Λ₁)
+  (LinkObjects.cutoff Λ₂) (LinkObjects.cutoff Λ₃) (LinkObjects.argument Λ₁)
+  (LinkObjects.argument Λ₂) (LinkObjects.argument Λ₃)
+
+/-- The supremum `𝔫₁` of the sources of the chain with the links `Λ₁`, `Λ₂`, `Λ₃`. -/
+local notation "𝔫ᶜ" => nearChainSource h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z (LinkObjects.cutoff Λ₁)
+  (LinkObjects.cutoff Λ₂) (LinkObjects.cutoff Λ₃) (LinkObjects.argument Λ₁)
+  (LinkObjects.argument Λ₂) (LinkObjects.argument Λ₃)
+
 /-- **The third configuration of a chain against its argument** (Core, `prop:chain-excess`,
 `eq:chain-excess`).  Let `𝐔 = e^{ia₀𝔄}W₀` be the argument (`J₃.before`), `W₁ = e^{ia₀𝔶₁}W₀` the
 third configuration, and `𝔡 = a₀⁻¹Ψ(a₀𝔶₁, -a₀𝔄)`.  Then at the sites `x` of `Y₁ ∖ 𝒲₂`, in the units
@@ -240,52 +252,38 @@ of the sequence of the label,
 * `‖W₁(∂p) - 𝐔(∂p)‖ ≤ C₂₉ 𝔫₁(x) (a₀/a(x))²` at the plaquettes `p` of `Y₁ ∖ 𝒲₂` with a corner at `x`,
   in the operator norm, which is at least the normalised Hilbert-Schmidt norm of the Core.
 
-The hypotheses on the links are those of `chain_source_le`, with the conclusions of
-`lem:collar-flow` for the third one; `𝔑 ≤ ϑ₆` on `Y₃`; the reference field has the constant `t`, and
-`hsmall` fixes `ϑ₆` and the constants of the base in terms of `L`, `N` and `C₂₉`.  The links have
-one base: `hW` says that the configuration `W₀` of the third is that of the first. -/
-theorem chain_excess (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
-    (hYc : Cubes.IsConn Y₂) (hY : Cubes.IsUnionOfComponents 𝒳 Y₂)
-    (hM₁ : 2 ≤ 𝔫.toBoundaryParams.M₁)
-    (hY₁₂ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₁) ⊆
-      (C.pi n ℓ.ord_le).unionSites Y₂)
-    (hY₂₃ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
-      (C.pi n ℓ.ord_le).unionSites Y₃)
-    (hδ : 0 ≤ ν.rate) (hCfl : 0 ≤ Cfl) (hCl : 0 ≤ Cl) (hJ₃ : J₃.inner = 0)
-    (hl₃ : (𝔖₃).IsChainLink n ((C.pi n ℓ.ord_le).unionSites Y₃) hr hG ν ϑcol ϑf ϑ Cl U₃ Z₃ χ₃ τ₃ s₃
-      J₃ 𝒜₃ E₃ υ₃)
-    (hf₃ : (𝔖₃).IsCollarFlow hG ν Cfl cg Cβ U₃ Z₃ t₃ τ₃ ⟨J₃.toFlowBase, 𝒜₃, E₃⟩ J₂.fluctuation g₃)
-    (harg₂ : (𝔖₂).IsLinkArgument n ((C.pi n ℓ.ord_le).unionSites Y₂) hG ν U₂ Z₂ τ₂ s₂ J₂)
-    (hl₂ : (𝔖₂).IsChainLink n ((C.pi n ℓ.ord_le).unionSites Y₂) hr hG ν ϑcol ϑf ϑ Cl U₂ Z₂ χ₂ τ₂ s₂
-      J₂ 𝒜₂ E₂ υ₂)
-    (hf₂ : (𝔖₂).IsCollarFlow hG ν Cfl cg Cβ U₂ Z₂ t₂ τ₂ ⟨J₂.toFlowBase, 𝒜₂, E₂⟩ J₁.fluctuation g₂)
-    (hl₁ : (𝔖₁).IsChainLink n ((C.pi n ℓ.ord_le).unionSites Y₁) hr hG ν ϑcol ϑf ϑ Cl U₁ Z₁ χ₁ τ₁ s₁
-      J₁ 𝒜₁ E₁ υ₁)
-    (hf₁ : (𝔖₁).IsCollarFlow hG ν Cfl cg Cβ U₁ Z₁ t₁ τ₁ ⟨J₁.toFlowBase, 𝒜₁, E₁⟩ y₁ g₁)
-    (hW : EqOnBondsIn (𝔖₁).X J₁.config J₃.config) {t ϑ₆ : ℝ} (ht : 0 ≤ t)
-    (hU : IsReferenceField 𝔖₁ hG t U₁)
-    (h𝔑 : ∀ y ∈ (C.pi n ℓ.ord_le).unionSites Y₃, 𝔑 y ≤ ϑ₆)
-    (hsmall : 10240 * Real.sqrt N * ((C.L : ℝ) ^ 2 * t + τ₁ +
+The three links form a chain over one base and one reference field with the constant `t`
+(`IsBasedLinkChain`), and `𝔑 ≤ ϑ₆` on `Y₃`; `hsmall` fixes `ϑ₆` and the constants of the base in
+terms of `L`, `N` and `C₂₉`. -/
+theorem chain_excess {t ϑ₆ : ℝ}
+    (H : h𝒳.IsBasedLinkChain hL 𝔫 hr hG ν ϑcol ϑf ϑ Cl Cfl cg Cβ Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃
+      t)
+    (h𝔑 : ∀ y ∈ (C.pi n ℓ.ord_le).unionSites Y₃, 𝔑ᶜ y ≤ ϑ₆)
+    (hsmall : 10240 * Real.sqrt N * ((C.L : ℝ) ^ 2 * t + Λ₁.baseConst +
       chainExcessConst C.L ν.rate Cfl Cl * ϑ₆) ≤ 1)
     {x : Site C.size} (hx : x ∈ (𝔖₁).Y) :
-    (∀ μ, expMul (C.spacing 0 : ℂ) y₁ J₁.config μ x =
-      expMul (C.spacing 0 : ℂ) (movedForm (C.spacing 0) y₁ (-J₃.fluctuation)) J₃.before μ x) ∧
-    unitNorm ((U₁).extend 1).toConfig (movedForm (C.spacing 0) y₁ (-J₃.fluctuation))
-      ((𝔖₁).D.spacingAt x) x ≤ chainExcessConst C.L ν.rate Cfl Cl * 𝔫₁ x ∧
+    (∀ μ, expMul (C.spacing 0 : ℂ) Λ₁.field Λ₁.argument.config μ x =
+      expMul (C.spacing 0 : ℂ) (movedForm (C.spacing 0) Λ₁.field (-Λ₃.argument.fluctuation))
+          Λ₃.argument.before μ x) ∧
+    unitNorm ((U₁).extend 1).toConfig (movedForm (C.spacing 0) Λ₁.field (-Λ₃.argument.fluctuation))
+      ((𝔖₁).D.spacingAt x) x ≤ chainExcessConst C.L ν.rate Cfl Cl * 𝔫ᶜ x ∧
     ∀ (z : Site C.size) (μ κ : Fin 4), μ ≠ κ → plaqCorners z μ κ ⊆ (𝔖₁).Y →
       x ∈ plaqCorners z μ κ →
-      ‖((plaq (expMul (C.spacing 0 : ℂ) y₁ J₁.config) μ κ z : GLN) : Mat) -
-        ((plaq J₃.before μ κ z : GLN) : Mat)‖ ≤
-        chainExcessConst C.L ν.rate Cfl Cl * 𝔫₁ x *
+      ‖((plaq (expMul (C.spacing 0 : ℂ) Λ₁.field Λ₁.argument.config) μ κ z : GLN) : Mat) -
+        ((plaq Λ₃.argument.before μ κ z : GLN) : Mat)‖ ≤
+        chainExcessConst C.L ν.rate Cfl Cl * 𝔫ᶜ x *
           (C.spacing 0 / (𝔖₁).D.spacingAt x) ^ 2 := by
+  have hδ := H.rate_nonneg
+  have hCfl := H.flowConst_nonneg
+  have hCl := H.linkConst_nonneg
+  have ht := H.const_nonneg
   have hsub₁ := (C.pi n ℓ.ord_le).subset_enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₁)
   have hsub₂ := (C.pi n ℓ.ord_le).subset_enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂)
-  have hY₁₃ := hY₁₂.trans (hsub₂.trans hY₂₃)
+  have hY₁₃ := H.enlarge₁_subset.trans (hsub₂.trans H.enlarge₂_subset)
   have h₀ := C.spacing_pos 0
   have hUG : IsGField G ((U₁).extend 1).toConfig := ((U₁).extend 1).isGField_toConfig
-  have hbase := hl₁.isFlowArgument.isFlowBase.isBaseRep
-  have hs₁ := (chain_source_le (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫) (Z := Z) (χ₁ := χ₁) h1 hn hYc hY hM₁
-    hY₁₂ hY₂₃ hδ hCfl hCl hJ₃ hl₃ hf₃ harg₂ hl₂ hf₂ hl₁).2.2
+  have hbase := H.link₁.isFlowArgument.isFlowBase.isBaseRep
+  have hs₁ := (chain_source_le H.toAreChainLinks).2.2
   -- the numbers
   have hC := chainSourceConst_nonneg (C := C) (ν := ν) hCfl hCl
   set K := Cfl * chainSourceConst C.L ν.rate Cfl Cl with hK
@@ -294,35 +292,38 @@ theorem chain_excess (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
   have hL₁ : (1 : ℝ) ≤ (C.L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast C.L_pos)
   have hN₁ : (1 : ℝ) ≤ Real.sqrt N := by
     rw [Real.one_le_sqrt]; exact_mod_cast Nat.one_le_iff_ne_zero.2 (NeZero.ne N)
-  have h𝔑₀ (z : Site C.size) : 0 ≤ 𝔑 z := chainSource_nonneg z
-  have h𝔑₆ {z : Site C.size} (hz : z ∈ (𝔖₁).Y) : 𝔑 z ≤ ϑ₆ :=
+  have h𝔑₀ (z : Site C.size) : 0 ≤ 𝔑ᶜ z := chainSource_nonneg z
+  have h𝔑₆ {z : Site C.size} (hz : z ∈ (𝔖₁).Y) : 𝔑ᶜ z ≤ ϑ₆ :=
     h𝔑 z (hY₁₃ (hsub₁ (mem_sdiff.1 hz).1))
   have hϑ₆ : 0 ≤ ϑ₆ := (h𝔑₀ x).trans (h𝔑₆ hx)
-  have hτ₁ : 0 ≤ τ₁ := (unitNorm_nonneg ((𝔖₁).D.spacingAt_pos x).le).trans (hbase.unitNorm_le x hx)
+  have hτ₁ : 0 ≤ Λ₁.baseConst := (unitNorm_nonneg ((𝔖₁).D.spacingAt_pos x).le).trans
+      (hbase.unitNorm_le x hx)
   have hKϑ : 20 * ((K + 1) * ϑ₆) ≤ chainExcessConst C.L ν.rate Cfl Cl * ϑ₆ := by
     rw [hKe]
     nlinarith [mul_nonneg (add_nonneg hK₀ zero_le_one) hϑ₆]
   have hKϑ₀ : ϑ₆ ≤ (K + 1) * ϑ₆ := by nlinarith
-  have hsum : 10240 * Real.sqrt N * ((C.L : ℝ) ^ 2 * t + τ₁ + 20 * ((K + 1) * ϑ₆)) ≤ 1 :=
+  have hsum : 10240 * Real.sqrt N * ((C.L : ℝ) ^ 2 * t + Λ₁.baseConst + 20 * ((K + 1) * ϑ₆)) ≤ 1 :=
     le_trans (by gcongr) hsmall
-  have hsum' : 10240 * ((C.L : ℝ) ^ 2 * t + τ₁ + 20 * ((K + 1) * ϑ₆)) ≤ 1 :=
-    le_trans (by nlinarith [show 0 ≤ (C.L : ℝ) ^ 2 * t + τ₁ + 20 * ((K + 1) * ϑ₆) by positivity])
+  have hsum' : 10240 * ((C.L : ℝ) ^ 2 * t + Λ₁.baseConst + 20 * ((K + 1) * ϑ₆)) ≤ 1 :=
+    le_trans (by
+      nlinarith [show 0 ≤ (C.L : ℝ) ^ 2 * t + Λ₁.baseConst + 20 * ((K + 1) * ϑ₆) by positivity])
       hsum
   have hLt : 0 ≤ (C.L : ℝ) ^ 2 * t := by positivity
   -- the two fields at a site of the domain
   have hyz {z : Site C.size} (hz : z ∈ (𝔖₁).Y) :
-      unitNorm ((U₁).extend 1).toConfig y₁ ((𝔖₁).D.spacingAt z) z ≤ K * 𝔑 z :=
-    unitNorm_thirdField_le (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫) (Z := Z) hCfl hs₁ hf₁ hz
+      unitNorm ((U₁).extend 1).toConfig Λ₁.field ((𝔖₁).D.spacingAt z) z ≤ K * 𝔑ᶜ z :=
+    unitNorm_thirdField_le (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫) (Z := Z) hCfl hs₁ H.flow₁ hz
   have hAz {z : Site C.size} (hz : z ∈ (𝔖₁).Y) :=
     unitNorm_fluctuation_le_chainSource (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫) (ν := ν) (Y₂ := Y₂) (Z := Z)
-      (χ₁ := χ₁) (χ₂ := χ₂) (χ₃ := χ₃) (J₁ := J₁) (J₂ := J₂) (J₃ := J₃) hY₁₃ hz
-  have hyz' {z : Site C.size} (hz : z ∈ (𝔖₁).Y) : K * 𝔑 z ≤ 1 / 1024 := by
+      (χ₁ := Λ₁.cutoff) (χ₂ := Λ₂.cutoff) (χ₃ := Λ₃.cutoff) (J₁ := Λ₁.argument) (J₂ := Λ₂.argument)
+          (J₃ := Λ₃.argument) hY₁₃ hz
+  have hyz' {z : Site C.size} (hz : z ∈ (𝔖₁).Y) : K * 𝔑ᶜ z ≤ 1 / 1024 := by
     have := mul_le_mul_of_nonneg_left (h𝔑₆ hz) hK₀
     linarith
-  have hAz' {z : Site C.size} (hz : z ∈ (𝔖₁).Y) : 𝔑 z ≤ 1 / 1024 := by linarith [h𝔑₆ hz]
+  have hAz' {z : Site C.size} (hz : z ∈ (𝔖₁).Y) : 𝔑ᶜ z ≤ 1 / 1024 := by linarith [h𝔑₆ hz]
   have hd {z : Site C.size} (hz : z ∈ (𝔖₁).Y) :
-      unitNorm ((U₁).extend 1).toConfig (movedForm (C.spacing 0) y₁ (-J₃.fluctuation))
-        ((𝔖₁).D.spacingAt z) z ≤ 2 * (K + 1) * 𝔑 z := by
+      unitNorm ((U₁).extend 1).toConfig (movedForm (C.spacing 0) Λ₁.field
+        (-Λ₃.argument.fluctuation)) ((𝔖₁).D.spacingAt z) z ≤ 2 * (K + 1) * 𝔑ᶜ z := by
     refine (unitNorm_movedForm_le hUG (C.spacing_monotone (Nat.zero_le _))
       (((hyz hz).trans (hyz' hz)).trans (by norm_num))
       (unitNorm_neg.trans_le (((hAz hz).trans (hAz' hz)).trans (by norm_num)))).trans ?_
@@ -336,14 +337,17 @@ theorem chain_excess (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
     ((mul_le_mul_of_nonneg_right (C.spacing_monotone (Nat.zero_le _)) (norm_nonneg _)).trans
       ((mul_norm_le_unitNorm ((𝔖₁).D.spacingAt_pos z).le μ).trans hc)).trans_lt (by norm_num)
   have hid {z : Site C.size} (hz : z ∈ (𝔖₁).Y) (μ : Fin 4) :
-      expMul (C.spacing 0 : ℂ) y₁ J₁.config μ z =
-        expMul (C.spacing 0 : ℂ) (movedForm (C.spacing 0) y₁ (-J₃.fluctuation)) J₃.before μ z := by
+      expMul (C.spacing 0 : ℂ) Λ₁.field Λ₁.argument.config μ z =
+        expMul (C.spacing 0 : ℂ) (movedForm (C.spacing 0) Λ₁.field (-Λ₃.argument.fluctuation))
+            Λ₃.argument.before μ z := by
     refine Eq.trans ?_ (expMul_eq_expMul_movedForm_neg (hsm ((hyz hz).trans (hyz' hz)) μ)
       (hsm ((hAz hz).trans (hAz' hz)) μ))
-    simp only [expMul, hW (μ, z) (mem_bondsIn.2 ⟨(𝔖₁).Y_subset_X hz, (𝔖₁).add_unit_mem_X hz μ⟩)]
+    simp only [expMul,
+      H.config_eq (μ, z) (mem_bondsIn.2 ⟨(𝔖₁).Y_subset_X hz, (𝔖₁).add_unit_mem_X hz μ⟩)]
   refine ⟨hid hx, ?_, fun z μ κ hμκ hzY hxz ↦ ?_⟩
   · have h := chainSource_le_nearChainSource (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫) (ν := ν) (Y₂ := Y₂)
-      (Y₃ := Y₃) (Z := Z) (χ₁ := χ₁) (χ₂ := χ₂) (χ₃ := χ₃) (J₁ := J₁) (J₂ := J₂) (J₃ := J₃) hx
+      (Y₃ := Y₃) (Z := Z) (χ₁ := Λ₁.cutoff) (χ₂ := Λ₂.cutoff) (χ₃ := Λ₃.cutoff) (J₁ := Λ₁.argument)
+          (J₂ := Λ₂.argument) (J₃ := Λ₃.argument) hx
       (by simp [d1_self] : d1 x x ≤ _)
     have h₀' := (h𝔑₀ x).trans h
     refine (hd hx).trans (le_trans (mul_le_mul_of_nonneg_left h (by positivity)) ?_)
@@ -353,16 +357,18 @@ theorem chain_excess (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
   · -- the plaquettes, in the unit of their first corner
     have hz : z ∈ (𝔖₁).Y := hzY (mem_plaqCorners_self z μ κ)
     have hR : 1 ≤ 27 * C.L ^ C.eM := Nat.mul_pos (by norm_num) (pow_pos C.L_pos _)
-    have hP := DomainSeq.plaqDev_extend_le_of_mem_plaqCorners (𝔖₁).D hG ht hU.mem_regularFields 1
+    have hP := DomainSeq.plaqDev_extend_le_of_mem_plaqCorners (𝔖₁).D hG ht
+        H.isReferenceField.mem_regularFields 1
       hR hμκ (hzY.trans (𝔖₁).Y_subset_X) (mem_plaqCorners_self z μ κ)
     -- the argument is a move of the reference field
     have hbA (σ : Fin 4) {w : Site C.size} (hw : w ∈ (𝔖₁).Y) :
-        J₃.before σ w = expMul (C.spacing 0 : ℂ)
-          (movedForm (C.spacing 0) J₃.fluctuation J₁.form) ((U₁).extend 1).toConfig σ w := by
+        Λ₃.argument.before σ w = expMul (C.spacing 0 : ℂ)
+          (movedForm (C.spacing 0) Λ₃.argument.fluctuation Λ₁.argument.form)
+              ((U₁).extend 1).toConfig σ w := by
       refine Eq.trans ?_ (hbase.expMul_eq_expMul_movedForm hw (by linarith)
         (((hAz hw).trans (hAz' hw)).trans (by norm_num)) σ).1
       simp only [LinkArgument.before, expMul,
-        hW (σ, w) (mem_bondsIn.2 ⟨(𝔖₁).Y_subset_X hw, (𝔖₁).add_unit_mem_X hw σ⟩)]
+        H.config_eq (σ, w) (mem_bondsIn.2 ⟨(𝔖₁).Y_subset_X hw, (𝔖₁).add_unit_mem_X hw σ⟩)]
     have hA' := (unitNorm_movedForm_le hUG (C.spacing_monotone (Nat.zero_le _))
       (((hAz hz).trans (hAz' hz)).trans (by norm_num))
       ((hbase.unitNorm_le z hz).trans (by linarith))).trans
@@ -372,15 +378,17 @@ theorem chain_excess (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
     have key := norm_plaq_expMul_expMul_sub_le hUG (C.spacing_monotone (Nat.zero_le _)) hA' (hd hz)
       hLt hP (by
         have := mul_nonneg (Real.sqrt_nonneg (N : ℝ))
-          (show 0 ≤ (C.L : ℝ) ^ 2 * t + τ₁ + 20 * ((K + 1) * ϑ₆) by positivity)
-        have h := mul_le_mul_of_nonneg_left (show (C.L : ℝ) ^ 2 * t + 10 * (2 * (ϑ₆ + τ₁)) ≤
-          20 * ((C.L : ℝ) ^ 2 * t + τ₁ + 20 * ((K + 1) * ϑ₆)) by linarith)
+          (show 0 ≤ (C.L : ℝ) ^ 2 * t + Λ₁.baseConst + 20 * ((K + 1) * ϑ₆) by positivity)
+        have h := mul_le_mul_of_nonneg_left (show
+          (C.L : ℝ) ^ 2 * t + 10 * (2 * (ϑ₆ + Λ₁.baseConst)) ≤
+          20 * ((C.L : ℝ) ^ 2 * t + Λ₁.baseConst + 20 * ((K + 1) * ϑ₆)) by linarith)
             (Real.sqrt_nonneg (N : ℝ))
         linarith) (by linarith [mul_le_mul_of_nonneg_left h𝔑z hK₀])
     have hcorner {σ : Fin 4} {w : Site C.size} (hw : w ∈ (𝔖₁).Y) :
-        expMul (C.spacing 0 : ℂ) y₁ J₁.config σ w =
-          expMul (C.spacing 0 : ℂ) (movedForm (C.spacing 0) y₁ (-J₃.fluctuation))
-            (expMul (C.spacing 0 : ℂ) (movedForm (C.spacing 0) J₃.fluctuation J₁.form)
+        expMul (C.spacing 0 : ℂ) Λ₁.field Λ₁.argument.config σ w =
+          expMul (C.spacing 0 : ℂ) (movedForm (C.spacing 0) Λ₁.field (-Λ₃.argument.fluctuation))
+            (expMul (C.spacing 0 : ℂ) (movedForm (C.spacing 0) Λ₃.argument.fluctuation
+                Λ₁.argument.form)
               ((U₁).extend 1).toConfig) σ w := by
       rw [hid hw, expMul, hbA σ hw]
       rfl
@@ -400,7 +408,7 @@ theorem chain_excess (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
       rw [mul_div_assoc', div_le_div_iff₀ ((𝔖₁).D.spacingAt_pos z) ((𝔖₁).D.spacingAt_pos x)]
       calc _ ≤ C.spacing 0 * (C.L * (𝔖₁).D.spacingAt z) := by gcongr
         _ = _ := by ring
-    have h𝔫 : 𝔑 z ≤ 𝔫₁ x := by
+    have h𝔫 : 𝔑ᶜ z ≤ 𝔫ᶜ x := by
       refine chainSource_le_nearChainSource hz (le_trans ?_
         (Nat.le_mul_of_pos_right 2 (pow_pos C.L_pos _)))
       have a₁ := WalkLocal.d1_add_unit_le z μ
@@ -414,8 +422,8 @@ theorem chain_excess (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
     have hq₀ : 0 ≤ C.spacing 0 / (𝔖₁).D.spacingAt z :=
       div_nonneg h₀.le ((𝔖₁).D.spacingAt_pos z).le
     have h𝔫₀ := (h𝔑₀ z).trans h𝔫
-    calc 10 * (2 * (K + 1) * 𝔑 z) * (C.spacing 0 / (𝔖₁).D.spacingAt z) ^ 2 ≤
-          10 * (2 * (K + 1) * 𝔫₁ x) * (C.L * (C.spacing 0 / (𝔖₁).D.spacingAt x)) ^ 2 := by
+    calc 10 * (2 * (K + 1) * 𝔑ᶜ z) * (C.spacing 0 / (𝔖₁).D.spacingAt z) ^ 2 ≤
+          10 * (2 * (K + 1) * 𝔫ᶜ x) * (C.L * (C.spacing 0 / (𝔖₁).D.spacingAt x)) ^ 2 := by
           gcongr
       _ = _ := by rw [hKe]; ring
 
