@@ -596,6 +596,9 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.IsSecondOutput.unitNorm_plus
   have _ := @Label.AreSmallOld.IsSecondOutput.weightedUnitNorm_third
   have _ := @Label.AreSmallOld.IsSecondOutput.thirdInner_plus
+  -- Core prop:third-configuration, the refinement rows and eq:third-configuration.
+  have _ := @Label.AreSmallOld.exists_third_link_sizes
+  have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_of_local_data
   trivial
 
 end CoreLean.WilsonLoop
