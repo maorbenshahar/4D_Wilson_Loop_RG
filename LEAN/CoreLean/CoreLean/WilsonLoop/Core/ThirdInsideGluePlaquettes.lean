@@ -42,7 +42,7 @@ theorem IsBoxHalfRegular.mem_regularFields {X : Finset (C.pi n ℓ.ord_le).Idx}
     {V : Data G C.toScales} (hV : ℓ.IsBoxHalfRegular P X 𝔫 V)
     (hM : ℓ.BoxHalfMinimal P X 𝔫 B₃) (hB : 0 ≤ B₃) :
     ℓ.boxHalfMinimiser P X 𝔫 V ∈ regularFields (ℓ.boxHalfSeq P X 𝔫)
-      (ℓ.oldNbhd X (P.oldOrder n) 3) 𝔫.cubeTest.hG (B₃ * P.aStar) := by
+      (ℓ.boxHalfSites P X) 𝔫.cubeTest.hG (B₃ * P.aStar) := by
   unfold BoxHalfMinimal at hM
   rw [boxHalfMinimiser, hM.measurableAxialMinimiser_eq]
   rcases le_total P.aStar 𝔫.cubeTest.a₁v with h | h
@@ -73,26 +73,30 @@ theorem AreSmallOld.hasThirdPlaquettes_glue
   have hcorner : plaqCorners y μ ν ⊆ ℓ.oldNbhd X (P.oldOrder n) 3 := by
     have near (z) (hz : z ∈ plaqCorners y μ ν) (hd : dinf y z ≤ 2) :=
       h𝒳.mem_oldNbhd_of_dinf_le X.2.1 (by norm_num) (by norm_num)
-        (mem_boxHalfInner.1 hx).1
-        (mem_inter.1 (thirdBoxInner_subset_thirdBox (mem_inter.1 (hp hz)).1)).2 (by omega)
+        (mem_inter.1 (mem_boxHalfInner.1 hx).1).1
+        (mem_inter.1 (mem_inter.1 (thirdBoxInner_subset_thirdBox
+          (mem_inter.1 (hp hz)).1)).1).2 (by omega)
     apply plaqCorners_subset_iff.2
     have h := plaqCorners_subset_iff.1 (Subset.rfl : plaqCorners y μ ν ⊆ _)
-    exact ⟨(mem_boxHalfInner.1 hx).1, near _ h.2.1 ((dinf_self_add_unit y μ).trans one_le_two),
+    exact ⟨(mem_inter.1 (mem_boxHalfInner.1 hx).1).1,
+      near _ h.2.1 ((dinf_self_add_unit y μ).trans one_le_two),
       near _ h.2.2.1 ((dinf_self_add_unit y ν).trans one_le_two),
       near _ h.2.2.2 ((dinf_triangle _ (y + unit _ μ) _).trans
         (add_le_add (dinf_self_add_unit y μ) (dinf_self_add_unit _ ν)))⟩
   obtain ⟨V, hV, heq⟩ := hF X
-  have hΩ : plaqCorners y μ ν ⊆ ℓ.oldNbhd X (P.oldOrder n) 3 ∩ (ℓ.boxHalfSeq P X 𝔫).Ω i := by
+  have hΩ : plaqCorners y μ ν ⊆ ℓ.boxHalfSites P X ∩ (ℓ.boxHalfSeq P X 𝔫).Ω i := by
     intro z hz
     obtain ⟨hzY, hzi⟩ := mem_inter.1 (hp hz)
+    have hzX : z ∈ ℓ.boxHalfSites P X := mem_inter.2
+      ⟨hcorner hz, (mem_inter.1 (thirdBoxInner_subset_thirdBox hzY)).2⟩
     have hin : z ∈ ℓ.boxHalfInner P.toOperationParams X := by
-      refine mem_boxHalfInner.2 ⟨hcorner hz, fun w hwX ↦ ?_⟩
+      refine mem_boxHalfInner.2 ⟨hzX, fun w hwX ↦ ?_⟩
       by_contra! hlt
-      have hwY : w ∈ ℓ.thirdBox P 𝒳 Y :=
+      have hwY : w ∈ ℓ.thirdBoxRegion P 𝒳 Y :=
         by_contra fun hn ↦ hlt.not_ge ((mem_filter.1 hzY).2 w hn)
       exact hwX (h𝒳.mem_oldNbhd_of_dinf_le X.2.1 (by norm_num) (by norm_num) (hcorner hz)
         (mem_inter.1 hwY).2 (by omega))
-    refine mem_inter.2 ⟨hcorner hz, ((ℓ.boxHalfSeq P X 𝔫).toDomSeq.mem_iff z i).2 ?_⟩
+    refine mem_inter.2 ⟨hzX, ((ℓ.boxHalfSeq P X 𝔫).toDomSeq.mem_iff z i).2 ?_⟩
     rw [(h𝒳 _ X.2.1).sc_boxHalfSeq_of_mem_boxHalfInner hL hin,
       (h𝒳 _ X.2.1).sc_truncate_of_mem_oldNbhd_three (hcorner hz)]
     exact (ℓ.toDomainSeq.toDomSeq.mem_iff z i).1 hzi
@@ -102,7 +106,7 @@ theorem AreSmallOld.hasThirdPlaquettes_glue
   rw [heq] at he
   rw [ThirdPairData.withInside, ← plaq_congr_of_bondsIn he hcorner]
   exact plaqDev_extend_le_of_mem_regularFields _ 𝔫.cubeTest.hG (mul_nonneg hB P.aStar_pos.le)
-    (hV.mem_regularFields (hM X) hB) 1 hi hΩ
+    (hV.mem_regularFields (hM X) hB) V.background hi hΩ
 
 end Label
 

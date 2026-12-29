@@ -78,8 +78,8 @@ theorem third_data_empty (hY : ℓ.IsConfigDomain 𝒳 Y₁) (h₀ : ℓ.compone
       (h𝒳.chainReducedRegion_subset_treatedBoxRegion hz))
   have hK : K₂ = ∅ := eq_empty_iff_forall_notMem.2 fun x hx ↦ hr (mem_inter.1 hx).1
     (h𝒳.chainNbhd_three_subset_chainReducedRegion
-      (mem_inter.1 (thirdBoxInner_subset_thirdBox
-        (thirdSurface_subset_thirdBoxInner h𝒳 hY.subset_of_nonempty_inter hx))).2)
+      (mem_inter.1 (mem_inter.1 (thirdBoxInner_subset_thirdBox
+        (thirdSurface_subset_thirdBoxInner h𝒳 hY.subset_of_nonempty_inter hx))).1).2)
   refine ⟨?_, ?_, ?_⟩
   · funext μ x
     have he : (μ, x) ∉ bondsIn K₂ := fun h ↦ notMem_empty x (hK ▸ (mem_bondsIn.1 h).1)

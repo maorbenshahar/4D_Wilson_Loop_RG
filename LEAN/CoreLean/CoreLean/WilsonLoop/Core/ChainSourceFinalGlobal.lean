@@ -136,7 +136,8 @@ private theorem row_le (ht : T.r' = chainThirdSize ℓ P 𝒳 Y₁ T.ς sₕ p.�
   obtain ⟨X, hX, h⟩ := hb
   have hi' : C.spacing i / C.spacing n ≤ C.L * qₗ x₀ := spacing_ratio_le_of_layer he.1
   have hh := (div_le_div_of_nonneg_right
-    (C.spacing_monotone (IsSmallOld.oldOrder_le_of_mem_boxBonds h)) (C.spacing_pos n).le).trans hi'
+    (C.spacing_monotone ((h𝒳 X hX).oldOrder_le_of_mem_boxBonds hL h))
+    (C.spacing_pos n).le).trans hi'
   split
   · exact D.third_le ht hk hs hh hd hu hδ ha
   · have hw := D.tail
