@@ -39,7 +39,8 @@ shared scales), and shows that the step and the operation keep it.
   `h` no component is small and old (a small and old component meets `Z_h`,
   `Label.IsSmallOld.inter_Z_nonempty`); `Label.smallOldComponents_eq_empty_of_not_isActive`.
 * `Label.SmallOldChoice.rLabel_eq_self`, `Label.operationIndex_of_eq_empty`: an operation which may
-  treat no component keeps the label and the index.
+  treat no component keeps the label and the index; for the terms of `𝐑ϱ`,
+  `Density.label_term_rCoreMeanOn_of_eq_empty`, `Density.rCoreMeanOnIndex_of_eq_empty`.
 * `Label.AgreeShifted.exists_stepTermIndex`: **Supplement `S-lem:matched-terms` for a step**: the
   choices of the step of run A at a shared scale are choices of the step of run B, through the
   lifts of the grids (`Core/StepLift.lean`).
@@ -319,9 +320,35 @@ theorem exists_label_term_rCoreMeanOn_eq_top {ϱ : Density C G n} {hn : n ≤ C.
     ∃ p, ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).label = Label.top C n hn :=
   ⟨⟨⟨t, hJ t⟩, fun _ ↦ 1, default⟩, label_term_rCoreMeanOn_of_eq_top D S hL 𝔫 s c 𝔱 ht _ _⟩
 
+section Empty
+
+variable {ϱ : Density C G n} {P : ROperationParams} {F : ∀ i, (ϱ.term i).ComponentForm}
+  {J : Set ϱ.Index} {D : ∀ i : J, (F i).ROperationData P} {S : ϱ.ComponentSets} {hL : 28 ≤ C.L}
+  {𝔫 : StageNumbers C G} {s : ℝ} {c : DensityConstants C G} {𝔱 : TransportRule G C.toScales}
+  {i : ϱ.Index}
+
+/-- **An operation which may treat no component of a term keeps its label**
+(`Label.SmallOldChoice.rLabel_eq_self`), whatever the orientations and the choices. -/
+theorem label_term_rCoreMeanOn_of_eq_empty (hS : S i = ∅) (hi : i ∈ J)
+    (p : (ϱ.term i).label.Orientations (S i) ×
+      (ϱ.term i).label.SmallOldChoice P.toOperationParams (S i)) :
+    ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term ⟨⟨i, hi⟩, p⟩).label = (ϱ.term i).label := by
+  rw [HistoryIndexing.label_term_rCoreMeanOn, Label.SmallOldChoice.rLabel_eq_self hS]
+
+/-- **An operation which may treat no component of a term keeps its index**
+(`Label.operationIndex_of_eq_empty`), whatever the orientations and the choices. -/
+theorem rCoreMeanOnIndex_of_eq_empty {hn : n ≤ C.k} {A : Type} {a₀ : A} {m : OperationMarks A a₀}
+    {𝔥 : ϱ.Index → C.HistorySlot n hn → A} (hS : S i = ∅) (hi : i ∈ J)
+    (p : (ϱ.term i).label.Orientations (S i) ×
+      (ϱ.term i).label.SmallOldChoice P.toOperationParams (S i)) :
+    rCoreMeanOnIndex D S hL 𝔫 s c 𝔱 m 𝔥 ⟨⟨i, hi⟩, p⟩ = 𝔥 i :=
+  Label.operationIndex_of_eq_empty m (𝔥 i) hS p
+
+end Empty
+
 /-- **Matched terms stay matched under operations which may treat no component of them**: the
-operations keep their labels and their marks (`Label.SmallOldChoice.rLabel_eq_self`,
-`Label.operationIndex_of_eq_empty`), whatever the orientations and the choices. -/
+operations keep their labels and their marks (`label_term_rCoreMeanOn_of_eq_empty`,
+`rCoreMeanOnIndex_of_eq_empty`), whatever the orientations and the choices. -/
 theorem AreMatched.rCoreMeanOn_of_eq_empty {ϱ : Density C G n} {ϱ' : Density C' G (n + 1)}
     {hn : n ≤ C.k} {hn' : n + 1 ≤ C'.k} {𝔥 : ϱ.TermMarks hn} {𝔥' : ϱ'.TermMarks hn'}
     {i : ϱ.Index} {i' : ϱ'.Index} (hm : AreMatched 𝔥 𝔥' i i') {P P' : ROperationParams}
@@ -339,15 +366,13 @@ theorem AreMatched.rCoreMeanOn_of_eq_empty {ϱ : Density C G n} {ϱ' : Density C
     AreMatched (rCoreMeanOnIndex D S hL 𝔫 s c 𝔱 .historyMark 𝔥)
       (rCoreMeanOnIndex D' S' hL' 𝔫' s' c' 𝔱' .historyMark 𝔥') ⟨⟨i, hi⟩, p⟩ ⟨⟨i', hi'⟩, p'⟩ where
   agreeShifted := by
-    rw [HistoryIndexing.label_term_rCoreMeanOn, HistoryIndexing.label_term_rCoreMeanOn,
-      Label.SmallOldChoice.rLabel_eq_self hS, Label.SmallOldChoice.rLabel_eq_self hS']
+    rw [label_term_rCoreMeanOn_of_eq_empty hS, label_term_rCoreMeanOn_of_eq_empty hS']
     exact hm.agreeShifted
   Z_one := by
-    rw [HistoryIndexing.label_term_rCoreMeanOn, Label.SmallOldChoice.rLabel_eq_self hS']
+    rw [label_term_rCoreMeanOn_of_eq_empty hS']
     exact hm.Z_one
   marks := by
-    simp only [rCoreMeanOnIndex]
-    rw [Label.operationIndex_of_eq_empty _ _ hS, Label.operationIndex_of_eq_empty _ _ hS']
+    rw [rCoreMeanOnIndex_of_eq_empty hS, rCoreMeanOnIndex_of_eq_empty hS']
     exact hm.marks
 
 omit [CompactSpace G.carrier] [NeZero N] in

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ReplayedTerms
 public import CoreLean.WilsonLoop.Core.TwinTerms
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 
@@ -14,10 +15,16 @@ run A with a term of run B.  This file matches every term of run B whose extra s
 a term of run A (`TubeSetting.IsShift.exists_areMatched_of_succ`), by the induction over the orders
 read backwards (`Core/TwinTerms.lean`).
 
-It also states the step from the labels of run B to its terms which the second half of [WL]
-`lem:matched-decomposition` needs (`TubeSetting.exists_isTrivialAtFirstStep_of_mem_labels`,
-`sorry`): a label without large fields at the extra step, with no relic region of a scale at which
-the operation is of an old order `≤ 1`, is the label of a term whose extra step is trivial.
+It also reduces the step from the labels of run B to its terms which the second half of [WL]
+`lem:matched-decomposition` needs (`TubeSetting.exists_isTrivialAtFirstStep_of_mem_labels`: a
+label without large fields at the extra step, with no relic region of a scale at which the
+operation is of an old order `≤ 1`, is the label of a term whose extra step is trivial) to the
+terms on which an operation of the old order `1` has acted
+(`TubeSetting.exists_isTrivialAtFirstStep_of_not_plainOn`, `sorry`).  A term on which no such
+operation has acted is replayed from the scale `2` on by a term whose first step is trivial
+(`TubeSetting.exists_replaysFrom_historyDensity`, `Core/ReplayedTerms.lean`); that rests only on the
+older `TubeSetting.exists_isStageChainRoom_historyDensity` (`sorry`, `Proof/OperationData.lean`),
+through `TubeSetting.hasROperationData_historyDensity`.
 
 ## Main statements
 
@@ -26,8 +33,15 @@ the operation is of an old order `≤ 1`, is the label of a term whose extra ste
 * `ParameterConstants.TubeSetting.IsShift.exists_areMatched_of_succ`: **Supplement
   `S-lem:matched-terms`, from run B to run A**: every term of `ϱ^B_{n+1}` whose extra step is
   trivial is matched with a term of `ϱ^A_n`.
+* `ParameterConstants.TubeSetting.exists_replaysFrom_historyDensity`: the terms of a run on which
+  no operation of an old order `h < e` has acted are replayed from the scale `e` on by terms with
+  trivial choices below `e`.
+* `ParameterConstants.TubeSetting.exists_isTrivialAtFirstStep_of_plainOn`,
+  `ParameterConstants.TubeSetting.exists_isTrivialAtFirstStep_of_not_plainOn` (`sorry`): the
+  terms without and with a mark of an operation of the old order `1`.
 * `ParameterConstants.TubeSetting.exists_isTrivialAtFirstStep_of_mem_labels`: **[WL]
-  `lem:matched-decomposition`, last sentence, for the labels of one run** (`sorry`).
+  `lem:matched-decomposition`, last sentence, for the labels of one run**, reduced to
+  `exists_isTrivialAtFirstStep_of_not_plainOn`.
 
 ## Implementation notes
 
@@ -116,6 +130,96 @@ theorem IsShift.exists_areMatched_of_succ [ConnectedSpace G.carrier] (h : S.IsSh
       (S.hasROperationData_historyDensity 𝔇 β x hR hop hx hreg hn
         fun j hj ↦ hnum j (by omega)) _ _ _ _ _ _ _ _ _ _ t' ht'
 
+/-- **The terms of a run are replayed from the scale `e` on** (`Density.ReplaysFrom`) by terms
+whose choices below `e` are trivial, as long as no operation of an old order `h < e` has acted on
+them (`Density.OperationMarks.PlainOn`): for a tube setting with run data under which the run
+drops no term in the operations, every term of `ϱ_n` whose marks carry no mark of an operation of
+an old order below `e` has a term of `ϱ_n` which has no large fields and trivial marks below `e` and
+the same label and marks from `e` on.
+
+By induction over the orders, with the step (`Density.exists_replaysFrom_stepOpt`: below `e` the
+trivial index, at `e` the region of large fields of the term born at the step `e`, above `e` the
+index with the same sets) and the operation (`Density.exists_replaysFrom_rCoreMeanOn`). -/
+theorem exists_replaysFrom_historyDensity [ConnectedSpace G.carrier] (e : ℕ) (hR : S.IsRunData 𝔇)
+    (hop : S.IsOperationNumbers 𝔇) (hreg : S.HasRegularHistories 𝔇) (β : ℕ → (ℕ → ℝ) → ℝ)
+    {x : ℕ → ℝ} (hx : S.tube.IsHistory S.K S.k x) :
+    ∀ {n : ℕ} (hn : n ≤ S.k), (∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) →
+      ∀ t, Density.OperationMarks.historyMark.PlainOn {j | (𝔇.op j).oldOrder j < e}
+        (S.historyMarks 𝔇 β x n hn t) →
+        ∃ t', Density.ReplaysFrom e (S.historyMarks 𝔇 β x n hn) t' t
+  | 0, _, _, t, _ => ⟨t, Density.replaysFrom_self_of_ord_eq_zero _ t⟩
+  | n + 1, hn, hnum, t, ht => by
+    have ih := exists_replaysFrom_historyDensity e hR hop hreg β hx (Nat.le_of_succ_le hn)
+      fun j hj ↦ hnum j (by omega)
+    exact Density.exists_replaysFrom_rCoreMeanOn
+      (fun i hi ↦ Density.exists_replaysFrom_stepOpt ih _ _ i hi)
+      (Density.plainAt_stepOptIndex Density.StepMarks.historyMark_mem_plain _) (fun _ h ↦ h)
+      (𝔇.nextData _ hn _ _)
+      (S.hasROperationData_historyDensity 𝔇 β x hR hop hx hreg hn fun j hj ↦ hnum j (by omega))
+      _ _ _ _ _ t ht
+
+/-- **The term of `ϱ_{n+1}` whose first step is trivial, for a term on which no operation of the old
+order `1` has acted**: the term which replays it from the scale `2` on
+(`exists_replaysFrom_historyDensity`) has the same label if the term has no large fields at the
+scale `1` (`Label.AgreeFrom.eq_of_Z_eq_empty`). -/
+theorem exists_isTrivialAtFirstStep_of_plainOn [ConnectedSpace G.carrier] (hR : S.IsRunData 𝔇)
+    (hop : S.IsOperationNumbers 𝔇) (hreg : S.HasRegularHistories 𝔇) (β : ℕ → (ℕ → ℝ) → ℝ)
+    {x : ℕ → ℝ} (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n + 1 ≤ S.k)
+    (hnum : ∀ j < n + 1, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+    {t : (S.historyDensity 𝔇 β x (n + 1) hn).Index}
+    (ht : Density.OperationMarks.historyMark.PlainOn {j | (𝔇.op j).oldOrder j < 2}
+      (S.historyMarks 𝔇 β x (n + 1) hn t))
+    (hZ : ((S.historyDensity 𝔇 β x (n + 1) hn).term t).label.Z 1 = ∅) :
+    ∃ t', ((S.historyDensity 𝔇 β x (n + 1) hn).term t').label =
+        ((S.historyDensity 𝔇 β x (n + 1) hn).term t).label ∧
+      CubeSystem.IsTrivialAtFirstStep .trivial (S.historyMarks 𝔇 β x (n + 1) hn t') := by
+  obtain ⟨t', ht'⟩ := exists_replaysFrom_historyDensity 2 hR hop hreg β hx hn hnum t ht
+  exact ⟨t', ht'.agreeFrom.eq_of_Z_eq_empty le_rfl hZ (ht'.Z_eq_empty 1 one_lt_two (by omega)),
+    CubeSystem.isTrivialBelow_two_iff.1 ht'.isTrivialBelow⟩
+
+/-- **[WL] `lem:matched-decomposition`, last sentence, for the terms on which an operation of the
+old order `1` has acted** (`sorry`): the case of `exists_isTrivialAtFirstStep_of_mem_labels` which
+`exists_isTrivialAtFirstStep_of_plainOn` leaves, a term whose marks carry the mark of an
+operation of an old order `h ≤ 1` (MathePhysics/4D_Wilson_Loop_RG#81).
+
+Such an operation, at an order `m`, found a component `X` of the old order `1` which it could
+treat, and marked the slots of its order in `X` with its answers (Core `lem:operation-gluing`): it
+left `X`, or treated it in the first or in the second class.  The argument of [WL] (see
+`exists_isTrivialAtFirstStep_of_mem_labels`) replaces the term by one in which `X` is never formed
+(first class at `m`), or in which `X` is born at the step `h_X` of its later treatment and is
+treated there as in the term (second class at `m`, whose relic `hrel` makes a later treatment
+absorb; or `X` left at `m` and treated at an order `m' > m`), with `h_X ≥ 2` the old order of that
+treatment
+(`Label.newRegions_subset_of_Zp_eq_empty`, `Label.StepTermIndex.transfer`); it replays the term
+elsewhere.  One point is not settled: the replay outside `X` needs the locality of the steps (the
+cascade of `def:step-regions` and its `fill`) and of the freeness (v) of `def:treated-components`
+over several components.  The marks which the operation has written in `X` stay in the index, and a
+later operation of an old order `h' < h_X` reads them in its condition (iv); this reduces to the
+first point, since the old orders do not decrease along the run
+(`TubeSetting.IsRunData.oldOrder_mono`): marks of the first class are not remaining, and where the
+remaining marks block an operation in the term, the condition (iii) blocks it in the replaying
+term. -/
+theorem exists_isTrivialAtFirstStep_of_not_plainOn [ConnectedSpace G.carrier]
+    (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇) (hreg : S.HasRegularHistories 𝔇)
+    (β : ℕ → (ℕ → ℝ) → ℝ) {x : ℕ → ℝ} (hx : S.tube.IsHistory S.K S.k x) {n : ℕ}
+    (hn : n + 1 ≤ S.k) (hnum : ∀ j < n + 1, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+    {t : (S.historyDensity 𝔇 β x (n + 1) hn).Index}
+    (ht : ¬Density.OperationMarks.historyMark.PlainOn {j | (𝔇.op j).oldOrder j < 2}
+      (S.historyMarks 𝔇 β x (n + 1) hn t))
+    (hZ : ((S.historyDensity 𝔇 β x (n + 1) hn).term t).label.Z 1 = ∅)
+    (hrel : ∀ r ∈ ((S.historyDensity 𝔇 β x (n + 1) hn).term t).label.relics,
+      2 ≤ (𝔇.op r.1).oldOrder r.1) :
+    ((S.historyDensity 𝔇 β x (n + 1) hn).term t).label.NoLargeFields ∨
+      ∃ t', ((S.historyDensity 𝔇 β x (n + 1) hn).term t').label =
+          ((S.historyDensity 𝔇 β x (n + 1) hn).term t).label ∧
+        CubeSystem.IsTrivialAtFirstStep .trivial (S.historyMarks 𝔇 β x (n + 1) hn t') := by
+  -- The planned tools: the birth of `X` at the step `h_X`, the index of that step with the sets of
+  -- the term, and the monotonicity of the old orders.
+  have _ := @Label.newRegions_subset_of_Zp_eq_empty
+  have _ := @Label.StepTermIndex.transfer
+  have _ := @IsRunData.oldOrder_mono
+  sorry
+
 /-- **[WL] `lem:matched-decomposition`, last sentence, for the labels of one run** (corrected;
 MathePhysics/4D_Wilson_Loop_RG#81): for a tube setting with run data under which the run has the
 step data of the construction at every step and drops no term in the operations, every label of the
@@ -145,11 +249,13 @@ treatment and the old order `h_m` of the operation at `m`:
   which `D₃`, `Ω(𝖯, 𝖰)`, the inner cubes and the cascade depend) reproduces it; `h_m ≥ 2` makes
   this step other than the first.
 
-`sorry`: the twin terms are to be constructed.  The comparison of the freeness at different orders
-uses that the grids `𝗋_j` only get coarser with `j` (`CubeSystem.r_side_dvd_r_of_le`).  One point
-of the argument is not verified: the locality of the steps and of the operations over several
-components (Core `def:step-regions`, `def:treated-components`(v)), with, in the second class, the
-step `h_m` with the same set `D₂`. -/
+A term on which no operation of the old order `1` has acted is replayed from the scale `2` on by a
+term whose first step is trivial (`exists_isTrivialAtFirstStep_of_plainOn`), whatever the
+treatments of the old orders `h ≥ 2`: the operations read the label and the marks at the scales
+`j ≥ h` only, and the region of large fields of the scale `2` is born at the step `2`
+(`Label.newRegions_subset_of_Zp_eq_empty`).
+The terms on which such an operation has acted, where the first class and the relics of the old
+order `1` enter, are `exists_isTrivialAtFirstStep_of_not_plainOn` (`sorry`). -/
 theorem exists_isTrivialAtFirstStep_of_mem_labels [ConnectedSpace G.carrier] (hR : S.IsRunData 𝔇)
     (hop : S.IsOperationNumbers 𝔇) (hreg : S.HasRegularHistories 𝔇) (β : ℕ → (ℕ → ℝ) → ℝ)
     {x : ℕ → ℝ} (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n + 1 ≤ S.k)
@@ -158,7 +264,12 @@ theorem exists_isTrivialAtFirstStep_of_mem_labels [ConnectedSpace G.carrier] (hR
     (hZ : ℓ.Z 1 = ∅) (hrel : ∀ r ∈ ℓ.relics, 2 ≤ (𝔇.op r.1).oldOrder r.1) :
     ℓ.NoLargeFields ∨ ∃ t, ((S.historyDensity 𝔇 β x (n + 1) hn).term t).label = ℓ ∧
       CubeSystem.IsTrivialAtFirstStep .trivial (S.historyMarks 𝔇 β x (n + 1) hn t) := by
-  sorry
+  rcases hℓ with hℓ | ⟨t, rfl⟩
+  · exact .inl hℓ
+  by_cases ht : Density.OperationMarks.historyMark.PlainOn {j | (𝔇.op j).oldOrder j < 2}
+    (S.historyMarks 𝔇 β x (n + 1) hn t)
+  · exact .inr (exists_isTrivialAtFirstStep_of_plainOn hR hop hreg β hx hn hnum ht hZ)
+  · exact exists_isTrivialAtFirstStep_of_not_plainOn hR hop hreg β hx hn hnum ht hZ hrel
 
 end TubeSetting
 
