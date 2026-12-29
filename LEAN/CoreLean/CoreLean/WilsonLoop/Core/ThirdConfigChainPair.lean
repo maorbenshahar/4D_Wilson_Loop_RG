@@ -14,8 +14,8 @@ public import CoreLean.WilsonLoop.Core.ChainBaseRunsPairs
 * `HasThirdAtPair.restriction` restricts the actual third configuration
   off the hole, at the logarithm bound of the run.
 * `HasThirdAtEvaluationPairs.third_link` chooses the three base gauges.
-* `HasThirdAtPair.thirdPairInputs` supplies the pair inputs when the
-  boundary and interior forms agree.
+* `HasThirdAtPair.thirdPairInputs` combines the boundary arguments with the
+  independent interior fields of `prop:third-inside`.
 
 ## Implementation notes
 
@@ -212,6 +212,7 @@ theorem HasThirdAtEvaluationPairs.third_link
 variable {h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)}
   {M : LinkMaps N C.toScales G} {g₁ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
   {D : ThirdPairData N C.toScales} {cr : Config N C.size}
+  {Hinner Hreal : Form1 N C.size}
   {β sh δn εI qE ωh κ ϑ₅ Hmax m₂ σ₂ ϑ₂ : ℝ}
 
 local notation "fl" => ThirdExistsNumbers.flowConst 𝒬
@@ -262,9 +263,8 @@ local notation "radius" => Exists.choose
   (IsThirdRowComparison.exists_stage_average hr₁ hG₁ (Scales.L (CubeSystem.toScales C)))
 
 /-- Assemble the inputs of `third_configuration_inputs` at a nonempty
-pair of `lem:third-exists`. The existing `ThirdPairInputs` uses the two
-boundary forms also in `prop:third-inside`, so this application is
-restricted to the case where the inside equations hold for those forms.
+pair of `lem:third-exists`. The boundary fields `H₁`, `H₂` of `def:chain-fields`
+are independent of `Hinner`, `Hreal` in `eq:third-inside`.
 The source and smallness hypotheses are (a), (c) and `eq:third-smallness`.
 The two membership tests on the enlarged set are separate from the test
 on the boundary layer in `eq:third-exists`. -/
@@ -291,7 +291,7 @@ theorem HasThirdAtPair.thirdPairInputs
     (hB₈ : 0 ≤ B₈) (hε : 0 ≤ ε) (hC : Real.exp (8 * C.L * ν.rate) ≤ fl)
     (hcβ : 0 ≤ Cβ β) (hg : 0 ≤ cg) (hgcol : cg * ϑcol ≤ 1 / 4)
     (hfl : fl * ϑcol ≤ min 1 (radius / 2))
-    (hI : ℓ.IsThirdPairInside P 𝒳 Y₁ G β εI cr H₁ H₂ D) (hD : D.third = c₁)
+    (hI : ℓ.IsThirdPairInside P 𝒳 Y₁ G β εI cr Hinner Hreal D) (hD : D.third = c₁)
     (hsh : ∀ x ∈ (𝔖₁).Y, x ∈ siteNbhd hole (10 * C.L ^ mc * C.L ^ hₛ) → S₂ x ≤ sh)
     (hω : 0 ≤ ωh) (hδn : 0 ≤ δn) (hsh₀ : 0 ≤ sh) (heps : εI ≤ κ * r₀)
     (hm₂ : 0 ≤ m₂) (hq : 0 ≤ qE) (hH₀ : 0 ≤ Hmax)
@@ -316,6 +316,7 @@ theorem HasThirdAtPair.thirdPairInputs
       («ϑf» := ϑf) («ϑ» := ϑ) (t := t) (τ₀ := τ₀) (ς := ς) (β := β) («Cβ» := Cβ)
       (Zr := Zr) (Wp := ℓ.supportPlus) (B := B) (A := A) (h₀ := h₀) (θ := θ)
       (χ₂ := M₂.cutoff) (𝔄 := 𝔄) (A₀ := A₀) («y₃» := y₃) («𝒜» := 𝒜)
+      (Hinner := Hinner) (Hreal := Hreal)
       (H₁ := H₁) (H₂ := H₂) (v := v) («k₃» := k₃) (h := h₂) (υ := M₂.factor J₂)
       (g₂ := M₂.gauge F₂) («k₂» := k₂) (E := E₂) (D := D) (cr := cr) (ε := εI) (g₀ := g₂)
       (R := R) (s := s₀) (z := 𝒵.box) (sh := sh) («ϑbox» := ϑbox) (δn := δn) (qE := qE)

@@ -152,7 +152,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
   {Zr : MinimiserCentre G C.toScales} {Wp : Finset (Site C.size)}
   {B : FlowBase N C.toScales} {A : ℓ.ChainArguments N}
   {h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)}
-  {θ χ₂ : Site C.size → ℝ} {𝔄 A₀ y₃ 𝒜 y₂ H₁ H₂ : Form1 N C.size}
+  {θ χ₂ : Site C.size → ℝ} {𝔄 A₀ y₃ 𝒜 y₂ Hinner Hreal : Form1 N C.size}
   {u₀ v k₃ h υ g₂ k₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
   {E : LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales}
   {D : ThirdPairData N C.toScales} {cr : Config N C.size} {ε : ℝ}
@@ -199,7 +199,7 @@ variable {sh : ℝ}
 local notation "K₂" => Label.thirdSurface ℓ P 𝒳 Y₁
 local notation "d₂" => movedForm (C.spacing 0) y₂ (-𝒜)
 local notation "a₂" => secondForm ℓ P 𝒳 Y₂ v y₃ (FlowBase.form B) A₀
-local notation "F₁" => ThirdPairData.surfaceFields D H₁ H₂ a₂ θ v
+local notation "F₁" => ThirdPairData.surfaceFields D Hinner Hreal a₂ θ v
 local notation "inner₁" => thirdInner (ℓ := ℓ) (P := P) (𝒳 := 𝒳) 𝔫 F₁ K₂ d₂ χ aX
 local notation "S₂" => LocalisedSetting.linkSource 𝔖₂ (FlowNumbers.rate ν) β V₂ 𝒜 E
 local notation "W₂" => expMul (C.spacing 0 : ℂ) y₂ (FlowBase.config B)
@@ -260,7 +260,7 @@ local notation "strip" => Label.chainStrip ℓ (ROperationParams.toOperationPara
 variable {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
   {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
   {U : Config N C.size}
-  {H₃ : Form1 N C.size}
+  {H₁ H₂ H₃ : Form1 N C.size}
   {Z₃ : MinimiserCentre G C.toScales}
   {K₁ ς₃ : ℝ}
   {r : ℝ}
@@ -283,8 +283,9 @@ variable {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
 /-- Inputs on the pair in `prop:third-configuration`. The domain and
 argument are from `lem:third-exists`, the boxes, reference and first and
 second configurations from `prop:first-configuration` and
-`prop:second-configuration`. The inside and its bound are from
-`prop:third-inside`. The majorants of the second source, boundary
+`prop:second-configuration`. The complex and real interior forms `Hinner`,
+`Hreal` of `eq:third-inside` are independent of the boundary arguments
+`H₁`, `H₂`. Their bounds come from `prop:third-inside`. The majorants of the second source, boundary
 and second field enter (a), (c) and `eq:third-smallness`. The boundary
 form is also small on the collar of `Y₁`, as `lem:chain-link` needs
 (`HasMoveSources.isSmallLinkArgument_third`).
@@ -307,7 +308,7 @@ structure ThirdPairInputs : Prop where
   hCl : 0 ≤ Cl
   he : 0 ≤ e
   hχ₂ : (𝔖₂).IsBoundaryCutoff 𝔫.toBoundaryParams.M₁ n D₂ χ₂
-  hI : ℓ.IsThirdPairInside P 𝒳 Y₁ G β ε cr H₁ H₂ D
+  hI : ℓ.IsThirdPairInside P 𝒳 Y₁ G β ε cr Hinner Hreal D
   hD : D.third = c₁
   hsh : ∀ x ∈ (𝔖₁).Y, x ∈ siteNbhd hole (10 * C.L ^ mc * C.L ^ hₛ) → S₂ x ≤ sh
   h₂in : h𝒳.IsSecondArgument hL 𝔫 R s ν Y₃ Y₂ z Zr Z t τ₀ tΛ ϑbox e₃ ς B g₀ 𝔄 A k₃
@@ -416,6 +417,7 @@ theorem IsSecondOutput.third_configuration_inputs (H₂out : output₂)
      (Cfl := Cfl) (Cl := Cl) (cg := cg) (e := e) (C₂₈ := C₂₈) (ϑcol := ϑcol) (ϑf := ϑf)
      (ϑ := ϑ) (t := t) (τ₀ := τ₀) (ς := ς) (β := β) (Cβ := Cβ) (Zr := Zr) (Wp := Wp) (B := B)
      (A := A) (h₀ := h₀) (θ := θ) (χ₂ := χ₂) (𝔄 := 𝔄) (A₀ := A₀) (y₃ := y₃) (𝒜 := 𝒜)
+     (Hinner := Hinner) (Hreal := Hreal)
      (H₁ := H₁) (H₂ := H₂) (v := v) (k₃ := k₃) (h := h) (υ := υ) (g₂ := g₂) (k₂ := k₂)
      (E := E) (D := D) (cr := cr) (ε := ε) (g₀ := g₀) (R := R) (s := s) (z := z) (sh := sh)
      (ϑbox := ϑbox) (δn := δn) (qE := qE) (ωh := ωh) (M := M) (g₁ := g₁) (Zc := Zc) (κ := κ)
