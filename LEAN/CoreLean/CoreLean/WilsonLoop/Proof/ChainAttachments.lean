@@ -11,6 +11,7 @@ public import CoreLean.WilsonLoop.Core.LabelTermSets
 public import CoreLean.WilsonLoop.Core.LeftBehind
 public import CoreLean.WilsonLoop.Core.LeftBehindAssembly
 public import CoreLean.WilsonLoop.Core.LeftBehindPairs
+public import CoreLean.WilsonLoop.Core.LeftBehindPairsRotation
 public import CoreLean.WilsonLoop.Core.PieceChain
 public import CoreLean.WilsonLoop.Core.PieceConnected
 public import CoreLean.WilsonLoop.Core.PieceSum
@@ -827,6 +828,14 @@ theorem chainAttachments : True := by
   have _ := @TermAction.isHolomorphicTermOn_rTerm.{0}
   have _ := @TermAction.isHolomorphicTermOn_boundary.{0}
   have _ := @TermAction.isHolomorphicTermOn_relic.{0}
+  -- Core cor:left-behind-pairs, the rotation and the boundary field of a boundary or relic term.
+  have _ := @isAdmissibleArgument_thirdArgument.{0, 0, 0}
+  have _ := @adBound_thirdRotation
+  have _ := @AnchorBound.mul_le_two_pow
+  have _ := @IsRotationOff.isRotation
+  have _ := @IsRotationOff.mono
+  have _ := @isRotationOff_one
+  have _ := @isThirdBoundaryField_self
   trivial
 
 end CoreLean.WilsonLoop

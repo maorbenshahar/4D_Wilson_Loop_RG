@@ -1456,6 +1456,7 @@ public import CoreLean.WilsonLoop.Core.LayerWeightedData
 public import CoreLean.WilsonLoop.Core.LeftBehind
 public import CoreLean.WilsonLoop.Core.LeftBehindAssembly
 public import CoreLean.WilsonLoop.Core.LeftBehindPairs
+public import CoreLean.WilsonLoop.Core.LeftBehindPairsRotation
 public import CoreLean.WilsonLoop.Core.LevelAverage
 public import CoreLean.WilsonLoop.Core.LevelAverageColumn
 public import CoreLean.WilsonLoop.Core.LevelAverageComposite
@@ -3957,6 +3958,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.LogChartBall
 public import CoreLean.WilsonLoop.GaugeGroup.LogChartContinuity
 public import CoreLean.WilsonLoop.GaugeGroup.LogChartCovariance
 public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
+public import CoreLean.WilsonLoop.GaugeGroup.LogarithmDistance
 public import CoreLean.WilsonLoop.GaugeGroup.LogarithmLipschitz
 public import CoreLean.WilsonLoop.GaugeGroup.NearOne
 public import CoreLean.WilsonLoop.GaugeGroup.OneParamProduct
