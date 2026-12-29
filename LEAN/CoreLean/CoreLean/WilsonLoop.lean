@@ -468,6 +468,8 @@ public import CoreLean.WilsonLoop.Core.ChainBoxFields
 public import CoreLean.WilsonLoop.Core.ChainBoxRegularData
 public import CoreLean.WilsonLoop.Core.ChainCentreArgument
 public import CoreLean.WilsonLoop.Core.ChainCentreDomains
+public import CoreLean.WilsonLoop.Core.ChainCentreDomainsApply
+public import CoreLean.WilsonLoop.Core.ChainCentreDomainsTerm
 public import CoreLean.WilsonLoop.Core.ChainCentreDomainsThird
 public import CoreLean.WilsonLoop.Core.ChainCentreExists
 public import CoreLean.WilsonLoop.Core.ChainCentreNumbers

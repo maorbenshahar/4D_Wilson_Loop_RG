@@ -1083,6 +1083,9 @@ theorem chainAttachments : True := by
   -- Core lem:third-exists, the centre of the chain for all components of `Y₁` at once.
   have _ := @Label.RChoice.IsChainRegularTerm.exists_isRegularData_thirdLink_of_isChainDomains
   have _ := @HasSupportMovedMinimiser.exists_isChainCentreConstants
+  -- Core lem:third-exists at the new background of a term, where there are centres of the chain.
+  have _ := @Label.RChoice.exists_isChainCentreTerm
+  have _ := @MinimiserConstants.exists_hasThirdHypothesesOn_of_isChainCentreTerm.{0}
   trivial
 
 end CoreLean.WilsonLoop
