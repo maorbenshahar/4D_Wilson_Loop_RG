@@ -1,11 +1,11 @@
 module
 
 public import Mathlib.Analysis.Complex.Hadamard
-import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Analysis.SpecialFunctions.Arsinh
-public import Mathlib.Analysis.Normed.Module.Seminorm.Basic
 public import Mathlib.Algebra.Star.Module
-public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Seminorm.StarModule
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # The two constants lemma at real points
@@ -16,7 +16,8 @@ exponent `θ ∈ (0, 1)`.
 
 ## Main definitions
 
-* `Complex.twoConstantsExponent`: the exponent `θ_c = 1 - (2 / 3) arsinh 1 ≈ 0.412`.
+* `Complex.twoConstantsExponent`: an admissible exponent `θ_c = 1 - (2 / 3) arsinh 1 ≈ 0.412`,
+  smaller than the harmonic measure which the source takes.
 
 ## Main statements
 
@@ -24,6 +25,8 @@ exponent `θ ∈ (0, 1)`.
   disc of radius `3`, bounded by `m` on `[-1, 1]`, evaluated at `i`.
 * `Submodule.norm_le_rpow_mul_rpow_of_seminorm`: the points `x + i y` with `x`, `y` in a real
   subspace, for the product of the balls of a family of complex seminorms.
+* `RealForm.norm_le_rpow_mul_rpow_of_polydisc`, `RealForm.norm_le_rpow_mul_rpow_of_basis`: the
+  polydisc in complex coordinates which are real on a real form, as those of a basis of it.
 * `Complex.norm_le_rpow_mul_rpow_of_line`: the reduction to the disc along `t ↦ x + t y`.
 * `Complex.norm_le_rpow_mul_rpow_of_seminorm_star`: every point of the smaller product of balls, for
   seminorms invariant under the conjugation `star` of a complex star module.
@@ -44,9 +47,8 @@ the values of `φ` on `[-1, 1]`, and `cosh (arsinh 1 + i π / 2) = i`. For a poi
 with the exponent `1 / 4`, proved by interpolation on a square, for bounds on the components of the
 points.
 
-The results of one variable would go next to the three lines theorem in
-`Mathlib/Analysis/Complex/Hadamard.lean`; `Seminorm.map_realPart_le` and
-`Seminorm.map_imaginaryPart_le` next to `realPart.norm_le` in `Mathlib/Analysis/Complex/Basic.lean`.
+The results would go next to the three lines theorem in `Mathlib/Analysis/Complex/Hadamard.lean`;
+the forms for a real form next to `RealForm`.
 
 ## References
 
@@ -62,8 +64,13 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
 
 namespace Complex
 
-/-- **The exponent of the two constants lemma** (Supplement, `lem:two-constants-real`):
-`θ_c = 1 - (2 / 3) arsinh 1 ≈ 0.412`. -/
+/-- **An exponent for the two constants lemma** (Supplement, `lem:two-constants-real`):
+`θ_c = 1 - (2 / 3) arsinh 1 ≈ 0.412`.
+
+This is not the Supplement's number `ω(i)`, the harmonic measure of `[-1, 1]` at `i` in the slit
+disc `{|t| < 3} \ [-1, 1]`, which exceeds `1 / 2`. It is the harmonic measure at `i` in the smaller
+slit ellipse `cosh {0 < re z < 3 / 2} \ [-1, 1]`, hence a smaller admissible value: the lemma only
+asserts that some `θ_c ∈ (0, 1)` works, and any width below `2 arsinh 1` of the strip would do. -/
 noncomputable def twoConstantsExponent : ℝ :=
   1 - 2 / 3 * Real.arsinh 1
 
@@ -111,6 +118,16 @@ theorem cosh_arsinh_one_add_pi_div_two_mul_I : cosh (Real.arsinh 1 + Real.pi / 2
     Real.sinh_arsinh]
   simp
 
+namespace HadamardThreeLines
+
+/-- The closure of an open vertical strip is the closed strip. -/
+theorem closure_verticalStrip {a b : ℝ} (h : a < b) :
+    closure (verticalStrip a b) = verticalClosedStrip a b := by
+  rw [verticalStrip, closure_preimage_re, closure_Ioo h.ne]
+  rfl
+
+end HadamardThreeLines
+
 open HadamardThreeLines in
 /-- **The two constants lemma in one variable** (Supplement, `lem:two-constants-real`, the case
 of one variable). Let `φ` be holomorphic on the disc of radius `3`, bounded by `M` there and by
@@ -130,8 +147,7 @@ theorem norm_le_rpow_mul_rpow_of_disc {φ : ℂ → F} {m M : ℝ}
   have hre : (Real.arsinh 1 + Real.pi / 2 * I).re = Real.arsinh 1 := by simp
   have key := norm_le_interp_of_mem_verticalClosedStrip' (f := φ ∘ cosh)
     (z := Real.arsinh 1 + Real.pi / 2 * I) (a := m) (b := M) (l := 0) (u := 3 / 2)
-    (by norm_num) ?_ (hd.mono <| closure_minimal (preimage_mono Ioo_subset_Icc_self)
-      (isClosed_Icc.preimage continuous_re)).diffContOnCl
+    (by norm_num) ?_ (hd.mono (closure_verticalStrip (by norm_num)).le).diffContOnCl
     ⟨M, by rintro _ ⟨z, hz, rfl⟩; exact hM _ (hcosh hz)⟩ ?_
     (fun z hz ↦ hM _ (hcosh ⟨by rw [hz]; norm_num, by rw [hz]⟩))
   · have e : Real.arsinh 1 / (3 / 2) = 1 - twoConstantsExponent := by
@@ -160,15 +176,15 @@ theorem norm_le_rpow_mul_rpow_of_line {f : X → F} {U : Set X} {m M : ℝ} {x y
 end Complex
 
 /-- **The two constants lemma for a real subspace** (Supplement, `lem:two-constants-real`). Let
-`p i` be complex seminorms and `r i > 0`. Let `f` be holomorphic and bounded by `M` on the product
-of the balls `p i z < 2 r i`, and bounded by `m` at the points `u` of the real subspace `V` with
-`p i u ≤ r i`. Then `‖f (x + i y)‖ ≤ m ^ θ_c * M ^ (1 - θ_c)` for `x, y ∈ V` with
-`p i x, p i y ≤ r i / 2`. The family of seminorms may be infinite and `V` need not span. -/
+`p i` be complex seminorms and `r i > 0`. Let `f` be holomorphic and bounded by `M` on a set `U`
+containing the product of the balls `p i z < 2 r i`, and bounded by `m` at the points `u` of the
+real subspace `V` with `p i u ≤ r i`. Then `‖f (x + i y)‖ ≤ m ^ θ_c * M ^ (1 - θ_c)` for
+`x, y ∈ V` with `p i x, p i y ≤ r i / 2`. The family of seminorms may be infinite and `V` need not
+span. -/
 theorem Submodule.norm_le_rpow_mul_rpow_of_seminorm (V : Submodule ℝ X) {ι : Type*}
-    (p : ι → Seminorm ℂ X) {r : ι → ℝ} (hr : ∀ i, 0 < r i) {f : X → F} {m M : ℝ}
-    (hf : DifferentiableOn ℂ f {z | ∀ i, p i z < 2 * r i})
-    (hM : ∀ z, (∀ i, p i z < 2 * r i) → ‖f z‖ ≤ M)
-    (hm : ∀ u ∈ V, (∀ i, p i u ≤ r i) → ‖f u‖ ≤ m)
+    (p : ι → Seminorm ℂ X) {r : ι → ℝ} (hr : ∀ i, 0 < r i) {f : X → F} {U : Set X} {m M : ℝ}
+    (hU : ∀ z, (∀ i, p i z < 2 * r i) → z ∈ U) (hf : DifferentiableOn ℂ f U)
+    (hM : ∀ z ∈ U, ‖f z‖ ≤ M) (hm : ∀ u ∈ V, (∀ i, p i u ≤ r i) → ‖f u‖ ≤ m)
     {x y : X} (hx : x ∈ V) (hy : y ∈ V) (hxr : ∀ i, p i x ≤ r i / 2) (hyr : ∀ i, p i y ≤ r i / 2) :
     ‖f (x + I • y)‖ ≤ m ^ twoConstantsExponent * M ^ (1 - twoConstantsExponent) := by
   have hp (i : ι) (t : ℂ) : p i (x + t • y) ≤ r i / 2 + ‖t‖ * (r i / 2) := by
@@ -176,7 +192,8 @@ theorem Submodule.norm_le_rpow_mul_rpow_of_seminorm (V : Submodule ℝ X) {ι : 
     rw [map_smul_eq_mul]
     gcongr
     exacts [hxr i, hyr i]
-  refine norm_le_rpow_mul_rpow_of_line hf hM (fun t ht i ↦ (hp i t).trans_lt ?_) fun t ht ↦ ?_
+  refine norm_le_rpow_mul_rpow_of_line hf hM (fun t ht ↦ hU _ fun i ↦ (hp i t).trans_lt ?_)
+    fun t ht ↦ ?_
   · have := mem_ball_zero_iff.mp ht
     nlinarith [hr i]
   · refine hm _ ?_ fun i ↦ (hp i t).trans ?_
@@ -185,47 +202,69 @@ theorem Submodule.norm_le_rpow_mul_rpow_of_seminorm (V : Submodule ℝ X) {ι : 
     · rw [norm_real, Real.norm_eq_abs]
       nlinarith [hr i, abs_nonneg t]
 
+namespace RealForm
+
+variable {E : Type*} [AddCommGroup E] [Module ℝ E] (e : RealForm E X)
+
 /-- **The two constants lemma for a real form** (Supplement, `lem:two-constants-real`): the
 points `x + i y` with `x, y` in a real form `E` of `X`. See
-`Submodule.norm_le_rpow_mul_rpow_of_seminorm`; for a polydisc in the coordinates of a real form,
-take for `p i` the moduli of the complex coordinates. -/
-theorem RealForm.norm_le_rpow_mul_rpow_of_seminorm {E : Type*} [AddCommGroup E] [Module ℝ E]
-    (e : RealForm E X) {ι : Type*} (p : ι → Seminorm ℂ X) {r : ι → ℝ} (hr : ∀ i, 0 < r i)
-    {f : X → F} {m M : ℝ} (hf : DifferentiableOn ℂ f {z | ∀ i, p i z < 2 * r i})
-    (hM : ∀ z, (∀ i, p i z < 2 * r i) → ‖f z‖ ≤ M)
-    (hm : ∀ u : E, (∀ i, p i (e.incl u) ≤ r i) → ‖f (e.incl u)‖ ≤ m)
+`Submodule.norm_le_rpow_mul_rpow_of_seminorm`, and `RealForm.norm_le_rpow_mul_rpow_of_polydisc`
+for the polydisc in the coordinates of the real form. -/
+theorem norm_le_rpow_mul_rpow_of_seminorm {ι : Type*} (p : ι → Seminorm ℂ X) {r : ι → ℝ}
+    (hr : ∀ i, 0 < r i) {f : X → F} {U : Set X} {m M : ℝ}
+    (hU : ∀ z, (∀ i, p i z < 2 * r i) → z ∈ U) (hf : DifferentiableOn ℂ f U)
+    (hM : ∀ z ∈ U, ‖f z‖ ≤ M) (hm : ∀ u : E, (∀ i, p i (e.incl u) ≤ r i) → ‖f (e.incl u)‖ ≤ m)
     {x y : E} (hxr : ∀ i, p i (e.incl x) ≤ r i / 2) (hyr : ∀ i, p i (e.incl y) ≤ r i / 2) :
     ‖f (e.incl x + I • e.incl y)‖ ≤ m ^ twoConstantsExponent * M ^ (1 - twoConstantsExponent) := by
-  refine (LinearMap.range e.incl).norm_le_rpow_mul_rpow_of_seminorm p hr hf hM ?_ ⟨x, rfl⟩
+  refine (LinearMap.range e.incl).norm_le_rpow_mul_rpow_of_seminorm p hr hU hf hM ?_ ⟨x, rfl⟩
     ⟨y, rfl⟩ hxr hyr
   rintro _ ⟨u, rfl⟩
   exact hm u
 
-section Star
+/-- **The two constants lemma on a polydisc in coordinates real on a real form** (Supplement,
+`lem:two-constants-real`). Let `ℓ i` be complex linear forms on `X` which are real on the real form
+`E`. Let `f` be holomorphic and bounded by `M` on a set `U` containing the polydisc
+`|ℓ i z| < 2 r`, and bounded by `m` at the points `u` of `E` with `|ℓ i u| ≤ r`. Then
+`‖f z‖ ≤ m ^ θ_c * M ^ (1 - θ_c)` where `|ℓ i z| ≤ r / 2`. The complex coordinates of a basis of `E`
+are such forms (`RealForm.norm_le_rpow_mul_rpow_of_basis`). -/
+theorem norm_le_rpow_mul_rpow_of_polydisc {ι : Type*} (ℓ : ι → X →ₗ[ℂ] ℂ)
+    (hℓ : ∀ i a, (ℓ i (e.incl a)).im = 0) {r : ℝ} (hr : 0 < r) {f : X → F} {U : Set X} {m M : ℝ}
+    (hU : ∀ z, (∀ i, ‖ℓ i z‖ < 2 * r) → z ∈ U) (hf : DifferentiableOn ℂ f U)
+    (hM : ∀ z ∈ U, ‖f z‖ ≤ M) (hm : ∀ u : E, (∀ i, ‖ℓ i (e.incl u)‖ ≤ r) → ‖f (e.incl u)‖ ≤ m)
+    {z : X} (hz : ∀ i, ‖ℓ i z‖ ≤ r / 2) :
+    ‖f z‖ ≤ m ^ twoConstantsExponent * M ^ (1 - twoConstantsExponent) := by
+  obtain ⟨⟨x, y⟩, rfl⟩ := e.equiv.surjective z
+  rw [e.equiv_apply] at hz ⊢
+  have parts {w₁ w₂ : ℂ} (h₁ : w₁.im = 0) (h₂ : w₂.im = 0) :
+      ‖w₁‖ ≤ ‖w₁ + I * w₂‖ ∧ ‖w₂‖ ≤ ‖w₁ + I * w₂‖ := by
+    rw [← abs_re_eq_norm.mpr h₁, ← abs_re_eq_norm.mpr h₂]
+    exact ⟨by simpa [h₂] using abs_re_le_norm (w₁ + I * w₂),
+      by simpa [h₁] using abs_im_le_norm (w₁ + I * w₂)⟩
+  have hxy (i : ι) : ‖ℓ i (e.incl x)‖ ≤ r / 2 ∧ ‖ℓ i (e.incl y)‖ ≤ r / 2 := by
+    have h := hz i
+    rw [map_add, map_smul, smul_eq_mul] at h
+    have := parts (hℓ i x) (hℓ i y)
+    exact ⟨this.1.trans h, this.2.trans h⟩
+  exact e.norm_le_rpow_mul_rpow_of_seminorm (fun i ↦ (normSeminorm ℂ ℂ).comp (ℓ i))
+    (fun _ ↦ hr) hU hf hM hm (fun i ↦ (hxy i).1) fun i ↦ (hxy i).2
 
-variable [StarAddMonoid X] [StarModule ℂ X]
+/-- **The two constants lemma on a polydisc in the coordinates of a real form** (Supplement,
+`lem:two-constants-real`, the source's form). Let `b` be a basis of the real form `E` and `z_i` the
+complex coordinates of `z ∈ X` in it, the complex linear extensions of the coordinates of `b`. Let
+`f` be holomorphic and bounded by `M` on a set `U` containing the polydisc `max_i |z_i| < 2 r`, and
+bounded by `m` at the real points `u ∈ E` with `max_i |u_i| ≤ r`. Then
+`‖f z‖ ≤ m ^ θ_c * M ^ (1 - θ_c)` where `max_i |z_i| ≤ r / 2`. -/
+theorem norm_le_rpow_mul_rpow_of_basis {ι : Type*} (b : Module.Basis ι ℝ E) {r : ℝ} (hr : 0 < r)
+    {f : X → F} {U : Set X} {m M : ℝ}
+    (hU : ∀ z, (∀ i, ‖e.extendLinear (ofRealAm.toLinearMap ∘ₗ b.coord i) z‖ < 2 * r) → z ∈ U)
+    (hf : DifferentiableOn ℂ f U) (hM : ∀ z ∈ U, ‖f z‖ ≤ M)
+    (hm : ∀ u : E, (∀ i, |b.repr u i| ≤ r) → ‖f (e.incl u)‖ ≤ m)
+    {z : X} (hz : ∀ i, ‖e.extendLinear (ofRealAm.toLinearMap ∘ₗ b.coord i) z‖ ≤ r / 2) :
+    ‖f z‖ ≤ m ^ twoConstantsExponent * M ^ (1 - twoConstantsExponent) :=
+  e.norm_le_rpow_mul_rpow_of_polydisc _ (fun i a ↦ by simp) hr hU hf hM
+    (fun u hu ↦ hm u fun i ↦ by simpa using hu i) hz
 
-/-- A seminorm which does not increase under `star` does not increase under the real part. -/
-theorem Seminorm.map_realPart_le (p : Seminorm ℂ X) (hp : ∀ z, p (star z) ≤ p z) (z : X) :
-    p (realPart z : X) ≤ p z := by
-  calc p (realPart z : X) = ‖((2⁻¹ : ℝ) : ℂ)‖ * p (z + star z) := by
-        rw [realPart_apply_coe, ← Complex.coe_smul, map_smul_eq_mul]
-    _ ≤ 2⁻¹ * (p z + p z) := by
-        rw [norm_real, Real.norm_of_nonneg (by norm_num)]
-        gcongr
-        exact (map_add_le_add _ _ _).trans (add_le_add le_rfl (hp z))
-    _ = p z := by ring
-
-/-- A seminorm which does not increase under `star` does not increase under the imaginary
-part. -/
-theorem Seminorm.map_imaginaryPart_le (p : Seminorm ℂ X) (hp : ∀ z, p (star z) ≤ p z) (z : X) :
-    p (imaginaryPart z : X) ≤ p z := by
-  calc p (imaginaryPart z : X) = p (realPart (I • z) : X) := by
-        rw [realPart_I_smul, NegMemClass.coe_neg, map_neg_eq_map]
-    _ ≤ p (I • z) := p.map_realPart_le hp _
-    _ = p z := by rw [map_smul_eq_mul, norm_I, one_mul]
-
-end Star
+end RealForm
 
 namespace Complex
 
@@ -235,19 +274,18 @@ variable [StarAddMonoid X] [StarModule ℂ X]
 
 /-- **The two constants lemma for conjugation invariant seminorms** (Supplement,
 `lem:two-constants-real`). Let `p i` be complex seminorms which `star` does not increase and
-`r i > 0`. Let `f` be holomorphic and bounded by `M` on the product of the balls `p i z < 2 r i`,
-and bounded by `m` at the self-adjoint `u` with `p i u ≤ r i`. Then
+`r i > 0`. Let `f` be holomorphic and bounded by `M` on a set `U` containing the product of the
+balls `p i z < 2 r i`, and bounded by `m` at the self-adjoint `u` with `p i u ≤ r i`. Then
 `‖f z‖ ≤ m ^ θ_c * M ^ (1 - θ_c)` where `p i z ≤ r i / 2`. -/
 theorem norm_le_rpow_mul_rpow_of_seminorm_star {ι : Type*} (p : ι → Seminorm ℂ X)
-    (hp : ∀ i z, p i (star z) ≤ p i z) {r : ι → ℝ} (hr : ∀ i, 0 < r i) {f : X → F} {m M : ℝ}
-    (hf : DifferentiableOn ℂ f {z | ∀ i, p i z < 2 * r i})
-    (hM : ∀ z, (∀ i, p i z < 2 * r i) → ‖f z‖ ≤ M)
-    (hm : ∀ u, IsSelfAdjoint u → (∀ i, p i u ≤ r i) → ‖f u‖ ≤ m)
+    (hp : ∀ i z, p i (star z) ≤ p i z) {r : ι → ℝ} (hr : ∀ i, 0 < r i) {f : X → F} {U : Set X}
+    {m M : ℝ} (hU : ∀ z, (∀ i, p i z < 2 * r i) → z ∈ U) (hf : DifferentiableOn ℂ f U)
+    (hM : ∀ z ∈ U, ‖f z‖ ≤ M) (hm : ∀ u, IsSelfAdjoint u → (∀ i, p i u ≤ r i) → ‖f u‖ ≤ m)
     {z : X} (hz : ∀ i, p i z ≤ r i / 2) :
     ‖f z‖ ≤ m ^ twoConstantsExponent * M ^ (1 - twoConstantsExponent) := by
   rw [← realPart_add_I_smul_imaginaryPart z]
-  exact (selfAdjoint.submodule ℝ X).norm_le_rpow_mul_rpow_of_seminorm p hr hf hM
-    (fun u hu ↦ hm u hu) (realPart z).2 (imaginaryPart z).2
+  exact (selfAdjoint.submodule ℝ X).norm_le_rpow_mul_rpow_of_seminorm p hr hU hf hM hm
+    (realPart z).2 (imaginaryPart z).2
     (fun i ↦ ((p i).map_realPart_le (hp i) z).trans (hz i))
     (fun i ↦ ((p i).map_imaginaryPart_le (hp i) z).trans (hz i))
 
@@ -261,10 +299,8 @@ theorem norm_le_rpow_mul_rpow_of_ball [NormedStarGroup X] {r : ℝ} (hr : 0 < r)
     (hm : ∀ u, IsSelfAdjoint u → u ∈ closedBall (0 : X) r → ‖f u‖ ≤ m)
     {z : X} (hz : z ∈ closedBall (0 : X) (r / 2)) :
     ‖f z‖ ≤ m ^ twoConstantsExponent * M ^ (1 - twoConstantsExponent) := by
-  have hU : {z : X | ∀ _ : Unit, normSeminorm ℂ X z < 2 * r} = ball 0 (2 * r) := by
-    ext; simp
   refine norm_le_rpow_mul_rpow_of_seminorm_star (fun _ : Unit ↦ normSeminorm ℂ X)
-    (fun _ z ↦ (norm_star z).le) (fun _ ↦ hr) (hU ▸ hf) (fun z hz ↦ hM z ?_)
+    (fun _ z ↦ (norm_star z).le) (fun _ ↦ hr) (fun z hz ↦ ?_) hf hM
     (fun u hu hur ↦ hm u hu ?_) fun _ ↦ ?_
   · simpa using hz ()
   · simpa using hur ()
@@ -289,10 +325,8 @@ theorem norm_le_rpow_mul_rpow_of_pi_ball {ι : Type*} [Finite ι] {X : ι → Ty
   have := Fintype.ofFinite ι
   let p (i : ι) : Seminorm ℂ (∀ i, X i) := (normSeminorm ℂ (X i)).comp (LinearMap.proj i)
   have hp (i : ι) (z : ∀ i, X i) : p i z = ‖z i‖ := rfl
-  have hU : {z | ∀ i, p i z < 2 * r i} = univ.pi fun i ↦ ball (0 : X i) (2 * r i) := by
-    ext; simp [hp]
-  refine norm_le_rpow_mul_rpow_of_seminorm_star p (fun i z ↦ by simp [hp]) hr (hU ▸ hf)
-    (fun z hz ↦ hM z ?_) (fun u hu hur ↦ hm u hu ?_) fun i ↦ ?_
+  refine norm_le_rpow_mul_rpow_of_seminorm_star p (fun i z ↦ by simp [hp]) hr (fun z hz ↦ ?_) hf
+    hM (fun u hu hur ↦ hm u hu ?_) fun i ↦ ?_
   · simpa [hp] using hz
   · simpa [hp] using hur
   · simpa [hp] using hz i (mem_univ i)
