@@ -61,6 +61,7 @@ public import CoreLean.WilsonLoop.Core.ChainAnchorBound
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.ChainBoxRegularData
 public import CoreLean.WilsonLoop.Core.ChainCentreArgument
+public import CoreLean.WilsonLoop.Core.ChainCentreDomains
 public import CoreLean.WilsonLoop.Core.ChainCentreExists
 public import CoreLean.WilsonLoop.Core.ChainCentreNumbers
 public import CoreLean.WilsonLoop.Core.ChainCentreReference

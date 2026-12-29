@@ -467,6 +467,7 @@ public import CoreLean.WilsonLoop.Core.ChainBoxAtTermSmall
 public import CoreLean.WilsonLoop.Core.ChainBoxFields
 public import CoreLean.WilsonLoop.Core.ChainBoxRegularData
 public import CoreLean.WilsonLoop.Core.ChainCentreArgument
+public import CoreLean.WilsonLoop.Core.ChainCentreDomains
 public import CoreLean.WilsonLoop.Core.ChainCentreExists
 public import CoreLean.WilsonLoop.Core.ChainCentreNumbers
 public import CoreLean.WilsonLoop.Core.ChainCentreReference

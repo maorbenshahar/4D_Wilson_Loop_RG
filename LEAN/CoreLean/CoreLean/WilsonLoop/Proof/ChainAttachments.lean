@@ -1077,6 +1077,9 @@ theorem chainAttachments : True := by
   have _ := @Label.LeftBehindEntries.HasActionReadings.pieces_wilsonTerm.{0, 0, 0}
   -- Core cor:left-behind-pairs, the radii of the boundary fields are small.
   have _ := @RunData.IsConstructionSetting.eventually_fieldRadius_le
+  -- Core prop:first-configuration, prop:second-configuration, the centre on all their domains.
+  have _ := @Label.RChoice.exists_isFirstCentre_isSecondCentre_of_areConfigDomains
+  have _ := @Label.RChoice.exists_isFirstCentre_isSecondCentre_of_areConfigDomains_of_boxGauge
   trivial
 
 end CoreLean.WilsonLoop
