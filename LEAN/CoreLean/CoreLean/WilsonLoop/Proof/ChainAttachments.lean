@@ -1355,6 +1355,9 @@ theorem chainAttachments : True := by
   -- Core prop:first-configuration at both bases of prop:membership-moves.
   have _ := @StageNumbers.HasFirstBoxesAtPairs.isFirstBoxes
   have _ := @MinimiserConstants.BoxConstants.HasThirdConfigChainRuns.exists_pair_terms_with_boxes
+  -- Core eq:move-smallness at the fixed box centre of prop:third-configuration.
+  have _ := @StageNumbers.HasFirstBoxesOfSize.isFirstBoxes
+  have _ := @MinimiserConstants.BoxConstants.exists_eventually_hasRunFirstBoxesOfSize
   trivial
 
 end CoreLean.WilsonLoop

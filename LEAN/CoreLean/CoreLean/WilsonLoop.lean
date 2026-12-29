@@ -371,6 +371,7 @@ public import CoreLean.WilsonLoop.Core.BoxPairMatchedAnalytic
 public import CoreLean.WilsonLoop.Core.BoxPairMatchedNear
 public import CoreLean.WilsonLoop.Core.BoxPairNear
 public import CoreLean.WilsonLoop.Core.BoxPairObjectsReal
+public import CoreLean.WilsonLoop.Core.BoxPairRadius
 public import CoreLean.WilsonLoop.Core.BoxPairReal
 public import CoreLean.WilsonLoop.Core.BoxPairReferenceMove
 public import CoreLean.WilsonLoop.Core.BoxPairTransform
