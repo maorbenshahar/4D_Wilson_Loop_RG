@@ -18,8 +18,9 @@ public import CoreLean.WilsonLoop.Core.ThirdPairBaseChain
 
 The fields are represented by extensions to the lattice. At a level of the first kind
 keep the extension of the gauge field. At a level of the second kind use the extension
-given by the axial gauge of the next sequence. The two-site collar required in the latter
-case is an extra assumption. The analytic inputs on the frame are separate from the
+given by the axial gauge of the next sequence. For a shared boundary use the continued
+form of `ThirdStep`. The original `Third` is a special case.
+The analytic inputs on the frame are separate from the
 conclusions of the two results about membership and the root.
 
 ## References
@@ -323,13 +324,99 @@ structure Third (D : T.Geometry 𝔟 R) (H : Constants 𝔟 ν) (Q : ThroughNumb
   reference_coeff : H.CR * (1 + 2 * Kt) ≤ Q.Kth
   form_coeff : Kt * (1 + H.J.B₃ + ν.bound) * scale ≤ Q.Kth
 
+/-- The inputs for a second-kind step in Core `prop:membership-through`.
+The configuration is specified on the entire domain. Its first bound uses the
+enlargement of the third domain and its third bound uses the three settings.
+Use the continuation of `eq:third-pair-base` on missing translated bonds. -/
+structure ThirdStep (D : T.Geometry 𝔟 R) (H : Constants 𝔟 ν) (Q : ThroughNumbers)
+    (s r : Fin (R + 1)) (gs : (D.level s).Grids) (A Aℝ : Set E)
+    (U U₃ U' : GField G C.size) (F' : E → Form1 N C.size) (V : Config N C.size)
+    (d Kt B δ b : ℝ) (O : ∀ i, D.Operation E i) (ρ : EvaluationRadii) (v : ℝ) where
+  op : ROperationParams
+  operation : op.toOperationParams = T.P s
+  W : Finset (Site C.size)
+  β' : ℝ
+  t : ℝ
+  e : ℝ
+  α₀ : ℝ
+  q : ℝ
+  ε : ℝ
+  σ : ℝ
+  Z : MinimiserCentre G C.toScales
+  h₀ : Site C.size → G.carrier
+  Z₃ : ThirdPairData N C.toScales
+  c : E → Config N C.size
+  k : E → Site C.size → GLN
+  w : E → Site C.size → GLN
+  A₁ : E → Form1 N C.size
+  family : (D.level s).term.IsThirdPairFamily op (D.level s).components gs.first 𝔟 W
+    ((1 + ν.βd) / 2) β' t e (T.eb s) α₀ q ν.a₀v ε V Z h₀ Z₃ A Aℝ c k w A₁
+  subset : (D.level r).Y ⊆ W
+  support : ∃ hM₁, ((D.level s).term.labelSetting 𝔟 D.large (D.level s).Y₁ W).IsSupport
+    H.J.eM₁ hM₁ H.J.R₂
+  centre : ((D.level s).term.labelSeqOn 𝔟 (D.level s).Y₁).IsRegularCentre 𝔟.hr 𝔟.hG
+    ((D.level s).Y₁ ∩ W) ν.a₀v ν.a₁v Z
+  nonneg : 0 ≤ Z.bound
+  centre_le : Z.bound * Z.radius ≤ d
+  base : Z₃.base = U.toConfig
+  gauge : U₃.toConfig = Z₃.gaugeField
+  z : Site C.size → G.carrier
+  u : Site C.size → G.carrier
+  centres : ∀ y, (z y : GLN) = Z₃.centreGauge (5 * C.L ^ 𝔟.eMc * C.L ^ op.oldOrder (T.n s))
+    (fun x ↦ (h₀ x : GLN)) y
+  axial : u = ((D.level r).smallOld.chainNewSeq D.large).axialGaugeAt
+    (TransportRule.mean C.toScales 𝔟.hr 𝔟.hG) 𝔟.hr z U₃
+  next : U' = U₃.gauge u
+  form : F' = fun p ↦ AdF1 (fun x ↦ (u x : GLN))
+    ((Z₃.withThird (c p) (k p) (w p)).baseForm (D.level s).Y₁ (D.level r).outer (A₁ p))
+  gain : ∀ j : Fin (R + 1), s < j → T.w s j = (D.level s).term.unitGainOn op
+    (D.level s).components gs.first (D.level j).Y (D.units j)
+  first : ∀ p ∈ A, ∀ x ∈ (D.level r).outer, x ∉ siteNbhd (D.level s).inside
+      ((9 * C.L ^ 𝔟.eMc - 2) * C.L ^ op.oldOrder (T.n s)) →
+    Nonempty (ProductAt O ρ v r Z₃.base (A₁ p) (D.units r x) (C.spacing 0 / 2)
+      ((1 + ν.βd) / 2) x σ)
+  holder : ∀ p ∈ A, ∀ 𝔖, (D.level r).IsSetting D.large 𝔖 → ∀ x ∈ 𝔖.Y,
+    x ∉ siteNbhd (D.level s).inside ((9 * C.L ^ 𝔟.eMc - 2) * C.L ^ op.oldOrder (T.n s)) →
+      Nonempty (ProductAt O ρ v r Z₃.base (A₁ p) (𝔖.D.spacingAt x) (𝔖.D'.spacingAt x)
+        ((1 + ν.βd) / 2) x σ)
+  e_le : e ≤ d
+  eb_le : T.eb s ≤ d
+  half_le : α₀ ≤ d
+  q_le : q ≤ d
+  q_nonneg : 0 ≤ q
+  data_nonneg : 0 ≤ ε
+  field_nonneg : 0 ≤ σ
+  small : H.J.IsThirdBaseSmall H.Kd ν H.cR H.CR C.M d Kt
+    (T.regularity Q C.L r + Kt * (T.eb s + e) * T.w s r) σ ε
+  bounded : e ≤ δ
+  field_le : e ≤ 1 / (10240 * Real.sqrt N)
+  plaq_le : (C.L : ℝ) ^ 2 * α₀ ≤ 1 / (1024 * Real.sqrt N)
+  background_le : (C.L : ℝ) ^ 16 * T.eb s ≤ 1 / (48 * Real.sqrt N)
+  coefficient : max (B * e) ((38 + 4608 * N) * e) ≤ Q.C₃₂ * T.e s
+  scale : ℝ
+  one_le_scale : 1 ≤ scale
+  sum_nonneg : 0 ≤ b
+  sum_le : σ ≤ scale * b
+  reference_coeff : H.CR * (1 + 2 * Kt) ≤ Q.Kth
+  form_coeff : Kt * (1 + H.J.B₃ + ν.bound) * scale ≤ Q.Kth
+
+/-- The earlier collar hypothesis makes the continuation unnecessary. -/
+def Third.toThirdStep {H : Constants 𝔟 ν} {gs : (D.level s).Grids}
+    {U₃ U' : GField G C.size} {V : Config N C.size} {d Kt B δ b : ℝ}
+    {O : ∀ i, D.Operation E i} {v : ℝ}
+    (Z : D.Third H Q s r gs A Aℝ U U₃ U' F V d Kt B δ b O ρ v) :
+    D.ThirdStep H Q s r gs A Aℝ U U₃ U' F V d Kt B δ b O ρ v :=
+  { Z with
+    first := fun p hp x hx ↦ Z.first p hp x ((D.level r).collars.third hx)
+    form := by simpa only [ThirdPairData.baseForm_eq_form _ _ Z.neighbours] using Z.form }
+
 /-- Absorb the two constants of the lower base into `eq:through-constants`. Here `b`
 is the sum of the maximum and the radius term in `τ_r`. The coefficient bound for
 the field from `lem:third-gauge-regular` also controls the unmultiplied error. -/
-theorem Third.constants {H : Constants 𝔟 ν} {gs : (D.level s).Grids}
+theorem ThirdStep.constants {H : Constants 𝔟 ν} {gs : (D.level s).Grids}
     {U₃ U' : GField G C.size} {V : Config N C.size} {d Kt B δ b : ℝ}
     {O : ∀ i, D.Operation E i} {v : ℝ}
-    (Z : D.Third H Q s r gs A Aℝ U U₃ U' F V d Kt B δ b O ρ v)
+    (Z : D.ThirdStep H Q s r gs A Aℝ U U₃ U' F V d Kt B δ b O ρ v)
     (hs : s < r) (hs' : T.second s) (ht : 1 ≤ Kt) (hα : 0 ≤ T.regularity Q C.L r)
     (hα' : 0 ≤ T.α' s r) (hb : 0 ≤ T.eb s) (hw : 0 ≤ T.w s r) (he : 0 ≤ Z.e) :
     H.CR * (T.regularity Q C.L r + Kt * (T.eb s + Z.e) * T.w s r) ≤ T.base Q C.L r ∧
@@ -368,6 +455,21 @@ theorem Third.constants {H : Constants 𝔟 ν} {gs : (D.level s).Grids}
   exact mul_le_mul_of_nonneg_left (add_le_add (h₁.trans
     (le_mul_of_one_le_left ht' Z.one_le_scale)) Z.sum_le) (by positivity)
 
+/-- Absorb the two constants of the lower base into `eq:through-constants`. Here `b`
+is the sum of the maximum and the radius term in `τ_r`. The coefficient bound for
+the field from `lem:third-gauge-regular` also controls the unmultiplied error. -/
+theorem Third.constants {H : Constants 𝔟 ν} {gs : (D.level s).Grids}
+    {U₃ U' : GField G C.size} {V : Config N C.size} {d Kt B δ b : ℝ}
+    {O : ∀ i, D.Operation E i} {v : ℝ}
+    (Z : D.Third H Q s r gs A Aℝ U U₃ U' F V d Kt B δ b O ρ v)
+    (hs : s < r) (hs' : T.second s) (ht : 1 ≤ Kt) (hα : 0 ≤ T.regularity Q C.L r)
+    (hα' : 0 ≤ T.α' s r) (hb : 0 ≤ T.eb s) (hw : 0 ≤ T.w s r) (he : 0 ≤ Z.e) :
+    H.CR * (T.regularity Q C.L r + Kt * (T.eb s + Z.e) * T.w s r) ≤ T.base Q C.L r ∧
+    Kt * (1 + H.J.B₃ + ν.bound) *
+      (H.CR * (T.regularity Q C.L r + Kt * (T.eb s + Z.e) * T.w s r) + Z.σ) ≤
+        Q.Kth * (T.base Q C.L r + b) := by
+  exact Z.toThirdStep.constants hs hs' ht hα hα' hb hw he
+
 /-- The estimates needed in addition to the base, in every unit still to come. -/
 def Later (D : T.Geometry 𝔟 R) (Q : ThroughNumbers) (P : PairSpaceParams N C G)
     (ρ : EvaluationRadii) (s : Fin (R + 1)) (U : GField G C.size) : Prop :=
@@ -377,7 +479,7 @@ def Later (D : T.Geometry 𝔟 R) (Q : ThroughNumbers) (P : PairSpaceParams N C 
 /-- **Passage at a level of the second kind.** The same four constants serve for
 every adjacent pair. Apply `prop:third-pair-base` at the next level, but
 `lem:third-gauge-regular` separately in the units of *each* later level. -/
-theorem exists_second (G : GaugeGroup N) [CompactSpace G.carrier]
+theorem exists_second_baseForm (G : GaugeGroup N) [CompactSpace G.carrier]
     {rG : ℝ} (hr : G.IsLogRadius rG) (L : ℕ) :
     ∃ d Kt B δ : ℝ, 0 < d ∧ 1 ≤ Kt ∧ 0 < B ∧ 0 < δ ∧
     ∀ {C : CubeSystem} {𝔟 : BoundaryParams C G} {T : ThroughFormation} {R : ℕ}
@@ -392,13 +494,13 @@ theorem exists_second (G : GaugeGroup N) [CompactSpace G.carrier]
       0 ≤ T.regularity Q C.L r → 0 ≤ T.α' s r → 0 ≤ T.eb s → 0 ≤ T.w s r →
       D.Domains r (g r) → D.ThroughLayers (g 0) ν A Aℝ U₀ F H.multiplier P ρ V →
       D.Later Q P ρ s U → 0 ≤ v → (∀ i < r, (O i).Moves P ρ v K) →
-      ∀ Z : D.Third H Q s r (g s) A Aℝ U (O s).third U' F' (V s) d Kt B δ b O ρ v,
+      ∀ Z : D.ThirdStep H Q s r (g s) A Aℝ U (O s).third U' F' (V s) d Kt B δ b O ρ v,
       (D.BaseAt r (g r) ν A Aℝ U' F' H.multiplier (T.base Q C.L r)
         (Q.Kth * (T.base Q C.L r + b)) ∧
         ∀ p ∈ A, EqOnBondsIn (D.level r).Y (expMul (C.spacing 0 : ℂ) (F' p) U'.toConfig)
           ((Z.Z₃.withThird (Z.c p) (Z.k p) (Z.w p)).config.gauge fun x ↦ (Z.u x : GLN))) ∧
       D.Later Q P ρ r U' := by
-  obtain ⟨d, Kt, hd, ht, chain⟩ := Label.IsThirdPairFamily.exists_isChainBase G hr L
+  obtain ⟨d, Kt, hd, ht, chain⟩ := Label.IsThirdPairFamily.exists_isChainBase_baseForm G hr L
   obtain ⟨B, hB, δ, hδ, bounded⟩ := Label.IsThirdPairInput.exists_isThirdPairBounded N
   refine ⟨d, Kt, B, δ, hd, ht, hB, hδ, ?_⟩
   intro C 𝔟 T R D s r g ν Q P ρ A Aℝ U U₀ U' F F' V O v K b H
@@ -424,12 +526,11 @@ theorem exists_second (G : GaugeGroup N) [CompactSpace G.carrier]
     have hsub := D.Y_subset_Y₁ hs
     rw [← (g s).first_eq] at hsub
     have hpair := pair (subset_inter hsub Z.subset)
-      (by rw [(g s).first_eq, (g r).third_eq]; exact Z.neighbours)
       (fun _ hx ↦ D.m_le_o hs hx) (by rw [(g s).first_eq]; exact Z.support)
       (by rw [(g s).first_eq]; exact Z.centre) Z.nonneg Z.centre_le Z.gauge Z.centres Z.axial
       ((hbase r hs).mono sdiff_subset le_rfl) (by rw [heq]; exact hV.inter)
       (by
-        rw [heq]
+        rw [heq, (g r).third_eq]
         intro p hp x hx hx'
         obtain ⟨h⟩ := Z.first p hp x hx hx'
         exact (h.condition_b hv hn hm).unitNorm_le)
@@ -441,6 +542,10 @@ theorem exists_second (G : GaugeGroup N) [CompactSpace G.carrier]
       hα Z.field_nonneg Z.data_nonneg Z.q_nonneg Z.e_le Z.eb_le Z.half_le Z.q_le
       (by erw [← Z.gain r hs]; exact Z.small)
     erw [← Z.gain r hs] at hpair
+    have hbform : (C.pi (T.n r) (D.level r).term.ord_le).enlargeSites 1
+        ((C.pi (T.n r) (D.level r).term.ord_le).unionSites (g r).third) = (D.level r).outer := by
+      rw [(g r).third_eq]; rfl
+    rw [hbform, (g s).first_eq] at hpair
     constructor
     · rw [Z.next]
       conv => arg 8; rw [Z.form]
@@ -448,7 +553,7 @@ theorem exists_second (G : GaugeGroup N) [CompactSpace G.carrier]
         (by unfold Constants.multiplier; positivity) href hform
     · intro p hp
       conv => arg 2; rw [Z.next]; arg 2; rw [Z.form]
-      exact (hpair.2 p hp).mono hsub
+      exact (hpair.2 p hp).mono (D.Y_subset_Y₁ hs)
   have hz := bounded ho.isThirdPairInput ho.isGField_base 𝔟.hG (by have := D.large; omega)
     ho.fourteen_le ho.eMc_add_two_le ho.areSmallOld ho.isUnionOfComponents ho.isThirdPairData
     ho.isThirdPairNear ho.isSecondBoxes ho.exponent_nonneg ho.exponent_le ho.exponent_le_one
@@ -461,6 +566,37 @@ theorem exists_second (G : GaugeGroup N) [CompactSpace G.carrier]
   exact D.third_regular hj' hkind Z.operation (g s).first_eq.ge ho hz Z.field_le Z.plaq_le
     Z.background_le h₈ Z.coefficient (Z.gain j hj') (hbase j hj')
     (hroot.background s j hj' hkind) Z.u
+
+/-- **Passage at a level of the second kind.** The same four constants serve for
+every adjacent pair. Apply `prop:third-pair-base` at the next level, but
+`lem:third-gauge-regular` separately in the units of *each* later level. -/
+theorem exists_second (G : GaugeGroup N) [CompactSpace G.carrier]
+    {rG : ℝ} (hr : G.IsLogRadius rG) (L : ℕ) :
+    ∃ d Kt B δ : ℝ, 0 < d ∧ 1 ≤ Kt ∧ 0 < B ∧ 0 < δ ∧
+    ∀ {C : CubeSystem} {𝔟 : BoundaryParams C G} {T : ThroughFormation} {R : ℕ}
+      {D : T.Geometry 𝔟 R} {s r : Fin (R + 1)} {g : ∀ i, (D.level i).Grids}
+      {ν : FlowNumbers} {Q : ThroughNumbers} {P : PairSpaceParams N C G} {ρ : EvaluationRadii}
+      {A Aℝ : Set E} {U U₀ U' : GField G C.size} {F F' : E → Form1 N C.size}
+      {V : Fin (R + 1) → Config N C.size} {O : ∀ i, D.Operation E i}
+      {v K b : ℝ} (H : Constants 𝔟 ν),
+      𝔟.r = rG → C.L = L → ν.a₀v ≤ d → ν.bound * ν.radius ≤ d → A.Nonempty →
+      (10 * (C.L : ℝ) ^ 16 * (1 + 512 * N) ≤ 11 * (C.L : ℝ) ^ 36 * (1 + Q.C₈)) →
+      s < r → T.second s → StrictAnti (fun i : Fin (R + 1) ↦ T.n i) →
+      0 ≤ T.regularity Q C.L r → 0 ≤ T.α' s r → 0 ≤ T.eb s → 0 ≤ T.w s r →
+      D.Domains r (g r) → D.ThroughLayers (g 0) ν A Aℝ U₀ F H.multiplier P ρ V →
+      D.Later Q P ρ s U → 0 ≤ v → (∀ i < r, (O i).Moves P ρ v K) →
+      ∀ Z : D.Third H Q s r (g s) A Aℝ U (O s).third U' F' (V s) d Kt B δ b O ρ v,
+      (D.BaseAt r (g r) ν A Aℝ U' F' H.multiplier (T.base Q C.L r)
+        (Q.Kth * (T.base Q C.L r + b)) ∧
+        ∀ p ∈ A, EqOnBondsIn (D.level r).Y (expMul (C.spacing 0 : ℂ) (F' p) U'.toConfig)
+          ((Z.Z₃.withThird (Z.c p) (Z.k p) (Z.w p)).config.gauge fun x ↦ (Z.u x : GLN))) ∧
+      D.Later Q P ρ r U' := by
+  obtain ⟨d, Kt, B, δ, hd, ht, hB, hδ, pass⟩ := exists_second_baseForm (E := E) G hr L
+  refine ⟨d, Kt, B, δ, hd, ht, hB, hδ, ?_⟩
+  intro C 𝔟 T R D s r g ν Q P ρ A Aℝ U U₀ U' F F' V O v K b H
+    hrG hL hd₀ hd₁ hA h₈ hs hkind hn hα hα' hb hw hy hroot hprev hv hm Z
+  exact pass (g := g) H hrG hL hd₀ hd₁ hA h₈ hs hkind hn hα hα' hb hw hy hroot hprev hv hm
+    Z.toThirdStep
 
 /-- The induction hypothesis at a level of `prop:membership-through`, including the
 constants for the prefix ending here. -/
@@ -482,10 +618,10 @@ structure AtLevel (D : T.Geometry 𝔟 R) (s : Fin (R + 1)) (g : (D.level s).Gri
 /-- **Induction on the levels of a formation** (Core `prop:membership-through`).
 The numerical estimates for the next prefix are asked only after the current base and
 the explicit conditions have been obtained. The inputs still required from the analysis
-of the operation are the frame estimates in `Frame`, the family and estimates in `Third`,
+of the operation are the frame estimates in `Frame`, the family and estimates in `ThirdStep`,
 and the application of `prop:membership-moves` at a level. The bound relative to the
 radius at the root uses `K_th ≥ 3/2`. -/
-theorem exists_membership_through (G : GaugeGroup N) [CompactSpace G.carrier]
+theorem exists_membership_through_baseForm (G : GaugeGroup N) [CompactSpace G.carrier]
     {rG : ℝ} (hr : G.IsLogRadius rG) {L : ℕ} (hL : 1 < L) (M : ℕ)
     (ha : a.ChainExponents) (hK : K.ν₁ ≤ 1) (hQ : 3 / 2 ≤ Q.Kth)
     (hf : 0 < f) (hC₁ : 0 ≤ C₁) (ha₁ : a.p₀ + a₁ < a.q₀ + a.r) (hK₀ : 1 ≤ K₀) :
@@ -512,13 +648,13 @@ theorem exists_membership_through (G : GaugeGroup N) [CompactSpace G.carrier]
           T.regularity Q S.L r ≤ H.cR ∧
           T.regularity Q S.L r ≤ H.J.B₃ * (H.J.a₁v * H.J.R₂ * H.J.M₁ / (54 * S.M)) ∧
           D.Frame r ν A Aℝ (O s).U (O s).frame (T.form Q S.L K.ν₁ (T.radius S f) r)) ∧
-        (T.second s → 0 ≤ T.eb s ∧ Nonempty (D.Third H Q s r (g s) A Aℝ (O s).U (O s).third
+        (T.second s → 0 ≤ T.eb s ∧ Nonempty (D.ThirdStep H Q s r (g s) A Aℝ (O s).U (O s).third
           (O r).U (O r).F (O s).background d Kt B δ
           (max (T.τ₀ r) (T.maxBelow r (fun j ↦ T.e j * T.w j r)) + K.ν₁ * T.radius S f r)
           O ρ K.ν₁))) →
       ∀ s, D.AtLevel s (g s) H A Aℝ (O s) P ρ a S ĝ K Q f C₁ a₁ K₀ ∧
         (O s).Moves P ρ K.ν₁ Ksrc := by
-  obtain ⟨d, Kt, B, δ, hd, ht, hB, hδ, pass⟩ := exists_second (E := E) G hr L
+  obtain ⟨d, Kt, B, δ, hd, ht, hB, hδ, pass⟩ := exists_second_baseForm (E := E) G hr L
   refine ⟨d, Kt, B, δ, hd, ht, hB, hδ, ?_⟩
   filter_upwards [a.eventually_throughConditions ha K hK Q hL M hf hC₁ ha₁]
     with γ bounds S ĝ hS hγ hSL hSM 𝔟 T R D g O ν H A Aℝ P ρ Ksrc hrG hd₀ hd₁ hA h₈ hCR hT
@@ -574,5 +710,54 @@ theorem exists_membership_through (G : GaugeGroup N) [CompactSpace G.carrier]
         (by rw [base, ite_eq_right (by simp)]; exact mul_le_mul_of_nonneg_right hCR hα) hframe
     · rw [he]
       exact fun j hj ↦ ih.later j (hs.le.trans hj)
+
+/-- **Induction on the levels of a formation** (Core `prop:membership-through`).
+The numerical estimates for the next prefix are asked only after the current base and
+the explicit conditions have been obtained. The inputs still required from the analysis
+of the operation are the frame estimates in `Frame`, the family and estimates in `Third`,
+and the application of `prop:membership-moves` at a level. The bound relative to the
+radius at the root uses `K_th ≥ 3/2`. -/
+theorem exists_membership_through (G : GaugeGroup N) [CompactSpace G.carrier]
+    {rG : ℝ} (hr : G.IsLogRadius rG) {L : ℕ} (hL : 1 < L) (M : ℕ)
+    (ha : a.ChainExponents) (hK : K.ν₁ ≤ 1) (hQ : 3 / 2 ≤ Q.Kth)
+    (hf : 0 < f) (hC₁ : 0 ≤ C₁) (ha₁ : a.p₀ + a₁ < a.q₀ + a.r) (hK₀ : 1 ≤ K₀) :
+    ∃ d Kt B δ : ℝ, 0 < d ∧ 1 ≤ Kt ∧ 0 < B ∧ 0 < δ ∧
+    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ →
+    ĝ S.k ≤ γ → S.L = L → S.M = M →
+    ∀ {𝔟 : BoundaryParams S.toCubeSystem G} {T : ThroughFormation} {R : ℕ}
+      (D : T.Geometry 𝔟 R) (g : ∀ i, (D.level i).Grids) (O : ∀ i, D.Operation E i)
+      {ν : FlowNumbers} (H : Constants 𝔟 ν) {A Aℝ : Set E}
+      (P : PairSpaceParams N S.toCubeSystem G) (ρ : EvaluationRadii) (Ksrc : ℝ),
+      𝔟.r = rG → ν.a₀v ≤ d → ν.bound * ν.radius ≤ d → A.Nonempty →
+      (10 * (S.L : ℝ) ^ 16 * (1 + 512 * N) ≤ 11 * (S.L : ℝ) ^ 36 * (1 + Q.C₈)) →
+      H.CR ≤ Q.Kth → T.IsFormation a S ĝ R → T.Conditions K Q a S ĝ f C₁ a₁ 0 →
+      T.t₁ ≤ K₀ * T.radius S f 0 →
+      (∀ r ≤ R, T.α₀ r + T.τ₀ r + T.maxBelow r (fun s ↦ T.α' s r) ≤ K₀ * T.radius S f r) →
+      D.ThroughLayers (g 0) ν A Aℝ (O 0).U (O 0).F H.multiplier P ρ (fun s ↦ (O s).background) →
+      (∀ s, D.AtLevel s (g s) H A Aℝ (O s) P ρ a S ĝ K Q f C₁ a₁ K₀ →
+        (O s).Moves P ρ K.ν₁ Ksrc) →
+      (∀ s r : Fin (R + 1), s.val + 1 = r.val →
+        D.AtLevel s (g s) H A Aℝ (O s) P ρ a S ĝ K Q f C₁ a₁ K₀ →
+        (O s).Moves P ρ K.ν₁ Ksrc →
+        T.Conditions K Q a S ĝ f C₁ a₁ r ∧ D.Domains r (g r) ∧
+        (¬ T.second s → (O r).U = (O s).U ∧ (O r).F = (O s).frame ∧
+          T.regularity Q S.L r ≤ H.cR ∧
+          T.regularity Q S.L r ≤ H.J.B₃ * (H.J.a₁v * H.J.R₂ * H.J.M₁ / (54 * S.M)) ∧
+          D.Frame r ν A Aℝ (O s).U (O s).frame (T.form Q S.L K.ν₁ (T.radius S f) r)) ∧
+        (T.second s → 0 ≤ T.eb s ∧ Nonempty (D.Third H Q s r (g s) A Aℝ (O s).U (O s).third
+          (O r).U (O r).F (O s).background d Kt B δ
+          (max (T.τ₀ r) (T.maxBelow r (fun j ↦ T.e j * T.w j r)) + K.ν₁ * T.radius S f r)
+          O ρ K.ν₁))) →
+      ∀ s, D.AtLevel s (g s) H A Aℝ (O s) P ρ a S ĝ K Q f C₁ a₁ K₀ ∧
+        (O s).Moves P ρ K.ν₁ Ksrc := by
+  obtain ⟨d, Kt, B, δ, hd, ht, hB, hδ, pass⟩ :=
+    exists_membership_through_baseForm (E := E) G hr hL M ha hK hQ hf hC₁ ha₁ hK₀
+  refine ⟨d, Kt, B, δ, hd, ht, hB, hδ, ?_⟩
+  filter_upwards [pass] with γ Hγ S ĝ hS hγ hSL hSM 𝔟 T R D g O ν H A Aℝ P ρ Ksrc
+    hrG hd₀ hd₁ hA h₈ hCR hT h₀ ht₁ hdata root moves step
+  refine Hγ hS hγ hSL hSM D g O H P ρ Ksrc hrG hd₀ hd₁ hA h₈ hCR hT h₀ ht₁ hdata root moves ?_
+  intro s r hsr ih hm
+  obtain ⟨hc, hy, first, second⟩ := step s r hsr ih hm
+  exact ⟨hc, hy, first, fun h ↦ ⟨(second h).1, (second h).2.map Third.toThirdStep⟩⟩
 
 end CoreLean.WilsonLoop.ThroughFormation.Geometry
