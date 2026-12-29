@@ -273,28 +273,14 @@ theorem tsum_incompatible_productionWeight_le (h : F.IsDressed π c b a hG)
       81 * #W.2.domain * ENNReal.ofReal b.productionBound := by
   set E := Cubes.enlarge ((C.pi k t.label.ord_le).inner
     ((C.groupGrid t.label.ord_le W.1).unionSites W.2.domain))
-  have hpt : ∀ W', {W' | W' ∈ F.madeGroups ∧ F.Incompatible W' W}.indicator
-      (F.productionWeight c) W' ≤
-        ∑ p ∈ E, {W' | W' ∈ F.groups ∧ W'.IsMadeAt (.inr p)}.indicator
-          (F.productionWeight c) W' := by
-    intro W'
-    by_cases hW' : W' ∈ {W' | W' ∈ F.madeGroups ∧ F.Incompatible W' W}
-    swap
-    · rw [Set.indicator_of_notMem hW']
-      exact zero_le
-    obtain ⟨⟨hW'g, hW'k⟩, hinc⟩ := hW'
-    obtain ⟨p, hp, hmade⟩ := TermGroup.exists_isMadeAt_mem_enlarge hW.2 hW'k
-      (h.domains_meet W hW.1 W' hW'g (F.incompatible_symm _ _ hinc))
-    rw [Set.indicator_of_mem (show W' ∈ {W' | W' ∈ F.madeGroups ∧ F.Incompatible W' W} from
-      ⟨⟨hW'g, hW'k⟩, hinc⟩)]
-    refine le_trans ?_ (single_le_sum (f := fun p ↦ {W' | W' ∈ F.groups ∧
-      W'.IsMadeAt (.inr p)}.indicator (F.productionWeight c) W') (fun _ _ ↦ zero_le) hp)
-    rw [Set.indicator_of_mem (show W' ∈ {W' | W' ∈ F.groups ∧ W'.IsMadeAt (.inr p)} from
-      ⟨hW'g, hmade⟩)]
-  calc ∑' W', _ ≤ ∑' W', ∑ p ∈ E, {W' | W' ∈ F.groups ∧ W'.IsMadeAt (.inr p)}.indicator
-        (F.productionWeight c) W' := tsum_le_tsum hpt
-    _ = ∑ p ∈ E, ∑' W', {W' | W' ∈ F.groups ∧ W'.IsMadeAt (.inr p)}.indicator
-        (F.productionWeight c) W' := Summable.tsum_finsetSum fun _ _ ↦ CompleteLattice.summable
+  calc ∑' W', {W' | W' ∈ F.madeGroups ∧ F.Incompatible W' W}.indicator (F.productionWeight c) W'
+      ≤ ∑ p ∈ E, ∑' W', {W' | W' ∈ F.groups ∧ W'.IsMadeAt (.inr p)}.indicator
+        (F.productionWeight c) W' := by
+        -- each of them is made at a cube of `π_k` in `X_W` or touching it
+        refine ENNReal.tsum_indicator_le_sum_tsum_indicator fun W' ⟨⟨hW'g, hW'k⟩, hinc⟩ ↦ ?_
+        obtain ⟨p, hp, hmade⟩ := TermGroup.exists_isMadeAt_mem_enlarge hW.2 hW'k
+          (h.domains_meet W hW.1 W' hW'g (F.incompatible_symm _ _ hinc))
+        exact ⟨p, hp, ⟨hW'g, hmade⟩, le_rfl⟩
     _ ≤ ∑ _p ∈ E, ENNReal.ofReal b.productionBound :=
         sum_le_sum fun p _ ↦ h.tsum_productionWeight_le hZ (.inr p)
     _ = #E * ENNReal.ofReal b.productionBound := by rw [sum_const, nsmul_eq_mul]
@@ -331,28 +317,24 @@ traversal (`ofReal_subtracted_mul_exp_le`). -/
 theorem summable_subtracted_mul_exp (h : F.IsDressed π c b a hG) (hZ : t.label.NoLargeFields) :
     Summable fun W : F.madeGroups ↦ ‖F.subtracted W‖ *
       Real.exp (c.ν / 64 * W.1.2.size + (1 / 60 + c.ν / 32 * W.1.2.size)) := by
-  set f : TermGroup C γ t.label.ord_le → ℝ := fun W ↦ ‖F.subtracted W‖ *
-    Real.exp (c.ν / 64 * W.2.size + (1 / 60 + c.ν / 32 * W.2.size))
   set T : (Σ c, Fin (γ c).length) → κ × ℕ := fun p ↦ (p.1, (p.2 : ℕ) / C.L ^ k)
   -- each group made at the step is charged to the traversal of one of its places
-  have hpt : ∀ W : F.madeGroups, ENNReal.ofReal (f W) ≤ ∑ p, ENNReal.ofReal (Real.exp (1 / 60)) *
-      {W' | W' ∈ F.groups ∧ W'.IsMadeAt (.inl (T p))}.indicator (F.productionWeight c) W := by
-    intro W
-    obtain ⟨p, hp⟩ := W.1.2.places_nonempty
-    refine (h.ofReal_subtracted_mul_exp_le W.2.1).trans (le_trans ?_ (single_le_sum
-      (f := fun p ↦ ENNReal.ofReal (Real.exp (1 / 60)) * {W' | W' ∈ F.groups ∧
-        W'.IsMadeAt (.inl (T p))}.indicator (F.productionWeight c) W) (fun _ _ ↦ zero_le)
-      (mem_univ p)))
-    rw [Set.indicator_of_mem (show W.1 ∈ {W' | W' ∈ F.groups ∧ W'.IsMadeAt (.inl (T p))} from
-      ⟨W.2.1, W.2.2, mem_image_of_mem _ hp⟩)]
-  refine ENNReal.summable_of_tsum_ofReal_ne_top (fun _ ↦ by positivity) (ne_top_of_le_ne_top ?_
-    (tsum_le_tsum hpt))
-  rw [Summable.tsum_finsetSum fun _ _ ↦ CompleteLattice.summable]
-  refine ENNReal.sum_ne_top.2 fun p _ ↦ ?_
-  rw [ENNReal.tsum_mul_left]
-  exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ne_top_of_le_ne_top ENNReal.ofReal_ne_top
-    ((tsum_comp_le_tsum_of_injective Subtype.val_injective _).trans
-      (h.tsum_productionWeight_le hZ (.inl (T p)))))
+  have hle : ∑' W : F.madeGroups, ENNReal.ofReal (‖F.subtracted W‖ *
+      Real.exp (c.ν / 64 * W.1.2.size + (1 / 60 + c.ν / 32 * W.1.2.size))) ≤
+        ∑ p, ∑' W, {W | W ∈ F.groups ∧ W.IsMadeAt (.inl (T p))}.indicator
+          (fun W ↦ ENNReal.ofReal (Real.exp (1 / 60)) * F.productionWeight c W) W := by
+    refine (tsum_subtype F.madeGroups fun W ↦ ENNReal.ofReal (‖F.subtracted W‖ *
+      Real.exp (c.ν / 64 * W.2.size + (1 / 60 + c.ν / 32 * W.2.size)))).le.trans ?_
+    refine ENNReal.tsum_indicator_le_sum_tsum_indicator fun W hW ↦ ?_
+    obtain ⟨p, hp⟩ := W.2.places_nonempty
+    exact ⟨p, mem_univ p, ⟨hW.1, hW.2, mem_image_of_mem _ hp⟩, h.ofReal_subtracted_mul_exp_le hW.1⟩
+  -- and `eq:production-clause` holds at each of the finitely many traversals
+  refine ENNReal.summable_of_tsum_ofReal_ne_top (fun _ ↦ by positivity)
+    (ne_top_of_le_ne_top (ENNReal.sum_ne_top.2 fun p _ ↦ ?_) hle)
+  simp_rw [Set.indicator_mul_right _ (fun _ ↦ ENNReal.ofReal (Real.exp (1 / 60))),
+    ENNReal.tsum_mul_left]
+  exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top
+    (ne_top_of_le_ne_top ENNReal.ofReal_ne_top (h.tsum_productionWeight_le hZ (.inl (T p))))
 
 /-- **The condition of Kotecký and Preiss for the reference gas** ([WL] `prop:rooted-sums`(iii),
 its proof): on the term without large-field regions, if `10368 u_⋆ e^{1/60} C_{S'} ρ_k ≤ ν`
@@ -404,6 +386,7 @@ theorem kp_referenceGas (h : F.IsDressed π c b a hG) (hZ : t.label.NoLargeField
         have hX : (#W.1.2.domain : ℝ) ≤ unitConstant Λ * W.1.2.size :=
           (W.1.2.card_domain_le_geomSize C.M).trans (h.geomSize_le W.1 W.2.1)
         have hX1 : (1 : ℝ) ≤ #W.1.2.domain := by exact_mod_cast W.1.2.domain_nonempty.card_pos
+        -- `u_⋆ > 0` from `1 ≤ #X_W ≤ u_⋆ σ(W)`: `unitConstant_pos` would need `Λ > 0`
         have hu : 0 < unitConstant Λ := by nlinarith [W.1.2.size_pos]
         have h1 : Real.exp (1 / 60) * b.productionBound ≤ c.ν / (5184 * unitConstant Λ) := by
           rw [le_div_iff₀ (by positivity)]
@@ -516,9 +499,7 @@ theorem tsum_occurrenceWeight_map_val_cubeSet_le (h : F.IsDressed π c b a hG)
   set P := b.productionBound
   -- without loops there are no groups
   rcases isEmpty_or_nonempty κ with hκ | hκ
-  · have : IsEmpty (TermGroup C γ t.label.ord_le) :=
-      ⟨fun W ↦ hκ.false W.2.loops_nonempty.choose⟩
-    have : IsEmpty F.madeGroups := ⟨fun W ↦ IsEmpty.false W.1⟩
+  · have : IsEmpty F.madeGroups := ⟨fun W ↦ IsEmpty.false W.1⟩
     have h0 : ∀ v : Multiset F.madeGroups × ℕ, ¬F.referenceGas.IsCluster v.1 := fun v hv ↦
       hv.ne_zero (Multiset.eq_zero_of_forall_notMem fun W ↦ (IsEmpty.false W).elim)
     simp [h0]
