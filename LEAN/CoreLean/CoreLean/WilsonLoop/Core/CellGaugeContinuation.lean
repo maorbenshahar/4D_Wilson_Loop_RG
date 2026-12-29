@@ -78,7 +78,7 @@ theorem RegularFamily.IsRegular.linGauge_eq (hE : E.IsRegular G D E₀ κ)
   let φ := fun w ↦ q.gauge (linGauge a (T w) (crdAt o))
   have hφ := differentiable_linGauge_ambient q a o hT
   have hd : DifferentiableOn ℂ (fun w ↦ E X (φ w) z) U := by
-    refine (hE.holomorphicOn _ hX _ hz).differentiableOn_comp
+    refine (hE.holomorphicNear _ hX _ hz).holomorphicOn.differentiableOn_comp
       (φ := φ) hφ.differentiableOn (fun w hw ↦ hball _ ?_ (mem_ball_zero_iff.mp hw))
     intro i
     exact (G.lieCSubmodule hG).add_mem

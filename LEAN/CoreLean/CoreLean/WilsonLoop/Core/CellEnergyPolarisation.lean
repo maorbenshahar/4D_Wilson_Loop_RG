@@ -50,8 +50,8 @@ private theorem analyticAt_cellSum_plane
     have hmem := (ht.eventually (eventually_ofCurrent_expMul_mem_pairSpace hP₀ hP hL hj
       ((C.pi j hj).unionSites X) hα₀ hα₁)).mono fun w hw ↦ hw (hT w)
     obtain ⟨V, hV, hVo, hV0⟩ := eventually_nhds_iff.mp hmem
-    refine ((hE.holomorphicOn X hX z hz).differentiableOn_comp (U := V) (fun w _ ↦ ?_)
-      fun w hw ↦ ⟨hV w hw, PairOn.memComplexified_ofCurrent _ _
+    refine ((hE.holomorphicNear X hX z hz).holomorphicOn.differentiableOn_comp (U := V)
+      (fun w _ ↦ ?_) fun w hw ↦ ⟨hV w hw, PairOn.memComplexified_ofCurrent _ _
         (expMul_mem_complexified P.setting.hG (fun _ _ ↦ G.complexified.one_mem) (hT w))⟩
       ).analyticAt_of_finiteDimensional (hVo.mem_nhds hV0)
     exact (PairOn.analyticAt_toAmbient_ofCurrent _ _ _ (expMul_family_analyticAt _ (fun _ ↦ 1)

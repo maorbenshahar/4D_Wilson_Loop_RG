@@ -287,7 +287,7 @@ theorem IsRegular.pairTerm_ward
   have hr := (T.continuous.tendsto' 0 0 (map_zero T)).eventually hmem
   have ha : AnalyticAt ℂ (E.pairTerm P.setting.hG X z) 0 := by
     obtain ⟨V, hV, hVo, hV0⟩ := eventually_nhds_iff.mp hmem
-    refine ((hE.holomorphicOn X hX z hz).differentiableOn_comp (U := V)
+    refine ((hE.holomorphicNear X hX z hz).holomorphicOn.differentiableOn_comp (U := V)
       (φ := pairExp P.setting.hG Q) (differentiable_pairExp Q).differentiableOn
       (fun v hv ↦ ⟨hV v hv, ?_⟩)).analyticAt_of_finiteDimensional (hVo.mem_nhds hV0)
     obtain ⟨_, _, hrep, -⟩ := hV v hv

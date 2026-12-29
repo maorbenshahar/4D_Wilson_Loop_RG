@@ -91,7 +91,7 @@ theorem RegularFamily.IsRegular.analyticOnNhd_pairTerm_chart
     (hm : ∀ v ∈ ball 0 1, pairExp P.setting.hG ((C.pi j hj).unionSites X) (T v) ∈
       pairSpace P j ((C.pi j hj).unionSites X) α₀ α₁ α₀) :
     AnalyticOnNhd ℂ (E.pairTerm P.setting.hG X z ∘ T) (ball 0 1) := by
-  refine ((hE.holomorphicOn _ hX _ hz).differentiableOn_comp
+  refine ((hE.holomorphicNear _ hX _ hz).holomorphicOn.differentiableOn_comp
     (φ := pairExp P.setting.hG ((C.pi j hj).unionSites X) ∘ T)
     ((differentiable_pairExp _).comp T.differentiable).differentiableOn
     (fun v hv ↦ ⟨hm v hv, ?_⟩)).analyticOnNhd_of_finiteDimensional isOpen_ball
