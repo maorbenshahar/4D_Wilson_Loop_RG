@@ -12,7 +12,7 @@ public import CoreLean.WilsonLoop.Core.TwistField
 
 ## Main statements
 
-* `unitNorm_movedForm_sub_sub_le` bounds the error at just one site.
+* `unitNorm_movedForm_sub_sub_le_mul` bounds the error at just one site.
 * `hasTwoFactorBoundAt` proves the two-factor step of Core `lem:link-product`.
 
 ## Implementation notes
@@ -43,7 +43,7 @@ variable {N : ℕ} {S : Scales} {G : GaugeGroup N} {U : Config N S.size}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 /-- The one-site error in Core `lem:link-product`, with the two sizes kept separate. -/
-theorem unitNorm_movedForm_sub_sub_le [NeZero N] (hU : IsGField G U) (ha : S.spacing 0 ≤ a)
+theorem unitNorm_movedForm_sub_sub_le_mul [NeZero N] (hU : IsGField G U) (ha : S.spacing 0 ≤ a)
     (hp : p ≤ 1 / 32) (hq : q ≤ 1 / 32)
     (hA : unitNorm U A a x ≤ p) (hB : unitNorm U B a x ≤ q) :
     unitNorm U (movedForm (S.spacing 0) B A - A - B) a x ≤ 576 * p * q := by
@@ -156,7 +156,7 @@ private theorem linkIncrement_zero [NeZero N] (hU : IsGField G U) (ha : S.spacin
   have zero {y} (h₁ : unitNorm U A a y ≤ p) (h₂ : unitNorm U B a y ≤ q) :
       gradU (S.spacing 0 : ℂ) U (linkError S A B) i y = 0 := by
     have e := (sq_mul_norm_gradU_le_unitNorm ha'.le i).trans
-      (unitNorm_movedForm_sub_sub_le hU ha (by linarith) (by linarith) h₁ h₂)
+      (unitNorm_movedForm_sub_sub_le_mul hU ha (by linarith) (by linarith) h₁ h₂)
     rw [mul_assoc, h, mul_zero] at e
     exact norm_le_zero_iff.mp (nonpos_of_mul_nonpos_right e (sq_pos_of_pos ha'))
   rw [linkIncrement, zero (hA.near z hd) (hB.near z hd), zero hA.unitNorm_le hB.unitNorm_le]
@@ -262,7 +262,7 @@ theorem hasTwoFactorBoundAt [NeZero N] (hU : IsGField G U) (ha : S.spacing 0 ≤
     have hyA := hA.near y hy
     have hyB := hB.near y hy
     have h : unitNorm U (linkError S A B) a y ≤ 576 * p * q :=
-      unitNorm_movedForm_sub_sub_le hU ha (by linarith) (by linarith) hyA hyB
+      unitNorm_movedForm_sub_sub_le_mul hU ha (by linarith) (by linarith) hyA hyB
     rw [e]
     refine (unitNorm_sub_le ha').trans ?_
     refine (add_le_add_left (unitNorm_sub_le ha') _).trans ?_
