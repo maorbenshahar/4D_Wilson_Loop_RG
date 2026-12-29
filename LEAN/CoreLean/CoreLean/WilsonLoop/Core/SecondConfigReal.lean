@@ -16,7 +16,8 @@ those of the reference field are, and the two moves are small in the units of th
 ## Main statements
 
 * `CoreLean.WilsonLoop.Label.AreSmallOld.IsFirstConfig.unitNorm_le_mul`,
-  `IsSecondConfig.unitNorm_le_mul`: `N(𝔶₃; x) ≤ K ς` and `N(𝔶₂; x) ≤ K M ς`.
+  `IsSecondConfig.unitNorm_le_mul`: `N(𝔶₃; x) ≤ K ς` and `N(𝔶₂; x) ≤ K M ς`, with the bound of the
+  sources of the second link in `IsSecondSource.sources_le_mul`.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.IsFirstConfig.exists_gField`,
   `IsSecondConfig.exists_gField`: the configurations as gauge fields with small plaquettes.
 
@@ -126,19 +127,23 @@ theorem IsFirstConfig.exists_gField {B : FlowBase N C.toScales} {k : Site C.size
       (h𝒳.chainNewSeq hL).PlaqDevLE (𝔖₃).Y (t + 20 * (τ₀ + m)) F :=
   hB.exists_gField_of_eq_gauge hU hm ht htN hτm hW hy hk h.eq_gauge
 
-/-- **The field `𝔶₂` is small** (Core, `eq:second-configuration` with `eq:second-smallness`):
-`N(𝔶₂; x) ≤ 2C_fl (2C_fl (2 + C_l) + 2K + C_l) M ς`, for the constant `K` (`C₂₈`) of the bounds
-(i), (ii) of `prop:second-configuration`, if the suprema of `𝔄`, `𝐇₃` and `𝐇'₂` and the bound `e` of
-the function `E°` of the first link are at most `ς`. -/
-theorem IsSecondConfig.unitNorm_le_mul {k : Site C.size → GLN}
-    (h : h𝒳.IsSecondConfig hL 𝔫 ν Y Y₂ Z Wp Cfl Cl e 𝔄 A J y k) {K ς : ℝ} {g g₀ : Site C.size → GLN}
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- **The sources of the second link are small** (Core, `eq:second-configuration` with
+`eq:second-smallness`): `𝔪₃ + n_{𝒜°} + C_l n^∂_{𝐇'₂} + e_{E°} ≤ (2C_fl (2 + C_l) + 2K + C_l) M ς`,
+for the constant `K` (`C₂₈`) of the bounds (i), (ii) of `prop:second-configuration`, if the
+suprema of `𝔄`, `𝐇₃` and `𝐇'₂` and the bound `e` of the function `E°` of the first link are at most
+`ς`. -/
+theorem IsSecondSource.sources_le_mul {H₃ : Form1 N C.size} {K ς : ℝ} {g g₀ : Site C.size → GLN}
     (hs : h𝒳.IsSecondSource hL 𝔫 ν Y₂ Z K ς J g g₀) (hY : (C.pi n ℓ.ord_le).unionSites Y₂ ⊆
       (C.pi n ℓ.ord_le).unionSites Y) (hδ : 0 ≤ ν.rate) (hCfl : 0 ≤ Cfl) (hCl : 0 ≤ Cl)
-    (hK : 0 ≤ K) (he : 0 ≤ e) (heς : e ≤ ς) (h₃ : h𝒳.IsSourceBound hL 𝔫 ν Y Z 𝔄 A.form₃ ς)
+    (hK : 0 ≤ K) (he : 0 ≤ e) (heς : e ≤ ς) (h₃ : h𝒳.IsSourceBound hL 𝔫 ν Y Z 𝔄 H₃ ς)
     (h₂ : ∀ x ∈ (𝔖₂).Y, (𝔖₂).unitNormOn ((𝔖₂).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y₂))
       ν.rate ((U₂).extend 1).toConfig J.outer x ≤ ς) {x : Site C.size} (hx : x ∈ (𝔖₂).Y) :
-    unitNorm ((U₂).extend 1).toConfig y ((𝔖₂).D.spacingAt x) x ≤
-      2 * Cfl * (2 * Cfl * (2 + Cl) + 2 * K + Cl) * (C.M * ς) := by
+    h𝒳.firstBound hL 𝔫 ν Y Z Cfl Cl e 𝔄 H₃ x +
+      (𝔖₂).weightedUnitNorm ν.rate ((U₂).extend 1).toConfig J.inner x +
+        Cl * (𝔖₂).unitNormOn ((𝔖₂).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y₂)) ν.rate
+          ((U₂).extend 1).toConfig J.outer x + (𝔖₂).dataNorm ν.rate J.exponent x ≤
+      (2 * Cfl * (2 + Cl) + 2 * K + Cl) * (C.M * ς) := by
   have hς : 0 ≤ ς := he.trans heς
   have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
   have hςM : ς ≤ C.M * ς := le_mul_of_one_le_left hς hM
@@ -169,9 +174,25 @@ theorem IsSecondConfig.unitNorm_le_mul {k : Site C.size → GLN}
       · exact (hs.exponent_le b hb hbY).trans_eq (mul_assoc _ _ _)
   have k₄ := mul_le_mul_of_nonneg_left ((h₂ x hx).trans hςM) hCl
   have k₁' := k₁.trans (mul_le_mul_of_nonneg_left hςM (by positivity))
+  linarith
+
+/-- **The field `𝔶₂` is small** (Core, `eq:second-configuration` with `eq:second-smallness`):
+`N(𝔶₂; x) ≤ 2C_fl (2C_fl (2 + C_l) + 2K + C_l) M ς`, for the constant `K` (`C₂₈`) of the bounds
+(i), (ii) of `prop:second-configuration`, if the suprema of `𝔄`, `𝐇₃` and `𝐇'₂` and the bound `e` of
+the function `E°` of the first link are at most `ς`. -/
+theorem IsSecondConfig.unitNorm_le_mul {k : Site C.size → GLN}
+    (h : h𝒳.IsSecondConfig hL 𝔫 ν Y Y₂ Z Wp Cfl Cl e 𝔄 A J y k) {K ς : ℝ} {g g₀ : Site C.size → GLN}
+    (hs : h𝒳.IsSecondSource hL 𝔫 ν Y₂ Z K ς J g g₀) (hY : (C.pi n ℓ.ord_le).unionSites Y₂ ⊆
+      (C.pi n ℓ.ord_le).unionSites Y) (hδ : 0 ≤ ν.rate) (hCfl : 0 ≤ Cfl) (hCl : 0 ≤ Cl)
+    (hK : 0 ≤ K) (he : 0 ≤ e) (heς : e ≤ ς) (h₃ : h𝒳.IsSourceBound hL 𝔫 ν Y Z 𝔄 A.form₃ ς)
+    (h₂ : ∀ x ∈ (𝔖₂).Y, (𝔖₂).unitNormOn ((𝔖₂).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y₂))
+      ν.rate ((U₂).extend 1).toConfig J.outer x ≤ ς) {x : Site C.size} (hx : x ∈ (𝔖₂).Y) :
+    unitNorm ((U₂).extend 1).toConfig y ((𝔖₂).D.spacingAt x) x ≤
+      2 * Cfl * (2 * Cfl * (2 + Cl) + 2 * K + Cl) * (C.M * ς) := by
   refine (h.unitNorm_le x hx).trans ?_
   rw [mul_assoc (2 * Cfl)]
-  exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+  exact mul_le_mul_of_nonneg_left (hs.sources_le_mul hY hδ hCfl hCl hK he heς h₃ h₂ hx)
+    (by positivity)
 
 /-- **The second configuration at real data is a gauge field with small plaquettes** (Core, the
 proof of `lem:component-hypotheses`(ii); `prop:second-configuration`, `cor:moved-plaquette`): let

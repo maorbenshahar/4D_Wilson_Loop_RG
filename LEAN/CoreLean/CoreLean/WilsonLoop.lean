@@ -2652,6 +2652,14 @@ public import CoreLean.WilsonLoop.Core.ThirdConstraintClose
 public import CoreLean.WilsonLoop.Core.ThirdConstraintDecay
 public import CoreLean.WilsonLoop.Core.ThirdExists
 public import CoreLean.WilsonLoop.Core.ThirdExistsData
+public import CoreLean.WilsonLoop.Core.ThirdExistsMoves
+public import CoreLean.WilsonLoop.Core.ThirdExistsMovesAverages
+public import CoreLean.WilsonLoop.Core.ThirdExistsMovesCentre
+public import CoreLean.WilsonLoop.Core.ThirdExistsMovesComplex
+public import CoreLean.WilsonLoop.Core.ThirdExistsMovesFrames
+public import CoreLean.WilsonLoop.Core.ThirdExistsMovesGauge
+public import CoreLean.WilsonLoop.Core.ThirdExistsMovesLink
+public import CoreLean.WilsonLoop.Core.ThirdExistsMovesPair
 public import CoreLean.WilsonLoop.Core.ThirdFieldAtRealPair
 public import CoreLean.WilsonLoop.Core.ThirdInsideApply
 public import CoreLean.WilsonLoop.Core.ThirdInsideApplyBackground

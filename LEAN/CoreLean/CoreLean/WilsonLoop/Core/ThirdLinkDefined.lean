@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ThirdExistsMoves
 public import CoreLean.WilsonLoop.Core.ThirdLinkMove
 public import CoreLean.WilsonLoop.Core.WilsonTailArgumentAtRealPair
 
@@ -146,12 +147,11 @@ theorem MinimiserConstants.isBodyConfigDefined_of_areBodyConfigsReal
       h𝒳.IsBodyConfigDefined hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 f F.toConfig H₁ H₂ H₃ := by
   obtain ⟨cd, hcd, Hd⟩ := exists_isBodyConfigDefined_of_isMoveOn (G := G) hr hG L
   obtain ⟨cp, hcp, Hp⟩ := AreSmallOld.exists_isMoveOn_bodyData (G := G) hr hG L
-  obtain ⟨cA, Cτ', hcA, -, HA⟩ := AreSmallOld.exists_averages_of_isLayerPairRep (G := G) hr hG L
   refine ⟨min cd cp, lt_min hcd hcp, ?_⟩
   intro W K hK hBa eMc hMc Kd ν c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ hKd hc hb hc₁₀' hc₁₄ hC₂₄ hbox
     hν₀ hν₁ hBd
   obtain ⟨Kc, Cm, Cτ, a₀, hKc, hCm, hCτ, ha₀, H⟩ :=
-    hKd.exists_hasWilsonMoves hK W.hL hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox
+    hKd.exists_hasDataMoves hK W.hL hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox
   refine ⟨a₀ / 2, by positivity, fun {aStar} ha ha' ↦ ?_⟩
   obtain ⟨c₁₀'', c, h₁₀, -, -, hc', H⟩ := H aStar ha (by linarith)
   obtain ⟨δ, hδ, Hp⟩ := Hp ha
@@ -164,7 +164,7 @@ theorem MinimiserConstants.isBodyConfigDefined_of_areBodyConfigsReal
   have hCm₀ := one_pos.trans_le hCm
   have hC₂₄' := zero_le_one.trans hC₂₄
   obtain ⟨γ₁, hγ₁, Hsm⟩ := aₛ.exists_isWilsonPartMoveSmall hL₁ M h₁₀
-    (show 0 < min c (min cA (δ / Cm)) by positivity) hKc hC₂₄' one_pos le_rfl 0 (max Cτ Cτ')
+    (show 0 < min c (δ / Cm) by positivity) hKc hC₂₄' one_pos le_rfl 0 Cτ
       aₛ.Cα₀ aₛ.q₀ aₛ.Cα₁ aₛ.q₁
   obtain ⟨γ₂, hγ₂, hsize⟩ := aₛ.exists_labelDataSize_sqrt_le hL₁ M one_pos hc' aStar
   obtain ⟨γ₃, hγ₃, hα, hdec⟩ := (eventually_mem_nhdsWithin.and
@@ -179,14 +179,6 @@ theorem MinimiserConstants.isBodyConfigDefined_of_areBodyConfigsReal
   have hSL := h𝔫.L_eq
   have hsm := (Hsm hS hSL hSM hg.1 P.toOperationParams n hn hdep le_rfl le_rfl
     (S.α₀_pos n hn).le (hS.α₀_eq n hn).le (S.α₁_pos n hn).le (hS.α₁_eq n hn).le).toIsWilsonMoveSmall
-  have hε := (le_mul_of_one_le_left hsm.rc_pos.le
-    (one_le_mul_of_one_le_of_one_le hC₂₄ (one_le_pow₀ S.one_le_cast_M))).trans hsm.box_le
-  have hεA := hε.trans ((min_le_right _ _).trans (min_le_left _ _))
-  have hεδ := hε.trans ((min_le_right _ _).trans (min_le_right _ _))
-  have hτ := (le_mul_of_one_le_left hsm.form_nonneg
-    (hCτ.trans (le_max_left _ Cτ'))).trans hsm.form_le
-  have hα' := le_mul_of_one_le_left hsm.plaq_nonneg
-    (one_le_pow₀ (n := 2) (show (1 : ℝ) ≤ S.L by exact_mod_cast S.L_pos))
   have hδP := Label.le_of_labelDataSize_le hsm.rc_pos.le
     (hsize hS hSL hSM hg.2.1 P hPa n hn (h𝒳 X hX).oldOrder_lt hdep hδ')
   -- The two moves on the inner bonds.
@@ -204,14 +196,14 @@ theorem MinimiserConstants.isBodyConfigDefined_of_areBodyConfigsReal
     rw [← hU, restrict_extend_restrict hY]
   have h𝒵 := hZ.isWilsonPartCentreAt
   have hrF := hZ.isRealFields
-  have hfour := (H h𝔫 h𝔱.usesAxialOrMeanTransports hPa
-    (hsm.mono (min_le_left _ _) (le_max_left _ _)) hY₂ hU' h𝒵.toIsWilsonCentreAt
+  have hm := hsm.labelMoveSize_le.trans (min_le_right _ _)
+  rw [le_div_iff₀' hCm₀] at hm
+  have hdata := H h𝔫 h𝔱.usesAxialOrMeanTransports hPa (hsm.mono (min_le_left _ _) le_rfl) hY₂ hU'
+    h𝒵.toIsWilsonCentreAt h𝒵.chain_labelData
     (fun i hi b hb ↦ ⟨(hrF.box i hi b hb).1, (hrF.box i hi b hb).2.trans hδP.2.1⟩)
     (fun m hm ↦ h𝒵.label.coord_eq ▸ (hrF.norm_coord_le m hm).trans
-      (hδP.2.2 _ (Nat.le_add_right _ _) hm)) hrep h₀ h₁).2
-  rw [hF] at hfour
-  have hm := hsm.labelMoveSize_le.trans ((min_le_right _ _).trans (min_le_right _ _))
-  rw [le_div_iff₀' hCm₀] at hm
+      (hδP.2.2 _ (Nat.le_add_right _ _) hm)) hrep h₀ h₁ hm
+  rw [hF] at hdata
   have hd := Hd (s := c₉ * (S.M : ℝ)⁻¹ ^ 10) (U := F.toConfig) (H₁ := H₁)
     (H₂ := H₂) (H₃ := H₃) (η := aStar) hK (hBa.trans (min_le_left _ _)) hKd hMc h𝔫 h𝒵
     hZ.star_nonneg hZ.star_le
@@ -226,9 +218,6 @@ theorem MinimiserConstants.isBodyConfigDefined_of_areBodyConfigsReal
   obtain rfl := h𝔫.r_eq
   obtain rfl := h𝔫.eMc_eq
   have h𝔟 : 𝔫.toBoundaryParams.IsOfMinimiser K := ⟨h𝔫.cubeTest_eq, hMc⟩
-  obtain ⟨-, -, -, -, havg⟩ := HA rfl h𝔟 hK h𝒳 hL hX hY₂ hU' hrep hsm.plaq_nonneg
-    (by linarith [hsm.plaq_le]) hsm.form_nonneg (hτ.trans hεA) h₀ h₁
-  rw [hF] at havg
   have hz := hZ.isSecondCentre.isRegularCentre
   rw [hν₀, hν₁, ← h𝔫.a₀v_eq, ← h𝔫.a₁v_eq] at hz
   have hpoly := hZ.hasSmallNumbers.toHasSmallPolydisc.mono haᵥ.2
@@ -240,15 +229,10 @@ theorem MinimiserConstants.isBodyConfigDefined_of_areBodyConfigsReal
       (h𝒳.bodyDomain_sdiff_chainNbhd_subset hX (k := 1) (by norm_num)) ▸ hz)
     (hZ.isFirstCentre.bound_eq ▸ hBd) hpoly (hconf.second.mono hαc) hc₀.le (min_le_left _ _)
       (hnum.trans (min_le_left _ _)) (by rw [h𝔫.a₁v_eq]; linarith [hnum.trans (min_le_right _ _)])
-        (fun p h ↦ (hp p h).trans (by gcongr; exact min_le_left _ _)) hform ?_ ?_)
-  · intro i hi
-    rw [h𝒵.chain_labelData]
-    simpa only [AreSmallOld.pairArguments, dite_eq_left hX] using (hfour.mono hm).label_data i hi
-  · intro i hi
-    rw [h𝒵.chain_base]
-    exact (havg i hi).mono (inter_subset_inter_left (Scales.bondsWithin_mono
-      (bodyDomain_mono (Nat.zero_le 2))))
-      (((mul_le_mul_of_nonneg_right (le_max_right _ _) hsm.form_nonneg).trans hsm.form_le).trans
-        (hεδ.trans (div_le_self hδ.le hCm)))
+        (fun p h ↦ (hp p h).trans (by gcongr; exact min_le_left _ _)) hform
+          (hdata.isMoveOn_labelData H₁ H₂ H₃) fun i hi ↦ ?_)
+  rw [h𝒵.chain_base]
+  exact (hdata.isMoveOn_averages i hi).mono (inter_subset_inter_left (Scales.bondsWithin_mono
+    (bodyDomain_mono (Nat.zero_le 2)))) le_rfl
 
 end CoreLean.WilsonLoop

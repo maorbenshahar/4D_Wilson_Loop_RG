@@ -16,6 +16,9 @@ public import CoreLean.WilsonLoop.Core.RealThirdFieldOfBase
 public import CoreLean.WilsonLoop.Proof.ChainAttachments
 public import CoreLean.WilsonLoop.Core.ThirdExistsData
 public import CoreLean.WilsonLoop.Core.ThirdExists
+public import CoreLean.WilsonLoop.Core.ThirdExistsMovesCentre
+public import CoreLean.WilsonLoop.Core.ThirdExistsMovesComplex
+public import CoreLean.WilsonLoop.Core.ThirdExistsMovesPair
 public import CoreLean.WilsonLoop.Core.ThirdInsideData
 public import CoreLean.WilsonLoop.Core.ThirdInsideDataReal
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
@@ -1039,6 +1042,12 @@ theorem componentAttachments : True := by
   have _ := @Label.IsSmallOld.exists_eventually_realComponentIntegral_le
   -- prop:lumped-real on those readings, using the local part and lem:wilson-tail.
   have _ := @Label.ComponentEvaluation.eventually_hasRealLumpedBounds
+  -- lem:third-exists: the second configuration of the centre has small plaquettes.
+  have _ := @Label.AreSmallOld.exists_areBodyConfigsReal_base
+  -- lem:third-exists at a pair: the moves of the averages and of the data of the label.
+  have _ := @MinimiserConstants.exists_hasThirdHypotheses_at_pair
+  -- lem:third-exists at a complex pair.
+  have _ := @MinimiserConstants.exists_hasThirdHypotheses_at_complexPair
   trivial
 
 end CoreLean.WilsonLoop

@@ -379,7 +379,7 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
   obtain ⟨a₃, ha₃, H₃⟩ := Label.AreSmallOld.exists_isSecondFrame_of_isFirstOutput (G := G) hr hG L
   obtain ⟨a₄, ha₄, H₄⟩ := Label.AreSmallOld.exists_isLinkCentre_of_isFirstOutput (G := G) hr hG L
   obtain ⟨a₅, ha₅, H₅⟩ := Label.AreSmallOld.exists_isFirstArgument_arguments (G := G) hr L
-  obtain ⟨a₆, ha₆, H₆⟩ := Label.AreSmallOld.exists_fieldAverage_eq_complexAverages (G := G) hr L
+  obtain ⟨a₆, ha₆, H₆⟩ := Label.AreSmallOld.exists_boxPairAt_fieldAverage_eq (G := G) hr L
   obtain ⟨a₇, ha₇, H₇⟩ := Label.AreSmallOld.exists_isSecondDefined (G := G) hr hG L
   refine ⟨min (min a₁ a₂) (min (min a₃ a₇) a₄), by positivity, ?_⟩
   intro K eMc ν Kd c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑ Cl Cfl cg Cβ hK hMc hν₀ hν₁ hδ hBd hβ₀ hβ₁ hc hc₁₀
@@ -497,8 +497,10 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
   have hA' := H₅ hCL h𝔫.r_eq ht₀ ht.2.1.1 hτ₀ hε.le hδ hZ hA hA₂.unitNorm_form_le le_rfl
   obtain ⟨m, hm, hle'⟩ := hA'.exists_le
   have hF' := H₁ τ₀ (2 * ς) _ _ 0 Z.arguments (hA'.mono le_rfl (by linarith))
-    (fun X hX hXY b hb ↦ (hZ₂.cutReference_eq X hX hXY b hb).trans ?_) m hm (by linarith)
-      (by linarith) 7 (.inl rfl)
+    (fun X hX hXY b hb ↦ (hZ₂.cutReference_eq X hX hXY b hb).trans
+      (H₆ hCL h𝒳 hL 𝔫 h𝔫.r_eq ht₀ ht.2.2 hZ.isReferenceField.mem_regularFields X hX
+        (hXY.trans hD.second_subset_first) b hb _ _ _).2) m hm (by linarith) (by linarith) 7
+          (.inl rfl)
   · -- the numbers
     have hcen := H₄ hCL hmT h𝔫.r_eq h1 hn hD hmin ha₀ hBd' hsm₄
       hZ hZ₂ hF' hv hθ hϑ₀ ht₀ hτ₀ htΛ (by linarith) (by linarith) (by linarith)
@@ -542,16 +544,6 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
           hx).trans ?_
       refine le_trans ?_ (mul_le_mul_of_nonneg_right (le_max_right _ _) hς₀)
       linarith
-  · -- the averages of the reference field are the holomorphic ones
-    have hav : fieldAverage C.toScales 𝔫.cubeTest.hr n ℓ.ord_le Z.base =
-        fieldAverage C.toScales hr n ℓ.ord_le Z.base := by rw [h𝔫.cubeTest_eq]; rfl
-    refine CubeTestParams.boxPairReference_apply_congr
-      ((CubeGrid.isUnion_unionSites X).of_dvd (C.cells_side_dvd_pi ℓ.ord_le)) (fun d hd ↦ ?_)
-      ((h𝒳 X hX).bondsMeeting_treatedBox_subset_bondsWithin ℓ.ord_le le_rfl hb)
-    rw [hav]
-    exact H₆ hCL h𝒳 hL ht₀ ht.2.2 hZ.isReferenceField.mem_regularFields X hX
-      (CubeGrid.unionSites_subset_unionSites.1 ((CubeGrid.unionSites_mono hXY).trans
-        (((C.pi n ℓ.ord_le).subset_enlargeSites 1 _).trans hYY))) d (mem_sdiff.1 hd).1
 
 end MinimiserConstants
 

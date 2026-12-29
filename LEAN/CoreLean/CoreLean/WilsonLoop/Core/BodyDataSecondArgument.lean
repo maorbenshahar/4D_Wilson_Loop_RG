@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BodyDataNear
 public import CoreLean.WilsonLoop.Core.BodyFirstMap
 public import CoreLean.WilsonLoop.Core.BodySecondConfig
+public import CoreLean.WilsonLoop.Core.ThirdExistsMovesFrames
 
 /-!
 # The links of the body under the hypotheses of `prop:second-configuration`
@@ -22,6 +23,9 @@ the averages of the second configuration.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.Label.AreSmallOld.exists_secondMap_of_isSecondArgument`: at every pair with
+  the hypotheses of the two propositions `c₂` is outside the component the transform of a small move
+  of the reference field; and at a real pair `c₃` and `c₂` are real minimisers.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.exists_areBodyConfigsReal_of_isSecondArgument`: `c₃` and
   `c₂` are real minimisers at a real pair with the hypotheses of the two propositions.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.exists_isBodyDataNear_of_isSecondArgument`: the data of
@@ -82,7 +86,218 @@ structure IsRealArgument (B : FlowBase N C.toScales)
 
 end Real
 
+/-- **The body outside `X^{∼1}` lies in the domain of the second link** (Core,
+`def:chain-pair`(iv)): `𝖻_X ∖ X^{∼1} ⊆ 𝖻_X^{∼1} ∖ 𝒲₂`. -/
+theorem bodyDomain_sdiff_componentNbhd_subset_sdiff_chainNbhd {C : CubeSystem}
+    {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
+    {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳) :
+    ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1 ⊆
+      ℓ.bodyDomain X 1 \ ℓ.chainNbhd P.toOperationParams 𝒳 2 := by
+  rw [← inter_chainOuterRegion_inter_eq
+    (h𝒳.bodyDomain_sdiff_chainNbhd_subset hX (k := 1) (by norm_num))]
+  exact (bodyDomain_sdiff_componentNbhd_subset 0).trans
+    (h𝒳.bodyDomain_sdiff_subset_secondSupport hX (Nat.zero_le 1) (by norm_num))
+
 variable [NeZero N] [CompactSpace G.carrier]
+
+/-- **The second configuration of the body as a function of the pair** (Core,
+`prop:first-configuration`, `prop:second-configuration`), at complex and at real pairs.  With the
+constants of `MinimiserConstants.exists_isSecondConfig` there are `ϑ₁, ϑ₄, c > 0` and `C₃, C₂₉ ≥ 1`
+with the following property.  Let the centres of the body satisfy the hypotheses of the two
+propositions on the reference field `U`, on the domains `𝖻_X^{∼2}` and `𝖻_X^{∼1}`.  Then there are
+functions `y₃`, `k₃` of `W₀`, `𝔄` and `𝐇₃`, the field and the transformation of the first
+configuration (`Label.AreSmallOld.IsBodyFirstMap`), and a function `h₀` with values in `G`, all
+chosen before the pair, such that at every pair which satisfies the hypotheses of the two
+propositions at a number `ς` with `Mς ≤ ϑ₄`
+
+* if the transformation `g₂` of the base of the second link is on `𝖻_X ∖ X^{∼1}` within `ς` of a
+  function `g₁` with values in `G`, then `c₂ = (e^{ia₀F}U)^k` there, with `F` in `𝔤^c`,
+  `a_n|F| ≤ C₂₉Mς`, and `k` within `C₂₉Mς` of the function `h₀g₁⁻¹` (`Scales.IsFramedMoveOn`), so
+  that at two pairs the transformations are near each other (the proof of `lem:third-exists`, "The
+  function `B̂_1`");
+* if the pair is real, the configurations `c₃` and `c₂` are on their supports gauge fields with
+  plaquettes of the size `C₂₉Mς` (`cor:moved-plaquette`). -/
+theorem exists_secondMap_of_isSecondArgument {r : ℝ} (hr : G.IsLogRadius r)
+    (hG : G.LieInput) {L : ℕ} (hL₀ : 0 < L) :
+    ∃ a > (0 : ℝ), ∀ {K : MinimiserConstants G r L} {eMc : ℕ} {ν : FlowNumbers}
+      {Kd : BackgroundFieldNumbers} {c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑ Cl Cfl cg : ℝ} {Cβ : ℝ → ℝ},
+      K.IsMinimalOrbit hr hG → L * K.R₂ * K.M₁ ≤ L ^ eMc → ν.a₀v = K.a₀v → ν.a₁v = K.a₁v →
+      0 ≤ ν.rate → 0 ≤ ν.bound → 0 ≤ ν.βd → ν.βd ≤ 1 →
+      K.IsFreeDataConstants hr hG eMc c₉ B₈ → 0 < c₁₀ → 0 ≤ C₂₄ →
+      K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀ c₁₄ C₂₄ →
+      K.IsCollarFlowConstants hr hG eMc ν ϑcol Cfl cg Cβ →
+      K.IsChainLinkConstants hr hG eMc ν ϑcol ϑf ϑ Cl →
+      ∃ ϑ₁ > (0 : ℝ), ∃ ϑ₄ > (0 : ℝ), ∃ c > (0 : ℝ), ∃ C₃ ≥ (1 : ℝ), ∃ C₂₉ ≥ (1 : ℝ),
+        ∀ {C : CubeSystem} {𝔫 : StageNumbers C G}, 𝔫.UsesMinimiserConstants K hr hG eMc →
+        eMc ≤ C.eM₂ → ∀ {𝔱 : RetainedGauge.TransportRule},
+        𝔫.𝔱 = TransportRule.ofRetained C.toScales hr hG 𝔱 →
+        ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
+          {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
+          {hL : 28 ≤ C.L} {X : Finset (C.pi n ℓ.ord_le).Idx}, X ∈ 𝒳 →
+        ∀ {ε : ℝ}, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ c → (C.M : ℝ) ^ 5 * C.R n * ε ≤ c →
+        C₂₄ * (C.M : ℝ) ^ 7 * ε ≤ c₁₄ →
+        ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {t tΛ : ℝ}
+          {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
+          {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
+          {Zr Zr₂ : MinimiserCentre G C.toScales}, t ≤ ϑ₁ → 0 ≤ tΛ →
+        h𝒳.IsFirstCentre hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν (ℓ.bodyCubes X 2) 𝒵.box Zr
+          (𝒵.chainAt (f X)) t →
+        h𝒳.IsSecondCentre hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν (ℓ.bodyCubes X 1) 𝒵.box Zr₂
+          (𝒵.chainAt (f X)) t tΛ →
+        (𝒵.chainAt (f X)).HasSmallNumbers Zr ν.a₀v a →
+        ∃ (y₃ : FlowBase N C.toScales → Form1 N C.size → Form1 N C.size → Form1 N C.size)
+          (k₃ : FlowBase N C.toScales → Form1 N C.size → Form1 N C.size → Site C.size → GLN)
+          (h₀ : Site C.size → GLN),
+          h𝒳.IsBodyFirstMap hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν X 𝒵 f Zr hr c₉ B₈ C₂₄
+            (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ C₂₉ t ε ϑ₁ y₃ k₃ ∧
+          (∀ x, h₀ x ∈ G.carrier) ∧
+          ∀ {τ₀ ς : ℝ} {B : FlowBase N C.toScales} {g₂ : Site C.size → GLN}
+            {𝔄 A' : Form1 N C.size} {U : Config N C.size} {H₁ H₂ H₃ : Form1 N C.size},
+          h𝒳.IsFirstArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν (ℓ.bodyCubes X 2) 𝒵.box Zr
+            (𝒵.chainAt (f X)) hr c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ t τ₀ ε ϑ₁ B 𝔄 A'
+              (h𝒳.pairArguments hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵 U f H₁ H₂ H₃) →
+          h𝒳.IsSecondArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν (ℓ.bodyCubes X 2)
+            (ℓ.bodyCubes X 1) 𝒵.box Zr₂ (𝒵.chainAt (f X)) t τ₀ tΛ (C₂₄ * (C.M : ℝ) ^ 7 * ε)
+              (32000 * B₈ * (C.M : ℝ) ^ 7 * ε) ς B g₂ 𝔄
+                (h𝒳.pairArguments hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵 U f H₁ H₂ H₃) (k₃ B 𝔄 H₃) →
+          C.M * ς ≤ ϑ₄ →
+          (∀ {g₁ : Site C.size → GLN}, (∀ x ∈ ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1,
+              g₁ x ∈ G.carrier ∧ AnchorBound (g₂ x * (g₁ x)⁻¹) ς) →
+            C.IsFramedMoveOn G n (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1) 𝒵.chain.base
+              (fun x ↦ h₀ x * (g₁ x)⁻¹) (C₂₉ * (C.M * ς))
+                (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus (ℓ.bodyDomain X 1)
+                  (ℓ.bodyDomain X 2) (𝒵.chainAt (f X))
+                    (h𝒳.pairArguments hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵 U f H₁ H₂ H₃))) ∧
+          (h𝒳.IsRealArgument hL 𝔫 (ℓ.bodyCubes X 2) (ℓ.bodyCubes X 1) B g₂ 𝔄
+            (h𝒳.pairArguments hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵 U f H₁ H₂ H₃) →
+          0 ≤ ς ∧ ∃ F₃ F₂ : GField G C.size,
+            h𝒳.AreBodyConfigsReal hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 f U H₁ H₂ H₃ F₃ F₂
+              (C₂₉ * (C.M * ς))) := by
+  obtain ⟨a₁, ha₁, H⟩ := MinimiserConstants.exists_isSecondConfig (G := G) hr hG L
+  obtain ⟨a₂, ha₂, Hfst⟩ := MinimiserConstants.exists_isBodyFirstMap (G := G) hr hG L
+  refine ⟨min a₁ a₂, by positivity, ?_⟩
+  intro K eMc ν Kd c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑ Cl Cfl cg Cβ hK hMc hν₀ hν₁ hδ hBd hβ₀ hβ₁ hc hc₁₀
+    hC₂₄ hbox hfl hl
+  have hCfl := hfl.nonneg
+  have hCl := hl.nonneg
+  have hB₈ := hc.one_le
+  have hMc' : K.R₂ * K.M₁ ≤ L ^ eMc :=
+    (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ hL₀)).trans hMc
+  obtain ⟨ϑ₁, hϑ₁, ϑ₄, hϑ₄, c, hc', C₃, hC₃, C₂₈, hC₂₈, -, H⟩ := H hK hMc' hν₀ hν₁ hδ hBd hβ₀ hβ₁ hc
+    hc₁₀ hC₂₄ hbox hfl hl
+  obtain ⟨ϑ₂, hϑ₂, c₂, hc₂, C₃', hC₃', K₁, hK₁, Hfst⟩ :=
+    Hfst hK hMc' hν₀ hν₁ hδ hBd hc hfl hl hc₁₀ hbox
+  have hN : 0 < √(N : ℝ) := Real.sqrt_pos.2 (Nat.cast_pos.2 (NeZero.pos N))
+  -- the constants of the bounds of the fields `𝔶₃` and `𝔶₂`
+  set K₃ := 2 * Cfl * (2 + Cl) with hK₃
+  set K₂ := 2 * Cfl * (2 * Cfl * (2 + Cl) + 2 * C₂₈ + Cl) with hK₂
+  have hK₃₀ : 0 ≤ K₃ := by positivity
+  have hK₂₀ : 0 ≤ K₂ := by positivity
+  set Λ := 21 + 20 * (K₃ + K₂) with hΛ
+  have hΛ₁ : 1 ≤ Λ := by linarith
+  have hΛ₀ : 0 < Λ := by linarith
+  -- the constant of the frame
+  set Kf := 4 + 4 * C₂₈ + (2 * Cfl + 16 * |cg|) * (2 * Cfl * (2 + Cl) + 2 * C₂₈ + Cl) with hKf
+  have hKf₀ : 0 < Kf := by positivity
+  refine ⟨min ϑ₁ ϑ₂, by positivity,
+    min ϑ₄ (min (1 / Kf) (min (1 / 1024 / Λ) (1 / (512 * √(N : ℝ)) / Λ))),
+    by positivity, min c c₂, by positivity, max C₃ C₃', hC₃.trans (le_max_left _ _),
+      max (max Λ K₁) Kf, hΛ₁.trans ((le_max_left _ _).trans (le_max_left _ _)), ?_⟩
+  intro C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL X hX ε hε h16 h5 h14 R t tΛ 𝒵 f Zr Zr₂ ht htΛ hZ hZ₂ hsm
+  obtain ⟨h16, h16'⟩ := le_min_iff.1 h16
+  obtain ⟨h5, h5'⟩ := le_min_iff.1 h5
+  obtain ⟨ht, ht'⟩ := le_min_iff.1 ht
+  have hA := (h𝒳 X hX).isActive
+  have h1 : 1 ≤ P.oldOrder n := hA.one_le_oldOrder
+  have hD := h𝒳.areConfigDomains_bodyCubes hX
+  have hM₁ : 𝔫.cubeTest.M₁ ≤ C.L ^ 𝔫.toBoundaryParams.eMc :=
+    h𝔫.M₁_le (K.eM₁_le_of_mul_le hMc')
+  have hMc1 : 1 ≤ 𝔫.toBoundaryParams.eMc := 𝔫.one_le_eMc
+  obtain ⟨χ₃, hχ₃⟩ := (h𝒳.firstSetting 𝔫.toBoundaryParams hL
+    (ℓ.bodyDomain X 2)).exists_isBoundaryCutoff (by omega) hM₁ hMc1 ℓ.ord_le (ℓ.bodyDomain X 2)
+  obtain ⟨χ₂, hχ₂⟩ := (h𝒳.secondSetting 𝔫.toBoundaryParams hL
+    (ℓ.bodyDomain X 1)).exists_isBoundaryCutoff (by omega) hM₁ hMc1 ℓ.ord_le (ℓ.bodyDomain X 1)
+  obtain ⟨y₁, g₁, 𝒜₁, E₁, υ₁, y₂, g₂, 𝒜₂, E₂, υ₂, h₀, v, A₀, θ, hyg₁, hAE₁, hmap, -, -, hv, -,
+    hmap₂, H⟩ :=
+    H C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL (ℓ.bodyCubes X 2) (ℓ.bodyCubes X 1) ℓ.supportPlus h1
+      (h𝒳 X hX).oldOrder_lt hD (h𝒳.bodyDomain_sdiff_chainNbhd_subset hX (by norm_num)) ε hε h16 h5
+        h14 R t tΛ 𝒵.box Zr Zr₂ (𝒵.chainAt (f X)) ht htΛ hZ hZ₂ (hsm.mono (min_le_left _ _)) χ₃ χ₂
+          hχ₃ hχ₂
+  have hfst := Hfst h𝔫 hM₂ h𝔱 hX hε h16' h5' h14 ht' hZ (hsm.mono (min_le_right _ _)) hyg₁ hAE₁
+  refine ⟨_, _, fun x ↦ h𝒳.secondReference 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2) h₀ v
+    (SmallFieldBlocks.bc (h𝒳.secondSetting 𝔫.toBoundaryParams hL
+      (ℓ.bodyDomain X 1)).D'.toDomSeq x),
+    hfst.mono hX (zero_le_one.trans hc.one_le) hε.le (zero_le_one.trans hK₁)
+    (le_max_right _ _) ((le_max_right _ _).trans (le_max_left _ _)) (min_le_right _ _),
+      fun x ↦ secondReference_mem hv.gauge_mem _, ?_⟩
+  intro τ₀ ς B g 𝔄 A' U H₁ H₂ H₃ hA₁ hA₂ hς
+  replace hA₁ := hA₁.mono (le_max_left C₃ C₃') (min_le_left ϑ₁ ϑ₂)
+  simp only [le_min_iff] at hς
+  obtain ⟨hς₄, hςf, hςc, hςN⟩ := hς
+  rw [le_div_iff₀ hΛ₀] at hςc hςN
+  rw [le_div_iff₀' hKf₀] at hςf
+  -- the numbers are nonnegative
+  obtain ⟨m₃, m₂, hm₃, hm₂₀, hm₂, hle⟩ := hA₂.exists_le
+  have ht₀ := hZ.nonneg hD.first.isConn.nonempty
+  have hτ₀ := hA₁.nonneg hD.first.isConn.nonempty
+  have hm₃₀ := hm₃.nonneg hD.first.isConn.nonempty
+  have hM := C.one_le_cast_M
+  have he₁ : 0 ≤ C₂₄ * (C.M : ℝ) ^ 7 * ε := by positivity
+  have he₂ : 0 ≤ B₈ * (C.M : ℝ) ^ 7 * ε := by positivity
+  have hς₀ : 0 ≤ ς := by linarith
+  have hςM : ς ≤ C.M * ς := le_mul_of_one_le_left hς₀ hM
+  have hMς₀ : 0 ≤ C.M * ς := hς₀.trans hςM
+  have out :=
+    H τ₀ ς B g 𝔄 A' _ _ _ rfl rfl hA₁ hA₂ hς₄ 7 (.inl rfl) _ _ rfl rfl
+  -- the bounds of `𝔶₃` and `𝔶₂`
+  have hm₃ς := fun x hx ↦ (hm₃ x hx).trans (by linarith : m₃ ≤ ς)
+  have hn₃ := fun x hx ↦ (out.firstConfig.unitNorm_le_mul (x := x) hδ hCfl hCl (by positivity)
+    (by linarith) hm₃ς hx).trans (mul_le_mul_of_nonneg_left hςM hK₃₀)
+  have hn₂ := fun x hx ↦ out.secondConfig.unitNorm_le_mul (x := x) out.source
+    (CubeGrid.unionSites_mono hD.second_subset_first) hδ hCfl hCl (zero_le_one.trans hC₂₈)
+      (by positivity) (by linarith) hm₃ς (fun x hx ↦ (hm₂ x hx).trans (by linarith)) hx
+  refine ⟨fun {g₁} hg ↦ ?_, fun hreal ↦ ?_⟩
+  · set T := ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1
+    have hsub : T ⊆ ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2 :=
+      bodyDomain_sdiff_componentNbhd_subset 0
+    have hTW := h𝒳.bodyDomain_sdiff_componentNbhd_subset_sdiff_chainNbhd hX
+    have hTΩ := hsub.trans ((h𝒳.isBodySeq_outerSeqOn hX 𝔫.toBoundaryParams hL (k := 1)
+      (by norm_num)).bodyDomain_sdiff_subset_Ω hL)
+    have hT₁ : (C.pi n ℓ.ord_le).enlargeSites 1 T ⊆ ℓ.bodyDomain X 1 :=
+      ((C.pi n ℓ.ord_le).enlargeSites_mono 1 sdiff_subset).trans
+        (Label.enlargeSites_bodyDomain (k := 0) (l := 1)).subset
+    obtain ⟨⟨F, hF, hFe⟩, hk⟩ := out.exists_form_and_anchorBound rfl hD.enlargeSites_subset hδ hCfl
+      hCl (zero_le_one.trans hC₂₈) (by positivity) (by linarith) hτ₀ (by linarith) hm₃ς
+        (fun x hx ↦ (hm₂ x hx).trans (by linarith))
+          (isUnion_cells_bodyDomain_sdiff_componentNbhd 0) hTW hTΩ hT₁ hg hKf hςf
+    have hle := mul_le_mul_of_nonneg_right (le_max_right (max Λ K₁) Kf) hMς₀
+    exact ⟨F, _, fun b hb ↦ ⟨(hF b hb).1, (hF b hb).2.trans hle⟩, fun x hx ↦
+      ⟨sup_comm G.carrier G.complexified ▸ out.secondConfig.gauge_mem x (hTW hx),
+        (hk x hx).mono hle⟩, (out.secondConfig.eq_gauge.mono hTW).trans fun b hb ↦ by
+        rw [Config.gauge, Config.gauge, hFe b hb]; rfl⟩
+  have hform := fun b hb ↦ And.intro (hreal.fluctuation_mem b hb) (hreal.form₃_mem b hb)
+  obtain ⟨hy₁, hk₁⟩ := hmap.real B 𝔄 H₃ ⟨τ₀, A', _, rfl, hA₁⟩ hreal.config_mem hreal.gauge_mem hform
+  obtain ⟨-, -, -, -, hy, hk⟩ := hmap₂.real B g 𝔄 _ ⟨τ₀, ς, A', hA₁, hA₂, hς₄⟩ hreal.config_mem
+    hreal.gauge_mem hreal.second_gauge_mem hform hreal.form₂_mem _ _ rfl rfl
+  have hXX := bondsIn_mono (hD.enlargeSites_subset.trans
+    ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _))
+  have h₂₀ := mul_nonneg hK₂₀ hMς₀
+  have h₃₀ := mul_nonneg hK₃₀ hMς₀
+  have hsum : Λ * (C.M * ς) =
+      21 * (C.M * ς) + 20 * (K₃ * (C.M * ς)) + 20 * (K₂ * (C.M * ς)) := by rw [hΛ]; ring
+  have hΛK := mul_le_mul_of_nonneg_right ((le_max_left Λ K₁).trans (le_max_left _ Kf)) hMς₀
+  have htN : √(N : ℝ) * t ≤ 1 / 512 := by
+    have h : t ≤ C.M * ς * Λ := by linarith
+    have h' := (le_div_iff₀ (by positivity)).1 (h.trans hςN)
+    linarith
+  have ha₀ := hν₀.trans h𝔫.a₀v_eq.symm
+  obtain ⟨F₃, hF₃⟩ := out.firstConfig.exists_isRealMinimiser ha₀ hZ.isReferenceField
+    hA₁.isFlowBase.isBaseRep hn₃ ht₀ htN (by linarith) hreal.config_mem hy₁ hk₁
+  obtain ⟨F₂, hF₂⟩ := out.secondConfig.exists_isRealMinimiser hX ha₀ hZ₂.isReferenceField
+    hA₂.isFlowBase.isBaseRep hn₂ ht₀ htN (by linarith) (fun b hb ↦ hreal.config_mem b (hXX hb)) hy
+      hk
+  exact ⟨hς₀, F₃, F₂, hF₃.mono (by linarith), hF₂.mono (by linarith)⟩
 
 /-- **The first two configurations at a real pair** (Core, `prop:first-configuration`,
 `prop:second-configuration`, with `cor:moved-plaquette`).  With the constants of
@@ -140,102 +355,16 @@ theorem exists_areBodyConfigsReal_of_isSecondArgument {r : ℝ} (hr : G.IsLogRad
           C.M * ς ≤ ϑ₄ → 0 ≤ ς ∧ ∃ F₃ F₂ : GField G C.size,
             h𝒳.AreBodyConfigsReal hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 f U H₁ H₂ H₃ F₃ F₂
               (C₂₉ * (C.M * ς)) := by
-  obtain ⟨a₁, ha₁, H⟩ := MinimiserConstants.exists_isSecondConfig (G := G) hr hG L
-  obtain ⟨a₂, ha₂, Hfst⟩ := MinimiserConstants.exists_isBodyFirstMap (G := G) hr hG L
-  refine ⟨min a₁ a₂, by positivity, ?_⟩
+  obtain ⟨a, ha, H⟩ := exists_secondMap_of_isSecondArgument (G := G) hr hG hL₀
+  refine ⟨a, ha, ?_⟩
   intro K eMc ν Kd c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑ Cl Cfl cg Cβ hK hMc hν₀ hν₁ hδ hBd hβ₀ hβ₁ hc hc₁₀
     hC₂₄ hbox hfl hl
-  have hCfl := hfl.nonneg
-  have hCl := hl.nonneg
-  have hB₈ := hc.one_le
-  have hMc' : K.R₂ * K.M₁ ≤ L ^ eMc :=
-    (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ hL₀)).trans hMc
-  obtain ⟨ϑ₁, hϑ₁, ϑ₄, hϑ₄, c, hc', C₃, hC₃, C₂₈, hC₂₈, -, H⟩ := H hK hMc' hν₀ hν₁ hδ hBd hβ₀ hβ₁ hc
+  obtain ⟨ϑ₁, hϑ₁, ϑ₄, hϑ₄, c, hc', C₃, hC₃, C₂₉, hC₂₉, H⟩ := H hK hMc hν₀ hν₁ hδ hBd hβ₀ hβ₁ hc
     hc₁₀ hC₂₄ hbox hfl hl
-  obtain ⟨ϑ₂, hϑ₂, c₂, hc₂, C₃', hC₃', K₁, hK₁, Hfst⟩ :=
-    Hfst hK hMc' hν₀ hν₁ hδ hBd hc hfl hl hc₁₀ hbox
-  have hN : 0 < √(N : ℝ) := Real.sqrt_pos.2 (Nat.cast_pos.2 (NeZero.pos N))
-  -- the constants of the bounds of the fields `𝔶₃` and `𝔶₂`
-  set K₃ := 2 * Cfl * (2 + Cl) with hK₃
-  set K₂ := 2 * Cfl * (2 * Cfl * (2 + Cl) + 2 * C₂₈ + Cl) with hK₂
-  have hK₃₀ : 0 ≤ K₃ := by positivity
-  have hK₂₀ : 0 ≤ K₂ := by positivity
-  set Λ := 21 + 20 * (K₃ + K₂) with hΛ
-  have hΛ₁ : 1 ≤ Λ := by linarith
-  have hΛ₀ : 0 < Λ := by linarith
-  refine ⟨min ϑ₁ ϑ₂, by positivity, min ϑ₄ (min (1 / 1024 / Λ) (1 / (512 * √(N : ℝ)) / Λ)),
-    by positivity, min c c₂, by positivity, max C₃ C₃', hC₃.trans (le_max_left _ _), max Λ K₁,
-      hΛ₁.trans (le_max_left _ _), ?_⟩
+  refine ⟨ϑ₁, hϑ₁, ϑ₄, hϑ₄, c, hc', C₃, hC₃, C₂₉, hC₂₉, ?_⟩
   intro C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL X hX ε hε h16 h5 h14 R t tΛ 𝒵 f Zr Zr₂ ht htΛ hZ hZ₂ hsm
-  obtain ⟨h16, h16'⟩ := le_min_iff.1 h16
-  obtain ⟨h5, h5'⟩ := le_min_iff.1 h5
-  obtain ⟨ht, ht'⟩ := le_min_iff.1 ht
-  have hA := (h𝒳 X hX).isActive
-  have h1 : 1 ≤ P.oldOrder n := hA.one_le_oldOrder
-  have hD := h𝒳.areConfigDomains_bodyCubes hX
-  have hM₁ : 𝔫.cubeTest.M₁ ≤ C.L ^ 𝔫.toBoundaryParams.eMc :=
-    h𝔫.M₁_le (K.eM₁_le_of_mul_le hMc')
-  have hMc1 : 1 ≤ 𝔫.toBoundaryParams.eMc := 𝔫.one_le_eMc
-  obtain ⟨χ₃, hχ₃⟩ := (h𝒳.firstSetting 𝔫.toBoundaryParams hL
-    (ℓ.bodyDomain X 2)).exists_isBoundaryCutoff (by omega) hM₁ hMc1 ℓ.ord_le (ℓ.bodyDomain X 2)
-  obtain ⟨χ₂, hχ₂⟩ := (h𝒳.secondSetting 𝔫.toBoundaryParams hL
-    (ℓ.bodyDomain X 1)).exists_isBoundaryCutoff (by omega) hM₁ hMc1 ℓ.ord_le (ℓ.bodyDomain X 1)
-  obtain ⟨y₁, g₁, 𝒜₁, E₁, υ₁, y₂, g₂, 𝒜₂, E₂, υ₂, h₀, v, A₀, θ, hyg₁, hAE₁, hmap, -, -, -, -,
-    hmap₂, H⟩ :=
-    H C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL (ℓ.bodyCubes X 2) (ℓ.bodyCubes X 1) ℓ.supportPlus h1
-      (h𝒳 X hX).oldOrder_lt hD (h𝒳.bodyDomain_sdiff_chainNbhd_subset hX (by norm_num)) ε hε h16 h5
-        h14 R t tΛ 𝒵.box Zr Zr₂ (𝒵.chainAt (f X)) ht htΛ hZ hZ₂ (hsm.mono (min_le_left _ _)) χ₃ χ₂
-          hχ₃ hχ₂
-  have hfst := Hfst h𝔫 hM₂ h𝔱 hX hε h16' h5' h14 ht' hZ (hsm.mono (min_le_right _ _)) hyg₁ hAE₁
-  refine ⟨_, _, hfst.mono hX (zero_le_one.trans hc.one_le) hε.le (zero_le_one.trans hK₁)
-    (le_max_right _ _) (le_max_right _ _) (min_le_right _ _), ?_⟩
-  intro τ₀ ς B g 𝔄 A' U H₁ H₂ H₃ hA₁ hA₂ hreal hς
-  replace hA₁ := hA₁.mono (le_max_left C₃ C₃') (min_le_left ϑ₁ ϑ₂)
-  simp only [le_min_iff] at hς
-  obtain ⟨hς₄, hςc, hςN⟩ := hς
-  rw [le_div_iff₀ hΛ₀] at hςc hςN
-  -- the numbers are nonnegative
-  obtain ⟨m₃, m₂, hm₃, hm₂₀, hm₂, hle⟩ := hA₂.exists_le
-  have ht₀ := hZ.nonneg hD.first.isConn.nonempty
-  have hτ₀ := hA₁.nonneg hD.first.isConn.nonempty
-  have hm₃₀ := hm₃.nonneg hD.first.isConn.nonempty
-  have hM := C.one_le_cast_M
-  have he₁ : 0 ≤ C₂₄ * (C.M : ℝ) ^ 7 * ε := by positivity
-  have he₂ : 0 ≤ B₈ * (C.M : ℝ) ^ 7 * ε := by positivity
-  have hς₀ : 0 ≤ ς := by linarith
-  have hςM : ς ≤ C.M * ς := le_mul_of_one_le_left hς₀ hM
-  have hMς₀ : 0 ≤ C.M * ς := hς₀.trans hςM
-  have out :=
-    H τ₀ ς B g 𝔄 A' _ _ _ rfl rfl hA₁ hA₂ hς₄ 7 (.inl rfl) _ _ rfl rfl
-  have hform := fun b hb ↦ And.intro (hreal.fluctuation_mem b hb) (hreal.form₃_mem b hb)
-  obtain ⟨hy₁, hk₁⟩ := hmap.real B 𝔄 H₃ ⟨τ₀, A', _, rfl, hA₁⟩ hreal.config_mem hreal.gauge_mem hform
-  obtain ⟨-, -, -, -, hy, hk⟩ := hmap₂.real B g 𝔄 _ ⟨τ₀, ς, A', hA₁, hA₂, hς₄⟩ hreal.config_mem
-    hreal.gauge_mem hreal.second_gauge_mem hform hreal.form₂_mem _ _ rfl rfl
-  have hXX := bondsIn_mono (hD.enlargeSites_subset.trans
-    ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _))
-  -- the bounds of `𝔶₃` and `𝔶₂`
-  have hm₃ς := fun x hx ↦ (hm₃ x hx).trans (by linarith : m₃ ≤ ς)
-  have hn₃ := fun x hx ↦ (out.firstConfig.unitNorm_le_mul (x := x) hδ hCfl hCl (by positivity)
-    (by linarith) hm₃ς hx).trans (mul_le_mul_of_nonneg_left hςM hK₃₀)
-  have hn₂ := fun x hx ↦ out.secondConfig.unitNorm_le_mul (x := x) out.source
-    (CubeGrid.unionSites_mono hD.second_subset_first) hδ hCfl hCl (zero_le_one.trans hC₂₈)
-      (by positivity) (by linarith) hm₃ς (fun x hx ↦ (hm₂ x hx).trans (by linarith)) hx
-  have h₂₀ := mul_nonneg hK₂₀ hMς₀
-  have h₃₀ := mul_nonneg hK₃₀ hMς₀
-  have hsum : Λ * (C.M * ς) =
-      21 * (C.M * ς) + 20 * (K₃ * (C.M * ς)) + 20 * (K₂ * (C.M * ς)) := by rw [hΛ]; ring
-  have hΛK := mul_le_mul_of_nonneg_right (le_max_left Λ K₁) hMς₀
-  have htN : √(N : ℝ) * t ≤ 1 / 512 := by
-    have h : t ≤ C.M * ς * Λ := by linarith
-    have h' := (le_div_iff₀ (by positivity)).1 (h.trans hςN)
-    linarith
-  have ha₀ := hν₀.trans h𝔫.a₀v_eq.symm
-  obtain ⟨F₃, hF₃⟩ := out.firstConfig.exists_isRealMinimiser ha₀ hZ.isReferenceField
-    hA₁.isFlowBase.isBaseRep hn₃ ht₀ htN (by linarith) hreal.config_mem hy₁ hk₁
-  obtain ⟨F₂, hF₂⟩ := out.secondConfig.exists_isRealMinimiser hX ha₀ hZ₂.isReferenceField
-    hA₂.isFlowBase.isBaseRep hn₂ ht₀ htN (by linarith) (fun b hb ↦ hreal.config_mem b (hXX hb)) hy
-      hk
-  exact ⟨hς₀, F₃, F₂, hF₃.mono (by linarith), hF₂.mono (by linarith)⟩
+  obtain ⟨y₃, k₃, _, hmap, -, H⟩ := H h𝔫 hM₂ h𝔱 hX hε h16 h5 h14 ht htΛ hZ hZ₂ hsm
+  exact ⟨y₃, k₃, hmap, fun hA₁ hA₂ hreal hς ↦ (H hA₁ hA₂ hς).2 hreal⟩
 
 /-- **The data of `c₁` outside the component at a real pair** (Core, the proof of
 `lem:component-hypotheses`(ii), with `prop:second-configuration`).  In the setting of
