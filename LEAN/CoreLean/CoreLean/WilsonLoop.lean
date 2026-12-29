@@ -2400,6 +2400,7 @@ public import CoreLean.WilsonLoop.Core.StageFrameReadyStage
 public import CoreLean.WilsonLoop.Core.StageFrameReadyStep
 public import CoreLean.WilsonLoop.Core.StageFrameReadyStrips
 public import CoreLean.WilsonLoop.Core.StageFrameSettings
+public import CoreLean.WilsonLoop.Core.StageFrameShared
 public import CoreLean.WilsonLoop.Core.StageFrameSources
 public import CoreLean.WilsonLoop.Core.StageFrameSourcesDecay
 public import CoreLean.WilsonLoop.Core.StageFrameSourcesGauge

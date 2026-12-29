@@ -746,6 +746,11 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.exists_stageCutoffGauges_iff
   have _ := @Label.AreSmallOld.holeStar_of_stageCells
   have _ := @Label.AreSmallOld.IsStageFrameRun.field_from_cutoff_cells
+  -- Core lem:stage-frame (b)–(d), one gauge at the shared ends.
+  have _ := @LocalisedSetting.IsLinkExponent.eq_zero_of_spacingAt
+  have _ := @Label.AreSmallOld.StageSharedCells.isLinkExponent
+  have _ := @Label.AreSmallOld.StageSharedCells.dataNorm_le
+  have _ := @Label.AreSmallOld.linkData_of_parent
   trivial
 
 end CoreLean.WilsonLoop
