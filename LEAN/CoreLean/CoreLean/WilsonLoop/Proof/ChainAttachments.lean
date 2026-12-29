@@ -1343,6 +1343,8 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.isLinkCentre_of_stageBox
   -- Core lem:stage-frame (b)–(d), source, endpoint factors and shared cells.
   have _ := @StageFrameCharges.rows_of_parent
+  -- Core lem:stage-frame (i), the family below the last link.
+  have _ := @StageFrameCharges.run_of_box
   trivial
 
 end CoreLean.WilsonLoop

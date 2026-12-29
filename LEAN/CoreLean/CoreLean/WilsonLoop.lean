@@ -2524,6 +2524,7 @@ public import CoreLean.WilsonLoop.Core.StageFrameFamilyBox
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyCost
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyHolder
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyHole
+public import CoreLean.WilsonLoop.Core.StageFrameFamilyInduction
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyNumbers
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyRows
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyRun
