@@ -865,6 +865,14 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.IsSecondConfig.third_fluctuation_le
   have _ := @one_le_thirdGaugeConst
   have _ := @Label.AreSmallOld.exists_thirdGaugeBound
+  -- Core prop:membership-operation, the chain history, root bounds and third reading.
+  have _ := @OperationPairs.Level.exists_root_history
+  have _ := @OperationPairs.Stage.Over.exp_eq
+  have _ := @OperationPairs.exists_small_coupling
+  have _ := @OperationPairs.Inputs.explicit_of_moves
+  have _ := @OperationPairs.membership_operation_family.{0}
+  -- At equality a specified formation still needs the order test of def:evaluation-pairs(ii).
+  have _ := @OperationPairs.same_order_trivial
   trivial
 
 end CoreLean.WilsonLoop
