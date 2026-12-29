@@ -254,6 +254,7 @@ public import CoreLean.WilsonLoop.Core.LiftSums
 public import CoreLean.WilsonLoop.Core.LinkChain
 public import CoreLean.WilsonLoop.Core.LinkProductBounds
 public import CoreLean.WilsonLoop.Core.LinkRepairMoves
+public import CoreLean.WilsonLoop.Core.LinkRepairTrivial
 public import CoreLean.WilsonLoop.Core.LinkProductTwo
 public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsCollar
 public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsFactors
@@ -322,7 +323,6 @@ public import CoreLean.WilsonLoop.Core.MembershipMovesExcess
 public import CoreLean.WilsonLoop.Core.MembershipFreePairs
 public import CoreLean.WilsonLoop.Core.MembershipThrough
 public import CoreLean.WilsonLoop.Core.MembershipMovesPartExterior
-public import CoreLean.WilsonLoop.Core.ChainSharedInputsLog
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsExterior
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsSources
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsFields

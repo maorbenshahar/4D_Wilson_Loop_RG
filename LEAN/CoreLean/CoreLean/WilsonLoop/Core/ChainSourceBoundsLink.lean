@@ -79,7 +79,6 @@ theorem HasPointwiseSources.linkSource_le
     (h : 𝔖.HasPointwiseSources n Y U Λ ν F)
     (hl : 𝔖.IsChainLink n Y hr hG ν ϑcol ϑf ϑ Cl U Λ.centre Λ.cutoff Λ.baseConst Λ.size
       J Λ.move Λ.exponent Λ.factor)
-    (hlog : 𝔖.IsLogMove Λ.cutoff J Λ.move)
     (hball : ∀ y ∈ 𝔖.plusSites, ∀ z, dinf y z ≤ 2 * S.L ^ 𝔖.D.toDomSeq.sc y + 1 → z ∈ 𝔖.X)
     (hδ : 0 ≤ ν.rate) (hCl : 0 ≤ Cl) (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1) (x : Site S.size) :
     𝔖.linkSource ν.rate ν.βd V Λ.move Λ.exponent x ≤
@@ -103,7 +102,7 @@ theorem HasPointwiseSources.linkSource_le
   refine LocalisedSetting.linkSource_le (by norm_num) (by unfold linkSourceConst; linarith)
     hW he (fun y hy ↦ ?_) (fun _ hy ↦ hl.source_le hCl zero_le_one hm hy) x
   refine (unit_product_le (𝔖 := 𝔖) (c₁ := outer) (c₂ := (J).inner) (c₃ := (J).fluctuation)
-    ((U.extend 1).isGField_toConfig) hβ.1 hβ.2 (hball y hy) hl.expU_move hlog
+    ((U.extend 1).isGField_toConfig) hβ.1 hβ.2 (hball y hy) hl.expU_move hl.isLogMove
     le_rfl le_rfl le_rfl (h.small y hy)).trans ?_
   change 2070 * (M outer y + M (J).inner y + M (J).fluctuation y) ≤ _
   linarith only [h.cutoff y hy, h.inner y hy, h.previous y hy, hw y]

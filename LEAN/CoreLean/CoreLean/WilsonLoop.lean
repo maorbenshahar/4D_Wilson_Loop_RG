@@ -606,7 +606,6 @@ public import CoreLean.WilsonLoop.Core.ChainSeqOperatorsOne
 public import CoreLean.WilsonLoop.Core.ChainSequences
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsExterior
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsFields
-public import CoreLean.WilsonLoop.Core.ChainSharedInputsLog
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsPlain
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsSources
 public import CoreLean.WilsonLoop.Core.ChainSourceBoundsBox
@@ -1757,13 +1756,12 @@ public import CoreLean.WilsonLoop.Core.LinkFieldModulus
 public import CoreLean.WilsonLoop.Core.LinkProduct
 public import CoreLean.WilsonLoop.Core.LinkProductBounds
 public import CoreLean.WilsonLoop.Core.LinkProductTwo
-public import CoreLean.WilsonLoop.Core.LinkProducts
-public import CoreLean.WilsonLoop.Core.LinkProductsChain
 public import CoreLean.WilsonLoop.Core.LinkProductsFar
 public import CoreLean.WilsonLoop.Core.LinkRealAverages
 public import CoreLean.WilsonLoop.Core.LinkRepairCollar
 public import CoreLean.WilsonLoop.Core.LinkRepairMoves
 public import CoreLean.WilsonLoop.Core.LinkRepairThird
+public import CoreLean.WilsonLoop.Core.LinkRepairTrivial
 public import CoreLean.WilsonLoop.Core.LinkRestriction
 public import CoreLean.WilsonLoop.Core.LinkSource
 public import CoreLean.WilsonLoop.Core.LinkedClasses

@@ -292,7 +292,6 @@ theorem AreChainLinks.collar_le_global (H : links) (h : moves) (I : src₂)
     (hcap : ∀ y ∈ (πₙ).unionSites Y₃, 𝔑₂ y ≤ ϑ₆)
     (ht : (2 + 2 * Cfl * K₃) * ϑ₆ ≤ 1 / 10240)
     (ha : (C.L : ℝ) ≤ a) (hf : 2 * Cfl * K₃ ≤ a)
-    (hlog : (𝔖₂).IsLogMove Λ₂.cutoff arg₂ Λ₂.move)
     (hδ : 4 * Real.log C.L ≤ ν.rate * (27 * (C.L : ℝ) ^ C.eM)) :
     sₕ ≤ (cap₂) * C₂₈ * (gain * Q) := by
   have hM : C.M * T.ς ≤ Q := le_add_of_nonneg_right (supOn_nonneg chainSource_nonneg)
@@ -303,7 +302,7 @@ theorem AreChainLinks.collar_le_global (H : links) (h : moves) (I : src₂)
   let p₀ : MoveExcessParams := {
     B := 0, K := 0, K₅ := 0, C₃₁ := 0, δ := 0, β₀ := 0, ω := 0, δ' := 0, q := 0 }
   have key := collarSource_le_scaled (p := p₀) (r := fun _ ↦ C₂₈ * Q)
-    H h.holder hlog hδ h' (le_trans (by positivity) ha) (by positivity) le_rfl
+    H h.holder hδ h' (le_trans (by positivity) ha) (by positivity) le_rfl
   change _ ≤ (cap₂) * (gain * (C₂₈ * Q + 0)) at key
   exact key.trans_eq (by ring)
 

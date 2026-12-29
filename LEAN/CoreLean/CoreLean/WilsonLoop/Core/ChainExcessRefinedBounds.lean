@@ -306,8 +306,6 @@ The ordinary estimate for `S₁` comes from all three links. The first bound use
 theorem chain_flowSources_refined (H : based) (h : Rows)
     (hK : 1 ≤ K) (hK' : thirdLinkConst C.L ν.rate Cfl Cl (Cβ ν.βd) ≤ K)
     (hCβ : 0 ≤ Cβ ν.βd) (hβ₀ : 0 < ν.βd) (hβ₁ : ν.βd ≤ 1)
-    (hlog₂ : (𝔖₂).IsLogMove Λ₂.cutoff Λ₂.argument Λ₂.move)
-    (hlog₁ : (𝔖₁).IsLogMove Λ₁.cutoff Λ₁.argument Λ₁.move)
     (h𝔑 : ∀ y ∈ (𝔖₃).Y, 𝔑 y ≤ ϑ₆)
     (hϑ₆ : 5 * thirdLinkConst C.L ν.rate Cfl Cl (Cβ ν.βd) * ϑ₆ ≤ 1) :
     (∀ y, S₁ y ≤ K * 𝔑 y) ∧
@@ -315,7 +313,7 @@ theorem chain_flowSources_refined (H : based) (h : Rows)
       (𝔖₁).dataNorm ν.rate Λ₁.exponent x ≤
         K₁ * (𝕊 x).excess (𝔑 x) (qₗ x) p.ω := by
   have hs (y) : S₁ y ≤ K * 𝔑 y :=
-    ((chain_linkSource_le H.toIsLinkChain hCβ hβ₀ hβ₁ hlog₂ hlog₁ h𝔑 hϑ₆).2.2.2.1 y).trans
+    ((chain_linkSource_le H.toIsLinkChain hCβ hβ₀ hβ₁ h𝔑 hϑ₆).2.2.2.1 y).trans
       (mul_le_mul_of_nonneg_right hK' (chainSource_nonneg y))
   refine ⟨hs, fun x hx ↦ ?_⟩
   have h' := (h.near H.rate_nonneg H.enlarge₁_subset₃ hK hs hx hx (by simp [d1_self])).1

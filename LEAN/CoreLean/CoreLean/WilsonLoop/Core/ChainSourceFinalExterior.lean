@@ -161,8 +161,6 @@ theorem membership_moves_outside_of_configurations
     (h_modulus : 0 ≤ Cβ ν.βd)
     (h_one : 1 ≤ K)
     (h_mult : thirdLinkConst C.L ν.rate Cfl Cl (Cβ ν.βd) ≤ K)
-    (h_log₂ : (𝔖₂).IsLogMove Λ₂.cutoff Λ₂.argument Λ₂.move)
-    (h_log₁ : (𝔖₁).IsLogMove Λ₁.cutoff Λ₁.argument Λ₁.move)
     (h_link : 5 * thirdLinkConst C.L ν.rate Cfl Cl (Cβ ν.βd) * ϑ₆ ≤ 1)
     (h_small : 10240 * Real.sqrt N * ((C.L : ℝ) ^ 2 * t + Λ₁.baseConst +
       chainExcessConst C.L ν.rate Cfl Cl * ϑ₆) ≤ 1)
@@ -261,7 +259,7 @@ theorem membership_moves_outside_of_configurations
     hrate herr hb hd₀ hz hsize hl (hu'.trans hu)
   have h₁₃ := H.subset₁₂.trans H.subset₂₃
   have S₀ := hform.split hrow D₀ h₁₃ hϑ hcost hθ hJ₁
-  have hboxes := I₂.moveBoxBounds S₀ D₀ H hβd h_log₂ hδ hrn hu
+  have hboxes := I₂.moveBoxBounds S₀ D₀ H hβd hδ hrn hu
   have S := hform.split hrow D₀ h₁₃ hϑ (hcost.trans hab) hθ hJ₁
   have hlink : 5 * K₂ * (ρ.ρ₀ n + p.B) ≤ 1 := by
     have hle : K₂ ≤ thirdLinkConst C.L ν.rate Cfl Cl (Cβ ν.βd) := by
@@ -280,11 +278,11 @@ theorem membership_moves_outside_of_configurations
     rw [hsize, chainThirdSize, ite_eq_left hX, ← mul_div_assoc]
     linarith
   have hlocal := H.hasSecondFieldBound (T := h𝒳.withBoxData hL 𝔫 Y₁ T) h I D₀ h₂₈ h₃₁ hr' hY
-    hone h𝔑 htest hβ' h_modulus h_log₂ hδ hlink hprev hb₀ hf hcoeff
-  have hs := H.collar_le_global h I h₂₈ D₀.size h𝔑 htest hb₀ hf h_log₂ hδ
+    hone h𝔑 htest hβ' h_modulus hδ hlink hprev hb₀ hf hcoeff
+  have hs := H.collar_le_global h I h₂₈ D₀.size h𝔑 htest hb₀ hf hδ
   have hk : 0 ≤ (cap₂) * C₂₈ := mul_nonneg hu' (zero_le_one.trans h₂₈)
   have hsurf := D₀.surface hsize hk hs hglobal
-  have href := S.refined_of_moves D₀ hlocal H h hboxes hv hY hδ h_log₁ hβd hK he hc hsurf
+  have href := S.refined_of_moves D₀ hlocal H h hboxes hv hY hδ hβd hK he hc hsurf
     (fun i hi c hl hy he hn hb ↦ D₀.box hsize hk hs hglobal ⟨he, hl, hy, hn, hb⟩ he hb)
   let A : ExteriorMoveData h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃ (h𝒳.withBoxData hL 𝔫 Y₁ T) p
       K Q X D O B J := {
@@ -309,8 +307,6 @@ theorem membership_moves_outside_of_configurations
     modulus := h_modulus
     one := h_one
     mult := h_mult
-    log₂ := h_log₂
-    log₁ := h_log₁
     link := h_link
     small := h_small
     small_entry := h_small_entry

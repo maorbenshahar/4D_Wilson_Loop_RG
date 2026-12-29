@@ -81,12 +81,6 @@ structure LinkAt (g : (D.level i).Grids) (ν : FlowNumbers) (K Cfl : ℝ)
   coeff : thirdLinkConst C.L ν.rate Cfl Cl (Cβ ν.βd) ≤ K
   nonneg : 0 ≤ Cβ ν.βd
   exponent : ν.βd ∈ Set.Ioc (0 : ℝ) 1
-  log₂ : (old.secondSetting 𝔟 D.large
-    ((C.pi (T.n i) (D.level i).term.ord_le).unionSites g.second)).IsLogMove
-    Λ₂.cutoff Λ₂.argument Λ₂.move
-  log₁ : (old.thirdSetting 𝔟 D.large
-    ((C.pi (T.n i) (D.level i).term.ord_le).unionSites g.first)).IsLogMove
-    Λ₁.cutoff Λ₁.argument Λ₁.move
   source : ∀ y ∈ (C.pi (T.n i) (D.level i).term.ord_le).unionSites g.third,
     old.chainSource D.large 𝔫 ν g.first g.second g.third Z Λ₁.cutoff Λ₂.cutoff Λ₃.cutoff
       Λ₁.argument Λ₂.argument Λ₃.argument y ≤ ϑ₆
@@ -121,7 +115,7 @@ theorem LinkAt.factor {Y : Form1 N C.size} (H : LinkAt (g i) ν K Cfl (O i) Y)
   obtain ⟨hd, hy⟩ := h.source hi ho hn h₆
   rw [← third_eq (h := H.old) H.operation, ← (g i).first_eq] at hd hy
   have hf := H.based.linkFactor_refined H.rows H.one H.coeff H.nonneg H.exponent.1 H.exponent.2
-    H.log₂ H.log₁ H.source H.small ((C.spacing_pos 0).trans_le ha)
+    H.source H.small ((C.spacing_pos 0).trans_le ha)
     (ha'.trans (D.spacingAt_le hi h.mem)) hb hd hba hy
   rw [H.base, H.field] at hf
   have hK : 0 ≤ K := zero_le_one.trans H.one
@@ -155,7 +149,7 @@ theorem LinkAt.incoming {Y : Form1 N C.size} (H : LinkAt (g i) ν K Cfl (O i) Y)
   rw [← third_eq (h := H.old) H.operation] at hx
   have h := H.based
   have hs := (Label.AreSmallOld.chain_flowSources_refined h H.rows H.one H.coeff H.nonneg
-    H.exponent.1 H.exponent.2 H.log₂ H.log₁ H.source H.small).1
+    H.exponent.1 H.exponent.2 H.source H.small).1
   have hz := h.flow₁.unitNorm_le_linkSource (β := ν.βd) h.rate_nonneg h.flowConst_nonneg hx
   have hm := H.source c.2 (h.subset₁₂.trans h.subset₂₃ (mem_sdiff.1 hx).1)
   have hY : C.spacing 0 * ‖Y c.1 c.2‖ ≤ Cfl * (K * H.ϑ₆) := by

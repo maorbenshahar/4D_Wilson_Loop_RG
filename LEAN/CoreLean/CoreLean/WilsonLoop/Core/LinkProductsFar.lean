@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.LinkProducts
+public import CoreLean.WilsonLoop.Core.CollarFlow
 public import CoreLean.WilsonLoop.GaugeGroup.SpecialUnitary
 
 /-!
@@ -140,6 +140,17 @@ theorem isFarBond_of_lt_dinf (hY : 𝔖.Y ⊆ Y₀) (hb : b ∈ bondsIn 𝔖.X)
 /-- The form with the value `M` at the bond `b` and zero at the others. -/
 def bondForm (b : Fin 4 × Site S.size) (M : Matrix (Fin N) (Fin N) ℂ) : Form1 N S.size :=
   fun μ x ↦ if (μ, x) = b then M else 0
+
+omit [NeZero N] [NeZero R] in
+/-- The norm `n_c` reads `c` at the sites of `Y'^+` and at their forward neighbours (Core,
+`eq:unit-norms`). -/
+theorem weightedUnitNorm_congr_form {δ : ℝ} {V : Config N S.size} {A A' : Form1 N S.size}
+    (h : ∀ y ∈ 𝔖.plusSites, ∀ μ, A μ y = A' μ y ∧ ∀ κ, A μ (y + unit _ κ) = A' μ (y + unit _ κ))
+    (x : Site S.size) : 𝔖.weightedUnitNorm δ V A x = 𝔖.weightedUnitNorm δ V A' x := by
+  refine congrArg sSup (Set.image_congr fun y hy ↦ ?_)
+  have h₀ (μ) := (h y hy μ).1
+  have h₁ (μ κ) := (h y hy μ).2 κ
+  simp only [unitNorm, Transports.gradU, Dfw, h₀, h₁]
 
 omit [NeZero N] [NeZero R] [CompactSpace G.carrier] in
 /-- A form at a far bond does not enter the norms `n_c`. -/

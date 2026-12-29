@@ -106,8 +106,7 @@ subset of the third domain outside the treated region. These bounds from
 theorem chain_excess_on_reading_set {hG : G.LieInput}
     (H : h𝒳.IsBasedLinkChain hL 𝔫 hr hG ν ϑcol ϑf ϑ Cl Cfl cg Cβ Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃ t)
     (hGc : G.carrier ≤ G.complexified) (hCβ : 0 ≤ Cβ ν.βd) (hβ₀ : 0 < ν.βd)
-    (hβ₁ : ν.βd ≤ 1) (hlog₂ : (𝔖₂).IsLogMove Λ₂.cutoff Λ₂.argument Λ₂.move)
-    (hlog₁ : (𝔖₁).IsLogMove Λ₁.cutoff Λ₁.argument Λ₁.move)
+    (hβ₁ : ν.βd ≤ 1)
     (h𝔑 : ∀ y ∈ (C.pi n ℓ.ord_le).unionSites Y₃, 𝔑 y ≤ ϑ₆)
     (hϑ₆ : 5 * thirdLinkConst C.L ν.rate Cfl Cl (Cβ ν.βd) * ϑ₆ ≤ 1)
     (hsmall : 512 * (C.L : ℝ) ^ 2 * Real.sqrt N *
@@ -131,7 +130,7 @@ theorem chain_excess_on_reading_set {hG : G.LieInput}
         (h𝒳.chainNbhd_three_subset_chainReducedRegion (ℓ.chainNbhd_mono (by decide) h)))
   have hu := SupportField.eqOnBondsIn_toConfig_extend_restrict (𝔖₁).X Z.base 1
   have hE {x} (hx : x ∈ (𝔖₁).Y) := chain_excess H h𝔑 hex hx
-  have he := chain_entry hGc H hCβ hβ₀ hβ₁ hlog₂ hlog₁ h𝔑 hϑ₆ hsmall
+  have he := chain_entry hGc H hCβ hβ₀ hβ₁ h𝔑 hϑ₆ hsmall
   have hn (x) : 0 ≤ 𝔫₁ x := RetainedSmallField.supOn_nonneg fun _ ↦ chainSource_nonneg _
   have hle (x) : chainExcessConst C.L ν.rate Cfl Cl * 𝔫₁ x ≤ K * 𝔫₁ x :=
     mul_le_mul_of_nonneg_right (le_max_left _ _) (hn x)
@@ -171,8 +170,6 @@ theorem plain_pair_of_chain
       Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃ t)
     (h₁ : Λ₁.argument.IsPlain) (h₂ : Λ₂.argument.IsPlain) (h₃ : Λ₃.argument.IsPlain)
     (hGc : G.carrier ≤ G.complexified) (hCβ : 0 ≤ Cβ ν.βd) (hb : ν.βd = P.βd)
-    (hlog₂ : (𝔖₂).IsLogMove Λ₂.cutoff Λ₂.argument Λ₂.move)
-    (hlog₁ : (𝔖₁).IsLogMove Λ₁.cutoff Λ₁.argument Λ₁.move)
     (h𝔑 : ∀ y ∈ (C.pi n ℓ.ord_le).unionSites Y₃, 𝔑 y ≤ ϑ₆)
     (hϑ₆ : 5 * thirdLinkConst C.L ν.rate Cfl Cl (Cβ ν.βd) * ϑ₆ ≤ 1)
     (hsmall : 512 * (C.L : ℝ) ^ 2 * Real.sqrt N * (t + Λ₃.baseConst + q * ϑ₆) ≤ 1)
@@ -209,7 +206,7 @@ theorem plain_pair_of_chain
       (PairOn.ofConfig X W (𝕁 W)) (SupportField.restrict X Z.base) (movedForm η δ A)
       (F + SecondEntryForms.ofMove (η : ℂ) P.setting.hG U Λ₁.argument.config Λ₁.field) := by
   obtain ⟨hw, hentry, hδ, hp, hq⟩ := chain_excess_on_reading_set H hGc hCβ
-    (hb.symm ▸ P.βd_pos) (hb.symm ▸ P.βd_lt_one.le) hlog₂ hlog₁ h𝔑 hϑ₆ hsmall hex hY₁ hX
+    (hb.symm ▸ P.βd_pos) (hb.symm ▸ P.βd_lt_one.le) h𝔑 hϑ₆ hsmall hex hY₁ hX
   have hn (x) : 0 ≤ 𝔫₁ x := RetainedSmallField.supOn_nonneg fun _ ↦ chainSource_nonneg _
   refine plain_pair (h𝒳 := h𝒳) (hL := hL) (P := P) (d := d) hj hβ hα hg₀ hg₁ hρ
     hXY hX hΩ h₀ hbox hpu hpv hV hw hJ hmem hA hF hf (fun _ _ ↦ rfl)

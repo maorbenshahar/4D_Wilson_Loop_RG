@@ -65,8 +65,6 @@ theorem IsBasedLinkChain.linkFactor_refined
     (h : h𝒳.HasRefinedLinkSources hL 𝔫 ν Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃ T p K)
     (hK : 1 ≤ K) (hK' : thirdLinkConst C.L ν.rate Cfl Cl (Cβ ν.βd) ≤ K)
     (hCβ : 0 ≤ Cβ ν.βd) (hβ₀ : 0 < ν.βd) (hβ₁ : ν.βd ≤ 1)
-    (hlog₂ : (𝔖₂).IsLogMove Λ₂.cutoff Λ₂.argument Λ₂.move)
-    (hlog₁ : (𝔖₁).IsLogMove Λ₁.cutoff Λ₁.argument Λ₁.move)
     (h𝔑 : ∀ y ∈ (C.pi n ℓ.ord_le).unionSites Y₃, 𝔑 y ≤ ϑ₆)
     (hϑ₆ : 5 * thirdLinkConst C.L ν.rate Cfl Cl (Cβ ν.βd) * ϑ₆ ≤ 1)
     (ha : 0 < a) (ha' : a ≤ ℓ.toDomainSeq.spacingAt x)
@@ -75,7 +73,7 @@ theorem IsBasedLinkChain.linkFactor_refined
     IsLinkFactorAt C.toScales Z.base.toConfig Λ₁.field a b ((1 + ν.βd) / 2) x
       ((C.L : ℝ) ^ 2 * (Cfl * refinedLinkConst C.L ν.rate K) *
         (a / ℓ.toDomainSeq.spacingAt x * h𝒳.chainExcessAt hL 𝔫 ν Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃ T p x)) := by
-  have hs := (chain_flowSources_refined H h hK hK' hCβ hβ₀ hβ₁ hlog₂ hlog₁ h𝔑 hϑ₆).1
+  have hs := (chain_flowSources_refined H h hK hK' hCβ hβ₀ hβ₁ h𝔑 hϑ₆).1
   have hx := hy x (by simpa [d1_self] using hb.le)
   refine H.toIsLinkChain.linkFactor_of_source ha ha' hb hb' hba (by positivity) hy ?_
   intro z hz hd

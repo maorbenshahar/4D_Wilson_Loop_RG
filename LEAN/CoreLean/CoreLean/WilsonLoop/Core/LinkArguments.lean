@@ -242,19 +242,6 @@ theorem analyticAt_productField {𝓔 : Type*} [NormedAddCommGroup 𝓔] [Normed
 
 end IsSmallOn
 
-/-- The product field at the bonds of `X`, and a given field `A` off them. -/
-def productFieldOn (X : Finset (Site S.size)) (χ : Site S.size → ℝ) (J : LinkArgument N S)
-    (A : Form1 N S.size) : Form1 N S.size :=
-  fun μ x ↦ if (μ, x) ∈ bondsIn X then J.productField χ μ x else A μ x
-
-theorem productFieldOn_of_mem {A : Form1 N S.size} {b : Fin 4 × Site S.size}
-    (hb : b ∈ bondsIn X) : J.productFieldOn X χ A b.1 b.2 = J.productField χ b.1 b.2 :=
-  ite_eq_left hb
-
-theorem productFieldOn_of_notMem {A : Form1 N S.size} {b : Fin 4 × Site S.size}
-    (hb : b ∉ bondsIn X) : J.productFieldOn X χ A b.1 b.2 = A b.1 b.2 :=
-  ite_eq_right hb
-
 end LinkArgument
 
 end CoreLean.WilsonLoop

@@ -116,7 +116,7 @@ theorem AreChainLinks.first_source_early (H : links) (y : Site C.size) (hy : y �
 /-- `eq:link-field-holder` in the old unit on every site read by the
 third link. Inside the hole use the reversed path in the second link. -/
 theorem AreChainLinks.second_field_early (H : links) (hβ : ν.βd ∈ Set.Ioc (0 : ℝ) 1)
-    (hCβ : 0 ≤ Cβ ν.βd) (hlog : (𝔖₂).IsLogMove Λ₂.cutoff arg₂ Λ₂.move)
+    (hCβ : 0 ≤ Cβ ν.βd)
     (h𝔑 : ∀ y ∈ (πₙ).unionSites Y₃, 𝔑₂ y ≤ ϑ₆)
     (hϑ : 5 * K₂ * ϑ₆ ≤ 1) (y : Site C.size) (hy : y ∈ (𝔖₁).plusSites) :
     (𝔖₂).holderSize U₂ ν (arg₁).fluctuation y ≤ (fringe) * 𝔑₂ y := by
@@ -126,7 +126,7 @@ theorem AreChainLinks.second_field_early (H : links) (hβ : ν.βd ∈ Set.Ioc (
   have hβ' : ν.βd ∈ Set.Icc (0 : ℝ) 1 := ⟨hβ.1.le, hβ.2⟩
   let J : LinkArgument N C.toScales :=
     { Λ₁.argument with inner := 0, outer := 0, exponent := fun _ _ _ ↦ 0 }
-  have hS := secondLinkSource_le_early H hβ' hlog h𝔑 hϑ
+  have hS := secondLinkSource_le_early H hβ' h𝔑 hϑ
   have hA := H.first_source_early
   unfold earlyChainSource at hA hS h𝔑 ⊢
   have hfield (x) (hx : x ∈ (𝔖₂).Y) :=
@@ -136,7 +136,7 @@ theorem AreChainLinks.second_field_early (H : links) (hβ : ν.βd ∈ Set.Ioc (
       H.isConn₂ H.isUnionOfComponents₂ H.two_le_M₁ H.enlarge₁_subset H.enlarge₂_subset
       hd hf hl hCβ H.argument₂ H.link₂ H.flow₂' (fun _ hz ↦ secondMove_holder_le (J₁ := J)
         H.one_le
-        H.enlarge₂_subset hf hl hβ.1.le hβ.2 hA H.flow₃' H.link₂ hlog h𝔑 hϑ hz) hfield hy hw
+        H.enlarge₂_subset hf hl hβ.1.le hβ.2 hA H.flow₃' H.link₂ h𝔑 hϑ hz) hfield hy hw
   have hm : 0 ≤ K₂ := secondMoveConst_nonneg hf hl
   have ht : 0 ≤ F₂ := secondFieldConst_nonneg hf hl hCβ
   refine (hfield y (mem_sdiff.2 ⟨H.enlarge₁_subset (mem_inter.1 hy).1, hw⟩)).trans
@@ -168,12 +168,12 @@ theorem AreChainLinks.third_holder_le_of_second (H : links) (hβ : 0 ≤ ν.βd)
 /-- Transfer the second-field estimate from the old unit to the label
 unit on the full enlargement in `prop:chain-excess`. -/
 theorem AreChainLinks.second_field_label (H : links) (hβ : ν.βd ∈ Set.Ioc (0 : ℝ) 1)
-    (hCβ : 0 ≤ Cβ ν.βd) (hlog : (𝔖₂).IsLogMove Λ₂.cutoff arg₂ Λ₂.move)
+    (hCβ : 0 ≤ Cβ ν.βd)
     (h𝔑 : ∀ y ∈ (πₙ).unionSites Y₃, 𝔑₂ y ≤ ϑ₆)
     (hϑ : 5 * K₂ * ϑ₆ ≤ 1) (y : Site C.size) (hy : y ∈ (𝔖₁).plusSites) :
     M₁ (arg₁).fluctuation y ≤ ℓ.toDomainSeq.spacingAt y / (old).spacingAt y *
       ((fringe) * 𝔑₂ y) :=
-  H.third_holder_le_of_second hβ.1.le hy (H.second_field_early hβ hCβ hlog h𝔑 hϑ y hy)
+  H.third_holder_le_of_second hβ.1.le hy (H.second_field_early hβ hCβ h𝔑 hϑ y hy)
 
 omit [NeZero N] [CompactSpace G.carrier] in
 /-- Within a treated component the unit on the enlargement is at
@@ -209,7 +209,7 @@ inside the hole read by the third-link supremum. With the actual
 second sources in `𝔑₂` this argument pays `a_n/a_h` in the constant.
 The preceding theorem `second_field_label` keeps the local gain instead. -/
 theorem AreChainLinks.hasLocalSecondField (H : links) (hβ : ν.βd ∈ Set.Ioc (0 : ℝ) 1)
-    (hCβ : 0 ≤ Cβ ν.βd) (hlog : (𝔖₂).IsLogMove Λ₂.cutoff arg₂ Λ₂.move)
+    (hCβ : 0 ≤ Cβ ν.βd)
     (h𝔑 : ∀ y ∈ (πₙ).unionSites Y₃, 𝔑₂ y ≤ ϑ₆)
     (hϑ : 5 * K₂ * ϑ₆ ≤ 1) (ha : (fringe) ≤ a * (C.spacing ord / C.spacing n)) :
     HasLocalSecondField h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃ a := by
@@ -228,7 +228,7 @@ theorem AreChainLinks.hasLocalSecondField (H : links) (hβ : ν.βd ∈ Set.Ioc 
   have hp := div_pos (C.spacing_pos ord) (C.spacing_pos n)
   have ha₀ : 0 ≤ a := nonneg_of_mul_nonneg_left ((by positivity : 0 ≤ fringe).trans ha) hp
   have hq := ha.trans (mul_le_mul_of_nonneg_left hs ha₀)
-  refine (H.second_field_label hβ hCβ hlog h𝔑 hϑ y hy).trans
+  refine (H.second_field_label hβ hCβ h𝔑 hϑ y hy).trans
     ((mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hq
       (show 0 ≤ 𝔑₂ y from chainSource_nonneg y)) (div_nonneg h₁.le h₂.le)).trans_eq ?_)
   change _ * (a * ((old).spacingAt y / (Dₙ).spacingAt y) * _) = _
