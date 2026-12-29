@@ -1996,6 +1996,7 @@ public import CoreLean.WilsonLoop.Core.OperationGluing
 public import CoreLean.WilsonLoop.Core.OperationIndex
 public import CoreLean.WilsonLoop.Core.OperationIntegrandGauge
 public import CoreLean.WilsonLoop.Core.OperationLocality
+public import CoreLean.WilsonLoop.Core.OperationPairs
 public import CoreLean.WilsonLoop.Core.OperationPlaquetteLayers
 public import CoreLean.WilsonLoop.Core.OperationTests
 public import CoreLean.WilsonLoop.Core.OperationTestsBox
