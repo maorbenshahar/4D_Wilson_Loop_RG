@@ -188,7 +188,7 @@ def AreSmallOld.thirdField (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
     (𝔟 : BoundaryParams C G) {hG : G.LieInput} {κ : ℝ} {eW : ℕ} {hw : eW ≤ C.eM}
     (Y₂ : Finset (C.pi n ℓ.ord_le).Idx)
     (s₁ : (C.pi n ℓ.ord_le).Idx → ℂ)
-    (E : ParameterFamilies (ℓ.toDomainSeq.reblock eW hw).toSeqDom hG C.eM n κ)
+    {ΩD} (E : ParameterFamilies (ℓ.toDomainSeq.reblock eW hw).toSeqDom hG C.eM n κ ΩD)
     (V₀ : ComplexData N C.toScales) (F₁ : PairFrame N C.size) : Form1 N C.size :=
   (ℓ.toDomainSeq.reblock eW hw).paramCubeSourceField E (ℓ.labelFieldCentre 𝒳 Y₂) s₁ F₁
     (h𝒳.smoothPairSource 𝔟 hL F₁.pairConfig (F₁.pairEntry (C.spacing 0 : ℂ)))
@@ -249,7 +249,7 @@ section FieldCongr
 
 variable {hG : G.LieInput} {κ : ℝ} {eW : ℕ} {hw : eW ≤ C.eM} {t t' : (C.pi n ℓ.ord_le).Idx → ℂ}
   {F F' : PairFrame N C.size}
-  {E : ParameterFamilies (ℓ.toDomainSeq.reblock eW hw).toSeqDom hG C.eM n κ}
+  {ΩD} {E : ParameterFamilies (ℓ.toDomainSeq.reblock eW hw).toSeqDom hG C.eM n κ ΩD}
 
 /-- The cubes of a field with its centre at the sets `X^{∼-2}` in `Y` and its parameters on `Y⁻` lie
 in `Y`. -/

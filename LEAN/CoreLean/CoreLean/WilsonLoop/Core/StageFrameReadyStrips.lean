@@ -69,15 +69,23 @@ private theorem strip_clearance {i j k : ℕ} (hi : i ≤ k) (hj : j ≤ k) :
   rw [mul_assoc 2, add_mul, one_mul]
   gcongr
 
+include hL in
+/-- The whole collar of `lem:chain-link` has the printed clearance in
+`lem:stage-frame` (c), on both sides of the outer boundary. -/
+theorem stageStrip_collar (hm : ord + m < n) (hR : P.depth + 2 ≤ C.R n)
+    (hx : x ∈ siteNbhd (Y m)ᶜ (6 * C.L ^ 𝔟.eMc * C.L ^ n)) :
+    StageStrip ℓ P X m x (C.M * C.R n : ℝ) := by
+  refine Or.inl ⟨rfl, (Nat.sub_le ..).trans hR, _,
+    strip_clearance hL 𝔟 le_rfl hm.le, siteNbhd_mono Subset.rfl ?_ hx⟩
+  gcongr
+  norm_num
+
 /-- At every boundary site of `eq:boundary-norm`, the separation from changed rows
 gives the exponent with `M R_n` in `lem:stage-frame` (c). -/
 theorem stageStrip_outer (hm : ord + m < n) (hR : P.depth + 2 ≤ C.R n)
     (hx : x ∈ (R m).boundarySites n (Y m)) :
     StageStrip ℓ P X m x (C.M * C.R n : ℝ) := by
-  refine Or.inl ⟨rfl, (Nat.sub_le ..).trans hR, _,
-    strip_clearance hL 𝔟 le_rfl hm.le, siteNbhd_mono Subset.rfl ?_ (mem_inter.1 hx).2⟩
-  gcongr
-  norm_num
+  exact stageStrip_collar hL 𝔟 hm hR (mem_inter.1 hx).2
 
 include h𝒳 hX hL in
 /-- Every point of the component within `9 M_c a_h` of the **common** hole has the
@@ -151,6 +159,62 @@ local notation "field₀" => DomainSeq.linkDifferenceForm D (GField.toConfig U)
 local notation "gauge₀" => DomainSeq.linkGauge D (GField.toConfig U)
   (H ((rows) A)) (H ((rows) (omitStage A m)))
 
+/-- The relative move of `lem:stage-frame` (c), on both strips in the full collar
+neighbourhood of the eroded domain. The same field and gauge give both estimates.
+The only plaquette test is on the numerical constant of the real centre. -/
+theorem IsStageFramePair.relative_move_on_collar
+    (hZ : hX.IsRegularCentre hL 𝔫 Kd a Z) (h𝔫 : 𝔫.MinimiserSetting K hr hG eMc)
+    (ha₀ : 0 ≤ a) (haK : a ≤ K.a₁v)
+    (hsmall : K.B₃ * a ≤ (stageGaugeConstants 𝔫.cubeTest.hG C.L).1)
+    (hsize : Z.bound * Z.radius ≤ (stageGaugeConstants 𝔫.cubeTest.hG C.L).1 / 4)
+    (h : hX.IsStageFramePair hL 𝔫 Z W A m s) (hm : P.oldOrder n + m < n)
+    (hs : s ≤ 1 / 9) {κ : ℝ}
+    (hκ : 2 * (1 + 2 * C.L ^ 3 * unitConst 𝔫.cubeTest.r C.L) * ‖A m hm‖ ≤ κ)
+    (hk : κ ≤ 1 / 16)
+    {F F₀} {r₀ a₅ βb : ℝ}
+    (hc : IsInnerLandauChart 𝔫.cubeTest.hG a₅ (D).toSeqDom (C.toTorus Y)
+      ((U).toConfig.cast (D).size_eq_N0) ((V).toLayer D) F F₀ r₀)
+    (hi : RetainedSupportedInnerBackgroundAt (S := (D).toSeqDom) 𝔫.cubeTest.hG (C.toTorus Y)
+      ((U).toConfig.cast (D).size_eq_N0) ((V).toLayer D) F F₀ r₀ Kd.δ₂ βb Kd.B₆ Kd.B₆')
+    (hr₀ : Z.radius < r₀) (ha : Kd.B₆ * Z.radius ≤ a₅)
+    (hR : summationR1 C.L (1 / 2) Kd.δ₂ ≤ ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ))
+    (hsm : 2 * (Z.bound * Z.radius) ≤ 1 / 256) :
+      EqOnBondsIn Y (hX.pairLabelConfig hL 𝔫 Z W A m)
+        ((expMul (C.spacing 0 : ℂ) field₀ c₊).gauge gauge₀) ∧
+      ∀ x ∈ siteNbhd (ℓ.stageFrameDomain P X m) (6 * C.L ^ 𝔫.cubeTest.eMc * C.L ^ n),
+        ∀ d, StageStrip ℓ P X m x d →
+        unitNorm c₊ field₀ ((D).spacingAt x) x + ChainFar.gaugeError (gauge₀ x) ≤
+          32 * (1 + 16 * (stageGaugeConstants 𝔫.cubeTest.hG C.L).2) * Kd.B₆ *
+            (8 * summationC1 C.L (1 / 2) Kd.δ₂ * Real.exp Kd.δ₂) * (48 * κ) *
+              Real.exp (-(Kd.δ₂ / 4) * d) := by
+  have hRM := (Nat.le_mul_of_pos_left C.L (by norm_num : 0 < 2)).trans
+    (h𝔫.minimiserHyp_stageLocalSeq hX hL m).two_mul_L_le
+  obtain ⟨-, -, he, hb⟩ := h.relative_move hm hs hκ hk hZ.bound_eq
+    hc hi hr₀ ha hRM hR hsm
+  have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel hX.isActive.depth_lt.le
+  have hX' : siteNbhd (ℓ.stageFrameDomain P X m) (6 * C.L ^ 𝔫.cubeTest.eMc * C.L ^ n + 1) ⊆
+      Y := by
+    refine (siteNbhd_mono Subset.rfl ?_).trans
+      (((C.pi n ℓ.ord_le).siteNbhd_subset_enlargeSites 1 _).trans
+        ((enlargeSites_stageFrameDomain_subset (by omega)).trans stageFrameDomain_subset))
+    have hsc := 𝔫.toBoundaryParams.sq_mul_le_pi_side hL ℓ.ord_le
+    rw [CubeSystem.pi_side, mul_one]
+    rw [CubeSystem.pi_side, mul_assoc] at hsc
+    have : 0 < C.L ^ 𝔫.cubeTest.eMc * C.L ^ n := by have := C.L_pos; positivity
+    change 28 * 28 * (C.L ^ 𝔫.cubeTest.eMc * C.L ^ n) ≤ _ at hsc
+    rw [mul_assoc]
+    omega
+  refine ⟨he, fun x hx d hd ↦ (hb x (hX' (siteNbhd_mono Subset.rfl (Nat.le_succ _) hx))
+    ?_ ?_ hsize d hd).2⟩
+  · intro μ
+    apply hX'
+    refine siteNbhd_siteNbhd_subset _ _ 1 (mem_siteNbhd.2 ⟨x, hx, ?_⟩)
+    rw [dinf_comm]
+    exact dinf_self_add_unit _ _
+  · intro q hq
+    exact (hZ.plaqDev_blockSites_le hL h𝔫 ha₀ haK hm.le x q hq).trans
+      (mul_le_mul_of_nonneg_right hsmall (sq_nonneg _))
+
 /-- The relative move of `lem:stage-frame` (c), on both strips in the one-site
 neighbourhood of the eroded domain. The same field and gauge give both estimates.
 The only plaquette test is on the numerical constant of the real centre. -/
@@ -178,23 +242,11 @@ theorem IsStageFramePair.relative_move_on_strips
           32 * (1 + 16 * (stageGaugeConstants 𝔫.cubeTest.hG C.L).2) * Kd.B₆ *
             (8 * summationC1 C.L (1 / 2) Kd.δ₂ * Real.exp Kd.δ₂) * (48 * κ) *
               Real.exp (-(Kd.δ₂ / 4) * d) := by
-  have hRM := (Nat.le_mul_of_pos_left C.L (by norm_num : 0 < 2)).trans
-    (h𝔫.minimiserHyp_stageLocalSeq hX hL m).two_mul_L_le
-  obtain ⟨-, -, he, hb⟩ := h.relative_move hm hs hκ hk hZ.bound_eq
-    hc hi hr₀ ha hRM hR hsm
-  have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel hX.isActive.depth_lt.le
-  have hX' := siteNbhd_stageFrameDomain_subset (ℓ := ℓ) (X := X) (P := P) (m := m)
-    hL (by omega)
-  refine ⟨he, fun x hx d hd ↦ (hb x (hX' (siteNbhd_mono Subset.rfl
-    (by norm_num : 1 ≤ 2) hx)) ?_ ?_ hsize d hd).2⟩
-  · intro μ
-    apply hX'
-    refine siteNbhd_siteNbhd_subset _ 1 1 (mem_siteNbhd.2 ⟨x, hx, ?_⟩)
-    rw [dinf_comm]
-    exact dinf_self_add_unit _ _
-  · intro q hq
-    exact (hZ.plaqDev_blockSites_le hL h𝔫 ha₀ haK hm.le x q hq).trans
-      (mul_le_mul_of_nonneg_right hsmall (sq_nonneg _))
+  obtain ⟨he, hb⟩ := h.relative_move_on_collar hL hZ h𝔫 ha₀ haK hsmall hsize
+    hm hs hκ hk hc hi hr₀ ha hR hsm
+  refine ⟨he, fun x hx ↦ hb x (siteNbhd_mono Subset.rfl ?_ hx)⟩
+  have := C.L_pos
+  exact Nat.one_le_iff_ne_zero.mpr (by positivity)
 
 /-- Existential version of the strip estimates in `lem:stage-frame` (c). -/
 theorem IsStageFramePair.exists_relative_move_on_strips

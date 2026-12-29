@@ -237,7 +237,8 @@ variable [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {C : CubeSystem} {e R n
 
 section Defs
 
-variable (E : ParameterFamilies D.toSeqDom hG C.eM n κ) (A₀ : Finset (C.pi n hn).Idx)
+variable {ΩD : Set (Tor (ellT D.toSeqDom.L D.toSeqDom.mT))}
+  (E : ParameterFamilies D.toSeqDom hG C.eM n κ ΩD) (A₀ : Finset (C.pi n hn).Idx)
   (s : (C.pi n hn).Idx → ℂ) (F : PairFrame N C.size)
 
 /-- **The field `𝓗°(s; 𝔟)` on the cubes of `π_n`** (Core `eq:chain-field`, `def:chain-fields`), as a
@@ -302,7 +303,8 @@ def IsSmallCubeSource (a : ℝ) (𝔧 : Form1 N C.size) (𝔟 : LBond D.toSeqDom
 
 end Defs
 
-variable {D} {E : ParameterFamilies D.toSeqDom hG C.eM n κ} {A₀ B B' : Finset (C.pi n hn).Idx}
+variable {D} {ΩD : Set (Tor (ellT D.toSeqDom.L D.toSeqDom.mT))}
+    {E : ParameterFamilies D.toSeqDom hG C.eM n κ ΩD} {A₀ B B' : Finset (C.pi n hn).Idx}
   {s s' : (C.pi n hn).Idx → ℂ} {F F' : PairFrame N C.size} {𝔧 𝔧' : Form1 N C.size}
   {𝔟 𝔟' : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ}
 

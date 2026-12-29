@@ -148,7 +148,7 @@ private theorem pack (hQ : IsGeodesicallyConvexAt Q (S.spacing i))
   have hn (b) (hb : b ∈ bondsIn Q) := (le_div_iff₀' hi).2 (hA.A_le b hb)
   have ht' : t ≤ 1 / 16 := by linarith
   have hψ' (x) (hx : x ∈ Q) (z) (hz : z ∈ Q) :=
-    hψ.plain (fun _ h ↦ h) hQ ha ht' hU he hn hβ le_rfl hx hz
+    hψ.norm_sub_le_of_holder (fun _ h ↦ h) hQ ha ht' hU he hn hβ le_rfl hx hz
   have hd' : d ≤ s := by linarith
   refine
     { A_mem := hm
@@ -185,7 +185,7 @@ private theorem pack (hQ : IsGeodesicallyConvexAt Q (S.spacing i))
     exact mul_le_mul_of_nonneg_left ((hψ.norm_le x hx).trans
       (div_le_div_of_nonneg_right hd' (sq_nonneg _))) (sq_nonneg _)
   · intro x z μ ν hx hz
-    have h := (hK μ ν).plain (fun _ h ↦ (plaqCorners_subset_iff.1 h).1) hQ ha ht'
+    have h := (hK μ ν).norm_sub_le_of_holder (fun _ h ↦ (plaqCorners_subset_iff.1 h).1) hQ ha ht'
       hU he hn hβ le_rfl hx hz
     rw [← mul_add, holder_scale hi]
     refine mul_le_mul_of_nonneg_left ((add_le_add h (hψ' x (hx (mem_plaqCorners_self _ _ _))

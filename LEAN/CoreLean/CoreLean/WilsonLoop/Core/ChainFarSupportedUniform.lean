@@ -83,7 +83,8 @@ local notation "X" => CubeGrid.unionSites (C.pi n ℓ.ord_le) Y
 
 omit [NeZero N] [CompactSpace G.carrier] in
 /-- Core `eq:boundary-field-condition`. At each tested bond the spacing of
-the given sequence suffices. The bound uses only the final profile value. -/
+the given sequence suffices. The bound uses only the final profile value. The determining blocks lie
+near the domain, where the condition is given. -/
 theorem BoundaryProfile.outer_disc (h : h𝒳.BoundaryProfile hL 𝔫 ν f ν₁ Y 𝔖 U χ H)
     (hp : HasMoveProfile C n ν.rate f) (hv : 0 ≤ ν₁) (hs : ν₁ / 1368 * f n ≤ r)
     (hH : ∀ b ∈ bondsIn 𝔖.X, H b.1 b.2 ∈ G.lieC)
@@ -91,12 +92,13 @@ theorem BoundaryProfile.outer_disc (h : h𝒳.BoundaryProfile hL 𝔫 ν f ν₁
     {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
     (hb : b ∈ (D.localisedSeq (𝔟).eMc (𝔟).M₁ X (𝔟).heMc hde le_rfl n
       ℓ.ord_le).layerBonds i hi)
-    (ho : b ∉ D.layerBonds i hi) (hx : D.outerBlocks hi b ⊆ 𝔖.X) :
+    (ho : b ∉ D.layerBonds i hi) (hx : D.outerBlocks hi b ⊆ 𝔖.X)
+    (hx' : D.outerBlocks hi b ⊆ siteNbhd X (7 * C.L ^ (𝔟).eMc * C.L ^ n)) :
     D.InBlockDisc G (D.outerBlocks hi b) r H := by
   intro d hmem
   have hy := (mem_bondsIn.1 hmem).1
   have hnear := outerBlocks_subset_band ((by norm_num : 11 ≤ 28).trans hL) (𝔟).M₁_le hΩ hb ho hy
-  have hval := h.2 d.2 (hx hy) hnear
+  have hval := h.2 d.2 (hx hy) (hx' hy) hnear
   have hsc := h𝒳.sc_le_of_Ω_subset hL (D := h𝒳.chainNewSeq hL) (fun _ ↦ subset_rfl) d.2
   have hle : D.toDomSeq.sc d.2 ≤ 𝔖.D.toDomSeq.sc d.2 :=
     (𝔖.D.toDomSeq.mem_iff _ _).1 (hd _ ((D.toDomSeq.mem_iff _ _).2 le_rfl))
@@ -134,7 +136,8 @@ theorem BoundaryProfile.outerField (h : h𝒳.BoundaryProfile hL 𝔫 ν f ν₁
     exact fun _ hx ↦ mem_sdiff.2 ⟨hsub hx, fun hmem ↦ mem_compl.1 (hbox hx)
       (h𝒳.chainReducedRegion_subset_treatedBoxRegion (h𝒳.chainNbhd_three_subset_chainReducedRegion
         (ℓ.chainNbhd_mono (by decide) hmem)))⟩
-  exact ⟨hy, h.outer_disc hp hv hs hH hd hΩ hb ho (hy.trans 𝔖.Y_subset_X)⟩
+  exact ⟨hy, h.outer_disc hp hv hs hH hd hΩ hb ho (hy.trans 𝔖.Y_subset_X)
+    (hsub.trans (subset_siteNbhd _ _))⟩
 
 end Label.AreSmallOld
 

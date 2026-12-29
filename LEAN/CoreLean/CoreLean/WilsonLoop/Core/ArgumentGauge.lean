@@ -247,13 +247,20 @@ theorem followsChains_one_iff :
     D.FollowsChains p W 1 ↔ AxialOnBlock D.toSeqDom p (W.cast D.size_eq_N0) :=
   forall₄_congr fun j _ x _ ↦ by simp [eq_comm]
 
+variable (D) in
+/-- The forward adjoint action at each site of a block is at most doubling.
+This suffices for covariance of the mean transports in their charts
+(Core `lem:argument-gauge`(iv)). No bound on the inverse is required. -/
+def AdBoundOnBlock (p : BPt D.toSeqDom) (s : Site S.size → GLN) : Prop :=
+  ∀ x ∈ D.blockSites p, ∀ X, ‖Ad (s x) X‖ ≤ 2 * ‖X‖
+
 /-- **A transformation takes a configuration to the axial gauge on a block if and only if it follows
 its transports** (Core, `eq:axial-transformation`), where these are in their charts and the adjoint
 action of the transformation is at most doubling. -/
 theorem axialOnBlock_gauge_iff
     (hW : ∀ j < p.val.1, BlockTransportChart D.toSeqDom .mean p j
       (averaged D.toSeqDom (W.cast D.size_eq_N0) j))
-    (hq : ∀ x ∈ D.blockSites p, ∀ X, ‖Ad (q x) X‖ ≤ 2 * ‖X‖) :
+    (hq : D.AdBoundOnBlock p q) :
     AxialOnBlock D.toSeqDom p ((W.gauge q).cast D.size_eq_N0) ↔ D.FollowsChains p W q := by
   refine forall₄_congr fun j hj x hx ↦ ?_
   rw [Config.cast_gauge, transportFromParent_gauge (fun z hz X ↦ hq _ (mem_blockSites_iff.2
@@ -264,7 +271,7 @@ transports of `W`, `q s⁻¹` follows those of `W^s`. -/
 theorem FollowsChains.gauge (h : D.FollowsChains p W q)
     (hW : ∀ j < p.val.1, BlockTransportChart D.toSeqDom .mean p j
       (averaged D.toSeqDom (W.cast D.size_eq_N0) j))
-    (hs : ∀ x ∈ D.blockSites p, ∀ X, ‖Ad (s x) X‖ ≤ 2 * ‖X‖) :
+    (hs : D.AdBoundOnBlock p s) :
     D.FollowsChains p (W.gauge s) fun x ↦ q x * (s x)⁻¹ := by
   intro j hj x hx
   rw [Config.cast_gauge, transportFromParent_gauge (fun z hz X ↦ hs _ (mem_blockSites_iff.2
@@ -382,7 +389,7 @@ block where the transports are in their charts and the adjoint action of `s` is 
 theorem argumentGauge_gauge
     (hW : ∀ j < p.val.1, BlockTransportChart D.toSeqDom .mean p j
       (averaged D.toSeqDom (W.cast D.size_eq_N0) j))
-    (hs : ∀ x ∈ D.blockSites p, ∀ X, ‖Ad (s x) X‖ ≤ 2 * ‖X‖) {x : Site S.size}
+    (hs : D.AdBoundOnBlock p s) {x : Site S.size}
     (hx : x ∈ D.blockSites p) :
     D.argumentGauge (W.gauge s) x = s (bc D.toDomSeq x) * D.argumentGauge W x * (s x)⁻¹ := by
   have h := ((followsChains_argumentGauge (p := p) (W := W)).gauge hW hs).eq_mul_argumentGauge hx
@@ -394,7 +401,7 @@ transports are in their charts and the adjoint action of `u_W` is at most doubli
 theorem axialOnBlock_gauge_argumentGauge
     (hW : ∀ j < p.val.1, BlockTransportChart D.toSeqDom .mean p j
       (averaged D.toSeqDom (W.cast D.size_eq_N0) j))
-    (hu : ∀ x ∈ D.blockSites p, ∀ X, ‖Ad (D.argumentGauge W x) X‖ ≤ 2 * ‖X‖) :
+    (hu : D.AdBoundOnBlock p (D.argumentGauge W)) :
     AxialOnBlock D.toSeqDom p ((W.gauge (D.argumentGauge W)).cast D.size_eq_N0) :=
   (axialOnBlock_gauge_iff hW hu).2 followsChains_argumentGauge
 
@@ -489,7 +496,7 @@ constant on the blocks, in the gauge of its argument it is `ĉ^s`. This uses tra
 theorem argumentConfig_gauge {Y : Finset (Site S.size)} {U : Config N S.size}
     (hU : ∀ x ∈ Y, ∀ j < (D.blockPoint x).val.1, BlockTransportChart D.toSeqDom .mean
       (D.blockPoint x) j (averaged D.toSeqDom (U.cast D.size_eq_N0) j))
-    (hs : ∀ x ∈ Y, ∀ z ∈ D.blockSites (D.blockPoint x), ∀ X, ‖Ad (s z) X‖ ≤ 2 * ‖X‖)
+    (hs : ∀ x ∈ Y, D.AdBoundOnBlock (D.blockPoint x) s)
     {c c' : Config N S.size} (hc : EqOnBondsIn Y c' (c.gauge fun x ↦ s (bc D.toDomSeq x))) :
     EqOnBondsIn Y (D.argumentConfig (U.gauge s) c') ((D.argumentConfig U c).gauge s) := by
   intro b hb

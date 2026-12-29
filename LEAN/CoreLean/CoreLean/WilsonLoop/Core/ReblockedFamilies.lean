@@ -20,6 +20,8 @@ is `27`, the walks need `12 L`, and `L ≥ 28`.
   `def:block-size`.
 * `LocalisationWalkConstants.SuppliesFamilies.exists_reblock`: the families of `D.reblock w _`, and
   `LocalisationWalkConstants.SuppliesFamiliesWith.exists_reblock` with a further property.
+* `LocalisationWalkConstants.SuppliesWideFamiliesWith.exists_reblock`: the families on a wide
+  Dirichlet domain.
 
 ## Implementation notes
 
@@ -92,6 +94,32 @@ theorem estimates_reblock (W : LocalisationWalkConstants L) (hL : S.L = L) (hw :
 
 end
 
+/-- **The conditions of `SuppliesFamiliesWith` hold for a sequence read with the block size of the
+walks** (Core `def:parameter-operators`(i)): the last domain is empty, and the separation, the torus
+and the block sizes are large enough. -/
+theorem reblock_conditions (D : DomainSeq S e he 27) (hL : S.L = L) (hw : W.w ≤ e)
+    (hΩ : D.Ω (n + 1) = ∅) {eMc eMc' : ℕ} (hκ' : 1 ≤ κ')
+    (hb : (W.data eMc).IsBlockSize κ' (L ^ e)) (hem : e ≤ m) (hκ : 1 ≤ κ)
+    (hm : (W.data eMc').IsBlockSize κ (L ^ m)) :
+    (D.reblock W.w hw).toSeqDom.Ω (n + 1) = ∅ ∧
+      27 * ((20 + 2 * (200 * L)) * L) ≤ (D.reblock W.w hw).toSeqDom.R ∧
+      10 * S.L ^ W.w < S.L ^ S.mT ∧ W.Estimates (D.reblock W.w hw).toSeqDom m κ := by
+  have h28 := W.hL
+  have hwM := W.walkBlock_mul_le hb
+  have hwe : W.w ≤ e - 1 := W.w_le_sub_one_of_walkBlock_mul_le hwM
+  have he1 : 1 ≤ e := by
+    by_contra h
+    obtain rfl : e = 0 := by omega
+    have := Nat.le_mul_of_pos_left L W.walkBlock_pos
+    rw [pow_zero] at hwM
+    omega
+  have hb' : W.walkBlock ≤ L ^ e := (Nat.le_mul_of_pos_right _ (by omega)).trans hwM
+  refine ⟨?_, (Nat.mul_le_mul_left _ (le_max_left _ _)).trans (W.max_le_reblock_R D hL hw hb'),
+    SeqDom.ten_mul_pow_lt_pow_mT_of_lt (D.reblock W.w hw).toSeqDom (show 10 < S.L by omega)
+      (show W.w < S.mT by omega), W.estimates_reblock D hL hw hκ' hb hem hκ hm⟩
+  change S.toTorus (D.Ω (n + 1)) = ∅
+  rw [hΩ, Scales.toTorus_empty]
+
 /-- **The operators with parameters of a sequence read with the block size of the walks exist**
 (Core `def:parameter-operators`(i), (ii), `prop:parameter-field`): for a sequence `D` with the block
 size `M = L^e`, the separation `27` and `Ω_{n+1} = ∅`, and the cubes of side `L^m a_n`, `e ≤ m`,
@@ -110,23 +138,28 @@ theorem SuppliesFamiliesWith.exists_reblock [NeZero N]
     (hγ : 0 < γ) (hγ₀ : γ ≤ W.γ₀) (hγκ : γ * Real.exp (112 * κ) ≤ W.c₁₂) :
     ∃ E : ParameterFamilies (D.reblock W.w hw).toSeqDom hG m n κ, W.IsSupplied γ E ∧
       Q E := by
-  have h28 := W.hL
-  have hwM := W.walkBlock_mul_le hb
-  have hwe : W.w ≤ e - 1 := W.w_le_sub_one_of_walkBlock_mul_le hwM
-  have he1 : 1 ≤ e := by
-    by_contra h
-    obtain rfl : e = 0 := by omega
-    have := Nat.le_mul_of_pos_left L W.walkBlock_pos
-    rw [pow_zero] at hwM
-    omega
-  have hb' : W.walkBlock ≤ L ^ e := (Nat.le_mul_of_pos_right _ (by omega)).trans hwM
-  have hΩ' : (D.reblock W.w hw).toSeqDom.Ω (n + 1) = ∅ := by
-    change S.toTorus (D.Ω (n + 1)) = ∅
-    rw [hΩ, Scales.toTorus_empty]
-  exact hf hL rfl hΩ'
-    ((Nat.mul_le_mul_left _ (le_max_left _ _)).trans (W.max_le_reblock_R D hL hw hb'))
-    (SeqDom.ten_mul_pow_lt_pow_mT_of_lt _ (show 10 < S.L by omega) (show W.w < S.mT by omega))
-    (W.estimates_reblock D hL hw hκ' hb hem hκ hm) hmn (zero_le_one.trans hκ) hγ hγ₀ hγκ
+  obtain ⟨h₁, h₂, h₃, h₄⟩ := reblock_conditions D hL hw hΩ hκ' hb hem hκ hm
+  exact hf hL rfl h₁ h₂ h₃ h₄ hmn (zero_le_one.trans hκ) hγ hγ₀ hγκ
+
+/-- **The operators with parameters of a sequence read with the block size of the walks exist on
+every wide Dirichlet domain** (Core `def:parameter-operators`(i), (ii), `prop:parameter-field`,
+`lem:nested-dirichlet`), with the numbers of `SuppliesFamiliesWith.exists_reblock`. -/
+theorem SuppliesWideFamiliesWith.exists_reblock [NeZero N]
+    {Q : ∀ {T : SeqDom} {m n : ℕ} {κ : ℝ} {ΩD : Set (Tor (ellT T.L T.mT))},
+      ParameterFamilies T hG m n κ ΩD → Prop}
+    (hf : W.SuppliesWideFamiliesWith hG Q)
+    (D : DomainSeq S e he 27) (hL : S.L = L) (hw : W.w ≤ e) (hΩ : D.Ω (n + 1) = ∅)
+    {eMc eMc' : ℕ} (hκ' : 1 ≤ κ') (hb : (W.data eMc).IsBlockSize κ' (L ^ e)) (hem : e ≤ m)
+    (hκ : 1 ≤ κ) (hm : (W.data eMc').IsBlockSize κ (L ^ m)) (hmn : m + n ≤ S.mT + S.k)
+    (hγ : 0 < γ) (hγ₀ : γ ≤ W.γ₀) (hγκ : γ * Real.exp (112 * κ) ≤ W.c₁₂) {ΩD}
+    (hM : 12 ≤ (D.reblock W.w hw).toSeqDom.L ^ (D.reblock W.w hw).toSeqDom.mM)
+    (hR : 12 * (D.reblock W.w hw).toSeqDom.L ≤ (D.reblock W.w hw).toSeqDom.R)
+    (hD : WalkBridge.GridDirichlet (D.reblock W.w hw).toSeqDom hM hR ΩD)
+    (hwide : (D.reblock W.w hw).toSeqDom.IsWide ΩD) :
+    ∃ E : ParameterFamilies (D.reblock W.w hw).toSeqDom hG m n κ ΩD, W.IsSupplied γ E ∧
+      Q E := by
+  obtain ⟨h₁, h₂, h₃, h₄⟩ := reblock_conditions D hL hw hΩ hκ' hb hem hκ hm
+  exact hf hL rfl h₁ h₂ h₃ h₄ hmn (zero_le_one.trans hκ) hγ hγ₀ hγκ hM hR hD hwide
 
 /-- **The operators with parameters of a sequence read with the block size of the walks exist**:
 `SuppliesFamiliesWith.exists_reblock` with no further property. -/

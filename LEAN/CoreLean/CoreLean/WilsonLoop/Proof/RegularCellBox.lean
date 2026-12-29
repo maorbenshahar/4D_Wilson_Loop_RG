@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.ShortestExists
+public import CoreLean.WilsonLoop.Core.BoxFrameMono
 public import CoreLean.WilsonLoop.Core.BoxGaugeRegular
 public import CoreLean.WilsonLoop.Core.BoxTorusExtension
 public import CoreLean.WilsonLoop.Core.LowerCells
@@ -112,18 +113,6 @@ private theorem pow_mul_le_of_pow_mul_le {a q l x K t : ℝ} (hq : 0 < q) (hl : 
   calc a ^ m * x * (l * q) ^ m = l ^ m * ((q * a) ^ m * x) := by ring
     _ ≤ l ^ m * K := by gcongr
     _ ≤ t := ht
-
-/-- A frame with a constant is one with every larger constant. -/
-theorem IsBoxFrame.mono_const {S : Scales} {n : ℕ} {β t t' : ℝ} {Λ : Finset (Site S.size)}
-    {U : Config N S.size} {v : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {A : Form1 N S.size}
-    (h : IsBoxFrame S G n β t Λ U v A) (ht : t ≤ t') : IsBoxFrame S G n β t' Λ U v A where
-  gauge_mem := h.gauge_mem
-  form_mem := h.form_mem
-  gauge_eq := h.gauge_eq
-  norm_le b hb := (h.norm_le b hb).trans ht
-  unitNorm_le x hx := (h.unitNorm_le x hx).trans ht
-  gradIncrement_le x z γ hx hz hγ hd := (h.gradIncrement_le x z γ hx hz hγ hd).trans
-    (mul_le_mul_of_nonneg_right ht (by positivity))
 
 /-! ### The cube about the cell -/
 

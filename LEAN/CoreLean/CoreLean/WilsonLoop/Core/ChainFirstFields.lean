@@ -261,7 +261,7 @@ variable [NeZero N] {hG : G.LieInput} {κ : ℝ} (Y Y₃ : Finset (C.pi n ℓ.or
 sequence, less its value at `𝔟 = 0`, at the pair `(𝐔, 𝐉)` of the frame `F`, with the centre in `Y`.
 Its parameters `s₃` live on the cubes of `Y⁻` (`Label.IsChainParameters`). -/
 def firstField {eW : ℕ} {hw : eW ≤ C.eM}
-    (E : ParameterFamilies newWalkSeq[h𝒳, hL, hw].toSeqDom hG C.eM n κ)
+    {ΩD} (E : ParameterFamilies newWalkSeq[h𝒳, hL, hw].toSeqDom hG C.eM n κ ΩD)
     (F : PairFrame N C.size) : Form1 N C.size :=
   newWalkSeq[h𝒳, hL, hw].paramCubeField E (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) s₃ F
     (h𝒳.firstFieldRows hL 𝔫 R s z hw F.pairConfig)
@@ -273,7 +273,7 @@ frame, as `Ad_{k₃} 𝓗°_𝒴(s₂; Ad_{k₃}⁻¹ 𝔟)` at the pair of `W�
 Its centre is in `Y₃`, and its parameters `s₂` live on the cubes of `Y₃⁻`
 (`Label.IsChainParameters`). -/
 def secondField {eW : ℕ} {hw : eW ≤ 𝔟.eMc}
-    (E : ParameterFamilies outerWalkSeq[h𝒳, hL, 𝔟, hw].toSeqDom hG C.eM n κ)
+    {ΩD} (E : ParameterFamilies outerWalkSeq[h𝒳, hL, 𝔟, hw].toSeqDom hG C.eM n κ ΩD)
     (W₀ : ComplexData N C.toScales) (U : Config N C.size) (F₃ : PairFrame N C.size) :
     Form1 N C.size :=
   outerWalkSeq[h𝒳, hL, 𝔟, hw].paramCubeField E (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y₃) s₂ F₃
@@ -441,7 +441,7 @@ theorem unionSites_fieldCubes_subset (h : CubeSystem.IsCubeParameters κ
 `prop:parameter-field`(iv), (vi)): it is the same for two frames of one pair on the sites of `Y`,
 for the same parameters off the centre. -/
 theorem firstField_congr {eW : ℕ} {hw : eW ≤ C.eM}
-    {E : ParameterFamilies newWalkSeq[h𝒳, hL, hw].toSeqDom hG C.eM n κ}
+    {ΩD} {E : ParameterFamilies newWalkSeq[h𝒳, hL, hw].toSeqDom hG C.eM n κ ΩD}
     (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
     (h : newWalkSeq[h𝒳, hL, hw].IsCubeFieldDefined E
       (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) t F (Cubes.shrink 1 Y))
@@ -466,7 +466,7 @@ omit [CompactSpace G.carrier] in
 the sites of `Y₃`, configurations `𝐔` which agree there, the same reference data in the boxes in
 `Y₃`, and the same parameters off the centre. -/
 theorem secondField_congr {eW : ℕ} {hw : eW ≤ 𝔟.eMc}
-    {E : ParameterFamilies outerWalkSeq[h𝒳, hL, 𝔟, hw].toSeqDom hG C.eM n κ}
+    {ΩD} {E : ParameterFamilies outerWalkSeq[h𝒳, hL, 𝔟, hw].toSeqDom hG C.eM n κ ΩD}
     (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
     (h : outerWalkSeq[h𝒳, hL, 𝔟, hw].IsCubeFieldDefined E
       (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) t F (Cubes.shrink 1 Y))

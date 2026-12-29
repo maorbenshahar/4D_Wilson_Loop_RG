@@ -24,6 +24,10 @@ are compared at parameters which are zero or one.
   values in the group.
 * `Label.AreSmallOld.FirstConfigRestricts`, `.SecondConfigRestricts`: a configuration of the chain
   on smaller domains is the restriction of that on larger ones.
+* `Label.AreSmallOld.SecondCentresAgree`, `.ThirdCentresAgree`: a configuration of the chain does
+  not depend on the centre of its link.
+* `Label.AreSmallOld.ThirdDomainChange`, `.SecondDomainChange`: what is asked where `Y₃`, and where
+  `Y₂`, is replaced by the torus.
 
 ## Main statements
 
@@ -34,10 +38,15 @@ are compared at parameters which are zero or one.
 
 ## Implementation notes
 
+* **The centres.**  Every chain has its own centre `𝔷 𝒴`, the regular data and the minimal
+  configurations of `def:chain-pair`(ii).  One centre for all domains is the case of a constant
+  family, in which the hypotheses on two centres hold by definition; but then a regular centre of
+  `c₂` on `Y₂` and on the torus would have on the outer bonds of `Y₂` the averages of the
+  configuration `c₃` of the centre, which is so near trivial data only.
 * That the configurations `c₃` and `c₂` on the domains are the restrictions of those on the torus at
   the parameters one is a hypothesis of `sum_pieceOf`.  In the Core it is `prop:chain-real` with
-  `prop:chain-domains`, for both chains.  `Label.AreSmallOld.IsChainOf` gives it on the supports of
-  the configurations.
+  `prop:chain-domains`, for both chains.  `Core/PieceSumCentres.lean` proves it from the conclusion
+  of `prop:chain-real`, which is on the supports, for centres which are continued in the same way.
 
 ## References
 
@@ -211,7 +220,8 @@ section Defs
 
 variable (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
   (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
-  (𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG) {κ : ℝ}
+  (𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG) (𝔷 : ℓ.ChainRegions → ℓ.ChainCentre G)
+  {κ : ℝ}
   (E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ) (F : PairFrame N C.size)
   (f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G)
   (𝔣 : ℓ.ChainRegions → ℓ.ChainParameters → ChainFrames N C.size)
@@ -228,9 +238,11 @@ structure AreComparable : Prop where
   /-- The chain on `𝒴'` is defined. -/
   defined' : h𝒳.IsRegionDefined hL 𝔫 R s 𝒵 E F f 𝒴' (𝒴'.parameters t) (𝔣 𝒴' (𝒴'.parameters t)) 16
   /-- The frames are those of the pairs of the chain on `𝒴`. -/
-  frames : h𝒳.AreRegionFrames hL 𝔫 R s 𝒵 E F f 𝒴 (𝒴.parameters t) (𝔣 𝒴 (𝒴.parameters t))
+  frames : h𝒳.AreRegionFrames hL 𝔫 R s (𝒵.withChain (𝔷 𝒴)) E F f 𝒴 (𝒴.parameters t)
+    (𝔣 𝒴 (𝒴.parameters t))
   /-- The frames are those of the pairs of the chain on `𝒴'`. -/
-  frames' : h𝒳.AreRegionFrames hL 𝔫 R s 𝒵 E F f 𝒴' (𝒴'.parameters t) (𝔣 𝒴' (𝒴'.parameters t))
+  frames' : h𝒳.AreRegionFrames hL 𝔫 R s (𝒵.withChain (𝔷 𝒴')) E F f 𝒴' (𝒴'.parameters t)
+    (𝔣 𝒴' (𝒴'.parameters t))
   /-- The transition of the frames of `(c₃, 𝕁₃)`. -/
   first_transition : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites 𝒴.third,
     ((𝔣 𝒴' (𝒴'.parameters t)).first.gauge x)⁻¹ * (𝔣 𝒴 (𝒴.parameters t)).first.gauge x ∈ G.carrier
@@ -254,22 +266,65 @@ structure AreComparable : Prop where
 both are the restriction of `U_{n,Λ}`, `prop:chain-real`). -/
 def FirstConfigRestricts : Prop :=
   EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites 𝒴.third)
-    (h𝒳.regionFirstConfig hL 𝔫 R s 𝒵 E F f 𝒴 (𝒴.parameters t))
-    (h𝒳.regionFirstConfig hL 𝔫 R s 𝒵 E F f 𝒴' (𝒴'.parameters t))
+    (h𝒳.regionFirstConfig hL 𝔫 R s (𝒵.withChain (𝔷 𝒴)) E F f 𝒴 (𝒴.parameters t))
+    (h𝒳.regionFirstConfig hL 𝔫 R s (𝒵.withChain (𝔷 𝒴')) E F f 𝒴' (𝒴'.parameters t))
 
 /-- **The configuration `c₂` on the domains `𝒴` is the restriction of that on `𝒴'`** to the bonds of
 `Y₂`, at the parameters `t` (Core `prop:chain-domains`; for the torus at the parameters
 `s₂ = s₃ = 1` both are the restriction of `U_1` on `𝒴`, `prop:chain-real`). -/
 def SecondConfigRestricts : Prop :=
   EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites 𝒴.second)
-    (h𝒳.regionSecondConfig hL 𝔫 R s 𝒵 E F f 𝒴 (𝒴.parameters t) (𝔣 𝒴 (𝒴.parameters t)))
-    (h𝒳.regionSecondConfig hL 𝔫 R s 𝒵 E F f 𝒴' (𝒴'.parameters t) (𝔣 𝒴' (𝒴'.parameters t)))
+    (h𝒳.regionSecondConfig hL 𝔫 R s (𝒵.withChain (𝔷 𝒴)) E F f 𝒴 (𝒴.parameters t)
+      (𝔣 𝒴 (𝒴.parameters t)))
+    (h𝒳.regionSecondConfig hL 𝔫 R s (𝒵.withChain (𝔷 𝒴')) E F f 𝒴' (𝒴'.parameters t)
+      (𝔣 𝒴' (𝒴'.parameters t)))
+
+/-- **The configuration `c₂` on `𝒴` is the same about the centre of `𝒴'`** (Core, the remark after
+`def:chain-pair`: at data with values in `G` "it does not depend on `𝖣^r`"). -/
+def SecondCentresAgree : Prop :=
+  h𝒳.regionSecondConfigAbout hL 𝔫 R s (𝒵.withChain (𝔷 𝒴)) E F f 𝒴 (𝒴.parameters t)
+      (𝔣 𝒴 (𝒴.parameters t)) (𝔷 𝒴') =
+    h𝒳.regionSecondConfig hL 𝔫 R s (𝒵.withChain (𝔷 𝒴)) E F f 𝒴 (𝒴.parameters t)
+      (𝔣 𝒴 (𝒴.parameters t))
+
+/-- **The configuration `c₁` on `𝒴` is the same about the centre of `𝒴'`** (Core, the remark after
+`def:chain-pair`). -/
+def ThirdCentresAgree : Prop :=
+  h𝒳.regionConfigAbout hL 𝔫 R s (𝒵.withChain (𝔷 𝒴)) E F f 𝒴 (𝒴.parameters t)
+      (𝔣 𝒴 (𝒴.parameters t)) (𝔷 𝒴') =
+    h𝒳.regionConfig hL 𝔫 R s (𝒵.withChain (𝔷 𝒴)) E F f 𝒴 (𝒴.parameters t)
+      (𝔣 𝒴 (𝒴.parameters t))
+
+/-- **Two chains with the same `Y₂` and two domains `Y₃`** (the sum over `σ₂` in the proof of
+`lem:term-pieces`(i) of the Core): they can be compared, `c₃` on the smaller domain is the
+restriction of that on the larger one, and `c₂` and `c₁` do not depend on the centre. -/
+structure ThirdDomainChange : Prop extends h𝒳.AreComparable hL 𝔫 R s 𝒵 𝔷 E F f 𝔣 𝒴 𝒴' t where
+  /-- The configurations `c₃`. -/
+  first_restricts : h𝒳.FirstConfigRestricts hL 𝔫 R s 𝒵 𝔷 E F f 𝒴 𝒴' t
+  /-- The configuration `c₂` about the two centres. -/
+  second_centres : h𝒳.SecondCentresAgree hL 𝔫 R s 𝒵 𝔷 E F f 𝔣 𝒴 𝒴' t
+  /-- The configuration `c₁` about the two centres. -/
+  third_centres : h𝒳.ThirdCentresAgree hL 𝔫 R s 𝒵 𝔷 E F f 𝔣 𝒴 𝒴' t
+
+/-- **Two chains with the same `Y₃` and two domains `Y₂`** (the sum over `σ₁` in the proof of
+`lem:term-pieces`(i) of the Core): they can be compared, the links of `c₃` have one centre, `c₂` on
+the smaller domain is the restriction of that on the larger one, and `c₁` does not depend on the
+centre. -/
+structure SecondDomainChange : Prop extends h𝒳.AreComparable hL 𝔫 R s 𝒵 𝔷 E F f 𝔣 𝒴 𝒴' t where
+  /-- The centres of the links of `c₃`. -/
+  first_centres : h𝒳.firstLink 𝔫.toBoundaryParams hL (𝔷 𝒴) =
+    h𝒳.firstLink 𝔫.toBoundaryParams hL (𝔷 𝒴')
+  /-- The configurations `c₂`. -/
+  second_restricts : h𝒳.SecondConfigRestricts hL 𝔫 R s 𝒵 𝔷 E F f 𝔣 𝒴 𝒴' t
+  /-- The configuration `c₁` about the two centres. -/
+  third_centres : h𝒳.ThirdCentresAgree hL 𝔫 R s 𝒵 𝔷 E F f 𝔣 𝒴 𝒴' t
 
 end Defs
 
 variable {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
   {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
-  {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG} {κ : ℝ}
+  {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG} {𝔷 : ℓ.ChainRegions → ℓ.ChainCentre G}
+  {κ : ℝ}
   {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ} {F : PairFrame N C.size}
   {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
   {𝔣 : ℓ.ChainRegions → ℓ.ChainParameters → ChainFrames N C.size}
@@ -277,33 +332,40 @@ variable {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L} {�
 
 /-- **The third configurations of two chains with one first domain are equal** (Core, the proof of
 `lem:term-pieces`(i)): let the domains of `𝒴'` contain those of `𝒴`, and let the parameters `t` be
-reached inside the domains of `𝒴`.  At each of the first two stages let the domain be the same, or
-let the configuration on the smaller domain be the restriction of that on the larger one. -/
+reached inside the domains of `𝒴`.  At each of the first two stages let the domain be the same and
+the link give the same about the two centres, or let the configuration on the smaller domain be the
+restriction of that on the larger one; and let `c₁` be the same about the two centres. -/
 theorem regionConfig_eq_of_areComparable [ConnectedSpace G.carrier]
-    (H : h𝒳.AreComparable hL 𝔫 R s 𝒵 E F f 𝔣 𝒴 𝒴' t) (h𝒴 : 𝒴.IsReachedAt 𝒳 t) (hκ : 0 < κ)
+    (H : h𝒳.AreComparable hL 𝔫 R s 𝒵 𝔷 E F f 𝔣 𝒴 𝒴' t) (h𝒴 : 𝒴.IsReachedAt 𝒳 t) (hκ : 0 < κ)
     (hE₂ : E.outer.IsPairFunction) (hE₁ : E.label.IsPairFunction) (hE : E.label.HasLocalSources)
     (hfirst : 𝒴.first = 𝒴'.first) (hsecond : 𝒴.second ⊆ 𝒴'.second) (hthird : 𝒴.third ⊆ 𝒴'.third)
     (hpair : 𝒴.pair ⊆ 𝒴'.pair)
-    (hc₃ : 𝒴.third = 𝒴'.third ∨ h𝒳.FirstConfigRestricts hL 𝔫 R s 𝒵 E F f 𝒴 𝒴' t)
-    (hc₂ : 𝒴.second = 𝒴'.second ∨ h𝒳.SecondConfigRestricts hL 𝔫 R s 𝒵 E F f 𝔣 𝒴 𝒴' t) :
-    h𝒳.regionConfig hL 𝔫 R s 𝒵 E F f 𝒴 (𝒴.parameters t) (𝔣 𝒴 (𝒴.parameters t)) =
-      h𝒳.regionConfig hL 𝔫 R s 𝒵 E F f 𝒴' (𝒴'.parameters t) (𝔣 𝒴' (𝒴'.parameters t)) := by
+    (hc₃ : 𝒴.third = 𝒴'.third ∧ h𝒳.firstLink 𝔫.toBoundaryParams hL (𝔷 𝒴) =
+        h𝒳.firstLink 𝔫.toBoundaryParams hL (𝔷 𝒴') ∨
+      h𝒳.FirstConfigRestricts hL 𝔫 R s 𝒵 𝔷 E F f 𝒴 𝒴' t)
+    (hc₂ : 𝒴.second = 𝒴'.second ∧ h𝒳.SecondCentresAgree hL 𝔫 R s 𝒵 𝔷 E F f 𝔣 𝒴 𝒴' t ∨
+      h𝒳.SecondConfigRestricts hL 𝔫 R s 𝒵 𝔷 E F f 𝔣 𝒴 𝒴' t)
+    (hc₁ : h𝒳.ThirdCentresAgree hL 𝔫 R s 𝒵 𝔷 E F f 𝔣 𝒴 𝒴' t) :
+    h𝒳.regionConfig hL 𝔫 R s (𝒵.withChain (𝔷 𝒴)) E F f 𝒴 (𝒴.parameters t)
+        (𝔣 𝒴 (𝒴.parameters t)) =
+      h𝒳.regionConfig hL 𝔫 R s (𝒵.withChain (𝔷 𝒴')) E F f 𝒴' (𝒴'.parameters t)
+        (𝔣 𝒴' (𝒴'.parameters t)) := by
   obtain ⟨A, hA, T₁, hJ₁, hT₁, hr₁⟩ := h𝒴.first
   obtain ⟨T₂, hJ₂, hT₂, hr₂⟩ := h𝒴.second
   obtain ⟨T₃, hJ₃, hT₃, hr₃⟩ := h𝒴.third
   -- the first configurations agree on `Y₃`
-  have H₃ : h𝒳.FirstConfigRestricts hL 𝔫 R s 𝒵 E F f 𝒴 𝒴' t :=
+  have H₃ : h𝒳.FirstConfigRestricts hL 𝔫 R s 𝒵 𝔷 E F f 𝒴 𝒴' t :=
     hc₃.elim (fun h _ _ ↦ by
-      rw [regionFirstConfig_eq_of_regions h (regionFirstField_congr_of_regions H.defined H.defined'
-        hκ hJ₃ hT₃ hr₃ (hr₃.trans (Cubes.shrink_mono hpair 1)))]) id
+      rw [regionFirstConfig_eq_of_regions h.1 h.2 (regionFirstField_congr_of_regions H.defined
+        H.defined' hκ hJ₃ hT₃ hr₃ (hr₃.trans (Cubes.shrink_mono hpair 1)))]) id
   -- the second configurations agree on `Y₂`
-  have H₂ : h𝒳.SecondConfigRestricts hL 𝔫 R s 𝒵 E F f 𝔣 𝒴 𝒴' t :=
+  have H₂ : h𝒳.SecondConfigRestricts hL 𝔫 R s 𝒵 𝔷 E F f 𝔣 𝒴 𝒴' t :=
     hc₂.elim (fun h _ _ ↦ by
-      rw [regionSecondConfig_eq_of_regions h
+      rw [regionSecondConfig_eq_of_regions h.1 h.2
         (H₃.mono (CubeGrid.unionSites_mono h𝒴.second_subset))
         (regionSecondField_congr_of_regions H.defined H.defined' hκ hJ₂ H.frames H.frames' hE₂ hT₂
           hthird h𝒴.subset_third hr₂ H₃ H.first_transition H.first_mem)]) id
-  exact regionConfig_eq_of_regions hfirst h𝒴.isUnion_first (H₂.mono h𝒴.first_subset)
+  exact regionConfig_eq_of_regions hfirst h𝒴.isUnion_first hc₁ (H₂.mono h𝒴.first_subset)
     ((regionThirdField_congr_of_regions H.defined H.defined' hκ hJ₁ H.frames H.frames' hE₁ hE hT₁
       hfirst hsecond h𝒴.subset_second hr₁ H₂ H.inner H.second_transition H.second_mem).mono hA)
 
@@ -321,32 +383,32 @@ The chains are compared at the corners `t` of the parameters, in three stages: w
 `𝐇₃` on `Y(σ)` and on the torus; at `s₃ = 1`, with the pair of `𝐇₂` on `Y₃(σ₁, σ₂)` and on the
 torus, where the configuration `c₃` on `Y₃` is the restriction of that on the torus; and at
 `s₂ = s₃ = 1`, with the pair of `𝐇₁` on `Y₂(σ₁)` and on the torus, where `c₂` on `Y₂` is the
-restriction of that on the torus (Core `prop:chain-real`, `prop:chain-domains`). -/
+restriction of that on the torus (Core `prop:chain-real`, `prop:chain-domains`).  The centre of a
+chain may depend on `Y₁`, `Y₂` and `Y₃`, but not on `Y` (`h𝔷`). -/
 theorem sum_pieceOf [ConnectedSpace G.carrier] (hκ : 0 < κ) (hR : 4 < C.R n)
     (hE₂ : E.outer.IsPairFunction) (hE₁ : E.label.IsPairFunction) (hE : E.label.HasLocalSources)
+    (h𝔷 : ∀ 𝒴 : ℓ.ChainRegions, 𝔷 𝒴.torusPair = 𝔷 𝒴)
     (hΦ : ∀ 𝒴 𝒴' : ℓ.ChainRegions, ∀ t, 𝒴.first = 𝒴'.first →
-      h𝒳.regionConfig hL 𝔫 R s 𝒵 E F f 𝒴 (𝒴.parameters t) (𝔣 𝒴 (𝒴.parameters t)) =
-        h𝒳.regionConfig hL 𝔫 R s 𝒵 E F f 𝒴' (𝒴'.parameters t) (𝔣 𝒴' (𝒴'.parameters t)) →
+      h𝒳.regionConfig hL 𝔫 R s (𝒵.withChain (𝔷 𝒴)) E F f 𝒴 (𝒴.parameters t)
+          (𝔣 𝒴 (𝒴.parameters t)) =
+        h𝒳.regionConfig hL 𝔫 R s (𝒵.withChain (𝔷 𝒴')) E F f 𝒴' (𝒴'.parameters t)
+          (𝔣 𝒴' (𝒴'.parameters t)) →
       Φ 𝒴 (𝒴.parameters t) = Φ 𝒴' (𝒴'.parameters t))
     (hr : 1 < r)
     (hf : ∀ σ ∈ ℓ.pieceTriples 𝒳, AnalyticOnNhd ℂ (fun t ↦ Φ (ℓ.pieceRegions 𝒳 D σ)
       ((ℓ.pieceRegions 𝒳 D σ).parameters t)) (Metric.ball 0 r))
     (H₃ : ∀ σ ∈ ℓ.pieceTriples 𝒳, ∀ t ∈ ParamExp.cornerParams ℂ
       (univ.biUnion fun X : 𝒳 ↦ Cubes.enlargeIter 3 X.1) σ,
-      h𝒳.AreComparable hL 𝔫 R s 𝒵 E F f 𝔣 (ℓ.pieceRegions 𝒳 D σ)
+      h𝒳.AreComparable hL 𝔫 R s 𝒵 𝔷 E F f 𝔣 (ℓ.pieceRegions 𝒳 D σ)
         (ℓ.pieceRegions 𝒳 D σ).torusPair t)
     (H₂ : ∀ σ ∈ ℓ.pieceTriples 𝒳, ∀ t ∈ ParamExp.cornerParams ℂ
       (univ.biUnion fun X : 𝒳 ↦ Cubes.enlargeIter 3 X.1) σ, t 2 = 1 →
-      h𝒳.AreComparable hL 𝔫 R s 𝒵 E F f 𝔣 (ℓ.pieceRegions 𝒳 D σ).torusPair
-          (ℓ.pieceRegions 𝒳 D σ).torusThird t ∧
-        h𝒳.FirstConfigRestricts hL 𝔫 R s 𝒵 E F f (ℓ.pieceRegions 𝒳 D σ).torusPair
-          (ℓ.pieceRegions 𝒳 D σ).torusThird t)
+      h𝒳.ThirdDomainChange hL 𝔫 R s 𝒵 𝔷 E F f 𝔣 (ℓ.pieceRegions 𝒳 D σ).torusPair
+        (ℓ.pieceRegions 𝒳 D σ).torusThird t)
     (H₁ : ∀ σ ∈ ℓ.pieceTriples 𝒳, ∀ t ∈ ParamExp.cornerParams ℂ
       (univ.biUnion fun X : 𝒳 ↦ Cubes.enlargeIter 3 X.1) σ, t 1 = 1 → t 2 = 1 →
-      h𝒳.AreComparable hL 𝔫 R s 𝒵 E F f 𝔣 (ℓ.pieceRegions 𝒳 D σ).torusThird
-          (ℓ.pieceRegions 𝒳 D σ).torusSecond t ∧
-        h𝒳.SecondConfigRestricts hL 𝔫 R s 𝒵 E F f 𝔣 (ℓ.pieceRegions 𝒳 D σ).torusThird
-          (ℓ.pieceRegions 𝒳 D σ).torusSecond t) :
+      h𝒳.SecondDomainChange hL 𝔫 R s 𝒵 𝔷 E F f 𝔣 (ℓ.pieceRegions 𝒳 D σ).torusThird
+        (ℓ.pieceRegions 𝒳 D σ).torusSecond t) :
     ∑ σ ∈ ℓ.pieceTriples 𝒳, ℓ.pieceOf 𝒳 D σ Φ =
       Φ (ℓ.pieceRegions 𝒳 D fun _ ↦ ∅).torusSecond ⟨1, 1, 1⟩ := by
   set I := univ.biUnion fun X : 𝒳 ↦ Cubes.enlargeIter 3 X.1 with hI
@@ -382,19 +444,22 @@ theorem sum_pieceOf [ConnectedSpace G.carrier] (hκ : 0 < κ) (hR : 4 < C.R n)
   · rw [torusPair_pieceRegions_congr (σ := Fin.snoc (Fin.init σ) Iᶜ) (σ' := σ) rfl rfl]
     exact hΦ _ _ t rfl (regionConfig_eq_of_areComparable (H₃ σ hσ t ht)
       (h𝒳.isReachedAt_pieceRegions hR hM D ht) hκ hE₂ hE₁ hE rfl Subset.rfl Subset.rfl
-      (subset_univ _) (.inl rfl) (.inl rfl))
-  · obtain ⟨h, hc⟩ := H₂ _ (hsnoc hσ) _ (htsnoc ht) rfl
+      (subset_univ _) (.inl ⟨rfl, by rw [h𝔷]⟩) (.inl ⟨rfl, by rw [SecondCentresAgree, h𝔷]; rfl⟩)
+      (by rw [ThirdCentresAgree, h𝔷]; rfl))
+  · have h := H₂ _ (hsnoc hσ) _ (htsnoc ht) rfl
     rw [torusThird_pieceRegions_congr (σ := Fin.snoc (Fin.snoc (Fin.init σ) Iᶜ :
       Fin 2 → Finset (C.pi n ℓ.ord_le).Idx) Iᶜ) (σ' := Fin.snoc σ Iᶜ) rfl]
-    exact hΦ _ _ _ rfl (regionConfig_eq_of_areComparable h
+    exact hΦ _ _ _ rfl (regionConfig_eq_of_areComparable h.toAreComparable
       (h𝒳.isReachedAt_pieceRegions hR hM D (htsnoc ht)).torusPair hκ hE₂ hE₁ hE rfl Subset.rfl
-      (subset_univ _) Subset.rfl (.inr hc) (.inl rfl))
+      (subset_univ _) Subset.rfl (.inr h.first_restricts) (.inl ⟨rfl, h.second_centres⟩)
+      h.third_centres)
   · have ht' := htsnoc (htsnoc ht)
-    obtain ⟨h, hc⟩ := H₁ _ (hsnoc (hsnoc hσ)) _ ht' rfl rfl
-    rw [torusSecond_pieceRegions] at h hc
-    exact hΦ _ _ _ rfl (regionConfig_eq_of_areComparable h
+    have h := H₁ _ (hsnoc (hsnoc hσ)) _ ht' rfl rfl
+    rw [torusSecond_pieceRegions] at h
+    exact hΦ _ _ _ rfl (regionConfig_eq_of_areComparable h.toAreComparable
       (h𝒳.isReachedAt_pieceRegions hR hM D ht').torusThird hκ hE₂ hE₁ hE rfl
-      (subset_univ _) Subset.rfl Subset.rfl (.inl rfl) (.inr hc))
+      (subset_univ _) Subset.rfl Subset.rfl (.inl ⟨rfl, h.first_centres⟩) (.inr h.second_restricts)
+      h.third_centres)
 
 end AreSmallOld
 

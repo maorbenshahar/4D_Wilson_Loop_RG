@@ -388,10 +388,9 @@ theorem sum_commonTerms_add_sum_ownTerms (f : TermIndex C → ℂ) :
 
 /-! ### Gauge invariance -/
 
-/-- **The families are invariant under `u` at the pairs which a term reads.**  For a transformation
-`u` with values in `G` this is a clause of the classes of the families (Core
-`def:regular-terms`(ii), `def:derived-terms`(ii), `def:other-terms`(i), (ii)); for a complex one it
-holds along the families of the constructions, by continuation. -/
+/-- Invariance of the families at the pairs read by the term (Core `def:term-pieces`(iii)).
+For regular and cell terms, `def:regular-terms`(ii) gives this condition for `G`-valued `u`
+on the domains of the family. For general complex transformations it is a hypothesis. -/
 def IsFamilyInvariantAt (u : Site C.size → GLN) : TermIndex C → TermArgument N C.size P → Prop
   | .cell j hj Q, A => ∀ z ∈ (C.cells j hj).pointsIn ((C.pi j hj).sites Q),
       (C.cells j hj).centre z ∈ ℓ.innerΛ j hj → ∀ X ∈ ℓ.nearDomains hj Q z,
@@ -409,11 +408,10 @@ def IsFamilyInvariantAt (u : Site C.size → GLN) : TermIndex C → TermArgument
           fun i ↦ A.boundary (i + 1)
 
 variable {T D ℓ} in
-/-- **A term has one value at an argument and at its transform** (Core `def:term-pieces`(iii): "by
-the invariance of the term this is its value at the configuration …"), if its families are
-invariant there; the part of the action is invariant under every complex transformation.  By this
-a term may be read at the pair `(c₁, J(c₁))` of the third configuration in the place of the
-representative `(R, 𝕁_R)`, and a cell term at the minimiser `c^♮` in the place of `W^♮`. -/
+/-- A term is invariant under `u` provided its families are invariant at the argument
+(Core `def:term-pieces`(iii)). The weighted action is invariant for arbitrary `u`. For
+`G`-valued `u`, `isFamilyInvariantAt_regular` and `isFamilyInvariantAt_cell` supply the
+hypothesis for regular and cell terms on their domains. -/
 theorem termAt_gauge {u : Site C.size → GLN} {i : TermIndex C} {A : TermArgument N C.size P}
     (h : T.IsFamilyInvariantAt D ℓ u i A) :
     T.termAt D ℓ a hG i (A.gauge u) = T.termAt D ℓ a hG i A := by

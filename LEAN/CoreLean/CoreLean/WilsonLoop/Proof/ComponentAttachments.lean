@@ -9,6 +9,7 @@ public import CoreLean.WilsonLoop.Core.FieldReachedComponents
 public import CoreLean.WilsonLoop.Core.LabelTermSets
 public import CoreLean.WilsonLoop.Core.LeftBehind
 public import CoreLean.WilsonLoop.Core.LeftBehindAssembly
+public import CoreLean.WilsonLoop.Core.ParameterFieldOnCubesAtOne
 public import CoreLean.WilsonLoop.Core.PieceChain
 public import CoreLean.WilsonLoop.Core.PieceConnected
 public import CoreLean.WilsonLoop.Core.PieceSum
@@ -22,6 +23,7 @@ public import CoreLean.WilsonLoop.Core.ThirdExistsMovesPair
 public import CoreLean.WilsonLoop.Core.ThirdInsideData
 public import CoreLean.WilsonLoop.Core.ThirdInsideDataReal
 public import CoreLean.WilsonLoop.Proof.ComponentAttachmentsLower
+public import CoreLean.WilsonLoop.Core.PieceSumCentres
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 
@@ -398,6 +400,14 @@ theorem componentAttachments : True := by
   have _ := @Label.IsChainParameters.fieldCubes₂_subset
   have _ := @Label.IsChainParameters.fieldCubes₁_subset
   have _ := @LocalisationWalkConstants.SuppliesFamilies.exists_reblock
+  -- the families exist on every wide Dirichlet domain (prop:parameter-field, lem:nested-dirichlet)
+  have _ := @exists_localisationWalkConstants_suppliesWideFamiliesWith_readsCurrent
+  have _ := @LocalisationWalkConstants.SuppliesWideFamiliesWith.exists_reblock
+  -- the first field of the chain on the domain of `Ω₁ ∪ 𝒵` with layers (def:chain-fields)
+  have _ := @Lattices.SeqDom.layerDomain_one_Ω
+  have _ := @Label.AreSmallOld.toTorus_subset_firstFieldDomain
+  have _ := @Label.AreSmallOld.exists_dist_le_of_mem_firstFieldDomain
+  have _ := @Label.AreSmallOld.exists_families_firstFieldDomain
   -- lem:operation-tests: where the tests of the box and of the coordinates do not vanish, the other
   -- functions of the factor of a component equal one, by prop:preparatory-tests, prop:last-tests
   -- and the regularity of the data of the stages (lem:label-data-real(i)); its numbers are used
@@ -478,6 +488,28 @@ theorem componentAttachments : True := by
   -- the sum of the pieces of a term over all triples is its value at the chain with the same first
   -- domain and the pairs on the torus, at the parameters one (lem:term-pieces(i))
   have _ := @Label.AreSmallOld.sum_pieceOf.{0}
+  -- its hypotheses on the configurations of two chains: they are restrictions on all bonds, and
+  -- they do not depend on the centres (prop:chain-real, prop:chain-domains, def:chain-pair)
+  have _ := @Label.AreSmallOld.firstConfigRestricts_of_eqOnBondsIn
+  have _ := @Label.AreSmallOld.secondConfigRestricts_of_eqOnBondsIn
+  have _ := @Label.AreSmallOld.secondCentresAgree_of_isRegularCentre
+  have _ := @Label.AreSmallOld.thirdCentresAgree_of_isRegularCentre
+  have _ := @Label.RChoice.IsNewBackgroundCentre.field₃_apply_of_notMem
+  have _ := @Label.RChoice.IsNewBackgroundCentre.field₂_apply_of_notMem
+  -- the fields of the chain on the torus at the parameters one are critical solutions
+  -- (prop:parameter-field(i), lem:term-pieces(i))
+  have _ := @DomainSeq.paramCubeField_one
+  -- there, at real data on a support, they are the background fields of the supports, by the
+  -- uniqueness of thm:critical(ii) on the torus (lem:nested-dirichlet, lem:term-pieces(i))
+  have _ := @RetainedVariational.LandauCriticalFieldOn.of_rows_eq_zero
+  have _ := @exists_uniqueCriticalBall
+  have _ := @DomainSeq.paramCubeField_one_eq_complexAxialForm
+  have _ := @DomainSeq.IsCriticalAtOnes.paramCubeField_eq_complexAxialForm
+  -- so at the new background the first configurations on two domains are restrictions of one
+  -- (def:chain-fields, prop:chain-real, lem:term-pieces(i))
+  have _ := @Label.RChoice.ChainHyp.criticalField_newWalkSeq
+  have _ := @Label.RChoice.ChainHyp.firstField_one_eq_complexAxialForm
+  have _ := @Label.RChoice.ChainHyp.exists_firstConfigRestricts
   have _ := @Label.AreSmallOld.firstFieldRows_eq_zero_of_notMem
   have _ := @Label.AreSmallOld.secondFieldRows_eq_zero_of_notMem
   have _ := @Label.thirdFieldRows_eq_zero_of_notMem
@@ -598,7 +630,9 @@ theorem componentAttachments : True := by
   -- (prop:first-configuration, prop:second-configuration)
   have _ := @Label.AreSmallOld.IsFirstConfig.gauge_mem_complexified
   have _ := @Label.AreSmallOld.IsSecondConfig.gauge_mem_complexified
-  -- lem:wilson-tail(5): the outer collar of the component, uniformly in the scale
+  -- lem:wilson-tail(5): the count in any lower layers needs no comparison of decay and growth.
+  have _ := @MinimiserConstants.exists_norm_wilsonCollar_sub_le
+  -- With that comparison the outer collar estimate is uniform in the scale.
   have _ := @MinimiserConstants.exists_norm_wilsonCollar_sub_le_pow
   -- the counts of the sites of a component in the units of the localised layers are not bounded in
   -- the order `n` (`lem:wilson-tail`, `cor:label-data-orders`), for which the collar is separate

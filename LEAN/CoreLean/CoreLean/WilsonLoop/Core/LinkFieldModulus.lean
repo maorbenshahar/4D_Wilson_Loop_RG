@@ -15,12 +15,14 @@ one setting, or on two of which one is finer.
 ## Main statements
 
 * `gradIncrement_reverse`: the increment of the first differences along the reversed path.
-* `LocalisedSetting.unit_restrict_le`: the fact (a), the numbers `N(c; x) + [c]_β(x)` in the units
-  of a finer setting.
+* `LocalisedSetting.unit_le_of_sc_le`, `LocalisedSetting.unit_restrict_le`: the fact (a), the
+  numbers `N(c; x) + [c]_β(x)` in a smaller unit, and in the units of a finer setting.
 * `LocalisedSetting.gradIncrement_le_unitHolder_right`: the increment between two sites of one layer
   by the modulus at the second one.
 * `LocalisedSetting.unit_product_le`: the fact (d), the numbers of the field `𝒜` of a link with
   `e^{ia₀𝒜} = e^{ia₀c₁}e^{ia₀c₂}e^{ia₀c₃}`.
+* `LocalisedSetting.IsFormBoundAt.unitHolder_le_of_sc_eq`: `[c]_β(x)` from the third condition of
+  `eq:base`, at the sites where the spacing is the unit.
 * `LocalisedSetting.IsCollarFlow.unitNorm_add_unitHolder_le_of_sc_eq`: `eq:link-field-holder` for
   the first link, `N(𝔶; x) + [𝔶]_β(x) ≤ 2C_fl m` at the sites where the spacing is the unit.
 * `LocalisedSetting.linkSource_le`: the bound of `S(x)` by a majorant of its terms.
@@ -99,6 +101,30 @@ theorem isUnitBoundAt_of_add_le (hU : IsGField G U) (hβ : 0 ≤ β)
   exact isUnitBoundAt_of_unitHolder_le (𝔖 := ofSeqOn 𝔖.D 𝔖.X) hU hβ hxY
     ((le_add_of_nonneg_right h₁).trans h) ((le_add_of_nonneg_left h₀).trans h)
 
+/-- **The numbers of a field at a site in a smaller unit** (Core, the fact (a) of the proof of
+`prop:chain-excess`): for a setting with a smaller unit at the site `x` and a smaller set of sites
+with fields, two configurations which agree on this set, and a smaller exponent. -/
+theorem unit_le_of_sc_le {f f' Q Q' : ℕ} {hf : f ≤ S.mT} {hf' : f' ≤ S.mT}
+    {𝔖' : LocalisedSetting hf Q hf' Q'} (hX : 𝔖'.X ⊆ 𝔖.X)
+    (hsc : 𝔖'.D.toDomSeq.sc x ≤ 𝔖.D.toDomSeq.sc x) {U' : Config N S.size} {β' : ℝ}
+    (hU : EqOnBondsIn 𝔖'.X U' U) (hβ₀ : 0 ≤ β') (hβ : β' ≤ β)
+    (hx' : ∀ z, dinf x z ≤ 2 * S.L ^ 𝔖'.D.toDomSeq.sc x + 1 → z ∈ 𝔖'.X) :
+    unitNorm U' c (𝔖'.D.spacingAt x) x + 𝔖'.unitHolder β' U' c x ≤
+      unitNorm U c (𝔖.D.spacingAt x) x + 𝔖.unitHolder β U c x := by
+  have h₀ := isInnerSite_of_d1_le hx' (p := x) (by simp [d1_self])
+  have ha : 𝔖'.D.spacingAt x ≤ 𝔖.D.spacingAt x := S.spacing_monotone hsc
+  refine add_le_add ?_ ((unitHolder_le_iff unitHolder_nonneg).2 fun z hz γ hne hd hγ ↦ ?_)
+  · rw [unitNorm_congr hU (mem_bondsIn.1 (h₀ 0).1).1 fun μ ↦ (mem_bondsIn.1 (h₀ μ).1).2]
+    exact unitNorm_mono_unit (𝔖'.D.spacingAt_pos x).le ha
+  rw [gradIncrement_congr (D := 𝔖'.D) hU (fun p hp ↦ hx' p (((dinf_comm x p).trans_le
+    (𝔖'.D.mem_unitCube.1 hp)).trans (Nat.le_succ _))) hγ hd]
+  have hg : 0 ≤ gradIncrement U c x z γ := norm_nonneg _
+  calc _ ≤ 𝔖.D.spacingAt x ^ 2 * gradIncrement U c x z γ :=
+        mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (𝔖'.D.spacingAt_pos x).le ha 2) hg
+    _ ≤ _ := (gradIncrement_le_unitHolder (hX hz) hne (hd.trans
+        (Nat.pow_le_pow_right S.L_pos hsc)) hγ).trans (mul_le_mul_of_nonneg_left
+          (Scales.div_L_pow_rpow_le hsc hβ₀ hβ hd) unitHolder_nonneg)
+
 /-- **The numbers of a field in the units of a finer setting** (Core, the fact (a) of the proof of
 `prop:chain-excess`): for a setting whose sequence and whose set of sites with fields are smaller,
 and the restrictions of one field to the two sets. -/
@@ -109,27 +135,10 @@ theorem unit_restrict_le {f f' Q Q' : ℕ} {hf : f ≤ S.mT} {hf' : f' ≤ S.mT}
     unitNorm ((SupportField.restrict 𝔖'.X V).extend 1).toConfig c (𝔖'.D.spacingAt x) x +
         𝔖'.unitHolder β ((SupportField.restrict 𝔖'.X V).extend 1).toConfig c x ≤
       unitNorm ((SupportField.restrict 𝔖.X V).extend 1).toConfig c (𝔖.D.spacingAt x) x +
-        𝔖.unitHolder β ((SupportField.restrict 𝔖.X V).extend 1).toConfig c x := by
-  have hin {p : Site S.size} (hp : d1 x p ≤ S.L ^ 𝔖'.D.toDomSeq.sc x) := isInnerSite_of_d1_le hx' hp
-  have h₀ := hin (p := x) (by simp [d1_self])
-  have hsc : 𝔖'.D.toDomSeq.sc x ≤ 𝔖.D.toDomSeq.sc x :=
-    (𝔖.D.toDomSeq.mem_iff x _).1 (hΩ _ (𝔖'.D.toDomSeq.mem_sc x))
-  have hV := (SupportField.eqOnBondsIn_toConfig_extend_restrict 𝔖'.X V 1).trans
-    ((SupportField.eqOnBondsIn_toConfig_extend_restrict 𝔖.X V 1).mono hX).symm
-  refine add_le_add (unitNorm_restrict_le hX hΩ V c (mem_bondsIn.1 (h₀ 0).1).1
-    fun μ ↦ (mem_bondsIn.1 (h₀ μ).1).2) ((unitHolder_le_iff unitHolder_nonneg).2
-      fun z hz γ hne hd hγ ↦ ?_)
-  rw [gradIncrement_congr (D := 𝔖'.D) hV (fun p hp ↦ hx' p (((dinf_comm x p).trans_le
-    (𝔖'.D.mem_unitCube.1 hp)).trans (Nat.le_succ _))) hγ hd]
-  have hg : 0 ≤ gradIncrement ((SupportField.restrict 𝔖.X V).extend 1).toConfig c x z γ :=
-    norm_nonneg _
-  calc _ ≤ 𝔖.D.spacingAt x ^ 2 *
-        gradIncrement ((SupportField.restrict 𝔖.X V).extend 1).toConfig c x z γ :=
-        mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (𝔖'.D.spacingAt_pos x).le
-          (DomainSeq.spacingAt_le_of_Ω_subset hΩ x) 2) hg
-    _ ≤ _ := (gradIncrement_le_unitHolder (hX hz) hne (hd.trans
-        (Nat.pow_le_pow_right S.L_pos hsc)) hγ).trans (mul_le_mul_of_nonneg_left
-          (Scales.div_L_pow_rpow_le hsc hβ le_rfl hd) unitHolder_nonneg)
+        𝔖.unitHolder β ((SupportField.restrict 𝔖.X V).extend 1).toConfig c x :=
+  unit_le_of_sc_le hX ((𝔖.D.toDomSeq.mem_iff x _).1 (hΩ _ (𝔖'.D.toDomSeq.mem_sc x)))
+    ((SupportField.eqOnBondsIn_toConfig_extend_restrict 𝔖'.X V 1).trans
+      ((SupportField.eqOnBondsIn_toConfig_extend_restrict 𝔖.X V 1).mono hX).symm) hβ le_rfl hx'
 
 /-- **The increment between two sites of one layer by the modulus at the second one** (Core,
 `eq:unit-norms`): `a(x)²‖Ad_{U(γ)}(∇c)(z) - (∇c)(x)‖ ≤ [c]_β(z)(|z - x|₁/a(x))^β`, if `a(z) = a(x)`,
@@ -214,6 +223,19 @@ theorem unit_product_le {A c₁ c₂ c₃ : Form1 N S.size} {m₁ m₂ m₃ : �
   obtain ⟨r₁, r₂⟩ := H'.unitNorm_le_and_unitHolder_le (𝔖 := 𝔖) (by positivity) rfl
   exact (add_le_add r₁ r₂).trans (by linarith)
 
+/-- **The modulus of the first differences in the unit** (Core, the proof of `prop:chain-excess`):
+at a site `x` where the spacing of the localised sequence is the unit, the second part of
+`IsFormBoundAt`, whose exponent `(1 + β_d)/2` is at least `β`, bounds `[c]_β(x)`. -/
+theorem IsFormBoundAt.unitHolder_le_of_sc_eq {βd : ℝ} {U : Config N S.size} {c : Form1 N S.size}
+    {x : Site S.size} {τ : ℝ} (h : 𝔖.IsFormBoundAt βd U c x x τ) (hβ₀ : 0 ≤ β)
+    (hβ : β ≤ (1 + βd) / 2) (hsc : 𝔖.D'.toDomSeq.sc x = 𝔖.D.toDomSeq.sc x) :
+    𝔖.unitHolder β U c x ≤ τ := by
+  have h₀ := (unitNorm_nonneg (𝔖.D.spacingAt_pos x).le).trans h.1
+  refine (unitHolder_le_iff h₀).2 fun z hz γ _ hd hγ ↦ ?_
+  have h := h.2 z hz γ hγ (hsc ▸ hd)
+  rw [DomainSeq.spacingAt, DomainSeq.spacingAt, hsc, ← sq] at h
+  exact h.trans (mul_le_mul_of_nonneg_left (Scales.div_L_pow_rpow_le le_rfl hβ₀ hβ hd) h₀)
+
 section Flow
 
 variable [NeZero N] [NeZero R'] {hG : G.LieInput} {ν : FlowNumbers} {Cfl cg : ℝ}
@@ -231,16 +253,8 @@ in the unit.  So `N(𝔶; x) + [𝔶]_β(x) ≤ 2C_fl m`, if `n_𝒜(x) + e_E(x)
       𝔖.dataNorm ν.rate I.exponent x ≤ m) :
     unitNorm (V.extend 1).toConfig y (𝔖.D.spacingAt x) x +
       𝔖.unitHolder β (V.extend 1).toConfig y x ≤ 2 * Cfl * m := by
-  obtain ⟨h₁, h₂⟩ := h.isFormBoundAt x hx
-  have hm' := mul_le_mul_of_nonneg_left hm hCfl
-  have h₀ := (unitNorm_nonneg (𝔖.D.spacingAt_pos x).le).trans h₁
-  have h₃ : 𝔖.unitHolder β (V.extend 1).toConfig y x ≤ Cfl * m :=
-    (unitHolder_le_iff (h₀.trans hm')).2 fun z hz γ _ hd hγ ↦ by
-      have h := h₂ z hz γ hγ (hsc ▸ hd)
-      rw [DomainSeq.spacingAt, DomainSeq.spacingAt, hsc, ← sq] at h
-      exact h.trans (mul_le_mul hm' (Scales.div_L_pow_rpow_le le_rfl hβ₀ hβ hd) (by positivity)
-        (h₀.trans hm'))
-  linarith
+  have h := (h.isFormBoundAt x hx).mono (mul_le_mul_of_nonneg_left hm hCfl)
+  linarith only [h.1, h.unitHolder_le_of_sc_eq hβ₀ hβ hsc]
 
 omit [NeZero N] in
 /-- **The sum of the sources of a link by a majorant** (Core, the proof of `prop:chain-excess`, the

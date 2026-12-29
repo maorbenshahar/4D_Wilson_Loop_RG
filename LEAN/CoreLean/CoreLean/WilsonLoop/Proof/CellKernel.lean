@@ -89,10 +89,9 @@ theorem exists_isCellKernel_subAction (hsimple : G.IsSimple) {L : ℕ} (hL : 28 
       ∀ (z : ZoneChart C.seqDom Pp.setting.pair univ (j + 1) hj) (a : (C.pi (j + 1) hj).Idx),
         ∃ T : LBond (zoneT C.seqDom Pp.setting.pair univ (j + 1) hj) →
             LBond (zoneT C.seqDom Pp.setting.pair univ (j + 1) hj) → ℂ,
-          (∀ B₁ B₂, partialForm C.seqDom z (E.subAction β).toTermFamily (C.cellDomains hj
-              (siteBox ((C.pi (j + 1) hj).centre a) C.halfRadius) ((C.pi (j + 1) hj).sites a))
-                B₁ B₂ = ∑ b, ∑ b', T b b' * Matrix.trace
-              ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ))) ∧
+          HasTraceCoefficients (partialForm C.seqDom z (E.subAction β).toTermFamily
+            (C.cellDomains hj
+              (siteBox ((C.pi (j + 1) hj).centre a) C.halfRadius) ((C.pi (j + 1) hj).sites a))) T ∧
           IsCellKernel (partialKernel T (C.cellPoint hj a)) (CK * E₀) ρ ∧
           ∀ μ κ' ν l, ‖pairMoment (partialKernel T (C.cellPoint hj a)) μ κ' ν l‖ ≤
             CT * E₀ * (Real.exp (-δT * C.cellNum (j + 1)) +
@@ -138,7 +137,15 @@ theorem exists_isCellKernel_subAction (hsimple : G.IsSimple) {L : ℕ} (hL : 28 
     rw [← LatticeSymm.fieldEquiv_translation]
     exact hcov.subAction hc β _
   have hm := Hm C rfl hCM c hc Pp hPp hβd hj E (by linarith) hE hcov hℓ hβ
-  obtain ⟨T, hT, hK, hmom⟩ := HT hP₀ hPp hL hc (c.fits_torus hj) (by omega) hLe hα hα₁ hE' hNB hκ hρ
+  have h𝕋 : IsCellTorus Pp P₀ c.minimiser c.hr c.heMc c.minimiser.R₂ hj :=
+    { good := hP₀
+      same := hPp
+      le_L := hL
+      orbit := hc
+      fits := c.fits_torus hj
+      le_R := by omega
+      le_pow := hLe }
+  obtain ⟨T, hT, hK, hmom⟩ := HT h𝕋 hα hα₁ hE' hNB hκ hρ
     (by simp only [ρ]; linarith [min_le_left (P₀.δ / 2) ((C.L : ℝ) ^ eM)⁻¹]) (by
       rw [hCM', mul_div_cancel₀ _ two_ne_zero]
       exact (mul_le_mul_of_nonneg_right (min_le_right _ _) hM.le).trans_eq
@@ -242,7 +249,7 @@ theorem exists_norm_partialForm_affine_le (hsimple : G.IsSimple) {L : ℕ} (hL :
     congrArg _ hn
   have heven : Even (nn (hS C.seqDom) C.seqDom.mT C.seqDom.k (j + 1)) :=
     hn ▸ (even_two_mul _ : Even (C.cellNum (j + 1)))
-  rw [hT, sum_sum_mul_trace_zoneField_eq T (C.cellPoint hj a), norm_mul, Complex.norm_natCast]
+  rw [hT _ _, sum_sum_mul_trace_zoneField_eq T (C.cellPoint hj a), norm_mul, Complex.norm_natCast]
   have key := hK.norm_kernelForm_self_le heven hρ.le hmom
     (B := fun μ x ↦ B (μ, x + C.cellPoint hj a)) (g := g) (F := F) (b := b)
     (s := C.cellNum (j + 1) / 16) (by rw [hn']; exact fun μ x ↦ hB _) (by rwa [hn']) hF hBa

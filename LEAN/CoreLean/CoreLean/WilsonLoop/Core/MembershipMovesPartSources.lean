@@ -92,8 +92,7 @@ private theorem boundary_le {𝔖 : LocalisedSetting C.eM_le_mT 27 𝔫.toBounda
     (hp : HasMoveProfile C n ν.rate r) (hv : ν₁ ≤ 6) (y : Site C.size) :
     𝔖.unitNormOn (𝔖.boundarySites n ((πₙ).unionSites Y)) ν.rate U A y ≤ r n := by
   refine (LocalisedSetting.unitNormOn_le_iff (hp.nonneg n)).2 fun z hz ↦ ?_
-  have hb := h.2 z (mem_inter.1 (mem_inter.1 hz).1).1
-    (siteNbhd_mono subset_rfl (by gcongr; norm_num) (mem_inter.1 hz).2)
+  have hb := h.le_of_mem_boundarySites hz
   have hn : 0 ≤ (Dₙ).layerProfile n r z := mul_nonneg (by positivity) (hp.nonneg _)
   have hu := (le_add_of_nonneg_right LocalisedSetting.unitHolder_nonneg).trans hb
   exact (mul_le_of_le_one_left (unitNorm_nonneg (𝔖.D.spacingAt_pos z).le)
@@ -101,6 +100,17 @@ private theorem boundary_le {𝔖 : LocalisedSetting C.eM_le_mT 27 𝔫.toBounda
       (neg_nonpos.2 hp.rate) (𝔖.D'.siteDist_nonneg _ _)))).trans
     (hu.trans ((mul_le_of_le_one_left hn (by linarith only [hv])).trans
       (layerProfile_le_radius hp z)))
+
+/-- The weighted boundary supremum in `eq:third-smallness` at every site,
+including sites of the one-step enlargement, by `eq:boundary-field-condition`. -/
+theorem BoundaryProfile.unitNormOn_le
+    {𝔖 : LocalisedSetting C.eM_le_mT 27 𝔫.toBoundaryParams.heMc 27}
+    {Y : Finset (C.pi n ℓ.ord_le).Idx} {χ : Site C.size → ℝ} {A : Form1 N C.size}
+    {U : Config N C.size}
+    (h : h𝒳.BoundaryProfile hL 𝔫 ν r ν₁ Y 𝔖 U χ A)
+    (hp : HasMoveProfile C n ν.rate r) (hv : ν₁ ≤ 6) (y : Site C.size) :
+    𝔖.unitNormOn (𝔖.boundarySites n ((πₙ).unionSites Y)) ν.rate U A y ≤ r n :=
+  boundary_le h hp hv y
 
 variable {t τ tΛ e K ρ₁ : ℝ} {Λ : LinkObjects N C.toScales G}
 
@@ -241,8 +251,7 @@ private theorem last_boundary (h : Moves) (hY : Cubes.IsUnionOfComponents 𝒳 Y
     intro z hz d hvd
     have hd₀ := hvd z hz
     rw [DomainSeq.siteDist_self] at hd₀
-    refine (h.third.2 z (mem_inter.1 (mem_inter.1 hz).1).1
-      (siteNbhd_mono subset_rfl (by gcongr; norm_num) (mem_inter.1 hz).2)).trans ?_
+    refine (h.third.le_of_mem_boundarySites hz).trans ?_
     exact (mul_le_mul_of_nonneg_left (layerProfile_le_radius h.profile z) (by positivity)).trans
       (le_mul_of_one_le_right hb (Real.one_le_exp (neg_nonneg.2
         (mul_nonpos_of_nonneg_of_nonpos hδ hd₀))))
@@ -394,7 +403,7 @@ theorem MoveBoxBounds.early (H : Box) (h : Moves) {D : ℝ}
   let J : LinkArgument N C.toScales :=
     { J₁ with inner := 0, outer := 0, exponent := fun _ _ _ ↦ 0 }
   have hz : h𝒳.HasMoveSources hL 𝔫 ν Y₁ Y₂ Y₃ Z χ₁ χ₂ χ₃ J J₂ J₃ r ν₁ := by
-    refine ⟨h.profile, h.holder, h.room, h.move, h.first, h.second, h.third.1, fun z _ _ ↦ ?_⟩
+    refine ⟨h.profile, h.holder, h.room, h.move, h.first, h.second, h.third.1, fun z _ _ _ ↦ ?_⟩
     have hv := h.room
     have hr := h.profile.nonneg ((Dₙ).toDomSeq.sc z)
     simp only [J, unitNorm_zero, LocalisedSetting.unitHolder_zero, add_zero]

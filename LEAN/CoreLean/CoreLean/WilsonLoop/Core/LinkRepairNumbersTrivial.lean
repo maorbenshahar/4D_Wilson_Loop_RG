@@ -91,8 +91,8 @@ theorem exists_hasMoveSources_of_eq_zero (h𝒳 : ℓ.AreSmallOld P.toOperationP
   obtain ⟨χ₃, h₃⟩ := hχ Y₃
   have hp (x) : 0 ≤ (h𝒳.chainNewSeq hL).layerProfile n f x :=
     mul_nonneg (by positivity) (hf.nonneg _)
-  refine ⟨χ₁, χ₂, χ₃, fun e₃ o₃ o₂ o₁ ↦ ⟨hf, hβ, hν₁, fun x ↦ ?_, ⟨h₃, fun y _ _ ↦ ?_⟩,
-    ⟨h₂, fun y _ _ ↦ ?_⟩, ⟨h₁, fun y _ _ ↦ ?_⟩⟩⟩
+  refine ⟨χ₁, χ₂, χ₃, fun e₃ o₃ o₂ o₁ ↦ ⟨hf, hβ, hν₁, fun x ↦ ?_, ⟨h₃, fun y _ _ _ ↦ ?_⟩,
+    ⟨h₂, fun y _ _ _ ↦ ?_⟩, ⟨h₁, fun y _ _ _ ↦ ?_⟩⟩⟩
   · rw [e₃, moveSource]
     simp only [unitNorm_zero, DomainSeq.decaySup_zero]
     exact mul_nonneg (by positivity) (hp x)

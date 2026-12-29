@@ -129,7 +129,7 @@ namespace DomainSeq
 
 variable [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {C : CubeSystem} {e R n : ℕ}
   {he : e ≤ C.mT} [NeZero R] {D : DomainSeq C.toScales e he R} {hn : n ≤ C.k} {κ : ℝ}
-  {E : ParameterFamilies D.toSeqDom hG C.eM n κ} (A₀ B : Finset (C.pi n hn).Idx)
+  {ΩD} {E : ParameterFamilies D.toSeqDom hG C.eM n κ ΩD} (A₀ B : Finset (C.pi n hn).Idx)
   (F : PairFrame N C.size)
 
 /-- **The conditions on the parameters and the frame hold at the trivial pair** (Core

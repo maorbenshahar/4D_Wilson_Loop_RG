@@ -8,10 +8,11 @@ public import CoreLean.WilsonLoop.Core.PartialCovariance
 /-!
 # The second moments of the kernel of a cell — `lem:cell-energy`, (P)
 
-The proof of Core `lem:cell-energy` (`Continuum Limit Drafts/BALABAN_CORE.tex`) bounds the second
-moments `∑_{x,y} K(x, y) (n(y) − n(x))_κ (n(y) − n(x))_λ` of the kernel `K` of a cell by its
-property (P): the sum of the translates of `K` is the polarisation of the family, up to an
-exponentially small error.  This file proves the bound.
+This file bounds the moments `∑_{x,y} K(x, y) n_κ(y − x) n_λ(y − x)` using property (P)
+of Core `lem:cell-energy` (`Continuum Limit Drafts/BALABAN_CORE.tex`). The displacement
+`y − x` is reduced on the torus before taking its coordinates. The Core uses the difference
+`n(y) − n(x)` of separately reduced coordinates. These can differ across the seam.
+`CellKernelMoments` passes to the mixed moments using decay and the Ward identity.
 
 ## Main definitions
 
@@ -77,8 +78,7 @@ theorem HasNearBounds.sum_partialKernel_eq {S : SeqDom} {hG : G.LieInput} {Q : P
     (hn : nn (hS S) S.mT S.k j = n) {F : (Fin 4 × Site n → GaugeGroup.LieSpace hG) → ℂ}
     (hF : ∀ᶠ B in 𝓝 0, F B = partialPhi S c E D (zoneField S Q hj hn B))
     {T : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ}
-    (hT : ∀ B₁ B₂, partialForm S c E D B₁ B₂ = ∑ b, ∑ b', T b b' * Matrix.trace
-      ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ)))
+    (hT : HasTraceCoefficients (partialForm S c E D) T)
     (p : Site (nn (hS S) S.mT S.k j)) (μ ν κ' l : Fin 4) :
     N * ∑ x, ∑ y, ((nc (y - x) κ' : ℝ) * (nc (y - x) l : ℝ)) • partialKernel T p μ ν x y =
       polarisationPairMoment F μ ν κ' l := by
@@ -125,10 +125,8 @@ variable [CompactSpace G.carrier] [ConnectedSpace G.carrier] {P : PairSpaceParam
 /-- **The parts of the cells are translates of each other** (Core `lem:cell-energy`, the proof,
 (P)): for two cubes `a`, `a'` of `π_{j+1}` the translation of the unit fields by `a' − a` takes the
 part of `a'` at the minimal configurations to that of `a`, near `0`. -/
-theorem exists_cellTotal_translate (hP₀ : P₀.Good) (hP : P.setting.consts.SameNumbers P₀)
-    (hL : 28 ≤ C.L) (H : K.IsMinimalOrbit hr P.setting.hG)
-    (hK : K.Fits (DomainSeq.torus C.toScales e he R (j + 1) hj)) (hR : 27 ≤ R)
-    (hLe : C.L ≤ C.L ^ e) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
+theorem exists_cellTotal_translate
+    (h𝕋 : IsCellTorus P P₀ K hr he R hj) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
     (hE : E.IsRegular G (fun X ↦ pairSpace P (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
       E₀ κ) (a a' : (C.pi (j + 1) hj).Idx) :
     ∃ s, E.cellTotal (C.spacing 0 : ℂ) P.setting.hG
@@ -146,7 +144,7 @@ theorem exists_cellTotal_translate (hP₀ : P₀.Good) (hP : P.setting.consts.Sa
       ((C.pi (j + 1) hj).liftSymm (.translation (a' - a))).site = (C.pi (j + 1) hj).sites a' := by
     rw [← CubeGrid.unionSites_singleton, ← CubeGrid.unionSites_image_site, Finset.image_singleton,
       hsite, CubeGrid.unionSites_singleton]
-  have key := hE.eventually_sum_sumIn_torusMovedMinimiser_fieldEquiv hP₀ hP hL H hK hR hLe hα₀ hα₁
+  have key := hE.eventually_sum_sumIn_torusMovedMinimiser_fieldEquiv h𝕋 hα₀ hα₁
     (k := .translation (a' - a)) (fun _ ↦ rfl)
     (C.toScales.fitsHalfTorus_siteBox (by omega) ((C.pi (j + 1) hj).centre a))
     ((C.pi (j + 1) hj).sites a)
@@ -166,10 +164,8 @@ have the sum `F`, up to the domains which do not lie in the cube `Q'_c` of their
 large (`CubeSystem.le_linearSize_of_mem_outerDomains`).  One unit of the rate `κ` is spent for
 them.  As `m = n/M`, `n = ℓ_𝕋/a_{j+1}`, the error is of the size `e^{−n/(4M)}`: at most the error
 `M⁸ n⁸ e^{−δ n}` of the Core, up to a constant, for `δ ≤ 1/(4M)`. -/
-theorem norm_polarisationPairMoment_cellTotal_le (hP₀ : P₀.Good)
-    (hP : P.setting.consts.SameNumbers P₀) (hL : 28 ≤ C.L) (H : K.IsMinimalOrbit hr P.setting.hG)
-    (hK : K.Fits (DomainSeq.torus C.toScales e he R (j + 1) hj)) (hR : 27 ≤ R)
-    (hLe : C.L ≤ C.L ^ e) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
+theorem norm_polarisationPairMoment_cellTotal_le
+    (h𝕋 : IsCellTorus P P₀ K hr he R hj) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
     (hE : E.IsRegular G (fun X ↦ pairSpace P (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
       E₀ κ) {c : ZoneChart C.seqDom P.setting.pair univ (j + 1) hj} {r₁ A κ₁ δ : ℝ}
     (hN : HasNearBounds c E.toTermFamily r₁ A κ₁ δ)
@@ -187,8 +183,8 @@ theorem norm_polarisationPairMoment_cellTotal_le (hP₀ : P₀.Good)
           (torusMovedMinimiser hr P.setting.hG C.toScales e he R K.a₀v K.a₁v j hj)) μ ν κ' l‖ +
         N * kernelDecayConst ρ * (A * Real.exp (-(((C.pi (j + 1) hj).num : ℝ) / 4 - 3))) *
           expMoment 4 2 (ρ / 2)) := by
-  have hpart := fun Λ S ↦ hE.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi hP₀ hP hL H hK
-    hR hLe c hα₀ hα₁ Λ S
+  have hpart := fun Λ S ↦ hE.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi
+      h𝕋.good h𝕋.same h𝕋.le_L h𝕋.orbit h𝕋.fits h𝕋.le_R h𝕋.le_pow c hα₀ hα₁ Λ S
   have hn := (C.toScales.cellNum_eq_nn hj).symm
   set U := torusMovedMinimiser hr P.setting.hG C.toScales e he R K.a₀v K.a₁v j hj
   set d₀ := ((C.pi (j + 1) hj).num : ℝ) / 4 - 3
@@ -207,7 +203,8 @@ theorem norm_polarisationPairMoment_cellTotal_le (hP₀ : P₀.Good)
     partialPhi_largeTerms fun _ _ hX ↦ CubeSystem.le_linearSize_of_mem_outerDomains hj hX
   have hsum : ∀ᶠ B in 𝓝 0, E.torusTotal (C.spacing 0 : ℂ) P.setting.hG U B =
       ∑ a, E.cellTotal (C.spacing 0 : ℂ) P.setting.hG U a B + F' B := by
-    filter_upwards [hE.eventually_torusTotal_torusMovedMinimiser_eq_partialPhi hP₀ hP hL H hK hR hLe
+    filter_upwards [hE.eventually_torusTotal_torusMovedMinimiser_eq_partialPhi
+      h𝕋.good h𝕋.same h𝕋.le_L h𝕋.orbit h𝕋.fits h𝕋.le_R h𝕋.le_pow
       c hα₀ hα₁, eventually_all.2 fun a : (C.pi (j + 1) hj).Idx ↦
         hpart (siteBox ((C.pi (j + 1) hj).centre a) C.halfRadius) ((C.pi (j + 1) hj).sites a)]
       with B h₁ h₂
@@ -216,7 +213,7 @@ theorem norm_polarisationPairMoment_cellTotal_le (hP₀ : P₀.Good)
   have key := norm_polarisationPairMoment_le_of_translates
     (fun a ↦ hN.contDiffAt_of_eventually_eq (CubeSystem.innerDomains_subset hj a) hn (hpart _ _))
     (hN'.contDiffAt_of_eventually_eq hD' hn (Eventually.of_forall fun _ ↦ rfl)) hsum hF
-    (fun a a' ↦ hE.exists_cellTotal_translate hP₀ hP hL H hK hR hLe hα₀ hα₁ a a') hdec (half_pos hρ)
+    (fun a a' ↦ hE.exists_cellTotal_translate h𝕋 hα₀ hα₁ a a') hdec (half_pos hρ)
     a μ ν κ' l
   -- the number of the cells
   have hm : (0 : ℝ) < (C.pi (j + 1) hj).num := Nat.cast_pos.2 (Nat.pos_of_ne_zero (NeZero.ne _))

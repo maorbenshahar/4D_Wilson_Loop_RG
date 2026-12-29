@@ -261,8 +261,28 @@ theorem HasSupportMovedMinimiser.exists_componentFactorExponent_le_boxHalfMinimi
   obtain ⟨hsX₁, hsX₂⟩ := hsize'
   -- the configuration `c^{(0)}_X` formed with `V = 1`, `F`, `B' = 0` and `B = 0`
   have hreal := hX.isRealFields_one hL28 hε.le hεh hF
-  obtain ⟨W, hW, Hact⟩ := H₁ C hL28 _ hSK h𝔱 n ℓ P X hX rfl ε hε (by linarith) (by linarith)
-    ((Label.labelDataSize_antitone (min_le_left _ _)).trans hsX₁) 1 1 F 0 _ hreal
+  let d : RealLabelSetting K hr hG _ :=
+    { C := C
+      hL := hL28
+      𝔫 := c.stageNumbers s.g
+      setting := hSK
+      mean := h𝔱
+      n := n
+      ℓ := ℓ
+      P := P
+      X := X
+      hX := hX
+      ε := ε
+      ε_pos := hε
+      R := 1
+      V := 1
+      F := F
+      B' := 0
+      B := fun _ _ ↦ 0
+      realFields := hreal }
+  obtain ⟨W, hW, Hact⟩ := H₁ d rfl ⟨by change (C.M : ℝ) ^ 16 * ε ≤ _; linarith,
+    by change (C.M : ℝ) ^ 5 * C.R n * ε ≤ _; linarith,
+    (Label.labelDataSize_antitone (min_le_left _ _)).trans hsX₁⟩
   obtain ⟨W', hW', Hmem⟩ := H₂ C hL28 rfl c hcK rfl hM₂ h𝔱 s.g heM₁ n ℓ P X hX rfl ε hε
     (by linarith) (by linarith) ((Label.labelDataSize_antitone (min_le_right _ _)).trans hsX₂)
     1 1 F 0 _ hreal

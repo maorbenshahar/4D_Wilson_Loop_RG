@@ -139,6 +139,26 @@ structure Label.AreSmallOld.AreSecondConfigMaps
     ϑ₁ ϑ₂ e₃ ϑ₄ Cfl Cl e C₂₈ ϑcol ϑf ϑ cg Cβ M₂.cutoff (M₃.firstField ℓ P 𝒳 𝔫 R s z)
     (M₃.firstGauge h𝒳 hL 𝔫 R s Y₃ z) h₀ v A₀ θ M₂.move M₂.exponent M₂.factor M₂.field M₂.gauge
 
+/-- The first output on the arguments of `prop:second-configuration`. The second argument
+is tested at the gauge of `M₃`, and the frame uses the same box transformations as the
+second configuration. The maps and all constants precede the base and the pair. -/
+def Label.AreSmallOld.IsFirstOutputMap
+    (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ) (ν : FlowNumbers)
+    (Y₃ Y₂ : Finset (C.pi n ℓ.ord_le).Idx)
+    (z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G) (Zr Zr₂ : MinimiserCentre G C.toScales)
+    (Z : ℓ.ChainCentre G) (Wp : Finset (Site C.size)) {r : ℝ} (hr : G.IsLogRadius r)
+    (c₉ B₈ ρ B₆ C₃ t tΛ ε ϑ₁ ϑ₂ e₃ ϑ₄ Cfl Cl e C₂₈ : ℝ) (M₃ : LinkMaps N C.toScales G)
+    (h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)) : Prop :=
+  ∀ ⦃τ₀ ς : ℝ⦄ ⦃B : FlowBase N C.toScales⦄ ⦃g₀ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ⦄
+    ⦃𝔄 A' : Form1 N C.size⦄ ⦃A : ℓ.ChainArguments N⦄,
+    h𝒳.IsFirstArgument hL 𝔫 R s ν Y₃ z Zr Z hr c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₁ B 𝔄 A' A →
+    h𝒳.IsSecondArgument hL 𝔫 R s ν Y₃ Y₂ z Zr₂ Z t τ₀ tΛ ϑ₂ e₃ ς B g₀ 𝔄 A
+      (M₃.firstGauge h𝒳 hL 𝔫 R s Y₃ z B 𝔄 A.form₃) →
+    C.M * ς ≤ ϑ₄ →
+    h𝒳.IsFirstOutput hL 𝔫 R s ν Y₃ Y₂ z Zr Z Wp Cfl Cl e C₂₈ ϑ₂ τ₀ ς B 𝔄 A h₀
+      (M₃.firstField ℓ P 𝒳 𝔫 R s z B 𝔄 A.form₃)
+      (M₃.firstGauge h𝒳 hL 𝔫 R s Y₃ z B 𝔄 A.form₃)
+
 end Defs
 
 /-- **The functions of `prop:second-configuration` exist** (Core), at every centre of the chain with
@@ -147,9 +167,84 @@ small numbers.  There is `a > 0`, depending on `G`, `r` and `L`; for numbers of 
 `ϑ₁, ϑ₄, c > 0` and `C₃, C₂₈ ≥ 1`, chosen before the lattice, such that on all domains `Y₂`, `Y₃` of
 the chain in `W⁺ ∪ 𝒵`, for `ε` small in terms of `c` and `c₁₄`, at every centre of the chain with
 the hypotheses on it of the first two propositions, with `t ≤ ϑ₁`, there are maps with the
-properties `Label.AreSmallOld.AreSecondConfigMaps`.  These are the maps of
-`MinimiserConstants.exists_isSecondConfig`, with the cut-offs of
+properties `Label.AreSmallOld.AreSecondConfigMaps` and `Label.AreSmallOld.IsFirstOutputMap`.
+These are the maps of `MinimiserConstants.exists_isSecondConfig_with_first`, with the cut-offs of
 `LocalisedSetting.exists_isBoundaryCutoff`. -/
+theorem MinimiserConstants.exists_areSecondConfigMaps_with_first [CompactSpace G.carrier] {r : ℝ}
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
+    ∃ a > (0 : ℝ), ∀ {K : MinimiserConstants G r L} {eMc : ℕ} {ν : FlowNumbers}
+      {Kd : BackgroundFieldNumbers} {c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑ Cl Cfl cg : ℝ} {Cβ : ℝ → ℝ},
+      K.IsMinimalOrbit hr hG → K.R₂ * K.M₁ ≤ L ^ eMc → ν.a₀v = K.a₀v → ν.a₁v = K.a₁v →
+      0 ≤ ν.rate → 0 ≤ ν.bound → 0 ≤ ν.βd → ν.βd ≤ 1 →
+      K.IsFreeDataConstants hr hG eMc c₉ B₈ → 0 < c₁₀ → 0 ≤ C₂₄ →
+      K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀ c₁₄ C₂₄ →
+      K.IsCollarFlowConstants hr hG eMc ν ϑcol Cfl cg Cβ →
+      K.IsChainLinkConstants hr hG eMc ν ϑcol ϑf ϑ Cl →
+      ∃ ϑ₁ > (0 : ℝ), ∃ ϑ₄ > (0 : ℝ), ∃ c > (0 : ℝ), ∃ C₃ ≥ (1 : ℝ), ∃ C₂₈ ≥ (1 : ℝ),
+        ∀ {C : CubeSystem} {𝔫 : StageNumbers C G}, 𝔫.MinimiserSetting K hr hG eMc →
+          𝔫.UsesMeanTransports →
+        ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
+          {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
+          {hL : 28 ≤ C.L} {Y₂ Y₃ : Finset (C.pi n ℓ.ord_le).Idx},
+        1 ≤ P.oldOrder n → P.oldOrder n < n → ℓ.AreConfigDomains 𝒳 ℓ.supportPlus Y₂ Y₃ →
+        ∀ {ε : ℝ}, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ c → (C.M : ℝ) ^ 5 * C.R n * ε ≤ c →
+        C₂₄ * (C.M : ℝ) ^ 7 * ε ≤ c₁₄ →
+        ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {t tΛ : ℝ}
+          {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
+          {Zr Zr₂ : MinimiserCentre G C.toScales} {Z : ℓ.ChainCentre G}, t ≤ ϑ₁ → 0 ≤ tΛ →
+        h𝒳.IsFirstCentre hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y₃ z Zr Z t →
+        h𝒳.IsSecondCentre hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y₂ z Zr₂ Z t tΛ →
+        Z.HasSmallNumbers Zr ν.a₀v a →
+        ∃ (M₃ M₂ : LinkMaps N C.toScales G)
+          (h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n))
+          (v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (A₀ : Form1 N C.size)
+          (θ : Site C.size → ℝ),
+          h𝒳.AreSecondConfigMaps hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y₃ Y₂ z Zr Zr₂ Z ℓ.supportPlus hr
+            c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ t tΛ ε ϑ₁ (C₂₄ * (C.M : ℝ) ^ 7 * ε)
+            (32000 * B₈ * (C.M : ℝ) ^ 7 * ε) ϑ₄ Cfl Cl (6400 * B₈ * (C.M : ℝ) ^ 7 * ε) C₂₈ ϑcol ϑf
+            ϑ cg Cβ M₃ M₂ h₀ v A₀ θ ∧
+          h𝒳.IsFirstOutputMap hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y₃ Y₂ z Zr Zr₂ Z ℓ.supportPlus hr
+            c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ t tΛ ε ϑ₁ (C₂₄ * (C.M : ℝ) ^ 7 * ε)
+            (32000 * B₈ * (C.M : ℝ) ^ 7 * ε) ϑ₄ Cfl Cl (6400 * B₈ * (C.M : ℝ) ^ 7 * ε) C₂₈
+            M₃ h₀ := by
+  obtain ⟨a, ha, H⟩ := exists_isSecondConfig_with_first (G := G) hr hG L
+  refine ⟨a, ha, ?_⟩
+  intro K eMc ν Kd c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑ Cl Cfl cg Cβ hK hMc hν₀ hν₁ hδ hBd hβ₀ hβ₁ hc hc₁₀
+    hC₂₄ hbox hfl hl
+  obtain ⟨ϑ₁, hϑ₁, ϑ₄, hϑ₄, c, hc₀, C₃, hC₃, C₂₈, hC₂₈, -, H⟩ :=
+    H hK hMc hν₀ hν₁ hδ hBd hβ₀ hβ₁ hc hc₁₀ hC₂₄ hbox hfl hl
+  refine ⟨ϑ₁, hϑ₁, ϑ₄, hϑ₄, c, hc₀, C₃, hC₃, C₂₈, hC₂₈, ?_⟩
+  intro C 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 hL Y₂ Y₃ h1 hn hD ε hε h16 h5 h14 R t tΛ z Zr Zr₂ Z ht htΛ hZ hZ₂ hsm
+  have h𝔱' : 𝔫.𝔱 = TransportRule.ofRetained C.toScales hr hG .mean := by
+    rw [TransportRule.ofRetained_mean, h𝔱.transport_eq, h𝔫.mean_eq]
+  obtain ⟨χ₃, hχ₃⟩ := (h𝒳.firstSetting 𝔫.toBoundaryParams hL
+    ((C.pi n ℓ.ord_le).unionSites Y₃)).exists_isBoundaryCutoff (by omega) 𝔫.toBoundaryParams.M₁_le
+      𝔫.one_le_eMc ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites Y₃)
+  obtain ⟨χ₂, hχ₂⟩ := (h𝒳.secondSetting 𝔫.toBoundaryParams hL
+    ((C.pi n ℓ.ord_le).unionSites Y₂)).exists_isBoundaryCutoff (by omega) 𝔫.toBoundaryParams.M₁_le
+      𝔫.one_le_eMc ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites Y₂)
+  obtain ⟨y₁, g₁, 𝒜₁, E₁, υ₁, y₂, g₂, 𝒜₂, E₂, υ₂, h₀, v, A₀, θ, hyg₁, hAE₁, hmap₁, hyg₂, hAE₂, hv,
+    hθ, hmap₂, H⟩ := H C 𝔫 h𝔫.toUsesMinimiserConstants h𝔫.eMc_le_eM₂ .mean h𝔱' n ℓ P 𝒳 h𝒳 hL Y₃ Y₂
+      ℓ.supportPlus h1 hn hD (h𝒳.sdiff_chainNbhd_subset_supportPlus
+        ((CubeGrid.unionSites_mono hD.second_subset_first).trans hD.subset_union_treatedRegion))
+      ε hε h16 h5 h14 R t tΛ z Zr Zr₂ Z ht htΛ hZ hZ₂ hsm χ₃ χ₂ hχ₃ hχ₂
+  exact ⟨⟨Zr, t, χ₃, 𝒜₁, E₁, υ₁, y₁, g₁⟩, ⟨Zr₂, t, χ₂, 𝒜₂, E₂, υ₂, y₂, g₂⟩, h₀, v, A₀, θ,
+    { isFor₃ := ⟨rfl, rfl, rfl⟩
+      isFor₂ := ⟨rfl, rfl, rfl⟩
+      isBoundaryCutoff₃ := hχ₃
+      isBoundaryCutoff₂ := hχ₂
+      areLinkMaps₃ := ⟨hAE₁, hyg₁⟩
+      areLinkMaps₂ := ⟨hAE₂, hyg₂⟩
+      isSecondBoxes := hv
+      isHoleCutoff := hθ
+      isFirstConfigMap := hmap₁
+      isSecondConfigMap := hmap₂
+      isSecondOutputMap := fun τ₀ ς B g₀ 𝔄 A' A hA hA₂ hς J h hJ hh ↦
+        (H τ₀ ς B g₀ 𝔄 A' _ _ A rfl rfl hA hA₂ hς 7 (.inl rfl)).2 J h hJ hh },
+    fun τ₀ ς B g₀ 𝔄 A' A hA hA₂ hς ↦
+      (H τ₀ ς B g₀ 𝔄 A' _ _ A rfl rfl hA hA₂ hς 7 (.inl rfl)).1⟩
+
+/-- The maps of `prop:second-configuration` at every centre with small numbers. -/
 theorem MinimiserConstants.exists_areSecondConfigMaps [CompactSpace G.carrier] {r : ℝ}
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ a > (0 : ℝ), ∀ {K : MinimiserConstants G r L} {eMc : ℕ} {ν : FlowNumbers}
@@ -183,39 +278,16 @@ theorem MinimiserConstants.exists_areSecondConfigMaps [CompactSpace G.carrier] {
             c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ t tΛ ε ϑ₁ (C₂₄ * (C.M : ℝ) ^ 7 * ε)
             (32000 * B₈ * (C.M : ℝ) ^ 7 * ε) ϑ₄ Cfl Cl (6400 * B₈ * (C.M : ℝ) ^ 7 * ε) C₂₈ ϑcol ϑf
             ϑ cg Cβ M₃ M₂ h₀ v A₀ θ := by
-  obtain ⟨a, ha, H⟩ := exists_isSecondConfig (G := G) hr hG L
+  obtain ⟨a, ha, H⟩ := exists_areSecondConfigMaps_with_first (G := G) hr hG L
   refine ⟨a, ha, ?_⟩
   intro K eMc ν Kd c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑ Cl Cfl cg Cβ hK hMc hν₀ hν₁ hδ hBd hβ₀ hβ₁ hc hc₁₀
     hC₂₄ hbox hfl hl
-  obtain ⟨ϑ₁, hϑ₁, ϑ₄, hϑ₄, c, hc₀, C₃, hC₃, C₂₈, hC₂₈, -, H⟩ :=
+  obtain ⟨ϑ₁, hϑ₁, ϑ₄, hϑ₄, c, hc₀, C₃, hC₃, C₂₈, hC₂₈, H⟩ :=
     H hK hMc hν₀ hν₁ hδ hBd hβ₀ hβ₁ hc hc₁₀ hC₂₄ hbox hfl hl
   refine ⟨ϑ₁, hϑ₁, ϑ₄, hϑ₄, c, hc₀, C₃, hC₃, C₂₈, hC₂₈, ?_⟩
   intro C 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 hL Y₂ Y₃ h1 hn hD ε hε h16 h5 h14 R t tΛ z Zr Zr₂ Z ht htΛ hZ hZ₂ hsm
-  have h𝔱' : 𝔫.𝔱 = TransportRule.ofRetained C.toScales hr hG .mean := by
-    rw [TransportRule.ofRetained_mean, h𝔱.transport_eq, h𝔫.mean_eq]
-  obtain ⟨χ₃, hχ₃⟩ := (h𝒳.firstSetting 𝔫.toBoundaryParams hL
-    ((C.pi n ℓ.ord_le).unionSites Y₃)).exists_isBoundaryCutoff (by omega) 𝔫.toBoundaryParams.M₁_le
-      𝔫.one_le_eMc ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites Y₃)
-  obtain ⟨χ₂, hχ₂⟩ := (h𝒳.secondSetting 𝔫.toBoundaryParams hL
-    ((C.pi n ℓ.ord_le).unionSites Y₂)).exists_isBoundaryCutoff (by omega) 𝔫.toBoundaryParams.M₁_le
-      𝔫.one_le_eMc ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites Y₂)
-  obtain ⟨y₁, g₁, 𝒜₁, E₁, υ₁, y₂, g₂, 𝒜₂, E₂, υ₂, h₀, v, A₀, θ, hyg₁, hAE₁, hmap₁, hyg₂, hAE₂, hv,
-    hθ, hmap₂, H⟩ := H C 𝔫 h𝔫.toUsesMinimiserConstants h𝔫.eMc_le_eM₂ .mean h𝔱' n ℓ P 𝒳 h𝒳 hL Y₃ Y₂
-      ℓ.supportPlus h1 hn hD (h𝒳.sdiff_chainNbhd_subset_supportPlus
-        ((CubeGrid.unionSites_mono hD.second_subset_first).trans hD.subset_union_treatedRegion))
-      ε hε h16 h5 h14 R t tΛ z Zr Zr₂ Z ht htΛ hZ hZ₂ hsm χ₃ χ₂ hχ₃ hχ₂
-  exact ⟨⟨Zr, t, χ₃, 𝒜₁, E₁, υ₁, y₁, g₁⟩, ⟨Zr₂, t, χ₂, 𝒜₂, E₂, υ₂, y₂, g₂⟩, h₀, v, A₀, θ,
-    { isFor₃ := ⟨rfl, rfl, rfl⟩
-      isFor₂ := ⟨rfl, rfl, rfl⟩
-      isBoundaryCutoff₃ := hχ₃
-      isBoundaryCutoff₂ := hχ₂
-      areLinkMaps₃ := ⟨hAE₁, hyg₁⟩
-      areLinkMaps₂ := ⟨hAE₂, hyg₂⟩
-      isSecondBoxes := hv
-      isHoleCutoff := hθ
-      isFirstConfigMap := hmap₁
-      isSecondConfigMap := hmap₂
-      isSecondOutputMap := fun τ₀ ς B g₀ 𝔄 A' A hA hA₂ hς J h hJ hh ↦
-        H τ₀ ς B g₀ 𝔄 A' _ _ A rfl rfl hA hA₂ hς 7 (.inl rfl) J h hJ hh }⟩
+  obtain ⟨M₃, M₂, h₀, v, A₀, θ, h, -⟩ :=
+    H h𝔫 h𝔱 (hL := hL) h1 hn hD hε h16 h5 h14 ht htΛ hZ hZ₂ hsm
+  exact ⟨M₃, M₂, h₀, v, A₀, θ, h⟩
 
 end CoreLean.WilsonLoop

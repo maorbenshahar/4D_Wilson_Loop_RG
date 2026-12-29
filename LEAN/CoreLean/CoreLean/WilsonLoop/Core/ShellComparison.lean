@@ -247,6 +247,45 @@ private theorem shell_distance (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L) {k 
 
 variable [CompactSpace G.carrier] {r : ℝ}
 
+/-- The pair of axial minimisers compared in Core `lem:wilson-tail`(5) and
+`prop:lumped-real`(5). Their sequences and data agree in a shell of depth `k`,
+with room for the plaquettes tested up to depth `m / 2`. -/
+structure ShellComparisonData {L : ℕ} [NeZero N] (K : MinimiserConstants G r L)
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (𝔟 : BoundaryParams C G) (aStar : ℝ)
+    (ℓ : Label C n) (X : Finset (C.pi n ℓ.ord_le).Idx) (m : ℕ) (U U' : GField G C.size) where
+  k : ℕ
+  room : m + 3 ≤ 2 * k
+  B : DomainSeq C.toScales 𝔟.eMc 𝔟.heMc 27
+  subset_free : ∀ i,
+    B.Ω i ⊆ (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)).Ω i
+  shell_subset : ∀ i ≤ n,
+    (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)).Ω i \
+    ℓ.componentInterior X k ⊆ B.Ω i
+  V : Data G C.toScales
+  V' : Data G C.toScales
+  agree : ∀ i (hi : i ≤ C.k), ∀ c ∈ B.layerBonds i hi,
+    c ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X) →
+    c ∉ C.bondsMeeting i hi (ℓ.componentInterior X k) → V' i c.1 c.2 = V i c.1 c.2
+  regular : IsRegularData hr B ((C.pi n ℓ.ord_le).unionSites X) V (2 * aStar)
+  regular_free :
+    IsRegularData hr (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
+    ((C.pi n ℓ.ord_le).unionSites X) V' (2 * aStar)
+  t : RetainedGauge.TransportRule
+  t' : RetainedGauge.TransportRule
+  minimal : IsMinimal hr B ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V
+    (restrict ((C.pi n ℓ.ord_le).unionSites X) U)
+  minimal_free :
+    IsMinimal hr (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
+    ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V'
+    (restrict ((C.pi n ℓ.ord_le).unionSites X) U')
+  axial : B.IsAxialGaugeOn ((C.pi n ℓ.ord_le).unionSites X)
+    (TransportRule.ofRetained C.toScales hr hG t) hr V
+    (restrict ((C.pi n ℓ.ord_le).unionSites X) U)
+  axial_free :
+    (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)).IsAxialGaugeOn
+    ((C.pi n ℓ.ord_le).unionSites X) (TransportRule.ofRetained C.toScales hr hG t') hr
+    V' (restrict ((C.pi n ℓ.ord_le).unionSites X) U')
+
 /-- **Two minimisers near the complement of `X`, in one layer** (Core, `lem:wilson-tail`(5) and
 `prop:lumped-real`, "The local part", (5)).  Let `D` be the sequence `{Ω_i(X)}` of
 `def:minimal-sequence`, and `B` a sequence with `Ω_i(B) ⊂ Ω_i(D)` which contains the domains of `D`
@@ -269,30 +308,8 @@ theorem exists_norm_shell_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G
     ∀ {aStar : ℝ}, K.IsWilsonTailNumbers Q Kd C 𝔟.eMc 𝔟.M₁ Cs cs aStar 0 →
     ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx},
       ℓ.IsSmallOld P X →
-    ∀ {k m : ℕ}, m + 3 ≤ 2 * k →
-    ∀ {B : DomainSeq C.toScales 𝔟.eMc 𝔟.heMc 27},
-      (∀ i, B.Ω i ⊆ (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)).Ω i) →
-      (∀ i ≤ n, (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)).Ω i \
-        ℓ.componentInterior X k ⊆ B.Ω i) →
-    ∀ {V V' : Data G C.toScales},
-      (∀ i (hi : i ≤ C.k), ∀ c ∈ B.layerBonds i hi,
-        c ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X) →
-        c ∉ C.bondsMeeting i hi (ℓ.componentInterior X k) → V' i c.1 c.2 = V i c.1 c.2) →
-      IsRegularData hr B ((C.pi n ℓ.ord_le).unionSites X) V (2 * aStar) →
-      IsRegularData hr (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
-        ((C.pi n ℓ.ord_le).unionSites X) V' (2 * aStar) →
-    ∀ {U U' : GField G C.size} {t t' : RetainedGauge.TransportRule},
-      IsMinimal hr B ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V
-        (restrict ((C.pi n ℓ.ord_le).unionSites X) U) →
-      IsMinimal hr (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
-        ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V'
-        (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
-      B.IsAxialGaugeOn ((C.pi n ℓ.ord_le).unionSites X)
-        (TransportRule.ofRetained C.toScales hr hG t) hr V
-        (restrict ((C.pi n ℓ.ord_le).unionSites X) U) →
-      (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)).IsAxialGaugeOn
-        ((C.pi n ℓ.ord_le).unionSites X) (TransportRule.ofRetained C.toScales hr hG t') hr
-        V' (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
+    ∀ {m : ℕ} {U U' : GField G C.size},
+      ShellComparisonData K hr hG 𝔟 aStar ℓ X m U U' →
     ∀ {w : Site C.size × Fin 4 × Fin 4 → ℝ} {T : Finset (Site C.size)}, (∀ p, 0 ≤ w p) →
       (∀ p, w p ≤ 1) →
       (∀ p, p.2.1 < p.2.2 → w p ≠ 0 → p.1 ∈ T ∧ ∀ z ∈ plaqCorners p.1 p.2.1 p.2.2,
@@ -316,11 +333,10 @@ theorem exists_norm_shell_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G
   refine ⟨Cs, hCs, cs, hcs, fun Q ↦ ?_⟩
   obtain ⟨A, hA, hbr⟩ := exists_wilsonBracket_le K Q
   refine ⟨A * (L : ℝ) ^ 4, by positivity, ?_⟩
-  intro C 𝔟 Kd hK hcomp a hnum n ℓ P X hX k m hkm B hBD hZB V V'
-    hlabel hV hV' U U' t t' hU hU' hax hax' w T hw₀ hw₁ hw j hj l
+  intro C 𝔟 Kd hK hcomp a hnum n ℓ P X hX m U U' d w T hw₀ hw₁ hw j hj l
   obtain rfl := hnum.L_eq
   let W₀ := (C.pi n ℓ.ord_le).unionSites X
-  let I₀ := ℓ.componentInterior X k
+  let I₀ := ℓ.componentInterior X d.k
   let Z₀ := W₀ \ I₀
   let τ := 𝔟.toCubeTestParams
   let D := τ.freeSeq n ℓ.ord_le W₀
@@ -328,25 +344,25 @@ theorem exists_norm_shell_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G
   have hZ : Z₀ ⊆ W₀ := sdiff_subset
   have hZI : Disjoint Z₀ I₀ := disjoint_left.2 fun _ h ↦ (mem_sdiff.1 h).2
   have hu : (C.pi n ℓ.ord_le).IsUnion Z₀ :=
-    (hX.isUnion_r.sdiff ((C.r n ℓ.ord_le).isUnion_shrinkSites _ k)).of_dvd
+    (hX.isUnion_r.sdiff ((C.r n ℓ.ord_le).isUnion_shrinkSites _ d.k)).of_dvd
       (C.pi_side_dvd_r ℓ.ord_le)
   have hwid := C.one_le_M_mul_R_mul_pow n
   have hkw : m * (C.M * C.R n * C.L ^ n) + 3 * (C.M * C.R n * C.L ^ n) ≤
-      2 * (k * (C.M * C.R n * C.L ^ n)) := by
+      2 * (d.k * (C.M * C.R n * C.L ^ n)) := by
     rw [← add_mul, ← mul_assoc 2]
-    exact Nat.mul_le_mul_right _ hkm
+    exact Nat.mul_le_mul_right _ d.room
   have hD (i) : S.Ω i ⊆ D.Ω i := minimalSeq_Ω_mono hZ i
-  have hB (i) : S.Ω i ⊆ B.Ω i := fun x hx ↦ by
+  have hB (i) : S.Ω i ⊆ d.B.Ω i := fun x hx ↦ by
     have hi := S.le_of_mem_Ω minimalSeq_Ω_succ hx
     rcases Nat.eq_zero_or_pos i with rfl | hi₀
-    · simp [B.Ω_zero]
-    refine hZB i hi (mem_sdiff.2 ⟨hD i hx, disjoint_left.1 hZI ?_⟩)
+    · simp [d.B.Ω_zero]
+    refine d.shell_subset i hi (mem_sdiff.2 ⟨hD i hx, disjoint_left.1 hZI ?_⟩)
     rw [minimalSeq_Ω_of_le hi] at hx
     exact minimalDomain_subset hi₀ hx
   have hcut (u) (hu : u ∈ W₀ \ Z₀) (y) (hy : y ∉ W₀) : C.M * C.R n * C.L ^ n < dinf u y := by
     have h : u ∈ I₀ := by_contra fun ho ↦
       (mem_sdiff.1 hu).2 (mem_sdiff.2 ⟨(mem_sdiff.1 hu).1, ho⟩)
-    have := distGE_componentInterior (ℓ := ℓ) X k u h y (mem_compl.2 hy)
+    have := distGE_componentInterior (ℓ := ℓ) X d.k u h y (mem_compl.2 hy)
     omega
   have hnew {i : ℕ} {hi : i ≤ C.k} {c : Fin 4 × Site (C.cellNum i)}
       (hc : c ∈ S.layerBonds i hi) (ho : c ∉ D.layerBonds i hi) :=
@@ -354,25 +370,25 @@ theorem exists_norm_shell_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G
       hnum.le_L hnum.eMc_le_eM₂ 𝔟.M₁_le hc ho
   -- On the inherited bonds, both data are read without a further continuation.
   have hcB {i : ℕ} {hi : i ≤ C.k} {c : Fin 4 × Site (C.cellNum i)}
-      (hc : c ∈ S.layerBonds i hi) (hcD : c ∈ D.layerBonds i hi) : c ∈ B.layerBonds i hi := by
+      (hc : c ∈ S.layerBonds i hi) (hcD : c ∈ D.layerBonds i hi) : c ∈ d.B.layerBonds i hi := by
     obtain ⟨-, hl, hr⟩ := D.mem_layerBonds.1 hcD
-    exact B.mem_layerBonds.2 ⟨(S.mem_layerBonds.1 hc).1.imp (@hB i _) (@hB i _),
-      fun h ↦ hl (hBD _ h), fun h ↦ hr (hBD _ h)⟩
+    exact d.B.mem_layerBonds.2 ⟨(S.mem_layerBonds.1 hc).1.imp (@hB i _) (@hB i _),
+      fun h ↦ hl (d.subset_free _ h), fun h ↦ hr (d.subset_free _ h)⟩
   have ho {i : ℕ} {hi : i ≤ C.k} {c : Fin 4 × Site (C.cellNum i)}
       (hc : c ∈ C.bondsWithin i hi Z₀) : c ∉ C.bondsMeeting i hi I₀ :=
     disjoint_right.1 (Scales.disjoint_bondsMeeting_bondsWithin hZI.symm) hc
   have hcells := hu.of_dvd (C.cells_side_dvd_pi ℓ.ord_le)
   have heq {i : ℕ} {hi : i ≤ C.k} {c : Fin 4 × Site (C.cellNum i)}
-      (hc : c ∈ B.layerBonds i hi) (hz : c ∈ C.bondsWithin i hi Z₀) :
-      V' i c.1 c.2 = V i c.1 c.2 :=
-    hlabel i hi c hc (Scales.bondsWithin_mono hZ hz) (ho hz)
+      (hc : c ∈ d.B.layerBonds i hi) (hz : c ∈ C.bondsWithin i hi Z₀) :
+      d.V' i c.1 c.2 = d.V i c.1 c.2 :=
+    d.agree i hi c hc (Scales.bondsWithin_mono hZ hz) (ho hz)
   have hMc := hnum.R₂_mul_M₁_le
   have fits (E : DomainSeq C.toScales 𝔟.eMc 𝔟.heMc 27) : K.Fits E :=
     K.fits_of_le rfl 𝔟.heMc hMc (by norm_num) le_rfl E
   have he := (K.eM₁_le_of_mul_le hMc).trans (𝔟.heMc.trans (Nat.le_add_right _ C.k))
   let Y := τ.freeSeqSupport (heM₁ := he) K.R₂_pos hnum.M₁_pos hMc hnum.eMc_le_eM₂
     (CubeGrid.isUnion_unionSites X)
-  let YB := Y.ofΩOneSubset (D := B) (hBD 1)
+  let YB := Y.ofΩOneSubset (D := d.B) (d.subset_free 1)
   let R := τ.freeSeqSupport (heM₁ := he) K.R₂_pos hnum.M₁_pos hMc hnum.eMc_le_eM₂ hu
   let Pl := univ.filter fun p : Site C.size × Fin 4 × Fin 4 ↦ p.2.1 < p.2.2 ∧ w p ≠ 0
   have hp (p) (h : p ∈ Pl) := hw p (mem_filter.1 h).2.1 (mem_filter.1 h).2.2
@@ -380,18 +396,18 @@ theorem exists_norm_shell_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G
     ⟨(mem_filter.1 h).2.1, fun z hz ↦ by
       obtain ⟨hzW, y, hy, hzy⟩ := (hp p h).2 z hz
       refine mem_sdiff.2 ⟨hzW, fun hzI ↦ ?_⟩
-      have := distGE_componentInterior (ℓ := ℓ) X k z hzI y (mem_compl.2 hy)
+      have := distGE_componentInterior (ℓ := ℓ) X d.k z hzI y (mem_compl.2 hy)
       omega⟩
   have hd (p) (h : p ∈ Pl) (z) (hz : z ∈ plaqCorners p.1 p.2.1 p.2.2) :=
-    shell_distance (ℓ := ℓ) (X := X) 𝔟 hnum.le_L hkm ((hp p h).2 z hz).2
+    shell_distance (ℓ := ℓ) (X := X) 𝔟 hnum.le_L d.room ((hp p h).2 z hz).2
   let wl := fun p : Site C.size × Fin 4 × Fin 4 ↦ if D.toDomSeq.sc p.1 = l then w p else 0
   have hwl (p) (h : p ∈ Pl.filter fun p ↦ D.toDomSeq.sc p.1 = l) : wl p = w p :=
     ite_eq_left (mem_filter.1 h).2
   change ‖plaquetteAction wl U.toConfig - plaquetteAction wl U'.toConfig‖ ≤ _
   have hle := H hK hcomp hnum.Cs_le hnum.aStar_nonneg hnum.two_mul_le_a₁v
     hnum.two_mul_B₃_mul_le hnum.operationClass le_rfl hnum.le_aCirc hnum.le_radius
-    R YB Y (fits S) le_rfl le_rfl (fits B) (fits D) hB hD hZ hZ
-    hV hV' hU hU' hax hax' (fun i hi c hc hz ↦ ?_)
+    R YB Y (fits S) le_rfl le_rfl (fits d.B) (fits D) hB hD hZ hZ
+    d.regular d.regular_free d.minimal d.minimal_free d.axial d.axial_free (fun i hi c hc hz ↦ ?_)
     ((filter_subset (fun p ↦ D.toDomSeq.sc p.1 = l) Pl).trans hPl) (w := wl) (w₀ := 1)
     (fun p h ↦ (hw₀ p).trans_eq (hwl p h).symm) (fun p h ↦ (hwl p h).trans_le (hw₁ p))
     (j := fun x ↦ j x - 1) (fun p h z hz ↦ ?_)
@@ -429,9 +445,9 @@ theorem exists_norm_shell_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G
       obtain ⟨hl, hr⟩ := Scales.mem_bondsWithin.1 ht
       obtain ⟨hz₁, hz₂⟩ := Scales.mem_bondsWithin.1 hz
       exact Scales.mem_bondsWithin.2 ⟨mem_inter.2 ⟨hz₁, hl⟩, mem_inter.2 ⟨hz₂, hr⟩⟩
-    have hsub : Z₀ ∩ D.Ω n ⊆ B.Ω n := fun x hx ↦ hZB n le_rfl
+    have hsub : Z₀ ∩ D.Ω n ⊆ d.B.Ω n := fun x hx ↦ d.shell_subset n le_rfl
       (mem_sdiff.2 ⟨(mem_inter.1 hx).2, (mem_sdiff.1 (mem_inter.1 hx).1).2⟩)
-    have hBt : B.Ω (n + 1) = ∅ := subset_empty.1 ((hBD _).trans_eq minimalSeq_Ω_succ)
+    have hBt : d.B.Ω (n + 1) = ∅ := subset_empty.1 ((d.subset_free _).trans_eq minimalSeq_Ω_succ)
     refine DomainSeq.exists_isLayerReference_of_top hr hBt minimalSeq_Ω_succ
       hcells.inter_minimalSeq_Ω hsub inter_subset_right (fun c h ↦ ?_) hin.le hct
     refine heq ?_ (Scales.bondsWithin_mono inter_subset_left h)
@@ -446,9 +462,10 @@ theorem exists_norm_shell_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G
     · obtain ⟨hx, hy'⟩ := Scales.mem_bondsWithin.1 (Scales.bondsWithin_mono hZ hZc)
       have hb := hcB hc hcD
       have bD := Y.containsLayerBlocks (fits D).two_mul_L_le (fits D).two_le_R₂_mul
-      have bB := YB.containsLayerBlocks (fits B).two_mul_L_le (fits B).two_le_R₂_mul
-      have heD := (bD.averages_eqOnLayers_of_restrict_mem hU'.1.2).layer i hi c hcD hx hy'
-      have heB := (bB.averages_eqOnLayers_of_restrict_mem hU.1.2).layer i hi c hb hx hy'
+      have bB := YB.containsLayerBlocks (fits d.B).two_mul_L_le (fits d.B).two_le_R₂_mul
+      have heD := (bD.averages_eqOnLayers_of_restrict_mem d.minimal_free.1.2).layer i hi c hcD
+        hx hy'
+      have heB := (bB.averages_eqOnLayers_of_restrict_mem d.minimal.1.2).layer i hi c hb hx hy'
       exact (hne (heD.trans ((heq hb hZc).trans heB.symm))).elim
     obtain ⟨u, hu, huy⟩ := (hnew hc hcD).2.2 y hy
     obtain ⟨h, hl⟩ := mem_filter.1 h
@@ -481,30 +498,8 @@ theorem exists_norm_shell_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.LieIn
       32 * Real.log C.L ≤ 27 * Q.δ₂ * (C.L : ℝ) ^ 𝔟.eMc →
     ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx},
       ℓ.IsSmallOld P X →
-    ∀ {k m : ℕ}, m + 3 ≤ 2 * k →
-    ∀ {B : DomainSeq C.toScales 𝔟.eMc 𝔟.heMc 27},
-      (∀ i, B.Ω i ⊆ (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)).Ω i) →
-      (∀ i ≤ n, (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)).Ω i \
-        ℓ.componentInterior X k ⊆ B.Ω i) →
-    ∀ {V V' : Data G C.toScales},
-      (∀ i (hi : i ≤ C.k), ∀ c ∈ B.layerBonds i hi,
-        c ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X) →
-        c ∉ C.bondsMeeting i hi (ℓ.componentInterior X k) → V' i c.1 c.2 = V i c.1 c.2) →
-      IsRegularData hr B ((C.pi n ℓ.ord_le).unionSites X) V (2 * aStar) →
-      IsRegularData hr (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
-        ((C.pi n ℓ.ord_le).unionSites X) V' (2 * aStar) →
-    ∀ {U U' : GField G C.size} {t t' : RetainedGauge.TransportRule},
-      IsMinimal hr B ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V
-        (restrict ((C.pi n ℓ.ord_le).unionSites X) U) →
-      IsMinimal hr (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
-        ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V'
-        (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
-      B.IsAxialGaugeOn ((C.pi n ℓ.ord_le).unionSites X)
-        (TransportRule.ofRetained C.toScales hr hG t) hr V
-        (restrict ((C.pi n ℓ.ord_le).unionSites X) U) →
-      (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)).IsAxialGaugeOn
-        ((C.pi n ℓ.ord_le).unionSites X) (TransportRule.ofRetained C.toScales hr hG t') hr
-        V' (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
+    ∀ {m : ℕ} {U U' : GField G C.size},
+      ShellComparisonData K hr hG 𝔟 aStar ℓ X m U U' →
     ∀ {w : Site C.size × Fin 4 × Fin 4 → ℝ}, (∀ p, 0 ≤ w p) → (∀ p, w p ≤ 1) →
       (∀ p, p.2.1 < p.2.2 → w p ≠ 0 → ∀ z ∈ plaqCorners p.1 p.2.1 p.2.2,
         z ∈ (C.pi n ℓ.ord_le).unionSites X ∧ ∃ y ∉ (C.pi n ℓ.ord_le).unionSites X,
@@ -518,14 +513,13 @@ theorem exists_norm_shell_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.LieIn
   refine ⟨Cs, hCs, cs, hcs, fun Q ↦ ?_⟩
   obtain ⟨A, hA, H⟩ := H Q
   refine ⟨A * ((L : ℝ) ^ 8 * 100 ^ 4), by positivity, ?_⟩
-  intro C 𝔟 Kd hK hcomp a hnum hδL n ℓ P X hX k m hkm B hBD hZB V V' hlabel hV hV' U U' t t'
-    hU hU' hax hax' w hw₀ hw₁ hw g
+  intro C 𝔟 Kd hK hcomp a hnum hδL n ℓ P X hX m U U' d w hw₀ hw₁ hw g
   obtain rfl := hnum.L_eq
   let σ := (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)).toDomSeq.sc
   have hσ (x) : σ x ≤ n :=
     DomainSeq.le_of_mem_Ω minimalSeq_Ω_succ ((DomainSeq.toDomSeq _).mem_iff _ _ |>.2 le_rfl)
   have hle := norm_plaquetteAction_sub_le_of_layers hσ σ
-    (H 𝔟 hK hcomp hnum hX hkm hBD hZB hlabel hV hV' hU hU' hax hax' hw₀ hw₁
+    (H 𝔟 hK hcomp hnum hX d hw₀ hw₁
       (fun p hp h ↦ ⟨(hw p hp h _ (mem_plaqCorners_self ..)).1, hw p hp h⟩) σ fun _ _ ↦ le_rfl)
   have key := hX.sum_layer_decay_le Subset.rfl hδL σ
   rw [norm_mul, Complex.norm_of_nonneg (by positivity)]
