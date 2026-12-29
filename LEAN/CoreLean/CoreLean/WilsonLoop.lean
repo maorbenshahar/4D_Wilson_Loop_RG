@@ -3716,6 +3716,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Bound
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Expansion
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LocalExtrOfReal
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValueSegment
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValueSum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegralDependsOn
@@ -4362,6 +4363,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.PathCover
 public import CoreLean.WilsonLoop.GaugeGroup.Polish
 public import CoreLean.WilsonLoop.GaugeGroup.PreservesLie
 public import CoreLean.WilsonLoop.GaugeGroup.PsiDeriv
+public import CoreLean.WilsonLoop.GaugeGroup.ReductionPhase
 public import CoreLean.WilsonLoop.GaugeGroup.RepConstCharacter
 public import CoreLean.WilsonLoop.GaugeGroup.Representation
 public import CoreLean.WilsonLoop.GaugeGroup.RepresentationExtension
