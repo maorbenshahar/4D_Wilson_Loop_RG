@@ -1384,6 +1384,7 @@ public import CoreLean.WilsonLoop.Core.KernelSymbol
 public import CoreLean.WilsonLoop.Core.L1Dist
 public import CoreLean.WilsonLoop.Core.Label
 public import CoreLean.WilsonLoop.Core.LabelActionStationary
+public import CoreLean.WilsonLoop.Core.LabelAgreeFrom
 public import CoreLean.WilsonLoop.Core.LabelBackground
 public import CoreLean.WilsonLoop.Core.LabelBackgroundLocality
 public import CoreLean.WilsonLoop.Core.LabelBlocks
@@ -2978,6 +2979,7 @@ public import CoreLean.WilsonLoop.Core.StepTorusFamilies
 public import CoreLean.WilsonLoop.Core.StepTorusGeometry
 public import CoreLean.WilsonLoop.Core.StepTorusRTerms
 public import CoreLean.WilsonLoop.Core.StepTorusTerms
+public import CoreLean.WilsonLoop.Core.StepTransfer
 public import CoreLean.WilsonLoop.Core.StepTransportGauge
 public import CoreLean.WilsonLoop.Core.StepTurnRadii
 public import CoreLean.WilsonLoop.Core.StepUncutNums
