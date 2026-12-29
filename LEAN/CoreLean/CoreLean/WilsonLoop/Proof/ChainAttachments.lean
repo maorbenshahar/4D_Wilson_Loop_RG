@@ -662,6 +662,13 @@ theorem chainAttachments : True := by
   have _ := @IsConstructionFamily.membership_free.{0}
   have _ := @IsEvaluationPair.membership_free
   have _ := @IsEvaluationFamily.membership_free.{0}
+  -- lem:lumped-oscillation, the change at fixed fields and the relic bound along a family.
+  have _ := @HasSupportMovedMinimiser.exists_norm_localWilsonPartInner_sub_le
+  have _ := @Label.LeftBehindValues.HasComponentRemainder.hasComponentChange.{0}
+  have _ := @Label.IsSmallOld.HasOuterWeightChange.norm_sub_le
+  have _ := @AdmissibleConstants.eventually_lumpedFamilyBound.{0}
+  have _ := @IsEvaluationFamily.norm_lumped_sub_le.{0, 0}
+  have _ := @IsConstructionFamily.norm_lumped_sub_le.{0, 0}
   trivial
 
 end CoreLean.WilsonLoop

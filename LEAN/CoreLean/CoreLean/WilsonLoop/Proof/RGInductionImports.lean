@@ -262,6 +262,8 @@ public import CoreLean.WilsonLoop.Core.LumpedActionFirstOrder
 public import CoreLean.WilsonLoop.Core.LumpedActionFirstOrderSum
 public import CoreLean.WilsonLoop.Core.LumpedActionReal
 public import CoreLean.WilsonLoop.Core.LumpedActionWeights
+public import CoreLean.WilsonLoop.Core.LumpedOscillationFamily
+public import CoreLean.WilsonLoop.Core.LumpedOscillationWilson
 public import CoreLean.WilsonLoop.Core.MinimiserAverageRows
 public import CoreLean.WilsonLoop.Core.MembershipChain
 public import CoreLean.WilsonLoop.Core.MembershipMovesExcess
