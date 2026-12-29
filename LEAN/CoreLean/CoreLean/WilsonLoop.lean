@@ -1456,6 +1456,7 @@ public import CoreLean.WilsonLoop.Core.LayerWeightedData
 public import CoreLean.WilsonLoop.Core.LeftBehind
 public import CoreLean.WilsonLoop.Core.LeftBehindAssembly
 public import CoreLean.WilsonLoop.Core.LeftBehindPairs
+public import CoreLean.WilsonLoop.Core.LeftBehindPairsPieces
 public import CoreLean.WilsonLoop.Core.LeftBehindPairsRotation
 public import CoreLean.WilsonLoop.Core.LevelAverage
 public import CoreLean.WilsonLoop.Core.LevelAverageColumn

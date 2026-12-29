@@ -11,6 +11,7 @@ public import CoreLean.WilsonLoop.Core.LabelTermSets
 public import CoreLean.WilsonLoop.Core.LeftBehind
 public import CoreLean.WilsonLoop.Core.LeftBehindAssembly
 public import CoreLean.WilsonLoop.Core.LeftBehindPairs
+public import CoreLean.WilsonLoop.Core.LeftBehindPairsPieces
 public import CoreLean.WilsonLoop.Core.LeftBehindPairsRotation
 public import CoreLean.WilsonLoop.Core.PieceChain
 public import CoreLean.WilsonLoop.Core.PieceConnected
@@ -836,6 +837,14 @@ theorem chainAttachments : True := by
   have _ := @IsRotationOff.mono
   have _ := @isRotationOff_one
   have _ := @isThirdBoundaryField_self
+  -- Core cor:left-behind-pairs, the pieces of (K1), (K2) and (K4).
+  have _ := @Label.LeftBehindEntries.IsThirdReading.pieceOf_term.{0, 0, 0}
+  have _ := @Label.LeftBehindEntries.IsThirdReading.pieceOf_term_of_dist.{0, 0, 0}
+  have _ := @Label.LeftBehindEntries.IsThirdReading.atBody.{0, 0, 0}
+  have _ := @TermAction.norm_termAt_relic_sub_le.{0}
+  have _ := @Label.LeftBehindEntries.HasThirdPairs.pieceOf_cubeAction.{0, 0, 0}
+  have _ := @Label.LeftBehindEntries.HasThirdPairs.bodyPieceOf_bodyFunction.{0, 0, 0}
+  have _ := @Label.AreSmallOld.bodyFunction_leftBehindValues.{0, 0}
   trivial
 
 end CoreLean.WilsonLoop
