@@ -3585,6 +3585,7 @@ public import CoreLean.WilsonLoop.Core.ThirdInsideBounds
 public import CoreLean.WilsonLoop.Core.ThirdInsideComplex
 public import CoreLean.WilsonLoop.Core.ThirdInsideData
 public import CoreLean.WilsonLoop.Core.ThirdInsideDataReal
+public import CoreLean.WilsonLoop.Core.ThirdInsideExtension
 public import CoreLean.WilsonLoop.Core.ThirdInsideGlue
 public import CoreLean.WilsonLoop.Core.ThirdInsideGluePlaquettes
 public import CoreLean.WilsonLoop.Core.ThirdInsideHalf

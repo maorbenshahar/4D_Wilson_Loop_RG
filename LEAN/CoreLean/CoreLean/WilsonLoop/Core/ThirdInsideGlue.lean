@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.GluedFieldRegular
+public import CoreLean.WilsonLoop.Core.ThirdCentreContinuation
 public import CoreLean.WilsonLoop.Core.ThirdInsideApply
 public import CoreLean.WilsonLoop.Core.ThirdPairMoved
 public import CoreLean.WilsonLoop.ForMathlib.Logic.Function.PiecewiseFamily
@@ -47,38 +48,6 @@ def ThirdPairData.withInside (D : ThirdPairData N S) (F : ThirdInsideFields G S)
   { D with half := F.half.toConfig, innerGauge := F.innerGauge, realGauge := fun x ↦ F.realGauge x
            surfaceForm := F.surfaceForm, surfaceGauge := fun x ↦ F.surfaceGauge x }
 
-/-- The estimates of `eq:third-inside-bounds` are local. The two extra steps accommodate
-the curl and its divergence and the forward difference at the edge of the unit ball. -/
-theorem InsideBoundAt.congr {V V' : Config N S.size} {H H' : Form1 N S.size}
-    {w w' : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {j : ℕ} {x : Site S.size} {β e : ℝ}
-    (h : InsideBoundAt S V H w j x β e) {Λ : Finset (Site S.size)}
-    (hx : ∀ z, dinf x z ≤ S.L ^ j + 2 → z ∈ Λ) (hV : EqOnBondsIn Λ V V')
-    (hH : EqOnBondsIn Λ H H') (hw : w x = w' x) : InsideBoundAt S V' H' w' j x β e := by
-  have hi (p) (hp : d1 x p ≤ S.L ^ j) :=
-    isInnerSite_of_forall_dinf_le hx ((dinf_le_d1 x p).trans hp)
-  refine ⟨(h.unit.congr_config hi hV).congr_form fun p hp ν ↦
-    ⟨hH _ (hi p hp ν).1, fun μ ↦ hH _ ((hi p hp ν).2 μ)⟩, ?_, hw ▸ h.gauge_le⟩
-  have h₀ := hx x (by simp)
-  have h₁ (μ) := hx _ ((dinf_self_add_unit x μ).trans (by omega))
-  have h₂ (μ : Fin 4) :
-      Ds2 (S.spacing 0 : ℂ) V (D1 (S.spacing 0 : ℂ) V H) μ x =
-        Ds2 (S.spacing 0 : ℂ) V' (D1 (S.spacing 0 : ℂ) V' H') μ x := by
-    have hb : (μ, x) ∈ innerBondsIn Λ := by
-      refine innerBondsIn_mono (fun z hz ↦ ?_)
-        (mk_mem_innerBondsIn_siteNbhd (mem_singleton_self x) μ)
-      obtain ⟨y, hy, hzy⟩ := mem_siteNbhd.1 hz
-      rw [mem_singleton.1 hy, dinf_comm] at hzy
-      exact hx _ (by omega)
-    exact (Ds2_congr _ hV _ hb).trans (SecondEntryForms.Ds2_congr_K _ V'
-      (fun _ _ _ hp ↦ D1_congr_of_eqOnBondsIn _ hV hH hp) hb)
-  have hN : unitNorm V H (S.spacing j) x = unitNorm V' H' (S.spacing j) x := by
-    rw [unitNorm_congr hV h₀ h₁]
-    refine unitNorm_congr_form fun μ y hy ↦
-      hH (μ, y) (mem_bondsIn.2 ⟨hx y (hy.trans (by omega)), ?_⟩)
-    exact hx (y + CoreLean.unit _ μ) ((dinf_triangle _ y _).trans
-      ((add_le_add hy (dinf_self_add_unit _ μ)).trans (by omega)))
-  simpa only [h₂, hN] using h.sum_le
-
 namespace Label
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
@@ -100,8 +69,8 @@ variable (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hY : Cubes.IsUnionO
 include h𝒳 hY
 
 /-- `Y_h` is the union over precisely the components in `Y` (Core, `prop:third-inside`). -/
-theorem mem_thirdBox_iff :
-    x ∈ ℓ.thirdBox P 𝒳 Y ↔ ∃ X : {X // X ∈ 𝒳 ∧ X ⊆ Y}, x ∈ ℓ.oldNbhd X (P.oldOrder n) 3 := by
+theorem mem_thirdBoxRegion_iff :
+    x ∈ ℓ.thirdBoxRegion P 𝒳 Y ↔ ∃ X : {X // X ∈ 𝒳 ∧ X ⊆ Y}, x ∈ ℓ.oldNbhd X (P.oldOrder n) 3 := by
   have sub (Z) (hZ : Z ∈ 𝒳) :=
     (h𝒳 Z hZ).oldNbhd_subset_unionSites le_rfl (h𝒳 Z hZ).oldOrder_lt (k := 3) (by norm_num)
   constructor
@@ -113,23 +82,26 @@ theorem mem_thirdBox_iff :
     exact mem_inter.2 ⟨unionSites_mono Z.2.2 (sub _ Z.2.1 hz), mem_chainNbhd.2 ⟨_, Z.2.1, hz⟩⟩
 
 /-- The inner set of the union is the union of the inner sets in `prop:third-inside`:
-within distance `σ` of a box a point of the union belongs to that box. -/
+within distance `σ` of a box a point of the union belongs to that box.
+The Core names all of `Y_h^-`. By the convention after `def:successive-sequences` we read
+the interior bounds on `Y_h^- ∩ W⁺` (MathePhysics#87). -/
 theorem mem_thirdBoxInner_iff :
     x ∈ ℓ.thirdBoxInner P 𝒳 Y ↔
       ∃ X : {X // X ∈ 𝒳 ∧ X ⊆ Y}, x ∈ ℓ.boxHalfInner P.toOperationParams X := by
   constructor
   · intro hx
     obtain ⟨hx₃, hd⟩ := mem_filter.1 hx
-    obtain ⟨Z, hz⟩ := (h𝒳.mem_thirdBox_iff hY).1 hx₃
-    refine ⟨Z, mem_boxHalfInner.2 ⟨hz, fun z h ↦ ?_⟩⟩
+    obtain ⟨Z, hz⟩ := (h𝒳.mem_thirdBoxRegion_iff hY).1 (mem_inter.1 hx₃).1
+    refine ⟨Z, mem_boxHalfInner.2 ⟨mem_inter.2 ⟨hz, (mem_inter.1 hx₃).2⟩, fun z h ↦ ?_⟩⟩
     by_contra! hlt
-    have hz' : z ∈ ℓ.thirdBox P 𝒳 Y := by_contra fun hn ↦ hlt.not_ge (hd z hn)
+    have hz' : z ∈ ℓ.thirdBoxRegion P 𝒳 Y := by_contra fun hn ↦ hlt.not_ge (hd z hn)
     exact h (h𝒳.mem_oldNbhd_of_dinf_le Z.2.1 (by norm_num) (by norm_num) hz
       (mem_inter.1 hz').2 (by omega))
   · rintro ⟨Z, hz⟩
     obtain ⟨hx₃, hd⟩ := mem_boxHalfInner.1 hz
-    exact mem_filter.2 ⟨(h𝒳.mem_thirdBox_iff hY).2 ⟨Z, hx₃⟩, fun z hn ↦
-      hd z fun h ↦ hn ((h𝒳.mem_thirdBox_iff hY).2 ⟨Z, h⟩)⟩
+    exact mem_filter.2 ⟨mem_inter.2 ⟨(h𝒳.mem_thirdBoxRegion_iff hY).2
+      ⟨Z, (mem_inter.1 hx₃).1⟩, (mem_inter.1 hx₃).2⟩, fun z hn ↦
+      hd z fun h ↦ hn ((h𝒳.mem_thirdBoxRegion_iff hY).2 ⟨Z, h⟩)⟩
 
 /-- The surface strip `K₂` is the union of the strips in `prop:third-inside`. A point of
 another component cannot supply the near point of the complement. -/
@@ -155,7 +127,7 @@ theorem mem_thirdSurface_iff :
       have := (h𝒳 _ Z.2.1).chainWidth_lt_dinf hp h
       rw [dinf_comm] at this
       omega
-    exact ⟨(mem_inter.1 ((h𝒳.mem_thirdBox_iff hY).2 ⟨Z, hxZ⟩)).1,
+    exact ⟨(mem_inter.1 ((h𝒳.mem_thirdBoxRegion_iff hY).2 ⟨Z, hxZ⟩)).1,
       ⟨p, mem_chainNbhd.2 ⟨_, Z.2.1, hp⟩, hxp⟩, z, fun h ↦ hz
         (h𝒳.mem_oldNbhd_of_dinf_le Z.2.1 (by norm_num) (by norm_num) hxZ h (by omega)), hxz⟩
 
@@ -206,10 +178,10 @@ include hY
 
 /-- The two ends of a bond of the union in `eq:third-inside` belong to one box. -/
 theorem exists_mem_bondsIn_oldNbhd {b : Fin 4 × Site C.size}
-    (hb : b ∈ bondsIn (ℓ.thirdBox P 𝒳 Y)) :
+    (hb : b ∈ bondsIn (ℓ.thirdBoxRegion P 𝒳 Y)) :
     ∃ X : {X // X ∈ 𝒳 ∧ X ⊆ Y}, b ∈ bondsIn (ℓ.oldNbhd X (P.oldOrder n) 3) := by
   obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
-  obtain ⟨Z, hz⟩ := (h𝒳.mem_thirdBox_iff hY).1 h₁
+  obtain ⟨Z, hz⟩ := (h𝒳.mem_thirdBoxRegion_iff hY).1 h₁
   exact ⟨Z, mem_bondsIn.2 ⟨hz, h𝒳.mem_oldNbhd_of_dinf_le Z.2.1 (by norm_num) (by norm_num) hz
     (mem_inter.1 h₂).2 ((dinf_self_add_unit _ _).trans
       (C.L_pos.trans_le (L_le_chainWidth _ _ _)))⟩⟩
@@ -225,11 +197,11 @@ theorem analyticOnNhd_glueThirdInside {E : Type*} [NormedAddCommGroup E] [Normed
   have key (z : Site C.size) : (∀ μ, AnalyticOnNhd ℂ
       (fun b ↦ (ℓ.thirdInsideAt P 𝒳 Y (f b) z).innerForm μ z) s) ∧
       AnalyticOnNhd ℂ (fun b ↦ ((ℓ.thirdInsideAt P 𝒳 Y (f b) z).innerGauge z : Mat)) s := by
-    by_cases hz : z ∈ ℓ.thirdBox P 𝒳 Y
-    · obtain ⟨Z, h⟩ := (h𝒳.mem_thirdBox_iff hY).1 hz
+    by_cases hz : z ∈ ℓ.thirdBoxRegion P 𝒳 Y
+    · obtain ⟨Z, h⟩ := (h𝒳.mem_thirdBoxRegion_iff hY).1 hz
       simp only [h𝒳.thirdInsideAt_eq _ (X := Z) h]
       exact ⟨fun μ b hb ↦ analyticAt_pi_iff.1 (analyticAt_pi_iff.1 (hf Z b hb) μ) z, hw Z z⟩
-    · have hn := not_exists.1 (mt (h𝒳.mem_thirdBox_iff hY).2 hz)
+    · have hn := not_exists.1 (mt (h𝒳.mem_thirdBoxRegion_iff hY).2 hz)
       simp only [thirdInsideAt, Function.piecewiseFamily_of_forall_not hn]
       exact ⟨fun _ ↦ analyticOnNhd_const, analyticOnNhd_const⟩
   exact ⟨fun b hb ↦ analyticAt_pi_iff.2 fun μ ↦ analyticAt_pi_iff.2 fun z ↦
@@ -260,7 +232,7 @@ theorem glueThirdInside_bounds (hx : x ∈ ℓ.thirdBoxInner P 𝒳 Y) :
   have hpos := pow_pos C.L_pos (C.eM + P.oldOrder n)
   have hsub (y) (hy : dinf x y ≤ C.L ^ ℓ.toDomainSeq.toDomSeq.sc x + 2) :=
     mem_oldNbhd_three_of_dinf_le hL hz (z := y) (by rw [dinf_comm]; omega)
-  have h := h𝒳.thirdInsideAt_eq F (X := Z) (mem_boxHalfInner.1 hz).1
+  have h := h𝒳.thirdInsideAt_eq F (X := Z) (mem_inter.1 (mem_boxHalfInner.1 hz).1).1
   refine ⟨((hF Z).inner_le x hz).congr hsub (.refl _ _) ?_ ?_,
     ((hF Z).real_le x hz).congr hsub (h𝒳.glueThirdInside_half F Z) ?_ ?_⟩
   all_goals first
@@ -298,12 +270,12 @@ theorem glueThirdInside_mem (μ : Fin 4) (z : Site C.size) :
     (ℓ.glueThirdInside P 𝒳 Y F).realForm μ z ∈ G.lie ∧
     (ℓ.glueThirdInside P 𝒳 Y F).surfaceForm μ z ∈ G.lie ∧
     (ℓ.glueThirdInside P 𝒳 Y F).innerGauge z ∈ G.complexified := by
-  by_cases hz : z ∈ ℓ.thirdBox P 𝒳 Y
-  · obtain ⟨Z, h⟩ := (h𝒳.mem_thirdBox_iff hY).1 hz
+  by_cases hz : z ∈ ℓ.thirdBoxRegion P 𝒳 Y
+  · obtain ⟨Z, h⟩ := (h𝒳.mem_thirdBoxRegion_iff hY).1 hz
     simp only [glueThirdInside, h𝒳.thirdInsideAt_eq F (X := Z) h]
     exact ⟨(hF Z).inner.mem_lieC _ _, (hF Z).real_mem _ _, (hF Z).surface_mem _ _,
       (hF Z).inner.gauge_mem_complexified _⟩
-  · have hn := not_exists.1 (mt (h𝒳.mem_thirdBox_iff hY).2 hz)
+  · have hn := not_exists.1 (mt (h𝒳.mem_thirdBoxRegion_iff hY).2 hz)
     simp only [glueThirdInside, thirdInsideAt, Function.piecewiseFamily_of_forall_not hn]
     exact ⟨GaugeGroup.lie_subset_lieC G.zero_mem_lie, G.zero_mem_lie, G.zero_mem_lie, one_mem _⟩
 
@@ -315,9 +287,10 @@ theorem glueThirdInside_real_eq :
         (ℓ.glueThirdInside P 𝒳 Y F).half.toConfig).gauge
           fun z ↦ (ℓ.glueThirdInside P 𝒳 Y F).realGauge z) := by
   intro b hb
-  obtain ⟨Z, hz⟩ := h𝒳.exists_mem_bondsIn_oldNbhd hY hb
+  obtain ⟨Z, hz⟩ := h𝒳.exists_mem_bondsIn_oldNbhd hY (bondsIn_mono inter_subset_left hb)
   obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hz
-  rw [(hF Z).real_eq b hz]
+  have hp := mem_bondsIn.1 (bondsIn_mono inter_subset_right hb)
+  rw [(hF Z).real_eq b (mem_bondsIn.2 ⟨mem_inter.2 ⟨h₁, hp.1⟩, mem_inter.2 ⟨h₂, hp.2⟩⟩)]
   simp only [Config.gauge, expMul, glueThirdInside, GField.toConfig,
     h𝒳.thirdInsideAt_eq F (X := Z) h₁, h𝒳.thirdInsideAt_eq F (X := Z) h₂]
 
@@ -328,11 +301,20 @@ omit hF in
 
 The Core names all of `Y_h^-`. By the convention after `def:successive-sequences` we read
 the interior bounds on `Y_h^- ∩ W⁺` (MathePhysics#87). -/
-theorem isThirdPairInside_glue (D : ThirdPairData N C.toScales)
-    (hF : ∀ X, ℓ.IsThirdInside P X.val cr D.third (F X) β e d)
+theorem isThirdPairInside_glue [NeZero N] [CompactSpace G.carrier]
+    (D : ThirdPairData N C.toScales)
+    {𝔫 : StageNumbers C G} {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
+    {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
+    {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
+    {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers}
+    {c₉ B₈ ε εs : ℝ} {U : GField G C.size} {Z : ℓ.ChainCentre G}
+    (hZ : h𝒳.IsThirdCentreAt hL 𝔫 R ((C.pi n ℓ.ord_le).unionSites Y) 𝒵 f K Kd c₉ B₈ ε εs U Z)
+    (hF : ∀ X, ℓ.IsThirdInside P X.val Z.field₁.toConfig D.third (F X) β e d)
+    (hhalf : ∀ X, (F X).half = (ℓ.boxHalfMinimiser P X 𝔫 (f X).old).extend (f X).old.background)
     (hd : chainWidth C n P.toOperationParams / 4 ≤ d)
     (hd' : 2 * d ≤ chainWidth C n P.toOperationParams) :
-    ℓ.IsThirdPairInside P 𝒳 Y G β e cr (ℓ.glueThirdInside P 𝒳 Y F).innerForm
+    ℓ.IsThirdPairInside P 𝒳 Y G β e Z.field₁.toConfig
+      (ℓ.glueThirdInside P 𝒳 Y F).innerForm
       (ℓ.glueThirdInside P 𝒳 Y F).realForm (D.withInside (ℓ.glueThirdInside P 𝒳 Y F)) := by
   have hmem := h𝒳.glueThirdInside_mem hY hF
   have hb := fun x hx ↦ h𝒳.glueThirdInside_bounds hY (x := x) hF hL hx
@@ -346,6 +328,9 @@ theorem isThirdPairInside_glue (D : ThirdPairData N C.toScales)
     third_eq := ?_
     real_eq := h𝒳.glueThirdInside_real_eq hY hF
     half_eq := ?_
+    off_support := ?_
+    forms_zero := ?_
+    gauges_one := ?_
     inner_mem := fun b _ ↦ (hmem b.1 b.2).1
     real_mem := fun μ z ↦ (hmem μ z).2.1
     surface_mem := fun μ z ↦ (hmem μ z).2.2.1
@@ -362,14 +347,18 @@ theorem isThirdPairInside_glue (D : ThirdPairData N C.toScales)
     realGauge_le := fun z hz ↦ (hb z hz).2.gauge_le
     surfaceGauge_le := fun z hz ↦ (hs z hz).gauge_le }
   · intro b h
-    obtain ⟨Z, hz⟩ := h𝒳.exists_mem_bondsIn_oldNbhd hY h
+    obtain ⟨Z, hz⟩ := h𝒳.exists_mem_bondsIn_oldNbhd hY (bondsIn_mono inter_subset_left h)
     obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hz
-    simp only [ThirdPairData.withInside, (hF Z).inner.eq_gauge_moveC b hz,
+    have hp := mem_bondsIn.1 (bondsIn_mono inter_subset_right h)
+    have hbs : b ∈ bondsIn (ℓ.boxHalfSites P Z) :=
+      mem_bondsIn.2 ⟨mem_inter.2 ⟨h₁, hp.1⟩, mem_inter.2 ⟨h₂, hp.2⟩⟩
+    simp only [ThirdPairData.withInside, (hF Z).inner.eq_gauge_moveC b hbs,
       RetainedSmallField.SignedPerm.expMul_eq_moveC, Config.gauge, AverageHolo.moveC,
       Pi.smul_apply, glueThirdInside, h𝒳.thirdInsideAt_eq F (X := Z) h₁,
       h𝒳.thirdInsideAt_eq F (X := Z) h₂]
   · intro b h
-    obtain ⟨Z, hz⟩ := h𝒳.exists_mem_bondsIn_oldNbhd hY (bondsIn_mono sdiff_subset h)
+    obtain ⟨Z, hz⟩ := h𝒳.exists_mem_bondsIn_oldNbhd hY
+      (bondsIn_mono (sdiff_subset.trans inter_subset_left) h)
     obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hz
     have hsub : ℓ.oldNbhd Z (P.oldOrder n) 1 ⊆ ℓ.chainNbhd P.toOperationParams 𝒳 1 :=
       fun z hu ↦ mem_chainNbhd.2 ⟨_, Z.2.1, hu⟩
@@ -379,9 +368,34 @@ theorem isThirdPairInside_glue (D : ThirdPairData N C.toScales)
     refine ((h𝒳.glueThirdInside_half F Z b hz).symm.trans heq).trans ?_
     simp only [ThirdPairData.withInside, Config.gauge, expMul, glueThirdInside,
       h𝒳.thirdInsideAt_eq F (X := Z) h₁, h𝒳.thirdInsideAt_eq F (X := Z) h₂]
+  · intro b hb hp
+    obtain ⟨X, hx⟩ := h𝒳.exists_mem_bondsIn_oldNbhd hY hb
+    obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hx
+    obtain ⟨h₁', h₂'⟩ := notMem_Ω_one_of_notMem_bondsIn_supportPlus hp
+    refine ⟨(hF X).layer_zero b (mem_bondsIn.2
+      ⟨mem_sdiff.2 ⟨h₁, h₁'⟩, mem_sdiff.2 ⟨h₂, h₂'⟩⟩), ?_⟩
+    refine Eq.trans ?_ (h𝒳.glueThirdInside_half F X b hx)
+    rw [hhalf X]
+    have hmem : X.val ∈ ℓ.componentsIn 𝒳 ((C.pi n ℓ.ord_le).unionSites Y) :=
+      mem_componentsIn.2 ⟨X.2.1, unionSites_mono X.2.2⟩
+    have hbx := bondsIn_mono (h𝒳 _ X.2.1).oldNbhd_oldOrder_three_subset_unionSites hx
+    exact congrArg Subtype.val ((hZ.field₁_eq_old hmem hbx hp).trans
+      (SupportField.extend_of_notMem _ _ (fun h ↦ hp (bondsIn_mono inter_subset_right h))).symm)
+  · intro b hb
+    obtain ⟨X, hx⟩ := h𝒳.exists_mem_bondsIn_oldNbhd hY (bondsIn_mono sdiff_subset hb)
+    obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hx
+    have h₀ : b ∈ bondsIn (ℓ.oldNbhd X (P.oldOrder n) 3 \ ℓ.Ω 1) :=
+      mem_bondsIn.2 ⟨mem_sdiff.2 ⟨h₁, (mem_sdiff.1 (mem_bondsIn.1 hb).1).2⟩,
+        mem_sdiff.2 ⟨h₂, (mem_sdiff.1 (mem_bondsIn.1 hb).2).2⟩⟩
+    simp only [glueThirdInside, h𝒳.thirdInsideAt_eq F (X := X) h₁]
+    exact ⟨(hF X).inner_zero b h₀, (hF X).real_zero b h₀⟩
+  · intro x hx
+    obtain ⟨X, h⟩ := (h𝒳.mem_thirdBoxRegion_iff hY).1 (mem_sdiff.1 hx).1
+    simp only [ThirdPairData.withInside, glueThirdInside, h𝒳.thirdInsideAt_eq F (X := X) h]
+    obtain ⟨h₁, h₂⟩ := (hF X).gauges_one x (mem_sdiff.1 hx).2
+    exact ⟨h₁, congrArg Subtype.val h₂⟩
 
 end AreSmallOld
-
 end Label
 
 end CoreLean.WilsonLoop
