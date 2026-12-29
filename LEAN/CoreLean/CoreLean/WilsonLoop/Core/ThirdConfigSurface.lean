@@ -110,7 +110,8 @@ theorem AreSmallOld.isInnerSite_third_annulus (h𝒳 : ℓ.AreSmallOld P.toOpera
     by_contra hn
     have := h𝒳.chainWidth_lt_dinf_add hxS hn
     omega
-  exact mem_sdiff.2 ⟨hbox, (mem_chainCollar.1 hc).2⟩
+  have hn := (mem_chainCollar.1 hc).2
+  exact mem_sdiff.2 ⟨mem_inter.2 ⟨hbox, h𝒳.mem_supportPlus_of_mem_thirdBoxRegion hbox hn⟩, hn⟩
 
 namespace IsThirdPairInside
 

@@ -233,9 +233,11 @@ theorem AreSmallOld.mem_thirdBoxInner_sdiff (h𝒳 : ℓ.AreSmallOld P.toOperati
   obtain ⟨⟨w, hw, hxw⟩, y, hy, hxy⟩ := mem_chainStrip.1 hxW
   have hx' : x ∈ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2)
       (chainWidth C n P.toOperationParams / 4) := mem_siteNbhd.2 ⟨w, hw, hxw⟩
-  refine mem_sdiff.2 ⟨h𝒳.mem_thirdBoxInner hY
-    (mem_inter.1 (h𝒳.mem_thirdBox_of_dinf_le hY hxY hx' (by omega))).1
-    (mem_siteNbhd_of_dinf_le hx' hz le_rfl) (by omega), fun h ↦ ?_⟩
+  suffices hn : z ∉ ℓ.chainNbhd P.toOperationParams 𝒳 1 from
+    mem_sdiff.2 ⟨h𝒳.mem_thirdBoxInner hY
+      (mem_inter.1 (h𝒳.mem_thirdBox_of_dinf_le hY hxY hx' (by omega))).1
+      (mem_siteNbhd_of_dinf_le hx' hz le_rfl) (fun h ↦ (hn h).elim) (by omega), hn⟩
+  intro h
   have h₁ := h𝒳.chainWidth_lt_dinf h hy
   have h₂ := dinf_triangle z x y
   rw [dinf_comm z x] at h₂
@@ -529,7 +531,7 @@ theorem norm_Ad_gauge_le [NeZero N] (hI : ℓ.IsThirdPairInside P 𝒳 Y G β e 
     exact (MultiscaleAverages.norm_Ad_le_four_mul hw8 Z).2
   by_cases hx₅ : x ∈ siteNbhd D.hole (5 * C.L ^ eMc * C.L ^ P.oldOrder n)
   · rw [hD.gauge_eq_coreGauge (mem_inter.2
-      ⟨(mem_inter.1 (thirdBoxInner_subset_thirdBox hx)).1, by rwa [← hD.hole_eq]⟩)]
+      ⟨(mem_inter.1 (mem_inter.1 (thirdBoxInner_subset_thirdBox hx)).1).1, by rwa [← hD.hole_eq]⟩)]
     exact (hinner (ThirdPairData.coreGauge_mem hI.surfaceGauge_mem x) Z).trans
       (by linarith [norm_nonneg Z])
   have hϖ' := hϖ hx₅

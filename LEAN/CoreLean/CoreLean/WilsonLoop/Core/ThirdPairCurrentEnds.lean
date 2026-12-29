@@ -177,7 +177,8 @@ theorem pow_mul_norm_current_gaugeField_le_of_end (he₀ : 0 ≤ e)
       (C.L ^ eMc * C.L ^ P.oldOrder n) := mem_siteNbhd_of_dinf_le (k := 0)
     (subset_siteNbhd _ _ (h𝒳.mem_chainNbhd_of_add_unit hY hL h14 heMc hxK hy)) step (by omega)
   rw [(current_eq_Ad_coreGauge hI hD h𝒳 hY hL h14 heMc hG
-      (mem_inter.1 (thirdBoxInner_subset_thirdBox (mem_sdiff.1 hbox).1)).1 hnear μ).2,
+      (mem_inter.1 (mem_inter.1 (thirdBoxInner_subset_thirdBox (mem_sdiff.1 hbox).1)).1).1
+      hnear μ).2,
     G.opNorm_Ad (inv_mem (ThirdPairData.coreGauge_mem hI.surfaceGauge_mem x))]
   refine (hI.pow_mul_norm_current_half_le_of_end h𝒳 hY hL h14 heMc hG hGc he (Or.inr hy) h₂).trans
       ?_
@@ -214,7 +215,8 @@ theorem gauge_mem_complexified (he₁ : e₁ ≤ 1 / 60000)
   have hinner {g : GLN} (hg : g ∈ G.carrier) : D.innerGauge z * D.realGauge z * g ∈ G.complexified
     := mul_mem (mul_mem (hI.innerGauge_mem z hzb) (hGc (hI.realGauge_mem z))) (hGc hg)
   by_cases h₅ : z ∈ siteNbhd D.hole (5 * C.L ^ eMc * C.L ^ P.oldOrder n)
-  · rw [hD.gauge_eq_coreGauge (mem_inter.2 ⟨(mem_inter.1 hzb).1, by rwa [← hD.hole_eq]⟩)]
+  · rw [hD.gauge_eq_coreGauge (mem_inter.2
+      ⟨(mem_inter.1 (mem_inter.1 hzb).1).1, by rwa [← hD.hole_eq]⟩)]
     exact inv_mem (hinner (ThirdPairData.coreGauge_mem hI.surfaceGauge_mem z))
   have hzK := hz'.resolve_left h₅
   have hz₀ : z ∉ D.hole := fun h ↦ h₅ (subset_siteNbhd _ _ h)

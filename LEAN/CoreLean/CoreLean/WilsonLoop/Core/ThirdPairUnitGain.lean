@@ -167,7 +167,7 @@ theorem sc_label_eq_oldOrder (hx : x ∈ ℓ.thirdSurface P 𝒳 Y) :
     ℓ.toDomainSeq.toDomSeq.sc x = P.oldOrder n := by
   have hb := thirdBoxInner_subset_thirdBox (thirdSurface_subset_thirdBoxInner h𝒳 hY hx)
   refine le_antisymm (h𝒳.sc_label_le_oldOrder hb) ?_
-  have h := h𝒳.chainCollar_subset_chainOldΩ (mem_chainCollar.2 ⟨(mem_inter.1 hb).2,
+  have h := h𝒳.chainCollar_subset_chainOldΩ (mem_chainCollar.2 ⟨(mem_inter.1 (mem_inter.1 hb).1).2,
     disjoint_left.1 h𝒳.disjoint_thirdSurface_chainNbhd_one hx⟩)
   rwa [chainOldΩ_of_le_oldOrder le_rfl, ← le_sc_iff] at h
 
@@ -183,10 +183,11 @@ theorem unitGainOn_le_mul_div (hS : S ⊆ (C.pi n ℓ.ord_le).unionSites Y) (hb 
     ℓ.unitGainOn P 𝒳 Y S a' ≤ (C.L : ℝ) ^ 2 * (b / C.spacing (P.oldOrder n)) := by
   have hh := C.spacing_pos (P.oldOrder n)
   refine unitGainOn_le (by positivity) fun x hx hx' ↦ ?_
-  have hbox : x ∈ ℓ.thirdBox P 𝒳 Y := (mem_union.1 hx').elim
+  have hbox : x ∈ ℓ.thirdBoxRegion P 𝒳 Y := (mem_union.1 hx').elim
     (fun h ↦ h𝒳.mem_thirdBox_of_dinf_le hY (hS hx) (k := 0) (subset_siteNbhd _ _ h) (by simp))
-    fun h ↦ thirdBoxInner_subset_thirdBox (thirdSurface_subset_thirdBoxInner h𝒳 hY h)
-  refine (unitGain_le_mul_div (h𝒳.sc_label_le_oldOrder hbox) (ha x hx)).trans ?_
+    fun h ↦ (mem_inter.1 (thirdBoxInner_subset_thirdBox (thirdSurface_subset_thirdBoxInner
+      h𝒳 hY h))).1
+  refine (unitGain_le_mul_div (h𝒳.sc_label_le_oldOrder_of_mem_region hbox) (ha x hx)).trans ?_
   have := h x hx
   gcongr
 
