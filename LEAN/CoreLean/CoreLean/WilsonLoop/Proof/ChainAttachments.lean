@@ -529,6 +529,19 @@ theorem chainAttachments : True := by
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_lastTestBackground
   have _ := @Label.AreSmallOld.isLastTestBackground_glue
   have _ := @Label.AreSmallOld.isLastTestBackground_at_centre
+  -- prop:membership-moves(ii),(iii). The factor field and the first two links
+  -- give source bounds for the uniform estimate and the excess outside 𝒲₂.
+  have _ := @EvaluationRadii.IsValidForFactorField.hasMoveProfile
+  have _ := @Label.AreSmallOld.moveSource_le_of_factors.{0}
+  have _ := @Label.AreSmallOld.exponentSource_first_le
+  have _ := @Label.AreSmallOld.IsSecondSource.hasInnerBound
+  have _ := @Label.AreSmallOld.HasMoveSources.chainSource_le_moveSmallness
+  have _ := @Label.AreSmallOld.HasMoveSources.excess_hypothesis
+  -- cor:through-layers. The original base at every operation, (E2) for the
+  -- identity, and the background of an earlier operation in the new units.
+  have _ := @MinimiserConstants.IsLayerConstants.through_layers.{0}
+  have _ := @HasLayerGauges.one
+  have _ := @MinimiserConstants.IsMinimalOrbit.through_layers_old
   trivial
 
 end CoreLean.WilsonLoop
