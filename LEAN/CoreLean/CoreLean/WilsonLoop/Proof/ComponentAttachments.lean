@@ -907,6 +907,8 @@ theorem componentAttachments : True := by
   -- bonds, with the bounds of eq:third-inside-bounds.
   have _ := @ComparisonConstants.ComparesAt.exists_isComparisonMove_and_restrict_eq
   have _ := @IsComparisonMove.isMoveBoundAt
+  -- the third identity: the configuration of the last test next to the surface of the hole.
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_boxHalfMinimiser_eq_move_one
   trivial
 
 end CoreLean.WilsonLoop

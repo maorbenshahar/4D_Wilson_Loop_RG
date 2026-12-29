@@ -37,6 +37,9 @@ finer.  This is the argument by which the Core proves `eq:cut-trivial`, in the p
 * `ComparisonConstants.eventually_layerCondition`: the conditions hold for every large `M_c`.
 * `eq_zero_of_spacingMove_one_apply_eq_one`: a small move of the trivial field which is trivial at a
   bond vanishes there.
+* `MinimiserConstants.IsMinimalOrbit.exists_isComparisonSetting_of_data_eq_one`: the axial
+  representative of `U` and the trivial field are settings of `prop:comparison` on the localised
+  sequence, with close averages.
 * `MinimiserConstants.IsMinimalOrbit.exists_hasTrivialDataBound`: the numbers `C_s`, `a₁` exist.
 
 ## Implementation notes
@@ -390,6 +393,108 @@ def HasTrivialDataBound (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (h
         comparisonFieldSize (1 : GField G S.size) H (S.spacing n) x ≤
           (S.L : ℝ) ^ 8 * Q.Cc S.L * (4 * Cs * K.B₃ * a)
 
+/-- **The comparison of a minimiser with the trivial field, where its data are trivial** (Core, the
+proof of `prop:chain-regular`, "The configuration `U_{1,2}` next to the surface", and that of
+`prop:third-inside`, "The third identity"): where `thm:minimiser` holds at the numbers `K`, there
+are numbers `C_s ≥ 1` and `0 < a₁ ≤ a^v_1`, with `C_s B₃ a₁ ≤ r_G` and `½π C_s B₃ a₁ ≤ ρ`, which do
+not depend on the block size `M_c`, with the following property.
+
+Let `U₀` be the minimiser in the axial gauge of a sequence `D` on a support `W`, for data `V`
+regular with a constant `0 ≤ a ≤ a₁`, and let `Y` be as in `HasTrivialDataBound`, with `V = 1` on
+the bonds of the layers of `D` in `Y ∩ W`.  Then `U₀` and the trivial field are settings of
+`prop:comparison` with the sequence localised to `Y`, on the support `Y ∩ W`, as the second
+sequence; on the bonds of its layers in `Y ∩ W` the averages of `U₀` are within `C_s B₃ a` of `1`,
+and they are `1` except on bonds with both ends within `(4 M_c + 1) a_n` of the complement of `Y`
+(`exists_bondDeviation_averages_localisedSeq_le`). -/
+theorem IsMinimalOrbit.exists_isComparisonSetting_of_data_eq_one {K : MinimiserConstants G r L}
+    (hK : K.IsMinimalOrbit hr hG) (Q : ComparisonConstants)
+    (hac : Q.a₀ ≤ regAvgSmallConst G r L) :
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ a₁ : ℝ, 0 < a₁ ∧ a₁ ≤ K.a₁v ∧ Cs * (K.B₃ * a₁) ≤ r ∧
+      Real.pi / 2 * (Cs * (K.B₃ * a₁)) ≤ Q.ρ ∧
+      ∀ ⦃S : Scales⦄ (t : RetainedGauge.TransportRule) ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R]
+        (D : DomainSeq S e he R), K.Fits D → ∀ ⦃heM₁ : K.eM₁ ≤ S.mT + S.k⦄
+        (W : D.Support K.eM₁ heM₁ K.R₂) ⦃V : Data G S⦄ ⦃a : ℝ⦄, 0 ≤ a → a ≤ a₁ →
+        IsRegularData hr D W.sites V a →
+        ∀ ⦃eMc M₁ : ℕ⦄ (heMc : eMc ≤ S.mT) (heMc_le : eMc ≤ e) (hR : 27 ≤ R) ⦃n : ℕ⦄ (hn : n ≤ S.k)
+          ⦃Y : Finset (Site S.size)⦄ ⦃hg : eMc + 1 ≤ S.mT + S.k⦄, 11 ≤ S.L → 0 < M₁ →
+          M₁ ≤ S.L ^ eMc → K.eM₁ ≤ eMc → K.R₂ * S.L ^ K.eM₁ ≤ S.L ^ eMc →
+          (S.grid (eMc + 1) hg).IsUnion Y → (S.cells n hn).IsUnion Y →
+          Disjoint Y (D.Ω (n + 1)) →
+          (∀ x ∈ Y, x ∈ siteNbhd Yᶜ ((4 * S.L ^ eMc + 1) * S.L ^ n) → x ∈ D.Ω n) →
+          (∀ j (hj : j ≤ S.k), ∀ b ∈ D.layerBonds j hj, b ∈ S.bondsWithin j hj (Y ∩ W.sites) →
+            V j b.1 b.2 = 1) →
+        IsComparisonSetting hG hr D W.sites (D.localisedSeq eMc M₁ Y heMc heMc_le hR n hn)
+            (Y ∩ W.sites) V (axialMinimiser hr D W.sites hG (TransportRule.ofRetained S hr hG t)
+              K.a₀v K.a₁v V) Q (2 * ((S.L : ℝ) ^ 2 * (K.B₃ * a))) ∧
+          IsComparisonSetting hG hr (D.localisedSeq eMc M₁ Y heMc heMc_le hR n hn) (Y ∩ W.sites)
+            (D.localisedSeq eMc M₁ Y heMc heMc_le hR n hn) (Y ∩ W.sites) 1 1 Q
+            (2 * ((S.L : ℝ) ^ 2 * (K.B₃ * 0))) ∧
+          ∀ j (hj : j ≤ S.k),
+            ∀ b ∈ (D.localisedSeq eMc M₁ Y heMc heMc_le hR n hn).layerBonds j hj,
+              b ∈ S.bondsWithin j hj (Y ∩ W.sites) →
+              bondDeviation (Data.averages hr ((axialMinimiser hr D W.sites hG
+                  (TransportRule.ofRetained S hr hG t) K.a₀v K.a₁v V).extend 1) j) 1 b ≤
+                ENNReal.ofReal (Cs * (K.B₃ * a)) ∧
+              (Data.averages hr ((axialMinimiser hr D W.sites hG
+                  (TransportRule.ofRetained S hr hG t) K.a₀v K.a₁v V).extend 1) j b.1 b.2 ≠ 1 →
+                b ∈ S.bondsWithin j hj (siteNbhd Yᶜ ((4 * S.L ^ eMc + 1) * S.L ^ n))) := by
+  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_bondDeviation_averages_localisedSeq_le hr hG
+  have hB₃ := K.B₃_nonneg
+  -- the smallness of `a`
+  obtain ⟨a₁, ha₁, hsmall⟩ : ∃ a₁ : ℝ, 0 < a₁ ∧ ∀ a, 0 ≤ a → a ≤ a₁ →
+      a ≤ K.a₁v ∧ K.B₃ * a ≤ cs ∧ K.B₃ * a ≤ Q.a₀ ∧
+        (L : ℝ) ^ 2 * (K.B₃ * a) ≤ regAvgSmallConst G r L ∧
+        2 * ((L : ℝ) ^ 2 * (K.B₃ * a)) ≤ Q.εMax ∧ Cs * (K.B₃ * a) ≤ r ∧
+        Real.pi / 2 * (Cs * (K.B₃ * a)) ≤ Q.ρ := by
+    have key : ∀ k c : ℝ, 0 < c → ∀ᶠ a in 𝓝 (0 : ℝ), k * a ≤ c := fun k c hc ↦
+      ((continuous_const_mul k).tendsto' 0 0 (mul_zero k)).eventually (eventually_le_nhds hc)
+    obtain ⟨δ, hδ, h⟩ := Metric.eventually_nhds_iff.1 <|
+      (key 1 _ K.a₁v_pos).and <| (key K.B₃ _ hcs).and <| (key K.B₃ _ Q.a₀_pos).and <|
+        (key (L ^ 2 * K.B₃) _ (Q.a₀_pos.trans_le hac)).and <|
+        (key (2 * (L ^ 2 * K.B₃)) _ Q.εMax_pos).and <| (key (Cs * K.B₃) _ hr.pos).and <|
+        key (Real.pi / 2 * (Cs * K.B₃)) _ Q.ρ_pos
+    refine ⟨δ / 2, half_pos hδ, fun a ha₀ ha ↦ ?_⟩
+    have := h (y := a) (by rw [Real.dist_eq, sub_zero, abs_of_nonneg ha₀]; linarith)
+    simpa only [one_mul, mul_assoc] using this
+  obtain ⟨h₁', -, -, -, -, h₆', h₇'⟩ := hsmall a₁ ha₁.le le_rfl
+  refine ⟨Cs, hCs, a₁, ha₁, h₁', h₆', h₇',
+    fun S t e he R _ D hD heM₁ W V a ha₀ ha hV eMc M₁ heMc heMc_le hR n hn
+      Y hg hL hM₁pos hM₁ he₁ hR₂ hYg hYu hYn hYnear hVY ↦ ?_⟩
+  obtain rfl : S.L = L := hD.L_eq
+  obtain ⟨h₁, h₂, h₃, h₄, h₅, -, -⟩ := hsmall a ha₀ ha
+  have hα : 0 ≤ K.B₃ * a := mul_nonneg hB₃ ha₀
+  -- the localised sequence, with its support `Y ∩ W`
+  set D' := D.localisedSeq eMc M₁ Y heMc heMc_le hR n hn with hD'def
+  let W' : D'.Support K.eM₁ heM₁ K.R₂ :=
+    W.localisedInter hYg (he₁.trans (Nat.le_succ _)) hM₁pos hR₂
+  have hD' : K.Fits D' := ⟨rfl, he₁, hR₂.trans (Nat.le_mul_of_pos_left _ (by norm_num)),
+    hD.ten_mul_lt⟩
+  have hblocks : D'.ContainsLayerBlocks (Y ∩ W.sites) :=
+    (W'.hasCollar hD'.two_le_R₂_mul).containsLayerBlocks hD'.two_mul_L_le
+  have hDmin := hK.minimiserHyp hD W
+  have hD'min := hK.minimiserHyp hD' W'
+  let 𝔱 := TransportRule.ofRetained S hr hG t
+  refine ⟨hK.isComparisonSetting_axialMinimiser hD hD' W W' (DomainSeq.localisedSeq_Ω_subset)
+      inter_subset_right 𝔱 ha₀ h₁ h₃ h₄ h₅ hV, ?_, fun j hj b hb hbYW ↦ ?_⟩
+  · have := hK.isComparisonSetting_axialMinimiser hD' hD' W' W' (fun _ ↦ subset_rfl) subset_rfl 𝔱
+      le_rfl K.a₁v_pos.le (by rw [mul_zero]; exact Q.a₀_pos.le)
+      (by rw [mul_zero, mul_zero]; exact Q.a₀_pos.le.trans hac)
+      (by rw [mul_zero, mul_zero, mul_zero]; exact Q.εMax_pos.le) (isRegularData_one hr D' _)
+    rwa [axialMinimiser_one (W := W'.sites) hD'.two_mul_L_le hblocks hD'min.containsΩOneBonds
+      hD'min.minimalOrbit K.a₀v_pos.le K.a₁v_pos.le
+      (TransportRule.ofRetained_transportsOne hr hG t)] at this
+  -- the averages of the representative
+  · have hbW := Scales.mem_bondsWithin.1 hbYW
+    have hext := (hblocks.averages_extend_eqOnLayers hr inter_subset_right
+      (axialMinimiser hr D W.sites hG 𝔱 K.a₀v K.a₁v V) 1 V.background).layer j hj b hb hbW.1 hbW.2
+    have havg := H t D hDmin.containsΩOneBonds.Ω_one_subset hα h₂ _
+      ⟨hDmin.axialMinimiser_mem_regularFields 𝔱 ha₀ h₁ hV,
+        (hDmin.isMinimal_axialMinimiser 𝔱 (hV.mono h₁)).1.2⟩
+      (hDmin.isAxialGaugeOn_axialMinimiser 𝔱 (hV.mono h₁)) heMc heMc_le hR hn hL hM₁ hYu hYn
+      hYnear hVY j hj b hb hbYW
+    rw [hext, bondDeviation_congr hext rfl]
+    exact havg
+
 /-- **A minimiser with trivial data in `Y` is trivial inside `Y`, up to a small field**
 (`HasTrivialDataBound`; Core, the proof of `prop:chain-regular`): where `thm:minimiser` holds at the
 numbers `K` and `prop:comparison` at the numbers `Q`, there are such numbers `C_s ≥ 1` and
@@ -409,33 +514,30 @@ theorem IsMinimalOrbit.exists_hasTrivialDataBound {K : MinimiserConstants G r L}
     (hK : K.IsMinimalOrbit hr hG) {Q : ComparisonConstants}
     (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :
     ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ a₁ : ℝ, 0 < a₁ ∧ a₁ ≤ K.a₁v ∧ K.HasTrivialDataBound hr hG Q Cs a₁ := by
-  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_bondDeviation_averages_localisedSeq_le hr hG
   obtain ⟨hac, -, hQ⟩ := hQ
+  obtain ⟨Cs, hCs, a₂, ha₂, ha₂v, h₆, h₇, H⟩ :=
+    hK.exists_isComparisonSetting_of_data_eq_one Q hac
   have hB₃ := K.B₃_nonneg
-  -- the smallness of `a`
-  obtain ⟨a₁, ha₁, hsmall⟩ : ∃ a₁ : ℝ, 0 < a₁ ∧ ∀ a, 0 ≤ a → a ≤ a₁ →
-      a ≤ K.a₁v ∧ K.B₃ * a ≤ cs ∧ K.B₃ * a ≤ Q.a₀ ∧
-        (L : ℝ) ^ 2 * (K.B₃ * a) ≤ regAvgSmallConst G r L ∧
-        2 * ((L : ℝ) ^ 2 * (K.B₃ * a)) ≤ Q.εMax ∧ Cs * (K.B₃ * a) ≤ r ∧
-        Real.pi / 2 * (Cs * (K.B₃ * a)) ≤ Q.ρ ∧
-        Real.pi * L ^ 8 * Q.Cc L * (Cs * (K.B₃ * a)) ≤ 1 := by
-    have key : ∀ k c : ℝ, 0 < c → ∀ᶠ a in 𝓝 (0 : ℝ), k * a ≤ c := fun k c hc ↦
-      ((continuous_const_mul k).tendsto' 0 0 (mul_zero k)).eventually (eventually_le_nhds hc)
-    obtain ⟨δ, hδ, h⟩ := Metric.eventually_nhds_iff.1 <|
-      (key 1 _ K.a₁v_pos).and <| (key K.B₃ _ hcs).and <| (key K.B₃ _ Q.a₀_pos).and <|
-        (key (L ^ 2 * K.B₃) _ (Q.a₀_pos.trans_le hac)).and <|
-        (key (2 * (L ^ 2 * K.B₃)) _ Q.εMax_pos).and <| (key (Cs * K.B₃) _ hr.pos).and <|
-        (key (Real.pi / 2 * (Cs * K.B₃)) _ Q.ρ_pos).and <|
-        key (Real.pi * L ^ 8 * Q.Cc L * (Cs * K.B₃)) _ one_pos
-    refine ⟨δ / 2, half_pos hδ, fun a ha₀ ha ↦ ?_⟩
-    have := h (y := a) (by rw [Real.dist_eq, sub_zero, abs_of_nonneg ha₀]; linarith)
-    simpa only [one_mul, mul_assoc] using this
-  refine ⟨Cs, hCs, a₁, ha₁, (hsmall a₁ ha₁.le le_rfl).1,
+  -- the smallness of `a`, by which `H` vanishes where the field is trivial
+  obtain ⟨a₁, ha₁, ha₁₂, h₈⟩ : ∃ a₁ : ℝ, 0 < a₁ ∧ a₁ ≤ a₂ ∧
+      Real.pi * L ^ 8 * Q.Cc L * (Cs * (K.B₃ * a₁)) ≤ 1 := by
+    have h : ∀ᶠ a in 𝓝[>] (0 : ℝ), Real.pi * L ^ 8 * Q.Cc L * (Cs * (K.B₃ * a)) < 1 :=
+      ((by fun_prop : Continuous fun a : ℝ ↦ Real.pi * L ^ 8 * Q.Cc L * (Cs * (K.B₃ * a))).tendsto'
+        0 0 (by simp)).mono_left nhdsWithin_le_nhds |>.eventually (gt_mem_nhds one_pos)
+    obtain ⟨a₁, ⟨h₁, h₂⟩, h₃⟩ :=
+      ((h.and ((ge_mem_nhds ha₂).filter_mono nhdsWithin_le_nhds)).and self_mem_nhdsWithin).exists
+    exact ⟨a₁, h₃, h₂, h₁.le⟩
+  refine ⟨Cs, hCs, a₁, ha₁, ha₁₂.trans ha₂v,
     fun S e he R _ D hD heM₁ W V a ha₀ ha hV U hU eMc M₁ heMc heMc_le hR n hn
       Y hg hL hM₁pos hM₁ he₁ hR₂ hMc hYg hYu hYn hYnear hVY ↦ ?_⟩
   obtain rfl : S.L = L := hD.L_eq
-  obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈⟩ := hsmall a ha₀ ha
   have hα : 0 ≤ K.B₃ * a := mul_nonneg hB₃ ha₀
+  have h₁ : a ≤ K.a₁v := (ha.trans ha₁₂).trans ha₂v
+  have hCc := Q.Cc_nonneg S.L
+  have hCs₀ : 0 ≤ Cs := zero_le_one.trans hCs
+  replace h₆ : Cs * (K.B₃ * a) ≤ r := le_trans (by gcongr; exact ha.trans ha₁₂) h₆
+  replace h₇ : Real.pi / 2 * (Cs * (K.B₃ * a)) ≤ Q.ρ := le_trans (by gcongr; exact ha.trans ha₁₂) h₇
+  replace h₈ : Real.pi * S.L ^ 8 * Q.Cc S.L * (Cs * (K.B₃ * a)) ≤ 1 := le_trans (by gcongr) h₈
   -- the localised sequence, with its support `Y ∩ W`
   set D' := D.localisedSeq eMc M₁ Y heMc heMc_le hR n hn with hD'def
   let W' : D'.Support K.eM₁ heM₁ K.R₂ :=
@@ -443,35 +545,15 @@ theorem IsMinimalOrbit.exists_hasTrivialDataBound {K : MinimiserConstants G r L}
   have hD' : K.Fits D' := ⟨rfl, he₁, hR₂.trans (Nat.le_mul_of_pos_left _ (by norm_num)),
     hD.ten_mul_lt⟩
   have hcol : D'.HasCollar (Y ∩ W.sites) := W'.hasCollar hD'.two_le_R₂_mul
-  have hblocks : D'.ContainsLayerBlocks (Y ∩ W.sites) := hcol.containsLayerBlocks hD'.two_mul_L_le
   have hDmin := hK.minimiserHyp hD W
-  have hD'min := hK.minimiserHyp hD' W'
   -- the representative of `U` in the axial gauge, and the trivial field
   let 𝔱 := TransportRule.ofRetained S hr hG .axial
   let U₀ := axialMinimiser hr D W.sites hG 𝔱 K.a₀v K.a₁v V
-  have hU₀ : IsComparisonSetting hG hr D W.sites D' (Y ∩ W.sites) V U₀ Q _ :=
-    hK.isComparisonSetting_axialMinimiser hD hD' W W' (DomainSeq.localisedSeq_Ω_subset)
-      inter_subset_right 𝔱 ha₀ h₁ h₃ h₄ h₅ hV
-  have h1 : IsComparisonSetting hG hr D' (Y ∩ W.sites) D' (Y ∩ W.sites) 1 1 Q
-      (2 * ((S.L : ℝ) ^ 2 * (K.B₃ * 0))) := by
-    have := hK.isComparisonSetting_axialMinimiser hD' hD' W' W' (fun _ ↦ subset_rfl) subset_rfl 𝔱
-      le_rfl K.a₁v_pos.le (by rw [mul_zero]; exact Q.a₀_pos.le)
-      (by rw [mul_zero, mul_zero]; exact Q.a₀_pos.le.trans hac)
-      (by rw [mul_zero, mul_zero, mul_zero]; exact Q.εMax_pos.le) (isRegularData_one hr D' _)
-    rwa [axialMinimiser_one (W := W'.sites) hD'.two_mul_L_le hblocks hD'min.containsΩOneBonds
-      hD'min.minimalOrbit K.a₀v_pos.le K.a₁v_pos.le
-      (TransportRule.ofRetained_transportsOne hr hG .axial)] at this
-  -- the averages of the representative
-  have hconstr : U₀ ∈ constraintSet hr D W.sites hG (K.B₃ * a) V :=
-    ⟨hDmin.axialMinimiser_mem_regularFields 𝔱 ha₀ h₁ hV,
-      (hDmin.isMinimal_axialMinimiser 𝔱 (hV.mono h₁)).1.2⟩
-  have havg := H .axial D hDmin.containsΩOneBonds.Ω_one_subset hα h₂ U₀ hconstr
-    (hDmin.isAxialGaugeOn_axialMinimiser 𝔱 (hV.mono h₁)) heMc heMc_le hR hn hL hM₁ hYu hYn hYnear
-    hVY
-  have hext := hblocks.averages_extend_eqOnLayers hr inter_subset_right U₀ 1 V.background
+  obtain ⟨hU₀, h1, havg⟩ := H .axial D hD W ha₀ (ha.trans ha₁₂) hV heMc heMc_le hR hn (hg := hg) hL
+    hM₁pos hM₁ he₁ hR₂ hYg hYu hYn hYnear hVY
   have hdev : (Data.averages hr (U₀.extend 1)).DeviationOnLayersLe D' (Y ∩ W.sites)
       (Data.averages hr 1) (Cs * (K.B₃ * a)) := fun j hj b hb hb₁ hb₂ ↦ by
-    rw [Data.averages_one, bondDeviation_congr (hext.layer j hj b hb hb₁ hb₂) rfl]
+    rw [Data.averages_one]
     exact (havg j hj b hb (Scales.mem_bondsWithin.2 ⟨hb₁, hb₂⟩)).1
   have hR1 := hQ D' hD' heM₁ W' hMc.ϱ_le h1
   rw [SupportField.extend_one_one] at hR1
@@ -520,8 +602,7 @@ theorem IsMinimalOrbit.exists_hasTrivialDataBound {K : MinimiserConstants G r L}
     ring
   · refine (hgain n x 0 fun j hj b hb hbW hne ↦ ⟨?_, D'.siteDist_nonneg _ _⟩).trans ?_
     · refine DomainSeq.PathsMeet.of_neighbours hA hx fun hbA ↦ disjoint_left.1 hAY hbA ?_
-      have hbW' := Scales.mem_bondsWithin.1 hbW
-      rw [Data.averages_one, hext.layer j hj b hb hbW'.1 hbW'.2] at hne
+      rw [Data.averages_one] at hne
       exact (Scales.mem_bondsWithin.1 ((havg j hj b hb hbW).2 hne)).1
     · have hsc : D'.toDomSeq.sc x ≤ n := DomainSeq.le_of_mem_Ω
         (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) (mem_sdiff.1 (D'.mem_sdiff_sc x)).1
