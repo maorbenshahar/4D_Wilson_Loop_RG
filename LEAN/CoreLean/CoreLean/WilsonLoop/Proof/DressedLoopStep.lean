@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeC
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
+public import CoreLean.WilsonLoop.Proof.FullyDressed
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
@@ -523,8 +524,16 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] [ConnectedSp
   have _ := @DressedLoopForm.IsDressed.hasSum_preGrouping_of_summable_norm.{0}
   -- The clause `summable_clusterNumber` at the step `n + 1`: the condition of Kotecký and Preiss
   -- for the reference gas of the step `n + 1` (as `IsDressed.kp_referenceGas` gives it at the step
-  -- `n` on the terms without large-field regions) makes `Σ_Γ |φ_{n+1}(Γ)|` finite.
+  -- `n` on the terms without large-field regions) makes `Σ_Γ |φ_{n+1}(Γ)|` finite, the weighted
+  -- subtracted numbers being summable by the production clause.
   have _ := @DressedLoopForm.summable_norm_clusterNumber_of_kp.{0}
+  have _ := @DressedLoopForm.IsDressed.summable_norm_clusterNumber_of_noLargeFields.{0}
+  -- The induction runs in the strong class (the plan of the inductive step): the clauses which
+  -- the proof reads at the earlier steps (holomorphy on `𝒟_W`, the production clauses of every
+  -- step, vanishing at the reference data), with the forgetful map to `IsDressedLoop` and the
+  -- base case of the form without groups.
+  have _ := @IsFullyDressedLoop.isDressedLoop.{0}
+  have _ := @isFullyDressedLoop_leadingWord.{0}
   sorry
 
 /-- **[WL] `thm:inductive-step`, the inductive step, structural part**: for the constants

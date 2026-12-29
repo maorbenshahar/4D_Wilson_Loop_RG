@@ -198,7 +198,7 @@ theorem eventually_criticalField_chainLandauConfig [ConnectedSpace G.carrier] :
         ((P.chainLandauConfig n m B).cast (DomainSeq.size_eq_N0 _)) := by
   obtain ⟨Mc, _, _, hspec⟩ := RetainedVariational.exists_trivialLandauField_spec
     G.lieInput_of_compactSpace G.isClosed_mats G.isConnected_carrier L
-  filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩]
+  filter_upwards [ZeroCouplingSetting.eventually_le_pow_e G L Mc]
     with P hMc n m
   set D := P.chainTorus n m
   obtain ⟨⟨-, -, hL⟩, -, -⟩ := hspec D.toSeqDom rfl hMc P.twentySeven_le_R
@@ -257,7 +257,7 @@ theorem eventually_landauLift_eq [ConnectedSpace G.carrier] :
             b.1 (b.2.cast (P.chainTorus n m).size_eq_N0)) := by
   obtain ⟨Mc, _, _, hspec⟩ := RetainedVariational.exists_trivialLandauField_spec
     G.lieInput_of_compactSpace G.isClosed_mats G.isConnected_carrier L
-  filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩]
+  filter_upwards [ZeroCouplingSetting.eventually_le_pow_e G L Mc]
     with P hMc n m
   set D := P.chainTorus n m
   obtain ⟨hφ, -, -⟩ := hspec D.toSeqDom rfl hMc P.twentySeven_le_R
@@ -303,7 +303,7 @@ theorem eventually_fderiv_landauLift_apply [ConnectedSpace G.carrier] :
             b.1 (b.2.cast (P.chainTorus n m).size_eq_N0)) := by
   obtain ⟨Mc, _, _, hspec⟩ := RetainedVariational.exists_trivialLandauField_spec
     G.lieInput_of_compactSpace G.isClosed_mats G.isConnected_carrier L
-  filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩,
+  filter_upwards [ZeroCouplingSetting.eventually_le_pow_e G L Mc,
     eventually_landauLift_eq] with P hMc hlift n m B b
   set D := P.chainTorus n m
   obtain ⟨hφ, -, -⟩ := hspec D.toSeqDom rfl hMc P.twentySeven_le_R
@@ -347,7 +347,7 @@ theorem eventually_inLandauGauge_fderiv_landauLift [ConnectedSpace G.carrier] :
                 (μ, x.cast (P.chainTorus n m).size_eq_N0.symm)) := by
   obtain ⟨Mc, _, _, hspec⟩ := RetainedVariational.exists_trivialLandauField_spec
     G.lieInput_of_compactSpace G.isClosed_mats G.isConnected_carrier L
-  filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩,
+  filter_upwards [ZeroCouplingSetting.eventually_le_pow_e G L Mc,
     eventually_fderiv_landauLift_apply] with P hMc hd n m B
   set D := P.chainTorus n m
   obtain ⟨hφ, -, -⟩ := hspec D.toSeqDom rfl hMc P.twentySeven_le_R
@@ -380,7 +380,7 @@ theorem eventually_smul_levelAverage_fderiv_landauLift [ConnectedSpace G.carrier
               (fderiv ℝ (P.landauLift n m) 0 B) = B := by
   obtain ⟨Mc, _, _, hspec⟩ := RetainedVariational.exists_trivialLandauField_spec
     G.lieInput_of_compactSpace G.isClosed_mats G.isConnected_carrier L
-  filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩,
+  filter_upwards [ZeroCouplingSetting.eventually_le_pow_e G L Mc,
     eventually_fderiv_landauLift_apply] with P hMc hd n m B
   set D := P.chainTorus n m
   obtain ⟨hφ, -, -⟩ := hspec D.toSeqDom rfl hMc P.twentySeven_le_R
