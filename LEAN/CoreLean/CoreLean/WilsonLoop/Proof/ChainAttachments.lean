@@ -685,6 +685,12 @@ theorem chainAttachments : True := by
   have _ := @stageFrame_boundary_average
   have _ := @stageFrame_hole_average
   have _ := @Label.AreSmallOld.exists_lastStageState
+  -- Core lem:stage-frame (c), common chart and both strips at small coupling.
+  have _ := @HasSupportMovedMinimiser.exists_isStageFramePair_of_small
+  have _ := @AdmissibleConstants.eventually_depth_add_two_le_R
+  have _ := @Label.AreSmallOld.stageStrip_outer
+  have _ := @Label.AreSmallOld.stageStrip_hole
+  have _ := @Label.IsSmallOld.IsStageFramePair.exists_relative_move_on_strips
   trivial
 
 end CoreLean.WilsonLoop

@@ -355,6 +355,8 @@ public import CoreLean.WilsonLoop.Core.StageFrameLast
 public import CoreLean.WilsonLoop.Core.StageFrameStep
 public import CoreLean.WilsonLoop.Core.StageFrameProduct
 public import CoreLean.WilsonLoop.Core.StageFrameSettings
+public import CoreLean.WilsonLoop.Core.StageFrameReadyChart
+public import CoreLean.WilsonLoop.Core.StageFrameReadyStrips
 public import CoreLean.WilsonLoop.Core.StationaryTest
 public import CoreLean.WilsonLoop.Core.StepBeta
 public import CoreLean.WilsonLoop.Core.StepConstantLocality

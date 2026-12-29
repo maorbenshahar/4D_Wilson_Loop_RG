@@ -2376,6 +2376,8 @@ public import CoreLean.WilsonLoop.Core.StageFrameInductionRun
 public import CoreLean.WilsonLoop.Core.StageFrameInductionSources
 public import CoreLean.WilsonLoop.Core.StageFrameLast
 public import CoreLean.WilsonLoop.Core.StageFrameProduct
+public import CoreLean.WilsonLoop.Core.StageFrameReadyChart
+public import CoreLean.WilsonLoop.Core.StageFrameReadyStrips
 public import CoreLean.WilsonLoop.Core.StageFrameSettings
 public import CoreLean.WilsonLoop.Core.StageFrameSources
 public import CoreLean.WilsonLoop.Core.StageFrameSourcesDecay
