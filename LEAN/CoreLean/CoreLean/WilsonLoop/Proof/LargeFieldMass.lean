@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ComponentCredit
 public import CoreLean.WilsonLoop.GaugeGroup.HaarChartVolume
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
+public import CoreLean.WilsonLoop.Proof.ConstructionGenealogy
 public import CoreLean.WilsonLoop.Proof.HistoryMajorants
 public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.RegularValues
@@ -338,7 +339,11 @@ here by name only).
   `C_𝓔 N_q⁴ ≤ C_f N_q⁴`.
 * The payment is [WL] `eq:history-payment`, by the proof of Core `prop:summed-factors` with the
   numbers `V^ω`: the inequality `eq:summed-step` at the steps, by the growth of the history volume,
-  and `eq:summed-operation` at the operations.
+  and `eq:summed-operation` at the operations.  It is proved for the sequences of densities of the
+  Core from these two inequalities (`StepFrame.Run.HasPaidFactors.tsum_prod_le_one`).  There a term
+  after an operation has no component of the first class.  The density of the run used here keeps a
+  term for every choice of a first class, so that the payment with `V = V^ω` does not follow for it:
+  the removed components leave the product, and their number is not bounded.
 * The bound of the majorants by `e^{-(ι + μ D(X) 1_big(X))} V^ω(X; t)` uses that the credits of
   `V^ω` are at least `ι_{K'} + μ_{K'} D_{K'}(X) 1_big(X)`.
 
@@ -373,6 +378,9 @@ theorem exists_eventually_hasHistoryMajorants_of_hasDensities (G : GaugeGroup N)
   -- (`eq:history-quantities`).
   have _ := @ZeroCouplingSetting.WLConstruction.stoppingTerms
   have _ := @StoppingTerms.historyVolume
+  -- The payment of the histories with the numbers `V^ω` (`eq:history-payment`), for the sequences
+  -- of densities of the Core; to be used once the run here is such a sequence.
+  have _ := @StepFrame.Run.HasPaidFactors.tsum_prod_le_one
   sorry
 
 /-- **The mass of `ℓ₀` at the stopping step from below, for every construction with the densities
