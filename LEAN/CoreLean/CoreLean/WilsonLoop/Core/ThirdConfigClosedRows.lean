@@ -81,7 +81,7 @@ local notation "Z₁" => Label.thirdLink (ROperationParams.toOperationParams P) 
   (StageNumbers.toBoundaryParams 𝔫) D₁ Z
 local notation "V" => DomainSeq.linkData lab (ChainCentre.pairLabelData
   (ROperationParams.toOperationParams P) 𝒳 Z A D₁) (ChainArguments.form₁ A) c₂
-local notation "supp" => D₁ ⊓ (Wp ⊔ Label.treatedRegion ℓ 𝒳)
+local notation "supp" => D₁ ⊓ Wp
 
 variable {p sh : ℝ}
   {kX : Finset (C.pi n ℓ.ord_le).Idx → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}

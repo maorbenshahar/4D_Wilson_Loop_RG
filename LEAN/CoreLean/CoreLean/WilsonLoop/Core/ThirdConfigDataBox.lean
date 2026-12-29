@@ -96,7 +96,7 @@ local notation "Z₁" => Label.thirdLink (ROperationParams.toOperationParams P) 
   (StageNumbers.toBoundaryParams 𝔫) D₁ Z
 local notation "V" => DomainSeq.linkData lab (ChainCentre.pairLabelData
   (ROperationParams.toOperationParams P) 𝒳 Z A D₁) (ChainArguments.form₁ A) c₂
-local notation "supp" => D₁ ⊓ (Wp ⊔ Label.treatedRegion ℓ 𝒳)
+local notation "supp" => D₁ ⊓ Wp
 
 namespace IsThirdExponentBond
 
@@ -254,7 +254,8 @@ theorem sources_near_end (hY : Cubes.IsUnionOfComponents 𝒳 Y₁)
     src u ≤ sh := by
   have hxK := (thirdSurface_stencil hY hx hw).1
   have hsc : (𝔖₂).D.toDomSeq.sc x = hₛ := h𝒳.sc_chainOldSeq_eq hL
-    (mem_inter.1 (thirdBoxInner_subset_thirdBox (thirdSurface_subset_thirdBoxInner h𝒳 hY hxK))).2
+    (mem_inter.1 (mem_inter.1 (thirdBoxInner_subset_thirdBox
+      (thirdSurface_subset_thirdBoxInner h𝒳 hY hxK))).1).2
     (disjoint_left.1 h𝒳.disjoint_thirdSurface_chainNbhd_one hxK)
   have hs : (𝔖₂).D'.toDomSeq.sc u ≤ hₛ := by
     rw [← sc_bc, he, ← hsc]
@@ -378,7 +379,8 @@ theorem second_on_surface (out₂ : output₂) (hY : Cubes.IsUnionOfComponents �
   have hf := out₂.frame.isFirstConfigInBox X hX hXY
   have hv := hf.gauge_mem _ (mem_bondsIn.1 hb).1
   have hsc : (𝔖₂).D.toDomSeq.sc c.2 = hₛ := h𝒳.sc_chainOldSeq_eq hL
-    (mem_inter.1 (thirdBoxInner_subset_thirdBox (thirdSurface_subset_thirdBoxInner h𝒳 hY hx))).2
+    (mem_inter.1 (mem_inter.1 (thirdBoxInner_subset_thirdBox
+      (thirdSurface_subset_thirdBoxInner h𝒳 hY hx))).1).2
     (disjoint_left.1 h𝒳.disjoint_thirdSurface_chainNbhd_one hx)
   have hy₂ : c ∈ bondsIn (𝔖₂).Y :=
     bondsIn_mono (sdiff_subset_sdiff (unionSites_mono hsub) Subset.rfl) hy

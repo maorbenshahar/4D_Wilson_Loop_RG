@@ -217,8 +217,9 @@ The outer source is zero in `ChainCentre.arguments`. -/
 theorem third_centre_outer (hY : ℓ.IsConfigDomain 𝒳 Y₁)
     (hc : (𝔖₁).D'.HasCollar (𝔖₁).Y)
     (hav : (𝔖₁).D'.AveragesAgree hr₁ (𝔖₁).Y Z.field₁)
-    (hav₂ : (loc).AveragesAgree hr₁ D₁ Z.field₂)
-    (hdata : (V₁).EqOnLayers loc D₁ (Z₁).data)
+    {W : Finset (Site C.size)} (hW₁ : (𝔖₁).Y ⊆ W)
+    (hav₂ : (loc).AveragesAgree hr₁ W Z.field₂)
+    (hdata : (V₁).EqOnLayers loc W (Z₁).data)
     (hb : b ∈ (𝔖₁).boundaryBonds n D₁ i hi) (hy : b ∈ C.bondsWithin i hi (𝔖₁).Y) :
     (avg real₁) i b.1 b.2 = (avg real₂) i b.1 b.2 := by
   obtain ⟨hl, hn⟩ := mem_sdiff.1 (mem_inter.1 hb).1
@@ -227,7 +228,7 @@ theorem third_centre_outer (hY : ℓ.IsConfigDomain 𝒳 Y₁)
       (third_boundary_cells hY hc hb hy (x := x) ?_).1 j).1 hl
     rcases hx with rfl | rfl
     exacts [C.centre_mem_bondCells_left hi b, C.centre_mem_bondCells_right hi b]
-  have hy' : b ∈ C.bondsWithin i hi D₁ := Scales.bondsWithin_mono sdiff_subset hy
+  have hy' : b ∈ C.bondsWithin i hi W := Scales.bondsWithin_mono hW₁ hy
   obtain ⟨hl', hr'⟩ := Scales.mem_bondsWithin.1 hy'
   rw [Scales.complexAverages_toConfig_apply (hav i hi b hl hy),
     Scales.complexAverages_toConfig_apply (hav₂ i hi b hloc hy'), Data.toComplex_apply,
@@ -285,9 +286,10 @@ theorem third_link_centre_of_comparisons
     (hdata : IsRegularData hr₁ (𝔖₁).D' (𝔖₁).Y V₁ ε)
     (hsmall : B₃ * ε ≤
       (DomainSeq.exists_averagesAgree_of_restrict_eq_axialMinimiser hr₁ C.L).choose)
-    (hav₂ : (loc).AveragesAgree hr₁ D₁ Z.field₂)
-    (hmin₀ : (loc).MinimiserUniquenessHyp hr₁ D₁ hG₁ ν.a₀v ν.a₁v B₃)
-    (hreg₀ : (loc).IsRegularCentre hr₁ hG₁ D₁ ν.a₀v ν.a₁v Z₁)
+    {W : Finset (Site C.size)} (hW₁ : (𝔖₁).Y ⊆ W)
+    (hav₂ : (loc).AveragesAgree hr₁ W Z.field₂)
+    (hmin₀ : (loc).MinimiserUniquenessHyp hr₁ W hG₁ ν.a₀v ν.a₁v B₃)
+    (hreg₀ : (loc).IsRegularCentre hr₁ hG₁ W ν.a₀v ν.a₁v Z₁)
     (hv : ∀ x, F.v x ∈ G.carrier) (h₃ : ∀ x, h₀₃ x ∈ G.carrier)
     (hη : 0 ≤ η) (hs : 8 * η ≤ 1 / 16)
     (hlog : η ≤ (exists_bondRows_mem_lieC G).choose)
@@ -330,9 +332,9 @@ theorem third_link_centre_of_comparisons
   have hav : (𝔖₁).D'.AveragesAgree hr₁ (𝔖₁).Y Z.field₁ :=
     (DomainSeq.exists_averagesAgree_of_restrict_eq_axialMinimiser hr₁ C.L).choose_spec.2
       rfl hmin hc hB he he' hsmall hdata hreg.restrict_field
-  have hbase : (V₁).EqOnLayers loc D₁ (Z₁).data := by
+  have hbase : (V₁).EqOnLayers loc W (Z₁).data := by
     refine hmin₀.containsLayerBlocks.averages_eqOnLayers_of_restrict_mem ?_
-    change SupportField.restrict D₁ (Z₁).field ∈ _
+    change SupportField.restrict W (Z₁).field ∈ _
     rw [hreg₀.restrict_field]
     exact (hmin₀.isMinimal_axialMinimiser _ hreg₀.isRegularData).1.2
   obtain ⟨A, hWA, hA⟩ := third_prelink_move hsub hf hsource
@@ -342,7 +344,7 @@ theorem third_link_centre_of_comparisons
       (fun b hb ↦ ⟨(hA b hb).1, (hA b hb).2.trans hcost⟩) hI) ?_
   intro i hi b hb hy
   exact third_centre_row hY h1 hn hc hθ hW hu hw hχ hone hη (by linarith) hlog rfl hav hb hy
-    (fun hd ↦ third_centre_outer hY hc hav hav₂ hbase hd hy)
+    (fun hd ↦ third_centre_outer hY hc hav hW₁ hav₂ hbase hd hy)
     (hcomp i hi b hb hy) (hstage i hi b hb hy) (hplain i hi b hb hy)
 
 end Label.AreSmallOld

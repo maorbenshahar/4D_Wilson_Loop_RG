@@ -229,7 +229,7 @@ local notation "Z₁" => Label.thirdLink (ROperationParams.toOperationParams P) 
   (StageNumbers.toBoundaryParams 𝔫) D₁ Z
 local notation "V" => DomainSeq.linkData (Label.toDomainSeq ℓ) (ChainCentre.pairLabelData
   (ROperationParams.toOperationParams P) 𝒳 Z A D₁) (ChainArguments.form₁ A) c₂
-local notation "B₁" => DomainSeq.centredRows loc D₁ Z₁ V
+local notation "B₁" => DomainSeq.centredRows loc (D₁ ⊓ Wp) Z₁ V
 local notation "hr₁" => CubeTestParams.hr
   (BoundaryParams.toCubeTestParams (StageNumbers.toBoundaryParams 𝔫))
 local notation "hG₁" => CubeTestParams.hG
@@ -245,13 +245,14 @@ theorem third_restriction (hK : K₁.IsMinimalOrbit hr₁ hG₁)
     (hO : 𝔫.toBoundaryParams.IsOfMinimiser K₁)
     (hS : HasSupportMovedMinimiser K₁ hr₁ hG₁ Kd)
     (hY : ℓ.IsConfigDomain 𝒳 Y₁) (h1 : 1 ≤ hₛ) (hn : hₛ < n)
-    (hWp : D₁ ⊆ Wp ∪ ℓ.treatedRegion 𝒳)
-    (hZ : (loc).IsRegularCentre hr₁ hG₁ D₁ K₁.a₀v K₁.a₁v Z₁)
-    (hreg : IsRegularData hr₁ loc D₁ (Z₁).data a) (hbd : Z.bound = Kd.B₆)
+    (W : (loc).Support K₁.eM₁ hO.eM₁_le K₁.R₂) (hW : W.sites = D₁ ∩ Wp)
+    (hWp : (𝔖₁).Y ⊆ Wp)
+    (hZ : (loc).IsRegularCentre hr₁ hG₁ (D₁ ∩ Wp) K₁.a₀v K₁.a₁v Z₁)
+    (hreg : IsRegularData hr₁ loc (D₁ ∩ Wp) (Z₁).data a) (hbd : Z.bound = Kd.B₆)
     (ha : 0 ≤ a) (hac : a ≤ (hK.exists_restrict_minimiserAt Kd.B₆_nonneg).choose)
     (he : 0 ≤ ε) (hCd : Kd.Cd' * ε ≤ K₁.a₁v)
     (hav : IsRegularData hr₁ (𝔖₁).D' (𝔖₁).Y (Data.averages hr₁ Z.field₁) ε)
-    (hm : ∀ i hi, G.IsMoveOn ((loc).layerBonds i hi ∩ C.bondsWithin i hi D₁)
+    (hm : ∀ i hi, G.IsMoveOn ((loc).layerBonds i hi ∩ C.bondsWithin i hi (D₁ ∩ Wp))
       ((Z₁).data.toComplex i) η ((V) i)) (hη : 0 ≤ η) (hη' : η < Real.log 2)
     (hc : ‖B₁‖ ≤ (hK.exists_restrict_minimiserAt Kd.B₆_nonneg).choose)
     (hr : ‖B₁‖ ≤ Z.radius)
@@ -260,23 +261,21 @@ theorem third_restriction (hK : K₁.IsMinimalOrbit hr₁ hG₁)
     (𝔖₁).D'.IsMinimiserAtDefined hG₁ (𝔖₁).Y K₁.a₀v Zr (C.complexAverages c₁) ∧
       EqOnBondsIn (𝔖₁).Y c₁ ((𝔖₁).D'.minimiserAt hG₁ (𝔖₁).Y Zr (C.complexAverages c₁)) := by
   have hM : 0 < 𝔫.toBoundaryParams.M₁ := hO.M₁_eq.symm ▸ K₁.M₁_pos
-  have hg := 𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi
-    (isUnion_unionSites (g := C.pi n ℓ.ord_le) Y₁)
-  let W : (loc).Support K₁.eM₁ hO.eM₁_le K₁.R₂ := ℓ.toDomainSeq.localisedSeqSupport
-    (hg.of_dvd (Scales.grid_side_dvd _ _ (hO.eM₁_le_eMc.trans (Nat.le_succ _))))
-    (fun _ ↦ hg) hM hO.R₂_mul_M₁_le
   have hh := isHoleRefinement_thirdSetting (h𝒳 := h𝒳) (𝔟 := 𝔫.toBoundaryParams)
     (hL := hL) h1 hn hY.isConn hY.subset_of_nonempty_inter
   obtain ⟨W', hw'⟩ : (𝔖₁).IsSupport K₁.eM₁ hO.eM₁_le K₁.R₂ :=
     isSupport_outerSetting hh hM hO.eM₁_le_eM hO.R₂_mul_M₁_le
   have hΩ (j) : (𝔖₁).D'.Ω j ⊆ (loc).Ω j :=
     (thirdSetting_Ω_subset_inter h𝒳 𝔫.toBoundaryParams hL D₁ j).trans inter_subset_left
-  have hw : W'.sites ⊆ W.sites := hw'.subset.trans (show (𝔖₁).Y ⊆ D₁ from sdiff_subset)
+  have hw : W'.sites ⊆ W.sites := by
+    rw [hW, hw']
+    exact subset_inter sdiff_subset hWp
   have hD := K₁.fits_of_le rfl 𝔫.toBoundaryParams.heMc hO.R₂_mul_M₁_le (by norm_num) le_rfl loc
   have hD' := K₁.fits_of_le rfl 𝔫.toBoundaryParams.heMc hO.R₂_mul_M₁_le (by norm_num) le_rfl (𝔖₁).D'
   rw [← hw'] at hav ⊢
   have H := hK.minimiserHyp hD W
   have H' := hK.minimiserHyp hD' W'
+  rw [← hW] at hZ hreg
   have hav' := hav.mono (Kd.le_of_Cd'_mul_le he hCd)
   have hmin := H.toMinimiserUniquenessHyp.restrict_eq_axialMinimiser_averages H.hasCollar
     H'.toMinimiserUniquenessHyp H'.hasCollar hw hΩ hZ.isRegularData hZ.restrict_field hav'
@@ -284,13 +283,14 @@ theorem third_restriction (hK : K₁.IsMinimalOrbit hr₁ hG₁)
     (Z := Zr) hav hmin rfl rfl
   refine ⟨hZ', ?_⟩
   obtain ⟨hb, hb'⟩ := DomainSeq.centredRows_mem_rowPolydiscC (Z := Z₁) hG₁ hη hη' hm
-  refine (hK.exists_restrict_minimiserAt Kd.B₆_nonneg).choose_spec.choose_spec.2.2
-    C.two_le_mT hD hD' hΩ W W' hw ha hac hZ hreg hbd hZ' B₁ ⟨hb.1, hc⟩ hr hρ c₁ ?_
-  rw [thirdConfig, inter_eq_left.2 hWp, DomainSeq.linkMinimiser_eq_minimiserAt,
+  have Hres := (hK.exists_restrict_minimiserAt Kd.B₆_nonneg).choose_spec.choose_spec.2.2
+    C.two_le_mT hD hD' hΩ W W' hw ha hac hZ hreg hbd hZ' B₁ ⟨hb.1, hc⟩ hr hρ c₁
+  rw [hW] at Hres
+  refine Hres ?_
+  rw [thirdConfig, DomainSeq.linkMinimiser_eq_minimiserAt,
     DomainSeq.minimiserAt, hb']
-  change (loc).complexAxialMinimiser _ D₁ _ _ _ Z.bound _ = _
+  change (loc).complexAxialMinimiser _ (D₁ ∩ Wp) _ _ _ Z.bound _ = _
   rw [hbd]
-  rfl
 
 variable {ν : FlowNumbers} {ϑf : ℝ}
   {h v h₀₃ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}

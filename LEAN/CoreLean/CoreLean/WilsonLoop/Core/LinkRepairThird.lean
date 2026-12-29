@@ -211,8 +211,9 @@ theorem IsSecondOutput.isSmallForm_thirdInner (H : output₂) {tΛ β' : ℝ}
   · exact ((mul_le_mul_of_nonneg_right (ha₀ _) (norm_nonneg _)).trans
       (mul_norm_le_unitNorm ((𝔖₁).D.spacingAt_pos x).le μ)).trans (hin x (mem_sdiff.2 ⟨hD, hw⟩))
   refine hzero ?_
-  have hK : (μ, x) ∉ bondsIn K₂ := fun h ↦ hD (mem_inter.1 (thirdBoxInner_subset_thirdBox
-    (thirdSurface_subset_thirdBoxInner h𝒳 hY₁ (mem_bondsIn.1 h).1))).1
+  have hK : (μ, x) ∉ bondsIn K₂ := fun h ↦ hD (mem_inter.1 (mem_inter.1
+    (thirdBoxInner_subset_thirdBox
+      (thirdSurface_subset_thirdBoxInner h𝒳 hY₁ (mem_bondsIn.1 h).1))).1).1
   rw [thirdInner, ite_eq_right hK]
   split_ifs with _ h
   · obtain ⟨X, hX, hne, hX'⟩ := h
