@@ -3,7 +3,7 @@ module
 public import Mathlib.Algebra.BigOperators.Pi
 public import Mathlib.Algebra.Module.BigOperators
 public import Mathlib.Algebra.CharP.Invertible
-public import Mathlib.Analysis.Normed.Module.Basic
+public import Mathlib.Tactic.Abel
 public import Mathlib.Tactic.Module
 
 /-!
@@ -24,14 +24,12 @@ exact.
 
 * `AffineOneForm.potential_add_single_sub`: `dμ` is affine, with the symmetric part of `G`.
 * `AffineOneForm.eval_eq_potential_add_linearOfCurvature`: the decomposition.
-* `AffineOneForm.norm_potential_add_single_sub_le` and
-  `AffineOneForm.norm_linearOfCurvature_le`: the bounds of the two parts.
 
 ## Implementation notes
 
 The points have coordinates in a commutative ring `R` in which `2` is invertible, and the forms
 take values in an `R`-module; the lattice `ℤ^ι` is the case of integral coordinates in `R = ℝ`. The
-norm bounds are for real coordinates.
+bounds of the two parts are in `ForMathlib/Analysis/Normed/Module/AffineOneForm.lean`.
 
 A Mathlib candidate, for a new file `Mathlib/Algebra/Module/AffineOneForm.lean`.
 
@@ -111,41 +109,5 @@ theorem eval_eq_potential_add_linearOfCurvature (g : ι → M) (G : ι → ι �
   refine sum_congr rfl fun κ _ ↦ ?_
   rw [smul_comm (⅟2 : R), ← smul_add, ← smul_add, add_add_sub_cancel, ← two_smul R (G κ ν),
     invOf_smul_smul]
-
-section Norm
-
-variable {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E] {a b : ℝ}
-
-omit [DecidableEq ι] in
-/-- An affine form is at most `a + |n|₁ b`, for `‖g_ν‖ ≤ a` and `‖G_{κν}‖ ≤ b`. -/
-theorem norm_eval_le {g : ι → E} {G : ι → ι → E} (ν : ι) (n : ι → ℝ) (hg : ‖g ν‖ ≤ a)
-    (hG : ∀ κ, ‖G κ ν‖ ≤ b) : ‖eval g G ν n‖ ≤ a + (∑ κ, |n κ|) * b := by
-  refine (norm_add_le _ _).trans (add_le_add hg ?_)
-  rw [sum_mul]
-  refine norm_sum_le_of_le _ fun κ _ ↦ ?_
-  rw [norm_smul, Real.norm_eq_abs]
-  exact mul_le_mul_of_nonneg_left (hG κ) (abs_nonneg _)
-
-/-- The exact part of an affine form is at most `a + |n|₁ b`, for `‖g_ν‖ ≤ a` and
-`‖G_{κλ}‖ ≤ b`. -/
-theorem norm_potential_add_single_sub_le {g : ι → E} {G : ι → ι → E} (ν : ι) (n : ι → ℝ)
-    (hg : ‖g ν‖ ≤ a) (hG : ∀ κ l, ‖G κ l‖ ≤ b) :
-    ‖potential g G (n + Pi.single ν 1) - potential g G n‖ ≤ a + (∑ κ, |n κ|) * b := by
-  rw [potential_add_single_sub]
-  refine norm_eval_le ν n hg fun κ ↦ ?_
-  rw [norm_smul, invOf_eq_inv, Real.norm_of_nonneg (by norm_num)]
-  linarith [norm_add_le (G κ ν) (G ν κ), hG κ ν, hG ν κ]
-
-omit [DecidableEq ι] in
-/-- The linear form of the curvature `F` is at most `½ |n|₁ b`, for `‖F_{κν}‖ ≤ b`. -/
-theorem norm_linearOfCurvature_le {F : ι → ι → E} (ν : ι) (n : ι → ℝ)
-    (hF : ∀ κ, ‖F κ ν‖ ≤ b) :
-    ‖linearOfCurvature F ν n‖ ≤ 2⁻¹ * ((∑ κ, |n κ|) * b) := by
-  have h := norm_eval_le (g := 0) (a := 0) ν n (by simp) hF
-  rw [eval, Pi.zero_apply, zero_add, zero_add] at h
-  rw [linearOfCurvature, norm_smul, invOf_eq_inv, Real.norm_of_nonneg (by norm_num)]
-  gcongr
-
-end Norm
 
 end AffineOneForm

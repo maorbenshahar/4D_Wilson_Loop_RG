@@ -15,6 +15,10 @@ grow as long as the distance does, then
 where `φ_i(σ)` bounds `F i` on the shell `σ`, `D_i(σ)` is a lower bound of the distances there, and
 `m` is the number of the arguments.
 
+## Main definitions
+
+* `MultilinearMap.IsExpLocalized T K δ d`: the localisation of `T`.
+
 ## Main statements
 
 * `MultilinearMap.norm_apply_le_mul_prod_sum_of_localized`: the bound.
@@ -47,14 +51,21 @@ variable {R S κ ι τ G : Type*} [Fintype κ] [Fintype ι] [Fintype τ] [Semiri
   {θ : R →+* S} {E : ι → Type*} [∀ c, SeminormedAddCommGroup (E c)] [∀ c, Module R (E c)]
   [SeminormedAddCommGroup G] [Module S G]
 
-/-- **Weighted sums for a localised multilinear form.** The hypothesis `hT` is the localisation:
-`T` has the factor `e^{-δ t}` if one of its arguments vanishes at the edges `c` with `d c < t`. On
-the shell `σ` the argument `F i` is at most `φ i σ`, and its edges have at least the distance
-`D i σ`. -/
+/-- **Exponential localisation** of a multilinear form in functions on a set of edges, with the
+constant `K`, the rate `δ` and the distances `d c` of the edges:
+`‖T F‖ ≤ K e^{-δ t} ∏_j ‖F j‖` if one of the arguments vanishes at the edges `c` with `d c < t`.
+This is the bound (b) of Core, `lem:near-cancellation`, for the derivatives of a function of a set
+`X`, with `d c` the distance of the edge `c` from `X`. -/
+@[expose] def IsExpLocalized (T : MultilinearMap θ (fun _ : κ ↦ ∀ c, E c) G) (K δ : ℝ)
+    (d : ι → ℝ) : Prop :=
+  ∀ (F : κ → ∀ c, E c) (i : κ) (t : ℝ), (∀ c, F i c ≠ 0 → t ≤ d c) →
+    ‖T F‖ ≤ K * exp (-δ * t) * ∏ j, ‖F j‖
+
+/-- **Weighted sums for a localised multilinear form.** On the shell `σ` the argument `F i` is
+at most `φ i σ`, and its edges have at least the distance `D i σ`. -/
 theorem norm_apply_le_mul_prod_sum_of_localized [Nonempty κ]
     (T : MultilinearMap θ (fun _ : κ ↦ ∀ c, E c) G) {K δ : ℝ} (hK : 0 ≤ K) (hδ : 0 ≤ δ)
-    {d : ι → ℝ} (hT : ∀ (F : κ → ∀ c, E c) (i : κ) (t : ℝ), (∀ c, F i c ≠ 0 → t ≤ d c) →
-      ‖T F‖ ≤ K * exp (-δ * t) * ∏ j, ‖F j‖)
+    {d : ι → ℝ} (hT : T.IsExpLocalized K δ d)
     (shell : ι → τ) {φ D : κ → τ → ℝ} (hφ : ∀ i σ, 0 ≤ φ i σ) (F : κ → ∀ c, E c)
     (hF : ∀ i c, ‖F i c‖ ≤ φ i (shell c)) (hD : ∀ i c, F i c ≠ 0 → D i (shell c) ≤ d c) :
     ‖T F‖ ≤ K * ∏ i, ∑ σ, φ i σ * exp (-(δ / Fintype.card κ) * D i σ) := by
@@ -106,8 +117,7 @@ most `A i` to the argument `i`. Then `‖T F‖` is at most the sum over the set
 outer distance; for `s ≠ ∅` and `D₀ ≥ 0` their product is at most `e^{-(δ / m) D₀}`. -/
 theorem norm_apply_le_mul_sum_powerset_of_localized [Nonempty κ] [DecidableEq κ]
     (T : MultilinearMap θ (fun _ : κ ↦ ∀ c, E c) G) {K δ D₀ : ℝ} (hK : 0 ≤ K) (hδ : 0 ≤ δ)
-    {d : ι → ℝ} (hT : ∀ (F : κ → ∀ c, E c) (i : κ) (t : ℝ), (∀ c, F i c ≠ 0 → t ≤ d c) →
-      ‖T F‖ ≤ K * exp (-δ * t) * ∏ j, ‖F j‖)
+    {d : ι → ℝ} (hT : T.IsExpLocalized K δ d)
     (shell : ι → Option τ) {φ : κ → τ → ℝ} {D : τ → ℝ} {f' A : κ → ℝ}
     (hφ : ∀ i σ, 0 ≤ φ i σ) (hf' : ∀ i, 0 ≤ f' i) (F : κ → ∀ c, E c)
     (hin : ∀ i c σ, shell c = some σ → ‖F i c‖ ≤ φ i σ ∧ D σ ≤ d c)

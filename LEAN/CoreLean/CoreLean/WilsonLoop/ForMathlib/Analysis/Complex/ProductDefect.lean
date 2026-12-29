@@ -76,6 +76,7 @@ theorem of_product {Ψ : E × E → E} {C : ℝ}
   zero_right x hx := by simp [hr x hx]
   zero_left y hy := by simp [hl y hy]
 
+/-- The conditions are symmetric in the two arguments. -/
 theorem swap (h : IsProductDefect Φ s B) : IsProductDefect (Φ ∘ Prod.swap) s B where
   differentiableOn := h.differentiableOn.comp
     (differentiable_snd.prodMk differentiable_fst).differentiableOn fun _ hw ↦ ⟨hw.2, hw.1⟩
@@ -83,6 +84,7 @@ theorem swap (h : IsProductDefect Φ s B) : IsProductDefect (Φ ∘ Prod.swap) s
   zero_right := h.zero_left
   zero_left := h.zero_right
 
+/-- The bound `B` is nonnegative if the balls are not empty. -/
 theorem nonneg (h : IsProductDefect Φ s B) (hs : 0 < s) : 0 ≤ B :=
   (norm_nonneg _).trans (h.norm_le 0 (mem_ball_self hs) 0 (mem_ball_self hs))
 
