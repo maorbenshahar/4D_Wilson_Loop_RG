@@ -2653,6 +2653,7 @@ public import CoreLean.WilsonLoop.Core.ThirdConstraintDecay
 public import CoreLean.WilsonLoop.Core.ThirdExists
 public import CoreLean.WilsonLoop.Core.ThirdExistsData
 public import CoreLean.WilsonLoop.Core.ThirdExistsDomains
+public import CoreLean.WilsonLoop.Core.ThirdExistsDomainsBaseCentre
 public import CoreLean.WilsonLoop.Core.ThirdExistsDomainsData
 public import CoreLean.WilsonLoop.Core.ThirdExistsDomainsGluing
 public import CoreLean.WilsonLoop.Core.ThirdExistsDomainsSites

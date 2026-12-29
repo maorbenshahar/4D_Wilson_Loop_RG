@@ -43,6 +43,17 @@ open AverageHolo RetainedVariational SequenceIndex SupportField WalkLocal
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- The data `e^{iB}V₀` are holomorphic functions of the rows `B` (Core, `thm:background-field`). -/
+theorem analyticAt_retainedBackgroundMovedData {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+    [NeZero R] {D : DomainSeq S e he R} (V₀ : LBond D.toSeqDom → (Matrix (Fin N) (Fin N) ℂ)ˣ)
+    (B : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ) (c : LBond D.toSeqDom) :
+    AnalyticAt ℂ (fun B ↦ (retainedBackgroundMovedData V₀ B c : Matrix (Fin N) (Fin N) ℂ)) B := by
+  simp only [retainedBackgroundMovedData, Units.val_mul]
+  exact AnalyticAt.fun_mul ((NormedSpace.exp_analytic (𝕂 := ℂ) _).comp_of_eq
+    (AnalyticAt.fun_const_smul (c := Complex.I) (analyticAt_pi_iff.1 analyticAt_id c)) rfl)
+      analyticAt_const
+
 /-- **The averages of the minimiser at complex data are its data** (Core, the proof of
 `prop:second-configuration`: "the averages of `c₃` on the bonds of the layers […] are its data,
 since `c₃` is a holomorphic function of its data which has these averages at real data"): there is
@@ -125,12 +136,6 @@ theorem exists_complexAverages_minimiserAt_eq {r : ℝ} (hr : G.IsLogRadius r) (
       (by rwa [hr']) (by rw [hr']; exact hle.trans hBρ.1.2.2),
       (hdef rfl hmT D hRM W hW _ _ _ _ _ hbase a₀v ha₀ hac.1.1 hU₀ _ (by rwa [hr'])
         (by rw [hr']; exact hle.trans hBρ.1.1) i hi b hbΩ hbW).1⟩
-  have hmoved (B : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ) (c) :
-      AnalyticAt ℂ (fun B ↦ (retainedBackgroundMovedData V₀ B c : Matrix (Fin N) (Fin N) ℂ)) B := by
-    simp only [retainedBackgroundMovedData, Units.val_mul]
-    exact AnalyticAt.fun_mul ((NormedSpace.exp_analytic (𝕂 := ℂ) _).comp_of_eq
-      (AnalyticAt.fun_const_smul (c := Complex.I) (analyticAt_pi_iff.1 analyticAt_id c)) rfl)
-        analyticAt_const
   have hΩ : D.Ω 1 ⊆ W := fun x hx ↦ hW x x hx (by rw [Blocks.dinf_self]; exact Nat.zero_le _)
   have key : Set.EqOn
       (fun B ↦ (S.complexAverage i hi (D.complexAxialMinimiser hG W Z.data Z.field Z.radius Z.bound
@@ -138,9 +143,10 @@ theorem exists_complexAverages_minimiserAt_eq {r : ℝ} (hr : G.IsLogRadius r) (
       (fun B ↦ (retainedBackgroundMovedData V₀ B (D.toLBond hi b hb) : Matrix (Fin N) (Fin N) ℂ))
       (rowPolydiscC G (LBond D.toSeqDom) Z.radius) := by
     refine eqOn_rowPolydiscC_of_eqOn_rowPolydisc hG (fun B hB ↦ ?_)
-      (fun B _ ↦ hmoved B _) fun B hB ↦ ?_
+      (fun B _ ↦ analyticAt_retainedBackgroundMovedData _ B _) fun B hB ↦ ?_
     · exact Scales.IsAverageDefined.analyticAt (hdefB hB).2 fun c hc ↦
-        (hdefB hB).1.analyticAt hΩ (hmoved B) (bondsIn_mono hbW hc)
+        (hdefB hB).1.analyticAt hΩ (analyticAt_retainedBackgroundMovedData _ B)
+          (bondsIn_mono hbW hc)
     obtain ⟨B', hB', -⟩ := D.exists_lieRows_eq hG hB.1
     have h₁ : (Data.expMul hG B' Z.data).toLayer D = retainedBackgroundMovedData V₀ B := by
       rw [toLayer_expMul, hB']
