@@ -6,6 +6,8 @@ public import CoreLean.WilsonLoop.Core.PlainChain
 public import CoreLean.WilsonLoop.Core.ThirdExistsDomains
 public import CoreLean.WilsonLoop.Core.ThirdExistsDomainsBase
 public import CoreLean.WilsonLoop.Core.WilsonPartComplexSmall
+public import CoreLean.WilsonLoop.Core.ChainSharedInputsLog
+public import CoreLean.WilsonLoop.Core.ChainSharedInputsExterior
 public import CoreLean.WilsonLoop.Core.ChainPieceLocality
 public import CoreLean.WilsonLoop.Core.CubeFieldLocality
 public import CoreLean.WilsonLoop.Core.FieldReachedComponents
@@ -996,6 +998,14 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.third_average_defined
   have _ := @Label.AreSmallOld.third_objects_analyticAt
   have _ := @Label.AreSmallOld.third_objects_real
+  -- Core lem:chain-link and prop:chain-excess, sites sampled by the move bounds.
+  have _ := @LocalisedSetting.move_le_of_mem_plusSites
+  have _ := @Label.AreSmallOld.AreChainLinks.move_bounds
+  have _ := @Label.AreSmallOld.AreChainLinks.isLogMove_iff
+  have _ := @Label.AreSmallOld.chain_excess_of_product_log
+  -- Core prop:membership-moves, estimating the sources before the logarithms.
+  have _ := @Label.AreSmallOld.MoveBoxInputs.chainSource_le
+  have _ := @Label.AreSmallOld.membership_moves_outside_of_product_log
   trivial
 
 end CoreLean.WilsonLoop
