@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ComponentIntegralComplexAttached
 public import CoreLean.WilsonLoop.Core.BoundarySupport
 public import CoreLean.WilsonLoop.Core.ComponentInputsBoundary
+public import CoreLean.WilsonLoop.Core.StepCounts
 
 /-!
 # The lower boundary sum of a component — Core `prop:lumped-real`
@@ -66,34 +67,46 @@ def attachedBoundaryCost (ℓ : Label C n) (P : OperationParams)
     ∑ i : Fin (n + 1) with i.val ≤ P.oldOrder n, (C.R i : ℝ) ^ 4 *
       #(ℓ.attachedBoundaryCubes P X (Nat.lt_succ_iff.mp i.2))
 
-/-- A domain point in the body at order at most `h` and within one side
-of `Z_j` charges a cube of the enlargement in `prop:lumped-real`. -/
+/-- A small and old component has the distance `2 M R_n a_n` from the rest of `Z_n`, by the
+freeness (v): twice that of `distGE_Z_sdiff`. -/
+theorem IsSmallOld.distGE_two_mul_Z_sdiff (hX : ℓ.IsSmallOld P Y) :
+    DistGE (2 * (C.M * C.R n * C.L ^ n)) ((C.pi n ℓ.ord_le).unionSites Y)
+      (ℓ.Z n \ (C.pi n ℓ.ord_le).unionSites Y) := by
+  intro x hx y hy
+  obtain ⟨hyZ, hyX⟩ := mem_sdiff.mp hy
+  have hc : (C.pi n ℓ.ord_le).cubeOf y ∈ ℓ.largeCubes n ℓ.ord_le :=
+    ℓ.mem_largeCubes.mpr ((ℓ.isUnion_Λ n le_rfl).compl y hyZ)
+  have hyX' := mem_unionSites.mpr (self_mem_touchComponent hc)
+  have key := distGE_unionSites (g := C.r n ℓ.ord_le) (r := 2) fun c hc' c' hc'' hnear ↦
+    disjoint_left.mp (hX.free _ (mem_touchComponents.mpr ⟨_, hc, rfl⟩)
+      fun h ↦ hyX (mem_unionSites.mpr (h ▸ self_mem_touchComponent hc)))
+      (mem_enlargeIter.mpr ⟨c, hc', hnear.mono (by omega)⟩) (subset_enlargeIter _ _ hc'')
+  rw [CubeSystem.r_side] at key
+  exact key x (unionSites_subset_cover (C.pi_side_dvd_r ℓ.ord_le) Y hx) y
+    (unionSites_subset_cover (C.pi_side_dvd_r ℓ.ord_le) _ hyX')
+
+/-- A domain point in the body at order at most `h` and in `Z_j^∼`, so within two sides of
+`𝗋_j` of `Z_j`, charges a cube of the enlargement in `prop:lumped-real`. -/
 theorem IsSmallOld.mem_attachedBoundaryCubes (hX : ℓ.IsSmallOld P Y)
-    (hLR : 27 < C.L * C.R n) {i j : ℕ} (hi : i ≤ n) (hji : j ≤ i) (hih : i ≤ P.oldOrder n)
+    {i j : ℕ} (hi : i ≤ n) (hji : j ≤ i) (hih : i ≤ P.oldOrder n)
     {x : Site C.size} (hb : x ∈ ℓ.bodyDomain Y 0) (ho : x ∉ ℓ.Ω n)
     (hz : x ∈ ℓ.enlargedZ j (hji.trans (hi.trans ℓ.ord_le))) :
     (C.pi i (hi.trans ℓ.ord_le)).cubeOf x ∈
       refine _ (C.r i (hi.trans ℓ.ord_le)) (ℓ.attachedBoundaryCubes P Y hi) := by
   have hx := by_contra fun hn ↦ ho (hX.mem_Ω_of_mem_bodyDomain_of_notMem (by norm_num) hb hn)
-  obtain ⟨c, hc, hcx⟩ := mem_enlarge.mp (mem_unionSites.mp hz)
-  obtain ⟨z, hzc, hxz⟩ := (C.pi j _).exists_cubeOf_eq_dinf_le hcx.symm
-  rw [one_mul] at hxz
-  have hzj := ℓ.mem_largeCubes.mp hc (mem_sites.mpr hzc)
+  obtain ⟨z, hzj, hxz⟩ := ℓ.exists_dinf_le_of_mem_enlargedZ hz
   have hzi := ℓ.Z_mono hji hzj
   have hzX : z ∈ (C.pi n ℓ.ord_le).unionSites Y := by
     by_contra h
-    have hfar := hX.distGE_Z_sdiff x hx z (mem_sdiff.mpr ⟨ℓ.Z_mono hi hzi, h⟩)
-    have hlt := C.mul_M_mul_pow_lt_M_mul_R_mul_pow hLR
-      ((hji.trans hih).trans_lt hX.oldOrder_lt)
-    rw [C.pi_side] at hxz
-    rw [mul_assoc] at hlt
+    have hfar := hX.distGE_two_mul_Z_sdiff x hx z (mem_sdiff.mpr ⟨ℓ.Z_mono hi hzi, h⟩)
+    have hle := C.M_mul_R_mul_pow_le (hji.trans hi) ℓ.ord_le
+    have hpos := C.one_le_M_mul_R_mul_pow n
     omega
-  have hdist := hxz.trans (Nat.le_of_dvd (C.r i (hi.trans ℓ.ord_le)).side_pos
-    (C.pi_side_dvd_r_of_le hji (hi.trans ℓ.ord_le)))
+  have hdist := hxz.trans (Nat.mul_le_mul_left 2 (C.M_mul_R_mul_pow_le hji (hi.trans ℓ.ord_le)))
   rw [mem_refine, parent_cubeOf (C.pi_side_dvd_r _)]
   exact mem_enlargeIter.mpr ⟨_, mem_meeting_iff_exists_cubeOf_eq.mpr
     ⟨z, mem_inter.mpr ⟨hzi, mem_inter.mpr ⟨ℓ.Z_mono hih hzi, hzX⟩⟩, rfl⟩,
-    near_of_dinf_le ((dinf_comm z x).le.trans (hdist.trans (by omega)))⟩
+    near_of_dinf_le ((dinf_comm z x).le.trans (hdist.trans_eq (by rw [CubeSystem.r_side])))⟩
 
 end Label
 
@@ -104,7 +117,7 @@ namespace CoreTerm
 reading of order at most `h`, together with its estimate at this argument. -/
 theorem IsAttachedBoundaryRead.exists_counted {k : TermIndex C} {z : ℂ}
     (h : t.IsAttachedBoundaryRead P d D 𝔖 X k z) (ht : t.IsDensityTerm d D 𝔖)
-    (hκ : kappaC + 1 ≤ d.κ) (hX : t.label.IsSmallOld P X) (hLR : 27 < C.L * C.R n)
+    (hκ : kappaC + 1 ≤ d.κ) (hX : t.label.IsSmallOld P X)
     (hi : t.boundaryOrder k ≤ P.oldOrder n) (hz : z ≠ 0) :
     (∃ i : Fin (n + 1), i.val ≤ P.oldOrder n ∧
       ∃ Δ ∈ refine (C.pi i ((Nat.lt_succ_iff.mp i.2).trans t.label.ord_le))
@@ -130,7 +143,7 @@ theorem IsAttachedBoundaryRead.exists_counted {k : TermIndex C} {z : ℂ}
     ((t.label.le_topLayer le_rfl (not_disjoint_iff.mpr ⟨x, hs, hx'⟩)).trans
       ((le_max_left _ _).trans hi))
   refine ⟨⟨i, Nat.lt_succ_of_le hin⟩, hi, _,
-    hX.mem_attachedBoundaryCubes hLR hin hji hi (hbody hs) ho hxz, ?_⟩
+    hX.mem_attachedBoundaryCubes hin hji hi (hbody hs) ho hxz, ?_⟩
   refine mem_image.mpr ⟨⟨j, Y⟩, mem_sigma.mpr ⟨mem_univ _, mem_filter.mpr
     ⟨(mem_filter.mp hY).1, hji, hY, fun he ↦ hz (hv he), rfl, ?_⟩⟩, rfl⟩
   exact mem_cover.mpr ⟨_, mem_unionSites.mp hx, parent_cubeOf
@@ -140,7 +153,7 @@ theorem IsAttachedBoundaryRead.exists_counted {k : TermIndex C} {z : ℂ}
 configuration of `prop:component-integral-complex`(ii). -/
 theorem sum_attachedBoundary_le (ht : t.IsDensityTerm d D 𝔖)
     (hκ : kappaC + 1 ≤ d.κ) (hb : 0 ≤ d.B₀) (hX : t.label.IsSmallOld P X)
-    (hLR : 27 < C.L * C.R n) (hc : t.HasCountableBoundaryTerms)
+    (hc : t.HasCountableBoundaryTerms)
     (hr : ∀ k ∈ J, t.IsAttachedBoundaryRead P d D 𝔖 X k (v.bodyRead X k)) :
     ∑ k ∈ J with t.boundaryOrder k ≤ P.oldOrder n, ‖v.bodyRead X k‖ ≤
       t.label.attachedBoundaryCost P X d.B₀ := by
@@ -153,7 +166,7 @@ theorem sum_attachedBoundary_le (ht : t.IsDensityTerm d D 𝔖)
   · intro k hk hz
     obtain ⟨hk, hi⟩ := mem_filter.mp hk
     obtain ⟨⟨i, hi, Δ, hΔ, hcount⟩, hle⟩ :=
-      (hr k hk).exists_counted ht hκ hX hLR hi hz
+      (hr k hk).exists_counted ht hκ hX hi hz
     exact ⟨⟨⟨i, Δ⟩, mem_sigma.mpr ⟨mem_filter.mpr ⟨mem_univ _, hi⟩, hΔ⟩, hcount⟩, hle⟩
   have he (i : Fin (n + 1)) (hi : i.val ≤ C.k) :
       (C.r i hi).side / (C.pi i hi).side = C.R i := by

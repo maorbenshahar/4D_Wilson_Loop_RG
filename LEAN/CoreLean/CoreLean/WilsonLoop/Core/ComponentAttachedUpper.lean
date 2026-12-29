@@ -157,10 +157,8 @@ theorem AdmissibleConstants.eventually_hasBoundarySplit (a : AdmissibleConstants
     with γ H Hlog S ĝ ha hg hSL N n G _ _ t P X d D 𝔖 J v ht hB hκ hX hN hs hi hr ho
   subst B
   have hR := ha.L_le_R_of_one_lt_log t.label.ord_le (Hlog ha hg n t.label.ord_le)
-  have hLR : 27 < S.L * S.R n :=
-    lt_of_lt_of_le (by omega : 27 < S.L) (Nat.le_mul_of_pos_right _ (by omega))
   refine ⟨ho, fun hc ↦ CoreTerm.sum_attachedBoundary_le ht (by linarith only [hκ]) hb
-    hX hLR hc hr, fun hc ↦ ?_⟩
+    hX hc hr, fun hc ↦ ?_⟩
   refine (CoreTerm.sum_upperBoundary_le ht hκ hb hX hs hi (by omega) hc hr).trans ?_
   rw [hN]
   exact H ha hg hSL n t.label.ord_le _ (P.oldOrder_le n) (by
