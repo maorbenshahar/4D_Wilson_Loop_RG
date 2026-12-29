@@ -292,6 +292,76 @@ local notation "J₁" e:arg => thirdData h𝒳 hL 𝔫 (F e) K₂ (d₂ e) χ (a
 local notation "k₁" e:arg => thirdGauge h𝒳 hL 𝔫 Y₁ (LinkMaps.move M) (LinkMaps.exponent M)
   (LinkMaps.factor M) (LinkMaps.gauge M) (J₁ e) (h₁ e)
 
+section
+
+variable {u : E → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+
+local notation "arg₁" e:arg => thirdData h𝒳 hL 𝔫 (F e) K₂ (d₂ e) χ (aX e) (u e)
+  (V e) (B e) (y₂ e) (H₁ e) (k₂ e)
+local notation "outGauge" e:arg => thirdGauge h𝒳 hL 𝔫 Y₁ (LinkMaps.move M) (LinkMaps.exponent M)
+  (LinkMaps.factor M) (LinkMaps.gauge M) (arg₁ e) (u e)
+
+/-- Holomorphy in `prop:third-configuration` with a parameter-dependent
+site gauge and the chart of the logarithm only on exceptional rows. -/
+theorem third_objects_analyticAt_of_gauge (hm : maps) (hc : (𝔖₁).D'.HasCollar (𝔖₁).Y)
+    (τ s : ℝ)
+    (hJ : ∀ᶠ e in nhds p, ∃ t ≤ ϑ, (𝔖₁).IsLinkArgument n D₁ hG₁ ν U M.centre t ϑ (arg₁ e))
+    (hB : ∀ b ∈ bondsIn (𝔖₁).X, AnalyticAt ℂ (fun e ↦ ((B e).config b.1 b.2 : Mat)) p)
+    (hy₂ : ∀ b ∈ bondsIn (𝔖₁).X, AnalyticAt ℂ (fun e ↦ y₂ e b.1 b.2) p)
+    (hH : ∀ b ∈ bondsIn (𝔖₁).X, AnalyticAt ℂ (fun e ↦
+      AdF1 (fun x ↦ (k₂ e x)⁻¹) (H₁ e) b.1 b.2) p)
+    (hcut : ∀ b ∈ bondsIn K₂, AnalyticAt ℂ (fun e ↦ (F e).cutField (d₂ e) b.1 b.2) p)
+    (ha : ∀ X ∈ 𝒳, ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X), χ X b.2 ≠ 0 →
+      AnalyticAt ℂ (fun e ↦ aX e X b.1 b.2) p)
+    (hh : ∀ x ∈ (𝔖₁).Y, AnalyticAt ℂ (fun e ↦ (u e x : Mat)) p)
+    (hV : ∀ i hi, ∀ b ∈ (𝔖₁).D'.layerBonds i hi, b ∈ C.bondsWithin i hi (𝔖₁).Y →
+      h𝒳.IsThirdExponentBond hL χ i hi b → AnalyticAt ℂ (fun e ↦ (V e i b.1 b.2 : Mat)) p)
+    (hdef : ∀ i hi, ∀ b ∈ (𝔖₁).D'.layerBonds i hi, b ∈ C.bondsWithin i hi (𝔖₁).Y →
+      h𝒳.IsThirdExponentBond hL χ i hi b → C.IsAverageDefined i hi (W₁ p) b ∧
+      ‖(((V p).transform (fun x ↦ (u p x)⁻¹) i b.1 b.2 *
+        (C.complexAverages (W₁ p) i b.1 b.2)⁻¹ : GLN) : Mat) - 1‖ < 1) :
+    (𝔖₁).IsHolomorphicLinkAt (fun e ↦ arg₁ e) p ∧
+    (∀ x ∈ (𝔖₁).Y, AnalyticAt ℂ (fun e ↦ (u e x : Mat)) p) ∧
+    (∀ b ∈ bondsIn (𝔖₁).X, AnalyticAt ℂ (fun e ↦ M.move (arg₁ e) b.1 b.2) p) ∧
+    (∀ i hi, ∀ b ∈ (𝔖₁).D'.layerBonds i hi, b ∈ C.bondsWithin i hi (𝔖₁).Y →
+      AnalyticAt ℂ (fun e ↦ M.exponent (arg₁ e) i b.1 b.2) p) ∧
+    (∀ b ∈ bondsIn (𝔖₁).X, AnalyticAt ℂ (fun e ↦ (M.eval τ s (arg₁ e)).field b.1 b.2) p) ∧
+    ∀ x ∈ (𝔖₁).Y, AnalyticAt ℂ (fun e ↦ ((outGauge e) x : Mat)) p := by
+  classical
+  have hinner (b : Fin 4 × Site C.size) : AnalyticAt ℂ (fun e ↦ (inner₁ e) b.1 b.2) p := by
+    by_cases hb : b ∈ bondsIn K₂
+    · simp only [thirdInner, Prod.mk.eta, ite_eq_left hb]
+      exact hcut b hb
+    by_cases hw : b.2 ∉ near₉ ∧ b.2 + unit _ b.1 ∉ near₉
+    swap
+    · simp only [thirdInner, Prod.mk.eta, ite_eq_right hb, ite_eq_right hw]
+      exact analyticAt_const
+    by_cases he : ∃ X ∈ 𝒳, χ X b.2 ≠ 0 ∧ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X)
+    · simp only [thirdInner, Prod.mk.eta, ite_eq_right hb, ite_eq_left hw, dite_eq_left he]
+      exact (ha _ he.choose_spec.1 b he.choose_spec.2.2 he.choose_spec.2.1).fun_const_smul
+    simp only [thirdInner, Prod.mk.eta, ite_eq_right hb, ite_eq_left hw, dite_eq_right he]
+    exact analyticAt_const
+  have hW (b) (hb : b ∈ bondsIn (𝔖₁).Y) :
+      AnalyticAt ℂ (fun e ↦ ((W₁ e) b.1 b.2 : Mat)) p := by
+    have hb' := bondsIn_mono (𝔖₁).Y_subset_X hb
+    exact analyticAt_expMul (hinner b) (analyticAt_expMul (hy₂ b hb') (hB b hb'))
+  have hlink : (𝔖₁).IsHolomorphicLinkAt (fun e ↦ arg₁ e) p := by
+    refine ⟨hB, hy₂, fun b _ ↦ hinner b, hH, ?_⟩
+    intro i hi b hb hy
+    refine analyticAt_thirdExponent (h := fun e ↦ u e) (W := fun e ↦ W₁ e) (V := V)
+      (χ := χ) hc hb hy hh (hV i hi b hb hy) hW (hdef i hi b hb hy)
+  obtain ⟨hA, hE, hυ⟩ := hm.isChainLinkMap.holomorphic E _ p hJ hlink
+  obtain ⟨hy, hg⟩ := hm.isCollarFlowMap.holomorphic E
+    (fun e ↦ ⟨(arg₁ e).toFlowBase, M.move (arg₁ e), M.exponent (arg₁ e)⟩) p
+    (hJ.mono fun e he ↦ he.imp fun t h ↦
+      (hm.isChainLinkMap.isChainLink t h.1 ϑ le_rfl _ h.2).isFlowArgument) ⟨hB, hA, hE⟩
+  refine ⟨hlink, hh, hA, hE, hy, fun x hx ↦ ?_⟩
+  simp only [thirdGauge, LocalisedSetting.linkGauge, Units.val_mul]
+  exact ((hh _ ((𝔖₁).D'.bc_mem_of_Ω_one_subset hc.Ω_one_subset hx)).fun_mul
+    (hυ x hx)).fun_mul (RelativeAverage.inv_analyticAt (hg x hx))
+
+end
+
 /-- Holomorphy in the local data of the third configuration. The field
 and the gauge of a component are used only on its cut-off support. The
 datum and the average chart are needed only on the exceptional rows. -/
@@ -333,40 +403,12 @@ theorem third_objects_analyticAt (hm : maps) (hc : (𝔖₁).D'.HasCollar (𝔖�
       exact hk _ he.choose_spec.1 _ hx he.choose_spec.2
     simp only [thirdTransformAt, ite_eq_right hw, dite_eq_right he]
     exact hk₂ x hx
-  have hinner (b : Fin 4 × Site C.size) : AnalyticAt ℂ (fun e ↦ (inner₁ e) b.1 b.2) p := by
-    by_cases hb : b ∈ bondsIn K₂
-    · simp only [thirdInner, Prod.mk.eta, ite_eq_left hb]
-      exact hcut b hb
-    by_cases hw : b.2 ∉ near₉ ∧ b.2 + unit _ b.1 ∉ near₉
-    swap
-    · simp only [thirdInner, Prod.mk.eta, ite_eq_right hb, ite_eq_right hw]
-      exact analyticAt_const
-    by_cases he : ∃ X ∈ 𝒳, χ X b.2 ≠ 0 ∧ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X)
-    · simp only [thirdInner, Prod.mk.eta, ite_eq_right hb, ite_eq_left hw, dite_eq_left he]
-      exact (ha _ he.choose_spec.1 b he.choose_spec.2.2 he.choose_spec.2.1).fun_const_smul
-    simp only [thirdInner, Prod.mk.eta, ite_eq_right hb, ite_eq_left hw, dite_eq_right he]
-    exact analyticAt_const
-  have hW (b) (hb : b ∈ bondsIn (𝔖₁).Y) :
-      AnalyticAt ℂ (fun e ↦ ((W₁ e) b.1 b.2 : Mat)) p := by
-    have hb' := bondsIn_mono (𝔖₁).Y_subset_X hb
-    exact analyticAt_expMul (hinner b) (analyticAt_expMul (hy₂ b hb') (hB b hb'))
-  have hlink : (𝔖₁).IsHolomorphicLinkAt (fun e ↦ J₁ e) p := by
-    refine ⟨hB, hy₂, fun b _ ↦ hinner b, hH, ?_⟩
-    intro i hi b hb hy
-    refine analyticAt_thirdExponent (h := fun e ↦ h₁ e) (W := fun e ↦ W₁ e) (V := V)
-      (χ := χ) hc hb hy hh (hV i hi b hb hy) hW ?_
-    intro H
-    obtain ⟨hav, hcomp⟩ := hdef i hi b hb hy H
-    exact ⟨hav, H.log_chart (F := F p) (W := W₁ p) hcomp⟩
-  obtain ⟨hA, hE, hυ⟩ := hm.isChainLinkMap.holomorphic E _ p hJ hlink
-  obtain ⟨hy, hg⟩ := hm.isCollarFlowMap.holomorphic E
-    (fun e ↦ ⟨(J₁ e).toFlowBase, M.move (J₁ e), M.exponent (J₁ e)⟩) p
-    (hJ.mono fun e he ↦ he.imp fun t h ↦
-      (hm.isChainLinkMap.isChainLink t h.1 ϑ le_rfl _ h.2).isFlowArgument) ⟨hB, hA, hE⟩
-  refine ⟨hlink, hh, hA, hE, hy, fun x hx ↦ ?_⟩
-  simp only [thirdGauge, LocalisedSetting.linkGauge, Units.val_mul]
-  exact ((hh _ ((𝔖₁).D'.bc_mem_of_Ω_one_subset hc.Ω_one_subset hx)).fun_mul
-    (hυ x hx)).fun_mul (RelativeAverage.inv_analyticAt (hg x hx))
+  refine third_objects_analyticAt_of_gauge (u := fun e ↦ h₁ e) (F := F) (d₂ := d₂)
+    (χ := χ) (aX := aX) (H₁ := H₁) (k₂ := k₂) (B := B) (V := V) (y₂ := y₂)
+    hm hc τ s hJ hB hy₂ hH hcut ha hh hV ?_
+  intro i hi b hb hy H
+  obtain ⟨hav, hcomp⟩ := hdef i hi b hb hy H
+  exact ⟨hav, H.log_chart (F := F p) (W := W₁ p) hcomp⟩
 
 end Analytic
 
@@ -386,6 +428,69 @@ local notation "W₁" => expMul (C.spacing 0 : ℂ) inner₁
 local notation "J₁" => thirdData h𝒳 hL 𝔫 F K₂ d₂ χ aX h₁ V B y₂ H₁ k₂
 local notation "k₁" => thirdGauge h𝒳 hL 𝔫 Y₁ (LinkMaps.move M) (LinkMaps.exponent M)
   (LinkMaps.factor M) (LinkMaps.gauge M) J₁ h₁
+
+section
+
+variable {u : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+
+local notation "arg₁" => thirdData h𝒳 hL 𝔫 F K₂ d₂ χ aX u V B y₂ H₁ k₂
+local notation "outGauge" => thirdGauge h𝒳 hL 𝔫 Y₁ (LinkMaps.move M) (LinkMaps.exponent M)
+  (LinkMaps.factor M) (LinkMaps.gauge M) arg₁ u
+
+/-- Reality in `prop:third-configuration` for a site gauge in the group
+and the conjugated boundary form in the real Lie algebra. -/
+theorem third_objects_real_of_gauge (hm : maps) (hc : (𝔖₁).D'.HasCollar (𝔖₁).Y)
+    (hτ : τ ≤ ϑ) (hs : s ≤ ϑ)
+    (hJ : (𝔖₁).IsLinkArgument n D₁ hG₁ ν U M.centre τ s arg₁)
+    (hB : ∀ b ∈ bondsIn (𝔖₁).X, B.config b.1 b.2 ∈ G.carrier)
+    (hg : ∀ x ∈ (𝔖₁).Y, B.gauge x ∈ G.carrier)
+    (hy₂ : ∀ b ∈ bondsIn (𝔖₁).X, y₂ b.1 b.2 ∈ G.lie)
+    (hH : ∀ b ∈ bondsIn (𝔖₁).X, AdF1 (fun x ↦ (k₂ x)⁻¹) H₁ b.1 b.2 ∈ G.lie)
+    (hcut : ∀ b ∈ bondsIn K₂, F.cutField d₂ b.1 b.2 ∈ G.lie)
+    (ha : ∀ X ∈ 𝒳, ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X), χ X b.2 ≠ 0 →
+      aX X b.1 b.2 ∈ G.lie)
+    (hh : ∀ x ∈ (𝔖₁).Y, u x ∈ G.carrier)
+    (hV : ∀ i hi, ∀ b ∈ (𝔖₁).D'.layerBonds i hi, b ∈ C.bondsWithin i hi (𝔖₁).Y →
+      h𝒳.IsThirdExponentBond hL χ i hi b → V i b.1 b.2 ∈ G.carrier)
+    (hdef : ∀ i hi, ∀ b ∈ (𝔖₁).D'.layerBonds i hi, b ∈ C.bondsWithin i hi (𝔖₁).Y →
+      h𝒳.IsThirdExponentBond hL χ i hi b → C.IsAverageDefined i hi W₁ b ∧
+      ‖((V.transform (fun x ↦ (u x)⁻¹) i b.1 b.2 *
+        (C.complexAverages W₁ i b.1 b.2)⁻¹ : GLN) : Mat) - 1‖ < 1) :
+    (∀ b ∈ bondsIn (𝔖₁).X, (arg₁).inner b.1 b.2 ∈ G.lie) ∧
+    (∀ i hi, ∀ b ∈ (𝔖₁).D'.layerBonds i hi, b ∈ C.bondsWithin i hi (𝔖₁).Y →
+      (arg₁).exponent i b.1 b.2 ∈ G.lie) ∧
+    (∀ x ∈ (𝔖₁).Y, u x ∈ G.carrier) ∧
+    (∀ b ∈ bondsIn (𝔖₁).X, M.move arg₁ b.1 b.2 ∈ G.lie) ∧
+    (∀ i hi, ∀ b ∈ (𝔖₁).D'.layerBonds i hi, b ∈ C.bondsWithin i hi (𝔖₁).Y →
+      M.exponent arg₁ i b.1 b.2 ∈ G.lie) ∧
+    (∀ b ∈ bondsIn (𝔖₁).X, (M.eval τ s arg₁).field b.1 b.2 ∈ G.lie) ∧
+    ∀ x ∈ (𝔖₁).Y, (outGauge) x ∈ G.carrier := by
+  have hinner (b : Fin 4 × Site C.size) : (inner₁) b.1 b.2 ∈ G.lie := by
+    rw [thirdInner]
+    split
+    · exact hcut b ‹_›
+    split
+    · split
+      · rename_i he
+        exact G.smul_mem_lie (ha _ he.choose_spec.1 b he.choose_spec.2.2 he.choose_spec.2.1) _
+      exact G.zero_mem_lie
+    exact G.zero_mem_lie
+  have hW (b) (hb : b ∈ bondsIn (𝔖₁).Y) : (W₁) b.1 b.2 ∈ G.carrier := by
+    have hb' := bondsIn_mono (𝔖₁).Y_subset_X hb
+    exact mul_mem ((hinner b).2 _) (mul_mem ((hy₂ b hb').2 _) (hB b hb'))
+  have hexp (i) (hi) (b) (hb : b ∈ (𝔖₁).D'.layerBonds i hi)
+      (hy : b ∈ C.bondsWithin i hi (𝔖₁).Y) : (arg₁).exponent i b.1 b.2 ∈ G.lie := by
+    refine thirdExponent_mem_lie (χ := χ) hc hb hy hh (hV i hi b hb hy) hW (hdef i hi b hb hy)
+      (hJ.exponent_mem i hi b hb hy)
+  obtain ⟨hA, hE, hυ⟩ := hm.isChainLinkMap.real τ hτ s hs _ hJ hB
+    (fun b hb ↦ ⟨hy₂ b hb, hinner b, hH b hb⟩) hexp
+  obtain ⟨hg', hy⟩ := hm.isCollarFlowMap.real τ _
+    (hm.isChainLinkMap.isChainLink τ hτ s hs _ hJ).isFlowArgument hB hg hA hE
+  exact ⟨fun b _ ↦ hinner b, hexp, hh, hA, hE, hy,
+    fun x hx ↦ mul_mem (mul_mem (hh _ ((𝔖₁).D'.bc_mem_of_Ω_one_subset hc.Ω_one_subset hx))
+      (hυ x hx)) (inv_mem (hg' x hx))⟩
+
+end
 
 /-- At real arguments the inner move, both logarithms and the output
 field belong to the real Lie algebra. Both transformations belong to the
@@ -427,34 +532,13 @@ theorem third_objects_real (hm : maps) (hc : (𝔖₁).D'.HasCollar (𝔖₁).Y)
     · rename_i he
       exact hk _ he.choose_spec.1 x hx he.choose_spec.2
     exact hk₂ x ((𝔖₁).Y_subset_X hx)
-  have hinner (b : Fin 4 × Site C.size) : (inner₁) b.1 b.2 ∈ G.lie := by
-    rw [thirdInner]
-    split
-    · exact hcut b ‹_›
-    split
-    · split
-      · rename_i he
-        exact G.smul_mem_lie (ha _ he.choose_spec.1 b he.choose_spec.2.2 he.choose_spec.2.1) _
-      exact G.zero_mem_lie
-    exact G.zero_mem_lie
-  have hW (b) (hb : b ∈ bondsIn (𝔖₁).Y) : (W₁) b.1 b.2 ∈ G.carrier := by
-    have hb' := bondsIn_mono (𝔖₁).Y_subset_X hb
-    exact mul_mem ((hinner b).2 _) (mul_mem ((hy₂ b hb').2 _) (hB b hb'))
-  have hexp (i) (hi) (b) (hb : b ∈ (𝔖₁).D'.layerBonds i hi)
-      (hy : b ∈ C.bondsWithin i hi (𝔖₁).Y) : (J₁).exponent i b.1 b.2 ∈ G.lie := by
-    refine thirdExponent_mem_lie (χ := χ) hc hb hy hh (hV i hi b hb hy) hW ?_
-      (hJ.exponent_mem i hi b hb hy)
-    intro H
-    obtain ⟨hav, hcomp⟩ := hdef i hi b hb hy H
-    exact ⟨hav, H.log_chart (F := F) (W := W₁) hcomp⟩
-  obtain ⟨hA, hE, hυ⟩ := hm.isChainLinkMap.real τ hτ s hs _ hJ hB
-    (fun b hb ↦ ⟨hy₂ b hb, hinner b,
-      GaugeGroup.Ad_mem_lie (inv_mem (hk₂ _ (mem_bondsIn.1 hb).1)) (hH b hb)⟩) hexp
-  obtain ⟨hg', hy⟩ := hm.isCollarFlowMap.real τ _
-    (hm.isChainLinkMap.isChainLink τ hτ s hs _ hJ).isFlowArgument hB hg hA hE
-  exact ⟨fun b _ ↦ hinner b, hexp, hh, hA, hE, hy,
-    fun x hx ↦ mul_mem (mul_mem (hh _ ((𝔖₁).D'.bc_mem_of_Ω_one_subset hc.Ω_one_subset hx))
-      (hυ x hx)) (inv_mem (hg' x hx))⟩
+  refine third_objects_real_of_gauge (u := h₁) (F := F) (d₂ := d₂) (χ := χ) (aX := aX)
+    (H₁ := H₁) (k₂ := k₂) (B := B) (V := V) (y₂ := y₂) hm hc hτ hs hJ hB hg hy₂
+    (fun b hb ↦ GaugeGroup.Ad_mem_lie (inv_mem (hk₂ _ (mem_bondsIn.1 hb).1)) (hH b hb))
+    hcut ha hh hV ?_
+  intro i hi b hb hy H
+  obtain ⟨hav, hcomp⟩ := hdef i hi b hb hy H
+  exact ⟨hav, H.log_chart (F := F) (W := W₁) hcomp⟩
 
 end Real
 

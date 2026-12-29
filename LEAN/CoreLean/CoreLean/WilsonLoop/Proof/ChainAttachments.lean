@@ -1184,6 +1184,9 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_inputs.{0}
   -- Core prop:third-configuration, the case without a component.
   have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_empty
+  -- Core prop:third-configuration, original parameters at the cell gauge.
+  have _ := @Label.AreSmallOld.IsSecondConfigMap.third_analyticAt
+  have _ := @Label.AreSmallOld.IsSecondConfigMap.third_real
   trivial
 
 end CoreLean.WilsonLoop
