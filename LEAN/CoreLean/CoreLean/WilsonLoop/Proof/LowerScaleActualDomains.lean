@@ -19,7 +19,9 @@ public import CoreLean.WilsonLoop.Proof.LowerScaleActualBase
 The set Q_* need not be a union of cubes. We take the formation on a larger
 domain and restrict its representative and its interior current separately.
 The conditions of the space on boxes up to side 20 L M aⱼ and the derived
-charts are the additional inputs of the inclusion in the first family.
+charts are the additional inputs of the inclusion in the first family
+(`HasLowerRegularGauges`; over regular fields they are proved in
+`Proof/LowerBoxGaugesDomains.lean`).
 
 ## References
 
@@ -74,6 +76,26 @@ theorem mem_lowerLayer (h : IsConstructionPair P D R 𝓚 o κ ℓ.Ω j Y (A.pai
     (constructionPairs_subset_layerPairSpace
       (show A.pairOn Y ∈ constructionPairs P D R 𝓚 ℓ.Ω j Y from ⟨_, _, _, _, h⟩)) hXY h.le_k
 
+/-- The conditions (i)–(iii) of Core `def:pair-space` on a subset of Ωⱼ, for the real part of the
+actual formation. All the bounds apart from the gauges of the large boxes follow from (E1)–(E4). -/
+theorem exists_isPairSpaceRep_on_subset
+    (h : IsConstructionPair P D R 𝓚 o κ ℓ.Ω j Y (A.pairOn Y) U B)
+    (hXY : X ⊆ Y) (hX : X ⊆ ℓ.Ω j) (h₀ : R.ρ₀ j ≤ α₀) (h₁ : R.ρ₁ j ≤ α₁)
+    (hbox : ∀ H : CoverBox, H.IsUnionOfCubes (C.L ^ (C.eM + j)) →
+      H.side ≤ 20 * C.L * C.M * C.L ^ j → (∀ z ∈ H.sites, ofs 0 z ∈ X) →
+      HasGaugeOn G (C.spacing 0) ((SupportField.restrict X (U.extend 1)).extend 1).toConfig
+        H.sites (C.spacing j) (H.side * C.spacing 0 / C.spacing j * P.Br * α₀)) :
+    ∃ F, IsPairSpaceRep C G P.βd P.Br j α₀ α₁ α₀ (A.pairOn X)
+      (SupportField.restrict X (U.extend 1)) F := by
+  obtain ⟨F, K, hr⟩ := h.hasExplicitConditions
+  have hm := (hr.restrict hXY h.le_k).mono P.Br_nonneg
+    (R.plusBounds_leUpTo_ofRadii P.β_pos.le P.β_lt_one.le)
+  have he := hm.mono P.Br_nonneg (LayerBounds.leUpTo_ofRadii P.β_lt_one.le
+    (fun l _ ↦ le_max_left (R.ρ₀ l) α₀) (fun l _ ↦ le_max_left (R.ρ₁ l) α₁))
+  refine ⟨F, ?_⟩
+  simpa only [max_eq_right h₀, max_eq_right h₁, TermArgument.pairOn, PairOn.restrict_ofConfig] using
+    he.isPairSpaceRep_of_subset hX (by simpa only [max_eq_right h₀] using hbox)
+
 /-- Core `lem:sets-in-spaces` on a subset of Ωⱼ. Use the representative
 of the actual formation. All the bounds apart from the large boxes and the
 derived charts follow from (E1)–(E4). -/
@@ -82,14 +104,8 @@ theorem mem_pairSpace_on_subset
     (hXY : X ⊆ Y) (hX : X ⊆ ℓ.Ω j) (h₀ : R.ρ₀ j ≤ α₀) (h₁ : R.ρ₁ j ≤ α₁)
     (hg : HasLowerRegularGauges P j (A.pairOn X) (SupportField.restrict X (U.extend 1)) α₀) :
     A.pairOn X ∈ pairSpace P j X α₀ α₁ α₀ := by
-  obtain ⟨F, K, hr⟩ := h.hasExplicitConditions
-  have hm := (hr.restrict hXY h.le_k).mono P.Br_nonneg
-    (R.plusBounds_leUpTo_ofRadii P.β_pos.le P.β_lt_one.le)
-  have he := hm.mono P.Br_nonneg (LayerBounds.leUpTo_ofRadii P.β_lt_one.le
-    (fun l _ ↦ le_max_left (R.ρ₀ l) α₀) (fun l _ ↦ le_max_left (R.ρ₁ l) α₁))
-  refine ⟨_, F, ?_, hg.derived⟩
-  simpa only [max_eq_right h₀, max_eq_right h₁, TermArgument.pairOn, PairOn.restrict_ofConfig] using
-    he.isPairSpaceRep_of_subset hX (by simpa only [max_eq_right h₀] using hg.box)
+  obtain ⟨F, hF⟩ := h.exists_isPairSpaceRep_on_subset hXY hX h₀ h₁ hg.box
+  exact ⟨_, F, hF, hg.derived⟩
 
 /-- The regular part of the cell is read only in Λⱼ, including in the collar. -/
 theorem mem_lowerRegular (T : TermAction N C Pe)

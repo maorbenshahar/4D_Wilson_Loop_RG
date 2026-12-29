@@ -1084,6 +1084,13 @@ theorem componentAttachments : True := by
   have _ := @exists_baseRead_of_move_regularField.{0}
   have _ := @IsConstructionPair.eqOnInterior_ofCurrent.{0}
   have _ := @exists_eventually_baseRead_background
+  -- lem:sets-in-spaces, part (a): the gauges of the boxes of a pair space over a regular field.
+  have _ := @GField.isRegularOn_of_mem_regularFields
+  have _ := @exists_hasGaugeOn_box
+  -- lem:sets-in-spaces: the gauges and the derived charts over the fields of 𝔘_W(α).
+  have _ := @exists_hasLowerRegularGauges_of_mem_regularFields
+  -- prop:lower-scale-chain, lem:sets-in-spaces: the regular part of a cell at the backgrounds.
+  have _ := @exists_eventually_mem_lowerRegular_background
   trivial
 
 end CoreLean.WilsonLoop
