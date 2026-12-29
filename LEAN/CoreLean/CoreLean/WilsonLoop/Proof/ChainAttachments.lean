@@ -701,6 +701,9 @@ theorem chainAttachments : True := by
   -- Core lem:stage-frame (d), product and affine form bound
   have _ := @AdmissibleConstants.eventually_stage_size_sum_le
   have _ := @StageFrameData.Ready.uniform_affine_base
+  -- Core lem:stage-frame (ii), refined distances, rows and determining blocks
+  have _ := @Label.AreSmallOld.stageFineDistance_nonneg
+  have _ := @Label.AreSmallOld.IsStageFrameRun.observation
   trivial
 
 end CoreLean.WilsonLoop

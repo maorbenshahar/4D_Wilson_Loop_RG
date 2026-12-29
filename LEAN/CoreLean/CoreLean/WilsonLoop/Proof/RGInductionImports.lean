@@ -355,6 +355,9 @@ public import CoreLean.WilsonLoop.Core.StageFrameLast
 public import CoreLean.WilsonLoop.Core.StageFrameStep
 public import CoreLean.WilsonLoop.Core.StageFrameProduct
 public import CoreLean.WilsonLoop.Core.StageFrameSettings
+public import CoreLean.WilsonLoop.Core.StageFrameReadyDistance
+public import CoreLean.WilsonLoop.Core.StageFrameReadyRows
+public import CoreLean.WilsonLoop.Core.StageFrameReadyBlocks
 public import CoreLean.WilsonLoop.Core.StageFrameReadyCost
 public import CoreLean.WilsonLoop.Core.StageFrameReadyBase
 public import CoreLean.WilsonLoop.Core.StageFrameReadyStep
