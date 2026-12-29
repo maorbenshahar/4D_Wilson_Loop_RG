@@ -1730,6 +1730,7 @@ public import CoreLean.WilsonLoop.Core.MinimiserLocality
 public import CoreLean.WilsonLoop.Core.MinimiserMultiplier
 public import CoreLean.WilsonLoop.Core.MinimiserPairs
 public import CoreLean.WilsonLoop.Core.MinimiserRegime
+public import CoreLean.WilsonLoop.Core.MinimiserRestriction
 public import CoreLean.WilsonLoop.Core.MinimiserSetting
 public import CoreLean.WilsonLoop.Core.MinimiserSmallerBound
 public import CoreLean.WilsonLoop.Core.MinimiserSmallness

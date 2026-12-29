@@ -919,6 +919,8 @@ theorem componentAttachments : True := by
   have _ := @DomainSeq.exists_averageRows_complexAxialMinimiser
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_data_of_mem_rowPolydisc
   have _ := @DomainSeq.exists_lieRows_eq_averageRows
+  -- the restriction of a minimiser at complex data to a sequence with smaller domains.
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_restrictionFamily
   trivial
 
 end CoreLean.WilsonLoop
