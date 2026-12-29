@@ -314,6 +314,147 @@ def MinimiserConstants.IsThirdExistsConstants (K : MinimiserConstants G r L) (hr
     RChoice.IsChainCentreTerm hρ hL 𝔫 R c₉ B₈ z Vt V K Kd ν ϑ₁ aᵥ ε εs α CR BΛ v W₀ →
     RChoice.IsThirdExistsTerm hρ hL 𝔫 R hr K Kd ν 𝒬 c₉ B₈ z Vt V ϑ₁ aᵥ ε εs α CR BΛ v W₀
 
+/-- The constants of `lem:third-exists` with both outputs of the first two
+links. Retain the common first gauge and box transformations before the
+choice of base in `prop:third-configuration`. -/
+def MinimiserConstants.IsThirdChainConstants (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
+    (hG : G.LieInput) (Kd : BackgroundFieldNumbers) (eMc : ℕ) (ν : FlowNumbers)
+    (𝒬 : ThirdExistsNumbers) (c₉ B₈ ϑ₁ a aStar : ℝ) : Prop :=
+  ∀ {C : CubeSystem} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}, 𝔫.MinimiserSetting K hr hG eMc →
+    𝔫.UsesMeanTransports →
+  ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
+    {ρ : ℓ.RChoice} {hρ : ρ.TreatsSmallOld P.toOperationParams},
+    1 ≤ P.oldOrder n → P.oldOrder n < n → P.aStar = aStar →
+  ∀ {ε εs : ℝ}, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ 5 * 𝒬.boxSmall →
+    (C.M : ℝ) ^ 5 * C.R n * ε ≤ 5 * 𝒬.boxSmall → 𝒬.boxMove * (C.M : ℝ) ^ 7 * ε ≤ 𝒬.small →
+    (∀ j ≤ n, P.δ' j ≤ 𝒬.small) → 4 * (L : ℝ) ^ 2 * K.B₃ * aStar ≤ εs →
+  ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
+    {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G} {Vt : GField G (C.cellNum n)}
+    {V W₀ : Data G C.toScales} {v : Site C.size → G.carrier} {aᵥ α CR : ℝ} {BΛ : ℝ → ℝ},
+    aᵥ ≤ a →
+    RChoice.IsChainCentreTerm hρ hL 𝔫 R c₉ B₈ z Vt V K Kd ν ϑ₁ aᵥ ε εs α CR BΛ v W₀ →
+  ∀ {Vn : GField G (C.cellNum n)},
+  ρ.IsOperationField (P := P) 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) V Vn → ∀ {U₀ : GField G C.size},
+  SupportField.restrict (ℓ.chainNewSupport ρ.treated) U₀ =
+    ρ.chainNewMember 𝔫.toBoundaryParams hL hρ
+      (ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V) Vn →
+  SupportField.restrict (ℓ.chainNewSupport ρ.treated) U₀ ∈ regularFields (hρ.chainNewSeq hL)
+    (ℓ.chainNewSupport ρ.treated) 𝔫.cubeTest.hG α →
+  ∀ {Y₁ Y₄ : Finset (Site C.size)} {Y₂ Y₃ : Finset (C.pi n ℓ.ord_le).Idx},
+  ℓ.IsChainDomains 𝔫.toBoundaryParams ρ.treated Y₁ ((C.pi n ℓ.ord_le).unionSites Y₂)
+    ((C.pi n ℓ.ord_le).unionSites Y₃) Y₄ →
+  Y₄ ⊆ ℓ.chainNewSupport ρ.treated → ℓ.AreConfigDomains ρ.treated ℓ.supportPlus Y₂ Y₃ →
+  ∀ {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G},
+  (∀ X (hX : X ∈ ℓ.componentsIn ρ.treated Y₁),
+    f X = (hρ X (mem_componentsIn.1 hX).1).newBackgroundFields hL 𝔫 (R X)
+      (c₉ * (C.M : ℝ)⁻¹ ^ 10) (z X) (V.gauge v) U₀) →
+  ∃ (ZX : ∀ X, ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG) (Z : ℓ.ChainCentre G)
+    (𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG) (t tΛ : ℝ)
+    (Zr : MinimiserCentre G C.toScales),
+    (t = CR * α ∧ tΛ = BΛ ((1 + ν.βd) / 2) * (C.M * α) ∧
+      Zr = ⟨Data.averages 𝔫.cubeTest.hr U₀, U₀, Kd.Cd * εs, Kd.B₆⟩ ∧ 𝒵.chain = Z) ∧
+    ρ.IsNewBackgroundChainCentre 𝔫 hL hρ Kd εs
+      ((ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V).gauge v) W₀ (V.gauge v)
+      (V.gauge v) (ρ.boxesBackground 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) P Vt) Vn U₀ R
+      (c₉ * (C.M : ℝ)⁻¹ ^ 10) z Y₁ ((C.pi n ℓ.ord_le).unionSites Y₂)
+      ((C.pi n ℓ.ord_le).unionSites Y₃) ZX Z ∧
+    hρ.IsChainCentreAt hL 𝔫 R Y₁ Y₂ Y₃ 𝒵 f K Kd ν c₉ B₈ ϑ₁ aᵥ ε εs t tΛ Zr Zr U₀ Z ∧
+    ∃ (M₃ M₂ : LinkMaps N C.toScales G)
+      (h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n))
+      (w : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (A₀ : Form1 N C.size)
+      (θ : Site C.size → ℝ),
+      hρ.AreSecondConfigMaps hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y₃ Y₂ 𝒵.box Zr Zr Z ℓ.supportPlus hr
+        c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ 𝒬.mapForm t tΛ ε 𝒬.mapRef
+        (𝒬.boxMove * (C.M : ℝ) ^ 7 * ε) (32000 * B₈ * (C.M : ℝ) ^ 7 * ε) 𝒬.mapSize 𝒬.flowConst
+        𝒬.linkConst (6400 * B₈ * (C.M : ℝ) ^ 7 * ε) 𝒬.mapConst 𝒬.flowSmall 𝒬.linkFlowSmall
+        𝒬.linkSmall 𝒬.diffConst 𝒬.holderConst M₃ M₂ h₀ w A₀ θ ∧
+      hρ.IsFirstOutputMap hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y₃ Y₂ 𝒵.box Zr Zr Z ℓ.supportPlus hr
+        c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ 𝒬.mapForm t tΛ ε 𝒬.mapRef
+        (𝒬.boxMove * (C.M : ℝ) ^ 7 * ε) (32000 * B₈ * (C.M : ℝ) ^ 7 * ε) 𝒬.mapSize 𝒬.flowConst
+        𝒬.linkConst (6400 * B₈ * (C.M : ℝ) ^ 7 * ε) 𝒬.mapConst M₃ h₀ ∧
+      hρ.HasThirdOverBases hL 𝔫 R hr K Kd ν 𝒬 c₉ B₈ ε εs t tΛ Y₁ Y₄ Y₂ Y₃ 𝒵 f Zr Z U₀ M₃ M₂ w A₀ θ
+
+/-- Choose the constants of `lem:third-exists` and the first frame together.
+The smallness condition on `Mς` implies the test for both maps. The bound
+on the reference field suffices also for choosing the third link. -/
+theorem MinimiserConstants.exists_isThirdChainConstants (hr : G.IsLogRadius r) (hG : G.LieInput)
+    (hL₀ : 0 < L) :
+    ∃ c > (0 : ℝ), ∃ a > (0 : ℝ), ∃ Cs : ℝ, 1 ≤ Cs ∧
+    ∀ {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers} {eMc : ℕ} {ν : FlowNumbers}
+      {c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑl Cl Cfl cg : ℝ} {Cβ : ℝ → ℝ}, K.IsMinimalOrbit hr hG →
+      HasSupportMovedMinimiser K hr hG Kd → L * K.R₂ * K.M₁ ≤ L ^ eMc →
+      ν.a₀v = K.a₀v → ν.a₁v = K.a₁v → 0 ≤ ν.rate → 0 ≤ ν.bound → 0 < ν.radius → 0 ≤ ν.βd →
+      ν.βd ≤ 1 → K.IsFreeDataConstants hr hG eMc c₉ B₈ → 0 < c₁₀ → 0 < c₁₄ → 1 ≤ C₂₄ →
+      K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀ c₁₄ C₂₄ →
+      K.IsCollarFlowConstants hr hG eMc ν ϑcol Cfl cg Cβ →
+      K.IsChainLinkConstants hr hG eMc ν ϑcol ϑf ϑl Cl →
+    ∃ c₀ > (0 : ℝ), ∀ {aStar : ℝ}, 0 < aStar → K.B₃ * (2 * aStar) ≤ c → 2 * aStar ≤ c₀ →
+    ∀ {η : ℝ}, 0 < η → η < Real.log 2 →
+    ∃ 𝒬 : ThirdExistsNumbers, 𝒬.IsFor K hr hG eMc ν ∧
+      (𝒬.straight = Cs ∧ 𝒬.boxMove = C₂₄ ∧ 𝒬.logBound = η) ∧ ∃ ϑ₁ > (0 : ℝ),
+      𝒬.small ≤ 𝒬.mapSize ∧ ϑ₁ ≤ min 𝒬.linkSmall 𝒬.flowSmall ∧
+      K.IsThirdChainConstants hr hG Kd eMc ν 𝒬 c₉ B₈ ϑ₁ a aStar := by
+  obtain ⟨c, hc, a₁, ha₁, Cs, hCs, H⟩ := exists_hasThirdHypothesesOn_of_isChainBase.{0} hr hG hL₀
+  obtain ⟨a₂, ha₂, Hmap⟩ := exists_areSecondConfigMaps_with_first (G := G) hr hG L
+  refine ⟨c, hc, min a₁ a₂, lt_min ha₁ ha₂, Cs, hCs, ?_⟩
+  intro K Kd eMc ν c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑl Cl Cfl cg Cβ hK hKd hMc hν₀ hν₁ hδr hBd hrad hβ₀ hβ₁
+    hfree hc₁₀ hc₁₄ hC₂₄ hbox hfl hl
+  have hMc' : K.R₂ * K.M₁ ≤ L ^ eMc :=
+    (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ hL₀)).trans hMc
+  have hB₈ := zero_le_one.trans hfree.one_le
+  -- the numbers of `prop:second-configuration`, and then those of the lemma
+  obtain ⟨ϑ₁', hϑ₁', ϑ₄', hϑ₄', c₂, hc₂, C₃', hC₃', C₂₈, hC₂₈, Hmap⟩ := Hmap hK hMc' hν₀ hν₁ hδr hBd
+    hβ₀ hβ₁ hfree hc₁₀ (zero_le_one.trans hC₂₄) hbox hfl hl
+  obtain ⟨Kc, Cτ, c₀, hKc, hCτ, hc₀, H⟩ := H hK hKd hMc hν₀ hν₁ hδr hBd hrad hβ₀ hβ₁ hfree hc₁₀ hc₁₄
+    hC₂₄ hbox hfl hl (C₃' := C₃') hϑ₁' hϑ₄' (zero_le_one.trans hC₂₈)
+  refine ⟨c₀, hc₀, fun {aStar} haS hBa ha₀ {η} hη hη₂ ↦ ?_⟩
+  obtain ⟨c₁₀'', hc₁₀'', c', hc', ϑ₁, hϑ₁, C₃, -, H⟩ := H haS hBa ha₀ hη hη₂
+  refine ⟨⟨Cs, C₂₄, ϑcol, Cfl, cg, Cβ, ϑf, ϑl, Cl, ϑ₁', ϑ₄', C₃', C₂₈, Kc, Cτ, η,
+    min c₁₀'' (c₂ / 5), min (min c' c₁₄) ϑ₄'⟩,
+    ⟨hfl, hl, hCs, hC₂₄, hϑ₁', hϑ₄', hC₃', hC₂₈, hKc, hCτ, hη, hη₂,
+      by positivity, by positivity⟩, ⟨rfl, rfl, rfl⟩, min (min (min ϑ₁ ϑ₁') c') (min ϑl ϑcol),
+    lt_min (by positivity) (lt_min hl.pos hfl.pos), min_le_right _ _, min_le_right _ _, ?_⟩
+  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P ρ hρ h1 hhn hPa ε εs hε h16 h5 h7 hδ' hεs R z Vt V W₀ v aᵥ α CR BΛ haᵥ
+    hterm Vn hVn U₀ hU hreg Y₁ Y₄ Y₂ Y₃ hY hYW hD f hf
+  subst hPa
+  have h₁₀ := min_le_right c₁₀'' (c₂ / 5)
+  obtain ⟨ZX, Z, 𝒵, hchain, hfields, HZ, hZ⟩ := hterm hVn hU hreg hY hYW hD hf
+  have ht := hZ.t_le.trans (min_le_left _ _)
+  obtain ⟨⟨ht₁, ht₂⟩, ht₃⟩ := (le_min_iff.1 ht).imp_left le_min_iff.1
+  have hc' : min (min c' c₁₄) ϑ₄' ≤ c' :=
+    (min_le_left _ _).trans (min_le_left _ _)
+  obtain ⟨M₃, M₂, h₀, w, A₀, θ, hmaps, hfirst⟩ := Hmap h𝔫 h𝔱 (hL := hL) h1 hhn hD hε
+    (h16.trans (by dsimp only; linarith)) (h5.trans (by dsimp only; linarith))
+    (h7.trans ((min_le_left _ _).trans (min_le_right _ _))) ht₂ hZ.tΛ_nonneg
+    hZ.isFirstCentre hZ.isSecondCentre (hZ.hasSmallNumbers.mono (haᵥ.trans (min_le_right _ _)))
+  refine ⟨ZX, Z, 𝒵, _, _, _, ⟨rfl, rfl, rfl, hchain⟩, HZ, hZ, M₃, M₂, h₀, w, A₀, θ,
+    hmaps, hfirst, ?_⟩
+  -- the fields of the components
+  have hbd (j) (hj : j ≤ n) : P.δ' j ≤ c' := (hδ' j hj).trans hc'
+  have hboxf (X) (hX : X ∈ ℓ.componentsIn ρ.treated Y₁) (i) (hi : i ≤ C.k) (b)
+      (hb : b ∈ (hρ X (mem_componentsIn.1 hX).1).boxBonds hL i hi) :
+      (f X).box i b ∈ G.lie ∧ ‖(f X).box i b‖ ≤ P.δ' n := by
+    rw [hf X hX]
+    exact (hfields X (mem_componentsIn.1 hX).1).1.box i hi b hb
+  intro rc α' τ hsm 𝔼 _ _ X₁ s sℝ S₀ KΛ τ₀ hS hτ₀ hτ₀c hne
+  obtain ⟨g₃, g₂, hg₃, hg₂, H⟩ := H h𝔫 h𝔱 h1 hhn rfl hY hD
+    (hsm.of_le (min_le_left _ _) hc' le_rfl le_rfl) (P.δ'_pos n).le (hbd n le_rfl) hεs
+    (haᵥ.trans (min_le_left _ _)) { hZ with t_le := ht₁ }
+    (fun X hX i hi b hb ↦ (hboxf X hX i hi b hb).imp_right fun h ↦ h.trans (hbd n le_rfl))
+    (fun X hX m hm ↦ by
+      rw [hf X hX, IsSmallOld.starForms_newBackgroundFields]
+      exact ((hfields X (mem_componentsIn.1 hX).1).1.norm_coord_le m hm).trans
+        (hbd _ (by have := P.oldOrder_le n; omega)))
+    (fun X hX hh b hb ↦ (hboxf X hX _ hh b hb).2) (by positivity) (by gcongr; norm_num)
+    hmaps.isSecondOutputMap hS ht₃ hτ₀ (hτ₀c.trans hc') hne
+    (isBoxArgument_zero h𝔫.toUsesMinimiserConstants hε.le
+      (fun X hX _ ↦ ⟨(hfields X hX).1.plaqSmallOn, (hfields X hX).2⟩) C₃)
+  refine ⟨g₃, g₂, hg₃, hg₂, ?_⟩
+  intro Y hYY U hUr βd Br bd q A' F hq hbα hbτ b hb H₁ H₂ H₃ ς B 𝔄 A'' A hB hA hA₃ hA₂ hς hH₁ V k₂
+    hk₂ hH
+  exact H hYY hUr hq hbα hbτ hb hB hA hA₃ hA₂ (hς.trans hc') hH₁ hk₂
+    fun x hx ↦ (hH x hx).trans hc'
+
 /-- **The third configuration exists at the fields of a term** (Core, `lem:third-exists`), over
 every base for the chain and for every domain `Y₁`.  There are `c, a > 0` and `C_s ≥ 1`, which
 depend on `G`, `r_G` and `L`.  For numbers of `thm:minimiser`, `prop:free-data`, `prop:box-pair`,
@@ -340,59 +481,18 @@ theorem MinimiserConstants.exists_isThirdExistsConstants (hr : G.IsLogRadius r) 
     ∃ 𝒬 : ThirdExistsNumbers, 𝒬.IsFor K hr hG eMc ν ∧
       (𝒬.straight = Cs ∧ 𝒬.boxMove = C₂₄ ∧ 𝒬.logBound = η) ∧ ∃ ϑ₁ > (0 : ℝ),
       K.IsThirdExistsConstants hr hG Kd eMc ν 𝒬 c₉ B₈ ϑ₁ a aStar := by
-  obtain ⟨c, hc, a₁, ha₁, Cs, hCs, H⟩ := exists_hasThirdHypothesesOn_of_isChainBase.{0} hr hG hL₀
-  obtain ⟨a₂, ha₂, Hmap⟩ := exists_areSecondConfigMaps (G := G) hr hG L
-  refine ⟨c, hc, min a₁ a₂, lt_min ha₁ ha₂, Cs, hCs, ?_⟩
+  obtain ⟨c, hc, a, ha, Cs, hCs, H⟩ := exists_isThirdChainConstants hr hG hL₀
+  refine ⟨c, hc, a, ha, Cs, hCs, ?_⟩
   intro K Kd eMc ν c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑl Cl Cfl cg Cβ hK hKd hMc hν₀ hν₁ hδr hBd hrad hβ₀ hβ₁
     hfree hc₁₀ hc₁₄ hC₂₄ hbox hfl hl
-  have hMc' : K.R₂ * K.M₁ ≤ L ^ eMc :=
-    (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ hL₀)).trans hMc
-  have hB₈ := zero_le_one.trans hfree.one_le
-  -- the numbers of `prop:second-configuration`, and then those of the lemma
-  obtain ⟨ϑ₁', hϑ₁', ϑ₄', hϑ₄', c₂, hc₂, C₃', hC₃', C₂₈, hC₂₈, Hmap⟩ := Hmap hK hMc' hν₀ hν₁ hδr hBd
-    hβ₀ hβ₁ hfree hc₁₀ (zero_le_one.trans hC₂₄) hbox hfl hl
-  obtain ⟨Kc, Cτ, c₀, hKc, hCτ, hc₀, H⟩ := H hK hKd hMc hν₀ hν₁ hδr hBd hrad hβ₀ hβ₁ hfree hc₁₀ hc₁₄
-    hC₂₄ hbox hfl hl (C₃' := C₃') hϑ₁' hϑ₄' (zero_le_one.trans hC₂₈)
+  obtain ⟨c₀, hc₀, H⟩ := H hK hKd hMc hν₀ hν₁ hδr hBd hrad hβ₀ hβ₁ hfree hc₁₀ hc₁₄ hC₂₄ hbox hfl hl
   refine ⟨c₀, hc₀, fun {aStar} haS hBa ha₀ {η} hη hη₂ ↦ ?_⟩
-  obtain ⟨c₁₀'', hc₁₀'', c', hc', ϑ₁, hϑ₁, C₃, -, H⟩ := H haS hBa ha₀ hη hη₂
-  refine ⟨⟨Cs, C₂₄, ϑcol, Cfl, cg, Cβ, ϑf, ϑl, Cl, ϑ₁', ϑ₄', C₃', C₂₈, Kc, Cτ, η,
-    min c₁₀'' (c₂ / 5), min c' c₁₄⟩, ⟨hfl, hl, hCs, hC₂₄, hϑ₁', hϑ₄', hC₃', hC₂₈, hKc, hCτ, hη, hη₂,
-    by positivity, by positivity⟩, ⟨rfl, rfl, rfl⟩, min (min ϑ₁ ϑ₁') c', by positivity, ?_⟩
+  obtain ⟨𝒬, hQ, hnum, ϑ₁, hϑ₁, -, -, H⟩ := H haS hBa ha₀ hη hη₂
+  refine ⟨𝒬, hQ, hnum, ϑ₁, hϑ₁, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P ρ hρ h1 hhn hPa ε εs hε h16 h5 h7 hδ' hεs R z Vt V W₀ v aᵥ α CR BΛ haᵥ
     hterm Vn hVn U₀ hU hreg Y₁ Y₄ Y₂ Y₃ hY hYW hD f hf
-  subst hPa
-  have h₁₀ := min_le_right c₁₀'' (c₂ / 5)
-  obtain ⟨ZX, Z, 𝒵, hchain, hfields, HZ, hZ⟩ := hterm hVn hU hreg hY hYW hD hf
-  obtain ⟨⟨ht₁, ht₂⟩, ht₃⟩ := (le_min_iff.1 hZ.t_le).imp_left le_min_iff.1
-  obtain ⟨M₃, M₂, h₀, w, A₀, θ, hmaps⟩ := Hmap h𝔫 h𝔱 (hL := hL) h1 hhn hD hε
-    (h16.trans (by dsimp only; linarith)) (h5.trans (by dsimp only; linarith))
-    (h7.trans (min_le_right _ _)) ht₂ hZ.tΛ_nonneg hZ.isFirstCentre hZ.isSecondCentre
-    (hZ.hasSmallNumbers.mono (haᵥ.trans (min_le_right _ _)))
-  refine ⟨ZX, Z, 𝒵, _, _, _, ⟨rfl, rfl, rfl, hchain⟩, HZ, hZ, M₃, M₂, h₀, w, A₀, θ, hmaps, ?_⟩
-  -- the fields of the components
-  have hbd (j) (hj : j ≤ n) : P.δ' j ≤ c' := (hδ' j hj).trans (min_le_left _ _)
-  have hboxf (X) (hX : X ∈ ℓ.componentsIn ρ.treated Y₁) (i) (hi : i ≤ C.k) (b)
-      (hb : b ∈ (hρ X (mem_componentsIn.1 hX).1).boxBonds hL i hi) :
-      (f X).box i b ∈ G.lie ∧ ‖(f X).box i b‖ ≤ P.δ' n := by
-    rw [hf X hX]
-    exact (hfields X (mem_componentsIn.1 hX).1).1.box i hi b hb
-  intro rc α' τ hsm 𝔼 _ _ X₁ s sℝ S₀ KΛ τ₀ hS hτ₀ hτ₀c hne
-  obtain ⟨g₃, g₂, hg₃, hg₂, H⟩ := H h𝔫 h𝔱 h1 hhn rfl hY hD
-    (hsm.of_le (min_le_left _ _) (min_le_left _ _) le_rfl le_rfl) (P.δ'_pos n).le (hbd n le_rfl) hεs
-    (haᵥ.trans (min_le_left _ _)) { hZ with t_le := ht₁ }
-    (fun X hX i hi b hb ↦ (hboxf X hX i hi b hb).imp_right fun h ↦ h.trans (hbd n le_rfl))
-    (fun X hX m hm ↦ by
-      rw [hf X hX, IsSmallOld.starForms_newBackgroundFields]
-      exact ((hfields X (mem_componentsIn.1 hX).1).1.norm_coord_le m hm).trans
-        (hbd _ (by have := P.oldOrder_le n; omega)))
-    (fun X hX hh b hb ↦ (hboxf X hX _ hh b hb).2) (by positivity) (by gcongr; norm_num)
-    hmaps.isSecondOutputMap hS ht₃ hτ₀ (hτ₀c.trans (min_le_left _ _)) hne
-    (isBoxArgument_zero h𝔫.toUsesMinimiserConstants hε.le
-      (fun X hX _ ↦ ⟨(hfields X hX).1.plaqSmallOn, (hfields X hX).2⟩) C₃)
-  refine ⟨g₃, g₂, hg₃, hg₂, ?_⟩
-  intro Y hYY U hUr βd Br bd q A' F hq hbα hbτ b hb H₁ H₂ H₃ ς B 𝔄 A'' A hB hA hA₃ hA₂ hς hH₁ V k₂
-    hk₂ hH
-  exact H hYY hUr hq hbα hbτ hb hB hA hA₃ hA₂ (hς.trans (min_le_left _ _)) hH₁ hk₂
-    fun x hx ↦ (hH x hx).trans (min_le_left _ _)
+  obtain ⟨ZX, Z, 𝒵, t, tΛ, Zr, hz, hr', hcen, M₃, M₂, h₀, w, A₀, θ, hm, -, hb⟩ :=
+    H h𝔫 h𝔱 h1 hhn hPa hε h16 h5 h7 hδ' hεs haᵥ hterm hVn hU hreg hY hYW hD hf
+  exact ⟨ZX, Z, 𝒵, t, tΛ, Zr, hz, hr', hcen, M₃, M₂, h₀, w, A₀, θ, hm, hb⟩
 
 end CoreLean.WilsonLoop
