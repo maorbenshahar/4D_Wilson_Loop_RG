@@ -514,6 +514,12 @@ public import CoreLean.WilsonLoop.Core.ChainFarProduct
 public import CoreLean.WilsonLoop.Core.ChainFarRecursion
 public import CoreLean.WilsonLoop.Core.ChainFarStep
 public import CoreLean.WilsonLoop.Core.ChainFarStepPair
+public import CoreLean.WilsonLoop.Core.ChainFarSupported
+public import CoreLean.WilsonLoop.Core.ChainFarSupportedBounds
+public import CoreLean.WilsonLoop.Core.ChainFarSupportedCut
+public import CoreLean.WilsonLoop.Core.ChainFarSupportedFirst
+public import CoreLean.WilsonLoop.Core.ChainFarSupportedNext
+public import CoreLean.WilsonLoop.Core.ChainFarSupportedUniform
 public import CoreLean.WilsonLoop.Core.ChainFieldDecay
 public import CoreLean.WilsonLoop.Core.ChainFieldParameters
 public import CoreLean.WilsonLoop.Core.ChainFieldsNonempty
