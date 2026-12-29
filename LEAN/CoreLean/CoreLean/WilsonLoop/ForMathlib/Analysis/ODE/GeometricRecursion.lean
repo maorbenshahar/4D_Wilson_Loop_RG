@@ -213,7 +213,7 @@ theorem le_two_mul_add_geometric_of_recursion {L Nt n₀ N : ℕ} {βd c E₀ s 
     rw [show (1 - 1 / 2) * (2 * s) = s by ring]
     simpa only [mul_sum, mul_assoc] using hrec i hi
 
-/-- The abstract half of S-lem:loop-recursion (Supplement `lem:loop-recursion`), from
+/-- The abstract half of Supplement `lem:loop-recursion`, from
 `eq:two-run-loop-step`. The sum includes the current order. The coefficient may vary
 with the order. At the initial order take it to be zero and include the individual
 bound for `y l` in `q l`. -/

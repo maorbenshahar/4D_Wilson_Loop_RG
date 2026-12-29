@@ -1,7 +1,7 @@
 module
 
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.ODE.DiscreteGronwall
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.ODE.GeometricRecursion
-public import Mathlib.Analysis.ODE.DiscreteGronwall
 
 /-!
 # Uniform comparison on retained intervals
@@ -25,10 +25,9 @@ family is an endpoint of its own finite recursion, possibly with a different sta
 
 ## Implementation notes
 
-This result belongs next to `Mathlib/Analysis/ODE/DiscreteGronwall.lean`. We apply the
-finite maximum principle twice, first to the first family with a proposed bound on the
-second, then to the endpoint values. The last family uses `discrete_gronwall_of_le_Ico`,
-which extends `discrete_gronwall` to signed data and a recurrence on a finite interval.
+The finite maximum principle first bounds the forward errors under a trial bound on
+the polynomial tests. A second application closes the endpoint estimate. The unweighted
+estimate then follows by applying `discrete_gronwall_const_of_le_Ico` at each birth.
 
 ## References
 
@@ -66,67 +65,6 @@ private theorem le_mul_of_backward_sum {K n : ℕ} {e z m p u k : ℕ → ℝ}
     rw [mul_add, mul_left_comm M E₀, mul_left_comm M (u j)]
     exact add_le_add (mul_le_mul_of_nonneg_left (he j (mem_Ioc.mp hj).2) hE₀)
       (mul_le_mul_of_nonneg_left (hz j hj) (hu j hj))
-
-/-- Discrete Grönwall on a finite interval, as needed in Supplement `lem:young-constants`.
-Both `u` and the increments `b` may have either sign. Only the multipliers `1 + c n`
-must be nonnegative, and all hypotheses are local to the interval. -/
-theorem discrete_gronwall_of_le_Ico {u b c : ℕ → ℝ} {n₀ N i : ℕ}
-    (hu : ∀ n ∈ Ico n₀ N, u (n + 1) ≤ (1 + c n) * u n + b n)
-    (hc : ∀ n ∈ Ico n₀ N, 0 ≤ 1 + c n) (hi : i ∈ Icc n₀ N) :
-    u i ≤ (max (u n₀) 0 + ∑ n ∈ Ico n₀ i, max (b n) 0) *
-      exp (∑ n ∈ Ico n₀ i, max (c n) 0) := by
-  -- Extend the positive part constantly beyond N for Mathlib's discrete Grönwall lemma.
-  let x (n : ℕ) := max (u (min n N)) 0
-  have hx (n : ℕ) : 0 ≤ x n := le_max_right _ _
-  have hrec (n : ℕ) (hn : n₀ ≤ n) :
-      x (n + 1) ≤ (1 + max (c n) 0) * x n + max (b n) 0 := by
-    have hx₀ := hx n
-    rcases lt_or_ge n N with h | h
-    · have hmem := mem_Ico.mpr ⟨hn, h⟩
-      have hxn : u n ≤ x n := by unfold x; rw [min_eq_left h.le]; exact le_max_left _ _
-      change max (u (min (n + 1) N)) 0 ≤ _
-      rw [min_eq_left h]
-      refine max_le ((hu n hmem).trans ?_) (by positivity)
-      apply add_le_add _ (le_max_left _ _)
-      exact (mul_le_mul_of_nonneg_left hxn (hc n hmem)).trans
-        (mul_le_mul_of_nonneg_right (add_le_add_right (le_max_left _ _) _) hx₀)
-    · have heq : x (n + 1) = x n := by
-        unfold x
-        rw [min_eq_right h, min_eq_right (by omega : N ≤ n + 1)]
-      rw [heq, add_mul, one_mul]
-      exact le_add_of_le_of_nonneg (le_add_of_nonneg_right (by positivity)) (le_max_right _ _)
-  obtain ⟨h₀, hN⟩ := mem_Icc.mp hi
-  calc
-    u i ≤ x i := by unfold x; rw [min_eq_left hN]; exact le_max_left _ _
-    _ ≤ (x n₀ + ∑ n ∈ Ico n₀ i, max (b n) 0) * exp (∑ n ∈ Ico n₀ i, max (c n) 0) :=
-      discrete_gronwall (b := fun n ↦ max (b n) 0) (c := fun n ↦ max (c n) 0)
-        (hx n₀) hrec (fun _ _ ↦ le_max_right _ _) (fun _ _ ↦ le_max_right _ _) h₀
-    _ = _ := by unfold x; rw [min_eq_left (h₀.trans hN)]
-
-/-- Constant forcing in finite-interval Grönwall gives linear growth in the length of the
-interval when the total multiplicative loss is bounded (Supplement `lem:young-constants`). -/
-theorem discrete_gronwall_const_of_le_Ico {l b i N : ℕ} {d s : ℕ → ℝ} {D S : ℝ}
-    (hD : 0 ≤ D) (hs : ∀ n ∈ Ico l N, 0 ≤ s n) (hS : ∑ n ∈ Ico l N, s n ≤ S)
-    (hb : l ≤ b) (hi : b ≤ i) (hiN : i ≤ N)
-    (h₀ : d b ≤ D) (hstep : ∀ n ∈ Ico b N, d (n + 1) ≤ (1 + s n) * d n + D) :
-    d i ≤ exp S * (1 + (i - b : ℕ)) * D := by
-  have hsub : Ico b N ⊆ Ico l N := Ico_subset_Ico hb le_rfl
-  have hc (n : ℕ) (hn : n ∈ Ico b N) : 0 ≤ 1 + s n :=
-    add_nonneg zero_le_one (hs n (hsub hn))
-  have hsum : ∑ n ∈ Ico b i, max (s n) 0 ≤ S := by
-    refine le_trans ?_ hS
-    calc
-      _ = ∑ n ∈ Ico b i, s n := sum_congr rfl fun n hn ↦
-        max_eq_left (hs n (Ico_subset_Ico hb hiN hn))
-      _ ≤ _ := sum_le_sum_of_subset_of_nonneg (Ico_subset_Ico hb hiN) (fun n hn _ ↦ hs n hn)
-  calc
-    d i ≤ (max (d b) 0 + ∑ _n ∈ Ico b i, max D 0) * exp (∑ n ∈ Ico b i, max (s n) 0) :=
-      discrete_gronwall_of_le_Ico (b := fun _ ↦ D) hstep hc (mem_Icc.mpr ⟨hi, hiN⟩)
-    _ ≤ (D + ∑ _n ∈ Ico b i, D) * exp S := by
-      rw [max_eq_left hD]
-      exact mul_le_mul (add_le_add_left (max_le h₀ hD) _) (exp_le_exp.mpr hsum)
-        (exp_pos _).le (add_nonneg hD (sum_nonneg fun _ _ ↦ hD))
-    _ = _ := by rw [sum_const, Nat.card_Ico, nsmul_eq_mul]; ring
 
 /-- Sufficient numerical conditions for `hclose` and `hweight` of `uniform_comparison`
 (Supplement `lem:young-constants`, `eq:coupling-smallness`). The three row bounds
@@ -197,25 +135,25 @@ structure ForwardComparison (J : ℕ) where
   /-- Overall coefficient in the backward sum. -/
   Cδ : ℝ
   /-- The trial weights are positive. -/
-  hm : ∀ i ≤ K, 0 < m i
+  m_pos : ∀ i ≤ K, 0 < m i
   /-- The first family contributes with a nonnegative coefficient. -/
-  hE₀ : 0 ≤ E₀
+  E₀_nonneg : 0 ≤ E₀
   /-- The backward coefficient is nonnegative. -/
-  hCδ : 0 ≤ Cδ
+  Cδ_nonneg : 0 ≤ Cδ
   /-- The second family contributes with nonnegative weights. -/
-  hu : ∀ j ≤ K, 0 ≤ u j
+  u_nonneg : ∀ j ≤ K, 0 ≤ u j
   /-- The coupling coefficients are nonnegative. -/
-  hg : ∀ n < K, 0 ≤ g n
+  g_nonneg : ∀ n < K, 0 ≤ g n
   /-- The additive errors are nonnegative. -/
-  hf : ∀ n < K, 0 ≤ f n
+  f_nonneg : ∀ n < K, 0 ≤ f n
   /-- The forward kernel is nonnegative on the rows used. -/
-  hP : ∀ n < K, ∀ j ≤ n, 0 ≤ P n j
+  P_nonneg : ∀ n < K, ∀ j ≤ n, 0 ≤ P n j
   /-- The individual errors below the first retained order are nonnegative. -/
-  hpol : ∀ j < J, 0 ≤ zpol j
+  zpol_nonneg : ∀ j < J, 0 ≤ zpol j
   /-- Supplement `eq:first-comparison`. -/
-  hstep : ∀ n < K, e (n + 1) ≤ (∑ j ∈ range (n + 1), P n j * e j) + g n * |δ n| + f n
+  step_le : ∀ n < K, e (n + 1) ≤ (∑ j ∈ range (n + 1), P n j * e j) + g n * |δ n| + f n
   /-- Supplement `eq:coupling-backward`. -/
-  hδ : ∀ n < K, |δ n| ≤ Cδ * ∑ j ∈ Ioc n K, (E₀ * e j + u j * zpol j)
+  coupling_le : ∀ n < K, |δ n| ≤ Cδ * ∑ j ∈ Ioc n K, (E₀ * e j + u j * zpol j)
 
 /-- Retained intervals of Supplement `lem:young-constants`. Each endpoint `j` has its own
 recursion starting at `a j`, and the initial error has decayed to at most `w` by `j`. -/
@@ -233,24 +171,24 @@ structure EndpointComparison (J K : ℕ) (w : ℝ) where
   /-- Common initial bound. -/
   D : ℝ
   /-- The unit of comparison is positive. -/
-  hw : 0 < w
+  w_pos : 0 < w
   /-- The decay factor is positive. -/
-  hr : 0 < r
+  r_pos : 0 < r
   /-- The decay factor is at most one. -/
-  hr₁ : r ≤ 1
+  r_le_one : r ≤ 1
   /-- The initial bound is nonnegative. -/
-  hD : 0 ≤ D
+  D_nonneg : 0 ≤ D
   /-- Individual bounds at and before the start of each interval. -/
-  hinit : ∀ j ∈ Icc J K, ∀ i ≤ a j, v j i ≤ D
+  init_le : ∀ j ∈ Icc J K, ∀ i ≤ a j, v j i ≤ D
   /-- The geometric tail is within the comparison unit. -/
-  htail : ∀ j ∈ Icc J K, D * r ^ (j - a j) ≤ w
+  tail_le : ∀ j ∈ Icc J K, D * r ^ (j - a j) ≤ w
   /-- The kernel is nonnegative on the rows used. -/
-  hR : ∀ j ∈ Icc J K, ∀ n ∈ Ico (a j) j, ∀ i ≤ n, 0 ≤ R j n i
+  R_nonneg : ∀ j ∈ Icc J K, ∀ n ∈ Ico (a j) j, ∀ i ≤ n, 0 ≤ R j n i
   /-- Weighted contraction from Supplement `lem:young-constants`. -/
-  hrow : ∀ j ∈ Icc J K, ∀ n ∈ Ico (a j) j,
+  row_sum_le : ∀ j ∈ Icc J K, ∀ n ∈ Ico (a j) j,
     ∑ i ∈ range (n + 1), R j n i / r ^ (n + 1 - i) ≤ 3 / 4
   /-- One step on a retained interval, including the operation. -/
-  hret : ∀ j ∈ Icc J K, ∀ n ∈ Ico (a j) j,
+  retained_step_le : ∀ j ∈ Icc J K, ∀ n ∈ Ico (a j) j,
     v j (n + 1) ≤ (∑ i ∈ range (n + 1), R j n i * v j i) + F j n
 
 variable {J K b₀ l N : ℕ} {E Z w B η S : ℝ}
@@ -271,23 +209,23 @@ theorem ForwardComparison.e_le_mul_of_zpol_le (X : ForwardComparison J) {W T : �
     (hz : ∀ j ∈ Icc J X.K, X.zpol j ≤ T * W) :
     ∀ i ≤ X.K, X.e i ≤ T * E * X.m i := by
   have hmax : ∀ i ∈ Iic X.K, X.e i ≤ T * (E * X.m i) := by
-    refine forall_le_mul_of_forall_lt_mul (fun i hi ↦ mul_pos hE (X.hm i (mem_Iic.mp hi))) ?_
+    refine forall_le_mul_of_forall_lt_mul (fun i hi ↦ mul_pos hE (X.m_pos i (mem_Iic.mp hi))) ?_
     intro M hM he i hi
     have hM₁ := hT.trans_lt hM
     have hM₀ := zero_lt_one.trans hM₁
     cases i with
     | zero =>
-      exact he₀.trans_lt (lt_mul_of_one_lt_left (mul_pos hE (X.hm 0 (Nat.zero_le _))) hM₁)
+      exact he₀.trans_lt (lt_mul_of_one_lt_left (mul_pos hE (X.m_pos 0 (Nat.zero_le _))) hM₁)
     | succ n =>
       have hn : n < X.K := mem_Iic.mp hi
-      apply (X.hstep n hn).trans_lt
+      apply (X.step_le n hn).trans_lt
       refine lt_of_le_of_lt ?_ (mul_lt_mul_of_pos_left (hweight n hn) hM₀)
-      refine le_mul_of_backward_sum hM₁.le X.hE₀ X.hCδ (X.hg n hn) (X.hf n hn)
-        (fun j hj ↦ X.hu j (mem_Ioc.mp hj).2) (X.hP n hn) hn
-        (fun j hj ↦ he j (mem_Iic.mpr hj)) ?_ (X.hδ n hn)
+      refine le_mul_of_backward_sum hM₁.le X.E₀_nonneg X.Cδ_nonneg
+        (X.g_nonneg n hn) (X.f_nonneg n hn) (fun j hj ↦ X.u_nonneg j (mem_Ioc.mp hj).2)
+        (X.P_nonneg n hn) hn (fun j hj ↦ he j (mem_Iic.mpr hj)) ?_ (X.coupling_le n hn)
       intro j hj
       split_ifs with hjJ
-      · exact le_mul_of_one_le_left (X.hpol j hjJ) hM₁.le
+      · exact le_mul_of_one_le_left (X.zpol_nonneg j hjJ) hM₁.le
       · exact (hz j (mem_Icc.mpr ⟨le_of_not_gt hjJ, (mem_Ioc.mp hj).2⟩)).trans (by gcongr)
   intro i hi
   rw [mul_assoc]
@@ -301,20 +239,21 @@ theorem EndpointComparison.endpoint_le_mul (Y : EndpointComparison J K w) {C : �
     (hF : ∀ T > 1, (∀ j ∈ Icc J K, Y.v j j ≤ T * (Z * w)) →
       ∀ j ∈ Icc J K, ∀ n ∈ Ico (Y.a j) j, Y.F j n ≤ T * C * w) :
     ∀ j ∈ Icc J K, Y.v j j ≤ Z * w := by
-  have hw := Y.hw
+  have hw := Y.w_pos
   suffices ∀ j ∈ Icc J K, Y.v j j ≤ 1 * (Z * w) by simpa using this
   refine forall_le_mul_of_forall_lt_mul (x := fun j ↦ Y.v j j) (m := fun _ ↦ Z * w)
     (fun _ _ ↦ mul_pos hZ hw) ?_
   intro T hT hv j hj
   have hT₀ := zero_lt_one.trans hT
   have hbound : Y.v j j ≤ 4 * (T * C * w) + Y.D * Y.r ^ (j - Y.a j) := by
-    refine le_add_geometric_of_sum_le (k := Y.R j) (c := 3 / 4) Y.hr Y.hr₁ (by positivity)
-      Y.hD (by norm_num) (Y.hinit j hj) (Y.hR j hj) (Y.hrow j hj) ?_
+    refine le_add_geometric_of_sum_le (k := Y.R j) (c := 3 / 4) Y.r_pos Y.r_le_one
+      (by positivity) Y.D_nonneg (by norm_num) (Y.init_le j hj) (Y.R_nonneg j hj)
+      (Y.row_sum_le j hj) ?_
     intro n hn
-    apply (Y.hret j hj n hn).trans
+    apply (Y.retained_step_le j hj n hn).trans
     apply add_le_add_right
     linarith only [hF T hT hv j hj n hn]
-  refine lt_of_le_of_lt (hbound.trans (add_le_add_right (Y.htail j hj) _)) ?_
+  refine lt_of_le_of_lt (hbound.trans (add_le_add_right (Y.tail_le j hj) _)) ?_
   linarith only [mul_lt_mul_of_pos_right hT hw, mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_left hclose hT₀.le) hw.le]
 
@@ -330,7 +269,8 @@ private theorem le_of_endpoint_le {zpol zMinus z : ℕ → ℝ} {v : ℕ → ℕ
   exact ((hcover j hj').2 (mem_Icc.mp hj).1).trans (hv j hj')
 
 /-- The unweighted estimate from any birth in Supplement `lem:young-constants`.
-A bounded total multiplicative loss preserves linear growth in the age. -/
+This is the per-birth form of `discrete_gronwall_const_of_le_Ico`. A common bound on the
+sum of the growth rates gives linear growth in the age for every birth `b`. -/
 theorem le_mul_exp_of_birth_recursion {d : ℕ → ℕ → ℝ} {s : ℕ → ℝ} {D : ℝ}
     (hD : 0 ≤ D) (hs : ∀ n ∈ Ico l N, 0 ≤ s n) (hS : ∑ n ∈ Ico l N, s n ≤ S)
     (hd : ∀ b ∈ Icc l N, d b b ≤ D ∧
@@ -366,7 +306,7 @@ theorem uniform_comparison (X : ForwardComparison J) (Y : EndpointComparison J X
     (∀ i ∈ Icc b₀ X.K, max (zMinus i) (z i) ≤ Z * w) ∧
     ∀ b i, l ≤ b → b ≤ i → i ≤ N →
       d b i ≤ exp S * B * (1 + E + Z) * (1 + (i - b : ℕ)) * w := by
-  have hw := Y.hw
+  have hw := Y.w_pos
   have first {T : ℝ} := X.e_le_mul_of_zpol_le (T := T) hE (by positivity) he₀ hweight
   have hend := Y.endpoint_le_mul hZ (by positivity) hclose fun T hT hv j hj n hn ↦ by
     obtain ⟨hp, hz⟩ := le_of_endpoint_le hJ hcover hv
