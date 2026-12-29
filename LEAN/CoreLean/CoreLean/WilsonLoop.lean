@@ -1891,6 +1891,7 @@ public import CoreLean.WilsonLoop.Core.MembershipMoves
 public import CoreLean.WilsonLoop.Core.MembershipMovesBoundary
 public import CoreLean.WilsonLoop.Core.MembershipMovesExcess
 public import CoreLean.WilsonLoop.Core.MembershipMovesFields
+public import CoreLean.WilsonLoop.Core.MembershipMovesPair
 public import CoreLean.WilsonLoop.Core.MembershipMovesPartExterior
 public import CoreLean.WilsonLoop.Core.MembershipMovesPartSources
 public import CoreLean.WilsonLoop.Core.MembershipMovesRoom
