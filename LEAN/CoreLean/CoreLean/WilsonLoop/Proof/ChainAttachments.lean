@@ -1324,6 +1324,9 @@ theorem chainAttachments : True := by
   -- Core prop:membership-moves, the pair over a base for the chain, with V₀[𝐔] in all components.
   have _ := @Label.AreSmallOld.IsChainBase.exists_isMovePair.{0}
   have _ := @Label.AreSmallOld.boxField_pairArguments
+  -- Core prop:boundary-fields, the numbers at the radii of the constructions.
+  have _ := @BoundaryFieldNumbers.HasScales.exists_isMoveScale
+  have _ := @BoundaryFieldNumbers.HasScales.eventually_exists_isMoveScale
   trivial
 
 end CoreLean.WilsonLoop
