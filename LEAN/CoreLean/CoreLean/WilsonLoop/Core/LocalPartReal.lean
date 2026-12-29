@@ -1,6 +1,8 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ActionOffSupport
 public import CoreLean.WilsonLoop.Core.LabelConfigAction
+public import CoreLean.WilsonLoop.Core.LabelFieldOffSupport
 public import CoreLean.WilsonLoop.Core.LocalPartInequality
 public import CoreLean.WilsonLoop.Core.OldRegionActionBound
 public import CoreLean.WilsonLoop.Core.OuterActionComparison
@@ -81,7 +83,7 @@ theorem log_le_of_summationR1_le {eMc : ℕ} {δ : ℝ} (hδ : 0 < δ)
 
 /-- **The plaquettes of `c^{(0)}_X` in the units of the layers of the body** (Core,
 `prop:lumped-real`, "The local part": "the plaquettes of `c^{(0)}` are at most `t(a₀/a_j)²`").  For
-data regular with a constant `a`, a plaquette of `c^{(0)}_X` with `χ_in ≠ 0` is at most
+data regular with a constant `a`, a plaquette in `W⁺` with `χ_in ≠ 0` is at most
 `L²B₃a (a₀/a_j)²`, `j` the layer of its base point in the sequence of the label localised to the
 body of `X`.  At the sites of `χ_in` this is the layer of the label, and the localisation to `X`,
 whose minimal configuration is `c^{(0)}_X`, has no lower layer there. -/
@@ -92,10 +94,11 @@ theorem Label.IsSmallOld.plaqDev_realLabelConfig_zero_le_bodyDomain {hr : G.IsLo
     {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X)
     (hL : 28 ≤ C.L) {W : Data G C.toScales} {B : ℓ.StageCoordinates P X 𝔫.cubeTest.hG} {a : ℝ}
     (ha : 0 ≤ a) (haK : a ≤ K.a₁v)
-    (hW : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 0) ((C.pi n ℓ.ord_le).unionSites X)
+    (hW : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 0) (ℓ.componentSupport X)
       (hX.realLabelData hL 𝔫 W B 0) a) {p : Site C.size × Fin 4 × Fin 4} (hp : p.2.1 < p.2.2)
-    (hpi : ℓ.wilsonInnerWeight X p ≠ 0) :
-    (plaqDev ((hX.realLabelConfig hL 𝔫 W B 0).extend 1) p : ℝ) ≤ (C.L : ℝ) ^ 2 * (K.B₃ * a) *
+    (hpi : ℓ.wilsonInnerWeight X p ≠ 0) (hpW : plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.supportPlus)
+    (F : GField G C.size) :
+    (plaqDev ((hX.realLabelConfig hL 𝔫 W B 0).extend F) p : ℝ) ≤ (C.L : ℝ) ^ 2 * (K.B₃ * a) *
       (C.spacing 0 / C.spacing
         ((ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).toDomSeq.sc p.1)) ^ 2 := by
   obtain rfl := hS.L_eq
@@ -106,13 +109,13 @@ theorem Label.IsSmallOld.plaqDev_realLabelConfig_zero_le_bodyDomain {hr : G.IsLo
     rw [h𝔱.transport_eq, TransportRule.ofRetained_mean]
   have HD := hS.minimiserHyp_stageLocalSeq hX hL 0
   obtain ⟨hmin, -⟩ := HD.isMinimal_and_isAxialGaugeOn hτ (hW.mono haK')
-    (F := (hX.realLabelConfig hL 𝔫 W B 0).extend 1)
+    (F := (hX.realLabelConfig hL 𝔫 W B 0).extend F)
     (by rw [restrict_extend, IsSmallOld.realLabelConfig, IsSmallOld.localMinimiser,
       HD.measurableAxialMinimiser_eq])
   have hcor (z) (hz : z ∈ plaqCorners p.1 p.2.1 p.2.2) : z ∈ (C.pi n ℓ.ord_le).unionSites X :=
     by_contra fun h ↦ hpi (wilsonInnerWeight_eq_zero_of_notMem hz h)
   refine (HD.plaqDev_le_of_isMinimal hB₃ ha haK' hW hmin p
-    (mem_plaquettesIn.2 ⟨hp, hcor⟩)).trans ?_
+    (mem_plaquettesIn.2 ⟨hp, subset_inter (fun _ ↦ hcor _) hpW⟩)).trans ?_
   -- the layers of the base point
   have hin : p.1 ∈ ℓ.wilsonInnerSites X := by
     refine mem_wilsonInnerSites.2 ⟨hcor _ (mem_plaqCorners_self ..), fun y hy ↦ ?_⟩
@@ -133,6 +136,74 @@ theorem Label.IsSmallOld.plaqDev_realLabelConfig_zero_le_bodyDomain {hr : G.IsLo
     C.spacing_monotone hle
   exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity)
     (div_le_div_of_nonneg_left h₀.le h₁ h₂) 2) (by positivity)
+
+/-- In step (1) of `prop:lumped-real` the plaquettes omitted from both minimisations
+have the same action, by the layer-zero convention after `def:successive-sequences`. -/
+private theorem action_le_on_component {hr : G.IsLogRadius r} {hG : G.LieInput}
+    {K : MinimiserConstants G r L} {eMc : ℕ} {C : CubeSystem} {𝔫 : StageNumbers C G}
+    (hS : 𝔫.MinimiserSetting K hr hG eMc) {n : ℕ} {ℓ : Label C n}
+    {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : ℓ.IsSmallOld P X}
+    {hL : 28 ≤ C.L} {W : Data G C.toScales} {B : ℓ.StageCoordinates P X 𝔫.cubeTest.hG}
+    {a : ℝ} (ha : 0 ≤ a) (haK : a ≤ K.a₁v)
+    (hreg : ∀ m, P.oldOrder n + m ≤ n →
+      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
+        (hX.realLabelData hL 𝔫 W B m) a)
+    (hle : (hX.realLabelConfig hL 𝔫 W B P.depth).action ≤ (hX.realLabelConfig hL 𝔫 W B 0).action)
+    (F : GField G C.size) :
+    (plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) 1
+      ((hX.realLabelConfig hL 𝔫 W B P.depth).extend F).toConfig).re ≤
+    (plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) 1
+      ((hX.realLabelConfig hL 𝔫 W B 0).extend F).toConfig).re := by
+  have hext (U : SupportField G (ℓ.componentSupport X)) :
+      (plaquetteActionOn (ℓ.componentSupport X) 1 (U.extend F).toConfig).re = U.action := by
+    rw [← re_plaquetteActionOn_one]
+    refine congrArg Complex.re (plaquetteActionOn_eq_of_eqOnBondsIn_gauge (u := 1) ?_)
+    rw [Config.gauge_one]
+    exact fun b hb ↦ congrArg Subtype.val (extend_congr _ _ _ hb)
+  rw [← sub_nonpos, ← Complex.sub_re, ℓ.hasCollar_supportPlus.plaquetteActionOn_sub_eq 1,
+    Complex.sub_re, ← Label.componentSupport, hext, hext]
+  · exact sub_nonpos.2 hle
+  intro b _ h₀ h₁
+  rw [GField.toConfig_apply, GField.toConfig_apply]
+  by_cases hb : b ∈ bondsIn (ℓ.componentSupport X)
+  · have key (m : ℕ) (hm : P.oldOrder n + m ≤ n) :
+        (hX.realLabelConfig hL 𝔫 W B m).extend F b.1 b.2 = W.background b.1 b.2 := by
+      have hΩ : (hX.stageLocalSeq hL 𝔫 m).Ω 1 ⊆ ℓ.Ω 1 :=
+        (DomainSeq.localisedSeq_Ω_subset 1).trans (hX.stageΩ_one m).subset
+      have h := extend_background_apply_of_notMem_Ω_one
+        (hX.localMinimiser_mem_regularFields_inter_fieldsWithData hS hL ha haK (hreg m hm)).2
+        (μ := b.1) (y := b.2) (mt (@hΩ _) h₀) (mt (@hΩ _) h₁)
+      refine (extend_congr F _ _ hb).trans (h.trans ?_)
+      rw [Data.background, Data.background, hX.realLabelData_zero hL 𝔫]
+    rw [key _ (Nat.sub_add_cancel hX.isActive.depth_lt.le).le, key _ (P.oldOrder_le n)]
+  · rw [extend_of_notMem _ _ hb, extend_of_notMem _ _ hb]
+
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- Both shell weights in steps (4) and (5) of `prop:lumped-real` read only the minimiser. -/
+private theorem shell_actions_eq {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
+    {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : ℓ.IsSmallOld P.toOperationParams X) (U : SupportField G (ℓ.componentSupport X))
+    (F : GField G C.size) (ζ : Site C.size × Fin 4 × Fin 4 → ℝ)
+    (hζ : ζ = ℓ.boxShellActionWeight P.toOperationParams X ∨ ζ = 1 - ℓ.boxActionWeight X) :
+    plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ (U.extend 1).toConfig =
+      plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ (U.extend F).toConfig := by
+  have hz (p) (hp : p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X))
+      (hs : p ∉ plaquettesIn (ℓ.componentSupport X)) : ζ p = 0 := by
+    have h := hX.boxShellActionWeight_eq_zero_of_notMem_componentSupport hp hs
+    rcases hζ with rfl | rfl
+    · exact h
+    obtain ⟨hlt, hpX⟩ := mem_plaquettesIn.1 hp
+    obtain ⟨z, hz, hn⟩ := not_subset.1 fun h ↦ hs (mem_plaquettesIn.2 ⟨hlt, h⟩)
+    have h₂ : z ∈ ℓ.oldNbhd X (P.oldOrder n) 2 := by
+      by_contra h'
+      exact hn (hX.mem_componentSupport_of_notMem_oldNbhd (hpX hz) h')
+    rw [Pi.sub_apply, Pi.one_apply, hX.boxActionWeight_eq_add, h,
+      hX.boxOldActionWeight_eq_one hlt.ne hz h₂, add_zero, sub_self]
+  rw [plaquetteActionOn_eq_of_subset (ℓ.componentSupport_subset X) hz,
+    plaquetteActionOn_eq_of_subset (ℓ.componentSupport_subset X) hz]
+  refine plaquetteActionOn_eq_of_eqOnBondsIn_gauge (u := 1) ?_
+  rw [Config.gauge_one]
+  exact fun b hb ↦ congrArg Subtype.val (extend_congr _ _ _ hb)
 
 variable [ConnectedSpace G.carrier] {hr : G.IsLogRadius r} {hG : G.LieInput}
   {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers}
@@ -229,7 +300,7 @@ theorem HasSupportMovedMinimiser.exists_re_localWilsonPartInner_le (hL28 : 28 �
           ℓ.Separated → ℓ.AreCutoffs φ → s.IsAdmissible D C → 𝔫.g = s.g →
           (∀ i, P.oldOrder n ≤ i → i ≤ n → |(s.g (i - 1) ^ 2)⁻¹ - (s.g i ^ 2)⁻¹| ≤ β) →
           (ℓ.localWilsonPartInner X 𝔫.g φ
-              ((hX.realLabelConfig hL 𝔫 W B 0).extend 1).toConfig
+              ((hX.realLabelConfig hL 𝔫 W B 0).extend F.background).toConfig
               ((ℓ.boxMinimiserAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) V).extend 1).toConfig).re ≤
             -(weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site C.size)).indicator
                 (invCouplingSq 𝔫.g φ n))
@@ -310,16 +381,29 @@ theorem HasSupportMovedMinimiser.exists_re_localWilsonPartInner_le (hL28 : 28 �
   have haP := P.aStar_pos
   have hB₃ := K.B₃_nonneg
   have hmono := H₁ 0 P.depth (Nat.zero_le _) hdepth.le
-  rw [← re_plaquetteActionOn_one, ← re_plaquetteActionOn_one] at hmono
+  have haK : 2 * P.aStar ≤ K.a₁v := by rw [hPa]; linarith
+  have hact := action_le_on_component h𝔫 (by positivity) haK H₆ hmono F.background
+  have hshell := shell_actions_eq hX (hX.realLabelConfig hL 𝔫 W₆ B P.depth) F.background
+  rw [hshell _ (.inl rfl)] at H₄
+  have hout := H₅ (𝔫.g n)
+  rw [hshell _ (.inr rfl)] at hout
   have hone := mul_le_mul_of_nonneg_left
     (max_le ((H₂ 0 h0).1 (𝔫.g n)) ((H₂ P.depth hdepth.le).1 (𝔫.g n))) zero_le_two
   rw [← mul_max_of_nonneg _ _ (by positivity)] at hone
   refine (hX.re_localWilsonPartInner_le hℓ hφ (hg ▸ hβ)
     (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).toDomSeq.sc
-    (t := 2 * (C.L : ℝ) ^ 2 * K.B₃ * P.aStar) (fun p hp _ hpi ↦ ?_) hmono (le_max_left _ _)
-    (le_max_right _ _) H₄ (H₅ (𝔫.g n)) (hg ▸ (H₂ 0 h0).2 hℓ hφ hs)).trans ?_
-  · exact (hX.plaqDev_realLabelConfig_zero_le_bodyDomain h𝔫 h𝔱 hL (by positivity)
-      (by rw [hPa]; linarith) (H₆ 0 h0) hp hpi).trans_eq (by ring)
+    (t := 2 * (C.L : ℝ) ^ 2 * K.B₃ * P.aStar) (fun p hp hpW hpi ↦ ?_) hact (le_max_left _ _)
+    (le_max_right _ _) H₄ hout (hg ▸ (H₂ 0 h0).2 hℓ hφ hs)).trans ?_
+  · have hΩ : p.1 ∈ ℓ.Ω 1 := by
+      by_contra h
+      exact hpW (hX.sdiff_Ω_one_subset_oldNbhd 0 (mem_sdiff.2 ⟨by
+        exact by_contra fun hn ↦ hpi (wilsonInnerWeight_eq_zero_of_notMem
+          (mem_plaqCorners_self ..) hn), h⟩))
+    refine (hX.plaqDev_realLabelConfig_zero_le_bodyDomain h𝔫 h𝔱 hL (by positivity)
+      haK (H₆ 0 h0) hp hpi ?_ F.background).trans_eq (by ring)
+    exact fun z hz ↦ ℓ.hasCollar_supportPlus z p.1 hΩ
+      ((dinf_le_one_of_mem_plaqCorners hp.ne hz (mem_plaqCorners_self ..)).trans
+        (Nat.mul_pos two_pos C.L_pos))
   · linarith
 
 end CoreLean.WilsonLoop

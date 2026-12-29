@@ -155,7 +155,7 @@ theorem eventually_exists_re_localWilsonPartInner_le (hr : G.IsLogRadius r) (hG 
           (∀ i, P.oldOrder n ≤ i → i ≤ n →
             |(S.coupling (i - 1) ^ 2)⁻¹ - (S.coupling i ^ 2)⁻¹| ≤ β) →
           (ℓ.localWilsonPartInner X S.coupling φ
-              ((hX.realLabelConfig hL 𝔫 W B 0).extend 1).toConfig
+              ((hX.realLabelConfig hL 𝔫 W B 0).extend F.background).toConfig
               ((ℓ.boxMinimiserAt P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) V).extend 1).toConfig).re ≤
             -(weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site S.size)).indicator
                 (invCouplingSq S.coupling φ n))
