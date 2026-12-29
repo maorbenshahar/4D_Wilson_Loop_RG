@@ -640,6 +640,9 @@ public import CoreLean.WilsonLoop.Core.ChainBaseRunsBackground
 public import CoreLean.WilsonLoop.Proof.ChainBaseRuns
 public import CoreLean.WilsonLoop.Core.ChainBaseRunsPairs
 public import CoreLean.WilsonLoop.Proof.ChainBaseRunsPairs
+public import CoreLean.WilsonLoop.Core.ThirdConfigChainRows
+public import CoreLean.WilsonLoop.Core.ThirdConfigChainPair
+public import CoreLean.WilsonLoop.Proof.ThirdConfigChainRuns
 public import CoreLean.WilsonLoop.Core.StageFrameCellsCutoff
 public import CoreLean.WilsonLoop.Core.StageFrameCellsStars
 public import CoreLean.WilsonLoop.Core.StageFrameCellsPair
