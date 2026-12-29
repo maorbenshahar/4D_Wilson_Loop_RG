@@ -768,6 +768,16 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.ExteriorMoveData.toChainEstimates
   have _ := @Label.AreSmallOld.ExteriorMoveData.membership_moves_outside
   have _ := @Label.AreSmallOld.ExteriorMoveData.kind_chain
+  -- prop:chain-excess and prop:membership-moves(i). The transport of
+  -- the units, the two source estimates and the exterior application.
+  have _ := @Label.AreSmallOld.exp_mul_chainUnitRatio_le
+  have _ := @Label.AreSmallOld.exp_half_mul_chainUnitRatio_le
+  have _ := @LocalisedSetting.holderSize_nonneg
+  have _ := @Label.AreSmallOld.ThirdSourceSplit.hasRefinedLinkSources
+  have _ := @Label.AreSmallOld.HasMoveSources.moveSizes_of_secondSource
+  have _ := @Label.AreSmallOld.StageSourceData.boxAllowance
+  have _ := @Label.AreSmallOld.MoveBoxInputs.moveBoxBounds
+  have _ := @Label.AreSmallOld.membership_moves_outside_of_source_data
   trivial
 
 end CoreLean.WilsonLoop

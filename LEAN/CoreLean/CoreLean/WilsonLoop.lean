@@ -590,6 +590,7 @@ public import CoreLean.WilsonLoop.Core.ChainSequences
 public import CoreLean.WilsonLoop.Core.ChainSourceBoundsBox
 public import CoreLean.WilsonLoop.Core.ChainSourceBoundsCollar
 public import CoreLean.WilsonLoop.Core.ChainSourceBoundsDistance
+public import CoreLean.WilsonLoop.Core.ChainSourceBoundsExterior
 public import CoreLean.WilsonLoop.Core.ChainSourceBoundsGlobal
 public import CoreLean.WilsonLoop.Core.ChainSourceBoundsLink
 public import CoreLean.WilsonLoop.Core.ChainSourceBoundsLocal
