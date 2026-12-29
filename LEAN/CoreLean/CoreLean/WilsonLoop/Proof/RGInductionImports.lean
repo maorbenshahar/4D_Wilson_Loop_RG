@@ -344,6 +344,9 @@ public import CoreLean.WilsonLoop.Core.StageFrameBase
 public import CoreLean.WilsonLoop.Core.StageFrameBaseStep
 public import CoreLean.WilsonLoop.Core.StageFrameSources
 public import CoreLean.WilsonLoop.Core.StageFrameSourcesGauge
+public import CoreLean.WilsonLoop.Core.StageFrameInductionChart
+public import CoreLean.WilsonLoop.Core.StageFrameInductionGeometry
+public import CoreLean.WilsonLoop.Core.StageFrameInductionMove
 public import CoreLean.WilsonLoop.Core.StageFrameLast
 public import CoreLean.WilsonLoop.Core.StageFrameStep
 public import CoreLean.WilsonLoop.Core.StageFrameProduct

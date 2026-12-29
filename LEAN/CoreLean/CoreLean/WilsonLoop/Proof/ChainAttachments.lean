@@ -660,6 +660,11 @@ theorem chainAttachments : True := by
   have _ := @IsStageGaugeSource.refl
   have _ := @Label.AreSmallOld.hasStageProductSources_of_stageSources
   have _ := @Label.AreSmallOld.HasStageProductSources.isStageFrameBounds_and_qE
+  -- Core lem:stage-frame (c). The two rows in one chart, on both boundary strips.
+  have _ := @HasSupportMovedMinimiser.exists_isStageFramePair
+  have _ := @Label.IsSmallOld.IsStageFramePair.exists_relative_move
+  have _ := @stageFrame_relative_gauge
+  have _ := @unitNorm_stageFrame_relative_le
   trivial
 
 end CoreLean.WilsonLoop
