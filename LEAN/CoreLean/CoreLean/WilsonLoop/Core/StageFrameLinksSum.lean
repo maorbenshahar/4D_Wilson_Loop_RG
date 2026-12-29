@@ -360,6 +360,36 @@ theorem stageFieldSum_layerGap_le (hm : P.depth + 2 ≤ C.R n)
 variable {F B η : ℝ}
   {E : ℕ → LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales} {p : ℕ → ℝ}
 
+/-- Two estimates for the same sum in label units in `lem:stage-frame` (ii).
+The all-stage estimate gives smallness for the product. The second
+retains only the layers starting at the observation layer. -/
+theorem IsStageFieldSource.sum_le_from_layer
+    (H : h𝒳.IsStageFieldSource hL 𝔫 hX x F B η δ ϑ (δ' n) δ' D distances E p)
+    (hm : P.depth + 2 ≤ C.R n)
+    (hx : x ∈ siteNbhd (ℓ.componentInterior X 2) (3 * C.L ^ n))
+    (hfar : ∀ z ∈ hole, σ ≤ 2 * dinf x z)
+    (hδ : 0 < δ) (hlog : 8 * Real.log C.L ≤ δ * (27 * (C.L : ℝ) ^ 𝔫.cubeTest.eMc))
+    (hF : 0 ≤ F) (hB : 0 ≤ B) (hη : 0 ≤ η) (ht : 0 ≤ ϑ)
+    (hs : ∀ j ≤ n, 0 ≤ δ' j) (hmono : ∀ i ≤ n, ∀ j ≤ i, δ' j ≤ δ' i)
+    (hK : 2 * F * (B * stageScaleLoss C.L δ) ≤ K)
+    (hω : 2 * (P.depth + 1) * η ≤ ω) :
+    2 * ((List.range (P.depth + 1)).map (h𝒳.stageInLabelUnit hL hX x p)).sum ≤
+      stageFieldSum C ord n K δ ϑ (δ' n) δ' layer a₀ D distances ω ∧
+    2 * ((List.range (P.depth + 1)).map (h𝒳.stageInLabelUnit hL hX x p)).sum ≤
+      stageFieldBound C n (K * stageLayerFactor C.L δ) δ ϑ (δ' n) δ' layer a₀ D
+        (fun j ↦ 7 / 8 * distances j) ω := by
+  have hrow : h𝒳.IsStageFieldSource hL 𝔫 hX x F B η δ ϑ (δ' n) δ' D
+      (layerGapDistance C δ layer distances) E p := by
+    refine ⟨H.field, ?_, H.box⟩
+    intro m hm' i hi b hb hb' hz
+    obtain ⟨rfl, hd, he⟩ := H.ordinary m hm' i hi b hb hb' hz
+    exact ⟨rfl, layerGapDistance_le hδ hlog hb (stageObservation_layer_le hm hx hfar m) hd, he⟩
+  have hs' (j) (hj : j ∈ Ico ord n) := hs j (mem_Ico.1 hj).2.le
+  have bound := H.sum_le hx hδ.le hlog hF hB hη ht (hs _ le_rfl) hs' hK hω
+  have sum := hrow.sum_le hx hδ.le hlog hF hB hη ht (hs _ le_rfl) hs' hK hω
+  have hK' : 0 ≤ K := le_trans (by unfold stageScaleLoss; positivity) hK
+  exact ⟨bound, sum.trans (stageFieldSum_layerGap_le hm hx hfar hδ hK' ht hs hmono)⟩
+
 /-- The field part of `lem:stage-frame` (ii) at the product of the actual
 moves. Only nonzero rows enter the distance comparison. In particular no
 nonemptiness assumption is made on the sets of changed bonds. -/
@@ -380,19 +410,9 @@ theorem IsStageFieldSource.product_le_from_layer
     unitNorm V (stageFrameProduct (ℓ := ℓ) P Y X) (ℓ.toDomainSeq.spacingAt x) x ≤
       stageFieldBound C n (K * stageLayerFactor C.L δ) δ ϑ (δ' n) δ' layer a₀ D
         (fun j ↦ 7 / 8 * distances j) ω := by
-  have hrow : h𝒳.IsStageFieldSource hL 𝔫 hX x F B η δ ϑ (δ' n) δ' D
-      (layerGapDistance C δ layer distances) E p := by
-    refine ⟨H.field, ?_, H.box⟩
-    intro m hm' i hi b hb hb' hz
-    obtain ⟨rfl, hd, he⟩ := H.ordinary m hm' i hi b hb hb' hz
-    exact ⟨rfl, layerGapDistance_le hδ hlog hb (stageObservation_layer_le hm hx hfar m) hd, he⟩
-  have hs' (j) (hj : j ∈ Ico ord n) := hs j (mem_Ico.1 hj).2.le
-  have bound := H.sum_le hx hδ.le hlog hF hB hη ht (hs _ le_rfl) hs' hK hω
-  have sum := hrow.sum_le hx hδ.le hlog hF hB hη ht (hs _ le_rfl) hs' hK hω
-  have hK' : 0 ≤ K := le_trans (by unfold stageScaleLoss; positivity) hK
+  obtain ⟨bound, sum⟩ := H.sum_le_from_layer hm hx hfar hδ hlog hF hB hη ht hs hmono hK hω
   exact (stageFrameProduct_le (h𝒳 := h𝒳) (hX := hX) (hL := hL) (Y := Y) hV hy
-    (by linarith only [bound, hc])).1.trans
-    (sum.trans (stageFieldSum_layerGap_le hm hx hfar hδ hK' ht hs hmono))
+    (by linarith only [bound, hc])).1.trans sum
 
 /-- The actual operation thresholds are nondecreasing up to the order of
 the label for small coupling. Adding the same disc radius at each layer

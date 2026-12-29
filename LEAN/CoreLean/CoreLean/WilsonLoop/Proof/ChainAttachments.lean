@@ -1284,6 +1284,19 @@ theorem chainAttachments : True := by
   have _ := @HasMoveProfile.const
   have _ := @Label.AreSmallOld.exists_hasMoveSources_of_eq_zero
   have _ := @Label.AreSmallOld.exists_isMovePair_one.{0}
+  -- Core lem:stage-frame (c), the second link and the surface at step N.
+  have _ := @Label.AreSmallOld.stageHoleFrame_second
+  have _ := @Label.AreSmallOld.exists_ready_last_holeFrame
+  -- Core lem:stage-frame (a)–(d), recursion from the special link.
+  have _ := @Label.AreSmallOld.stageFrameFamily_run
+  -- Core lem:stage-frame (a), current at every stage and at the computed child.
+  have _ := @Label.AreSmallOld.exists_stageFrameBase_current
+  have _ := @Label.AreSmallOld.stageChildBase_current
+  -- Core lem:stage-frame (d), summability of the charges and the suffix products.
+  have _ := @Label.AreSmallOld.stageFrameFamily_pay
+  have _ := @AdmissibleConstants.eventually_stageFamilyCharge
+  -- Core lem:stage-frame (ii), first differences on the component stencil.
+  have _ := @Label.AreSmallOld.holder_stageFrameProduct
   trivial
 
 end CoreLean.WilsonLoop
