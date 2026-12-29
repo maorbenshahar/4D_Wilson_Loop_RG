@@ -88,7 +88,7 @@ theorem exists_isFrameBase_over_frame (hr : G.IsLogRadius r) (hG : G.LieInput)
       s ≤ ϑcol →
       (∀ p ∈ P, 𝔖₂.IsFlowSource ν.rate s (restrict 𝔖₂.X U)
         (I p).move (I p).exponent) →
-      (∀ p ∈ P, 𝔖₂.IsHolomorphicAt I p) →
+      (∀ p ∈ P, (I p).IsSmallOn 𝔖₂.X) → (∀ p ∈ P, 𝔖₂.IsHolomorphicAt I p) →
       (∀ p ∈ sℝ, ∀ b ∈ bondsIn 𝔖₂.X, (I p).config b.1 b.2 ∈ G.carrier) →
       (∀ p ∈ sℝ, ∀ x ∈ 𝔖₂.Y, (I p).gauge x ∈ G.carrier) →
       (∀ p ∈ sℝ, ∀ b ∈ bondsIn 𝔖₂.X, (I p).move b.1 b.2 ∈ G.lie) →
@@ -102,14 +102,15 @@ theorem exists_isFrameBase_over_frame (hr : G.IsLogRadius r) (hG : G.LieInput)
   refine ⟨ϑfb, Kfb, hfb, hKfb, ?_⟩
   intro S hS e e' R R' f f' T T' d d' V V' _ _ he he' hf hf' hd hd' 𝔖 𝔖₂ 𝔖₃ U t₂ t₃ Z₂ Z₃
     h ht₃ ϑ K τ τ₂ s ϑcol Cβ y g hK hτ hτϑ hs hcol hsmall hy E _ _ P sℝ hp W A g₁ I
-    h₁ hI hplus hform hscol hsrc hhol hW hg hA hE
+    h₁ hI hplus hform hscol hsrc hsm hhol hW hg hA hE
   have ht := h.nonneg
   have hF : 𝔖₂.IsFlowFamily hG ν ϑcol (restrict 𝔖₂.X U) Z₂ (K * (t₂ + τ₂)) (K * τ₂) s P sℝ I :=
     { hp with
       isFlowArgument := fun p h ↦ ⟨by
           rw [hI p h]
           exact h₁.isFlowBase_of_isFormBoundAt hK ht hτ hτϑ h (hplus p h) (hform p h),
-        { hsrc p h with norm_le := fun x hx ↦ ((hsrc p h).norm_le x hx).trans hscol }, hcol⟩
+        { hsrc p h with norm_le := fun x hx ↦ ((hsrc p h).norm_le x hx).trans hscol }, hcol,
+          hsm p h⟩
       unitNorm_form_le := fun p h x hx ↦ by
         rw [hI p h, 𝔖₂.unitNorm_congr_of_mem_plusSites
           (eqOnBondsIn_toConfig_extend_restrict _ U 1) _ _ hx]

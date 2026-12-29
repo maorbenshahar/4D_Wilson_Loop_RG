@@ -192,9 +192,14 @@ theorem IsChainLink.productFieldOn
               exponent_eq_zero := hf.isFlowSource.exponent_eq_zero
               norm_le := fun x hx ↦ (congrArg (· + _) (hn x)).trans_le
                 (hf.isFlowSource.norm_le x hx) }
-          le := hf.le }
+          le := hf.le
+          isSmall := ⟨fun b hb ↦ by
+              change S.spacing 0 * ‖J.productFieldOn 𝔖.X χ A b.1 b.2‖ ≤ _
+              rw [LinkArgument.productFieldOn_of_mem hb]
+              exact hsm.norm_productField_le hb, hf.isSmall.form_le⟩ }
       expU_move := fun b hb ↦ by
         rw [LinkArgument.productFieldOn_of_mem hb, hsm.expU_productField hb]
+      move_eq := fun b hb ↦ LinkArgument.productFieldOn_of_mem hb
       weightedUnitNorm_le := fun x hx ↦ (hn x).trans_le (h.weightedUnitNorm_le x hx)
       dataNorm_le := h.dataNorm_le
       exponent_eq := h.exponent_eq

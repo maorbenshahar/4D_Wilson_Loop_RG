@@ -70,11 +70,14 @@ is the weighted norm of the preceding fluctuation. -/
 theorem IsFlowBase.isLinkArgument_plain {B : FlowBase N S} {A : Form1 N S.size}
     {τ m : ℝ} (hb : 𝔖.IsFlowBase hG ν U Z τ B)
     (ha : ∀ b ∈ bondsIn 𝔖.X, A b.1 b.2 ∈ G.lieC)
+    (hbs : S.IsSmallForm (bondsIn 𝔖.X) (1 / 2048) B.form)
+    (has : S.IsSmallForm (bondsIn 𝔖.X) (1 / 2048) A)
     (hm : ∀ x ∈ 𝔖.Y, 𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig A x ≤ m) :
     𝔖.IsLinkArgument n Y hG ν U Z τ m (LinkArgument.plain B A) := by
   have hz := (G.lieCSubmodule hG).zero_mem
   refine ⟨hb, ha, fun _ _ ↦ hz, fun _ _ ↦ hz, fun _ _ _ _ _ ↦ hz, fun _ _ _ ↦ rfl,
-    fun _ _ _ _ _ _ ↦ rfl, m, 0, (add_zero m).le, fun x hx ↦ ?_, le_rfl,
+    fun _ _ _ _ _ _ ↦ rfl, ⟨hbs, has, .zero (by norm_num), .zero (by norm_num)⟩, m, 0,
+    (add_zero m).le, fun x hx ↦ ?_, le_rfl,
     fun _ _ _ _ _ ↦ norm_zero.le⟩
   change _ + 𝔖.unitNormOn 𝔖.plusSites _ _ 0 _ +
     𝔖.unitNormOn (𝔖.boundarySites n Y) _ _ 0 _ ≤ _
@@ -182,7 +185,8 @@ theorem IsFirstArgument.exists_link_sizes
   have hm₀ := hm.nonneg hY.isConn.nonempty
   refine ⟨m, by linarith, by linarith, by linarith,
     isLinkArgument_firstLinkArgument hY.subset_of_nonempty_inter hA he hb.exponent hm,
-    hA.isFlowBase.isLinkArgument_plain hA.fluctuation_mem (fun x hx ↦ ?_), hA.config_eq⟩
+    hA.isFlowBase.isLinkArgument_plain hA.fluctuation_mem hA.base_small hA.fluctuation_small
+      (fun x hx ↦ ?_), hA.config_eq⟩
   exact (le_add_of_nonneg_right LocalisedSetting.unitNormOn_nonneg).trans (hm x hx)
 
 section Plain

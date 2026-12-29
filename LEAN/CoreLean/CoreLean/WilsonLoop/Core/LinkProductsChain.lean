@@ -54,14 +54,6 @@ open CubeGrid
 
 variable {N : ℕ}
 
-/-- **The move `𝒜` and the form `𝐒₀` of the base are small at the bonds of `X`** (Core,
-`lem:collar-flow`).  The number for `𝒜` is the bound of the product of three moves which are small
-in the sense of `LinkArgument.IsSmallOn`. -/
-structure FlowArgument.IsSmallOn {S : Scales} (X : Finset (Site S.size)) (I : FlowArgument N S) :
-    Prop where
-  move_le : ∀ b ∈ bondsIn X, S.spacing 0 * ‖I.move b.1 b.2‖ ≤ 1 / 200
-  form_le : ∀ b ∈ bondsIn X, S.spacing 0 * ‖I.form b.1 b.2‖ ≤ 1 / 2048
-
 namespace LocalisedSetting
 
 variable [NeZero N] {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ}

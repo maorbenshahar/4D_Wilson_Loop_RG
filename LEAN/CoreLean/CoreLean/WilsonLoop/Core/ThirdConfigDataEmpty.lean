@@ -165,6 +165,7 @@ theorem IsSecondConfig.third_configuration_empty
     (hB : (𝔖₁).IsFlowBase hG₁ ν U₁ M.centre τ B)
     (hH : ∀ b ∈ bondsIn (𝔖₁).X, A.form₁ b.1 b.2 ∈ G.lieC)
     (hsmall : ∀ x ∈ (𝔖₁).Y, 𝔪₂ x + bd x ≤ s)
+    (hsm : (𝔖₁).IsSmallLinkArgument n D₁ J₁)
     (hm : (𝔖₁).AreLinkMaps n D₁ hr₁ hG₁ ν ϑcol ϑf ϑ Cl Cfl cg Cβ U₁ M)
     (hZ : (𝔖₁).D'.IsRegularCentre hr₁ hG₁ (𝔖₁).Y ν.a₀v ν.a₁v Z₁)
     (hc : (𝔖₁).D'.HasCollar (𝔖₁).Y) (hρ : ν.radius ≤ Z.radius)
@@ -188,8 +189,9 @@ theorem IsSecondConfig.third_configuration_empty
       2 * Cfl * (𝔪₂ x + Cl * bd x) := by
   have hZ' := third_centre_empty h₀ hZ hc hρ hb hϑ ho
   refine ⟨h₂.isFrame_thirdConfig_of_componentsIn_eq_empty hY h₀ h₁₂ h₂₃ hWp hconfig
-    hδ hCfl hCl he hB hH hsmall hm hZ' hτ hη hs hk C.two_le_mT hWp₂ hcol ha hz hp hchart hAd, ?_⟩
-  have hJ := h₂.isLinkArgument_third hY h₀ h₁₂ h₂₃ hδ hCfl hCl he hB hH hsmall
+    hδ hCfl hCl he hB hH hsmall hsm hm hZ' hτ hη hs hk C.two_le_mT hWp₂ hcol ha hz hp hchart
+    hAd, ?_⟩
+  have hJ := h₂.isLinkArgument_third hY h₀ h₁₂ h₂₃ hδ hCfl hCl he hB hH hsmall hsm
   obtain ⟨hl, hf⟩ := hm.eval hτ ((le_add_of_nonneg_right hη).trans hs) hJ
   have hd := h𝒳.disjoint_chainNbhd_enlargeSites hY h₀
   intro x hx

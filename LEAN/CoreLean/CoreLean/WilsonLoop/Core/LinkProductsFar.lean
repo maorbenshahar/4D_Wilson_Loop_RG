@@ -11,14 +11,11 @@ are given on the bonds of `Y'^∼`, and the hypotheses `eq:link-smallness` and `
 them at the sites of `Y'^+`, those within `a₀` of `Y'`.  At a bond of `Y'^∼` farther from `Y'` they
 are arbitrary elements of `𝔤^c`.  The identity `e^{ia₀𝒜} = e^{ia₀χ𝐇}e^{ia₀𝒜°}e^{ia₀𝔄}` "on every
 bond" then asks that a product of two exponentials of `𝔤^c` be an exponential of `𝔤^c`, which fails
-for `SU(2)`.  So the lemmata need the smallness of the forms on `Y'^∼`, as in
-`LocalisedSetting.IsProductLinkMap`.
+for `SU(2)`.  So the lemmata need the smallness of the forms on `Y'^∼`, which is a
+field of `LocalisedSetting.IsLinkArgument` and `LocalisedSetting.IsFlowArgument`.
 
 ## Main statements
 
-* `LocalisedSetting.IsChainLinkMap.exists_expU_eq_mul`: if there are maps with the conclusions of
-  `lem:chain-link` at all admissible data, and `Y°^∼` has a bond far from `Y'`, then a product of
-  two exponentials of `𝔤^c` is an exponential of `𝔤^c`.
 * `LocalisedSetting.IsCollarFlow.exists_expU_eq_mul`: the same product for the field `𝒜` and the
   form `𝐒₀` of the base in `lem:collar-flow`, at a bond of `Y'^∼` which is not a bond of `Y'`.
 * `LocalisedSetting.isFarBond_of_lt_dinf`: the bonds of `Y°^∼` at a distance greater than `2` from
@@ -26,8 +23,6 @@ for `SU(2)`.  So the lemmata need the smallness of the forms on `Y'^∼`, as in
 * `GaugeGroup.exists_expU_mul_ne_specialUnitary_two`: this fails for `SU(2)`.
 * `LocalisedSetting.IsFarBond.exists_forall_expU_ne_specialUnitary_two`: hence the printed form of
   `lem:chain-link` fails for `SU(2)`, with the hypotheses on the forms written out.
-* `LocalisedSetting.not_hasChainLink_specialUnitary_two`: so does `LocalisedSetting.HasChainLink`;
-  `LocalisedSetting.not_hasChainLink_specialUnitary_two_one` is the case of the trivial field.
 
 ## References
 
@@ -189,25 +184,6 @@ theorem IsFarBond.bondLinkArgument_spec (hb : 𝔖.IsFarBond n Y₀ b) (hG : G.L
     fun δ V x ↦ ⟨hb.weightedUnitNorm_bondForm _ x, hb.weightedUnitNorm_bondForm _ x,
       unitNormOn_zero⟩⟩
 
-omit [NeZero R] [CompactSpace G.carrier] in
-/-- The data with moves in `𝔤^c` at a far bond satisfy the hypotheses of `lem:chain-link` (Core)
-with `s = 0`. -/
-theorem IsFarBond.isLinkArgument (hb : 𝔖.IsFarBond n Y₀ b) {B : FlowBase N S}
-    (hB : 𝔖.IsFlowBase hG ν U Z τ₀ B) {X₁ X₂ : Matrix (Fin N) (Fin N) ℂ} (h₁ : X₁ ∈ G.lieC)
-    (h₂ : X₂ ∈ G.lieC) :
-    𝔖.IsLinkArgument n Y₀ hG ν U Z τ₀ 0 (bondLinkArgument B b X₁ X₂) := by
-  obtain ⟨hm, h₀, hn⟩ := hb.bondLinkArgument_spec hG B h₁ h₂
-  exact
-    { isFlowBase := hB
-      fluctuation_mem := fun c _ ↦ (hm c.1 c.2).1
-      inner_mem := fun c _ ↦ (hm c.1 c.2).2
-      outer_mem := fun _ _ ↦ (G.lieCSubmodule hG).zero_mem
-      exponent_mem := fun _ _ _ _ _ ↦ (G.lieCSubmodule hG).zero_mem
-      inner_eq_zero := fun c _ hc ↦ h₀ c hc
-      exponent_eq_zero := fun _ _ _ _ _ _ ↦ rfl
-      exists_le := ⟨0, 0, by simp, fun x _ ↦ by simp [hn], le_rfl,
-        fun _ _ _ _ _ ↦ by simp [bondLinkArgument]⟩ }
-
 omit [NeZero N] in
 /-- The product of the three exponentials of `lem:chain-link` (Core) at the bond of the moves. -/
 theorem expU_bondLinkArgument (B : FlowBase N S) (b : Fin 4 × Site S.size)
@@ -250,64 +226,6 @@ theorem IsFarBond.exists_forall_expU_ne_specialUnitary_two {𝔖 : LocalisedSett
     fun χ X hX ↦ ?_⟩
   rw [expU_bondLinkArgument, mul_smul]
   exact hne _ (((GaugeGroup.specialUnitary 2).lieCSubmodule hG).smul_mem _ hX)
-
-/-- **The conclusions of `lem:chain-link` at all admissible data make the exponentials of `𝔤^c`
-closed under products** (Core), if there is a bond of `Y°^∼` far from `Y'` and a base: at that bond
-the forms `𝒜°` and `𝔄` are arbitrary. -/
-theorem IsChainLinkMap.exists_expU_eq_mul {χ : Site S.size → ℝ}
-    {A : LinkArgument N S → Form1 N S.size}
-    {E : LinkArgument N S → LayerValues (Matrix (Fin N) (Fin N) ℂ) S}
-    {υ : LinkArgument N S → Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
-    (h : 𝔖.IsChainLinkMap n Y₀ hr hG ν ϑcol ϑf ϑ Cl U Z χ A E υ) {B : FlowBase N S}
-    (hB : 𝔖.IsFlowBase hG ν U Z τ₀ B) (hτ₀ : τ₀ ≤ ϑ) (hϑ : 0 ≤ ϑ) (hb : 𝔖.IsFarBond n Y₀ b)
-    {X₁ X₂ : Matrix (Fin N) (Fin N) ℂ} (h₁ : X₁ ∈ G.lieC) (h₂ : X₂ ∈ G.lieC) :
-    ∃ X ∈ G.lieC, expU (Complex.I • X) = expU (Complex.I • X₁) * expU (Complex.I • X₂) := by
-  have H := h.isChainLink τ₀ hτ₀ 0 hϑ _ (hb.isLinkArgument hB h₁ h₂)
-  refine ⟨(S.spacing 0 : ℂ) • A _ b.1 b.2, (G.lieCSubmodule hG).smul_mem _
-    (H.isFlowArgument.isFlowSource.move_mem b hb.mem), ?_⟩
-  rw [← mul_smul, H.expU_move b hb.mem, expU_bondLinkArgument]
-
-/-- **`LocalisedSetting.HasChainLink` fails for `SU(2)`** (Core, `lem:chain-link`), in every setting
-with a bond of `Y°^∼` far from `Y'`, a reference field with a centre, a base and a cut-off.  So the
-lemma holds there only if it has no admissible data, and it needs the smallness of the forms on
-`Y°^∼`. -/
-theorem not_hasChainLink_specialUnitary_two {r : ℝ}
-    {hr : (GaugeGroup.specialUnitary 2).IsLogRadius r}
-    {hG : (GaugeGroup.specialUnitary 2).LieInput}
-    {U : SupportField (GaugeGroup.specialUnitary 2) 𝔖.X}
-    {Z : MinimiserCentre (GaugeGroup.specialUnitary 2) S} {M₁ : ℕ}
-    (hU : IsReferenceField 𝔖 hG t U) (ht : t ≤ ϑ)
-    (hax : ∀ x ∈ 𝔖.X, ∀ m < 𝔖.D.toDomSeq.sc x,
-      (TransportRule.mean S hr hG).chainStep hr (U.extend 1) m x = 1)
-    (hZ : 𝔖.IsReferenceCentre hr hG ν U Z) {χ : Site S.size → ℝ}
-    (hχ : 𝔖.IsBoundaryCutoff M₁ n Y₀ χ) {B : FlowBase 2 S} (hB : 𝔖.IsFlowBase hG ν U Z τ₀ B)
-    (hτ₀ : τ₀ ≤ ϑ) (hϑ : 0 ≤ ϑ) (hb : 𝔖.IsFarBond n Y₀ b) :
-    ¬ 𝔖.HasChainLink M₁ n Y₀ hr hG ν ϑcol ϑf ϑ Cl := fun h ↦ by
-  obtain ⟨A, E, υ, H⟩ := h t ht U hU hax Z hZ χ hχ
-  obtain ⟨X₁, h₁, X₂, h₂, hne⟩ := GaugeGroup.exists_expU_mul_ne_specialUnitary_two
-  obtain ⟨X, hX, hXe⟩ := H.exists_expU_eq_mul hB hτ₀ hϑ hb h₁ h₂
-  exact hne X hX hXe
-
-/-- **The trivial field gives data for `LocalisedSetting.not_hasChainLink_specialUnitary_two`**
-(Core, `lem:chain-link`): with `U = 1`, `W₀ = 1` and the trivial centre,
-`LocalisedSetting.HasChainLink` fails for `SU(2)` in every setting in which `thm:minimiser` holds,
-the trivial configuration is a base of the background field, and `Y°^∼` has a far bond. -/
-theorem not_hasChainLink_specialUnitary_two_one {r : ℝ}
-    {hr : (GaugeGroup.specialUnitary 2).IsLogRadius r}
-    {hG : (GaugeGroup.specialUnitary 2).LieInput} {M₁ : ℕ} {B₃ : ℝ}
-    (H : 𝔖.D'.MinimiserHyp hr 𝔖.Y hG ν.a₀v ν.a₁v B₃)
-    (hbase : 𝔖.D'.IsSupportBackgroundBase hG 𝔖.Y ν.a₀v 1 1 ν.radius ν.bound)
-    (hρ : 0 ≤ ν.radius) {χ : Site S.size → ℝ} (hχ : 𝔖.IsBoundaryCutoff M₁ n Y₀ χ)
-    (hϑ : 0 ≤ ϑ) (hb : 𝔖.IsFarBond n Y₀ b) :
-    ¬ 𝔖.HasChainLink M₁ n Y₀ hr hG ν ϑcol ϑf ϑ Cl :=
-  not_hasChainLink_specialUnitary_two (Z := ⟨1, 1, ν.radius, ν.bound⟩)
-    (isReferenceField_one _ _ le_rfl) hϑ (fun x hx m hm ↦ by
-      rw [SupportField.extend_one_one]
-      exact 𝔖.D.isAxialGauge_one _ _ (TransportRule.mean_transportsOne hr hG) x m hm)
-    (isReferenceCentre_one rfl rfl H.two_mul_L_le H.hasCollar H.minimalOrbit H.a₀v_nonneg
-      H.a₁v_nonneg hbase le_rfl rfl) hχ
-    (isFlowArgument_one rfl rfl H.two_mul_L_le H.hasCollar hbase hρ le_rfl le_rfl).isFlowBase
-    hϑ hϑ hb
 
 omit [NeZero R] [CompactSpace G.carrier] in
 /-- **The conclusions of `lem:collar-flow` at a bond of `Y'^∼` which is not a bond of `Y'`** (Core):

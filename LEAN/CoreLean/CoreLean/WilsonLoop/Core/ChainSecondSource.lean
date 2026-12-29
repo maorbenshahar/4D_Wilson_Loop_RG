@@ -358,14 +358,14 @@ theorem exists_isSecondSource {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
   obtain ⟨c₁, hc₁, K, hK, Hframe⟩ := Hframe hK₁
   have hK₀ : 0 < K₁ := by linarith
   refine ⟨min (min c₁ (c₂ / K)) (min (min ρ (ρ / (2 * K₁)))
-    (min (1 / (4 * K₁ * (1 + K₁))) (1 / (2048 * (K₁ + 2))))), by positivity,
+    (min (1 / (4 * K₁ * (1 + K₁))) (min (1 / (2048 * (K₁ + 2))) (1 / (2048 * K))))), by positivity,
     2600 * (K₁ + 3) + K₂ * K + K, by nlinarith, ?_⟩
   intro C hCL hmT n ℓ P 𝒳 h𝒳 hL 𝔫 R s ν Y Y₂ z Zr Zr₂ Z Wp h1 hn hD hcol ha₀ hBd hsm
     hδ hβ₀ hβ₁ Cfl Cl e ϑ τ₀ t tΛ e₃ ς B 𝔄 y₃ A₀ A k₃ v g₂ θ h₀ hF hv hθ hU hA hϑ he₃ ht hτ₀
     htΛ hς
   simp only [le_min_iff] at hς
-  obtain ⟨⟨hς₁, hς₂⟩, ⟨hς₃, hς₄⟩, hς₅, hς₆⟩ := hς
-  rw [le_div_iff₀ (by positivity)] at hς₂ hς₄ hς₅ hς₆
+  obtain ⟨⟨hς₁, hς₂⟩, ⟨hς₃, hς₄⟩, hς₅, hς₆, hς₇⟩ := hς
+  rw [le_div_iff₀ (by positivity)] at hς₂ hς₄ hς₅ hς₆ hς₇
   have hYc := hD.second.isConn
   have hY := hD.second.subset_of_nonempty_inter
   have hY₂ := hD.enlargeSites_subset
@@ -421,11 +421,26 @@ theorem exists_isSecondSource {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
   have hE {i : ℕ} {hi : i ≤ C.k} (b) (hb : b ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL
         ((C.pi n ℓ.ord_le).unionSites Y₂)).layerBonds i hi) (hbY) (E) (hE) :=
     hexp (i := i) (hi := hi) b hb hbY E hE
+  -- the forms are small on `Y₂^∼ ⊆ Y₃`
+  have hC₀ (x : Site C.size) : C.spacing 0 ≤ (h𝒳.chainNewSeq hL).spacingAt x :=
+    C.spacing_monotone (Nat.zero_le _)
+  have hsmall : (h𝒳.secondSetting 𝔫.toBoundaryParams hL
+      ((C.pi n ℓ.ord_le).unionSites Y₂)).IsSmallLinkArgument n ((C.pi n ℓ.ord_le).unionSites Y₂)
+        (ℓ.secondPairArgument P 𝒳 𝔫 R s z Y₂ v A₀ θ B g₂ A y₃ k₃) :=
+    { form_le := .of_unitNorm_le (fun b _ ↦ hC₀ b.2) fun b hb ↦
+        (hA.unitNorm_form_le b.2 (LocalisedSetting.Y_subset_plusSites _
+          (hY₂ (mem_bondsIn.1 hb).1))).trans (by nlinarith)
+      fluctuation_le := .of_unitNorm_le (fun b _ ↦ hC₀ b.2) fun b hb ↦
+        (hF.isFirstFrame.isFormBoundAt b.2 (hY₂ (mem_bondsIn.1 hb).1)).1.trans (by nlinarith)
+      inner_le := fun b _ ↦ (mul_le_mul_of_nonneg_right (C.spacing_monotone (Nat.zero_le n))
+        (norm_nonneg _)).trans ((Fr.mul_norm_innerForm_le (by positivity) h𝔞 b.1 b.2).trans
+          (by linarith))
+      outer_le := hA.boundary_small }
   have hlink := Fr.isLinkArgument (Zr := Zr₂) (B := ⟨B.config, B.form, g₂⟩) (y₃ := y₃)
     (H₂ := A.form₂) (s₁ := (K₁ + 1300 * (K₁ + 2) + 1) * ς) (s₂ := K₂ * K * (C.M * ς)) hY h𝔞
       hA.isFlowBase rfl
       (fun b hb ↦ hF.isFirstConfig.form_mem b (bondsIn_mono (hY₂.trans hYX) hb)) hA.form_mem
-      (fun x hx ↦ hF.isFirstConfig.gauge_mem x (hY₂ hx))
+      (fun x hx ↦ hF.isFirstConfig.gauge_mem x (hY₂ hx)) hsmall
       (fun x hx ↦ by linarith [hwy x, hwi x, hm₂ x hx]) (by positivity)
       { mem := fun _ _ b hb hbY ↦ (hE b hb hbY _ rfl).1
         eq_zero := fun _ _ b hb hbY ↦ (hE b hb hbY _ rfl).2.1

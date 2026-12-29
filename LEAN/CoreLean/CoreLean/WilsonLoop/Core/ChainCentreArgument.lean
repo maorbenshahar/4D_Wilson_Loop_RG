@@ -141,7 +141,8 @@ theorem exists_boxPairAt_fieldAverage_eq {r : ℝ} (hr : G.IsLogRadius r) (L : �
 /-- **The hypotheses of `prop:first-configuration` at the centre of the chain** (Core, the proof of
 `prop:second-configuration`, "The regular data and the link"): there is `c > 0`, depending on `G`,
 `r` and `L`, such that, for a base `W₀ = e^{ia₀𝐒₀}U` of the first link over the reference field with
-the constant `t ≤ c`, with `N(𝐒₀; x) ≤ τ₀` at the sites of `Y₃^+`, and under the conditions of the
+the constant `t ≤ c`, with `N(𝐒₀; x) ≤ τ₀` at the sites of `Y₃^+` and `𝐒₀` small on the bonds of
+`Y₃^∼`, and under the conditions of the
 boxes on `U`, the hypotheses hold at the pair of `U` and at vanishing fields, with the same base,
 continued by `U` off the bonds of `Y₃^∼`, the move `𝔄 = -𝐒₀` of it, and `A' = 0`. -/
 theorem exists_isFirstArgument_of_isFlowBase {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
@@ -162,6 +163,8 @@ theorem exists_isFirstArgument_of_isFlowBase {r : ℝ} (hr : G.IsLogRadius r) (L
           ((C.pi n ℓ.ord_le).unionSites Y)).X Z.base).extend 1).toConfig B.form
             ((h𝒳.firstSetting 𝔫.toBoundaryParams hL
               ((C.pi n ℓ.ord_le).unionSites Y)).D.spacingAt x) x ≤ τ₀) →
+      C.toScales.IsSmallForm (bondsIn (h𝒳.firstSetting 𝔫.toBoundaryParams hL
+        ((C.pi n ℓ.ord_le).unionSites Y)).X) (1 / 2048) B.form →
       ∀ {ϑ₂ : ℝ}, t + 2 * τ₀ + 32000 * B₈ * (C.M : ℝ) ^ 7 * ε ≤ ϑ₂ →
       h𝒳.IsFirstArgument hL 𝔫 R s ν Y z Zr Z hr c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₂
         ⟨expMul (C.spacing 0 : ℂ) B.form Z.base.toConfig, B.form, B.gauge⟩ (-B.form) 0
@@ -169,7 +172,7 @@ theorem exists_isFirstArgument_of_isFlowBase {r : ℝ} (hr : G.IsLogRadius r) (L
   obtain ⟨c, hc, hav⟩ := exists_boxPairAt_fieldAverage_eq hr L
   refine ⟨c, hc, ?_⟩
   intro C hCL 𝔫 n ℓ P 𝒳 h𝒳 hL R s ν Y z Zr Z c₉ B₈ ρ B₆ C₃ t τ₀ ε B A' hr' ht htc hτ₀ hε hδ hZ hB
-    hA hS ϑ₂ hle
+    hA hS hsm ϑ₂ hle
   subst hr'
   set 𝔖 := h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y) with h𝔖
   have hzero := (G.lieCSubmodule 𝔫.cubeTest.hG).zero_mem
@@ -188,6 +191,9 @@ theorem exists_isFirstArgument_of_isFlowBase {r : ℝ} (hr : G.IsLogRadius r) (L
         hA.centre_eq⟩
       boxField_eq := fun X hX hXY b hb ↦ (hZ.boxField_eq X hX hXY b hb).trans
         (hav hCL h𝒳 hL 𝔫 rfl ht htc hZ.isReferenceField.mem_regularFields X hX hXY b hb _ _ _).1
+      base_small := hsm
+      fluctuation_small := hsm.neg
+      boundary_small := .zero (by norm_num)
       exists_le := ⟨τ₀, fun x hx ↦ ?_, by linarith⟩ }
   · have hin := le_of_mem_layerBonds_newSeqOn hb
     exact C.bondCells_subset hi
@@ -228,8 +234,8 @@ theorem exists_isFirstArgument_arguments {r : ℝ} (hr : G.IsLogRadius r) (L : �
   obtain ⟨c, hc, h⟩ := exists_isFirstArgument_of_isFlowBase (G := G) hr L
   refine ⟨c, hc, ?_⟩
   intro C hCL 𝔫 n ℓ P 𝒳 h𝒳 hL R s ν Y z Zr Z c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₁ B 𝔄 A' A hr' ht htc hτ₀ hε hδ
-    hZ hA
-  exact h hCL hr' ht htc hτ₀ hε hδ hZ hA.isFlowBase hA.isBoxArgument
+    hZ hA hS
+  exact h hCL hr' ht htc hτ₀ hε hδ hZ hA.isFlowBase hA.isBoxArgument hS hA.base_small
 
 end Label.AreSmallOld
 

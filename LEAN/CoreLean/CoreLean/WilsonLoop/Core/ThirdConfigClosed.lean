@@ -443,6 +443,8 @@ theorem IsSecondOutput.third_configuration_at (H₂out : output₂)
     (hK : 1 ≤ K) (hς : 0 ≤ ς) (hm₂ : 0 ≤ m₂) (hq : 0 ≤ qE) (hH₀ : 0 ≤ Hmax)
     (hsmall : C.M * ς + m₂ + Hmax + r' + qE ≤ ϑ₅)
     (hs : K * ϑ₅ ≤ 1 / 32) (hlog : 68 * K * ϑ₅ ≤ (exists_bondRows_mem_lieC G).choose)
+    (hs' : 68 * K * ϑ₅ ≤ 1 / 2048)
+    (hsm : (𝔖₁).IsSmallLinkArgument n D₁ (thirdLinkArgument B₁ y₂ k₂ A.form₁))
     (ht : (2 + 4 * (68 * K)) * ϑ₅ ≤ ϑ) (hτ : τ₀ ≤ ϑ)
     (hcol : (𝔖₁).D'.HasCollar (𝔖₁).Y)
     (hB : (𝔖₁).IsFlowBase 𝔫.cubeTest.hG ν U₁ M.centre τ₀ B₁)
@@ -489,7 +491,8 @@ theorem IsSecondOutput.third_configuration_at (H₂out : output₂)
   refine H₂out.third_configuration_of_transform h₁
     hY hY₂ h1 hn hM hsub h₁₂ h₂₃ hδ hC hCl he hχ₂ hI hD hsh h₂in hsub' hF hbase hβ₀ hβd hd'
     ht₀ he₃ hτ₀ htΛ hϑ hcβ hc₂₈ hω hδn hsh₀ heps hκ hcoeff hsize hstageB hχ₀ hdiff hKE
-    hdist hdj hmax hδ' hqE hκχ hKK hKK' hsupp hone hK hς hm₂ hq hH₀ hsmall hs hlog ht hτ
+    hdist hdj hmax hδ' hqE hκχ hKK hKK' hsupp hone hK hς hm₂ hq hH₀ hsmall hs hlog hs' hsm
+    ht hτ
     hcol hB hΨ ha hk hH hm hboundary hcomp ?_ ?_ hstage hplain hmaps hc herr hres
   · intro i hi b hb hy
     obtain ⟨hV, hchart⟩ := hbdy i hi b hb hy

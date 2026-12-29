@@ -18,6 +18,8 @@ every bond".  The proof takes the logarithm of the product by `lem:product`, tha
 
 * `FlowBase`, `FlowArgument`: the data `(W₀, 𝐒₀, g₀)` and `(𝒜, E)` of `lem:collar-flow`.
 * `LinkArgument`: the data of a link of a chain.
+* `Scales.IsSmallForm`: `a₀‖A‖ ≤ c` at the bonds of a set; `FlowArgument.IsSmallOn`: the data of
+  `lem:collar-flow` are small at the bonds of a set.
 * `LinkArgument.productField`: the logarithm of the product of the three moves.
 * `LinkArgument.IsSmallOn`: the three moves are at most `1/2048` at the bonds of a set.
 
@@ -90,6 +92,44 @@ structure LinkArgument (N : ℕ) (S : Scales) extends FlowBase N S where
 /-- The configuration `𝐔 = e^{ia₀𝔄}W₀` before the link (Core, `lem:chain-link`). -/
 def LinkArgument.before {S : Scales} (J : LinkArgument N S) : Config N S.size :=
   expMul (S.spacing 0 : ℂ) J.fluctuation J.config
+
+/-! ### Forms which are small on a set of bonds -/
+
+/-- **`a₀‖A(b)‖ ≤ c` at the bonds `b` of `T`** (Core, the hypothesis `eq:product` of `lem:product`,
+in the unit `a₀`, in which the exponential `e^{ia₀A}` is formed). -/
+def Scales.IsSmallForm (S : Scales) (T : Finset (Fin 4 × Site S.size)) (c : ℝ)
+    (A : Form1 N S.size) : Prop :=
+  ∀ b ∈ T, S.spacing 0 * ‖A b.1 b.2‖ ≤ c
+
+namespace Scales.IsSmallForm
+
+variable {S : Scales} {T T' : Finset (Fin 4 × Site S.size)} {c c' : ℝ} {A : Form1 N S.size}
+
+theorem mono (h : S.IsSmallForm T' c A) (hT : T ⊆ T') (hc : c ≤ c') : S.IsSmallForm T c' A :=
+  fun b hb ↦ (h b (hT hb)).trans hc
+
+theorem zero (hc : 0 ≤ c) : S.IsSmallForm T c (0 : Form1 N S.size) := fun _ _ ↦ by simpa using hc
+
+theorem neg (h : S.IsSmallForm T c A) : S.IsSmallForm T c (-A) := fun b hb ↦ by
+  simpa using h b hb
+
+/-- A bound of `N(A; x)` in a unit `a ≥ a₀` bounds the form at the bonds which start at `x`. -/
+theorem of_unitNorm_le {U : Config N S.size} {a : Site S.size → ℝ}
+    (ha : ∀ b ∈ T, S.spacing 0 ≤ a b.2)
+    (h : ∀ b ∈ T, unitNorm U A (a b.2) b.2 ≤ c) : S.IsSmallForm T c A := fun b hb ↦
+  ((mul_le_mul_of_nonneg_right (ha b hb) (norm_nonneg _)).trans
+    (mul_norm_le_unitNorm ((S.spacing_pos 0).le.trans (ha b hb)) _)).trans (h b hb)
+
+end Scales.IsSmallForm
+
+/-- **The data `𝒜` and `𝐒₀` of `lem:collar-flow` are small at the bonds of `X`** (Core): `𝒜` with
+the bound of the product of the three moves of a link
+(`LinkArgument.IsSmallOn.norm_productField_le`), `𝐒₀` with the number of `LinkArgument.IsSmallOn`.
+-/
+structure FlowArgument.IsSmallOn {S : Scales} (X : Finset (Site S.size)) (I : FlowArgument N S) :
+    Prop where
+  move_le : S.IsSmallForm (bondsIn X) (1 / 200) I.move
+  form_le : S.IsSmallForm (bondsIn X) (1 / 2048) I.form
 
 /-! ### The product of the three moves -/
 

@@ -165,6 +165,8 @@ structure Follows : Prop where
   mem : ∀ p ∈ P, ∀ b ∈ bondsIn 𝔗.X, D.inner p b.1 b.2 ∈ G.lieC ∧ D.outer p b.1 b.2 ∈ G.lieC
   cutoff : ∀ p ∈ P, ∀ b ∈ bondsIn 𝔗.X, (b.2 ∈ 𝔗.boundarySites n Y ∨
     b.2 + unit _ b.1 ∈ 𝔗.boundarySites n Y) → D.inner p b.1 b.2 = 0
+  /-- The forms are small on all bonds of the enlarged domain, as `lem:chain-link` needs. -/
+  isSmall : ∀ p ∈ P, 𝔗.IsSmallLinkArgument n Y (D.argument p)
   rows : ∀ p ∈ P, 𝔗.IsLinkExponent G (D.exponent p) D.b
   nonneg : 0 ≤ D.b
   fields : ∃ u v : ℝ, 0 ≤ u ∧ 0 ≤ v ∧ u + v ≤ D.a ∧
@@ -239,7 +241,7 @@ theorem exists_ready_run {L : StageFrameData G C.toScales E}
       Q Qℝ Cl Cfl cg Cβ (c m) := by
     refine H rfl hT hn hd.parent hd.base
       (fun p hp x hx hy ↦ (hd.form p hp x hx hy).trans hd.inside) ?_
-      (fun x hx _ ↦ hd.units x hx) hd.gauge hd.realGauge hd.mem hd.cutoff hd.rows
+      (fun x hx _ ↦ hd.units x hx) hd.gauge hd.realGauge hd.mem hd.cutoff hd.isSmall hd.rows
       hd.nonneg hu hv huv hi ho hd.analytic hd.analyticRows hM hres hτ hτδ hs hγ
       hd.collar hd.reference hd.refSize.1 hd.refSize.2 hd.centre.1 hd.centre.2.1 hd.centre.2.2
     intro p hp x hx hx'

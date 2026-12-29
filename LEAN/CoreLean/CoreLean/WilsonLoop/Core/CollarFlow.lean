@@ -56,8 +56,12 @@ need.  They are hypotheses of the propositions on the configurations of the chai
 * **The function `χ` of `lem:chain-link`.**  The Core asks that it is `1` on the sites of `Y°^∼`
   within `2a_n` of the boundary layer and `0` outside `S_∂ ⊆ Y°^+`.  These two exclude each other at
   the sites of `Y°^∼` at the distance `2a₀` from `Y°`.  Here it vanishes at the sites which are
-  farther than `6M_c a_n` from the complement of `Y°`; on `Y°^+` this is the condition of the Core
-  (`IsBoundaryCutoff`).
+  farther than `6M_c a_n` from `Y°` or from its complement; on `Y°^+` this is the condition of the
+  Core (`IsBoundaryCutoff`).
+* **Smallness on `Y'^∼`.**  The norms of `eq:unit-norms` read the sites of `Y'^+` only, while the
+  lemmata state identities between exponentials on all bonds of `Y'^∼`, whose proofs take logarithms
+  (`lem:product`).  `IsFlowArgument.isSmall` and `IsLinkArgument.isSmall` are the bounds which this
+  needs.  In `prop:membership-moves` they follow from the printed hypotheses.
 * **Points of `𝐁'`.**  A function on `𝐁'` is a function on the sites read at the points
   `bc x`, the point of `𝐁'` in whose block `x` lies.  The first and the second end of a bond `b` of
   a layer are the centres of the cells `b.2` and `b.2 + e_μ`.
@@ -304,12 +308,20 @@ structure IsFlowSource (δ ϑ : ℝ) (U : SupportField G 𝔖.X) (A : Form1 N S.
     𝔖.weightedUnitNorm δ (U.extend 1).toConfig A x + 𝔖.dataNorm δ E x ≤ ϑ
 
 /-- **The hypotheses of `lem:collar-flow` on its data** (Core), with the bound `ϑ` for the constants
-`τ₀` and `sup (n_𝒜 + e_E)`. -/
+`τ₀` and `sup (n_𝒜 + e_E)`.
+
+The Core bounds `𝐒₀` and `𝒜` at the sites of `Y'^+` only, but states the conclusions on `𝔶` and on
+the form of the new base on all bonds of `Y'^∼`.  At a far bond the exponentials of arbitrary
+elements of `𝔤^c` have a product which need not be an exponential
+(`IsFarBond.exists_forall_expU_ne_specialUnitary_two` in `LinkProductsFar.lean`).  So the smallness
+of the two forms on `Y'^∼` is a hypothesis here. -/
 structure IsFlowArgument (ϑ : ℝ) (U : SupportField G 𝔖.X) (Z : MinimiserCentre G S) (τ₀ : ℝ)
     (I : FlowArgument N S) : Prop where
   isFlowBase : 𝔖.IsFlowBase hG ν U Z τ₀ I.toFlowBase
   isFlowSource : 𝔖.IsFlowSource ν.rate ϑ U I.move I.exponent
   le : τ₀ ≤ ϑ
+  /-- `a₀‖𝒜‖` and `a₀‖𝐒₀‖` are small on all bonds of `Y'^∼`. -/
+  isSmall : I.IsSmallOn 𝔖.X
 
 /-- **The conclusions of `lem:collar-flow` for a field `𝔶` and a transformation `g`** (Core,
 `eq:flow`, `eq:flow-closeness`), at the data `I`, with `n̄ = n_𝒜 + e_E`, the constant `t` of the
@@ -475,7 +487,8 @@ theorem isFlowArgument_one {Z : MinimiserCentre G S} (hd : Z.data = 1) (hf : Z.f
         (1 : Data G S).toLayer 𝔖.D' := by
     rw [hd, Scales.complexAverages_one, ← ComplexData.toLayer_toComplex,
       show (1 : Data G S).toComplex = 1 from rfl, ComplexData.piecewise_self]
-  refine ⟨⟨?_, ?_, ?_, fun _ _ ↦ one_mem _, fun _ _ ↦ rfl, fun x _ X ↦ ?_⟩, ⟨?_, ?_, ?_, ?_⟩, hϑ⟩
+  refine ⟨⟨?_, ?_, ?_, fun _ _ ↦ one_mem _, fun _ _ ↦ rfl, fun x _ X ↦ ?_⟩, ⟨?_, ?_, ?_, ?_⟩, hϑ,
+    ⟨.zero (by norm_num), .zero (by norm_num)⟩⟩
   · rw [SupportField.toConfig_extend_one_one]
     exact .zero hτ₀ fun x _ ↦ by simpa [current_one, ← Pi.zero_def] using hτ₀
   · obtain ⟨c, hc, H⟩ := DomainSeq.exists_isComplexAxialMinimiserDefined hG S.L
@@ -639,13 +652,23 @@ which are not bonds of the same layer of the given sequence and have an end in `
 def boundaryBonds (i : ℕ) (hi : i ≤ S.k) : Finset (Fin 4 × Site (S.cellNum i)) :=
   (𝔖.D'.layerBonds i hi \ 𝔖.D.layerBonds i hi) ∩ S.bondsMeeting i hi (𝔖.boundarySites n Y₀)
 
+/-- **The bonds of the boundary collar** of the domain `Y°` (Core, `lem:chain-link`,
+`eq:boundary-field-condition`): the bonds of `Y°^∼` which start within the distance `6M_c a_n` of
+`Y°` and of its complement.  They are the bonds at which a cut-off `χ` of the lemma need not
+vanish. -/
+def collarBonds : Finset (Fin 4 × Site S.size) :=
+  (bondsIn 𝔖.X).filter fun b ↦ b.2 ∈ siteNbhd Y₀ (6 * S.L ^ e' * S.L ^ n) ∧
+    b.2 ∈ siteNbhd Y₀ᶜ (6 * S.L ^ e' * S.L ^ n)
+
 /-- **The cut-off `χ` of `lem:chain-link`** (Core): it has its values in `[0, 1]`, equals one within
 the distance `2a_n` of the boundary layer `Y° ∖ Ω_n(Y°)`, vanishes at the sites farther than
-`6M_c a_n` from the complement of `Y°`, and `a_n‖∂χ‖_∞ ≤ 1`. -/
+`6M_c a_n` from the complement of `Y°` or from `Y°`, and `a_n‖∂χ‖_∞ ≤ 1`. -/
 structure IsBoundaryCutoff (χ : Site S.size → ℝ) : Prop where
   mem_Icc : ∀ x ∈ 𝔖.X, χ x ∈ Set.Icc 0 1
   eq_one : ∀ x ∈ 𝔖.X, x ∈ siteNbhd (Y₀ \ minimalΩ S e' M₁ Y₀ n n) (2 * S.L ^ n) → χ x = 1
   eq_zero : ∀ x ∈ 𝔖.X, x ∉ siteNbhd Y₀ᶜ (6 * S.L ^ e' * S.L ^ n) → χ x = 0
+  /-- `χ` vanishes far outside `Y°`, since the Core asks that it vanishes outside `S_∂ ⊆ Y°^+`. -/
+  eq_zero_of_far : ∀ x ∈ 𝔖.X, x ∉ siteNbhd Y₀ (6 * S.L ^ e' * S.L ^ n) → χ x = 0
   le_one : ∀ b ∈ bondsIn 𝔖.X, (S.L : ℝ) ^ n * |χ (b.2 + unit _ b.1) - χ b.2| ≤ 1
 
 /-- **The data `𝖥` of a link** (Core, `eq:link-data`): the averages of the gauged move `𝒢(𝐇; 𝐔)` of
@@ -667,10 +690,44 @@ structure IsLinkExponent (G : GaugeGroup N) (E : LayerValues Mat S) (s : ℝ) : 
     b ∉ 𝔖.D.layerBonds i hi → E i b.1 b.2 = 0
   norm_le : ∀ i hi, ∀ b ∈ 𝔖.D'.layerBonds i hi, b ∈ S.bondsWithin i hi 𝔖.Y → ‖E i b.1 b.2‖ ≤ s
 
+/-- **The forms of a link are small on `Y°^∼`** (Core, `lem:chain-link`, `lem:product`): `a₀‖·‖` is
+at most `1/2048` for `𝐒₀`, `𝔄` and `𝒜°` at all bonds of `Y°^∼`, and for `𝐇` at the bonds of the
+boundary collar, off which `χ𝐇` vanishes. -/
+structure IsSmallLinkArgument (J : LinkArgument N S) : Prop where
+  form_le : S.IsSmallForm (bondsIn 𝔖.X) (1 / 2048) J.form
+  fluctuation_le : S.IsSmallForm (bondsIn 𝔖.X) (1 / 2048) J.fluctuation
+  inner_le : S.IsSmallForm (bondsIn 𝔖.X) (1 / 2048) J.inner
+  outer_le : S.IsSmallForm (𝔖.collarBonds n Y₀) (1 / 2048) J.outer
+
+omit [NeZero N] [NeZero R] [NeZero R'] in
+variable {𝔖 n Y₀ M₁} in
+/-- The three moves `χ𝐇`, `𝒜°` and `𝔄` of small data are small, for every cut-off `χ` of
+`lem:chain-link` (Core). -/
+theorem IsSmallLinkArgument.isSmallOn {J : LinkArgument N S} (h : 𝔖.IsSmallLinkArgument n Y₀ J)
+    {χ : Site S.size → ℝ} (hχ : 𝔖.IsBoundaryCutoff M₁ n Y₀ χ) : J.IsSmallOn 𝔖.X χ where
+  outer_le b hb := by
+    have hbX := (mem_bondsIn.1 hb).1
+    have hzero (h₀ : χ b.2 = 0) :
+        S.spacing 0 * ‖(χ b.2 : ℂ) • J.outer b.1 b.2‖ ≤ 1 / 2048 := by simp [h₀]
+    by_cases h₁ : b.2 ∈ siteNbhd Y₀ (6 * S.L ^ e' * S.L ^ n)
+    swap
+    · exact hzero (hχ.eq_zero_of_far _ hbX h₁)
+    by_cases h₂ : b.2 ∈ siteNbhd Y₀ᶜ (6 * S.L ^ e' * S.L ^ n)
+    swap
+    · exact hzero (hχ.eq_zero _ hbX h₂)
+    refine le_trans (mul_le_mul_of_nonneg_left ?_ (S.spacing_pos 0).le)
+      (h.outer_le b (mem_filter.2 ⟨hb, h₁, h₂⟩))
+    have hc := hχ.mem_Icc _ hbX
+    rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg hc.1]
+    exact mul_le_of_le_one_left (norm_nonneg _) hc.2
+  inner_le := h.inner_le
+  fluctuation_le := h.fluctuation_le
+
 /-- **The hypotheses of `lem:chain-link` on its data** (Core): the base satisfies the hypothesis of
 `lem:collar-flow`, `𝒜°` vanishes on the bonds with an end in `S_∂`, `E°` vanishes on every bond that
 is not a bond of the same layer of the given sequence, and
-`sup (n_𝔄 + n_{𝒜°} + n^∂_𝐇) + ‖E°‖_∞ ≤ s`. -/
+`sup (n_𝔄 + n_{𝒜°} + n^∂_𝐇) + ‖E°‖_∞ ≤ s`; and the forms are small on `Y°^∼`, which the Core does
+not print (see `IsFlowArgument`). -/
 structure IsLinkArgument (U : SupportField G 𝔖.X) (Z : MinimiserCentre G S) (τ₀ s : ℝ)
     (J : LinkArgument N S) : Prop where
   isFlowBase : 𝔖.IsFlowBase hG ν U Z τ₀ J.toFlowBase
@@ -683,6 +740,7 @@ structure IsLinkArgument (U : SupportField G 𝔖.X) (Z : MinimiserCentre G S) (
     b.2 + unit _ b.1 ∈ 𝔖.boundarySites n Y₀) → J.inner b.1 b.2 = 0
   exponent_eq_zero : ∀ i hi, ∀ b ∈ 𝔖.D'.layerBonds i hi, b ∈ S.bondsWithin i hi 𝔖.Y →
     b ∉ 𝔖.D.layerBonds i hi → J.exponent i b.1 b.2 = 0
+  isSmall : 𝔖.IsSmallLinkArgument n Y₀ J
   exists_le : ∃ s₁ s₂ : ℝ, s₁ + s₂ ≤ s ∧
     (∀ x ∈ 𝔖.Y, 𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig J.fluctuation x +
       𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig J.inner x +
@@ -720,6 +778,8 @@ structure IsChainLink (ϑcol ϑf ϑ Cl : ℝ) (U : SupportField G 𝔖.X) (Z : M
     expU ((Complex.I * (S.spacing 0 : ℂ)) • (χ b.2 : ℂ) • J.outer b.1 b.2) *
       expU ((Complex.I * (S.spacing 0 : ℂ)) • J.inner b.1 b.2) *
         expU ((Complex.I * (S.spacing 0 : ℂ)) • J.fluctuation b.1 b.2)
+  /-- `𝒜` is the logarithm `a₀⁻¹Ψ(Ψ(a₀χ𝐇, a₀𝒜°), a₀𝔄)` of this product, as in the proof. -/
+  move_eq : ∀ b ∈ bondsIn 𝔖.X, A b.1 b.2 = J.productField χ b.1 b.2
   /-- The first bound of `eq:link-bounds`. -/
   weightedUnitNorm_le : ∀ x ∈ 𝔖.Y, 𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig A x ≤
     2 * (𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig J.fluctuation x +
