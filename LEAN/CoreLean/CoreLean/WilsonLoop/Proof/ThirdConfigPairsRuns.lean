@@ -3,7 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ThirdConfigPairsMaps
 public import CoreLean.WilsonLoop.Core.ThirdConfigPairsNumbers
 public import CoreLean.WilsonLoop.Core.ThirdConfigPairsRadii
-public import CoreLean.WilsonLoop.Proof.ThirdConfigChainRuns
+public import CoreLean.WilsonLoop.Proof.ThirdConfigBoxes
 
 /-!
 # Third maps at the evaluation pairs of a run
@@ -178,6 +178,71 @@ open RetainedSmallField
 /-- The third maps at both bases, with or without a component. Fix the logarithm
 bound uniformly in the stages of the run. For any coefficients of the interior
 and stage estimates the choice in `eq:move-smallness` can then be made using
+the actual flow and link constants of `lem:third-exists`. The same runs
+supply `IsFirstBoxes` for both bases at any fixed coefficient of the pair radius. -/
+theorem HasThirdConfigChainRuns.exists_pair_terms_with_boxes {e eM₂ : ℕ} {Q : StepConstants}
+    {C₂₄ d cI : ℝ}
+    (H : b.HasThirdConfigChainRuns e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ CQ BΛ aᵥ Kα)
+    (hL : 0 < L) (hc : 0 < c) (hd : 0 < d) (hi : 0 < cI) (Kh : ℝ)
+    {ν : FlowNumbers} {ϑcol ϑf ϑl Cl Cfl cg : ℝ} {Cβ : ℝ → ℝ}
+    (hν₀ : ν.a₀v = K.a₀v) (hν₁ : ν.a₁v = K.a₁v) (hrate : 0 ≤ ν.rate)
+    (hbd : ν.bound = Kd.B₆) (hrad : 0 < ν.radius) (hrad' : ν.radius ≤ Kd.Cd * c)
+    (hβ₀ : 0 ≤ ν.βd) (hβ₁ : ν.βd < 1)
+    (hfl : K.IsCollarFlowConstants hr hG eMc ν ϑcol Cfl cg Cβ)
+    (hl : K.IsChainLinkConstants hr hG eMc ν ϑcol ϑf ϑl Cl) :
+    ∃ CQ' > 0, ∃ aCirc > 0, PreCouplingConstants.ExistsChoice (L := L) G e eM₂ eMc Q fun C ↦
+      ∀ aStar : ℝ, 0 < aStar → aStar ≤ aCirc →
+        b.HasWilsonTailRuns C Q.O Kd Kc c₀ A c a C₂₄ C₀ C₁ aStar ∧
+        2 * aStar ≤ d ∧ 2 * aStar ≤ cI ∧
+        ∃ 𝒬 : ThirdExistsNumbers, 𝒬.IsFor K hr hG eMc ν ∧ 𝒬.small ≤ 𝒬.mapSize ∧
+          𝒬.logBound ≤ d ∧ 𝒬.logBound ≤ cI ∧
+          (∀ εs ≥ c, 𝒬.logBound ≤ d * εs ∧ 𝒬.logBound ≤ Kd.Cd * εs ∧
+            Kh * 𝒬.logBound ≤ Kd.Cd * εs) ∧
+          (∀ (κ KE : ℝ) {δ₂ : ℝ}, 0 < δ₂ →
+            ∃ K₀ K' ϑ₂ ϑ₅ K₂ s : ℝ, 1 ≤ 68 * K' ∧ 0 < ϑ₂ ∧ ϑ₂ ≤ δ₂ ∧ 0 < ϑ₅ ∧
+              ThirdConfigNumbers hr hG L 𝒬.flowConst (𝒬.holderConst ν.βd) 𝒬.diffConst
+                𝒬.mapConst κ KE 𝒬.linkSmall K₀ K' ϑ₂ ϑ₅ ∧
+              0 ≤ K₂ ∧ secondLinkConst L ν.rate 𝒬.flowConst 𝒬.linkConst *
+                max 1 (3 * 𝒬.mapConst) ≤ K₂ ∧ 0 < s ∧
+              s ≤ moveSecondThreshold 𝒬.mapRef (min 𝒬.small 𝒬.linkSmall)
+                𝒬.flowConst 𝒬.linkConst 𝒬.mapConst ∧
+              5 * secondMoveConst L ν.rate 𝒬.flowConst 𝒬.linkConst *
+                ((1 + 3 * 𝒬.mapConst) * s) ≤ 1 ∧ (2 + 2 * K₂) * s ≤ ϑ₂ ∧
+              (4 + secondBoundConst 𝒬.flowConst 𝒬.linkConst 𝒬.mapConst + 2 * K₂) * s ≤ ϑ₅) ∧
+          ∃ ϑ₁ > (0 : ℝ), ϑ₁ ≤ min 𝒬.linkSmall 𝒬.flowSmall ∧ ∀ M₀ C₃ : ℝ,
+            C.EventuallyForallTubeSettings fun _ S ↦ ∀ (𝔇 : RunData S.cubeSystem G)
+              {B₃ Cϑ Cp Cα : ℝ}, b.IsCentreRun S 𝔇 Q.O Kd Kc c₀ A c a C₀ C₁ aStar M₀ B₃ Cϑ Cp Cα →
+              S.HasThirdConfigPairTerms 𝔇 Kd B₃ Cϑ Cp Cα C₀ 𝒬 b.c₉ b.B₈ ν ϑ₁ aᵥ CQ CQ' BΛ c Kα ∧
+              S.HasRunFirstBoxes 𝔇 b.c₉ b.B₈ CQ Kα C₃ := by
+  obtain ⟨η, hη, hlη, hdη, hiη, heη⟩ :=
+    exists_third_log_bound hd hi hc (zero_lt_one.trans_le Kd.one_le_Cd) Kh
+  obtain ⟨CQ', hCQ, aCirc, haCirc, H⟩ := H hν₀ hν₁ hrate hbd hrad hrad' hβ₀ hβ₁ hfl hl
+  refine ⟨CQ', hCQ, min aCirc (min c (min (d / 2) (cI / 2))), by positivity,
+    H.mono fun C _ _ h aStar haS ha ↦ ?_⟩
+  simp only [le_min_iff] at ha
+  obtain ⟨ha, hac, had, hai⟩ := ha
+  obtain ⟨ht, H⟩ := h aStar haS ha
+  obtain ⟨𝒬, hQ, he, hsm, ϑ₁, hϑ, hs, H⟩ := H hη hlη
+  subst η
+  refine ⟨ht, by linarith only [had], by linarith only [hai], 𝒬, hQ, hsm, hdη, hiη, heη,
+    ?_, ϑ₁, hϑ, hs, fun M₀ C₃ ↦ ?_⟩
+  · intro κ KE δ₂ hδ₂
+    have hf := hQ.isCollarFlowConstants.nonneg
+    have hl' := hQ.isChainLinkConstants.pos
+    obtain ⟨K₀, K', _, ϑ₂, ϑ₅, hK, rfl, h₂, h₂δ, h₅, hnum⟩ :=
+      exists_third_config_numbers hr hG L hL hf (𝒬.holderConst ν.βd) 𝒬.diffConst
+        𝒬.mapConst κ KE hl' hδ₂
+    obtain ⟨K₂, s, hbound⟩ := exists_third_move_threshold L ν.rate hQ.mapRef_pos h₂
+      (lt_min hQ.small_pos hl') h₅ hf hQ.isChainLinkConstants.nonneg
+      (zero_le_one.trans hQ.one_le_mapConst)
+    exact ⟨K₀, K', ϑ₂, ϑ₅, K₂, s, hK, h₂, h₂δ, h₅, hnum, hbound⟩
+  · filter_upwards [H M₀, b.eventually_hasRunFirstBoxes C CQ Kα C₃]
+      with γ H hbox hγ S 𝔇 B₃ Cϑ Cp Cα hrun
+    exact ⟨hrun.hasThirdConfigPairTerms hQ hs hac (H hγ S 𝔇 hrun), hbox hγ S 𝔇 hrun⟩
+
+/-- The third maps at both bases, with or without a component. Fix the logarithm
+bound uniformly in the stages of the run. For any coefficients of the interior
+and stage estimates the choice in `eq:move-smallness` can then be made using
 the actual flow and link constants of `lem:third-exists`. -/
 theorem HasThirdConfigChainRuns.exists_pair_terms {e eM₂ : ℕ} {Q : StepConstants}
     {C₂₄ d cI : ℝ}
@@ -212,30 +277,13 @@ theorem HasThirdConfigChainRuns.exists_pair_terms {e eM₂ : ℕ} {Q : StepConst
             C.EventuallyForallTubeSettings fun _ S ↦ ∀ (𝔇 : RunData S.cubeSystem G)
               {B₃ Cϑ Cp Cα : ℝ}, b.IsCentreRun S 𝔇 Q.O Kd Kc c₀ A c a C₀ C₁ aStar M₀ B₃ Cϑ Cp Cα →
               S.HasThirdConfigPairTerms 𝔇 Kd B₃ Cϑ Cp Cα C₀ 𝒬 b.c₉ b.B₈ ν ϑ₁ aᵥ CQ CQ' BΛ c Kα := by
-  obtain ⟨η, hη, hlη, hdη, hiη, heη⟩ :=
-    exists_third_log_bound hd hi hc (zero_lt_one.trans_le Kd.one_le_Cd) Kh
-  obtain ⟨CQ', hCQ, aCirc, haCirc, H⟩ := H hν₀ hν₁ hrate hbd hrad hrad' hβ₀ hβ₁ hfl hl
-  refine ⟨CQ', hCQ, min aCirc (min c (min (d / 2) (cI / 2))), by positivity,
-    H.mono fun C _ _ h aStar haS ha ↦ ?_⟩
-  simp only [le_min_iff] at ha
-  obtain ⟨ha, hac, had, hai⟩ := ha
-  obtain ⟨ht, H⟩ := h aStar haS ha
-  obtain ⟨𝒬, hQ, he, hsm, ϑ₁, hϑ, hs, H⟩ := H hη hlη
-  subst η
-  refine ⟨ht, by linarith only [had], by linarith only [hai], 𝒬, hQ, hsm, hdη, hiη, heη,
-    ?_, ϑ₁, hϑ, hs, fun M₀ ↦ ?_⟩
-  · intro κ KE δ₂ hδ₂
-    have hf := hQ.isCollarFlowConstants.nonneg
-    have hl' := hQ.isChainLinkConstants.pos
-    obtain ⟨K₀, K', _, ϑ₂, ϑ₅, hK, rfl, h₂, h₂δ, h₅, hnum⟩ :=
-      exists_third_config_numbers hr hG L hL hf (𝒬.holderConst ν.βd) 𝒬.diffConst
-        𝒬.mapConst κ KE hl' hδ₂
-    obtain ⟨K₂, s, hbound⟩ := exists_third_move_threshold L ν.rate hQ.mapRef_pos h₂
-      (lt_min hQ.small_pos hl') h₅ hf hQ.isChainLinkConstants.nonneg
-      (zero_le_one.trans hQ.one_le_mapConst)
-    exact ⟨K₀, K', ϑ₂, ϑ₅, K₂, s, hK, h₂, h₂δ, h₅, hnum, hbound⟩
-  · filter_upwards [H M₀] with γ H hγ S 𝔇 B₃ Cϑ Cp Cα hrun
-    exact hrun.hasThirdConfigPairTerms hQ hs hac (H hγ S 𝔇 hrun)
+  obtain ⟨CQ', hCQ, aCirc, haCirc, H⟩ := H.exists_pair_terms_with_boxes hL hc hd hi Kh
+    hν₀ hν₁ hrate hbd hrad hrad' hβ₀ hβ₁ hfl hl
+  refine ⟨CQ', hCQ, aCirc, haCirc, H.mono fun C _ _ h aStar haS ha ↦ ?_⟩
+  obtain ⟨ht, hd', hi', 𝒬, hQ, hsm, hdη, hiη, heη, hnum, ϑ₁, hϑ, hs, H⟩ := h aStar haS ha
+  refine ⟨ht, hd', hi', 𝒬, hQ, hsm, hdη, hiη, heη, hnum, ϑ₁, hϑ, hs, fun M₀ ↦ ?_⟩
+  filter_upwards [H M₀ 𝒬.mapForm] with γ H hγ S 𝔇 B₃ Cϑ Cp Cα hrun
+  exact (H hγ S 𝔇 hrun).1
 
 end MinimiserConstants.BoxConstants
 

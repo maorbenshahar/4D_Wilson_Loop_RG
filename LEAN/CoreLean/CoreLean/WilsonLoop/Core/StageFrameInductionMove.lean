@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ChainFarConfiguration
 public import CoreLean.WilsonLoop.Core.RootBaseField
+public import CoreLean.WilsonLoop.Core.StageFrameCharts
 public import CoreLean.WilsonLoop.Core.StageFrameInductionChart
 public import CoreLean.WilsonLoop.Core.StageFrameInductionGeometry
 
@@ -106,17 +107,12 @@ local notation "gauge₀" => DomainSeq.linkGauge D (GField.toConfig U) (H B) (H 
 measured using the successor configuration on the outgoing bonds. The smallness of
 the base plaquettes is required only on the determining block of the test site.
 The first estimate is before the relative logarithm and the change of gauge. -/
-theorem IsStageFramePair.relative_move
+theorem IsStageFramePair.relative_move_of_linkMomentBound
     (h : hX.IsStageFramePair hL 𝔫 Z W A m s) (hm : P.oldOrder n + m < n)
     (hs : s ≤ 1 / 9) {κ : ℝ}
     (hκ : 2 * (1 + 2 * C.L ^ 3 * unitConst 𝔫.cubeTest.r C.L) * ‖A m hm‖ ≤ κ)
     (hk : κ ≤ 1 / 16) {Kd : BackgroundFieldNumbers} (hb : Z.bound = Kd.B₆)
-    {F F₀} {r₀ a₅ βb : ℝ}
-    (hc : IsInnerLandauChart 𝔫.cubeTest.hG a₅ (D).toSeqDom (C.toTorus Y)
-      ((U).toConfig.cast (D).size_eq_N0) ((V).toLayer D) F F₀ r₀)
-    (hi : RetainedSupportedInnerBackgroundAt (S := (D).toSeqDom) 𝔫.cubeTest.hG (C.toTorus Y)
-      ((U).toConfig.cast (D).size_eq_N0) ((V).toLayer D) F F₀ r₀ Kd.δ₂ βb Kd.B₆ Kd.B₆')
-    (hr : Z.radius < r₀) (ha : Kd.B₆ * Z.radius ≤ a₅)
+    (hbound : (D).HasLinkMomentBound 𝔫.cubeTest.hG Y V U Z.radius Kd)
     (hRM : C.L ≤ 27 * C.L ^ 𝔫.cubeTest.eMc)
     (hR : summationR1 C.L (1 / 2) Kd.δ₂ ≤ ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ))
     (hsm : 2 * (Z.bound * Z.radius) ≤ 1 / 256) :
@@ -176,26 +172,25 @@ theorem IsStageFramePair.relative_move
     rintro _ ⟨c, he, rfl⟩
     exact stageStrip_le_siteDist hm hd he
   have h48 : 0 ≤ 48 * κ := by positivity
+  have hdiff (z) : unitNorm (U).toConfig (H B - H Q) ((D).spacingAt z) z ≤
+      Kd.B₆ * (D).linkMoment Kd.δ₂ (B - Q) z := by
+    rw [hb]
+    exact hbound B hB Q hQ z
+  have hsup := DomainSeq.retainedComparisonMoment_le_of_supported («D» := D) (b := B - Q)
+    Kd.δ₂_pos h48 hRM hR hz hmom hdist
   constructor
-  · rw [hb, show -(Kd.δ₂ / 4) * d = -(Kd.δ₂ / 2) * (d / 2) by ring]
-    exact DomainSeq.stageMove_sub_le (Kd := Kd) hc hi hr ha hB hQ hRM hR h48
-      (fun c h ↦ sub_eq_zero.mp (hz c h)) hmom hdist
+  · refine (hdiff x).trans ((mul_le_mul_of_nonneg_left hsup Kd.B₆_nonneg).trans_eq ?_)
+    rw [show -(Kd.δ₂ / 4) * d = -(Kd.δ₂ / 2) * (d / 2) by ring]
+    ring
   have disc {b} (he : b ∈ rowPolydiscC G (LBond (D).toSeqDom) Z.radius) :
       (D).InBlockDisc G ((D).blockSites ((D).blockPoint x)) (ρ / 4) (H b) :=
     fun _ _ ↦ ⟨hbase.backgroundForm_mem_lieC he _ _,
       (hbase.spacingAt_mul_norm_backgroundForm_le he _ _).trans
         ((mul_le_mul_of_nonneg_left he.2 h₆).trans hsize)⟩
-  obtain ⟨hu, hf, hder⟩ := hc.link_bounds hi hr Kd.B₆_nonneg ha
-  have hdiff (z) : unitNorm (U).toConfig (H B - H Q) ((D).spacingAt z) z ≤
-      Kd.B₆ * (D).linkMoment Kd.δ₂ (B - Q) z := by
-    rw [hb]
-    exact DomainSeq.unitNorm_backgroundForm_sub_le (Kd := Kd) hu hf hder hB hQ z
   have hx' := (D).mem_blockSites_blockPoint x
   obtain ⟨hw, hv, hlink⟩ := hgauge rfl D U _ _ _ hx'
     (by rw [← DomainSeq.sc_eq_of_mem_blockSites hx']; exact hpl)
     (disc hB) (disc hQ) Kd.B₆_nonneg (fun z _ ↦ hdiff z)
-  have hsup := DomainSeq.retainedComparisonMoment_le_of_supported («D» := D) (b := B - Q)
-    Kd.δ₂_pos h48 hRM hR hz hmom hdist
   rw [← unitNorm_congr h.succ hx hnext]
   have hrel := (D).unitNorm_linkDifferenceForm_add_le (G := G)
     (fun μ z ↦ (U μ z).property) (C.spacing_monotone (Nat.zero_le _))
@@ -205,6 +200,41 @@ theorem IsStageFramePair.relative_move
     (by positivity : 0 ≤ (1 + 16 * Cg) * Kd.B₆)) (by norm_num : (0 : ℝ) ≤ 32)).trans_eq ?_)
   rw [show -(Kd.δ₂ / 4) * d = -(Kd.δ₂ / 2) * (d / 2) by ring]
   ring
+
+/-- The comparison of `lem:stage-frame` (c) from an inner chart on the whole component. -/
+theorem IsStageFramePair.relative_move
+    (h : hX.IsStageFramePair hL 𝔫 Z W A m s) (hm : P.oldOrder n + m < n)
+    (hs : s ≤ 1 / 9) {κ : ℝ}
+    (hκ : 2 * (1 + 2 * C.L ^ 3 * unitConst 𝔫.cubeTest.r C.L) * ‖A m hm‖ ≤ κ)
+    (hk : κ ≤ 1 / 16) {Kd : BackgroundFieldNumbers} (hb : Z.bound = Kd.B₆)
+    {F F₀} {r₀ a₅ βb : ℝ}
+    (hc : IsInnerLandauChart 𝔫.cubeTest.hG a₅ (D).toSeqDom (C.toTorus Y)
+      ((U).toConfig.cast (D).size_eq_N0) ((V).toLayer D) F F₀ r₀)
+    (hi : RetainedSupportedInnerBackgroundAt (S := (D).toSeqDom) 𝔫.cubeTest.hG (C.toTorus Y)
+      ((U).toConfig.cast (D).size_eq_N0) ((V).toLayer D) F F₀ r₀ Kd.δ₂ βb Kd.B₆ Kd.B₆')
+    (hr : Z.radius < r₀) (ha : Kd.B₆ * Z.radius ≤ a₅)
+    (hRM : C.L ≤ 27 * C.L ^ 𝔫.cubeTest.eMc)
+    (hR : summationR1 C.L (1 / 2) Kd.δ₂ ≤ ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ))
+    (hsm : 2 * (Z.bound * Z.radius) ≤ 1 / 256) :
+    0 < (stageGaugeConstants 𝔫.cubeTest.hG C.L).1 ∧
+    0 < (stageGaugeConstants 𝔫.cubeTest.hG C.L).2 ∧
+      EqOnBondsIn Y (hX.pairLabelConfig hL 𝔫 Z W A m)
+        ((expMul (C.spacing 0 : ℂ) field₀ c₊).gauge gauge₀) ∧
+      ∀ x ∈ Y, (∀ μ, x + unit C.size μ ∈ Y) →
+        (∀ q ∈ plaquettesIn ((D).blockSites ((D).blockPoint x)),
+          (plaqDev U q : ℝ) ≤ (stageGaugeConstants 𝔫.cubeTest.hG C.L).1 *
+            (C.spacing 0 / (D).spacingAt x) ^ 2) →
+        Z.bound * Z.radius ≤ (stageGaugeConstants 𝔫.cubeTest.hG C.L).1 / 4 →
+        ∀ d, StageStrip ℓ P X m x d →
+        unitNorm (U).toConfig (H B - H Q) ((D).spacingAt x) x ≤
+          Kd.B₆ * (8 * summationC1 C.L (1 / 2) Kd.δ₂ * Real.exp Kd.δ₂) * (48 * κ) *
+            Real.exp (-(Kd.δ₂ / 4) * d) ∧
+        unitNorm c₊ field₀ ((D).spacingAt x) x + ChainFar.gaugeError (gauge₀ x) ≤
+          32 * (1 + 16 * (stageGaugeConstants 𝔫.cubeTest.hG C.L).2) * Kd.B₆ *
+            (8 * summationC1 C.L (1 / 2) Kd.δ₂ * Real.exp Kd.δ₂) * (48 * κ) *
+              Real.exp (-(Kd.δ₂ / 4) * d) :=
+  h.relative_move_of_linkMomentBound hm hs hκ hk hb
+    (DomainSeq.hasLinkMomentBound_of_inner hc hi hr ha) hRM hR hsm
 
 /-- Existential version of the comparison in `lem:stage-frame` (c). -/
 theorem IsStageFramePair.exists_relative_move
