@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Core.HistoryBackgroundLayers
 public import CoreLean.WilsonLoop.Core.LabelValue
 public import CoreLean.WilsonLoop.Core.MinimalOrbitRegular
 public import CoreLean.WilsonLoop.Core.PlaquetteTestAction
+public import CoreLean.WilsonLoop.Core.StepFactorsTreated
 public import CoreLean.WilsonLoop.Core.TermLayerPlaquettes
 public import CoreLean.WilsonLoop.Core.TrivialLabelMeasure
 public import CoreLean.WilsonLoop.Core.TrivialStepContinuity
@@ -18,9 +19,13 @@ public import CoreLean.WilsonLoop.Proof.TrivialRegularSum
 ## Main statements
 
 * `blockData_plaqDev_le_of_mem_gaugeBall` bounds the plaquettes of the block field.
+* `HistoryTests.regionTest_eq_one_of_forall_test_le` and
+  `HistoryTests.labelTest_eq_one_of_forall_test_le`: a test function is one when the tests of all
+  its cubes pass.
 * `CoreTerm.trivialTerm_tests_eq_one_of_mem_gaugeBall` and
   `CoreTerm.IsDensityTerm.action_minimiser_le_of_mem_gaugeBall` give the test and action bounds.
-* `CoreTerm.HasRemainingRegularBound` controls the second family and the uncollected sums.
+* `CoreTerm.HasRemainingRegularBound` controls the second family (`TermAction.secondRegularPart`)
+  and the uncollected sums.
 * `CoreTerm.IsDensityTerm.le_mass_of_noLargeFields` integrates the bound for an arbitrary term
   without large fields.
 
@@ -74,6 +79,34 @@ theorem Label.NoLargeFields.norm_weightedAction_le {ℓ : Label C n} {V : GField
     field_simp
     ring
 
+namespace HistoryTests
+
+variable [CompactSpace G.carrier] (H : HistoryTests C G)
+
+omit [NeZero N] in
+/-- **`χ_j(X) = 1` when the tests of its cubes pass** (Core `eq:density`, `def:soft-test`): for
+`κ_s > 0`, `χ̄(f_□/ε_j) = 1` once `f_□ ≤ ε_j` at every cube of `𝗌_j` in `X`; at `j = 0` there is
+no test. -/
+theorem regionTest_eq_one_of_forall_test_le {j : ℕ} {hj : j ≤ C.k} {X : Finset (Site C.size)}
+    {V : GField G (C.cellNum j)} (hκ : 0 < H.κs)
+    (h : ∀ b ∈ (C.s j hj).inner X, H.cubeTest.test j hj b V ≤ H.ε j) :
+    H.regionTest j hj X V = 1 := by
+  rcases eq_or_ne j 0 with rfl | hj0
+  · exact H.regionTest_zero hj X V
+  rw [H.regionTest_of_ne_zero hj0, CubeTestParams.testProduct_eq_softProduct]
+  exact softProduct_eq_one hκ h
+
+omit [NeZero N] in
+/-- **`χ_n(Ω_n) = 1` when the tests of its cubes pass** (`regionTest_eq_one_of_forall_test_le`
+for the test region of a label). -/
+theorem labelTest_eq_one_of_forall_test_le {n : ℕ} (ℓ : Label C n) {V : GField G (C.cellNum n)}
+    (hκ : 0 < H.κs)
+    (h : ∀ b ∈ (C.s n ℓ.ord_le).inner ℓ.densityTestRegion, H.cubeTest.test n ℓ.ord_le b V ≤ H.ε n) :
+    H.labelTest ℓ V = 1 :=
+  H.regionTest_eq_one_of_forall_test_le hκ h
+
+end HistoryTests
+
 namespace CoreTerm
 
 variable [CompactSpace G.carrier] {t : CoreTerm C G n} {c : DensityConstants C G}
@@ -95,21 +128,17 @@ theorem trivialTerm_tests_eq_one_of_mem_gaugeBall
       fun p _ ↦ blockData_plaqDev_le_of_mem_gaugeBall hB hg hV p
     refine (hS.test_le_of_plaqSmallOn (by positivity) ha hR hp).trans ?_
     rwa [show c.minimiser.B₃ * (g / (2 * c.minimiser.B₃)) = g / 2 by field_simp]
-  rcases eq_or_ne n 0 with rfl | hn
-  · exact t.testFunction_of_ord_zero c x
-  rw [testFunction, HistoryTests.labelTest, c.historyTests.regionTest_of_ne_zero hn,
-    CubeTestParams.testProduct_eq_softProduct, softProduct]
-  exact prod_eq_one fun b _ ↦ softChi_eq_one hκ
-    (ENNReal.div_le_of_le_mul (by rw [one_mul]; exact htest b))
+  rw [testFunction]
+  exact c.historyTests.labelTest_eq_one_of_forall_test_le _ hκ fun b _ ↦ htest b
 
 /-- The remaining estimate in [WL] `eq:trivial-term-lower` after the first family.
-This is the bound for the second family with its counterterm and the uncollected
-terms, summed over the scales (Core `eq:theorem-two`, last two clauses). -/
+This is the bound for the second family with its counterterm (`TermAction.secondRegularPart`) and
+the uncollected terms (`TermAction.rPart`), summed over the scales (Core `eq:theorem-two`, last two
+clauses). -/
 def HasRemainingRegularBound (t : CoreTerm C G n) (c : DensityConstants C G)
     (D : DensityCouplings N C) (B : ℝ) : Prop :=
   ∀ x ∈ t.history, t.testFunction c x ≠ 0 →
-    ‖t.action.regularPart D t.label (C.spacing 0) c.hG (t.backgroundConfig x) -
-      t.action.firstRegularPart D t.label (C.spacing 0) c.hG (t.backgroundConfig x) +
+    ‖t.action.secondRegularPart D t.label (C.spacing 0) c.hG (t.backgroundConfig x) +
       t.action.rPart t.label (C.spacing 0) c.hG (t.backgroundConfig x)‖ ≤
         B * (C.cellNum n : ℝ) ^ 4
 
