@@ -24,6 +24,7 @@ to the class of [WL] and its base case.
   the step `j` or a cube of `π_j` (`TermGroup.IsMadeAt` at the step `k`).
 * `CoreLean.WilsonLoop.FullDressedLoopForm`: the objects of a dressed loop with the real
   configurations of the steps `j ≤ k` and the sizes `S_W` of the groups at their production.
+* `TermGroup.productionNbhd`: the set `𝒮_{j(W)}(V)|_{X^+_W}` of the production of a group.
 * `FullDressedLoopForm.productionSpace`, `FullDressedLoopForm.productionSup`: the pairs of `𝒟_W`
   with their outer variables, and the supremum of `‖Y_W‖` there.
 * `FullDressedLoopForm.madeWeight`: `e^{ν σ(W) + ν_e ext(W)} S_W ℓ_W`, the weight of a group in the
@@ -59,6 +60,14 @@ to the class of [WL] and its base case.
   are data of the form (`FullDressedLoopForm extends DressedLoopForm`), constrained by the clauses.
   The size `S_W` is data, and not the supremum over `𝒟_W`, so that the clause (4) can later be
   joined by the bound over the whole space of the step `j(W)` of [WL] (`def:dressed-loop`(vii)).
+* **Two sizes, two production clauses at the step `k`.**  The size recorded at the production
+  (`madeSize`, with `madeWeight`) is not the size read off the form at the step `k`
+  (`DressedLoopForm.productionSize`, with `productionWeight`, a supremum over the space of the
+  step `k`, which is data of the form); no inequality relates them yet.  `IsDressed` states
+  `eq:production-clause` at the step `k` with the latter, the strong class at every step `j ≤ k`
+  with the former, so that at `j = k` the clause is stated twice, once with each size.  The two
+  become one when the space of the step is defined (plan item 7: restrictions of the points of the
+  constructions of the term), and then `productionSize W ≤ madeSize W` for `j(W) = k`.
 * **The weights `θ`.**  [WL] writes `eq:production-clause` at the step `j` with the weight
   `e^{θ_j(W)}` of that step.  The weights of the earlier steps are not recorded; the clause (5)
   omits the factor, which is at least `1` (`θ_j ≥ 0`), so that [WL]'s clause implies it, and the
@@ -103,6 +112,15 @@ theorem isMadeAtStep_iff_isMadeAt (p : (κ × ℕ) ⊕ (C.pi k hk).Idx) :
     W.IsMadeAtStep k hk p ↔ W.IsMadeAt p :=
   Iff.rfl
 
+/-- **The set `𝒮_j(V)|_{X^+_W}` of the production of a group** ([WL] `eq:production-space`): the
+pairs on the dependence set `X^+_W` near the configuration `V`, in the space of the step
+`j = j(W)` at which `W` was made, with the constants `β_d`, `c_F` of `c` and the radius `𝖺_j` of
+the bounds `bs j` of the step `j`. -/
+def productionNbhd (c : DressedLoopConstants Λ) (bs : ℕ → DressedLoopBounds)
+    (V : GField G C.size) : Set (PairOn N (W.2.dependenceSet (8 * C.M))) :=
+  stepNbhd G C.toScales c.βd c.cF (W.1 + 1) (bs (W.1 + 1)).stepRadius V.toConfig
+    (W.2.dependenceSet (8 * C.M))
+
 end TermGroup
 
 /-! ### The objects of a dressed loop with the data of the earlier steps -/
@@ -120,9 +138,14 @@ structure FullDressedLoopForm extends DressedLoopForm t γ (d := d) where
   `def:dressed-loop`(iii): the trivial configuration, the backgrounds of the term of the step `j`
   on its support, and their gauge transforms). -/
   realConf : ℕ → Set (GField G C.size × ((j : ℕ) → Form1 N (C.cellNum j)))
-  /-- The size `S_W = ‖Y_W‖_{(j)} + |c_W|` of a group at the step `j` at which it was made ([WL]
-  `def:dressed-loop`(vii)). -/
-  prodSize : TermGroup C γ t.label.ord_le → ℝ≥0∞
+  /-- The size `S_W = ‖Y_W‖_{(j)} + |c_W|` of a group at the step `j = j(W)` at which it was made
+  ([WL] `def:dressed-loop`(vii)), recorded at that step.  It is not
+  `DressedLoopForm.productionSize`, the size read off the form at the current step `k` (the
+  supremum over the space of the step `k`, `DressedLoopForm.stepSpace`, plus `|c_W|`): the two
+  are not related in general, since the space of the step `k` is data of the form and need not lie
+  in the domain `𝒟_W` of the production (`productionSpace`), which bounds `madeSize` from below
+  (`IsFullyDressed.productionSup_add_le`).  [WL] has `S_W = ‖Y_W‖_{(k)} + |c_W|` for `j(W) = k`. -/
+  madeSize : TermGroup C γ t.label.ord_le → ℝ≥0∞
 
 namespace FullDressedLoopForm
 
@@ -130,13 +153,12 @@ variable {t π γ} (F : FullDressedLoopForm t γ (d := d))
 
 /-- **The domain `𝒟_W` of the production of a group, with the outer variables** ([WL]
 `eq:production-space`): the pairs `(q, o)` with `q` in the set `𝒮_j(U)|_{X^+_W}` about a real
-configuration `(U, o)` of the step `j = j(W)` at which `W` was made, with the constants `β_d`, `c_F`
-of `c` and the radius `𝖺_j` of the bounds `bs j` of the step `j`. -/
+configuration `(U, o)` of the step `j = j(W)` at which `W` was made
+(`TermGroup.productionNbhd`). -/
 def productionSpace (c : DressedLoopConstants Λ) (bs : ℕ → DressedLoopBounds)
     (W : TermGroup C γ t.label.ord_le) :
     Set (PairOn N (W.2.dependenceSet (8 * C.M)) × ((j : ℕ) → Form1 N (C.cellNum j))) :=
-  {p | ∃ V, (V, p.2) ∈ F.realConf (W.1 + 1) ∧ p.1 ∈ stepNbhd G C.toScales c.βd c.cF (W.1 + 1)
-    (bs (W.1 + 1)).stepRadius V.toConfig (W.2.dependenceSet (8 * C.M))}
+  {p | ∃ V, (V, p.2) ∈ F.realConf (W.1 + 1) ∧ p.1 ∈ W.productionNbhd c bs V}
 
 /-- **The supremum of an insertion over the domain of its production** `sup_{𝒟_W} ‖Y_W‖`, in
 `ℝ≥0∞`. -/
@@ -155,7 +177,7 @@ at the step `j(W)`, without the weight `e^{θ_j(W)} ≥ 1` of that step):
 `e^{ν σ(W) + ν_e ext(W)} S_W ℓ_W`, with the size `S_W` of the production and the number
 `ℓ_W = #_j(X_W)` of the cubes of the domain. -/
 def madeWeight (c : DressedLoopConstants Λ) (W : TermGroup C γ t.label.ord_le) : ℝ≥0∞ :=
-  ENNReal.ofReal (Real.exp (W.sizeWeight c.ν Λ) * W.2.domain.card) * F.prodSize W
+  ENNReal.ofReal (Real.exp (W.sizeWeight c.ν Λ) * W.2.domain.card) * F.madeSize W
 
 variable [Fintype κ]
 
@@ -190,10 +212,9 @@ structure IsFullyDressed (c : DressedLoopConstants Λ) (bs : ℕ → DressedLoop
   productionSpace_subset_domain : ∀ W ∈ F.groups, ∀ p ∈ F.productionSpace c bs W,
     p.1 ∈ F.domain W
   holomorphicOn_insertion : ∀ W ∈ F.groups, ∀ p ∈ F.realConf (W.1 + 1),
-    PairOn.HolomorphicOn G (stepNbhd G C.toScales c.βd c.cF (W.1 + 1) (bs (W.1 + 1)).stepRadius
-      p.1.toConfig (W.2.dependenceSet (8 * C.M))) fun q ↦ F.insertion W q p.2
+    PairOn.HolomorphicOn G (W.productionNbhd c bs p.1) fun q ↦ F.insertion W q p.2
   productionSup_add_le : ∀ W ∈ F.groups,
-    F.productionSup c bs W + ‖F.subtracted W‖ₑ ≤ F.prodSize W
+    F.productionSup c bs W + ‖F.subtracted W‖ₑ ≤ F.madeSize W
   tsum_madeWeight_le : t.label.NoLargeFields → ∀ j (hj : j ≤ k) p,
     ∑' W, {W | W ∈ F.groups ∧ W.IsMadeAtStep j (hj.trans t.label.ord_le) p}.indicator
       (F.madeWeight c) W ≤ ENNReal.ofReal (bs j).productionBound
@@ -233,15 +254,15 @@ theorem mem_realConf_of_integrand_ne_zero (h : F.IsFullyDressed π c bs a hG) {j
   h.realPoints_subset_realConf hj (t.mem_realPoints_of_integrand_ne_zero hx)
 
 /-- **The insertion on the domain of its production is at most its size** `S_W`. -/
-theorem enorm_insertion_le_prodSize (h : F.IsFullyDressed π c bs a hG)
+theorem enorm_insertion_le_madeSize (h : F.IsFullyDressed π c bs a hG)
     {W : TermGroup C γ t.label.ord_le} (hW : W ∈ F.groups) {p}
-    (hp : p ∈ F.productionSpace c bs W) : ‖F.insertion W p.1 p.2‖ₑ ≤ F.prodSize W :=
+    (hp : p ∈ F.productionSpace c bs W) : ‖F.insertion W p.1 p.2‖ₑ ≤ F.madeSize W :=
   (F.enorm_insertion_le_productionSup c bs hp).trans
     (le_self_add.trans (h.productionSup_add_le W hW))
 
 /-- **The number subtracted at the production of a group is at most its size** `S_W`. -/
-theorem enorm_subtracted_le_prodSize (h : F.IsFullyDressed π c bs a hG)
-    {W : TermGroup C γ t.label.ord_le} (hW : W ∈ F.groups) : ‖F.subtracted W‖ₑ ≤ F.prodSize W :=
+theorem enorm_subtracted_le_madeSize (h : F.IsFullyDressed π c bs a hG)
+    {W : TermGroup C γ t.label.ord_le} (hW : W ∈ F.groups) : ‖F.subtracted W‖ₑ ≤ F.madeSize W :=
   le_add_self.trans (h.productionSup_add_le W hW)
 
 end IsFullyDressed
@@ -252,11 +273,11 @@ variable (t γ) in
 /-- **The form without groups, with its history**: the form without groups
 (`DressedLoopForm.leading`), the real configurations of the term at every step and the sizes `0`.
 It is the form of the observable at the step `0` ([WL], the remark after `def:dressed-loop`). -/
-@[simps! toDressedLoopForm realConf prodSize]
+@[simps! toDressedLoopForm realConf madeSize]
 def leading : FullDressedLoopForm t γ (d := d) where
   toDressedLoopForm := .leading t γ
   realConf _ := t.realPoints
-  prodSize _ := 0
+  madeSize _ := 0
 
 variable {c : DressedLoopConstants Λ} {bs : ℕ → DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
 
@@ -276,11 +297,11 @@ theorem isFullyDressed_leading (hb : (bs k).Nonneg)
   productionSpace_subset_domain _ h := (Set.notMem_empty _ h).elim
   holomorphicOn_insertion _ h := (Set.notMem_empty _ h).elim
   productionSup_add_le _ h := (Set.notMem_empty _ h).elim
-  tsum_madeWeight_le _ _ _ _ := by simp [leading, DressedLoopForm.leading]
+  tsum_madeWeight_le _ _ _ _ := by simp [DressedLoopForm.leading]
   tsum_madeWeight_cross_le _ _ _ _ := by
-    simp [leading, DressedLoopForm.leading, DressedLoopForm.IsCrossSpecies]
+    simp [DressedLoopForm.leading, DressedLoopForm.IsCrossSpecies]
   tsum_madeWeight_wrapping_le _ _ _ _ := by
-    simp [leading, DressedLoopForm.leading, DressedLoopForm.IsWrappingSpecies]
+    simp [DressedLoopForm.leading, DressedLoopForm.IsWrappingSpecies]
   insertion_trivial _ _ := rfl
 
 end FullDressedLoopForm
@@ -317,6 +338,6 @@ theorem isFullyDressedLoop_leadingWord (hb : (bs k).Nonneg)
       0 ≤ insertionBound c (bs k) t.label γ (t.backgroundField x) 𝔫) :
     IsFullyDressedLoop t π γ c bs a hG κ₀ fun x ↦ κ₀ * t.leadingWord π γ x :=
   ⟨.leading t γ, FullDressedLoopForm.isFullyDressed_leading π hb hins, fun x _ ↦ by
-    simp [FullDressedLoopForm.leading]⟩
+    simp⟩
 
 end CoreLean.WilsonLoop
