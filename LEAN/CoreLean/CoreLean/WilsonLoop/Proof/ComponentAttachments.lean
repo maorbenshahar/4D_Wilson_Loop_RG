@@ -909,6 +909,9 @@ theorem componentAttachments : True := by
   have _ := @Label.IsThirdPairData.current_config_eq_cutoff
   have _ := @Label.IsThirdPairData.isFormOf_entry
   have _ := @Label.IsThirdPairData.entry_p_eq_of_far
+  -- The five numbers of K_R, ψ_R, p_R in the unit a_h, from eq:chain-entry.
+  have _ := @Label.IsThirdPairData.isOfSizeOn_entry
+  have _ := @Label.IsThirdPairData.isFormOf_and_isOfSizeOn_entry_of_isChainEntry
   -- The transformation k₂ next to 𝒲₂, and the suppositions of the lemma at the trivial pair.
   have _ := @Label.AreSmallOld.secondGauge_eq_secondFrameGauge
   have _ := @Label.exists_isCutSourceData_isSourceFrame_one
