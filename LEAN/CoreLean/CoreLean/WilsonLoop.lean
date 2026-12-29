@@ -2404,6 +2404,7 @@ public import CoreLean.WilsonLoop.Core.StageFrameShared
 public import CoreLean.WilsonLoop.Core.StageFrameSharedHole
 public import CoreLean.WilsonLoop.Core.StageFrameSharedRun
 public import CoreLean.WilsonLoop.Core.StageFrameSharedStraight
+public import CoreLean.WilsonLoop.Core.StageFrameSharedSum
 public import CoreLean.WilsonLoop.Core.StageFrameSources
 public import CoreLean.WilsonLoop.Core.StageFrameSourcesDecay
 public import CoreLean.WilsonLoop.Core.StageFrameSourcesGauge

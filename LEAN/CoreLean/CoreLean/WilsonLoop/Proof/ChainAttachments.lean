@@ -759,6 +759,9 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.stageBox_rows
   -- Core lem:stage-frame (d), induction with the two continuations.
   have _ := @Label.AreSmallOld.ready_run_of_shared_data
+  -- Core lem:stage-frame (d),(ii), the centre and the field of the run.
+  have _ := @Label.AreSmallOld.IsAddedStageEnd.group_of_centre
+  have _ := @Label.AreSmallOld.IsStageFrameRun.field_from_shared_run
   trivial
 
 end CoreLean.WilsonLoop
