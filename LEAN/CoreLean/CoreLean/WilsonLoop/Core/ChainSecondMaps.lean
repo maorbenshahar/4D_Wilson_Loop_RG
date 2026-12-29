@@ -6,7 +6,7 @@ public import CoreLean.WilsonLoop.Core.ChainSecondNorm
 public import CoreLean.WilsonLoop.Core.FieldAverageLocality
 
 /-!
-# The two lemmata for the second link of the chain
+# The two lemmata for the second and the third link of the chain
 
 Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `prop:second-configuration`: `lem:collar-flow` and
 `lem:chain-link` hold in the setting of the second link, which is a refinement of the old sequence
@@ -14,19 +14,26 @@ Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `prop:second-configuration`: `
 the old sequence, since it is in that of the new one, whose domains contain those of the old
 sequence; and `thm:minimiser` holds for the sequences localised to a domain of `𝐃_n`.
 
+The third link has the sequence of the label in the place of the old one (`lem:third-sequence`).
+The two are cases of one statement, for a sequence of domains inside the old sequence.
+
 ## Main statements
 
 * `TransportRule.chainStep_congr`: the steps of the chains of the sites of a union of blocks read
   the field there.
-* `Label.AreSmallOld.IsFirstCentre.chainStep_secondSetting_eq_one`: the axial gauge.
-* `MinimiserConstants.IsCollarFlowConstants.hasCollarFlow_secondSetting`,
-  `MinimiserConstants.IsChainLinkConstants.hasChainLink_secondSetting`: the two lemmata.
+* `Label.AreSmallOld.IsFirstCentre.chainStep_outerSetting_eq_one`,
+  `.chainStep_secondSetting_eq_one`, `.chainStep_thirdSetting_eq_one`: the axial gauge.
+* `MinimiserConstants.IsCollarFlowConstants.hasCollarFlow_outerSetting`,
+  `.hasCollarFlow_secondSetting`, `.hasCollarFlow_thirdSetting`: `lem:collar-flow`.
+* `MinimiserConstants.IsChainLinkConstants.hasChainLink_outerSetting`,
+  `.hasChainLink_secondSetting`, `.hasChainLink_thirdSetting`: `lem:chain-link`.
 * `MinimiserConstants.IsMinimalOrbit.minimiserHyp_firstSetting`, `minimiserHyp_secondSetting`:
   `thm:minimiser` in the settings of the two links.
 
 ## References
 
-* Core, `prop:second-configuration`, `lem:second-sequence`, `lem:collar-flow`, `lem:chain-link`,
+* Core, `prop:second-configuration`, `prop:third-configuration`, `lem:second-sequence`,
+  `lem:third-sequence`, `lem:collar-flow`, `lem:chain-link`,
   `def:axial-gauge`, `def:transports`, `thm:minimiser`, `thm:support`.
 -/
 
@@ -66,15 +73,52 @@ namespace Label.AreSmallOld
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
   {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
   {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
-  {ν : FlowNumbers} {Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx} {Z : ℓ.ChainCentre G}
+  {ν : FlowNumbers} {Y Y₁ Y₂ : Finset (C.pi n ℓ.ord_le).Idx} {Z : ℓ.ChainCentre G}
 
 /-- The setting of the second link. -/
 local notation "𝔖₂" =>
   secondSetting h𝒳 (StageNumbers.toBoundaryParams 𝔫) hL (CubeGrid.unionSites (C.pi n ℓ.ord_le) Y₂)
 
+/-- The setting of the third link. -/
+local notation "𝔖₁" =>
+  thirdSetting h𝒳 (StageNumbers.toBoundaryParams 𝔫) hL (CubeGrid.unionSites (C.pi n ℓ.ord_le) Y₁)
+
 /-- The setting of the first link. -/
 local notation "𝔖₃" =>
   firstSetting h𝒳 (StageNumbers.toBoundaryParams 𝔫) hL (CubeGrid.unionSites (C.pi n ℓ.ord_le) Y)
+
+/-- **The reference field is in the axial gauge of a sequence of domains inside the old sequence**,
+on a region in `Y₃`, if it is in the axial gauge of the new sequence on `Y₃^∼` (Core,
+`prop:second-configuration`, `prop:third-configuration`). -/
+theorem IsFirstCentre.chainStep_outerSetting_eq_one
+    {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
+    {s t : ℝ} {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
+    {Zr : MinimiserCentre G C.toScales} (hZ : h𝒳.IsFirstCentre hL 𝔫 R s ν Y z Zr Z t)
+    {D : DomainSeq C.toScales C.eM C.eM_le_mT 27}
+    (hD : ∀ i, D.Ω i ⊆ ℓ.chainOldΩ P.toOperationParams 𝒳 i)
+    (hY₂ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
+      (C.pi n ℓ.ord_le).unionSites Y) :
+    ∀ x ∈ (h𝒳.outerSetting 𝔫.toBoundaryParams hL D hD ((C.pi n ℓ.ord_le).unionSites Y₂)).X,
+      ∀ m < D.toDomSeq.sc x,
+      (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG).chainStep 𝔫.cubeTest.hr
+        ((SupportField.restrict (h𝒳.outerSetting 𝔫.toBoundaryParams hL D hD
+          ((C.pi n ℓ.ord_le).unionSites Y₂)).X Z.base).extend 1) m x = 1 := by
+  intro x hx m hm
+  have hsc := hD _ ((D.toDomSeq.mem_iff x (m + 1)).2 hm)
+  have hmn : m + 1 ≤ n := not_lt.1 fun h ↦
+    absurd ((chainOldΩ_of_gt h).subset hsc) (notMem_empty _)
+  have hX := hY₂.trans ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)
+  rw [← hZ.chainStep_eq_one x (hX hx) m
+    (((𝔖₃).D.toDomSeq.mem_iff x (m + 1)).1 (chainOldΩ_subset_chainNewΩ (m + 1) hsc))]
+  refine TransportRule.chainStep_congr _ _ (hmn.trans ℓ.ord_le)
+    (T := (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂))
+    ((isUnion_enlargeSites _ 1 _).of_dvd ((C.cells_side_dvd_cells _ ℓ.ord_le hmn).trans
+      (C.cells_side_dvd_pi ℓ.ord_le))) (fun μ y hy hy' ↦ ?_) hx
+  have h₂ := SupportField.eqOnBondsIn_toConfig_extend_restrict _ Z.base 1 (μ, y)
+    (mem_bondsIn.2 ⟨hy, hy'⟩)
+  have h₃ := SupportField.eqOnBondsIn_toConfig_extend_restrict (𝔖₃).X Z.base 1 (μ, y)
+    (mem_bondsIn.2 ⟨hX hy, hX hy'⟩)
+  exact Subtype.ext (h₂.trans h₃.symm)
 
 /-- **The reference field is in the axial gauge of the old sequence on `Y₂^∼`** (Core,
 `prop:second-configuration`), if it is in the axial gauge of the new sequence on `Y₃^∼`. -/
@@ -86,22 +130,21 @@ theorem IsFirstCentre.chainStep_secondSetting_eq_one
       (C.pi n ℓ.ord_le).unionSites Y) :
     ∀ x ∈ (𝔖₂).X, ∀ m < (𝔖₂).D.toDomSeq.sc x,
       (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG).chainStep 𝔫.cubeTest.hr
-        ((SupportField.restrict (𝔖₂).X Z.base).extend 1) m x = 1 := by
-  intro x hx m hm
-  have hsc := ((𝔖₂).D.toDomSeq.mem_iff x (m + 1)).2 hm
-  have hmn : m + 1 ≤ n := not_lt.1 fun h ↦
-    absurd ((chainOldΩ_of_gt h).subset hsc) (notMem_empty _)
-  have hX := hY₂.trans ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)
-  rw [← hZ.chainStep_eq_one x (hX hx) m
-    (((𝔖₃).D.toDomSeq.mem_iff x (m + 1)).1 (chainOldΩ_subset_chainNewΩ (m + 1) hsc))]
-  refine TransportRule.chainStep_congr _ _ (hmn.trans ℓ.ord_le) (T := (𝔖₂).X)
-    ((isUnion_enlargeSites _ 1 _).of_dvd ((C.cells_side_dvd_cells _ ℓ.ord_le hmn).trans
-      (C.cells_side_dvd_pi ℓ.ord_le))) (fun μ y hy hy' ↦ ?_) hx
-  have h₂ := SupportField.eqOnBondsIn_toConfig_extend_restrict (𝔖₂).X Z.base 1 (μ, y)
-    (mem_bondsIn.2 ⟨hy, hy'⟩)
-  have h₃ := SupportField.eqOnBondsIn_toConfig_extend_restrict (𝔖₃).X Z.base 1 (μ, y)
-    (mem_bondsIn.2 ⟨hX hy, hX hy'⟩)
-  exact Subtype.ext (h₂.trans h₃.symm)
+        ((SupportField.restrict (𝔖₂).X Z.base).extend 1) m x = 1 :=
+  hZ.chainStep_outerSetting_eq_one (fun _ ↦ subset_rfl) hY₂
+
+/-- **The reference field is in the axial gauge of the sequence of the label on `Y₁^∼`** (Core,
+`prop:third-configuration`), if it is in the axial gauge of the new sequence on `Y₃^∼`. -/
+theorem IsFirstCentre.chainStep_thirdSetting_eq_one
+    {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
+    {s t : ℝ} {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
+    {Zr : MinimiserCentre G C.toScales} (hZ : h𝒳.IsFirstCentre hL 𝔫 R s ν Y z Zr Z t)
+    (hY₁ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₁) ⊆
+      (C.pi n ℓ.ord_le).unionSites Y) :
+    ∀ x ∈ (𝔖₁).X, ∀ m < (𝔖₁).D.toDomSeq.sc x,
+      (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG).chainStep 𝔫.cubeTest.hr
+        ((SupportField.restrict (𝔖₁).X Z.base).extend 1) m x = 1 :=
+  hZ.chainStep_outerSetting_eq_one h𝒳.Ω_subset_chainOldΩ hY₁
 
 end Label.AreSmallOld
 
@@ -111,7 +154,62 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ} {K : Mi
   {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {ν : FlowNumbers}
   {ϑcol ϑf ϑ Cl Cfl cg : ℝ} {Cβ : ℝ → ℝ} {C : CubeSystem} {𝔫 : StageNumbers C G} {n : ℕ}
   {ℓ : Label C n} {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
-  {Y₂ : Finset (C.pi n ℓ.ord_le).Idx}
+  {Y₁ Y₂ : Finset (C.pi n ℓ.ord_le).Idx}
+
+section Outer
+
+variable {D : DomainSeq C.toScales C.eM C.eM_le_mT 27} {h𝒳 : ℓ.AreSmallOld P 𝒳}
+  {hD : ∀ i, D.Ω i ⊆ ℓ.chainOldΩ P 𝒳 i}
+
+/-- **`lem:collar-flow` for the refinements of the second and of the third link** (Core,
+`lem:second-sequence`, `lem:third-sequence`), at the numbers of the tests: for a sequence of domains
+inside the old sequence with the same domain of the order `h`, on `Y₂ ∖ 𝒲₂`. -/
+theorem IsCollarFlowConstants.hasCollarFlow_outerSetting
+    (h : K.IsCollarFlowConstants hr hG eMc ν ϑ Cfl cg Cβ)
+    (h𝔫 : 𝔫.UsesMinimiserConstants K hr hG eMc) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc)
+    (hL : 28 ≤ C.L) (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
+    (hYc : Cubes.IsConn Y₂) (hY : Cubes.IsUnionOfComponents 𝒳 Y₂)
+    (hDh : D.Ω (P.oldOrder n) = ℓ.chainOldΩ P 𝒳 (P.oldOrder n)) :
+    (h𝒳.outerSetting 𝔫.toBoundaryParams hL D hD ((C.pi n ℓ.ord_le).unionSites Y₂)).HasCollarFlow
+      𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑ Cfl cg Cβ := by
+  have H (𝔟 : BoundaryParams C G) := Label.AreSmallOld.isHoleRefinement (h𝒳 := h𝒳)
+    (hL := hL) (𝔟 := 𝔟) (hD := hD) h1 hn hYc hY hDh
+  obtain rfl := h𝔫.L_eq
+  have he₁ := K.eM₁_le_of_mul_le hMc
+  refine 𝔫.toBoundaryParams_induction (p := fun 𝔟 ↦ (h𝒳.outerSetting 𝔟 hL D hD
+    ((C.pi n ℓ.ord_le).unionSites Y₂)).HasCollarFlow 𝔟.hr 𝔟.hG ν ϑ Cfl cg Cβ) h𝔫 fun hmT _ h₁ _ ↦ ?_
+  exact h.refinement rfl _ (by omega) le_rfl n ℓ.ord_le (by omega) C.eM _ h₁ _
+    ((H _).isRefinement (by omega) (BoundaryParams.M₁_le _) ℓ.ord_le
+      (BoundaryParams.twelve_mul_le_pi_side _ hL ℓ.ord_le))
+    ⟨_, Label.AreSmallOld.isSupport_outerSetting (H _) K.M₁_pos (by omega) hMc⟩
+
+/-- **`lem:chain-link` for the refinements of the second and of the third link** (Core,
+`lem:second-sequence`, `lem:third-sequence`), at the numbers of the tests, as
+`IsCollarFlowConstants.hasCollarFlow_outerSetting`. -/
+theorem IsChainLinkConstants.hasChainLink_outerSetting
+    (h : K.IsChainLinkConstants hr hG eMc ν ϑcol ϑf ϑ Cl)
+    (h𝔫 : 𝔫.UsesMinimiserConstants K hr hG eMc) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc)
+    (hL : 28 ≤ C.L) (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
+    (hYc : Cubes.IsConn Y₂) (hY : Cubes.IsUnionOfComponents 𝒳 Y₂)
+    (hDh : D.Ω (P.oldOrder n) = ℓ.chainOldΩ P 𝒳 (P.oldOrder n)) :
+    (h𝒳.outerSetting 𝔫.toBoundaryParams hL D hD ((C.pi n ℓ.ord_le).unionSites Y₂)).HasChainLink
+      𝔫.cubeTest.M₁ n ((C.pi n ℓ.ord_le).unionSites Y₂) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑcol ϑf ϑ
+        Cl := by
+  have hside := 𝔫.toBoundaryParams.twelve_mul_le_pi_side hL ℓ.ord_le
+  rw [CubeSystem.pi_side] at hside
+  have hside := Nat.le_of_mul_le_mul_right hside (pow_pos C.L_pos n)
+  rw [show 𝔫.toBoundaryParams.eMc = eMc from h𝔫.eMc_eq] at hside
+  have H (𝔟 : BoundaryParams C G) := Label.AreSmallOld.isHoleRefinement (h𝒳 := h𝒳)
+    (hL := hL) (𝔟 := 𝔟) (hD := hD) h1 hn hYc hY hDh
+  obtain rfl := h𝔫.L_eq
+  have he₁ := K.eM₁_le_of_mul_le hMc
+  refine 𝔫.toBoundaryParams_induction (p := fun 𝔟 ↦ (h𝒳.outerSetting 𝔟 hL D hD
+    ((C.pi n ℓ.ord_le).unionSites Y₂)).HasChainLink 𝔟.M₁ n ((C.pi n ℓ.ord_le).unionSites Y₂) 𝔟.hr
+      𝔟.hG ν ϑcol ϑf ϑ Cl) h𝔫 fun hmT _ h₁ _ ↦ ?_
+  exact h.hole rfl _ (by omega) le_rfl n ℓ.ord_le (by omega) C.eM _ h₁ hside _ _ _ (H _)
+    ⟨_, Label.AreSmallOld.isSupport_outerSetting (H _) K.M₁_pos (by omega) hMc⟩
+
+end Outer
 
 /-- `lem:collar-flow` (Core) for the refinement of the old sequence on `Y₂ ∖ 𝒲₂`, at the numbers of
 the tests. -/
@@ -121,16 +219,8 @@ theorem IsCollarFlowConstants.hasCollarFlow_secondSetting
     (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L) (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
     (hYc : Cubes.IsConn Y₂) (hY : Cubes.IsUnionOfComponents 𝒳 Y₂) :
     (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).HasCollarFlow
-      𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑ Cfl cg Cβ := by
-  have H (𝔟 : BoundaryParams C G) := Label.AreSmallOld.isHoleRefinement_secondSetting (h𝒳 := h𝒳)
-    (hL := hL) (𝔟 := 𝔟) h1 hn hYc hY
-  obtain rfl := h𝔫.L_eq
-  have he₁ := K.eM₁_le_of_mul_le hMc
-  refine 𝔫.toBoundaryParams_induction (p := fun 𝔟 ↦ (h𝒳.secondSetting 𝔟 hL
-    ((C.pi n ℓ.ord_le).unionSites Y₂)).HasCollarFlow 𝔟.hr 𝔟.hG ν ϑ Cfl cg Cβ) h𝔫 fun hmT _ h₁ _ ↦ ?_
-  exact h.refinement rfl _ (by omega) le_rfl n ℓ.ord_le (by omega) C.eM _ h₁ _
-    (Label.AreSmallOld.isRefinement_secondSetting h1 hn hYc hY)
-    ⟨_, Label.AreSmallOld.isSupport_outerSetting (H _) K.M₁_pos (by omega) hMc⟩
+      𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑ Cfl cg Cβ :=
+  h.hasCollarFlow_outerSetting h𝔫 hMc hL h1 hn hYc hY rfl
 
 /-- `lem:chain-link` (Core) for the refinement of the old sequence on `Y₂ ∖ 𝒲₂`, at the numbers of
 the tests. -/
@@ -141,20 +231,31 @@ theorem IsChainLinkConstants.hasChainLink_secondSetting
     (hYc : Cubes.IsConn Y₂) (hY : Cubes.IsUnionOfComponents 𝒳 Y₂) :
     (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).HasChainLink
       𝔫.cubeTest.M₁ n ((C.pi n ℓ.ord_le).unionSites Y₂) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑcol ϑf ϑ
-        Cl := by
-  have hside := 𝔫.toBoundaryParams.twelve_mul_le_pi_side hL ℓ.ord_le
-  rw [CubeSystem.pi_side] at hside
-  have hside := Nat.le_of_mul_le_mul_right hside (pow_pos C.L_pos n)
-  rw [show 𝔫.toBoundaryParams.eMc = eMc from h𝔫.eMc_eq] at hside
-  have H (𝔟 : BoundaryParams C G) := Label.AreSmallOld.isHoleRefinement_secondSetting (h𝒳 := h𝒳)
-    (hL := hL) (𝔟 := 𝔟) h1 hn hYc hY
-  obtain rfl := h𝔫.L_eq
-  have he₁ := K.eM₁_le_of_mul_le hMc
-  refine 𝔫.toBoundaryParams_induction (p := fun 𝔟 ↦ (h𝒳.secondSetting 𝔟 hL
-    ((C.pi n ℓ.ord_le).unionSites Y₂)).HasChainLink 𝔟.M₁ n ((C.pi n ℓ.ord_le).unionSites Y₂) 𝔟.hr
-      𝔟.hG ν ϑcol ϑf ϑ Cl) h𝔫 fun hmT _ h₁ _ ↦ ?_
-  exact h.hole rfl _ (by omega) le_rfl n ℓ.ord_le (by omega) C.eM _ h₁ hside _ _ _ (H _)
-    ⟨_, Label.AreSmallOld.isSupport_outerSetting (H _) K.M₁_pos (by omega) hMc⟩
+        Cl :=
+  h.hasChainLink_outerSetting h𝔫 hMc hL h1 hn hYc hY rfl
+
+/-- `lem:collar-flow` (Core) for the refinement of the sequence of the label on `Y₁ ∖ 𝒲₂`
+(`lem:third-sequence`), at the numbers of the tests. -/
+theorem IsCollarFlowConstants.hasCollarFlow_thirdSetting
+    (h : K.IsCollarFlowConstants hr hG eMc ν ϑ Cfl cg Cβ)
+    (h𝔫 : 𝔫.UsesMinimiserConstants K hr hG eMc) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc)
+    (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L) (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
+    (hYc : Cubes.IsConn Y₁) (hY : Cubes.IsUnionOfComponents 𝒳 Y₁) :
+    (h𝒳.thirdSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₁)).HasCollarFlow
+      𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑ Cfl cg Cβ :=
+  h.hasCollarFlow_outerSetting h𝔫 hMc hL h1 hn hYc hY (Label.chainOldΩ_of_le_oldOrder le_rfl).symm
+
+/-- `lem:chain-link` (Core) for the refinement of the sequence of the label on `Y₁ ∖ 𝒲₂`
+(`lem:third-sequence`), at the numbers of the tests. -/
+theorem IsChainLinkConstants.hasChainLink_thirdSetting
+    (h : K.IsChainLinkConstants hr hG eMc ν ϑcol ϑf ϑ Cl)
+    (h𝔫 : 𝔫.UsesMinimiserConstants K hr hG eMc) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc)
+    (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L) (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
+    (hYc : Cubes.IsConn Y₁) (hY : Cubes.IsUnionOfComponents 𝒳 Y₁) :
+    (h𝒳.thirdSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₁)).HasChainLink
+      𝔫.cubeTest.M₁ n ((C.pi n ℓ.ord_le).unionSites Y₁) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑcol ϑf ϑ
+        Cl :=
+  h.hasChainLink_outerSetting h𝔫 hMc hL h1 hn hYc hY (Label.chainOldΩ_of_le_oldOrder le_rfl).symm
 
 /-- **The hypotheses of `thm:minimiser` hold for the new sequence localised to a domain `Y₃` of
 `𝐃_n`, on `Y₃`** (Core, `thm:minimiser`, the remark after `def:localised-sequence`), at the numbers

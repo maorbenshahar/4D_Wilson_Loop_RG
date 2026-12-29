@@ -899,6 +899,9 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.chain_linkSource_le
   -- eq:chain-entry: J(W₁) = J(W₀) + D^*_U K₁ + p₁ with the bounds eq:entry-bounds by C₂₉ 𝔫₁(x).
   have _ := @Label.AreSmallOld.chain_entry
+  -- def:chain-pair, def:chain-entries: the links at a pair, with the two configurations of
+  -- prop:first-configuration and prop:second-configuration, form a chain with every third link.
+  have _ := @MinimiserConstants.exists_isBasedLinkChain
   trivial
 
 end CoreLean.WilsonLoop
