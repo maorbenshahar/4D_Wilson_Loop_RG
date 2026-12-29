@@ -137,6 +137,27 @@ theorem Label.IsBoxArgument.of_form [NeZero N] {G : GaugeGroup N} [CompactSpace 
   norm_le := hA'
   centre_eq X hX hXY := h.centre_eq X hX (hY X hX hXY)
 
+/-- **The hypotheses on the boxes at a gauge field** (Core `prop:first-configuration`): they hold at
+`U` and the form `0`, for every number `C'₃`, if in the components in `Y` the plaquettes of `M^n(U)`
+are at most `ε` and the boxes have the centres at `M^n(U)` and `ε`. -/
+theorem Label.isBoxArgument_zero [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
+    {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
+    {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {𝔫 : StageNumbers C G}
+    {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {c₉ B₈ ρ B₆ ε : ℝ}
+    {Y : Finset (C.pi n ℓ.ord_le).Idx} {U : GField G C.size}
+    {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
+    (h𝔫 : 𝔫.UsesMinimiserConstants K hr hG eMc) (hε : 0 ≤ ε)
+    (h : ∀ X ∈ 𝒳, X ⊆ Y → C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) ε
+        (Data.averages 𝔫.cubeTest.hr U n) ∧
+      z X = ℓ.boxPairCentreAt P X 𝔫 (R X) c₉ B₈ ρ B₆ ε (Data.averages 𝔫.cubeTest.hr U n))
+    (C₃ : ℝ) : ℓ.IsBoxArgument P 𝒳 𝔫 R hr c₉ B₈ ρ B₆ C₃ ε Y U 0 z := by
+  have hav : Data.averages 𝔫.cubeTest.hr U n = fieldAverage C.toScales hr n ℓ.ord_le U := by
+    rw [Data.averages_apply_of_le _ _ ℓ.ord_le, h𝔫.cubeTest_eq]
+    rfl
+  exact ⟨fun X hX hXY ↦ hav ▸ (h X hX hXY).1, fun _ _ _ _ _ ↦ by simp [hε],
+    fun X hX hXY ↦ hav ▸ (h X hX hXY).2⟩
+
 /-! ### The first field of the body -/
 
 namespace Label.AreSmallOld

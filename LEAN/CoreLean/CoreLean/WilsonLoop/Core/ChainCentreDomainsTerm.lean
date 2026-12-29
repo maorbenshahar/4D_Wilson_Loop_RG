@@ -58,7 +58,14 @@ lies in `𝔘(α)`.  For all domains `Y₁ ⊂ Y₂ ⊂ Y₃` of `def:chain-pair
 chain `Z` as in `prop:chain-real` and centres `𝒵` of the data of the label and of the boxes, with
 which the condition of `lem:third-exists` on the centre holds at `U`
 (`Label.AreSmallOld.IsChainCentreAt`), for `t = C_Rα`, `t_Λ = B_Λ((1 + β_d)/2) M α` and the centre
-`(M(U), U)` of the reference field.  `Y₁` may contain any number of components. -/
+`(M(U), U)` of the reference field.  `Y₁` may contain any number of components.  In every treated
+component, also outside `Y₁`,
+
+* the fields of the term at `U` satisfy the hypotheses of `lem:label-data-real`
+  (`Label.IsSmallOld.IsRealFields`): the plaquettes of `M^n(U)` are at most `e`, the field of the
+  box is in `𝔤` and at most `δ'_n`, and the coordinates of the stage `j` are at most `δ'_j`;
+* the centre of the box is that of `prop:box-pair` at `M^n(U)` and `e`, as in the hypotheses of
+  `prop:first-configuration` on the boxes (`Label.IsBoxArgument`). -/
 def IsChainCentreTerm {r : ℝ} {L : ℕ} {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
     {P : ROperationParams} {ρ : ℓ.RChoice} (hρ : ρ.TreatsSmallOld P.toOperationParams)
     (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
@@ -83,6 +90,11 @@ def IsChainCentreTerm {r : ℝ} {L : ℕ} {C : CubeSystem} {n : ℕ} {ℓ : Labe
       (c₉ * (C.M : ℝ)⁻¹ ^ 10) (z X) (V.gauge v) U) →
   ∃ (ZX : ∀ X, ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG) (Z : ℓ.ChainCentre G)
     (𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG), 𝒵.chain = Z ∧
+    (∀ X (hX : X ∈ ρ.treated), (hρ X hX).IsRealFields hL 𝔫 e (Data.averages 𝔫.cubeTest.hr U n)
+        (V.gauge v) ((hρ X hX).newBackgroundFields hL 𝔫 (R X) (c₉ * (C.M : ℝ)⁻¹ ^ 10) (z X)
+          (V.gauge v) U).box ((hρ X hX).labelCoordinates hL 𝔫 (V.gauge v)) ∧
+      𝒵.box X = ℓ.boxPairCentreAt P X 𝔫 (R X) c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ e
+        (Data.averages 𝔫.cubeTest.hr U n)) ∧
     ρ.IsNewBackgroundChainCentre 𝔫 hL hρ Kd ε
       ((ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V).gauge v) W₀ (V.gauge v)
       (V.gauge v) (ρ.boxesBackground 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) P Vt) Vn U R
@@ -197,15 +209,15 @@ theorem exists_isChainCentreTerm [ConnectedSpace G.carrier] {r : ℝ} (hr : G.Is
       C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) e
         (Data.averages 𝔫.cubeTest.hr U n) :=
     (Hc.plaqSmallOn_averages hmin hα (hαa.trans_eq Hc.isOfMinimiser.a₁v_eq.symm) hreg hX).mono hαe
-  obtain ⟨𝒵, hchain, h⟩ := hK hstage.minimiserSetting hO.usesMeanTransports rfl he h16 h5 hsize HZ
-    (H.isInGaugeOfBoxes.isBoxAt) havg hplaq
+  have hreal (X) (hX : X ∈ ρ.treated) := H.isRealFields_newBackgroundFields hX hO hεt hδr
+    (fun b hb ↦ (havg X hX b hb).2) (hplaq X hX)
+  obtain ⟨𝒵, hchain, hbox, h⟩ := hK hstage.minimiserSetting hO.usesMeanTransports rfl he h16 h5
+    hsize HZ (H.isInGaugeOfBoxes.isBoxAt) havg hplaq
     (fun X hX ↦ ⟨hf X hX, by
       rw [hf X hX]
-      exact H.isRealFields_newBackgroundFields (mem_componentsIn.1 hX).1 hO hεt hδr
-        (fun b hb ↦ (havg X (mem_componentsIn.1 hX).1 b hb).2)
-        (hplaq X (mem_componentsIn.1 hX).1)⟩)
+      exact hreal X (mem_componentsIn.1 hX).1⟩)
     hε hlink h₁ h₂ h₃ hαϑ (mul_nonneg (hBΛ _) (mul_nonneg (Nat.cast_nonneg _) hα))
-  exact ⟨ZX, Z, 𝒵, hchain, HZ, h⟩
+  exact ⟨ZX, Z, 𝒵, hchain, fun X hX ↦ ⟨hreal X hX, hbox X⟩, HZ, h⟩
 
 end Label.RChoice
 

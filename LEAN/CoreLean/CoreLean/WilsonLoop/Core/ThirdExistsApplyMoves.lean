@@ -42,7 +42,8 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : �
 /-- **The third configuration exists, from the second one as a move of the reference field** (Core,
 the proof of `lem:third-exists`), for every domain `Y₁` of the chain, at complex pairs.  The numbers
 are as in `MinimiserConstants.exists_hasThirdHypothesesOn_at_complexPair`; those of `lem:chain-link`
-and `lem:collar-flow` do not enter.  Let the centre `Z` of the chain be formed at the reference
+and `lem:collar-flow` do not enter, and `K_⋄`, `C_τ` and the bound `c₀` of `2a_⋆` are chosen before
+`a_⋆`.  Let the centre `Z` of the chain be formed at the reference
 field `U₀`, which satisfies the hypotheses of the first two configurations with `t ≤ c'`, and let
 the pair satisfy the explicit conditions of `def:evaluation-pairs`.  Let moreover, on the boundary
 layer of `Y₁`,
@@ -56,14 +57,15 @@ regular with `ε_⋆` on the layers of `eq:third-sequence`, and the hypotheses (
 `prop:third-inside` hold in every component `X ⊆ Y₁`. -/
 theorem MinimiserConstants.exists_hasThirdHypothesesOn_of_isFramedMoveOn (hr : G.IsLogRadius r)
     (hG : G.LieInput) (hL₀ : 0 < L) :
-    ∃ c > (0 : ℝ), ∃ Cs : ℝ, 1 ≤ Cs ∧ ∀ {aStar : ℝ}, 0 < aStar →
-    ∀ {η : ℝ}, 0 < η → η < Real.log 2 →
+    ∃ c > (0 : ℝ), ∃ Cs : ℝ, 1 ≤ Cs ∧
     ∀ {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers} {eMc : ℕ} {ν : FlowNumbers}
       {c₉ B₈ c₁₀ c₁₄ C₂₄ : ℝ}, K.IsMinimalOrbit hr hG →
       HasSupportMovedMinimiser K hr hG Kd → L * K.R₂ * K.M₁ ≤ L ^ eMc →
       ν.a₀v = K.a₀v → ν.a₁v = K.a₁v → 0 < c₁₄ → 1 ≤ C₂₄ →
-      K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀ c₁₄ C₂₄ → K.B₃ * (2 * aStar) ≤ c →
-    ∃ Kc Cτ c₀ : ℝ, 1 ≤ Kc ∧ 1 ≤ Cτ ∧ 0 < c₀ ∧ (2 * aStar ≤ c₀ → ∃ c' > (0 : ℝ),
+      K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀ c₁₄ C₂₄ →
+    ∃ Kc Cτ c₀ : ℝ, 1 ≤ Kc ∧ 1 ≤ Cτ ∧ 0 < c₀ ∧ ∀ {aStar : ℝ}, 0 < aStar →
+      K.B₃ * (2 * aStar) ≤ c → 2 * aStar ≤ c₀ → ∀ {η : ℝ}, 0 < η → η < Real.log 2 →
+      ∃ c' > (0 : ℝ),
     ∀ {C : CubeSystem} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}, 𝔫.MinimiserSetting K hr hG eMc →
       𝔫.UsesMeanTransports →
     ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
@@ -124,15 +126,15 @@ theorem MinimiserConstants.exists_hasThirdHypothesesOn_of_isFramedMoveOn (hr : G
         (6 * (C₂₄ * (C.M : ℝ) ^ 7 * ε) * (C.spacing (P.oldOrder n) / C.spacing n)) εs
         (2 * (Cs * (K.B₃ * (2 * aStar)) +
           (C₂₄ * (C.M : ℝ) ^ 7 * ε * (C.spacing (P.oldOrder n) / C.spacing n) + δ)))
-        (2 * (C₂₄ * (C.M : ℝ) ^ 7 * ε * (C.spacing (P.oldOrder n) / C.spacing n) + δ))) := by
+        (2 * (C₂₄ * (C.M : ℝ) ^ 7 * ε * (C.spacing (P.oldOrder n) / C.spacing n) + δ)) := by
   obtain ⟨c, hc, Cs, hCs, Hex⟩ := exists_hasThirdHypothesesOn_of_isMoveOn (N := N) hr hG hL₀
-  refine ⟨c, hc, Cs, hCs, fun {aStar} haS {η} hη hη₂ ↦ ?_⟩
-  obtain ⟨ϑ₇, hϑ₇, Hex⟩ := Hex haS
-  obtain ⟨δ₁, hδ₁, Hmove⟩ := AreSmallOld.exists_isMoveOn_pairThirdData hr hG L hη
-  intro K Kd eMc ν c₉ B₈ c₁₀ c₁₄ C₂₄ hK hKd hMc hν₀ hν₁ hc₁₄ hC₂₄ hbox hBa
+  refine ⟨c, hc, Cs, hCs, ?_⟩
+  intro K Kd eMc ν c₉ B₈ c₁₀ c₁₄ C₂₄ hK hKd hMc hν₀ hν₁ hc₁₄ hC₂₄ hbox
   have hC₂₄' := zero_le_one.trans hC₂₄
   obtain ⟨Kc, Cτ, c₀, hKc, hCτ, hc₀, H⟩ := hKd.exists_hasDataMovesOn hK hMc hc₁₄ hC₂₄ hbox
-  refine ⟨Kc, Cτ, c₀, hKc, hCτ, hc₀, fun ha₀ ↦ ?_⟩
+  refine ⟨Kc, Cτ, c₀, hKc, hCτ, hc₀, fun {aStar} haS hBa ha₀ {η} hη hη₂ ↦ ?_⟩
+  obtain ⟨ϑ₇, hϑ₇, Hex⟩ := Hex haS
+  obtain ⟨δ₁, hδ₁, Hmove⟩ := AreSmallOld.exists_isMoveOn_pairThirdData hr hG L hη
   obtain ⟨c₁, hc₁, H⟩ := H aStar haS ha₀
   refine ⟨min (min c₁ c₁₄) (min ϑ₇ δ₁), by positivity, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 hPa Y₁ Y₄ Y₂ Y₃ hY hD ε rc α τ εs δ hsm hδ hδc hεs hstar R f

@@ -100,7 +100,8 @@ namespace Label.AreSmallOld
 
 /-- **The real bases of `lem:third-exists` from a base for the chain** (Core, `def:chain-base`,
 `lem:third-exists`, "at its real part").  For the numbers of `thm:minimiser` and the numbers `ν` of
-the chain there is `c > 0` with the following property.  Let `U` and `W₀(b) = e^{ia₀𝐒₀(b)}U`,
+the chain there is `c > 0`, which does not depend on the space of the parameters, with the following
+property.  Let `U` and `W₀(b) = e^{ia₀𝐒₀(b)}U`,
 `b ∈ s`, be a base for the chain with constants `t, τ₀ ≤ c`, on `Y ⊇ Y₃^∼`.  Let `Z^r` and `Z^r_2`
 be any centres of `U` for the first two links, as in the hypotheses of `prop:first-configuration`
 and `prop:second-configuration` on the centre of the chain, and let the conditions of the boxes
@@ -127,7 +128,8 @@ theorem exists_isCentreBase_of_isChainBase {r : ℝ} (hr : G.IsLogRadius r) (hG 
       ∀ {Y₁ Y : Finset (Site C.size)} {X₁ Y₂ Y₃ : Finset (C.pi n ℓ.ord_le).Idx},
       ℓ.IsChainDomains 𝔫.toBoundaryParams 𝒳 Y₁ ((C.pi n ℓ.ord_le).unionSites Y₂)
         ((C.pi n ℓ.ord_le).unionSites Y₃) Y → ℓ.IsConfigDomain 𝒳 Y₂ →
-      ∀ {s sℝ : Set E} {U : GField G C.size} {F : E → Form1 N C.size} {KΛ t τ₀ : ℝ},
+      ∀ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {s sℝ : Set E} {U : GField G C.size}
+        {F : E → Form1 N C.size} {KΛ t τ₀ : ℝ},
       h𝒳.IsChainBase 𝔫.toBoundaryParams hL ν X₁ Y₂ Y₃ Y s sℝ U F KΛ t τ₀ →
       0 ≤ t → t ≤ c → 0 ≤ τ₀ → τ₀ ≤ c →
       ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {sΛ tΛ : ℝ}
@@ -147,7 +149,7 @@ theorem exists_isCentreBase_of_isChainBase {r : ℝ} (hr : G.IsLogRadius r) (hG 
           ∀ b ∈ s, ∀ x ∈ ℓ.boundaryLayer 𝔫.toBoundaryParams Y₁,
             AnchorBound (g₂ b x * (g₂ bᵣ x)⁻¹) (4 * τ₀) := by
   obtain ⟨c₁, K₁, hc₁, hK₁, Hg⟩ :=
-    LocalisedSetting.HasBaseGauges.exists_isBaseGauge (G := G) (E := E) hr hG L
+    LocalisedSetting.HasBaseGauges.exists_isBaseGauge (G := G) hr hG L
   obtain ⟨c₂, hc₂, Harg⟩ := exists_isFirstArgument_of_isFlowBase (G := G) hr L
   have ha₁ := K.a₁v_pos
   have hB₃ := K.B₃_nonneg
@@ -173,8 +175,8 @@ theorem exists_isCentreBase_of_isChainBase {r : ℝ} (hr : G.IsLogRadius r) (hG 
     rw [show K.B₃ * (K₁ * (c₀ + c₀)) = 2 * (K.B₃ * (K₁ * c₀)) by ring]
     linarith
   refine ⟨min (min c₀ c₂) (1 / 2), by positivity, ?_⟩
-  intro C 𝔫 h𝔫 hL n ℓ P 𝒳 h𝒳 h1 hhn Y₁ Y X₁ Y₂ Y₃ hY hY₂ s sℝ U F KΛ t τ₀ h ht htc hτ hτc R sΛ tΛ z
-    Zr Zr₂ Z hZU hZ₃ hZ₂ c₉ B₈ ρ B₆ C₃ ε A' hε hbox
+  intro C 𝔫 h𝔫 hL n ℓ P 𝒳 h𝒳 h1 hhn Y₁ Y X₁ Y₂ Y₃ hY hY₂ E _ _ s sℝ U F KΛ t τ₀ h ht htc hτ
+    hτc R sΛ tΛ z Zr Zr₂ Z hZU hZ₃ hZ₂ c₉ B₈ ρ B₆ C₃ ε A' hε hbox
   obtain rfl := h𝔫.L_eq
   obtain rfl := h𝔫.r_eq
   subst hZU

@@ -40,7 +40,6 @@ namespace CoreLean.WilsonLoop
 open Label
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
-  {𝔼 : Type*} [NormedAddCommGroup 𝔼] [NormedSpace ℂ 𝔼]
 
 /-- The hypotheses of `prop:second-configuration` on a pair weaken with the number `ς`. -/
 theorem Label.AreSmallOld.IsSecondArgument.mono {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
@@ -61,7 +60,8 @@ theorem Label.AreSmallOld.IsSecondArgument.mono {C : CubeSystem} {n : ℕ} {ℓ 
 every domain `Y₁` of the chain, at complex pairs.  The numbers are as in
 `MinimiserConstants.exists_hasThirdHypothesesOn_at_complexPair`; the thresholds depend moreover on
 the numbers `ϑ₁'`, `ϑ₄'`, `C₃'`, `C₂₈` of `prop:second-configuration` for the functions of the
-chain (`c'` is the number `ϑ₇` of the Core).  Let
+chain (`c'` is the number `ϑ₇` of the Core).  They do not depend on the space `𝔼` of the parameters
+of the base, and the bound `c₀` of `2a_⋆` is chosen before `a_⋆`.  Let
 
 * the domains, the numbers of the pair, the centre `Z` of the chain at the reference field `U₀` and
   the fields of the components be as there;
@@ -84,8 +84,7 @@ the first two propositions at a number `ς`, if, as in `eq:third-exists`,
 The supremum of `𝔪₂` in `eq:third-exists` is not needed. -/
 theorem MinimiserConstants.exists_hasThirdHypothesesOn_of_isChainBase (hr : G.IsLogRadius r)
     (hG : G.LieInput) (hL₀ : 0 < L) :
-    ∃ c > (0 : ℝ), ∃ aᵥ₀ > (0 : ℝ), ∃ Cs : ℝ, 1 ≤ Cs ∧ ∀ {aStar : ℝ}, 0 < aStar →
-    ∀ {η : ℝ}, 0 < η → η < Real.log 2 →
+    ∃ c > (0 : ℝ), ∃ aᵥ₀ > (0 : ℝ), ∃ Cs : ℝ, 1 ≤ Cs ∧
     ∀ {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers} {eMc : ℕ} {ν : FlowNumbers}
       {c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑl Cl Cfl cg : ℝ} {Cβ : ℝ → ℝ}, K.IsMinimalOrbit hr hG →
       HasSupportMovedMinimiser K hr hG Kd → L * K.R₂ * K.M₁ ≤ L ^ eMc →
@@ -93,9 +92,10 @@ theorem MinimiserConstants.exists_hasThirdHypothesesOn_of_isChainBase (hr : G.Is
       ν.βd ≤ 1 → K.IsFreeDataConstants hr hG eMc c₉ B₈ → 0 < c₁₀ → 0 < c₁₄ → 1 ≤ C₂₄ →
       K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀ c₁₄ C₂₄ →
       K.IsCollarFlowConstants hr hG eMc ν ϑcol Cfl cg Cβ →
-      K.IsChainLinkConstants hr hG eMc ν ϑcol ϑf ϑl Cl → K.B₃ * (2 * aStar) ≤ c →
+      K.IsChainLinkConstants hr hG eMc ν ϑcol ϑf ϑl Cl →
     ∀ {ϑ₁' ϑ₄' C₃' C₂₈ : ℝ}, 0 < ϑ₁' → 0 < ϑ₄' → 0 ≤ C₂₈ →
-    ∃ Kc Cτ c₀ : ℝ, 1 ≤ Kc ∧ 1 ≤ Cτ ∧ 0 < c₀ ∧ (2 * aStar ≤ c₀ →
+    ∃ Kc Cτ c₀ : ℝ, 1 ≤ Kc ∧ 1 ≤ Cτ ∧ 0 < c₀ ∧ ∀ {aStar : ℝ}, 0 < aStar →
+      K.B₃ * (2 * aStar) ≤ c → 2 * aStar ≤ c₀ → ∀ {η : ℝ}, 0 < η → η < Real.log 2 →
       ∃ c₁₀'' > (0 : ℝ), ∃ c' > (0 : ℝ), ∃ ϑ₁ > (0 : ℝ), ∃ C₃ ≥ (1 : ℝ),
     ∀ {C : CubeSystem} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}, 𝔫.MinimiserSetting K hr hG eMc →
       𝔫.UsesMeanTransports →
@@ -141,7 +141,8 @@ theorem MinimiserConstants.exists_hasThirdHypothesesOn_of_isChainBase (hr : G.Is
         (32000 * B₈ * (C.M : ℝ) ^ 7 * ε) ϑ₄' Cfl Cl e C₂₈ ϑcol ϑf ϑl cg Cβ χ₂ y₃ k₃ h₀ v A₀ θ 𝒜 E
           υ yM gM →
     -- the base for the chain
-    ∀ {s sℝ : Set 𝔼} {S₀ : 𝔼 → Form1 N C.size} {KΛ τ₀ : ℝ},
+    ∀ {𝔼 : Type*} [NormedAddCommGroup 𝔼] [NormedSpace ℂ 𝔼] {s sℝ : Set 𝔼}
+      {S₀ : 𝔼 → Form1 N C.size} {KΛ τ₀ : ℝ},
       h𝒳.IsChainBase 𝔫.toBoundaryParams hL ν X₁ Y₂ Y₃ Y₄ s sℝ U₀ S₀ KΛ t τ₀ →
       t ≤ c' → 0 ≤ τ₀ → τ₀ ≤ c' → (s ∩ sℝ).Nonempty →
     ∀ {A₁ : Form1 N C.size}, ℓ.IsBoxArgument P 𝒳 𝔫 R hr c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ ε
@@ -188,24 +189,24 @@ theorem MinimiserConstants.exists_hasThirdHypothesesOn_of_isChainBase (hr : G.Is
         (6 * (C₂₄ * (C.M : ℝ) ^ 7 * ε) * (C.spacing (P.oldOrder n) / C.spacing n)) εs
         (2 * (Cs * (K.B₃ * (2 * aStar)) +
           (C₂₄ * (C.M : ℝ) ^ 7 * ε * (C.spacing (P.oldOrder n) / C.spacing n) + δ)))
-        (2 * (C₂₄ * (C.M : ℝ) ^ 7 * ε * (C.spacing (P.oldOrder n) / C.spacing n) + δ))) := by
+        (2 * (C₂₄ * (C.M : ℝ) ^ 7 * ε * (C.spacing (P.oldOrder n) / C.spacing n) + δ)) := by
   obtain ⟨c, hc, Cs, hCs, H⟩ := exists_hasThirdHypothesesOn_of_isFramedMoveOn (N := N) hr hG hL₀
   obtain ⟨a, ha, Hconf⟩ :=
     AreSmallOld.exists_isFramedMoveOn_of_isSecondOutputMap (G := G) hr hG hL₀
-  refine ⟨c, hc, a, ha, Cs, hCs, fun {aStar} haS {η} hη hη₂ ↦ ?_⟩
+  refine ⟨c, hc, a, ha, Cs, hCs, ?_⟩
   intro K Kd eMc ν c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑl Cl Cfl cg Cβ hK hKd hMc hν₀ hν₁ hδr hBd hrad hβ₀ hβ₁
-    hfree hc₁₀ hc₁₄ hC₂₄ hbox hfl hl hBa ϑ₁' ϑ₄' C₃' C₂₈ hϑ₁' hϑ₄' hC₂₈
+    hfree hc₁₀ hc₁₄ hC₂₄ hbox hfl hl ϑ₁' ϑ₄' C₃' C₂₈ hϑ₁' hϑ₄' hC₂₈
   have hC₂₄' := zero_le_one.trans hC₂₄
   have hMc' : K.R₂ * K.M₁ ≤ L ^ eMc :=
     (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ hL₀)).trans hMc
   obtain ⟨Kc, Cτ, c₀, hKc, hCτ, hc₀, H⟩ :=
-    H haS hη hη₂ hK hKd hMc hν₀ hν₁ hc₁₄ hC₂₄ hbox hBa
+    H hK hKd hMc hν₀ hν₁ hc₁₄ hC₂₄ hbox
   obtain ⟨ϑ₁, hϑ₁, ϑ₄, hϑ₄, c₃, hc₃, C₃, hC₃, C₂₉, hC₂₉, -, Hconf⟩ :=
     Hconf hK hMc hν₀ hν₁ hδr hBd hβ₀ hβ₁ hfree hc₁₀ hC₂₄' hbox hfl hl (C₃' := C₃') hϑ₁' hϑ₄' hC₂₈
-  obtain ⟨c₄, hc₄, Hbase⟩ := AreSmallOld.exists_isCentreBase_of_isChainBase (G := G) (E := 𝔼) hr hG
+  obtain ⟨c₄, hc₄, Hbase⟩ := AreSmallOld.exists_isCentreBase_of_isChainBase (G := G) hr hG
     hK hMc' hν₀ hν₁ hδr hBd hrad
-  refine ⟨Kc, Cτ, c₀, hKc, hCτ, hc₀, fun ha₀ ↦ ?_⟩
-  obtain ⟨d, hd₀, H⟩ := H ha₀
+  refine ⟨Kc, Cτ, c₀, hKc, hCτ, hc₀, fun {aStar} haS hBa ha₀ {η} hη hη₂ ↦ ?_⟩
+  obtain ⟨d, hd₀, H⟩ := H haS hBa ha₀ hη hη₂
   have hC₂₉₀ := one_pos.trans_le hC₂₉
   have hCfl := hfl.nonneg
   have hCl := hl.nonneg
@@ -216,8 +217,8 @@ theorem MinimiserConstants.exists_hasThirdHypothesesOn_of_isChainBase (hr : G.Is
     (min (min (d / (4 * C₂₉)) (1 / (4 * Kf))) (min c₄ (1 / 2)))), by positivity, ϑ₁, hϑ₁, C₃, hC₃,
     ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 h1 hhn hPa Y₁ Y₄ X₁ Y₂ Y₃ hY hD ε rc α τ εs δ hsm hδ hδc hεs R f
-    𝒵 Z aᵥ t tΛ Zr Zr₂ U₀ haᵥ hZ hB hA hBδ e χ₂ y₃ k₃ h₀ v A₀ θ 𝒜 E υ yM gM he hee Hmap s sℝ S₀ KΛ
-    τ₀ hS htc hτ₀ hτ₀c ⟨bᵣ, hbᵣ, hbᵣ'⟩ A₁ hA₁
+    𝒵 Z aᵥ t tΛ Zr Zr₂ U₀ haᵥ hZ hB hA hBδ e χ₂ y₃ k₃ h₀ v A₀ θ 𝒜 E υ yM gM he hee Hmap 𝔼 _ _
+    s sℝ S₀ KΛ τ₀ hS htc hτ₀ hτ₀c ⟨bᵣ, hbᵣ, hbᵣ'⟩ A₁ hA₁
   obtain ⟨c', hc'⟩ : ∃ c', c' = min (min (d / 16) c₁₄) (min (min (ϑ₄ / 4) (ϑ₄' / 4))
     (min (min (d / (4 * C₂₉)) (1 / (4 * Kf))) (min c₄ (1 / 2)))) := ⟨_, rfl⟩
   rw [← hc'] at hsm hδc hB hA htc hτ₀c ⊢

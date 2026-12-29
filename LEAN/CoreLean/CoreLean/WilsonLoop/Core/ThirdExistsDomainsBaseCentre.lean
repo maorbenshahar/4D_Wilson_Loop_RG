@@ -354,7 +354,8 @@ theorem HasBaseGauges.exists_isBaseGauge (hr : G.IsLogRadius r) (hG : G.LieInput
       {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ} [NeZero R'] {𝔖 : LocalisedSetting he R he' R'}
       {eM₁ : ℕ} {heM₁ : eM₁ ≤ S.mT + S.k} {R₂ : ℕ}, 𝔖.IsSupport eM₁ heM₁ R₂ → 1 ≤ eM₁ → 5 < R₂ →
       ∀ {ν : FlowNumbers} {B₃ : ℝ}, 𝔖.D'.MinimiserHyp hr 𝔖.Y hG ν.a₀v ν.a₁v B₃ → 0 ≤ B₃ →
-      0 ≤ ν.bound → ∀ {s sℝ : Set E} {U : GField G S.size} {F : E → Form1 N S.size} {t τ₀ : ℝ},
+      0 ≤ ν.bound → ∀ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {s sℝ : Set E}
+      {U : GField G S.size} {F : E → Form1 N S.size} {t τ₀ : ℝ},
       IsReferenceField 𝔖 hG t (restrict 𝔖.X U) → 0 ≤ t → 0 ≤ τ₀ → K₁ * (t + τ₀) ≤ c →
       B₃ * (K₁ * (t + τ₀)) ≤ c → K₁ * (t + τ₀) ≤ ν.a₁v → K₁ * τ₀ ≤ ν.radius →
       ν.bound * (K₁ * τ₀) ≤ c → 𝔖.HasBaseGauges hr hG ν s sℝ U F τ₀ →
@@ -362,8 +363,8 @@ theorem HasBaseGauges.exists_isBaseGauge (hr : G.IsLogRadius r) (hG : G.LieInput
       ∃ g, 𝔖.IsBaseGauge hG ν s sℝ U F τ₀ Z g := by
   obtain ⟨c, K₁, hc, hK₁, H⟩ := IsFlowBase.exists_of_isReferenceCentre (G := G) hr hG L
   refine ⟨c, K₁, hc, hK₁, ?_⟩
-  intro S hS hmT e e' he he' R R' _ 𝔖 eM₁ heM₁ R₂ hsup heM hR₂ ν B₃ hmin hB₃ hbd s sℝ U F t τ₀ hU ht
-    hτ h₁ h₂ h₃ h₄ h₅ h Z hZ
+  intro S hS hmT e e' he he' R R' _ 𝔖 eM₁ heM₁ R₂ hsup heM hR₂ ν B₃ hmin hB₃ hbd E _ _ s sℝ U F t τ₀
+    hU ht hτ h₁ h₂ h₃ h₄ h₅ h Z hZ
   obtain ⟨Z', g, hZ', hg⟩ := hasBaseGauges_iff.1 h
   exact ⟨g, { hg with
     isFlowBase := fun b hb ↦ H hS hmT hsup heM hR₂ hmin hB₃ hbd hU ht hτ h₁ h₂ h₃ h₄ h₅ hZ' hZ

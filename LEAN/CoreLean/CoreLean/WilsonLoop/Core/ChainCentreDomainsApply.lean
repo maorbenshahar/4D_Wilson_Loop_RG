@@ -35,7 +35,6 @@ namespace CoreLean.WilsonLoop
 open Label
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
-  {𝔼 : Type*} [NormedAddCommGroup 𝔼] [NormedSpace ℂ 𝔼]
 
 /-- **The third configuration exists at the new background, over a base for the chain** (Core,
 `lem:third-exists`), for every domain `Y₁` of the chain with its collars in `W⁺ ∪ 𝒵`, at complex
@@ -49,8 +48,7 @@ because the term has centres (`Label.RChoice.IsChainCentreTerm`, by
 functions of `prop:second-configuration`, every base for the chain and every pair. -/
 theorem MinimiserConstants.exists_hasThirdHypothesesOn_of_isChainCentreTerm
     (hr : G.IsLogRadius r) (hG : G.LieInput) (hL₀ : 0 < L) :
-    ∃ c > (0 : ℝ), ∃ aᵥ₀ > (0 : ℝ), ∃ Cs : ℝ, 1 ≤ Cs ∧ ∀ {aStar : ℝ}, 0 < aStar →
-    ∀ {η : ℝ}, 0 < η → η < Real.log 2 →
+    ∃ c > (0 : ℝ), ∃ aᵥ₀ > (0 : ℝ), ∃ Cs : ℝ, 1 ≤ Cs ∧
     ∀ {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers} {eMc : ℕ} {ν : FlowNumbers}
       {c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑl Cl Cfl cg : ℝ} {Cβ : ℝ → ℝ}, K.IsMinimalOrbit hr hG →
       HasSupportMovedMinimiser K hr hG Kd → L * K.R₂ * K.M₁ ≤ L ^ eMc →
@@ -58,9 +56,10 @@ theorem MinimiserConstants.exists_hasThirdHypothesesOn_of_isChainCentreTerm
       ν.βd ≤ 1 → K.IsFreeDataConstants hr hG eMc c₉ B₈ → 0 < c₁₀ → 0 < c₁₄ → 1 ≤ C₂₄ →
       K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀ c₁₄ C₂₄ →
       K.IsCollarFlowConstants hr hG eMc ν ϑcol Cfl cg Cβ →
-      K.IsChainLinkConstants hr hG eMc ν ϑcol ϑf ϑl Cl → K.B₃ * (2 * aStar) ≤ c →
+      K.IsChainLinkConstants hr hG eMc ν ϑcol ϑf ϑl Cl →
     ∀ {ϑ₁' ϑ₄' C₃' C₂₈ : ℝ}, 0 < ϑ₁' → 0 < ϑ₄' → 0 ≤ C₂₈ →
-    ∃ Kc Cτ c₀ : ℝ, 1 ≤ Kc ∧ 1 ≤ Cτ ∧ 0 < c₀ ∧ (2 * aStar ≤ c₀ →
+    ∃ Kc Cτ c₀ : ℝ, 1 ≤ Kc ∧ 1 ≤ Cτ ∧ 0 < c₀ ∧ ∀ {aStar : ℝ}, 0 < aStar →
+      K.B₃ * (2 * aStar) ≤ c → 2 * aStar ≤ c₀ → ∀ {η : ℝ}, 0 < η → η < Real.log 2 →
       ∃ c₁₀'' > (0 : ℝ), ∃ c' > (0 : ℝ), ∃ ϑ₁ > (0 : ℝ), ∃ C₃ ≥ (1 : ℝ),
     ∀ {C : CubeSystem} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}, 𝔫.MinimiserSetting K hr hG eMc →
       𝔫.UsesMeanTransports →
@@ -129,7 +128,8 @@ theorem MinimiserConstants.exists_hasThirdHypothesesOn_of_isChainCentreTerm
         (32000 * B₈ * (C.M : ℝ) ^ 7 * ε) ϑ₄' Cfl Cl e C₂₈ ϑcol ϑf ϑl cg Cβ χ₂ y₃ k₃ h₀ v A₀ θ 𝒜 E
           υ yM gM →
     -- the base for the chain
-    ∀ {s sℝ : Set 𝔼} {S₀ : 𝔼 → Form1 N C.size} {KΛ τ₀ : ℝ},
+    ∀ {𝔼 : Type*} [NormedAddCommGroup 𝔼] [NormedSpace ℂ 𝔼] {s sℝ : Set 𝔼}
+      {S₀ : 𝔼 → Form1 N C.size} {KΛ τ₀ : ℝ},
       hρ.IsChainBase 𝔫.toBoundaryParams hL ν X₁ Y₂ Y₃ Y₄ s sℝ U₀ S₀ KΛ t τ₀ →
       t ≤ c' → 0 ≤ τ₀ → τ₀ ≤ c' → (s ∩ sℝ).Nonempty →
     ∀ {A₁ : Form1 N C.size},
@@ -176,20 +176,20 @@ theorem MinimiserConstants.exists_hasThirdHypothesesOn_of_isChainCentreTerm
         (6 * (C₂₄ * (C.M : ℝ) ^ 7 * ε) * (C.spacing (P.oldOrder n) / C.spacing n)) εs
         (2 * (Cs * (K.B₃ * (2 * aStar)) +
           (C₂₄ * (C.M : ℝ) ^ 7 * ε * (C.spacing (P.oldOrder n) / C.spacing n) + δ)))
-        (2 * (C₂₄ * (C.M : ℝ) ^ 7 * ε * (C.spacing (P.oldOrder n) / C.spacing n) + δ))) := by
+        (2 * (C₂₄ * (C.M : ℝ) ^ 7 * ε * (C.spacing (P.oldOrder n) / C.spacing n) + δ)) := by
   obtain ⟨c, hc, aᵥ₀, haᵥ₀, Cs, hCs, H⟩ :=
-    exists_hasThirdHypothesesOn_of_isChainBase (𝔼 := 𝔼) hr hG hL₀
-  refine ⟨c, hc, aᵥ₀, haᵥ₀, Cs, hCs, fun {aStar} haS {η} hη hη₂ ↦ ?_⟩
+    exists_hasThirdHypothesesOn_of_isChainBase hr hG hL₀
+  refine ⟨c, hc, aᵥ₀, haᵥ₀, Cs, hCs, ?_⟩
   intro K Kd eMc ν c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑl Cl Cfl cg Cβ hK hKd hMc hν₀ hν₁ hδr hBd hrad hβ₀ hβ₁
-    hfree hc₁₀ hc₁₄ hC₂₄ hbox hfl hl hBa ϑ₁' ϑ₄' C₃' C₂₈ hϑ₁' hϑ₄' hC₂₈
-  obtain ⟨Kc, Cτ, c₀, hKc, hCτ, hc₀, H⟩ := H haS hη hη₂ hK hKd hMc hν₀ hν₁ hδr hBd hrad hβ₀ hβ₁
-    hfree hc₁₀ hc₁₄ hC₂₄ hbox hfl hl hBa (C₃' := C₃') hϑ₁' hϑ₄' hC₂₈
-  refine ⟨Kc, Cτ, c₀, hKc, hCτ, hc₀, fun ha₀ ↦ ?_⟩
-  obtain ⟨c₁₀'', hc₁₀'', c', hc', ϑ₁, hϑ₁, C₃, hC₃, H⟩ := H ha₀
+    hfree hc₁₀ hc₁₄ hC₂₄ hbox hfl hl ϑ₁' ϑ₄' C₃' C₂₈ hϑ₁' hϑ₄' hC₂₈
+  obtain ⟨Kc, Cτ, c₀, hKc, hCτ, hc₀, H⟩ := H hK hKd hMc hν₀ hν₁ hδr hBd hrad hβ₀ hβ₁
+    hfree hc₁₀ hc₁₄ hC₂₄ hbox hfl hl (C₃' := C₃') hϑ₁' hϑ₄' hC₂₈
+  refine ⟨Kc, Cτ, c₀, hKc, hCτ, hc₀, fun {aStar} haS hBa ha₀ {η} hη hη₂ ↦ ?_⟩
+  obtain ⟨c₁₀'', hc₁₀'', c', hc', ϑ₁, hϑ₁, C₃, hC₃, H⟩ := H haS hBa ha₀ hη hη₂
   refine ⟨c₁₀'', hc₁₀'', c', hc', ϑ₁, hϑ₁, C₃, hC₃, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P ρ hρ h1 hhn hPa Y₁ Y₄ X₁ Y₂ Y₃ hY hYW hD ε rc α τ εs δ hsm hδ hδc hεs R z
     Vt Vn Vl W₀ vb aᵥ α' CR BΛ U₀ haᵥ hterm hVn hU hreg f hf hB hA hBδ
-  obtain ⟨ZX, Z, 𝒵, -, HZ, hZ⟩ := hterm hVn hU hreg hY hYW hD hf
+  obtain ⟨ZX, Z, 𝒵, -, -, HZ, hZ⟩ := hterm hVn hU hreg hY hYW hD hf
   exact ⟨ZX, Z, 𝒵, _, _, _, rfl, rfl, rfl, HZ, hZ,
     H h𝔫 h𝔱 h1 hhn hPa hY hD hsm hδ hδc hεs haᵥ hZ hB hA hBδ⟩
 

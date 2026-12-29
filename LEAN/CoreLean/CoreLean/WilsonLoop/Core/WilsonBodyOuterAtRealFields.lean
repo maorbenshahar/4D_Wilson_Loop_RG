@@ -78,17 +78,10 @@ theorem Label.AreSmallOld.IsWilsonTailCentreAt.isBoxArgument {C : CubeSystem} {n
     (hε : 0 ≤ ε) {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
     (h𝔫 : 𝔫.UsesMinimiserConstants K hr hG eMc) (C₃ : ℝ) :
     ℓ.IsBoxArgument P 𝒳 𝔫 R hr c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ ε (ℓ.bodyCubes X 2) U 0
-      𝒵.box := by
-  have hav : Data.averages 𝔫.cubeTest.hr U n = fieldAverage C.toScales hr n ℓ.ord_le U := by
-    rw [Data.averages_apply_of_le _ _ ℓ.ord_le, h𝔫.cubeTest_eq]
-    rfl
-  have heq {X'} (hX' : X' ∈ 𝒳) (hs : X' ⊆ ℓ.bodyCubes X 2) : X' = X :=
-    h𝒳.eq_of_subset_bodyCubes hX (by norm_num) hX' hs
-  refine ⟨fun X' hX' hs ↦ ?_, fun _ _ _ _ _ ↦ by simp [hε], fun X' hX' hs ↦ ?_⟩
-  · obtain rfl := heq hX' hs
-    exact hav ▸ h.isRealFields.plaqSmallOn
-  · obtain rfl := heq hX' hs
-    exact hav ▸ h.isWilsonPartCentreAt.label.box_eq
+      𝒵.box :=
+  isBoxArgument_zero h𝔫 hε (fun X' hX' hs ↦ by
+    obtain rfl := h𝒳.eq_of_subset_bodyCubes hX (by norm_num) hX' hs
+    exact ⟨h.isRealFields.plaqSmallOn, h.isWilsonPartCentreAt.label.box_eq⟩) C₃
 
 namespace MinimiserConstants
 

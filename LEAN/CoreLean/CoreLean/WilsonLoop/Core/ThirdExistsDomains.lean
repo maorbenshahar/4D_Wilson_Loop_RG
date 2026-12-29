@@ -208,11 +208,11 @@ theorem MinimiserConstants.exists_hasThirdHypothesesOn_at_complexPair (hr : G.Is
     hfree hc₁₀ hc₁₄ hC₂₄ hbox hfl hl hBa
   have hC₂₄' := zero_le_one.trans hC₂₄
   obtain ⟨Kc, Cτ, c₀, hKc, hCτ, hc₀, H⟩ :=
-    H haS hη hη₂ hK hKd hMc hν₀ hν₁ hc₁₄ hC₂₄ hbox hBa
+    H hK hKd hMc hν₀ hν₁ hc₁₄ hC₂₄ hbox
   obtain ⟨ϑ₁, hϑ₁, ϑ₄, hϑ₄, c₃, hc₃, C₃, hC₃, C₂₉, hC₂₉, Hconf⟩ :=
     Hconf hK hMc hν₀ hν₁ hδr hBd hβ₀ hβ₁ hfree hc₁₀ hC₂₄' hbox hfl hl
   refine ⟨Kc, Cτ, c₀, hKc, hCτ, hc₀, fun ha₀ ↦ ?_⟩
-  obtain ⟨d, hd₀, H⟩ := H ha₀
+  obtain ⟨d, hd₀, H⟩ := H haS hBa ha₀ hη hη₂
   have hC₂₉₀ := one_pos.trans_le hC₂₉
   refine ⟨min c₁₀ (c₃ / 5), by positivity, min (min d c₁₄) (min ϑ₄ (d / C₂₉)),
     by positivity, ϑ₁, hϑ₁, C₃, hC₃, C₂₉, hC₂₉, ?_⟩
