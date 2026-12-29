@@ -624,6 +624,7 @@ public import CoreLean.WilsonLoop.Proof.LowerScaleRestNumbers
 public import CoreLean.WilsonLoop.Proof.LowerScaleRestOld
 public import CoreLean.WilsonLoop.Proof.LowerScaleRootPairs
 public import CoreLean.WilsonLoop.Proof.LowerScaleFrame
+public import CoreLean.WilsonLoop.Proof.LowerScaleRealRead
 public import CoreLean.WilsonLoop.Core.MarginRepresentative
 public import CoreLean.WilsonLoop.Core.MovedRootMembership
 public import CoreLean.WilsonLoop.Proof.LowerSecondBackground

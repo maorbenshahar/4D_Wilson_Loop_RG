@@ -21,6 +21,7 @@ public import CoreLean.WilsonLoop.Core.ThirdExistsMovesComplex
 public import CoreLean.WilsonLoop.Core.ThirdExistsMovesPair
 public import CoreLean.WilsonLoop.Core.ThirdInsideData
 public import CoreLean.WilsonLoop.Core.ThirdInsideDataReal
+public import CoreLean.WilsonLoop.Proof.ComponentAttachmentsLower
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 
@@ -33,7 +34,9 @@ results on the chain of configurations at a pair (Core, `Continuum Limit Drafts/
 `def:chain-pair`), on the component integral and its Wilson part, and on the real points and the
 rotations of the pairs.
 
-The list goes on in `CoreLean.WilsonLoop.chainAttachments` (`Proof/ChainAttachments.lean`).
+The list goes on in `CoreLean.WilsonLoop.chainAttachments` (`Proof/ChainAttachments.lean`) and, for
+the terms of the lower scales, in `CoreLean.WilsonLoop.lowerScaleAttachments`
+(`Proof/ComponentAttachmentsLower.lean`).
 
 A result leaves the list when a cited result or a stated step uses it.  The theorem itself says
 nothing.
@@ -1095,6 +1098,8 @@ theorem componentAttachments : True := by
   -- frame, and the lower-scale reading for arguments in these classes.
   have _ := @exists_ofCurrent_move_mem_derived
   have _ := @TermAction.LowerScalePairs.lowerScaleReading_of_mem.{0}
+  -- prop:lower-scale-chain: the list goes on in `Proof/ComponentAttachmentsLower.lean`.
+  have _ := lowerScaleAttachments
   trivial
 
 end CoreLean.WilsonLoop

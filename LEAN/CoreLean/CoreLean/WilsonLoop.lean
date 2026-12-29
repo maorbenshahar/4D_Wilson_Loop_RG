@@ -4929,6 +4929,7 @@ public import CoreLean.WilsonLoop.Proof.ChordBelowArc
 public import CoreLean.WilsonLoop.Proof.Coefficients
 public import CoreLean.WilsonLoop.Proof.ComparisonRegion
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
+public import CoreLean.WilsonLoop.Proof.ComponentAttachmentsLower
 public import CoreLean.WilsonLoop.Proof.ConditionalWord
 public import CoreLean.WilsonLoop.Proof.ConfinedHistoryVolume
 public import CoreLean.WilsonLoop.Proof.ConjugateRep
@@ -5032,6 +5033,7 @@ public import CoreLean.WilsonLoop.Proof.LowerScaleActualNumbers
 public import CoreLean.WilsonLoop.Proof.LowerScaleChain
 public import CoreLean.WilsonLoop.Proof.LowerScaleFrame
 public import CoreLean.WilsonLoop.Proof.LowerScaleReading
+public import CoreLean.WilsonLoop.Proof.LowerScaleRealRead
 public import CoreLean.WilsonLoop.Proof.LowerScaleRegular
 public import CoreLean.WilsonLoop.Proof.LowerScaleRest
 public import CoreLean.WilsonLoop.Proof.LowerScaleRestFamily
