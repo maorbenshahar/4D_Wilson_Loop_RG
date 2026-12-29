@@ -2614,9 +2614,13 @@ public import CoreLean.WilsonLoop.Core.ThirdConfigDomains
 public import CoreLean.WilsonLoop.Core.ThirdConstraintAtPair
 public import CoreLean.WilsonLoop.Core.ThirdConstraintClose
 public import CoreLean.WilsonLoop.Core.ThirdConstraintDecay
+public import CoreLean.WilsonLoop.Core.ThirdExists
+public import CoreLean.WilsonLoop.Core.ThirdExistsData
 public import CoreLean.WilsonLoop.Core.ThirdFieldAtRealPair
 public import CoreLean.WilsonLoop.Core.ThirdInsideBounds
 public import CoreLean.WilsonLoop.Core.ThirdInsideComplex
+public import CoreLean.WilsonLoop.Core.ThirdInsideData
+public import CoreLean.WilsonLoop.Core.ThirdInsideDataReal
 public import CoreLean.WilsonLoop.Core.ThirdInsideHalf
 public import CoreLean.WilsonLoop.Core.ThirdInsideMove
 public import CoreLean.WilsonLoop.Core.ThirdInsideSurface

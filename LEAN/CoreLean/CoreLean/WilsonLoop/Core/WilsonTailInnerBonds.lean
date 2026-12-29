@@ -10,6 +10,8 @@ public import CoreLean.WilsonLoop.Core.WilsonTailCollar
 
 ## Main statements
 
+* `Label.bondsMeeting_componentInterior_two_subset`: a bond with an end in `X^{∼-2}` has both ends
+  in `X^{∼-1}`.
 * `Label.IsSmallOld.wilsonInner_bond` identifies the data and straight references for (1), for
   arbitrary data which agree on the bonds of the label in `X`.
 * `Label.IsSmallOld.wilsonInner_data`: the data of the third link and of the label agree there.
@@ -69,18 +71,16 @@ private theorem unionSites_subset_body_minimalDomain (hL : 28 ≤ C.L) :
   rw [mul_assoc 4] at hd
   omega
 
-/-- A bond leaving the first shrink misses the second shrink (`lem:wilson-tail`(1)).
-The shrinks use the grid `𝗋_n`. -/
-private theorem notMem_bondsMeeting_shrink_two {i : ℕ} {hi : i ≤ C.k} (hin : i ≤ n)
-    {c : Fin 4 × Site (C.cellNum i)} (ho : c ∉ C.bondsWithin i hi I₁) :
-    c ∉ C.bondsMeeting i hi I₂ := by
+/-- **The bonds of the layers `i ≤ n` with an end in `X^{∼-2}` have both ends in `X^{∼-1}`** (Core,
+`lem:wilson-tail`(1)).  The shrinks use the grid `𝗋_n`. -/
+theorem bondsMeeting_componentInterior_two_subset {i : ℕ} {hi : i ≤ C.k} (hin : i ≤ n) :
+    C.bondsMeeting i hi I₂ ⊆ C.bondsWithin i hi I₁ := by
+  intro c hm
   have h (x) (hx : x ∈ I₂) (y) (hy : dinf x y ≤ C.L ^ n) : y ∈ I₁ :=
     mem_componentInterior_of_dinf_le hx (hy.trans (C.pow_le_M_mul_R_mul_pow n))
   have hs := (C.cells i hi).dinf_centre_add_unit_le c.2 c.1
   rw [Scales.cells_side] at hs
   have hh := hs.trans (Nat.pow_le_pow_right C.L_pos hin)
-  intro hm
-  apply ho
   rw [Scales.mem_bondsWithin]
   rcases Scales.mem_bondsMeeting.1 hm with hl | hr
   · exact ⟨h _ hl _ (by simp), h _ hl _ hh⟩
@@ -113,8 +113,8 @@ theorem layerBonds_labelSeqOn_cases (hL : 28 ≤ C.L) {i : ℕ} {hi : i ≤ C.k}
   · exact .inl ⟨h, DomainSeq.mem_layerBonds_of_localisedSeq (ℓ.Ω_of_lt _ (Nat.lt_succ_self n)) hc
       (Scales.bondsWithin_mono (componentInterior_subset_minimalDomain (ℓ := ℓ) (X := X) hL
         𝔟.M₁_le 𝔟.eMc_add_two_le (le_refl n)) h)⟩
-  have ho := notMem_bondsMeeting_shrink_two (ℓ := ℓ) (X := X) (DomainSeq.le_of_mem_layerBonds
-    (DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self n)) hc) h
+  have ho := fun h' ↦ h (bondsMeeting_componentInterior_two_subset (ℓ := ℓ) (X := X)
+    (DomainSeq.le_of_mem_layerBonds (DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self n)) hc) h')
   obtain ⟨hl, hr⟩ := Scales.mem_bondsWithin.1 hw
   exact .inr ⟨h, Scales.mem_bondsWithin.2 ⟨mem_sdiff.2 ⟨hl, fun h ↦ ho (Scales.mem_bondsMeeting.2
     (.inl h))⟩, mem_sdiff.2 ⟨hr, fun h ↦ ho (Scales.mem_bondsMeeting.2 (.inr h))⟩⟩⟩
