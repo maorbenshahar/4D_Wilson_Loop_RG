@@ -125,7 +125,7 @@ local notation "Z₁" => Label.thirdLink (ROperationParams.toOperationParams P) 
 local notation "rad" => thirdAverageRadius
   (CubeTestParams.hr (BoundaryParams.toCubeTestParams (StageNumbers.toBoundaryParams 𝔫)))
   (CubeTestParams.hG (BoundaryParams.toCubeTestParams (StageNumbers.toBoundaryParams 𝔫))) C.L
-local notation "supp" => D₁ ⊓ (Wp ⊔ Label.treatedRegion ℓ 𝒳)
+local notation "supp" => D₁ ⊓ Wp
 local notation "args" => pairArguments h𝒳 hL 𝔫 R s 𝒵 U f H₁ H₂ H₃
 local notation "pair₁" => thirdConfig h𝒳 (StageNumbers.toBoundaryParams 𝔫)
   hL Wp D₁ D₂ D₃ Z args

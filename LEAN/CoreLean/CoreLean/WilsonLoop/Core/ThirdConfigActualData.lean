@@ -66,7 +66,7 @@ local notation "c₂" => secondConfig h𝒳 (StageNumbers.toBoundaryParams 𝔫)
 local notation "lab" => Label.toDomainSeq ℓ
 local notation "V" => DomainSeq.linkData lab (ChainCentre.pairLabelData
   (ROperationParams.toOperationParams P) 𝒳 Z A D₁) (ChainArguments.form₁ A) c₂
-local notation "supp" => D₁ ⊓ (Wp ⊔ Label.treatedRegion ℓ 𝒳)
+local notation "supp" => D₁ ⊓ Wp
 local notation "sc" => DomSeq.sc (DomainSeq.toDomSeq (Label.toDomainSeq ℓ))
 
 variable {ϑ δ a : ℝ}
@@ -214,7 +214,7 @@ theorem IsSecondConfig.thirdConfig_average_plain
   have hn := notMem_box_of_common_layer hy hl ho hbox
   have hys : (𝔖₁).Y ⊆ (𝔖₂).Y := sdiff_subset_sdiff hsub Subset.rfl
   have hs : (𝔖₁).Y ⊆ supp := fun x hx ↦
-    mem_inter.2 ⟨(mem_sdiff.1 hx).1, mem_union_left _ (hWp (hys hx))⟩
+    mem_inter.2 ⟨(mem_sdiff.1 hx).1, hWp (hys hx)⟩
   rw [thirdConfig_average_of_label (A := args) hc ha hz hp hd hs hb hy hl,
     pairLabelData_of_common_layer hy hl ho hn]
   have sub := thirdSetting_Ω_subset_secondSetting (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫) hsub i
@@ -283,7 +283,7 @@ theorem third_stage_cells (hX : X ∈ 𝒳)
 variable {r : ℝ} {L eMc : ℕ} {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers}
   {hr : G.IsLogRadius r} {hG : G.LieInput} {c₉ B₈ ε : ℝ} {Vn : GField G (C.cellNum n)}
 
-local notation "DX" => CubeGrid.unionSites (C.pi n ℓ.ord_le) X
+local notation "DX" => Label.componentSupport ℓ X
 local notation "cX" => labelConfig h𝒳 hL 𝔫 R s hX 𝒵 U f
 local notation "last" => IsSmallOld.lastStageData (h𝒳 X hX) hL 𝔫
   (Scales.complexAverages (CubeSystem.toScales C) U n)
@@ -292,19 +292,22 @@ local notation "last" => IsSmallOld.lastStageData (h𝒳 X hX) hL 𝔫
   (ComponentFields.box (f X)) (Data.toComplex (ComponentFields.old (f X)))
 
 /-- The complex minimiser of stage zero has its prescribed averages on
-the label layers in the interior of `X` (`def:label-data` (ii)). -/
+the label layers in the supported interior of `X` (`def:label-data` (ii)). -/
 theorem IsLabelCentreAt.labelConfig_average
     (hZ : h𝒳.IsLabelCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε Vn)
     (h𝔫 : 𝔫.MinimiserSetting K hr hG eMc)
     (ha : 0 ≤ 𝔫.cubeTest.a₀v) (ha' : 𝔫.cubeTest.a₀v ≤ rad)
     (hρ : Kd.Cd * (2 * P.aStar) ≤ rad) (hρ' : Kd.B₆ * (Kd.Cd * (2 * P.aStar)) ≤ rad)
     (hd : (h𝒳 X hX).IsLabelDataDefined hL 𝔫 (𝒵.label X) last ((f X).starForms ℓ X))
-    (hl : b ∈ ℓ.toDomainSeq.layerBonds i hi) (hI : b ∈ C.bondsWithin i hi (ℓ.componentInterior X)) :
+    (hl : b ∈ ℓ.toDomainSeq.layerBonds i hi)
+    (hI : b ∈ C.bondsWithin i hi (ℓ.componentInterior X ∩ ℓ.supportPlus)) :
     C.complexAverages cX i b.1 b.2 = (args).labelData X i b.1 b.2 := by
   have hS := h𝒳 X hX
-  have hb := hS.mem_layerBonds_stageLocalSeq_zero hL 𝔫 hl hI
+  have hb := hS.mem_layerBonds_stageLocalSeq_zero hL 𝔫 hl
+    (Scales.bondsWithin_mono inter_subset_left hI)
   have hc := (h𝔫.minimiserHyp_stageLocalSeq hS hL 0).hasCollar
-  have hu := Scales.mem_bondsWithin.1 (Scales.bondsWithin_mono (componentInterior_subset X) hI)
+  have hu := Scales.mem_bondsWithin.1
+    (Scales.bondsWithin_mono (inter_subset_inter_right (componentInterior_subset X)) hI)
   have hcell := hc.containsLayerBlocks 𝔫.two_mul_L_le_mul_pow_eMc i hi b hb hu.1 hu.2
   have hdata := hZ.data_eq
   rw [IsSmallOld.lastStageDataAt_eq] at hdata
@@ -361,7 +364,15 @@ theorem thirdConfig_average_stage
   rw [thirdConfig_average_of_label (A := args) hc ha₀ hz hp hd hs hb hy hl,
     ChainCentre.pairLabelData, h𝒳.gluedLabelData_of_mem_componentInterior
       (mem_componentsIn.2 ⟨hX, unionSites_mono hXY⟩) (outside_old_field hy) hI]
-  exact (hZ.labelConfig_average h𝔫 ha ha' hρ hρ' hx hl hI).symm
+  have hs' {x} (hi : x ∈ ℓ.componentInterior X) (hy : x ∈ (𝔖₁).Y) :
+      x ∈ ℓ.componentInterior X ∩ ℓ.supportPlus :=
+    mem_inter.2 ⟨hi, ℓ.componentSupport_subset_supportPlus X
+      ((h𝒳 X hX).mem_componentSupport_of_notMem_oldNbhd (componentInterior_subset X hi)
+        (k := 2) fun h ↦ (mem_sdiff.1 hy).2 (mem_chainNbhd.2 ⟨_, hX, h⟩))⟩
+  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hI
+  obtain ⟨hy₁, hy₂⟩ := Scales.mem_bondsWithin.1 hy
+  exact (hZ.labelConfig_average h𝔫 ha ha' hρ hρ' hx hl
+    (Scales.mem_bondsWithin.2 ⟨hs' h₁ hy₁, hs' h₂ hy₂⟩)).symm
 
 /-- The stage comparison of `prop:third-configuration` only reads the
 frame on `Y'_0`, including when just one cell meets the cut-off. -/

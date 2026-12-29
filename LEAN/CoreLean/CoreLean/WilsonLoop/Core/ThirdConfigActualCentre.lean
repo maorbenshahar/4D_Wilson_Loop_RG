@@ -74,7 +74,8 @@ local notation "Zr" => MinimiserCentre.mk V₁
 local notation "c₁" => thirdConfig h𝒳 (StageNumbers.toBoundaryParams 𝔫) hL
   (Label.supportPlus ℓ) D₁ D₂ D₃ Z args
 local notation "V" => pairThirdData h𝒳 hL 𝔫 R s 𝒵 f U H₁ H₂ H₃ D₁ D₂ D₃ Z
-local notation "B₁" => DomainSeq.centredRows loc D₁ Z₁ V
+local notation "supp" => D₁ ⊓ Label.supportPlus ℓ
+local notation "B₁" => DomainSeq.centredRows loc supp Z₁ V
 local notation "centre" => IsThirdCentreAt h𝒳 hL 𝔫 R D₁ 𝒵 f K Kd c₉ B₈ ε₀ ε U₀ Z
 local notation "rows" => HasThirdHypothesesOn h𝒳 hL 𝔫 D₁ X Vo Z₁ V a₀ a η b₀ ε β bᵣ
 
@@ -85,7 +86,7 @@ theorem HasThirdHypothesesOn.isMoveOn {T : Finset (Site C.size)}
     (H : h𝒳.HasThirdHypothesesOn hL 𝔫 T X Vo Z' V' a₀ a η b₀ ε β bᵣ)
     (i : ℕ) (hi : i ≤ C.k) :
     G.IsMoveOn ((ℓ.labelSeqOn 𝔫.toBoundaryParams T).layerBonds i hi ∩
-      C.bondsWithin i hi (T ∩ ℓ.chainNewSupport 𝒳)) (Z'.data.toComplex i) η (V' i) := by
+      C.bondsWithin i hi (T ∩ ℓ.supportPlus)) (Z'.data.toComplex i) η (V' i) := by
   intro b hb
   obtain ⟨hb, hw⟩ := mem_inter.1 hb
   let c := (ℓ.labelSeqOn 𝔫.toBoundaryParams T).toLBond hi b hb
@@ -117,12 +118,12 @@ with the constants of the minimiser. -/
 theorem IsThirdCentreAt.third_minimiserHyp (hZ : centre)
     (hK : K.IsMinimalOrbit hr₁ hG₁) (hO : 𝔫.toBoundaryParams.IsOfMinimiser K)
     (hS : HasSupportMovedMinimiser K hr₁ hG₁ Kd)
-    (hWp : D₁ ⊆ ℓ.chainNewSupport 𝒳) (he : 0 ≤ ε) (hCd : Kd.Cd' * ε ≤ K.a₁v) :
-    (loc).IsRegularCentre hr₁ hG₁ D₁ K.a₀v K.a₁v Z₁ ∧
-    (loc).MinimiserHyp hr₁ D₁ hG₁ K.a₀v K.a₁v K.B₃ := by
+    (he : 0 ≤ ε) (hCd : Kd.Cd' * ε ≤ K.a₁v) :
+    (loc).IsRegularCentre hr₁ hG₁ supp K.a₀v K.a₁v Z₁ ∧
+    (loc).MinimiserHyp hr₁ supp hG₁ K.a₀v K.a₁v K.B₃ := by
   have hg := 𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi
     (isUnion_unionSites (g := C.pi n ℓ.ord_le) Y₁)
-  obtain ⟨W, hW⟩ := hO.exists_support_labelSeqOn_chainNewSupport h𝒳 hL hg
+  obtain ⟨W, hW⟩ := hO.exists_support_labelSeqOn (ℓ := ℓ) hg
   have H := hZ.isCentreAt
   have hd := hZ.isRegularData
   rw [show 𝔫.cubeTest.a₀v = K.a₀v from hO.a₀v_eq,
@@ -131,7 +132,7 @@ theorem IsThirdCentreAt.third_minimiserHyp (hZ : centre)
   have hD := K.fits_of_le rfl 𝔫.toBoundaryParams.heMc hO.R₂_mul_M₁_le (by norm_num) le_rfl loc
   have hreg := H.isRegularCentre hS hK hD hO.L_mul_R₂_mul_M₁_le le_rfl he hCd hd
   have hmin := hK.minimiserHyp hD W
-  rw [hW, inter_eq_left.2 hWp] at hreg hmin
+  rw [hW] at hreg hmin
   exact ⟨hreg, hmin⟩
 
 local notation "restriction" hK:arg => MinimiserConstants.IsMinimalOrbit.exists_restrict_minimiserAt
@@ -156,22 +157,25 @@ theorem IsThirdCentreAt.third_restriction_pair (hZ : centre)
     (hηB : Kd.B₆ * η ≤ (defined).choose)
     (hc : ‖B₁‖ ≤ (restriction hK).choose)
     (hρ : (restriction hK).choose_spec.choose * ‖B₁‖ ≤ Kd.Cd * ε) :
-    (loc).IsMinimiserAtDefined hG₁ D₁ K.a₀v Z₁ V ∧
+    (loc).IsMinimiserAtDefined hG₁ supp K.a₀v Z₁ V ∧
     (𝔖₁).D'.IsRegularCentre hr₁ hG₁ (𝔖₁).Y K.a₀v K.a₁v Zr ∧
     (𝔖₁).D'.IsMinimiserAtDefined hG₁ (𝔖₁).Y K.a₀v Zr (C.complexAverages c₁) ∧
       EqOnBondsIn (𝔖₁).Y c₁ ((𝔖₁).D'.minimiserAt hG₁ (𝔖₁).Y Zr (C.complexAverages c₁)) := by
-  obtain ⟨hreg, hmin⟩ := hZ.third_minimiserHyp hK hO hS hWp he hCd
+  obtain ⟨hreg, hmin⟩ := hZ.third_minimiserHyp hK hO hS he hCd
   have hd := H.isRegularData
   have hr := H.rows_mem
   have heq := H.retainedBackgroundMovedData_eq
   have hm := H.isMoveOn
-  rw [inter_eq_left.2 hWp] at hd hr heq hm
+  have hg := 𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi
+    (isUnion_unionSites (g := C.pi n ℓ.ord_le) Y₁)
+  obtain ⟨W, hW⟩ := hO.exists_support_labelSeqOn (ℓ := ℓ) hg
   have hav := H.averages_refinement
   rw [inter_chainOuterRegion_inter_eq (P := P) (h𝒳.sdiff_chainNbhd_subset_supportPlus hWp)] at hav
   have hbd := hZ.isCentreAt.bound_eq
   have hrad := hηr.trans_eq hZ.isCentreAt.radius_eq.symm
   refine ⟨?_, third_restriction (A := args) (Y₂ := Y₂) (Y₃ := Y₃) hK hO hS hY h1 hn
-    hWp hreg hd hbd ha hac he hCd hav hm hη hη' hc (hr.2.trans hrad) hρ⟩
+    W hW (h𝒳.sdiff_chainNbhd_subset_supportPlus hWp) hreg hd hbd ha hac he hCd hav hm hη hη'
+    hc (hr.2.trans hrad) hρ⟩
   rw [DomainSeq.IsMinimiserAtDefined, ← heq]
   exact (defined).choose_spec.2 rfl hmin K.B₃_nonneg hreg
     (hbd.symm ▸ Kd.B₆_nonneg) hd ha ha' haB hη' hrad (hbd.symm ▸ hηB) _ hr
@@ -226,13 +230,12 @@ local notation "real₂" => GField.toConfig (ChainCentre.field₂ Z)
 /-- The third minimiser at the zero forms is the field of the centre.
 The input on the second minimiser comes from
 `exists_firstConfig_secondConfig_base`. -/
-theorem thirdConfig_base (hWp : D₁ ⊆ ℓ.chainNewSupport 𝒳)
-    (hreg : (loc).IsRegularCentre hr₁ hG₁ D₁ K.a₀v K.a₁v Z₁)
-    (hav : (loc).AveragesAgree hr₁ D₁ Z.base) (hav₂ : (loc).AveragesAgree hr₁ D₁ Z.field₂)
+theorem thirdConfig_base
+    (hreg : (loc).IsRegularCentre hr₁ hG₁ supp K.a₀v K.a₁v Z₁)
+    (hav : (loc).AveragesAgree hr₁ supp Z.base) (hav₂ : (loc).AveragesAgree hr₁ supp Z.field₂)
     (hdata : ∀ X ∈ ℓ.componentsIn 𝒳 D₁, (Aᵣ).labelData X = (Z.labelData X).toComplex)
     (h₂ : base₂ = real₂) : base₁ = real₁ := by
-  unfold chainNewSupport at hWp
-  rw [thirdConfig, h₂, inter_eq_left.2 hWp]
+  rw [thirdConfig, h₂]
   refine DomainSeq.linkMinimiser_zero (D := ℓ.toDomainSeq)
     (W := Z.realLabelData P.toOperationParams 𝒳 hr₁ D₁) hreg.isBase rfl hav₂ ?_
   intro i hi b hb hw _
@@ -273,7 +276,6 @@ local notation "pre" => expMul (C.spacing 0 : ℂ) y₂ (FlowBase.config (FlowAr
 local notation "cost" => (1 + Cfl * s) * τ + Cfl * s
 
 local notation "Vr" => pairThirdData h𝒳 hL 𝔫 R s₀ 𝒵 f Uᵣ 0 0 0 D₁ D₂ D₃ Z
-local notation "supp" => D₁ ⊓ (Label.supportPlus ℓ ⊔ Label.treatedRegion ℓ 𝒳)
 
 /-- The centre for the link maps, at the same real pair as the second
 output. The exceptional comparisons and the stage identities are read
@@ -286,7 +288,7 @@ theorem IsThirdCentreAt.third_link_centre_pair (hZ : centre)
     (hν : ν.a₀v = K.a₀v) (hν' : ν.a₁v = K.a₁v)
     (hreg : (𝔖₁).D'.IsRegularCentre hr₁ hG₁ (𝔖₁).Y K.a₀v K.a₁v Zr)
     (hρ : ν.radius ≤ Kd.Cd * ε) (hbd : Kd.B₆ = ν.bound)
-    (hav : (loc).AveragesAgree hr₁ D₁ Z.base) (hav₂ : (loc).AveragesAgree hr₁ D₁ Z.field₂)
+    (hav : (loc).AveragesAgree hr₁ supp Z.base) (hav₂ : (loc).AveragesAgree hr₁ supp Z.field₂)
     (h𝔫 : 𝔫.MinimiserSetting K hr₁ hG₁ mc)
     (hstar : Kd.Cd' * (2 * P.aStar) ≤ K.a₁v) (hsize : 2 * P.aStar ≤ (labSize).choose)
     (hB : ∀ X ∈ ℓ.componentsIn 𝒳 D₁, ∀ m hm, ‖(f X).starForms ℓ X m hm‖ ≤ (labSize).choose)
@@ -302,7 +304,7 @@ theorem IsThirdCentreAt.third_link_centre_pair (hZ : centre)
     (hout : h𝒳.IsSecondConfig hL 𝔫 ν Y₃ Y₂ Z ℓ.supportPlus Cfl Cl e 𝔄 Aᵣ J₂ y₂ k₂)
     (hWp₂ : (𝔖₂).Y ⊆ ℓ.supportPlus) (hc₂ : (𝔖₂).D'.HasCollar (𝔖₂).Y)
     (hp : Z.HasSmallPolydisc ν.a₀v rad)
-    (hdef : (loc).IsMinimiserAtDefined hG₁ D₁ K.a₀v Z₁ Vr)
+    (hdef : (loc).IsMinimiserAtDefined hG₁ supp K.a₀v Z₁ Vr)
     (hJ : J₂.config = J.config)
     (hv : ∀ x, F.v x ∈ G.carrier) (h₃ : ∀ x, h₀₃ x ∈ G.carrier)
     (hη : 0 ≤ η) (hs : 8 * η ≤ 1 / 16)
@@ -337,27 +339,23 @@ theorem IsThirdCentreAt.third_link_centre_pair (hZ : centre)
       ∃ cX, (avg base₁) i b.1 b.2 = (avg cX) i b.1 b.2 ∧ EqOnBondsIn (C.bondCells hi b) cX
         ((expMul (C.spacing 0 : ℂ) (aX X) W₂).gauge (kX X))) :
     (𝔖₁).IsLinkCentre hr₁ hG₁ ν ϑf U₁ ref Zr := by
-  obtain ⟨h₀, H₀⟩ := hZ.third_minimiserHyp hK hO hS hWp he hCd
+  obtain ⟨h₀, H₀⟩ := hZ.third_minimiserHyp hK hO hS he hCd
   have H := third_refinement_minimiserHyp (h𝒳 := h𝒳) (hL := hL) hK hO hY h1 hn
   have hdata := fun X hX ↦ (hZ.labelData_base hS h𝔫 hO.L_mul_R₂_mul_M₁_le hstar hsize
     hX (hB X hX) (houter X hX)).1
-  have h₁r := thirdConfig_base hWp h₀ hav hav₂ hdata h₂
+  have h₁r := thirdConfig_base h₀ hav hav₂ hdata h₂
   rw [inter_chainOuterRegion_inter_eq (P := P) (h𝒳.sdiff_chainNbhd_subset_supportPlus hWp)] at hres
   have hz : 0 ≤ Z.bound := Kd.B₆_nonneg.trans_eq hZ.isCentreAt.bound_eq.symm
   have hle := Kd.le_of_Cd'_mul_le he hCd
   rw [← hν, ← hν'] at h₀ H₀ H hreg
   rw [← hν'] at hle
-  have hp₁ : D₁ ∩ ℓ.chainNewSupport 𝒳 = D₁ := inter_eq_left.2 hWp
   rw [← hν] at hdef
-  have hd : (loc).IsMinimiserAtDefined hG₁ supp ν.a₀v Z₁ Vr := by
-    change (loc).IsMinimiserAtDefined _ (D₁ ∩ ℓ.chainNewSupport 𝒳) _ _ _
-    rwa [hp₁]
-  have hc : (loc).HasCollar supp := by
-    change (loc).HasCollar (D₁ ∩ ℓ.chainNewSupport 𝒳)
-    rw [hp₁]
-    exact H₀.hasCollar
+  have hd := hdef
+  have hc := H₀.hasCollar
+  have hsubW : (𝔖₁).Y ⊆ supp := subset_inter sdiff_subset
+    (h𝒳.sdiff_chainNbhd_subset_supportPlus hWp)
   refine third_link_centre_of_comparisons hY h1 hn H.hasCollar hreg hρ hbd
-    H.toMinimiserUniquenessHyp K.B₃_nonneg he hle hres hsmall hav₂
+    H.toMinimiserUniquenessHyp K.B₃_nonneg he hle hres hsmall hsubW hav₂
     H₀.toMinimiserUniquenessHyp h₀ hv h₃ hη hs hlog hsup ht herr hU hα hα' ha ht₀ hst hm
     hsub hf hsource hcost hpre hI hθ ?_ hu hw hχ hone ?_ ?_ ?_
   · rw [← h₂, hpre, ← hJ]
