@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ChainPieceLocality
 public import CoreLean.WilsonLoop.Core.ConstructionPairs
 public import CoreLean.WilsonLoop.Core.DeepMembership
 public import CoreLean.WilsonLoop.Core.PairAnalytic
+public import CoreLean.WilsonLoop.Core.PairMoveFamilies
 
 /-!
 # The terms at the third pairs of the chains — Core `cor:left-behind-pairs`
@@ -106,15 +107,24 @@ theorem HolomorphicAlongFamilies.analyticOnNhd_comp_of_contains [CompleteSpace F
     (key _ (by rw [polydisc_const _ hε]; exact mem_ball_self hε)) (L.analyticAt v)
   simpa [Function.comp_def] using h
 
+/-- **Holomorphy along the families of a class passes to a composition** with a map `g` which is
+entire in the embeddings and takes the families of the class `𝒜` to those of the class `𝒜'`. -/
+theorem HolomorphicAlongFamilies.comp_of_map {P' E' : Type*} [NormedAddCommGroup E']
+    [NormedSpace ℂ E'] {e : P → E} {e' : P' → E'} {𝒜 : Set (PolydiscFamily P)}
+    {𝒜' : Set (PolydiscFamily P')} {D : Set P} {D' : Set P'} {f : P' → F}
+    (hf : HolomorphicAlongFamilies e' 𝒜' D' f) {g : P → P'} (h𝒜 : ∀ φ ∈ 𝒜, φ.map g ∈ 𝒜')
+    {M : E → E'} (hM : Differentiable ℂ M) (hg : ∀ x, e' (g x) = M (e x)) (hD : Set.MapsTo g D D') :
+    HolomorphicAlongFamilies e 𝒜 D (f ∘ g) := fun φ hφ𝒜 hφ hφD ↦
+  hf (φ.map g) (h𝒜 φ hφ𝒜) ((hM.comp_differentiableOn hφ).congr fun _ _ ↦ hg _) (hD.comp hφD)
+
 /-- **Holomorphy along all families passes to a composition** with a map `g` which is entire in the
 embeddings. -/
 theorem HolomorphicAlongFamilies.comp_of_univ {P' E' : Type*} [NormedAddCommGroup E']
     [NormedSpace ℂ E'] {e : P → E} {e' : P' → E'} {𝒜 : Set (PolydiscFamily P)} {D : Set P}
     {D' : Set P'} {f : P' → F} (hf : HolomorphicAlongFamilies e' Set.univ D' f) {g : P → P'}
     {M : E → E'} (hM : Differentiable ℂ M) (hg : ∀ x, e' (g x) = M (e x)) (hD : Set.MapsTo g D D') :
-    HolomorphicAlongFamilies e 𝒜 D (f ∘ g) := fun φ _ hφ hφD ↦
-  hf ⟨φ.dim, φ.centre, φ.radius, g ∘ φ.toFun⟩ (Set.mem_univ _)
-    ((hM.comp_differentiableOn hφ).congr fun _ _ ↦ hg _) (hD.comp hφD)
+    HolomorphicAlongFamilies e 𝒜 D (f ∘ g) :=
+  hf.comp_of_map (fun _ _ ↦ Set.mem_univ _) hM hg hD
 
 end Families
 
@@ -178,19 +188,33 @@ section Kinds
 variable {T D ℓ a hG 𝔘 𝔓} {𝒜 : Set (PolydiscFamily (TermArgument N C.size Q))} {j : ℕ}
   {hj : j ≤ C.k}
 
-/-- A term which is a function `f` of its pair less a constant, `f` holomorphic along all families
-in `𝔇`. -/
-private theorem isHolomorphicTermOn_of_pair {i : TermIndex C}
+/-- **A function of the pair on a part `Y` of the set of a term is holomorphic along the families of
+arguments** whose pairs on `Y` belong to the class `𝒜'`, if it is holomorphic along the families of
+that class. -/
+theorem holomorphicAlong_pairOn {i : TermIndex C} {Y : Finset (Site C.size)}
+    (hY : Y ⊆ T.termSites ℓ i) {𝒜' : Set (PolydiscFamily (PairOn N Y))} {𝔇 : Set (PairOn N Y)}
+    {f : PairOn N Y → ℂ} (hf : PairOn.HolomorphicAlong G 𝒜' 𝔇 f)
+    (h𝒜 : ∀ φ ∈ 𝒜, φ.map (fun A ↦ A.pairOn Y) ∈ 𝒜') :
+    HolomorphicAlongFamilies (T.argAmbient ℓ i) 𝒜
+      {A | A.pairOn Y ∈ 𝔇 ∩ {q | q.MemComplexified G}} fun A ↦ f (A.pairOn Y) :=
+  HolomorphicAlongFamilies.comp_of_map hf h𝒜
+    ((PairOn.differentiable_restrictAmbient hY).comp differentiable_fst) (fun _ ↦ rfl)
+      fun _ hA ↦ hA
+
+/-- A term which is a function `f` of its pair less a constant, `f` holomorphic along the families
+of a class in `𝔇`. -/
+theorem isHolomorphicTermOn_of_pair {i : TermIndex C}
+    {𝒜' : Set (PolydiscFamily (PairOn N (T.termSites ℓ i)))}
     {𝔇 : Set (PairOn N (T.termSites ℓ i))} {f : PairOn N (T.termSites ℓ i) → ℂ} {c : ℂ}
-    (hf : PairOn.HolomorphicAlong G Set.univ 𝔇 f)
+    (hf : PairOn.HolomorphicAlong G 𝒜' 𝔇 f)
+    (h𝒜 : ∀ φ ∈ 𝒜, φ.map (fun A ↦ A.pairOn (T.termSites ℓ i)) ∈ 𝒜')
     (hdef : ∀ A : TermArgument N C.size Q, A.pairOn _ ∈ 𝔇 → T.IsTermDefinedAt ℓ 𝔘 𝔓 i A)
     (hterm : ∀ A, T.termAt D ℓ a hG i A = f (A.pairOn _) - c) :
     T.IsHolomorphicTermOn D ℓ a hG 𝔘 𝔓 𝒜 i
       {A | A.pairOn _ ∈ 𝔇 ∩ {q | q.MemComplexified G}} where
   isTermDefinedAt _ hA := hdef _ hA.1
-  holomorphicAlong _ _ := ((hf.comp_of_univ (g := fun A : TermArgument N C.size Q ↦ A.pairOn _)
-    (M := Prod.fst) differentiable_fst (fun _ ↦ rfl) fun _ hA ↦ And.left hA).sub
-      (holomorphicAlongFamilies_const c)).congr fun A _ ↦ (hterm A).symm
+  holomorphicAlong _ _ := (((holomorphicAlong_pairOn subset_rfl hf h𝒜).sub
+    (holomorphicAlongFamilies_const c)).mono fun _ ↦ And.left).congr fun A _ ↦ (hterm A).symm
 
 /-- **The regular terms**: the domain is the set `𝔘` of the family, on which it is holomorphic along
 all families (Core `def:regular-terms`). -/
@@ -198,7 +222,8 @@ theorem isHolomorphicTermOn_regular {z : (C.cells j hj).Idx} {X : Finset (C.pi j
     (h : PairOn.HolomorphicAlong G Set.univ (𝔘 j hj X) fun q ↦ D.E j hj X q z) :
     T.IsHolomorphicTermOn D ℓ a hG 𝔘 𝔓 𝒜 (.regular j hj z X)
       {A | A.pairOn (T.termSites ℓ (.regular j hj z X)) ∈ 𝔘 j hj X ∩ {q | q.MemComplexified G}} :=
-  isHolomorphicTermOn_of_pair (i := .regular j hj z X) h (fun _ h ↦ h) fun _ ↦ rfl
+  isHolomorphicTermOn_of_pair (i := .regular j hj z X) h (fun _ _ ↦ Set.mem_univ _) (fun _ h ↦ h)
+    fun _ ↦ rfl
 
 /-- **The `𝐑`-terms** of a bounded family (Core `def:other-terms`(i)). -/
 theorem isHolomorphicTermOn_rTerm {X : Finset (C.pi j hj).Idx}
@@ -208,8 +233,8 @@ theorem isHolomorphicTermOn_rTerm {X : Finset (C.pi j hj).Idx}
     T.IsHolomorphicTermOn D ℓ a hG 𝔘 𝔓 𝒜 (.rTerm j hj X)
       {A | A.pairOn (T.termSites ℓ (.rTerm j hj X)) ∈
         (T.R j hj).domain X ∩ {q | q.MemComplexified G}} :=
-  isHolomorphicTermOn_of_pair (i := .rTerm j hj X) (h.holomorphicAlong X hX) (fun _ h ↦ h)
-    fun _ ↦ rfl
+  isHolomorphicTermOn_of_pair (i := .rTerm j hj X) (h.holomorphicAlong X hX)
+    (fun _ _ ↦ Set.mem_univ _) (fun _ h ↦ h) fun _ ↦ rfl
 
 /-- The triple of the pair, the rotation and the boundary field which a boundary term or a relic
 term reads (Core `def:other-terms`(ii)). -/

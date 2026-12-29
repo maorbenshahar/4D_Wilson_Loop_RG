@@ -12,6 +12,9 @@ public import CoreLean.WilsonLoop.Core.FieldReachedComponents
 public import CoreLean.WilsonLoop.Core.LabelTermSets
 public import CoreLean.WilsonLoop.Core.LeftBehind
 public import CoreLean.WilsonLoop.Core.LeftBehindAssembly
+public import CoreLean.WilsonLoop.Core.LeftBehindKinds
+public import CoreLean.WilsonLoop.Core.LeftBehindKindsPieces
+public import CoreLean.WilsonLoop.Core.LeftBehindKindsTrivial
 public import CoreLean.WilsonLoop.Core.LeftBehindPairs
 public import CoreLean.WilsonLoop.Core.LeftBehindPairsPieces
 public import CoreLean.WilsonLoop.Core.LeftBehindPairsRotation
@@ -32,6 +35,7 @@ public import CoreLean.WilsonLoop.Core.ThirdPairBaseSites
 public import CoreLean.WilsonLoop.Core.ThroughConditionsSmall
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
+public import CoreLean.WilsonLoop.Proof.LeftBehindKindsRadius
 
 /-!
 # Results on the links of the chain and on the third pair which wait for a later step
@@ -1062,6 +1066,17 @@ theorem chainAttachments : True := by
   have _ := @DomainSeq.bpt_cell_subset
   have _ := @IsLayerPairRep.lowerSecondMove_cell
   have _ := @RegularFamily.IsRegularAlong.norm_sub_le_of_third
+  -- Core cor:left-behind-pairs, the terms which read a pair only are defined and holomorphic.
+  have _ := @Density.IsDensity.hasHolomorphicFamilies
+  have _ := @TermAction.HasHolomorphicFamilies.isHolomorphicTermOn.{0}
+  -- Core cor:left-behind-pairs, the hypotheses on the third pairs hold together.
+  have _ := @isThirdRotation_one
+  have _ := @ConstructionChain.exists_isThirdReading_torus.{0, 0, 0}
+  -- Core cor:left-behind-pairs, the pieces of (K1), (K2) and (K4) from one structure each.
+  have _ := @Label.LeftBehindEntries.HasPieceReadings.pieces_leftBehindValues.{0, 0, 0}
+  have _ := @Label.LeftBehindEntries.HasActionReadings.pieces_wilsonTerm.{0, 0, 0}
+  -- Core cor:left-behind-pairs, the radii of the boundary fields are small.
+  have _ := @RunData.IsConstructionSetting.eventually_fieldRadius_le
   trivial
 
 end CoreLean.WilsonLoop

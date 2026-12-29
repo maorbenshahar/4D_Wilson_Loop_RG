@@ -261,9 +261,51 @@ theorem ConstructionChain.trivial_mem_chains (d : ConstructionChain A ℓ)
     exact mem_currentOrbit ..
 
 
-/-- On the whole torus with no treated components the domains, tests and
-frames of the plain example can all be realised (Core `def:plain-chain`).
-The condition on `W⁺` holds, for example, for a label without large fields. -/
+/-- **The chain on the whole torus with no treated components**: its domains and its tests can be
+realised (Core `def:plain-chain`).  The condition on `W⁺` holds, for example, for a label without
+large fields. -/
+def ConstructionChain.torus (A : ConstructionNumbers C G) (ℓ : Label C n)
+    (hW : ℓ.supportPlus = univ) (P : ROperationParams) (hn : P.depth < n) (hL : 28 ≤ C.L)
+    (st : StageNumbers C G) (hst : st.toBoundaryParams = A.boundary) : ConstructionChain A ℓ where
+  P := P
+  hL := hL
+  positive := Nat.sub_pos_of_lt hn
+  lower := Nat.sub_lt (Nat.zero_lt_of_lt hn) P.one_le_depth
+  stages := st
+  boundary_eq := hst
+  components := ∅
+  small := fun _ h ↦ (notMem_empty _ h).elim
+  regions := ⟨univ, univ, univ, univ⟩
+  pair := ⟨Cubes.isConn_univ, fun _ _ _ ↦ subset_univ _⟩
+  middle := ⟨⟨Cubes.isConn_univ, fun _ _ _ ↦ subset_univ _⟩,
+    ⟨Cubes.isConn_univ, fun _ _ _ ↦ subset_univ _⟩,
+    by rw [CubeGrid.unionSites_univ]; exact subset_univ _,
+    by rw [hW]; exact fun _ _ ↦ mem_union_left _ (mem_univ _)⟩
+  domains := by
+    simp only [CubeGrid.unionSites_univ]
+    exact ⟨⟨Or.inl ⟨CubeGrid.isUnion_univ, subset_univ _⟩, subset_univ _, subset_univ _⟩,
+      CubeGrid.isUnion_univ, CubeGrid.isUnion_univ, fun _ _ _ ↦ subset_univ _⟩
+  reading := univ
+  connected := Cubes.isConn_univ
+  grid := Or.inl CubeGrid.unionSites_univ.symm
+  rotation := fun _ ↦ 1
+  s := 0
+  V := 1
+  outer := fun _ ↦ 0
+  tests := fun _ h ↦ (notMem_empty _ h).elim
+
+/-- The chain on the whole torus has no site in a treated component. -/
+theorem ConstructionChain.disjoint_treatedRegion_torus (A : ConstructionNumbers C G)
+    (ℓ : Label C n) (hW : ℓ.supportPlus = univ) (P : ROperationParams) (hn : P.depth < n)
+    (hL : 28 ≤ C.L) (st : StageNumbers C G) (hst : st.toBoundaryParams = A.boundary)
+    (X : Finset (Site C.size)) :
+    Disjoint X (ℓ.treatedRegion (torus A ℓ hW P hn hL st hst).components) :=
+  disjoint_left.2 fun _ _ hy ↦ by
+    obtain ⟨_, h, _⟩ := mem_treatedRegion.1 hy
+    exact notMem_empty _ h
+
+/-- On the whole torus with no treated components the trivial pair is a third pair of the plain
+chain (Core `def:plain-chain`). -/
 theorem ConstructionNumbers.exists_trivial_mem_chains (A : ConstructionNumbers C G)
     (ho : A.K.IsMinimalOrbit A.boundary.hr A.boundary.hG)
     (hb : HasSupportMovedMinimiser A.K A.boundary.hr A.boundary.hG A.Kd)
@@ -271,40 +313,10 @@ theorem ConstructionNumbers.exists_trivial_mem_chains (A : ConstructionNumbers C
     (hn : P.depth < n) (hL : 28 ≤ C.L) (st : StageNumbers C G)
     (hst : st.toBoundaryParams = A.boundary) (X : Finset (Site C.size)) :
     ∃ Ω, (PairOn.trivial, 1) ∈ A.chains Ω n univ PairOn.trivial 1 0 X := by
-  have h : ℓ.IsConfigDomain ∅ univ :=
-    ⟨Cubes.isConn_univ, fun _ _ _ ↦ subset_univ _⟩
-  let d : ConstructionChain A ℓ := {
-    P := P
-    hL := hL
-    positive := Nat.sub_pos_of_lt hn
-    lower := Nat.sub_lt (Nat.zero_lt_of_lt hn) P.one_le_depth
-    stages := st
-    boundary_eq := hst
-    components := ∅
-    small := fun _ h ↦ (notMem_empty _ h).elim
-    regions := ⟨univ, univ, univ, univ⟩
-    pair := h
-    middle := ⟨h, h, by rw [CubeGrid.unionSites_univ]; exact subset_univ _,
-      by rw [hW]; exact fun _ _ ↦ mem_union_left _ (mem_univ _)⟩
-    domains := by
-      simp only [CubeGrid.unionSites_univ]
-      exact ⟨⟨Or.inl ⟨CubeGrid.isUnion_univ, subset_univ _⟩, subset_univ _, subset_univ _⟩,
-        CubeGrid.isUnion_univ, CubeGrid.isUnion_univ, fun _ _ _ ↦ subset_univ _⟩
-    reading := univ
-    connected := Cubes.isConn_univ
-    grid := Or.inl CubeGrid.unionSites_univ.symm
-    rotation := fun _ ↦ 1
-    s := 0
-    V := 1
-    outer := fun _ ↦ 0
-    tests := fun _ h ↦ (notMem_empty _ h).elim }
+  let d := ConstructionChain.torus A ℓ hW P hn hL st hst
   have he : (C.pi n ℓ.ord_le).unionSites d.regions.pair = univ := CubeGrid.unionSites_univ
   have hx : X ⊆ d.readSites := (subset_univ X).trans he.ge
-  have hd : Disjoint X (ℓ.treatedRegion d.components) := by
-    exact disjoint_left.2 fun _ _ hy ↦ by
-      obtain ⟨_, h, _⟩ := mem_treatedRegion.1 hy
-      exact notMem_empty _ h
-  exact ⟨_, he ▸ d.trivial_mem_chains ho hb hx hd⟩
+  exact ⟨_, he ▸ d.trivial_mem_chains ho hb hx (ConstructionChain.disjoint_treatedRegion_torus ..)⟩
 
 /-- A restriction preserves each frame reading. For the glued reading the
 smaller set must still meet the exceptional neighbourhood to use that same

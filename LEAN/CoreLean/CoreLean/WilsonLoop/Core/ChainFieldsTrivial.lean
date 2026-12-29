@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ChainFieldsNonempty
+public import CoreLean.WilsonLoop.Core.ChainPieceLocality
 public import CoreLean.WilsonLoop.Core.LabelDataTrivial
 
 /-!
@@ -21,9 +22,12 @@ data (`Label.AreSmallOld.IsBodyDefined`), and the frames are those of the pairs 
 
 ## Main statements
 
+* `Label.AreSmallOld.areRegionFrames_one`, `.isRegionDefined_one`, `.regionConfig_one`: on any four
+  domains the trivial frames are those of the chain at the trivial pair, its fields are defined, and
+  the third configuration is `1`.
 * `Label.AreSmallOld.areBodyFrames_one`, `Label.AreSmallOld.isBodyDefined_one`: the two conditions
-  at the trivial pair, for every trivial centre, all parameters which live on the cubes of the
-  body, and families with positive radii.
+  on the domains of a body, at the trivial pair, for every trivial centre, all parameters which live
+  on the cubes of the body, and families with positive radii.
 * `Label.AreSmallOld.exists_isTrivial`: trivial centres exist, in the setting of `thm:minimiser`
   and at the numbers of `prop:free-data`.
 * `Label.AreSmallOld.exists_isBodyDefined_areBodyFrames`: hence the hypotheses of the locality of
@@ -191,7 +195,7 @@ variable {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L} {�
   {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
   {X : Finset (C.pi n ℓ.ord_le).Idx}
   {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG} {κ : ℝ}
-  {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ} {t : ℓ.ChainParameters}
+  {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ} {𝒴 : ℓ.ChainRegions} {t : ℓ.ChainParameters}
 
 section Trivial
 
@@ -256,11 +260,6 @@ theorem firstFieldRows_one {eW : ℕ} (hw : eW ≤ C.eM) :
   rw [firstFieldRows, matchedBoxData_one H ha hs, Scales.complexAverages_one,
     RetainedGauge.principalConstraintField_self']
 
-/-- **The field `𝐇₃` vanishes at the trivial pair** (Core `eq:chain-fields`). -/
-theorem bodyFirstField_one : h𝒳.bodyFirstField hL 𝔫 R s X 𝒵 E (.ofPair 1 0) t = 0 := by
-  rw [bodyFirstField, firstField, PairFrame.pairConfig_ofPair, firstFieldRows_one H ha hs,
-    DomainSeq.paramCubeField_zero]
-
 omit ha hs in
 /-- The data of the centre of `c₃` are `1` (Core `def:chain-pair`(iii)). -/
 theorem firstLink_data_one : (h𝒳.firstLink 𝔫.toBoundaryParams hL 𝒵.chain).data = 1 := by
@@ -274,15 +273,6 @@ omit ha hs in
 theorem secondLink_data_one : (h𝒳.secondLink 𝔫.toBoundaryParams hL 𝒵.chain).data = 1 := by
   rw [secondLink, H.base, H.cutReference, H.field₃, chainCutData, Data.averages_one,
     Data.piecewise_self, Data.piecewise_self, DomainSeq.realLinkData_one]
-
-/-- **The configuration `c₃` is trivial at the trivial pair** (Core `def:chain-pair`(iii)). -/
-theorem bodyFirstConfig_one : h𝒳.bodyFirstConfig hL 𝔫 R s X 𝒵 E (.ofPair 1 0)
-    (fun _ ↦ .trivial C n P.toOperationParams G) t = 1 := by
-  have h : ComplexData.ofLayer n (1 : Config N (C.cellNum n)) = 1 := Pi.mulSingle_one _
-  rw [bodyFirstConfig, PairFrame.pairConfig_ofPair, pairArguments_one H ha hs,
-    bodyFirstField_one H ha hs, firstConfig, pairBoxData, Scales.complexAverages_one, h,
-    ComplexData.piecewise_self]
-  exact DomainSeq.linkMinimiser_one _ _ _ _ (firstLink_data_one H) H.field₃
 
 omit H ha hs [NeZero N] in
 /-- The data `𝖵^c` are trivial at trivial data (Core `def:chain-pair`(i)). -/
@@ -298,62 +288,81 @@ theorem secondFieldRows_one {eW : ℕ} (hw : eW ≤ 𝔫.toBoundaryParams.eMc) :
   rw [secondFieldRows, pairCutData_one, Scales.complexAverages_one,
     RetainedGauge.principalConstraintField_self', DomainSeq.cutRows_zero]
 
-/-- **The field `𝐇₂` vanishes at the trivial pair** (Core `eq:chain-fields`). -/
-theorem bodySecondField_one : h𝒳.bodySecondField hL 𝔫 R s X 𝒵 E (.ofPair 1 0)
-    (fun _ ↦ .trivial C n P.toOperationParams G) t (.trivial N C.size) = 0 := by
-  rw [bodySecondField, PairFrame.pairConfig_ofPair, pairArguments_one H ha hs, secondField]
+/-- The field `𝐇₃` vanishes at the trivial pair (Core `eq:chain-fields`), on any domains. -/
+theorem regionFirstField_one : h𝒳.regionFirstField hL 𝔫 R s 𝒵 E (.ofPair 1 0) 𝒴 t = 0 := by
+  rw [regionFirstField, firstField, PairFrame.pairConfig_ofPair, firstFieldRows_one H ha hs,
+    DomainSeq.paramCubeField_zero]
+
+/-- `c₃ = 1` at the trivial pair (Core `def:chain-pair`(iii)), on any domains. -/
+theorem regionFirstConfig_one : h𝒳.regionFirstConfig hL 𝔫 R s 𝒵 E (.ofPair 1 0)
+    (fun _ ↦ .trivial C n P.toOperationParams G) 𝒴 t = 1 := by
+  have h : ComplexData.ofLayer n (1 : Config N (C.cellNum n)) = 1 := Pi.mulSingle_one _
+  rw [regionFirstConfig, PairFrame.pairConfig_ofPair, pairArguments_one H ha hs,
+    regionFirstField_one H ha hs, firstConfig, pairBoxData, Scales.complexAverages_one, h,
+    ComplexData.piecewise_self]
+  exact DomainSeq.linkMinimiser_one _ _ _ _ (firstLink_data_one H) H.field₃
+
+/-- The field `𝐇₂` vanishes at the trivial pair (Core `eq:chain-fields`), on any domains. -/
+theorem regionSecondField_one : h𝒳.regionSecondField hL 𝔫 R s 𝒵 E (.ofPair 1 0)
+    (fun _ ↦ .trivial C n P.toOperationParams G) 𝒴 t (.trivial N C.size) = 0 := by
+  rw [regionSecondField, PairFrame.pairConfig_ofPair, pairArguments_one H ha hs, secondField]
   dsimp only [ChainFrames.trivial]
   rw [PairFrame.pairConfig_ofPair, secondFieldRows_one, DomainSeq.paramCubeField_zero]
 
-/-- **The configuration `c₂` is trivial at the trivial pair** (Core `def:chain-pair`(iv)). -/
-theorem bodySecondConfig_one : h𝒳.bodySecondConfig hL 𝔫 R s X 𝒵 E (.ofPair 1 0)
-    (fun _ ↦ .trivial C n P.toOperationParams G) t (.trivial N C.size) = 1 := by
-  have h₃ := bodyFirstConfig_one (R := R) (X := X) (E := E) (t := t) H ha hs
-  rw [bodyFirstConfig, PairFrame.pairConfig_ofPair, pairArguments_one H ha hs] at h₃
-  rw [bodySecondConfig, PairFrame.pairConfig_ofPair, pairArguments_one H ha hs,
-    bodySecondField_one H ha hs, secondConfig, pairCutData_one]
+/-- `c₂ = 1` at the trivial pair (Core `def:chain-pair`(iv)), on any domains. -/
+theorem regionSecondConfig_one : h𝒳.regionSecondConfig hL 𝔫 R s 𝒵 E (.ofPair 1 0)
+    (fun _ ↦ .trivial C n P.toOperationParams G) 𝒴 t (.trivial N C.size) = 1 := by
+  have h₃ := regionFirstConfig_one (R := R) (E := E) (𝒴 := 𝒴) (t := t) H ha hs
+  rw [regionFirstConfig, PairFrame.pairConfig_ofPair, pairArguments_one H ha hs] at h₃
+  rw [regionSecondConfig, PairFrame.pairConfig_ofPair, pairArguments_one H ha hs,
+    regionSecondField_one H ha hs, secondConfig, pairCutData_one]
   exact (congrArg _ h₃).trans (DomainSeq.linkMinimiser_one _ _ _ _ (secondLink_data_one H)
     H.field₂)
 
-/-- **The data of the label on the body are trivial at the trivial pair** (Core
-`def:chain-pair`(i)). -/
-theorem bodyLabelData_one : h𝒳.bodyLabelData hL 𝔫 R s X 𝒵 (.ofPair 1 0)
-    (fun _ ↦ .trivial C n P.toOperationParams G) = 1 := by
-  rw [bodyLabelData, PairFrame.pairConfig_ofPair, pairArguments_one H ha hs]
-  rw [ChainCentre.pairLabelData, Scales.complexAverages_one]
+omit [CompactSpace G.carrier] [NeZero N] H ha hs in
+private theorem glueOldFields_one (Y₁ : Finset (Site C.size)) :
+    ℓ.glueOldFields P.toOperationParams 𝒳 Y₁
+      (fun _ ↦ ComponentFields.trivial C n P.toOperationParams G) = 1 := by
+  funext i μ y
+  exact Function.piecewiseFamily_eq (fun _ _ ↦ rfl) fun _ ↦ rfl
+
+/-- The data of the label on `Y₁` are `1` at the trivial pair (Core `def:chain-pair`(i)). -/
+theorem regionLabelData_one : h𝒳.regionLabelData hL 𝔫 R s 𝒵 (.ofPair 1 0)
+    (fun _ ↦ .trivial C n P.toOperationParams G) 𝒴 = 1 := by
+  rw [regionLabelData, PairFrame.pairConfig_ofPair, pairArguments_one H ha hs,
+    ChainCentre.pairLabelData, Scales.complexAverages_one, BodyCentre.chainOn, glueOldFields_one]
   exact gluedLabelData_one _
 
-/-- **The trivial frames are those of the pairs of the chain at the trivial pair** (Core
-`def:chain-fields`). -/
-theorem areBodyFrames_one : h𝒳.AreBodyFrames hL 𝔫 R s X 𝒵 E (.ofPair 1 0)
-    (fun _ ↦ .trivial C n P.toOperationParams G) t (.trivial N C.size) where
+/-- The trivial frames are those of the pairs of the chain at the trivial pair (Core
+`def:chain-fields`), on any domains. -/
+theorem areRegionFrames_one : h𝒳.AreRegionFrames hL 𝔫 R s 𝒵 E (.ofPair 1 0)
+    (fun _ ↦ .trivial C n P.toOperationParams G) 𝒴 t (.trivial N C.size) where
   first_config := by
-    rw [bodyFirstConfig_one H ha hs]
+    rw [regionFirstConfig_one H ha hs]
     exact (PairFrame.pairConfig_ofPair _ _).symm ▸ EqOnBondsIn.refl _ _
   first_entry b _ := by
-    rw [bodyFirstConfig_one H ha hs, current_one]
+    rw [regionFirstConfig_one H ha hs, current_one]
     exact congrFun₂ (PairFrame.pairEntry_ofPair _ _ _) _ _
   second_config := by
-    rw [bodySecondConfig_one H ha hs]
+    rw [regionSecondConfig_one H ha hs]
     intro b _
     exact (congrFun₂ (PairFrame.pairConfig_ofPair _ _) _ _).trans (ite_self _).symm
   second_entry b _ := by
     have h : ℓ.cutPairConfig P.toOperationParams 𝒳 (1 : Config N C.size) 1 = 1 :=
       funext fun _ ↦ funext fun _ ↦ ite_self _
-    rw [bodySecondConfig_one H ha hs]
+    rw [regionSecondConfig_one H ha hs]
     refine (congrFun₂ (PairFrame.pairEntry_ofPair _ _ _) _ _).trans ?_
     simp only [cutPairEntry, ChainFrames.trivial, h, current_one, Pi.zero_apply, smul_zero,
       add_zero]
 
-/-- **The fields of the chain of the body are defined at the trivial pair, with small data** (Core
-`prop:parameter-field`(iii), (vii), at the three pairs), for every factor `a ≥ 0`, all parameters
-which live on the cubes of the body, and families with positive radii. -/
-theorem isBodyDefined_one {a : ℝ} (ha' : 0 ≤ a)
-    (ht : ℓ.IsChainParameters P.toOperationParams 𝒳 κ (ℓ.bodyCubes X 3) (ℓ.bodyCubes X 2)
-      (ℓ.bodyCubes X 1) t.s₃ t.s₂ t.s₁)
+/-- **The fields of the chain on any domains are defined at the trivial pair, with small data**
+(Core `prop:parameter-field`(iii), (vii), at the three pairs), for every factor `a ≥ 0`, all
+parameters which live on the cubes of the domains, and families with positive radii. -/
+theorem isRegionDefined_one {a : ℝ} (ha' : 0 ≤ a)
+    (ht : ℓ.IsChainParameters P.toOperationParams 𝒳 κ 𝒴.pair 𝒴.third 𝒴.second t.s₃ t.s₂ t.s₁)
     {L₀ : ℕ} {W : LocalisationWalkConstants L₀} {γ : ℝ} (hγ : 0 < γ) (hE : E.IsSupplied W γ) :
-    h𝒳.IsBodyDefined hL 𝔫 R s X 𝒵 E (.ofPair 1 0)
-      (fun _ ↦ .trivial C n P.toOperationParams G) t (.trivial N C.size) a where
+    h𝒳.IsRegionDefined hL 𝔫 R s 𝒵 E (.ofPair 1 0)
+      (fun _ ↦ .trivial C n P.toOperationParams G) 𝒴 t (.trivial N C.size) a where
   first := DomainSeq.isCubeFieldDefined_one _ _ ht.parameters₃ (radii_pos hγ hE.new).1
     (radii_pos hγ hE.new).2.1 (radii_pos hγ hE.new).2.2.1
   first_small := by
@@ -370,10 +379,94 @@ theorem isBodyDefined_one {a : ℝ} (ha' : 0 ≤ a)
     (radii_pos hγ hE.label).2.1 (radii_pos hγ hE.label).2.2.1
   third_small := by
     dsimp only [ChainFrames.trivial]
-    rw [bodyLabelData_one H ha hs, PairFrame.pairConfig_ofPair, PairFrame.pairEntry_ofPair,
+    rw [regionLabelData_one H ha hs, PairFrame.pairConfig_ofPair, PairFrame.pairEntry_ofPair,
       smoothPairSource, pairSource_one, thirdFieldRows, Scales.complexAverages_one,
       RetainedGauge.principalConstraintField_self', DomainSeq.cutRows_zero]
     exact DomainSeq.isSmallCubeSource_zero _ _ _ ha' (radii_pos hγ hE.label).2.2.2
+
+/-- The field `𝐇₁` vanishes at the trivial pair (Core `eq:chain-fields`), on any domains. -/
+theorem regionThirdField_one
+    (ht : ℓ.IsChainParameters P.toOperationParams 𝒳 κ 𝒴.pair 𝒴.third 𝒴.second t.s₃ t.s₂ t.s₁)
+    {L₀ : ℕ} {W : LocalisationWalkConstants L₀} {γ : ℝ} (hγ : 0 < γ) (hE : E.IsSupplied W γ) :
+    h𝒳.regionThirdField hL 𝔫 R s 𝒵 E (.ofPair 1 0)
+      (fun _ ↦ .trivial C n P.toOperationParams G) 𝒴 t (.trivial N C.size) = 0 := by
+  have h := (isRegionDefined_one (R := R) (𝒴 := 𝒴) H ha hs le_rfl ht hγ hE).third
+  rw [regionThirdField, thirdField, regionLabelData_one H ha hs]
+  dsimp only [ChainFrames.trivial] at h ⊢
+  rw [PairFrame.pairConfig_ofPair, PairFrame.pairEntry_ofPair, smoothPairSource, pairSource_one,
+    thirdFieldRows, Scales.complexAverages_one, RetainedGauge.principalConstraintField_self',
+    DomainSeq.cutRows_zero]
+  exact DomainSeq.paramCubeSourceField_zero h
+
+/-- **The third configuration of the chain on any domains is `1` at the trivial pair** (Core
+`def:chain-pair`(v)), if the data of the label in the components and the continuation of `c₁` at the
+centre are `1`. -/
+theorem regionConfig_one (hd : 𝒵.chain.labelData = fun _ ↦ 1) (hf : 𝒵.chain.field₁ = 1)
+    (ht : ℓ.IsChainParameters P.toOperationParams 𝒳 κ 𝒴.pair 𝒴.third 𝒴.second t.s₃ t.s₂ t.s₁)
+    {L₀ : ℕ} {W : LocalisationWalkConstants L₀} {γ : ℝ} (hγ : 0 < γ) (hE : E.IsSupplied W γ) :
+    h𝒳.regionConfig hL 𝔫 R s 𝒵 E (.ofPair 1 0)
+      (fun _ ↦ .trivial C n P.toOperationParams G) 𝒴 t (.trivial N C.size) = 1 := by
+  have h₂ := regionSecondConfig_one (R := R) (E := E) (𝒴 := 𝒴) (t := t) H ha hs
+  have hV := regionLabelData_one (R := R) (𝒴 := 𝒴) H ha hs
+  have hZ : (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams 𝒴.first
+      (𝒵.chainOn 𝒳 𝒴.first fun _ ↦ .trivial C n P.toOperationParams G)).data = 1 := by
+    simp only [thirdLink, ChainCentre.realLabelData, BodyCentre.chainOn, glueOldFields_one, hd,
+      H.base, H.field₂, Data.averages_one, gluedLabelData_one, DomainSeq.realLinkData_one]
+  rw [regionSecondConfig, PairFrame.pairConfig_ofPair, pairArguments_one H ha hs] at h₂
+  rw [regionLabelData, PairFrame.pairConfig_ofPair, pairArguments_one H ha hs] at hV
+  rw [regionConfig, regionThirdField_one H ha hs ht hγ hE, PairFrame.pairConfig_ofPair,
+    pairArguments_one H ha hs, thirdConfig]
+  refine (congrArg₂ (fun V W ↦ ℓ.toDomainSeq.linkMinimiser
+    (ℓ.labelSeqOn 𝔫.toBoundaryParams 𝒴.first) 𝔫.toBoundaryParams.hG
+      (𝒴.first ∩ (ℓ.supportPlus ∪ ℓ.treatedRegion 𝒳)) _ V 0 W) hV h₂).trans ?_
+  exact DomainSeq.linkMinimiser_one _ _ _ _ hZ hf
+
+/-- **The field `𝐇₃` vanishes at the trivial pair** (Core `eq:chain-fields`). -/
+theorem bodyFirstField_one : h𝒳.bodyFirstField hL 𝔫 R s X 𝒵 E (.ofPair 1 0) t = 0 :=
+  regionFirstField_one (𝒴 := ℓ.bodyRegions X) H ha hs
+
+/-- **The configuration `c₃` is trivial at the trivial pair** (Core `def:chain-pair`(iii)). -/
+theorem bodyFirstConfig_one : h𝒳.bodyFirstConfig hL 𝔫 R s X 𝒵 E (.ofPair 1 0)
+    (fun _ ↦ .trivial C n P.toOperationParams G) t = 1 :=
+  regionFirstConfig_one (𝒴 := ℓ.bodyRegions X) H ha hs
+
+/-- **The field `𝐇₂` vanishes at the trivial pair** (Core `eq:chain-fields`). -/
+theorem bodySecondField_one : h𝒳.bodySecondField hL 𝔫 R s X 𝒵 E (.ofPair 1 0)
+    (fun _ ↦ .trivial C n P.toOperationParams G) t (.trivial N C.size) = 0 :=
+  regionSecondField_one (𝒴 := ℓ.bodyRegions X) H ha hs
+
+/-- **The configuration `c₂` is trivial at the trivial pair** (Core `def:chain-pair`(iv)). -/
+theorem bodySecondConfig_one : h𝒳.bodySecondConfig hL 𝔫 R s X 𝒵 E (.ofPair 1 0)
+    (fun _ ↦ .trivial C n P.toOperationParams G) t (.trivial N C.size) = 1 :=
+  regionSecondConfig_one (𝒴 := ℓ.bodyRegions X) H ha hs
+
+/-- **The data of the label on the body are trivial at the trivial pair** (Core
+`def:chain-pair`(i)). -/
+theorem bodyLabelData_one : h𝒳.bodyLabelData hL 𝔫 R s X 𝒵 (.ofPair 1 0)
+    (fun _ ↦ .trivial C n P.toOperationParams G) = 1 := by
+  rw [bodyLabelData, PairFrame.pairConfig_ofPair, pairArguments_one H ha hs]
+  rw [ChainCentre.pairLabelData, Scales.complexAverages_one]
+  exact gluedLabelData_one _
+
+/-- **The trivial frames are those of the pairs of the chain at the trivial pair** (Core
+`def:chain-fields`). -/
+theorem areBodyFrames_one : h𝒳.AreBodyFrames hL 𝔫 R s X 𝒵 E (.ofPair 1 0)
+    (fun _ ↦ .trivial C n P.toOperationParams G) t (.trivial N C.size) :=
+  areRegionFrames_bodyRegions.1 (areRegionFrames_one H ha hs)
+
+/-- **The fields of the chain of the body are defined at the trivial pair, with small data** (Core
+`prop:parameter-field`(iii), (vii), at the three pairs), for every factor `a ≥ 0`, all parameters
+which live on the cubes of the body, and families with positive radii. -/
+theorem isBodyDefined_one {a : ℝ} (ha' : 0 ≤ a)
+    (ht : ℓ.IsChainParameters P.toOperationParams 𝒳 κ (ℓ.bodyCubes X 3) (ℓ.bodyCubes X 2)
+      (ℓ.bodyCubes X 1) t.s₃ t.s₂ t.s₁)
+    {L₀ : ℕ} {W : LocalisationWalkConstants L₀} {γ : ℝ} (hγ : 0 < γ) (hE : E.IsSupplied W γ) :
+    h𝒳.IsBodyDefined hL 𝔫 R s X 𝒵 E (.ofPair 1 0)
+      (fun _ ↦ .trivial C n P.toOperationParams G) t (.trivial N C.size) a := by
+  have h := isRegionDefined_one (R := R) (𝒴 := ℓ.bodyRegions X) H ha hs ha' ht hγ hE
+  refine ⟨h.first, h.first_small, h.second, h.second_small, h.third, ?_⟩
+  rw [bodyLabelData_one H ha hs]
+  exact regionLabelData_one (R := R) (𝒴 := ℓ.bodyRegions X) H ha hs ▸ h.third_small
 
 end Trivial
 

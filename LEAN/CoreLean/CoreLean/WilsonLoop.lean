@@ -1493,6 +1493,9 @@ public import CoreLean.WilsonLoop.Core.LayerValues
 public import CoreLean.WilsonLoop.Core.LayerWeightedData
 public import CoreLean.WilsonLoop.Core.LeftBehind
 public import CoreLean.WilsonLoop.Core.LeftBehindAssembly
+public import CoreLean.WilsonLoop.Core.LeftBehindKinds
+public import CoreLean.WilsonLoop.Core.LeftBehindKindsPieces
+public import CoreLean.WilsonLoop.Core.LeftBehindKindsTrivial
 public import CoreLean.WilsonLoop.Core.LeftBehindPairs
 public import CoreLean.WilsonLoop.Core.LeftBehindPairsPieces
 public import CoreLean.WilsonLoop.Core.LeftBehindPairsRotation
@@ -4248,6 +4251,7 @@ public import CoreLean.WilsonLoop.Proof.LatticeSymmetry
 public import CoreLean.WilsonLoop.Proof.LayerBaseRuns
 public import CoreLean.WilsonLoop.Proof.LayerRepresentativeRuns
 public import CoreLean.WilsonLoop.Proof.LeadingWordStopping
+public import CoreLean.WilsonLoop.Proof.LeftBehindKindsRadius
 public import CoreLean.WilsonLoop.Proof.LengthsAtStep
 public import CoreLean.WilsonLoop.Proof.LevelChainRun
 public import CoreLean.WilsonLoop.Proof.LevelThreshold
