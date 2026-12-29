@@ -597,6 +597,7 @@ public import CoreLean.WilsonLoop.Core.ChainSourceBoundsLocal
 public import CoreLean.WilsonLoop.Core.ChainSourceBoundsRatio
 public import CoreLean.WilsonLoop.Core.ChainSourceBoundsStage
 public import CoreLean.WilsonLoop.Core.ChainSourceFar
+public import CoreLean.WilsonLoop.Core.ChainSourceFinalForm
 public import CoreLean.WilsonLoop.Core.ChainSourceFrame
 public import CoreLean.WilsonLoop.Core.ChainSourceSum
 public import CoreLean.WilsonLoop.Core.ChainSourceSupport
