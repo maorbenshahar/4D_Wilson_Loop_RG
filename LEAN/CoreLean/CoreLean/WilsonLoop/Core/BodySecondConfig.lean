@@ -92,7 +92,8 @@ section Real
 variable [NeZero N] [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
   {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
   {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
-  {X : Finset (C.pi n ℓ.ord_le).Idx} {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
+  {Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx} {Z : ℓ.ChainCentre G}
+  {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
   {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
   {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
   {ν : FlowNumbers} {U : Config N C.size} {H₁ H₂ H₃ : Form1 N C.size}
@@ -101,25 +102,25 @@ variable [NeZero N] [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ} {ℓ : L
 
 /-- The setting of the first link. -/
 local notation "𝔖₃" =>
-  firstSetting h𝒳 (StageNumbers.toBoundaryParams 𝔫) hL (bodyDomain ℓ X 2)
+  firstSetting h𝒳 (StageNumbers.toBoundaryParams 𝔫) hL (CubeGrid.unionSites (C.pi n ℓ.ord_le) Y)
 
 /-- The setting of the second link. -/
 local notation "𝔖₂" =>
-  secondSetting h𝒳 (StageNumbers.toBoundaryParams 𝔫) hL (bodyDomain ℓ X 1)
+  secondSetting h𝒳 (StageNumbers.toBoundaryParams 𝔫) hL (CubeGrid.unionSites (C.pi n ℓ.ord_le) Y₂)
 
-/-- The restriction of the reference field to `𝖻_X^{∼3}`. -/
+/-- The restriction of the reference field to `Y₃^{∼1}`. -/
 local notation "U₃" =>
-  SupportField.restrict (LocalisedSetting.X 𝔖₃) (ChainCentre.base (BodyCentre.chain 𝒵))
+  SupportField.restrict (LocalisedSetting.X 𝔖₃) (ChainCentre.base Z)
 
-/-- The restriction of the reference field to `𝖻_X^{∼2}`. -/
+/-- The restriction of the reference field to `Y₂^{∼1}`. -/
 local notation "U₂" =>
-  SupportField.restrict (LocalisedSetting.X 𝔖₂) (ChainCentre.base (BodyCentre.chain 𝒵))
+  SupportField.restrict (LocalisedSetting.X 𝔖₂) (ChainCentre.base Z)
 
-/-- **The first configuration of the body at real data is a real minimiser** (Core,
-`prop:first-configuration` on `𝖻_X^{∼2}`): the theorem `IsFirstConfig.exists_gField` on the support
+/-- **The first configuration at real data is a real minimiser** (Core,
+`prop:first-configuration` on `Y₃`): the theorem `IsFirstConfig.exists_gField` on the support
 of the link. -/
 theorem IsFirstConfig.exists_isRealMinimiser {B : FlowBase N C.toScales}
-    (h : h𝒳.IsFirstConfig hL 𝔫 ν (ℓ.bodyCubes X 2) (𝒵.chainAt (f X)) ℓ.supportPlus Cfl Cl e B 𝔄
+    (h : h𝒳.IsFirstConfig hL 𝔫 ν Y Z ℓ.supportPlus Cfl Cl e B 𝔄
       (h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃) y k) (hν : ν.a₀v = 𝔫.cubeTest.a₀v)
     (hU : IsReferenceField 𝔖₃ 𝔫.cubeTest.hG t U₃)
     (hB : IsBaseRep 𝔖₃ 𝔫.cubeTest.hG βd τ₀ ((U₃).extend 1).toConfig B.form B.config)
@@ -128,22 +129,24 @@ theorem IsFirstConfig.exists_isRealMinimiser {B : FlowBase N C.toScales}
     (hW : ∀ b ∈ bondsIn (𝔖₃).X, B.config b.1 b.2 ∈ G.carrier)
     (hy : ∀ b ∈ bondsIn (𝔖₃).X, y b.1 b.2 ∈ G.lie) (hk : ∀ x ∈ (𝔖₃).Y, k x ∈ G.carrier) :
     ∃ F : GField G C.size,
-      (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)).IsRealMinimiser 𝔫.cubeTest.hG
-        (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) 𝔫.cubeTest.a₀v
-          (h𝒳.firstLink 𝔫.toBoundaryParams hL (𝒵.chainAt (f X)))
+      (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).IsRealMinimiser
+        𝔫.cubeTest.hG
+        ((C.pi n ℓ.ord_le).unionSites Y ∩ ℓ.chainNewSupport 𝒳) 𝔫.cubeTest.a₀v
+          (h𝒳.firstLink 𝔫.toBoundaryParams hL Z)
             (h𝒳.bodyFirstData hL 𝔫 R s 𝒵 f U H₁ H₂ H₃) F (t + 20 * (τ₀ + m)) := by
   obtain ⟨F, hF, hFp⟩ := h.exists_gField hU hB hm ht htN hτm hW hy hk
   exact ⟨F, hν ▸ h.isDefined, hF.mono inter_subset_left, fun i hi p hp ↦ hFp i hi p
     (plaquettesIn_mono (inter_subset_inter inter_subset_left (DomainSeq.localisedSeq_Ω_subset i))
       hp)⟩
 
-/-- **The second configuration of the body at real data is a real minimiser** (Core,
-`prop:second-configuration` on `𝖻_X^{∼1}`, `𝖻_X^{∼2}`; the proof of
+/-- **The second configuration at real data is a real minimiser** (Core,
+`prop:second-configuration` on `Y₂`, `Y₃`; the proof of
 `lem:component-hypotheses`(ii)): the theorem `IsSecondConfig.exists_gField` on the support of the
-link, which is `𝖻_X^{∼1} ∖ 𝒲₂`. -/
+link, which is `Y₂ ∖ 𝒲₂` if this set lies in `W⁺`. -/
 theorem IsSecondConfig.exists_isRealMinimiser {J : LinkArgument N C.toScales}
-    (h : h𝒳.IsSecondConfig hL 𝔫 ν (ℓ.bodyCubes X 2) (ℓ.bodyCubes X 1) (𝒵.chainAt (f X))
-      ℓ.supportPlus Cfl Cl e 𝔄 (h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃) J y k) (hX : X ∈ 𝒳)
+    (h : h𝒳.IsSecondConfig hL 𝔫 ν Y Y₂ Z
+      ℓ.supportPlus Cfl Cl e 𝔄 (h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃) J y k)
+    (hYp : (C.pi n ℓ.ord_le).unionSites Y₂ \ ℓ.chainNbhd P.toOperationParams 𝒳 2 ⊆ ℓ.supportPlus)
     (hν : ν.a₀v = 𝔫.cubeTest.a₀v) (hU : IsReferenceField 𝔖₂ 𝔫.cubeTest.hG t U₂)
     (hB : IsBaseRep 𝔖₂ 𝔫.cubeTest.hG βd τ₀ ((U₂).extend 1).toConfig J.form J.config)
     (hm : ∀ x ∈ (𝔖₂).Y, unitNorm ((U₂).extend 1).toConfig y ((𝔖₂).D.spacingAt x) x ≤ m)
@@ -151,12 +154,14 @@ theorem IsSecondConfig.exists_isRealMinimiser {J : LinkArgument N C.toScales}
     (hW : ∀ b ∈ bondsIn (𝔖₂).X, J.config b.1 b.2 ∈ G.carrier)
     (hy : ∀ b ∈ bondsIn (𝔖₂).X, y b.1 b.2 ∈ G.lie) (hk : ∀ x ∈ (𝔖₂).Y, k x ∈ G.carrier) :
     ∃ F : GField G C.size,
-      (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 1)).IsRealMinimiser 𝔫.cubeTest.hG
-        (ℓ.bodyDomain X 1 ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus))
-          𝔫.cubeTest.a₀v (h𝒳.secondLink 𝔫.toBoundaryParams hL (𝒵.chainAt (f X)))
-            (h𝒳.bodySecondData hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃) F (t + 20 * (τ₀ + m)) := by
-  have hsupp := inter_chainOuterRegion_inter_eq (P := P) (𝒳 := 𝒳)
-    (h𝒳.bodyDomain_sdiff_chainNbhd_subset hX (k := 1) (by norm_num))
+      (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).IsRealMinimiser
+        𝔫.cubeTest.hG
+        ((C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩
+            ℓ.supportPlus))
+          𝔫.cubeTest.a₀v (h𝒳.secondLink 𝔫.toBoundaryParams hL Z)
+            (h𝒳.pairSecondData hL 𝔫 R s 𝒵 f U H₁ H₂ H₃ ((C.pi n ℓ.ord_le).unionSites Y) Z) F
+              (t + 20 * (τ₀ + m)) := by
+  have hsupp := inter_chainOuterRegion_inter_eq (P := P) (𝒳 := 𝒳) hYp
   obtain ⟨F, hF, hFp⟩ := h.exists_gField hU hB hm ht htN hτm hW hy hk
   exact ⟨F, hν ▸ h.isDefined, hF.mono hsupp.subset, fun i hi p hp ↦ hFp i hi p
     (plaquettesIn_mono (inter_subset_inter hsupp.subset (DomainSeq.localisedSeq_Ω_subset i)) hp)⟩

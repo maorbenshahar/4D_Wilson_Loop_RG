@@ -18,7 +18,7 @@ near each other.  The pair need not be real.
   first two links.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.exists_isFramedMoveOn_secondConfig`: `c₂` at a pair and
   `c₂^r` as transforms of moves of `U`, and the plaquettes of `c₂^r`.
-* `CoreLean.WilsonLoop.Label.AreSmallOld.exists_isMoveOn_bodyData_of_isFramedMoveOn`: the data of
+* `CoreLean.WilsonLoop.Label.AreSmallOld.exists_isMoveOn_pairThirdData`: the data of
   the third link at a complex pair are a small move of those at the centre.
 
 ## Implementation notes
@@ -49,43 +49,45 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
 /-- **A real base for the first two links over the reference field** (Core, `def:chain-base`(iii),
 where the quantities on which `W₀` depends are real): `W₀ = e^{ia₀𝐒₀}U` is a base with the constant
-`τ₀` for the links on `𝖻_X^{∼2}` and `𝖻_X^{∼1}`, `𝐒₀` has its values in `𝔤`, and the transformations
+`τ₀` for the links on `Y₃` and `Y₂`, `𝐒₀` has its values in `𝔤`, and the transformations
 of `W₀` in the two settings have theirs in `G`.  The conditions of the first link are asked at some
 pair over `W₀`.  They hold for the base of a real pair, and for `W₀ = 1` at the trivial centre
 (`exists_isRealFirstArgument_one`, `isRealSecondBase_one`). -/
 structure IsCentreBase {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
     {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
     (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4))
-    (s : ℝ) (ν : FlowNumbers) (X : Finset (C.pi n ℓ.ord_le).Idx)
-    (𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG)
-    (f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G)
+    (s : ℝ) (ν : FlowNumbers) (Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx)
+    (z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G) (Z : ℓ.ChainCentre G)
     (Zr Zr₂ : MinimiserCentre G C.toScales) {r : ℝ} (hr : G.IsLogRadius r)
     (c₉ B₈ ρ B₆ C₃ t τ₀ ε : ℝ) (B : FlowBase N C.toScales)
     (g₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) : Prop where
   /-- The base of the first link. -/
-  exists_isFirstArgument : ∃ ϑ₁ 𝔄 A' A, h𝒳.IsFirstArgument hL 𝔫 R s ν (ℓ.bodyCubes X 2) 𝒵.box Zr
-    (𝒵.chainAt (f X)) hr c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₁ B 𝔄 A' A
+  exists_isFirstArgument : ∃ ϑ₁ 𝔄 A' A,
+    h𝒳.IsFirstArgument hL 𝔫 R s ν Y z Zr Z hr c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₁ B 𝔄 A' A
   /-- The base of the second link. -/
-  isRealSecondBase : h𝒳.IsRealSecondBase hL 𝔫 ν X Zr₂ (𝒵.chainAt (f X)) τ₀ B g₂
+  isRealSecondBase : h𝒳.IsRealSecondBaseOn hL 𝔫 ν ((C.pi n ℓ.ord_le).unionSites Y)
+    ((C.pi n ℓ.ord_le).unionSites Y₂) Zr₂ Z τ₀ B g₂
   /-- The form of the base is real. -/
-  form_mem : ∀ b ∈ bondsIn (ℓ.bodyDomain X 3), B.form b.1 b.2 ∈ G.lie
+  form_mem : ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y)),
+    B.form b.1 b.2 ∈ G.lie
   /-- The transformation of the base in the first link is real. -/
-  gauge_mem : ∀ x ∈ ℓ.bodyDomain X 2, B.gauge x ∈ G.carrier
+  gauge_mem : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y, B.gauge x ∈ G.carrier
 
 /-- **The second configurations at a pair and at the centre as moves of the reference field** (Core,
 the proof of `lem:third-exists`, with `prop:second-configuration`).  With the constants of
 `exists_secondMap_of_isSecondArgument` there are `ϑ₁, ϑ₄, c > 0` and `C₃, C₂₉ ≥ 1` with the
-following property.  Let the centres of the body satisfy the hypotheses of the two propositions on
-the reference field `U`.  Then there are the field `y₃` and the transformation `k₃` of the first
-configuration (`IsBodyFirstMap`), such that for a pair which satisfies the hypotheses of the two
-propositions at a number `ς` with `Mς ≤ ϑ₄`, and for a real base over `U` with a constant at most
-`ς` (`IsCentreBase`) whose transformation in the second link is on `𝖻_X ∖ X^{∼1}` within `ς` of that
-of the base of the pair,
+following property.  Let `Y₃` and `Y₂` be domains of the chain with `Y₂ ∖ 𝒲₂ ⊆ W⁺`, and `T` a union
+of cells of `T^{(n)}` with `T^{∼1} ⊆ Y₂` which does not meet the sets `X^{∼-2}`.  Let a centre of
+the chain satisfy the hypotheses of the two propositions on the reference field `U`.  Then there are
+the field `y₃` and the transformation `k₃` of the first configuration (`IsFirstMap`), such that for
+a pair which satisfies the hypotheses of the two propositions at a number `ς` with `Mς ≤ ϑ₄`, and
+for a real base over `U` with a constant at most `ς` (`IsCentreBase`) whose transformation in the
+second link is on `T` within `ς` of that of the base of the pair,
 
 * the fields `c₃^r`, `c₂^r` of the centre are the first two configurations at `U` and vanishing
   forms, with plaquettes at most `C₂₉Mς`;
-* on `𝖻_X ∖ X^{∼1}` the second configuration at the pair and `c₂^r` are both of the form
-  `(e^{ia₀F}U)^k`, with `F` in `𝔤^c`, `a_n‖F‖ ≤ C₂₉Mς`, and `k` within `C₂₉Mς` of one function with
+* on `T` the second configuration at the pair and `c₂^r` are both of the form
+  `(e^{ia₀F}U)^k`, with `F` in `𝔤^c`, `a_i‖F‖ ≤ C₂₉Mς`, and `k` within `C₂₉Mς` of one function with
   values in `G`. -/
 theorem exists_isFramedMoveOn_secondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
     (hL₀ : 0 < L) :
@@ -103,52 +105,58 @@ theorem exists_isFramedMoveOn_secondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG 
         𝔫.𝔱 = TransportRule.ofRetained C.toScales hr hG 𝔱 →
         ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
           {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
-          {hL : 28 ≤ C.L} {X : Finset (C.pi n ℓ.ord_le).Idx}, X ∈ 𝒳 →
+          {hL : 28 ≤ C.L} {Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx}, 1 ≤ P.oldOrder n →
+        P.oldOrder n < n → ℓ.AreConfigDomains 𝒳 ℓ.supportPlus Y₂ Y →
+        (C.pi n ℓ.ord_le).unionSites Y₂ \ ℓ.chainNbhd P.toOperationParams 𝒳 2 ⊆ ℓ.supportPlus →
+        ∀ {T : Finset (Site C.size)}, (C.cells n ℓ.ord_le).IsUnion T →
+        (C.pi n ℓ.ord_le).enlargeSites 1 T ⊆ (C.pi n ℓ.ord_le).unionSites Y₂ →
+        (∀ x ∈ T, ∀ X ∈ 𝒳, x ∉ ℓ.componentInterior X 2) →
         ∀ {ε : ℝ}, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ c → (C.M : ℝ) ^ 5 * C.R n * ε ≤ c →
         C₂₄ * (C.M : ℝ) ^ 7 * ε ≤ c₁₄ →
         ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {t tΛ : ℝ}
           {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
           {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
-          {Zr Zr₂ : MinimiserCentre G C.toScales}, t ≤ ϑ₁ → 0 ≤ tΛ →
-        h𝒳.IsFirstCentre hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν (ℓ.bodyCubes X 2) 𝒵.box Zr
-          (𝒵.chainAt (f X)) t →
-        h𝒳.IsSecondCentre hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν (ℓ.bodyCubes X 1) 𝒵.box Zr₂
-          (𝒵.chainAt (f X)) t tΛ →
-        (𝒵.chainAt (f X)).HasSmallNumbers Zr ν.a₀v a →
+          {Z : ℓ.ChainCentre G} {Zr Zr₂ : MinimiserCentre G C.toScales}, t ≤ ϑ₁ → 0 ≤ tΛ →
+        h𝒳.IsFirstCentre hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y 𝒵.box Zr
+          Z t →
+        h𝒳.IsSecondCentre hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y₂ 𝒵.box Zr₂
+          Z t tΛ →
+        Z.HasSmallNumbers Zr ν.a₀v a →
         ∃ (y₃ : FlowBase N C.toScales → Form1 N C.size → Form1 N C.size → Form1 N C.size)
           (k₃ : FlowBase N C.toScales → Form1 N C.size → Form1 N C.size → Site C.size →
             (Matrix (Fin N) (Fin N) ℂ)ˣ),
-          h𝒳.IsBodyFirstMap hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν X 𝒵 f Zr hr c₉ B₈ C₂₄
+          h𝒳.IsFirstMap hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y Y₂ Z 𝒵 f Zr hr c₉ B₈ C₂₄
             (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ C₂₉ t ε ϑ₁ y₃ k₃ ∧
           ∀ {τ₀ ς : ℝ} {B : FlowBase N C.toScales}
             {g₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {𝔄 A' : Form1 N C.size}
             {U : Config N C.size} {H₁ H₂ H₃ : Form1 N C.size},
-          h𝒳.IsFirstArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν (ℓ.bodyCubes X 2) 𝒵.box Zr
-            (𝒵.chainAt (f X)) hr c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ t τ₀ ε ϑ₁ B 𝔄 A'
+          h𝒳.IsFirstArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y 𝒵.box Zr
+            Z hr c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ t τ₀ ε ϑ₁ B 𝔄 A'
               (h𝒳.pairArguments hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵 U f H₁ H₂ H₃) →
-          h𝒳.IsSecondArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν (ℓ.bodyCubes X 2)
-            (ℓ.bodyCubes X 1) 𝒵.box Zr₂ (𝒵.chainAt (f X)) t τ₀ tΛ (C₂₄ * (C.M : ℝ) ^ 7 * ε)
+          h𝒳.IsSecondArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y
+            Y₂ 𝒵.box Zr₂ Z t τ₀ tΛ (C₂₄ * (C.M : ℝ) ^ 7 * ε)
               (32000 * B₈ * (C.M : ℝ) ^ 7 * ε) ς B g₂ 𝔄
                 (h𝒳.pairArguments hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵 U f H₁ H₂ H₃) (k₃ B 𝔄 H₃) →
           ∀ {τ₁ : ℝ} {B₁ : FlowBase N C.toScales}
             {g₁ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ},
-          h𝒳.IsCentreBase hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν X 𝒵 f Zr Zr₂ hr c₉ B₈
+          h𝒳.IsCentreBase hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y Y₂ 𝒵.box Z Zr Zr₂ hr c₉ B₈
             (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ t τ₁ ε B₁ g₁ → τ₁ ≤ ς →
-          (∀ x ∈ ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1, AnchorBound (g₂ x * (g₁ x)⁻¹) ς) →
+          (∀ x ∈ T, AnchorBound (g₂ x * (g₁ x)⁻¹) ς) →
           C.M * ς ≤ ϑ₄ →
           0 ≤ ς ∧
-          h𝒳.AreBodyConfigsReal hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 f 𝒵.chain.base.toConfig 0 0 0
-            𝒵.chain.field₃ 𝒵.chain.field₂ (C₂₉ * (C.M * ς)) ∧
+          h𝒳.AreConfigsReal hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵 f Z.base.toConfig 0 0 0
+            ((C.pi n ℓ.ord_le).unionSites Y) ((C.pi n ℓ.ord_le).unionSites Y₂) Z Z.field₃ Z.field₂
+                (C₂₉ * (C.M * ς)) ∧
           ∃ κ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ,
-            (∀ x ∈ ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1, κ x ∈ G.carrier) ∧
-            C.IsFramedMoveOn G n (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1) 𝒵.chain.base κ
+            (∀ x ∈ T, κ x ∈ G.carrier) ∧
+            ℓ.toDomainSeq.IsFramedMoveOn G T Z.base κ
               (C₂₉ * (C.M * ς)) (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus
-                (ℓ.bodyDomain X 1) (ℓ.bodyDomain X 2) (𝒵.chainAt (f X))
+                ((C.pi n ℓ.ord_le).unionSites Y₂) ((C.pi n ℓ.ord_le).unionSites Y) Z
                   (h𝒳.pairArguments hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵 U f H₁ H₂ H₃)) ∧
-            C.IsFramedMoveOn G n (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1) 𝒵.chain.base κ
-              (C₂₉ * (C.M * ς)) 𝒵.chain.field₂.toConfig := by
+            ℓ.toDomainSeq.IsFramedMoveOn G T Z.base κ
+              (C₂₉ * (C.M * ς)) Z.field₂.toConfig := by
   obtain ⟨a₁, ha₁, Hconf⟩ := exists_secondMap_of_isSecondArgument (G := G) hr hG hL₀
-  obtain ⟨c₀, hc₀, Heq⟩ := AreBodyConfigsReal.exists_base_eq (G := G) hr hG hL₀
+  obtain ⟨c₀, hc₀, Heq⟩ := AreConfigsReal.exists_base_eq (G := G) hr hG hL₀
   obtain ⟨c₁, hc₁, Harg⟩ := exists_isArgument_base (G := G) hr hG hL₀
   refine ⟨min a₁ c₀, by positivity, ?_⟩
   intro K eMc ν Kd c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑl Cl Cfl cg Cβ hK hMc hν₀ hν₁ hδ hBd hβ₀ hβ₁ hc hc₁₀
@@ -165,16 +173,18 @@ theorem exists_isFramedMoveOn_secondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG 
   refine ⟨min ϑ₁ (min c₀ c₁), by positivity, min (min (ϑ₁ / 3) (ϑ₄ / 3))
     (min (min c₀ K.a₁v / Λ) (c₀ / (K.B₃ * Λ))), by positivity, c, hc', C₃, hC₃, 3 * C₂₉,
     by linarith, ?_⟩
-  intro C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL X hX ε hε h16 h5 h14 R t tΛ 𝒵 f Zr Zr₂ ht htΛ hZ hZ₂ hsm
+  intro C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL Y Y₂ h1 hhn hD hYp T hT hT₁ hTX ε hε h16 h5 h14 R
+    t tΛ 𝒵 f Z Zr Zr₂ ht htΛ hZ hZ₂ hsm
   obtain ⟨htϑ, htc₀, htc₁⟩ : t ≤ ϑ₁ ∧ t ≤ c₀ ∧ t ≤ c₁ := by simpa only [le_min_iff] using ht
-  have hne := (h𝒳.areConfigDomains_bodyCubes hX).first.isConn.nonempty
-  have hne₂ := (h𝒳.areConfigDomains_bodyCubes hX).second.isConn.nonempty
+  have hne := hD.first.isConn.nonempty
+  have hne₂ := hD.second.isConn.nonempty
   have ht₀ := hZ.nonneg hne
   have he₁ : 0 ≤ C₂₄ * (C.M : ℝ) ^ 7 * ε := by positivity
   have he₂ : 0 ≤ 32000 * B₈ * (C.M : ℝ) ^ 7 * ε := by positivity
-  obtain ⟨y₃, k₃, h₀, hmap, hh₀, Hconf⟩ := Hconf h𝔫 hM₂ h𝔱 hX hε h16 h5 h14 htϑ htΛ hZ hZ₂
+  obtain ⟨y₃, k₃, h₀, hmap, hh₀, Hconf⟩ := Hconf h𝔫 hM₂ h𝔱 h1 hhn hD hYp hε h16 h5 h14 htϑ htΛ hZ
+      hZ₂
     (hsm.mono (min_le_left _ _))
-  refine ⟨y₃, k₃, hmap.mono hX (zero_le_one.trans hB₈) hε.le hC₂₉₀.le le_rfl (by linarith)
+  refine ⟨y₃, k₃, hmap.mono hne (zero_le_one.trans hB₈) hε.le hC₂₉₀.le le_rfl (by linarith)
     (min_le_left _ _), ?_⟩
   intro τ₀ ς B g₂ 𝔄 A' U H₁ H₂ H₃ hA₁ hA₂ τ₁ B₁ g₁
     ⟨⟨ϑ', 𝔄', A₁', A₁, hA₀⟩, hB₂, hS, hg⟩ hτ₁ hg₁ hς
@@ -193,107 +203,137 @@ theorem exists_isFramedMoveOn_secondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG 
         C₂₄ * (C.M : ℝ) ^ 7 * ε + 32000 * B₈ * (C.M : ℝ) ^ 7 * ε := by ring
     linarith
   -- the pair of the reference field
-  obtain ⟨hA₁', hA₂', hreal⟩ := Harg hK hMc hδ hB₈ hC₂₄ h𝔫 hX hε.le htc₁ hZ hA₀ hB₂ hS hg htΛ
+  obtain ⟨hA₁', hA₂', hreal⟩ := Harg hK hMc hδ hB₈ hC₂₄ h𝔫 h1 hhn hD hε.le htc₁ hZ hA₀ hB₂ hS hg htΛ
     hsum (ϑ₂ := ϑ₁) (by linarith)
-  have hT : ∀ x ∈ ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1, g₁ x ∈ G.carrier := fun x hx ↦
-    hB₂.gauge_mem x (h𝒳.bodyDomain_sdiff_componentNbhd_subset_sdiff_chainNbhd hX hx)
+  have hTg : ∀ x ∈ T, g₁ x ∈ G.carrier := fun x hx ↦ hB₂.gauge_mem x
+    (mem_sdiff.2 ⟨((C.pi n ℓ.ord_le).subset_enlargeSites 1 T).trans hT₁ hx,
+      h𝒳.notMem_chainNbhd_of_forall_notMem (hTX x hx) (by norm_num)⟩)
   have hMα : C₂₉ * (C.M * (3 * ς)) = 3 * C₂₉ * (C.M * ς) := by ring
   obtain ⟨hbase, hrealc⟩ := Hconf hA₁' (hA₂' _) (by linarith)
   obtain ⟨-, F₃, F₂, hF⟩ := hrealc hreal
   have hMΛ : 2 * ((L : ℝ) ^ 2 * (C₂₉ * (C.M * (3 * ς)))) = C.M * ς * Λ := by rw [hΛ]; ring
-  obtain ⟨hconf, hc₂⟩ := Heq hK hMc hν₀ hν₁ hBd h𝔫 hX htc₀ hZ hZ₂
+  obtain ⟨hconf, hc₂⟩ := Heq hK hMc hν₀ hν₁ hBd h𝔫 hD hYp htc₀ hZ hZ₂
     (hsm.toHasSmallPolydisc.mono (min_le_right _ _)) hF (by positivity) (hMΛ ▸ hςa)
       (by rw [hMΛ]; linarith)
-  have hbase := hbase fun x hx ↦ ⟨hT x hx, by
+  have hbase := hbase hT hT₁ hTX fun x hx ↦ ⟨hTg x hx, by
     rw [mul_inv_cancel]
     exact anchorBound_one (by positivity)⟩
   rw [hc₂, hMα] at hbase
   rw [hMα] at hconf
   refine ⟨hς₀, hconf, fun x ↦ h₀ x * (g₁ x)⁻¹,
-    fun x hx ↦ G.carrier.mul_mem (hh₀ x) (G.carrier.inv_mem (hT x hx)), ?_, hbase⟩
-  exact ((Hconf (hA₁.mono le_rfl (min_le_left _ _)) hA₂ (by linarith)).1
-    fun x hx ↦ ⟨hT x hx, hg₁ x hx⟩).mono (by nlinarith)
+    fun x hx ↦ G.carrier.mul_mem (hh₀ x) (G.carrier.inv_mem (hTg x hx)), ?_, hbase⟩
+  exact ((Hconf (hA₁.mono le_rfl (min_le_left _ _)) hA₂ (by linarith)).1 hT hT₁ hTX
+    fun x hx ↦ ⟨hTg x hx, hg₁ x hx⟩).mono subset_rfl (by
+      have := mul_nonneg hC₂₉₀.le hMς₀
+      linarith)
+
+/-- **The plaquettes of the reference field** (Core, `prop:first-configuration`): under the
+hypotheses of the first link on `Y` they are at most `t(a₀/a_j)²` in the part in `Ω_j` of any set
+in `Y^{∼1}`, also for the sequence of the label. -/
+theorem IsFirstCentre.plaqDevLE_base {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
+    {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
+    {s t : ℝ} {ν : FlowNumbers} {Y : Finset (C.pi n ℓ.ord_le).Idx}
+    {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G} {Zr : MinimiserCentre G C.toScales}
+    {Z : ℓ.ChainCentre G} (h : h𝒳.IsFirstCentre hL 𝔫 R s ν Y z Zr Z t) (ht : 0 ≤ t)
+    {T : Finset (Site C.size)}
+    (hT : T ⊆ (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y)) :
+    ℓ.toDomainSeq.PlaqDevLE T t Z.base :=
+  (DomainSeq.HasSmallPlaquettesOn.of_restrict_mem_regularFields ht
+    h.isReferenceField.mem_regularFields).plaqDevLE.mono
+      (fun j ↦ (h𝒳.Ω_subset_chainOldΩ j).trans (chainOldΩ_subset_chainNewΩ j)) hT le_rfl
+
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- **The plaquettes of the second configuration in the units of the label** (Core, the proof of
+`lem:third-exists`): on a set `T` off the sets `X^{∼-2}`, with `T^{∼1} ⊆ Y₂`, the bound for the
+sequence of the second link on `Y₂` is one for the sequence of the label. -/
+theorem plaqDevLE_of_outerSeqOn {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
+    {hL : 28 ≤ C.L} {𝔟 : BoundaryParams C G} {Y₂ T : Finset (Site C.size)} {α : ℝ}
+    {F : GField G C.size} (h : (h𝒳.outerSeqOn 𝔟 hL Y₂).PlaqDevLE
+      (Y₂ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus)) α F)
+    (hY₂ : Y₂ \ ℓ.chainNbhd P.toOperationParams 𝒳 2 ⊆ ℓ.supportPlus)
+    (hT : (C.pi n ℓ.ord_le).enlargeSites 1 T ⊆ Y₂)
+    (hTX : ∀ x ∈ T, ∀ X ∈ 𝒳, x ∉ ℓ.componentInterior X 2) : ℓ.toDomainSeq.PlaqDevLE T α F :=
+  fun j hj p hp ↦ h j hj p (plaquettesIn_mono (fun x hx ↦ by
+    obtain ⟨hxT, hxΩ⟩ := mem_inter.1 hx
+    have hxY := hT ((C.pi n ℓ.ord_le).subset_enlargeSites 1 T hxT)
+    have hx₂ := h𝒳.notMem_chainNbhd_of_forall_notMem (hTX x hxT) (q := 2) (by norm_num)
+    exact mem_inter.2 ⟨mem_inter.2 ⟨hxY, mem_inter.2
+      ⟨mem_compl.2 hx₂, hY₂ (mem_sdiff.2 ⟨hxY, hx₂⟩)⟩⟩,
+      (h𝒳.mem_outerSeqOn_Ω_iff_labelSeqOn_of_forall_notMem hL 𝔟 (hTX x hxT) j).2
+        ((mem_labelSeqOn_Ω_iff_of_enlargeSites_subset hL 𝔟 hT hxT j).2 hxΩ)⟩) hp)
 
 /-- **The data of the third link at a complex pair are a small move of their centre** (Core,
-`lem:third-exists`, the proof, "The function `B̂_1`": `‖B̂_1‖_∞ ≤ Kϑ₇`).  For every `η > 0` there is
-`δ > 0`, depending on `G`, `r`, `L` and `η`, with the following property.  Let
+`lem:third-exists`, the proof, "The function `B̂_1`": `‖B̂_1‖_∞ ≤ Kϑ₇`), on a domain `Y₁` which is a
+union of cells of `T^{(n)}` and contains the treated components it meets.  For every `η > 0` there
+is `δ > 0`, depending on `G`, `r`, `L` and `η`, with the following property.  Let
 
 * the reference field `U` and the second configuration `c₂^r` of the centre have plaquettes at most
-  `δ(a₀/a_n)²` on `𝖻_X ∖ X^{∼1}`;
+  `δ(a₀/a_i)²` on the part in `Ω_i` of the boundary layer of `Y₁` (`Label.boundaryLayer`);
 * `c₂^r` and the second configuration at the pair be there of the form `(e^{ia₀F}U)^k`, with `F` in
-  `𝔤^c`, `a_n‖F‖ ≤ δ` and `k` within `δ` of one function with values in `G`;
-* `𝐇₁` have there its values in `𝔤^c` and `a_n‖𝐇₁‖ ≤ δ`;
-* the data of the component at the pair and the averages of the pair be within `δ` of those at the
-  centre.
+  `𝔤^c`, `a_i‖F‖ ≤ δ` and `k` within `δ` of one function with values in `G`;
+* `𝐇₁` have there its values in `𝔤^c` and `a_i‖𝐇₁‖ ≤ δ`;
+* the data at the pair of every component in `Y₁`, and the averages of the pair, be within `δ` of
+  those at the centre.
 
 Then the data of the third link at the pair are `e^{iB}` times those of the centre, with `B` in
-`𝔤^c` and `‖B‖ ≤ η`.  At a real pair this is `exists_isMoveOn_bodyData`, whose hypothesis on the
-second configuration is one on its plaquettes only. -/
-theorem exists_isMoveOn_bodyData_of_isFramedMoveOn {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
-    (L : ℕ) :
+`𝔤^c` and `‖B‖ ≤ η`.  At a real pair and on the body this is `exists_isMoveOn_bodyData`, whose
+hypothesis on the second configuration is one on its plaquettes only. -/
+theorem exists_isMoveOn_pairThirdData {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∀ {η : ℝ}, 0 < η → ∃ δ > (0 : ℝ),
     ∀ {C : CubeSystem}, C.L = L → ∀ {𝔫 : StageNumbers C G}, 𝔫.toBoundaryParams.r = r →
       ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
         {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
-        {hL : 28 ≤ C.L} {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳}
-        {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
-        {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
+        {hL : 28 ≤ C.L} {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
+        {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG} {Z : ℓ.ChainCentre G}
         {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
-        {U : Config N C.size} {H₁ H₂ H₃ : Form1 N C.size}
+        {U : Config N C.size} {H₁ H₂ H₃ : Form1 N C.size} {Y₁ Y₂ Y₃ : Finset (Site C.size)}
         {κ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ},
-      (∀ p ∈ plaquettesIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1),
-        (plaqDev 𝒵.chain.base p : ℝ) ≤ δ * (C.spacing 0 / C.spacing n) ^ 2) →
-      (∀ p ∈ plaquettesIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1),
-        (plaqDev 𝒵.chain.field₂ p : ℝ) ≤ δ * (C.spacing 0 / C.spacing n) ^ 2) →
-      (∀ x ∈ ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1, κ x ∈ G.carrier) →
-      C.IsFramedMoveOn G n (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1) 𝒵.chain.base κ δ
-        (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus (ℓ.bodyDomain X 1)
-          (ℓ.bodyDomain X 2) (𝒵.chainAt (f X)) (h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃)) →
-      C.IsFramedMoveOn G n (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1) 𝒵.chain.base κ δ
-        𝒵.chain.field₂.toConfig →
-      (∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1),
-        H₁ b.1 b.2 ∈ G.lieC ∧ C.spacing n * ‖H₁ b.1 b.2‖ ≤ δ) →
-      (∀ i (hi : i ≤ C.k), G.IsMoveOn (((h𝒳 X hX).stageLocalSeq hL 𝔫 0).layerBonds i hi)
-        ((𝒵.chain.labelData X).toComplex i) δ
-          ((h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃).labelData X i)) →
+      (C.cells n ℓ.ord_le).IsUnion Y₁ →
+      (∀ X ∈ 𝒳, ((C.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty →
+        (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁) →
+      ℓ.toDomainSeq.PlaqDevLE (ℓ.boundaryLayer 𝔫.toBoundaryParams Y₁) δ Z.base →
+      ℓ.toDomainSeq.PlaqDevLE (ℓ.boundaryLayer 𝔫.toBoundaryParams Y₁) δ Z.field₂ →
+      (∀ x ∈ ℓ.boundaryLayer 𝔫.toBoundaryParams Y₁, κ x ∈ G.carrier) →
+      ℓ.toDomainSeq.IsFramedMoveOn G (ℓ.boundaryLayer 𝔫.toBoundaryParams Y₁) Z.base κ δ
+        (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z
+          (h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃)) →
+      ℓ.toDomainSeq.IsFramedMoveOn G (ℓ.boundaryLayer 𝔫.toBoundaryParams Y₁) Z.base κ δ
+        Z.field₂.toConfig →
+      (∀ b ∈ bondsIn (ℓ.boundaryLayer 𝔫.toBoundaryParams Y₁),
+        H₁ b.1 b.2 ∈ G.lieC ∧ ℓ.toDomainSeq.spacingAt b.2 * ‖H₁ b.1 b.2‖ ≤ δ) →
+      (∀ X (hX : X ∈ 𝒳), (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁ → ∀ i (hi : i ≤ C.k),
+        G.IsMoveOn (((h𝒳 X hX).stageLocalSeq hL 𝔫 0).layerBonds i hi)
+          ((Z.labelData X).toComplex i) δ
+            ((h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃).labelData X i)) →
       (∀ i (hi : i ≤ C.k), G.IsMoveOn ((h𝒳.chainNewSeq hL).layerBonds i hi ∩
-        C.bondsWithin i hi (ℓ.bodyDomain X 0)) ((Data.averages 𝔫.cubeTest.hr
-          𝒵.chain.base).toComplex i) δ (C.complexAverages U i)) →
+        C.bondsWithin i hi Y₁) ((Data.averages 𝔫.cubeTest.hr Z.base).toComplex i) δ
+          (C.complexAverages U i)) →
       ∀ i (hi : i ≤ C.k), G.IsMoveOn
-        ((ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).layerBonds i hi ∩
-          C.bondsWithin i hi (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳))
-        ((bodyCentre 𝒳 𝔫 X 𝒵 f).data.toComplex i) η (h𝒳.bodyData hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃ i) := by
-  obtain ⟨c, hc, K, hK, Hav⟩ :=
-    DomainSeq.exists_complexAverage_gaugedMove_eq_of_isFramedMoveOn hr hG L
+        ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩
+          C.bondsWithin i hi (Y₁ ∩ ℓ.chainNewSupport 𝒳))
+        ((ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z).data.toComplex i) η
+          (h𝒳.pairThirdData hL 𝔫 R s 𝒵 f U H₁ H₂ H₃ Y₁ Y₂ Y₃ Z i) := by
   intro η hη
-  refine ⟨min c (η / K), by positivity, ?_⟩
-  intro C hCL 𝔫 hrr n ℓ P 𝒳 h𝒳 hL X hX R s 𝒵 f U H₁ H₂ H₃ κ hpU hp₂ hκ hc₂ hc₂' hH hlab havg i hi b
-    hb
-  subst hCL hrr
-  have hδ : 0 ≤ min c (η / K) := by positivity
-  have hδc := min_le_left c (η / K)
-  have hδη := (le_div_iff₀' (one_pos.trans_le hK)).1 (min_le_right c (η / K))
-  have hle : min c (η / K) ≤ η := (le_mul_of_one_le_left hδ hK).trans hδη
-  obtain ⟨hb, hbW⟩ := mem_inter.1 hb
-  have hbY := Scales.bondsWithin_mono inter_subset_left hbW
-  by_cases hbℓ : b ∈ ℓ.toDomainSeq.layerBonds i hi
-  · exact (isMoveOn_bodyData_of_mem_layerBonds hX hδ hlab havg i hi).mono subset_rfl hle b
-      (mem_inter.2 ⟨hbℓ, hbY⟩)
-  have hin : i ≤ n := DomainSeq.le_of_mem_layerBonds
-    (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hb
-  have hP {F : GField G C.size} (h : ∀ p ∈ plaquettesIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1),
-      (plaqDev F p : ℝ) ≤ min c (η / K) * (C.spacing 0 / C.spacing n) ^ 2) (p)
-      (hp : p ∈ plaquettesIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1)) :
-      (plaqDev F p : ℝ) ≤ c * (C.spacing 0 / C.spacing n) ^ 2 :=
-    (h p hp).trans (mul_le_mul_of_nonneg_right hδc (sq_nonneg _))
-  obtain ⟨B, hB, hBn, he⟩ := Hav rfl C.two_le_mT (D := ℓ.toDomainSeq) ℓ.ord_le
-    (ℓ.Ω_of_lt _ n.lt_succ_self) (isUnion_cells_bodyDomain_sdiff_componentNbhd 0)
-    ((bodyDomain_sdiff_componentNbhd_subset 0).trans
-      ((h𝒳 X hX).bodyDomain_sdiff_subset_Ω (Nat.zero_le 3))) (hP hpU) (hP hp₂) hδ hδc hH hκ hc₂ hc₂'
-      i hi hin b (bondCells_subset_bodyDomain_sdiff hL 𝔫.toBoundaryParams hb hbY hbℓ)
-  refine ⟨B, hB, hBn.trans hδη, (DomainSeq.linkData_of_notMem hi hbℓ).trans (he.trans ?_)⟩
-  dsimp only [bodyCentre, thirdLink, Data.toComplex_apply, DomainSeq.realLinkData]
-  rw [Data.piecewise_apply_of_notMem hi hbℓ]
-  rfl
+  obtain ⟨δ, hδ, H⟩ := DomainSeq.exists_isMoveOn_linkData hr hG L hη
+  refine ⟨δ, hδ, ?_⟩
+  intro C hCL 𝔫 hrr n ℓ P 𝒳 h𝒳 hL R s 𝒵 Z f U H₁ H₂ H₃ Y₁ Y₂ Y₃ κ hcell hY hpU hp₂ hκ hc₂ hc₂' hH
+    hlab havg
+  subst hrr
+  exact H hCL C.two_le_mT (DomainSeq.isBlockUnion_of_isUnion ℓ.ord_le (isUnion_boundaryLayer hcell)
+    fun x _ ↦ ℓ.sc_le x) hpU hp₂ hH hκ hc₂ hc₂'
+    (B := fun i hi ↦ (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩
+      C.bondsWithin i hi (Y₁ ∩ ℓ.chainNewSupport 𝒳))
+    (fun i hi b hb ↦ h𝒳.isMoveOn_pairLabelData_of_components hY hδ.le hlab havg i hi b
+      (mem_inter.2 ⟨(mem_inter.1 hb).2, (mem_inter.1 (mem_inter.1 hb).1).2⟩))
+    fun i hi b hb hbℓ ↦ by
+      obtain ⟨hb, hbW⟩ := mem_inter.1 hb
+      have hbY := Scales.mem_bondsWithin.1 (Scales.bondsWithin_mono inter_subset_left hbW)
+      have hin : i ≤ n := DomainSeq.le_of_mem_layerBonds
+        (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hb
+      exact bondCells_subset_boundaryLayer_of_mem_layerBonds_labelSeqOn hL 𝔫.one_le_eMc hb hbℓ
+        (C.bondCells_subset hi (hcell.of_dvd (Scales.cells_side_dvd_cells hi ℓ.ord_le hin))
+          hbY.1 hbY.2)
 
 end CoreLean.WilsonLoop.Label.AreSmallOld

@@ -101,21 +101,23 @@ theorem bodyDomain_sdiff_componentNbhd_subset_sdiff_chainNbhd {C : CubeSystem}
 
 variable [NeZero N] [CompactSpace G.carrier]
 
-/-- **The second configuration of the body as a function of the pair** (Core,
+/-- **The second configuration as a function of the pair** (Core,
 `prop:first-configuration`, `prop:second-configuration`), at complex and at real pairs.  With the
 constants of `MinimiserConstants.exists_isSecondConfig` there are `ϑ₁, ϑ₄, c > 0` and `C₃, C₂₉ ≥ 1`
-with the following property.  Let the centres of the body satisfy the hypotheses of the two
-propositions on the reference field `U`, on the domains `𝖻_X^{∼2}` and `𝖻_X^{∼1}`.  Then there are
-functions `y₃`, `k₃` of `W₀`, `𝔄` and `𝐇₃`, the field and the transformation of the first
-configuration (`Label.AreSmallOld.IsBodyFirstMap`), and a function `h₀` with values in `G`, all
-chosen before the pair, such that at every pair which satisfies the hypotheses of the two
-propositions at a number `ς` with `Mς ≤ ϑ₄`
+with the following property.  Let `Y₃` and `Y₂` be domains of the chain (`Label.AreConfigDomains`)
+with `Y₂ ∖ 𝒲₂ ⊆ W⁺`, and let a centre `Z` of the chain satisfy the hypotheses of the two
+propositions on them, on the reference field `U`.  Then there are functions `y₃`, `k₃` of `W₀`, `𝔄`
+and `𝐇₃`, the field and the transformation of the first configuration
+(`Label.AreSmallOld.IsFirstMap`), and a function `h₀` with values in `G`, all chosen before the
+pair, such that at every pair which satisfies the hypotheses of the two propositions at a number `ς`
+with `Mς ≤ ϑ₄`
 
-* if the transformation `g₂` of the base of the second link is on `𝖻_X ∖ X^{∼1}` within `ς` of a
-  function `g₁` with values in `G`, then `c₂ = (e^{ia₀F}U)^k` there, with `F` in `𝔤^c`,
-  `a_n|F| ≤ C₂₉Mς`, and `k` within `C₂₉Mς` of the function `h₀g₁⁻¹` (`Scales.IsFramedMoveOn`), so
-  that at two pairs the transformations are near each other (the proof of `lem:third-exists`, "The
-  function `B̂_1`");
+* if `T` is a union of cells of `T^{(n)}` with `T^{∼1} ⊆ Y₂` which does not meet the sets `X^{∼-2}`,
+  and the transformation `g₂` of the base of the second link is on `T` within `ς` of a function `g₁`
+  with values in `G`, then `c₂ = (e^{ia₀F}U)^k` there, with `F` in `𝔤^c`, `a_i|F| ≤ C₂₉Mς` in the
+  units of the layers of the label, and `k` within `C₂₉Mς` of the function `h₀g₁⁻¹`
+  (`DomainSeq.IsFramedMoveOn`), so that at two pairs the transformations are near each other (the
+  proof of `lem:third-exists`, "The function `B̂_1`");
 * if the pair is real, the configurations `c₃` and `c₂` are on their supports gauge fields with
   plaquettes of the size `C₂₉Mς` (`cor:moved-plaquette`). -/
 theorem exists_secondMap_of_isSecondArgument {r : ℝ} (hr : G.IsLogRadius r)
@@ -134,48 +136,53 @@ theorem exists_secondMap_of_isSecondArgument {r : ℝ} (hr : G.IsLogRadius r)
         𝔫.𝔱 = TransportRule.ofRetained C.toScales hr hG 𝔱 →
         ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
           {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
-          {hL : 28 ≤ C.L} {X : Finset (C.pi n ℓ.ord_le).Idx}, X ∈ 𝒳 →
+          {hL : 28 ≤ C.L} {Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx}, 1 ≤ P.oldOrder n →
+        P.oldOrder n < n → ℓ.AreConfigDomains 𝒳 ℓ.supportPlus Y₂ Y →
+        (C.pi n ℓ.ord_le).unionSites Y₂ \ ℓ.chainNbhd P.toOperationParams 𝒳 2 ⊆ ℓ.supportPlus →
         ∀ {ε : ℝ}, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ c → (C.M : ℝ) ^ 5 * C.R n * ε ≤ c →
         C₂₄ * (C.M : ℝ) ^ 7 * ε ≤ c₁₄ →
         ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {t tΛ : ℝ}
           {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
           {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
-          {Zr Zr₂ : MinimiserCentre G C.toScales}, t ≤ ϑ₁ → 0 ≤ tΛ →
-        h𝒳.IsFirstCentre hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν (ℓ.bodyCubes X 2) 𝒵.box Zr
-          (𝒵.chainAt (f X)) t →
-        h𝒳.IsSecondCentre hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν (ℓ.bodyCubes X 1) 𝒵.box Zr₂
-          (𝒵.chainAt (f X)) t tΛ →
-        (𝒵.chainAt (f X)).HasSmallNumbers Zr ν.a₀v a →
+          {Z : ℓ.ChainCentre G} {Zr Zr₂ : MinimiserCentre G C.toScales}, t ≤ ϑ₁ → 0 ≤ tΛ →
+        h𝒳.IsFirstCentre hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y 𝒵.box Zr
+          Z t →
+        h𝒳.IsSecondCentre hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y₂ 𝒵.box Zr₂
+          Z t tΛ →
+        Z.HasSmallNumbers Zr ν.a₀v a →
         ∃ (y₃ : FlowBase N C.toScales → Form1 N C.size → Form1 N C.size → Form1 N C.size)
           (k₃ : FlowBase N C.toScales → Form1 N C.size → Form1 N C.size → Site C.size → GLN)
           (h₀ : Site C.size → GLN),
-          h𝒳.IsBodyFirstMap hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν X 𝒵 f Zr hr c₉ B₈ C₂₄
+          h𝒳.IsFirstMap hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y Y₂ Z 𝒵 f Zr hr c₉ B₈ C₂₄
             (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ C₂₉ t ε ϑ₁ y₃ k₃ ∧
           (∀ x, h₀ x ∈ G.carrier) ∧
           ∀ {τ₀ ς : ℝ} {B : FlowBase N C.toScales} {g₂ : Site C.size → GLN}
             {𝔄 A' : Form1 N C.size} {U : Config N C.size} {H₁ H₂ H₃ : Form1 N C.size},
-          h𝒳.IsFirstArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν (ℓ.bodyCubes X 2) 𝒵.box Zr
-            (𝒵.chainAt (f X)) hr c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ t τ₀ ε ϑ₁ B 𝔄 A'
+          h𝒳.IsFirstArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y 𝒵.box Zr
+            Z hr c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ t τ₀ ε ϑ₁ B 𝔄 A'
               (h𝒳.pairArguments hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵 U f H₁ H₂ H₃) →
-          h𝒳.IsSecondArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν (ℓ.bodyCubes X 2)
-            (ℓ.bodyCubes X 1) 𝒵.box Zr₂ (𝒵.chainAt (f X)) t τ₀ tΛ (C₂₄ * (C.M : ℝ) ^ 7 * ε)
+          h𝒳.IsSecondArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y
+            Y₂ 𝒵.box Zr₂ Z t τ₀ tΛ (C₂₄ * (C.M : ℝ) ^ 7 * ε)
               (32000 * B₈ * (C.M : ℝ) ^ 7 * ε) ς B g₂ 𝔄
                 (h𝒳.pairArguments hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵 U f H₁ H₂ H₃) (k₃ B 𝔄 H₃) →
           C.M * ς ≤ ϑ₄ →
-          (∀ {g₁ : Site C.size → GLN}, (∀ x ∈ ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1,
-              g₁ x ∈ G.carrier ∧ AnchorBound (g₂ x * (g₁ x)⁻¹) ς) →
-            C.IsFramedMoveOn G n (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1) 𝒵.chain.base
-              (fun x ↦ h₀ x * (g₁ x)⁻¹) (C₂₉ * (C.M * ς))
-                (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus (ℓ.bodyDomain X 1)
-                  (ℓ.bodyDomain X 2) (𝒵.chainAt (f X))
+          (∀ {T : Finset (Site C.size)}, (C.cells n ℓ.ord_le).IsUnion T →
+            (C.pi n ℓ.ord_le).enlargeSites 1 T ⊆ (C.pi n ℓ.ord_le).unionSites Y₂ →
+            (∀ x ∈ T, ∀ X ∈ 𝒳, x ∉ ℓ.componentInterior X 2) → ∀ {g₁ : Site C.size → GLN},
+            (∀ x ∈ T, g₁ x ∈ G.carrier ∧ AnchorBound (g₂ x * (g₁ x)⁻¹) ς) →
+            ℓ.toDomainSeq.IsFramedMoveOn G T Z.base (fun x ↦ h₀ x * (g₁ x)⁻¹) (C₂₉ * (C.M * ς))
+                (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus
+                  ((C.pi n ℓ.ord_le).unionSites Y₂)
+                  ((C.pi n ℓ.ord_le).unionSites Y) Z
                     (h𝒳.pairArguments hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵 U f H₁ H₂ H₃))) ∧
-          (h𝒳.IsRealArgument hL 𝔫 (ℓ.bodyCubes X 2) (ℓ.bodyCubes X 1) B g₂ 𝔄
+          (h𝒳.IsRealArgument hL 𝔫 Y Y₂ B g₂ 𝔄
             (h𝒳.pairArguments hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵 U f H₁ H₂ H₃) →
           0 ≤ ς ∧ ∃ F₃ F₂ : GField G C.size,
-            h𝒳.AreBodyConfigsReal hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 f U H₁ H₂ H₃ F₃ F₂
-              (C₂₉ * (C.M * ς))) := by
+            h𝒳.AreConfigsReal hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵 f U H₁ H₂ H₃
+              ((C.pi n ℓ.ord_le).unionSites Y) ((C.pi n ℓ.ord_le).unionSites Y₂) Z F₃ F₂
+                (C₂₉ * (C.M * ς))) := by
   obtain ⟨a₁, ha₁, H⟩ := MinimiserConstants.exists_isSecondConfig (G := G) hr hG L
-  obtain ⟨a₂, ha₂, Hfst⟩ := MinimiserConstants.exists_isBodyFirstMap (G := G) hr hG L
+  obtain ⟨a₂, ha₂, Hfst⟩ := MinimiserConstants.exists_isFirstMap (G := G) hr hG L
   refine ⟨min a₁ a₂, by positivity, ?_⟩
   intro K eMc ν Kd c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑ Cl Cfl cg Cβ hK hMc hν₀ hν₁ hδ hBd hβ₀ hβ₁ hc hc₁₀
     hC₂₄ hbox hfl hl
@@ -204,31 +211,31 @@ theorem exists_secondMap_of_isSecondArgument {r : ℝ} (hr : G.IsLogRadius r)
     min ϑ₄ (min (1 / Kf) (min (1 / 1024 / Λ) (1 / (512 * √(N : ℝ)) / Λ))),
     by positivity, min c c₂, by positivity, max C₃ C₃', hC₃.trans (le_max_left _ _),
       max (max Λ K₁) Kf, hΛ₁.trans ((le_max_left _ _).trans (le_max_left _ _)), ?_⟩
-  intro C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL X hX ε hε h16 h5 h14 R t tΛ 𝒵 f Zr Zr₂ ht htΛ hZ hZ₂ hsm
+  intro C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL Y Y₂ h1 hhn hD hYp ε hε h16 h5 h14 R t tΛ 𝒵 f Z Zr
+    Zr₂ ht htΛ hZ hZ₂ hsm
   obtain ⟨h16, h16'⟩ := le_min_iff.1 h16
   obtain ⟨h5, h5'⟩ := le_min_iff.1 h5
   obtain ⟨ht, ht'⟩ := le_min_iff.1 ht
-  have hA := (h𝒳 X hX).isActive
-  have h1 : 1 ≤ P.oldOrder n := hA.one_le_oldOrder
-  have hD := h𝒳.areConfigDomains_bodyCubes hX
   have hM₁ : 𝔫.cubeTest.M₁ ≤ C.L ^ 𝔫.toBoundaryParams.eMc :=
     h𝔫.M₁_le (K.eM₁_le_of_mul_le hMc')
   have hMc1 : 1 ≤ 𝔫.toBoundaryParams.eMc := 𝔫.one_le_eMc
   obtain ⟨χ₃, hχ₃⟩ := (h𝒳.firstSetting 𝔫.toBoundaryParams hL
-    (ℓ.bodyDomain X 2)).exists_isBoundaryCutoff (by omega) hM₁ hMc1 ℓ.ord_le (ℓ.bodyDomain X 2)
+    ((C.pi n ℓ.ord_le).unionSites Y)).exists_isBoundaryCutoff (by omega) hM₁ hMc1 ℓ.ord_le
+        ((C.pi n ℓ.ord_le).unionSites Y)
   obtain ⟨χ₂, hχ₂⟩ := (h𝒳.secondSetting 𝔫.toBoundaryParams hL
-    (ℓ.bodyDomain X 1)).exists_isBoundaryCutoff (by omega) hM₁ hMc1 ℓ.ord_le (ℓ.bodyDomain X 1)
+    ((C.pi n ℓ.ord_le).unionSites Y₂)).exists_isBoundaryCutoff (by omega) hM₁ hMc1 ℓ.ord_le
+        ((C.pi n ℓ.ord_le).unionSites Y₂)
   obtain ⟨y₁, g₁, 𝒜₁, E₁, υ₁, y₂, g₂, 𝒜₂, E₂, υ₂, h₀, v, A₀, θ, hyg₁, hAE₁, hmap, -, -, hv, -,
     hmap₂, H⟩ :=
-    H C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL (ℓ.bodyCubes X 2) (ℓ.bodyCubes X 1) ℓ.supportPlus h1
-      (h𝒳 X hX).oldOrder_lt hD (h𝒳.bodyDomain_sdiff_chainNbhd_subset hX (by norm_num)) ε hε h16 h5
-        h14 R t tΛ 𝒵.box Zr Zr₂ (𝒵.chainAt (f X)) ht htΛ hZ hZ₂ (hsm.mono (min_le_left _ _)) χ₃ χ₂
+    H C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL Y Y₂ ℓ.supportPlus h1 hhn hD hYp ε hε h16 h5
+        h14 R t tΛ 𝒵.box Zr Zr₂ Z ht htΛ hZ hZ₂ (hsm.mono (min_le_left _ _)) χ₃ χ₂
           hχ₃ hχ₂
-  have hfst := Hfst h𝔫 hM₂ h𝔱 hX hε h16' h5' h14 ht' hZ (hsm.mono (min_le_right _ _)) hyg₁ hAE₁
-  refine ⟨_, _, fun x ↦ h𝒳.secondReference 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2) h₀ v
-    (SmallFieldBlocks.bc (h𝒳.secondSetting 𝔫.toBoundaryParams hL
-      (ℓ.bodyDomain X 1)).D'.toDomSeq x),
-    hfst.mono hX (zero_le_one.trans hc.one_le) hε.le (zero_le_one.trans hK₁)
+  have hfst := Hfst h𝔫 hM₂ h𝔱 (Nat.one_le_of_lt hhn) hD hε h16' h5' h14 (f := f) ht' hZ
+      (hsm.mono (min_le_right _ _)) hyg₁ hAE₁
+  refine ⟨_, _, fun x ↦ h𝒳.secondReference 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)
+      h₀ v (SmallFieldBlocks.bc (h𝒳.secondSetting 𝔫.toBoundaryParams hL
+      ((C.pi n ℓ.ord_le).unionSites Y₂)).D'.toDomSeq x),
+    hfst.mono hD.first.isConn.nonempty (zero_le_one.trans hc.one_le) hε.le (zero_le_one.trans hK₁)
     (le_max_right _ _) ((le_max_right _ _).trans (le_max_left _ _)) (min_le_right _ _),
       fun x ↦ secondReference_mem hv.gauge_mem _, ?_⟩
   intro τ₀ ς B g 𝔄 A' U H₁ H₂ H₃ hA₁ hA₂ hς
@@ -257,25 +264,26 @@ theorem exists_secondMap_of_isSecondArgument {r : ℝ} (hr : G.IsLogRadius r)
   have hn₂ := fun x hx ↦ out.secondConfig.unitNorm_le_mul (x := x) out.source
     (CubeGrid.unionSites_mono hD.second_subset_first) hδ hCfl hCl (zero_le_one.trans hC₂₈)
       (by positivity) (by linarith) hm₃ς (fun x hx ↦ (hm₂ x hx).trans (by linarith)) hx
-  refine ⟨fun {g₁} hg ↦ ?_, fun hreal ↦ ?_⟩
-  · set T := ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1
-    have hsub : T ⊆ ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2 :=
-      bodyDomain_sdiff_componentNbhd_subset 0
-    have hTW := h𝒳.bodyDomain_sdiff_componentNbhd_subset_sdiff_chainNbhd hX
-    have hTΩ := hsub.trans ((h𝒳.isBodySeq_outerSeqOn hX 𝔫.toBoundaryParams hL (k := 1)
-      (by norm_num)).bodyDomain_sdiff_subset_Ω hL)
-    have hT₁ : (C.pi n ℓ.ord_le).enlargeSites 1 T ⊆ ℓ.bodyDomain X 1 :=
-      ((C.pi n ℓ.ord_le).enlargeSites_mono 1 sdiff_subset).trans
-        (Label.enlargeSites_bodyDomain (k := 0) (l := 1)).subset
+  refine ⟨fun {T} hT hT₁ hTX {g₁} hg ↦ ?_, fun hreal ↦ ?_⟩
+  · have hTY₂ := ((C.pi n ℓ.ord_le).subset_enlargeSites 1 T).trans hT₁
+    have hTW : T ⊆ (C.pi n ℓ.ord_le).unionSites Y₂ \ ℓ.chainNbhd P.toOperationParams 𝒳 2 :=
+      fun x hx ↦ mem_sdiff.2 ⟨hTY₂ hx, h𝒳.notMem_chainNbhd_of_forall_notMem (hTX x hx)
+          (by norm_num)⟩
+    have hsc {x} (hx : x ∈ T) := h𝒳.sc_outerSeqOn_eq_label hL 𝔫.toBoundaryParams hT₁ hx (hTX x hx)
+    have hsc' {x} (hx : x ∈ T) := h𝒳.sc_chainOldSeq_eq_label hL (hTX x hx)
     obtain ⟨⟨F, hF, hFe⟩, hk⟩ := out.exists_form_and_anchorBound rfl hD.enlargeSites_subset hδ hCfl
       hCl (zero_le_one.trans hC₂₈) (by positivity) (by linarith) hτ₀ (by linarith) hm₃ς
         (fun x hx ↦ (hm₂ x hx).trans (by linarith))
-          (isUnion_cells_bodyDomain_sdiff_componentNbhd 0) hTW hTΩ hT₁ hg hKf hςf
+          (DomainSeq.isBlockUnion_of_isUnion ℓ.ord_le hT fun x hx ↦
+            (hsc hx).trans_le (ℓ.sc_le x)) hTW
+          (fun x hx ↦ (hsc' hx).trans (hsc hx).symm) hT₁ hg hKf hςf
     have hle := mul_le_mul_of_nonneg_right (le_max_right (max Λ K₁) Kf) hMς₀
-    exact ⟨F, _, fun b hb ↦ ⟨(hF b hb).1, (hF b hb).2.trans hle⟩, fun x hx ↦
+    exact ⟨F, _, fun b hb ↦ ⟨(hF b hb).1, by
+      rw [DomainSeq.spacingAt, ← hsc' (mem_bondsIn.1 hb).1]
+      exact (hF b hb).2.trans hle⟩, fun x hx ↦
       ⟨sup_comm G.carrier G.complexified ▸ out.secondConfig.gauge_mem x (hTW hx),
         (hk x hx).mono hle⟩, (out.secondConfig.eq_gauge.mono hTW).trans fun b hb ↦ by
-        rw [Config.gauge, Config.gauge, hFe b hb]; rfl⟩
+        rw [Config.gauge, Config.gauge, hFe b hb]⟩
   have hform := fun b hb ↦ And.intro (hreal.fluctuation_mem b hb) (hreal.form₃_mem b hb)
   obtain ⟨hy₁, hk₁⟩ := hmap.real B 𝔄 H₃ ⟨τ₀, A', _, rfl, hA₁⟩ hreal.config_mem hreal.gauge_mem hform
   obtain ⟨-, -, -, -, hy, hk⟩ := hmap₂.real B g 𝔄 _ ⟨τ₀, ς, A', hA₁, hA₂, hς₄⟩ hreal.config_mem
@@ -294,7 +302,7 @@ theorem exists_secondMap_of_isSecondArgument {r : ℝ} (hr : G.IsLogRadius r)
   have ha₀ := hν₀.trans h𝔫.a₀v_eq.symm
   obtain ⟨F₃, hF₃⟩ := out.firstConfig.exists_isRealMinimiser ha₀ hZ.isReferenceField
     hA₁.isFlowBase.isBaseRep hn₃ ht₀ htN (by linarith) hreal.config_mem hy₁ hk₁
-  obtain ⟨F₂, hF₂⟩ := out.secondConfig.exists_isRealMinimiser hX ha₀ hZ₂.isReferenceField
+  obtain ⟨F₂, hF₂⟩ := out.secondConfig.exists_isRealMinimiser hYp ha₀ hZ₂.isReferenceField
     hA₂.isFlowBase.isBaseRep hn₂ ht₀ htN (by linarith) (fun b hb ↦ hreal.config_mem b (hXX hb)) hy
       hk
   exact ⟨hς₀, F₃, F₂, hF₃.mono (by linarith), hF₂.mono (by linarith)⟩
@@ -363,7 +371,9 @@ theorem exists_areBodyConfigsReal_of_isSecondArgument {r : ℝ} (hr : G.IsLogRad
     hc₁₀ hC₂₄ hbox hfl hl
   refine ⟨ϑ₁, hϑ₁, ϑ₄, hϑ₄, c, hc', C₃, hC₃, C₂₉, hC₂₉, ?_⟩
   intro C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL X hX ε hε h16 h5 h14 R t tΛ 𝒵 f Zr Zr₂ ht htΛ hZ hZ₂ hsm
-  obtain ⟨y₃, k₃, _, hmap, -, H⟩ := H h𝔫 hM₂ h𝔱 hX hε h16 h5 h14 ht htΛ hZ hZ₂ hsm
+  obtain ⟨y₃, k₃, _, hmap, -, H⟩ := H h𝔫 hM₂ h𝔱 (h𝒳 X hX).isActive.one_le_oldOrder
+    (h𝒳 X hX).oldOrder_lt (h𝒳.areConfigDomains_bodyCubes hX)
+      (h𝒳.bodyDomain_sdiff_chainNbhd_subset hX (by norm_num)) hε h16 h5 h14 ht htΛ hZ hZ₂ hsm
   exact ⟨y₃, k₃, hmap, fun hA₁ hA₂ hreal hς ↦ (H hA₁ hA₂ hς).2 hreal⟩
 
 /-- **The data of `c₁` outside the component at a real pair** (Core, the proof of

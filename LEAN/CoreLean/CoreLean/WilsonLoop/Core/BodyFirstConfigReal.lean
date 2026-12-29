@@ -23,8 +23,8 @@ plaquettes, it is regular, with its current, and it is near the trivial configur
   base and the fluctuation of `Label.AreSmallOld.IsRealFirstBase`; they can be met
   (`Label.AreSmallOld.exists_isRealFirstArgument_one`).
 * `MinimiserConstants.exists_isRealMinimiser_and_isFirstConfigNearBoxes`: the gauge field.
-* `MinimiserConstants.exists_restrict_mem_regularFields_of_isRealMinimiser_body`: a real minimiser
-  on `𝖻_X^{∼2}` with plaquettes of the size `α` lies in `𝔘(2B₃L²α)`.
+* `MinimiserConstants.exists_restrict_mem_regularFields_of_isRealMinimiser`: a real minimiser
+  on `Y₃` with plaquettes of the size `α` lies in `𝔘(2B₃L²α)`.
 
 ## Implementation notes
 
@@ -129,7 +129,8 @@ theorem IsFirstConfig.exists_isRealMinimiser_of_isSourceBound
   have H := h.exists_isRealMinimiser hν hZ.isReferenceField hB.isBaseRep
     (fun x hx ↦ h.unitNorm_le_mul hδ hCfl hCl he heς hm hx) ht htN hτm
       (fun b hb ↦ hW b (h₃ ▸ hb)) hy hk
-  rwa [hsupp] at H
+  rwa [show (C.pi n ℓ.ord_le).unionSites (ℓ.bodyCubes X 2) ∩ ℓ.chainNewSupport 𝒳 = _ from hsupp] at
+      H
 
 /-- A gauge field which is on `𝖻_X^{∼2}` the minimiser about the centre of the first link is there
 the first configuration of the body (Core, `def:chain-pair`(iii)). -/
@@ -293,13 +294,13 @@ theorem Label.AreSmallOld.exists_isRealFirstArgument_one {C : CubeSystem} {n : �
         LocalisedSetting.unitNormOn_zero, add_zero]
     le := by linarith }
 
-/-- **The first configuration of the body at a real pair is a regular field** (Core,
+/-- **The first configuration at a real pair is a regular field** (Core,
 `thm:minimiser`(i), `prop:first-configuration`):
-`IsRegularCentre.exists_regular_of_centredMinimiser_eq` on `𝖻_X^{∼2}`, for the new sequence
+`IsRegularCentre.exists_regular_of_centredMinimiser_eq` on a domain `Y₃`, for the new sequence
 localised there and the centre of the first link.  A gauge field which is there the minimiser about
 the centre, with plaquettes of the size `α`, lies in `𝔘(2B₃L²α)`; in particular its current is
 bounded. -/
-theorem MinimiserConstants.exists_restrict_mem_regularFields_of_isRealMinimiser_body
+theorem MinimiserConstants.exists_restrict_mem_regularFields_of_isRealMinimiser
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ a > (0 : ℝ), ∀ {K : MinimiserConstants G r L} {eMc : ℕ} {ν : FlowNumbers},
         K.IsMinimalOrbit hr hG → K.R₂ * K.M₁ ≤ L ^ eMc → ν.a₀v = K.a₀v → ν.a₁v = K.a₁v →
@@ -307,27 +308,28 @@ theorem MinimiserConstants.exists_restrict_mem_regularFields_of_isRealMinimiser_
       ∀ {C : CubeSystem} {𝔫 : StageNumbers C G}, 𝔫.UsesMinimiserConstants K hr hG eMc →
       ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
         {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L}
-        {X : Finset (C.pi n ℓ.ord_le).Idx}
+        {Y : Finset (C.pi n ℓ.ord_le).Idx}
         {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s t : ℝ}
         {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
-        {f : Finset (C.pi n ℓ.ord_le).Idx → Label.ComponentFields C n P.toOperationParams G}
-        {Zr : MinimiserCentre G C.toScales},
-        h𝒳.IsFirstCentre hL 𝔫 R s ν (ℓ.bodyCubes X 2) 𝒵.box Zr (𝒵.chainAt (f X)) t →
-        (𝒵.chainAt (f X)).HasSmallPolydisc ν.a₀v a →
+        {Z : ℓ.ChainCentre G} {Zr : MinimiserCentre G C.toScales},
+        h𝒳.IsFirstCentre hL 𝔫 R s ν Y 𝒵.box Zr Z t →
+        Z.HasSmallPolydisc ν.a₀v a →
       ∀ {V : ComplexData N C.toScales} {F₃ : GField G C.size} {α : ℝ},
-        (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)).IsRealMinimiser 𝔫.cubeTest.hG
-          (ℓ.bodyDomain X 2) 𝔫.cubeTest.a₀v
-            (h𝒳.firstLink 𝔫.toBoundaryParams hL (𝒵.chainAt (f X))) V F₃ α →
+        (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).IsRealMinimiser
+          𝔫.cubeTest.hG
+          ((C.pi n ℓ.ord_le).unionSites Y) 𝔫.cubeTest.a₀v
+            (h𝒳.firstLink 𝔫.toBoundaryParams hL Z) V F₃ α →
         0 ≤ α → (L : ℝ) ^ 2 * α ≤ a → 2 * ((L : ℝ) ^ 2 * α) ≤ K.a₁v →
-        restrict (ℓ.bodyDomain X 2) F₃ ∈ regularFields
-          (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)) (ℓ.bodyDomain X 2)
+        restrict ((C.pi n ℓ.ord_le).unionSites Y) F₃ ∈ regularFields
+          (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y))
+            ((C.pi n ℓ.ord_le).unionSites Y)
             𝔫.cubeTest.hG (K.B₃ * (2 * ((L : ℝ) ^ 2 * α))) := by
   obtain ⟨a, ha, H⟩ :=
     DomainSeq.IsRegularCentre.exists_regular_of_centredMinimiser_eq (N := N) hr hG L
   refine ⟨a, ha, ?_⟩
-  intro K eMc ν hK hMc hν₀ hν₁ hBd C 𝔫 h𝔫 n ℓ P 𝒳 h𝒳 hL X R s t 𝒵 f Zr hZ hsm V F₃ α hF₃ hα hαa hαv
+  intro K eMc ν hK hMc hν₀ hν₁ hBd C 𝔫 h𝔫 n ℓ P 𝒳 h𝒳 hL Y R s t 𝒵 Z Zr hZ hsm V F₃ α hF₃ hα hαa hαv
   have hmT := C.two_le_mT
-  have hyp := hK.minimiserHyp_firstSetting h𝔫 hMc h𝒳 hL (ℓ.bodyCubes X 2)
+  have hyp := hK.minimiserHyp_firstSetting h𝔫 hMc h𝒳 hL Y
   have hcent := hZ.isRegularCentre
   have hv := h𝔫.a₀v_eq
   have hCL := h𝔫.L_eq
@@ -335,7 +337,7 @@ theorem MinimiserConstants.exists_restrict_mem_regularFields_of_isRealMinimiser_
   rw [hν₀, hν₁] at hcent
   rw [hv] at hF₃
   have hZb := hZ.bound_eq
-  have hΩ : (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)).Ω (n + 1) = ∅ := by
+  have hΩ : (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).Ω (n + 1) = ∅ := by
     rw [Label.AreSmallOld.newSeqOn, DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self]
   clear h𝔫 hZ
   subst hr𝔫 hCL

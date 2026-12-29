@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.BodyDataNear
 public import CoreLean.WilsonLoop.Core.ChainSecondExists
 public import CoreLean.WilsonLoop.Core.ProductForm
 public import CoreLean.WilsonLoop.Core.SecondConfigReal
+public import CoreLean.WilsonLoop.Core.ThirdExistsDomainsSites
 public import CoreLean.WilsonLoop.Core.ThirdExistsMovesAverages
 
 /-!
@@ -48,15 +49,6 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 namespace Label.AreSmallOld
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
-
-/-- `6M_c + 2 ≤ M` for `M_c = L^{e_{Mc}}` with `e_{Mc} + 2 ≤ e_M`. -/
-theorem _root_.CoreLean.WilsonLoop.CubeSystem.six_mul_pow_add_two_le_M {C : CubeSystem}
-    (hL : 28 ≤ C.L) {e : ℕ} (he : e + 2 ≤ C.eM) : 6 * C.L ^ e + 2 ≤ C.M := by
-  have h₁ : C.L ^ (e + 2) ≤ C.M := Nat.pow_le_pow_right C.L_pos he
-  have h₂ : 1 ≤ C.L ^ e := Nat.one_le_pow _ _ C.L_pos
-  have h₃ : C.L ^ e * 8 ≤ C.L ^ e * C.L ^ 2 := Nat.mul_le_mul_left _ (by nlinarith)
-  rw [pow_add] at h₁
-  omega
 
 /-- **No boundary bond of the second link is near a set `T` with `T^{∼1} ⊆ Y₂`** (Core, the proof of
 `prop:second-configuration`): the sites of `S_∂` lie within `6M_c a_n` of the complement of `Y₂`. -/
@@ -105,13 +97,15 @@ local notation "U₂" => SupportField.restrict (LocalisedSetting.X 𝔖₂) (Cha
 
 /-- **The second configuration is the transform of a small move of the reference field** (Core, the
 proof of `lem:third-exists`, "The function `B̂_1`", from `prop:second-configuration`).  Let `T` be a
-union of cells of `T^{(n)}` in `Y₂ ∖ 𝒲₂` and in the last domain of the second link, with
-`T^{∼1} ⊆ Y₂`, and let the pair have the conclusions of the proposition, with sources and a base
-constant `τ₀` which are at most `ς`.  Let `g₁` be a function with values in `G` on `T` such that the
-transformation `g₂` of the base is there within `ς` of `g₁`; if the base is real this is `g₂`.  For
-`S = 2C_fl(2 + C_l) + 2C₂₈ + C_l` and `K = 4 + 4C₂₈ + (2C_fl + 16|c_g|)S` let `K M ς ≤ 1`.  Then
+union of blocks in `Y₂ ∖ 𝒲₂` with `T^{∼1} ⊆ Y₂`, whose sites are in the same layers of the given and
+of the localised sequence of the second link, and let the pair have the conclusions of the
+proposition, with sources and a base constant `τ₀` which are at most `ς`.  Let `g₁` be a function
+with values in `G` on `T` such that the transformation `g₂` of the base is there within `ς` of `g₁`;
+if the base is real this is `g₂`.  For `S = 2C_fl(2 + C_l) + 2C₂₈ + C_l` and `K = 4 + 4C₂₈ + (2C_fl
++ 16|c_g|)S` let `K M ς ≤ 1`.  Then
 
-* `e^{ia₀𝔶₂}W₀ = e^{ia₀A}U` on `T` for a form `A` with values in `𝔤^c` and `a_n|A| ≤ K M ς`;
+* `e^{ia₀𝔶₂}W₀ = e^{ia₀A}U` on `T` for a form `A` with values in `𝔤^c` and `a_i|A| ≤ K M ς` in the
+  layer `i`;
 * `k₂(x)κ(x)⁻¹` and its inverse are within `KMς` of `1` for `κ(x) = h₀(y)g₁(x)⁻¹`, `y` the point of
   the determining set with `x` in its block.  The function `κ` has its values in `G`, and
   `h₀` does not depend on the pair.
@@ -136,15 +130,16 @@ theorem IsSecondOutput.exists_form_and_anchorBound
     (hτ₀ : 0 ≤ τ₀) (hτς : τ₀ ≤ ς) (h₃ : h𝒳.IsSourceBound hL 𝔫 ν Y Z 𝔄 A.form₃ ς)
     (h₂ : ∀ x ∈ (𝔖₂).Y, (𝔖₂).unitNormOn ((𝔖₂).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y₂))
       ν.rate ((U₂).extend 1).toConfig J.outer x ≤ ς)
-    {T : Finset (Site C.size)} (hT : (C.cells n ℓ.ord_le).IsUnion T) (hTY : T ⊆ (𝔖₂).Y)
-    (hTΩ : T ⊆ (𝔖₂).D'.Ω n)
+    {T : Finset (Site C.size)} (hT : (𝔖₂).D'.IsBlockUnion T) (hTY : T ⊆ (𝔖₂).Y)
+    (hsc : ∀ x ∈ T, (𝔖₂).D.toDomSeq.sc x = (𝔖₂).D'.toDomSeq.sc x)
     (hT₁ : (C.pi n ℓ.ord_le).enlargeSites 1 T ⊆ (C.pi n ℓ.ord_le).unionSites Y₂)
     {g₁ : Site C.size → GLN}
     (hg : ∀ x ∈ T, g₁ x ∈ G.carrier ∧ AnchorBound (J.gauge x * (g₁ x)⁻¹) ς) {K : ℝ}
     (hK : K = 4 + 4 * C₂₈ + (2 * Cfl + 16 * |cg|) * (2 * Cfl * (2 + Cl) + 2 * C₂₈ + Cl))
     (hsmall : K * (C.M * ς) ≤ 1) :
     (∃ F : Form1 N C.size,
-      (∀ b ∈ bondsIn T, F b.1 b.2 ∈ G.lieC ∧ C.spacing n * ‖F b.1 b.2‖ ≤ K * (C.M * ς)) ∧
+      (∀ b ∈ bondsIn T, F b.1 b.2 ∈ G.lieC ∧
+        (𝔖₂).D.spacingAt b.2 * ‖F b.1 b.2‖ ≤ K * (C.M * ς)) ∧
       EqOnBondsIn T (expMul (C.spacing 0 : ℂ) y J.config)
         (expMul (C.spacing 0 : ℂ) F Z.base.toConfig)) ∧
     ∀ x ∈ T, AnchorBound (h𝒳.secondGauge hL 𝔫 Y₂ 𝒜 E υ g J h x *
@@ -172,20 +167,9 @@ theorem IsSecondOutput.exists_form_and_anchorBound
     have k₄ := out.firstConfig.weightedUnitNorm_le hY hδ hCfl hCl he x
     rw [hJ] at k₁
     linarith
-  -- the unit on `T`
-  have hempty : (𝔖₂).D'.Ω (n + 1) = ∅ :=
-    DomainSeq.localisedSeq_Ω_of_lt (hR := le_rfl) (heMc_le := le_rfl) n.lt_succ_self
-  have hsc' (x) (hx : x ∈ T) : (𝔖₂).D'.toDomSeq.sc x = n :=
-    ((𝔖₂).D'.mem_sdiff_iff_eq_sc.1 (mem_sdiff.2 ⟨hTΩ hx, by simp [hempty]⟩)).symm
-  have hsc (x) (hx : x ∈ T) : (𝔖₂).D.toDomSeq.sc x = n := by
-    refine ((𝔖₂).D.mem_sdiff_iff_eq_sc.1 (mem_sdiff.2 ⟨?_, ?_⟩)).symm
-    · exact chainCutΩ_subset_chainOldΩ n (h𝒳.chainOuterSeq_Ω_subset_chainCutSeq_Ω hL
-        𝔫.toBoundaryParams.M₁_le 𝔫.toBoundaryParams.eMc_add_two_le n
-          (DomainSeq.localisedSeq_Ω_subset (hR := le_rfl) (heMc_le := le_rfl) n (hTΩ hx)))
-    · rw [secondSetting_D, chainOldSeq_Ω, chainOldΩ_of_gt n.lt_succ_self]
-      exact notMem_empty x
-  have hbcT (x) (hx : x ∈ T) : bc (𝔖₂).D'.toDomSeq x ∈ T :=
-    (DomainSeq.bc_toDomSeq_mem_iff ℓ.ord_le hT (hsc' x hx).le).2 hx
+  have hbcT (x) (hx : x ∈ T) : bc (𝔖₂).D'.toDomSeq x ∈ T := by
+    refine hT x hx (CubeGrid.mem_sites.2 ?_)
+    rw [DomainSeq.bc_toDomSeq_eq_centre_cubeOf, CubeGrid.cubeOf_centre]
   refine ⟨?_, fun x hx ↦ ?_⟩
   · obtain ⟨F, hF, hFe, hFb, -⟩ := out.collarFlow.exists_form
     have hTX := bondsIn_mono (hTY.trans (𝔖₂).Y_subset_X)
@@ -193,8 +177,7 @@ theorem IsSecondOutput.exists_form_and_anchorBound
       (𝔖₂).Y_subset_X)).trans fun b hb ↦ ?_⟩
     · have hbT := (mem_bondsIn.1 hb).1
       have h₁ := (hFb _ hsrc b.2 (hTY hbT)).1
-      rw [DomainSeq.spacingAt, hsc _ hbT] at h₁
-      refine ((mul_norm_le_unitNorm (C.spacing_pos n).le b.1).trans h₁).trans ?_
+      refine ((mul_norm_le_unitNorm ((𝔖₂).D.spacingAt_pos _).le b.1).trans h₁).trans ?_
       have q₁ : Cfl * (2 * (S * (C.M * ς))) * τ₀ ≤ 1 * ς := by
         gcongr
         linarith
@@ -209,7 +192,7 @@ theorem IsSecondOutput.exists_form_and_anchorBound
         fun h ↦ centre_notMem_of_mem_boundaryBonds_secondSetting hT₁ hb (.inr rfl)
           (h ▸ hbcT x hx)⟩
     have hθ := out.collarFlow.norm_gauge_sub_one_le x hxY _ fun z hz _ ↦ hsrc z hz
-    rw [DomainSeq.spacingAt, DomainSeq.spacingAt, hsc _ (hbcT x hx), hsc' _ (hbcT x hx),
+    rw [DomainSeq.spacingAt, DomainSeq.spacingAt, hsc _ (hbcT x hx),
       div_self (C.spacing_pos _).ne', mul_one] at hθ
     set κ₀ := h𝒳.secondReference 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y) h₀ v
       (bc (𝔖₂).D'.toDomSeq x)

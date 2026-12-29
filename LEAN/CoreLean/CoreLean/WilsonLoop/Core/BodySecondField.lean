@@ -161,7 +161,7 @@ theorem MinimiserConstants.exists_isBodySecondBound [ConnectedSpace G.carrier]
   obtain ⟨a₁, ha₁, Hconf⟩ :=
     MinimiserConstants.exists_isRealMinimiser_and_isFirstConfigNearBoxes (G := G) hr hG L
   obtain ⟨a₂, ha₂, Hreg⟩ :=
-    MinimiserConstants.exists_restrict_mem_regularFields_of_isRealMinimiser_body (G := G) hr hG L
+    MinimiserConstants.exists_restrict_mem_regularFields_of_isRealMinimiser (G := G) hr hG L
   refine ⟨min a₁ a₂, by positivity, ?_⟩
   intro K eMc ν Kd c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑ Cl Cfl cg Cβ hK hMc hν₀ hν₁ hδ hBd hc hc₁₀ hc₁₄
     hC₂₄ hbox hfl hl

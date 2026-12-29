@@ -899,7 +899,7 @@ theorem componentAttachments : True := by
   have _ := @MinimiserConstants.exists_isSecondArgument_of_isRealSecondBase
   -- prop:first-configuration as printed, and the first configuration of the body as a function.
   have _ := @MinimiserConstants.IsFreeDataConstants.exists_isFirstConfig
-  have _ := @MinimiserConstants.exists_isBodyFirstMap
+  have _ := @MinimiserConstants.exists_isFirstMap
   -- lem:component-hypotheses(ii): the conditions on the arguments of a real pair, from its base.
   have _ := @LocalisationWalkConstants.eventually_boundaryRoom_le
   -- The bound of ω'_T (prop:lumped-real) uses the glued frame (lem:boundary-field-third)
