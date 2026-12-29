@@ -54,7 +54,9 @@ local notation "𝔏" => lateChainSource h𝒳 hL 𝔫 ν Y₁ Y₃ Z χ₁ J₁
 local notation "𝕊" => refinedSources h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z χ₁ χ₂ χ₃ J₁ J₂ J₃ T p
 local notation "Moves" => HasMoveSources h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z χ₁ χ₂ χ₃ J₁ J₂ J₃ r ν₁
 
-private theorem profile_le (h : HasMoveProfile C n ν.rate r) (y : Site C.size) :
+/-- The profile of the layers is at most the radius `ρ_{0,n}` (Core, the proof of
+`prop:membership-moves`), as the radii increase with the scale. -/
+theorem layerProfile_le_radius (h : HasMoveProfile C n ν.rate r) (y : Site C.size) :
     (Dₙ).layerProfile n r y ≤ r n :=
   (mul_le_of_le_one_left (h.nonneg _) (pow_le_one₀ (by norm_num) (by norm_num))).trans
     (h.mono _ _ (h𝒳.sc_le_of_Ω_subset hL (D := Dₙ) (fun _ ↦ subset_rfl) y) le_rfl)
@@ -97,7 +99,8 @@ private theorem boundary_le {𝔖 : LocalisedSetting C.eM_le_mT 27 𝔫.toBounda
   exact (mul_le_of_le_one_left (unitNorm_nonneg (𝔖.D.spacingAt_pos z).le)
     (Real.exp_le_one_iff.2 (mul_nonpos_of_nonpos_of_nonneg
       (neg_nonpos.2 hp.rate) (𝔖.D'.siteDist_nonneg _ _)))).trans
-    (hu.trans ((mul_le_of_le_one_left hn (by linarith only [hv])).trans (profile_le hp z)))
+    (hu.trans ((mul_le_of_le_one_left hn (by linarith only [hv])).trans
+      (layerProfile_le_radius hp z)))
 
 variable {t τ tΛ e K ρ₁ : ℝ} {Λ : LinkObjects N C.toScales G}
 
@@ -141,7 +144,7 @@ theorem HasMoveSources.moveSizes (h : Moves) (hv : ν₁ ≤ 6)
       refine add_le_add ?_ (boundary_le h.first h.profile hv y)
       have hpr : 0 ≤ (Dₙ).layerProfile n r y := mul_nonneg (by positivity) (h.profile.nonneg _)
       refine le_trans ?_ ((h.move y).trans ((mul_le_of_le_one_left hpr
-        (by linarith only [hv])).trans (profile_le h.profile y)))
+        (by linarith only [hv])).trans (layerProfile_le_radius h.profile y)))
       refine (LocalisedSetting.weightedUnitNorm_le_iff (DomainSeq.decaySup_nonneg
         fun z ↦ unitNorm_nonneg ((𝔖₃).D.spacingAt_pos z).le)).2 fun z hz ↦ ?_
       refine (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_)
@@ -230,7 +233,7 @@ private theorem last_boundary (h : Moves) (hY : Cubes.IsUnionOfComponents 𝒳 Y
     rw [DomainSeq.siteDist_self] at hd₀
     refine (h.third.2 z (mem_inter.1 (mem_inter.1 hz).1).1
       (siteNbhd_mono subset_rfl (by gcongr; norm_num) (mem_inter.1 hz).2)).trans ?_
-    exact (mul_le_mul_of_nonneg_left (profile_le h.profile z) (by positivity)).trans
+    exact (mul_le_mul_of_nonneg_left (layerProfile_le_radius h.profile z) (by positivity)).trans
       (le_mul_of_one_le_right hb (Real.one_le_exp (neg_nonneg.2
         (mul_nonpos_of_nonneg_of_nonpos hδ hd₀))))
   have hc : 16 ≤ C.L ^ 𝔫.toBoundaryParams.eMc :=
@@ -363,7 +366,7 @@ theorem MoveBoxBounds.reduced (H : Box) (h : Moves) (hv : ν₁ ≤ 6)
   intro y _
   refine (h.chainSource_le y).trans (add_le_add ?_ ?_)
   · have hn : 0 ≤ (Dₙ).layerProfile n r y := mul_nonneg (by positivity) (h.profile.nonneg _)
-    exact (mul_le_of_le_one_left hn (by linarith)).trans (profile_le h.profile y)
+    exact (mul_le_of_le_one_left hn (by linarith)).trans (layerProfile_le_radius h.profile y)
   · unfold chainInnerSource LocalisedSetting.fieldSource
     refine le_trans (add_le_add (add_le_add (uniform_decay hδ hb H.second.form y)
       (uniform_decay hδ hb H.third.form y))
@@ -412,7 +415,7 @@ theorem MoveBoxBounds.early (H : Box) (h : Moves) {D : ℝ}
   rw [H.rate]
   have hv := h.room
   have hr := h.profile.nonneg n
-  have hn := mul_le_mul_of_nonneg_left (profile_le (h𝒳 := h𝒳) (hL := hL) h.profile y)
+  have hn := mul_le_mul_of_nonneg_left (layerProfile_le_radius (h𝒳 := h𝒳) (hL := hL) h.profile y)
     (show 0 ≤ ν₁ / 6 by positivity)
   refine (add_le_add ((hz.chainSource_le y).trans (add_le_add hn hinner))
     (stageBoxSource_le h.profile.rate H.size hD hy)).trans ?_

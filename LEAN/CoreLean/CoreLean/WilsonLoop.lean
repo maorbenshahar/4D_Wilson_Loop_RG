@@ -2758,6 +2758,7 @@ public import CoreLean.WilsonLoop.Core.ThirdExistsApply
 public import CoreLean.WilsonLoop.Core.ThirdExistsApplyFrame
 public import CoreLean.WilsonLoop.Core.ThirdExistsApplyMaps
 public import CoreLean.WilsonLoop.Core.ThirdExistsApplyMoves
+public import CoreLean.WilsonLoop.Core.ThirdExistsApplySmall
 public import CoreLean.WilsonLoop.Core.ThirdExistsData
 public import CoreLean.WilsonLoop.Core.ThirdExistsDomains
 public import CoreLean.WilsonLoop.Core.ThirdExistsDomainsBase

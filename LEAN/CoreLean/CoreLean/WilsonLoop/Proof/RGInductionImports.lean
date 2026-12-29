@@ -437,6 +437,7 @@ public import CoreLean.WilsonLoop.Core.ThirdExistsApply
 public import CoreLean.WilsonLoop.Core.ThirdExistsApplyFrame
 public import CoreLean.WilsonLoop.Core.ThirdExistsApplyMaps
 public import CoreLean.WilsonLoop.Core.ThirdExistsApplyMoves
+public import CoreLean.WilsonLoop.Core.ThirdExistsApplySmall
 public import CoreLean.WilsonLoop.Core.ThirdPairInside
 public import CoreLean.WilsonLoop.Core.ThirdPairTrivial
 public import CoreLean.WilsonLoop.Core.ThirdPairMoved

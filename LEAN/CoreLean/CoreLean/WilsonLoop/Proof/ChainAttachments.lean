@@ -938,6 +938,8 @@ theorem chainAttachments : True := by
   have _ := @MinimiserConstants.exists_hasThirdHypothesesOn_of_isFramedMoveOn
   -- the statement over a base for the chain, with eq:third-exists as printed.
   have _ := @MinimiserConstants.exists_hasThirdHypothesesOn_of_isChainBase.{0}
+  -- its smallness conditions from eq:move-smallness and eq:boundary-field-condition.
+  have _ := @Label.AreSmallOld.thirdExists_small
   trivial
 
 end CoreLean.WilsonLoop
