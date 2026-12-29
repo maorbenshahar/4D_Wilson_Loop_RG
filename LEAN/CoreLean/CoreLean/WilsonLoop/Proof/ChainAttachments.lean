@@ -731,6 +731,10 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.StageCutoffCells.isLinkExponent
   have _ := @Label.AreSmallOld.StageCutoffCells.dataNorm_le
   have _ := @Label.AreSmallOld.stageTransition_le_stageFrameOmega
+  -- Core lem:stage-frame (c), comparison on outgoing bonds and the deleted sites.
+  have _ := @Label.AreSmallOld.stageInnerForm_eq_zero_of_boundary
+  have _ := @Label.AreSmallOld.stageForms_of_parent
+  have _ := @Label.AreSmallOld.exists_ready_not_stageStar_gauge
   trivial
 
 end CoreLean.WilsonLoop
