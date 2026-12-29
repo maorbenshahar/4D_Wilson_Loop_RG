@@ -138,6 +138,7 @@ public import CoreLean.WilsonLoop.Core.ComplexAverageUnitary
 public import CoreLean.WilsonLoop.Core.ComplexAxialMinimiserReal
 public import CoreLean.WilsonLoop.Core.ComplexMinimiserAverages
 public import CoreLean.WilsonLoop.Core.ComplexStageData
+public import CoreLean.WilsonLoop.Core.ComponentAttachedLower
 public import CoreLean.WilsonLoop.Core.ComponentBoxCost
 public import CoreLean.WilsonLoop.Core.ComponentCost
 public import CoreLean.WilsonLoop.Core.ComponentCubes
