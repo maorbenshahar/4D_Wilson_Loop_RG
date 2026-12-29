@@ -770,6 +770,9 @@ theorem chainAttachments : True := by
   -- Core lem:stage-frame (a), current at every stage and at the computed child.
   have _ := @Label.AreSmallOld.exists_stageFrameBase_current
   have _ := @Label.AreSmallOld.stageChildBase_current
+  -- Core lem:stage-frame (d), summability of the charges and the suffix products.
+  have _ := @Label.AreSmallOld.stageFrameFamily_pay
+  have _ := @AdmissibleConstants.eventually_stageFamilyCharge
   trivial
 
 end CoreLean.WilsonLoop
