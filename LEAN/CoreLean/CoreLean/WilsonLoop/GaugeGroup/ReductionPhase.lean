@@ -4,6 +4,7 @@ public import CoreLean.AverageHolo
 public import CoreLean.ChartLog
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValueSegment
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
+public import CoreLean.WilsonLoop.GaugeGroup.ExpAnalytic
 public import Mathlib.Analysis.Calculus.LineDeriv.Basic
 
 /-!
@@ -34,7 +35,8 @@ contains `Y` or `A`, or both `X` and `Z`.
 ## Implementation notes
 
 * The norm is the operator norm, and `(X, Y, Z, A)` carries the maximum norm.  The derivatives are
-  those of `Φ` on the quadruples of all matrices; the constant depends only on `N`.
+  those of `Φ` on the quadruples of all matrices.  In the proof of `exists_reductionConstants` the
+  constants depend only on `N`; the statement is for a given `G`, as in [WL].
 * (N3), the curvature of a complex configuration, does not enter `lem:gauge-reduction`.
   `ReductionConstants.mono` allows the constants to be adjusted to it.
 
@@ -74,6 +76,7 @@ def reductionPhase (w : Mat × Mat × Mat × Mat) : Mat := -I • LogM (reductio
 /-- The remainder `Ψ(X, Y, Z, A) = Φ(X, Y, Z, A) - (Y - A)` ([WL] (N2)). -/
 def reductionRemainder (w : Mat × Mat × Mat × Mat) : Mat := reductionPhase w - (w.2.1 - w.2.2.2)
 
+/-- `Φ = (Y - A) + Ψ`. -/
 theorem reductionPhase_eq (w : Mat × Mat × Mat × Mat) :
     reductionPhase w = w.2.1 - w.2.2.2 + reductionRemainder w := by
   rw [reductionRemainder, add_sub_cancel]
@@ -98,23 +101,23 @@ private theorem reductionPhase_of_product_eq_exp {w : Mat × Mat × Mat × Mat} 
 
 /-- `Φ(X, 0, 0, 0) = 0`. -/
 @[simp]
-theorem reductionPhase_fst (X : Mat) : reductionPhase (X, 0, 0, 0) = 0 :=
+theorem reductionPhase_X (X : Mat) : reductionPhase (X, 0, 0, 0) = 0 :=
   reductionPhase_of_product_eq_one (by simp [reductionProduct,
     ← Matrix.exp_add_of_commute _ _ (Commute.neg_right (Commute.refl (I • X)))])
 
 /-- `Φ(0, 0, Z, 0) = 0`. -/
 @[simp]
-theorem reductionPhase_trd (Z : Mat) : reductionPhase (0, 0, Z, 0) = 0 :=
+theorem reductionPhase_Z (Z : Mat) : reductionPhase (0, 0, Z, 0) = 0 :=
   reductionPhase_of_product_eq_one (by simp [reductionProduct,
     ← Matrix.exp_add_of_commute _ _ (Commute.neg_right (Commute.refl (I • Z)))])
 
 /-- `Φ(0, Y, 0, 0) = Y` for a small `Y`. -/
-theorem reductionPhase_snd {Y : Mat} (hY : ‖Y‖ < Real.log 2) :
+theorem reductionPhase_Y {Y : Mat} (hY : ‖Y‖ < Real.log 2) :
     reductionPhase (0, Y, 0, 0) = Y :=
   reductionPhase_of_product_eq_exp (by simp [reductionProduct]) hY
 
 /-- `Φ(0, 0, 0, A) = -A` for a small `A`. -/
-theorem reductionPhase_fth {A : Mat} (hA : ‖A‖ < Real.log 2) :
+theorem reductionPhase_A {A : Mat} (hA : ‖A‖ < Real.log 2) :
     reductionPhase (0, 0, 0, A) = -A :=
   reductionPhase_of_product_eq_exp (by simp [reductionProduct]) (by rwa [norm_neg])
 
@@ -146,10 +149,6 @@ structure ReductionConstants (G : GaugeGroup N) (ρ c : ℝ) : Prop where
 /-- The product `e^{iX} e^{iY} e^{iZ} e^{-i(X + A)} e^{-iZ}` is an entire function. -/
 theorem analyticAt_reductionProduct (w : Mat × Mat × Mat × Mat) :
     AnalyticAt ℂ (reductionProduct (N := N)) w := by
-  have hexp {f : Mat × Mat × Mat × Mat → Mat} (hf : AnalyticAt ℂ f w) :
-      AnalyticAt ℂ (fun w ↦ exp (f w)) w := (NormedSpace.exp_analytic _).comp hf
-  have hI {f : Mat × Mat × Mat × Mat → Mat} (hf : AnalyticAt ℂ f w) :
-      AnalyticAt ℂ (fun w ↦ I • f w) w := hf.const_smul (c := I)
   have h1 : AnalyticAt ℂ (fun w : Mat × Mat × Mat × Mat ↦ w.1) w := analyticAt_fst
   have h2 : AnalyticAt ℂ (fun w : Mat × Mat × Mat × Mat ↦ w.2.1) w :=
     analyticAt_fst.comp analyticAt_snd
@@ -157,8 +156,9 @@ theorem analyticAt_reductionProduct (w : Mat × Mat × Mat × Mat) :
     analyticAt_fst.comp (analyticAt_snd.comp analyticAt_snd)
   have h4 : AnalyticAt ℂ (fun w : Mat × Mat × Mat × Mat ↦ w.2.2.2) w :=
     analyticAt_snd.comp (analyticAt_snd.comp analyticAt_snd)
-  exact ((((hexp (hI h1)).mul (hexp (hI h2))).mul (hexp (hI h3))).mul
-    (hexp (hI (h1.add h4)).neg)).mul (hexp (hI h3).neg)
+  exact ((((analyticAt_exp_I_smul h1).mul (analyticAt_exp_I_smul h2)).mul
+    (analyticAt_exp_I_smul h3)).mul (analyticAt_exp_neg_I_smul (h1.add h4))).mul
+    (analyticAt_exp_neg_I_smul h3)
 
 /-- `Ψ` is holomorphic where the product is within the radius of convergence of the logarithm. -/
 theorem analyticAt_reductionRemainder {w : Mat × Mat × Mat × Mat}
@@ -268,6 +268,7 @@ theorem mono (h : ReductionConstants G ρ c) {ρ' c' : ℝ} (hρ' : 0 < ρ') (h�
   norm_fderiv_le w hw := (h.norm_fderiv_le w (hw.trans (by linarith))).trans hc
   norm_fderiv_fderiv_le w hw := (h.norm_fderiv_fderiv_le w (hw.trans (by linarith))).trans hc
 
+/-- `c_G ≥ 0`. -/
 theorem nonneg (h : ReductionConstants G ρ c) : 0 ≤ c := zero_le_one.trans h.one_le
 
 /-- `Ψ` is holomorphic where the arguments have norm less than `ρ₀`. -/
@@ -304,13 +305,13 @@ private theorem eventually_norm_smul_lt (V : Mat) : ∀ᶠ s : ℂ in 𝓝 0, �
   exact hc.continuousAt.eventually_lt_const (by simpa using Real.log_pos one_lt_two)
 
 /-- `∂_X Ψ` vanishes at `(X, 0, 0, 0)`. -/
-theorem fderiv_fst_eq_zero (h : ReductionConstants G ρ c) {X : Mat} (hX : ‖X‖ < ρ) (V : Mat) :
+theorem fderiv_X_eq_zero (h : ReductionConstants G ρ c) {X : Mat} (hX : ‖X‖ < ρ) (V : Mat) :
     fderiv ℂ (reductionRemainder (N := N)) (X, 0, 0, 0) (V, 0, 0, 0) = 0 :=
   h.fderiv_apply_eq_zero (by simpa [Prod.norm_mk, h.pos] using hX) _
     (.of_forall fun s ↦ by simp [reductionRemainder])
 
 /-- `∂_Z Ψ` vanishes at `(0, 0, Z, 0)`. -/
-theorem fderiv_trd_eq_zero (h : ReductionConstants G ρ c) {Z : Mat} (hZ : ‖Z‖ < ρ) (V : Mat) :
+theorem fderiv_Z_eq_zero (h : ReductionConstants G ρ c) {Z : Mat} (hZ : ‖Z‖ < ρ) (V : Mat) :
     fderiv ℂ (reductionRemainder (N := N)) (0, 0, Z, 0) (0, 0, V, 0) = 0 :=
   h.fderiv_apply_eq_zero (by simpa [Prod.norm_mk, h.pos] using hZ) _
     (.of_forall fun s ↦ by simp [reductionRemainder])
@@ -321,63 +322,31 @@ theorem fderiv_zero (h : ReductionConstants G ρ c) :
   have h0 : ‖(0 : Mat × Mat × Mat × Mat)‖ < ρ := by simpa using h.pos
   have h2 (V : Mat) : fderiv ℂ (reductionRemainder (N := N)) 0 (0, V, 0, 0) = 0 :=
     h.fderiv_apply_eq_zero h0 _ ((eventually_norm_smul_lt V).mono fun s hs ↦ by
-      simp [reductionRemainder, reductionPhase_snd hs])
+      simp [reductionRemainder, reductionPhase_Y hs])
   have h4 (V : Mat) : fderiv ℂ (reductionRemainder (N := N)) 0 (0, 0, 0, V) = 0 :=
     h.fderiv_apply_eq_zero h0 _ ((eventually_norm_smul_lt V).mono fun s hs ↦ by
-      simp [reductionRemainder, reductionPhase_fth hs])
+      simp [reductionRemainder, reductionPhase_A hs])
   refine ContinuousLinearMap.ext fun ⟨X, Y, Z, A⟩ ↦ ?_
   have e : ((X, Y, Z, A) : Mat × Mat × Mat × Mat) =
       (X, 0, 0, 0) + (0, Y, 0, 0) + (0, 0, Z, 0) + (0, 0, 0, A) := by simp
   rw [e, map_add, map_add, map_add, h2, h4]
   have h1 : fderiv ℂ (reductionRemainder (N := N)) 0 (X, 0, 0, 0) = 0 :=
-    h.fderiv_fst_eq_zero (X := 0) (by simpa using h.pos) X
+    h.fderiv_X_eq_zero (X := 0) (by simpa using h.pos) X
   have h3 : fderiv ℂ (reductionRemainder (N := N)) 0 (0, 0, Z, 0) = 0 :=
-    h.fderiv_trd_eq_zero (Z := 0) (by simpa using h.pos) Z
+    h.fderiv_Z_eq_zero (Z := 0) (by simpa using h.pos) Z
   rw [h1, h3]
   simp
 
-/-- `‖∂_X Ψ‖ ≤ c_G (‖Y‖ + ‖Z‖ + ‖A‖)`. -/
-theorem norm_fderiv_fst_le (h : ReductionConstants G ρ c) {X Y Z A : Mat}
-    (hw : ‖(X, Y, Z, A)‖ ≤ ρ / 2) (V : Mat) :
-    ‖fderiv ℂ (reductionRemainder (N := N)) (X, Y, Z, A) (V, 0, 0, 0)‖ ≤
-      c * (‖Y‖ + ‖Z‖ + ‖A‖) * ‖V‖ := by
-  have hX : ‖X‖ ≤ ρ / 2 := (norm_fst_le (X, Y, Z, A)).trans hw
-  have hX' : ‖((X, 0, 0, 0) : Mat × Mat × Mat × Mat)‖ ≤ ρ / 2 := by
-    simpa [Prod.norm_mk, h.pos.le] using hX
-  have h1 := (fderiv ℂ (reductionRemainder (N := N)) (X, Y, Z, A) -
-    fderiv ℂ (reductionRemainder (N := N)) (X, 0, 0, 0)).le_of_opNorm_le
-      (h.norm_fderiv_sub_le hw hX') (V, 0, 0, 0)
-  rw [sub_apply, h.fderiv_fst_eq_zero (hX.trans_lt (half_lt_self h.pos)), sub_zero] at h1
-  refine h1.trans ?_
-  have hc := h.nonneg
-  have hV : ‖((V, 0, 0, 0) : Mat × Mat × Mat × Mat)‖ = ‖V‖ := by simp [Prod.norm_mk]
-  rw [hV]
-  gcongr
-  simp only [Prod.mk_sub_mk, sub_self, sub_zero, Prod.norm_mk, norm_zero]
-  have := norm_nonneg Y; have := norm_nonneg Z; have := norm_nonneg A
-  refine max_le ?_ (max_le ?_ (max_le ?_ ?_)) <;> linarith
-
-/-- `‖∂_Z Ψ‖ ≤ c_G (‖X‖ + ‖Y‖ + ‖A‖)`. -/
-theorem norm_fderiv_trd_le (h : ReductionConstants G ρ c) {X Y Z A : Mat}
-    (hw : ‖(X, Y, Z, A)‖ ≤ ρ / 2) (V : Mat) :
-    ‖fderiv ℂ (reductionRemainder (N := N)) (X, Y, Z, A) (0, 0, V, 0)‖ ≤
-      c * (‖X‖ + ‖Y‖ + ‖A‖) * ‖V‖ := by
-  have hZ : ‖Z‖ ≤ ρ / 2 := (norm_fst_le (Z, A)).trans <| (norm_snd_le (Y, Z, A)).trans <|
-    (norm_snd_le (X, Y, Z, A)).trans hw
-  have hZ' : ‖((0, 0, Z, 0) : Mat × Mat × Mat × Mat)‖ ≤ ρ / 2 := by
-    simpa [Prod.norm_mk, h.pos.le] using hZ
-  have h1 := (fderiv ℂ (reductionRemainder (N := N)) (X, Y, Z, A) -
-    fderiv ℂ (reductionRemainder (N := N)) (0, 0, Z, 0)).le_of_opNorm_le
-      (h.norm_fderiv_sub_le hw hZ') (0, 0, V, 0)
-  rw [sub_apply, h.fderiv_trd_eq_zero (hZ.trans_lt (half_lt_self h.pos)), sub_zero] at h1
-  refine h1.trans ?_
-  have hc := h.nonneg
-  have hV : ‖((0, 0, V, 0) : Mat × Mat × Mat × Mat)‖ = ‖V‖ := by simp [Prod.norm_mk]
-  rw [hV]
-  gcongr
-  simp only [Prod.mk_sub_mk, sub_self, sub_zero, Prod.norm_mk, norm_zero]
-  have := norm_nonneg X; have := norm_nonneg Y; have := norm_nonneg A
-  refine max_le ?_ (max_le ?_ (max_le ?_ ?_)) <;> linarith
+/-- **A derivative of `Ψ` in a direction in which it vanishes at `w'`** is at most
+`c_G ‖w - w'‖ ‖v‖` at `w`.  With `fderiv_X_eq_zero`, `w' = (X, 0, 0, 0)`, and `fderiv_Z_eq_zero`,
+`w' = (0, 0, Z, 0)`, this gives the bounds `‖∂_X Ψ‖ ≤ c_G (‖Y‖ + ‖Z‖ + ‖A‖)` and
+`‖∂_Z Ψ‖ ≤ c_G (‖X‖ + ‖Y‖ + ‖A‖)` of [WL] `eq:reduction-remainder`. -/
+theorem norm_fderiv_apply_le_of_eq_zero (h : ReductionConstants G ρ c)
+    {w w' v : Mat × Mat × Mat × Mat} (hw : ‖w‖ ≤ ρ / 2) (hw' : ‖w'‖ ≤ ρ / 2)
+    (hv : fderiv ℂ (reductionRemainder (N := N)) w' v = 0) :
+    ‖fderiv ℂ (reductionRemainder (N := N)) w v‖ ≤ c * ‖w - w'‖ * ‖v‖ := by
+  simpa only [sub_apply, hv, sub_zero] using
+    ContinuousLinearMap.le_of_opNorm_le _ (h.norm_fderiv_sub_le hw hw') v
 
 /-- `‖D Ψ(X, Y, Z, A)‖ ≤ c_G (‖X‖ + ‖Y‖ + ‖Z‖ + ‖A‖)`; in particular this bounds `∂_Y Ψ`. -/
 theorem norm_fderiv_le_mul (h : ReductionConstants G ρ c) {X Y Z A : Mat}
@@ -432,15 +401,27 @@ theorem norm_reductionRemainder_sub_le (h : ReductionConstants G ρ c) {x y z s 
       c * (y + z + s) * ‖X' - X‖ + c * (x + y + z + s) * ‖Y' - Y‖ +
         c * (x + y + s) * ‖Z' - Z‖ := by
   have hc := h.nonneg
+  have hx0 := (norm_nonneg X).trans hX
+  have hy0 := (norm_nonneg Y).trans hY
+  have hz0 := (norm_nonneg Z).trans hZ
+  have hs0 := (norm_nonneg A).trans hA
   have hρ (v : Mat × Mat × Mat × Mat) (hv : v ∈ box x y z s) : ‖v‖ ≤ ρ / 2 :=
     norm_le_of_mem_box hx hy hz hs hv
   have h1 : ‖reductionRemainder (X', Y, Z, A) - reductionRemainder (X, Y, Z, A)‖ ≤
       c * (y + z + s) * ‖X' - X‖ := by
     refine h.norm_sub_le (convex_box x y z s) hρ (mem_box.2 ⟨hX, hY, hZ, hA⟩)
       (mem_box.2 ⟨hX', hY, hZ, hA⟩) fun ⟨X₁, Y₁, Z₁, A₁⟩ hv ↦ ?_
-    obtain ⟨-, hY₁, hZ₁, hA₁⟩ := mem_box.1 hv
+    obtain ⟨hX₁, hY₁, hZ₁, hA₁⟩ := mem_box.1 hv
     simp only [Prod.mk_sub_mk, sub_self]
-    exact (h.norm_fderiv_fst_le (hρ _ hv) _).trans (by gcongr)
+    refine (h.norm_fderiv_apply_le_of_eq_zero (hρ _ hv) (w' := (X₁, 0, 0, 0))
+      (hρ _ (mem_box.2 (by simp [hX₁, hy0, hz0, hs0])))
+      (h.fderiv_X_eq_zero ((hX₁.trans hx).trans_lt (half_lt_self h.pos)) _)).trans ?_
+    have h1 : ‖(X₁, Y₁, Z₁, A₁) - (X₁, 0, 0, 0)‖ ≤ y + z + s := by
+      simp only [Prod.mk_sub_mk, sub_self, sub_zero, Prod.norm_mk, norm_zero, max_le_iff]
+      exact ⟨by linarith, by linarith, by linarith, by linarith⟩
+    have h2 : ‖((X' - X, 0, 0, 0) : Mat × Mat × Mat × Mat)‖ = ‖X' - X‖ := by simp [Prod.norm_mk]
+    rw [h2]
+    gcongr
   have h2 : ‖reductionRemainder (X', Y', Z, A) - reductionRemainder (X', Y, Z, A)‖ ≤
       c * (x + y + z + s) * ‖Y' - Y‖ := by
     refine h.norm_sub_le (convex_box x y z s) hρ (mem_box.2 ⟨hX', hY, hZ, hA⟩)
@@ -455,9 +436,17 @@ theorem norm_reductionRemainder_sub_le (h : ReductionConstants G ρ c) {x y z s 
       c * (x + y + s) * ‖Z' - Z‖ := by
     refine h.norm_sub_le (convex_box x y z s) hρ (mem_box.2 ⟨hX', hY', hZ, hA⟩)
       (mem_box.2 ⟨hX', hY', hZ', hA⟩) fun ⟨X₁, Y₁, Z₁, A₁⟩ hv ↦ ?_
-    obtain ⟨hX₁, hY₁, -, hA₁⟩ := mem_box.1 hv
+    obtain ⟨hX₁, hY₁, hZ₁, hA₁⟩ := mem_box.1 hv
     simp only [Prod.mk_sub_mk, sub_self]
-    exact (h.norm_fderiv_trd_le (hρ _ hv) _).trans (by gcongr)
+    refine (h.norm_fderiv_apply_le_of_eq_zero (hρ _ hv) (w' := (0, 0, Z₁, 0))
+      (hρ _ (mem_box.2 (by simp [hZ₁, hx0, hy0, hs0])))
+      (h.fderiv_Z_eq_zero ((hZ₁.trans hz).trans_lt (half_lt_self h.pos)) _)).trans ?_
+    have h1 : ‖(X₁, Y₁, Z₁, A₁) - (0, 0, Z₁, 0)‖ ≤ x + y + s := by
+      simp only [Prod.mk_sub_mk, sub_self, sub_zero, Prod.norm_mk, norm_zero, max_le_iff]
+      exact ⟨by linarith, by linarith, by linarith, by linarith⟩
+    have h2 : ‖((0, 0, Z' - Z, 0) : Mat × Mat × Mat × Mat)‖ = ‖Z' - Z‖ := by simp [Prod.norm_mk]
+    rw [h2]
+    gcongr
   calc _ = ‖(reductionRemainder (X', Y, Z, A) - reductionRemainder (X, Y, Z, A)) +
         (reductionRemainder (X', Y', Z, A) - reductionRemainder (X', Y, Z, A)) +
         (reductionRemainder (X', Y', Z', A) - reductionRemainder (X', Y', Z, A))‖ := by
