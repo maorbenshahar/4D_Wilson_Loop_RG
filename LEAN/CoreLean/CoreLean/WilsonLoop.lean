@@ -2225,6 +2225,7 @@ public import CoreLean.WilsonLoop.Core.NestedDirichletLifts
 public import CoreLean.WilsonLoop.Core.NestedDirichletLinearising
 public import CoreLean.WilsonLoop.Core.NestedDirichletOperators
 public import CoreLean.WilsonLoop.Core.NestedDirichletSolutions
+public import CoreLean.WilsonLoop.Core.NestedDirichletTriples
 public import CoreLean.WilsonLoop.Core.NestedLabels
 public import CoreLean.WilsonLoop.Core.NestedMinimisers
 public import CoreLean.WilsonLoop.Core.NestedScalarProjection

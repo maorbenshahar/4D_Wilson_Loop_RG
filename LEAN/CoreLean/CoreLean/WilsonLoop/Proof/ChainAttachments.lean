@@ -1316,6 +1316,8 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.thirdFieldRows_eq_zero_of_notMem_domain
   have _ := @Label.AreSmallOld.cutRows_support_thirdFieldRows_eq_zero
   have _ := @Label.AreSmallOld.pairLabelData_eq_oldField
+  -- Core lem:nested-dirichlet(iii), (iv), for triples read on sets larger than the domains.
+  have _ := @RetainedVariational.IsDirichletTriple.tripleSolCan_eq
   trivial
 
 end CoreLean.WilsonLoop
