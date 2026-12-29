@@ -1955,6 +1955,7 @@ public import CoreLean.WilsonLoop.Core.PieceSum
 public import CoreLean.WilsonLoop.Core.PieceSymmetry
 public import CoreLean.WilsonLoop.Core.PlainChain
 public import CoreLean.WilsonLoop.Core.PlainChainFrame
+public import CoreLean.WilsonLoop.Core.PlainChainLinks
 public import CoreLean.WilsonLoop.Core.PlainCovariance
 public import CoreLean.WilsonLoop.Core.PlaneWaveCurves
 public import CoreLean.WilsonLoop.Core.PlaneWaveFibreSumAbove

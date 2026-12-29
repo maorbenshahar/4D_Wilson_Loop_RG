@@ -911,6 +911,11 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.IsSecondConfig.isBasedLinkChain_of_componentsIn_eq_empty
   have _ := @Label.AreSmallOld.thirdAverageRadius_pos
   have _ := @Label.AreSmallOld.IsSecondConfig.isFrame_thirdConfig_of_componentsIn_eq_empty
+  -- def:plain-chain, eq:link: the frames of the three plain minimisers.
+  have _ := @Label.AreSmallOld.IsLinkChain.isFrame_plainFirst
+  have _ := @Label.AreSmallOld.IsLinkChain.isFrame_plainSecond
+  have _ := @Label.AreSmallOld.IsLinkChain.isFrame_plainThird_of_componentsIn_eq_empty
+  have _ := @Label.AreSmallOld.IsPlainChainOf.agreeOnInner
   trivial
 
 end CoreLean.WilsonLoop
