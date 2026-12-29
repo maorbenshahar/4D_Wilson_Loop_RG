@@ -309,6 +309,72 @@ structure LastStageInputs : Prop extends HasRealPoints N Q Qℝ where
     0 ≤ η ∧ D.a + D.b + η ≤ ϑl ∧ EqOnBondsIn (𝔖).Y (c p)
       ((𝔖).D'.minimiserAt 𝔫.cubeTest.hG (𝔖).Y Z (𝒱 p))
 
+/-- Initial link inputs for the downward induction of `lem:stage-frame`. The comparison
+at the hole is supplied by the construction for `prop:third-configuration`. The
+box exponent is chosen here. Its holomorphy and reality on the parameter family
+are required only on the refined rows inside the punctured domain. -/
+theorem exists_lastStageReady
+    (h : h𝒳.LastStageInputs hX hL 𝔫 U ν Q Qℝ D c W₂ 𝒱 ϑf ϑl)
+    (hh : ∀ p ∈ Q, h𝒳.ThirdStageHole hX hL 𝔫 U (𝒱 p) (D.base p) (D.inner p)
+      (D.transform p) C₃₁ rh)
+    (hb : ∀ p ∈ Q, ∃ T, h𝒳.LastStageComparison hX hL 𝔫 ϑ T (𝒱 p) (D.base p)
+      (D.inner p) (D.outer p) (D.transform p))
+    (ho : ∀ p ∈ Q, ∀ y ∈ (𝔖).boundarySites n Y, LastStageOuterAt C G Kd k a y
+      (unitNorm U₀ (D.outer p) ((𝔖).D.spacingAt y) y))
+    (hreg : ∀ f : E → LayerValues Mat C.toScales,
+      (∀ p ∈ Q, h𝒳.IsLastStageRows hX hL 𝔫 ϑ (𝒱 p) (D.base p) (D.inner p) (D.outer p)
+        (D.transform p) (f p)) →
+      ∀ i hi, ∀ b ∈ (𝔖).D'.layerBonds i hi, b ∈ C.bondsWithin i hi (𝔖).Y →
+        (∀ p ∈ Q, AnalyticAt ℂ (fun q ↦ f q i b.1 b.2) p) ∧
+        ∀ p ∈ Qℝ, f p i b.1 b.2 ∈ G.lie)
+    (hϑ : 0 ≤ ϑ) (hc : ϑ ≤ (IsSmallOld.exists_boxPairReferenceAt_mem_sup G C.L).choose)
+    (hs : P.δ' n + ϑ ≤ 1 / 32)
+    (hlog : 9 / 8 * (P.δ' n + ϑ) ≤ (exists_bondRows_mem_lieC G).choose)
+    (h₃ : 0 ≤ C₃₁ * (rh + P.δ' n)) (hk : 0 ≤ k) (ha : 0 ≤ a)
+    (hfields : C₃₁ * (rh + P.δ' n) + lastStageOuterCost C Kd k a ≤ D.a)
+    (hrows : 2 * P.δ' n + 2 * ϑ ≤ D.b)
+    (hlink : (𝔖).AreLinkMaps n Y 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑcol ϑf ϑl Cl Cfl cg Cβ
+      (restrict (𝔖).X U) D.maps)
+    (hτ : D.τ ≤ ϑl) (hsize : D.a + D.b ≤ ϑl) (hτ₀ : 0 ≤ D.τ) (hγ : D.γ ≤ 1)
+    (hδ : 0 ≤ ν.rate) (hCl : 0 ≤ Cl) (hCfl : 0 ≤ Cfl) (hcol : (𝔖).D'.HasCollar (𝔖).Y)
+    (hU : IsReferenceField (𝔖) 𝔫.cubeTest.hG D.maps.refConst (restrict (𝔖).X U))
+    (ht : 0 ≤ D.maps.refConst) (hv : 0 ≤ ν.a₀v)
+    (hv' : ν.a₀v ≤ stageLinkRadius 𝔫.cubeTest.hr 𝔫.cubeTest.hG C.L)
+    (hz : 0 ≤ D.maps.centre.bound)
+    (hr : D.maps.centre.radius ≤ stageLinkRadius 𝔫.cubeTest.hr 𝔫.cubeTest.hG C.L)
+    (hr' : D.maps.centre.bound * D.maps.centre.radius ≤
+      stageLinkRadius 𝔫.cubeTest.hr 𝔫.cubeTest.hG C.L)
+    (hsmall : D.maps.refConst + 20 * (D.τ + Cfl * stageFlowSize Cl (D.a + D.b)) ≤
+      stageLinkRadius 𝔫.cubeTest.hr 𝔫.cubeTest.hG C.L) :
+    ∃ L : StageFrameData G C.toScales E,
+      L.Ready (𝔖) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν U n Y Q Qℝ Cl Cfl cg Cβ c ∧
+      (∀ p ∈ Q, (L.base p).config = W₂ p) ∧
+      (∀ p ∈ Q, h𝒳.IsLastStageRows hX hL 𝔫 ϑ (𝒱 p) (L.base p) (L.inner p) (L.outer p)
+        (L.transform p) (L.exponent p)) ∧ L = { D with exponent := L.exponent } := by
+  have hrow (p) (hp : p ∈ Q) := (hb p hp).choose_spec.exists_rows (hh p hp) hϑ hc hs hlog
+  choose! f hf using hrow
+  have hδn := P.δ'_pos n
+  have hb₀ : 0 ≤ D.b := le_trans (by positivity) hrows
+  have ha₀ := (add_nonneg h₃ (lastStageOuterCost_nonneg C Kd hk ha)).trans hfields
+  refine ⟨{ D with exponent := f }, ?_, h.last, hf, rfl⟩
+  refine ⟨?_, ⟨ϑcol, ϑf, ϑl, hlink, hτ, hsize, ?_⟩, hτ₀, add_nonneg ha₀ hb₀, hγ, hδ,
+    hCl, hCfl, C.two_le_mT, 𝔫.two_mul_L_le_mul_pow_eMc, hcol, hU, ht, hv, hv', hz, hr, hr',
+    hsmall⟩
+  · refine ⟨h.toHasRealPoints, h.base, h.plus, h.gauge, h.inner, h.outer, h.cutoff, ?_, hb₀,
+      fun p hp x _ ↦ ((hh p hp).fields_le h₃ hk ha (ho p hp) hδ x).trans hfields, ?_,
+      h.real_config, h.real_gauge, h.real_fields, ?_⟩
+    · intro p hp
+      have he := (hf p hp).exponent
+      exact ⟨he.mem, he.eq_zero, fun i hi b hr hy ↦ (he.norm_le i hi b hr hy).trans hrows⟩
+    · intro p hp
+      have hj := h.analytic p hp
+      exact ⟨hj.config, hj.fluctuation, hj.inner, hj.outer,
+        fun i hi b hr hy ↦ (hreg f hf i hi b hr hy).1 p hp⟩
+    · exact fun p hp i hi b hr hy ↦ (hreg f hf i hi b hr hy).2 p hp
+  · intro p hp
+    obtain ⟨Z, h₀, w, η, he, hZ, hw, hη, hη', hres⟩ := h.restriction p hp
+    exact ⟨Z, h₀, w, 𝒱 p, η, he, hZ, hw, hη, hη', (hf p hp).data, hres⟩
+
 /-- Initial state for the downward induction of `lem:stage-frame`. The comparison
 at the hole is supplied by the construction for `prop:third-configuration`. The
 box exponent is chosen here. Its holomorphy and reality on the parameter family
@@ -351,29 +417,9 @@ theorem exists_lastStageState
       (∀ p ∈ Q, (L.base p).config = W₂ p) ∧
       (∀ p ∈ Q, h𝒳.IsLastStageRows hX hL 𝔫 ϑ (𝒱 p) (L.base p) (L.inner p) (L.outer p)
         (L.transform p) (L.exponent p)) ∧ L = { D with exponent := L.exponent } := by
-  have hrow (p) (hp : p ∈ Q) := (hb p hp).choose_spec.exists_rows (hh p hp) hϑ hc hs hlog
-  choose! f hf using hrow
-  have hδn := P.δ'_pos n
-  have hb₀ : 0 ≤ D.b := le_trans (by positivity) hrows
-  have ha₀ := (add_nonneg h₃ (lastStageOuterCost_nonneg C Kd hk ha)).trans hfields
-  refine ⟨{ D with exponent := f }, StageFrameData.Ready.state ?_, h.last, hf, rfl⟩
-  refine ⟨?_, ⟨ϑcol, ϑf, ϑl, hlink, hτ, hsize, ?_⟩, hτ₀, add_nonneg ha₀ hb₀, hγ, hδ,
-    hCl, hCfl, C.two_le_mT, 𝔫.two_mul_L_le_mul_pow_eMc, hcol, hU, ht, hv, hv', hz, hr, hr',
-    hsmall⟩
-  · refine ⟨h.toHasRealPoints, h.base, h.plus, h.gauge, h.inner, h.outer, h.cutoff, ?_, hb₀,
-      fun p hp x _ ↦ ((hh p hp).fields_le h₃ hk ha (ho p hp) hδ x).trans hfields, ?_,
-      h.real_config, h.real_gauge, h.real_fields, ?_⟩
-    · intro p hp
-      have he := (hf p hp).exponent
-      exact ⟨he.mem, he.eq_zero, fun i hi b hr hy ↦ (he.norm_le i hi b hr hy).trans hrows⟩
-    · intro p hp
-      have hj := h.analytic p hp
-      exact ⟨hj.config, hj.fluctuation, hj.inner, hj.outer,
-        fun i hi b hr hy ↦ (hreg f hf i hi b hr hy).1 p hp⟩
-    · exact fun p hp i hi b hr hy ↦ (hreg f hf i hi b hr hy).2 p hp
-  · intro p hp
-    obtain ⟨Z, h₀, w, η, he, hZ, hw, hη, hη', hres⟩ := h.restriction p hp
-    exact ⟨Z, h₀, w, 𝒱 p, η, he, hZ, hw, hη, hη', (hf p hp).data, hres⟩
+  obtain ⟨L, hready, he, hL, hD⟩ := exists_lastStageReady h hh hb ho hreg hϑ hc hs hlog h₃
+    hk ha hfields hrows hlink hτ hsize hτ₀ hγ hδ hCl hCfl hcol hU ht hv hv' hz hr hr' hsmall
+  exact ⟨L, hready.state, he, hL, hD⟩
 
 end Label.AreSmallOld
 
