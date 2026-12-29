@@ -153,7 +153,7 @@ theorem HasSupportMovedMinimiser.exists_pairLabelConfig_eq_of_isRealFields
       DifferentiableAt ℂ (f z) u ∧
       ∀ V' : Data G C.toScales, W u = V'.toComplex →
         hX.pairLabelConfig hL 𝔫 z (W u) A.toForms m b.1 b.2 =
-          hX.realLabelConfig hL 𝔫 V' A m ⟨b, hb'⟩ := by
+          ((hX.realLabelConfig hL 𝔫 V' A m).extend F.background).toConfig b.1 b.2 := by
     obtain ⟨hreg, Br, hFr, hz⟩ := hZ z hz
     have hnear : hX.IsNearRealFields hL V Br z.coord rd (u.move V) B A.toForms := by
       refine ⟨fun d _ ↦ ⟨_, extendLieC_mem_lieC u d, (norm_le_pi_norm _ d).trans
@@ -164,17 +164,30 @@ theorem HasSupportMovedMinimiser.exists_pairLabelConfig_eq_of_isRealFields
           (hFr.box i hi d hd).2).trans (by linarith [hs.δ'_le_half]))
       · exact (norm_sub_le _ _).trans ((add_le_add (hF.norm_coord_le k hk)
           (hFr.norm_coord_le k hk)).trans (by linarith [hδ' _ (Nat.le_add_right _ k) hk.le]))
-    have h := (HA C hL 𝔫 h𝔫.toUsesMinimiserConstants h𝔫.eMc_le_eM₂ t ht.symm n ℓ P X hX rd rd
-      hd le_rfl (by linarith) (by linarith) (hM.trans h₁) V hF.plaqSmallOn R F.toComplex Br
+    obtain ⟨hdef, h⟩ := HA C hL 𝔫 h𝔫.toUsesMinimiserConstants h𝔫.eMc_le_eM₂ t ht.symm n ℓ P X hX
+      rd rd hd le_rfl (by linarith) (by linarith) (hM.trans h₁) V hF.plaqSmallOn R F.toComplex Br
       (fun i hi d hd ↦ (hFr.box i hi d hd).imp_right fun h ↦ h.trans (by linarith [hs.δ'_le_half]))
       z hz hreg (fun k hk ↦ (hFr.norm_coord_le k hk).trans
         (by linarith [hδ' _ (Nat.le_add_right _ k) hk.le])) hx₁'
       (fun u : ℓ.OuterCoordinates P.toOperationParams X hG ↦ u.move V)
       (fun _ ↦ B) (fun _ ↦ A.toForms) u hnear
       (fun d _ ↦ OuterCoordinates.analyticAt_move analyticAt_id V d)
-      (fun _ _ _ _ ↦ analyticAt_const) (fun _ _ ↦ analyticAt_const)).2
+      (fun _ _ _ _ ↦ analyticAt_const) (fun _ _ ↦ analyticAt_const)
     refine ⟨((h m hm).2.2 b hb').differentiableAt, fun V' hV' ↦ ?_⟩
     have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel hX.isActive.depth_lt.le
+    by_cases hbS : b ∈ bondsIn (ℓ.componentSupport X)
+    swap
+    · have hbP : b ∉ bondsIn ℓ.supportPlus := fun h ↦ hbS (mem_bondsIn.2
+        ⟨mem_componentSupport.2 ⟨(mem_bondsIn.1 hb').1, (mem_bondsIn.1 h).1⟩,
+          mem_componentSupport.2 ⟨(mem_bondsIn.1 hb').2, (mem_bondsIn.1 h).2⟩⟩)
+      have hstage := hdef.config m (by omega)
+      refine (hstage.isSupportBackgroundBase.complexAxialMinimiser_apply_of_notMem_bondsIn
+        (h𝔫.minimiserHyp_stageLocalSeq hX hL m).hasCollar hstage.layerRows_mem hbS).trans
+        (congrArg Subtype.val ?_)
+      rw [hreg.field_eq m (by omega)]
+      exact (IsSmallOld.realLabelField_apply_eq_background (F := F) hz _ m hb' hbP).trans
+        (SupportField.extend_of_notMem _ _ hbS).symm
+    refine Eq.trans ?_ (congrArg Subtype.val (SupportField.extend_of_mem _ _ hbS).symm)
     have hmov (k) (hk : P.oldOrder n + k ≤ n) :=
       (h k (by omega)).1.isMoveOn
     rw [hV']
@@ -182,7 +195,7 @@ theorem HasSupportMovedMinimiser.exists_pairLabelConfig_eq_of_isRealFields
       (V := V') (B := A) (fun k hk ↦ (hF.norm_coord_le k hk).trans
         (by linarith [hδ' _ (Nat.le_add_right _ k) hk.le]))
       (η := labelMoveSize C P.toOperationParams Kc C₂₄ rd) (by unfold labelMoveSize; positivity)
-      (by linarith only [ha']) ?_ m).2 (by omega)).2 b hb'
+      (by linarith only [ha']) ?_ m).2 (by omega)).2 b hbS
     intro k hk i hi
     have hh := hmov k hk i hi
     change G.IsMoveOn _ _ _ (hX.pairLabelData hL 𝔫 z (W u) A.toForms k i) at hh
