@@ -70,7 +70,7 @@ local notation "split₁" => ThirdSourceSplit h𝒳 hL 𝔫 ν Y₁ Y₃ Z Λ₁
 local notation "𝔑" => chainSource h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z (LinkObjects.cutoff Λ₁)
   (LinkObjects.cutoff Λ₂) (LinkObjects.cutoff Λ₃) (LinkObjects.argument Λ₁)
   (LinkObjects.argument Λ₂) (LinkObjects.argument Λ₃)
-local notation "previous" => HasLocalSecondField h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃ a
+local notation "previous" => HasSecondFieldBound h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃ T p a
 local notation "factor" => (6210 + linkSourceConst Cl 1) *
   ((coef) * Scales.L (CubeSystem.toScales C))
 open LatticeKappa LatticePaths SmallFieldBlocks Transports
