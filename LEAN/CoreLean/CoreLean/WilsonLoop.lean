@@ -1332,6 +1332,7 @@ public import CoreLean.WilsonLoop.Core.FrameBaseAtLinkSecond
 public import CoreLean.WilsonLoop.Core.FrameBaseAtLinkSettings
 public import CoreLean.WilsonLoop.Core.FrameBaseCurrent
 public import CoreLean.WilsonLoop.Core.FrameBaseGauge
+public import CoreLean.WilsonLoop.Core.FrameCoordinateFamily
 public import CoreLean.WilsonLoop.Core.FreeActionBase
 public import CoreLean.WilsonLoop.Core.FreeActionStationary
 public import CoreLean.WilsonLoop.Core.FreeData
@@ -5028,6 +5029,7 @@ public import CoreLean.WilsonLoop.Proof.LowerScaleActualDomains
 public import CoreLean.WilsonLoop.Proof.LowerScaleActualFamilies
 public import CoreLean.WilsonLoop.Proof.LowerScaleActualNumbers
 public import CoreLean.WilsonLoop.Proof.LowerScaleChain
+public import CoreLean.WilsonLoop.Proof.LowerScaleFrame
 public import CoreLean.WilsonLoop.Proof.LowerScaleReading
 public import CoreLean.WilsonLoop.Proof.LowerScaleRegular
 public import CoreLean.WilsonLoop.Proof.LowerScaleRest

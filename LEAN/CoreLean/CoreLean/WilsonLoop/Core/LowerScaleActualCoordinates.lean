@@ -72,6 +72,22 @@ theorem Quint.second_fixForms (P Q : Quint N n) :
   simp only [second, fixForms, cfg, base]
   abel
 
+/-- The gauge field of the pair of a quintuple with entries in `𝔤^c` lies in `G^c`. -/
+theorem Quint.InLie.cfg_mem {Q : Quint N n} (hQ : Q.InLie G) (a : ℂ) (hG : G.LieInput)
+    (μ : Fin 4) (x : Site n) : Q.cfg a μ x ∈ G.complexified :=
+  expMul_mem a hG (expMul_mem a hG (fun _ _ ↦ G.complexified.one_mem) hQ.B) hQ.A μ x
+
+/-- The second entry of the pair of a quintuple with entries in `𝔤^c` lies in `𝔤^c`. -/
+theorem Quint.InLie.second_mem {Q : Quint N n} (hQ : Q.InLie G) (a : ℂ) (hG : G.LieInput)
+    (μ : Fin 4) (x : Site n) : Q.second a hG μ x ∈ G.lieC := by
+  have h1 : ∀ μ x, (1 : Config N n) μ x ∈ G.complexified := fun _ _ ↦ G.complexified.one_mem
+  have hb := expMul_mem a hG h1 hQ.B
+  have add : ∀ {Y Z : Mat}, Y ∈ G.lieC → Z ∈ G.lieC → Y + Z ∈ G.lieC :=
+    (G.lieCSubmodule hG).add_mem
+  exact add ((G.lieCSubmodule hG).sub_mem (add (add (hQ.p μ x) (Ds2_mem a hG h1 hQ.K μ x))
+    (current_mem_lieC a hG (hQ.cfg_mem a hG) μ x)) (current_mem_lieC a hG hb μ x))
+    (D0_mem_lieC hG a hb hQ.ψ μ x)
+
 /-- The replacement is still in the complex Lie algebra and preserves
 antisymmetry of the two-form. -/
 theorem Quint.InLie.fixForms {P Q : Quint N n} (hP : P.InLie G) (hQ : Q.InLie G) :
@@ -79,17 +95,11 @@ theorem Quint.InLie.fixForms {P Q : Quint N n} (hP : P.InLie G) (hQ : Q.InLie G)
   refine ⟨hQ.A, hQ.B, hP.K, hP.ψ, fun μ x ↦ ?_, hP.skew⟩
   have h1 : ∀ μ x, (1 : Config N n) μ x ∈ G.complexified := fun _ _ ↦ G.complexified.one_mem
   have hb := expMul_mem a hG h1 hQ.B
-  have hc := expMul_mem a hG hb hQ.A
-  have add : ∀ {Y Z : Mat}, Y ∈ G.lieC → Z ∈ G.lieC → Y + Z ∈ G.lieC :=
-    (G.lieCSubmodule hG).add_mem
   have sub : ∀ {Y Z : Mat}, Y ∈ G.lieC → Z ∈ G.lieC → Y - Z ∈ G.lieC :=
     (G.lieCSubmodule hG).sub_mem
-  have hJ := current_mem_lieC a hG hc μ x
-  have hJ' := current_mem_lieC a hG hb μ x
-  have h₂ := add (sub (add (add (hQ.p μ x) (Ds2_mem a hG h1 hQ.K μ x)) hJ) hJ')
-    (D0_mem_lieC hG a hb hQ.ψ μ x)
-  exact sub (sub (add (sub h₂ (D0_mem_lieC hG a hb hP.ψ μ x)) hJ') hJ)
-    (Ds2_mem a hG h1 hP.K μ x)
+  exact sub (sub ((G.lieCSubmodule hG).add_mem (sub (hQ.second_mem a hG μ x)
+    (D0_mem_lieC hG a hb hP.ψ μ x)) (current_mem_lieC a hG hb μ x))
+    (current_mem_lieC a hG (hQ.cfg_mem a hG) μ x)) (Ds2_mem a hG h1 hP.K μ x)
 
 variable {Q : E → Quint N n}
 

@@ -1086,6 +1086,11 @@ theorem componentAttachments : True := by
   have _ := @exists_joined_mem_derivedOver
   -- lem:trivial-coordinates(i), prop:lower-scale-chain: the pairs of the coordinates there.
   have _ := @exists_quint_mem_derivedOver
+  -- prop:lower-scale-chain, def:derived-terms(i): the families of the coordinates in the classes
+  -- of a frame, and the pairs of the lower scales there.
+  have _ := @exists_isTrivialCoordinateFamily
+  have _ := @exists_mixedSecondFineFamilies_iff.{0}
+  have _ := @exists_lowerScalePairs_identity.{0}
   trivial
 
 end CoreLean.WilsonLoop
