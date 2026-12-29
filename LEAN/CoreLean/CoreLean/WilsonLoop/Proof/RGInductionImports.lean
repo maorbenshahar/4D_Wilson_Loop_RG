@@ -606,6 +606,7 @@ public import CoreLean.WilsonLoop.Proof.LayerBaseRuns
 public import CoreLean.WilsonLoop.Proof.LayerRepresentativeRuns
 public import CoreLean.WilsonLoop.Proof.LevelChainRun
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
+public import CoreLean.WilsonLoop.Proof.LowerBoxGauges
 public import CoreLean.WilsonLoop.Proof.LowerScaleActualCover
 public import CoreLean.WilsonLoop.Proof.LowerScaleActualDomains
 public import CoreLean.WilsonLoop.Proof.LowerScaleActualFamilies

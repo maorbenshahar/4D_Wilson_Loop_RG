@@ -1050,6 +1050,9 @@ theorem componentAttachments : True := by
   have _ := @exists_baseRead_of_move_regularField.{0}
   have _ := @IsConstructionPair.eqOnInterior_ofCurrent.{0}
   have _ := @exists_eventually_baseRead_background
+  -- lem:sets-in-spaces, part (a): the gauges of the boxes of a pair space over a regular field.
+  have _ := @GField.isRegularOn_of_mem_regularFields
+  have _ := @exists_hasGaugeOn_box
   trivial
 
 end CoreLean.WilsonLoop
