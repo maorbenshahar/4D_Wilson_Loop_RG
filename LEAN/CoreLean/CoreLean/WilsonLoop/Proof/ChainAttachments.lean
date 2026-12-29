@@ -615,6 +615,9 @@ theorem chainAttachments : True := by
   -- prop:third-pair-base: the third pair is a base for the chain of an operation of a lower order.
   have _ := @Label.IsThirdPairOperation.exists_gaugeField_and_centreGauge
   have _ := @Label.IsThirdPairFamily.exists_isChainBase.{0}
+  -- lem:component-cost, (K1) and (K2) of def:left-behind at boundary indices.
+  have _ := @CoreTerm.IsDensityTerm.isBodyBoundary_of_readingSet
+  have _ := @CoreTerm.IsDensityTerm.boundary_reading
   trivial
 
 end CoreLean.WilsonLoop
