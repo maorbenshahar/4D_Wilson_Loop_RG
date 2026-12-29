@@ -77,6 +77,7 @@ public import CoreLean.WilsonLoop.Core.ArgumentGauge
 public import CoreLean.WilsonLoop.Core.ArgumentRotation
 public import CoreLean.WilsonLoop.Core.AverageChainRule
 public import CoreLean.WilsonLoop.Core.AverageCovariance
+public import CoreLean.WilsonLoop.Core.AverageCurvature
 public import CoreLean.WilsonLoop.Core.AverageDefinedGauge
 public import CoreLean.WilsonLoop.Core.AverageDomain
 public import CoreLean.WilsonLoop.Core.AverageLatticeSymm
