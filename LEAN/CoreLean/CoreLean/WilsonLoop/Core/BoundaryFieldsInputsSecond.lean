@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsAtPair
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsFrame
+public import CoreLean.WilsonLoop.Core.BoxFrameMono
 public import CoreLean.WilsonLoop.Core.LinkRepairNumbers
 
 /-!
@@ -42,17 +43,6 @@ open AverageHolo Blocks SequenceIndex SmallFieldBlocks Transports
 open scoped Label
 
 variable {L N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
-
-omit [NeZero N] [CompactSpace G.carrier] in
-/-- A frame of a box with a larger constant. -/
-theorem IsBoxFrame.mono_const {S : Scales} {n : ℕ} {β t t' : ℝ} {Λ : Finset (Site S.size)}
-    {U : Config N S.size} {v : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {A : Form1 N S.size}
-    (h : IsBoxFrame S G n β t Λ U v A) (ht : t ≤ t') : IsBoxFrame S G n β t' Λ U v A :=
-  { h with
-    norm_le := fun b hb ↦ (h.norm_le b hb).trans ht
-    unitNorm_le := fun x hx ↦ (h.unitNorm_le x hx).trans ht
-    gradIncrement_le := fun x z γ hx hz hγ hd ↦
-      (h.gradIncrement_le x z γ hx hz hγ hd).trans (by gcongr) }
 
 omit [NeZero N] in
 /-- **`eq:boundary-field-condition` makes the field small on the collar** (Core,
