@@ -1055,6 +1055,8 @@ theorem componentAttachments : True := by
   have _ := @exists_hasGaugeOn_box
   -- lem:sets-in-spaces: the gauges and the derived charts over the fields of 𝔘_W(α).
   have _ := @exists_hasLowerRegularGauges_of_mem_regularFields
+  -- prop:lower-scale-chain, lem:sets-in-spaces: the regular part of a cell at the backgrounds.
+  have _ := @exists_eventually_mem_lowerRegular_background
   trivial
 
 end CoreLean.WilsonLoop
