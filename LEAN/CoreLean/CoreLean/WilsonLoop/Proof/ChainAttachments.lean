@@ -674,12 +674,19 @@ theorem chainAttachments : True := by
   have _ := @CoreTerm.IsDensityTerm.boundary_reading
   -- prop:lumped-real, (K4) outside the inner parts, with the spare exponential.
   have _ := @Label.LeftBehindValues.hasCubeTailBound_of_cubeExpansion.{0}
-  -- lem:component-cost, family bounds at the three lists and the new relic test.
+  -- lem:component-cost, family bounds for the three lists of def:left-behind.
   have _ := @Density.IsDensity.componentFamilies
   have _ := @CoreTerm.ComponentReading.common
   have _ := @Label.ComponentEvaluation.hasRealTermBounds_iff
   -- def:component-measure, readings at the fields on the support for each orientation.
   have _ := @Label.ComponentEvaluation.ae_mem_realEvaluations_readings
+  -- def:left-behind and lem:component-cost at the actual chain and frame.
+  have _ := @Label.AreSmallOld.sum_leftBehindTerm.{0, 0}
+  have _ := @Label.ComponentEvaluation.hasRealTermBounds
+  have _ := @exists_eventually_componentFamilies
+  have _ := @Label.ComponentEvaluation.cubeExpansion
+  have _ := @CoreTerm.IsDensityTerm.bodyDomains
+  have _ := @Label.ComponentEvaluation.hasComponentReadings
   trivial
 
 end CoreLean.WilsonLoop

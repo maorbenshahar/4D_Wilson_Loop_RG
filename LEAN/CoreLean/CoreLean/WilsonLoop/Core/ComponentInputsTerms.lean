@@ -467,9 +467,9 @@ variable {V : ParameterSystem} {b b' : CoreTerm V.toCubeSystem G n}
 open Classical in
 /-- The three lists at a cost point of `def:left-behind`, with no coverage or
 slot estimate assumed. The new term must have the same collection as the new
-action at the evaluation. Core `def:lower-cells`(ii) lists relics only below
-scale `n`, whereas `TermAction.terms` also includes new relics of scale `n`.
-The equivalence makes explicit the additional test this imposes on (K3). -/
+action at the evaluation. Equality of the collections leaves the marked cubes
+of earlier relics unspecified. For the actual new action on the common pending
+space, `ComponentEvaluation.hasRealTermBounds` discharges the relic condition. -/
 theorem hasRealTermBounds_iff (e : ComponentEvaluation b hρ hL 𝔫)
     {d : DensityConstants V.toCubeSystem G} {W : DensitySpaces N V.toCubeSystem}
     {hLR : 27 < V.L * V.R n} {s : ℝ} {φ : ℕ → Site V.size → ℝ}
