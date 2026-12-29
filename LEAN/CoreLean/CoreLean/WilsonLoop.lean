@@ -2216,6 +2216,10 @@ public import CoreLean.WilsonLoop.Core.NearConstantGauge
 public import CoreLean.WilsonLoop.Core.NearOldRegion
 public import CoreLean.WilsonLoop.Core.NearTrivialOpen
 public import CoreLean.WilsonLoop.Core.NearbyClause
+public import CoreLean.WilsonLoop.Core.NestedDirichletLifts
+public import CoreLean.WilsonLoop.Core.NestedDirichletLinearising
+public import CoreLean.WilsonLoop.Core.NestedDirichletOperators
+public import CoreLean.WilsonLoop.Core.NestedDirichletSolutions
 public import CoreLean.WilsonLoop.Core.NestedLabels
 public import CoreLean.WilsonLoop.Core.NestedMinimisers
 public import CoreLean.WilsonLoop.Core.NestedScalarProjection
@@ -4472,6 +4476,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSesq
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RestrictScalars
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.ConstrainedResponse
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant.PiMap
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DrazinInverse
