@@ -582,6 +582,13 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.thirdData_of_comparisons
   have _ := @Label.AreSmallOld.thirdData_transform
   have _ := @Label.AreSmallOld.third_configuration
+  -- Common base, outer blocks and supported rows of lem:chain-far.
+  have _ := @ChainFar.Comparison.exists_bounds
+  have _ := @DomainSeq.outerPatch_of_plaqDevLE
+  have _ := @ChainFar.outerModels_initial
+  have _ := @ChainFar.Comparison.Bounds.outerModels
+  have _ := @ChainFar.Comparison.Bounds.fits
+  have _ := @ChainFar.Comparison.Bounds.isStep_of_supported
   trivial
 
 end CoreLean.WilsonLoop

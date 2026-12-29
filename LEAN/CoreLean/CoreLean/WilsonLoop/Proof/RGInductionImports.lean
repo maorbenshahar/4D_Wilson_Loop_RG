@@ -236,6 +236,7 @@ public import CoreLean.WilsonLoop.Core.ThirdLinkData
 public import CoreLean.WilsonLoop.Core.PlainChainLinks
 public import CoreLean.WilsonLoop.Core.ChainFarCut
 public import CoreLean.WilsonLoop.Core.ChainFarStepPair
+public import CoreLean.WilsonLoop.Core.ChainFarFits
 public import CoreLean.WilsonLoop.Core.PlainChainPair
 public import CoreLean.WilsonLoop.Core.PlainCurrent
 public import CoreLean.WilsonLoop.Core.PlainCurrentDerivative

@@ -493,6 +493,7 @@ public import CoreLean.WilsonLoop.Core.ChainFarCutLayer
 public import CoreLean.WilsonLoop.Core.ChainFarCutoff
 public import CoreLean.WilsonLoop.Core.ChainFarData
 public import CoreLean.WilsonLoop.Core.ChainFarDerivative
+public import CoreLean.WilsonLoop.Core.ChainFarFits
 public import CoreLean.WilsonLoop.Core.ChainFarFrame
 public import CoreLean.WilsonLoop.Core.ChainFarLastLink
 public import CoreLean.WilsonLoop.Core.ChainFarLink
