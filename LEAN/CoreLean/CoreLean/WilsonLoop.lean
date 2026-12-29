@@ -469,7 +469,9 @@ public import CoreLean.WilsonLoop.Core.ChainCentreReference
 public import CoreLean.WilsonLoop.Core.ChainCentres
 public import CoreLean.WilsonLoop.Core.ChainCollars
 public import CoreLean.WilsonLoop.Core.ChainConditions
+public import CoreLean.WilsonLoop.Core.ChainConditionsLevel
 public import CoreLean.WilsonLoop.Core.ChainConditionsRadii
+public import CoreLean.WilsonLoop.Core.ChainConditionsSmall
 public import CoreLean.WilsonLoop.Core.ChainCutRegular
 public import CoreLean.WilsonLoop.Core.ChainCutRegularData
 public import CoreLean.WilsonLoop.Core.ChainCutSource

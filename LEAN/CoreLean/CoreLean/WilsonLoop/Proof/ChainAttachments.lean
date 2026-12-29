@@ -3,8 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ArgumentRotation
 public import CoreLean.WilsonLoop.Core.PlainChain
 public import CoreLean.WilsonLoop.Core.WilsonPartComplexSmall
-public import CoreLean.WilsonLoop.Core.ChainConditions
-public import CoreLean.WilsonLoop.Core.ChainConditionsRadii
+public import CoreLean.WilsonLoop.Core.ChainConditionsSmall
 public import CoreLean.WilsonLoop.Core.ChainPieceLocality
 public import CoreLean.WilsonLoop.Core.CubeFieldLocality
 public import CoreLean.WilsonLoop.Core.FieldReachedComponents
@@ -490,17 +489,14 @@ theorem chainAttachments : True := by
   -- One triple on X gives (E4), with the first site determining the layer of each pair.
   have _ := @ChainEstimates.membership_chain
   have _ := @IsLayerPairRep.chain_explicitConditions
-  -- eq:move-smallness, eq:move-inside and eq:last-test-room for numbers of an operation which are
-  -- small of a size which depends on the constants only (the proof of lem:chain-conditions), and
-  -- the comparisons of the radii and thresholds of different orders.
-  have _ := @ChainConditionNumbers.eventually_moveSmall
-  have _ := @ChainConditionNumbers.eventually_inside
-  have _ := @ChainConditionNumbers.eventually_insideError
+  -- lem:chain-conditions: eq:move-smallness, eq:move-inside and eq:last-test-room at small
+  -- couplings, for the exponents of eq:chain-exponents; the number ν₁ of eq:excess-room is as it
+  -- asks.
+  have _ := @AdmissibleConstants.eventually_chainConditions
   have _ := @AdmissibleConstants.ChainExponents.of_eq
-  have _ := @ParameterSystem.IsAdmissible.spacing_div_mul_α₀_le
+  have _ := @EvaluationRadii.excessRoom_pos
+  have _ := @EvaluationRadii.excessRoom_le_one
   have _ := @ParameterSystem.IsAdmissible.α₀_div_le_mul_ε
-  have _ := @rpow_mul_couplingThreshold
-  have _ := @AdmissibleConstants.eventually_iSup_opThreshold_le
   trivial
 
 end CoreLean.WilsonLoop
