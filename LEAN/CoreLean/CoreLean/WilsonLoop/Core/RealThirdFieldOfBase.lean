@@ -55,7 +55,9 @@ variable {N : ℕ} {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier]
 representative `F₃` of the first configuration and form `𝐇₂` in its frame with gauge one.
 Given the two bases, `Mς ≤ c₀` and the reality of `𝐇₂`, there is a gauge field `F₂` representing
 the second configuration. For every term field `F₀` with regular half-box data which agrees with
-the component near its old region, glue `F₂` to its inner field. The resulting frame satisfies
+the component near its old region, glue `F₂` to its inner field. Assume `IsRegularOffSupportPlus`
+for that field. The operator tests outside `W⁺` remain open (MathePhysics#87).
+The resulting frame satisfies
 `IsRealThirdField` for every gauge in `G` for which the source has the decay of
 `eq:cut-source-supposition` with `e^{112κ₁}Σ ≤ c₁₂/2`. -/
 theorem isRealThirdField_of_isRealFirstBase (hr : G.IsLogRadius r) (hG : G.LieInput)
@@ -128,10 +130,12 @@ theorem isRealThirdField_of_isRealFirstBase (hr : G.IsLogRadius r) (hG : G.LieIn
         (D * (S.M * (2 * ς))) ∧
     -- the field `F₀` of the term, whose data `D_h` are regular in every component
     ∀ {F₀ : Data G S.toScales}, (∀ X' ∈ 𝒳, IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X' 𝔫)
-        (ℓ.oldNbhd X' (P.oldOrder n) 3) (ℓ.boxHalfData P X' F₀) P.aStar) →
+        (ℓ.boxHalfSites P X') (ℓ.boxHalfData P X' F₀) P.aStar) →
       (∀ i (hi : i ≤ S.k), i ≤ P.oldOrder n →
         ∀ b ∈ S.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1),
           F₀ i b.1 b.2 = (f X).old i b.1 b.2) →
+      ℓ.IsRegularOffSupportPlus 𝔫.toBoundaryParams X
+        (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F₀ F₂) (K.B₃ * (2 * aStar)) →
     -- the third frame, and `lem:cut-source-size` for it
     ∀ {k : Site S.size → G.carrier} {𝔣₂ : PairFrame N S.size} {ρ : ℝ},
       𝔣₂ = .ofPairGauge (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F₀ F₂).toConfig
@@ -196,6 +200,8 @@ and of the label give those of the Wilson tail by `exists_isWilsonTailConstants`
 For a real pair with the scaled conditions and the centres of the body, take a real base for
 both links with `Mς ≤ c₀`. The first configuration gives the frame in which to form `𝐇₂`. If this
 form is real, the second configuration gives the field to glue to the inner field of the term.
+Assume `IsRegularOffSupportPlus` for the glued field.
+The operator tests outside `W⁺` remain open (MathePhysics#87).
 Given regular half-box data, agreement near the old region and `eq:cut-source-supposition` in
 the glued frame, let `𝐇₁` be real. If the radius of the centre is at least `a_⋆` and the
 plaquettes of its second configuration off `X^{∼1}` have size at most `c₀` in the units of
@@ -278,10 +284,12 @@ theorem exists_hasWilsonBodyOuterBound_of_realBases (hr : G.IsLogRadius r) (hG :
             (D * (S.M * (2 * ς))) ∧
         -- the field `F₀` of the term, whose data `D_h` are regular in every component
         ∀ {F₀ : Data G S.toScales}, (∀ X' ∈ 𝒳, IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X' 𝔫)
-            (ℓ.oldNbhd X' (P.oldOrder n) 3) (ℓ.boxHalfData P X' F₀) P.aStar) →
+            (ℓ.boxHalfSites P X') (ℓ.boxHalfData P X' F₀) P.aStar) →
           (∀ i (hi : i ≤ S.k), i ≤ P.oldOrder n →
             ∀ b ∈ S.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1),
               F₀ i b.1 b.2 = (f X).old i b.1 b.2) →
+          ℓ.IsRegularOffSupportPlus 𝔫.toBoundaryParams X
+            (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F₀ F₂) (K.B₃ * (2 * aStar)) →
         -- the third frame, and `lem:cut-source-size` for it
         ∀ {k : Site S.size → G.carrier} {𝔣₂ : PairFrame N S.size} {ρ : ℝ},
           𝔣₂ = .ofPairGauge (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F₀ F₂).toConfig
@@ -374,9 +382,10 @@ theorem exists_hasWilsonBodyOuterBound_of_realBases (hr : G.IsLogRadius r) (hG :
     (hroom' (le_max_right _ _)) hE hEp hEA hEL hY hU haᵥ.2.2 hZ hq hρ₀ hρ₁ hF hV
       hτ.parameters₁ hτ.parameters₂ hH₃ (hB.mono (le_max_right _ _) (min_le_right _ _))
         (hς.trans (min_le_right _ _)) hB₂ hF₃ hreg h𝔣₁ hH₂ hreal₂
-  refine ⟨F₂, hconf, fun {F₀} hF₀ hF₀X {k 𝔣₂ ρ} h𝔣₂ hρ hρc hdec {𝔣} h𝔣 {H₁} hH₁ hreal₁ ↦ ?_⟩
+  refine ⟨F₂, hconf, fun {F₀} hF₀ hF₀X hoff {k 𝔣₂ ρ} h𝔣₂ hρ hρc hdec
+    {𝔣} h𝔣 {H₁} hH₁ hreal₁ ↦ ?_⟩
   subst 𝔣
-  have hthird := Hthird hF₀ hF₀X h𝔣₂ hρ hρc hdec
+  have hthird := Hthird hF₀ hF₀X hoff h𝔣₂ hρ hρc hdec
   obtain ⟨hbody, H⟩ := H h𝔣₁ hthird
   specialize H hH₁ hH₂ hreal₂ hreal₁
   refine ⟨fun hrad hp ↦ ?_, H⟩

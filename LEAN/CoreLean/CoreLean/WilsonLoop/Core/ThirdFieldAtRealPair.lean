@@ -128,6 +128,8 @@ arguments up to `c_E`.
 * The data `D_h` of the field `F₀` of the term are regular with `a` in every component, and `F₀` is
   the field of `X` next to `W_h(X)`.
 * The second configuration of the chain is a gauge field `F₂`, with `α`, about a regular centre.
+* The glued field passes the remaining tests of `IsRegularOffSupportPlus` with `B₃ a`.
+  The operator tests outside `W⁺` remain open (MathePhysics#87).
 * The numbers `a`, `α`, `δ + ϑ` and `∑ δ_m` are at most `c`, and `2L²α ≤ a`.
 
 Then the frame of the glued field with its current and with any transformation in `G` satisfies
@@ -161,7 +163,7 @@ theorem MinimiserConstants.isRealThirdField_of_isRealLabelStagesAt [ConnectedSpa
       (∀ m hm, ‖(𝒵.label X).coord.toForms m hm‖ ≤ δB m) →
       -- the field `F₀` of the term
       ∀ {F₀ : Data G C.toScales}, (∀ X' ∈ 𝒳, IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X' 𝔫)
-        (ℓ.oldNbhd X' (P.oldOrder n) 3) (ℓ.boxHalfData P X' F₀) a) →
+        (ℓ.boxHalfSites P X') (ℓ.boxHalfData P X' F₀) a) →
       (∀ i (hi : i ≤ C.k), i ≤ P.oldOrder n →
         ∀ b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1),
           F₀ i b.1 b.2 = (f X).old i b.1 b.2) →
@@ -179,6 +181,8 @@ theorem MinimiserConstants.isRealThirdField_of_isRealLabelStagesAt [ConnectedSpa
               (h𝒳.bodySecondField hL 𝔫 R s X 𝒵 E 𝔓 f τ ⟨𝔣₁, 𝔣₁, 1⟩)
                 (h𝒳.bodyFirstField hL 𝔫 R s X 𝒵 E 𝔓 τ)) F₂ α →
       0 ≤ α → α ≤ c → 2 * ((L : ℝ) ^ 2 * α) ≤ a →
+      ℓ.IsRegularOffSupportPlus 𝔫.toBoundaryParams X
+        (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F₀ F₂) (K.B₃ * a) →
       -- the parameters, the frame and the source of the third field
       CubeSystem.IsCubeParameters κ (ℓ.labelFieldCentre 𝒳 (ℓ.bodyCubes X 1))
         (Cubes.shrink 1 (ℓ.bodyCubes X 1)) τ.s₁ →
@@ -231,7 +235,7 @@ theorem MinimiserConstants.isRealThirdField_of_isRealLabelStagesAt [ConnectedSpa
       (eventually_const_mul_le_nhdsGT_zero ((L : ℝ) ^ 2) (lt_min hc₂ hc₃))).exists
   refine ⟨c, hc, ?_⟩
   intro C 𝔫 hS h𝔱 n ℓ P 𝒳 h𝒳 hL X hX κ E hec hE R s 𝒵 𝔓 f a ϑ δ δB V' W ha hac hϑ hδ hδϑ hsum h hV'
-    hbox hcoord F₀ hF₀ hF₀X hZ hbd hpoly τ 𝔣₁ F₂ α hF₂ hα hαc hαa hτ k 𝔣₂ ρ h𝔣₂ hρ hρc hdec
+    hbox hcoord F₀ hF₀ hF₀X hZ hbd hpoly τ 𝔣₁ F₂ α hF₂ hα hαc hαa hoff hτ k 𝔣₂ ρ h𝔣₂ hρ hρc hdec
   have h𝔫 := hS.toUsesMinimiserConstants
   have hCL := h𝔫.L_eq
   have hr𝔫 := h𝔫.r_eq
@@ -284,13 +288,20 @@ theorem MinimiserConstants.isRealThirdField_of_isRealLabelStagesAt [ConnectedSpa
   have hexp := Real.exp_pos (112 * κ)
   refine AreSmallOld.isRealThirdField_of_mem_regularFields hX hA₀
     (hE (βd := 1 / 2) le_rfl (by norm_num) hTa₀ (hTa.trans h₄) hcE.le (by positivity)
-      ((by rw [← mul_assoc]; gcongr : _ ≤ (C.L : ℝ) ^ 3 * T * c).trans h₅)) hτ hlab
+      ((by rw [← mul_assoc]; gcongr : _ ≤ (C.L : ℝ) ^ 3 * T * c).trans h₅)) hτ
+    (AreSmallOld.mem_regularFields_thirdFieldSites hL
+      (K.B₃_mul_le_cutFactor_mul Q Cs ha) hlab hoff)
     (AreSmallOld.chainGluedField_eqOnBondsIn_bodySecondConfig hX rfl hF₂) h𝔣₂ ?_ hρ
       (hρc.trans ?_) hdec
   · refine .of_isBoundedOn (r₀ := 480 * C.L * α₁) (.of_gauge_mem hgauge) (fun c' hc' ↦ ?_) hdec
       zero_le_one (by positivity) ?_
     · rw [h𝔣₂, PairFrame.pairConfig_ofPairGauge]
-      exact (hrows c' (hcubes hc')).imp_left fun h ↦ G.lie_subset_lieC h
+      by_cases hP : (c'.1.2.2, (ℓ.toDomainSeq.reblock E.eW E.eW_le_eM).lbondSite c') ∈
+          C.bondsWithin c'.scale c'.2.1 ℓ.supportPlus
+      · exact (hrows c' (hcubes hc') hP).imp_left fun h ↦ G.lie_subset_lieC h
+      rw [h𝒳.thirdFieldRows_chainGluedField_eq_zero_of_notMem_supportPlus hX hF₀X c'
+        (hcubes hc') hP]
+      exact ⟨G.lie_subset_lieC G.zero_mem_lie, by rw [norm_zero, mul_zero]; positivity⟩
     · have : 16 * (480 * C.L * α₁) ≤ e / 2 := le_trans (by
         calc _ ≤ 16 * (480 * C.L * (B * c)) := by gcongr
           _ = _ := by ring) h₈
@@ -321,6 +332,8 @@ explicit conditions of `𝔈_n(Y; θρ)`, whose restriction to `𝖻_X^{∼3}` h
   (`prop:first-configuration`, `prop:second-configuration`;
   `Label.AreSmallOld.exists_areBodyConfigsReal_of_isSecondArgument`, under
   `lem:argument-admissible`).
+* The glued field satisfies `IsRegularOffSupportPlus` with `2 B₃ a_⋆`.
+  The operator tests outside `W⁺` remain open (MathePhysics#87).
 * **The source** of the third field decays from the cut, with a number `Σ ≤ c₁₂e^{-112κ₁}/2`
   (`eq:cut-source-supposition`, by `lem:cut-source-size`; here `Σ` is `ρ`).
 
@@ -359,7 +372,7 @@ theorem MinimiserConstants.isRealThirdField_of_hasScaledConditions [ConnectedSpa
       h𝒳.IsWilsonTailCentreAt hL 𝔫 R hX 𝒵 f K Kd ν c₉ B₈ ϑ₁ aᵥ √(ĝ n) εs t tΛ Zr Zr₂ U₀ →
     -- the field `F₀` of the term, whose data `D_h` are regular in every component
     ∀ {F₀ : Data G S.toScales}, (∀ X' ∈ 𝒳, IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X' 𝔫)
-        (ℓ.oldNbhd X' (P.oldOrder n) 3) (ℓ.boxHalfData P X' F₀) P.aStar) →
+        (ℓ.boxHalfSites P X') (ℓ.boxHalfData P X' F₀) P.aStar) →
       (∀ i (hi : i ≤ S.k), i ≤ P.oldOrder n →
         ∀ b ∈ S.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1),
           F₀ i b.1 b.2 = (f X).old i b.1 b.2) →
@@ -377,6 +390,8 @@ theorem MinimiserConstants.isRealThirdField_of_hasScaledConditions [ConnectedSpa
       H₂ = h𝒳.bodySecondField hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 E 𝔓 f τ ⟨𝔣₁, 𝔣₁, 1⟩ →
       h𝒳.AreBodyConfigsReal hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 f F.toConfig 0 H₂ H₃ F₃ F₂ ς →
       0 ≤ ς → ς ≤ c₀ →
+      ℓ.IsRegularOffSupportPlus 𝔫.toBoundaryParams X
+        (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F₀ F₂) (K.B₃ * (2 * aStar)) →
     -- the third frame, and `lem:cut-source-size` for it
     ∀ {k : Site S.size → G.carrier} {𝔣₂ : PairFrame N S.size} {ρ : ℝ},
       𝔣₂ = .ofPairGauge (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F₀ F₂).toConfig
@@ -423,7 +438,7 @@ theorem MinimiserConstants.isRealThirdField_of_hasScaledConditions [ConnectedSpa
   refine ⟨min γ₁ (min γ₂ γ₃), lt_min hγ₁ (lt_min hγ₂ hγ₃), ?_⟩
   intro S ĝ hS hSM hg hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa hdep hδP κ γ E hκ hE hEA Y hY U₀ U hU R f 𝒵 ϑ₁
     aᵥ εs t tΛ Zr Zr₂ haᵥ hZ F₀ hF₀ hF₀X Ps Rρ κ' q 𝔄₀ hq hρ₀ hρ₁ F hF 𝔓 h𝔓 τ hτ 𝔣₁ H₂ H₃ F₃ F₂ ς
-    hH₃ hH₂ hF₂ hς hςc k 𝔣₂ ρ h𝔣₂ hρ hρc hdec
+    hH₃ hH₂ hF₂ hς hςc hoff k 𝔣₂ ρ h𝔣₂ hρ hρc hdec
   simp only [le_min_iff] at hg hςc
   have hn := ℓ.ord_le
   have hSL := h𝔫.L_eq
@@ -467,8 +482,8 @@ theorem MinimiserConstants.isRealThirdField_of_hasScaledConditions [ConnectedSpa
     (fun X' hX' ↦ (hF₀ X' hX').mono (by linarith)) hF₀X
     (AreSmallOld.inter_chainOuterRegion_inter_eq (P := P) (𝒳 := 𝒳)
       (h𝒳.bodyDomain_sdiff_chainNbhd_subset hX (k := 1) (by norm_num)) ▸ hcentre)
-    (hZ.isFirstCentre.bound_eq ▸ hbound) hpoly (hH₃ ▸ hH₂ ▸ h𝔓 ▸ hF₂.second) hς hςc.1 ?_ hτ h𝔣₂ hρ
-    hρc hdec
+    (hZ.isFirstCentre.bound_eq ▸ hbound) hpoly (hH₃ ▸ hH₂ ▸ h𝔓 ▸ hF₂.second) hς hςc.1 ?_ hoff hτ
+    h𝔣₂ hρ hρc hdec
   · have h₁ := hδ' hS hg.2.2 n hn
     have h₂ := hϑ hS hg.2.2 n hn
     rw [hδP n le_rfl, AdmissibleConstants.opThreshold, hSM]
