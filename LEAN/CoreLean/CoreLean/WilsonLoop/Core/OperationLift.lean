@@ -34,6 +34,8 @@ which agree there (`CubeSystem.MarksAgreeShifted`):
 * `Label.SmallOldChoice.map`: the transport of a choice of the treated components.
 * `Label.Orientations.congr`, `Label.SmallOldChoice.congr`, `Label.operationChoiceCongr`: the
   transport of the choices of an operation along a bijection of the cubes.
+* `Label.operationChoiceCongrOfEq`: the bijection of the choices of two operations which may treat
+  the same components of two labels of one order.
 * `Label.AgreeShifted.operationChoiceEquiv`: the bijection of the choices of the operations of the
   two runs.
 
@@ -308,6 +310,44 @@ theorem operationAnswers_operationChoiceCongr (X : Finset (C.pi n ℓ.ord_le).Id
   simp only [operationAnswers, treated_operationChoiceCongr, first_operationChoiceCongr]
   refine Prod.ext ?_ (Prod.ext ?_ (Orientations.extend_congr (ℓ' := ℓ') e hSS p.1 X)) <;>
     exact decide_eq_decide.2 (mem_map' e.finsetCongr.toEmbedding)
+
+end Label
+
+/-! ### The choices of operations which may treat the same components -/
+
+namespace Label
+
+variable {C : CubeSystem} {n : ℕ} {ℓ ℓ' : Label C n} {P : OperationParams}
+  {S : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {S' : Finset (Finset (C.pi n ℓ'.ord_le).Idx)}
+
+/-- **The bijection of the choices of two operations which may treat the same components** of two
+labels of one order (Core `def:r-operation`): the choices of the same orientations and the same
+sets `𝒳₁ ⊆ 𝒳`, `operationChoiceCongr` along the identity of the cubes. -/
+def operationChoiceCongrOfEq (hS : S ⊆ ℓ.smallOldComponents P)
+    (hS' : S' ⊆ ℓ'.smallOldComponents P) (hSS : S' = S) :
+    ℓ.Orientations S × ℓ.SmallOldChoice P S ≃ ℓ'.Orientations S' × ℓ'.SmallOldChoice P S' :=
+  operationChoiceCongr (Equiv.refl _) hS hS' (by simp [hSS])
+
+variable {hS : S ⊆ ℓ.smallOldComponents P} {hS' : S' ⊆ ℓ'.smallOldComponents P} {hSS : S' = S}
+  (p : ℓ.Orientations S × ℓ.SmallOldChoice P S)
+
+@[simp]
+theorem treated_operationChoiceCongrOfEq :
+    (operationChoiceCongrOfEq hS hS' hSS p).2.choice.treated = p.2.choice.treated := by
+  simp [operationChoiceCongrOfEq]
+
+@[simp]
+theorem first_operationChoiceCongrOfEq :
+    (operationChoiceCongrOfEq hS hS' hSS p).2.choice.first = p.2.choice.first := by
+  simp [operationChoiceCongrOfEq]
+
+/-- **The same choices have the same answers.** -/
+@[simp]
+theorem operationAnswers_operationChoiceCongrOfEq (X : Finset (C.pi n ℓ.ord_le).Idx) :
+    operationAnswers (operationChoiceCongrOfEq hS hS' hSS p) X = operationAnswers p X := by
+  have := operationAnswers_operationChoiceCongr (e := Equiv.refl _) (hS := hS) (hS' := hS')
+    (hSS := by simp [hSS]) p X
+  rwa [show X.map (Equiv.refl _).toEmbedding = X from map_refl] at this
 
 end Label
 
