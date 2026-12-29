@@ -46,10 +46,11 @@ to the class of [WL] and its base case.
   those of `IsDressed` (with the bounds `bs k` of the step `k`) are those of the plan of the
   inductive step: (1) `1 ≤ σ(W)` and `#_j(X_W) + n_j(W)/M ≤ u_⋆ σ(W)`, which are
   `TaggedGroup.one_le_size` and `IsDressed.geomSize_le`; (2) the real configurations
-  `realConf j`, `j ≤ k`, decrease with `j` ([WL] `lem:background-averages`: a background of a
-  later step is one of every earlier step), are invariant under the gauge transformations with
-  values in `G`, and contain at `j = k` those of the term (`CoreTerm.realPoints`), among them the
-  reference data; (3) `𝒟_W ⊆ domain W` and `Y_W` is holomorphic on each set `𝒮_{j(W)}(U)|_{X^+_W}`
+  `realConf j`, `j ≤ k`, are invariant under the gauge transformations with values in `G`, contain
+  at `j = k` those of the term (`CoreTerm.realPoints`), among them the reference data, and on the
+  term without large-field regions decrease with `j` ([WL] `lem:background-averages`, which is
+  stated for that term only: a background of a later step is one of every earlier step); (3)
+  `𝒟_W ⊆ domain W` and `Y_W` is holomorphic on each set `𝒮_{j(W)}(U)|_{X^+_W}`
   (`PairOn.HolomorphicOn`), with the radius `𝖺_{j(W)}` of the bounds `bs (j(W))`; (4)
   `sup_{𝒟_W} ‖Y_W‖ + |c_W| ≤ S_W`; (5) `eq:production-clause` and `eq:species-production` at every
   step `1 ≤ j ≤ k`, for the groups made at the step `j`, with the bounds `bs j`, on the term
@@ -134,9 +135,10 @@ with the real configurations of the steps `j ≤ k` and their outer variables (`
 which the insertions of the groups made at the step `j` are given, and the sizes `S_W` of the
 groups at their production.  The class `FullDressedLoopForm.IsFullyDressed` constrains them. -/
 structure FullDressedLoopForm extends DressedLoopForm t γ (d := d) where
-  /-- The real configurations of the step `j`, with their outer variables ([WL]
-  `def:dressed-loop`(iii): the trivial configuration, the backgrounds of the term of the step `j`
-  on its support, and their gauge transforms). -/
+  /-- The real configurations of the step `j`, with their outer variables, about which the
+  insertions of the groups made at the step `j` are given ([WL] `def:dressed-loop`(iii)).  The
+  class bounds them from below only: at `j = k` they contain the real points of the term, and on
+  the term without large-field regions those of every later step. -/
   realConf : ℕ → Set (GField G C.size × ((j : ℕ) → Form1 N (C.cellNum j)))
   /-- The size `S_W = ‖Y_W‖_{(j)} + |c_W|` of a group at the step `j = j(W)` at which it was made
   ([WL] `def:dressed-loop`(vii)), recorded at that step.  It is not
@@ -187,10 +189,10 @@ variable (π) in
 spacing `a` of the current: the clauses of [WL] `def:dressed-loop` at the step `k`
 (`DressedLoopForm.IsDressed` with the bounds `bs k`) and
 
-* the real configurations `realConf j` of the steps `j ≤ k` decrease with `j` ([WL]
-  `lem:background-averages`), are invariant under the gauge transformations with values in `G`,
-  the outer variables rotating by the adjoint action, and contain at `j = k` those of the term
-  (`CoreTerm.realPoints`);
+* the real configurations `realConf j` of the steps `j ≤ k` are invariant under the gauge
+  transformations with values in `G`, the outer variables rotating by the adjoint action, contain
+  at `j = k` those of the term (`CoreTerm.realPoints`), and on the term without large-field
+  regions decrease with `j` ([WL] `lem:background-averages`, stated for that term);
 * ([WL] `def:dressed-loop`(iii), `eq:production-space`) for every group `W`, made at the step
   `j = j(W)`, the pairs of `𝒟_W` lie in its domain, and the insertion is holomorphic on every set
   `𝒮_j(U)|_{X^+_W}` about a real configuration `(U, o)` of the step `j`, at the outer variables `o`;
@@ -205,7 +207,7 @@ spacing `a` of the current: the clauses of [WL] `def:dressed-loop` at the step `
   data. -/
 structure IsFullyDressed (c : DressedLoopConstants Λ) (bs : ℕ → DressedLoopBounds) (a : ℂ)
     (hG : G.LieInput) : Prop extends F.toDressedLoopForm.IsDressed π c (bs k) a hG where
-  realConf_anti : ∀ i j, i ≤ j → j ≤ k → F.realConf j ⊆ F.realConf i
+  realConf_anti : t.label.NoLargeFields → ∀ i j, i ≤ j → j ≤ k → F.realConf j ⊆ F.realConf i
   realPoints_subset : t.realPoints ⊆ F.realConf k
   smul_mem_realConf : ∀ j ≤ k, ∀ p ∈ F.realConf j, ∀ w : GaugeTransform G.carrier C.size,
     (w • p.1, C.adLatticeForms (fun y ↦ (w y : (Matrix (Fin N) (Fin N) ℂ)ˣ)) p.2) ∈ F.realConf j
@@ -236,22 +238,25 @@ theorem isDressed (h : F.IsFullyDressed π c bs a hG) :
     F.toDressedLoopForm.IsDressed π c (bs k) a hG :=
   h.toIsDressed
 
-/-- The real configurations of the term are real configurations of every step `j ≤ k`. -/
-theorem realPoints_subset_realConf (h : F.IsFullyDressed π c bs a hG) {j : ℕ} (hj : j ≤ k) :
-    t.realPoints ⊆ F.realConf j :=
-  h.realPoints_subset.trans (h.realConf_anti j k hj le_rfl)
+/-- On the term without large-field regions, the real configurations of the term are real
+configurations of every step `j ≤ k`. -/
+theorem realPoints_subset_realConf (h : F.IsFullyDressed π c bs a hG)
+    (hℓ : t.label.NoLargeFields) {j : ℕ} (hj : j ≤ k) : t.realPoints ⊆ F.realConf j :=
+  h.realPoints_subset.trans (h.realConf_anti hℓ j k hj le_rfl)
 
-/-- The reference data is a real configuration of every step `j ≤ k`. -/
-theorem one_mem_realConf (h : F.IsFullyDressed π c bs a hG) {j : ℕ} (hj : j ≤ k) :
-    ((1 : GField G C.size), 0) ∈ F.realConf j :=
-  h.realPoints_subset_realConf hj t.one_mem_realPoints
+/-- On the term without large-field regions, the reference data is a real configuration of every
+step `j ≤ k`. -/
+theorem one_mem_realConf (h : F.IsFullyDressed π c bs a hG) (hℓ : t.label.NoLargeFields)
+    {j : ℕ} (hj : j ≤ k) : ((1 : GField G C.size), 0) ∈ F.realConf j :=
+  h.realPoints_subset_realConf hℓ hj t.one_mem_realPoints
 
-/-- The background of the term at a field of its support, with its outer variables, is a real
-configuration of every step `j ≤ k` ([WL] `lem:background-averages`). -/
-theorem mem_realConf_of_integrand_ne_zero (h : F.IsFullyDressed π c bs a hG) {j : ℕ}
-    (hj : j ≤ k) {x : t.Field} (hx : t.integrand x ≠ 0) :
+/-- On the term without large-field regions, the background of the term at a field of its
+support, with its outer variables, is a real configuration of every step `j ≤ k` ([WL]
+`lem:background-averages`). -/
+theorem mem_realConf_of_integrand_ne_zero (h : F.IsFullyDressed π c bs a hG)
+    (hℓ : t.label.NoLargeFields) {j : ℕ} (hj : j ≤ k) {x : t.Field} (hx : t.integrand x ≠ 0) :
     (t.backgroundField x, t.outerVariables x) ∈ F.realConf j :=
-  h.realPoints_subset_realConf hj (t.mem_realPoints_of_integrand_ne_zero hx)
+  h.realPoints_subset_realConf hℓ hj (t.mem_realPoints_of_integrand_ne_zero hx)
 
 /-- **The insertion on the domain of its production is at most its size** `S_W`. -/
 theorem enorm_insertion_le_madeSize (h : F.IsFullyDressed π c bs a hG)
@@ -291,7 +296,7 @@ theorem isFullyDressed_leading (hb : (bs k).Nonneg)
       0 ≤ insertionBound c (bs k) t.label γ (t.backgroundField x) 𝔫) :
     (leading t γ (d := d)).IsFullyDressed π c bs a hG where
   toIsDressed := DressedLoopForm.isDressed_leading π hb hins
-  realConf_anti _ _ _ _ := subset_rfl
+  realConf_anti _ _ _ _ _ := subset_rfl
   realPoints_subset := subset_rfl
   smul_mem_realConf _ _ _ hp w := t.smul_mem_realPoints hp w
   productionSpace_subset_domain _ h := (Set.notMem_empty _ h).elim
