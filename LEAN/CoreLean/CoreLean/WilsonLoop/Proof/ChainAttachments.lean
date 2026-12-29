@@ -617,6 +617,8 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.thirdExponent_transformAt
   have _ := @Label.AreSmallOld.IsSecondOutput.third_error_at
   have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_at
+  -- Core prop:third-configuration, the real centre at zero source.
+  have _ := @Label.AreSmallOld.third_link_centre_of_comparisons
   trivial
 
 end CoreLean.WilsonLoop
