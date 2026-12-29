@@ -3183,6 +3183,7 @@ public import CoreLean.WilsonLoop.Core.TopVertexSymbols
 public import CoreLean.WilsonLoop.Core.TorusAgreement
 public import CoreLean.WilsonLoop.Core.TorusBackground
 public import CoreLean.WilsonLoop.Core.TorusBackgroundAnalytic
+public import CoreLean.WilsonLoop.Core.TorusBackgroundRegion
 public import CoreLean.WilsonLoop.Core.TorusBackgroundSetting
 public import CoreLean.WilsonLoop.Core.TorusCarried
 public import CoreLean.WilsonLoop.Core.TorusChain
@@ -3226,6 +3227,7 @@ public import CoreLean.WilsonLoop.Core.TorusRTerms
 public import CoreLean.WilsonLoop.Core.TorusRegularLevel
 public import CoreLean.WilsonLoop.Core.TorusSequenceDilation
 public import CoreLean.WilsonLoop.Core.TorusSequenceIsoData
+public import CoreLean.WilsonLoop.Core.TorusSettingRegion
 public import CoreLean.WilsonLoop.Core.TorusShift
 public import CoreLean.WilsonLoop.Core.TorusStencil
 public import CoreLean.WilsonLoop.Core.TorusStep
