@@ -667,6 +667,9 @@ public import CoreLean.WilsonLoop.Core.ThirdConfigPairsInside
 public import CoreLean.WilsonLoop.Core.ThirdConfigPairsLinks
 public import CoreLean.WilsonLoop.Core.ThirdConfigPairsNumbers
 public import CoreLean.WilsonLoop.Core.ThirdConfigPairsRadii
+public import CoreLean.WilsonLoop.Core.ThirdConfigPairsApply
+public import CoreLean.WilsonLoop.Core.ThirdConfigPairsMaps
+public import CoreLean.WilsonLoop.Proof.ThirdConfigPairsRuns
 
 /-!
 # The modules cited in the proof of the RG induction of [WL]

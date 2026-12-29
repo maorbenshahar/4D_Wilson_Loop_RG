@@ -1313,6 +1313,9 @@ theorem chainAttachments : True := by
   have _ := @MinimiserConstants.IsCollarFlowConstants.exists_third_radius
   have _ := @exists_third_log_bound
   have _ := @Label.AreSmallOld.HasThirdAtPair.inside
+  -- Core prop:third-configuration on both bases of a run.
+  have _ := @Label.AreSmallOld.HasThirdAtPair.inside_of_moveSmallness
+  have _ := @MinimiserConstants.BoxConstants.HasThirdConfigChainRuns.exists_pair_terms
   trivial
 
 end CoreLean.WilsonLoop
