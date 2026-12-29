@@ -219,9 +219,11 @@ variable [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier]
 
 /-- The third conclusion of `prop:boundary-fields` for a pair satisfying (a) of
 `lem:cut-source-size`, `lem:second-pair-frame`, the stage comparison and the frame hypotheses
-of `lem:boundary-field-third`. We use the same `K_E` enlarged to cover the bound for `g₂`.  The
-hypothesis (a) is that the field `𝖢₂` is regular at every bond, as in the Core;
-`AreSmallOld.IsInnerRegular` gives this on `W⁺` only. -/
+of `lem:boundary-field-third`. We use the same `K_E` enlarged to cover the bound for `g₂`.
+
+Hypothesis (a) of `lem:cut-source-size` covers every bond with an end in `𝒲₂`, as printed.
+The regularity assumption on `𝖢₂` on the torus supplies that current bound. The conclusion of
+`lem:inner-regular` only covers `W⁺`. The bound off `W⁺` is open (MathePhysics#87). -/
 def SuppliesThirdBoundary (G : GaugeGroup N) [CompactSpace G.carrier] (hG : G.LieInput)
     (W : LocalisationWalkConstants L) (K𝔳 C₃₈ C₃₉ c : ℝ) (eMc : ℕ) : Prop :=
   ∀ {B : BoundaryFieldNumbers}, (B.K𝔳 : ℝ) = K𝔳 → (B.C₃₈ : ℝ) = C₃₈ → (B.C₃₉ : ℝ) = C₃₉ →
@@ -308,7 +310,11 @@ def SuppliesThirdBoundary (G : GaugeGroup N) [CompactSpace G.carrier] (hG : G.Li
           ((C.pi n ℓ.ord_le).unionSites Y₁) (7 * (C.L ^ eMc * C.L ^ n)) n S.b S.ρ
 
 /-- **The third field in an admissible frame** (Core, `prop:boundary-fields`). The
-threshold on `eMc` is the one for the smooth cutoff in `lem:cut-source-size`. -/
+threshold on `eMc` is the one for the smooth cutoff in `lem:cut-source-size`.
+
+Hypothesis (a) of `lem:cut-source-size` covers every bond with an end in `𝒲₂`, as printed.
+The regularity assumption on `𝖢₂` on the torus supplies that current bound. The conclusion of
+`lem:inner-regular` only covers `W⁺`. The bound off `W⁺` is open (MathePhysics#87). -/
 theorem exists_third_boundary (hG : G.LieInput) (W : LocalisationWalkConstants L)
     {K𝔳 : ℝ} (hK𝔳 : 0 ≤ K𝔳) :
     ∃ C₃₈ ≥ (0 : ℝ), ∃ C₃₉ ≥ (0 : ℝ), ∃ c > (0 : ℝ),

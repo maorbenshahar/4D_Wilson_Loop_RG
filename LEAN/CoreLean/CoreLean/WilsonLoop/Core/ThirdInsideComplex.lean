@@ -199,7 +199,10 @@ holds on the bonds in `Y_h` (`IsFormMove`).  If `b = 0` at the bonds with an end
 sentences after it (`Label.HasInsideBounds`); `δ₂` is the rate of `Q`.
 
 `lem:local-reference`(i) is used at the numbers `c_R` and `C_R`, for the gauges of the units of
-`c_1^r`. -/
+`c_1^r`.
+
+The Core names all of `Y_h^-`. By the convention after `def:successive-sequences` we read
+the interior bounds on `Y_h^- ∩ W⁺` (MathePhysics#87). -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_thirdFamily (hK : K.IsMinimalOrbit hr hG)
     {Q : ComparisonConstants} (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) {B₆ : ℝ} (hB₆ : 0 ≤ B₆) :
     ∃ (c Kh C : ℝ) (eMc₀ : ℕ), 0 < c ∧ 0 ≤ Kh ∧ 0 ≤ C ∧

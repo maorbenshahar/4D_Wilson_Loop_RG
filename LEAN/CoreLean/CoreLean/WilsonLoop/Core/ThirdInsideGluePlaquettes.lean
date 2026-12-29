@@ -52,7 +52,10 @@ theorem IsBoxHalfRegular.mem_regularFields {X : Finset (C.pi n ℓ.ord_le).Idx}
 
 /-- The half field of the glued data is group valued everywhere. Its plaquettes on the
 inner boxes satisfy `eq:regular-fields` with no loss of a factor of `L²` in passing from
-the box sequence to the label (Core, `prop:third-inside`, `prop:third-pair`). -/
+the box sequence to the label (Core, `prop:third-inside`, `prop:third-pair`).
+
+The Core names all of `Y_h^-`. Following the convention after `def:successive-sequences`,
+we require the plaquette corners to lie in `Y_h^- ∩ W⁺` (MathePhysics#87). -/
 theorem AreSmallOld.hasThirdPlaquettes_glue
     (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     (hL : 28 ≤ C.L) (hB : 0 ≤ B₃)

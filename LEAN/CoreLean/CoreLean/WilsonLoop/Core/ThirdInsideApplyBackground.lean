@@ -44,7 +44,10 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
   {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {Y : Finset (C.pi n ℓ.ord_le).Idx}
 
 /-- Read the second identity of `eq:third-inside` in the gauge of
-`lem:last-test-background`(i), for any background agreeing on the bonds of the boxes. -/
+`lem:last-test-background`(i), for any background agreeing on the bonds of the boxes.
+
+The Core names all of `Y_h^-`. By the convention after `def:successive-sequences` we read
+the interior bounds on `Y_h^- ∩ W⁺` (MathePhysics#87). -/
 theorem isLastTestBackground_of_move {U V R : Config N C.size} {w : Site C.size → G.carrier}
     {H : Form1 N C.size} {β e : ℝ} (hV : EqOnBondsIn (ℓ.thirdBox P 𝒳 Y) V R)
     (heq : EqOnBondsIn (ℓ.thirdBox P 𝒳 Y) R
@@ -107,7 +110,10 @@ variable [NeZero N] [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
 /-- **The last test against the term background on one component** (Core,
 `lem:last-test-background`(i)). Use the second identity with the background in place
 of `c₁ʳ`. The data bounds `b₀` and `t` in `IsThirdRealConfig` are respectively
-`2δ'_n + 2α₁ a_h/a_n` and `C_d ε_⋆` in the Core. No complex row is required. -/
+`2δ'_n + 2α₁ a_h/a_n` and `C_d ε_⋆` in the Core. No complex row is required.
+
+The Core names all of `Y_h^-`. By the convention after `def:successive-sequences` we read
+the interior bounds on `Y_h^- ∩ W⁺` (MathePhysics#87). -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_lastTestBackground
     (hK : K.IsMinimalOrbit hr hG) {Q : ComparisonConstants}
     (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :

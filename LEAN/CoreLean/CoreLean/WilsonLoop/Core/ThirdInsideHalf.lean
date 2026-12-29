@@ -146,7 +146,10 @@ sentences after it (`Label.HasInsideBounds`), with the right side
 `C λ_j (b₀ + e^{-δ₂ L M R_{h+1}/32} β)`, `δ₂` the rate of `Q`.
 
 `lem:local-reference`(i) is used at the numbers `c_R` and `C_R`, for the gauges of the units of
-`U_{h,1/2}`. -/
+`U_{h,1/2}`.
+
+The Core names all of `Y_h^-`. By the convention after `def:successive-sequences` we read
+the interior bounds on `Y_h^- ∩ W⁺` (MathePhysics#87). -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_eq_move_boxHalfMinimiser
     (hK : K.IsMinimalOrbit hr hG) {Q : ComparisonConstants}
     (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :

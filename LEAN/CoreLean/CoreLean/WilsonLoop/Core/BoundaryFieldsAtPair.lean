@@ -208,7 +208,11 @@ pair. The estimates hold for every operation with the same numbers.
 The box hypotheses `eq:box-general-smallness` are used at the smaller of the two thresholds
 `c₁, c₂` from the first two lemmas. The constant `B.C₃ * R` serves for both by
 `Label.IsBoxArgument.mono`. The lower bound on the exponent of the cut sequence is the one
-from `lem:cut-source-size`. -/
+from `lem:cut-source-size`.
+
+Hypothesis (a) of `lem:cut-source-size` covers every bond with an end in `𝒲₂`, as printed.
+The regularity assumption on `𝖢₂` on the torus supplies that current bound. The conclusion of
+`lem:inner-regular` only covers `W⁺`. The bound off `W⁺` is open (MathePhysics#87). -/
 theorem exists_boundary_fields (hr : G.IsLogRadius r) (hG : G.LieInput)
     (W : LocalisationWalkConstants L) (K𝔳 : ℝ≥0) :
     ∃ a > (0 : ℝ), ∃ a₁ > (0 : ℝ), ∀ᶠ eMc in atTop,

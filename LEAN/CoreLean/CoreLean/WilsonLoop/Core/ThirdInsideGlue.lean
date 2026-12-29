@@ -242,7 +242,10 @@ variable {β e : ℝ} {d : ℕ} {cr c : Config N C.size}
 include hF hL
 
 /-- Both moves on `Y_h^-` retain the full sum and the modulus in `eq:third-inside-bounds`.
-In particular the second move can be used with a term background. -/
+In particular the second move can be used with a term background.
+
+The Core names all of `Y_h^-`. By the convention after `def:successive-sequences` we read
+the interior bounds on `Y_h^- ∩ W⁺` (MathePhysics#87). -/
 theorem glueThirdInside_bounds (hx : x ∈ ℓ.thirdBoxInner P 𝒳 Y) :
     InsideBoundAt C.toScales cr (ℓ.glueThirdInside P 𝒳 Y F).innerForm
       (ℓ.glueThirdInside P 𝒳 Y F).innerGauge (ℓ.toDomainSeq.toDomSeq.sc x) x β
@@ -321,7 +324,10 @@ theorem glueThirdInside_real_eq :
 omit hF in
 /-- **The inside input to `prop:third-pair`**. On every component use the fields of
 `prop:third-inside` for the same two configurations. The data of the base and the frame in
-`D` stay fixed. The strip may extend beyond `K₂`, up to half the width of the collar. -/
+`D` stay fixed. The strip may extend beyond `K₂`, up to half the width of the collar.
+
+The Core names all of `Y_h^-`. By the convention after `def:successive-sequences` we read
+the interior bounds on `Y_h^- ∩ W⁺` (MathePhysics#87). -/
 theorem isThirdPairInside_glue (D : ThirdPairData N C.toScales)
     (hF : ∀ X, ℓ.IsThirdInside P X.val cr D.third (F X) β e d)
     (hd : chainWidth C n P.toOperationParams / 4 ≤ d)

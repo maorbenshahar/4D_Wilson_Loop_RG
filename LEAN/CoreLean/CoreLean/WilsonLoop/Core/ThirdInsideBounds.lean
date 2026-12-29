@@ -150,7 +150,10 @@ namespace Label
 variable {N : ℕ} {G : GaugeGroup N} {C : CubeSystem} {n : ℕ}
 
 /-- **The set `Y_h^- ∩ W⁺`** (Core, `prop:third-inside`): the supported sites at a distance of
-at least `σ/8` from the complement of `Y_h`, `σ = M R_{h+1} a_{h+1}`. -/
+at least `σ/8` from the complement of `Y_h`, `σ = M R_{h+1} a_{h+1}`.
+
+The Core names all of `Y_h^-`. By the convention after `def:successive-sequences` we read
+the interior bounds on `Y_h^- ∩ W⁺` (MathePhysics#87). -/
 def boxHalfInner (ℓ : Label C n) (P : OperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) :
     Finset (Site C.size) :=
   {x ∈ ℓ.oldNbhd X (P.oldOrder n) 3 ∩ ℓ.supportPlus | ∀ z ∉ ℓ.oldNbhd X (P.oldOrder n) 3,
@@ -159,6 +162,9 @@ def boxHalfInner (ℓ : Label C n) (P : OperationParams) (X : Finset (C.pi n ℓ
 variable {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
   {𝔫 : StageNumbers C G}
 
+/-- Membership in the supported interior of the half box.
+The Core names all of `Y_h^-`. By the convention after `def:successive-sequences` we read
+the interior bounds on `Y_h^- ∩ W⁺` (MathePhysics#87). -/
 theorem mem_boxHalfInner {x : Site C.size} : x ∈ ℓ.boxHalfInner P.toOperationParams X ↔
     x ∈ ℓ.boxHalfSites P X ∧ ∀ z ∉ ℓ.oldNbhd X (P.oldOrder n) 3,
       chainWidth C n P.toOperationParams ≤ 8 * dinf x z :=
@@ -169,7 +175,10 @@ namespace IsSmallOld
 variable (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L)
 include hX
 
-/-- **`W_h^{∼2} ∩ W⁺` lies in `Y_h^- ∩ W⁺`** (Core, `prop:third-inside`). -/
+/-- **`W_h^{∼2} ∩ W⁺` lies in `Y_h^- ∩ W⁺`** (Core, `prop:third-inside`).
+
+The Core names all of `Y_h^-`. By the convention after `def:successive-sequences` we read
+the interior bounds on `Y_h^- ∩ W⁺` (MathePhysics#87). -/
 theorem oldNbhd_two_subset_boxHalfInner :
     ℓ.oldNbhd X (P.oldOrder n) 2 ∩ ℓ.supportPlus ⊆ ℓ.boxHalfInner P.toOperationParams X := by
   intro x hx
@@ -447,21 +456,24 @@ structure IsInsideRow (q : (j : ℕ) → Fin 4 × Site (C.cellNum j) → ℝ) (�
 
 variable (ℓ) in
 /-- **The first two lines of `eq:third-inside-bounds`** (Core, `prop:third-inside`), with the
-sentences after them, for a move `(e^{ia₀𝓗}V)^w`: at every site `x` of `Y_h^-`, in the layer `j` of
-the old sequence, the left side in the unit `a_j`, the distance of `w` from `1` and the Hölder
+sentences after them, for a move `(e^{ia₀𝓗}V)^w`: at every site `x` of `Y_h^- ∩ W⁺`, in layer `j`
+of the old sequence, the left side in the unit `a_j`, the distance of `w` from `1` and the Hölder
 modulus of the first differences of `𝓗` (`IsMoveBoundAt`) are bounded by
 `C λ_j (b₀ + e^{-δ L M R_{h+1}/32} β)`, `λ_j = L^{-16 max{h-j-2, 0}}`, and at the sites within `a_h`
-of `W_h` by `C λ_j (e^{-δ L M R_{h+1}/4} b₀ + e^{-δ L M R_{h+1}/32} β)`. -/
+of `W_h` by `C λ_j (e^{-δ L M R_{h+1}/4} b₀ + e^{-δ L M R_{h+1}/32} β)`.
+
+The Core names all of `Y_h^-`. By the convention after `def:successive-sequences` we read
+the interior bounds on `Y_h^- ∩ W⁺` (MathePhysics#87). -/
 structure HasInsideBounds (P : OperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
     (V : GField G C.size) (H : Form1 N C.size) (w : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ)
     (δ K₀ β b₀ : ℝ) : Prop where
-  /-- The bounds on `Y_h^-`. -/
+  /-- The bounds on `Y_h^- ∩ W⁺`. -/
   isMoveBoundAt : ∀ x ∈ ℓ.boxHalfInner P X,
     IsMoveBoundAt V H w ((ℓ.toDomainSeq.truncate (P.oldOrder n)).toDomSeq.sc x) x
       (K₀ * (oldLayerDecay C.L (P.oldOrder n)
           ((ℓ.toDomainSeq.truncate (P.oldOrder n)).toDomSeq.sc x) *
         (b₀ + Real.exp (-(δ / 32 * (C.L * C.M * C.R (P.oldOrder n + 1)))) * β)))
-  /-- The bounds within the distance `a_h` of `W_h`. -/
+  /-- The bounds on `Y_h^- ∩ W⁺` within distance `a_h` of `W_h`. -/
   isMoveBoundAt_of_mem_siteNbhd : ∀ x ∈ ℓ.boxHalfInner P X,
     x ∈ siteNbhd (ℓ.oldNbhd X (P.oldOrder n) 0) (C.L ^ P.oldOrder n) →
     IsMoveBoundAt V H w ((ℓ.toDomainSeq.truncate (P.oldOrder n)).toDomSeq.sc x) x
@@ -491,7 +503,10 @@ on the sequence of the box, over a gauge field `V`, for rows `b` whose norms are
 the three sets of bonds of `Label.IsInsideRow`.  Let the block size satisfy
 `27 M_c ≥ r₁(½, δ/2)` and `½δ(1 - L⁻¹) 27 M_c ≥ 16 log L`, and let `V` have at every site of `Y_h^-`
 a gauge of the unit in which it is close to `1`.  Then the move has the bounds
-`eq:third-inside-bounds` on `Y_h^-`, with the number `2L³ max(1, C') 8 C c₁(½, δ/2)`. -/
+`eq:third-inside-bounds` on `Y_h^-`, with the number `2L³ max(1, C') 8 C c₁(½, δ/2)`.
+
+The Core names all of `Y_h^-`. By the convention after `def:successive-sequences` we read
+the interior bounds on `Y_h^- ∩ W⁺` (MathePhysics#87). -/
 theorem IsSmallOld.hasInsideBounds [NeZero N] (hX : ℓ.IsSmallOld P.toOperationParams X)
     (hL : 28 ≤ C.L) {V : GField G C.size} {δ K₁ K₂ : ℝ}
     {b : SequenceIndex.LBond (ℓ.boxHalfSeq P X 𝔫).toSeqDom → Matrix (Fin N) (Fin N) ℂ}

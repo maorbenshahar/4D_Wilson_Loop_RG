@@ -110,7 +110,10 @@ theorem IsSmallOld.sc_truncate_of_mem_oldNbhd_three (hX : ℓ.IsSmallOld P.toOpe
     (mem_sdiff.1 (ℓ.toDomainSeq.mem_sdiff_sc x)).2 (DomainSeq.truncate_Ω_subset _ _ h)⟩
 
 /-- The first or second line of `eq:third-inside-bounds` in the layer of the label.
-The factor `λ_j` multiplies the full right side, including the exponential tail. -/
+The factor `λ_j` multiplies the full right side, including the exponential tail.
+
+The Core names all of `Y_h^-`. By the convention after `def:successive-sequences` we read
+the interior bounds on `Y_h^- ∩ W⁺` (MathePhysics#87). -/
 theorem HasInsideBounds.insideBound (hX : ℓ.IsSmallOld P.toOperationParams X)
     {V : GField G C.size} {H : Form1 N C.size} {w : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     {δ K t b β e : ℝ} (h : ℓ.HasInsideBounds P.toOperationParams X V H w δ K t b)
@@ -128,7 +131,10 @@ theorem HasInsideBounds.insideBound (hX : ℓ.IsSmallOld P.toOperationParams X)
 
 variable (ℓ P X) in
 /-- `eq:third-inside` and `eq:third-inside-bounds` for one component, with a common bound
-before the layer factor. The surface strip has width `d` in lattice steps. -/
+before the layer factor. The surface strip has width `d` in lattice steps.
+
+The Core names all of `Y_h^-`. By the convention after `def:successive-sequences` we read
+the interior bounds on `Y_h^- ∩ W⁺` (MathePhysics#87). -/
 structure IsThirdInside (cr c : Config N C.size) (F : ThirdInsideFields G C.toScales)
     (β e : ℝ) (d : ℕ) : Prop where
   inner : IsFormMove G (ℓ.oldNbhd X (P.oldOrder n) 3) (C.spacing 0) cr F.innerForm F.innerGauge c
@@ -165,7 +171,10 @@ variable [NeZero N] [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
   {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
 
 /-- The threshold and bounds in `prop:third-inside`, uniform in the component, volume
-and choice of regular centre. -/
+and choice of regular centre.
+
+The Core names all of `Y_h^-`. By the convention after `def:successive-sequences` we read
+the interior bounds on `Y_h^- ∩ W⁺` (MathePhysics#87). -/
 def MinimiserConstants.GivesThirdInside (K : MinimiserConstants G r L) (Q : ComparisonConstants)
     (B₆ c Kh a ρ C₁ C₂ C₃ : ℝ) (m : ℕ) (hr : G.IsLogRadius r) (hG : G.LieInput) : Prop :=
   ∀ ⦃T : CubeSystem⦄ ⦃n : ℕ⦄ ⦃ℓ : Label T n⦄ ⦃P : ROperationParams⦄
@@ -219,7 +228,10 @@ and the configuration of the second. Only the first move varies with the row `b`
 
 Any common upper bound `e` of the three displayed numbers works, in particular their maximum.
 In the first two, the data bounds are left explicit so one can insert the box estimates for
-`b₀`, `br` and the bounds by `C_d ε'₁` for `Kh ‖b‖`, `t`. The last has rate `δ₂/4`. -/
+`b₀`, `br` and the bounds by `C_d ε'₁` for `Kh ‖b‖`, `t`. The last has rate `δ₂/4`.
+
+The Core names all of `Y_h^-`. By the convention after `def:successive-sequences` we read
+the interior bounds on `Y_h^- ∩ W⁺` (MathePhysics#87). -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_thirdInside (hK : K.IsMinimalOrbit hr hG)
     {Q : ComparisonConstants} (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) {B₆ : ℝ} (hB₆ : 0 ≤ B₆) :
     ∃ (c Kh a ρ C₁ C₂ C₃ : ℝ) (m : ℕ),

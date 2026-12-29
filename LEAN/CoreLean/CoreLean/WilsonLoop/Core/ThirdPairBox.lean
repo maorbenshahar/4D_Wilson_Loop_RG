@@ -143,13 +143,19 @@ def thirdBoxRegion : Finset (Site C.size) :=
 
 variable (ℓ P 𝒳 Y) in
 /-- The support of the configuration on `Y_h` (Core, convention after
-`def:successive-sequences`). -/
+`def:successive-sequences`).
+
+The Core names all of `Y_h^-`. By the convention after `def:successive-sequences` we read
+the configuration on `Y_h ∩ W⁺` and its bounds on `Y_h^- ∩ W⁺` (MathePhysics#87). -/
 def thirdBox : Finset (Site C.size) :=
   ℓ.thirdBoxRegion P 𝒳 Y ∩ ℓ.supportPlus
 
 variable (ℓ P 𝒳 Y) in
 /-- **The sites of `Y_h^- ∩ W⁺`** (Core, `prop:third-inside`). The distance `σ/8` is measured
-from the complement of the geometric region `Y_h`, with `σ = M R_{h+1} a_{h+1}`. -/
+from the complement of the geometric region `Y_h`, with `σ = M R_{h+1} a_{h+1}`.
+
+The Core names all of `Y_h^-`. By the convention after `def:successive-sequences` we read
+the interior bounds on `Y_h^- ∩ W⁺` (MathePhysics#87). -/
 def thirdBoxInner : Finset (Site C.size) :=
   {x ∈ ℓ.thirdBox P 𝒳 Y | ∀ z ∉ ℓ.thirdBoxRegion P 𝒳 Y,
     chainWidth C n P.toOperationParams ≤ 8 * dinf x z}
@@ -197,7 +203,10 @@ theorem mem_supportPlus_of_mem_thirdBoxRegion {x : Site C.size}
       ((h𝒳 X hX).oldNbhd_subset_unionSites le_rfl (h𝒳 X hX).oldOrder_lt (by norm_num) hxX)
       (k := 1) fun h ↦ hn (mem_chainNbhd.2 ⟨X, hX, h⟩))
 
-/-- Within `σ/2` of `𝒲₂`, support only needs to be checked in `𝒲₁` to obtain `Y_h^- ∩ W⁺`. -/
+/-- Within `σ/2` of `𝒲₂`, support only needs to be checked in `𝒲₁` to obtain `Y_h^- ∩ W⁺`.
+
+The Core names all of `Y_h^-`. By the convention after `def:successive-sequences` we read
+the interior bounds on `Y_h^- ∩ W⁺` (MathePhysics#87). -/
 theorem mem_thirdBoxInner {k : ℕ} {x : Site C.size} (hx : x ∈ (C.pi n ℓ.ord_le).unionSites Y)
     (hx' : x ∈ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2) k)
     (hs : x ∈ ℓ.chainNbhd P.toOperationParams 𝒳 1 → x ∈ ℓ.supportPlus)
@@ -223,6 +232,9 @@ theorem sc_label_le_oldOrder_of_mem_region {x : Site C.size} (hx : x ∈ ℓ.thi
   exact hΩ ((ℓ.toDomainSeq.toDomSeq.mem_iff x _).2 (not_le.1 h))
 
 omit hY in
+/-- The scale bound on the supported box follows from the geometric bound.
+The Core names all of `Y_h^-`. By the convention after `def:successive-sequences` we read
+the interior bounds on `Y_h^- ∩ W⁺` (MathePhysics#87). -/
 theorem sc_label_le_oldOrder {x : Site C.size} (hx : x ∈ ℓ.thirdBox P 𝒳 Y) :
     ℓ.toDomainSeq.toDomSeq.sc x ≤ P.oldOrder n :=
   h𝒳.sc_label_le_oldOrder_of_mem_region (mem_inter.1 hx).1
@@ -244,15 +256,21 @@ theorem sc_le_sc_add_one (ℓ : Label C n) {x z : Site C.size}
     (le_mul_of_one_le_left (pow_nonneg (Nat.cast_nonneg _) _) hM)
 
 variable (ℓ P 𝒳 Y) in
-/-- **The plaquettes of a gauge field on `Y_h^-` in the domains of the label**: at most
+/-- **The plaquettes of a gauge field on `Y_h^- ∩ W⁺` in the domains of the label**: at most
 `α (a₀/a_i)²` if the corners lie in `Ω_i` (Core, the class `𝔘_{Y_h}(α)`, in which the configuration
-`U_{h,1/2}` lies with `α = B₃a_⋆`). -/
+`U_{h,1/2}` lies with `α = B₃a_⋆`).
+
+The Core names all of `Y_h^-`. Following the convention after `def:successive-sequences`,
+we require the plaquette corners to lie in `Y_h^- ∩ W⁺` (MathePhysics#87). -/
 def HasThirdPlaquettes (α : ℝ) (U : Config N C.size) : Prop :=
   ∀ i y μ ν, plaqCorners y μ ν ⊆ ℓ.thirdBoxInner P 𝒳 Y ∩ ℓ.Ω i →
     hs (((plaq U μ ν y : GLN) : Mat) - 1) ≤ α * (C.spacing 0 / C.spacing i) ^ 2
 
-/-- **The plaquettes next to a site, in the unit of its layer**: if the corners lie in `Y_h^-`
-within the distance one of `x`, they lie in the domain before that of `x`. -/
+/-- **The plaquettes next to a site, in the unit of its layer**: if the corners lie in
+`Y_h^- ∩ W⁺` within the distance one of `x`, they lie in the domain before that of `x`.
+
+The Core names all of `Y_h^-`. Following the convention after `def:successive-sequences`,
+we require the plaquette corners to lie in `Y_h^- ∩ W⁺` (MathePhysics#87). -/
 theorem HasThirdPlaquettes.hs_plaq_le {α : ℝ} {U : Config N C.size}
     (hU : ℓ.HasThirdPlaquettes P 𝒳 Y α U) (hα : 0 ≤ α) {x y : Site C.size} {μ ν : Fin 4}
     (hy : plaqCorners y μ ν ⊆ ℓ.thirdBoxInner P 𝒳 Y) (hx : ∀ z ∈ plaqCorners y μ ν, dinf x z ≤ 1) :
@@ -287,16 +305,19 @@ variable (ℓ P 𝒳 Y) in
 for the components in the domain `Y`, with one number `e` for the right sides of the bounds, which
 are multiplied by `λ_j` in the layer `j` of the label: the configuration `c₁ʳ` is `cr`, the fields
 `ℋ'` and `ℋ''` are `H₁` and `H₂`, and `ℋ'''`, `w'`, `w''`, `w'''`, `U_{h,1/2}` are those of the data
-`D`. -/
+`D`.
+
+The Core names all of `Y_h^-`. By the convention after `def:successive-sequences` we read
+the move identities on `Y_h ∩ W⁺` and the form bounds on `Y_h^- ∩ W⁺` (MathePhysics#87). -/
 structure IsThirdPairInside (G : GaugeGroup N) (β e : ℝ) (cr : Config N C.size)
     (H₁ H₂ : Form1 N C.size) (D : ThirdPairData N C.toScales) : Prop where
-  /-- `c₁ = (e^{ia₀ℋ'}c₁ʳ)^{w'}` on the bonds of `Y_h`. -/
+  /-- `c₁ = (e^{ia₀ℋ'}c₁ʳ)^{w'}` on the bonds of `Y_h ∩ W⁺`. -/
   third_eq : EqOnBondsIn (ℓ.thirdBox P 𝒳 Y) D.third
     ((expMul (C.spacing 0 : ℂ) H₁ cr).gauge D.innerGauge)
-  /-- `c₁ʳ = (e^{ia₀ℋ''}U_{h,1/2})^{w''}` on the bonds of `Y_h`. -/
+  /-- `c₁ʳ = (e^{ia₀ℋ''}U_{h,1/2})^{w''}` on the bonds of `Y_h ∩ W⁺`. -/
   real_eq : EqOnBondsIn (ℓ.thirdBox P 𝒳 Y) cr
     ((expMul (C.spacing 0 : ℂ) H₂ D.half).gauge D.realGauge)
-  /-- `U_{h,1/2} = (e^{ia₀ℋ'''})^{w'''}` on the bonds of `Y_a`. -/
+  /-- `U_{h,1/2} = (e^{ia₀ℋ'''})^{w'''}` on the bonds of `Y_a ∩ W⁺`. -/
   half_eq : EqOnBondsIn (ℓ.thirdBox P 𝒳 Y \ ℓ.chainNbhd P.toOperationParams 𝒳 1) D.half
     ((expMul (C.spacing 0 : ℂ) D.surfaceForm 1).gauge D.surfaceGauge)
   /-- `ℋ'` has its values in `𝔤^c`. -/
