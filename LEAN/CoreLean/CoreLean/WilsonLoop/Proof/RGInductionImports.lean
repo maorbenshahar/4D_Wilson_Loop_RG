@@ -441,6 +441,7 @@ public import CoreLean.WilsonLoop.Core.ThirdPairRegular
 public import CoreLean.WilsonLoop.Core.ChainEntryForms
 public import CoreLean.WilsonLoop.Core.ThirdPairEntry
 public import CoreLean.WilsonLoop.Core.ThirdPairEntrySize
+public import CoreLean.WilsonLoop.Core.ThroughAssemblyOperations
 public import CoreLean.WilsonLoop.Core.ThroughLayers
 public import CoreLean.WilsonLoop.Core.ZoneField
 public import CoreLean.WilsonLoop.Core.UnitSiteFunction
