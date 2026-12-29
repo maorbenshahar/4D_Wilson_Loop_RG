@@ -921,6 +921,8 @@ theorem componentAttachments : True := by
   have _ := @DomainSeq.exists_lieRows_eq_averageRows
   -- the restriction of a minimiser at complex data to a sequence with smaller domains.
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_restrictionFamily
+  -- the first identity: c_1 is a move of c_1^r on Y_h, holomorphic in the data.
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_thirdFamily
   trivial
 
 end CoreLean.WilsonLoop
