@@ -269,12 +269,13 @@ theorem partialForm_coeff_imageBond (hsimple : G.IsSimple)
 
 /-- **The kernel of a cell** (Core `lem:cell-energy`, the proof, "The kernel of the cell"): let `□`
 be the cell of the cube `a` of `π_{j+1}`, `c` its centre and `Q'_c` the ball of the radius
-`Scales.halfRadius` about `c`, the largest in less than half the torus, and let `T` be the coefficients of the second derivative of
-`B ↦ ∑_{z ∈ □} 𝐄(Q'_c, U_{j+1}(e^{iB}), z)` at `0`.  If they satisfy the Ward identity, are symmetric
-and decay from `c` (`IsDecayingCoeff`, `HasNearBounds.exists_isDecayingCoeff`), then the kernel
-about `c` has the properties (W), (S), (Perm), (Dec) of `IsCellKernel`.  Here (Perm) holds without
-an error: the permutations of the coordinates about `c` map `□` and `Q'_c` onto themselves, and
-`Q'_c` lies in less than half the torus. -/
+`Scales.halfRadius` about `c`, the largest in less than half the torus, and let `T` be the
+coefficients of the second derivative of `B ↦ ∑_{z ∈ □} 𝐄(Q'_c, U_{j+1}(e^{iB}), z)` at `0`.  If
+they satisfy the Ward identity, are symmetric and decay from `c` (`IsDecayingCoeff`,
+`HasNearBounds.exists_isDecayingCoeff`), then the kernel about `c` has the properties (W), (S),
+(Perm), (Dec) of `IsCellKernel`.  Here (Perm) holds without an error: the permutations of the
+coordinates about `c` map `□` and `Q'_c` onto themselves, and `Q'_c` lies in less than half the
+torus. -/
 theorem isCellKernel_partialKernel (hsimple : G.IsSimple)
     (h𝕋 : IsCellTorus P P₀ K hr he R hj) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
     (hE : E.IsRegular G (fun X ↦ pairSpace P (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
