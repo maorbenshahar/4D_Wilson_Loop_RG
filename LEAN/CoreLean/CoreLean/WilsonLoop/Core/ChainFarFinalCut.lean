@@ -303,20 +303,20 @@ omit [CompactSpace G.carrier] in
 agreement of the data at cut bonds. The inner test and the outer patches are
 on the original layers, and the latter are needed only on the support. -/
 theorem isStep_chainFarCut (h : ℓ.AreSmallOld Rop.toOperationParams 𝒳) (hL : 28 ≤ C.L)
-    (ha : a₁.Bounds D₀ Q u)
+    {T : Finset (Site C.size)} (ha : a₁.Bounds D₀ Q u)
     (hr : 0 < r) (hc : HasOuterAverageChart G C.L r) (hl : 1 ≤ l)
     (hav : outerDataConst r * l ≤ Q.Cav) (hw : 12 * (C.L : ℝ) ≤ Q.width)
     (hsize : C.L ≤ 27 * C.L ^ 𝔟.eMc)
     (hsep : summationR1 C.L (1 / 2) (Q.rate / 8) ≤ ((27 * C.L ^ 𝔟.eMc : ℕ) : ℝ))
     (hoff : ∀ i hi, ∀ b ∈ (D₁).layerBonds i hi, (C.cells i hi).centre b.2 ∉ 𝒵 →
-      b ∉ C.bondsWithin i hi W₀ → a₁.actual i b.1 b.2 = a₁.plain i b.1 b.2)
+      b ∉ C.bondsWithin i hi T → a₁.actual i b.1 b.2 = a₁.plain i b.1 b.2)
     (hin : ∀ i hi, ∀ b ∈ (D₁).layerBonds i hi, (C.cells i hi).centre b.2 ∉ 𝒵 →
-      b ∈ C.bondsWithin i hi W₀ → b ∈ ℓ.toDomainSeq.layerBonds i hi →
+      b ∈ C.bondsWithin i hi T → b ∈ ℓ.toDomainSeq.layerBonds i hi →
       a₁.actual i b.1 b.2 = Z.pairLabelData Rop.toOperationParams 𝒳 A Y₁ i b.1 b.2 ∧
       a₁.plain i b.1 b.2 = C.complexAverages A.config i b.1 b.2)
     (hf : (𝔖).UnitDecaysFrom 𝒟 a₁.sites 𝒵 β (Q.δ₅ / 2) Q.KH a₁.reference a₁.F)
     (ho : ∀ i hi, ∀ b ∈ (D₁).layerBonds i hi, (C.cells i hi).centre b.2 ∉ 𝒵 →
-      b ∈ C.bondsWithin i hi W₀ → b ∉ ℓ.toDomainSeq.layerBonds i hi →
+      b ∈ C.bondsWithin i hi T → b ∉ ℓ.toDomainSeq.layerBonds i hi →
       a₁.Patch 𝒟 ℓ.toDomainSeq 𝔖 f r l hi b) :
     IsStep Q (Source.ofSeq 𝒟 ↑𝒵) D₀ (a₁.rows D₀) f (a₁.error D₀) (a₁.size 𝔖) := by
   have hm : 2 ≤ C.mT := by have := 𝔟.eMc_add_two_le; have := C.eM_le_mT; omega
@@ -338,7 +338,7 @@ theorem isStep_chainFarCut (h : ℓ.AreSmallOld Rop.toOperationParams 𝒳) (hL 
       (𝒳 := 𝒳) (Y := Y₁) (mem_sdiff.2 ⟨(D₀).mem_layerBonds_lbondSite d, hn⟩))).1
   have zero (he : a₁.actual.toLayer D₀ d = a₁.plain.toLayer D₀ d) : a₁.rows D₀ d = 0 := by
     simp only [Comparison.rows, rowDifference, Pi.sub_apply, WilsonLoop.layerRows, he, sub_self]
-  by_cases hx : b ∈ C.bondsWithin d.scale d.2.1 W₀
+  by_cases hx : b ∈ C.bondsWithin d.scale d.2.1 T
   swap
   · exact .inl (zero (hoff _ _ _ hb hz hx))
   by_cases hd : b ∈ ℓ.toDomainSeq.layerBonds d.scale d.2.1

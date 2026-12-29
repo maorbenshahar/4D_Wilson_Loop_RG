@@ -166,8 +166,9 @@ omit [CompactSpace G.carrier] [NeZero N] in
 /-- Core `lem:chain-far`. Both ends of the cut bonds lie in old top cells.
 Use the outer layer for the label domain, and clearance of the holes from
 the old boundary for the minimal domain. -/
-theorem AreSmallOld.coversCut (h : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
-    (hY : (C.cells n ℓ.ord_le).IsUnion Y) : (D₁).CoversCut D₀ W₀ n ℓ.ord_le := by
+theorem AreSmallOld.coversCut_on {T : Finset (Site C.size)} (hT : ℓ.supportPlus ⊆ T)
+    (h : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
+    (hY : (C.cells n ℓ.ord_le).IsUnion Y) : (D₁).CoversCut D₀ (Y₀ ∩ T) n ℓ.ord_le := by
   intro i hi b hb hy ho
   have hcut : b ∈ ℓ.chainFarCutBonds 𝔟 𝒳 Y i hi := mem_sdiff.2 ⟨hb, ho⟩
   obtain ⟨hin, hn⟩ := chainFarCutBonds_near hL hcut
@@ -185,8 +186,14 @@ theorem AreSmallOld.coversCut (h : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
     hY.sdiff (IsUnion.biUnion fun X _ ↦ isUnion_cells_unionSites ℓ _)
   have hZ : (C.cells n ℓ.ord_le).IsUnion (ℓ.treatedRegion 𝒳) := isUnion_cells_unionSites ℓ _
   refine ⟨hin.le, (Y₀ ∩ ℓ.treatedRegion 𝒳) ∩ (D₁).Ω n,
-    inter_subset_inter (inter_subset_inter Subset.rfl subset_union_right) Subset.rfl,
-    (h₀.inter hZ).inter ((D₁).isUnion_cells ℓ.ord_le), ?_⟩
+    ?_, (h₀.inter hZ).inter ((D₁).isUnion_cells ℓ.ord_le), ?_⟩
+  · intro x hx
+    obtain ⟨hcut, hΩ⟩ := mem_inter.1 hx
+    obtain ⟨X, hX, _⟩ := mem_treatedRegion.1 (mem_inter.1 hcut).2
+    have hn := (h X hX).isActive.one_le_oldOrder.trans (P.oldOrder_le n)
+    refine mem_inter.2 ⟨mem_inter.2 ⟨(mem_inter.1 hcut).1, hT ?_⟩, hΩ⟩
+    rw [labelSeqOn, localisedSeq_Ω_of_le le_rfl] at hΩ
+    exact ℓ.hasCollar_supportPlus.Ω_one_subset (ℓ.toDomainSeq.Ω_anti hn (mem_inter.1 hΩ).1)
   have hy' : b ∈ C.bondsWithin i hi Y₀ := Scales.bondsWithin_mono inter_subset_left hy
   have hl := chainFarCutBonds_outer_layer hL hcut hy'
   have hx x (hx : x ∈ Y₀) (hz : x ∈ ℓ.treatedRegion 𝒳)
@@ -208,7 +215,67 @@ theorem AreSmallOld.coversCut (h : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
   rw [Scales.mem_bondsWithin] at hy' hn hl ht ⊢
   exact ⟨hx _ hy'.1 ht.1 hn.1 hl.1, hx _ hy'.2 ht.2 hn.2 hl.2⟩
 
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- Core `lem:chain-far`. Both ends of the cut bonds lie in old top cells.
+Use the outer layer for the label domain, and clearance of the holes from
+the old boundary for the minimal domain. -/
+theorem AreSmallOld.coversCut (h : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
+    (hY : (C.cells n ℓ.ord_le).IsUnion Y) : (D₁).CoversCut D₀ W₀ n ℓ.ord_le :=
+  h.coversCut_on subset_union_left hL hY
+
 local notation "W₁" => Min.min Y (ℓ.chainNewSupport 𝒳)
+
+/-- Core `lem:chain-far`. Choose one centre before either old centre. The last
+conclusion supplies the two real move tests of `third_representatives_cut`
+by specialisation to the actual and the plain centre. -/
+theorem AreSmallOld.exists_common_cutCentre_on {K : MinimiserConstants G 𝔟.r C.L}
+    {Kd : BackgroundFieldNumbers} {a : ℝ} {F : GField G C.size}
+    (h : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L) (hY : (C.pi n ℓ.ord_le).IsUnion Y)
+    (hb : 𝔟.IsOfMinimiser K) (hK : K.IsMinimalOrbit 𝔟.hr 𝔟.hG)
+    {T : Finset (Site C.size)} (hT : ℓ.supportPlus ⊆ T)
+    (hsupp : ∀ {Y : Finset (Site C.size)} {hg : 𝔟.eMc + 1 ≤ C.mT + C.k},
+      (C.grid (𝔟.eMc + 1) hg).IsUnion Y →
+        ∃ W : (ℓ.labelSeqOn 𝔟 Y).Support K.eM₁ hb.eM₁_le K.R₂, W.sites = Y ∩ T)
+    (hS : HasSupportMovedMinimiser K 𝔟.hr 𝔟.hG Kd)
+    (hu : (D₁).HasSmallPlaquettesOn (Y ∩ T) F t)
+    (hax : (D₁).IsAxialGauge (TransportRule.mean C.toScales 𝔟.hr 𝔟.hG) 𝔟.hr F)
+    (ht : 0 ≤ t) (hc : (C.L : ℝ) ^ 2 * t ≤ regAvgSmallConst G 𝔟.r C.L)
+    (hε : 2 * ((C.L : ℝ) ^ 2 * t) ≤ ε) (hd : Kd.Cd' * ε ≤ K.a₁v)
+    (hs : IsAxialStraightConstants 𝔟.hr 𝔟.hG Cs cs) (hts : t ≤ cs)
+    (ha : 0 ≤ a) (ha' : a ≤ K.a₁v) (has : K.B₃ * a ≤ cs)
+    (hav : K.B₃ * a * (C.L : ℝ) ^ 2 ≤ (HasSmallPlaquettesOn.exists_complexAverages_eq_averages
+      𝔟.hr C.L).choose) (hδ : 0 ≤ δ) (hq : Cs * t + (Cs * (K.B₃ * a) + δ) ≤ 𝔟.r) :
+    ∃ Z : MinimiserCentre G C.toScales, Z.data = Data.averages 𝔟.hr F ∧
+      Z.radius = Kd.Cd * ε ∧ Z.bound = Kd.B₆ ∧ IsRegularData 𝔟.hr D₀ (Y₀ ∩ T) Z.data ε ∧
+      (D₀).IsRegularCentre 𝔟.hr 𝔟.hG (Y₀ ∩ T) K.a₀v K.a₁v Z ∧
+      ∀ Z' : MinimiserCentre G C.toScales, (D₁).IsRegularCentre 𝔟.hr 𝔟.hG (Y ∩ T) K.a₀v K.a₁v Z' →
+      IsRegularData 𝔟.hr D₁ (Y ∩ T) Z'.data a →
+      (∀ i (hi : i ≤ C.k), ∀ b ∈ (D₁).layerBonds i hi, b ∈ C.bondsWithin i hi (Y₀ ∩ T) →
+        bondDeviation (Data.averages 𝔟.hr F i) (Z'.data i) b ≤ ENNReal.ofReal δ) →
+      ∀ i hi, G.IsMoveOn ((D₀).layerBonds i hi ∩ C.bondsWithin i hi (Y₀ ∩ T)) (Z.data.toComplex i)
+        (2 * (Cs * t + (Cs * (K.B₃ * a) + δ))) (C.complexAverages Z'.field.toConfig i) := by
+  have hY₀ := hY.sdiff (Y := ℓ.chainFarHoles 𝒳 Y)
+    (IsUnion.biUnion fun _ _ ↦ isUnion_unionSites _)
+  obtain ⟨X, hx⟩ := hsupp
+    (𝔟.isUnion_grid_of_isUnion_pi hY)
+  obtain ⟨X', hx'⟩ := hsupp
+    (𝔟.isUnion_grid_of_isUnion_pi hY₀)
+  have hfit := K.fits_of_le rfl 𝔟.heMc hb.R₂_mul_M₁_le (by norm_num : 0 < 27) le_rfl D₁
+  have hfit' := K.fits_of_le rfl 𝔟.heMc hb.R₂_mul_M₁_le (by norm_num : 0 < 27) le_rfl D₀
+  have H := hK.minimiserHyp hfit X
+  have H' := (hK.minimiserHyp hfit' X').hasCollar
+  have hw : (Y₀ ∩ T) ⊆ (Y ∩ T) := inter_subset_inter sdiff_subset Subset.rfl
+  have hz := exists_cutCentre hS hK hfit' hb.L_mul_R₂_mul_M₁_le le_rfl X'
+    chainFarCut_Ω_subset (hx' ▸ hw) hu ht hc hε hd
+  rw [hx] at H
+  rw [hx'] at hz H'
+  obtain ⟨Z, he, hr, hb', hv, hZ⟩ := hz
+  refine ⟨Z, he, hr, hb', hv, hZ, ?_⟩
+  intro Z' hz' hv' hdev
+  rw [he]
+  exact hz'.move_on_cut H hv' ha ha' K.B₃_nonneg hs hu hax ht hts has hav hδ hq
+    chainFarCut_Ω_subset hw H' (localisedSeq_Ω_of_lt n.lt_succ_self)
+    (h.coversCut_on hT hL (hY.of_dvd (C.cells_side_dvd_pi ℓ.ord_le))) hdev
 
 /-- Core `lem:chain-far`. Choose one centre before either old centre. The last
 conclusion supplies the two real move tests of `third_representatives_cut`
@@ -234,29 +301,10 @@ theorem AreSmallOld.exists_common_cutCentre {K : MinimiserConstants G 𝔟.r C.L
       (∀ i (hi : i ≤ C.k), ∀ b ∈ (D₁).layerBonds i hi, b ∈ C.bondsWithin i hi W₀ →
         bondDeviation (Data.averages 𝔟.hr F i) (Z'.data i) b ≤ ENNReal.ofReal δ) →
       ∀ i hi, G.IsMoveOn ((D₀).layerBonds i hi ∩ C.bondsWithin i hi W₀) (Z.data.toComplex i)
-        (2 * (Cs * t + (Cs * (K.B₃ * a) + δ))) (C.complexAverages Z'.field.toConfig i) := by
-  have hY₀ := hY.sdiff (Y := ℓ.chainFarHoles 𝒳 Y)
-    (IsUnion.biUnion fun _ _ ↦ isUnion_unionSites _)
-  obtain ⟨X, hx⟩ := hb.exists_support_labelSeqOn_chainNewSupport h hL
-    (𝔟.isUnion_grid_of_isUnion_pi hY)
-  obtain ⟨X', hx'⟩ := hb.exists_support_labelSeqOn_chainNewSupport h hL
-    (𝔟.isUnion_grid_of_isUnion_pi hY₀)
-  have hfit := K.fits_of_le rfl 𝔟.heMc hb.R₂_mul_M₁_le (by norm_num : 0 < 27) le_rfl D₁
-  have hfit' := K.fits_of_le rfl 𝔟.heMc hb.R₂_mul_M₁_le (by norm_num : 0 < 27) le_rfl D₀
-  have H := hK.minimiserHyp hfit X
-  have H' := (hK.minimiserHyp hfit' X').hasCollar
-  have hw : W₀ ⊆ W₁ := inter_subset_inter sdiff_subset Subset.rfl
-  have hz := exists_cutCentre hS hK hfit' hb.L_mul_R₂_mul_M₁_le le_rfl X'
-    chainFarCut_Ω_subset (hx' ▸ hw) hu ht hc hε hd
-  rw [hx] at H
-  rw [hx'] at hz H'
-  obtain ⟨Z, he, hr, hb', hv, hZ⟩ := hz
-  refine ⟨Z, he, hr, hb', hv, hZ, ?_⟩
-  intro Z' hz' hv' hdev
-  rw [he]
-  exact hz'.move_on_cut H hv' ha ha' K.B₃_nonneg hs hu hax ht hts has hav hδ hq
-    chainFarCut_Ω_subset hw H' (localisedSeq_Ω_of_lt n.lt_succ_self)
-    (h.coversCut hL (hY.of_dvd (C.cells_side_dvd_pi ℓ.ord_le))) hdev
+        (2 * (Cs * t + (Cs * (K.B₃ * a) + δ))) (C.complexAverages Z'.field.toConfig i) :=
+  h.exists_common_cutCentre_on hL hY hb hK subset_union_left
+    (hb.exists_support_labelSeqOn_chainNewSupport h hL) hS hu hax ht hc hε hd hs hts ha ha'
+    has hav hδ hq
 
 end Label
 

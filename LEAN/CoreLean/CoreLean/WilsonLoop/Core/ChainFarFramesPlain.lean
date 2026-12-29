@@ -527,8 +527,14 @@ theorem IsLinkChain.chainFar_supported
         Q.frameConst C.L Kd.B₆' * Real.exp (-(Q.rate / 16) * t) := by
   have hRM : 3 * C.L ≤ 27 * C.L ^ (𝔟).eMc :=
     Nat.mul_le_mul (by norm_num) (Nat.le_self_pow (Nat.one_le_iff_ne_zero.1 𝔫.one_le_eMc) _)
+  have hW : D₁ ∩ Wp = D₁ ∩ (Wp ∪ 𝒵) := by
+    rw [inter_eq_left.2 hWp]
+    exact inter_eq_left.2 fun x hx ↦ (mem_union.1 (hWp hx)).resolve_right
+      (mem_sdiff.1 (show x ∈ D₁ \ 𝒵 by rwa [hY.sdiff_treatedRegion h₀])).2
+  have h₁' := hl₁
+  rw [← hW] at h₁'
   obtain ⟨h₃, h₂', h₁⟩ := isStep_chain_supported h₀ hρ hav le_rfl hC hw (by omega) hsep
-    hl₃ hl₂ hl₁
+    hl₃ hl₂ h₁'
   have hpatch := H.plain_patches hY h₀ hWp hp hc hconfig h₂ hs hk hcol ha hη hm hform ht
     hβ (by linarith)
   have hcollar : (E₁).HasCollar D₁ :=

@@ -314,7 +314,10 @@ theorem IsBasedLinkChain.third_representatives (ha : ν.a₀v = (𝔟).a₀v) (h
   rw [hz] at hv
   rw [he, hy, ha] at hu hv
   have hs : D₁ ∩ (ℓ.supportPlus ∪ 𝒵) = D₁ := inter_eq_left.2 hw
-  rw [show X₁ = D₁ from hs, thirdConfig, plainThird, hs]
+  have hW : D₁ ∩ ℓ.supportPlus = D₁ := by
+    refine inter_eq_left.2 fun x hx ↦ (mem_union.1 (hw hx)).elim id fun hz ↦ ?_
+    exact ((mem_sdiff.1 (show x ∈ D₁ \ 𝒵 by rwa [hY.sdiff_treatedRegion h₀])).2 hz).elim
+  rw [show X₁ = D₁ from hs, thirdConfig, plainThird, hW]
   exact ⟨hu, hv⟩
 
 end Label.AreSmallOld

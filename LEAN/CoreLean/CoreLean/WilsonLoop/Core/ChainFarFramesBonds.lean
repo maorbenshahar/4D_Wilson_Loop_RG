@@ -156,6 +156,44 @@ theorem common_cut_moves {a₀ : ℝ} {Zr : MinimiserCentre G C.toScales}
     (sdiff_subset_chainFarCut.trans hw) (fun _ _ ↦ rfl)
   exact ⟨hh.1, hh.2.mono hw⟩
 
+/-- For `lem:chain-far` the plain comparison need only hold on the sites
+outside the components and their outgoing neighbours in the domain. -/
+theorem chainFarConfiguration_internal_on {T : Finset (Site C.size)}
+    (hs : Y₁ \ 𝒵 ⊆ T)
+    (hout : ∀ x ∈ Y₁ \ 𝒵, ∀ μ, x + unit C.size μ ∈ Y₁ → x + unit C.size μ ∈ T)
+    (h₃ : IsStep Q 𝓈 D₃ (a₃.rows D₃) 0 (a₃.error D₃) H₃)
+    (h₂ : IsStep Q 𝓈 D₂ (a₂.rows D₂) (a₃.error D₃) (a₂.error D₂) H₂)
+    (h₁ : IsStep Q 𝓈 D₀ (a₁.rows D₀) (a₂.error D₂) (a₁.error D₀) H₁)
+    (ha : a₁.Bounds D₀ Q u) (hu : 2 * u ≤ 1 / 256)
+    (hc : EqOnBondsIn (Y₁ \ 𝒵) c₁ ((D₀).gaugedMove a₁.K a₁.base.toConfig))
+    (hp : EqOnBondsIn T cp cp₀) :
+    EqOnBondsIn (Y₁ \ 𝒵) c₁ ((expMul (C.spacing 0 : ℂ) Dc cp).gauge ω) ∧
+    ∀ x ∈ Y₁ \ 𝒵, ∀ t, 0 ≤ t → (𝓈).Far x t →
+      unitNorm cp₀ Dc ((D₁).spacingAt x) x + gaugeError (ω x) ≤
+        32 * Q.K₁ C.L * Real.exp (-(Q.rate / 16) * t) ∧
+      internalUnitNorm Y₁ cp Dc ((D₁).spacingAt x) x + gaugeError (ω x) ≤
+        32 * Q.K₁ C.L * Real.exp (-(Q.rate / 16) * t) ∧
+      ((∀ μ, x + unit C.size μ ∈ Y₁) →
+        unitNorm cp Dc ((D₁).spacingAt x) x + gaugeError (ω x) ≤
+          32 * Q.K₁ C.L * Real.exp (-(Q.rate / 16) * t)) := by
+  have h := configuration (G := G) (D := D₀) (X := univ) (P := a₁.P)
+    («cp» := cp₀) (U := a₁.base) (K := a₁.K) hc (fun _ _ ↦ rfl)
+    (subset_univ _) (fun _ _ _ ↦ mem_univ _) (fun x ↦ (ha.unit x).trans hu)
+    (fun x ↦ (ha.unitp x).trans hu) (fun x _ ↦ ha.gauge x) (fun x _ ↦ ha.gaugep x)
+    (three_links h₃ h₂ h₁).2.2.1
+  constructor
+  · apply h.1.trans
+    intro b hb
+    simp only [Config.gauge, expMul, hp.mono hs b hb]
+  intro x hx t ht hz
+  have hb := h.2 x hx t ht hz
+  rw [chainFarCut_spacingAt hL (mem_sdiff.1 hx).2] at hb
+  have hagree μ (hμ : (μ, x) ∈ bondsIn Y₁) : cp μ x = cp₀ μ x :=
+    hp (μ, x) (mem_bondsIn.2 ⟨hs hx, hout x hx μ (mem_bondsIn.1 hμ).2⟩)
+  refine ⟨hb, (add_le_add_left (internalUnitNorm_le hagree) _).trans hb, fun hn ↦ ?_⟩
+  rw [unitNorm_congr hp (hs hx) (fun μ ↦ hout x hx μ (hn μ))]
+  exact hb
+
 /-- **Core `eq:chain-far-configuration` and the internal differences of
 `eq:chain-far-configuration-bound`**. At every site outside `𝒵` the full
 gradient uses the plain cut move. For the original plain configuration the
@@ -176,26 +214,9 @@ theorem chainFarConfiguration_internal
         32 * Q.K₁ C.L * Real.exp (-(Q.rate / 16) * t) ∧
       ((∀ μ, x + unit C.size μ ∈ Y₁) →
         unitNorm cp Dc ((D₁).spacingAt x) x + gaugeError (ω x) ≤
-          32 * Q.K₁ C.L * Real.exp (-(Q.rate / 16) * t)) := by
-  have h := configuration (G := G) (D := D₀) (X := univ) (P := a₁.P)
-    («cp» := cp₀) (U := a₁.base) (K := a₁.K) hc (fun _ _ ↦ rfl)
-    (subset_univ _) (fun _ _ _ ↦ mem_univ _) (fun x ↦ (ha.unit x).trans hu)
-    (fun x ↦ (ha.unitp x).trans hu) (fun x _ ↦ ha.gauge x) (fun x _ ↦ ha.gaugep x)
-    (three_links h₃ h₂ h₁).2.2.1
-  constructor
-  · apply h.1.trans
-    intro b hb
-    simp only [Config.gauge, expMul, hp.mono sdiff_subset_chainFarCut b hb]
-  intro x hx t ht hz
-  have hb := h.2 x hx t ht hz
-  rw [chainFarCut_spacingAt hL (mem_sdiff.1 hx).2] at hb
-  have hout μ (hμ : x + unit C.size μ ∈ Y₁) : x + unit C.size μ ∈ Y₀ :=
-    add_unit_mem_chainFarCut (mem_sdiff.1 hx).2 hμ
-  have hagree μ (hμ : (μ, x) ∈ bondsIn Y₁) : cp μ x = cp₀ μ x :=
-    hp (μ, x) (mem_bondsIn.2 ⟨sdiff_subset_chainFarCut hx, hout μ (mem_bondsIn.1 hμ).2⟩)
-  refine ⟨hb, (add_le_add_left (internalUnitNorm_le hagree) _).trans hb, fun hn ↦ ?_⟩
-  rw [unitNorm_congr hp (sdiff_subset_chainFarCut hx) (fun μ ↦ hout μ (hn μ))]
-  exact hb
+          32 * Q.K₁ C.L * Real.exp (-(Q.rate / 16) * t)) :=
+  chainFarConfiguration_internal_on sdiff_subset_chainFarCut
+    (fun _ hx _ ↦ add_unit_mem_chainFarCut (mem_sdiff.1 hx).2) h₃ h₂ h₁ ha hu hc hp
 
 end AreSmallOld
 
