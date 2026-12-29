@@ -858,6 +858,10 @@ theorem componentAttachments : True := by
   have _ := @MinimiserConstants.exists_hasWilsonBodyOuterBound_of_realBases
   -- lem:last-test-background(ii) supplies the tests on 𝒲₂ for prop:membership-chain(c).
   have _ := @last_test_background
+  -- prop:membership-chain from the local estimates of prop:chain-excess and prop:third-pair.
+  -- One triple on X gives (E4), with the first site determining the layer of each pair.
+  have _ := @ChainEstimates.membership_chain
+  have _ := @IsLayerPairRep.chain_explicitConditions
   trivial
 
 end CoreLean.WilsonLoop
