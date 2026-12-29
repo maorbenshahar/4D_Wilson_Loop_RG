@@ -17,9 +17,14 @@ against `ρ_{0,m}`.
 At a minimiser root this holds on every part `X` of the set of the root in the support of the label:
 by `def:evaluation-pairs`(i) the domains of the root contain the points of the domains of the label
 within `20 M a_j` of `X`, and its support contains the margins `M a₁` of its first domain and of
-`X`.  The block size of the root has to be at least that of the gauges of the boxes.  The statement
-of `lem:layer-gauge-condition` with its own conditions on the numbers
-(`MinimiserConstants.LayerGaugeCondition`, `OperationPairs.LayerGaugeCondition`) is not used here.
+`X`.  The block size of the root has to be at least that of the gauges of the boxes.
+
+**What is not proved here.**  The result is that regularity layer by layer on a margin gives the
+gauges of (E2) at the minimiser roots, with a constant which depends on `G` and `L` only.  It is
+derived for `prop:lower-scale-chain`, and it does *not* prove Core `lem:layer-gauge-condition`: that
+lemma is for a general critical configuration, with the constant `2L²B₃` and a bound of the current.
+Its statements with its own conditions on the numbers (`MinimiserConstants.LayerGaugeCondition`,
+`OperationPairs.LayerGaugeCondition`) are neither used nor discharged here.
 
 ## Main statements
 

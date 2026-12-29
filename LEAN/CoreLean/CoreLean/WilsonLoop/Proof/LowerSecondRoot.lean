@@ -13,7 +13,8 @@ on `X` with the base of a minimiser root of `def:evaluation-pairs`(i), up to a g
 with values in `G`, the condition (E2) on `X` is proved here for the radii of the tube, uniformly
 for small `γ`: the plaquette numbers of the root are at most `K_b ε̄_l`, which is small against
 `ρ_{0,l}` (`eq:background-room`), and the gauges of the cubes are those of
-`exists_hasLayerGauges_minimiserRoot`.  `lem:layer-gauge-condition` is not used.
+`exists_hasLayerGauges_minimiserRoot`.  `lem:layer-gauge-condition`, which is for a general critical
+configuration and has the constant `2L²B₃` and a bound of the current, is neither used nor proved.
 
 The backgrounds of the terms are minimiser roots (`eventually_background_mem_minimisers`), so that
 the results hold for them.
