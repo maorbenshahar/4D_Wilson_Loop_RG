@@ -102,7 +102,8 @@ theorem thirdError_near {T : ThirdPairData N C.toScales} {cr : Config N C.size}
   have hxK := (thirdSurface_stencil hy hx hw).1
   subst F
   exact ⟨h𝒳.chainNbhd_three_subset_chainReducedRegion
-    (mem_inter.1 (thirdBoxInner_subset_thirdBox (thirdSurface_subset_thirdBoxInner h𝒳 hy hxK))).2,
+    (mem_inter.1 (mem_inter.1 (thirdBoxInner_subset_thirdBox
+      (thirdSurface_subset_thirdBoxInner h𝒳 hy hxK))).1).2,
     hI.nearGauge_mem_and_bound h𝒳 hy hGc he hxK⟩
 
 /-- The first step of the proof of (iii). The factor `w` is one in the reduced
@@ -266,8 +267,8 @@ theorem thirdData_of_comparisons {U₁ : SupportField G (𝔖₁).X}
   · refine isLinkArgument_thirdData hY (fun z hz ↦ ?_) hχ hB hy hv hΨ ha hk hH hδ
       (by positivity) hς hm hH₀ hr hq hsmall hlog hsm hm₂ hboundary
       (fun x hx ↦ thirdInner_unitNorm_le_of_support hθ (by positivity) (hinner x hx)) ?_
-    · have hbox := thirdBoxInner_subset_thirdBox
-        (thirdSurface_subset_thirdBoxInner h𝒳 hY.subset_of_nonempty_inter hz)
+    · have hbox := (mem_inter.1 (thirdBoxInner_subset_thirdBox
+        (thirdSurface_subset_thirdBoxInner h𝒳 hY.subset_of_nonempty_inter hz))).1
       exact ⟨h𝒳.chainReducedRegion_subset_treatedBoxRegion
         (h𝒳.chainNbhd_three_subset_chainReducedRegion (mem_inter.1 hbox).2), (mem_inter.1 hbox).1⟩
     intro i hi b hb hy he

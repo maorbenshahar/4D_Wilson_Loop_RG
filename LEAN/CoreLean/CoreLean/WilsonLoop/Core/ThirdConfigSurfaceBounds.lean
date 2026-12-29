@@ -187,7 +187,8 @@ theorem isUnitBoundAt_second_excess (hY : Cubes.IsUnionOfComponents 𝒳 Y) (hsu
   obtain ⟨hxY, hn⟩ := mem_sdiff.1 hx
   have hx₂ : x ∈ (𝔖₂).Y := mem_sdiff.2 ⟨unionSites_mono hsub hxY, hn⟩
   have hsc : (𝔖₂).D.toDomSeq.sc x = hₛ := h𝒳.sc_chainOldSeq_eq hL
-    (mem_inter.1 (thirdBoxInner_subset_thirdBox (thirdSurface_subset_thirdBoxInner h𝒳 hY hxK))).2
+    (mem_inter.1 (mem_inter.1 (thirdBoxInner_subset_thirdBox
+      (thirdSurface_subset_thirdBoxInner h𝒳 hY hxK))).1).2
     (disjoint_left.1 h𝒳.disjoint_thirdSurface_chainNbhd_one hxK)
   have hin (p) (hp : d1 x p ≤ C.L ^ hₛ) : IsInnerSite K₂ p := by
     have hp' := (dinf_le_d1 x p).trans hp

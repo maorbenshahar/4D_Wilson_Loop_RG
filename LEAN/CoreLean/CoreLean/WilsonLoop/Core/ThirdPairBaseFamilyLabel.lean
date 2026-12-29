@@ -341,8 +341,7 @@ theorem IsThirdPairFamily.exists_isMinimiserFamily (G : GaugeGroup N) [CompactSp
         mul_nonneg (by linarith : (0 : ℝ) ≤ K₁) hσ]
     · refine hO.norm_transition_sub_one_le hB (by omega) hx (fun h' ↦ h1 ?_) h0
       exact hD.isSmoothCutoff.eq_one x h'
-    · refine hI.innerGauge_mem x (thirdBoxInner_subset_thirdBox ?_)
-      have hx₆ : x ∈ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2)
+    · have hx₆ : x ∈ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2)
           ((6 * C.L ^ 𝔟.eMc - 2) * C.L ^ P.oldOrder n) := by
         rw [← hD.hole_eq]
         rcases hx' with hx' | hx'
@@ -350,9 +349,16 @@ theorem IsThirdPairFamily.exists_isMinimiserFamily (G : GaugeGroup N) [CompactSp
         · by_contra h'
           exact hx' (hD.isSmoothCutoff.eq_zero x h')
       have h₆ := IsThirdPairData.outer_add_le (P := P) (n := n) (Nat.one_le_pow 𝔟.eMc _ C.L_pos)
-      refine hO.areSmallOld.mem_thirdBoxInner hO.isUnionOfComponents hx hx₆ ?_
       rw [mul_assoc 6] at h₆
-      omega
+      by_cases hs : x ∈ ℓ.supportPlus
+      · exact hI.innerGauge_mem x (thirdBoxInner_subset_thirdBox
+          (hO.areSmallOld.mem_thirdBoxInner hO.isUnionOfComponents hx hx₆
+            (fun _ ↦ hs) (by omega)))
+      have hr := hO.areSmallOld.mem_thirdBox_of_dinf_le hO.isUnionOfComponents hx hx₆
+        (z := x) (by rw [dinf_self]; omega)
+      have hz : x ∉ ℓ.Ω 1 := fun h ↦ hs (ℓ.mem_supportPlus_of_dinf_le h (by simp))
+      rw [show w p x = 1 from (hI.gauges_one x (mem_sdiff.2 ⟨hr, hz⟩)).1]
+      exact one_mem _
   have hreal (p) (hp : p ∈ sℝ) (x) (hx : x ∈ (C.pi n ℓ.ord_le).unionSites Y) :
       (D.withThird (c p) (k p) (w p)).gauge x ∈ G.carrier := by
     have hp' := hfam.hasRealPoints.real_subset hp

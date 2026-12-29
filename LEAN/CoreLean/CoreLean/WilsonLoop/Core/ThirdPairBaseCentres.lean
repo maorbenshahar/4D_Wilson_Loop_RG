@@ -200,10 +200,17 @@ theorem norm_centreGauge_mul_gauge_sub_one_le
       oldLayerDecay C.L (P.oldOrder n) (ℓ.toDomainSeq.toDomSeq.sc z) * e ≤ e :=
     mul_le_of_le_one_left he₀ (oldLayerDecay_le_one C.toScales _ _)
   by_cases hyW : y ∈ ℓ.chainNbhd P.toOperationParams 𝒳 2
-  · have hyI : y ∈ ℓ.thirdBoxInner P 𝒳 Y := h.areSmallOld.mem_thirdBoxInner h.isUnionOfComponents hy
-      (k := 0) (subset_siteNbhd _ _ hyW) (by omega)
+  · have hb : ‖(D.innerGauge y : Mat) - 1‖ ≤ e := by
+      by_cases hy' : y ∈ ℓ.supportPlus
+      · exact (hI.innerGauge_le y (h.areSmallOld.mem_thirdBoxInner h.isUnionOfComponents hy
+          (k := 0) (subset_siteNbhd _ _ hyW) (fun _ ↦ hy') (by omega))).trans (hdecay y)
+      have hr := h.areSmallOld.mem_thirdBox_of_dinf_le h.isUnionOfComponents hy
+        (k := 0) (subset_siteNbhd _ _ hyW) (z := y) (by simp)
+      have hz : y ∉ ℓ.Ω 1 := fun h ↦ hy' (ℓ.mem_supportPlus_of_dinf_le h (by simp))
+      rw [(hI.gauges_one y (mem_sdiff.2 ⟨hr, hz⟩)).1]
+      simpa using he₀
     rw [ThirdPairData.centreGauge_mul_gauge_of_mem (hD.hole_eq ▸ hyW)]
-    refine (Units.norm_inv_sub_one_le_two_mul _ ((hI.innerGauge_le y hyI).trans (hdecay y))
+    refine (Units.norm_inv_sub_one_le_two_mul _ hb
       (by linarith)).trans ?_
     linarith
   have hyK {k : ℕ} (hk₂ : k ≤ chainWidth C n P.toOperationParams / 4)
