@@ -1350,6 +1350,8 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.exists_stageBox_comparison
   -- Core lem:stage-frame (a),(d), current and normalised gauge at the child budget.
   have _ := @StageFrameCharges.base_of_parent
+  -- Core lem:stage-frame (b)–(d), the paste against the real box centre.
+  have _ := @Label.AreSmallOld.stageFrameFamily_paste
   trivial
 
 end CoreLean.WilsonLoop

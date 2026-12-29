@@ -2511,6 +2511,7 @@ public import CoreLean.WilsonLoop.Core.StageEarlierTests
 public import CoreLean.WilsonLoop.Core.StageFrameBase
 public import CoreLean.WilsonLoop.Core.StageFrameBaseStep
 public import CoreLean.WilsonLoop.Core.StageFrameBoxComparison
+public import CoreLean.WilsonLoop.Core.StageFrameBoxPaste
 public import CoreLean.WilsonLoop.Core.StageFrameCells
 public import CoreLean.WilsonLoop.Core.StageFrameCellsCutoff
 public import CoreLean.WilsonLoop.Core.StageFrameCellsEnds
