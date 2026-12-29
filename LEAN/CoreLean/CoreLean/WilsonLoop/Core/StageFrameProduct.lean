@@ -105,6 +105,14 @@ private theorem unitNorm_product_le (hU : IsGField G U) (ha : S.spacing 0 ≤ a)
   rw [sub_neg_eq_add, sub_add_cancel, unitNorm_neg] at ht hu
   linarith
 
+/-- The two-factor estimate of Core `lem:product` in the affine form used
+for the incoming base in `lem:stage-frame` (a),(d). -/
+theorem unitNorm_movedForm_le_affine (hU : IsGField G U) (ha : S.spacing 0 ≤ a)
+    (hA : unitNorm U A a x ≤ r) (hB : unitNorm U B a x ≤ s)
+    (hr : r ≤ 1 / 8) (hs : s ≤ 1 / 8) :
+    unitNorm U (movedForm (S.spacing 0) A B) a x ≤ (1 + 192 * r) * s + r :=
+  (unitNorm_product_le hU ha hA hB hr hs).trans_eq (by ring)
+
 namespace LocalisedSetting
 
 variable {e e' R R' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT}

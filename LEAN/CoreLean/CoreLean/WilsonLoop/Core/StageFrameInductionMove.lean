@@ -99,11 +99,14 @@ def stageGaugeConstants (hG : G.LieInput) (L : ℕ) : ℝ × ℝ :=
   ((DomainSeq.exists_linkError_le hG L).choose,
     (DomainSeq.exists_linkError_le hG L).choose_spec.choose)
 
+local notation "field₀" => DomainSeq.linkDifferenceForm D (GField.toConfig U) (H B) (H Q)
+local notation "gauge₀" => DomainSeq.linkGauge D (GField.toConfig U) (H B) (H Q)
+
 /-- Simultaneous comparison on the two strips of `lem:stage-frame` (c). The field is
 measured using the successor configuration on the outgoing bonds. The smallness of
 the base plaquettes is required only on the determining block of the test site.
 The first estimate is before the relative logarithm and the change of gauge. -/
-theorem IsStageFramePair.exists_relative_move
+theorem IsStageFramePair.relative_move
     (h : hX.IsStageFramePair hL 𝔫 Z W A m s) (hm : P.oldOrder n + m < n)
     (hs : s ≤ 1 / 9) {κ : ℝ}
     (hκ : 2 * (1 + 2 * C.L ^ 3 * unitConst 𝔫.cubeTest.r C.L) * ‖A m hm‖ ≤ κ)
@@ -119,9 +122,8 @@ theorem IsStageFramePair.exists_relative_move
     (hsm : 2 * (Z.bound * Z.radius) ≤ 1 / 256) :
     0 < (stageGaugeConstants 𝔫.cubeTest.hG C.L).1 ∧
     0 < (stageGaugeConstants 𝔫.cubeTest.hG C.L).2 ∧
-      ∃ f : Form1 N C.size, ∃ w : Site C.size → Matˣ,
       EqOnBondsIn Y (hX.pairLabelConfig hL 𝔫 Z W A m)
-        ((expMul (C.spacing 0 : ℂ) f c₊).gauge w) ∧
+        ((expMul (C.spacing 0 : ℂ) field₀ c₊).gauge gauge₀) ∧
       ∀ x ∈ Y, (∀ μ, x + unit C.size μ ∈ Y) →
         (∀ q ∈ plaquettesIn ((D).blockSites ((D).blockPoint x)),
           (plaqDev U q : ℝ) ≤ (stageGaugeConstants 𝔫.cubeTest.hG C.L).1 *
@@ -131,7 +133,7 @@ theorem IsStageFramePair.exists_relative_move
         unitNorm (U).toConfig (H B - H Q) ((D).spacingAt x) x ≤
           Kd.B₆ * (8 * summationC1 C.L (1 / 2) Kd.δ₂ * Real.exp Kd.δ₂) * (48 * κ) *
             Real.exp (-(Kd.δ₂ / 4) * d) ∧
-        unitNorm c₊ f ((D).spacingAt x) x + ChainFar.gaugeError (w x) ≤
+        unitNorm c₊ field₀ ((D).spacingAt x) x + ChainFar.gaugeError (gauge₀ x) ≤
           32 * (1 + 16 * (stageGaugeConstants 𝔫.cubeTest.hG C.L).2) * Kd.B₆ *
             (8 * summationC1 C.L (1 / 2) Kd.δ₂ * Real.exp Kd.δ₂) * (48 * κ) *
               Real.exp (-(Kd.δ₂ / 4) * d) := by
@@ -157,8 +159,7 @@ theorem IsStageFramePair.exists_relative_move
   obtain ⟨hρ, hg, hgauge⟩ :=
     (DomainSeq.exists_linkError_le 𝔫.cubeTest.hG C.L).choose_spec.choose_spec
   change 0 < Cg at hg
-  refine ⟨hρ, hg, (D).linkDifferenceForm (U).toConfig (H B) (H Q),
-    (D).linkGauge (U).toConfig (H B) (H Q), ?_, ?_⟩
+  refine ⟨hρ, hg, ?_, ?_⟩
   · change EqOnBondsIn Y ((D).gaugedMove (H B) (U).toConfig) _
     rw [(D).gaugedMove_eq_gauge_linkDifferenceForm (fine hB) (fine hQ)]
     intro b hby
@@ -204,6 +205,42 @@ theorem IsStageFramePair.exists_relative_move
     (by positivity : 0 ≤ (1 + 16 * Cg) * Kd.B₆)) (by norm_num : (0 : ℝ) ≤ 32)).trans_eq ?_)
   rw [show -(Kd.δ₂ / 4) * d = -(Kd.δ₂ / 2) * (d / 2) by ring]
   ring
+
+/-- Existential version of the comparison in `lem:stage-frame` (c). -/
+theorem IsStageFramePair.exists_relative_move
+    (h : hX.IsStageFramePair hL 𝔫 Z W A m s) (hm : P.oldOrder n + m < n)
+    (hs : s ≤ 1 / 9) {κ : ℝ}
+    (hκ : 2 * (1 + 2 * C.L ^ 3 * unitConst 𝔫.cubeTest.r C.L) * ‖A m hm‖ ≤ κ)
+    (hk : κ ≤ 1 / 16) {Kd : BackgroundFieldNumbers} (hb : Z.bound = Kd.B₆)
+    {F F₀} {r₀ a₅ βb : ℝ}
+    (hc : IsInnerLandauChart 𝔫.cubeTest.hG a₅ (D).toSeqDom (C.toTorus Y)
+      ((U).toConfig.cast (D).size_eq_N0) ((V).toLayer D) F F₀ r₀)
+    (hi : RetainedSupportedInnerBackgroundAt (S := (D).toSeqDom) 𝔫.cubeTest.hG (C.toTorus Y)
+      ((U).toConfig.cast (D).size_eq_N0) ((V).toLayer D) F F₀ r₀ Kd.δ₂ βb Kd.B₆ Kd.B₆')
+    (hr : Z.radius < r₀) (ha : Kd.B₆ * Z.radius ≤ a₅)
+    (hRM : C.L ≤ 27 * C.L ^ 𝔫.cubeTest.eMc)
+    (hR : summationR1 C.L (1 / 2) Kd.δ₂ ≤ ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ))
+    (hsm : 2 * (Z.bound * Z.radius) ≤ 1 / 256) :
+    0 < (stageGaugeConstants 𝔫.cubeTest.hG C.L).1 ∧
+    0 < (stageGaugeConstants 𝔫.cubeTest.hG C.L).2 ∧
+      ∃ f : Form1 N C.size, ∃ w : Site C.size → Matˣ,
+      EqOnBondsIn Y (hX.pairLabelConfig hL 𝔫 Z W A m)
+        ((expMul (C.spacing 0 : ℂ) f c₊).gauge w) ∧
+      ∀ x ∈ Y, (∀ μ, x + unit C.size μ ∈ Y) →
+        (∀ q ∈ plaquettesIn ((D).blockSites ((D).blockPoint x)),
+          (plaqDev U q : ℝ) ≤ (stageGaugeConstants 𝔫.cubeTest.hG C.L).1 *
+            (C.spacing 0 / (D).spacingAt x) ^ 2) →
+        Z.bound * Z.radius ≤ (stageGaugeConstants 𝔫.cubeTest.hG C.L).1 / 4 →
+        ∀ d, StageStrip ℓ P X m x d →
+        unitNorm (U).toConfig (H B - H Q) ((D).spacingAt x) x ≤
+          Kd.B₆ * (8 * summationC1 C.L (1 / 2) Kd.δ₂ * Real.exp Kd.δ₂) * (48 * κ) *
+            Real.exp (-(Kd.δ₂ / 4) * d) ∧
+        unitNorm c₊ f ((D).spacingAt x) x + ChainFar.gaugeError (w x) ≤
+          32 * (1 + 16 * (stageGaugeConstants 𝔫.cubeTest.hG C.L).2) * Kd.B₆ *
+            (8 * summationC1 C.L (1 / 2) Kd.δ₂ * Real.exp Kd.δ₂) * (48 * κ) *
+              Real.exp (-(Kd.δ₂ / 4) * d) := by
+  obtain ⟨hρ, hg, he, hle⟩ := h.relative_move hm hs hκ hk hb hc hi hr ha hRM hR hsm
+  exact ⟨hρ, hg, field₀, gauge₀, he, hle⟩
 
 end CoreLean.WilsonLoop.Label.IsSmallOld
 

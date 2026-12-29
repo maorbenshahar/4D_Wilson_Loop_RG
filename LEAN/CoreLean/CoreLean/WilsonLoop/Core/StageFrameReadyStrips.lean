@@ -144,9 +144,59 @@ local notation "V" => hX.realLabelData hL 𝔫 Z.data Z.coord m
 local notation "Y" => CubeGrid.unionSites (C.pi n ℓ.ord_le) X
 local notation "c₊" => hX.pairLabelConfig hL 𝔫 Z W A (m + 1)
 
+local notation "rows" => fun a ↦ hX.stageRows hL 𝔫 Z m (hX.pairLabelData hL 𝔫 Z W a m)
+local notation "H" => DomainSeq.backgroundForm D 𝔫.cubeTest.hG Y V U Z.radius Z.bound
+local notation "field₀" => DomainSeq.linkDifferenceForm D (GField.toConfig U)
+  (H ((rows) A)) (H ((rows) (omitStage A m)))
+local notation "gauge₀" => DomainSeq.linkGauge D (GField.toConfig U)
+  (H ((rows) A)) (H ((rows) (omitStage A m)))
+
 /-- The relative move of `lem:stage-frame` (c), on both strips in the one-site
 neighbourhood of the eroded domain. The same field and gauge give both estimates.
 The only plaquette test is on the numerical constant of the real centre. -/
+theorem IsStageFramePair.relative_move_on_strips
+    (hZ : hX.IsRegularCentre hL 𝔫 Kd a Z) (h𝔫 : 𝔫.MinimiserSetting K hr hG eMc)
+    (ha₀ : 0 ≤ a) (haK : a ≤ K.a₁v)
+    (hsmall : K.B₃ * a ≤ (stageGaugeConstants 𝔫.cubeTest.hG C.L).1)
+    (hsize : Z.bound * Z.radius ≤ (stageGaugeConstants 𝔫.cubeTest.hG C.L).1 / 4)
+    (h : hX.IsStageFramePair hL 𝔫 Z W A m s) (hm : P.oldOrder n + m < n)
+    (hs : s ≤ 1 / 9) {κ : ℝ}
+    (hκ : 2 * (1 + 2 * C.L ^ 3 * unitConst 𝔫.cubeTest.r C.L) * ‖A m hm‖ ≤ κ)
+    (hk : κ ≤ 1 / 16)
+    {F F₀} {r₀ a₅ βb : ℝ}
+    (hc : IsInnerLandauChart 𝔫.cubeTest.hG a₅ (D).toSeqDom (C.toTorus Y)
+      ((U).toConfig.cast (D).size_eq_N0) ((V).toLayer D) F F₀ r₀)
+    (hi : RetainedSupportedInnerBackgroundAt (S := (D).toSeqDom) 𝔫.cubeTest.hG (C.toTorus Y)
+      ((U).toConfig.cast (D).size_eq_N0) ((V).toLayer D) F F₀ r₀ Kd.δ₂ βb Kd.B₆ Kd.B₆')
+    (hr₀ : Z.radius < r₀) (ha : Kd.B₆ * Z.radius ≤ a₅)
+    (hR : summationR1 C.L (1 / 2) Kd.δ₂ ≤ ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ))
+    (hsm : 2 * (Z.bound * Z.radius) ≤ 1 / 256) :
+      EqOnBondsIn Y (hX.pairLabelConfig hL 𝔫 Z W A m)
+        ((expMul (C.spacing 0 : ℂ) field₀ c₊).gauge gauge₀) ∧
+      ∀ x ∈ siteNbhd (ℓ.stageFrameDomain P X m) 1, ∀ d, StageStrip ℓ P X m x d →
+        unitNorm c₊ field₀ ((D).spacingAt x) x + ChainFar.gaugeError (gauge₀ x) ≤
+          32 * (1 + 16 * (stageGaugeConstants 𝔫.cubeTest.hG C.L).2) * Kd.B₆ *
+            (8 * summationC1 C.L (1 / 2) Kd.δ₂ * Real.exp Kd.δ₂) * (48 * κ) *
+              Real.exp (-(Kd.δ₂ / 4) * d) := by
+  have hRM := (Nat.le_mul_of_pos_left C.L (by norm_num : 0 < 2)).trans
+    (h𝔫.minimiserHyp_stageLocalSeq hX hL m).two_mul_L_le
+  obtain ⟨-, -, he, hb⟩ := h.relative_move hm hs hκ hk hZ.bound_eq
+    hc hi hr₀ ha hRM hR hsm
+  have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel hX.isActive.depth_lt.le
+  have hX' := siteNbhd_stageFrameDomain_subset (ℓ := ℓ) (X := X) (P := P) (m := m)
+    hL (by omega)
+  refine ⟨he, fun x hx d hd ↦ (hb x (hX' (siteNbhd_mono Subset.rfl
+    (by norm_num : 1 ≤ 2) hx)) ?_ ?_ hsize d hd).2⟩
+  · intro μ
+    apply hX'
+    refine siteNbhd_siteNbhd_subset _ 1 1 (mem_siteNbhd.2 ⟨x, hx, ?_⟩)
+    rw [dinf_comm]
+    exact dinf_self_add_unit _ _
+  · intro q hq
+    exact (hZ.plaqDev_blockSites_le hL h𝔫 ha₀ haK hm.le x q hq).trans
+      (mul_le_mul_of_nonneg_right hsmall (sq_nonneg _))
+
+/-- Existential version of the strip estimates in `lem:stage-frame` (c). -/
 theorem IsStageFramePair.exists_relative_move_on_strips
     (hZ : hX.IsRegularCentre hL 𝔫 Kd a Z) (h𝔫 : 𝔫.MinimiserSetting K hr hG eMc)
     (ha₀ : 0 ≤ a) (haK : a ≤ K.a₁v)
@@ -172,23 +222,8 @@ theorem IsStageFramePair.exists_relative_move_on_strips
           32 * (1 + 16 * (stageGaugeConstants 𝔫.cubeTest.hG C.L).2) * Kd.B₆ *
             (8 * summationC1 C.L (1 / 2) Kd.δ₂ * Real.exp Kd.δ₂) * (48 * κ) *
               Real.exp (-(Kd.δ₂ / 4) * d) := by
-  have hRM := (Nat.le_mul_of_pos_left C.L (by norm_num : 0 < 2)).trans
-    (h𝔫.minimiserHyp_stageLocalSeq hX hL m).two_mul_L_le
-  obtain ⟨-, -, f, w, he, hb⟩ := h.exists_relative_move hm hs hκ hk hZ.bound_eq
-    hc hi hr₀ ha hRM hR hsm
-  have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel hX.isActive.depth_lt.le
-  have hX' := siteNbhd_stageFrameDomain_subset (ℓ := ℓ) (X := X) (P := P) (m := m)
-    hL (by omega)
-  refine ⟨f, w, he, fun x hx d hd ↦ (hb x (hX' (siteNbhd_mono Subset.rfl
-    (by norm_num : 1 ≤ 2) hx)) ?_ ?_ hsize d hd).2⟩
-  · intro μ
-    apply hX'
-    refine siteNbhd_siteNbhd_subset _ 1 1 (mem_siteNbhd.2 ⟨x, hx, ?_⟩)
-    rw [dinf_comm]
-    exact dinf_self_add_unit _ _
-  · intro q hq
-    exact (hZ.plaqDev_blockSites_le hL h𝔫 ha₀ haK hm.le x q hq).trans
-      (mul_le_mul_of_nonneg_right hsmall (sq_nonneg _))
+  exact ⟨field₀, gauge₀, relative_move_on_strips hL hZ h𝔫 ha₀ haK hsmall hsize h hm
+    hs hκ hk hc hi hr₀ ha hR hsm⟩
 
 end IsSmallOld
 
