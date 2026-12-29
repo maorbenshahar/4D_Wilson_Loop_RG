@@ -1792,6 +1792,12 @@ public import CoreLean.WilsonLoop.Core.MembershipMovesBoundary
 public import CoreLean.WilsonLoop.Core.MembershipMovesExcess
 public import CoreLean.WilsonLoop.Core.MembershipMovesRoom
 public import CoreLean.WilsonLoop.Core.MembershipMovesUniform
+public import CoreLean.WilsonLoop.Core.MembershipThrough
+public import CoreLean.WilsonLoop.Core.MembershipThroughGeometry
+public import CoreLean.WilsonLoop.Core.MembershipThroughLinks
+public import CoreLean.WilsonLoop.Core.MembershipThroughRegular
+public import CoreLean.WilsonLoop.Core.MembershipThroughSmall
+public import CoreLean.WilsonLoop.Core.MembershipThroughSum
 public import CoreLean.WilsonLoop.Core.MidpointPhase
 public import CoreLean.WilsonLoop.Core.MinimalBackgroundBase
 public import CoreLean.WilsonLoop.Core.MinimalOrbit

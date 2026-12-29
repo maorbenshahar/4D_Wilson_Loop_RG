@@ -735,6 +735,23 @@ theorem chainAttachments : True := by
   -- Core eq:chain-far, eq:chain-far-bound and the regularity of the comparison.
   have _ := @Label.AreSmallOld.chainFar_frame
   have _ := @DomainSeq.exists_chainFar_analytic
+  -- prop:membership-through, eq:nested-layers and eq:through-gain on the later domains.
+  have _ := @ThroughFormation.Level.mem_layerOf
+  have _ := @ThroughFormation.Geometry.label_subset
+  have _ := @ThroughFormation.Geometry.spacingAt_le_old
+  have _ := @ThroughFormation.Geometry.unitGainOn_le
+  -- The two extra lattice steps around the enlarged domain of prop:third-pair-base.
+  have _ := @ThroughFormation.Geometry.siteNbhd_enlarge_subset
+  have _ := @ThroughFormation.Level.not_siteNbhd_enlarge_subset
+  -- prop:membership-through, condition (c) at small couplings.
+  have _ := @MinimiserConstants.exists_eventually_thirdBaseSmall
+  -- eq:nested-links and eq:through-product, estimates for the individual factors.
+  have _ := @LocalisedSetting.IsCollarFlow.nested_links
+  have _ := @IsTwoUnitBoundAt.linkFactor_of_near
+  have _ := @IsLinkFactorAt.gauge
+  -- The induction using cor:through-layers and prop:membership-moves. The local field and
+  -- minimiser estimates still needed are specified in Frame, ProductAt and Third.
+  have _ := @ThroughFormation.Geometry.exists_membership_through.{0}
   trivial
 
 end CoreLean.WilsonLoop
