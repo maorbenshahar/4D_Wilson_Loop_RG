@@ -591,6 +591,13 @@ theorem chainAttachments : True := by
   have _ := @ChainFar.Comparison.Bounds.isStep_of_supported
   -- Core lem:chain-far, prop:chain-excess on the plain arguments.
   have _ := @Label.AreSmallOld.plain_pair_of_chain
+  -- Core lem:chain-far on the cut domain.
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_chainFarCutMove
+  have _ := @Label.AreSmallOld.thirdConfig_cutMove
+  have _ := @Label.AreSmallOld.plainThird_cutMove
+  have _ := @Label.AreSmallOld.isStep_chainFarCut
+  have _ := @Label.AreSmallOld.chainFarConfiguration_cut
+  have _ := @Label.chainFar_spacingAt_of_interior
   trivial
 
 end CoreLean.WilsonLoop
