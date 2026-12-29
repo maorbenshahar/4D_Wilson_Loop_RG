@@ -592,6 +592,10 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.IsThirdExponentBond.comparison_of_far_end
   have _ := @Label.AreSmallOld.IsThirdExponentBond.comparison_surface
   have _ := @Label.AreSmallOld.IsStageFrameBounds.comparison
+  -- Core prop:third-configuration (i) and the second field in eq:third-configuration.
+  have _ := @Label.AreSmallOld.IsSecondOutput.unitNorm_plus
+  have _ := @Label.AreSmallOld.IsSecondOutput.weightedUnitNorm_third
+  have _ := @Label.AreSmallOld.IsSecondOutput.thirdInner_plus
   trivial
 
 end CoreLean.WilsonLoop
