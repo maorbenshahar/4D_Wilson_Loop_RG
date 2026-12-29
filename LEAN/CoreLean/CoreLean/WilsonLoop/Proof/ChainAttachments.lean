@@ -680,6 +680,25 @@ theorem chainAttachments : True := by
   have _ := @Label.ComponentEvaluation.hasRealTermBounds_iff
   -- def:component-measure, readings at the fields on the support for each orientation.
   have _ := @Label.ComponentEvaluation.ae_mem_realEvaluations_readings
+  -- Core lem:stage-frame (a). The enlarged domains and supports nest separately.
+  have _ := @LocalisedSetting.IsHoleRefinement.isNested
+  have _ := @LocalisedSetting.IsNested.isBaseBoundAt
+  have _ := @LocalisedSetting.IsNested.exists_isFlowBase.{0}
+  have _ := @DomainSeq.centreGauge_eq_one_of_mem_detB.{0}
+  -- Core lem:stage-frame (a), including the comparison with the second setting.
+  have _ := @Label.AreSmallOld.exists_isFlowBase_stageFrame.{0}
+  -- Core lem:stage-frame (ii). Keep all layers in the spatial estimate.
+  -- The old interface charges the omitted layers to the remainder.
+  have _ := @Label.AreSmallOld.IsStageFieldSource.unitNorm_stageFrameProduct_le
+  have _ := @Label.AreSmallOld.IsStageFieldSource.product_bounds
+  have _ := @Label.AreSmallOld.stageFieldBound_lt_stageFieldSum
+  have _ := @Label.AreSmallOld.isStageFieldSource_zero
+  -- Core lem:stage-frame (ii). Relative gauges in descending stage order.
+  have _ := @LocalisedSetting.IsCollarFlow.norm_stageGaugeFactor_sub_one_le
+  have _ := @IsStageGaugeSource.norm_error_le
+  have _ := @IsStageGaugeSource.refl
+  have _ := @Label.AreSmallOld.hasStageProductSources_of_stageSources
+  have _ := @Label.AreSmallOld.HasStageProductSources.isStageFrameBounds_and_qE
   trivial
 
 end CoreLean.WilsonLoop

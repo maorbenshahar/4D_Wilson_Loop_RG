@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ReferenceBases
+public import CoreLean.WilsonLoop.Core.StageFrameBase
 
 /-!
 # A base of a setting as a base of a finer setting
@@ -12,6 +13,7 @@ part (i) of the lemma, and the second statement of its part (iii).
 
 ## Main definitions
 
+* `LocalisedSetting.IsNested` allows the common hole of Core `lem:stage-frame` (a).
 * `LocalisedSetting.IsFiner`: the hypotheses of `lem:frame-base` on the two sequences.
 * `LocalisedSetting.IsBaseBoundAt`: the three conditions of `eq:base` at one site, each with a
   constant of its own, and with the unit and the spacing of a second site.
@@ -94,15 +96,19 @@ theorem Y_subset (h : 𝔖₂.IsFiner 𝔖) : 𝔖₂.Y ⊆ 𝔖.Y := 𝔖₂.Y_
 /-- `Y♭^∼ ⊆ Y'^∼`. -/
 theorem X_subset_X (h : 𝔖₂.IsFiner 𝔖) : 𝔖₂.X ⊆ 𝔖.X := h.X_subset.trans 𝔖.Y_subset_X
 
+/-- Core `lem:frame-base` implies the separate inclusions of `lem:stage-frame` (a). -/
+theorem isNested (h : 𝔖₂.IsFiner 𝔖) : 𝔖₂.IsNested 𝔖 :=
+  ⟨h.Y_subset, h.X_subset_X, h.Ω_subset, h.unit_le⟩
+
 /-- `b♭(x) ≤ b(x)` (Core `lem:frame-base`, where it is a hypothesis). -/
 theorem spacing_le (h : 𝔖₂.IsFiner 𝔖) (x : Site S.size) :
     𝔖₂.D'.spacingAt x ≤ 𝔖.D'.spacingAt x :=
-  DomainSeq.spacingAt_le_of_Ω_subset h.Ω_subset x
+  h.isNested.spacing_le x
 
 /-- The layer of a site in the finer localised sequence is at most that in the other one. -/
 theorem sc_le (h : 𝔖₂.IsFiner 𝔖) (x : Site S.size) :
     𝔖₂.D'.toDomSeq.sc x ≤ 𝔖.D'.toDomSeq.sc x :=
-  (𝔖.D'.toDomSeq.mem_iff x _).1 (h.Ω_subset _ (𝔖₂.D'.toDomSeq.mem_sc x))
+  h.isNested.sc_le x
 
 /-- The relation is transitive: `lem:frame-base` can be applied again in a third setting (Core, the
 remarks after the lemma). -/
@@ -204,13 +210,13 @@ private theorem spacing_div_spacing_eq (i j : ℕ) :
     S.spacing i / S.spacing j = (S.L : ℝ) ^ i / (S.L : ℝ) ^ j := by
   rw [S.spacing_div_spacing, zpow_sub₀ (by exact_mod_cast S.L_pos.ne'), zpow_natCast, zpow_natCast]
 
-/-- **The conditions of a base in a finer setting** (Core `lem:frame-base`(i)): if `W = e^{ia₀𝐒}U`
+/-- **The conditions of a base in a nested setting** (Core `lem:frame-base`(i)): if `W = e^{ia₀𝐒}U`
 satisfies the conditions of `eq:base` of the first setting at `x'`, with the unit `a` and the
 spacing `b` of a site `x ∈ Y♭` and the numbers `τ₁`, `τ₂`, `τ₃`, then it satisfies those of the
 second setting with `(a♭/a)τ₁`, `(b♭/b)³τ₂` and `(a♭/a)(b♭/b)^{1+β_b}τ₃`.  For `x' = x` these are
 the conditions at `x`; the sites `x'` within the distance `b(x)` of `x` give the second form of the
 statement. -/
-theorem IsFiner.isBaseBoundAt (h : 𝔖₂.IsFiner 𝔖) {x x' : Site S.size} (hx : x ∈ 𝔖₂.Y)
+theorem IsNested.isBaseBoundAt (h : 𝔖₂.IsNested 𝔖) {x x' : Site S.size} (hx : x ∈ 𝔖₂.Y)
     {τ₁ τ₂ τ₃ : ℝ} (hB : 𝔖.IsBaseBoundAt hG βd U A W x x' τ₁ τ₂ τ₃) :
     𝔖₂.IsBaseBoundAt hG βd U A W x x' (𝔖₂.D.spacingAt x / 𝔖.D.spacingAt x * τ₁)
       ((𝔖₂.D'.spacingAt x / 𝔖.D'.spacingAt x) ^ 3 * τ₂)
@@ -251,9 +257,18 @@ theorem IsFiner.isBaseBoundAt (h : 𝔖₂.IsFiner 𝔖) {x x' : Site S.size} (h
     · rw [Real.rpow_add hq0, Real.rpow_one]
       ring
 
+/-- The sitewise gains of Core `lem:frame-base` (i) under its original inclusion. -/
+theorem IsFiner.isBaseBoundAt (h : 𝔖₂.IsFiner 𝔖) {x x' : Site S.size} (hx : x ∈ 𝔖₂.Y)
+    {τ₁ τ₂ τ₃ : ℝ} (hB : 𝔖.IsBaseBoundAt hG βd U A W x x' τ₁ τ₂ τ₃) :
+    𝔖₂.IsBaseBoundAt hG βd U A W x x' (𝔖₂.D.spacingAt x / 𝔖.D.spacingAt x * τ₁)
+      ((𝔖₂.D'.spacingAt x / 𝔖.D'.spacingAt x) ^ 3 * τ₂)
+      (𝔖₂.D.spacingAt x / 𝔖.D.spacingAt x *
+        (𝔖₂.D'.spacingAt x / 𝔖.D'.spacingAt x) ^ (1 + (1 + βd) / 2) * τ₃) :=
+  h.isNested.isBaseBoundAt hx hB
+
 /-- **The conditions with the same constants**: the three factors of `isBaseBoundAt` are at most
 one (Core, the proof of `lem:frame-base`(i)). -/
-theorem IsFiner.isBaseBoundAt_same (h : 𝔖₂.IsFiner 𝔖) (hβ : 0 ≤ 1 + (1 + βd) / 2)
+theorem IsNested.isBaseBoundAt_same (h : 𝔖₂.IsNested 𝔖) (hβ : 0 ≤ 1 + (1 + βd) / 2)
     {x x' : Site S.size} (hx : x ∈ 𝔖₂.Y) {τ₁ τ₂ τ₃ : ℝ} (hτ₃ : 0 ≤ τ₃)
     (hB : 𝔖.IsBaseBoundAt hG βd U A W x x' τ₁ τ₂ τ₃) :
     𝔖₂.IsBaseBoundAt hG βd U A W x x' τ₁ τ₂ τ₃ := by
@@ -270,10 +285,17 @@ theorem IsFiner.isBaseBoundAt_same (h : 𝔖₂.IsFiner 𝔖) (hβ : 0 ≤ 1 + (
     (mul_le_of_le_one_left hτ₂ (pow_le_one₀ (by positivity) h₂))
     (mul_le_of_le_one_left hτ₃ ((mul_le_of_le_one_left (by positivity) h₁).trans h₃))
 
+/-- Core `lem:frame-base` (i) with unchanged constants for a finer setting. -/
+theorem IsFiner.isBaseBoundAt_same (h : 𝔖₂.IsFiner 𝔖) (hβ : 0 ≤ 1 + (1 + βd) / 2)
+    {x x' : Site S.size} (hx : x ∈ 𝔖₂.Y) {τ₁ τ₂ τ₃ : ℝ} (hτ₃ : 0 ≤ τ₃)
+    (hB : 𝔖.IsBaseBoundAt hG βd U A W x x' τ₁ τ₂ τ₃) :
+    𝔖₂.IsBaseBoundAt hG βd U A W x x' τ₁ τ₂ τ₃ :=
+  h.isNested.isBaseBoundAt_same hβ hx hτ₃ hB
+
 /-- **`lem:frame-base`(i)** (Core), with numbers `τ₁(x)`, `τ₂(x)`, `τ₃(x)`: a configuration
 `W = e^{ia₀𝐒}U` with the three conditions of `eq:base` of the first setting is a base of the second
 one with every constant `τ` which bounds the numbers. -/
-theorem IsFiner.isBaseRep (h : 𝔖₂.IsFiner 𝔖) (hβ : 0 ≤ 1 + (1 + βd) / 2)
+theorem IsNested.isBaseRep (h : 𝔖₂.IsNested 𝔖) (hβ : 0 ≤ 1 + (1 + βd) / 2)
     (heq : EqOnBondsIn 𝔖.X W (expMul (S.spacing 0 : ℂ) A U))
     (hA : ∀ b ∈ bondsIn 𝔖.X, A b.1 b.2 ∈ G.lieC) {τ₁ τ₂ τ₃ : Site S.size → ℝ} {τ : ℝ}
     (hB : ∀ x ∈ 𝔖₂.Y, 𝔖.IsBaseBoundAt hG βd U A W x x (τ₁ x) (τ₂ x) (τ₃ x))
@@ -285,6 +307,14 @@ theorem IsFiner.isBaseRep (h : 𝔖₂.IsFiner 𝔖) (hβ : 0 ≤ 1 + (1 + βd) 
   exact h.isBaseBoundAt_same hβ hx ((unitNorm_nonneg (𝔖.D.spacingAt_pos x).le).trans
     ((hB x hx).unitNorm_le.trans h₁)) ((hB x hx).mono h₁ h₂ h₃)
 
+/-- Core `lem:frame-base` (i) with site-dependent bounds for a finer setting. -/
+theorem IsFiner.isBaseRep (h : 𝔖₂.IsFiner 𝔖) (hβ : 0 ≤ 1 + (1 + βd) / 2)
+    (heq : EqOnBondsIn 𝔖.X W (expMul (S.spacing 0 : ℂ) A U))
+    (hA : ∀ b ∈ bondsIn 𝔖.X, A b.1 b.2 ∈ G.lieC) {τ₁ τ₂ τ₃ : Site S.size → ℝ} {τ : ℝ}
+    (hB : ∀ x ∈ 𝔖₂.Y, 𝔖.IsBaseBoundAt hG βd U A W x x (τ₁ x) (τ₂ x) (τ₃ x))
+    (hτ : ∀ x ∈ 𝔖₂.Y, max (τ₁ x) (max (τ₂ x) (τ₃ x)) ≤ τ) : IsBaseRep 𝔖₂ hG βd τ U A W :=
+  h.isNested.isBaseRep hβ heq hA hB hτ
+
 end LocalisedSetting
 
 section Base
@@ -293,13 +323,19 @@ variable {S : Scales} {e₁ e₁' e₂ e₂' R₁ R₁' R₂ R₂' : ℕ} {he₁
   {he₂ : e₂ ≤ S.mT} {he₂' : e₂' ≤ S.mT} {𝔖₂ : LocalisedSetting he₂ R₂ he₂' R₂'}
   {𝔖 : LocalisedSetting he₁ R₁ he₁' R₁'} {G : GaugeGroup N} {hG : G.LieInput} {βd τ : ℝ}
 
-/-- **A base of a setting is a base of every finer one, with the same form and constant** (Core
+/-- **A base of a setting is a base of every nested one, with the same form and constant** (Core
 `lem:frame-base`(i)). -/
-theorem IsBaseRep.of_isFiner {U W : Config N S.size} {A : Form1 N S.size}
-    (hB : IsBaseRep 𝔖 hG βd τ U A W) (h : 𝔖₂.IsFiner 𝔖) (hβ : 0 ≤ 1 + (1 + βd) / 2) :
+theorem IsBaseRep.of_isNested {U W : Config N S.size} {A : Form1 N S.size}
+    (hB : IsBaseRep 𝔖 hG βd τ U A W) (h : 𝔖₂.IsNested 𝔖) (hβ : 0 ≤ 1 + (1 + βd) / 2) :
     IsBaseRep 𝔖₂ hG βd τ U A W :=
   h.isBaseRep hβ hB.eq hB.form_mem (τ₁ := fun _ ↦ τ) (τ₂ := fun _ ↦ τ) (τ₃ := fun _ ↦ τ)
     (fun x hx ↦ (isBaseRep_iff.1 hB).2.2 x (h.Y_subset hx)) fun _ _ ↦ by simp
+
+/-- A base in a finer setting, under the original inclusion of Core `lem:frame-base`. -/
+theorem IsBaseRep.of_isFiner {U W : Config N S.size} {A : Form1 N S.size}
+    (hB : IsBaseRep 𝔖 hG βd τ U A W) (h : 𝔖₂.IsFiner 𝔖) (hβ : 0 ≤ 1 + (1 + βd) / 2) :
+    IsBaseRep 𝔖₂ hG βd τ U A W :=
+  hB.of_isNested h.isNested hβ
 
 /-- **The restriction of a base to a finer setting** is a base over the restriction of the
 reference field (Core `lem:frame-base`(i)). -/
