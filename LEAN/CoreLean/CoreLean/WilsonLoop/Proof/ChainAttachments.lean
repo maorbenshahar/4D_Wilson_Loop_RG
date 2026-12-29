@@ -16,6 +16,7 @@ public import CoreLean.WilsonLoop.Core.PieceSum
 public import CoreLean.WilsonLoop.Core.RealThirdFieldOfBase
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseBounds
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseCentres
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseFamily
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseFiner
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseFinerGauges
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseSites
@@ -524,6 +525,13 @@ theorem chainAttachments : True := by
   -- in a finer one, over any reference field, and such a field has a centre.
   have _ := @HasSupportMovedMinimiser.exists_isReferenceCentre
   have _ := @LocalisedSetting.IsFiner.exists_isChainBaseAt_of_isMinimiserFamily.{0}
+  -- prop:third-pair-base, "The base as a transform of the minimiser": t and R are holomorphic
+  -- functions of the parameters, and t is real at the real ones; def:chain-pair, the minimiser of a
+  -- localised sequence is in the axial gauge.
+  have _ := @DomainSeq.exists_axialOnBlock_minimiserAt
+  have _ := @ThirdPairData.isHolomorphicFamily_const.{0}
+  have _ := @ThirdPairData.IsHolomorphicFamily.analyticOnNhd_config.{0}
+  have _ := @ThirdPairData.IsHolomorphicFamily.gauge_mem_carrier.{0}
   trivial
 
 end CoreLean.WilsonLoop
