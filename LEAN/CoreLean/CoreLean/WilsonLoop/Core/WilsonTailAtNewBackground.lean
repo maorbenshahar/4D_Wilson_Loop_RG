@@ -191,8 +191,9 @@ theorem IsChainRegularTerm.exists_isWilsonTailAt {r : ℝ} (hr : G.IsLogRadius r
   have hU' := hU.trans H.chainNewMember_gauge.symm
   have hVt := fun b ↦ H.newField_eq_field (b := b) hVn hX
   -- the five data are regular with `2a_⋆`
-  have hreg := hρ.wilsonTailRegular h𝔟 hmin hX hA (hZ.coord_eq ▸ hlabel hR) hρ₀
-    (fun j _ x ν κ hx ↦ hnew.plaqDev_le_newSeqOn hρ hL _ hρ₀ hβ hx)
+  have hreg := hρ.wilsonTailRegular h𝔟 hmin hX
+    (c₁ := (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V).gauge (ℓ.toDomainSeq.cellGauge v))
+    (hZ.coord_eq ▸ hlabel hR) hρ₀ (fun j _ x ν κ hx ↦ hnew.plaqDev_le_newSeqOn hρ hL _ hρ₀ hβ hx)
     (fun j _ x ν κ hx ↦ (hbg.gauge _).plaqDev_le hρ₀ hβ hx) hρa ha₁
     ((H.isInGaugeOfBoxes.isBoxAt X hX).plaqSmallOn_boxBackgroundAt hVt) hεp
   -- so the five configurations are minimisers in the axial gauge

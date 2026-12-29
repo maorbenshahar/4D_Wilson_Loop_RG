@@ -28,6 +28,8 @@ plaquettes of two gauge fields.
 
 * `DomainSeq.MinimiserUniquenessHyp.plaqDev_le_of_isMinimal`: the plaquettes of a minimal field.
 * `Label.AreSmallOld.WilsonTailRegular`: the five data are regular with a constant `a`.
+* `Label.WilsonTailDataAgree.layerZero_eq_of_fieldsWithData`: `c₁` and `c^{(0)}_X` agree on the
+  bonds of the layer zero in `X`.
 * `Label.AreSmallOld.WilsonTailRegular.isWilsonTailAt`: the hypotheses of `lem:wilson-tail`, with
   `b = 0` and `t = 2L²B₃a_⋆`, from the agreement of the data, the minimality and the regularity with
   `2a_⋆`.
@@ -200,8 +202,8 @@ theorem AreSmallOld.WilsonTailRegular.isWilsonTailAt [NeZero N] {K : MinimiserCo
 
 /-- **The data of the Wilson tail are regular with the constant `2a_⋆`** (Core, the proof of
 `lem:component-hypotheses`(ii)): let `thm:minimiser` hold at the numbers of `𝔟`, let `X ∈ 𝒳`, let
-the data agree (`Label.WilsonTailDataAgree`), those of the body being the averages of a gauge field
-`c₁`, and let the data `V₀` of the label be regular with `2a_⋆`.  If the plaquettes of `F` are at
+the data of the body be the averages of a gauge field `c₁`, and let the data `V₀` of the label be
+regular with `2a_⋆`.  If the plaquettes of `F` are at
 most `ρ₀(a₀/a_j)²` on the layers of the new sequence localised to `Y₃` (`hF`, the bound (E1) of a
 pair), those of `c₁` at most `ρ₀(a₀/a_j)²` in `W⁺ ∩ Ω_j` (`hc₁`, `prop:history-regular`(ii)), and
 those of the field `V` of the box at most `ε_p` in `X`, with `L²ρ₀ ≤ a_⋆` and `ε_p ≤ 2a_⋆ ≤ a^v_1`,
@@ -214,7 +216,6 @@ small couplings.  The bound `ε_p` is that of `prop:box-general`(i)
 theorem AreSmallOld.wilsonTailRegular [NeZero N] {K : MinimiserConstants G 𝔟.r C.L}
     (h𝔟 : 𝔟.IsOfMinimiser K) (hK : K.IsMinimalOrbit 𝔟.hr 𝔟.hG) (hX : X ∈ 𝒳)
     {c₁ : GField G C.size} {aStar ρ₀ εp : ℝ}
-    (hA : ℓ.WilsonTailDataAgree P X 𝔟 F (Data.averages 𝔟.hr c₁) V₀ V)
     (hlabel : IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 W) (ℓ.componentSupport X) V₀ (2 * aStar))
     (hρ₀ : 0 ≤ ρ₀)
     (hF : ∀ j ≤ C.k, ∀ x ν κ, plaqCorners x ν κ ⊆ (Y₃ ∩ ℓ.chainNewSupport 𝒳) ∩ (E).Ω j →
@@ -241,6 +242,57 @@ theorem AreSmallOld.wilsonTailRegular [NeZero N] {K : MinimiserConstants G 𝔟.
     box := CubeTestParams.isRegularData_cubeData_freeSeq _ (hV.mono hεp) (by positivity) hW
     free := CubeTestParams.isRegularData_cubeData_freeSeq _ hfree (by positivity) hW }
 
+/-- **On the bonds of the layer zero in `X` the data of the body and of the component agree** (Core,
+the convention after `def:successive-sequences`): at the bonds with no end in `Ω₁`, which are bonds
+of the label in `X^{∼-1}`. -/
+theorem WilsonTailDataAgree.background_eq (hA : ℓ.WilsonTailDataAgree P X 𝔟 F V₁ V₀ V)
+    (hX : ℓ.IsSmallOld P X) {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn W) (h₀ : b.2 ∉ ℓ.Ω 1)
+    (h₁ : b.2 + unit _ b.1 ∉ ℓ.Ω 1) : V₁.background b.1 b.2 = V₀.background b.1 b.2 := by
+  obtain ⟨μ, x⟩ := b
+  obtain ⟨hx, hx'⟩ := mem_bondsIn.1 hb
+  have hn : 0 < n := Nat.zero_lt_of_lt hX.oldOrder_lt
+  have hin {y : Site C.size} (hy : y ∈ W) (hyΩ : y ∉ ℓ.Ω 1) : y ∈ ℓ.componentInterior X :=
+    hX.unionSites_sdiff_Ω_subset_componentInterior hn (mem_sdiff.2 ⟨hy, hyΩ⟩)
+  have hI : (μ, x.cast C.cellNum_zero.symm) ∈
+      C.bondsWithin 0 (Nat.zero_le _) (ℓ.componentInterior X) :=
+    Scales.mem_bondsWithin.2
+      ⟨Eq.subst (motive := (· ∈ ℓ.componentInterior X)) (C.centre_cells_zero_cast x).symm
+        (hin hx h₀), Eq.subst (motive := (· ∈ ℓ.componentInterior X))
+          (C.centre_cells_zero_cast_add_unit x μ).symm (hin hx' h₁)⟩
+  have hdat (V' : Data G C.toScales) :
+      V'.background μ x = V' 0 μ (x.cast C.cellNum_zero.symm) :=
+    GField.cast_apply_eq C.cellNum_zero _ μ x
+  rw [hdat, hdat, hA.chain 0 (Nat.zero_le _) _
+    (DomainSeq.mem_layerBonds_zero_cast_iff.2 ⟨h₀, h₁⟩) (Scales.bondsWithin_mono
+      ((componentInterior_subset X).trans unionSites_subset_bodyDomain) hI)]
+  exact ite_eq_left hI
+
+/-- **On the bonds of the layer zero in `X` the configurations `c₁` and `c^{(0)}_X` agree** (Core,
+the convention after `def:successive-sequences`, the proof of `lem:component-hypotheses`(ii)), if
+they have the data `V₁` and `V₀` on their supports, these data agree (`WilsonTailDataAgree`), and
+the two continuations agree off `W⁺`: on `X ∩ W⁺` both are the prescribed datum by the
+constraint. -/
+theorem WilsonTailDataAgree.layerZero_eq_of_fieldsWithData {c₁ c₀ : GField G C.size}
+    (hA : ℓ.WilsonTailDataAgree P X 𝔟 F V₁ V₀ V) (hX : ℓ.IsSmallOld P X)
+    (hc₁ : restrict (Y₁ ∩ ℓ.supportPlus) c₁ ∈
+      fieldsWithData 𝔟.hr (ℓ.labelSeqOn 𝔟 Y₁) (Y₁ ∩ ℓ.supportPlus) V₁)
+    (hc₀ : restrict (ℓ.componentSupport X) c₀ ∈
+      fieldsWithData 𝔟.hr (ℓ.labelSeqOn 𝔟 W) (ℓ.componentSupport X) V₀)
+    (hoff : ∀ b ∈ bondsIn W, b ∉ bondsIn ℓ.supportPlus → c₁ b.1 b.2 = c₀ b.1 b.2)
+    {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn W) (h₀ : b.2 ∉ ℓ.Ω 1)
+    (h₁ : b.2 + unit _ b.1 ∉ ℓ.Ω 1) : c₁ b.1 b.2 = c₀ b.1 b.2 := by
+  by_cases hbP : b ∈ bondsIn ℓ.supportPlus
+  · have hin {Y : Finset (Site C.size)} (h : b ∈ bondsIn Y) : b ∈ bondsIn (Y ∩ ℓ.supportPlus) :=
+      mem_bondsIn.2 ⟨mem_inter.2 ⟨(mem_bondsIn.1 h).1, (mem_bondsIn.1 hbP).1⟩,
+        mem_inter.2 ⟨(mem_bondsIn.1 h).2, (mem_bondsIn.1 hbP).2⟩⟩
+    have hsub {Y : Finset (Site C.size)} {x : Site C.size} (hx : x ∉ ℓ.Ω 1) :
+        x ∉ (ℓ.labelSeqOn 𝔟 Y).Ω 1 := fun h ↦ hx (DomainSeq.localisedSeq_Ω_subset 1 h)
+    have e₁ := extend_background_apply_of_notMem_Ω_one hc₁ (hsub h₀) (hsub h₁)
+    have e₀ := extend_background_apply_of_notMem_Ω_one hc₀ (hsub h₀) (hsub h₁)
+    exact (extend_of_mem _ _ (hin (bondsIn_mono unionSites_subset_bodyDomain hb))).symm.trans
+      (e₁.trans ((hA.background_eq hX hb h₀ h₁).trans (e₀.symm.trans (extend_of_mem _ _ (hin hb)))))
+  · exact hoff b hb hbP
+
 /-- **On the bonds of the layer zero in `X` the background of the label and the configuration
 `c^{(0)}_X` agree** (Core, the convention after `def:successive-sequences`, the proof of
 `lem:component-hypotheses`(ii)), if the data of the body are the averages of `c₁` and agree with
@@ -253,33 +305,10 @@ theorem WilsonTailDataAgree.layerZero_eq {c₁ c₀ : GField G C.size}
     (hoff : c₀ = (restrict (ℓ.componentSupport X) c₀).extend V₀.background)
     {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn W) (h₀ : b.2 ∉ ℓ.Ω 1)
     (h₁ : b.2 + unit _ b.1 ∉ ℓ.Ω 1) : c₁ b.1 b.2 = c₀ b.1 b.2 := by
-  obtain ⟨μ, x⟩ := b
-  obtain ⟨hx, hx'⟩ := mem_bondsIn.1 hb
-  have hn : 0 < n := Nat.zero_lt_of_lt hX.oldOrder_lt
   have hΩ : (ℓ.labelSeqOn 𝔟 W).Ω 1 ⊆ ℓ.Ω 1 := DomainSeq.localisedSeq_Ω_subset 1
-  -- the bond is one of the layer zero of the label in `X^{∼-1}`
-  have hin {y : Site C.size} (hy : y ∈ W) (hyΩ : y ∉ ℓ.Ω 1) : y ∈ ℓ.componentInterior X :=
-    hX.unionSites_sdiff_Ω_subset_componentInterior hn (mem_sdiff.2 ⟨hy, hyΩ⟩)
-  have hc := C.centre_cells_zero_cast x
-  have hce := C.centre_cells_zero_cast_add_unit x μ
-  have hl : (μ, x.cast C.cellNum_zero.symm) ∈ ℓ.toDomainSeq.layerBonds 0 (Nat.zero_le _) := by
-    rw [DomainSeq.mem_layerBonds]
-    exact ⟨.inl (DomainSeq.Ω_zero _ ▸ mem_univ _),
-      fun h ↦ h₀ (Eq.subst (motive := (· ∈ ℓ.Ω 1)) hc h),
-      fun h ↦ h₁ (Eq.subst (motive := (· ∈ ℓ.Ω 1)) hce h)⟩
-  have hI : (μ, x.cast C.cellNum_zero.symm) ∈
-      C.bondsWithin 0 (Nat.zero_le _) (ℓ.componentInterior X) :=
-    Scales.mem_bondsWithin.2 ⟨Eq.subst (motive := (· ∈ ℓ.componentInterior X)) hc.symm (hin hx h₀),
-      Eq.subst (motive := (· ∈ ℓ.componentInterior X)) hce.symm (hin hx' h₁)⟩
-  have key := (hA.chain 0 (Nat.zero_le _) _ hl (Scales.bondsWithin_mono ((componentInterior_subset
-    X).trans unionSites_subset_bodyDomain) hI)).trans (ite_eq_left hI)
-  have hdat (V' : Data G C.toScales) :
-      V'.background μ x = V' 0 μ (x.cast C.cellNum_zero.symm) :=
-    GField.cast_apply_eq C.cellNum_zero _ μ x
-  calc c₁ μ x = (Data.averages 𝔟.hr c₁).background μ x := by rw [Data.background_averages]
-    _ = V₀.background μ x := by rw [hdat, hdat, key]
-    _ = c₀ μ x := by
-      rw [hoff, extend_background_apply_of_notMem_Ω_one hc₀ (fun h ↦ h₀ (hΩ h)) fun h ↦ h₁ (hΩ h)]
+  have key := hA.background_eq hX hb h₀ h₁
+  rw [Data.background_averages] at key
+  rw [key, hoff, extend_background_apply_of_notMem_Ω_one hc₀ (fun h ↦ h₀ (hΩ h)) fun h ↦ h₁ (hΩ h)]
 
 end Regular
 
