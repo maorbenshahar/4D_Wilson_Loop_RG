@@ -209,7 +209,14 @@ with which the construction has `ZeroCouplingSetting.WLConstruction.IsDressedAtS
 constant `C_fam` of `eq:carry-product` is a number `C_fam ≥ 0` chosen before `γ_♯` and `γ` (the
 constants of `DressedLoopConstants` do not depend on `c_𝒞`), and which satisfy a condition `R`
 that holds for all nondecreasing constants of the class below a bound `γ_♯` depending on them
-(such as `eq:attached-condition`, `exists_attachedConditionAtStopping`). -/
+(such as `eq:attached-condition`, `exists_attachedConditionAtStopping`).
+
+The predicate `R` is a device for the order of the choices: the constants `c` are chosen here,
+inside the proof, and a condition which needs them (and holds below a bound `γ_♯` depending on
+them, hypothesis `hR`) can only be imposed before `γ_♯` is chosen by passing it in.  The bound
+`γ_♯` of the conclusion is the least of the bounds of the class and of `R`.
+`forallWLConstructionsBelow_isDressedAtStopping` is the case `R = True`, and
+`exists_forallWLConstructionsBelow_isDressedAtStopping` the case of `eq:attached-condition`. -/
 theorem exists_forallWLConstructionsBelow_isDressedAtStopping_and [ConnectedSpace G.carrier]
     (P : ZeroCouplingSetting G L)
     (T : TermConstants) (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero)

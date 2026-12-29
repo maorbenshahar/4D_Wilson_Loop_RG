@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.TermExpansion
 public import CoreLean.WilsonLoop.Proof.BackgroundStopping
+public import CoreLean.WilsonLoop.Proof.FamilySum
 
 /-!
 # Proved results of [WL] at the stopping step which the current route does not use
@@ -20,6 +21,14 @@ step uses them:
   `thm:stopping-identity`): the expectation with respect to a measure expanded into terms is the
   convex combination of the term expectations.  The remaining statement uses the labelled terms
   of the run, whose sum is the field `StoppingTerms.eq_tsum`, proved for them.
+* `DressedLoopForm.IsDressed.norm_leadingWord_add_familySum_le` ([WL] `eq:family-sum`, both
+  inequalities, with `DressedLoopForm.norm_leadingWord_add_familySum_le_tprod` and
+  `DressedLoopForm.tprod_one_add_le_exp_tsum`): the sum over all the families of a dressed loop is
+  at most `Π_W (1 + e^{θ(W)} ‖Y_W‖) ≤ exp (Σ_W e^{θ(W)} ‖Y_W‖)`, over all the groups of the term.
+  The Lean bound of the loop sums the attached groups apart
+  (`DressedLoopForm.IsDressed.norm_leadingWord_add_familySum_le_exp_mul_exp`, the proof of
+  `lem:term-bound` on the other terms), and on `ℓ₀` uses the sum without the leading term
+  (`DressedLoopForm.IsDressed.norm_familySum_le`).
 
 `CoreLean.WilsonLoop.coreAttachments` (`Proof/CoreAttachments.lean`) cites this theorem, so that
 the dependency graph keeps these results below the main theorem.  A result leaves the list when a
@@ -39,6 +48,8 @@ theorem stoppingAttachments : True := by
   -- [WL] `thm:stopping-identity`: the expectation as the convex combination of the expectations
   -- of the terms, with weights summing to one
   have _ := @TermExpansion.hasSum_weight_smul_expect.{0, 0, 0, 0}
+  -- [WL] `eq:family-sum` over all the groups of a term, for a dressed loop of the class
+  have _ := @DressedLoopForm.IsDressed.norm_leadingWord_add_familySum_le.{0}
   trivial
 
 end CoreLean.WilsonLoop

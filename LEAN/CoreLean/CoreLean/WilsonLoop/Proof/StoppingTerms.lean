@@ -94,11 +94,13 @@ estimates of a construction of [WL] with the labelled terms of its run
   `C_w = C_fam + 1`: the attached sum costs at most `C_fam P(X)` (`eq:carry-product`), and the
   local scalar terms at most `8 C_lt Λ_* M R_n τ̂_n²` per block of side `M R_n`, which is at most
   `L⁴ (M R_n)⁴` by `eq:attached-condition`, hence at most `P(X)` in all.  This step, from costs
-  `C_{A,n} ≤ w L⁴ (M R_n)⁴` per cube of side `M R_n` to the weight `e^{w P(X)}`, is
-  `Label.attachedWeight_le_exp_mul_historyVolume`; it belongs to the proof of `eq:term-bound` for
-  `ℓ ≠ ℓ₀`.  `prop:large-field-weight` is used with the larger coefficient `B_h ≥ C_w`
-  (`StoppingTerms.attachedWeight_le_exp_mul`), and `lem:old-component` with `C_P ≤ B_h` and
-  `C_P + C_w ≤ B_h + 1`, which the source's `B_h - C_w ≥ C_P` implies.
+  `C_{A,n} ≤ w L⁴ (M R_n)⁴` per cube of side `M R_n` to the exponent `w P(X)`, is
+  `Label.attachedExponent_le_mul_historyVolume`; the proof of `eq:term-bound` for `ℓ ≠ ℓ₀` uses it
+  on the whole region of large fields, with the total history volume `V = Σ_X P(X)`
+  (`DressedLoopForm.IsDressed.re_exponent_le_add_mul_historyVolume`).  `prop:large-field-weight`
+  is used with the larger coefficient `B_h ≥ C_w` (`StoppingTerms.attachedWeight_le_exp_mul`), and
+  `lem:old-component` with `C_P ≤ B_h` and `C_P + C_w ≤ B_h + 1`, which the source's
+  `B_h - C_w ≥ C_P` implies.
 
 ## References
 

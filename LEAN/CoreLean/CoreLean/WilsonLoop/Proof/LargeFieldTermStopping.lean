@@ -260,9 +260,10 @@ theorem IsDressedAtStopping.hasLargeFieldTermBounds (h : w.IsDressedAtStopping c
   refine fun mT q hmq ↦ ⟨.ofRates hrE hrI hry.rate_nonneg hry.tendsto_rate one_pos,
     fun g hg hle E hE hq K hK D ↦ ?_⟩
   refine (hB hg hle hmq hK E hE hq D).mono ?_ ?_
-  · simp only [RGConstruction.StoppingQuantities.ofRates, E.repConst_data, E.perimeterSum_data]
-    rfl
-  · simp only [RGConstruction.StoppingQuantities.ofRates, E.repConst_data, E.perimeterSum_data]
+  · rw [RGConstruction.StoppingQuantities.ofRates_remainderSum, E.repConst_data,
+      E.perimeterSum_data]
+  · rw [RGConstruction.StoppingQuantities.ofRates_insertionTotal, E.repConst_data,
+      E.perimeterSum_data]
     exact le_add_of_nonneg_right (mul_nonneg zero_le_two (mul_nonneg (mul_nonneg
       (c E.repConst).remainderFactor_nonneg (hrE.rate_nonneg g)) (Nat.cast_nonneg _)))
 

@@ -71,11 +71,10 @@ satisfy the clauses.
   of clause (vii) (connected domains; incompatible groups have domains which meet).  Of clause
   (ii) it holds `eq:insertion-bound` for the regular groups which are not cross groups (the
   deviation and the wrapping species) and the atoms first attached in the ordinary step `k`, with
-  the four terms of [WL] (`insertionBound`), that there are no attached
-  groups on the term without large-field regions, and, for the deviation species, the
-  per-insertion bound `eq:per-insertion` by the deviation `eq:insertion-deviation` of the
-  background in the comparison regions (`InsertionGroup.comparisonRegion`,
-  `Proof/ComparisonRegion.lean`) with the tails
+  the four terms of [WL] (`insertionBound`), that there are no attached groups on the term without
+  large-field regions, and, for the deviation species, the per-insertion bound `eq:per-insertion`
+  by the deviation `eq:insertion-deviation` of the background in the comparison regions
+  (`InsertionGroup.comparisonRegion`, `Proof/ComparisonRegion.lean`) with the tails
   `eq:tail-clause`, from which `lem:tail-to-sum` gives the first term of `eq:insertion-bound` with
   its weights (`Proof/DressedLoopTail.lean`), the weighted bound of the wrapping species by the
   last term of `eq:insertion-bound`, and the cross bound `eq:cross-bound` of the cross species made
@@ -462,9 +461,8 @@ for the clauses not yet formalised):
 * (ii) `eq:insertion-bound` for the regular groups which are not cross groups and the atoms first
   attached in the ordinary step `k`: at every field of the support and every traversal `𝔫` of the
   step, `ν^{(k)}_𝔫 = Σ_{W ∋ 𝔫} e^{θ(W)} ‖Y_W‖` converges and is at most `insertionBound` at the
-  background of the term; there are no attached groups on the term without
-  large-field regions; an atom is attached, first attached at one step, no earlier than the step
-  at which it was made.
+  background of the term; there are no attached groups on the term without large-field regions; an
+  atom is attached, first attached at one step, no earlier than the step at which it was made.
   The groups of the deviation species satisfy `eq:per-insertion` and `eq:tail-clause`: their
   comparison regions lie in `Ω_k`, `e^{θ(W)} ‖Y_W‖ ≤ b_W Dev_𝔪(W; U_k)` at every traversal `𝔪`
   of the step of `W` in its interval, with `b_W ≥ 0`, and for every traversal `𝔫` of the step `k`
@@ -581,8 +579,9 @@ structure IsDressed (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : �
   of the local terms; a field until that is formalised.  The count `#_n(Z_n)`
   (`CubeSystem.rCubeCount`) counts the cubes of `𝗋_n` contained in `Z_n`, which are the cubes of
   which `Z_n` consists when it is a union of them (`Label.ConfinedRelics.isUnion_r_Z`, for the
-  labels of the construction; Core `lem:region-cascade`(i)); the inductive step re-establishes the
-  clause through that. -/
+  labels of the construction; Core `lem:region-cascade`(i)), and then
+  `#_n(Z_n) (M R_n)⁴ = |Z_n|_n` (`CubeSystem.rCubeCount_mul_eq_pointCount`); the inductive step
+  re-establishes the clause through that. -/
   tsum_localTerm_le_rCubeCount : ∀ j : Fin k, ∑' X, ‖F.localTerm j X‖ ≤
     c.Cblock * (C.M * C.R (j + 1)) * b.localBound (j + 1 : ℕ) *
       C.rCubeCount (j + 1) (t.label.Z (j + 1))
