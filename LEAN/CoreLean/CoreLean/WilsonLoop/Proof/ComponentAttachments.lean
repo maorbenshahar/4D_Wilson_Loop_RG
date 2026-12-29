@@ -889,6 +889,13 @@ theorem componentAttachments : True := by
   have _ := @ThirdPairData.config_eq_expMul_insideForm
   -- prop:third-pair(v): the suppositions hold at the trivial configuration.
   have _ := @Label.exists_isThirdPairInside_one
+  -- prop:third-pair(v) and the second statement of (vi), from the conclusions of prop:third-inside.
+  have _ := @Label.IsThirdPairInside.isThirdPairNear
+  have _ := @Label.IsThirdPairInside.eqOnBondsIn
+  have _ := @Label.IsThirdPairInside.isUnitBoundAt_form
+  have _ := @Label.IsThirdPairInside.hs_plaq_config_sub_le
+  have _ := @Label.IsThirdPairInside.current_config_eq
+  have _ := @Label.IsThirdPairInside.norm_current_config_sub_le_of_mem
   -- The transformation k₂ next to 𝒲₂, and the suppositions of the lemma at the trivial pair.
   have _ := @Label.AreSmallOld.secondGauge_eq_secondFrameGauge
   have _ := @Label.exists_isCutSourceData_isSourceFrame_one
