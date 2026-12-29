@@ -748,6 +748,16 @@ theorem chainAttachments : True := by
   have _ := @ChainFar.Comparison.Supported.patch_atCentre
   have _ := @ChainFar.internalUnitNorm_eq
   have _ := @Label.AreSmallOld.IsLinkChain.chainFar_supported
+  -- Core lem:chain-far, constants before the order and the supported comparisons.
+  have _ := @ChainFar.Comparison.exists_uniform
+  have _ := @ChainFar.Comparison.Small.atCentre
+  have _ := @Label.AreSmallOld.IsBasedLinkChain.third_representatives
+  have _ := @Label.AreSmallOld.supported_third
+  have _ := @Label.AreSmallOld.IsBasedLinkChain.exists_cut_representatives
+  have _ := @Label.AreSmallOld.IsBasedLinkChain.exists_chainFarInputs
+  have _ := @Label.AreSmallOld.ChainFarInputs.configuration
+  have _ := @Label.AreSmallOld.ChainFarInputs.analytic
+  have _ := @Label.AreSmallOld.ChainFarInputs.frame_pair
   trivial
 
 end CoreLean.WilsonLoop
