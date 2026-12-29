@@ -2716,6 +2716,7 @@ public import CoreLean.WilsonLoop.Core.StepBackgroundPair
 public import CoreLean.WilsonLoop.Core.StepBackgroundTerms
 public import CoreLean.WilsonLoop.Core.StepBeta
 public import CoreLean.WilsonLoop.Core.StepBetaContinuity
+public import CoreLean.WilsonLoop.Core.StepBetaSetting
 public import CoreLean.WilsonLoop.Core.StepBgArg
 public import CoreLean.WilsonLoop.Core.StepBlockData
 public import CoreLean.WilsonLoop.Core.StepBlockField
