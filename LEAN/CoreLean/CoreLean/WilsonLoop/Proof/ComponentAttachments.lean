@@ -1076,6 +1076,11 @@ theorem componentAttachments : True := by
   -- runs and at the backgrounds, from the gauges of the boxes.
   have _ := @exists_eventually_mem_lowerSecond_minimiserRoot.{0}
   have _ := @exists_eventually_mem_lowerSecond_background.{0}
+  -- prop:lower-scale-chain: the inputs `LowerScalePairs` at the minimiser roots of the runs, up to
+  -- the holomorphic families of the second family, and the backgrounds as roots.
+  have _ := @exists_eventually_lowerScalePairs_minimiserRoot.{0}
+  have _ := @ParameterConstants.ChainRunSetting.eventually_isRootRead_background.{0}
+  have _ := @Label.Formation.cellRootSites_subset_support
   trivial
 
 end CoreLean.WilsonLoop
