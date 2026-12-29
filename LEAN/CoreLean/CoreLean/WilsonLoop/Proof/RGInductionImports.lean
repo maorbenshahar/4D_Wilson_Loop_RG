@@ -551,6 +551,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Linkings
 public import CoreLean.WilsonLoop.Proof.BackgroundStopping
 public import CoreLean.WilsonLoop.Proof.BodyCentreNumbers
 public import CoreLean.WilsonLoop.Proof.BodyCentreRuns
+public import CoreLean.WilsonLoop.Proof.ChainCentreDomainsRuns
 public import CoreLean.WilsonLoop.Proof.BoxPairNumbers
 public import CoreLean.WilsonLoop.Proof.ChainBackgroundPlaquettes
 public import CoreLean.WilsonLoop.Proof.ChainLayerRunNumbers
@@ -598,6 +599,7 @@ public import CoreLean.WilsonLoop.Proof.WilsonTailCentreRuns
 public import CoreLean.WilsonLoop.Proof.WilsonTailComplexRuns
 public import CoreLean.WilsonLoop.Proof.WilsonTailPairRuns
 public import CoreLean.WilsonLoop.Proof.WilsonTailRuns
+public import CoreLean.WilsonLoop.Proof.WilsonTailCentreNumbers
 
 /-!
 # The modules cited in the proof of the RG induction of [WL]

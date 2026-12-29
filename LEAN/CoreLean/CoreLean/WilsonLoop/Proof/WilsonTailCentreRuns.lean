@@ -1,8 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.WilsonTailCentreExists
-public import CoreLean.WilsonLoop.Proof.BodyCentreRuns
-public import CoreLean.WilsonLoop.Proof.CascadeSmallness
+public import CoreLean.WilsonLoop.Proof.WilsonTailCentreNumbers
 
 /-!
 # The centres of the Wilson tail along the runs
@@ -241,32 +240,12 @@ theorem exists_eventually_hasWilsonTailCentreTerms {r : ℝ} (hr : G.IsLogRadius
   intro C O Hc Kc A c a aᵥ CR c₀ C₀ C₁ ϑ₁ Kb aStar BΛ ν ha haa hc₀ hC₀ hC₁ hϑ₁ hKb
     hHKb hBΛ hν₀ hν₁ hνr hνb hβ hβ₁
   obtain ⟨c₁₀', cX, hc₁₀, -, hcX, H⟩ := H aStar ha haa
-  by_cases hex : ∃ γ₁, C.IsSmallCoupling γ₁
-  swap
-  · exact .of_forall fun γ hγ ↦ (hex ⟨γ, hγ⟩).elim
-  obtain ⟨γ₁, hγ₁⟩ := hex
   have hL1 : 1 < L := by omega
-  -- the bounds in `ĝ_n^{1/2}`, for the constants at one `γ₁`, which serves for the smaller ones
   set Kα := K.B₃ * (2 * ((L : ℝ) ^ 2 * Kb)) with hKα
-  let aγ := (C.toParameterConstants γ₁ hγ₁).admissibleConstants
-  obtain ⟨γ₂, hγ₂, hsm⟩ := aγ.exists_isWilsonPartMoveSmall hL1 (L ^ C.m) hc₁₀ one_pos le_rfl
-    (le_refl (0 : ℝ)) one_pos (le_refl (0 : ℝ)) 0 0
-    (Kα * (C.cascadeCoeff * C.A₀)) (C.p₀ + C.cascadeExponent + 1) 0 0
-  obtain ⟨γ₃, hγ₃, hsize⟩ := aγ.exists_labelDataSize_sqrt_le hL1 (L ^ C.m) hδ hcX aStar
-  obtain ⟨γ₄, hγ₄, hδ'⟩ := aγ.exists_labelDataSize_le hL1 (L ^ C.m) one_pos hr.pos aStar 0
-  -- the bounds of the plaquettes
-  have hbg : ∀ᶠ e in 𝓝 (0 : ℝ), 2 * ((L : ℝ) ^ 2 * (Kb * e)) ≤ C₀ * aStar ∧
-      CR * (Kα * e) ≤ ϑ₁ ∧ 2 * ((L : ℝ) ^ 2 * (Kα * e)) ≤ K.a₁v :=
-    ((Continuous.tendsto' (by fun_prop) 0 0 (by simp)).eventually_le_const (by positivity)).and
-      (((Continuous.tendsto' (by fun_prop) 0 0 (by simp)).eventually_le_const hϑ₁).and
-        ((Continuous.tendsto' (by fun_prop) 0 0 (by simp)).eventually_le_const K.a₁v_pos))
-  filter_upwards [C.eventually_cascadeBackgroundThreshold_ref hbg,
-    eventually_nhdsWithin_of_eventually_nhds (eventually_le_nhds (lt_min (lt_min hγ₂ hγ₃)
-      (lt_min hγ₄ hγ₁.γ_pos)))]
-    with γ hbg hγle hγ S 𝔇 M₀ B₃ Cϑ Cp Cα hR hnum hopn hop hstep hP hs hN hterms
+  have hKα₀ : 0 ≤ Kα := mul_nonneg K.B₃_nonneg (by positivity)
+  filter_upwards [C.eventually_isCentreSmall (G := G) hL1 hc₁₀ hcX hδ hr.pos K.a₁v_pos ha hC₀ hϑ₁
+    hKα₀ CR Kb] with γ hsmallC hγ S 𝔇 M₀ B₃ Cϑ Cp Cα hR hnum hopn hop hstep hP hs hN hterms
       β x hx n hn t ht ρ hρ R T y hy
-  simp only [le_min_iff] at hγle
-  have hnk : n + 1 ≤ S.k := hn
   obtain ⟨z, v, W₀, h, ε, ε', hε₀, hε, hε', hpart, hlink, hcentre⟩ := hterms β x hx hn t ht hρ hy
   refine ⟨z, v, W₀, h, ε, ε', hε₀, hε, hε', hpart, ?_⟩
   intro Vn hVn₀ X hX U 𝒵 H𝒵₀ f hf
@@ -286,12 +265,6 @@ theorem exists_eventually_hasWilsonTailCentreTerms {r : ℝ} (hr : G.IsLogRadius
   have hB₃ : 𝔇.c.minimiser.B₃ = K.B₃ := hnum.B₃_eq
   have hK' : 𝔇.c.minimiser.IsMinimalOrbit 𝔇.c.hr 𝔇.c.hG :=
     hnum.transport (p := fun _ hr K _ _ ↦ K.IsMinimalOrbit hr hG) hK
-  have hadm : (S.parameterSystem x).IsAdmissible aγ S.ref :=
-    { S.isAdmissible_parameterSystem hx with
-      ref_k_le_gamma := (S.isAdmissible_parameterSystem hx).ref_k_le_gamma.trans hγle.2.2 }
-  have href (m : ℕ) : S.ref m ≤ γ := S.tube.ref_le_gamma _
-  have hdep := hR.depth_eq (n + 1)
-  have hδeq := fun i (_ : i ≤ n + 1) ↦ congrFun (hR.δ'_eq (n + 1)) i
   have hle := mul_le_mul_of_nonneg_right hC₁ (𝔇.op (n + 1)).aStar_pos.le
   have hnumS := hN.isStageNumbers x hx (n + 1) hn
   have hsmall := (hN.isChainDataNumbers (n + 1) hn hle hle le_rfl).isSmall
@@ -308,41 +281,20 @@ theorem exists_eventually_hasWilsonTailCentreTerms {r : ℝ} (hr : G.IsLogRadius
     rw [← H𝒵.chain.base_eq]
     exact H𝒵.chain.restrict_base
   have hU := hUv.trans h.chainNewMember_gauge
-  -- the regularity of the new background from its plaquettes
+  -- the numbers at `ĝ_n^{1/2}`, and the regularity of the new background from its plaquettes
   set e := (C.toParameterConstants γ hγ).admissibleConstants.cascadeBackgroundThreshold L S.ref
     (n + 1) with he
   have he₀ : 0 < e := AdmissibleConstants.cascadeBackgroundThreshold_pos (by omega)
     (S.ref_pos _) (S.ref_lt_one _)
-  obtain ⟨he₁, he₂, he₃⟩ := hbg hγ S (n + 1)
-  rw [← haS] at he₁
-  have hplaq := layerPlaquettesLE_of_isTestedOperationField hR hop hP hx hn hstep' ht hρ hy hVn hU
-  have hreg := Hc'.restrict_mem_regularFields_of_layerPlaquettesLE hK' hUv (α := Kb * e)
-    (by positivity) (by rw [ha₁']; exact he₁.trans hε₁) (fun j hj ↦ ?_) hplaq
-  swap
-  · rw [hB₃]
-    exact mul_le_mul hHKb (hP.2.cascadeBackgroundThreshold_le hj)
-      (AdmissibleConstants.cascadeBackgroundThreshold_pos (by omega) (S.ref_pos _)
-        (S.ref_lt_one _)).le hKb
+  have hsm := hsmallC hγ S 𝔇 hR (fun m ↦ (hopn m).2) x hx (n + 1) hn
+  have he₁ : 2 * ((L : ℝ) ^ 2 * (Kb * e)) ≤ C₀ * (𝔇.op (n + 1)).aStar := haS.symm ▸ hsm.plaq_le
   have hα : 𝔇.c.minimiser.B₃ * (2 * ((L : ℝ) ^ 2 * (Kb * e))) = Kα * e := by
     rw [hB₃, hKα]
     ring
-  have hKα₀ : 0 ≤ Kα := mul_nonneg K.B₃_nonneg (by positivity)
   have hKe : 0 ≤ Kα * e := mul_nonneg hKα₀ he₀.le
-  replace hreg : SupportField.restrict (t.label.chainNewSupport ρ.treated) U ∈ regularFields
-      (hρ.chainNewSeq 𝔇.hL) (t.label.chainNewSupport ρ.treated)
-      (𝔇.c.stageNumbers (S.parameterSystem x).coupling).cubeTest.hG (Kα * e) := hα ▸ hreg
-  have hplaq' := Hc'.plaqSmallOn_averages hK' hKe (by rw [ha₁']; exact he₃) hreg hX
-  -- the numbers at `ĝ_n^{1/2}`
-  have hsm := hsm hadm rfl rfl ((href _).trans hγle.1.1) (𝔇.op (n + 1)).toOperationParams (n + 1)
-    hnk hdep le_rfl le_rfl hKe
-    (by
-      rw [he, AdmissibleConstants.cascadeBackgroundThreshold_eq_couplingThreshold (S.ref_pos _)
-        (S.ref_lt_one _), couplingThreshold, couplingThreshold]
-      exact le_of_eq (by ring!)) (le_refl (0 : ℝ)) (by simp [couplingThreshold])
-  have hsize := hsize hadm rfl rfl ((href _).trans hγle.1.2) (𝔇.op (n + 1)) haS (n + 1) hnk
-    (hρ X hX).oldOrder_lt hdep hδeq
-  have hδr := (hδ' hadm rfl rfl ((href _).trans hγle.2.1) (𝔇.op (n + 1)) haS (n + 1) hnk
-    (hρ X hX).oldOrder_lt hdep hδeq).1 (n + 1) le_rfl
+  have hreg := hα ▸ restrict_mem_regularFields_of_isTestedOperationField hR hop hP hx hn hstep' ht
+    hρ hy hVn hU Hc' hUv hK' hKb (hB₃.symm ▸ hHKb) (he₁.trans (hε₁.trans_eq ha₁v.symm))
+  have hplaq' := Hc'.plaqSmallOn_averages hK' hKe (by rw [ha₁']; exact hsm.averages_le_a₁v) hreg hX
   -- the fields of the term
   have havg := Havg rfl hnum.r_eq h hK' ((hPN.B₃_mul_a₁v_le).trans hc₀) hsmall
     hVn.toIsOperationField hU hX
@@ -353,8 +305,9 @@ theorem exists_eventually_hasWilsonTailCentreTerms {r : ℝ} (hr : G.IsLogRadius
       ((𝔇.op (n + 1)).oldOrder (n + 1)) ≠ ⊤ := by
     rw [hsys.ε_eq _ ((𝔇.op (n + 1)).oldOrder_le _)]
     exact ENNReal.ofReal_ne_top
-  have hF := h.isRealFields_newBackgroundFields hX hnumS hεt (hδr.trans_eq hnum.r_eq.symm)
-    (fun b hb ↦ (havg b hb).2) (hplaq'.mono hsm.plaq_le)
+  have hδr := (hsm.δ'_le (hρ X hX).oldOrder_lt).trans_eq hnum.r_eq.symm
+  have hF := h.isRealFields_newBackgroundFields hX hnumS hεt hδr (fun b hb ↦ (havg b hb).2)
+    (hplaq'.mono hsm.averages_le)
   rw [hs] at hF
   -- the two configurations
   have hchain : 𝒵.chainAt (f X) = 𝒵.chain :=
@@ -372,10 +325,11 @@ theorem exists_eventually_hasWilsonTailCentreTerms {r : ℝ} (hr : G.IsLogRadius
   have H' : 𝔇.c.minimiser.IsWilsonTailCentreConstants 𝔇.c.hr hG Kd 𝔇.c.eMc b.c₉ b.B₈ δ aStar
       c₁₀' cX := @RunData.HasPreCouplingNumbers.transport _ _ _ _ _ _ _ _ _ _ hnum
     (fun _ hr K eMc _ ↦ K.IsWilsonTailCentreConstants hr hG Kd eMc b.c₉ b.B₈ δ aStar c₁₀' cX) hr @H
-  exact H' hnumS.minimiserSetting hnumS.usesMeanTransports hX haS hsm.rc_pos hsm.pow_mul_le
-    hsm.pow_mul_R_le hsize H𝒵₀ (hs ▸ h.isInGaugeOfBoxes.isBoxAt X hX) havg hf
-    (by rw [hf]; exact hF) (hPN.c_pos.le.trans hε₀) hε (hlink hVn.toIsOperationField hX H𝒵)
-    h₁ h₂ h₃ he₂ (mul_nonneg (hBΛ _) (mul_nonneg (Nat.cast_nonneg _) hKe))
+  exact H' hnumS.minimiserSetting hnumS.usesMeanTransports hX haS hsm.pos hsm.pow_mul_le
+    hsm.pow_mul_R_le (hsm.labelDataSize_le (hρ X hX).oldOrder_lt) H𝒵₀
+    (hs ▸ h.isInGaugeOfBoxes.isBoxAt X hX) havg hf (by rw [hf]; exact hF)
+    (hPN.c_pos.le.trans hε₀) hε (hlink hVn.toIsOperationField hX H𝒵) h₁ h₂ h₃ hsm.reference_le
+    (mul_nonneg (hBΛ _) (mul_nonneg (Nat.cast_nonneg _) hKe))
 
 end PreCouplingConstants
 

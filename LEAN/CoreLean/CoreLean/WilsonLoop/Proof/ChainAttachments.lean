@@ -1086,6 +1086,8 @@ theorem chainAttachments : True := by
   -- Core lem:third-exists at the new background of a term, where there are centres of the chain.
   have _ := @Label.RChoice.exists_isChainCentreTerm
   have _ := @MinimiserConstants.exists_hasThirdHypothesesOn_of_isChainCentreTerm.{0}
+  -- Core lem:third-exists, the centres of the chain on all its domains along the runs.
+  have _ := @PreCouplingConstants.exists_eventually_hasChainCentreTerms
   trivial
 
 end CoreLean.WilsonLoop
