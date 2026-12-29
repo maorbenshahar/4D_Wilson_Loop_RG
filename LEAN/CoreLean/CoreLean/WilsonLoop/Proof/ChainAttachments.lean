@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ArgumentRotation
 public import CoreLean.WilsonLoop.Core.ChainBaseGauge
 public import CoreLean.WilsonLoop.Core.LinkProducts
+public import CoreLean.WilsonLoop.Core.LinkProductsFar
 public import CoreLean.WilsonLoop.Core.PlainChain
 public import CoreLean.WilsonLoop.Core.ThirdExistsDomains
 public import CoreLean.WilsonLoop.Core.ThirdExistsDomainsBase
@@ -1147,6 +1148,10 @@ theorem chainAttachments : True := by
   -- Core lem:chain-link, lem:product. The field of a link is the logarithm of its product.
   have _ := @LocalisedSetting.IsChainLink.move_eq_productField
   have _ := @MinimiserConstants.IsChainLinkConstants.exists_isProductLinkConstants
+  -- Core lem:chain-link, lem:collar-flow. The identities on the bonds far from the domain.
+  have _ := @LocalisedSetting.not_hasChainLink_specialUnitary_two
+  have _ := @LocalisedSetting.isFarBond_of_lt_dinf
+  have _ := @LocalisedSetting.IsCollarFlow.exists_expU_eq_mul
   trivial
 
 end CoreLean.WilsonLoop
