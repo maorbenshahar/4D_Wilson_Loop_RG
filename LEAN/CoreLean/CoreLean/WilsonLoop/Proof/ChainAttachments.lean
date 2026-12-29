@@ -632,6 +632,10 @@ theorem chainAttachments : True := by
   -- The induction using cor:through-layers and prop:membership-moves. The local field and
   -- minimiser estimates still needed are specified in Frame, ProductAt and Third.
   have _ := @ThroughFormation.Geometry.exists_membership_through.{0}
+  -- lem:link-product, including the principal logarithm on the bonds read by a gradient.
+  have _ := @linkProductRadius_pos
+  have _ := @isLinkFactorAt_linkProductForm
+  have _ := @expU_linkProductForm
   trivial
 
 end CoreLean.WilsonLoop

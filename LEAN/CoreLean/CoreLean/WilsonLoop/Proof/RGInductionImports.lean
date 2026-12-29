@@ -234,6 +234,8 @@ public import CoreLean.WilsonLoop.Core.LiftCurlDefect
 public import CoreLean.WilsonLoop.Core.LiftEstimate
 public import CoreLean.WilsonLoop.Core.LiftSums
 public import CoreLean.WilsonLoop.Core.LinkChain
+public import CoreLean.WilsonLoop.Core.LinkProductBounds
+public import CoreLean.WilsonLoop.Core.LinkProductTwo
 public import CoreLean.WilsonLoop.Core.PlainChainFrame
 public import CoreLean.WilsonLoop.Core.LinkChainExists
 public import CoreLean.WilsonLoop.Core.ThirdLinkData
