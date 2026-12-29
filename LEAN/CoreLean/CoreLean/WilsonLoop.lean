@@ -306,8 +306,10 @@ public import CoreLean.WilsonLoop.Core.BoundaryFieldsAtPair
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsAtPairFirst
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsAtPairSecond
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsAtPairThird
+public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsBase
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsFirst
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsFrame
+public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsNumbers
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsProfile
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsSecond
 public import CoreLean.WilsonLoop.Core.BoundaryGeometry
@@ -1997,6 +1999,7 @@ public import CoreLean.WilsonLoop.Core.LinkRepairCollar
 public import CoreLean.WilsonLoop.Core.LinkRepairMoves
 public import CoreLean.WilsonLoop.Core.LinkRepairNumbers
 public import CoreLean.WilsonLoop.Core.LinkRepairNumbersTrivial
+public import CoreLean.WilsonLoop.Core.LinkRepairPair
 public import CoreLean.WilsonLoop.Core.LinkRepairThird
 public import CoreLean.WilsonLoop.Core.LinkRepairTrivial
 public import CoreLean.WilsonLoop.Core.LinkRestriction
@@ -2127,6 +2130,7 @@ public import CoreLean.WilsonLoop.Core.MembershipFreeStep
 public import CoreLean.WilsonLoop.Core.MembershipMoves
 public import CoreLean.WilsonLoop.Core.MembershipMovesBoundary
 public import CoreLean.WilsonLoop.Core.MembershipMovesExcess
+public import CoreLean.WilsonLoop.Core.MembershipMovesFields
 public import CoreLean.WilsonLoop.Core.MembershipMovesPartExterior
 public import CoreLean.WilsonLoop.Core.MembershipMovesPartSources
 public import CoreLean.WilsonLoop.Core.MembershipMovesRoom
@@ -2967,6 +2971,11 @@ public import CoreLean.WilsonLoop.Core.StageFrameSources
 public import CoreLean.WilsonLoop.Core.StageFrameSourcesDecay
 public import CoreLean.WilsonLoop.Core.StageFrameSourcesGauge
 public import CoreLean.WilsonLoop.Core.StageFrameStep
+public import CoreLean.WilsonLoop.Core.StageFrameTests
+public import CoreLean.WilsonLoop.Core.StageFrameTestsCurrent
+public import CoreLean.WilsonLoop.Core.StageFrameTestsEnds
+public import CoreLean.WilsonLoop.Core.StageFrameTestsHolder
+public import CoreLean.WilsonLoop.Core.StageFrameTestsInitial
 public import CoreLean.WilsonLoop.Core.StageGaugeAction
 public import CoreLean.WilsonLoop.Core.StageGaugeActionOfLabel
 public import CoreLean.WilsonLoop.Core.StageGaugeGroups
@@ -3487,6 +3496,13 @@ public import CoreLean.WilsonLoop.Core.ThirdConfigInputsMaps
 public import CoreLean.WilsonLoop.Core.ThirdConfigInputsNumbers
 public import CoreLean.WilsonLoop.Core.ThirdConfigInputsRows
 public import CoreLean.WilsonLoop.Core.ThirdConfigInputsSource
+public import CoreLean.WilsonLoop.Core.ThirdConfigPairs
+public import CoreLean.WilsonLoop.Core.ThirdConfigPairsApply
+public import CoreLean.WilsonLoop.Core.ThirdConfigPairsInside
+public import CoreLean.WilsonLoop.Core.ThirdConfigPairsLinks
+public import CoreLean.WilsonLoop.Core.ThirdConfigPairsMaps
+public import CoreLean.WilsonLoop.Core.ThirdConfigPairsNumbers
+public import CoreLean.WilsonLoop.Core.ThirdConfigPairsRadii
 public import CoreLean.WilsonLoop.Core.ThirdConfigRows
 public import CoreLean.WilsonLoop.Core.ThirdConfigSurface
 public import CoreLean.WilsonLoop.Core.ThirdConfigSurfaceBounds
@@ -5169,6 +5185,7 @@ public import CoreLean.WilsonLoop.Proof.TermRegrouping
 public import CoreLean.WilsonLoop.Proof.TermValidity
 public import CoreLean.WilsonLoop.Proof.TestedOperationNumbers
 public import CoreLean.WilsonLoop.Proof.ThirdConfigChainRuns
+public import CoreLean.WilsonLoop.Proof.ThirdConfigPairsRuns
 public import CoreLean.WilsonLoop.Proof.ThirdExistsRuns
 public import CoreLean.WilsonLoop.Proof.ThirdExistsRunsTerms
 public import CoreLean.WilsonLoop.Proof.ThirdLinkRuns

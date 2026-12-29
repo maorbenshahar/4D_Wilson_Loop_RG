@@ -123,24 +123,26 @@ theorem hasScales (B : BoundaryFieldNumbers) (W : LocalisationWalkConstants L) (
   simp only [true_and, eq_self]
   exact ⟨hz, min_le_left _ _, hz'.1, by linarith only [hz'.2]⟩
 
-/-- The numerical conditions of `prop:boundary-fields` can hold together, including
-`eq:box-general-smallness` and the lower bound on the radius in `eq:boundary-smallness`.
-Here we take constant radii, zero moves and any fixed values `Rₙ` and `Rₕ` of the two
-geometric parameters. -/
-theorem HasScales.eventually_exists {R : ℝ≥0} {KE c κ b Rₕ : ℝ}
+/-- The numerical conditions of `prop:boundary-fields` can hold together, at one constant radius
+`x`, which is below any threshold `ϑ`, with zero moves: including `eq:box-general-smallness`, the
+lower bound on the radius in `eq:boundary-smallness`, and a further bound `d` of the scale.  The
+values `Rₙ` and `Rₕ` of the two geometric parameters are arbitrary. -/
+theorem HasScales.eventually_exists_const {R : ℝ≥0} {KE c κ b Rₕ d ϑ : ℝ}
     (h : B.HasScales W R KE c) (A : ArgumentNumbers) (n : ℕ) (Rₙ : ℝ)
-    (hc : 0 < c) (hκ : 0 ≤ κ) (hb : b ∈ Set.Ioc (0 : ℝ) 1) (hR : 1 ≤ Rₕ) :
-    ∀ᶠ M : ℝ in atTop, ∃ S : BoundaryScale B W M n, S.A = A ∧ S.κ = κ ∧ S.b = b ∧
-      S.d ≤ c ∧ 0 < S.ε ∧ M ^ 16 * S.ε ≤ c ∧ M ^ 5 * Rₙ * S.ε ≤ c ∧
-      exp (-(1 / 8 * (W.δ / 4 / 2) * (L * M * Rₕ))) ≤ S.ρ n := by
+    (hc : 0 < c) (hκ : 0 ≤ κ) (hb : b ∈ Set.Ioc (0 : ℝ) 1) (hR : 1 ≤ Rₕ) (hd : 0 < d)
+    (hϑ : 0 < ϑ) :
+    ∀ᶠ M : ℝ in atTop, ∃ x ∈ Set.Ioc 0 ϑ, ∃ S : BoundaryScale B W M n, S.A = A ∧ S.κ = κ ∧
+      S.b = b ∧ S.Cρ = R ∧ (S.ρ = fun _ ↦ x) ∧ S.ε = 2 * x + 2 * ((B.C₃ : ℝ) * R) * x ∧
+      S.d ≤ c ∧ S.d ≤ d ∧ M ^ 16 * S.ε ≤ c ∧ M ^ 5 * Rₙ * S.ε ≤ c ∧
+      exp (-(1 / 8 * (W.δ / 4 / 2) * (L * M * Rₕ))) ≤ x := by
   obtain ⟨D, -, H⟩ := h
   obtain ⟨c₀, hc₀, H⟩ := H A
-  obtain ⟨η, hη, H⟩ := H 1 1 κ 0 c 1 hκ hc one_pos
+  obtain ⟨η, hη, H⟩ := H 1 1 κ 0 d ϑ hκ hd hϑ
   set δ := W.δ / 4 / 2
-  have hd : 0 < δ := by have := W.δ_pos; unfold δ; positivity
+  have hδ : 0 < δ := by have := W.δ_pos; unfold δ; positivity
   have decay (p : ℕ) (K : ℝ) {d : ℝ} (h : 0 < d) :
       ∀ᶠ M : ℝ in atTop, K * (M ^ p * exp (-δ * M)) ≤ d := by
-    have ht := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero p δ hd).const_mul K
+    have ht := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero p δ hδ).const_mul K
     simp only [rpow_natCast, mul_zero] at ht
     exact ht.eventually (ge_mem_nhds h)
   set F := 2 + 2 * ((B.C₃ : ℝ) * R)
@@ -158,17 +160,35 @@ theorem HasScales.eventually_exists {R : ℝ≥0} {KE c κ b Rₕ : ℝ}
     linarith only [hD]
   have hmove : M ^ 2 * (0 + 0) + M ^ 8 * (x + x) + 0 + 0 + 0 ≤ η := by
     linarith only [hm]
-  obtain ⟨S, hA, -, -, hρ, hk, hB, -, -, -, -, he, -, -, -, hd', -⟩ :=
+  have hxϑ : x ≤ ϑ := by
+    have h₁ := le_mul_of_one_le_left hx.le (one_le_pow₀ (n := 8) hM)
+    linarith only [hm, h₁, hη.2, hx]
+  obtain ⟨S, hA, hC, -, hρ, hk, hB, -, -, -, -, he, -, -, -, hd', hd'', -⟩ :=
     H n M (fun _ ↦ x) x (F * x) 0 0 0 0 0 0 b hM (fun _ _ ↦ hx.le) hg
       (by simp) (by unfold F; ring) le_rfl le_rfl le_rfl le_rfl (by simp) le_rfl le_rfl
       ⟨hb.1.le, hb.2⟩ hblock (by positivity) (by simpa using hx.le) hmove
-  refine ⟨S, hA, hk, hB, hd', ?_⟩
-  rw [he, hρ]
-  refine ⟨by unfold F; positivity, by linarith only [h16], by linarith only [h5], ?_⟩
+  refine ⟨x, ⟨hx, hxϑ⟩, S, hA, hk, hB, by rw [hC, mul_one], hρ, by rw [he]; unfold F; ring, hd',
+    hd'', ?_⟩
+  rw [he]
+  refine ⟨by linarith only [h16], by linarith only [h5], ?_⟩
   have hL : (8 : ℝ) ≤ L := by exact_mod_cast le_trans (by decide : 8 ≤ 28) W.hL
   have ht := mul_le_mul_of_nonneg_right (hL.trans (le_mul_of_one_le_right (by positivity) hR))
     (show 0 ≤ δ * M by positivity)
   exact exp_le_exp.mpr (by linarith only [ht])
+
+/-- The numerical conditions of `prop:boundary-fields` can hold together, including
+`eq:box-general-smallness` and the lower bound on the radius in `eq:boundary-smallness`.
+Here we take constant radii, zero moves and any fixed values `Rₙ` and `Rₕ` of the two
+geometric parameters. -/
+theorem HasScales.eventually_exists {R : ℝ≥0} {KE c κ b Rₕ : ℝ}
+    (h : B.HasScales W R KE c) (A : ArgumentNumbers) (n : ℕ) (Rₙ : ℝ)
+    (hc : 0 < c) (hκ : 0 ≤ κ) (hb : b ∈ Set.Ioc (0 : ℝ) 1) (hR : 1 ≤ Rₕ) :
+    ∀ᶠ M : ℝ in atTop, ∃ S : BoundaryScale B W M n, S.A = A ∧ S.κ = κ ∧ S.b = b ∧
+      S.d ≤ c ∧ 0 < S.ε ∧ M ^ 16 * S.ε ≤ c ∧ M ^ 5 * Rₙ * S.ε ≤ c ∧
+      exp (-(1 / 8 * (W.δ / 4 / 2) * (L * M * Rₕ))) ≤ S.ρ n := by
+  filter_upwards [h.eventually_exists_const A n Rₙ hc hκ hb hR hc one_pos] with M hM
+  obtain ⟨x, hx, S, hA, hk, hB, -, hρ, he, hd, -, h16, h5, hexp⟩ := hM
+  exact ⟨S, hA, hk, hB, hd, by rw [he]; have := hx.1; positivity, h16, h5, by rw [hρ]; exact hexp⟩
 
 end BoundaryFieldNumbers
 

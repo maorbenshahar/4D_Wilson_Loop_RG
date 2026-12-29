@@ -1321,6 +1321,47 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.IsSecondOutput.bondBounds_lastStage_of_thirdInner
   have _ := @Label.AreSmallOld.exists_ready_last_budget
   have _ := @Label.AreSmallOld.stageFrameFamily_run_of_form_control
+  -- Core prop:third-configuration, memberships on the enlarged domain of the link.
+  have _ := @Label.AreSmallOld.thirdField_mem_lieC
+  have _ := @Label.AreSmallOld.IsSecondOutput.extend_gauge
+  -- Core prop:membership-moves, eq:third-smallness and prop:third-inside.
+  have _ := @Label.AreSmallOld.exists_third_move_threshold
+  have _ := @Label.AreSmallOld.AreSecondConfigMaps.firstTwoLinks
+  have _ := @Label.AreSmallOld.HasMoveSources.third_smallness
+  have _ := @MinimiserConstants.IsCollarFlowConstants.exists_third_radius
+  have _ := @exists_third_log_bound
+  have _ := @Label.AreSmallOld.HasThirdAtPair.inside
+  -- Core prop:third-configuration on both bases of a run.
+  have _ := @Label.AreSmallOld.HasThirdAtPair.inside_of_moveSmallness
+  have _ := @MinimiserConstants.BoxConstants.HasThirdConfigChainRuns.exists_pair_terms
+  -- Core lem:stage-frame (b),(c), common radius and tests at the two ends.
+  have _ := @HasSupportMovedMinimiser.exists_stageFrame_tests
+  have _ := @Label.IsSmallOld.IsStageFramePair.analyticAt_relative.{0}
+  have _ := @Label.IsSmallOld.IsStageFramePair.real_relative.{0}
+  have _ := @LocalisedSetting.isLinkCentre_of_stageRows
+  have _ := @Label.AreSmallOld.IsAddedStageEnd.isThirdRowFactor
+  -- Core lem:stage-frame (a), the product representative in eq:base.
+  have _ := @Label.AreSmallOld.stageChildBase_current_of_charge
+  -- Core lem:stage-frame, step N and the surface part of eq:third-objects.
+  have _ := @Label.AreSmallOld.IsSecondArgument.stage_box_budget
+  have _ := @Label.AreSmallOld.stageInitialInner_eq_of_mem
+  have _ := @Label.AreSmallOld.IsSecondOutput.stageInitialInner_on_strip
+  have _ := @Label.AreSmallOld.IsSecondOutput.stageInitialInner_deleted
+  -- Core lem:stage-frame (ii), the component modulus for prop:third-configuration.
+  have _ := @Label.AreSmallOld.ThirdFormModuli.of_stageFrameProduct
+  -- Core prop:membership-moves, the pair over a base for the chain, with V₀[𝐔] in all components.
+  have _ := @Label.AreSmallOld.IsChainBase.exists_isMovePair.{0}
+  have _ := @Label.AreSmallOld.boxField_pairArguments
+  -- Core prop:boundary-fields, the numbers at the radii of the constructions.
+  have _ := @BoundaryFieldNumbers.HasScales.exists_isMoveScale
+  have _ := @BoundaryFieldNumbers.HasScales.eventually_exists_isMoveScale
+  -- Core lem:base-current (ii), the forms of the current of the base on the domain of a link.
+  have _ := @IsConstructionPair.exists_forms
+  -- Core prop:boundary-fields, the second field at any first configuration.
+  have _ := @MinimiserConstants.exists_second_boundary_at
+  have _ := @Label.AreSmallOld.IsFirstOutput.isCubeFieldDefined_of_scale
+  -- Core prop:membership-moves, the sources of the moves from the first two boundary fields.
+  have _ := @MinimiserConstants.SuppliesSecondBoundaryAt.hasMoveSources.{0, 0}
   trivial
 
 end CoreLean.WilsonLoop

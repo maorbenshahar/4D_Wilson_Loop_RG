@@ -14,8 +14,8 @@ public import CoreLean.WilsonLoop.Core.ChainBaseRunsPairs
 * `HasThirdAtPair.restriction` restricts the actual third configuration
   off the hole, at the logarithm bound of the run.
 * `HasThirdAtEvaluationPairs.third_link` chooses the three base gauges.
-* `HasThirdAtPair.thirdPairInputs` supplies the pair inputs when the
-  boundary and interior forms agree.
+* `HasThirdAtPair.thirdPairInputs` combines the boundary arguments with the
+  independent interior fields of `prop:third-inside`.
 
 ## Implementation notes
 
@@ -212,6 +212,7 @@ theorem HasThirdAtEvaluationPairs.third_link
 variable {h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)}
   {M : LinkMaps N C.toScales G} {g₁ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
   {D : ThirdPairData N C.toScales} {cr : Config N C.size}
+  {Hinner Hreal : Form1 N C.size}
   {β sh δn εI qE ωh κ ϑ₅ Hmax m₂ σ₂ ϑ₂ : ℝ}
 
 local notation "fl" => ThirdExistsNumbers.flowConst 𝒬
@@ -261,10 +262,103 @@ local notation "𝔪₂" => secondBound h𝒳 hL 𝔫 ν Y₂ Y₃ Z fl cl e �
 local notation "radius" => Exists.choose
   (IsThirdRowComparison.exists_stage_average hr₁ hG₁ (Scales.L (CubeSystem.toScales C)))
 
+/-- Pair inputs of `prop:third-configuration` for any continuation of the second
+gauge satisfying the product formula, in particular the continuation by one
+through the hole. The strip for `lem:third-exists` uses the original gauge. -/
+theorem HasThirdAtPair.thirdPairInputs_of_gauge
+    (hp : pair) (hmaps : twoMaps) (hf : firstMap) (hZ : centre)
+    (hK : K.IsMinimalOrbit hr₁ hG₁) (hO : 𝔫.toBoundaryParams.IsOfMinimiser K)
+    (h𝔫 : 𝔫.MinimiserSetting K hr₁ hG₁ mc) (hS : HasSupportMovedMinimiser K hr₁ hG₁ Kd)
+    (hQ : 𝒬.IsFor K hr₁ hG₁ mc ν) (hY : ℓ.IsConfigDomain 𝒳 Y₁) (h1 : 1 ≤ hₛ) (hn : hₛ < n)
+    (hdom : ℓ.AreConfigDomains 𝒳 ℓ.supportPlus Y₂ Y₃)
+    (h₁₂ : (C.pi n ℓ.ord_le).enlargeSites 1 D₁ ⊆ D₂)
+    (hM : 2 ≤ 𝔫.toBoundaryParams.M₁)
+    (hWp : D₁ ⊆ ℓ.chainNewSupport 𝒳) (he : 0 ≤ εs) (hν : ν.a₀v = K.a₀v)
+    (hav : aᵥ ≤ rad) (hne : (ℓ.componentsIn 𝒳 D₁).Nonempty)
+    (ha : 2 * P.aStar ≤ sizeAt hK) (hη : 𝒬.logBound ≤ sizeAt hK)
+    (hηr : 𝒬.logBound ≤ sizeAt hK * εs)
+    (hB : B = ⟨expMul (C.spacing 0 : ℂ) S₀ U₀.toConfig, S₀, g₃⟩)
+    (hA : A = args) (h₃ : in₃) (h₂in : in₂) (hς : C.M * ς ≤ 𝒬.small)
+    (hsize : C.M * ς ≤ 𝒬.mapSize)
+    (hH : ∀ d ∈ bondsIn (ℓ.boundaryLayer 𝔫.toBoundaryParams D₁), H₁ d.1 d.2 ∈ G.lieC)
+    {U : Config N C.size}
+    (hstrip : ∀ x ∈ ℓ.boundaryStrip 𝔫.toBoundaryParams D₁,
+      unitNorm U (AdF1 (fun x ↦ (k₂ x)⁻¹) H₁) (ℓ.toDomainSeq.spacingAt x) x ≤ 𝒬.small)
+    (hδ : 0 ≤ ν.rate) (hβ₀ : 0 < β) (hβd : β ≤ ν.βd) (hd' : ν.βd ≤ 1)
+    (hB₈ : 0 ≤ B₈) (hε : 0 ≤ ε) (hC : Real.exp (8 * C.L * ν.rate) ≤ fl)
+    (hcβ : 0 ≤ Cβ β) (hg : 0 ≤ cg) (hgcol : cg * ϑcol ≤ 1 / 4)
+    (hfl : fl * ϑcol ≤ min 1 (radius / 2))
+    (hI : ℓ.IsThirdPairInside P 𝒳 Y₁ G β εI cr Hinner Hreal D) (hD : D.third = c₁)
+    (hsh : ∀ x ∈ (𝔖₁).Y, x ∈ siteNbhd hole (10 * C.L ^ mc * C.L ^ hₛ) → S₂ x ≤ sh)
+    (hω : 0 ≤ ωh) (hδn : 0 ≤ δn) (hsh₀ : 0 ≤ sh) (heps : εI ≤ κ * r₀)
+    (hm₂ : 0 ≤ m₂) (hq : 0 ≤ qE) (hH₀ : 0 ≤ Hmax)
+    (hsmall : C.M * ς + m₂ + Hmax + r' + qE ≤ ϑ₅)
+    (hbase : (𝔖₁).IsFlowBase hG₁ ν U₁ M.centre τ₀ ⟨B.config, B.form, g₁⟩)
+    {g k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hk : ∀ y, k y = h₂ (bc (𝔖₂).D'.toDomSeq y) * M₂.factor J₂ (bc (𝔖₂).D'.toDomSeq y) *
+      (g y)⁻¹)
+    (hkX : ∀ x ∈ (𝔖₁).X, k x ∈ G.carrier ⊔ G.complexified)
+    (hX : ∀ b ∈ bondsIn (𝔖₁).X, H₁ b.1 b.2 ∈ G.lieC)
+    (hm : ∀ x ∈ (𝔖₁).plusSites, 𝔪₂ x ≤ m₂)
+    (hboundary : ∀ x ∈ (𝔖₁).Y, (𝔖₁).unitNormOn ((𝔖₁).boundarySites n D₁) ν.rate
+      V₁ (AdF1 (fun x ↦ (k x)⁻¹) H₁) x ≤ Hmax)
+    (hHs : C.toScales.IsSmallForm ((𝔖₁).collarBonds n D₁) (1 / 2048)
+      (AdF1 (fun x ↦ (k x)⁻¹) H₁))
+    (hlink : maps M) (hc : (𝔖₁).IsLinkCentre hr₁ hG₁ ν ϑf U₁ ref₁ Zc)
+    (hU : IsReferenceField 𝔖₁ hG₁ t U₁)
+    (hσ : 0 ≤ σ₂) (hsrc : ∀ x ∈ (𝔖₂).Y, S₂ x ≤ σ₂)
+    (hsource : t + τ₀ + σ₂ ≤ ϑ₂)
+    (hg₀ : ∀ y ∈ (𝔖₂).Y, ‖(g₂ y : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ τ₀)
+    (hGc : G.carrier ≤ G.complexified) :
+    ThirdPairInputs
+      (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫) (Y₁ := Y₁) (Y₂ := Y₂) (Y₃ := Y₃) (ν := ν) (Z := Z)
+      (Cfl := fl) (Cl := cl) («cg» := cg) («e» := e) («C₂₈» := C₂₈) («ϑcol» := ϑcol)
+      («ϑf» := ϑf) («ϑ» := ϑ) (t := t) (τ₀ := τ₀) (ς := ς) (β := β) («Cβ» := Cβ)
+      (Zr := Zr) (Wp := ℓ.supportPlus) (B := B) (A := A) (h₀ := h₀) (θ := θ)
+      (χ₂ := M₂.cutoff) (𝔄 := 𝔄) (A₀ := A₀) («y₃» := y₃) («𝒜» := 𝒜)
+      (Hinner := Hinner) (Hreal := Hreal)
+      (H₁ := H₁) (H₂ := H₂) (v := v) («k₃» := k₃) (h := h₂) (υ := M₂.factor J₂)
+      (g₂ := g) («k₂» := k) (E := E₂) (D := D) (cr := cr) (ε := εI) (g₀ := g₂)
+      (R := R) (s := s₀) (z := 𝒵.box) (sh := sh) («ϑbox» := ϑbox) (δn := δn) (qE := qE)
+      (ωh := ωh) (M := M) (g₁ := g₁) («Zc» := Zc) (κ := κ) («e₃» := e₃) (tΛ := tΛ)
+      (ϑ₅ := ϑ₅) (Hmax := Hmax) (m₂ := m₂) (𝒵 := 𝒵) (f := f) (U := q.toConfig)
+      (H₃ := H₃) (Z₃ := Zr) (K₁ := C₂₈) (ς₃ := ς) (σ₂ := σ₂) (ϑ₂ := ϑ₂) := by
+  obtain ⟨hcol, hloc, hsupp, hz, hpol, hdef, -, hres⟩ := hp.restriction hZ hK hO hS hQ hY h1 hn
+    hWp he hν hav hne ha hη hηr hB hA h₃ h₂in hς hH hstrip
+  have hfirst := (hmaps.outputs_at_pair hf hA h₃ h₂in hsize).1
+  have hc₂ := (hK.minimiserHyp_secondSetting h𝔫.toUsesMinimiserConstants
+    hO.R₂_mul_M₁_le h𝒳 hL h1 hn hdom.second.isConn hdom.second.subset_of_nonempty_inter).hasCollar
+  have hc₃ := (hK.minimiserHyp_firstSetting h𝔫.toUsesMinimiserConstants
+    hO.R₂_mul_M₁_le h𝒳 hL Y₃).hasCollar
+  have hWp₂ : (𝔖₂).Y ⊆ ℓ.supportPlus := h𝒳.sdiff_chainNbhd_subset_supportPlus
+    ((unionSites_mono hdom.second_subset_first).trans hdom.subset_union_treatedRegion)
+  have hy := Label.AreConfigDomains.mk hY hdom.second h₁₂
+    ((unionSites_mono hdom.second_subset_first).trans hdom.subset_union_treatedRegion)
+  have hsub := hy.second_subset_first
+  have ht := hZ.isFirstCentre.nonneg hdom.first.isConn.nonempty
+  have hτ := h₃.nonneg hdom.first.isConn.nonempty
+  have hb := zero_le_one.trans hQ.one_le_boxMove
+  have htΛ := hZ.tΛ_nonneg
+  have he₃ : 0 ≤ e₃ := by positivity
+  have hb₀ : 0 ≤ ϑbox := by positivity
+  have hs := h₂in.sizes_le hdom.first.isConn.nonempty ht he₃
+  have hς₀ : 0 ≤ ς := by linarith only [hs, ht, hτ, htΛ, he₃, hb₀]
+  have hg₂ (y) (hy : y ∈ (𝔖₁).Y) : ‖(g₂ y : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ ς :=
+    (hg₀ y (sdiff_subset_sdiff (unionSites_mono hsub) Subset.rfl hy)).trans
+      (by linarith only [hs, htΛ, hb₀])
+  subst A
+  exact ⟨hfl, rfl, hY, hdom.second, h1, hn, hM, hsub, h₁₂, hdom.enlargeSites_subset,
+    hδ, hC, hQ.isChainLinkConstants.nonneg, by positivity, hmaps.isBoundaryCutoff₂, hI,
+    hD, hsh, h₂in, hdom.second_subset_first, hmaps.isSecondBoxes, h₃.isFlowBase.isBaseRep,
+    hβ₀, hβd, hd', ht, he₃, hτ, htΛ, hb₀, hcβ, zero_le_one.trans hQ.one_le_mapConst,
+    hω, hδn, hsh₀, heps, hς₀, hm₂, hq, hH₀, hsmall, hcol, hbase, hkX, hX, hm, hboundary,
+    hHs, hlink, hc, hU, rfl, hfirst, hloc, hν ▸ K.a₀v_pos.le, hz, hpol, hdef, hsupp, hWp₂, hc₂,
+    rfl, hk, hσ, hsrc, hsource, hc₃, hZ.isFirstCentre.isReferenceField,
+    hZ.isFirstCentre.chainStep_eq_one, hg₂, hGc, hg, hQ.isCollarFlowConstants.pos.le, hgcol, hres⟩
+
 /-- Assemble the inputs of `third_configuration_inputs` at a nonempty
-pair of `lem:third-exists`. The existing `ThirdPairInputs` uses the two
-boundary forms also in `prop:third-inside`, so this application is
-restricted to the case where the inside equations hold for those forms.
+pair of `lem:third-exists`. The boundary fields `H₁`, `H₂` of `def:chain-fields`
+are independent of `Hinner`, `Hreal` in `eq:third-inside`.
 The source and smallness hypotheses are (a), (c) and `eq:third-smallness`.
 The two membership tests on the enlarged set are separate from the test
 on the boundary layer in `eq:third-exists`. -/
@@ -291,7 +385,7 @@ theorem HasThirdAtPair.thirdPairInputs
     (hB₈ : 0 ≤ B₈) (hε : 0 ≤ ε) (hC : Real.exp (8 * C.L * ν.rate) ≤ fl)
     (hcβ : 0 ≤ Cβ β) (hg : 0 ≤ cg) (hgcol : cg * ϑcol ≤ 1 / 4)
     (hfl : fl * ϑcol ≤ min 1 (radius / 2))
-    (hI : ℓ.IsThirdPairInside P 𝒳 Y₁ G β εI cr H₁ H₂ D) (hD : D.third = c₁)
+    (hI : ℓ.IsThirdPairInside P 𝒳 Y₁ G β εI cr Hinner Hreal D) (hD : D.third = c₁)
     (hsh : ∀ x ∈ (𝔖₁).Y, x ∈ siteNbhd hole (10 * C.L ^ mc * C.L ^ hₛ) → S₂ x ≤ sh)
     (hω : 0 ≤ ωh) (hδn : 0 ≤ δn) (hsh₀ : 0 ≤ sh) (heps : εI ≤ κ * r₀)
     (hm₂ : 0 ≤ m₂) (hq : 0 ≤ qE) (hH₀ : 0 ≤ Hmax)
@@ -316,43 +410,18 @@ theorem HasThirdAtPair.thirdPairInputs
       («ϑf» := ϑf) («ϑ» := ϑ) (t := t) (τ₀ := τ₀) (ς := ς) (β := β) («Cβ» := Cβ)
       (Zr := Zr) (Wp := ℓ.supportPlus) (B := B) (A := A) (h₀ := h₀) (θ := θ)
       (χ₂ := M₂.cutoff) (𝔄 := 𝔄) (A₀ := A₀) («y₃» := y₃) («𝒜» := 𝒜)
+      (Hinner := Hinner) (Hreal := Hreal)
       (H₁ := H₁) (H₂ := H₂) (v := v) («k₃» := k₃) (h := h₂) (υ := M₂.factor J₂)
       (g₂ := M₂.gauge F₂) («k₂» := k₂) (E := E₂) (D := D) (cr := cr) (ε := εI) (g₀ := g₂)
       (R := R) (s := s₀) (z := 𝒵.box) (sh := sh) («ϑbox» := ϑbox) (δn := δn) (qE := qE)
       (ωh := ωh) (M := M) (g₁ := g₁) («Zc» := Zc) (κ := κ) («e₃» := e₃) (tΛ := tΛ)
       (ϑ₅ := ϑ₅) (Hmax := Hmax) (m₂ := m₂) (𝒵 := 𝒵) (f := f) (U := q.toConfig)
       (H₃ := H₃) (Z₃ := Zr) (K₁ := C₂₈) (ς₃ := ς) (σ₂ := σ₂) (ϑ₂ := ϑ₂) := by
-  obtain ⟨hcol, hloc, hsupp, hz, hpol, hdef, -, hres⟩ := hp.restriction hZ hK hO hS hQ hY h1 hn
-    hWp he hν hav hne ha hη hηr hB hA h₃ h₂in hς hH hstrip
-  obtain ⟨hfirst, hout⟩ := hmaps.outputs_at_pair hf hA h₃ h₂in hsize
-  have hc₂ := (hK.minimiserHyp_secondSetting h𝔫.toUsesMinimiserConstants
-    hO.R₂_mul_M₁_le h𝒳 hL h1 hn hdom.second.isConn hdom.second.subset_of_nonempty_inter).hasCollar
-  have hc₃ := (hK.minimiserHyp_firstSetting h𝔫.toUsesMinimiserConstants
-    hO.R₂_mul_M₁_le h𝒳 hL Y₃).hasCollar
-  have hWp₂ : (𝔖₂).Y ⊆ ℓ.supportPlus := h𝒳.sdiff_chainNbhd_subset_supportPlus
-    ((unionSites_mono hdom.second_subset_first).trans hdom.subset_union_treatedRegion)
-  have hy := Label.AreConfigDomains.mk hY hdom.second h₁₂
-    ((unionSites_mono hdom.second_subset_first).trans hdom.subset_union_treatedRegion)
-  have hsub := hy.second_subset_first
-  have ht := hZ.isFirstCentre.nonneg hdom.first.isConn.nonempty
-  have hτ := h₃.nonneg hdom.first.isConn.nonempty
-  have hb := zero_le_one.trans hQ.one_le_boxMove
-  have htΛ := hZ.tΛ_nonneg
-  have he₃ : 0 ≤ e₃ := by positivity
-  have hb₀ : 0 ≤ ϑbox := by positivity
-  have hs := h₂in.sizes_le hdom.first.isConn.nonempty ht he₃
-  have hς₀ : 0 ≤ ς := by linarith only [hs, ht, hτ, htΛ, he₃, hb₀]
-  have hg₂ (y) (hy : y ∈ (𝔖₁).Y) : ‖(g₂ y : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ ς :=
-    (hg₀ y (sdiff_subset_sdiff (unionSites_mono hsub) Subset.rfl hy)).trans
-      (by linarith only [hs, htΛ, hb₀])
-  subst A
-  exact ⟨hout, hfl, rfl, hY, hdom.second, h1, hn, hM, hsub, h₁₂, hdom.enlargeSites_subset,
-    hδ, hC, hQ.isChainLinkConstants.nonneg, by positivity, hmaps.isBoundaryCutoff₂, hI,
-    hD, hsh, h₂in, hdom.second_subset_first, hmaps.isSecondBoxes, h₃.isFlowBase.isBaseRep,
-    hβ₀, hβd, hd', ht, he₃, hτ, htΛ, hb₀, hcβ, zero_le_one.trans hQ.one_le_mapConst,
-    hω, hδn, hsh₀, heps, hς₀, hm₂, hq, hH₀, hsmall, hcol, hbase, hkX, hX, hm, hboundary,
-    hHs, hlink, hc, hU, rfl, hfirst, hloc, hν ▸ K.a₀v_pos.le, hz, hpol, hdef, hsupp, hWp₂, hc₂,
-    rfl, fun _ ↦ rfl, hσ, hsrc, hsource, hc₃, hZ.isFirstCentre.isReferenceField,
-    hZ.isFirstCentre.chainStep_eq_one, hg₂, hGc, hg, hQ.isCollarFlowConstants.pos.le, hgcol, hres⟩
+  have hout := (hmaps.outputs_at_pair hf hA h₃ h₂in hsize).2
+  exact ⟨hout, hp.thirdPairInputs_of_gauge (g := M₂.gauge F₂)
+    hmaps hf hZ hK hO h𝔫 hS hQ hY h1 hn hdom h₁₂ hM
+    hWp he hν hav hne ha hη hηr hB hA h₃ h₂in hς hsize hH hstrip hδ hβ₀ hβd hd' hB₈ hε hC
+    hcβ hg hgcol hfl hI hD hsh hω hδn hsh₀ heps hm₂ hq hH₀ hsmall hbase (fun _ ↦ rfl)
+    hkX hX hm hboundary hHs hlink hc hU hσ hsrc hsource hg₀ hGc⟩
 
 end CoreLean.WilsonLoop.Label.AreSmallOld
