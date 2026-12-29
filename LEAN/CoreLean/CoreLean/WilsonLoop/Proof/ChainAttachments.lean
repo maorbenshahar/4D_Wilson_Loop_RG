@@ -752,6 +752,22 @@ theorem chainAttachments : True := by
   -- The induction using cor:through-layers and prop:membership-moves. The local field and
   -- minimiser estimates still needed are specified in Frame, ProductAt and Third.
   have _ := @ThroughFormation.Geometry.exists_membership_through.{0}
+  -- prop:chain-excess. The ratio of the units, the local comparisons and
+  -- the refined bounds for the plaquettes, the current and the flow.
+  have _ := @Label.AreSmallOld.chainSource_split
+  have _ := @Label.AreSmallOld.hasRefinedLinkSources_of_plain
+  have _ := @Label.AreSmallOld.chain_excess_refined
+  have _ := @Label.AreSmallOld.chain_entry_refined
+  have _ := @Label.AreSmallOld.chain_flowSources_refined
+  -- prop:membership-moves. The sizes, box and stage contributions and
+  -- the third pair on a domain disjoint from the hole.
+  have _ := @Label.AreSmallOld.HasMoveSources.moveSizes
+  have _ := @Label.AreSmallOld.IsSecondSource.box_support
+  have _ := @Label.AreSmallOld.moveBoxBounds_of_empty
+  have _ := @Label.AreSmallOld.MoveBoxBounds.hasExcessSourcesAt
+  have _ := @Label.AreSmallOld.ExteriorMoveData.toChainEstimates
+  have _ := @Label.AreSmallOld.ExteriorMoveData.membership_moves_outside
+  have _ := @Label.AreSmallOld.ExteriorMoveData.kind_chain
   trivial
 
 end CoreLean.WilsonLoop

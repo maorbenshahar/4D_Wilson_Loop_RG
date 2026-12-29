@@ -486,6 +486,8 @@ public import CoreLean.WilsonLoop.Core.ChainEntries
 public import CoreLean.WilsonLoop.Core.ChainEntry
 public import CoreLean.WilsonLoop.Core.ChainEntryForms
 public import CoreLean.WilsonLoop.Core.ChainExcess
+public import CoreLean.WilsonLoop.Core.ChainExcessRefined
+public import CoreLean.WilsonLoop.Core.ChainExcessRefinedBounds
 public import CoreLean.WilsonLoop.Core.ChainFarAverage
 public import CoreLean.WilsonLoop.Core.ChainFarConfiguration
 public import CoreLean.WilsonLoop.Core.ChainFarCut
@@ -1790,6 +1792,8 @@ public import CoreLean.WilsonLoop.Core.MembershipFreeStep
 public import CoreLean.WilsonLoop.Core.MembershipMoves
 public import CoreLean.WilsonLoop.Core.MembershipMovesBoundary
 public import CoreLean.WilsonLoop.Core.MembershipMovesExcess
+public import CoreLean.WilsonLoop.Core.MembershipMovesPartExterior
+public import CoreLean.WilsonLoop.Core.MembershipMovesPartSources
 public import CoreLean.WilsonLoop.Core.MembershipMovesRoom
 public import CoreLean.WilsonLoop.Core.MembershipMovesUniform
 public import CoreLean.WilsonLoop.Core.MembershipThrough
