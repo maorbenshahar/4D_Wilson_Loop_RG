@@ -56,7 +56,7 @@ local notation "V₁" => ℓ.toDomainSeq.linkData (d.small.regionLabelData d.hL 
   d.rotation d.s f.centre f.F f.fields d.regions) f.arguments.form₁ f.c₂
 local notation "loc" => ℓ.labelSeqOn 𝔟 Y₁
 local notation "Z" => f.centre.chainOn d.components Y₁ f.fields
-local notation "W" => Min.min Y₁ (ℓ.chainNewSupport d.components)
+local notation "W" => Min.min Y₁ ℓ.supportPlus
 local notation "rows" => DomainSeq.centredRows loc W Z₁ V₁
 local notation "hr" => CubeTestParams.hr (BoundaryParams.toCubeTestParams 𝔟)
 local notation "hG" => CubeTestParams.hG (BoundaryParams.toCubeTestParams 𝔟)
@@ -133,15 +133,15 @@ private theorem supports :
   have hg := d.domains.isUnion₁.of_dvd
     (Scales.grid_side_dvd ((Nat.le_add_right _ n).trans
       ((𝔟).eMc_add_one_add_le ℓ.ord_le)) _ (Nat.le_add_right (d.stages.toBoundaryParams.eMc + 1) n))
-  obtain ⟨s, hs⟩ := H.compatible.exists_support_labelSeqOn_chainNewSupport d.small d.hL hg
+  obtain ⟨s, hs⟩ := H.compatible.exists_support_labelSeqOn (ℓ := ℓ) hg
   obtain ⟨t, ht⟩ := H.compatible.exists_support_outerSeqOn_of_isUnion_grid d.small d.hL hg
   refine ⟨s, t.ofΩOneSubset
     ((d.small.thirdSetting_Ω_subset_inter 𝔟 d.hL Y₁ 1).trans inter_subset_right), hs, ?_⟩
   have he := ht.trans (outer_support (d := d))
   refine ⟨he, ?_⟩
   rw [hs, DomainSeq.Support.ofΩOneSubset_sites, he]
-  exact sdiff_subset.trans (subset_inter Subset.rfl (d.domains.subset₁₂.trans
-    (d.domains.subset₂₃.trans d.middle.subset_union_treatedRegion)))
+  exact subset_inter sdiff_subset (d.small.sdiff_chainNbhd_subset_supportPlus
+    (d.domains.subset₁₂.trans (d.domains.subset₂₃.trans d.middle.subset_union_treatedRegion)))
 
 private theorem fits {D : DomainSeq C.toScales (𝔟).eMc (𝔟).heMc 27} : K.Fits D :=
   K.fits_of_le rfl (𝔟).heMc H.compatible.R₂_mul_M₁_le (by norm_num) le_rfl D

@@ -231,7 +231,7 @@ theorem ConfigurationInputs.holomorphy (h : a.ConfigurationInputs w f)
   have h₁ : AnalyticConfig F (fun x ↦ (f x).c₁) := by
     apply LinkInput.analytic (hG := A.boundary.hG) (a := A.K.a₀v) (h.third h₂)
     · exact subset_inter DomainSeq.localisedSeq_Ω_one_subset
-        ((DomainSeq.localisedSeq_Ω_subset 1).trans (hΩ.trans subset_union_left))
+        ((DomainSeq.localisedSeq_Ω_subset 1).trans hΩ)
     · intro x hx
       obtain ⟨_, _, _, ho⟩ := ev.over x hx
       exact ho.third.defined

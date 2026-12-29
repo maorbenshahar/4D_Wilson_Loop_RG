@@ -447,7 +447,7 @@ theorem explicit (hj : j ≤ n) (hΩ : ∀ i ≤ j, Ω i ⊆ ℓ.Ω i)
     have hn := (mem_chainCollar.1 (h𝒳.chainStrip_subset_chainCollar
       (Nat.div_le_self _ 4) (mem_inter.1 hs).2)).1
     obtain ⟨T', hT, _⟩ := mem_chainNbhd.1 hn
-    exact ⟨(h𝒳 T' hT).isActive, h𝒳.sc_label_le_oldOrder (P := P) (Y := Y₁)
+    exact ⟨(h𝒳 T' hT).isActive, h𝒳.sc_label_le_oldOrder_of_mem_region (P := P) (Y := Y₁)
       (mem_inter.2 ⟨(mem_inter.1 hs).1, hn⟩)⟩
   have hs : SupportField.restrict X F = (h.estimates a).support := by
     funext z
@@ -478,7 +478,7 @@ theorem explicit (hj : j ≤ n) (hΩ : ∀ i ≤ j, Ω i ⊆ ℓ.Ω i)
     · exact u.gauges.box_class m hm U hU
     · exact u.gauges.box_top U hs' ht
   · intro i hi x hx hxW
-    have hn := h𝒳.sc_label_le_oldOrder (P := P) (Y := Y₁) (x := x)
+    have hn := h𝒳.sc_label_le_oldOrder_of_mem_region (P := P) (Y := Y₁) (x := x)
       (mem_inter.2 ⟨r.domain (hW hxW), chainNbhd_mono (by decide : 2 ≤ 3)
         (mem_inter.1 (r.hole ▸ hxW : x ∈ X ∩ W₂)).2⟩)
     exact ⟨ℓ.le_sc_iff.2 (hΩ i hi (mem_inter.1 (layerOf_subset_inter Ω X hi hx)).2),
