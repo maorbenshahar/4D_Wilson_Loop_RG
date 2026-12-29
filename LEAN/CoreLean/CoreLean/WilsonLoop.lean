@@ -4593,7 +4593,9 @@ public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.ConstructionSystem
 public import CoreLean.WilsonLoop.Proof.ConvexBound
 public import CoreLean.WilsonLoop.Proof.CoreAttachments
+public import CoreLean.WilsonLoop.Proof.CoreRun
 public import CoreLean.WilsonLoop.Proof.CoreRunBridges
+public import CoreLean.WilsonLoop.Proof.CoreRunMass
 public import CoreLean.WilsonLoop.Proof.CornerCount
 public import CoreLean.WilsonLoop.Proof.CornerIsolation
 public import CoreLean.WilsonLoop.Proof.Corners
@@ -4690,6 +4692,7 @@ public import CoreLean.WilsonLoop.Proof.PhysicalQuotient
 public import CoreLean.WilsonLoop.Proof.PlaquetteHistories
 public import CoreLean.WilsonLoop.Proof.PlaquetteTest
 public import CoreLean.WilsonLoop.Proof.PlaquetteTestAnalytic
+public import CoreLean.WilsonLoop.Proof.PolarisationCoefficients
 public import CoreLean.WilsonLoop.Proof.PreGroupingRegrouping
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 public import CoreLean.WilsonLoop.Proof.PreGroupingTerms
