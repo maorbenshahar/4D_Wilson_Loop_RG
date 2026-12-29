@@ -470,6 +470,10 @@ public import CoreLean.WilsonLoop.Core.ChainCentreNumbers
 public import CoreLean.WilsonLoop.Core.ChainCentreReference
 public import CoreLean.WilsonLoop.Core.ChainCentres
 public import CoreLean.WilsonLoop.Core.ChainCollars
+public import CoreLean.WilsonLoop.Core.ChainConditions
+public import CoreLean.WilsonLoop.Core.ChainConditionsLevel
+public import CoreLean.WilsonLoop.Core.ChainConditionsRadii
+public import CoreLean.WilsonLoop.Core.ChainConditionsSmall
 public import CoreLean.WilsonLoop.Core.ChainCutRegular
 public import CoreLean.WilsonLoop.Core.ChainCutRegularData
 public import CoreLean.WilsonLoop.Core.ChainCutSource
@@ -2660,6 +2664,8 @@ public import CoreLean.WilsonLoop.Core.ThirdPairMoved
 public import CoreLean.WilsonLoop.Core.ThirdPairRegular
 public import CoreLean.WilsonLoop.Core.ThirdPairTrivial
 public import CoreLean.WilsonLoop.Core.ThirdPairUnitGain
+public import CoreLean.WilsonLoop.Core.ThroughConditions
+public import CoreLean.WilsonLoop.Core.ThroughConditionsSmall
 public import CoreLean.WilsonLoop.Core.TopAnalyticVertices
 public import CoreLean.WilsonLoop.Core.TopAverageLog
 public import CoreLean.WilsonLoop.Core.TopCoarseBounds

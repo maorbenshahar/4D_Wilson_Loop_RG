@@ -17,6 +17,7 @@ public import CoreLean.WilsonLoop.Core.RealThirdFieldOfBase
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseBounds
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseCentres
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseSites
+public import CoreLean.WilsonLoop.Core.ThroughConditionsSmall
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 
@@ -529,6 +530,16 @@ theorem chainAttachments : True := by
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_lastTestBackground
   have _ := @Label.AreSmallOld.isLastTestBackground_glue
   have _ := @Label.AreSmallOld.isLastTestBackground_at_centre
+  -- lem:chain-conditions: eq:move-smallness, eq:move-inside and eq:last-test-room at small
+  -- couplings, for the exponents of eq:chain-exponents; the number ν₁ of eq:excess-room is as it
+  -- asks.
+  have _ := @AdmissibleConstants.eventually_chainConditions
+  have _ := @AdmissibleConstants.ChainExponents.of_eq
+  have _ := @EvaluationRadii.excessRoom_pos
+  have _ := @EvaluationRadii.excessRoom_le_one
+  -- lem:through-conditions: the constants eq:through-constants of the bases of a formation satisfy
+  -- the hypothesis of lem:chain-conditions at every level, and eq:through-relative.
+  have _ := @AdmissibleConstants.eventually_throughConditions
   trivial
 
 end CoreLean.WilsonLoop
