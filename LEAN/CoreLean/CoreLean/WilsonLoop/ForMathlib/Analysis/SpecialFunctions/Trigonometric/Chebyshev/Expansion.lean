@@ -1,10 +1,9 @@
 module
 
-public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.Bounds
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.CircleAverage
 public import Mathlib.Analysis.Calculus.Deriv.Polynomial
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 public import Mathlib.Analysis.Complex.Liouville
-public import Mathlib.Analysis.Complex.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.RootsExtrema
 public import Mathlib.Topology.Algebra.Polynomial
@@ -22,20 +21,27 @@ the norm over a disc which contains the ellipse `{(z + z⁻¹) / 2 : |z| = ρ}`.
 ## Main definitions
 
 * `Polynomial.Chebyshev.expansionCoeff g m`: the coefficient `a_m(g)`, `m ∈ ℤ`.
+* `Polynomial.Chebyshev.derivSum k q`: the majorant `∑_{m ∈ ℤ} |m|^{2k} q^{|m|}` of the series of
+  the `k`-th derivative.
+* `Polynomial.Chebyshev.derivConst k`: the constant `C_k = 2^k ∑_{m ∈ ℤ} |m|^{2k} 2^{-|m|/2}`.
 
 ## Main statements
 
 * `apply_expansionCoeff_le`, `norm_expansionCoeff_le`: the two bounds of a coefficient.
 * `abs_iterate_derivative_T_real_le_pow`: `|T_m^{(k)}(x)| ≤ |m|^{2k}` on `[-1, 1]`.
 * `hasSum_expansionCoeff`: the expansion and its derivatives.
-* `Seminorm.circleAverage_le`, `Real.circleAverage_zpow_smul` and
-  `Real.circleAverage_eq_of_differentiableOn_annulus`: means over circles.
 
 ## Implementation notes
 
 The sum over `ℤ` treats all degrees alike, since `T_{-m} = T_m` and `a_{-m} = a_m`.  The coefficient
 of degree `m ≥ 1` in the sum over `ℕ` is `2 a_m`, whence the factors `2` and `2^{1-m}` of the
 source, for `ρ = 2`.
+
+In Mathlib the file would stand beside
+`Mathlib/Analysis/SpecialFunctions/Trigonometric/Chebyshev/RootsExtrema.lean`.  Of the general
+lemmas, `Polynomial.iteratedDeriv_eval_smul` would go to
+`Mathlib/Analysis/Calculus/Deriv/Polynomial.lean` and `Int.summable_abs_pow_mul_pow_natAbs` to
+`Mathlib/Analysis/SpecificLimits/Normed.lean`.
 
 ## References
 
@@ -46,64 +52,32 @@ Supplement, "Choice of radii": the expansion of `f ((r/2) x)` on `[-1, 1]`.
 
 open Complex Metric Set Filter
 
-open scoped Real Topology
+open scoped Polynomial Topology
 
-/-! ### Circle averages -/
+/-! ### General lemmas -/
 
-section CircleAverage
+/-- On the unit circle `(z + z⁻¹) / 2` is the real part. -/
+theorem Complex.add_inv_div_two_eq_re {z : ℂ} (hz : ‖z‖ = 1) : (z + z⁻¹) / 2 = (z.re : ℂ) := by
+  rw [inv_eq_conj hz, re_eq_add_conj]
 
-variable {E : Type*} [NormedAddCommGroup E]
+/-- The derivatives of a polynomial with a vector coefficient. -/
+theorem Polynomial.iteratedDeriv_eval_smul {𝕜 E : Type*} [NontriviallyNormedField 𝕜]
+    [NormedAddCommGroup E] [NormedSpace 𝕜 E] (p : 𝕜[X]) (w : E) (k : ℕ) :
+    iteratedDeriv k (fun z ↦ p.eval z • w) = fun z ↦ (derivative^[k] p).eval z • w := by
+  induction k generalizing p with
+  | zero => simp
+  | succ k ih =>
+    rw [iteratedDeriv_succ', Function.iterate_succ_apply, ← ih]
+    congr 1
+    ext z
+    exact ((Polynomial.hasDerivAt p z).smul_const w).deriv
 
-/-- **A continuous seminorm of a circle average** is at most the bound of the seminorm on the
-circle. -/
-theorem Seminorm.circleAverage_le [NormedSpace ℝ E] [CompleteSpace E] {p : Seminorm ℝ E}
-    (hp : Continuous p) {f : ℂ → E} {c : ℂ} {R C : ℝ} (h : ∀ z ∈ sphere c |R|, p (f z) ≤ C) :
-    p (Real.circleAverage f c R) ≤ C := by
-  have hπ := Real.two_pi_pos
-  have hle : p (∫ θ in 0..2 * π, f (circleMap c R θ)) ≤ C * (2 * π) := by
-    rw [intervalIntegral.integral_of_le hπ.le]
-    refine (p.apply_integral_le hp _).trans ((le_abs_self _).trans ?_)
-    have := MeasureTheory.norm_setIntegral_le_of_norm_le_const
-      (μ := MeasureTheory.volume) (s := Ioc 0 (2 * π)) (f := fun θ ↦ p (f (circleMap c R θ)))
-      (C := C) measure_Ioc_lt_top fun θ _ ↦ by
-        rw [Real.norm_of_nonneg (apply_nonneg p _)]
-        exact h _ (circleMap_mem_sphere' c R θ)
-    simpa [Real.pi_pos.le] using this
-  rw [Real.circleAverage_def, map_smul_eq_mul, Real.norm_of_nonneg (by positivity),
-    inv_mul_le_iff₀ hπ]
-  linarith
-
-/-- The mean of `z ^ n` over the unit circle is zero for `n ≠ 0`. -/
-theorem Real.circleAverage_zpow_smul [NormedSpace ℂ E] [CompleteSpace E] (n : ℤ) (w : E) :
-    Real.circleAverage (fun z ↦ z ^ n • w) 0 1 = if n = 0 then w else 0 := by
-  split_ifs with hn
-  · simp [hn, Real.circleAverage_const]
-  · have h : (∮ z in C(0, 1), z ^ (n - 1)) = 0 := by
-      simpa using circleIntegral.integral_sub_zpow_of_ne (n := n - 1) (by omega) 0 0 1
-    have h' : (∮ z in C(0, 1), (z - 0)⁻¹ • z ^ n • w) = ∮ z in C(0, 1), z ^ (n - 1) • w :=
-      circleIntegral.integral_congr zero_le_one fun z hz ↦ by
-        have hz0 : z ≠ 0 := by
-          rintro rfl
-          simp at hz
-        simp only [sub_zero, smul_smul, zpow_sub_one₀ hz0, mul_comm]
-    rw [Real.circleAverage_eq_circleIntegral one_ne_zero, h', circleIntegral.integral_smul_const, h,
-      zero_smul, smul_zero]
-
-/-- **Moving the circle**: the mean of a function which is holomorphic near a closed annulus is the
-same over its two boundary circles. -/
-theorem Real.circleAverage_eq_of_differentiableOn_annulus [NormedSpace ℂ E] {f : ℂ → E} {c : ℂ}
-    {r R : ℝ} (hr : 0 < r) (hrR : r ≤ R)
-    (hf : ∀ z, r ≤ ‖z - c‖ → ‖z - c‖ ≤ R → DifferentiableAt ℂ f z) :
-    Real.circleAverage f c R = Real.circleAverage f c r := by
-  rw [Real.circleAverage_eq_circleIntegral (hr.trans_le hrR).ne',
-    Real.circleAverage_eq_circleIntegral hr.ne',
-    circleIntegral_sub_center_inv_smul_eq_of_differentiable_on_annulus_off_countable hr hrR
-      countable_empty (fun z hz ↦ (hf z (by simpa [dist_eq_norm] using hz.2)
-        (by simpa [dist_eq_norm] using hz.1)).continuousAt.continuousWithinAt)
-      fun z hz ↦ hf z (by simpa [dist_eq_norm] using (not_le.1 (mt mem_closedBall.2 hz.1.2)).le)
-        (by simpa [dist_eq_norm] using (mem_ball.1 hz.1.1).le)]
-
-end CircleAverage
+/-- The series `∑_{m ∈ ℤ} |m|^k q^{|m|}` converges for `0 ≤ q < 1`. -/
+theorem Int.summable_abs_pow_mul_pow_natAbs (k : ℕ) {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) :
+    Summable fun m : ℤ ↦ |(m : ℝ)| ^ k * q ^ m.natAbs := by
+  have h : Summable fun n : ℕ ↦ (n : ℝ) ^ k * q ^ n :=
+    summable_pow_mul_geometric_of_norm_lt_one k (by rwa [Real.norm_of_nonneg hq0])
+  exact .of_nat_of_neg (by simpa using h) (by simpa using h)
 
 namespace Polynomial.Chebyshev
 
@@ -118,28 +92,10 @@ theorem eval_T_add_inv_div_two (n : ℤ) {z : ℂ} (hz : z ≠ 0) :
 
 /-- The Chebyshev polynomials span all polynomials. -/
 theorem mem_span_range_T (p : ℂ[X]) : p ∈ Submodule.span ℂ (range fun m : ℤ ↦ T ℂ m) := by
-  have hX : ∀ q ∈ Submodule.span ℂ (range fun m : ℤ ↦ T ℂ m),
-      q * X ∈ Submodule.span ℂ (range fun m : ℤ ↦ T ℂ m) := by
-    intro q hq
-    induction hq using Submodule.span_induction with
-    | mem q hq =>
-      obtain ⟨m, rfl⟩ := hq
-      have h : T ℂ m * X = (2⁻¹ : ℂ) • (T ℂ (m + 1) + T ℂ (m - 1)) := by
-        rw [T_add_one, sub_add_cancel, mul_assoc, ← Nat.cast_ofNat (R := ℂ[X]),
-          ← nsmul_eq_mul, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul, Nat.cast_ofNat,
-          inv_mul_cancel₀ two_ne_zero, one_smul, mul_comm]
-      simp only [h]
-      exact Submodule.smul_mem _ _ (add_mem (Submodule.subset_span ⟨_, rfl⟩)
-        (Submodule.subset_span ⟨_, rfl⟩))
-    | zero => simp
-    | add p q _ _ hp hq => simpa [add_mul] using add_mem hp hq
-    | smul a p _ hp => simpa using Submodule.smul_mem _ a hp
-  have h1 : (1 : ℂ[X]) ∈ Submodule.span ℂ (range fun m : ℤ ↦ T ℂ m) :=
-    Submodule.subset_span ⟨0, T_zero ℂ⟩
-  induction p using Polynomial.induction_on with
-  | C a => simpa [smul_eq_C_mul] using Submodule.smul_mem _ a h1
-  | add p q hp hq => exact add_mem hp hq
-  | monomial n a h => simpa [pow_succ, mul_assoc] using hX _ h
+  refine Submodule.span_mono ?_ ((chebyshevTSequence ℂ).span
+    (fun i ↦ by simp [chebyshevTSequence, leadingCoeff_T]) ▸ Submodule.mem_top)
+  rintro _ ⟨n, rfl⟩
+  exact ⟨n, rfl⟩
 
 /-- **The derivatives of the Chebyshev polynomials on `[-1, 1]`**: `|T_m^{(k)}(x)| ≤ |m|^{2k}`. -/
 theorem abs_iterate_derivative_T_real_le_pow (m : ℤ) (k : ℕ) {x : ℝ} (hx : |x| ≤ 1) :
@@ -160,6 +116,7 @@ theorem abs_iterate_derivative_T_real_le_pow (m : ℤ) (k : ℕ) {x : ℝ} (hx :
       _ ≤ m ^ 2 * |(m : ℝ)| ^ (2 * k) := by gcongr
       _ = |(m : ℝ)| ^ (2 * (k + 1)) := by rw [← sq_abs]; ring
 
+/-- `|T_m^{(k)}(x)| ≤ |m|^{2k}` for `x ∈ [-1, 1]`, for the complex polynomial. -/
 theorem norm_iterate_derivative_T_complex_le_pow (m : ℤ) (k : ℕ) {x : ℝ} (hx : |x| ≤ 1) :
     ‖(derivative^[k] (T ℂ m)).eval (x : ℂ)‖ ≤ |(m : ℝ)| ^ (2 * k) := by
   rw [← map_T ofRealHom, iterate_derivative_map, ← ofRealHom_eq_coe, eval_map_apply,
@@ -179,13 +136,11 @@ noncomputable def expansionCoeff (g : ℂ → E) (m : ℤ) : E :=
 
 variable {g g₁ g₂ : ℂ → E}
 
+/-- The coefficients of `m` and `-m` agree. -/
+@[simp]
 theorem expansionCoeff_neg (g : ℂ → E) (m : ℤ) : expansionCoeff g (-m) = expansionCoeff g m := by
   rw [expansionCoeff, expansionCoeff, ← Real.circleAverage_zero_one_congr_inv]
   simp [add_comm]
-
-/-- On the unit circle `(z + z⁻¹) / 2` is the real part. -/
-theorem add_inv_div_two_eq_re {z : ℂ} (hz : ‖z‖ = 1) : (z + z⁻¹) / 2 = (z.re : ℂ) := by
-  rw [inv_eq_conj hz, re_eq_add_conj]
 
 /-- The ellipse of parameter `ρ > 1` has its larger half axis longer than one. -/
 theorem one_lt_add_inv_div_two {ρ : ℝ} (hρ : 1 < ρ) : 1 < (ρ + ρ⁻¹) / 2 := by
@@ -261,6 +216,7 @@ theorem circleIntegrable_expansionCoeff (hg : ContinuousOn g (closedBall 0 1)) (
     have hw := mem_sphere_zero_iff_norm.1 hw
     simpa using norm_add_inv_div_two_le hw.ge hw.le
 
+/-- The coefficients are additive on functions which are continuous on the unit disc. -/
 theorem expansionCoeff_add (h₁ : ContinuousOn g₁ (closedBall 0 1))
     (h₂ : ContinuousOn g₂ (closedBall 0 1)) (m : ℤ) :
     expansionCoeff (g₁ + g₂) m = expansionCoeff g₁ m + expansionCoeff g₂ m := by
@@ -268,6 +224,8 @@ theorem expansionCoeff_add (h₁ : ContinuousOn g₁ (closedBall 0 1))
   exact Real.circleAverage_fun_add (circleIntegrable_expansionCoeff h₁ m)
     (circleIntegrable_expansionCoeff h₂ m)
 
+/-- The coefficients are homogeneous. -/
+@[simp]
 theorem expansionCoeff_smul (c : ℂ) (g : ℂ → E) (m : ℤ) :
     expansionCoeff (c • g) m = c • expansionCoeff g m := by
   simp only [expansionCoeff, Pi.smul_apply, smul_comm _ c]
@@ -293,16 +251,6 @@ theorem expansionCoeff_eval_T [CompleteSpace E] (n m : ℤ) (w : E) :
   simp only [sub_eq_zero, eq_comm]
 
 /-! ### The expansion -/
-
-theorem iteratedDeriv_eval_smul (p : ℂ[X]) (w : E) (k : ℕ) :
-    iteratedDeriv k (fun z ↦ p.eval z • w) = fun z ↦ (derivative^[k] p).eval z • w := by
-  induction k generalizing p with
-  | zero => simp
-  | succ k ih =>
-    rw [iteratedDeriv_succ', Function.iterate_succ_apply, ← ih]
-    congr 1
-    ext z
-    exact ((Polynomial.hasDerivAt p z).smul_const w).deriv
 
 /-- The expansion of a polynomial. -/
 theorem hasSum_expansionCoeff_eval [CompleteSpace E] (p : ℂ[X]) (w : E) (k : ℕ) (x : ℂ) :
@@ -338,12 +286,35 @@ theorem hasSum_expansionCoeff_eval [CompleteSpace E] (p : ℂ[X]) (w : E) (k : �
     refine (hp.const_smul a).congr_fun fun m ↦ ?_
     rw [h, smul_comm]
 
-/-- The series `∑_{m ∈ ℤ} |m|^k q^{|m|}`. -/
-theorem summable_abs_pow_mul_pow_natAbs (k : ℕ) {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) :
-    Summable fun m : ℤ ↦ |(m : ℝ)| ^ k * q ^ m.natAbs := by
-  have h : Summable fun n : ℕ ↦ (n : ℝ) ^ k * q ^ n :=
-    summable_pow_mul_geometric_of_norm_lt_one k (by rwa [Real.norm_of_nonneg hq0])
-  exact .of_nat_of_neg (by simpa using h) (by simpa using h)
+/-- **The majorant of the `k`-th derivative of the expansion**, `∑_{m ∈ ℤ} |m|^{2k} q^{|m|}`: the
+bound `|m|^{2k}` of `T_m^{(k)}` on `[-1, 1]` against the decay `q^{|m|}` of the coefficients. -/
+noncomputable def derivSum (k : ℕ) (q : ℝ) : ℝ :=
+  ∑' m : ℤ, |(m : ℝ)| ^ (2 * k) * q ^ m.natAbs
+
+/-- The series of `derivSum` converges for `0 ≤ q < 1`. -/
+theorem summable_derivSum (k : ℕ) {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) :
+    Summable fun m : ℤ ↦ |(m : ℝ)| ^ (2 * k) * q ^ m.natAbs :=
+  Int.summable_abs_pow_mul_pow_natAbs (2 * k) hq0 hq1
+
+/-- The majorant is nonnegative. -/
+theorem derivSum_nonneg (k : ℕ) {q : ℝ} (hq : 0 ≤ q) : 0 ≤ derivSum k q :=
+  tsum_nonneg fun _ ↦ by positivity
+
+/-- The majorant is monotone in the rate `q ∈ [0, 1)`. -/
+theorem derivSum_mono (k : ℕ) {q q' : ℝ} (hq : 0 ≤ q) (hqq' : q ≤ q') (hq' : q' < 1) :
+    derivSum k q ≤ derivSum k q' :=
+  (summable_derivSum k hq (hqq'.trans_lt hq')).tsum_le_tsum (fun _ ↦ by gcongr)
+    (summable_derivSum k (hq.trans hqq') hq')
+
+/-- **The constant `C_k = 2^k ∑_{m ∈ ℤ} |m|^{2k} 2^{-|m|/2}`** of the `k`-th derivative (Supplement,
+"Choice of radii"): the factor `2^k` comes from the half ball, and the rate `2^{-1/2}` bounds
+`2^{-(1-θ)}` for `θ ≤ 1 / 2`. -/
+noncomputable def derivConst (k : ℕ) : ℝ :=
+  2 ^ k * derivSum k (2 ^ (-(1 / 2) : ℝ))
+
+/-- The constant is nonnegative. -/
+theorem derivConst_nonneg (k : ℕ) : 0 ≤ derivConst k :=
+  mul_nonneg (by positivity) (derivSum_nonneg k (by positivity))
 
 /-- The bound of a term of the expansion, differentiated `k` times:
 `‖T_m^{(k)}(x) a_m(g)‖ ≤ |m|^{2k} ρ^{-|m|} C`. -/
@@ -356,28 +327,25 @@ theorem norm_iterate_derivative_smul_expansionCoeff_le [CompleteSpace E] {ρ s C
   exact mul_le_mul (norm_iterate_derivative_T_complex_le_pow m k hx)
     (norm_expansionCoeff_le hρ hs hg hC m) (norm_nonneg _) (by positivity)
 
-/-- Between `[-1, 1]` and the disc of radius `s > 1` there is an ellipse with a disc about it, on
-which a holomorphic function is bounded. -/
+/-- Between `[-1, 1]` and the disc of radius `s > 1` there is an ellipse with a disc about it. -/
 private theorem exists_ellipse {s : ℝ} (hs : 1 < s) :
-    ∃ ρ σ : ℝ, 1 < ρ ∧ 1 < σ ∧ σ < s ∧ (ρ + ρ⁻¹) / 2 < σ ∧
-      ∀ {h : ℂ → E}, DifferentiableOn ℂ h (ball 0 s) → ∃ C, ∀ z ∈ ball (0 : ℂ) σ, ‖h z‖ ≤ C := by
+    ∃ ρ σ : ℝ, 1 < ρ ∧ 1 < σ ∧ σ < s ∧ (ρ + ρ⁻¹) / 2 < σ := by
   obtain ⟨ρ, hρ1, hρs⟩ := exists_between hs
   obtain ⟨σ, hρσ, hσs⟩ := exists_between hρs
-  refine ⟨ρ, σ, hρ1, hρ1.trans hρσ, hσs, by linarith [inv_le_one_of_one_le₀ hρ1.le], fun hh ↦ ?_⟩
-  exact ((isCompact_closedBall (0 : ℂ) σ).exists_bound_of_continuousOn
-    (hh.continuousOn.mono (closedBall_subset_ball hσs))).imp
-    fun C h z hz ↦ h z (ball_subset_closedBall hz)
+  exact ⟨ρ, σ, hρ1, hρ1.trans hρσ, hσs, by linarith [inv_le_one_of_one_le₀ hρ1.le]⟩
 
 /-- The expansion of a function which is holomorphic near `[-1, 1]`, differentiated `k` times,
 converges absolutely. -/
 theorem summable_expansionCoeff [CompleteSpace E] {s : ℝ} (hs : 1 < s)
     (hg : DifferentiableOn ℂ g (ball 0 s)) (k : ℕ) {x : ℝ} (hx : |x| ≤ 1) :
     Summable fun m : ℤ ↦ (derivative^[k] (T ℂ m)).eval (x : ℂ) • expansionCoeff g m := by
-  obtain ⟨ρ, σ, hρ1, -, hσs, hρσ, hbdd⟩ := exists_ellipse (E := E) hs
-  obtain ⟨C, hC⟩ := hbdd hg
-  exact .of_norm_bounded ((summable_abs_pow_mul_pow_natAbs (2 * k) (by positivity)
+  obtain ⟨ρ, σ, hρ1, -, hσs, hρσ⟩ := exists_ellipse hs
+  obtain ⟨C, hC⟩ := (isCompact_closedBall (0 : ℂ) σ).exists_bound_of_continuousOn
+    (hg.continuousOn.mono (closedBall_subset_ball hσs))
+  exact .of_norm_bounded ((summable_derivSum k (by positivity)
     (inv_lt_one_of_one_lt₀ hρ1)).mul_right C) (norm_iterate_derivative_smul_expansionCoeff_le
-      hρ1.le hρσ (hg.mono (ball_subset_ball hσs.le)) hC k hx)
+      hρ1.le hρσ (hg.mono (ball_subset_ball hσs.le))
+      (fun z hz ↦ hC z (ball_subset_closedBall hz)) k hx)
 
 /-- The defect of the expansion; it is zero by `hasSum_expansionCoeff`. -/
 private noncomputable def expansionDefect (k : ℕ) (x : ℝ) (g : ℂ → E) : E :=
@@ -427,17 +395,16 @@ bound of the coefficients. -/
 private theorem norm_expansionDefect_le [CompleteSpace E] {ρ σ C : ℝ} (hρ : 1 < ρ) (hσ : 1 < σ)
     (hρσ : (ρ + ρ⁻¹) / 2 < σ) (hg : DifferentiableOn ℂ g (ball 0 σ))
     (hC : ∀ z ∈ ball 0 σ, ‖g z‖ ≤ C) (k : ℕ) {x : ℝ} (hx : |x| ≤ 1) :
-    ‖expansionDefect k x g‖ ≤ (k.factorial / ((σ - 1) / 2) ^ k +
-      ∑' m : ℤ, |(m : ℝ)| ^ (2 * k) * ρ⁻¹ ^ m.natAbs) * C := by
+    ‖expansionDefect k x g‖ ≤ (k.factorial / ((σ - 1) / 2) ^ k + derivSum k ρ⁻¹) * C := by
   have hsub : closedBall (x : ℂ) ((σ - 1) / 2) ⊆ ball 0 σ := closedBall_subset_ball' (by
     rw [dist_zero_right, norm_real, Real.norm_eq_abs]
     linarith)
   have h1 := Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le k (by linarith)
     (hg.diffContOnCl_ball hsub) fun z hz ↦ hC z (hsub (sphere_subset_closedBall hz))
-  have h2 := tsum_of_norm_bounded ((summable_abs_pow_mul_pow_natAbs (2 * k) (by positivity)
+  have h2 := tsum_of_norm_bounded ((summable_derivSum k (by positivity)
     (inv_lt_one_of_one_lt₀ hρ)).mul_right C).hasSum
     (norm_iterate_derivative_smul_expansionCoeff_le hρ.le hρσ hg hC k hx)
-  rw [tsum_mul_right] at h2
+  rw [tsum_mul_right, ← derivSum] at h2
   refine (norm_sub_le _ _).trans ((add_le_add h1 h2).trans_eq ?_)
   ring
 
@@ -451,7 +418,7 @@ theorem hasSum_expansionCoeff [CompleteSpace E] {s : ℝ} (hs : 1 < s)
       (iteratedDeriv k g x) := by
   suffices h : expansionDefect k x g = 0 from
     (sub_eq_zero.1 h) ▸ (summable_expansionCoeff hs hg k hx).hasSum
-  obtain ⟨ρ, σ, hρ1, hσ1, hσs, hρσ, -⟩ := exists_ellipse (E := E) hs
+  obtain ⟨ρ, σ, hρ1, hσ1, hσs, hρσ⟩ := exists_ellipse hs
   lift σ to NNReal using by linarith
   obtain ⟨p, hp⟩ : ∃ p : FormalMultilinearSeries ℂ ℂ E, TendstoUniformlyOn
       (fun n z ↦ p.partialSum n z) g atTop (ball 0 σ) := by
@@ -460,9 +427,9 @@ theorem hasSum_expansionCoeff [CompleteSpace E] {s : ℝ} (hs : 1 < s)
     have h := ((hg.mono (closedBall_subset_ball h2)).hasFPowerSeriesOnBall
       (σ.2.trans_lt h1)).tendstoUniformlyOn (r' := σ) (by exact_mod_cast h1)
     exact ⟨_, by simpa using h⟩
-  set K := k.factorial / (((σ : ℝ) - 1) / 2) ^ k + ∑' m : ℤ, |(m : ℝ)| ^ (2 * k) * ρ⁻¹ ^ m.natAbs
+  set K := k.factorial / (((σ : ℝ) - 1) / 2) ^ k + derivSum k ρ⁻¹
   have hK : 0 ≤ K := add_nonneg (div_nonneg (by positivity) (pow_nonneg (by linarith) _))
-    (tsum_nonneg fun m ↦ by positivity)
+    (derivSum_nonneg k (by positivity))
   refine norm_le_zero_iff.1 (le_of_forall_pos_le_add fun ε hε ↦ ?_)
   obtain ⟨n, hn⟩ := (Metric.tendstoUniformlyOn_iff.1 hp (ε / (K + 1)) (by positivity)).exists
   obtain ⟨hpd, hp0⟩ := expansionDefect_partialSum k hx p n
