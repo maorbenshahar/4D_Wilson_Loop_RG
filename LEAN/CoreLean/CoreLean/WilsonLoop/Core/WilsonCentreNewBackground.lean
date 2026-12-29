@@ -22,7 +22,8 @@ the second to the first.  `Core/WilsonTailCentreExists.lean` has the existence o
 * `Label.RChoice.IsChainRegularTerm.isRealFields_newBackgroundFields`: the fields of a term satisfy
   the hypotheses of `lem:label-data-real` at the new background.
 * `Label.RChoice.IsChainRegularTerm.exists_isRegularData_thirdLink`: the regular data of the third
-  link at the centre of `prop:chain-real` are regular with the number `ε_⋆` of the chain.
+  link at the centre of `prop:chain-real` are regular with the number `ε_⋆` of the chain, for the
+  body of a component, and `exists_isRegularData_thirdLink_of_isChainDomains` for all domains.
 * `Label.RChoice.ChainHyp.plaqSmallOn_averages`,
   `Label.RChoice.IsChainRegularTerm.exists_averages_eq_field`: the averages of the new background
   in a treated component.
@@ -73,6 +74,39 @@ variable {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallO
   {z z' : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G} {Zr : MinimiserCentre G C.toScales}
   {Z : ℓ.ChainCentre G}
 
+/-- **The hypotheses of `prop:first-configuration` on the reference field for other centres of the
+boxes** (Core, `def:box-pair`), on any domain: in every component `X` in the domain the two centres
+of the box have the same outer field, which is the field of the averages of the base. -/
+theorem IsFirstCentre.of_forall_areBoxCentres {t : ℝ} {Y : Finset (C.pi n ℓ.ord_le).Idx}
+    (H : h𝒳.IsFirstCentre hL 𝔫 R s ν Y z Zr Z t)
+    (hz : ∀ X ∈ 𝒳, X ⊆ Y → ℓ.AreBoxCentres P X 𝔫 (R X) s (z X) (z' X))
+    (hV : ∀ X ∈ 𝒳, X ⊆ Y → ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X),
+        Data.averages 𝔫.cubeTest.hr Z.base n b.1 b.2 = (z X).outer b.1 b.2) :
+    h𝒳.IsFirstCentre hL 𝔫 R s ν Y z' Zr Z t :=
+  { H with
+    boxField_eq := fun X hX hXY b hb ↦ by
+      rw [H.boxField_eq X hX hXY b hb, ← Data.averages_apply_of_le _ _ ℓ.ord_le]
+      have hV' (b) (hb) := congrArg ((↑) : G.carrier → GLN) (hV X hX hXY b hb)
+      exact ((hz X hX hXY).boxPairBackgroundAt_eq (h𝒳 X hX) hV' hV' hb).symm }
+
+/-- **The hypotheses of `prop:second-configuration` on the reference field for other centres of the
+boxes** (Core, `def:box-pair`), on any domain: in every component `X` in the domain the two centres
+of the box have the same outer field, which is the field of the averages of the base. -/
+theorem IsSecondCentre.of_forall_areBoxCentres {t tΛ : ℝ} {Y : Finset (C.pi n ℓ.ord_le).Idx}
+    (H : h𝒳.IsSecondCentre hL 𝔫 R s ν Y z Zr Z t tΛ)
+    (hz : ∀ X ∈ 𝒳, X ⊆ Y → ℓ.AreBoxCentres P X 𝔫 (R X) s (z X) (z' X))
+    (hV : ∀ X ∈ 𝒳, X ⊆ Y → ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X),
+        Data.averages 𝔫.cubeTest.hr Z.base n b.1 b.2 = (z X).outer b.1 b.2) :
+    h𝒳.IsSecondCentre hL 𝔫 R s ν Y z' Zr Z t tΛ :=
+  { H with
+    cutReference_eq := fun X hX hXY b hb ↦ by
+      rw [H.cutReference_eq X hX hXY b hb, ← Data.averages_apply_of_le _ _ ℓ.ord_le]
+      have hV' (b) (hb) := congrArg ((↑) : G.carrier → GLN) (hV X hX hXY b hb)
+      exact ((hz X hX hXY).boxPairReferenceAt_eq (h𝒳 X hX) hV' hV' le_rfl hb
+        fun h ↦ absurd h (lt_irrefl n)).symm }
+
 /-- **The hypotheses of `prop:first-configuration` on the reference field for another centre of the
 box** of `X` with the same outer field (Core), on the domains of the body. -/
 theorem IsFirstCentre.of_areBoxCentres {t : ℝ} {k : ℕ}
@@ -82,13 +116,9 @@ theorem IsFirstCentre.of_areBoxCentres {t : ℝ} {k : ℕ}
       (ℓ.treatedBox P.toOperationParams X),
         Data.averages 𝔫.cubeTest.hr Z.base n b.1 b.2 = (z X).outer b.1 b.2) :
     h𝒳.IsFirstCentre hL 𝔫 R s ν (ℓ.bodyCubes X k) z' Zr Z t :=
-  { H with
-    boxField_eq := fun X' hX' hXk b hb ↦ by
-      rw [H.boxField_eq X' hX' hXk b hb]
-      obtain rfl := h𝒳.eq_of_subset_bodyCubes hX hk hX' hXk
-      rw [← Data.averages_apply_of_le _ _ ℓ.ord_le]
-      have hV' (b) (hb) := congrArg ((↑) : G.carrier → GLN) (hV b hb)
-      exact (hz.boxPairBackgroundAt_eq (h𝒳 X' hX') hV' hV' hb).symm }
+  H.of_forall_areBoxCentres
+    (fun X' hX' h ↦ by obtain rfl := h𝒳.eq_of_subset_bodyCubes hX hk hX' h; exact hz)
+    (fun X' hX' h ↦ by obtain rfl := h𝒳.eq_of_subset_bodyCubes hX hk hX' h; exact hV)
 
 /-- **The hypotheses of `prop:second-configuration` on the reference field for another centre of the
 box** of `X` with the same outer field (Core), on the domains of the body. -/
@@ -99,14 +129,9 @@ theorem IsSecondCentre.of_areBoxCentres {t tΛ : ℝ} {k : ℕ}
       (ℓ.treatedBox P.toOperationParams X),
         Data.averages 𝔫.cubeTest.hr Z.base n b.1 b.2 = (z X).outer b.1 b.2) :
     h𝒳.IsSecondCentre hL 𝔫 R s ν (ℓ.bodyCubes X k) z' Zr Z t tΛ :=
-  { H with
-    cutReference_eq := fun X' hX' hXk b hb ↦ by
-      rw [H.cutReference_eq X' hX' hXk b hb]
-      obtain rfl := h𝒳.eq_of_subset_bodyCubes hX hk hX' hXk
-      rw [← Data.averages_apply_of_le _ _ ℓ.ord_le]
-      have hV' (b) (hb) := congrArg ((↑) : G.carrier → GLN) (hV b hb)
-      exact (hz.boxPairReferenceAt_eq (h𝒳 X' hX') hV' hV' le_rfl hb
-        fun h ↦ absurd h (lt_irrefl n)).symm }
+  H.of_forall_areBoxCentres
+    (fun X' hX' h ↦ by obtain rfl := h𝒳.eq_of_subset_bodyCubes hX hk hX' h; exact hz)
+    (fun X' hX' h ↦ by obtain rfl := h𝒳.eq_of_subset_bodyCubes hX hk hX' h; exact hV)
 
 end AreSmallOld
 
@@ -122,6 +147,44 @@ theorem IsNewBackgroundBodyCentre.chainAt_newBackgroundFields {s : ℝ} {Kd : Ba
     (hchain : 𝒵'.chain = 𝒵.chain) {f : ComponentFields C n P.toOperationParams G}
     (hf : f.old = V₀) : 𝒵'.chainAt f = 𝒵.chain := by
   rw [BodyCentre.chainAt, hchain, hf, ← H.chain.oldField_eq]
+
+/-- **Two centres of the data of the label in `X` have the same data and coordinates** (Core,
+`def:label-data`, `lem:label-data-background`): a centre of the recursion at the averages of `U`
+with the box `z X` (`IsLabelDataCentre`), and that of `lem:label-data-complex` at `M^n(U)`
+(`IsLabelCentreAt`), at the fields of the new background, if the two centres of the box have the
+same outer field, which is the field of the averages of `U`. -/
+theorem _root_.CoreLean.WilsonLoop.Label.IsSmallOld.IsLabelDataCentre.data_eq_and_coord_eq
+    {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers} {c₉ B₈ ε : ℝ}
+    {V₀ : Data G C.toScales} {U : GField G C.size} (hX : X ∈ ρ.treated)
+    {Z : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG}
+    (hZ : (hρ X hX).IsLabelDataCentre hL 𝔫 V₀ V₀ (C.complexAverages U.toConfig n)
+      (ℓ.boxPairReferenceAt P X 𝔫 (R X) (c₉ * (C.M : ℝ)⁻¹ ^ 10) (z X)
+        (C.complexAverages U.toConfig n)) Z)
+    {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
+    {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
+    (hf : f X = (hρ X hX).newBackgroundFields hL 𝔫 (R X) (c₉ * (C.M : ℝ)⁻¹ ^ 10) (z X) V₀ U)
+    (H : hρ.IsLabelCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε (Data.averages 𝔫.cubeTest.hr U n))
+    (hz : ℓ.AreBoxCentres P X 𝔫 (R X) (c₉ * (C.M : ℝ)⁻¹ ^ 10) (z X) (𝒵.box X))
+    (hV : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X),
+        Data.averages 𝔫.cubeTest.hr U n b.1 b.2 = (z X).outer b.1 b.2)
+    (hVn : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X),
+        C.complexAverages U.toConfig n b.1 b.2 = (z X).outer.toConfig b.1 b.2) :
+    Z.data = (𝒵.label X).data ∧ Z.coord = (𝒵.label X).coord := by
+  constructor
+  · refine Data.toComplex_injective ?_
+    rw [hZ.data_eq, H.data_eq, Label.IsSmallOld.lastStageDataAt_eq, hf]
+    refine (hρ X hX).lastStageData_congr hL 𝔫 (fun b hb ↦ (hVn b hb).trans
+      (congrArg ((↑) : G.carrier → GLN) (hV b hb)).symm) (fun i hi b hb ↦ ?_)
+      (fun _ _ _ _ ↦ rfl) fun _ _ _ _ _ ↦ rfl
+    rw [← H.box_eq]
+    exact (hz.boxPairReferenceAt_eq_of_mem (hρ X hX) hVn
+      (fun b hb ↦ congrArg ((↑) : G.carrier → GLN) (hV b hb)) hL (.inr hb)).symm
+  · have h := H.coord_eq
+    rw [hf, IsSmallOld.starForms_newBackgroundFields, ← hZ.coord_eq] at h
+    funext m hm
+    exact (lieForm_injective _ _ (congrFun₂ h m hm)).symm
 
 /-- **The centres of `lem:wilson-configurations` with the chain of the new background** (Core,
 `lem:component-hypotheses`(ii), `lem:wilson-configurations`, `prop:chain-real`).  Let `𝒵` be a
@@ -157,21 +220,7 @@ theorem IsNewBackgroundBodyCentre.isWilsonPartCentreAt {r : ℝ} {L : ℕ}
     exact mem_singleton_self X
   have hchainAt := H.chainAt_newBackgroundFields hchain (f := f X) (by rw [hf]; rfl)
   have hc := H.chain.isLabelDataCentre X hXc
-  -- the two centres of the label have the same data and coordinates
-  have hdata : (𝒵.label X).data = (𝒵'.label X).data := by
-    refine Data.toComplex_injective ?_
-    rw [hc.data_eq, H'.label.data_eq, Label.IsSmallOld.lastStageDataAt_eq, hf]
-    refine (hρ X hX).lastStageData_congr hL 𝔫 (fun b hb ↦ (hVn b hb).trans
-      (congrArg ((↑) : G.carrier → GLN) (hV b hb)).symm) (fun i hi b hb ↦ ?_)
-      (fun _ _ _ _ ↦ rfl) fun _ _ _ _ _ ↦ rfl
-    rw [← H'.label.box_eq]
-    exact (hz.boxPairReferenceAt_eq_of_mem (hρ X hX) hVn
-      (fun b hb ↦ congrArg ((↑) : G.carrier → GLN) (hV b hb)) hL (.inr hb)).symm
-  have hcoord : (𝒵.label X).coord = (𝒵'.label X).coord := by
-    have h := H'.label.coord_eq
-    rw [hf, IsSmallOld.starForms_newBackgroundFields, ← hc.coord_eq] at h
-    funext m hm
-    exact (lieForm_injective _ _ (congrFun₂ h m hm)).symm
+  obtain ⟨hdata, hcoord⟩ := hc.data_eq_and_coord_eq hX hf H'.label hz hV hVn
   exact { H' with
     chain_base := hchain ▸ H.chain.base_eq
     chain_labelData := by rw [hchain, H.chain.hasLabelData X hXc, hdata, hcoord]
@@ -323,6 +372,88 @@ theorem isRealFields_newBackgroundFields
 end
 
 /-- **The data of the third link at the centre of `prop:chain-real` are regular with `ε`** (Core,
+`def:chain-pair`(v), `prop:chain-real`), the number of the chain, for all domains `Y₁`, `Y₂`, `Y₃`,
+`Y` of `def:chain-pair` with `Y ⊂ W⁺ ∪ 𝒵`: there are `c > 0` and `A ≥ 1`, depending on `G`, `r_G`
+and `L`, such that this holds in the setting of `exists_isChainRealTerm`, at every field `V_n` after
+the operation and every centre of the chain at the new background, whose field of the label is that
+of the term next to `W_h`.  `Y₁` may contain several components, or none. -/
+theorem exists_isRegularData_thirdLink_of_isChainDomains {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
+    ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n}
+      {P : ROperationParams} {𝔫 : StageNumbers C G}, 𝔫.cubeTest.r = r → ∀ {hL : 28 ≤ C.L}
+      {ρ : ℓ.RChoice} {hρ : ρ.TreatsSmallOld P.toOperationParams}
+      {K' : MinimiserConstants G 𝔫.cubeTest.r C.L} {Kd : BackgroundFieldNumbers}
+      {Kc : CriticalExpansionNumbers} {eMc : ℕ} {ε₁ α₀ α₁ a c' : ℝ}
+      {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s B₃ ϑ εp εb α : ℝ}
+      {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G} {Vt : GField G (C.cellNum n)}
+      {V W₀ : Data G C.toScales} {v : Site C.size → G.carrier}
+      {Θ : Finset (C.pi n ℓ.ord_le).Idx → (j : ℕ) → Form1 N (C.cellNum j)},
+      n ≠ 0 → 0 < a → a ≤ ε₁ → K'.B₃ * a ≤ α₀ → 0 ≤ α₁ →
+      IsChainRegularTerm 𝔫 R s hρ hL B₃ ϑ εp εb α a z Vt V K' Kd ε₁ α₀ Θ v W₀ →
+      HasThirdLinkBound hρ 𝔫.toBoundaryParams hL
+        ((ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V).gauge v) W₀ (V.gauge v)
+        α₁ →
+      ∀ {PN : PropagatorNumbers C.L K'.R₂},
+      K'.IsChainNumbers 𝔫.cubeTest.hr 𝔫.cubeTest.hG PN Kd Kc c c' → 15 * N ≤ Kd.Cd' →
+      K'.IsStageSetting 𝔫.cubeTest.hr 𝔫.cubeTest.hG eMc c' 𝔫 P n →
+      Kc.IsSmall C.L (C.L ^ 𝔫.cubeTest.eMc) K'.M₁ α₀ α₁ →
+      ∀ {ε : ℝ}, A * ((K'.B₃ + Kd.B₆ * Kd.Cd * (1 + Kd.B₆) ^ 2) * ε₁ + α₀ +
+        Kc.B₂ * (Kc.Cpf * α₀ + α₁) + (K'.B₃ + 4) * c') ≤ ε → Kd.Cd' * ε ≤ K'.a₁v →
+      ∀ {Vn : GField G (C.cellNum n)}, ρ.IsOperationField (P := P) 𝔫 R s V Vn →
+      P.oldOrder n < n → ∀ {Y₁ Y₂ Y₃ Y : Finset (Site C.size)},
+      ℓ.IsChainDomains 𝔫.toBoundaryParams ρ.treated Y₁ Y₂ Y₃ Y → Y ⊆ ℓ.chainNewSupport ρ.treated →
+      ∀ {F : Data G C.toScales},
+      (∀ X ∈ ℓ.componentsIn ρ.treated Y₁, ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
+        b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) → F i b.1 b.2 = V i b.1 b.2) →
+      ∀ {U : GField G C.size} {ZX : ∀ X, ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG}
+        {Z : ℓ.ChainCentre G},
+      ρ.IsNewBackgroundChainCentre 𝔫 hL hρ Kd ε
+        ((ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V).gauge v) W₀ (V.gauge v)
+        (F.gauge v) (ρ.boxesBackground 𝔫 R s P Vt) Vn U R s z Y₁ Y₂ Y₃ ZX Z →
+      IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁)
+        (Y₁ ∩ ℓ.chainNewSupport ρ.treated)
+        (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams Y₁ Z).data ε := by
+  obtain ⟨c₁, A, _, hc₁, hA, -, Hthird⟩ := ChainHyp.exists_isCentreFor_thirdLink (G := G) hr L
+  obtain ⟨c₂, hc₂, Hlabel⟩ := IsChainRegularTerm.exists_labelDataHyp (G := G) hr L
+  refine ⟨min c₁ c₂, A, lt_min hc₁ hc₂, hA, ?_⟩
+  intro C hCL n ℓ P 𝔫 h𝔫 hL ρ hρ K' Kd Kc eMc ε₁ α₀ α₁ a c' R s B₃ ϑ εp εb α z Vt V W₀ v Θ hn ha haε
+    haα hα₁ H hthird PN hN hCd hO hK ε hAε hε Vn hVn hhn Y₁ Y₂ Y₃ Y hD hYW F
+    hF U ZX Z HZ
+  have Hc := H.chainHyp hK hVn
+  have hmin := hO.minimiserSetting.isMinimalOrbit
+  have hα₀ : 0 < α₀ := (mul_pos K'.B₃_pos ha).trans_le haα
+  -- the hypotheses of the third link in the gauge of the boxes
+  have H₀ := (H.thirdLinkHyp hO.minimiserSetting hn ha.le haε Hc.ε₁_le_a₁v haα).gauge
+    (H.minimiserUniquenessHyp hmin hVn) Hc.ε₁_le_a₁v v hthird
+  have hXc {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ℓ.componentsIn ρ.treated Y₁) :
+      X ∈ ρ.treated := (mem_componentsIn.1 hX).1
+  have hU : SupportField.restrict (ℓ.chainNewSupport ρ.treated) U =
+      ρ.chainNewMember 𝔫.toBoundaryParams hL hρ
+        (ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V) Vn := by
+    rw [← HZ.base_eq]
+    exact HZ.restrict_base.trans H.chainNewMember_gauge
+  refine (Hthird hCL h𝔫 Hc H₀ hα₀ hα₁ hn (hN.of_B₃_mul_a₁v_le
+    (hN.B₃_mul_a₁v_le.trans (min_le_left _ _))) hCd hO hD hYW ?_
+    (hε.trans_eq Hc.isOfMinimiser.a₁v_eq.symm) HZ.toIsNewBackgroundCentre HZ.field₁_eq
+    (R := R) (s := s) (z := z) (Θ := Θ) (ZX := ZX) (fun X hX b hb ↦ ?_) (fun X hX ↦ ?_)
+    (fun X hX ↦ ?_) HZ.hasLabelData).2
+  · refine (mul_le_mul_of_nonneg_left ?_ (by linarith)).trans hAε
+    have h₁ : K'.B₃ * (2 * P.aStar) ≤ K'.B₃ * c' :=
+      mul_le_mul_of_nonneg_left hO.two_mul_aStar_le K'.B₃_nonneg
+    have h₂ := hO.δ'_le (m := 0) hhn
+    rw [add_zero] at h₂
+    linarith
+  · have hb' := hρ.notMem_bondsMeeting_treatedBoxRegion (hXc hX) hb
+    rw [stageData_gauge, Data.gauge_apply_of_notMem_bondsMeeting H.isGaugeOfBoxes.eq_one_of_notMem _
+      hb', Data.gauge_apply_of_notMem_bondsMeeting H.isGaugeOfBoxes.eq_one_of_notMem _ hb']
+    exact (AreSmallOld.chainOldData_of_mem_bondsMeeting hρ (hXc hX) ℓ.ord_le
+      (Scales.bondsWithin_subset_bondsMeeting _ (Scales.mem_outerBonds.1 hb).1)).symm
+  · rw [HZ.oldField_eq, HZ.base_eq]
+    exact (Hlabel hCL h𝔫 H hmin (hN.B₃_mul_a₁v_le.trans (min_le_right _ _)) hK hVn hU
+      (hXc hX)).2 (F := F) (hF X hX)
+  · rw [HZ.oldField_eq, HZ.base_eq]
+    exact HZ.isLabelDataCentre X hX
+
+/-- **The data of the third link at the centre of `prop:chain-real` are regular with `ε`** (Core,
 `def:chain-pair`(v), `prop:chain-real`), the number of the chain: there are `c > 0` and `A ≥ 1`,
 depending on `G`, `r_G` and `L`, such that this holds in the setting of `exists_isChainRealTerm`, at
 every field `V_n` after the operation, every treated component and every centre of the body at the
@@ -358,48 +489,14 @@ theorem exists_isRegularData_thirdLink {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ
         (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport ρ.treated)
         (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)
           𝒵.chain).data ε := by
-  obtain ⟨c₁, A, _, hc₁, hA, -, Hthird⟩ := ChainHyp.exists_isCentreFor_thirdLink (G := G) hr L
-  obtain ⟨c₂, hc₂, Hlabel⟩ := IsChainRegularTerm.exists_labelDataHyp (G := G) hr L
-  refine ⟨min c₁ c₂, A, lt_min hc₁ hc₂, hA, ?_⟩
+  obtain ⟨c, A, hc, hA, H⟩ :=
+    exists_isRegularData_thirdLink_of_isChainDomains (G := G) hr L
+  refine ⟨c, A, hc, hA, ?_⟩
   intro C hCL n ℓ P 𝔫 h𝔫 hL ρ hρ K' Kd Kc eMc ε₁ α₀ α₁ a c' R s B₃ ϑ εp εb α z Vt V W₀ v Θ hn ha haε
-    haα hα₁ H hthird PN hN hCd hO hK ε hAε hε Vn hVn X hX ε' U 𝒵 H𝒵
-  have Hc := H.chainHyp hK hVn
-  have hmin := hO.minimiserSetting.isMinimalOrbit
-  have hα₀ : 0 < α₀ := (mul_pos K'.B₃_pos ha).trans_le haα
-  -- the hypotheses of the third link in the gauge of the boxes
-  have H₀ := (H.thirdLinkHyp hO.minimiserSetting hn ha.le haε Hc.ε₁_le_a₁v haα).gauge
-    (H.minimiserUniquenessHyp hmin hVn) Hc.ε₁_le_a₁v v hthird
-  have hXc {X' : Finset (C.pi n ℓ.ord_le).Idx}
-      (hX' : X' ∈ ℓ.componentsIn ρ.treated (ℓ.bodyDomain X 0)) : X' ∈ ρ.treated :=
-    (mem_componentsIn.1 hX').1
-  have hU : SupportField.restrict (ℓ.chainNewSupport ρ.treated) U =
-      ρ.chainNewMember 𝔫.toBoundaryParams hL hρ
-        (ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V) Vn := by
-    rw [← H𝒵.chain.base_eq]
-    exact H𝒵.chain.restrict_base.trans H.chainNewMember_gauge
-  refine (Hthird hCL h𝔫 Hc H₀ hα₀ hα₁ hn (hN.of_B₃_mul_a₁v_le
-    (hN.B₃_mul_a₁v_le.trans (min_le_left _ _))) hCd hO
+    haα hα₁ hT hthird PN hN hCd hO hK ε hAε hε Vn hVn X hX ε' U 𝒵 H𝒵
+  exact H hCL h𝔫 hn ha haε haα hα₁ hT hthird hN hCd hO hK hAε hε hVn (hρ X hX).oldOrder_lt
     (hρ.isChainDomains_bodyDomain hX 𝔫.toBoundaryParams)
-    (hρ.bodyDomain_subset_chainNewSupport hX le_rfl) ?_
-    (hε.trans_eq Hc.isOfMinimiser.a₁v_eq.symm) H𝒵.chain.toIsNewBackgroundCentre H𝒵.chain.field₁_eq
-    (R := R) (s := s) (z := z) (Θ := Θ) (ZX := 𝒵.label) (fun X' hX' b hb ↦ ?_) (fun X' hX' ↦ ?_)
-    (fun X' hX' ↦ ?_) H𝒵.chain.hasLabelData).2
-  · refine (mul_le_mul_of_nonneg_left ?_ (by linarith)).trans hAε
-    have h₁ : K'.B₃ * (2 * P.aStar) ≤ K'.B₃ * c' :=
-      mul_le_mul_of_nonneg_left hO.two_mul_aStar_le K'.B₃_nonneg
-    have h₂ := hO.δ'_le (m := 0) (hρ X hX).oldOrder_lt
-    rw [add_zero] at h₂
-    linarith
-  · have hb' := hρ.notMem_bondsMeeting_treatedBoxRegion (hXc hX') hb
-    rw [stageData_gauge, Data.gauge_apply_of_notMem_bondsMeeting H.isGaugeOfBoxes.eq_one_of_notMem _
-      hb', Data.gauge_apply_of_notMem_bondsMeeting H.isGaugeOfBoxes.eq_one_of_notMem _ hb']
-    exact (AreSmallOld.chainOldData_of_mem_bondsMeeting hρ (hXc hX') ℓ.ord_le
-      (Scales.bondsWithin_subset_bondsMeeting _ (Scales.mem_outerBonds.1 hb).1)).symm
-  · rw [H𝒵.chain.oldField_eq, H𝒵.chain.base_eq]
-    exact (Hlabel hCL h𝔫 H hmin (hN.B₃_mul_a₁v_le.trans (min_le_right _ _)) hK hVn hU
-      (hXc hX')).2 (F := V) fun _ _ _ _ _ ↦ rfl
-  · rw [H𝒵.chain.oldField_eq, H𝒵.chain.base_eq]
-    exact H𝒵.chain.isLabelDataCentre X' hX'
+    (hρ.bodyDomain_subset_chainNewSupport hX le_rfl) (fun _ _ _ _ _ _ _ ↦ rfl) H𝒵.chain
 
 end IsChainRegularTerm
 

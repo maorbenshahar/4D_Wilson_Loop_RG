@@ -61,6 +61,10 @@ public import CoreLean.WilsonLoop.Core.ChainAnchorBound
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.ChainBoxRegularData
 public import CoreLean.WilsonLoop.Core.ChainCentreArgument
+public import CoreLean.WilsonLoop.Core.ChainCentreDomains
+public import CoreLean.WilsonLoop.Core.ChainCentreDomainsApply
+public import CoreLean.WilsonLoop.Core.ChainCentreDomainsTerm
+public import CoreLean.WilsonLoop.Core.ChainCentreDomainsThird
 public import CoreLean.WilsonLoop.Core.ChainCentreExists
 public import CoreLean.WilsonLoop.Core.ChainCentreNumbers
 public import CoreLean.WilsonLoop.Core.ChainCentreReference
@@ -561,6 +565,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Linkings
 public import CoreLean.WilsonLoop.Proof.BackgroundStopping
 public import CoreLean.WilsonLoop.Proof.BodyCentreNumbers
 public import CoreLean.WilsonLoop.Proof.BodyCentreRuns
+public import CoreLean.WilsonLoop.Proof.ChainCentreDomainsRuns
 public import CoreLean.WilsonLoop.Proof.BoxPairNumbers
 public import CoreLean.WilsonLoop.Proof.ChainBackgroundPlaquettes
 public import CoreLean.WilsonLoop.Proof.ChainLayerRunNumbers
@@ -608,6 +613,7 @@ public import CoreLean.WilsonLoop.Proof.WilsonTailCentreRuns
 public import CoreLean.WilsonLoop.Proof.WilsonTailComplexRuns
 public import CoreLean.WilsonLoop.Proof.WilsonTailPairRuns
 public import CoreLean.WilsonLoop.Proof.WilsonTailRuns
+public import CoreLean.WilsonLoop.Proof.WilsonTailCentreNumbers
 
 /-!
 # The modules cited in the proof of the RG induction of [WL]

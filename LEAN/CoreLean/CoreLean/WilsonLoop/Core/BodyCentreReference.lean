@@ -1,8 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BodySecondConfig
-public import CoreLean.WilsonLoop.Core.ChainCentreReference
-public import CoreLean.WilsonLoop.Core.ChainCentres
+public import CoreLean.WilsonLoop.Core.ChainCentreDomains
 
 /-!
 # The conditions of the first two configurations on the centre of the body
@@ -118,58 +116,20 @@ theorem exists_isFirstCentre_isSecondCentre {r : ℝ} (hr : G.IsLogRadius r) (L 
       ∀ {aᵥ : ℝ}, K'.a₀v ≤ aᵥ → Kd.Cd * ε ≤ aᵥ → Kd.B₆ * (Kd.Cd * ε) ≤ aᵥ →
         (𝒵.chainAt f).HasSmallNumbers
           ⟨Data.averages 𝔫.cubeTest.hr 𝒵.chain.base, 𝒵.chain.base, Kd.Cd * ε, Kd.B₆⟩ ν.a₀v aᵥ := by
-  obtain ⟨c, A, hc, hA, hlinks⟩ := ChainHyp.exists_isCentreFor_firstLink_secondLink (G := G) hr L
-  refine ⟨c, max A (2 * (L : ℝ) ^ 2), hc, le_max_of_le_left hA, ?_⟩
-  intro C hCL n ℓ P 𝔫 h𝔫 hL ρ hρ K' Kd Kc eMc ε₁ α₀ α₁ a c' R s B₃ ϑ εp εb α z Vt V W₀ v Θ H PN hN
+  obtain ⟨c, A, hc, hA, H⟩ := exists_isFirstCentre_isSecondCentre_of_areConfigDomains (G := G) hr L
+  refine ⟨c, A, hc, hA, ?_⟩
+  intro C hCL n ℓ P 𝔫 h𝔫 hL ρ hρ K' Kd Kc eMc ε₁ α₀ α₁ a c' R s B₃ ϑ εp εb α z Vt V W₀ v Θ hT PN hN
     hCd hO hsmall cR CR hR ε hAε hε ν hν₀ hν₁ hνr hνb Vn hVn X hX 𝒵 hbox hchain
-  subst hCL hbox
-  obtain rfl : 𝔫.cubeTest.eMc = eMc := hO.minimiserSetting.eMc_eq
-  have Hc := H.chainHyp hsmall hVn
-  have hK := hO.minimiserSetting.isMinimalOrbit
-  refine ⟨Hc.restrict_mem_regularFields_of_eq_chainNewMember hK hchain.restrict_base, fun f ↦ ?_⟩
-  have hZ := hchain.chainAt f
-  have h𝔱 := hO.usesMeanTransports
-  have ha₀ : 𝔫.cubeTest.a₀v = K'.a₀v := Hc.isOfMinimiser.a₀v_eq
-  have ha₁ : 𝔫.cubeTest.a₁v = K'.a₁v := Hc.isOfMinimiser.a₁v_eq
-  rw [← ha₁] at hε hν₁
-  rw [← ha₀] at hν₀
-  -- the numbers
-  have hB₆ := Kd.B₆_nonneg
-  have hCd₀ := zero_le_one.trans Kd.one_le_Cd
-  have hB₃ := K'.B₃_nonneg
-  have hε₁ := Hc.ε₁_pos.le
-  have hsum : 0 ≤ (K'.B₃ + Kd.B₆ * Kd.Cd * (1 + Kd.B₆)) * ε₁ := by positivity
-  have hε₂ : 2 * ((C.L : ℝ) ^ 2 * (K'.B₃ * ε₁)) ≤ ε := by
-    refine le_trans ?_ ((mul_le_mul_of_nonneg_right (le_max_right _ _) hsum).trans hAε)
-    rw [← mul_assoc]
-    exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
-      (le_add_of_nonneg_right (by positivity)) hε₁) (by positivity)
-  -- the links are regular
-  have hD := hρ.isChainDomains_bodyDomain hX 𝔫.toBoundaryParams
-  obtain ⟨h₃, h₂⟩ := hlinks rfl h𝔫 Hc hK hN.hasSupportBackgroundField h𝔱.transport_eq
-    (Hc.isOfMinimiser.a₁v_eq ▸ hN.B₃_mul_a₁v_le) hCd hD.isUnion₂ hD.isUnion₃ hD.toHasChainCollars
-    (hρ.bodyDomain_subset_chainNewSupport hX le_rfl)
-    ((mul_le_mul_of_nonneg_right (le_max_left _ _) hsum).trans hAε) hε hZ
-  refine ⟨fun hα hαc hreg ↦ ⟨Hc.isFirstCentre hK hN.hasSupportMovedMinimiser h𝔱
-    (Nat.ne_zero_of_lt (hρ X hX).oldOrder_lt) hR hε₂ hε hν₀ hν₁ hνr hνb
-    (hρ.isConfigDomain_bodyCubes hX (by norm_num)).isConn
-    (enlargeSites_bodyDomain.subset.trans (hρ.bodyDomain_subset_chainNewSupport hX le_rfl)) hZ
-    h₃.isRegularCentre (fun X' hX' _ b hb ↦ ?_) hα hαc hreg, fun {tΛ} hframe ↦
-    Hc.isSecondCentre hK hN.hasSupportMovedMinimiser h𝔱 (hρ X hX).isActive.one_le_oldOrder
-      (hρ X hX).oldOrder_lt hR hε₂ hε hν₀ hν₁ hνr hνb
-      (hρ.isConfigDomain_bodyCubes hX (by norm_num))
-      (enlargeSites_bodyDomain.subset.trans (hρ.bodyDomain_subset_chainNewSupport hX (by norm_num)))
-      (hρ.bodyDomain_sdiff_chainNbhd_subset hX (by norm_num)) hZ h₂.isRegularCentre
-      (fun X' hX' _ b hb ↦ ?_) hα hαc hreg fun X' hX' h ↦ ?_⟩, fun h₀ hr hB ↦ ?_⟩
-  · rw [hZ.boxField_eq]
-    exact H.boxesBackground_eq_boxPairBackgroundAt hK hsmall hVn hZ.restrict_base hX' hb
-  · rw [hZ.cutReference_eq]
-    exact H.reference_eq_boxPairReferenceAt hK hsmall hVn hZ.restrict_base hX' hb
-  · obtain rfl := hρ.eq_of_subset_bodyCubes hX (by norm_num) hX' h
-    exact hframe
-  · exact { a₀v_le := (hν₀.trans ha₀).trans_le h₀
-            radius_le := hZ.radius_eq.trans_le hr
-            bound_mul_radius_le := by rwa [hZ.radius_eq, hZ.bound_eq]
-            bound_mul_radius_reference_le := hB }
+  subst hbox
+  have H (f : ComponentFields C n P.toOperationParams G) :=
+    H hCL h𝔫 hT hN hCd hO hsmall hR hAε hε hν₀ hν₁ hνr hνb hVn (hρ X hX).isActive.one_le_oldOrder
+      (hρ X hX).oldOrder_lt (hρ.areConfigDomains_bodyCubes hX)
+      (enlargeSites_bodyDomain.subset.trans (hρ.bodyDomain_subset_chainNewSupport hX le_rfl))
+      (hchain.chainAt f)
+  refine ⟨(H ⟨V, fun _ _ _ ↦ 0, fun _ _ _ _ ↦ 0⟩).1, fun f ↦ ⟨fun hα hαc hreg ↦ ?_, (H f).2.2⟩⟩
+  obtain ⟨h₁, h₂⟩ := (H f).2.1 hα hαc hreg
+  refine ⟨h₁, fun hframe ↦ h₂ fun X' hX' h ↦ ?_⟩
+  obtain rfl := hρ.eq_of_subset_bodyCubes hX (by norm_num) hX' h
+  exact hframe
 
 end CoreLean.WilsonLoop.Label.RChoice

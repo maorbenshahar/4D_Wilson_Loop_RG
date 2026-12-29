@@ -467,6 +467,10 @@ public import CoreLean.WilsonLoop.Core.ChainBoxAtTermSmall
 public import CoreLean.WilsonLoop.Core.ChainBoxFields
 public import CoreLean.WilsonLoop.Core.ChainBoxRegularData
 public import CoreLean.WilsonLoop.Core.ChainCentreArgument
+public import CoreLean.WilsonLoop.Core.ChainCentreDomains
+public import CoreLean.WilsonLoop.Core.ChainCentreDomainsApply
+public import CoreLean.WilsonLoop.Core.ChainCentreDomainsTerm
+public import CoreLean.WilsonLoop.Core.ChainCentreDomainsThird
 public import CoreLean.WilsonLoop.Core.ChainCentreExists
 public import CoreLean.WilsonLoop.Core.ChainCentreNumbers
 public import CoreLean.WilsonLoop.Core.ChainCentreReference
@@ -4182,6 +4186,7 @@ public import CoreLean.WilsonLoop.Proof.CellTermSmooth
 public import CoreLean.WilsonLoop.Proof.CentreSymmetry
 public import CoreLean.WilsonLoop.Proof.ChainAttachments
 public import CoreLean.WilsonLoop.Proof.ChainBackgroundPlaquettes
+public import CoreLean.WilsonLoop.Proof.ChainCentreDomainsRuns
 public import CoreLean.WilsonLoop.Proof.ChainCoefficients
 public import CoreLean.WilsonLoop.Proof.ChainLayerRunNumbers
 public import CoreLean.WilsonLoop.Proof.ChainRealRuns
@@ -4419,6 +4424,7 @@ public import CoreLean.WilsonLoop.Proof.WLConstruction
 public import CoreLean.WilsonLoop.Proof.WilsonConfigurationNumbers
 public import CoreLean.WilsonLoop.Proof.WilsonPartRuns
 public import CoreLean.WilsonLoop.Proof.WilsonReflection
+public import CoreLean.WilsonLoop.Proof.WilsonTailCentreNumbers
 public import CoreLean.WilsonLoop.Proof.WilsonTailCentreRuns
 public import CoreLean.WilsonLoop.Proof.WilsonTailComplexRuns
 public import CoreLean.WilsonLoop.Proof.WilsonTailPairRuns

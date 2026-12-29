@@ -1143,6 +1143,17 @@ theorem chainAttachments : True := by
   -- Core lem:stage-frame (ii). Start the field sum at the layer of the site.
   have _ := @AdmissibleConstants.eventually_stage_threshold_mono
   have _ := @Label.AreSmallOld.IsStageFrameRun.field_from_stage_exponents
+  -- Core prop:first-configuration, prop:second-configuration, the centre on all their domains.
+  have _ := @Label.RChoice.exists_isFirstCentre_isSecondCentre_of_areConfigDomains
+  have _ := @Label.RChoice.exists_isFirstCentre_isSecondCentre_of_areConfigDomains_of_boxGauge
+  -- Core lem:third-exists, the centre of the chain for all components of `Y₁` at once.
+  have _ := @Label.RChoice.IsChainRegularTerm.exists_isRegularData_thirdLink_of_isChainDomains
+  have _ := @HasSupportMovedMinimiser.exists_isChainCentreConstants
+  -- Core lem:third-exists at the new background of a term, where there are centres of the chain.
+  have _ := @Label.RChoice.exists_isChainCentreTerm
+  have _ := @MinimiserConstants.exists_hasThirdHypothesesOn_of_isChainCentreTerm.{0}
+  -- Core lem:third-exists, the centres of the chain on all its domains along the runs.
+  have _ := @PreCouplingConstants.exists_eventually_hasChainCentreTerms
   trivial
 
 end CoreLean.WilsonLoop
