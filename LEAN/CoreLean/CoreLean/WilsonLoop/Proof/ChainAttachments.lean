@@ -1349,6 +1349,9 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.IsSecondOutput.stageInitialInner_deleted
   -- Core lem:stage-frame (ii), the component modulus for prop:third-configuration.
   have _ := @Label.AreSmallOld.ThirdFormModuli.of_stageFrameProduct
+  -- Core prop:third-configuration, the real centre at the vanishing boundary fields.
+  have _ := @Label.AreSmallOld.exists_third_centre_numbers
+  have _ := @Label.AreSmallOld.IsChainCentreAt.third_link_centre_of_stages.{0}
   trivial
 
 end CoreLean.WilsonLoop

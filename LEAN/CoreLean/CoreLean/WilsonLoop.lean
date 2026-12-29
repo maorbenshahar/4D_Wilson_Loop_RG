@@ -2877,6 +2877,7 @@ public import CoreLean.WilsonLoop.Core.ThirdConfigPairsLinks
 public import CoreLean.WilsonLoop.Core.ThirdConfigPairsMaps
 public import CoreLean.WilsonLoop.Core.ThirdConfigPairsNumbers
 public import CoreLean.WilsonLoop.Core.ThirdConfigPairsRadii
+public import CoreLean.WilsonLoop.Core.ThirdConfigRealCentre
 public import CoreLean.WilsonLoop.Core.ThirdConfigRows
 public import CoreLean.WilsonLoop.Core.ThirdConfigSurface
 public import CoreLean.WilsonLoop.Core.ThirdConfigSurfaceBounds
