@@ -646,6 +646,7 @@ public import CoreLean.WilsonLoop.Core.ComplexSecondOrderForm
 public import CoreLean.WilsonLoop.Core.ComplexStageData
 public import CoreLean.WilsonLoop.Core.ComponentBody
 public import CoreLean.WilsonLoop.Core.ComponentBoxCost
+public import CoreLean.WilsonLoop.Core.ComponentCost
 public import CoreLean.WilsonLoop.Core.ComponentCredit
 public import CoreLean.WilsonLoop.Core.ComponentCreditSum
 public import CoreLean.WilsonLoop.Core.ComponentCubes
@@ -659,8 +660,11 @@ public import CoreLean.WilsonLoop.Core.ComponentHaarBlock
 public import CoreLean.WilsonLoop.Core.ComponentHaarBlocks
 public import CoreLean.WilsonLoop.Core.ComponentHaarBonds
 public import CoreLean.WilsonLoop.Core.ComponentIntegral
+public import CoreLean.WilsonLoop.Core.ComponentIntegralBound
 public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
 public import CoreLean.WilsonLoop.Core.ComponentIntegralConstruction
+public import CoreLean.WilsonLoop.Core.ComponentIntegralNumbers
+public import CoreLean.WilsonLoop.Core.ComponentIntegralReal
 public import CoreLean.WilsonLoop.Core.ComponentInterior
 public import CoreLean.WilsonLoop.Core.ComponentLocality
 public import CoreLean.WilsonLoop.Core.ComponentNearData
@@ -1836,6 +1840,7 @@ public import CoreLean.WilsonLoop.Core.OldRegionBoxAction
 public import CoreLean.WilsonLoop.Core.OldRegionCollar
 public import CoreLean.WilsonLoop.Core.OldRegionDistance
 public import CoreLean.WilsonLoop.Core.OldRegionFactor
+public import CoreLean.WilsonLoop.Core.OldRegionFactorIntegral
 public import CoreLean.WilsonLoop.Core.OldRegionField
 public import CoreLean.WilsonLoop.Core.OldRegionFields
 public import CoreLean.WilsonLoop.Core.OldRegionLabelAction
