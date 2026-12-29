@@ -14,6 +14,7 @@ public import CoreLean.WilsonLoop.Core.PieceConnected
 public import CoreLean.WilsonLoop.Core.PieceSum
 public import CoreLean.WilsonLoop.Core.RealThirdFieldOfBase
 public import CoreLean.WilsonLoop.Core.ThirdExistsData
+public import CoreLean.WilsonLoop.Core.ThirdExists
 public import CoreLean.WilsonLoop.Core.ThirdInsideData
 public import CoreLean.WilsonLoop.Core.ThirdInsideDataReal
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
@@ -933,6 +934,9 @@ theorem componentAttachments : True := by
   -- lem:third-exists: the data and the averages of c_1^r are regular.
   have _ := @Label.AreSmallOld.exists_isRegularData_bodyCentre_of_plaqDevLE
   have _ := @Label.AreSmallOld.isRegularData_averages_thirdLink
+  -- lem:third-exists on the body of a component, and an example with trivial data.
+  have _ := @MinimiserConstants.exists_hasThirdHypotheses
+  have _ := @Label.AreSmallOld.exists_isThirdRealConfig_isInsideDatum_one
   trivial
 
 end CoreLean.WilsonLoop
