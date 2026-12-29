@@ -599,6 +599,9 @@ theorem chainAttachments : True := by
   -- Core prop:third-configuration, the refinement rows and eq:third-configuration.
   have _ := @Label.AreSmallOld.exists_third_link_sizes
   have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_of_local_data
+  -- Core prop:third-configuration, the outer datum and the two gauge conventions.
+  have _ := @Label.AreSmallOld.third_boundary_average
+  have _ := @Label.AreSmallOld.third_boundary_flow_iff
   trivial
 
 end CoreLean.WilsonLoop
