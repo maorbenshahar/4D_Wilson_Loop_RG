@@ -160,6 +160,7 @@ public import CoreLean.WilsonLoop.Core.ComponentStep
 public import CoreLean.WilsonLoop.Core.ComponentTermsCost
 public import CoreLean.WilsonLoop.Core.ComponentTermsCount
 public import CoreLean.WilsonLoop.Core.ConnectedPieces
+public import CoreLean.WilsonLoop.Core.ConstructionClassBackground
 public import CoreLean.WilsonLoop.Core.ConstructionPairKinds
 public import CoreLean.WilsonLoop.Core.ConstructionPairRestrict
 public import CoreLean.WilsonLoop.Core.CornerLift
