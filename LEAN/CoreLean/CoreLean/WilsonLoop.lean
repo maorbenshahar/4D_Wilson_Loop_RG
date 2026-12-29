@@ -2375,6 +2375,7 @@ public import CoreLean.WilsonLoop.Core.StageFrameInductionMove
 public import CoreLean.WilsonLoop.Core.StageFrameInductionRun
 public import CoreLean.WilsonLoop.Core.StageFrameInductionSources
 public import CoreLean.WilsonLoop.Core.StageFrameLast
+public import CoreLean.WilsonLoop.Core.StageFrameLinksCentres
 public import CoreLean.WilsonLoop.Core.StageFrameLinksCoordinates
 public import CoreLean.WilsonLoop.Core.StageFrameLinksFields
 public import CoreLean.WilsonLoop.Core.StageFrameProduct
