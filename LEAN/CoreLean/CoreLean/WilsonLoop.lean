@@ -77,10 +77,12 @@ public import CoreLean.WilsonLoop.Core.ArgumentGauge
 public import CoreLean.WilsonLoop.Core.ArgumentRotation
 public import CoreLean.WilsonLoop.Core.AverageChainRule
 public import CoreLean.WilsonLoop.Core.AverageCovariance
+public import CoreLean.WilsonLoop.Core.AverageCurvature
 public import CoreLean.WilsonLoop.Core.AverageDefinedGauge
 public import CoreLean.WilsonLoop.Core.AverageDomain
 public import CoreLean.WilsonLoop.Core.AverageLatticeSymm
 public import CoreLean.WilsonLoop.Core.AverageLatticeSymmComplex
+public import CoreLean.WilsonLoop.Core.AverageLift
 public import CoreLean.WilsonLoop.Core.AverageNearOne
 public import CoreLean.WilsonLoop.Core.AverageOrderMoved
 public import CoreLean.WilsonLoop.Core.AveragePlaquetteEnergy
@@ -101,6 +103,7 @@ public import CoreLean.WilsonLoop.Core.AxialBall
 public import CoreLean.WilsonLoop.Core.AxialConstantGauge
 public import CoreLean.WilsonLoop.Core.AxialGauge
 public import CoreLean.WilsonLoop.Core.AxialGaugeClosed
+public import CoreLean.WilsonLoop.Core.AxialLift
 public import CoreLean.WilsonLoop.Core.AxialMinimiser
 public import CoreLean.WilsonLoop.Core.AxialMinimiserBase
 public import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
@@ -2479,6 +2482,7 @@ public import CoreLean.WilsonLoop.Core.Scales
 public import CoreLean.WilsonLoop.Core.ScalesCellCentres
 public import CoreLean.WilsonLoop.Core.ScalesDilation
 public import CoreLean.WilsonLoop.Core.ScalesPlaquetteFactor
+public import CoreLean.WilsonLoop.Core.ScalesShift
 public import CoreLean.WilsonLoop.Core.SecondConfigReal
 public import CoreLean.WilsonLoop.Core.SecondConstraintBound
 public import CoreLean.WilsonLoop.Core.SecondDiffClass
@@ -3317,6 +3321,7 @@ public import CoreLean.WilsonLoop.Core.TwoMinimisersNear
 public import CoreLean.WilsonLoop.Core.TwoMoves
 public import CoreLean.WilsonLoop.Core.TwoMovesCurl
 public import CoreLean.WilsonLoop.Core.TwoPointMoments
+public import CoreLean.WilsonLoop.Core.TwoRunSequence
 public import CoreLean.WilsonLoop.Core.UncutFamily
 public import CoreLean.WilsonLoop.Core.UncutMembers
 public import CoreLean.WilsonLoop.Core.UncutOuter
@@ -3932,6 +3937,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.KernelLimit
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.LogIntegral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Mul
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.NearIdentity
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.NormingFamily
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.OrthonormalEigenbasisOn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.RealFormBounds
