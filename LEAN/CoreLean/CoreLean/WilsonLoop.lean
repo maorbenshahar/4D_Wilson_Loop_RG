@@ -720,6 +720,7 @@ public import CoreLean.WilsonLoop.Core.ConstrainedMinimiserVertices
 public import CoreLean.WilsonLoop.Core.ConstraintJacobian
 public import CoreLean.WilsonLoop.Core.ConstraintLocality
 public import CoreLean.WilsonLoop.Core.ConstructionClassMinimiser
+public import CoreLean.WilsonLoop.Core.ConstructionClassTwist
 public import CoreLean.WilsonLoop.Core.ConstructionFamilies
 public import CoreLean.WilsonLoop.Core.ConstructionPairField
 public import CoreLean.WilsonLoop.Core.ConstructionPairKinds
