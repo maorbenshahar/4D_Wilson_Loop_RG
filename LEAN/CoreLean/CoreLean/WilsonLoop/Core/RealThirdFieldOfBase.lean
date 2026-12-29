@@ -327,7 +327,7 @@ theorem exists_hasWilsonBodyOuterBound_of_realBases (hr : G.IsLogRadius r) (hG :
     Cfl cg Cβ hν₀ hν₁ hδ hBd hβ₀ hβ₁ hfl hl a ϑ₁' C₃' C₂₉ hfields hϑ₁' aᵥ haᵥ haᵥ'
   obtain ⟨haᵥ, haᵥp⟩ := le_min_iff.1 haᵥ
   simp only [le_min_iff] at haᵥ
-  obtain ⟨aD, haD, Hd⟩ := Hd W hK hBp hMc hKd hc hb hc₁₀' hc₁₄ hC₂₄ hbox hν₀ hν₁ hBd
+  obtain ⟨aD, haD, Hd⟩ := Hd W hK hBp hMc hKd hb hc₁₀' hc₁₄ hC₂₄ hbox hν₀ hν₁ hBd
   obtain ⟨ϑ₁, hϑ₁, C₃, -, K₁, hK₁, a₁, ha₁, Htail⟩ := Htail haᵥ.1 hKd hK hMc hc hb hc₁₀' hc₁₄
     hC₂₄ hbox hmin hν₀ hν₁ hδ hBd hβ₀ hβ₁ hfl hl
   obtain ⟨ϑF, hϑF, DF, D, hD, Hthird⟩ := Hthird hKd hc hb hc₁₀' hc₁₄ hC₂₄ hbox hmin hν₀ hν₁ hδ
