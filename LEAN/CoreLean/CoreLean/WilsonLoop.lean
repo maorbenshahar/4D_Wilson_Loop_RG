@@ -668,6 +668,7 @@ public import CoreLean.WilsonLoop.Core.ComplexSecondOrderForm
 public import CoreLean.WilsonLoop.Core.ComplexStageData
 public import CoreLean.WilsonLoop.Core.ComplexStepTransport
 public import CoreLean.WilsonLoop.Core.ComplexValuedData
+public import CoreLean.WilsonLoop.Core.ComplexifiedCovariance
 public import CoreLean.WilsonLoop.Core.ComponentBody
 public import CoreLean.WilsonLoop.Core.ComponentBoxCost
 public import CoreLean.WilsonLoop.Core.ComponentClock
