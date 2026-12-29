@@ -2,7 +2,8 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoundaryChange
 public import CoreLean.WilsonLoop.Core.BoundaryTransport
-public import CoreLean.WilsonLoop.Core.ProductLipschitz
+public import CoreLean.WilsonLoop.Core.ProductRemainder
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Units
 public import CoreLean.WilsonLoop.GaugeGroup.ExponentRadius
 
 /-!
@@ -39,6 +40,9 @@ which makes sense at complex configurations.
 * `LogM` is the series of the logarithm, with a junk value where it diverges.  The condition
   `|log ρ| ≤ c_T` of [WL] on an element of the domain of the chart is `‖ρ - 1‖ < 1` and
   `‖LogM ρ‖ ≤ c_T`.
+* `h''` is the field `boundaryTransport` of Core `lem:boundary-transport` with trivial rotations
+  (`transportedBoundaryField_eq_boundaryTransport`), from which it has its holomorphy, covariance
+  and values.  The bound here is by `log ρ`, with the constant `2`.
 * The norms are operator norms, as in the Core, and the numbers `c_T = 1/512` and `C_T = 5` of the
   bounds are absolute; the group enters only through the values in `𝔤^c`.  For the norm `|·|` of
   [WL], `|X| ≤ ‖X‖ ≤ √N |X|`, the bounds of (i) follow with constants which depend on `N`.
@@ -80,12 +84,7 @@ theorem neg_I_smul_LogM_expU_mul_mul {X Y : Mat} (h : ‖X‖ + ‖Y‖ < Real.l
 /-- `‖Ψ(X, Y)‖ ≤ (1 + 64 ‖Y‖) ‖X‖ + ‖Y‖` for `‖X‖, ‖Y‖ ≤ 1/8`. -/
 theorem norm_psi_le_mul_add {X Y : Mat} (hX : ‖X‖ ≤ 1 / 8) (hY : ‖Y‖ ≤ 1 / 8) :
     ‖psi X Y‖ ≤ (1 + 64 * ‖Y‖) * ‖X‖ + ‖Y‖ := by
-  have h := norm_psi_sub_psi_sub_sub_le (X := 0) (Y := Y) (X' := X) (Y' := Y) (by simp) hY hX hY
-  rw [psi_zero_left (hY.trans_lt (by norm_num)), sub_self, sub_zero, sub_zero, norm_zero, zero_mul,
-    add_zero] at h
-  have h1 := norm_le_insert' (psi X Y - Y) X
-  have h2 := norm_le_insert' (psi X Y) Y
-  linarith
+  linarith [norm_psi_sub_right_le_mul hX hY, norm_le_insert' (psi X Y) Y]
 
 /-- **[WL] `lem:outer-transport`(iv)**: `‖log(e^{iX₁} e^{iX₂} e^{iX₃})‖ ≤ 2 (‖X₁‖ + ‖X₂‖ + ‖X₃‖)`
 for matrices of norm at most `2 c_T = 1/256`. -/
@@ -127,14 +126,17 @@ section Bounds
 
 variable {g θ : ℝ} {ρ : (Matrix (Fin N) (Fin N) ℂ)ˣ} {σ h : Matrix (Fin N) (Fin N) ℂ}
 
+/-- `ρ⁻¹ = e^{-iZ}` for `Z = (1/i) log ρ`. -/
+private theorem inv_eq_expU_of_norm_sub_one_lt (hρ : ‖(ρ : Mat) - 1‖ < 1) :
+    ρ⁻¹ = expU (I • -((-I) • LogM (ρ : Mat))) := by
+  rw [smul_neg, ← expU_inv, inv_inj]
+  ext1
+  rw [expU_val, smul_smul, mul_neg, I_mul_I, neg_neg, one_smul, exp_LogM hρ]
+
 /-- `h'' = Ψ(-Z, h)` for `ρ = e^{iZ}`, `Z = (1/i) log ρ`. -/
 theorem transportedBoundaryField_eq_psi (hρ : ‖(ρ : Mat) - 1‖ < 1) (h : Mat) :
     transportedBoundaryField ρ h = psi (-((-I) • LogM (ρ : Mat))) h := by
-  have e : ρ⁻¹ = expU (I • -((-I) • LogM (ρ : Mat))) := by
-    rw [smul_neg, ← expU_inv, inv_inj]
-    ext1
-    rw [expU_val, smul_smul, mul_neg, I_mul_I, neg_neg, one_smul, exp_LogM hρ]
-  rw [transportedBoundaryField, e, neg_I_smul_LogM_expU_mul]
+  rw [transportedBoundaryField, inv_eq_expU_of_norm_sub_one_lt hρ, neg_I_smul_LogM_expU_mul]
 
 /-- `g σ'' = Ψ(Ψ(gσ, θh), -θh'')`. -/
 theorem ofReal_smul_transportedOuterField (hg : g ≠ 0)
@@ -150,13 +152,9 @@ theorem norm_transportedBoundaryField_sub_le (hh : ‖h‖ ≤ 1 / 128) (hρ : �
     ‖transportedBoundaryField ρ h - h‖ ≤ 2 * ‖LogM (ρ : Mat)‖ := by
   have hZ : ‖-((-I) • LogM (ρ : Mat))‖ = ‖LogM (ρ : Mat)‖ := by
     rw [norm_neg, norm_smul, norm_neg, norm_I, one_mul]
-  have k := norm_psi_sub_psi_sub_sub_le (X := 0) (Y := h) (X' := -((-I) • LogM (ρ : Mat)))
-    (Y' := h) (by simp) (hh.trans (by norm_num)) (hZ.trans_le (hρ'.trans (by norm_num)))
-    (hh.trans (by norm_num))
-  rw [psi_zero_left (hh.trans_lt (by norm_num)), sub_self, sub_zero, sub_zero, norm_zero, zero_mul,
-    add_zero, hZ] at k
-  have k1 := norm_le_insert' (psi (-((-I) • LogM (ρ : Mat))) h - h) (-((-I) • LogM (ρ : Mat)))
-  rw [hZ] at k1
+  have k := norm_psi_sub_right_le_mul (hZ.trans_le (hρ'.trans (by norm_num)))
+    (hh.trans (by norm_num : (1 / 128 : ℝ) ≤ 1 / 8))
+  rw [hZ] at k
   rw [transportedBoundaryField_eq_psi hρ]
   nlinarith [norm_nonneg (LogM (ρ : Mat))]
 
@@ -251,16 +249,15 @@ theorem analyticAt_transportedBoundaryField (hρa : AnalyticAt ℂ (fun e ↦ (�
     (hha : AnalyticAt ℂ h e₀) (hh : ‖h e₀‖ ≤ 1 / 128) (hρ : ‖(ρ e₀ : Mat) - 1‖ < 1)
     (hρ' : ‖LogM (ρ e₀ : Mat)‖ ≤ 1 / 128) :
     AnalyticAt ℂ (fun e ↦ transportedBoundaryField (ρ e) (h e)) e₀ := by
-  have hlog := Real.log_two_gt_d9
-  -- near `e₀` the field is `Ψ(-(1/i) log ρ, h)`
-  have hev : ∀ᶠ e in nhds e₀, ‖(ρ e : Mat) - 1‖ < 1 :=
-    (hρa.continuousAt.sub continuousAt_const).norm.eventually_lt continuousAt_const hρ
-  have hZ : AnalyticAt ℂ (fun e ↦ -((-I) • LogM (ρ e : Mat))) e₀ :=
-    (((analyticOnNhd_LogM _ hρ).comp (f := fun e ↦ (ρ e : Mat)) hρa).fun_const_smul (c := -I)).neg
-  refine ((analyticOnNhd_psi (-((-I) • LogM (ρ e₀ : Mat)), h e₀) ?_).comp₂ hZ hha).congr
-    (hev.mono fun e he ↦ (transportedBoundaryField_eq_psi he (h e)).symm)
-  rw [Set.mem_ofPred_eq, norm_neg, norm_smul, norm_neg, norm_I, one_mul]
-  linarith
+  -- `ρ⁻¹ e^{ih}` is a product of two exponentials of small matrices at `e₀`
+  have hnear : ‖(((ρ e₀)⁻¹ * expU (I • h e₀) : GLN) : Mat) - 1‖ < 1 := by
+    rw [inv_eq_expU_of_norm_sub_one_lt hρ, Units.val_mul, expU_val, expU_val]
+    refine BakerCampbellHausdorff.norm_exp_mul_exp_sub_one_lt ℂ ?_
+    rw [CoreLean.norm_I_smul, CoreLean.norm_I_smul, norm_neg, norm_smul, norm_neg, norm_I, one_mul]
+    linarith [Real.log_two_gt_d9]
+  simp only [transportedBoundaryField_eq_boundaryTransport]
+  exact analyticAt_boundaryTransport hρa.val_units_inv (by simpa using analyticAt_const)
+    (by simpa using analyticAt_const) (by simpa using analyticAt_const) hha (by simpa using hnear)
 
 /-- **`σ''` is a holomorphic function of `(σ, h, ρ)`** ([WL] `lem:outer-transport`(i)), along
 families which are analytic at a point. -/
@@ -307,9 +304,8 @@ private theorem neg_I_smul_LogM_conj (v W : GLN) :
 condition of smallness. -/
 theorem transportedBoundaryField_conj (v ρ : GLN) (h : Mat) :
     transportedBoundaryField (v * ρ * v⁻¹) (Ad v h) = Ad v (transportedBoundaryField ρ h) := by
-  have e : (v * ρ * v⁻¹)⁻¹ * (v * expU (I • h) * v⁻¹) = v * (ρ⁻¹ * expU (I • h)) * v⁻¹ := by group
-  rw [transportedBoundaryField, transportedBoundaryField, ← neg_I_smul_LogM_conj, ← Ad_smul,
-    ← expU_conj, e]
+  simpa [transportedBoundaryField_eq_boundaryTransport, mul_assoc] using
+    boundaryTransport_conj ρ⁻¹ 1 1 1 v v h
 
 /-- **[WL] `lem:outer-transport`(iii) for `σ''`**, for every invertible matrix `v` and without a
 condition of smallness. -/
@@ -347,26 +343,30 @@ lies in the domain of the logarithm. -/
 theorem transportedBoundaryField_boundaryValue {m 𝔳 : GLN}
     (hm : ‖((m * 𝔳⁻¹ : GLN) : Mat) - 1‖ < 1) (m'' : GLN) :
     transportedBoundaryField (m * m''⁻¹) (boundaryValue 1 1 m 𝔳) = boundaryValue 1 1 m'' 𝔳 := by
-  have e : expU (I • boundaryValue 1 1 m 𝔳) = m * 𝔳⁻¹ := by
-    ext1
-    rw [boundaryValue_one_one, smul_smul, mul_neg, I_mul_I, neg_neg, one_smul]
-    exact exp_LogM hm
-  rw [transportedBoundaryField, e, boundaryValue_one_one,
-    show (m * m''⁻¹)⁻¹ * (m * 𝔳⁻¹) = m'' * 𝔳⁻¹ by group]
-  rfl
+  simpa [transportedBoundaryField, boundaryTransport, Ad_one] using
+    (boundaryValue_eq_Ad_boundaryTransport m'' m 1 1 𝔳 hm).symm
 
 /-- **[WL] `lem:outer-transport`(ii) for the outer field**: with the same pending variables `A'`,
 `θ` and `𝔳`, the transport by `ρ = m m''⁻¹` takes the outer field at the average `m` to that at
-the average `m''`.  In [WL] `m = M^j(U)(b)` and `m'' = M^j(U'')(b)`. -/
+the average `m''`.  In [WL] `m = M^j(U)(b)` and `m'' = M^j(U'')(b)`.  The conditions `hm` and `hA`
+say that the two logarithms of `eq:slot-values` at `m` are those of matrices in the domain of the
+logarithm; `hA` holds if `‖gA'‖ + ‖θh‖ < log 2`
+(`BakerCampbellHausdorff.norm_exp_mul_exp_sub_one_lt`). -/
 theorem transportedOuterField_outerSlotField {g θ : ℝ} (hg : g ≠ 0) {A' : Mat} {m 𝔳 : GLN}
     (hm : ‖((m * 𝔳⁻¹ : GLN) : Mat) - 1‖ < 1)
-    (hA : ‖(g : ℂ) • A'‖ + ‖(θ : ℂ) • boundaryValue 1 1 m 𝔳‖ < Real.log 2) (m'' : GLN) :
+    (hA : ‖((expU (I • (g : ℂ) • A') * expU (I • -((θ : ℂ) • boundaryValue 1 1 m 𝔳)) : GLN) : Mat)
+      - 1‖ < 1) (m'' : GLN) :
     transportedOuterField g θ (m * m''⁻¹) (outerSlotField g θ A' (boundaryValue 1 1 m 𝔳))
         (boundaryValue 1 1 m 𝔳) =
       outerSlotField g θ A' (boundaryValue 1 1 m'' 𝔳) := by
+  -- `e^{igσ} = e^{igA'} e^{-iθh}`, the exponential of a logarithm
+  have e : expU (I • psi ((g : ℂ) • A') (-((θ : ℂ) • boundaryValue 1 1 m 𝔳))) =
+      expU (I • (g : ℂ) • A') * expU (I • -((θ : ℂ) • boundaryValue 1 1 m 𝔳)) := by
+    ext1
+    rw [← neg_I_smul_LogM_expU_mul, expU_val, smul_smul, mul_neg, I_mul_I, neg_neg, one_smul,
+      exp_LogM hA]
   rw [transportedOuterField, transportedBoundaryField_boundaryValue hm, outerSlotField,
-    smul_inv_smul₀ (by exact_mod_cast hg), ← LatticeKappa.expU_mul_expU (by rwa [norm_neg]),
-    outerSlotField, ← neg_I_smul_LogM_expU_mul]
+    smul_inv_smul₀ (by exact_mod_cast hg), e, outerSlotField, ← neg_I_smul_LogM_expU_mul]
   congr 5
   rw [smul_neg, ← expU_inv, inv_mul_cancel_right]
 
