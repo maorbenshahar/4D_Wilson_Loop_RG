@@ -14,8 +14,8 @@ public import CoreLean.WilsonLoop.Core.WilsonTailRestriction
 
 Let `D = {Ω_i(X)}` be the minimal sequence of a small and old component `X`, and `B` a sequence
 whose domains lie in those of `D` and contain them outside `X^{∼-k}`.  Let `U` and `U'` be the
-minimal configurations of `B` on a support which contains `X ∖ X^{∼-k}` (such as `X ∩ W⁺` for a sequence of
-the label) and of `D` on `X`, for regular data which agree outside `X^{∼-k}`.  Near
+minimal configurations of `B` on a support containing `X ∖ X^{∼-k}` (such as `X ∩ W⁺` for a
+sequence of the label) and of `D` on `X`, for regular data which agree outside `X^{∼-k}`. Near
 the complement of `X` the two are exponentially close in `M R_n`, by `lem:two-minimisers`(ii).  This
 file compares their actions with a weight supported there.
 
@@ -250,9 +250,9 @@ variable [CompactSpace G.carrier] {r : ℝ}
 
 /-- The pair of axial minimisers compared in Core `lem:wilson-tail`(5) and
 `prop:lumped-real`(5). Their sequences and data agree in a shell of depth `k`,
-with room for the plaquettes tested up to depth `m / 2`.  The first lives on a support which contains
-the shell (`X ∩ W⁺` in the Core, the convention after `def:successive-sequences`), the second on
-`X`. -/
+with room for the plaquettes tested up to depth `m / 2`. The first support contains
+the shell (`X ∩ W⁺` in the Core by the convention after `def:successive-sequences`).
+The second support is `X`. -/
 structure ShellComparisonData {L : ℕ} [NeZero N] (K : MinimiserConstants G r L)
     (hr : G.IsLogRadius r) (hG : G.LieInput) (𝔟 : BoundaryParams C G) (aStar : ℝ)
     (ℓ : Label C n) (X : Finset (C.pi n ℓ.ord_le).Idx) (m : ℕ) (U U' : GField G C.size) where
@@ -296,8 +296,9 @@ structure ShellComparisonData {L : ℕ} [NeZero N] (K : MinimiserConstants G r L
 `prop:lumped-real`, "The local part", (5)).  Let `D` be the sequence `{Ω_i(X)}` of
 `def:minimal-sequence`, and `B` a sequence with `Ω_i(B) ⊂ Ω_i(D)` which contains the domains of `D`
 outside `X^{∼-k}`.  Let `V`, `V'` be data which are regular with `2a_⋆` for `B` on a support which
-contains `X ∖ X^{∼-k}`, and for `D` on `X`, and which agree on the bonds of `B` within `X` with no end in `X^{∼-k}`; and let `U`, `U'` be their minimal
-configurations in the axial gauge.  Let `w` be a weight with values in `[0, 1]` which vanishes
+contains `X ∖ X^{∼-k}`, and for `D` on `X`. Suppose the data agree on the bonds of `B` within `X`
+with no end in `X^{∼-k}`. Let `U`, `U'` be their minimal configurations in the axial gauge.
+Let `w` be a weight with values in `[0, 1]` which vanishes
 unless the corners of the plaquette are in `X` and at a distance of at most `m/2` sides `M R_n a_n`
 from the complement of `X` (one step more is allowed), `m + 3 ≤ 2k`.  Then the weighted actions of
 `U` and `U'` over the plaquettes based in the layer `l` of `D` differ by at most

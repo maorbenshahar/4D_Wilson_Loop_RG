@@ -52,8 +52,8 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : �
 local part", (1); `lem:stage-action` for the data of `def:label-data`).  There is `c > 0`, depending
 on `G`, `r_G` and `L` only, with the following property.  Let `thm:minimiser` hold at the numbers of
 the tests, and let `V` be data and `B` coordinates, `‖B_j‖_∞ ≤ c`, for which the data of every stage
-are regular on the support `X ∩ W⁺` with a constant `0 ≤ a ≤ a^v_1`, `B₃a ≤ c`, `L³B₃a ≤ a^v_0`.  Then
-`A_X(c^{(m')}_X) ≤ A_X(c^{(m)}_X)` for `m ≤ m'`, `h + m' ≤ n`. -/
+are regular on the support `X ∩ W⁺` with a constant `0 ≤ a ≤ a^v_1`, `B₃a ≤ c`, `L³B₃a ≤ a^v_0`.
+Then `A_X(c^{(m')}_X) ≤ A_X(c^{(m)}_X)` for `m ≤ m'`, `h + m' ≤ n`. -/
 theorem Label.IsSmallOld.exists_action_realLabelConfig_le (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c : ℝ, 0 < c ∧ ∀ {hG : G.LieInput} {K : MinimiserConstants G r L} {eMc : ℕ} {C : CubeSystem}
       {𝔫 : StageNumbers C G}, 𝔫.MinimiserSetting K hr hG eMc → ∀ {n : ℕ} {ℓ : Label C n}
