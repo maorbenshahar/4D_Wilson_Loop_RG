@@ -704,6 +704,25 @@ theorem chainAttachments : True := by
   -- Core lem:stage-frame (ii), refined distances, rows and determining blocks
   have _ := @Label.AreSmallOld.stageFineDistance_nonneg
   have _ := @Label.AreSmallOld.IsStageFrameRun.observation
+  -- Core lem:stage-frame (b),(c). Complex radii and the fields on the two strips.
+  have _ := @AdmissibleConstants.eventually_opThreshold_lt_sqrt
+  have _ := @Label.AreSmallOld.stageFrameExponent_inputs.{0}
+  have _ := @Label.IsSmallOld.IsStageFramePair.relative_move_on_strips
+  have _ := @stageInnerForm_support
+  have _ := @DomainSeq.IsSupportBackgroundBase.exists_stageForms_of_rows.{0}
+  have _ := @Label.AreSmallOld.stageForms_on_strips
+  -- Core lem:stage-frame (b)–(d). The comparison after pulling back the real gauge.
+  have _ := @StageFrameData.Ready.gauge_at_nested_centres
+  have _ := @Label.AreSmallOld.StageCells.hasStageRestriction
+  -- Core lem:stage-frame (a),(d). Downward induction and the base beside the hole.
+  have _ := @Label.AreSmallOld.exists_lastStageReady
+  have _ := @Label.AreSmallOld.holeStar_of_zero
+  have _ := @Label.AreSmallOld.stageFrame_unit_le
+  have _ := @Label.AreSmallOld.exists_ready_run
+  have _ := @AdmissibleConstants.eventually_stage_disc_sum_le
+  -- Core lem:stage-frame (ii). Start the field sum at the layer of the site.
+  have _ := @AdmissibleConstants.eventually_stage_threshold_mono
+  have _ := @Label.AreSmallOld.IsStageFrameRun.field_from_stage_exponents
   trivial
 
 end CoreLean.WilsonLoop

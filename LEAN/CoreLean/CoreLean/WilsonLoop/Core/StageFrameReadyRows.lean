@@ -95,10 +95,11 @@ variable [NeZero N] [CompactSpace G.carrier] {E : Type} [NormedAddCommGroup E] [
 local notation "q₀" => C₃₁ * (rh + P.δ' n)
 local notation "err" => stageStripError C P n δ₂ (FlowNumbers.rate ν) a b q₀
 
-/-- Core `lem:stage-frame` (ii), input estimates at the observation site.
-The ordinary rows are supported on `𝖻(D_j)`. The box support and the size
-at each scale are supplied by `IsLastStageRows`. -/
-theorem stageRowEstimates (hp : p ∈ Q) (hm : P.depth + 2 ≤ C.R n)
+/-- Core `lem:stage-frame` (ii). Allow the ordinary exponents to be bounded
+on complex discs. Only the threshold used at the last step must dominate
+the box threshold of `IsLastStageRows`. -/
+theorem stageRowEstimates_of_le {δ' : ℕ → ℝ} (hn : P.δ' n ≤ δ' n)
+    (hm : P.depth + 2 ≤ C.R n)
     (hx : x ∈ siteNbhd (ℓ.componentInterior X 2) (3 * C.L ^ n))
     (hfar : ∀ z ∈ hole, σ ≤ 2 * dinf x z)
     (hbox : ∀ z ∈ ℓ.treatedBox P.toOperationParams X, d₀ * (C.L : ℝ) ^ n ≤ dinf x z)
@@ -113,14 +114,14 @@ theorem stageRowEstimates (hp : p ∈ Q) (hm : P.depth + 2 ≤ C.R n)
         ((Rₘ m).D.spacingAt y) y ≤ H * (Real.exp (-(δ₂ * (C.M * C.R (ord + 1) : ℝ)) / 4) * a + b))
     (hh : h𝒳.ThirdStageHole hX hL 𝔫 U V ((D P.depth).base p) ((D P.depth).inner p)
       ((D P.depth).transform p) C₃₁ rh)
-    (hs : ∀ m < P.depth, (D m).b ≤ B * P.δ' (ord + m))
     (hsupp : ∀ m < P.depth, ∀ i hi, ∀ l ∈ (Rₘ m).D'.layerBonds i hi,
       l ∈ C.bondsWithin i hi (Rₘ m).Y → (D m).exponent p i l.1 l.2 ≠ 0 →
-      ∃ hi' : i < n, i = ord + m ∧ l ∈ ℓ.stageFineBonds P.toOperationParams X i hi')
+      (∃ hi' : i < n, i = ord + m ∧ l ∈ ℓ.stageFineBonds P.toOperationParams X i hi') ∧
+      ‖(D m).exponent p i l.1 l.2‖ ≤ B * δ' (ord + m))
     (hlast : h𝒳.IsLastStageRows hX hL 𝔫 ϑ V ((D P.depth).base p) ((D P.depth).inner p)
       ((D P.depth).outer p) ((D P.depth).transform p) ((D P.depth).exponent p)) :
     h𝒳.StageRowEstimates hL 𝔫 hX ν Cl Cfl U D p x B
-      (2 * Cfl * (1 + Cl) * H * err) ϑ (P.δ' n) d₀ P.δ' (h𝒳.stageFineDistance hX hL 𝔫 x) := by
+      (2 * Cfl * (1 + Cl) * H * err) ϑ (δ' n) d₀ δ' (h𝒳.stageFineDistance hX hL 𝔫 x) := by
   have hδ := (hr _ le_rfl).rate
   have hE : 0 ≤ err := by unfold stageStripError; positivity
   have hH₀ : 0 ≤ H := zero_le_one.trans hH
@@ -168,8 +169,8 @@ theorem stageRowEstimates (hp : p ∈ Q) (hm : P.depth + 2 ≤ C.R n)
     exact add_le_add ((mul_le_of_le_one_left (by positivity) he).trans
       (le_add_of_nonneg_right (by positivity))) (mul_le_mul_of_nonneg_right he' hb)
   · intro m hm i hi l hl hy hne
-    obtain ⟨hi', rfl, hs'⟩ := hsupp m hm i hi l hl hy hne
-    refine ⟨rfl, ?_, ((hr m hm.le).inputs.rows p hp).norm_le _ _ _ hl hy |>.trans (hs m hm)⟩
+    obtain ⟨⟨hi', rfl, hs'⟩, hs⟩ := hsupp m hm i hi l hl hy hne
+    refine ⟨rfl, ?_, hs⟩
     rw [stageFineDistance, dite_eq_left hi', Nat.add_sub_cancel_left]
     exact csInf_le ⟨0, by rintro _ ⟨b, -, rfl⟩; exact DomainSeq.siteDist_nonneg _ _ _⟩
       (Set.mem_image_of_mem _ hs')
@@ -181,5 +182,36 @@ theorem stageRowEstimates (hp : p ∈ Q) (hm : P.depth + 2 ≤ C.R n)
   have := C.spacing_pos n
   rw [mul_assoc, ← mul_add]
   gcongr
+
+/-- Core `lem:stage-frame` (ii), input estimates at the observation site.
+The ordinary rows are supported on `𝖻(D_j)`. The box support and the size
+at each scale are supplied by `IsLastStageRows`. -/
+theorem stageRowEstimates (hp : p ∈ Q) (hm : P.depth + 2 ≤ C.R n)
+    (hx : x ∈ siteNbhd (ℓ.componentInterior X 2) (3 * C.L ^ n))
+    (hfar : ∀ z ∈ hole, σ ≤ 2 * dinf x z)
+    (hbox : ∀ z ∈ ℓ.treatedBox P.toOperationParams X, d₀ * (C.L : ℝ) ^ n ≤ dinf x z)
+    (hr : ∀ m ≤ P.depth, (D m).Ready (Rₘ m) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν U n (Yₘ m)
+      Q Qℝ Cl Cfl cg Cβ (c m))
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hq : 0 ≤ q₀) (hH : 1 ≤ H) (hB : 2 ≤ B) (ht : 0 ≤ ϑ)
+    (hi : ∀ m < P.depth, ∀ y ∈ (Rₘ m).plusSites,
+      unitNorm ((restrict (Rₘ m).X U).extend 1).toConfig ((D m).inner p)
+        ((Rₘ m).D.spacingAt y) y ≤ H * (Real.exp (-(δ₂ * (C.M * C.R (ord + 1) : ℝ)) / 4) * a))
+    (ho : ∀ m ≤ P.depth, ∀ y ∈ (Rₘ m).boundarySites n (Yₘ m),
+      unitNorm ((restrict (Rₘ m).X U).extend 1).toConfig ((D m).outer p)
+        ((Rₘ m).D.spacingAt y) y ≤ H * (Real.exp (-(δ₂ * (C.M * C.R (ord + 1) : ℝ)) / 4) * a + b))
+    (hh : h𝒳.ThirdStageHole hX hL 𝔫 U V ((D P.depth).base p) ((D P.depth).inner p)
+      ((D P.depth).transform p) C₃₁ rh)
+    (hs : ∀ m < P.depth, (D m).b ≤ B * P.δ' (ord + m))
+    (hsupp : ∀ m < P.depth, ∀ i hi, ∀ l ∈ (Rₘ m).D'.layerBonds i hi,
+      l ∈ C.bondsWithin i hi (Rₘ m).Y → (D m).exponent p i l.1 l.2 ≠ 0 →
+      ∃ hi' : i < n, i = ord + m ∧ l ∈ ℓ.stageFineBonds P.toOperationParams X i hi')
+    (hlast : h𝒳.IsLastStageRows hX hL 𝔫 ϑ V ((D P.depth).base p) ((D P.depth).inner p)
+      ((D P.depth).outer p) ((D P.depth).transform p) ((D P.depth).exponent p)) :
+    h𝒳.StageRowEstimates hL 𝔫 hX ν Cl Cfl U D p x B
+      (2 * Cfl * (1 + Cl) * H * err) ϑ (P.δ' n) d₀ P.δ' (h𝒳.stageFineDistance hX hL 𝔫 x) := by
+  refine stageRowEstimates_of_le le_rfl hm hx hfar hbox hr ha hb hq hH hB ht hi ho hh ?_ hlast
+  intro m h i hi l hl hy hn
+  exact ⟨hsupp m h i hi l hl hy hn,
+    (((hr m h.le).inputs.rows p hp).norm_le _ _ _ hl hy).trans (hs m h)⟩
 
 end CoreLean.WilsonLoop.Label.AreSmallOld

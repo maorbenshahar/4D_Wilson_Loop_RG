@@ -2379,6 +2379,7 @@ public import CoreLean.WilsonLoop.Core.StageFrameLinksCentres
 public import CoreLean.WilsonLoop.Core.StageFrameLinksCoordinates
 public import CoreLean.WilsonLoop.Core.StageFrameLinksFields
 public import CoreLean.WilsonLoop.Core.StageFrameLinksRun
+public import CoreLean.WilsonLoop.Core.StageFrameLinksSum
 public import CoreLean.WilsonLoop.Core.StageFrameProduct
 public import CoreLean.WilsonLoop.Core.StageFrameReadyBase
 public import CoreLean.WilsonLoop.Core.StageFrameReadyBlocks

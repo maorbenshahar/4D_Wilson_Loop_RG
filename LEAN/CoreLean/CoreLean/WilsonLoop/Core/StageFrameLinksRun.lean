@@ -121,22 +121,11 @@ theorem Ready.base_at_hole (h : D.Ready 𝔖 hr hG ν U n Y P Pℝ Cl Cfl cg Cβ
     unitNorm U.toConfig (movedForm (S.spacing 0) (D.field p) (D.base p).form)
       (𝔗.D.spacingAt x) x ≤ (1 + 192 * cost) * D.τ + cost := by
   have hx' := hn.plusSites_subset hx
-  have ha := 𝔖.D.spacingAt_pos x
   have h₀ : S.spacing 0 ≤ 𝔖.D.spacingAt x := S.spacing_monotone (Nat.zero_le _)
   have hf := h.field_at_hole hp hx' ho hstar
   have hb := h.inputs.plus p hp x hx'
-  have hp₀ := (unitNorm_nonneg ha.le).trans hf
-  have hp₁ := (unitNorm_nonneg ha.le).trans hb
-  have hrem := (unitNorm_movedForm_sub_sub_le U.isGField_toConfig h₀ hf hb hs hτ).trans
-    (mul_le_of_le_one_right (by positivity) (div_le_one_of_le₀ h₀ ha.le))
-  set F := movedForm (S.spacing 0) (D.field p) (D.base p).form
-  have ht := unitNorm_sub_le (U := U.toConfig) (x := x)
-    (c := F - D.field p - (D.base p).form) (c' := -(D.base p).form) ha.le
-  have hv := unitNorm_sub_le (U := U.toConfig) (x := x)
-    (c := F - D.field p) (c' := -D.field p) ha.le
-  rw [sub_neg_eq_add, sub_add_cancel, unitNorm_neg] at ht hv
-  refine (unitNorm_mono_unit (𝔗.D.spacingAt_pos x).le hu).trans ?_
-  linarith only [ht, hv, hf, hb, hrem]
+  exact (unitNorm_mono_unit (𝔗.D.spacingAt_pos x).le hu).trans
+    (unitNorm_movedForm_le_affine U.isGField_toConfig h₀ hf hb hs hτ)
 
 end StageFrameData
 
