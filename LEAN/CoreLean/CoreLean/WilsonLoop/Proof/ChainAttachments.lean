@@ -636,6 +636,9 @@ theorem chainAttachments : True := by
   have _ := @linkProductRadius_pos
   have _ := @isLinkFactorAt_linkProductForm
   have _ := @expU_linkProductForm
+  -- prop:third-pair-base, the interior collar and the extra boundary sites.
+  have _ := @ThroughFormation.Geometry.mem_Y₁_of_dinf_le_unit_add_two
+  have _ := @exists_unitNorm_pos_of_boundary
   trivial
 
 end CoreLean.WilsonLoop
