@@ -1775,6 +1775,7 @@ public import CoreLean.WilsonLoop.Core.MembershipChainRegions
 public import CoreLean.WilsonLoop.Core.MembershipMoves
 public import CoreLean.WilsonLoop.Core.MembershipMovesBoundary
 public import CoreLean.WilsonLoop.Core.MembershipMovesExcess
+public import CoreLean.WilsonLoop.Core.MembershipMovesPartExterior
 public import CoreLean.WilsonLoop.Core.MembershipMovesPartSources
 public import CoreLean.WilsonLoop.Core.MembershipMovesRoom
 public import CoreLean.WilsonLoop.Core.MembershipMovesUniform
