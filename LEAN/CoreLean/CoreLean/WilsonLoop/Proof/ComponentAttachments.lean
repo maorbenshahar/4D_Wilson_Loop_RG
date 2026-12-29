@@ -1081,6 +1081,11 @@ theorem componentAttachments : True := by
   have _ := @exists_eventually_lowerScalePairs_minimiserRoot.{0}
   have _ := @ParameterConstants.ChainRunSetting.eventually_isRootRead_background.{0}
   have _ := @Label.Formation.cellRootSites_subset_support
+  -- cor:sets-second-family, lem:sets-in-spaces: the pairs on an interior domain in the sets of the
+  -- second family.
+  have _ := @exists_joined_mem_derivedOver
+  -- lem:trivial-coordinates(i), prop:lower-scale-chain: the pairs of the coordinates there.
+  have _ := @exists_quint_mem_derivedOver
   trivial
 
 end CoreLean.WilsonLoop
