@@ -61,6 +61,14 @@ def HasLayerConstants (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG 
     -1 < ν.βd → ν.βd < 1 →
       ∃ cQ CQ' Klr : ℝ, K.IsLayerConstants hr hG Kd ν eMc cQ CQ CQ' (KΛ ν.βd) Klr
 
+/-- The constants of the bases for the flows with a radius of at most `C_d c` serve for a smaller
+number `c` of the stages. -/
+theorem HasLayerConstants.mono {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
+    {hG : G.LieInput} {Kd : BackgroundFieldNumbers} {c c' : ℝ} {eMc : ℕ} {CQ : ℝ} {KΛ : ℝ → ℝ}
+    (h : K.HasLayerConstants hr hG Kd c eMc CQ KΛ) (hc : c' ≤ c) :
+    K.HasLayerConstants hr hG Kd c' eMc CQ KΛ := fun h₀ h₁ hν hb hβ hβ' ↦
+  h h₀ h₁ (hν.trans (mul_le_mul_of_nonneg_left hc Kd.Cd_nonneg)) hb hβ hβ'
+
 /-- **The numbers of the chain and those of its bases can be chosen together** (Core,
 `prop:chain-real`, `lem:root-base`, `lem:layer-base`, `lem:layer-representative`, `sec:constants`),
 for a compact connected group and `L ≥ 28`: for all `c₀ > 0`, `A > 0`, `C_d ≥ 1`, `δ > 0` and `t`,
