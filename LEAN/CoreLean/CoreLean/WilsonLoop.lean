@@ -601,6 +601,7 @@ public import CoreLean.WilsonLoop.Core.ChainSourceFinalForm
 public import CoreLean.WilsonLoop.Core.ChainSourceFinalGlobal
 public import CoreLean.WilsonLoop.Core.ChainSourceFinalRows
 public import CoreLean.WilsonLoop.Core.ChainSourceFinalSecond
+public import CoreLean.WilsonLoop.Core.ChainSourceFinalTests
 public import CoreLean.WilsonLoop.Core.ChainSourceFrame
 public import CoreLean.WilsonLoop.Core.ChainSourceSum
 public import CoreLean.WilsonLoop.Core.ChainSourceSupport
