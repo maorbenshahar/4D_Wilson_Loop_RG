@@ -173,6 +173,30 @@ local notation "Y₀" => ℓ.chainFarCut 𝒳 Y₁
 local notation "W₁" => Min.min Y₁ (ℓ.chainNewSupport 𝒳)
 local notation "W₀" => Min.min Y₀ (ℓ.chainNewSupport 𝒳)
 
+private theorem cutMove_on (hL : 28 ≤ C.L) (hK : 𝔟.IsOfMinimiser K)
+    (hsupp : ∀ {hg : 𝔟.eMc + 1 ≤ C.mT + C.k} {Y : Finset (Site C.size)},
+      (C.grid (𝔟.eMc + 1) hg).IsUnion Y →
+        ∃ W : (ℓ.labelSeqOn 𝔟 Y).Support K.eM₁ hK.eM₁_le K.R₂, W.sites = Y ∩ Wp)
+    (h : K.GivesChainFarCutMove 𝔟.hr 𝔟.hG R B₆ c Kh m) (hm : m ≤ 𝔟.eMc)
+    {hg : 𝔟.eMc + 1 ≤ C.mT + C.k} (hY : (C.grid (𝔟.eMc + 1) hg).IsUnion Y₁)
+    {Z : MinimiserCentre G C.toScales} {V : ComplexData N C.toScales} (ha : 0 ≤ a) (hac : a ≤ c)
+    (hZ : (D₁).IsRegularCentre 𝔟.hr 𝔟.hG (Y₁ ∩ Wp) K.a₀v K.a₁v Z)
+    (hZa : IsRegularData 𝔟.hr D₁ (Y₁ ∩ Wp) Z.data a) (hbd : Z.bound = B₆) (hrad : Z.radius ≤ c)
+    (hV : (D₁).IsCentredMinimiserDefined 𝔟.hG (Y₁ ∩ Wp) K.a₀v Z V) :
+    ℓ.IsChainFarCutMove 𝒳 𝔟 Y₁ R Kh (Y₁ ∩ Wp) (Y₀ ∩ Wp) Z V
+      ((D₁).centredMinimiser 𝔟.hG (Y₁ ∩ Wp) Z V) := by
+  have hY' : (C.grid (𝔟.eMc + 1) hg).IsUnion Y₀ :=
+    hY.sdiff (𝔟.isUnion_grid_of_isUnion_pi (hn := ℓ.ord_le)
+      (IsUnion.biUnion fun _ _ ↦ isUnion_unionSites _))
+  obtain ⟨W, hw⟩ := hsupp hY
+  obtain ⟨W', hw'⟩ := hsupp hY'
+  have hs : W'.sites ⊆ W.sites := by
+    rw [hw', hw]
+    exact inter_subset_inter sdiff_subset Subset.rfl
+  have hh := h (𝒳 := 𝒳) rfl hL hm hK.R₂_mul_M₁_le W W' hs ha hac (Z := Z) (V := V)
+  rw [hw, hw'] at hh
+  exact hh hZ hZa hbd hrad hV
+
 /-- Supports for the restriction, including the case when the cut is nonempty.
 It suffices that the uncut domain be a union of cubes of side `L M_c`. -/
 theorem cutMove (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L) (hK : 𝔟.IsOfMinimiser K)
@@ -183,35 +207,44 @@ theorem cutMove (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L) (hK : 𝔟.Is
     (hZa : IsRegularData 𝔟.hr D₁ W₁ Z.data a) (hbd : Z.bound = B₆) (hrad : Z.radius ≤ c)
     (hV : (D₁).IsCentredMinimiserDefined 𝔟.hG W₁ K.a₀v Z V) :
     ℓ.IsChainFarCutMove 𝒳 𝔟 Y₁ R Kh W₁ W₀ Z V ((D₁).centredMinimiser 𝔟.hG W₁ Z V) := by
-  have hY' : (C.grid (𝔟.eMc + 1) hg).IsUnion Y₀ :=
-    hY.sdiff (𝔟.isUnion_grid_of_isUnion_pi (hn := ℓ.ord_le)
-      (IsUnion.biUnion fun _ _ ↦ isUnion_unionSites _))
-  obtain ⟨W, hw⟩ := hK.exists_support_labelSeqOn_chainNewSupport h𝒳 hL hY
-  obtain ⟨W', hw'⟩ := hK.exists_support_labelSeqOn_chainNewSupport h𝒳 hL hY'
-  have hs : W'.sites ⊆ W.sites := by
-    rw [hw', hw]
-    exact inter_subset_inter sdiff_subset Subset.rfl
-  have hh := h (𝒳 := 𝒳) rfl hL hm hK.R₂_mul_M₁_le W W' hs ha hac (Z := Z) (V := V)
-  rw [hw, hw'] at hh
-  exact hh hZ hZa hbd hrad hV
+  exact cutMove_on hL hK (hK.exists_support_labelSeqOn_chainNewSupport h𝒳 hL)
+    h hm hY ha hac hZ hZa hbd hrad hV
+
+section LabelSupport
+
+local notation "S₁" => Min.min Y₁ ℓ.supportPlus
+local notation "S₀" => Min.min Y₀ ℓ.supportPlus
+
+/-- The same cut on the support of the label in `def:chain-pair`(v).
+Both supports are intersections with `W⁺` before and after cutting. -/
+theorem cutMove_supportPlus (hL : 28 ≤ C.L) (hK : 𝔟.IsOfMinimiser K)
+    (h : K.GivesChainFarCutMove 𝔟.hr 𝔟.hG R B₆ c Kh m) (hm : m ≤ 𝔟.eMc)
+    {hg : 𝔟.eMc + 1 ≤ C.mT + C.k} (hY : (C.grid (𝔟.eMc + 1) hg).IsUnion Y₁)
+    {Z : MinimiserCentre G C.toScales} {V : ComplexData N C.toScales} (ha : 0 ≤ a) (hac : a ≤ c)
+    (hZ : (D₁).IsRegularCentre 𝔟.hr 𝔟.hG S₁ K.a₀v K.a₁v Z)
+    (hZa : IsRegularData 𝔟.hr D₁ S₁ Z.data a) (hbd : Z.bound = B₆) (hrad : Z.radius ≤ c)
+    (hV : (D₁).IsCentredMinimiserDefined 𝔟.hG S₁ K.a₀v Z V) :
+    ℓ.IsChainFarCutMove 𝒳 𝔟 Y₁ R Kh S₁ S₀ Z V ((D₁).centredMinimiser 𝔟.hG S₁ Z V) := by
+  exact cutMove_on hL hK (hK.exists_support_labelSeqOn (ℓ := ℓ))
+    h hm hY ha hac hZ hZa hbd hrad hV
 
 local notation "Z₁" => ℓ.thirdLink P 𝒳 𝔟 Y₁ Z
 local notation "V₁" => ℓ.toDomainSeq.linkData (Z.pairLabelData P 𝒳 A Y₁) A.form₁
   (h𝒳.secondConfig 𝔟 hL ℓ.supportPlus Y₂ Y₃ Z A)
 
 /-- The restriction estimate at the actual third link of `def:chain-pair`(v),
-including the `𝒵` part of its support (Core `lem:chain-far`). -/
+on the label support `Y₁ ∩ W⁺` (Core `lem:chain-far`). -/
 theorem thirdConfig_cutMove (hK : 𝔟.IsOfMinimiser K)
     (h : K.GivesChainFarCutMove 𝔟.hr 𝔟.hG R B₆ c Kh m) (hm : m ≤ 𝔟.eMc)
     {hg : 𝔟.eMc + 1 ≤ C.mT + C.k} (hY : (C.grid (𝔟.eMc + 1) hg).IsUnion Y₁)
-    (ha : 0 ≤ a) (hac : a ≤ c) (hZ : (D₁).IsRegularCentre 𝔟.hr 𝔟.hG W₁ K.a₀v K.a₁v Z₁)
-    (hZa : IsRegularData 𝔟.hr D₁ W₁ (Z₁).data a) (hbd : Z.bound = B₆) (hrad : Z.radius ≤ c)
-    (hV : (D₁).IsCentredMinimiserDefined 𝔟.hG W₁ K.a₀v Z₁ V₁) :
-    ℓ.IsChainFarCutMove 𝒳 𝔟 Y₁ R Kh W₁ W₀ Z₁ V₁
+    (ha : 0 ≤ a) (hac : a ≤ c) (hZ : (D₁).IsRegularCentre 𝔟.hr 𝔟.hG S₁ K.a₀v K.a₁v Z₁)
+    (hZa : IsRegularData 𝔟.hr D₁ S₁ (Z₁).data a) (hbd : Z.bound = B₆) (hrad : Z.radius ≤ c)
+    (hV : (D₁).IsCentredMinimiserDefined 𝔟.hG S₁ K.a₀v Z₁ V₁) :
+    ℓ.IsChainFarCutMove 𝒳 𝔟 Y₁ R Kh S₁ S₀ Z₁ V₁
       (h𝒳.thirdConfig 𝔟 hL ℓ.supportPlus Y₁ Y₂ Y₃ Z A) := by
   unfold thirdConfig
   rw [linkMinimiser_eq_centredMinimiser]
-  exact h𝒳.cutMove hL hK h hm hY ha hac hZ hZa hbd hrad hV
+  exact cutMove_supportPlus hL hK h hm hY ha hac hZ hZa hbd hrad hV
 
 local notation "Z₀" => ℓ.plainLink₁ 𝔟 Zp
 local notation "V₀" => ℓ.toDomainSeq.linkData (C.complexAverages A.config) 0
@@ -221,14 +254,16 @@ local notation "V₀" => ℓ.toDomainSeq.linkData (C.complexAverages A.config) 0
 theorem plainThird_cutMove (hK : 𝔟.IsOfMinimiser K)
     (h : K.GivesChainFarCutMove 𝔟.hr 𝔟.hG R B₆ c Kh m) (hm : m ≤ 𝔟.eMc)
     {hg : 𝔟.eMc + 1 ≤ C.mT + C.k} (hY : (C.grid (𝔟.eMc + 1) hg).IsUnion Y₁)
-    (ha : 0 ≤ a) (hac : a ≤ c) (hZ : (D₁).IsRegularCentre 𝔟.hr 𝔟.hG W₁ K.a₀v K.a₁v Z₀)
-    (hZa : IsRegularData 𝔟.hr D₁ W₁ (Z₀).data a) (hbd : Zp.bound = B₆) (hrad : Zp.radius ≤ c)
-    (hV : (D₁).IsCentredMinimiserDefined 𝔟.hG W₁ K.a₀v Z₀ V₀) :
-    ℓ.IsChainFarCutMove 𝒳 𝔟 Y₁ R Kh W₁ W₀ Z₀ V₀
+    (ha : 0 ≤ a) (hac : a ≤ c) (hZ : (D₁).IsRegularCentre 𝔟.hr 𝔟.hG S₁ K.a₀v K.a₁v Z₀)
+    (hZa : IsRegularData 𝔟.hr D₁ S₁ (Z₀).data a) (hbd : Zp.bound = B₆) (hrad : Zp.radius ≤ c)
+    (hV : (D₁).IsCentredMinimiserDefined 𝔟.hG S₁ K.a₀v Z₀ V₀) :
+    ℓ.IsChainFarCutMove 𝒳 𝔟 Y₁ R Kh S₁ S₀ Z₀ V₀
       (h𝒳.plainThird 𝔟 hL ℓ.supportPlus Y₁ Y₂ Y₃ Zp A.config) := by
   unfold plainThird
   rw [linkMinimiser_eq_centredMinimiser]
-  exact h𝒳.cutMove hL hK h hm hY ha hac hZ hZa hbd hrad hV
+  exact cutMove_supportPlus hL hK h hm hY ha hac hZ hZa hbd hrad hV
+
+end LabelSupport
 
 local notation "D₀" => ℓ.labelSeqOn 𝔟 Y₀
 local notation "𝒵" => ℓ.treatedRegion 𝒳
