@@ -122,10 +122,14 @@ public import CoreLean.WilsonLoop.Core.ComplexAxialMinimiserReal
 public import CoreLean.WilsonLoop.Core.ComplexMinimiserAverages
 public import CoreLean.WilsonLoop.Core.ComplexStageData
 public import CoreLean.WilsonLoop.Core.ComponentBoxCost
+public import CoreLean.WilsonLoop.Core.ComponentCost
 public import CoreLean.WilsonLoop.Core.ComponentCubes
 public import CoreLean.WilsonLoop.Core.ComponentFactor
 public import CoreLean.WilsonLoop.Core.ComponentFactorIntegral
 public import CoreLean.WilsonLoop.Core.ComponentFactorStages
+public import CoreLean.WilsonLoop.Core.ComponentIntegralBound
+public import CoreLean.WilsonLoop.Core.ComponentIntegralNumbers
+public import CoreLean.WilsonLoop.Core.ComponentIntegralReal
 public import CoreLean.WilsonLoop.Core.ComponentNumbers
 public import CoreLean.WilsonLoop.Core.ComponentSizes
 public import CoreLean.WilsonLoop.Core.ComponentStageCost
@@ -222,6 +226,7 @@ public import CoreLean.WilsonLoop.Core.OldRegionActionBound
 public import CoreLean.WilsonLoop.Core.OldRegionBoxAction
 public import CoreLean.WilsonLoop.Core.OldRegionCollar
 public import CoreLean.WilsonLoop.Core.OldRegionFactor
+public import CoreLean.WilsonLoop.Core.OldRegionFactorIntegral
 public import CoreLean.WilsonLoop.Core.OldRegionField
 public import CoreLean.WilsonLoop.Core.OldRegionLabelAction
 public import CoreLean.WilsonLoop.Core.OldRegionLabelData

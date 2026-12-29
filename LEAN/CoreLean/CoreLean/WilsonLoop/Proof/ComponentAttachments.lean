@@ -128,16 +128,12 @@ theorem componentAttachments : True := by
   have _ := @Label.IsSmallOld.measurePreserving_treatedVariablesEquivSigma
   have _ := @Label.IsSmallOld.treatedVariablesEquiv_apply
   have _ := @Label.OldRegionFields.sameFields_ofComponentForm
-  -- prop:lumped-real, lem:component-cost: the mass `m_X` of the variables of the box, of the stages
-  -- and of the steps, the integral of the lumped term from its bound at the real fields, and the
-  -- bound of `m_X` at small couplings
+  -- cor:component-integral at the new background and real points, given the bounds on
+  -- the parts of prop:lumped-real and the order-h comparison of eq:large-field-factor.
+  -- This uses the mass, numbers, stages and box in lem:component-cost.
   have _ := @Label.IsSmallOld.outerNormSq_eq_sum_ntr
-  have _ := @Label.IsSmallOld.lintegral_exp_re_treatedMeasure_le
-  have _ := @Label.IsSmallOld.exists_eventually_treatedMass_le
-  -- lem:component-cost, "The stages and the box": the terms of `𝖦_X` other than the gauge action,
-  -- and the terms of `eq:box-denominator` other than the action
-  have _ := @Label.IsSmallOld.exists_eventually_norm_sum_stage_le
-  have _ := @MinimiserConstants.IsBoxDenominatorConstants.exists_abs_box_le
+  have _ := @Label.OldRegionFields.exists_componentProjection
+  have _ := @Label.IsSmallOld.exists_eventually_componentIntegral_le
   have _ := @Label.ExtendsIn.symm
   have _ := @Label.regionsOfCubes_top
   -- lem:local-density-seeds: the admissible families of small and old components over a term of a
@@ -181,10 +177,6 @@ theorem componentAttachments : True := by
   have _ := @Label.numberAt_step_last
   have _ := @Label.numberAt_rLabel
   have _ := @Label.sum_relicShare
-  -- lem:component-cost: the numbers `K'_X` of a treated component at small couplings, and the
-  -- bound of `log z(g_j, ε_j)` along an admissible system
-  have _ := @Label.IsSmallOld.exists_eventually_abs_sum_numberAt_sub_le_of_attached
-  have _ := @exists_eventually_abs_log_gaugeNormalisation_le
   have _ := @Density.HistoryIndexing.HasSmallFieldTerm.initial
   have _ := @Density.HistoryIndexing.HasSmallFieldTerm.step
   have _ := @Density.HistoryIndexing.HasSmallFieldTerm.operation
