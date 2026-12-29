@@ -48,7 +48,7 @@ variable {C : CubeSystem} {𝔫 : StageNumbers C G} {n : ℕ} {ℓ : Label C n}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "D" => hX.stageLocalSeq hL 𝔫 m
 local notation "V" => hX.realLabelData hL 𝔫 Z.data Z.coord m
-local notation "Y" => CubeGrid.unionSites (C.pi n ℓ.ord_le) X
+local notation "Y" => Label.componentSupport ℓ X
 local notation "rows" => fun q B ↦ hX.stageRows hL 𝔫 Z m (hX.pairLabelData hL 𝔫 Z (W q) B m)
 local notation "H" => DomainSeq.backgroundForm D 𝔫.cubeTest.hG Y V (Z.field m) Z.radius Z.bound
 local notation "full" => fun q ↦ H (rows q (A q))
