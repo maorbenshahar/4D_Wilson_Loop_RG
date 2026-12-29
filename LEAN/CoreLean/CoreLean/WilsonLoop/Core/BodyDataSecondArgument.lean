@@ -3,7 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BodyDataNear
 public import CoreLean.WilsonLoop.Core.BodyFirstMap
 public import CoreLean.WilsonLoop.Core.BodySecondConfig
-public import CoreLean.WilsonLoop.Core.ThirdExistsMovesFrames
+public import CoreLean.WilsonLoop.Core.ThirdExistsApplyFrame
 
 /-!
 # The links of the body under the hypotheses of `prop:second-configuration`
@@ -266,25 +266,12 @@ theorem exists_secondMap_of_isSecondArgument {r : ℝ} (hr : G.IsLogRadius r)
     (CubeGrid.unionSites_mono hD.second_subset_first) hδ hCfl hCl (zero_le_one.trans hC₂₈)
       (by positivity) (by linarith) hm₃ς (fun x hx ↦ (hm₂ x hx).trans (by linarith)) hx
   refine ⟨fun {T} hT hT₁ hTX {g₁} hg ↦ ?_, fun hreal ↦ ?_⟩
-  · have hTY₂ := subset_of_distGE_compl hT₁
-    have hTW : T ⊆ (C.pi n ℓ.ord_le).unionSites Y₂ \ ℓ.chainNbhd P.toOperationParams 𝒳 2 :=
-      fun x hx ↦ mem_sdiff.2 ⟨hTY₂ hx, h𝒳.notMem_chainNbhd_of_forall_notMem (hTX x hx)
-          (by norm_num)⟩
-    have hsc {x} (hx : x ∈ T) := h𝒳.sc_outerSeqOn_eq_label hL 𝔫.toBoundaryParams hT₁ hx (hTX x hx)
-    have hsc' {x} (hx : x ∈ T) := h𝒳.sc_chainOldSeq_eq_label hL (hTX x hx)
-    obtain ⟨⟨F, hF, hFe⟩, hk⟩ := out.exists_form_and_anchorBound rfl hD.enlargeSites_subset hδ hCfl
-      hCl (zero_le_one.trans hC₂₈) (by positivity) (by linarith) hτ₀ (by linarith) hm₃ς
-        (fun x hx ↦ (hm₂ x hx).trans (by linarith))
-          (DomainSeq.isBlockUnion_of_isUnion ℓ.ord_le hT fun x hx ↦
-            (hsc hx).trans_le (ℓ.sc_le x)) hTW
-          (fun x hx ↦ (hsc' hx).trans (hsc hx).symm) hT₁ hg hKf hςf
+  · obtain ⟨F, hF, hk, hFe⟩ := IsSecondOutput.exists_form_secondGauge (𝒜 := 𝒜₂) (E := E₂) (υ := υ₂)
+      (g := g₂) out rfl hA₂ hD hδ hCfl hCl (zero_le_one.trans hC₂₈) (by positivity) (by linarith)
+      ht₀ hτ₀ htΛ he₁ hT hT₁ hTX hg hKf hςf
     have hle := mul_le_mul_of_nonneg_right (le_max_right (max Λ K₁) Kf) hMς₀
-    exact ⟨F, _, fun b hb ↦ ⟨(hF b hb).1, by
-      rw [DomainSeq.spacingAt, ← hsc' (mem_bondsIn.1 hb).1]
-      exact (hF b hb).2.trans hle⟩, fun x hx ↦
-      ⟨sup_comm G.carrier G.complexified ▸ out.secondConfig.gauge_mem x (hTW hx),
-        (hk x hx).mono hle⟩, (out.secondConfig.eq_gauge.mono hTW).trans fun b hb ↦ by
-        rw [Config.gauge, Config.gauge, hFe b hb]⟩
+    exact ⟨F, _, fun b hb ↦ ⟨(hF b hb).1, (hF b hb).2.trans hle⟩,
+      fun x hx ↦ ⟨(hk x hx).1, (hk x hx).2.mono hle⟩, hFe⟩
   have hform := fun b hb ↦ And.intro (hreal.fluctuation_mem b hb) (hreal.form₃_mem b hb)
   obtain ⟨hy₁, hk₁⟩ := hmap.real B 𝔄 H₃ ⟨τ₀, A', _, rfl, hA₁⟩ hreal.config_mem hreal.gauge_mem hform
   obtain ⟨-, -, -, -, hy, hk⟩ := hmap₂.real B g 𝔄 _ ⟨τ₀, ς, A', hA₁, hA₂, hς₄⟩ hreal.config_mem

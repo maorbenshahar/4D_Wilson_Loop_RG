@@ -932,6 +932,8 @@ theorem chainAttachments : True := by
   have _ := @Label.LeftBehindEntries.HasThirdPairs.pieceOf_cubeAction.{0, 0, 0}
   have _ := @Label.LeftBehindEntries.HasThirdPairs.bodyPieceOf_bodyFunction.{0, 0, 0}
   have _ := @Label.AreSmallOld.bodyFunction_leftBehindValues.{0, 0}
+  -- Core lem:third-exists, `‖Ad_{k₂}^{±1}‖ ≤ 16` near the complement of `Y₁`.
+  have _ := @Label.AreSmallOld.IsSecondOutput.adBound_secondGauge_boundaryStrip
   trivial
 
 end CoreLean.WilsonLoop
