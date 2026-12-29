@@ -1691,6 +1691,7 @@ public import CoreLean.WilsonLoop.Core.MeanTransportsGauge
 public import CoreLean.WilsonLoop.Core.MeanTransportsOne
 public import CoreLean.WilsonLoop.Core.MembershipChainExterior
 public import CoreLean.WilsonLoop.Core.MembershipChainFactors
+public import CoreLean.WilsonLoop.Core.MembershipChainRegions
 public import CoreLean.WilsonLoop.Core.MidpointPhase
 public import CoreLean.WilsonLoop.Core.MinimalBackgroundBase
 public import CoreLean.WilsonLoop.Core.MinimalOrbit
