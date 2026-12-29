@@ -4030,6 +4030,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Annihilates
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.ComplexForm
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Curl
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.GeneralLinearGroup.RegularExtension
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.GeneralLinearGroup.ZariskiClosure
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.GeneralLinearGroup.ZariskiClosureUnitary
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.NonsingularInverse
@@ -4362,6 +4363,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.PreservesLie
 public import CoreLean.WilsonLoop.GaugeGroup.PsiDeriv
 public import CoreLean.WilsonLoop.GaugeGroup.RepConstCharacter
 public import CoreLean.WilsonLoop.GaugeGroup.Representation
+public import CoreLean.WilsonLoop.GaugeGroup.RepresentationExtension
 public import CoreLean.WilsonLoop.GaugeGroup.Schur
 public import CoreLean.WilsonLoop.GaugeGroup.SchurOrthogonality
 public import CoreLean.WilsonLoop.GaugeGroup.SmallFieldVolume
