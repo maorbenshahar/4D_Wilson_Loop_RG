@@ -1265,6 +1265,22 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.exists_stageCutoffGauges_iff
   have _ := @Label.AreSmallOld.holeStar_of_stageCells
   have _ := @Label.AreSmallOld.IsStageFrameRun.field_from_cutoff_cells
+  -- Core lem:stage-frame (b)–(d), one gauge at the shared ends.
+  have _ := @LocalisedSetting.IsLinkExponent.eq_zero_of_spacingAt
+  have _ := @Label.AreSmallOld.StageSharedCells.isLinkExponent
+  have _ := @Label.AreSmallOld.StageSharedCells.dataNorm_le
+  have _ := @Label.AreSmallOld.linkData_of_parent
+  -- Core lem:stage-frame (c),(d), continuation across the hole.
+  have _ := @Label.AreSmallOld.stageHoleFrame_one
+  have _ := @Label.AreSmallOld.StageHoleFrame.tests
+  have _ := @Label.AreSmallOld.exists_ready_holeFrame
+  -- Core lem:stage-frame (b), the straight comparison in the box gauge.
+  have _ := @Label.AreSmallOld.stageBox_rows
+  -- Core lem:stage-frame (d), induction with the two continuations.
+  have _ := @Label.AreSmallOld.ready_run_of_shared_data
+  -- Core lem:stage-frame (d),(ii), the centre and the field of the run.
+  have _ := @Label.AreSmallOld.IsAddedStageEnd.group_of_centre
+  have _ := @Label.AreSmallOld.IsStageFrameRun.field_from_shared_run
   trivial
 
 end CoreLean.WilsonLoop
