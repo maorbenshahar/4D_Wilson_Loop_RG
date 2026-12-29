@@ -92,7 +92,7 @@ structure HasThirdHypothesesOn (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳
   isInsideDatum : ℓ.IsInsideDatum P X 𝔫 Y₁
     ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).centredRows (Y₁ ∩ ℓ.supportPlus) Z V) b₀
   /-- The averages of `c_1^r` on the layers of the sequence of the box. -/
-  averages_box : IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+  averages_box : IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
     (Data.averages 𝔫.cubeTest.hr Z.field) ε'
   /-- The averages of `c_1^r` on the layers of the refinement on `Y_1 ∖ 𝒲₂`. -/
   averages_refinement : IsRegularData 𝔫.cubeTest.hr
@@ -218,7 +218,7 @@ theorem MinimiserConstants.exists_hasThirdHypothesesOn_of_isMoveOn (hr : G.IsLog
   have h𝔟 : 𝔫.toBoundaryParams.IsOfMinimiser K := ⟨h𝔫.cubeTest_eq, hMc⟩
   have hB₀ := K.B₃_nonneg
   -- the centre is regular
-  obtain ⟨W, hW⟩ := h𝔟.exists_support_labelSeqOn_chainNewSupport h𝒳 hL hY
+  obtain ⟨W, hW⟩ := h𝔟.exists_support_labelSeqOn (ℓ := ℓ) hY
   have H₀ := hK.minimiserHyp (h𝔫.fits le_rfl (by norm_num) _) W
   rw [hW] at H₀
   have h₄ : 2 * ((C.L : ℝ) ^ 2 * (K.B₃ * (2 * P.aStar))) ≤ εs := by linarith
@@ -243,8 +243,8 @@ theorem MinimiserConstants.exists_hasThirdHypothesesOn_of_isMoveOn (hr : G.IsLog
     (by positivity) (h₄.trans hεa) hreg hbase.restrict_field
   refine ⟨hav'.mono h₄, fun X hXY ↦ ?_⟩
   obtain ⟨hX, hXY₁⟩ := mem_componentsIn.1 hXY
-  have hYh : ℓ.oldNbhd X (P.oldOrder n) 3 ⊆ Y₁ ∩ ℓ.supportPlus :=
-    (h𝒳.oldNbhd_three_subset hX).trans (inter_subset_inter_right hXY₁)
+  have hYh : ℓ.boxHalfSites P X ⊆ Y₁ ∩ ℓ.supportPlus :=
+    inter_subset_inter_right ((h𝒳 X hX).oldNbhd_oldOrder_three_subset_unionSites.trans hXY₁)
   have hρ : C.spacing (P.oldOrder n) / C.spacing n ≤ 1 :=
     (div_le_one (C.spacing_pos n)).2 (C.spacing_monotone (h𝒳 X hX).oldOrder_lt.le)
   have hϑρ := mul_le_of_le_one_right hϑ₀ hρ
@@ -258,7 +258,8 @@ theorem MinimiserConstants.exists_hasThirdHypothesesOn_of_isMoveOn (hr : G.IsLog
     averages_box := (hav X hXY).mono h₄
     averages_refinement := hav'.mono h₄
     exists_isThirdRealConfig := Hreal hbox h𝔫 h𝔱 hε h16 h5 h₁₄ hϑ₀ (hV X hXY) hδ (hB X hXY)
-      (h𝒵.label X hXY) (h𝒵.labelData_eq X hXY) (h𝒵.oldField_eq X hXY) hXY₁ hYh H₀ hbase
+      (h𝒵.label X hXY) (h𝒵.labelData_eq X hXY) (h𝒵.oldField_eq X hXY) hXY₁ hYh
+      inter_subset_right H₀ hbase
       (by positivity) h₂a hreg hB₁ (by linarith [hϑ.2.2, hδϑ.2.2]) ha₀ }
 
 /-- **The third configuration exists** (Core, `lem:third-exists`), for the domain `Y_1 = 𝖻_X` and
@@ -483,7 +484,7 @@ theorem Label.AreSmallOld.exists_isThirdRealConfig_isInsideDatum_one
   obtain rfl := h𝔫.r_eq
   obtain rfl := h𝔫.eMc_eq
   have h𝔟 : 𝔫.toBoundaryParams.IsOfMinimiser K := ⟨h𝔫.cubeTest_eq, hMc⟩
-  have HY := h𝔟.minimiserHyp_labelSeqOn_chainNewSupport h𝔫.isMinimalOrbit h𝒳 hL
+  have HY := h𝔟.minimiserHyp_labelSeqOn h𝔫.isMinimalOrbit (ℓ := ℓ)
     (𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi hY)
   have hreg : IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁)
       (Y₁ ∩ ℓ.supportPlus) 1 0 := isRegularData_one _ _ _
@@ -494,7 +495,8 @@ theorem Label.AreSmallOld.exists_isThirdRealConfig_isInsideDatum_one
   have hax := HY.isAxialGaugeOn_axialMinimiser 𝔫.𝔱 hreg₁
   rw [mul_zero] at hmem
   obtain ⟨B, hB⟩ := H hL rfl h𝔱 (h𝒳 X hX) HY.two_mul_L_le HY.hasCollar
-    ((h𝒳.oldNbhd_three_subset hX).trans (inter_subset_inter_right hXY))
+    (inter_subset_inter_right ((h𝒳 X hX).oldNbhd_oldOrder_three_subset_unionSites.trans hXY))
+    inter_subset_right
     ((h𝒳 X hX).labelSeqOn_agreeIn_depth hL 𝔫 hXY)
     ((hcrit.of_mem_regularFields hmem).mono ha₀) hmem le_rfl hcs.le hax (V := 1)
     (fun _ _ _ _ _ _ ↦ rfl) le_rfl (fun _ _ _ ↦ by simp) (by simpa using 𝔫.cubeTest.hr.pos.le)

@@ -53,7 +53,7 @@ omit [NeZero N] in
 /-- **The averages of the second field of the centre off the sets `X^{∼-2}`** (Core,
 `def:chain-pair`(iv), the proof of `lem:third-exists`, "The regular data"): if the averages of the
 field are the data of the second link on `Y₂`, whose complement is at the distance `(7M_c + 3)a_n`
-from `Y₁`, they are at the bonds of the layers of the label in `Y₁ ∩ (W⁺ ∪ 𝒵)` with no end in a set
+from `Y₁`, they are at the bonds of the layers of the label in `Y₁ ∩ W⁺` with no end in a set
 `X^{∼-2}` the averages of the field of the base. -/
 theorem averages_field₂_apply_of_forall_notMem (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
     {Y₁ Y₂ : Finset (Site C.size)} (hY₂ : DistGE ((7 * C.L ^ 𝔟.eMc + 3) * C.L ^ n) Y₁ Y₂ᶜ)
@@ -84,9 +84,9 @@ theorem averages_field₂_apply_of_forall_notMem (h𝒳 : ℓ.AreSmallOld P 𝒳
       (Scales.bondsWithin_mono inter_subset_left hbY)
   refine (hF.layer i hi b hbO
     (mem_inter.2 ⟨hsub (mem_inter.1 hx).1, h𝒳.mem_chainOuterRegion_inter_of_forall_notMem hx'
-      (mem_inter.1 hx).2⟩)
+      (mem_union_left _ (mem_inter.1 hx).2)⟩)
     (mem_inter.2 ⟨hsub (mem_inter.1 hy).1, h𝒳.mem_chainOuterRegion_inter_of_forall_notMem hy'
-      (mem_inter.1 hy).2⟩)).trans ?_
+      (mem_union_left _ (mem_inter.1 hy).2)⟩)).trans ?_
   exact (Data.piecewise_apply_of_mem hi hbO').trans
     (h𝒳.chainCutData_apply_of_forall_notMem _ _ hbI)
 

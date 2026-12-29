@@ -111,7 +111,7 @@ variable [NeZero N] [CompactSpace G.carrier] {r : ℝ} {L : ℕ} {K : MinimiserC
 regular with `a` for the sequence of the label on a union `Y₁` of cubes of the side `L M_c`, and
 let `2L²B₃a ≤ a^v_1`.  Then the averages of `F` are regular with `2L²B₃a`
 
-* on the layers of the sequence of the box of a component `X ⊆ Y₁`, on `Y_h = W_h^{∼3}`;
+* on the layers of the sequence of the box of a component `X ⊆ Y₁`, on `Y_h ∩ W⁺`;
 * on the layers of the refinement `eq:third-sequence`, on `(Y₁ ∖ 𝒲₂) ∩ W⁺`. -/
 theorem isRegularData_averages_thirdLink (h𝔫 : 𝔫.MinimiserSetting K hr hG eMc)
     (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L)
@@ -123,7 +123,7 @@ theorem isRegularData_averages_thirdLink (h𝔫 : 𝔫.MinimiserSetting K hr hG 
     (hF : restrict (Y₁ ∩ ℓ.supportPlus) F = axialMinimiser hr
       (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.supportPlus) hG 𝔱 K.a₀v K.a₁v V) :
     (∀ X ∈ ℓ.componentsIn 𝒳 Y₁, IsRegularData hr (ℓ.boxHalfSeq P X 𝔫)
-        (ℓ.oldNbhd X (P.oldOrder n) 3) (Data.averages hr F)
+        (ℓ.boxHalfSites P X) (Data.averages hr F)
           (2 * ((C.L : ℝ) ^ 2 * (K.B₃ * a)))) ∧
       IsRegularData hr (h𝒳.thirdSetting 𝔫.toBoundaryParams hL Y₁).D'
         (Y₁ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus)) (Data.averages hr F)
@@ -133,7 +133,7 @@ theorem isRegularData_averages_thirdLink (h𝔫 : 𝔫.MinimiserSetting K hr hG 
   obtain rfl := h𝔫.eMc_eq
   have h𝔟 : 𝔫.toBoundaryParams.IsOfMinimiser K := ⟨h𝔫.cubeTest_eq, hMc⟩
   have hK := h𝔫.isMinimalOrbit
-  have H := h𝔟.minimiserHyp_labelSeqOn_chainNewSupport hK h𝒳 hL hY
+  have H := h𝔟.minimiserHyp_labelSeqOn hK (ℓ := ℓ) hY
   have Ho := h𝔟.minimiserHyp_outerSeqOn_of_isUnion_grid hK h𝒳 hL hY
   have hsub := thirdSetting_Ω_subset_inter h𝒳 𝔫.toBoundaryParams hL Y₁
   have hle : a ≤ K.a₁v := by
@@ -145,14 +145,13 @@ theorem isRegularData_averages_thirdLink (h𝔫 : 𝔫.MinimiserSetting K hr hG 
   refine ⟨fun X hX ↦ ?_, ?_⟩
   · obtain ⟨hX, hXY⟩ := mem_componentsIn.1 hX
     have Hh := hK.minimiserHyp (h𝔫.fits le_rfl (by norm_num) _) (h𝔫.boxHalfSupport (h𝒳 X hX))
-    have hYh := (h𝒳.oldNbhd_three_subset hX).trans (inter_subset_inter_right hXY)
+    have hYh := (h𝒳 X hX).oldNbhd_oldOrder_three_subset_unionSites.trans hXY
     exact (averages_of_restrict_eq_axialMinimiser h𝔟 H Hh.two_mul_L_le Hh.hasCollar
-      (boxHalfSeq_Ω_subset_labelSeqOn (hYh.trans inter_subset_left)) hYh ha hle haa hV 𝔱 hF).2
+      (boxHalfSeq_Ω_subset_labelSeqOn hYh) (inter_subset_inter_right hYh) ha hle haa hV 𝔱 hF).2
   · exact (averages_of_restrict_eq_axialMinimiser h𝔟 H Ho.two_mul_L_le
       (Ho.hasCollar.of_Ω_one_subset ((hsub 1).trans inter_subset_right))
       (fun i ↦ (hsub i).trans inter_subset_left)
-      (inter_subset_inter subset_rfl (inter_subset_right.trans subset_union_left)) ha hle haa hV 𝔱
-      hF).2
+      (inter_subset_inter subset_rfl inter_subset_right) ha hle haa hV 𝔱 hF).2
 
 end Averages
 

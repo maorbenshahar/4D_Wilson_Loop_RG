@@ -120,7 +120,7 @@ theorem exists_isThirdRealConfig_of_agreeIn {r : ℝ} (hr : G.IsLogRadius r) (hG
         ⦃e : ℕ⦄ ⦃he : e ≤ C.mT⦄ ⦃R : ℕ⦄ [NeZero R] ⦃D : DomainSeq C.toScales e he R⦄
         ⦃W₁ : Finset (Site C.size)⦄ ⦃V V₁ : Data G C.toScales⦄ ⦃a₀ α ϖ : ℝ⦄
         ⦃U : SupportField G W₁⦄,
-      2 * C.L ≤ R * C.L ^ e → D.HasCollar W₁ → ℓ.oldNbhd X (P.oldOrder n) 3 ⊆ W₁ →
+      2 * C.L ≤ R * C.L ^ e → D.HasCollar W₁ → ℓ.boxHalfSites P X ⊆ W₁ → W₁ ⊆ ℓ.supportPlus →
       D.AgreeIn (hX.stageLocalSeq hL 𝔫 P.depth) (ℓ.oldNbhd X (P.oldOrder n) 3) →
       IsCritical 𝔫.cubeTest.hr D W₁ 𝔫.cubeTest.hG a₀ V₁ U →
       U ∈ regularFields D W₁ 𝔫.cubeTest.hG α → 0 ≤ α → α ≤ cs →
@@ -137,9 +137,9 @@ theorem exists_isThirdRealConfig_of_agreeIn {r : ℝ} (hr : G.IsLogRadius r) (hG
   classical
   obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_isOldRegionConfig_of_agreeIn hr hG
   refine ⟨Cs, hCs, cs, hcs, ?_⟩
-  intro C hL 𝔫 hr𝔫 h𝔱 n ℓ P X hX e he R _ D W₁ V V₁ a₀ α ϖ U hRM hcol hW₁ hD hcrit hU hα hαs hax
+  intro C hL 𝔫 hr𝔫 h𝔱 n ℓ P X hX e he R _ D W₁ V V₁ a₀ α ϖ U hRM hcol hW₁ hWP hD hcrit hU hα hαs hax
     hV hϖ hV₁ hsm
-  obtain ⟨B, hB, hB₀⟩ := H hL hr𝔫 h𝔱 hX hRM hcol hW₁ hD hcrit hU hα hαs hax hV hϖ
+  obtain ⟨B, hB, hB₀⟩ := H hL hr𝔫 h𝔱 hX hRM hcol hW₁ hWP hD hcrit hU hα hαs hax hV hϖ
     (fun hh b hb ↦ hV₁ hh b (Scales.mem_bondsWithin.2 ⟨hb (C.centre_mem_bondCells_left hh b),
       hb (C.centre_mem_bondCells_right hh b)⟩)) hsm
   subst hr𝔫
@@ -177,10 +177,14 @@ theorem exists_isThirdRealConfig_of_agreeIn {r : ℝ} (hr : G.IsLogRadius r) (hG
     Scales.mem_bondsWithin.2 ⟨mem_sdiff.2 ⟨h₁, hb₁'.1⟩, mem_sdiff.2 ⟨h₂, hb₁'.2⟩⟩
   have hbD := (hD.mem_layerBonds_iff hbY).2
     (hX.mem_layerBonds_and_mem_boxBonds_of_mem_bondsWithin_sdiff hL 𝔫 hbA).1
-  have hlay : (ℓ.boxHalfSeq P X 𝔫).ContainsLayerBlocks (ℓ.oldNbhd X (P.oldOrder n) 3) :=
-    DomainSeq.containsLayerBlocks_of_isUnion hh
-      (Label.isUnion_cells_oldNbhd_oldOrder P.toOperationParams 3)
-      (Label.boxHalfSeq_Ω_succ_oldOrder ..)
+  have hlay := ℓ.containsLayerBlocks_boxHalfSites P X 𝔫
+  have hs {x} (hx : x ∈ ℓ.oldNbhd X (P.oldOrder n) 3)
+      (hx' : x ∉ ℓ.oldNbhd X (P.oldOrder n) 1) : x ∈ ℓ.boxHalfSites P X :=
+    mem_inter.2 ⟨hx, ℓ.componentSupport_subset_supportPlus X
+      (hX.mem_componentSupport_of_notMem_oldNbhd
+        (hX.oldNbhd_oldOrder_three_subset_unionSites hx) hx')⟩
+  have h₁ := hs h₁ hb₁'.1
+  have h₂ := hs h₂ hb₁'.2
   have e : (LieSpace.expChart (B _ b) : G.carrier) = V₁ _ b.1 b.2 := by
     have e₁ := hB.averages_eqOnLayers.layer _ hh b hb h₁ h₂
     rw [Data.expMul_apply, Label.boxHalfData_of_notMem hh hb₁, Data.averages_apply_of_le _ _ hh,
@@ -207,8 +211,9 @@ following property.  In the setting of `prop:box-pair` at `ε`, let the plaquett
 at most `ε`, let the centres of the box and of the data of the label in `X` be those at `V`, let `Z`
 be a centre of the chain with these data in `X` and with the field `F` of `f X` at the bonds with an
 end in `W_h^{∼1}`, and let the field `B'` of the box have values in `𝔤` with `‖B'‖ ≤ δ`.  Let the
-third link on a domain `Y₁ ⊇ X` with the support `W₁ ⊇ W_h^{∼3}` be regular, its data regular with
-the constant `ε₁`, and let `B₃ ε₁ ≤ c_s` and `C_s B₃ ε₁ + (ϑ a_h/a_n + δ) ≤ r_G`, `ϑ = C₂₄M⁷ε`.
+third link on a domain `Y₁ ⊇ X` with the support `W_h^{∼3} ∩ W⁺ ⊆ W₁ ⊆ W⁺` be regular,
+its data regular with the constant `ε₁`, and let
+`B₃ ε₁ ≤ c_s` and `C_s B₃ ε₁ + (ϑ a_h/a_n + δ) ≤ r_G`, `ϑ = C₂₄M⁷ε`.
 Then the configuration of the link has the properties `Label.IsThirdRealConfig` with
 
 * `‖B_r‖ ≤ 2(C_s B₃ ε₁ + ϑ a_h/a_n + δ)`;
@@ -238,7 +243,7 @@ theorem exists_isThirdRealConfig_thirdLink [NeZero N] [CompactSpace G.carrier] {
         (∀ i hi, i ≤ P.oldOrder n + 1 → ∀ b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1),
           Z.oldField i b.1 b.2 = (f X).old i b.1 b.2) →
       ∀ {Y₁ W₁ : Finset (Site C.size)}, (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁ →
-        ℓ.oldNbhd X (P.oldOrder n) 3 ⊆ W₁ →
+        ℓ.boxHalfSites P X ⊆ W₁ → W₁ ⊆ ℓ.supportPlus →
         (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).MinimiserHyp hr W₁ hG K.a₀v K.a₁v K.B₃ →
         (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsRegularCentre hr hG W₁ K.a₀v K.a₁v
           (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z) →
@@ -259,7 +264,7 @@ theorem exists_isThirdRealConfig_thirdLink [NeZero N] [CompactSpace G.carrier] {
   obtain ⟨Cs, hCs, cs, hcs, H⟩ := Label.exists_isThirdRealConfig_of_agreeIn hr hG
   refine ⟨Cs, hCs, cs, hcs, ?_⟩
   intro L K Kd eMc c₉ B₈ c₁₀ c₁₄ C₂₄ hbox C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX ε hε h16 h5 h₁₄ hϑ₀ V hV
-    R f 𝒵 δ hδ hB h𝒵 Z hc hF Y₁ W₁ hY hW₁ HY hZ ε₁ hε₁ hε₁a hreg hcs₁ hsm a₀ ha₀
+    R f 𝒵 δ hδ hB h𝒵 Z hc hF Y₁ W₁ hY hW₁ hWP HY hZ ε₁ hε₁ hε₁a hreg hcs₁ hsm a₀ ha₀
   obtain ⟨t, ht⟩ := h𝔫.exists_ofRetained_eq h𝔱.usesAxialOrMeanTransports
   have hrr := h𝔫.r_eq
   subst hrr
@@ -282,7 +287,7 @@ theorem exists_isThirdRealConfig_thirdLink [NeZero N] [CompactSpace G.carrier] {
   have hin := fun {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)} ↦
     h𝒳.thirdLink_data_apply (𝔫 := 𝔫) hX hL hY Z (hi := hi) (b := b)
   have h3 := (h𝒳 X hX).oldNbhd_oldOrder_three_subset_componentInterior
-  refine H hL rfl h𝔱 (h𝒳 X hX) HY.two_mul_L_le HY.hasCollar hW₁
+  refine H hL rfl h𝔱 (h𝒳 X hX) HY.two_mul_L_le HY.hasCollar hW₁ hWP
     ((h𝒳 X hX).labelSeqOn_agreeIn_depth hL 𝔫 hY)
     ((hcrit.of_mem_regularFields hmem).mono ha₀) hmem hα hcs₁ hax
     (fun i hi b hb hbY hbW ↦ ((hin hb (Scales.bondsWithin_mono h3 hbY)).1 hbW).trans
