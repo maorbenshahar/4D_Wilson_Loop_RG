@@ -2600,6 +2600,7 @@ public import CoreLean.WilsonLoop.Core.ThirdLinkIdentity
 public import CoreLean.WilsonLoop.Core.ThirdLinkLayers
 public import CoreLean.WilsonLoop.Core.ThirdLinkMove
 public import CoreLean.WilsonLoop.Core.ThirdPair
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseBounds
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseCentres
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseReference
 public import CoreLean.WilsonLoop.Core.ThirdPairBounds
@@ -2746,6 +2747,7 @@ public import CoreLean.WilsonLoop.Core.TwoMinimisersNear
 public import CoreLean.WilsonLoop.Core.TwoMoves
 public import CoreLean.WilsonLoop.Core.TwoMovesCurl
 public import CoreLean.WilsonLoop.Core.TwoPointMoments
+public import CoreLean.WilsonLoop.Core.TwoUnitBound
 public import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
 public import CoreLean.WilsonLoop.Core.UniformLandau
 public import CoreLean.WilsonLoop.Core.UniformLandauGauge

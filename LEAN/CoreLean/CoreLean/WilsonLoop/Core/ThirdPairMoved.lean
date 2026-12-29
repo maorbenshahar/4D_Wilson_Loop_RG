@@ -275,7 +275,7 @@ theorem form_eq (he : e ≤ 1 / 1536) (he₀ : 0 ≤ e) :
 
 omit hD in
 /-- `Ad_{w̃}^{-1}𝔗` has its values in `𝔤^c` on these bonds. -/
-private theorem insideForm_mem (hG : G.LieInput) (he : e ≤ 1 / 1536) (he₀ : 0 ≤ e) :
+theorem insideForm_mem (hG : G.LieInput) (he : e ≤ 1 / 1536) (he₀ : 0 ≤ e) :
     ∀ b ∈ bondsIn (ℓ.thirdNear P 𝒳 Y eMc), D.insideForm H₁ H₂ b.1 b.2 ∈ G.lieC := by
   intro b hb
   obtain ⟨s₁, s₂⟩ := spacing_mul_norm_le hI h𝒳 hY hL h14 heMc he₀ (mem_bondsIn.1 hb).1 b.1

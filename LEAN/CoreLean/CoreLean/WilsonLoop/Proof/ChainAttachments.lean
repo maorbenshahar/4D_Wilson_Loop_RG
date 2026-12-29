@@ -14,6 +14,7 @@ public import CoreLean.WilsonLoop.Core.PieceChain
 public import CoreLean.WilsonLoop.Core.PieceConnected
 public import CoreLean.WilsonLoop.Core.PieceSum
 public import CoreLean.WilsonLoop.Core.RealThirdFieldOfBase
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseBounds
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseCentres
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
@@ -505,6 +506,11 @@ theorem chainAttachments : True := by
   -- eq:third-base-centre-bound.
   have _ := @ThirdPairData.centreGauge_mem
   have _ := @Label.IsThirdPairOperation.norm_centreGauge_mul_gauge_sub_one_le
+  -- prop:third-pair-base, "The first and the third condition": eq:third-base-reset, the constant
+  -- τ₁, and the relation of the configurations of the base.
+  have _ := @Label.IsThirdPairOperation.exists_isTwoUnitBoundAt_gauge
+  have _ := @Label.IsThirdPairOperation.exists_isTwoUnitBoundAt_gauge_max
+  have _ := @Label.IsThirdPairOperation.eqOnBondsIn_config_and_form_mem
   trivial
 
 end CoreLean.WilsonLoop
