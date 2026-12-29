@@ -94,8 +94,41 @@ variable [NeZero N] [CompactSpace G.carrier] {R : ℝ} {hr : G.IsLogRadius R}
 local notation "links" => AreChainLinks h𝒳 hL 𝔫 hr hG ν ϑcol ϑf ϑ Cl Cfl cg Cβ
   Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃
 
+variable (h𝒳 hL 𝔫 hr hG ν ϑcol ϑf ϑ Cl Cfl cg Cβ Y₂ Y₃ Z Λ₂ Λ₃) in
+/-- The first two links used to estimate `S₂` in `prop:membership-moves`.
+The first flow yields the fluctuation of the second link. No third link
+is available yet when checking (c) of `prop:third-configuration`. -/
+structure HasFirstTwoLinks : Prop where
+  one_le : 1 ≤ n
+  enlarge₂_subset : (πₙ).enlargeSites 1 ((πₙ).unionSites Y₂) ⊆ (πₙ).unionSites Y₃
+  rate_nonneg : 0 ≤ ν.rate
+  flowConst_nonneg : 0 ≤ Cfl
+  linkConst_nonneg : 0 ≤ Cl
+  inner₃ : Λ₃.argument.inner = 0
+  link₃ : (𝔖₃).IsChainLink n ((πₙ).unionSites Y₃) hr hG ν ϑcol ϑf ϑ Cl U₃ Λ₃.centre
+    Λ₃.cutoff Λ₃.baseConst Λ₃.size Λ₃.argument Λ₃.move Λ₃.exponent Λ₃.factor
+  flow₃' : (𝔖₃).IsCollarFlow hG ν Cfl cg Cβ U₃ Λ₃.centre Λ₃.refConst Λ₃.baseConst
+    ⟨Λ₃.argument.toFlowBase, Λ₃.move, Λ₃.exponent⟩ Λ₂.argument.fluctuation Λ₃.gauge
+  link₂ : (𝔖₂).IsChainLink n ((πₙ).unionSites Y₂) hr hG ν ϑcol ϑf ϑ Cl U₂ Λ₂.centre
+    Λ₂.cutoff Λ₂.baseConst Λ₂.size Λ₂.argument Λ₂.move Λ₂.exponent Λ₂.factor
+
+local notation "earlyLinks" => HasFirstTwoLinks h𝒳 hL 𝔫 ν Y₂ Y₃ Z Λ₂ Λ₃
+  hr hG ϑcol ϑf ϑ Cl Cfl cg Cβ
+
+/-- Restrict a chain to the links used in (c) of `prop:third-configuration`. -/
+theorem AreChainLinks.firstTwo (H : links) : earlyLinks where
+  one_le := H.one_le
+  enlarge₂_subset := H.enlarge₂_subset
+  rate_nonneg := H.rate_nonneg
+  flowConst_nonneg := H.flowConst_nonneg
+  linkConst_nonneg := H.linkConst_nonneg
+  inner₃ := H.inner₃
+  link₃ := H.link₃
+  flow₃' := H.flow₃'
+  link₂ := H.link₂
+
 /-- The second estimate of `chain_linkSource_le` needs only the early source. -/
-theorem secondLinkSource_le_early (H : links)
+theorem HasFirstTwoLinks.secondLinkSource_le (H : earlyLinks)
     (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1)
     (h𝔑 : ∀ y ∈ (πₙ).unionSites Y₃, 𝔑₂ y ≤ ϑ₆)
     (hϑ : 5 * secondMoveConst C.L ν.rate Cfl Cl * ϑ₆ ≤ 1) (x : Site C.size) :
@@ -105,7 +138,7 @@ theorem secondLinkSource_le_early (H : links)
   have hδ := H.rate_nonneg
   have hf := H.flowConst_nonneg
   have hl := H.linkConst_nonneg
-  have hn : 1 ≤ n := H.one_le_oldOrder.trans H.oldOrder_lt.le
+  have hn : 1 ≤ n := H.one_le
   have hsub := ((πₙ).subset_enlargeSites 1 ((πₙ).unionSites Y₂)).trans H.enlarge₂_subset
   have hc₃ : 0 ≤ linkSourceConst Cl 1 := by linarith [le_linkSourceConst hl zero_le_one]
   have hc := mul_nonneg hf hc₃
@@ -133,17 +166,25 @@ theorem secondLinkSource_le_early (H : links)
         rw [mul_assoc]
         exact mul_le_mul_of_nonneg_left (hs₃ z hzY) hf) hy
   unfold earlyChainSource at h𝔑 ⊢
-  exact secondLinkSource_le hsub hδ hf hl (fun y hy ↦ secondMove_holder_le hn
+  exact AreSmallOld.secondLinkSource_le hsub hδ hf hl (fun y hy ↦ secondMove_holder_le hn
     H.enlarge₂_subset hf hl hβ.1 hβ.2
     (fun z hz ↦ (hs₃ z hz).trans (mul_le_mul_of_nonneg_right h₃ (chainSource_nonneg z)))
     H.flow₃' H.link₂ h𝔑 hϑ hy)
     (fun z hz ↦ (hs₂ z hz).trans (mul_le_mul_of_nonneg_right h₂ (chainSource_nonneg z))) x
 
+/-- The early source estimate for a full chain (`prop:membership-moves`). -/
+theorem secondLinkSource_le_early (H : links)
+    (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1)
+    (h𝔑 : ∀ y ∈ (πₙ).unionSites Y₃, 𝔑₂ y ≤ ϑ₆)
+    (hϑ : 5 * secondMoveConst C.L ν.rate Cfl Cl * ϑ₆ ≤ 1) (x : Site C.size) :
+    S₂ x ≤ secondLinkConst C.L ν.rate Cfl Cl * 𝔑₂ x :=
+  H.firstTwo.secondLinkSource_le hβ h𝔑 hϑ x
+
 variable {σ C₂₈ : ℝ} {g g₀ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
 
 /-- In particular, the required bound on `Y₁ ∖ 𝒲₂` within ten units of `𝒲₂`
 in `HasMoveSources.moveSizes`. No third-link smallness is used. -/
-theorem HasMoveSources.secondSource_le (h : moves) (H : links) (hv : ν₁ ≤ 6)
+theorem HasMoveSources.secondSource_le_of_firstTwo (h : moves) (H : earlyLinks) (hv : ν₁ ≤ 6)
     (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1)
     (hs : h𝒳.IsSecondSource hL 𝔫 ν Y₂ Z C₂₈ σ arg₂ g g₀)
     (hc : 0 ≤ C₂₈) (hσ : 0 ≤ σ)
@@ -154,13 +195,24 @@ theorem HasMoveSources.secondSource_le (h : moves) (H : links) (hv : ν₁ ≤ 6
   have hb := h.earlyChainSource_le hv (by positivity) hf (hs.hasInnerBound hc hσ)
   have hr := h.profile.nonneg n
   have hl := secondLinkConst_nonneg (C := C) (ν := ν) H.flowConst_nonneg H.linkConst_nonneg
-  refine (secondLinkSource_le_early H hβ (fun y _ ↦ hb y) hϑ x).trans
+  refine (H.secondLinkSource_le hβ (fun y _ ↦ hb y) hϑ x).trans
     (le_trans ?_ (mul_le_mul_of_nonneg_right hK (by positivity)))
   rw [mul_assoc]
   refine mul_le_mul_of_nonneg_left ((hb x).trans ?_) hl
   rw [mul_add, show 3 * (C₂₈ * C.M * σ) = 3 * C₂₈ * (C.M * σ) by ring]
   exact add_le_add (le_mul_of_one_le_left hr (le_max_left _ _))
     (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))
+
+/-- The bound of (c) of `prop:third-configuration` for an assembled chain. -/
+theorem HasMoveSources.secondSource_le (h : moves) (H : links) (hv : ν₁ ≤ 6)
+    (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1)
+    (hs : h𝒳.IsSecondSource hL 𝔫 ν Y₂ Z C₂₈ σ arg₂ g g₀)
+    (hc : 0 ≤ C₂₈) (hσ : 0 ≤ σ)
+    (hf : ∀ c, (𝔖₃).exponentSource (arg₃).exponent c ≤ C₂₈ * C.M * σ)
+    (hϑ : 5 * secondMoveConst C.L ν.rate Cfl Cl * (r n + 3 * (C₂₈ * C.M * σ)) ≤ 1)
+    (hK : secondLinkConst C.L ν.rate Cfl Cl * max 1 (3 * C₂₈) ≤ K)
+    (x : Site C.size) : S₂ x ≤ K * (r n + C.M * σ) :=
+  h.secondSource_le_of_firstTwo H.firstTwo hv hβ hs hc hσ hf hϑ hK x
 
 variable {t τ tΛ e ρ₁ : ℝ}
 local notation "σ₂" => chainSecondSize h𝒳 hL 𝔫 ν Y₂ Y₃ Z arg₂ arg₃ t τ tΛ e

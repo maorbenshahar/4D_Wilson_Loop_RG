@@ -102,6 +102,17 @@ private theorem boundary_le {𝔖 : LocalisedSetting C.eM_le_mT 27 𝔫.toBounda
     (hu.trans ((mul_le_of_le_one_left hn (by linarith only [hv])).trans
       (layerProfile_le_radius hp z)))
 
+/-- The weighted boundary supremum in `eq:third-smallness` at every site,
+including sites of the one-step enlargement, by `eq:boundary-field-condition`. -/
+theorem BoundaryProfile.unitNormOn_le
+    {𝔖 : LocalisedSetting C.eM_le_mT 27 𝔫.toBoundaryParams.heMc 27}
+    {Y : Finset (C.pi n ℓ.ord_le).Idx} {χ : Site C.size → ℝ} {A : Form1 N C.size}
+    {U : Config N C.size}
+    (h : h𝒳.BoundaryProfile hL 𝔫 ν r ν₁ Y 𝔖 U χ A)
+    (hp : HasMoveProfile C n ν.rate r) (hv : ν₁ ≤ 6) (y : Site C.size) :
+    𝔖.unitNormOn (𝔖.boundarySites n ((πₙ).unionSites Y)) ν.rate U A y ≤ r n :=
+  boundary_le h hp hv y
+
 variable {t τ tΛ e K ρ₁ : ℝ} {Λ : LinkObjects N C.toScales G}
 
 local notation "ς" => chainSecondSize h𝒳 hL 𝔫 ν Y₂ Y₃ Z J₂ J₃ t τ tΛ e

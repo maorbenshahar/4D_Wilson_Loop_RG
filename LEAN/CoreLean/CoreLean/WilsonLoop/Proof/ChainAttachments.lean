@@ -1306,6 +1306,13 @@ theorem chainAttachments : True := by
   -- Core prop:third-configuration, memberships on the enlarged domain of the link.
   have _ := @Label.AreSmallOld.thirdField_mem_lieC
   have _ := @Label.AreSmallOld.IsSecondOutput.extend_gauge
+  -- Core prop:membership-moves, eq:third-smallness and prop:third-inside.
+  have _ := @Label.AreSmallOld.exists_third_move_threshold
+  have _ := @Label.AreSmallOld.AreSecondConfigMaps.firstTwoLinks
+  have _ := @Label.AreSmallOld.HasMoveSources.third_smallness
+  have _ := @MinimiserConstants.IsCollarFlowConstants.exists_third_radius
+  have _ := @exists_third_log_bound
+  have _ := @Label.AreSmallOld.HasThirdAtPair.inside
   trivial
 
 end CoreLean.WilsonLoop
