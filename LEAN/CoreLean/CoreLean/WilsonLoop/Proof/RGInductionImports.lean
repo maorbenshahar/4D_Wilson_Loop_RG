@@ -278,6 +278,7 @@ public import CoreLean.WilsonLoop.Core.LinkFamilyFrameBase
 public import CoreLean.WilsonLoop.Core.LocalPartSmall
 public import CoreLean.WilsonLoop.Core.LocalReference
 public import CoreLean.WilsonLoop.Core.LowerCells
+public import CoreLean.WilsonLoop.Core.LowerScaleActualCoordinates
 public import CoreLean.WilsonLoop.Core.LowerScaleDomains
 public import CoreLean.WilsonLoop.Core.LumpedActionFirstOrder
 public import CoreLean.WilsonLoop.Core.LumpedActionFirstOrderSum
@@ -524,6 +525,9 @@ public import CoreLean.WilsonLoop.Proof.LayerBaseRuns
 public import CoreLean.WilsonLoop.Proof.LayerRepresentativeRuns
 public import CoreLean.WilsonLoop.Proof.LevelChainRun
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
+public import CoreLean.WilsonLoop.Proof.LowerScaleActualCover
+public import CoreLean.WilsonLoop.Proof.LowerScaleActualDomains
+public import CoreLean.WilsonLoop.Proof.LowerScaleActualFamilies
 public import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 public import CoreLean.WilsonLoop.Proof.OperationTestNumbers
 public import CoreLean.WilsonLoop.Proof.Reduction
