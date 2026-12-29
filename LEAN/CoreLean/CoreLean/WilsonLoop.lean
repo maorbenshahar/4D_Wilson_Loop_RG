@@ -2627,6 +2627,7 @@ public import CoreLean.WilsonLoop.Core.TestFactorisation
 public import CoreLean.WilsonLoop.Core.TestsAtMinimiserConstants
 public import CoreLean.WilsonLoop.Core.ThirdConfigClosed
 public import CoreLean.WilsonLoop.Core.ThirdConfigClosedCentre
+public import CoreLean.WilsonLoop.Core.ThirdConfigClosedRows
 public import CoreLean.WilsonLoop.Core.ThirdConfigDataBoundary
 public import CoreLean.WilsonLoop.Core.ThirdConfigDataBox
 public import CoreLean.WilsonLoop.Core.ThirdConfigDataCentres
