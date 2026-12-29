@@ -2007,6 +2007,8 @@ public import CoreLean.WilsonLoop.Core.PieceSymmetry
 public import CoreLean.WilsonLoop.Core.PlainChain
 public import CoreLean.WilsonLoop.Core.PlainChainFrame
 public import CoreLean.WilsonLoop.Core.PlainChainLinks
+public import CoreLean.WilsonLoop.Core.PlainChainPair
+public import CoreLean.WilsonLoop.Core.PlainChainPairSource
 public import CoreLean.WilsonLoop.Core.PlainCovariance
 public import CoreLean.WilsonLoop.Core.PlainCurrent
 public import CoreLean.WilsonLoop.Core.PlainCurrentDerivative

@@ -491,6 +491,9 @@ theorem chainAttachments : True := by
   -- Core eq:plain-current-interpolation, with the moment from eq:background-derivative.
   have _ := @DomainSeq.dStarD_backgroundForm_sub_le
   have _ := @ChainFar.plain_current_interpolation
+  -- The plain pair away from the treated region, Core lem:chain-far.
+  have _ := @Label.AreSmallOld.plain_excess_le
+  have _ := @Label.AreSmallOld.plain_pair
   trivial
 
 end CoreLean.WilsonLoop
