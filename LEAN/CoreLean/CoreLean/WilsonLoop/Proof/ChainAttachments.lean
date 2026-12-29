@@ -878,6 +878,9 @@ theorem chainAttachments : True := by
   -- The label, the order-zero test and the set of a piece in def:term-pieces.
   have _ := @OperationPairs.Reading.ofScale
   have _ := @OperationPairs.reading_at_piece.{0}
+  -- prop:membership-through(c), the two third readings and the comparison cases.
+  have _ := @OperationPairs.Defined.thirdBase
+  have _ := @OperationPairs.History.bases
   trivial
 
 end CoreLean.WilsonLoop
