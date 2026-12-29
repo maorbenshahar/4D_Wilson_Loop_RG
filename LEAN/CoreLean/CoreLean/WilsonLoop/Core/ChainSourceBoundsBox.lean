@@ -135,7 +135,6 @@ local notation "cap₂" => (6210 + linkSourceConst Cl 1) *
 /-- The stronger, scaled estimate of `s_h` in the last paragraph of
 `prop:chain-excess`, from the pointwise second-link tests in its own units. -/
 theorem collarSource_le_scaled (H : links) (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1)
-    (hlog : (𝔖₂).IsLogMove Λ₂.cutoff arg₂ Λ₂.move)
     (hδ : 4 * Real.log C.L ≤ ν.rate * (27 * (C.L : ℝ) ^ C.eM))
     (h : raw₂) (ha : 0 ≤ a) (hrn : 0 ≤ r n) (hb : 0 ≤ p.B) :
     sₕ ≤ (cap₂) * (C.spacing (P.oldOrder n) / C.spacing n * (r n + p.B)) := by
@@ -150,7 +149,7 @@ theorem collarSource_le_scaled (H : links) (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1
       (hz.trans (Nat.succ_le_succ (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right C.L_pos
         (h𝒳.sc_le_of_Ω_subset hL (D := (𝔖₂).D) chainOldΩ_subset_chainNewΩ y)))))
   refine (supOn_le_iff (by positivity)).2 fun x hx ↦
-    (h.linkSource_le H.link₂ hlog hball hrate hc hβ x).trans ?_
+    (h.linkSource_le H.link₂ hball hrate hc hβ x).trans ?_
   rw [mul_assoc, mul_assoc]
   refine mul_le_mul_of_nonneg_left ((DomainSeq.decaySup_le_iff (by positivity)).2
     fun y _ ↦ ?_) hp
@@ -328,7 +327,7 @@ local notation "cap₂" => (6210 + linkSourceConst Cl 1) *
 /-- The five raw budgets, the two late bounds and the support restrictions
 of `MoveBoxBounds` from the local data of the three configurations. -/
 theorem MoveBoxInputs.moveBoxBounds (I : boxes) (B : split₁) (D : stages)
-    (H : links) (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1) (hlog : (𝔖₂).IsLogMove Λ₂.cutoff arg₂ Λ₂.move)
+    (H : links) (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1)
     (hδ : 4 * Real.log C.L ≤ ν.rate * (27 * (C.L : ℝ) ^ C.eM))
     (hrn : 0 ≤ r n) (hu : (cap₂) ≤ u) :
     MoveBoxBounds h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z arg₁ arg₂ arg₃ r T p (rawCap) := by
@@ -353,7 +352,7 @@ theorem MoveBoxInputs.moveBoxBounds (I : boxes) (B : split₁) (D : stages)
   have hd := D.datum
   have hq := D.error
   have ht := D.thirdSize_le hrn hB I.scaled
-    ((collarSource_le_scaled H hβ hlog hδ I.tests I.coeff hrn hB₀).trans
+    ((collarSource_le_scaled H hβ hδ I.tests I.coeff hrn hB₀).trans
       (mul_le_mul_of_nonneg_right hu (mul_nonneg
         (div_nonneg (C.spacing_pos _).le (C.spacing_pos _).le) (by positivity)))) I.size
   have hz : 0 ≤ rem₅ := by unfold MoveExcessParams.remainder; positivity

@@ -97,7 +97,6 @@ local notation "links" => AreChainLinks h𝒳 hL 𝔫 hr hG ν ϑcol ϑf ϑ Cl C
 /-- The second estimate of `chain_linkSource_le` needs only the early source. -/
 theorem secondLinkSource_le_early (H : links)
     (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1)
-    (hlog : (𝔖₂).IsLogMove Λ₂.cutoff arg₂ Λ₂.move)
     (h𝔑 : ∀ y ∈ (πₙ).unionSites Y₃, 𝔑₂ y ≤ ϑ₆)
     (hϑ : 5 * secondMoveConst C.L ν.rate Cfl Cl * ϑ₆ ≤ 1) (x : Site C.size) :
     S₂ x ≤ secondLinkConst C.L ν.rate Cfl Cl * 𝔑₂ x := by
@@ -137,7 +136,7 @@ theorem secondLinkSource_le_early (H : links)
   exact secondLinkSource_le hsub hδ hf hl (fun y hy ↦ secondMove_holder_le hn
     H.enlarge₂_subset hf hl hβ.1 hβ.2
     (fun z hz ↦ (hs₃ z hz).trans (mul_le_mul_of_nonneg_right h₃ (chainSource_nonneg z)))
-    H.flow₃' H.link₂ hlog h𝔑 hϑ hy)
+    H.flow₃' H.link₂ h𝔑 hϑ hy)
     (fun z hz ↦ (hs₂ z hz).trans (mul_le_mul_of_nonneg_right h₂ (chainSource_nonneg z))) x
 
 variable {σ C₂₈ : ℝ} {g g₀ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
@@ -145,7 +144,7 @@ variable {σ C₂₈ : ℝ} {g g₀ : Site C.size → (Matrix (Fin N) (Fin N) �
 /-- In particular, the required bound on `Y₁ ∖ 𝒲₂` within ten units of `𝒲₂`
 in `HasMoveSources.moveSizes`. No third-link smallness is used. -/
 theorem HasMoveSources.secondSource_le (h : moves) (H : links) (hv : ν₁ ≤ 6)
-    (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1) (hlog : (𝔖₂).IsLogMove Λ₂.cutoff arg₂ Λ₂.move)
+    (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1)
     (hs : h𝒳.IsSecondSource hL 𝔫 ν Y₂ Z C₂₈ σ arg₂ g g₀)
     (hc : 0 ≤ C₂₈) (hσ : 0 ≤ σ)
     (hf : ∀ c, (𝔖₃).exponentSource (arg₃).exponent c ≤ C₂₈ * C.M * σ)
@@ -155,7 +154,7 @@ theorem HasMoveSources.secondSource_le (h : moves) (H : links) (hv : ν₁ ≤ 6
   have hb := h.earlyChainSource_le hv (by positivity) hf (hs.hasInnerBound hc hσ)
   have hr := h.profile.nonneg n
   have hl := secondLinkConst_nonneg (C := C) (ν := ν) H.flowConst_nonneg H.linkConst_nonneg
-  refine (secondLinkSource_le_early H hβ hlog (fun y _ ↦ hb y) hϑ x).trans
+  refine (secondLinkSource_le_early H hβ (fun y _ ↦ hb y) hϑ x).trans
     (le_trans ?_ (mul_le_mul_of_nonneg_right hK (by positivity)))
   rw [mul_assoc]
   refine mul_le_mul_of_nonneg_left ((hb x).trans ?_) hl
@@ -170,7 +169,7 @@ local notation "sₕ" => collarSource h𝒳 hL 𝔫 ν Y₁ Y₂ Z Λ₂
 /-- The two sizes in `prop:membership-moves` with the collar estimate supplied
 by `prop:second-configuration` and the first two source estimates. -/
 theorem HasMoveSources.moveSizes_of_secondSource (h : moves) (H : links) (hv : ν₁ ≤ 6)
-    (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1) (hlog : (𝔖₂).IsLogMove Λ₂.cutoff arg₂ Λ₂.move)
+    (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1)
     (hs : h𝒳.IsSecondSource hL 𝔫 ν Y₂ Z C₂₈ σ₂ arg₂ g g₀)
     (hc : 0 ≤ C₂₈)
     (hf : ∀ c, (𝔖₃).exponentSource (arg₃).exponent c ≤ C₂₈ * C.M * σ₂)
@@ -186,6 +185,6 @@ theorem HasMoveSources.moveSizes_of_secondSource (h : moves) (H : links) (hv : �
       LocalisedSetting.unitNormOn_nonneg)) (supOn_nonneg fun _ ↦
         LocalisedSetting.unitNormOn_nonneg)) he
   exact h.moveSizes hv hK ht hτ htΛ he hρ hw hd hq hΛ hb fun x _ _ ↦
-    h.secondSource_le H hv hβ hlog hs hc hσ hf hϑ hK' x
+    h.secondSource_le H hv hβ hs hc hσ hf hϑ hK' x
 
 end CoreLean.WilsonLoop.Label.AreSmallOld

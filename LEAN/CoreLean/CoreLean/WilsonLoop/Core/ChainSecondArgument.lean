@@ -73,6 +73,50 @@ theorem innerForm_eq_zero_of_mem_boundarySites (hY : Cubes.IsUnionOfComponents �
     rw [dinf_comm]
     omega
 
+/-- **The bonds on which `𝒜°` does not vanish lie in the boxes** (Core,
+`prop:second-configuration`): the cut-off `θ_∂` vanishes at the sites far from the hole, the hole is
+deep in the boxes, and `𝔞` vanishes off the boxes of the components in the domain. -/
+theorem mem_bondsIn_or_innerForm_eq_zero (h𝒳 : ℓ.AreSmallOld P 𝒳)
+    (hL : 28 ≤ C.L) {eMc : ℕ} (he : eMc + 2 ≤ C.eM) {Y : Finset (C.pi n ℓ.ord_le).Idx}
+    {θ : Site C.size → ℝ} (hθ : IsHoleCutoff C.toScales eMc (P.oldOrder n)
+      (ℓ.chainNbhd P 𝒳 2) θ) (v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ)
+    (d : Fin 4 × Site C.size) :
+    (∃ X ∈ 𝒳, X ⊆ Y ∧ d ∈ bondsIn (ℓ.treatedBox P X)) ∨
+      ∀ 𝔞 : Form1 N C.size, (∀ x, (∀ X ∈ 𝒳, X ⊆ Y → x ∉ ℓ.treatedBox P X) →
+        ∀ μ, 𝔞 μ x = 0) → innerForm θ v 𝔞 d.1 d.2 = 0 := by
+  by_cases hx : d.2 ∈ siteNbhd (ℓ.chainNbhd P 𝒳 2)
+    (8 * C.L ^ eMc * C.L ^ P.oldOrder n)
+  swap
+  · exact .inr fun 𝔞 _ ↦ innerForm_eq_zero hθ hx _
+  by_cases hbox : ∃ X ∈ 𝒳, X ⊆ Y ∧ d.2 ∈ ℓ.treatedBox P X
+  · obtain ⟨X, hX, hXY, hxX⟩ := hbox
+    refine .inl ⟨X, hX, hXY, mem_bondsIn.2 ⟨hxX, (h𝒳.mem_treatedBox_of_dinf_le hL he hX hxX hx
+      ?_).1⟩⟩
+    have h₀ : 0 < C.L ^ eMc * C.L ^ P.oldOrder n := mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)
+    have := dinf_add_unit d.2 d.1
+    rw [Blocks.dinf_comm] at this
+    exact this.trans (by rw [mul_assoc]; omega)
+  · push Not at hbox
+    exact .inr fun 𝔞 h𝔞 ↦ by simp [innerForm, h𝔞 _ hbox, Ad]
+
+/-- `a_n ‖𝒜°‖ ≤ t` for a form `𝔞` as in `IsSecondFrame`, which vanishes off the boxes. -/
+theorem IsSecondFrame.mul_norm_innerForm_le {𝔟 : BoundaryParams C G}
+    {Y : Finset (C.pi n ℓ.ord_le).Idx} {Y₃ : Finset (Site C.size)} {W c₃ U : Config N C.size}
+    {VΛ : Config N (C.cellNum n)} {V₀ : ComplexData N C.toScales} {θ : Site C.size → ℝ}
+    {u₀ k₃ v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {𝔞 : Form1 N C.size} {t δ : ℝ}
+    (F : h𝒳.IsSecondFrame 𝔟 hL Y Y₃ W c₃ U VΛ V₀ θ u₀ k₃ v 𝔞 t δ) (ht : 0 ≤ t)
+    (h𝔞 : ∀ x, (∀ X ∈ 𝒳, X ⊆ Y → x ∉ ℓ.treatedBox P X) → ∀ μ, 𝔞 μ x = 0)
+    (μ : Fin 4) (x : Site C.size) : C.spacing n * ‖innerForm θ v 𝔞 μ x‖ ≤ t := by
+  rcases mem_bondsIn_or_innerForm_eq_zero (Y := Y) h𝒳 hL 𝔟.eMc_add_two_le F.isHoleCutoff v (μ, x)
+    with ⟨X, hX, hXY, hb⟩ | h
+  · refine le_trans ?_ (F.form_le hX hXY hb).2
+    refine mul_le_mul_of_nonneg_left ?_ (C.spacing_pos n).le
+    rw [innerForm, norm_neg, norm_smul, Complex.norm_real,
+      Real.norm_of_nonneg (F.isHoleCutoff.mem_Icc x).1,
+      G.opNorm_Ad (inv_mem (F.gauge_mem hX hXY (mem_bondsIn.1 hb).1))]
+    exact mul_le_of_le_one_left (norm_nonneg _) (F.isHoleCutoff.mem_Icc x).2
+  · rwa [h 𝔞 h𝔞, norm_zero, mul_zero]
+
 include F
 
 /-- **`𝒜°` has its values in `𝔤^c`** (Core, `eq:second-objects`), for a form `𝔞` which vanishes off
@@ -103,7 +147,8 @@ variable [NeZero N]
 /-- **The data of the second configuration satisfy the hypotheses of `lem:chain-link`** (Core, the
 proof of `prop:second-configuration`), in the setting of the refinement on `Y₂ ∖ 𝒲₂`, for a base of
 this setting with the configuration `W₀`: with the bound `s₁` of `n_{𝔶₃} + n_{𝒜°} + n^∂_{𝐇'₂}` and
-the bound `s₂` of `E°`, which is `0` off the layers of the old sequence. -/
+the bound `s₂` of `E°`, which is `0` off the layers of the old sequence, if the forms are small on
+`Y₂^∼`. -/
 theorem IsSecondFrame.isLinkArgument (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     {hG : G.LieInput} {ν : FlowNumbers}
     (h𝔞 : ∀ x, (∀ X ∈ 𝒳, X ⊆ Y → x ∉ ℓ.treatedBox P X) → ∀ μ, 𝔞 μ x = 0)
@@ -113,6 +158,8 @@ theorem IsSecondFrame.isLinkArgument (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     (hW : W = expMul (C.spacing 0 : ℂ) y₃ B.config) (hy : ∀ b ∈ bondsIn (𝔖₂).X, y₃ b.1 b.2 ∈ G.lieC)
     (hH : ∀ b ∈ bondsIn (𝔖₂).X, H₂ b.1 b.2 ∈ G.lieC)
     (hk : ∀ x ∈ (𝔖₂).X, k₃ x ∈ G.carrier ⊔ G.complexified)
+    (hsm : (𝔖₂).IsSmallLinkArgument n ((C.pi n ℓ.ord_le).unionSites Y)
+      (ℓ.secondLinkArgument P 𝒳 B y₃ H₂ 𝔞 θ u₀ k₃ v V₀ U))
     (hs₁ : ∀ x ∈ (𝔖₂).Y, (𝔖₂).weightedUnitNorm ν.rate (U₂.extend 1).toConfig y₃ x +
       (𝔖₂).weightedUnitNorm ν.rate (U₂.extend 1).toConfig (innerForm θ v 𝔞) x +
         (𝔖₂).unitNormOn ((𝔖₂).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y)) ν.rate
@@ -130,6 +177,7 @@ theorem IsSecondFrame.isLinkArgument (hY : Cubes.IsUnionOfComponents 𝒳 Y)
       exponent_mem := hE.mem
       inner_eq_zero := fun b _ hbS ↦ innerForm_eq_zero_of_mem_boundarySites hY h𝔞 hbS
       exponent_eq_zero := hE.eq_zero
+      isSmall := hsm
       exists_le := ⟨s₁, s₂, le_rfl, hs₁, hs₂, hE.norm_le⟩ }
   have hle : G.carrier ⊔ G.complexified ≤ G.lieCStabilizer :=
     sup_le G.carrier_le_lieCStabilizer (GaugeGroup.complexified_le_lieCStabilizer hG)

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.LinkRepairCollar
 public import CoreLean.WilsonLoop.Core.BodyDataSecondArgument
 public import CoreLean.WilsonLoop.Core.BodySecondField
 public import CoreLean.WilsonLoop.Core.ChainSecondTrivial
@@ -228,14 +229,15 @@ theorem MinimiserConstants.exists_isSecondArgument_of_isRealSecondBase [Connecte
   have hK₁₀ : 0 < K₁ := zero_lt_one.trans_le hK₁
   obtain ⟨c₂, hc₂, K𝔟, hK𝔟, H⟩ :=
     Label.AreSmallOld.exists_secondField_ofPair_decaysNearBoundary hG L (zero_le_one.trans hK₀)
-  refine ⟨min (min c₁ c₂) (1 / (2 * K₁)), by positivity, K𝔟, hK𝔟, fun C₁₉ θ hC₁₉ ↦ ?_⟩
+  refine ⟨min (min c₁ c₂) (min (1 / (2 * K₁)) (1 / 2048)), by positivity, K𝔟, hK𝔟,
+    fun C₁₉ θ hC₁₉ ↦ ?_⟩
   obtain ⟨C₃₇, hC₃₇, H⟩ := H C₁₉ θ hC₁₉
   refine ⟨C₃₇, hC₃₇, ?_⟩
   intro K eMc ν hK hMc hν₀ hδ hBd C 𝔫 h𝔫 n ℓ P 𝒳 h𝒳 hL X hX R 𝒵 f Zr Zr₂ c₉ B₈ C₂₄ ρ B₆ ϑ₁ C₃ t ε ς₃
     β tΛ τ₀ m Cfl Cl e V H₃ 𝔄 A' y₃ B k₃ h₀ hC₂₄ hB₈ hε hZ hsm hB hF hk hς F₃ t' hF₃ hreg κ βd E hE
     hEA hE₁₉ hEθ hθM s₂ hs₂ hc₁₂ H₂ hH₂
   simp only [le_min_iff] at hς
-  obtain ⟨⟨hς₁, hς₂⟩, hς₃⟩ := hς
+  obtain ⟨⟨hς₁, hς₂⟩, hς₃, hς₄⟩ := hς
   rw [le_div_iff₀ (by positivity)] at hς₃
   have hD := h𝒳.areConfigDomains_bodyCubes hX
   have hne := hD.first.isConn.nonempty
@@ -312,6 +314,10 @@ theorem MinimiserConstants.exists_isSecondArgument_of_isRealSecondBase [Connecte
       unitNorm_form_le := hB₂.unitNorm_form_le
       form_mem := fun b _ ↦ hmem b.1 b.2
       cutReference_eq := fun X' hX' _ b hb ↦ Label.AreSmallOld.cutReference_pairArguments hX' hb
+      boundary_small := hdec₂.isSmallForm_collarBonds (by
+          rw [← mul_assoc]
+          exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by norm_num)))
+        (by positivity) (by linarith)
       exists_le := ⟨m, _, hB.isSourceBound, by positivity, fun x _ ↦ hbound x, by linarith⟩ }
 
 end CoreLean.WilsonLoop

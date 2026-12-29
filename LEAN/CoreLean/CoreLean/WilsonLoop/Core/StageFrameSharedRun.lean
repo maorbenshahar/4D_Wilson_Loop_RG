@@ -167,8 +167,9 @@ local notation "paste" => fun i p ↦ stageCutoffGauge h𝒳 hX hL 𝔫 i
 the base, the centre and the analytic families are stated separately
 from the bounds proved by induction. The charges `s i` include the
 factor `Cfl` of (d) and must also cover the larger one-site estimate
-of `Ready.base_at_hole`. No step or readiness witnesses below the initial
-link are required. -/
+of `Ready.base_at_hole`. The forms are assumed small on all bonds of the
+enlarged domains, as `lem:chain-link` needs. No step or readiness
+witnesses below the initial link are required. -/
 theorem ready_run_of_shared_data
     (hl : 0 ≤ Cl) (hfl : 0 ≤ Cfl) (hϑ : 0 < ϑ) (hϑ' : ϑ ≤ 1 / 16)
     (hR : P.depth + 2 ≤ C.R n)
@@ -195,6 +196,8 @@ theorem ready_run_of_shared_data
       κ m p y = z m p y * κ (m + 1) p y)
     (hfields : ∀ m < P.depth, ∀ p, (T m).inner p = stageInnerForm θ (κ (m + 1) p) (f m p) ∧
       (T m).outer p = stageOuterForm (κ (m + 1) p) (f m p))
+    (hsm : ∀ m < P.depth, ∀ p ∈ Q,
+      (Rₘ m).IsSmallLinkArgument n (Yₘ m) ((T m).argument p))
     (hana : ∀ m < P.depth, ∀ d ∈ bondsIn (Rₘ m).X,
       AnalyticOnNhd ℂ (fun p ↦ (κ (m + 1) p d.2 : Mat)) Q ∧
       AnalyticOnNhd ℂ (fun p ↦ f m p d.1 d.2) Q ∧
@@ -311,6 +314,7 @@ theorem ready_run_of_shared_data
           realGauge := hreal m hm'
           mem := ?_
           cutoff := ?_
+          isSmall := hsm m hm'
           rows := ?_
           nonneg := hs₃
           fields := ?_
@@ -378,8 +382,8 @@ theorem ready_run_of_shared_data
       have hnew : isReady m (T m) := by
         refine H rfl hr hn hfo.parent hfo.base
           (fun p hp x hx hy ↦ (hfo.form p hp x hx hy).trans hfo.inside) ?_
-          (fun x hx _ ↦ hfo.units x hx) hfo.gauge hfo.realGauge hfo.mem hfo.cutoff hfo.rows
-          hfo.nonneg hu hv huv h₁ h₂ hfo.analytic hfo.analyticRows hM hrp
+          (fun x hx _ ↦ hfo.units x hx) hfo.gauge hfo.realGauge hfo.mem hfo.cutoff hfo.isSmall
+          hfo.rows hfo.nonneg hu hv huv h₁ h₂ hfo.analytic hfo.analyticRows hM hrp
           hfo.small.1 hfo.small.2.1 hs₁ hs₂ hfo.collar hfo.reference hs₄.1 hs₄.2
           hfo.centre.1 hfo.centre.2.1 hfo.centre.2.2
         intro p hq x hx hx'

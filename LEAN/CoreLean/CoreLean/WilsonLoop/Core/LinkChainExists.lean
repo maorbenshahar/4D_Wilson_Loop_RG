@@ -25,8 +25,6 @@ first two links of the chain at a pair, with the data of `prop:first-configurati
 * **The third link.**  Its form `𝔄` is the field `𝔶₂` of the second one, and its base is `W₀`.  The
   forms `𝒜°₁`, `𝐇'₁` and the function `E°₁` of `prop:third-configuration`(i)–(ii) are an argument,
   with the hypotheses of `lem:chain-link` on them, which the proposition proves from its bounds.
-* **The logarithm.**  `LocalisedSetting.IsLogMove` for the forms `𝒜₂` and `𝒜₁` is not a conclusion
-  of `lem:chain-link` in the form of `LocalisedSetting.IsChainLinkMap`; see `LinkChain.lean`.
 
 ## References
 

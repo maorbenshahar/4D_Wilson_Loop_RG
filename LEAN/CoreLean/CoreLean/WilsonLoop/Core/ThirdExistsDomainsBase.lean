@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.LinkRepairCollar
 public import CoreLean.WilsonLoop.Core.ChainCentreArgument
 public import CoreLean.WilsonLoop.Core.ChainCollars
 public import CoreLean.WilsonLoop.Core.ChainSecondDefined
@@ -174,7 +175,7 @@ theorem exists_isCentreBase_of_isChainBase {r : ℝ} (hr : G.IsLogRadius r) (hG 
     refine ⟨by linarith, ?_, by linarith, by linarith, by linarith⟩
     rw [show K.B₃ * (K₁ * (c₀ + c₀)) = 2 * (K.B₃ * (K₁ * c₀)) by ring]
     linarith
-  refine ⟨min (min c₀ c₂) (1 / 2), by positivity, ?_⟩
+  refine ⟨min (min c₀ c₂) (1 / 2048), by positivity, ?_⟩
   intro C 𝔫 h𝔫 hL n ℓ P 𝒳 h𝒳 h1 hhn Y₁ Y X₁ Y₂ Y₃ hY hY₂ E _ _ s sℝ U F KΛ t τ₀ h ht htc hτ
     hτc R sΛ tΛ z Zr Zr₂ Z hZU hZ₃ hZ₂ c₉ B₈ ρ B₆ C₃ ε A' hε hbox
   obtain rfl := h𝔫.L_eq
@@ -221,7 +222,8 @@ theorem exists_isCentreBase_of_isChainBase {r : ℝ} (hr : G.IsLogRadius r) (hG 
   · have hplus := (h.first.arguments hbᵣ).2.2
     refine
       { exists_isFirstArgument := ⟨_, _, _, _, Harg rfl rfl ht htc.1.2 hτ hε hδ hZ₃
-          (hg₃.isFlowBase bᵣ hbᵣ) hbox hplus le_rfl⟩
+          (hg₃.isFlowBase bᵣ hbᵣ) hbox hplus
+            (h.first.isSmallForm hτc.2 hbᵣ) le_rfl⟩
         isRealSecondBase := ⟨hg₂.isFlowBase bᵣ hbᵣ, hplus, hg₂.mem_carrier bᵣ hbᵣ'⟩
         form_mem := fun d hd ↦ ?_
         gauge_mem := hg₃.mem_carrier bᵣ hbᵣ' }
@@ -232,7 +234,7 @@ theorem exists_isCentreBase_of_isChainBase {r : ℝ} (hr : G.IsLogRadius r) (hG 
     refine (lt_of_le_of_lt ((mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)).trans h₂) ?_)
     · exact C.spacing_monotone (Nat.zero_le _)
     · linarith [Real.log_two_gt_d9]
-  · refine hg₂.anchorBound hτc.2 hb hbᵣ ?_
+  · refine hg₂.anchorBound (hτc.2.trans (by norm_num)) hb hbᵣ ?_
     exact mem_sdiff.2 ⟨hY.subset₁₂ (boundaryLayer_subset hx),
       h𝒳.notMem_chainNbhd_of_forall_notMem (forall_notMem_componentInterior_of_mem_boundaryStrip hL
         hY.unionSites_subset (boundaryLayer_subset_boundaryStrip hx)) (by norm_num)⟩

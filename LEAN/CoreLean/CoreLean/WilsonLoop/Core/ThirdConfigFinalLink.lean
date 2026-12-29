@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.LinkRepairThird
 public import CoreLean.WilsonLoop.Core.ThirdConfigFinalSupport
 public import CoreLean.WilsonLoop.Core.ThirdConfigFinalSizes
 public import CoreLean.WilsonLoop.Core.ThirdConfigDomains
@@ -530,14 +531,16 @@ theorem exists_third_link_sizes {Krow : ℝ} (ht : 0 < ϑ) :
       Krow ≤ K ∧ C₃₁ = 68 * K ∧ 451800 * K₀ ≤ 68 * K ∧
       (1 + κχ) * (KE + 1) ≤ 68 * K ∧ K₀ * ϑ₅ ≤ 1 / 3100000 ∧
       K * ϑ₅ ≤ 1 / 32 ∧ 68 * K * ϑ₅ ≤ (exists_bondRows_mem_lieC G).choose ∧
+      68 * K * ϑ₅ ≤ 1 / 2048 ∧
       (2 + 4 * (68 * K)) * ϑ₅ ≤ ϑ := by
   let K := max (max 1 Krow) (max (3100000 * K₀) ((1 + κχ) * (KE + 1)))
   have hK : 1 ≤ K := (le_max_left _ _).trans (le_max_left _ _)
   have hscale : 3100000 * K₀ ≤ K := (le_max_left _ _).trans (le_max_right _ _)
   have hcut : (1 + κχ) * (KE + 1) ≤ K := (le_max_right _ _).trans (le_max_right _ _)
-  obtain ⟨C₃₁, hC, θ, hp, rfl, hs, hl, he⟩ := exists_third_threshold G hK ht
+  obtain ⟨C₃₁, hC, θ, hp, rfl, hs, hl, hs', he⟩ := exists_third_threshold G hK ht
   exact ⟨K, hK, _, hC, θ, hp, (le_max_right _ _).trans (le_max_left _ _), rfl,
-    by linarith, by linarith, by linarith [mul_le_mul_of_nonneg_right hscale hp.le], hs, hl, he⟩
+    by linarith, by linarith, by linarith [mul_le_mul_of_nonneg_right hscale hp.le], hs, hl, hs',
+    he⟩
 
 local notation "arg" u:arg => thirdData h𝒳 hL 𝔫 F₁ K₂ d₂ χ aX u V B₁ y₂
   (ChainArguments.form₁ A) k₂
@@ -581,6 +584,8 @@ theorem IsSecondOutput.third_configuration_of_rows (H₂out : output₂)
     (hK : 1 ≤ K) (hς : 0 ≤ ς) (hm₂ : 0 ≤ m₂) (hq : 0 ≤ qE) (hH₀ : 0 ≤ Hmax)
     (hsmall : C.M * ς + m₂ + Hmax + r' + qE ≤ ϑ₅)
     (hs : K * ϑ₅ ≤ 1 / 32) (hlog : 68 * K * ϑ₅ ≤ (exists_bondRows_mem_lieC G).choose)
+    (hs' : 68 * K * ϑ₅ ≤ 1 / 2048)
+    (hsm : (𝔖₁).IsSmallLinkArgument n D₁ (thirdLinkArgument B₁ y₂ k₂ A.form₁))
     (ht : (2 + 4 * (68 * K)) * ϑ₅ ≤ ϑ) (hτ : τ₀ ≤ ϑ)
     (hcol : (𝔖₁).D'.HasCollar (𝔖₁).Y)
     (hB : (𝔖₁).IsFlowBase 𝔫.cubeTest.hG ν U₁ M.centre τ₀ B₁)
@@ -659,11 +664,24 @@ theorem IsSecondOutput.third_configuration_of_rows (H₂out : output₂)
     hstageB hsupp hχ₀ hdiff hKE hδ hdist hdj hϑ hϑς hδn hmax hδ' hqE hK₁ hκχ hr hq hKK hKK' hx
   have hp {x} (hx : x ∈ (𝔖₁).plusSites) := H₂out.unitNorm_plus (Y₁ := Y₁) h1 hn hM
     hY₂.isConn hY₂.subset_of_nonempty_inter h₁₂ h₂₃ hδ hC hCl he hx
+  have hsum : 68 * K * (ς + r' + qE) ≤ 1 / 2048 :=
+    (mul_le_mul_of_nonneg_left (by linarith only [hsmall, mul_le_mul_of_nonneg_right hM₀ hς, hm₂,
+      hH₀]) (by linarith only [hK])).trans hs'
+  have hε' : ε ≤ 1 / 4194304 := by
+    have hle₁ := mul_le_mul_of_nonneg_right hKK hr
+    have hle₂ := mul_le_mul_of_nonneg_left (show r' ≤ ς + r' + qE by linarith only [hς, hq])
+      (show 0 ≤ 68 * K by linarith only [hK])
+    linarith only [he', hle₁, hle₂, hsum]
+  have hinner₀ := H₂out.isSmallForm_thirdInner (χ := χ) (aX := aX) hY.subset_of_nonempty_inter hsub
+    h₁₂ H₂out.frame.isHoleCutoff hI hF hβ₀.le (by linarith only [hβd, hd']) hβ htΛ
+    (by linarith only [h₀, hτ₀, mul_nonneg hc₂₈ hς]) hε' (fun X hX y hy ↦ (hsupp X hX y hy).1)
+    fun x hx ↦ (hinner ((𝔖₁).Y_subset_plusSites hx)).trans hsum
   obtain ⟨hJ, hE⟩ := thirdData_of_comparisons (F := F₁) («d₂» := d₂) (h := u) («V» := V) hY
     H₂out.frame.isHoleCutoff hcut hB
     (fun b hb ↦ H₂out.secondConfig.form_mem b (bondsIn_mono hX hb)) hF.gauge_mem hΨ ha hk hH
     hδ hK hς
-    hm₂ hH₀ hr hq hsmall hs hlog (fun x hx ↦ (hp hx).trans (hm x hx)) hboundary
+    hm₂ hH₀ hr hq hsmall hs hlog (isSmallLinkArgument_thirdData hsm hinner₀)
+    (fun x hx ↦ (hp hx).trans (hm x hx)) hboundary
     (fun x hx _ ↦ hinner hx) hcomp
   have hstrip := H₂out.gauge_thirdInner_on_strip (χ := χ) (aX := aX)
     hY.subset_of_nonempty_inter hY₂.subset_of_nonempty_inter hsub hχ₂ hI hδ hCfl hβ hε hsh hss
@@ -723,6 +741,8 @@ theorem IsSecondOutput.third_configuration_of_transform (H₂out : output₂)
     (hK : 1 ≤ K) (hς : 0 ≤ ς) (hm₂ : 0 ≤ m₂) (hq : 0 ≤ qE) (hH₀ : 0 ≤ Hmax)
     (hsmall : C.M * ς + m₂ + Hmax + r' + qE ≤ ϑ₅)
     (hs : K * ϑ₅ ≤ 1 / 32) (hlog : 68 * K * ϑ₅ ≤ (exists_bondRows_mem_lieC G).choose)
+    (hs' : 68 * K * ϑ₅ ≤ 1 / 2048)
+    (hsm : (𝔖₁).IsSmallLinkArgument n D₁ (thirdLinkArgument B₁ y₂ k₂ A.form₁))
     (ht : (2 + 4 * (68 * K)) * ϑ₅ ≤ ϑ) (hτ : τ₀ ≤ ϑ)
     (hcol : (𝔖₁).D'.HasCollar (𝔖₁).Y)
     (hB : (𝔖₁).IsFlowBase 𝔫.cubeTest.hG ν U₁ M.centre τ₀ B₁)
@@ -771,7 +791,8 @@ theorem IsSecondOutput.third_configuration_of_transform (H₂out : output₂)
   refine H₂out.third_configuration_of_rows u
     hY hY₂ h1 hn hM hsub h₁₂ h₂₃ hδ hC hCl he hχ₂ hI hD hsh h₂in hsub' hF hbase hβ₀ hβd hd'
     ht₀ he₃ hτ₀ htΛ hϑ hcβ hc₂₈ hω hδn hsh₀ heps hκ hcoeff hsize hstageB hχ₀ hdiff hKE
-    hdist hdj hmax hδ' hqE hκχ hKK hKK' hsupp hone hK hς hm₂ hq hH₀ hsmall hs hlog ht hτ
+    hdist hdj hmax hδ' hqE hκχ hKK hKK' hsupp hone hK hς hm₂ hq hH₀ hsmall hs hlog hs' hsm
+    ht hτ
     hcol hB hΨ ha hk hH hm hboundary ?_ hbdy (fun i hi b hb hy hn _ ↦ hmatch i hi b hb hy hn)
     hstage hplain hmaps hc herr hres
   intro i hi b hb hy he
@@ -818,6 +839,8 @@ theorem IsSecondOutput.third_configuration_of_local_data (H₂out : output₂)
     (hK : 1 ≤ K) (hς : 0 ≤ ς) (hm₂ : 0 ≤ m₂) (hq : 0 ≤ qE) (hH₀ : 0 ≤ Hmax)
     (hsmall : C.M * ς + m₂ + Hmax + r' + qE ≤ ϑ₅)
     (hs : K * ϑ₅ ≤ 1 / 32) (hlog : 68 * K * ϑ₅ ≤ (exists_bondRows_mem_lieC G).choose)
+    (hs' : 68 * K * ϑ₅ ≤ 1 / 2048)
+    (hsm : (𝔖₁).IsSmallLinkArgument n D₁ (thirdLinkArgument B₁ y₂ k₂ A.form₁))
     (ht : (2 + 4 * (68 * K)) * ϑ₅ ≤ ϑ) (hτ : τ₀ ≤ ϑ)
     (hcol : (𝔖₁).D'.HasCollar (𝔖₁).Y)
     (hB : (𝔖₁).IsFlowBase 𝔫.cubeTest.hG ν U₁ M.centre τ₀ B₁)
@@ -868,7 +891,8 @@ theorem IsSecondOutput.third_configuration_of_local_data (H₂out : output₂)
   refine H₂out.third_configuration_of_transform h₁
     hY hY₂ h1 hn hM hsub h₁₂ h₂₃ hδ hC hCl he hχ₂ hI hD hsh h₂in hsub' hF hbase hβ₀ hβd hd'
     ht₀ he₃ hτ₀ htΛ hϑ hcβ hc₂₈ hω hδn hsh₀ heps hκ hcoeff hsize hstageB hχ₀ hdiff hKE
-    hdist hdj hmax hδ' hqE hκχ hKK hKK' hsupp hone hK hς hm₂ hq hH₀ hsmall hs hlog ht hτ
+    hdist hdj hmax hδ' hqE hκχ hKK hKK' hsupp hone hK hς hm₂ hq hH₀ hsmall hs hlog hs' hsm
+    ht hτ
     hcol hB hΨ ha hk hH hm hboundary hcomp ?_ (by intros; rfl) hstage hplain hmaps hc herr hres
   intro i hi b hb hy
   obtain ⟨hV, hchart, hg⟩ := hbdy i hi b hb hy

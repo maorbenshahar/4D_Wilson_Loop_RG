@@ -185,7 +185,7 @@ in the first metric, the same expression controls the link in the third
 metric (Core `prop:chain-excess`). -/
 theorem thirdLinkSource_le_of_pointwise (H : links) (hY : Cubes.IsUnionOfComponents 𝒳 Y₁)
     (hδ : 4 * Real.log C.L ≤ ν.rate * (27 * (C.L : ℝ) ^ C.eM))
-    (hlog : (𝔖₁).IsLogMove Λ₁.cutoff J₁ Λ₁.move) (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1)
+    (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1)
     {F R : Site C.size → ℝ} (hf : ∀ y, 0 ≤ F y) (hr₀ : ∀ y, 0 ≤ R y)
     (hf' : ∀ x y, Real.exp (-(ν.rate / 2) * (𝔖₃).D'.siteDist x y) * F y ≤ F x)
     (hr' : ∀ x y, Real.exp (-(ν.rate / 2) * (𝔖₃).D'.siteDist x y) * R y ≤ R x)
@@ -199,7 +199,7 @@ theorem thirdLinkSource_le_of_pointwise (H : links) (hY : Cubes.IsUnionOfCompone
       (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right C.L_pos (ℓ.sc_toDomainSeq_le y)))))
   have hc := H.linkConst_nonneg
   have hrate := H.rate_nonneg
-  refine (h.linkSource_le H.link₁ hlog hball hrate hc hβ x).trans ?_
+  refine (h.linkSource_le H.link₁ hball hrate hc hβ x).trans ?_
   rw [mul_assoc]
   refine mul_le_mul_of_nonneg_left ?_ (by unfold linkSourceConst; positivity)
   have hqx := (chainUnitRatio_mem (h𝒳 := h𝒳) (hL := hL) x).1.le
@@ -263,7 +263,7 @@ the unrefined source at the centre is needed. -/
 theorem ThirdSourceSplit.global (B : rows) (D : stages) (I : inputs) (H : links)
     (hY : Cubes.IsUnionOfComponents 𝒳 Y₁)
     (hδ : 4 * Real.log C.L ≤ ν.rate * (27 * (C.L : ℝ) ^ C.eM))
-    (hlog : (𝔖₁).IsLogMove Λ₁.cutoff J₁ Λ₁.move) (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1)
+    (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1)
     (ha : 1 ≤ a) (hK : factor ≤ K)
     (hs : ∀ y ∈ (𝔖₁).plusSites,
       M₁ outer y + M₁ (J₁).inner y + M₁ (J₁).fluctuation y ≤ 1 / 10240)
@@ -302,7 +302,7 @@ theorem ThirdSourceSplit.global (B : rows) (D : stages) (I : inputs) (H : links)
     exact (le_supOn (H.enlarge₁_subset₃ hy)).trans
       (le_add_of_nonneg_left (by positivity))
   refine le_trans ?_ (mul_le_mul_of_nonneg_right hK (hn x))
-  refine thirdLinkSource_le_of_pointwise H hY hδ hlog hβ (F := fun _ ↦ Q)
+  refine thirdLinkSource_le_of_pointwise H hY hδ hβ (F := fun _ ↦ Q)
     (R := fun z ↦ p.ω + 𝔇 z) (fun _ ↦ hς.trans hQ) (fun z ↦ add_nonneg hω (hd z))
     (fun y z ↦ mul_le_of_le_one_left (hς.trans hQ) (Real.exp_le_one_iff.2
       (mul_nonpos_of_nonpos_of_nonneg (by linarith) ((𝔖₃).D'.siteDist_nonneg y z))))

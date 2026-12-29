@@ -470,6 +470,8 @@ theorem IsSecondOutput.third_configuration_of_layer_data (H₂out : output₂)
     (hK : 2 ≤ K) (hς : 0 ≤ ς) (hm₂ : 0 ≤ m₂) (hq : 0 ≤ qE) (hH₀ : 0 ≤ Hmax)
     (hsmall : C.M * ς + m₂ + Hmax + r' + qE ≤ ϑ₅)
     (hlog : 68 * K * ϑ₅ ≤ (exists_bondRows_mem_lieC G).choose)
+    (hs' : 68 * K * ϑ₅ ≤ 1 / 2048)
+    (hsm : (𝔖₁).IsSmallLinkArgument n D₁ (thirdLinkArgument B₁ y₂ k₂ A.form₁))
     (ht : (2 + 4 * (68 * K)) * ϑ₅ ≤ ϑ) (hτ : τ₀ ≤ ϑ)
     (hcol : (𝔖₁).D'.HasCollar (𝔖₁).Y)
     (hB : (𝔖₁).IsFlowBase 𝔫.cubeTest.hG ν U₁ M.centre τ₀ B₁)
@@ -558,7 +560,7 @@ theorem IsSecondOutput.third_configuration_of_layer_data (H₂out : output₂)
     h₂in hsub' hF hbase hβ₀ hβd hd' ht₀ he₃ hτ₀ htΛ hϑ hcβ hc₂₈ hω hδn hsh₀ heps hκ hcoeff
     hsize hstageB (fun X hx x ↦ by rw [abs_of_nonneg (hχ X hx x).1]; exact (hχ X hx x).2)
     hdiff hKE hdist hdj hmax hδ' hqE hκχ hKK hKK' hsupp hone hk₁ hς hm₂ hq hH₀ hsmall hs
-    hlog ht hτ hcol hB hΨ (fun X hx c hc _ ↦ ha X hx c hc) hkX hH hm hboundary ?_ hAd ?_ ?_
+    hlog hs' hsm ht hτ hcol hB hΨ (fun X hx c hc _ ↦ ha X hx c hc) hkX hH hm hboundary ?_ hAd ?_ ?_
     hplain hmaps hc ?_ hres
   · let d := 512 * K₀ * (r')
     have hd : 0 ≤ d := by unfold d; positivity

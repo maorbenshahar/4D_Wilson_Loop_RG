@@ -83,6 +83,7 @@ theorem Ready.exists_ready_step (hr : G.IsLogRadius r) (hG : G.LieInput) (L : �
       (∀ p ∈ P, ∀ b ∈ bondsIn 𝔗.X, D.inner p b.1 b.2 ∈ G.lieC ∧ D.outer p b.1 b.2 ∈ G.lieC) →
       (∀ p ∈ P, ∀ b ∈ bondsIn 𝔗.X, (b.2 ∈ 𝔗.boundarySites n Y ∨
         b.2 + unit _ b.1 ∈ 𝔗.boundarySites n Y) → D.inner p b.1 b.2 = 0) →
+      (∀ p ∈ P, 𝔗.IsSmallLinkArgument n Y (D.argument p)) →
       (∀ p ∈ P, 𝔗.IsLinkExponent G (D.exponent p) D.b) → 0 ≤ D.b →
       ∀ {u v : ℝ}, 0 ≤ u → 0 ≤ v → u + v ≤ D.a →
       (∀ p ∈ P, ∀ y ∈ 𝔗.plusSites, unitNorm U.toConfig (D.inner p) (𝔗.D.spacingAt y) y ≤ u) →
@@ -106,7 +107,7 @@ theorem Ready.exists_ready_step (hr : G.IsLogRadius r) (hG : G.LieInput) (L : �
   obtain ⟨δ, hδ, hδϑ, H⟩ := exists_stageThreshold hr hG L hl hf hϑ
   refine ⟨δ, hδ, hδϑ, ?_⟩
   intro S hSL e e' R R' he he' _ _ 𝔖 𝔗 n Y Y' ν U E _ _ P Pℝ cg Cβ c c' D T h hn
-    heq hbase hplus hhole hunit hg hgr hmem hcut hrows hb u v hu hv huv hi ho ha ha'
+    heq hbase hplus hhole hunit hg hgr hmem hcut hsm hrows hb u v hu hv huv hi ho ha ha'
     ϑcol ϑf hM hres hτ hτδ hsδ hγ hcol hU ht htδ hB hr' hBr
   subst L
   obtain ⟨han, hre⟩ := h.config_on_X
@@ -141,6 +142,7 @@ theorem Ready.exists_ready_step (hr : G.IsLogRadius r) (hG : G.LieInput) (L : �
       rows := hrows
       nonneg := hb
       fields := ?_
+      isSmall := hsm
       analytic := ?_
       real_config := ?_
       real_gauge := hgr

@@ -181,7 +181,7 @@ theorem isLinkArgument_stageLinkArgument {s₁ s₂ : ℝ}
     (hE : 𝔖.IsLinkExponent G E s₂) (h₂ : 0 ≤ s₂)
     (h₁ : ∀ x ∈ 𝔖.Y, 𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig A x +
       𝔖.unitNormOn (𝔖.boundarySites n Y) ν.rate (U.extend 1).toConfig H x ≤ s₁)
-    (hs : s₁ + s₂ ≤ s) :
+    (hs : s₁ + s₂ ≤ s) (hsm : 𝔖.IsSmallLinkArgument n Y (stageLinkArgument B A H E)) :
     𝔖.IsLinkArgument n Y hG ν U Z τ s (stageLinkArgument B A H E) where
   isFlowBase := hB
   fluctuation_mem _ _ := (G.lieCSubmodule hG).zero_mem
@@ -190,6 +190,7 @@ theorem isLinkArgument_stageLinkArgument {s₁ s₂ : ℝ}
   exponent_mem := hE.mem
   inner_eq_zero := hzero
   exponent_eq_zero := hE.eq_zero
+  isSmall := hsm
   exists_le := by
     refine ⟨s₁, s₂, hs, fun x hx ↦ ?_, h₂, hE.norm_le⟩
     simpa only [stageLinkArgument, ← unitNormOn_plusSites, unitNormOn_zero, zero_add] using h₁ x hx

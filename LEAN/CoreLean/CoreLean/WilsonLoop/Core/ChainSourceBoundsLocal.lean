@@ -170,7 +170,7 @@ of the two-unit suprema, on all of `Y₁ ∖ 𝒲₂` (Core `prop:chain-excess`)
 theorem ThirdSourceSplit.local_bound (B : rows) (D : stages) (I : previous) (H : links)
     (hY : Cubes.IsUnionOfComponents 𝒳 Y₁)
     (hδ : 4 * Real.log C.L ≤ ν.rate * (27 * (C.L : ℝ) ^ C.eM))
-    (hlog : (𝔖₁).IsLogMove Λ₁.cutoff J₁ Λ₁.move) (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1)
+    (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1)
     (ha : 1 ≤ a) (hK : factor ≤ K)
     (hs : ∀ y ∈ (𝔖₁).plusSites,
       M₁ outer y + M₁ (J₁).inner y + M₁ (J₁).fluctuation y ≤ 1 / 10240)
@@ -194,7 +194,7 @@ theorem ThirdSourceSplit.local_bound (B : rows) (D : stages) (I : previous) (H :
   have h₂ (y) := (le_add_of_nonneg_right (mul_nonneg ha₀
     (mul_nonneg (hq y) (hB y)))).trans (h₁ y)
   refine le_trans ?_ (mul_le_mul_of_nonneg_right hK (h₀ x))
-  refine thirdLinkSource_le_of_pointwise H hY hδ hlog hβ
+  refine thirdLinkSource_le_of_pointwise H hY hδ hβ
     (F := fun y ↦ 𝔑₂ y + 𝔅 y) (R := 𝔏) (fun y ↦ add_nonneg (hn y) (hB y))
     (fun y ↦ (hterm y).1) (fun y z ↦ ?_) D.exp_mul_lateChainSource_le
     (ha₀.trans hcoef) ?_ hx
@@ -220,7 +220,7 @@ theorem ThirdSourceSplit.hasRefinedLinkSources (B : rows) (D : stages) (I : inpu
     (J : previous) (H : links)
     (hY : Cubes.IsUnionOfComponents 𝒳 Y₁)
     (hδ : 4 * Real.log C.L ≤ ν.rate * (27 * (C.L : ℝ) ^ C.eM))
-    (hlog : (𝔖₁).IsLogMove Λ₁.cutoff J₁ Λ₁.move) (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1)
+    (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1)
     (ha : 1 ≤ a) (hK : factor ≤ K)
     (hs : ∀ y ∈ (𝔖₁).plusSites,
       M₁ outer y + M₁ (J₁).inner y + M₁ (J₁).fluctuation y ≤ 1 / 10240)
@@ -230,7 +230,7 @@ theorem ThirdSourceSplit.hasRefinedLinkSources (B : rows) (D : stages) (I : inpu
   tail := D.tail
   stage := D.stage_nonneg
   rest y _ := (D.late_terms_le y).1
-  global _ hy _ := B.global D I H hY hδ hlog hβ ha hK hs he hy
-  local_bound _ hy _ := B.local_bound D J H hY hδ hlog hβ ha hK hs hy
+  global _ hy _ := B.global D I H hY hδ hβ ha hK hs he hy
+  local_bound _ hy _ := B.local_bound D J H hY hδ hβ ha hK hs hy
 
 end CoreLean.WilsonLoop.Label.AreSmallOld

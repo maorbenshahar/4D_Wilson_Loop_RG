@@ -47,7 +47,7 @@ theorem HasCollarFlow.mono (H : 𝔖.HasCollarFlow hr hG ν b Cfl cg Cβ) (hab :
   have lift {τ I} (hi : 𝔖.IsFlowArgument hG ν a U Z τ I) :
       𝔖.IsFlowArgument hG ν b U Z τ I :=
     ⟨hi.isFlowBase, { hi.isFlowSource with
-      norm_le := fun x hx ↦ (hi.isFlowSource.norm_le x hx).trans hab }, hi.le.trans hab⟩
+      norm_le := fun x hx ↦ (hi.isFlowSource.norm_le x hx).trans hab }, hi.le.trans hab, hi.isSmall⟩
   refine ⟨y, g, fun τ I hi ↦ h.isCollarFlow τ I (lift hi), ?_,
     fun τ I hi ↦ h.real τ I (lift hi)⟩
   intro E _ _ I p hp

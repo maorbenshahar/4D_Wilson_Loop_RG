@@ -58,7 +58,8 @@ namespace MinimiserConstants
 
 /-- The first configuration and the second field of `prop:boundary-fields`. The inputs on
 the base and boxes are those of `IsFirstArgument` before the numerical test. The form
-`A.form₃` and source estimate are supplied by `SuppliesFirstBoundary`. -/
+`A.form₃` and source estimate are supplied by `SuppliesFirstBoundary`, whose conclusion also makes
+`A.form₃` small on the collar (`LocalisedSetting.IsBoundarySmall.isSmallForm_collarBonds`). -/
 def SuppliesSecondBoundary (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (W : LocalisationWalkConstants L) (ν : FlowNumbers)
     (Kd : BackgroundFieldNumbers) (eMc : ℕ)
@@ -85,6 +86,13 @@ def SuppliesSecondBoundary (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
     (h𝒳.firstSetting 𝔫.toBoundaryParams hL
       ((C.pi n ℓ.ord_le).unionSites Y₃)).IsFlowBase 𝔫.cubeTest.hG ν
         (SupportField.restrict _ Z.base) Zr S.τ V →
+    C.toScales.IsSmallForm (bondsIn (h𝒳.firstSetting 𝔫.toBoundaryParams hL
+      ((C.pi n ℓ.ord_le).unionSites Y₃)).X) (1 / 2048) V.form →
+    C.toScales.IsSmallForm (bondsIn (h𝒳.firstSetting 𝔫.toBoundaryParams hL
+      ((C.pi n ℓ.ord_le).unionSites Y₃)).X) (1 / 2048) 𝔄 →
+    C.toScales.IsSmallForm ((h𝒳.firstSetting 𝔫.toBoundaryParams hL
+      ((C.pi n ℓ.ord_le).unionSites Y₃)).collarBonds n ((C.pi n ℓ.ord_le).unionSites Y₃))
+        (1 / 2048) A.form₃ →
     (∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₃)),
       𝔄 b.1 b.2 ∈ G.lieC) → (∀ μ x, A.form₃ μ x ∈ G.lieC) →
     (∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y₃), A' b.1 b.2 ∈ G.lieC) →
@@ -158,7 +166,8 @@ theorem exists_second_boundary (hr : G.IsLogRadius r) (hG : G.LieInput)
   obtain ⟨C₃₇, hC₃₇, H'⟩ := H' W.C₁₉ (W.δ / 4) W.C₁₉_nonneg
   refine ⟨min c (min ϑ₁ (min c₁₄ c₀)), by positivity, C₃, hC₃, K₁, hK₁, K𝔟, hK𝔟, C₃₇, hC₃₇, ?_⟩
   intro B h8 h24 hb h37 C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL Y₃ Y₂ Wp hn hD hcol S hd hε h16 h5
-    R z Zr Z hZ hZr hZ₀ hpol V 𝔄 A' A β hV h𝔄 hmem hA' hcfg hmove hboxes hfield hout hframe href hm
+    R z Zr Z hZ hZr hZ₀ hpol V 𝔄 A' A β hV hVs h𝔄s hH₃s h𝔄 hmem hA'
+    hcfg hmove hboxes hfield hout hframe href hm
   simp only [le_min_iff] at hd h16 h5
   obtain ⟨hsrc, hboxle, hlink⟩ := S.move.first_small S.bounds
   rw [h8] at hsrc
@@ -178,6 +187,9 @@ theorem exists_second_boundary (hr : G.IsLogRadius r) (hG : G.LieInput)
     config_eq_move := hmove
     isBoxArgument := hboxes
     boxField_eq := hfield
+    base_small := hVs
+    fluctuation_small := h𝔄s
+    boundary_small := hH₃s
     exists_le := ⟨_, hm, hsrc.trans (hlink.trans hd.2.1)⟩ }
     (fun X hX hXY ↦ href X hX (hXY.trans hD.second_subset_first)) _ hm
     (le_trans (by linarith only [S.move.base]) hsrc) (hlink.trans hd.2.1) 7 (.inl rfl)

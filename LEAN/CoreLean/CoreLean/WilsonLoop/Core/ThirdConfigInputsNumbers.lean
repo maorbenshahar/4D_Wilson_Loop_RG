@@ -39,8 +39,9 @@ local notation "λ₂" => Exists.choose (And.right (Exists.choose_spec surface))
 
 /-- Simultaneous numerical tests in `prop:third-configuration`.
 The first group covers the surface and the stage field, the second the
-averages in (ii) and the gauge in (iii), and the last two the smallness
-of the arguments of `lem:link-excess` and `lem:chain-link`. -/
+averages in (ii) and the gauge in (iii), and the last three the smallness
+of the arguments of `lem:link-excess` and `lem:chain-link`, `form` that of
+the forms at the bonds of `Y₁^∼`. -/
 structure ThirdConfigNumbers (Cfl Cβ cg C₂₈ κ KE ϑ K₀ K ϑ₂ ϑ₅ : ℝ) : Prop where
   /-- Surface field, by `prop:third-inside` and `prop:second-configuration` (iv). -/
   inside : 7 * κ ≤ K₀
@@ -69,6 +70,7 @@ structure ThirdConfigNumbers (Cfl Cβ cg C₂₈ κ KE ϑ K₀ K ϑ₂ ϑ₅ : �
   variationRadius : ϑ₅ ≤ (var).choose
   boundaryRadius : ϑ₅ ≤ (chart).choose
   log : 68 * K * ϑ₅ ≤ (exists_bondRows_mem_lieC G).choose
+  form : 68 * K * ϑ₅ ≤ 1 / 2048
   link : (2 + 4 * (68 * K)) * ϑ₅ ≤ ϑ
 
 /-- Fix the preceding coefficients (including the modulus at the chosen
@@ -86,7 +88,7 @@ theorem exists_third_config_numbers (hL : 0 < L) {Cfl : ℝ} (hc : 0 ≤ Cfl)
   have hk₀ : 0 ≤ K₀ := zero_le_one.trans ((le_max_left _ _).trans (le_max_right _ _))
   let R := max (max 2 (2 + 16 * cut))
     (max (λ₁ * (KE + 1)) (max (λ₂ * (10 * (512 * K₀))) (4 * (var).choose_spec.choose)))
-  obtain ⟨K, hK, _, hC, θ, hθ, hR, rfl, hscale, hprod, hloc, -, hlog, ht⟩ :=
+  obtain ⟨K, hK, _, hC, θ, hθ, hR, rfl, hscale, hprod, hloc, -, hlog, hform, ht⟩ :=
     exists_third_link_sizes (G := G) (Krow := R) (K₀ := K₀) (KE := KE) (κχ := cut) hϑ
   have hk := zero_lt_one.trans_le hK
   obtain ⟨⟨h₂, hχ⟩, h₁, hcross, hvar⟩ := by
@@ -133,6 +135,7 @@ theorem exists_third_config_numbers (hL : 0 < L) {Cfl : ℝ} (hc : 0 ≤ Cfl)
     variationRadius := hdw.trans ((min_le_right _ _).trans (min_le_left _ _))
     boundaryRadius := hdw.trans ((min_le_left _ _).trans (min_le_right _ _))
     log := (mul_le_mul_of_nonneg_left hdθ (by positivity)).trans hlog
+    form := (mul_le_mul_of_nonneg_left hdθ (by positivity)).trans hform
     link := (mul_le_mul_of_nonneg_left hdθ (by positivity)).trans ht }
 
 end Numbers
@@ -282,7 +285,9 @@ argument are from `lem:third-exists`, the boxes, reference and first and
 second configurations from `prop:first-configuration` and
 `prop:second-configuration`. The inside and its bound are from
 `prop:third-inside`. The majorants of the second source, boundary
-and second field enter (a), (c) and `eq:third-smallness`.
+and second field enter (a), (c) and `eq:third-smallness`. The boundary
+form is also small on the collar of `Y₁`, as `lem:chain-link` needs
+(`HasMoveSources.isSmallLinkArgument_third`).
 The collars, maps, centre, minimiser restriction and gauge identities are
 the inputs to `lem:chain-link`. We explicitly require the collar flow to
 stay within the radius of the average comparison. -/
@@ -335,6 +340,7 @@ structure ThirdPairInputs : Prop where
   hm : ∀ x ∈ (𝔖₁).plusSites, 𝔪₂ x ≤ m₂
   hboundary : ∀ x ∈ (𝔖₁).Y, (𝔖₁).unitNormOn ((𝔖₁).boundarySites n D₁) ν.rate
       V₁ H x ≤ Hmax
+  hHs : C.toScales.IsSmallForm ((𝔖₁).collarBonds n D₁) (1 / 2048) H
   hmaps : (𝔖₁).AreLinkMaps n D₁ 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑcol ϑf ϑ Cl Cfl cg Cβ U₁ M
   hc : (𝔖₁).IsLinkCentre 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑf U₁ ref₁ Zc
   hU : IsReferenceField 𝔖₁ 𝔫.cubeTest.hG t U₁
@@ -484,8 +490,9 @@ theorem IsSecondOutput.third_configuration_inputs (H₂out : output₂)
     p.h₂in p.hsub' p.hF p.hbase p.hβ₀ p.hβd p.hd' p.ht₀ p.he₃ p.hτ₀ p.htΛ p.hϑ p.hcβ p.hc₂₈ p.hω
     p.hδn p.hsh₀ p.heps num.inside num.flow num.localSize j.hstageB j.hKE j.hdist j.hdj j.hmax
     j.hδ' j.hqE num.surface_le num.product num.scale p.hς p.hm₂ p.hq p.hH₀ p.hsmall num.log
-    num.link htau p.hcol p.hB p.hkX p.hH p.hm p.hboundary p.hmaps p.hc C.two_le_mT p.hU htstage
-    hmove p.hzbox p.hfirst j.hf hbox p.hloc p.ha₀ p.hz p.hp p.hdef p.hsupp₁ p.hWp p.hc₂ p.hh p.hk
+    num.form p.hHs num.link htau p.hcol p.hB p.hkX p.hH p.hm p.hboundary p.hmaps p.hc C.two_le_mT
+    p.hU htstage hmove p.hzbox p.hfirst j.hf hbox p.hloc p.ha₀ p.hz p.hp p.hdef p.hsupp₁ p.hWp
+    p.hc₂ p.hh p.hk
     j.hZ j.h𝔫 j.hν j.hν' j.hcd j.hB₆ j.hx j.hu j.hw j.hR j.hval num.modulus p.hσ p.hS p.hsource
     num.source num.boundary num.boundaryRadius j.ha j.heX p.hc₃ p.hU₃ htreg p.hax p.hg₀ p.hGc p.hg
     num.gauge p.htcol p.hgcol hvar num.variation num.average num.crossing num.stage_le

@@ -146,7 +146,8 @@ private theorem IsSecondOutput.gauge_empty (H : output₂)
 /-- The empty case of `prop:third-configuration` at the actual second
 output. There is no inside estimate or stage frame. The exponent and
 inner form of the link vanish identically. The bound of (iii) holds on
-the whole domain, with the identity as reference. -/
+the whole domain, with the identity as reference. The remaining forms of
+the link are assumed small, as `lem:chain-link` needs. -/
 theorem IsSecondOutput.third_configuration_empty (H : output₂)
     (num : ThirdConfigNumbers 𝔫.cubeTest.hr 𝔫.cubeTest.hG C.L Cfl (Cβ β) cg C₂₈ κ KE ϑ K₀ K ϑ₂ ϑ₅)
     (hY : ℓ.IsConfigDomain 𝒳 Y₁) (hempty : ℓ.componentsIn 𝒳 D₁ = ∅)
@@ -162,6 +163,7 @@ theorem IsSecondOutput.third_configuration_empty (H : output₂)
     (hs : C.M * ς + m₂ + Hmax ≤ ϑ₅)
     (hbound : ∀ x ∈ (𝔖₁).Y, 𝔪₂ x ≤ m₂)
     (hbd : ∀ x ∈ (𝔖₁).Y, bd x ≤ Hmax)
+    (hsm : (𝔖₁).IsSmallLinkArgument n D₁ (thirdLinkArgument B₁ y₂ k₂ A.form₁))
     (hh : h = ℓ.secondPairTransform P 𝒳 𝔫 R s z v A k₃)
     (hk : ∀ y, k₂ y = h (bc (𝔖₂).D'.toDomSeq y) * υ (bc (𝔖₂).D'.toDomSeq y) * (g₂ y)⁻¹)
     (hg₀ : ∀ y ∈ (𝔖₁).Y, ‖(g₀ y : Mat) - 1‖ ≤ ς)
@@ -213,8 +215,8 @@ theorem IsSecondOutput.third_configuration_empty (H : output₂)
   exact H.secondConfig.third_configuration_empty (B := B₁) (s := m₂ + Hmax)
     (η := 68 * K * (ς + m₂)) hY hempty h₁₂
     (((C.pi n ℓ.ord_le).subset_enlargeSites 1 _).trans h₂₃) hWp rfl hδ (zero_le_one.trans hC)
-    hCl he hB hH (fun x hx ↦ add_le_add (hbound x hx) (hbd x hx)) hm hZ hc hρ hb hϑ ho
-    hτ' (by positivity) ht (fun x hx ↦ hsite _ ((𝔖₁).D'.bc_mem_of_Ω_one_subset
+    hCl he hB hH (fun x hx ↦ add_le_add (hbound x hx) (hbd x hx)) hsm hm hZ hc hρ hb hϑ
+    ho hτ' (by positivity) ht (fun x hx ↦ hsite _ ((𝔖₁).D'.bc_mem_of_Ω_one_subset
       hc.Ω_one_subset hx)) hWp₂ hcol ha hz hp hchart hAd
 
 end CoreLean.WilsonLoop.Label.AreSmallOld

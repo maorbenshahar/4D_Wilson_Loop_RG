@@ -313,7 +313,6 @@ theorem AreChainLinks.hasSecondFieldBound (H : links) (h : moves) (I : src₂) (
     (hcap : ∀ y ∈ (πₙ).unionSites Y₃, 𝔑₂ y ≤ ϑ₆)
     (ht : (2 + 2 * Cfl * K₃) * ϑ₆ ≤ 1 / 10240)
     (hβ : ν.βd ∈ Set.Ioc (0 : ℝ) 1) (hCβ : 0 ≤ Cβ ν.βd)
-    (hlog : (𝔖₂).IsLogMove Λ₂.cutoff arg₂ Λ₂.move)
     (hδ : 4 * Real.log C.L ≤ ν.rate * (27 * (C.L : ℝ) ^ C.eM))
     (hϑ : 5 * K₂ * ϑ₆ ≤ 1) (hfr : (fringe) ≤ a) {b : ℝ}
     (hb : (C.L : ℝ) ≤ b) (hf : 2 * Cfl * K₃ ≤ b)
@@ -334,7 +333,7 @@ theorem AreChainLinks.hasSecondFieldBound (H : links) (h : moves) (I : src₂) (
   have hn (y) : 0 ≤ 𝔑₂ y := chainSource_nonneg y
   constructor
   · intro y hy
-    refine H.second_field_of_tests hβ hCβ hlog hcap hϑ hfr hY hδ
+    refine H.second_field_of_tests hβ hCβ hcap hϑ hfr hY hδ
       (F := fun w ↦ 𝔑₂ w + 𝔅 w) (R' := 𝔏) (fun y ↦ add_nonneg (hn y) (hB y))
       (fun y ↦ (D.late_terms_le y).1) (fun x y ↦ ?_) D.exp_mul_lateChainSource_le
       (fun y _ ↦ le_add_of_nonneg_right (hB y)) hA
@@ -347,7 +346,7 @@ theorem AreChainLinks.hasSecondFieldBound (H : links) (h : moves) (I : src₂) (
     · rw [mul_comm (C.L : ℝ)]
       gcongr
   · intro y hy
-    refine (H.second_field_of_tests hβ hCβ hlog hcap hϑ hfr hY hδ
+    refine (H.second_field_of_tests hβ hCβ hcap hϑ hfr hY hδ
       (F := fun _ ↦ Q) (R' := fun _ ↦ 0) (fun _ ↦ hQ) (fun _ ↦ le_rfl) (fun x y ↦ ?_)
       (fun _ _ ↦ (mul_zero _).le) (fun y hy ↦ ?_) hA
       ((H.second_tests_global h I hc D.size hcap ht hb hf).mono fun y ↦ ?_) ha hy).trans_eq

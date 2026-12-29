@@ -107,7 +107,9 @@ def IsSourceBound (𝔄 H : Form1 N C.size) (m : ℝ) : Prop :=
 `ε` and `ϑ₁`: the base `W₀ = e^{ia₀𝐒₀}U` satisfies the hypothesis of `lem:collar-flow`; `𝔄`, `𝐇₃`
 and `A'` have their values in `𝔤^c`; `𝐔 = e^{ia₀𝔄}W₀ = e^{ia₀A'}U`; in the components the
 plaquettes of `M^n(U)` are at most `ε` and `2C'₃a_n‖A'‖ ≤ ε`; the fields of the boxes are
-`V^r_Λ[𝐔]`; and `eq:first-smallness` holds, with `C₂₅ = 32000B₈`. -/
+`V^r_Λ[𝐔]`; and `eq:first-smallness` holds, with `C₂₅ = 32000B₈`.  Moreover `𝐒₀`, `𝔄` and, in the
+boundary collar, `𝐇₃` are small on the bonds of `Y₃^∼`, as `lem:chain-link` needs
+(`LocalisedSetting.IsSmallLinkArgument`); the Core does not print this. -/
 structure IsFirstArgument {r : ℝ} (hr : G.IsLogRadius r) (c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₁ : ℝ)
     (B : FlowBase N C.toScales) (𝔄 A' : Form1 N C.size) (A : ℓ.ChainArguments N) : Prop where
   isFlowBase : (𝔖₃).IsFlowBase 𝔫.cubeTest.hG ν U₃ Zr τ₀ B
@@ -121,6 +123,9 @@ structure IsFirstArgument {r : ℝ} (hr : G.IsLogRadius r) (c₉ B₈ ρ B₆ C�
   isBoxArgument : ℓ.IsBoxArgument P 𝒳 𝔫 R hr c₉ B₈ ρ B₆ C₃ ε Y Z.base A' z
   boxField_eq : ∀ X ∈ 𝒳, X ⊆ Y → ∀ b ∈ ℓ.treatedBoxBonds P X, A.boxField b.1 b.2 =
     ℓ.boxPairBackgroundAt P X 𝔫 (R X) s (z X) (C.complexAverages A.config n) b.1 b.2
+  base_small : C.toScales.IsSmallForm (bondsIn (𝔖₃).X) (1 / 2048) B.form
+  fluctuation_small : C.toScales.IsSmallForm (bondsIn (𝔖₃).X) (1 / 2048) 𝔄
+  boundary_small : C.toScales.IsSmallForm ((𝔖₃).collarBonds n (𝔖₃).Y) (1 / 2048) A.form₃
   /-- The condition `eq:first-smallness`. -/
   exists_le : ∃ m, h𝒳.IsSourceBound hL 𝔫 ν Y Z 𝔄 A.form₃ m ∧
     t + τ₀ + m + 32000 * B₈ * (C.M : ℝ) ^ 7 * ε ≤ ϑ₁
@@ -260,7 +265,9 @@ theorem isLinkArgument_firstLinkArgument (hY : Cubes.IsUnionOfComponents 𝒳 Y)
   rw [hA.config_eq] at hE
   have hzero := (G.lieCSubmodule 𝔫.cubeTest.hG).zero_mem
   refine ⟨hA.isFlowBase, hA.fluctuation_mem, fun _ _ ↦ hzero, hA.form_mem, fun i hi b hb hbY ↦ ?_,
-    fun _ _ _ ↦ rfl, fun i hi b hb hbY hbD ↦ ?_, m, e, le_rfl, fun x hx ↦ ?_, he,
+    fun _ _ _ ↦ rfl, fun i hi b hb hbY hbD ↦ ?_,
+    ⟨hA.base_small, hA.fluctuation_small, .zero (by norm_num), hA.boundary_small⟩, m, e, le_rfl,
+    fun x hx ↦ ?_, he,
       fun i hi b hb hbY ↦ ?_⟩
   · rcases firstExponent_eq_zero_or hY hE hb hbY with h | h
     exacts [(congrArg (· ∈ G.lieC) h).mpr hzero, h.1]

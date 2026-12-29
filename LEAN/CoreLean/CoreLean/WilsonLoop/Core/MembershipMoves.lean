@@ -148,6 +148,25 @@ theorem moveSource_le_of_isFactorField {r : ℕ → ℝ} {σ ν₁ : ℝ} (h : H
     hnear _ ((dinf_triangle _ (y + unit _ μ) y).trans
       (Nat.add_le_add (dinf_add_unit _ κ) (dinf_add_unit y μ)))⟩
 
+/-- **The factor field of Core `prop:membership-moves`** on the enlarged domain of the first link,
+from the bounds `a_{g_l}‖𝐀_l‖_∞ ≤ ρ_{2,g_l}` of its factors. -/
+theorem isFactorField_of_factors [NeZero N] {ρ : EvaluationRadii} {β₀ c : ℝ}
+    (hρ : ρ.IsValidForFactorField β₀ c C.k)
+    {ι : Type*} {A : ι → Form1 N C.size} {l : List ι} {g : ι → ℕ}
+    (hg : ∀ j ∈ l, g j ∈ Set.Icc n C.k) (hm : ∀ i, (l.map g).count i ≤ 2)
+    (hA : ∀ j ∈ l, IsFieldOfSize C.toScales ((U₃).extend 1).toConfig (𝔖₃).X
+      (g j) (ρ.ρ₂ (g j)) (A j))
+    (hC : ∀ j ∈ l, ∀ b ∈ bondsIn (𝔖₃).X, A j b.1 b.2 ∈ G.lieC) :
+    IsFactorField G ((U₃).extend 1).toConfig (𝔖₃).X A l n
+      (fun i ↦ factorFieldConst C.L β₀ * c * (1 / 2) ^ (n - i) * ρ.ρ₀ i)
+      (factorField (C.spacing 0) A l) :=
+  isFactorField_factorField (S := C.toScales) (ρ := ρ.ρ₀) (g := g)
+    𝔫.cubeTest.hG (U := ((U₃).extend 1).toConfig) (fun _ _ ↦ Subtype.prop _)
+    hρ.β₀_nonneg hρ.c_pos.le hρ.c_le (fun j hj ↦ (hg j hj).1) hm
+    (fun j hj ↦ ⟨(ρ.ρ₀_pos _).le, hρ.ρ₀_le_one _ (hg j hj).2⟩)
+    (fun i _ ↦ (ρ.ρ₀_pos i).le) (fun i _ j hj hij ↦ hρ.growth i _ hij (hg j hj).2)
+    (fun j hj ↦ hρ.ρ₂_eq _ (hg j hj).2 ▸ hA j hj) hC
+
 /-- **The move source in Core `prop:membership-moves`**, at every site, for a product
 in any order with at most two factors at each scale. The empty list gives the zero move.
 Only the two bounds of `IsFieldOfSize` enter, including for the free field. -/
@@ -161,12 +180,8 @@ theorem moveSource_le_of_factors [NeZero N] {ρ : EvaluationRadii} {β₀ c ν�
     (hC : ∀ j ∈ l, ∀ b ∈ bondsIn (𝔖₃).X, A j b.1 b.2 ∈ G.lieC) (x : Site C.size) :
     h𝒳.moveSource hL 𝔫 ν Y₃ Z (factorField (C.spacing 0) A l) x ≤
       ν₁ / 24 * (Dₙ).layerProfile n ρ.ρ₀ x := by
-  have hB := isFactorField_factorField (S := C.toScales) (ρ := ρ.ρ₀) (g := g)
-    𝔫.cubeTest.hG (U := ((U₃).extend 1).toConfig) (fun b _ ↦ Subtype.prop _)
-    hρ.β₀_nonneg hρ.c_pos.le hρ.c_le (fun j hj ↦ (hg j hj).1) hm
-    (fun j hj ↦ ⟨(ρ.ρ₀_pos _).le, hρ.ρ₀_le_one _ (hg j hj).2⟩)
-    (fun i _ ↦ (ρ.ρ₀_pos i).le) (fun i _ j hj hij ↦ hρ.growth i _ hij (hg j hj).2)
-    (fun j hj ↦ hρ.ρ₂_eq _ (hg j hj).2 ▸ hA j hj) hC
+  have hB := isFactorField_of_factors (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫) (Y₃ := Y₃) (Z := Z)
+    hρ hg hm hA hC
   rw [mul_assoc _ (factorFieldConst ..)] at hmove
   refine moveSource_le_of_isFactorField h ?_ hmove hB x
   have := hρ.β₀_nonneg

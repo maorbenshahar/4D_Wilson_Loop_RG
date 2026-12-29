@@ -584,6 +584,7 @@ theorem isLinkArgument_thirdData [NeZero N] [CompactSpace G.carrier]
     (hr : 0 ≤ r') (hq : 0 ≤ qE)
     (hsmall : C.M * ς + m₂ + Hmax + r' + qE ≤ ϑ₅)
     (hlog : C₃₁ * ϑ₅ ≤ (exists_bondRows_mem_lieC G).choose)
+    (hsm : (𝔖₁).IsSmallLinkArgument n D₁ J₁)
     (hm₂ : ∀ z ∈ (𝔖₁).plusSites, unitNorm (U₁.extend 1).toConfig y₂
       ((𝔖₁).D.spacingAt z) z ≤ m₂)
     (hboundary : ∀ z ∈ (𝔖₁).Y, (𝔖₁).unitNormOn ((𝔖₁).boundarySites n D₁) ν.rate
@@ -612,7 +613,7 @@ theorem isLinkArgument_thirdData [NeZero N] [CompactSpace G.carrier]
       rw [hz, norm_zero]
       exact ⟨(G.lieCSubmodule 𝔫.cubeTest.hG).zero_mem, by positivity⟩
   refine ⟨hB, hy, fun b _ ↦ thirdInner_mem_lieC 𝔫.cubeTest.hG hv hΨ ha _ _,
-    ?_, fun i hi b hb hbY ↦ (he i hi b hb hbY).1, ?_, ?_, ?_⟩
+    ?_, fun i hi b hb hbY ↦ (he i hi b hb hbY).1, ?_, ?_, hsm, ?_⟩
   · intro b hb
     have hle : G.carrier ⊔ G.complexified ≤ G.lieCStabilizer :=
       sup_le G.carrier_le_lieCStabilizer (GaugeGroup.complexified_le_lieCStabilizer 𝔫.cubeTest.hG)

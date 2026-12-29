@@ -168,7 +168,7 @@ theorem exists_isBoundaryCutoff (hL : 11 ≤ S.L) (hM₁ : M₁ ≤ S.L ^ e') (h
     rw [← min_add_add_right]
     exact le_min ((min_le_left _ _).trans (by linarith)) ((min_le_right _ _).trans (by linarith))
   refine ⟨fun x ↦ (T.sup fun y ↦ f y x : ℝ≥0), fun x _ ↦ ⟨NNReal.coe_nonneg _, ?_⟩,
-    fun x _ hx ↦ ?_, fun x _ hx ↦ ?_, fun b _ ↦ ?_⟩
+    fun x _ hx ↦ ?_, fun x _ hx ↦ ?_, fun x _ hx ↦ ?_, fun b _ ↦ ?_⟩
   · refine NNReal.coe_le_one.2 (Finset.sup_le fun y _ ↦ ?_)
     exact Real.toNNReal_le_one.2 (min_le_left _ _)
   · obtain ⟨y, hy, hxy⟩ := mem_siteNbhd.1 hx
@@ -198,6 +198,15 @@ theorem exists_isBoundaryCutoff (hL : 11 ≤ S.L) (hM₁ : M₁ ≤ S.L ^ e') (h
     have h₃ : 6 * S.L ^ e' * S.L ^ n = 4 * S.L ^ e' * S.L ^ n + 2 * S.L ^ e' * S.L ^ n := by
       ring
     change _ ≤ 6 * S.L ^ e' * S.L ^ n
+    omega
+  · refine NNReal.coe_eq_zero.2 (Finset.sup_eq_bot_iff _ _ |>.2 fun y hy ↦ ?_)
+    refine Real.toNNReal_eq_zero.2 (min_le_iff.2 (Or.inr ?_))
+    rw [sub_nonpos, le_div_iff₀ hLn]
+    by_contra! hlt
+    have hlt' : dinf x y < 3 * S.L ^ n := by exact_mod_cast hlt
+    refine hx (mem_siteNbhd.2 ⟨y, (mem_sdiff.1 (hT ▸ hy)).1, hlt'.le.trans ?_⟩)
+    gcongr
+    have := Nat.one_le_pow e' _ S.L_pos
     omega
   · have h₁ := hmono (dinf_add_unit b.2 b.1)
     have h₂ := hmono ((dinf_comm _ _).trans_le (dinf_add_unit b.2 b.1))

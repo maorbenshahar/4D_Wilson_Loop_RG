@@ -32,7 +32,7 @@ conclusions of the lemma, `IsChainLink`, bound it at the sites within `a₀` of 
 its modulus at a site next to the boundary of the domain reads it at the distance `a(x)`, on bonds
 of `Y'^∼`. There the product determines `𝒜` if `a₀‖𝒜‖ ≤ 1/2`, which is a hypothesis of
 `unit_product_le` at the bonds where the factors are near the identity
-(`LocalisedSetting.IsLogMove`).
+(`LocalisedSetting.IsLogMove`); for the field of a link it is `IsChainLink.isLogMove`.
 
 ## References
 

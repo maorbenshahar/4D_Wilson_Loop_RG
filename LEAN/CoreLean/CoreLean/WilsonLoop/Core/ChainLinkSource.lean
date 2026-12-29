@@ -46,8 +46,8 @@ with `|z - y|₁ ≤ a(y)`: if `z ∈ 𝒲₂`, then `𝔶₂ = 𝒜₂` on the 
 is one of the modulus of `𝒜₂` at `y`; otherwise `z` lies in the domain, the units at `y` and `z` are
 both `a_h`, and the increment is one of the modulus of `𝔶₂` at `z`, along the reversed path.
 
-**The logarithm.**  That `𝒜₂` and `𝒜₁` are the logarithms of their products
-(`LocalisedSetting.IsLogMove`) is a hypothesis; see `LinkChain.lean`.
+**The logarithm.**  `𝒜₂` and `𝒜₁` are the logarithms of their products
+(`LocalisedSetting.IsChainLink.isLogMove`).
 
 ## References
 
@@ -298,7 +298,6 @@ theorem secondMove_holder_le (hn : 1 ≤ n)
     (hf₃ : (𝔖₃).IsCollarFlow hG ν Cfl cg Cβ U₃ Z₃ t₃ τ₃ ⟨J₃.toFlowBase, 𝒜₃, E₃⟩ J₂.fluctuation g₃)
     (hl₂ : (𝔖₂).IsChainLink n ((C.pi n ℓ.ord_le).unionSites Y₂) hr hG ν ϑcol ϑf ϑ Cl U₂ Z₂ χ₂ τ₂ s₂
       J₂ 𝒜₂ E₂ υ₂)
-    (hlog₂ : (𝔖₂).IsLogMove χ₂ J₂ 𝒜₂)
     (h𝔑 : ∀ y ∈ (C.pi n ℓ.ord_le).unionSites Y₃, 𝔑 y ≤ ϑ₆)
     (hϑ₆ : 5 * secondMoveConst C.L ν.rate Cfl Cl * ϑ₆ ≤ 1)
     {y : Site C.size} (hy : y ∈ (𝔖₂).plusSites) :
@@ -330,7 +329,7 @@ theorem secondMove_holder_le (hn : 1 ≤ n)
   have hm : 𝔑 y + 𝔑 y + 2 * Cfl * chainSourceConst C.L ν.rate Cfl Cl * 𝔑 y ≤ 1 / 10240 := by
     linarith
   exact LocalisedSetting.unit_product_le (𝔖 := 𝔖₂) (c₁ := scaleForm (fun z ↦ (χ₂ z : ℂ)) J₂.outer)
-    hV hβ₀ hβ₁ hball (fun b hb ↦ hl₂.expU_move b hb) hlog₂ k₁ k₂ k₃ hm
+    hV hβ₀ hβ₁ hball (fun b hb ↦ hl₂.expU_move b hb) hl₂.isLogMove k₁ k₂ k₃ hm
 
 omit [CompactSpace G.carrier] [NeZero N] in
 /-- **The sources of the second link** (Core, the proof of `prop:chain-excess`): `S₂(x) ≤ C𝔑(x)`,
@@ -513,7 +512,6 @@ theorem thirdLinkSource_le (hn : 1 ≤ n)
           Real.exp (2 * C.L * ν.rate)) * 𝔑 y)
     (hl₁ : (𝔖₁).IsChainLink n ((C.pi n ℓ.ord_le).unionSites Y₁) hr hG ν ϑcol ϑf ϑ Cl U₁ Z₁ χ₁ τ₁ s₁
       J₁ 𝒜₁ E₁ υ₁)
-    (hlog₁ : (𝔖₁).IsLogMove χ₁ J₁ 𝒜₁)
     (hs₁ : ∀ x ∈ (𝔖₁).Y, (𝔖₁).weightedUnitNorm ν.rate V₁ 𝒜₁ x +
       (𝔖₁).dataNorm ν.rate E₁ x ≤ chainSourceConst C.L ν.rate Cfl Cl * 𝔑 x)
     (h𝔑 : ∀ y ∈ (C.pi n ℓ.ord_le).unionSites Y₃, 𝔑 y ≤ ϑ₆)
@@ -573,7 +571,7 @@ theorem thirdLinkSource_le (hn : 1 ≤ n)
     linarith
   exact (LocalisedSetting.unit_product_le (𝔖 := 𝔖₁)
     (c₁ := scaleForm (fun z ↦ (χ₁ z : ℂ)) J₁.outer) hV hβ₀ hβ₁ hball
-    (fun b hb ↦ hl₁.expU_move b hb) hlog₁ k₁ k₂ k₃ hm).trans_eq (by ring)
+    (fun b hb ↦ hl₁.expU_move b hb) hl₁.isLogMove k₁ k₂ k₃ hm).trans_eq (by ring)
 
 omit [CompactSpace G.carrier] in
 /-- **`eq:link-field-holder` for the third link** (Core, the proof of `prop:chain-excess`):
@@ -615,8 +613,6 @@ local notation "𝔫ᶜ" => nearChainSource h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z (L
 theorem chain_linkSource_le
     (H : h𝒳.IsLinkChain hL 𝔫 hr hG ν ϑcol ϑf ϑ Cl Cfl cg Cβ Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃)
     (hCβ : 0 ≤ Cβ ν.βd) (hβ₀ : 0 < ν.βd) (hβ₁ : ν.βd ≤ 1)
-    (hlog₂ : (𝔖₂).IsLogMove Λ₂.cutoff Λ₂.argument Λ₂.move)
-    (hlog₁ : (𝔖₁).IsLogMove Λ₁.cutoff Λ₁.argument Λ₁.move)
     (h𝔑 : ∀ y ∈ (C.pi n ℓ.ord_le).unionSites Y₃, 𝔑ᶜ y ≤ ϑ₆)
     (hϑ₆ : 5 * thirdLinkConst C.L ν.rate Cfl Cl (Cβ ν.βd) * ϑ₆ ≤ 1) :
     (∀ x, (∀ w ∉ (C.pi n ℓ.ord_le).unionSites Y₃,
@@ -648,7 +644,7 @@ theorem chain_linkSource_le
   have hsub₂ := (C.pi n ℓ.ord_le).subset_enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂)
   have hA₂ (y) (hy : y ∈ (𝔖₂).plusSites) := by
     have hϑ₀ : 0 ≤ ϑ₆ := (chainSource_nonneg y).trans (h𝔑 y (H.enlarge₂_subset (mem_inter.1 hy).1))
-    exact secondMove_holder_le hn₁ H.enlarge₂_subset hCfl hCl hβ₀.le hβ₁ hs₃ H.flow₃' H.link₂ hlog₂
+    exact secondMove_holder_le hn₁ H.enlarge₂_subset hCfl hCl hβ₀.le hβ₁ hs₃ H.flow₃' H.link₂
       h𝔑 (by
       linarith [mul_le_mul_of_nonneg_right hle hϑ₀]) hy
   have hS₂ := secondLinkSource_le (hsub₂.trans H.enlarge₂_subset) hδ hCfl hCl hA₂ hs₂
@@ -657,7 +653,7 @@ theorem chain_linkSource_le
   have hS₁ := thirdLinkSource_le hn₁ H.enlarge₁_subset H.enlarge₂_subset hδ hCfl hCl hCβ hβ₀.le hβ₁
     hy₂ (fun y hy hyW ↦ secondField_holder_le_of_mem_chainNbhd H.one_le_oldOrder H.oldOrder_lt
       H.isConn₂ H.isUnionOfComponents₂ H.two_le_M₁ H.enlarge₁_subset H.enlarge₂_subset hδ hCfl hCl
-      hCβ H.argument₂ H.link₂ H.flow₂' hA₂ hy₂ hy hyW) H.link₁ hlog₁ hs₁ h𝔑 hϑ₆
+      hCβ H.argument₂ H.link₂ H.flow₂' hA₂ hy₂ hy hyW) H.link₁ hs₁ h𝔑 hϑ₆
   exact ⟨fun x hx ↦ firstField_holder_le hCfl hβ₀.le hβ₁ hs₃ H.flow₃' hx, hS₂, hy₂, hS₁,
     fun x hx ↦ thirdField_holder_le hδ hCfl hβ₀ (hK₂.trans hle) hS₁ H.flow₁ hx⟩
 
