@@ -405,6 +405,7 @@ variable {N : ℕ} [NeZero N] {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {G : 
   [CompactSpace G.carrier] {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
   {𝔫 : StageNumbers C G}
 
+omit [NeZero N] in
 /-- **A field with the prescribed data of layer zero, continued by them, equals them at the bonds of
 `W_h^{∼1}` with no end in `Ω₁`** (Core, `def:label`, the action): at a bond in its support the
 field is its average of the order `0`, and at the others it is the continuation. -/
@@ -453,7 +454,8 @@ theorem _root_.CoreLean.WilsonLoop.HistoryTests.MinimiserSetting.boxHalfMinimise
 
 /-- **The averages of `U_{h,1/2}` on the layers in `Y_h ∩ W⁺` are the data `D_h`** (Core,
 `def:box-fluctuation`(v), `def:minimiser`), for regular data. -/
-theorem _root_.CoreLean.WilsonLoop.HistoryTests.MinimiserSetting.averages_boxHalfMinimiser_eqOnLayers
+theorem
+    _root_.CoreLean.WilsonLoop.HistoryTests.MinimiserSetting.averages_boxHalfMinimiser_eqOnLayers
     {T : CubeSystem} {n : ℕ} {ℓ : Label T n} {P : ROperationParams}
     {X : Finset (T.pi n ℓ.ord_le).Idx} {𝔫 : StageNumbers T G} {eMc : ℕ}
     (hS : 𝔫.MinimiserSetting K hr hG eMc) (hX : ℓ.IsSmallOld P.toOperationParams X)
@@ -472,7 +474,7 @@ theorem _root_.CoreLean.WilsonLoop.HistoryTests.MinimiserSetting.averages_boxHal
 `thm:minimiser` holds at the numbers `K`, and for the numbers `Q` of `prop:comparison`, there are
 numbers `a, ρ > 0` with the following property.  Let `X` be a small and old component of a label,
 `𝒮` the sequence of the label localised to `Y_h = W_h^{∼3}`, let the data `D_h` be regular on
-`Y_h ∩ W⁺` with the constant `a_⋆ ≤ a`, and let `U` have the properties of `lem:old-region-configuration`
+`Y_h ∩ W⁺` with the constant `a_⋆ ≤ a`, and let `U` satisfy `lem:old-region-configuration`
 (`Label.IsOldRegionConfig`) with `‖B‖ ≤ β ≤ ρ`.  Then `U_{h,1/2}`, on the sequence `𝒮` itself, and
 `U`, on its own sequence, are the fields of two settings of the proposition with the second sequence
 `𝒮` (`IsComparisonSetting`), and on `Y_h ∩ W⁺` the averages of `U` on the layers of `𝒮` are `e^{iB}`

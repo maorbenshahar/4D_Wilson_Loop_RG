@@ -605,10 +605,10 @@ omit h𝒳 hX hL 𝔫 in
 `lem:third-link-identity`, `prop:chain-regular`; `lem:wilson-tail`, "The restriction").  Let `F` be
 the axial minimiser for data with `IsLastStageNear`, and let `b` be a bond of a layer of `D`
 localised to `X`, with both ends in `X ∩ W⁺ ∩ Y`.  On the common layers of the two sequences the
-averages of `U^{(N)}_{n,X}` and of `F` are data, which are within `δ` of each other.  Otherwise `b` lies next
-to `∂𝒲₂`, or it is an outer bond of the localisation; there the data of the two, straight continued,
-are within `δ` of each other: next to `∂𝒲₂` those of the last stage from the layer `h`, on the outer
-bonds those of `F` from the layer `n`. -/
+averages of `U^{(N)}_{n,X}` and of `F` are the data, within `δ` of each other. Otherwise `b` is
+next to `∂𝒲₂` or is an outer bond of the localisation. The straight continuations of the data
+are then within `δ` of each other. Use layer `h` of the last stage next to `∂𝒲₂` and layer `n`
+of `F` on the outer bonds. -/
 theorem IsLastStageNear.bondDeviation_averages_le_or_isLayerReference {r : ℝ} {hG : G.LieInput}
     {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {eMc : ℕ} {𝔫 : StageNumbers C G}
     (hS : 𝔫.MinimiserSetting K hr hG eMc) {h𝒳 : ℓ.AreSmallOld P 𝒳}
