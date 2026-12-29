@@ -92,12 +92,12 @@ theorem IsConstruction.rIntegrand_congr_ae [NeZero N] {t : CoreTerm C G n} {f : 
     (μ := Measure.pi fun b : ρ.treatedBoxBonds P ↦ bondLaw P ρ r b)).ae
       (ae_restrict_of_ae (s := A) h)
   rw [← hA] at h₁
-  have h₂ := (ae_withDensity_iff (D.measurable_density_rBlock hL ρ).coe_nnreal_ennreal).1
+  have h₂ := (ae_withDensity_iff (D.measurable_lawDensity hL ρ).coe_nnreal_ennreal).1
     (ae_of_ae_map (D.measurable_restrict_oldPoint hL ρ).aemeasurable h₁)
   rw [rMeasure_eq_withDensity]
   refine (withDensity_absolutelyContinuous _ _).ae_le
     ((Measure.ae_ae_of_ae_prod h₂).mono fun y hy ↦ integral_congr_ae (hy.mono fun β hβ ↦ ?_))
-  by_cases h₀ : D.density (D.rBlock y) β = 0
+  by_cases h₀ : D.lawDensity y β = 0
   · simp [rWeight, h₀]
   · exact congrArg (· * _) (hβ (ENNReal.coe_ne_zero.2 h₀))
 

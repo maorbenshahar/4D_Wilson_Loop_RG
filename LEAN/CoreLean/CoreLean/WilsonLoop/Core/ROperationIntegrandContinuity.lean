@@ -72,7 +72,8 @@ variable {C : CubeSystem} {n : ℕ} {t : CoreTerm C G n} {f : t.ComponentForm} {
 
 /-- **The density of the operation without the indicators of the relic regions** (Core, `eq:r-term`,
 `lem:r-term`): the tests and the densities of the boxes of the first class at the new field, the
-factors `Π^Θ_X`, `1 - P_X` at the old field, and the density of the integrals.  It is `rWeight`
+factors `Π^Θ_X`, `1 - P_X` at the old field, and the density `lawDensity` of the law of the old
+fields.  It is `rWeight`
 where `relicIndicator` is `1` (`rWeight_eq_mul`), which is almost everywhere. -/
 def rCoordWeight (D : f.ROperationData P) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
     (r : Finset (C.pi n t.label.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ) {ρ : t.label.RChoice}
@@ -80,7 +81,7 @@ def rCoordWeight (D : f.ROperationData P) (hL : 28 ≤ C.L) (𝔫 : StageNumbers
   (∏ X ∈ ρ.first, t.label.componentTest X 𝔫.toHistoryTests (D.rBlock y)) *
     t.label.rBoxDensity P 𝔫 r s ρ.first (D.rBlock y) *
       t.rDecompositionWeight P hL 𝔫 r s ρ.treatable ρ.treated (D.oldPoint y β) *
-        D.density (D.rBlock y) β
+        D.lawDensity y β
 
 variable (D : f.ROperationData P) {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
   {r : Finset (C.pi n t.label.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ} {ρ : t.label.RChoice}
@@ -100,7 +101,7 @@ theorem measurable_rCoordWeight :
   have h₂ := (t.label.measurable_rBoxDensity P 𝔫 r s ρ.first).comp hV
   have h₃ := (t.measurable_rDecompositionWeight P hL 𝔫 r s ρ.treatable ρ.treated).comp
     (D.measurable_oldPoint hL ρ)
-  exact ((h₁.mul h₂).mul h₃).mul (D.measurable_density_rBlock hL ρ).coe_nnreal_real
+  exact ((h₁.mul h₂).mul h₃).mul (D.measurable_lawDensity hL ρ).coe_nnreal_real
 
 variable (hL 𝔫 r s ρ) in
 /-- **The integrand over the old fields moves continuously with the new field on `U`** (Core,
@@ -129,8 +130,10 @@ def IntegrandMovesContinuouslyOn (U : Set (GField G (C.cellNum n))) : Prop :=
 /-- **An operation which treats nothing**, on a term whose integrand is almost everywhere a bounded
 continuous function of the block field, as for the term of `ϱ₀` and for the terms with the label of
 `ℓ₀` which have continuous representatives everywhere: the old fields are the values on the bonds of
-the Haar measure, which move with the new field, and the others, which do not. -/
+the Haar measure, which move with the new field, and the others, which do not.  The measure of the
+term is that of its component form without a density, `hw`, as for these two terms. -/
 theorem integrandMovesContinuouslyOn_of_treatable_eq_empty (hρ : ρ.treatable = ∅)
+    (hw : ∀ x, f.weightAt x = 1)
     {g : GField G (C.cellNum n) → ℂ} (hg : Continuous g) (hb : ∃ B, ∀ V, ‖g V‖ ≤ B)
     (hi : t.integrand =ᵐ[t.measure] g ∘ t.toBlock) :
     D.IntegrandMovesContinuouslyOn hL 𝔫 r s ρ Set.univ := by
@@ -139,9 +142,10 @@ theorem integrandMovesContinuouslyOn_of_treatable_eq_empty (hρ : ρ.treatable =
   have : IsEmpty ρ.first := Finset.isEmpty_coe_sort.2 h₁
   obtain ⟨B, hB⟩ := hb
   refine ⟨g ∘ t.toBlock, hg.measurable.comp t.measurable_toBlock, hi.symm, .of_forall fun φ ↦ ?_⟩
-  have hw (y : f.RSpace P hL ρ) (γ : D.RCoord ρ) : D.rCoordWeight hL 𝔫 r s y γ = 1 := by
-    simp [rCoordWeight, Label.rBoxDensity, CoreTerm.rDecompositionWeight, density, hρ, h𝒳, h₁]
-  simp only [hw]
+  have hW (y : f.RSpace P hL ρ) (γ : D.RCoord ρ) : D.rCoordWeight hL 𝔫 r s y γ = 1 := by
+    simp [rCoordWeight, Label.rBoxDensity, CoreTerm.rDecompositionWeight, lawDensity, density, hw,
+      hρ, h𝒳, h₁]
+  simp only [hW]
   refine fun V₀ _ ↦ ⟨⟨fun _ ↦ B, ?_, .of_forall fun V ↦ .of_forall fun γ ↦ ?_⟩,
     .of_forall fun γ ↦ ?_⟩
   · unfold coordMeasure
