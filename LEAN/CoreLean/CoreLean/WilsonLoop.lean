@@ -1601,6 +1601,7 @@ public import CoreLean.WilsonLoop.Core.LinfDiam
 public import CoreLean.WilsonLoop.Core.LinfDist
 public import CoreLean.WilsonLoop.Core.LinkAverages
 public import CoreLean.WilsonLoop.Core.LinkExtension
+public import CoreLean.WilsonLoop.Core.LinkFamily
 public import CoreLean.WilsonLoop.Core.LinkRealAverages
 public import CoreLean.WilsonLoop.Core.LinkRestriction
 public import CoreLean.WilsonLoop.Core.LinkSource
@@ -3015,6 +3016,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.ParametricIntegra
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Piecewise
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.QuadraticFormFamily
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.RealPoints
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.RealPointsStarConvex
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.TaylorBigO
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Uniqueness
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Units

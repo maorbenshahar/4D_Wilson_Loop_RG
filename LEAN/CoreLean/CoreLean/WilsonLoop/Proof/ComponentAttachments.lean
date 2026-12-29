@@ -889,6 +889,11 @@ theorem componentAttachments : True := by
   have _ := @ParameterConstants.TubeSetting.HasLayerConstants.layer_representative_of_history
   have _ :=
     @ParameterConstants.TubeSetting.HasLayerConstants.layer_representative_of_history_layerwise
+  -- lem:frame-base: the configurations of lem:collar-flow, for a holomorphic family of data with
+  -- real points, are a link family; the open balls and star-shaped sets of rows have real points.
+  have _ := @hasRealPoints_ball_lieC.{0}
+  have _ := @IsOpen.hasRealPoints_self.{0}
+  have _ := @LocalisedSetting.IsCollarFlowMap.exists_isLinkFamily
   trivial
 
 end CoreLean.WilsonLoop
