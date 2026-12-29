@@ -755,6 +755,8 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.stageHoleFrame_one
   have _ := @Label.AreSmallOld.StageHoleFrame.tests
   have _ := @Label.AreSmallOld.exists_ready_holeFrame
+  -- Core lem:stage-frame (b), the straight comparison in the box gauge.
+  have _ := @Label.AreSmallOld.stageBox_rows
   trivial
 
 end CoreLean.WilsonLoop
