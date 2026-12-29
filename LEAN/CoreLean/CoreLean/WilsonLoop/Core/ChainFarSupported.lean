@@ -81,7 +81,7 @@ local notation "E₁" => ℓ.labelSeqOn 𝔟 D₁
 local notation "O" => outerSeq[h𝒳, hL, 𝔟]
 local notation "X₃" => Min.min D₃ (ℓ.chainNewSupport 𝒳)
 local notation "X₂" => Min.min D₂ (Min.min (ℓ.chainOuterRegion P.toOperationParams 𝒳) ℓ.supportPlus)
-local notation "X₁" => Min.min D₁ (ℓ.chainNewSupport 𝒳)
+local notation "X₁" => Min.min D₁ ℓ.supportPlus
 local notation "V₂" => DomainSeq.linkData O
   (ℓ.pairCutData P.toOperationParams 𝒳 A.cutReference A.config) A.form₂ c₃
 local notation "Vp₂" => DomainSeq.linkData O (C.complexAverages A.config) 0 p₃
@@ -98,7 +98,7 @@ variable {a₃ a₂ : Comparison G C.toScales}
   {K : MinimiserConstants G 𝔫.toBoundaryParams.r C.L}
 local notation "Y₀" => ℓ.chainFarCut 𝒳 D₁
 local notation "E₀" => ℓ.labelSeqOn 𝔟 Y₀
-local notation "X₀" => Min.min Y₀ (ℓ.chainNewSupport 𝒳)
+local notation "X₀" => Min.min Y₀ ℓ.supportPlus
 local notation "w₂" => DomainSeq.moveGauge E₂ a₂.K a₂.base.toConfig
 local notation "a₁" => Comparison.atCentre E₀ 𝔫.cubeTest.hG X₀ Zr (C.complexAverages c₁)
   (C.complexAverages p₁) 1 A.form₁ (w₂)⁻¹ Z.base.toConfig (LocalisedSetting.Y 𝔖₁)
@@ -205,9 +205,7 @@ theorem ChainFarInputs.old {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cell
   obtain ⟨_, hk, horbit⟩ := h.minimiser
   have hmin := hk.minimiserHyp_labelSeqOn (ℓ := ℓ) horbit
     ((𝔟).isUnion_grid_of_isUnion_pi (hn := ℓ.ord_le) (isUnion_unionSites Y₁))
-  have hc : (E₁).HasCollar X₁ := by
-    rw [inter_eq_left.2 h.support]
-    exact hmin.hasCollar.mono inter_subset_left
+  have hc : (E₁).HasCollar X₁ := hmin.hasCollar
   have hy := Scales.bondsWithin_mono hw hx
   simp only [atCentre, ofMoves]
   rw [ComplexData.piecewise_apply_of_mem hi hx, ComplexData.piecewise_apply_of_mem hi hx]
@@ -224,7 +222,8 @@ theorem ChainFarInputs.outer {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.ce
     (a₁).Patch 𝒟 ℓ.toDomainSeq 𝔖₁ (a₂.error E₂) r 1 hi b := by
   have hy : b ∈ C.bondsWithin i hi X₁ :=
     Scales.bondsWithin_mono (inter_subset_inter sdiff_subset Subset.rfl) hx
-  obtain ⟨hw, hΩ, hs⟩ := third_outer_cells (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫) h.nested hb hz hy ho
+  obtain ⟨hw, hΩ, hs⟩ := third_outer_cells (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫) h.nested hb hz
+    (Scales.bondsWithin_mono (inter_subset_inter Subset.rfl subset_union_left) hy) ho
   obtain ⟨ht, hf⟩ := h.field i hi b hb hz hy ho
   obtain ⟨_, hbd, hm⟩ := h.previous.bounds
   have hin := le_of_mem_layerBonds (localisedSeq_Ω_of_lt n.lt_succ_self) hb
@@ -269,7 +268,7 @@ theorem ChainFarInputs.steps :
         (Subset.refl D₂) j).trans inter_subset_left)
       (localisedSeq_Ω_of_lt n.lt_succ_self) hsize h.separation
       (fun _ _ b hz ↦ h𝒳.pairCutData_eq_averages (b := b) hz),
-    isStep_chainFarCut (Z := Z) (A := A) h𝒳 hL h.bounds h.pos h.average le_rfl
+    isStep_chainFarCut (T := X₀) (Z := Z) (A := A) h𝒳 hL h.bounds h.pos h.average le_rfl
       h.constant h.width hsize h.separation ?_ ?_ h.decay (fun _ _ _ ↦ h.outer)⟩
   · intro i hi b _ _ hx
     simp only [atCentre, ofMoves]
@@ -277,6 +276,39 @@ theorem ChainFarInputs.steps :
   intro i hi b hb _ hx hd
   obtain ⟨he, hep⟩ := h.old hb hx
   exact ⟨he.trans (linkData_of_mem hi hd), hep.trans (linkData_of_mem hi hd)⟩
+
+/-- The sites of `eq:chain-far-configuration` lie on the supported cut. -/
+theorem ChainFarInputs.subset_cut : D₁ \ 𝒵 ⊆ X₀ :=
+  subset_inter sdiff_subset_chainFarCut fun _ hx ↦
+    (mem_union.1 (h.support (mem_sdiff.1 hx).1)).resolve_right (mem_sdiff.1 hx).2
+
+/-- The differences of `eq:chain-far-configuration-bound` can enter a component.
+Its first layer of cubes is still in `Ω_n`, hence in `W⁺`. -/
+theorem ChainFarInputs.add_unit_mem_cut (x : Site C.size) (hx : x ∈ D₁ \ 𝒵)
+    (μ : Fin 4) (hy : x + unit C.size μ ∈ D₁) : x + unit C.size μ ∈ X₀ := by
+  refine mem_inter.2 ⟨add_unit_mem_chainFarCut (mem_sdiff.1 hx).2 hy,
+    (mem_union.1 (h.support hy)).elim id fun hz ↦ ?_⟩
+  obtain ⟨X, hX, hyX⟩ := mem_treatedRegion.1 hz
+  have hn := (h𝒳 X hX).isActive.one_le_oldOrder.trans (P.toOperationParams.oldOrder_le n)
+  apply ℓ.hasCollar_supportPlus.Ω_one_subset
+  apply ℓ.toDomainSeq.Ω_anti hn
+  by_contra hbad
+  have hi : x + unit C.size μ ∈ ℓ.componentInterior X 2 := by
+    rw [← (h𝒳 X hX).unionSites_sdiff_Ω_eq_componentInterior_two]
+    exact mem_sdiff.2 ⟨hyX, hbad⟩
+  have hd := distGE_unionSites_shrink (C.pi n ℓ.ord_le) X 1
+  rw [one_mul] at hd
+  exact (mem_sdiff.1 hx).2 (unionSites_subset_treatedRegion hX
+    (hd.symm.mem_of_dinf_le (C.pi n ℓ.ord_le).side_pos
+      (componentInterior_subset_unionSites_shrink X (componentInterior_anti X one_le_two hi))
+      ((dinf_self_add_unit x μ).trans (C.pi n ℓ.ord_le).side_pos)))
+
+/-- At the common centre in `lem:chain-far`, the actual comparison holds outside
+the components, and the plain comparison throughout the supported cut. -/
+theorem ChainFarInputs.moves :
+    EqOnBondsIn (D₁ \ 𝒵) c₁ ((E₀).gaugedMove (a₁).K (a₁).base.toConfig) ∧
+      EqOnBondsIn X₀ p₁ p₀ :=
+  Comparison.moves h.cut.1 h.cut.2 h.subset_cut (fun _ _ ↦ rfl)
 
 /-- **Core `eq:chain-far-configuration` and `eq:chain-far-configuration-bound`**,
 using the same scale-independent constant as the plain frame. The continuation
@@ -292,11 +324,11 @@ theorem ChainFarInputs.configuration :
         unitNorm p₁ Dc ((E₁).spacingAt x) x + gaugeError (ω x) ≤
           Q.frameConst C.L Kd.B₆' * Real.exp (-(Q.rate / 16) * t)) := by
   obtain ⟨h₃, h₂, h₁⟩ := h.steps
-  obtain ⟨hc, hp⟩ := common_cut_moves (h𝒳 := h𝒳) (hL := hL) (Z := Z) (Zp := Zp) (A := A)
-    (Y₂ := D₂) (Y₃ := D₃) («a₁» := a₁) h.support h.cut rfl
-  have H := chainFarConfiguration_internal (h𝒳 := h𝒳) (hL := hL) (Z := Z) (Zp := Zp)
+  obtain ⟨hc, hp⟩ := h.moves
+  have H := chainFarConfiguration_internal_on (h𝒳 := h𝒳) (hL := hL) (Z := Z) (Zp := Zp)
     (A := A) (Wp := ℓ.supportPlus) («Y₁» := D₁) (Y₂ := D₂) (Y₃ := D₃)
-    (a₃ := a₃) (a₂ := a₂) («a₁» := a₁) h₃ h₂ h₁ h.bounds (h.small.trans (by norm_num)) hc hp
+    (a₃ := a₃) (a₂ := a₂) («a₁» := a₁) h.subset_cut h.add_unit_mem_cut h₃ h₂ h₁ h.bounds
+    (h.small.trans (by norm_num)) hc hp
   refine ⟨H.1, ?_⟩
   intro x hx t ht hz
   obtain ⟨h₀, hI, hf⟩ := H.2 x hx t ht hz
@@ -323,8 +355,7 @@ theorem ChainFarInputs.frame (hY : ℓ.IsConfigDomain 𝒳 Y₁) (he : ℓ.compo
         (𝔖).unitHolder ν.βd Z.base.toConfig (AdF1 (frameGaugeOn D₁ k)⁻¹ Dc) x +
         gaugeError (ω x) ≤ Q.frameConst C.L Kd.B₆' * Real.exp (-(Q.rate / 16) * t) := by
   obtain ⟨h₃, h₂, h₁⟩ := h.steps
-  obtain ⟨hc, hp⟩ := common_cut_moves (h𝒳 := h𝒳) (hL := hL) (Z := Z) (Zp := Zp) (A := A)
-    (Y₂ := D₂) (Y₃ := D₃) («a₁» := a₁) h.support h.cut rfl
+  obtain ⟨hc, hp⟩ := h.moves
   have hRM : 3 * C.L ≤ 27 * C.L ^ (𝔟).eMc :=
     Nat.mul_le_mul (by norm_num) (Nat.le_self_pow (Nat.one_le_iff_ne_zero.1 𝔫.one_le_eMc) _)
   have hb := h.bounds
@@ -341,7 +372,8 @@ theorem ChainFarInputs.frame (hY : ℓ.IsConfigDomain 𝒳 Y₁) (he : ℓ.compo
   have hcol := h.chart.collar.mono (inter_subset_left : X₀ ⊆ Y₀)
   have hB := hdef.layerRows_mem
   have hBp := hdefp.layerRows_mem
-  rw [hY.sdiff_treatedRegion he] at hc
+  replace hp := hp.mono h.subset_cut
+  rw [hY.sdiff_treatedRegion he] at hc hp
   rw [chainFarCut_of_empty he] at h₁ hb hc hp hcol hb₀ H hB hBp ⊢
   obtain ⟨F, F₀, r₀, a₅, hchart, hi, hr, hs⟩ := H
   refine chainFar_plain_frame (Kd := Kd) hY he h₃ h₂ h₁ hb h.small hc hp hf hcol
@@ -413,7 +445,8 @@ theorem IsBasedLinkChain.exists_cut_representatives
     exact hZ.chainStep_eq_one x (hw ((E₁).Ω_anti (Nat.succ_pos i) hx)) i
       (((𝔖₃).D.toDomSeq.mem_iff _ _).1 (hΩ _ hx))
   obtain ⟨Zr, he, he', he'', hreg, hz, hmove⟩ :=
-    h𝒳.exists_common_cutCentre hL (isUnion_unionSites Y₁) hk hK hS hpl hax H.const_nonneg ht
+    h𝒳.exists_common_cutCentre_on hL (isUnion_unionSites Y₁) hk hK (Subset.refl ℓ.supportPlus)
+      (hk.exists_support_labelSeqOn (ℓ := ℓ)) hS hpl hax H.const_nonneg ht
       hξ hd hs hts ha ha' has hav hδ hq
   have hm₁ := hmove _ hu hru (fun i hi b hl hx ↦ (hdev i hi b hl hx).1)
   have hm₂ := hmove _ hv hrv (fun i hi b hl hx ↦ (hdev i hi b hl hx).2)
