@@ -2586,6 +2586,7 @@ public import CoreLean.WilsonLoop.Core.ThirdConstraintClose
 public import CoreLean.WilsonLoop.Core.ThirdConstraintDecay
 public import CoreLean.WilsonLoop.Core.ThirdFieldAtRealPair
 public import CoreLean.WilsonLoop.Core.ThirdInsideApply
+public import CoreLean.WilsonLoop.Core.ThirdInsideApplySurface
 public import CoreLean.WilsonLoop.Core.ThirdInsideBounds
 public import CoreLean.WilsonLoop.Core.ThirdInsideComplex
 public import CoreLean.WilsonLoop.Core.ThirdInsideGlue
