@@ -166,7 +166,7 @@ theorem isUnitRegularOn_gaugeField_of_le_old (hI : ℓ.IsThirdPairInside P 𝒳 
     (hh : IsGField G D.half) (hα₀ : 0 ≤ α₀) (hαN : (C.L : ℝ) ^ 2 * α₀ ≤ 1 / (1024 * √N))
     (hP : ℓ.HasThirdPlaquettes P 𝒳 Y α₀ D.half) (heb₀ : 0 ≤ eb)
     (heb : (C.L : ℝ) ^ 16 * eb ≤ 1 / (48 * √N))
-    (hT : ℓ.IsLastTestBackground P 𝒳 Y eb D.half V w H)
+    (hT : ℓ.IsLastTestBackgroundOnRegion P 𝒳 Y eb D.half V w H)
     (hSY : S ⊆ (C.pi n ℓ.ord_le).unionSites Y) (ha₀ : ∀ x ∈ S, C.spacing 0 ≤ a' x)
     (ha : ∀ x ∈ S, a' x ≤ (h𝒳.chainOldSeq hL).spacingAt x)
     (hU : IsUnitRegularOn C.toScales hG (S \ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2)
@@ -247,7 +247,7 @@ structure IsThirdPairOperation {G : GaugeGroup N} (hG : G.LieInput) (eMc : ℕ)
   isThirdPairInput : ℓ.IsThirdPairInput P 𝒳 Y G eMc β e W₁ y₁ S₀ T₁ D
   isThirdPairInside : ℓ.IsThirdPairInside P 𝒳 Y G β e cr H₁ H₂ D
   isSecondBoxes : ℓ.IsSecondBoxes P 𝒳 Y β' t D.base h₀ v A
-  isLastTestBackground : ℓ.IsLastTestBackground P 𝒳 Y eb D.half V w H
+  isLastTestBackground : ℓ.IsLastTestBackgroundOnRegion P 𝒳 Y eb D.half V w H
   isGField_base : IsGField G D.base
   isGField_half : IsGField G D.half
   /-- The current of the gauge field of the base on `K₂` outside `𝒲₂`. -/
@@ -317,7 +317,7 @@ theorem exists_isThirdPairOperation_one (hG : G.LieInput) (hGc : G.carrier ≤ G
     isSecondBoxes := hv
     isLastTestBackground := by
       rw [h₂]
-      exact ℓ.isLastTestBackground_one P 𝒳 Y heb
+      exact ℓ.isLastTestBackgroundOnRegion_one P 𝒳 Y heb
     isGField_base := h₁ ▸ fun _ _ ↦ one_mem _
     isGField_half := h₂ ▸ fun _ _ ↦ one_mem _
     current_le := fun z _ _ ν ↦ by

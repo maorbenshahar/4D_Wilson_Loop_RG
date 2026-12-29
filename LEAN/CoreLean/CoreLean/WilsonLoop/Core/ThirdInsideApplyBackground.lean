@@ -133,8 +133,9 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_lastTestBackground
           ∀ ⦃β e : ℝ⦄, 0 < β → β < 1 →
           insideFactor β * (A * (b₀ + Real.exp (-(Q.δ₂ / 32 *
             (T.L * T.M * T.R (P.oldOrder n + 1)))) * t)) ≤ e →
-          ℓ.IsLastTestBackground P {X} X e ((ℓ.boxHalfMinimiser P X 𝔫 V).extend V.background).toConfig
-            (U.extend 1).toConfig w⁻¹ H ∧
+          ℓ.IsLastTestBackgroundOnRegion P {X} X e
+            ((ℓ.boxHalfMinimiser P X 𝔫 V).extend V.background).toConfig
+            (U.extend V.background).toConfig w⁻¹ H ∧
           ∀ x ∈ ℓ.boxHalfInner P.toOperationParams X,
             InsideBoundAt T.toScales ((ℓ.boxHalfMinimiser P X 𝔫 V).extend V.background).toConfig H
               (fun z ↦ w z) (ℓ.toDomainSeq.toDomSeq.sc x) x β
@@ -143,18 +144,44 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_lastTestBackground
   refine ⟨a, ρ, A, m, ha, ha₁, hρ, hA, ?_⟩
   intro T n ℓ P X 𝔫 eMc hm hS h𝔱 hL hX haS cR CR hR hcR hCR V hV k hk R _ D W V₁ U B t b₀
     hU ht hb₀
-  obtain ⟨H, hH, w, heq, hbd⟩ := second hm hS h𝔱 hL hX haS hR hcR hCR hV hU ht hb₀
+  obtain ⟨H, hH, w, heq, hw, hs, hbd⟩ := second hm hS h𝔱 hL hX haS hR hcR hCR hV hU ht hb₀
   have hY : Cubes.IsUnionOfComponents {X} X := fun Z hZ _ ↦ (mem_singleton.1 hZ).subset
-  have hbox : ℓ.thirdBox P {X} X ⊆ ℓ.oldNbhd X (P.oldOrder n) 3 := by
-    rw [Label.thirdBox, Label.chainNbhd_singleton]
-    exact inter_subset_right
-  refine ⟨H, w, fun β e hβ hβ' he ↦ ?_⟩
+  have hbox : ℓ.thirdBox P {X} X ⊆ ℓ.boxHalfSites P X := by
+    rw [Label.thirdBox, Label.thirdBoxRegion, Label.chainNbhd_singleton]
+    exact inter_subset_inter inter_subset_right Subset.rfl
+  refine ⟨ℓ.extendInsideForm H, w, fun β e hβ hβ' he ↦ ?_⟩
   have hb := hbd.insideBound hX hβ hβ' he
   have heq' := eqOnBondsIn_of_restrict_spacingMove (S := T.toScales) (hH := hH) (w := w) heq
-  refine ⟨Label.isLastTestBackground_of_move (.refl _ _) (heq'.mono hbox) hH
-    (β := β) (fun x hx ↦ hb x ?_), hb⟩
-  obtain ⟨Z, hz⟩ := (hX.areSmallOld_singleton.mem_thirdBoxInner_iff hY).1 hx
-  rwa [mem_singleton.1 Z.2.1] at hz
+  have hu := (SupportField.eqOnBondsIn_extend 1 V.background U).mono hU.boxHalfSites_subset
+  have hv := SupportField.eqOnBondsIn_extend 1 V.background (ℓ.boxHalfMinimiser P X 𝔫 V)
+  have hv₀ : EqOnBondsIn (ℓ.boxHalfSites P X \ ℓ.Ω 1) (U.extend V.background).toConfig
+      ((ℓ.boxHalfMinimiser P X 𝔫 V).extend V.background).toConfig := by
+    intro d hd
+    obtain ⟨hx, hy⟩ := mem_bondsIn.1 hd
+    exact congrArg Subtype.val (hU.eq_boxHalfMinimiser_of_layer_zero hS hX hV
+      (bondsIn_mono (sdiff_subset.trans inter_subset_left) hd) (mem_sdiff.1 hx).2
+      (mem_sdiff.1 hy).2)
+  obtain ⟨heq'', hz⟩ := Label.extend_inside_move heq' hu hv hv₀
+    (fun x hx ↦ congrArg Subtype.val (hw x hx)) hs
+  have hbd' := fun x hx ↦ Label.insideBoundAt_extend hX hL hx (hb x hx) hv hz
+  refine ⟨⟨Label.isLastTestBackground_of_move (.refl _ _) (heq''.mono hbox) ?_
+    (β := β) (fun x hx ↦ hbd' x ?_), ?_⟩, hbd'⟩
+  · intro μ z
+    simp only [Label.extendInsideForm]
+    split_ifs
+    · exact hH _ _
+    · exact G.zero_mem_lie
+  · obtain ⟨Z, hz⟩ := (hX.areSmallOld_singleton.mem_thirdBoxInner_iff hY).1 hx
+    rwa [mem_singleton.1 Z.2.1] at hz
+  · intro b hb
+    rw [Label.thirdBoxRegion, Label.chainNbhd_singleton] at hb
+    obtain ⟨hx, hy⟩ := mem_bondsIn.1 hb
+    have hx' := (mem_sdiff.1 hx).2
+    have hy' := (mem_sdiff.1 hy).2
+    simp only [Config.gauge, Pi.inv_apply, hw _ hx', hw _ hy', inv_one, Subgroup.coe_one,
+      one_mul, mul_one]
+    exact congrArg Subtype.val (hU.eq_boxHalfMinimiser_of_layer_zero hS hX hV
+      (bondsIn_mono (sdiff_subset.trans inter_subset_right) hb) hx' hy')
 
 end CoreLean.WilsonLoop
 

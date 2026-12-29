@@ -196,7 +196,7 @@ variable {ρ : ℓ.RChoice} {hρ : ρ.TreatsSmallOld P.toOperationParams}
 `X ⊆ Y₁` at once.  Let `Z` be the chain formed at a continuation `U` of the new background, and `𝒵`
 centres of the data of the label in these components at `M^n(U)`, for the fields of the term there.
 Let the centres of the boxes in `z` and `𝒵` have the same outer field, which is the field of the
-averages of `U`.  If the regular data of the third link of `Z` are regular with `ε_⋆`, then continuing
+averages of `U`. If the data of the third link of `Z` are regular with `ε_⋆`, then continuing
 `Z.field₁` by the data of layer zero outside `W⁺` gives a centre of the third link. -/
 theorem IsNewBackgroundChainCentre.isThirdCentreAt {Va W₀ V₀ : Data G C.toScales}
     {VΛ Vn : GField G (C.cellNum n)} {U : GField G C.size} {Y₂ Y₃ : Finset (Site C.size)}

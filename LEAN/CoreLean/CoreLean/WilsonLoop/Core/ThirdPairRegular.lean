@@ -89,6 +89,16 @@ structure IsLastTestBackground (e : ℝ) (U V : Config N C.size) (w : Site C.siz
       oldLayerDecay C.L (P.oldOrder n) (ℓ.toDomainSeq.toDomSeq.sc x) * e
 
 variable (ℓ P 𝒳 Y) in
+/-- The continuation in `lem:last-test-background`(i). At layer zero both fields keep
+the term's prescribed datum and the comparison gauge is one. This gives the gauge
+identity even for stars crossing the boundary of `W⁺` (convention after
+`def:successive-sequences`, MathePhysics#87). -/
+structure IsLastTestBackgroundOnRegion (e : ℝ) (U V : Config N C.size)
+    (w : Site C.size → G.carrier) (H : Form1 N C.size) : Prop
+    extends ℓ.IsLastTestBackground P 𝒳 Y e U V w H where
+  layer_zero : EqOnBondsIn (ℓ.thirdBoxRegion P 𝒳 Y \ ℓ.Ω 1) (V.gauge fun x ↦ w x) U
+
+variable (ℓ P 𝒳 Y) in
 /-- The relation holds at the trivial configuration, with the field zero; with
 `Label.exists_isThirdPairInside_one` and `isUnitRegularOn_one` the hypotheses of
 `IsThirdPairInput.exists_isUnitRegularOn_gaugeField` hold together. -/
@@ -101,6 +111,13 @@ theorem isLastTestBackground_one {e : ℝ} (he : 0 ≤ e) :
         0 := funext fun μ ↦ Ds2_D1_zero _ _ μ x
     rw [unitNorm_zero, h, norm_zero, mul_zero, add_zero]
     exact mul_nonneg (oldLayerDecay_nonneg _ _ _) he
+
+variable (ℓ P 𝒳 Y) in
+/-- The trivial comparison also has the prescribed continuation. -/
+theorem isLastTestBackgroundOnRegion_one {e : ℝ} (he : 0 ≤ e) :
+    ℓ.IsLastTestBackgroundOnRegion P 𝒳 Y e (1 : Config N C.size) 1
+      (fun _ ↦ (1 : G.carrier)) 0 :=
+  ⟨ℓ.isLastTestBackground_one P 𝒳 Y he, fun b _ ↦ by simp [Config.gauge]⟩
 
 /-- **A field in a finer unit** (Core, the proof of `lem:third-gauge-regular`): the bound `λ_j e` in
 the unit of the layer `j` of a neighbour `z` of `x` is `L¹⁶ 𝗐(x; a) e` in a unit `a` of at most that
@@ -212,22 +229,22 @@ theorem hs_plaq_sub_one_le [NeZero N] (hU : IsGField G U) (hα : 0 ≤ α)
 `eq:current-expansion` and `eq:current-remainder`), at a bond the sites near which lie in `Y_h^-`:
 the norms of the currents of `U_h` and of the background differ by at most
 `(1 + 512N L¹⁶) 𝗐(x; a) e a⁻³`. -/
-theorem pow_mul_norm_current_le [NeZero N] (hG : G.LieInput) (hGc : G.carrier ≤ G.complexified)
+theorem pow_mul_norm_current_le_of_three [NeZero N] (hG : G.LieInput)
+    (hGc : G.carrier ≤ G.complexified)
     (hU : IsGField G U) (hα : 0 ≤ α) (hαN : (C.L : ℝ) ^ 2 * α ≤ 1 / (1024 * √N))
     (hP : ℓ.HasThirdPlaquettes P 𝒳 Y α U) (he₀ : 0 ≤ e)
     (he : (C.L : ℝ) ^ 16 * e ≤ 1 / (48 * √N))
-    (hx : ∀ z, dinf x z ≤ 3 * C.L ^ P.oldOrder n → z ∈ ℓ.thirdBoxInner P 𝒳 Y) (μ : Fin 4) :
+    (hx : ∀ z, dinf x z ≤ 3 → z ∈ ℓ.thirdBoxInner P 𝒳 Y) (μ : Fin 4) :
     a ^ 3 * ‖current (C.spacing 0 : ℂ) hG U μ x‖ ≤
       a ^ 3 * ‖current (C.spacing 0 : ℂ) hG V μ x‖ +
         (1 + 512 * N * (C.L : ℝ) ^ 16) * (ℓ.unitGain P x a * e) := by
   have h₀ := C.spacing_pos 0
   have ha : 0 < a := h₀.trans_le ha₀
-  have hu : 0 < C.L ^ P.oldOrder n := pow_pos C.L_pos _
   have hL : (0 : ℝ) < C.L := by exact_mod_cast C.L_pos
   have hN : (0 : ℝ) < √N := Real.sqrt_pos.2 (by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N))
   have hw := unitGain_le_one (P := P) ha.le hax
   have hw₀ : 0 ≤ ℓ.unitGain P x a := unitGain_nonneg ha.le
-  have hb : (μ, x) ∈ innerBondsIn (ℓ.thirdBox P 𝒳 Y) := mem_innerBondsIn_of_forall_dinf_le (P := P)
+  have hb : (μ, x) ∈ innerBondsIn (ℓ.thirdBox P 𝒳 Y) := mem_innerBondsIn_of_three
     (fun z hz ↦ thirdBoxInner_subset_thirdBox (hx z hz)) μ
   have hF := pow_mul_norm_currentRemainder_le (S := C.toScales) (m := (C.L : ℝ) ^ 16 *
       ℓ.unitGain P x a * e) (t := (C.L : ℝ) ^ 2 * α) hG hGc hU ha₀
@@ -262,9 +279,26 @@ theorem pow_mul_norm_current_le [NeZero N] (hG : G.LieInput) (hGc : G.carrier �
     exact unitNorm_le_unitGain ha.le hax hxy
       ((le_add_of_nonneg_right (mul_nonneg (pow_nonneg (C.spacing_pos _).le _)
         (norm_nonneg _))).trans (hT.bound y (hx y (by omega))))
-  · exact (hP.hs_plaq_star_le hα hx hν hy).trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀
+  · exact (hP.hs_plaq_star_le_of_three hα hx hν hy).trans (mul_le_mul_of_nonneg_left
+      (pow_le_pow_left₀
       (div_nonneg h₀.le (C.spacing_pos _).le) (div_le_div_of_nonneg_left h₀.le ha hax) 2)
         (by positivity))
+
+/-- **The current of `U_h` in finer units** (Core, the proof of `lem:third-gauge-regular`, by
+`eq:current-expansion` and `eq:current-remainder`), at a bond the sites near which lie in `Y_h^-`:
+the norms of the currents of `U_h` and of the background differ by at most
+`(1 + 512N L¹⁶) 𝗐(x; a) e a⁻³`. -/
+theorem pow_mul_norm_current_le [NeZero N] (hG : G.LieInput) (hGc : G.carrier ≤ G.complexified)
+    (hU : IsGField G U) (hα : 0 ≤ α) (hαN : (C.L : ℝ) ^ 2 * α ≤ 1 / (1024 * √N))
+    (hP : ℓ.HasThirdPlaquettes P 𝒳 Y α U) (he₀ : 0 ≤ e)
+    (he : (C.L : ℝ) ^ 16 * e ≤ 1 / (48 * √N))
+    (hx : ∀ z, dinf x z ≤ 3 * C.L ^ P.oldOrder n → z ∈ ℓ.thirdBoxInner P 𝒳 Y) (μ : Fin 4) :
+    a ^ 3 * ‖current (C.spacing 0 : ℂ) hG U μ x‖ ≤
+      a ^ 3 * ‖current (C.spacing 0 : ℂ) hG V μ x‖ +
+        (1 + 512 * N * (C.L : ℝ) ^ 16) * (ℓ.unitGain P x a * e) := by
+  have hu : 0 < C.L ^ P.oldOrder n := pow_pos C.L_pos _
+  exact hT.pow_mul_norm_current_le_of_three ha₀ hax hG hGc hU hα hαN hP he₀ he
+    (fun z hz ↦ hx z (by omega)) μ
 
 end
 
@@ -296,7 +330,7 @@ theorem isUnitRegularOn_gaugeField_hole (hGc : G.carrier ≤ G.complexified)
     (hh : IsGField G D.half) (hα₀ : 0 ≤ α₀) (hαN : (C.L : ℝ) ^ 2 * α₀ ≤ 1 / (1024 * √N))
     (hP : ℓ.HasThirdPlaquettes P 𝒳 Y α₀ D.half) (heb₀ : 0 ≤ eb)
     (heb : (C.L : ℝ) ^ 16 * eb ≤ 1 / (48 * √N))
-    (hT : ℓ.IsLastTestBackground P 𝒳 Y eb D.half V w H)
+    (hT : ℓ.IsLastTestBackgroundOnRegion P 𝒳 Y eb D.half V w H)
     (hSY : S ⊆ (C.pi n ℓ.ord_le).unionSites Y) (ha₀ : ∀ x ∈ S, C.spacing 0 ≤ a' x)
     (ha : ∀ x ∈ S, a' x ≤ C.spacing (ℓ.toDomainSeq.toDomSeq.sc x))
     (hV : IsUnitRegularOn C.toScales hG (S ∩ ℓ.chainNbhd P.toOperationParams 𝒳 2) a' αb V) :
@@ -315,8 +349,8 @@ theorem isUnitRegularOn_gaugeField_hole (hGc : G.carrier ≤ G.complexified)
       {z : Site C.size} (hz : dinf x z ≤ 3 * C.L ^ P.oldOrder n) : z ∈ ℓ.thirdNear P 𝒳 Y eMc :=
     mem_thirdNear_of_dinf_le h𝒳 hY hL h14 heMc (hSY (mem_inter.1 hx).1)
       (subset_siteNbhd _ _ (mem_inter.1 hx).2) hz
-  have hbox {z : Site C.size} (hz : z ∈ ℓ.thirdNear P 𝒳 Y eMc) :=
-    thirdNear_subset_thirdBoxInner h𝒳 hY hL h14 heMc hz
+  have hbox := thirdNear_subset_thirdBoxInner h𝒳 hY hL h14 heMc
+  have hreg := thirdNear_subset_thirdBoxRegion h𝒳 hY hL h14 heMc
   have hgain {x : Site C.size} (hx : x ∈ S ∩ ℓ.chainNbhd P.toOperationParams 𝒳 2) {a : ℝ}
       (hax : a ≤ a' x) : ℓ.unitGain P x a ≤ ℓ.unitGainOn P 𝒳 Y S a' :=
     (unitGain_mono hax).trans (unitGain_le_unitGainOn (mem_inter.1 hx).1
@@ -330,8 +364,18 @@ theorem isUnitRegularOn_gaugeField_hole (hGc : G.carrier ≤ G.complexified)
       le_cornerUnit_iff.2 fun z hz ↦ ha₀ z (mem_inter.1 (hp hz)).1
     rw [plaq_congr_of_bondsIn (gaugeField_eq hI hD h𝒳 hY hL h14 heMc) hp',
       hs_plaq_gauge_sub_one (hc x)]
-    refine (hT.hs_plaq_sub_one_le ha₁ (hle.trans (ha x (mem_inter.1 hx).1)) hh hα₀ hαN hP heb₀ heb5
-      hμν (fun z hz ↦ hbox (hp' hz))).trans ?_
+    rcases ℓ.supportPlus_or_layer_zero x with hs | hz
+    swap
+    · have hp₀ : plaqCorners x μ ν ⊆ ℓ.thirdBoxRegion P 𝒳 Y \ ℓ.Ω 1 := fun z hz' ↦
+        mem_sdiff.2 ⟨hreg (hp' hz'), hz z ((dinf_le_one_of_mem_plaqCorners hμν
+          (mem_plaqCorners_self _ _ _) hz').trans (by norm_num))⟩
+      rw [← plaq_congr_of_bondsIn hT.layer_zero hp₀, hs_plaq_gauge_sub_one (w x).2]
+      exact (hV.plaq_le x μ ν hμν hp).trans (mul_le_mul_of_nonneg_right
+        (le_add_of_nonneg_right (by positivity)) (sq_nonneg _))
+    refine (hT.toIsLastTestBackground.hs_plaq_sub_one_le ha₁ (hle.trans (ha x (mem_inter.1 hx).1))
+      hh hα₀ hαN hP heb₀ heb5
+      hμν (fun z hz ↦ hbox (mem_inter.2 ⟨hp' hz, hs z ((dinf_le_one_of_mem_plaqCorners hμν
+        (mem_plaqCorners_self _ _ _) hz).trans (by norm_num))⟩))).trans ?_
     rw [add_mul]
     refine add_le_add (hV.plaq_le x μ ν hμν hp) (mul_le_mul_of_nonneg_right ?_ (sq_nonneg _))
     calc _ ≤ 10 * (1 * 1) * eb * ℓ.unitGainOn P 𝒳 Y S a' := by
@@ -348,8 +392,19 @@ theorem isUnitRegularOn_gaugeField_hole (hGc : G.carrier ≤ G.complexified)
       le_min (ha₀ _ (mem_inter.1 m₁).1) (ha₀ _ (mem_inter.1 m₂).1)
     rw [(current_eq_Ad_coreGauge hI hD h𝒳 hY hL h14 heMc hG (hSY (mem_inter.1 m₁).1)
       (subset_siteNbhd _ _ (mem_inter.1 m₁).2) μ).2, G.opNorm_Ad (hc x)]
-    refine (hT.pow_mul_norm_current_le ha₁ (hle.trans (ha x (mem_inter.1 m₁).1)) hG hGc hh hα₀ hαN
-      hP heb₀ heb (fun z hz ↦ hbox (hnear m₁ hz)) μ).trans ?_
+    have h₃ (z) (hz : dinf x z ≤ 3) := hnear (x := x) m₁ (z := z) (by
+      have := pow_pos C.L_pos (P.oldOrder n)
+      omega)
+    rcases ℓ.supportPlus_or_layer_zero x with hs | hz
+    swap
+    · have hb₀ := mem_innerBondsIn_of_three (Λ := ℓ.thirdBoxRegion P 𝒳 Y \ ℓ.Ω 1)
+        (fun z h ↦ mem_sdiff.2 ⟨hreg (h₃ z h), hz z h⟩) μ
+      rw [← current_congr_of_eqOnBondsIn _ hG hT.layer_zero hb₀,
+        current_gauge_of_mem_carrier _ hG _ (fun z ↦ (w z).2), AdF1, G.opNorm_Ad (w x).2]
+      exact (hV.current_le _ hb).trans (le_add_of_nonneg_right (by positivity))
+    refine (hT.toIsLastTestBackground.pow_mul_norm_current_le_of_three ha₁
+      (hle.trans (ha x (mem_inter.1 m₁).1)) hG hGc hh hα₀ hαN
+      hP heb₀ heb (fun z hz ↦ hbox (mem_inter.2 ⟨h₃ z hz, hs z hz⟩)) μ).trans ?_
     refine add_le_add (hV.current_le _ hb) ?_
     have h₁ := mul_le_mul_of_nonneg_right (hgain m₁ hle) heb₀
     have hN₀ : (0 : ℝ) ≤ N := Nat.cast_nonneg N
@@ -405,7 +460,7 @@ theorem isUnitRegularOn_gaugeField (hB : ℓ.IsThirdPairBounded P 𝒳 Y eMc β 
     (hh : IsGField G D.half) (hα₀ : 0 ≤ α₀) (hαN : (C.L : ℝ) ^ 2 * α₀ ≤ 1 / (1024 * √N))
     (hP : ℓ.HasThirdPlaquettes P 𝒳 Y α₀ D.half) (heb₀ : 0 ≤ eb)
     (heb : (C.L : ℝ) ^ 16 * eb ≤ 1 / (48 * √N))
-    (hT : ℓ.IsLastTestBackground P 𝒳 Y eb D.half V w H)
+    (hT : ℓ.IsLastTestBackgroundOnRegion P 𝒳 Y eb D.half V w H)
     (hSY : S ⊆ (C.pi n ℓ.ord_le).unionSites Y) (ha₀ : ∀ x ∈ S, C.spacing 0 ≤ a' x)
     (ha : ∀ x ∈ S, a' x ≤ C.spacing (ℓ.toDomainSeq.toDomSeq.sc x))
     (hU : IsUnitRegularOn C.toScales hG (S \ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2)
@@ -544,7 +599,7 @@ theorem IsThirdPairInput.exists_isUnitRegularOn_gaugeField [NeZero N] : ∃ K > 
       ∀ ν, C.spacing n ^ 3 * ‖current (C.spacing 0 : ℂ) hG D.base ν z‖ ≤ t) →
     IsGField G D.half → 0 ≤ α₀ → (C.L : ℝ) ^ 2 * α₀ ≤ 1 / (1024 * √N) →
     ℓ.HasThirdPlaquettes P 𝒳 Y α₀ D.half → 0 ≤ eb → (C.L : ℝ) ^ 16 * eb ≤ 1 / (48 * √N) →
-    ℓ.IsLastTestBackground P 𝒳 Y eb D.half V w H →
+    ℓ.IsLastTestBackgroundOnRegion P 𝒳 Y eb D.half V w H →
     S ⊆ (C.pi n ℓ.ord_le).unionSites Y → (∀ x ∈ S, C.spacing 0 ≤ a' x) →
     (∀ x ∈ S, a' x ≤ C.spacing (ℓ.toDomainSeq.toDomSeq.sc x)) →
     IsUnitRegularOn C.toScales hG (S \ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2)
