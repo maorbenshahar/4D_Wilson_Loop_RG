@@ -102,24 +102,25 @@ theorem restrict_mem_regularFields {e R : ℕ} {he : e ≤ S.mT} (h : U.IsRegula
 end GField.IsRegularOn
 
 /-- **A field of `𝔘_W(α)` on the margin of a subset of `Ω_j`** (Core `lem:gauge-margin`, for the
-sequence of the field): on the sites within the distance `M a_{j-1}` of `X ⊆ Ω_j`, which lie in
-`Ω_{j-1}` by the separation of the domains, the field is regular in the unit `a_j` with the constant
-`L³ α`.  The margin has to lie in the set `W` of the field; for `j ≥ 2` it does when `Ω₁ ⊆ W`. -/
+sequence of the field): on the sites within the distance `r ≤ M a_{j-1}` of `X ⊆ Ω_j`, `M` the block
+size of the sequence, which lie in `Ω_{j-1}` by the separation of the domains, the field is regular
+in the unit `a_j` with the constant `L³ α`.  The margin has to lie in the set `W` of the field; for
+`j ≥ 2` it does when `Ω₁ ⊆ W`. -/
 theorem GField.isRegularOn_of_mem_regularFields {S : Scales} {e R : ℕ} {he : e ≤ S.mT}
     {D : DomainSeq S e he R} {hG : G.LieInput} (hR : 1 ≤ R) {j : ℕ} (hj : j ≤ S.k)
-    {X W : Finset (Site S.size)} (hX : X ⊆ D.Ω j)
-    (hW : siteNbhd X (S.L ^ e * S.L ^ (j - 1)) ⊆ W) {α : ℝ} (hα : 0 ≤ α) {U : SupportField G W}
+    {X W : Finset (Site S.size)} (hX : X ⊆ D.Ω j) {r : ℕ} (hr : r ≤ S.L ^ e * S.L ^ (j - 1))
+    (hW : siteNbhd X r ⊆ W) {α : ℝ} (hα : 0 ≤ α) {U : SupportField G W}
     (hU : U ∈ regularFields D W hG α) (B : GField G S.size) :
-    (U.extend B).IsRegularOn S hG j (siteNbhd X (S.L ^ e * S.L ^ (j - 1))) (S.L ^ 3 * α) := by
+    (U.extend B).IsRegularOn S hG j (siteNbhd X r) (S.L ^ 3 * α) := by
   have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.L_pos
-  have hsub : siteNbhd X (S.L ^ e * S.L ^ (j - 1)) ⊆ D.Ω (j - 1) := fun x hx ↦ by
+  have hsub : siteNbhd X r ⊆ D.Ω (j - 1) := fun x hx ↦ by
     obtain ⟨y, hy, hxy⟩ := mem_siteNbhd.1 hx
     rcases Nat.lt_or_ge j 2 with h | h
     · rw [show j - 1 = 0 by omega, D.Ω_zero]
       exact mem_univ x
     · refine (D.sep (j - 1) (by omega) (by omega)).mem_of_dinf_le (Nat.succ_pos _)
         (show y ∈ D.Ω (j - 1 + 1) by rw [Nat.sub_add_cancel (by omega)]; exact hX hy)
-        (hxy.trans ?_)
+        ((hxy.trans hr).trans ?_)
       rw [mul_assoc]
       exact (Nat.le_mul_of_pos_left _ hR).trans (Nat.le_succ _)
   have hs : S.spacing j ≤ S.L * S.spacing (j - 1) :=

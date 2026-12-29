@@ -103,15 +103,16 @@ theorem exists_hasLowerRegularGauges (hG : G.LieInput) {L : ℕ} (hL : 9 ≤ L)
 
 /-- **The inputs of `lem:sets-in-spaces` over a field of `𝔘_W(α)`** (Core `lem:sets-in-spaces`,
 with `lem:gauge-margin` for the sequence of the field): for `e_M ≥ m₀` and every radius
-`0 < α₀ ≤ a` there is an `α > 0` such that the inputs hold with `α₀` on every set `X ⊆ Ω_j` whose
-margin of the width `M a_{j-1}` lies in `W`, at every pair of the form `e^{ia₀A'}U`,
-`U ∈ 𝔘_W(α)`, with `a_j‖A'‖ ≤ c α₀`.  With `A' = 0` this is the case of the pair `(U, J(U))`. -/
+`0 < α₀ ≤ a` there is an `α > 0` such that for every sequence with a block size of at least `M` the
+inputs hold with `α₀` on every set `X ⊆ Ω_j` whose margin of the width `M a_{j-1}` lies in `W`,
+at every pair of the form `e^{ia₀A'}U`, `U ∈ 𝔘_W(α)`, with
+`a_j‖A'‖ ≤ c α₀`.  With `A' = 0` this is the case of the pair `(U, J(U))`. -/
 theorem exists_hasLowerRegularGauges_of_mem_regularFields (hG : G.LieInput) {L : ℕ} (hL : 9 ≤ L)
     {P₀ : DerivedConstants hG L} (hP₀ : P₀.Good) :
     ∃ (m₀ : ℕ) (a c : ℝ), 0 < a ∧ 0 < c ∧ ∀ {eM : ℕ}, m₀ ≤ eM → ∀ {α₀ : ℝ}, 0 < α₀ → α₀ ≤ a →
       ∃ α : ℝ, 0 < α ∧ ∀ {C : CubeSystem}, C.L = L → C.eM = eM →
       ∀ P : PairSpaceParams N C G, P.setting.consts.SameNumbers P₀ →
-      ∀ {R : ℕ} {he : C.eM ≤ C.mT} {D : DomainSeq C.toScales C.eM he R}, 1 ≤ R →
+      ∀ {e R : ℕ} {he : e ≤ C.mT} {D : DomainSeq C.toScales e he R}, C.eM ≤ e → 1 ≤ R →
       ∀ {j : ℕ}, j ≤ C.k → ∀ {X W : Finset (Site C.size)}, X ⊆ D.Ω j →
       siteNbhd X (C.M * C.L ^ (j - 1)) ⊆ W →
       ∀ {U : SupportField G W}, U ∈ regularFields D W hG α →
@@ -127,7 +128,7 @@ theorem exists_hasLowerRegularGauges_of_mem_regularFields (hG : G.LieInput) {L :
   refine ⟨min (c / (L ^ eM * L ^ 3)) (α₀ / ((B + 1) * L ^ 3)), by positivity, ?_⟩
   set α : ℝ := min (c / (L ^ eM * L ^ 3)) (α₀ / ((B + 1) * L ^ 3)) with hα
   have hα_pos : 0 < α := by positivity
-  intro C hCL hCe P hP R he D hR j hj X W hX hXW U hU q A' hq hA hAs
+  intro C hCL hCe P hP e R he D heM' hR j hj X W hX hXW U hU q A' hq hA hAs
   have hCM : (C.M : ℝ) = L ^ eM := by rw [← hCL, ← hCe]; exact Nat.cast_pow _ _
   have h₁ := (le_div_iff₀ (by positivity)).1 (min_le_left (c / (L ^ eM * L ^ 3))
     (α₀ / ((B + 1) * L ^ 3)))
@@ -137,7 +138,8 @@ theorem exists_hasLowerRegularGauges_of_mem_regularFields (hG : G.LieInput) {L :
   have h₃ : 0 ≤ (L : ℝ) ^ 3 * α := by positivity
   refine H hCL (hCe ▸ heM) P hP hj (t := C.L ^ 3 * α) hα₀a (by rwa [hCL]) ?_ ?_
     (mul_nonneg hc.le hα₀.le) le_rfl
-    (GField.isRegularOn_of_mem_regularFields hR hj hX hXW hα_pos.le hU 1) hq hA hAs
+    (GField.isRegularOn_of_mem_regularFields hR hj hX
+      (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right C.L_pos heM')) hXW hα_pos.le hU 1) hq hA hAs
   · rw [hCM, hCL]
     linarith
   · rw [hCL]

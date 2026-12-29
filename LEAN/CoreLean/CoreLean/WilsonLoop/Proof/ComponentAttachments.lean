@@ -1066,6 +1066,10 @@ theorem componentAttachments : True := by
   -- prop:lower-scale-chain, case (a): the readings at the minimiser roots and at those of the runs.
   have _ := @exists_baseRead_minimiserRoot_zero.{0}
   have _ := @exists_eventually_baseRead_minimiserRoot_tubeRadii.{0}
+  -- prop:lower-scale-chain, lem:sets-in-spaces: the regular part of a cell at the minimiser roots
+  -- of the runs and at the backgrounds, with the radii of the tube.
+  have _ := @exists_eventually_mem_lowerRegular_minimiserRoot_tubeRadii.{0}
+  have _ := @exists_eventually_mem_lowerRegular_background_tubeRadii
   trivial
 
 end CoreLean.WilsonLoop

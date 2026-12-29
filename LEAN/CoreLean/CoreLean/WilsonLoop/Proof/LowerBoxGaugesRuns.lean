@@ -105,7 +105,7 @@ theorem exists_eventually_hasLowerRegularGauges_background (G : GaugeGroup N)
   refine (P.eventually_background_mem_regularFields T C eMc O Hc R hα).mono ?_
   intro w _ hreg S β x n hn hn₁ p hmem y hy hχ Pp hPp j hj X hX hX₀ u q A' hq hA hAs
   refine hbox (C := S.cubeSystem) rfl w.isWLConstruction.e_eq.symm Pp hPp
-    (D := p.label.toDomainSeq) (by norm_num) (hj.trans hn) hX ?_
+    (D := p.label.toDomainSeq) le_rfl (by norm_num) (hj.trans hn) hX ?_
     (gauge_mem_regularFields (hreg S β x n hn hn₁ p hmem y hy hχ) u) hq hA hAs
   rcases Nat.eq_zero_or_pos j with rfl | hj₀
   · simpa using hX₀ rfl
