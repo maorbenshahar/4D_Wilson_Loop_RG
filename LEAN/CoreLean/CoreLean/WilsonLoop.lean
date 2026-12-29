@@ -2520,10 +2520,12 @@ public import CoreLean.WilsonLoop.Core.StageFrameCellsSum
 public import CoreLean.WilsonLoop.Core.StageFrameCharts
 public import CoreLean.WilsonLoop.Core.StageFrameCommon
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyBase
+public import CoreLean.WilsonLoop.Core.StageFrameFamilyBox
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyCost
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyHolder
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyHole
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyNumbers
+public import CoreLean.WilsonLoop.Core.StageFrameFamilyRows
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyRun
 public import CoreLean.WilsonLoop.Core.StageFrameGauges
 public import CoreLean.WilsonLoop.Core.StageFrameInductionChart

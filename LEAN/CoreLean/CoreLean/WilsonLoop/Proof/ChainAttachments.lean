@@ -1339,6 +1339,10 @@ theorem chainAttachments : True := by
   have _ := @StageFrameCharges.strips
   have _ := @StageFrameCharges.inner
   have _ := @StageFrameCharges.bonds
+  -- Core lem:stage-frame (b), common rows up to the box and the added rows.
+  have _ := @Label.AreSmallOld.isLinkCentre_of_stageBox
+  -- Core lem:stage-frame (b)–(d), source, endpoint factors and shared cells.
+  have _ := @StageFrameCharges.rows_of_parent
   trivial
 
 end CoreLean.WilsonLoop
