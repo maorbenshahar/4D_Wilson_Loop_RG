@@ -767,6 +767,9 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.exists_ready_last_holeFrame
   -- Core lem:stage-frame (a)–(d), recursion from the special link.
   have _ := @Label.AreSmallOld.stageFrameFamily_run
+  -- Core lem:stage-frame (a), current at every stage and at the computed child.
+  have _ := @Label.AreSmallOld.exists_stageFrameBase_current
+  have _ := @Label.AreSmallOld.stageChildBase_current
   trivial
 
 end CoreLean.WilsonLoop
