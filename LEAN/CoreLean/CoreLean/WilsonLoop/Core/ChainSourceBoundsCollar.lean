@@ -60,7 +60,7 @@ theorem HasMoveSources.earlyChainSource_le (h : moves) (hv : ν₁ ≤ 6) (hb : 
     { Λ₁.argument with inner := 0, outer := 0, exponent := fun _ _ _ ↦ 0 }
   have hz : h𝒳.HasMoveSources hL 𝔫 ν Y₁ Y₂ Y₃ Z Λ₁.cutoff Λ₂.cutoff Λ₃.cutoff
       J arg₂ arg₃ r ν₁ := by
-    refine ⟨h.profile, h.holder, h.room, h.move, h.first, h.second, h.third.1, fun z _ _ ↦ ?_⟩
+    refine ⟨h.profile, h.holder, h.room, h.move, h.first, h.second, h.third.1, fun z _ _ _ ↦ ?_⟩
     have := h.room
     have := h.profile.nonneg ((Dₙ).toDomSeq.sc z)
     simp only [J, unitNorm_zero, LocalisedSetting.unitHolder_zero, add_zero]

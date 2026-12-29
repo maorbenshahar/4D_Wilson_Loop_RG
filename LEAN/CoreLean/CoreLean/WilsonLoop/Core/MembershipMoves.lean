@@ -116,6 +116,30 @@ theorem decaySup_le_layerProfile {r : ℕ → ℝ} {σ : ℝ} (h : HasMoveProfil
   exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.2
     (neg_le_neg (mul_le_mul_of_nonneg_left hd (by positivity)))) (by positivity)
 
+/-- **`lem:factor-field`(ii) on the neighbourhood of the first link** (Core, the proof of
+`prop:boundary-fields`): the factor field on `Y₃^∼` satisfies `N(𝔄; y) ≤ r_{m(y)}` at the sites `y`
+of `Y₃⁺`, with the unit of the new sequence. -/
+theorem _root_.CoreLean.WilsonLoop.IsFactorField.unitNorm_le_of_mem_plusSites {r : ℕ → ℝ}
+    {ι : Type*} {A : ι → Form1 N C.size} {l : List ι} {B : Form1 N C.size}
+    (hB : IsFactorField G ((U₃).extend 1).toConfig (𝔖₃).X A l n r B) {y : Site C.size}
+    (hy : y ∈ (𝔖₃).plusSites) :
+    unitNorm ((U₃).extend 1).toConfig B ((Dₙ).spacingAt y) y ≤ r ((Dₙ).toDomSeq.sc y) := by
+  have hy' := h𝒳.sc_le_of_Ω_subset hL (D := Dₙ) (fun _ ↦ subset_rfl) y
+  refine hB.unitNorm_le hy' fun μ κ ↦ ?_
+  obtain ⟨z, hz, hyz⟩ := mem_siteNbhd.1 (mem_inter.1 hy).2
+  have hside := 𝔫.toBoundaryParams.twelve_mul_le_pi_side hL ℓ.ord_le
+  have := pow_pos C.L_pos 𝔫.toBoundaryParams.eMc
+  have := Nat.mul_le_mul_right (C.L ^ n) (show 12 ≤ 12 * C.L ^ 𝔫.toBoundaryParams.eMc by omega)
+  have := pow_pos C.L_pos n
+  have hnear (w) (hw : dinf w y ≤ 2) : w ∈ (𝔖₃).X :=
+    (C.pi n ℓ.ord_le).siteNbhd_subset_enlargeSites 1 _ (mem_siteNbhd.2
+      ⟨z, hz, (dinf_triangle w y z).trans (by omega)⟩)
+  exact plaqCorners_subset_iff.2 ⟨(𝔖₃).plusSites_subset_X hy,
+    hnear _ ((dinf_add_unit y μ).trans (by decide)),
+    hnear _ ((dinf_add_unit y κ).trans (by decide)),
+    hnear _ ((dinf_triangle _ (y + unit _ μ) y).trans
+      (Nat.add_le_add (dinf_add_unit _ κ) (dinf_add_unit y μ)))⟩
+
 /-- Core `prop:membership-moves`, the bound on `n'_{𝔄}` from `eq:factor-field` and
 `eq:move-condition`. This applies directly to `IsConstructionPair.exists_isFactorField`. -/
 theorem moveSource_le_of_isFactorField {r : ℕ → ℝ} {σ ν₁ : ℝ} (h : HasMoveProfile C n ν.rate r)
@@ -131,22 +155,8 @@ theorem moveSource_le_of_isFactorField {r : ℕ → ℝ} {σ ν₁ : ℝ} (h : H
     (Y₃ := Y₃) (ν := ν) h hσ ?_ x) (mul_le_mul_of_nonneg_right
       (by linarith) (by unfold DomainSeq.layerProfile; positivity))
   intro y hy
-  have hy' := h𝒳.sc_le_of_Ω_subset hL (D := Dₙ) (fun _ ↦ subset_rfl) y
   rw [DomainSeq.layerProfile, ← mul_assoc, ← one_div]
-  refine hB.unitNorm_le hy' fun μ κ ↦ ?_
-  obtain ⟨z, hz, hyz⟩ := mem_siteNbhd.1 (mem_inter.1 hy).2
-  have hside := 𝔫.toBoundaryParams.twelve_mul_le_pi_side hL ℓ.ord_le
-  have := pow_pos C.L_pos 𝔫.toBoundaryParams.eMc
-  have := Nat.mul_le_mul_right (C.L ^ n) (show 12 ≤ 12 * C.L ^ 𝔫.toBoundaryParams.eMc by omega)
-  have := pow_pos C.L_pos n
-  have hnear (w) (hw : dinf w y ≤ 2) : w ∈ (𝔖₃).X :=
-    (C.pi n ℓ.ord_le).siteNbhd_subset_enlargeSites 1 _ (mem_siteNbhd.2
-      ⟨z, hz, (dinf_triangle w y z).trans (by omega)⟩)
-  exact plaqCorners_subset_iff.2 ⟨(𝔖₃).plusSites_subset_X hy,
-    hnear _ ((dinf_add_unit y μ).trans (by decide)),
-    hnear _ ((dinf_add_unit y κ).trans (by decide)),
-    hnear _ ((dinf_triangle _ (y + unit _ μ) y).trans
-      (Nat.add_le_add (dinf_add_unit _ κ) (dinf_add_unit y μ)))⟩
+  exact hB.unitNorm_le_of_mem_plusSites hy
 
 /-- **The factor field of Core `prop:membership-moves`** on the enlarged domain of the first link,
 from the bounds `a_{g_l}‖𝐀_l‖_∞ ≤ ρ_{2,g_l}` of its factors. -/
