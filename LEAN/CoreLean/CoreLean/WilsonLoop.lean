@@ -725,6 +725,7 @@ public import CoreLean.WilsonLoop.Core.ConstructionClassMinimiser
 public import CoreLean.WilsonLoop.Core.ConstructionClassRoots
 public import CoreLean.WilsonLoop.Core.ConstructionClassTwist
 public import CoreLean.WilsonLoop.Core.ConstructionFamilies
+public import CoreLean.WilsonLoop.Core.ConstructionMembershipBase
 public import CoreLean.WilsonLoop.Core.ConstructionMembershipFrames
 public import CoreLean.WilsonLoop.Core.ConstructionMembershipLinks
 public import CoreLean.WilsonLoop.Core.ConstructionMembershipThird
