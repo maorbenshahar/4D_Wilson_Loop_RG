@@ -284,6 +284,11 @@ public import CoreLean.WilsonLoop.Core.ThirdConfigClosed
 public import CoreLean.WilsonLoop.Core.ThirdConfigClosedCentre
 public import CoreLean.WilsonLoop.Core.ThirdConfigClosedRows
 public import CoreLean.WilsonLoop.Core.ThirdConfigClosedMaps
+public import CoreLean.WilsonLoop.Core.ThirdConfigActualData
+public import CoreLean.WilsonLoop.Core.ThirdConfigActualFrames
+public import CoreLean.WilsonLoop.Core.ThirdConfigActualCentre
+public import CoreLean.WilsonLoop.Core.ThirdConfigActualBoundary
+public import CoreLean.WilsonLoop.Core.ThirdConfigActualSplit
 public import CoreLean.WilsonLoop.Core.ThirdConfigGauge
 public import CoreLean.WilsonLoop.Core.LinkFieldModulus
 public import CoreLean.WilsonLoop.Core.LinkDifference

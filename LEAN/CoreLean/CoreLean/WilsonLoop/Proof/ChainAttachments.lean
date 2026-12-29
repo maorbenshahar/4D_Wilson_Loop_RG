@@ -996,6 +996,18 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.third_average_defined
   have _ := @Label.AreSmallOld.third_objects_analyticAt
   have _ := @Label.AreSmallOld.third_objects_real
+  -- Core prop:third-configuration, frames, real centre and restriction at a pair.
+  have _ := @Label.AreSmallOld.isStageFrameValues_zero.{0}
+  have _ := @Label.AreSmallOld.IsStageFrameValues.cutoff_mem.{0}
+  have _ := @Label.AreSmallOld.IsStageFrameValues.cutoff_real.{0}
+  have _ := @Label.AreSmallOld.IsThirdCentreAt.third_restriction_pair
+  have _ := @Label.AreSmallOld.IsThirdCentreAt.third_link_centre_pair
+  -- Core eq:third-smallness and prop:third-configuration, local bounds.
+  have _ := @Label.AreSmallOld.third_cutoffs
+  have _ := @Label.AreSmallOld.third_stage_cutoffs
+  have _ := @Label.AreSmallOld.exists_third_boundary_sizes
+  have _ := @Label.AreSmallOld.IsSecondOutput.thirdExponent_stage.{0}
+  have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_pair.{0}
   trivial
 
 end CoreLean.WilsonLoop
