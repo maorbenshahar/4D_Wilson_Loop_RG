@@ -138,6 +138,7 @@ public import CoreLean.WilsonLoop.Core.BallCubes
 public import CoreLean.WilsonLoop.Core.BareCosetConfigSymmetry
 public import CoreLean.WilsonLoop.Core.BareCosetFunctional
 public import CoreLean.WilsonLoop.Core.BareCosetTranslation
+public import CoreLean.WilsonLoop.Core.BareDensity
 public import CoreLean.WilsonLoop.Core.BareFamilyCovariance
 public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeBounds
 public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeContDiff
@@ -382,6 +383,7 @@ public import CoreLean.WilsonLoop.Core.BoxGaugeRegular
 public import CoreLean.WilsonLoop.Core.BoxGaussianBounds
 public import CoreLean.WilsonLoop.Core.BoxGeneralLandau
 public import CoreLean.WilsonLoop.Core.BoxGradientLower
+public import CoreLean.WilsonLoop.Core.BoxHalfFailure
 public import CoreLean.WilsonLoop.Core.BoxHalfRegular
 public import CoreLean.WilsonLoop.Core.BoxHessianBackground
 public import CoreLean.WilsonLoop.Core.BoxHessianPureGauge
@@ -396,6 +398,7 @@ public import CoreLean.WilsonLoop.Core.BoxLayerRelation
 public import CoreLean.WilsonLoop.Core.BoxNearWeight
 public import CoreLean.WilsonLoop.Core.BoxNormaliserChart
 public import CoreLean.WilsonLoop.Core.BoxOldAction
+public import CoreLean.WilsonLoop.Core.BoxOuterFailure
 public import CoreLean.WilsonLoop.Core.BoxOuterLower
 public import CoreLean.WilsonLoop.Core.BoxOutwardBonds
 public import CoreLean.WilsonLoop.Core.BoxOutwardLayer
@@ -686,6 +689,7 @@ public import CoreLean.WilsonLoop.Core.ComponentAverages
 public import CoreLean.WilsonLoop.Core.ComponentBody
 public import CoreLean.WilsonLoop.Core.ComponentBoxCost
 public import CoreLean.WilsonLoop.Core.ComponentClock
+public import CoreLean.WilsonLoop.Core.ComponentConfigsGauge
 public import CoreLean.WilsonLoop.Core.ComponentConfigurations
 public import CoreLean.WilsonLoop.Core.ComponentCredit
 public import CoreLean.WilsonLoop.Core.ComponentCreditSum
@@ -2005,6 +2009,7 @@ public import CoreLean.WilsonLoop.Core.ObjsIndependence
 public import CoreLean.WilsonLoop.Core.OldActionTotals
 public import CoreLean.WilsonLoop.Core.OldBackgroundFields
 public import CoreLean.WilsonLoop.Core.OldBondsField
+public import CoreLean.WilsonLoop.Core.OldComponentOrders
 public import CoreLean.WilsonLoop.Core.OldDataRegular
 public import CoreLean.WilsonLoop.Core.OldFamilyChain
 public import CoreLean.WilsonLoop.Core.OldFamilyCoefficient
@@ -2100,11 +2105,14 @@ public import CoreLean.WilsonLoop.Core.OpenDomains
 public import CoreLean.WilsonLoop.Core.OpenMove
 public import CoreLean.WilsonLoop.Core.OpenRead
 public import CoreLean.WilsonLoop.Core.OpenStepClass
+public import CoreLean.WilsonLoop.Core.OperationAverageFailure
+public import CoreLean.WilsonLoop.Core.OperationBareDensity
 public import CoreLean.WilsonLoop.Core.OperationChain
 public import CoreLean.WilsonLoop.Core.OperationFactorLocality
 public import CoreLean.WilsonLoop.Core.OperationFactors
 public import CoreLean.WilsonLoop.Core.OperationFactorsSupport
 public import CoreLean.WilsonLoop.Core.OperationFactorsTerm
+public import CoreLean.WilsonLoop.Core.OperationFailures
 public import CoreLean.WilsonLoop.Core.OperationFieldAtTerm
 public import CoreLean.WilsonLoop.Core.OperationGauge
 public import CoreLean.WilsonLoop.Core.OperationGaugeAction
@@ -2114,11 +2122,13 @@ public import CoreLean.WilsonLoop.Core.OperationIntegrandGauge
 public import CoreLean.WilsonLoop.Core.OperationLift
 public import CoreLean.WilsonLoop.Core.OperationLocality
 public import CoreLean.WilsonLoop.Core.OperationPlaquetteLayers
+public import CoreLean.WilsonLoop.Core.OperationRelicSupport
 public import CoreLean.WilsonLoop.Core.OperationTests
 public import CoreLean.WilsonLoop.Core.OperationTestsBox
 public import CoreLean.WilsonLoop.Core.OperationTestsConstants
 public import CoreLean.WilsonLoop.Core.OperationTestsOfFactor
 public import CoreLean.WilsonLoop.Core.OperationTestsSmall
+public import CoreLean.WilsonLoop.Core.OperationUntreatedCosts
 public import CoreLean.WilsonLoop.Core.OrderZeroGrid
 public import CoreLean.WilsonLoop.Core.OrderZeroStep
 public import CoreLean.WilsonLoop.Core.OrderZeroTerms
@@ -2603,6 +2613,7 @@ public import CoreLean.WilsonLoop.Core.StageCascade
 public import CoreLean.WilsonLoop.Core.StageCascadeContinuity
 public import CoreLean.WilsonLoop.Core.StageCascadeStep
 public import CoreLean.WilsonLoop.Core.StageCellGauge
+public import CoreLean.WilsonLoop.Core.StageChainAction
 public import CoreLean.WilsonLoop.Core.StageChainBonds
 public import CoreLean.WilsonLoop.Core.StageChainBounds
 public import CoreLean.WilsonLoop.Core.StageChainChangeOfVariables
@@ -3042,6 +3053,7 @@ public import CoreLean.WilsonLoop.Core.StepWorldStages
 public import CoreLean.WilsonLoop.Core.StepWorldThresholds
 public import CoreLean.WilsonLoop.Core.StepZetaComponents
 public import CoreLean.WilsonLoop.Core.StepZetaFactors
+public import CoreLean.WilsonLoop.Core.StepZetaOld
 public import CoreLean.WilsonLoop.Core.StepZones
 public import CoreLean.WilsonLoop.Core.StraightAverages
 public import CoreLean.WilsonLoop.Core.StraightDeviation
@@ -3397,6 +3409,11 @@ public import CoreLean.WilsonLoop.Core.UnitSecondOrderOne
 public import CoreLean.WilsonLoop.Core.UnitSizeLayers
 public import CoreLean.WilsonLoop.Core.UnitTransportGauge
 public import CoreLean.WilsonLoop.Core.UnitTransportTransfer
+public import CoreLean.WilsonLoop.Core.UntreatedChain
+public import CoreLean.WilsonLoop.Core.UntreatedChainConfigs
+public import CoreLean.WilsonLoop.Core.UntreatedChainCosts
+public import CoreLean.WilsonLoop.Core.UntreatedMass
+public import CoreLean.WilsonLoop.Core.UntreatedPointwise
 public import CoreLean.WilsonLoop.Core.VacuumActivityBound
 public import CoreLean.WilsonLoop.Core.VacuumBound
 public import CoreLean.WilsonLoop.Core.VacuumClusters
