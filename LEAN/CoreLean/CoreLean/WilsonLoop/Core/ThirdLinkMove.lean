@@ -12,6 +12,8 @@ public import CoreLean.WilsonLoop.Core.WilsonTailRealPoints
 
 * `DomainSeq.exists_bondDeviation_cubeData_le_of_isAxialGaugeOn` uses only the plaquettes on
   the blocks under consideration.
+* `Label.AreSmallOld.isMoveOn_bodyData_of_mem_layerBonds` compares the data with those of the
+  centre on the bonds of the layers of the label, at every pair.
 * `Label.AreSmallOld.exists_isMoveOn_bodyData` compares the data with those of the centre
   on all the bonds of the layers in the support of the third configuration.
 
@@ -78,6 +80,33 @@ theorem DomainSeq.exists_bondDeviation_cubeData_le_of_isAxialGaugeOn (hr : G.IsL
 
 namespace Label.AreSmallOld
 
+/-- **The data of the third link on the inner bonds** (Core, the proof of `lem:third-exists`, "On an
+inner bond"): they are the data of the label at the pair, which are a small move of those at the
+centre when the data of the component and the averages of the pair are. -/
+theorem isMoveOn_bodyData_of_mem_layerBonds {C : CubeSystem} {𝔫 : StageNumbers C G} {n : ℕ}
+    {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
+    {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L}
+    {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳)
+    {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
+    {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
+    {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
+    {U : Config N C.size} {H₁ H₂ H₃ : Form1 N C.size} {δ : ℝ} (hδ : 0 ≤ δ)
+    (hlab : ∀ i (hi : i ≤ C.k), G.IsMoveOn (((h𝒳 X hX).stageLocalSeq hL 𝔫 0).layerBonds i hi)
+      ((𝒵.chain.labelData X).toComplex i) δ
+        ((h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃).labelData X i))
+    (havg : ∀ i (hi : i ≤ C.k), G.IsMoveOn ((h𝒳.chainNewSeq hL).layerBonds i hi ∩
+      C.bondsWithin i hi (ℓ.bodyDomain X 0)) ((Data.averages 𝔫.cubeTest.hr
+        𝒵.chain.base).toComplex i) δ (C.complexAverages U i)) (i : ℕ) (hi : i ≤ C.k) :
+    G.IsMoveOn (ℓ.toDomainSeq.layerBonds i hi ∩ C.bondsWithin i hi (ℓ.bodyDomain X 0))
+      ((bodyCentre 𝒳 𝔫 X 𝒵 f).data.toComplex i) δ
+        (h𝒳.bodyData hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃ i) := by
+  intro b hb
+  have hbℓ := (mem_inter.1 hb).1
+  obtain ⟨B, hB, hBn, he⟩ := h𝒳.isMoveOn_pairLabelData (Z := 𝒵.chainAt (f X))
+    (A := h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃) hX hδ hlab havg i hi b hb
+  exact ⟨B, hB, hBn, (DomainSeq.linkData_of_mem hi hbℓ).trans
+    (he.trans (congrArg _ (congrArg Subtype.val (Data.piecewise_apply_of_mem hi hbℓ).symm)))⟩
+
 /-- **The data of the third link are a small move of their centre** (Core, `lem:third-exists`,
 the estimate of the logarithm). Given the polydisc bound and a desired size `η`, it suffices
 that the second configuration at the pair has small plaquettes, that the second configuration
@@ -139,12 +168,8 @@ theorem exists_isMoveOn_bodyData (hr : G.IsLogRadius r) (hG : G.LieInput) (L : �
   obtain ⟨hb, hbW⟩ := mem_inter.1 hb
   have hbY := Scales.bondsWithin_mono inter_subset_left hbW
   by_cases hbℓ : b ∈ ℓ.toDomainSeq.layerBonds i hi
-  · obtain ⟨B, hB, hBn, he⟩ := h𝒳.isMoveOn_pairLabelData (Z := 𝒵.chainAt (f X))
-      (A := h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃) hX hδ.le hlab havg i hi b
-        (mem_inter.2 ⟨hbℓ, hbY⟩)
-    refine ⟨B, hB, hBn.trans hδη.le, ?_⟩
-    exact (DomainSeq.linkData_of_mem hi hbℓ).trans
-      (he.trans (congrArg _ (congrArg Subtype.val (Data.piecewise_apply_of_mem hi hbℓ).symm)))
+  · exact (isMoveOn_bodyData_of_mem_layerBonds hX hδ.le hlab havg i hi).mono subset_rfl hδη.le b
+      (mem_inter.2 ⟨hbℓ, hbY⟩)
   have hmT : 2 ≤ C.mT := by
     have := 𝔫.toBoundaryParams.eMc_add_two_le
     have := C.eM_le_mT
@@ -163,10 +188,9 @@ theorem exists_isMoveOn_bodyData (hr : G.IsLogRadius r) (hG : G.LieInput) (L : �
   obtain ⟨hminZ, _, haxZ⟩ := hax hZ.isRegularData hZ.restrict_field
   -- The blocks of the outer bonds lie in the last layer of the second link.
   set T := ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1
-  have hT : (C.cells n ℓ.ord_le).IsUnion T := isUnion_cells_bodyDomain.sdiff
-    ((CubeGrid.isUnion_enlargeSites _ _ _).of_dvd (C.cells_side_dvd_r ℓ.ord_le))
-  have hsub : T ⊆ ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2 := sdiff_subset_sdiff subset_rfl
-    ((componentInterior_subset X).trans (ℓ.unionSites_subset_componentNbhd X))
+  have hT : (C.cells n ℓ.ord_le).IsUnion T := isUnion_cells_bodyDomain_sdiff_componentNbhd 0
+  have hsub : T ⊆ ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2 :=
+    bodyDomain_sdiff_componentNbhd_subset 0
   have hTW := hsub.trans (h𝒳.bodyDomain_sdiff_subset_secondSupport hX (Nat.zero_le 1) (by norm_num))
   have hTΩ := hsub.trans ((h𝒳.isBodySeq_outerSeqOn hX 𝔫.toBoundaryParams hL (k := 1)
     (by norm_num)).bodyDomain_sdiff_subset_Ω hL)

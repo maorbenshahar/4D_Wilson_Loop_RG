@@ -16,7 +16,7 @@ public import CoreLean.WilsonLoop.Core.RealThirdFieldOfBase
 public import CoreLean.WilsonLoop.Core.ThirdExistsData
 public import CoreLean.WilsonLoop.Core.ThirdExists
 public import CoreLean.WilsonLoop.Core.ThirdExistsMovesCentre
-public import CoreLean.WilsonLoop.Core.ThirdExistsMovesAverages
+public import CoreLean.WilsonLoop.Core.ThirdExistsMovesLink
 public import CoreLean.WilsonLoop.Core.ThirdExistsMovesPair
 public import CoreLean.WilsonLoop.Core.ThirdInsideData
 public import CoreLean.WilsonLoop.Core.ThirdInsideDataReal
@@ -944,8 +944,9 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.exists_areBodyConfigsReal_base
   -- lem:third-exists at a pair: the moves of the averages and of the data of the label.
   have _ := @MinimiserConstants.exists_hasThirdHypotheses_at_pair
-  -- lem:third-exists: the averages of a gauged move of a transform of a move.
-  have _ := @DomainSeq.exists_complexAverage_gaugedMove_eq_of_isFramedMoveOn
+  -- lem:third-exists: the data of the third link at a complex pair.
+  have _ := @Label.AreSmallOld.exists_isFramedMoveOn_secondConfig
+  have _ := @Label.AreSmallOld.exists_isMoveOn_bodyData_of_isFramedMoveOn
   trivial
 
 end CoreLean.WilsonLoop
