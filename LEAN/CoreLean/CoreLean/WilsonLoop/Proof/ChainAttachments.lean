@@ -785,6 +785,14 @@ theorem chainAttachments : True := by
   -- prop:component-integral-complex(i)–(iii) and the inputs to lem:lumped-oscillation(1),(2).
   have _ := @AdmissibleConstants.eventually_componentIntegralComplex
   have _ := @Label.ComponentEvaluation.HasComplexBounds.hasLumpedBounds
+  -- prop:lumped-real and prop:component-integral-complex(ii),(iii).
+  -- The upper boundary sum is absorbed separately from the order-h factor.
+  have _ := @AdmissibleConstants.eventually_hasBoundarySplit
+  have _ := @DensityTerm.ComponentForm.readsRelic_of_arguments.{0}
+  have _ := @DensityTerm.ComponentForm.KeepsRelicTerms.attached_relic_bounds
+  have _ := @Label.LeftBehindValues.hasAttachedEstimates_of_readings
+  have _ := @Label.LeftBehindValues.HasAttachedEstimates.re_attachedPart_le_add
+  have _ := @AdmissibleConstants.eventually_componentIntegralComplex_with_error
   trivial
 
 end CoreLean.WilsonLoop
