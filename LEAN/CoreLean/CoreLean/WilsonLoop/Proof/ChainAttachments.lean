@@ -1307,6 +1307,21 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.IsSecondOutput.bondBounds_lastStage_of_thirdInner
   have _ := @Label.AreSmallOld.exists_ready_last_budget
   have _ := @Label.AreSmallOld.stageFrameFamily_run_of_form_control
+  -- Core lem:stage-frame (b),(c), common radius and tests at the two ends.
+  have _ := @HasSupportMovedMinimiser.exists_stageFrame_tests
+  have _ := @Label.IsSmallOld.IsStageFramePair.analyticAt_relative.{0}
+  have _ := @Label.IsSmallOld.IsStageFramePair.real_relative.{0}
+  have _ := @LocalisedSetting.isLinkCentre_of_stageRows
+  have _ := @Label.AreSmallOld.IsAddedStageEnd.isThirdRowFactor
+  -- Core lem:stage-frame (a), the product representative in eq:base.
+  have _ := @Label.AreSmallOld.stageChildBase_current_of_charge
+  -- Core lem:stage-frame, step N and the surface part of eq:third-objects.
+  have _ := @Label.AreSmallOld.IsSecondArgument.stage_box_budget
+  have _ := @Label.AreSmallOld.stageInitialInner_eq_of_mem
+  have _ := @Label.AreSmallOld.IsSecondOutput.stageInitialInner_on_strip
+  have _ := @Label.AreSmallOld.IsSecondOutput.stageInitialInner_deleted
+  -- Core lem:stage-frame (ii), the component modulus for prop:third-configuration.
+  have _ := @Label.AreSmallOld.ThirdFormModuli.of_stageFrameProduct
   trivial
 
 end CoreLean.WilsonLoop

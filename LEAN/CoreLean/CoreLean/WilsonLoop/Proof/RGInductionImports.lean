@@ -666,6 +666,11 @@ public import CoreLean.WilsonLoop.Core.StageFrameRegularForms
 public import CoreLean.WilsonLoop.Core.StageFrameRegularInner
 public import CoreLean.WilsonLoop.Core.StageFrameRegularLast
 public import CoreLean.WilsonLoop.Core.StageFrameRegularStep
+public import CoreLean.WilsonLoop.Core.StageFrameTests
+public import CoreLean.WilsonLoop.Core.StageFrameTestsEnds
+public import CoreLean.WilsonLoop.Core.StageFrameTestsCurrent
+public import CoreLean.WilsonLoop.Core.StageFrameTestsInitial
+public import CoreLean.WilsonLoop.Core.StageFrameTestsHolder
 
 /-!
 # The modules cited in the proof of the RG induction of [WL]
