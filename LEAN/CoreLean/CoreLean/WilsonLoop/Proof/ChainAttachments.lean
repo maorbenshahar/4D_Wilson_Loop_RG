@@ -1077,6 +1077,18 @@ theorem chainAttachments : True := by
   have _ := @Label.LeftBehindEntries.HasActionReadings.pieces_wilsonTerm.{0, 0, 0}
   -- Core cor:left-behind-pairs, the radii of the boundary fields are small.
   have _ := @RunData.IsConstructionSetting.eventually_fieldRadius_le
+  -- Core prop:membership-operation, the three polydiscs and the currents.
+  have _ := @OperationPairs.Family.membership_operation_product.{0}
+  -- The label, the order-zero test and the set of a piece in def:term-pieces.
+  have _ := @OperationPairs.Reading.ofScale
+  have _ := @OperationPairs.reading_at_piece.{0}
+  -- prop:membership-through(c), the two third readings and the comparison cases.
+  have _ := @OperationPairs.Defined.thirdBase
+  have _ := @OperationPairs.History.bases
+  -- prop:membership-through(d), the fresh term, label layers and exceptional plaquettes.
+  have _ := @OperationPairs.Tested.decomposition
+  have _ := @OperationPairs.Term.extraPlaquettes_of_one
+  have _ := @OperationPairs.Terms.ofTested
   trivial
 
 end CoreLean.WilsonLoop

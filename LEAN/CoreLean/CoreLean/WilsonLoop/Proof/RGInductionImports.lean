@@ -339,6 +339,10 @@ public import CoreLean.WilsonLoop.Core.OperationGluing
 public import CoreLean.WilsonLoop.Core.OperationIndex
 public import CoreLean.WilsonLoop.Core.OperationPairsConclusion
 public import CoreLean.WilsonLoop.Core.OperationInstanceFormation
+public import CoreLean.WilsonLoop.Core.OperationPairsInputs
+public import CoreLean.WilsonLoop.Core.OperationPairsInputsReading
+public import CoreLean.WilsonLoop.Core.OperationPairsInputsMoves
+public import CoreLean.WilsonLoop.Core.OperationPairsInputsTerm
 public import CoreLean.WilsonLoop.Core.OperationTestsOfFactor
 public import CoreLean.WilsonLoop.Core.OuterActionComparison
 public import CoreLean.WilsonLoop.Core.OuterExpansion
