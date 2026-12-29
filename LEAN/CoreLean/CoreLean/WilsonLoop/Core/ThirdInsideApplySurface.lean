@@ -151,7 +151,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_surfaceMove_near
     intro z hz hz'
     obtain ⟨y, hy, hd⟩ := mem_siteNbhd.1 hz'
     rw [add_mul, one_mul, mul_assoc, dinf_comm] at hd
-    exact hX.oldNbhd_two_sdiff_subset_boxHalfSeq_Ω hL _ (mem_sdiff.2
+    exact hX.oldNbhd_two_sdiff_subset_boxHalfSeq_Ω hL (mem_sdiff.2
       ⟨by_contra fun hn ↦ (hX.chainWidth_lt_dinf hy hn).not_ge (hd.trans (by omega)),
         mem_compl.1 hz⟩)
   obtain ⟨B, H, hH, w, hmove, heq, hnorm, hsupp⟩ := move (ℓ.boxHalfSeq P X 𝔫)
@@ -166,10 +166,13 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_surfaceMove_near
       exact (Scales.mem_bondsMeeting.1 h).elim (mem_compl.1 (mem_inter.1 h₁).1)
         (mem_compl.1 (mem_inter.1 h₂).1))
   refine ⟨H, w, hH, ?_, fun x hx ↦ ?_⟩
-  · rw [inter_comm, ← sdiff_eq_inter_compl] at heq
+  · rw [HistoryTests.MinimiserSetting.boxHalfSupport_sites, inter_comm, ← sdiff_eq_inter_compl,
+      hX.boxHalfSites_sdiff_oldNbhd] at heq
     rw [hS.boxHalfMinimiser_eq hX, h𝔱.transport_eq]
     have h := eqOnBondsIn_of_restrict_spacingMove (S := T.toScales) (hH := hH) (w := w) heq
-    rwa [GField.toConfig_one] at h
+    rw [GField.toConfig_one] at h
+    exact ((SupportField.eqOnBondsIn_extend V.background 1 _).mono
+      ((hX.boxHalfSites_sdiff_oldNbhd 1).ge.trans sdiff_subset)).trans h
   have hsc := hX.sc_boxSurfaceSeq_of_mem_chainStrip hL (𝔫 := 𝔫) hS.M₁_le
     (by unfold Label.surfaceRadius; rw [mul_assoc]; omega) hx
   have hfit := hS.fits (R := 27) le_rfl (by norm_num) (ℓ.boxSurfaceSeq P X 𝔫)
