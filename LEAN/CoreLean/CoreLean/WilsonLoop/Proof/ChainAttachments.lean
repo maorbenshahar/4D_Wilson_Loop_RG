@@ -494,6 +494,10 @@ theorem chainAttachments : True := by
   -- The plain pair away from the treated region, Core lem:chain-far.
   have _ := @Label.AreSmallOld.plain_excess_le
   have _ := @Label.AreSmallOld.plain_pair
+  -- The actual link data in the recursion of lem:chain-far, without a cut.
+  have _ := @ChainFar.Previous.initial
+  have _ := @ChainFar.Previous.of_linkError
+  have _ := @Label.AreSmallOld.isStep_chain
   trivial
 
 end CoreLean.WilsonLoop

@@ -491,6 +491,8 @@ public import CoreLean.WilsonLoop.Core.ChainFarLink
 public import CoreLean.WilsonLoop.Core.ChainFarMoment
 public import CoreLean.WilsonLoop.Core.ChainFarProduct
 public import CoreLean.WilsonLoop.Core.ChainFarRecursion
+public import CoreLean.WilsonLoop.Core.ChainFarStep
+public import CoreLean.WilsonLoop.Core.ChainFarStepPair
 public import CoreLean.WilsonLoop.Core.ChainFieldDecay
 public import CoreLean.WilsonLoop.Core.ChainFieldParameters
 public import CoreLean.WilsonLoop.Core.ChainFieldsNonempty
