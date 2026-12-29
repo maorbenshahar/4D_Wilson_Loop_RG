@@ -46,6 +46,19 @@ namespace CoreLean.WilsonLoop
 
 variable {N L : ℕ} {G : GaugeGroup N} [NeZero N]
 
+/-- **The explicit conditions with half of the radii `θρ` give those with the radii `θρ`** (Core
+`prop:chain-membership`(i), `def:evaluation-pairs`). -/
+theorem HasExplicitConditions.scaledBounds_of_half {C : CubeSystem} {P : PairSpaceParams N C G}
+    {R : EvaluationRadii} {j : ℕ} {Ω : ℕ → Finset (Site C.size)} {X : Finset (Site C.size)}
+    {q : PairOn N X} {U : SupportField G X}
+    (h : HasExplicitConditions P Ω (R.scaledBy P.β j (R.θ / 2)) j q U) :
+    HasExplicitConditions P Ω (R.scaledBounds P.β j) j q U := by
+  have hθ := half_le_self R.θ_pos.le
+  obtain ⟨A, F, hF⟩ := h
+  exact ⟨A, F, hF.mono P.Br_nonneg (LayerBounds.leUpTo_explicit
+    (fun i _ ↦ (R.ρ₀_pos i).le) (fun i _ ↦ (R.ρ₁_pos i).le) (zero_le_one.trans R.one_le_CJ)
+    (fun i _ ↦ mul_le_mul_of_nonneg_right hθ (layerFactor_nonneg P.β_lt_one.le j i)) hθ)⟩
+
 /-- **Kind (i) from the half-radius bound** (Core `prop:chain-membership`(i)). The first
 representative at zero data is the pair itself. Membership of this pair with this base
 in the given minimiser class is the remaining input from `def:evaluation-pairs`(i). -/
@@ -56,12 +69,7 @@ theorem HasExplicitConditions.minimiser_of_half {C : CubeSystem} {P : PairSpaceP
     (hj : j ≤ n) (hX : X ∈ ℓ.supportDomains j) (hr : (q, U) ∈ 𝓚.minimiser ℓ.Ω j X) :
     IsConstructionPair P ℓ.supportDomains R 𝓚 ⊤ .minimiser ℓ.Ω j X q U 0 ∧
       HasScaledConditions P ℓ.Ω R .minimiser j q U 0 := by
-  have hθ := half_le_self R.θ_pos.le
-  have he : HasExplicitConditions P ℓ.Ω (R.scaledBounds P.β j) j q U := by
-    obtain ⟨A, F, hF⟩ := h
-    exact ⟨A, F, hF.mono P.Br_nonneg (LayerBounds.leUpTo_explicit
-      (fun i _ ↦ (R.ρ₀_pos i).le) (fun i _ ↦ (R.ρ₁_pos i).le) (zero_le_one.trans R.one_le_CJ)
-      (fun i _ ↦ mul_le_mul_of_nonneg_right hθ (layerFactor_nonneg P.β_lt_one.le j i)) hθ)⟩
+  have he := h.scaledBounds_of_half
   exact ⟨.minimiser hX (hj.trans ℓ.ord_le) hr he.plusBounds_of_scaledBounds, he,
     fun hκ ↦ by simp [ConstructionKind.ReadsBaseCurrent] at hκ⟩
 
