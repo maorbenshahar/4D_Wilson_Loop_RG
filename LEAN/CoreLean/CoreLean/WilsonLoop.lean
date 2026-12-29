@@ -3588,6 +3588,7 @@ public import CoreLean.WilsonLoop.Core.ThirdInsideDataReal
 public import CoreLean.WilsonLoop.Core.ThirdInsideGlue
 public import CoreLean.WilsonLoop.Core.ThirdInsideGluePlaquettes
 public import CoreLean.WilsonLoop.Core.ThirdInsideHalf
+public import CoreLean.WilsonLoop.Core.ThirdInsideLayerZero
 public import CoreLean.WilsonLoop.Core.ThirdInsideMove
 public import CoreLean.WilsonLoop.Core.ThirdInsideSurface
 public import CoreLean.WilsonLoop.Core.ThirdInsideUnits

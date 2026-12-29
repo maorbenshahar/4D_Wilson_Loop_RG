@@ -148,7 +148,7 @@ with the sentences after it (`Label.HasInsideBounds`), with the right side
 
 `lem:local-reference`(i) is used at the numbers `c_R` and `C_R`, for the gauges of the units of
 `U_{h,1/2}`. Both support fields use the auxiliary extension by one in the comparison.
-The gauge is one on layer zero.
+The gauge is one on layer zero. The form lies in the injectivity ball of the exponential.
 
 The Core names all of `Y_h^-`. By the convention after `def:successive-sequences` we read
 the interior bounds on `Y_h^- ∩ W⁺` (MathePhysics#87). -/
@@ -172,21 +172,24 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_eq_move_boxHalfMinimiser
             SupportField.restrict (ℓ.boxHalfSites P X)
               (((ℓ.boxHalfMinimiser P X 𝔫 V).extend 1).spacingMove hH w) ∧
           (∀ x ∉ ℓ.Ω 1, w x = 1) ∧
+          (∀ μ x, T.spacing 0 * ‖H μ x‖ ≤ 1 / 2) ∧
           ℓ.HasInsideBounds P.toOperationParams X ((ℓ.boxHalfMinimiser P X 𝔫 V).extend 1) H
             (fun x ↦ (w x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) Q.δ₂ C β b₀ := by
   have hL := K.one_lt_L
   have hδ := half_pos Q.δ₂_pos
   have hB₆ := Q.B₆_nonneg
-  obtain ⟨ϱ, _, _, hcomp⟩ :=
+  obtain ⟨ϱ, A, hA, hcomp⟩ :=
     hQ.exists_isComparisonMove_and_restrict_eq (by have := K.twentyOne_mul_le_R₂; omega)
   obtain ⟨a, ρ, ha, ha₁, -, -, hρ, hρQ, hset⟩ := hK.exists_isComparisonSetting_oldRegion Q
   obtain ⟨eMc₀, heMc₀⟩ := exists_blockSize K.one_lt_L ϱ Q.δ₂_pos
-  refine ⟨a, ρ, 2 * (L ^ 6 * (max 1 Q.Ctm * (8 * (2 * Q.B₆) * summationC1 L (1 / 2) (Q.δ₂ / 2)))),
-    eMc₀, ha, ha₁, hρ, ?_, ?_⟩
+  refine ⟨a, min ρ (1 / (2 * (A + 1))),
+    2 * (L ^ 6 * (max 1 Q.Ctm * (8 * (2 * Q.B₆) * summationC1 L (1 / 2) (Q.δ₂ / 2)))),
+    eMc₀, ha, ha₁, by positivity, ?_, ?_⟩
   · have := summationC1_nonneg L (1 / 2) (Q.δ₂ / 2)
     positivity
   intro T n ℓ P X 𝔫 eMc heMc hS h𝔱 hTL hX haS cR CR hR hcR hCR V hV e he R _ D W₁ V₁ U B₀ β b₀ hU₀
     hβ hb₀
+  obtain ⟨hβ, hsmall⟩ := le_min_iff.1 hβ
   obtain ⟨B, hU, hrow⟩ := hU₀.exists_isInsideRow
   obtain ⟨⟨_, hX₁⟩, ⟨_, hX₂⟩, havg⟩ := hset hS hX haS hV hU.toIsOldRegionConfig hβ
   obtain rfl : T.L = L := hS.L_eq
@@ -206,9 +209,18 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_eq_move_boxHalfMinimiser
         (fun _ ↦ Subset.rfl) hmin.containsΩOneBonds.Ω_one_subset 1)
     (h𝔱.transport_eq ▸ hU.isAxialGauge) (fun j b ↦ (hU.norm_le j b).trans (hβ.trans hρQ)) havg
   refine ⟨H, hH, w, heq, fun x hx ↦ hmove.gauge_eq_one x (fun h ↦
-    hx (DomainSeq.localisedSeq_Ω_subset _ h)),
+    hx (DomainSeq.localisedSeq_Ω_subset _ h)), ?_,
     hX.hasInsideBounds_of_prev hTL hbd Q.δ₂_pos (by positivity) Q.Ctm_pos.le hr1
     hlog (fun x hx ↦ ?_) hCR hβ₀ hb₀ hrow fun c ↦ le_rfl⟩
+  · intro μ x
+    have hsize := hmove.size_le x β 0 0 hβ₀ le_rfl fun j _ b _ ↦ .inl (hU.norm_le j b)
+    have ha₀ := (S.spacingAt_pos x).le
+    refine (mul_le_mul_of_nonneg_right (T.spacing_monotone (Nat.zero_le _))
+      (norm_nonneg _)).trans (((mul_norm_le_unitNorm ha₀ μ).trans
+        (unitNorm_le_comparisonFieldSize _ _ ha₀ x)).trans (hsize.trans ?_))
+    rw [mul_zero, add_zero]
+    have := (le_div_iff₀ (by positivity : 0 < 2 * (A + 1))).1 hsmall
+    linarith
   -- the gauges of the units
   rw [hS.boxHalfMinimiser_eq hX]
   exact Label.hasUnitGaugeOn_prev_boxHalf hR hTL hS.R₂_mul_M₁_le

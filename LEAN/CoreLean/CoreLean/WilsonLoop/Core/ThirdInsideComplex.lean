@@ -198,7 +198,8 @@ the layers of the sequence of the box be regular on `Y_h` with a constant `ε'�
 For the rows `b` with values in `𝔤^c` and `‖b‖ ≤ s ≤ c`, `s` at most the radius of the centre, let
 `c_1(b)` be the minimiser at the data `e^{ib}𝖣_1^r`.  Then there are a form `𝓗'(b)` with values in
 `𝔤^c` and a complex gauge transformation `w'(b)`, both holomorphic in `b`, for which the identity
-holds on the bonds in `Y_h` (`IsFormMove`).  If `b = 0` at the bonds with an end in `W_h^{∼1}`, and
+holds on the bonds in `Y_h ∩ W⁺` (`IsFormMove`). The gauge is one on layer zero and the form is in
+the injectivity ball of the exponential. If `b = 0` at the bonds with an end in `W_h^{∼1}`, and
 `‖b‖ ≤ b₀` on `𝐁₀` (`Label.IsInsideDatum`), they have on `Y_h^-` the bounds
 `C λ_j (b₀ + e^{-δ₂ L M R_{h+1}/32} K_h‖b‖)` of the first line of `eq:third-inside-bounds`, with the
 sentences after it (`Label.HasInsideBounds`); `δ₂` is the rate of `Q`.
@@ -236,6 +237,8 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_thirdFamily (hK : K.IsMinimalOr
           (∀ x, AnalyticOnNhd ℂ (fun b ↦ (w b x : Matrix (Fin N) (Fin N) ℂ))
             (rowPolydiscC G _ s)) ∧
           (∀ b ∈ rowPolydiscC G _ s, ∀ x ∉ ℓ.Ω 1, w b x = 1) ∧
+          s < Real.log 2 ∧
+          (∀ b ∈ rowPolydiscC G _ s, ∀ μ x, T.spacing 0 * ‖H b μ x‖ ≤ 1 / 2) ∧
           ∀ b ∈ rowPolydiscC G _ s,
             (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsComplexAxialMinimiserDefined 𝔫.cubeTest.hG
               W₁.sites K.a₀v Z.data Z.field Z.radius Z.bound
@@ -252,12 +255,18 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_thirdFamily (hK : K.IsMinimalOr
   have hB₆Q := Q.B₆_nonneg
   obtain ⟨ϱ, c, Kh, hc, hKh, hrestr⟩ := hK.exists_restrictionFamily_gauge hQ hB₆
   obtain ⟨eMc₀, heMc₀⟩ := exists_blockSize K.one_lt_L ϱ Q.δ₂_pos
-  refine ⟨c, Kh, 2 * (L ^ 6 * (max 1 Q.Ctm * (8 * (2 * Q.B₆) *
-    summationC1 L (1 / 2) (Q.δ₂ / 2)))), eMc₀, hc, hKh, ?_, ?_⟩
-  · have := summationC1_nonneg L (1 / 2) (Q.δ₂ / 2)
+  set A := 8 * (2 * Q.B₆) * summationC1 L (1 / 2) (Q.δ₂ / 2)
+  have hA : 0 ≤ A := by
+    have := summationC1_nonneg L (1 / 2) (Q.δ₂ / 2)
     positivity
+  refine ⟨min c (min (1 / 2) (1 / (2 * (A * Kh + 1)))), Kh,
+    2 * (L ^ 6 * (max 1 Q.Ctm * A)), eMc₀, by positivity, hKh, ?_, ?_⟩
+  · positivity
   intro T n ℓ P X 𝔫 eMc heMc hS hTL hX cR CR hR Y₁ hY heM₁ W₁ hW₁ ε₁ ε' s hε₁ hε₁c hs hsc hε' hε'a
     hcR hCR Z hZ hZε hZ' hbd hrad
+  replace hε₁c := hε₁c.trans (min_le_left _ _)
+  obtain ⟨hsc', hsmall'⟩ := le_min_iff.1 hsc
+  obtain ⟨hs₂, hsmall⟩ := le_min_iff.1 hsmall'
   obtain rfl : T.L = L := hS.L_eq
   obtain rfl : 𝔫.cubeTest.r = r := hS.r_eq
   obtain rfl : 𝔫.cubeTest.eMc = eMc := hS.eMc_eq
@@ -274,9 +283,24 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_thirdFamily (hK : K.IsMinimalOr
     hmin₁.hasCollar hmin.toMinimiserUniquenessHyp hmin.hasCollar hW₁ hΩ hZ.isRegularData
     hZ.restrict_field (hZ'.mono hε'a)
   obtain ⟨H, w, hH, hw, hw₀, hmain⟩ := hrestr hmT hfit₁ hfit hϱ hΩ W₁ (hS.boxHalfSupport hX) hW₁
-    hε₁ hε₁c hs hsc hZ hZε hbd hrad
+    hε₁ hε₁c hs hsc' hZ hZε hbd hrad
   refine ⟨H, w, hH, hw, fun b hb x hx ↦ hw₀ b hb x
-    (fun h ↦ hx (DomainSeq.localisedSeq_Ω_subset _ h)), fun b hb ↦ ?_⟩
+    (fun h ↦ hx (DomainSeq.localisedSeq_Ω_subset _ h)), hs₂.trans_lt
+      (by linarith [Real.log_two_gt_d9]), ?_, fun b hb ↦ ?_⟩
+  · intro b hb μ x
+    obtain ⟨-, hrows, -, hmove⟩ := hmain b hb
+    have hβ : 0 ≤ Kh * ‖b‖ := by positivity
+    have hsize := hmove.toHasComparisonBounds.size_le_of_rowGrowthLE (x := x)
+      Q.δ₂_pos (by positivity) (by have := 𝔫.two_mul_L_le_mul_pow_eMc; omega) hr1 hβ
+      (fun c' ↦ ((norm_le_pi_norm _ c').trans hrows.2).trans (le_mul_of_one_le_right hβ
+        (Real.one_le_exp (mul_nonneg (half_pos Q.δ₂_pos).le (S.siteDist_nonneg _ _)))))
+    have ha₀ := (S.spacingAt_pos x).le
+    refine (mul_le_mul_of_nonneg_right (T.spacing_monotone (Nat.zero_le _))
+      (norm_nonneg _)).trans (((mul_norm_le_unitNorm ha₀ μ).trans
+        (unitNorm_le_comparisonFieldSize _ _ ha₀ x)).trans (hsize.trans ?_))
+    change A * (Kh * ‖b‖) ≤ 1 / 2
+    have := (le_div_iff₀ (by positivity : 0 < 2 * (A * Kh + 1))).1 (hb.2.trans hsmall)
+    linarith only [this, norm_nonneg b]
   obtain ⟨hdef, hrows, hcommon, hmove⟩ := hmain b hb
   refine ⟨hdef, hmove.toIsFormMove, fun b₀ hb₀ hdat ↦ ?_⟩
   obtain ⟨q, hq, hqb⟩ := hX.exists_isInsideRow hTL hY hrows.2 hb₀ hdat hcommon
